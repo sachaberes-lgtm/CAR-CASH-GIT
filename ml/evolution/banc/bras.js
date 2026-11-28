@@ -2,7 +2,8 @@
    Contrat : ml/evolution/notes/genes-v4.md § 6.3 et § 6.4. Pur, sauf la lecture des deux fichiers (bras.json, vague.json).
    - lireCatalogue(fichier)            : banc/bras.json {format:'banc-bras-1', bras:{nom:{dit, genes}}} ;
    - lireVague(dossier)                : vague.json, son texte et son sha1 (le plan.json garde ce sha1 : la vague est figee des la premiere course) ;
-   - controlerVague(v, o)              : la vague lue et controlee (numero, nom, question, temoin, tmax, carte, fixes, plan, 1 a 5 bras, criteres) ;
+   - controlerVague(v, o)              : la vague lue et controlee (numero, nom, question, temoin, tmax, carte, fixes, plan, 1 a 5 bras, criteres,
+                                         et, depuis le 29/11 (lot « banc-debit »), les gardes facultatives de chaque bras) ;
    - fabriquer(vague, catalogue, o)    : le genome, le texte et le shaPilote du temoin (avec les fixes) et de chaque bras.
    Le genome d'un bras = Gn.genomeTemoin(cfg avec temoin), les fixes, puis les ecarts du bras, puis Gn.reparer ; chaque valeur demandee doit
    survivre a reparer ; Gn.valider doit rendre null ; le texte = Gn.ecrirePilote(g, {cfg}) (comme la selection). Toute faute -> ErreurBanc code 1. */
@@ -67,12 +68,15 @@ function controlerVague(v,o){
   const bras=[],vus=new Set();
   for(const b of v.bras){
     if(!b||typeof b!=='object')throw new ErreurBanc('vague.json : un bras n\'est pas un objet',1);
-    for(const k of Object.keys(b))if(k!=='nom'&&k!=='critere')throw new ErreurBanc('vague.json : bras « '+b.nom+' » : cle inconnue « '+k+' »',1);
+    for(const k of Object.keys(b))if(k!=='nom'&&k!=='critere'&&k!=='gardes')throw new ErreurBanc('vague.json : bras « '+b.nom+' » : cle inconnue « '+k+' »',1);
     if(typeof b.nom!=='string'||!b.nom)throw new ErreurBanc('vague.json : un bras sans nom',1);
     if(b.nom==='temoin')throw new ErreurBanc('vague.json : un bras ne s\'appelle pas « temoin » (le temoin est toujours joue, sous ce nom)',1);
     if(vus.has(b.nom))throw new ErreurBanc('vague.json : le bras « '+b.nom+' » est en double',1);
     vus.add(b.nom);
-    bras.push({nom:b.nom,critere:Cr.lireCritere(b.critere,{declics:o.declics,quoi:'vague.json : bras « '+b.nom+' » : critere'})});}
+    const x={nom:b.nom,critere:Cr.lireCritere(b.critere,{declics:o.declics,quoi:'vague.json : bras « '+b.nom+' » : critere'})};
+    /* (29/11, lot « banc-debit ») les gardes, facultatives : la cle n'existe que si la vague en donne (une vague sans garde garde son plan d'avant) */
+    if(b.gardes!==undefined)x.gardes=Cr.lireGardes(b.gardes,{declics:o.declics,quoi:'vague.json : bras « '+b.nom+' » : gardes'});
+    bras.push(x);}
   if(plan.premier===plan.plafond&&bras.length===1)avis.push('une vague de confirmation (un bras, un seul regard) : un « net-aide » ici CONFIRME un candidat d\'une vague precedente');
   return {vague:{numero:v.numero,nom:v.nom,question:v.question.trim(),temoin,tmax,carte,fixes:copie(fixes),plan,bras},avis};}
 
@@ -117,7 +121,7 @@ function fabriquer(vague,catalogue,o){
     if(p.shaPilote===temoin.shaPilote)throw new ErreurBanc('le bras « '+b.nom+' » a le pilote du temoin (ses genes '+JSON.stringify(C.genes)+' sont deja ceux du temoin) : il ne mesurerait rien',1);
     const double=bras.find(x=>x.shaPilote===p.shaPilote);
     if(double)throw new ErreurBanc('les bras « '+double.nom+' » et « '+b.nom+' » ont le meme pilote : un bras en double',1);
-    bras.push(Object.assign({nom:b.nom,dit:C.dit,genes:copie(C.genes),critere:b.critere,ecarts:ecartsA(g,T,Gn)},p));}
+    bras.push(Object.assign({nom:b.nom,dit:C.dit,genes:copie(C.genes),critere:b.critere},b.gardes?{gardes:copie(b.gardes)}:{},{ecarts:ecartsA(g,T,Gn)},p));}
   return {cfgT,temoin,bras};}
 
 module.exports={NOM_ESSAI,BRAS_MAX,lireCatalogue,lireVague,controlerVague,fabriquer,sha1};
