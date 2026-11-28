@@ -506,7 +506,19 @@ Deux de plus, soulevées par le concepteur du handicap :
   choisir des courses, pas la réponse au matchmaking.
 - **Question 3 : sans objet.** « non y'a que moi » : pas d'autres joueurs que Sacha et Léo. Sacha a enregistré 6 parties le 28/11
   (`parties-28-11/`), celles de Léo sont attendues.
-- Les questions 1, 4 et 5 restent ouvertes.
+- **Question 1 : l'expert tient au palier 30.** « ca veut dire que meme au palier 30 a vitesse max il doit etre tellement bon qu'il ne meurt pas ou
+  tres rarement, vu que la vitesse est plaffoner ca devrait etre possible. » Donc : l'expert se juge **à la vitesse du palier 30**, sur le temps qu'il
+  y tient sans mourir ; « très rarement » est permis. C'est ce que mesure l'épreuve à palier imposé (`../experts-palier-30/`, lancée le 28/11 au soir).
+- **Question 4 : plus tard.** « on vera apres pour l'instant je veux juste different niveau de bot realiste. c'est des detaille ca, je veux juste un
+  niveau de bot par palier de moteur on dire c'est a dire qu'ils ne meurt pas ou presque pas a un niveau de palier moteur donner et arpes on verra le
+  matchmaking. » Donc : **un niveau de bot par palier moteur** ; le bot de niveau N est celui qui ne meurt pas, ou presque pas, au palier moteur N.
+  Le matchmaking (record ou palier habituel) se décidera après. *Lecture de la session principale, à confirmer par les mesures* : un niveau se mesure
+  comme l'expert, par le rythme de morts à un palier imposé, et non par le palier moyen d'arrivée ; le bot de niveau N tient jusqu'au palier N et
+  meurt au-delà. Un joueur réel meurt aussi parfois sous son niveau (Sacha, record 20, est mort aux paliers 6 et 7 le 28/11) : « presque pas » reste
+  à chiffrer sur ses parties.
+- **Question 5 : deux lignées, oui.** « Oui le expert peut avoir l'air robot mais c'est un cas a part c'est juste pour qu'il soit le plus
+  impressionnant possible c'est pour le spectacle les autre doivent avoir l'air humain ». Donc : l'expert n'est pas jugé sur la ressemblance aux
+  joueurs (E), il est fait pour le spectacle ; tous les autres bots doivent avoir l'air humain.
 
 ## 10. Ce qui reste à mesurer, et ce que cela coûterait
 
