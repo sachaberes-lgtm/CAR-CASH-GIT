@@ -4,3 +4,7 @@
 # Regle du depot : aucun fichier refaisable de plus de 2 Mo. Au 28/11, aucun n'existe ici (le plus gros : un pilote, 70 ko) ;
 # une partie gardee pese environ 40 ko gzip (tri/parties-banc : 57 ko au plus), elles restent committables.
 # Si un jour une sortie du juge depasse 2 Mo, l'ajouter ici (elle se refait par juge-calibre.js).
+# Le bavardage du jeu pendant chaque course (stderr, 490 ko pour 288 courses, 29/11/2026) : refaisable. On n'y lit que les trois messages
+# habituels du jeu lance sans ecran (« hub : accueil TypeError », dans les 290 fichiers ; « photo » et « photoDev », dans 53), comptes par grep au
+# moment du rangement ; aucune course en echec (courses.jsonl : 288 lignes, 0 echec). Les resultats sont dans courses.jsonl et parties/.
+sorties/err-*.txt
