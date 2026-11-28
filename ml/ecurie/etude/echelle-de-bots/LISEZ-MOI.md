@@ -495,6 +495,19 @@ Deux de plus, soulevées par le concepteur du handicap :
 4. Un joueur se range-t-il sur **son record** (ce que le jeu garde) ou sur **son palier typique** (ce que `../record.md` conseille, et que le jeu ne garde pas) ?
 5. L'expert et le bot « humain » peuvent-ils venir de **deux lignées différentes** ? (Une seule ne sert pas les deux familles, § 6.2.)
 
+### 9.1 Les réponses de Sacha (28/11/2026, au soir)
+
+- **Question 2 : des bots en direct.** Après une explication de la différence, Sacha a écrit : « mais les bots se sera sur des serveur multijoueur de
+  toute facon donc ca devra pas prendre de puissance de calcul, je prefere le bot en direct ». Donc : le pilote conduira pendant la partie, sur un
+  serveur multijoueur, pas dans le téléphone du joueur. Le calcul ne disparaît pas, il se fait sur le serveur : le coût d'un bot (une course entière
+  avec son jeu coûte aujourd'hui environ 0,4 cœur en temps réel sur le Xeon ; le pilote seul n'est pas mesuré) sera à mesurer quand le serveur existera.
+  **Conséquence** : la règle d'abandon n° 3 de l'essai du handicap (`handicap-essai/prediction.md` : « si Sacha répond fantômes, on abandonne sans
+  jouer ») ne joue pas ; l'essai, lancé le 28/11 au soir, devient la voie principale de l'échelle. Le tri des courses (`tri/`) reste un outil pour
+  choisir des courses, pas la réponse au matchmaking.
+- **Question 3 : sans objet.** « non y'a que moi » : pas d'autres joueurs que Sacha et Léo. Sacha a enregistré 6 parties le 28/11
+  (`parties-28-11/`), celles de Léo sont attendues.
+- Les questions 1, 4 et 5 restent ouvertes.
+
 ## 10. Ce qui reste à mesurer, et ce que cela coûterait
 
 Rien de cela n'a tourné : le PC est pris par une vague du banc et une mesure.
