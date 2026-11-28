@@ -1,12 +1,12 @@
-Generation 23, phase B, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
-EN MARCHE (pid 11256, signe de vie il y a 8 s, lance le 28/11 13:11)
-Debit : 392 courses/h (gen. 22 : 312 courses dont 312 jouees, 0 du cache, en 48 min) ; 10 a la fois (banc du 28/11)
-Champion 19e3767cc346 (= le temoin) : F 3.6 +- 0.4, palier 6.8, ecart E 0.80 (84 courses)
-Meneur   868d3eb7289d : F 4.7 +- 0.4, palier 8.0, ecart E 0.83 (60 courses)
-Temoin   19e3767cc346 (c0025) : F 3.6 +- 0.4, palier 6.8, ecart E 0.80 (84 courses)
-Coffre (28/11 13:54, gen. 16, 40 courses) : champion - temoin = palier +0.00, E +0.00, ecart classique +0.00
-Validation (gen. 15) : a8df36fb07c3 contre 19e3767cc346 : pas sacre (dF +0.03 +- 0.56 sur 24 graines)
-Gen. 22 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Generation 24, phase B, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
+EN MARCHE (pid 11256, signe de vie il y a 6 s, lance le 28/11 13:11)
+Debit : 392 courses/h (gen. 23 : 584 courses dont 544 jouees, 40 du cache, en 83 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 4.7 +- 0.4, palier 7.9, ecart E 0.81 (84 courses)
+Meneur   f2eca54ee99c : F 4.7 +- 0.4, palier 7.9, ecart E 0.81 (84 courses)
+Temoin   19e3767cc346 (c0025) : F 3.7 +- 0.3, palier 7.0, ecart E 0.82 (96 courses)
+Coffre (28/11 19:42, gen. 23, 40 courses) : champion - temoin = palier +1.48, E -0.08, ecart classique -0.09
+Validation (gen. 23) : f2eca54e contre 19e3767c : SACRE au 7e regard, sur 96 graines (dF +1.34 +- 0.53)
+Gen. 23 : 0 course(s) non mesuree(s) sur 584 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
-Mutations comptent-elles ? trop tot pour le dire (151 enfants mesures sur 191) ; r 0.17, tau 0.43 [0.00 ; 0.71]
+Mutations comptent-elles ? trop tot pour le dire (153 enfants mesures sur 191) ; r 0.17, tau 0.43 [0.00 ; 0.72]
