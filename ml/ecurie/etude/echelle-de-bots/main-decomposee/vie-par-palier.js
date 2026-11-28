@@ -4,6 +4,9 @@
    (les .json.gz d'un dossier parties/<variante>/, ecrits par course.js) : le palier a chaque instant = palierDe(somme des evenements « piece »),
    ml/bot/mesures.js ; apres une seconde chance les pieces repartent de (pieces finales - pieces ramassees apres la reprise) ; une mort = chaque
    evenement « mort », y compris celle qu'une seconde chance a rattrapee, comptee au palier de cet instant.
+   « palier final different du recalcul » (verifie le 29/11 sur les 48 courses de la main machine) : ce n'est pas une erreur de compte. Le
+   resultat d'une course garde le SOMMET (palier 30 atteint avant une seconde chance), le recalcul donne le palier A LA FIN (29 apres la
+   reprise, qui fait perdre des pieces) : 4 courses sur 48 pour la main machine, 3 pour le temoin.
    L'intervalle a 95 % sur les morts par minute est celui de Poisson (approximation de Byar).
    usage (depuis la racine du depot) :
      node ml/ecurie/etude/echelle-de-bots/main-decomposee/vie-par-palier.js --nom machine --parties ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/machine
