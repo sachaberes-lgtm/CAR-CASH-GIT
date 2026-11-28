@@ -12,7 +12,14 @@ const Cr=require('./criteres');
 
 const LARGEUR=118;
 const VERDICTS={'net-aide':'NET : aide (candidat)','net-nuit':'NET : nuit','rare':'trop rare','futilite':'rien de net (arret tot)','plafond':'rien de net au plafond',
-  'continuer':'en cours'};
+  'continuer':'en cours','net-garde':'net sur le critere, garde non tenue'};
+/* (29/11, lot « banc-debit ») le verdict d'un bras : sa decision d'arret, sauf un « net-aide » dont une garde n'est pas tenue (x = le regard de
+   l'arret, avec gardeTenue) : « net-garde », jamais candidat. Sans garde (x.gardeTenue absent), le verdict est la decision, comme avant. */
+function verdictDe(decision,x){return decision==='net-aide'&&x&&x.gardeTenue===false?'net-garde':decision;}
+/* une garde lue, en mots : son ecart et s'il tient */
+function direGardeLue(g){
+  return Cr.direGarde(g)+' : ecart lu '+signe(g.d)+Cr.uniteCourte(g)+' sur '+g.m+' graines, '+(g.tenue?'TENUE':'NON TENUE')+
+    (g.tenue&&!g.sure?' (de peu : la borne a 95 % la depasse)':'');}
 
 /* ---------- outils ---------- */
 /* coupe un texte en lignes de LARGEUR colonnes au plus ; suite = le retrait des lignes suivantes */
@@ -73,7 +80,10 @@ function unite(c){
   if(c.type==='F')return ' point de note F par course';
   if(c.type==='E')return ' d\'ecart E aux joueurs';
   if(c.type==='mesure')return ' sur la mesure '+c.cle;
+  if(c.type==='debit')return ' piece par minute de survie';
   return '';}
+/* le critere annonce et ses gardes, en mots */
+const critereEtGardes=b=>Cr.dire(b.critere)+(b.gardes?' ; '+b.gardes.map(Cr.direGarde).join(' ; '):'');
 
 /* ---------- resume.txt ---------- */
 function resume(planJ,regardsJ){
@@ -91,26 +101,29 @@ function resume(planJ,regardsJ){
     return o.join('\n')+'\n';}
   o.push('LA VAGUE EST FINIE. Une ligne par bras (le critere a ete annonce avant de jouer) :');
   const T=[['bras','critere annonce','verdict','graines lues','courses changees']];
-  for(const b of planJ.bras){const e=E[b.nom];T.push([b.nom,Cr.dire(b.critere),VERDICTS[e.decision]||e.decision,e.n+' ('+rang(e.j)+' point)',pc(e.dernier&&e.dernier.f)]);}
+  for(const b of planJ.bras){const e=E[b.nom],v=verdictDe(e.decision,e.dernier);T.push([b.nom,critereEtGardes(b),VERDICTS[v]||v,e.n+' ('+rang(e.j)+' point)',pc(e.dernier&&e.dernier.f)]);}
   const W=T[0].map((_,i)=>Math.max(...T.map(r=>r[i].length)));
   for(const r of T){const l=r.map((x,i)=>x.padEnd(W[i])).join(' | ');o.push(...(l.length<=LARGEUR?[l]:plier(r.join(' | '),'    ')));}
   o.push('');
   o.push('CE QU\'ON PEUT DIRE');
   const nets=planJ.bras.filter(b=>/^net/.test(E[b.nom].decision));
   const confirmation=planJ.k===1&&planJ.regards.length===1;
-  for(const b of planJ.bras){const e=E[b.nom],x=e.dernier||{},x1=e.premier||{};
-    if(e.decision==='net-aide')o.push(...plier('- '+b.nom+' fait mieux que le temoin sur son critere ('+Cr.dire(b.critere)+'), de facon nette au '+rang(e.j)+' point. '+
+  for(const b of planJ.bras){const e=E[b.nom],x=e.dernier||{},x1=e.premier||{},v=verdictDe(e.decision,e.dernier);
+    if(v==='net-garde')o.push(...plier('- '+b.nom+' fait mieux que le temoin sur son critere ('+Cr.dire(b.critere)+'), de facon nette au '+rang(e.j)+
+      ' point (ecart '+signe(x.d)+unite(b.critere)+'), MAIS une garde annoncee n\'est pas tenue : ce n\'est PAS un candidat. '+
+      (x.gardes||[]).map(direGardeLue).join(' ; ')+'.','  '));
+    else if(e.decision==='net-aide')o.push(...plier('- '+b.nom+' fait mieux que le temoin sur son critere ('+Cr.dire(b.critere)+'), de facon nette au '+rang(e.j)+' point. '+
       (confirmation?'C\'est une vague de confirmation : le candidat est CONFIRME sur des graines neuves.':
         'C\'est un CANDIDAT, pas une preuve : il faut une vague de confirmation (un seul bras, un numero neuf, un nombre fixe de graines, le meme critere) avant de proposer de l\'allumer.')+
       /* (28/11, le relecteur « banc-courses ») l'unite de l'ecart ; « gonfle par l'arret » seulement s'il est tot (au plafond, rien ne le gonfle) */
       ' Ecart lu a l\'arret : '+signe(x.d)+unite(b.critere)+(e.n<planJ.vague.plan.plafond?' (gonfle : un arret tot tombe souvent sur un bon moment)':'')+
-      ' ; au premier point il valait '+signe(x1.d)+'.','  '));
+      ' ; au premier point il valait '+signe(x1.d)+'.'+(x.gardes?' '+x.gardes.map(direGardeLue).join(' ; ')+'.':''),'  '));
     else if(e.decision==='net-nuit')o.push(...plier('- '+b.nom+' fait moins bien que le temoin sur son critere ('+Cr.dire(b.critere)+'), de facon nette au '+rang(e.j)+
       ' point (ecart '+signe(x.d)+unite(b.critere)+(e.n<planJ.vague.plan.plafond?', gonfle par l\'arret tot':'')+' ; au premier point '+signe(x1.d)+').','  '));
     else if(e.decision==='rare')o.push(...plier('- '+b.nom+' ne change que '+pc(x.f)+' des courses ici : le banc ne peut pas le mesurer sur ces maps (essayer une carte imposee ou il agit).','  '));}
   if(!nets.length)o.push(...plier('- Aucun bras ne fait mieux ou moins bien que le temoin de facon nette, sur son critere annonce.','  '));
   /* (28/11, le relecteur « banc-courses ») une confirmation ratee se dit aussi clairement qu'une confirmation reussie */
-  if(confirmation&&!planJ.bras.some(b=>E[b.nom].decision==='net-aide'))
+  if(confirmation&&!planJ.bras.some(b=>verdictDe(E[b.nom].decision,E[b.nom].dernier)==='net-aide'))
     o.push(...plier('- C\'etait une vague de confirmation : le candidat n\'est PAS confirme sur ces graines neuves (le « net » de la vague d\'avant etait peut-etre le hasard).','  '));
   o.push('');
   o.push('CE QU\'ON NE PEUT PAS DIRE');
@@ -138,7 +151,7 @@ function journal(planJ,regardsJ,res,o){
   L.push('## La question','',v.question,'');
   L.push('## Les bras, pourquoi, et le critere annonce avant de jouer','');
   L.push('| bras | pourquoi | genes | genome | pilote | critere |','|---|---|---|---|---|---|');
-  for(const b of planJ.bras)L.push('| '+b.nom+' | '+b.dit+' | `'+JSON.stringify(b.genes)+'` | `'+b.genome+'` | `'+String(b.shaPilote).slice(0,12)+'` | '+Cr.dire(b.critere)+' |');
+  for(const b of planJ.bras)L.push('| '+b.nom+' | '+b.dit+' | `'+JSON.stringify(b.genes)+'` | `'+b.genome+'` | `'+String(b.shaPilote).slice(0,12)+'` | '+critereEtGardes(b)+' |');
   L.push('');
   L.push('## Le plan','');
   L.push('- regards a '+planJ.regards.join(', ')+' graines ; graines '+planJ.graines.premiere+' a '+planJ.graines.derniere+' (4 000 000 + 37 x (1 000 x (numero - 1) + i))');
@@ -153,7 +166,7 @@ function journal(planJ,regardsJ,res,o){
     if(F)L.push('| '+r.j+' | '+r.n+' | '+nom+' | '+x.m+' | '+(x.f==null?'-':x.f.toFixed(3))+' | '+(x.d==null?'-':(+x.d).toFixed(4))+' | '+(x.se==null?'-':(+x.se).toFixed(4))+' | '+
       (x.z==null?'-':typeof x.z==='string'?x.z:x.z.toFixed(3))+' | '+
       /* (28/11, le relecteur « banc-courses ») une borne infinie (m = 0) arrive ici en texte « +inf » (pourJson) : toFixed levait */
-      (x.borne==null?'inf':typeof x.borne==='string'?x.borne:x.borne.toFixed(3))+' | '+x.decision+' |');
+      (x.borne==null?'inf':typeof x.borne==='string'?x.borne:x.borne.toFixed(3))+' | '+x.decision+(x.gardeTenue===false?' (garde non tenue)':'')+' |');
     else L.push('| '+r.j+' | '+r.n+' | '+nom+' | | | | | | | '+(x.decision==='continuer'?'continuer':'arrete')+' |');}
   L.push('');
   if(res){
@@ -161,7 +174,8 @@ function journal(planJ,regardsJ,res,o){
     for(const b of planJ.bras){const x=res.bras[b.nom];
       L.push('- **'+b.nom+'** : '+(VERDICTS[x.verdict]||x.verdict)+' au '+rang(x.regard)+' regard, sur '+x.m+' graines mesurees ('+x.graines+' jouees) ; d '+signe(x.d,3)+
         ', se '+virgule(x.se,3)+(x.biaiseParLArret?' (biaise par l\'arret)':'')+' ; au premier regard d '+signe(x.dPremier,3)+', se '+virgule(x.sePremier,3)+' ; courses changees '+pc(x.f)+
-        (x.candidat?' ; **candidat** : a confirmer par une vague neuve':''));}
+        (x.candidat?' ; **candidat** : a confirmer par une vague neuve':'')+
+        (x.gardes?' ; '+x.gardes.map(direGardeLue).join(' ; '):''));}
     L.push('');
     L.push('Les mesures secondaires (dans `resultat.json`, `secondaires`) ne decident rien : elles ne sont pas corrigees.','');}
   const der=(regardsJ.regards||[]).slice(-1)[0];
@@ -200,4 +214,4 @@ function index(I){
   L.push('',BALISE_INDEX+JSON.stringify(I).replace(/-->/g,'--\\u003e')+' -->','');
   return L.join('\n');}
 
-module.exports={LARGEUR,VERDICTS,plier,pourJson,etatDesBras,fini,resume,journal,index,lireIndex,indexVide};
+module.exports={LARGEUR,VERDICTS,verdictDe,direGardeLue,plier,pourJson,etatDesBras,fini,resume,journal,index,lireIndex,indexVide};

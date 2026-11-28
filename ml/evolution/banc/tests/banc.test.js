@@ -10,7 +10,7 @@
                             taille) ; deux vagues sans graine commune ; plafond > 1 000, numero 50 001 refuses ; 0 pour v000-essai seulement ; un
                             numero inscrit dans INDEX.md (dossier absent) refuse ; la plus grande graine < 2^31
      b4 les bras          : ecarts appliques ; gene inconnu, gene fige, valeur que reparer deplace, bras en double, bras egal au temoin, bras nomme
-                            temoin -> code 1 ; fixes poses chez le temoin et les bras ; un critere compteur -> code 1 ; les bras v4 de bras.json
+                            temoin -> code 1 ; fixes poses chez le temoin et les bras ; un critere compteur -> code 1 ; TOUS les bras de bras.json
      b5 les criteres      : chaque type sur des lignes fabriquees ; « identique » = empreinte et empreinteTouches (pas empreinteVues)
      b6 le taux d'erreur  : 2 000 vagues de 5 bras SANS effet par le vrai deroulement : faux « net » <= 5,5 %, borne basse a 95 % sous 5 % ;
                             la puissance : un effet de (c + 0,84) / racine(192) ecart-type par graine trouve 75 % ± 3 des fois
@@ -19,7 +19,16 @@
      b8 les refus         : vague.json, epoque des courses, epoque de la note, bootstrap, bras.json changes -> 4 ; verrou -> 5 ; carte imposee non
                             appliquee, YEUX CHANGES, plus de 10 % non mesurees -> 2
      b9 les textes        : resume.txt en cours sans aucun chiffre d'ecart ; lignes <= 118 colonnes ; journal.md (la question, chaque regard) ;
-                            resultat.json (dPremier, biaiseParLArret, candidat, secondaires.nonCorrigees) ; INDEX.md (les faux « net » attendus) */
+                            resultat.json (dPremier, biaiseParLArret, candidat, secondaires.nonCorrigees) ; INDEX.md (les faux « net » attendus)
+   (29/11, lot « banc-debit »)
+     b10 le debit         : pieces / survie x 60 sur des lignes fabriquees ; null sous 20 s ; le sens ; une paire sous 20 s n'est pas lue
+     b11 les gardes       : tenue, non tenue, pile a la limite, sans graine ; les refus ; par la ligne de commande : « net-garde » (pas candidat),
+                            la regle d'arret inchangee dans regards.json, les textes, le debit dans les secondaires de chaque bras
+     b12 la non-regression: la vague v001 telle qu'ecrite, jouee sur le faux ordonnanceur par le code d'AVANT (lu dans git au commit de son
+                            lancement) et par celui-ci : memes plan.json, regards.json, resume.txt, journal.md ; resultat.json pareil hors la date et
+                            secondaires.debit ; la vague lancee par l'ancien code reprend avec le nouveau (code 0)
+     b13 les faux « net » : 1 000 vagues de 5 bras jugees sur le debit sans effet ; avec des gardes, les memes decisions aux memes regards et jamais
+                            plus de « net-aide » */
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const BANC=path.join(__dirname,'..'),EVO=path.join(BANC,'..');
@@ -202,11 +211,13 @@ const sansDate=x=>{const y=JSON.parse(JSON.stringify(x));delete y.date;return y;
       pf&&pf.temoin.genome!=='19e3767cc346'&&pf.temoin.ecarts[cle]&&pf.temoin.ecarts[cle][1]===fixes[cle]&&pf.bras.every(b=>!(cle in b.ecarts)),pf&&JSON.stringify(pf.temoin.ecarts));
     /* les bras v4 du catalogue (seulement quand le lot (a) est la : genome v:4) */
     if(Gn.VERSION>=4){
-      const cat=JSON.parse(fs.readFileSync(path.join(BANC,'bras.json'),'utf8'));
-      const v4=await verif({nom:'v002-catalogue',bras:['sortie','rien','fidele-juge','secours','fidele-suit'].map(x=>({nom:x,critere:{type:'causes',famille:['air','vide'],sens:'bas'}}))},{bras:path.join(BANC,'bras.json')});
-      const v4b=await verif({nom:'v003-catalogue',bras:['sortie-tot','retour'].map(x=>({nom:x,critere:{type:'survie',sens:'haut'}}))},{bras:path.join(BANC,'bras.json')});
-      verdict('b4 : les 7 bras de banc/bras.json se fabriquent (genome v:4), tous differents du temoin',v4.code===0&&v4b.code===0&&Object.keys(cat.bras).length===7,
-        v4.texte.split('\n').pop()+' / '+v4b.texte.split('\n').pop());
+      /* (29/11, lot « banc-debit ») TOUS les bras du catalogue, par vagues de 5 au plus (avant : les 7 premiers, et le compte « 7 » tombait des
+         qu'on en ajoutait) ; les 5 de l'etude des pieces y sont nommes */
+      const cat=JSON.parse(fs.readFileSync(path.join(BANC,'bras.json'),'utf8')),noms=Object.keys(cat.bras),R=[];
+      for(let i=0;i<noms.length;i+=5)R.push(await verif({nom:'v0'+(20+i/5)+'-catalogue',bras:noms.slice(i,i+5).map(x=>({nom:x,critere:{type:'debit',sens:'haut'}}))},{bras:path.join(BANC,'bras.json')}));
+      const pieces=['nitro-sol','vise-large','racc-fermes','fig3','nitro-decor'];
+      verdict('b4 : les '+noms.length+' bras de banc/bras.json se fabriquent (genome v:4), tous differents du temoin, dont les 5 de l\'etude des pieces',
+        R.every(r=>r.code===0)&&pieces.every(x=>noms.includes(x))&&noms.length===18,R.map(r=>r.code+' '+r.texte.split('\n').pop().slice(0,60)).join(' / '));
     }else verdict('b4 : les bras v4 de bras.json (genome v:'+Gn.VERSION+' : le lot (a) n\'est pas encore la)',false,'SAUTE : compte comme un echec');
   });
 
@@ -383,6 +394,150 @@ const sansDate=x=>{const y=JSON.parse(JSON.stringify(x));delete y.date;return y;
     /* --resume redonne le meme texte, sans rien jouer */
     SC.jouees=[];const rr=await lancer(['--vague',dA,'--resume']);
     verdict('b9 : --resume reecrit le meme resume.txt depuis regards.json, sans course',rr.code===0&&SC.jouees.length===0&&fs.readFileSync(path.join(dA,'resume.txt'),'utf8')===fin);
+  });
+
+  /* ===== b10 : le critere « debit » (29/11, lot « banc-debit ») ===== */
+  await essai('b10',async()=>{
+    const l=(x)=>Object.assign({mesuree:true,pieces:300,survie_s:120},x);
+    const cD={type:'debit',sens:'haut'};
+    const v=[Cr.valeur(l({}),cD),Cr.valeur(l({survie_s:19.9}),cD),Cr.valeur(l({survie_s:20,pieces:50}),cD),Cr.valeur(l({pieces:undefined}),cD),Cr.valeur(l({survie_s:null}),cD),
+      Cr.valeur(l({pieces:0,survie_s:600}),cD)];
+    verdict('b10 : debit = pieces / survie x 60 (300 en 120 s -> 150) ; sous 20 s -> null (19,9 s), a 20 s lu (50 -> 150) ; sans pieces ou sans survie -> null ; 0 piece -> 0',
+      v[0]===150&&v[1]===null&&v[2]===150&&v[3]===null&&v[4]===null&&v[5]===0&&Cr.DEBIT_SURVIE_MIN===20,JSON.stringify(v));
+    const lu=[Cr.lireCritere({type:'debit',sens:'haut'}),Cr.lireCritere({type:'debit',sens:'bas'})];
+    let r1=null,r2=null;try{Cr.lireCritere({type:'debit',sens:'haut',cle:'x'});}catch(e){r1=e.code;}try{Cr.lireCritere({type:'debit'});}catch(e){r2=e.code;}
+    verdict('b10 : { "type": "debit", "sens": "haut" | "bas" } se lit ; une cle de trop ou sans sens -> code 1 ; en mots : « les pieces par minute de survie (plus = mieux) »',
+      lu[0].type==='debit'&&lu[1].sens==='bas'&&r1===1&&r2===1&&Cr.dire(lu[0])==='les pieces par minute de survie (plus = mieux)',Cr.dire(lu[0]));
+    /* le sens : un debit plus haut chez le bras = net-aide en sens haut, net-nuit en sens bas (par plan.decision, comme tous les criteres) */
+    const P8=[];for(let i=0;i<12;i++)P8.push({b:l({pieces:300+60*(i%3+1),survie_s:120}),t:l({pieces:300,survie_s:120+i})});
+    const s=Cr.apparie(P8,cD),pl=P.lirePlan({});
+    const dh=P.decision(pl,{j:2,n:48,z:s.z,borne:3,f:1,sens:'haut'}),db=P.decision(pl,{j:2,n:48,z:s.z,borne:3,f:1,sens:'bas'});
+    verdict('b10 : apparie sur le debit (12 paires, le bras ramasse plus) : d > 0, z grand ; sens haut -> net-aide, sens bas -> net-nuit',s.m===12&&s.d>0&&s.z>3&&dh==='net-aide'&&db==='net-nuit',
+      'd '+s.d.toFixed(2)+' z '+s.z.toFixed(2)+' '+dh+'/'+db);
+    const P2=[{b:l({survie_s:15}),t:l({})},{b:l({}),t:l({survie_s:12})},{b:l({pieces:400}),t:l({})},{b:l({pieces:360}),t:l({})}];
+    const s2=Cr.apparie(P2,cD);
+    verdict('b10 : une course sous 20 s chez le bras OU chez le temoin : la graine n\'est pas lue (4 paires -> 2 lues)',s2.m===2&&Math.abs(s2.d-40)<1e-9,JSON.stringify(s2));
+  });
+
+  /* ===== b11 : les gardes (29/11, lot « banc-debit ») ===== */
+  await essai('b11',async()=>{
+    const l=(x)=>Object.assign({mesuree:true,pieces:300,survie_s:120},x);
+    const gS={type:'survie',sens:'haut',pasPire:15};
+    const pairesDe=dS=>dS.map(d=>({b:l({survie_s:120+d}),t:l({})}));
+    const a=Cr.garde(pairesDe([-10,-20,-5,-15]),gS),b=Cr.garde(pairesDe([-30,-20,-10,-20]),gS),c=Cr.garde(pairesDe([-15,-15]),gS),d0=Cr.garde([],gS);
+    const gB=Cr.garde([{b:{causesMorts:['roche','roche']},t:{causesMorts:['roche']}},{b:{causesMorts:['roche']},t:{causesMorts:[]}}],{type:'causes',famille:['roche'],sens:'bas',pasPire:0.5});
+    verdict('b11 : garde survie, pas plus de 15 s perdu : -12,5 s tenue ; -20 s non tenue ; -15 s pile tenue ; aucune graine non tenue ; sens bas (morts) : +1 > 0,5 non tenue',
+      a.tenue&&!b.tenue&&c.tenue&&!d0.tenue&&!gB.tenue&&a.m===4&&Math.abs(a.d+12.5)<1e-9&&typeof a.borne95==='number'&&a.sure===false,JSON.stringify(a)+' / '+JSON.stringify(b));
+    let rf=[];
+    for(const G of [[{type:'survie',sens:'haut',pasPire:-1}],[{type:'survie',sens:'haut'}],[{type:'F',sens:'haut',pasPire:1}],[{type:'compteur',cle:'sortieOn',sens:'haut',pasPire:1}],
+      [gS,gS,gS,gS],[],{type:'survie'}])try{Cr.lireGardes(G,{declics:Gn.DECLICS||[]});rf.push('accepte');}catch(e){rf.push(e.code);}
+    verdict('b11 : gardes refusees (code 1) : pasPire negatif ou absent, type F, compteur, 4 gardes, liste vide, pas une liste',rf.every(x=>x===1),rf.join(','));
+    /* par la ligne de commande : un bras net sur le debit qui perd 40 s de survie -> « net-garde » ; un bras net sur le debit sans perte -> candidat */
+    const parent=path.join(BAC,'b11'),etat=path.join(parent,'etat');
+    const vG=vagueBase({nom:'v009-garde',numero:9,bras:[
+      {nom:'lache',critere:{type:'debit',sens:'haut'},gardes:[{type:'survie',sens:'haut',pasPire:15}]},
+      {nom:'bord',critere:{type:'debit',sens:'haut'},gardes:[{type:'survie',sens:'haut',pasPire:15}]},
+      {nom:'coup',critere:{type:'debit',sens:'haut'}}]});
+    const dG=vagueDans(parent,vG);
+    const ver=await lancer(['--vague',dG,'--verifier','--etat',etat,'--bras',fbras]);
+    const pj=lire(path.join(dG,'plan.json'));
+    const sha=n=>pj.bras.find(b=>b.nom===n).shaPilote,E0=Object.assign({},EFFET);
+    const DEB={[sha('lache')]:80,[sha('bord')]:80};EFFET[sha('lache')]=-60;EFFET[sha('bord')]=0;
+    SC.temoin=pj.temoin.shaPilote;
+    SC.modele=t=>{const x=modeleNormal(t),g=t.graine,meme=x.empreinte==='e'+h('T|'+g).toString(16);
+      const deb=200+h('deb|'+g)%60+(meme?0:(h('debb|'+t.shaPilote+'|'+g)%21)-10+(DEB[t.shaPilote]||0));
+      x.pieces=Math.round(deb*x.survie_s/60);return x;};
+    const r=await lancer(['--vague',dG,'--etat',etat,'--bras',fbras]);
+    SC.modele=modeleNormal;for(const k of Object.keys(EFFET))delete EFFET[k];Object.assign(EFFET,E0);
+    const R=lire(path.join(dG,'resultat.json')),Rg=lire(path.join(dG,'regards.json'));
+    const fin=fs.readFileSync(path.join(dG,'resume.txt'),'utf8'),jr=fs.readFileSync(path.join(dG,'journal.md'),'utf8');
+    const L=R.bras.lache,B=R.bras.bord,K=R.bras.coup;
+    verdict('b11 : par la ligne de commande : lache (debit +80, survie -60) -> « net-garde », decisionArret net-aide, pas candidat ; bord (debit +80) -> net-aide candidat, garde tenue',
+      ver.code===0&&r.code===0&&L.verdict==='net-garde'&&L.decisionArret==='net-aide'&&L.candidat===false&&L.gardeTenue===false&&L.gardes[0].d< -15&&
+      B.verdict==='net-aide'&&B.candidat===true&&B.gardeTenue===true&&!('gardes' in K)&&!('decisionArret' in K),
+      r.code+' ; lache '+L.verdict+' garde d '+(L.gardes&&L.gardes[0].d)+' ; bord '+B.verdict+' garde d '+(B.gardes&&B.gardes[0].d)+' ; coup '+K.verdict);
+    const regLache=Rg.regards.map(x=>x.bras.lache).filter(Boolean);
+    verdict('b11 : la garde ne change pas la regle d\'arret : dans regards.json, lache s\'arrete sur « net-aide » et ses gardes ne sont lues qu\'a l\'arret',
+      regLache[regLache.length-1].decision==='net-aide'&&regLache.slice(0,-1).every(x=>!('gardes' in x))&&'gardes' in regLache[regLache.length-1]);
+    const t11=[/net sur le critere, garde non tenue/.test(fin),/n'est PAS un\s+candidat/.test(fin),/NON TENUE/.test(fin),/les pieces par minute de survie/.test(fin),
+      /garde : la survie en s, pas plus de 15 s perdu/.test(jr),/\(garde non tenue\)/.test(jr),/net sur le critere, garde non tenue/.test(jr),
+      Rp.lireIndex(fs.readFileSync(path.join(parent,'INDEX.md'),'utf8')).vagues[vG.nom].statut==='candidat',fin.split('\n').every(x=>x.length<=118)];
+    verdict('b11 : resume.txt, journal.md, INDEX.md : « garde non tenue », le critere en mots, la garde en mots ; INDEX : candidat (bord) ; lignes <= 118 colonnes',
+      t11.every(Boolean),t11.join(','));
+    verdict('b11 : --verifier dit le critere debit et la garde',/critere : les pieces par minute de survie \(plus = mieux\) ; garde : la survie en s/.test(ver.texte),ver.texte.split('\n')[1]);
+    verdict('b11 : le debit est dans les secondaires de chaque bras (moyennes, ecart apparie, sans seconde chance)',['lache','bord','coup'].every(n=>{const D=R.bras[n].secondaires.debit;
+      return D&&typeof D.bras==='number'&&typeof D.temoin==='number'&&D.m>0&&typeof D.d==='number'&&D.sansChance&&typeof D.sansChance.m==='number';}),JSON.stringify(R.bras.bord.secondaires.debit));
+  });
+
+  /* ===== b12 : la non-regression (29/11, lot « banc-debit ») : la vague v001 telle qu'ecrite, jouee sur le faux ordonnanceur par le code d'AVANT
+     (git, BASE_V001 : le code avec lequel elle a ete lancee) et par celui-ci : memes regards.json, resume.txt, journal.md ; resultat.json pareil
+     hors la date et la seule cle ajoutee (secondaires.debit) ===== */
+  await essai('b12',async()=>{
+    const BASE_V001='cae5402709ca3e9132ede3d5e78f7c04b5244b46';
+    const cp=require('child_process'),Module=require('module'),RACINE=path.join(EVO,'..','..');
+    const gitShow=rel=>cp.execFileSync('git',['-C',RACINE,'show',BASE_V001+':'+rel],{maxBuffer:1e8}).toString('utf8');
+    let Ancien;
+    try{
+      const noms=['plan','criteres','bras','rapport','banc'],M={};
+      const charger=nom=>{if(M[nom])return M[nom].exports;const f=path.join(BANC,nom+'.js'),m=new Module(f,module);m.filename=f;m.paths=Module._nodeModulePaths(BANC);M[nom]=m;
+        const req0=m.require.bind(m);m.require=id=>{const k=String(id).replace(/^\.\//,'').replace(/\.js$/,'');return String(id).indexOf('./')===0&&noms.includes(k)?charger(k):req0(id);};
+        m._compile(gitShow('ml/evolution/banc/'+nom+'.js').replace(/^#!.*/,''),f);return m.exports;};
+      Ancien=charger('banc');
+    }catch(e){verdict('b12 : le code d\'avant se lit dans git ('+BASE_V001.slice(0,9)+')',false,String(e&&e.message||e).slice(0,300));return;}
+    const v1=JSON.parse(fs.readFileSync(path.join(BANC,'vagues','v001-confirmation-gestes','vague.json'),'utf8'));
+    const fAncien=path.join(BAC,'b12','bras-ancien.json');fs.mkdirSync(path.dirname(fAncien),{recursive:true});fs.writeFileSync(fAncien,gitShow('ml/evolution/banc/bras.json'));
+    const jouer=async(Bx,quoi,fb)=>{
+      const parent=path.join(BAC,'b12',quoi),d=vagueDans(parent,v1),e=path.join(parent,'etat');
+      const run=args=>{const L=[];return Bx.principal(args,{creer:faux,REF,epoque:EP,dire:t=>L.push(t),maintenant:()=>'2026-11-28T12:00:00.000Z'}).then(code=>({code,texte:L.join('\n')}));};
+      const a=await run(['--vague',d,'--verifier','--etat',e,'--bras',fb]);
+      SC.temoin=lire(path.join(d,'plan.json')).temoin.shaPilote;SC.modele=modeleNormal;
+      const b=await run(['--vague',d,'--etat',e,'--bras',fb]);
+      const f=n=>fs.readFileSync(path.join(d,n),'utf8');
+      return {codes:a.code+','+b.code,plan:lire(path.join(d,'plan.json')),regards:f('regards.json'),resume:f('resume.txt'),journal:f('journal.md'),res:lire(path.join(d,'resultat.json')),verif:a.texte};};
+    const A=await jouer(Ancien,'avant',fAncien),N2=await jouer(Bb,'apres',path.join(BANC,'bras.json'));
+    const sansDebit=r=>{const y=sansDate(r);for(const b of Object.values(y.bras))delete b.secondaires.debit;return y;};
+    const verdictsA=Object.entries(A.res.bras).map(([k,x])=>k+' '+x.verdict+' au '+x.regard).join(', ');
+    verdict('b12 : v001 (5 bras, 24/24/192) par le code d\'avant et par celui-ci : codes 0, memes pilotes, meme regards.json, resume.txt et journal.md',
+      A.codes==='0,0'&&N2.codes==='0,0'&&JSON.stringify(A.plan.bras.map(b=>b.shaPilote))===JSON.stringify(N2.plan.bras.map(b=>b.shaPilote))&&
+      A.regards===N2.regards&&A.resume===N2.resume&&A.journal===N2.journal,A.codes+' / '+N2.codes+' ; verdicts '+verdictsA);
+    verdict('b12 : resultat.json identique hors la date et secondaires.debit ; memes verdicts ; aucune cle gardes ni decisionArret',
+      JSON.stringify(sansDebit(A.res))===JSON.stringify(sansDebit(N2.res))&&Object.values(N2.res.bras).every(x=>x.secondaires.debit&&!('gardes' in x)&&!('decisionArret' in x)));
+    const pA=JSON.stringify(sansDate(A.plan)),pN=JSON.stringify(sansDate(N2.plan));
+    verdict('b12 : plan.json identique (date a part) : une vague sans garde garde le plan d\'avant',pA===pN);
+    /* la reprise : le plan.json ecrit par le code d'avant, relu par celui-ci (comme v001 le sera) -> pas de code 4, memes regards */
+    const dR=path.join(BAC,'b12','avant',v1.nom),eR=path.join(BAC,'b12','avant','etat');
+    const L=[];const cR=await Bb.principal(['--vague',dR,'--etat',eR,'--bras',path.join(BANC,'bras.json')],{creer:faux,REF,epoque:EP,dire:t=>L.push(t),maintenant:()=>'2026-11-28T12:00:00.000Z'});
+    verdict('b12 : la vague lancee par le code d\'avant reprend avec celui-ci (code 0, pas 4) et rend le meme regards.json',cR===0&&fs.readFileSync(path.join(dR,'regards.json'),'utf8')===A.regards,
+      cR+' '+L.slice(-1)[0]);
+  });
+
+  /* ===== b13 : les faux « net » (29/11, lot « banc-debit ») : le critere debit sous « aucun effet », et les gardes qui ne changent aucune decision ===== */
+  await essai('b13',async()=>{
+    const plan=P.lirePlan({}),R=P.regardsDe(plan),K=5,c=P.constanteOBF(plan.alpha/K,R);
+    const PARTS=[1,1,0.6,0.6,0.3];
+    async function uneVague(v,avecGardes){
+      const rng=Gr.mulberry32(h('b13|'+v)),bras=PARTS.map((_,i)=>Object.assign({nom:'b'+i,critere:{type:'debit',sens:i%2?'bas':'haut'}},
+        avecGardes?{gardes:[{type:'survie',sens:'bas',pasPire:0}]}:{}));   /* une garde souvent violee (les survies changees sont un peu plus longues) */
+      const T=[];
+      /* une course : la survie (12 a 600 s, 3 % sous 20 s) et un debit propre a la graine, plus un bruit par course ; aucun effet des bras */
+      const course=(i,t)=>{const s=t?t._s*Math.exp(0.5*rng.normal()):12+Math.exp(4.6+0.8*rng.normal());const sv=Math.min(900,s);
+        const deb=(t?t._d:200+40*rng.normal())+30*rng.normal();return {mesuree:true,survie_s:sv,pieces:Math.max(0,Math.round(deb*sv/60)),empreinte:'c'+i+'|'+rng.suivant(),empreinteTouches:'k'+i,_s:sv,_d:t?t._d:deb};};
+      const ligne=(qui,i)=>{if(qui==='temoin'){const l=course(i,null);l.empreinte='t'+i;T[i]=l;return l;}
+        const a=+qui.slice(1),t=T[i];if(rng.suivant()>=PARTS[a])return Object.assign({},t);return course(i,t);};
+      return Bb.derouler({plan,regards:R,c,bras,jouer:async paquet=>paquet.map(x=>ligne(x.qui,x.i)),statistique:(paires,cr)=>Cr.statistique(paires,cr,{})});}
+    const V=1000;let avecNet=0,memes=0,netAide=0,netAideGarde=0,nuls=0,lus=0;
+    for(let v=0;v<V;v++){
+      const D=await uneVague(v,false),G=await uneVague(v,true);
+      let net=false,pareil=true;
+      for(const n of Object.keys(D.bras)){const e=D.bras[n],g=G.bras[n];if(/^net/.test(e.decision))net=true;if(e.decision!==g.decision||e.n!==g.n)pareil=false;
+        if(e.decision==='net-aide')netAide++;if(Rp.verdictDe(g.decision,g.dernier)==='net-aide')netAideGarde++;}
+      if(net)avecNet++;if(pareil)memes++;
+      const r0=D.regards[0];for(const x of Object.values(r0.bras)){lus+=x.m;nuls+=24-x.m;}}
+    const p=avecNet/V,se=Math.sqrt(p*(1-p)/V),bas=p-1.96*se;
+    verdict('b13 : 1 000 vagues de 5 bras jugees sur le debit, sans effet (survies de 12 a 900 s ; une graine sous 20 s n\'est pas lue) : faux « net » <= 5,5 %, borne basse a 95 % sous 5 %',
+      p<=0.055&&bas<0.05,(100*p).toFixed(2)+' % ['+(100*bas).toFixed(2)+' ; '+(100*(p+1.96*se)).toFixed(2)+'] ; au 1er regard, '+(100*nuls/(nuls+lus)).toFixed(1)+' % des graines non lues (sous 20 s)');
+    verdict('b13 : avec une garde sur chaque bras, les 1 000 vagues prennent les MEMES decisions aux memes regards ; les « net-aide » apres garde ne sont jamais plus nombreux',
+      memes===V&&netAideGarde<=netAide,memes+' vagues identiques sur '+V+' ; net-aide '+netAide+' -> '+netAideGarde+' apres garde');
   });
 
   fs.rmSync(BAC,{recursive:true,force:true});

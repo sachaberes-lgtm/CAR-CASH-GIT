@@ -17,6 +17,11 @@
     "bord-slalom": { "dit": "les deux ensemble, jamais joues ensemble", "genes": { "bordOn": 1, "slalomOn": 1 } },
     "suit":        { "dit": "au sol apres la pose, la ligne suit la glisse de la caisse", "genes": { "suitOn": 1 } },
     "fuir-vite":   { "dit": "fuir le danger plus tot quand la caisse va vite (sacre c0026)", "genes": { "fuirVite": 1 } },
-    "bord-sortie": { "dit": "la nitro gardee au decollage sur toutes les maps (bordOn hors decor, sortieOn sur decor)", "genes": { "bordOn": 1, "sortieOn": 1 } }
+    "bord-sortie": { "dit": "la nitro gardee au decollage sur toutes les maps (bordOn hors decor, sortieOn sur decor)", "genes": { "bordOn": 1, "sortieOn": 1 } },
+    "nitro-sol":   { "dit": "plus de nitro au sol : elle s allume des que la jauge passe 0,25 (0,45 chez c0025), ne se coupe que sous 0,1 (0,25) et reste permise jusqu a un travers de 0,6 (0,35) ; etude des pieces du 28/11 : les joueurs roulent plus souvent nitro allumee", "genes": { "capMax": 0.6, "jaugeAllume": 0.25, "jaugeCoupe": 0.1 } },
+    "vise-large":  { "dit": "une marge au bord de 5 au lieu de 10 : le pilote va chercher les pieces plus pres du bord (marge regle aussi sa ligne dans les virages)", "genes": { "marge": 5 } },
+    "racc-fermes": { "dit": "ouvre les raccourcis que c0025 a fermes : la grotte et le canyon (les cartes et le jumeau), la jade (les cartes ; son jumeau l est deja) ; etude des pieces : arriver plus tot aux portails, ou la route est plus riche", "genes": { "raccCartes_grotte": 1, "raccJumeau_grotte": 1, "raccCartes_canyon": 1, "raccJumeau_canyon": 1, "raccCartes_jade": 1 } },
+    "fig3":        { "dit": "jusqu a 3 figures par vol au lieu de 2 (les figures font 12 % de l ecart de pieces aux joueurs)", "genes": { "figMax": 3 } },
+    "nitro-decor": { "dit": "sur les maps a decor, la nitro gardee dans des virages plus serres (nitroDecor 1,5 au lieu de 1, le haut de sa borne) : aller plus vite y tue-t-il plus, y ramasse-t-on plus ?", "genes": { "nitroDecor": 1.5 } }
   }
 }

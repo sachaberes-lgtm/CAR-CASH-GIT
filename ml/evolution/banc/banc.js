@@ -17,7 +17,10 @@
    imposee non appliquee, ou plus de 10 % des courses d'un regard non mesurees ; 3 interrompue ; 4 la vague, l'epoque, la note, le bootstrap ou un
    pilote a change depuis le depart (plan.json) ; 5 un autre banc tient le verrou.
    La reprise : a chaque lancement tout est refabrique et compare a plan.json, puis tout se recalcule depuis les courses (le cache rend celles deja
-   jouees ; chaque regard ne lit que SES graines ; les bootstraps ont leur graine) : memes decisions, regards.json reecrit en entier. */
+   jouees ; chaque regard ne lit que SES graines ; les bootstraps ont leur graine) : memes decisions, regards.json reecrit en entier.
+   (29/11, lot « banc-debit ») le critere « debit » (criteres.js), le debit dans les secondaires de TOUTES les vagues (une cle de plus a la fin de
+   resultat.json, secondaires.debit), et les gardes facultatives d'un bras (lues a son arret ; « net-garde » au lieu de « net-aide » si l'une n'est
+   pas tenue). Une vague sans garde a le plan.json, le regards.json, le resume.txt et le journal.md d'avant, octet pour octet (tests b12). */
 'use strict';
 const fs=require('fs'),path=require('path');
 const BANC=__dirname,EVO=path.join(__dirname,'..');
@@ -38,7 +41,7 @@ const r6=x=>typeof x==='number'&&isFinite(x)?Math.round(x*1e6)/1e6:x;
 async function derouler(o){
   const plan=o.plan,R=o.regards,noms=o.bras.map(b=>b.nom);
   const L={temoin:[]};for(const n of noms)L[n]=[];
-  const E={};for(const b of o.bras)E[b.nom]={critere:b.critere,actif:true,decision:null,j:null,n:null,premier:null,dernier:null};
+  const E={};for(const b of o.bras)E[b.nom]={critere:b.critere,gardes:b.gardes||null,actif:true,decision:null,j:null,n:null,premier:null,dernier:null};
   const regards=[];let courses=0,nonMesurees=0,ms=0;
   for(let j=1;j<=R.length;j++){
     const n=R[j-1],avant=j>1?R[j-2]:0,actifs=noms.filter(x=>E[x].actif);
@@ -61,6 +64,9 @@ async function derouler(o){
       const borne=P.borne(plan,o.c,s.m);
       const decision=P.decision(plan,{j,n,z:s.z,borne,f:pc.f,sens:E[x].critere.sens});
       const y={m:s.m,identiques:pc.identiques,f:pc.f,d:s.d,se:s.se,z:s.z,borne,decision};
+      /* (29/11, lot « banc-debit ») les gardes, lues a l'arret seulement, sur les memes paires ; elles ne changent pas « decision » (la regle
+         d'arret) : rapport.verdictDe en tire le verdict. Un bras sans garde n'a pas ces cles : regards.json d'une vague sans garde est celui d'avant. */
+      if(E[x].gardes&&decision!=='continuer'){y.gardes=E[x].gardes.map(g=>Cr.garde(paires,g));y.gardeTenue=y.gardes.every(g=>g.tenue);}
       rec.bras[x]=y;
       const e=E[x];e.dernier=Object.assign({j,n},y);if(!e.premier)e.premier=e.dernier;
       if(decision!=='continuer'){e.actif=false;e.decision=decision;e.j=j;e.n=n;}}
@@ -96,6 +102,13 @@ function secondaires(Lt,Lb,n,nom,o){
   S.cartes={bras:cartes(LB),temoin:cartes(LT)};
   const chance=lignes=>{const X=lignes.filter(l=>l.chancePrise===true||l.chancePrise===false);return X.length?r6(X.filter(l=>l.chancePrise).length/X.length):null;};
   S.partChancesPrises={bras:chance(LB),temoin:chance(LT)};
+  /* (29/11, lot « banc-debit ») le debit, dans TOUTES les vagues (une cle de plus a la fin des secondaires ; rien d'autre ne bouge) : les pieces de
+     la fin par minute de survie, null sous 20 s ; l'ecart apparie sur toutes les paires, puis sur les paires sans seconde chance prise (la ou la
+     fin compte toutes les pieces ramassees) */
+  {const cD={type:'debit',sens:'haut'},X=Cr.apparie(paires,cD),sansChance=paires.filter(p=>p.b.chancePrise!==true&&p.t.chancePrise!==true),Y=Cr.apparie(sansChance,cD);
+    const moyD=lignes=>{const A=lignes.map(Cr.debit).filter(x=>x!=null);return A.length?r6(A.reduce((s,x)=>s+x,0)/A.length):null;};
+    S.debit={dit:'pieces de la fin par minute de survie (null sous '+Cr.DEBIT_SURVIE_MIN+' s) ; une seconde chance prise en retire un palier',
+      bras:moyD(LB),temoin:moyD(LT),m:X.m,d:r6(X.d),se:r6(X.se),sansChance:{m:Y.m,d:r6(Y.d),se:r6(Y.se)}};}
   return S;}
 
 /* ===== LE RESULTAT (resultat.json) : deterministe (sauf « date ») : le meme apres une reprise ===== */
@@ -103,9 +116,12 @@ function resultat(planJ,D,o){
   const res={format:'banc-resultat-1',date:o.maintenant(),vague:planJ.vague.nom,numero:planJ.vague.numero,question:planJ.vague.question,
     epoque:planJ.epoque,temoin:{genome:planJ.temoin.genome,shaPilote:planJ.temoin.shaPilote},k:planJ.k,alphaBras:planJ.alphaBras,c:r6(planJ.c),bras:{}};
   for(const b of planJ.bras){const e=D.bras[b.nom],x=e.dernier,x1=e.premier;
-    res.bras[b.nom]={critere:b.critere,verdict:e.decision,regard:e.j,graines:e.n,m:x.m,d:r6(x.d),se:r6(x.se),z:r6(x.z),borne:r6(x.borne),
-      biaiseParLArret:/^net/.test(e.decision)&&e.n<planJ.vague.plan.plafond,dPremier:r6(x1.d),sePremier:r6(x1.se),candidat:e.decision==='net-aide',
-      f:r6(x.f),identiques:x.identiques,secondaires:secondaires(D.lignes.temoin,D.lignes[b.nom],e.n,b.nom,o)};}
+    /* (29/11, lot « banc-debit ») le verdict tient compte des gardes (net-aide -> net-garde si une garde n'est pas tenue) ; sans garde, c'est la decision */
+    const verdict=Rp.verdictDe(e.decision,x);
+    res.bras[b.nom]={critere:b.critere,verdict,regard:e.j,graines:e.n,m:x.m,d:r6(x.d),se:r6(x.se),z:r6(x.z),borne:r6(x.borne),
+      biaiseParLArret:/^net/.test(e.decision)&&e.n<planJ.vague.plan.plafond,dPremier:r6(x1.d),sePremier:r6(x1.se),candidat:verdict==='net-aide',
+      f:r6(x.f),identiques:x.identiques,secondaires:secondaires(D.lignes.temoin,D.lignes[b.nom],e.n,b.nom,o)};
+    if(b.gardes){const r=res.bras[b.nom];r.decisionArret=e.decision;r.gardes=(x.gardes||[]).map(g=>Object.assign({},g,{d:r6(g.d),se:r6(g.se),borne95:r6(g.borne95)}));r.gardeTenue=x.gardeTenue===true;}}
   const der=D.regards[D.regards.length-1];
   res.courses=der?der.courses:0;
   res.nonMesurees=o.nonMesurees;
@@ -206,7 +222,7 @@ async function principal(argv,o){
     const bootstrap=cfg.validation&&cfg.validation.bootstrap!=null?cfg.validation.bootstrap:400;
     const planJ={format:'banc-plan-1',date:maintenant(),vague,vagueSha:V.sha,
       temoin:{nom:'temoin',dit:F.temoin.dit,genes:F.temoin.genes,ecarts:F.temoin.ecarts,genome:F.temoin.id,shaPilote:F.temoin.shaPilote},
-      bras:F.bras.map(b=>({nom:b.nom,dit:b.dit,genes:b.genes,ecarts:b.ecarts,critere:b.critere,genome:b.id,shaPilote:b.shaPilote})),
+      bras:F.bras.map(b=>Object.assign({nom:b.nom,dit:b.dit,genes:b.genes,ecarts:b.ecarts,critere:b.critere},b.gardes?{gardes:b.gardes}:{},{genome:b.id,shaPilote:b.shaPilote})),
       k,alpha:vague.plan.alpha,alphaBras,c,regards,graines:{premiere:graines[0],derniere:graines[graines.length-1],pas:P.PAS_GRAINE},
       tmax:vague.tmax,epoque:{courses:ep.courses,note:ep.note},bootstrap};
 
@@ -231,7 +247,8 @@ async function principal(argv,o){
     const direPlan=()=>{
       dire('vague '+vague.nom+' (numero '+vague.numero+') : temoin '+vague.temoin+' genome '+F.temoin.id+' pilote '+F.temoin.shaPilote.slice(0,12)+
         (vague.carte?' ; carte '+vague.carte:'')+' ; tmax '+vague.tmax+' s');
-      for(const b of F.bras)dire('  bras '+b.nom+' : '+JSON.stringify(b.genes)+' -> genome '+b.id+' pilote '+b.shaPilote.slice(0,12)+' ; critere : '+Cr.dire(b.critere));
+      for(const b of F.bras)dire('  bras '+b.nom+' : '+JSON.stringify(b.genes)+' -> genome '+b.id+' pilote '+b.shaPilote.slice(0,12)+' ; critere : '+Cr.dire(b.critere)+
+        (b.gardes?' ; '+b.gardes.map(Cr.direGarde).join(' ; '):''));
       dire('  plan : regards a '+regards.join(', ')+' ; k '+k+', alpha par bras '+alphaBras.toFixed(4)+', constante '+c.toFixed(3)+' ; graines '+graines[0]+' a '+graines[graines.length-1]+
         ' ; epoque des courses '+ep.courses+', de la note '+ep.note+' ; bootstrap '+bootstrap);};
 

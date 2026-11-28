@@ -8,7 +8,8 @@ répond à une question simple : **cette idée, allumée, change-t-elle quelque 
 
 **Comment il fait.**
 1. Une **vague** compare 1 à 5 idées (des « bras ») au pilote de départ (le « témoin », c0025), sur les **mêmes courses** (mêmes graines).
-2. Avant de jouer, la vague **écrit sa question et, pour chaque bras, ce qu'elle va regarder** (le critère : le palier, la survie, un type de mort…).
+2. Avant de jouer, la vague **écrit sa question et, pour chaque bras, ce qu'elle va regarder** (le critère : le palier, la survie, un type de mort,
+   les pièces par minute… et, si on veut, une garde : ce que le bras n'a pas le droit de perdre).
    On ne change plus d'avis ensuite : le banc refuse une vague modifiée.
 3. Elle regarde après 24 graines, puis toutes les 24, jusqu'à 192. Un bras **s'arrête dès que c'est clair** (« net »), s'il ne change presque
    aucune course (« trop rare »), s'il ne montre rien (« futilité ») ou au bout (« plafond »).
@@ -19,6 +20,8 @@ répond à une question simple : **cette idée, allumée, change-t-elle quelque 
 - **« NET : aide »** = un **candidat**, pas une preuve. Il faut une **seconde vague**, sur des graines neuves, avec ce seul bras et un nombre fixe de
   graines (une « confirmation »). C'est la leçon du coffre : un « +2 paliers » sur des graines rejouées était la chance du gagnant.
 - **« rien de net »** ne veut pas dire « ne fait rien » : à 192 graines, le banc voit un effet d'environ un palier 3 fois sur 4.
+- **« net sur le critère, garde non tenue »** : le bras fait mieux sur son critère, mais coûte plus que ce que sa garde permettait (par exemple de la
+  survie) : pas un candidat.
 - **« trop rare »** : l'idée ne change presque aucune course sur ces maps. Essayer une vague sur une map où elle agit (par exemple la grotte).
 - Le banc **n'allume jamais rien lui-même** et ne touche pas à la sélection. C'est toi qui décides.
 
@@ -63,9 +66,66 @@ Un dossier `vagues/<nom>/` avec un fichier `vague.json` :
 - **`fixes`** : des gènes posés chez le témoin **et** chez tous les bras (le seul endroit où la seconde chance, `chancePalierMin`, peut changer).
 - **`bras`** : des noms du catalogue `bras.json` (chaque bras y dit pourquoi il existe et quels gènes il change).
 - **`critere`** : `palier`, `F`, `E` (la note de la sélection), `mesure` + `cle` (une des 15 mesures des joueurs), `causes` + `famille` (le nombre de
-  morts de ces causes, toutes les morts de la partie comptées), `survie`, `vols` ; `sens` : `haut` (plus = mieux) ou `bas`.
+  morts de ces causes, toutes les morts de la partie comptées), `survie`, `vols`, `debit` (les pièces par minute de survie, ci-dessous) ;
+  `sens` : `haut` (plus = mieux) ou `bas`.
   **Un compteur n'est jamais un critère** : chez le témoin l'idée est éteinte, son compteur vaut 0, le bras « gagnerait » par construction.
   Les compteurs (combien de fois chaque idée a vraiment agi) sont dans les mesures secondaires.
+- **`gardes`** (facultatif, par bras) : voir « La garde » plus bas.
+
+### Le critère « débit » (29/11)
+
+Pourquoi : c0025 meurt à peu près aussi tôt que les joueurs mais ramasse moitié moins de pièces par minute (`ml/ecurie/etude/echelle-de-bots/pieces/`),
+et aucun autre critère ne voit un débit. `{ "type": "debit", "sens": "haut" }` = **les pièces de la course ÷ sa survie en secondes × 60**, graine par
+graine, apparié au témoin comme la survie.
+
+- **Quelles pièces.** La ligne d'une course ne garde qu'un compte : `pieces`, les pièces de **la fin** de la course (`fin.pieces`, ce que le jeu
+  affiche). Les pièces vraiment ramassées (`pieces_ramassees` de `ml/bot/mesures.js`) n'y sont pas, et les ajouter changerait l'époque des courses.
+  **La limite** : une seconde chance retire un palier de pièces ; sur une course où elle est prise, le débit est sous-estimé d'environ un palier
+  (de 40 à 240 pièces selon le palier). C'est rare (3 courses sur 105 dans l'état du banc du 28/11), et la seconde chance est réglée pareil chez le
+  témoin et chez les bras ; les secondaires redonnent l'écart sans ces courses (`secondaires.debit.sansChance`).
+- **Sous 20 s de survie, le débit n'est pas lu** (la graine ne compte pas). Sur les 1 250 courses de 900 s du banc d'étude, la plus courte vit 12,3 s
+  (la division n'explose jamais) ; 35 vivent moins de 20 s (2,8 %), avec un débit plus bas et plus dispersé (163 pièces/min, écart-type 68, contre
+  192 à 266 et 48 à 56 au-delà) : il dit le départ de la route, pas la conduite. Le seuil des mesures des joueurs (60 s) en écarterait 20 %.
+- **Ce qu'il ne sépare pas.** La route est plus riche après chaque portail (de 55 à 240 pièces offertes par km) : un pilote qui vit plus longtemps
+  ramasse plus par minute sans conduire autrement (corrélation 0,28 entre le log de la survie et le débit, 1 215 courses). Un débit plus haut peut
+  donc venir d'une survie plus longue ; un débit plus haut **avec** une survie plus courte, c'est ce que la garde surveille.
+- Le débit est dans les mesures secondaires de **toutes** les vagues (`secondaires.debit` : les moyennes, l'écart apparié et son erreur), même quand
+  il n'est pas le critère.
+
+### La garde (29/11)
+
+`"gardes": [ { "type": "survie", "sens": "haut", "pasPire": 15 } ]` dans un bras = « ce bras ne peut être dit **NET : aide** que si, sur les graines
+qu'il a lues, sa survie moyenne ne perd pas plus de 15 s sur le témoin ». Sinon son verdict s'écrit **« net sur le critère, garde non tenue »**
+(`net-garde`), et ce n'est pas un candidat. Jusqu'à 3 gardes par bras ; types : `palier`, `survie`, `vols`, `causes`, `mesure`, `debit` (pas F ni E) ;
+`pasPire` est dans l'unité de la garde (s, palier, mort par course, pièce/min).
+
+- **Elle ne change pas la règle d'arrêt** : le bras s'arrête au même regard, sur la même décision ; la garde est lue à ce moment-là, sur les mêmes
+  graines. Elle ne peut que retirer des « NET : aide » : **aucun risque de faux « net-aide » en plus** (vérifié : 1 000 vagues simulées prennent les
+  mêmes décisions avec et sans garde, `tests/banc.test.js` b13).
+- **Ce qu'elle vaut.** C'est l'écart moyen lu, sans marge statistique : sur peu de graines il est bruité. L'écart de survie apparié a un
+  écart-type de 80 à 95 s par graine pour un bras qui change presque toutes les courses (lacheOn, suitOn, slalomOn, gestes5 du banc d'étude,
+  96 graines chacun), 50 s pour un bras qui en change un tiers (fuirVite) : à 24 graines, une garde de 15 s sur un bras qui change tout et ne coûte
+  rien tombe par hasard environ 1 fois sur 5 ; à 96 graines, environ 1 fois sur 20. Le banc écrit aussi la
+  borne à 95 % de cet écart (`borne95`) et dit « tenue de peu » quand cette borne dépasse la limite : une garde tenue de peu se revérifie dans la
+  vague de confirmation.
+- Une garde écrite seulement dans la question (comme celle de `slalom` dans v001) n'est pas lue par le banc : elle se juge à la main.
+
+Exemple (la vague 2 annoncée le 28/11 : cinq réglages de l'étude des pièces, jugés sur le débit, gardés sur la survie) :
+
+```json
+{ "format": "banc-vague-1", "numero": 2, "nom": "v002-debit",
+  "question": "Les cinq reglages de l etude des pieces font-ils ramasser plus de pieces par minute, sans mourir plus tot ?",
+  "temoin": "c0025", "tmax": 900, "carte": null, "fixes": {},
+  "plan": { "premier": 24, "pas": 24, "plafond": 192, "alpha": 0.05, "futilite": 0.5, "fMin": 0.1 },
+  "bras": [
+    { "nom": "nitro-sol",   "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 15 } ] },
+    { "nom": "vise-large",  "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 15 } ] },
+    { "nom": "racc-fermes", "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 15 } ] },
+    { "nom": "fig3",        "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 15 } ] },
+    { "nom": "nitro-decor", "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 15 } ] } ] }
+```
+
+(Un exemple, pas une vague écrite : le numéro 2 et les seuils sont à décider avant de la jouer.)
 
 ## Ce que le banc écrit (dans le dossier de la vague)
 
@@ -97,5 +157,11 @@ Les vagues vont dans git (elles sont légères) ; `etat/` (le cache des courses)
 - **Les mesures du banc** (`tests/banc.test.js`, sans course, une dizaine de secondes) : faux « net » 4,2 % sur 2 000 vagues de 5 bras sans effet
   (102 graines par bras en moyenne) ; un effet de 0,25 écart-type par graine trouvé 74 % des fois (137 graines en moyenne) ; la reprise après un
   arrêt au milieu d'un paquet rend le même résultat.
+- **Les tests du 29/11** (débit et gardes, b10 à b13) : la vague v001 telle qu'écrite, jouée sur le faux ordonnanceur par le code d'avant (lu dans
+  git) et par celui-ci, rend les mêmes `plan.json`, `regards.json`, `resume.txt` et `journal.md`, et le même `resultat.json` hors la date et
+  `secondaires.debit` ; une vague lancée par l'ancien code reprend avec le nouveau. Faux « net » d'une vague de 5 bras jugés sur le débit : 4,6 %
+  sur 1 000 vagues simulées.
+- **L'époque des courses lit les octets de 10 fichiers** (`ml/bot`, `ml/reel`, `modele.js`, `enfant.js`) : une copie du dépôt dont git a écrit ces
+  fichiers avec des fins de ligne CRLF a une autre époque (et une vague y serait refusée en code 4), même si git les dit inchangés.
 - Le banc d'étude d'avant (`ml/ecurie/etude/banc-des-genes/`) reste tel quel ; le v2 en reprend la façon de jouer (l'ordonnanceur de
   `courses.js`, un dossier d'état à lui, le verrou, STOP, les courses graine par graine) et compte comme le contrat le dit pour le reste.
