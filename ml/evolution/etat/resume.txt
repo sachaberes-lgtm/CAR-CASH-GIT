@@ -1,12 +1,12 @@
-Generation 28, phase B, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
+Generation 29, phase B, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
 EN MARCHE (pid 11256, signe de vie il y a 3 s, lance le 28/11 13:11)
-Debit : 475 courses/h (gen. 27 : 312 courses dont 312 jouees, 0 du cache, en 39 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 4.3 +- 0.3, palier 7.6, ecart E 0.83 (132 courses)
-Meneur   5c24646eb719 : F 5.3 +- 0.4, palier 8.8, ecart E 0.86 (72 courses)
-Temoin   19e3767cc346 (c0025) : F 3.3 +- 0.3, palier 6.6, ecart E 0.82 (144 courses)
+Debit : 396 courses/h (gen. 28 : 312 courses dont 312 jouees, 0 du cache, en 47 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 4.4 +- 0.3, palier 7.7, ecart E 0.82 (144 courses)
+Meneur   5c24646eb719 : F 5.1 +- 0.4, palier 8.6, ecart E 0.86 (84 courses)
+Temoin   19e3767cc346 (c0025) : F 3.6 +- 0.3, palier 6.8, ecart E 0.82 (156 courses)
 Coffre (28/11 19:42, gen. 23, 40 courses) : champion - temoin = palier +1.48, E -0.08, ecart classique -0.09
 Validation (gen. 23) : f2eca54e contre 19e3767c : SACRE au 7e regard, sur 96 graines (dF +1.34 +- 0.53)
-Gen. 27 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 28 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
-Mutations comptent-elles ? trop tot pour le dire (179 enfants mesures sur 191) ; r 0.14, tau 0.40 [0.00 ; 0.68]
+Mutations comptent-elles ? trop tot pour le dire (186 enfants mesures sur 191) ; r 0.16, tau 0.42 [0.00 ; 0.67]
