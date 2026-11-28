@@ -1,0 +1,24 @@
+reaction-0 (contre temoin) : NE CHANGE QUE SA MOLETTE ; genome 19e3767cc346 ; pilote 53392e37b0bf
+    reaction.geste [8,11,16,25,35] -> [0,0,0,0,0] (images de 1/60 s)
+    reaction.manche [6,9,14,23,31] -> [0,0,0,0,0] (images de 1/60 s)
+    reaction.nitro [5,7,11,18,25] -> [0,0,0,0,0] (images de 1/60 s)
+    reaction.volant [5,7,12,19,26] -> [0,0,0,0,0] (images de 1/60 s)
+reaction-50 (contre temoin) : NE CHANGE QUE SA MOLETTE ; genome 19e3767cc346 ; pilote 1ac8291c61a0
+    reaction.geste [8,11,16,25,35] -> [4,5,8,13,17] (images de 1/60 s)
+    reaction.manche [6,9,14,23,31] -> [3,5,7,11,16] (images de 1/60 s)
+    reaction.nitro [5,7,11,18,25] -> [2,3,5,9,13] (images de 1/60 s)
+    reaction.volant [5,7,12,19,26] -> [2,4,6,10,13] (images de 1/60 s)
+sans-suivi (contre temoin) : NE CHANGE QUE SA MOLETTE ; genome 19e3767cc346 ; pilote c0a93a01b414
+    suivi.actif true -> false (images de 1/60 s)
+    suivi.retard 9 -> 0 (images de 1/60 s)
+sans-coups (contre temoin) : NE CHANGE QUE SA MOLETTE ; genome 19e3767cc346 ; pilote a8be64b769ff
+    coups.actif true -> false (images de 1/60 s)
+nitro-tenue (contre temoin) : NE CHANGE QUE SA MOLETTE ; genome 19e3767cc346 ; pilote 9c4e43d3cefe
+    nitro.tenue [4,19,60,246,432] -> null (images de 1/60 s)
+machine-reaction (contre machine) : NE CHANGE QUE SA MOLETTE ; genome 19e3767cc346 ; pilote 4b18d4015520
+    reaction.geste [0,0,0,0,0] -> [8,11,16,25,35] (images de 1/60 s)
+    reaction.manche [0,0,0,0,0] -> [6,9,14,23,31] (images de 1/60 s)
+    reaction.nitro [0,0,0,0,0] -> [5,7,11,18,25] (images de 1/60 s)
+    reaction.volant [0,0,0,0,0] -> [5,7,12,19,26] (images de 1/60 s)
+
+RESULTAT : six textes ecrits dans pilotes/ ; chacun ne change que sa molette
