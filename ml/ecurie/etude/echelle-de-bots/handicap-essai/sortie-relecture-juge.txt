@@ -1,0 +1,33 @@
+LA RELECTURE DU JUGE — 2026-11-28 17:50 (temps universel) ; juge extrait de ml/bot/discerner.js, troncature faite ici
+exports lus : cashcar-parties-2026-11-23-1950.json, cashcar-parties-2026-11-23-2020.json, cashcar-parties-2026-11-24-11-05.json, cashcar-parties-2026-11-24-1213.json, cashcar-parties-2026-11-28-1715.json, cashcar-parties-2026-11-28-1731.json ; partiesJoueurs : 20 parties (3 doublons, 2 recollees, 2 ecartees)
+  seance Sacha-2026-11-23T19:29 : Sacha, 5 parties, version(s) 60aa15e, export(s) cashcar-parties-2026-11-23-1950.json ; durees 194 63 545 65 170 s ; pas median 0.1100 0.1100 0.1100 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45 0/45 0/45 0/45
+  seance Sacha-2026-11-23T20:15 : Sacha, 3 parties, version(s) 60aa15e, export(s) cashcar-parties-2026-11-23-2020.json ; durees 153 52 157 s ; pas median 0.1100 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45 0/45
+  seance Leo-2026-11-24T10:46 : Leo, 4 parties, version(s) ccdca9b, export(s) cashcar-parties-2026-11-24-11-05.json ; durees 130 237 14 262 s ; pas median 0.1100 0.1100 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45 0/45 0/45
+  seance Sacha-2026-11-24T12:05 : Sacha, 2 parties, version(s) ccdca9b, export(s) cashcar-parties-2026-11-24-1213.json ; durees 12 396 s ; pas median 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45
+  seance Sacha-2026-11-28T17:05 : Sacha, 3 parties, version(s) cd1b479, export(s) cashcar-parties-2026-11-28-1715.json ; durees 195 294 90 s ; pas median 0.1100 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45 0/45
+  seance Sacha-2026-11-28T17:21 : Sacha, 3 parties, version(s) cd1b479, export(s) cashcar-parties-2026-11-28-1731.json ; durees 189 113 254 s ; pas median 0.1100 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45 0/45
+lot c0025 : 40 courses du tri (choisies : paliers 4 a 8) ; pas median 0.1 s (de 0.1 a 0.11) ; joueurs 0.11 s ; 1er echantillon c0025 (t, km/h) 0/46 0/46 0/46 0/46 0/46 ; version LOCALE
+
+===== T = 60 s =====
+Sacha : 16 parties, seances 5 + 3 + 2 + 3 + 3 ; 11 partages ; W = [60aa15e 5p | 11p] 0.606 ; [60aa15e,60aa15e 8p | 8p] 0.559 ; [60aa15e,ccdca9b 7p | 9p] 0.595 ; [60aa15e,ccdca9b 5p | 11p] 0.815 ; [60aa15e,60aa15e,ccdca9b 10p | 6p] 0.714 ; [60aa15e,cd1b479 8p | 8p] 0.379 ; [60aa15e,cd1b479 6p | 10p] 0.542 ; [60aa15e,60aa15e,cd1b479 11p | 5p] 0.389 ; [ccdca9b,cd1b479 5p | 11p] 0.386 ; [60aa15e,ccdca9b,cd1b479 10p | 6p] 0.294 ; [60aa15e,ccdca9b,cd1b479 8p | 8p] 0.657
+  W : mediane 0.559, min 0.294, max 0.815 ; |AUC(A|B)-AUC(B|A)| au plus 0
+  200 coupes au hasard (8 | 8, seances melangees) : moyenne 0.471, q05 0.276, q95 0.665 ; mediane de W au-dessus de 79 % des coupes
+  stabilite (une partie retiree, 16 fois) : max(W) de 0.69 a 0.849 ; mediane de W de 0.51 a 0.639 ; partages restants 10/8
+  B1 c0025 (22 partages orientes, 60 tirages chacun) : AUC_v mediane 0.854 [de 0.688 a 0.904] ; Delta mediane 0.288 [etendue 0.04 ; 0.547] ; AUC_v <= max(W) 6/22 ; AUC_v > AUC_w 22/22 -> trahi
+  largeur des tirages d'un partage (q05-q95 de AUC_v), mediane 0.14
+  juge entier : Sacha (16) contre c0025 (40) 0.872 ; Sacha contre Leo (4) 0.984
+  juge a UNE mesure, Sacha contre c0025 (les 5 plus fortes) : part du temps en drift 0.258 ; changements de cote par seconde 0.646 ; part du temps nitro 0.642 ; ondulation 0.607 ; part du temps pres du bord 0.396
+  la version : 60aa15e | 60aa15e+ccdca9b+cd1b479 0.606 ; 60aa15e | ccdca9b+cd1b479 0.559 ; 60aa15e+ccdca9b | 60aa15e+cd1b479 0.595 ; 60aa15e+ccdca9b | 60aa15e+cd1b479 0.815 ; 60aa15e+ccdca9b | cd1b479 0.714 ; 60aa15e+cd1b479 | 60aa15e+ccdca9b+cd1b479 0.379 ; 60aa15e+cd1b479 | 60aa15e+ccdca9b+cd1b479 0.542 ; 60aa15e+cd1b479 | ccdca9b+cd1b479 0.389 ; ccdca9b+cd1b479 | 60aa15e+cd1b479 0.386 ; 60aa15e+ccdca9b+cd1b479 | 60aa15e+cd1b479 0.294 ; 60aa15e+ccdca9b+cd1b479 | 60aa15e+cd1b479 0.657
+
+===== T = 120 s =====
+Sacha : 16 parties, seances 5 + 3 + 2 + 3 + 3 ; 11 partages ; W = [60aa15e 5p | 11p] 0.647 ; [60aa15e,60aa15e 8p | 8p] 0.678 ; [60aa15e,ccdca9b 7p | 9p] 0.65 ; [60aa15e,ccdca9b 5p | 11p] 0.667 ; [60aa15e,60aa15e,ccdca9b 10p | 6p] 0.769 ; [60aa15e,cd1b479 8p | 8p] 0.281 ; [60aa15e,cd1b479 6p | 10p] 0.548 ; [60aa15e,60aa15e,cd1b479 11p | 5p] 0.417 ; [ccdca9b,cd1b479 5p | 11p] 0.497 ; [60aa15e,ccdca9b,cd1b479 10p | 6p] 0.405 ; [60aa15e,ccdca9b,cd1b479 8p | 8p] 0.629
+  W : mediane 0.629, min 0.281, max 0.769 ; |AUC(A|B)-AUC(B|A)| au plus 0
+  200 coupes au hasard (8 | 8, seances melangees) : moyenne 0.476, q05 0.32, q95 0.64 ; mediane de W au-dessus de 94 % des coupes
+  stabilite (une partie retiree, 16 fois) : max(W) de 0.744 a 0.789 ; mediane de W de 0.565 a 0.64 ; partages restants 10/8
+  B1 c0025 (22 partages orientes, 60 tirages chacun) : AUC_v mediane 0.891 [de 0.799 a 0.928] ; Delta mediane 0.271 [etendue 0.119 ; 0.603] ; AUC_v <= max(W) 0/22 ; AUC_v > AUC_w 22/22 -> trahi
+  largeur des tirages d'un partage (q05-q95 de AUC_v), mediane 0.087
+  juge entier : Sacha (16) contre c0025 (40) 0.909 ; Sacha contre Leo (4) 0.953
+  juge a UNE mesure, Sacha contre c0025 (les 5 plus fortes) : bascules de nitro par 10 s 0.303 ; part du temps nitro 0.672 ; hauteur max 0.642 ; part du temps en l'air 0.634 ; vol moyen 0.624
+  la version : 60aa15e | 60aa15e+ccdca9b+cd1b479 0.647 ; 60aa15e | ccdca9b+cd1b479 0.678 ; 60aa15e+ccdca9b | 60aa15e+cd1b479 0.65 ; 60aa15e+ccdca9b | 60aa15e+cd1b479 0.667 ; 60aa15e+ccdca9b | cd1b479 0.769 ; 60aa15e+cd1b479 | 60aa15e+ccdca9b+cd1b479 0.281 ; 60aa15e+cd1b479 | 60aa15e+ccdca9b+cd1b479 0.548 ; 60aa15e+cd1b479 | ccdca9b+cd1b479 0.417 ; ccdca9b+cd1b479 | 60aa15e+cd1b479 0.497 ; 60aa15e+ccdca9b+cd1b479 | 60aa15e+cd1b479 0.405 ; 60aa15e+ccdca9b+cd1b479 | 60aa15e+cd1b479 0.629
+
+calcul : 295 s

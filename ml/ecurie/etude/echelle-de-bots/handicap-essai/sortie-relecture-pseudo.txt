@@ -1,0 +1,19 @@
+LE FAUX BOT QUI EST SACHA — 2026-11-28 17:55 ; juge de ml/bot/discerner.js ; 60 tirages par partage
+
+===== T = 60 s =====
+  lot = 2026-11-23T19:29 (5 p) ; Sacha = 4 seances (11 p), 3 partage(s) ; AUC_w 0.815 0.427 0.223 ; AUC_v mediane 0.602 ; Delta 0.147 ; sous max(W) 6/6, au-dessus de AUC_w 4/6 -> la regle dirait : entre les deux
+  lot = 2026-11-23T20:15+2026-11-24T12:05 (5 p) ; Sacha = 3 seances (11 p), 1 partage(s) ; AUC_w 0.657 ; AUC_v mediane 0.793 ; Delta 0.136 ; sous max(W) 0/2, au-dessus de AUC_w 2/2 -> la regle dirait : entre les deux
+  lot = 2026-11-23T20:15+2026-11-28T17:05 (6 p) ; Sacha = 3 seances (10 p), 1 partage(s) ; AUC_w 0.543 ; AUC_v mediane 0.494 ; Delta -0.049 ; sous max(W) 1/2, au-dessus de AUC_w 1/2 -> la regle dirait : entre les deux
+  lot = 2026-11-24T12:05+2026-11-28T17:05 (5 p) ; Sacha = 3 seances (11 p), 1 partage(s) ; AUC_w 0.6 ; AUC_v mediane 0.372 ; Delta -0.228 ; sous max(W) 2/2, au-dessus de AUC_w 0/2 -> la regle dirait : indiscernable
+  lot = 2026-11-23T20:15+2026-11-28T17:21 (6 p) ; Sacha = 3 seances (10 p), 1 partage(s) ; AUC_w 0.52 ; AUC_v mediane 0.413 ; Delta -0.107 ; sous max(W) 1/2, au-dessus de AUC_w 1/2 -> la regle dirait : entre les deux
+  lot = 2026-11-24T12:05+2026-11-28T17:21 (5 p) ; Sacha = 3 seances (11 p), 1 partage(s) ; AUC_w 0.604 ; AUC_v mediane 0.485 ; Delta -0.119 ; sous max(W) 2/2, au-dessus de AUC_w 0/2 -> la regle dirait : indiscernable
+  lot = 2026-11-28T17:05+2026-11-28T17:21 (6 p) ; Sacha = 3 seances (10 p), 1 partage(s) ; AUC_w 0.772 ; AUC_v mediane 0.705 ; Delta -0.067 ; sous max(W) 1/2, au-dessus de AUC_w 1/2 -> la regle dirait : entre les deux
+
+===== T = 120 s =====
+  lot = 2026-11-23T19:29 (5 p) ; Sacha = 4 seances (11 p), 3 partage(s) ; AUC_w 0.73 0.404 0.36 ; AUC_v mediane 0.659 ; Delta 0.175 ; sous max(W) 6/6, au-dessus de AUC_w 4/6 -> la regle dirait : entre les deux
+  lot = 2026-11-23T20:15+2026-11-24T12:05 (5 p) ; Sacha = 3 seances (11 p), 1 partage(s) ; AUC_w 0.71 ; AUC_v mediane 0.705 ; Delta -0.005 ; sous max(W) 1/2, au-dessus de AUC_w 1/2 -> la regle dirait : entre les deux
+  lot = 2026-11-23T20:15+2026-11-28T17:05 (6 p) ; Sacha = 3 seances (10 p), 1 partage(s) ; AUC_w 0.537 ; AUC_v mediane 0.532 ; Delta -0.005 ; sous max(W) 1/2, au-dessus de AUC_w 1/2 -> la regle dirait : entre les deux
+  lot = 2026-11-24T12:05+2026-11-28T17:05 (5 p) ; Sacha = 3 seances (11 p), 1 partage(s) ; AUC_w 0.577 ; AUC_v mediane 0.505 ; Delta -0.071 ; sous max(W) 1/2, au-dessus de AUC_w 1/2 -> la regle dirait : entre les deux
+  lot = 2026-11-23T20:15+2026-11-28T17:21 (6 p) ; Sacha = 3 seances (10 p), 1 partage(s) ; AUC_w 0.65 ; AUC_v mediane 0.47 ; Delta -0.18 ; sous max(W) 2/2, au-dessus de AUC_w 0/2 -> la regle dirait : indiscernable
+  lot = 2026-11-24T12:05+2026-11-28T17:21 (5 p) ; Sacha = 3 seances (11 p), 1 partage(s) ; AUC_w 0.669 ; AUC_v mediane 0.471 ; Delta -0.198 ; sous max(W) 2/2, au-dessus de AUC_w 0/2 -> la regle dirait : indiscernable
+  lot = 2026-11-28T17:05+2026-11-28T17:21 (6 p) ; Sacha = 3 seances (10 p), 1 partage(s) ; AUC_w 0.681 ; AUC_v mediane 0.713 ; Delta 0.032 ; sous max(W) 0/2, au-dessus de AUC_w 2/2 -> la regle dirait : entre les deux

@@ -1,0 +1,278 @@
+{
+ "date": "2026-11-28T17:50:26.254Z",
+ "tirages": 60,
+ "T": {
+  "60": {
+   "W": [
+    0.606,
+    0.559,
+    0.595,
+    0.815,
+    0.714,
+    0.379,
+    0.542,
+    0.389,
+    0.386,
+    0.294,
+    0.657
+   ],
+   "maxW": 0.815,
+   "medW": 0.559,
+   "hasard": {
+    "moy": 0.471,
+    "q05": 0.276,
+    "q95": 0.665
+   },
+   "stabilite": {
+    "maxW": [
+     0.69,
+     0.849
+    ],
+    "medW": [
+     0.51,
+     0.639
+    ]
+   },
+   "B1": {
+    "orientes": 22,
+    "aucV": 0.854,
+    "delta": 0.288,
+    "etendue": [
+     0.04,
+     0.547
+    ],
+    "sous": 6,
+    "dessus": 22,
+    "verdict": "trahi"
+   },
+   "entier": {
+    "c0025": 0.872,
+    "leo": 0.984
+   },
+   "uneMesure": [
+    [
+     "part du temps en drift",
+     0.258
+    ],
+    [
+     "changements de cote par seconde",
+     0.646
+    ],
+    [
+     "part du temps nitro",
+     0.642
+    ],
+    [
+     "ondulation (ecart-type de la vitesse laterale / vitesse au sol)",
+     0.607
+    ],
+    [
+     "part du temps pres du bord (> 80 %)",
+     0.396
+    ],
+    [
+     "part du temps en l'air",
+     0.588
+    ],
+    [
+     "vol moyen (s)",
+     0.579
+    ],
+    [
+     "hauteur max (m)",
+     0.566
+    ],
+    [
+     "decollages par 10 s",
+     0.563
+    ],
+    [
+     "bascules de nitro par 10 s",
+     0.56
+    ],
+    [
+     "vitesse : ecart-type / moyenne",
+     0.559
+    ],
+    [
+     "ecart au milieu (part de la demi-route)",
+     0.54
+    ],
+    [
+     "pieces par seconde",
+     0.537
+    ],
+    [
+     "figures par 10 s",
+     0.473
+    ],
+    [
+     "ecart-type de l'ecart",
+     0.524
+    ],
+    [
+     "acceleration laterale (ecart-type, / vitesse au sol, 1/s)",
+     0.52
+    ]
+   ]
+  },
+  "120": {
+   "W": [
+    0.647,
+    0.678,
+    0.65,
+    0.667,
+    0.769,
+    0.281,
+    0.548,
+    0.417,
+    0.497,
+    0.405,
+    0.629
+   ],
+   "maxW": 0.769,
+   "medW": 0.629,
+   "hasard": {
+    "moy": 0.476,
+    "q05": 0.32,
+    "q95": 0.64
+   },
+   "stabilite": {
+    "maxW": [
+     0.744,
+     0.789
+    ],
+    "medW": [
+     0.565,
+     0.64
+    ]
+   },
+   "B1": {
+    "orientes": 22,
+    "aucV": 0.891,
+    "delta": 0.271,
+    "etendue": [
+     0.119,
+     0.603
+    ],
+    "sous": 0,
+    "dessus": 22,
+    "verdict": "trahi"
+   },
+   "entier": {
+    "c0025": 0.909,
+    "leo": 0.953
+   },
+   "uneMesure": [
+    [
+     "bascules de nitro par 10 s",
+     0.303
+    ],
+    [
+     "part du temps nitro",
+     0.672
+    ],
+    [
+     "hauteur max (m)",
+     0.642
+    ],
+    [
+     "part du temps en l'air",
+     0.634
+    ],
+    [
+     "vol moyen (s)",
+     0.624
+    ],
+    [
+     "changements de cote par seconde",
+     0.615
+    ],
+    [
+     "pieces par seconde",
+     0.609
+    ],
+    [
+     "ondulation (ecart-type de la vitesse laterale / vitesse au sol)",
+     0.608
+    ],
+    [
+     "vitesse : ecart-type / moyenne",
+     0.602
+    ],
+    [
+     "part du temps en drift",
+     0.407
+    ],
+    [
+     "decollages par 10 s",
+     0.592
+    ],
+    [
+     "ecart-type de l'ecart",
+     0.575
+    ],
+    [
+     "ecart au milieu (part de la demi-route)",
+     0.569
+    ],
+    [
+     "acceleration laterale (ecart-type, / vitesse au sol, 1/s)",
+     0.555
+    ],
+    [
+     "part du temps pres du bord (> 80 %)",
+     0.465
+    ],
+    [
+     "figures par 10 s",
+     0.49
+    ]
+   ]
+  }
+ },
+ "seances": [
+  {
+   "id": "Sacha-2026-11-23T19:29",
+   "parties": 5,
+   "versions": [
+    "60aa15e"
+   ]
+  },
+  {
+   "id": "Sacha-2026-11-23T20:15",
+   "parties": 3,
+   "versions": [
+    "60aa15e"
+   ]
+  },
+  {
+   "id": "Leo-2026-11-24T10:46",
+   "parties": 4,
+   "versions": [
+    "ccdca9b"
+   ]
+  },
+  {
+   "id": "Sacha-2026-11-24T12:05",
+   "parties": 2,
+   "versions": [
+    "ccdca9b"
+   ]
+  },
+  {
+   "id": "Sacha-2026-11-28T17:05",
+   "parties": 3,
+   "versions": [
+    "cd1b479"
+   ]
+  },
+  {
+   "id": "Sacha-2026-11-28T17:21",
+   "parties": 3,
+   "versions": [
+    "cd1b479"
+   ]
+  }
+ ]
+}

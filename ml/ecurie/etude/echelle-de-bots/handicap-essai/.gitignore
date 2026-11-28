@@ -1,0 +1,6 @@
+# L'essai du handicap : ce qui ne se committe pas (relecteur, 28/11/2026).
+# Une course en cours d'ecriture (course.js ecrit d'abord un .tmp, puis le renomme : un .tmp est une course pas finie).
+*.tmp
+# Regle du depot : aucun fichier refaisable de plus de 2 Mo. Au 28/11, aucun n'existe ici (le plus gros : un pilote, 70 ko) ;
+# une partie gardee pese environ 40 ko gzip (tri/parties-banc : 57 ko au plus), elles restent committables.
+# Si un jour une sortie du juge depasse 2 Mo, l'ajouter ici (elle se refait par juge-calibre.js).
