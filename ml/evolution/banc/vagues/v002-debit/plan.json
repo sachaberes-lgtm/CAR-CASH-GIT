@@ -1,0 +1,289 @@
+{
+ "format": "banc-plan-1",
+ "date": "2026-11-28T17:52:55.834Z",
+ "vague": {
+  "numero": 2,
+  "nom": "v002-debit",
+  "question": "Les cinq reglages tires de l etude des pieces du 28/11 (nitro-sol, vise-large, racc-fermes, fig3, nitro-decor) font-ils ramasser plus de pieces par minute a c0025, sans le faire mourir plus tot ? Chaque bras est juge sur le debit (pieces de la course / survie x 60), avec une garde lue par le banc : sa survie moyenne ne doit pas perdre plus de 10 s sur le temoin. Limite connue et ecrite avant de jouer : le debit d une course grandit avec sa duree (toute partie commence lentement ; les six parties de Sacha du 28/11 le montrent), donc un bras qui fait vivre plus longtemps peut gagner du debit sans ramasser mieux a temps egal : un net ici se relit sur le palier et sur la survie avant toute suite.",
+  "temoin": "c0025",
+  "tmax": 900,
+  "carte": null,
+  "fixes": {},
+  "plan": {
+   "premier": 24,
+   "pas": 24,
+   "plafond": 192,
+   "alpha": 0.05,
+   "futilite": 0.5,
+   "fMin": 0.1
+  },
+  "bras": [
+   {
+    "nom": "nitro-sol",
+    "critere": {
+     "type": "debit",
+     "sens": "haut"
+    },
+    "gardes": [
+     {
+      "type": "survie",
+      "sens": "haut",
+      "pasPire": 10
+     }
+    ]
+   },
+   {
+    "nom": "vise-large",
+    "critere": {
+     "type": "debit",
+     "sens": "haut"
+    },
+    "gardes": [
+     {
+      "type": "survie",
+      "sens": "haut",
+      "pasPire": 10
+     }
+    ]
+   },
+   {
+    "nom": "racc-fermes",
+    "critere": {
+     "type": "debit",
+     "sens": "haut"
+    },
+    "gardes": [
+     {
+      "type": "survie",
+      "sens": "haut",
+      "pasPire": 10
+     }
+    ]
+   },
+   {
+    "nom": "fig3",
+    "critere": {
+     "type": "debit",
+     "sens": "haut"
+    },
+    "gardes": [
+     {
+      "type": "survie",
+      "sens": "haut",
+      "pasPire": 10
+     }
+    ]
+   },
+   {
+    "nom": "nitro-decor",
+    "critere": {
+     "type": "debit",
+     "sens": "haut"
+    },
+    "gardes": [
+     {
+      "type": "survie",
+      "sens": "haut",
+      "pasPire": 10
+     }
+    ]
+   }
+  ]
+ },
+ "vagueSha": "6d3c4b6f77232376d1a811ff87fda33008bfa6f7",
+ "temoin": {
+  "nom": "temoin",
+  "dit": "le temoin c0025 : il ne change rien",
+  "genes": {},
+  "ecarts": {},
+  "genome": "19e3767cc346",
+  "shaPilote": "6d76492dc893f368c66e53324314b209f8c13d9b"
+ },
+ "bras": [
+  {
+   "nom": "nitro-sol",
+   "dit": "plus de nitro au sol : elle s allume des que la jauge passe 0,25 (0,45 chez c0025), ne se coupe que sous 0,1 (0,25) et reste permise jusqu a un travers de 0,6 (0,35) ; etude des pieces du 28/11 : les joueurs roulent plus souvent nitro allumee",
+   "genes": {
+    "capMax": 0.6,
+    "jaugeAllume": 0.25,
+    "jaugeCoupe": 0.1
+   },
+   "ecarts": {
+    "jaugeAllume": [
+     0.45,
+     0.25
+    ],
+    "jaugeCoupe": [
+     0.25,
+     0.1
+    ],
+    "capMax": [
+     0.35,
+     0.6
+    ]
+   },
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10
+    }
+   ],
+   "genome": "bf3412d35d51",
+   "shaPilote": "640add37596deb53ce6f6c48f72a219296636d97"
+  },
+  {
+   "nom": "vise-large",
+   "dit": "une marge au bord de 5 au lieu de 10 : le pilote va chercher les pieces plus pres du bord (marge regle aussi sa ligne dans les virages)",
+   "genes": {
+    "marge": 5
+   },
+   "ecarts": {
+    "marge": [
+     10,
+     5
+    ]
+   },
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10
+    }
+   ],
+   "genome": "dcf67265b8ef",
+   "shaPilote": "00e3da0f9308b88eb2e5e4a71a5f4d0bf3491ace"
+  },
+  {
+   "nom": "racc-fermes",
+   "dit": "ouvre les raccourcis que c0025 a fermes : la grotte et le canyon (les cartes et le jumeau), la jade (les cartes ; son jumeau l est deja) ; etude des pieces : arriver plus tot aux portails, ou la route est plus riche",
+   "genes": {
+    "raccCartes_grotte": 1,
+    "raccJumeau_grotte": 1,
+    "raccCartes_canyon": 1,
+    "raccJumeau_canyon": 1,
+    "raccCartes_jade": 1
+   },
+   "ecarts": {
+    "raccCartes_jade": [
+     0,
+     1
+    ],
+    "raccCartes_grotte": [
+     0,
+     1
+    ],
+    "raccCartes_canyon": [
+     0,
+     1
+    ],
+    "raccJumeau_grotte": [
+     0,
+     1
+    ],
+    "raccJumeau_canyon": [
+     0,
+     1
+    ]
+   },
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10
+    }
+   ],
+   "genome": "513b9c2f04d2",
+   "shaPilote": "eec4f21304b52f5e7a601a13f2c19e4fbd035030"
+  },
+  {
+   "nom": "fig3",
+   "dit": "jusqu a 3 figures par vol au lieu de 2 (les figures font 12 % de l ecart de pieces aux joueurs)",
+   "genes": {
+    "figMax": 3
+   },
+   "ecarts": {
+    "figMax": [
+     2,
+     3
+    ]
+   },
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10
+    }
+   ],
+   "genome": "0edc048c8d70",
+   "shaPilote": "d57ec2ad086f93cc6f9d96ce06d1367f297d02d6"
+  },
+  {
+   "nom": "nitro-decor",
+   "dit": "sur les maps a decor, la nitro gardee dans des virages plus serres (nitroDecor 1,5 au lieu de 1, le haut de sa borne) : aller plus vite y tue-t-il plus, y ramasse-t-on plus ?",
+   "genes": {
+    "nitroDecor": 1.5
+   },
+   "ecarts": {
+    "nitroDecor": [
+     1,
+     1.5
+    ]
+   },
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10
+    }
+   ],
+   "genome": "669909ee0d52",
+   "shaPilote": "611bada9e7674df57317dbeb921a1229d0bc2f7f"
+  }
+ ],
+ "k": 5,
+ "alpha": 0.05,
+ "alphaBras": 0.01,
+ "c": 2.645202903813697,
+ "regards": [
+  24,
+  48,
+  72,
+  96,
+  120,
+  144,
+  168,
+  192
+ ],
+ "graines": {
+  "premiere": 4037000,
+  "derniere": 4044067,
+  "pas": 37
+ },
+ "tmax": 900,
+ "epoque": {
+  "courses": "ad6cc000299a",
+  "note": "639a09244a3b"
+ },
+ "bootstrap": 400
+}
