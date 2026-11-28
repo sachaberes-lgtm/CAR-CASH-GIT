@@ -1,0 +1,3089 @@
+{
+ "date": "2026-11-28T20:48:56.622Z",
+ "fenetre_s": 10,
+ "min": 5,
+ "tirages": 1,
+ "ref": "Sacha",
+ "T": {
+  "60": {
+   "Sacha": {
+    "parties": 16,
+    "fenetres": 75,
+    "seances": [
+     {
+      "id": "sacha-2026-11-23-soir-1",
+      "parties": 5
+     },
+     {
+      "id": "sacha-2026-11-23-soir-2",
+      "parties": 3
+     },
+     {
+      "id": "sacha-2026-11-24-midi",
+      "parties": 2
+     },
+     {
+      "id": "sacha-2026-11-28-seance-1",
+      "parties": 3
+     },
+     {
+      "id": "sacha-2026-11-28-seance-2",
+      "parties": 3
+     }
+    ],
+    "W": [
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 5,
+      "nB": 11,
+      "auc": 0.606
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2"
+      ],
+      "B": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.559
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 7,
+      "nB": 9,
+      "auc": 0.595
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 5,
+      "nB": 11,
+      "auc": 0.815
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi"
+      ],
+      "B": [
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 10,
+      "nB": 6,
+      "auc": 0.714
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.379
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 6,
+      "nB": 10,
+      "auc": 0.542
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 11,
+      "nB": 5,
+      "auc": 0.389
+     },
+     {
+      "A": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 5,
+      "nB": 11,
+      "auc": 0.386
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 10,
+      "nB": 6,
+      "auc": 0.294
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.657
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.657
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 6,
+      "nB": 10,
+      "auc": 0.294
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 11,
+      "nB": 5,
+      "auc": 0.386
+     },
+     {
+      "A": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 5,
+      "nB": 11,
+      "auc": 0.389
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 10,
+      "nB": 6,
+      "auc": 0.542
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.379
+     },
+     {
+      "A": [
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi"
+      ],
+      "nA": 6,
+      "nB": 10,
+      "auc": 0.714
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi"
+      ],
+      "nA": 11,
+      "nB": 5,
+      "auc": 0.815
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi"
+      ],
+      "nA": 9,
+      "nB": 7,
+      "auc": 0.595
+     },
+     {
+      "A": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.559
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1"
+      ],
+      "nA": 11,
+      "nB": 5,
+      "auc": 0.606
+     }
+    ],
+    "maxW": 0.815,
+    "hasard": {
+     "coupes": 200,
+     "taille": "8 | 8",
+     "moyenne": 0.465,
+     "q05": 0.274,
+     "q95": 0.666,
+     "max": 0.781
+    },
+    "lots": {
+     "(temoin positif) Leo": {
+      "parties": 4,
+      "fenetres": 16,
+      "aucEntier": 0.984,
+      "B1": {
+       "partages": [
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 4,
+         "aucW": 0.606,
+         "aucV": 0.975,
+         "q05": 0.975,
+         "q95": 0.975,
+         "delta": 0.369,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.559,
+         "aucV": 0.989,
+         "q05": 0.989,
+         "q95": 0.989,
+         "delta": 0.43,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 7,
+         "nB": 9,
+         "nLot": 4,
+         "aucW": 0.595,
+         "aucV": 0.944,
+         "q05": 0.944,
+         "q95": 0.944,
+         "delta": 0.349,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 4,
+         "aucW": 0.815,
+         "aucV": 0.997,
+         "q05": 0.997,
+         "q95": 0.997,
+         "delta": 0.181,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 4,
+         "aucW": 0.714,
+         "aucV": 0.971,
+         "q05": 0.971,
+         "q95": 0.971,
+         "delta": 0.257,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.379,
+         "aucV": 0.988,
+         "q05": 0.988,
+         "q95": 0.988,
+         "delta": 0.608,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 4,
+         "aucW": 0.542,
+         "aucV": 0.996,
+         "q05": 0.996,
+         "q95": 0.996,
+         "delta": 0.454,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 4,
+         "aucW": 0.389,
+         "aucV": 0.993,
+         "q05": 0.993,
+         "q95": 0.993,
+         "delta": 0.604,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 4,
+         "aucW": 0.386,
+         "aucV": 0.946,
+         "q05": 0.946,
+         "q95": 0.946,
+         "delta": 0.56,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 4,
+         "aucW": 0.294,
+         "aucV": 0.969,
+         "q05": 0.969,
+         "q95": 0.969,
+         "delta": 0.675,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.657,
+         "aucV": 0.986,
+         "q05": 0.986,
+         "q95": 0.986,
+         "delta": 0.329,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.657,
+         "aucV": 0.988,
+         "q05": 0.988,
+         "q95": 0.988,
+         "delta": 0.33,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 4,
+         "aucW": 0.294,
+         "aucV": 1,
+         "q05": 1,
+         "q95": 1,
+         "delta": 0.706,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 4,
+         "aucW": 0.386,
+         "aucV": 0.992,
+         "q05": 0.992,
+         "q95": 0.992,
+         "delta": 0.606,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 4,
+         "aucW": 0.389,
+         "aucV": 0.955,
+         "q05": 0.955,
+         "q95": 0.955,
+         "delta": 0.566,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 4,
+         "aucW": 0.542,
+         "aucV": 0.965,
+         "q05": 0.965,
+         "q95": 0.965,
+         "delta": 0.423,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.379,
+         "aucV": 0.984,
+         "q05": 0.984,
+         "q95": 0.984,
+         "delta": 0.605,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 4,
+         "aucW": 0.714,
+         "aucV": 0.998,
+         "q05": 0.998,
+         "q95": 0.998,
+         "delta": 0.284,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 4,
+         "aucW": 0.815,
+         "aucV": 0.992,
+         "q05": 0.992,
+         "q95": 0.992,
+         "delta": 0.177,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 9,
+         "nB": 7,
+         "nLot": 4,
+         "aucW": 0.595,
+         "aucV": 1,
+         "q05": 1,
+         "q95": 1,
+         "delta": 0.405,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.559,
+         "aucV": 0.972,
+         "q05": 0.972,
+         "q95": 0.972,
+         "delta": 0.413,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 4,
+         "aucW": 0.606,
+         "aucV": 0.988,
+         "q05": 0.988,
+         "q95": 0.988,
+         "delta": 0.382,
+         "tirages": 1
+        }
+       ],
+       "delta": 0.418,
+       "etendue": [
+        0.177,
+        0.706
+       ],
+       "sousMaxW": 0,
+       "auDessusW": 22,
+       "orientes": 22
+      },
+      "verdict": "trahi"
+     },
+     "insiste": {
+      "parties": 21,
+      "fenetres": 91,
+      "aucEntier": 0.9,
+      "B1": {
+       "partages": [
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.606,
+         "aucV": 0.871,
+         "q05": 0.871,
+         "q95": 0.871,
+         "delta": 0.266,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.559,
+         "aucV": 0.891,
+         "q05": 0.891,
+         "q95": 0.891,
+         "delta": 0.332,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 7,
+         "nB": 9,
+         "nLot": 9,
+         "aucW": 0.595,
+         "aucV": 0.897,
+         "q05": 0.897,
+         "q95": 0.897,
+         "delta": 0.303,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.815,
+         "aucV": 0.865,
+         "q05": 0.865,
+         "q95": 0.865,
+         "delta": 0.05,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.714,
+         "aucV": 0.931,
+         "q05": 0.931,
+         "q95": 0.931,
+         "delta": 0.217,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.379,
+         "aucV": 0.844,
+         "q05": 0.844,
+         "q95": 0.844,
+         "delta": 0.464,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.542,
+         "aucV": 0.95,
+         "q05": 0.95,
+         "q95": 0.95,
+         "delta": 0.408,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.389,
+         "aucV": 0.873,
+         "q05": 0.873,
+         "q95": 0.873,
+         "delta": 0.484,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.386,
+         "aucV": 0.735,
+         "q05": 0.735,
+         "q95": 0.735,
+         "delta": 0.349,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.294,
+         "aucV": 0.871,
+         "q05": 0.871,
+         "q95": 0.871,
+         "delta": 0.577,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.657,
+         "aucV": 0.9,
+         "q05": 0.9,
+         "q95": 0.9,
+         "delta": 0.243,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.657,
+         "aucV": 0.854,
+         "q05": 0.854,
+         "q95": 0.854,
+         "delta": 0.197,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.294,
+         "aucV": 0.881,
+         "q05": 0.881,
+         "q95": 0.881,
+         "delta": 0.587,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.386,
+         "aucV": 0.895,
+         "q05": 0.895,
+         "q95": 0.895,
+         "delta": 0.508,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.389,
+         "aucV": 0.769,
+         "q05": 0.769,
+         "q95": 0.769,
+         "delta": 0.38,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.542,
+         "aucV": 0.917,
+         "q05": 0.917,
+         "q95": 0.917,
+         "delta": 0.375,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.379,
+         "aucV": 0.886,
+         "q05": 0.886,
+         "q95": 0.886,
+         "delta": 0.506,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.714,
+         "aucV": 0.871,
+         "q05": 0.871,
+         "q95": 0.871,
+         "delta": 0.157,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.815,
+         "aucV": 0.847,
+         "q05": 0.847,
+         "q95": 0.847,
+         "delta": 0.031,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 9,
+         "nB": 7,
+         "nLot": 7,
+         "aucW": 0.595,
+         "aucV": 0.908,
+         "q05": 0.908,
+         "q95": 0.908,
+         "delta": 0.314,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.559,
+         "aucV": 0.824,
+         "q05": 0.824,
+         "q95": 0.824,
+         "delta": 0.265,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.606,
+         "aucV": 0.857,
+         "q05": 0.857,
+         "q95": 0.857,
+         "delta": 0.252,
+         "tirages": 1
+        }
+       ],
+       "delta": 0.323,
+       "etendue": [
+        0.031,
+        0.587
+       ],
+       "sousMaxW": 2,
+       "auDessusW": 22,
+       "orientes": 22
+      },
+      "verdict": "trahi"
+     },
+     "temoin": {
+      "parties": 21,
+      "fenetres": 89,
+      "aucEntier": 0.908,
+      "B1": {
+       "partages": [
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.606,
+         "aucV": 0.85,
+         "q05": 0.85,
+         "q95": 0.85,
+         "delta": 0.244,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.559,
+         "aucV": 0.891,
+         "q05": 0.891,
+         "q95": 0.891,
+         "delta": 0.332,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 7,
+         "nB": 9,
+         "nLot": 9,
+         "aucW": 0.595,
+         "aucV": 0.885,
+         "q05": 0.885,
+         "q95": 0.885,
+         "delta": 0.291,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.815,
+         "aucV": 0.856,
+         "q05": 0.856,
+         "q95": 0.856,
+         "delta": 0.041,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.714,
+         "aucV": 0.937,
+         "q05": 0.937,
+         "q95": 0.937,
+         "delta": 0.223,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.379,
+         "aucV": 0.875,
+         "q05": 0.875,
+         "q95": 0.875,
+         "delta": 0.496,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.542,
+         "aucV": 0.954,
+         "q05": 0.954,
+         "q95": 0.954,
+         "delta": 0.412,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.389,
+         "aucV": 0.83,
+         "q05": 0.83,
+         "q95": 0.83,
+         "delta": 0.442,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.386,
+         "aucV": 0.716,
+         "q05": 0.716,
+         "q95": 0.716,
+         "delta": 0.33,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.294,
+         "aucV": 0.857,
+         "q05": 0.857,
+         "q95": 0.857,
+         "delta": 0.563,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.657,
+         "aucV": 0.831,
+         "q05": 0.831,
+         "q95": 0.831,
+         "delta": 0.174,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.657,
+         "aucV": 0.855,
+         "q05": 0.855,
+         "q95": 0.855,
+         "delta": 0.198,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.294,
+         "aucV": 0.863,
+         "q05": 0.863,
+         "q95": 0.863,
+         "delta": 0.569,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.386,
+         "aucV": 0.895,
+         "q05": 0.895,
+         "q95": 0.895,
+         "delta": 0.508,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.389,
+         "aucV": 0.741,
+         "q05": 0.741,
+         "q95": 0.741,
+         "delta": 0.352,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.542,
+         "aucV": 0.928,
+         "q05": 0.928,
+         "q95": 0.928,
+         "delta": 0.386,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.379,
+         "aucV": 0.854,
+         "q05": 0.854,
+         "q95": 0.854,
+         "delta": 0.474,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.714,
+         "aucV": 0.873,
+         "q05": 0.873,
+         "q95": 0.873,
+         "delta": 0.159,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.815,
+         "aucV": 0.917,
+         "q05": 0.917,
+         "q95": 0.917,
+         "delta": 0.102,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 9,
+         "nB": 7,
+         "nLot": 7,
+         "aucW": 0.595,
+         "aucV": 0.916,
+         "q05": 0.916,
+         "q95": 0.916,
+         "delta": 0.321,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.559,
+         "aucV": 0.792,
+         "q05": 0.792,
+         "q95": 0.792,
+         "delta": 0.233,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.606,
+         "aucV": 0.855,
+         "q05": 0.855,
+         "q95": 0.855,
+         "delta": 0.25,
+         "tirages": 1
+        }
+       ],
+       "delta": 0.326,
+       "etendue": [
+        0.041,
+        0.569
+       ],
+       "sousMaxW": 3,
+       "auDessusW": 22,
+       "orientes": 22
+      },
+      "verdict": "trahi"
+     }
+    },
+    "porte": {
+     "positifs": [
+      {
+       "nom": "(temoin positif) Leo",
+       "auc": 0.988,
+       "depasse": true
+      }
+     ],
+     "machineJouee": false,
+     "ouverte": false
+    }
+   },
+   "Leo": {
+    "parties": 4,
+    "fenetres": 16,
+    "seances": [
+     {
+      "id": "leo-2026-11-24-matin",
+      "parties": 4
+     }
+    ],
+    "W": [],
+    "maxW": null,
+    "hasard": {
+     "coupes": 0,
+     "taille": "2 | 2",
+     "moyenne": null,
+     "q05": null,
+     "q95": null,
+     "max": null
+    },
+    "lots": {
+     "(temoin positif) Sacha": {
+      "parties": 16,
+      "fenetres": 75,
+      "aucEntier": 0.984
+     },
+     "insiste": {
+      "parties": 21,
+      "fenetres": 91,
+      "aucEntier": 0.97
+     },
+     "temoin": {
+      "parties": 21,
+      "fenetres": 89,
+      "aucEntier": 0.976
+     }
+    }
+   },
+   "nul": {
+    "insiste": {
+     "taille": "10 | 11",
+     "auc": 0.4
+    },
+    "temoin": {
+     "taille": "10 | 11",
+     "auc": 0.477
+    }
+   },
+   "B2": {
+    "V": "insiste",
+    "T": "temoin",
+    "auc": 0.349,
+    "nulQ95": 0.609,
+    "seVoit": false,
+    "distanceV": 0.592,
+    "distanceT": 0.583,
+    "ecart": 0.01,
+    "ic95": [
+     -0.07,
+     0.102
+    ],
+    "apparie": true,
+    "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+   }
+  },
+  "120": {
+   "Sacha": {
+    "parties": 16,
+    "fenetres": 131,
+    "seances": [
+     {
+      "id": "sacha-2026-11-23-soir-1",
+      "parties": 5
+     },
+     {
+      "id": "sacha-2026-11-23-soir-2",
+      "parties": 3
+     },
+     {
+      "id": "sacha-2026-11-24-midi",
+      "parties": 2
+     },
+     {
+      "id": "sacha-2026-11-28-seance-1",
+      "parties": 3
+     },
+     {
+      "id": "sacha-2026-11-28-seance-2",
+      "parties": 3
+     }
+    ],
+    "W": [
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 5,
+      "nB": 11,
+      "auc": 0.647
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2"
+      ],
+      "B": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.678
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 7,
+      "nB": 9,
+      "auc": 0.65
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 5,
+      "nB": 11,
+      "auc": 0.667
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi"
+      ],
+      "B": [
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 10,
+      "nB": 6,
+      "auc": 0.769
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.281
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 6,
+      "nB": 10,
+      "auc": 0.548
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 11,
+      "nB": 5,
+      "auc": 0.417
+     },
+     {
+      "A": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 5,
+      "nB": 11,
+      "auc": 0.497
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 10,
+      "nB": 6,
+      "auc": 0.405
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.629
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.629
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 6,
+      "nB": 10,
+      "auc": 0.405
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 11,
+      "nB": 5,
+      "auc": 0.497
+     },
+     {
+      "A": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 5,
+      "nB": 11,
+      "auc": 0.417
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 10,
+      "nB": 6,
+      "auc": 0.548
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-1"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.281
+     },
+     {
+      "A": [
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi"
+      ],
+      "nA": 6,
+      "nB": 10,
+      "auc": 0.769
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi"
+      ],
+      "nA": 11,
+      "nB": 5,
+      "auc": 0.667
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-24-midi"
+      ],
+      "nA": 9,
+      "nB": 7,
+      "auc": 0.65
+     },
+     {
+      "A": [
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1",
+       "sacha-2026-11-23-soir-2"
+      ],
+      "nA": 8,
+      "nB": 8,
+      "auc": 0.678
+     },
+     {
+      "A": [
+       "sacha-2026-11-23-soir-2",
+       "sacha-2026-11-24-midi",
+       "sacha-2026-11-28-seance-1",
+       "sacha-2026-11-28-seance-2"
+      ],
+      "B": [
+       "sacha-2026-11-23-soir-1"
+      ],
+      "nA": 11,
+      "nB": 5,
+      "auc": 0.647
+     }
+    ],
+    "maxW": 0.769,
+    "hasard": {
+     "coupes": 200,
+     "taille": "8 | 8",
+     "moyenne": 0.471,
+     "q05": 0.287,
+     "q95": 0.645,
+     "max": 0.777
+    },
+    "lots": {
+     "(temoin positif) Leo": {
+      "parties": 4,
+      "fenetres": 31,
+      "aucEntier": 0.953,
+      "B1": {
+       "partages": [
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 4,
+         "aucW": 0.647,
+         "aucV": 0.926,
+         "q05": 0.926,
+         "q95": 0.926,
+         "delta": 0.28,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.678,
+         "aucV": 0.938,
+         "q05": 0.938,
+         "q95": 0.938,
+         "delta": 0.26,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 7,
+         "nB": 9,
+         "nLot": 4,
+         "aucW": 0.65,
+         "aucV": 0.912,
+         "q05": 0.912,
+         "q95": 0.912,
+         "delta": 0.263,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 4,
+         "aucW": 0.667,
+         "aucV": 0.914,
+         "q05": 0.914,
+         "q95": 0.914,
+         "delta": 0.247,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 4,
+         "aucW": 0.769,
+         "aucV": 0.929,
+         "q05": 0.929,
+         "q95": 0.929,
+         "delta": 0.16,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.281,
+         "aucV": 0.948,
+         "q05": 0.948,
+         "q95": 0.948,
+         "delta": 0.667,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 4,
+         "aucW": 0.548,
+         "aucV": 0.945,
+         "q05": 0.945,
+         "q95": 0.945,
+         "delta": 0.397,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 4,
+         "aucW": 0.417,
+         "aucV": 0.961,
+         "q05": 0.961,
+         "q95": 0.961,
+         "delta": 0.544,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 4,
+         "aucW": 0.497,
+         "aucV": 0.945,
+         "q05": 0.945,
+         "q95": 0.945,
+         "delta": 0.447,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 4,
+         "aucW": 0.405,
+         "aucV": 0.936,
+         "q05": 0.936,
+         "q95": 0.936,
+         "delta": 0.531,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.629,
+         "aucV": 0.942,
+         "q05": 0.942,
+         "q95": 0.942,
+         "delta": 0.313,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.629,
+         "aucV": 0.941,
+         "q05": 0.941,
+         "q95": 0.941,
+         "delta": 0.312,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 4,
+         "aucW": 0.405,
+         "aucV": 0.933,
+         "q05": 0.933,
+         "q95": 0.933,
+         "delta": 0.528,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 4,
+         "aucW": 0.497,
+         "aucV": 0.947,
+         "q05": 0.947,
+         "q95": 0.947,
+         "delta": 0.45,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 4,
+         "aucW": 0.417,
+         "aucV": 0.928,
+         "q05": 0.928,
+         "q95": 0.928,
+         "delta": 0.511,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 4,
+         "aucW": 0.548,
+         "aucV": 0.931,
+         "q05": 0.931,
+         "q95": 0.931,
+         "delta": 0.383,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.281,
+         "aucV": 0.928,
+         "q05": 0.928,
+         "q95": 0.928,
+         "delta": 0.647,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 4,
+         "aucW": 0.769,
+         "aucV": 0.958,
+         "q05": 0.958,
+         "q95": 0.958,
+         "delta": 0.189,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 4,
+         "aucW": 0.667,
+         "aucV": 0.956,
+         "q05": 0.956,
+         "q95": 0.956,
+         "delta": 0.289,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 9,
+         "nB": 7,
+         "nLot": 4,
+         "aucW": 0.65,
+         "aucV": 0.956,
+         "q05": 0.956,
+         "q95": 0.956,
+         "delta": 0.306,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 4,
+         "aucW": 0.678,
+         "aucV": 0.949,
+         "q05": 0.949,
+         "q95": 0.949,
+         "delta": 0.271,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 4,
+         "aucW": 0.647,
+         "aucV": 0.948,
+         "q05": 0.948,
+         "q95": 0.948,
+         "delta": 0.301,
+         "tirages": 1
+        }
+       ],
+       "delta": 0.313,
+       "etendue": [
+        0.16,
+        0.667
+       ],
+       "sousMaxW": 0,
+       "auDessusW": 22,
+       "orientes": 22
+      },
+      "verdict": "trahi"
+     },
+     "insiste": {
+      "parties": 21,
+      "fenetres": 153,
+      "aucEntier": 0.925,
+      "B1": {
+       "partages": [
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.647,
+         "aucV": 0.908,
+         "q05": 0.908,
+         "q95": 0.908,
+         "delta": 0.262,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.678,
+         "aucV": 0.92,
+         "q05": 0.92,
+         "q95": 0.92,
+         "delta": 0.242,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 7,
+         "nB": 9,
+         "nLot": 9,
+         "aucW": 0.65,
+         "aucV": 0.916,
+         "q05": 0.916,
+         "q95": 0.916,
+         "delta": 0.266,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.667,
+         "aucV": 0.865,
+         "q05": 0.865,
+         "q95": 0.865,
+         "delta": 0.198,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.769,
+         "aucV": 0.935,
+         "q05": 0.935,
+         "q95": 0.935,
+         "delta": 0.166,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.281,
+         "aucV": 0.893,
+         "q05": 0.893,
+         "q95": 0.893,
+         "delta": 0.612,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.548,
+         "aucV": 0.948,
+         "q05": 0.948,
+         "q95": 0.948,
+         "delta": 0.4,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.417,
+         "aucV": 0.913,
+         "q05": 0.913,
+         "q95": 0.913,
+         "delta": 0.496,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.497,
+         "aucV": 0.806,
+         "q05": 0.806,
+         "q95": 0.806,
+         "delta": 0.309,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.405,
+         "aucV": 0.905,
+         "q05": 0.905,
+         "q95": 0.905,
+         "delta": 0.499,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.629,
+         "aucV": 0.878,
+         "q05": 0.878,
+         "q95": 0.878,
+         "delta": 0.249,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.629,
+         "aucV": 0.884,
+         "q05": 0.884,
+         "q95": 0.884,
+         "delta": 0.255,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.405,
+         "aucV": 0.925,
+         "q05": 0.925,
+         "q95": 0.925,
+         "delta": 0.52,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.497,
+         "aucV": 0.924,
+         "q05": 0.924,
+         "q95": 0.924,
+         "delta": 0.427,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.417,
+         "aucV": 0.877,
+         "q05": 0.877,
+         "q95": 0.877,
+         "delta": 0.46,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.548,
+         "aucV": 0.916,
+         "q05": 0.916,
+         "q95": 0.916,
+         "delta": 0.368,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.281,
+         "aucV": 0.878,
+         "q05": 0.878,
+         "q95": 0.878,
+         "delta": 0.598,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.769,
+         "aucV": 0.909,
+         "q05": 0.909,
+         "q95": 0.909,
+         "delta": 0.141,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.667,
+         "aucV": 0.88,
+         "q05": 0.88,
+         "q95": 0.88,
+         "delta": 0.213,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 9,
+         "nB": 7,
+         "nLot": 7,
+         "aucW": 0.65,
+         "aucV": 0.923,
+         "q05": 0.923,
+         "q95": 0.923,
+         "delta": 0.274,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.678,
+         "aucV": 0.87,
+         "q05": 0.87,
+         "q95": 0.87,
+         "delta": 0.192,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.647,
+         "aucV": 0.854,
+         "q05": 0.854,
+         "q95": 0.854,
+         "delta": 0.208,
+         "tirages": 1
+        }
+       ],
+       "delta": 0.27,
+       "etendue": [
+        0.141,
+        0.612
+       ],
+       "sousMaxW": 0,
+       "auDessusW": 22,
+       "orientes": 22
+      },
+      "verdict": "trahi"
+     },
+     "temoin": {
+      "parties": 21,
+      "fenetres": 155,
+      "aucEntier": 0.918,
+      "B1": {
+       "partages": [
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.647,
+         "aucV": 0.891,
+         "q05": 0.891,
+         "q95": 0.891,
+         "delta": 0.244,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.678,
+         "aucV": 0.916,
+         "q05": 0.916,
+         "q95": 0.916,
+         "delta": 0.238,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 7,
+         "nB": 9,
+         "nLot": 9,
+         "aucW": 0.65,
+         "aucV": 0.874,
+         "q05": 0.874,
+         "q95": 0.874,
+         "delta": 0.224,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.667,
+         "aucV": 0.831,
+         "q05": 0.831,
+         "q95": 0.831,
+         "delta": 0.164,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.769,
+         "aucV": 0.919,
+         "q05": 0.919,
+         "q95": 0.919,
+         "delta": 0.15,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.281,
+         "aucV": 0.896,
+         "q05": 0.896,
+         "q95": 0.896,
+         "delta": 0.615,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.548,
+         "aucV": 0.949,
+         "q05": 0.949,
+         "q95": 0.949,
+         "delta": 0.401,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.417,
+         "aucV": 0.895,
+         "q05": 0.895,
+         "q95": 0.895,
+         "delta": 0.478,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.497,
+         "aucV": 0.823,
+         "q05": 0.823,
+         "q95": 0.823,
+         "delta": 0.326,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.405,
+         "aucV": 0.887,
+         "q05": 0.887,
+         "q95": 0.887,
+         "delta": 0.481,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.629,
+         "aucV": 0.89,
+         "q05": 0.89,
+         "q95": 0.89,
+         "delta": 0.261,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.629,
+         "aucV": 0.899,
+         "q05": 0.899,
+         "q95": 0.899,
+         "delta": 0.27,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.405,
+         "aucV": 0.915,
+         "q05": 0.915,
+         "q95": 0.915,
+         "delta": 0.51,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.497,
+         "aucV": 0.904,
+         "q05": 0.904,
+         "q95": 0.904,
+         "delta": 0.407,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 5,
+         "nB": 11,
+         "nLot": 11,
+         "aucW": 0.417,
+         "aucV": 0.87,
+         "q05": 0.87,
+         "q95": 0.87,
+         "delta": 0.453,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 10,
+         "nB": 6,
+         "nLot": 6,
+         "aucW": 0.548,
+         "aucV": 0.878,
+         "q05": 0.878,
+         "q95": 0.878,
+         "delta": 0.33,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.281,
+         "aucV": 0.859,
+         "q05": 0.859,
+         "q95": 0.859,
+         "delta": 0.578,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 6,
+         "nB": 10,
+         "nLot": 10,
+         "aucW": 0.769,
+         "aucV": 0.902,
+         "q05": 0.902,
+         "q95": 0.902,
+         "delta": 0.133,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-1",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.667,
+         "aucV": 0.926,
+         "q05": 0.926,
+         "q95": 0.926,
+         "delta": 0.259,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 9,
+         "nB": 7,
+         "nLot": 7,
+         "aucW": 0.65,
+         "aucV": 0.939,
+         "q05": 0.939,
+         "q95": 0.939,
+         "delta": 0.289,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 8,
+         "nB": 8,
+         "nLot": 8,
+         "aucW": 0.678,
+         "aucV": 0.853,
+         "q05": 0.853,
+         "q95": 0.853,
+         "delta": 0.176,
+         "tirages": 1
+        },
+        {
+         "A": [
+          "sacha-2026-11-23-soir-2",
+          "sacha-2026-11-24-midi",
+          "sacha-2026-11-28-seance-1",
+          "sacha-2026-11-28-seance-2"
+         ],
+         "nA": 11,
+         "nB": 5,
+         "nLot": 5,
+         "aucW": 0.647,
+         "aucV": 0.819,
+         "q05": 0.819,
+         "q95": 0.819,
+         "delta": 0.172,
+         "tirages": 1
+        }
+       ],
+       "delta": 0.279,
+       "etendue": [
+        0.133,
+        0.615
+       ],
+       "sousMaxW": 0,
+       "auDessusW": 22,
+       "orientes": 22
+      },
+      "verdict": "trahi"
+     }
+    },
+    "porte": {
+     "positifs": [
+      {
+       "nom": "(temoin positif) Leo",
+       "auc": 0.942,
+       "depasse": true
+      }
+     ],
+     "machineJouee": false,
+     "ouverte": false
+    }
+   },
+   "Leo": {
+    "parties": 4,
+    "fenetres": 31,
+    "seances": [
+     {
+      "id": "leo-2026-11-24-matin",
+      "parties": 4
+     }
+    ],
+    "W": [],
+    "maxW": null,
+    "hasard": {
+     "coupes": 0,
+     "taille": "2 | 2",
+     "moyenne": null,
+     "q05": null,
+     "q95": null,
+     "max": null
+    },
+    "lots": {
+     "(temoin positif) Sacha": {
+      "parties": 16,
+      "fenetres": 131,
+      "aucEntier": 0.953
+     },
+     "insiste": {
+      "parties": 21,
+      "fenetres": 153,
+      "aucEntier": 0.92
+     },
+     "temoin": {
+      "parties": 21,
+      "fenetres": 155,
+      "aucEntier": 0.901
+     }
+    }
+   },
+   "nul": {
+    "insiste": {
+     "taille": "10 | 11",
+     "auc": 0.39
+    },
+    "temoin": {
+     "taille": "10 | 11",
+     "auc": 0.482
+    }
+   },
+   "B2": {
+    "V": "insiste",
+    "T": "temoin",
+    "auc": 0.443,
+    "nulQ95": 0.561,
+    "seVoit": false,
+    "distanceV": 0.871,
+    "distanceT": 0.803,
+    "ecart": 0.069,
+    "ic95": [
+     -0.023,
+     0.18
+    ],
+    "apparie": true,
+    "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+   }
+  }
+ },
+ "seances": [
+  {
+   "id": "sacha-2026-11-23-soir-1",
+   "joueur": "Sacha",
+   "appareil": "clavier",
+   "parties": 5
+  },
+  {
+   "id": "sacha-2026-11-23-soir-2",
+   "joueur": "Sacha",
+   "appareil": "clavier",
+   "parties": 3
+  },
+  {
+   "id": "sacha-2026-11-24-midi",
+   "joueur": "Sacha",
+   "appareil": "clavier",
+   "parties": 2
+  },
+  {
+   "id": "leo-2026-11-24-matin",
+   "joueur": "Leo",
+   "appareil": "doigt",
+   "parties": 4
+  },
+  {
+   "id": "sacha-2026-11-28-seance-1",
+   "joueur": "Sacha",
+   "appareil": "clavier",
+   "parties": 3
+  },
+  {
+   "id": "sacha-2026-11-28-seance-2",
+   "joueur": "Sacha",
+   "appareil": "clavier",
+   "parties": 3
+  }
+ ],
+ "moment": [
+  {
+   "nom": "Sacha",
+   "k": 4,
+   "n": 16,
+   "part": 0.25,
+   "ic95": [
+    0.102,
+    0.495
+   ]
+  },
+  {
+   "nom": "Leo",
+   "k": 1,
+   "n": 4,
+   "part": 0.25,
+   "ic95": [
+    0.046,
+    0.699
+   ]
+  },
+  {
+   "nom": "insiste",
+   "k": 8,
+   "n": 21,
+   "part": 0.381,
+   "ic95": [
+    0.208,
+    0.591
+   ]
+  },
+  {
+   "nom": "temoin",
+   "k": 7,
+   "n": 21,
+   "part": 0.333,
+   "ic95": [
+    0.172,
+    0.546
+   ]
+  }
+ ]
+}

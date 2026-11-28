@@ -114,3 +114,4 @@
 {"date":"2026-11-27T23:12:21.949Z","etape":"C2","generation":15,"cerveau":"c0112","modele":"claude-sonnet-5-5","entree":85758,"sortie":21199,"euros":0.22,"pour":"candidat"}
 {"date":"2026-11-28T19:10:41.435Z","etape":"experts","generation":null,"cerveau":null,"modele":"claude-fable-5-2","entree":10581846,"sortie":104355,"euros":20.03,"pour":"agent sans ecran : experts-palier-30"}
 {"date":"2026-11-28T19:33:22.595Z","etape":"experts","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":4285640,"sortie":52230,"euros":3.25,"pour":"agent sans ecran : experts-palier-30-relecture"}
+{"date":"2026-11-28T21:03:49.048Z","etape":"handicap","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":4395662,"sortie":69480,"euros":6.34,"pour":"agent sans ecran : handicap-depouillement"}
