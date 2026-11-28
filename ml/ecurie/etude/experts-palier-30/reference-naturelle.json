@@ -1,0 +1,59 @@
+{
+ "source": "ml/evolution/banc/etat/courses-2026-48.jsonl (id temoin, pilote 6d76492dc893, tmax 900)",
+ "courses": 154,
+ "graines": [
+  4000000,
+  4037333
+ ],
+ "jeu": [
+  "cashcar-v1627/e7e1eed4718f/relief-canyon"
+ ],
+ "survieMoyenne_s": 119.3,
+ "palierMoyen": 6.66,
+ "secondeChancePrise": 14,
+ "atteignentLePalier7": 72,
+ "vieRestanteLineaire_s": {
+  "toutes": {
+   "n": 72,
+   "moyenne": 81.6,
+   "mediane": 69.1
+  },
+  "sansSecondeChance": {
+   "n": 58,
+   "moyenne": 55.7,
+   "mediane": 57
+  }
+ },
+ "vieRestanteA105s_s": {
+  "toutes": {
+   "n": 75,
+   "moyenne": 74.7,
+   "mediane": 64.6
+  },
+  "sansSecondeChance": {
+   "n": 61,
+   "moyenne": 51.7,
+   "mediane": 43.7
+  }
+ },
+ "paliersGagnesApresLe7": {
+  "0": 18,
+  "1": 10,
+  "2": 14,
+  "3": 8,
+  "4": 8,
+  "5 ou plus (seconde chance prise)": 14
+ },
+ "cartesVuesParLesCoursesFiniesAuPalier7ou8": 2.3,
+ "causes": {
+  "tour": 33,
+  "vide": 23,
+  "roche": 30,
+  "pic": 12,
+  "paroi": 26,
+  "air": 25,
+  "canyon": 1,
+  "eau": 3,
+  "lave": 1
+ }
+}

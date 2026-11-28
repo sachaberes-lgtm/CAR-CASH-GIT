@@ -1,0 +1,31 @@
+2026-11-28T18:51:52.564Z DEPART palier 22 graine 6000082
+2026-11-28T18:52:40.214Z FIN graine 6000082 valide true tenu 4.91 s cause ["pic"] palier final 22 calcul 41 s
+2026-11-28T18:52:40.215Z LOT FINI : palier 22 ; lancees (ou relues) 1 ; valides 1
+2026-11-28T18:52:40.361Z DEPART palier 15 graine 6000082
+2026-11-28T18:54:04.770Z FIN graine 6000082 valide true tenu 79.7 s cause ["vide"] palier final 16 calcul 77 s
+2026-11-28T18:54:04.771Z LOT FINI : palier 15 ; lancees (ou relues) 1 ; valides 1
+2026-11-28T18:54:04.916Z DEPART palier 22 graine 6000123
+2026-11-28T18:56:11.844Z FIN graine 6000123 valide true tenu 5.48 s cause ["roche"] palier final 22 calcul 120 s
+2026-11-28T18:56:11.845Z LOT FINI : palier 22 ; lancees (ou relues) 1 ; valides 1
+2026-11-28T18:56:11.989Z DEPART palier 15 graine 6000123
+2026-11-28T18:57:33.507Z FIN graine 6000123 valide true tenu 5.2 s cause ["roche"] palier final 15 calcul 75 s
+2026-11-28T18:57:33.507Z LOT FINI : palier 15 ; lancees (ou relues) 1 ; valides 1
+2026-11-28T18:57:33.662Z DEPART palier 22 graine 6000164
+2026-11-28T18:59:34.834Z FIN graine 6000164 valide true tenu 57.3 s cause ["air"] palier final 23 calcul 114 s
+2026-11-28T18:59:34.835Z LOT FINI : palier 22 ; lancees (ou relues) 1 ; valides 1
+2026-11-28T18:59:34.962Z DEPART palier 15 graine 6000164
+2026-11-28T19:00:50.163Z FIN graine 6000164 valide true tenu 10.47 s cause ["air"] palier final 15 calcul 70 s
+2026-11-28T19:00:50.164Z LOT FINI : palier 15 ; lancees (ou relues) 1 ; valides 1
+2026-11-28T19:00:50.288Z DEPART palier 22 graine 6000205
+2026-11-28T19:01:39.571Z FIN graine 6000205 valide true tenu 36.85 s cause ["air"] palier final 22 calcul 43 s
+2026-11-28T19:01:39.572Z LOT FINI : palier 22 ; lancees (ou relues) 1 ; valides 1
+2026-11-28T19:01:39.728Z DEPART palier 15 graine 6000205
+2026-11-28T19:02:34.870Z FIN graine 6000205 valide true tenu 47.57 s cause ["air"] palier final 16 calcul 48 s
+2026-11-28T19:02:34.871Z LOT FINI : palier 15 ; lancees (ou relues) 1 ; valides 1
+2026-11-28T19:02:35.011Z DEPART palier 22 graine 6000246
+2026-11-28T19:04:27.887Z FIN graine 6000246 valide true tenu 11.75 s cause ["roche"] palier final 22 calcul 106 s
+2026-11-28T19:04:27.888Z LOT FINI : palier 22 ; lancees (ou relues) 1 ; valides 1
+2026-11-28T19:04:28.042Z DEPART palier 15 graine 6000246
+2026-11-28T19:06:37.939Z FIN graine 6000246 valide true tenu 5.43 s cause ["roche"] palier final 15 calcul 123 s
+2026-11-28T19:06:37.940Z LOT FINI : palier 15 ; lancees (ou relues) 1 ; valides 1
+TOUT FINI
