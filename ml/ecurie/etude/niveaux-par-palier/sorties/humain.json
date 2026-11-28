@@ -1,0 +1,571 @@
+{
+ "source": [
+  "ml/bot/etalon/cashcar-parties-2026-11-23-1950.json",
+  "ml/bot/etalon/cashcar-parties-2026-11-23-2020.json",
+  "ml/bot/etalon/cashcar-parties-2026-11-24-1213.json",
+  "ml/ecurie/etude/echelle-de-bots/parties-28-11/cashcar-parties-2026-11-28-1715.json",
+  "ml/ecurie/etude/echelle-de-bots/parties-28-11/cashcar-parties-2026-11-28-1731.json"
+ ],
+ "parties": [
+  {
+   "debut": "2026-11-23T19:29:21.752Z",
+   "duree_s": 193.6,
+   "cause": "glace",
+   "piecesFin": 1529,
+   "piecesFinRecalculees": 1529,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 15,
+   "evenements": [
+    {
+     "t": 193.6,
+     "mort": "glace",
+     "palier": 15
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-23T19:32:42.318Z",
+   "duree_s": 63.43,
+   "cause": "pic",
+   "piecesFin": 275,
+   "piecesFinRecalculees": 275,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 5,
+   "evenements": [
+    {
+     "t": 63.43,
+     "mort": "pic",
+     "palier": 5
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-23T19:33:50.848Z",
+   "duree_s": 545.07,
+   "cause": "paroi",
+   "piecesFin": 3923,
+   "piecesFinRecalculees": 3923,
+   "secondesChances": 1,
+   "morts": 2,
+   "finMorte": true,
+   "palierMax": 28,
+   "evenements": [
+    {
+     "t": 518.17,
+     "mort": "vide",
+     "palier": 28
+    },
+    {
+     "t": 518.17,
+     "chance": true,
+     "palierAvant": 28,
+     "palierApres": 27
+    },
+    {
+     "t": 545.07,
+     "mort": "paroi",
+     "palier": 28
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-23T19:43:14.415Z",
+   "duree_s": 65.09,
+   "cause": "pic",
+   "piecesFin": 289,
+   "piecesFinRecalculees": 289,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 5,
+   "evenements": [
+    {
+     "t": 65.09,
+     "mort": "pic",
+     "palier": 5
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-23T19:44:25.887Z",
+   "duree_s": 170.36,
+   "cause": "paroi",
+   "piecesFin": 1390,
+   "piecesFinRecalculees": 1390,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 14,
+   "evenements": [
+    {
+     "t": 170.36,
+     "mort": "paroi",
+     "palier": 14
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-23T20:15:37.841Z",
+   "duree_s": 152.96,
+   "cause": "air",
+   "piecesFin": 612,
+   "piecesFinRecalculees": 612,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 8,
+   "evenements": [
+    {
+     "t": 152.96,
+     "mort": "air",
+     "palier": 8
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-23T20:18:18.327Z",
+   "duree_s": 51.77,
+   "cause": "pic",
+   "piecesFin": 198,
+   "piecesFinRecalculees": 198,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 4,
+   "evenements": [
+    {
+     "t": 51.77,
+     "mort": "pic",
+     "palier": 4
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-23T20:19:17.673Z",
+   "duree_s": 156.85,
+   "cause": "roche",
+   "piecesFin": 1086,
+   "piecesFinRecalculees": 1086,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 12,
+   "evenements": [
+    {
+     "t": 156.85,
+     "mort": "roche",
+     "palier": 12
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-24T12:05:51.734Z",
+   "duree_s": 11.76,
+   "cause": "air",
+   "piecesFin": 14,
+   "piecesFinRecalculees": 14,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 1,
+   "evenements": [
+    {
+     "t": 11.76,
+     "mort": "air",
+     "palier": 1
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-24T12:06:25.761Z",
+   "duree_s": 396.09,
+   "cause": "tour",
+   "piecesFin": 2677,
+   "piecesFinRecalculees": 2677,
+   "secondesChances": 1,
+   "morts": 2,
+   "finMorte": true,
+   "palierMax": 22,
+   "evenements": [
+    {
+     "t": 235.91,
+     "mort": "paroi",
+     "palier": 14
+    },
+    {
+     "t": 235.91,
+     "chance": true,
+     "palierAvant": 14,
+     "palierApres": 13
+    },
+    {
+     "t": 396.09,
+     "mort": "tour",
+     "palier": 22
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-28T17:05:27.045Z",
+   "duree_s": 195.26,
+   "cause": "paroi",
+   "piecesFin": 1649,
+   "piecesFinRecalculees": 1649,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 16,
+   "evenements": [
+    {
+     "t": 195.26,
+     "mort": "paroi",
+     "palier": 16
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-28T17:08:48.160Z",
+   "duree_s": 293.63,
+   "cause": "paroi",
+   "piecesFin": 2389,
+   "piecesFinRecalculees": 2389,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 20,
+   "evenements": [
+    {
+     "t": 293.63,
+     "mort": "paroi",
+     "palier": 20
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-28T17:13:49.453Z",
+   "duree_s": 90.32,
+   "cause": "tour",
+   "piecesFin": 327,
+   "piecesFinRecalculees": 327,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 6,
+   "evenements": [
+    {
+     "t": 90.32,
+     "mort": "tour",
+     "palier": 6
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-28T17:21:56.322Z",
+   "duree_s": 189.42,
+   "cause": "roche",
+   "piecesFin": 1553,
+   "piecesFinRecalculees": 1553,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 15,
+   "evenements": [
+    {
+     "t": 189.42,
+     "mort": "roche",
+     "palier": 15
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-28T17:25:10.852Z",
+   "duree_s": 113.28,
+   "cause": "air",
+   "piecesFin": 467,
+   "piecesFinRecalculees": 467,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 7,
+   "evenements": [
+    {
+     "t": 113.28,
+     "mort": "air",
+     "palier": 7
+    }
+   ]
+  },
+  {
+   "debut": "2026-11-28T17:27:11.491Z",
+   "duree_s": 254.36,
+   "cause": "tour",
+   "piecesFin": 1622,
+   "piecesFinRecalculees": 1622,
+   "secondesChances": 0,
+   "morts": 1,
+   "finMorte": true,
+   "palierMax": 16,
+   "evenements": [
+    {
+     "t": 254.36,
+     "mort": "tour",
+     "palier": 16
+    }
+   ]
+  }
+ ],
+ "lues": 22,
+ "doublons": 3,
+ "recollees": 2,
+ "ecartees": 1,
+ "total": {
+  "minutes": 49.05,
+  "morts": 18
+ },
+ "tranches": [
+  {
+   "tranche": "1-3",
+   "minutes": 11.5,
+   "morts": 1,
+   "parties": 16,
+   "morts_par_min": 0.09,
+   "bas": 0,
+   "haut": 0.48,
+   "vieMoyenne_s": 690.3
+  },
+  {
+   "tranche": "4-6",
+   "minutes": 10.83,
+   "morts": 4,
+   "parties": 15,
+   "morts_par_min": 0.37,
+   "bas": 0.1,
+   "haut": 0.95,
+   "vieMoyenne_s": 162.44
+  },
+  {
+   "tranche": "7-9",
+   "minutes": 7.95,
+   "morts": 2,
+   "parties": 11,
+   "morts_par_min": 0.25,
+   "bas": 0.03,
+   "haut": 0.91,
+   "vieMoyenne_s": 238.63
+  },
+  {
+   "tranche": "10-12",
+   "minutes": 5.41,
+   "morts": 1,
+   "parties": 9,
+   "morts_par_min": 0.19,
+   "bas": 0,
+   "haut": 1.03,
+   "vieMoyenne_s": 324.31
+  },
+  {
+   "tranche": "13-15",
+   "minutes": 5.36,
+   "morts": 4,
+   "parties": 8,
+   "morts_par_min": 0.75,
+   "bas": 0.2,
+   "haut": 1.91,
+   "vieMoyenne_s": 80.39
+  },
+  {
+   "tranche": "16-20",
+   "minutes": 3.54,
+   "morts": 3,
+   "parties": 5,
+   "morts_par_min": 0.85,
+   "bas": 0.17,
+   "haut": 2.47,
+   "vieMoyenne_s": 70.88
+  },
+  {
+   "tranche": "21-30",
+   "minutes": 4.46,
+   "morts": 3,
+   "parties": 2,
+   "morts_par_min": 0.67,
+   "bas": 0.14,
+   "haut": 1.97,
+   "vieMoyenne_s": 89.15
+  }
+ ],
+ "parPalier": [
+  {
+   "palier": 1,
+   "secondes": 237.49,
+   "morts": 1,
+   "parties": 16
+  },
+  {
+   "palier": 2,
+   "secondes": 208.5,
+   "morts": 0,
+   "parties": 15
+  },
+  {
+   "palier": 3,
+   "secondes": 244.31,
+   "morts": 0,
+   "parties": 15
+  },
+  {
+   "palier": 4,
+   "secondes": 289.29,
+   "morts": 1,
+   "parties": 15
+  },
+  {
+   "palier": 5,
+   "secondes": 199.35,
+   "morts": 2,
+   "parties": 14
+  },
+  {
+   "palier": 6,
+   "secondes": 161.1,
+   "morts": 1,
+   "parties": 12
+  },
+  {
+   "palier": 7,
+   "secondes": 188.4,
+   "morts": 1,
+   "parties": 11
+  },
+  {
+   "palier": 8,
+   "secondes": 155.13,
+   "morts": 1,
+   "parties": 10
+  },
+  {
+   "palier": 9,
+   "secondes": 133.74,
+   "morts": 0,
+   "parties": 9
+  },
+  {
+   "palier": 10,
+   "secondes": 138.71,
+   "morts": 0,
+   "parties": 9
+  },
+  {
+   "palier": 11,
+   "secondes": 85.77,
+   "morts": 0,
+   "parties": 9
+  },
+  {
+   "palier": 12,
+   "secondes": 99.83,
+   "morts": 1,
+   "parties": 9
+  },
+  {
+   "palier": 13,
+   "secondes": 123.59,
+   "morts": 0,
+   "parties": 8
+  },
+  {
+   "palier": 14,
+   "secondes": 71.79,
+   "morts": 2,
+   "parties": 8
+  },
+  {
+   "palier": 15,
+   "secondes": 126.17,
+   "morts": 2,
+   "parties": 7
+  },
+  {
+   "palier": 16,
+   "secondes": 63.98,
+   "morts": 2,
+   "parties": 5
+  },
+  {
+   "palier": 17,
+   "secondes": 55.89,
+   "morts": 0,
+   "parties": 3
+  },
+  {
+   "palier": 18,
+   "secondes": 40.83,
+   "morts": 0,
+   "parties": 3
+  },
+  {
+   "palier": 19,
+   "secondes": 26.82,
+   "morts": 0,
+   "parties": 3
+  },
+  {
+   "palier": 20,
+   "secondes": 25.11,
+   "morts": 1,
+   "parties": 3
+  },
+  {
+   "palier": 21,
+   "secondes": 31.25,
+   "morts": 0,
+   "parties": 2
+  },
+  {
+   "palier": 22,
+   "secondes": 47.13,
+   "morts": 1,
+   "parties": 2
+  },
+  {
+   "palier": 23,
+   "secondes": 34.82,
+   "morts": 0,
+   "parties": 1
+  },
+  {
+   "palier": 24,
+   "secondes": 17.7,
+   "morts": 0,
+   "parties": 1
+  },
+  {
+   "palier": 25,
+   "secondes": 20,
+   "morts": 0,
+   "parties": 1
+  },
+  {
+   "palier": 26,
+   "secondes": 23,
+   "morts": 0,
+   "parties": 1
+  },
+  {
+   "palier": 27,
+   "secondes": 68.37,
+   "morts": 0,
+   "parties": 1
+  },
+  {
+   "palier": 28,
+   "secondes": 25.18,
+   "morts": 2,
+   "parties": 1
+  }
+ ]
+}
