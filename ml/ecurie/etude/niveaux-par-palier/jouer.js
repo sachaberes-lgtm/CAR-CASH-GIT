@@ -13,9 +13,13 @@
    sorties/courses-lancees.log (le compte de chaque course lancee : c'est le compte du budget). */
 'use strict';
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const ICI=__dirname,RACINE=path.resolve(ICI,'..','..','..','..'),S=path.join(ICI,'sorties'),LIGNES=path.join(ICI,'courses.jsonl');
 const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf('--'+k);return i>=0?A[i+1]:d;},a=k=>A.indexOf('--'+k)>=0;
-const LOT_PALIERS=[1,3,5,7,9,11,13,16,19,22,26,30],LOT_N=16;
+/* (28/11 au soir, session principale) --pilote <fichier> --dossier <nom> : le lot d'un AUTRE pilote, range a part dans <nom>/ (courses.jsonl, sorties/) ;
+   --lot-paliers 16,22,26,30 : les paliers du lot. Sans ces options, rien ne change (c0025, les 12 paliers, ce dossier). */
+const PILOTE=opt('pilote',null),DOSSIER=opt('dossier',null);
+if(!!PILOTE!==!!DOSSIER){console.error('--pilote et --dossier vont ensemble');process.exit(1);}
+const ICI=__dirname,RACINE=path.resolve(ICI,'..','..','..','..'),BASE=DOSSIER?path.join(ICI,DOSSIER):ICI,S=path.join(BASE,'sorties'),LIGNES=path.join(BASE,'courses.jsonl');
+const LOT_PALIERS=opt('lot-paliers',null)?opt('lot-paliers').split(',').map(Number):[1,3,5,7,9,11,13,16,19,22,26,30],LOT_N=16;
 const graine=i=>7000000+43*i;
 fs.mkdirSync(S,{recursive:true});
 /* la liste des courses voulues : [{bras, palier|null, cible|null, graine}] */
@@ -44,7 +48,7 @@ function resume(j,v,f){
     tenu_s:j.tenu_s==null?null:j.tenu_s,censure:j.censure==null?null:j.censure,coupeeAvant300:j.coupeeAvant300||false,
     tenue:j.tenue,palierFinal:R.palier,pieces:R.pieces,survie_s:R.survie_s,cartes:R.cartes,empreinte:R.empreinte,empreinteVues:R.empreinteVues,empreinteTouches:R.empreinteTouches,
     routesVues:j.routes.length,routesBatiesAuxPaliers:j.routes.map(x=>x.routeEng==null?null:x.routeEng+1),
-    calcul_s:Math.round(j.msMur/1000),images:j.images,sortie:path.relative(ICI,f).split(path.sep).join('/')};
+    calcul_s:Math.round(j.msMur/1000),images:j.images,sortie:path.relative(BASE,f).split(path.sep).join('/')};
 }
 let neuves=0,total=0;
 for(const v of voulues){
@@ -52,7 +56,7 @@ for(const v of voulues){
   if(faites.has(cle))continue;
   if(neuves>=MAX){note('ARRET : --max '+MAX+' courses neuves atteint');break;}
   const f=path.join(S,bras+'-'+v.graine+'.json');
-  const args=[path.join(ICI,'epreuve.js'),'--graine',String(v.graine)].concat(v.cible!=null?['--palier','naturel','--cible',String(v.cible)]:['--palier',String(v.palier)],['--sortie',f]);
+  const args=[path.join(ICI,'epreuve.js'),'--graine',String(v.graine)].concat(v.cible!=null?['--palier','naturel','--cible',String(v.cible)]:['--palier',String(v.palier)],['--sortie',f],PILOTE?['--pilote',PILOTE]:[]);
   /* UNE GRAINE MORTE AVANT LE PREMIER PORTAIL l'est dans tous les bras imposes : avant l'imposition rien n'est ecrit dans le jeu, la course est la
      meme (verifie : memes empreintes, voir LISEZ-MOI). Sa ligne est deduite de la course deja jouee, sans la rejouer (« deduite » : elle le dit). */
   if(!fs.existsSync(f)&&v.palier!=null){

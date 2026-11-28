@@ -12,7 +12,9 @@
    usage : node ml/ecurie/etude/niveaux-par-palier/analyser.js */
 'use strict';
 const fs=require('fs'),path=require('path');
-const ICI=__dirname,LIGNES=path.join(ICI,'courses.jsonl');
+/* (28/11 au soir, session principale) --dossier <nom> : le lot d'un autre pilote (voir jouer.js) ; sans l'option, rien ne change. */
+const DOS_=process.argv.indexOf('--dossier')>=0?process.argv[process.argv.indexOf('--dossier')+1]:null;
+const ICI=DOS_?path.join(__dirname,DOS_):__dirname,LIGNES=path.join(ICI,'courses.jsonl');
 function lnG(z){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953];let x=z,y=z,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(let j=0;j<6;j++)s+=c[j]/++y;return -t+Math.log(2.5066282746310005*s/x);}
 function P(a,x){if(x<=0)return 0;if(x<a+1){let ap=a,s=1/a,d=s;for(let n=0;n<500;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*1e-12)break;}return s*Math.exp(-x+a*Math.log(x)-lnG(a));}
   let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const de=d*c;h*=de;if(Math.abs(de-1)<1e-12)break;}

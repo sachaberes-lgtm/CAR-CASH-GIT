@@ -37,7 +37,8 @@ if(!(GRAINE>0)||(!NATUREL&&!(N>=1&&N<=30))||(!NATUREL&&!graineNeuve(GRAINE))||(N
   versErr('usage : node epreuve.js --graine <7000000+43i> --palier 1..30 | --graine <g> --palier naturel --cible C ; [--tmax s] [--sortie f]');process.exit(1);}
 const Gn=require(path.join(EVO,'genome'));
 /* LE PILOTE : c0025 tel que le banc des genes le joue (ml/evolution/banc/etat/pilotes/6d76492dc893.js), lu, jamais ecrit. */
-const FICHIER=path.join(EVO,'banc','etat','pilotes','6d76492dc893.js');
+/* (28/11 au soir, session principale) --pilote <fichier depuis la racine> : un autre pilote (la main « machine » de l'essai du handicap) ; sans l'option, rien ne change. */
+const FICHIER=opt('pilote',null)?path.resolve(RACINE,opt('pilote')):path.join(EVO,'banc','etat','pilotes','6d76492dc893.js');
 const texte=fs.readFileSync(FICHIER,'utf8');
 const {envelopper,resultatCompact,optionsCourse}=require(path.join(EVO,'enfant'));
 const {ouvrir,charger,course}=require(path.join(RACINE,'ml','bot','piloter'));
