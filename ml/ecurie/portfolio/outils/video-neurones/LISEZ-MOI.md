@@ -23,3 +23,17 @@ qui l'ont fabriquée. La vidéo elle-même (25 Mo) n'est pas dans le dépôt : e
 - Les valeurs des réseaux sont les vraies, lues dans le pilote à chacune de ses 1 927 décisions.
 - Les liaisons de sortie du champion valent zéro : ses neurones calculent, mais ne changent pas sa conduite. La vidéo le dit à l'écran.
 - La vue est un schéma vu du dessus, pas l'image du jeu : le simulateur n'a pas d'écran.
+
+## La version 3D (28/11/2026, le soir)
+
+Sacha, après la première vidéo : « mais non je veux un rendu 3D de la voiture en train de rouler pas ta vue gps la ». La vue du dessus n'était pas
+ce qu'il demandait. La seconde vidéo montre **l'image du vrai jeu** :
+
+1. la course est gardée comme rejeu dans un labo à part (`ml/ecurie/agents/tmp-voltige/faire-rejeu.js`, pilote `handicap-essai/pilotes/temoin.js`,
+   graine 6000037 : palier 10, 192,6 s, 11 562 images) ;
+2. la salle de projection (`ml/labo/projection.js`, `&film=1`) la rejoue dans le vrai jeu et la filme image par image (1280 × 720, 60 images/s, sans son) ;
+3. `faire-compose.js` fabrique `compose.html` à partir de `scene.html` : le film du jeu à gauche, le panneau des réseaux à droite, encodé en H.264
+   (1760 × 720 à 30 images/s, et une copie légère en 1320 × 540 pour l'envoi).
+
+Le contrôle de la salle de projection : la course filmée suit la course sans écran au mètre près (écart maximal 0 m sur 1 928 décisions) ; seul le
+compteur d'argent diffère (12 407 sans écran, 6 204 à l'image), ce qui ne change ni la route ni la conduite.
