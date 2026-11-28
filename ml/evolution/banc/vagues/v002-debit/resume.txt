@@ -1,0 +1,47 @@
+LE BANC DES GENES V2 : vague v002-debit (numero 2)
+La question : Les cinq reglages tires de l etude des pieces du 28/11 (nitro-sol, vise-large, racc-fermes, fig3,
+  nitro-decor) font-ils ramasser plus de pieces par minute a c0025, sans le faire mourir plus tot ? Chaque bras est
+  juge sur le debit (pieces de la course / survie x 60), avec une garde lue par le banc : sa survie moyenne ne doit
+  pas perdre plus de 10 s sur le temoin. Limite connue et ecrite avant de jouer : le debit d une course grandit avec
+  sa duree (toute partie commence lentement ; les six parties de Sacha du 28/11 le montrent), donc un bras qui fait
+  vivre plus longtemps peut gagner du debit sans ramasser mieux a temps egal : un net ici se relit sur le palier et
+  sur la survie avant toute suite.
+Le temoin : c0025 (genome 19e3767cc346) ; la graine tire les maps ; tmax 900 s ; graines 4037000 a 4044067 au plus
+  (pas 37, neuves pour cette vague).
+Le plan : le banc fait le point apres 24, 48, 72, 96, 120, 144, 168, 192 graines. A chaque point, un bras s'arrete si
+  son ecart au temoin est assez grand pour ne pas etre le hasard (« net »), si il change moins de 10 % des courses au
+  premier point (« trop rare »), ou si des le deuxieme point, son ecart est trop petit pour devenir net (« rien de net
+  »), et au dernier point dans tous les cas. Le seuil du « net » est tres haut au premier point et descend a chaque
+  point. Risque de dire « net » par hasard : 5 % pour toute la vague (5 bras, 1,00 % chacun : Bonferroni ; seuils
+  d'O'Brien-Fleming, constante 2,645).
+
+LA VAGUE EST FINIE. Une ligne par bras (le critere a ete annonce avant de jouer) :
+bras | critere annonce | verdict | graines lues | courses changees
+nitro-sol | les pieces par minute de survie (plus = mieux) ; garde : la survie en s, pas plus de 10 s perdu(s) en
+    moyenne sur le temoin | rien de net (arret tot) | 96 (4e point) | 100 %
+vise-large | les pieces par minute de survie (plus = mieux) ; garde : la survie en s, pas plus de 10 s perdu(s) en
+    moyenne sur le temoin | rien de net (arret tot) | 72 (3e point) | 97 %
+racc-fermes | les pieces par minute de survie (plus = mieux) ; garde : la survie en s, pas plus de 10 s perdu(s) en
+    moyenne sur le temoin | NET : nuit | 96 (4e point) | 61 %
+fig3 | les pieces par minute de survie (plus = mieux) ; garde : la survie en s, pas plus de 10 s perdu(s) en moyenne
+    sur le temoin | trop rare | 24 (1er point) | 8 %
+nitro-decor | les pieces par minute de survie (plus = mieux) ; garde : la survie en s, pas plus de 10 s perdu(s) en
+    moyenne sur le temoin | rien de net (arret tot) | 144 (6e point) | 76 %
+
+CE QU'ON PEUT DIRE
+- racc-fermes fait moins bien que le temoin sur son critere (les pieces par minute de survie (plus = mieux)), de facon
+  nette au 4e point (ecart -22,33 piece par minute de survie, gonfle par l'arret tot ; au premier point -18,63).
+- fig3 ne change que 8 % des courses ici : le banc ne peut pas le mesurer sur ces maps (essayer une carte imposee ou
+  il agit).
+
+CE QU'ON NE PEUT PAS DIRE
+- « Rien de net » ne veut pas dire « ne fait rien » : un gene qui ferait gagner 1 palier par course n'est reconnu
+  qu'environ 3 fois sur 4 (chiffre calcule pour 5 bras et 192 graines), et moins souvent s'il ne change qu'une partie
+  des courses.
+- Le risque d'un faux « net » est de 5 % pour cette vague entiere : sur 10 vagues, environ un demi faux « net » est
+  attendu (vagues/INDEX.md les compte).
+- Les mesures secondaires de resultat.json (les compteurs, les causes, la survie, les cartes) ne decident rien : elles
+  ne sont pas corrigees.
+- Un bras est mesure seul, sur ce temoin : ce qui aide ici peut ne rien apporter sur un autre pilote.
+
+Courses : 576 ; non mesurees : 0 ; temps de course cumule : 15,9 h.
