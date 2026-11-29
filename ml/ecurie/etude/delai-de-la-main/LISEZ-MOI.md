@@ -12,8 +12,9 @@ tout est dans ce dossier. Aucun commit.
 - **Réserve sur le mot « établie »** : tout repose sur 16 parties et 10 sorties mortelles de Sacha ; six explications et plusieurs découpages ont
   été regardés sur les mêmes parties ; et l’autopsie de la nuit (`../murs-des-maps-fermees/`), qui disait déjà que Sacha survit à ses sorties dans
   la grotte, lisait en grande partie ces mêmes parties : ce n’est pas une seconde preuve. À lire comme « le plus gros écart mesuré », pas comme un fait acquis.
-- La suite, sans jeton : `naturel/` (les deux pilotes en courses naturelles, pour savoir si la règle réduit vraiment le travers ; prédiction
-  écrite avant, `naturel/prediction-naturel.md`).
+- **La suite, sans jeton, est faite** (`naturel/LISEZ-MOI.md`, 22 h) : 96 courses naturelles des deux pilotes sur les 48 graines du témoin.
+  **La règle ne réduit pas le travers** (11,9 % pour `prevoit-20`, comme le témoin ; 14,2 % pour `prevoit-40`) et le palier atteint ne bouge pas
+  (6,7 contre 6,9). Le « 22 % de morts en moins » de l’épreuve, plus bas, était du hasard.
 
 ## Rien ne tourne plus
 
