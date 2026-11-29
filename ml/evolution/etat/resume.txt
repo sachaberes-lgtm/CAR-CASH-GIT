@@ -1,12 +1,12 @@
-Generation 47, phase C, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
-EN MARCHE (pid 11256, signe de vie il y a 21 s, lance le 28/11 13:11)
-Debit : 413 courses/h (gen. 46 : 312 courses dont 312 jouees, 0 du cache, en 45 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 4.7 +- 0.2, palier 8.1, ecart E 0.86 (360 courses)
-Meneur   f9bef74e83ca : F 5.7 +- 0.4, palier 8.7, ecart E 0.73 (84 courses)
-Temoin   19e3767cc346 (c0025) : F 3.8 +- 0.2, palier 7.1, ecart E 0.82 (372 courses)
+Generation 48, phase C, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
+EN MARCHE (pid 11256, signe de vie il y a 19 s, lance le 28/11 13:11)
+Debit : 453 courses/h (gen. 47 : 312 courses dont 312 jouees, 0 du cache, en 41 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 4.6 +- 0.2, palier 8.0, ecart E 0.86 (372 courses)
+Meneur   f9bef74e83ca : F 5.7 +- 0.4, palier 8.7, ecart E 0.75 (96 courses)
+Temoin   19e3767cc346 (c0025) : F 3.7 +- 0.2, palier 7.0, ecart E 0.83 (384 courses)
 Coffre (28/11 19:42, gen. 23, 40 courses) : champion - temoin = palier +1.48, E -0.08, ecart classique -0.09
 Validation (gen. 44) : f9bef74e contre f2eca54e : arrete au 1er regard, sur 24 graines (z 0.20 sous 0.50)
-Gen. 46 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 47 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
-Mutations comptent-elles ? les mutations ne semblent pas compter : la selection trie surtout du hasard ; r 0.09, ta...
+Mutations comptent-elles ? les mutations ne semblent pas compter : la selection trie surtout du hasard ; r 0.10, ta...
