@@ -25,7 +25,7 @@ Un mot vous arrête (palier, graine, génome, écart aux joueurs, témoin…) ? 
 9. Le 27/11, Sacha a écarté le réglage à la main. Il a demandé une sélection naturelle qui tourne seule sur son PC. Le système est construit (`ml/evolution/`). Le soir, il a tourné sur le Xeon, l'ordinateur de travail (191 courses à l'heure). Depuis le 28/11 à 0 h 29, il tourne sur le Ryzen, le second PC de Sacha (418 courses à l'heure). De 2 h à 13 h, sa connexion à Internet a coupé : il a continué de jouer, mais n'envoyait plus rien. À son envoi de 14 h (génération 17), aucun pilote n'y avait encore battu le pilote de départ, et la première « greffe » venait de naître (le meilleur pilote recopié avec un réglage forcé : ici, les raccourcis de la ville éteints). À son envoi du 28/11 à 20 h (génération 23), elle sacre son premier champion (+1,48 palier au coffre) ; c'est son dernier envoi avant le retour de Sacha.
 10. La boucle payante que Sacha avait lancée sur le Ryzen annonçait deux paliers de plus. Rejoués le 28/11 sur 40 courses neuves, ses champions ne vont pas plus loin que le pilote de départ : 21,61 € dépensés sans obtenir un meilleur pilote. Au 28/11 à 18 h, 58,53 € de crédit d'API avaient été dépensés sur 200 ; au 29/11 vers 7 h, 124,77 € (montants estimés en dollars, 1 € compté pour 1 $). La leçon : le hasard d'une course cache les petits réglages ; on essaie désormais des changements de fond, un par un, sur beaucoup de courses identiques.
 
-Sources : chapitres `2026-11-24.md`, `2026-11-25_suite.md`, `2026-11-26.md`, `2026-11-27.md`, `2026-11-28.md`, `2026-11-28_suite.md`, `2026-11-28_soir.md`, `2026-11-29_nuit.md`, `comment-on-a-travaille.md`.
+Sources : chapitres `2026-11-24.md`, `2026-11-25_suite.md`, `2026-11-26.md`, `2026-11-27.md`, `2026-11-28.md`, `2026-11-28_suite.md`, `2026-11-28_soir.md`, `2026-11-29_nuit.md`, `2026-11-29.md`, `comment-on-a-travaille.md`.
 
 ---
 
@@ -146,6 +146,7 @@ Tout ce qui a été essayé puis écarté ou remplacé, une ligne par essai. Le 
 | Autopsie : couper les raccourcis en ville | 29/11 | morts « tour » 7 contre 5 (12 graines par bras) | réfutée par sa propre clause (`murs-des-maps-fermees/LISEZ-MOI.md`) | 29_nuit |
 | Autopsie : viser la ligne deux fois plus doucement dans la grotte | 29/11 | temps en travers −3 % | réfutée : c'est la main qui fait balancer la caisse | 29_nuit |
 | La première épreuve des experts (palier 30 « pris en route ») | 28/11 | 14,6 s de vie au palier 30, mais la caisse entrait à 80 à 207 m/s sur une route dessinée pour environ 440 | remplacée par l'épreuve corrigée (`acdfcb875`, `60622aa92`) | 29_nuit |
+| Expert « prudent » (nitro levée sur décor, aucun raccourci voulu, ligne à 10 m du milieu, ensemble) | 29/11 | 0,81 contre 1,67 mort par minute sur 16 graines (« candidat »), puis 1,24 contre 1,68 sur 32 graines neuves, p = 0,14 | non confirmé (`etude/niveaux-par-palier/expert-prudent/LISEZ-MOI.md`) | 29 |
 
 ---
 
@@ -222,6 +223,8 @@ Les citations ont leur orthographe rectifiée, jamais leur sens. Les heures sont
 | Même cerveau, main clavier contre main sans délai | palier moyen 6,9 contre 22,3 (48 graines) | `etude/echelle-de-bots/handicap-essai/analyse/RAPPORT.md` | 29_nuit |
 | L'expert au palier 30 (pilote machine) | 1,67 mort par minute ; grotte traversée en vie 3 fois sur 38 | `etude/niveaux-par-palier/expert-une-molette/LISEZ-MOI.md` | 29_nuit |
 | Crédit d'API dépensé, au 29/11 vers 7 h | 124,77 € sur 200 ; enveloppe de la nuit 30,96 $ sur 40 | `ml/labo/journal/depenses.jsonl` | 29_nuit |
+| Champion du Ryzen contre c0025, à palier imposé (paliers 5 à 11) | 0,54 contre 0,87 mort par minute, p = 0,021 pour un seuil de 0,01 ; niveau 5 contre 3 au repère 0,4 | `etude/niveaux-par-palier/champion-ryzen/LISEZ-MOI.md` | 29 |
+| Crédit d'API dépensé, au 29/11 à 20 h 30, avant l'étude du délai de la main | 127,84 € sur 200 ; enveloppe de la nuit close à 34,03 $ sur 40 | `ml/labo/journal/depenses.jsonl` | 29 |
 
 ---
 
@@ -303,6 +306,7 @@ Contrôlé le 27/11 avec `ls` et `git ls-files` ; recontrôlé le 27/11 à 23 h 
 | `2026-11-28_suite.md` | 28/11, de 11 h à 15 h | les greffes ; le Ryzen n'avait pas arrêté, seule sa connexion avait coupé ; le lot « gènes v4 » ; l'impasse de la sortie préparée, mesurée puis remplacée ; la vague 1 écrite avant d'être jouée |
 | `2026-11-28_soir.md` | 28/11, de 15 h à 18 h | trois règles tuées avant d'être codées ; Sacha redit le but (une échelle de bots et des experts) ; l'échelle étudiée ; d'où viennent les pièces ; le test du tri déclaré nul ; le critère de débit, prêt |
 | `2026-11-29_nuit.md` | 28/11 à 18 h – 29/11 vers 7 h | l'épreuve à palier imposé, corrigée et contrôlée ; le champion est un bot de niveau 3 ; la main machine monte au palier 22 ; la main décomposée ; l'essai du handicap ; l'expert bute sur la mine de la grotte ; deux agents arrêtés par leur plafond ; 30,96 $ de l'enveloppe de 40 $ |
+| `2026-11-29.md` | 29/11, de 7 h à 20 h 30 | le champion du Ryzen est de niveau 5 contre 3, sans que ce soit net ; l'expert « prudent », candidat puis non confirmé sur des graines neuves ; Sacha fait lancer l'étude du délai de la main |
 | `LA-VOIX-DE-SACHA.md` | — | une page laissée vide exprès, à écrire par Sacha, avec les questions que le journal laisse ouvertes |
 | `comment-on-a-travaille.md` | 21–27/11 | qui fait quoi, les règles de travail et le raté d'où chacune vient |
 | `LEXIQUE.md` | — | les mots du chantier, par ordre alphabétique, en une ou deux phrases chacun |

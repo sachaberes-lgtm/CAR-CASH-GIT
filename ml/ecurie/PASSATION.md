@@ -22,8 +22,17 @@ encore tous les bots. Rien n'a changé dans le jeu.
   palier 30 contre 1,67 (« candidat », p = 0,03) et 0,38 au palier 22. Il ne meurt presque plus que dans la grotte (10 sur 10) et le canyon (4 sur 4) ;
   il roule avec la nitro 13 % du temps. **Confirmation sur 32 graines neuves (08:36) : NON CONFIRMÉ** (1,24 contre 1,68 mort par minute, rapport 0,74,
   p = 0,14) : ne pas le présenter comme un acquis.
-- Ces deux mesures ne sont pas dans le chapitre `2026-11-29_nuit.md` (écrit avant) : à y ajouter au prochain chapitre.
+- Ces deux mesures ne sont pas dans le chapitre `2026-11-29_nuit.md` (écrit avant) ; elles sont dans `2026-11-29.md`.
 - La liste « Ce qui n'est pas commité » plus bas est périmée.
+
+### Ajout de la session principale, 29/11 à 20 h 30
+
+- Sacha est revenu et a lu le compte rendu de la nuit. Il a répondu « Oui, lance » à l'étude « comment tu compenses le délai de ta main »
+  (12 $ au plus sur la clé d'API ; un oui = un agent). Les quatre décisions de la synthèse de la nuit (§ 5) et la mise à jour n° 2 du Ryzen restent à lui.
+- **Un agent tourne** depuis 20 h 26 : consigne `consignes-agents/delai-de-la-main.md` (`c625eb1e0`), dossier `etude/delai-de-la-main/` (neuf), rapport dans
+  `agents/2026-11-29T19-26-33-delai-de-la-main.md`. Il peut laisser un essai en arrière-plan (130 épreuves au plus, paliers 5, 7, 9, 11) : à sa fin, chercher ses
+  processus, les laisser finir, puis juger avec son `juger.js`. Un « candidat » se confirme sur des graines neuves avant d'être annoncé.
+- Les deux mesures du matin sont maintenant dans le journal de bord : `portfolio/journal/2026-11-29.md`.
 
 ### Ce qui tourne
 
