@@ -1,4 +1,49 @@
-# Passation — l'écurie, le 28/11/2026 vers 17 h 50 (mise à jour ; l'état du 28/11 vers 15 h, celui du matin, celui du 27/11 au soir et celui du 26/11 suivent, en partie périmés)
+# Passation — l'écurie, le 29/11/2026 vers 7 h (mise à jour ; les états du 28/11 vers 17 h 50, vers 15 h, du matin, du 27/11 au soir et du 26/11 suivent, périmés)
+
+À lire en premier par la session qui reprend. Le détail de chaque étape est dans `ETAPES.md` (« La nuit du 28 au 29/11 ») ; la synthèse de la nuit dans
+`etude/echelle-de-bots/NUIT-DU-28-AU-29.md` ; le récit pour le portfolio dans `portfolio/journal/2026-11-29_nuit.md`. Heures de Paris.
+
+## L'état au 29/11/2026 vers 7 h
+
+**En bref.** Sacha est parti le 28/11 vers 20 h 45 pour 12 heures, avec une enveloppe de 40 $ de crédit d'API ; rien n'a été décidé par lui depuis.
+On sait mesurer un niveau (« morts par minute au palier N, palier tenu », contrôlé en haut par le pilote machine). Le champion c0025 est un bot de niveau 3
+(repère de 0,4 mort par minute choisi après coup). Le même cerveau avec une main sans délai monte au palier 22 ; aucun réglage de la main ne donne un bot
+réaliste plus fort. L'expert n'existe pas : au palier 30 il meurt surtout à l'entrée de la grotte (« la mine »), au canyon et en ville. Le juge reconnaît
+encore tous les bots. Rien n'a changé dans le jeu.
+
+### Ce qui tourne
+
+| | État au 29/11 vers 6 h 50 |
+|---|---|
+| **Le Xeon** | **rien** : la dernière série (le canyon tenu au palier 30, 16 épreuves du pilote machine) a fini à 6 h 50 (`sorties/jouer-machine-canyon.log` : « FINI ») et est commitée (`97c231697`). |
+| **La sélection, sur le Ryzen** | inconnu. Dernier envoi : 28/11 à 20 h (`e296ef9b7`, génération 23, premier sacre, champion `f2eca54e`, +1,48 palier au coffre). Sacha : « le ryzen sera hors ligne » pendant son absence. Mise à jour n° 2 **pas faite**. |
+
+### Ce qui est fini cette nuit (le détail : `ETAPES.md`, « La nuit du 28 au 29/11 »)
+
+- L'épreuve à palier imposé, corrigée et relue (`60622aa92`), son témoin haut (`7c97d2bee`) et le tableau des niveaux (`f82b2d992`, `niveaux-par-palier/LISEZ-MOI.md` § 9).
+- L'essai du handicap (288 courses ; `4a3d55584`) : aucune molette ne passe ; la main lente descend de 2 paliers sans se distinguer du champion.
+- La main décomposée (288 courses ; `62e3c88f5`, `ada1d36a4`) : la réaction et les coups de volant brefs sont les deux freins.
+- La vague 1 (`bcd1c8237`) et la vague 2 (`d8194bbb2`) du banc : aucun réglage retenu ; le critère de débit fusionné (`d6c15fba4`).
+- L'autopsie des morts contre le décor (`5578f54b2`), l'expert une molette à la fois (`2a7a90ee2`), l'entrée de la grotte (`db4c5fda6`) et le repère du canyon (`97c231697`).
+- L'étalon passe à 20 parties (les six de Sacha du 28/11 ; `81d295a5e`) ; les 26 fichiers de test de la sélection passent (`85bae33bb`).
+- L'argent : 30,96 $ de l'enveloppe de 40 $ en quatre agents, plus l'agent des traces (8 $ au plus) ; 124,77 € sur 200 au total (`ml/labo/journal/depenses.jsonl`).
+
+### Ce qui n'est pas commité
+
+Le chapitre `portfolio/journal/2026-11-29_nuit.md` et les mises à jour de `portfolio/journal/LISEZ-MOI.md`, `LEXIQUE.md`, de ce fichier et d'`ETAPES.md`
+(écrits par l'agent des traces, laissés à la session principale). Non suivi, laissé tel quel : `ml/bot/results/note-essai-main-allege-t120-parties.json`.
+
+### Ce qui attend Sacha
+
+1. **La barre de « ne meurt presque pas »**, pour les niveaux et pour l'expert (« très rarement », c'est combien par minute ?). Le repère de 0,4 a été choisi après avoir vu les chiffres.
+2. **La mine au palier 30** : chercher si une trajectoire qui passe existe (une étude, sans toucher au jeu), ou décider si le jeu veut vraiment une galerie de 16 m de marge à cette vitesse (une décision de jeu).
+3. **Les niveaux réalistes au-dessus de 3** : étudier comment Sacha compense son délai, puis le donner au cerveau ou à la main ; cela change le pilote de départ de la sélection.
+4. **La mise à jour n° 2 du Ryzen** : les gestes sont dans `ml/evolution/notes/LIVRAISON-GENES-V4.md` § 4 ; elle apporte le lot de gènes v4 (quelques heures de courses à rejouer) et l'étalon de 20 parties (notes à recalculer).
+5. **Les exports de Léo** : « celle de leo arrivent plus tard » (Sacha, `b345bec02`) ; aucun n'est arrivé.
+
+---
+
+# (Périmé) Passation — l'écurie, le 28/11/2026 vers 17 h 50
 
 À lire en premier par la session qui reprend. Le détail de chaque étape est dans `ETAPES.md` (« La soirée du 28/11 », puis « L'après-midi du 28/11 »,
 puis « La nuit du 27 au 28/11 ») ; le récit pour le portfolio dans `portfolio/journal/2026-11-28.md`, `2026-11-28_suite.md` et `2026-11-28_soir.md` ;

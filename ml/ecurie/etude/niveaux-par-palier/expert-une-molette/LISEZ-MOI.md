@@ -49,7 +49,7 @@ minute au palier 30, et un « net » au plus (il n'y en a aucun).
 
 Une « visite » = un passage sur une route, entre deux portails, après l'horloge.
 
-**Palier 30** (96 épreuves, 94 morts) :
+**Palier 30** (96 épreuves lancées, 94 avec horloge, 94 morts) :
 
 | map | visites | traversées en vie | mortes | minutes roulées | morts par minute | où tombe la mort (mètres depuis le début de la route) |
 |---|---|---|---|---|---|---|

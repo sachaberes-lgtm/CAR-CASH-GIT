@@ -120,3 +120,4 @@
 {"date":"2026-11-29T00:34:04.381Z","etape":"murs","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":11107372,"sortie":98924,"euros":12.17,"pour":"agent sans ecran : murs-des-maps-fermees"}
 {"date":"2026-11-29T01:44:05.331Z","etape":"murs","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":2012023,"sortie":43893,"euros":1.89,"pour":"agent sans ecran : murs-des-maps-fermees-fin"}
 {"date":"2026-11-29T05:36:36.843Z","etape":"grotte","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":7422105,"sortie":74327,"euros":10.56,"pour":"agent sans ecran : entree-de-la-grotte"}
+{"date":"2026-11-29T05:52:21.040Z","etape":"traces","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":6537758,"sortie":47259,"euros":3.07,"pour":"agent sans ecran : traces-nuit-28-29"}

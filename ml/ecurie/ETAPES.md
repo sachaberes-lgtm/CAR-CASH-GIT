@@ -14,13 +14,45 @@ Le plan d'ensemble est dans `PLAN.md`, l'étude dans `etude/`.
 | C | Le pilote d'élite, amélioré par tours (le réglage à la main s'arrête le 27/11/2026 : le dernier pilote réglé, `pilote-voltige.js`, devient le témoin et le point de départ de la sélection) | **commencée (25/11/2026) : le premier pilote existe** (`ml/ecurie/pilote.js`, main `clavier`). Au tri (12 graines, 600 s, allégé) : **palier médian 12,5, meilleur 20**, contre 6 et 17 pour le bot de référence sur les mêmes graines. **Contrôlé le 25/11 au soir** (aucune erreur ; sur 8 graines de 600 s : médian 11,5 et meilleur 18, contre 7 et 16). **Pas encore fait** (le travail de la chaîne) : la note de 20 graines de 900 s, l'inscription au labo, les tours payés de la boucle |
 | C bis | La boucle automatique sur le crédit API (les 200 €), avec un plafond de dépense | **prête, essayée à blanc** : un tour complet le 24/11 puis de nouveau le 25/11 avec un cerveau à profil (0 €) ; la clé d'API est acceptée par les quatre modèles (`essai-api.js` du 24/11 : Opus 5.5, Sonnet 5.5 et Fable 5.2 avec repli, Haiku 5.5 sans) ; `boucle.js` a un plafond général de 200 € lu au journal des dépenses (`--plafond`, commit `71f3c7bea`). **Calibrée le 25/11** : un tour de 6 variantes par modèle sur le même pilote (4,63 €) ; aucun palier gagné validé, écart entre modèles dans le bruit ; **choix : Sonnet 5.5, départ `pilote.js`** (`agents/choix.json`, détails dans la partie C bis). **Abandonnée comme voie le 27/11/2026** (décision de Sacha : la sélection naturelle, étape S) ; lancée par Sacha sur le Ryzen le 27/11, **arrêtée le 28/11 à 0 h 12** (`b1ff8af89`). **Jugée le 28/11** sur les 40 graines du coffre : ses champions ne font pas mieux que le pilote de départ (+0,03 palier [−1,18 ; +1,38], `00fb4cfad`) ; à ne pas relancer telle quelle (voir « La nuit du 27 au 28/11 », ci-dessous) |
 | S | **La sélection naturelle** (`ml/evolution/`, décidée par Sacha le 27/11/2026) : remplace l'amélioration à la main et la boucle payante | **construite le 27/11/2026** (`e2ea8d2c9`, `7c5204afa`) ; **tourne sur le Ryzen depuis le 28/11 à 0 h 29** (code `e93ff5cb5`, 418 courses à l'heure) ; envoi coupé de 2 h à 13 h (sa connexion à Internet), la sélection n'a pas arrêté ; **mise à jour n° 1 le 28/11 à 13 h 11** (portage, réglage, greffes : `98db666ae`, époque `3c3d44e8bd9b`) ; à 14 h, génération 17, 495 courses à l'heure, champion = témoin, première greffe née. Le lot « gènes v4 » (`77083d123`, poussé) n'est **pas encore installé sur le Ryzen** (mise à jour n° 2, donnée à Sacha ; à 17 h, génération 21, génomes en v:3) ; la vague 1 du banc v2 tourne sur le Xeon. **Le 28/11 au soir, le cap change de forme** : une échelle de bots de chaque niveau et des experts (voir « La soirée du 28/11 », ci-dessous) ; la note et le génome de la sélection du Ryzen ne bougent pas |
-| D | Le facteur humain et les 30 niveaux | à faire ; **étudiée sans course le 28/11 au soir** (`etude/echelle-de-bots/`) : trois conceptions, le bas de l'échelle par le tri puis le handicap, les niches non construites, rien de promis pour les experts |
+| D | Le facteur humain et les 30 niveaux | à faire ; **étudiée sans course le 28/11 au soir** (`etude/echelle-de-bots/`) : trois conceptions, le bas de l'échelle par le tri puis le handicap, les niches non construites, rien de promis pour les experts ; **la nuit du 28 au 29/11** : le niveau se mesure (épreuve à palier imposé, contrôlée en haut) ; c0025 = niveau 3 ; aucune molette de main ne donne un niveau réaliste plus haut ; l'expert bute sur la mine de la grotte (voir « La nuit du 28 au 29/11 ») |
 | E | Le juge, niveau par niveau | à faire ; le 28/11 au soir, le juge (`discerner.js`) sépare aussi Sacha de Léo (0,93) : il lui faut d'abord un témoin humain contre humain, donc d'autres joueurs (question à Sacha) |
 | F | Le paquet du matchmaking et le dossier du portfolio | à faire |
 
 ---
 
-## OÙ ON EN EST — à lire en premier (mis à jour le 28/11/2026 vers 17 h 50 ; le titre d'origine, du 25/11, disait « la chaîne tourne » : périmé)
+## OÙ ON EN EST — à lire en premier (mis à jour le 29/11/2026 vers 7 h ; le titre d'origine, du 25/11, disait « la chaîne tourne » : périmé)
+
+### La nuit du 28 au 29/11/2026 : mesurer un niveau, le champion au niveau 3, la main décomposée, le handicap, l'expert et la mine
+
+Le récit pour le portfolio : `portfolio/journal/2026-11-29_nuit.md` ; la synthèse : `etude/echelle-de-bots/NUIT-DU-28-AU-29.md`. Heures de Paris.
+Sacha est parti vers 20 h 45 (« Oui, 40 $ » pour la nuit) ; tout ce qui suit est décidé par la session principale. Aucun changement du jeu.
+
+**Ce qui a été fait.**
+- **Les six parties de Sacha du 28/11** rangées (`801bceeca`, 18 h 17 ; `b345bec02`, 18 h 35), puis entrées dans l'étalon à 2 h 09 (`81d295a5e`) :
+  20 parties (16 de Sacha, 4 de Léo), époque de la note `3ecf92598cff`, aucune course à rejouer. Le compte des tests du commit était faux (« 22 sur 24 ») :
+  24 sur 26 (`5b89c3977`), puis 26 sur 26 PC plus calme (`85bae33bb`, 5 h 52).
+- **Vague 1 du banc** finie (`bcd1c8237`, 18 h 51 ; 552 courses) : rien de retenu ; `slalom` rapproche des joueurs mais perd 0,81 palier (garde 0,75).
+  `banc-debit` fusionnée (`d6c15fba4`). **Vague 2** (`4ee263a6e` écrite avant, `d8194bbb2` finie à 23 h 55 ; 576 courses) : `racc-fermes` nuit, les autres
+  rien de net ou trop rares.
+- **L'épreuve des experts, première version** (`acdfcb875`, 20 h 34 ; agent Fable 20,03 $, coupé par son plafond, relecteur Opus 3,25 $) : 14,6 s de vie
+  au palier 30, mais la vitesse du palier n'était pas posée. **Corrigée** (`60622aa92`, 22 h 25 ; « Oui lance », 20 $ au plus : auteur 9,23 $, relecteur
+  2,77 $). Témoin haut (`7c97d2bee`, 1 h 33) : rapport épreuve / naturel 0,72 à 1,00 aux paliers 16 à 30. Tableau des niveaux (`f82b2d992`, 2 h) :
+  **c0025 = niveau 3** ; la phrase « comme Sacha jusqu'au palier 9 » (`106164871`, 22 h 10, compte provisoire) est corrigée.
+- **Sacha** (`dd5534fce`, `984b08b89`) : des bots en direct ; un niveau par palier moteur ; l'expert tient le palier 30 et peut avoir l'air robot.
+- **Essai du handicap** (288 courses, fini à 0 h ; dépouillement écrit par un agent, 6,34 $, `99df8c88e` ; verdict `4a3d55584`, 3 h 25) : aucune molette
+  ne passe, les six pilotes sont trahis par le juge ; main lente −2 paliers [−3,56 ; −0,54], non distinguée du témoin.
+- **Main décomposée** (`34b6705c1` prédite, `62e3c88f5` jouée, `ada1d36a4` juge) : réaction à 0 +3,3 ; sans coups brefs +3,9 (mais s'éloigne de Sacha) ;
+  main machine + réaction du clavier −13,4. Outils `vie-par-palier.js` et `morts-par-map.js` (`106164871`, `5de3b1554`).
+- **Autopsie des murs** (`dd7e5678c` puis `5578f54b2`, 2 h 45 ; agent 12,17 $ arrêté par son plafond avant son compte rendu, second agent 1,89 $) :
+  97 morts en six scénarios ; les deux pistes de l'essai réfutées.
+- **Expert, une molette à la fois** (`4a099c986` prédit, `2a7a90ee2` joué, 5 h 05 ; 160 épreuves) : 1,14 à 1,91 mort par minute au palier 30 contre 1,67,
+  rien de net ; grotte traversée 3 fois sur 38.
+- **Entrée de la grotte** (`8fa874638` consigne, `db4c5fda6`, 6 h 42 ; agent 10,56 $, plafond touché pendant son essai) : « la mine » ; quatre corrections
+  du cap d'avance, geste corrigé, morts inchangées. **Canyon** au palier 30 (`97c231697`, 6 h 50) : 0 traversée sur 16, 4,1 morts par minute.
+- **Argent** : enveloppe de la nuit 30,96 $ sur 40 ; 124,77 € sur 200 au total.
+
+**Ce qui attend** : les quatre décisions de `NUIT-DU-28-AU-29.md` § 5 (barre de « presque pas », la mine, les niveaux au-dessus de 3, la mise à jour n° 2
+du Ryzen), et les exports de Léo. Voir `PASSATION.md`.
 
 ### La soirée du 28/11/2026 : trois règles tuées avant d'être codées, le cap redit par Sacha, l'échelle de bots, les pièces, le tri nul, le débit
 

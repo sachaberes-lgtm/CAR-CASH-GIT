@@ -44,6 +44,8 @@ Une ou deux phrases par mot, par ordre alphabétique, avec un exemple tiré du c
 
 **Calibrage.** L'essai du 25/11 qui a mis quatre modèles de Claude à la même tâche (écrire des variantes du pilote) pour savoir lequel vaut son prix : 4,63 €, aucune variante gardée.
 
+**Cap d'avance.** Un réglage du *cerveau* : avant un virage, il demande déjà un angle vers l'intérieur, pour anticiper. Le 29/11, on a vu qu'au palier 30 ce geste envoie la caisse au bord intérieur de *la mine* avant que la route tourne ; quatre corrections du geste l'ont bien corrigé, sans faire baisser les morts (`ml/ecurie/etude/entree-de-la-grotte/`).
+
 **Carte tenue, course à map imposée.** Depuis le 28/11 après-midi, une course peut commencer sur une *map* choisie (le jeu tire ensuite les suivantes, comme d'habitude) ; avec la carte tenue, c'est la même map à chaque *portail*. Utile pour mesurer une idée là où elle agit, par exemple à la grotte.
 
 **Cerveau.** Le fichier de code qui décide, dix fois par seconde, ce que fait le bot : il reçoit ce que voient les *yeux* et rend un ordre (braquer, nitro, voler…). Dans les essais de septembre et octobre, le cerveau était un *réseau de neurones*.
@@ -92,9 +94,13 @@ Une ou deux phrases par mot, par ordre alphabétique, avec un exemple tiré du c
 
 **Empreinte.** Un court code calculé sur tout le déroulé d'une ou plusieurs courses : le moindre écart le change. Tant que l'empreinte du contrôle `verifier.js` reste `a7b3171768ca`, le jeu rejoue exactement pareil. Le 27/11 au soir, une empreinte du nom de l'ordinateur remplace ce nom dans ce qui part sur le dépôt public : elle le désigne sans permettre de le retrouver.
 
+**Enveloppe.** Une somme de *crédit d'API* que Sacha accorde pour une période ou une tâche. Le 28/11 au soir, avant de partir 12 heures : « Oui, 40 $ » ; la nuit en a dépensé 30,96 $ en quatre *agents*, plus l'agent qui a écrit le chapitre `2026-11-29_nuit.md`.
+
 **Époque.** Une période de la *sélection naturelle* pendant laquelle le jeu, les *yeux*, la *main*, l'*étalon* et le code qui fabrique les pilotes ne changent pas. Quand l'un d'eux change, une nouvelle époque commence : les notes repartent de zéro et les courses sont rejouées, mais les pilotes restent. Exemple : le 28/11, le portage des idées de la boucle a changé `modele.js` ; le Ryzen changera donc d'époque à sa prochaine mise à jour et rejouera quelques heures de courses. Le *banc des gènes* y est soumis aussi : si `modele.js` ou `enfant.js` change pendant sa mesure, toutes ses courses sont rejouées.
 
 **Entrée saturée ou morte.** Une information donnée à un *réseau de neurones* qui reste toujours au maximum (saturée) ou ne change jamais (morte), et ne lui apprend donc rien. Le 08/09, 8 entrées sur 15 l'étaient.
+
+**Épreuve à palier imposé.** La mesure du niveau d'un bot depuis le 29/11 (`ml/ecurie/etude/niveaux-par-palier/`) : le jeu donne au bot le moteur du palier voulu, l'horloge ne part qu'une fois la caisse au sol et lancée, le palier ne bouge plus, et l'on compte ses morts par minute. Une première version (28/11 au soir) posait le moteur mais pas la vitesse ; elle a été corrigée.
 
 **Essai à blanc.** Un essai où tout tourne sauf l'appel payant, pour vérifier la machinerie sans rien dépenser. Exemple : la boucle réécrite le 26/11, essayée à blanc pour 0 €.
 
@@ -137,13 +143,19 @@ Une ou deux phrases par mot, par ordre alphabétique, avec un exemple tiré du c
 
 **Main (profil).** La partie du bot qui imite les doigts d'un joueur : temps de réaction, coups de volant de durée variable, erreurs, hasard à graine. Elle est fixée : une variante qui la change est refusée, pour que le bot ne gagne pas en trichant sur les réflexes.
 
+**Main machine, main clavier.** Deux réglages de la *main* du même *cerveau*. La main clavier imite un joueur : environ 0,2 s de réaction, des coups de volant brefs, la nitro hachée. La main machine agit sans délai. Le 29/11, avec la même tête, la main clavier atteint en moyenne le palier 6,9 et la main machine le palier 22,3 (48 courses chacune) ; le « pilote machine » sert de *témoin haut* et de point de départ de l'*expert*.
+
 **Map, portail.** Une map est un des décors de route du jeu (canyon, grotte, ville, jade…) ; le portail est le passage qui fait changer de map au cours d'une course.
 
 **Matchmaking.** Le choix, par le jeu, des adversaires d'un joueur ; ici, des bots de son niveau. C'est le but de Sacha depuis le 24/11. Aucun bot de `ml/` n'est encore branché dans le jeu.
 
 **Médiane, palier médian.** La médiane est la valeur du milieu quand on range les résultats du plus petit au plus grand ; le palier médian, celui de la course du milieu. Elle bouge moins qu'une moyenne à cause d'une course exceptionnelle.
 
+**Mine (la).** Le nom donné le 29/11 au début de chaque grotte du jeu : après 3,6 s de route presque droite, une galerie étroite (16 m d'air entre le bord de la route et la roche) où la route fait trois virages en S. Au palier 30, 31 des 35 morts de la grotte y tombent ; aucun pilote ne l'a passée plus d'une fois sur trois.
+
 **Modèle de langage.** Un programme comme Claude, qui écrit du texte et du code.
+
+**Molette.** Un seul réglage qu'on tourne pour rendre un bot plus fort ou plus faible, sans rien changer d'autre. Exemple (29/11) : le délai de réaction de la *main* ; 0, 100, 200 et 300 ms donnent en moyenne les paliers 10,2, 9,7, 6,9 et 4,9.
 
 **Mutation.** Une petite modification au hasard. En septembre, elle touchait le cerveau d'un enfant ; dans la sélection du 27/11, elle déplace d'un petit pas tiré au hasard quelques réglages du *génome* (trois en moyenne). Depuis le 28/11, elle ne touche plus un réglage que le pilote ne lit pas (en v:2, 27 % des réglages changés sur le Ryzen tombaient dans le vide).
 
@@ -191,6 +203,8 @@ Une ou deux phrases par mot, par ordre alphabétique, avec un exemple tiré du c
 
 **Réseau de neurones, poids.** Un petit calcul qui transforme ce que la voiture « voit » en touches à presser ; ses nombreux réglages, les poids, s'ajustent par essais au lieu d'être écrits à la main.
 
+**Rythme des morts.** Le nombre de morts par minute de jeu passée à un palier (ou une tranche de paliers). C'est la mesure du niveau demandée par Sacha (« ne meurt pas ou presque pas » à son palier). Exemple : Sacha meurt 0,09 à 0,37 fois par minute aux paliers 1 à 12 ; le champion c0025, 0,73 à 1,12 aux paliers 5 à 11.
+
 **Sacre, faux sacre.** Le sacre est le moment où un pilote devient *champion* dans la *sélection naturelle*, après avoir battu le champion en titre sur 24 *graines neuves*. Un faux sacre couronne un pilote qui n'est pas vraiment meilleur, par chance : la règle d'abord écrite en aurait fait 18,3 % ; corrigée avant le premier lancement, 3,7 % (commit `e2ea8d2c9`).
 
 **Sacre séquentiel.** La règle du *sacre* depuis le 28/11 (`3b1bf15e5`) : le meneur joue 24 courses neuves contre le champion ; s'il semble devant, 12 de plus, puis encore 12, jusqu'à 96 ; s'il est clairement derrière, on arrête. Mesuré sur les courses du 27/11 : un vrai progrès d'un palier est reconnu 33 fois sur 100 au lieu de 15, et les faux sacres passent de 3 % à 1,8 %. La sévérité de deux garde-fous de cette règle reste à décider par Sacha.
@@ -217,6 +231,8 @@ Une ou deux phrases par mot, par ordre alphabétique, avec un exemple tiré du c
 
 **Témoin.** Un pilote gardé tel quel, jamais modifié ni renvoyé (dans la sélection du 27/11, le génome de `pilote-voltige.js`), qui sert de repère. Le *champion* se compare à lui sur le *coffre de graines* ; et si la note du témoin bouge seule, c'est le simulateur qui dérive. Ce pilote porte aussi le nom c0025, celui que la *boucle payante* lui avait donné. Depuis le 28/11, le témoin se choisit dans `config.json` (c0025 par défaut) ; après le verdict du coffre, il reste c0025.
 
+**Témoin haut.** Le contrôle de l'*épreuve à palier imposé* aux paliers élevés : le pilote à *main machine* monte seul au palier 30, donc on peut comparer son rythme de morts à l'épreuve et dans ses courses normales. Le 29/11, le rapport va de 0,72 à 1,00 aux paliers 16 à 30, pour une règle écrite avant de 0,4 à 2,5 : l'épreuve est jugée fiable en haut.
+
 **Témoin humain contre humain.** Avant de croire un *juge* qui dit « ce n'est pas un humain », lui faire comparer deux vrais joueurs entre eux : s'il les sépare aussi, son seuil ne sépare pas « humain » de « bot ». Le 28/11 au soir, ce témoin manquait au *test du tri* : le juge séparait Sacha de Léo à 0,93, au-dessus du seuil de 0,90 qui devait condamner le bot. Le test a été déclaré nul. Pour un vrai témoin, il faut des parties d'autres joueurs.
 
 **Test du tri.** Voir *Banque de courses* et *Témoin humain contre humain*.
@@ -224,6 +240,8 @@ Une ou deux phrases par mot, par ordre alphabétique, avec un exemple tiré du c
 **Validation (courses de).** Des courses gardées à part pour vérifier qu'un gain n'était pas de la chance. Elles ne valent que si elles sont neuves : dans la *boucle payante*, les mêmes 20 courses de validation ont servi à chaque sacre, et ont fini par favoriser les gagnants chanceux (*chance du gagnant*).
 
 **Travailleur.** Un petit programme qui calcule à côté du jeu. Celui du relief du canyon ne répondait jamais dans le simulateur : jusqu'à la nuit du 25/11, les bots couraient un canyon sans parois.
+
+**Traversée.** Un passage sur une map, d'un portail au suivant, fini en vie. Au palier 30, la nuit du 29/11 : l'espace est traversé 30 fois sur 33, la grotte 3 fois sur 38, le canyon 0 fois sur 11.
 
 **Tri, note en grand.** Les deux premiers filtres de la *boucle* : le tri fait courir chaque variante sur 6 graines de 10 minutes ; la meilleure passe ensuite la note en grand, sur 20 graines de 15 minutes, avant la validation sur *graines neuves*.
 
