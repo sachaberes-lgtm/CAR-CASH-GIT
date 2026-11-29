@@ -33,3 +33,6 @@ de la note. `evoluer.test.js` est à relancer PC au calme ; son résultat sera �
 
 **Relancé le 29/11 à 5 h 06, PC plus calme** : `evoluer.test.js` passe en entier (« TOUT PASSE », 1 675 s). 25 fichiers de test sur 26 passent
 donc avec l'étalon de 20 parties ; reste `courses.test.js`, cas « d3 », qui n'a été lancé que PC chargé.
+
+**Relancé le 29/11 à 5 h 35** : `courses.test.js` passe aussi (11 sur 11 ; le cas « d3 » n'a plus qu'une ligne, la course n'est plus tuée).
+**Les 26 fichiers de test passent** avec l'étalon de 20 parties ; les trois échecs de la nuit venaient de la charge du PC.
