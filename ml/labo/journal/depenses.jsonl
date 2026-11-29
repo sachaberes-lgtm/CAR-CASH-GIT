@@ -118,3 +118,4 @@
 {"date":"2026-11-28T21:07:07.805Z","etape":"niveaux","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":7524302,"sortie":86675,"euros":9.23,"pour":"agent sans ecran : niveaux-par-palier"}
 {"date":"2026-11-28T21:24:21.331Z","etape":"niveaux","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":4298108,"sortie":61020,"euros":2.77,"pour":"agent sans ecran : niveaux-par-palier-relecture"}
 {"date":"2026-11-29T00:34:04.381Z","etape":"murs","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":11107372,"sortie":98924,"euros":12.17,"pour":"agent sans ecran : murs-des-maps-fermees"}
+{"date":"2026-11-29T01:44:05.331Z","etape":"murs","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":2012023,"sortie":43893,"euros":1.89,"pour":"agent sans ecran : murs-des-maps-fermees-fin"}

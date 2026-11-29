@@ -1,0 +1,74 @@
+{
+ "ville": {
+  "temoin": {
+   "courses": 12,
+   "minutes": 20.8,
+   "morts_mur": 5,
+   "morts_autres": 7,
+   "mur_par_min": 0.241,
+   "ic95": [
+    0.078,
+    0.562
+   ],
+   "bords_par_min": 5.88,
+   "travers_035": 0.1166,
+   "pieces_par_min": 226.6
+  },
+  "ville0": {
+   "courses": 12,
+   "minutes": 31.2,
+   "morts_mur": 7,
+   "morts_autres": 5,
+   "mur_par_min": 0.225,
+   "ic95": [
+    0.09,
+    0.463
+   ],
+   "bords_par_min": 4.3,
+   "travers_035": 0.0815,
+   "pieces_par_min": 256.2
+  },
+  "paires": {
+   "n": 12,
+   "variante_vit_plus": 9,
+   "variante_vit_moins": 3,
+   "p_signe": 0.146
+  }
+ },
+ "grotte": {
+  "temoin": {
+   "courses": 12,
+   "minutes": 31.8,
+   "morts_mur": 6,
+   "morts_autres": 6,
+   "mur_par_min": 0.189,
+   "ic95": [
+    0.069,
+    0.411
+   ],
+   "bords_par_min": 3.56,
+   "travers_035": 0.0783,
+   "pieces_par_min": 234.6
+  },
+  "cap15": {
+   "courses": 12,
+   "minutes": 28.3,
+   "morts_mur": 8,
+   "morts_autres": 3,
+   "mur_par_min": 0.282,
+   "ic95": [
+    0.122,
+    0.557
+   ],
+   "bords_par_min": 4.7,
+   "travers_035": 0.0762,
+   "pieces_par_min": 223.5
+  },
+  "paires": {
+   "n": 12,
+   "variante_vit_plus": 5,
+   "variante_vit_moins": 7,
+   "p_signe": 0.774
+  }
+ }
+}
