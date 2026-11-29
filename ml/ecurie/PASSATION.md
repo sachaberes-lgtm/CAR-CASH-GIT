@@ -11,6 +11,19 @@ On sait mesurer un niveau (« morts par minute au palier N, palier tenu », cont
 réaliste plus fort. L'expert n'existe pas : au palier 30 il meurt surtout à l'entrée de la grotte (« la mine »), au canyon et en ville. Le juge reconnaît
 encore tous les bots. Rien n'a changé dans le jeu.
 
+### Ajout de la session principale, 29/11 à 08:07 (après le passage de l'agent des traces)
+
+- **Tout est commité et poussé sur `bots-ecurie`**, les traces comprises (`836943723`). Le Xeon ne fait plus rien. L'agent des traces a coûté 3,07 $ : l'enveloppe
+  de la nuit est à **34,03 $ sur 40**, le total à **127,84 € sur 200**. L'enveloppe finit au retour de Sacha : après, redemander agent par agent.
+- **Le champion du Ryzen, mesuré ici** (`etude/niveaux-par-palier/champion-ryzen/`, `2d82f9e18`) : refabriqué à partir de son génome (contrôle au bit près
+  sur le témoin), 96 épreuves à palier tenu. 0,54 mort par minute contre 0,87 pour c0025 aux paliers 5 à 11 (p = 0,021 pour un seuil de 0,01 : le bon
+  sens, pas net). Niveau 5 au repère de 0,4, contre 3. La sélection va donc dans la direction voulue.
+- **L'expert « prudent »** (`etude/niveaux-par-palier/expert-prudent/`, `78c8e7f32`) : trois réglages ensemble sur le pilote machine. 0,81 mort par minute au
+  palier 30 contre 1,67 (« candidat », p = 0,03) et 0,38 au palier 22. Il ne meurt presque plus que dans la grotte (10 sur 10) et le canyon (4 sur 4) ;
+  il roule avec la nitro 13 % du temps.
+- Ces deux mesures ne sont pas dans le chapitre `2026-11-29_nuit.md` (écrit avant) : à y ajouter au prochain chapitre.
+- La liste « Ce qui n'est pas commité » plus bas est périmée.
+
 ### Ce qui tourne
 
 | | État au 29/11 vers 6 h 50 |
