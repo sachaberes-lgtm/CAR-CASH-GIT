@@ -11,6 +11,12 @@ ici et dans `JOUEURS` (en tête de `../etalon.js`), fichier par fichier — jama
 | `cashcar-parties-2026-11-23-2020.json` | Sacha (au clavier) | 3 parties (23/11, 20:15 à 20:19) |
 | `cashcar-parties-2026-11-24-1213.json` | Sacha (au clavier) | 6 parties : les 3 de 20:20 **en double** (écartées par `etalon.js`) + 3 morceaux nouveaux (24/11, 12:05 à 12:10 ; 12:10 est la reprise par seconde chance de 12:06) |
 | `cashcar-parties-2026-11-24-11-05.json` | Léo (au doigt, sur téléphone) | 5 parties (24/11, 10:44 à 11:00), dont celle de 10:44 à l'auto-école (écartée) |
+| `cashcar-parties-2026-11-28-1715.json` | Sacha (au clavier) | 3 parties (28/11, séance 1 : paliers 16, 20 et 6), sans seconde chance |
+| `cashcar-parties-2026-11-28-1731.json` | Sacha (au clavier) | 3 parties (28/11, séance 2 : paliers 15, 7 et 16), sans seconde chance |
+
+**Entrée du 29/11/2026** : les deux fichiers du 28/11 ont attendu dans `ml/ecurie/etude/echelle-de-bots/parties-28-11/` la fin des vagues du
+banc (un fichier posé ici change l'époque des notes et arrêterait une vague). Ils y restent aussi, octet pour octet, parce que les études du
+28/11 les lisent là ; les lecteurs qui prennent les deux dossiers ne comptent un fichier qu'une fois. Les deux séances de Léo manquent encore.
 
 La barre d'un seul joueur, à côté : `node ../etalon.js --nom=Leo` (ses fichiers sont pris dans la liste) → `results/etalon-leo.json`.
 **Un nouvel export** : l'ajouter à ce tableau ET à `JOUEURS` dans `../etalon.js` (sinon `etalon.js` demande « à qui est ce fichier ? »).

@@ -192,13 +192,16 @@ function controlesEtude(tableau,cfgNote,REF,shaVoltige){
   const p1=pm(910000),p2=pm(930000);
   const rA=correl(ids.map(i=>f1.ahat[i]),ids.map(i=>f2.ahat[i])),rP=correl(ids.map(p1),ids.map(p2));
   r.b={r_ahat:rA,r_palierMoyen:rP,pilotes:ids.length,ok:rA>=rP-1e-9&&+rA.toFixed(2)>=0.44};
-  /* (c) l'ecart classique de pilote-voltige sur sa grande note de 900 s */
+  /* (c) l'ecart classique de pilote-voltige sur sa grande note de 900 s.
+     La valeur attendue depend de l'etalon des joueurs : 1,67 avec les 14 parties des 23 et 24/11 (mesure : 1,666) ; 1,45 depuis le 29/11/2026, quand
+     les 6 parties de Sacha du 28/11 sont entrees dans l'etalon (20 parties ; mesure : 1,449, verifiee en retirant puis en remettant les deux fichiers).
+     Un nouvel export dans ml/bot/etalon/ deplacera encore cette valeur : la remesurer et la redater ici. */
   const t9=tableau.filter(x=>x.tmax===900);
   const v=t9.find(x=>shaVoltige&&x.sha===shaVoltige)||t9.find(x=>x.fichier==='note-voltige4-t900.json');
   if(!v)r.c={ok:false,raison:'grande note de pilote-voltige introuvable'};
   else{const ef=ecartFoule(v.courses.map(c=>c.m),REF,cn,Gr.rngDe('etude|'+v.fichier));
     r.c={fichier:v.fichier,parSha:!!(shaVoltige&&v.sha===shaVoltige),ecartClassique:ef.ecartClassique,E:ef.E,seE:ef.seE,parties:ef.parties,
-      ok:ef.ecartClassique!=null&&Math.abs(ef.ecartClassique-1.67)<=0.1};}
+      ok:ef.ecartClassique!=null&&Math.abs(ef.ecartClassique-1.45)<=0.1};}
   r.ok=r.a.ok&&r.b.ok&&r.c.ok;
   return r;}
 module.exports.controlesEtude=controlesEtude;
@@ -218,7 +221,7 @@ if(require.main===module){
       console.log(`etude du bruit : ${r.pilotes} pilotes aux deux lots de 300 s, ${r.courses} courses`);
       console.log(`(a) b moyen : lot 910000 ${f3(r.a.b910000)}, lot 930000 ${f3(r.a.b930000)}, difference ${f3(r.a.diff)} (attendu -0,8 ± 0,1) ; sigma des residus ${r.a.sigmaRes.toFixed(2)} : ${r.a.ok?'OK':'ECHEC'}`);
       console.log(`(b) fiabilite lot 1 / lot 2 de â ${r.b.r_ahat.toFixed(4)} (palier moyen brut ${r.b.r_palierMoyen.toFixed(4)}, ${r.b.pilotes} pilotes ; attendu ≥ 0,44) : ${r.b.ok?'OK':'ECHEC'}`);
-      console.log(r.c.fichier?`(c) ecart classique de pilote-voltige (${r.c.fichier}${r.c.parSha?', reconnu par son sha':', reconnu par son nom'}) ${r.c.ecartClassique} sur ${r.c.parties} parties (attendu 1,67 ± 0,1) ; E dans la foule ${r.c.E.toFixed(3)} ± ${r.c.seE.toFixed(3)} : ${r.c.ok?'OK':'ECHEC'}`:'(c) '+r.c.raison+' : ECHEC');
+      console.log(r.c.fichier?`(c) ecart classique de pilote-voltige (${r.c.fichier}${r.c.parSha?', reconnu par son sha':', reconnu par son nom'}) ${r.c.ecartClassique} sur ${r.c.parties} parties (attendu 1,45 ± 0,1 avec l'etalon de 20 parties) ; E dans la foule ${r.c.E.toFixed(3)} ± ${r.c.seE.toFixed(3)} : ${r.c.ok?'OK':'ECHEC'}`:'(c) '+r.c.raison+' : ECHEC');
       console.log(`${r.ok?'TOUT PASSE':'ECHEC'} (${((Date.now()-t0)/1000).toFixed(1)} s)`);
       process.exit(r.ok?0:1);
     }

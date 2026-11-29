@@ -3,7 +3,13 @@
 Sacha a répondu le 28/11 qu'il n'y a pas d'autres joueurs que lui et Léo, et qu'ils enregistreraient 6 parties chacun, en deux séances de 3.
 Ce dossier reçoit ces exports **en attendant** de les faire entrer dans l'étalon (`ml/bot/etalon/`).
 
-## Pourquoi ils ne sont pas encore dans l'étalon
+**Mise à jour du 29/11/2026, 0 h 15 : les deux fichiers de Sacha sont entrés dans l'étalon** (`ml/bot/etalon/`, table `JOUEURS` de `ml/bot/etalon.js`),
+entre la vague 2 du banc (finie le 28/11 à 23 h 54) et la suivante. L'étalon compte 20 parties (16 de Sacha, 4 de Léo) : palier médian 13 au lieu
+de 11,5, survie médiane 164 s au lieu de 155 s. L'époque de la note passe de `639a09244a3b` à `3ecf92598cff` ; l'époque des courses ne change pas
+(`ad6cc000299a`) : aucune course n'est à rejouer, seules les notes se recalculent. Les fichiers restent aussi ici, octet pour octet (les études du
+28/11 les lisent ici). La suite de cette fiche est gardée telle qu'elle a été écrite le 28/11.
+
+## Pourquoi ils ne sont pas encore dans l'étalon (écrit le 28/11)
 
 Tout fichier `.json` posé dans `ml/bot/etalon/` change l'empreinte de l'étalon, donc l'époque de la note (`ml/evolution/courses.js`, l.37-48).
 Le 28/11 au soir, la vague 1 du banc des gènes tourne sur le Xeon : elle compare cette époque à son plan et s'arrêterait (code 4).
