@@ -1,12 +1,12 @@
-Generation 33, phase B, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
-EN MARCHE (pid 11256, signe de vie il y a 0 s, lance le 28/11 13:11)
-Debit : 395 courses/h (gen. 32 : 312 courses dont 312 jouees, 0 du cache, en 47 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 4.5 +- 0.3, palier 7.9, ecart E 0.84 (192 courses)
-Meneur   03baaeb39aea : F 5.5 +- 0.5, palier 8.0, ecart E 0.62 (48 courses)
-Temoin   19e3767cc346 (c0025) : F 3.8 +- 0.2, palier 7.0, ecart E 0.82 (204 courses)
+Generation 34, phase B, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
+EN MARCHE (pid 11256, signe de vie il y a 30 s, lance le 28/11 13:11)
+Debit : 379 courses/h (gen. 33 : 312 courses dont 312 jouees, 0 du cache, en 49 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 4.5 +- 0.2, palier 7.9, ecart E 0.84 (204 courses)
+Meneur   03baaeb39aea : F 5.5 +- 0.4, palier 7.9, ecart E 0.61 (60 courses)
+Temoin   19e3767cc346 (c0025) : F 3.9 +- 0.2, palier 7.1, ecart E 0.82 (216 courses)
 Coffre (28/11 19:42, gen. 23, 40 courses) : champion - temoin = palier +1.48, E -0.08, ecart classique -0.09
 Validation (gen. 23) : f2eca54e contre 19e3767c : SACRE au 7e regard, sur 96 graines (dF +1.34 +- 0.53)
-Gen. 32 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 33 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
 Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.15, t...
