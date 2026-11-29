@@ -147,6 +147,7 @@ Tout ce qui a été essayé puis écarté ou remplacé, une ligne par essai. Le 
 | Autopsie : viser la ligne deux fois plus doucement dans la grotte | 29/11 | temps en travers −3 % | réfutée : c'est la main qui fait balancer la caisse | 29_nuit |
 | La première épreuve des experts (palier 30 « pris en route ») | 28/11 | 14,6 s de vie au palier 30, mais la caisse entrait à 80 à 207 m/s sur une route dessinée pour environ 440 | remplacée par l'épreuve corrigée (`acdfcb875`, `60622aa92`) | 29_nuit |
 | Expert « prudent » (nitro levée sur décor, aucun raccourci voulu, ligne à 10 m du milieu, ensemble) | 29/11 | 0,81 contre 1,67 mort par minute sur 16 graines (« candidat »), puis 1,24 contre 1,68 sur 32 graines neuves, p = 0,14 | non confirmé (`etude/niveaux-par-palier/expert-prudent/LISEZ-MOI.md`) | 29 |
+| Le cerveau vise depuis la place où sera la caisse 0,2 s ou 0,4 s plus tard (`prevoit-20`, `prevoit-40`), main inchangée | 29/11 | épreuve : 0,68 et 0,84 mort par minute contre 0,87 (p = 0,15 et 0,48) ; courses naturelles : travers 11,9 % et 14,2 % contre 11,9 %, palier 6,7 contre 6,9 | la règle ne réduit pas le travers (`etude/delai-de-la-main/naturel/LISEZ-MOI.md`) | 29 |
 
 ---
 
@@ -306,7 +307,7 @@ Contrôlé le 27/11 avec `ls` et `git ls-files` ; recontrôlé le 27/11 à 23 h 
 | `2026-11-28_suite.md` | 28/11, de 11 h à 15 h | les greffes ; le Ryzen n'avait pas arrêté, seule sa connexion avait coupé ; le lot « gènes v4 » ; l'impasse de la sortie préparée, mesurée puis remplacée ; la vague 1 écrite avant d'être jouée |
 | `2026-11-28_soir.md` | 28/11, de 15 h à 18 h | trois règles tuées avant d'être codées ; Sacha redit le but (une échelle de bots et des experts) ; l'échelle étudiée ; d'où viennent les pièces ; le test du tri déclaré nul ; le critère de débit, prêt |
 | `2026-11-29_nuit.md` | 28/11 à 18 h – 29/11 vers 7 h | l'épreuve à palier imposé, corrigée et contrôlée ; le champion est un bot de niveau 3 ; la main machine monte au palier 22 ; la main décomposée ; l'essai du handicap ; l'expert bute sur la mine de la grotte ; deux agents arrêtés par leur plafond ; 30,96 $ de l'enveloppe de 40 $ |
-| `2026-11-29.md` | 29/11, de 7 h à 20 h 30 | le champion du Ryzen est de niveau 5 contre 3, sans que ce soit net ; l'expert « prudent », candidat puis non confirmé sur des graines neuves ; Sacha fait lancer l'étude du délai de la main |
+| `2026-11-29.md` | 29/11, de 7 h à 22 h | le champion du Ryzen est de niveau 5 contre 3, sans que ce soit net ; l'expert « prudent », candidat puis non confirmé sur des graines neuves ; l'étude du délai de la main : Sacha survit mieux à ses sorties de route, la règle essayée ne change rien |
 | `LA-VOIX-DE-SACHA.md` | — | une page laissée vide exprès, à écrire par Sacha, avec les questions que le journal laisse ouvertes |
 | `comment-on-a-travaille.md` | 21–27/11 | qui fait quoi, les règles de travail et le raté d'où chacune vient |
 | `LEXIQUE.md` | — | les mots du chantier, par ordre alphabétique, en une ou deux phrases chacun |

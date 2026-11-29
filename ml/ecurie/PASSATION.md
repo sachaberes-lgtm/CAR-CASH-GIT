@@ -29,7 +29,11 @@ encore tous les bots. Rien n'a changé dans le jeu.
 
 - Sacha est revenu et a lu le compte rendu de la nuit. Il a répondu « Oui, lance » à l'étude « comment tu compenses le délai de ta main »
   (12 $ au plus sur la clé d'API ; un oui = un agent). Les quatre décisions de la synthèse de la nuit (§ 5) et la mise à jour n° 2 du Ryzen restent à lui.
-- **Un agent tourne** depuis 20 h 26 : consigne `consignes-agents/delai-de-la-main.md` (`c625eb1e0`), dossier `etude/delai-de-la-main/` (neuf), rapport dans
+- **L'agent a fini à 21 h 26 (7,13 $ ; total 134,97 € sur 200) et plus rien ne tourne (22 h).** Résultat : `etude/delai-de-la-main/LISEZ-MOI.md` (Sacha sort de la route
+  autant que le bot mais une sortie le tue deux fois moins, dans les maps fermées ; mécanisme inconnu ; il glisse deux fois moins de côté) et
+  `etude/delai-de-la-main/naturel/LISEZ-MOI.md` (la règle « prévoit » ne réduit pas le travers et ne change pas le palier : écartée). Piste non mesurée :
+  le bot ne tient pas compte des coups de volant qu'il a déjà envoyés ; Sacha, lui, contre ses propres coups. Un nouvel agent payé demande un nouveau oui de Sacha.
+- (Périmé) Un agent tournait depuis 20 h 26 : consigne `consignes-agents/delai-de-la-main.md` (`c625eb1e0`), dossier `etude/delai-de-la-main/` (neuf), rapport dans
   `agents/2026-11-29T19-26-33-delai-de-la-main.md`. Il peut laisser un essai en arrière-plan (130 épreuves au plus, paliers 5, 7, 9, 11) : à sa fin, chercher ses
   processus, les laisser finir, puis juger avec son `juger.js`. Un « candidat » se confirme sur des graines neuves avant d'être annoncé.
 - Les deux mesures du matin sont maintenant dans le journal de bord : `portfolio/journal/2026-11-29.md`.
