@@ -129,3 +129,11 @@ façon répétée » (40 %) : non.
   conduite en vol dans la galerie, ni une ligne tenue au centre pendant tout le S n'ont été essayées.
 - Le canyon n'a pas été joué (pas de point unique, question 1). La ville non plus.
 - 16 épreuves par pilote : un pilote qui passerait une fois sur deux au lieu d'une fois sur quatre ne se verrait pas.
+
+## Le canyon, repère seul (ajouté par la session principale, 29/11 à 6 h 50)
+
+L'agent avait mis en file la même épreuve avec le canyon tenu, pour le seul pilote machine (16 épreuves, palier 30) ; elle a fini après son
+arrêt. Jugée par `node juger.js --carte canyon` (`sorties/juge-canyon.txt`) : **aucune visite du canyon n'est traversée en vie (0 sur 16)**, 8
+épreuves sur 16 passent les trois premiers kilomètres, les 16 meurent en 3,9 minutes roulées (4,1 morts par minute). Les morts d'avant 3 000 m
+tombent à 883, 1 178, 1 201, 1 355, 1 425, 1 484, 2 415 et 2 462 m : plus étalées que dans la grotte, comme la question 1 le disait. Aucun
+pilote modifié n'a été essayé sur le canyon ; rien n'y est conclu au-delà de ce repère.
