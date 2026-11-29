@@ -495,6 +495,9 @@ Deux de plus, soulevées par le concepteur du handicap :
 4. Un joueur se range-t-il sur **son record** (ce que le jeu garde) ou sur **son palier typique** (ce que `../record.md` conseille, et que le jeu ne garde pas) ?
 5. L'expert et le bot « humain » peuvent-ils venir de **deux lignées différentes** ? (Une seule ne sert pas les deux familles, § 6.2.)
 
+> **29/11/2026 : ce que la nuit du 28 au 29 a mesuré à partir de ces réponses est dans [`NUIT-DU-28-AU-29.md`](NUIT-DU-28-AU-29.md)** (les
+> niveaux, l'essai du handicap, la main décomposée, l'expert et la mine de la grotte).
+
 ### 9.1 Les réponses de Sacha (28/11/2026, au soir)
 
 - **Question 2 : des bots en direct.** Après une explication de la différence, Sacha a écrit : « mais les bots se sera sur des serveur multijoueur de
