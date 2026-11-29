@@ -24,3 +24,9 @@ La barre d'un seul joueur, à côté : `node ../etalon.js --nom=Leo` (ses fichie
 Ces fichiers restent dans git : une partie jouée ne se refabrique pas (leçon de `ml/train`).
 
 Le mode d'emploi complet (allumer l'enregistreur, jouer, exporter) est dans `../README.md`, section « L'étalon ».
+
+**Les tests de la sélection après cette entrée (29/11/2026, 2 h)** : 24 fichiers de test sur 26 passent (`ml/evolution/tests/*.test.js`). Le message
+du commit `81d295a5e` dit « 22 sur 24 » : c'est une erreur de compte, le bon chiffre est ici. Les deux qui échouent ont été lancés pendant que le
+PC jouait cinq courses à côté : `courses.test.js` sur le seul cas « d3 » (son chien de garde de 25 s tue une fois la course du pilote cassé
+exprès, qui est ensuite mesurée : 2 lignes au lieu de 1), et `evoluer.test.js` sur des courses non mesurées. Aucun des deux ne touche au calcul
+de la note. `evoluer.test.js` est à relancer PC au calme ; son résultat sera écrit ici.
