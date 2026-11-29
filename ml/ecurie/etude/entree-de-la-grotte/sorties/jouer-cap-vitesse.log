@@ -1,0 +1,33 @@
+2026-11-29T04:45:15.841Z DEPART cap-vitesse grotte p30 graine 7000000
+2026-11-29T04:45:15.856Z DEPART cap-vitesse grotte p30 graine 7000043
+2026-11-29T04:47:04.817Z FIN cap-vitesse graine 7000000 : valide true phase tenue tenu 3.23 cause roche s 1992 calcul 104 s
+2026-11-29T04:47:04.817Z DEPART cap-vitesse grotte p30 graine 7000086
+2026-11-29T04:48:42.675Z FIN cap-vitesse graine 7000043 : valide true phase tenue tenu 39.2 cause roche s 1980 calcul 202 s
+2026-11-29T04:48:42.676Z DEPART cap-vitesse grotte p30 graine 7000129
+2026-11-29T04:48:58.629Z FIN cap-vitesse graine 7000086 : valide true phase tenue tenu 17.09 cause roche s 8148 calcul 109 s
+2026-11-29T04:48:58.631Z DEPART cap-vitesse grotte p30 graine 7000172
+2026-11-29T04:50:39.955Z FIN cap-vitesse graine 7000172 : valide false phase tenue tenu 0.55 cause roche s 1939 calcul 97 s | route d apres non batie au palier impose (DUREE_NOTE.eng=null) ; 1 route(s) batie(s) a un autre palier ; une route d une autre map que grotte
+2026-11-29T04:50:39.955Z DEPART cap-vitesse grotte p30 graine 7000215
+2026-11-29T04:50:43.726Z FIN cap-vitesse graine 7000129 : valide true phase tenue tenu 3.3 cause roche s 1983 calcul 116 s
+2026-11-29T04:50:43.726Z DEPART cap-vitesse grotte p30 graine 7000258
+2026-11-29T04:52:14.622Z FIN cap-vitesse graine 7000258 : valide true phase tenue tenu 1.75 cause roche s 2127 calcul 86 s
+2026-11-29T04:52:14.622Z DEPART cap-vitesse grotte p30 graine 7000301
+2026-11-29T04:52:15.888Z FIN cap-vitesse graine 7000215 : valide true phase tenue tenu 2.27 cause roche s 2041 calcul 91 s
+2026-11-29T04:52:15.888Z DEPART cap-vitesse grotte p30 graine 7000344
+2026-11-29T04:53:36.522Z FIN cap-vitesse graine 7000344 : valide true phase tenue tenu 3.6 cause roche s 1983 calcul 76 s
+2026-11-29T04:53:36.522Z DEPART cap-vitesse grotte p30 graine 7000387
+2026-11-29T04:53:54.543Z FIN cap-vitesse graine 7000301 : valide true phase tenue tenu 3.38 cause roche s 1707 calcul 95 s
+2026-11-29T04:53:54.543Z DEPART cap-vitesse grotte p30 graine 7000430
+2026-11-29T04:55:02.367Z FIN cap-vitesse graine 7000387 : valide true phase tenue tenu 3.86 cause roche s 2107 calcul 82 s
+2026-11-29T04:55:02.367Z DEPART cap-vitesse grotte p30 graine 7000473
+2026-11-29T04:55:27.001Z FIN cap-vitesse graine 7000430 : valide true phase tenue tenu 3.48 cause roche s 1957 calcul 88 s
+2026-11-29T04:55:27.001Z DEPART cap-vitesse grotte p30 graine 7000516
+2026-11-29T04:56:44.736Z FIN cap-vitesse graine 7000473 : valide true phase tenue tenu 3 cause roche s 1755 calcul 98 s
+2026-11-29T04:56:44.736Z DEPART cap-vitesse grotte p30 graine 7000559
+2026-11-29T04:56:54.652Z FIN cap-vitesse graine 7000516 : valide true phase tenue tenu 3.35 cause roche s 1989 calcul 83 s
+2026-11-29T04:56:54.652Z DEPART cap-vitesse grotte p30 graine 7000602
+2026-11-29T04:58:10.526Z FIN cap-vitesse graine 7000602 : valide true phase tenue tenu 2.94 cause roche s 1725 calcul 72 s
+2026-11-29T04:58:10.527Z DEPART cap-vitesse grotte p30 graine 7000645
+2026-11-29T04:58:36.019Z FIN cap-vitesse graine 7000559 : valide true phase tenue tenu 3.15 cause roche s 1730 calcul 107 s
+2026-11-29T04:59:30.018Z FIN cap-vitesse graine 7000645 : valide true phase tenue tenu 3.22 cause roche s 1980 calcul 75 s
+2026-11-29T04:59:30.018Z FINI cap-vitesse grotte : 16 courses lancees

@@ -1,0 +1,33 @@
+2026-11-29T04:59:30.141Z DEPART avance-douce grotte p30 graine 7000000
+2026-11-29T04:59:30.152Z DEPART avance-douce grotte p30 graine 7000043
+2026-11-29T05:01:09.461Z FIN avance-douce graine 7000043 : valide true phase tenue tenu 3.24 cause roche s 2015 calcul 95 s
+2026-11-29T05:01:09.462Z DEPART avance-douce grotte p30 graine 7000086
+2026-11-29T05:01:28.528Z FIN avance-douce graine 7000000 : valide true phase tenue tenu 3.49 cause roche s 2021 calcul 114 s
+2026-11-29T05:01:28.528Z DEPART avance-douce grotte p30 graine 7000129
+2026-11-29T05:01:57.943Z FIN avance-douce graine 7000086 : valide false phase avantImposition tenu undefined cause roche s 7998 calcul 44 s | morte avant le premier portail : pas d epreuve
+2026-11-29T05:01:57.948Z DEPART avance-douce grotte p30 graine 7000172
+2026-11-29T05:03:18.261Z FIN avance-douce graine 7000129 : valide true phase tenue tenu 3.3 cause roche s 2044 calcul 106 s
+2026-11-29T05:03:18.262Z DEPART avance-douce grotte p30 graine 7000215
+2026-11-29T05:03:19.556Z FIN avance-douce graine 7000172 : valide true phase tenue tenu 3.38 cause roche s 2009 calcul 77 s
+2026-11-29T05:03:19.557Z DEPART avance-douce grotte p30 graine 7000258
+2026-11-29T05:04:38.601Z FIN avance-douce graine 7000215 : valide true phase tenue tenu 3.54 cause roche s 2058 calcul 76 s
+2026-11-29T05:04:38.602Z DEPART avance-douce grotte p30 graine 7000301
+2026-11-29T05:04:50.157Z FIN avance-douce graine 7000258 : valide true phase montee tenu undefined cause roche s 1730 calcul 86 s
+2026-11-29T05:04:50.157Z DEPART avance-douce grotte p30 graine 7000344
+2026-11-29T05:06:22.915Z FIN avance-douce graine 7000301 : valide true phase tenue tenu 3.56 cause roche s 1991 calcul 100 s
+2026-11-29T05:06:22.916Z DEPART avance-douce grotte p30 graine 7000387
+2026-11-29T05:06:25.207Z FIN avance-douce graine 7000344 : valide true phase tenue tenu 4.01 cause roche s 2063 calcul 91 s
+2026-11-29T05:06:25.207Z DEPART avance-douce grotte p30 graine 7000430
+2026-11-29T05:09:12.613Z FIN avance-douce graine 7000387 : valide true phase tenue tenu 43.48 cause roche s 1998 calcul 165 s
+2026-11-29T05:09:12.613Z DEPART avance-douce grotte p30 graine 7000473
+2026-11-29T05:10:28.047Z FIN avance-douce graine 7000430 : valide true phase tenue tenu 97.83 cause roche s 8687 calcul 238 s
+2026-11-29T05:10:28.047Z DEPART avance-douce grotte p30 graine 7000516
+2026-11-29T05:11:18.095Z FIN avance-douce graine 7000473 : valide true phase tenue tenu 3.5 cause roche s 1997 calcul 121 s
+2026-11-29T05:11:18.095Z DEPART avance-douce grotte p30 graine 7000559
+2026-11-29T05:12:05.132Z FIN avance-douce graine 7000516 : valide true phase tenue tenu 3.5 cause roche s 1997 calcul 93 s
+2026-11-29T05:12:05.133Z DEPART avance-douce grotte p30 graine 7000602
+2026-11-29T05:13:17.665Z FIN avance-douce graine 7000602 : valide true phase tenue tenu 3.3 cause roche s 2007 calcul 68 s
+2026-11-29T05:13:17.666Z DEPART avance-douce grotte p30 graine 7000645
+2026-11-29T05:13:20.970Z FIN avance-douce graine 7000559 : valide true phase tenue tenu 3.43 cause roche s 1732 calcul 119 s
+2026-11-29T05:14:18.889Z FIN avance-douce graine 7000645 : valide true phase tenue tenu 2.95 cause roche s 1742 calcul 57 s
+2026-11-29T05:14:18.890Z FINI avance-douce grotte : 16 courses lancees

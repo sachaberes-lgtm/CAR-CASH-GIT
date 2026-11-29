@@ -1,0 +1,291 @@
+[
+ {
+  "nom": "epreuve 7000000/1",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": 8.1,
+  "lat150": 13.3,
+  "lat0": 27.5,
+  "maxInterieur": 23.9,
+  "decol": {
+   "s": 1984,
+   "relatif_m": 464,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000043/1",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": 1.1,
+  "lat150": 7,
+  "lat0": 25,
+  "maxInterieur": 17.9,
+  "decol": {
+   "s": 1561,
+   "relatif_m": 41,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": false,
+  "passe": true
+ },
+ {
+  "nom": "epreuve 7000043/2",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -9.7,
+  "lat150": -8.1,
+  "lat0": 6.2,
+  "maxInterieur": 3.7,
+  "decol": {
+   "s": 1972,
+   "relatif_m": 452,
+   "cote": "interieur",
+   "genre": "saut"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000086/1",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": 5.6,
+  "lat150": 10.2,
+  "lat0": 27.2,
+  "maxInterieur": 20.5,
+  "decol": {
+   "s": 1553,
+   "relatif_m": 33,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": false,
+  "passe": true
+ },
+ {
+  "nom": "epreuve 7000129/1",
+  "palier": 30,
+  "virage_m": 1519.2399999999998,
+  "lat300": 0.2,
+  "lat150": 1.3,
+  "lat0": 16.2,
+  "maxInterieur": 10.9,
+  "decol": {
+   "s": 1974,
+   "relatif_m": 455,
+   "cote": "interieur",
+   "genre": "saut"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000172/1",
+  "palier": 30,
+  "virage_m": 1520.7600000000002,
+  "lat300": -13.2,
+  "lat150": -14.7,
+  "lat0": -20.7,
+  "maxInterieur": -9.8,
+  "decol": {
+   "s": 1927,
+   "relatif_m": 406,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000215/1",
+  "palier": 30,
+  "virage_m": 1519.2399999999998,
+  "lat300": -3.6,
+  "lat150": -5.4,
+  "lat0": 5.8,
+  "maxInterieur": 1.1,
+  "decol": {
+   "s": 2033,
+   "relatif_m": 514,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000258/1",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": 11.8,
+  "lat150": -1.1,
+  "lat0": -17,
+  "maxInterieur": 11.8,
+  "decol": {
+   "s": 2113,
+   "relatif_m": 593,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000301/1",
+  "palier": 30,
+  "virage_m": 1519.2399999999998,
+  "lat300": 9.3,
+  "lat150": 18.7,
+  "lat0": 16.9,
+  "maxInterieur": 25.7,
+  "decol": {
+   "s": 1493,
+   "relatif_m": -26,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000344/1",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -14,
+  "lat150": -9.9,
+  "lat0": -0.8,
+  "maxInterieur": -3.9,
+  "decol": {
+   "s": 1976,
+   "relatif_m": 456,
+   "cote": "interieur",
+   "genre": "saut"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000387/1",
+  "palier": 30,
+  "virage_m": 1519.2399999999998,
+  "lat300": 1.2,
+  "lat150": 6.9,
+  "lat0": 26.1,
+  "maxInterieur": 18.6,
+  "decol": {
+   "s": 1587,
+   "relatif_m": 68,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000430/1",
+  "palier": 30,
+  "virage_m": 1520.7600000000002,
+  "lat300": -18.2,
+  "lat150": -9.2,
+  "lat0": 6.3,
+  "maxInterieur": 0.8,
+  "decol": {
+   "s": 1949,
+   "relatif_m": 428,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000473/1",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -8.6,
+  "lat150": -2.4,
+  "lat0": 5.2,
+  "maxInterieur": 1.2,
+  "decol": {
+   "s": 1747,
+   "relatif_m": 227,
+   "cote": "exterieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000516/1",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -7,
+  "lat150": 3,
+  "lat0": 4.6,
+  "maxInterieur": 4.2,
+  "decol": {
+   "s": 1980,
+   "relatif_m": 460,
+   "cote": "interieur",
+   "genre": "saut"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000559/1",
+  "palier": 30,
+  "virage_m": 1519.2399999999998,
+  "lat300": 0.2,
+  "lat150": 9.9,
+  "lat0": 28,
+  "maxInterieur": 25.4,
+  "decol": {
+   "s": 1530,
+   "relatif_m": 11,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000602/1",
+  "palier": 30,
+  "virage_m": 1520.7600000000002,
+  "lat300": 1.2,
+  "lat150": 9.8,
+  "lat0": 21,
+  "maxInterieur": 21.8,
+  "decol": {
+   "s": 1499,
+   "relatif_m": -22,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve 7000645/1",
+  "palier": 30,
+  "virage_m": 1519.2399999999998,
+  "lat300": 2.4,
+  "lat150": -0.8,
+  "lat0": 6.4,
+  "maxInterieur": 2.7,
+  "decol": {
+   "s": 1971,
+   "relatif_m": 452,
+   "cote": "interieur",
+   "genre": "saut"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ }
+]
