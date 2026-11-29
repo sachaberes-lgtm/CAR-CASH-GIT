@@ -1,4 +1,4 @@
-# L'expert, une molette à la fois : le résultat (29/11/2026, 5 h 20)
+# L'expert, une molette à la fois : le résultat (29/11/2026, vers 5 h 10)
 
 Écrit par la session principale. Aucun jeton. La règle et les paris étaient rangés dans git avant la première épreuve (`prediction.md`, commit
 `4a099c986`).

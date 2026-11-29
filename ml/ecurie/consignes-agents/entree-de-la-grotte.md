@@ -1,6 +1,6 @@
 # Consigne : pourquoi les pilotes meurent au même endroit au début de la grotte (et du canyon) au palier 30, et si ce passage se franchit
 
-(29/11/2026, 5 h 35, session principale. Agent sans écran, payé sur la clé d'API dans l'enveloppe de 40 $ accordée par Sacha pour la nuit ; ce
+(29/11/2026, 5 h 12, session principale ; une première version disait « 5 h 35 » par erreur. Agent sans écran, payé sur la clé d'API dans l'enveloppe de 40 $ accordée par Sacha pour la nuit ; ce
 travail en prend 10 au plus.)
 
 ## Le contexte
