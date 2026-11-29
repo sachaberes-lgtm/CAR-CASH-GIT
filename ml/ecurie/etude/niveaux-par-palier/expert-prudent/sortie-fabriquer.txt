@@ -1,0 +1,9 @@
+reference : le pilote machine refabrique est, octet pour octet, celui de l'essai du handicap (pilote 9e5db1c8cc40, genome 19e3767cc346)
+prudent : NE CHANGE QUE SA MOLETTE ; genome 3639320072ea ; pilote f500f5021530
+    bandeDecor 99 -> 10
+    nitroDecor 1 -> 0
+    raccCartes_espace 1 -> 0
+    raccCartes_nuages 1 -> 0
+    raccCartes_ville 1 -> 0
+
+RESULTAT : 1 textes ecrits dans pilotes/ ; chacun ne change que sa molette
