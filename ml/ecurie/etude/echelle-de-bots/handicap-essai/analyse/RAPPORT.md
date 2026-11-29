@@ -1,12 +1,10 @@
 # L'essai du handicap : le dépouillement
 
-> **PROVISOIRE : 21 graines complètes sur 48.** Aucun verdict final : les chiffres ci-dessous changeront quand les 288 courses seront finies.
-
-Fait par `analyse/depouiller.js` le 2026-11-28 21:03 (temps universel), en appliquant `prediction.md` (écrit et committé avant la première course). Une graine compte seulement si ses six pilotes l'ont jouée. Graines comptées : 21. Courses jouées par pilote : temoin 28, main-lente 28, fautes 28, nitro-decor 28, insiste 28, machine 27.
+Fait par `analyse/depouiller.js` le 2026-11-28 23:05 (temps universel), en appliquant `prediction.md` (écrit et committé avant la première course). Une graine compte seulement si ses six pilotes l'ont jouée. Graines comptées : 48. Courses jouées par pilote : temoin 48, main-lente 48, fautes 48, nitro-decor 48, insiste 48, machine 48.
 
 Courses avec erreur ou panne parmi celles comptées : aucune.
 
-Le juge a fait 10 tirages par partage (**moins que les 200 de prediction.md : essai léger, les chiffres de B1 sont plus bruités**). Juge : juge repris d'un passage précédent (ml/ecurie/etude/echelle-de-bots/handicap-essai/analyse/juge, mêmes tirages) ; tout le dépouillement est fait sur ses 21 graines, alors que 27 sont finies.
+Le juge a fait 200 tirages par partage (la valeur de prediction.md). Juge : principal 5651 s ; b2-main-lente 1293 s ; b2-fautes 1136 s ; b2-nitro-decor 1158 s ; b2-insiste 1192 s ; b2-machine 1520 s.
 
 Les six pilotes : `temoin` = c0025 tel quel ; `main-lente` = il réagit 100 à 150 ms plus tard ; `fautes` = un coup de volant sur cinq dure trop longtemps ; `nitro-decor` = il garde la nitro plus volontiers sur les maps à décor ; `insiste` = en vol, il s'entête plus longtemps ; `machine` = la main d'avant, sans délai humain (la borne, pas un niveau).
 
@@ -16,18 +14,18 @@ Chaque pilote est comparé au témoin **sur les mêmes graines** (la même cours
 
 | pilote | palier moyen | survie médiane (s) | diff. palier | diff. survie (écart des médianes, s) | diff. survie (médiane des écarts, s) | descend ? | même course que le témoin | trop rare ? |
 |---|---|---|---|---|---|---|---|---|
-| temoin | 6,76 | 89,3 | — | — | — | — | — | — |
-| main-lente | 4,29 | 60,4 | -2,48 [-4,67 ; -0,52] | -28,9 [-152,1 ; 31,6] | -26 [-111 ; 1,1] | **oui** (palier) | 0 sur 21 | non |
-| fautes | 5,38 | 76,5 | -1,38 [-3,48 ; 1,33] | -12,8 [-131,4 ; 68,1] | -19,2 [-72 ; -1] | non | 0 sur 21 | non |
-| nitro-decor | 7,57 | 123,8 | +0,81 [-0,81 ; 3,1] | +34,5 [-68,8 ; 86,8] | 0 [-57,8 ; 47,2] | non | 4 sur 21 | non |
-| insiste | 5,95 | 93 | -0,81 [-2,33 ; 0,38] | +3,7 [-96,2 ; 48,1] | 0 [-19,2 ; 2,2] | non | 6 sur 21 | non |
-| machine | 22,05 | 295,9 | +15,29 [9,33 ; 20,57] | +206,6 [74 ; 312,2] | +199,4 [36,9 ; 290,4] | non | 0 sur 21 | non |
+| temoin | 6,9 | 100,4 | — | — | — | — | — | — |
+| main-lente | 4,9 | 83,3 | -2 [-3,56 ; -0,54] | -17,2 [-75,3 ; 11,5] | -5,7 [-59,2 ; 11,9] | **oui** (palier) | 0 sur 48 | non |
+| fautes | 5,56 | 98,3 | -1,33 [-2,92 ; 0,44] | -2,1 [-52,5 ; 43,6] | -15,9 [-44,5 ; 16,8] | non | 0 sur 48 | non |
+| nitro-decor | 6,92 | 112,5 | +0,02 [-1,27 ; 1,33] | +12,1 [-29,5 ; 42,9] | 0 [-14,6 ; 5] | non | 9 sur 48 | non |
+| insiste | 6,1 | 91,5 | -0,79 [-2,13 ; 0,58] | -8,9 [-53,6 ; 40,8] | 0 [-37,3 ; 0] | non | 10 sur 48 | non |
+| machine | 22,31 | 310,9 | +15,42 [11,54 ; 18,77] | +210,5 [146,2 ; 253,3] | +194,4 [112,6 ; 233,1] | non | 0 sur 48 | non |
 
 « Descend » (prediction.md) : intervalle à 99 % entièrement sous zéro **et** au moins −1,5 palier moyen ou −35 s de survie médiane. « Trop rare » : plus de la moitié des courses identiques à celles du témoin.
 
-**L'ordre exigé, machine ≥ témoin > fautes** : machine ≥ témoin oui (machine n'est pas nettement en dessous) ; témoin > fautes, lecture sévère (fautes « descend ») **non**, lecture faible (fautes nettement en dessous, sans seuil) non. → ordre **non tenu** (lecture sévère) (provisoire).
+**L'ordre exigé, machine ≥ témoin > fautes** : machine ≥ témoin oui (machine n'est pas nettement en dessous) ; témoin > fautes, lecture sévère (fautes « descend ») **non**, lecture faible (fautes nettement en dessous, sans seuil) non. → ordre **non tenu** (lecture sévère).
 
-Les trois du milieu entre eux (annoncés « non rangeables à 48 graines ») : nitro-decor − insiste : palier +1,62 [0,14 ; 3,81], survie +30,8 s → se rangent ; nitro-decor − main-lente : palier +3,29 [1,62 ; 4,9], survie +63,4 s → se rangent ; insiste − main-lente : palier +1,67 [-0,19 ; 3,67], survie +32,6 s → ne se rangent pas.
+Les trois du milieu entre eux (annoncés « non rangeables à 48 graines ») : nitro-decor − insiste : palier +0,81 [-0,6 ; 2,27], survie +21 s → ne se rangent pas ; nitro-decor − main-lente : palier +2,02 [0,81 ; 3,17], survie +29,3 s → se rangent ; insiste − main-lente : palier +1,21 [0,04 ; 2,6], survie +8,3 s → se rangent.
 
 ## (b) La ressemblance : le juge le sépare-t-il de Sacha ?
 
@@ -39,12 +37,12 @@ Le juge (`juge-calibre.js`, lancé sans aucun changement) apprend à reconnaîtr
 |---|---|---|
 | façons de couper Sacha en deux (partages ; au moins 5 exigés) | 11 | 11 |
 | max(W), le seuil (Sacha contre lui-même) | 0,815 | 0,769 |
-| **nul** : témoin contre lui-même (10 | 11), doit rester ≤ max(W) et ≤ 0,65 | 0,477 → tient | 0,482 → tient |
+| **nul** : témoin contre lui-même (24 | 24), doit rester ≤ max(W) et ≤ 0,65 | 0,483 → tient | 0,54 → tient |
 | **positif** : Léo contre Sacha, doit dépasser max(W) | 0,988 → dépasse | 0,942 → dépasse |
-| **positif** : machine contre témoin (aux tailles des partages), doit dépasser max(W) | 0,965 → dépasse | 0,98 → dépasse |
+| **positif** : machine contre témoin (aux tailles des partages), doit dépasser max(W) | 0,97 → dépasse | 0,972 → dépasse |
 | (relecteur) le témoin de l'essai doit être « trahi » en B1 | trahi | trahi |
 
-→ **(b) est jugeable** (provisoire). B2 : machine contre témoin se voit aux deux T, B2 est jugeable.
+→ **(b) est jugeable**. B2 : machine contre témoin se voit aux deux T, B2 est jugeable.
 
 ### B1 : chaque pilote mis à la place d'un groupe de Sacha
 
@@ -52,12 +50,12 @@ Le juge (`juge-calibre.js`, lancé sans aucun changement) apprend à reconnaîtr
 
 | pilote | Δ à 60 s [étendue] | plus visible que Sacha (60 s) | case à 60 s | Δ à 120 s [étendue] | case à 120 s | case retenue |
 |---|---|---|---|---|---|---|
-| temoin | +0,314 [0,052 ; 0,592] | 22 sur 22 | trahi | +0,285 [0,131 ; 0,624] | trahi | **trahi** |
-| main-lente | +0,261 [0,022 ; 0,573] | 22 sur 22 | trahi | +0,27 [0,123 ; 0,62] | trahi | **trahi** |
-| fautes | +0,302 [0,051 ; 0,56] | 22 sur 22 | trahi | +0,278 [0,143 ; 0,627] | trahi | **trahi** |
-| nitro-decor | +0,294 [0,027 ; 0,56] | 22 sur 22 | trahi | +0,275 [0,137 ; 0,623] | trahi | **trahi** |
-| insiste | +0,328 [0,056 ; 0,577] | 22 sur 22 | trahi | +0,287 [0,145 ; 0,619] | trahi | **trahi** |
-| machine | +0,356 [0,056 ; 0,651] | 22 sur 22 | trahi | +0,324 [0,159 ; 0,665] | trahi | **trahi** |
+| temoin | +0,309 [0,048 ; 0,585] | 22 sur 22 | trahi | +0,278 [0,125 ; 0,621] | trahi | **trahi** |
+| main-lente | +0,288 [0,026 ; 0,559] | 22 sur 22 | trahi | +0,269 [0,115 ; 0,616] | trahi | **trahi** |
+| fautes | +0,307 [0,052 ; 0,573] | 22 sur 22 | trahi | +0,286 [0,142 ; 0,632] | trahi | **trahi** |
+| nitro-decor | +0,292 [0,03 ; 0,559] | 22 sur 22 | trahi | +0,266 [0,117 ; 0,603] | trahi | **trahi** |
+| insiste | +0,316 [0,05 ; 0,592] | 22 sur 22 | trahi | +0,278 [0,128 ; 0,614] | trahi | **trahi** |
+| machine | +0,363 [0,106 ; 0,66] | 22 sur 22 | trahi | +0,314 [0,151 ; 0,664] | trahi | **trahi** |
 
 Léo (lecture seule, aucun verdict) : Δ +0,418 à 60 s (trahi) ; Δ +0,313 à 120 s (trahi).
 
@@ -67,11 +65,11 @@ Léo (lecture seule, aucun verdict) : Δ +0,418 à 60 s (trahi) ; Δ +0,313 à 1
 
 | pilote | AUC à 60 s (seuil du hasard) | écart de distance à Sacha, 60 s [IC 95 %] | case à 60 s | AUC à 120 s (seuil) | écart, 120 s [IC 95 %] | case à 120 s | case retenue |
 |---|---|---|---|---|---|---|---|
-| main-lente | 0,448 (0,594) | -0,093 [-0,194 ; 0,087] | ne se voit pas | 0,54 (0,577) | -0,073 [-0,219 ; 0,177] | ne se voit pas | **ne se voit pas** |
-| fautes | 0,636 (0,599) | +0,056 [-0,083 ; 0,215] | se voit, sans sens | 0,712 (0,571) | -0,011 [-0,153 ; 0,134] | se voit, sans sens | **se voit, sans sens** |
-| nitro-decor | 0,303 (0,583) | -0,014 [-0,133 ; 0,051] | ne se voit pas | 0,443 (0,557) | +0,068 [-0,071 ; 0,156] | ne se voit pas | **ne se voit pas** |
-| insiste | 0,349 (0,609) | +0,01 [-0,07 ; 0,102] | ne se voit pas | 0,443 (0,561) | +0,069 [-0,023 ; 0,18] | ne se voit pas | **ne se voit pas** |
-| machine | 0,979 (0,621) | +0,679 [0,51 ; 0,795] | s'éloigne | 0,986 (0,613) | +0,795 [0,608 ; 0,943] | s'éloigne | **s'éloigne** |
+| main-lente | 0,534 (0,557) | -0,051 [-0,122 ; 0,043] | ne se voit pas | 0,549 (0,551) | -0,06 [-0,156 ; 0,05] | ne se voit pas | **ne se voit pas** |
+| fautes | 0,682 (0,558) | +0,135 [0,018 ; 0,317] | s'éloigne | 0,699 (0,559) | +0,041 [-0,071 ; 0,201] | se voit, sans sens | **indécis (s'éloigne à 60 s, se voit, sans sens à 120 s)** |
+| nitro-decor | 0,399 (0,555) | -0,009 [-0,055 ; 0,036] | ne se voit pas | 0,461 (0,543) | +0,013 [-0,056 ; 0,068] | ne se voit pas | **ne se voit pas** |
+| insiste | 0,402 (0,559) | -0,002 [-0,037 ; 0,048] | ne se voit pas | 0,462 (0,539) | +0,02 [-0,046 ; 0,089] | ne se voit pas | **ne se voit pas** |
+| machine | 0,986 (0,571) | +0,677 [0,572 ; 0,778] | s'éloigne | 0,982 (0,571) | +0,843 [0,723 ; 0,953] | s'éloigne | **s'éloigne** |
 
 ## (c) Meurt-il comme un joueur ?
 
@@ -79,35 +77,35 @@ Léo (lecture seule, aucun verdict) : Δ +0,418 à 60 s (trahi) ; Δ +0,313 à 1
 |---|---|---|---|---|---|---|---|
 | Sacha | 16 | 4 = 25 % [10,2 % ; 49,5 %] | — | 9 | 3 | 2 | 15 |
 | Léo (lecture seule) | 4 | 1 = 25 % [4,6 % ; 69,9 %] | — | 1 | 2 | 0 | 4 |
-| temoin | 21 | 7 = 33 % [17,2 % ; 54,6 %] | non (pas réfuté) | 13 | 5 | 3 | 21 |
-| main-lente | 21 | 11 = 52 % [32,4 % ; 71,7 %] | **oui : réfuté** | 7 | 12 | 5 | 20 |
-| fautes | 21 | 10 = 48 % [28,3 % ; 67,6 %] | non (pas réfuté) | 9 | 8 | 3 | 21 |
-| nitro-decor | 21 | 4 = 19 % [7,7 % ; 40 %] | non (pas réfuté) | 13 | 6 | 3 | 21 |
-| insiste | 21 | 8 = 38 % [20,8 % ; 59,1 %] | non (pas réfuté) | 12 | 9 | 3 | 21 |
-| machine | 21 | 2 = 10 % [2,7 % ; 28,9 %] | **oui : réfuté** | 14 | 7 | 0 | 21 |
+| temoin | 48 | 13 = 27 % [16,6 % ; 41 %] | non (pas réfuté) | 28 | 14 | 9 | 48 |
+| main-lente | 48 | 20 = 42 % [28,8 % ; 55,7 %] | non (pas réfuté) | 19 | 22 | 7 | 47 |
+| fautes | 48 | 18 = 38 % [25,2 % ; 51,6 %] | non (pas réfuté) | 26 | 18 | 4 | 48 |
+| nitro-decor | 48 | 11 = 23 % [13,3 % ; 36,5 %] | non (pas réfuté) | 30 | 13 | 10 | 48 |
+| insiste | 48 | 17 = 35 % [23,4 % ; 49,6 %] | non (pas réfuté) | 19 | 27 | 8 | 48 |
+| machine | 48 | 3 = 6 % [2,1 % ; 16,8 %] | **oui : réfuté** | 33 | 15 | 1 | 48 |
 
 Seule une part **hors** de l'intervalle de Sacha réfute ; une part dedans ne prouve rien (« pas réfuté »). Le dernier vol : tableau, aucun test. Contrôle : sur les parties de Sacha, ce script retrouve 9 vols courts sur décor et 3 vols de 5 s et plus sur 16 parties (prediction.md : 9 et 3 sur 16), et 4 morts avant 66 s (prediction.md : 4 sur 16).
 
 **Causes de la mort par map** (tableau seulement) :
 
 - Sacha : canyon (paroi 4) ; espace (air 1) ; grotte (glace 1, roche 2) ; jade (pic 3) ; nuages (air 1) ; ville (air 1, tour 3)
-- temoin : canyon (paroi 3) ; espace (air 3) ; grotte (roche 9) ; jade (vide 1, pic 1) ; nuages (vide 1) ; ville (tour 3)
-- main-lente : canyon (paroi 2) ; espace (air 4) ; grotte (air 2, roche 3) ; jade (air 1, vide 1) ; nuages (air 1) ; ville (tour 4, paroi 1, vide 2)
-- fautes : canyon (paroi 3) ; espace (air 2) ; grotte (roche 5, eau 1) ; jade (pic 1, air 2, vide 1) ; nuages (air 3) ; ville (tour 2, vide 1)
-- nitro-decor : canyon (paroi 2) ; espace (air 2, vide 3) ; grotte (roche 7, lave 3) ; jade (pic 1) ; nuages (vide 1) ; ville (tour 2)
-- insiste : canyon (paroi 3) ; espace (air 4) ; grotte (roche 6, vide 1, air 1) ; jade (air 1) ; nuages (air 1, vide 1) ; ville (tour 3)
-- machine : canyon (paroi 4) ; espace (air 1) ; grotte (roche 3, air 1) ; jade (vide 2) ; ville (tour 7, air 3)
+- temoin : canyon (paroi 7) ; espace (air 4) ; grotte (roche 15, air 1) ; jade (vide 1, pic 3) ; nuages (vide 1, air 3) ; ville (tour 11, air 2)
+- main-lente : canyon (paroi 5) ; espace (air 4) ; grotte (air 3, roche 7, eau 1) ; jade (air 1, vide 2, pic 3) ; nuages (air 4, vide 3) ; ville (tour 11, paroi 1, vide 2, air 1)
+- fautes : canyon (paroi 6) ; espace (air 2) ; grotte (roche 13, eau 1, vide 1) ; jade (pic 2, air 2, vide 5) ; nuages (air 6, vide 1) ; ville (tour 7, vide 1, air 1)
+- nitro-decor : canyon (paroi 6, vide 1) ; espace (air 4, vide 3) ; grotte (roche 14, lave 3, air 1) ; jade (pic 2, vide 1, air 1) ; nuages (vide 1) ; ville (tour 10, air 1)
+- insiste : canyon (paroi 6, canyon 1) ; espace (air 5, vide 5) ; grotte (roche 9, vide 1, air 1) ; jade (air 4, vide 1, pic 1) ; nuages (air 6, vide 1) ; ville (tour 5, air 2)
+- machine : canyon (paroi 13, canyon 1) ; espace (air 2, vide 1) ; grotte (roche 7, air 1, lave 1, vide 1) ; jade (vide 2, air 1) ; nuages (vide 2) ; ville (tour 11, air 3, vide 2)
 
 ## (d) Les règles d'abandon
 
 | règle | joue ? | pourquoi |
 |---|---|---|
-| 1. Ni main-lente ni fautes ne descend | non (provisoire) | main-lente descend, fautes ne descend pas |
-| 2. Tout ce qui descend se voit et s'éloigne (« l'expert saboté ») | non (provisoire) | main-lente : B2 ne se voit pas |
+| 1. Ni main-lente ni fautes ne descend | non | main-lente descend, fautes ne descend pas |
+| 2. Tout ce qui descend se voit et s'éloigne (« l'expert saboté ») | non | main-lente : B2 ne se voit pas |
 | 3. Sacha répond « fantômes » | non | ne joue pas : Sacha a choisi des bots en direct (../LISEZ-MOI.md § 9.1) |
-| 4. Étape 2 : réponse aux crans non monotone, ou 4e cran manqué | — (provisoire) | sans objet : l'étape 2 n'est pas jouée dans cet essai |
-| 5. L'instrument rate ses témoins : (b) nul | non (provisoire) | témoin nul tient ; témoins positifs dépassent max(W) ; partages au moins 5 |
-| 6. Le témoin de l'essai n'est pas « trahi » en (b) | non (provisoire) | témoin, B1 : trahi |
+| 4. Étape 2 : réponse aux crans non monotone, ou 4e cran manqué | — | sans objet : l'étape 2 n'est pas jouée dans cet essai |
+| 5. L'instrument rate ses témoins : (b) nul | non | témoin nul tient ; témoins positifs dépassent max(W) ; partages au moins 5 |
+| 6. Le témoin de l'essai n'est pas « trahi » en (b) | non | témoin, B1 : trahi |
 
 ## Le verdict, pilote par pilote
 
@@ -115,34 +113,33 @@ Au sens de prediction.md, une molette **passe** si elle descend (a), si (b) est 
 
 | pilote | descend (a) | B1 | B2 | mort (c) | verdict |
 |---|---|---|---|---|---|
-| main-lente | oui | trahi | ne se voit pas | réfuté | **aucun verdict (provisoire)** |
-| fautes | non | trahi | se voit, sans sens | pas réfuté | **aucun verdict (provisoire)** |
-| nitro-decor | non | trahi | ne se voit pas | pas réfuté | **aucun verdict (provisoire)** |
-| insiste | non | trahi | ne se voit pas | pas réfuté | **aucun verdict (provisoire)** |
+| main-lente | oui | trahi | ne se voit pas | pas réfuté | **NE PASSE PAS** |
+| fautes | non | trahi | indécis (s'éloigne à 60 s, se voit, sans sens à 120 s) | pas réfuté | **NE PASSE PAS** |
+| nitro-decor | non | trahi | ne se voit pas | pas réfuté | **NE PASSE PAS** |
+| insiste | non | trahi | ne se voit pas | pas réfuté | **NE PASSE PAS** |
 | temoin | (référence) | trahi | — | pas réfuté | référence : doit être « trahi » (règle 6) |
 | machine | monte nettement | trahi | s'éloigne | réfuté | la borne, pas un niveau ; témoin positif du juge |
 
-- main-lente (à ce stade, sans valeur de verdict) : B1 : trahi (il faut « pas trahi » aux deux T) ; (c) réfuté : 52 % de morts avant 66 s, hors de [10,2 % ; 49,5 %].
-- fautes (à ce stade, sans valeur de verdict) : ne descend pas (a) ; B1 : trahi (il faut « pas trahi » aux deux T) ; B2 : se voit, sans sens.
-- nitro-decor (à ce stade, sans valeur de verdict) : ne descend pas (a) ; B1 : trahi (il faut « pas trahi » aux deux T).
-- insiste (à ce stade, sans valeur de verdict) : ne descend pas (a) ; B1 : trahi (il faut « pas trahi » aux deux T).
+- main-lente : B1 : trahi (il faut « pas trahi » aux deux T).
+- fautes : ne descend pas (a) ; B1 : trahi (il faut « pas trahi » aux deux T) ; B2 : indécis (s'éloigne à 60 s, se voit, sans sens à 120 s).
+- nitro-decor : ne descend pas (a) ; B1 : trahi (il faut « pas trahi » aux deux T).
+- insiste : ne descend pas (a) ; B1 : trahi (il faut « pas trahi » aux deux T).
 
 ## Les paris du concepteur, à côté de la mesure
 
 | pilote | survie : pari | mesuré | | palier : pari | mesuré | | B2 : pari | mesuré | |
 |---|---|---|---|---|---|---|---|---|---|
-| main-lente | -35 à -15 s | -28,9 | **tenue** | -1,5 à -0,5 | -2,48 | **non tenue** | ne se voit pas | ne se voit pas | **tenue** |
-| fautes | -50 à -25 s | -12,8 | **non tenue** | -2 à -1 | -1,38 | **tenue** | s'éloigne | se voit, sans sens | **non tenue** |
-| nitro-decor | -30 à -10 s | +34,5 | **non tenue** | -1 à 0 | +0,81 | **non tenue** | se rapproche | ne se voit pas | **non tenue** |
-| insiste | -30 à -10 s, ou rien | +3,7 | **tenue** | -1,5 à -0,5 | -0,81 | **tenue** | ne se voit pas | ne se voit pas | **tenue** |
-| machine | +20 à +60 s (signe incertain) | +206,6 | **non tenue** | +1 à +3 | +15,29 | **non tenue** | se voit | s'éloigne | **tenue** |
+| main-lente | -35 à -15 s | -17,2 | **tenue** | -1,5 à -0,5 | -2 | **non tenue** | ne se voit pas | ne se voit pas | **tenue** |
+| fautes | -50 à -25 s | -2,1 | **non tenue** | -2 à -1 | -1,33 | **tenue** | s'éloigne | indécis (s'éloigne à 60 s, se voit, sans sens à 120 s) | non jugeable |
+| nitro-decor | -30 à -10 s | +12,1 | **non tenue** | -1 à 0 | +0,02 | **non tenue** | se rapproche | ne se voit pas | **non tenue** |
+| insiste | -30 à -10 s, ou rien | -8,9 | **tenue** | -1,5 à -0,5 | -0,79 | **tenue** | ne se voit pas | ne se voit pas | **tenue** |
+| machine | +20 à +60 s (signe incertain) | +210,5 | **non tenue** | +1 à +3 | +15,42 | **non tenue** | se voit | s'éloigne | **tenue** |
 
 - « Les six sont trahis, témoin compris » (B1) : **tenue**.
 - Ordre prédit machine > témoin > {nitro-decor, insiste, main-lente} > fautes (sur le palier moyen) : **non tenue** ; « les trois du milieu ne se rangeront pas » : **non tenue**.
 - « Aucune molette de main réaliste ne donne −2 paliers » (main-lente, fautes) : **non tenue**.
 - « fautes descendra en s'éloignant » : **non tenue**.
 - « nitro-decor est la plus intéressante, et ce n'est pas un handicap » : une opinion ; rien ici ne la mesure.
-- (Provisoire : « tenue » ou « non tenue » porte sur 21 graines, pas sur 48.)
 
 ## Les lectures ambiguës de prediction.md, et ce que ce script a choisi
 

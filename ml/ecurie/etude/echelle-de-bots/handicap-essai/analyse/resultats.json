@@ -1,7 +1,7 @@
 {
- "date": "2026-11-28T21:03:34.012Z",
- "provisoire": true,
- "grainesCompletes": 21,
+ "date": "2026-11-28T23:05:55.727Z",
+ "provisoire": false,
+ "grainesCompletes": 48,
  "graines": [
   6000000,
   6000037,
@@ -23,66 +23,93 @@
   6000629,
   6000666,
   6000703,
-  6000740
+  6000740,
+  6000777,
+  6000814,
+  6000851,
+  6000888,
+  6000925,
+  6000962,
+  6000999,
+  6001036,
+  6001073,
+  6001110,
+  6001147,
+  6001184,
+  6001221,
+  6001258,
+  6001295,
+  6001332,
+  6001369,
+  6001406,
+  6001443,
+  6001480,
+  6001517,
+  6001554,
+  6001591,
+  6001628,
+  6001665,
+  6001702,
+  6001739
  ],
  "jouees": {
   "temoin": {
-   "jouees": 28
+   "jouees": 48
   },
   "main-lente": {
-   "jouees": 28
+   "jouees": 48
   },
   "fautes": {
-   "jouees": 28
+   "jouees": 48
   },
   "nitro-decor": {
-   "jouees": 28
+   "jouees": 48
   },
   "insiste": {
-   "jouees": 28
+   "jouees": 48
   },
   "machine": {
-   "jouees": 27
+   "jouees": 48
   }
  },
  "incidents": [],
  "lignesIllisibles": 0,
  "tirages": {
   "a": 2000,
-  "b1": 10,
+  "b1": 200,
   "b1Prediction": 200
  },
  "a": {
   "variantes": {
    "temoin": {
-    "palierMoyen": 6.76,
-    "survieMediane": 89.3,
-    "survieMoyenne": 120
+    "palierMoyen": 6.9,
+    "survieMediane": 100.4,
+    "survieMoyenne": 123.4
    },
    "main-lente": {
-    "palierMoyen": 4.29,
-    "survieMediane": 60.4,
-    "survieMoyenne": 77.3,
+    "palierMoyen": 4.9,
+    "survieMediane": 83.3,
+    "survieMoyenne": 86.7,
     "diff": {
      "pal": {
-      "est": -2.48,
+      "est": -2,
       "ic99": [
-       -4.67,
-       -0.52
+       -3.56,
+       -0.54
       ]
      },
      "survDM": {
-      "est": -28.9,
+      "est": -17.2,
       "ic99": [
-       -152.1,
-       31.6
+       -75.3,
+       11.5
       ]
      },
      "survMD": {
-      "est": -26,
+      "est": -5.7,
       "ic99": [
-       -111,
-       1.1
+       -59.2,
+       11.9
       ]
      }
     },
@@ -96,29 +123,29 @@
     "significativementPlusHaut": false
    },
    "fautes": {
-    "palierMoyen": 5.38,
-    "survieMediane": 76.5,
-    "survieMoyenne": 106,
+    "palierMoyen": 5.56,
+    "survieMediane": 98.3,
+    "survieMoyenne": 112,
     "diff": {
      "pal": {
-      "est": -1.38,
+      "est": -1.33,
       "ic99": [
-       -3.48,
-       1.33
+       -2.92,
+       0.44
       ]
      },
      "survDM": {
-      "est": -12.8,
+      "est": -2.1,
       "ic99": [
-       -131.4,
-       68.1
+       -52.5,
+       43.6
       ]
      },
      "survMD": {
-      "est": -19.2,
+      "est": -15.9,
       "ic99": [
-       -72,
-       -1
+       -44.5,
+       16.8
       ]
      }
     },
@@ -132,29 +159,29 @@
     "significativementPlusHaut": false
    },
    "nitro-decor": {
-    "palierMoyen": 7.57,
-    "survieMediane": 123.8,
-    "survieMoyenne": 134.1,
+    "palierMoyen": 6.92,
+    "survieMediane": 112.5,
+    "survieMoyenne": 120.8,
     "diff": {
      "pal": {
-      "est": 0.81,
+      "est": 0.02,
       "ic99": [
-       -0.81,
-       3.1
+       -1.27,
+       1.33
       ]
      },
      "survDM": {
-      "est": 34.5,
+      "est": 12.1,
       "ic99": [
-       -68.8,
-       86.8
+       -29.5,
+       42.9
       ]
      },
      "survMD": {
       "est": 0,
       "ic99": [
-       -57.8,
-       47.2
+       -14.6,
+       5
       ]
      }
     },
@@ -162,35 +189,35 @@
     "descendSurvie": false,
     "descend": false,
     "descendMemeALaBorne": false,
-    "memeEmpreinte": 4,
+    "memeEmpreinte": 9,
     "tropRare": false,
     "significativementPlusBas": false,
     "significativementPlusHaut": false
    },
    "insiste": {
-    "palierMoyen": 5.95,
-    "survieMediane": 93,
-    "survieMoyenne": 103.5,
+    "palierMoyen": 6.1,
+    "survieMediane": 91.5,
+    "survieMoyenne": 105.6,
     "diff": {
      "pal": {
-      "est": -0.81,
+      "est": -0.79,
       "ic99": [
-       -2.33,
-       0.38
+       -2.13,
+       0.58
       ]
      },
      "survDM": {
-      "est": 3.7,
+      "est": -8.9,
       "ic99": [
-       -96.2,
-       48.1
+       -53.6,
+       40.8
       ]
      },
      "survMD": {
       "est": 0,
       "ic99": [
-       -19.2,
-       2.2
+       -37.3,
+       0
       ]
      }
     },
@@ -198,35 +225,35 @@
     "descendSurvie": false,
     "descend": false,
     "descendMemeALaBorne": false,
-    "memeEmpreinte": 6,
+    "memeEmpreinte": 10,
     "tropRare": false,
     "significativementPlusBas": false,
     "significativementPlusHaut": false
    },
    "machine": {
-    "palierMoyen": 22.05,
-    "survieMediane": 295.9,
-    "survieMoyenne": 271.8,
+    "palierMoyen": 22.31,
+    "survieMediane": 310.9,
+    "survieMoyenne": 281.2,
     "diff": {
      "pal": {
-      "est": 15.29,
+      "est": 15.42,
       "ic99": [
-       9.33,
-       20.57
+       11.54,
+       18.77
       ]
      },
      "survDM": {
-      "est": 206.6,
+      "est": 210.5,
       "ic99": [
-       74,
-       312.2
+       146.2,
+       253.3
       ]
      },
      "survMD": {
-      "est": 199.4,
+      "est": 194.4,
       "ic99": [
-       36.9,
-       290.4
+       112.6,
+       233.1
       ]
      }
     },
@@ -252,36 +279,36 @@
     "V": "nitro-decor",
     "T": "insiste",
     "pal": {
-     "est": 1.62,
+     "est": 0.81,
      "ic99": [
-      0.14,
-      3.81
+      -0.6,
+      2.27
      ]
     },
     "surv": {
-     "est": 30.8,
+     "est": 21,
      "ic99": [
-      -29.7,
-      84.2
+      -30.7,
+      57.4
      ]
     },
-    "range": true
+    "range": false
    },
    {
     "V": "nitro-decor",
     "T": "main-lente",
     "pal": {
-     "est": 3.29,
+     "est": 2.02,
      "ic99": [
-      1.62,
-      4.9
+      0.81,
+      3.17
      ]
     },
     "surv": {
-     "est": 63.4,
+     "est": 29.3,
      "ic99": [
-      17.3,
-      104.4
+      -6.2,
+      79
      ]
     },
     "range": true
@@ -290,20 +317,20 @@
     "V": "insiste",
     "T": "main-lente",
     "pal": {
-     "est": 1.67,
+     "est": 1.21,
      "ic99": [
-      -0.19,
-      3.67
+      0.04,
+      2.6
      ]
     },
     "surv": {
-     "est": 32.6,
+     "est": 8.3,
      "ic99": [
-      -35.1,
-      95.6
+      -28,
+      66.2
      ]
     },
-    "range": false
+    "range": true
    }
   ]
  },
@@ -321,7 +348,7 @@
       },
       {
        "nom": "machine contre temoin (aux tailles des partages)",
-       "auc": 0.965,
+       "auc": 0.97,
        "depasse": true
       }
      ],
@@ -329,8 +356,8 @@
      "ouverte": true
     },
     "nulTemoin": {
-     "taille": "10 | 11",
-     "auc": 0.477
+     "taille": "24 | 24",
+     "auc": 0.483
     },
     "lots": {
      "(temoin positif) Leo": {
@@ -348,54 +375,54 @@
       "cas": "trahi"
      },
      "temoin": {
-      "parties": 21,
-      "aucEntier": 0.908,
-      "delta": 0.314,
+      "parties": 48,
+      "aucEntier": 0.9,
+      "delta": 0.309,
       "etendue": [
-       0.052,
-       0.592
+       0.048,
+       0.585
       ],
-      "sousMaxW": 2,
+      "sousMaxW": 3,
       "auDessusW": 22,
       "orientes": 22,
       "verdict": "trahi",
       "cas": "trahi"
      },
      "main-lente": {
-      "parties": 21,
-      "aucEntier": 0.888,
-      "delta": 0.261,
+      "parties": 48,
+      "aucEntier": 0.9,
+      "delta": 0.288,
       "etendue": [
-       0.022,
-       0.573
+       0.026,
+       0.559
       ],
-      "sousMaxW": 7,
+      "sousMaxW": 5,
       "auDessusW": 22,
       "orientes": 22,
       "verdict": "trahi",
       "cas": "trahi"
      },
      "fautes": {
-      "parties": 21,
-      "aucEntier": 0.906,
-      "delta": 0.302,
+      "parties": 48,
+      "aucEntier": 0.897,
+      "delta": 0.307,
       "etendue": [
-       0.051,
-       0.56
+       0.052,
+       0.573
       ],
-      "sousMaxW": 2,
+      "sousMaxW": 3,
       "auDessusW": 22,
       "orientes": 22,
       "verdict": "trahi",
       "cas": "trahi"
      },
      "nitro-decor": {
-      "parties": 21,
-      "aucEntier": 0.885,
-      "delta": 0.294,
+      "parties": 48,
+      "aucEntier": 0.886,
+      "delta": 0.292,
       "etendue": [
-       0.027,
-       0.56
+       0.03,
+       0.559
       ],
       "sousMaxW": 4,
       "auDessusW": 22,
@@ -404,26 +431,26 @@
       "cas": "trahi"
      },
      "insiste": {
-      "parties": 21,
-      "aucEntier": 0.9,
-      "delta": 0.328,
+      "parties": 48,
+      "aucEntier": 0.908,
+      "delta": 0.316,
       "etendue": [
-       0.056,
-       0.577
+       0.05,
+       0.592
       ],
-      "sousMaxW": 3,
+      "sousMaxW": 2,
       "auDessusW": 22,
       "orientes": 22,
       "verdict": "trahi",
       "cas": "trahi"
      },
      "machine": {
-      "parties": 21,
-      "aucEntier": 0.931,
-      "delta": 0.356,
+      "parties": 48,
+      "aucEntier": 0.938,
+      "delta": 0.363,
       "etendue": [
-       0.056,
-       0.651
+       0.106,
+       0.66
       ],
       "sousMaxW": 0,
       "auDessusW": 22,
@@ -436,15 +463,15 @@
      "main-lente": {
       "V": "main-lente",
       "T": "temoin",
-      "auc": 0.448,
-      "nulQ95": 0.594,
+      "auc": 0.534,
+      "nulQ95": 0.557,
       "seVoit": false,
-      "distanceV": 0.489,
-      "distanceT": 0.583,
-      "ecart": -0.093,
+      "distanceV": 0.511,
+      "distanceT": 0.562,
+      "ecart": -0.051,
       "ic95": [
-       -0.194,
-       0.087
+       -0.122,
+       0.043
       ],
       "apparie": true,
       "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
@@ -453,32 +480,32 @@
      "fautes": {
       "V": "fautes",
       "T": "temoin",
-      "auc": 0.636,
-      "nulQ95": 0.599,
+      "auc": 0.682,
+      "nulQ95": 0.558,
       "seVoit": true,
-      "distanceV": 0.639,
-      "distanceT": 0.583,
-      "ecart": 0.056,
+      "distanceV": 0.697,
+      "distanceT": 0.562,
+      "ecart": 0.135,
       "ic95": [
-       -0.083,
-       0.215
+       0.018,
+       0.317
       ],
       "apparie": true,
-      "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
-      "cas": "se voit, sans sens"
+      "sens": "s'eloigne de Sacha",
+      "cas": "s'éloigne"
      },
      "nitro-decor": {
       "V": "nitro-decor",
       "T": "temoin",
-      "auc": 0.303,
-      "nulQ95": 0.583,
+      "auc": 0.399,
+      "nulQ95": 0.555,
       "seVoit": false,
-      "distanceV": 0.569,
-      "distanceT": 0.583,
-      "ecart": -0.014,
+      "distanceV": 0.553,
+      "distanceT": 0.562,
+      "ecart": -0.009,
       "ic95": [
-       -0.133,
-       0.051
+       -0.055,
+       0.036
       ],
       "apparie": true,
       "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
@@ -487,15 +514,15 @@
      "insiste": {
       "V": "insiste",
       "T": "temoin",
-      "auc": 0.349,
-      "nulQ95": 0.609,
+      "auc": 0.402,
+      "nulQ95": 0.559,
       "seVoit": false,
-      "distanceV": 0.592,
-      "distanceT": 0.583,
-      "ecart": 0.01,
+      "distanceV": 0.56,
+      "distanceT": 0.562,
+      "ecart": -0.002,
       "ic95": [
-       -0.07,
-       0.102
+       -0.037,
+       0.048
       ],
       "apparie": true,
       "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
@@ -504,15 +531,15 @@
      "machine": {
       "V": "machine",
       "T": "temoin",
-      "auc": 0.979,
-      "nulQ95": 0.621,
+      "auc": 0.986,
+      "nulQ95": 0.571,
       "seVoit": true,
-      "distanceV": 1.262,
-      "distanceT": 0.583,
-      "ecart": 0.679,
+      "distanceV": 1.239,
+      "distanceT": 0.562,
+      "ecart": 0.677,
       "ic95": [
-       0.51,
-       0.795
+       0.572,
+       0.778
       ],
       "apparie": true,
       "sens": "s'eloigne de Sacha",
@@ -535,7 +562,7 @@
       },
       {
        "nom": "machine contre temoin (aux tailles des partages)",
-       "auc": 0.98,
+       "auc": 0.972,
        "depasse": true
       }
      ],
@@ -543,8 +570,8 @@
      "ouverte": true
     },
     "nulTemoin": {
-     "taille": "10 | 11",
-     "auc": 0.482
+     "taille": "24 | 24",
+     "auc": 0.54
     },
     "lots": {
      "(temoin positif) Leo": {
@@ -562,12 +589,12 @@
       "cas": "trahi"
      },
      "temoin": {
-      "parties": 21,
-      "aucEntier": 0.918,
-      "delta": 0.285,
+      "parties": 48,
+      "aucEntier": 0.916,
+      "delta": 0.278,
       "etendue": [
-       0.131,
-       0.624
+       0.125,
+       0.621
       ],
       "sousMaxW": 0,
       "auDessusW": 22,
@@ -576,12 +603,12 @@
       "cas": "trahi"
      },
      "main-lente": {
-      "parties": 21,
-      "aucEntier": 0.915,
-      "delta": 0.27,
+      "parties": 48,
+      "aucEntier": 0.917,
+      "delta": 0.269,
       "etendue": [
-       0.123,
-       0.62
+       0.115,
+       0.616
       ],
       "sousMaxW": 0,
       "auDessusW": 22,
@@ -590,12 +617,12 @@
       "cas": "trahi"
      },
      "fautes": {
-      "parties": 21,
-      "aucEntier": 0.922,
-      "delta": 0.278,
+      "parties": 48,
+      "aucEntier": 0.925,
+      "delta": 0.286,
       "etendue": [
-       0.143,
-       0.627
+       0.142,
+       0.632
       ],
       "sousMaxW": 0,
       "auDessusW": 22,
@@ -604,12 +631,12 @@
       "cas": "trahi"
      },
      "nitro-decor": {
-      "parties": 21,
-      "aucEntier": 0.916,
-      "delta": 0.275,
+      "parties": 48,
+      "aucEntier": 0.903,
+      "delta": 0.266,
       "etendue": [
-       0.137,
-       0.623
+       0.117,
+       0.603
       ],
       "sousMaxW": 0,
       "auDessusW": 22,
@@ -618,12 +645,12 @@
       "cas": "trahi"
      },
      "insiste": {
-      "parties": 21,
-      "aucEntier": 0.925,
-      "delta": 0.287,
+      "parties": 48,
+      "aucEntier": 0.92,
+      "delta": 0.278,
       "etendue": [
-       0.145,
-       0.619
+       0.128,
+       0.614
       ],
       "sousMaxW": 0,
       "auDessusW": 22,
@@ -632,12 +659,12 @@
       "cas": "trahi"
      },
      "machine": {
-      "parties": 21,
-      "aucEntier": 0.95,
-      "delta": 0.324,
+      "parties": 48,
+      "aucEntier": 0.949,
+      "delta": 0.314,
       "etendue": [
-       0.159,
-       0.665
+       0.151,
+       0.664
       ],
       "sousMaxW": 0,
       "auDessusW": 22,
@@ -650,15 +677,15 @@
      "main-lente": {
       "V": "main-lente",
       "T": "temoin",
-      "auc": 0.54,
-      "nulQ95": 0.577,
+      "auc": 0.549,
+      "nulQ95": 0.551,
       "seVoit": false,
-      "distanceV": 0.729,
-      "distanceT": 0.803,
-      "ecart": -0.073,
+      "distanceV": 0.712,
+      "distanceT": 0.772,
+      "ecart": -0.06,
       "ic95": [
-       -0.219,
-       0.177
+       -0.156,
+       0.05
       ],
       "apparie": true,
       "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
@@ -667,15 +694,15 @@
      "fautes": {
       "V": "fautes",
       "T": "temoin",
-      "auc": 0.712,
-      "nulQ95": 0.571,
+      "auc": 0.699,
+      "nulQ95": 0.559,
       "seVoit": true,
-      "distanceV": 0.792,
-      "distanceT": 0.803,
-      "ecart": -0.011,
+      "distanceV": 0.813,
+      "distanceT": 0.772,
+      "ecart": 0.041,
       "ic95": [
-       -0.153,
-       0.134
+       -0.071,
+       0.201
       ],
       "apparie": true,
       "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
@@ -684,15 +711,15 @@
      "nitro-decor": {
       "V": "nitro-decor",
       "T": "temoin",
-      "auc": 0.443,
-      "nulQ95": 0.557,
+      "auc": 0.461,
+      "nulQ95": 0.543,
       "seVoit": false,
-      "distanceV": 0.87,
-      "distanceT": 0.803,
-      "ecart": 0.068,
+      "distanceV": 0.785,
+      "distanceT": 0.772,
+      "ecart": 0.013,
       "ic95": [
-       -0.071,
-       0.156
+       -0.056,
+       0.068
       ],
       "apparie": true,
       "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
@@ -701,15 +728,15 @@
      "insiste": {
       "V": "insiste",
       "T": "temoin",
-      "auc": 0.443,
-      "nulQ95": 0.561,
+      "auc": 0.462,
+      "nulQ95": 0.539,
       "seVoit": false,
-      "distanceV": 0.871,
-      "distanceT": 0.803,
-      "ecart": 0.069,
+      "distanceV": 0.792,
+      "distanceT": 0.772,
+      "ecart": 0.02,
       "ic95": [
-       -0.023,
-       0.18
+       -0.046,
+       0.089
       ],
       "apparie": true,
       "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
@@ -718,15 +745,15 @@
      "machine": {
       "V": "machine",
       "T": "temoin",
-      "auc": 0.986,
-      "nulQ95": 0.613,
+      "auc": 0.982,
+      "nulQ95": 0.571,
       "seVoit": true,
-      "distanceV": 1.597,
-      "distanceT": 0.803,
-      "ecart": 0.795,
+      "distanceV": 1.615,
+      "distanceT": 0.772,
+      "ecart": 0.843,
       "ic95": [
-       0.608,
-       0.943
+       0.723,
+       0.953
       ],
       "apparie": true,
       "sens": "s'eloigne de Sacha",
@@ -739,7 +766,12 @@
    }
   },
   "note": [
-   "juge repris d'un passage précédent (ml/ecurie/etude/echelle-de-bots/handicap-essai/analyse/juge, mêmes tirages) ; tout le dépouillement est fait sur ses 21 graines, alors que 27 sont finies"
+   "principal 5651 s",
+   "b2-main-lente 1293 s",
+   "b2-fautes 1136 s",
+   "b2-nitro-decor 1158 s",
+   "b2-insiste 1192 s",
+   "b2-machine 1520 s"
   ],
   "porte": {
    "nul": true,
@@ -762,7 +794,7 @@
    },
    "fautes": {
     "B1": "trahi",
-    "B2": "se voit, sans sens"
+    "B2": "indécis (s'éloigne à 60 s, se voit, sans sens à 120 s)"
    },
    "nitro-decor": {
     "B1": "trahi",
@@ -872,36 +904,39 @@
   },
   "temoin": {
    "nom": "temoin",
-   "n": 21,
-   "avant66": 7,
-   "part66": 0.333,
+   "n": 48,
+   "avant66": 13,
+   "part66": 0.271,
    "ic95": [
-    0.172,
-    0.546
+    0.166,
+    0.41
    ],
-   "volCourtDecor": 13,
-   "vol5sEtPlus": 5,
-   "figuresDansLeDernierVol": 3,
-   "enVol": 21,
+   "volCourtDecor": 28,
+   "vol5sEtPlus": 14,
+   "figuresDansLeDernierVol": 9,
+   "enVol": 48,
    "causesParMap": {
     "espace": {
-     "air": 3
+     "air": 4
     },
     "jade": {
      "vide": 1,
-     "pic": 1
+     "pic": 3
     },
     "grotte": {
-     "roche": 9
+     "roche": 15,
+     "air": 1
     },
     "canyon": {
-     "paroi": 3
+     "paroi": 7
     },
     "ville": {
-     "tour": 3
+     "tour": 11,
+     "air": 2
     },
     "nuages": {
-     "vide": 1
+     "vide": 1,
+     "air": 3
     }
    },
    "horsIntervalleSacha": false,
@@ -909,76 +944,83 @@
   },
   "main-lente": {
    "nom": "main-lente",
-   "n": 21,
-   "avant66": 11,
-   "part66": 0.524,
+   "n": 48,
+   "avant66": 20,
+   "part66": 0.417,
    "ic95": [
-    0.324,
-    0.717
+    0.288,
+    0.557
    ],
-   "volCourtDecor": 7,
-   "vol5sEtPlus": 12,
-   "figuresDansLeDernierVol": 5,
-   "enVol": 20,
+   "volCourtDecor": 19,
+   "vol5sEtPlus": 22,
+   "figuresDansLeDernierVol": 7,
+   "enVol": 47,
    "causesParMap": {
     "espace": {
      "air": 4
     },
     "nuages": {
-     "air": 1
+     "air": 4,
+     "vide": 3
     },
     "jade": {
      "air": 1,
-     "vide": 1
+     "vide": 2,
+     "pic": 3
     },
     "ville": {
-     "tour": 4,
+     "tour": 11,
      "paroi": 1,
-     "vide": 2
+     "vide": 2,
+     "air": 1
     },
     "grotte": {
-     "air": 2,
-     "roche": 3
+     "air": 3,
+     "roche": 7,
+     "eau": 1
     },
     "canyon": {
-     "paroi": 2
+     "paroi": 5
     }
    },
-   "horsIntervalleSacha": true,
+   "horsIntervalleSacha": false,
    "icDisjoint": false
   },
   "fautes": {
    "nom": "fautes",
-   "n": 21,
-   "avant66": 10,
-   "part66": 0.476,
+   "n": 48,
+   "avant66": 18,
+   "part66": 0.375,
    "ic95": [
-    0.283,
-    0.676
+    0.252,
+    0.516
    ],
-   "volCourtDecor": 9,
-   "vol5sEtPlus": 8,
-   "figuresDansLeDernierVol": 3,
-   "enVol": 21,
+   "volCourtDecor": 26,
+   "vol5sEtPlus": 18,
+   "figuresDansLeDernierVol": 4,
+   "enVol": 48,
    "causesParMap": {
     "nuages": {
-     "air": 3
+     "air": 6,
+     "vide": 1
     },
     "grotte": {
-     "roche": 5,
-     "eau": 1
+     "roche": 13,
+     "eau": 1,
+     "vide": 1
     },
     "jade": {
-     "pic": 1,
+     "pic": 2,
      "air": 2,
-     "vide": 1
+     "vide": 5
     },
     "canyon": {
-     "paroi": 3
+     "paroi": 6
     },
     "ville": {
-     "tour": 2,
-     "vide": 1
+     "tour": 7,
+     "vide": 1,
+     "air": 1
     },
     "espace": {
      "air": 2
@@ -989,37 +1031,42 @@
   },
   "nitro-decor": {
    "nom": "nitro-decor",
-   "n": 21,
-   "avant66": 4,
-   "part66": 0.19,
+   "n": 48,
+   "avant66": 11,
+   "part66": 0.229,
    "ic95": [
-    0.077,
-    0.4
+    0.133,
+    0.365
    ],
-   "volCourtDecor": 13,
-   "vol5sEtPlus": 6,
-   "figuresDansLeDernierVol": 3,
-   "enVol": 21,
+   "volCourtDecor": 30,
+   "vol5sEtPlus": 13,
+   "figuresDansLeDernierVol": 10,
+   "enVol": 48,
    "causesParMap": {
     "espace": {
-     "air": 2,
+     "air": 4,
      "vide": 3
     },
     "grotte": {
-     "roche": 7,
-     "lave": 3
+     "roche": 14,
+     "lave": 3,
+     "air": 1
     },
     "canyon": {
-     "paroi": 2
+     "paroi": 6,
+     "vide": 1
     },
     "nuages": {
      "vide": 1
     },
     "ville": {
-     "tour": 2
+     "tour": 10,
+     "air": 1
     },
     "jade": {
-     "pic": 1
+     "pic": 2,
+     "vide": 1,
+     "air": 1
     }
    },
    "horsIntervalleSacha": false,
@@ -1027,38 +1074,43 @@
   },
   "insiste": {
    "nom": "insiste",
-   "n": 21,
-   "avant66": 8,
-   "part66": 0.381,
+   "n": 48,
+   "avant66": 17,
+   "part66": 0.354,
    "ic95": [
-    0.208,
-    0.591
+    0.234,
+    0.496
    ],
-   "volCourtDecor": 12,
-   "vol5sEtPlus": 9,
-   "figuresDansLeDernierVol": 3,
-   "enVol": 21,
+   "volCourtDecor": 19,
+   "vol5sEtPlus": 27,
+   "figuresDansLeDernierVol": 8,
+   "enVol": 48,
    "causesParMap": {
     "espace": {
-     "air": 4
+     "air": 5,
+     "vide": 5
     },
     "grotte": {
-     "roche": 6,
+     "roche": 9,
      "vide": 1,
      "air": 1
     },
     "nuages": {
-     "air": 1,
+     "air": 6,
      "vide": 1
     },
     "canyon": {
-     "paroi": 3
+     "paroi": 6,
+     "canyon": 1
     },
     "ville": {
-     "tour": 3
+     "tour": 5,
+     "air": 2
     },
     "jade": {
-     "air": 1
+     "air": 4,
+     "vide": 1,
+     "pic": 1
     }
    },
    "horsIntervalleSacha": false,
@@ -1066,34 +1118,43 @@
   },
   "machine": {
    "nom": "machine",
-   "n": 21,
-   "avant66": 2,
-   "part66": 0.095,
+   "n": 48,
+   "avant66": 3,
+   "part66": 0.063,
    "ic95": [
-    0.027,
-    0.289
+    0.021,
+    0.168
    ],
-   "volCourtDecor": 14,
-   "vol5sEtPlus": 7,
-   "figuresDansLeDernierVol": 0,
-   "enVol": 21,
+   "volCourtDecor": 33,
+   "vol5sEtPlus": 15,
+   "figuresDansLeDernierVol": 1,
+   "enVol": 48,
    "causesParMap": {
     "ville": {
-     "tour": 7,
-     "air": 3
-    },
-    "grotte": {
-     "roche": 3,
-     "air": 1
-    },
-    "espace": {
-     "air": 1
-    },
-    "jade": {
+     "tour": 11,
+     "air": 3,
      "vide": 2
     },
+    "grotte": {
+     "roche": 7,
+     "air": 1,
+     "lave": 1,
+     "vide": 1
+    },
+    "espace": {
+     "air": 2,
+     "vide": 1
+    },
+    "jade": {
+     "vide": 2,
+     "air": 1
+    },
     "canyon": {
-     "paroi": 4
+     "paroi": 13,
+     "canyon": 1
+    },
+    "nuages": {
+     "vide": 2
     }
    },
    "horsIntervalleSacha": true,
@@ -1110,19 +1171,18 @@
   "main-lente": {
    "passe": false,
    "raisons": [
-    "B1 : trahi (il faut « pas trahi » aux deux T)",
-    "(c) réfuté : 52 % de morts avant 66 s, hors de [10,2 % ; 49,5 %]"
+    "B1 : trahi (il faut « pas trahi » aux deux T)"
    ],
-   "texte": "aucun verdict (provisoire)"
+   "texte": "NE PASSE PAS"
   },
   "fautes": {
    "passe": false,
    "raisons": [
     "ne descend pas (a)",
     "B1 : trahi (il faut « pas trahi » aux deux T)",
-    "B2 : se voit, sans sens"
+    "B2 : indécis (s'éloigne à 60 s, se voit, sans sens à 120 s)"
    ],
-   "texte": "aucun verdict (provisoire)"
+   "texte": "NE PASSE PAS"
   },
   "nitro-decor": {
    "passe": false,
@@ -1130,7 +1190,7 @@
     "ne descend pas (a)",
     "B1 : trahi (il faut « pas trahi » aux deux T)"
    ],
-   "texte": "aucun verdict (provisoire)"
+   "texte": "NE PASSE PAS"
   },
   "insiste": {
    "passe": false,
@@ -1138,7 +1198,7 @@
     "ne descend pas (a)",
     "B1 : trahi (il faut « pas trahi » aux deux T)"
    ],
-   "texte": "aucun verdict (provisoire)"
+   "texte": "NE PASSE PAS"
   }
  },
  "d": [
@@ -1187,7 +1247,7 @@
       -35,
       -15
      ],
-     "mesure": -28.9,
+     "mesure": -17.2,
      "tenu": true
     },
     "palier": {
@@ -1195,7 +1255,7 @@
       -1.5,
       -0.5
      ],
-     "mesure": -2.48,
+     "mesure": -2,
      "tenu": false
     },
     "b2": {
@@ -1210,7 +1270,7 @@
       -50,
       -25
      ],
-     "mesure": -12.8,
+     "mesure": -2.1,
      "tenu": false
     },
     "palier": {
@@ -1218,13 +1278,13 @@
       -2,
       -1
      ],
-     "mesure": -1.38,
+     "mesure": -1.33,
      "tenu": true
     },
     "b2": {
      "pari": "s'éloigne",
-     "mesure": "se voit, sans sens",
-     "tenu": false
+     "mesure": "indécis (s'éloigne à 60 s, se voit, sans sens à 120 s)",
+     "tenu": null
     }
    },
    "nitro-decor": {
@@ -1233,7 +1293,7 @@
       -30,
       -10
      ],
-     "mesure": 34.5,
+     "mesure": 12.1,
      "tenu": false
     },
     "palier": {
@@ -1241,7 +1301,7 @@
       -1,
       0
      ],
-     "mesure": 0.81,
+     "mesure": 0.02,
      "tenu": false
     },
     "b2": {
@@ -1256,7 +1316,7 @@
       -30,
       -10
      ],
-     "mesure": 3.7,
+     "mesure": -8.9,
      "tenu": true
     },
     "palier": {
@@ -1264,7 +1324,7 @@
       -1.5,
       -0.5
      ],
-     "mesure": -0.81,
+     "mesure": -0.79,
      "tenu": true
     },
     "b2": {
@@ -1279,7 +1339,7 @@
       20,
       60
      ],
-     "mesure": 206.6,
+     "mesure": 210.5,
      "tenu": false
     },
     "palier": {
@@ -1287,7 +1347,7 @@
       1,
       3
      ],
-     "mesure": 15.29,
+     "mesure": 15.42,
      "tenu": false
     },
     "b2": {
