@@ -30,3 +30,6 @@ du commit `81d295a5e` dit « 22 sur 24 » : c'est une erreur de compte, le bon c
 PC jouait cinq courses à côté : `courses.test.js` sur le seul cas « d3 » (son chien de garde de 25 s tue une fois la course du pilote cassé
 exprès, qui est ensuite mesurée : 2 lignes au lieu de 1), et `evoluer.test.js` sur des courses non mesurées. Aucun des deux ne touche au calcul
 de la note. `evoluer.test.js` est à relancer PC au calme ; son résultat sera écrit ici.
+
+**Relancé le 29/11 à 5 h 06, PC plus calme** : `evoluer.test.js` passe en entier (« TOUT PASSE », 1 675 s). 25 fichiers de test sur 26 passent
+donc avec l'étalon de 20 parties ; reste `courses.test.js`, cas « d3 », qui n'a été lancé que PC chargé.
