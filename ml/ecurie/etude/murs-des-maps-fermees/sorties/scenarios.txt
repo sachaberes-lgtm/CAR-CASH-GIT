@@ -1,0 +1,10 @@
+scenario                                total | machine g/c/v (pal 21+) | temoin g/c/v | v/croisiere med | nitro tenue* | volant a fond* | angle med | virage dehors/dedans** | apres pose
+sortie de sous la dalle                  19   | 3/4/0 (4) | 7/2/3 | 1.05 | 11 | 11 | 0.5 | 3/4 | 5
+raccourci voulu en ville                 19   | 0/0/14 (2) | 0/0/5 | 1.65 | 18 | 8 | 0.49 | 7/8 | 0
+saut                                     11   | 4/5/2 (8) | 0/0/0 | 1.26 | 1 | 1 | 0.42 | 6/1 | 10
+rebond (moins de 1 s apres une pose)     24   | 8/7/1 (12) | 2/1/5 | 1.21 | 1 | 7 | 0.47 | 12/1 | 24
+embardee (angle >= 0,3 rad)              15   | 2/1/0 (2) | 7/4/1 | 1.48 | 7 | 9 | 0.42 | 5/1 | 0
+sortie rasante (angle < 0,3 rad)          9   | 3/5/0 (7) | 1/0/0 | 1.26 | 2 | 0 | 0.2 | 2/2 | 0
+aucun                                   0
+* nitro tenue = la moitie au moins des echantillons au sol des 1,5 s avant la sortie ; volant a fond = |volant| >= 0,95 sur 30 % au moins de ces echantillons
+** canyon et ville seulement, virage de plus de 5 degres par 100 m au point de sortie (le cap horizontal ne dit rien dans la grotte qui se tord)

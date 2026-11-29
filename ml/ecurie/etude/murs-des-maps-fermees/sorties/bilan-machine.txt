@@ -1,0 +1,7 @@
+toutes : dans un S 10 (mortelles 4)
+machine, paliers 21-30, grotte + canyon, 6 courses sondees : 30 sorties par le bord, 10 mortelles
+  voulue  sorties   3 | mortelles 2 | dans un S 0 | cap max median 0.28
+  rebond  sorties   6 | mortelles 3 | dans un S 0 | cap max median 0.38
+  limite  sorties   1 | mortelles 1 | dans un S 1 | cap max median 0.32
+  ligne   sorties   4 | mortelles 1 | dans un S 3 | cap max median 0.30
+  autre   sorties  16 | mortelles 3 | dans un S 6 | cap max median 0.22

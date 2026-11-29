@@ -1,0 +1,30 @@
+sacha grotte paliers 1-20 : 8.8 min sur la map, 70 sorties par le bord (7.9 / min), 7 sauts
+  bord                       sorties   70 | mortelles   1 (1 %) | angle med mortelle 0.65 / survie 0.348 | v/croisiere 0.78 / 1.44 | apres pose 1/1 contre 12/69 | volant vers le bord 0/1 contre 16/69
+  bord, angle > 0,3 rad      sorties   44 | mortelles   1 (2 %) | angle med mortelle 0.65 / survie 0.43 | v/croisiere 0.78 / 1.5 | apres pose 1/1 contre 9/43 | volant vers le bord 0/1 contre 10/43
+  bord, angle <= 0,3 rad     sorties   24 | mortelles   0 (0 %) | angle med mortelle null / survie 0.219 | v/croisiere null / 1.4 | apres pose 0/0 contre 1/24 | volant vers le bord 0/0 contre 6/24
+  saut                       sorties    7 | mortelles   1 (14 %) | angle med mortelle 0.699 / survie 0.449 | v/croisiere 1.34 / 1.49 | apres pose 1/1 contre 2/6 | volant vers le bord 0/1 contre 4/6
+sacha grotte paliers 21+ : 0.5 min sur la map, 5 sorties par le bord (10.5 / min), 1 sauts
+  bord                       sorties    5 | mortelles   0 (0 %) | angle med mortelle null / survie 0.195 | v/croisiere null / 1.09 | apres pose 0/0 contre 1/5 | volant vers le bord 0/0 contre 0/5
+  bord, angle > 0,3 rad      sorties    1 | mortelles   0 (0 %) | angle med mortelle null / survie 0.344 | v/croisiere null / 1.08 | apres pose 0/0 contre 0/1 | volant vers le bord 0/0 contre 0/1
+  bord, angle <= 0,3 rad     sorties    3 | mortelles   0 (0 %) | angle med mortelle null / survie 0.142 | v/croisiere null / 1.09 | apres pose 0/0 contre 0/3 | volant vers le bord 0/0 contre 0/3
+  saut                       sorties    1 | mortelles   0 (0 %) | angle med mortelle null / survie null | v/croisiere null / 1.12 | apres pose 0/0 contre 1/1 | volant vers le bord 0/0 contre 0/1
+sacha canyon paliers 1-20 : 5.8 min sur la map, 25 sorties par le bord (4.3 / min), 1 sauts
+  bord                       sorties   25 | mortelles   4 (16 %) | angle med mortelle 0.298 / survie 0.399 | v/croisiere 1.47 / 1.49 | apres pose 0/4 contre 4/21 | volant vers le bord 0/4 contre 5/21
+  bord, angle > 0,3 rad      sorties   15 | mortelles   1 (7 %) | angle med mortelle 0.306 / survie 0.528 | v/croisiere 1.38 / 1.57 | apres pose 0/1 contre 2/14 | volant vers le bord 0/1 contre 3/14
+  bord, angle <= 0,3 rad     sorties   10 | mortelles   3 (30 %) | angle med mortelle 0.195 / survie 0.25 | v/croisiere 1.47 / 1.43 | apres pose 0/3 contre 2/7 | volant vers le bord 0/3 contre 2/7
+  saut                       sorties    1 | mortelles   0 (0 %) | angle med mortelle null / survie 0.535 | v/croisiere null / 1.4 | apres pose 0/0 contre 0/1 | volant vers le bord 0/0 contre 1/1
+sacha canyon paliers 21+ : 0.2 min sur la map, 0 sorties par le bord (0.0 / min), 0 sauts
+  bord                       sorties    0 | mortelles   0 (- %) | angle med mortelle null / survie null | v/croisiere null / null | apres pose 0/0 contre 0/0 | volant vers le bord 0/0 contre 0/0
+  bord, angle > 0,3 rad      sorties    0 | mortelles   0 (- %) | angle med mortelle null / survie null | v/croisiere null / null | apres pose 0/0 contre 0/0 | volant vers le bord 0/0 contre 0/0
+  bord, angle <= 0,3 rad     sorties    0 | mortelles   0 (- %) | angle med mortelle null / survie null | v/croisiere null / null | apres pose 0/0 contre 0/0 | volant vers le bord 0/0 contre 0/0
+  saut                       sorties    0 | mortelles   0 (- %) | angle med mortelle null / survie null | v/croisiere null / null | apres pose 0/0 contre 0/0 | volant vers le bord 0/0 contre 0/0
+sacha ville paliers 1-20 : 5.3 min sur la map, 46 sorties par le bord (8.7 / min), 1 sauts
+  bord                       sorties   46 | mortelles   2 (4 %) | angle med mortelle 0.941 / survie 0.395 | v/croisiere 2.25 / 1.48 | apres pose 1/2 contre 9/44 | volant vers le bord 0/2 contre 10/44
+  bord, angle > 0,3 rad      sorties   34 | mortelles   2 (6 %) | angle med mortelle 0.941 / survie 0.428 | v/croisiere 2.25 / 1.59 | apres pose 1/2 contre 8/32 | volant vers le bord 0/2 contre 7/32
+  bord, angle <= 0,3 rad     sorties   12 | mortelles   0 (0 %) | angle med mortelle null / survie 0.196 | v/croisiere null / 1.42 | apres pose 0/0 contre 1/12 | volant vers le bord 0/0 contre 3/12
+  saut                       sorties    1 | mortelles   0 (0 %) | angle med mortelle null / survie 0.245 | v/croisiere null / 1.24 | apres pose 0/0 contre 0/1 | volant vers le bord 0/0 contre 0/1
+sacha ville paliers 21+ : 0.4 min sur la map, 7 sorties par le bord (15.6 / min), 0 sauts
+  bord                       sorties    7 | mortelles   1 (14 %) | angle med mortelle 0.342 / survie 0.15 | v/croisiere 1.28 / 1.13 | apres pose 0/1 contre 2/6 | volant vers le bord 0/1 contre 1/6
+  bord, angle > 0,3 rad      sorties    2 | mortelles   1 (50 %) | angle med mortelle 0.342 / survie 0.422 | v/croisiere 1.28 / 1.05 | apres pose 0/1 contre 1/1 | volant vers le bord 0/1 contre 1/1
+  bord, angle <= 0,3 rad     sorties    5 | mortelles   0 (0 %) | angle med mortelle null / survie 0.146 | v/croisiere null / 1.13 | apres pose 0/0 contre 1/5 | volant vers le bord 0/0 contre 0/5
+  saut                       sorties    0 | mortelles   0 (- %) | angle med mortelle null / survie null | v/croisiere null / null | apres pose 0/0 contre 0/0 | volant vers le bord 0/0 contre 0/0
