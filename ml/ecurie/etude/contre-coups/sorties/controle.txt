@@ -1,0 +1,4 @@
+temoin, journal des touches        : 1384 contres sur 5542 coups = 25.0 %
+temoin, volant lisse               : 1420 contres sur 4667 coups = 30.4 %
+Sacha, volant lisse                : 1154 contres sur 2014 coups = 57.3 %
+l agent : temoin au journal 1366 sur 5489 (24,9 %) ; temoin lu 1238 sur 4321 (28,7 %) ; Sacha lu 1086 sur 1897 (57,2 %)

@@ -1,0 +1,27 @@
+source : ml\ecurie\etude\echelle-de-bots\handicap-essai\pilotes\temoin.js (69291 octets)
+
+== copie-15 (TAU = 0.15 s) : profil de la main lu par piloter.charger IDENTIQUE a celui du temoin ; texte du PROFIL identique
+   lignes du temoin absentes : 1 ("const ligne=v.lat+.9*vit*cl(zActif?capVoulu+capZ:capVoulu,-.4,.4);")
+   lignes neuves : 7
+   + const ligne0=v.lat+.9*vit*cl(zActif?capVoulu+capZ:capVoulu,-.4,.4);
+   + /* ===== LA COPIE DE L'ORDRE (30/11/2026, etude « les contre-coups » : « le bot peut-il prevoir l'effet de ses propres coups ») =====
+   + La main lit un etat vieux de 0,15 s : le volant tenu depuis n'y est pas. On retire de la ligne le cap que ce volant (le sien, vu par le
+   + cerveau ; moyenne avec celui de la decision d'avant) donnera en 0.15 s. La main ne change pas. */
+   + const wIci=cl(+v.volant||0,-1,1),wMoy=(m.cpT!=null&&v.t-m.cpT<.25)?(wIci+m.cpW)/2:wIci;m.cpT=v.t;m.cpW=wIci;
+   + let ligne=ligne0-(0.975)*vit*lmax*wMoy*0.15;   /* la regle ne pousse jamais la ligne au-dela de la bande permise plus que le temoin */
+   + if(ligne>max&&ligne>ligne0)ligne=Math.max(max,ligne0);else if(ligne<-max&&ligne<ligne0)ligne=Math.min(-max,ligne0);
+
+== copie-30 (TAU = 0.3 s) : profil de la main lu par piloter.charger IDENTIQUE a celui du temoin ; texte du PROFIL identique
+   lignes du temoin absentes : 1 ("const ligne=v.lat+.9*vit*cl(zActif?capVoulu+capZ:capVoulu,-.4,.4);")
+   lignes neuves : 7
+   + const ligne0=v.lat+.9*vit*cl(zActif?capVoulu+capZ:capVoulu,-.4,.4);
+   + /* ===== LA COPIE DE L'ORDRE (30/11/2026, etude « les contre-coups » : « le bot peut-il prevoir l'effet de ses propres coups ») =====
+   + La main lit un etat vieux de 0,15 s : le volant tenu depuis n'y est pas. On retire de la ligne le cap que ce volant (le sien, vu par le
+   + cerveau ; moyenne avec celui de la decision d'avant) donnera en 0.3 s. La main ne change pas. */
+   + const wIci=cl(+v.volant||0,-1,1),wMoy=(m.cpT!=null&&v.t-m.cpT<.25)?(wIci+m.cpW)/2:wIci;m.cpT=v.t;m.cpW=wIci;
+   + let ligne=ligne0-(1.050)*vit*lmax*wMoy*0.3;   /* la regle ne pousse jamais la ligne au-dela de la bande permise plus que le temoin */
+   + if(ligne>max&&ligne>ligne0)ligne=Math.max(max,ligne0);else if(ligne<-max&&ligne<ligne0)ligne=Math.min(-max,ligne0);
+
+profil de la main du temoin (piloter.charger) : {"modele":"clavier","graine":1,"reaction":{"volant":[5,7,12,19,26],"nitro":[5,7,11,18,25],"manche":[6,9,14,23,31],"geste":[8,11,16,25,35]},"suivi":{"actif":true,"retard":9},"coups":{"actif":true,"duree":[4,4,8,18,28],"repos":[4,5,8,15,22],"inversion":[2,3,5,12,19],"seuil":0.4,"plein":0.92,"mort":0.08,"contre":0.5},"nitro":{"tenue":[4,19,60,246,432],"pause":[4,7,13,27,41]},"geste":{"tap":[4,4,5,8,10],"entre":[4,4,5,8,10]},"drift":{"avance":[2,2,4,9,12]},"chance":{"prend":1,"palierMin":12,"delai":[36,54,90,180,270]},"erreur":{"manque":0,"retard":0,"retardK":2.5,"sur":0,"surK":[1.5,2.5],"bruit":0
+
+RESULTAT : deux pilotes ecrits ; la main est celle du temoin

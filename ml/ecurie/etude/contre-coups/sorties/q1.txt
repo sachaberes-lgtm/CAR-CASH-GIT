@@ -1,0 +1,55 @@
+== A. coups suivis d un contre-coup (relache -> depart < 0,6 s), au sol, paliers 4 a 15
+ sacha (lu)               1086/1897 = 57.2 % [54.3 ; 60.3] ; relache->depart med 0.135 s ; depart->depart med 0.417 s, < 0,35 s : 37.5 % ; duree med 0.228
+ main-lente (lu)          637/2160 = 29.5 % [27.4 ; 31.2] ; relache->depart med 0.225 s ; depart->depart med 0.534 s, < 0,35 s : 10.5 % ; duree med 0.264
+ main-lente (journal)     705/2765 = 25.5 % [24.2 ; 26.8] ; relache->depart med 0.233 s ; depart->depart med 0.467 s, < 0,35 s : 24.0 % ; duree med 0.15
+ temoin (lu)              1238/4321 = 28.7 % [27.4 ; 30.0] ; relache->depart med 0.255 s ; depart->depart med 0.564 s, < 0,35 s : 10.5 % ; duree med 0.254
+ temoin (journal)         1366/5489 = 24.9 % [24.0 ; 25.8] ; relache->depart med 0.267 s ; depart->depart med 0.484 s, < 0,35 s : 18.1 % ; duree med 0.15
+ reaction-50 (lu)         1721/6194 = 27.8 % [26.7 ; 28.9] ; relache->depart med 0.255 s ; depart->depart med 0.571 s, < 0,35 s : 7.9 % ; duree med 0.246
+ reaction-50 (journal)    1926/7767 = 24.8 % [23.9 ; 25.7] ; relache->depart med 0.267 s ; depart->depart med 0.5 s, < 0,35 s : 17.2 % ; duree med 0.15
+ reaction-0 (lu)          1996/7076 = 28.2 % [27.0 ; 29.3] ; relache->depart med 0.257 s ; depart->depart med 0.561 s, < 0,35 s : 8.4 % ; duree med 0.247
+ reaction-0 (journal)     2250/8783 = 25.6 % [24.6 ; 26.6] ; relache->depart med 0.267 s ; depart->depart med 0.5 s, < 0,35 s : 19.0 % ; duree med 0.15
+ sans-coups (lu)          2706/9960 = 27.2 % [26.1 ; 28.1] ; relache->depart med 0.147 s ; depart->depart med 0.315 s, < 0,35 s : 57.2 % ; duree med 0.133
+ sans-coups (journal)     4023/15584 = 25.8 % [24.9 ; 26.7] ; relache->depart med 0.083 s ; depart->depart med 0.167 s, < 0,35 s : 80.3 % ; duree med 0.067
+ sans-suivi (lu)          1004/4238 = 23.7 % [22.2 ; 25.3] ; relache->depart med 0.264 s ; depart->depart med 0.575 s, < 0,35 s : 12.4 % ; duree med 0.262
+ sans-suivi (journal)     1225/5488 = 22.3 % [21.2 ; 23.4] ; relache->depart med 0.267 s ; depart->depart med 0.5 s, < 0,35 s : 22.1 % ; duree med 0.167
+ machine (lu)             2488/13192 = 18.9 % [17.9 ; 19.8] ; relache->depart med 0.172 s ; depart->depart med 0.304 s, < 0,35 s : 57.8 % ; duree med 0.13
+ machine (journal)        3240/17792 = 18.2 % [17.3 ; 19.1] ; relache->depart med 0.233 s ; depart->depart med 0.3 s, < 0,35 s : 71.1 % ; duree med 0.067
+ prevoit-20 (lu)          1347/4198 = 32.1 % [30.3 ; 33.8] ; relache->depart med 0.223 s ; depart->depart med 0.542 s, < 0,35 s : 10.6 % ; duree med 0.272
+ prevoit-20 (journal)     1485/5321 = 27.9 % [26.4 ; 29.3] ; relache->depart med 0.25 s ; depart->depart med 0.467 s, < 0,35 s : 21.5 % ; duree med 0.15
+ prevoit-40 (lu)          1577/4146 = 38.0 % [36.3 ; 39.6] ; relache->depart med 0.226 s ; depart->depart med 0.551 s, < 0,35 s : 12.6 % ; duree med 0.29
+ prevoit-40 (journal)     1750/5306 = 33.0 % [31.4 ; 34.4] ; relache->depart med 0.25 s ; depart->depart med 0.45 s, < 0,35 s : 25.3 % ; duree med 0.167
+
+== B. etalonnage : la lecture sur le volant lisse contre le journal des touches
+ temoin      coups vus 4222/5489 ; contre-coups du journal vus 845/1366 ; inventes 393/1238 ; ecart depart (lu - vrai) med 0.017 [q10 -0.013 ; q90 0.214] ; relache med 0.076 ; depart->depart med 0.01 [q10 -0.025 ; q90 0.057]
+ machine     coups vus 12650/17792 ; contre-coups du journal vus 1786/3240 ; inventes 702/2488 ; ecart depart (lu - vrai) med 0.015 [q10 -0.014 ; q90 0.229] ; relache med 0.072 ; depart->depart med 0.001 [q10 -0.047 ; q90 0.083]
+
+== C. coups initiaux : glisse avant / plus forte / duree ; contre-coup avant le plus fort ?
+ sacha/lus contre     n 199 avant 0.094 pic 0.252 (a 0.52 s) travers 1 s 4.2 % glissade 15.6 % (0.187 s) ecart max 0.616 sortie 2 s 22.1 % ; apres contre 0.144 ; contre avant le pic 75.4 %, avant glissade+0,35 s 80.6 % (sur 31)
+ sacha/lus seul       n 24 avant 0.109 pic 0.192 (a 0.485 s) travers 1 s 2.2 % glissade 8.3 % (0.337 s) ecart max 0.484 sortie 2 s 20.8 %
+ temoin/lus contre    n 171 avant 0.141 pic 0.346 (a 0.561 s) travers 1 s 9.2 % glissade 27.5 % (0.323 s) ecart max 0.587 sortie 2 s 8.2 % ; apres contre 0.182 ; contre avant le pic 61.4 %, avant glissade+0,35 s 97.9 % (sur 47)
+ temoin/lus seul      n 93 avant 0.112 pic 0.191 (a 0.31 s) travers 1 s 3.9 % glissade 8.6 % (0.355 s) ecart max 0.451 sortie 2 s 14.0 %
+ temoin/jour contre   n 211 avant 0.151 pic 0.36 (a 0.613 s) travers 1 s 11.4 % glissade 36.5 % (0.304 s) ecart max 0.612 sortie 2 s 13.3 % ; apres contre 0.184 ; contre avant le pic 73.0 %, avant glissade+0,35 s 97.4 % (sur 77)
+ temoin/jour seul     n 87 avant 0.104 pic 0.172 (a 0.237 s) travers 1 s 1.6 % glissade 3.4 % (0.257 s) ecart max 0.41 sortie 2 s 3.4 %
+ machine/jour contre  n 502 avant 0.039 pic 0.123 (a 0.43 s) travers 1 s 0.4 % glissade 1.8 % (0.216 s) ecart max 0.437 sortie 2 s 3.0 % ; apres contre 0.06 ; contre avant le pic 78.1 %, avant glissade+0,35 s 100.0 % (sur 9)
+ machine/jour seul    n 366 avant 0.031 pic 0.081 (a 0.37 s) travers 1 s 0.2 % glissade 0.8 % (0.19 s) ecart max 0.42 sortie 2 s 2.5 %
+
+== D. coups contres contre coups seuls (coups initiaux restes au sol), a situation voisine : contre / seul = difference [95 %]
+ sacha/lus       (199 contres apparies 100, 24 seuls) trav1 0.035 / 0.048 = -0.013 [-0.086 ; 0.053] ; maxLat2 0.613 / 0.54 = 0.074 [-0.14 ; 0.234] ; sortie2 0.26 / 0.386 = -0.126 [-0.487 ; 0.204] ; glisse_duree 0.023 / 0.066 = -0.043 [-0.162 ; 0.03] ; pic 0.247 / 0.219 = 0.028 [-0.109 ; 0.135]
+ temoin/lus      (171 contres apparies 149, 93 seuls) trav1 0.071 / 0.056 = 0.015 [-0.026 ; 0.056] ; maxLat2 0.561 / 0.5 = 0.061 [0.003 ; 0.163] ; sortie2 0.054 / 0.198 = -0.144 [-0.2 ; -0.01] ; glisse_duree 0.07 / 0.045 = 0.026 [-0.01 ; 0.063] ; pic 0.341 / 0.21 = 0.131 [0.056 ; 0.318]
+ temoin/jour     (211 contres apparies 166, 87 seuls) trav1 0.075 / 0.03 = 0.046 [0.012 ; 0.08] ; maxLat2 0.578 / 0.414 = 0.164 [0.113 ; 0.228] ; sortie2 0.084 / 0.029 = 0.055 [-0.009 ; 0.113] ; glisse_duree 0.075 / 0.018 = 0.057 [0.033 ; 0.085] ; pic 0.349 / 0.189 = 0.16 [0.093 ; 0.302]
+ machine/jour    (502 contres apparies 489, 366 seuls) trav1 0.003 / 0 = 0.003 [0 ; 0.006] ; maxLat2 0.432 / 0.418 = 0.015 [-0.008 ; 0.035] ; sortie2 0.029 / 0.02 = 0.008 [-0.012 ; 0.027] ; glisse_duree 0.003 / 0 = 0.003 [0 ; 0.006] ; pic 0.12 / 0.077 = 0.042 [0.033 ; 0.052]
+
+== D_tous. coups contres contre coups seuls (tous les coups brefs restes au sol), a situation voisine : contre / seul = difference [95 %]
+ sacha/lus       (1015 contres apparies 817, 254 seuls) trav1 0.025 / 0.035 = -0.01 [-0.026 ; 0.012] ; maxLat2 0.567 / 0.599 = -0.032 [-0.075 ; 0.018] ; sortie2 0.174 / 0.241 = -0.067 [-0.159 ; 0.021] ; glisse_duree 0.019 / 0.032 = -0.013 [-0.029 ; 0.007] ; pic 0.243 / 0.241 = 0.002 [-0.03 ; 0.046]
+ temoin/lus      (1075 contres apparies 1012, 517 seuls) trav1 0.105 / 0.058 = 0.046 [0.026 ; 0.064] ; maxLat2 0.625 / 0.581 = 0.044 [0.014 ; 0.076] ; sortie2 0.058 / 0.166 = -0.108 [-0.149 ; -0.066] ; glisse_duree 0.101 / 0.054 = 0.047 [0.029 ; 0.064] ; pic 0.356 / 0.248 = 0.107 [0.057 ; 0.189]
+ temoin/jour     (1245 contres apparies 1161, 558 seuls) trav1 0.134 / 0.032 = 0.102 [0.088 ; 0.119] ; maxLat2 0.655 / 0.541 = 0.114 [0.096 ; 0.136] ; sortie2 0.116 / 0.048 = 0.068 [0.044 ; 0.098] ; glisse_duree 0.131 / 0.028 = 0.104 [0.091 ; 0.119] ; pic 0.415 / 0.227 = 0.188 [0.103 ; 0.364]
+ machine/jour    (3153 contres apparies 3063, 1470 seuls) trav1 0.009 / 0.002 = 0.007 [0.004 ; 0.009] ; maxLat2 0.478 / 0.439 = 0.039 [0.024 ; 0.05] ; sortie2 0.049 / 0.029 = 0.02 [0.005 ; 0.033] ; glisse_duree 0.008 / 0.002 = 0.007 [0.004 ; 0.009] ; pic 0.158 / 0.104 = 0.053 [0.048 ; 0.058]
+
+== E. le temps en travers partage selon le coup qui precede : part du sol en travers venue de chaque cas (expo = part du temps au sol)
+ sacha       travers 6.3 % [5.4 ; 7.4] = aucun 1.5 (expo 11.6, taux 12.7) + seul 0.8 (expo 4.2, taux 19.8) + contre 2.9 (expo 68.6, taux 4.2) + meme 0.8 (expo 13.0, taux 6.0) + tenu 0.3 (expo 2.7, taux 12.2)
+ temoin      travers 11.9 % [10.9 ; 13.0] = aucun 2.3 (expo 12.1, taux 19.3) + seul 1.1 (expo 5.1, taux 21.4) + contre 5.3 (expo 42.0, taux 12.6) + meme 2.3 (expo 33.1, taux 7.0) + tenu 0.9 (expo 7.7, taux 11.2)
+ sans-coups  travers 2.5 % [2.0 ; 3.0] = aucun 0.7 (expo 8.3, taux 8.7) + seul 0.3 (expo 4.8, taux 5.9) + contre 0.9 (expo 38.3, taux 2.2) + meme 0.5 (expo 42.8, taux 1.2) + tenu 0.1 (expo 5.7, taux 1.9)
+ machine     travers 1.0 % [0.8 ; 1.1] = aucun 0.2 (expo 9.1, taux 2.3) + seul 0.1 (expo 7.1, taux 1.3) + contre 0.3 (expo 27.1, taux 1.1) + meme 0.3 (expo 53.0, taux 0.6) + tenu 0.0 (expo 3.7, taux 0.7)
+
+== F. Sacha avec les taux du temoin : 13.0 % [11.9 ; 14.3] ; le temoin avec les taux de Sacha : 7.3 % [6.2 ; 8.6]
+   glisse avant le coup, contres - seuls : sacha/lus -0.006 [-0.016 ; 0.005] ; temoin/lus 0.023 [0.001 ; 0.051] ; temoin/jour 0.046 [0.004 ; 0.113]

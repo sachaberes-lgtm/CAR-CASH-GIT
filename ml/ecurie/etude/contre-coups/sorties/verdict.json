@@ -1,0 +1,144 @@
+{
+ "pilotes": {
+  "copie-15": {
+   "graines": 6,
+   "complet": false,
+   "travers": {
+    "pilote": 7.69,
+    "temoin": 9.72,
+    "difference": -2.03,
+    "ic99": [
+     -3.98,
+     1.26
+    ],
+    "verdict": "(essai, pas de verdict : rien de net)"
+   },
+   "contresJournal": {
+    "pilote": 29.78,
+    "temoin": 22.62,
+    "difference": 7.16,
+    "ic99": [
+     3.07,
+     11.95
+    ],
+    "verdict": "(essai, pas de verdict : A BOUGE)"
+   },
+   "palier": {
+    "pilote": 7.5,
+    "temoin": 6.17,
+    "difference": 1.33,
+    "ic99": [
+     -2,
+     5
+    ],
+    "verdict": "(essai, pas de verdict : ne compte pas)"
+   },
+   "main": {
+    "journal": {
+     "pilote": {
+      "coupsParMinSol": 104.39,
+      "dureeMed": 0.15,
+      "ecartMed": 0.22,
+      "contres": 29.78
+     },
+     "temoin": {
+      "coupsParMinSol": 117.15,
+      "dureeMed": 0.13,
+      "ecartMed": 0.18,
+      "contres": 22.62
+     }
+    },
+    "lu": {
+     "pilote": {
+      "coupsParMinSol": 87.96,
+      "dureeMed": 0.24,
+      "ecartMed": 0.19,
+      "contres": 32.78
+     },
+     "temoin": {
+      "coupsParMinSol": 89.39,
+      "dureeMed": 0.25,
+      "ecartMed": 0.18,
+      "contres": 26.59
+     },
+     "sacha": {
+      "contres": 57.2,
+      "dureeMed": 0.228,
+      "coupsParMinSol": 93.53,
+      "ecartMed": 0.21
+     }
+    }
+   }
+  },
+  "copie-30": {
+   "graines": 6,
+   "complet": false,
+   "travers": {
+    "pilote": 8.85,
+    "temoin": 9.72,
+    "difference": -0.87,
+    "ic99": [
+     -4.84,
+     1.2
+    ],
+    "verdict": "(essai, pas de verdict : rien de net)"
+   },
+   "contresJournal": {
+    "pilote": 33.48,
+    "temoin": 22.62,
+    "difference": 10.86,
+    "ic99": [
+     6.54,
+     14.29
+    ],
+    "verdict": "(essai, pas de verdict : A BOUGE)"
+   },
+   "palier": {
+    "pilote": 6.33,
+    "temoin": 6.17,
+    "difference": 0.17,
+    "ic99": [
+     -4.33,
+     4.83
+    ],
+    "verdict": "(essai, pas de verdict : ne compte pas)"
+   },
+   "main": {
+    "journal": {
+     "pilote": {
+      "coupsParMinSol": 112.41,
+      "dureeMed": 0.15,
+      "ecartMed": 0.22,
+      "contres": 33.48
+     },
+     "temoin": {
+      "coupsParMinSol": 117.15,
+      "dureeMed": 0.13,
+      "ecartMed": 0.18,
+      "contres": 22.62
+     }
+    },
+    "lu": {
+     "pilote": {
+      "coupsParMinSol": 88.79,
+      "dureeMed": 0.26,
+      "ecartMed": 0.19,
+      "contres": 40.92
+     },
+     "temoin": {
+      "coupsParMinSol": 89.39,
+      "dureeMed": 0.25,
+      "ecartMed": 0.18,
+      "contres": 26.59
+     },
+     "sacha": {
+      "contres": 57.2,
+      "dureeMed": 0.228,
+      "coupsParMinSol": 93.53,
+      "ecartMed": 0.21
+     }
+    }
+   }
+  }
+ }
+}
