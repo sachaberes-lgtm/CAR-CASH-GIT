@@ -1,12 +1,12 @@
-Generation 56, phase C, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
-EN MARCHE (pid 11256, signe de vie il y a 15 s, lance le 28/11 13:11)
-Debit : 357 courses/h (gen. 55 : 312 courses dont 312 jouees, 0 du cache, en 52 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 4.5 +- 0.2, palier 7.9, ecart E 0.85 (468 courses)
-Meneur   5becf863be53 : F 5.9 +- 0.5, palier 8.8, ecart E 0.72 (60 courses)
-Temoin   19e3767cc346 (c0025) : F 3.6 +- 0.2, palier 7.0, ecart E 0.83 (480 courses)
+Generation 57, phase C, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
+EN MARCHE (pid 11256, signe de vie il y a 14 s, lance le 28/11 13:11)
+Debit : 430 courses/h (gen. 56 : 312 courses dont 312 jouees, 0 du cache, en 44 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 4.5 +- 0.2, palier 7.9, ecart E 0.85 (480 courses)
+Meneur   e7f5f89a627a : F 5.9 +- 0.3, palier 8.7, ecart E 0.70 (120 courses)
+Temoin   19e3767cc346 (c0025) : F 3.7 +- 0.2, palier 7.0, ecart E 0.83 (492 courses)
 Coffre (29/11 20:02, gen. 54, 40 courses) : champion - temoin = palier +1.48, E -0.08, ecart classique -0.09
 Validation (gen. 54) : e7f5f89a contre f2eca54e : arrete au 3e regard, sur 48 graines (z -0.10 sous 0.50)
-Gen. 55 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 56 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
-Mutations comptent-elles ? les mutations ne semblent pas compter : la selection trie surtout du hasard ; r 0.11, ta...
+Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.12, t...
