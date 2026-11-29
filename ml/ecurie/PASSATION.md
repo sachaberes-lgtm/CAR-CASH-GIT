@@ -20,7 +20,8 @@ encore tous les bots. Rien n'a changé dans le jeu.
   sens, pas net). Niveau 5 au repère de 0,4, contre 3. La sélection va donc dans la direction voulue.
 - **L'expert « prudent »** (`etude/niveaux-par-palier/expert-prudent/`, `78c8e7f32`) : trois réglages ensemble sur le pilote machine. 0,81 mort par minute au
   palier 30 contre 1,67 (« candidat », p = 0,03) et 0,38 au palier 22. Il ne meurt presque plus que dans la grotte (10 sur 10) et le canyon (4 sur 4) ;
-  il roule avec la nitro 13 % du temps.
+  il roule avec la nitro 13 % du temps. **Confirmation sur 32 graines neuves (08:36) : NON CONFIRMÉ** (1,24 contre 1,68 mort par minute, rapport 0,74,
+  p = 0,14) : ne pas le présenter comme un acquis.
 - Ces deux mesures ne sont pas dans le chapitre `2026-11-29_nuit.md` (écrit avant) : à y ajouter au prochain chapitre.
 - La liste « Ce qui n'est pas commité » plus bas est périmée.
 

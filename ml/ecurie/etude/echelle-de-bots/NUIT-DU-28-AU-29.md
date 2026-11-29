@@ -29,7 +29,8 @@ avoir l'air robot » alors que « les autre doivent avoir l'air humain ».
 8. **Ajouté à 8 h 10, deux mesures de plus.** Le champion que la sélection du Ryzen a sacré avant sa coupure est d'un niveau plus haut que
    c0025 : 0,54 mort par minute contre 0,87 aux paliers 5 à 11, niveau 5 au lieu de 3 (p = 0,02 pour un seuil de 0,01 : le bon sens, pas encore
    net). Et les trois réglages prudents de l'expert, mis ensemble, divisent par deux son rythme au palier 30 (0,81 contre 1,67 ; « candidat ») :
-   ce pilote ne meurt presque plus que dans la grotte et le canyon.
+   ce pilote ne meurt presque plus que dans la grotte et le canyon. **Ajouté à 08:36 : sa confirmation sur 32 graines neuves dit « non
+   confirmé »** (1,24 contre 1,68, rapport 0,74, p = 0,14) : le premier essai était flatté ; au mieux un quart de morts en moins, non établi.
 
 ## 1. Les instruments, et ce qui les contrôle
 
@@ -82,7 +83,8 @@ voulu), pas dans une main plus rapide.
 
 - **Trois réglages ensemble** (`../niveaux-par-palier/expert-prudent/LISEZ-MOI.md`, 32 épreuves) : 0,81 mort par minute au palier 30 (« candidat »,
   p = 0,03) et 0,38 au palier 22. Au palier 30 ce pilote traverse en vie la ville 8 fois sur 8, l'espace 7 sur 7, les nuages 6 sur 6, jade 7 sur
-  9 ; il meurt 10 fois sur 10 dans la grotte et 4 fois sur 4 dans le canyon. Il roule avec la nitro 13 % du temps.
+  9 ; il meurt 10 fois sur 10 dans la grotte et 4 fois sur 4 dans le canyon. Il roule avec la nitro 13 % du temps. **Non confirmé sur 32
+  graines neuves** (1,24 mort par minute contre 1,68 pour le pilote machine, p = 0,14 pour un seuil de 0,05).
 
 **Ce que j'en conclus** : l'expert ne viendra pas d'un réglage de plus. Il faut d'abord savoir si la mine, le canyon et la ville se franchissent
 à la vitesse du palier 30, et comment. Sur le papier le S de la mine se tient (rayon 253 à 278 m, la voiture tient 172 à 198 m) ; en pratique

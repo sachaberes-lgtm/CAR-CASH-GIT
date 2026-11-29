@@ -3,6 +3,14 @@
 Écrit par la session principale. Aucun jeton. La règle et les paris étaient rangés dans git avant la première épreuve (`prediction.md`, commit
 `f5cbdcb3c`, 6 h 54).
 
+> **08:36 : la confirmation sur 32 graines neuves dit « NON CONFIRMÉ »** (règle écrite avant, `prediction-confirmation.md`, un seul test). Le pilote
+> machine y meurt 1,68 fois par minute (29 morts en 17,3 minutes : le même rythme que sur les 16 premières graines, 1,67), le pilote `prudent`
+> **1,24** (32 morts en 25,9 minutes) : rapport 0,74, p = 0,14 pour un seuil de 0,05 ; il tient plus longtemps sur 14 graines sur 29 seulement.
+> Le premier essai (rapport 0,48) était donc flatté par ses 16 graines. **Ce qui suit se lit avec cette réserve : `prudent` va peut-être dans le
+> bon sens (un quart de morts en moins), ce n'est pas établi, et il ne divise pas le rythme par deux.** Mon pari : le rapport entre 0,5 et 0,8,
+> tenu ; « confirmé à deux chances sur trois », perdu. Trois épreuves du pilote machine sur 32 n'ont pas eu d'horloge (mortes avant le premier
+> portail), aucune pour `prudent`. Commande : `node ml/ecurie/etude/niveaux-par-palier/expert-prudent/confirmer.js` (`confirmation.json`).
+
 ## En une minute
 
 - **Le pilote** : le pilote machine (le cerveau de c0025, la main sans délai) avec les trois réglages qui allaient dans le bon sens un par un :
