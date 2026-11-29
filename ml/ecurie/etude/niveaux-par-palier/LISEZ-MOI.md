@@ -26,6 +26,8 @@ banc des gènes), seul.
 - **Essai court** (5 épreuves par palier) : vie moyenne après l'horloge 55 s au palier 5, 21 s au palier 13, 20 s au palier 30.
 - **Sacha** meurt environ 0,1 à 0,4 fois par minute aux paliers 1 à 12, et 0,7 à 0,85 fois par minute aux paliers 13 à 20.
 - **Le lot complet est prêt, non lancé** (192 courses : 12 paliers × 16 graines).
+- **Mise à jour du 29/11 : les deux lots sont joués, lire le § 9.** En bref : le témoin haut passe aux quatre paliers ; c0025 ne meurt « presque
+  pas » qu'aux paliers 1 et 3 ; le pilote « machine » tient le rythme de Sacha jusqu'au palier 16 et meurt 1,67 fois par minute au palier 30.
 
 ## 1. L'instrument corrigé, en mots simples
 
@@ -223,3 +225,87 @@ avec les autres travaux du Xeon en même temps). Aux paliers 1 et 3 des courses 
 20. Sacha : 16 parties, 49,05 minutes, 18 morts dont 2 rattrapées par une seconde chance.
 21. Sacha, morts par minute : 0,09 (1-3), 0,37 (4-6), 0,25 (7-9), 0,19 (10-12), 0,75 (13-15), 0,85 (16-20), 0,67 (21-30) ; parties par tranche 16, 15, 11, 9, 8, 5, 2.
 22. Coût : 0,4 à 1 s de calcul par seconde de jeu ; 26 à 177 s par course ; lot estimé à 3 à 5 heures.
+
+## 9. Note de la session principale (29/11/2026, 2 h) : les deux lots sont joués
+
+Écrit par la session principale, après la fin des lots lancés le 28/11 à 22 h 45. Aucun jeton. Les sections 1 à 8 restent telles que l'auteur
+et le relecteur les ont laissées.
+
+### 9.1 Ce qui a été joué
+
+- **c0025** (le champion, main « clavier ») : 12 paliers × 16 graines, plus le palier 10 de l'auteur (12 graines). Sur 16 graines, 5 ne donnent
+  pas d'épreuve (la caisse meurt avant le premier portail, là où le palier est imposé) : **11 épreuves par palier**. `tableau.txt`.
+- **Le pilote « machine »** (le même cerveau, la main sans délai) aux paliers 16, 22, 26 et 30 : 64 épreuves, toutes valides. La règle et les
+  paris étaient écrits avant (`prediction-machine.md`). `machine/tableau.txt`, `temoin-haut.js`.
+- À côté : le rythme des morts des deux pilotes dans leurs **courses naturelles** (48 courses chacun, essai du handicap,
+  `../echelle-de-bots/main-decomposee/vie-par-palier.js`) et celui de **Sacha** (16 parties, § 4).
+
+### 9.2 Le tableau (`niveaux.js`) : morts par minute, entre parenthèses l'intervalle à 95 %
+
+| palier | c0025 à l'épreuve | c0025 au naturel | machine à l'épreuve | machine au naturel | Sacha |
+|---|---|---|---|---|---|
+| 1 | 0,35 (0,16-0,67) | 0,27 (0,12-0,51) | | 0,09 (0,02-0,27) | 0,09 (0-0,48) |
+| 3 | 0,18 (0,07-0,37) | 0,27 | | 0,09 | 0,09 |
+| 5 | 0,85 (0,42-1,51) | 0,50 (0,30-0,79) | | 0,03 (0-0,15) | 0,37 (0,10-0,95) |
+| 7 | 0,73 (0,37-1,31) | 0,45 (0,19-0,89) | | 0,07 (0,01-0,25) | 0,25 (0,03-0,91) |
+| 9 | 1,12 (0,56-2,01) | 0,45 | | 0,07 | 0,25 |
+| 10 | 0,96 (0,41-1,89) | 1,05 (0,50-1,93) | | 0,24 (0,09-0,51) | 0,19 (0-1,03) |
+| 11 | 0,86 (0,43-1,54) | 1,05 | | 0,24 | 0,19 |
+| 13 | 1,67 (0,83-2,99) | 4,8 (1,92-9,9) | | 0,32 (0,14-0,63) | 0,75 (0,20-1,91) |
+| 16 | 2,14 (1,07-3,84) | 3,45 (0,39-12,5) | **0,30** (0,16-0,52) | 0,35 (0,17-0,64) | 0,85 (0,17-2,47) |
+| 19 | 4,22 (1,93-8) | 3,45 | | 0,35 | 0,85 |
+| 22 | 5,26 (2,11-10,8) | (n'y arrive pas) | **0,71** (0,40-1,18) | 0,98 (0,62-1,48) | 0,67 (0,14-1,97) |
+| 26 | 2,56 (1,03-5,28) | | **0,80** (0,46-1,30) | 1,00 (0,50-1,79) | 0,67 |
+| 30 | 2,39 (1,15-4,39) | | **1,67** (0,95-2,71) | 1,66 (1,04-2,52) | 0,67 |
+
+« Au naturel » se lit par tranche de paliers (1-3, 4-6, 7-9, 10-12, 13-15, 16-20, 21-25, 26-29, 30) ; Sacha par 1-3, 4-6, 7-9, 10-12, 13-15,
+16-20 et 21-30. c0025 au naturel n'a que 1,5 minute aux paliers 13-15 et 0,6 minute aux paliers 16-20.
+
+### 9.3 Ce qu'on peut dire
+
+1. **Le témoin haut passe aux quatre paliers.** Rapport épreuve / naturel du pilote machine : 0,87 au palier 16, 0,72 au 22, 0,80 au 26, 1,00 au
+   30 ; la règle demandait entre 0,4 et 2,5 avec au moins 6 épreuves (il y en a 16). L'épreuve à palier imposé mesure donc bien le rythme des
+   morts à un palier haut, pour ce pilote. Aucune de ses 64 épreuves n'est morte pendant la montée en vitesse.
+2. **c0025 ne meurt « presque pas » qu'aux paliers 1 et 3.** Avec le repère « 0,4 mort par minute au plus » (le haut de ce que fait Sacha aux
+   paliers 1 à 12 ; **repère choisi après avoir vu les chiffres, à fixer par Sacha**), c0025 passe au palier 3 (0,18), de justesse au palier 1
+   (0,35, la borne haute dépasse), et ne passe plus à partir du palier 5 : 0,7 à 1,1 mort par minute aux paliers 5 à 11, soit deux à quatre fois
+   le rythme de Sacha ; 1,7 à 2,1 aux paliers 13 et 16 ; 4 à 5 aux paliers 19 et 22. **Par cette lecture, c0025 est un bot de niveau 3.**
+   *Ceci corrige ce que la session principale avait écrit le 28/11 au soir sur un compte provisoire (« aussi rarement que Sacha jusqu'au
+   palier 9 ») : le compte final au naturel donne déjà 0,50 et 0,45 aux paliers 4 à 9, et l'épreuve 0,73 à 1,12.*
+3. **Le pilote machine tient le rythme de Sacha jusqu'au palier 16** (0,30 à l'épreuve ; 0,24 à 0,35 au naturel aux paliers 10 à 20), plus au
+   palier 22 (0,71), et **ce n'est pas l'expert** : au palier 30 il meurt 1,67 fois par minute (36 s de vie moyenne, 16 morts en 9,6 minutes).
+   Sacha demande « ne meurt pas ou très rarement ».
+4. **Mes paris** (`prediction-machine.md` § 5) : les rythmes tombent dans la fourchette aux paliers 16, 22 et 30 ; au palier 26 la valeur brute
+   est 0,7999 pour une fourchette de 0,8 à 2 (non tenu, à la lettre). J'attendais 5 à 25 % puis 10 à 30 % d'épreuves mortes pendant la montée
+   aux paliers 26 et 30 : il n'y en a eu aucune (0 sur 16) : faux. Le pari d'ensemble (les quatre témoins passent, pas encore l'expert) est tenu.
+
+### 9.4 Ce qui reste incertain
+
+- **À bas palier, l'épreuve donne à c0025 un rythme plus haut que le naturel** : 0,85 contre 0,50 au palier 5, 0,73 et 1,12 contre 0,45 aux
+  paliers 7 et 9 (rapports 1,6 à 2,5 ; les intervalles se recouvrent). Aux paliers 10 et 11 les deux se rejoignent (0,96 et 0,86 contre 1,05).
+  Une explication possible, **non vérifiée** : au naturel, seules les courses qui ont survécu arrivent aux paliers 7 à 9 (21 courses sur 48), et
+  ce sont peut-être celles qui ont tiré les maps les plus faciles ; l'épreuve, elle, pose toutes les graines au palier voulu. Avec le pilote
+  machine, qui arrive presque toujours, les deux mesures s'accordent. Tant que ce n'est pas tranché, lire un rythme de c0025 à un facteur 2 près.
+- **Le doute du relecteur sur le palier 10** (« l'épreuve fait vivre environ deux fois trop longtemps », 62,6 s contre 32,1 s) : le bras
+  « naturel-10 » laisse le palier monter après le 10, vers des paliers où c0025 meurt bien plus vite (1,67 au palier 13) ; l'épreuve le tient
+  à 10. Comptés en morts par minute dans la tranche 10 à 12, les 48 courses naturelles donnent 1,05, et l'épreuve 0,96 au palier 10 et 0,86 au
+  palier 11. L'écart du relecteur serait donc un effet de définition, pas un défaut de l'instrument. C'est cohérent avec les chiffres, pas prouvé
+  (les intervalles vont de 0,4 à 1,9).
+- **Paliers 1 et 3** : l'angle mort signalé par le relecteur demeure (la caisse arrive au portail à un palier plus haut, on la redescend, elle
+  entre trop vite et rien ne le contrôle). Les deux lignes où c0025 passe sont justement celles-là : à relire avec ce défaut en tête.
+- **11 épreuves par palier** pour c0025 : chaque rythme est connu à un facteur 2 environ. Aux paliers 19 à 30, 1 à 4 épreuves sur 11 meurent
+  pendant la montée en vitesse (19 : 2 ; 22 : 4 ; 26 : 4 ; 30 : 1) et ne sont pas dans le rythme « après l'horloge ».
+- Un seul cerveau a été mesuré, avec deux mains. Rien ici ne dit ce que vaudrait un autre pilote.
+
+### 9.5 Ce que cela change pour la suite
+
+- La mesure d'un niveau existe et elle est contrôlée en haut : « morts par minute au palier N, palier tenu ».
+- Avec la main humaine, il n'y a aujourd'hui **aucun bot au-dessus du niveau 3** par cette lecture. Les niveaux 5 à 20 « réalistes » sont à construire.
+- Où ces pilotes meurent (`../echelle-de-bots/main-decomposee/morts-par-map.js`) : au palier 30, 19 des 22 morts naturelles du pilote machine sont
+  dans la grotte et le canyon. L'autopsie est dans `../murs-des-maps-fermees/`.
+
+### 9.6 Les commandes
+
+- `node ml/ecurie/etude/niveaux-par-palier/analyser.js` et `analyser.js --dossier machine` : les deux tableaux.
+- `node ml/ecurie/etude/niveaux-par-palier/temoin-haut.js` : la règle du témoin haut et les paris.
+- `node ml/ecurie/etude/niveaux-par-palier/niveaux.js` : le tableau du § 9.2 (`niveaux.json`).
