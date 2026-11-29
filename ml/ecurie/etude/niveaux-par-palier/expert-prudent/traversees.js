@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* ===== LES TRAVERSEES DE CHAQUE MAP PAR LES SIX PILOTES A MAIN MACHINE, A PALIER TENU (29/11/2026, session principale) =====
+/* ===== LES TRAVERSEES DE CHAQUE MAP PAR LE PILOTE « PRUDENT », A PALIER TENU (29/11/2026, session principale ; la recopie de ../expert-une-molette/traversees.js, pour ce seul pilote) =====
    Aucune course jouee. Une « visite » = le passage d'une epreuve sur une route (entre deux portails), apres l'horloge. Elle finit par une
    traversee (la caisse passe au portail suivant, vivante), par une mort, ou par la fin des 300 s. Pour chaque mort : ou sur la route (s en
    metres depuis le debut de la route, lu sur la derniere lecture avant la mort ; L = la longueur de la route) et depuis combien de temps la
@@ -7,7 +7,7 @@
    usage (depuis la racine du depot) : node ml/ecurie/etude/niveaux-par-palier/expert-une-molette/traversees.js   sortie : traversees.json */
 'use strict';
 const fs=require('fs'),path=require('path');
-const ICI=__dirname,NIV=path.join(ICI,'..'),NOMS=['machine'].concat(JSON.parse(fs.readFileSync(path.join(ICI,'variantes.json'),'utf8')).variantes.map(v=>v.nom));
+const ICI=__dirname,NIV=path.join(ICI,'..'),NOMS=[].concat(JSON.parse(fs.readFileSync(path.join(ICI,'variantes.json'),'utf8')).variantes.map(v=>v.nom));
 const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y),n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2;},r2=x=>x==null?null:+x.toFixed(2),out={};
 for(const N of [30,22,16]){
   const V={},morts=[];
@@ -26,7 +26,7 @@ for(const N of [30,22,16]){
           v:Math.round(et.vSol||0),vPalier:Math.round(et.vPalier||0)});}
       else clore('coupees');}}
   out[N]={parMap:V,morts};
-  console.log('\nPALIER '+N+' — les six pilotes ensemble');
+  console.log('\nPALIER '+N+' — le pilote prudent seul');
   console.log('map | visites | traversees en vie | mortes | coupees par la fin des 300 s | a la mort : metres depuis le debut de la route (mediane ; 1er et 3e quart) | part des morts dans les 3 premiers km');
   for(const c of Object.keys(V).sort((a,b)=>V[b].mortes-V[a].mortes)){const m=morts.filter(x=>x.carte===c).map(x=>x.s).sort((a,b)=>a-b),q=p=>m.length?m[Math.min(m.length-1,Math.floor(p*m.length))]:null;
     console.log([c,V[c].visites,V[c].traversees,V[c].mortes,V[c].coupees,m.length?med(m)+' ; '+q(.25)+' a '+q(.75):'-',m.length?m.filter(s=>s<3000).length+' sur '+m.length:'-'].join(' | '));}}

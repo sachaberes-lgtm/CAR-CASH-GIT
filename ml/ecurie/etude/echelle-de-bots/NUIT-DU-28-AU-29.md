@@ -26,6 +26,11 @@ avoir l'air robot » alors que « les autre doivent avoir l'air humain ».
 7. **Le juge reconnaît encore tous les bots**, le champion compris. Aucun « niveau réaliste » ne peut donc être validé aujourd'hui, quel que soit
    son palier.
 
+8. **Ajouté à 8 h 10, deux mesures de plus.** Le champion que la sélection du Ryzen a sacré avant sa coupure est d'un niveau plus haut que
+   c0025 : 0,54 mort par minute contre 0,87 aux paliers 5 à 11, niveau 5 au lieu de 3 (p = 0,02 pour un seuil de 0,01 : le bon sens, pas encore
+   net). Et les trois réglages prudents de l'expert, mis ensemble, divisent par deux son rythme au palier 30 (0,81 contre 1,67 ; « candidat ») :
+   ce pilote ne meurt presque plus que dans la grotte et le canyon.
+
 ## 1. Les instruments, et ce qui les contrôle
 
 | instrument | ce qu'il mesure | son contrôle | où |
@@ -54,6 +59,9 @@ Un doute reste sur l'épreuve à bas palier : elle donne à c0025 un rythme 1,6 
 - **Sur le Ryzen**, avant sa coupure (dernier envoi le 28/11 à 20 h, génération 23) : la sélection a sacré un champion qui fait 1,5 palier de
   plus que c0025 sur 40 courses jamais utilisées pour choisir (son « coffre »). C'est le sens voulu, à petits pas ; ce champion n'a passé
   aucune des mesures de cette nuit.
+- **Ce champion du Ryzen, refabriqué ici et mesuré à palier tenu** (`../niveaux-par-palier/champion-ryzen/LISEZ-MOI.md`, 96 épreuves, ajouté à
+  8 h 10) : 0,54 mort par minute contre 0,87 pour c0025 sur les paliers 5, 7, 9 et 11 ensemble (p = 0,021, « va dans le bon sens, sans être
+  net ») ; 0,31 au palier 5. Niveau 5 au repère de 0,4, contre 3. La phrase précédente est donc dépassée : il a maintenant passé cette mesure.
 
 **Ce que j'en conclus, et qui n'est pas mesuré** : Sacha tient les paliers 15 à 20 avec une vraie main ; il compense donc son propre délai. Le
 bot, lui, décide sur ce qu'il voit et sa main agit 0,2 seconde plus tard. La voie pour des niveaux réalistes plus hauts est dans le cerveau
@@ -71,6 +79,10 @@ voulu), pas dans une main plus rapide.
   3,6 s presque droites puis par une galerie étroite (16 m d'air de chaque côté) où la route fait trois virages en S. Les 17 passages regardés
   y quittent la route par le bord. Quatre pilotes qui corrigent le geste d'entrée arrivent mieux placés et meurent autant (2 à 5 passages sur
   16, contre 4 sur 16).
+
+- **Trois réglages ensemble** (`../niveaux-par-palier/expert-prudent/LISEZ-MOI.md`, 32 épreuves) : 0,81 mort par minute au palier 30 (« candidat »,
+  p = 0,03) et 0,38 au palier 22. Au palier 30 ce pilote traverse en vie la ville 8 fois sur 8, l'espace 7 sur 7, les nuages 6 sur 6, jade 7 sur
+  9 ; il meurt 10 fois sur 10 dans la grotte et 4 fois sur 4 dans le canyon. Il roule avec la nitro 13 % du temps.
 
 **Ce que j'en conclus** : l'expert ne viendra pas d'un réglage de plus. Il faut d'abord savoir si la mine, le canyon et la ville se franchissent
 à la vitesse du palier 30, et comment. Sur le papier le S de la mine se tient (rayon 253 à 278 m, la voiture tient 172 à 198 m) ; en pratique
