@@ -1,0 +1,3 @@
+impose-5    | lancees 16 | sans epreuve 2 | epreuves 14 | mortes en montee 0/14 (0 %, 0-22 %) | tenue : 14 courses, 12 morts, vie 122.6 s (70.2-237.3), 0.49 morts/min (0.25-0.85), mediane 45.3 s | causes {"vide":5,"tour":4,"air":3}
+impose-7    | lancees 16 | sans epreuve 2 | epreuves 14 | mortes en montee 0/14 (0 %, 0-22 %) | tenue : 14 courses, 14 morts, vie 79.9 s (47.6-146.2), 0.75 morts/min (0.41-1.26), mediane 62.9 s | causes {"tour":3,"air":5,"pic":1,"paroi":2,"vide":1,"roche":2}
+TEMOIN PETIT SAUT (palier 7) : 79.9 s (14 courses) -> passe

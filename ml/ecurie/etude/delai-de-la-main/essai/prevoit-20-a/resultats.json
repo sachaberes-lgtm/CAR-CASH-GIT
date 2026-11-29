@@ -1,0 +1,177 @@
+{
+ "source": "courses.jsonl",
+ "courses": 32,
+ "bras": {
+  "impose-5": {
+   "lancees": 16,
+   "deduites": 0,
+   "mortesAvantLePortail": 5,
+   "epreuves": 11,
+   "invalides": [],
+   "mortesPendantLaMontee": {
+    "n": 0,
+    "dont_transition": 0,
+    "part": 0,
+    "bas": 0,
+    "haut": 0.26
+   },
+   "montee_s": {
+    "mediane": 0,
+    "finies": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.2,
+     0.23,
+     0,
+     0,
+     0,
+     1.1
+    ],
+    "mortes": []
+   },
+   "vSeuil": 84.1,
+   "routeBatieAuPalier": [
+    5
+   ],
+   "palierRelu": {
+    "min": 5,
+    "max": 5,
+    "remisesDuPalier": 0
+   },
+   "tenue": {
+    "courses": 11,
+    "morts": 10,
+    "tempsTotal_s": 1463.5,
+    "vieMoyenne_s": {
+     "moyenne": 146.4,
+     "bas": 79.6,
+     "haut": 305.2
+    },
+    "mortsParMinute": {
+     "parMin": 0.41,
+     "bas": 0.2,
+     "haut": 0.75
+    },
+    "mediane_s": 136.7,
+    "vivantesA300s": 1,
+    "coupeesAvant300s": 0,
+    "temps": [
+     205.88,
+     60.86,
+     215.53,
+     38.8,
+     207.17,
+     300,
+     61.57,
+     136.71,
+     165.65,
+     44.22,
+     27.15
+    ],
+    "causes": {
+     "paroi": 3,
+     "roche": 4,
+     "air": 1,
+     "pic": 1,
+     "tour": 1
+    }
+   },
+   "calcul_s": {
+    "total": 1454,
+    "mediane": 76.5
+   }
+  },
+  "impose-7": {
+   "lancees": 16,
+   "deduites": 5,
+   "mortesAvantLePortail": 5,
+   "epreuves": 11,
+   "invalides": [],
+   "mortesPendantLaMontee": {
+    "n": 0,
+    "dont_transition": 0,
+    "part": 0,
+    "bas": 0,
+    "haut": 0.26
+   },
+   "montee_s": {
+    "mediane": 0,
+    "finies": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.58,
+     0.63,
+     0,
+     0,
+     0,
+     1.35
+    ],
+    "mortes": []
+   },
+   "vSeuil": 94.2,
+   "routeBatieAuPalier": [
+    7
+   ],
+   "palierRelu": {
+    "min": 7,
+    "max": 7,
+    "remisesDuPalier": 0
+   },
+   "tenue": {
+    "courses": 11,
+    "morts": 11,
+    "tempsTotal_s": 1133.2,
+    "vieMoyenne_s": {
+     "moyenne": 103,
+     "bas": 57.6,
+     "haut": 206.4
+    },
+    "mortsParMinute": {
+     "parMin": 0.58,
+     "bas": 0.29,
+     "haut": 1.04
+    },
+    "mediane_s": 91.6,
+    "vivantesA300s": 0,
+    "coupeesAvant300s": 0,
+    "temps": [
+     91.63,
+     249.66,
+     67.1,
+     114.9,
+     223.2,
+     8.1,
+     197.7,
+     132.51,
+     38.15,
+     4.98,
+     5.28
+    ],
+    "causes": {
+     "tour": 3,
+     "roche": 5,
+     "vide": 1,
+     "pic": 2
+    }
+   },
+   "calcul_s": {
+    "total": 1039,
+    "mediane": 93
+   }
+  }
+ },
+ "temoins": {
+  "petitSaut": {
+   "regle": "passe si la vie au palier 7 impose est entre 26 et 162 s (reference naturelle 65 s, banc), au moins 6 courses",
+   "courses": 11,
+   "vie_s": 103,
+   "verdict": "passe"
+  }
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "source": "courses.jsonl",
+ "courses": 32,
+ "bras": {
+  "impose-9": {
+   "lancees": 16,
+   "deduites": 0,
+   "mortesAvantLePortail": 5,
+   "epreuves": 11,
+   "invalides": [],
+   "mortesPendantLaMontee": {
+    "n": 0,
+    "dont_transition": 0,
+    "part": 0,
+    "bas": 0,
+    "haut": 0.26
+   },
+   "montee_s": {
+    "mediane": 0,
+    "finies": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1.22,
+     1.23,
+     0,
+     0,
+     0,
+     1.85
+    ],
+    "mortes": []
+   },
+   "vSeuil": 112.8,
+   "routeBatieAuPalier": [
+    9
+   ],
+   "palierRelu": {
+    "min": 9,
+    "max": 9,
+    "remisesDuPalier": 0
+   },
+   "tenue": {
+    "courses": 11,
+    "morts": 11,
+    "tempsTotal_s": 496.4,
+    "vieMoyenne_s": {
+     "moyenne": 45.1,
+     "bas": 25.2,
+     "haut": 90.4
+    },
+    "mortsParMinute": {
+     "parMin": 1.33,
+     "bas": 0.66,
+     "haut": 2.38
+    },
+    "mediane_s": 40.3,
+    "vivantesA300s": 0,
+    "coupeesAvant300s": 0,
+    "temps": [
+     115.85,
+     66.12,
+     41.07,
+     57.13,
+     15.3,
+     40.32,
+     37.65,
+     20.36,
+     6.63,
+     6.47,
+     89.48
+    ],
+    "causes": {
+     "tour": 3,
+     "paroi": 1,
+     "air": 5,
+     "vide": 1,
+     "roche": 1
+    }
+   },
+   "calcul_s": {
+    "total": 888,
+    "mediane": 54.5
+   }
+  },
+  "impose-11": {
+   "lancees": 16,
+   "deduites": 5,
+   "mortesAvantLePortail": 5,
+   "epreuves": 11,
+   "invalides": [],
+   "mortesPendantLaMontee": {
+    "n": 0,
+    "dont_transition": 0,
+    "part": 0,
+    "bas": 0,
+    "haut": 0.26
+   },
+   "montee_s": {
+    "mediane": 0,
+    "finies": [
+     0,
+     0,
+     0,
+     0,
+     0.57,
+     1.6,
+     1.68,
+     0,
+     0,
+     0.54,
+     2.17
+    ],
+    "mortes": []
+   },
+   "vSeuil": 134.3,
+   "routeBatieAuPalier": [
+    11
+   ],
+   "palierRelu": {
+    "min": 11,
+    "max": 11,
+    "remisesDuPalier": 0
+   },
+   "tenue": {
+    "courses": 11,
+    "morts": 11,
+    "tempsTotal_s": 692.5,
+    "vieMoyenne_s": {
+     "moyenne": 63,
+     "bas": 35.2,
+     "haut": 126.1
+    },
+    "mortsParMinute": {
+     "parMin": 0.95,
+     "bas": 0.48,
+     "haut": 1.71
+    },
+    "mediane_s": 40.8,
+    "vivantesA300s": 0,
+    "coupeesAvant300s": 0,
+    "temps": [
+     104.4,
+     6.05,
+     185.25,
+     125.67,
+     40.8,
+     10.4,
+     70,
+     114.4,
+     10.43,
+     20.36,
+     4.75
+    ],
+    "causes": {
+     "tour": 4,
+     "vide": 3,
+     "air": 1,
+     "roche": 3
+    }
+   },
+   "calcul_s": {
+    "total": 865,
+    "mediane": 74
+   }
+  }
+ },
+ "temoins": {}
+}

@@ -1,0 +1,2 @@
+impose-9    | lancees 16 | sans epreuve 5 | epreuves 11 | mortes en montee 0/11 (0 %, 0-26 %) | tenue : 11 courses, 11 morts, vie 45.1 s (25.2-90.4), 1.33 morts/min (0.66-2.38), mediane 40.3 s | causes {"tour":3,"paroi":1,"air":5,"vide":1,"roche":1}
+impose-11   | lancees 16 | sans epreuve 5 | epreuves 11 | mortes en montee 0/11 (0 %, 0-26 %) | tenue : 11 courses, 11 morts, vie 63 s (35.2-126.1), 0.95 morts/min (0.48-1.71), mediane 40.8 s | causes {"tour":4,"vide":3,"air":1,"roche":3}

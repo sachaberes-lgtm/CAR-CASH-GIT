@@ -1,0 +1,33 @@
+pilote       | angle median | sorties > 0,35 | volant vers la route a la sortie | mortelles par angle : <0,10 | 0,10-0,20 | 0,20-0,35 | >0,35
+sacha        | 0.413 | 61 % | 36 % | 1/6 = 16.7 % | 0/25 = 0.0 % | 3/50 = 6.0 % | 6/137 = 4.4 %
+main-lente   | 0.485 | 66 % | 62 % | 0/7 = 0.0 % | 1/15 = 6.7 % | 2/41 = 4.9 % | 22/142 = 15.5 %
+temoin       | 0.468 | 69 % | 56 % | 0/7 = 0.0 % | 1/31 = 3.2 % | 3/85 = 3.5 % | 36/306 = 11.8 %
+reaction-50  | 0.454 | 65 % | 52 % | 1/9 = 11.1 % | 2/53 = 3.8 % | 2/149 = 1.3 % | 33/426 = 7.7 %
+reaction-0   | 0.442 | 64 % | 53 % | 0/10 = 0.0 % | 2/63 = 3.2 % | 3/162 = 1.9 % | 37/445 = 8.3 %
+sans-coups   | 0.496 | 65 % | 40 % | 0/6 = 0.0 % | 2/27 = 7.4 % | 10/70 = 14.3 % | 27/223 = 12.1 %
+machine      | 0.437 | 62 % | 15 % | 0/6 = 0.0 % | 1/25 = 4.0 % | 1/54 = 1.9 % | 9/145 = 6.2 %
+par map (mortelles / sorties) :
+sacha        canyon 2/15 = 13.3 % ; espace 1/56 = 1.8 % ; grotte 2/42 = 4.8 % ; jade 3/42 = 7.1 % ; nuages 1/30 = 3.3 % ; ville 1/38 = 2.6 %
+main-lente   canyon 4/13 = 30.8 % ; espace 1/48 = 2.1 % ; grotte 7/52 = 13.5 % ; jade 2/44 = 4.5 % ; nuages 2/20 = 10.0 % ; ville 10/39 = 25.6 %
+temoin       canyon 7/26 = 26.9 % ; espace 4/109 = 3.7 % ; grotte 13/77 = 16.9 % ; jade 3/101 = 3.0 % ; nuages 4/35 = 11.4 % ; ville 12/97 = 12.4 %
+reaction-50  canyon 6/35 = 17.1 % ; espace 3/160 = 1.9 % ; grotte 12/113 = 10.6 % ; jade 10/130 = 7.7 % ; nuages 1/115 = 0.9 % ; ville 6/98 = 6.1 %
+reaction-0   canyon 12/63 = 19.0 % ; espace 1/130 = 0.8 % ; grotte 18/179 = 10.1 % ; jade 3/133 = 2.3 % ; nuages 0/109 = 0.0 % ; ville 9/80 = 11.3 %
+sans-coups   canyon 5/12 = 41.7 % ; espace 3/50 = 6.0 % ; grotte 10/42 = 23.8 % ; jade 5/57 = 8.8 % ; nuages 5/104 = 4.8 % ; ville 15/79 = 19.0 %
+machine      canyon 2/9 = 22.2 % ; espace 2/40 = 5.0 % ; grotte 1/31 = 3.2 % ; jade 0/23 = 0.0 % ; nuages 1/69 = 1.4 % ; ville 6/62 = 9.7 %
+en vol apres la sortie : volant vers la route (mediane de la part du vol) | duree mediane (s), survivantes / mortelles
+sacha        | vers la route 0.17 / 0.19 | duree 2.08 / 0.55 | v/croisiere 1.51 / 1.55
+main-lente   | vers la route 0.4 / 0.36 | duree 2.35 / 3.91 | v/croisiere 1.34 / 1.36
+temoin       | vers la route 0.45 / 0.42 | duree 2.02 / 0.95 | v/croisiere 1.32 / 1.28
+reaction-50  | vers la route 0.44 / 0.5 | duree 1.63 / 0.63 | v/croisiere 1.34 / 1.39
+reaction-0   | vers la route 0.38 / 0.5 | duree 1.58 / 0.34 | v/croisiere 1.33 / 1.33
+sans-coups   | vers la route 0.46 / 0.38 | duree 2.35 / 0.89 | v/croisiere 1.42 / 1.42
+machine      | vers la route 0.39 / 0.4 | duree 1.95 / 0.91 | v/croisiere 1.55 / 1.56
+part mortelle de Sacha reponderee sur les maps du temoin : 4.5 % (445 sorties du temoin)
+part mortelle : volant vers la route / neutre / vers le vide | exterieur / interieur du virage | sous une dalle | maps fermees / ouvertes
+sacha        | 3/80 = 3.8 % / 4/99 = 4.0 % / 3/44 = 6.8 % | 2/63 = 3.2 % / 4/80 = 5.0 % | 5/22 = 22.7 % | 5/95 = 5.3 % / 5/128 = 3.9 %
+main-lente   | 18/133 = 13.5 % / 3/28 = 10.7 % / 5/55 = 9.1 % | 4/64 = 6.3 % / 11/78 = 14.1 % | 5/67 = 7.5 % | 21/104 = 20.2 % / 5/112 = 4.5 %
+temoin       | 19/248 = 7.7 % / 8/78 = 10.3 % / 16/119 = 13.4 % | 15/119 = 12.6 % / 19/193 = 9.8 % | 16/131 = 12.2 % | 32/200 = 16.0 % / 11/245 = 4.5 %
+reaction-50  | 24/336 = 7.1 % / 4/118 = 3.4 % / 10/197 = 5.1 % | 7/216 = 3.2 % / 18/205 = 8.8 % | 7/160 = 4.4 % | 24/246 = 9.8 % / 14/405 = 3.5 %
+reaction-0   | 16/369 = 4.3 % / 10/132 = 7.6 % / 17/193 = 8.8 % | 9/203 = 4.4 % / 17/257 = 6.6 % | 12/152 = 7.9 % | 39/322 = 12.1 % / 4/372 = 1.1 %
+sans-coups   | 14/137 = 10.2 % / 6/49 = 12.2 % / 23/158 = 14.6 % | 12/112 = 10.7 % / 20/135 = 14.8 % | 14/101 = 13.9 % | 30/133 = 22.6 % / 13/211 = 6.2 %
+machine      | 2/35 = 5.7 % / 2/43 = 4.7 % / 8/156 = 5.1 % | 4/94 = 4.3 % / 5/59 = 8.5 % | 0/17 = 0.0 % | 9/102 = 8.8 % / 3/132 = 2.3 %
