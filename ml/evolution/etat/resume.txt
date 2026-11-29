@@ -1,12 +1,12 @@
-Generation 53, phase C, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
-EN MARCHE (pid 11256, signe de vie il y a 17 s, lance le 28/11 13:11)
-Debit : 411 courses/h (gen. 52 : 312 courses dont 312 jouees, 0 du cache, en 46 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 4.6 +- 0.2, palier 8.0, ecart E 0.86 (432 courses)
-Meneur   e7f5f89a627a : F 5.9 +- 0.4, palier 8.8, ecart E 0.71 (72 courses)
-Temoin   19e3767cc346 (c0025) : F 3.7 +- 0.2, palier 7.0, ecart E 0.83 (444 courses)
+Generation 54, phase C, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
+EN MARCHE (pid 11256, signe de vie il y a 15 s, lance le 28/11 13:11)
+Debit : 533 courses/h (gen. 53 : 312 courses dont 312 jouees, 0 du cache, en 35 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 4.5 +- 0.2, palier 7.9, ecart E 0.86 (444 courses)
+Meneur   010ada01ea15 : F 5.9 +- 0.5, palier 8.5, ecart E 0.64 (48 courses)
+Temoin   19e3767cc346 (c0025) : F 3.6 +- 0.2, palier 6.9, ecart E 0.83 (456 courses)
 Coffre (28/11 19:42, gen. 23, 40 courses) : champion - temoin = palier +1.48, E -0.08, ecart classique -0.09
 Validation (gen. 49) : 57d70612 contre f2eca54e : pas sacre au plafond (7e regard, 96 graines) (dF +0.95 +- 0.60)
-Gen. 52 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 53 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
-Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.12, t...
+Mutations comptent-elles ? les mutations ne semblent pas compter : la selection trie surtout du hasard ; r 0.11, ta...
