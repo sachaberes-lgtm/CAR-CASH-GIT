@@ -3,6 +3,29 @@
 Écrit par un agent sans écran lancé par la session principale, à partir de 23 h 59 le 29/11 (heure lue à l'horloge du Xeon). Rien n'a changé
 dans le jeu ; tout est dans ce dossier. Aucun commit. **Version finale de 00 h 18 : les trois questions sont faites ; le verdict de la règle attend les 48 graines.**
 
+## L'épreuve à palier imposé : rien de net sur le niveau (30/11, 2 h 27, session principale)
+
+256 épreuves jouées sur le Xeon de 1 h 09 à 2 h 26, sans jeton : le témoin et `copie-15`, paliers 5, 7, 9 et 11, 32 graines neuves chacun
+(`epreuve/`). La règle était rangée dans git avant la première épreuve (`epreuve/prediction-epreuve.md`, commit `82cade3bc`) ; le juge
+(`epreuve/juger-epreuve.js` → `epreuve/verdict-epreuve.json`) redonne 44 morts en 50,6 minutes sur les épreuves déjà connues de c0025.
+
+| pilote | épreuves lancées | arrivées au palier, horloge lancée | morts | minutes roulées | morts par minute | en vie à 300 s |
+|---|---|---|---|---|---|---|
+| témoin | 128 | 84 | 81 | 112,8 | 0,72 | 3 |
+| `copie-15` | 128 | 92 | 86 | 137,0 | 0,63 | 6 |
+
+- **Verdict écrit d'avance : « rien de net ».** Rapport des rythmes 0,87, p = 0,21 (un côté). `copie-15` tient plus longtemps sur 37 épreuves,
+  moins longtemps sur 31. Par palier : 0,36 contre 0,47 au palier 5 ; 0,69 contre 0,61 au palier 7 ; 0,70 contre 0,91 au palier 9 ; 1,07 contre
+  1,38 au palier 11.
+- **Ce que cela veut dire.** La règle réduit bien la glissade (48 graines, plus bas), mais moins glisser ne fait pas mourir nettement moins : au
+  mieux 13 % de morts en moins, que cette épreuve ne peut pas distinguer du hasard (elle ne voit bien qu'un écart de 25 % ou plus). Le « palier
+  8,4 contre 6,9 » des courses naturelles n'est donc pas confirmé comme un niveau de plus.
+- **Mes paris** : rapport 0,85 parié, 0,87 mesuré ; « rien de net » à 55 % : tenu. Le rythme du témoin sur ces graines neuves : entre 0,75 et 1,0
+  parié, 0,72 mesuré : perdu de peu (0,87 sur les 16 premières graines : le rythme change avec les graines, les deux pilotes se comparent donc
+  toujours sur les mêmes).
+- **Ce qu'on garde** : `copie-15` est un pilote qui glisse un tiers de moins, à main égale, et qui ne fait pas moins bien que le témoin. Il n'est
+  pas un bot « d'un niveau de plus ».
+
 ## Le verdict sur 48 graines : la règle réduit le travers (30/11, 1 h 07, session principale)
 
 84 courses jouées sur le Xeon de 0 h 21 à 1 h 02, sans jeton, aucune en échec (`journal-48.log`, `courses-48.jsonl`) ; le contrôle du lanceur :

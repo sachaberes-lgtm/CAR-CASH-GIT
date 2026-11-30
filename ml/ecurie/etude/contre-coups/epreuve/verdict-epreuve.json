@@ -1,33 +1,75 @@
 {
  "temoin": {
-  "lancees": 0,
-  "avecHorloge": 0,
+  "lancees": 95,
+  "avecHorloge": 84,
   "mortesEnMontee": 0,
-  "sansEpreuve": 0,
-  "morts": 0,
-  "secondes": 0,
-  "vivantesA300s": 0,
-  "parPalier": {},
-  "minutes": 0,
-  "parMin": null
+  "sansEpreuve": 11,
+  "morts": 81,
+  "secondes": 6765.840000000002,
+  "vivantesA300s": 3,
+  "parPalier": {
+   "5": {
+    "morts": 20,
+    "minutes": 42.88,
+    "parMin": 0.47
+   },
+   "7": {
+    "morts": 20,
+    "minutes": 32.64,
+    "parMin": 0.61
+   },
+   "9": {
+    "morts": 20,
+    "minutes": 22.07,
+    "parMin": 0.91
+   },
+   "11": {
+    "morts": 21,
+    "minutes": 15.17,
+    "parMin": 1.38
+   }
+  },
+  "minutes": 112.76,
+  "parMin": 0.72
  },
  "copie15": {
-  "lancees": 0,
-  "avecHorloge": 0,
+  "lancees": 101,
+  "avecHorloge": 92,
   "mortesEnMontee": 0,
-  "sansEpreuve": 0,
-  "morts": 0,
-  "secondes": 0,
-  "vivantesA300s": 0,
-  "parPalier": {},
-  "minutes": 0,
-  "parMin": null
+  "sansEpreuve": 9,
+  "morts": 86,
+  "secondes": 8216.829999999996,
+  "vivantesA300s": 6,
+  "parPalier": {
+   "5": {
+    "morts": 18,
+    "minutes": 50.45,
+    "parMin": 0.36
+   },
+   "7": {
+    "morts": 23,
+    "minutes": 33.57,
+    "parMin": 0.69
+   },
+   "9": {
+    "morts": 22,
+    "minutes": 31.53,
+    "parMin": 0.7
+   },
+   "11": {
+    "morts": 23,
+    "minutes": 21.4,
+    "parMin": 1.07
+   }
+  },
+  "minutes": 136.95,
+  "parMin": 0.63
  },
- "rapport": null,
- "p": 1,
- "tientPlusLongtemps": 0,
- "tientMoinsLongtemps": 0,
- "epreuvesCommunes": 0,
- "complet": false,
- "verdict": "INCOMPLET (0 et 0 epreuves lancees sur 128)"
+ "rapport": 0.87,
+ "p": 0.21,
+ "tientPlusLongtemps": 37,
+ "tientMoinsLongtemps": 31,
+ "epreuvesCommunes": 68,
+ "complet": true,
+ "verdict": "RIEN DE NET"
 }

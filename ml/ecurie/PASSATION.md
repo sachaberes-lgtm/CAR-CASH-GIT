@@ -33,9 +33,8 @@ encore tous les bots. Rien n'a changé dans le jeu.
   les MP4 sont dans le dossier Vidéos du Xeon. Sa réaction n'est pas encore connue.
 - **L'étude des contre-coups** (`etude/contre-coups/LISEZ-MOI.md`, 3,65 $ ; total 138,62 € sur 200) : le contre-coup n'est pas un remède, mais la règle
   « la copie de l'ordre » (`pilotes/copie-15.js`) réduit le travers sur 48 graines (7,5 % contre 11,9 %). Le niveau n'est pas prouvé.
-- **CE QUI TOURNE** : 256 épreuves à palier imposé (témoin et `copie-15`, paliers 5, 7, 9, 11, graines i = 16 à 47), quatre processus `jouer.js` lancés à
-  1 h 09, sans jeton, pour trois heures environ. Ils reprennent où ils en sont si on les relance (mêmes commandes, voir `epreuve/prediction-epreuve.md`).
-  Verdict : `node ml/ecurie/etude/contre-coups/epreuve/juger-epreuve.js` (règle écrite avant ; « incomplet » tant qu'un pilote a moins de 128 épreuves).
+- **Plus rien ne tourne (2 h 30).** L'épreuve de `copie-15` est finie : 0,63 mort par minute contre 0,72 pour le témoin, p = 0,21 : rien de net
+  (`etude/contre-coups/epreuve/verdict-epreuve.json`). `copie-15` glisse un tiers de moins mais n'est pas un bot d'un niveau de plus.
 - Un nouvel agent payé demande un nouveau oui de Sacha.
 
 ### Ajout de la session principale, 29/11 à 20 h 30
