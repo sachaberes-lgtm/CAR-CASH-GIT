@@ -3,6 +3,33 @@
 Écrit par un agent sans écran lancé par la session principale, à partir de 23 h 59 le 29/11 (heure lue à l'horloge du Xeon). Rien n'a changé
 dans le jeu ; tout est dans ce dossier. Aucun commit. **Version finale de 00 h 18 : les trois questions sont faites ; le verdict de la règle attend les 48 graines.**
 
+## Le verdict sur 48 graines : la règle réduit le travers (30/11, 1 h 07, session principale)
+
+84 courses jouées sur le Xeon de 0 h 21 à 1 h 02, sans jeton, aucune en échec (`journal-48.log`, `courses-48.jsonl`) ; le contrôle du lanceur :
+le témoin rejoué sur la graine 6 000 000 rend les mêmes empreintes que dans l'essai du handicap. Règle de jugement : `prediction.md`, écrite par
+l'agent avant toute course, appliquée sans retouche par `juger.js` (`sorties/verdict.txt`) ; les sorties de route : `analyser-48.js`
+(`sorties/analyse-48.txt`). Différence contre le témoin graine par graine, intervalle à 99 %.
+
+| mesure | témoin | `copie-15` | différence | `copie-30` | différence | verdict |
+|---|---|---|---|---|---|---|
+| temps au sol en travers, paliers 4 à 15 | 11,9 % | 7,5 % | − 4,4 [− 5,8 ; − 3,1] | 7,9 % | − 4,1 [− 6,1 ; − 2,3] | **la règle réduit le travers** (les deux) |
+| coups contrés, au journal des touches | 24,9 % | 27,6 % | + 2,7 [+ 0,8 ; + 4,6] | 30,6 % | + 5,7 [+ 3,4 ; + 8,1] | a bougé (les deux) |
+| palier moyen atteint | 6,90 | 8,40 | + 1,5 [− 0,3 ; + 3,4] | 6,63 | − 0,3 [− 1,9 ; + 1,5] | ne compte pas (les deux) |
+| sorties par le bord par minute de sol | 9,4 | 8,5 | − 0,9 [− 2,4 ; + 0,6] | 9,1 | − 0,3 [− 2,5 ; + 2,0] | (sans verdict) |
+| part des sorties mortelles | 9,7 % (43/445) | 9,1 % (47/515) | − 0,5 [− 3,6 ; + 2,6] | 9,8 % (39/400) | + 0,1 [− 4,2 ; + 5,5] | (sans verdict) |
+
+- **C'est la première règle de ces deux études qui fait ce qu'elle vise** : le bot glisse un tiers de moins de côté (7,5 % contre 11,9 % ; Sacha :
+  6,3 %), sans que sa main change (110 coups par minute de sol contre 116, mêmes durées, mêmes écarts).
+- **Le niveau n'est pas prouvé.** `copie-15` monte en moyenne au palier 8,4 contre 6,9 : l'intervalle à 99 % contient zéro, le verdict écrit d'avance
+  est « ne compte pas ». Un compte fait après coup, hors règle : il fait mieux que le témoin sur 32 graines et moins bien sur 13. C'est un signe à
+  confirmer, pas un résultat. `copie-30` ne monte pas (6,6).
+- **Moins glisser ne fait pas moins sortir de la route** (8,5 sorties par minute contre 9,4, rien de net) ni mieux survivre à une sortie (9,1 %
+  contre 9,7 %). Ce qui sépare Sacha du bot sur ce point (4,5 % de sorties mortelles) reste inconnu.
+- **Mes paris** (`prediction-48.md`) : « rien de net » parié à 70 % et 65 % pour le travers, 11,0 % et 11,5 % attendus : **perdus tous les deux**
+  (7,5 % et 7,9 %). « A bougé » pour les coups contrés : tenu. « Ne compte pas » pour le palier : tenu, de peu pour `copie-15`. Les paris de
+  l'agent : 10,8 % et 10,0 % de travers, « rien de net » à 60 % pour `copie-15` : perdu aussi ; la règle fait mieux que ce que nous attendions tous les deux.
+- **La suite, décidée avant** (`prediction-48.md`) : `copie-15` passe à l'épreuve à palier imposé, sur des graines neuves, avec sa propre prédiction.
+
 ## Relu par la session principale (30/11, 0 h 21)
 
 - **Les quatre scripts relancés redonnent les mêmes fichiers, à l'octet près** (`sorties/q1.txt`, `q1.json`, `fabriquer.txt`, `verdict.txt`, `verdict.json`, les deux pilotes, `sorties/coups.json`).

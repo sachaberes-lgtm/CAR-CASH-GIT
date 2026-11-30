@@ -1,16 +1,16 @@
 
-== copie-15 : 6 graines sur 48 (INCOMPLET : un essai de bon fonctionnement, PAS UNE PREUVE)
-   travers         : 7.69 contre 9.72 ; difference -2.03 [-3.98 ; 1.26] => (essai, pas de verdict : rien de net)
-   contresJournal  : 29.78 contre 22.62 ; difference 7.16 [3.07 ; 11.95] => (essai, pas de verdict : A BOUGE)
-   palier          : 7.5 contre 6.17 ; difference 1.33 [-2 ; 5] => (essai, pas de verdict : ne compte pas)
-   main (journal) : {"coupsParMinSol":104.39,"dureeMed":0.15,"ecartMed":0.22,"contres":29.78} ; temoin {"coupsParMinSol":117.15,"dureeMed":0.13,"ecartMed":0.18,"contres":22.62}
-   main (lue)     : {"coupsParMinSol":87.96,"dureeMed":0.24,"ecartMed":0.19,"contres":32.78} ; temoin {"coupsParMinSol":89.39,"dureeMed":0.25,"ecartMed":0.18,"contres":26.59} ; Sacha {"contres":57.2,"dureeMed":0.228,"coupsParMinSol":93.53,"ecartMed":0.21}
-   graine par graine (travers %, pilote / temoin) : 8.7/7.0 7.3/8.6 6.9/11.1 8.6/- 8.6/11.6 7.4/-  (- : pas de sol aux paliers 4 a 15)
+== copie-15 : 48 graines sur 48
+   travers         : 7.51 contre 11.93 ; difference -4.42 [-5.77 ; -3.1] => LA REGLE REDUIT LE TRAVERS
+   contresJournal  : 27.56 contre 24.89 ; difference 2.67 [0.76 ; 4.61] => A BOUGE
+   palier          : 8.4 contre 6.9 ; difference 1.5 [-0.29 ; 3.38] => ne compte pas
+   main (journal) : {"coupsParMinSol":109.84,"dureeMed":0.15,"ecartMed":0.2,"contres":27.56} ; temoin {"coupsParMinSol":116.23,"dureeMed":0.15,"ecartMed":0.2,"contres":24.89}
+   main (lue)     : {"coupsParMinSol":89.69,"dureeMed":0.25,"ecartMed":0.19,"contres":30.97} ; temoin {"coupsParMinSol":91.49,"dureeMed":0.25,"ecartMed":0.17,"contres":28.65} ; Sacha {"contres":57.2,"dureeMed":0.228,"coupsParMinSol":93.53,"ecartMed":0.21}
+   graine par graine (travers %, pilote / temoin) : 8.7/7.0 7.3/8.6 6.9/11.1 8.6/- 8.6/11.6 7.4/- 4.3/25.1 7.4/16.8 9.6/- -/16.6 6.7/12.9 7.0/9.0 4.8/5.8 2.4/- 6.2/6.8 5.7/- 5.6/15.3 4.5/10.0 5.3/9.9 10.7/- 6.2/12.1 4.7/16.6 6.2/13.0 8.5/14.0 7.7/13.5 7.1/10.1 6.0/- 10.2/12.3 4.8/11.2 5.5/7.0 9.7/33.1 9.2/13.9 9.0/12.1 8.5/30.3 6.5/14.7 10.8/33.9 8.3/14.0 8.0/4.9 12.6/13.0 6.5/11.1 7.8/11.8 -/7.7 5.8/5.7 6.4/- 5.7/- 14.1/17.3 8.3/11.0 -/10.5  (- : pas de sol aux paliers 4 a 15)
 
-== copie-30 : 6 graines sur 48 (INCOMPLET : un essai de bon fonctionnement, PAS UNE PREUVE)
-   travers         : 8.85 contre 9.72 ; difference -0.87 [-4.84 ; 1.2] => (essai, pas de verdict : rien de net)
-   contresJournal  : 33.48 contre 22.62 ; difference 10.86 [6.54 ; 14.29] => (essai, pas de verdict : A BOUGE)
-   palier          : 6.33 contre 6.17 ; difference 0.17 [-4.33 ; 4.83] => (essai, pas de verdict : ne compte pas)
-   main (journal) : {"coupsParMinSol":112.41,"dureeMed":0.15,"ecartMed":0.22,"contres":33.48} ; temoin {"coupsParMinSol":117.15,"dureeMed":0.13,"ecartMed":0.18,"contres":22.62}
-   main (lue)     : {"coupsParMinSol":88.79,"dureeMed":0.26,"ecartMed":0.19,"contres":40.92} ; temoin {"coupsParMinSol":89.39,"dureeMed":0.25,"ecartMed":0.18,"contres":26.59} ; Sacha {"contres":57.2,"dureeMed":0.228,"coupsParMinSol":93.53,"ecartMed":0.21}
-   graine par graine (travers %, pilote / temoin) : 8.2/7.0 3.8/8.6 8.6/11.1 -/- 12.3/11.6 -/-  (- : pas de sol aux paliers 4 a 15)
+== copie-30 : 48 graines sur 48
+   travers         : 7.86 contre 11.93 ; difference -4.07 [-6.05 ; -2.25] => LA REGLE REDUIT LE TRAVERS
+   contresJournal  : 30.6 contre 24.89 ; difference 5.72 [3.39 ; 8.14] => A BOUGE
+   palier          : 6.63 contre 6.9 ; difference -0.27 [-1.94 ; 1.54] => ne compte pas
+   main (journal) : {"coupsParMinSol":114.53,"dureeMed":0.15,"ecartMed":0.2,"contres":30.6} ; temoin {"coupsParMinSol":116.23,"dureeMed":0.15,"ecartMed":0.2,"contres":24.89}
+   main (lue)     : {"coupsParMinSol":92.19,"dureeMed":0.25,"ecartMed":0.18,"contres":36.12} ; temoin {"coupsParMinSol":91.49,"dureeMed":0.25,"ecartMed":0.17,"contres":28.65} ; Sacha {"contres":57.2,"dureeMed":0.228,"coupsParMinSol":93.53,"ecartMed":0.21}
+   graine par graine (travers %, pilote / temoin) : 8.2/7.0 3.8/8.6 8.6/11.1 -/- 12.3/11.6 -/- 7.5/25.1 4.6/16.8 10.3/- 24.0/16.6 10.5/12.9 -/9.0 -/5.8 -/- 10.0/6.8 5.8/- 3.6/15.3 9.4/10.0 8.5/9.9 36.4/- 5.8/12.1 3.3/16.6 9.7/13.0 4.3/14.0 77.1/13.5 17.4/10.1 2.8/- 8.0/12.3 10.4/11.2 7.0/7.0 -/33.1 -/13.9 -/12.1 3.8/30.3 9.3/14.7 7.3/33.9 8.6/14.0 8.8/4.9 6.7/13.0 7.9/11.1 5.3/11.8 3.3/7.7 -/5.7 -/- 4.2/- 8.6/17.3 9.8/11.0 3.9/10.5  (- : pas de sol aux paliers 4 a 15)

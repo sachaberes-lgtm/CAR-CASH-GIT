@@ -1,65 +1,65 @@
 {
  "pilotes": {
   "copie-15": {
-   "graines": 6,
-   "complet": false,
+   "graines": 48,
+   "complet": true,
    "travers": {
-    "pilote": 7.69,
-    "temoin": 9.72,
-    "difference": -2.03,
+    "pilote": 7.51,
+    "temoin": 11.93,
+    "difference": -4.42,
     "ic99": [
-     -3.98,
-     1.26
+     -5.77,
+     -3.1
     ],
-    "verdict": "(essai, pas de verdict : rien de net)"
+    "verdict": "LA REGLE REDUIT LE TRAVERS"
    },
    "contresJournal": {
-    "pilote": 29.78,
-    "temoin": 22.62,
-    "difference": 7.16,
+    "pilote": 27.56,
+    "temoin": 24.89,
+    "difference": 2.67,
     "ic99": [
-     3.07,
-     11.95
+     0.76,
+     4.61
     ],
-    "verdict": "(essai, pas de verdict : A BOUGE)"
+    "verdict": "A BOUGE"
    },
    "palier": {
-    "pilote": 7.5,
-    "temoin": 6.17,
-    "difference": 1.33,
+    "pilote": 8.4,
+    "temoin": 6.9,
+    "difference": 1.5,
     "ic99": [
-     -2,
-     5
+     -0.29,
+     3.38
     ],
-    "verdict": "(essai, pas de verdict : ne compte pas)"
+    "verdict": "ne compte pas"
    },
    "main": {
     "journal": {
      "pilote": {
-      "coupsParMinSol": 104.39,
+      "coupsParMinSol": 109.84,
       "dureeMed": 0.15,
-      "ecartMed": 0.22,
-      "contres": 29.78
+      "ecartMed": 0.2,
+      "contres": 27.56
      },
      "temoin": {
-      "coupsParMinSol": 117.15,
-      "dureeMed": 0.13,
-      "ecartMed": 0.18,
-      "contres": 22.62
+      "coupsParMinSol": 116.23,
+      "dureeMed": 0.15,
+      "ecartMed": 0.2,
+      "contres": 24.89
      }
     },
     "lu": {
      "pilote": {
-      "coupsParMinSol": 87.96,
-      "dureeMed": 0.24,
+      "coupsParMinSol": 89.69,
+      "dureeMed": 0.25,
       "ecartMed": 0.19,
-      "contres": 32.78
+      "contres": 30.97
      },
      "temoin": {
-      "coupsParMinSol": 89.39,
+      "coupsParMinSol": 91.49,
       "dureeMed": 0.25,
-      "ecartMed": 0.18,
-      "contres": 26.59
+      "ecartMed": 0.17,
+      "contres": 28.65
      },
      "sacha": {
       "contres": 57.2,
@@ -71,65 +71,65 @@
    }
   },
   "copie-30": {
-   "graines": 6,
-   "complet": false,
+   "graines": 48,
+   "complet": true,
    "travers": {
-    "pilote": 8.85,
-    "temoin": 9.72,
-    "difference": -0.87,
+    "pilote": 7.86,
+    "temoin": 11.93,
+    "difference": -4.07,
     "ic99": [
-     -4.84,
-     1.2
+     -6.05,
+     -2.25
     ],
-    "verdict": "(essai, pas de verdict : rien de net)"
+    "verdict": "LA REGLE REDUIT LE TRAVERS"
    },
    "contresJournal": {
-    "pilote": 33.48,
-    "temoin": 22.62,
-    "difference": 10.86,
+    "pilote": 30.6,
+    "temoin": 24.89,
+    "difference": 5.72,
     "ic99": [
-     6.54,
-     14.29
+     3.39,
+     8.14
     ],
-    "verdict": "(essai, pas de verdict : A BOUGE)"
+    "verdict": "A BOUGE"
    },
    "palier": {
-    "pilote": 6.33,
-    "temoin": 6.17,
-    "difference": 0.17,
+    "pilote": 6.63,
+    "temoin": 6.9,
+    "difference": -0.27,
     "ic99": [
-     -4.33,
-     4.83
+     -1.94,
+     1.54
     ],
-    "verdict": "(essai, pas de verdict : ne compte pas)"
+    "verdict": "ne compte pas"
    },
    "main": {
     "journal": {
      "pilote": {
-      "coupsParMinSol": 112.41,
+      "coupsParMinSol": 114.53,
       "dureeMed": 0.15,
-      "ecartMed": 0.22,
-      "contres": 33.48
+      "ecartMed": 0.2,
+      "contres": 30.6
      },
      "temoin": {
-      "coupsParMinSol": 117.15,
-      "dureeMed": 0.13,
-      "ecartMed": 0.18,
-      "contres": 22.62
+      "coupsParMinSol": 116.23,
+      "dureeMed": 0.15,
+      "ecartMed": 0.2,
+      "contres": 24.89
      }
     },
     "lu": {
      "pilote": {
-      "coupsParMinSol": 88.79,
-      "dureeMed": 0.26,
-      "ecartMed": 0.19,
-      "contres": 40.92
-     },
-     "temoin": {
-      "coupsParMinSol": 89.39,
+      "coupsParMinSol": 92.19,
       "dureeMed": 0.25,
       "ecartMed": 0.18,
-      "contres": 26.59
+      "contres": 36.12
+     },
+     "temoin": {
+      "coupsParMinSol": 91.49,
+      "dureeMed": 0.25,
+      "ecartMed": 0.17,
+      "contres": 28.65
      },
      "sacha": {
       "contres": 57.2,
