@@ -1,12 +1,12 @@
-Generation 81, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
+Generation 83, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
 EN MARCHE (pid 20912, signe de vie il y a 10 s, lance le 30/11 17:36)
-Debit : 386 courses/h (gen. 80 : 312 courses dont 212 jouees, 100 du cache, en 33 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 10.2 +- 0.5, palier 8.5, fig. 0.57/min, racc. 0.59/min (60 courses)
-Meneur   7bf8adab7d22 : F 10.3 +- 0.5, palier 8.7, fig. 0.40/min, racc. 0.66/min (60 courses)
-Temoin   19e3767cc346 (c0025) : F 10.1 +- 0.5, palier 7.5, fig. 0.85/min, racc. 0.85/min (60 courses)
+Debit : 422 courses/h (gen. 82 : 312 courses dont 312 jouees, 0 du cache, en 44 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 10.1 +- 0.4, palier 8.4, fig. 0.56/min, racc. 0.60/min (84 courses)
+Meneur   34a6c37dcd9c : F 10.7 +- 0.5, palier 8.7, fig. 0.68/min, racc. 0.63/min (48 courses)
+Temoin   19e3767cc346 (c0025) : F 9.9 +- 0.4, palier 7.4, fig. 0.84/min, racc. 0.85/min (84 courses)
 Coffre (30/11 14:56, gen. 76, 40 courses) : champion - temoin = palier +1.48, E -0.05, ecart classique -0.06
 Revalidation (gen. 76) : f2eca54ee99c contre 19e3767cc346 : GARDE SON TITRE (dF +1.10 +- 1.07 sur 24 graines)
-Gen. 80 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 82 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
-Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.16, t...
+Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.14, t...
