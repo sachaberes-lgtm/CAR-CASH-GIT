@@ -1,0 +1,6 @@
+source : ml\ecurie\etude\echelle-de-bots\handicap-essai\pilotes\temoin.js
+== ennui : profil de la main lu par piloter.charger IDENTIQUE a celui du temoin ; texte du PROFIL identique ; empreinte du profil bb745b50cdb1 (temoin : bb745b50cdb1)
+   lignes du temoin absentes : 0 ; lignes neuves : 23
+== flow : profil de la main lu par piloter.charger IDENTIQUE a celui du temoin ; texte du PROFIL identique ; empreinte du profil bb745b50cdb1 (temoin : bb745b50cdb1)
+   lignes du temoin absentes : 0 ; lignes neuves : 23
+RESULTAT : deux pilotes ecrits ; la main est celle du temoin

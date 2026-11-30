@@ -1,0 +1,6 @@
+6000000 code 0 survie 14.1 palier 1 empreinte 0693e5288e28 touches 97387b057708
+6000111 code 0 survie 21.4 palier 3 empreinte a1383f227373 touches 00aa97d2c6c4
+6000037 code 0 survie 109.6 palier 8 empreinte 551fd21f2c20 touches b603b0e154c5
+6000074 code 0 survie 89.3 palier 6 empreinte 5de24b74b483 touches 198be679d93c
+6000148 code 0 survie 119 palier 5 empreinte ca2457bc1722 touches 3e716018af7b
+6000185 code 0 survie 23.3 palier 3 empreinte 78d281a919e9 touches 2a14eeda5121

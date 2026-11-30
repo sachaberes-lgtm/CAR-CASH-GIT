@@ -123,3 +123,4 @@
 {"date":"2026-11-29T05:52:21.040Z","etape":"traces","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":6537758,"sortie":47259,"euros":3.07,"pour":"agent sans ecran : traces-nuit-28-29"}
 {"date":"2026-11-29T20:26:47.386Z","etape":"main","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":7883555,"sortie":83229,"euros":7.13,"pour":"agent sans ecran : delai-de-la-main"}
 {"date":"2026-11-29T23:18:26.338Z","etape":"contre-coups","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":5697522,"sortie":86491,"euros":3.65,"pour":"agent sans ecran : contre-coups"}
+{"date":"2026-11-30T03:02:13.112Z","etape":"figures-et-raccourcis","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":6279848,"sortie":82004,"euros":3.63,"pour":"agent sans ecran : figures-et-raccourcis"}

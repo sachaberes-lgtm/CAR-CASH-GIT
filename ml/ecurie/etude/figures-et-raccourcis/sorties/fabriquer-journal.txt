@@ -1,0 +1,5 @@
+source : ml\ecurie\etude\echelle-de-bots\handicap-essai\pilotes\temoin.js
+profil de la main lu par piloter.charger : IDENTIQUE a celui du temoin ; texte du PROFIL identique
+lignes du temoin absentes du journal : 2 (les deux lignes de decide, recopiees avec un appel en plus)
+lignes neuves : 54
+RESULTAT : pilotes/journal.js ecrit

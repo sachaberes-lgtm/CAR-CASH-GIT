@@ -1,0 +1,23 @@
+1. FIGURES PAYEES PAR DUREE DE VOL (par bac : vols/min ; figures payees par vol ; figures lancees par vol)
+  joueurs  0-1 s: 1.52 (73) 0.11 0 | 1-2 s: 1.92 (92) 0.55 0.16 | 2-3 s: 2.5 (120) 0.78 0.39 | 3-5 s: 1.94 (93) 0.7 0.71 | 5-+ s: 0.25 (12) 0.67 0.67
+  temoin   0-1 s: 1.56 (154) 0.07 0 | 1-2 s: 1.2 (118) 0.39 0.03 | 2-3 s: 1.24 (122) 0.57 0.16 | 3-5 s: 1.1 (109) 0.7 0.36 | 5-+ s: 0.44 (43) 0.58 0.4
+  machine  0-1 s: 2.12 (478) 0.17 0 | 1-2 s: 1.2 (269) 0.56 0.03 | 2-3 s: 0.91 (205) 0.66 0.16 | 3-5 s: 0.47 (106) 0.8 0.44 | 5-+ s: 0.2 (45) 0.44 0.31
+  copie-15 0-1 s: 1.37 (169) 0.09 0 | 1-2 s: 1.07 (132) 0.4 0.03 | 2-3 s: 1.09 (134) 0.63 0.19 | 3-5 s: 1.05 (129) 0.76 0.47 | 5-+ s: 0.49 (60) 0.6 0.35
+   decomposition (figures payees par minute) :
+  temoin   joueurs 4.69 bot 2.3 ; avec les vols des joueurs le bot ferait 3.77 : ecart 2.39 = 1.47 (vole moins) + 0.92 (moins par vol)
+  machine  joueurs 4.69 bot 2.09 ; avec les vols des joueurs le bot ferait 4.64 : ecart 2.6 = 2.55 (vole moins) + 0.04 (moins par vol)
+  copie-15 joueurs 4.69 bot 2.32 ; avec les vols des joueurs le bot ferait 4.09 : ecart 2.37 = 1.77 (vole moins) + 0.59 (moins par vol)
+2. SORTIES POUR LE PLAISIR (route calme, gain < 60 m ou mort, au moins une figure lancee) et vols de route calme en general
+  joueurs  7 vols plaisir sur 390 (2 %, 0.15/min ; 7 du bord, 0 d'un saut) duree 2.52 s haut 23 m, 1.57 fig/vol, 1 payees/vol, morts 0/7 [0,35] %
+           sorties du bord sur route calme : 21 (0.44/min), dont 3 raccourcis et 0 morts
+  temoin   2 vols plaisir sur 546 (0 %, 0.02/min ; 2 du bord, 0 d'un saut) duree 3.7 s haut 112 m, 1 fig/vol, 1 payees/vol, morts 0/2 [0,66] %
+           sorties du bord sur route calme : 22 (0.22/min), dont 2 raccourcis et 1 morts
+  machine  2 vols plaisir sur 1103 (0 %, 0.01/min ; 1 du bord, 1 d'un saut) duree 5.12 s haut 83 m, 1 fig/vol, 1 payees/vol, morts 0/2 [0,66] %
+           sorties du bord sur route calme : 57 (0.25/min), dont 4 raccourcis et 4 morts
+  copie-15 0 vols plaisir sur 624 (0 %, 0/min ; 0 du bord, 0 d'un saut) duree null s haut null m, 0 fig/vol, 0 payees/vol, morts 0/0 [null,null] %
+           sorties du bord sur route calme : 34 (0.28/min), dont 0 raccourcis et 2 morts
+3. TENTATIVES (bord, cote interieur d'un virage) : combien coupent, combien tuent ; et les morts en vol par origine
+  joueurs  195 tentatives : 93 raccourcis (48 %), 7 morts [2,7] % | morts en vol 15 par origine {"exterieur":5,"interieur":7,"saut":1,"droit":2} cause {"glace":1,"pic":2,"vide":1,"paroi":4,"air":2,"roche":2,"tour":3} duree p10/p50 0.15/1.16 s
+  temoin   239 tentatives : 41 raccourcis (17 %), 24 morts [7,15] % | morts en vol 54 par origine {"interieur":24,"exterieur":24,"droit":5,"saut":1} cause {"air":11,"vide":2,"roche":17,"paroi":7,"pic":3,"tour":14} duree p10/p50 0.18/0.95 s
+  machine  618 tentatives : 136 raccourcis (22 %), 34 morts [4,8] % | morts en vol 86 par origine {"interieur":34,"saut":19,"exterieur":24,"droit":9} cause {"tour":17,"roche":20,"air":11,"vide":12,"paroi":22,"pic":1,"lave":1,"eau":1,"canyon":1} duree p10/p50 0.06/0.36 s
+  copie-15 248 tentatives : 53 raccourcis (21 %), 20 morts [5,12] % | morts en vol 58 par origine {"exterieur":29,"droit":9,"interieur":20} cause {"air":10,"tour":6,"roche":19,"paroi":13,"lave":2,"vide":6,"pic":2} duree p10/p50 0.1/0.86 s
