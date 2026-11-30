@@ -1,0 +1,33 @@
+{
+ "temoin": {
+  "lancees": 0,
+  "avecHorloge": 0,
+  "mortesEnMontee": 0,
+  "sansEpreuve": 0,
+  "morts": 0,
+  "secondes": 0,
+  "vivantesA300s": 0,
+  "parPalier": {},
+  "minutes": 0,
+  "parMin": null
+ },
+ "copie15": {
+  "lancees": 0,
+  "avecHorloge": 0,
+  "mortesEnMontee": 0,
+  "sansEpreuve": 0,
+  "morts": 0,
+  "secondes": 0,
+  "vivantesA300s": 0,
+  "parPalier": {},
+  "minutes": 0,
+  "parMin": null
+ },
+ "rapport": null,
+ "p": 1,
+ "tientPlusLongtemps": 0,
+ "tientMoinsLongtemps": 0,
+ "epreuvesCommunes": 0,
+ "complet": false,
+ "verdict": "INCOMPLET (0 et 0 epreuves lancees sur 128)"
+}
