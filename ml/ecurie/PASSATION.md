@@ -46,10 +46,13 @@ encore tous les bots. Rien n'a changé dans le jeu.
   Sacha a dit « Oui, lance » (30/11, 12 h 42) : l'agent `vols-annonces` a tourné de 12 h 43 à 13 h 11 (Opus, 4,96 $) : la seconde perdue part
   dans la figure (0,38 s de plus par appui sur NITRO ; le rayon des yeux est joué sans figure, `ml/bot/yeux.js` l. 874 et 878) ; grotte, jade,
   canyon : 6 raccourcis volés sur 26 tuent. Sa règle (une marge d'air de 2,0 s ou 1,6 s avant la figure) est jugée sur 48 graines neuves
-  (i = 144 à 191) : **192 courses sans jeton lancées à 13 h 20** ; à leur fin : `node ml/ecurie/etude/vols-annonces/juger.js`. Total dépensé sur
+  (i = 144 à 191) : 192 courses sans jeton, jugées à 14 h 13 : **règle écartée** (ni palier ni vies rendus, plus de la moitié des figures retirées ; `vols-annonces/LISEZ-MOI.md`). Total dépensé sur
   la clé : 147,21 € sur 200. La vidéo du pilote d'élite (main de machine, graine 6000481, palier 30) est envoyée à Sacha (13 h 19). Une session
   de contrôle surprise demandée par Sacha (13 h 15) écrit `ml/ecurie/controles/2026-11-30-controle-surprise.md`. La mise à jour n° 2 du Ryzen
   est vérifiée à blanc sur son vrai état (`ml/ecurie/etude/mise-a-jour-2-ryzen/LISEZ-MOI.md`) : la réponse est donnée à Sacha, les gestes sont les siens.
+  **Le contrôle surprise est rendu (14 h 08) et change le cap : plus d'étude nouvelle avant une première échelle de bots faite avec ce qui existe**
+  (main lente, témoin, champion du Ryzen, réglages du temps de réaction ; mêmes graines, une vidéo par barreau) ; figures en l'air, raccourcis et
+  frénésie comptés à part ; la note du Ryzen (palier, figures, raccourcis, plus la ressemblance) **attend le oui de Sacha**. Plus rien ne tourne.
 - Un nouvel agent payé demande un nouveau oui de Sacha.
 
 ### Ajout de la session principale, 29/11 à 20 h 30

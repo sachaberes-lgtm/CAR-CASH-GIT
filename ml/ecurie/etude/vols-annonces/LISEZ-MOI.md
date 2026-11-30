@@ -2,6 +2,42 @@
 
 (30/11/2026, agent de la session principale, sans écran. Commencé à 12 h 43, heure lue à l'horloge. Document tenu à jour après chaque compte.)
 
+## Le verdict sur 48 graines neuves : la règle est écartée (session principale, 30/11, 14 h 13)
+
+192 courses sans jeton de 13 h 20 à 14 h 10 (quatre pilotes, graines i = 144 à 191), jugées par `juger.js` écrit avant les courses, puis
+recomptées par un second chemin (`recompte-session.js`, qui ne lit ni `commun.js` ni `juger.js` : mêmes différences de palier).
+
+| pilote | palier, contre `voltige-3` | sorties voulues mortes | figures dans ces sorties | verdict A | verdict B (contre le témoin) |
+|---|---|---|---|---|---|
+| `voltige-marge-20` | − 0,19 (de − 1,34 à + 0,97) | 6 sur 95, contre 7 sur 88 (p = 0,44) | 47 contre 106 | rien de net ; moins de morts : pas montré | rien de net |
+| `voltige-marge-16` | + 0,08 (de − 0,75 à + 0,92) | 5 sur 91, contre 7 sur 88 (p = 0,36) | 71 contre 106 | rien de net ; moins de morts : pas montré | « passe » |
+
+**Ce que j'en conclus : attendre plus d'air avant la figure retire des figures et ne rend ni palier ni vies.** À 2,0 s, le pilote fait moins de la
+moitié des figures de ses sorties voulues (47 contre 106), et en meurt autant. La règle n'est pas gardée.
+
+Le « passe » de `voltige-marge-16` contre le témoin n'est pas un mérite de la règle : c'est l'effet de `voltige-3` lui-même, que la dose 1,6 s
+change peu. Sur ce lot, `voltige-3` seul fait + 1,05 figure en l'air par minute contre le témoin (de + 0,45 à + 1,65).
+
+**Les figures en l'air, comptées à part des bumps** (le contrôle surprise du 30/11 l'a relevé : les « figures payées » de cette étude et de la
+précédente mélangent les deux). Sur les 144 graines neuves jouées par `voltige-3` et le témoin (i = 48 à 191), intervalles à 99 % :
+
+| par course | témoin | `voltige-3` | différence |
+|---|---|---|---|
+| figures en l'air par minute | 0,74 | 1,66 | + 0,91 (de + 0,57 à + 1,26) |
+| bumps par minute | 1,35 | 1,22 | − 0,13 (de − 0,38 à + 0,12) |
+| palier | 7,09 | 6,24 | − 0,85 (de − 1,52 à − 0,19) |
+
+Le bot qui sort exprès fait donc **plus de deux fois plus de figures en l'air** que le témoin, pour 0,85 palier de moins. Les joueurs au clavier en
+font 2,9 par minute. Commande : `node ml/ecurie/etude/vols-annonces/recompte-session.js` (sortie : `sorties/recompte-session.txt`).
+
+**Mes paris** (`prediction-session.md`, 13 h 20) : verdict A « rien de net » pour les deux, tenu ; « moins de morts » pas montré, tenu ; verdict B
+de `voltige-marge-16` : je donnais 10 % à « passe », perdu. Mes chiffres attendus étaient trop bas pour tout le monde sur ce lot (figures payées
+de `voltige-3` : 2,2 pariées, 2,62 mesurées).
+
+**Ce qui reste** : la cause désignée par l'agent est dans les yeux (le rayon qui annonce un vol est joué sans figure, `ml/bot/yeux.js` l. 874 et
+878). Y toucher change les yeux et demande de prévenir Sacha. Je n'ouvre pas d'étude de plus là-dessus : le contrôle surprise demande une échelle
+de bots livrée avant toute nouvelle étude.
+
 ## En une minute
 
 - **La seconde perdue d'une sortie voulue part dans les figures, plus exactement dans les appuis sur le réacteur qui les lancent.**
