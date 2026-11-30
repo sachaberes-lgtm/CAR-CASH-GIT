@@ -25,7 +25,7 @@ Un mot vous arrête (palier, graine, génome, écart aux joueurs, témoin…) ? 
 9. Le 27/11, Sacha a écarté le réglage à la main. Il a demandé une sélection naturelle qui tourne seule sur son PC. Le système est construit (`ml/evolution/`). Le soir, il a tourné sur le Xeon, l'ordinateur de travail (191 courses à l'heure). Depuis le 28/11 à 0 h 29, il tourne sur le Ryzen, le second PC de Sacha (418 courses à l'heure). De 2 h à 13 h, sa connexion à Internet a coupé : il a continué de jouer, mais n'envoyait plus rien. À son envoi de 14 h (génération 17), aucun pilote n'y avait encore battu le pilote de départ, et la première « greffe » venait de naître (le meilleur pilote recopié avec un réglage forcé : ici, les raccourcis de la ville éteints). À son envoi du 28/11 à 20 h (génération 23), elle sacre son premier champion (+1,48 palier au coffre) ; c'est son dernier envoi avant le retour de Sacha.
 10. La boucle payante que Sacha avait lancée sur le Ryzen annonçait deux paliers de plus. Rejoués le 28/11 sur 40 courses neuves, ses champions ne vont pas plus loin que le pilote de départ : 21,61 € dépensés sans obtenir un meilleur pilote. Au 28/11 à 18 h, 58,53 € de crédit d'API avaient été dépensés sur 200 ; au 29/11 vers 7 h, 124,77 € (montants estimés en dollars, 1 € compté pour 1 $). La leçon : le hasard d'une course cache les petits réglages ; on essaie désormais des changements de fond, un par un, sur beaucoup de courses identiques.
 
-Sources : chapitres `2026-11-24.md`, `2026-11-25_suite.md`, `2026-11-26.md`, `2026-11-27.md`, `2026-11-28.md`, `2026-11-28_suite.md`, `2026-11-28_soir.md`, `2026-11-29_nuit.md`, `2026-11-29.md`, `comment-on-a-travaille.md`.
+Sources : chapitres `2026-11-24.md`, `2026-11-25_suite.md`, `2026-11-26.md`, `2026-11-27.md`, `2026-11-28.md`, `2026-11-28_suite.md`, `2026-11-28_soir.md`, `2026-11-29_nuit.md`, `2026-11-29.md`, `2026-11-30.md`, `comment-on-a-travaille.md`.
 
 ---
 
@@ -187,6 +187,7 @@ Les citations ont leur orthographe rectifiée, jamais leur sens. Les heures sont
 - **28/11, 12:17** : il colle le compte rendu de la mise à jour du Ryzen, faite par l'assistant de Sacha sur le Ryzen (relance à 13 h 11, heure de Paris). → 28_suite
 - **28/11, le soir (heure non relevée)** : à la question « un bot doit-il mourir comme un joueur, ou moins ? » : « bah oui il doit mourir comme un joueur mais il faut aussi des pilote expert qui ne peuvent pas perdre du tout au palier moteur 30 il faut differnt niveau de bot qui permetent un match makin adapté au niveau de chaque joueur » (citée telle quelle). Deux familles au lieu d'un champion : une échelle et des experts. → 28_soir
 - **28/11, le soir (heure non relevée)** : « je veux juste un niveau de bot par palier de moteur […] c'est a dire qu'ils ne meurt pas ou presque pas a un niveau de palier moteur donner » ; l'expert, « meme au palier 30 a vitesse max », « ne meurt pas ou tres rarement » ; « le expert peut avoir l'air robot […] les autre doivent avoir l'air humain » ; « je prefere le bot en direct » (`ml/ecurie/etude/echelle-de-bots/LISEZ-MOI.md` § 9.1). Puis « tu utilise trop l'abonnement passe en credit api pour certaine tache » ; « Oui lance » (l'épreuve corrigée, 20 $ au plus) ; « je pars pendant 12 heure le ryzen sera hors ligne, tu as un truc a rajouter ou enlever en attendant ? », puis « Oui, 40 $ ». Cités tels quels. → 29_nuit
+- **30/11, vers 0 h 25 (heure de Paris, non relevée)** : « on s'en fou si les bot jouent pas exactement comme moi tant qu'il font des figure dans les air et prennent des racourcis montre moi la video de plusieurs bot pour que je vois ce qu'il savent faire ». Deux études payées sur sa main venaient d'être faites ; la suite juge un bot à ce qu'il fait dans le jeu. → 30
 
 ---
 
@@ -226,6 +227,8 @@ Les citations ont leur orthographe rectifiée, jamais leur sens. Les heures sont
 | Crédit d'API dépensé, au 29/11 vers 7 h | 124,77 € sur 200 ; enveloppe de la nuit 30,96 $ sur 40 | `ml/labo/journal/depenses.jsonl` | 29_nuit |
 | Champion du Ryzen contre c0025, à palier imposé (paliers 5 à 11) | 0,54 contre 0,87 mort par minute, p = 0,021 pour un seuil de 0,01 ; niveau 5 contre 3 au repère 0,4 | `etude/niveaux-par-palier/champion-ryzen/LISEZ-MOI.md` | 29 |
 | Crédit d'API dépensé, au 29/11 à 20 h 30, avant l'étude du délai de la main | 127,84 € sur 200 ; enveloppe de la nuit close à 34,03 $ sur 40 | `ml/labo/journal/depenses.jsonl` | 29 |
+| Crédit d'API dépensé, au 30/11 à 1 h | 138,62 € sur 200 (le délai de la main 7,13 $, les contre-coups 3,65 $) | `ml/labo/journal/depenses.jsonl` | 29, 30 |
+| Temps au sol en travers, 48 graines | le témoin 11,9 % ; `copie-15` 7,5 % ; Sacha 6,3 % | `etude/contre-coups/sorties/verdict.txt` | 30 |
 
 ---
 
@@ -308,6 +311,7 @@ Contrôlé le 27/11 avec `ls` et `git ls-files` ; recontrôlé le 27/11 à 23 h 
 | `2026-11-28_soir.md` | 28/11, de 15 h à 18 h | trois règles tuées avant d'être codées ; Sacha redit le but (une échelle de bots et des experts) ; l'échelle étudiée ; d'où viennent les pièces ; le test du tri déclaré nul ; le critère de débit, prêt |
 | `2026-11-29_nuit.md` | 28/11 à 18 h – 29/11 vers 7 h | l'épreuve à palier imposé, corrigée et contrôlée ; le champion est un bot de niveau 3 ; la main machine monte au palier 22 ; la main décomposée ; l'essai du handicap ; l'expert bute sur la mine de la grotte ; deux agents arrêtés par leur plafond ; 30,96 $ de l'enveloppe de 40 $ |
 | `2026-11-29.md` | 29/11, de 7 h à 22 h | le champion du Ryzen est de niveau 5 contre 3, sans que ce soit net ; l'expert « prudent », candidat puis non confirmé sur des graines neuves ; l'étude du délai de la main : Sacha survit mieux à ses sorties de route, la règle essayée ne change rien |
+| `2026-11-30.md` | 30/11, de 0 h à 1 h 15 | l'étude des contre-coups de volant : pas un remède, mais la règle qui en sort réduit la glissade du bot d'un tiers sur 48 graines ; Sacha recadre (figures et raccourcis, pas l'imitation de sa main) ; trois vidéos de bots |
 | `LA-VOIX-DE-SACHA.md` | — | une page laissée vide exprès, à écrire par Sacha, avec les questions que le journal laisse ouvertes |
 | `comment-on-a-travaille.md` | 21–27/11 | qui fait quoi, les règles de travail et le raté d'où chacune vient |
 | `LEXIQUE.md` | — | les mots du chantier, par ordre alphabétique, en une ou deux phrases chacun |

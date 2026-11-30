@@ -25,6 +25,19 @@ encore tous les bots. Rien n'a changé dans le jeu.
 - Ces deux mesures ne sont pas dans le chapitre `2026-11-29_nuit.md` (écrit avant) ; elles sont dans `2026-11-29.md`.
 - La liste « Ce qui n'est pas commité » plus bas est périmée.
 
+### Ajout de la session principale, 30/11 à 1 h 15
+
+- **Sacha a recadré (30/11 vers 0 h 25)** : « on s'en fou si les bot jouent pas exactement comme moi tant qu'il font des figure dans les air et prennent des racourcis ».
+  Ne plus proposer d'étude payée sur sa façon de tenir le volant ; juger un bot à ce qu'il fait dans le jeu, et le lui montrer en vidéo.
+- **Trois vidéos envoyées** (champion actuel, main sans délai, champion du Ryzen) : outils et notice dans `portfolio/outils/video-neurones/` ;
+  les MP4 sont dans le dossier Vidéos du Xeon. Sa réaction n'est pas encore connue.
+- **L'étude des contre-coups** (`etude/contre-coups/LISEZ-MOI.md`, 3,65 $ ; total 138,62 € sur 200) : le contre-coup n'est pas un remède, mais la règle
+  « la copie de l'ordre » (`pilotes/copie-15.js`) réduit le travers sur 48 graines (7,5 % contre 11,9 %). Le niveau n'est pas prouvé.
+- **CE QUI TOURNE** : 256 épreuves à palier imposé (témoin et `copie-15`, paliers 5, 7, 9, 11, graines i = 16 à 47), quatre processus `jouer.js` lancés à
+  1 h 09, sans jeton, pour trois heures environ. Ils reprennent où ils en sont si on les relance (mêmes commandes, voir `epreuve/prediction-epreuve.md`).
+  Verdict : `node ml/ecurie/etude/contre-coups/epreuve/juger-epreuve.js` (règle écrite avant ; « incomplet » tant qu'un pilote a moins de 128 épreuves).
+- Un nouvel agent payé demande un nouveau oui de Sacha.
+
 ### Ajout de la session principale, 29/11 à 20 h 30
 
 - Sacha est revenu et a lu le compte rendu de la nuit. Il a répondu « Oui, lance » à l'étude « comment tu compenses le délai de ta main »
