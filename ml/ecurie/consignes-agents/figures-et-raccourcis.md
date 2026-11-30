@@ -1,13 +1,19 @@
 # Consigne : pourquoi les bots prennent quatre fois moins de raccourcis que les joueurs, et deux fois moins de figures payées
 
-(30/11/2026, 3 h 37, session principale. Agent sans écran, payé sur la clé d'API. **Cette consigne ne se lance qu'après le oui de Sacha** à la
-question « Je lance l'étude des raccourcis et des figures sur la clé d'API (8 $ au plus) ? » : ce travail prend 8 $ au plus.)
+(30/11/2026, 3 h 37, complétée à 3 h 40, session principale. Agent sans écran, payé sur la clé d'API. Sacha a dit « oui » à la question « Je
+lance cette étude sur la clé d'API (8 $ au plus) : oui, ou pas maintenant ? » : ce travail prend 8 $ au plus.)
 
 ## Le contexte
 
 Sacha, le 30/11 : « on s'en fou si les bot jouent pas exactement comme moi tant qu'il font des figure dans les air et prennent des racourcis ».
 Le but ne change pas : un bot par palier de moteur, qui n'y meurt presque pas, sans réflexes surhumains (la main du bot garde les délais d'un
 humain). Ce qui change : on ne cherche plus à copier la main de Sacha. On juge un bot à ce qu'il fait : ses figures, ses raccourcis, son palier.
+
+**Les deux idées de Sacha, données avec son oui (30/11, 3 h 39)** : « ca manque de bot qui aurait l'air de s'enuyer quand la route est normal
+et qui du coup se mettrai a sortir expres de la route pour faire des figure on pourrait aussi mettre comme objectif de garder remplie la barre
+de flow ». Deux choses à en tirer : (a) un bot qui, sur une route sans difficulté, sort exprès pour faire des figures, sans attendre un
+raccourci ; (b) un but simple pour le cerveau : tenir pleine la barre de flow (`code/gameplay/sensations-flow.js`, à lire sans y toucher ; le
+bot la voit : `flow` et `flowNiveau` dans `ml/bot/yeux.js`, ligne 71). Lis ce qui la remplit et ce qui la vide avant de compter quoi que ce soit.
 
 **Lis d'abord** (5 minutes) : `ml/ecurie/etude/figures-et-raccourcis/LISEZ-MOI.md` et `sorties/face-aux-joueurs.txt` du même dossier. Ce qu'ils
 établissent, sur 14 parties de joueurs au clavier de plus de 60 s et 48 courses naturelles par pilote :
@@ -51,16 +57,28 @@ maps. Une note du code dit : « Les joueurs, eux, y coupent (grotte : 5 raccourc
      Pour le compter, rejoue quelques courses avec un pilote qui tient un journal de ses décisions (une copie du texte du témoin, dans ton
      dossier) : **vérifie d'abord qu'elle rend la même course que le témoin sur une graine** (mêmes empreintes).
    - Les figures : un bot fait-il moins de figures parce qu'il vole moins, ou moins par vol à vol égal (durée, hauteur) ? Sépare les deux.
+   - **Les sorties « pour le plaisir »** (l'idée (a) de Sacha) : chez les joueurs, quelle part des vols part d'une route sans difficulté (peu
+     de courbure sur 400 m, large, pas de couloir) et ne gagne presque pas de piste, mais porte des figures ? Combien par minute, de quelle
+     durée, à quelle hauteur, et combien finissent par une mort ? Le bot en fait-il (son cerveau ne regarde les sorties que dans un virage :
+     `raccVirage`) ?
+   - **La barre de flow** (l'idée (b)) : ce qui la remplit et ce qui la vide, d'après le code du jeu. Les parties ne la gardent pas : dis si
+     elle se recalcule depuis une partie (événements `figure_payee`, `pose`, pièces, temps) et avec quelle finesse ; sinon, ton pilote à
+     journal note `flow` et `flowNiveau` à chaque décision sur les courses que tu rejoues. Le témoin : quelle part du temps la barre est-elle
+     pleine, à quel niveau roule-t-il, et qu'est-ce qui la lui fait perdre ?
 2. **Ce que coûte l'audace au bot.** Avec ce que dit la question 1 : si le bot coupait aussi souvent que les joueurs dans les maps permises,
    combien de morts de plus, d'après ses propres vols (part de ses raccourcis engagés qui finissent par une mort, contre celle des joueurs) ?
    Les joueurs meurent-ils moins par raccourci parce qu'ils choisissent mieux la sortie, ou parce qu'ils se rattrapent mieux en l'air ? Dis ce
    que 14 parties permettent d'affirmer, et rien de plus.
-3. **Une règle, deux pilotes au plus.** Seulement si les questions 1 et 2 la désignent : desserrer le filtre qui coûte le plus de raccourcis
-   pour le moins de morts, ou rouvrir une map interdite, ou lancer plus de figures par vol. Elle s'écrit dans une copie du texte du pilote
+3. **Deux pilotes au plus, une règle chacun.** Choisis d'après les questions 1 et 2 parmi : « l'ennui » (sur une route sans difficulté, quand
+   la jauge d'air et la barre de flow le permettent, le bot sort exprès, fait ses figures et revient se poser : l'idée (a) de Sacha, à
+   essayer en premier si le compte des morts ne l'interdit pas) ; « tenir le flow » (le bot cherche le prochain geste qui remplit la barre
+   quand elle baisse : l'idée (b)) ; desserrer le filtre qui coûte le plus de raccourcis pour le moins de morts ; rouvrir une map interdite ;
+   lancer plus de figures par vol. Elle s'écrit dans une copie du texte du pilote
    témoin, comme `ml/ecurie/etude/contre-coups/fabriquer.js`. **Interdit** : toucher à la main (réaction, coups brefs, suivi retardé, limites
    `HUMAIN`), toucher à `ml/bot/`. Prouve que le profil de la main de tes pilotes est le même objet que celui du témoin.
    - **Avant toute course d'essai** : `prediction.md`, avec l'heure lue à l'horloge (`date +%H:%M`), la règle, et tes paris chiffrés pour les
-     48 graines : raccourcis par minute, figures payées par minute, palier moyen, morts en vol par minute. La règle de jugement, écrite
+     48 graines : raccourcis par minute, figures payées par minute, palier moyen, morts en vol par minute, et la part du temps où la barre
+     de flow est pleine si elle se mesure depuis une partie. La règle de jugement, écrite
      d'avance : la règle « passe » si les raccourcis ou les figures payées montent nettement (intervalle à 99 % de la différence contre le
      témoin, graine par graine, tout entier au-dessus de zéro) **sans que le palier moyen baisse nettement** ; sinon « rien de net » ou
      « coûte du palier ».
@@ -89,7 +107,7 @@ maps. Une note du code dit : « Les joueurs, eux, y coupent (grotte : 5 raccourc
 - Une affirmation sans compte ne va pas dans le LISEZ-MOI ; un « n sur N » ou un intervalle à côté de chaque taux. Si l'échantillon est
   trop petit, écris-le. Ne présente pas une impression comme un fait. Une heure écrite est une heure lue à l'horloge.
 - Ménage ton budget : des scripts qui rangent leurs chiffres dans `sorties/` et n'affichent que quarante lignes ; ne lis jamais un fichier
-  de parties à l'écran. Vise 3 $ pour la question 1, 1,5 $ pour la question 2, 2,5 $ pour la question 3, et **garde 1 $** pour finir le
+  de parties à l'écran. Vise 3 $ pour la question 1, 1 $ pour la question 2, 3 $ pour la question 3, et **garde 1 $** pour finir le
   LISEZ-MOI et ton rapport.
 - **Le dépôt est public.** Aucune clé, aucune adresse e-mail, aucun nom de PC, aucun détail de famille ou de logement, aucun nom d'école.
   Les deux PC : « le Xeon » (celui-ci) et « le Ryzen ». Les prénoms : Sacha, Léo ; « la session principale » pour celle qui t'a lancé.
