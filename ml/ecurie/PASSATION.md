@@ -52,17 +52,20 @@ plafonnés au niveau de Sacha ; la ressemblance ne compte plus ; un champion ne 
 
 - **Sur le Xeon : rien de la session.** Un vieux `node projection.js` du 25/11 tourne encore (port 3161) : il n'est pas à cette session, ne pas
   l'arrêter sans le dire à Sacha.
-- **Sur le Ryzen : la sélection**, génération 76 au dernier envoi (30/11 à 13 h 00), champion `f2eca54ee99c` depuis la génération 23, avec le
-  code du 28/11 (fusion `98db666ae`). **Aucun envoi sur GitHub depuis 13 h 00** : signalé à Sacha. Lire son état :
-  `git fetch origin evolution-ryzen` puis `git show origin/evolution-ryzen:ml/evolution/etat/resume.txt`.
+- **Sur le Ryzen : la sélection, mise à jour n° 2 faite par Sacha le 30/11 à 13 h 47** (fusion `5ace5c479` de `a96ba7d39`). Vu dans son envoi de
+  16 h 00 : nouvelle époque `bb3e37855092` depuis la génération 76, les 26 pilotes en v:4, le champion `f2eca54ee99c` **a gardé son titre** à la
+  revalidation (dF + 1,10 ± 1,07 sur 24 graines), coffre + 1,48 palier, génération 78 en cours, aucune alerte. Il tourne encore avec **l'ancienne
+  note** (palier − 4 × écart). Lire son état : `git fetch origin evolution-ryzen` puis
+  `git show origin/evolution-ryzen:ml/evolution/etat/resume.txt`.
 
 ## 4. Ce qui attend Sacha
 
-1. **La mise à jour du Ryzen** (une seule fusion apporte tout : gènes v4, étalon à 20 parties, note spectacle). Les gestes sont les siens, avec
-   son assistant sur le Ryzen : arrêter ; **copier `etat\` et `champions\` hors du dépôt** (la migration est à sens unique) ; `git fetch origin` ;
-   `git merge --no-edit origin/bots-ecurie` ; lancer ; vérifier « nouvelle epoque », « identite … IDENTIQUE » trois fois, `"v":4` dans
-   `population.json`. Essayée à blanc sur son vrai état : `etude/mise-a-jour-2-ryzen/LISEZ-MOI.md` (fusion sans conflit, 26 noms gardés sur 26,
-   champion identique en course). Après elle, chaque génération envoyée porte les figures et raccourcis de chaque pilote vivant.
+1. **Faire arriver la nouvelle note sur le Ryzen** (une fusion de cinq minutes, aucune course rejouée). Les gestes sont les siens, avec son
+   assistant sur le Ryzen : arrêter (`arreter.cmd`) ; `git fetch origin` ; `git merge --no-edit origin/bots-ecurie` ; lancer (`lancer.cmd`) ;
+   vérifier que `sortie.log` dit « nouvelle epoque de notes … (les courses restent valables) » et que `node ml\evolution\etat.js` montre
+   « fig. x/min, racc. y/min » sur les lignes Champion et Temoin. La fusion passe sans conflit (essayée à 16 h 59 contre son envoi de 16 h 00).
+   Pas de copie de sauvegarde à refaire : cette fois rien n'est réécrit dans les pilotes. Après elle, chaque génération envoyée porte les figures
+   et les raccourcis de chaque pilote vivant. (La mise à jour n° 2 du 30/11, elle, est faite : `etude/mise-a-jour-2-ryzen/LISEZ-MOI.md`.)
 2. **Enregistrer la frénésie** : l'enregistreur du jeu ne note ni la barre de flow ni la frénésie. C'est un changement dans `code/`, donc son
    accord. Sans cela, « deux minutes en frénésie » ne se compare pas à lui.
 3. **Six parties d'un vrai débutant** : sans elles, sa question sur le joueur de palier 5 reste sans preuve.
@@ -71,7 +74,7 @@ plafonnés au niveau de Sacha ; la ressemblance ne compte plus ; un champion ne 
 
 ## 5. La suite, dans l'ordre (ce que je ferais en reprenant)
 
-1. **Suivre le Ryzen après sa mise à jour** : le résumé et `generations.jsonl` portent maintenant figures et raccourcis par pilote. Revoir le taux
+1. **Suivre le Ryzen une fois la note arrivée** : le résumé et `generations.jsonl` portent maintenant figures et raccourcis par pilote. Revoir le taux
    de 1,5 au bout de deux jours, sur ce qu'il produit (`config.json`, bloc `note.spectacle` : aucune course rejouée).
 2. **Les barreaux sous le niveau 10** : des mains plus faibles (réaction plus lente, fautes) fabriquées comme `handicap-essai/fabriquer.js`,
    jouées sur les 48 graines communes (i = 0 à 47), ajoutées à la table `BARREAUX` de `echelle.js`. Un barreau tous les trois niveaux de 3 à 21.
