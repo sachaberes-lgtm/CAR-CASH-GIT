@@ -27,7 +27,7 @@ function lire(f){const j=JSON.parse(zlib.gunzipSync(fs.readFileSync(f)));const p
 const DT=path.join(__dirname,'parties','suivi-temoin'),L=[],J={};
 for(const pil of pilotes){const DP=path.join(__dirname,'parties',pil);
   if(!fs.existsSync(DP)){L.push(pil+' : aucune course');continue;}
-  const gs=fs.readdirSync(DP).filter(x=>x.endsWith('.json.gz')&&parseInt(x,10)>=6001776&&fs.existsSync(path.join(DT,x))).sort();
+  const gs=fs.readdirSync(DP).filter(x=>x.endsWith('.json.gz')&&parseInt(x,10)>=6001776&&parseInt(x,10)<6003552&&fs.existsSync(path.join(DT,x))).sort();
   const P=gs.map(x=>lire(path.join(DP,x))),Tm=gs.map(x=>lire(path.join(DT,x))),n=gs.length,o={graines:n,mesures:{}};
   for(const k of ['racc','payees','palier','mortsVol']){
     const d=P.map((x,i)=>x[k]-Tm[i][k]),m=d.reduce((a,b)=>a+b,0)/n,sd=n>1?Math.sqrt(d.reduce((a,b)=>a+(b-m)*(b-m),0)/(n-1)):NaN,h=n>1?t995(n-1)*sd/Math.sqrt(n):NaN;

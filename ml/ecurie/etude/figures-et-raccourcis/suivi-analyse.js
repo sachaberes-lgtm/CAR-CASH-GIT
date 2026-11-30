@@ -18,11 +18,13 @@ const r2=x=>x==null?null:+x.toFixed(2);
 function wilson(k,n){if(!n)return null;const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [Math.max(0,c-h),Math.min(1,c+h)];}
 const pc=(k,n)=>{const w=wilson(k,n);return k+' sur '+n+(n?' ('+Math.round(100*k/n)+' %, '+Math.round(100*w[0])+'–'+Math.round(100*w[1])+')':'');};
 /* --neuves : les graines 6 001 776 et plus (i = 48 a 95) ; sans : les 48 premieres. Un pilote ne suivi (voltige-3) se lit dans parties/<nom>. */
-const ARGS=process.argv.slice(2),NEUVES=ARGS.indexOf('--neuves')>=0,choisis=ARGS.filter(x=>x!=='--neuves');
-const noms=choisis.length?choisis:['temoin','ennui','flow'],L=[],J={},BASE=(choisis.length||NEUVES)?'suivi-'+noms.join('-')+(NEUVES?'-neuves':''):'suivi';
+/* --neuves2 : le troisieme lot, les graines 6 003 552 et plus (i = 96 a 143). */
+const ARGS=process.argv.slice(2),LOT=ARGS.indexOf('--neuves2')>=0?2:ARGS.indexOf('--neuves')>=0?1:0,NEUVES=LOT>0,choisis=ARGS.filter(x=>x.indexOf('--')!==0);
+const lotDe=x=>{const g=parseInt(x,10);return g<6001776?0:g<6003552?1:2;};
+const noms=choisis.length?choisis:['temoin','ennui','flow'],L=[],J={},BASE=(choisis.length||NEUVES)?'suivi-'+noms.join('-')+(LOT===2?'-neuves2':LOT===1?'-neuves':''):'suivi';
 for(const nom of noms){let d=path.join(__dirname,'parties','suivi-'+nom);if(!fs.existsSync(d))d=path.join(__dirname,'parties',nom);if(!fs.existsSync(d))continue;
   let courses=0,memes=0,autres=0,minutes=0;const E=[],subis={n:0,morts:0},classes={};
-  for(const x of fs.readdirSync(d).filter(x=>x.endsWith('.json.gz')&&(parseInt(x,10)>=6001776)===NEUVES)){const j=lire(path.join(d,x));courses++;
+  for(const x of fs.readdirSync(d).filter(x=>x.endsWith('.json.gz')&&lotDe(x)===LOT)){const j=lire(path.join(d,x));courses++;
     const o=ORIG[nom]?path.join(ORIG[nom],x):null;if(o&&fs.existsSync(o)){const r=lire(o).resultat;if(r.empreinte!==j.resultat.empreinte||r.empreinteTouches!==j.resultat.empreinteTouches){autres++;continue;}memes++;}
     minutes+=((j.partie.fin&&j.partie.fin.t)||0)/60;
     const V=volsDe(j.partie),K=Object.keys(j.resultat.declenchements||{}),dec=[],eng=[];
