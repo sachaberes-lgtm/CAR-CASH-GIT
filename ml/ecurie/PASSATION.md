@@ -1,4 +1,4 @@
-# Passation — l'écurie des bots, le 30/11/2026 à 19 h 35
+# Passation — l'écurie des bots, le 1/12/2026 à 0 h 05
 
 À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (16 h 59) est dans l'historique git ; tout ce qui précède
 le 30/11 à 15 h est dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
@@ -47,8 +47,16 @@ avec la règle du bot qui sort exprès. Rien n'est livrable au jeu (`profils/`, 
 main de machine, notés en morts par minute au palier 30 par l'épreuve à palier imposé, sacre sur des graines jamais vues, coffre de 32 graines pour
 la courbe du progrès, reprise après toute coupure, relance après erreur. Relue par une session adverse (2 défauts bloquants et 10 sérieux
 corrigés), essayée quatre fois sur le Xeon avec le vrai jeu (62 épreuves, 0 panne : génération entière, nouvelle époque, arrêt en route, reprise).
-**Elle n'a encore tourné nulle part en vrai.** Constat des essais : plus de la moitié des épreuves finissent dans la grotte entre 1 700 et 2 100 m,
-5 à 6 s après l'entrée : « la mine ». Les gènes règlent un cerveau qui ne sait ni freiner ni conduire en vol dans une galerie.
+Première vraie marche sur le Xeon (19 h 32 à 23 h 40, 2 générations, 423 épreuves, aucune panne) : le pilote d'élite fait **2,04 morts par minute sur le coffre
+(vie moyenne 29,5 s, 32 épreuves)** ; 172 morts sur 355 dans la grotte, dont 55 dans « la mine » en moins de dix secondes.
+
+**L'expert sait freiner depuis le 30/11 à 23 h 40** (`etude/frein-avant-la-mine/LISEZ-MOI.md`, pari commité avant). Le bot a les mêmes touches
+qu'un joueur, mais **son cerveau ne demandait jamais le frein, ni le drift, ni le saut** (`ml/evolution/modele.js` l. 47) : aucune mutation ne
+pouvait le trouver. Une règle de cinq lignes (sur les maps à décor, lever la nitro et freiner quand un virage serré est à moins de 2 s et que la
+voiture dépasse 0,6 fois sa vitesse sûre) : première mine passée **12 fois sur 16 contre 4** (p = 0,006 ; 5 sur 8 contre 1 sur 8 sur les graines qui
+n'ont pas servi à choisir), **18,6 s de vie dans la grotte au palier 30 au lieu de 6,9 s**. Lever seulement la nitro ne change rien. Mesuré sur la
+grotte seule ; l'effet sur les autres maps sera lu sur le coffre. La règle est dans la sélection de l'expert (`config.json`, `retouches`), ses
+trois nombres mutent (`genesExpert`) ; le pilote de départ reste celui d'avant, sans frein, pour que le coffre mesure tout le progrès.
 
 **La note du Ryzen** (palier + 1,5 × figures + 1,5 × raccourcis, plafonnés) : **fusionnée par Sacha le 30/11 à 17 h 36** (`153869e3e`), « nouvelle
 epoque de notes » lue dans son journal. Ses risques, relevés par le contrôle : elle paie la figure lancée, pas réussie ; plus rien n'y tient l'air
@@ -56,7 +64,8 @@ humain ; elle ne fabrique qu'un niveau.
 
 ## 3. Ce qui tourne
 
-- **Sur le Xeon : la sélection de l'expert, lancée le 30/11 à 19 h 32**, 3 épreuves à la fois, dans une fenêtre réduite à son nom. État dans
+- **Sur le Xeon : la sélection de l'expert AVEC LE FREIN, relancée à neuf le 1/12 à 0 h 02**, 3 épreuves à la fois, dans une fenêtre réduite à son
+  nom. La première marche (sans frein, 19 h 32 à 23 h 40) est gardée de côté dans `etat-xeon-avant-frein/`. État dans
   `ml/ecurie/expert/etat-xeon/` (**jamais commité**, ignoré par git) ; suivre : `node ml/ecurie/expert/expert.js etat --etat ml/ecurie/expert/etat-xeon`.
   Une génération (128 épreuves) y prend plus d'une heure. Pour l'arrêter proprement : `type nul > ml\ecurie\expert\etat-xeon\STOP`.
   Elle a été lancée sans le lanceur `.cmd` : après une erreur ou un redémarrage du Xeon elle ne repart pas seule ; la relancer par
@@ -71,7 +80,9 @@ humain ; elle ne fabrique qu'un niveau.
 ## 4. Ce qui attend Sacha
 
 1. **Lancer l'expert sur le Ryzen** : `expert/LISEZ-MOI.md` § 1. En bref : arrêter la sélection des bots, `git fetch origin`,
-   `git merge --no-edit origin/bots-ecurie`, puis `ml\ecurie\expert\lancer-expert.cmd 10`. À lui de choisir : l'expert seul (conseillé) ou les deux
+   `git merge --no-edit origin/bots-ecurie`, puis `ml\ecurie\expert\lancer-expert.cmd 10`. S'il l'a lancé avant le frein (commit `fe5490543`) :
+   arrêter, refaire la fusion, relancer ; une nouvelle époque s'ouvre, la population est gardée et reçoit le frein, **mais son pilote de départ
+   recevrait le frein lui aussi** : mieux vaut alors repartir de zéro en déplaçant `ml\ecurie\expert\etat` (rien de précieux n'y est encore). À lui de choisir : l'expert seul (conseillé) ou les deux
    à la fois (`lancer-expert.cmd 5 --avec-la-selection`). De temps en temps, `envoyer-expert.cmd` pour qu'une session puisse lire où il en est.
 2. **Une phrase : « un bot de niveau N, c'est un bot qui… »** Proposition : il meurt au plus 0,4 fois par minute au palier N. Tout le reste en dépend.
 3. **Enregistrer la frénésie** (un changement dans `code/`, donc son accord) et **six parties d'un vrai débutant**, d'un ami, de Léo : le juge ne
@@ -80,10 +91,13 @@ humain ; elle ne fabrique qu'un niveau.
 
 ## 5. La suite, dans l'ordre (ce que je ferais en reprenant)
 
-1. **Lire l'expert** : `git show origin/evolution-ryzen:ml/ecurie/expert/etat/resume.txt` (et `etat-xeon/resume.txt` ici). Si le champion meurt
-   presque toujours dans la grotte vers 1 700 à 2 100 m : écrire une règle pour la mine (lever la nitro ou freiner avant le S, tenir le centre,
-   conduire en vol dans la galerie : jamais essayés) et la donner à toute la population par `"retouches"` dans `expert/config.json`.
-   Lire d'abord `etude/carte-des-outils-30-11/expert-et-mine.md`.
+1. **Lire l'expert** : `git show origin/evolution-ryzen:ml/ecurie/expert/etat/resume.txt` (et `etat-xeon/resume.txt` ici) : le coffre du champion
+   contre celui du pilote d'avant (2,04 morts par minute), ses réglages de frein, la map où il meurt encore. Puis, dans l'ordre : **(a)** le canyon
+   (0 traversée sur 16 avant le frein ; son plus petit virage ne se tient pas au-dessus de 1,10 fois la croisière : relire ce que le frein y fait) ;
+   **(b)** une vraie trajectoire dans un S (choisir sa ligne sur les trois virages au lieu de ne voir que le prochain), pour freiner de moins en
+   moins : sur le papier la mine se tient sans freiner jusqu'à 710 m/s ; **(c)** les deux gestes jamais demandés, le drift et le saut.
+   Toute règle neuve se donne à la population par `retouches` et `genesExpert` dans `expert/config.json`, après un pari commité et un essai sur
+   les 16 graines de `etude/entree-de-la-grotte` (modèle : `etude/frein-avant-la-mine/essai.js`). Lire `etude/carte-des-outils-30-11/expert-et-mine.md`.
 2. **Le vrai trou, une main humaine qui tient les paliers 7 à 20** : relancer les quatre dessins jugés
    (`etude/carte-des-outils-30-11/dessins-a-relancer.workflow.js`, arrêtés au bout de trois minutes le 30/11 pour garder du budget). Sans attendre,
    deux essais sans jeton jamais faits, 48 courses chacun sur les graines communes (i = 0 à 47), pari commité avant : le cerveau du champion du
@@ -103,6 +117,8 @@ humain ; elle ne fabrique qu'un niveau.
   aucun chemin de dossier d'utilisateur ; « le Xeon » et « le Ryzen ». La clé d'API n'est jamais affichée ni écrite.
 - **Ne jamais commiter `ml/ecurie/expert/etat/` ni `etat-xeon/` sur `bots-ecurie`** (seulement leur `.gitignore`) : l'état du Ryzen vit sur sa
   branche, un état commité ici ferait un conflit à sa prochaine fusion.
+- **Le cerveau des bots ne demande jamais le frein, le drift ni le saut** (sauf l'expert, qui freine depuis le 30/11). C'est vrai aussi des bots à
+  main humaine : un joueur ne les voit jamais freiner ni drifter (Léo drifte 16 % du temps au sol). À mettre sur la liste de « l'air humain ».
 - **Le mot « niveau »** : toujours dire lequel (« tient le palier » ou record). Le record sur 20 parties bouge de 4 à 5 niveaux selon le tirage.
 - Les graines naturelles (6 000 000 + 37 × i) : i = 0 à 191 jouées, prochain lot neuf i = 192 à 239. Les graines d'épreuve (7 000 000 + 43 × i) :
   i = 0 à 47 prises par les études, i ≥ 1 000 réservées à la sélection de l'expert.

@@ -15,9 +15,13 @@
 5. **Ça tourne sans personne** : aucun jeton, aucune clé, aucun abonnement, seulement le processeur du PC. Un arrêt, une erreur ou une coupure de
    courant ne perdent que les épreuves en cours ; il se relance seul après une erreur, et après un redémarrage du PC si la tâche planifiée est
    installée (§ 1), sinon d'un double-clic.
-6. **Ce que ça ne promet pas** : que le palier 30 soit tenable. Sur l'essai du 30/11, plus de la moitié des épreuves finissent au même endroit de
-   la grotte, 5 à 6 secondes après l'entrée. Si le résumé montre toujours cela après plusieurs jours, les réglages ne suffisent pas : il faudra
-   une règle de plus dans le cerveau (prévu, § 6) ou une décision sur le jeu.
+6. **Depuis le 30/11 à 23 h 40, l'expert sait freiner.** Le cerveau des bots ne demandait jamais le frein ; aucune mutation ne pouvait le trouver.
+   Une règle de cinq lignes (lever la nitro et freiner avant un virage trop serré) fait passer la première mine de la grotte 12 fois sur 16 au lieu
+   de 4 (`../etude/frein-avant-la-mine/LISEZ-MOI.md`). Tous les pilotes de la sélection la portent, sauf le pilote de départ, gardé tel qu'il
+   était pour mesurer le progrès ; ses trois nombres (à quelle distance, au-dessus de quelle vitesse) sont réglés par la sélection elle-même.
+7. **Ce que ça ne promet pas** : que le palier 30 soit tenable. Même avec le frein, l'expert meurt encore dans la grotte (18,6 s de vie au lieu
+   de 6,9 s). Si le résumé montre toujours la même map après plusieurs jours, il faudra une règle de plus dans le cerveau (une vraie trajectoire
+   dans les S, § 6) ou une décision sur le jeu.
 
 ## 1. Pour Sacha : le lancer sur le Ryzen
 
@@ -37,6 +41,10 @@ Puis, **à choisir** :
   à peu près deux fois moins vite.
 
 Sans le mot `--avec-la-selection`, l'expert **refuse de partir** tant que la sélection des bots tourne : c'est voulu.
+
+**Si tu l'avais déjà lancé avant le 1/12 à 0 h 05** (avant le frein) : `arreter-expert.cmd`, refaire les deux commandes `git` ci-dessus, renommer le
+dossier `ml\ecurie\expert\etat` en `etat-avant-frein`, puis relancer. Il repart de zéro avec le frein ; quelques heures d'avant ne valent pas un
+pilote de départ faussé.
 
 | pour… | faire |
 |---|---|
@@ -90,7 +98,9 @@ estimation, pas une mesure. Plus l'expert vit longtemps, plus une épreuve est l
 | règle | valeur (`config.json`) | pourquoi |
 |---|---|---|
 | population | 16 pilotes | |
-| génération 0 | le pilote d'élite, cinq réglages « prudents » déjà essayés à la main, les gènes du champion du Ryzen (avec la main de machine), puis des mutations | partir de tout ce qu'on sait déjà |
+| génération 0 | le pilote d'élite d'avant (sans le frein : c'est le pilote de départ, celui du coffre), le même avec le frein, cinq réglages « prudents » déjà essayés à la main, les gènes du champion du Ryzen (avec la main de machine), puis des mutations | partir de tout ce qu'on sait déjà |
+| le frein | une retouche du texte de tous les pilotes (`config.json`, `retouches`) : sur les maps à décor, quand un virage serré est à moins de `freinT` secondes devant, la nitro est levée au-dessus de `freinKN` × sa vitesse sûre et le frein tenu au-dessus de `freinKF` × | le cerveau ne freinait jamais |
+| les réglages d'expert | `freinT` (départ 2 s, de 0,5 à 4), `freinKN` et `freinKF` (départ 0,6, de 0,2 à 1,5) : propres à chaque pilote, ils mutent à chaque naissance (3 fois sur 10 chacun) et se croisent | le meilleur de trois essais n'est pas un optimum ; à 1,5 le frein ne sert presque plus, la sélection peut donc aussi l'éteindre |
 | graines par génération | 8, neuves, les mêmes pour tous | on compare les pilotes sur les mêmes courses |
 | renvois | les 4 moins bons à chaque génération (jamais le champion) | |
 | naissances | 1 « immigré » (le champion, 8 gènes changés fort), les autres par mutation (7 fois sur 10) ou croisement de deux bons | |
@@ -119,6 +129,11 @@ et ses propres épreuves de validation le font redescendre.
   2. relancé avec le programme corrigé : la nouvelle époque s'ouvre, la population est gardée, les deux coffres sont rejoués ;
   3. un arrêt demandé en route : il finit les 3 épreuves en cours et sort proprement ;
   4. la reprise : 1 épreuve à jouer sur 8, les 7 autres relues ; aucune épreuve en double dans le journal.
+- **Après l'ajout du frein et des réglages d'expert** (30/11, 23 h 41 à 0 h 02) : deux générations réduites avec le vrai jeu, relancées entre les
+  deux : 28 épreuves, 0 panne ; le pilote de départ garde bien son texte d'avant (même empreinte que le pilote d'élite de l'étude), les enfants
+  naissent avec des réglages de frein mutés (par exemple 2,113 s / 0,69 / 0,467). Cet ajout-là n'a **pas** été relu par une autre session.
+- **Une vraie marche sur le Xeon avant le frein** (19 h 32 à 23 h 40, 3 à la fois) : deux générations, 423 épreuves, aucune panne, arrêt
+  propre par le fichier STOP. Le pilote d'élite y fait 2,04 morts par minute sur le coffre (29,5 s de vie, 32 épreuves).
 - **Le lanceur Windows** `lancer-expert.cmd`, lancé tel quel : il passe ses arguments, sort avec le bon code.
 - **Pas vérifié** : les durées sur le Ryzen à 10 à la fois ; une vraie coupure de courant ; la tâche planifiée (elle change un réglage de Windows :
   je ne l'ai pas installée sur le Xeon) ; `envoyer-expert.cmd` sur le vrai dépôt (la relecture l'a essayé dans un dépôt jetable).
@@ -139,8 +154,12 @@ et ses propres épreuves de validation le font redescendre.
 - **Ce programme ne touche à rien de `ml/evolution`** : il en requiert `genome.js`, `commun.js`, `graines.js`. Les deux sélections ont chacune
   leur dossier d'état et leur verrou. **Ne jamais commiter `ml/ecurie/expert/etat/` sur `bots-ecurie`** (seulement son `.gitignore`) : l'état du
   Ryzen vit sur sa branche à lui, un état commité ici ferait un conflit à sa prochaine fusion.
-- **Limite connue** : les 129 gènes règlent le cerveau qui existe. Ce cerveau ne sait ni freiner ni conduire en vol dans une galerie ; si la mine
-  demande cela, aucune mutation ne le trouvera. Le résumé le montrera : presque toutes les morts du champion dans la grotte, vers 1 700 à 2 100 m.
+- **Ajouter un réglage d'expert** : `config.json`, `genesExpert` (`{cle, min, max, depart}`), et l'écrire `{{cle}}` dans le texte d'une retouche.
+  Un pilote d'avant, qui n'a pas ce réglage, prend la valeur de départ.
+- **Limite connue** : les 129 gènes règlent le cerveau qui existe. Ce cerveau ne demande jamais le drift ni le saut, ne conduit pas en vol dans
+  une galerie et ne trace pas de trajectoire sur plusieurs virages (il ne voit que le prochain) ; aucune mutation ne le trouvera. Le résumé le
+  montrera : les morts du champion restent dans la grotte ou au canyon. La suite logique : une trajectoire choisie sur les trois virages d'un S,
+  pour freiner de moins en moins (sur le papier, le S de la mine se tient sans freiner jusqu'à 710 m/s environ).
 - **À faire grossir un jour** : `courses.jsonl` n'est jamais purgé (environ 500 octets par épreuve, relu en entier au lancement : sans souci avant
   des mois) ; `pilotes/` garde 69 Ko par pilote né.
 

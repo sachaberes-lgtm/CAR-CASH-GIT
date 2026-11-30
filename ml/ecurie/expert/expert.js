@@ -46,6 +46,7 @@ const CFG=JSON.parse(fs.readFileSync(CONFIG,'utf8'));
   nb(CFG.coffre,'graines',1);for(const k of ['base','pas','entrainement','validation','coffre'])nb(CFG.graines,k,0);
   for(const k of ['genesMin','genesMax','sigma'])nb(CFG.generation0,k,0);
   if(CFG.renvois>=CFG.population)throw new Error('config.json : renvois doit rester sous population');
+  if(CFG.genesExpert){nb(CFG,'pGeneExpert',0);nb(CFG,'sigmaGeneExpert',0);for(const b of CFG.genesExpert){if(!b||typeof b.cle!=='string')throw new Error('config.json : genesExpert sans cle');for(const k of ['min','max','depart'])if(typeof b[k]!=='number'||!isFinite(b[k]))throw new Error('config.json : genesExpert « '+b.cle+' » : '+k+' doit etre un nombre');if(!(b.min<=b.depart&&b.depart<=b.max))throw new Error('config.json : genesExpert « '+b.cle+' » : depart hors bornes');}}
   if(!Array.isArray(CFG.semences)||!CFG.semences.length)throw new Error('config.json : il faut au moins une semence (la premiere est le pilote de depart)');
 })();
 /* la config de genome.js : celle de la selection (bornes, mutations), le temoin c0025, et ce que config.json de l'expert veut changer aux mutations */
@@ -79,7 +80,17 @@ const PROFIL_MACHINE='const PROFIL={\n  modele:\'machine\',graine:1,\n  chance:{
    premiere couche. config.json, "phases" : la generation a partir de laquelle B puis C s'ouvrent (l'espace de recherche grandit avec le temps). */
 const phaseDe=G=>{const P=CFG.phases||{};return P.C!=null&&G>=P.C?'C':P.B!=null&&G>=P.B?'B':'A';};
 const copier=g=>({v:g.v,A:Object.assign({},g.A),WV:Array.from(g.WV),WS:Array.from(g.WS)});
-function texteDe(genome){
+/* LES REGLAGES D'EXPERT (30/11 au soir, apres l'essai etude/frein-avant-la-mine) : des nombres que genome.js ne connait pas, propres a cette
+   selection. config.json, "genesExpert" : [{cle, min, max, depart}]. Chaque pilote porte les siens (v.x) ; une retouche du texte les lit par
+   {{cle}} ; ils mutent a chaque naissance (probabilite pGeneExpert par reglage, pas de sigmaGeneExpert x l'etendue, reflexion aux bornes) et se
+   croisent gene par gene. Un pilote sans v.x (etat d'avant) prend les valeurs de depart. */
+const GX=CFG.genesExpert||[];
+const xRepare=x=>{const r={};for(const b of GX){const v=x&&typeof x[b.cle]==='number'&&isFinite(x[b.cle])?x[b.cle]:b.depart;r[b.cle]=Math.round(Math.min(b.max,Math.max(b.min,v))*1000)/1000;}return r;};
+function muterX(x,rng){const r=xRepare(x);for(const b of GX){if(rng.suivant()<CFG.pGeneExpert){let v=r[b.cle]+rng.normal()*CFG.sigmaGeneExpert*(b.max-b.min);if(v>b.max)v=2*b.max-v;else if(v<b.min)v=2*b.min-v;r[b.cle]=v;}}return xRepare(r);}
+function croiserX(x1,x2,rng){const a=xRepare(x1),b=xRepare(x2),r={};for(const g of GX)r[g.cle]=rng.suivant()<.5?a[g.cle]:b[g.cle];return r;}
+/* l'identifiant d'un pilote : celui de son genome, mele a ses reglages d'expert quand il y en a (deux pilotes de meme genome peuvent differer) */
+const idDe=(g,x)=>GX.length?Cm.sha1(Gn.idDe(g)+'|'+JSON.stringify(xRepare(x))).slice(0,12):Gn.idDe(g);
+function texteDe(genome,x,sansRetouches){
   const d=Gn.valider(genome,CFGG);if(d)throw new Error('genome non conforme : '+d);
   let t=Gn.ecrirePilote(genome,{cfg:CFGG});
   const n=(t.match(RE_PROFIL)||[]).length;if(n!==1)throw new Error('le texte du pilote porte '+n+' bloc(s) PROFIL, il en faut un seul');
@@ -87,13 +98,17 @@ function texteDe(genome){
   /* LES RETOUCHES (config.json, "retouches") : une regle de plus dans le cerveau de TOUS les pilotes, ecrite comme un remplacement de texte
      {nom, cherche, remplace}. Le morceau cherche doit exister une fois et une seule, sinon tout s'arrete : une retouche qui ne prend pas ne
      passe jamais en silence. Les retouches entrent dans l'epoque. */
-  for(const R of CFG.retouches||[]){const k=t.split(R.cherche).length-1;
-    if(k!==1)throw new Error('retouche « '+R.nom+' » : le texte cherche apparait '+k+' fois, il en faut une');t=t.replace(R.cherche,()=>R.remplace);}
+  /* sansRetouches : le pilote de depart garde le texte d'AVANT toute retouche (le pilote d'elite tel qu'il a ete mesure le 28/11) : le coffre
+     compare ainsi chaque champion au vrai point de depart. Ses enfants, eux, portent les retouches. */
+  for(const R of (sansRetouches?[]:CFG.retouches||[])){const k=t.split(R.cherche).length-1;
+    if(k!==1)throw new Error('retouche « '+R.nom+' » : le texte cherche apparait '+k+' fois, il en faut une');
+    const X=xRepare(x),neuf=R.remplace.replace(/\{\{(\w+)\}\}/g,(m,c)=>{if(!(c in X))throw new Error('retouche « '+R.nom+' » : reglage d\'expert inconnu {{'+c+'}}');return String(X[c]);});
+    t=t.replace(R.cherche,()=>neuf);}
   return t;
 }
 /* pose le texte dans etat/pilotes/<sha12>.js et rend le pilote avec {sha, fichier} ; un fichier abime (coupure de courant) est reecrit */
 function poser(v){
-  const t=texteDe(v.genome),sha=Gn.shaPilote(t),f=path.join(F.pilotes,sha.slice(0,12)+'.js');
+  const t=texteDe(v.genome,v.x,v.sansRetouches),sha=Gn.shaPilote(t),f=path.join(F.pilotes,sha.slice(0,12)+'.js');
   let bon=false;try{bon=Gn.shaPilote(fs.readFileSync(f,'utf8'))===sha;}catch(e){}
   if(!bon)Cm.ecrireAtomiqueOctets(f,t);
   v.sha=sha;v.fichier=f;return v;
@@ -258,16 +273,16 @@ function lirePop(){
 }
 function generation0(){
   const T=Gn.genomeTemoin(CFGG),rng=Gr.mulberry32(CFG.graineMaitre>>>0),vivants=[],vus=new Set();
-  const ajouter=(g,origine,nom)=>{const id=Gn.idDe(g);if(vus.has(id))return null;vus.add(id);const v={id,genome:g,ne:0,parents:[],origine,nom:nom||null,mutes:diff(g,T)};vivants.push(v);return v;};
-  for(const S of CFG.semences){if(vivants.length>=CFG.population)break;const g=semence(S,T);if(!g){dire('semence « '+S.nom+' » : fichier absent, sautee');continue;}ajouter(g,'semence',S.nom);}
+  const ajouter=(g,origine,nom,x,sans)=>{x=xRepare(x);const id=sans?Gn.idDe(g):idDe(g,x);if(vus.has(id))return null;vus.add(id);const v={id,genome:g,x,sansRetouches:!!sans,ne:0,parents:[],origine,nom:nom||null,mutes:diff(g,T)};vivants.push(v);return v;};
+  for(const S of CFG.semences){if(vivants.length>=CFG.population)break;const g=semence(S,T);if(!g){dire('semence « '+S.nom+' » : fichier absent, sautee');continue;}ajouter(g,'semence',S.nom,S.x,S.sansRetouches);}
   if(!vivants.length||vivants[0].nom!==CFG.semences[0].nom)throw new Error('la premiere semence (le pilote de depart) doit exister');
   const g0=CFG.generation0,nS=vivants.length;let essais=0;
   while(vivants.length<CFG.population&&essais<1000){essais++;
     const parent=vivants[rng.entier(nS)];
     const g=Gn.muter(parent.genome,rng,{phase:'A',cfg:CFGG,genes:g0.genesMin+rng.entier(g0.genesMax-g0.genesMin+1),sigma:g0.sigma}).genome;
-    const v=ajouter(g,'g0');if(v)v.parents=[parent.id];}
+    const v=ajouter(g,'g0',null,muterX(parent.x,rng));if(v)v.parents=[parent.id];}
   return {format:'expert-1',epoque:epoque(),jeux:0,jeu_sha:null,generation:0,rng:rng.etat(),compteurs:{entrainement:0,validation:0},vivants,
-    champion:{id:vivants[0].id,depuis:0,nom:vivants[0].nom},reference:{id:vivants[0].id,genome:vivants[0].genome},grainesGeneration:[],validation:null,sacreFait:null,sacres:[],evenements:[]};
+    champion:{id:vivants[0].id,depuis:0,nom:vivants[0].nom},reference:{id:vivants[0].id,genome:vivants[0].genome,x:vivants[0].x,sansRetouches:vivants[0].sansRetouches},grainesGeneration:[],validation:null,sacreFait:null,sacres:[],evenements:[]};
 }
 function ouvrirEtat(){
   let pop=fs.existsSync(F.pop)||fs.existsSync(F.pop+'.avant')?lirePop():null;
@@ -284,13 +299,13 @@ function ouvrirEtat(){
        suivant (le fichier est alors renomme .pris) ; la population revient a sa taille par les renvois de la generation. */
     const dc=path.join(ETAT,'candidats');
     if(fs.existsSync(dc))for(const f of fs.readdirSync(dc).filter(x=>/\.json$/.test(x)).sort()){
-      try{const g=copier(Gn.migrer(JSON.parse(fs.readFileSync(path.join(dc,f),'utf8'))));Gn.reparer(g,CFGG);texteDe(g);const id=Gn.idDe(g);
-        if(!pop.vivants.some(v=>v.id===id)){pop.vivants.push({id,genome:g,ne:pop.generation,parents:[],origine:'candidat',nom:f.replace(/\.json$/,''),mutes:diff(g,pop.reference.genome)});dire('candidat « '+f+' » entre dans la population ('+id+')');}
+      try{const j=JSON.parse(fs.readFileSync(path.join(dc,f),'utf8')),x=xRepare(j.x);delete j.x;const g=copier(Gn.migrer(j));Gn.reparer(g,CFGG);texteDe(g,x);const id=idDe(g,x);
+        if(!pop.vivants.some(v=>v.id===id)){pop.vivants.push({id,genome:g,x,ne:pop.generation,parents:[],origine:'candidat',nom:f.replace(/\.json$/,''),mutes:diff(g,pop.reference.genome)});dire('candidat « '+f+' » entre dans la population ('+id+')');}
         fs.renameSync(path.join(dc,f),path.join(dc,f+'.pris'));}
       catch(x){dire('⚠ candidat « '+f+' » refuse : '+x.message);try{fs.renameSync(path.join(dc,f),path.join(dc,f+'.refuse'));}catch(y){}}}
   }else{pop=generation0();dire('generation 0 : '+pop.vivants.length+' pilotes ('+pop.vivants.filter(v=>v.origine==='semence').map(v=>v.nom).join(', ')+', puis des mutations), epoque '+pop.epoque);}
   for(const v of pop.vivants)poser(v);
-  pop.referencePilote=poser({genome:pop.reference.genome,id:pop.reference.id});
+  pop.referencePilote=poser({genome:pop.reference.genome,x:pop.reference.x,sansRetouches:pop.reference.sansRetouches,id:pop.reference.id});
   sauver(pop);return pop;
 }
 const vivant=(pop,id)=>pop.vivants.find(v=>v.id===id);
@@ -320,7 +335,9 @@ function resume(pop,idx,enMarche){
   L.push('','LE CHAMPION, toutes ses epreuves d\'entrainement et de validation : '+ligneNote(c));
   if(c&&c.instrument.n)L.push('  au sens strict de l\'epreuve (horloge partie, comparable au 1,67 du pilote d\'elite) : '+fr(r2(c.instrument.parMin))+' mort/min sur '+c.instrument.n+' epreuves');
   if(c&&c.morts)L.push('  ou il meurt : '+Object.entries(c.cartes).sort((a,b)=>b[1]-a[1]).map(e=>e[0]+' '+e[1]).join(', '));
-  if(ch){const m=diff(ch.genome,pop.reference.genome);L.push('  ses genes changes ('+m.length+') : '+(m.slice(0,14).map(x=>x.cle+' '+(typeof x.ref==='number'?r2(x.ref):x.ref)+'->'+(typeof x.val==='number'?r2(x.val):x.val)).join(', ')||'aucun')+(m.length>14?'…':''));}
+  if(ch){const m=diff(ch.genome,pop.reference.genome);L.push('  ses genes changes ('+m.length+') : '+(m.slice(0,14).map(x=>x.cle+' '+(typeof x.ref==='number'?r2(x.ref):x.ref)+'->'+(typeof x.val==='number'?r2(x.val):x.val)).join(', ')||'aucun')+(m.length>14?'…':''));
+    if(ch.sansRetouches)L.push('  (c\'est le pilote d\'avant : il ne porte aucune retouche, donc pas de frein)');
+    else if(GX.length)L.push('  ses reglages d\'expert : '+GX.map(g=>g.cle+' '+fr(xRepare(ch.x)[g.cle])).join(', ')+' (au depart : '+GX.map(g=>fr(g.depart)).join(', ')+')');}
   L.push('','LES MEILLEURS (note = morts par minute a difficulte egale, tiree vers la moyenne quand le pilote a peu joue ; plus bas = mieux) :');
   for(const v of pop.vivants.filter(v=>N.par[v.id].n>0).sort((a,b)=>cmp(N.par[a.id].note,N.par[b.id].note)).slice(0,8))
     L.push('  '+v.id+(v.id===pop.champion.id?' *':'  ')+' note '+fr(r2(N.par[v.id].note))+' ; '+ligneNote(N.par[v.id])+' ; ne gen. '+v.ne+' ('+v.origine+(v.nom?' '+v.nom:'')+')');
@@ -375,7 +392,7 @@ async function sacre(pop,idx,N,notes){
       pop.champion={id:P.id,depuis:G,nom:P.nom||null};pop.sacres.push({generation:G,id:P.id,sha:P.sha,p:+p.toFixed(5),rapport:r2(rapport),ancien:ch.id});
       const nom='g'+String(G).padStart(4,'0')+'-'+P.id;
       Cm.ecrireAtomiqueOctets(path.join(F.champions,nom+'.js'),fs.readFileSync(P.fichier));
-      Cm.ecrireAtomique(path.join(F.champions,nom+'.json'),JSON.stringify({id:P.id,sha:P.sha,generation:G,genome:P.genome,mutes:diff(P.genome,pop.reference.genome)},null,1)+'\n');
+      Cm.ecrireAtomique(path.join(F.champions,nom+'.json'),JSON.stringify({id:P.id,sha:P.sha,generation:G,genome:P.genome,x:xRepare(P.x),mutes:diff(P.genome,pop.reference.genome)},null,1)+'\n');
     }else P.rejet=G;
     sauver(pop);Cm.ajouterLigne(F.valid,ligne);
     if(decision==='sacre'){dire('★ NOUVEAU CHAMPION : '+P.id+' (generation '+G+')');if(!await assurerCoffre(P,pop,idx,N))return false;}
@@ -393,17 +410,17 @@ function renouveler(pop,notes){
   const tournoi=()=>{let m=null;for(let i=0;i<CFG.tournoi;i++){const v=gardes[rng.entier(gardes.length)];if(!m||par[v.id].note<par[m.id].note)m=v;}return m;};
   const aNaitre=Math.max(0,CFG.population-gardes.length);
   for(let i=0;i<aNaitre;i++){
-    let g,parents,origine,essais=0;
+    let g,x,parents,origine,essais=0;
     do{
-      if(i<CFG.immigres){g=Gn.muter(ch.genome,rng,{phase:phaseDe(G),cfg:CFGG,genes:CFG.immigreGenes,sigma:CFG.immigreSigma}).genome;parents=[ch.id];origine='immigre';}
+      if(i<CFG.immigres){g=Gn.muter(ch.genome,rng,{phase:phaseDe(G),cfg:CFGG,genes:CFG.immigreGenes,sigma:CFG.immigreSigma}).genome;x=muterX(ch.x,rng);parents=[ch.id];origine='immigre';}
       else{const p1=tournoi();
         if(rng.suivant()<CFG.pCroisement){let p2=tournoi();for(let e=0;e<5&&p2.id===p1.id;e++)p2=tournoi();
-          g=Gn.muter(Gn.croiser(p1.genome,p2.genome,rng),rng,{phase:phaseDe(G),cfg:CFGG}).genome;parents=[p1.id,p2.id];origine='croisement';}
-        else{g=Gn.muter(p1.genome,rng,{phase:phaseDe(G),cfg:CFGG}).genome;parents=[p1.id];origine='mutation';}}
+          g=Gn.muter(Gn.croiser(p1.genome,p2.genome,rng),rng,{phase:phaseDe(G),cfg:CFGG}).genome;x=muterX(croiserX(p1.x,p2.x,rng),rng);parents=[p1.id,p2.id];origine='croisement';}
+        else{g=Gn.muter(p1.genome,rng,{phase:phaseDe(G),cfg:CFGG}).genome;x=muterX(p1.x,rng);parents=[p1.id];origine='mutation';}}
       essais++;
-    }while(vus.has(Gn.idDe(g))&&essais<30);
-    const id=Gn.idDe(g);if(vus.has(id))continue;
-    vus.add(id);nes.push(poser({id,genome:g,ne:G+1,parents,origine,nom:null,mutes:diff(g,vivant(pop,parents[0]).genome)}));
+    }while(vus.has(idDe(g,x))&&essais<30);
+    const id=idDe(g,x);if(vus.has(id))continue;
+    vus.add(id);nes.push(poser({id,genome:g,x,ne:G+1,parents,origine,nom:null,mutes:diff(g,vivant(pop,parents[0]).genome)}));
   }
   pop.vivants=gardes.concat(nes);pop.rng=rng.etat();
   return {renvoyes:renvoyes.map(v=>({id:v.id,note:r2(par[v.id].note),n:par[v.id].n})),nes:nes.map(v=>({id:v.id,parents:v.parents,origine:v.origine,mutes:v.mutes.length}))};
@@ -480,10 +497,10 @@ function verifier(){
   console.log('A BLANC : rien n\'est joue, rien n\'est ecrit. Epoque '+epoqueDe(pop)+', palier '+CFG.palier+', tmax '+CFG.tmax+' s, '+pop.vivants.length+' pilotes, jeu '+shaJeu()+', '+process.version+'.');
   let fautes=0;
   for(const v of pop.vivants){let t=null,sha=null,profil=null;
-    try{t=texteDe(v.genome);sha=Gn.shaPilote(t);profil=chargerPilote(v.id+'.js',{source:t}).profil;}catch(e){fautes++;console.log('  ⚠ '+v.id+' : '+e.message);continue;}
+    try{t=texteDe(v.genome,v.x,v.sansRetouches);sha=Gn.shaPilote(t);profil=chargerPilote(v.id+'.js',{source:t}).profil;}catch(e){fautes++;console.log('  ⚠ '+v.id+' : '+e.message);continue;}
     const machine=profil===null||(profil&&profil.modele==='machine');if(!machine)fautes++;
     console.log('  '+v.id+' '+(v.origine+(v.nom?' '+v.nom:'')).padEnd(26)+' texte '+sha.slice(0,12)+' ('+t.length+' car.) ; main '+(machine?'de machine':'⚠ PAS de machine')+' ; '+v.mutes.length+' gene(s) change(s)'+
-      (v.mutes.length?' : '+v.mutes.slice(0,5).map(m=>m.cle).join(', ')+(v.mutes.length>5?'…':''):''));}
+      (v.mutes.length?' : '+v.mutes.slice(0,5).map(m=>m.cle).join(', ')+(v.mutes.length>5?'…':''):'')+(v.sansRetouches?' ; SANS retouche':GX.length?' ; expert '+GX.map(g=>xRepare(v.x)[g.cle]).join('/'):''));}
   console.log('graines : entrainement a partir de '+graine(CFG.graines.entrainement)+', validation '+graine(CFG.graines.validation)+', coffre '+grainesCoffre()[0]+' a '+grainesCoffre().slice(-1)[0]);
   console.log('une generation : '+pop.vivants.length+' x '+CFG.grainesParGeneration+' = '+pop.vivants.length*CFG.grainesParGeneration+' epreuves ; un sacre : '+2*CFG.sacre.graines+' par regard ; un coffre : '+CFG.coffre.graines);
   console.log(fautes?fautes+' PROBLEME(S)':'tout se charge');process.exit(fautes?1:0);
@@ -493,8 +510,8 @@ else if(CMD==='verifier')verifier();
 else if(CMD==='etat'){
   const pop=fs.existsSync(F.pop)||fs.existsSync(F.pop+'.avant')?lirePop():null;
   if(!pop){console.log('Aucun etat lisible dans '+ETAT+' : la selection de l\'expert n\'a jamais ete lancee ici.');process.exit(0);}
-  for(const v of pop.vivants){const t=texteDe(v.genome);v.sha=Gn.shaPilote(t);}
-  pop.referencePilote={id:pop.reference.id,sha:Gn.shaPilote(texteDe(pop.reference.genome))};
+  for(const v of pop.vivants){const t=texteDe(v.genome,v.x,v.sansRetouches);v.sha=Gn.shaPilote(t);}
+  pop.referencePilote={id:pop.reference.id,sha:Gn.shaPilote(texteDe(pop.reference.genome,pop.reference.x,pop.reference.sansRetouches))};
   const m=verrouVivant(F.verrou);
   process.stdout.write(resume(pop,charger(pop),m).replace(/^ecrit le .*$/m,'lu le '+heure()+' ; '+(m?'EN MARCHE':'A L\'ARRET')));
 }else{console.log('commande inconnue « '+CMD+' » : lancer, etat ou verifier');process.exit(2);}

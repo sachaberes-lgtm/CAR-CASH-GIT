@@ -2,7 +2,6 @@
   "palier": 30,
   "tmax": 600,
   "apres": 520,
-
   "population": 16,
   "renvois": 4,
   "grainesParGeneration": 8,
@@ -11,28 +10,34 @@
   "immigres": 1,
   "immigreGenes": 8,
   "immigreSigma": 0.3,
-  "phases": { "B": 30, "C": 60 },
-  "generation0": { "genesMin": 3, "genesMax": 6, "sigma": 0.15 },
+  "phases": {"B": 30, "C": 60},
+  "generation0": {"genesMin": 3, "genesMax": 6, "sigma": 0.15},
   "graineMaitre": 30113011,
-
   "priorMorts": 4,
-  "sacre": { "epreuvesMin": 24, "graines": 16, "regardsMax": 3, "alpha": 0.05, "pAbandon": 0.6, "rapportMax": 0.95, "margeNote": 0.97, "repos": 3 },
-  "coffre": { "graines": 32 },
-  "graines": { "base": 7000000, "pas": 43, "entrainement": 1000, "validation": 500000, "coffre": 900000 },
-
+  "sacre": {"epreuvesMin": 24, "graines": 16, "regardsMax": 3, "alpha": 0.05, "pAbandon": 0.6, "rapportMax": 0.95, "margeNote": 0.97, "repos": 3},
+  "coffre": {"graines": 32},
+  "graines": {"base": 7000000, "pas": 43, "entrainement": 1000, "validation": 500000, "coffre": 900000},
   "travailleurs": 3,
   "gardeMinutes": 90,
   "essaisPanne": 2,
-
-  "retouches": [],
-
+  "retouches": [
+    {"nom": "frein avant un virage serre", "cherche": "  return regarde?{ligne:ligne,nitro:m.nitro,regarder:'sorties'}:{ligne:ligne,nitro:m.nitro};", "remplace": "  /* RETOUCHE « frein » (30/11/2026, etude frein-avant-la-mine) : sur les maps a decor, quand un virage serre est a moins de freinT s devant, la nitro\n     est levee au-dessus de freinKN x sa vitesse sure et le frein (fleche du bas, volant presque droit, hors drift) tenu au-dessus de freinKF x. */\n  {const g9=v.virage,o9=regarde?{ligne:ligne,nitro:m.nitro,regarder:'sorties'}:{ligne:ligne,nitro:m.nitro};\n    if(DECOR[v.carte]&&g9&&g9.vSure>0&&g9.d<v.vitesse*{{freinT}}){\n      if(v.vitesse>{{freinKN}}*g9.vSure)o9.nitro=false;\n      if(v.vitesse>{{freinKF}}*g9.vSure&&Math.abs(+v.volant||0)<.2&&!v.drift)o9.manche=1;\n    }\n    return o9;}"}
+  ],
   "semences": [
-    { "nom": "pilote d'elite (c0025, main de machine)", "genes": {} },
-    { "nom": "prudent", "genes": { "nitroDecor": 0, "raccCartes_nuages": 0, "raccCartes_ville": 0, "raccCartes_espace": 0, "bandeDecor": 10 } },
-    { "nom": "nitro-decor-0", "genes": { "nitroDecor": 0 } },
-    { "nom": "sans-racc", "genes": { "raccCartes_nuages": 0, "raccCartes_ville": 0, "raccCartes_espace": 0 } },
-    { "nom": "bande-10", "genes": { "bandeDecor": 10 } },
-    { "nom": "nitro-decor-05", "genes": { "nitroDecor": 0.5 } },
-    { "nom": "genes du champion du Ryzen", "genomeFichier": "ml/ecurie/etude/niveaux-par-palier/champion-ryzen/pilotes/f2eca54ee99c.genome.json" }
-  ]
+    {"nom": "pilote d'elite d'avant (c0025, main de machine, sans la regle du frein)", "genes": {}, "sansRetouches": true},
+    {"nom": "pilote d'elite avec frein", "genes": {}},
+    {"nom": "prudent", "genes": {"nitroDecor": 0, "raccCartes_nuages": 0, "raccCartes_ville": 0, "raccCartes_espace": 0, "bandeDecor": 10}},
+    {"nom": "nitro-decor-0", "genes": {"nitroDecor": 0}},
+    {"nom": "sans-racc", "genes": {"raccCartes_nuages": 0, "raccCartes_ville": 0, "raccCartes_espace": 0}},
+    {"nom": "bande-10", "genes": {"bandeDecor": 10}},
+    {"nom": "nitro-decor-05", "genes": {"nitroDecor": 0.5}},
+    {"nom": "genes du champion du Ryzen", "genomeFichier": "ml/ecurie/etude/niveaux-par-palier/champion-ryzen/pilotes/f2eca54ee99c.genome.json"}
+  ],
+  "genesExpert": [
+    {"cle": "freinT", "min": 0.5, "max": 4, "depart": 2},
+    {"cle": "freinKN", "min": 0.2, "max": 1.5, "depart": 0.6},
+    {"cle": "freinKF", "min": 0.2, "max": 1.5, "depart": 0.6}
+  ],
+  "pGeneExpert": 0.3,
+  "sigmaGeneExpert": 0.12
 }

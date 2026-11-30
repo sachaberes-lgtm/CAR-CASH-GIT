@@ -1,0 +1,14 @@
+2026-11-30T22:28:00.120Z 8 epreuve(s) a jouer, 2 a la fois
+2026-11-30T22:29:51.287Z frein-60@7000387 : roche a s=1936 (route 1, 415.1 m/s), tenu 3.81 s
+2026-11-30T22:29:58.964Z frein-60@7000344 : roche a s=2112 (route 1, 418.8 m/s), tenu 4.3 s
+2026-11-30T22:32:17.357Z frein-60@7000430 : roche a s=5950 (route 1, 412.1 m/s), tenu 12.75 s PASSE
+2026-11-30T22:33:03.549Z frein-60@7000473 : roche a s=2151 (route 1, 390.3 m/s), tenu 4.93 s
+2026-11-30T22:34:38.235Z frein-60@7000516 : roche a s=6791 (route 1, 373 m/s), tenu 14.7 s PASSE
+2026-11-30T22:36:15.766Z frein-60@7000559 : roche a s=6367 (route 1, 287.8 m/s), tenu 20.12 s PASSE
+2026-11-30T22:36:19.144Z frein-60@7000602 : roche a s=3165 (route 1, 367.2 m/s), tenu 7.5 s PASSE
+2026-11-30T22:38:13.501Z frein-60@7000645 : roche a s=8322 (route 1, 583 m/s), tenu 16.6 s PASSE
+2026-11-30T22:38:13.501Z fini
+machine   mines passees : 4 sur 16 (i 0-7 : 3 sur 8 ; i 8-15 : 1 sur 8) ; vie moyenne au palier 6.5 s ; non valides 1
+          0:roche@2024 1:roche@1824 2:roche@1957(route 2)✓ 3:roche@2434 4:roche@1987(route 2)✓ 5:roche@3644✓ 6:roche@2139 7:roche@1706 8:roche@1717 9:roche@1762 10:roche@2018 11:roche@2043 12:lave@11758✓ 13:roche@1730 14:roche@2085 15:roche@1792
+frein-60  mines passees : 12 sur 16 (i 0-7 : 7 sur 8 ; i 8-15 : 5 sur 8) ; vie moyenne au palier 17.5 s ; non valides 1
+          0:eau@7673✓ 1:roche@3564(route 2)✓ 2:roche@9920✓ 3:roche@2056(route 2)✓ 4:roche@1987(route 2)✓ 5:roche@5517✓ 6:roche@2716 7:roche@2103(route 2)✓ 8:roche@2112 9:roche@1936 10:roche@5950✓ 11:roche@2151 12:roche@6791✓ 13:roche@6367✓ 14:roche@3165✓ 15:roche@8322✓
