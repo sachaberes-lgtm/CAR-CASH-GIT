@@ -1,12 +1,12 @@
-Generation 76, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
-EN MARCHE (pid 2196, signe de vie il y a 17 s, lance le 30/11 13:47)
-Debit : 465 courses/h (gen. 75 : 312 courses dont 312 jouees, 0 du cache, en 40 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 4.5 +- 0.1, palier 7.9, ecart E 0.84 (708 courses)
-Meneur   aa880a8da8e4 : F 6.0 +- 0.5, palier 8.7, ecart E 0.67 (48 courses)
-Temoin   19e3767cc346 (c0025) : F 3.6 +- 0.1, palier 7.0, ecart E 0.84 (720 courses)
-Coffre (29/11 20:02, gen. 54, 40 courses) : champion - temoin = palier +1.48, E -0.08, ecart classique -0.09
-Validation (gen. 74) : 93ed9cce contre f2eca54e : arrete au 1er regard, sur 24 graines (z -0.22 sous 0.50)
-Gen. 75 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Generation 77, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
+EN MARCHE (pid 2196, signe de vie il y a 16 s, lance le 30/11 13:47)
+Debit : 384 courses/h (gen. 76 : 440 courses dont 440 jouees, 0 du cache, en 69 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 6.3 +- 1.1, palier 8.8, ecart E 0.64 (12 courses)
+Meneur   ? : pas encore note
+Temoin   19e3767cc346 (c0025) : F 6.0 +- 1.1, palier 8.5, ecart E 0.62 (12 courses)
+Coffre (30/11 14:56, gen. 76, 40 courses) : champion - temoin = palier +1.48, E -0.05, ecart classique -0.06
+Revalidation (gen. 76) : f2eca54ee99c contre 19e3767cc346 : GARDE SON TITRE (dF +1.10 +- 1.07 sur 24 graines)
+Gen. 76 : 0 course(s) non mesuree(s) sur 440 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
 Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.14, t...
