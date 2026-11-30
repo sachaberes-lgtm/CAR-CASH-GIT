@@ -57,6 +57,7 @@ bonnes courses de chaque bot, pas des courses moyennes) :
 | `bot-champion-c0025` | le témoin (champion c0025, main aux délais d'un humain) | 6000259 | palier 10, 238,7 s, 14 figures payées, 4 raccourcis, jade > grotte > ville > espace, mort « air » |
 | `bot-main-sans-delai` | le même cerveau, main machine (aucun délai) | 6001295 | palier 24, 226,4 s, 5 figures payées, 7 raccourcis, nuages > ville > grotte > jade > canyon ; une mort à 200,8 s (paroi), la seconde chance, puis une mort à 226,4 s |
 | `bot-champion-ryzen` | le champion du Ryzen (génome f2eca54ee99c) | 6001295 | palier 10, 178,9 s, 7 figures payées, 4 raccourcis, nuages > ville > espace > canyon, mort « paroi » |
+| `bot-qui-s-ennuie` (30/11, 6 h 34) | `voltige-3` : le témoin plus la règle « sortir exprès pour faire des figures » (`ml/ecurie/etude/figures-et-raccourcis/`) | 6002775 | palier 10, 213,4 s, 17 figures payées, 1 raccourci, espace > jade > grotte, mort « roche » ; six sorties voulues dans l'espace, vers 6 s, 15 s, 26 s, 37 s, 48 s et 91 s ; course choisie par `choisir-video.js` pour montrer le geste |
 
 Sur leurs 48 courses naturelles, le témoin fait 2,3 figures payées et 0,74 raccourci par minute ; la main machine 2,1 et 0,96.
 
