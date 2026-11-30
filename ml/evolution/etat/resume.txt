@@ -1,12 +1,12 @@
-Generation 68, phase C, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
-EN MARCHE (pid 11256, signe de vie il y a 3 s, lance le 28/11 13:11)
-Debit : 379 courses/h (gen. 67 : 312 courses dont 312 jouees, 0 du cache, en 49 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 4.5 +- 0.1, palier 7.9, ecart E 0.85 (612 courses)
-Meneur   cf6b306ce0fb : F 6.3 +- 0.4, palier 8.9, ecart E 0.65 (84 courses)
-Temoin   19e3767cc346 (c0025) : F 3.7 +- 0.1, palier 7.0, ecart E 0.83 (624 courses)
+Generation 69, phase C, epoque 3c3d44e8bd9b (depuis la gen. 16), 12 graines par generation, 26 vivants
+EN MARCHE (pid 11256, signe de vie il y a 2 s, lance le 28/11 13:11)
+Debit : 386 courses/h (gen. 68 : 312 courses dont 312 jouees, 0 du cache, en 48 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 4.5 +- 0.1, palier 7.9, ecart E 0.85 (624 courses)
+Meneur   8f4b14945751 : F 6.3 +- 0.5, palier 8.9, ecart E 0.66 (48 courses)
+Temoin   19e3767cc346 (c0025) : F 3.7 +- 0.1, palier 7.0, ecart E 0.83 (636 courses)
 Coffre (29/11 20:02, gen. 54, 40 courses) : champion - temoin = palier +1.48, E -0.08, ecart classique -0.09
 Validation (gen. 64) : cf6b306c contre f2eca54e : arrete au 6e regard, sur 84 graines (z 0.38 sous 0.50)
-Gen. 67 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 68 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
-Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.13, t...
+Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.15, t...
