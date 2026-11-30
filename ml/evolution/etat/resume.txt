@@ -1,12 +1,12 @@
-Generation 85, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
-EN MARCHE (pid 20912, signe de vie il y a 8 s, lance le 30/11 17:36)
-Debit : 402 courses/h (gen. 84 : 312 courses dont 312 jouees, 0 du cache, en 47 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 9.8 +- 0.3, palier 8.0, fig. 0.58/min, racc. 0.61/min (108 courses)
-Meneur   7d4d0da5778f : F 10.8 +- 0.5, palier 9.1, fig. 0.42/min, racc. 0.66/min (48 courses)
-Temoin   19e3767cc346 (c0025) : F 10.0 +- 0.4, palier 7.5, fig. 0.81/min, racc. 0.87/min (108 courses)
+Generation 87, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
+EN MARCHE (pid 20912, signe de vie il y a 7 s, lance le 30/11 17:36)
+Debit : 461 courses/h (gen. 86 : 312 courses dont 312 jouees, 0 du cache, en 41 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 10.0 +- 0.3, palier 8.2, fig. 0.58/min, racc. 0.60/min (132 courses)
+Meneur   35423237f937 : F 10.5 +- 0.5, palier 8.6, fig. 0.48/min, racc. 0.77/min (48 courses)
+Temoin   19e3767cc346 (c0025) : F 9.8 +- 0.3, palier 7.3, fig. 0.78/min, racc. 0.86/min (132 courses)
 Coffre (30/11 14:56, gen. 76, 40 courses) : champion - temoin = palier +1.48, E -0.05, ecart classique -0.06
 Revalidation (gen. 76) : f2eca54ee99c contre 19e3767cc346 : GARDE SON TITRE (dF +1.10 +- 1.07 sur 24 graines)
-Gen. 84 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 86 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
-Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.14, t...
+Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.13, t...
