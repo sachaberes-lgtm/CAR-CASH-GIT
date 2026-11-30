@@ -1,0 +1,15 @@
+== suivi-temoin : 1 courses, 1 identiques a l'original, 0 differentes (ecartees) ; 3.4 min
+   vols SUBIS (premiere decision en vol sans engagement) : morts 1 sur 11 (9 %, 2–38)
+   RACCOURCIS engages · toutes maps : 3 (0.87 /min) ; abandonnes avant le decollage 0 ; voles 3
+      morts 0 sur 3 (0 %, 0–56) {} ; poses 3
+      duree annoncee mediane 2.18 s ; duree vraie mediane 2.28 s (poses : 2.28 s ; morts : null s) ; vols d'1 s de plus qu'annonce 0 sur 3 (0 %, 0–56) ; d'1 s de moins 0 sur 3 (0 %, 0–56)
+      gain annonce median 0 m ; gain vrai median des poses -43 m ; poses qui gagnent 60 m ou plus 1 sur 3 (33 %, 6–79) ; figures par vol pose 0
+   RACCOURCIS engages · espace : 1 (0.29 /min) ; abandonnes avant le decollage 0 ; voles 1
+      morts 0 sur 1 (0 %, 0–79) {} ; poses 1
+      duree annoncee mediane 3.38 s ; duree vraie mediane 3.6 s (poses : 3.6 s ; morts : null s) ; vols d'1 s de plus qu'annonce 0 sur 1 (0 %, 0–79) ; d'1 s de moins 0 sur 1 (0 %, 0–79)
+      gain annonce median 0 m ; gain vrai median des poses -55 m ; poses qui gagnent 60 m ou plus 0 sur 1 (0 %, 0–79) ; figures par vol pose 0
+   RACCOURCIS engages · nuages : 2 (0.58 /min) ; abandonnes avant le decollage 0 ; voles 2
+      morts 0 sur 2 (0 %, 0–66) {} ; poses 2
+      duree annoncee mediane 2 s ; duree vraie mediane 2.05 s (poses : 2.05 s ; morts : null s) ; vols d'1 s de plus qu'annonce 0 sur 2 (0 %, 0–66) ; d'1 s de moins 0 sur 2 (0 %, 0–66)
+      gain annonce median 89 m ; gain vrai median des poses 78.5 m ; poses qui gagnent 60 m ou plus 1 sur 2 (50 %, 9–91) ; figures par vol pose 0
+

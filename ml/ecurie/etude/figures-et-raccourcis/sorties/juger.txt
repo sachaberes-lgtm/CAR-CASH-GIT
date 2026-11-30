@@ -1,14 +1,14 @@
-== ennui : 6 graines (moyennes par course ; difference graine par graine, intervalle a 99 %)
-  racc      pilote 0.18  temoin 0.25  difference -0.06  [-1.09 ; 0.96]
-  payees    pilote 1.06  temoin 1.15  difference -0.09  [-1.24 ; 1.05]
-  palier    pilote 4.33  temoin 6.17  difference -1.83  [-5.5 ; 1.84]
-  mortsVol  pilote 1.89  temoin 1.23  difference 0.66  [-1.65 ; 2.98]
-  VERDICT : rien de net (sur 6 graines seulement : un essai, pas une preuve)
-== flow : 6 graines (moyennes par course ; difference graine par graine, intervalle a 99 %)
-  racc      pilote 0.37  temoin 0.25  difference 0.13  [-1.02 ; 1.28]
-  payees    pilote 1.84  temoin 1.15  difference 0.69  [-1.09 ; 2.46]
-  palier    pilote 7.17  temoin 6.17  difference 1  [-1.75 ; 3.75]
-  mortsVol  pilote 1.2  temoin 1.23  difference -0.03  [-0.33 ; 0.27]
-  VERDICT : rien de net (sur 6 graines seulement : un essai, pas une preuve)
+== ennui : 48 graines (moyennes par course ; difference graine par graine, intervalle a 99 %)
+  racc      pilote 0.74  temoin 0.7  difference 0.05  [-0.09 ; 0.19]
+  payees    pilote 1.84  temoin 1.76  difference 0.08  [-0.28 ; 0.44]
+  palier    pilote 6.44  temoin 6.9  difference -0.46  [-1.34 ; 0.42]
+  mortsVol  pilote 1.09  temoin 0.9  difference 0.19  [-0.14 ; 0.52]
+  VERDICT : rien de net
+== flow : 48 graines (moyennes par course ; difference graine par graine, intervalle a 99 %)
+  racc      pilote 0.73  temoin 0.7  difference 0.04  [-0.09 ; 0.17]
+  payees    pilote 1.9  temoin 1.76  difference 0.14  [-0.08 ; 0.36]
+  palier    pilote 6.94  temoin 6.9  difference 0.04  [-0.44 ; 0.53]
+  mortsVol  pilote 0.88  temoin 0.9  difference -0.02  [-0.05 ; 0.02]
+  VERDICT : rien de net
 
 La part du temps ou la barre de flow est pleine ne se mesure pas depuis une partie (la barre n'y est pas gardee) : non jugee.

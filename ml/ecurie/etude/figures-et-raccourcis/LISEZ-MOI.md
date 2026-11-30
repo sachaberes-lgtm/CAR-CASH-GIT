@@ -32,7 +32,7 @@ Chaque bot : 48 courses naturelles sur les mêmes graines, 93 à 224 minutes.
 ## Ce que cela ne dit pas
 
 - Pourquoi : la carte interdite, un filtre trop sévère, des sorties que les yeux ne voient pas, ou des raccourcis tentés et ratés. C'est
-  l'objet de l'étude préparée dans `ml/ecurie/consignes-agents/figures-et-raccourcis.md`, qui attend le oui de Sacha (8 $ au plus).
+  l'objet de l'étude de l'agent, plus bas (lancée à 3 h 39 après le oui de Sacha, 3,63 $).
 - Ce que coûterait plus d'audace en morts. Les joueurs meurent aussi de leurs raccourcis ; ce compte n'est pas fait.
 - 14 parties seulement : les taux des joueurs sont un ordre de grandeur. Les joueurs roulent aussi plus haut en palier que le témoin ;
   la main machine, qui roule aussi vite qu'eux, écarte cette explication pour les raccourcis.
@@ -42,6 +42,35 @@ Chaque bot : 48 courses naturelles sur les mêmes graines, 93 à 224 minutes.
 ## La commande
 
     node ml/ecurie/etude/figures-et-raccourcis/face-aux-joueurs.js > ml/ecurie/etude/figures-et-raccourcis/sorties/face-aux-joueurs.txt
+
+---
+
+# Le verdict sur 48 graines : rien de net pour « ennui » et « flow » (30/11/2026, 4 h 27, session principale)
+
+96 courses jouées sur le Xeon de 4 h 03 à 4 h 26, sans jeton, aucune en échec (`sorties/lancer-ennui.txt`, `sorties/lancer-flow.txt`). La règle
+de jugement est celle de l'agent (`prediction.md`, 3 h 54), appliquée sans retouche par `juger.js` (`sorties/juger.txt` ; le verdict de l'essai
+sur 6 graines est gardé dans `sorties/juger-6-graines.txt`). Mes paris étaient rangés avant la première course (`prediction-48.md`, 4 h 03).
+Moyennes par course ; différence contre le témoin graine par graine, intervalle à 99 %.
+
+| mesure | témoin | `ennui` | différence | `flow` | différence |
+|---|---|---|---|---|---|
+| raccourcis par minute | 0,70 | 0,74 | + 0,05 [− 0,09 ; + 0,19] | 0,73 | + 0,04 [− 0,09 ; + 0,17] |
+| figures payées par minute | 1,76 | 1,84 | + 0,08 [− 0,28 ; + 0,44] | 1,90 | + 0,14 [− 0,08 ; + 0,36] |
+| palier moyen | 6,90 | 6,44 | − 0,46 [− 1,34 ; + 0,42] | 6,94 | + 0,04 [− 0,44 ; + 0,53] |
+| morts en vol par minute | 0,90 | 1,09 | + 0,19 [− 0,14 ; + 0,52] | 0,88 | − 0,02 [− 0,05 ; + 0,02] |
+| verdict écrit d'avance | | **rien de net** | | **rien de net** | |
+
+- **Les deux règles jouent peu.** 27 courses sur 48 sont identiques à celles du témoin pour `ennui`, 35 sur 48 pour `flow` (mêmes empreintes du
+  jeu et des touches). Parmi celles qui changent : `ennui`, 9 plus longues et 12 plus courtes ; `flow`, 9 plus longues et 4 plus courtes.
+- **Toutes courses réunies** (`node ml/ecurie/etude/figures-et-raccourcis/controle.js ennui flow`, `sorties/controle.txt`) : 2,48 et 2,54 figures
+  payées par minute contre 2,30 pour le témoin (les joueurs : 4,9). Dans l'espace, `ennui` fait 151 vols contre 116 pour le témoin, `flow` 120.
+- **Mes paris** : les deux verdicts « rien de net » (pariés à 60 % et 55 %) : tenus. Figures payées d'`ennui` : 1,9 parié, 1,84. Palier de
+  `flow` : 7,0 parié, 6,94. Perdus : le palier d'`ennui` (5,9 parié, 6,44 : je le voyais plus coûteux), les figures payées de `flow` (2,2 parié,
+  1,90), et la part des courses de `flow` identiques au témoin (40 % parié, 73 %). Les paris de l'agent sur les figures payées (2,3 et 2,6)
+  étaient trop hauts ; son palier d'`ennui` (6,6) était juste.
+- **Ce que cela veut dire.** Telles qu'elles sont écrites, ces deux règles ne donnent pas le bot que Sacha décrit : elles ne jouent que dans deux
+  maps, sous beaucoup de conditions, et n'ajoutent presque pas de figures. Elles ne coûtent pas de palier non plus. Avant d'en écrire d'autres,
+  il manque une mesure : ce qui arrive aux vols que le bot décide (la suite, ci-dessous, quand elle sera faite).
 
 ---
 

@@ -1,0 +1,4 @@
+== suivi-temoin : 660 lignes -> 660 ; lignes changees 2 ; profil de la main IDENTIQUE (bb745b50cdb1)
+== suivi-ennui : 684 lignes -> 684 ; lignes changees 4 ; profil de la main IDENTIQUE (bb745b50cdb1)
+== suivi-flow : 684 lignes -> 684 ; lignes changees 4 ; profil de la main IDENTIQUE (bb745b50cdb1)
+RESULTAT : trois pilotes suivis ecrits

@@ -1,41 +1,41 @@
 {
  "ennui": {
-  "graines": 6,
+  "graines": 48,
   "mesures": {
    "racc": {
-    "pilote": 0.18,
-    "temoin": 0.25,
-    "diff": -0.06,
+    "pilote": 0.74,
+    "temoin": 0.7,
+    "diff": 0.05,
     "ic99": [
-     -1.09,
-     0.96
+     -0.09,
+     0.19
     ]
    },
    "payees": {
-    "pilote": 1.06,
-    "temoin": 1.15,
-    "diff": -0.09,
+    "pilote": 1.84,
+    "temoin": 1.76,
+    "diff": 0.08,
     "ic99": [
-     -1.24,
-     1.05
+     -0.28,
+     0.44
     ]
    },
    "palier": {
-    "pilote": 4.33,
-    "temoin": 6.17,
-    "diff": -1.83,
+    "pilote": 6.44,
+    "temoin": 6.9,
+    "diff": -0.46,
     "ic99": [
-     -5.5,
-     1.84
+     -1.34,
+     0.42
     ]
    },
    "mortsVol": {
-    "pilote": 1.89,
-    "temoin": 1.23,
-    "diff": 0.66,
+    "pilote": 1.09,
+    "temoin": 0.9,
+    "diff": 0.19,
     "ic99": [
-     -1.65,
-     2.98
+     -0.14,
+     0.52
     ]
    }
   },
@@ -43,42 +43,42 @@
   "erreurs": 0
  },
  "flow": {
-  "graines": 6,
+  "graines": 48,
   "mesures": {
    "racc": {
-    "pilote": 0.37,
-    "temoin": 0.25,
-    "diff": 0.13,
+    "pilote": 0.73,
+    "temoin": 0.7,
+    "diff": 0.04,
     "ic99": [
-     -1.02,
-     1.28
+     -0.09,
+     0.17
     ]
    },
    "payees": {
-    "pilote": 1.84,
-    "temoin": 1.15,
-    "diff": 0.69,
+    "pilote": 1.9,
+    "temoin": 1.76,
+    "diff": 0.14,
     "ic99": [
-     -1.09,
-     2.46
+     -0.08,
+     0.36
     ]
    },
    "palier": {
-    "pilote": 7.17,
-    "temoin": 6.17,
-    "diff": 1,
+    "pilote": 6.94,
+    "temoin": 6.9,
+    "diff": 0.04,
     "ic99": [
-     -1.75,
-     3.75
+     -0.44,
+     0.53
     ]
    },
    "mortsVol": {
-    "pilote": 1.2,
-    "temoin": 1.23,
-    "diff": -0.03,
+    "pilote": 0.88,
+    "temoin": 0.9,
+    "diff": -0.02,
     "ic99": [
-     -0.33,
-     0.27
+     -0.05,
+     0.02
     ]
    }
   },
