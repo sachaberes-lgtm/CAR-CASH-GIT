@@ -59,6 +59,8 @@ bonnes courses de chaque bot, pas des courses moyennes) :
 | `bot-champion-ryzen` | le champion du Ryzen (génome f2eca54ee99c) | 6001295 | palier 10, 178,9 s, 7 figures payées, 4 raccourcis, nuages > ville > espace > canyon, mort « paroi » |
 | `bot-qui-s-ennuie` (30/11, 6 h 34) | `voltige-3` : le témoin plus la règle « sortir exprès pour faire des figures » (`ml/ecurie/etude/figures-et-raccourcis/`) | 6002775 | palier 10, 213,4 s, 17 figures payées, 1 raccourci, espace > jade > grotte, mort « roche » ; six sorties voulues dans l'espace, vers 6 s, 15 s, 26 s, 37 s, 48 s et 91 s ; course choisie par `choisir-video.js` pour montrer le geste |
 | `bot-pilote-elite` (30/11, 13 h 19, en deux parties : `-leger-1` de 0 à 4 min, `-leger-2` la suite) | le pilote d'élite : le cerveau du témoin avec la main de machine (`handicap-essai/pilotes/machine.js`) | 6000481 | palier 30, 465,2 s, 33 figures payées, 7 raccourcis, douze maps ; première mort à 266,6 s (grotte, palier 20), seconde chance, palier 30 à 320,7 s, puis 144,5 s à la vitesse maximale, mort « roche » à l'entrée de la grotte ; sa plus longue course sur 48 (palier moyen 22,3) : choisie, pas moyenne. Une course de près de 8 minutes ne tient pas dans un envoi : `?coupeLeger=240` écrit la copie légère en deux fichiers coupés sur une image clé |
+| `bot-barreau-main-lente` (30/11, 14 h 49) | le barreau « main lente » de l'échelle (`handicap-essai/pilotes/main-lente.js`) | 6000518 | palier 5, 104,8 s, jade > espace, mort « air » ; une course au palier médian du barreau, pas sa meilleure |
+| `bot-barreau-fleche-tenue` (30/11, 14 h 49) | le barreau « flèche tenue » (`main-decomposee/pilotes/sans-coups.js`) | 6000518 | palier 9, 151,9 s, jade > espace > nuages, mort « air » ; la même graine que « main lente », pour comparer deux mains sur la même route |
 
 Sur leurs 48 courses naturelles, le témoin fait 2,3 figures payées et 0,74 raccourci par minute ; la main machine 2,1 et 0,96.
 
@@ -66,6 +68,10 @@ Sur leurs 48 courses naturelles, le témoin fait 2,3 figures payées et 0,74 rac
 mais le film continue (11,6 s pour la main machine). Les compteurs et le palier se lisent donc au temps de l'enregistrement (le temps des
 images moins les pauses déjà passées, `tempsDe` dans `faire-compose2.js`), le panneau des neurones au temps des images. Sans cela, les compteurs
 auraient pris 11,6 s d'avance sur l'image après la seconde chance.
+
+**Un second piège (30/11).** Deux tournages lancés en même temps dans deux onglets se gênent : les deux pages partagent la sauvegarde du jeu, et la course
+filmée s'écarte de la course sans écran dès 0,1 s (écart de 2 à 3 km). La salle de projection le dit elle-même (« différente … écart max »). Un film à la
+fois ; on ne garde un film que si l'écart maximal est de 0 m.
 
 **Ce que la vidéo ne montre pas juste** : après une seconde chance, le compteur PALIER du bandeau suit les pièces du moment (elles baissent), alors
 que le palier d'une course se compte sur le sommet des pièces. Le film du jeu, lui, est exact.

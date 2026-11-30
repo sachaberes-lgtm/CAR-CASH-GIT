@@ -69,7 +69,8 @@
   "note": {
     "passes": 10,
     "retrecir": 12,
-    "poidsEcart": 4,
+    "poidsEcart": 0,
+    "spectacle": { "poidsFigures": 1.5, "plafondFigures": 3, "poidsRaccourcis": 1.5, "plafondRaccourcis": 3.5 },
     "zoneMorte": 1,
     "borneZ": 8,
     "poidsMesures": { "volDuree": 0.5, "ondulation": 0.5, "vols": 0.5, "volsCourts": 0.5 },

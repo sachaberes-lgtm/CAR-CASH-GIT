@@ -105,7 +105,10 @@ function dateCourte(iso){
   return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes());}
 function note(x){
   if(!x||typeof x!=='object')return 'pas encore note';
-  return 'F '+nb(x.F)+(x.se_F!=null?' +- '+nb(x.se_F):'')+', palier '+nb(x.ahat!=null?x.ahat:x.a)+', ecart E '+nb(x.E,2)+(x.n!=null?' ('+x.n+' courses)':'');}
+  /* (30/11/2026) la note « spectacle » : quand l'etat porte les figures en l'air et les raccourcis par minute, la ligne les montre a la place
+     de l'ecart E (qui ne decide plus rien et reste dans tableau.html) : la ligne doit tenir dans LARGEUR */
+  return 'F '+nb(x.F)+(x.se_F!=null?' +- '+nb(x.se_F):'')+', palier '+nb(x.ahat!=null?x.ahat:x.a)+
+    (typeof x.figures==='number'?', fig. '+nb(x.figures,2)+'/min, racc. '+nb(x.raccourcis,2)+'/min':', ecart E '+nb(x.E,2))+(x.n!=null?' ('+x.n+' courses)':'');}
 const couper=s=>s.length>LARGEUR?s.slice(0,LARGEUR-3)+'...':s;
 /* « ; 9 a la fois (banc du 27/11) » : ce que ce PC joue a la fois et d'ou ca vient ('' si la config ne le dit pas) */
 function machineCourte(cfg){

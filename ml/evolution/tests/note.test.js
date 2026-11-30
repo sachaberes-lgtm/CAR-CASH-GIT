@@ -4,7 +4,12 @@
 const path=require('path'),fs=require('fs'),crypto=require('crypto');
 const N=require(path.join(__dirname,'..','note.js')),Gr=require(path.join(__dirname,'..','graines.js'));
 const R=require(path.join(__dirname,'..','..','bot','ressemblance.js'));
-const cfg=JSON.parse(fs.readFileSync(path.join(__dirname,'..','config.json'),'utf8')),CN=cfg.note;
+/* (30/11/2026) config.json porte maintenant la note « spectacle » (poidsEcart 0, bloc spectacle). Les tests d'avant continuent de verifier la
+   note d'avant, F = â − 4 E, que note.js doit toujours rendre au chiffre pres quand on lui donne ces reglages : cfg et CN sont donc la
+   config du depot REMISE aux reglages d'avant ; CFG_VRAI est la config du depot telle qu'elle est (les tests du § 8). */
+const CFG_VRAI=JSON.parse(fs.readFileSync(path.join(__dirname,'..','config.json'),'utf8'));
+const cfg=JSON.parse(JSON.stringify(CFG_VRAI));cfg.note.poidsEcart=4;delete cfg.note.spectacle;
+const CN=cfg.note;
 const ETUDE=path.join(__dirname,'..','..','ecurie','etude','selection-naturelle','bruit','courses-0.json');
 const t0=Date.now();let rates=0,passes=0;
 function test(nom,f){try{f();passes++;console.log('PASSE  '+nom);}catch(e){rates++;console.log('ECHEC  '+nom+'\n       '+(e&&e.stack||e));}}
@@ -197,6 +202,53 @@ test('depuisEtude : le format des lignes',()=>{
   const X=JSON.parse(fs.readFileSync(ETUDE,'utf8')),L=N.depuisEtude(X);
   egal(L.length,X.reduce((s,x)=>s+x.courses.length,0));const l=L[0];
   vrai(l.mesuree===true&&l.usage==='entrainement'&&l.id===X[0].sha.slice(0,12)&&l.pilote===X[0].sha&&l.survie_s===X[0].courses[0].duree_s&&l.graine===X[0].courses[0].graine);});
+
+/* ===== 8. LA NOTE « SPECTACLE » (30/11/2026, Sacha : « Oui, change-la ») ===== */
+const CS=CFG_VRAI.note,SP=CS.spectacle||{};
+/* une partie de `sec` secondes avec `f` figures en l'air et `r` raccourcis par minute */
+const partie=(id,graine,palier,sec,f,r)=>({id,graine,palier,survie_s:sec,mesuree:true,usage:'entrainement',mesures:Object.assign(mesure(()=>0),{figures:f,raccourcis:r})});
+test('config.json : la ressemblance ne pese plus (poidsEcart 0), figures et raccourcis sont payes et plafonnes',()=>{
+  egal(CS.poidsEcart,0);vrai(SP.poidsFigures>0&&SP.poidsRaccourcis>0,'poids du spectacle');vrai(SP.plafondFigures>0&&SP.plafondRaccourcis>0,'plafonds');});
+test('spectacle : rythmes sur toutes les minutes jouees (une partie courte ne pese pas plus), plafonds, parties sans mesures ignorees',()=>{
+  /* 5 parties de 60 s a 2 figures/min et 1 partie de 300 s a 0 : 10 figures en 10 minutes = 1 par minute (la moyenne des parties dirait 1,67) */
+  const L=[];for(let g=0;g<5;g++)L.push(partie('p',g,5,60,2,1));L.push(partie('p',9,9,300,0,1));
+  L.push({id:'p',graine:10,palier:1,survie_s:20,mesuree:true,mesures:null});   /* moins de 60 s : pas de mesures, ne compte pas */
+  const x=N.spectacle(L,CS,Gr.rngDe('t'));
+  proche(x.figures,1,1e-12);proche(x.raccourcis,1,1e-12);egal(x.parties,6);proche(x.S,SP.poidsFigures*1+SP.poidsRaccourcis*1,1e-12);vrai(x.seS>0,'se_S');
+  /* au-dela du plafond, plus rien n'est paye */
+  const H=[];for(let g=0;g<6;g++)H.push(partie('h',g,5,120,20,20));
+  proche(N.spectacle(H,CS).S,SP.poidsFigures*SP.plafondFigures+SP.poidsRaccourcis*SP.plafondRaccourcis,1e-12);
+  /* moins de partiesMin parties : rien */
+  egal(N.spectacle(H.slice(0,CS.partiesMin-1),CS).S,0);
+  /* sans le bloc spectacle : rien, et pas d'erreur-type */
+  const y=N.spectacle(L,CN);egal(y.S,0);egal(y.seS,0);});
+test('noter avec la config du depot : F = â + S, la ressemblance ne change plus rien, le pilote a figures passe devant a palier egal',()=>{
+  const rng=Gr.mulberry32(41),L=[];
+  for(let g=0;g<24;g++){const bg=2*rng.normal(),p=8+bg+rng.normal();
+    L.push(Object.assign(partie('sage',900+g,p,150,.5,.7),{mesures:Object.assign(mesure(()=>0),{figures:.5,raccourcis:.7})}));
+    L.push(Object.assign(partie('audacieux',900+g,p,150,2,1.5),{mesures:Object.assign(mesure(()=>6),{figures:2,raccourcis:1.5})}));}
+  const a=N.noter(L,{REF:REF0,cfg:CFG_VRAI}),b=N.noter(L,{REF:REF0,cfg:CFG_VRAI});egal(a,b,'deterministe');
+  for(const id of ['sage','audacieux']){const x=a.par[id];proche(x.F,x.ahat+x.S,1e-12,'F = â + S');proche(x.se_F,Math.sqrt(x.se_a**2+x.se_S**2),1e-12);}
+  proche(a.par.audacieux.figures,2,1e-12);proche(a.par.audacieux.raccourcis,1.5,1e-12);
+  proche(a.par.audacieux.S-a.par.sage.S,SP.poidsFigures*1.5+SP.poidsRaccourcis*.8,1e-9);
+  vrai(a.par.audacieux.E>a.par.sage.E,'l\'audacieux ressemble moins aux joueurs de cette reference fabriquee');
+  vrai(a.par.audacieux.F>a.par.sage.F,'et il passe devant quand meme');
+  /* la meme population avec les reglages d'avant : c'est le sage qui gagne */
+  const v=N.noter(L,{REF:REF0,cfg:cfg});vrai(v.par.sage.F>v.par.audacieux.F,'avec la note d\'avant, le sage devant');egal(v.par.sage.S,0);});
+test('comparer avec la config du depot : dF = dPalier + dS ; le garde-fou (c) ne bloque plus ; le garde-fou (b) refuse toujours une perte de palier',()=>{
+  const LA=[],LB=[],LC=[];
+  for(let g=0;g<24;g++){const bg=(g%3-1)*4,gr=1000000+37*g,d=g%2?.5:-.5;
+    LB.push(Object.assign(partie('B',gr,8+bg,150,.5,.7),{mesures:Object.assign(mesure(()=>0),{figures:.5,raccourcis:.7})}));
+    LA.push(Object.assign(partie('A',gr,8+bg+d,150,2,.7),{mesures:Object.assign(mesure(()=>6),{figures:2,raccourcis:.7})}));     /* meme palier en moyenne, 1,5 figure de plus */
+    LC.push(Object.assign(partie('C',gr,6+bg+d,150,2.5,.7),{mesures:Object.assign(mesure(()=>0),{figures:2.5,raccourcis:.7})}));}  /* 2 paliers de moins, 2 figures de plus */
+  const o={REF:REF0,cfg:CFG_VRAI,tirages:400,rng:Gr.rngDe('s')};
+  const r=N.comparer(LA,LB,o);
+  proche(r.dPalier,0,1e-12);proche(r.dS,SP.poidsFigures*1.5,1e-9);proche(r.dF,r.dPalier+r.dS,1e-12);vrai(r.dE>0,'A ressemble moins');
+  egal(r.criteres,{a:true,b:true,c:true});egal(r.sacre,true);
+  const c=N.comparer(LC,LB,{REF:REF0,cfg:CFG_VRAI,tirages:400,rng:Gr.rngDe('s')});
+  proche(c.dPalier,-2,1e-12);vrai(c.dF>0,'la note de C est meilleure');egal(c.criteres.b,false);egal(c.sacre,false);
+  /* avec les reglages d'avant, A n'est pas sacre : il ressemble moins */
+  const v=N.comparer(LA,LB,{REF:REF0,cfg:cfg,tirages:400,rng:Gr.rngDe('s')});egal(v.dS,0);egal(v.sacre,false);});
 
 const s=(Date.now()-t0)/1000;
 test('moins de 10 s sur un coeur',()=>vrai(s<10,s+' s'));

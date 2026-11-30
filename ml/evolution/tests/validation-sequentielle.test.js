@@ -65,7 +65,12 @@ function ligneValidation(t,l){
   if(t.id===MENEUR)return Object.assign({},l,{palier:l.palier+DECALAGE+((h('b|'+t.graine)%9)-4)*AMPL/4});
   return Object.assign({},l,{mesures:Object.assign({},MES_CHAMPION)});
 }
-function cfgDans(d){const c=C.lireConfig('config-essai.json');c.dossierEtat=d;c.dossierChampions=path.join(d,'champions');return c;}
+/* (30/11/2026, la note « spectacle ») les scenarios de ce fichier (AMPL, DECALAGE, MES_CHAMPION) ont ete regles avec la note d'avant, F = â − 4 E :
+   le champion y porte des mesures a 1,4 ecart-type de la foule, figures et raccourcis compris, ce que la note du depot paierait au lieu de le
+   penaliser, et la validation s'arreterait au premier regard. Ce fichier eprouve la MECANIQUE du sacre sequentiel (regards, coupure, reprise,
+   malediction), pas la formule : on lui rend donc la note pour laquelle ses scenarios sont ecrits. La formule du depot est eprouvee dans
+   note.test.js (§ 8). */
+function cfgDans(d){const c=C.lireConfig('config-essai.json');c.dossierEtat=d;c.dossierChampions=path.join(d,'champions');c.note.poidsEcart=4;delete c.note.spectacle;return c;}
 /* la date, et le chemin du fichier du champion (il nomme le dossier d'etat : A ou B) reduit a son nom */
 const sansDate=l=>{const x=JSON.parse(JSON.stringify(l));delete x.date;if(x.fichier)x.fichier=path.basename(x.fichier);return x;};
 const lignesCourses=d=>fs.readdirSync(d).filter(n=>/^courses-.*\.jsonl$/.test(n)).flatMap(n=>C.lireJsonl(path.join(d,n)));

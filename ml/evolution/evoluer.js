@@ -380,7 +380,10 @@ function noterTous(ctx){
 }
 function resumeNote(x){
   if(!x)return null;
-  return {id:x.id,n:x.n,a:r4(x.a),ahat:r4(x.ahat),E:r4(x.E),F:r4(x.F),se_F:r4(x.se_F),ecartClassique:r4(x.ecartClassique)};
+  /* (30/11/2026) la note « spectacle » : les deux rythmes et le terme S, quand note.js les rend */
+  const r={id:x.id,n:x.n,a:r4(x.a),ahat:r4(x.ahat),E:r4(x.E),F:r4(x.F),se_F:r4(x.se_F),ecartClassique:r4(x.ecartClassique)};
+  if(fini(x.figures)){r.figures=r4(x.figures);r.raccourcis=r4(x.raccourcis);r.S=r4(x.S);}
+  return r;
 }
 const nDe=(notes,id)=>(notes.par[id]&&notes.par[id].n)||0;
 const fDe=(notes,id)=>{const x=notes.par[id];return x&&fini(x.F)?x.F:-Infinity;};
@@ -969,7 +972,8 @@ async function generation(ctx){
     debit_h:duree_s>0?+(dS('jouees')*3600/duree_s).toFixed(1):null,
     naissances:pop.naissancesGeneration||[],morts:morts,
     meneur:meneurN,temoin:resumeNote(notes.par[pop.temoin]),champion:resumeNote(notes.par[pop.champion.id]),
-    population:pop.vivants.map(v=>{const x=notes.par[v.id]||{};return {id:v.id,ne:v.ne,n:x.n||0,ahat:r4(x.ahat),E:r4(x.E),F:r4(x.F),se_F:r4(x.se_F)};}),
+    /* (30/11/2026) chaque vivant porte aussi ses figures en l'air et ses raccourcis par minute : le journal des generations, envoye sur GitHub, suffit a suivre le spectacle de toute la population sans rien aller chercher sur le PC de la selection */
+    population:pop.vivants.map(v=>{const x=notes.par[v.id]||{};const r={id:v.id,ne:v.ne,n:x.n||0,ahat:r4(x.ahat),E:r4(x.E),F:r4(x.F),se_F:r4(x.se_F)};if(fini(x.figures)){r.figures=r4(x.figures);r.raccourcis=r4(x.raccourcis);}return r;}),
     distance:div.distance,distanceW2:div.distanceW2,sigmaRes:r4(notes.sigmaRes),
     validation:V?Object.assign({usage:V.usage,meneur:V.meneur,champion:V.champion,sacre:V.sacre,dF:V.validation.dF,se_dF:V.validation.se_dF},
       V.regards?{graines:V.graines.length,regards:V.regards.length,arret:V.arret}:{}):null,   /* (28/11, lot « sacre ») + graines jouees, regards, arret */

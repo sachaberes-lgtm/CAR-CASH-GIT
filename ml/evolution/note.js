@@ -8,6 +8,16 @@
      L'ecart classique (ressemblance.ecart, le 1,67 historique) est rendu pour comparaison, il ne decide rien.
    - LA NOTE : F = â − 4·E ; se_F = √(se_a² + 16·se_E²).
    - LA VALIDATION : bootstrap APPARIE par graine (les memes graines tirees pour les deux pilotes) de ΔF, Δpalier, ΔE.
+   - LE SPECTACLE (30/11/2026, Sacha : « on s'en fou si les bot jouent pas exactement comme moi tant qu'il font des figure dans les air et
+     prennent des racourcis », puis « Oui, change-la » a la question « je change la note du Ryzen pour qu'elle recompense le palier, les figures
+     et les raccourcis, et plus la ressemblance a ta conduite ? ») : si cfg.note.spectacle existe,
+       S = poidsFigures·min(figures en l'air par minute, plafondFigures) + poidsRaccourcis·min(raccourcis par minute, plafondRaccourcis)
+     et F = â + S − poidsEcart·E. Les deux rythmes sont ceux du pilote sur TOUTES ses parties de plus de 60 s (figures et raccourcis comptes,
+     divises par les minutes jouees : une partie courte avec une figure ne pese pas plus qu'une autre). Ils sont lus dans les mesures deja
+     gardees par course (ressemblance.mesuresPartie : « figures » = figures lancees en vol, pas les bumps ; « raccourcis » = vols poses qui
+     gagnent 60 m) : aucune course n'est rejouee. Les plafonds sont le niveau des joueurs : au-dela, plus rien n'est paye. Moins de
+     partiesMin parties : S = 0. Avec poidsEcart a 0 la ressemblance ne compte plus, ni dans F ni dans le garde-fou (c) du sacre ; E reste
+     calcule et rendu, pour information. Sans cfg.note.spectacle : la note d'avant, au chiffre pres.
    Toutes les fonctions sont pures : aucune ne lit ni n'ecrit de fichier, sauf referenceEpoque (l'etalon des joueurs) et la ligne de commande.
    Le hasard des bootstraps vient de graines.rngDe (jamais de l'etat du maitre, jamais Math.random) : une reprise redonne la meme note. */
 'use strict';
@@ -114,6 +124,31 @@ function ecartFoule(mesures,REF,cfgNote,rng){
     seE=etype(v);}
   return {E:base.E,seE,ecartClassique:base.ecartClassique,z:base.z,parties:base.parties};}
 
+/* ===== LE SPECTACLE : figures en l'air et raccourcis par minute (30/11/2026) =====
+   L : les lignes d'un pilote. Seules comptent les parties qui portent des mesures (plus de 60 s) et une duree. Rend les deux rythmes, le
+   terme S de la note, et le nombre de parties comptees ; sans cfg.note.spectacle, ou sous partiesMin parties : S = 0. */
+function spectacleSimple(L,cn){
+  const sp=cn.spectacle||null,min=cn.partiesMin==null?5:cn.partiesMin;
+  let minutes=0,fig=0,racc=0,parties=0;
+  for(const l of L||[]){const m=l&&l.mesures;if(!m||!nombre(l.survie_s)||!(l.survie_s>0))continue;
+    const t=l.survie_s/60;parties++;minutes+=t;if(nombre(m.figures))fig+=m.figures*t;if(nombre(m.raccourcis))racc+=m.raccourcis*t;}
+  const figMin=minutes>0?fig/minutes:null,raccMin=minutes>0?racc/minutes:null;
+  let S=0;
+  if(sp&&parties>=min&&minutes>0){
+    const pf=sp.poidsFigures==null?0:sp.poidsFigures,pr=sp.poidsRaccourcis==null?0:sp.poidsRaccourcis;
+    const cf=sp.plafondFigures==null?Infinity:sp.plafondFigures,cr=sp.plafondRaccourcis==null?Infinity:sp.plafondRaccourcis;
+    S=pf*Math.min(figMin,cf)+pr*Math.min(raccMin,cr);}
+  return {figures:figMin,raccourcis:raccMin,S,parties};}
+/* avec l'erreur-type de S, par bootstrap des parties (le meme nombre de tirages que pour E) ; sans cfg.note.spectacle : 0, sans tirage */
+function spectacle(L,cfgNote,rng){
+  const cn=cfgNoteDe(cfgNote),base=spectacleSimple(L,cn),min=cn.partiesMin==null?5:cn.partiesMin;
+  let seS=0;
+  if(cn.spectacle&&base.parties>=min){
+    const V=(L||[]).filter(l=>l&&l.mesures&&nombre(l.survie_s)&&l.survie_s>0),R=rng||Gr.rngDe('S'),T=cn.bootstrapE==null?200:cn.bootstrapE,v=[];
+    for(let t=0;t<T;t++){const X=new Array(V.length);for(let i=0;i<V.length;i++)X[i]=V[R.entier(V.length)];v.push(spectacleSimple(X,cn).S);}
+    seS=etype(v);}
+  return {figures:base.figures,raccourcis:base.raccourcis,S:base.S,seS,parties:base.parties};}
+
 /* ===== LA NOTE DE TOUS ===== */
 function noter(lignes,o){
   o=o||{};const cn=cfgNoteDe(o.cfg),REF=o.REF;if(!REF)throw new Error('note : reference des joueurs absente (o.REF)');
@@ -126,8 +161,11 @@ function noter(lignes,o){
     const ef=ecartFoule(Li.map(l=>l.mesures),REF,cn,Gr.rngDe(id+'|'+n));
     /* un id sans course dans l'epoque : ramene a la moyenne, sans erreur-type (null) */
     const a=n?fit.a[id]:null,ahat=n?fit.ahat[id]:fit.abar,se_a=n?fit.se[id]:null;
-    const F=ahat-pe*ef.E,se_F=se_a==null?null:Math.sqrt(se_a*se_a+pe*pe*ef.seE*ef.seE);
-    par[id]={id,n,a,ahat,se_a,survie:n?fit.survie.a[id]:null,E:ef.E,se_E:ef.seE,F,se_F,ecartClassique:ef.ecartClassique,parties:ef.parties};}
+    /* le spectacle (30/11/2026) : son propre hasard de bootstrap, pour que celui de E ne change pas ; sans cfg.note.spectacle, S = 0 et se_S = 0 */
+    const sp=spectacle(Li,cn,Gr.rngDe(id+'|'+n+'|S'));
+    const F=ahat+sp.S-pe*ef.E,se_F=se_a==null?null:Math.sqrt(se_a*se_a+pe*pe*ef.seE*ef.seE+sp.seS*sp.seS);
+    par[id]={id,n,a,ahat,se_a,survie:n?fit.survie.a[id]:null,E:ef.E,se_E:ef.seE,F,se_F,ecartClassique:ef.ecartClassique,parties:ef.parties,
+      figures:sp.figures,raccourcis:sp.raccourcis,S:sp.S,se_S:sp.seS};}
   return {par,b:fit.b,sigmaRes:fit.sigmaRes,abar:fit.abar};}
 
 /* ===== LA VALIDATION : bootstrap apparie par graine =====
@@ -140,12 +178,15 @@ function comparer(lignesA,lignesB,o){
   const MA=parGraine(lignesA),MB=parGraine(lignesB),G=[...MA.keys()].filter(g=>MB.has(g)),n=G.length;
   if(!n)return {graines:0,dF:null,se_dF:null,dPalier:null,se_dPalier:null,dE:null,se_dE:null,criteres:{a:false,b:false,c:false},sacre:false};
   const pA=G.map(g=>MA.get(g).palier),pB=G.map(g=>MB.get(g).palier),mA=G.map(g=>MA.get(g).mesures||null),mB=G.map(g=>MB.get(g).mesures||null);
-  const un=idx=>{let s=0;const XA=[],XB=[];for(const i of idx){s+=pA[i]-pB[i];if(mA[i])XA.push(mA[i]);if(mB[i])XB.push(mB[i]);}
-    const dP=s/idx.length,dE=eSimple(XA,REF,cn).E-eSimple(XB,REF,cn).E;return {dP,dE,dF:dP-pe*dE};};
+  /* le spectacle (30/11/2026) : les memes graines tirees pour les deux, chacun avec ses parties de plus de 60 s ; sans cfg.note.spectacle, dS = 0 */
+  const lA=G.map(g=>MA.get(g)),lB=G.map(g=>MB.get(g));
+  const un=idx=>{let s=0;const XA=[],XB=[],SA=[],SB=[];for(const i of idx){s+=pA[i]-pB[i];if(mA[i])XA.push(mA[i]);if(mB[i])XB.push(mB[i]);SA.push(lA[i]);SB.push(lB[i]);}
+    const dP=s/idx.length,dE=eSimple(XA,REF,cn).E-eSimple(XB,REF,cn).E,dS=cn.spectacle?spectacleSimple(SA,cn).S-spectacleSimple(SB,cn).S:0;
+    return {dP,dE,dS,dF:dP+dS-pe*dE};};
   const tous=[];for(let i=0;i<n;i++)tous.push(i);
-  const p=un(tous),R=o.rng||Gr.rngDe('comparer|'+n),vP=[],vE=[],vF=[];
-  for(let t=0;t<T;t++){const idx=new Array(n);for(let i=0;i<n;i++)idx[i]=R.entier(n);const x=un(idx);vP.push(x.dP);vE.push(x.dE);vF.push(x.dF);}
-  const se_dF=etype(vF),se_dPalier=etype(vP),se_dE=etype(vE);
+  const p=un(tous),R=o.rng||Gr.rngDe('comparer|'+n),vP=[],vE=[],vF=[],vS=[];
+  for(let t=0;t<T;t++){const idx=new Array(n);for(let i=0;i<n;i++)idx[i]=R.entier(n);const x=un(idx);vP.push(x.dP);vE.push(x.dE);vF.push(x.dF);vS.push(x.dS);}
+  const se_dF=etype(vF),se_dPalier=etype(vP),se_dE=etype(vE),se_dS=etype(vS);
   /* (2026-11-27, le correcteur ; relecture statistique : avec 1 se, ~18 % de faux sacres quand le meneur ne vaut pas mieux) le seuil du critere (a)
      vient de cfg.validation.seuilSacre (2 par defaut : ~2 a 3 % de faux sacres). Ecart a SPECIFICATION.md § 7.6, dit dans INTERFACES.md § 2.6. */
   const seuil=o.seuilSacre!=null?o.seuilSacre:(o.cfg&&o.cfg.validation&&o.cfg.validation.seuilSacre!=null?o.cfg.validation.seuilSacre:2);
@@ -154,8 +195,10 @@ function comparer(lignesA,lignesB,o){
      Sacha (le taux de change palier contre ressemblance) : config.json les laisse a 1. */
   const cv=o.cfg&&o.cfg.validation||{};
   const sB=o.seuilB!=null?o.seuilB:(cv.seuilB!=null?cv.seuilB:1),sC=o.seuilC!=null?o.seuilC:(cv.seuilC!=null?cv.seuilC:1);
-  const criteres={a:p.dF>seuil*se_dF,b:p.dP>-sB*se_dPalier,c:p.dE<sC*se_dE};
-  return {graines:n,dF:p.dF,se_dF,dPalier:p.dP,se_dPalier,dE:p.dE,se_dE,criteres,sacre:criteres.a&&criteres.b&&criteres.c};}
+  /* (30/11/2026) avec poidsEcart a 0 la ressemblance ne decide plus rien : le garde-fou (c) « ne s'eloigne pas des joueurs » est tenu pour vrai.
+     Le garde-fou (b) reste : un nouveau champion ne doit pas perdre de palier de facon mesurable, meme s'il gagne des figures. */
+  const criteres={a:p.dF>seuil*se_dF,b:p.dP>-sB*se_dPalier,c:pe===0?true:p.dE<sC*se_dE};
+  return {graines:n,dF:p.dF,se_dF,dPalier:p.dP,se_dPalier,dE:p.dE,se_dE,dS:p.dS,se_dS,criteres,sacre:criteres.a&&criteres.b&&criteres.c};}
 
 /* ===== LES COURSES DE L'ETUDE DU BRUIT (courses-0.json) -> lignes ===== */
 function depuisEtude(tableau){
@@ -166,7 +209,7 @@ function depuisEtude(tableau){
       fichier:x.fichier,lot:x.graines&&x.graines.depart});
   return out;}
 
-module.exports={pourquoiEcartee,referenceEpoque,ajuster,ecartFoule,noter,comparer,depuisEtude};
+module.exports={pourquoiEcartee,referenceEpoque,ajuster,ecartFoule,spectacle,noter,comparer,depuisEtude};
 
 /* ===== LIGNE DE COMMANDE ===== */
 const correl=(A,B)=>{const ma=moy(A),mb=moy(B);let s=0,sa=0,sb=0;for(let i=0;i<A.length;i++){s+=(A[i]-ma)*(B[i]-mb);sa+=(A[i]-ma)**2;sb+=(B[i]-mb)**2;}return s/Math.sqrt(sa*sb);};

@@ -260,13 +260,22 @@ N.ecartFoule(mesures, REF, cfgNote, rng?)
                                     seE : bootstrap des parties (cfgNote.bootstrapE tirages, rng fourni, sinon rngDe('E')) ; ecartClassique = ressemblance.ecart(…).ecart */
 N.noter(lignes, o)               /* o : {REF, cfg (cfg.note), exclure:Set<graine>, ids?:string[]} -> {par:{id:Note}, b, sigmaRes, abar}
                                     Note = {id, n, a, ahat, se_a, survie, E, se_E, F, se_F, ecartClassique, parties} ; F = ahat - poidsEcart*E ;
-                                    se_F = sqrt(se_a² + poidsEcart²·se_E²) ; le rng du bootstrap de chaque id : rngDe(id+'|'+nombre de lignes de l'id) */
+                                    se_F = sqrt(se_a² + poidsEcart²·se_E²) ; le rng du bootstrap de chaque id : rngDe(id+'|'+nombre de lignes de l'id)
+                                    (30/11/2026, la note « spectacle », notes/LIVRAISON-NOTE-SPECTACLE.md) si cfg.note.spectacle existe :
+                                    Note porte aussi {figures, raccourcis, S, se_S} ; figures et raccourcis = rythmes par minute sur toutes les parties
+                                    a mesures du pilote (Σ mesures.x·minutes / Σ minutes) ; S = poidsFigures·min(figures, plafondFigures)
+                                    + poidsRaccourcis·min(raccourcis, plafondRaccourcis), 0 sous partiesMin parties ; F = ahat + S - poidsEcart*E ;
+                                    se_F = sqrt(se_a² + poidsEcart²·se_E² + se_S²) ; se_S : bootstrap des parties, rngDe(id+'|'+n+'|S').
+                                    config.json : poidsEcart 0, spectacle {poidsFigures 1.5, plafondFigures 3, poidsRaccourcis 1.5, plafondRaccourcis 3.5} */
+N.spectacle(lignesDUnPilote, cfgNote, rng)  /* -> {figures, raccourcis, S, seS, parties} ; sans cfg.note.spectacle : S = 0, seS = 0 */
 N.comparer(lignesA, lignesB, o)  /* validation appariee par graine. o : {REF, cfg, tirages:400, rng}
                                     -> {graines:n, dF, se_dF, dPalier, se_dPalier, dE, se_dE, criteres:{a,b,c}, sacre:bool}
                                     sur les graines mesurees CHEZ LES DEUX : dPalier = moyenne(palierA-palierB) ; dE = E_A - E_B (ecartFoule sur les 24 parties
                                     de chacun) ; dF = dPalier - poidsEcart*dE ; se_* = ecart-type sur les tirages (graines tirees avec remise, memes pour A et B) ;
                                     a: dF > seuilSacre*se_dF (cfg.validation.seuilSacre, 2 par defaut ; o.seuilSacre le remplace — § 8, ecart a la spec § 7.6) ;
                                     b: dPalier > -1*se_dPalier ; c: dE < +1*se_dE ; sacre = a && b && c
+                                    (30/11/2026, la note « spectacle ») rend aussi dS, se_dS ; dF = dPalier + dS - poidsEcart*dE ; avec poidsEcart 0,
+                                    c est tenu pour vrai (la ressemblance ne decide plus) ; b reste : pas de perte de palier mesurable
                                     (28/11/2026, lot « sacre », § 11.1) b et c : -seuilB*se_dPalier et +seuilC*se_dE, o.seuilB/o.seuilC puis
                                     cfg.validation.seuilB/seuilC, 1 par defaut (au bit pres la regle d'avant) */
 N.depuisEtude(tableau)           /* courses-0.json de l'etude du bruit -> lignes (§ 4.3) : id = sha du pilote, graine, palier, survie_s = duree_s,
