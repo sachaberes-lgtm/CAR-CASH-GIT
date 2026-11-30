@@ -37,3 +37,33 @@ ce qu'il demandait. La seconde vidéo montre **l'image du vrai jeu** :
 
 Le contrôle de la salle de projection : la course filmée suit la course sans écran au mètre près (écart maximal 0 m sur 1 928 décisions) ; seul le
 compteur d'argent diffère (12 407 sans écran, 6 204 à l'image), ce qui ne change ni la route ni la conduite.
+
+## Plusieurs bots (30/11/2026)
+
+Sacha : « on s'en fou si les bot jouent pas exactement comme moi tant qu'il font des figure dans les air et prennent des racourcis montre moi la
+video de plusieurs bot pour que je vois ce qu'il savent faire ». Trois vidéos de la même forme (le vrai jeu à gauche, les réseaux à droite), avec
+deux compteurs de plus sous l'image : FIGURES (les figures payées) et RACCOURCIS (60 m gagnés au moins, la règle de `ml/bot/mesures.js`).
+
+| fichier | ce qu'il fait |
+|---|---|
+| `course-pilote.js` | `course-neurones.js`, pour un pilote donné par son FICHIER (`--pilote`, et `--genome` pour les poids à dessiner). La sortie porte en plus les seuils des paliers, les figures payées et les raccourcis datés, et `imgT` : le temps des images à chaque décision. |
+| `faire-compose2.js` | `faire-compose.js`, pour plusieurs bots : le titre, la course et le film se donnent dans l'adresse (`?titre=&course=&film=&nom=&nomLeger=&debitLeger=`) ; écrit `compose2.html` dans le dossier donné. |
+
+Les trois courses, choisies pour leurs figures et leurs raccourcis parmi les courses déjà jouées (le choix n'est pas un tirage : ce sont de
+bonnes courses de chaque bot, pas des courses moyennes) :
+
+| vidéo | pilote | graine | la course |
+|---|---|---|---|
+| `bot-champion-c0025` | le témoin (champion c0025, main aux délais d'un humain) | 6000259 | palier 10, 238,7 s, 14 figures payées, 4 raccourcis, jade > grotte > ville > espace, mort « air » |
+| `bot-main-sans-delai` | le même cerveau, main machine (aucun délai) | 6001295 | palier 24, 226,4 s, 5 figures payées, 7 raccourcis, nuages > ville > grotte > jade > canyon ; une mort à 200,8 s (paroi), la seconde chance, puis une mort à 226,4 s |
+| `bot-champion-ryzen` | le champion du Ryzen (génome f2eca54ee99c) | 6001295 | palier 10, 178,9 s, 7 figures payées, 4 raccourcis, nuages > ville > espace > canyon, mort « paroi » |
+
+Sur leurs 48 courses naturelles, le témoin fait 2,3 figures payées et 0,74 raccourci par minute ; la main machine 2,1 et 0,96.
+
+**Un piège trouvé en route.** Pendant l'écran de la seconde chance, le jeu ne demande aucune décision et l'horloge de l'enregistrement s'arrête,
+mais le film continue (11,6 s pour la main machine). Les compteurs et le palier se lisent donc au temps de l'enregistrement (le temps des
+images moins les pauses déjà passées, `tempsDe` dans `faire-compose2.js`), le panneau des neurones au temps des images. Sans cela, les compteurs
+auraient pris 11,6 s d'avance sur l'image après la seconde chance.
+
+**Ce que la vidéo ne montre pas juste** : après une seconde chance, le compteur PALIER du bandeau suit les pièces du moment (elles baissent), alors
+que le palier d'une course se compte sur le sommet des pièces. Le film du jeu, lui, est exact.
