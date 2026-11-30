@@ -1,6 +1,6 @@
 # Consigne : pourquoi les bots prennent quatre fois moins de raccourcis que les joueurs, et deux fois moins de figures payées
 
-(30/11/2026, 3 h 37, complétée à 3 h 40, session principale. Agent sans écran, payé sur la clé d'API. Sacha a dit « oui » à la question « Je
+(30/11/2026, 3 h 37, complétée à 3 h 39, session principale. Agent sans écran, payé sur la clé d'API. Sacha a dit « oui » à la question « Je
 lance cette étude sur la clé d'API (8 $ au plus) : oui, ou pas maintenant ? » : ce travail prend 8 $ au plus.)
 
 ## Le contexte

@@ -37,7 +37,10 @@ encore tous les bots. Rien n'a changé dans le jeu.
   (`etude/contre-coups/epreuve/verdict-epreuve.json`). `copie-15` glisse un tiers de moins mais n'est pas un bot d'un niveau de plus.
 - **Figures et raccourcis (3 h 37)** : mesure sans jeton sur les courses déjà jouées (`etude/figures-et-raccourcis/LISEZ-MOI.md`) : les bots prennent 0,8 raccourci
   par minute contre 3,1 pour les joueurs, 2,4 figures payées contre 5,0 ; la main machine ne coupe pas plus (0,9) : c'est le cerveau qui choisit
-  de ne pas sortir. L'étude qui dira pourquoi est écrite (`consignes-agents/figures-et-raccourcis.md`, 8 $ au plus) et **attend le oui de Sacha**.
+  de ne pas sortir. L'étude qui dira pourquoi (`consignes-agents/figures-et-raccourcis.md`) **tourne depuis 3 h 39 sur la clé d'API, 8 $ au plus** (oui de Sacha), avec ses deux
+  idées : « ca manque de bot qui aurait l'air de s'enuyer quand la route est normal et qui du coup se mettrai a sortir expres de la route pour faire
+  des figure on pourrait aussi mettre comme objectif de garder remplie la barre de flow ». À son retour : relire, recompter, vérifier qu'aucun
+  de ses processus ne tourne, puis juger ses pilotes sur 48 graines sans jeton. Sacha dort : travail en autonomie.
 - Un nouvel agent payé demande un nouveau oui de Sacha.
 
 ### Ajout de la session principale, 29/11 à 20 h 30
