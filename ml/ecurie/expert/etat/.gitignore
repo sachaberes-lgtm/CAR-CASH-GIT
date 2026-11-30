@@ -1,0 +1,12 @@
+# Ce qui reste sur le PC de la selection (lourd, ou propre a ce PC). Le reste (population, generations, validations, coffre, resume, champions) est leger et s envoie.
+courses.jsonl
+sortie.log
+node-erreurs.log
+verrou.json
+STOP
+ARRETE
+pilotes/
+candidats/
+*.tmp
+*.avant
+*.fragment-*

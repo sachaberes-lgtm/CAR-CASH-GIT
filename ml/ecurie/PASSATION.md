@@ -1,118 +1,134 @@
-# Passation — l'écurie des bots, le 30/11/2026 à 16 h 59
+# Passation — l'écurie des bots, le 30/11/2026 à 19 h 35
 
-À lire en premier par la session qui reprend. Une page, tenue à jour ; tout ce qui précède (du 24/11 au 30/11 à 15 h, 69 000 caractères) est
-rangé tel quel dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
+À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (16 h 59) est dans l'historique git ; tout ce qui précède
+le 30/11 à 15 h est dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
 
 ## 1. Le but, dans les mots de Sacha
 
-- Des bots pour le matchmaking : « un niveau de bot par palier de moteur », qui « ne meurt pas ou presque pas » à ce palier, et qui doivent
-  « avoir l'air humain », « pas de reflexes surhumains ».
-- À part, un **expert** qui peut avoir l'air d'un robot, « le plus impressionnant possible », presque immortel au palier 30.
-- Depuis le 30/11 : « on s'en fou si les bot jouent pas exactement comme moi tant qu'il font des figure dans les air et prennent des racourcis ».
-  Ses deux idées : le bot « qui s'ennuie » et sort exprès pour faire des figures ; garder pleine la barre de flow.
-- Ses questions du 30/11, qui servent de critère : un débutant au palier 5 mis avec des bots de niveau 3 à 8 doit-il voir que ce sont des bots ?
-  un joueur de niveau 26 à 30 ? ont-ils l'air aussi confiants que lui (passer entre les immeubles, figures, bumps, deux minutes en frénésie) ?
+- 24/11 : « des bots qui peuvent faire des matchmaking du record de palier 1 au palier 30, et **qu'on ne puisse pas faire la différence** entre eux
+  et des vrais joueurs. Les joueurs qui ne sont pas forts doivent avoir des bots de leur niveau, **et les très bons joueurs aussi**. »
+- 28/11 : « un niveau de bot par palier de moteur […] c'est a dire qu'ils **ne meurt pas ou presque pas** a un niveau de palier moteur donner » ;
+  « il doit **mourir comme un joueur** » ; « pas de reflexes surhumains » (25/11) ; « je prefere le bot en direct ».
+- 28/11, à part, l'**expert** : « meme au palier 30 a vitesse max il doit etre tellement bon qu'il ne meurt pas ou tres rarement » ; il « peut avoir
+  l'air robot », « les autre doivent avoir l'air humain ».
+- 30/11 : « on s'en fou si les bot jouent pas exactement comme moi tant qu'il font des figure dans les air et prennent des racourcis » (il a lâché
+  « comme moi », **pas** « avoir l'air humain »). Ses idées : le bot « qui s'ennuie » et sort exprès ; garder pleine la barre de flow.
+- 30/11 au soir : « avant que la fin de l'abonnement arrive je veux que tu perfectionne le systeme de simulation pour le mode expert pour que je
+  puisse le faire tourner sur ryzen en local […] un bete de truc qu'on peut laisser pousser sur le ryzen pednant longtemps ». Et, sur le reste :
+  « fait ce que tu veux mais je veux que ce soit parfait sois autonome a chaque etape ».
 
 ## 2. Où on en est (les chiffres, pas les intentions)
 
-**Le contrôle surprise du 30/11** (`controles/2026-11-30-controle-surprise.md`, demandé par Sacha, écrit par une autre session) : comptes et
-accords en ordre, mais **aucun bot livré en sept jours**, 17 dossiers d'étude et 35 « rien de net », un Ryzen dont la note récompensait encore la
-ressemblance, un expert laissé de côté. Le cap a changé ce jour-là : **livrer une échelle avant toute étude nouvelle**.
+**Le contrôle du soir** (`controles/2026-11-30-controle-du-soir.md`, demandé par Sacha, écrit par une session qui n'avait pas vu la conversation) :
+« non, pas encore ». Les chiffres de l'échelle étaient justes (336 courses recomptées, 0 écart) mais le « niveau » affiché était le record sur 20
+parties, flatteur ; « main humaine : oui » était une phrase tapée ; la suite prévue (« des barreaux sous le niveau 10 ») visait un trou qui n'existe pas.
 
-**L'échelle, version 0** (`node ml/ecurie/echelle.js` → `ECHELLE.md`, `echelle.json`) : sept pilotes déjà écrits, les mêmes 48 graines pour tous,
-mesurés comme les joueurs. Niveau = meilleur palier sur 20 parties (deux lots).
+**L'échelle, version 1** (`node ml/ecurie/echelle.js` → `ECHELLE.md`, `echelle.json` ; aucune course jouée). Deux niveaux côte à côte.
+« Tient le palier » = 0,4 mort par minute au plus pendant que la voiture est à ce palier (le rythme de Sacha jusqu'au palier 12 ; **barre choisie
+par la session, pas par Sacha**).
 
-| barreau | main humaine ? | niveau | palier médian | figures en l'air / min | raccourcis / min |
-|---|---|---|---|---|---|
-| main lente | oui | 10 et 11 | 5 | 0,56 | 0,61 |
-| témoin (c0025, le bot officiel) | oui | 13 et 17 | 6 | 0,81 | 0,75 |
-| champion du Ryzen (f2eca54e) | oui | 17 et 16 | 7 | 0,51 | 0,75 |
-| flèche tenue (`sans-coups`) | oui | 19 et 20 | 9 | 0,85 | 0,82 |
-| réaction divisée par deux | limite | 21 et 21 | 9 | 0,85 | 0,90 |
-| aucune réaction | non | 23 et 18 | 10 | 0,62 | 0,85 |
-| pilote d'élite (main de machine) | non : l'expert | 30 et 30 | 25 | 0,46 | 0,96 |
-| **Sacha** (16 parties au clavier) | | record 28 | 12 | 2,94 | 3,40 |
+| barreau | délais de la main | tient le palier | à l'épreuve | record sur 48 | figures en l'air / min | hauteur d'un vol | le juge (120 s) |
+|---|---|---|---|---|---|---|---|
+| main lente | plus lents qu'un joueur | aucun | — | 11 | 0,56 | 11 m | trahi |
+| témoin (c0025, le bot officiel) | ceux d'un joueur | 3 | 3 | 17 | 0,81 | 5 m | trahi |
+| champion du Ryzen (f2eca54e) | ceux d'un joueur | 6 | 5 | 17 | 0,51 | 4 m | trahi (1 tirage) |
+| flèche tenue (`sans-coups`) | ceux d'un joueur | 6 | — | 22 | 0,85 | 13 m | trahi, s'éloigne de Sacha |
+| réaction divisée par deux | deux fois plus vifs | 9 | — | 21 | 0,85 | 3 m | trahi |
+| aucune réaction | aucun | 9 | — | 23 | 0,62 | 3 m | trahi |
+| pilote d'élite (main de machine) | aucun : l'expert | 20 | 16 | 30 | 0,46 | 5 m | trahi |
+| **Sacha** (16 parties) | une vraie main | 12 | | 28 | 2,94 | 38 m | |
 
-Ce qui manque : **rien sous le niveau 10** (le débutant), **rien d'humain au-dessus de 21**, et **l'audace** : tous les bots font trois à six fois
-moins de figures en l'air et quatre fois moins de raccourcis que Sacha. Les bumps, eux, sont au niveau des joueurs. La frénésie n'est enregistrée
-nulle part (ni chez les bots, ni chez les joueurs).
+**En clair : avec une main aux délais humains, des bots qui tiennent les paliers 1 à 6. Rien de 7 à 30. Aucun n'a de preuve qu'il a l'air humain**
+(le juge les reconnaît tous ; mais il « trahit » aussi Léo, un vrai joueur : il sait dire « pas Sacha », pas « pas humain »). Personne n'a de piste
+mesurée pour faire tenir une main humaine au-dessus du palier 6 ; jamais joués : le cerveau du champion avec la main « flèche tenue », le champion
+avec la règle du bot qui sort exprès. Rien n'est livrable au jeu (`profils/`, `paquet/` n'existent pas).
 
-**Le bot qui sort exprès** (`etude/figures-et-raccourcis/pilotes/voltige-3.js`) : 1,66 figure en l'air par minute contre 0,74 au témoin, pour 0,85
-palier de moins (144 graines). Cause trouvée par l'agent « vols annoncés » : chaque appui sur NITRO pendant un vol l'allonge de 0,4 s et le rayon
-des yeux annonce le vol sans figure (`ml/bot/yeux.js` l. 874 et 878). Sa règle de marge d'air est **écartée** (`etude/vols-annonces/LISEZ-MOI.md`).
+**L'expert** (`expert/LISEZ-MOI.md`) : il vit 36 s au palier 30. **Une sélection à part est écrite pour lui** (`ml/ecurie/expert/`) : 16 pilotes à
+main de machine, notés en morts par minute au palier 30 par l'épreuve à palier imposé, sacre sur des graines jamais vues, coffre de 32 graines pour
+la courbe du progrès, reprise après toute coupure, relance après erreur. Relue par une session adverse (2 défauts bloquants et 10 sérieux
+corrigés), essayée quatre fois sur le Xeon avec le vrai jeu (62 épreuves, 0 panne : génération entière, nouvelle époque, arrêt en route, reprise).
+**Elle n'a encore tourné nulle part en vrai.** Constat des essais : plus de la moitié des épreuves finissent dans la grotte entre 1 700 et 2 100 m,
+5 à 6 s après l'entrée : « la mine ». Les gènes règlent un cerveau qui ne sait ni freiner ni conduire en vol dans une galerie.
 
-**L'expert** : la main de machine vit 36 s en moyenne au palier 30 (1,67 mort par minute), meurt à l'entrée de la grotte (« la mine »), au canyon
-et en ville ; 17 courses naturelles sur 48 atteignent le palier 30, la meilleure tient 465 s. Rien n'a été tenté depuis le 29/11 à 8 h 36.
-
-**La note du Ryzen est changée** (Sacha, 30/11 : « Oui, change-la ») : palier + 1,5 × figures en l'air par minute + 1,5 × raccourcis par minute,
-plafonnés au niveau de Sacha ; la ressemblance ne compte plus ; un champion ne doit toujours pas perdre de palier de façon mesurable.
-`ml/evolution/notes/LIVRAISON-NOTE-SPECTACLE.md`. **Poussée le 30/11 à 16 h 59**, les 26 fichiers de tests de la sélection passent ; elle arrive sur le Ryzen par sa prochaine fusion.
+**La note du Ryzen** (palier + 1,5 × figures + 1,5 × raccourcis, plafonnés) : **fusionnée par Sacha le 30/11 à 17 h 36** (`153869e3e`), « nouvelle
+epoque de notes » lue dans son journal. Ses risques, relevés par le contrôle : elle paie la figure lancée, pas réussie ; plus rien n'y tient l'air
+humain ; elle ne fabrique qu'un niveau.
 
 ## 3. Ce qui tourne
 
-- **Sur le Xeon : rien de la session.** Un vieux `node projection.js` du 25/11 tourne encore (port 3161) : il n'est pas à cette session, ne pas
-  l'arrêter sans le dire à Sacha.
-- **Sur le Ryzen : la sélection, mise à jour n° 2 faite par Sacha le 30/11 à 13 h 47** (fusion `5ace5c479` de `a96ba7d39`). Vu dans son envoi de
-  16 h 00 : nouvelle époque `bb3e37855092` depuis la génération 76, les 26 pilotes en v:4, le champion `f2eca54ee99c` **a gardé son titre** à la
-  revalidation (dF + 1,10 ± 1,07 sur 24 graines), coffre + 1,48 palier, génération 78 en cours, aucune alerte. Il tourne encore avec **l'ancienne
-  note** (palier − 4 × écart). Lire son état : `git fetch origin evolution-ryzen` puis
-  `git show origin/evolution-ryzen:ml/evolution/etat/resume.txt`.
+- **Sur le Xeon : la sélection de l'expert, lancée le 30/11 à 19 h 32**, 3 épreuves à la fois, dans une fenêtre réduite à son nom. État dans
+  `ml/ecurie/expert/etat-xeon/` (**jamais commité**, ignoré par git) ; suivre : `node ml/ecurie/expert/expert.js etat --etat ml/ecurie/expert/etat-xeon`.
+  Une génération (128 épreuves) y prend plus d'une heure. Pour l'arrêter proprement : `type nul > ml\ecurie\expert\etat-xeon\STOP`.
+  Elle a été lancée sans le lanceur `.cmd` : après une erreur ou un redémarrage du Xeon elle ne repart pas seule ; la relancer par
+  `node ml/ecurie/expert/expert.js lancer --n 3 --etat ml/ecurie/expert/etat-xeon` (elle reprend). Si elle sort un bon champion, poser son
+  génome (`etat-xeon/champions/*.json`, le champ `genome`) dans `etat\candidats\` du Ryzen.
+  Le vieux `node projection.js` du 25/11 tourne toujours : il n'est pas à cette session, ne pas l'arrêter sans le dire à Sacha.
+- **Sur le Ryzen** : la sélection des bots, génération 80 à 18 h 00 (dernier envoi lu à 19 h 31), 374 courses à l'heure, champion `f2eca54ee99c`,
+  meneur `f06963dc8e6f`. Les lignes Champion et Témoin de `etat.js` ne montrent « fig. x/min, racc. y/min » qu'à partir de la première génération
+  **finie** après la fusion (elles recopient le dernier rapport) : ce n'était pas une panne. Lire : `git fetch origin evolution-ryzen` (la réf
+  locale est vite en retard) puis `git show origin/evolution-ryzen:ml/evolution/etat/resume.txt`.
 
 ## 4. Ce qui attend Sacha
 
-1. **Faire arriver la nouvelle note sur le Ryzen** (une fusion de cinq minutes, aucune course rejouée). Les gestes sont les siens, avec son
-   assistant sur le Ryzen : arrêter (`arreter.cmd`) ; `git fetch origin` ; `git merge --no-edit origin/bots-ecurie` ; lancer (`lancer.cmd`) ;
-   vérifier que `sortie.log` dit « nouvelle epoque de notes … (les courses restent valables) » et que `node ml\evolution\etat.js` montre
-   « fig. x/min, racc. y/min » sur les lignes Champion et Temoin. La fusion passe sans conflit (essayée à 16 h 59 contre son envoi de 16 h 00).
-   Pas de copie de sauvegarde à refaire : cette fois rien n'est réécrit dans les pilotes. Après elle, chaque génération envoyée porte les figures
-   et les raccourcis de chaque pilote vivant. (La mise à jour n° 2 du 30/11, elle, est faite : `etude/mise-a-jour-2-ryzen/LISEZ-MOI.md`.)
-2. **Enregistrer la frénésie** : l'enregistreur du jeu ne note ni la barre de flow ni la frénésie. C'est un changement dans `code/`, donc son
-   accord. Sans cela, « deux minutes en frénésie » ne se compare pas à lui.
-3. **Six parties d'un vrai débutant** : sans elles, sa question sur le joueur de palier 5 reste sans preuve.
-4. Les décisions plus anciennes : § 5 de `etude/echelle-de-bots/NUIT-DU-28-AU-29.md` (la barre de « ne meurt presque pas », la mine au palier 30),
-   le nom de l'école dans deux fichiers du dépôt public, les exports de Léo.
+1. **Lancer l'expert sur le Ryzen** : `expert/LISEZ-MOI.md` § 1. En bref : arrêter la sélection des bots, `git fetch origin`,
+   `git merge --no-edit origin/bots-ecurie`, puis `ml\ecurie\expert\lancer-expert.cmd 10`. À lui de choisir : l'expert seul (conseillé) ou les deux
+   à la fois (`lancer-expert.cmd 5 --avec-la-selection`). De temps en temps, `envoyer-expert.cmd` pour qu'une session puisse lire où il en est.
+2. **Une phrase : « un bot de niveau N, c'est un bot qui… »** Proposition : il meurt au plus 0,4 fois par minute au palier N. Tout le reste en dépend.
+3. **Enregistrer la frénésie** (un changement dans `code/`, donc son accord) et **six parties d'un vrai débutant**, d'un ami, de Léo : le juge ne
+   connaît que Sacha.
+4. Plus ancien : la mine au palier 30 (décision de jeu si l'expert y bute toujours), le nom de l'école dans deux fichiers du dépôt public.
 
 ## 5. La suite, dans l'ordre (ce que je ferais en reprenant)
 
-1. **Suivre le Ryzen une fois la note arrivée** : le résumé et `generations.jsonl` portent maintenant figures et raccourcis par pilote. Revoir le taux
-   de 1,5 au bout de deux jours, sur ce qu'il produit (`config.json`, bloc `note.spectacle` : aucune course rejouée).
-2. **Les barreaux sous le niveau 10** : des mains plus faibles (réaction plus lente, fautes) fabriquées comme `handicap-essai/fabriquer.js`,
-   jouées sur les 48 graines communes (i = 0 à 47), ajoutées à la table `BARREAUX` de `echelle.js`. Un barreau tous les trois niveaux de 3 à 21.
-3. **La frénésie des bots** : les yeux exposent `v.flow` et `v.flowNiveau` (4 = frénésie) ; un compteur dans le pilote suffit (le contrôle l'a
-   fait sur 4 courses). L'ajouter à l'échelle.
-4. **L'expert** : avant tout réglage, une recherche sans jeton d'une heure : existe-t-il une trajectoire qui passe « la mine » au palier 30 ?
-   Si aucune, c'est une décision de jeu, pour Sacha. Sinon, une sélection à part (main de machine, départ au palier 30, notée en secondes de vie).
-5. **Les yeux** : le rayon qui annonce un vol sans figure. Y toucher change `ml/bot/yeux.js` : **prévenir Sacha avant**, et le champion du Ryzen
-   est à re-noter (nouvelle époque de courses).
-6. **Pas d'étude payée de plus.** Il reste 52,79 sur 200 sur la clé (147,21 dépensés, comptés en dollars) : les garder pour un agent qui écrit
-   un pilote jugé sur 96 graines neuves au moins. Un agent payé ne se lance qu'après le oui de Sacha, agent par agent.
+1. **Lire l'expert** : `git show origin/evolution-ryzen:ml/ecurie/expert/etat/resume.txt` (et `etat-xeon/resume.txt` ici). Si le champion meurt
+   presque toujours dans la grotte vers 1 700 à 2 100 m : écrire une règle pour la mine (lever la nitro ou freiner avant le S, tenir le centre,
+   conduire en vol dans la galerie : jamais essayés) et la donner à toute la population par `"retouches"` dans `expert/config.json`.
+   Lire d'abord `etude/carte-des-outils-30-11/expert-et-mine.md`.
+2. **Le vrai trou, une main humaine qui tient les paliers 7 à 20** : relancer les quatre dessins jugés
+   (`etude/carte-des-outils-30-11/dessins-a-relancer.workflow.js`, arrêtés au bout de trois minutes le 30/11 pour garder du budget). Sans attendre,
+   deux essais sans jeton jamais faits, 48 courses chacun sur les graines communes (i = 0 à 47), pari commité avant : le cerveau du champion du
+   Ryzen avec la main « flèche tenue » ; le même avec la règle du bot qui sort exprès. Puis l'épreuve à palier imposé (paliers 7 et 9, i ≥ 48) pour
+   le meilleur. Toutes les commandes sont dans `etude/carte-des-outils-30-11/`.
+3. **La preuve d'« humain » par l'œil** : dix courses filmées d'une minute, bots et joueurs mélangés, sans étiquette ; Sacha puis un autre disent
+   « bot » ou « humain ». Vérifier d'abord que l'outil vidéo sait rejouer une partie de joueur.
+4. **Compter la frénésie des bots** par une enveloppe de `decide` dans le lanceur (jamais essayée : première course, le témoin sur 6000000, à
+   comparer à palier 5 / 83,1 s / air / 277 pièces / `111f508c32c9` / `3e337747c854` / `fd76c145c7e8`).
+5. **Refaire le juge à 200 tirages** pour le champion du Ryzen, `sans-coups`, `reaction-50`, `reaction-0` (un tirage aujourd'hui).
+6. **Pas d'étude payée de plus.** Il reste 52,79 sur 200 sur la clé (147,21 dépensés, comptés en dollars) : rien de payé le 30/11 après 13 h 11.
+   Un agent payé ne se lance qu'après le oui de Sacha, agent par agent.
 
 ## 6. Les règles et les pièges
 
 - **Le jeu ne change pas** : rien dans `code/` ni `VERSION PRINCIPALE/`. Le dépôt est **public** : aucune clé, aucune adresse, aucun nom de PC,
-  aucun détail privé ; « le Xeon » et « le Ryzen ». La clé d'API n'est jamais affichée ni écrite.
-- Les graines naturelles (6 000 000 + 37 × i) : i = 0 à 191 sont jouées. Le prochain lot neuf : i = 192 à 239.
-- Trois courses à la fois (le contrôle a relevé 12 à la fois sur 8 cœurs). Un pari écrit et commité avant de jouer ; un recomptage par un second
-  chemin avant de ranger le travail d'un agent.
-- « Figures payées » mélange les bumps et les figures en l'air : compter l'événement `fig` (ou `mesures.figures`) à part.
-- Les vidéos (`portfolio/outils/video-neurones/LISEZ-MOI.md`) : **un tournage à la fois** (deux onglets partagent la sauvegarde du jeu et rendent
-  des films faux) ; on ne garde un film que si l'écart maximal est de 0 m ; jamais de son ; une course longue se coupe avec `coupeLeger`.
-- Un script plein de guillemets s'écrit avec l'outil d'écriture, pas dans une ligne de commande. `require('ml/bot/etalon.js')` relance l'outil
-  de l'étalon et réécrit `ml/bot/results/etalon.json` : ne pas le charger pour lire une liste.
+  aucun chemin de dossier d'utilisateur ; « le Xeon » et « le Ryzen ». La clé d'API n'est jamais affichée ni écrite.
+- **Ne jamais commiter `ml/ecurie/expert/etat/` ni `etat-xeon/` sur `bots-ecurie`** (seulement leur `.gitignore`) : l'état du Ryzen vit sur sa
+  branche, un état commité ici ferait un conflit à sa prochaine fusion.
+- **Le mot « niveau »** : toujours dire lequel (« tient le palier » ou record). Le record sur 20 parties bouge de 4 à 5 niveaux selon le tirage.
+- Les graines naturelles (6 000 000 + 37 × i) : i = 0 à 191 jouées, prochain lot neuf i = 192 à 239. Les graines d'épreuve (7 000 000 + 43 × i) :
+  i = 0 à 47 prises par les études, i ≥ 1 000 réservées à la sélection de l'expert.
+- Trois courses à la fois sur le Xeon (4 cœurs). Un pari écrit et commité avant de jouer ; un recomptage par un second chemin avant de ranger le
+  travail d'un agent. Avant toute lecture du Ryzen : `git fetch origin evolution-ryzen`.
+- L'abonnement : il restait 25 % de la semaine le 30/11 vers 18 h, avant la relecture adverse. Une équipe d'agents de lecture coûte cher (la carte
+  des outils : huit agents) : n'en lancer que pour ce qu'une lecture directe ne donne pas.
+- Les vidéos : un tournage à la fois ; on ne garde un film que si l'écart maximal est de 0 m ; jamais de son.
+- Un script plein de guillemets s'écrit avec l'outil d'écriture, pas dans une ligne de commande. Ne jamais `require('ml/bot/etalon.js')` pour lire.
 - Toute heure écrite est lue à l'horloge (`date +%H:%M`).
 
 ## 7. Où sont les pièces
 
 | quoi | où |
 |---|---|
-| le plan et ses étapes | `PLAN.md`, `ETAPES.md` (étape D : l'échelle) |
-| le journal pour le jury | `portfolio/journal/LISEZ-MOI.md` (chapitres du 30/11 : `_matin`, `_midi`) |
-| l'échelle | `echelle.js`, `echelle.json`, `ECHELLE.md`, `echelle/` |
+| le plan et ses étapes | `PLAN.md`, `ETAPES.md` (ligne D corrigée le 30/11) |
+| les deux contrôles du 30/11 | `controles/2026-11-30-controle-surprise.md` (13 h 15), `controles/2026-11-30-controle-du-soir.md` (17 h 36) |
+| l'échelle | `echelle.js`, `echelle.json`, `ECHELLE.md`, `echelle/` (parties et pilote du champion, `juge/`) |
+| la sélection de l'expert | `expert/` (`LISEZ-MOI.md`, `expert.js`, `epreuve.js`, `config.json`, quatre `.cmd`) |
+| la carte des outils et les dessins à relancer | `etude/carte-des-outils-30-11/` (lire `critique.md` en premier) |
 | les études du 30/11 | `etude/figures-et-raccourcis/`, `etude/vols-annonces/`, `etude/mise-a-jour-2-ryzen/`, `etude/note-spectacle/` |
 | la sélection du Ryzen | `ml/evolution/` (`note.js`, `config.json`, `notes/LIVRAISON-*.md`) |
+| le journal pour le jury | `portfolio/journal/LISEZ-MOI.md` (chapitres du 30/11 : `_matin`, `_midi`, `_apres-midi` ; le soir reste à écrire) |
 | les dépenses | `ml/labo/journal/depenses.jsonl` ; lanceur d'agent : `agent-api.js` |
-| les vidéos | dossier Vidéos du Xeon, `CASH-CAR\` (19 fichiers, hors dépôt, sans copie ailleurs) |
+| les vidéos | dossier Vidéos du Xeon, `CASH-CAR\` (hors dépôt, sans copie ailleurs) |
 
-Restes sans gravité relevés par le contrôle : trois copies de travail qui ne servent plus (`CASH-CAR-evolution-essai`, `CASH-CAR-bots-banc`,
-`CASH-CAR-genes-v4`), un dossier parasite `C:\c`, 4 Go de fichiers temporaires, un fichier non rangé (`ml/bot/results/note-essai-main-allege-t120-parties.json`).
+Restes sans gravité : trois copies de travail qui ne servent plus (`CASH-CAR-evolution-essai`, `CASH-CAR-bots-banc`, `CASH-CAR-genes-v4`), un dossier
+parasite à la racine du disque, 4 Go de fichiers temporaires, un fichier non rangé (`ml/bot/results/note-essai-main-allege-t120-parties.json`).
 Rien n'est supprimé sans l'accord de Sacha.

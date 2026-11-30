@@ -1,0 +1,8 @@
+# Les octets ne changent jamais en route (comme ml/evolution) : le sha de epreuve.js entre dans l epoque de la selection de l expert.
+*.js -text
+*.json -text
+*.jsonl -text
+*.md -text
+*.txt -text
+# Les lanceurs Windows gardent leurs fins de ligne CRLF (cmd.exe lit mal les .cmd en LF).
+*.cmd text eol=crlf
