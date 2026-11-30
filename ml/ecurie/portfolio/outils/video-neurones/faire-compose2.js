@@ -67,7 +67,10 @@ async function fabriquer2(){
   if(erreur){dire('ECHEC : '+(erreur.message||erreur));return;}
   const bilan=[];
   for(const S of sorties){if(!S.avcC){dire('ECHEC : pas de description du codec');return;}
-    const b=mp4(S.m,S.avcC,S.w,S.h,IPS);const r=await fetch('/sauver?nom='+encodeURIComponent(S.nom),{method:'POST',body:b});bilan.push(S.nom+' '+S.m.length+' images '+b.size+' octets ('+await r.text()+')');}
+    /* (30/11/2026) une course longue : ?coupeLeger=<secondes> ecrit la copie legere en DEUX fichiers (-1, -2), coupes sur une image cle (une toutes les 60 images), pour rester sous la taille d'un envoi */
+    const coupe=S.c===cv2?Math.round(+(Q.get('coupeLeger')||0)*IPS/60)*60:0;
+    const lots=coupe>0&&coupe<S.m.length?[[S.m.slice(0,coupe),S.nom.replace(/\.mp4$/,'-1.mp4')],[S.m.slice(coupe),S.nom.replace(/\.mp4$/,'-2.mp4')]]:[[S.m,S.nom]];
+    for(const lot of lots){const b=mp4(lot[0],S.avcC,S.w,S.h,IPS);const r=await fetch('/sauver?nom='+encodeURIComponent(lot[1]),{method:'POST',body:b});bilan.push(lot[1]+' '+lot[0].length+' images '+b.size+' octets ('+await r.text()+')');}}
   dire('FINI : '+bilan.join(' ; '));}
 `;
 const DEPART="if(Q.get('encoder'))fabriquer().catch(e=>dire('ECHEC : '+e.message));";
