@@ -74,6 +74,64 @@ Moyennes par course ; différence contre le témoin graine par graine, intervall
 
 ---
 
+# Le suivi des vols voulus : ce que le bot annonce et ce qui arrive (30/11/2026, 5 h 08, session principale)
+
+L'agent écrit plus bas : « on ne sait pas relier un engagement du bot au vol qui suit ». C'est fait ici. `fabriquer-suivi.js` ajoute au
+pilote trois notes, sans changer aucun de ses ordres : l'instant où le cerveau s'engage, ce qu'il annonce (durée du vol, gain de piste), et sa
+première décision en vol. `suivi-analyse.js` retrouve ensuite le vol dans la partie. 144 courses rejouées sans jeton de 4 h 26 à 5 h 03 (le
+témoin, `ennui`, `flow`, 48 graines chacun) : **les 144 sont identiques à leur original** (mêmes empreintes du jeu et des touches).
+Commande : `node ml/ecurie/etude/figures-et-raccourcis/suivi-analyse.js` (`sorties/suivi.txt`).
+
+## D'où viennent les morts en vol du témoin (546 vols, 54 morts, 48 courses)
+
+| le vol | vols | morts | part |
+|---|---|---|---|
+| subi (aucun engagement avant) | 373 | 30 | 8 % (6–11) |
+| voulu pour revenir de sous la route | 86 | 14 | 16 % (10–25) |
+| raccourci engagé | 49 | 5 | 10 % (4–22) |
+| fini avant la première décision en vol | 38 | 5 | 13 % (6–27) |
+
+(entre parenthèses : l'intervalle où le vrai taux a 95 chances sur 100 de se trouver.)
+
+## Les raccourcis que le témoin décide, map par map
+
+| | engagés | abandonnés avant le décollage | volés | morts | posés | vrais raccourcis (60 m ou plus) |
+|---|---|---|---|---|---|---|
+| nuages | 30 | 6 | 24 | 1 (jauge d'air vide) | 23 | 16 |
+| espace | 11 | 5 | 6 | 0 | 6 | 0 |
+| ville | 36 | 14 | 19 (3 vols non retrouvés) | 4 (une tour) | 15 | 11 |
+| en tout | 77 | 25 | 49 | 5 | 44 | 27 |
+
+- **Un vol que le bot décide est sûr hors de la ville** : 1 mort sur 30 aux nuages et dans l'espace (3 %, 1–17). En ville, 4 sur 19 (21 %,
+  9–43), toutes contre une tour, en moins d'une seconde et demie de vol.
+- **Le « 0,41 mort par raccourci réussi » de l'agent mélangeait les vols voulus et les vols subis** (il le dit lui-même). Relié vol par vol : 5
+  morts pour 27 vrais raccourcis (0,19) ; hors de la ville, 1 mort pour 16 (0,06), le niveau des joueurs (0,05). Petits nombres : à prendre
+  comme un ordre de grandeur.
+- **Le bot tient ce qu'il annonce quand il coupe** : durée annoncée 2,43 s en médiane, durée vraie 2,38 s ; 6 vols sur 49 durent 1 s de plus.
+  Le gain annoncé (639 m en médiane) est plus grand que le gain vrai des poses (351 m).
+- **Un engagement sur trois est abandonné avant de décoller** (25 sur 77).
+
+## Les sorties voulues « pour les figures » (règles `ennui` et `flow`)
+
+| | engagées | abandonnées | volées | mortes | posées | figures par vol posé | durée annoncée → vraie |
+|---|---|---|---|---|---|---|---|
+| `ennui` | 41 | 10 | 31 | 3 (jauge d'air vide) | 28 | 1,32 | 3,15 s → 3,82 s |
+| `flow` | 24 | 10 | 14 | 0 | 14 | 1,36 | 3,01 s → 3,56 s |
+
+- **Ces vols rapportent** : 1,3 figure par vol posé, contre 0,2 pour un raccourci engagé.
+- **Ils sont rares** : 0,43 et 0,23 par minute de course, presque tous dans l'espace (38 sur 41, 21 sur 24).
+- **Ils durent plus qu'annoncé** : 18 vols sur 45 durent 1 s de plus. Les 3 morts sont des jauges d'air vides à 5,0 s, sur des vols annoncés à
+  3,38 s, 3,45 s et 3,45 s ; aucun mort sur 29 vols annoncés à moins de 3,3 s.
+
+## Ce que cela ne dit pas
+
+- Pourquoi les vols subis et les retours de sous la route tuent (44 des 54 morts en vol) : rien n'est mesuré ici sur eux.
+- Si le seuil de 3,3 s tient sur d'autres graines : il a été choisi en regardant celles-ci. Les pilotes « voltige » (`prediction-voltige.md`)
+  sont donc jugés sur 48 graines neuves.
+- Les joueurs n'ont pas de suivi : on ne sait pas lesquels de leurs vols sont voulus.
+
+---
+
 # Pourquoi ils coupent moins : l'étude de l'agent (30/11/2026, commencée à 3 h 39)
 
 (Agent sans écran, lancé par la session principale. Cette partie se complète au fil des comptes ; ce qui n'est pas encore écrit n'est pas encore mesuré.)

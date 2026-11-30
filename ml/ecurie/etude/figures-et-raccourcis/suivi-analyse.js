@@ -17,11 +17,13 @@ const r2=x=>x==null?null:+x.toFixed(2);
 /* l'intervalle de Wilson a 95 % d'une part k sur n */
 function wilson(k,n){if(!n)return null;const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [Math.max(0,c-h),Math.min(1,c+h)];}
 const pc=(k,n)=>{const w=wilson(k,n);return k+' sur '+n+(n?' ('+Math.round(100*k/n)+' %, '+Math.round(100*w[0])+'–'+Math.round(100*w[1])+')':'');};
-const noms=process.argv.slice(2).length?process.argv.slice(2):['temoin','ennui','flow'],L=[],J={};
-for(const nom of noms){const d=path.join(__dirname,'parties','suivi-'+nom);if(!fs.existsSync(d))continue;
-  let courses=0,memes=0,autres=0,minutes=0;const E=[],subis={n:0,morts:0};
-  for(const x of fs.readdirSync(d).filter(x=>x.endsWith('.json.gz'))){const j=lire(path.join(d,x));courses++;
-    const o=path.join(ORIG[nom],x);if(fs.existsSync(o)){const r=lire(o).resultat;if(r.empreinte!==j.resultat.empreinte||r.empreinteTouches!==j.resultat.empreinteTouches){autres++;continue;}memes++;}
+/* --neuves : les graines 6 001 776 et plus (i = 48 a 95) ; sans : les 48 premieres. Un pilote ne suivi (voltige-3) se lit dans parties/<nom>. */
+const ARGS=process.argv.slice(2),NEUVES=ARGS.indexOf('--neuves')>=0,choisis=ARGS.filter(x=>x!=='--neuves');
+const noms=choisis.length?choisis:['temoin','ennui','flow'],L=[],J={},BASE=(choisis.length||NEUVES)?'suivi-'+noms.join('-')+(NEUVES?'-neuves':''):'suivi';
+for(const nom of noms){let d=path.join(__dirname,'parties','suivi-'+nom);if(!fs.existsSync(d))d=path.join(__dirname,'parties',nom);if(!fs.existsSync(d))continue;
+  let courses=0,memes=0,autres=0,minutes=0;const E=[],subis={n:0,morts:0},classes={};
+  for(const x of fs.readdirSync(d).filter(x=>x.endsWith('.json.gz')&&(parseInt(x,10)>=6001776)===NEUVES)){const j=lire(path.join(d,x));courses++;
+    const o=ORIG[nom]?path.join(ORIG[nom],x):null;if(o&&fs.existsSync(o)){const r=lire(o).resultat;if(r.empreinte!==j.resultat.empreinte||r.empreinteTouches!==j.resultat.empreinteTouches){autres++;continue;}memes++;}
     minutes+=((j.partie.fin&&j.partie.fin.t)||0)/60;
     const V=volsDe(j.partie),K=Object.keys(j.resultat.declenchements||{}),dec=[],eng=[];
     for(const k of K){const p=k.split('|');
@@ -31,10 +33,17 @@ for(const nom of noms){const d=path.join(__dirname,'parties','suivi-'+nom);if(!f
     for(const e of eng){const dd=dec.find(q=>q.voulu&&q.t0===e.t0);e.decolle=!!dd;if(dd){const v=volA(dd.t);e.trouve=!!v;
         if(v){e.duree=v.duree;e.gainVrai=v.mort?null:v.gain;e.mort=v.mort||null;e.figs=(v.figs||[]).length;e.hMax=v.hMax;e.origine=v.origine;}}
       E.push(e);}
-    for(const q of dec)if(!q.voulu){const v=volA(q.t);if(v){subis.n++;if(v.mort)subis.morts++;}}}
+    for(const q of dec)if(!q.voulu){const v=volA(q.t);if(v){subis.n++;if(v.mort)subis.morts++;}}
+    /* TOUS les vols de la partie, ranges une fois chacun : raccourci engage, sortie de la regle, autre vol voulu (le retour de sous la route),
+       vol subi, ou vol sans aucune decision en vol (fini avant la premiere decision) */
+    const cl=new Map();
+    for(const e of eng){const dd=dec.find(q=>q.voulu&&q.t0===e.t0);if(dd){const v=volA(dd.t);if(v)cl.set(v,e.type==='R'?'raccourci engage':'sortie de la regle');}}
+    for(const q of dec){const v=volA(q.t);if(v&&!cl.has(v))cl.set(v,q.voulu?'autre vol voulu (retour de sous la route)':'vol subi');}
+    for(const v of V){const k=cl.get(v)||'vol sans decision en vol';const c=classes[k]=classes[k]||{n:0,morts:0};c.n++;if(v.mort)c.morts++;}}
   J[nom]={courses:courses,memes:memes,differentes:autres,minutes:r2(minutes),subis:subis,engagements:E};
-  L.push('== suivi-'+nom+' : '+courses+' courses, '+memes+' identiques a l\'original, '+autres+' differentes (ecartees) ; '+minutes.toFixed(1)+' min');
+  L.push('== '+(ORIG[nom]?'suivi-':'')+nom+(NEUVES?' (graines neuves)':'')+' : '+courses+' courses, '+memes+' identiques a l\'original, '+autres+' differentes (ecartees) ; '+minutes.toFixed(1)+' min');
   L.push('   vols SUBIS (premiere decision en vol sans engagement) : morts '+pc(subis.morts,subis.n));
+  L.push('   TOUS LES VOLS, ranges une fois chacun : '+Object.keys(classes).sort().map(k=>k+' : morts '+pc(classes[k].morts,classes[k].n)).join(' ; '));J[nom].classes=classes;
   for(const type of ['R','E']){const T=E.filter(e=>e.type===type);if(!T.length)continue;
     const titre=type==='R'?'RACCOURCIS engages':'SORTIES VOULUES de la regle';
     for(const [quoi,F] of [['toutes maps',T]].concat([...new Set(T.map(e=>e.carte))].sort().map(c=>[c,T.filter(e=>e.carte===c)]))){
@@ -45,4 +54,4 @@ for(const nom of noms){const d=path.join(__dirname,'parties','suivi-'+nom);if(!f
       L.push('      duree annoncee mediane '+r2(med(vole.map(e=>e.vol)))+' s ; duree vraie mediane '+r2(med(vole.map(e=>e.duree)))+' s (poses : '+r2(med(poses.map(e=>e.duree)))+' s ; morts : '+r2(med(morts.map(e=>e.duree)))+' s) ; vols d\'1 s de plus qu\'annonce '+pc(vole.filter(e=>e.duree>e.vol+1).length,vole.length)+' ; d\'1 s de moins '+pc(vole.filter(e=>e.duree<e.vol-1).length,vole.length));
       L.push('      gain annonce median '+r2(med(vole.map(e=>e.gain)))+' m ; gain vrai median des poses '+r2(med(poses.map(e=>e.gainVrai)))+' m ; poses qui gagnent 60 m ou plus '+pc(poses.filter(e=>e.gainVrai>=60).length,poses.length)+' ; figures par vol pose '+r2(poses.length?poses.reduce((a,e)=>a+e.figs,0)/poses.length:null));}}
   L.push('');}
-fs.writeFileSync(path.join(__dirname,'sorties','suivi.txt'),L.join('\n')+'\n');fs.writeFileSync(path.join(__dirname,'sorties','suivi.json'),JSON.stringify(J)+'\n');console.log(L.join('\n'));
+fs.writeFileSync(path.join(__dirname,'sorties',BASE+'.txt'),L.join('\n')+'\n');fs.writeFileSync(path.join(__dirname,'sorties',BASE+'.json'),JSON.stringify(J)+'\n');console.log(L.join('\n'));

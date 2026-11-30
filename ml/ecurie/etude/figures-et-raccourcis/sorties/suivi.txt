@@ -1,5 +1,6 @@
 == suivi-temoin : 48 courses, 48 identiques a l'original, 0 differentes (ecartees) ; 98.7 min
    vols SUBIS (premiere decision en vol sans engagement) : morts 30 sur 373 (8 %, 6–11)
+   TOUS LES VOLS, ranges une fois chacun : autre vol voulu (retour de sous la route) : morts 14 sur 86 (16 %, 10–25) ; raccourci engage : morts 5 sur 49 (10 %, 4–22) ; vol sans decision en vol : morts 5 sur 38 (13 %, 6–27) ; vol subi : morts 30 sur 373 (8 %, 6–11)
    RACCOURCIS engages · toutes maps : 77 (0.78 /min) ; abandonnes avant le decollage 25 ; voles 49 ; vol introuvable 3
       morts 5 sur 49 (10 %, 4–22) {"air":1,"tour":4} ; poses 44
       duree annoncee mediane 2.43 s ; duree vraie mediane 2.38 s (poses : 2.43 s ; morts : 0.75 s) ; vols d'1 s de plus qu'annonce 6 sur 49 (12 %, 6–24) ; d'1 s de moins 6 sur 49 (12 %, 6–24)
@@ -19,6 +20,7 @@
 
 == suivi-ennui : 48 courses, 48 identiques a l'original, 0 differentes (ecartees) ; 94.3 min
    vols SUBIS (premiere decision en vol sans engagement) : morts 25 sur 353 (7 %, 5–10)
+   TOUS LES VOLS, ranges une fois chacun : autre vol voulu (retour de sous la route) : morts 11 sur 75 (15 %, 8–24) ; raccourci engage : morts 10 sur 55 (18 %, 10–30) ; sortie de la regle : morts 3 sur 31 (10 %, 3–25) ; vol sans decision en vol : morts 6 sur 35 (17 %, 8–33) ; vol subi : morts 25 sur 353 (7 %, 5–10)
    RACCOURCIS engages · toutes maps : 79 (0.84 /min) ; abandonnes avant le decollage 23 ; voles 55 ; vol introuvable 1
       morts 10 sur 55 (18 %, 10–30) {"tour":9,"air":1} ; poses 45
       duree annoncee mediane 2.53 s ; duree vraie mediane 2.35 s (poses : 2.5 s ; morts : 1.38 s) ; vols d'1 s de plus qu'annonce 8 sur 55 (15 %, 8–26) ; d'1 s de moins 10 sur 55 (18 %, 10–30)
@@ -50,6 +52,7 @@
 
 == suivi-flow : 48 courses, 48 identiques a l'original, 0 differentes (ecartees) ; 102.4 min
    vols SUBIS (premiere decision en vol sans engagement) : morts 28 sur 381 (7 %, 5–10)
+   TOUS LES VOLS, ranges une fois chacun : autre vol voulu (retour de sous la route) : morts 12 sur 78 (15 %, 9–25) ; raccourci engage : morts 7 sur 57 (12 %, 6–23) ; sortie de la regle : morts 0 sur 14 (0 %, 0–22) ; vol sans decision en vol : morts 7 sur 49 (14 %, 7–27) ; vol subi : morts 28 sur 381 (7 %, 5–10)
    RACCOURCIS engages · toutes maps : 89 (0.87 /min) ; abandonnes avant le decollage 30 ; voles 57 ; vol introuvable 2
       morts 7 sur 57 (12 %, 6–23) {"tour":6,"air":1} ; poses 50
       duree annoncee mediane 2.62 s ; duree vraie mediane 2.63 s (poses : 2.75 s ; morts : 1.32 s) ; vols d'1 s de plus qu'annonce 8 sur 57 (14 %, 7–25) ; d'1 s de moins 6 sur 57 (11 %, 5–21)
