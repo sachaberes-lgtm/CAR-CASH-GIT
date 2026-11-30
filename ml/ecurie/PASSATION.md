@@ -41,8 +41,9 @@ encore tous les bots. Rien n'a changé dans le jeu.
   et 2,4 figures payées contre 5,0. L'agent payé (3,63 $) : deux tiers de l'écart dans les trois maps interdites ; ses pilotes `ennui` et `flow` : rien de
   net. Le suivi des vols voulus (outil neuf, `fabriquer-suivi.js`, `suivi-analyse.js`) : hors de la ville un vol décidé est sûr. `voltige-3` (la règle sans
   condition) sur 96 graines neuves : + 0,33 figure payée par minute, − 0,99 palier ; 7 % de ses vols voulus finissent jauge d'air vide ; une seule
-  figure par vol n'y change rien. La vidéo « le bot qui s'ennuie » (`voltige-3`, graine 6002775) est envoyée à Sacha (6 h 34). **Plus rien ne tourne.** La suite utile : suivre un vol voulu image par image pour voir pourquoi il dure plus
-  qu'annoncé. Sacha dort : travail en autonomie.
+  figure par vol n'y change rien. La vidéo « le bot qui s'ennuie » (`voltige-3`, graine 6002775) est envoyée à Sacha (6 h 34). **Plus rien ne tourne.** La suite utile : comprendre pourquoi un vol voulu dure plus
+  qu'annoncé, et si la même erreur ferme la grotte, jade et le canyon : la consigne est écrite (`consignes-agents/vols-annonces.md`, 8 $ au plus) et
+  **attend le oui de Sacha**. Total dépensé sur la clé : 142,25 € sur 200.
 - Un nouvel agent payé demande un nouveau oui de Sacha.
 
 ### Ajout de la session principale, 29/11 à 20 h 30
