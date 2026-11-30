@@ -1,0 +1,198 @@
+{
+ "nom": "nitro-decor",
+ "dossier": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/nitro-decor",
+ "courses": 48,
+ "minutes": 96.69,
+ "morts": 50,
+ "palierFinDifferentDuRecalcul": 2,
+ "tranches": [
+  {
+   "tranche": "1-3",
+   "minutes": 36.93,
+   "morts": 8,
+   "coursesAuPlus": 48,
+   "morts_par_min": 0.22,
+   "bas": 0.09,
+   "haut": 0.43,
+   "vieMoyenne_s": 276.96
+  },
+  {
+   "tranche": "4-6",
+   "minutes": 35.53,
+   "morts": 14,
+   "coursesAuPlus": 40,
+   "morts_par_min": 0.39,
+   "bas": 0.22,
+   "haut": 0.66,
+   "vieMoyenne_s": 152.28
+  },
+  {
+   "tranche": "7-9",
+   "minutes": 17.78,
+   "morts": 14,
+   "coursesAuPlus": 26,
+   "morts_par_min": 0.79,
+   "bas": 0.43,
+   "haut": 1.32,
+   "vieMoyenne_s": 76.2
+  },
+  {
+   "tranche": "10-12",
+   "minutes": 4.73,
+   "morts": 11,
+   "coursesAuPlus": 12,
+   "morts_par_min": 2.33,
+   "bas": 1.16,
+   "haut": 4.16,
+   "vieMoyenne_s": 25.78
+  },
+  {
+   "tranche": "13-15",
+   "minutes": 1.44,
+   "morts": 2,
+   "coursesAuPlus": 2,
+   "morts_par_min": 1.39,
+   "bas": 0.16,
+   "haut": 5,
+   "vieMoyenne_s": 43.3
+  },
+  {
+   "tranche": "16-20",
+   "minutes": 0.28,
+   "morts": 1,
+   "coursesAuPlus": 1,
+   "morts_par_min": 3.61,
+   "bas": 0.05,
+   "haut": 20.09,
+   "vieMoyenne_s": 16.62
+  },
+  {
+   "tranche": "21-25",
+   "minutes": 0,
+   "morts": 0,
+   "coursesAuPlus": 0,
+   "morts_par_min": null,
+   "bas": null,
+   "haut": null,
+   "vieMoyenne_s": null
+  },
+  {
+   "tranche": "26-29",
+   "minutes": 0,
+   "morts": 0,
+   "coursesAuPlus": 0,
+   "morts_par_min": null,
+   "bas": null,
+   "haut": null,
+   "vieMoyenne_s": null
+  },
+  {
+   "tranche": "30",
+   "minutes": 0,
+   "morts": 0,
+   "coursesAuPlus": 0,
+   "morts_par_min": null,
+   "bas": null,
+   "haut": null,
+   "vieMoyenne_s": null
+  }
+ ],
+ "parPalier": [
+  {
+   "palier": 1,
+   "secondes": 674.01,
+   "morts": 0,
+   "courses": 48
+  },
+  {
+   "palier": 2,
+   "secondes": 566.42,
+   "morts": 3,
+   "courses": 48
+  },
+  {
+   "palier": 3,
+   "secondes": 975.24,
+   "morts": 5,
+   "courses": 45
+  },
+  {
+   "palier": 4,
+   "secondes": 895.43,
+   "morts": 5,
+   "courses": 40
+  },
+  {
+   "palier": 5,
+   "secondes": 658.7,
+   "morts": 4,
+   "courses": 35
+  },
+  {
+   "palier": 6,
+   "secondes": 577.83,
+   "morts": 5,
+   "courses": 31
+  },
+  {
+   "palier": 7,
+   "secondes": 472.99,
+   "morts": 4,
+   "courses": 26
+  },
+  {
+   "palier": 8,
+   "secondes": 346.32,
+   "morts": 8,
+   "courses": 22
+  },
+  {
+   "palier": 9,
+   "secondes": 247.51,
+   "morts": 2,
+   "courses": 14
+  },
+  {
+   "palier": 10,
+   "secondes": 208.43,
+   "morts": 8,
+   "courses": 12
+  },
+  {
+   "palier": 11,
+   "secondes": 22.98,
+   "morts": 2,
+   "courses": 4
+  },
+  {
+   "palier": 12,
+   "secondes": 52.15,
+   "morts": 1,
+   "courses": 2
+  },
+  {
+   "palier": 13,
+   "secondes": 15.69,
+   "morts": 1,
+   "courses": 2
+  },
+  {
+   "palier": 14,
+   "secondes": 20.55,
+   "morts": 0,
+   "courses": 1
+  },
+  {
+   "palier": 15,
+   "secondes": 50.37,
+   "morts": 1,
+   "courses": 1
+  },
+  {
+   "palier": 16,
+   "secondes": 16.62,
+   "morts": 1,
+   "courses": 1
+  }
+ ]
+}

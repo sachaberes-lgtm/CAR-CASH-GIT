@@ -20,8 +20,12 @@ const A=process.argv.slice(2).filter(a=>!a.startsWith('--'));
    Rien dans un export ne dit qui a joue (format, exporte, ver, parties) : la liste est tenue ICI, fichier par fichier, et dans etalon/LISEZ-MOI.md.
    Le fichier du 24/11 a 12:13 est a SACHA (au clavier) : il reprend ses 3 parties de 20:20 (ecartees comme doublons) et en ajoute 3.
    Un nouveau fichier s'ajoute a la liste de son joueur, ici ET dans le LISEZ-MOI. */
+/* (2026-11-29, entre deux vagues du banc) les deux seances de Sacha du 28/11 entrent dans l'etalon : 6 parties au clavier (« c'est moi qui ai
+   fait les 6 partie celle de leo arrivent plus tard »). Les memes fichiers, octet pour octet, restent dans
+   ml/ecurie/etude/echelle-de-bots/parties-28-11/ (les etudes du 28/11 les lisent la). L'epoque des notes change. */
 const JOUEURS={
-  sacha:['cashcar-parties-2026-11-23-1950.json','cashcar-parties-2026-11-23-2020.json','cashcar-parties-2026-11-24-1213.json'],
+  sacha:['cashcar-parties-2026-11-23-1950.json','cashcar-parties-2026-11-23-2020.json','cashcar-parties-2026-11-24-1213.json',
+    'cashcar-parties-2026-11-28-1715.json','cashcar-parties-2026-11-28-1731.json'],
   leo:['cashcar-parties-2026-11-24-11-05.json']};
 const AUTRE=process.argv.find(a=>/^--nom=/.test(a)),NOM=AUTRE?AUTRE.slice(6):'Sacha et Leo',SORTIE=AUTRE?'etalon-'+NOM.toLowerCase()+'.json':'etalon.json';
 const DOSSIER=path.join(__dirname,'etalon'),RES=path.join(__dirname,'results');

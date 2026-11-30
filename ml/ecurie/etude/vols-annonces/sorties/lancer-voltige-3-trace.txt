@@ -1,0 +1,6 @@
+6003959 code 0 survie 140.5 palier 6 empreinte 3f4ec697edd5 touches 6b5b429dafc9
+6002183 code 0 survie 198.7 palier 9 empreinte 57f11059b86d touches 7589a3151c38
+6002775 code 0 survie 213.4 palier 10 empreinte 1b185c7ba09d touches b34ba691f442
+6004292 code 0 survie 136.8 palier 8 empreinte e1d1ed8fe648 touches 4670414c706b
+6002442 code 0 survie 133.8 palier 5 empreinte 2267b6da401a touches d3d98543a271
+6003256 code 0 survie 123.7 palier 6 empreinte e3760690190d touches 860fb22d00c0

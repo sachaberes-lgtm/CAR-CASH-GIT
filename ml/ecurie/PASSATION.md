@@ -1,7 +1,274 @@
-# Passation — l'écurie, le 28/11/2026 vers 7 h 40 (mise à jour ; l'état du 27/11 au soir et celui du 26/11 suivent, en partie périmés)
+# Passation — l'écurie, le 29/11/2026 vers 7 h (mise à jour ; les états du 28/11 vers 17 h 50, vers 15 h, du matin, du 27/11 au soir et du 26/11 suivent, périmés)
 
-À lire en premier par la session qui reprend. Le détail de chaque étape est dans `ETAPES.md` (« La nuit du 27 au 28/11 ») ; le récit pour le portfolio
-dans `portfolio/journal/2026-11-28.md` ; ici, l'état exact, ce qui tourne, et quoi faire. Heures de Paris.
+À lire en premier par la session qui reprend. Le détail de chaque étape est dans `ETAPES.md` (« La nuit du 28 au 29/11 ») ; la synthèse de la nuit dans
+`etude/echelle-de-bots/NUIT-DU-28-AU-29.md` ; le récit pour le portfolio dans `portfolio/journal/2026-11-29_nuit.md`. Heures de Paris.
+
+## L'état au 29/11/2026 vers 7 h
+
+**En bref.** Sacha est parti le 28/11 vers 20 h 45 pour 12 heures, avec une enveloppe de 40 $ de crédit d'API ; rien n'a été décidé par lui depuis.
+On sait mesurer un niveau (« morts par minute au palier N, palier tenu », contrôlé en haut par le pilote machine). Le champion c0025 est un bot de niveau 3
+(repère de 0,4 mort par minute choisi après coup). Le même cerveau avec une main sans délai monte au palier 22 ; aucun réglage de la main ne donne un bot
+réaliste plus fort. L'expert n'existe pas : au palier 30 il meurt surtout à l'entrée de la grotte (« la mine »), au canyon et en ville. Le juge reconnaît
+encore tous les bots. Rien n'a changé dans le jeu.
+
+### Ajout de la session principale, 29/11 à 08:07 (après le passage de l'agent des traces)
+
+- **Tout est commité et poussé sur `bots-ecurie`**, les traces comprises (`836943723`). Le Xeon ne fait plus rien. L'agent des traces a coûté 3,07 $ : l'enveloppe
+  de la nuit est à **34,03 $ sur 40**, le total à **127,84 € sur 200**. L'enveloppe finit au retour de Sacha : après, redemander agent par agent.
+- **Le champion du Ryzen, mesuré ici** (`etude/niveaux-par-palier/champion-ryzen/`, `2d82f9e18`) : refabriqué à partir de son génome (contrôle au bit près
+  sur le témoin), 96 épreuves à palier tenu. 0,54 mort par minute contre 0,87 pour c0025 aux paliers 5 à 11 (p = 0,021 pour un seuil de 0,01 : le bon
+  sens, pas net). Niveau 5 au repère de 0,4, contre 3. La sélection va donc dans la direction voulue.
+- **L'expert « prudent »** (`etude/niveaux-par-palier/expert-prudent/`, `78c8e7f32`) : trois réglages ensemble sur le pilote machine. 0,81 mort par minute au
+  palier 30 contre 1,67 (« candidat », p = 0,03) et 0,38 au palier 22. Il ne meurt presque plus que dans la grotte (10 sur 10) et le canyon (4 sur 4) ;
+  il roule avec la nitro 13 % du temps. **Confirmation sur 32 graines neuves (08:36) : NON CONFIRMÉ** (1,24 contre 1,68 mort par minute, rapport 0,74,
+  p = 0,14) : ne pas le présenter comme un acquis.
+- Ces deux mesures ne sont pas dans le chapitre `2026-11-29_nuit.md` (écrit avant) ; elles sont dans `2026-11-29.md`.
+- La liste « Ce qui n'est pas commité » plus bas est périmée.
+
+### Ajout de la session principale, 30/11 à 1 h 15
+
+- **Sacha a recadré (30/11 vers 0 h 25)** : « on s'en fou si les bot jouent pas exactement comme moi tant qu'il font des figure dans les air et prennent des racourcis ».
+  Ne plus proposer d'étude payée sur sa façon de tenir le volant ; juger un bot à ce qu'il fait dans le jeu, et le lui montrer en vidéo.
+- **Trois vidéos envoyées** (champion actuel, main sans délai, champion du Ryzen) : outils et notice dans `portfolio/outils/video-neurones/` ;
+  les MP4 sont dans le dossier Vidéos du Xeon. Sa réaction n'est pas encore connue.
+- **L'étude des contre-coups** (`etude/contre-coups/LISEZ-MOI.md`, 3,65 $ ; total 138,62 € sur 200) : le contre-coup n'est pas un remède, mais la règle
+  « la copie de l'ordre » (`pilotes/copie-15.js`) réduit le travers sur 48 graines (7,5 % contre 11,9 %). Le niveau n'est pas prouvé.
+- **Plus rien ne tourne (2 h 30).** L'épreuve de `copie-15` est finie : 0,63 mort par minute contre 0,72 pour le témoin, p = 0,21 : rien de net
+  (`etude/contre-coups/epreuve/verdict-epreuve.json`). `copie-15` glisse un tiers de moins mais n'est pas un bot d'un niveau de plus.
+- **Figures et raccourcis (3 h 37 – 6 h 23)**, tout dans `etude/figures-et-raccourcis/LISEZ-MOI.md` et le chapitre `portfolio/journal/2026-11-30_matin.md`.
+  Sacha (3 h 39) : « ca manque de bot qui aurait l'air de s'enuyer quand la route est normal et qui du coup se mettrai a sortir expres de la route pour faire
+  des figure on pourrait aussi mettre comme objectif de garder remplie la barre de flow ». Les bots font 0,8 raccourci par minute contre 3,1 pour les joueurs
+  et 2,4 figures payées contre 5,0. L'agent payé (3,63 $) : deux tiers de l'écart dans les trois maps interdites ; ses pilotes `ennui` et `flow` : rien de
+  net. Le suivi des vols voulus (outil neuf, `fabriquer-suivi.js`, `suivi-analyse.js`) : hors de la ville un vol décidé est sûr. `voltige-3` (la règle sans
+  condition) sur 96 graines neuves : + 0,33 figure payée par minute, − 0,99 palier ; 7 % de ses vols voulus finissent jauge d'air vide ; une seule
+  figure par vol n'y change rien. La vidéo « le bot qui s'ennuie » (`voltige-3`, graine 6002775) est envoyée à Sacha (6 h 34). La suite utile : comprendre pourquoi un vol voulu dure plus
+  qu'annoncé, et si la même erreur ferme la grotte, jade et le canyon : la consigne est écrite (`consignes-agents/vols-annonces.md`, 8 $ au plus) et
+  Sacha a dit « Oui, lance » (30/11, 12 h 42) : l'agent `vols-annonces` a tourné de 12 h 43 à 13 h 11 (Opus, 4,96 $) : la seconde perdue part
+  dans la figure (0,38 s de plus par appui sur NITRO ; le rayon des yeux est joué sans figure, `ml/bot/yeux.js` l. 874 et 878) ; grotte, jade,
+  canyon : 6 raccourcis volés sur 26 tuent. Sa règle (une marge d'air de 2,0 s ou 1,6 s avant la figure) est jugée sur 48 graines neuves
+  (i = 144 à 191) : **192 courses sans jeton lancées à 13 h 20** ; à leur fin : `node ml/ecurie/etude/vols-annonces/juger.js`. Total dépensé sur
+  la clé : 147,21 € sur 200. La vidéo du pilote d'élite (main de machine, graine 6000481, palier 30) est envoyée à Sacha (13 h 19). Une session
+  de contrôle surprise demandée par Sacha (13 h 15) écrit `ml/ecurie/controles/2026-11-30-controle-surprise.md`. La mise à jour n° 2 du Ryzen
+  est vérifiée à blanc sur son vrai état (`ml/ecurie/etude/mise-a-jour-2-ryzen/LISEZ-MOI.md`) : la réponse est donnée à Sacha, les gestes sont les siens.
+- Un nouvel agent payé demande un nouveau oui de Sacha.
+
+### Ajout de la session principale, 29/11 à 20 h 30
+
+- Sacha est revenu et a lu le compte rendu de la nuit. Il a répondu « Oui, lance » à l'étude « comment tu compenses le délai de ta main »
+  (12 $ au plus sur la clé d'API ; un oui = un agent). Les quatre décisions de la synthèse de la nuit (§ 5) et la mise à jour n° 2 du Ryzen restent à lui.
+- **L'agent a fini à 21 h 26 (7,13 $ ; total 134,97 € sur 200) et plus rien ne tourne (22 h).** Résultat : `etude/delai-de-la-main/LISEZ-MOI.md` (Sacha sort de la route
+  autant que le bot mais une sortie le tue deux fois moins, dans les maps fermées ; mécanisme inconnu ; il glisse deux fois moins de côté) et
+  `etude/delai-de-la-main/naturel/LISEZ-MOI.md` (la règle « prévoit » ne réduit pas le travers et ne change pas le palier : écartée). Piste non mesurée :
+  le bot ne tient pas compte des coups de volant qu'il a déjà envoyés ; Sacha, lui, contre ses propres coups. Un nouvel agent payé demande un nouveau oui de Sacha.
+- (Périmé) Un agent tournait depuis 20 h 26 : consigne `consignes-agents/delai-de-la-main.md` (`c625eb1e0`), dossier `etude/delai-de-la-main/` (neuf), rapport dans
+  `agents/2026-11-29T19-26-33-delai-de-la-main.md`. Il peut laisser un essai en arrière-plan (130 épreuves au plus, paliers 5, 7, 9, 11) : à sa fin, chercher ses
+  processus, les laisser finir, puis juger avec son `juger.js`. Un « candidat » se confirme sur des graines neuves avant d'être annoncé.
+- Les deux mesures du matin sont maintenant dans le journal de bord : `portfolio/journal/2026-11-29.md`.
+
+### Ce qui tourne
+
+| | État au 29/11 vers 6 h 50 |
+|---|---|
+| **Le Xeon** | **rien** : la dernière série (le canyon tenu au palier 30, 16 épreuves du pilote machine) a fini à 6 h 50 (`sorties/jouer-machine-canyon.log` : « FINI ») et est commitée (`97c231697`). |
+| **La sélection, sur le Ryzen** | inconnu. Dernier envoi : 28/11 à 20 h (`e296ef9b7`, génération 23, premier sacre, champion `f2eca54e`, +1,48 palier au coffre). Sacha : « le ryzen sera hors ligne » pendant son absence. Mise à jour n° 2 **pas faite**. |
+
+### Ce qui est fini cette nuit (le détail : `ETAPES.md`, « La nuit du 28 au 29/11 »)
+
+- L'épreuve à palier imposé, corrigée et relue (`60622aa92`), son témoin haut (`7c97d2bee`) et le tableau des niveaux (`f82b2d992`, `niveaux-par-palier/LISEZ-MOI.md` § 9).
+- L'essai du handicap (288 courses ; `4a3d55584`) : aucune molette ne passe ; la main lente descend de 2 paliers sans se distinguer du champion.
+- La main décomposée (288 courses ; `62e3c88f5`, `ada1d36a4`) : la réaction et les coups de volant brefs sont les deux freins.
+- La vague 1 (`bcd1c8237`) et la vague 2 (`d8194bbb2`) du banc : aucun réglage retenu ; le critère de débit fusionné (`d6c15fba4`).
+- L'autopsie des morts contre le décor (`5578f54b2`), l'expert une molette à la fois (`2a7a90ee2`), l'entrée de la grotte (`db4c5fda6`) et le repère du canyon (`97c231697`).
+- L'étalon passe à 20 parties (les six de Sacha du 28/11 ; `81d295a5e`) ; les 26 fichiers de test de la sélection passent (`85bae33bb`).
+- L'argent : 30,96 $ de l'enveloppe de 40 $ en quatre agents, plus l'agent des traces (8 $ au plus) ; 124,77 € sur 200 au total (`ml/labo/journal/depenses.jsonl`).
+
+### Ce qui n'est pas commité
+
+Le chapitre `portfolio/journal/2026-11-29_nuit.md` et les mises à jour de `portfolio/journal/LISEZ-MOI.md`, `LEXIQUE.md`, de ce fichier et d'`ETAPES.md`
+(écrits par l'agent des traces, laissés à la session principale). Non suivi, laissé tel quel : `ml/bot/results/note-essai-main-allege-t120-parties.json`.
+
+### Ce qui attend Sacha
+
+1. **La barre de « ne meurt presque pas »**, pour les niveaux et pour l'expert (« très rarement », c'est combien par minute ?). Le repère de 0,4 a été choisi après avoir vu les chiffres.
+2. **La mine au palier 30** : chercher si une trajectoire qui passe existe (une étude, sans toucher au jeu), ou décider si le jeu veut vraiment une galerie de 16 m de marge à cette vitesse (une décision de jeu).
+3. **Les niveaux réalistes au-dessus de 3** : étudier comment Sacha compense son délai, puis le donner au cerveau ou à la main ; cela change le pilote de départ de la sélection.
+4. **La mise à jour n° 2 du Ryzen** : les gestes sont dans `ml/evolution/notes/LIVRAISON-GENES-V4.md` § 4 ; elle apporte le lot de gènes v4 (quelques heures de courses à rejouer) et l'étalon de 20 parties (notes à recalculer).
+5. **Les exports de Léo** : « celle de leo arrivent plus tard » (Sacha, `b345bec02`) ; aucun n'est arrivé.
+
+---
+
+# (Périmé) Passation — l'écurie, le 28/11/2026 vers 17 h 50
+
+À lire en premier par la session qui reprend. Le détail de chaque étape est dans `ETAPES.md` (« La soirée du 28/11 », puis « L'après-midi du 28/11 »,
+puis « La nuit du 27 au 28/11 ») ; le récit pour le portfolio dans `portfolio/journal/2026-11-28.md`, `2026-11-28_suite.md` et `2026-11-28_soir.md` ;
+ici, l'état exact, ce qui tourne, et quoi faire. Heures de Paris.
+
+## L'état au 28/11/2026 vers 17 h 50
+
+**En bref.** Le cap a changé de forme : Sacha ne veut pas un champion mais **deux familles**, une **échelle** de bots de chaque niveau (du palier 1 au
+palier 30) qui conduisent et meurent comme des joueurs, pour le matchmaking, et des **experts** qui ne perdent jamais au palier moteur 30 (sa phrase,
+citée telle quelle : `etude/avant-le-bord/LISEZ-MOI.md` § 9.6, `etude/echelle-de-bots/LISEZ-MOI.md` § 1). Quatre études du soir, toutes commitées et
+poussées : trois règles « avant le bord » abandonnées avant d'être codées ; l'échelle étudiée sans course ; d'où viennent les pièces (**les joueurs en
+ramassent 437 par minute, c0025 248**) ; le test du tri déclaré **nul**. Le critère de débit du banc est
+prêt sur une branche à part. La vague 1 tourne. Le Ryzen n'a **pas** reçu la mise à jour n° 2.
+
+### Ce qui tourne
+
+| | État au 28/11 vers 17 h 50 |
+|---|---|
+| **La vague 1 du banc v2, sur le Xeon** | **en marche** (`ml/evolution/banc/vagues/v001-confirmation-gestes/`). `resume.txt` (écrit à 17 h 53) : point 3 sur 8 fait, 72 graines, 384 courses, 0 non mesurée ; `bord-slalom` et `fuir-vite` arrêtés au 2e point, `suit` au 3e, « rien de net (arrêt tôt) » ; `bord` et `slalom` jouent encore. **Aucun chiffre d'écart à lire ni à écrire avant la fin** |
+| **La sélection, sur le Ryzen** | **en marche**, code de la mise à jour n° 1 (relance du 28/11 à 13 h 11). Envoi de 17 h (`6fa83427d`) : génération 21 en cours, 413 courses à l'heure, époque `3c3d44e8bd9b` (depuis la génération 16), **26 génomes sur 26 en v:3**, champion = témoin c0025, 0 sacre, alertes : aucune ; « mutations comptent-elles ? » trop tôt (133 enfants sur 191). L'envoi de 18 h (`374703071`) : génération 22 en cours, même époque, toujours 26 génomes en v:3. Le cycle de greffes y est encore celui à cinq essais |
+| **Les tests longs sur l'arbre fusionné** | **passés**, d'après la session principale : identité 9/9, `evoluer.test` en entier, `courses.test` 11/11 (fichiers des dossiers d'essai modifiés entre 15 h 08 et 16 h 11 ; leur sortie n'est pas gardée dans git) |
+
+**Ce qui ne doit pas bouger pendant la vague** : `ml/evolution/modele.js`, `enfant.js`, le jeu, les yeux, la version de Node (sinon code 4, vague à
+refaire sous un autre numéro). Pas d'autre course lourde sur le Xeon que celles qui laissent deux cœurs à la vague.
+
+### Ce qui est poussé, ce qui ne l'est pas
+
+- **`origin/bots-ecurie` = `bots-ecurie` = `9cc87f48e`** (17 h 48, vérifié par `git fetch`) : le lot v4 (`77083d123`), la vague 1 (`15c7f1cb3`) et les quatre
+  études du soir sont sur GitHub. Le prochain `git merge` du Ryzen apportera donc le lot v4 : la mise à jour n° 2 (plus bas) n'est plus une question de push.
+- **Pas fusionnée** : la branche `banc-debit` (`b0fed8858`, 17 h 05 ; `b1326cf98`, 17 h 13 ; dans la copie `CASH-CAR-genes-v4`). **Prête, à fusionner
+  après la vague 1** : elle touche `ml/evolution/banc/`, et la vague doit finir avec le code qui l'a commencée.
+- **Non commités** (laissés au relecteur) : le chapitre `portfolio/journal/2026-11-28_soir.md`, les mises à jour du journal (`LISEZ-MOI.md`, `LEXIQUE.md`),
+  `ETAPES.md` et cette passation. Non suivis, laissés tels quels : `ml/bot/results/note-essai-main-allege-t120-parties.json`, `ml/evolution/banc/vagues/INDEX.md`
+  et les fichiers de la vague 1 (`journal.md`, `regards.json`, `resume.txt`), que le banc écrit lui-même.
+
+### Ce qui a été fait ce soir (le détail : `ETAPES.md`, « La soirée du 28/11 »)
+
+- **Avant le bord** (`6a95e0693`, `4c266e0f6`) : `gardeOn`, `ouvertOn` et `plafOn` abandonnés **avant d'être codés** (la prédiction de la ville, écrite avant,
+  réfutée : 8 morts sur 34 sorties bordées, 5 sur 23 ouvertes ; la vitesse sûre presque jamais dépassée : 39 vues sur 24 952). c0025 ne meurt pas plus par
+  minute qu'un joueur sur décor, il va moins vite.
+- **L'échelle de bots** (`fb7c0da18`) : trois conceptions (niches, handicap, banque de courses) ; aucune ne fabrique l'expert (50 à 200 fois trop de morts par
+  minute) ; décision au § 11.
+- **D'où viennent les pièces** (`cae540270`) : 437 contre 248 par minute (×1,76 [1,46 ; 2,06]) ; aucune règle nouvelle ; critère de débit au banc ; vague 2
+  annoncée ; 4 ensembles de greffes de plus dans `ml/evolution/config.json` (14, cycle de 15 générations ; pas sur le Ryzen).
+- **Le test du tri** (`9cc87f48e`) : AUC 0,904 à temps égal, mais le même juge sépare Sacha de Léo à 0,93 : **nul** ; l'erreur est dans la prédiction
+  (seuil non calibré humain contre humain). Le tri ne change pas le pilote (0,513).
+- **Le critère de débit** (branche `banc-debit`) : écrit et relu ; garde de survie à 10 s dans l'exemple de la vague 2 ; `slalomOn` y perd environ 28 pièces
+  par minute (z −4,5) ; `banc.test` 66/66.
+
+### Ce qui attend, dans l'ordre
+
+1. **Laisser la vague 1 aller au bout**, puis lire son `resume.txt` et son `resultat.json` avec leurs limites (`banc/README.md` ; un « net » n'est qu'un
+   candidat ; la garde de 0,75 palier du bras `slalom` se juge à la main) et l'écrire dans le journal, `ETAPES.md` et ici.
+2. **Fusionner `banc-debit`** dans `bots-ecurie`, après la vague 1 seulement.
+3. **Écrire la vague 2 sur le débit, avec ses critères, avant de la jouer** : cinq bras (`nitro-sol`, `vise-large`, `racc-fermes`, `fig3`, `nitro-decor`),
+   critère `debit`, garde de survie (10 s dans l'exemple du README, à décider avant de jouer), numéro 2 ; `vise-large` jugé aussi sur les sorties par le côté
+   (`marge` règle la ligne des virages). L'exemple de `banc/README.md` (branche `banc-debit`) n'est **pas** une vague écrite.
+4. **L'essai du handicap** (`etude/echelle-de-bots/LISEZ-MOI.md` § 6.2 et § 11.4 : cinq copies de `pilote-voltige.js`, 48 graines chacune, prédiction de
+   survie corrigée à 41-62 s, critères écrits avant), dans un dossier d'étude, quand le Xeon a des cœurs libres.
+5. **Les deux mesures bon marché des experts** (§ 11.6) : lire ce que pose vraiment un départ à palier imposé (`TEST_PAL`), puis lâcher c0025 aux paliers
+   10 à 30 comme filtre négatif.
+6. **La mise à jour n° 2 du Ryzen** (le lot v4) : donnée à Sacha, pas faite à 17 h 50. Gestes : `ml/evolution/notes/LIVRAISON-GENES-V4.md` § 4, et d'abord le
+   **geste 1 bis** (arrêter, copier `etat\` et `champions\` hors du dépôt : la migration v:4 est à sens unique). Par Sacha, avec l'assistant de Sacha sur le
+   Ryzen ; aucune session du Xeon ne la fait. Se vérifie à distance : l'époque change et `population.json` passe en `"v":4`.
+7. **Les questions à Sacha** (sans réponse à 17 h 50 ; le travail continue sans elles sur le tri et le handicap) :
+   - le sens de « ne pas perdre du tout » (le palier 30 sans aucune mort, une seconde chance comptant comme une défaite ?) ;
+   - des **fantômes** (des courses enregistrées, rejouées) ou des **bots en direct** ;
+   - faire enregistrer des parties à **d'autres joueurs**, débutants compris (l'enregistreur `?jeurec=1` existe déjà, ne sort rien de l'appareil) : c'est ce
+     qui donnerait au juge un témoin humain contre humain ;
+   - et les anciennes : la seconde chance (`chancePalierMin`, 12), la décision D1 (`seuilB`, `seuilC`), l'emploi des crédits d'API restants (environ 141 €
+     au matin, `b1ff8af89`), le nom de l'école dans deux fichiers du dépôt public, `LA-VOIX-DE-SACHA.md`, D2 à D5.
+
+### Ce qu'il ne faut PAS faire
+
+- **Toucher à la note ou au génome de la sélection du Ryzen** (ni `cfg.note`, ni `evoluer.js`, ni le format de `population.json`) : un renvoi ne se défait
+  pas. Tout essai d'échelle se fait dans un dossier d'étude, ou un état neuf (`dossierEtat` **et** `dossierChampions` neufs).
+- **Conclure d'une lecture en cours de la vague 1**, ni écrire un chiffre d'écart de `regards.json` avant sa fin.
+- Fusionner `banc-debit` ou changer un fichier d'époque pendant la vague.
+- Écrire un gène v5 « avant le bord » (`gardeOn`, `ouvertOn`, `plafOn` sont abandonnés), ou la règle `fileOn` (elle ne corrige pas le défaut visé).
+- Se servir du discerneur comme arbitre de « ressemble à un joueur » sans témoin humain contre humain : il sépare Sacha de Léo à 0,93.
+- Promettre l'expert du palier 30.
+- Lancer `chaine.js` ou `boucle.js` sur le Xeon ; toucher à `code/` ou à `VERSION PRINCIPALE/`.
+
+### Le texte à coller dans la session qui reprend (28/11/2026, soir)
+
+> Dans `C:\Users\sacha\code\CASH-CAR-bots-ecurie` (branche `bots-ecurie`), lis `ml/ecurie/PASSATION.md` (la partie du 28/11 vers 17 h 50), puis
+> `ml/ecurie/etude/echelle-de-bots/LISEZ-MOI.md` § 11 et `pieces/LISEZ-MOI.md` (« Ce que l'on en fait »). Le cap : une échelle de bots de chaque niveau
+> et des experts. La vague 1 du banc v2 tourne : ne touche ni à `modele.js` ni à `enfant.js`, ne fusionne pas `banc-debit` et ne conclus rien avant sa fin.
+> Ne touche pas à la note ni au génome de la sélection du Ryzen. Suis « Ce qui attend ». Ne lance jamais `chaine.js` ni `boucle.js` sur le Xeon, ne touche
+> ni à `code/` ni à `VERSION PRINCIPALE/`, et garde des traces de chaque décision pour le portfolio.
+
+---
+
+## L'état au 28/11/2026 vers 15 h
+
+> **Périmé en partie** (voir plus haut, vers 17 h 50) : les tests longs sont passés ; `bots-ecurie` est poussé avec le lot v4 ; la « piste notée » du
+> point 5 a été étudiée et ses trois règles abandonnées (`etude/avant-le-bord/`).
+
+**En bref.** Le Ryzen n'avait pas arrêté : seul son envoi horaire a échoué de 2 h à 13 h (sa connexion à Internet a coupé). Il a reçu la mise à jour
+n° 1 à 13 h 11 (portage, réglage et greffes) et tourne. Sur le Xeon, le lot « gènes v4 » est écrit, relu et fusionné dans `bots-ecurie` (`77083d123`) ;
+l'idée n° 1 du lot, la sortie préparée, est une impasse mesurée (`ml/ecurie/etude/sortie-preparee/`) : `sortieOn` est réécrit en « nitro au décollage
+sur les maps à décor », effet non mesuré. La vague 1 du banc v2 est écrite et commitée avant d'être jouée (`15c7f1cb3`) ; elle tourne.
+
+### Ce qui tourne
+
+| | État au 28/11 vers 15 h |
+|---|---|
+| **La sélection, sur le Ryzen** | **en marche** depuis la relance de 13 h 11 (fusion `98db666ae` de `origin/bots-ecurie` au commit `5e7f311aa`, par l'assistant de Sacha sur le Ryzen). Nouvelle époque `3c3d44e8bd9b` depuis la génération 16 ; contrôle d'identité « IDENTIQUE ×3 » d'après le compte rendu collé par Sacha à 12:17 UTC (le récit envoyé dit « Contrôle d'identité réussi » à la génération 16) ; témoin c0025 (`19e3767cc346`). Envoi de 14 h (`9fcfbd2a0`) : génération 17 en cours, 495 courses à l'heure, 10 à la fois, 0 sacre sur 3 tentatives, champion = témoin, `regle6` = 2, alertes : aucune. **Première greffe née à la génération 17** : `2e9b5cc4c924` (`raccCartes_ville = 0`). « Mutations comptent-elles ? » : trop tôt (109 enfants mesurés sur 191 ; r 0,17 ; τ 0,45 [0,00 ; 0,77]). Ses génomes sont en **v:3** ; il tourne le cycle de greffes à **cinq** essais (celui de `5e7f311aa`), pas celui à dix de `bots-ecurie` |
+| **La vague 1 du banc v2, sur le Xeon** | **en marche** : `ml/evolution/banc/vagues/v001-confirmation-gestes/` (5 bras contre c0025, graines 4 000 000 à 4 007 067, regards de 24 à 192, époque `ad6cc000299a`). **Aucun résultat à lire** : ne rien conclure de `regards.json` ni de `resume.txt` avant la fin. Durée non mesurée (estimation de `LIVRAISON-GENES-V4.md` § 2 ter : environ 29 h pour 5 bras au plafond, 2 à la fois). Arrêt propre : un fichier vide `ml/evolution/banc/etat/STOP`, puis la même commande pour reprendre |
+| **Les tests longs sur l'arbre fusionné** | **en cours** : `identite.test`, `evoluer.test`, `courses.test` (passés sur `genes-v4` seul, pas encore sur `77083d123`). 24 suites rapides et `banc.test` passent sur l'arbre fusionné ; `greffes.test` 71/71 |
+
+**Ce qui ne doit pas bouger pendant la vague** : `ml/evolution/modele.js`, `enfant.js`, le jeu, les yeux, la version de Node (sinon la vague sort avec
+le code 4 et doit être refaite sous un autre numéro : `ml/evolution/banc/banc.js`, contrat `genes-v4.md`, tableau des codes de sortie). Pas d'autre course lourde sur le Xeon d'ici là.
+
+### Ce qui est poussé, ce qui ne l'est pas
+
+- **`origin/bots-ecurie` est au commit `5e7f311aa`** (les greffes, 13 h 05) d'après la dernière lecture locale, sans `git fetch` : le banc des gènes lu
+  (`46842ee77`) et les greffes sont sur GitHub ; c'est ce que le Ryzen a fusionné.
+- **Pas poussés** : `7f85efb38` et `d30db9519` (le lot v4, d'abord sur la branche `genes-v4`), la fusion `77083d123` et la vague 1 `15c7f1cb3`.
+  Les pousser fera arriver le lot v4 au prochain `git merge` du Ryzen : ne le faire qu'avec les gestes de la mise à jour n° 2 (ci-dessous) en tête.
+- **Commités ensemble, non poussés** : le chapitre `portfolio/journal/2026-11-28_suite.md`, les mises à jour du journal (`LISEZ-MOI.md`, `LEXIQUE.md`),
+  les huit orchestrations du 28/11 (`portfolio/orchestration/`), `ETAPES.md` et cette passation, relus par un relecteur adverse. Non suivis, laissés tels quels :
+  `ml/bot/results/note-essai-main-allege-t120-parties.json` et `ml/evolution/banc/vagues/INDEX.md`.
+
+### La mise à jour n° 2 du Ryzen, qui attend (le lot v4)
+
+Pas faite. Elle apporte le génome v:4, les compteurs, les courses à map imposée, `sortieOn` réécrit et le cycle de greffes à dix ensembles ; elle ouvre
+**une nouvelle époque** (toutes les courses rejouées une fois, les pilotes et leurs noms restent). **La migration des génomes en v:4 est à sens unique** :
+l'ancien code ne les relit plus. Les gestes : `ml/evolution/notes/LIVRAISON-GENES-V4.md` § 4, et d'abord le **geste 1 bis** : arrêter, puis copier les
+dossiers `etat\` et `champions\` hors du dépôt, avant toute fusion. Ces gestes se font sur le Ryzen par Sacha, avec l'assistant de Sacha sur le Ryzen ;
+aucune session Claude du Xeon ne les fait. Ne pas lancer de banc sur le Ryzen pendant que la sélection y tourne.
+
+### Les décisions prises cet après-midi
+
+- **La session principale** : les greffes à la place de l'immigré, selon un cycle (`5e7f311aa`) ; les huit gènes v4 éteints à la naissance
+  (`chancePalierMin` figé à 12) ; **l'impasse de la sortie préparée** écrite, et `sortieOn` réécrit en « nitro au décollage sur les maps à décor » plutôt que
+  la proposition du relecteur (`d30db9519`, étude § 9) ; la fusion, et dix ensembles de greffes (`77083d123`) ; la vague 1 écrite et commitée avant d'être
+  jouée (`15c7f1cb3`).
+- **Sacha** (28/11, 12:07 UTC) : « tu peux utiliser plus de Fable si tu as besoin, c'est pas forcé, fais-le seulement s'il y a des tâches que Fable peut
+  vraiment faire mieux ». À 12:17 UTC, il colle le compte rendu de la mise à jour n° 1 du Ryzen.
+
+### Les décisions qui attendent Sacha
+
+1. **La seconde chance** (`chancePalierMin`, figée à 12) : la garder ou la changer. La changer renomme tous les pilotes, témoin compris, et demande un outil
+   qui n'existe pas encore (`LIVRAISON-GENES-V4.md` § 5).
+2. **La décision D1** : la sévérité des deux garde-fous du sacre (`validation.seuilB` et `seuilC`, à 1 ou 2 ; `LIVRAISON-REGLAGE.md`).
+3. **L'emploi des crédits d'API restants** (environ 141 € au matin, `b1ff8af89` ; un lancement payant se fait par Sacha seulement).
+4. **L'accord pour pousser** le lot v4 sur `bots-ecurie`, puis faire la mise à jour n° 2 du Ryzen (geste 1 bis d'abord).
+5. Restent du matin : le nom de l'école dans deux fichiers du dépôt public, sa page `LA-VOIX-DE-SACHA.md`, les décisions D2 à D5 (plus bas).
+
+### À faire ensuite, dans l'ordre (28/11/2026, après-midi)
+
+1. **Lire les tests longs** quand ils finissent (`identite.test`, `evoluer.test`, `courses.test` sur `77083d123`), et l'écrire dans `ETAPES.md` et ici.
+2. **Laisser la vague 1 aller au bout**, sans toucher aux fichiers de l'époque ; puis lire son `resume.txt` et son `resultat.json` avec leurs limites
+   (`banc/README.md`, « Ce qu'un résultat veut dire » : un « net » n'est qu'un candidat ; la garde de 0,75 palier du bras `slalom`) ; l'écrire dans le
+   journal, `INDEX.md` de `vagues/`, `ETAPES.md` et ici.
+3. **La mise à jour n° 2 du Ryzen**, avec Sacha (plus haut).
+4. **Une vague pour `sortieOn` réécrit** (le palier, la note, et les morts contre le décor : roche, paroi, pic), sur des graines neuves ; la famille
+   « décor » est à relire contre `code/gameplay/mort.js` avant de la figer (`LIVRAISON-GENES-V4.md` § 5, point 3).
+5. **La piste notée** : le levier est au sol, avant le bord, sur les maps à décor ; les raccourcis voulus tuent en ville (5 morts sur 22).
+6. Restent ouverts : l'arbre qui dit « immigré » pour une greffe ; `morts.jsonl` sans le champ `greffe` ; le dossier parasite hors du dépôt signalé au § 6
+   de `LIVRAISON-GENES-V4.md`, à effacer à la main par Sacha.
+
+### Le texte à coller dans la session qui reprend (28/11/2026, après-midi)
+
+> Dans `C:\Users\sacha\code\CASH-CAR-bots-ecurie` (branche `bots-ecurie`), lis `ml/ecurie/PASSATION.md` (la partie du 28/11 vers 15 h), puis
+> `ml/evolution/banc/README.md` et `ml/evolution/notes/LIVRAISON-GENES-V4.md`. La vague 1 du banc v2 tourne : ne touche ni à `modele.js` ni à `enfant.js`,
+> et ne conclus rien avant sa fin. Suis « À faire ensuite ». Ne lance jamais `chaine.js` ni `boucle.js` sur le Xeon, ne touche ni à `code/` ni à
+> `VERSION PRINCIPALE/`, et garde des traces de chaque décision pour le portfolio.
+
+---
 
 ## L'état au 28/11/2026 au matin
 

@@ -1,0 +1,70 @@
+LE TEMOIN : genome 19e3767cc346 (attendu 19e3767cc346), texte 6d76492dc893f368c66e53324314b209f8c13d9b (attendu 6d76492dc893f368c66e53324314b209f8c13d9b)
+  texte fabrique = ml/evolution/banc/etat/pilotes/6d76492dc893.js (le pilote du temoin de la vague 1), octet pour octet : OUI (69291 caracteres)
+
+variante | genome | pilote (sha12) | ce qui change | ce que la main lit
+temoin | 19e3767cc346 | 6d76492dc893 | c0025 tel que la selection l'ecrit | modele clavier ; reaction volant [117 · 200 · 317] ms (7 · 12 · 19 images), nitro [117 · 183 · 300] ms (7 · 11 · 18 images), manche [150 · 233 · 383] ms (9 · 14 · 23 images), geste [183 · 267 · 417] ms (11 · 16 · 25 images) ; suivi 9 images ; coups [67 · 133 · 300] ms (4 · 8 · 18 images) ; nitro tenue [317 · 1000 · 4100] ms (19 · 60 · 246 images) ; erreurs manque 0, retard 0, sur 0 x[1.5 ; 2.5], bruit 0, parasite 0 ; seconde chance 1 des le palier 12
+main-lente | 19e3767cc346 | 5496b5626f1d | la reaction des quatre canaux, p10-p50-p90 en ms (clavier : volant 120-200-320, nitro 110-180-300, manche 150-240-380, geste 180-260-420) | modele clavier ; reaction volant [183 · 300 · 483] ms (11 · 18 · 29 images), nitro [167 · 267 · 450] ms (10 · 16 · 27 images), manche [233 · 367 · 567] ms (14 · 22 · 34 images), geste [267 · 383 · 633] ms (16 · 23 · 38 images) ; suivi 9 images ; coups [67 · 133 · 300] ms (4 · 8 · 18 images) ; nitro tenue [317 · 1000 · 4100] ms (19 · 60 · 246 images) ; erreurs manque 0, retard 0, sur 0 x[1.5 ; 2.5], bruit 0, parasite 0 ; seconde chance 1 des le palier 12
+fautes | 19e3767cc346 | 71bfd8238583 | un coup de volant sur cinq tenu 1,5 a 2,5 fois trop longtemps (erreur.sur ; clavier : 0) | modele clavier ; reaction volant [117 · 200 · 317] ms (7 · 12 · 19 images), nitro [117 · 183 · 300] ms (7 · 11 · 18 images), manche [150 · 233 · 383] ms (9 · 14 · 23 images), geste [183 · 267 · 417] ms (11 · 16 · 25 images) ; suivi 9 images ; coups [67 · 133 · 300] ms (4 · 8 · 18 images) ; nitro tenue [317 · 1000 · 4100] ms (19 · 60 · 246 images) ; erreurs manque 0, retard 0, sur 0.2 x[1.5 ; 2.5], bruit 0, parasite 0 ; seconde chance 1 des le palier 12
+nitro-decor | 669909ee0d52 | 611bada9e767 | la nitro gardee plus volontiers sur les maps a decor (gene nitroDecor, 1 chez c0025, borne haute 1,5) {"nitroDecor":1.5} | modele clavier ; reaction volant [117 · 200 · 317] ms (7 · 12 · 19 images), nitro [117 · 183 · 300] ms (7 · 11 · 18 images), manche [150 · 233 · 383] ms (9 · 14 · 23 images), geste [183 · 267 · 417] ms (11 · 16 · 25 images) ; suivi 9 images ; coups [67 · 133 · 300] ms (4 · 8 · 18 images) ; nitro tenue [317 · 1000 · 4100] ms (19 · 60 · 246 images) ; erreurs manque 0, retard 0, sur 0 x[1.5 ; 2.5], bruit 0, parasite 0 ; seconde chance 1 des le palier 12
+insiste | d87b5a21e46e | 879d57262387 | en vol, une facon qui ne sauve pas est tenue plus longtemps avant d'en changer (gene tenirFacon, 0,35 s chez c0025) {"tenirFacon":1.2} | modele clavier ; reaction volant [117 · 200 · 317] ms (7 · 12 · 19 images), nitro [117 · 183 · 300] ms (7 · 11 · 18 images), manche [150 · 233 · 383] ms (9 · 14 · 23 images), geste [183 · 267 · 417] ms (11 · 16 · 25 images) ; suivi 9 images ; coups [67 · 133 · 300] ms (4 · 8 · 18 images) ; nitro tenue [317 · 1000 · 4100] ms (19 · 60 · 246 images) ; erreurs manque 0, retard 0, sur 0 x[1.5 ; 2.5], bruit 0, parasite 0 ; seconde chance 1 des le palier 12
+machine | 19e3767cc346 | 9e5db1c8cc40 | la main d'avant : aucune reaction, ni suivi, ni coups tires, nitro tenue (modele machine) ; la seconde chance reste | modele machine ; reaction volant [0 · 0 · 0] ms (0 · 0 · 0 images), nitro [0 · 0 · 0] ms (0 · 0 · 0 images), manche [0 · 0 · 0] ms (0 · 0 · 0 images), geste [0 · 0 · 0] ms (0 · 0 · 0 images) ; suivi non ; coups non ; nitro tenue non hachee ; erreurs manque 0, retard 0, sur 0 x[1.5 ; 2.5], bruit 0, parasite 0 ; seconde chance 1 des le palier 12
+
+graines proposees : 6 000 000 + 37 x i, i = 0..47 (6000000 a 6001739) ; reste modulo 37 = 6 ; restes des plages prises : {"entrainement":22,"suite":22,"validation":1,"repli":25,"coffre":28,"banc v2 (vague 1)":4,"banc d etude":3,"mesures du 27/11":5}
+
+LA PREUVE « UNE SEULE MOLETTE » (chaque variante contre le temoin) :
+
+  temoin : (la reference)
+
+  main-lente : NE CHANGE QUE SA MOLETTE
+    genes qui different (0 sur 129) : aucun
+    champs du profil lu par la main qui different (4 sur 31) : reaction.geste [8,11,16,25,35] -> [13,16,23,38,52] ; reaction.manche [6,9,14,23,31] -> [9,14,22,34,47] ; reaction.nitro [5,7,11,18,25] -> [7,10,16,27,38] ; reaction.volant [5,7,12,19,26] -> [7,11,18,29,40]
+    lignes du texte qui different (5) :
+      + l.61   modele:'clavier',graine:1,
+      + l.62   reaction:{volant:[180,300,480],nitro:[165,270,450],manche:[225,360,570],geste:[270,390,630]},
+      + l.63   chance:{prend:1,palierMin:REGLAGES.chancePalierMin}
+      - l.61   modele:'clavier',graine:1,                 /* la main mesuree sur les joueurs au clavier (doigts.js, MAIN_CLAVIER), sans rien y ecrire par-dessus */
+      - l.62   chance:{prend:1,palierMin:REGLAGES.chancePalierMin}   /* la seconde chance : dans les longues parties seulement (les joueurs : aux paliers 14 et 28)…
+
+  fautes : NE CHANGE QUE SA MOLETTE
+    genes qui different (0 sur 129) : aucun
+    champs du profil lu par la main qui different (1 sur 31) : erreur.sur 0 -> 0.2
+    lignes du texte qui different (5) :
+      + l.61   modele:'clavier',graine:1,
+      + l.62   erreur:{sur:0.2},
+      + l.63   chance:{prend:1,palierMin:REGLAGES.chancePalierMin}
+      - l.61   modele:'clavier',graine:1,                 /* la main mesuree sur les joueurs au clavier (doigts.js, MAIN_CLAVIER), sans rien y ecrire par-dessus */
+      - l.62   chance:{prend:1,palierMin:REGLAGES.chancePalierMin}   /* la seconde chance : dans les longues parties seulement (les joueurs : aux paliers 14 et 28)…
+
+  nitro-decor : NE CHANGE QUE SA MOLETTE
+    genes qui different (1 sur 129) : nitroDecor 1 -> 1.5
+    champs du profil lu par la main qui different (0 sur 31) : aucun
+    lignes du texte qui different (4) :
+      + l.52 /*@GENOME@ debut : ecrit par ml/evolution/genome.js (ecrirePilote), genome 669909ee0d52 — ne pas editer */
+      + l.53 const REGLAGES={marge:10,bandeDecor:99,nitroDecor:1.5,margeCouloir:15,avance:0.3,glisse:0.12,glisseUrgence:0.3,ligneLoin:320,piecesLoin:180,capLigne:0…
+      - l.52 /*@GENOME@ debut : ecrit par ml/evolution/genome.js (ecrirePilote), genome 19e3767cc346 — ne pas editer */
+      - l.53 const REGLAGES={marge:10,bandeDecor:99,nitroDecor:1,margeCouloir:15,avance:0.3,glisse:0.12,glisseUrgence:0.3,ligneLoin:320,piecesLoin:180,capLigne:0.3…
+    (la ligne REGLAGES change en entier : c'est une seule ligne ; seul(s) le(s) gene(s) ci-dessus y different, verifie cle par cle)
+
+  insiste : NE CHANGE QUE SA MOLETTE
+    genes qui different (1 sur 129) : tenirFacon 0.35 -> 1.2
+    champs du profil lu par la main qui different (0 sur 31) : aucun
+    lignes du texte qui different (4) :
+      + l.52 /*@GENOME@ debut : ecrit par ml/evolution/genome.js (ecrirePilote), genome d87b5a21e46e — ne pas editer */
+      + l.53 const REGLAGES={marge:10,bandeDecor:99,nitroDecor:1,margeCouloir:15,avance:0.3,glisse:0.12,glisseUrgence:0.3,ligneLoin:320,piecesLoin:180,capLigne:0.3…
+      - l.52 /*@GENOME@ debut : ecrit par ml/evolution/genome.js (ecrirePilote), genome 19e3767cc346 — ne pas editer */
+      - l.53 const REGLAGES={marge:10,bandeDecor:99,nitroDecor:1,margeCouloir:15,avance:0.3,glisse:0.12,glisseUrgence:0.3,ligneLoin:320,piecesLoin:180,capLigne:0.3…
+    (la ligne REGLAGES change en entier : c'est une seule ligne ; seul(s) le(s) gene(s) ci-dessus y different, verifie cle par cle)
+
+  machine : NE CHANGE QUE SA MOLETTE
+    genes qui different (0 sur 129) : aucun
+    champs du profil lu par la main qui different (17 sur 31) : coups.actif true -> false ; coups.duree [4,4,8,18,28] -> [4,6,12,24,36] ; coups.inversion [2,3,5,12,19] -> null ; coups.repos [4,5,8,15,22] -> [4,4,7,12,17] ; coups.seuil 0.4 -> 0.5 ; drift.avance [2,2,4,9,12] -> [2,2,2,2,2] ; geste.entre [4,4,5,8,10] -> [5,5,5,5,5] ; geste.tap [4,4,5,8,10] -> [5,5,5,5,5] ; modele "clavier" -> "machine" ; nitro.pause [4,7,13,27,41] -> [5,8,13,30,47] ; nitro.tenue [4,19,60,246,432] -> null ; reaction.geste [8,11,16,25,35] -> [0,0,0,0,0] ; reaction.manche [6,9,14,23,31] -> [0,0,0,0,0] ; reaction.nitro [5,7,11,18,25] -> [0,0,0,0,0] ; reaction.volant [5,7,12,19,26] -> [0,0,0,0,0] ; suivi.actif true -> false ; suivi.retard 9 -> 0
+    lignes du texte qui different (4) :
+      + l.61   modele:'machine',graine:1,
+      + l.62   chance:{prend:1,palierMin:REGLAGES.chancePalierMin}
+      - l.61   modele:'clavier',graine:1,                 /* la main mesuree sur les joueurs au clavier (doigts.js, MAIN_CLAVIER), sans rien y ecrire par-dessus */
+      - l.62   chance:{prend:1,palierMin:REGLAGES.chancePalierMin}   /* la seconde chance : dans les longues parties seulement (les joueurs : aux paliers 14 et 28)…
+
+  portee de tenirFacon chez c0025 : volMieux 0, rienOn 0, fuirVite 0 (0 = eteintes) : le gene ne joue que dans la condition de changement de facon en vol (ml/evolution/modele.js, la ligne « if(pourMieux||((!sauve(mien)… »), ou la clause « mort annoncee dans moins de 1 s » ((+mien.t||0)<1) passe outre.
+  portee de nitroDecor : le seuil de volant au-dela duquel la nitro est coupee, x nitroDecor, sur les maps a decor seulement (modele.js, « const k=decor?R.nitroDecor:… »).
+
+RESULTAT : les six textes sont ecrits dans pilotes/ ; chaque variante ne change que sa molette

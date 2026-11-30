@@ -1,0 +1,88 @@
+{
+ "ennui": {
+  "graines": 48,
+  "mesures": {
+   "racc": {
+    "pilote": 0.74,
+    "temoin": 0.7,
+    "diff": 0.05,
+    "ic99": [
+     -0.09,
+     0.19
+    ]
+   },
+   "payees": {
+    "pilote": 1.84,
+    "temoin": 1.76,
+    "diff": 0.08,
+    "ic99": [
+     -0.28,
+     0.44
+    ]
+   },
+   "palier": {
+    "pilote": 6.44,
+    "temoin": 6.9,
+    "diff": -0.46,
+    "ic99": [
+     -1.34,
+     0.42
+    ]
+   },
+   "mortsVol": {
+    "pilote": 1.09,
+    "temoin": 0.9,
+    "diff": 0.19,
+    "ic99": [
+     -0.14,
+     0.52
+    ]
+   }
+  },
+  "verdict": "rien de net",
+  "erreurs": 0
+ },
+ "flow": {
+  "graines": 48,
+  "mesures": {
+   "racc": {
+    "pilote": 0.73,
+    "temoin": 0.7,
+    "diff": 0.04,
+    "ic99": [
+     -0.09,
+     0.17
+    ]
+   },
+   "payees": {
+    "pilote": 1.9,
+    "temoin": 1.76,
+    "diff": 0.14,
+    "ic99": [
+     -0.08,
+     0.36
+    ]
+   },
+   "palier": {
+    "pilote": 6.94,
+    "temoin": 6.9,
+    "diff": 0.04,
+    "ic99": [
+     -0.44,
+     0.53
+    ]
+   },
+   "mortsVol": {
+    "pilote": 0.88,
+    "temoin": 0.9,
+    "diff": -0.02,
+    "ic99": [
+     -0.05,
+     0.02
+    ]
+   }
+  },
+  "verdict": "rien de net",
+  "erreurs": 0
+ }
+}

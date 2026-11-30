@@ -1,0 +1,22 @@
+etalon du signe du trace : 1
+passage | palier | 1er virage (m) | ecart vers l interieur (m) a -300, -150, 0 m | le plus grand avant | 1er decollage (m apres le debut du virage, cote) | issue
+epreuve 7000000/1 | 30 | 1520 | 8.1 / 13.3 / 27.5 | 23.9 | 464 interieur (bord) | MORTE dans le S
+epreuve 7000043/1 | 30 | 1520 | 1.1 / 7 / 25 | 17.9 | 41 interieur (bord) | passe
+epreuve 7000043/2 | 30 | 1520 | -9.7 / -8.1 / 6.2 | 3.7 | 452 interieur (saut) | MORTE dans le S
+epreuve 7000086/1 | 30 | 1520 | 5.6 / 10.2 / 27.2 | 20.5 | 33 interieur (bord) | passe
+epreuve 7000129/1 | 30 | 1519.2399999999998 | 0.2 / 1.3 / 16.2 | 10.9 | 455 interieur (saut) | MORTE dans le S
+epreuve 7000172/1 | 30 | 1520.7600000000002 | -13.2 / -14.7 / -20.7 | -9.8 | 406 interieur (bord) | MORTE dans le S
+epreuve 7000215/1 | 30 | 1519.2399999999998 | -3.6 / -5.4 / 5.8 | 1.1 | 514 interieur (bord) | MORTE dans le S
+epreuve 7000258/1 | 30 | 1520 | 11.8 / -1.1 / -17 | 11.8 | 593 interieur (bord) | MORTE dans le S
+epreuve 7000301/1 | 30 | 1519.2399999999998 | 9.3 / 18.7 / 16.9 | 25.7 | -26 interieur (bord) | MORTE dans le S
+epreuve 7000344/1 | 30 | 1520 | -14 / -9.9 / -0.8 | -3.9 | 456 interieur (saut) | MORTE dans le S
+epreuve 7000387/1 | 30 | 1519.2399999999998 | 1.2 / 6.9 / 26.1 | 18.6 | 68 interieur (bord) | MORTE dans le S
+epreuve 7000430/1 | 30 | 1520.7600000000002 | -18.2 / -9.2 / 6.3 | 0.8 | 428 interieur (bord) | MORTE dans le S
+epreuve 7000473/1 | 30 | 1520 | -8.6 / -2.4 / 5.2 | 1.2 | 227 exterieur (bord) | MORTE dans le S
+epreuve 7000516/1 | 30 | 1520 | -7 / 3 / 4.6 | 4.2 | 460 interieur (saut) | MORTE dans le S
+epreuve 7000559/1 | 30 | 1519.2399999999998 | 0.2 / 9.9 / 28 | 25.4 | 11 interieur (bord) | MORTE dans le S
+epreuve 7000602/1 | 30 | 1520.7600000000002 | 1.2 / 9.8 / 21 | 21.8 | -22 interieur (bord) | MORTE dans le S
+epreuve 7000645/1 | 30 | 1519.2399999999998 | 2.4 / -0.8 / 6.4 | 2.7 | 452 interieur (saut) | MORTE dans le S
+
+MORTES dans le S : 15 ; ecart vers l interieur le plus grand dans les 300 m avant le virage : mediane 4.2 m ; a 20 m ou plus : 4 sur 15 ; premier decollage du cote interieur, avant ou dans les 150 premiers m du virage : 4 sur 15 (decollages : 15)
+PASSEES : 2 ; le plus grand : mediane 19.2 m ; a 20 m ou plus : 1 sur 2 ; premier decollage interieur avant +150 m : 2 sur 2 (decollages : 2)

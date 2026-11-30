@@ -1,0 +1,20 @@
+etalon du signe du trace : 1
+passage | palier | 1er virage (m) | ecart vers l interieur (m) a -300, -150, 0 m | le plus grand avant | 1er decollage (m apres le debut du virage, cote) | issue
+epreuve 7000000/1 | 30 | 1520.7600000000002 | -7.5 / -7.3 / 6.6 | 4.1 | 501 interieur (bord) | MORTE dans le S
+epreuve 7000043/1 | 30 | 1520 | 0.5 / 6 / 24.4 | 17.2 | 487 interieur (bord) | MORTE dans le S
+epreuve 7000129/1 | 30 | 1519.2399999999998 | -2.2 / -3.7 / 8.6 | 4.2 | 516 interieur (bord) | MORTE dans le S
+epreuve 7000172/1 | 30 | 1519.2399999999998 | -14 / -6.5 / 3.5 | -2.7 | 482 interieur (bord) | MORTE dans le S
+epreuve 7000215/1 | 30 | 1520.7600000000002 | 5.1 / 6.5 / 17.5 | 11.8 | 529 interieur (bord) | MORTE dans le S
+epreuve 7000301/1 | 30 | 1520 | -11.7 / -6.7 / -0.5 | -2.3 | 463 interieur (bord) | MORTE dans le S
+epreuve 7000344/1 | 30 | 1520 | 3 / 9.3 / 11.7 | 11.5 | 535 interieur (bord) | MORTE dans le S
+epreuve 7000387/1 | 30 | 1500.7500000000002 | 3.9 / 10.8 / 26 | 22 | 580 interieur (bord) | passe
+epreuve 7000387/2 | 30 | 1520 | -9.8 / -9.3 / 5.9 | 3.7 | 470 interieur (saut) | MORTE dans le S
+epreuve 7000430/1 | 30 | 1520.7600000000002 | 6.2 / 14.5 / 26 | 25.1 | 507 interieur (bord) | MORTE dans le S
+epreuve 7000473/1 | 30 | 1519.2399999999998 | 4.9 / 1.6 / 7.2 | 5.6 | 470 interieur (bord) | MORTE dans le S
+epreuve 7000516/1 | 30 | 1519.2399999999998 | -13.5 / -2.7 / 1.5 | -1.7 | 470 interieur (saut) | MORTE dans le S
+epreuve 7000559/1 | 30 | 1520 | -11.4 / -11.7 / 1.6 | -0.8 | 249 exterieur (bord) | passe
+epreuve 7000602/1 | 30 | 1519.2399999999998 | 3.5 / 1.6 / 15.2 | 10.4 | 479 interieur (saut) | MORTE dans le S
+epreuve 7000645/1 | 30 | 1520 | 4.9 / 9.4 / 26.2 | 23.6 | 10 interieur (bord) | MORTE dans le S
+
+MORTES dans le S : 13 ; ecart vers l interieur le plus grand dans les 300 m avant le virage : mediane 5.6 m ; a 20 m ou plus : 2 sur 13 ; premier decollage du cote interieur, avant ou dans les 150 premiers m du virage : 1 sur 13 (decollages : 13)
+PASSEES : 2 ; le plus grand : mediane 10.6 m ; a 20 m ou plus : 1 sur 2 ; premier decollage interieur avant +150 m : 0 sur 2 (decollages : 2)

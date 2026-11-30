@@ -1,0 +1,33 @@
+2026-11-29T05:27:30.261Z DEPART avance-nulle grotte p30 graine 7000000
+2026-11-29T05:27:30.276Z DEPART avance-nulle grotte p30 graine 7000043
+2026-11-29T05:29:41.795Z FIN avance-nulle graine 7000000 : valide true phase tenue tenu 3.63 cause roche s 1965 calcul 127 s
+2026-11-29T05:29:41.796Z DEPART avance-nulle grotte p30 graine 7000086
+2026-11-29T05:30:11.463Z FIN avance-nulle graine 7000043 : valide true phase tenue tenu 35.6 cause roche s 1994 calcul 157 s
+2026-11-29T05:30:11.463Z DEPART avance-nulle grotte p30 graine 7000129
+2026-11-29T05:31:21.455Z FIN avance-nulle graine 7000086 : valide true phase tenue tenu 3.32 cause roche s 1975 calcul 95 s
+2026-11-29T05:31:21.458Z DEPART avance-nulle grotte p30 graine 7000172
+2026-11-29T05:32:04.351Z FIN avance-nulle graine 7000129 : valide true phase tenue tenu 3.5 cause roche s 2011 calcul 108 s
+2026-11-29T05:32:04.352Z DEPART avance-nulle grotte p30 graine 7000215
+2026-11-29T05:32:47.036Z FIN avance-nulle graine 7000172 : valide false phase tenue tenu 3.34 cause roche s 1969 calcul 81 s | route d apres non batie au palier impose (DUREE_NOTE.eng=null) ; 1 route(s) batie(s) a un autre palier ; une route d une autre map que grotte
+2026-11-29T05:32:47.037Z DEPART avance-nulle grotte p30 graine 7000258
+2026-11-29T05:33:07.829Z FIN avance-nulle graine 7000215 : valide true phase tenue tenu 3.36 cause roche s 1957 calcul 59 s
+2026-11-29T05:33:07.829Z DEPART avance-nulle grotte p30 graine 7000301
+2026-11-29T05:34:27.407Z FIN avance-nulle graine 7000258 : valide true phase tenue tenu 1.4 cause roche s 2060 calcul 96 s
+2026-11-29T05:34:27.407Z DEPART avance-nulle grotte p30 graine 7000344
+2026-11-29T05:34:32.941Z FIN avance-nulle graine 7000301 : valide true phase tenue tenu 4.91 cause roche s 2463 calcul 81 s
+2026-11-29T05:34:32.941Z DEPART avance-nulle grotte p30 graine 7000387
+2026-11-29T05:35:41.248Z FIN avance-nulle graine 7000344 : valide true phase tenue tenu 3.84 cause roche s 1998 calcul 70 s
+2026-11-29T05:35:41.249Z DEPART avance-nulle grotte p30 graine 7000430
+2026-11-29T05:35:58.110Z FIN avance-nulle graine 7000387 : valide true phase tenue tenu 3.26 cause roche s 1988 calcul 81 s
+2026-11-29T05:35:58.110Z DEPART avance-nulle grotte p30 graine 7000473
+2026-11-29T05:37:36.765Z FIN avance-nulle graine 7000430 : valide true phase tenue tenu 24.41 cause roche s 12247 calcul 111 s
+2026-11-29T05:37:36.765Z DEPART avance-nulle grotte p30 graine 7000516
+2026-11-29T05:38:11.191Z FIN avance-nulle graine 7000473 : valide true phase tenue tenu 49.61 cause vide s 11156 calcul 129 s
+2026-11-29T05:38:11.191Z DEPART avance-nulle grotte p30 graine 7000559
+2026-11-29T05:38:46.918Z FIN avance-nulle graine 7000516 : valide true phase tenue tenu 3.8 cause roche s 2145 calcul 66 s
+2026-11-29T05:38:46.918Z DEPART avance-nulle grotte p30 graine 7000602
+2026-11-29T05:39:54.748Z FIN avance-nulle graine 7000559 : valide true phase tenue tenu 11.27 cause roche s 4784 calcul 99 s
+2026-11-29T05:39:54.749Z DEPART avance-nulle grotte p30 graine 7000645
+2026-11-29T05:40:23.004Z FIN avance-nulle graine 7000602 : valide true phase tenue tenu 3.19 cause roche s 2003 calcul 92 s
+2026-11-29T05:41:11.246Z FIN avance-nulle graine 7000645 : valide true phase tenue tenu 3.42 cause roche s 1978 calcul 72 s
+2026-11-29T05:41:11.246Z FINI avance-nulle grotte : 16 courses lancees

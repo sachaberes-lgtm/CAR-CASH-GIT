@@ -18,7 +18,7 @@ const mesure=f=>{const m={};for(const k of CLES)m[k]=f(k);return m;};
 const ligne=(id,graine,palier,m,o)=>Object.assign({id,graine,palier,survie_s:20*palier+30,mesuree:true,usage:'entrainement',mesures:m===undefined?null:m},o||{});
 
 /* ===== 1. L'ETAPE 3 SUR L'ETUDE DU BRUIT ===== */
-test('etape 3 sur courses-0.json : (a) b du lot 930000 ≈ -0,8 ; (b) fiabilite de â ≥ 0,44 ; (c) ecart classique de pilote-voltige 1,67 ± 0,1',()=>{
+test('etape 3 sur courses-0.json : (a) b du lot 930000 ≈ -0,8 ; (b) fiabilite de â ≥ 0,44 ; (c) ecart classique de pilote-voltige 1,45 ± 0,1 (etalon de 20 parties, 29/11)',()=>{
   const X=JSON.parse(fs.readFileSync(ETUDE,'utf8'));
   const sha=crypto.createHash('sha1').update(fs.readFileSync(path.join(__dirname,'..','..','ecurie','pilote-voltige.js'))).digest('hex');
   const r=N.controlesEtude(X,CN,N.referenceEpoque(),sha);

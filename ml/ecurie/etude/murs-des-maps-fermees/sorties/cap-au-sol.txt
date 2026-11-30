@@ -1,0 +1,27 @@
+== sacha
+  canyon 1-9    sol   2.9 min | |cap| median 0.077 | > 0,2 rad 12.9 % | > 0,35 rad 2.62 % | zigzags 0.88 /s
+  canyon 10-20  sol   2.0 min | |cap| median 0.071 | > 0,2 rad 11.7 % | > 0,35 rad 2.18 % | zigzags 1.26 /s
+  canyon 21-30  sol   0.2 min | |cap| median 0.058 | > 0,2 rad 5.2 % | > 0,35 rad 3.09 % | zigzags 1.23 /s
+  grotte 1-9    sol   4.5 min | |cap| median 0.087 | > 0,2 rad 20.6 % | > 0,35 rad 7.28 % | zigzags 0.89 /s
+  grotte 10-20  sol   1.2 min | |cap| median 0.081 | > 0,2 rad 19.1 % | > 0,35 rad 5.18 % | zigzags 0.98 /s
+  grotte 21-30  sol   0.2 min | |cap| median 0.067 | > 0,2 rad 4.2 % | > 0,35 rad 0.84 % | zigzags 1.38 /s
+  ville 1-9     sol   2.6 min | |cap| median 0.095 | > 0,2 rad 20.5 % | > 0,35 rad 5.64 % | zigzags 0.88 /s
+  ville 10-20   sol   0.9 min | |cap| median 0.118 | > 0,2 rad 26.9 % | > 0,35 rad 10.11 % | zigzags 0.86 /s
+  ville 21-30   sol   0.2 min | |cap| median 0.084 | > 0,2 rad 11.9 % | > 0,35 rad 2.96 % | zigzags 0.95 /s
+== machine
+  canyon 1-9    sol  11.8 min | |cap| median 0.037 | > 0,2 rad 2.3 % | > 0,35 rad 0.00 % | zigzags 0.52 /s
+  canyon 10-20  sol  13.6 min | |cap| median 0.042 | > 0,2 rad 3.6 % | > 0,35 rad 0.24 % | zigzags 0.64 /s
+  canyon 21-30  sol   4.9 min | |cap| median 0.040 | > 0,2 rad 4.0 % | > 0,35 rad 0.52 % | zigzags 0.78 /s
+  grotte 1-9    sol  26.0 min | |cap| median 0.037 | > 0,2 rad 4.2 % | > 0,35 rad 0.63 % | zigzags 0.51 /s
+  grotte 10-20  sol  14.6 min | |cap| median 0.044 | > 0,2 rad 6.8 % | > 0,35 rad 1.52 % | zigzags 0.62 /s
+  grotte 21-30  sol   6.8 min | |cap| median 0.038 | > 0,2 rad 5.6 % | > 0,35 rad 1.30 % | zigzags 0.65 /s
+  ville 1-9     sol   7.2 min | |cap| median 0.047 | > 0,2 rad 7.7 % | > 0,35 rad 3.32 % | zigzags 0.51 /s
+  ville 10-20   sol   6.2 min | |cap| median 0.041 | > 0,2 rad 4.4 % | > 0,35 rad 1.60 % | zigzags 0.52 /s
+  ville 21-30   sol   3.7 min | |cap| median 0.039 | > 0,2 rad 3.8 % | > 0,35 rad 0.91 % | zigzags 0.65 /s
+== temoin
+  canyon 1-9    sol   4.7 min | |cap| median 0.117 | > 0,2 rad 31.4 % | > 0,35 rad 11.48 % | zigzags 0.76 /s
+  canyon 10-20  sol   0.2 min | |cap| median 0.156 | > 0,2 rad 41.9 % | > 0,35 rad 10.48 % | zigzags 0.98 /s
+  grotte 1-9    sol  18.2 min | |cap| median 0.121 | > 0,2 rad 29.2 % | > 0,35 rad 8.67 % | zigzags 0.80 /s
+  grotte 10-20  sol   1.1 min | |cap| median 0.139 | > 0,2 rad 34.2 % | > 0,35 rad 16.88 % | zigzags 0.67 /s
+  ville 1-9     sol   7.3 min | |cap| median 0.116 | > 0,2 rad 30.2 % | > 0,35 rad 10.78 % | zigzags 0.73 /s
+  ville 10-20   sol   1.8 min | |cap| median 0.161 | > 0,2 rad 41.0 % | > 0,35 rad 17.62 % | zigzags 0.68 /s

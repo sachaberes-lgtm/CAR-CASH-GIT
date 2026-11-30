@@ -1,0 +1,25 @@
+{
+ "format": "expert-prudent-1",
+ "reference": {
+  "nom": "machine",
+  "shaPilote": "9e5db1c8cc4028c44508e60e522d0283fac8839b",
+  "genome": "19e3767cc346"
+ },
+ "variantes": [
+  {
+   "nom": "prudent",
+   "dit": "les trois reglages qui allaient dans le bon sens un par un (../expert-une-molette), ensemble : la nitro gardee seulement volant droit sur les maps a decor (nitroDecor 1 -> 0), aucun raccourci voulu (raccCartes nuages, ville, espace 1 -> 0), la ligne visee a 10 m du milieu de la route au plus sur les maps a decor (bandeDecor 99 -> 10)",
+   "genes": {
+    "nitroDecor": 0,
+    "raccCartes_nuages": 0,
+    "raccCartes_ville": 0,
+    "raccCartes_espace": 0,
+    "bandeDecor": 10
+   },
+   "genome": "3639320072ea",
+   "shaPilote": "f500f50215300c8e99b2840cb4c136db391ce406",
+   "fichier": "pilotes/prudent.js",
+   "seuleMolette": true
+  }
+ ]
+}

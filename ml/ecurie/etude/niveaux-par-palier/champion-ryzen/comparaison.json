@@ -1,0 +1,234 @@
+{
+ "paliers": [
+  {
+   "palier": 3,
+   "champion": {
+    "lancees": 16,
+    "epreuves": 10,
+    "mortesEnMontee": 0,
+    "tenues": 10,
+    "morts": 4,
+    "secondes": 1990,
+    "parMin": 0.12,
+    "ic95": [
+     0.03,
+     0.31
+    ],
+    "vie_s": 497.5
+   },
+   "c0025": {
+    "lancees": 16,
+    "epreuves": 11,
+    "mortesEnMontee": 0,
+    "tenues": 11,
+    "morts": 7,
+    "secondes": 2317.5,
+    "parMin": 0.18,
+    "ic95": [
+     0.07,
+     0.37
+    ],
+    "vie_s": 331.1
+   },
+   "rapport": 0.67,
+   "pMieux": 0.37,
+   "pPire": 0.83
+  },
+  {
+   "palier": 5,
+   "champion": {
+    "lancees": 16,
+    "epreuves": 10,
+    "mortesEnMontee": 0,
+    "tenues": 10,
+    "morts": 8,
+    "secondes": 1537,
+    "parMin": 0.31,
+    "ic95": [
+     0.13,
+     0.62
+    ],
+    "vie_s": 192.1
+   },
+   "c0025": {
+    "lancees": 16,
+    "epreuves": 11,
+    "mortesEnMontee": 0,
+    "tenues": 11,
+    "morts": 11,
+    "secondes": 779.8,
+    "parMin": 0.85,
+    "ic95": [
+     0.42,
+     1.51
+    ],
+    "vie_s": 70.9
+   },
+   "rapport": 0.37,
+   "pMieux": 0.026,
+   "pPire": 0.99
+  },
+  {
+   "palier": 7,
+   "champion": {
+    "lancees": 16,
+    "epreuves": 10,
+    "mortesEnMontee": 0,
+    "tenues": 10,
+    "morts": 9,
+    "secondes": 1063.9,
+    "parMin": 0.51,
+    "ic95": [
+     0.23,
+     0.96
+    ],
+    "vie_s": 118.2
+   },
+   "c0025": {
+    "lancees": 16,
+    "epreuves": 11,
+    "mortesEnMontee": 0,
+    "tenues": 11,
+    "morts": 11,
+    "secondes": 901,
+    "parMin": 0.73,
+    "ic95": [
+     0.37,
+     1.31
+    ],
+    "vie_s": 81.9
+   },
+   "rapport": 0.69,
+   "pMieux": 0.27,
+   "pPire": 0.85
+  },
+  {
+   "palier": 9,
+   "champion": {
+    "lancees": 16,
+    "epreuves": 10,
+    "mortesEnMontee": 0,
+    "tenues": 10,
+    "morts": 9,
+    "secondes": 928.3,
+    "parMin": 0.58,
+    "ic95": [
+     0.27,
+     1.1
+    ],
+    "vie_s": 103.1
+   },
+   "c0025": {
+    "lancees": 16,
+    "epreuves": 11,
+    "mortesEnMontee": 0,
+    "tenues": 11,
+    "morts": 11,
+    "secondes": 588.8,
+    "parMin": 1.12,
+    "ic95": [
+     0.56,
+     2.01
+    ],
+    "vie_s": 53.5
+   },
+   "rapport": 0.52,
+   "pMieux": 0.11,
+   "pPire": 0.96
+  },
+  {
+   "palier": 11,
+   "champion": {
+    "lancees": 16,
+    "epreuves": 10,
+    "mortesEnMontee": 0,
+    "tenues": 10,
+    "morts": 10,
+    "secondes": 488.8,
+    "parMin": 1.23,
+    "ic95": [
+     0.59,
+     2.26
+    ],
+    "vie_s": 48.9
+   },
+   "c0025": {
+    "lancees": 16,
+    "epreuves": 11,
+    "mortesEnMontee": 0,
+    "tenues": 11,
+    "morts": 11,
+    "secondes": 768.8,
+    "parMin": 0.86,
+    "ic95": [
+     0.43,
+     1.54
+    ],
+    "vie_s": 69.9
+   },
+   "rapport": 1.43,
+   "pMieux": 0.85,
+   "pPire": 0.27
+  },
+  {
+   "palier": 13,
+   "champion": {
+    "lancees": 16,
+    "epreuves": 10,
+    "mortesEnMontee": 0,
+    "tenues": 10,
+    "morts": 10,
+    "secondes": 528.7,
+    "parMin": 1.13,
+    "ic95": [
+     0.54,
+     2.09
+    ],
+    "vie_s": 52.9
+   },
+   "c0025": {
+    "lancees": 16,
+    "epreuves": 11,
+    "mortesEnMontee": 0,
+    "tenues": 11,
+    "morts": 11,
+    "secondes": 395.5,
+    "parMin": 1.67,
+    "ic95": [
+     0.83,
+     2.99
+    ],
+    "vie_s": 36
+   },
+   "rapport": 0.68,
+   "pMieux": 0.25,
+   "pPire": 0.87
+  }
+ ],
+ "principal": {
+  "paliers": [
+   5,
+   7,
+   9,
+   11
+  ],
+  "champion": {
+   "morts": 36,
+   "minutes": 66.97,
+   "parMin": 0.54
+  },
+  "c0025": {
+   "morts": 44,
+   "minutes": 50.64,
+   "parMin": 0.87
+  },
+  "rapport": 0.62,
+  "pMieux": 0.021,
+  "pPire": 0.99,
+  "verdict": "va dans le bon sens, sans etre net"
+ },
+ "niveauAuRepere04": {
+  "champion": 5,
+  "c0025": 3
+ }
+}

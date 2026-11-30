@@ -1,0 +1,14 @@
+== racc-interdites : 12 courses
+   interdites · subi : vols 48 ; morts 5 sur 48 (10 %, 5–22) {"roche":1,"vide":1,"pic":2,"paroi":1}
+   interdites · subi apres un abandon : vols 6 ; morts 0 sur 6 (0 %, 0–39) {}
+   interdites · voulu (raccourci ou retour du dessous) : vols 36 ; morts 6 sur 36 (17 %, 8–32) {"air":3,"pic":1,"roche":2}
+   permises · subi : vols 17 ; morts 1 sur 17 (6 %, 1–27) {"air":1}
+   permises · subi apres un abandon : vols 2 ; morts 0 sur 2 (0 %, 0–66) {}
+   permises · voulu (raccourci ou retour du dessous) : vols 8 ; morts 1 sur 8 (13 %, 2–47) {"air":1}
+== temoin (memes graines) : 12 courses
+   interdites · subi : vols 145 ; morts 8 sur 145 (6 %, 3–11) {"paroi":2,"roche":3,"air":1,"vide":2}
+   interdites · subi apres un abandon : vols 1 ; morts 0 sur 1 (0 %, 0–79) {}
+   interdites · voulu (raccourci ou retour du dessous) : vols 33 ; morts 1 sur 33 (3 %, 1–15) {"air":1}
+   permises · subi : vols 105 ; morts 7 sur 105 (7 %, 3–13) {"tour":3,"air":4}
+   permises · subi apres un abandon : vols 6 ; morts 0 sur 6 (0 %, 0–39) {}
+   permises · voulu (raccourci ou retour du dessous) : vols 23 ; morts 1 sur 23 (4 %, 1–21) {"air":1}

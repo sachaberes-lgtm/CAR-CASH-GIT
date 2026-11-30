@@ -1,0 +1,5 @@
+sacha        | parties 16 | morts aux paliers 4-15 : 11 | sorties par le bord 223, mortelles 10 (4.5 %) | maps fermees 5/95 | ouvertes 5/128 | sol 20.3 min, en travers 6.3 % | sorties par minute de sol 11.0
+temoin       | parties 48 | morts aux paliers 4-15 : 43 | sorties par le bord 445, mortelles 43 (9.7 %) | maps fermees 32/200 | ouvertes 11/245 | sol 47.2 min, en travers 11.9 % | sorties par minute de sol 9.4
+reaction-0   | parties 48 | morts aux paliers 4-15 : 47 | sorties par le bord 694, mortelles 43 (6.2 %) | maps fermees 39/322 | ouvertes 4/372 | sol 79.2 min, en travers 10.7 % | sorties par minute de sol 8.8
+sans-coups   | parties 48 | morts aux paliers 4-15 : 47 | sorties par le bord 344, mortelles 43 (12.5 %) | maps fermees 30/133 | ouvertes 13/211 | sol 75.4 min, en travers 2.5 % | sorties par minute de sol 4.6
+machine      | parties 48 | morts aux paliers 4-15 : 17 | sorties par le bord 234, mortelles 12 (5.1 %) | maps fermees 9/102 | ouvertes 3/132 | sol 106.8 min, en travers 1.0 % | sorties par minute de sol 2.2

@@ -1,0 +1,60 @@
+2026-11-29T19:38:22.134Z DEPART impose-5 graine 7000000 (prevoit-20)
+2026-11-29T19:41:04.096Z FIN impose-5 graine 7000000 valide true phase tenue tenu 205.88 cause paroi montee 0 s calcul 150 s
+2026-11-29T19:41:04.098Z DEPART impose-7 graine 7000000 (prevoit-20)
+2026-11-29T19:42:43.248Z FIN impose-7 graine 7000000 valide true phase tenue tenu 91.63 cause tour montee 0 s calcul 94 s
+2026-11-29T19:42:43.249Z DEPART impose-5 graine 7000043 (prevoit-20)
+2026-11-29T19:44:24.898Z FIN impose-5 graine 7000043 valide true phase tenue tenu 60.86 cause roche montee 0 s calcul 96 s
+2026-11-29T19:44:24.901Z DEPART impose-7 graine 7000043 (prevoit-20)
+2026-11-29T19:47:24.556Z FIN impose-7 graine 7000043 valide true phase tenue tenu 249.66 cause roche montee 0 s calcul 174 s
+2026-11-29T19:47:24.556Z DEPART impose-5 graine 7000086 (prevoit-20)
+2026-11-29T19:48:28.556Z FIN impose-5 graine 7000086 valide false phase avantImposition tenu undefined cause lave calcul 58 s | morte avant le premier portail : pas d epreuve
+2026-11-29T19:48:28.558Z DEDUITE impose-7 graine 7000086 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-29T19:48:28.560Z DEPART impose-5 graine 7000129 (prevoit-20)
+2026-11-29T19:50:58.932Z FIN impose-5 graine 7000129 valide true phase tenue tenu 215.53 cause air montee 0 s calcul 145 s
+2026-11-29T19:50:58.934Z DEPART impose-7 graine 7000129 (prevoit-20)
+2026-11-29T19:52:37.029Z FIN impose-7 graine 7000129 valide true phase tenue tenu 67.1 cause vide montee 0 s calcul 92 s
+2026-11-29T19:52:37.032Z DEPART impose-5 graine 7000172 (prevoit-20)
+2026-11-29T19:53:24.674Z FIN impose-5 graine 7000172 valide true phase tenue tenu 38.8 cause pic montee 0 s calcul 42 s
+2026-11-29T19:53:24.675Z DEPART impose-7 graine 7000172 (prevoit-20)
+2026-11-29T19:55:10.109Z FIN impose-7 graine 7000172 valide true phase tenue tenu 114.9 cause roche montee 0 s calcul 100 s
+2026-11-29T19:55:10.110Z DEPART impose-5 graine 7000215 (prevoit-20)
+2026-11-29T19:55:25.722Z FIN impose-5 graine 7000215 valide false phase avantImposition tenu undefined cause air calcul 10 s | morte avant le premier portail : pas d epreuve
+2026-11-29T19:55:25.723Z DEDUITE impose-7 graine 7000215 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-29T19:55:25.724Z DEPART impose-5 graine 7000258 (prevoit-20)
+2026-11-29T19:56:04.778Z FIN impose-5 graine 7000258 valide false phase avantImposition tenu undefined cause air calcul 33 s | morte avant le premier portail : pas d epreuve
+2026-11-29T19:56:04.780Z DEDUITE impose-7 graine 7000258 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-29T19:56:04.781Z DEPART impose-5 graine 7000301 (prevoit-20)
+2026-11-29T19:58:55.162Z FIN impose-5 graine 7000301 valide true phase tenue tenu 207.17 cause paroi montee 0 s calcul 165 s
+2026-11-29T19:58:55.164Z DEPART impose-7 graine 7000301 (prevoit-20)
+2026-11-29T20:01:43.484Z FIN impose-7 graine 7000301 valide true phase tenue tenu 223.2 cause pic montee 0 s calcul 163 s
+2026-11-29T20:01:43.485Z DEPART impose-5 graine 7000344 (prevoit-20)
+2026-11-29T20:06:29.486Z FIN impose-5 graine 7000344 valide true phase tenue tenu 300 (coupee) cause null montee 0.2 s calcul 281 s
+2026-11-29T20:06:29.489Z DEPART impose-7 graine 7000344 (prevoit-20)
+2026-11-29T20:07:05.904Z FIN impose-7 graine 7000344 valide true phase tenue tenu 8.1 cause tour montee 0.58 s calcul 31 s
+2026-11-29T20:07:05.905Z DEPART impose-5 graine 7000387 (prevoit-20)
+2026-11-29T20:07:33.752Z FIN impose-5 graine 7000387 valide false phase avantImposition tenu undefined cause air calcul 22 s | morte avant le premier portail : pas d epreuve
+2026-11-29T20:07:33.754Z DEDUITE impose-7 graine 7000387 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-29T20:07:33.755Z DEPART impose-5 graine 7000430 (prevoit-20)
+2026-11-29T20:08:01.074Z FIN impose-5 graine 7000430 valide false phase avantImposition tenu undefined cause pic calcul 22 s | morte avant le premier portail : pas d epreuve
+2026-11-29T20:08:01.075Z DEDUITE impose-7 graine 7000430 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-29T20:08:01.076Z DEPART impose-5 graine 7000473 (prevoit-20)
+2026-11-29T20:09:38.597Z FIN impose-5 graine 7000473 valide true phase tenue tenu 61.57 cause tour montee 0.23 s calcul 92 s
+2026-11-29T20:09:38.598Z DEPART impose-7 graine 7000473 (prevoit-20)
+2026-11-29T20:12:05.163Z FIN impose-7 graine 7000473 valide true phase tenue tenu 197.7 cause pic montee 0.63 s calcul 141 s
+2026-11-29T20:12:05.164Z DEPART impose-5 graine 7000516 (prevoit-20)
+2026-11-29T20:13:55.101Z FIN impose-5 graine 7000516 valide true phase tenue tenu 136.71 cause roche montee 0 s calcul 105 s
+2026-11-29T20:13:55.103Z DEPART impose-7 graine 7000516 (prevoit-20)
+2026-11-29T20:15:32.850Z FIN impose-7 graine 7000516 valide true phase tenue tenu 132.51 cause roche montee 0 s calcul 93 s
+2026-11-29T20:15:32.851Z DEPART impose-5 graine 7000559 (prevoit-20)
+2026-11-29T20:17:39.454Z FIN impose-5 graine 7000559 valide true phase tenue tenu 165.65 cause paroi montee 0 s calcul 122 s
+2026-11-29T20:17:39.455Z DEPART impose-7 graine 7000559 (prevoit-20)
+2026-11-29T20:18:44.648Z FIN impose-7 graine 7000559 valide true phase tenue tenu 38.15 cause tour montee 0 s calcul 61 s
+2026-11-29T20:18:44.650Z DEPART impose-5 graine 7000602 (prevoit-20)
+2026-11-29T20:19:39.072Z FIN impose-5 graine 7000602 valide true phase tenue tenu 44.22 cause roche montee 0 s calcul 50 s
+2026-11-29T20:19:39.074Z DEPART impose-7 graine 7000602 (prevoit-20)
+2026-11-29T20:20:29.508Z FIN impose-7 graine 7000602 valide true phase tenue tenu 4.98 cause roche montee 0 s calcul 46 s
+2026-11-29T20:20:29.509Z DEPART impose-5 graine 7000645 (prevoit-20)
+2026-11-29T20:21:35.031Z FIN impose-5 graine 7000645 valide true phase tenue tenu 27.15 cause roche montee 1.1 s calcul 61 s
+2026-11-29T20:21:35.033Z DEPART impose-7 graine 7000645 (prevoit-20)
+2026-11-29T20:22:23.400Z FIN impose-7 graine 7000645 valide true phase tenue tenu 5.28 cause roche montee 1.35 s calcul 44 s
+2026-11-29T20:22:23.400Z FINI (prevoit-20) : 32 courses ecrites dans courses.jsonl, dont 27 lancees par cet appel

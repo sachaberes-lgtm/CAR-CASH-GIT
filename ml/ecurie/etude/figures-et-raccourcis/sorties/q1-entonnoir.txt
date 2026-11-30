@@ -1,0 +1,33 @@
+course 6000000 : 83.1 s, palier 5 ; empreintes jeu 111f508c32c9/111f508c32c9 touches fd76c145c7e8/fd76c145c7e8 : MEME COURSE que le temoin
+course 6000148 : 205.8 s, palier 10 ; empreintes jeu ffc560883e67/ffc560883e67 touches 9229537b852c/9229537b852c : MEME COURSE que le temoin
+course 6000592 : 289.3 s, palier 13 ; empreintes jeu 7272137f06d6/7272137f06d6 touches 0ae5dc044fe8/0ae5dc044fe8 : MEME COURSE que le temoin
+course 6000666 : 141.3 s, palier 10 ; empreintes jeu 95c8dc5a3d7f/95c8dc5a3d7f touches fdc4a6e2dfd0/fdc4a6e2dfd0 : MEME COURSE que le temoin
+course 6000740 : 233.4 s, palier 13 ; empreintes jeu 756325178fbf/756325178fbf touches 92454f464de6/92454f464de6 : MEME COURSE que le temoin
+course 6000888 : 248.4 s, palier 13 ; empreintes jeu 1311d404cba6/1311d404cba6 touches 39b02ca20438/39b02ca20438 : MEME COURSE que le temoin
+course 6001517 : 230.2 s, palier 13 ; empreintes jeu be58518350be/be58518350be touches 16500602010c/16500602010c : MEME COURSE que le temoin
+== MAPS PERMISES : 12.4 min au sol, 4.1 min en vol (decisions en vol)
+  part du temps au sol : permis 96 % | virage 82 % | troncon offert 22 % | regarde 82 % | couloir 0 % | carte interdite 0 % | dessous 5 % | glisse 0 % | rebond 2 %
+  virage    episodes/min : une pose propre proposee 35.08 | toutes les conditions passent 2.18 | sortie plaisir possible 31.52
+            bloquee par CE SEUL filtre (episodes/min) : Gain 31.44 · Axe 1.05 · Tmax 1.54 · Chute 2.91 · Bord 1.62 · Jumeau 0.48
+  calme     episodes/min : une pose propre proposee 9.54 | toutes les conditions passent 0 | sortie plaisir possible 8.32
+            bloquee par CE SEUL filtre (episodes/min) : Gain 7.84 · Chute 0.08 · Jumeau 0.16
+  nonpermis episodes/min : une pose propre proposee 2.26 | toutes les conditions passent 0.16 | sortie plaisir possible 1.45
+            bloquee par CE SEUL filtre (episodes/min) : Gain 1.62 · Axe 0.32 · Tmax 0.16
+  engagements voulus : 24 (1.94/min ; 24 dans un virage, 0 sur un troncon offert ou ailleurs)
+  FLOW : pleine 0 % du temps | niveaux 0-4 : 18 / 25 / 48 / 9 / 0 % | par dixieme de barre : 12 5 8 11 8 22 17 15 3 0 %
+  FLOW : baisse au sol 118 s (dont nitro allumee 15 s), en vol 5 s | monte au sol 200 s, en vol 27 s
+  FLOW : chutes de plus de 20 points en 0,1 s : vol>sol 12 | niveaux perdus : vol>sol 16 · sol>sol 10
+== MAPS INTERDITES : 6.2 min au sol, 1.2 min en vol (decisions en vol)
+  part du temps au sol : permis 4 % | virage 82 % | troncon offert 24 % | regarde 4 % | couloir 0 % | carte interdite 100 % | dessous 5 % | glisse 0 % | rebond 1 %
+  virage    episodes/min : une pose propre proposee 1.46 | toutes les conditions passent 0 | sortie plaisir possible 1.14
+            bloquee par CE SEUL filtre (episodes/min) : Gain 0.65
+  calme     episodes/min : une pose propre proposee 0 | toutes les conditions passent 0 | sortie plaisir possible 0
+            bloquee par CE SEUL filtre (episodes/min) : 
+  nonpermis episodes/min : une pose propre proposee 29.52 | toutes les conditions passent 7.62 | sortie plaisir possible 22.38
+            bloquee par CE SEUL filtre (episodes/min) : Attente 0.49 · Gain 21.25 · Axe 7.46 · Tmax 4.38 · Chute 6 · Bord 7.46 · Jumeau 0.32
+  engagements voulus : 0 (0/min ; 0 dans un virage, 0 sur un troncon offert ou ailleurs)
+  FLOW : pleine 0 % du temps | niveaux 0-4 : 7 / 17 / 68 / 9 / 0 % | par dixieme de barre : 5 2 5 6 6 32 31 8 5 0 %
+  FLOW : baisse au sol 83 s (dont nitro allumee 8 s), en vol 2 s | monte au sol 88 s, en vol 10 s
+  FLOW : chutes de plus de 20 points en 0,1 s : vol>sol 3 | niveaux perdus : sol>sol 2 · vol>sol 3
+  vols P : 120, raccourcis 14, morts en vol 5
+  vols I : 37, raccourcis 4, morts en vol 6

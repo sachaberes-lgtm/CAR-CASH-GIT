@@ -1,0 +1,175 @@
+<!doctype html><meta charset="utf-8"><title>scene video</title>
+<style>body{margin:0;background:#05080d;color:#e8eef6;font:14px "Segoe UI",sans-serif}canvas{display:block;width:min(100vw,1280px);height:auto}#etat{padding:8px 12px}</style>
+<canvas id="c" width="1280" height="720"></canvas><div id="etat">chargement…</div>
+<script>
+/* LA SCENE DE LA VIDEO : a gauche la course vue du dessus (la camera suit la voiture, l'avant vers le haut), a droite les deux reseaux de neurones du pilote,
+   animes avec leurs vraies valeurs a chaque decision. ?t=95 dessine une seule image ; ?encoder=1 fabrique la video (H.264 dans un MP4) et l'envoie au serveur local. */
+(async function(){
+'use strict';
+const Q=new URLSearchParams(location.search),IPS=30,W=1280,H=720,GX=800;
+const dire=m=>{document.getElementById('etat').textContent=m;window.__etat=m;};
+const D=await (await fetch('course.json')).json();
+const C=D.partie,col={};C.cols.forEach((n,i)=>col[n]=i);
+const E=C.ech,J=D.journal,SEUILS=D.seuils,FIN=C.fin.t;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const K={fond:'#0e1622',panneau:'#131d2b',route:'#27364b',bord:'#41556e',ligne:'#32455e',voiture:'#ff6fb3',pos:'#4fd0e3',neg:'#ff6fb3',encre:'#e8eef6',doux:'#9aabc0',faible:'#5d6f86',piece:'#ffd166',trait:'#22303f'};
+const TIT='"Bahnschrift","Segoe UI",sans-serif',TXT='"Segoe UI",sans-serif';
+const CAUSES={vide:'tombé dans le vide',pic:'écrasé contre un pic',roche:'écrasé contre la roche',tour:'écrasé contre une tour',paroi:'écrasé contre une paroi',air:'tombé après un vol'};
+const fr=(x,d)=>x.toFixed(d).replace('.',',');
+const cl=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* ----- les caps : la direction du mouvement, lissee sur 1,2 s, pour tourner la camera sans a-coups ----- */
+const cap=new Array(E.length).fill(0);
+for(let i=0;i<E.length;i++){let a=Math.max(0,i-3),b=Math.min(E.length-1,i+3);while(a<i&&E[a][col.r]!==E[i][col.r])a++;while(b>i&&E[b][col.r]!==E[i][col.r])b--;
+  const dx=E[b][col.x]-E[a][col.x],dz=E[b][col.z]-E[a][col.z];cap[i]=(dx*dx+dz*dz>1)?Math.atan2(dx,dz):(i?cap[i-1]:0);}
+const capLisse=new Array(E.length);
+for(let i=0;i<E.length;i++){let sx=0,sz=0;for(let j=i-6;j<=i+6;j++){if(j<0||j>=E.length||E[j][col.r]!==E[i][col.r])continue;sx+=Math.sin(cap[j]);sz+=Math.cos(cap[j]);}capLisse[i]=Math.atan2(sx,sz);}
+const angleEntre=(a,b,f)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*f;};
+function indice(A,t,k){let a=0,b=A.length-1;if(t<=A[0][k])return 0;if(t>=A[b][k])return b;while(b-a>1){const m=(a+b)>>1;if(A[m][k]<=t)a=m;else b=m;}return a;}
+/* ----- les pieces et le palier ----- */
+const PIECES=[];{let s=0;for(const e of C.ev)if(e[1]==='piece'){s+=e[2];PIECES.push([e[0],s]);}}
+const TOTAL=PIECES.length?PIECES[PIECES.length-1][1]:1;
+const EVS=C.ev.filter(e=>e[1]==='fig'||e[1]==='route');
+function etat(t){const tt=Math.min(t,E[E.length-1][col.t]),i=indice(E,tt,col.t),e=E[i],n=E[Math.min(i+1,E.length-1)];let f=0;
+  if(n!==e&&n[col.r]===e[col.r]&&tt>e[col.t]&&tt<n[col.t])f=(tt-e[col.t])/(n[col.t]-e[col.t]);
+  const mort=t>=FIN,pi=PIECES.length?indice(PIECES,t,0):-1,brut=(pi>=0&&PIECES[pi][0]<=t)?PIECES[pi][1]:0;
+  const pieces=mort?C.fin.pieces:Math.round(brut*C.fin.pieces/Math.max(1,TOTAL));let pal=1;for(let k=0;k<SEUILS.length;k++)if(pieces>=SEUILS[k])pal=k+1;
+  const dernPiece=(pi>=0&&PIECES[pi][0]<=t)?t-PIECES[pi][0]:9;
+  return {i,r:e[col.r],x:e[col.x]+(n[col.x]-e[col.x])*f,z:e[col.z]+(n[col.z]-e[col.z])*f,kmh:mort?0:Math.round(e[col.kmh]+(n[col.kmh]-e[col.kmh])*f),
+    h:Math.max(0,e[col.h]+(n[col.h]-e[col.h])*f),nit:e[col.nit],vol:e[col.m]>0&&e[col.m]<3||e[col.h]>2,cam:angleEntre(capLisse[i],capLisse[Math.min(i+1,E.length-1)],f),
+    brut:angleEntre(cap[i],cap[Math.min(i+1,E.length-1)],f),pieces,pal,mort,dernPiece};}
+
+/* ----- la course, a gauche ----- */
+const ECH=0.72,VX=GX/2,VY=H*0.70;
+function gauche(t,s){
+  g.save();g.beginPath();g.rect(0,0,GX,H);g.clip();g.fillStyle=K.fond;g.fillRect(0,0,GX,H);
+  const R=C.routes[s.r],P=R.P,sn=Math.sin(s.cam),cs=Math.cos(s.cam);
+  const X=(x,z)=>VX+(-(x-s.x)*cs+(z-s.z)*sn)*ECH,Y=(x,z)=>VY-((x-s.x)*sn+(z-s.z)*cs)*ECH;
+  g.lineJoin='round';g.lineCap='round';
+  const trace=()=>{g.beginPath();for(let i=0;i<P.length;i++){const x=X(P[i][0],P[i][2]),y=Y(P[i][0],P[i][2]);if(i)g.lineTo(x,y);else g.moveTo(x,y);}};
+  trace();g.strokeStyle=K.bord;g.lineWidth=(2*R.rh+8)*ECH;g.stroke();
+  trace();g.strokeStyle=K.route;g.lineWidth=2*R.rh*ECH;g.stroke();
+  g.setLineDash([14,18]);trace();g.strokeStyle=K.ligne;g.lineWidth=2;g.stroke();g.setLineDash([]);
+  /* la trace des 3 dernieres secondes */
+  g.beginPath();let prem=true;for(let j=Math.max(0,s.i-40);j<=s.i;j++){const e=E[j];if(e[col.r]!==s.r||t-e[col.t]>3)continue;const x=X(e[col.x],e[col.z]),y=Y(e[col.x],e[col.z]);if(prem){g.moveTo(x,y);prem=false;}else g.lineTo(x,y);}
+  if(!prem){g.lineTo(VX,VY);g.strokeStyle=s.nit?K.piece:K.voiture;g.globalAlpha=.55;g.lineWidth=s.nit?5:3;g.stroke();g.globalAlpha=1;}
+  /* la voiture */
+  if(s.mort){g.strokeStyle=K.encre;g.lineWidth=5;g.beginPath();g.moveTo(VX-14,VY-14);g.lineTo(VX+14,VY+14);g.moveTo(VX+14,VY-14);g.lineTo(VX-14,VY+14);g.stroke();}
+  else{const haut=Math.min(s.h,160),k=1+haut/220,dy=haut*0.45;
+    if(s.h>1){g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(VX,VY,11,17,0,0,6.2832);g.fill();}
+    g.save();g.translate(VX,VY-dy);let a=s.cam-s.brut;while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;g.rotate(cl(-a,-0.6,0.6));g.scale(k,k);
+    if(s.nit){g.fillStyle=K.piece;g.beginPath();g.moveTo(-6,15);g.lineTo(0,34+Math.sin(t*40)*5);g.lineTo(6,15);g.fill();}
+    g.fillStyle=K.voiture;g.beginPath();g.roundRect(-9,-16,18,32,5);g.fill();g.fillStyle=K.fond;g.fillRect(-6,-9,12,7);g.restore();
+    if(s.dernPiece<0.25){g.strokeStyle=K.piece;g.lineWidth=2;g.globalAlpha=1-s.dernPiece*4;g.beginPath();g.arc(VX,VY-dy,20+s.dernPiece*70,0,6.2832);g.stroke();g.globalAlpha=1;}}
+  /* la carte entiere de la route, en haut a gauche */
+  {const m=150,x0=20,y0=64;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){if(p[0]<a)a=p[0];if(p[0]>b)b=p[0];if(p[2]<c)c=p[2];if(p[2]>d)d=p[2];}
+    const e=Math.min((m-16)/Math.max(1,b-a),(m-16)/Math.max(1,d-c)),ox=x0+(m-(b-a)*e)/2,oy=y0+(m-(d-c)*e)/2;
+    g.fillStyle='rgba(14,22,34,.82)';g.fillRect(x0,y0,m,m);g.strokeStyle=K.trait;g.lineWidth=1;g.strokeRect(x0+.5,y0+.5,m,m);
+    g.beginPath();P.forEach((p,i)=>{const x=ox+(p[0]-a)*e,y=oy+(p[2]-c)*e;if(i)g.lineTo(x,y);else g.moveTo(x,y);});g.strokeStyle=K.bord;g.lineWidth=2;g.stroke();
+    g.fillStyle=K.voiture;g.beginPath();g.arc(ox+(s.x-a)*e,oy+(s.z-c)*e,4,0,6.2832);g.fill();}
+  /* le titre et le tableau de bord */
+  g.fillStyle=K.encre;g.font='600 26px '+TIT;g.textAlign='left';g.textBaseline='alphabetic';g.fillText('CASH CAR · LE CHAMPION c0025',20,36);
+  g.fillStyle=K.doux;g.font='15px '+TXT;g.fillText('route '+(s.r+1)+' sur '+C.routes.length+' · '+R.nm.toLowerCase()+' · vitesse réelle',20,56);
+  g.fillStyle='rgba(14,22,34,.86)';g.fillRect(0,H-92,GX,92);
+  const cases=[['PALIER',String(s.pal)],['KM/H',String(s.kmh)],['PIÈCES',String(s.pieces)],['TEMPS',fr(Math.min(t,FIN),1)+' s']];
+  cases.forEach((c,i)=>{const x=24+i*150;g.fillStyle=K.doux;g.font='600 13px '+TXT;g.fillText(c[0],x,H-64);g.fillStyle=i===0?K.piece:K.encre;g.font='600 40px '+TIT;g.fillText(c[1],x,H-22);});
+  g.textAlign='right';g.font='600 20px '+TIT;
+  if(s.mort){g.fillStyle=K.encre;g.fillText('MORT · '+(CAUSES[C.fin.cause]||C.fin.cause).toUpperCase(),GX-22,H-50);g.fillStyle=K.doux;g.font='15px '+TXT;g.fillText('au palier '+D.resultat.palier+', après '+fr(FIN,1)+' s',GX-22,H-26);}
+  else{g.fillStyle=s.vol?K.pos:K.doux;g.fillText(s.vol?('EN VOL · '+Math.round(s.h)+' m'):'AU SOL',GX-22,H-50);if(s.nit){g.fillStyle=K.piece;g.fillText('NITRO',GX-22,H-24);}}
+  /* les annonces : une figure, une nouvelle route */
+  for(const e of EVS){const d=t-e[0];if(d<0||d>1.8)continue;const txt=e[1]==='fig'?('FIGURE · '+String(e[2]).toUpperCase()):('ROUTE '+(e[2]+1)+' · '+C.routes[e[2]].nm);
+    g.globalAlpha=d<0.2?d*5:(d>1.4?(1.8-d)*2.5:1);g.textAlign='center';g.font='600 30px '+TIT;g.fillStyle=e[1]==='fig'?K.piece:K.encre;g.fillText(txt,VX,150);g.globalAlpha=1;}
+  g.restore();}
+
+/* ----- les reseaux, a droite ----- */
+const ENT=['position sur la route','angle de la voiture','force du virage','marge de vitesse','jauge de nitro','vitesse','palier moteur','route à décor','couloir','volant lâché','virage à venir','constante'];
+const SOR=[['nitro'],['ligne'],['raccourci']];
+const GRP=[[8,'où mène la manœuvre'],[6,'détails du vol simulé'],[12,'la manœuvre essayée'],[10,'l\'état du vol']];
+function reseau(Wt,e,nIn,nH,nOut,y0,haut,actif,labels,groupes,sorties){
+  const xI=1010,xH=1118,xO=1196,dy=haut/nIn,yI=i=>y0+dy*(i+.5),yH=j=>y0+haut/2+(j-(nH-1)/2)*Math.min(40,haut/(nH+.5)),yO=k=>y0+haut/2+(k-(nOut-1)/2)*72;
+  const al=actif?1:.28;g.lineCap='round';
+  for(let j=0;j<nH;j++)for(let i=0;i<nIn;i++){const c=Wt[j*nIn+i]*(e?e.x[i]:0),a=Math.min(1,Math.abs(c)*.9);if(a<.04)continue;
+    g.strokeStyle=c>0?K.pos:K.neg;g.globalAlpha=a*.8*al;g.lineWidth=.8+a*1.6;g.beginPath();g.moveTo(xI,yI(i));g.lineTo(xH,yH(j));g.stroke();}
+  for(let j=0;j<nH;j++)for(let k=0;k<nOut;k++){const w=Wt[nIn*nH+j*nOut+k];
+    if(w===0){g.strokeStyle=K.faible;g.globalAlpha=.7*al;g.lineWidth=1;g.setLineDash([3,5]);}else{const c=w*(e?e.h[j]:0);g.strokeStyle=c>0?K.pos:K.neg;g.globalAlpha=(.25+Math.min(.75,Math.abs(c)*2))*al;g.lineWidth=2.5;}
+    g.beginPath();g.moveTo(xH,yH(j));g.lineTo(xO,yO(k));g.stroke();g.setLineDash([]);}
+  g.globalAlpha=al;g.textBaseline='middle';
+  for(let i=0;i<nIn;i++){const v=e?e.x[i]:0,a=Math.min(1,Math.abs(v)/1.5),r=labels?6:2.8;
+    g.fillStyle=K.trait;g.beginPath();g.arc(xI,yI(i),r,0,6.2832);g.fill();
+    if(a>.02){g.globalAlpha=al*(.25+.75*a);g.fillStyle=v>0?K.pos:K.neg;g.beginPath();g.arc(xI,yI(i),r,0,6.2832);g.fill();g.globalAlpha=al;}
+    if(labels){g.fillStyle=K.doux;g.font='13px '+TXT;g.textAlign='right';g.fillText(labels[i],xI-14,yI(i));}}
+  if(groupes){let d=0;for(const G of groupes){const a=yI(d)-dy*.3,b=yI(d+G[0]-1)+dy*.3;g.strokeStyle=K.faible;g.lineWidth=1.5;g.beginPath();g.moveTo(xI-10,a);g.lineTo(xI-10,b);g.stroke();
+    g.fillStyle=K.doux;g.font='13px '+TXT;g.textAlign='right';g.fillText(G[1],xI-18,(a+b)/2);d+=G[0];}}
+  for(let j=0;j<nH;j++){const v=e?e.h[j]:0;g.fillStyle=K.panneau;g.beginPath();g.arc(xH,yH(j),11,0,6.2832);g.fill();
+    g.globalAlpha=al*Math.min(1,Math.abs(v));g.fillStyle=v>0?K.pos:K.neg;g.beginPath();g.arc(xH,yH(j),11,0,6.2832);g.fill();g.globalAlpha=al;
+    g.strokeStyle=K.encre;g.lineWidth=1.3;g.beginPath();g.arc(xH,yH(j),11,0,6.2832);g.stroke();}
+  for(let k=0;k<nOut;k++){const v=e?e.o[k]:0;g.fillStyle=K.panneau;g.beginPath();g.arc(xO,yO(k),11,0,6.2832);g.fill();
+    if(v!==0){g.globalAlpha=al*Math.min(1,Math.abs(v)*2+.2);g.fillStyle=v>0?K.pos:K.neg;g.beginPath();g.arc(xO,yO(k),11,0,6.2832);g.fill();g.globalAlpha=al;}
+    g.strokeStyle=v===0?K.faible:K.encre;g.lineWidth=1.3;g.beginPath();g.arc(xO,yO(k),11,0,6.2832);g.stroke();
+    g.textAlign='left';g.fillStyle=K.encre;g.font='600 14px '+TXT;g.fillText(sorties[k][0],xO+18,yO(k)-8);g.fillStyle=v===0?K.faible:K.encre;g.font='13px '+TXT;g.fillText(v===0?'0 · muette':fr(v,2),xO+18,yO(k)+10);}
+  g.globalAlpha=1;}
+function droite(t,s){
+  g.fillStyle=K.panneau;g.fillRect(GX,0,W-GX,H);g.fillStyle=K.trait;g.fillRect(GX,0,2,H);
+  const k=indice(J,t,0),L=J[k]&&J[k][0]<=t+0.001?J[k]:null;let sol=null,vol=null;
+  for(let j=k;j>=0&&j>k-40;j--){if(!sol&&J[j][1])sol=J[j][1];if(!vol&&J[j][2])vol=J[j][2];if(sol&&vol)break;}
+  const aSol=!!(L&&L[1])&&!s.mort,aVol=!!(L&&L[2])&&!s.mort;
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=K.encre;g.font='600 22px '+TIT;g.fillText('CE QUE CALCULENT SES NEURONES',GX+22,36);
+  g.fillStyle=K.doux;g.font='14px '+TXT;g.fillText('une décision tous les dixièmes de seconde · bleu : positif, rose : négatif',GX+22,56);
+  const chapeau=(y,titre,actif,note)=>{g.fillStyle=actif?K.encre:K.faible;g.font='600 17px '+TIT;g.textAlign='left';g.fillText(titre,GX+22,y);g.textAlign='right';g.font='14px '+TXT;g.fillStyle=actif?K.pos:K.faible;g.fillText(note,W-20,y);};
+  chapeau(88,'RÉSEAU AU SOL · 12 → 6 → 3',aSol,aSol?'actif':'au repos');
+  reseau(D.poids.WS,sol,12,6,3,98,270,aSol,ENT,null,SOR);
+  g.fillStyle=K.trait;g.fillRect(GX+22,386,W-GX-44,1);
+  chapeau(414,'RÉSEAU EN VOL · 36 → 6 → 1',aVol,aVol?('actif · '+L[3]+' manœuvre'+(L[3]>1?'s':'')+' comparée'+(L[3]>1?'s':'')):'au repos');
+  reseau(D.poids.WV,vol,36,6,1,426,236,aVol,null,GRP,[['bonus']]);
+  g.fillStyle=K.doux;g.font='14px '+TXT;g.textAlign='left';g.textBaseline='alphabetic';
+  g.fillText('Les liaisons de sortie sont à zéro (pointillés) : ses neurones calculent,',GX+22,690);g.fillText('mais ne pèsent pas encore sur la conduite.',GX+22,708);}
+function dessiner(t){const s=etat(t);gauche(t,s);droite(t,s);}
+
+/* ----- le MP4 : un seul fichier, une seule piste video H.264 ----- */
+function u32(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];}
+function u16(n){return [(n>>>8)&255,n&255];}
+function txt(s){return Array.from(s).map(c=>c.charCodeAt(0));}
+function boite(type){let n=8;const parts=[];for(let i=1;i<arguments.length;i++){const p=arguments[i] instanceof Uint8Array?arguments[i]:new Uint8Array(arguments[i]);parts.push(p);n+=p.length;}
+  const o=new Uint8Array(n);o.set(u32(n),0);o.set(txt(type),4);let d=8;for(const p of parts){o.set(p,d);d+=p.length;}return o;}
+function mp4(morceaux,avcC,w,h,ips){
+  const N=morceaux.length,MAT=[].concat(u32(0x10000),u32(0),u32(0),u32(0),u32(0x10000),u32(0),u32(0),u32(0),u32(0x40000000));
+  const ftyp=boite('ftyp',[].concat(txt('isom'),u32(0x200),txt('isom'),txt('iso2'),txt('avc1'),txt('mp41')));
+  let total=0;for(const m of morceaux)total+=m.d.length;
+  const mdat=new Uint8Array(8+total);mdat.set(u32(8+total),0);mdat.set(txt('mdat'),4);{let d=8;for(const m of morceaux){mdat.set(m.d,d);d+=m.d.length;}}
+  const dureeFilm=Math.round(N*1000/ips);
+  const mvhd=boite('mvhd',[].concat(u32(0),u32(0),u32(0),u32(1000),u32(dureeFilm),u32(0x10000),u16(0x100),u16(0),u32(0),u32(0),MAT,u32(0),u32(0),u32(0),u32(0),u32(0),u32(0),u32(2)));
+  const tkhd=boite('tkhd',[].concat(u32(3),u32(0),u32(0),u32(1),u32(0),u32(dureeFilm),u32(0),u32(0),u16(0),u16(0),u16(0),u16(0),MAT,u32(w<<16),u32(h<<16)));
+  const mdhd=boite('mdhd',[].concat(u32(0),u32(0),u32(0),u32(ips),u32(N),u16(0x55c4),u16(0)));
+  const hdlr=boite('hdlr',[].concat(u32(0),u32(0),txt('vide'),u32(0),u32(0),u32(0),txt('VideoHandler'),[0]));
+  const vmhd=boite('vmhd',[].concat(u32(1),u16(0),u16(0),u16(0),u16(0)));
+  const dinf=boite('dinf',boite('dref',[].concat(u32(0),u32(1)),boite('url ',u32(1))));
+  const avc1=boite('avc1',[].concat([0,0,0,0,0,0],u16(1),u16(0),u16(0),u32(0),u32(0),u32(0),u16(w),u16(h),u32(0x480000),u32(0x480000),u32(0),u16(1),new Array(32).fill(0),u16(0x18),u16(0xffff)),boite('avcC',avcC));
+  const stsd=boite('stsd',[].concat(u32(0),u32(1)),avc1);
+  const stts=boite('stts',[].concat(u32(0),u32(1),u32(N),u32(1)));
+  const cles=[];morceaux.forEach((m,i)=>{if(m.cle)cles.push(i+1);});
+  const stss=boite('stss',[].concat(u32(0),u32(cles.length)),new Uint8Array(cles.flatMap(u32)));
+  const stsc=boite('stsc',[].concat(u32(0),u32(1),u32(1),u32(N),u32(1)));
+  const tailles=new Uint8Array(N*4);morceaux.forEach((m,i)=>tailles.set(u32(m.d.length),i*4));
+  const stsz=boite('stsz',[].concat(u32(0),u32(0),u32(N)),tailles);
+  const stco=boite('stco',[].concat(u32(0),u32(1),u32(ftyp.length+8)));
+  const stbl=boite('stbl',stsd,stts,stss,stsc,stsz,stco);
+  const moov=boite('moov',mvhd,boite('trak',tkhd,boite('mdia',mdhd,hdlr,boite('minf',vmhd,dinf,stbl))));
+  return new Blob([ftyp,mdat,moov],{type:'video/mp4'});}
+
+async function fabriquer(){
+  const N=Math.ceil((FIN+3.5)*IPS),morceaux=[];let avcC=null,erreur=null;
+  const enc=new VideoEncoder({output:(ch,meta)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);morceaux.push({d,cle:ch.type==='key'});if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!avcC)avcC=new Uint8Array(meta.decoderConfig.description);},error:e=>{erreur=e;}});
+  enc.configure({codec:'avc1.4d401f',width:W,height:H,bitrate:+(Q.get('debit')||1600000),framerate:IPS,avc:{format:'avc'},latencyMode:'quality'});
+  for(let i=0;i<N&&!erreur;i++){dessiner(i/IPS);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/IPS),duration:Math.round(1e6/IPS)});enc.encode(f,{keyFrame:i%60===0});f.close();
+    if(enc.encodeQueueSize>6)await new Promise(r=>enc.addEventListener('dequeue',r,{once:true}));
+    if(i%150===0){dire('encodage : image '+i+' sur '+N);await new Promise(r=>setTimeout(r,0));}}
+  await enc.flush();enc.close();
+  if(erreur||!avcC){dire('ECHEC : '+(erreur?erreur.message:'pas de description du codec'));return;}
+  const b=mp4(morceaux,avcC,W,H,IPS);dire('envoi : '+morceaux.length+' images, '+b.size+' octets');
+  const r=await fetch('/sauver?nom='+encodeURIComponent(Q.get('nom')||'champion-c0025-neurones.mp4'),{method:'POST',body:b});
+  dire('FINI : '+morceaux.length+' images, '+b.size+' octets, serveur : '+await r.text());}
+
+if(Q.get('encoder'))fabriquer().catch(e=>dire('ECHEC : '+e.message));
+else{dessiner(+(Q.get('t')||95));dire('image a t = '+(Q.get('t')||95)+' s ; fin de course '+FIN+' s ; '+J.length+' decisions');}
+})().catch(e=>{document.getElementById('etat').textContent='ECHEC : '+e.message;window.__etat='ECHEC : '+e.message;});
+</script>

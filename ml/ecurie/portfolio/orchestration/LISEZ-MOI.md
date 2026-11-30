@@ -1,27 +1,43 @@
 # Les orchestrations du 27 et du 28 novembre 2026
 
-Ce dossier garde la trace de huit travaux faits par des équipes d'agents : quatre le 27/11/2026, quatre dans la nuit du 27 au 28/11. Il montre comment le travail a été réparti, ce que les agents ont rendu, ce que leurs relecteurs ont trouvé, et ce qui a encore dû être corrigé après eux.
+Ce dossier garde la trace de vingt-deux travaux faits par des équipes d'agents : quatre le 27/11/2026, quatre dans la nuit du 27 au 28/11, et quatorze le 28/11 : huit entre 7 h 20 et 14 h 47, puis six entre 15 h 02 et 17 h 47. Il montre comment le travail a été réparti, ce que les agents ont rendu, ce que leurs relecteurs ont trouvé, et ce qui a encore dû être corrigé après eux.
 
 Pour chaque travail, un sous-dossier contient deux fichiers :
 
 - `script.js` : le script qui a lancé l'équipe, tel qu'il a tourné. On y lit la consigne exacte donnée à chaque agent.
 - `comptes-rendus.md` : le compte rendu de chaque agent, dans l'ordre où ils ont été lancés, avec son rôle. Ce sont les mots des agents, remis en texte lisible, sans réécriture.
 
-| dossier | le travail | agents | durée | jetons | appels d'outils |
-|---|---|---|---|---|---|
-| `construction/` | construire `ml/evolution`, la sélection naturelle des bots | 10 | 2 h 41 | 2 399 211 | 542 |
-| `journal/` | écrire le journal de bord du portfolio | 16 | 25 min | 2 444 100 | 523 |
-| `images/` | tirer cinq images des données et rendre le journal lisible | 20 | 26 min | 2 463 737 | 547 |
-| `finitions/` | finir `ml/evolution` avant de l'installer sur le Ryzen | 7 | 3 h 18 | 1 993 694 | 568 |
-| *sous-total du 27/11* | | *53* | | *9 300 742* | *2 180* |
-| `traces-du-soir/` | ranger le soir du 27/11 dans le journal, la passation et ce dossier | 4 | 16 min | 782 967 | 260 |
-| `reglage/` | étudier le réglage de la sélection, sans jouer de course | 11 | 2 h 11 | 2 604 327 | 619 |
-| `portage/` | faire des idées de la boucle payante des gènes, fixer Node, mesurer le coffre | 9 | 1 h 26 | 1 819 083 | 542 |
-| `changements-surs/` | faire entrer les changements sûrs de l'étude dans la sélection | 7 | 5 h 03 | 1 986 602 | 597 |
-| *sous-total de la nuit* | | *31* | | *7 192 979* | *2 018* |
-| **total** | | **84** | | **16 493 721** | **4 198** |
+| dossier | le travail | agents | modèle des agents | durée | jetons | appels d'outils |
+|---|---|---|---|---|---|---|
+| `construction/` | construire `ml/evolution`, la sélection naturelle des bots | 10 | Opus | 2 h 41 | 2 399 211 | 542 |
+| `journal/` | écrire le journal de bord du portfolio | 16 | Opus | 25 min | 2 444 100 | 523 |
+| `images/` | tirer cinq images des données et rendre le journal lisible | 20 | Opus | 26 min | 2 463 737 | 547 |
+| `finitions/` | finir `ml/evolution` avant de l'installer sur le Ryzen | 7 | Opus | 3 h 18 | 1 993 694 | 568 |
+| *sous-total du 27/11* | | *53* | | | *9 300 742* | *2 180* |
+| `traces-du-soir/` | ranger le soir du 27/11 dans le journal, la passation et ce dossier | 4 | Opus | 16 min | 782 967 | 260 |
+| `reglage/` | étudier le réglage de la sélection, sans jouer de course | 11 | Opus | 2 h 11 | 2 604 327 | 619 |
+| `portage/` | faire des idées de la boucle payante des gènes, fixer Node, mesurer le coffre | 9 | Opus | 1 h 26 | 1 819 083 | 542 |
+| `changements-surs/` | faire entrer les changements sûrs de l'étude dans la sélection | 7 | Opus | 5 h 03 | 1 986 602 | 597 |
+| *sous-total de la nuit* | | *31* | | | *7 192 979* | *2 018* |
+| `prochaines-idees/` | relever les idées qui restent à essayer sur le banc des gènes | 11 | Opus | 32 min | 2 432 325 | 451 |
+| `traces-du-28/` | ranger la nuit du 27 au 28/11 dans le journal, la passation et ce dossier | 4 | Opus | 17 min | 761 477 | 178 |
+| `contrat-v4/` | écrire le contrat des gènes v4, sans coder | 5 | Opus | 42 min | 1 349 564 | 244 |
+| `code-v4/` | coder les gènes v4 et le banc des gènes v2 | 8 | Opus | 3 h 38 | 2 490 163 | 681 |
+| `lecture-du-banc/` | lire le banc des gènes fini | 3 | Opus | 15 min | 481 454 | 53 |
+| `greffes/` | faire essayer des interrupteurs par la sélection elle-même | 2 | Opus | 1 h 59 | 427 841 | 142 |
+| `sortie-mesure/` | mesurer les décollages au bord des maps à décor | 2 | Opus | 43 min | 503 584 | 101 |
+| `sortie-reecrite/` | réécrire sortieOn après cette mesure | 2 | Opus | 1 h 44 | 495 749 | 165 |
+| *sous-total du 28/11, matin et début d'après-midi* | | *37* | | | *8 942 157* | *2 015* |
+| `traces-apres-midi/` | ranger les huit travaux du matin dans le journal, la passation et ce dossier | 3 | Opus | 20 min | 728 027 | 198 |
+| `avant-le-bord/` | chercher, sans jouer de course, ce que le pilote pourrait faire au sol avant de quitter la route | 10 | 7 Opus, 3 Fable (les concepteurs) | 27 min | 1 744 957 | 213 |
+| `avant-le-bord-mesures/` | mesurer en vraies courses ce que l'étude précédente laissait ouvert | 2 | Opus | 48 min | 549 424 | 121 |
+| `echelle-de-bots/` | étudier, sans jouer de course, des bots de chaque niveau et des experts | 11 | 8 Opus, 3 Fable (les concepteurs) | 19 min | 1 544 657 | 193 |
+| `pieces/` | dire d'où viennent les pièces des joueurs, face au pilote c0025 | 4 | 3 Opus, 1 Fable (le concepteur) | 28 min | 854 686 | 154 |
+| `tri-et-debit/` | tester le tri des courses ; écrire un critère de débit pour le banc | 4 | Opus | 57 min | 762 939 | 229 |
+| *sous-total du 28/11, fin d'après-midi et soir* | | *34* | | | *6 184 690* | *1 108* |
+| **total** | | **155** | | | **31 620 568** | **7 321** |
 
-Les chiffres viennent du bilan que Claude Code écrit à la fin de chaque orchestration (`workflows/<identifiant>.json` : `agentCount`, `durationMs`, `totalTokens`, `totalToolCalls`), relus le 28/11 au matin. Ils redonnent les nombres que la session principale avait en mémoire pour la nuit : 0,78, 2,60, 1,82 et 1,99 million de jetons. Le journal et les images ont tourné pendant que la construction tournait encore ; la nuit, les traces du soir et l'étude du réglage ont démarré à moins de trois minutes d'écart, et l'étude tournait encore quand le portage a commencé. Deux autres orchestrations du 27/11, plus tôt dans l'après-midi (la conception de la sélection naturelle et les enquêtes sur ce qui distingue le bot d'un joueur), ne sont pas rangées ici. Deux autres encore ont démarré le 28/11 au matin et n'étaient pas finies quand ce dossier a été complété (les « prochaines idées », et celle qui a rangé les quatre travaux de la nuit) : elles n'ont pas encore de bilan et ne sont pas rangées ici.
+Les chiffres viennent du bilan que Claude Code écrit à la fin de chaque orchestration (`workflows/<identifiant>.json` : `agentCount`, `durationMs`, `totalTokens`, `totalToolCalls`), relus le 28/11 au matin. Ils redonnent les nombres que la session principale avait en mémoire pour la nuit : 0,78, 2,60, 1,82 et 1,99 million de jetons. Le journal et les images ont tourné pendant que la construction tournait encore ; la nuit, les traces du soir et l'étude du réglage ont démarré à moins de trois minutes d'écart, et l'étude tournait encore quand le portage a commencé. Deux autres orchestrations du 27/11, plus tôt dans l'après-midi (la conception de la sélection naturelle et les enquêtes sur ce qui distingue le bot d'un joueur), ne sont pas rangées ici. Deux autres encore ont démarré le 28/11 au matin et n'étaient pas finies quand ce dossier a été complété (les « prochaines idées », et celle qui a rangé les quatre travaux de la nuit) : elles sont rangées depuis, avec les six travaux suivants du 28/11 (`prochaines-idees/` et `traces-du-28/`). Les huit bilans du 28/11 ont été relus le 28/11 après-midi. Ces huit équipes se chevauchent : les prochaines idées et les traces du 28/11 ont démarré à 4 minutes d'écart ; le code des gènes v4 a tourné de 8 h 39 à 12 h 17, pendant que la lecture du banc, les greffes et la mesure de la sortie démarraient ; les greffes et la mesure de la sortie finissaient quand la réécriture de sortieOn a commencé. L'orchestration qui a rangé ces huit travaux est rangée depuis : c'est `traces-apres-midi/`. Les six bilans de la fin d'après-midi et du soir ont été relus le 28/11 vers 17 h 50. Ces six équipes se chevauchent aussi : les mesures A et C (15 h 53 – 16 h 41) ont tourné pendant toute l'étude de l'échelle de bots (16 h 00 – 16 h 18) et une partie de celle des pièces (16 h 20 – 16 h 47) ; le tri et le débit ont démarré à 16 h 51. Le modèle de chaque agent est écrit dans le bilan (champ `model` de chaque agent) : pour ces six travaux, 7 agents sur 34 ont tourné sur Claude Fable, tous des concepteurs ; ils ont consommé 1 378 487 jetons sur 6 184 690 (22 %). L'orchestration qui range ces six travaux n'a pas encore de bilan : elle n'est pas rangée ici.
 
 ---
 
@@ -35,7 +51,7 @@ Sur ce chantier, Sacha dirige et ne code pas. Le code et les textes sont écrits
 
 **L'orchestration.** C'est le petit programme (le `script.js` de chaque sous-dossier) que la session principale écrit pour lancer une équipe d'agents. Il dit qui travaille en même temps, qui attend qui, et ce que chacun reçoit des autres. Les quatre scripts du 27/11 suivent tous la même idée : un agent écrit, un autre agent relit. Le relecteur reçoit le compte rendu de celui qu'il relit, avec une consigne du genre « ne le crois pas » : il doit rouvrir les fichiers, refaire les mesures, chercher ce qui casse. Selon les travaux, le relecteur corrige lui-même, ou il relève les défauts et un troisième agent les corrige. Un dernier agent, l'intégrateur, assemble souvent le tout et relance tous les tests.
 
-**Pourquoi travailler ainsi.** Le 27/11, Sacha écrit à la session principale : « gère mieux l'abonnement, tu utilises trop Fable par rapport à Opus » (à 14 h 25, heure universelle, dans le relevé daté de ses messages, tenu hors git). D'après les notes de travail de Claude, l'abonnement a un quota par semaine, plus serré pour Fable que pour les autres modèles. Depuis, la session principale garde pour elle la conception et les décisions, et confie les longues tâches à des agents Opus. Une équipe permet aussi de travailler en parallèle : quatre modules écrits en même temps, sept chapitres en même temps. Et la relecture par un agent qui n'a pas écrit le travail trouve des erreurs que l'auteur ne voit plus.
+**Pourquoi travailler ainsi.** Le 27/11, Sacha écrit à la session principale : « gère mieux l'abonnement, tu utilises trop Fable par rapport à Opus » (à 14 h 25, heure universelle, dans le relevé daté de ses messages, tenu hors git). D'après les notes de travail de Claude, l'abonnement a un quota par semaine, plus serré pour Fable que pour les autres modèles. Depuis, la session principale garde pour elle la conception et les décisions, et confie les longues tâches à des agents Opus. Le 28/11 à 13 h 07 (heure de Paris), Sacha écrit qu'elle peut utiliser plus de Fable, seulement là où Fable fait vraiment mieux (sa phrase est citée plus bas, dans « Le 28/11 : ce qui se passe autour des huit équipes »). À partir de l'étude « avant le bord » (15 h 24), les agents **concepteurs**, ceux qui inventent une règle ou une façon de faire, tournent sur Fable ; les lecteurs, les compteurs, les mesureurs, les relecteurs et les rédacteurs restent sur Opus. Les bilans le montrent agent par agent (sections 18, 20 et 21). Une équipe permet aussi de travailler en parallèle : quatre modules écrits en même temps, sept chapitres en même temps. Et la relecture par un agent qui n'a pas écrit le travail trouve des erreurs que l'auteur ne voit plus.
 
 **Le coût.** Il se compte en jetons. Un jeton est un petit morceau de texte, souvent une partie de mot : un modèle lit et écrit en jetons. Le compteur additionne tout ce que les agents ont lu et écrit, y compris les fichiers qu'ils relisent à chaque étape. Ces jetons sont pris sur le quota de l'abonnement de Sacha. Le compteur ne dit pas ce que la session principale a consommé de son côté.
 
@@ -252,6 +268,224 @@ C'est ce que fait le « banc des gènes » (`ml/ecurie/etude/banc-des-genes/LISE
 
 ---
 
+## Le 28/11 : ce qui se passe autour des huit équipes
+
+Les huit travaux du 28/11 suivent un fil : relever les idées qui restent, les écrire en gènes éteints à la naissance (les « gènes v4 »), lire le banc des gènes, faire essayer les meilleures pistes par la sélection elle-même. Les faits, d'après git et les fichiers cités :
+
+- **Le banc des gènes est fini et lu.** Il a fini ses 1 250 courses vers 10 h 45 (dernière ligne de son journal, d'après le rédacteur de la section 13). Le résultat est enregistré à 11 h 02 (commit `46842ee77`) : aucun interrupteur ne change le palier ni la note F au seuil corrigé, mais trois rapprochent sûrement le pilote des joueurs (l'écart E passe de 0,882 à 0,707 avec slalomOn, 0,728 avec bordOn, 0,665 avec les cinq gestes ensemble).
+- **Le Ryzen n'a pas arrêté.** Ses commits d'une heure à l'autre se suivent sur la branche `evolution-ryzen`, de la génération 0 (1 h et 2 h) à la génération 16 (14 h). D'après la session principale, seul l'envoi horaire vers GitHub a échoué de 2 h à 13 h : sa connexion à Internet a coupé. À 13 h 11, l'assistant de Sacha sur le Ryzen a fait la première mise à jour : la fusion de `bots-ecurie` avec les greffes (commit `98db666ae`, « lance le 28/11 13:11 » dans `resume.txt`). Le `resume.txt` envoyé à 14 h dit : génération 17, nouvelle époque `3c3d44e8bd9b` depuis la génération 16, 495 courses à l'heure, champion = le témoin c0025, aucun sacre. La première greffe est née à la génération 17, comme prévu : l'enfant `2e9b5cc4c924`, le champion recopié avec `raccCartes_ville = 0` (`population.json` et `histoire.md` de la branche). « Mutations comptent-elles ? » : trop tôt pour le dire (109 enfants mesurés sur 191 ; tau 0,45, intervalle de 0,00 à 0,77).
+- **Une consigne de Sacha.** À 12 h 07, heure universelle (13 h 07 à Paris), il écrit, tel quel : « tu utilise plus de opus de sonnet haiku que fable on est a 34% contre 22, tu peux utiliser plus de fable si tu as besoin, c'est pas forcer fait le seulement si y'a des tache que fable peut vraiment faire mieu » (conversation de la session principale, tenue hors git ; ce que mesurent les 34 % et les 22 % n'y est pas dit). Les bilans des huit travaux le montrent : leurs 37 agents ont tous tourné sur Claude Opus. Aucun n'a tourné sur Fable. Les huit avaient tous démarré avant ce message (le dernier, la réécriture de sortieOn, à 13 h 03, heure de Paris).
+- **Après les huit équipes**, la session principale a fusionné le lot « gènes v4 » dans `bots-ecurie` à 14 h 59 (commit `77083d123`), puis écrit la vague 1 du banc v2 avant de la jouer (commit `15c7f1cb3`, 15 h 01). Ces deux pas ne sont pas des orchestrations : ils sont racontés à la fin de la section 16.
+
+Les décisions de cap restent celles de Sacha (la sélection naturelle sur le Ryzen). Le choix des idées, des lots, des consignes et des règles de gène est celui de Claude.
+
+---
+
+## 9. Les prochaines idées pour le banc (28/11, 7 h 20 – 7 h 53)
+
+**Le but.** Avant d'écrire de nouveaux gènes, relever dans ce qui est déjà écrit (études, journaux de la boucle payante, code) les changements de structure qui restent à essayer, et dire lesquels le banc peut mesurer. Aucune course. Le résultat est dans `ml/ecurie/etude/prochaines-idees/LISEZ-MOI.md`.
+
+**L'équipe : 11 agents.** Six **lecteurs** en même temps, un par famille de sources (les morts, la ressemblance aux joueurs, le vol et les yeux, les défauts confirmés, la boucle payante, le génome et les réseaux de neurones). Le script dit qu'ils ont rendu 31 candidats. Un **classeur** les fusionne en 12 idées pour la liste courte et 14 pour la liste longue. Trois **relecteurs** les attaquent en même temps : les chiffres à la source, la faisabilité dans le code, la mesure sur le banc. Un **correcteur** reprend le dossier.
+
+**Ce que les relecteurs ont trouvé : 36 défauts** (4 bloquants, 22 sérieux, 10 mineurs). Le plus net : l'idée classée première, freiner au canyon, reposait sur des chiffres mesurés sur l'ancien pilote, et la source la plus récente sur le pilote actuel dit de ne pas chercher le gain au canyon. Le relecteur du code a vu que ce frein ne partirait presque jamais (le jeu change le frein en dérapage dès que le volant dépasse 0,35), et qu'une idée, la loi fidèle, existait déjà dans le code. Le relecteur de la mesure a recalculé le hasard : même quand une idée change toutes les courses, le banc ne voit un effet qu'à partir d'environ 1 palier, à 96 graines. Le correcteur a fait descendre le frein du n° 1 au n° 4, retiré la seconde chance (elle gagne au banc par construction : c'est une décision pour Sacha) et refait toutes les lignes citées d'`ETAPES.md`, décalées de 68.
+
+**Ce que la session principale a fait après.** Elle a enregistré le dossier à 7 h 53 (commit `ddca156d8`), une minute après la fin. Son message ne signale aucune correction de sa part. Les idées retenues sont devenues le contrat de la section 11.
+
+---
+
+## 10. Les traces du 28/11 au matin (7 h 24 – 7 h 42)
+
+**Le but.** Ranger la nuit du 27 au 28/11 : un chapitre du journal de bord, les traces des quatre équipes de la nuit (les sections 5 à 8 ci-dessus), le sommaire, le lexique et la passation.
+
+**L'équipe : 4 agents.** Deux **rédacteurs** en même temps (le chapitre, les traces), un **vérificateur** du chapitre, puis un **raccordeur** pour le sommaire, le lexique, `ETAPES.md` et `PASSATION.md`.
+
+**Ce que le vérificateur a trouvé.** Il a corrigé le chapitre en place. L'erreur de fait la plus nette : le chapitre disait que l'agent de la mesure du coffre s'était arrêté à 10 graines ; il s'est arrêté après 4, et c'est son relecteur qui a joué les 6 de plus. Il a aussi remplacé « son assistant sur le Ryzen » par « l'assistant de Sacha sur le Ryzen », ajouté au résumé du chapitre une phrase d'impasse sans l'adoucir (les 21,61 EUR de la boucle payante n'ont pas acheté un meilleur pilote), et remplacé une comparaison qui n'avait pas de source exacte. Le rédacteur des traces signale un point qu'il n'avait pas le droit de corriger : un fichier déjà rangé nomme une école.
+
+**Ce que la session principale a fait après.** Elle a enregistré le tout à 7 h 42 (commit `44d048fc4`, qui annonce « onze corrections » du vérificateur). Aucune correction de sa part n'est signalée.
+
+---
+
+## 11. Le contrat des gènes v4 (7 h 55 – 8 h 37)
+
+**Le but.** Écrire, avant tout code, le contrat d'un seul lot : quatre idées de la section 9 en gènes éteints à la naissance, des compteurs qui disent combien de fois chaque gène a agi, des courses où la carte est imposée, et un banc des gènes v2 qui s'arrête dès que le résultat est net. Le contrat est `ml/evolution/notes/genes-v4.md`. La consigne donne la décision de la session principale : un seul lot, une seule nouvelle époque.
+
+**L'équipe : 5 agents.** Un **architecte** écrit le contrat sans coder. Trois **relecteurs** l'attaquent en même temps : le pilote « éteint » doit rejouer l'ancien au bit près ; chaque gène doit faire ce qu'il dit dans le code ; le banc et la sélection. Puis l'architecte **reprend** son contrat.
+
+**Ce que les relecteurs ont trouvé : 37 défauts** (1 bloquant, 14 sérieux, 22 mineurs). Le bloquant : le contrat proposait de juger un bras du banc sur son compteur de déclenchements. Or le témoin n'a jamais le gène allumé, son compteur vaut toujours zéro : la différence ne peut pencher que d'un côté, par construction. C'est le même piège qui avait sorti la seconde chance du banc à la section 9. L'architecte dit avoir corrigé les 37, dont un en partie seulement (les noms courts des compteurs).
+
+**Ce que la session principale a fait après.** Le contrat n'a pas été enregistré à part : il est entré dans le commit du lot (section 12). Aucun compte rendu de cette équipe ne dit que la règle de « la sortie préparée » ne se déclencherait jamais : ce sont des courses qui l'ont montré (sections 12 et 15).
+
+---
+
+## 12. Le code des gènes v4 (8 h 39 – 12 h 17)
+
+**Le but.** Coder le contrat dans une copie à part du dépôt, sur la branche `genes-v4`, pendant que le banc des gènes finissait ses courses sur le Xeon. Le détail est dans `ml/evolution/notes/LIVRAISON-GENES-V4.md`.
+
+**L'équipe : 8 agents.** Trois lots en même temps : le lot (a) en deux temps (le génome v:4 et les règles des gènes, puis les compteurs), le lot (b) (les compteurs et la carte imposée du côté des courses), le lot (c) (le banc v2). Puis trois **relecteurs** qui corrigent eux-mêmes, et un **intégrateur**.
+
+**Ce que les relecteurs ont trouvé.**
+
+- **Au bit près : rien.** Le relecteur a rejoué 4 050 vues de quatre vraies courses à l'ancien et au nouveau pilote : toutes les décisions sont égales, et les identifiants des pilotes ne changent pas (c0025, c0101, les 26 génomes du Ryzen).
+- **Un gène qui ne tenait pas sa promesse.** Pour le relecteur « sémantique », la règle « rien » devait voir la même chose deux vues de suite ; dans un cas, une seule suffisait. Corrigé.
+- **Un gène qui ne part jamais.** Le même relecteur a joué des courses gène par gène : la sortie préparée (sortieOn) ne s'est déclenchée dans aucune des cinq. Ce n'est pas une faute de code : c'est la règle du contrat. Il écrit que la décision revient à la session principale.
+- **Le banc.** Avec une seule graine mesurable, un bras pouvait s'arrêter « net » sur une seule course. Corrigé. Le relecteur a vérifié le taux de faux résultats nets sur 1 500 vagues tirées des vraies courses : 4,67 %, pour 4,9 % attendus.
+
+L'intégrateur a retiré un nom de PC du contrat, corrigé un test qui échouait à cause des fins de ligne de Windows (défaut plus ancien que le lot), et relancé tous les tests, lents compris : 24 suites rapides, identité 9/9, `evoluer.test` (78 contrôles, 2 720 secondes), `courses.test` 9/9. Il a fait le commit `7f85efb38` à 12 h 16, sur `genes-v4` seulement. Trois des huit comptes rendus sont en anglais, au moins en partie.
+
+**Ce que la session principale a fait après.** Elle n'a pas fusionné tout de suite. Elle a d'abord fait mesurer pourquoi sortieOn ne partait jamais (section 15).
+
+---
+
+## 13. La lecture du banc des gènes (10 h 47 – 11 h 02)
+
+**Le but.** Le banc venait de finir. Lire ce qu'il dit, sans rejouer de course : bras par bras, le palier, et de quels morceaux est fait l'écart aux joueurs E.
+
+**L'équipe : 3 agents.** Un **analyste** écrit l'outil `composantes.js`, un **relecteur** refait les calculs avec ses propres scripts, un **rédacteur** écrit le résultat dans le LISEZ-MOI de l'étude, le journal et la passation.
+
+**Ce que le relecteur a trouvé.** Aucune erreur de calcul : il retrouve les mêmes paliers et les mêmes E. Il a vérifié que le gain de E ne vient ni de la survie ni du choix des courses. Mais il a refusé ou affaibli des chiffres et des conclusions, et le rédacteur les a laissés de côté : un seuil de comparaisons, « ne font pas mourir plus tôt » (devenu « aucun effet visible sur la survie »), et l'effet d'un interrupteur sur E (devenu « aucun effet sûr »). Le rédacteur a aussi relevé une phrase fausse de l'analyste : avec slalomOn, l'aller du slalom n'est plus le premier morceau de E.
+
+**Ce que la session principale a fait après.** Elle a enregistré le tout à 11 h 02 (commit `46842ee77`). D'après son message, le relecteur a affaibli six phrases. Sa décision : rien n'est allumé à la naissance ; cinq bras passent en vague de confirmation sur des graines neuves.
+
+---
+
+## 14. Les greffes de la sélection (11 h 04 – 13 h 03)
+
+**Le but.** Que la sélection essaie elle-même les interrupteurs que le banc a fait ressortir. À la place de l'immigré (le pilote né au hasard de chaque génération), selon un cycle, elle fait naître une « greffe » : le champion du moment recopié, avec seulement quelques interrupteurs forcés. La note est `ml/evolution/notes/greffes.md`.
+
+**L'équipe : 2 agents.** Un **auteur**, puis un **relecteur** qui doit prouver qu'au bit près rien ne change sans greffe, essayer en vraies courses et corriger sur place.
+
+**Ce que le relecteur a trouvé.** L'auteur disait que les greffes marchaient comme prévu, mais aucune vraie génération n'avait tourné avec des greffes. Le relecteur en a fait tourner. Au troisième essai, après un arrêt en pleine génération puis une relance, le journal avait perdu la ligne qui dit qu'une greffe est née. Corrigé, avec deux contrôles de plus au test (70 au lieu de 68). Il a aussi corrigé une phrase du récit, fausse dans un cas. Sa preuve : sans greffe, trois générations et 56 vraies courses donnent les mêmes populations, les mêmes journaux et les mêmes pilotes qu'avec l'ancien code.
+
+**Ce que la session principale a fait après.** Elle a écrit le cycle des greffes dans `config.json` (cinq ensembles, dont `raccCartes_ville = 0`, parce que les raccourcis voulus tuent en ville) et enregistré le tout à 13 h 05 (commit `5e7f311aa`). C'est ce commit que l'assistant de Sacha sur le Ryzen a installé à 13 h 11, et la première greffe y est née à la génération 17.
+
+---
+
+## 15. La mesure de la sortie préparée (12 h 19 – 13 h 02)
+
+**Le but.** Comprendre pourquoi sortieOn ne part jamais (section 12) : mesurer, sur les maps à décor, ce que le pilote voit et fait aux décollages par le bord. Dans la copie `genes-v4`. L'étude est `ml/ecurie/etude/sortie-preparee/LISEZ-MOI.md`.
+
+**L'équipe : 2 agents.** Un **mesureur** (un pilote de diagnostic, 40 courses à carte imposée), puis un **relecteur** qui refait les calculs par un autre chemin et propose une règle chiffrée.
+
+**Ce que le relecteur a trouvé.** Trois courses étaient comptées deux fois : il reste 180 décollages subis distincts et 24 morts, et non 185 et 27. Une mort était attribuée aux rayons du mauvais décollage, une médiane était fausse (0,26 s et non 0,55 s), et un chiffre du mesureur comptait des vues au lieu de déclenchements. Le fond tient : sur les 24 décollages mortels, les yeux ne voient aucune issue ; le bord est annoncé 0,28 s avant le décollage, pour une main qui met 0,2 s à obéir ; partir en « plane » au bord se serait écrasé dans 57 vols qui se sont posés. Sa recommandation : écrire l'impasse et laisser sortieOn éteint. Le levier est au sol, avant le bord.
+
+**Ce que la session principale a fait après.** **C'est l'impasse du jour.** La sortie préparée par les rayons du bord ne peut rien sauver. La session principale ne suit pourtant pas la recommandation à la lettre : elle fait réécrire sortieOn en « la nitro au décollage sur les maps à décor », le pendant de bordOn. L'étude en donne la raison : sur ces maps, le pilote ne décolle jamais nitro allumée (0 sur 253), quand les joueurs le font environ 63 fois sur 100. Ce que cela fait au palier n'est pas mesuré : seul le banc le dira.
+
+---
+
+## 16. sortieOn réécrit (13 h 03 – 14 h 47)
+
+**Le but.** Appliquer cette décision dans la copie `genes-v4` : la règle, le contrat, les tests, les notes et l'étude, puis un commit.
+
+**L'équipe : 2 agents.** Un **auteur**, puis un agent qui est à la fois **relecteur et intégrateur** : il vérifie l'identité, joue de vraies courses, relance les tests lents et fait le commit.
+
+**Ce que le relecteur a trouvé.** Aucun défaut dans le code, tous dans les textes. Le contrat décrivait encore « la sortie préparée » dans ses mots simples. L'étude ne disait pas que la décision s'écarte de la proposition de son relecteur : il a ajouté pourquoi, et d'où vient le « 0 sur 253 ». La note de livraison disait « un seul commit » et donnait une époque périmée. D'après le message du commit `d30db9519` (14 h 46), éteint, le pilote décide comme avant sur 4 050 vues de vraies courses, et allumé, il a joué 8 vraies courses de 120 secondes sans erreur ; `courses.test` n'a pas été relancé.
+
+**Ce que la session principale a fait après** (commits `77083d123` à 14 h 59 et `15c7f1cb3` à 15 h 01). Elle a fusionné le lot dans `bots-ecurie`, sans conflit avec les greffes. Elle a porté le cycle des greffes à 10 ensembles, dont cinq qui allument des gènes v4, soit un cycle de 11 générations. Elle a corrigé un contrôle périmé du test des greffes (71/71). 24 suites rapides et le test du banc passent sur l'arbre fusionné ; `identite.test`, `evoluer.test` et `courses.test` étaient encore en cours quand cette section a été écrite. Puis elle a écrit la vague 1 du banc v2 et l'a enregistrée **avant** de la jouer : cinq bras (bord, slalom, bord + slalom, suit, fuir vite) contre le témoin c0025, sur des graines neuves. Ainsi, le critère ne peut plus être choisi après avoir vu les résultats. La vague tourne sur le Xeon ; elle n'a encore aucun résultat.
+
+**Ce qui attend, le 28/11 à 15 h** (d'après la session principale) : la deuxième mise à jour du Ryzen, avec le lot v4, n'est pas faite. Elle fait passer les génomes en v:4, sans retour possible : il faudra d'abord copier `etat\` et `champions\`. Trois questions restent à Sacha : le seuil de la seconde chance (`chancePalierMin`, 12 aujourd'hui), la décision D1 (`seuilB` / `seuilC`), et l'emploi des crédits d'API qui restent.
+
+---
+
+## La fin d'après-midi et le soir du 28/11 : ce qui se passe autour des six équipes
+
+Les six travaux suivants ne codent rien dans le pilote. Quatre sont des études : on lit d'abord ce qui est déjà enregistré, on propose, on attaque, et on ne joue des courses que pour trancher une question écrite avant. Les faits, d'après git et les fichiers cités :
+
+- **Les tests longs et l'envoi.** D'après la session principale, les trois tests longs sont passés sur l'arbre fusionné (`identite.test` 9/9, `evoluer.test` en entier, `courses.test` 11/11). Leur sortie n'est gardée dans aucun fichier du dépôt ; la passation du soir les donne passés, sur la même parole. Ce qui se vérifie : la branche `bots-ecurie` est sur GitHub au même commit que la copie de travail (`9cc87f48e`, 17 h 48), lot v4 compris.
+- **Le Ryzen n'a pas reçu le lot v4.** La mise à jour n° 2 a été donnée à Sacha ; elle n'est pas faite. Le `resume.txt` envoyé à 17 h 00 (commit `6fa83427d` de la branche `evolution-ryzen`, lu à 17 h 50) dit : génération 21, toujours l'époque `3c3d44e8bd9b` depuis la génération 16, « lance le 28/11 13:11 », 413 courses à l'heure, champion = le témoin, aucun sacre.
+- **La vague 1 du banc tourne sur le Xeon.** Son `resume.txt` (écrit à 17 h 53, relu vers 18 h) dit : point 3 sur 8 fait, 72 graines jouées ; trois bras se sont arrêtés, « rien de net » (bord + slalom et fuir vite au 2e point, suit au 3e) ; deux jouent encore (bord, slalom). Il ne donne volontairement aucun chiffre tant qu'un bras joue, et ce dossier n'en donne pas non plus.
+- **Le moment important de la journée : Sacha redit le but.** L'étude « avant le bord » lui laisse une question : sur les maps à décor, un bot doit-il mourir comme un joueur, ou moins ? Il répond, tel quel : « bah oui il doit mourir comme un joueur mais il faut aussi des pilote expert qui ne peuvent pas perdre du tout au palier moteur 30 il faut differnt niveau de bot qui permetent un match makin adapté au niveau de chaque joueur » (`ml/ecurie/etude/avant-le-bord/LISEZ-MOI.md` § 9.6 ; le script de l'échelle de bots, lancé à 16 h 00, la cite déjà). Il n'y a donc pas un champion à trouver, mais deux familles : une échelle de bots de chaque niveau, qui conduisent et meurent comme des joueurs, pour un matchmaking ; et des experts qui ne perdent pas au palier moteur 30. Les sections 19 à 22 partent de là.
+- **Les questions laissées à Sacha le soir.** Trois nouvelles, posées par l'étude de l'échelle (§ 9) et le test du tri : ce que veut dire « ne pas perdre du tout » ; des fantômes (des courses enregistrées, rejouées) ou des bots qui conduisent en direct ; faire enregistrer des parties à d'autres joueurs, débutants compris, avec l'enregistreur qui existe déjà dans le jeu. Les trois d'avant restent : la seconde chance, la décision D1, les crédits d'API.
+
+---
+
+## 17. Les traces de l'après-midi du 28/11 (15 h 02 – 15 h 22)
+
+**Le but.** Ranger les huit travaux du matin : les sections 9 à 16 de ce dossier, un chapitre de plus au journal de bord (`2026-11-28_suite.md`) et la passation.
+
+**L'équipe : 3 agents, tous sur Opus.** Deux **rédacteurs** en même temps (ce dossier ; le journal et la passation), puis un **relecteur** qui cherche les erreurs et les détails privés, corrige et fait le commit.
+
+**Ce que le relecteur a trouvé.** Sept défauts. Le plus grave touche la vie privée : l'outil gardait l'empreinte SHA-256 du nom de l'assistant de Sacha sur le Ryzen, et un prénom se retrouve en quelques secondes à partir de son empreinte. Il l'a retirée ; l'outil lit maintenant ce nom dans un fichier local que git ignore (voir « Comment ce dossier est fait »). Il a aussi corrigé une interprétation : le texte lisait « 34 % contre 22 » comme l'usage de l'abonnement par modèle, ce que Sacha ne dit pas ; la phrase est maintenant citée entière. Et une erreur de fond dans le journal : une greffe n'allume pas toujours un seul interrupteur (la première éteint les raccourcis de la ville).
+
+**Ce que la session principale a fait après.** Le relecteur a fait lui-même le commit `332a12a67` (15 h 22). Aucune correction de la session principale n'est signalée.
+
+---
+
+## 18. L'étude « avant le bord » (15 h 24 – 15 h 51)
+
+**Le but.** La mesure de la section 15 avait montré qu'au bord, il est trop tard. Chercher, dans les 40 courses déjà enregistrées, ce que le pilote pourrait faire **au sol, avant le bord**, sans jouer de course. Le résultat est `ml/ecurie/etude/avant-le-bord/LISEZ-MOI.md`.
+
+**L'équipe : 10 agents, dont 3 sur Fable.** Trois **lecteurs** sur Opus (les traces, le code, les joueurs et la ville) ; trois **concepteurs** sur Fable, chacun propose une règle (vitesse, ligne, libre) ; trois **relecteurs** sur Opus (les chiffres, le code, le banc) ; un **rédacteur** sur Opus.
+
+**Ce que disent les lectures.** Toutes les sorties de route se font par le côté, aucune par un trou. Environ 17 morts sur 22 étaient évitables au sens des yeux : la route tenait encore entre 0,6 et 3 s avant. Les joueurs vont plus vite que le pilote, partent nitro allumée environ 5 fois plus souvent, et ne meurent pas plus par minute sur décor (§ 4 de l'étude ; 12 morts de joueurs seulement).
+
+**Les trois règles proposées.** `plafOn` : couper la nitro au-dessus d'une vitesse. `gardeOn` : une garde au bord. `ouvertOn` : en ville, ne sortir exprès de la route que du côté ouvert.
+
+**Ce que les relecteurs ont fait tomber** (§ 6 de l'étude). « Le palier ne compte pas » est faux. Aucun signe trouvé en fouillant ne bat le hasard ; seule la vitesse, nommée d'avance, tient, et on ne sait pas la séparer du palier (p = 0,07). Le p = 0,018 de `ouvertOn` vaut plutôt 0,2, parce qu'au moins six découpages avaient été regardés. La condition de `gardeOn` s'allume presque aussi souvent avant un décollage qui se pose qu'avant une mort. Les trois relecteurs disent la même chose : aucun code avant d'avoir mesuré.
+
+**Ce que la session principale a fait après** (§ 9 de l'étude, commit `6a95e0693` à 15 h 52). Aucun gène écrit. `gardeOn` est abandonné. Deux mesures sont lancées tout de suite (section 19). La question de la mort sur décor est posée à Sacha : c'est elle qui a amené sa réponse.
+
+---
+
+## 19. Les mesures A et C (15 h 53 – 16 h 41)
+
+**Le but.** Trancher en vraies courses ce que l'étude laissait ouvert. Mesure A : rejouer les 40 courses en gardant cette fois le volant, le virage et la vitesse du jeu. Mesure C : 16 courses de ville sur des graines neuves, avec la prédiction écrite **avant** de jouer : « au moins trois fois plus de morts du côté bordé ». Le résultat est le § 11 de la même étude.
+
+**L'équipe : 2 agents, sur Opus.** Un **mesureur** joue 60 courses (les 40 rejouées, 4 courses de preuve sans diagnostic, 16 neuves). Un **relecteur** refait tous les comptes avec son propre code, sans celui du mesureur, puis écrit.
+
+**Ce que le relecteur a trouvé.** La preuve tient, plus fort que le mesureur ne le disait : les 40 courses rejouées sont identiques à celles d'avant, 40 014 vues une par une. Mais une phrase du mesureur tombe : « le signal de vitesse vient du palier » n'est pas montré ; à temps de course égal, c'est le palier qui ne sépare plus. Une formule d'accélération était fausse (sans effet sur la conclusion), et une vitesse citée pour une course aussi. Deux pistes trouvées en fouillant (le pouvoir VITESSE, le balancement de la caisse) ne sont pas prouvées : le hasard en fait autant 4 à 6 fois sur 100.
+
+**Le résultat.** La prédiction de la ville est **réfutée** : 8 morts sur 34 sorties bordées, 5 sur 23 ouvertes. La caisse ne dépasse presque jamais la vitesse sûre du virage (39 vues sur 24 952 ; 1 mort sur 23). Ni le volant, ni le frein possible ne séparent les morts des décollages posés. Le palier monte avec les pièces ramassées, pas avec le temps (lu dans le code du jeu).
+
+**Ce que la session principale a fait après** (§ 9.7, commit `4c266e0f6` à 16 h 42). `ouvertOn` et `plafOn` sont abandonnés à leur tour. **Les trois règles de l'étude sont mortes avant d'avoir été codées**, pour environ une heure de calcul. C'est l'inverse de la sortie préparée (sections 11 à 15), écrite, relue, codée, puis trouvée muette : mesurer d'abord a coûté moins cher.
+
+---
+
+## 20. L'échelle de bots (16 h 00 – 16 h 18)
+
+**Le but.** Répondre au but redit par Sacha : comment fabriquer des bots de chaque niveau, et des experts ? Sans jouer de course. Le résultat est `ml/ecurie/etude/echelle-de-bots/LISEZ-MOI.md`.
+
+**L'équipe : 11 agents, dont 3 sur Fable.** Quatre **lecteurs** sur Opus (les parties des joueurs, le palier, la sélection, ce qui existe déjà) ; trois **concepteurs** sur Fable, un par voie : des niches (une étagère de cases de niveau), un handicap (un bon pilote, ralenti par une molette), une banque de courses triées par palier d'arrivée ; trois **relecteurs** sur Opus (les chiffres, le code, le but) ; un **rédacteur** sur Opus.
+
+**Ce que disent les lectures.** On n'a que 14 parties de 2 joueurs habitués, aucun débutant. Chez eux, une partie faible est une partie qui meurt tôt : à la même minute, tout le monde roule pareil. Le palier du pilote c0025 est borné par la mort, pas par le temps de course. Et il ramasse moitié moins de pièces par minute que les joueurs (227 contre 416).
+
+**Ce que les relecteurs ont fait tomber** (§ 7 de l'étude). Tout niveau au-dessus du palier 21 repose sur deux parties rattrapées par une seconde chance. Un réglage du jeu que le concepteur des niches disait « figé » ne l'est pas. La voie des niches « se réfute elle-même » : elle ne livre rien avant qu'un bouton « niveau » existe, et ce bouton, c'est le handicap. La prédiction du handicap était fausse et a été corrigée avant de jouer (41 à 62 s de survie, au lieu de 60 à 72). Surtout : **aucune des trois voies ne fabrique l'expert du palier 30**, et les trois le disent. Il faudrait 50 à 200 fois moins de morts par minute qu'aujourd'hui, et on ne sait pas si le jeu le permet.
+
+**Ce que la session principale a fait après** (§ 11, commit `fb7c0da18` à 16 h 19). Ne pas toucher à la sélection du Ryzen. Mesurer d'abord d'où viennent les pièces des joueurs (section 21). Faire le bas de l'échelle par le tri des courses (section 22), essayer le handicap ensuite, ne pas construire les niches. Pour les experts, rien n'est promis. Trois questions sont posées à Sacha.
+
+---
+
+## 21. D'où viennent les pièces des joueurs (16 h 20 – 16 h 47)
+
+**Le but.** Le pilote meurt à peu près aussi tôt que les joueurs, mais ramasse moitié moins. Or le palier, ce sont les pièces. Dire d'où vient l'écart, sans jouer de course. Le résultat est `ml/ecurie/etude/echelle-de-bots/pieces/LISEZ-MOI.md`.
+
+**L'équipe : 4 agents, dont 1 sur Fable.** Deux **compteurs** sur Opus (les 14 parties des joueurs ; 20 parties du pilote c0025), découpés par la même fonction ; un **concepteur des leviers** sur Fable ; un **relecteur** sur Opus, qui refait les comptes et écrit.
+
+**Le résultat.** 437 contre 248 pièces par minute, soit 1,76 fois plus chez les joueurs (intervalle de 1,46 à 2,06). L'écart tient à durée égale et à palier égal, et il grandit sans les secondes chances. La recette est la même (environ 80 % de pièces sur la route, 10 % en l'air, 10 % de figures) : le manque est dans le volume.
+
+**Ce que le relecteur a fait tomber.** « Le pilote ramasse comme un joueur par kilomètre » : faux, les kilomètres en vol étaient comptés, et rien ne se ramasse au sol en vol. Par kilomètre roulé au sol, les joueurs prennent 56 pièces, le pilote 41. Le concepteur donnait environ 30 % de l'écart aux raccourcis ; le relecteur le ramène à environ 15 %.
+
+**Ce que la session principale a fait après** (commit `cae540270` à 16 h 49). Aucune règle nouvelle : les gènes qui servent existent déjà. Le banc des gènes recevra un critère de débit (les pièces par minute de survie). La vague 2, après la vague 1, mesurera cinq réglages. Le cycle des greffes reçoit quatre ensembles de plus : 14 ensembles, un cycle de 15 générations, `greffes.test` 71/71.
+
+---
+
+## 22. Le tri des courses et le critère de débit (16 h 51 – 17 h 47)
+
+**Le but.** Deux travaux en parallèle, sur Opus tous les quatre. **Le tri** : une course du pilote qui meurt tôt passe-t-elle pour une partie de joueur ? Si oui, des courses déjà jouées, rangées par palier d'arrivée, feraient le bas de l'échelle sans fabriquer d'autre pilote. La règle est écrite avant de jouer : si le juge (un programme qui apprend à distinguer joueurs et bot) les distingue à 0,75 ou moins, le tri vaut ; à 0,90 ou plus, l'idée est morte. Le résultat est `ml/ecurie/etude/echelle-de-bots/tri/LISEZ-MOI.md`. **Le débit** : écrire dans le banc des gènes le critère demandé par la section 21.
+
+**L'équipe : 4 agents.** Pour le tri, un **mesureur** puis un **relecteur**. Pour le débit, un **auteur** puis un **relecteur**.
+
+**Un agent n'a rien rendu.** Le mesureur du tri a écrit la prédiction, les outils et joué les 40 courses, mais son compte rendu tient en une phrase : « I'm waiting for the courses to finish ». Il n'a donc rien affirmé sur les résultats. **Tous les chiffres du tri sont ceux du relecteur**, refaits avec ses propres scripts.
+
+**Ce que le relecteur du tri a trouvé.** La prédiction a bien été écrite avant (seule la date du disque le montre : le fichier n'a été commité qu'après les résultats, avec l'étude). Les 40 courses rejouées sont identiques à celles du banc, 40 sur 40. Le juge rend 0,904 à temps égal : à la lettre, « l'idée est morte ». Mais **le même juge sépare les deux joueurs entre eux à 0,93** (Sacha au clavier contre Léo au doigt). Selon la règle, un vrai joueur serait « mort » lui aussi. Et le verdict change de case quand on change un peu la fenêtre ou la tranche de paliers. Deux affirmations du mesureur tombent aussi : un fichier de vérification qu'il citait n'existe pas, et deux lots qu'il disait joués sur deux versions du jeu le sont sur la même.
+
+**C'est une impasse de méthode, dite telle quelle.** La session principale déclare le test **nul** : l'instrument ne passe pas son témoin. L'erreur est dans la prédiction, pas dans les courses : son seuil n'avait pas été calibré sur un humain contre un autre humain. C'est à faire désormais avant tout test de ce genre. Ce qui reste établi : le tri ne change pas le pilote (courses mortes tôt contre courses ordinaires : 0,513, le hasard). La ressemblance se gagne donc sur le pilote. Ce qui le trahit à temps égal : il ondule plus, vole moins haut et moins souvent, tient moins la nitro. Pour un vrai juge, il faut d'autres joueurs : c'est demandé à Sacha.
+
+**Ce que le relecteur du débit a trouvé.** Aucun défaut de code, trois dans la notice : la garde de survie à 15 s laissait passer un bras qui ramasse moins en tout (il propose 10 s, chiffré) ; une deuxième empreinte, celle de la note, change aussi ; un écart-type de survie arrondi (« 80 à 95 s » au lieu de 79 à 95). Il a mesuré ce que le critère voit sur les 1 250 courses du banc d'étude : le slalom, qui rapprochait des joueurs sur la note E, coûte environ 28 pièces par minute (z −4,5, 92 graines lues sur 96).
+
+**Ce que la session principale a fait après** (commit `9cc87f48e` à 17 h 48, pour le tri). Le critère de débit est écrit sur une branche à part, `banc-debit`, dans une autre copie du dépôt (commits `b0fed8858` à 17 h 05, puis `b1326cf98` à 17 h 13). Il est **prêt, à fusionner après la vague 1**, comme la décision de la section 21 le prévoyait (« écrit sur une branche à part pendant que la vague 1 tourne, et fusionné après elle »). À l'heure où ces lignes sont écrites, il n'est pas fusionné.
+
+---
+
 ## Ce que cette méthode ne garantit pas
 
 Un compte rendu d'agent n'est pas une preuve. C'est ce que l'agent dit avoir fait. Les exemples de ce dossier :
@@ -275,6 +509,23 @@ Ajouté le 28/11, avec les quatre travaux de la nuit :
 - **La langue n'est toujours pas fixée.** Sept des 31 comptes rendus de la nuit sont en anglais, au moins en partie.
 - **Des tests ne sont toujours pas tous relancés.** `tests/courses.test.js` n'a pas tourné avec le code des changements sûrs, et rien de ce code n'a encore tourné sur le Ryzen.
 
+Ajouté le 28/11 après-midi, avec les huit travaux du 28/11 :
+
+- **Une règle relue par plusieurs agents peut ne jamais servir.** La sortie préparée a été écrite par un architecte, attaquée par trois relecteurs (37 défauts corrigés), codée, puis relue par trois autres. Ce sont de vraies courses qui ont montré qu'elle ne partait jamais, et la mesure qui a suivi en a fait une impasse.
+- **Un classement peut reposer sur le mauvais pilote.** L'idée classée première à la section 9 venait de chiffres mesurés sur l'ancien pilote. C'est le relecteur des chiffres qui l'a vu, en rouvrant les sources.
+- **Un relecteur trouve ce que l'auteur n'a pas essayé.** Le défaut des greffes n'apparaît qu'après un arrêt en pleine génération, en vraies courses : l'auteur n'en avait fait tourner aucune.
+- **Une décision peut s'écarter de la recommandation.** Le relecteur de la mesure proposait de laisser sortieOn éteint ; la session principale l'a réécrit en autre chose. L'étude le dit, avec sa raison, et ce que cela vaut n'est pas mesuré.
+- **La langue n'est toujours pas fixée.** Trois des 37 comptes rendus du 28/11 sont en anglais, au moins en partie, tous dans l'équipe du code des gènes v4.
+- **Des tests tournaient encore.** Sur l'arbre fusionné, `identite.test`, `evoluer.test` et `courses.test` n'avaient pas fini quand ce dossier a été complété, et le lot v4 n'a pas encore tourné sur le Ryzen.
+
+Ajouté le 28/11 au soir, avec les six travaux de la fin d'après-midi et du soir :
+
+- **Un agent peut ne rien rendre.** Le mesureur du tri a fait son travail (la prédiction, les outils, les 40 courses), mais son compte rendu se réduit à « I'm waiting for the courses to finish ». Rien ne l'a relancé. Ce qu'il pensait de ses résultats n'est écrit nulle part ; seul le relecteur, venu après, les a lus et chiffrés. Sans relecteur, ce travail n'aurait laissé aucun résultat contrôlé. C'est le même défaut que l'agent de la mesure du coffre, la nuit : un agent ne sait pas attendre une longue mesure.
+- **Une règle écrite avant de jouer peut être fausse elle-même.** Écrire la prédiction avant les courses empêche de choisir le critère après avoir vu les résultats. Cela ne garantit pas que le seuil a un sens. Celui du tri (0,90) n'avait pas été essayé sur deux humains ; quand le relecteur l'a fait, un vrai joueur tombait du mauvais côté. Le test est déclaré nul.
+- **Mesurer avant de coder a ses limites aussi.** Trois règles sont mortes avant d'être codées (section 19), pour environ une heure de calcul. Mais elles ont été jugées sur 16 à 40 courses, et deux pistes trouvées en fouillant (le pouvoir VITESSE, le balancement) ne sont pas prouvées, et ne sont pas poursuivies : on ne sait pas si elles comptent.
+- **Un modèle plus fort ne remplace pas le relecteur.** Les concepteurs des trois études tournaient sur Fable. Leurs relecteurs, sur Opus, ont quand même fait tomber des chiffres : la fourchette de `plafOn` ne valait pas carte par carte, le p de `ouvertOn` était environ dix fois trop beau, un réglage dit « figé » ne l'était pas, la part des raccourcis était deux fois trop grande. Le bilan ne permet pas de dire si Fable s'est trompé moins souvent qu'Opus ne l'aurait fait : personne n'a fait la même conception sur les deux.
+- **Le but du chantier ne vient pas des agents.** Aucune des trois conceptions de l'échelle de bots ne fabrique l'expert du palier 30 que Sacha demande. Les agents le disent, et la session principale ne promet rien ; mais la question reste entière.
+
 ---
 
 ## Comment ce dossier est fait
@@ -289,4 +540,8 @@ L'outil nettoie tout ce qu'il écrit, parce que le dépôt est public. Le 27/11 
 
 Le 28/11 au matin, l'outil a reçu les quatre travaux de la nuit et il a été relancé sur les huit. Les fichiers des quatre travaux du 27/11 sortent à l'identique (`git diff` vide sur leurs dossiers). Pour les nouveaux seulement, l'outil écrit « Réussi : oui / non » au lieu de « Passe : true / false » pour un test, et remet les accents dans les noms de lots. Sur les quatre travaux de la nuit, il a fait 6 remplacements, tous dans `traces-du-soir/` : 3 noms de PC (des noms d'exemple écrits dans les consignes et les comptes rendus, pas le vrai nom), 2 chemins temporaires et 1 détail familial. Rien dans les trois autres. Une recherche à la main sur les mêmes motifs ne trouve ni clé, ni jeton, ni adresse e-mail, ni nom de PC réel ; l'assistant de Sacha sur le Ryzen n'est nommé dans aucun des nouveaux fichiers.
 
-Ce LISEZ-MOI a été écrit par un agent Opus le 27/11 au soir, à partir de ces comptes rendus, des bilans des orchestrations, des messages de commit et des journaux de l'évolution en cours. Les sections sur la nuit du 27 au 28/11 (de « La nuit du 27 au 28/11 » à « La leçon de méthode de la nuit ») ont été ajoutées par un autre agent Opus le 28/11 au matin, à partir des mêmes sources : les huit bilans, les quatre scripts et les 31 comptes rendus de la nuit, les messages des commits `b1ff8af89` à `2a3bea3c1`, le `resume.txt` de la branche `evolution-ryzen`, et les LISEZ-MOI des études citées.
+Le 28/11 après-midi, l'outil a reçu les huit travaux du 28/11 et il a été relancé sur les seize. Les fichiers des huit travaux déjà rangés sortent à l'identique (`git diff` vide sur leurs dossiers). Sur les huit nouveaux, il a fait 14 remplacements : 8 chemins vers le dossier temporaire de Claude Code (dans `prochaines-idees/`, `traces-du-28/`, `lecture-du-banc/` et `greffes/`) ; 2 noms de PC dans `traces-du-28/`, qui sont des noms d'exemple cités par un compte rendu, pas le vrai nom ; 3 adresses e-mail, dans `code-v4/` et `sortie-reecrite/`, qui sont l'adresse générique « noreply » d'Anthropic des lignes de signature des commits ; et 1 nom propre, celui de l'assistant de Sacha sur le Ryzen, écrit par le vérificateur des traces du 28/11 dans la liste de ce qu'il avait cherché. Pour ce dernier, l'outil a reçu une règle de plus. Le nom n'est écrit nulle part dans le dépôt : l'outil le lit dans un petit fichier local que git ignore, et refuse d'écrire si ce fichier manque. (La première version gardait dans l'outil l'empreinte SHA-256 du nom ; la relecture l'a retirée, parce qu'un prénom se retrouve en quelques secondes à partir de son empreinte, en essayant une liste de prénoms. Relancé ainsi, l'outil redonne les seize dossiers à l'identique.) Une recherche à la main sur les nouveaux dossiers ne trouve ni clé, ni jeton, ni nom de PC réel, ni le nom de l'assistant.
+
+Le 28/11 au soir, l'outil a reçu les six travaux de la fin d'après-midi et du soir, et il a été relancé sur les vingt-deux. Les fichiers des seize travaux déjà rangés sortent à l'identique (`git diff` vide sur leurs dossiers). Deux changements de l'outil ne valent que là où ils servent. Les agents de ces six travaux ont rendu un texte libre, avec ses propres titres : l'outil descend ces titres sous celui de l'agent, et l'en-tête du fichier le dit. Quand une équipe mêle deux modèles, l'en-tête donne le nombre d'agents de chacun, et chaque agent a son modèle écrit à côté de son rôle. Sur les six nouveaux dossiers, l'outil a fait 14 remplacements : 5 chemins vers le dossier temporaire de Claude Code (tous dans `tri-et-debit/`) ; 3 adresses e-mail (2 dans `traces-apres-midi/`, 1 dans `tri-et-debit/`), l'adresse générique « noreply » d'Anthropic des lignes de signature des commits ; 2 noms de PC dans `traces-apres-midi/`, les deux noms d'exemple déjà masqués à la section précédente, recités par un compte rendu ; et 2 fois le nom de l'assistant de Sacha sur le Ryzen, dans `traces-apres-midi/` (la consigne du relecteur lui demandait de chercher ce nom, et son compte rendu dit qu'il ne l'a pas trouvé). Rien dans les quatre études. Une recherche à la main sur les six dossiers ne trouve ni le vrai nom du PC, ni le nom de l'assistant, ni clé, ni jeton. Un joueur y est nommé par son prénom, Léo, comme ailleurs dans le portfolio.
+
+Ce LISEZ-MOI a été écrit par un agent Opus le 27/11 au soir, à partir de ces comptes rendus, des bilans des orchestrations, des messages de commit et des journaux de l'évolution en cours. Les sections sur la nuit du 27 au 28/11 (de « La nuit du 27 au 28/11 » à « La leçon de méthode de la nuit ») ont été ajoutées par un autre agent Opus le 28/11 au matin, à partir des mêmes sources : les huit bilans, les quatre scripts et les 31 comptes rendus de la nuit, les messages des commits `b1ff8af89` à `2a3bea3c1`, le `resume.txt` de la branche `evolution-ryzen`, et les LISEZ-MOI des études citées. Les sections sur le 28/11 (de « Le 28/11 : ce qui se passe autour des huit équipes » à la section 16) ont été ajoutées par un troisième agent Opus le 28/11 après-midi : à partir des huit bilans, des huit scripts et des 37 comptes rendus, des messages des commits `44d048fc4` à `15c7f1cb3`, du `resume.txt`, de `population.json` et de `histoire.md` envoyés par le Ryzen à 14 h, des notes `greffes.md` et `LIVRAISON-GENES-V4.md` et de l'étude de la sortie préparée. Ce que la session principale lui a donné sans source dans le dépôt est marqué « d'après la session principale ». Les sections sur la fin d'après-midi et le soir du 28/11 (de « La fin d'après-midi et le soir du 28/11 » à la section 22) ont été ajoutées par un quatrième agent Opus le 28/11 vers 18 h : à partir des six bilans, des six scripts et des 34 comptes rendus, des messages des commits `332a12a67` à `9cc87f48e` (et `b0fed8858`, `b1326cf98` de la branche `banc-debit`), du `resume.txt` envoyé par le Ryzen à 17 h 00, du `resume.txt` de la vague 1, et des LISEZ-MOI des quatre études. Les trois tests longs passés sur l'arbre fusionné sont marqués « d'après la session principale » : aucun fichier du dépôt ne le dit encore.

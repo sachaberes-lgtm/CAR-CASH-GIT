@@ -1,0 +1,163 @@
+
+six pilotes a main machine — palier 30 (94 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+grotte | 38 | 3 | 35 | 0 | 1956 (1772-2041) | 32 sur 35 | 31 sur 35
+ville | 51 | 22 | 29 | 0 | 2872 (2276-4235) | 16 sur 29 | 5 sur 29
+jade | 36 | 22 | 14 | 0 | 4922 (1891-10897) | 5 sur 14 | 1 sur 14
+canyon | 11 | 0 | 11 | 0 | 2686 (1905-11425) | 6 sur 11 | 3 sur 11
+espace | 33 | 30 | 3 | 0 | 11495 (3733-11495) | 0 sur 3 | 0 sur 3
+nuages | 20 | 18 | 2 | 0 | 7474.5 (7001-7948) | 0 sur 2 | 0 sur 2
+
+six pilotes a main machine — palier 26 (16 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+ville | 14 | 7 | 7 | 0 | 4592 (1878-7769) | 2 sur 7 | 1 sur 7
+canyon | 5 | 0 | 5 | 0 | 3698 (2487-15723) | 2 sur 5 | 1 sur 5
+grotte | 5 | 3 | 2 | 0 | 2082.5 (1621-2544) | 2 sur 2 | 1 sur 2
+espace | 8 | 7 | 1 | 0 | 2457 (2457-2457) | 1 sur 1 | 0 sur 1
+nuages | 6 | 5 | 1 | 0 | 2796 (2796-2796) | 1 sur 1 | 0 sur 1
+jade | 9 | 9 | 0 | 0 | - | 0 sur 0 | 0 sur 0
+
+six pilotes a main machine — palier 22 (94 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+grotte | 48 | 16 | 31 | 1 | 1748 (1645-4865) | 19 sur 31 | 12 sur 31
+ville | 66 | 39 | 27 | 0 | 7210 (4459-8580) | 2 sur 27 | 0 sur 27
+canyon | 20 | 4 | 14 | 2 | 16615.5 (10204-27297) | 2 sur 14 | 1 sur 14
+jade | 45 | 34 | 11 | 0 | 12551 (4828-14493) | 2 sur 11 | 0 sur 11
+espace | 45 | 39 | 5 | 1 | 8477 (8477-9512) | 1 sur 5 | 0 sur 5
+nuages | 42 | 40 | 2 | 0 | 9304 (9236-9372) | 0 sur 2 | 0 sur 2
+
+six pilotes a main machine — palier 16 (16 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+grotte | 11 | 5 | 6 | 0 | 8478 (5795-10104) | 1 sur 6 | 1 sur 6
+ville | 13 | 7 | 5 | 1 | 8024 (6248-8242) | 1 sur 5 | 0 sur 5
+jade | 13 | 11 | 2 | 0 | 12643 (10741-14545) | 0 sur 2 | 0 sur 2
+espace | 11 | 10 | 0 | 1 | - | 0 sur 0 | 0 sur 0
+canyon | 4 | 4 | 0 | 0 | - | 0 sur 0 | 0 sur 0
+nuages | 10 | 9 | 0 | 1 | - | 0 sur 0 | 0 sur 0
+
+machine seul — palier 26 (16 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+ville | 14 | 7 | 7 | 0 | 4592 (1878-7769) | 2 sur 7 | 1 sur 7
+canyon | 5 | 0 | 5 | 0 | 3698 (2487-15723) | 2 sur 5 | 1 sur 5
+grotte | 5 | 3 | 2 | 0 | 2082.5 (1621-2544) | 2 sur 2 | 1 sur 2
+espace | 8 | 7 | 1 | 0 | 2457 (2457-2457) | 1 sur 1 | 0 sur 1
+nuages | 6 | 5 | 1 | 0 | 2796 (2796-2796) | 1 sur 1 | 0 sur 1
+jade | 9 | 9 | 0 | 0 | - | 0 sur 0 | 0 sur 0
+
+c0025 (sa main d origine) — palier 30 (10 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+jade | 4 | 0 | 4 | 0 | 10098 (6816-20225) | 0 sur 4 | 0 sur 4
+ville | 4 | 1 | 3 | 0 | 4594 (1814-6015) | 1 sur 3 | 1 sur 3
+espace | 1 | 0 | 1 | 0 | 5195 (5195-5195) | 0 sur 1 | 0 sur 1
+nuages | 3 | 2 | 1 | 0 | 994 (994-994) | 1 sur 1 | 0 sur 1
+grotte | 1 | 0 | 1 | 0 | 518 (518-518) | 1 sur 1 | 0 sur 1
+
+c0025 (sa main d origine) — palier 26 (7 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+jade | 2 | 0 | 2 | 0 | 12964 (10308-15620) | 0 sur 2 | 0 sur 2
+ville | 2 | 0 | 2 | 0 | 1882 (1617-2147) | 2 sur 2 | 2 sur 2
+nuages | 2 | 0 | 2 | 0 | 4052.5 (1687-6418) | 1 sur 2 | 1 sur 2
+espace | 1 | 0 | 1 | 0 | 7715 (7715-7715) | 0 sur 1 | 0 sur 1
+
+c0025 (sa main d origine) — palier 22 (7 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+ville | 3 | 0 | 3 | 0 | 1494 (1463-2690) | 3 sur 3 | 0 sur 3
+nuages | 2 | 0 | 2 | 0 | 5868.5 (4950-6787) | 0 sur 2 | 0 sur 2
+jade | 1 | 0 | 1 | 0 | 420 (420-420) | 1 sur 1 | 0 sur 1
+espace | 1 | 0 | 1 | 0 | 1680 (1680-1680) | 1 sur 1 | 1 sur 1
+
+c0025 (sa main d origine) — palier 19 (9 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+ville | 3 | 0 | 3 | 0 | 1250 (940-2289) | 3 sur 3 | 1 sur 3
+jade | 2 | 0 | 2 | 0 | 6942.5 (4783-9102) | 0 sur 2 | 0 sur 2
+nuages | 2 | 0 | 2 | 0 | 1719.5 (1503-1936) | 2 sur 2 | 2 sur 2
+espace | 1 | 0 | 1 | 0 | 3669 (3669-3669) | 0 sur 1 | 0 sur 1
+grotte | 1 | 0 | 1 | 0 | 1592 (1592-1592) | 1 sur 1 | 1 sur 1
+
+c0025 (sa main d origine) — palier 16 (11 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+ville | 5 | 0 | 5 | 0 | 1701 (891-4629) | 3 sur 5 | 1 sur 5
+jade | 4 | 0 | 4 | 0 | 1031 (511-2176) | 4 sur 4 | 2 sur 4
+nuages | 3 | 2 | 1 | 0 | 977 (977-977) | 1 sur 1 | 0 sur 1
+grotte | 1 | 0 | 1 | 0 | 2596 (2596-2596) | 1 sur 1 | 0 sur 1
+espace | 1 | 1 | 0 | 0 | - | 0 sur 0 | 0 sur 0
+
+c0025 (sa main d origine) — palier 13 (11 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+ville | 5 | 0 | 5 | 0 | 1743 (986-2475) | 4 sur 5 | 1 sur 5
+jade | 3 | 0 | 3 | 0 | 4206 (1060-7626) | 1 sur 3 | 0 sur 3
+espace | 2 | 1 | 1 | 0 | 4143 (4143-4143) | 0 sur 1 | 0 sur 1
+nuages | 2 | 1 | 1 | 0 | 7426 (7426-7426) | 0 sur 1 | 0 sur 1
+grotte | 1 | 0 | 1 | 0 | 3043 (3043-3043) | 0 sur 1 | 0 sur 1
+
+c0025 (sa main d origine) — palier 11 (11 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+jade | 5 | 1 | 4 | 0 | 4678 (3104-7118) | 1 sur 4 | 0 sur 4
+ville | 5 | 2 | 3 | 0 | 4027 (2873-4885) | 1 sur 3 | 0 sur 3
+grotte | 3 | 1 | 2 | 0 | 1824.5 (802-2847) | 2 sur 2 | 0 sur 2
+nuages | 3 | 2 | 1 | 0 | 1455 (1455-1455) | 1 sur 1 | 0 sur 1
+canyon | 1 | 0 | 1 | 0 | 1211 (1211-1211) | 1 sur 1 | 0 sur 1
+espace | 2 | 2 | 0 | 0 | - | 0 sur 0 | 0 sur 0
+
+c0025 (sa main d origine) — palier 9 (11 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+ville | 5 | 2 | 3 | 0 | 5023 (2717-7356) | 1 sur 3 | 0 sur 3
+jade | 4 | 1 | 3 | 0 | 5047 (4485-8308) | 0 sur 3 | 0 sur 3
+grotte | 2 | 0 | 2 | 0 | 2483 (705-4261) | 1 sur 2 | 0 sur 2
+nuages | 3 | 1 | 2 | 0 | 3259 (859-5659) | 1 sur 2 | 0 sur 2
+canyon | 1 | 0 | 1 | 0 | 983 (983-983) | 1 sur 1 | 0 sur 1
+espace | 1 | 1 | 0 | 0 | - | 0 sur 0 | 0 sur 0
+
+c0025 (sa main d origine) — palier 7 (11 epreuves valides)
+map | visites | traversees en vie | mortes | coupees a 300 s | mort : mediane (1er-3e quart) en m | avant 3 000 m | entre 1 500 et 2 300 m
+ville | 7 | 3 | 4 | 0 | 2989 (1425-5229) | 2 sur 4 | 0 sur 4
+canyon | 2 | 0 | 2 | 0 | 6160 (4881-7439) | 0 sur 2 | 0 sur 2
+jade | 4 | 2 | 2 | 0 | 4156 (503-7809) | 1 sur 2 | 0 sur 2
+grotte | 2 | 0 | 2 | 0 | 2573 (636-4510) | 1 sur 2 | 0 sur 2
+espace | 2 | 1 | 1 | 0 | 8634 (8634-8634) | 0 sur 1 | 0 sur 1
+nuages | 3 | 3 | 0 | 0 | - | 0 sur 0 | 0 sur 0
+
+MORTS NATURELLES DU PILOTE MACHINE (48 parties gardees ; la sortie = le dernier decollage dans les 3 s avant la mort, sinon la mort)
+grotte paliers 11-20 : 4 morts ; sortie mediane 7803.5 m (6189-10252) ; avant 3 000 m : 1 sur 4 ; entre 1 500 et 2 300 m : 0 ; depuis l entree, mediane 26.33 s
+grotte paliers 21-25 : 6 morts ; sortie mediane 8695 m (6775-11852) ; avant 3 000 m : 1 sur 6 ; entre 1 500 et 2 300 m : 0 ; depuis l entree, mediane 22.92 s
+grotte paliers 26-30 : 14 morts ; sortie mediane 4583 m (2033-9936) ; avant 3 000 m : 6 sur 14 ; entre 1 500 et 2 300 m : 5 ; depuis l entree, mediane 8.899999999999999 s
+   grotte graine 6000037 palier 30 cause roche sortie 1818 / 17009 m, 4.32 s apres l entree, accident(s) la : aucun
+   grotte graine 6000111 palier 21 cause roche sortie 8424 / 17447 m, 23.51 s apres l entree, accident(s) la : murmort
+   grotte graine 6000481 palier 30 cause roche sortie 2033 / 15039 m, 4.15 s apres l entree, accident(s) la : aucun
+   grotte graine 6000518 palier 28 cause roche sortie 7819 / 14659 m, 20.14 s apres l entree, accident(s) la : gouffre
+   grotte graine 6000518 palier 29 cause roche sortie 11903 / 14659 m, 32.67 s apres l entree, accident(s) la : couloirG
+   grotte graine 6000740 palier 25 cause air sortie 11852 / 15944 m, 34.36 s apres l entree, accident(s) la : tonneau
+   grotte graine 6000814 palier 28 cause roche sortie 2084 / 14238 m, 4.92 s apres l entree, accident(s) la : aucun
+   grotte graine 6000814 palier 30 cause lave sortie 10890 / 14238 m, 33.5 s apres l entree, accident(s) la : aucun
+   grotte graine 6000888 palier 29 cause roche sortie 3224 / 14761 m, 6.35 s apres l entree, accident(s) la : toboggan
+   grotte graine 6000925 palier 30 cause roche sortie 1712 / 14598 m, 3.78 s apres l entree, accident(s) la : aucun
+   grotte graine 6001036 palier 21 cause roche sortie 6775 / 16442 m, 17.19 s apres l entree, accident(s) la : murmort,sans-nom
+   grotte graine 6001147 palier 21 cause roche sortie 1425 / 15536 m, 2.38 s apres l entree, accident(s) la : aucun
+   grotte graine 6001184 palier 29 cause roche sortie 1735 / 14367 m, 3.99 s apres l entree, accident(s) la : aucun
+   grotte graine 6001184 palier 30 cause roche sortie 11683 / 14367 m, 29.44 s apres l entree, accident(s) la : faille
+   grotte graine 6001258 palier 29 cause roche sortie 5942 / 14442 m, 11.45 s apres l entree, accident(s) la : murmort
+   grotte graine 6001258 palier 29 cause vide sortie 9936 / 14442 m, 31.68 s apres l entree, accident(s) la : sans-nom
+   grotte graine 6001480 palier 29 cause roche sortie 2799 / 14408 m, 5.59 s apres l entree, accident(s) la : colimacon
+   grotte graine 6001480 palier 30 cause roche sortie 8581 / 14408 m, 20.04 s apres l entree, accident(s) la : tonneau,murmort
+   grotte graine 6001554 palier 22 cause eau sortie 8966 / 16018 m, 22.33 s apres l entree, accident(s) la : plongee
+   grotte graine 6001554 palier 23 cause roche sortie 15013 / 16018 m, 41.36 s apres l entree, accident(s) la : faille
+canyon paliers 11-20 : 6 morts ; sortie mediane 9340 m (5587-16125) ; avant 3 000 m : 0 sur 6 ; entre 1 500 et 2 300 m : 0 ; depuis l entree, mediane 39.72 s
+canyon paliers 21-25 : 5 morts ; sortie mediane 13956 m (12993-14772) ; avant 3 000 m : 0 sur 5 ; entre 1 500 et 2 300 m : 0 ; depuis l entree, mediane 35.96 s
+canyon paliers 26-30 : 12 morts ; sortie mediane 11491.5 m (3221-20190) ; avant 3 000 m : 3 sur 12 ; entre 1 500 et 2 300 m : 2 ; depuis l entree, mediane 21.985 s
+   canyon graine 6000222 palier 29 cause paroi sortie 10122 / 43257 m, 18.49 s apres l entree, accident(s) la : sans-nom
+   canyon graine 6000222 palier 30 cause paroi sortie 20048 / 43257 m, 39.77 s apres l entree, accident(s) la : phrase
+   canyon graine 6000592 palier 30 cause paroi sortie 30197 / 41848 m, 74.48 s apres l entree, accident(s) la : sans-nom
+   canyon graine 6000629 palier 30 cause paroi sortie 1896 / 47557 m, 4.01 s apres l entree, accident(s) la : aucun
+   canyon graine 6000703 palier 29 cause paroi sortie 1698 / 46885 m, 3.39 s apres l entree, accident(s) la : aucun
+   canyon graine 6000703 palier 29 cause paroi sortie 2771 / 46885 m, 8.87 s apres l entree, accident(s) la : sans-nom
+   canyon graine 6000962 palier 30 cause paroi sortie 20819 / 47969 m, 39.21 s apres l entree, accident(s) la : sans-nom,raccourci
+   canyon graine 6001036 palier 29 cause paroi sortie 12861 / 47142 m, 25.48 s apres l entree, accident(s) la : sans-nom,sans-nom
+   canyon graine 6001073 palier 23 cause paroi sortie 22740 / 23250 m, 84.45 s apres l entree, accident(s) la : aucun
+   canyon graine 6001221 palier 29 cause paroi sortie 17849 / 49353 m, 32.14 s apres l entree, accident(s) la : sans-nom,raccourci
+   canyon graine 6001221 palier 29 cause paroi sortie 20190 / 49353 m, 41.69 s apres l entree, accident(s) la : sans-nom,raccourci
+   canyon graine 6001295 palier 24 cause paroi sortie 12993 / 36837 m, 35.96 s apres l entree, accident(s) la : gouffre,sans-nom
+   canyon graine 6001406 palier 30 cause paroi sortie 3221 / 40863 m, 6.55 s apres l entree, accident(s) la : sans-nom
+   canyon graine 6001628 palier 21 cause paroi sortie 11103 / 28064 m, 30.77 s apres l entree, accident(s) la : sans-nom
+   canyon graine 6001628 palier 21 cause paroi sortie 14772 / 28064 m, 43.59 s apres l entree, accident(s) la : sans-nom
+   canyon graine 6001665 palier 25 cause canyon sortie 13956 / 42010 m, 31.17 s apres l entree, accident(s) la : sans-nom
+   canyon graine 6001702 palier 30 cause paroi sortie 6480 / 42752 m, 13.22 s apres l entree, accident(s) la : sans-nom

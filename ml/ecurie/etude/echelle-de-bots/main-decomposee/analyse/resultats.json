@@ -1,0 +1,321 @@
+{
+ "date": "2026-11-29T03:17:57.155Z",
+ "provisoire": false,
+ "grainesCompletes": 48,
+ "graines": [
+  6000000,
+  6000037,
+  6000074,
+  6000111,
+  6000148,
+  6000185,
+  6000222,
+  6000259,
+  6000296,
+  6000333,
+  6000370,
+  6000407,
+  6000444,
+  6000481,
+  6000518,
+  6000555,
+  6000592,
+  6000629,
+  6000666,
+  6000703,
+  6000740,
+  6000777,
+  6000814,
+  6000851,
+  6000888,
+  6000925,
+  6000962,
+  6000999,
+  6001036,
+  6001073,
+  6001110,
+  6001147,
+  6001184,
+  6001221,
+  6001258,
+  6001295,
+  6001332,
+  6001369,
+  6001406,
+  6001443,
+  6001480,
+  6001517,
+  6001554,
+  6001591,
+  6001628,
+  6001665,
+  6001702,
+  6001739
+ ],
+ "jouees": {
+  "temoin": 48,
+  "machine": 48,
+  "main-lente": 48,
+  "reaction-0": 48,
+  "reaction-50": 48,
+  "sans-suivi": 48,
+  "sans-coups": 48,
+  "nitro-tenue": 48,
+  "machine-reaction": 48
+ },
+ "tirages": 2000,
+ "pilotes": {
+  "temoin": {
+   "palierMoyen": 6.9,
+   "palierMedian": 6,
+   "survieMediane_s": 100.4,
+   "palier30": 0
+  },
+  "machine": {
+   "palierMoyen": 22.31,
+   "palierMedian": 25,
+   "survieMediane_s": 310.9,
+   "palier30": 17
+  },
+  "main-lente": {
+   "palierMoyen": 4.9,
+   "palierMedian": 5,
+   "survieMediane_s": 83.3,
+   "palier30": 0
+  },
+  "reaction-0": {
+   "palierMoyen": 10.17,
+   "palierMedian": 10,
+   "survieMediane_s": 169.6,
+   "palier30": 0,
+   "contre": "temoin",
+   "diff": {
+    "pal": {
+     "est": 3.27,
+     "ic99": [
+      1.35,
+      5.33
+     ]
+    },
+    "surv": {
+     "est": 69.2,
+     "ic99": [
+      16,
+      121.1
+     ]
+    }
+   },
+   "compte": true,
+   "horsZero": true,
+   "memeCourse": 0,
+   "pari": [
+    3,
+    8
+   ],
+   "pariTenu": true
+  },
+  "reaction-50": {
+   "palierMoyen": 9.69,
+   "palierMedian": 9,
+   "survieMediane_s": 150.1,
+   "palier30": 0,
+   "contre": "temoin",
+   "diff": {
+    "pal": {
+     "est": 2.79,
+     "ic99": [
+      0.56,
+      4.9
+     ]
+    },
+    "surv": {
+     "est": 49.7,
+     "ic99": [
+      -17.9,
+      108.6
+     ]
+    }
+   },
+   "compte": true,
+   "horsZero": true,
+   "memeCourse": 0,
+   "pari": [
+    1,
+    4
+   ],
+   "pariTenu": true
+  },
+  "sans-suivi": {
+   "palierMoyen": 7.46,
+   "palierMedian": 7,
+   "survieMediane_s": 132.1,
+   "palier30": 0,
+   "contre": "temoin",
+   "diff": {
+    "pal": {
+     "est": 0.56,
+     "ic99": [
+      -1.52,
+      2.58
+     ]
+    },
+    "surv": {
+     "est": 31.7,
+     "ic99": [
+      -24.8,
+      85.6
+     ]
+    }
+   },
+   "compte": false,
+   "horsZero": false,
+   "memeCourse": 0,
+   "pari": [
+    -1,
+    2
+   ],
+   "pariTenu": true
+  },
+  "sans-coups": {
+   "palierMoyen": 10.79,
+   "palierMedian": 9,
+   "survieMediane_s": 145.6,
+   "palier30": 0,
+   "contre": "temoin",
+   "diff": {
+    "pal": {
+     "est": 3.9,
+     "ic99": [
+      1.46,
+      6.21
+     ]
+    },
+    "surv": {
+     "est": 45.2,
+     "ic99": [
+      -5.9,
+      99.7
+     ]
+    }
+   },
+   "compte": true,
+   "horsZero": true,
+   "memeCourse": 0,
+   "pari": [
+    0,
+    3
+   ],
+   "pariTenu": false
+  },
+  "nitro-tenue": {
+   "palierMoyen": 6.52,
+   "palierMedian": 6.5,
+   "survieMediane_s": 110.7,
+   "palier30": 0,
+   "contre": "temoin",
+   "diff": {
+    "pal": {
+     "est": -0.38,
+     "ic99": [
+      -1.81,
+      1.1
+     ]
+    },
+    "surv": {
+     "est": 10.3,
+     "ic99": [
+      -35.5,
+      48.5
+     ]
+    }
+   },
+   "compte": false,
+   "horsZero": false,
+   "memeCourse": 0,
+   "pari": [
+    -1,
+    1
+   ],
+   "pariTenu": true
+  },
+  "machine-reaction": {
+   "palierMoyen": 8.88,
+   "palierMedian": 7,
+   "survieMediane_s": 113.8,
+   "palier30": 0,
+   "contre": "machine",
+   "diff": {
+    "pal": {
+     "est": -13.44,
+     "ic99": [
+      -16.94,
+      -9.71
+     ]
+    },
+    "surv": {
+     "est": -197.1,
+     "ic99": [
+      -241.1,
+      -140.4
+     ]
+    }
+   },
+   "compte": true,
+   "horsZero": true,
+   "memeCourse": 0,
+   "pari": [
+    -14,
+    -8
+   ],
+   "pariTenu": true
+  }
+ },
+ "reference": {
+  "pal": {
+   "est": 15.42,
+   "ic99": [
+    11.81,
+    18.75
+   ]
+  },
+  "surv": {
+   "est": 210.5,
+   "ic99": [
+    142.3,
+    257.1
+   ]
+  }
+ },
+ "reaction": {
+  "machineMoinsTemoin": 15.42,
+  "moitie": 7.71,
+  "reaction0MoinsTemoin": 3.27,
+  "machineMoinsMachineReaction": 13.44,
+  "i": false,
+  "ii": true,
+  "phrase": "la réaction compte, sans tout expliquer",
+  "plusGrandReglageSeul": "sans-coups",
+  "sommeDesCinq": 10.14
+ },
+ "doses": {
+  "ordre": [
+   "reaction-0",
+   "reaction-50",
+   "temoin",
+   "main-lente"
+  ],
+  "palierMoyen": [
+   10.17,
+   9.69,
+   6.9,
+   4.9
+  ],
+  "descendAChaqueDose": true,
+  "L": 1300.5,
+  "Lattendu": 1200,
+  "permutations": 20000,
+  "p": 0.00005,
+  "pageAuSeuil1pc": true,
+  "tenu": true
+ }
+}

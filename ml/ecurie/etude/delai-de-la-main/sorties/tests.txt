@@ -1,0 +1,4 @@
+toutes les sorties : Sacha 10/223, temoin 43/445, p (un cote) = 0.0120
+maps fermees (grotte, canyon, ville) : Sacha 5/95, temoin 32/200, p (un cote) = 0.0056
+maps ouvertes : Sacha 5/128, temoin 11/245, p (un cote) = 0.5126
+sorties a plus de 0,35 : Sacha 6/136, temoin 36/306, p (un cote) = 0.0090

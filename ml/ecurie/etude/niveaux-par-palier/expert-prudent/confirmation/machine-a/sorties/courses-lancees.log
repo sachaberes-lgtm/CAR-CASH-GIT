@@ -1,0 +1,33 @@
+2026-11-29T07:08:11.400Z DEPART impose-30 graine 7000688 (confirmation)
+2026-11-29T07:11:43.139Z FIN impose-30 graine 7000688 valide true phase tenue tenu 107.17 cause roche montee 1.73 s calcul 206 s
+2026-11-29T07:11:43.140Z DEPART impose-30 graine 7000731 (confirmation)
+2026-11-29T07:13:13.814Z FIN impose-30 graine 7000731 valide true phase tenue tenu 38.68 cause tour montee 1.08 s calcul 86 s
+2026-11-29T07:13:13.815Z DEPART impose-30 graine 7000774 (confirmation)
+2026-11-29T07:15:09.454Z FIN impose-30 graine 7000774 valide true phase tenue tenu 12.45 cause roche montee 0.93 s calcul 110 s
+2026-11-29T07:15:09.456Z DEPART impose-30 graine 7000817 (confirmation)
+2026-11-29T07:18:17.046Z FIN impose-30 graine 7000817 valide true phase tenue tenu 100.15 cause roche montee 1.59 s calcul 182 s
+2026-11-29T07:18:17.048Z DEPART impose-30 graine 7000860 (confirmation)
+2026-11-29T07:19:55.353Z FIN impose-30 graine 7000860 valide true phase tenue tenu 48.88 cause tour montee 1.62 s calcul 93 s
+2026-11-29T07:19:55.354Z DEPART impose-30 graine 7000903 (confirmation)
+2026-11-29T07:20:27.802Z FIN impose-30 graine 7000903 valide true phase tenue tenu 15.83 cause air montee 1.5 s calcul 27 s
+2026-11-29T07:20:27.803Z DEPART impose-30 graine 7000946 (confirmation)
+2026-11-29T07:21:19.244Z FIN impose-30 graine 7000946 valide true phase tenue tenu 40.14 cause air montee 1.88 s calcul 46 s
+2026-11-29T07:21:19.245Z DEPART impose-30 graine 7000989 (confirmation)
+2026-11-29T07:21:47.183Z FIN impose-30 graine 7000989 valide true phase tenue tenu 13.5 cause air montee 2.66 s calcul 23 s
+2026-11-29T07:21:47.184Z DEPART impose-30 graine 7001032 (confirmation)
+2026-11-29T07:24:13.352Z FIN impose-30 graine 7001032 valide true phase tenue tenu 64.98 cause roche montee 1.23 s calcul 141 s
+2026-11-29T07:24:13.353Z DEPART impose-30 graine 7001075 (confirmation)
+2026-11-29T07:25:29.500Z FIN impose-30 graine 7001075 valide true phase tenue tenu 3.43 cause roche montee 1.64 s calcul 71 s
+2026-11-29T07:25:29.501Z DEPART impose-30 graine 7001118 (confirmation)
+2026-11-29T07:26:29.738Z FIN impose-30 graine 7001118 valide true phase tenue tenu 14.83 cause paroi montee 0.7 s calcul 55 s
+2026-11-29T07:26:29.739Z DEPART impose-30 graine 7001161 (confirmation)
+2026-11-29T07:27:54.963Z FIN impose-30 graine 7001161 valide true phase tenue tenu 63.89 cause tour montee 0.88 s calcul 80 s
+2026-11-29T07:27:54.964Z DEPART impose-30 graine 7001204 (confirmation)
+2026-11-29T07:29:44.547Z FIN impose-30 graine 7001204 valide true phase tenue tenu 1.85 cause roche montee 1.05 s calcul 104 s
+2026-11-29T07:29:44.548Z DEPART impose-30 graine 7001247 (confirmation)
+2026-11-29T07:30:07.652Z FIN impose-30 graine 7001247 valide true phase tenue tenu 5.8 cause tour montee 1.82 s calcul 18 s
+2026-11-29T07:30:07.653Z DEPART impose-30 graine 7001290 (confirmation)
+2026-11-29T07:31:20.748Z FIN impose-30 graine 7001290 valide true phase tenue tenu 42.98 cause air montee 1.42 s calcul 68 s
+2026-11-29T07:31:20.749Z DEPART impose-30 graine 7001333 (confirmation)
+2026-11-29T07:32:00.531Z FIN impose-30 graine 7001333 valide true phase tenue tenu 16.3 cause vide montee 1.5 s calcul 35 s
+2026-11-29T07:32:00.531Z FINI (confirmation) : 16 courses ecrites dans courses.jsonl, dont 16 lancees par cet appel

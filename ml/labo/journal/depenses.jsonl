@@ -112,3 +112,16 @@
 {"date":"2026-11-27T23:08:39.821Z","etape":"C2","generation":15,"cerveau":"c0110","modele":"claude-sonnet-5-5","entree":85807,"sortie":22496,"euros":0.23,"pour":"candidat"}
 {"date":"2026-11-27T23:08:40.038Z","etape":"C2","generation":15,"cerveau":"c0111","modele":"claude-sonnet-5-5","entree":85772,"sortie":22074,"euros":0.23,"pour":"candidat"}
 {"date":"2026-11-27T23:12:21.949Z","etape":"C2","generation":15,"cerveau":"c0112","modele":"claude-sonnet-5-5","entree":85758,"sortie":21199,"euros":0.22,"pour":"candidat"}
+{"date":"2026-11-28T19:10:41.435Z","etape":"experts","generation":null,"cerveau":null,"modele":"claude-fable-5-2","entree":10581846,"sortie":104355,"euros":20.03,"pour":"agent sans ecran : experts-palier-30"}
+{"date":"2026-11-28T19:33:22.595Z","etape":"experts","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":4285640,"sortie":52230,"euros":3.25,"pour":"agent sans ecran : experts-palier-30-relecture"}
+{"date":"2026-11-28T21:03:49.048Z","etape":"handicap","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":4395662,"sortie":69480,"euros":6.34,"pour":"agent sans ecran : handicap-depouillement"}
+{"date":"2026-11-28T21:07:07.805Z","etape":"niveaux","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":7524302,"sortie":86675,"euros":9.23,"pour":"agent sans ecran : niveaux-par-palier"}
+{"date":"2026-11-28T21:24:21.331Z","etape":"niveaux","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":4298108,"sortie":61020,"euros":2.77,"pour":"agent sans ecran : niveaux-par-palier-relecture"}
+{"date":"2026-11-29T00:34:04.381Z","etape":"murs","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":11107372,"sortie":98924,"euros":12.17,"pour":"agent sans ecran : murs-des-maps-fermees"}
+{"date":"2026-11-29T01:44:05.331Z","etape":"murs","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":2012023,"sortie":43893,"euros":1.89,"pour":"agent sans ecran : murs-des-maps-fermees-fin"}
+{"date":"2026-11-29T05:36:36.843Z","etape":"grotte","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":7422105,"sortie":74327,"euros":10.56,"pour":"agent sans ecran : entree-de-la-grotte"}
+{"date":"2026-11-29T05:52:21.040Z","etape":"traces","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":6537758,"sortie":47259,"euros":3.07,"pour":"agent sans ecran : traces-nuit-28-29"}
+{"date":"2026-11-29T20:26:47.386Z","etape":"main","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":7883555,"sortie":83229,"euros":7.13,"pour":"agent sans ecran : delai-de-la-main"}
+{"date":"2026-11-29T23:18:26.338Z","etape":"contre-coups","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":5697522,"sortie":86491,"euros":3.65,"pour":"agent sans ecran : contre-coups"}
+{"date":"2026-11-30T03:02:13.112Z","etape":"figures-et-raccourcis","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":6279848,"sortie":82004,"euros":3.63,"pour":"agent sans ecran : figures-et-raccourcis"}
+{"date":"2026-11-30T12:11:43.201Z","etape":"vols-annonces","generation":null,"cerveau":null,"modele":"claude-opus-5-5","entree":7366768,"sortie":93150,"euros":4.96,"pour":"agent sans ecran : vols-annonces"}

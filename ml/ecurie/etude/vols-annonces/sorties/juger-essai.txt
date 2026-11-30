@@ -1,0 +1,11 @@
+== voltige-3-trace : 6 graines (ESSAI : ne juge rien)
+   contre voltige-3 · payees   pilote 3.47  voltige-3 3.47  difference 0  [0 ; 0]
+   contre voltige-3 · palier   pilote 7.33  voltige-3 7.33  difference 0  [0 ; 0]
+   contre voltige-3 · racc     pilote 0.39  voltige-3 0.39  difference 0  [0 ; 0]
+   contre voltige-3 · mortsVol pilote 0.4  voltige-3 0.4  difference 0  [0 ; 0]
+   contre temoin    · payees   pilote 3.47  temoin 1.68  difference 1.79  [-0.87 ; 4.46]
+   contre temoin    · palier   pilote 7.33  temoin 7.67  difference -0.33  [-6.89 ; 6.22]
+   contre temoin    · racc     pilote 0.39  temoin 0.43  difference -0.04  [-0.69 ; 0.6]
+   contre temoin    · mortsVol pilote 0.4  temoin 0.57  difference -0.18  [-0.41 ; 0.06]
+   sorties voulues de la regle : pilote 1 mortes sur 34 volees (39 figures) ; voltige-3 1 sur 34 (39 figures) ; Fisher un cote p = 0.754
+   VERDICT A (contre voltige-3) : rien de net ; morts : pas montre — VERDICT B (contre le temoin) : rien de net (sur 6 graines : un essai, pas une preuve)

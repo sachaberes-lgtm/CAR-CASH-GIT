@@ -1,0 +1,4 @@
+ESSAI palier 30, map tenue : canyon
+pilote | epreuves (valides) | M1 visites traversees en vie [IC 95 %] | M2 premiers 3 km passes [IC 95 %] | p (M2 > machine) | morts/min apres l horloge | vitesse au sol / vitesse du palier (mediane) | nitro (part des lectures)
+machine | 16 (16) | 0 sur 16 [0,0.19] | 8 sur 16 [0.28,0.72] | - | 4.06 (16 en 3.9 min) | 1.15 | 0.52
+    morts avant 3 000 m sur la premiere route : s = 883, 1178, 1201, 1355, 1425, 1484, 2415, 2462

@@ -1,0 +1,7 @@
+2026-11-28T18:46:57.720Z DEPART palier 30 zone 5 graine 6000082
+2026-11-28T18:49:19.548Z FIN graine 6000082 valide true tenu 3.8 s cause ["roche"] palier final 30 calcul 134 s
+2026-11-28T18:49:19.549Z DEPART palier 30 zone 5 graine 6000123
+2026-11-28T18:49:53.340Z FIN graine 6000123 valide true tenu 5.17 s cause ["paroi"] palier final 30 calcul 27 s
+2026-11-28T18:49:53.342Z DEPART palier 30 zone 5 graine 6000164
+2026-11-28T18:51:52.424Z FIN graine 6000164 valide true tenu 28.7 s cause ["air"] palier final 30 calcul 112 s
+2026-11-28T18:51:52.424Z LOT FINI : palier 30 zone 5 ; lancees (ou relues) 3 ; valides 3

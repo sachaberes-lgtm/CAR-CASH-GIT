@@ -1,0 +1,2125 @@
+{
+ "epreuves": {
+  "six pilotes a main machine|30": {
+   "espace": {
+    "visites": 33,
+    "traversees": 30,
+    "mortes": 3,
+    "coupees": 0,
+    "s": [
+     11495,
+     11495,
+     3733
+    ]
+   },
+   "ville": {
+    "visites": 51,
+    "traversees": 22,
+    "mortes": 29,
+    "coupees": 0,
+    "s": [
+     7297,
+     1946,
+     8254,
+     2742,
+     2872,
+     5719,
+     1822,
+     2872,
+     7262,
+     1379,
+     2872,
+     7252,
+     5080,
+     4077,
+     4235,
+     2742,
+     2872,
+     6762,
+     3762,
+     4141,
+     3999,
+     2742,
+     2872,
+     1199,
+     1218,
+     1682,
+     1946,
+     3431,
+     2276
+    ]
+   },
+   "jade": {
+    "visites": 36,
+    "traversees": 22,
+    "mortes": 14,
+    "coupees": 0,
+    "s": [
+     1278,
+     16822,
+     10897,
+     1891,
+     16247,
+     5542,
+     2791,
+     10376,
+     4302,
+     6467,
+     19918,
+     3935,
+     1243,
+     1278
+    ]
+   },
+   "grotte": {
+    "visites": 38,
+    "traversees": 3,
+    "mortes": 35,
+    "coupees": 0,
+    "s": [
+     1758,
+     1659,
+     1976,
+     1836,
+     2035,
+     1772,
+     2041,
+     2271,
+     1911,
+     1958,
+     1682,
+     2778,
+     8375,
+     1975,
+     1953,
+     1723,
+     1699,
+     1776,
+     2068,
+     1833,
+     2035,
+     1772,
+     1729,
+     2047,
+     1950,
+     1851,
+     1969,
+     2087,
+     3591,
+     1758,
+     1980,
+     1647,
+     1976,
+     1956,
+     6291
+    ]
+   },
+   "canyon": {
+    "visites": 11,
+    "traversees": 0,
+    "mortes": 11,
+    "coupees": 0,
+    "s": [
+     1905,
+     1510,
+     11425,
+     9669,
+     2650,
+     12604,
+     2686,
+     2018,
+     24967,
+     810,
+     6266
+    ]
+   },
+   "nuages": {
+    "visites": 20,
+    "traversees": 18,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     7948,
+     7001
+    ]
+   }
+  },
+  "six pilotes a main machine|26": {
+   "espace": {
+    "visites": 8,
+    "traversees": 7,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     2457
+    ]
+   },
+   "jade": {
+    "visites": 9,
+    "traversees": 9,
+    "mortes": 0,
+    "coupees": 0,
+    "s": []
+   },
+   "ville": {
+    "visites": 14,
+    "traversees": 7,
+    "mortes": 7,
+    "coupees": 0,
+    "s": [
+     5107,
+     3175,
+     7775,
+     4592,
+     7769,
+     1148,
+     1878
+    ]
+   },
+   "canyon": {
+    "visites": 5,
+    "traversees": 0,
+    "mortes": 5,
+    "coupees": 0,
+    "s": [
+     2487,
+     1717,
+     3698,
+     26413,
+     15723
+    ]
+   },
+   "grotte": {
+    "visites": 5,
+    "traversees": 3,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     1621,
+     2544
+    ]
+   },
+   "nuages": {
+    "visites": 6,
+    "traversees": 5,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     2796
+    ]
+   }
+  },
+  "six pilotes a main machine|22": {
+   "espace": {
+    "visites": 45,
+    "traversees": 39,
+    "mortes": 5,
+    "coupees": 1,
+    "s": [
+     8477,
+     13497,
+     9512,
+     2952,
+     8477
+    ]
+   },
+   "nuages": {
+    "visites": 42,
+    "traversees": 40,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     9372,
+     9236
+    ]
+   },
+   "canyon": {
+    "visites": 20,
+    "traversees": 4,
+    "mortes": 14,
+    "coupees": 2,
+    "s": [
+     11465,
+     3434,
+     27297,
+     1585,
+     16436,
+     28301,
+     10204,
+     11860,
+     26425,
+     2517,
+     37203,
+     16795,
+     28411,
+     26473
+    ]
+   },
+   "ville": {
+    "visites": 66,
+    "traversees": 39,
+    "mortes": 27,
+    "coupees": 0,
+    "s": [
+     8538,
+     8554,
+     8580,
+     4459,
+     3565,
+     4722,
+     8714,
+     4459,
+     6773,
+     6120,
+     6449,
+     8302,
+     8653,
+     6181,
+     7210,
+     3712,
+     8654,
+     8407,
+     3340,
+     8609,
+     8574,
+     8588,
+     9107,
+     2514,
+     8538,
+     5015,
+     834
+    ]
+   },
+   "jade": {
+    "visites": 45,
+    "traversees": 34,
+    "mortes": 11,
+    "coupees": 0,
+    "s": [
+     10261,
+     15799,
+     2388,
+     12551,
+     15771,
+     4828,
+     14493,
+     569,
+     6730,
+     13826,
+     13759
+    ]
+   },
+   "grotte": {
+    "visites": 48,
+    "traversees": 16,
+    "mortes": 31,
+    "coupees": 1,
+    "s": [
+     1685,
+     7184,
+     1476,
+     1721,
+     1669,
+     13871,
+     12714,
+     4771,
+     3677,
+     4865,
+     5508,
+     15426,
+     1428,
+     13184,
+     1367,
+     1727,
+     1715,
+     3211,
+     1405,
+     1667,
+     2363,
+     1521,
+     2240,
+     1360,
+     1761,
+     1645,
+     1721,
+     7801,
+     1748,
+     1433,
+     3808
+    ]
+   }
+  },
+  "six pilotes a main machine|16": {
+   "espace": {
+    "visites": 11,
+    "traversees": 10,
+    "mortes": 0,
+    "coupees": 1,
+    "s": []
+   },
+   "canyon": {
+    "visites": 4,
+    "traversees": 4,
+    "mortes": 0,
+    "coupees": 0,
+    "s": []
+   },
+   "nuages": {
+    "visites": 10,
+    "traversees": 9,
+    "mortes": 0,
+    "coupees": 1,
+    "s": []
+   },
+   "jade": {
+    "visites": 13,
+    "traversees": 11,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     14545,
+     10741
+    ]
+   },
+   "ville": {
+    "visites": 13,
+    "traversees": 7,
+    "mortes": 5,
+    "coupees": 1,
+    "s": [
+     8242,
+     8024,
+     6248,
+     2388,
+     9004
+    ]
+   },
+   "grotte": {
+    "visites": 11,
+    "traversees": 5,
+    "mortes": 6,
+    "coupees": 0,
+    "s": [
+     2286,
+     10104,
+     8157,
+     8799,
+     13046,
+     5795
+    ]
+   }
+  },
+  "machine seul|26": {
+   "espace": {
+    "visites": 8,
+    "traversees": 7,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     2457
+    ]
+   },
+   "jade": {
+    "visites": 9,
+    "traversees": 9,
+    "mortes": 0,
+    "coupees": 0,
+    "s": []
+   },
+   "ville": {
+    "visites": 14,
+    "traversees": 7,
+    "mortes": 7,
+    "coupees": 0,
+    "s": [
+     5107,
+     3175,
+     7775,
+     4592,
+     7769,
+     1148,
+     1878
+    ]
+   },
+   "canyon": {
+    "visites": 5,
+    "traversees": 0,
+    "mortes": 5,
+    "coupees": 0,
+    "s": [
+     2487,
+     1717,
+     3698,
+     26413,
+     15723
+    ]
+   },
+   "grotte": {
+    "visites": 5,
+    "traversees": 3,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     1621,
+     2544
+    ]
+   },
+   "nuages": {
+    "visites": 6,
+    "traversees": 5,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     2796
+    ]
+   }
+  },
+  "c0025 (sa main d origine)|30": {
+   "ville": {
+    "visites": 4,
+    "traversees": 1,
+    "mortes": 3,
+    "coupees": 0,
+    "s": [
+     6015,
+     1814,
+     4594
+    ]
+   },
+   "jade": {
+    "visites": 4,
+    "traversees": 0,
+    "mortes": 4,
+    "coupees": 0,
+    "s": [
+     6816,
+     3069,
+     20225,
+     13380
+    ]
+   },
+   "espace": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     5195
+    ]
+   },
+   "nuages": {
+    "visites": 3,
+    "traversees": 2,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     994
+    ]
+   },
+   "grotte": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     518
+    ]
+   }
+  },
+  "c0025 (sa main d origine)|26": {
+   "jade": {
+    "visites": 2,
+    "traversees": 0,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     15620,
+     10308
+    ]
+   },
+   "ville": {
+    "visites": 2,
+    "traversees": 0,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     2147,
+     1617
+    ]
+   },
+   "espace": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     7715
+    ]
+   },
+   "nuages": {
+    "visites": 2,
+    "traversees": 0,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     6418,
+     1687
+    ]
+   }
+  },
+  "c0025 (sa main d origine)|22": {
+   "ville": {
+    "visites": 3,
+    "traversees": 0,
+    "mortes": 3,
+    "coupees": 0,
+    "s": [
+     2690,
+     1463,
+     1494
+    ]
+   },
+   "jade": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     420
+    ]
+   },
+   "espace": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     1680
+    ]
+   },
+   "nuages": {
+    "visites": 2,
+    "traversees": 0,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     4950,
+     6787
+    ]
+   }
+  },
+  "c0025 (sa main d origine)|19": {
+   "ville": {
+    "visites": 3,
+    "traversees": 0,
+    "mortes": 3,
+    "coupees": 0,
+    "s": [
+     940,
+     2289,
+     1250
+    ]
+   },
+   "jade": {
+    "visites": 2,
+    "traversees": 0,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     9102,
+     4783
+    ]
+   },
+   "espace": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     3669
+    ]
+   },
+   "nuages": {
+    "visites": 2,
+    "traversees": 0,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     1503,
+     1936
+    ]
+   },
+   "grotte": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     1592
+    ]
+   }
+  },
+  "c0025 (sa main d origine)|16": {
+   "ville": {
+    "visites": 5,
+    "traversees": 0,
+    "mortes": 5,
+    "coupees": 0,
+    "s": [
+     739,
+     6680,
+     1701,
+     891,
+     4629
+    ]
+   },
+   "jade": {
+    "visites": 4,
+    "traversees": 0,
+    "mortes": 4,
+    "coupees": 0,
+    "s": [
+     511,
+     2176,
+     1551,
+     353
+    ]
+   },
+   "espace": {
+    "visites": 1,
+    "traversees": 1,
+    "mortes": 0,
+    "coupees": 0,
+    "s": []
+   },
+   "nuages": {
+    "visites": 3,
+    "traversees": 2,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     977
+    ]
+   },
+   "grotte": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     2596
+    ]
+   }
+  },
+  "c0025 (sa main d origine)|13": {
+   "ville": {
+    "visites": 5,
+    "traversees": 0,
+    "mortes": 5,
+    "coupees": 0,
+    "s": [
+     6167,
+     2475,
+     986,
+     974,
+     1743
+    ]
+   },
+   "jade": {
+    "visites": 3,
+    "traversees": 0,
+    "mortes": 3,
+    "coupees": 0,
+    "s": [
+     4206,
+     1060,
+     7626
+    ]
+   },
+   "espace": {
+    "visites": 2,
+    "traversees": 1,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     4143
+    ]
+   },
+   "nuages": {
+    "visites": 2,
+    "traversees": 1,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     7426
+    ]
+   },
+   "grotte": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     3043
+    ]
+   }
+  },
+  "c0025 (sa main d origine)|11": {
+   "ville": {
+    "visites": 5,
+    "traversees": 2,
+    "mortes": 3,
+    "coupees": 0,
+    "s": [
+     4885,
+     2873,
+     4027
+    ]
+   },
+   "nuages": {
+    "visites": 3,
+    "traversees": 2,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     1455
+    ]
+   },
+   "grotte": {
+    "visites": 3,
+    "traversees": 1,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     802,
+     2847
+    ]
+   },
+   "jade": {
+    "visites": 5,
+    "traversees": 1,
+    "mortes": 4,
+    "coupees": 0,
+    "s": [
+     3104,
+     594,
+     7118,
+     6252
+    ]
+   },
+   "espace": {
+    "visites": 2,
+    "traversees": 2,
+    "mortes": 0,
+    "coupees": 0,
+    "s": []
+   },
+   "canyon": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     1211
+    ]
+   }
+  },
+  "c0025 (sa main d origine)|9": {
+   "ville": {
+    "visites": 5,
+    "traversees": 2,
+    "mortes": 3,
+    "coupees": 0,
+    "s": [
+     7356,
+     2717,
+     5023
+    ]
+   },
+   "jade": {
+    "visites": 4,
+    "traversees": 1,
+    "mortes": 3,
+    "coupees": 0,
+    "s": [
+     5047,
+     4485,
+     8308
+    ]
+   },
+   "grotte": {
+    "visites": 2,
+    "traversees": 0,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     4261,
+     705
+    ]
+   },
+   "espace": {
+    "visites": 1,
+    "traversees": 1,
+    "mortes": 0,
+    "coupees": 0,
+    "s": []
+   },
+   "canyon": {
+    "visites": 1,
+    "traversees": 0,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     983
+    ]
+   },
+   "nuages": {
+    "visites": 3,
+    "traversees": 1,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     859,
+     5659
+    ]
+   }
+  },
+  "c0025 (sa main d origine)|7": {
+   "ville": {
+    "visites": 7,
+    "traversees": 3,
+    "mortes": 4,
+    "coupees": 0,
+    "s": [
+     4553,
+     1425,
+     5229,
+     961
+    ]
+   },
+   "canyon": {
+    "visites": 2,
+    "traversees": 0,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     7439,
+     4881
+    ]
+   },
+   "jade": {
+    "visites": 4,
+    "traversees": 2,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     503,
+     7809
+    ]
+   },
+   "espace": {
+    "visites": 2,
+    "traversees": 1,
+    "mortes": 1,
+    "coupees": 0,
+    "s": [
+     8634
+    ]
+   },
+   "grotte": {
+    "visites": 2,
+    "traversees": 0,
+    "mortes": 2,
+    "coupees": 0,
+    "s": [
+     636,
+     4510
+    ]
+   },
+   "nuages": {
+    "visites": 3,
+    "traversees": 3,
+    "mortes": 0,
+    "coupees": 0,
+    "s": []
+   }
+  }
+ },
+ "naturel": [
+  {
+   "graine": 6000000,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 19,
+   "r": 5,
+   "L": 9368,
+   "sMort": 1817,
+   "sSortie": 1812,
+   "depuisEntree_s": 5.85,
+   "mods": [
+    "traversee",
+    "plongeon"
+   ]
+  },
+  {
+   "graine": 6000000,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 22,
+   "r": 5,
+   "L": 9368,
+   "sMort": 7982,
+   "sSortie": 7978,
+   "depuisEntree_s": 29.18,
+   "mods": []
+  },
+  {
+   "graine": 6000037,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 13,
+   "r": 3,
+   "L": 8291,
+   "sMort": 5223,
+   "sSortie": 5223,
+   "depuisEntree_s": 20.63,
+   "mods": [
+    "grandsaut"
+   ]
+  },
+  {
+   "graine": 6000037,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 30,
+   "r": 9,
+   "L": 17009,
+   "sMort": 1826,
+   "sSortie": 1818,
+   "depuisEntree_s": 4.32,
+   "mods": []
+  },
+  {
+   "graine": 6000074,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 18,
+   "r": 4,
+   "L": 9509,
+   "sMort": 2702,
+   "sSortie": 2698,
+   "depuisEntree_s": 7.98,
+   "mods": [
+    "grandsaut"
+   ]
+  },
+  {
+   "graine": 6000074,
+   "carte": "espace",
+   "cause": "air",
+   "palier": 27,
+   "r": 6,
+   "L": 11534,
+   "sMort": 3652,
+   "sSortie": 3652,
+   "depuisEntree_s": 10.94,
+   "mods": [
+    "fronde"
+   ]
+  },
+  {
+   "graine": 6000111,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 21,
+   "r": 5,
+   "L": 17447,
+   "sMort": 8431,
+   "sSortie": 8424,
+   "depuisEntree_s": 23.51,
+   "mods": [
+    "murmort"
+   ]
+  },
+  {
+   "graine": 6000111,
+   "carte": "ville",
+   "cause": "air",
+   "palier": 26,
+   "r": 6,
+   "L": 9900,
+   "sMort": 9486,
+   "sSortie": 9486,
+   "depuisEntree_s": 23.93,
+   "mods": []
+  },
+  {
+   "graine": 6000148,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 17,
+   "r": 3,
+   "L": 8551,
+   "sMort": 8143,
+   "sSortie": 8138,
+   "depuisEntree_s": 20.75,
+   "mods": []
+  },
+  {
+   "graine": 6000148,
+   "carte": "jade",
+   "cause": "vide",
+   "palier": 20,
+   "r": 5,
+   "L": 19206,
+   "sMort": 5243,
+   "sSortie": 5243,
+   "depuisEntree_s": 19.43,
+   "mods": [
+    "balcon"
+   ]
+  },
+  {
+   "graine": 6000185,
+   "carte": "ville",
+   "cause": "air",
+   "palier": 26,
+   "r": 5,
+   "L": 8677,
+   "sMort": 1352,
+   "sSortie": 1352,
+   "depuisEntree_s": 7.65,
+   "mods": [
+    "traversee"
+   ]
+  },
+  {
+   "graine": 6000185,
+   "carte": "ville",
+   "cause": "air",
+   "palier": 28,
+   "r": 5,
+   "L": 8677,
+   "sMort": 7705,
+   "sSortie": 7705,
+   "depuisEntree_s": 32.35,
+   "mods": [
+    "plongee"
+   ]
+  },
+  {
+   "graine": 6000222,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 29,
+   "r": 7,
+   "L": 43257,
+   "sMort": 10130,
+   "sSortie": 10122,
+   "depuisEntree_s": 18.49,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6000222,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 30,
+   "r": 7,
+   "L": 43257,
+   "sMort": 20056,
+   "sSortie": 20048,
+   "depuisEntree_s": 39.77,
+   "mods": [
+    "phrase"
+   ]
+  },
+  {
+   "graine": 6000259,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 10,
+   "r": 2,
+   "L": 7812,
+   "sMort": 1512,
+   "sSortie": 1509,
+   "depuisEntree_s": 8.61,
+   "mods": [
+    "crete"
+   ]
+  },
+  {
+   "graine": 6000296,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 5,
+   "r": 1,
+   "L": 7245,
+   "sMort": 1320,
+   "sSortie": 1319,
+   "depuisEntree_s": 4.93,
+   "mods": [
+    "plongee"
+   ]
+  },
+  {
+   "graine": 6000333,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 13,
+   "r": 3,
+   "L": 13789,
+   "sMort": 851,
+   "sSortie": 845,
+   "depuisEntree_s": 2.01,
+   "mods": []
+  },
+  {
+   "graine": 6000333,
+   "carte": "jade",
+   "cause": "vide",
+   "palier": 30,
+   "r": 6,
+   "L": 21664,
+   "sMort": 20725,
+   "sSortie": 20725,
+   "depuisEntree_s": 53.08,
+   "mods": []
+  },
+  {
+   "graine": 6000370,
+   "carte": "espace",
+   "cause": "vide",
+   "palier": 23,
+   "r": 5,
+   "L": 13889,
+   "sMort": 8536,
+   "sSortie": 8536,
+   "depuisEntree_s": 29.85,
+   "mods": [
+    "cascade"
+   ]
+  },
+  {
+   "graine": 6000370,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 24,
+   "r": 6,
+   "L": 9362,
+   "sMort": 8918,
+   "sSortie": 8912,
+   "depuisEntree_s": 13.12,
+   "mods": []
+  },
+  {
+   "graine": 6000407,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 3,
+   "r": 0,
+   "L": 6547,
+   "sMort": 4604,
+   "sSortie": 4601,
+   "depuisEntree_s": 25.13,
+   "mods": []
+  },
+  {
+   "graine": 6000444,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 2,
+   "r": 0,
+   "L": 6625,
+   "sMort": 1641,
+   "sSortie": 1639,
+   "depuisEntree_s": 16.28,
+   "mods": [
+    "plongee"
+   ]
+  },
+  {
+   "graine": 6000481,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 20,
+   "r": 5,
+   "L": 15031,
+   "sMort": 6201,
+   "sSortie": 6189,
+   "depuisEntree_s": 17.5,
+   "mods": [
+    "envers",
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6000481,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 30,
+   "r": 11,
+   "L": 15039,
+   "sMort": 2042,
+   "sSortie": 2033,
+   "depuisEntree_s": 4.15,
+   "mods": []
+  },
+  {
+   "graine": 6000518,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 28,
+   "r": 8,
+   "L": 14659,
+   "sMort": 7819,
+   "sSortie": 7819,
+   "depuisEntree_s": 20.14,
+   "mods": [
+    "gouffre"
+   ]
+  },
+  {
+   "graine": 6000518,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 29,
+   "r": 8,
+   "L": 14659,
+   "sMort": 11910,
+   "sSortie": 11903,
+   "depuisEntree_s": 32.67,
+   "mods": [
+    "couloirG"
+   ]
+  },
+  {
+   "graine": 6000555,
+   "carte": "espace",
+   "cause": "air",
+   "palier": 13,
+   "r": 2,
+   "L": 10478,
+   "sMort": 8853,
+   "sSortie": 8853,
+   "depuisEntree_s": 48.75,
+   "mods": [
+    "plongee"
+   ]
+  },
+  {
+   "graine": 6000555,
+   "carte": "ville",
+   "cause": "air",
+   "palier": 25,
+   "r": 5,
+   "L": 8761,
+   "sMort": 1611,
+   "sSortie": 1611,
+   "depuisEntree_s": 9.27,
+   "mods": [
+    "traversee"
+   ]
+  },
+  {
+   "graine": 6000592,
+   "carte": "jade",
+   "cause": "pic",
+   "palier": 20,
+   "r": 6,
+   "L": 18083,
+   "sMort": 11559,
+   "sSortie": 11556,
+   "depuisEntree_s": 35.47,
+   "mods": [
+    "ile"
+   ]
+  },
+  {
+   "graine": 6000592,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 30,
+   "r": 7,
+   "L": 41848,
+   "sMort": 30196,
+   "sSortie": 30197,
+   "depuisEntree_s": 74.48,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6000629,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 18,
+   "r": 3,
+   "L": 12992,
+   "sMort": 9423,
+   "sSortie": 9418,
+   "depuisEntree_s": 35.16,
+   "mods": [
+    "fente"
+   ]
+  },
+  {
+   "graine": 6000629,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 30,
+   "r": 6,
+   "L": 47557,
+   "sMort": 1903,
+   "sSortie": 1896,
+   "depuisEntree_s": 4.01,
+   "mods": []
+  },
+  {
+   "graine": 6000666,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 7,
+   "r": 1,
+   "L": 7124,
+   "sMort": 2630,
+   "sSortie": 2629,
+   "depuisEntree_s": 15.78,
+   "mods": [
+    "crete"
+   ]
+  },
+  {
+   "graine": 6000703,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 29,
+   "r": 9,
+   "L": 46885,
+   "sMort": 1706,
+   "sSortie": 1698,
+   "depuisEntree_s": 3.39,
+   "mods": []
+  },
+  {
+   "graine": 6000703,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 29,
+   "r": 9,
+   "L": 46885,
+   "sMort": 2778,
+   "sSortie": 2771,
+   "depuisEntree_s": 8.87,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6000740,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 13,
+   "r": 3,
+   "L": 22893,
+   "sMort": 5591,
+   "sSortie": 5587,
+   "depuisEntree_s": 23.3,
+   "mods": [
+    "sans-nom",
+    "raccourci"
+   ]
+  },
+  {
+   "graine": 6000740,
+   "carte": "grotte",
+   "cause": "air",
+   "palier": 25,
+   "r": 4,
+   "L": 15944,
+   "sMort": 11852,
+   "sSortie": 11852,
+   "depuisEntree_s": 34.36,
+   "mods": [
+    "tonneau"
+   ]
+  },
+  {
+   "graine": 6000777,
+   "carte": "nuages",
+   "cause": "vide",
+   "palier": 10,
+   "r": 1,
+   "L": 6757,
+   "sMort": 6470,
+   "sSortie": 6470,
+   "depuisEntree_s": 42.92,
+   "mods": [
+    "nu-arrivee"
+   ]
+  },
+  {
+   "graine": 6000814,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 28,
+   "r": 6,
+   "L": 14238,
+   "sMort": 2093,
+   "sSortie": 2084,
+   "depuisEntree_s": 4.92,
+   "mods": []
+  },
+  {
+   "graine": 6000814,
+   "carte": "grotte",
+   "cause": "lave",
+   "palier": 30,
+   "r": 6,
+   "L": 14238,
+   "sMort": 10892,
+   "sSortie": 10890,
+   "depuisEntree_s": 33.5,
+   "mods": []
+  },
+  {
+   "graine": 6000851,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 14,
+   "r": 2,
+   "L": 22850,
+   "sMort": 9891,
+   "sSortie": 9887,
+   "depuisEntree_s": 40.61,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6000851,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 17,
+   "r": 2,
+   "L": 22850,
+   "sMort": 22152,
+   "sSortie": 22150,
+   "depuisEntree_s": 91.39,
+   "mods": []
+  },
+  {
+   "graine": 6000888,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 29,
+   "r": 10,
+   "L": 14761,
+   "sMort": 3232,
+   "sSortie": 3224,
+   "depuisEntree_s": 6.35,
+   "mods": [
+    "toboggan"
+   ]
+  },
+  {
+   "graine": 6000888,
+   "carte": "espace",
+   "cause": "vide",
+   "palier": 30,
+   "r": 11,
+   "L": 12167,
+   "sMort": 4383,
+   "sSortie": 4383,
+   "depuisEntree_s": 17.51,
+   "mods": [
+    "surbaisse"
+   ]
+  },
+  {
+   "graine": 6000925,
+   "carte": "jade",
+   "cause": "vide",
+   "palier": 29,
+   "r": 5,
+   "L": 20854,
+   "sMort": 15156,
+   "sSortie": 15156,
+   "depuisEntree_s": 39.23,
+   "mods": [
+    "pierres"
+   ]
+  },
+  {
+   "graine": 6000925,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 30,
+   "r": 8,
+   "L": 14598,
+   "sMort": 1718,
+   "sSortie": 1712,
+   "depuisEntree_s": 3.78,
+   "mods": []
+  },
+  {
+   "graine": 6000962,
+   "carte": "nuages",
+   "cause": "vide",
+   "palier": 23,
+   "r": 6,
+   "L": 9682,
+   "sMort": 9329,
+   "sSortie": 9329,
+   "depuisEntree_s": 42.48,
+   "mods": []
+  },
+  {
+   "graine": 6000962,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 30,
+   "r": 8,
+   "L": 47969,
+   "sMort": 20821,
+   "sSortie": 20819,
+   "depuisEntree_s": 39.21,
+   "mods": [
+    "sans-nom",
+    "raccourci"
+   ]
+  },
+  {
+   "graine": 6000999,
+   "carte": "nuages",
+   "cause": "vide",
+   "palier": 10,
+   "r": 2,
+   "L": 7602,
+   "sMort": 7273,
+   "sSortie": 7273,
+   "depuisEntree_s": 41.8,
+   "mods": [
+    "nu-virage-cache"
+   ]
+  },
+  {
+   "graine": 6001036,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 21,
+   "r": 6,
+   "L": 16442,
+   "sMort": 6780,
+   "sSortie": 6775,
+   "depuisEntree_s": 17.19,
+   "mods": [
+    "murmort",
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001036,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 29,
+   "r": 7,
+   "L": 47142,
+   "sMort": 12870,
+   "sSortie": 12861,
+   "depuisEntree_s": 25.48,
+   "mods": [
+    "sans-nom",
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001073,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 18,
+   "r": 3,
+   "L": 23250,
+   "sMort": 8796,
+   "sSortie": 8793,
+   "depuisEntree_s": 38.83,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001073,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 23,
+   "r": 3,
+   "L": 23250,
+   "sMort": 22745,
+   "sSortie": 22740,
+   "depuisEntree_s": 84.45,
+   "mods": []
+  },
+  {
+   "graine": 6001110,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 2,
+   "r": 0,
+   "L": 6631,
+   "sMort": 1589,
+   "sSortie": 1588,
+   "depuisEntree_s": 16.51,
+   "mods": [
+    "portes"
+   ]
+  },
+  {
+   "graine": 6001147,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 21,
+   "r": 5,
+   "L": 15536,
+   "sMort": 1434,
+   "sSortie": 1425,
+   "depuisEntree_s": 2.38,
+   "mods": []
+  },
+  {
+   "graine": 6001147,
+   "carte": "espace",
+   "cause": "air",
+   "palier": 25,
+   "r": 6,
+   "L": 12846,
+   "sMort": 3405,
+   "sSortie": 3405,
+   "depuisEntree_s": 19.05,
+   "mods": [
+    "pique"
+   ]
+  },
+  {
+   "graine": 6001184,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 29,
+   "r": 8,
+   "L": 14367,
+   "sMort": 1739,
+   "sSortie": 1735,
+   "depuisEntree_s": 3.99,
+   "mods": []
+  },
+  {
+   "graine": 6001184,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 30,
+   "r": 8,
+   "L": 14367,
+   "sMort": 11691,
+   "sSortie": 11683,
+   "depuisEntree_s": 29.44,
+   "mods": [
+    "faille"
+   ]
+  },
+  {
+   "graine": 6001221,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 29,
+   "r": 9,
+   "L": 49353,
+   "sMort": 17857,
+   "sSortie": 17849,
+   "depuisEntree_s": 32.14,
+   "mods": [
+    "sans-nom",
+    "raccourci"
+   ]
+  },
+  {
+   "graine": 6001221,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 29,
+   "r": 9,
+   "L": 49353,
+   "sMort": 20194,
+   "sSortie": 20190,
+   "depuisEntree_s": 41.69,
+   "mods": [
+    "sans-nom",
+    "raccourci"
+   ]
+  },
+  {
+   "graine": 6001258,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 29,
+   "r": 8,
+   "L": 14442,
+   "sMort": 5948,
+   "sSortie": 5942,
+   "depuisEntree_s": 11.45,
+   "mods": [
+    "murmort"
+   ]
+  },
+  {
+   "graine": 6001258,
+   "carte": "grotte",
+   "cause": "vide",
+   "palier": 29,
+   "r": 8,
+   "L": 14442,
+   "sMort": 9936,
+   "sSortie": 9936,
+   "depuisEntree_s": 31.68,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001295,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 19,
+   "r": 4,
+   "L": 36837,
+   "sMort": 4187,
+   "sSortie": 4181,
+   "depuisEntree_s": 10.31,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001295,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 24,
+   "r": 4,
+   "L": 36837,
+   "sMort": 12998,
+   "sSortie": 12993,
+   "depuisEntree_s": 35.96,
+   "mods": [
+    "gouffre",
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001332,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 11,
+   "r": 3,
+   "L": 8161,
+   "sMort": 1485,
+   "sSortie": 1482,
+   "depuisEntree_s": 8.88,
+   "mods": [
+    "plongee"
+   ]
+  },
+  {
+   "graine": 6001332,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 23,
+   "r": 7,
+   "L": 10096,
+   "sMort": 2668,
+   "sSortie": 2663,
+   "depuisEntree_s": 7.1,
+   "mods": [
+    "facade"
+   ]
+  },
+  {
+   "graine": 6001369,
+   "carte": "ville",
+   "cause": "vide",
+   "palier": 8,
+   "r": 1,
+   "L": 7090,
+   "sMort": 6692,
+   "sSortie": 6692,
+   "depuisEntree_s": 44.1,
+   "mods": [
+    "rondpoint"
+   ]
+  },
+  {
+   "graine": 6001406,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 16,
+   "r": 3,
+   "L": 14237,
+   "sMort": 10252,
+   "sSortie": 10252,
+   "depuisEntree_s": 43.53,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001406,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 30,
+   "r": 8,
+   "L": 40863,
+   "sMort": 3229,
+   "sSortie": 3221,
+   "depuisEntree_s": 6.55,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001443,
+   "carte": "nuages",
+   "cause": "vide",
+   "palier": 14,
+   "r": 2,
+   "L": 7864,
+   "sMort": 7476,
+   "sSortie": 7476,
+   "depuisEntree_s": 41.49,
+   "mods": [
+    "nu-arrivee"
+   ]
+  },
+  {
+   "graine": 6001443,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 15,
+   "r": 3,
+   "L": 8682,
+   "sMort": 8161,
+   "sSortie": 8157,
+   "depuisEntree_s": 25,
+   "mods": []
+  },
+  {
+   "graine": 6001480,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 29,
+   "r": 6,
+   "L": 14408,
+   "sMort": 2809,
+   "sSortie": 2799,
+   "depuisEntree_s": 5.59,
+   "mods": [
+    "colimacon"
+   ]
+  },
+  {
+   "graine": 6001480,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 30,
+   "r": 6,
+   "L": 14408,
+   "sMort": 8591,
+   "sSortie": 8581,
+   "depuisEntree_s": 20.04,
+   "mods": [
+    "tonneau",
+    "murmort"
+   ]
+  },
+  {
+   "graine": 6001517,
+   "carte": "ville",
+   "cause": "vide",
+   "palier": 10,
+   "r": 2,
+   "L": 7591,
+   "sMort": 2679,
+   "sSortie": 2679,
+   "depuisEntree_s": 16.08,
+   "mods": [
+    "plongee",
+    "grandsaut"
+   ]
+  },
+  {
+   "graine": 6001554,
+   "carte": "grotte",
+   "cause": "eau",
+   "palier": 22,
+   "r": 5,
+   "L": 16018,
+   "sMort": 8972,
+   "sSortie": 8966,
+   "depuisEntree_s": 22.33,
+   "mods": [
+    "plongee"
+   ]
+  },
+  {
+   "graine": 6001554,
+   "carte": "grotte",
+   "cause": "roche",
+   "palier": 23,
+   "r": 5,
+   "L": 16018,
+   "sMort": 15019,
+   "sSortie": 15013,
+   "depuisEntree_s": 41.36,
+   "mods": [
+    "faille"
+   ]
+  },
+  {
+   "graine": 6001591,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 20,
+   "r": 4,
+   "L": 27884,
+   "sMort": 16129,
+   "sSortie": 16125,
+   "depuisEntree_s": 51.45,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001591,
+   "carte": "jade",
+   "cause": "air",
+   "palier": 22,
+   "r": 6,
+   "L": 20920,
+   "sMort": 736,
+   "sSortie": 736,
+   "depuisEntree_s": 8.15,
+   "mods": [
+    "belvedere"
+   ]
+  },
+  {
+   "graine": 6001628,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 21,
+   "r": 4,
+   "L": 28064,
+   "sMort": 11111,
+   "sSortie": 11103,
+   "depuisEntree_s": 30.77,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001628,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 21,
+   "r": 4,
+   "L": 28064,
+   "sMort": 14778,
+   "sSortie": 14772,
+   "depuisEntree_s": 43.59,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001665,
+   "carte": "espace",
+   "cause": "air",
+   "palier": 14,
+   "r": 3,
+   "L": 11459,
+   "sMort": 9224,
+   "sSortie": 9224,
+   "depuisEntree_s": 35.24,
+   "mods": [
+    "plongee"
+   ]
+  },
+  {
+   "graine": 6001665,
+   "carte": "canyon",
+   "cause": "canyon",
+   "palier": 25,
+   "r": 5,
+   "L": 42010,
+   "sMort": 13961,
+   "sSortie": 13956,
+   "depuisEntree_s": 31.17,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001702,
+   "carte": "espace",
+   "cause": "air",
+   "palier": 22,
+   "r": 4,
+   "L": 13776,
+   "sMort": 7680,
+   "sSortie": 7680,
+   "depuisEntree_s": 23.22,
+   "mods": [
+    "rentree"
+   ]
+  },
+  {
+   "graine": 6001702,
+   "carte": "canyon",
+   "cause": "paroi",
+   "palier": 30,
+   "r": 7,
+   "L": 42752,
+   "sMort": 6487,
+   "sSortie": 6480,
+   "depuisEntree_s": 13.22,
+   "mods": [
+    "sans-nom"
+   ]
+  },
+  {
+   "graine": 6001739,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 11,
+   "r": 3,
+   "L": 7599,
+   "sMort": 5275,
+   "sSortie": 5271,
+   "depuisEntree_s": 19.3,
+   "mods": [
+    "spirale"
+   ]
+  },
+  {
+   "graine": 6001739,
+   "carte": "ville",
+   "cause": "tour",
+   "palier": 20,
+   "r": 7,
+   "L": 9566,
+   "sMort": 1054,
+   "sSortie": 1043,
+   "depuisEntree_s": 1.65,
+   "mods": [
+    "plongeon"
+   ]
+  }
+ ]
+}

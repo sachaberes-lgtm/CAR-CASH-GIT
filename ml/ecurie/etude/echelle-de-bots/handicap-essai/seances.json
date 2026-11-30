@@ -1,0 +1,45 @@
+{
+ "format": "handicap-seances-1",
+ "mode_d_emploi": [
+  "La table des SEANCES des joueurs, lue par juge-calibre.js. Rien dans un export du jeu ne dit qui a joue, ni quand une seance commence : c'est ecrit ici, a la main.",
+  "Une seance = des parties jouees d'affilee par un joueur, sur un appareil. Le juge compare une seance a une autre, jamais deux moities d'une meme seance.",
+  "Source des lignes d'aujourd'hui : ml/bot/etalon/LISEZ-MOI.md (qui a joue chaque fichier) et l'heure de debut de chaque partie (champ debut, en temps universel, Z).",
+  "AJOUTER UN EXPORT (les 4 fichiers attendus le 28/11 : 2 seances de 3 parties pour Sacha, 2 pour Leo) :",
+  "  1. deposer le fichier dans ml/bot/etalon/ (et l'inscrire dans ml/bot/etalon/LISEZ-MOI.md et JOUEURS de ml/bot/etalon.js, comme le demande ce LISEZ-MOI : ce n'est pas a faire depuis ce dossier pendant une vague, voir plus bas) ;",
+  "  2. ajouter sa ligne dans « fichiers » : son nom -> {joueur, appareil} (appareil : clavier ou doigt) ;",
+  "  3. ajouter une ligne dans « seances » : {id, joueur, appareil, fichiers:[le nom]} ; si le fichier ne contient QUE cette seance, ne rien mettre d'autre : debut et fin sont pris dans ses parties ;",
+  "     si le fichier contient aussi des parties d'avant (un export reprend les 8 dernieres parties de l'appareil), donner debut et fin (ISO, Z) qui n'entourent que la seance ;",
+  "  4. lancer : node ml/ecurie/etude/echelle-de-bots/handicap-essai/juge-calibre.js --seances : chaque partie doit tomber dans UNE seance, et le joueur ecrit doit avoir la main que l'enregistreur a vue (colonne doigt) ; sinon le juge refuse.",
+  "Une partie presente dans deux exports n'est comptee qu'une fois (partiesJoueurs de ml/bot/mesures.js) : c'est son heure de debut qui la range, pas le fichier.",
+  "Une partie rattrapee par une seconde chance (deux morceaux recolles) est rangee a l'heure de son premier morceau.",
+  "Piege : pendant une vague du banc, ne rien changer dans ml/bot/ (la vague compare le code a son plan) ; deposer un export dans ml/bot/etalon/ change un fichier de ml/bot : attendre la fin de la vague, ou le deposer d'abord ailleurs et donner son dossier a juge-calibre.js par --etalon <dossier>."
+ ],
+ "fichiers": {
+  "cashcar-parties-2026-11-23-1950.json": {"joueur": "Sacha", "appareil": "clavier"},
+  "cashcar-parties-2026-11-23-2020.json": {"joueur": "Sacha", "appareil": "clavier"},
+  "cashcar-parties-2026-11-24-1213.json": {"joueur": "Sacha", "appareil": "clavier"},
+  "cashcar-parties-2026-11-24-11-05.json": {"joueur": "Leo", "appareil": "doigt"},
+  "cashcar-parties-2026-11-28-1715.json": {"joueur": "Sacha", "appareil": "clavier"},
+  "cashcar-parties-2026-11-28-1731.json": {"joueur": "Sacha", "appareil": "clavier"}
+ },
+ "seances": [
+  {"id": "sacha-2026-11-23-soir-1", "joueur": "Sacha", "appareil": "clavier", "fichiers": ["cashcar-parties-2026-11-23-1950.json"],
+   "debut": "2026-11-23T19:20:00Z", "fin": "2026-11-23T19:59:59Z",
+   "note": "7 morceaux de 19:29 a 19:47 ; la reprise par seconde chance de 19:42 est recollee a 19:33 : 5 parties ; version 60aa15e"},
+  {"id": "sacha-2026-11-23-soir-2", "joueur": "Sacha", "appareil": "clavier", "fichiers": ["cashcar-parties-2026-11-23-2020.json", "cashcar-parties-2026-11-24-1213.json"],
+   "debut": "2026-11-23T20:10:00Z", "fin": "2026-11-23T20:30:00Z",
+   "note": "3 parties de 20:15 a 20:19 (presentes aussi, en double, dans l'export du 24/11 a 12:13) ; version 60aa15e ; 28 min apres la seance 1, le meme soir : est-ce une autre seance ? c'est un autre export, on la compte a part"},
+  {"id": "sacha-2026-11-24-midi", "joueur": "Sacha", "appareil": "clavier", "fichiers": ["cashcar-parties-2026-11-24-1213.json"],
+   "debut": "2026-11-24T12:00:00Z", "fin": "2026-11-24T12:30:00Z",
+   "note": "3 morceaux de 12:05 a 12:10 ; 12:10 est la reprise par seconde chance de 12:06 : 2 parties ; version ccdca9b (une autre version que les deux seances du 23/11)"},
+  {"id": "leo-2026-11-24-matin", "joueur": "Leo", "appareil": "doigt", "fichiers": ["cashcar-parties-2026-11-24-11-05.json"],
+   "debut": "2026-11-24T10:40:00Z", "fin": "2026-11-24T11:10:00Z",
+   "note": "5 parties de 10:44 a 11:00, celle de 10:44 a l'auto-ecole (ecartee) : 4 parties ; version ccdca9b ; navigateur du telephone"},
+  {"id": "sacha-2026-11-28-seance-1", "joueur": "Sacha", "appareil": "clavier", "fichiers": ["cashcar-parties-2026-11-28-1715.json"],
+   "debut": "2026-11-28T17:00:00Z", "fin": "2026-11-28T17:19:00Z",
+   "note": "ajoutee par le relecteur (28/11 soir) : 3 parties de 17:05 a 17:15, version cd1b479 ; le fichier est dans ../parties-28-11 (pas dans ml/bot/etalon pendant la vague) ; Sacha : « c'est moi qui ai fait les 6 partie »"},
+  {"id": "sacha-2026-11-28-seance-2", "joueur": "Sacha", "appareil": "clavier", "fichiers": ["cashcar-parties-2026-11-28-1731.json"],
+   "debut": "2026-11-28T17:20:00Z", "fin": "2026-11-28T17:35:00Z",
+   "note": "ajoutee par le relecteur : 3 parties de 17:21 a 17:31, version cd1b479 ; 6,5 min apres la fin de la seance 1 : c'est un autre export, comptee a part comme Sacha l'a annonce (deux seances de 3)"}
+ ]
+}

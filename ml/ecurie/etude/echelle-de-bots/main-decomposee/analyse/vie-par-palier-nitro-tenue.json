@@ -1,0 +1,192 @@
+{
+ "nom": "nitro-tenue",
+ "dossier": "ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/nitro-tenue",
+ "courses": 48,
+ "minutes": 97,
+ "morts": 50,
+ "palierFinDifferentDuRecalcul": 0,
+ "tranches": [
+  {
+   "tranche": "1-3",
+   "minutes": 38.06,
+   "morts": 3,
+   "coursesAuPlus": 48,
+   "morts_par_min": 0.08,
+   "bas": 0.02,
+   "haut": 0.23,
+   "vieMoyenne_s": 761.17
+  },
+  {
+   "tranche": "4-6",
+   "minutes": 37.21,
+   "morts": 21,
+   "coursesAuPlus": 45,
+   "morts_par_min": 0.56,
+   "bas": 0.35,
+   "haut": 0.86,
+   "vieMoyenne_s": 106.31
+  },
+  {
+   "tranche": "7-9",
+   "minutes": 15.74,
+   "morts": 17,
+   "coursesAuPlus": 24,
+   "morts_par_min": 1.08,
+   "bas": 0.63,
+   "haut": 1.73,
+   "vieMoyenne_s": 55.54
+  },
+  {
+   "tranche": "10-12",
+   "minutes": 4.87,
+   "morts": 7,
+   "coursesAuPlus": 7,
+   "morts_par_min": 1.44,
+   "bas": 0.58,
+   "haut": 2.96,
+   "vieMoyenne_s": 41.72
+  },
+  {
+   "tranche": "13-15",
+   "minutes": 1.13,
+   "morts": 2,
+   "coursesAuPlus": 1,
+   "morts_par_min": 1.78,
+   "bas": 0.2,
+   "haut": 6.42,
+   "vieMoyenne_s": 33.76
+  },
+  {
+   "tranche": "16-20",
+   "minutes": 0,
+   "morts": 0,
+   "coursesAuPlus": 0,
+   "morts_par_min": null,
+   "bas": null,
+   "haut": null,
+   "vieMoyenne_s": null
+  },
+  {
+   "tranche": "21-25",
+   "minutes": 0,
+   "morts": 0,
+   "coursesAuPlus": 0,
+   "morts_par_min": null,
+   "bas": null,
+   "haut": null,
+   "vieMoyenne_s": null
+  },
+  {
+   "tranche": "26-29",
+   "minutes": 0,
+   "morts": 0,
+   "coursesAuPlus": 0,
+   "morts_par_min": null,
+   "bas": null,
+   "haut": null,
+   "vieMoyenne_s": null
+  },
+  {
+   "tranche": "30",
+   "minutes": 0,
+   "morts": 0,
+   "coursesAuPlus": 0,
+   "morts_par_min": null,
+   "bas": null,
+   "haut": null,
+   "vieMoyenne_s": null
+  }
+ ],
+ "parPalier": [
+  {
+   "palier": 1,
+   "secondes": 584.71,
+   "morts": 0,
+   "courses": 48
+  },
+  {
+   "palier": 2,
+   "secondes": 566.71,
+   "morts": 2,
+   "courses": 48
+  },
+  {
+   "palier": 3,
+   "secondes": 1132.08,
+   "morts": 1,
+   "courses": 46
+  },
+  {
+   "palier": 4,
+   "secondes": 1053.15,
+   "morts": 11,
+   "courses": 45
+  },
+  {
+   "palier": 5,
+   "secondes": 604.33,
+   "morts": 6,
+   "courses": 34
+  },
+  {
+   "palier": 6,
+   "secondes": 575.1,
+   "morts": 4,
+   "courses": 28
+  },
+  {
+   "palier": 7,
+   "secondes": 570.8,
+   "morts": 12,
+   "courses": 24
+  },
+  {
+   "palier": 8,
+   "secondes": 173.39,
+   "morts": 2,
+   "courses": 12
+  },
+  {
+   "palier": 9,
+   "secondes": 199.96,
+   "morts": 3,
+   "courses": 10
+  },
+  {
+   "palier": 10,
+   "secondes": 147.59,
+   "morts": 1,
+   "courses": 7
+  },
+  {
+   "palier": 11,
+   "secondes": 131.37,
+   "morts": 4,
+   "courses": 6
+  },
+  {
+   "palier": 12,
+   "secondes": 13.08,
+   "morts": 2,
+   "courses": 2
+  },
+  {
+   "palier": 13,
+   "secondes": 19.45,
+   "morts": 0,
+   "courses": 1
+  },
+  {
+   "palier": 14,
+   "secondes": 45.67,
+   "morts": 1,
+   "courses": 1
+  },
+  {
+   "palier": 15,
+   "secondes": 2.39,
+   "morts": 1,
+   "courses": 1
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "naturel": {
+  "courses": 48,
+  "minutes": 224.95,
+  "morts": 86
+ },
+ "paliers": [
+  {
+   "palier": 16,
+   "epreuves": 16,
+   "mortsEpreuve": 13,
+   "minutesEpreuve": 43.05,
+   "parMinEpreuve": 0.3,
+   "ic95Epreuve": [
+    0.16,
+    0.52
+   ],
+   "tranche": "16-20",
+   "mortsNaturel": 10,
+   "minutesNaturel": 28.77,
+   "parMinNaturel": 0.35,
+   "ic95Naturel": [
+    0.17,
+    0.64
+   ],
+   "rapport": 0.87,
+   "passe": true,
+   "vieMoyenneEpreuve_s": 198.7,
+   "vieMoyenneNaturel_s": 172.63,
+   "mortesPendantLaMontee": 0,
+   "pariMortsParMin": [
+    0.3,
+    0.8
+   ],
+   "pariTenu": true,
+   "pariMontee": [
+    0,
+    0.1
+   ],
+   "pariMonteeTenu": true,
+   "causes": {
+    "tour": 5,
+    "roche": 5,
+    "lave": 1,
+    "air": 2
+   }
+  },
+  {
+   "palier": 22,
+   "epreuves": 16,
+   "mortsEpreuve": 15,
+   "minutesEpreuve": 21.04,
+   "parMinEpreuve": 0.71,
+   "ic95Epreuve": [
+    0.4,
+    1.18
+   ],
+   "tranche": "21-25",
+   "mortsNaturel": 23,
+   "minutesNaturel": 23.36,
+   "parMinNaturel": 0.98,
+   "ic95Naturel": [
+    0.62,
+    1.48
+   ],
+   "rapport": 0.72,
+   "passe": true,
+   "vieMoyenneEpreuve_s": 84.2,
+   "vieMoyenneNaturel_s": 60.95,
+   "mortesPendantLaMontee": 0,
+   "pariMortsParMin": [
+    0.5,
+    1.3
+   ],
+   "pariTenu": true,
+   "pariMontee": [
+    0,
+    0.15
+   ],
+   "pariMonteeTenu": true,
+   "causes": {
+    "paroi": 1,
+    "air": 2,
+    "roche": 5,
+    "pic": 2,
+    "tour": 3,
+    "vide": 2
+   }
+  },
+  {
+   "palier": 26,
+   "epreuves": 16,
+   "mortsEpreuve": 16,
+   "minutesEpreuve": 20,
+   "parMinEpreuve": 0.8,
+   "ic95Epreuve": [
+    0.46,
+    1.3
+   ],
+   "tranche": "26-29",
+   "mortsNaturel": 11,
+   "minutesNaturel": 11.02,
+   "parMinNaturel": 1,
+   "ic95Naturel": [
+    0.5,
+    1.79
+   ],
+   "rapport": 0.8,
+   "passe": true,
+   "vieMoyenneEpreuve_s": 75,
+   "vieMoyenneNaturel_s": 60.11,
+   "mortesPendantLaMontee": 0,
+   "pariMortsParMin": [
+    0.8,
+    2
+   ],
+   "pariTenu": false,
+   "pariMontee": [
+    0.05,
+    0.25
+   ],
+   "pariMonteeTenu": false,
+   "causes": {
+    "paroi": 6,
+    "roche": 2,
+    "tour": 3,
+    "vide": 1,
+    "air": 4
+   }
+  },
+  {
+   "palier": 30,
+   "epreuves": 16,
+   "mortsEpreuve": 16,
+   "minutesEpreuve": 9.58,
+   "parMinEpreuve": 1.67,
+   "ic95Epreuve": [
+    0.95,
+    2.71
+   ],
+   "tranche": "30",
+   "mortsNaturel": 22,
+   "minutesNaturel": 13.24,
+   "parMinNaturel": 1.66,
+   "ic95Naturel": [
+    1.04,
+    2.52
+   ],
+   "rapport": 1,
+   "passe": true,
+   "vieMoyenneEpreuve_s": 35.9,
+   "vieMoyenneNaturel_s": 36.1,
+   "mortesPendantLaMontee": 0,
+   "pariMortsParMin": [
+    1.2,
+    3
+   ],
+   "pariTenu": true,
+   "pariMontee": [
+    0.1,
+    0.3
+   ],
+   "pariMonteeTenu": false,
+   "causes": {
+    "tour": 3,
+    "air": 1,
+    "roche": 6,
+    "paroi": 2,
+    "vide": 3,
+    "pic": 1
+   }
+  }
+ ],
+ "tousPassent": true
+}

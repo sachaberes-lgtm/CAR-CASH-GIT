@@ -1,0 +1,2 @@
+# Les textes des pilotes sont compares par empreinte (course.js refuse un texte change) : jamais de conversion de fin de ligne (core.autocrlf).
+* -text

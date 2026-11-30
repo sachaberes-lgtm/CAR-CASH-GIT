@@ -1,0 +1,39 @@
+LE BANC DES GENES V2 : vague v001-confirmation-gestes (numero 1)
+La question : Sur des graines neuves, les pistes du banc d etude du 28/11 tiennent-elles ? bord, bord-slalom, suit et
+  fuir-vite sont juges sur la note F de la selection (palier - 4 E) ; slalom est juge sur E (la distance aux joueurs),
+  avec une garde annoncee ici : un « net » de slalom ne vaudra candidat que si son palier moyen, lu sur toutes ses
+  graines, ne perd pas plus de 0,75 palier sur le temoin.
+Le temoin : c0025 (genome 19e3767cc346) ; la graine tire les maps ; tmax 900 s ; graines 4000000 a 4007067 au plus
+  (pas 37, neuves pour cette vague).
+Le plan : le banc fait le point apres 24, 48, 72, 96, 120, 144, 168, 192 graines. A chaque point, un bras s'arrete si
+  son ecart au temoin est assez grand pour ne pas etre le hasard (« net »), si il change moins de 10 % des courses au
+  premier point (« trop rare »), ou si des le deuxieme point, son ecart est trop petit pour devenir net (« rien de net
+  »), et au dernier point dans tous les cas. Le seuil du « net » est tres haut au premier point et descend a chaque
+  point. Risque de dire « net » par hasard : 5 % pour toute la vague (5 bras, 1,00 % chacun : Bonferroni ; seuils
+  d'O'Brien-Fleming, constante 2,645).
+
+LA VAGUE EST FINIE. Une ligne par bras (le critere a ete annonce avant de jouer) :
+bras        | critere annonce                         | verdict                 | graines lues   | courses changees
+bord        | la note F = palier - 4 E (plus = mieux) | rien de net (arret tot) | 96 (4e point)  | 49 %            
+slalom      | l'ecart aux joueurs E (moins = mieux)   | NET : aide (candidat)   | 144 (6e point) | 99 %            
+bord-slalom | la note F = palier - 4 E (plus = mieux) | rien de net (arret tot) | 48 (2e point)  | 100 %           
+suit        | la note F = palier - 4 E (plus = mieux) | rien de net (arret tot) | 72 (3e point)  | 88 %            
+fuir-vite   | la note F = palier - 4 E (plus = mieux) | rien de net (arret tot) | 48 (2e point)  | 21 %            
+
+CE QU'ON PEUT DIRE
+- slalom fait mieux que le temoin sur son critere (l'ecart aux joueurs E (moins = mieux)), de facon nette au 6e point.
+  C'est un CANDIDAT, pas une preuve : il faut une vague de confirmation (un seul bras, un numero neuf, un nombre fixe
+  de graines, le meme critere) avant de proposer de l'allumer. Ecart lu a l'arret : -0,13 d'ecart E aux joueurs
+  (gonfle : un arret tot tombe souvent sur un bon moment) ; au premier point il valait -0,04.
+
+CE QU'ON NE PEUT PAS DIRE
+- « Rien de net » ne veut pas dire « ne fait rien » : un gene qui ferait gagner 1 palier par course n'est reconnu
+  qu'environ 3 fois sur 4 (chiffre calcule pour 5 bras et 192 graines), et moins souvent s'il ne change qu'une partie
+  des courses.
+- Le risque d'un faux « net » est de 5 % pour cette vague entiere : sur 10 vagues, environ un demi faux « net » est
+  attendu (vagues/INDEX.md les compte).
+- Les mesures secondaires de resultat.json (les compteurs, les causes, la survie, les cartes) ne decident rien : elles
+  ne sont pas corrigees.
+- Un bras est mesure seul, sur ce temoin : ce qui aide ici peut ne rien apporter sur un autre pilote.
+
+Courses : 552 ; non mesurees : 0 ; temps de course cumule : 8,7 h.

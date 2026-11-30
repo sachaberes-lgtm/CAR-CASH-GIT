@@ -1,0 +1,15 @@
+== sorties voulues tracees : 34 ; passees a une facon avec reacteur en vol 12 sur 34 (35 %, 21–52) (a 1.95 s de vol en mediane, apres la 1re figure a 0.95 s)
+   depassement median : avec reacteur 1.54 s (n 12, morts 1, reacteur 0.29 du vol, hauteur 70 m) ; sans 0.59 s (n 22, hauteur 37 m)
+   facons tenues (vols qui les ont tenues) : {"versRoute":35,"versRoutePlane":13,"pique":3,"gauche":3,"droite":1,"cabre":1,"rien":1}
+   6002183 27.30 : 0.05 versRoute ; figure a 0.95 ; depasse 0.32
+   6002183 3.90 : 0.03 versRoute ; figure a 0.85 ; depasse -0.13
+   6002183 42.80 : 0.02 versRoute > 1.72 versRoutePlane > 2.32 versRoute ; figure a 0.89 ; depasse 1.7
+   6002183 71.10 : 0.08 versRoute > 0.88 versRoutePlane > 1.98 pique ; figure a 0.96 ; depasse 0.32
+   6002183 81.30 : 0.03 versRoute ; figure a null ; depasse 0.45
+   6002183 93.20 : 0.07 versRoute ; figure a 0.95 ; depasse 1.17
+   6002442 11.50 : 0.02 versRoute ; figure a 0.89 ; depasse 1.18
+   6002442 21.40 : 0.03 versRoute > 3.63 gauche ; figure a 0.88 ; depasse 1.22
+   6002442 31.30 : 0.08 versRoute ; figure a null ; depasse 0.97
+   6002442 82.00 : 0.08 versRoute > 1.88 versRoutePlane > 2.38 droite > 2.78 versRoutePlane ; figure a 1.11 ; depasse 1.75
+   6002442 97.20 : 0.03 versRoute > 2.03 versRoutePlane > 2.53 pique ; figure a 0.95 ; depasse 1.11
+   6002775 14.10 : 0.08 versRoute > 0.58 versRoutePlane ; figure a null ; depasse 0.9

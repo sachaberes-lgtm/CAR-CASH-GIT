@@ -1,0 +1,443 @@
+{
+ "date": "2026-11-29T04:05:46.485Z",
+ "paliers": {
+  "22": {
+   "machine": {
+    "lancees": 16,
+    "epreuves": 16,
+    "mortesEnMontee": 0,
+    "tenues": 16,
+    "morts": 15,
+    "secondes": 1262.3,
+    "minutes": 21.04,
+    "parMin": 0.71,
+    "ic95": [
+     0.4,
+     1.18
+    ],
+    "vieMoyenne_s": 84.2,
+    "vivantesA300s": 1,
+    "causes": {
+     "paroi": 1,
+     "air": 2,
+     "roche": 5,
+     "pic": 2,
+     "tour": 3,
+     "vide": 2
+    },
+    "nitroAuSol": 0.6,
+    "vitesseSurPalier": 1.17
+   },
+   "pilotes": {
+    "suit": {
+     "lancees": 16,
+     "epreuves": 16,
+     "mortesEnMontee": 0,
+     "tenues": 16,
+     "morts": 16,
+     "secondes": 1068.1,
+     "minutes": 17.8,
+     "parMin": 0.9,
+     "ic95": [
+      0.51,
+      1.46
+     ],
+     "vieMoyenne_s": 66.8,
+     "vivantesA300s": 0,
+     "causes": {
+      "roche": 7,
+      "air": 1,
+      "paroi": 1,
+      "vide": 4,
+      "tour": 3
+     },
+     "nitroAuSol": 0.59,
+     "vitesseSurPalier": 1.13,
+     "rapport": 1.26,
+     "pMieux": 0.8,
+     "pPire": 0.32,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 16,
+     "tientPlusLongtemps": 8,
+     "egalite": 1,
+     "pari": null,
+     "pariTenu": null
+    },
+    "bande-10": {
+     "lancees": 16,
+     "epreuves": 16,
+     "mortesEnMontee": 0,
+     "tenues": 16,
+     "morts": 16,
+     "secondes": 1504.6,
+     "minutes": 25.08,
+     "parMin": 0.64,
+     "ic95": [
+      0.36,
+      1.04
+     ],
+     "vieMoyenne_s": 94,
+     "vivantesA300s": 0,
+     "causes": {
+      "air": 3,
+      "tour": 4,
+      "roche": 4,
+      "vide": 1,
+      "pic": 1,
+      "paroi": 3
+     },
+     "nitroAuSol": 0.63,
+     "vitesseSurPalier": 1.2,
+     "rapport": 0.89,
+     "pMieux": 0.45,
+     "pPire": 0.69,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 16,
+     "tientPlusLongtemps": 9,
+     "egalite": 0,
+     "pari": null,
+     "pariTenu": null
+    },
+    "nitro-decor-05": {
+     "lancees": 16,
+     "epreuves": 15,
+     "mortesEnMontee": 0,
+     "tenues": 15,
+     "morts": 15,
+     "secondes": 1345.4,
+     "minutes": 22.42,
+     "parMin": 0.67,
+     "ic95": [
+      0.37,
+      1.1
+     ],
+     "vieMoyenne_s": 89.7,
+     "vivantesA300s": 0,
+     "causes": {
+      "air": 2,
+      "paroi": 4,
+      "tour": 4,
+      "vide": 1,
+      "roche": 4
+     },
+     "nitroAuSol": 0.52,
+     "vitesseSurPalier": 1.15,
+     "rapport": 0.94,
+     "pMieux": 0.5,
+     "pPire": 0.64,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 15,
+     "tientPlusLongtemps": 9,
+     "egalite": 0,
+     "pari": null,
+     "pariTenu": null
+    },
+    "nitro-decor-0": {
+     "lancees": 16,
+     "epreuves": 15,
+     "mortesEnMontee": 0,
+     "tenues": 15,
+     "morts": 13,
+     "secondes": 1767.3,
+     "minutes": 29.45,
+     "parMin": 0.44,
+     "ic95": [
+      0.24,
+      0.75
+     ],
+     "vieMoyenne_s": 135.9,
+     "vivantesA300s": 2,
+     "causes": {
+      "vide": 2,
+      "roche": 5,
+      "air": 2,
+      "tour": 2,
+      "paroi": 2
+     },
+     "nitroAuSol": 0.23,
+     "vitesseSurPalier": 1.02,
+     "rapport": 0.62,
+     "pMieux": 0.14,
+     "pPire": 0.93,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 15,
+     "tientPlusLongtemps": 12,
+     "egalite": 0,
+     "pari": null,
+     "pariTenu": null
+    },
+    "sans-racc": {
+     "lancees": 16,
+     "epreuves": 16,
+     "mortesEnMontee": 0,
+     "tenues": 16,
+     "morts": 15,
+     "secondes": 1398,
+     "minutes": 23.3,
+     "parMin": 0.64,
+     "ic95": [
+      0.36,
+      1.06
+     ],
+     "vieMoyenne_s": 93.2,
+     "vivantesA300s": 1,
+     "causes": {
+      "paroi": 3,
+      "air": 4,
+      "vide": 1,
+      "tour": 1,
+      "roche": 5,
+      "pic": 1
+     },
+     "nitroAuSol": 0.58,
+     "vitesseSurPalier": 1.15,
+     "rapport": 0.9,
+     "pMieux": 0.46,
+     "pPire": 0.68,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 16,
+     "tientPlusLongtemps": 7,
+     "egalite": 3,
+     "pari": null,
+     "pariTenu": null
+    }
+   }
+  },
+  "30": {
+   "machine": {
+    "lancees": 16,
+    "epreuves": 16,
+    "mortesEnMontee": 0,
+    "tenues": 16,
+    "morts": 16,
+    "secondes": 574.9,
+    "minutes": 9.58,
+    "parMin": 1.67,
+    "ic95": [
+     0.95,
+     2.71
+    ],
+    "vieMoyenne_s": 35.9,
+    "vivantesA300s": 0,
+    "causes": {
+     "tour": 3,
+     "air": 1,
+     "roche": 6,
+     "paroi": 2,
+     "vide": 3,
+     "pic": 1
+    },
+    "nitroAuSol": 0.59,
+    "vitesseSurPalier": 1.07
+   },
+   "pilotes": {
+    "suit": {
+     "lancees": 16,
+     "epreuves": 16,
+     "mortesEnMontee": 0,
+     "tenues": 16,
+     "morts": 16,
+     "secondes": 501.6,
+     "minutes": 8.36,
+     "parMin": 1.91,
+     "ic95": [
+      1.09,
+      3.11
+     ],
+     "vieMoyenne_s": 31.3,
+     "vivantesA300s": 0,
+     "causes": {
+      "air": 5,
+      "tour": 3,
+      "roche": 4,
+      "vide": 3,
+      "paroi": 1
+     },
+     "nitroAuSol": 0.55,
+     "vitesseSurPalier": 1.11,
+     "rapport": 1.15,
+     "pMieux": 0.71,
+     "pPire": 0.42,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 16,
+     "tientPlusLongtemps": 5,
+     "egalite": 2,
+     "pari": [
+      1.2,
+      1.9
+     ],
+     "pariTenu": false
+    },
+    "bande-10": {
+     "lancees": 16,
+     "epreuves": 16,
+     "mortesEnMontee": 0,
+     "tenues": 16,
+     "morts": 16,
+     "secondes": 652.2,
+     "minutes": 10.87,
+     "parMin": 1.47,
+     "ic95": [
+      0.84,
+      2.39
+     ],
+     "vieMoyenne_s": 40.8,
+     "vivantesA300s": 0,
+     "causes": {
+      "roche": 8,
+      "tour": 3,
+      "air": 2,
+      "vide": 2,
+      "paroi": 1
+     },
+     "nitroAuSol": 0.56,
+     "vitesseSurPalier": 1.12,
+     "rapport": 0.88,
+     "pMieux": 0.43,
+     "pPire": 0.7,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 16,
+     "tientPlusLongtemps": 7,
+     "egalite": 2,
+     "pari": [
+      0.8,
+      1.5
+     ],
+     "pariTenu": true
+    },
+    "nitro-decor-05": {
+     "lancees": 16,
+     "epreuves": 15,
+     "mortesEnMontee": 0,
+     "tenues": 15,
+     "morts": 15,
+     "secondes": 634.4,
+     "minutes": 10.57,
+     "parMin": 1.42,
+     "ic95": [
+      0.79,
+      2.34
+     ],
+     "vieMoyenne_s": 42.3,
+     "vivantesA300s": 0,
+     "causes": {
+      "tour": 3,
+      "vide": 5,
+      "roche": 4,
+      "air": 2,
+      "paroi": 1
+     },
+     "nitroAuSol": 0.51,
+     "vitesseSurPalier": 1.05,
+     "rapport": 0.85,
+     "pMieux": 0.39,
+     "pPire": 0.74,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 15,
+     "tientPlusLongtemps": 6,
+     "egalite": 4,
+     "pari": [
+      1,
+      1.6
+     ],
+     "pariTenu": true
+    },
+    "nitro-decor-0": {
+     "lancees": 16,
+     "epreuves": 15,
+     "mortesEnMontee": 0,
+     "tenues": 15,
+     "morts": 15,
+     "secondes": 786.2,
+     "minutes": 13.1,
+     "parMin": 1.14,
+     "ic95": [
+      0.64,
+      1.89
+     ],
+     "vieMoyenne_s": 52.4,
+     "vivantesA300s": 0,
+     "causes": {
+      "air": 3,
+      "paroi": 3,
+      "roche": 6,
+      "pic": 1,
+      "vide": 1,
+      "tour": 1
+     },
+     "nitroAuSol": 0.15,
+     "vitesseSurPalier": 1.02,
+     "rapport": 0.69,
+     "pMieux": 0.19,
+     "pPire": 0.89,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 15,
+     "tientPlusLongtemps": 9,
+     "egalite": 0,
+     "pari": [
+      0.6,
+      1.3
+     ],
+     "pariTenu": true
+    },
+    "sans-racc": {
+     "lancees": 16,
+     "epreuves": 16,
+     "mortesEnMontee": 0,
+     "tenues": 16,
+     "morts": 16,
+     "secondes": 769.1,
+     "minutes": 12.82,
+     "parMin": 1.25,
+     "ic95": [
+      0.71,
+      2.03
+     ],
+     "vieMoyenne_s": 48.1,
+     "vivantesA300s": 0,
+     "causes": {
+      "paroi": 3,
+      "tour": 3,
+      "roche": 7,
+      "air": 2,
+      "pic": 1
+     },
+     "nitroAuSol": 0.57,
+     "vitesseSurPalier": 1.15,
+     "rapport": 0.75,
+     "pMieux": 0.26,
+     "pPire": 0.84,
+     "verdict": "rien de net",
+     "valide": true,
+     "signaleMontee": false,
+     "grainesCommunes": 16,
+     "tientPlusLongtemps": 7,
+     "egalite": 4,
+     "pari": [
+      1.3,
+      1.9
+     ],
+     "pariTenu": false
+    }
+   }
+  }
+ }
+}
