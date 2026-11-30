@@ -52,7 +52,11 @@ encore tous les bots. Rien n'a changé dans le jeu.
   est vérifiée à blanc sur son vrai état (`ml/ecurie/etude/mise-a-jour-2-ryzen/LISEZ-MOI.md`) : la réponse est donnée à Sacha, les gestes sont les siens.
   **Le contrôle surprise est rendu (14 h 08) et change le cap : plus d'étude nouvelle avant une première échelle de bots faite avec ce qui existe**
   (main lente, témoin, champion du Ryzen, réglages du temps de réaction ; mêmes graines, une vidéo par barreau) ; figures en l'air, raccourcis et
-  frénésie comptés à part ; la note du Ryzen (palier, figures, raccourcis, plus la ressemblance) **attend le oui de Sacha**. Plus rien ne tourne.
+  frénésie comptés à part ; la note du Ryzen (palier, figures, raccourcis, plus la ressemblance) **attend le oui de Sacha**.
+  **L'échelle version 0 existe (14 h 15 – 14 h 49)** : `node ml/ecurie/echelle.js` écrit `ml/ecurie/echelle.json` et `ml/ecurie/ECHELLE.md` ; sept barreaux sur les
+  mêmes 48 graines (main-lente niveau 10-11, témoin 13-17, champion du Ryzen 16-17, flèche tenue 19-20, réaction divisée par deux 21, aucune réaction 18-23,
+  machine 30), à côté de Sacha et de Léo ; une vidéo par barreau à main humaine est envoyée. Manquent : des barreaux sous le niveau 10, des barreaux humains
+  au-dessus de 21, et l'audace (figures en l'air, raccourcis, frénésie). Plus rien ne tourne.
 - Un nouvel agent payé demande un nouveau oui de Sacha.
 
 ### Ajout de la session principale, 29/11 à 20 h 30
