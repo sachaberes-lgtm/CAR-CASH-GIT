@@ -35,6 +35,9 @@ encore tous les bots. Rien n'a changé dans le jeu.
   « la copie de l'ordre » (`pilotes/copie-15.js`) réduit le travers sur 48 graines (7,5 % contre 11,9 %). Le niveau n'est pas prouvé.
 - **Plus rien ne tourne (2 h 30).** L'épreuve de `copie-15` est finie : 0,63 mort par minute contre 0,72 pour le témoin, p = 0,21 : rien de net
   (`etude/contre-coups/epreuve/verdict-epreuve.json`). `copie-15` glisse un tiers de moins mais n'est pas un bot d'un niveau de plus.
+- **Figures et raccourcis (3 h 37)** : mesure sans jeton sur les courses déjà jouées (`etude/figures-et-raccourcis/LISEZ-MOI.md`) : les bots prennent 0,8 raccourci
+  par minute contre 3,1 pour les joueurs, 2,4 figures payées contre 5,0 ; la main machine ne coupe pas plus (0,9) : c'est le cerveau qui choisit
+  de ne pas sortir. L'étude qui dira pourquoi est écrite (`consignes-agents/figures-et-raccourcis.md`, 8 $ au plus) et **attend le oui de Sacha**.
 - Un nouvel agent payé demande un nouveau oui de Sacha.
 
 ### Ajout de la session principale, 29/11 à 20 h 30
