@@ -1,4 +1,4 @@
-# Mes paris pour les 48 graines (session principale, 30/11/2026, 4 h 05, avant de lancer la première course)
+# Mes paris pour les 48 graines (session principale, 30/11/2026, 4 h 03, avant de lancer la première course)
 
 Les 48 graines : 6 000 000 + 37 × i, i = 0 à 47, courses naturelles, sans jeton, par `lancer.js`. Les pilotes `ennui` et `flow` sont jugés
 **tels que l'agent les a écrits**, avec **sa** règle (`prediction.md`, 3 h 54) appliquée sans retouche par `juger.js`. Je n'ajoute aucun test.
