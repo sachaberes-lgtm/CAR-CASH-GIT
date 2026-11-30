@@ -47,7 +47,7 @@ Chaque bot : 48 courses naturelles sur les mêmes graines, 93 à 224 minutes.
 
 # Le verdict sur 48 graines : rien de net pour « ennui » et « flow » (30/11/2026, 4 h 27, session principale)
 
-96 courses jouées sur le Xeon de 4 h 03 à 4 h 26, sans jeton, aucune en échec (`sorties/lancer-ennui.txt`, `sorties/lancer-flow.txt`). La règle
+96 courses (84 jouées sur le Xeon de 4 h 03 à 4 h 26 ; les 12 de l'essai de l'agent, mêmes pilotes, étaient déjà là), sans jeton, aucune en échec (`sorties/lancer-ennui.txt`, `sorties/lancer-flow.txt`). La règle
 de jugement est celle de l'agent (`prediction.md`, 3 h 54), appliquée sans retouche par `juger.js` (`sorties/juger.txt` ; le verdict de l'essai
 sur 6 graines est gardé dans `sorties/juger-6-graines.txt`). Mes paris étaient rangés avant la première course (`prediction-48.md`, 4 h 03).
 Moyennes par course ; différence contre le témoin graine par graine, intervalle à 99 %.
@@ -129,6 +129,47 @@ Commande : `node ml/ecurie/etude/figures-et-raccourcis/suivi-analyse.js` (`sorti
 - Si le seuil de 3,3 s tient sur d'autres graines : il a été choisi en regardant celles-ci. Les pilotes « voltige » (`prediction-voltige.md`)
   sont donc jugés sur 48 graines neuves.
 - Les joueurs n'ont pas de suivi : on ne sait pas lesquels de leurs vols sont voulus.
+
+---
+
+# Les pilotes « voltige » : un peu plus de figures, un palier de moins (30/11/2026, 6 h 23, session principale)
+
+L'idée de Sacha en plus franc (`fabriquer-voltige.js`) : aux nuages et dans l'espace, dès que les yeux offrent une sortie propre, le bot sort
+exprès, fait ses figures et revient se poser ; vol annoncé de 2,6 à 3,3 s ; repos de 3 s (`voltige-3`) ou de 8 s (`voltige-8`) après une pose.
+La main est celle du témoin. Deux tours de 144 courses sans jeton, chacun sur 48 graines jamais jouées, le témoin rejoué sur les mêmes ; règle
+de jugement de l'agent, inchangée ; paris rangés avant chaque tour (`prediction-voltige.md`, 5 h 06 ; `prediction-voltige-2.md`, 5 h 43).
+
+| différence contre le témoin, intervalle à 99 % | figures payées par minute | palier moyen | verdict écrit d'avance |
+|---|---|---|---|
+| `voltige-3`, tour 1 (i = 48 à 95) | + 0,43 [− 0,02 ; + 0,88] | − 0,77 [− 1,88 ; + 0,33] | rien de net |
+| `voltige-8`, tour 1 | + 0,34 [− 0,09 ; + 0,78] | − 0,54 [− 1,44 ; + 0,36] | rien de net |
+| `voltige-3`, tour 2 (i = 96 à 143) | + 0,23 [− 0,08 ; + 0,53] | − 1,21 [− 2,27 ; − 0,15] | **coûte du palier** |
+| `voltige-3-1fig`, tour 2 | + 0,38 [− 0,05 ; + 0,81] | − 1,08 [− 2,32 ; + 0,16] | rien de net |
+| `voltige-3`, les 96 graines réunies (pour information, sans verdict) | + 0,33 [+ 0,07 ; + 0,59] | − 0,99 [− 1,73 ; − 0,25] | |
+
+(`sorties/juger-neuves.txt`, `juger-neuves-2.txt`, `juger-neuves-96.txt`. Le témoin : 1,88 figure payée par minute et palier 7,05 sur ces 96 graines.)
+
+- **Le bot fait bien ce que Sacha décrit, dans l'espace** : 1,3 sortie voulue par minute de course avec `voltige-3`, presque toutes dans
+  l'espace (106 engagées sur 111 au tour 1), soit environ trois par minute d'espace ; 1,1 à 1,2 figure par vol posé.
+- **Cela rapporte peu et coûte un palier.** Quatre mesures sur quatre vont dans le même sens : un tiers de figure payée de plus par minute
+  (le témoin en fait 1,9, les joueurs 4,9), et un demi-palier à un palier de moins.
+- **Le coût vient des jauges d'air vides.** 7 % de ces vols voulus finissent ainsi : 4 sur 68, 5 sur 49, 5 sur 62, 4 sur 61. Le vol dure 0,7 à
+  0,8 s de plus qu'annoncé en médiane, 1 s de plus une fois sur trois ; la jauge se vide à 5,0 s.
+- **Le seuil de 3,3 s n'a pas tenu** : choisi sur les 48 premières graines (0 mort sur 29 en dessous), il laisse 9 morts sur 117 sur des
+  graines neuves. Un seuil lu après coup sur les mêmes courses ne vaut rien tant qu'il n'est pas rejoué ailleurs.
+- **Une seule figure par sortie ne change rien** (`voltige-3-1fig`, `sorties/juger-1fig.txt`) : 4 morts sur 61 contre 5 sur 62 (p = 0,51, « pas
+  montré »), même dépassement (0,84 s contre 0,79 s). Les vols à deux figures étaient plus longs parce qu'un vol qui s'allonge laisse le temps
+  d'une seconde figure, pas l'inverse.
+- **Mes paris.** Tour 1 : la dose de sorties (1,2 par minute pariée, 1,28), la perte de palier de `voltige-3` (− 0,7 parié, − 0,77), « rien de
+  net » pour `voltige-8` : tenus ; « passe » pour `voltige-3` (50 %), + 0,8 figure payée (+ 0,43) : perdus. Tour 2 : « rien de net » pour
+  `voltige-3-1fig` et « pas montré » pour la figure : tenus ; « rien de net » pour `voltige-3` (il coûte du palier), 3 % de morts avec une
+  figure (7 %), un dépassement réduit à 0,45 s (0,84 s) : perdus.
+
+**Ce que j'en conclus.** L'idée marche à l'œil (le bot sort exprès et fait ses figures) mais, telle que le bot vole aujourd'hui, elle le rend
+moins fort. Ce qui manque n'est pas l'envie de sortir : c'est de revenir à l'heure. Le vol voulu qui revient sur la même route dure plus que
+ce que les yeux annoncent, alors qu'un raccourci, lui, tient sa durée (2,43 s annoncées, 2,38 s vraies). La suite utile est de suivre ces vols
+image par image pour voir où part la seconde perdue. Et les deux tiers de l'écart avec les joueurs restent dans la grotte, jade et le canyon,
+où le bot n'a pas le droit de sortir.
 
 ---
 
