@@ -1,4 +1,4 @@
-# Passation — l'écurie des bots, le 1/12/2026 à 1 h 30
+# Passation — l'écurie des bots, le 1/12/2026 à 14 h 05
 
 À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (16 h 59) est dans l'historique git ; tout ce qui précède
 le 30/11 à 15 h est dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
@@ -58,15 +58,30 @@ n'ont pas servi à choisir), **18,6 s de vie dans la grotte au palier 30 au lieu
 grotte seule ; l'effet sur les autres maps sera lu sur le coffre. La règle est dans la sélection de l'expert (`config.json`, `retouches`), ses
 trois nombres mutent (`genesExpert`) ; le pilote de départ reste celui d'avant, sans frein, pour que le coffre mesure tout le progrès.
 
+**La pépinière de la mine, à main humaine** (1 h 13 à 11 h 27 le 1/12, 5 générations, 886 épreuves, 0 panne) : champion « frein 0,6, ligne tenue à
+l'extérieur », 1,99 mort par minute sur 210 épreuves (30 s de vie dans la grotte au palier 30, contre 12 s pour le pilote d'avant) ; puis un
+plateau : trois prétendants rejetés.
+
+**L'expert a une main de robot depuis le 1/12 à 13 h 57** (`etude/trajectoire-dans-le-s/LISEZ-MOI.md`, trois paris commités avant). Tous les bots
+gardaient les limites d'une main humaine (`ml/bot/doigts.js`, `HUMAIN` : une décision toutes les 6 images, une touche de 4 images au moins), la
+« main de machine » comprise. Le même pilote, cerveau inchangé, sur 16 grottes au palier 30 : **0,86 mort par minute avec une décision toutes les
+3 images, 0,65 à chaque image, contre 2,13** (p = 0,003 et 0,001 ; refait par un relecteur), 69 et 92 s de vie contre 28, et 6 % plus vite. La
+sélection prend 3 images (1 contre 3 n'est pas tranché, p = 0,35). **C'est posé dans le processus de l'épreuve (`--robot`), sans toucher à `ml/bot` :
+les bots à main humaine et la sélection du Ryzen ne changent pas.** Les deux autres paris du jour sont perdus (braquer d'après la route devant ;
+ne plus viser l'orbe de vitesse et plafonner la vitesse) : rien de net sur 16 grottes ; ces réglages sont dans la pépinière, éteints au départ.
+L'orbe de vitesse (× 2) est maintenant la première cause de mort (actif dans 7 à 9 morts sur 16).
+
 **La note du Ryzen** (palier + 1,5 × figures + 1,5 × raccourcis, plafonnés) : **fusionnée par Sacha le 30/11 à 17 h 36** (`153869e3e`), « nouvelle
 epoque de notes » lue dans son journal. Ses risques, relevés par le contrôle : elle paie la figure lancée, pas réussie ; plus rien n'y tient l'air
 humain ; elle ne fabrique qu'un niveau.
 
 ## 3. Ce qui tourne
 
-- **Sur le Xeon : LA PÉPINIÈRE DE LA MINE, lancée le 1/12 à 1 h 13**, 3 épreuves à la fois, dans une fenêtre réduite à son nom (`expert/LISEZ-MOI.md`
-  § 6 bis) : 14 pilotes qui ne jouent que des grottes au palier 30 et essaient seuls différentes façons de prendre le S (frein, ligne, virage
-  d'après). État dans `ml/ecurie/expert/etat-xeon-mine/` (jamais commité) ; suivre :
+- **Sur le Xeon : LA PÉPINIÈRE DE LA MINE À MAIN DE ROBOT, lancée à neuf le 1/12 à 13 h 57**, 3 épreuves à la fois, dans une fenêtre réduite à son
+  nom (`expert/LISEZ-MOI.md` § 6 bis) : 16 pilotes qui ne jouent que des grottes au palier 30 et essaient seuls onze réglages (frein, ligne, virage
+  d'après, volant anticipé, plafond de vitesse, orbe de vitesse). Une épreuve y dure deux fois plus qu'avant (les pilotes vivent plus longtemps) :
+  compter 2 à 3 heures par génération. De côté, à ne pas lire comme un résultat : `etat-xeon-mine-main-humaine/` (la pépinière d'avant, 5
+  générations, reprenable si Sacha refuse la main de robot), `etat-xeon-mine-robot-avant-relecture/` (20 épreuves, règles d'avant correction). État dans `ml/ecurie/expert/etat-xeon-mine/` (jamais commité) ; suivre :
   `node ml/ecurie/expert/expert.js etat --config ml/ecurie/expert/config-mine.json --etat ml/ecurie/expert/etat-xeon-mine` ; arrêter :
   `type nul > ml\ecurie\expert\etat-xeon-mine\STOP` ; relancer (elle reprend) : `node ml/ecurie/expert/expert.js lancer --n 3 --config
   ml/ecurie/expert/config-mine.json --etat ml/ecurie/expert/etat-xeon-mine`. Une première pépinière (0 h 52 à 1 h 12) avait une règle de ligne
@@ -92,14 +107,20 @@ humain ; elle ne fabrique qu'un niveau.
    arrêter, refaire la fusion, relancer ; une nouvelle époque s'ouvre, la population est gardée et reçoit le frein, **mais son pilote de départ
    recevrait le frein lui aussi** : mieux vaut alors repartir de zéro en déplaçant `ml\ecurie\expert\etat` (rien de précieux n'y est encore). À lui de choisir : l'expert seul (conseillé) ou les deux
    à la fois (`lancer-expert.cmd 5 --avec-la-selection`). De temps en temps, `envoyer-expert.cmd` pour qu'une session puisse lire où il en est.
-2. **Une phrase : « un bot de niveau N, c'est un bot qui… »** Proposition : il meurt au plus 0,4 fois par minute au palier N. Tout le reste en dépend.
+2. **Dire s'il garde la main de robot de l'expert** (20 décisions par seconde, touches de 33 ms : `"main"` dans `expert/config*.json`). Elle est
+   active ; la retirer est une ligne. Et dire si l'expert a le droit de ralentir (la note compte les morts par minute, pas la vitesse).
+2 bis. **Une phrase : « un bot de niveau N, c'est un bot qui… »** Proposition : il meurt au plus 0,4 fois par minute au palier N. Tout le reste en dépend.
 3. **Enregistrer la frénésie** (un changement dans `code/`, donc son accord) et **six parties d'un vrai débutant**, d'un ami, de Léo : le juge ne
    connaît que Sacha.
 4. Plus ancien : la mine au palier 30 (décision de jeu si l'expert y bute toujours), le nom de l'école dans deux fichiers du dépôt public.
 
 ## 5. La suite, dans l'ordre (ce que je ferais en reprenant)
 
-1. **Lire l'expert** : `git show origin/evolution-ryzen:ml/ecurie/expert/etat/resume.txt` (et `etat-xeon/resume.txt` ici) : le coffre du champion
+1. **Lire l'expert** : `git show origin/evolution-ryzen:ml/ecurie/expert/etat/resume.txt` et, ici, la pépinière
+   (`node ml/ecurie/expert/expert.js etat --config ml/ecurie/expert/config-mine.json --etat ml/ecurie/expert/etat-xeon-mine`). **Avant toute règle
+   neuve : l'orbe de vitesse** (première cause de mort de la main de robot ; la règle `orbeFuite` réécrite n'a jamais été jouée : regarder si les
+   pilotes qui la portent survivent mieux) ; puis **le pilote compte des choses en « vues »** (`ml/evolution/modele.js` l. 261, 357, 491 : la ligne
+   glisse 2 fois plus vite à 3 images par décision) : une retouche en secondes, à essayer comme variante. Ensuite, comme avant : le coffre du champion
    contre celui du pilote d'avant (2,04 morts par minute), ses réglages de frein, la map où il meurt encore. Puis, dans l'ordre : **(a)** le canyon
    (0 traversée sur 16 avant le frein ; son plus petit virage ne se tient pas au-dessus de 1,10 fois la croisière : relire ce que le frein y fait) ;
    **(b)** une vraie trajectoire dans un S (choisir sa ligne sur les trois virages au lieu de ne voir que le prochain), pour freiner de moins en

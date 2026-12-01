@@ -1,4 +1,4 @@
-# Le troisième pari : une main de robot pour l'expert (1/12/2026, 12 h 55)
+# Le troisième pari : une main de robot pour l'expert (1/12/2026, 12 h 44)
 
 Écrit et commité **avant** la première course de cet essai. Aucun jeton.
 

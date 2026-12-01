@@ -41,6 +41,9 @@ const W9_AVANT="const w9=cl(((+v.lacetRoute||0)+(cl((o9.ligne-v.lat)/(.9*vit),-.
 const W9_APRES="const w9=typeof o9.volant==='number'?o9.volant:cl(((+v.lacetRoute||0)+(cl((o9.ligne-v.lat)/(.9*vit),-.4,.4)-(+v.cap||0))*3)/lmax,-1,1);";
 function retouche(){
   const R=CFG.retouches[0];let t=R.remplace;
+  /* depuis le 1/12 a 13 h 30, config-mine.json porte la retouche composee (et corrigee apres relecture) : on la rend telle quelle. Les pilotes de
+     pilotes/ deja joues ne sont pas refabriques ; ceux qu'on fabriquerait aujourd'hui porteraient les regles corrigees. */
+  if(t.indexOf('{{volantAvance}}')>=0)return {cherche:R.cherche,remplace:t};
   for(const [a,b] of [[DEBUT,DEBUT+REGLE_DISCIPLINE],[AVANT,REGLE_VOLANT+AVANT],[W9_AVANT,W9_APRES]]){if(t.split(a).length!==2)throw new Error('la retouche de config-mine.json a change : « '+a.slice(0,50)+' » introuvable');t=t.replace(a,()=>b);}
   return {cherche:R.cherche,remplace:t};
 }
@@ -98,7 +101,9 @@ function compter(noms,contre){
     console.log(ligne);
     console.log('             '+T.L.map(x=>x.i+':'+Math.round(x.expo)+'s'+(x.mort?'@'+x.s+(x.routes>1?'(r'+x.routes+')':''):'(vie)')).join(' '));}
 }
-if(CMD==='fabriquer')fabriquer();
+/* retouche : rend en JSON les deux retouches composees (avec leurs {{reglages}}), pour ml/ecurie/expert/config*.json */
+if(CMD==='retouche'){process.stdout.write(JSON.stringify({virage:retouche(),orbe:{cherche:ORBE_AVANT,remplace:ORBE_APRES}}));}
+else if(CMD==='fabriquer')fabriquer();
 else if(CMD==='compter')compter(Object.keys(VARIANTES),opt('contre','champion'));
 else if(CMD==='jouer'){
   const noms=opt('variantes','').split(',').filter(Boolean),DE=+opt('de',0),NB=+opt('n',8),TR=!!opt('trace',null);
@@ -115,7 +120,7 @@ else if(CMD==='jouer'){
       if(TR)args.push('--trace',path.join(ICI,'traces',t.n+'-'+t.g+'.json'));
       const p=cp.spawn(process.execPath,args,{cwd:RACINE,stdio:['ignore','ignore',err]});
       p.on('exit',code=>{fs.closeSync(err);en--;const b=bilan(lire(t.n,t.g));
-        console.log(new Date().toISOString()+' '+t.n+'@'+t.g+' : '+(b?Math.round(b.expo)+' s au palier, '+(b.mort?b.cause+' a s='+b.s+' (route '+b.routes+')':'en vie')+(b.valide?'':' [NON VALIDE]'):'ECHEC code '+code));suivant();});}
+        console.log(new Date().toISOString()+' '+t.n+'@'+t.g+' : '+(b?Math.round(b.expo)+' s au palier, '+(b.mort?b.cause+' a s='+b.s+' (route '+b.routes+')':'en vie')+(b.valide?'':' [NON VALIDE]'):(lire(t.n,t.g)?'morte avant la grotte (transition), non comptee':'ECHEC code '+code)));suivant();});}
     if(!en&&!file.length){console.log(new Date().toISOString()+' fini');compter(noms,'champion');}};
   suivant();
 }else{console.log('commande inconnue : fabriquer, jouer ou compter');process.exit(2);}

@@ -47,6 +47,13 @@ const FICHIER=path.resolve(RACINE,opt('pilote'));
 const texte=fs.readFileSync(FICHIER,'utf8');
 const {envelopper,resultatCompact,optionsCourse}=require(path.join(EVO,'enfant'));
 const {ouvrir,charger,course}=require(path.join(RACINE,'ml','bot','piloter'));
+/* (1/12, etude trajectoire-dans-le-s, troisieme pari) --robot D,A : LA MAIN DE ROBOT DE L'EXPERT. Les limites d'une main (ml/bot/doigts.js, HUMAIN : une
+   decision toutes les 6 images, une touche tenue ou relachee 4 images au moins) sont lues a chaque image par piloter.js et doigts.js dans l'objet
+   HUMAIN qu'ils partagent : on le change ICI, dans ce processus seulement. Aucun fichier de ml/bot n'est touche ; sans l'option, rien ne change. */
+const ROBOT=opt('robot',null);let MAIN9=null;
+if(ROBOT){const H9=require(path.join(RACINE,'ml','bot','doigts')).HUMAIN,q9=ROBOT.split(',').map(Number);
+  if(!(q9.length===2&&Number.isInteger(q9[0])&&Number.isInteger(q9[1])&&q9[0]>=1&&q9[0]<=6&&q9[1]>=1&&q9[1]<=4)){versErr('--robot D,A : deux entiers, D de 1 a 6, A de 1 a 4');process.exit(1);}
+  H9.decision=q9[0];H9.appui=q9[1];H9.repos=q9[1];MAIN9=H9;}
 
 /* ----- la sonde, evaluee DANS la fonction du jeu (elle voit ses variables) ; seules poser et tenir ecrivent ----- */
 const SONDE=`window.__NP=(function(){
@@ -82,6 +89,9 @@ const SONDE=`window.__NP=(function(){
 const J=ouvrir({regime:'allege'});
 const C=charger('evolution.js',{source:texte});
 const compte=envelopper(C);
+/* (1/12, relecture) piloter.js arrondit l'heure de la vue au centieme : exact a 6 et a 3 images par decision, faux a 1 (0,02 / 0,01 / 0,02 s) ; le pilote
+   derive sur cet ecart. Avec une main de robot, l'heure de la vue est remise exacte (son numero d'image / 60). */
+if(MAIN9){const d9=C.decide;C.decide=function(vue){if(vue&&typeof vue.image==='number')vue.t=vue.image/60;return d9.call(C,vue);};}
 const sortie={graine:GRAINE,bras:NATUREL?('naturel-'+CIBLE):('impose-'+N),palierImpose:N,cible:CIBLE,tmax:TMAX,seuil:SEUIL,
   shaPilote:Gn.shaPilote(texte),chanceRefusee:false,constantes:null,vSeuil:null,imposition:null,entree:null,horloge:null,installe:null,routes:[],
   tenue:{piecesRamenees:0,palierRepose:0,palierMinApres:null,palierMaxApres:null},journal:[],avantMort:null,mort:null,erreursSonde:[]};
@@ -163,6 +173,7 @@ if(!NATUREL){
 }
 if((res.causesMorts||[]).length>1||res.chancePrise)raisons.push('une seconde chance a ete prise');
 if(sortie.erreursSonde.length)raisons.push('la sonde a leve des erreurs');
+sortie.robot=MAIN9?MAIN9.decision+','+MAIN9.appui:null;
 sortie.valide=raisons.length===0;sortie.raisons=raisons;
 if(H){const brut=tFin-H.t;sortie.tenu_s=+Math.min(APRES,brut).toFixed(2);sortie.censure=!morte||brut>APRES;sortie.tenuBrut_s=+brut.toFixed(2);sortie.coupeeAvant300=!morte&&brut<APRES;}
 const ligne=JSON.stringify(sortie);

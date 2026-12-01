@@ -47,6 +47,7 @@ const CFG=JSON.parse(fs.readFileSync(CONFIG,'utf8'));
   for(const k of ['genesMin','genesMax','sigma'])nb(CFG.generation0,k,0);
   if(CFG.renvois>=CFG.population)throw new Error('config.json : renvois doit rester sous population');
   if(CFG.genesExpert){nb(CFG,'pGeneExpert',0);nb(CFG,'sigmaGeneExpert',0);for(const b of CFG.genesExpert){if(!b||typeof b.cle!=='string')throw new Error('config.json : genesExpert sans cle');for(const k of ['min','max','depart'])if(typeof b[k]!=='number'||!isFinite(b[k]))throw new Error('config.json : genesExpert « '+b.cle+' » : '+k+' doit etre un nombre');if(!(b.min<=b.depart&&b.depart<=b.max))throw new Error('config.json : genesExpert « '+b.cle+' » : depart hors bornes');}}
+  if(CFG.main){nb(CFG.main,'decision',1);nb(CFG.main,'appui',1);if(!Number.isInteger(CFG.main.decision)||!Number.isInteger(CFG.main.appui)||CFG.main.decision>6||CFG.main.appui>4)throw new Error('config.json : main.decision va de 1 a 6, main.appui de 1 a 4');}
   if(!Array.isArray(CFG.semences)||!CFG.semences.length)throw new Error('config.json : il faut au moins une semence (la premiere est le pilote de depart)');
 })();
 /* la config de genome.js : celle de la selection (bornes, mutations), le temoin c0025, et ce que config.json de l'expert veut changer aux mutations */
@@ -70,7 +71,7 @@ function lireLignes(f){
 /* ---------- L'EPOQUE : tout ce qui change le resultat d'une epreuve. Une autre epoque = les epreuves d'avant ne comptent plus. ---------- */
 function epoque(){
   return Cm.sha1(JSON.stringify({fichiers:Cm.shaFichiersEpoque(),epreuve:Cm.sha1(fs.readFileSync(EPREUVE)),genome:Cm.sha1(fs.readFileSync(path.join(EVO,'genome.js'))),
-    node:process.version,palier:CFG.palier,tmax:CFG.tmax,apres:CFG.apres,retouches:CFG.retouches||[],carte:CFG.carte||undefined})).slice(0,12);
+    node:process.version,palier:CFG.palier,tmax:CFG.tmax,apres:CFG.apres,retouches:CFG.retouches||[],carte:CFG.carte||undefined,main:CFG.main||undefined})).slice(0,12);
 }
 const epoqueDe=pop=>epoque()+(pop.jeux?'-j'+pop.jeux:'');   /* un jeu change ouvre aussi une epoque (pop.jeux compte ces changements) */
 /* l'empreinte du jeu sur le disque : la meme formule que ml/bot/piloter.js (index.html + figures.js) */
@@ -89,7 +90,9 @@ const copier=g=>({v:g.v,A:Object.assign({},g.A),WV:Array.from(g.WV),WS:Array.fro
    croisent gene par gene. Un pilote sans v.x (etat d'avant) prend les valeurs de depart. */
 const GX=CFG.genesExpert||[];
 const xRepare=x=>{const r={};for(const b of GX){const v=x&&typeof x[b.cle]==='number'&&isFinite(x[b.cle])?x[b.cle]:b.depart;r[b.cle]=Math.round(Math.min(b.max,Math.max(b.min,v))*1000)/1000;}return r;};
-function muterX(x,rng){const r=xRepare(x);for(const b of GX){if(rng.suivant()<CFG.pGeneExpert){let v=r[b.cle]+rng.normal()*CFG.sigmaGeneExpert*(b.max-b.min);if(v>b.max)v=2*b.max-v;else if(v<b.min)v=2*b.min-v;r[b.cle]=v;}}return xRepare(r);}
+/* (1/12, relecture) "eteint" : la valeur d'un reglage qui desactive sa regle. Un reglage eteint s'allume quatre fois moins souvent, et une mutation qui
+   retombe a moins d'un dixieme de l'etendue de cette valeur l'eteint pour de bon. Sans cela une regle non prouvee s'allumait chez six enfants sur dix. */
+function muterX(x,rng){const r=xRepare(x);for(const b of GX){const e=b.eteint!=null&&r[b.cle]===b.eteint;if(rng.suivant()<CFG.pGeneExpert*(e?.25:1)){let v=r[b.cle]+rng.normal()*CFG.sigmaGeneExpert*(b.max-b.min);if(v>b.max)v=2*b.max-v;else if(v<b.min)v=2*b.min-v;if(b.eteint!=null&&!e&&Math.abs(v-b.eteint)<.1*(b.max-b.min))v=b.eteint;r[b.cle]=v;}}return xRepare(r);}
 function croiserX(x1,x2,rng){const a=xRepare(x1),b=xRepare(x2),r={};for(const g of GX)r[g.cle]=rng.suivant()<.5?a[g.cle]:b[g.cle];return r;}
 /* l'identifiant d'un pilote : celui de son genome, mele a ses reglages d'expert quand il y en a (deux pilotes de meme genome peuvent differer) */
 const idDe=(g,x)=>GX.length?Cm.sha1(Gn.idDe(g)+'|'+JSON.stringify(xRepare(x))).slice(0,12):Gn.idDe(g);
@@ -148,7 +151,7 @@ function charger(pop){
 function lecture(j){
   const R=j.resultat||{};
   const o={valide:!!j.valide,raisons:j.raisons||[],phaseFin:j.phaseFin,morte:!!j.morte,cause:j.cause||null,tenu_s:j.tenu_s==null?null:j.tenu_s,censure:j.censure==null?null:!!j.censure,
-    carte:j.mort&&j.mort.etat?j.mort.etat.carte:null,s:j.mort&&j.mort.etat?j.mort.etat.s:null,tFin:j.tFin,msMur:j.msMur,jeu_sha:R.jeu_sha||null,simulateur:R.simulateur||null};
+    robot:j.robot||null,carte:j.mort&&j.mort.etat?j.mort.etat.carte:null,s:j.mort&&j.mort.etat?j.mort.etat.s:null,tFin:j.tFin,msMur:j.msMur,jeu_sha:R.jeu_sha||null,simulateur:R.simulateur||null};
   const I=j.imposition,E=j.entree,H=j.horloge;
   if(!I){o.type=j.morte?'avantPortail':'sansPortail';o.expo_s=0;o.mort=j.morte?1:0;o.compte=!!j.morte&&!CFG.carte;}
   else if(!E){o.type='transition';o.expo_s=Math.max(0,j.tFin-I.t);o.mort=j.morte?1:0;o.compte=!!j.morte&&!CFG.carte;}
@@ -174,9 +177,13 @@ function jouerUne(t,pop){
       if(!j||code!==0||!j.resultat||!j.resultat.jeu_sha)return fin(Object.assign(base(),{panne:true,compte:false,code:code,tue:tue,erreur:(pourquoi||err||'').slice(-300)}));
       if(CFG.carte&&!(j.carteTenue&&j.carteTenue.carte===CFG.carte&&j.carteTenue.crochet===1))
         return fin(Object.assign(base(),{panne:true,compte:false,code:code,tue:tue,erreur:'la map « '+CFG.carte+' » n\'est pas tenue : dbgBancCarte a rendu '+JSON.stringify(j.carteTenue&&j.carteTenue.crochet)}));
+      if(CFG.main&&j.robot!==CFG.main.decision+','+CFG.main.appui)
+        return fin(Object.assign(base(),{panne:true,compte:false,code:code,tue:tue,erreur:'la main de robot n\'a pas ete posee par l\'epreuve (robot = '+JSON.stringify(j.robot)+')'}));
       fin(Object.assign(base(),lecture(j)));};
     try{
-      const args=[EPREUVE,'--graine',String(t.graine),'--palier',String(CFG.palier),'--pilote',t.v.fichier,'--tmax',String(CFG.tmax),'--apres',String(CFG.apres)].concat(CFG.carte?['--carte',CFG.carte]:[]);
+      const args=[EPREUVE,'--graine',String(t.graine),'--palier',String(CFG.palier),'--pilote',t.v.fichier,'--tmax',String(CFG.tmax),'--apres',String(CFG.apres)].concat(CFG.carte?['--carte',CFG.carte]:[]).concat(CFG.main?['--robot',CFG.main.decision+','+CFG.main.appui]:[]);
+      /* (1/12) "main" : la main de robot de l'expert (une decision toutes les main.decision images, une touche de main.appui images au moins) ;
+         sans cette cle, les limites d'une main humaine (6 et 4), comme tous les autres bots */
       const p=cp.spawn(process.execPath,args,{cwd:RACINE,stdio:['ignore','pipe','pipe'],windowsHide:true});
       p.stdout.on('data',d=>{out+=d;});p.stderr.on('data',d=>{err=(err+d).slice(-1500);});
       /* la garde : une epreuve qui depasse gardeMinutes est tuee ; si le processus ne meurt pas, la place est rendue quand meme 30 s plus tard */
@@ -346,16 +353,16 @@ function ligneNote(c){if(!c||!c.n)return 'pas encore note';const ic=byar(c.morts
 function resume(pop,idx,enMarche){
   const N=noter(pop,idx),ch=vivant(pop,pop.champion.id),L=[],GC=new Set(grainesCoffre()),SC=parSha(idx,['coffre']);
   const coffre=v=>compte((SC.get(v.sha)||[]).filter(l=>GC.has(l.graine)));
-  L.push('LA SELECTION DE L\'EXPERT'+(CFG.carte?' — PEPINIERE « '+CFG.carte+' » (toutes les routes apres le premier portail sont de cette map)':'')+' — generation '+pop.generation+', epoque '+pop.epoque+', '+pop.vivants.length+' pilotes, palier '+CFG.palier);
+  L.push('LA SELECTION DE L\'EXPERT'+(CFG.carte?' — PEPINIERE « '+CFG.carte+' » (toutes les routes apres le premier portail sont de cette map)':'')+' — generation '+pop.generation+', epoque '+pop.epoque+', '+pop.vivants.length+' pilotes, palier '+CFG.palier+(CFG.main?', MAIN DE ROBOT ('+CFG.main.decision+' image(s) par decision, touches de '+CFG.main.appui+' image(s))':', main aux limites humaines (6 images par decision)'));
   L.push('ecrit le '+heure()+' ; '+(enMarche?'la selection tournait a ce moment-la':'la selection etait a l\'arret'));
   const cR=coffre(pop.referencePilote),cC=ch?coffre(ch):null,memePilote=pop.champion.id===pop.reference.id;
   L.push('','LE PROGRES, sur les '+CFG.coffre.graines+' graines du coffre (les memes pour tous, jamais utilisees pour choisir) :');
-  L.push('  le pilote de depart : '+ligneNote(cR));
+  L.push('  le pilote de depart'+(CFG.main?' (son texte d\'avant les regles, MAIS avec la main de robot : le gain de la main n\'est pas dans ce progres)':'')+' : '+ligneNote(cR));
   L.push('  le champion '+pop.champion.id+(pop.champion.nom?' ('+pop.champion.nom+')':'')+' (depuis la gen. '+pop.champion.depuis+') : '+(memePilote?'c\'est encore le pilote de depart':ligneNote(cC)));
   if(!memePilote&&cC&&cC.n&&cR.n&&cR.brut>0)L.push(cC.morts?'  -> il meurt '+fr(r2(cR.brut/cC.brut))+' fois moins souvent que le pilote de depart':'  -> aucune mort sur le coffre');
   const c=N.par[pop.champion.id];
   L.push('','LE CHAMPION, toutes ses epreuves d\'entrainement et de validation : '+ligneNote(c));
-  if(c&&c.instrument.n)L.push('  au sens strict de l\'epreuve (horloge partie, comparable au 1,67 du pilote d\'elite) : '+fr(r2(c.instrument.parMin))+' mort/min sur '+c.instrument.n+' epreuves');
+  if(c&&c.instrument.n)L.push('  au sens strict de l\'epreuve (horloge partie ; '+(CFG.main?'main de robot : PAS comparable au 1,67 mesure a main humaine':'comparable au 1,67 du pilote d\'elite')+') : '+fr(r2(c.instrument.parMin))+' mort/min sur '+c.instrument.n+' epreuves');
   if(c&&c.vMoy!=null)L.push('  sa vitesse au sol : '+fr(Math.round(c.vMoy))+' m/s en moyenne'+(c.vSeuil?' (seuil du palier '+fr(Math.round(c.vSeuil))+' m/s)':'')+(c.lent!=null?' ; '+fr(Math.round(100*c.lent))+' % du temps sous ce seuil':''));
   if(c&&c.morts)L.push('  ou il meurt : '+Object.entries(c.cartes).sort((a,b)=>b[1]-a[1]).map(e=>e[0]+' '+e[1]).join(', '));
   if(ch){const m=diff(ch.genome,pop.reference.genome);L.push('  ses genes changes ('+m.length+') : '+(m.slice(0,14).map(x=>x.cle+' '+(typeof x.ref==='number'?r2(x.ref):x.ref)+'->'+(typeof x.val==='number'?r2(x.val):x.val)).join(', ')||'aucun')+(m.length>14?'…':''));
@@ -415,7 +422,7 @@ async function sacre(pop,idx,N,notes){
       pop.champion={id:P.id,depuis:G,nom:P.nom||null};pop.sacres.push({generation:G,id:P.id,sha:P.sha,p:+p.toFixed(5),rapport:r2(rapport),ancien:ch.id});
       const nom='g'+String(G).padStart(4,'0')+'-'+P.id;
       Cm.ecrireAtomiqueOctets(path.join(F.champions,nom+'.js'),fs.readFileSync(P.fichier));
-      Cm.ecrireAtomique(path.join(F.champions,nom+'.json'),JSON.stringify({id:P.id,sha:P.sha,generation:G,genome:P.genome,x:xRepare(P.x),sansRetouches:!!P.sansRetouches,retouches:Cm.sha1(JSON.stringify(CFG.retouches||[])).slice(0,12),carte:CFG.carte||null,mutes:diff(P.genome,pop.reference.genome)},null,1)+'\n');
+      Cm.ecrireAtomique(path.join(F.champions,nom+'.json'),JSON.stringify({id:P.id,sha:P.sha,generation:G,genome:P.genome,x:xRepare(P.x),sansRetouches:!!P.sansRetouches,main:CFG.main||null,retouches:Cm.sha1(JSON.stringify(CFG.retouches||[])).slice(0,12),carte:CFG.carte||null,mutes:diff(P.genome,pop.reference.genome)},null,1)+'\n');
     }else P.rejet=G;
     sauver(pop);Cm.ajouterLigne(F.valid,ligne);
     if(decision==='sacre'){dire('★ NOUVEAU CHAMPION : '+P.id+' (generation '+G+')');if(!await assurerCoffre(P,pop,idx,N))return false;}

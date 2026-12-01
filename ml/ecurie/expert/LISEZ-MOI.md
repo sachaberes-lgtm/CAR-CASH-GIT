@@ -19,6 +19,12 @@
    Une règle de cinq lignes (lever la nitro et freiner avant un virage trop serré) fait passer la première mine de la grotte 12 fois sur 16 au lieu
    de 4 (`../etude/frein-avant-la-mine/LISEZ-MOI.md`). Tous les pilotes de la sélection la portent, sauf le pilote de départ, gardé tel qu'il
    était pour mesurer le progrès ; ses trois nombres (à quelle distance, au-dessus de quelle vitesse) sont réglés par la sélection elle-même.
+   **Et depuis le 1/12 à 13 h 57, l'expert a une main de robot** : une décision toutes les 3 images (20 par seconde) et des touches de 2 images,
+   au lieu des limites d'une main humaine (6 et 4) que tous les bots gardaient. Le même pilote, sans rien changer à son cerveau, meurt **trois
+   fois moins** dans la grotte au palier 30 (0,86 mort par minute contre 2,13 ; p = 0,003) et roule 6 % plus vite
+   (`../etude/trajectoire-dans-le-s/LISEZ-MOI.md`). C'est la ligne `"main"` de `config.json` et de `config-mine.json` ; la retirer revient à la
+   main d'avant. **C'est à Sacha de dire s'il la garde** : il avait dit que l'expert « peut avoir l'air robot ». Les bots à main humaine ne sont
+   pas touchés (aucun fichier de `ml/bot` ni de `ml/evolution` n'est modifié).
 7. **Ce que ça ne promet pas** : que le palier 30 soit tenable. Même avec le frein, l'expert meurt encore dans la grotte (18,6 s de vie au lieu
    de 6,9 s). Si le résumé montre toujours la même map après plusieurs jours, il faudra une règle de plus dans le cerveau (une vraie trajectoire
    dans les S, § 6) ou une décision sur le jeu.
@@ -100,7 +106,8 @@ estimation, pas une mesure. Plus l'expert vit longtemps, plus une épreuve est l
 | population | 16 pilotes | |
 | génération 0 | le pilote d'élite d'avant (sans le frein : c'est le pilote de départ, celui du coffre), le même avec le frein, cinq réglages « prudents » déjà essayés à la main, les gènes du champion du Ryzen (avec la main de machine), puis des mutations | partir de tout ce qu'on sait déjà |
 | le frein et la ligne | une retouche du texte de tous les pilotes (`config.json`, `retouches`) : sur les maps à décor (canyon, grotte, jade, ville), quand un virage serré est à moins de `freinT` secondes devant, la nitro est levée et le frein tenu au-dessus d'une part de sa vitesse sûre ; la ligne peut être décalée ; le virage d'après peut être regardé | le cerveau ne freinait jamais |
-| les réglages d'expert | huit nombres propres à chaque pilote (tableau du § 6 bis), qui mutent à chaque naissance (3 fois sur 10 chacun) et se croisent. Au départ : le frein de l'essai (2 s ; 0,6 ; 0,6), le reste neutre | le meilleur de trois essais n'est pas un optimum ; à 1,5 le frein ne sert presque plus, la sélection peut donc aussi l'éteindre |
+| la main | `"main": {"decision": 3, "appui": 2}` : une décision toutes les 3 images, des touches de 2 images au moins ; posée dans le processus de chaque épreuve (`--robot`), elle entre dans l'époque | l'expert « peut avoir l'air robot » ; trois fois moins de morts dans la grotte |
+| les réglages d'expert | onze nombres propres à chaque pilote (tableau du § 6 bis), qui mutent à chaque naissance (2 fois sur 10 chacun) et se croisent. Au départ : le frein de l'essai (2 s ; 0,6 ; 0,6), le reste neutre | le meilleur de trois essais n'est pas un optimum ; à 1,5 le frein ne sert presque plus, la sélection peut donc aussi l'éteindre |
 | graines par génération | 8, neuves, les mêmes pour tous | on compare les pilotes sur les mêmes courses |
 | renvois | les 4 moins bons à chaque génération (jamais le champion) | |
 | naissances | 1 « immigré » (le champion, 8 gènes changés fort), les autres par mutation (7 fois sur 10) ou croisement de deux bons | |
@@ -169,8 +176,11 @@ Sacha, 1/12 vers 0 h 50 : « lance des simulation ou il essayent en boucle de pa
 
 - **Ce que c'est** : la même sélection, avec une autre config (`config-mine.json`) : **toutes les routes après le premier portail sont des grottes**
   (`epreuve-carte.js`, la map tenue par le crochet du jeu), au palier 30. Chaque grotte commence par la mine : un pilote qui la passe retombe sur
-  une autre. 14 pilotes, 6 graines par génération, un coffre de 16 graines, ses propres réserves de graines.
-- **Ce que les pilotes peuvent essayer tout seuls** : huit réglages propres à chacun, qui mutent et se croisent.
+  une autre. 16 pilotes, 6 graines par génération, un coffre de 16 graines, ses propres réserves de graines, des épreuves de 480 s de jeu au plus.
+  Depuis le 1/12 à 13 h 57 elle joue avec la main de robot ; son pilote de départ aussi (le « progrès » du résumé ne contient donc pas le gain de
+  la main : à main humaine ce coffre donnait 5,08 morts par minute au pilote de départ et 3,2 au champion « extérieur tenu »).
+- **Ce que les pilotes peuvent essayer tout seuls** : onze réglages propres à chacun, qui mutent (2 fois sur 10 chacun) et se croisent. Un
+  réglage « éteint » s'allume quatre fois moins souvent, et une mutation qui retombe près de sa valeur d'extinction l'éteint pour de bon.
 
 | réglage | ce qu'il fait | départ |
 |---|---|---|
@@ -180,10 +190,15 @@ Sacha, 1/12 vers 0 h 50 : « lance des simulation ou il essayent en boucle de pa
 | `apresK` | regarder aussi le virage **d'après** (l'autre sens du S) et freiner pour lui | 1,5 : éteint |
 | `ligneAvant`, `ligneDans` | décaler la ligne avant le virage, puis dedans (positif = vers l'intérieur du virage) | 0 m |
 | `ligneApres` | dans un virage suivi d'un virage inverse, se placer vers l'intérieur de celui d'après | 0 m |
+| `volantAvance` | braquer d'après la route à (vitesse × ce temps) devant, à la place de la route sous les roues ; actif à partir de 0,1 s | 0 : éteint |
+| `vitMax` | au-dessus de cette part de la croisière réelle du palier, lever la nitro ; 0,15 plus haut, freiner | 3 : éteint |
+| `orbeFuite` | ne plus viser l'orbe de vitesse (× 2), et s'en écarter d'autant de mètres | 0 : éteint |
 
 - **Les treize approches de départ** : le pilote d'avant sans rien ; trois freins (0,6 ; 0,5 ; 0,45 de plus loin) ; quatre lignes (extérieur puis
   intérieur, l'inverse, tout à l'extérieur, tout à l'intérieur) ; « voit le virage d'après » ; « intérieur du virage d'après » ; « frein sans
-  flèche » ; le pilote prudent avec frein ; et **une ligne seule, sans frein**. Plus un mutant.
+  flèche » ; le pilote prudent avec frein ; et **une ligne seule, sans frein**. Plus, depuis le 1/12 à 13 h 57 : « s'écarte de l'orbe de vitesse (9 m) », « orbe écarté et plafond de vitesse 1,2 », « volant anticipé 0,2 s »,
+  et des mutants. Ces trois dernières règles n'ont rien donné de net sur 16 grottes (`../etude/trajectoire-dans-le-s/`) : c'est à la pépinière de
+  les juger. L'orbe de vitesse est la première cause de mort de la main de robot (actif dans 7 à 9 morts sur 16).
 - **Le sacre y est plus sévère** (12 graines par regard, p ≤ 0,02) : presque toutes les épreuves finissent par une mort en 5 à 60 s, un test
   facile couronnerait du bruit une fois sur dix.
 - **Lancer** (Ryzen) : `lancer-mine.cmd 10` ; arrêter : `arreter-mine.cmd` ; état dans `etat-mine\` ; `envoyer-expert.cmd` l'envoie aussi.

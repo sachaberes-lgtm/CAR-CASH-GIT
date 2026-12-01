@@ -1,0 +1,40 @@
+2026-12-01T11:44:22.542Z 32 epreuve(s) a jouer, 3 a la fois
+2026-12-01T11:47:42.757Z robot-3@7000000 : 54 s au palier, roche a s=6295 (route 2)
+2026-12-01T11:48:58.981Z robot-3@7000043 : 81 s au palier, roche a s=7742 (route 3)
+2026-12-01T11:50:26.480Z robot-1@7000043 : 48 s au palier, roche a s=6695 (route 2)
+2026-12-01T11:50:50.210Z robot-3@7000086 : 26 s au palier, roche a s=12180 (route 1)
+2026-12-01T11:52:46.323Z robot-1@7000086 : 25 s au palier, roche a s=9251 (route 1)
+2026-12-01T11:56:17.666Z robot-3@7000129 : 112 s au palier, roche a s=4954 (route 4)
+2026-12-01T11:56:26.937Z robot-1@7000000 : 241 s au palier, roche a s=9126 (route 8)
+2026-12-01T11:56:38.809Z robot-3@7000172 : ECHEC code 0
+2026-12-01T11:58:04.131Z robot-3@7000215 : 28 s au palier, roche a s=13194 (route 1)
+2026-12-01T11:59:56.960Z robot-1@7000129 : 154 s au palier, roche a s=6882 (route 5)
+2026-12-01T12:01:16.999Z robot-1@7000215 : 61 s au palier, lave a s=13306 (route 2)
+2026-12-01T12:01:41.277Z robot-3@7000258 : 10 s au palier, roche a s=4282 (route 1)
+2026-12-01T12:03:55.680Z robot-1@7000172 : 186 s au palier, roche a s=13050 (route 5)
+2026-12-01T12:04:37.177Z robot-3@7000301 : 31 s au palier, roche a s=2070 (route 2)
+2026-12-01T12:05:28.743Z robot-1@7000301 : 3 s au palier, roche a s=1784 (route 1)
+2026-12-01T12:06:09.052Z robot-1@7000258 : 60 s au palier, roche a s=2069 (route 3)
+2026-12-01T12:06:19.918Z robot-3@7000344 : 29 s au palier, roche a s=14544 (route 1)
+2026-12-01T12:08:35.930Z robot-1@7000387 : 23 s au palier, roche a s=10999 (route 1)
+2026-12-01T12:08:48.624Z robot-1@7000344 : 57 s au palier, roche a s=14049 (route 2)
+2026-12-01T12:10:18.525Z robot-3@7000387 : 69 s au palier, roche a s=7430 (route 3)
+2026-12-01T12:12:58.765Z robot-1@7000430 : 80 s au palier, roche a s=10256 (route 3)
+2026-12-01T12:15:31.978Z robot-3@7000430 : 140 s au palier, roche a s=6587 (route 5)
+2026-12-01T12:16:11.539Z robot-3@7000473 : 112 s au palier, roche a s=5073 (route 4)
+2026-12-01T12:18:24.180Z robot-3@7000516 : 49 s au palier, roche a s=11942 (route 2)
+2026-12-01T12:18:42.503Z robot-1@7000473 : 104 s au palier, roche a s=6681 (route 4)
+2026-12-01T12:20:18.648Z robot-3@7000559 : 12 s au palier, roche a s=5121 (route 1)
+2026-12-01T12:21:43.646Z robot-3@7000602 : 29 s au palier, roche a s=12406 (route 1)
+2026-12-01T12:22:14.937Z robot-1@7000516 : 110 s au palier, roche a s=7487 (route 4)
+2026-12-01T12:23:20.799Z robot-1@7000602 : 9 s au palier, roche a s=6625 (route 1)
+2026-12-01T12:27:36.840Z robot-1@7000559 : 190 s au palier, roche a s=7839 (route 6)
+2026-12-01T12:29:44.945Z robot-1@7000645 : 116 s au palier, roche a s=2217 (route 5)
+2026-12-01T12:31:56.207Z robot-3@7000645 : 260 s au palier, roche a s=8366 (route 8)
+2026-12-01T12:31:56.207Z fini
+robot-3      15 epreuves ; 15 morts en 17,37 min = 0,86 mort/min (vie 69 s) ; i 0-7 : 1,23 ; i 8-15 : 0,69 ; 1res mines passees 15 sur 15 ; vitesse 461 m/s
+             contre champion sur les 15 memes graines : 0,86 contre 2,58 mort/min, rapport 0,34 ; p (moins de morts) = 0.0029 ; p (plus de morts) = 0.9991
+             0:54s@6295(r2) 1:81s@7742(r3) 2:26s@12180 3:112s@4954(r4) 5:28s@13194 6:10s@4282 7:31s@2070(r2) 8:29s@14544 9:69s@7430(r3) 10:140s@6587(r5) 11:112s@5073(r4) 12:49s@11942(r2) 13:12s@5121 14:29s@12406 15:260s@8366(r8)
+robot-1      16 epreuves ; 16 morts en 24,47 min = 0,65 mort/min (vie 92 s) ; i 0-7 : 0,62 ; i 8-15 : 0,70 ; 1res mines passees 15 sur 16 ; vitesse 460 m/s
+             contre champion sur les 16 memes graines : 0,65 contre 2,13 mort/min, rapport 0,31 ; p (moins de morts) = 0.0010 ; p (plus de morts) = 0.9997
+             0:241s@9126(r8) 1:48s@6695(r2) 2:25s@9251 3:154s@6882(r5) 4:186s@13050(r5) 5:61s@13306(r2) 6:60s@2069(r3) 7:3s@1784 8:57s@14049(r2) 9:23s@10999 10:80s@10256(r3) 11:104s@6681(r4) 12:110s@7487(r4) 13:190s@7839(r6) 14:9s@6625 15:116s@2217(r5)
