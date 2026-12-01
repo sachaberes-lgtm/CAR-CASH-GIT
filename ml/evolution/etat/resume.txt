@@ -1,12 +1,12 @@
-Generation 115, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
+Generation 116, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
 EN MARCHE (pid 15712, signe de vie il y a 13 s, lance le 01/12 04:04)
-Debit : 357 courses/h (gen. 114 : 504 courses dont 504 jouees, 0 du cache, en 85 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 9.5 +- 0.2, palier 7.9, fig. 0.51/min, racc. 0.59/min (468 courses)
-Meneur   f744979219a8 : F 11.1 +- 0.5, palier 9.4, fig. 0.52/min, racc. 0.61/min (60 courses)
-Temoin   19e3767cc346 (c0025) : F 9.6 +- 0.2, palier 7.1, fig. 0.82/min, racc. 0.81/min (468 courses)
+Debit : 356 courses/h (gen. 115 : 312 courses dont 312 jouees, 0 du cache, en 53 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 9.6 +- 0.2, palier 7.9, fig. 0.51/min, racc. 0.59/min (480 courses)
+Meneur   da968d090d88 : F 11.1 +- 0.5, palier 9.3, fig. 0.54/min, racc. 0.68/min (60 courses)
+Temoin   19e3767cc346 (c0025) : F 9.6 +- 0.2, palier 7.1, fig. 0.82/min, racc. 0.81/min (480 courses)
 Coffre (01/12 15:24, gen. 107, 40 courses) : champion - temoin = palier +1.48, E -0.05, ecart classique -0.06
 Validation (gen. 114) : f7449792 contre f2eca54e : pas sacre au plafond (7e regard, 96 graines) (dF +0.47 +- 0.56)
-Gen. 114 : 0 course(s) non mesuree(s) sur 504 (0.0 %), 0 panne(s) de cerveau
+Gen. 115 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
 Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.16, t...
