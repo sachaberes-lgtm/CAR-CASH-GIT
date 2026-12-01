@@ -24,21 +24,37 @@ const REGLE_VOLANT=
 "        let c8=cl((m.ligne+e9-v.lat)/(.9*vit),-R.capLigne,R.capLigne);if(v.lat>max)c8=Math.min(c8,-.05);else if(v.lat<-max)c8=Math.max(c8,.05);\n"+
 "        o9.volant=cl((.93*k9*v.vitesse+(c8-(+v.cap||0))*3)/lmax,-1,1);delete o9.ligne;\n"+
 "      }\n";
+/* LA DISCIPLINE DE VITESSE (second pari, prediction-2.md) : sur les maps a decor, vitMax = le plafond de vitesse en parts de la croisiere du palier
+   (2,75 x v.palier.vmax, la formule de vPalier du jeu) : au-dessus la nitro est levee, 0,15 plus haut le frein est tenu ; orbeFuite = ne plus viser
+   l'orbe de vitesse (ORBE_APRES, dans aRamasser) et decaler la ligne quand elle passe a moins de orbeFuite metres d'un orbe de vitesse proche. */
+const DEBUT="  {const g9=v.virage,o9=regarde?{ligne:ligne,nitro:m.nitro,regarder:'sorties'}:{ligne:ligne,nitro:m.nitro};\n";
+const REGLE_DISCIPLINE=
+"    if(DECOR[v.carte]){\n"+
+"      const q9=v.palier&&v.palier.vmax>0?v.vitesse/(2.75*v.palier.vmax):0;\n"+
+"      if(q9>{{vitMax}}){o9.nitro=false;if(q9>{{vitMax}}+.15&&Math.abs(+v.volant||0)<.2&&!v.drift)o9.manche=1;}\n"+
+"      if({{orbeFuite}}>0&&typeof o9.ligne==='number'&&!lache){const z9=(Array.isArray(v.orbes)?v.orbes:[]).find(o=>o&&o.pouvoir==='vitesse'&&o.d<Math.max(60,v.vitesse*1.2)&&Math.abs(cote(o)-m.ligne)<{{orbeFuite}});\n"+
+"        if(z9){const c7=cote(z9),f7=cl(c7+(m.ligne>=c7?1:-1)*{{orbeFuite}},-max,max)-m.ligne;if(f7){const c6=cl((o9.ligne-v.lat+f7)/(.9*vit),-.4,.4);o9.ligne=v.lat+.9*vit*c6;}}}\n"+
+"    }\n";
+const ORBE_AVANT="  const orbe=O.find(o=>o.d<220&&prend(o.d,cote(o)));",ORBE_APRES="  const orbe=O.find(o=>!({{orbeFuite}}>0&&DECOR[v.carte]&&o.pouvoir==='vitesse')&&o.d<220&&prend(o.d,cote(o)));";
 const AVANT="      const trop9=v.vitesse>{{apresK}}*vS2;\n";
 const W9_AVANT="const w9=cl(((+v.lacetRoute||0)+(cl((o9.ligne-v.lat)/(.9*vit),-.4,.4)-(+v.cap||0))*3)/lmax,-1,1);";
 const W9_APRES="const w9=typeof o9.volant==='number'?o9.volant:cl(((+v.lacetRoute||0)+(cl((o9.ligne-v.lat)/(.9*vit),-.4,.4)-(+v.cap||0))*3)/lmax,-1,1);";
 function retouche(){
   const R=CFG.retouches[0];let t=R.remplace;
-  for(const [a,b] of [[AVANT,REGLE_VOLANT+AVANT],[W9_AVANT,W9_APRES]]){if(t.split(a).length!==2)throw new Error('la retouche de config-mine.json a change : « '+a.slice(0,50)+' » introuvable');t=t.replace(a,()=>b);}
+  for(const [a,b] of [[DEBUT,DEBUT+REGLE_DISCIPLINE],[AVANT,REGLE_VOLANT+AVANT],[W9_AVANT,W9_APRES]]){if(t.split(a).length!==2)throw new Error('la retouche de config-mine.json a change : « '+a.slice(0,50)+' » introuvable');t=t.replace(a,()=>b);}
   return {cherche:R.cherche,remplace:t};
 }
-const DEPART={};for(const g of CFG.genesExpert)DEPART[g.cle]=g.depart;DEPART.volantAvance=0;
+const DEPART={};for(const g of CFG.genesExpert)DEPART[g.cle]=g.depart;DEPART.volantAvance=0;DEPART.vitMax=9;DEPART.orbeFuite=0;
 const CHAMPION={ligneAvant:-8,ligneDans:-8};   /* le champion de la pepiniere au 1/12 a 11 h : « frein 0,6 exterieur tenu » */
 const VARIANTES={
   'champion':   {x:CHAMPION},
   'sans-avance':{x:CHAMPION,genes:[["avanceCap:0.25,capAvance:0.25","avanceCap:0,capAvance:0"]]},
   'anticipe-12':{x:Object.assign({},CHAMPION,{volantAvance:.12})},
-  'anticipe-20':{x:Object.assign({},CHAMPION,{volantAvance:.2})}};
+  'anticipe-20':{x:Object.assign({},CHAMPION,{volantAvance:.2})},
+  'sans-orbe':    {x:Object.assign({},CHAMPION,{orbeFuite:7})},
+  'plafond-13':   {x:Object.assign({},CHAMPION,{vitMax:1.3})},
+  'discipline-13':{x:Object.assign({},CHAMPION,{orbeFuite:7,vitMax:1.3})},
+  'discipline-11':{x:Object.assign({},CHAMPION,{orbeFuite:7,vitMax:1.1})}};
 function fabriquer(){
   const base=fs.readFileSync(MACHINE,'utf8'),R=retouche();
   if(base.split(R.cherche).length!==2)throw new Error('la ligne de fin de conduite au sol n\'est pas presente une fois dans machine.js');
@@ -46,9 +62,12 @@ function fabriquer(){
   for(const n of Object.keys(VARIANTES)){const V=VARIANTES[n],X=Object.assign({},DEPART,V.x);
     const neuf=R.remplace.replace(/\{\{(\w+)\}\}/g,(m,c)=>{if(!(c in X))throw new Error('reglage inconnu '+c);return String(X[c]);});
     let t=base.replace(R.cherche,()=>neuf);
+    if(t.split(ORBE_AVANT).length!==2)throw new Error('aRamasser a change : la ligne de l\'orbe est introuvable');
+    t=t.replace(ORBE_AVANT,()=>ORBE_APRES.replace(/\{\{(\w+)\}\}/g,(m,c)=>String(X[c])));
     for(const [a,b] of V.genes||[]){if(t.split(a).length!==2)throw new Error(n+' : « '+a+' » introuvable une fois');t=t.replace(a,b);}
     new Function(t.replace(/^#!.*\n/,''));
-    fs.writeFileSync(path.join(ICI,'pilotes',n+'.js'),t);console.log(n+' : '+JSON.stringify(V.x)+(V.genes?' + genes '+JSON.stringify(V.genes.map(g=>g[1])):'')+' ; '+t.length+' caracteres');}
+    const f9=path.join(ICI,'pilotes',n+'.js');if(fs.existsSync(f9)){console.log(n+' : deja fabrique (garde tel quel)');continue;}
+    fs.writeFileSync(f9,t);console.log(n+' : '+JSON.stringify(V.x)+(V.genes?' + genes '+JSON.stringify(V.genes.map(g=>g[1])):'')+' ; '+t.length+' caracteres');}
 }
 const graine=i=>7000000+43*i,dossier=n=>path.join(ICI,'sorties',n);
 function lire(n,g){try{return JSON.parse(fs.readFileSync(path.join(dossier(n),g+'.json'),'utf8'));}catch(e){return null;}}
