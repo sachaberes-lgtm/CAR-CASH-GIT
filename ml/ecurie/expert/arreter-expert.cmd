@@ -6,7 +6,8 @@ REM Cree aussi etat\ARRETE : ni la tache planifiee ni la relance apres erreur ne
 REM Rien n'est perdu : au prochain lancement, la generation interrompue reprend la ou elle en etait.
 setlocal EnableExtensions
 set "ICI=%~dp0"
-set "ETAT=%ICI%etat"
+if not defined EXPERT_ETAT set "EXPERT_ETAT=%ICI%etat"
+set "ETAT=%EXPERT_ETAT%"
 if not exist "%ETAT%" mkdir "%ETAT%"
 type nul >"%ETAT%\ARRETE"
 if not exist "%ETAT%\verrou.json" goto rien

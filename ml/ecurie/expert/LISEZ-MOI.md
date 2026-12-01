@@ -99,8 +99,8 @@ estimation, pas une mesure. Plus l'expert vit longtemps, plus une épreuve est l
 |---|---|---|
 | population | 16 pilotes | |
 | génération 0 | le pilote d'élite d'avant (sans le frein : c'est le pilote de départ, celui du coffre), le même avec le frein, cinq réglages « prudents » déjà essayés à la main, les gènes du champion du Ryzen (avec la main de machine), puis des mutations | partir de tout ce qu'on sait déjà |
-| le frein | une retouche du texte de tous les pilotes (`config.json`, `retouches`) : sur les maps à décor, quand un virage serré est à moins de `freinT` secondes devant, la nitro est levée au-dessus de `freinKN` × sa vitesse sûre et le frein tenu au-dessus de `freinKF` × | le cerveau ne freinait jamais |
-| les réglages d'expert | `freinT` (départ 2 s, de 0,5 à 4), `freinKN` et `freinKF` (départ 0,6, de 0,2 à 1,5) : propres à chaque pilote, ils mutent à chaque naissance (3 fois sur 10 chacun) et se croisent | le meilleur de trois essais n'est pas un optimum ; à 1,5 le frein ne sert presque plus, la sélection peut donc aussi l'éteindre |
+| le frein et la ligne | une retouche du texte de tous les pilotes (`config.json`, `retouches`) : sur les maps à décor (canyon, grotte, jade, ville), quand un virage serré est à moins de `freinT` secondes devant, la nitro est levée et le frein tenu au-dessus d'une part de sa vitesse sûre ; la ligne peut être décalée ; le virage d'après peut être regardé | le cerveau ne freinait jamais |
+| les réglages d'expert | huit nombres propres à chaque pilote (tableau du § 6 bis), qui mutent à chaque naissance (3 fois sur 10 chacun) et se croisent. Au départ : le frein de l'essai (2 s ; 0,6 ; 0,6), le reste neutre | le meilleur de trois essais n'est pas un optimum ; à 1,5 le frein ne sert presque plus, la sélection peut donc aussi l'éteindre |
 | graines par génération | 8, neuves, les mêmes pour tous | on compare les pilotes sur les mêmes courses |
 | renvois | les 4 moins bons à chaque génération (jamais le champion) | |
 | naissances | 1 « immigré » (le champion, 8 gènes changés fort), les autres par mutation (7 fois sur 10) ou croisement de deux bons | |
@@ -163,12 +163,48 @@ et ses propres épreuves de validation le font redescendre.
 - **À faire grossir un jour** : `courses.jsonl` n'est jamais purgé (environ 500 octets par épreuve, relu en entier au lancement : sans souci avant
   des mois) ; `pilotes/` garde 69 Ko par pilote né.
 
+## 6 bis. La pépinière de la mine (1/12/2026)
+
+Sacha, 1/12 vers 0 h 50 : « lance des simulation ou il essayent en boucle de passer le S en tantant differentes approche par eux meme ».
+
+- **Ce que c'est** : la même sélection, avec une autre config (`config-mine.json`) : **toutes les routes après le premier portail sont des grottes**
+  (`epreuve-carte.js`, la map tenue par le crochet du jeu), au palier 30. Chaque grotte commence par la mine : un pilote qui la passe retombe sur
+  une autre. 14 pilotes, 6 graines par génération, un coffre de 16 graines, ses propres réserves de graines.
+- **Ce que les pilotes peuvent essayer tout seuls** : huit réglages propres à chacun, qui mutent et se croisent.
+
+| réglage | ce qu'il fait | départ |
+|---|---|---|
+| `freinT` | à combien de secondes du virage la règle s'éveille | 2 s |
+| `freinKN`, `freinKF` | au-dessus de quelle part de la vitesse sûre du virage lever la nitro, puis freiner (1,5 = presque jamais) | 0,6 |
+| `freinVol` | le frein n'est tenu que si le volant demandé reste sous cette valeur (au-delà, la flèche du bas ouvre un drift au lieu de freiner) | 1,01 : pas de garde |
+| `apresK` | regarder aussi le virage **d'après** (l'autre sens du S) et freiner pour lui | 1,5 : éteint |
+| `ligneAvant`, `ligneDans` | décaler la ligne avant le virage, puis dedans (positif = vers l'intérieur du virage) | 0 m |
+| `ligneApres` | dans un virage suivi d'un virage inverse, se placer vers l'intérieur de celui d'après | 0 m |
+
+- **Les treize approches de départ** : le pilote d'avant sans rien ; trois freins (0,6 ; 0,5 ; 0,45 de plus loin) ; quatre lignes (extérieur puis
+  intérieur, l'inverse, tout à l'extérieur, tout à l'intérieur) ; « voit le virage d'après » ; « intérieur du virage d'après » ; « frein sans
+  flèche » ; le pilote prudent avec frein ; et **une ligne seule, sans frein**. Plus un mutant.
+- **Le sacre y est plus sévère** (12 graines par regard, p ≤ 0,02) : presque toutes les épreuves finissent par une mort en 5 à 60 s, un test
+  facile couronnerait du bruit une fois sur dix.
+- **Lancer** (Ryzen) : `lancer-mine.cmd 10` ; arrêter : `arreter-mine.cmd` ; état dans `etat-mine\` ; `envoyer-expert.cmd` l'envoie aussi.
+  La pépinière et la sélection générale ne se voient pas : si les deux tournent sur le même PC, partager (par exemple 5 et 5).
+- **Faire passer un gagnant à la sélection générale** : copier **le dernier** fichier de `etat-mine\champions\` (un seul, pas tout le dossier) dans
+  `etat\candidats\`, puis arrêter et relancer la sélection générale. Les deux configs portent la même règle et les mêmes réglages.
+- **Ce que ça ne mesure pas** : la vitesse. La note compte les morts par minute ; un pilote qui freine beaucoup « tient » en roulant lentement.
+  Les réglages de frein ne descendent pas sous 0,45, et le résumé affiche la vitesse moyenne du champion et la part du temps passée sous le seuil
+  du palier (85 % de sa croisière). Si l'expert doit rester « à vitesse max », c'est à Sacha de dire où est la barre.
+- **Relu par deux sessions adverses** (1/12, 0 h 53 à 1 h 10, sans course) : un défaut bloquant dans la première écriture de la ligne (elle coupait
+  l'anticipation du virage dès qu'un décalage n'était pas nul : 6 pilotes sur 12), et dix autres, corrigés ; la pépinière a été relancée à neuf.
+  Leur constat qui reste : la règle a été vérifiée sur des vues fabriquées et une main simulée, **pas encore sur des courses** : c'est la
+  pépinière elle-même qui dira si la ligne ou le virage d'après servent à quelque chose.
+
 ## 7. Les fichiers
 
 | fichier | rôle |
 |---|---|
 | `expert.js` | la sélection : `lancer`, `etat`, `verifier` (à blanc) |
 | `epreuve.js` | une épreuve au palier imposé (copie figée ; elle entre dans l'époque) |
-| `config.json` | tous les réglages |
+| `config.json` | tous les réglages de la sélection générale |
+| `config-mine.json`, `epreuve-carte.js`, `lancer-mine.cmd`, `arreter-mine.cmd`, `etat-mine/` | la pépinière de la mine (§ 6 bis) |
 | `lancer-expert.cmd`, `arreter-expert.cmd`, `envoyer-expert.cmd`, `installer-tache-expert.cmd` | les gestes de Sacha |
 | `etat/` | l'état sur le PC de la sélection : `population.json`, `generations.jsonl`, `validations.jsonl`, `coffre.jsonl`, `resume.txt`, `champions/` (légers, envoyés) ; `courses.jsonl`, `pilotes/`, `sortie.log`, la copie `population.json.avant` (restent sur le PC) |

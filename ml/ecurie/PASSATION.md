@@ -1,4 +1,4 @@
-# Passation — l'écurie des bots, le 1/12/2026 à 0 h 05
+# Passation — l'écurie des bots, le 1/12/2026 à 1 h 30
 
 À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (16 h 59) est dans l'historique git ; tout ce qui précède
 le 30/11 à 15 h est dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
@@ -64,7 +64,15 @@ humain ; elle ne fabrique qu'un niveau.
 
 ## 3. Ce qui tourne
 
-- **Sur le Xeon : la sélection de l'expert AVEC LE FREIN, relancée à neuf le 1/12 à 0 h 02**, 3 épreuves à la fois, dans une fenêtre réduite à son
+- **Sur le Xeon : LA PÉPINIÈRE DE LA MINE, lancée le 1/12 à 1 h 13**, 3 épreuves à la fois, dans une fenêtre réduite à son nom (`expert/LISEZ-MOI.md`
+  § 6 bis) : 14 pilotes qui ne jouent que des grottes au palier 30 et essaient seuls différentes façons de prendre le S (frein, ligne, virage
+  d'après). État dans `ml/ecurie/expert/etat-xeon-mine/` (jamais commité) ; suivre :
+  `node ml/ecurie/expert/expert.js etat --config ml/ecurie/expert/config-mine.json --etat ml/ecurie/expert/etat-xeon-mine` ; arrêter :
+  `type nul > ml\ecurie\expert\etat-xeon-mine\STOP` ; relancer (elle reprend) : `node ml/ecurie/expert/expert.js lancer --n 3 --config
+  ml/ecurie/expert/config-mine.json --etat ml/ecurie/expert/etat-xeon-mine`. Une première pépinière (0 h 52 à 1 h 12) avait une règle de ligne
+  fausse : son état est de côté dans `etat-xeon-mine-regle-fausse/`, à ne pas lire.
+- **Arrêtée sur le Xeon pour lui laisser le processeur : la sélection générale de l'expert avec le frein** (0 h 02 à 0 h 52, génération 0 à moitié),
+  dans une fenêtre réduite à son
   nom. La première marche (sans frein, 19 h 32 à 23 h 40) est gardée de côté dans `etat-xeon-avant-frein/`. État dans
   `ml/ecurie/expert/etat-xeon/` (**jamais commité**, ignoré par git) ; suivre : `node ml/ecurie/expert/expert.js etat --etat ml/ecurie/expert/etat-xeon`.
   Une génération (128 épreuves) y prend plus d'une heure. Pour l'arrêter proprement : `type nul > ml\ecurie\expert\etat-xeon\STOP`.

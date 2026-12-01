@@ -16,7 +16,10 @@ REM Le Node utilise est celui de la selection des bots (ml\evolution\etat\node.t
 REM   RIEN n'est lance (un autre Node ouvrirait une nouvelle epoque : les epreuves deja jouees ne compteraient plus). Sans node.txt : "node" du PATH.
 setlocal EnableExtensions
 set "ICI=%~dp0"
-set "ETAT=%ICI%etat"
+REM (1/12) lancer-mine.cmd pose EXPERT_ETAT (le dossier d'etat) et EXPERT_CONFIG (--config ...) puis appelle ce fichier : la pepiniere de la mine
+REM a ainsi son propre etat, son propre ARRETE et son propre journal d'erreurs. Sans ces variables : la selection generale (etat\, config.json).
+if not defined EXPERT_ETAT set "EXPERT_ETAT=%ICI%etat"
+set "ETAT=%EXPERT_ETAT%"
 if not exist "%ETAT%" mkdir "%ETAT%"
 set "MODE=main"
 if /i "%~1"=="auto" (
@@ -50,13 +53,14 @@ title CASH CAR - selection de l'expert - ne pas fermer, arreter-expert.cmd pour 
 cd /d "%ICI%..\..\.."
 echo.
 echo   La selection de l'expert demarre (%ARGS% ).
-echo   Laisse cette fenetre ouverte : elle ne montre rien, tout va dans ml\ecurie\expert\etat\sortie.log.
-echo   Pour suivre : ml\ecurie\expert\etat\resume.txt
-echo   Pour arreter proprement : double-clic sur ml\ecurie\expert\arreter-expert.cmd
+echo   Laisse cette fenetre ouverte : elle ne montre rien, tout va dans sortie.log du dossier d'etat :
+echo     %ETAT%
+echo   Pour suivre : resume.txt dans ce dossier.
+echo   Pour arreter proprement : arreter-expert.cmd ^(ou arreter-mine.cmd pour la pepiniere de la mine^)
 echo.
 set /a ESSAIS=0
 :boucle
-"%NODE%" "%ICI%expert.js" lancer %ARGS% >nul 2>>"%ETAT%\node-erreurs.log"
+"%NODE%" "%ICI%expert.js" lancer %ARGS% --etat "%ETAT%" %EXPERT_CONFIG% >nul 2>>"%ETAT%\node-erreurs.log"
 set "CODE=%ERRORLEVEL%"
 if "%CODE%"=="3" (
   echo   [%date% %time%] le jeu ou un fichier du bot a change : je relance, une nouvelle epoque s'ouvre.

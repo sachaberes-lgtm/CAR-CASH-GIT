@@ -14,11 +14,13 @@ for /f "delims=" %%b in ('git rev-parse --abbrev-ref HEAD 2^>nul') do set "BRANC
 if not defined BRANCHE ( echo   Ce dossier n'est pas un depot git : rien n'est envoye. & goto fin )
 if /i "%BRANCHE%"=="main" ( echo   REFUSE : ce dossier est sur la branche main. Rien n'est envoye. & goto fin )
 if /i "%BRANCHE%"=="HEAD" ( echo   REFUSE : pas de branche courante. Rien n'est envoye. & goto fin )
-if not exist "ml\ecurie\expert\etat\population.json" ( echo   La selection de l'expert n'a jamais tourne ici : rien a envoyer. & goto fin )
-git add -- ml/ecurie/expert/etat
-git diff --cached --quiet -- ml/ecurie/expert/etat
+if not exist "ml\ecurie\expert\etat\population.json" if not exist "ml\ecurie\expert\etat-mine\population.json" ( echo   Ni la selection de l'expert ni la pepiniere n'ont tourne ici : rien a envoyer. & goto fin )
+set "QUOI=ml/ecurie/expert/etat"
+if exist "ml\ecurie\expert\etat-mine\population.json" set "QUOI=ml/ecurie/expert/etat ml/ecurie/expert/etat-mine"
+git add -- %QUOI%
+git diff --cached --quiet -- %QUOI%
 if not errorlevel 1 ( echo   Rien de nouveau depuis le dernier envoi. & goto pousser )
-git commit --only -m "BOTS-ML expert : etat de la selection de l'expert" -- ml/ecurie/expert/etat
+git commit --only -m "BOTS-ML expert : etat de la selection de l'expert" -- %QUOI%
 if errorlevel 1 ( echo   Le commit a echoue : rien n'est envoye. & goto fin )
 :pousser
 git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=120 push origin HEAD:refs/heads/%BRANCHE%
