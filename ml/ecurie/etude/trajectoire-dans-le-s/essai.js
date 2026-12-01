@@ -54,12 +54,15 @@ const VARIANTES={
   'sans-orbe':    {x:Object.assign({},CHAMPION,{orbeFuite:7})},
   'plafond-13':   {x:Object.assign({},CHAMPION,{vitMax:1.3})},
   'discipline-13':{x:Object.assign({},CHAMPION,{orbeFuite:7,vitMax:1.3})},
-  'discipline-11':{x:Object.assign({},CHAMPION,{orbeFuite:7,vitMax:1.1})}};
+  'discipline-11':{x:Object.assign({},CHAMPION,{orbeFuite:7,vitMax:1.1})},
+  /* troisieme pari (prediction-3.md) : le texte du champion, inchange, avec une main de robot (--robot D,A de epreuve-trace.js) */
+  'robot-3':{x:CHAMPION,pilote:'champion',robot:'3,2'},
+  'robot-1':{x:CHAMPION,pilote:'champion',robot:'1,1'}};
 function fabriquer(){
   const base=fs.readFileSync(MACHINE,'utf8'),R=retouche();
   if(base.split(R.cherche).length!==2)throw new Error('la ligne de fin de conduite au sol n\'est pas presente une fois dans machine.js');
   fs.mkdirSync(path.join(ICI,'pilotes'),{recursive:true});
-  for(const n of Object.keys(VARIANTES)){const V=VARIANTES[n],X=Object.assign({},DEPART,V.x);
+  for(const n of Object.keys(VARIANTES)){const V=VARIANTES[n],X=Object.assign({},DEPART,V.x);if(V.pilote)continue;   /* une variante de main : le texte d'un autre pilote */
     const neuf=R.remplace.replace(/\{\{(\w+)\}\}/g,(m,c)=>{if(!(c in X))throw new Error('reglage inconnu '+c);return String(X[c]);});
     let t=base.replace(R.cherche,()=>neuf);
     if(t.split(ORBE_AVANT).length!==2)throw new Error('aRamasser a change : la ligne de l\'orbe est introuvable');
@@ -99,14 +102,16 @@ if(CMD==='fabriquer')fabriquer();
 else if(CMD==='compter')compter(Object.keys(VARIANTES),opt('contre','champion'));
 else if(CMD==='jouer'){
   const noms=opt('variantes','').split(',').filter(Boolean),DE=+opt('de',0),NB=+opt('n',8),TR=!!opt('trace',null);
-  for(const n of noms)if(!fs.existsSync(path.join(ICI,'pilotes',n+'.js')))throw new Error('pilote absent : '+n+' (node essai.js fabriquer)');
+  const fichierDe=n=>path.join(ICI,'pilotes',((VARIANTES[n]||{}).pilote||n)+'.js');
+  for(const n of noms)if(!fs.existsSync(fichierDe(n)))throw new Error('pilote absent : '+n+' (node essai.js fabriquer)');
   const file=[];for(let i=DE;i<DE+NB;i++)for(const n of noms)if(!lire(n,graine(i)))file.push({n,g:graine(i)});
   console.log(new Date().toISOString()+' '+file.length+' epreuve(s) a jouer, 3 a la fois');
   let en=0;
   const suivant=()=>{
     while(en<3&&file.length){const t=file.shift();en++;fs.mkdirSync(dossier(t.n),{recursive:true});
       const err=fs.openSync(path.join(dossier(t.n),'err-'+t.g+'.txt'),'w');
-      const args=[path.join(ICI,'epreuve-trace.js'),'--graine',String(t.g),'--palier','30','--carte','grotte','--pilote',path.join(ICI,'pilotes',t.n+'.js'),'--tmax','360','--apres','300','--sortie',path.join(dossier(t.n),t.g+'.json')];
+      const args=[path.join(ICI,'epreuve-trace.js'),'--graine',String(t.g),'--palier','30','--carte','grotte','--pilote',fichierDe(t.n),'--tmax','360','--apres','300','--sortie',path.join(dossier(t.n),t.g+'.json')];
+      if((VARIANTES[t.n]||{}).robot)args.push('--robot',VARIANTES[t.n].robot);
       if(TR)args.push('--trace',path.join(ICI,'traces',t.n+'-'+t.g+'.json'));
       const p=cp.spawn(process.execPath,args,{cwd:RACINE,stdio:['ignore','ignore',err]});
       p.on('exit',code=>{fs.closeSync(err);en--;const b=bilan(lire(t.n,t.g));

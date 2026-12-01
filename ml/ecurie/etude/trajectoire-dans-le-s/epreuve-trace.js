@@ -53,6 +53,13 @@ const FICHIER=path.resolve(RACINE,opt('pilote'));
 const texte=fs.readFileSync(FICHIER,'utf8');
 const {envelopper,resultatCompact,optionsCourse}=require(path.join(EVO,'enfant'));
 const {ouvrir,charger,course}=require(path.join(RACINE,'ml','bot','piloter'));
+/* (1/12, troisieme pari) --robot D,A : LA MAIN DE ROBOT. Les limites d'une main (ml/bot/doigts.js, HUMAIN : une decision toutes les 6 images, une touche
+   tenue ou relachee 4 images au moins) sont lues a chaque image par piloter.js et doigts.js dans l'objet HUMAIN qu'ils partagent : on le change ICI,
+   dans ce processus seulement. Aucun fichier de ml/bot n'est touche ; sans l'option, rien ne change. */
+const ROBOT=opt('robot',null);
+if(ROBOT){const H9=require(path.join(RACINE,'ml','bot','doigts')).HUMAIN,q9=ROBOT.split(',').map(Number);
+  if(!(q9[0]>=1&&q9[0]<=6&&q9[1]>=1&&q9[1]<=4)){versErr('--robot D,A : D de 1 a 6, A de 1 a 4');process.exit(1);}
+  H9.decision=q9[0]|0;H9.appui=q9[1]|0;H9.repos=q9[1]|0;}
 
 /* ----- la sonde, evaluee DANS la fonction du jeu (elle voit ses variables) ; seules poser et tenir ecrivent ----- */
 const SONDE=`window.__NP=(function(){
@@ -186,7 +193,7 @@ if(!NATUREL){
 }
 if((res.causesMorts||[]).length>1||res.chancePrise)raisons.push('une seconde chance a ete prise');
 if(sortie.erreursSonde.length)raisons.push('la sonde a leve des erreurs');
-sortie.carteTenue=CARTE?{carte:CARTE,crochet:J.carteTenue}:null;
+sortie.carteTenue=CARTE?{carte:CARTE,crochet:J.carteTenue}:null;sortie.robot=ROBOT||null;
 if(CARTE&&sortie.routes.some(x=>x.t>=(sortie.entree?sortie.entree.t:0)&&x.carte!==CARTE))raisons.push('une route d une autre map que '+CARTE);
 sortie.valide=raisons.length===0;sortie.raisons=raisons;
 if(H){const brut=tFin-H.t;sortie.tenu_s=+Math.min(APRES,brut).toFixed(2);sortie.censure=!morte||brut>APRES;sortie.tenuBrut_s=+brut.toFixed(2);sortie.coupeeAvant300=!morte&&brut<APRES;}

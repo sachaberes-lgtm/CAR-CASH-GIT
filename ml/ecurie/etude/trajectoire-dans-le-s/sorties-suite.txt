@@ -14,3 +14,10 @@
 2026-12-01T11:08:27.566Z champion@7000602 : 66 s au palier, roche a s=6158 (route 2)
 2026-12-01T11:08:46.086Z anticipe-20@7000559 : 71 s au palier, roche a s=9047 (route 2)
 2026-12-01T11:09:21.050Z champion@7000645 : 6 s au palier, roche a s=1790 (route 1)
+2026-12-01T11:12:38.061Z anticipe-20@7000645 : 73 s au palier, roche a s=1880 (route 3)
+2026-12-01T11:12:38.061Z fini
+champion     16 epreuves ; 16 morts en 7,52 min = 2,13 mort/min (vie 28 s) ; i 0-7 : 1,70 ; i 8-15 : 2,83 ; 1res mines passees 10 sur 16 ; vitesse 427 m/s
+             0:27s@11748 1:70s@9193(r2) 2:6s@2091 3:14s@5633 4:102s@10723(r3) 5:5s@2093 6:8s@3662 7:50s@5454(r2) 8:6s@2112 9:6s@2130 10:6s@2084 11:25s@9356 12:26s@12087 13:30s@12099 14:66s@6158(r2) 15:6s@1790
+anticipe-20  16 epreuves ; 16 morts en 8,89 min = 1,80 mort/min (vie 33 s) ; i 0-7 : 1,73 ; i 8-15 : 1,87 ; 1res mines passees 11 sur 16 ; vitesse 440 m/s
+             contre champion sur les 16 memes graines : 1,80 contre 2,13 mort/min, rapport 0,85 ; p (moins de morts) = 0.3818 ; p (plus de morts) = 0.7433
+             0:61s@11224(r2) 1:21s@8832 2:36s@2084(r2) 3:46s@5627(r2) 4:47s@5817(r2) 5:5s@2113 6:4s@1571 7:57s@10138(r2) 8:9s@3940 9:51s@6919(r2) 10:5s@1868 11:5s@1882 12:36s@2119(r2) 13:71s@9047(r2) 14:5s@1848 15:73s@1880(r3)
