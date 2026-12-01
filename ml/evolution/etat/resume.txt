@@ -1,12 +1,12 @@
-Generation 96, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
-EN MARCHE (pid 15712, signe de vie il y a 28 s, lance le 01/12 04:04)
-Debit : 422 courses/h (gen. 95 : 312 courses dont 312 jouees, 0 du cache, en 44 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 9.4 +- 0.2, palier 7.8, fig. 0.49/min, racc. 0.57/min (240 courses)
-Meneur   6237470a463a : F 10.7 +- 0.4, palier 9.4, fig. 0.37/min, racc. 0.46/min (84 courses)
-Temoin   19e3767cc346 (c0025) : F 9.7 +- 0.2, palier 7.2, fig. 0.81/min, racc. 0.83/min (240 courses)
+Generation 97, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
+EN MARCHE (pid 15712, signe de vie il y a 27 s, lance le 01/12 04:04)
+Debit : 365 courses/h (gen. 96 : 312 courses dont 312 jouees, 0 du cache, en 51 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 9.5 +- 0.2, palier 7.9, fig. 0.50/min, racc. 0.58/min (252 courses)
+Meneur   4b6c976458bc : F 10.6 +- 0.4, palier 8.7, fig. 0.44/min, racc. 0.86/min (72 courses)
+Temoin   19e3767cc346 (c0025) : F 9.6 +- 0.2, palier 7.2, fig. 0.81/min, racc. 0.82/min (252 courses)
 Coffre (30/11 14:56, gen. 76, 40 courses) : champion - temoin = palier +1.48, E -0.05, ecart classique -0.06
 Validation (gen. 92) : 73cd7d9f contre f2eca54e : arrete au 1er regard, sur 24 graines (z -0.20 sous 0.50)
-Gen. 95 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 96 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
 Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.16, t...
