@@ -1,12 +1,12 @@
-Generation 132, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
+Generation 133, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
 EN MARCHE (pid 15712, signe de vie il y a 28 s, lance le 01/12 04:04)
-Debit : 384 courses/h (gen. 131 : 312 courses dont 312 jouees, 0 du cache, en 49 min) ; 10 a la fois (banc du 28/11)
-Champion f2eca54ee99c (depuis gen. 23) : F 9.6 +- 0.1, palier 7.9, fig. 0.53/min, racc. 0.59/min (672 courses)
-Meneur   06b48f027ddc : F 11.6 +- 0.4, palier 9.1, fig. 0.70/min, racc. 0.92/min (84 courses)
-Temoin   19e3767cc346 (c0025) : F 9.5 +- 0.1, palier 7.1, fig. 0.80/min, racc. 0.79/min (672 courses)
+Debit : 385 courses/h (gen. 132 : 312 courses dont 312 jouees, 0 du cache, en 49 min) ; 10 a la fois (banc du 28/11)
+Champion f2eca54ee99c (depuis gen. 23) : F 9.5 +- 0.1, palier 7.9, fig. 0.53/min, racc. 0.59/min (684 courses)
+Meneur   a75a8bda51a3 : F 11.7 +- 0.5, palier 10.0, fig. 0.52/min, racc. 0.62/min (48 courses)
+Temoin   19e3767cc346 (c0025) : F 9.5 +- 0.1, palier 7.1, fig. 0.80/min, racc. 0.79/min (684 courses)
 Coffre (01/12 15:24, gen. 107, 40 courses) : champion - temoin = palier +1.48, E -0.05, ecart classique -0.06
 Validation (gen. 129) : 06b48f02 contre f2eca54e : arrete au 1er regard, sur 24 graines (z -1.28 sous 0.50)
-Gen. 131 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 132 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
 Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.15, t...
