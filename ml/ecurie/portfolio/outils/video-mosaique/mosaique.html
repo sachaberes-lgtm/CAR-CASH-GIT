@@ -1,0 +1,172 @@
+<!doctype html><meta charset="utf-8"><title>mosaique</title>
+<style>body{margin:0;background:#05080d;color:#e8eef6;font:14px "Segoe UI",sans-serif}canvas{display:block;width:min(100vw,1920px);height:auto}#etat{padding:8px 12px}</style>
+<canvas id="c" width="1920" height="720"></canvas><div id="etat">chargement…</div>
+<script>
+/* (5/12/2026) LA MOSAIQUE : jusqu'a 8 films de la salle de projection (ml/labo/projection.js, WebM VP9 1280 x 720 a 60 images/s) cote a cote, 4 par
+   rangee, avec sous chacun le rang, le nom du bot, son palier et ses pieces (mosaique.json, ecrit par faire-mosaique.js). Un bot mort reste fige
+   sur sa derniere image, assombrie. A la fin, le classement.
+   ?encoder=1 fabrique la video (H.264 dans un MP4, 30 images/s) en deux tailles et l'envoie au serveur local (POST /sauver) ; sans cela, ?j=3000
+   dessine une image des chiffres seuls. Les films sont lus AU FIL DE L'EAU (8 films de 200 Mo ne tiennent pas en memoire) et decodes de front.
+   ?debit=3500000&debitLeger=560000&coupeLeger=<secondes> (la copie legere en deux fichiers -1, -2). */
+(async function(){
+'use strict';
+const Q=new URLSearchParams(location.search),IPS=30,W=1920,H=720,TW=480,TH=270,BAS=56,HAUT=68,COLS=4;
+const dire=m=>{document.getElementById('etat').textContent=m;window.__etat=m;};
+const D=await (await fetch('mosaique.json',{cache:'no-store'})).json(),B=D.bots;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const K={fond:'#0e1622',panneau:'#131d2b',encre:'#e8eef6',doux:'#9aabc0',faible:'#5d6f86',piece:'#ffd166',pos:'#4fd0e3',neg:'#ff6fb3',trait:'#22303f'};
+const TIT='"Bahnschrift","Segoe UI",sans-serif',TXT='"Segoe UI",sans-serif';
+const CAUSES={vide:'tombé dans le vide',pic:'écrasé contre un pic',roche:'écrasé contre la roche',tour:'écrasé contre une tour',paroi:'écrasé contre une paroi',air:'tombé après un vol',eau:'tombé à l\'eau',lave:'tombé dans la lave',canyon:'écrasé dans le canyon'};
+const fr=(x,d)=>x.toFixed(d).replace('.',',');
+const duree=s=>{const t=Math.floor(s+1e-6),m=Math.floor(t/60),r=t-60*m;return (m?m+' min ':'')+(r<10&&m?'0':'')+r+' s';};
+/* ?essai=<n> : ne fabrique que les n premieres images (pour verifier la chaine avant le long assemblage) */
+const JM=Math.max(...B.map(b=>b.J)),FIN=JM+Math.round(1.5*IPS),ESSAI=+(Q.get('essai')||0),TOTAL=ESSAI>0?Math.min(ESSAI,FIN+6*IPS):FIN+6*IPS;
+B.forEach((b,i)=>{b.x=(i%COLS)*TW;b.y=HAUT+Math.floor(i/COLS)*(TH+BAS);b.gel=document.createElement('canvas');b.gel.width=TW;b.gel.height=TH;b.gg=b.gel.getContext('2d');b.gg.fillStyle='#000';b.gg.fillRect(0,0,TW,TH);});
+
+function dessiner(j,images){
+  g.fillStyle=K.fond;g.fillRect(0,0,W,H);
+  g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle=K.encre;g.font='600 27px '+TIT;g.fillText(D.titre||'CASH CAR',20,32);
+  g.fillStyle=K.doux;g.font='15px '+TXT;g.fillText(D.sousTitre||'',20,55);
+  g.textAlign='right';g.fillStyle=K.encre;g.font='600 27px '+TIT;g.fillText(duree(Math.min(j,JM)/IPS),W-20,32);
+  g.fillStyle=K.doux;g.font='15px '+TXT;g.fillText(B.filter(b=>j<b.jMort).length+' en course sur '+B.length,W-20,55);
+  /* le rang DU MOMENT de chacun, morts compris (le sommet d'un mort reste fige, les autres le passent) : par pieces au sommet, puis ordre de la liste */
+  const pmA=B.map(q=>q.pm[Math.min(j,q.J-1)]);
+  B.forEach((b,i)=>{
+    const k=Math.min(j,b.J-1),mort=j>=b.jMort,chance=!mort&&b.chances.some(c=>j>=c[0]&&j<c[1]);
+    if(images&&images[i]){b.gg.drawImage(images[i],0,0,TW,TH);}
+    g.drawImage(b.gel,b.x,b.y);
+    if(mort){g.fillStyle='rgba(5,8,13,.62)';g.fillRect(b.x,b.y,TW,TH);
+      g.textAlign='center';g.fillStyle=K.neg;g.font='600 34px '+TIT;g.fillText('MORT',b.x+TW/2,b.y+TH/2-6);
+      g.fillStyle=K.encre;g.font='16px '+TXT;g.fillText('après '+duree(b.duree)+' · '+(CAUSES[b.cause]||b.cause),b.x+TW/2,b.y+TH/2+22);
+      g.fillStyle=K.piece;g.fillText('son plus haut palier : '+b.palier,b.x+TW/2,b.y+TH/2+46);}
+    else if(chance){g.textAlign='center';g.fillStyle='rgba(5,8,13,.55)';g.fillRect(b.x+TW/2-120,b.y+10,240,30);g.fillStyle=K.piece;g.font='600 17px '+TIT;g.fillText('SECONDE CHANCE',b.x+TW/2,b.y+31);}
+    /* le bandeau sous le film */
+    const y=b.y+TH;g.fillStyle=K.panneau;g.fillRect(b.x,y,TW,BAS);g.fillStyle=K.trait;g.fillRect(b.x,y,TW,1);g.fillRect(b.x+TW-1,b.y,1,TH+BAS);
+    const rg=1+B.filter((q,qi)=>pmA[qi]>pmA[i]||(pmA[qi]===pmA[i]&&qi<i)).length;
+    g.textAlign='left';g.fillStyle=rg===1?K.piece:(mort?K.faible:K.encre);g.font='600 30px '+TIT;g.fillText('#'+rg,b.x+12,y+38);
+    g.fillStyle=mort?K.doux:K.encre;g.font='600 17px '+TIT;g.fillText('COURSE '+(i+1)+' · '+b.nom,b.x+70,y+24,280);
+    g.fillStyle=K.doux;g.font='13px '+TXT;g.fillText(b.pc[k]+' pièces · graine '+b.graine,b.x+70,y+44);
+    /* le palier du bandeau est le plus haut atteint jusque-la (le palier d'une course se compte au sommet des pieces ; la seconde chance en retire) */
+    g.textAlign='right';g.fillStyle=K.doux;g.font='600 11px '+TXT;g.fillText('PALIER',b.x+TW-66,y+20);g.fillText('ATTEINT',b.x+TW-66,y+34);
+    g.fillStyle=mort?K.doux:K.piece;g.font='600 38px '+TIT;g.fillText(String(b.pal[k]),b.x+TW-14,y+42);
+  });
+  if(j>=FIN){ /* le classement */
+    const a=Math.min(1,(j-FIN)/15),L=B.slice().sort((p,q)=>p.rang-q.rang),pw=940,ph=126+L.length*44,px=(W-pw)/2,py=(H-ph)/2+20;
+    g.globalAlpha=a;g.fillStyle='rgba(8,12,20,.94)';g.fillRect(px,py,pw,ph);g.strokeStyle=K.trait;g.lineWidth=2;g.strokeRect(px,py,pw,ph);
+    g.textAlign='left';g.fillStyle=K.encre;g.font='600 28px '+TIT;g.fillText('LE CLASSEMENT · le plus haut palier atteint',px+28,py+44);
+    L.forEach((b,r)=>{const y=py+92+r*44;g.textAlign='left';g.fillStyle=r===0?K.piece:K.encre;g.font='600 24px '+TIT;g.fillText('#'+b.rang,px+28,y);
+      g.fillStyle=K.encre;g.font='20px '+TXT;g.fillText('course '+(B.indexOf(b)+1)+' · '+b.nom,px+92,y,400);
+      g.textAlign='right';g.fillStyle=K.doux;g.font='17px '+TXT;g.fillText(duree(b.duree)+' · '+(CAUSES[b.cause]||b.cause),px+pw-150,y);
+      g.fillStyle=K.piece;g.font='600 24px '+TIT;g.fillText('palier '+b.palier,px+pw-28,y);});
+    const moy=L.reduce((s,b)=>s+b.palier,0)/L.length;g.textAlign='left';g.fillStyle=K.doux;g.font='16px '+TXT;
+    g.fillText('moyenne de ces '+L.length+' courses : palier '+fr(moy,1)+(D.piedClassement?' · '+D.piedClassement:''),px+28,py+ph-22,pw-56);
+    g.globalAlpha=1;}
+}
+
+/* ----- le MP4 : un seul fichier, une seule piste video H.264 (le meme ecrivain que video-neurones/compose2.html) ----- */
+function u32(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];}
+function u16(n){return [(n>>>8)&255,n&255];}
+function txt(s){return Array.from(s).map(c=>c.charCodeAt(0));}
+function boite(type){let n=8;const parts=[];for(let i=1;i<arguments.length;i++){const p=arguments[i] instanceof Uint8Array?arguments[i]:new Uint8Array(arguments[i]);parts.push(p);n+=p.length;}
+  const o=new Uint8Array(n);o.set(u32(n),0);o.set(txt(type),4);let d=8;for(const p of parts){o.set(p,d);d+=p.length;}return o;}
+function mp4(morceaux,avcC,w,h,ips){
+  const N=morceaux.length,MAT=[].concat(u32(0x10000),u32(0),u32(0),u32(0),u32(0x10000),u32(0),u32(0),u32(0),u32(0x40000000));
+  const ftyp=boite('ftyp',[].concat(txt('isom'),u32(0x200),txt('isom'),txt('iso2'),txt('avc1'),txt('mp41')));
+  let total=0;for(const m of morceaux)total+=m.d.length;
+  const mdat=new Uint8Array(8+total);mdat.set(u32(8+total),0);mdat.set(txt('mdat'),4);{let d=8;for(const m of morceaux){mdat.set(m.d,d);d+=m.d.length;}}
+  const dureeFilm=Math.round(N*1000/ips);
+  const mvhd=boite('mvhd',[].concat(u32(0),u32(0),u32(0),u32(1000),u32(dureeFilm),u32(0x10000),u16(0x100),u16(0),u32(0),u32(0),MAT,u32(0),u32(0),u32(0),u32(0),u32(0),u32(0),u32(2)));
+  const tkhd=boite('tkhd',[].concat(u32(3),u32(0),u32(0),u32(1),u32(0),u32(dureeFilm),u32(0),u32(0),u16(0),u16(0),u16(0),u16(0),MAT,u32(w<<16),u32(h<<16)));
+  const mdhd=boite('mdhd',[].concat(u32(0),u32(0),u32(0),u32(ips),u32(N),u16(0x55c4),u16(0)));
+  const hdlr=boite('hdlr',[].concat(u32(0),u32(0),txt('vide'),u32(0),u32(0),u32(0),txt('VideoHandler'),[0]));
+  const vmhd=boite('vmhd',[].concat(u32(1),u16(0),u16(0),u16(0),u16(0)));
+  const dinf=boite('dinf',boite('dref',[].concat(u32(0),u32(1)),boite('url ',u32(1))));
+  const avc1=boite('avc1',[].concat([0,0,0,0,0,0],u16(1),u16(0),u16(0),u32(0),u32(0),u32(0),u16(w),u16(h),u32(0x480000),u32(0x480000),u32(0),u16(1),new Array(32).fill(0),u16(0x18),u16(0xffff)),boite('avcC',avcC));
+  const stsd=boite('stsd',[].concat(u32(0),u32(1)),avc1);
+  const stts=boite('stts',[].concat(u32(0),u32(1),u32(N),u32(1)));
+  const cles=[];morceaux.forEach((m,i)=>{if(m.cle)cles.push(i+1);});
+  const stss=boite('stss',[].concat(u32(0),u32(cles.length)),new Uint8Array(cles.flatMap(u32)));
+  const stsc=boite('stsc',[].concat(u32(0),u32(1),u32(1),u32(N),u32(1)));
+  const tailles=new Uint8Array(N*4);morceaux.forEach((m,i)=>tailles.set(u32(m.d.length),i*4));
+  const stsz=boite('stsz',[].concat(u32(0),u32(0),u32(N)),tailles);
+  const stco=boite('stco',[].concat(u32(0),u32(1),u32(ftyp.length+8)));
+  const stbl=boite('stbl',stsd,stts,stss,stsc,stsz,stco);
+  const moov=boite('moov',mvhd,boite('trak',tkhd,boite('mdia',mdhd,hdlr,boite('minf',vmhd,dinf,stbl))));
+  return new Blob([ftyp,mdat,moov],{type:'video/mp4'});}
+
+/* ----- un film lu au fil de l'eau : le WebM de la salle de projection (Segment > Cluster > SimpleBlock), image VP9 par image VP9 ----- */
+function lecteurWebm(reader){
+  let buf=new Uint8Array(0),p=0,fini=false;
+  async function besoin(n){while(buf.length-p<n){if(fini)return false;const r=await reader.read();if(r.done){fini=true;continue;}
+    const reste=buf.subarray(p),nb=new Uint8Array(reste.length+r.value.length);nb.set(reste,0);nb.set(r.value,reste.length);buf=nb;p=0;}return true;}
+  async function vint(estId){if(!await besoin(1))return null;const b=buf[p];let l=1;while(l<=8&&!(b&(1<<(8-l))))l++;if(l>8||!await besoin(l))return null;
+    let v=estId?b:(b&((1<<(8-l))-1));for(let i=1;i<l;i++)v=v*256+buf[p+i];p+=l;return v;}
+  return async function suivant(){for(;;){const i=await vint(true);if(i===null)return null;const n=await vint(false);if(n===null)return null;
+    if(i===0x18538067||i===0x1F43B675)continue;          /* Segment, Cluster : on descend dedans */
+    if(!await besoin(n))return null;
+    if(i===0xA3){const o={k:!!(buf[p+3]&0x80),d:buf.slice(p+4,p+n)};p+=n;return o;}
+    p+=n;}};}
+async function ouvrirFilm(b){
+  /* par TRANCHES de 4 Mo qui se terminent (en-tete Range) : 8 lectures tenues ouvertes ne passent pas, le navigateur n'ouvre que 6 connexions vers un hote */
+  const TRANCHE=4194304;let o=0,bout=false;
+  const tranches={read:async function(){if(bout)return {done:true};
+    const rep=await fetch(b.film,{headers:{Range:'bytes='+o+'-'+(o+TRANCHE-1)},cache:'no-store'});
+    if(rep.status===416){bout=true;return {done:true};}
+    if(rep.status!==206)throw new Error('film illisible ('+rep.status+') : '+b.film);
+    const v=new Uint8Array(await rep.arrayBuffer());o+=v.length;if(v.length<TRANCHE)bout=true;
+    return v.length?{done:false,value:v}:{done:true};}};
+  const suivant=lecteurWebm(tranches),file=[];let err=null,reveil=null,i=0,finFlux=false,vide=false;
+  const sonne=()=>{if(reveil){const r=reveil;reveil=null;r();}};
+  const dec=new VideoDecoder({output:f=>{if(Math.round(f.timestamp*60/1e6)%2===0)file.push(f);else f.close();sonne();},error:e=>{err=e;sonne();}});
+  dec.configure({codec:'vp09.00.31.08',codedWidth:1280,codedHeight:720});
+  b.lues=0;
+  /* la prochaine image PAIRE du film (une sur deux : 60 -> 30 images/s), ou null a la fin */
+  b.prochaine=async function(){for(;;){
+    if(err)throw err;
+    if(file.length)return file.shift();
+    if(finFlux){if(!vide){vide=true;await dec.flush();dec.close();continue;}return null;}
+    let donne=0;
+    while(dec.decodeQueueSize<6&&donne<6){const c=await suivant();if(!c){finFlux=true;break;}
+      dec.decode(new EncodedVideoChunk({type:c.k?'key':'delta',timestamp:Math.round(i*1e6/60),data:c.d}));i++;donne++;b.lues=i;}
+    if(!file.length&&!finFlux&&!err)await new Promise(r=>{reveil=r;const c=new MessageChannel();c.port1.onmessage=sonne;c.port2.postMessage(0);});   /* reveil par la sortie du decodeur ; le canal de messages rend la main sans minuterie */
+  }};}
+
+async function fabriquer(){
+  dire('ouverture des '+B.length+' films…');
+  for(const b of B)await ouvrirFilm(b);
+  const cv2=document.createElement('canvas');cv2.width=1280;cv2.height=480;const g2=cv2.getContext('2d');
+  const nom=Q.get('nom')||D.nom||'mosaique';
+  const sorties=[{nom:nom+'.mp4',c:cv,w:W,h:H,debit:+(Q.get('debit')||3500000),m:[],avcC:null},
+                 {nom:nom+'-leger.mp4',c:cv2,w:1280,h:480,debit:+(Q.get('debitLeger')||560000),m:[],avcC:null}];
+  let erreur=null;
+  for(const S of sorties){const conf={codec:'avc1.640028',width:S.w,height:S.h,bitrate:S.debit,framerate:IPS,avc:{format:'avc'},latencyMode:'quality'};
+    const ok=await VideoEncoder.isConfigSupported(conf);if(!ok.supported){dire('ECHEC : encodage '+S.w+'x'+S.h+' refuse');return;}
+    S.enc=new VideoEncoder({output:(ch,meta)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);S.m.push({d,cle:ch.type==='key'});if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!S.avcC)S.avcC=new Uint8Array(meta.decoderConfig.description);},error:e=>{erreur=e;}});
+    S.enc.configure(conf);}
+  /* pas setTimeout : une page qui n'est pas a l'ecran ne le bat plus qu'une fois par seconde (meme piege que ml/labo/projection/page.html) */
+  const attendre=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0);});
+  const manque=[];
+  for(let j=0;j<TOTAL&&!erreur;j++){
+    const images=await Promise.all(B.map(async b=>{if(b.finie)return null;const f=await b.prochaine();if(!f){b.finie=true;b.vues=b.vues||0;}else b.vues=(b.vues||0)+1;return f;}));
+    dessiner(j,images);for(const f of images)if(f)f.close();
+    g2.drawImage(cv,0,0,1280,480);
+    for(const S of sorties){const o=new VideoFrame(S.c,{timestamp:Math.round(j*1e6/IPS),duration:Math.round(1e6/IPS)});S.enc.encode(o,{keyFrame:j%60===0});o.close();}
+    while(!erreur&&(sorties[0].enc.encodeQueueSize>5||sorties[1].enc.encodeQueueSize>5))await attendre();
+    if(j%60===0){dire('assemblage : image '+j+' sur '+TOTAL);await attendre();}
+  }
+  if(erreur){dire('ECHEC : '+(erreur.message||erreur));return;}
+  for(const S of sorties){await S.enc.flush();S.enc.close();}
+  if(erreur){dire('ECHEC : '+(erreur.message||erreur));return;}
+  /* le controle : chaque film a donne autant d'images (une sur deux) que le rejeu en annonce */
+  if(!ESSAI)for(const b of B){const attendu=Math.ceil(b.lues/2);if(Math.abs((b.vues||0)-attendu)>1||Math.abs(b.lues-b.images)>240)manque.push(b.id+' : '+b.lues+' images lues, '+(b.vues||0)+' montrees, '+b.images+' dans le rejeu');}
+  const bilan=[];
+  for(const S of sorties){if(!S.avcC){dire('ECHEC : pas de description du codec');return;}
+    const coupe=S.c===cv2?Math.round(+(Q.get('coupeLeger')||0)*IPS/60)*60:0;
+    const lots=coupe>0&&coupe<S.m.length?[[S.m.slice(0,coupe),S.nom.replace(/\.mp4$/,'-1.mp4')],[S.m.slice(coupe),S.nom.replace(/\.mp4$/,'-2.mp4')]]:[[S.m,S.nom]];
+    for(const lot of lots){const b=mp4(lot[0],S.avcC,S.w,S.h,IPS);const r=await fetch('/sauver?nom='+encodeURIComponent(lot[1]),{method:'POST',body:b});bilan.push(lot[1]+' '+lot[0].length+' images '+b.size+' octets ('+await r.text()+')');}}
+  dire((manque.length?'FINI AVEC ALERTE [':'FINI [')+(manque.length?manque.join(' | '):B.map(b=>b.id+' '+b.lues).join(', '))+'] : '+bilan.join(' ; '));}
+
+if(Q.get('encoder'))fabriquer().catch(e=>dire('ECHEC : '+(e&&e.message||e)));
+else{const j=+(Q.get('j')||Math.round(JM*0.6));dessiner(j,null);dire('image '+j+' (chiffres seuls, sans film) ; '+B.length+' bots ; '+JM+' images de course, '+TOTAL+' en tout');}
+})().catch(e=>{document.getElementById('etat').textContent='ECHEC : '+e.message;window.__etat='ECHEC : '+e.message;});
+</script>

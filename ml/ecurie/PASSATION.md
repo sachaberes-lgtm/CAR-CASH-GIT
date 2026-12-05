@@ -1,4 +1,4 @@
-# Passation — l'écurie des bots, le 5/12/2026 à 18 h 26
+# Passation — l'écurie des bots, le 6/12/2026 à 0 h 08
 
 À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (16 h 59) est dans l'historique git ; tout ce qui précède
 le 30/11 à 15 h est dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
@@ -87,6 +87,17 @@ Xeon, `CASH-CAR\`, et deux parties légères envoyées à Sacha). Le champion `d
 Film exact : écart maximal 0 m avec la course sans écran sur 7 086 points de contrôle, 10 par seconde. Comment elle est faite :
 `portfolio/outils/video-neurones/LISEZ-MOI.md`, « L'expert à main de robot ».
 
+**La vidéo des huit bots « tout public » (6/12, 0 h 07)**, demandée par Sacha (« lance une course avec 8 bots classiques qu'un joueur
+rencontrerait dans une partie s'il mourait en moyenne au palier 20 ») : `huit-courses-de-bots` (dossier Vidéos du Xeon, `CASH-CAR\`), 6 min 49 s,
+une **mosaïque** de 8 films côte à côte, parce que **le jeu n'a pas de course à plusieurs voitures**. Ce qu'elle montre vraiment : les meilleures
+courses (sur 48 chacun) de bots à temps de réaction humain dont la course ordinaire finit entre le palier 6 et le palier 9 ; paliers 22, 20, 19,
+18, 18, 17, 16, 16 (moyenne 18,25) ; six des huit viennent du même bot (« flèche tenue »). **Aucun bot à main humaine ne tient le palier 20** :
+entre le palier 9 environ et l'expert à main de robot, il n'existe rien. Sacha trouve l'expert à main de robot « très convaincant » ; la question
+qui lui est posée le 6/12 : les bots tout public au-dessus du palier 10 peuvent-ils avoir eux aussi une main plus rapide qu'un joueur ?
+L'outil, ses cinq pièges mesurés (la sauvegarde du jeu qui reste dans le navigateur, le départ à froid, le volet caché, Edge qui se relance, les
+6 connexions) et les courses qui ne se filment pas : `portfolio/outils/video-mosaique/LISEZ-MOI.md`. **À retenir pour toute mesure** :
+trois longues courses sur treize ne sont pas les mêmes dans le navigateur et dans le simulateur, avec une sauvegarde vierge.
+
 **La note du Ryzen** (palier + 1,5 × figures + 1,5 × raccourcis, plafonnés) : **fusionnée par Sacha le 30/11 à 17 h 36** (`153869e3e`), « nouvelle
 epoque de notes » lue dans son journal. Ses risques, relevés par le contrôle : elle paie la figure lancée, pas réussie ; plus rien n'y tient l'air
 humain ; elle ne fabrique qu'un niveau.
@@ -94,7 +105,8 @@ humain ; elle ne fabrique qu'un niveau.
 ## 3. Ce qui tourne
 
 - **Sur le Xeon : LA PÉPINIÈRE DE LA MINE À MAIN DE ROBOT, lancée à neuf le 1/12 à 13 h 57**, mise en pause le 5/12 de 17 h 44 à 18 h 21 pour
-  tourner la vidéo, **relancée le 5/12 à 18 h 21** (génération 27, elle a repris où elle en était) par `lancer-expert.cmd 3` avec les variables
+  tourner la vidéo de l'expert, puis de 19 h 39 au 6/12 à 0 h 08 pour celle des huit bots, **relancée le 6/12 à 0 h 08** (génération 27, 3 784
+  épreuves, elle a repris où elle en était) par `lancer-expert.cmd 3` avec les variables
   `EXPERT_ETAT` (le dossier `etat-xeon-mine`) et `EXPERT_CONFIG` (`--config …config-mine.json`) : elle repart donc seule après une erreur.
   3 épreuves à la fois, dans une fenêtre réduite à son
   nom (`expert/LISEZ-MOI.md` § 6 bis) : 16 pilotes qui ne jouent que des grottes au palier 30 et essaient seuls onze réglages (frein, ligne, virage
@@ -177,7 +189,8 @@ humain ; elle ne fabrique qu'un niveau.
   travail d'un agent. Avant toute lecture du Ryzen : `git fetch origin evolution-ryzen`.
 - L'abonnement : il restait 25 % de la semaine le 30/11 vers 18 h, avant la relecture adverse. Une équipe d'agents de lecture coûte cher (la carte
   des outils : huit agents) : n'en lancer que pour ce qu'une lecture directe ne donne pas.
-- Les vidéos : un tournage à la fois ; on ne garde un film que si l'écart maximal est de 0 m ; jamais de son.
+- Les vidéos : un tournage à la fois ; on ne garde un film que s'il est la même course que sans écran **à chaque décision** (« écart 0 m » seul
+  ne suffit pas : mesuré le 5/12, un film à 0 m mourait 3,6 s plus tôt) ; une sauvegarde du jeu vierge à chaque film ; jamais de son.
 - Un script plein de guillemets s'écrit avec l'outil d'écriture, pas dans une ligne de commande. Ne jamais `require('ml/bot/etalon.js')` pour lire.
 - Toute heure écrite est lue à l'horloge (`date +%H:%M`).
 

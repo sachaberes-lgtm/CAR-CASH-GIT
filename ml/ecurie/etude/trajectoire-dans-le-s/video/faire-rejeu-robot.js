@@ -19,6 +19,6 @@ const code='cerveaux/'+id+'-pilote.js';fs.copyFileSync(src,path.join(LABO,code))
 const {ouvrir,charger,course}=require(path.join(RACINE,'ml','bot','piloter'));
 const r=L.ensilence(()=>{const J=ouvrir({regime:'allege'}),C=charger(path.join(LABO,code));return course(J,C,graine,{tmax:tmax});});
 const ligne={id:id,nom:'pilote',sha:require('crypto').createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0,12),code:code,etape:'C',generation:0,jeu:Object.assign({},L.versionJeu(),{regime:'allege'}),tmax:tmax};
-const rj=L.garder(ligne,{graine:graine,bilan:r.bilan,partie:r.partie,touches:r.touches},['video de l\'expert a main de robot (5/12) : '+(ROBOT||'main humaine')]);
+const rj=L.garder(ligne,{graine:graine,bilan:r.bilan,partie:r.partie,touches:r.touches},['course gardee pour un film (5/12) : '+(ROBOT?'main de robot '+ROBOT:'main humaine')]);
 console.log('garde : '+path.join(LABO,'rejeux',L.nomCourse(id,graine)+'.json')+' — palier '+r.bilan.palier+', '+r.bilan.duree_s+' s, '+r.bilan.cause+', '+r.bilan.cartes.join(' > ')+', '+r.bilan.figures_payees+' figures, '+rj.images+' images ; morts '+JSON.stringify(r.bilan.causesMorts||null));
 process.exit(0);
