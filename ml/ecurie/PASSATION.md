@@ -1,4 +1,4 @@
-# Passation — l'écurie des bots, le 1/12/2026 à 14 h 05
+# Passation — l'écurie des bots, le 5/12/2026 à 18 h 26
 
 À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (16 h 59) est dans l'historique git ; tout ce qui précède
 le 30/11 à 15 h est dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
@@ -71,13 +71,32 @@ les bots à main humaine et la sélection du Ryzen ne changent pas.** Les deux a
 ne plus viser l'orbe de vitesse et plafonner la vitesse) : rien de net sur 16 grottes ; ces réglages sont dans la pépinière, éteints au départ.
 L'orbe de vitesse (× 2) est maintenant la première cause de mort (actif dans 7 à 9 morts sur 16).
 
+**La pépinière à main de robot, lue le 5/12 à 17 h 44** (27 générations, 3 739 épreuves, 0 panne, 291 h de calcul). Champion `d1760aa670de`,
+sacré à la génération 8 : **0,42 mort par minute (0,38 à 0,46), 144 s de vie moyenne dans la grotte au palier 30**, sur 447 épreuves (le champion
+à main humaine : 30 s ; le pilote d'avant : 12 s). Sur le coffre : 0,74 mort par minute contre 1,67 pour le pilote de départ à main de robot,
+soit 2,24 fois moins. **Elle plafonne depuis la génération 8** : trois prétendants rejetés aux générations 24, 25 et 26 (p = 0,84, 0,69, 0,89),
+et les huit meilleurs sont entre 0,34 et 0,45 mort par minute, dans la fourchette du champion. Ce qu'il a appris : freiner au plancher permis
+(`freinKN` et `freinKF` à 0,45), se décaler de 5,8 m dans le virage ; **il ralentit** (416 m/s en moyenne, 33 % du temps sous le seuil du
+palier, 373 m/s). Les trois règles des paris perdus (volant anticipé, plafond de vitesse, fuite de l'orbe) sont restées éteintes chez lui.
+« Presque jamais mourir au palier 30 » n'est donc pas atteint : une mort toutes les 2 min 24 s dans la grotte.
+
+**La vidéo de l'expert (5/12, 18 h 26)**, demandée par Sacha (« envoie moi video bot expert ») : `bot-expert-main-de-robot` (dossier Vidéos du
+Xeon, `CASH-CAR\`, et deux parties légères envoyées à Sacha). Le champion `d1760aa670de` avec la main de robot, **une course naturelle**, graine
+6000481 : palier 30, 699,6 s, 22 routes, 33 figures payées, 18 raccourcis, morte sur une tour. **C'est la meilleure de trois courses jouées**
+(6001184 : palier 30, 462,1 s ; 6001221 : palier 25, 277,7 s), pas une course moyenne, et ce champion n'a été sélectionné que dans la grotte.
+Film exact : écart maximal 0 m avec la course sans écran sur 7 086 points de contrôle, 10 par seconde. Comment elle est faite :
+`portfolio/outils/video-neurones/LISEZ-MOI.md`, « L'expert à main de robot ».
+
 **La note du Ryzen** (palier + 1,5 × figures + 1,5 × raccourcis, plafonnés) : **fusionnée par Sacha le 30/11 à 17 h 36** (`153869e3e`), « nouvelle
 epoque de notes » lue dans son journal. Ses risques, relevés par le contrôle : elle paie la figure lancée, pas réussie ; plus rien n'y tient l'air
 humain ; elle ne fabrique qu'un niveau.
 
 ## 3. Ce qui tourne
 
-- **Sur le Xeon : LA PÉPINIÈRE DE LA MINE À MAIN DE ROBOT, lancée à neuf le 1/12 à 13 h 57**, 3 épreuves à la fois, dans une fenêtre réduite à son
+- **Sur le Xeon : LA PÉPINIÈRE DE LA MINE À MAIN DE ROBOT, lancée à neuf le 1/12 à 13 h 57**, mise en pause le 5/12 de 17 h 44 à 18 h 21 pour
+  tourner la vidéo, **relancée le 5/12 à 18 h 21** (génération 27, elle a repris où elle en était) par `lancer-expert.cmd 3` avec les variables
+  `EXPERT_ETAT` (le dossier `etat-xeon-mine`) et `EXPERT_CONFIG` (`--config …config-mine.json`) : elle repart donc seule après une erreur.
+  3 épreuves à la fois, dans une fenêtre réduite à son
   nom (`expert/LISEZ-MOI.md` § 6 bis) : 16 pilotes qui ne jouent que des grottes au palier 30 et essaient seuls onze réglages (frein, ligne, virage
   d'après, volant anticipé, plafond de vitesse, orbe de vitesse). Une épreuve y dure deux fois plus qu'avant (les pilotes vivent plus longtemps) :
   compter 2 à 3 heures par génération. De côté, à ne pas lire comme un résultat : `etat-xeon-mine-main-humaine/` (la pépinière d'avant, 5
@@ -95,8 +114,9 @@ humain ; elle ne fabrique qu'un niveau.
   `node ml/ecurie/expert/expert.js lancer --n 3 --etat ml/ecurie/expert/etat-xeon` (elle reprend). Si elle sort un bon champion, poser son
   génome (`etat-xeon/champions/*.json`, le champ `genome`) dans `etat\candidats\` du Ryzen.
   Le vieux `node projection.js` du 25/11 tourne toujours : il n'est pas à cette session, ne pas l'arrêter sans le dire à Sacha.
-- **Sur le Ryzen** : la sélection des bots, génération 80 à 18 h 00 (dernier envoi lu à 19 h 31), 374 courses à l'heure, champion `f2eca54ee99c`,
-  meneur `f06963dc8e6f`. Les lignes Champion et Témoin de `etat.js` ne montrent « fig. x/min, racc. y/min » qu'à partir de la première génération
+- **Sur le Ryzen** : la sélection des bots seulement, génération 208 le 5/12 à 17 h 00 (dernier envoi), 291 courses à l'heure, champion
+  `a87c5c961f95` (palier 10,0), meneur `e13c5ad40fc6` (palier 12,2). **L'expert n'y a jamais été lancé** : aucun fichier d'état de l'expert sur
+  `origin/evolution-ryzen`. Les lignes Champion et Témoin de `etat.js` ne montrent « fig. x/min, racc. y/min » qu'à partir de la première génération
   **finie** après la fusion (elles recopient le dernier rapport) : ce n'était pas une panne. Lire : `git fetch origin evolution-ryzen` (la réf
   locale est vite en retard) puis `git show origin/evolution-ryzen:ml/evolution/etat/resume.txt`.
 
@@ -117,7 +137,9 @@ humain ; elle ne fabrique qu'un niveau.
 ## 5. La suite, dans l'ordre (ce que je ferais en reprenant)
 
 1. **Lire l'expert** : `git show origin/evolution-ryzen:ml/ecurie/expert/etat/resume.txt` et, ici, la pépinière
-   (`node ml/ecurie/expert/expert.js etat --config ml/ecurie/expert/config-mine.json --etat ml/ecurie/expert/etat-xeon-mine`). **Avant toute règle
+   (`node ml/ecurie/expert/expert.js etat --config ml/ecurie/expert/config-mine.json --etat ml/ecurie/expert/etat-xeon-mine`). **Au 5/12 elle
+   plafonne depuis la génération 8 (0,42 mort par minute) : la laisser tourner ne suffira sans doute pas, il faut une règle neuve.** Et le champion
+   n'a jamais été mesuré hors de la grotte, sauf trois courses naturelles (paliers 30, 30 et 25) : le passer à l'épreuve générale (`config.json`). **Avant toute règle
    neuve : l'orbe de vitesse** (première cause de mort de la main de robot ; la règle `orbeFuite` réécrite n'a jamais été jouée : regarder si les
    pilotes qui la portent survivent mieux) ; puis **le pilote compte des choses en « vues »** (`ml/evolution/modele.js` l. 261, 357, 491 : la ligne
    glisse 2 fois plus vite à 3 images par décision) : une retouche en secondes, à essayer comme variante. Ensuite, comme avant : le coffre du champion
