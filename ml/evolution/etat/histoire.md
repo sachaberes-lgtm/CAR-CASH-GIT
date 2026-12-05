@@ -1,25 +1,25 @@
 # Le récit de la sélection naturelle des bots
 
-*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 05/12/2026 à 00 h 00.*
+*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 05/12/2026 à 01 h 00.*
 
 Les mots : le **palier** dit jusqu'où un pilote va dans une course ; l'**écart aux joueurs** dit à quel point il conduit autrement que les vrais joueurs (0 = comme eux) ; la **note F** = palier − 4 × écart décide qui reste. Le **témoin** est le pilote de départ, écrit à la main, jamais modifié. Le **champion** est le meilleur pilote prouvé sur des courses neuves ; au début, c'est le témoin. Le **coffre** : 40 courses qui ne servent jamais à l'entraînement, le seul vrai juge. Le **meneur** est le mieux noté des autres ; il tente parfois un **sacre** (rejouer contre le champion sur des courses neuves). Un **immigré** est une copie très changée du champion, ajoutée pour garder de la variété. Une **nouvelle époque** commence quand le jeu ou le bot change : les notes repartent de zéro et le champion doit se **revalider** face au témoin.
 
 ## Où on en est
 
-1. **193 générations finies** depuis le 28/11/2026 à 00 h 46 (6 jours et 23 h) ; phase C, 3e époque ; la génération 193 est en cours.
-2. 1 178 pilotes sont nés (dont 20 au départ), 1 152 ont été renvoyés, 26 vivent.
-3. Le champion en titre est **`a87c5c96`**, sacré à la génération 179 (palier 10,43, écart aux joueurs 0,99, note F 12,3, 216 courses).
-4. Le meneur de la dernière génération (le mieux noté après le champion) est `4dd24b5f` : palier 12,03, écart aux joueurs 1,21, note F 13,8, 72 courses.
-5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 7,07, écart aux joueurs 0,68, note F 9,5, 1404 courses.
+1. **194 générations finies** depuis le 28/11/2026 à 00 h 46 (7 jours) ; phase C, 3e époque ; la génération 194 est en cours.
+2. 1 184 pilotes sont nés (dont 20 au départ), 1 158 ont été renvoyés, 26 vivent.
+3. Le champion en titre est **`a87c5c96`**, sacré à la génération 179 (palier 10,40, écart aux joueurs 0,98, note F 12,2, 228 courses).
+4. Le meneur de la dernière génération (le mieux noté après le champion) est `249682dd` : palier 12,70, écart aux joueurs 1,24, note F 14,5, 48 courses.
+5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 7,05, écart aux joueurs 0,68, note F 9,4, 1416 courses.
 6. 32 tentatives de sacre, 2 réussies. En moyenne, l'avance du meneur fondait de 1,01 point de note sur les courses neuves : c'est la part de chance qu'il avait eue à l'entraînement.
 7. Dernière mesure du coffre (génération 179) : sur les 40 courses qui ne servent jamais à l'entraînement, le champion `a87c5c96` va 2,98 paliers plus loin que le témoin (au-delà du bruit des courses (1,5 palier sur 40 courses)) et ressemble moins aux joueurs (écart +0,38).
 8. **La sélection apprend-elle vraiment ?** 2 champions autres que le témoin ont été mesurés au coffre. Le dernier, `a87c5c96`, y va 2,98 paliers plus loin que le témoin, au-delà du bruit des courses (1,5 palier sur 40 courses). 1 sur 2 vont plus loin que le témoin au-delà du bruit : sur des courses qui n'ont jamais servi à l'entraînement, la sélection a trouvé mieux que le pilote de départ.
-9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,052 (génération 192) (0 = tous pareils).
-10. La machine : 63 183 courses jouées, 0,0 % non mesurées.
+9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,050 (génération 193) (0 = tous pareils).
+10. La machine : 63 495 courses jouées, 0,0 % non mesurées.
 
 ## Les mutations comptent-elles ?
 
-La sélection garde les enfants qui ont eu les meilleures courses ; ça ne sert que si un enfant « bon » l'est vraiment, et pas seulement chanceux. La mesure le vérifie sans jouer une course de plus : chaque enfant joue les routes de sa génération de naissance, puis celles de la suivante ; si les mutations comptent, un enfant bon sur les premières l'est aussi sur les secondes. **Aujourd'hui : les mutations comptent : un enfant garde son rang d'une génération à l'autre.** Corrélation entre les deux moitiés : 0,21 [entre 0,04 et 0,20] ; écart vrai entre enfants τ ≈ 0,54 palier [entre 0,27 et 0,62]. La sélection trie donc de vrais écarts : les réglages fins de la sélection (C1 à C5 de l'étude du réglage) valent la peine d'être essayés. (Ce verdict est recalculé à chaque génération : c'est le premier sorti de « trop tôt » qui compte ; les suivants l'affinent.) Courses jouées pour rien (un enfant qui rejoue exactement la course de son parent sur la même route) : 5549 sur 45843 (12 %), 6,7 % du temps d'entraînement.
+La sélection garde les enfants qui ont eu les meilleures courses ; ça ne sert que si un enfant « bon » l'est vraiment, et pas seulement chanceux. La mesure le vérifie sans jouer une course de plus : chaque enfant joue les routes de sa génération de naissance, puis celles de la suivante ; si les mutations comptent, un enfant bon sur les premières l'est aussi sur les secondes. **Aujourd'hui : les mutations comptent : un enfant garde son rang d'une génération à l'autre.** Corrélation entre les deux moitiés : 0,21 [entre 0,05 et 0,20] ; écart vrai entre enfants τ ≈ 0,54 palier [entre 0,32 et 0,63]. La sélection trie donc de vrais écarts : les réglages fins de la sélection (C1 à C5 de l'étude du réglage) valent la peine d'être essayés. (Ce verdict est recalculé à chaque génération : c'est le premier sorti de « trop tôt » qui compte ; les suivants l'affinent.) Courses jouées pour rien (un enfant qui rejoue exactement la course de son parent sur la même route) : 5599 sur 46103 (12 %), 6,8 % du temps d'entraînement.
 
 ## Génération par génération
 
@@ -1129,7 +1129,13 @@ La population de départ : 20 pilotes, le témoin (pilote-voltige (c0025)) et 19
 
 - Greffe : `d2e162e4` est né du champion `a87c5c96`, copié tel quel, avec raccCartes_jade = 1 (rien d'autre ne change).
 
-### Génération 193 — en cours
+### Génération 193 — 05/12/2026 à 00 h 51
 
-6 naissances (1 immigré, 4 mutations, 1 croisement). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `dba87ba8` (raccCartes_grotte = 1, raccJumeau_grotte = 1). Les courses sont en train de se jouer.
+6 naissances (1 immigré, 4 mutations, 1 croisement). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `dba87ba8` (raccCartes_grotte = 1, raccJumeau_grotte = 1). 6 renvois : les notes F les plus basses. Le meneur est `249682dd` : palier 12,70, écart aux joueurs 1,24, note F 14,5, 48 courses. 312 courses jouées en 53 min.
+
+- Greffe : `dba87ba8` est né du champion `a87c5c96`, copié tel quel, avec raccCartes_grotte = 1, raccJumeau_grotte = 1 (rien d'autre ne change).
+
+### Génération 194 — en cours
+
+6 naissances (1 immigré, 2 croisements, 3 mutations). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `60abc837` (raccCartes_canyon = 1, raccJumeau_canyon = 1). Les courses sont en train de se jouer.
 
