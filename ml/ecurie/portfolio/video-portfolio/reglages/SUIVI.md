@@ -18,19 +18,23 @@ Décisions prises seul (réversibles, notées pour Sacha) :
 - Le son des chapitres en WAV flottant à côté du MP4, et une seule compression AAC à la fin : coller des AAC laisserait un trou d'amorce à chaque
   jointure.
 
-## 2. Charte — en cours
-- Police du jeu relevée en matrices 8 × 8 (`charte/police.js`, 126 signes, capitales accentuées dessinées à la main) ; palette, grille, courbes,
-  composants (`charte/charte.js`) ; planche de démonstration (`charte/planche.html`). Pas encore revus à l'image : la planche contact attend
-  une place du verrou des navigateurs (le studio tient les deux places depuis 3 h 40 ; demandé dans `demandes/charte-son-pour-studio.md`).
-- Ensuite : revue à l'image, vidéo de la planche, avis de Sacha, v2, `CHARTE-PRETE`.
+## 2. Charte — LIVRÉE le 6/12 (signal `CHARTE-PRETE`, mode d'emploi `charte/LISEZ-MOI.md`, guide `demandes/charte-son-pour-tous-charte.md`)
+- Police du jeu relevée en matrices 8 × 8 (`charte/police.js`), palette du jeu, grille (marges 96, ancrage bas gauche x 96 / ligne 984),
+  courbes, douze composants purs (`charte/charte.js`), planche de démonstration sur les images les plus claires du jeu (`charte/planche.html`).
+- v1 accordée sous conditions par la chef (validation/charte-v1-VERDICT.md), corrigée en v2 :
+  - lisibilité sur le jeu (ombre portée dure + halo sombre) ; aucun texte sous 42 px ;
+  - titre « 2 · LE JEU » sur une ligne, place fixe, lisible à l'image 6 ;
+  - phrase entière en 0,5 s ; phrase-clé 56 px ; chrono sans roulement ;
+  - carton sur le jeu assombri ; signature 42 px.
+- Bug trouvé par ch1 et corrigé : le logo passait par le brun (une couleur `rgb(…)` re-mélangée était refusée par la toile).
 
 ## 3. Son — en partie livré (signal `SON-PRET-partiel`, mode d'emploi `son/LISEZ-MOI.md`)
 - Carte des temps de toutes les boucles : premier temps fort = premier échantillon musical ; amorce AAC 0,047891 s ; grilles à ±2 ms.
   Réponses aux sept chapitres dans `demandes/charte-son-pour-chN.md` et `charte-son-pour-tous-temps.md`.
 - Sons du jeu extraits (397 prises, 240 sons) ; outil de mixage d'un chapitre (sons du studio posés seuls depuis `sons.json`) ;
   mixage final -14 LUFS préparé.
-- À faire : le moteur et la nitro (calculés en direct dans le jeu : à rendre dans un navigateur) ; sons fabriqués (désintégration 8 bits,
-  souffle grave qui monte).
+- Sons fabriqués à partir des sons du jeu (`son/fabriquer-sons.cjs`) : désintégration 8 bits, souffle grave qui monte, souffle tenu.
+- À faire : le moteur et la nitro (calculés en direct dans le jeu : à rendre dans un navigateur).
 
 ## Journal
 
@@ -41,3 +45,5 @@ Décisions prises seul (réversibles, notées pour Sacha) :
 | 6/12, 3 h 40 | lecteur de plans image par image (exact) ; `REGLAGES-PRETS-v2` ; étalonnage commun proposé au studio (sans réponse) |
 | 6/12, 4 h | carte des temps (détection étalonnée, grille vérifiée contre boucles.py) ; réponses aux chapitres |
 | 6/12, 4 h 30 | sons du jeu extraits, mixage d'un chapitre, mixage final préparé ; `SON-PRET-partiel` ; la planche de la charte attend le verrou |
+| 6/12, 5 h | sons fabriqués ; charte « le jeu d'abord » : lisibilité sur images claires, revue sévère à l'image |
+| 6/12, 5 h 45 | verdict de la chef appliqué (charte v2) ; logo brun corrigé ; `CHARTE-PRETE` ; guide pour les chapitres |
