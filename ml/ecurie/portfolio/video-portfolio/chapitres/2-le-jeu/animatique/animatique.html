@@ -47,7 +47,7 @@ tr.ici td{background:#2a1a4a}
 <body>
 <div class="band">
 <h1>2 · LE JEU — animatique</h1>
-<p class="sous">35 s · 2 100 images à 60 i/s · coupes sur neon-drive (118 BPM). Des vignettes d'archive du jeu (octobre), bougées comme les caméras prévues : la durée, l'ordre, les coupes et les textes sont ceux du découpage ; l'image n'est pas le rendu.</p>
+<p class="sous">35 s · 2 100 images à 60 i/s · coupes sur neon-drive (118 BPM). Des captures d'archive du vrai jeu (octobre), bougées comme les caméras prévues ; rien n'est dessiné par-dessus, sauf le texte : la durée, l'ordre, les coupes et les textes sont ceux du découpage ; l'image n'est pas le rendu.</p>
 <div class="ecran"><canvas id="cv" width="1920" height="1080"></canvas></div>
 <div class="cmd">
 <button class="lire" id="lire">▶ Lire</button>
@@ -89,13 +89,7 @@ const lerp=(a,b,u)=>a+(b-a)*u,cl=u=>Math.max(0,Math.min(1,u)),ez=u=>u*u*(3-2*u),
 const hasard=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 function img(k,s,tx,ty,rot,flou){const m=IM[k];if(!m||!m.complete||!m.naturalWidth)return;x.save();x.translate(960+tx,540+ty);if(rot)x.rotate(rot);x.scale(s,s);
  if(flou){x.globalAlpha=1/6;for(let i=0;i<6;i++)x.drawImage(m,-960+(i-2.5)*flou,-540,1920,1080)}else x.drawImage(m,-960,-540,1920,1080);x.restore();x.globalAlpha=1}
-function lignes(n,force,fr){x.save();x.strokeStyle='#fff';x.lineCap='round';for(let i=0;i<n;i++){const a=hasard(i)*Math.PI*2,v=hasard(i+99)*.8+.4,d=(fr*v*(.4+force)*.02+hasard(i+7))%1,r0=lerp(160,1100,d),r1=r0+lerp(40,420,force)*d;
- x.globalAlpha=cl(force)*.55*d;x.lineWidth=1+3*d;x.beginPath();x.moveTo(960+Math.cos(a)*r0,470+Math.sin(a)*r0*.7);x.lineTo(960+Math.cos(a)*r1,470+Math.sin(a)*r1*.7);x.stroke()}x.restore()}
-function pluie(fr){x.save();x.strokeStyle='rgba(210,200,255,.35)';x.lineWidth=2;for(let i=0;i<140;i++){const px=(hasard(i)*2200+fr*9)%2200-140,py=(hasard(i+50)*1200+fr*38)%1200-60;x.beginPath();x.moveTo(px,py);x.lineTo(px-10,py+46);x.stroke()}x.restore()}
 function voile(c,a){if(a<=0)return;x.fillStyle=c;x.globalAlpha=cl(a);x.fillRect(0,0,1920,1080);x.globalAlpha=1}
-function caisse(cx,cy,s,rot,ailes){x.save();x.translate(cx,cy);x.rotate(rot);x.scale(s,s);
- if(ailes>0){x.fillStyle='#ff3ec8';x.globalAlpha=.9;for(const g of[-1,1]){x.beginPath();x.moveTo(60*g,-6);x.lineTo((60+150*ailes)*g,-30);x.lineTo((60+120*ailes)*g,10);x.closePath();x.fill()}x.globalAlpha=1}
- x.fillStyle='#e8622a';x.fillRect(-70,-40,140,62);x.fillStyle='#2a1030';x.fillRect(-50,-62,100,26);x.fillStyle='#ff2b2b';x.fillRect(-64,-6,30,10);x.fillRect(34,-6,30,10);x.fillStyle='#111';x.fillRect(-72,20,26,18);x.fillRect(46,20,26,18);x.restore()}
 function nuage(a){if(a<=0)return;x.save();x.globalAlpha=cl(a);x.fillStyle='#fff3f8';x.fillRect(0,0,1920,1080);for(let i=0;i<9;i++){const cx=hasard(i)*1920,cy=hasard(i+3)*1080,g=x.createRadialGradient(cx,cy,0,cx,cy,500);g.addColorStop(0,'rgba(255,205,225,.55)');g.addColorStop(1,'rgba(255,205,225,0)');x.fillStyle=g;x.fillRect(0,0,1920,1080)}x.restore()}
 /* un texte pixel, entré et sorti par un volet vertical : e de 0 à 1 = entrée, de 1 à 2 = sortie */
 function texte(s,px,X,Y,c,e,centre){x.save();x.font=px+'px PS2P';x.textAlign='left';const w=x.measureText(s).width,x0=centre?X-w/2:X,vis=cl(e<1?e:2-e);
@@ -106,19 +100,16 @@ function dessine(fr){
  const p=P.find(q=>fr>=q.a&&fr<=q.b),u=(fr-p.a)/(p.b-p.a);x.fillStyle='#000';x.fillRect(0,0,1920,1080);
  switch(p.id){
   case 'A1':img(p.im,lerp(1.9,1.06,io(cl(u*1.15))),0,lerp(-260,0,ez(u)),0);nuage(1-cl((fr-28)/36));break;
-  case 'A2':img(p.im,lerp(1.18,1.1,u),u>.75?-lerp(0,60,(u-.75)/.25):0,lerp(60,0,ez(u)),Math.sin(fr*.05)*.004);pluie(fr);break;
-  case 'A3':img(p.im,1.3,lerp(200,-200,u),0,0);if(u>.86){const k=(u-.86)/.14;x.fillStyle='#000';x.fillRect(1920*(1-k),0,1920*k+2,1080)}break;
+  case 'A2':img(p.im,lerp(1.18,1.1,u),u>.75?-lerp(0,60,(u-.75)/.25):0,lerp(60,0,ez(u)),Math.sin(fr*.05)*.004);break; /* la pluie est celle du jeu (dans l'image) */
+  case 'A3':img(p.im,1.3,lerp(200,-200,u),0,0);voile('#000',(u-.8)/.2);break; /* la voiture entre dans l'ombre de la map */
   case 'A4':img(p.im,lerp(1,1.45,ez(u)),u>.82?-lerp(0,260,(u-.82)/.18):0,0,0,u>.82?(u-.82)/.18*70:0);voile('#000',1-(fr-p.a)/12);break;
   case 'A5':img(p.im,1.32,u<.12?lerp(260,0,u/.12):0,lerp(-170,160,ez(u)),0,u<.12?(1-u/.12)*70:0);break;
   case 'A6':img(p.im,lerp(1.42,1.22,u),0,lerp(170,0,ez(u)),lerp(-.05,.05,u));break;
-  case 'C1':{const k=cl((fr-1556)/30);img(p.im,1.06,0,k*140,k*.04);lignes(110,1,fr);caisse(960,lerp(860,700,k),1.05,0,0);break}
-  case 'C2':{img(p.im,1.5,0,0,(fr-1586)*.006);voile('#0a0616',.25);const g=fr-1586;let ang=0;for(let i=0;i<g;i++)ang+=ralenti(1586+i)*.045;
-   caisse(960,560+Math.sin(g*.03)*30,2.2,ang,cl(g/8));x.font='20px PS2P';x.fillStyle='rgba(255,255,255,.55)';x.textAlign='right';x.fillText(ralenti(fr).toFixed(2).replace('.',',')+'×',1824,140);x.textAlign='left';break}
-  case 'C3':{img(p.im,1.2,0,0,0);voile('#0a0616',.55);x.save();x.lineCap='round';x.strokeStyle='#5a4a8a';x.lineWidth=46;x.beginPath();x.moveTo(160,900);x.bezierCurveTo(700,700,1500,980,1700,560);x.bezierCurveTo(1880,150,900,120,760,420);x.bezierCurveTo(640,700,1300,560,1800,300);x.stroke();
-   x.strokeStyle='#ffd75e';x.lineWidth=4;x.setLineDash([18,16]);x.beginPath();x.moveTo(1120,800);x.quadraticCurveTo(1010,600,1000,520);x.stroke();x.setLineDash([]);const k=ez(u),cx=lerp(1120,1000,k),cy=lerp(800,520,k)-Math.sin(k*Math.PI)*60;x.fillStyle='#ff3ec8';x.shadowColor='#ff3ec8';x.shadowBlur=30;x.beginPath();x.arc(cx,cy,16,0,7);x.fill();x.restore();break}
-  case 'C4':{const t=fr-1953,tr=t<6?(hasard(fr)-.5)*40:0;img(p.im,lerp(1.12,1.3,ez(u)),tr,tr*.6,0);caisse(960,lerp(820,600,ez(u)),lerp(2,1,ez(u)),0,cl(1-t/10));voile('#fff',t<4?.8-t*.2:0);
-   if(t<40){x.save();x.fillStyle='#ffd75e';x.globalAlpha=cl(1-t/40);for(let i=0;i<40;i++){const d=t*(6+hasard(i)*14);x.fillRect(960+(hasard(i+5)-.5)*2*d,880-d*hasard(i+9)*.6+t*t*.15,6,6)}x.restore()}break}
-  default:{const k=(p.p0-1)/29;img(p.im,lerp(1.3,1.0,k)+.04*u,0,0,0);lignes(20+90*k,k,fr);caisse(960,860,1.3-.25*k,Math.sin(fr*.3)*.01,0)}
+  case 'C1':{const k=cl((fr-1556)/30);img(p.im,1.06+.05*k,0,k*140,k*.04);break}
+  case 'C2':{const g=fr-1586;let ph=0;for(let i=0;i<g;i++)ph+=ralenti(1586+i)*.035;img(p.im,1.55,0,0,.26*Math.sin(ph));break} /* l'orbite : la caméra tourne avec la voiture, plus lentement au sommet */
+  case 'C3':img(p.im,lerp(1.0,1.12,ez(u)),0,lerp(-80,40,ez(u)),0);break; /* le drone haut : vraie vue du raccourci au tournage */
+  case 'C4':{const t=fr-1953,tr=t<6?(hasard(fr)-.5)*40:0;img(p.im,lerp(1.12,1.3,ez(u)),tr,tr*.6,0);break} /* le choc et les étincelles seront ceux du jeu ; seule la caméra tremble */
+  default:{const k=(p.p0-1)/29;img(p.im,lerp(1.3,1.0,k)+.04*u,0,0,0)} /* le champ de vision s'ouvre avec le palier */
  }
  for(const t of TXT){const e=env(fr,t[0],t[1],8);if(!e)continue;
   if(t[2]==='titre')texte(t[3],64,960,572,'#ff3ec8',e,true); /* sur le nuage blanc : rose néon, pas blanc */
@@ -140,7 +131,7 @@ liste.innerHTML=P.map(p=>'<tr id="l'+p.id+'"><td class="n">'+p.id+'</td><td clas
 const tc=fr=>{const s=25+fr/FPS,m=Math.floor(s/60),r=s-m*60;return m+':'+String(Math.floor(r)).padStart(2,'0')+' +'+String(Math.round((r%1)*60)).padStart(2,'0')};
 let pa=null;
 function montre(fr){f=Math.max(0,Math.min(N-1,fr|0));dessine(f);curs.value=f;$('tete').style.left=(f/N*100)+'%';const p=P.find(q=>f>=q.a&&f<=q.b);
- lect.innerHTML='image <b>'+f+'</b> · vidéo <b>'+tc(f)+'</b><br>temps <b>'+(f*BPM/3600).toFixed(2).replace('.',',')+'</b> · plan <b>'+p.id+'</b>';
+ lect.innerHTML='image <b>'+f+'</b> · vidéo <b>'+tc(f)+'</b><br>temps <b>'+(f*BPM/3600).toFixed(2).replace('.',',')+'</b> · plan <b>'+p.id+'</b>'+(p.id==='C2'?' · vitesse <b>'+ralenti(f).toFixed(2).replace('.',',')+'×</b>':'');
  if(p!==pa){pa=p;fiche.innerHTML='<h2>'+p.id+' · images '+p.a+'–'+p.b+' · '+((p.b-p.a+1)/FPS).toFixed(2).replace('.',',')+' s'+(p.map?' · '+esc(p.map):'')+'</h2><p><span class="k">caméra</span>'+esc(p.cam)+'</p><p><span class="k">ce qu\'on voit</span>'+esc(p.vu)+'</p><p><span class="k">raccord de sortie</span>'+esc(p.rac)+'</p><p><span class="k">texte · sons du jeu</span>'+esc(p.txt)+' · '+esc(p.son)+'</p>';
   document.querySelectorAll('tr.ici').forEach(e=>e.classList.remove('ici'));$('l'+p.id).classList.add('ici')}}
 function arreteSon(){if(src){try{src.stop()}catch(e){}src=null}}

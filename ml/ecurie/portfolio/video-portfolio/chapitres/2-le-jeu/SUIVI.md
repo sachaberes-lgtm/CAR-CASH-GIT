@@ -15,6 +15,10 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
 
 ## Les décisions prises ici (à confirmer par Sacha à l'animatique)
 
+- **Le jeu pur** (consigne de Sacha relayée le 6/12) : tout le chapitre est filmé dans le vrai jeu ; rien d'ajouté au montage que le texte
+  (titre, noms de map, PALIER, FIGURES · RACCOURCIS). Découpage passé en version 2 ; l'animatique a perdu ses dessins (lignes de vitesse,
+  pluie, voiture dessinée, schéma du raccourci, flash, étincelles) et a été republiée.
+
 - **Le titre se pose dans un nuage** : le chapitre 1 finit sur un flash blanc, le chapitre 2 commence dans un nuage blanc rosé de la MER DE NUAGES ;
   la transition, le titre et la première map sont un seul plan. Titre en rose néon (le blanc ne se lit pas sur le nuage).
 - **Sections sur les mesures** : 16,3 s / 8,1 s / 10,6 s au lieu de 15 / 10 / 10 dans le script.
@@ -35,4 +39,4 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
 
 ## Réglages utilisés
 
-Aucun encore (en attente de `REGLAGES-PRETS`). Jeu de tournage annoncé par le casting : cashcar-v1627.
+Aucun encore (en attente de `REGLAGES-PRETS`). Jeu de tournage : cashcar-v1627, sha e7e1eed4718f (`$VIDEO_LABO/casting/CONSTATS.md`).

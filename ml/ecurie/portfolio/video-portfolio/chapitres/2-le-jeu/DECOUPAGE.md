@@ -1,6 +1,12 @@
 # Chapitre 2 — Le jeu : le découpage
 
-0:25–1:00 de la vidéo, **35 s = 2 100 images à 60 i/s** (image 0 à 2 099 de ce fichier). Version 1, 6/12/2026, session `ch2`.
+0:25–1:00 de la vidéo, **35 s = 2 100 images à 60 i/s** (image 0 à 2 099 de ce fichier). Version 2, 6/12/2026, session `ch2`.
+
+**Le jeu pur** (consigne de Sacha, 6/12 : « il faut qu'on montre le jeu, des visuels », « pas trop de générations 3D ») : chaque image de ce
+chapitre est une **vraie partie filmée dans le vrai jeu** par le studio (course rejouée, caméra de cinéma, ralenti). Rien n'est dessiné ni
+ajouté par-dessus, sauf le texte : le titre du chapitre, les noms de map, le compteur PALIER et FIGURES · RACCOURCIS. Les nuages, la pluie,
+les étincelles, l'ombre, le flou de vitesse sont ceux du jeu ; pas de flash, de voile, de lignes de vitesse ni de schéma ajoutés au montage.
+Jeu des tournages : cashcar-v1627 (constat du casting).
 
 ## 1. La grille de temps
 
@@ -43,10 +49,11 @@ vent, impact), enregistrés par `charte-son`.
 
 ### A. Titre et six maps (images 0 → 975)
 
-Une idée qui remplace le carton de titre seul : **le chapitre 1 finit sur un flash blanc ; le chapitre 2 commence dans un nuage blanc**. La caméra
-est dans le nuage, le titre pixel s'y pose pendant 1 s, puis la caméra en sort par le bas et découvre la voiture. Le raccord de couleur avec le
-flash est gratuit, et le titre, la transition et la première map tiennent dans un seul plan. (Si la charte impose un carton de titre sur fond
-propre : le titre sur fond blanc 0 → 60, puis le même plan à partir de 61.)
+Une idée qui remplace le carton de titre seul : **le chapitre 1 finit sur un flash blanc ; le chapitre 2 commence dans un nuage blanc**, un
+vrai nuage de la MER DE NUAGES, la caméra du studio posée dedans. Le titre pixel s'y pose pendant 1 s, puis la caméra en sort par le bas et
+découvre la voiture. Le raccord de couleur avec le flash est gratuit, et le titre, la transition et la première map tiennent dans un seul plan
+filmé. (Si le studio ne peut pas placer la caméra dans un nuage : le plan part du ciel juste au-dessus des nuages, lumineux, et plonge à travers
+la couche ; le titre reste posé sur ces premières images.)
 
 | plan | images | temps | map (vrai nom) · météo | caméra | raccord de sortie | texte | sons |
 |---|---|---|---|---|---|---|---|
@@ -109,7 +116,7 @@ Un seul saut d'une vraie course, filmé sous quatre angles qui se suivent dans l
 | C1 | 1 464 → 1 585 | 48 → 52 | **poursuite** très basse, champ de vision large (palier 30) | pleine vitesse, nitro, le bord de route arrive ; la voiture décolle à l'image ≈ 1 556 (temps 51) | 1 464 → 1 494 : le compteur 30 sort | moteur au maximum, nitro |
 | C2 | 1 586 → 1 830 | 52 → 60 | **orbite** autour de la voiture en l'air | **les ailes s'ouvrent sur la coupe** (1 586), puis la vrille : ralenti 1× → 0,3× → 1× (le sommet à ≈ 1 700) ; nuages ou planète qui tournent derrière | 1 617 : **FIGURES** (rose) | souffle, vent |
 | C3 | 1 831 → 1 952 | 60 → 64 | **drone** haut et large | on comprend le raccourci : la route d'où elle vient, la boucle qu'elle saute, l'autre morceau de route qui monte vers elle | 1 861 : **· RACCOURCIS** (cyan) s'ajoute | 1 922 → 1 952 : le demi-temps de silence avant l'impact (pour la musique, coupée par le chef) ; seul le vent |
-| C4 | 1 953 → 2 099 | 64 → 68,8 | **ras** de la route, de côté | **l'atterrissage tombe sur 1 953** : choc, étincelles, la caméra tremble 6 images ; la voiture repart et s'éloigne | 2 014 → 2 044 : le texte sort | impact, crissement, moteur qui s'éloigne |
+| C4 | 1 953 → 2 099 | 64 → 68,8 | **ras** de la route, de côté | **l'atterrissage tombe sur 1 953** : le choc et les étincelles du jeu, la caméra du studio tremble 6 images ; la voiture repart et s'éloigne | 2 014 → 2 044 : le texte sort | impact, crissement, moteur qui s'éloigne |
 
 - Les 25 dernières images (2 075 → 2 099) sont un plan propre et calme : c'est sur elles que le chapitre 3 fera sa transition.
 - **Le ralenti** : le temps de vol réel d'un saut est de l'ordre de 2 à 4 s ; ici il en dure 6,6 (1 556 → 1 953), donc ralenti au milieu du vol.
