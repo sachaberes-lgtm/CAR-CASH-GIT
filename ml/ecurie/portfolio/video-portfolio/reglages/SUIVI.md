@@ -54,3 +54,5 @@ Décisions prises seul (réversibles, notées pour Sacha) :
 | 6/12, 5 h 55 | contrôle de la chef : le but du compteur (« → 30 ») ; le zigzag signalé est l'éclair du jeu dans la photo, pas la charte |
 | 6/12, 6 h | le son de conduite du jeu rendu à l'image près (nitro, vent, roulement) ; `SON-PRET` ; guide son pour les chapitres |
 | 6/12, 5 h 15 | SON-PRET accordé ; la règle des silences avant impact faite dans le mixeur et contrôlée au master (essai : −56 LUFS dans la tranche) |
+| 6/12, 7 h | étalonnage : taches noires (NaN > 1) corrigées (d801b9ed5) ; navigateur.cjs rend sa place par rendre-qui |
+| 6/12, 7 h 40 | film de travail v1 (5:00, maquette + essais tournés, son sur la grille, −14 LUFS) soumis ; v2 à 9 h, v3 à 11 h |
