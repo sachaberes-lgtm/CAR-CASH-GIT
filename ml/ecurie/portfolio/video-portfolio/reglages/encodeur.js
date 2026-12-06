@@ -4,6 +4,7 @@
         sous-images accumulées pour le flou de mouvement) ;
      2. la LUEUR des néons (halo en lumière linéaire, reglages.json « lueur ») ;
      3. l'ÉTALONNAGE commun (etalonnage.js, le même calcul qu'en JS et que la table .cube) ;
+     (un plan du studio déjà étalonné par lui — `filmEtalonne: true` — saute 2 et 3 : on n'étalonne jamais deux fois)
      4. l'HABILLAGE (le graphisme de la charte, un canvas transparent) posé PAR-DESSUS, non étalonné : les couleurs de la charte restent exactes ;
      5. la conversion en YUV 4:2:0 BT.709 plage limitée, avec un tramage fixe d'un demi-pas (pas de marches dans les ciels et les noirs) ;
    puis l'image part, sans jamais toucher le disque, vers ffmpeg/libx264 (moteur 'ffmpeg', par serveur.cjs) ou vers l'encodeur H.264 du
@@ -62,13 +63,13 @@ void main(){
 }`;
   /* 3-4. film + lueur → affichage → étalonnage ; habillage par-dessus (prémultiplié) ; résultat en valeurs d'affichage */
   const FS_FINAL = ENTETE + `
-uniform sampler2D lin; uniform sampler2D lueur; uniform sampler2D hab; uniform float forceLueur; uniform int avecHab; uniform int avecFilm;
+uniform sampler2D lin; uniform sampler2D lueur; uniform sampler2D hab; uniform float forceLueur; uniform int avecHab; uniform int avecFilm; uniform int etalonne;
 @ETALONNAGE@
 void main(){
   ivec2 q=ici(); vec3 c=vec3(0.0);
   if(avecFilm==1){
-    vec3 l=texelFetch(lin,q,0).rgb + forceLueur*texture(lueur, (vec2(q)+0.5)/vec2(${W}.0,${H}.0)).rgb;
-    c=etalonner(versAff(l));
+    if(etalonne==1){ c=versAff(texelFetch(lin,q,0).rgb); }
+    else { vec3 l=texelFetch(lin,q,0).rgb + forceLueur*texture(lueur, (vec2(q)+0.5)/vec2(${W}.0,${H}.0)).rgb; c=etalonner(versAff(l)); }
   }
   if(avecHab==1){ vec4 h=texelFetch(hab,q,0); c=h.rgb+(1.0-h.a)*c; }
   sortie=vec4(clamp(c,0.0,1.0),1.0);
@@ -165,12 +166,12 @@ void main(){
         passe(P.divise, T.acc, [['acc', T.tmp.t]], { n: 1.0 });
         gl.disable(gl.BLEND); nAcc++;
       },
-      image(film, habillage) {
+      image(film, habillage, dejaEtalonne) {
         let avecFilm = 1;
         if (film === 'accumule') { if (!nAcc) throw new Error('rien d’accumulé'); passe(P.divise, T.lin, [['acc', T.acc.t]], { n: nAcc }); nAcc = 0; }
         else if (film) versLin(film, T.lin);
         else avecFilm = 0;
-        if (avecFilm && L.force > 0) {
+        if (avecFilm && !dejaEtalonne && L.force > 0) {
           passe(P.clair, T.c1, [['lin', T.lin.t]], { seuil: L.seuil });
           for (let k = 0; k < 2; k++) {
             passe(P.flou, T.c2, [['t', T.c1.t]], { dir: [1, 0], sigma: L.rayon, taille: [W / 4, H / 4] });
@@ -178,7 +179,7 @@ void main(){
           }
         }
         if (habillage) charger(hab, habillage, true);
-        passe(P.final, T.fin, [['lin', T.lin.t], ['lueur', T.c1.t], ['hab', hab]], { forceLueur: avecFilm ? L.force : 0, avecHab: habillage ? 1 : 0, avecFilm });
+        passe(P.final, T.fin, [['lin', T.lin.t], ['lueur', T.c1.t], ['hab', hab]], { forceLueur: avecFilm ? L.force : 0, avecHab: habillage ? 1 : 0, avecFilm, etalonne: dejaEtalonne ? 1 : 0 });
         passe(P.yuv, T.yuv, [['fin', T.fin.t]], {});
         gl.readPixels(0, 0, W / 4, H * 3 / 2, gl.RGBA, gl.UNSIGNED_BYTE, yuv);
         return yuv;
@@ -268,7 +269,7 @@ void main(){
       return {
         chaine: C,
         accumuler(source) { C.accumuler(source); },
-        async image(x) { x = x || {}; const yuv = C.image(x.film || null, x.habillage || null); await M.image(yuv, !!x.coupe); n++; },
+        async image(x) { x = x || {}; const yuv = C.image(x.film || null, x.habillage || null, !!x.filmEtalonne); await M.image(yuv, !!x.coupe); n++; },
         son(g, d) { son = [g, d || g]; },
         get images() { return n; },
         async fermer() {

@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>essai du lecteur de plans</title>
+<body><pre id="etat">…</pre>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script>
+/* (6/12/2026, charte-son) ESSAI DU LECTEUR DE PLANS : ?plan=/labo/…mp4 — somme des Y de chaque image, dans l'ordre puis en sauts ;
+   comparée par essai/controle-lecteur.cjs à la même somme calculée sur le décodage de ffmpeg : égale au bit près, ou le lecteur ment. */
+const Q=new URLSearchParams(location.search),R={};window.__resultat=R;const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+async function sommeY(f){const n=f.codedWidth*f.codedHeight,b=new Uint8Array(f.allocationSize());const L=await f.copyTo(b);let s=0;const o=L[0].offset,st=L[0].stride;
+  for(let y=0;y<f.codedHeight&&y<1080;y++)for(let x=0;x<1920;x++)s+=b[o+y*st+x];return s;}
+(async()=>{try{
+  const p=await LecteurPlan.ouvrir(Q.get('plan'));R.images=p.images;R.format=null;R.ordre=[];
+  for(let i=0;i<p.images;i++){const f=await p.image(i);if(!R.format)R.format=f.format;R.ordre.push(await sommeY(f));f.close();}
+  const sauts=[p.images-1,5,64,63,0,p.images-2,30,29];R.sauts=[];
+  for(const i of sauts){const f=await p.image(i);R.sauts.push([i,await sommeY(f)]);f.close();}
+  p.fermer();dire('FINI '+R.images+' images');
+}catch(e){dire('ECHEC '+(e.stack||e));}})();
+</script>
