@@ -71,7 +71,7 @@ try{
   const S_A=+(Q.get('sA')||2696),S_B=+(Q.get('sB')||2710),PASSE_B=+(Q.get('passeB')||2790);
   /* la vitesse de machine à l'entrée du S, lue dans SON film (la valeur même de son compteur à cette image) */
   const kA=imA.images.findIndex(x=>x.image>=S_A),vA=kA>=0?kmhK(soA.voitures[0].images,kA):null;journal.vitesseA_entreeS={imageFilmA:kA,kmh:vA};
-  const milliers=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  const milliers=n=>String(n); /* écrit comme le compteur du jeu l'écrit : elSpeed.textContent = Math.round(speedKmh) (code/moteur/boucle-6-hud.js), ni zéros devant ni espace des milliers ; consigne de la session chef */
   for(let f=f0;f<f1;f++){
     const b=(f-D.PHASE)/D.IT,enA=b<T_B,k=enA?f-D.img(T_A):f-D.img(T_B);
     const im=(enA?imA:imB).images[k],so=(enA?soA:soB).voitures[0].images[k];
@@ -84,7 +84,8 @@ try{
     /* une ÉPREUVE (palier 30 imposé, grotte tenue), pas une course naturelle : consigne de la session chef, 6/12 */
     if(b>=23.5)CH.mention(g,f-D.img(23.5),{texte:'ÉPREUVE · PALIER 30',coin:'hd',duree:100000});
     const enVie=!enA||mortA<0||k<mortA;
-    if(b>=23.5&&enVie)CH.compteur(g,f-D.img(23.5),{valeur:ff=>{const kk=Math.max(0,k-(f-D.img(23.5)-ff));return kmhK((enA?soA:soB).voitures[0].images,kk)||0;},chiffres:4,etiquette:'KM/H',aligne:'droite',p:G.tailles.titre});
+    /* le nombre comme le jeu l'écrit : pas de zéros de remplissage (« 0 », « 376 »), calé à droite par des blancs (format de la charte : seuls les chiffres roulent) */
+    if(b>=23.5&&enVie)CH.compteur(g,f-D.img(23.5),{valeur:ff=>{const kk=Math.max(0,k-(f-D.img(23.5)-ff));return kmhK((enA?soA:soB).voitures[0].images,kk)||0;},chiffres:4,format:n=>String(n).padStart(4,' '),etiquette:'KM/H',aligne:'droite',p:G.tailles.titre});
     /* le texte s'écrit sur la mort (temps 29), reste lisible par-dessus la coupe et s'efface au temps 32 ; puis le second dit ce qu'est B :
        frein-60 = le même cerveau que machine, plus la règle du frein (casting, scenes/la-mine.json) */
     if(b>=29&&b<34)CH.texteQuiSEcrit(g,f-D.img(29),{texte:'IL NE FREINAIT JAMAIS',p:G.tailles.mot,debutSortie:D.img(32)-D.img(29)});
