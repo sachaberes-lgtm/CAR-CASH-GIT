@@ -45,7 +45,9 @@ const C9=n=>(n-0.5)/60;
    avant, le haut du monde (on voit la caisse monter au plafond, la grotte immobile) ; a partir de 442, la camera cote toit, retournee
    (roulis ~180), la caisse a l'endroit. Aucune rotation continue de l'image. */
 const cameraR=[{de:0,a:C9(FLIP_A),camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
-  {de:C9(FLIP_A),a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:-2.6,viseHaut:-0.8,vise:2,fov:62,roulis:{cles:ROULIS.cles},lissage:3}];
+  /* chef, 6/12 : la coupe doit changer d'axe d'au moins 30 degres (sans decalage : 22,7) ; la camera d'apres la coupe part de 4 m sur le cote
+     et revient dans l'axe vers l'image 590 (cote en cles) */
+  {de:C9(FLIP_A),a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:-2.6,viseHaut:-0.8,cote:{cles:[[0,4],[0.1,3.4],[0.22,1.2],[0.35,0],[1,0]]},vise:2,fov:62,roulis:{cles:ROULIS.cles},lissage:3}];
 /* verdict partie 1 v1, point 6 : a la mort de l'humaine (choc a l'image ~599) la caisse faisait ~170 px, floue. De 580 la poursuite se rapproche
    (recul 7 -> 5,5, hauteur 2,6 -> 2,1), presque sans lissage (la camera ne traine plus derriere la caisse qui s'arrete) et l'obturateur passe a 0,2. */
 const cameraH=[{de:0,a:C9(580),camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
