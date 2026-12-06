@@ -36,9 +36,9 @@ const D={
     {de:44,a:48,nom:'RACCOURCI LONG',             cam:'drone',                           type:'raccourci'},
     {de:48,a:56,nom:'LA COURSE EN ACCELERE (maps qui changent)',cam:'poursuites variees, fondus d\'un temps',type:'seul'},
     {de:56,a:60,nom:'NITRO',                      cam:'poursuite basse',                 type:'nitro'},
-    {de:60,a:64,nom:'LA TOUR',                    cam:'drone, plongee',                  type:'tour'},
+    {de:60,a:64,nom:'JADE DE NUIT : LE DERNIER SAUT (770 s)',cam:'drone, plongee',       type:'tour'},
     {de:64,a:66,nom:'DEMI-SECONDE DE SILENCE',    cam:'poursuite basse, x 0,25',         type:'silence'},
-    {de:66,a:80,nom:'LE CRASH, AU RALENTI, PUIS LE TEMPS ARRETE',cam:'orbite autour du choc',type:'crash'}
+    {de:66,a:80,nom:'LE CRASH EN L\'AIR CONTRE UN PIC (774,33 s), AU RALENTI, PUIS LE TEMPS ARRETE',cam:'orbite autour du choc',type:'crash'}
   ],
   finPartie2:2520,blanc:[2520,2520],                             /* verdict v2b : plus de coup de blanc ; coupe franche sur une demi-seconde de silence */
   silenceFin:[2490,2520],
@@ -50,14 +50,17 @@ const D={
   nomTitre:{secours:'MAIN DE ROBOT',champion:'L\'EXPERT'},
   /* les chiffres de la partie 2 viennent UNIQUEMENT du rejeu filme ; null = pas encore lu (l'animatique montre des tirets) */
   chiffres:{
-    champion:null,      /* le film est en regime MAX : les chiffres de CE rejeu (championMax ci-dessous) ; l'ecran de fin (chrono a la mort, FIGURES, RACCOURCIS)
-                           ne leur va pas (course arretee par le temps, aucune figure). Tranche par le chef (6/12, 6 h 10) : « 70 s sans une faute »
-                           REFUSE (le plafond du casting n'est pas un exploit) ; le casting rejoue l'expert en max SANS plafond jusqu'a sa vraie mort
-                           (expert-g6000481-complet.json, meme debut) : les chiffres de fin seront les siens (chrono a la mort, figures, raccourcis,
-                           le vrai crash). null d'ici la ; championMax reste pour memoire, jamais a l'ecran. */
-    /* (6/12, 6 h, session ch6) lus dans $VIDEO_LABO/casting/max/rejeux/expert-g6000481.json (fin) et sa trajectoire (evenements) :
-       course ARRETEE PAR LE TEMPS a 70 s (tmax du casting, pas une mort), 0 figure payee, 461 pieces, 8 469,14 d'argent, 722 km/h au plus,
-       un changement de route (43,23 s, vers l'espace) */
+    /* (6/12, ~8 h, session ch6) l'expert SANS plafond, en max, graine 6000481 : $VIDEO_LABO/casting/expert-g6000481-complet.json (casting, commit
+       aadde2323 ; rejeu exact 3/3 sans ecran) et sa trajectoire casting/max-expert/trajectoires/expert-g6000481.json.gz (figure_payee, mort).
+       Regles du chef (demandes/chef-pour-tous-expert.md, 6 a 9) : ces chiffres ne s'affichent qu'avec « CETTE COURSE », sur le plan qui la montre
+       (la fin du chapitre : sa vraie mort, en l'air contre un pic, a 774,33 s, choisie par ch6) ; un chiffre sur l'expert EN GENERAL = la mediane
+       des 12 graines (expert-12-graines.json, a venir) : aucun d'ici la a l'ecran (l'etendue « SUR 3 GRAINES : 6 MIN A 12 MIN 54 » est permise,
+       ch6 ne la montre pas : la place est gardee pour la mediane). La course a pris UNE seconde chance (mort « roche » a 459,38 s) : dit a l'ecran. */
+    champion:{cetteCourse:true,chrono:774.33,figures:28,raccourcis:9,secondeChance:[459.38],cause:'pic',enLAir:true,kmhMort:3069,km:321,
+      figuresT:[146.4,246.3,255.9,280.8,286.2,358.8,422.8,430.1,433.6,439.7,479.6,482.3,483.9,532.6,538.3,602.5,640.7,644.1,654.7,659.4,691.6,705.6,709.9,723.8,730.5,763.9,765.1,769.1],
+      finRoute0:43.23,
+      source:'casting/expert-g6000481-complet.json (duree, figures, raccourcis, seconde chance, mort, km/h du compteur a la mort) + trajectoire max-expert (instants des figures payees)'},
+    mediane12:null,     /* expert-12-graines.json du casting : le seul chiffre permis sur l'expert en general */
     championMax:{chrono:70.0,cause:'temps',figures:0,pieces:461,argent:8469.14,vmax:722,vmaxUnite:'non verifiee (champ fin.vmax du rejeu ; peut differer du compteur du jeu) : jamais a l\'ecran',routes:1,source:'casting/max/rejeux/expert-g6000481.json (fin) + trajectoires/expert-g6000481.json.gz (ev), CASTING-expert-PRET v2'},
     championAllege:{chrono:699.6,figures:33,raccourcis:18,source:'donnees-xeon/RESUME.md : la course du 5/12 en regime allege ; a n\'afficher QUE sur un film de cette course'},
     secours:null

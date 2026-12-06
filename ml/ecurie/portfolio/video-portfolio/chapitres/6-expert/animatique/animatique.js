@@ -223,15 +223,16 @@ function compteurs(f){
   if(!D.fin)return null;                                 /* pas de rejeu lu : rien d'invente */
   const P=D.plans,iDern=P.findIndex(p=>p.type==='portail');
   let t;
-  const p0=P[0].i0,pD=P[iDern].i0,pT=P.find(p=>p.type==='tour').i0,pC=P[P.length-1].i0;
-  if(f<pD)t=62+(f-p0)/(pD-p0)*46;                         /* la route 0 : de 62 a 108 s */
-  else if(f<pT)t=108+eIn(t01(f,pD,pT))*(690-108);           /* le reste de la course, en accelere */
-  else if(f<pC)t=690+(f-pT)/(pC-pT)*9.3;
-  else t=Math.min(D.fin.chrono,D.fin.chrono-.3+(f-pC)/22*.3);
-  let fig=0,rac=0;
-  for(const p of P){if(f<p.i0)break;if(p.type==='figure')fig++;if(p.type==='raccourci')rac++;}
-  if(f>=pD){const a=f>=pT?1:eIn(t01(f,pD,pT));fig=fig+Math.round((D.fin.figures-fig)*a);rac=rac+Math.round((D.fin.raccourcis-rac)*a);}
-  return {t:t,fig:fig,rac:rac};
+  const p0=P[0].i0,pD=P[iDern].i0,pT=P.find(p=>p.type==='tour').i0,pC=P[P.length-1].i0,R0=D.fin.finRoute0||43.23;
+  /* (6/12, ch6) le temps de LA course filmee (expert-g6000481-complet) : la route 0 (0 -> 43,23 s, la scene des depassements), puis le reste en
+     accelere jusqu'au dernier saut (770 s), puis la vraie mort (774,33 s) */
+  if(f<pD)t=(f-p0)/(pD-p0)*R0;
+  else if(f<pT)t=R0+eIn(t01(f,pD,pT))*(770-R0);
+  else if(f<pC)t=770+(f-pT)/(pC-pT)*4.0;
+  else t=Math.min(D.fin.chrono,774+(f-pC)/22*(D.fin.chrono-774));
+  /* les figures : les vrais instants des figures payees ; les raccourcis n'ont pas d'instant dans la trajectoire : seulement au total, a la fin */
+  const fig=(D.fin.figuresT||[]).filter(x=>x<=t).length;
+  return {t:t,fig:fig,rac:null};
 }
 const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10%10);
 
@@ -294,7 +295,7 @@ function partie2(c,f){
   const k=compteurs(f);
   if(p.type!=='crash'){const a=eOut(t01(f,P[0].i0,P[0].i0+18));c.save();c.translate(-(1-a)*500,0);
     texte(c,k?chrono(k.t):'--:--.-',M,H-M-56,40,C.blanc,{glow:true});   /* tirets : les vrais chiffres viendront du rejeu filme */
-    texte(c,(k?String(k.fig).padStart(2,'0'):'--')+' FIGURES',M,H-M,24,C.rose);texte(c,(k?String(k.rac).padStart(2,'0'):'--')+' RACCOURCIS',M+360,H-M,24,C.cyan);c.restore();}
+    texte(c,(k?String(k.fig).padStart(2,'0'):'--')+' FIGURES',M,H-M,24,C.rose);if(!k||k.rac!==null)texte(c,(k?String(k.rac).padStart(2,'0'):'--')+' RACCOURCIS',M+360,H-M,24,C.cyan);c.restore();}
 }
 function voitureProfil(c,x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.shadowColor=col;c.shadowBlur=20;c.fillStyle='#14102a';c.strokeStyle=col;c.lineWidth=4;
   c.beginPath();c.moveTo(-130,20);c.lineTo(-120,-10);c.lineTo(-40,-20);c.lineTo(0,-44);c.lineTo(70,-44);c.lineTo(110,-14);c.lineTo(130,0);c.lineTo(130,20);c.closePath();c.fill();c.stroke();
@@ -316,9 +317,13 @@ function crash(c,f,p){
       const x3=Math.cos(a)*Math.cos(b)*r,y3=Math.sin(b)*r,z3=Math.sin(a)*Math.cos(b)*r;const xr=x3*Math.cos(orbite)-z3*Math.sin(orbite);
       const col=[C.or,C.rose,C.cyan,C.blanc][i%4];c.save();c.shadowColor=col;c.shadowBlur=14;c.fillStyle=col;const sz=3+hash(i+77)*9;c.fillRect(W/2-40+xr-sz/2,560-y3-sz/2,sz,sz);c.restore();}
     const oc=t01(f,choc,choc+18);if(oc<1){c.save();c.strokeStyle=rgba(C.or,1-oc);c.lineWidth=12*(1-oc)+2;c.shadowColor=C.or;c.shadowBlur=30;c.beginPath();c.ellipse(W/2-40,560,60+oc*900,30+oc*420,0,0,Math.PI*2);c.stroke();c.restore();}   /* l'onde du choc (verdict v2b : pas de flash blanc) */
-    if(D.fin){const m=Math.floor(D.fin.chrono/60),sec=Math.round(D.fin.chrono%60);
-      if(f>=gel+20){const a=eOut(t01(f,gel+20,gel+40));texte(c,m+' min '+String(sec).padStart(2,'0'),W/2,H/2+260,96,C.or,{align:'center',alpha:a,coeur:C.blanc});}
-      if(f>=gel+60){const a=eOut(t01(f,gel+60,gel+80));texte(c,D.fin.figures+' FIGURES · '+D.fin.raccourcis+' RACCOURCIS',W/2,H/2+360,32,C.rose,{align:'center',alpha:a,coeur:C.blanc});}}
+    if(D.fin){const m=Math.floor(D.fin.chrono/60),sec=Math.floor(D.fin.chrono%60);
+      /* (6/12, chef) les chiffres de 6000481 seulement avec « CETTE COURSE » ; chaque ligne >= 40 px et >= 2 s (gel+20 -> 2520 : 3,2 s ; seconde chance : 2 s) */
+      if(f>=gel+20){const a=eOut(t01(f,gel+20,gel+40));texte(c,'CETTE COURSE',W/2,H/2+150,40,C.cyan,{align:'center',alpha:a,coeur:C.blanc});
+        texte(c,m+' MIN '+String(sec).padStart(2,'0'),W/2,H/2+260,96,C.or,{align:'center',alpha:a,coeur:C.blanc});}
+      if(f>=gel+40){const a=eOut(t01(f,gel+40,gel+60));texte(c,D.fin.figures+' FIGURES · '+D.fin.raccourcis+' RACCOURCIS',W/2,H/2+340,40,C.rose,{align:'center',alpha:a,coeur:C.blanc});}
+      if(D.fin.secondeChance&&D.fin.secondeChance.length&&f>=gel+92){const a=eOut(t01(f,gel+92,gel+108));const n=D.fin.secondeChance.length;
+        texte(c,n+' SECONDE'+(n>1?'S':'')+' CHANCE'+(n>1?'S':'')+' PRISE'+(n>1?'S':''),W/2,H/2+410,40,C.blanc,{align:'center',alpha:a});}}
     else if(!PROPRE&&f>=gel+20){c.save();c.setLineDash([12,10]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.strokeRect(W/2-420,H/2+170,840,220);c.font='20px Menlo, monospace';c.fillStyle='rgba(255,255,255,.55)';c.textAlign='center';
       c.fillText('chrono · figures · raccourcis : lus dans le rejeu filmé',W/2,H/2+270);c.fillText('(affichés seulement s\'ils sont vrais pour ce film)',W/2,H/2+302);c.restore();}
   }

@@ -75,3 +75,18 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
   et `vitMult()` dans la colonne `vm`. Le montage affiche donc `kmh × vm`, **au sol seulement**. En vol, la trajectoire compte aussi la chute,
   alors que le compteur ne la compte pas (`volH`, `boucle-3-physique.js:392`) : on n'affiche rien plutôt qu'un chiffre faux. Dans l'essai (expert de 21 à 31 s),
   l'expert est au sol tout le temps, et le compteur va de 444 à 572 km/h. Les « 722 km/h » (`fin.vmax` du rejeu) sont d'unité non vérifiée et ne vont jamais à l'écran.
+
+## 6/12, ~8 h 15 — l'expert sans plafond : la fin du chapitre
+- **Source** : `$VIDEO_LABO/casting/expert-g6000481-complet.json` (casting aadde2323, en max, exact 3/3 sans écran). Course 6000481 : **774,33 s**,
+  palier 30, **28 figures payées** (instants lus dans la trajectoire `casting/max-expert/trajectoires/expert-g6000481.json.gz`), **9 raccourcis**
+  (bilan du casting ; la trajectoire ne les date pas, d'où aucun compteur de raccourcis pendant la course, seulement le total à la fin), 321 km.
+  Mort « pic » **en l'air**, à 3 069 km/h au compteur : en vol, le casting compte la vitesse à plat, comme le compteur. **Une seconde chance a été prise**
+  (mort « roche » à 459,38 s). Les deux autres graines ont aussi pris une seconde chance : 6001184 (363 s), 6001221 (359,6 s).
+- **Choix de ch6** (le chef m'a laissé décider) : le chapitre finit sur **cette mort-là** (plan « LE CRASH EN L'AIR CONTRE UN PIC », jade de nuit,
+  route 20). Les plans de fin sont à tourner sur le rejeu `casting/max-expert/rejeux/expert-g6000481.json`, autour de 770 → 774,33 s.
+- **À l'écran** (règles 6 à 9 du chef) : « CETTE COURSE » au-dessus de « 12 MIN 54 », puis « 28 FIGURES · 9 RACCOURCIS », puis
+  « 1 SECONDE CHANCE PRISE ». Tout est en 40 px au moins, chaque ligne reste 2 s au moins. Le temps est tronqué, pas arrondi : 774,33 s = 12 min 54.
+  **Aucun chiffre sur l'expert en général** : la place est gardée pour la médiane des 12 graines (`chiffres.mediane12`). Je ne montre pas l'étendue
+  sur 3 graines, qui est permise.
+- Compteur en cours de film : le chrono et les figures suivent la vraie course (route 0 de 0 à 43,23 s, puis la course en accéléré jusqu'à 770 s,
+  puis la mort).
