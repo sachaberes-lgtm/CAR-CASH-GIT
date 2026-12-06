@@ -1,0 +1,564 @@
+{
+ "scene": "evolution-un-plan",
+ "chapitre": 4,
+ "regime": "max",
+ "graine": 6000481,
+ "carte": "crypto",
+ "meteo": "soir",
+ "jeu": "cashcar-v1627",
+ "jeu_sha": "e7e1eed4718f",
+ "regle": "le meilleur de chaque generation du Ryzen (meneur = meilleur ahat de la generation ; generation 1 : aucun meneur note, le meilleur ahat sur 24 courses au moins ; la 50 n existe pas, prise : 51), main humaine, meme graine, meme depart ; la route 0 seule est commune. UNE course par pilote : la graine est CHOISIE parmi douze pour que l ecart se voie (choix de plan, pas une mesure ; la mesure de chaque generation est son ahat).",
+ "lecture": "la generation 1 tombe a 21,7 s, la 10 a 50,6 s ; les 51, 215 et 100 finissent la route 0 (53,0 ; 56,3 ; 60,8 s)",
+ "pilotes": [
+  {
+   "id": "meneur-g1",
+   "generation": 1,
+   "qui": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g1-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "b9a13b682bc2",
+    "images": 1308
+   },
+   "sortie_route0_s": null,
+   "mort_route0": {
+    "t": 21.73,
+    "cause": "tour",
+    "seconde_chance": false
+   }
+  },
+  {
+   "id": "meneur-g10",
+   "generation": 10,
+   "qui": "meneur de la generation 10 du Ryzen (613314026a8c, ahat 7.5527)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/613314026a8c.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g10-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "940526101b32",
+    "images": 3036
+   },
+   "sortie_route0_s": null,
+   "mort_route0": {
+    "t": 50.55,
+    "cause": "air",
+    "seconde_chance": false
+   }
+  },
+  {
+   "id": "meneur-g51",
+   "generation": 51,
+   "qui": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g51-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "41c935def163",
+    "images": 4500
+   },
+   "sortie_route0_s": 53.03,
+   "mort_route0": null
+  },
+  {
+   "id": "meneur-g100",
+   "generation": 100,
+   "qui": "meneur de la generation 100 du Ryzen (7d19ef0fa586, ahat 9.2424)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/7d19ef0fa586.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g100-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "68ab620491ac",
+    "images": 4500
+   },
+   "sortie_route0_s": 60.82,
+   "mort_route0": null
+  },
+  {
+   "id": "meneur-g215",
+   "generation": 215,
+   "qui": "meneur de la generation 215 du Ryzen (26f6e3b232ff, ahat 12.2301)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/26f6e3b232ff.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g215-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "23d1ce6c2540",
+    "images": 4500
+   },
+   "sortie_route0_s": 56.25,
+   "mort_route0": null
+  }
+ ],
+ "moments": [
+  {
+   "type": "depassement_serre",
+   "t": 7.4,
+   "qui": [
+    3,
+    0
+   ],
+   "ecart_m": 3.2,
+   "ecart_lat_m": 2.9,
+   "en_air": [],
+   "kmh": [
+    347,
+    351
+   ]
+  },
+  {
+   "type": "depassement_serre",
+   "t": 7.4,
+   "qui": [
+    3,
+    1
+   ],
+   "ecart_m": 3.2,
+   "ecart_lat_m": 2.9,
+   "en_air": [],
+   "kmh": [
+    347,
+    351
+   ]
+  },
+  {
+   "type": "depassement",
+   "t": 11.7,
+   "qui": [
+    0,
+    3
+   ],
+   "ecart_m": 13.7,
+   "ecart_lat_m": 13.5,
+   "en_air": [],
+   "kmh": [
+    384,
+    368
+   ]
+  },
+  {
+   "type": "depassement",
+   "t": 11.7,
+   "qui": [
+    1,
+    3
+   ],
+   "ecart_m": 13.7,
+   "ecart_lat_m": 13.5,
+   "en_air": [],
+   "kmh": [
+    384,
+    368
+   ]
+  },
+  {
+   "type": "vol_groupe",
+   "t": 13.6,
+   "t1": 15.9,
+   "qui": [
+    0,
+    1
+   ],
+   "n_max": 2,
+   "duree_s": 2.3
+  },
+  {
+   "type": "raccourci",
+   "t": 14.63,
+   "t1": 17.08,
+   "qui": [
+    2
+   ],
+   "gain_m": 1248,
+   "duree_s": 2.45
+  },
+  {
+   "type": "raccourci",
+   "t": 15.4,
+   "t1": 20.93,
+   "qui": [
+    3
+   ],
+   "gain_m": 1109,
+   "duree_s": 5.53
+  },
+  {
+   "type": "vol_groupe",
+   "t": 15.6,
+   "t1": 17,
+   "qui": [
+    2,
+    3,
+    4
+   ],
+   "n_max": 3,
+   "duree_s": 1.4
+  },
+  {
+   "type": "figure_payee",
+   "t": 15.93,
+   "qui": [
+    0
+   ],
+   "n": 1
+  },
+  {
+   "type": "figure_payee",
+   "t": 15.93,
+   "qui": [
+    1
+   ],
+   "n": 1
+  },
+  {
+   "type": "raccourci",
+   "t": 15.95,
+   "t1": 18.67,
+   "qui": [
+    4
+   ],
+   "gain_m": 1276,
+   "duree_s": 2.72
+  },
+  {
+   "type": "raccourci",
+   "t": 16.53,
+   "t1": 18.63,
+   "qui": [
+    1
+   ],
+   "gain_m": 1302,
+   "duree_s": 2.1
+  },
+  {
+   "type": "vol_groupe",
+   "t": 16.6,
+   "t1": 18.1,
+   "qui": [
+    0,
+    1
+   ],
+   "n_max": 2,
+   "duree_s": 1.5
+  },
+  {
+   "type": "figure",
+   "t": 17.08,
+   "qui": [
+    4
+   ],
+   "nom": "salto"
+  },
+  {
+   "type": "croisement_air",
+   "qui": [
+    0,
+    1
+   ],
+   "t": 17.2,
+   "t0": 17.2,
+   "ecart_m": 2.9,
+   "t1": 17.4
+  },
+  {
+   "type": "figure_payee",
+   "t": 18.12,
+   "qui": [
+    0
+   ],
+   "n": 1
+  },
+  {
+   "type": "figure_payee",
+   "t": 18.67,
+   "qui": [
+    4
+   ],
+   "n": 1
+  },
+  {
+   "type": "depassement",
+   "t": 20.1,
+   "qui": [
+    2,
+    1
+   ],
+   "ecart_m": 10.6,
+   "ecart_lat_m": 10.1,
+   "en_air": [],
+   "kmh": [
+    156,
+    315
+   ]
+  },
+  {
+   "type": "figure_payee",
+   "t": 20.93,
+   "qui": [
+    3
+   ],
+   "n": 1
+  },
+  {
+   "type": "mort",
+   "t": 21.73,
+   "qui": [
+    0
+   ],
+   "cause": "tour"
+  },
+  {
+   "type": "figure_payee",
+   "t": 25.1,
+   "qui": [
+    3
+   ],
+   "n": 1
+  },
+  {
+   "type": "depassement_serre",
+   "t": 25.3,
+   "qui": [
+    1,
+    2
+   ],
+   "ecart_m": 6.4,
+   "ecart_lat_m": 5.9,
+   "en_air": [],
+   "kmh": [
+    431,
+    332
+   ]
+  },
+  {
+   "type": "figure_payee",
+   "t": 29.07,
+   "qui": [
+    3
+   ],
+   "n": 1
+  },
+  {
+   "type": "raccourci",
+   "t": 46.37,
+   "t1": 48.75,
+   "qui": [
+    2
+   ],
+   "gain_m": 1103,
+   "duree_s": 2.38
+  },
+  {
+   "type": "vol_groupe",
+   "t": 47,
+   "t1": 50,
+   "qui": [
+    1,
+    4
+   ],
+   "n_max": 2,
+   "duree_s": 3
+  },
+  {
+   "type": "raccourci",
+   "t": 47.03,
+   "t1": 49.98,
+   "qui": [
+    4
+   ],
+   "gain_m": 1134,
+   "duree_s": 2.95
+  },
+  {
+   "type": "figure",
+   "t": 48.18,
+   "qui": [
+    4
+   ],
+   "nom": "tailwhip"
+  },
+  {
+   "type": "dessus",
+   "qui": [
+    1,
+    4
+   ],
+   "t": 48.2,
+   "t0": 48.2,
+   "haut": 4,
+   "bas": 1,
+   "haut_m": 12,
+   "ecart_h_m": 8.1,
+   "t1": 48.2
+  },
+  {
+   "type": "figure_payee",
+   "t": 49.98,
+   "qui": [
+    4
+   ],
+   "n": 1
+  },
+  {
+   "type": "mort",
+   "t": 50.55,
+   "qui": [
+    1
+   ],
+   "cause": "air"
+  },
+  {
+   "type": "raccourci",
+   "t": 54.63,
+   "t1": 57.33,
+   "qui": [
+    3
+   ],
+   "gain_m": 1139,
+   "duree_s": 2.7
+  }
+ ],
+ "note": {
+  "note": 95,
+  "fenetre6": {
+   "t0": 13,
+   "t1": 19,
+   "note": 46
+  },
+  "fenetre10": {
+   "t0": 11.5,
+   "t1": 21.5,
+   "note": 56
+  },
+  "fenetre20": {
+   "t0": 5.5,
+   "t1": 25.5,
+   "note": 68.5
+  },
+  "compacite": 2.02,
+  "presents_moyen": 3.43,
+  "duree_commune_s": 60.9,
+  "clones_s": 26.7,
+  "compte": {
+   "depassement_serre": 3,
+   "depassement": 3,
+   "atterrissage": 14,
+   "vol_groupe": 4,
+   "raccourci": 7,
+   "figure_payee": 8,
+   "figure": 2,
+   "croisement_air": 1,
+   "mort": 2,
+   "dessus": 1
+  }
+ },
+ "autres_graines": [
+  {
+   "graine": 6000481,
+   "carte": "crypto",
+   "meteo": "soir",
+   "tau": 0.6,
+   "note": 10.56,
+   "resume": "g1:mort 21.73 g10:mort 50.55 g51:sort 53.03 g100:sort 60.82 g215:sort 56.25"
+  },
+  {
+   "graine": 6001628,
+   "carte": "jade",
+   "meteo": "nuit",
+   "tau": 0.4,
+   "note": 7,
+   "resume": "g1:mort 34.37 g10:roule 8033 m g51:roule 8498 m g100:roule 8595 m g215:roule 7672 m"
+  },
+  {
+   "graine": 6001517,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "tau": 0.4,
+   "note": 6.78,
+   "resume": "g1:sort 65.82 g10:sort 61.82 g51:sort 61.73 g100:sort 51.93 g215:sort 65.03"
+  },
+  {
+   "graine": 6001147,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "tau": 0.2,
+   "note": 6.15,
+   "resume": "g1:sort 60.17 g10:mort 34.4 g51:sort 54.4 g100:sort 55.22 g215:sort 55.73"
+  },
+  {
+   "graine": 6001295,
+   "carte": "nuages",
+   "meteo": "soir",
+   "tau": 0.4,
+   "note": 5.81,
+   "resume": "g1:sort 57.33 g10:sort 48.37 g51:sort 55.53 g100:sort 48.27 g215:sort 50.32"
+  },
+  {
+   "graine": 6000925,
+   "carte": "jade",
+   "meteo": "pluie",
+   "tau": 0,
+   "note": 3,
+   "resume": "g1:roule 8215 m g10:mort 37.77 g51:roule 8424 m g100:roule 8392 m g215:roule 7954 m"
+  },
+  {
+   "graine": 6000333,
+   "carte": "canyon",
+   "meteo": "soir",
+   "tau": 0.4,
+   "note": 2,
+   "resume": "g1:mort 39.53 g10:mort 49.93 g51:roule 7780 m g100:mort 24.92 g215:roule 9123 m"
+  },
+  {
+   "graine": 6000888,
+   "carte": "nuages",
+   "meteo": "midi",
+   "tau": -0.2,
+   "note": 1,
+   "resume": "g1:sort 46.78 g10:sort 63.42 g51:sort 67.05 g100:sort 53.75 g215:sort 54.63"
+  },
+  {
+   "graine": 6000074,
+   "carte": "jade",
+   "meteo": "soir",
+   "tau": -0.2,
+   "note": 1,
+   "resume": "g1:roule 8273 m g10:mort 39.67 g51:roule 8010 m g100:roule 7928 m g215:roule 7995 m"
+  },
+  {
+   "graine": 6000037,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "tau": -0.6,
+   "note": -3.89,
+   "resume": "g1:sort 54.28 g10:sort 60.02 g51:sort 64.83 g100:roule 5289 m g215:sort 64.52"
+  },
+  {
+   "graine": 6000296,
+   "carte": "grotte",
+   "meteo": "nuit",
+   "tau": -0.2,
+   "note": -4,
+   "resume": "g1:roule 8644 m g10:mort 64.75 g51:roule 7330 m g100:mort 37.5 g215:roule 7976 m"
+  },
+  {
+   "graine": 6000740,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "tau": -0.2,
+   "note": -6.58,
+   "resume": "g1:sort 52.97 g10:sort 55.05 g51:sort 53.42 g100:mort 12.47 g215:sort 53.32"
+  }
+ ],
+ "classement": "classement sur la route 0 (mort < sortie ; mort tardive devant ; sortie precoce devant) compare a l ordre des generations (tau de Kendall) ; note = 10 tau + 3 si un des deux plus anciens meurt sur la route 0 - 5 si un des deux plus recents y meurt + ecart des sorties / 5 (15 s au plus) ; choix du casting",
+ "regime_verifie": "5/5"
+}

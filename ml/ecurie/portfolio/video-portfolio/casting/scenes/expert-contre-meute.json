@@ -1,0 +1,306 @@
+{
+ "scene": "expert-contre-meute",
+ "chapitres": [
+  1,
+  6
+ ],
+ "graine": 6000481,
+ "route0": {
+  "carte": "ville",
+  "meteo": "orage",
+  "fin_s": 34.67,
+  "dit": "seule partie commune ; l expert la quitte a 34,67 s"
+ },
+ "jeu": "cashcar-v1627",
+ "jeu_sha": "e7e1eed4718f",
+ "regle": "avance = le bot est parti tant de secondes avant l'expert ; temps de la scene : 0 = depart de l'expert ; chaque bot part de son temps « avance » de SA course (rejouee depuis le debut, on montre a partir de l avance) ; l expert part a 0",
+ "expert": {
+  "id": "expert",
+  "nom": "expert d1760aa670de, main de robot",
+  "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+  "main": "robot 3,2",
+  "rejeu": "$VIDEO_LABO/casting/expert/rejeux/expert-g6000481.json",
+  "controle": {
+   "exacte": true,
+   "empreinte": "cace6862348b",
+   "images": 7800
+  },
+  "course_jouee": {
+   "tmax_s": 130,
+   "palier": 10,
+   "duree_s": 130,
+   "cause": "temps"
+  },
+  "genome": "champion de la pepiniere a main de robot, d1760aa670de, generation 8 (branche video-donnees-xeon, donnees-xeon/RESUME.md : 0,42 mort par minute dans la grotte au palier 30)",
+  "main_de_robot": "une decision toutes les 3 images, touches de 2 images (--robot 3,2) ; permise a l expert seul (decision de Sacha du 6/12)",
+  "meme_que_le_xeon": "identique au metre pres a la course du Xeon (donnees-xeon/labo/trajectoires/expert-g6000481.json.gz) sur les 130 s jouees ici (1 238 echantillons)"
+ },
+ "bots": [
+  {
+   "id": "main-lente",
+   "nom": "barreau main lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "main": "humaine",
+   "rejeu": "$VIDEO_LABO/casting/expert/rejeux/main-lente-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "5e8316666324",
+    "images": 1086
+   },
+   "course_jouee": {
+    "tmax_s": 130,
+    "palier": 2,
+    "duree_s": 18,
+    "cause": "tour"
+   },
+   "double_a_s": 11,
+   "avance_s": 1.08,
+   "s_m": 897,
+   "ecart_lateral_m": 10.2,
+   "kmh_expert_bot": [
+    455,
+    357
+   ],
+   "verifie_par_moments_js": [
+    11.1
+   ],
+   "bon": true
+  },
+  {
+   "id": "temoin",
+   "nom": "barreau temoin (c0025)",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "main": "humaine",
+   "rejeu": "$VIDEO_LABO/casting/expert/rejeux/temoin-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "eade4fb2f778",
+    "images": 2484
+   },
+   "course_jouee": {
+    "tmax_s": 130,
+    "palier": 3,
+    "duree_s": 41.4,
+    "cause": "tour"
+   },
+   "double_a_s": 14.5,
+   "avance_s": 4.78,
+   "s_m": 2675,
+   "ecart_lateral_m": 12.6,
+   "kmh_expert_bot": [
+    417,
+    301
+   ],
+   "verifie_par_moments_js": [
+    14.5
+   ],
+   "bon": true
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "barreau champion du Ryzen (f2eca54e)",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "main": "humaine",
+   "rejeu": "$VIDEO_LABO/casting/expert/rejeux/champion-ryzen-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "771ebddc4140",
+    "images": 6552
+   },
+   "course_jouee": {
+    "tmax_s": 130,
+    "palier": 8,
+    "duree_s": 109.2,
+    "cause": "roche"
+   },
+   "double_a_s": 20.5,
+   "avance_s": 13.31,
+   "s_m": 3277,
+   "ecart_lateral_m": 21.3,
+   "kmh_expert_bot": [
+    427,
+    413
+   ],
+   "verifie_par_moments_js": [
+    20.3
+   ],
+   "bon": true
+  },
+  {
+   "id": "sans-suivi",
+   "nom": "variante sans suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "main": "humaine",
+   "rejeu": "$VIDEO_LABO/casting/expert/rejeux/sans-suivi-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "0b62b729c15b",
+    "images": 7800
+   },
+   "course_jouee": {
+    "tmax_s": 130,
+    "palier": 8,
+    "duree_s": 130,
+    "cause": "temps"
+   },
+   "double_a_s": 24,
+   "avance_s": 10.49,
+   "s_m": 3717,
+   "ecart_lateral_m": 6,
+   "kmh_expert_bot": [
+    464,
+    364
+   ],
+   "verifie_par_moments_js": [
+    24.1
+   ],
+   "bon": true
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "main": "humaine",
+   "rejeu": "$VIDEO_LABO/casting/expert/rejeux/g215-e8ad572c-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "c50c2fad4641",
+    "images": 7800
+   },
+   "course_jouee": {
+    "tmax_s": 130,
+    "palier": 7,
+    "duree_s": 130,
+    "cause": "temps"
+   },
+   "double_a_s": 27.5,
+   "avance_s": 16.26,
+   "s_m": 4164,
+   "ecart_lateral_m": 5.1,
+   "kmh_expert_bot": [
+    484,
+    374
+   ],
+   "verifie_par_moments_js": [
+    27.5
+   ],
+   "bon": true
+  }
+ ],
+ "depassements_de_l_expert": [
+  {
+   "type": "depassement",
+   "t": 11.1,
+   "qui": [
+    0,
+    1
+   ],
+   "ecart_m": 18.6,
+   "ecart_lat_m": 18.5,
+   "en_air": [],
+   "kmh": [
+    453,
+    364
+   ]
+  },
+  {
+   "type": "depassement",
+   "t": 14.5,
+   "qui": [
+    0,
+    2
+   ],
+   "ecart_m": 12.9,
+   "ecart_lat_m": 13.1,
+   "en_air": [],
+   "kmh": [
+    417,
+    301
+   ]
+  },
+  {
+   "type": "depassement",
+   "t": 20.3,
+   "qui": [
+    0,
+    3
+   ],
+   "ecart_m": 21.3,
+   "ecart_lat_m": 20.8,
+   "en_air": [],
+   "kmh": [
+    425,
+    426
+   ]
+  },
+  {
+   "type": "depassement_serre",
+   "t": 24.1,
+   "qui": [
+    0,
+    4
+   ],
+   "ecart_m": 3.5,
+   "ecart_lat_m": 2.9,
+   "en_air": [],
+   "kmh": [
+    463,
+    363
+   ]
+  },
+  {
+   "type": "depassement_serre",
+   "t": 27.5,
+   "qui": [
+    0,
+    5
+   ],
+   "ecart_m": 3.9,
+   "ecart_lat_m": 4.7,
+   "en_air": [],
+   "kmh": [
+    484,
+    374
+   ]
+  }
+ ],
+ "note": {
+  "note": 41,
+  "fenetre6": {
+   "t0": 9,
+   "t1": 15,
+   "note": 15
+  },
+  "fenetre10": {
+   "t0": 8,
+   "t1": 18,
+   "note": 18.5
+  },
+  "fenetre20": {
+   "t0": 9,
+   "t1": 29,
+   "note": 30.5
+  },
+  "compacite": 2.26,
+  "presents_moyen": 4.45,
+  "duree_commune_s": 53,
+  "clones_s": 0.1,
+  "compte": {
+   "raccourci": 5,
+   "atterrissage": 5,
+   "depassement": 5,
+   "figure": 2,
+   "mort": 2,
+   "depassement_serre": 2,
+   "figure_payee": 1
+  }
+ },
+ "essais": "6 bots : impossible ; apres 27,5 s l expert est en l air ou les bots ne sont plus a cote de lui au sol jusqu a la fin de la route 0 (essais : fleche-tenue, g215-1221f707, g215-048e2f9e, nitro-tenue, machine-reaction en 5e ou 6e)",
+ "bots_joues_non_pris": [
+  "fleche-tenue",
+  "nitro-tenue",
+  "machine-reaction",
+  "g215-1221f707",
+  "g215-048e2f9e"
+ ]
+}

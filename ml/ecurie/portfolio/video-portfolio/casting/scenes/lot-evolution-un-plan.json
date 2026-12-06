@@ -1,0 +1,92 @@
+{
+ "nom": "evolution-un-plan",
+ "dit": "chapitre 4, « l evolution en un seul plan » : le meneur (meilleur ahat) des generations 1, 10, 51 (la 50 n existe pas au Ryzen), 100, 208 et 215 du Ryzen (generation 1 : aucun meneur note, le meilleur ahat sur 24 courses au moins), main humaine, sur les deux graines de la meute ; route 0 seule commune",
+ "tmax": 80,
+ "regime": "allege",
+ "courses": [
+  {
+   "id": "meneur-g1",
+   "nom": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "meneur-g10",
+   "nom": "meneur de la generation 10 du Ryzen (613314026a8c, ahat 7.5527)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/613314026a8c.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "meneur-g100",
+   "nom": "meneur de la generation 100 du Ryzen (7d19ef0fa586, ahat 9.2424)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/7d19ef0fa586.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "meneur-g208",
+   "nom": "meneur de la generation 208 du Ryzen (e13c5ad40fc6, ahat 12.097)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/e13c5ad40fc6.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "meneur-g215",
+   "nom": "meneur de la generation 215 du Ryzen (26f6e3b232ff, ahat 12.2301)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/26f6e3b232ff.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "meneur-g1",
+   "nom": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "graine": 6001517,
+   "generation": 1
+  },
+  {
+   "id": "meneur-g10",
+   "nom": "meneur de la generation 10 du Ryzen (613314026a8c, ahat 7.5527)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/613314026a8c.js",
+   "graine": 6001517,
+   "generation": 10
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "graine": 6001517,
+   "generation": 51
+  },
+  {
+   "id": "meneur-g100",
+   "nom": "meneur de la generation 100 du Ryzen (7d19ef0fa586, ahat 9.2424)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/7d19ef0fa586.js",
+   "graine": 6001517,
+   "generation": 100
+  },
+  {
+   "id": "meneur-g208",
+   "nom": "meneur de la generation 208 du Ryzen (e13c5ad40fc6, ahat 12.097)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/e13c5ad40fc6.js",
+   "graine": 6001517,
+   "generation": 208
+  },
+  {
+   "id": "meneur-g215",
+   "nom": "meneur de la generation 215 du Ryzen (26f6e3b232ff, ahat 12.2301)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/26f6e3b232ff.js",
+   "graine": 6001517,
+   "generation": 215
+  }
+ ]
+}

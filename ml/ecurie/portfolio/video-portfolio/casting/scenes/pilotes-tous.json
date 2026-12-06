@@ -1,0 +1,70 @@
+{
+ "dit": "les 13 pilotes dont 48 parties existent (graines 6000000 + 37 i, jeu cashcar-v1627) : les 10 a main humaine et les 3 a main plus rapide (reaction-50, reaction-0, machine)",
+ "pilotes": [
+  {
+   "nom": "main-lente",
+   "parties": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js"
+  },
+  {
+   "nom": "temoin",
+   "parties": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js"
+  },
+  {
+   "nom": "fautes",
+   "parties": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js"
+  },
+  {
+   "nom": "nitro-decor",
+   "parties": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/nitro-decor",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/nitro-decor.js"
+  },
+  {
+   "nom": "insiste",
+   "parties": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js"
+  },
+  {
+   "nom": "sans-suivi",
+   "parties": "ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js"
+  },
+  {
+   "nom": "fleche-tenue",
+   "parties": "ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-coups",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js"
+  },
+  {
+   "nom": "nitro-tenue",
+   "parties": "ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js"
+  },
+  {
+   "nom": "machine-reaction",
+   "parties": "ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/machine-reaction",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js"
+  },
+  {
+   "nom": "champion-ryzen",
+   "parties": "ml/ecurie/echelle/parties/champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js"
+  },
+  {
+   "nom": "reaction-50",
+   "parties": "ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/reaction-50",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-50.js"
+  },
+  {
+   "nom": "reaction-0",
+   "parties": "ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/reaction-0",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-0.js"
+  },
+  {
+   "nom": "machine",
+   "parties": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/machine",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js"
+  }
+ ]
+}

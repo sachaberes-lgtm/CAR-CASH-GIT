@@ -1,0 +1,672 @@
+{
+ "nom": "cent-crashs",
+ "dit": "les morts de scenes/cent-crashs.json (avant 85 s), rejouees en rejeux controles ; tmax = derniere mort + 3 s",
+ "tmax": 90,
+ "regime": "allege",
+ "courses": [
+  {
+   "id": "sans-suivi",
+   "nom": "sans-suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "graine": 6000518,
+   "tmax": 29,
+   "pourquoi": "cent crashs : mort(s) a 25.55 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6000370,
+   "tmax": 63,
+   "pourquoi": "cent crashs : mort(s) a 59.7 s"
+  },
+  {
+   "id": "machine-reaction",
+   "nom": "machine-reaction",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js",
+   "graine": 6000407,
+   "tmax": 70,
+   "pourquoi": "cent crashs : mort(s) a 66.77 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000259,
+   "tmax": 40,
+   "pourquoi": "cent crashs : mort(s) a 36.82 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6001591,
+   "tmax": 63,
+   "pourquoi": "cent crashs : mort(s) a 59.68 s"
+  },
+  {
+   "id": "fautes",
+   "nom": "fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6000407,
+   "tmax": 28,
+   "pourquoi": "cent crashs : mort(s) a 24.47 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000000,
+   "tmax": 44,
+   "pourquoi": "cent crashs : mort(s) a 40.5 s"
+  },
+  {
+   "id": "fautes",
+   "nom": "fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6000777,
+   "tmax": 61,
+   "pourquoi": "cent crashs : mort(s) a 57.55 s"
+  },
+  {
+   "id": "insiste",
+   "nom": "insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js",
+   "graine": 6001628,
+   "tmax": 38,
+   "pourquoi": "cent crashs : mort(s) a 34.37 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6001517,
+   "tmax": 37,
+   "pourquoi": "cent crashs : mort(s) a 33.95 s"
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "fleche-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6000333,
+   "tmax": 34,
+   "pourquoi": "cent crashs : mort(s) a 30.32 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001591,
+   "tmax": 25,
+   "pourquoi": "cent crashs : mort(s) a 21.1 s"
+  },
+  {
+   "id": "machine-reaction",
+   "nom": "machine-reaction",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js",
+   "graine": 6000481,
+   "tmax": 85,
+   "pourquoi": "cent crashs : mort(s) a 81.95 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000074,
+   "tmax": 28,
+   "pourquoi": "cent crashs : mort(s) a 24.43 s"
+  },
+  {
+   "id": "fautes",
+   "nom": "fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6001295,
+   "tmax": 56,
+   "pourquoi": "cent crashs : mort(s) a 52.13 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000037,
+   "tmax": 26,
+   "pourquoi": "cent crashs : mort(s) a 22.33 s"
+  },
+  {
+   "id": "insiste",
+   "nom": "insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js",
+   "graine": 6000000,
+   "tmax": 67,
+   "pourquoi": "cent crashs : mort(s) a 63.93 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000222,
+   "tmax": 76,
+   "pourquoi": "cent crashs : mort(s) a 72.45 s"
+  },
+  {
+   "id": "sans-suivi",
+   "nom": "sans-suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "graine": 6000148,
+   "tmax": 72,
+   "pourquoi": "cent crashs : mort(s) a 68.93 s"
+  },
+  {
+   "id": "reaction-0",
+   "nom": "reaction-0",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-0.js",
+   "graine": 6000962,
+   "tmax": 56,
+   "pourquoi": "cent crashs : mort(s) a 52.73 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000481,
+   "tmax": 22,
+   "pourquoi": "cent crashs : mort(s) a 18.02 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000888,
+   "tmax": 30,
+   "pourquoi": "cent crashs : mort(s) a 26.52 s"
+  },
+  {
+   "id": "reaction-50",
+   "nom": "reaction-50",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-50.js",
+   "graine": 6001184,
+   "tmax": 38,
+   "pourquoi": "cent crashs : mort(s) a 34.22 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001369,
+   "tmax": 66,
+   "pourquoi": "cent crashs : mort(s) a 62.03 s"
+  },
+  {
+   "id": "insiste",
+   "nom": "insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js",
+   "graine": 6001147,
+   "tmax": 79,
+   "pourquoi": "cent crashs : mort(s) a 75.1 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000962,
+   "tmax": 17,
+   "pourquoi": "cent crashs : mort(s) a 13.65 s"
+  },
+  {
+   "id": "sans-suivi",
+   "nom": "sans-suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "graine": 6001702,
+   "tmax": 79,
+   "pourquoi": "cent crashs : mort(s) a 75.68 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6001665,
+   "tmax": 74,
+   "pourquoi": "cent crashs : mort(s) a 70.22 s"
+  },
+  {
+   "id": "reaction-0",
+   "nom": "reaction-0",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-0.js",
+   "graine": 6001073,
+   "tmax": 82,
+   "pourquoi": "cent crashs : mort(s) a 78.62 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6001110,
+   "tmax": 30,
+   "pourquoi": "cent crashs : mort(s) a 26.48 s"
+  },
+  {
+   "id": "machine",
+   "nom": "machine",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
+   "graine": 6000296,
+   "tmax": 81,
+   "pourquoi": "cent crashs : mort(s) a 77.1 s"
+  },
+  {
+   "id": "reaction-50",
+   "nom": "reaction-50",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-50.js",
+   "graine": 6000037,
+   "tmax": 76,
+   "pourquoi": "cent crashs : mort(s) a 72.2 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6001147,
+   "tmax": 38,
+   "pourquoi": "cent crashs : mort(s) a 34.82 s"
+  },
+  {
+   "id": "machine-reaction",
+   "nom": "machine-reaction",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js",
+   "graine": 6000037,
+   "tmax": 58,
+   "pourquoi": "cent crashs : mort(s) a 54.57 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000999,
+   "tmax": 38,
+   "pourquoi": "cent crashs : mort(s) a 34.45 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6001295,
+   "tmax": 72,
+   "pourquoi": "cent crashs : mort(s) a 68.37 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000407,
+   "tmax": 71,
+   "pourquoi": "cent crashs : mort(s) a 67.52 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000555,
+   "tmax": 54,
+   "pourquoi": "cent crashs : mort(s) a 50.87 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6001221,
+   "tmax": 39,
+   "pourquoi": "cent crashs : mort(s) a 35.22 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001221,
+   "tmax": 69,
+   "pourquoi": "cent crashs : mort(s) a 65.8 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6000888,
+   "tmax": 77,
+   "pourquoi": "cent crashs : mort(s) a 73.52 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000814,
+   "tmax": 87,
+   "pourquoi": "cent crashs : mort(s) a 83.88 s"
+  },
+  {
+   "id": "fautes",
+   "nom": "fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6000444,
+   "tmax": 80,
+   "pourquoi": "cent crashs : mort(s) a 76.5 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000333,
+   "tmax": 54,
+   "pourquoi": "cent crashs : mort(s) a 50.42 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000592,
+   "tmax": 83,
+   "pourquoi": "cent crashs : mort(s) a 79.65 s"
+  },
+  {
+   "id": "reaction-50",
+   "nom": "reaction-50",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-50.js",
+   "graine": 6000814,
+   "tmax": 33,
+   "pourquoi": "cent crashs : mort(s) a 29.92 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6001480,
+   "tmax": 84,
+   "pourquoi": "cent crashs : mort(s) a 81 s"
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6000370,
+   "tmax": 82,
+   "pourquoi": "cent crashs : mort(s) a 78.28 s"
+  },
+  {
+   "id": "nitro-decor",
+   "nom": "nitro-decor",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/nitro-decor.js",
+   "graine": 6001332,
+   "tmax": 80,
+   "pourquoi": "cent crashs : mort(s) a 76.7 s"
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6000259,
+   "tmax": 80,
+   "pourquoi": "cent crashs : mort(s) a 76.28 s"
+  },
+  {
+   "id": "reaction-0",
+   "nom": "reaction-0",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-0.js",
+   "graine": 6001184,
+   "tmax": 82,
+   "pourquoi": "cent crashs : mort(s) a 78.98 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6001036,
+   "tmax": 87,
+   "pourquoi": "cent crashs : mort(s) a 83.78 s"
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "nitro-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6000296,
+   "tmax": 81,
+   "pourquoi": "cent crashs : mort(s) a 77.5 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000111,
+   "tmax": 25,
+   "pourquoi": "cent crashs : mort(s) a 21.42 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000185,
+   "tmax": 27,
+   "pourquoi": "cent crashs : mort(s) a 23.27 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000481,
+   "tmax": 45,
+   "pourquoi": "cent crashs : mort(s) a 41.35 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000703,
+   "tmax": 31,
+   "pourquoi": "cent crashs : mort(s) a 27.75 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000222,
+   "tmax": 17,
+   "pourquoi": "cent crashs : mort(s) a 13.27 s"
+  },
+  {
+   "id": "fautes",
+   "nom": "fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6001221,
+   "tmax": 16,
+   "pourquoi": "cent crashs : mort(s) a 12.62 s"
+  },
+  {
+   "id": "nitro-decor",
+   "nom": "nitro-decor",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/nitro-decor.js",
+   "graine": 6000814,
+   "tmax": 58,
+   "pourquoi": "cent crashs : mort(s) a 54.18 s"
+  },
+  {
+   "id": "reaction-0",
+   "nom": "reaction-0",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-0.js",
+   "graine": 6000444,
+   "tmax": 23,
+   "pourquoi": "cent crashs : mort(s) a 19.47 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000296,
+   "tmax": 26,
+   "pourquoi": "cent crashs : mort(s) a 22.65 s"
+  },
+  {
+   "id": "machine-reaction",
+   "nom": "machine-reaction",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js",
+   "graine": 6001739,
+   "tmax": 47,
+   "pourquoi": "cent crashs : mort(s) a 43.13 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001110,
+   "tmax": 55,
+   "pourquoi": "cent crashs : mort(s) a 51.88 s"
+  },
+  {
+   "id": "fautes",
+   "nom": "fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6001554,
+   "tmax": 42,
+   "pourquoi": "cent crashs : mort(s) a 38.83 s"
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6001443,
+   "tmax": 66,
+   "pourquoi": "cent crashs : mort(s) a 63 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6001517,
+   "tmax": 71,
+   "pourquoi": "cent crashs : mort(s) a 67.05 s"
+  },
+  {
+   "id": "insiste",
+   "nom": "insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js",
+   "graine": 6001406,
+   "tmax": 54,
+   "pourquoi": "cent crashs : mort(s) a 50.57 s"
+  },
+  {
+   "id": "sans-suivi",
+   "nom": "sans-suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "graine": 6000259,
+   "tmax": 71,
+   "pourquoi": "cent crashs : mort(s) a 67.95 s"
+  },
+  {
+   "id": "insiste",
+   "nom": "insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js",
+   "graine": 6001480,
+   "tmax": 71,
+   "pourquoi": "cent crashs : mort(s) a 67.63 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000185,
+   "tmax": 64,
+   "pourquoi": "cent crashs : mort(s) a 60.43 s"
+  },
+  {
+   "id": "machine-reaction",
+   "nom": "machine-reaction",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js",
+   "graine": 6000888,
+   "tmax": 51,
+   "pourquoi": "cent crashs : mort(s) a 47.33 s"
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6001702,
+   "tmax": 35,
+   "pourquoi": "cent crashs : mort(s) a 31.58 s"
+  },
+  {
+   "id": "nitro-decor",
+   "nom": "nitro-decor",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/nitro-decor.js",
+   "graine": 6001739,
+   "tmax": 85,
+   "pourquoi": "cent crashs : mort(s) a 81.07 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001258,
+   "tmax": 74,
+   "pourquoi": "cent crashs : mort(s) a 70.67 s"
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6000703,
+   "tmax": 75,
+   "pourquoi": "cent crashs : mort(s) a 71.42 s"
+  },
+  {
+   "id": "fautes",
+   "nom": "fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6000666,
+   "tmax": 68,
+   "pourquoi": "cent crashs : mort(s) a 64.78 s"
+  },
+  {
+   "id": "sans-suivi",
+   "nom": "sans-suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "graine": 6000222,
+   "tmax": 49,
+   "pourquoi": "cent crashs : mort(s) a 45.2 s"
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "fleche-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6001369,
+   "tmax": 83,
+   "pourquoi": "cent crashs : mort(s) a 80 s"
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6000925,
+   "tmax": 53,
+   "pourquoi": "cent crashs : mort(s) a 49.7 s"
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000777,
+   "tmax": 85,
+   "pourquoi": "cent crashs : mort(s) a 81.53 s"
+  },
+  {
+   "id": "insiste",
+   "nom": "insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js",
+   "graine": 6001332,
+   "tmax": 29,
+   "pourquoi": "cent crashs : mort(s) a 25.25 s"
+  },
+  {
+   "id": "nitro-decor",
+   "nom": "nitro-decor",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/nitro-decor.js",
+   "graine": 6001110,
+   "tmax": 83,
+   "pourquoi": "cent crashs : mort(s) a 79.73 s"
+  }
+ ]
+}

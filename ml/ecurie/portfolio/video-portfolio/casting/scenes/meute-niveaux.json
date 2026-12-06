@@ -1,0 +1,267 @@
+{
+ "scene": "meute-niveaux",
+ "pour": [
+  "studio (essai v2)",
+  "ch3 (B1)",
+  "ch7"
+ ],
+ "regime": "max",
+ "graine": 6001147,
+ "carte": "nuages",
+ "meteo": "nuit",
+ "jeu": "cashcar-v1627",
+ "jeu_sha": "e7e1eed4718f",
+ "pilotes": [
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/main-lente-g6001147.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "eaac6844d37b",
+    "images": 2094
+   },
+   "decolle_s": 8.1,
+   "atterrit_s": 10.4,
+   "haut_max_m": 34,
+   "lateral_en_vol_m": [
+    -85.4,
+    24.5
+   ],
+   "palier_a_60s": 2
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/temoin-g6001147.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "a575ef947a7e",
+    "images": 3600
+   },
+   "decolle_s": 6.9,
+   "atterrit_s": 11,
+   "haut_max_m": 25,
+   "lateral_en_vol_m": [
+    -97.5,
+    4.4
+   ],
+   "palier_a_60s": 3
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "fleche-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/fleche-tenue-g6001147.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "babb73bc67a2",
+    "images": 3600
+   },
+   "decolle_s": 7.1,
+   "atterrit_s": 9.5,
+   "haut_max_m": 26,
+   "lateral_en_vol_m": [
+    -88.3,
+    -13
+   ],
+   "palier_a_60s": 4
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/champion-ryzen-g6001147.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "c09f4168570e",
+    "images": 3600
+   },
+   "decolle_s": 7.1,
+   "atterrit_s": 9.4,
+   "haut_max_m": 18,
+   "lateral_en_vol_m": [
+    -86.4,
+    -21.6
+   ],
+   "palier_a_60s": 2
+  },
+  {
+   "id": "machine",
+   "nom": "machine",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/machine-g6001147.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "2c2be71ec962",
+    "images": 3600
+   },
+   "decolle_s": 7.2,
+   "atterrit_s": 9.7,
+   "haut_max_m": 37,
+   "lateral_en_vol_m": [
+    -28.2,
+    64.7
+   ],
+   "palier_a_60s": 4
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g51-g6001147.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "fc111dc309bd",
+    "images": 3600
+   },
+   "decolle_s": 7.2,
+   "atterrit_s": 10.4,
+   "haut_max_m": 22,
+   "lateral_en_vol_m": [
+    -128.6,
+    -18.1
+   ],
+   "palier_a_60s": 3
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/g215-e8ad572c-g6001147.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "c81845c8fb80",
+    "images": 1758
+   },
+   "decolle_s": 8,
+   "atterrit_s": 11.4,
+   "haut_max_m": 123,
+   "lateral_en_vol_m": [
+    -43.4,
+    127.1
+   ],
+   "palier_a_60s": 1
+  }
+ ],
+ "regle": "decollage groupe = au moins 5 voitures en l air ; separee = etalement lateral >= 5 m ET vertical >= 3 m ET aucune paire a moins de 2 m ; note = duree separee x voitures en vol (choix du casting)",
+ "decollage": {
+  "graine": 6001147,
+  "carte": "nuages",
+  "meteo": "nuit",
+  "decollage_t": 6.9,
+  "groupe_t0": 7.2,
+  "duree_groupe_s": 1.8,
+  "voitures_en_vol_max": 7,
+  "qui": [
+   "temoin",
+   "champion-ryzen",
+   "meneur-g51",
+   "fleche-tenue",
+   "machine",
+   "g215-e8ad572c",
+   "main-lente"
+  ],
+  "ecart_min_m": 2,
+  "etalement_lateral_moyen_m": 154.7,
+  "etalement_vertical_moyen_m": 17.5,
+  "duree_separee_s": 1.6,
+  "note": 11.2
+ },
+ "candidats_toutes_graines": [
+  {
+   "graine": 6001147,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "decollage_t": 6.9,
+   "groupe_t0": 7.2,
+   "duree_groupe_s": 1.8,
+   "voitures_en_vol_max": 7,
+   "qui": [
+    "temoin",
+    "champion-ryzen",
+    "meneur-g51",
+    "fleche-tenue",
+    "machine",
+    "g215-e8ad572c",
+    "main-lente"
+   ],
+   "ecart_min_m": 2,
+   "etalement_lateral_moyen_m": 154.7,
+   "etalement_vertical_moyen_m": 17.5,
+   "duree_separee_s": 1.6,
+   "note": 11.2
+  },
+  {
+   "graine": 6001517,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "decollage_t": 7.6,
+   "groupe_t0": 7.6,
+   "duree_groupe_s": 2.4,
+   "voitures_en_vol_max": 7,
+   "qui": [
+    "temoin",
+    "champion-ryzen",
+    "fleche-tenue",
+    "machine",
+    "g215-e8ad572c",
+    "meneur-g51",
+    "main-lente"
+   ],
+   "ecart_min_m": 0.1,
+   "etalement_lateral_moyen_m": 147,
+   "etalement_vertical_moyen_m": 20,
+   "duree_separee_s": 1.3,
+   "note": 9.1
+  },
+  {
+   "graine": 6001295,
+   "carte": "nuages",
+   "meteo": "soir",
+   "decollage_t": 6.3,
+   "groupe_t0": 8.1,
+   "duree_groupe_s": 1.3,
+   "voitures_en_vol_max": 7,
+   "qui": [
+    "main-lente",
+    "temoin",
+    "champion-ryzen",
+    "fleche-tenue",
+    "machine",
+    "g215-e8ad572c",
+    "meneur-g51"
+   ],
+   "ecart_min_m": 0,
+   "etalement_lateral_moyen_m": 166.6,
+   "etalement_vertical_moyen_m": 37,
+   "duree_separee_s": 0.5,
+   "note": 3.5
+  }
+ ],
+ "exclus": "meneur-g1 : sa course est au metre pres celle du temoin (meme cerveau) ; on ne verrait qu une voiture",
+ "graines_essayees": [
+  6001517,
+  6001147,
+  6000037,
+  6001295,
+  6000481,
+  6000925
+ ]
+}
