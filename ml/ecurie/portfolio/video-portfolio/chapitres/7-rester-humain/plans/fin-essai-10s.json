@@ -1,32 +1,199 @@
 {
-  "nom": "ch7-fin-essai-10s",
-  "note": "ch7, essai de 10 s (v2 : montee basse 79 -> 120 m jusqu'a 1,5 s, puis la camera monte en glissant de 250 m sur le cote et tourne de 15 degres : le logo et la signature restent libres de l'ACCORD a la fin, la boucle passe dans le tiers droit ; cadrage choisi hors ligne par projection des 29 trajectoires max) de la fin (images 2 300 a 2 900 du chapitre) : la montee au-dessus de la meute a main humaine, graine 6000740, route 0, regime max, juste apres l'atterrissage du groupe (~9,5 s de course). La pose longue (vraies trajectoires) et le logo sont poses par-dessus par la page essai-fin/ du chapitre, avec camera.json.",
-  "ips": 60,
-  "duree": 10,
-  "sortie": {"largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 4, "obturateur": 0.5},
-  "voitures": [
-    {"rejeu": "m1-g6000740", "nom": "fleche tenue"},
-    {"rejeu": "m2-g6000740", "nom": "temoin", "teinte": {"couleur": "#22e6ff", "force": 0.35}},
-    {"rejeu": "m3-g6000740", "nom": "champion du Ryzen", "teinte": {"couleur": "#ffd23f", "force": 0.35}},
-    {"rejeu": "m4-g6000740", "nom": "main lente", "teinte": {"couleur": "#9d4dff", "force": 0.35}},
-    {"rejeu": "m5-g6000740", "nom": "sans suivi", "teinte": {"couleur": "#3dff9e", "force": 0.35}},
-    {"rejeu": "m7-g6000740", "nom": "reaction 0", "teinte": {"couleur": "#4d8bff", "force": 0.35}}
+ "nom": "ch7-fin-essai-10s",
+ "note": "ch7, essai de 10 s de la fin (images 2 300 a 2 900 du chapitre), v3 : montee basse 79 -> 120 m jusqu'a 1,5 s, puis la camera monte vite a 850 m en glissant de 700 m sur le cote, champ resserre a 48 degres, sans roulis : le haut de l'image reste sous l'horizon (-7 degres au plus, pas de lueur d'horizon) et le faisceau hors du logo et de la signature de l'ACCORD a la fin. Cadrage cherche hors ligne par projection des 29 trajectoires max. Meute de 6 (m6, m8 retirees : traversees). La pose longue (vraies trajectoires) et le logo sont poses par la page essai-fin/.",
+ "ips": 60,
+ "duree": 10,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
   ],
-  "hote": "m1-g6000740",
-  "temps": [
-    {"a": 0, "course": 13.0},
-    {"a": 10, "course": 23.0}
-  ],
-  "plans": [
-    {"de": 0, "a": 10, "camera": "drone", "cible": "groupe", "plat": true,
-     "hauteur": {"cles": [[0, 79], [0.15, 120], [0.45, 333], [1, 370]]},
-     "recul": {"cles": [[0, 30], [0.15, 40], [0.45, 212], [1, 350]]},
-     "vise": {"cles": [[0, 60], [0.15, 70], [0.45, 304], [1, 550]]},
-     "cote": {"cles": [[0, 0], [0.15, 0], [0.45, 250], [1, 350]]},
-     "roulis": {"cles": [[0, 0], [0.15, 0], [0.45, 15], [1, 15]]},
-     "fov": {"cles": [[0, 52], [0.45, 58], [1, 60]]}}
-  ],
-  "trainee": {"duree": 1.5, "largeur": 0.25, "eclat": 2.4},
-  "ombres": {"carte": 4096, "rayon": 120},
-  "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
+  "sousImages": 4,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "m1-g6000740",
+   "nom": "fleche tenue"
+  },
+  {
+   "rejeu": "m2-g6000740",
+   "nom": "temoin",
+   "teinte": {
+    "couleur": "#22e6ff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m3-g6000740",
+   "nom": "champion du Ryzen",
+   "teinte": {
+    "couleur": "#ffd23f",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m4-g6000740",
+   "nom": "main lente",
+   "teinte": {
+    "couleur": "#9d4dff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m5-g6000740",
+   "nom": "sans suivi",
+   "teinte": {
+    "couleur": "#3dff9e",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m7-g6000740",
+   "nom": "reaction 0",
+   "teinte": {
+    "couleur": "#4d8bff",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "m1-g6000740",
+ "temps": [
+  {
+   "a": 0,
+   "course": 13.0
+  },
+  {
+   "a": 10,
+   "course": 23.0
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 10,
+   "camera": "drone",
+   "cible": "groupe",
+   "plat": true,
+   "hauteur": {
+    "cles": [
+     [
+      0,
+      79
+     ],
+     [
+      0.15,
+      120
+     ],
+     [
+      0.45,
+      765
+     ],
+     [
+      1,
+      850
+     ]
+    ]
+   },
+   "recul": {
+    "cles": [
+     [
+      0,
+      30
+     ],
+     [
+      0.15,
+      40
+     ],
+     [
+      0.45,
+      298
+     ],
+     [
+      1,
+      350
+     ]
+    ]
+   },
+   "vise": {
+    "cles": [
+     [
+      0,
+      60
+     ],
+     [
+      0.15,
+      70
+     ],
+     [
+      0.45,
+      652
+     ],
+     [
+      1,
+      750
+     ]
+    ]
+   },
+   "cote": {
+    "cles": [
+     [
+      0,
+      0
+     ],
+     [
+      0.15,
+      0
+     ],
+     [
+      0.45,
+      490
+     ],
+     [
+      1,
+      700
+     ]
+    ]
+   },
+   "fov": {
+    "cles": [
+     [
+      0,
+      52
+     ],
+     [
+      0.15,
+      52
+     ],
+     [
+      0.45,
+      50
+     ],
+     [
+      1,
+      48
+     ]
+    ]
+   }
+  }
+ ],
+ "trainee": {
+  "duree": 1.5,
+  "largeur": 0.25,
+  "eclat": 2.4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 120
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ }
 }

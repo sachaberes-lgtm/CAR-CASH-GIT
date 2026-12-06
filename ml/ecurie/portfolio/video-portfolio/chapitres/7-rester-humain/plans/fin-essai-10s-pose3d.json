@@ -1,0 +1,394 @@
+{
+ "nom": "ch7-fin-essai-10s-pose3d",
+ "note": "ch7, essai de la pose longue 3D du studio (verdict essai v2 : a essayer en priorite 3) : le meme plan que fin-essai-10s (v3), avec les 30 trajectoires max de la route 0 de 6000740 en rubans dans la scene (profondeurs justes). Limite : la poseLongue du studio avance a vitesse constante le long de chaque trace ; ici chaque tete est a sa position de 13 s de course au debut du film, puis avance a x 4,5 (pas de rampe x 1 -> x 6, qui demande une loi de temps dans le studio : demandes/ch7-pour-studio-pose-longue.md).",
+ "ips": 60,
+ "duree": 10,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 4,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "m1-g6000740",
+   "nom": "fleche tenue"
+  },
+  {
+   "rejeu": "m2-g6000740",
+   "nom": "temoin",
+   "teinte": {
+    "couleur": "#22e6ff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m3-g6000740",
+   "nom": "champion du Ryzen",
+   "teinte": {
+    "couleur": "#ffd23f",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m4-g6000740",
+   "nom": "main lente",
+   "teinte": {
+    "couleur": "#9d4dff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m5-g6000740",
+   "nom": "sans suivi",
+   "teinte": {
+    "couleur": "#3dff9e",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m7-g6000740",
+   "nom": "reaction 0",
+   "teinte": {
+    "couleur": "#4d8bff",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "m1-g6000740",
+ "temps": [
+  {
+   "a": 0,
+   "course": 13
+  },
+  {
+   "a": 10,
+   "course": 23
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 10,
+   "camera": "drone",
+   "cible": "groupe",
+   "plat": true,
+   "hauteur": {
+    "cles": [
+     [
+      0,
+      79
+     ],
+     [
+      0.15,
+      120
+     ],
+     [
+      0.45,
+      765
+     ],
+     [
+      1,
+      850
+     ]
+    ]
+   },
+   "recul": {
+    "cles": [
+     [
+      0,
+      30
+     ],
+     [
+      0.15,
+      40
+     ],
+     [
+      0.45,
+      298
+     ],
+     [
+      1,
+      350
+     ]
+    ]
+   },
+   "vise": {
+    "cles": [
+     [
+      0,
+      60
+     ],
+     [
+      0.15,
+      70
+     ],
+     [
+      0.45,
+      652
+     ],
+     [
+      1,
+      750
+     ]
+    ]
+   },
+   "cote": {
+    "cles": [
+     [
+      0,
+      0
+     ],
+     [
+      0.15,
+      0
+     ],
+     [
+      0.45,
+      490
+     ],
+     [
+      1,
+      700
+     ]
+    ]
+   },
+   "fov": {
+    "cles": [
+     [
+      0,
+      52
+     ],
+     [
+      0.15,
+      52
+     ],
+     [
+      0.45,
+      50
+     ],
+     [
+      1,
+      48
+     ]
+    ]
+   }
+  }
+ ],
+ "trainee": {
+  "duree": 1.5,
+  "largeur": 0.25,
+  "eclat": 2.4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 120
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "poseLongue": {
+  "trajectoires": [
+   {
+    "fichier": "studio/labo/trajectoires/g215-3b2d7c51-g6000740.json.gz",
+    "couleur": "#f24aa0",
+    "apparait": -2.181,
+    "trace": 12.624
+   },
+   {
+    "fichier": "studio/labo/trajectoires/g215-7c9d26e8-g6000740.json.gz",
+    "couleur": "#5ee6ff",
+    "apparait": -2.085,
+    "trace": 11.769
+   },
+   {
+    "fichier": "studio/labo/trajectoires/g215-90c6218e-g6000740.json.gz",
+    "couleur": "#b07bff",
+    "apparait": -2.032,
+    "trace": 13.636
+   },
+   {
+    "fichier": "studio/labo/trajectoires/g215-fa755091-g6000740.json.gz",
+    "couleur": "#ffc23a",
+    "apparait": -1.953,
+    "trace": 11.329
+   },
+   {
+    "fichier": "studio/labo/trajectoires/m1-g6000740.json.gz",
+    "couleur": "#ff6fd8",
+    "apparait": -2.032,
+    "trace": 11.251,
+    "rejeu": "m1-g6000740"
+   },
+   {
+    "fichier": "studio/labo/trajectoires/m2-g6000740.json.gz",
+    "couleur": "#78ffd6",
+    "apparait": -2.074,
+    "trace": 11.744,
+    "rejeu": "m2-g6000740"
+   },
+   {
+    "fichier": "studio/labo/trajectoires/m3-g6000740.json.gz",
+    "couleur": "#f24aa0",
+    "apparait": -2.117,
+    "trace": 14.207,
+    "rejeu": "m3-g6000740"
+   },
+   {
+    "fichier": "studio/labo/trajectoires/m4-g6000740.json.gz",
+    "couleur": "#5ee6ff",
+    "apparait": -2.47,
+    "trace": 4.658,
+    "rejeu": "m4-g6000740"
+   },
+   {
+    "fichier": "studio/labo/trajectoires/m5-g6000740.json.gz",
+    "couleur": "#b07bff",
+    "apparait": -2.574,
+    "trace": 14.367,
+    "rejeu": "m5-g6000740"
+   },
+   {
+    "fichier": "studio/labo/trajectoires/m6-g6000740.json.gz",
+    "couleur": "#ffc23a",
+    "apparait": -1.801,
+    "trace": 9.773
+   },
+   {
+    "fichier": "studio/labo/trajectoires/m7-g6000740.json.gz",
+    "couleur": "#ff6fd8",
+    "apparait": -1.995,
+    "trace": 11.667,
+    "rejeu": "m7-g6000740"
+   },
+   {
+    "fichier": "studio/labo/trajectoires/m8-g6000740.json.gz",
+    "couleur": "#78ffd6",
+    "apparait": -1.86,
+    "trace": 11.018
+   },
+   {
+    "fichier": "ch6/labo/trajectoires/h1-g6000740.json.gz",
+    "couleur": "#f24aa0",
+    "apparait": -1.823,
+    "trace": 10.291
+   },
+   {
+    "fichier": "ch6/labo/trajectoires/r1-g6000740.json.gz",
+    "couleur": "#5ee6ff",
+    "apparait": -1.788,
+    "trace": 9.669
+   },
+   {
+    "fichier": "ch4/labo/trajectoires/p26f6e3b2-g6000740.json.gz",
+    "couleur": "#b07bff",
+    "apparait": -1.918,
+    "trace": 11.822
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-048e2f9e-g6000740.json.gz",
+    "couleur": "#ffc23a",
+    "apparait": -1.891,
+    "trace": 10.811
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-10df7b08-g6000740.json.gz",
+    "couleur": "#ff6fd8",
+    "apparait": -2.142,
+    "trace": 11.951
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-1221f707-g6000740.json.gz",
+    "couleur": "#78ffd6",
+    "apparait": -2.085,
+    "trace": 11.978
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-4be9a7b6-g6000740.json.gz",
+    "couleur": "#f24aa0",
+    "apparait": -2.036,
+    "trace": 12.624
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-765b66b7-g6000740.json.gz",
+    "couleur": "#5ee6ff",
+    "apparait": -2.176,
+    "trace": 12.418
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-b47721df-g6000740.json.gz",
+    "couleur": "#b07bff",
+    "apparait": -2,
+    "trace": 11.433
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-c42ea34d-g6000740.json.gz",
+    "couleur": "#ffc23a",
+    "apparait": -2.267,
+    "trace": 11.847
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-de5e3210-g6000740.json.gz",
+    "couleur": "#ff6fd8",
+    "apparait": -2.133,
+    "trace": 12.289
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-e13c5ad4-g6000740.json.gz",
+    "couleur": "#78ffd6",
+    "apparait": -2.262,
+    "trace": 13.04
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-e8ad572c-g6000740.json.gz",
+    "couleur": "#f24aa0",
+    "apparait": -2.101,
+    "trace": 11.691
+   },
+   {
+    "fichier": "casting/max/trajectoires/machine-reaction-g6000740.json.gz",
+    "couleur": "#5ee6ff",
+    "apparait": -1.994,
+    "trace": 11.407
+   },
+   {
+    "fichier": "casting/max/trajectoires/meneur-g10-g6000740.json.gz",
+    "couleur": "#b07bff",
+    "apparait": -2.632,
+    "trace": 12.211
+   },
+   {
+    "fichier": "casting/max/trajectoires/meneur-g100-g6000740.json.gz",
+    "couleur": "#ffc23a",
+    "apparait": -2.758,
+    "trace": 2.758
+   },
+   {
+    "fichier": "casting/max/trajectoires/meneur-g51-g6000740.json.gz",
+    "couleur": "#ff6fd8",
+    "apparait": -1.94,
+    "trace": 11.847
+   },
+   {
+    "fichier": "casting/max-expert/trajectoires/expert-g6000740.json.gz",
+    "couleur": "#78ffd6",
+    "apparait": -1.79,
+    "trace": 9.462
+   }
+  ],
+  "largeur": 1.2,
+  "eclat": 0.7,
+  "tete": 1.5,
+  "ecranPoints": 0
+ },
+ "priorite": 3
+}

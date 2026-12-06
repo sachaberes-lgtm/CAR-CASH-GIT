@@ -22,7 +22,8 @@ canvas{display:block;width:960px;height:540px}
      - le LOGO CASH CAR en pixel or (graphismes/logo-final.js), allumé bloc par bloc, et la signature (42 px, tenue jusqu'à la fin).
    Les temps sont ceux du chapitre (DECOUPAGE.md) : ACCORD = 2 570 (le logo), SIGN = 2 692 (la signature), pose longue 2 237 → 2 481.
    Paramètres : ?film=<chemin sous /labo/>&dossier=<dossier du tournage sous /labo/>&de=<image du chapitre de la 1re image>&nom=<sortie.mp4>
-   [&n=<images>] [&rien=1 : le film seul, sans habillage, pour comparer] */
+   [&n=<images>] [&rien=1 : le film seul, sans habillage, pour comparer]
+   [&pose=0 : sans la pose longue dessinée (elle est dans le film : poseLongue 3D du studio)] [&vitesse=v : têtes à vitesse constante] */
 (async function(){
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -50,7 +51,8 @@ try{
   /* LE TEMPS DES TÊTES (verdict essai v1 : « une traînée ne va jamais plus loin que sa tête ») : au départ les têtes sont au temps de course
      des voitures (× 1) ; à partir de 1,5 s elles accélèrent en douceur jusqu'à × 6 à l'ACCORD (4,5 s), puis restent à × 6 : 29 comètes qui
      parcourent la route et la couvrent pendant la montée. Chaque traînée va du départ de sa course jusqu'à sa tête, jamais plus loin. */
-  const VITE=s=>1+5*lisse(lin(s,1.5,(ACCORD-DE)/60));
+  /* ?vitesse=v : une vitesse constante (l'essai de la poseLongue 3D du studio, qui avance à vitesse constante) */
+  const VITE=q.get('vitesse')?()=>+q.get('vitesse'):s=>1+5*lisse(lin(s,1.5,(ACCORD-DE)/60));
   const TH=new Float64Array(ims.images.length);TH[0]=ims.images[0].course;
   for(let k=1;k<TH.length;k++)TH[k]=TH[k-1]+(ims.images[k].course-ims.images[k-1].course)*VITE(k/60);
 
@@ -82,7 +84,7 @@ try{
     const K=camera(k),tc=ims.images[k].course;
     /* la pose longue : chaque course, de son départ jusqu'à sa tête (TH[k]), jamais plus loin ; la queue de la comète plus vive */
     const lp=lisse(lin(fc,2237,2481))*(fc>=NOIR?1-lin(fc,NOIR,2970):1);
-    if(lp>0){
+    if(lp>0&&q.get('pose')!=='0'){
       g.save();g.globalCompositeOperation='lighter';g.lineJoin='round';g.lineCap='round';
       const xs=C.map(c=>(TH[k]-c.t0)/0.1);
       const trace=(c,i0,i1,xh)=>{g.beginPath();let on=false;
