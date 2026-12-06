@@ -79,7 +79,7 @@ function controle(R){
   let pire=0;for(let i=0;i<n;i++)if(S0[i][1]===S1[i][1])pire=Math.max(pire,Math.abs(S0[i][2]-S1[i][2]),Math.abs(S0[i][3]-S1[i][3]));
   const b={rejeu:nom,date:new Date().toISOString(),jeu:L.versionJeu(),
     exact:k<0&&S0.length===S1.length&&!(R.imageCoupee|0)&&!(R.hasard&&R.hasard.images),
-    decisions:[S0.length,S1.length],ecartMaxMetres:+pire.toFixed(3),imageCoupee:R.imageCoupee|0,hasardDecale:R.hasard?R.hasard.images:null,
+    decisions:[S0.length,S1.length],ecartMaxMetres:+pire.toFixed(3),imageCoupee:R.imageCoupee|0,hasardDecale:R.hasard?R.hasard.images:null,hasardPremieres:R.hasard&&R.hasard.premieres?R.hasard.premieres:null,
     premiereDifference:k<0?null:{decision:k,image:S0[k][0],seconde:+(S0[k][0]/60).toFixed(2),sansEcran:S0[k],avecImage:S1[k]},
     images:R.images,aide:'serie : [image, mode, s, lat, vitesse, nitro, argent] a chaque decision ; exact = toutes identiques, meme nombre, aucune image coupee, aucun ecart de hasard'};
   return b;

@@ -138,6 +138,12 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   suivent la loi des temps : au ralenti les voitures sont presque nettes, au temps figé tout à fait nettes, et seule la caméra qui bouge fait un flou.
 - **`sortie.codec`** : `"h264"` (défaut : **CRF 8**, preset et couleurs lus dans `reglages/reglages.json` s'il existe) ou `"prores"`
   (ProRes 422 HQ, 10 bits ; le navigateur ne le lit pas : pour les essais seulement).
+- **`"avance": 7.62` sur une voiture** (6/12, ch6 : la course de fantômes du casting) : au temps T de l'hôte, cette voiture est à T + 7,62 s de
+  SA course. Elle est relevée à ses propres images puis rangée à celles de l'hôte (poses, état, routes, fin ; la fraction d'image passe dans
+  l'interpolation) : caméras, traversées, sons et `images.json` (champ `avance`) la lisent à sa place. L'hôte n'a pas d'avance (refus).
+- **La main du rejeu** (6/12, trouvée par ch2) : une course à main de robot D,A (`--robot`) est rejouée en regardant le jeu toutes les D
+  images, comme elle a été faite (`main-du-rejeu.js` : champ `main`, sinon « main de robot D,A » dans `pourquoi`), sans écran
+  (`rejouer-main.js`, `rejouer-ecritures.js`) et dans le navigateur (`pas()`, une cadence par voiture).
 - **L'étalonnage commun (6/12, demande de charte-son)** : tout film sort avec l'étalonnage de la vidéo entière, le même que les autres
   chapitres. Lueur en lumière linéaire (seuil de luminance 0,55, force 0,30, flou gaussien sigma 7 px au quart de taille, deux passes H + V),
   puis `etalonner()` de `reglages/etalonnage.js` (point noir, courbe en S autour d'un pivot, vibrance, teinte des ombres et des lumières) sur
