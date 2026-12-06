@@ -1,7 +1,7 @@
 # Chapitre 7 — Rester humain et fin (4:10–5:00) : le suivi
 
-Session `ch7`, branche `claude/video-ch7-rester-humain-2a16d3` (partie de `video-portfolio`, fusionnée jusqu'à 08ae8f799 ; l'échelle de `ch3`
-fusionnée). Labo : `$VIDEO_LABO/ch7/`. À lire avec `DECOUPAGE.md` (chaque plan à l'image près).
+Session `ch7`, branche `claude/video-ch7-rester-humain-2a16d3` (partie de `video-portfolio`, fusionnée jusqu'à 73556a0f9 ; fusionnés aussi :
+l'échelle de `ch3`, le studio `claude/video-studio-fadcd6`, les réglages `claude/video-charte-son-f87752`, le casting `claude/video-casting-687d96`). Labo : `$VIDEO_LABO/ch7/`. À lire avec `DECOUPAGE.md` (chaque plan à l'image près).
 
 ## Où on en est (6/12/2026)
 
@@ -43,20 +43,30 @@ fusionnée). Labo : `$VIDEO_LABO/ch7/`. À lire avec `DECOUPAGE.md` (chaque plan
 - **La main ne fait pas mentir l'échelle** : les marches 7 à 30 ne s'allument jamais, elles reçoivent seulement une lueur d'or qui s'éteint
   sur NON. (aucun bot ne les tient).
 - **Le logo fait de la lumière des traînées** et la dernière image noire : proposés, en question pour Sacha.
-- **Titre `07 · LE CHOIX`** : posé sur le premier plan (règle commune).
+- **Titre `7 · LE CHOIX`** (sans zéro, verdict v1) : posé sur le premier plan (règle commune).
 - **La rafale en plans de course** (plus de cartes dessinées), **pas d'éclair blanc** de transition, **montée finale à ≈ 300 m** pour que le
   faisceau des traînées ait de la largeur.
 - Nuit du 6/12 (Sacha dort) : signature comme le script, dernière image noire ; pas de plongée de drone ni d'orbite dans une vrille (ch. 1).
 
 ## Les chiffres et leurs sources
 
-Aucun chiffre n'est affiché à l'écran dans ce chapitre pour l'instant. Ce que les images encodent :
-
 | ce qu'on voit | la source |
 |---|---|
-| 1 à 6 allumés, 7 à 30 éteints, l'expert allumé | l'échelle de `ch3` (`ml/ecurie/ECHELLE.md` : à main humaine seuls 1 à 6 existent) |
-| 16 bots dans la meute | la consigne du chapitre (script) ; le nombre réel sera celui des courses du casting |
+| 1 à 6 allumés, 7 à 30 éteints, l'expert allumé (la fenêtre de l'échelle) | l'échelle de `ch3` (`ml/ecurie/ECHELLE.md` : « les niveaux 7 à 30 avec une main humaine : aucun pilote ») |
+| `LES BOTS GARDENT UNE MAIN HUMAINE` | vrai pour la meute filmée : ses 16 pilotes (graine 6000740) ont tous `main: "humaine"`, paliers 3 à 8, dans `$VIDEO_LABO/casting/meute/lots/meute-vivier.jsonl` (signal `CASTING-meute-public-PRET`) ; l'essai de la fin filme 8 d'entre eux, rejoués en régime max par le studio (m1–m8) |
+| `LA MAIN DE ROBOT : L'EXPERT SEUL` (B3, 1 060–1 260) | **décision de Sacha du 6/12** : la main de robot (20 décisions/s, touches de 33 ms) est permise à l'expert seul, les bots tout public restent à main humaine — notée dans `ml/ecurie/portfolio/video-portfolio/donnees-xeon/RESUME.md` (branche `origin/video-donnees-xeon`, commit 07ea94302) ; confirmée par la session chef (`demandes/chef-pour-tous-expert.md`, point 5). D'accord avec ch6, qui filme le vrai expert `d1760aa670de` sous le titre `6 · L'EXPERT` |
+| la pose longue : **40 traînées = 40 courses** | toutes les trajectoires enregistrées par le jeu sur la graine 6000740 trouvées dans le labo (casting : meute, générations, essai ; studio ; ch3, ch4, ch6), route 0 seulement, doublons exacts écartés (26) ; `outils/trajectoires-route0.cjs` ; plus de courses demandées au casting (`demandes/ch7-pour-casting-v2.md`) : le nombre sera recompté à chaque tournage |
 | tempos 96 et 118 | `boucles-donnees.js`, champ `bpm` ; remplacés par la carte des temps mesurée de `charte-son` |
+
+## L'essai de la fin sur le vrai jeu (comment il se fabrique)
+
+1. **Le film** : `plans/fin-essai-10s.json`, tourné par le studio (`studio/tourner.js`, régime max, 4K → 1080p, flou de mouvement) : la montée
+   en drone au-dessus de la meute (8 pilotes à main humaine, graine 6000740, route 0), de 13 à 23 s de course (images 2 300 à 2 900 du chapitre).
+2. **Les trajectoires** : `outils/trajectoires-route0.cjs 6000740 $VIDEO_LABO/ch7/essai-fin/route0-g6000740.json <dossiers…>`.
+3. **La composition** : `essai-fin/index.html`, lancée par `reglages/lancer-page.cjs` (verrou du banc, Chrome muet sans fenêtre) : le film du
+   studio relu image par image (`LecteurPlan`, déjà étalonné), la pose longue projetée par la caméra exacte du studio (`camera.json` ; vérifié :
+   moins d'un pixel d'écart avec les positions d'`images.json`), la lumière qui monte, le logo et la signature, encodés par l'encodeur commun,
+   puis `reglages/verifier.cjs`.
 
 ## Les pièges
 
@@ -65,12 +75,12 @@ Aucun chiffre n'est affiché à l'écran dans ce chapitre pour l'instant. Ce que
   halos dessinés à la main (`lueurRect`, flou en boîte) ; `capturer.cjs` vérifie l'alpha de chaque image.
 - Les traînées de la pose longue se dessinent **après** la route, sinon son remplissage les cache.
 
-## Questions pour Sacha (en attente ; cette nuit, l'option prudente est prise, voir `DECOUPAGE.md`)
+## Questions pour Sacha (en attente ; cette nuit, la session chef tranche ou l'option prudente est prise, voir `DECOUPAGE.md`)
 
 1. La signature sous le logo : seulement le nom du collectif (le logo dit déjà CASH CAR) ?
 2. La dernière image : noire (proposé) ou le logo qui tient ?
 3. Le logo fait de la lumière des traînées : d'accord ?
-4. Le titre du chapitre : `07 · LE CHOIX` ?
+4. ~~Le titre~~ : `7 · LE CHOIX`, tranché par la session chef.
 
 ## Le journal
 
@@ -80,3 +90,5 @@ Aucun chiffre n'est affiché à l'écran dans ce chapitre pour l'instant. Ce que
 | 6/12 | Consigne de Sacha (éblouir) : découpage v2, montée et logo allongés, logo fait de lumière. Piège `shadowBlur` trouvé par bissection, contourné. |
 | 6/12 | Fusion de l'échelle de `ch3` ; consigne de Sacha (l'échelle en petite surimpression) : mouvement A refait en fenêtre sur la meute ; contraintes de la route 0 ; demandes posées aux sept sessions. |
 | 6/12 nuit | Consigne « le jeu d'abord » : main réduite à 1,5 s sur une petite fenêtre, RESTER HUMAIN. sur un bot de près, rafale en plans de course, éclairs retirés, montée plus basse, dernière image noire ; planche v2 ; soumission à la session chef. |
+| 6/12 nuit | Verdict v1 (structure accordée, 7 points) : B ramené à 10 s (trois moments), rafale 16 temps, montée et pose longue plus longues ; NON. puis RESTER HUMAIN. seuls ; `7 · LE CHOIX` ; signature 40 px tenue 4,1 s ; phrase de la main de robot retirée ; studio, réglages et casting fusionnés ; essai de la fin préparé sur le vrai jeu (plan du studio, 40 vraies trajectoires, page de composition). |
+| 6/12 ~4 h 30 | La session chef source la phrase de la main de robot (décision de Sacha du 6/12, `donnees-xeon/RESUME.md`) et annonce le vrai expert : la phrase revient en B3, seule, 48 px, source citée. |

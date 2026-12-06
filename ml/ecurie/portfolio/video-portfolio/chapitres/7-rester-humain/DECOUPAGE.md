@@ -68,12 +68,11 @@ montre de façon lisible — trois moments, montés en coupes, choisis par le ca
 |---|---|---|---|---|
 | B1 | 750–900 | le même travelling latéral, sans coupe depuis A, large sur la meute | `LES BOTS GARDENT UNE MAIN HUMAINE` (780–1 030, 48 px, en bas sur une bande sombre) | moteurs de la meute |
 | B2 | 900–1 050 | **un saut raté** : une voiture décolle mal et tombe (une vraie chute de la route 0) | (suite) | chute |
-| B3 ralenti | 1 050–1 290 | **lent ralenti sur un bot qui se rattrape** (réception de travers, sauvée) : vitesse 1 → 0,2 (1 050–1 100), 0,2 jusqu'à 1 250, → 1 (1 290) | — | son étiré, puis moteur qui repart |
+| B3 ralenti | 1 050–1 290 | **lent ralenti sur un bot qui se rattrape** (réception de travers, sauvée) : vitesse 1 → 0,2 (1 050–1 100), 0,2 jusqu'à 1 250, → 1 (1 290) | `LA MAIN DE ROBOT : L'EXPERT SEUL` (1 060–1 260, 48 px, or, seule) | son étiré, puis moteur qui repart |
 | B4 | 1 290–1 320 | il revient dans la meute, la caméra recule | — | — |
 | B5 silence | 1 320–1 350 | **demi-seconde de silence** : la meute allume la nitro | — | silence |
 
-Retirés (15 → 10 s) : « ils hésitent » et « doublé », trop fins pour se lire sans explication, et la phrase « LA MAIN DE ROBOT : L'EXPERT
-SEUL » (voir « Les phrases et leurs sources »).
+Retirés (15 → 10 s) : « ils hésitent » et « doublé », trop fins pour se lire sans explication.
 
 ## C — Le final en rafale (1 350–1 838, 16 temps)
 
@@ -156,9 +155,9 @@ qui le remplaceront (colonne « source » des annotations), tournées par le stu
 |---|---|---|---|
 | `NON.` / `RESTER HUMAIN.` | A | c'est un choix (celui du projet), pas un chiffre | le plan de Sacha : l'échelle à main humaine, la main de robot réservée à l'expert (`ml/ecurie/ECHELLE.md`) |
 | `LES BOTS GARDENT UNE MAIN HUMAINE` | B | **oui** : les 16 pilotes de la meute filmée ont tous `main: "humaine"` (paliers 3 à 8) | lot du casting `$VIDEO_LABO/casting/meute/lots/meute-vivier.jsonl` (graine 6000740, route 0) ; signal `CASTING-meute-public-PRET` |
-| ~~`LA MAIN DE ROBOT : L'EXPERT SEUL`~~ | — | **retirée** : cette nuit, ch6 filme le pilote de secours, jamais appelé « l'expert » à l'écran (« on écrit MAIN DE ROBOT, PALIER 30 ») ; la phrase ne serait pas vraie de ce qu'on a vu | état de ch6 (`$VIDEO_LABO/etat/ch6.md`), son découpage v2b |
+| `LA MAIN DE ROBOT : L'EXPERT SEUL` | B3 | **oui** : la main de robot (20 décisions par seconde, touches de 33 ms) est permise à l'expert seul ; les bots tout public restent à main humaine | **décision de Sacha du 6/12**, notée dans `ml/ecurie/portfolio/video-portfolio/donnees-xeon/RESUME.md` (branche `origin/video-donnees-xeon`, commit 07ea94302, « Ce que ces chiffres ne disent pas ») ; confirmée par la session chef (`demandes/chef-pour-tous-expert.md`, point 5) |
 
-Accord avec ch6 : ch6 dit `MAIN HUMAINE : NIVEAUX 1 À 6` et `MAIN DE ROBOT` ; ch7 ne nomme que la main humaine de la meute qu'on voit.
+Accord avec ch6 : le vrai expert est arrivé (`d1760aa670de`, 6/12 ~4 h 25) ; ch6 le filme sous le titre `6 · L'EXPERT` et dit `MAIN HUMAINE : NIVEAUX 1 À 6`. ch7 dit la même chose dans l'autre sens : la meute garde la main humaine, la main de robot est à l'expert seul.
 
 ## Ce qui est à moi, ce qui vient des autres
 

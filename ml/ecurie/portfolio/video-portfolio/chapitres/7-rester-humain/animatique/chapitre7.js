@@ -479,6 +479,11 @@ function textesChapitre(ctx,f){
     const bande=lin(f,770,785)*(1-lin(f,1030,1045));
     ctx.save();const g=ctx.createLinearGradient(0,860,0,H);g.addColorStop(0,'rgba(5,3,12,0)');g.addColorStop(0.4,'rgba(5,3,12,'+(0.6*bande)+')');g.addColorStop(1,'rgba(5,3,12,'+(0.6*bande)+')');ctx.fillStyle=g;ctx.fillRect(0,860,W,H-860);ctx.restore();
     ecrire(ctx,'LES BOTS GARDENT UNE MAIN HUMAINE',GRILLE.marge,975,{taille:48,couleur:PAL.creme,halo:'rgba(94,230,255,.6)',coupe:lin(f,780,780+66),alpha:1-lin(f,1015,1030)});}
+  /* puis, seule : la main de robot, réservée à l'expert (décision de Sacha du 6/12, donnees-xeon/RESUME.md) */
+  if(f>=1060&&f<1265){
+    const bande=lin(f,1050,1065)*(1-lin(f,1260,1275));
+    ctx.save();const g=ctx.createLinearGradient(0,860,0,H);g.addColorStop(0,'rgba(5,3,12,0)');g.addColorStop(0.4,'rgba(5,3,12,'+(0.6*bande)+')');g.addColorStop(1,'rgba(5,3,12,'+(0.6*bande)+')');ctx.fillStyle=g;ctx.fillRect(0,860,W,H-860);ctx.restore();
+    ecrire(ctx,'LA MAIN DE ROBOT : L\'EXPERT SEUL',GRILLE.marge,975,{taille:48,couleur:PAL.or,halo:'rgba(255,194,58,.6)',coupe:lin(f,1060,1060+64),alpha:1-lin(f,1245,1260)});}
 }
 
 function rendre(ctx,f,o){
