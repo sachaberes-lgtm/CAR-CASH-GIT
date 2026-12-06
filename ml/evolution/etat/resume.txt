@@ -1,12 +1,12 @@
-Generation 232, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
+Generation 233, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
 EN MARCHE (pid 8332, signe de vie il y a 12 s, lance le 06/12 12:42)
-Debit : 300 courses/h (gen. 231 : 312 courses dont 312 jouees, 0 du cache, en 63 min) ; 10 a la fois (banc du 28/11)
-Champion a87c5c961f95 (depuis gen. 179) : F 12.0 +- 0.2, palier 10.1, fig. 0.74/min, racc. 0.51/min (684 courses)
-Meneur   54907ff06139 : F 14.0 +- 0.5, palier 12.1, fig. 0.75/min, racc. 0.55/min (72 courses)
-Temoin   19e3767cc346 (c0025) : F 9.4 +- 0.1, palier 7.0, fig. 0.79/min, racc. 0.80/min (1872 courses)
+Debit : 312 courses/h (gen. 232 : 312 courses dont 312 jouees, 0 du cache, en 60 min) ; 10 a la fois (banc du 28/11)
+Champion a87c5c961f95 (depuis gen. 179) : F 12.0 +- 0.2, palier 10.2, fig. 0.74/min, racc. 0.52/min (696 courses)
+Meneur   54907ff06139 : F 13.8 +- 0.4, palier 11.9, fig. 0.71/min, racc. 0.56/min (84 courses)
+Temoin   19e3767cc346 (c0025) : F 9.4 +- 0.1, palier 7.0, fig. 0.79/min, racc. 0.80/min (1884 courses)
 Coffre (06/12 11:27, gen. 224, 40 courses) : champion - temoin = palier +2.98, E +0.28, ecart classique +0.38
 Validation (gen. 229) : 54907ff0 contre a87c5c96 : pas sacre au plafond (7e regard, 96 graines) (dF +0.57 +- 0.59)
-Gen. 231 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
+Gen. 232 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
-Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.23, t...
+Mutations comptent-elles ? les mutations comptent : un enfant garde son rang d'une generation a l'autre ; r 0.24, t...
