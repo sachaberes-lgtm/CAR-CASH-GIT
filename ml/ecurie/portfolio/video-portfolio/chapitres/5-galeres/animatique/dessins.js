@@ -42,7 +42,11 @@ function jeu(ctx,nom,f,o){o=o||{};const im=IMG[nom];
   ctx.restore();
   if(o.fige){ctx.fillStyle='rgba(10,8,24,.28)';ctx.fillRect(0,0,W,H);}}
 let PLAN_ID='';
-function aTourner(ctx,s){s=PLAN_ID+' · '+s;ctx.save();ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(M-12,H-60-22,Math.min(W-2*M+24,[...s].length*10+140),34);ctx.restore();
+/* ===== LE MODE PROPRE (6/12/2026, ch5 : la chef, « pas de noir à l'entrée, pas de texte d'annotation dans ce qui sert au film de travail ») =====
+   Par défaut l'animatique est propre : ni « À TOURNER · … », ni fondu depuis le noir (l'image 0 est déjà la capture du jeu).
+   Les annotations de travail reviennent avec ?annotations=1 (index.html → DESSINS.poserAnnotations(true)). */
+let ANNOT=false;
+function aTourner(ctx,s){if(!ANNOT)return;s=PLAN_ID+' · '+s;ctx.save();ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(M-12,H-60-22,Math.min(W-2*M+24,[...s].length*10+140),34);ctx.restore();
   texte(ctx,'À TOURNER · '+s,M,H-56,{taille:8,couleur:C.grisC,ombre:false});}
 /* une explosion de jeu (esquisse, le film aura la vraie) */
 /* la jauge d'air d'une voiture en vol (règle de l'entraînement : 6 s, AIR_MAX de train.html) ; t = secondes en l'air */
@@ -94,7 +98,7 @@ function rangee(ctx,nom,m,y,f,f0,couleurOk){if(f<f0)return;const b=(f-f0)/D.IT;
 function plan(ctx,f,p){PLAN_ID=p.id;const lf=f-D.img(p.de),dur=D.img(p.a)-D.img(p.de),q=lf/dur,b=(f-D.PHASE)/D.IT;
   switch(p.id){
   case 'P0':jeu(ctx,'train-15000',f,{zoom:1.15,panX:-.4});
-    if(f<10){ctx.fillStyle='rgba(0,0,0,'+(1-f/10)+')';ctx.fillRect(0,0,W,H);}
+    if(ANNOT&&f<10){ctx.fillStyle='rgba(0,0,0,'+(1-f/10)+')';ctx.fillRect(0,0,W,H);}
     tape(ctx,'05',M,M+40,f,D.img(.25),{taille:24,couleur:C.or,halo:C.or});tape(ctx,'LES GALÈRES',M,M+112,f,D.img(.25)+3,{taille:56,couleur:C.blanc,halo:C.rose});
     aTourner(ctx,'la meute d\'octobre (train.html), plan large');break;
   /* galère 1 : UNE course (graine 44) en temps réel ; temps de course = 29,46 s + temps du film. Décollages et morts : galere1/trace-44.json */
@@ -183,5 +187,5 @@ function grilleMorts(ctx,f){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const G=D
 function grain(ctx,f){ctx.save();ctx.globalAlpha=.035;for(let i=0;i<200;i++){ctx.fillStyle=i%2?'#fff':'#000';ctx.fillRect(hach(i,f)*W,hach(i+999,f)*H,2,2);}ctx.restore();}
 function dessiner(ctx,f){f=cl(Math.floor(f),0,D.TOTAL-1);ctx.save();ctx.imageSmoothingEnabled=true;let p=D.PLANS[D.PLANS.length-1];
   for(const q of D.PLANS)if(f>=D.img(q.de)&&f<D.img(q.a))p=q;plan(ctx,f,p);grain(ctx,f);ctx.restore();return p;}
-racine.DESSINS={dessiner,poserFantome:d=>{FANTOME=d;},poserImages:o=>{IMG=o;},VIGN,C,W,H};
+racine.DESSINS={dessiner,poserFantome:d=>{FANTOME=d;},poserImages:o=>{IMG=o;},poserAnnotations:v=>{ANNOT=!!v;},VIGN,C,W,H};
 })(typeof window!=='undefined'?window:this);

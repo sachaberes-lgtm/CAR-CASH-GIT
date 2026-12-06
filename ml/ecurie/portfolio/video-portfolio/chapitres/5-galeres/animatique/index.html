@@ -39,7 +39,7 @@ label{color:var(--doux)}
 <div class="barre">
   <button id="jouer">▶ Lire</button>
   <input id="curseur" type="range" min="0" max="3299" value="0">
-  <span class="lecture"><span class="temps" id="pastille"></span><span id="lecture">image 0</span></span>
+  <span class="lecture"><span class="temps" id="pastille"></span><span id="lecture">chargement…</span></span>
   <label><input type="checkbox" id="boucle" checked> en boucle</label>
 </div>
 <div class="plan" id="plan"></div>
@@ -55,6 +55,8 @@ if(window.FANTOME_DONNEES)window.DESSINS.poserFantome(window.FANTOME_DONNEES);
 const IMGS={};const noms=window.DESSINS.VIGN.concat(['train-15000']);let reste=noms.length;
 const pret=new Promise(ok=>{for(const n of noms){const im=new Image();im.onload=im.onerror=()=>{if(--reste===0)ok();};im.src='img/'+n+'.jpg';IMGS[n]=im;}});
 window.DESSINS.poserImages(IMGS);
+/* ?annotations=1 : les annotations de travail (« À TOURNER · … ») et le fondu d'entrée ; sans lui, l'animatique est propre (film de travail) */
+window.DESSINS.poserAnnotations(/[?&]annotations=1/.test(location.search));
 let f=0,joue=false,t0=0,f0=0;
 const el=id=>document.getElementById(id);
 const couleurs={'ouverture':'#8a3bff','galère 1':'#9fe8ff','galère 2':'#ffd75e','galère 3':'#ff3ea5','cent morts':'#ff2b2b'};
