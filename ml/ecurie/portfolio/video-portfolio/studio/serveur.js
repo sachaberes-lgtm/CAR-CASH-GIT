@@ -53,7 +53,7 @@ const lisJson=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'));}catch(e){ret
 
 /* LA COURSE SANS ECRAN (la reference du controle) : rejouee une fois dans un processus neuf, gardee au tampon du labo du studio, refaite si le
    rejeu, le code qui rejoue ou le jeu ont change (la meme regle que la salle de projection) */
-const CODE_REJEU=[path.join(ML,'labo','rejouer.js'),path.join(ML,'labo','labo.js')].concat(['piloter','yeux','doigts','mesures'].map(n=>path.join(ML,'bot',n+'.js')),
+const CODE_REJEU=[path.join(ML,'labo','rejouer.js'),path.join(__dirname,'rejouer-ecritures.js'),path.join(ML,'labo','labo.js')].concat(['piloter','yeux','doigts','mesures'].map(n=>path.join(ML,'bot',n+'.js')),
   ['jeu-reel','sim-env-reel'].map(n=>path.join(ML,'reel',n+'.js')));
 function sansEcran(nom){
   nom=nom9(nom);const f=rejeuDe(nom);if(!f)return null;
@@ -63,7 +63,9 @@ function sansEcran(nom){
   const bon=()=>{if(!fs.existsSync(ref))return null;const t=date(ref);if(t<date(f)||CODE_REJEU.some(g=>t<date(g)))return null;
     const j=lisJson(ref);return j&&j.jeu&&j.jeu.sha===v.sha&&j.hasard?j:null;};
   let j=bon();
-  if(!j){dire('course sans ecran : '+nom+' (rejouer.js --serie)…');spawnSync(process.execPath,[path.join(ML,'labo','rejouer.js'),f,'--serie',ref],{stdio:'ignore',env:process.env});j=bon();}
+  /* une epreuve a palier impose (rejeu avec « ecritures ») : la reference les refait (studio/rejouer-ecritures.js) */
+  const RJ9=R.ecritures?path.join(__dirname,'rejouer-ecritures.js'):path.join(ML,'labo','rejouer.js');
+  if(!j){dire('course sans ecran : '+nom+' ('+path.basename(RJ9)+' --serie)…');spawnSync(process.execPath,[RJ9,f,'--serie',ref],{stdio:'ignore',env:process.env});j=bon();}
   return j;
 }
 /* LE CONTROLE D'EXACTITUDE d'une voiture : la serie relevee dans le navigateur contre celle de la course sans ecran.
