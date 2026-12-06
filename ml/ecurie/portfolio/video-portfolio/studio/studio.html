@@ -163,7 +163,7 @@ const MODES={drive:1,fall:2,boom:3};
 const KMH_CODE='(function(){try{if(mode==="drive")return Math.round(Math.abs(vA)*3.6*SPD*vitMult());if(mode==="fall")return Math.round(volH(fallVel)*3.6*SPD);return 0;}catch(e){return -1;}})()';
 function kmhJeu(J){try{const k=+J.ev(KMH_CODE);return isFinite(k)?k:-1;}catch(e){return -1;}}
 /* LA SONDE (6/12, la mine 7000172 de ch5) : "sonde": {"images": [1, 1764, 1770], "expr": "…"} dans le plan = l'expression lue dans le jeu de chaque
-   voiture apres ces images de la passe 1, notee au journal (« sonde <rejeu> image <f> : … »). Pour comparer le decor ou l'etat avec la course
+   voiture apres ces images de la passe 1, notee au journal (« sonde <rejeu> image <f> : … »). "film": [0, 30, 90] : la meme expression lue dans le jeu de l'hote apres ces images du FILM (passe 2), notee « sonde film image <f> ». Pour comparer le decor ou l'etat avec la course
    sans ecran quand un controle differe ; sans effet sur la course (lecture seule, si l'expression ne change rien). */
 let SONDE=null;
 function sonder(J,nom,f){if(!SONDE||!SONDE.expr||(SONDE.images||[]).indexOf(f)<0)return;let r;try{r=JSON.stringify(J.ev(SONDE.expr));}catch(e){r='erreur '+e;}journal('sonde '+nom+' image '+f+' : '+String(r).slice(0,2000));}
@@ -748,6 +748,7 @@ async function passe2(plan,RECS,CAM){
     }
     const img=ACC.lire(f);lot.push(img);
     journalImages.push(quel);
+    if(SONDE&&SONDE.expr&&(SONDE.film||[]).indexOf(f)>=0){let r9;try{r9=JSON.stringify(J.ev(SONDE.expr));}catch(e){r9='erreur '+e;}journal('sonde film image '+f+' (jeu '+(G.fr-1)+') : '+String(r9).slice(0,3000));}
     /* la piste des sons : l'etat de chaque voiture a cette image du film (mode, nitro, argent, vitesse, distance a la camera, visible) */
     {const a=f/IPS,tc=CAM.course(a),c=CAMERAS.entre(CAM,f);FAN.forEach((Fa,k)=>{const r=Fa.rec,i=Math.max(0,Math.min(r.etat.mode.length-1,Math.floor(tc*60))),p=poseA(r,tc);
       sons[k].images.push([r.etat.mode[i],r.etat.nitro[i],r.etat.argent[i],+r.etat.kmh[i].toFixed(1),+Math.hypot(p.p[0]-c[0],p.p[1]-c[1],p.p[2]-c[2]).toFixed(1),Fa.g.visible?1:0]);});}
