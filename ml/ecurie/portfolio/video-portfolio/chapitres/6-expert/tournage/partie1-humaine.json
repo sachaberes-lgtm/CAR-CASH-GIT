@@ -1,6 +1,6 @@
 {
  "nom": "ch6-partie1-humaine",
- "note": "Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage commun et trainees par defaut du studio.",
+ "note": "Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage commun et trainees par defaut du studio. (6/12 matin, ch6 : teinte retiree, comme pour l essai v2 accorde : on ne peint pas la voiture du jeu ; retourne avec le studio 02476f5d8, &lier=0 et polices.)",
  "ips": 60,
  "duree": 14.3333,
  "sortie": {
@@ -16,11 +16,7 @@
  "voitures": [
   {
    "rejeu": "h-g7000129",
-   "nom": "ch6-partie1-humaine",
-   "teinte": {
-    "couleur": "#9fe8ff",
-    "force": 0.35
-   }
+   "nom": "ch6-partie1-humaine"
   }
  ],
  "hote": "h-g7000129",

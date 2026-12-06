@@ -31,7 +31,7 @@ for(let f=0;f<N;f++){const depuis=G0+GT[f];
 const camera=[{de:0,a:N/60,camera:'poursuite',cible:null,recul:9,hauteur:2.2,vise:8,fov:58}];
 const plan=(nom,rejeu,teinte,table,note)=>({nom:nom,note:note,ips:60,duree:+(N/60).toFixed(4),
   sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
-  voitures:[{rejeu:rejeu,nom:nom,teinte:{couleur:teinte,force:0.35}}],hote:rejeu,
+  voitures:[{rejeu:rejeu,nom:nom}],hote:rejeu, /* 6/12 matin : plus de teinte (on ne peint pas la voiture du jeu) ; « teinte » reste en argument, inutilise */
   temps:{table:table},plans:camera.map(c=>Object.assign({},c,{cible:rejeu})),
   ombres:{carte:4096,rayon:80},priorite:2});
 const nH='Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage commun et trainees par defaut du studio.';
