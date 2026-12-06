@@ -51,7 +51,10 @@ const D={
   /* les chiffres de la partie 2 viennent UNIQUEMENT du rejeu filme ; null = pas encore lu (l'animatique montre des tirets) */
   chiffres:{
     champion:null,      /* le film est en regime MAX : les chiffres de CE rejeu (championMax ci-dessous) ; l'ecran de fin (chrono a la mort, FIGURES, RACCOURCIS)
-                           ne leur va pas (course arretee par le temps, aucune figure) : null en attendant que le chef tranche la forme */
+                           ne leur va pas (course arretee par le temps, aucune figure). Tranche par le chef (6/12, 6 h 10) : « 70 s sans une faute »
+                           REFUSE (le plafond du casting n'est pas un exploit) ; le casting rejoue l'expert en max SANS plafond jusqu'a sa vraie mort
+                           (expert-g6000481-complet.json, meme debut) : les chiffres de fin seront les siens (chrono a la mort, figures, raccourcis,
+                           le vrai crash). null d'ici la ; championMax reste pour memoire, jamais a l'ecran. */
     /* (6/12, 6 h, session ch6) lus dans $VIDEO_LABO/casting/max/rejeux/expert-g6000481.json (fin) et sa trajectoire (evenements) :
        course ARRETEE PAR LE TEMPS a 70 s (tmax du casting, pas une mort), 0 figure payee, 461 pieces, 8 469,14 d'argent, 722 km/h au plus,
        un changement de route (43,23 s, vers l'espace) */

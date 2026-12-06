@@ -66,3 +66,7 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
 - **Chiffres de fin** (rejeu en max) : 70 s (arrêtée par le temps, pas une mort), 0 figure, 461 pièces, 8 469,14, 722 km/h,
   `decoupage.js` → `chiffres.championMax`. Ils ne vont pas avec l'écran de fin prévu (chrono à la mort, FIGURES, RACCOURCIS) : la forme est à
   trancher par le chef. Dans le montage, pendant la course : chrono, PIÈCES et KM/H (les FIGURES seulement si la course en a).
+- **Tranché par le chef (6 h 10)** : « 70 S SANS UNE FAUTE » est REFUSÉ, parce que 70 s est le plafond du casting et pas un exploit. Le casting rejoue
+  l'expert en max sans plafond, jusqu'à sa vraie mort : `expert-g6000481-complet.json`, même début, donc les dépassements de l'essai restent
+  valables. Les chiffres de fin viendront de ce rejeu-là : chrono à la mort, figures, raccourcis, vrai crash. `chiffres.champion` reste null
+  d'ici là, et `championMax` reste pour mémoire, jamais à l'écran.
