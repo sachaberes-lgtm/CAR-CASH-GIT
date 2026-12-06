@@ -6,13 +6,17 @@
    Ici, piloter.course est enveloppe (dans CE processus seulement, ml/bot n'est pas touche) : apres chaque image on compare (engTier, coinsGot)
    avant et apres le regard de l'epreuve ; s'ils ont change, l'image et le palier sont notes. A la fin, le rejeu est ecrit dans le labo
    (format cashcar-rejeu-1 + un champ « ecritures » : {carteTenue, apresImage:[[image, tier], ...]}), avec la partie.
-   usage : LABO_DIR=<labo> CASTING_ID=<id> node -r ./ml/ecurie/portfolio/video-portfolio/casting/mine-enregistre.js \
+   usage : [CASTING_REGIME=max] LABO_DIR=<labo> CASTING_ID=<id> node -r ./ml/ecurie/portfolio/video-portfolio/casting/mine-enregistre.js \
              ml/ecurie/etude/entree-de-la-grotte/epreuve-grotte.js --graine <g> --palier 30 --carte grotte --pilote <p.js> --sortie <f.json>
    Le controle : mine-rejouer.js (les touches + ces ecritures, dans un processus neuf ; meme empreinte, meme nombre d'images). */
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const RACINE=path.resolve(__dirname,'..','..','..','..','..');
 const PIL=require(path.join(RACINE,'ml','bot','piloter'));
+/* (6/12, 4 h 50) LE REGIME : l'epreuve ouvre le jeu en allege (ouvrir({regime:'allege'})) ; le tournage veut le MAX. CASTING_REGIME=max remplace le
+   regime demande, dans CE processus seulement (piloter.js n'est pas touche ; l'epreuve lit ouvrir dans le module apres ce prechargement). */
+const REG=process.env.CASTING_REGIME||null,o0=PIL.ouvrir;
+if(REG)PIL.ouvrir=function(o){return o0.call(this,Object.assign({},o||{},{regime:REG}));};
 const c0=PIL.course;
 let dernier=null;
 PIL.course=function(J,C,graine,o){
@@ -32,7 +36,7 @@ process.on('exit',()=>{
   const src=path.resolve(RACINE,opt('pilote','')),id=process.env.CASTING_ID||'mine',sha=crypto.createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0,12);
   const code='cerveaux/'+id+'-'+sha+'.js';fs.copyFileSync(src,path.join(process.env.LABO_DIR,code));
   const {r,graine,o,ecr}=dernier;
-  const ligne={id:id,nom:id,sha:sha,code:code,etape:'C',generation:0,jeu:Object.assign({},L.versionJeu(),{regime:'allege'}),tmax:o.tmax};
+  const ligne={id:id,nom:id,sha:sha,code:code,etape:'C',generation:0,jeu:Object.assign({},L.versionJeu(),{regime:REG||'allege'}),tmax:o.tmax};
   const rj=L.garder(ligne,{graine:graine,bilan:r.bilan,partie:r.partie,touches:r.touches},['casting de la video portfolio (6/12) : epreuve palier '+opt('palier','?')+', carte tenue '+opt('carte','?')]);
   const f=path.join(process.env.LABO_DIR,'rejeux',L.nomCourse(id,graine)+'.json');
   rj.ecritures={carteTenue:opt('carte',null),palier:+opt('palier',0),apresImage:ecr,

@@ -13,7 +13,7 @@ const {ouvrir,JR_CODE}=require(path.join(RACINE,'ml','bot','piloter'));
 const Y=require(path.join(RACINE,'ml','bot','yeux'));
 const {HUMAIN,TOUCHE}=require(path.join(RACINE,'ml','bot','doigts'));
 const rj=JSON.parse(fs.readFileSync(A[0],'utf8')),E=rj.ecritures||{apresImage:[]};
-const T=L.decoderTouches(rj.touches),J=L.ensilence(()=>ouvrir({regime:'allege'}));
+const T=L.decoderTouches(rj.touches),J=L.ensilence(()=>ouvrir({regime:(rj.jeu&&rj.jeu.regime)||'allege'}));   /* le regime du rejeu (6/12 : max pour le tournage) */
 const parImage=new Map();for(const e of E.apresImage){if(!parImage.has(e[0]))parImage.set(e[0],[]);parImage.get(e[0]).push(e);}
 const N=Math.round((rj.tmax||480)*60),JR=J.g.sandbox.__JR,h=crypto.createHash('sha1');
 let fr=0,k=0;

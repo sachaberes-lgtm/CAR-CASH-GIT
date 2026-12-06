@@ -1,1992 +1,564 @@
 {
  "scene": "evolution-un-plan",
  "chapitre": 4,
- "regle": "le meneur (meilleur ahat, chiffre du Ryzen) de chaque generation, main humaine, meme graine, meme depart ; la route 0 seule est commune. UNE course par pilote : ce n est pas une mesure (la mesure de chaque generation, c est son ahat sur n courses, donne a cote).",
- "graines": {
-  "6000740": {
-   "pilotes": [
-    {
-     "id": "meneur-g1",
-     "generation": 1,
-     "qui": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g1-g6000740.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "d337b905712c",
-      "images": 4734
-     },
-     "sortie_route0_s": 64.58,
-     "mort_sur_route0": null,
-     "palier_a_80s": 4,
-     "s_a_30s_m": 3645
-    },
-    {
-     "id": "meneur-g10",
-     "generation": 10,
-     "qui": "meneur de la generation 10 du Ryzen (613314026a8c, ahat 7.5527)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g10-g6000740.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "3ba4dc73cd42",
-      "images": 4800
-     },
-     "sortie_route0_s": 63.37,
-     "mort_sur_route0": null,
-     "palier_a_80s": 5,
-     "s_a_30s_m": 3531
-    },
-    {
-     "id": "meneur-g51",
-     "generation": 51,
-     "qui": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g51-g6000740.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "95fcc58b3f1d",
-      "images": 4800
-     },
-     "sortie_route0_s": 53.42,
-     "mort_sur_route0": null,
-     "palier_a_80s": 5,
-     "s_a_30s_m": 3448
-    },
-    {
-     "id": "meneur-g100",
-     "generation": 100,
-     "qui": "meneur de la generation 100 du Ryzen (7d19ef0fa586, ahat 9.2424)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g100-g6000740.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "33a697bd82e2",
-      "images": 750
-     },
-     "sortie_route0_s": null,
-     "mort_sur_route0": {
-      "t": 12.47,
-      "cause": "air"
-     },
-     "palier_a_80s": 1,
-     "s_a_30s_m": 0
-    },
-    {
-     "id": "meneur-g208",
-     "generation": 208,
-     "qui": "meneur de la generation 208 du Ryzen (e13c5ad40fc6, ahat 12.097)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g208-g6000740.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "12c57f96a4c1",
-      "images": 4800
-     },
-     "sortie_route0_s": 59.43,
-     "mort_sur_route0": null,
-     "palier_a_80s": 5,
-     "s_a_30s_m": 3432
-    },
-    {
-     "id": "meneur-g215",
-     "generation": 215,
-     "qui": "meneur de la generation 215 du Ryzen (26f6e3b232ff, ahat 12.2301)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g215-g6000740.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "a53e7c767086",
-      "images": 4800
-     },
-     "sortie_route0_s": 55.35,
-     "mort_sur_route0": null,
-     "palier_a_80s": 5,
-     "s_a_30s_m": 3450
-    }
-   ],
-   "moments": [
-    {
-     "type": "raccourci",
-     "t": 6.45,
-     "t1": 9.6,
-     "qui": [
-      "meneur-g1"
-     ],
-     "gain_m": 798,
-     "duree_s": 3.15
-    },
-    {
-     "type": "raccourci",
-     "t": 6.45,
-     "t1": 11.02,
-     "qui": [
-      "meneur-g10"
-     ],
-     "gain_m": 797,
-     "duree_s": 4.57
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 6.45,
-     "qui": [
-      "meneur-g1",
-      "meneur-g51"
-     ],
-     "ecart_m": 7.9
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 6.45,
-     "qui": [
-      "meneur-g10",
-      "meneur-g51"
-     ],
-     "ecart_m": 6.5
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 6.45,
-     "qui": [
-      "meneur-g100",
-      "meneur-g51"
-     ],
-     "ecart_m": 7.9
-    },
-    {
-     "type": "vol_groupe",
-     "t": 6.5,
-     "t1": 10.1,
-     "qui": [
-      "meneur-g1",
-      "meneur-g10",
-      "meneur-g51",
-      "meneur-g100",
-      "meneur-g208",
-      "meneur-g215"
-     ],
-     "n_max": 6,
-     "duree_s": 3.6
-    },
-    {
-     "type": "raccourci",
-     "t": 6.52,
-     "t1": 9.47,
-     "qui": [
-      "meneur-g51"
-     ],
-     "gain_m": 809,
-     "duree_s": 2.95
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g1",
-      "meneur-g51"
-     ],
-     "t": 6.6,
-     "t0": 6.6,
-     "ecart_m": 9.9,
-     "t1": 6.6
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g51",
-      "meneur-g100"
-     ],
-     "t": 6.6,
-     "t0": 6.6,
-     "ecart_m": 9.9,
-     "t1": 6.6
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g1",
-      "meneur-g10"
-     ],
-     "t": 6.8,
-     "t0": 6.8,
-     "ecart_m": 3.6,
-     "t1": 7
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g10",
-      "meneur-g100"
-     ],
-     "t": 6.8,
-     "t0": 6.8,
-     "ecart_m": 3.6,
-     "t1": 7
-    },
-    {
-     "type": "raccourci",
-     "t": 7.03,
-     "t1": 10.2,
-     "qui": [
-      "meneur-g208"
-     ],
-     "gain_m": 814,
-     "duree_s": 3.17
-    },
-    {
-     "type": "raccourci",
-     "t": 7.03,
-     "t1": 10.17,
-     "qui": [
-      "meneur-g215"
-     ],
-     "gain_m": 800,
-     "duree_s": 3.13
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g10",
-      "meneur-g51"
-     ],
-     "t": 7.1,
-     "t0": 6.6,
-     "ecart_m": 2.6,
-     "t1": 7.3
-    },
-    {
-     "type": "depassement_serre",
-     "t": 7.3,
-     "qui": [
-      "meneur-g215",
-      "meneur-g208"
-     ],
-     "ecart_m": 1,
-     "ecart_lat_m": 0.8,
-     "en_air": [
-      4,
-      5
-     ],
-     "kmh": [
-      356,
-      352
-     ]
-    },
-    {
-     "type": "depassement_serre",
-     "t": 7.4,
-     "qui": [
-      "meneur-g1",
-      "meneur-g100"
-     ],
-     "ecart_m": 1.5,
-     "ecart_lat_m": 0.7,
-     "en_air": [
-      0,
-      3
-     ],
-     "kmh": [
-      439,
-      371
-     ]
-    },
-    {
-     "type": "figure",
-     "t": 7.48,
-     "qui": [
-      "meneur-g1"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g1",
-      "meneur-g100"
-     ],
-     "t": 7.5,
-     "t0": 7.5,
-     "ecart_m": 2,
-     "t1": 7.5
-    },
-    {
-     "type": "figure",
-     "t": 7.68,
-     "qui": [
-      "meneur-g51"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "figure",
-     "t": 7.68,
-     "qui": [
-      "meneur-g100"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g100",
-      "meneur-g215"
-     ],
-     "t": 7.7,
-     "t0": 7.7,
-     "haut": 5,
-     "bas": 3,
-     "haut_m": 15.3,
-     "ecart_h_m": 11.6,
-     "t1": 7.7
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g208",
-      "meneur-g215"
-     ],
-     "t": 7.8,
-     "t0": 7.8,
-     "ecart_m": 8,
-     "t1": 7.9
-    },
-    {
-     "type": "figure",
-     "t": 7.82,
-     "qui": [
-      "meneur-g10"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g1",
-      "meneur-g100"
-     ],
-     "t": 7.9,
-     "t0": 7.9,
-     "haut": 3,
-     "bas": 0,
-     "haut_m": 8.3,
-     "ecart_h_m": 11,
-     "t1": 7.9
-    },
-    {
-     "type": "figure",
-     "t": 8.28,
-     "qui": [
-      "meneur-g208"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "figure",
-     "t": 8.28,
-     "qui": [
-      "meneur-g215"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g208",
-      "meneur-g215"
-     ],
-     "t": 9,
-     "t0": 8.5,
-     "ecart_m": 6.4,
-     "t1": 9.1
-    },
-    {
-     "type": "figure_payee",
-     "t": 9.47,
-     "qui": [
-      "meneur-g51"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 9.6,
-     "qui": [
-      "meneur-g1"
-     ],
-     "n": 1
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g208",
-      "meneur-g215"
-     ],
-     "t": 9.7,
-     "t0": 9.6,
-     "ecart_m": 6.8,
-     "t1": 9.8
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g1",
-      "meneur-g208"
-     ],
-     "t": 10.1,
-     "t0": 9.8,
-     "haut": 4,
-     "bas": 0,
-     "haut_m": 11,
-     "ecart_h_m": 8.1,
-     "t1": 10.1
-    },
-    {
-     "type": "figure_payee",
-     "t": 10.17,
-     "qui": [
-      "meneur-g215"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 10.2,
-     "qui": [
-      "meneur-g208"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 11.02,
-     "qui": [
-      "meneur-g10"
-     ],
-     "n": 1
-    },
-    {
-     "type": "mort",
-     "t": 12.47,
-     "qui": [
-      "meneur-g100"
-     ],
-     "cause": "air"
-    },
-    {
-     "type": "figure_payee",
-     "t": 12.8,
-     "qui": [
-      "meneur-g10"
-     ],
-     "n": 1
-    },
-    {
-     "type": "depassement",
-     "t": 15.2,
-     "qui": [
-      "meneur-g215",
-      "meneur-g10"
-     ],
-     "ecart_m": 9.6,
-     "ecart_lat_m": 9.9,
-     "en_air": [],
-     "kmh": [
-      293,
-      379
-     ]
-    },
-    {
-     "type": "figure_payee",
-     "t": 17,
-     "qui": [
-      "meneur-g51"
-     ],
-     "n": 1
-    },
-    {
-     "type": "depassement",
-     "t": 19.6,
-     "qui": [
-      "meneur-g215",
-      "meneur-g51"
-     ],
-     "ecart_m": 8.1,
-     "ecart_lat_m": 8.1,
-     "en_air": [],
-     "kmh": [
-      303,
-      447
-     ]
-    },
-    {
-     "type": "depassement",
-     "t": 20,
-     "qui": [
-      "meneur-g208",
-      "meneur-g51"
-     ],
-     "ecart_m": 8.6,
-     "ecart_lat_m": 8.1,
-     "en_air": [],
-     "kmh": [
-      326,
-      365
-     ]
-    },
-    {
-     "type": "depassement",
-     "t": 24,
-     "qui": [
-      "meneur-g10",
-      "meneur-g208"
-     ],
-     "ecart_m": 8.2,
-     "ecart_lat_m": 8.3,
-     "en_air": [],
-     "kmh": [
-      466,
-      370
-     ]
-    },
-    {
-     "type": "depassement",
-     "t": 24.8,
-     "qui": [
-      "meneur-g51",
-      "meneur-g208"
-     ],
-     "ecart_m": 10.6,
-     "ecart_lat_m": 10.4,
-     "en_air": [],
-     "kmh": [
-      417,
-      366
-     ]
-    },
-    {
-     "type": "depassement",
-     "t": 27.1,
-     "qui": [
-      "meneur-g10",
-      "meneur-g215"
-     ],
-     "ecart_m": 14.1,
-     "ecart_lat_m": 13.5,
-     "en_air": [],
-     "kmh": [
-      449,
-      256
-     ]
-    },
-    {
-     "type": "raccourci",
-     "t": 35.93,
-     "t1": 38.93,
-     "qui": [
-      "meneur-g10"
-     ],
-     "gain_m": 77,
-     "duree_s": 3
-    },
-    {
-     "type": "depassement_serre",
-     "t": 39.7,
-     "qui": [
-      "meneur-g51",
-      "meneur-g215"
-     ],
-     "ecart_m": 3.1,
-     "ecart_lat_m": 3,
-     "en_air": [],
-     "kmh": [
-      424,
-      353
-     ]
-    },
-    {
-     "type": "raccourci",
-     "t": 40.45,
-     "t1": 45.3,
-     "qui": [
-      "meneur-g1"
-     ],
-     "gain_m": 183,
-     "duree_s": 4.85
-    },
-    {
-     "type": "depassement",
-     "t": 40.9,
-     "qui": [
-      "meneur-g51",
-      "meneur-g208"
-     ],
-     "ecart_m": 12.1,
-     "ecart_lat_m": 12,
-     "en_air": [],
-     "kmh": [
-      449,
-      345
-     ]
-    },
-    {
-     "type": "figure_payee",
-     "t": 42.42,
-     "qui": [
-      "meneur-g51"
-     ],
-     "n": 1
-    },
-    {
-     "type": "raccourci",
-     "t": 43.27,
-     "t1": 48.4,
-     "qui": [
-      "meneur-g208"
-     ],
-     "gain_m": 172,
-     "duree_s": 5.13
-    },
-    {
-     "type": "vol_groupe",
-     "t": 43.4,
-     "t1": 44.9,
-     "qui": [
-      "meneur-g10",
-      "meneur-g208"
-     ],
-     "n_max": 2,
-     "duree_s": 1.5
-    },
-    {
-     "type": "raccourci",
-     "t": 44.92,
-     "t1": 50.32,
-     "qui": [
-      "meneur-g51"
-     ],
-     "gain_m": 127,
-     "duree_s": 5.4
-    },
-    {
-     "type": "figure_payee",
-     "t": 45.3,
-     "qui": [
-      "meneur-g1"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure",
-     "t": 46.25,
-     "qui": [
-      "meneur-g51"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "figure",
-     "t": 47.75,
-     "qui": [
-      "meneur-g1"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g1",
-      "meneur-g51"
-     ],
-     "t": 50.3,
-     "t0": 50.3,
-     "haut": 0,
-     "bas": 2,
-     "haut_m": 18,
-     "ecart_h_m": 8.5,
-     "t1": 50.3
-    },
-    {
-     "type": "figure_payee",
-     "t": 50.32,
-     "qui": [
-      "meneur-g51"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 50.48,
-     "qui": [
-      "meneur-g208"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 52.98,
-     "qui": [
-      "meneur-g51"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 53.97,
-     "qui": [
-      "meneur-g10"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 54.45,
-     "qui": [
-      "meneur-g1"
-     ],
-     "n": 1
-    },
-    {
-     "type": "depassement",
-     "t": 59.6,
-     "qui": [
-      "meneur-g10",
-      "meneur-g1"
-     ],
-     "ecart_m": 9.9,
-     "ecart_lat_m": 34.3,
-     "en_air": [],
-     "kmh": [
-      187,
-      337
-     ]
-    },
-    {
-     "type": "figure",
-     "t": 60.75,
-     "qui": [
-      "meneur-g1"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "figure_payee",
-     "t": 62.68,
-     "qui": [
-      "meneur-g1"
-     ],
-     "n": 1
-    }
-   ],
-   "note": {
-    "note": 212.5,
-    "fenetre6": {
-     "t0": 5.5,
-     "t1": 11.5,
-     "note": 135
-    },
-    "fenetre10": {
-     "t0": 5.5,
-     "t1": 15.5,
-     "note": 140.5
-    },
-    "fenetre20": {
-     "t0": 5,
-     "t1": 25,
-     "note": 151.5
-    },
-    "compacite": 3.07,
-    "presents_moyen": 4.34,
-    "duree_commune_s": 64.6,
-    "clones_s": 21.5,
-    "compte": {
-     "raccourci": 9,
-     "decol_ensemble": 3,
-     "vol_groupe": 2,
-     "croisement_air": 9,
-     "depassement_serre": 3,
-     "figure": 9,
-     "dessus": 4,
-     "atterrissage": 20,
-     "figure_payee": 15,
-     "mort": 1,
-     "depassement": 8
-    }
+ "regime": "max",
+ "graine": 6000481,
+ "carte": "crypto",
+ "meteo": "soir",
+ "jeu": "cashcar-v1627",
+ "jeu_sha": "e7e1eed4718f",
+ "regle": "le meilleur de chaque generation du Ryzen (meneur = meilleur ahat de la generation ; generation 1 : aucun meneur note, le meilleur ahat sur 24 courses au moins ; la 50 n existe pas, prise : 51), main humaine, meme graine, meme depart ; la route 0 seule est commune. UNE course par pilote : la graine est CHOISIE parmi douze pour que l ecart se voie (choix de plan, pas une mesure ; la mesure de chaque generation est son ahat).",
+ "lecture": "la generation 1 tombe a 21,7 s, la 10 a 50,6 s ; les 51, 215 et 100 finissent la route 0 (53,0 ; 56,3 ; 60,8 s)",
+ "pilotes": [
+  {
+   "id": "meneur-g1",
+   "generation": 1,
+   "qui": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g1-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "b9a13b682bc2",
+    "images": 1308
    },
-   "lecture": "pas dans l ordre : g100 meurt a 12,5 s (decollage de 6,4 s) ; g51 sort le premier (53,4 s), g215 55,4 s, g208 59,4 s, g10 63,4 s, g1 64,6 s"
+   "sortie_route0_s": null,
+   "mort_route0": {
+    "t": 21.73,
+    "cause": "tour",
+    "seconde_chance": false
+   }
   },
-  "6001517": {
-   "pilotes": [
-    {
-     "id": "meneur-g1",
-     "generation": 1,
-     "qui": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g1-g6001517.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "3e7d557dccff",
-      "images": 2778
-     },
-     "sortie_route0_s": null,
-     "mort_sur_route0": {
-      "t": 46.23,
-      "cause": "vide"
-     },
-     "palier_a_80s": 2,
-     "s_a_30s_m": 3211
-    },
-    {
-     "id": "meneur-g10",
-     "generation": 10,
-     "qui": "meneur de la generation 10 du Ryzen (613314026a8c, ahat 7.5527)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g10-g6001517.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "3c321ac09208",
-      "images": 4800
-     },
-     "sortie_route0_s": 61.82,
-     "mort_sur_route0": null,
-     "palier_a_80s": 4,
-     "s_a_30s_m": 3496
-    },
-    {
-     "id": "meneur-g51",
-     "generation": 51,
-     "qui": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g51-g6001517.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "a84bb641874f",
-      "images": 4800
-     },
-     "sortie_route0_s": 56.32,
-     "mort_sur_route0": null,
-     "palier_a_80s": 5,
-     "s_a_30s_m": 3791
-    },
-    {
-     "id": "meneur-g100",
-     "generation": 100,
-     "qui": "meneur de la generation 100 du Ryzen (7d19ef0fa586, ahat 9.2424)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g100-g6001517.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "b27475ce0f28",
-      "images": 4800
-     },
-     "sortie_route0_s": 53.72,
-     "mort_sur_route0": null,
-     "palier_a_80s": 5,
-     "s_a_30s_m": 4048
-    },
-    {
-     "id": "meneur-g208",
-     "generation": 208,
-     "qui": "meneur de la generation 208 du Ryzen (e13c5ad40fc6, ahat 12.097)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g208-g6001517.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "6600be6d8430",
-      "images": 4800
-     },
-     "sortie_route0_s": 52.45,
-     "mort_sur_route0": null,
-     "palier_a_80s": 6,
-     "s_a_30s_m": 3902
-    },
-    {
-     "id": "meneur-g215",
-     "generation": 215,
-     "qui": "meneur de la generation 215 du Ryzen (26f6e3b232ff, ahat 12.2301)",
-     "rejeu": "$VIDEO_LABO/casting/generations/rejeux/meneur-g215-g6001517.json",
-     "controle": {
-      "exacte": true,
-      "empreinte": "1d2c8069b57f",
-      "images": 4800
-     },
-     "sortie_route0_s": 65.18,
-     "mort_sur_route0": null,
-     "palier_a_80s": 5,
-     "s_a_30s_m": 3242
-    }
-   ],
-   "moments": [
-    {
-     "type": "depassement",
-     "t": 7.4,
-     "qui": [
-      "meneur-g208",
-      "meneur-g1"
-     ],
-     "ecart_m": 17.8,
-     "ecart_lat_m": 18.3,
-     "en_air": [],
-     "kmh": [
-      385,
-      388
-     ]
-    },
-    {
-     "type": "depassement",
-     "t": 7.4,
-     "qui": [
-      "meneur-g208",
-      "meneur-g10"
-     ],
-     "ecart_m": 17.8,
-     "ecart_lat_m": 18.3,
-     "en_air": [],
-     "kmh": [
-      385,
-      388
-     ]
-    },
-    {
-     "type": "depassement",
-     "t": 7.5,
-     "qui": [
-      "meneur-g208",
-      "meneur-g51"
-     ],
-     "ecart_m": 10.6,
-     "ecart_lat_m": 10,
-     "en_air": [],
-     "kmh": [
-      388,
-      388
-     ]
-    },
-    {
-     "type": "raccourci",
-     "t": 7.55,
-     "t1": 10.35,
-     "qui": [
-      "meneur-g1"
-     ],
-     "gain_m": 710,
-     "duree_s": 2.8
-    },
-    {
-     "type": "raccourci",
-     "t": 7.55,
-     "t1": 14.77,
-     "qui": [
-      "meneur-g10"
-     ],
-     "gain_m": 645,
-     "duree_s": 7.22
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.55,
-     "qui": [
-      "meneur-g1",
-      "meneur-g215"
-     ],
-     "ecart_m": 4.3
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.55,
-     "qui": [
-      "meneur-g1",
-      "meneur-g100"
-     ],
-     "ecart_m": 12.6
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.55,
-     "qui": [
-      "meneur-g1",
-      "meneur-g51"
-     ],
-     "ecart_m": 12
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.55,
-     "qui": [
-      "meneur-g1",
-      "meneur-g208"
-     ],
-     "ecart_m": 27.7
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.55,
-     "qui": [
-      "meneur-g10",
-      "meneur-g215"
-     ],
-     "ecart_m": 4.3
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.55,
-     "qui": [
-      "meneur-g10",
-      "meneur-g100"
-     ],
-     "ecart_m": 12.6
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.55,
-     "qui": [
-      "meneur-g10",
-      "meneur-g51"
-     ],
-     "ecart_m": 12
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.55,
-     "qui": [
-      "meneur-g10",
-      "meneur-g208"
-     ],
-     "ecart_m": 27.7
-    },
-    {
-     "type": "vol_groupe",
-     "t": 7.6,
-     "t1": 10.8,
-     "qui": [
-      "meneur-g1",
-      "meneur-g10",
-      "meneur-g51",
-      "meneur-g100",
-      "meneur-g208",
-      "meneur-g215"
-     ],
-     "n_max": 6,
-     "duree_s": 3.2
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g1",
-      "meneur-g215"
-     ],
-     "t": 7.6,
-     "t0": 7.6,
-     "ecart_m": 7.2,
-     "t1": 7.8
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g10",
-      "meneur-g215"
-     ],
-     "t": 7.6,
-     "t0": 7.6,
-     "ecart_m": 7.2,
-     "t1": 7.8
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.65,
-     "qui": [
-      "meneur-g215",
-      "meneur-g100"
-     ],
-     "ecart_m": 8.7
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.65,
-     "qui": [
-      "meneur-g215",
-      "meneur-g51"
-     ],
-     "ecart_m": 8.6
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.65,
-     "qui": [
-      "meneur-g215",
-      "meneur-g208"
-     ],
-     "ecart_m": 23.5
-    },
-    {
-     "type": "raccourci",
-     "t": 7.68,
-     "t1": 10.55,
-     "qui": [
-      "meneur-g100"
-     ],
-     "gain_m": 699,
-     "duree_s": 2.87
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.68,
-     "qui": [
-      "meneur-g100",
-      "meneur-g208"
-     ],
-     "ecart_m": 15.3
-    },
-    {
-     "type": "raccourci",
-     "t": 7.72,
-     "t1": 10.67,
-     "qui": [
-      "meneur-g51"
-     ],
-     "gain_m": 720,
-     "duree_s": 2.95
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 7.72,
-     "qui": [
-      "meneur-g51",
-      "meneur-g208"
-     ],
-     "ecart_m": 16.5
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g51",
-      "meneur-g215"
-     ],
-     "t": 7.8,
-     "t0": 7.8,
-     "ecart_m": 9.5,
-     "t1": 7.8
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g100",
-      "meneur-g215"
-     ],
-     "t": 7.8,
-     "t0": 7.8,
-     "ecart_m": 9.7,
-     "t1": 7.8
-    },
-    {
-     "type": "raccourci",
-     "t": 7.88,
-     "t1": 10.82,
-     "qui": [
-      "meneur-g208"
-     ],
-     "gain_m": 727,
-     "duree_s": 2.93
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g51",
-      "meneur-g100"
-     ],
-     "t": 8.1,
-     "t0": 8.1,
-     "ecart_m": 3.2,
-     "t1": 8.2
-    },
-    {
-     "type": "depassement",
-     "t": 8.3,
-     "qui": [
-      "meneur-g1",
-      "meneur-g51"
-     ],
-     "ecart_m": 9.8,
-     "ecart_lat_m": 9.8,
-     "en_air": [
-      0,
-      2
-     ],
-     "kmh": [
-      435,
-      410
-     ]
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g1",
-      "meneur-g215"
-     ],
-     "t": 8.4,
-     "t0": 8.2,
-     "ecart_m": 7.5,
-     "t1": 8.5
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g10",
-      "meneur-g215"
-     ],
-     "t": 8.4,
-     "t0": 8.2,
-     "ecart_m": 7.5,
-     "t1": 8.5
-    },
-    {
-     "type": "figure",
-     "t": 8.47,
-     "qui": [
-      "meneur-g1"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "figure",
-     "t": 8.47,
-     "qui": [
-      "meneur-g10"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "depassement_serre",
-     "t": 8.5,
-     "qui": [
-      "meneur-g215",
-      "meneur-g51"
-     ],
-     "ecart_m": 4,
-     "ecart_lat_m": 4.2,
-     "en_air": [
-      2,
-      5
-     ],
-     "kmh": [
-      433,
-      487
-     ]
-    },
-    {
-     "type": "depassement",
-     "t": 8.5,
-     "qui": [
-      "meneur-g215",
-      "meneur-g208"
-     ],
-     "ecart_m": 21.4,
-     "ecart_lat_m": 20.9,
-     "en_air": [
-      4,
-      5
-     ],
-     "kmh": [
-      467,
-      487
-     ]
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g51",
-      "meneur-g215"
-     ],
-     "t": 8.5,
-     "t0": 8,
-     "ecart_m": 4,
-     "t1": 8.6
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g10",
-      "meneur-g51"
-     ],
-     "t": 8.6,
-     "t0": 8.3,
-     "ecart_m": 7.8,
-     "t1": 8.9
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g1",
-      "meneur-g51"
-     ],
-     "t": 8.6,
-     "t0": 8.3,
-     "ecart_m": 7.8,
-     "t1": 9.2
-    },
-    {
-     "type": "figure",
-     "t": 8.77,
-     "qui": [
-      "meneur-g51"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "figure",
-     "t": 8.77,
-     "qui": [
-      "meneur-g100"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g51",
-      "meneur-g208"
-     ],
-     "t": 8.8,
-     "t0": 8.8,
-     "haut": 4,
-     "bas": 2,
-     "haut_m": 8.7,
-     "ecart_h_m": 11.8,
-     "t1": 8.8
-    },
-    {
-     "type": "figure",
-     "t": 8.97,
-     "qui": [
-      "meneur-g215"
-     ],
-     "nom": "salto"
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g1",
-      "meneur-g10"
-     ],
-     "t": 9,
-     "t0": 9,
-     "ecart_m": 2.8,
-     "t1": 9.1
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g1",
-      "meneur-g100"
-     ],
-     "t": 9,
-     "t0": 8.6,
-     "ecart_m": 5.9,
-     "t1": 9.1
-    },
-    {
-     "type": "depassement_serre",
-     "t": 9.1,
-     "qui": [
-      "meneur-g1",
-      "meneur-g100"
-     ],
-     "ecart_m": 6.6,
-     "ecart_lat_m": 5.7,
-     "en_air": [
-      0,
-      3
-     ],
-     "kmh": [
-      504,
-      405
-     ]
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g10",
-      "meneur-g100"
-     ],
-     "t": 9.1,
-     "t0": 8.6,
-     "ecart_m": 3,
-     "t1": 9.4
-    },
-    {
-     "type": "depassement_serre",
-     "t": 9.3,
-     "qui": [
-      "meneur-g10",
-      "meneur-g100"
-     ],
-     "ecart_m": 4.7,
-     "ecart_lat_m": 4.6,
-     "en_air": [
-      1,
-      3
-     ],
-     "kmh": [
-      531,
-      408
-     ]
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g1",
-      "meneur-g51"
-     ],
-     "t": 9.3,
-     "t0": 9.3,
-     "haut": 2,
-     "bas": 0,
-     "haut_m": 10.7,
-     "ecart_h_m": 7.3,
-     "t1": 9.4
-    },
-    {
-     "type": "depassement",
-     "t": 9.9,
-     "qui": [
-      "meneur-g10",
-      "meneur-g1"
-     ],
-     "ecart_m": 8.8,
-     "ecart_lat_m": 7.9,
-     "en_air": [
-      0,
-      1
-     ],
-     "kmh": [
-      598,
-      601
-     ]
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g1",
-      "meneur-g10"
-     ],
-     "t": 9.9,
-     "t0": 9.9,
-     "ecart_m": 8.8,
-     "t1": 9.9
-    },
-    {
-     "type": "croisement_air",
-     "qui": [
-      "meneur-g51",
-      "meneur-g100"
-     ],
-     "t": 10,
-     "t0": 10,
-     "ecart_m": 4,
-     "t1": 10
-    },
-    {
-     "type": "figure_payee",
-     "t": 10.35,
-     "qui": [
-      "meneur-g1"
-     ],
-     "n": 1
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g51",
-      "meneur-g100"
-     ],
-     "t": 10.4,
-     "t0": 10.4,
-     "haut": 2,
-     "bas": 3,
-     "haut_m": 9.4,
-     "ecart_h_m": 7.1,
-     "t1": 10.5
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g10",
-      "meneur-g208"
-     ],
-     "t": 10.5,
-     "t0": 10.5,
-     "haut": 4,
-     "bas": 1,
-     "haut_m": 51.5,
-     "ecart_h_m": 4,
-     "t1": 10.6
-    },
-    {
-     "type": "figure_payee",
-     "t": 10.55,
-     "qui": [
-      "meneur-g100"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 10.55,
-     "qui": [
-      "meneur-g215"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 10.67,
-     "qui": [
-      "meneur-g51"
-     ],
-     "n": 1
-    },
-    {
-     "type": "raccourci",
-     "t": 11.03,
-     "t1": 19.2,
-     "qui": [
-      "meneur-g100"
-     ],
-     "gain_m": 864,
-     "duree_s": 8.17
-    },
-    {
-     "type": "depassement_serre",
-     "t": 11.1,
-     "qui": [
-      "meneur-g1",
-      "meneur-g208"
-     ],
-     "ecart_m": 4.5,
-     "ecart_lat_m": 4.1,
-     "en_air": [],
-     "kmh": [
-      351,
-      240
-     ]
-    },
-    {
-     "type": "vol_groupe",
-     "t": 11.4,
-     "t1": 11.9,
-     "qui": [
-      "meneur-g10",
-      "meneur-g100"
-     ],
-     "n_max": 2,
-     "duree_s": 0.5
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g1",
-      "meneur-g215"
-     ],
-     "t": 11.7,
-     "t0": 11.6,
-     "haut": 5,
-     "bas": 0,
-     "haut_m": 95.4,
-     "ecart_h_m": 3.2,
-     "t1": 11.9
-    },
-    {
-     "type": "figure_payee",
-     "t": 14.77,
-     "qui": [
-      "meneur-g10"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 16,
-     "qui": [
-      "meneur-g10"
-     ],
-     "n": 1
-    },
-    {
-     "type": "raccourci",
-     "t": 16.55,
-     "t1": 21.68,
-     "qui": [
-      "meneur-g208"
-     ],
-     "gain_m": 845,
-     "duree_s": 5.13
-    },
-    {
-     "type": "raccourci",
-     "t": 17.37,
-     "t1": 20.12,
-     "qui": [
-      "meneur-g51"
-     ],
-     "gain_m": 835,
-     "duree_s": 2.75
-    },
-    {
-     "type": "vol_groupe",
-     "t": 17.4,
-     "t1": 20.1,
-     "qui": [
-      "meneur-g51",
-      "meneur-g100",
-      "meneur-g208"
-     ],
-     "n_max": 3,
-     "duree_s": 2.7
-    },
-    {
-     "type": "figure",
-     "t": 17.67,
-     "qui": [
-      "meneur-g208"
-     ],
-     "nom": "salto"
-    },
-    {
-     "type": "figure",
-     "t": 18.48,
-     "qui": [
-      "meneur-g51"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "depassement",
-     "t": 18.6,
-     "qui": [
-      "meneur-g51",
-      "meneur-g208"
-     ],
-     "ecart_m": 13.2,
-     "ecart_lat_m": 13.7,
-     "en_air": [
-      2,
-      4
-     ],
-     "kmh": [
-      445,
-      395
-     ]
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g100",
-      "meneur-g208"
-     ],
-     "t": 19,
-     "t0": 19,
-     "haut": 4,
-     "bas": 3,
-     "haut_m": 41.8,
-     "ecart_h_m": 4,
-     "t1": 19
-    },
-    {
-     "type": "figure_payee",
-     "t": 19.2,
-     "qui": [
-      "meneur-g100"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure",
-     "t": 19.42,
-     "qui": [
-      "meneur-g208"
-     ],
-     "nom": "salto"
-    },
-    {
-     "type": "figure_payee",
-     "t": 20.12,
-     "qui": [
-      "meneur-g51"
-     ],
-     "n": 1
-    },
-    {
-     "type": "vol_groupe",
-     "t": 20.6,
-     "t1": 21.6,
-     "qui": [
-      "meneur-g51",
-      "meneur-g208"
-     ],
-     "n_max": 2,
-     "duree_s": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 20.93,
-     "qui": [
-      "meneur-g1"
-     ],
-     "n": 1
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g100",
-      "meneur-g208"
-     ],
-     "t": 21.2,
-     "t0": 21.1,
-     "haut": 4,
-     "bas": 3,
-     "haut_m": 34.8,
-     "ecart_h_m": 6.9,
-     "t1": 21.3
-    },
-    {
-     "type": "figure_payee",
-     "t": 21.68,
-     "qui": [
-      "meneur-g208"
-     ],
-     "n": 1
-    },
-    {
-     "type": "raccourci",
-     "t": 23.27,
-     "t1": 28.18,
-     "qui": [
-      "meneur-g100"
-     ],
-     "gain_m": 190,
-     "duree_s": 4.92
-    },
-    {
-     "type": "raccourci",
-     "t": 23.62,
-     "t1": 28.92,
-     "qui": [
-      "meneur-g215"
-     ],
-     "gain_m": 929,
-     "duree_s": 5.3
-    },
-    {
-     "type": "raccourci",
-     "t": 23.77,
-     "t1": 25.97,
-     "qui": [
-      "meneur-g10"
-     ],
-     "gain_m": 825,
-     "duree_s": 2.2
-    },
-    {
-     "type": "raccourci",
-     "t": 23.83,
-     "t1": 28.4,
-     "qui": [
-      "meneur-g1"
-     ],
-     "gain_m": 558,
-     "duree_s": 4.57
-    },
-    {
-     "type": "figure",
-     "t": 24.78,
-     "qui": [
-      "meneur-g1"
-     ],
-     "nom": "salto"
-    },
-    {
-     "type": "figure",
-     "t": 25.68,
-     "qui": [
-      "meneur-g1"
-     ],
-     "nom": "salto"
-    },
-    {
-     "type": "figure",
-     "t": 26.13,
-     "qui": [
-      "meneur-g51"
-     ],
-     "nom": "tailwhip"
-    },
-    {
-     "type": "vol_groupe",
-     "t": 26.4,
-     "t1": 28.4,
-     "qui": [
-      "meneur-g1",
-      "meneur-g215"
-     ],
-     "n_max": 2,
-     "duree_s": 2
-    },
-    {
-     "type": "figure_payee",
-     "t": 27.93,
-     "qui": [
-      "meneur-g10"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 28.18,
-     "qui": [
-      "meneur-g100"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 28.4,
-     "qui": [
-      "meneur-g1"
-     ],
-     "n": 1
-    },
-    {
-     "type": "decol_ensemble",
-     "t": 28.65,
-     "qui": [
-      "meneur-g1",
-      "meneur-g215"
-     ],
-     "ecart_m": 4.7
-    },
-    {
-     "type": "figure_payee",
-     "t": 28.68,
-     "qui": [
-      "meneur-g51"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 28.92,
-     "qui": [
-      "meneur-g215"
-     ],
-     "n": 1
-    },
-    {
-     "type": "vol_groupe",
-     "t": 29.1,
-     "t1": 31.4,
-     "qui": [
-      "meneur-g1",
-      "meneur-g215"
-     ],
-     "n_max": 2,
-     "duree_s": 2.3
-    },
-    {
-     "type": "raccourci",
-     "t": 30.08,
-     "t1": 34.22,
-     "qui": [
-      "meneur-g10"
-     ],
-     "gain_m": 141,
-     "duree_s": 4.13
-    },
-    {
-     "type": "figure_payee",
-     "t": 34.87,
-     "qui": [
-      "meneur-g215"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure",
-     "t": 35.67,
-     "qui": [
-      "meneur-g1"
-     ],
-     "nom": "salto"
-    },
-    {
-     "type": "dessus",
-     "qui": [
-      "meneur-g1",
-      "meneur-g215"
-     ],
-     "t": 37.9,
-     "t0": 37.8,
-     "haut": 0,
-     "bas": 5,
-     "haut_m": 48.1,
-     "ecart_h_m": 7,
-     "t1": 38.1
-    },
-    {
-     "type": "figure_payee",
-     "t": 39.13,
-     "qui": [
-      "meneur-g1"
-     ],
-     "n": 1
-    },
-    {
-     "type": "figure_payee",
-     "t": 40.93,
-     "qui": [
-      "meneur-g100"
-     ],
-     "n": 1
-    },
-    {
-     "type": "mort",
-     "t": 46.23,
-     "qui": [
-      "meneur-g1"
-     ],
-     "cause": "vide"
-    },
-    {
-     "type": "figure_payee",
-     "t": 52.43,
-     "qui": [
-      "meneur-g208"
-     ],
-     "n": 1
-    }
-   ],
-   "note": {
-    "note": 349.5,
-    "fenetre6": {
-     "t0": 6,
-     "t1": 12,
-     "note": 232
-    },
-    "fenetre10": {
-     "t0": 7.5,
-     "t1": 17.5,
-     "note": 246
-    },
-    "fenetre20": {
-     "t0": 6.5,
-     "t1": 26.5,
-     "note": 300
-    },
-    "compacite": 2.04,
-    "presents_moyen": 4.66,
-    "duree_commune_s": 65.2,
-    "clones_s": 32.3,
-    "compte": {
-     "depassement": 7,
-     "raccourci": 13,
-     "decol_ensemble": 14,
-     "vol_groupe": 6,
-     "croisement_air": 15,
-     "figure": 12,
-     "depassement_serre": 4,
-     "dessus": 8,
-     "atterrissage": 29,
-     "figure_payee": 19,
-     "mort": 1
-    }
+  {
+   "id": "meneur-g10",
+   "generation": 10,
+   "qui": "meneur de la generation 10 du Ryzen (613314026a8c, ahat 7.5527)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/613314026a8c.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g10-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "940526101b32",
+    "images": 3036
    },
-   "lecture": "presque dans l ordre : generation 1 tombe dans le vide a 46,2 s ; sorties de la route 0 : g10 61,8 s, g51 56,3 s, g100 53,7 s, g208 52,5 s (le plus rapide) ; g215 65,2 s (ne prend pas le raccourci de 20 s)"
+   "sortie_route0_s": null,
+   "mort_route0": {
+    "t": 50.55,
+    "cause": "air",
+    "seconde_chance": false
+   }
+  },
+  {
+   "id": "meneur-g51",
+   "generation": 51,
+   "qui": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g51-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "41c935def163",
+    "images": 4500
+   },
+   "sortie_route0_s": 53.03,
+   "mort_route0": null
+  },
+  {
+   "id": "meneur-g100",
+   "generation": 100,
+   "qui": "meneur de la generation 100 du Ryzen (7d19ef0fa586, ahat 9.2424)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/7d19ef0fa586.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g100-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "68ab620491ac",
+    "images": 4500
+   },
+   "sortie_route0_s": 60.82,
+   "mort_route0": null
+  },
+  {
+   "id": "meneur-g215",
+   "generation": 215,
+   "qui": "meneur de la generation 215 du Ryzen (26f6e3b232ff, ahat 12.2301)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/26f6e3b232ff.js",
+   "main": "humaine",
+   "regime_du_rejeu": "max",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/meneur-g215-g6000481.json",
+   "controle": {
+    "exacte": true,
+    "empreinte": "23d1ce6c2540",
+    "images": 4500
+   },
+   "sortie_route0_s": 56.25,
+   "mort_route0": null
   }
- }
+ ],
+ "moments": [
+  {
+   "type": "depassement_serre",
+   "t": 7.4,
+   "qui": [
+    3,
+    0
+   ],
+   "ecart_m": 3.2,
+   "ecart_lat_m": 2.9,
+   "en_air": [],
+   "kmh": [
+    347,
+    351
+   ]
+  },
+  {
+   "type": "depassement_serre",
+   "t": 7.4,
+   "qui": [
+    3,
+    1
+   ],
+   "ecart_m": 3.2,
+   "ecart_lat_m": 2.9,
+   "en_air": [],
+   "kmh": [
+    347,
+    351
+   ]
+  },
+  {
+   "type": "depassement",
+   "t": 11.7,
+   "qui": [
+    0,
+    3
+   ],
+   "ecart_m": 13.7,
+   "ecart_lat_m": 13.5,
+   "en_air": [],
+   "kmh": [
+    384,
+    368
+   ]
+  },
+  {
+   "type": "depassement",
+   "t": 11.7,
+   "qui": [
+    1,
+    3
+   ],
+   "ecart_m": 13.7,
+   "ecart_lat_m": 13.5,
+   "en_air": [],
+   "kmh": [
+    384,
+    368
+   ]
+  },
+  {
+   "type": "vol_groupe",
+   "t": 13.6,
+   "t1": 15.9,
+   "qui": [
+    0,
+    1
+   ],
+   "n_max": 2,
+   "duree_s": 2.3
+  },
+  {
+   "type": "raccourci",
+   "t": 14.63,
+   "t1": 17.08,
+   "qui": [
+    2
+   ],
+   "gain_m": 1248,
+   "duree_s": 2.45
+  },
+  {
+   "type": "raccourci",
+   "t": 15.4,
+   "t1": 20.93,
+   "qui": [
+    3
+   ],
+   "gain_m": 1109,
+   "duree_s": 5.53
+  },
+  {
+   "type": "vol_groupe",
+   "t": 15.6,
+   "t1": 17,
+   "qui": [
+    2,
+    3,
+    4
+   ],
+   "n_max": 3,
+   "duree_s": 1.4
+  },
+  {
+   "type": "figure_payee",
+   "t": 15.93,
+   "qui": [
+    0
+   ],
+   "n": 1
+  },
+  {
+   "type": "figure_payee",
+   "t": 15.93,
+   "qui": [
+    1
+   ],
+   "n": 1
+  },
+  {
+   "type": "raccourci",
+   "t": 15.95,
+   "t1": 18.67,
+   "qui": [
+    4
+   ],
+   "gain_m": 1276,
+   "duree_s": 2.72
+  },
+  {
+   "type": "raccourci",
+   "t": 16.53,
+   "t1": 18.63,
+   "qui": [
+    1
+   ],
+   "gain_m": 1302,
+   "duree_s": 2.1
+  },
+  {
+   "type": "vol_groupe",
+   "t": 16.6,
+   "t1": 18.1,
+   "qui": [
+    0,
+    1
+   ],
+   "n_max": 2,
+   "duree_s": 1.5
+  },
+  {
+   "type": "figure",
+   "t": 17.08,
+   "qui": [
+    4
+   ],
+   "nom": "salto"
+  },
+  {
+   "type": "croisement_air",
+   "qui": [
+    0,
+    1
+   ],
+   "t": 17.2,
+   "t0": 17.2,
+   "ecart_m": 2.9,
+   "t1": 17.4
+  },
+  {
+   "type": "figure_payee",
+   "t": 18.12,
+   "qui": [
+    0
+   ],
+   "n": 1
+  },
+  {
+   "type": "figure_payee",
+   "t": 18.67,
+   "qui": [
+    4
+   ],
+   "n": 1
+  },
+  {
+   "type": "depassement",
+   "t": 20.1,
+   "qui": [
+    2,
+    1
+   ],
+   "ecart_m": 10.6,
+   "ecart_lat_m": 10.1,
+   "en_air": [],
+   "kmh": [
+    156,
+    315
+   ]
+  },
+  {
+   "type": "figure_payee",
+   "t": 20.93,
+   "qui": [
+    3
+   ],
+   "n": 1
+  },
+  {
+   "type": "mort",
+   "t": 21.73,
+   "qui": [
+    0
+   ],
+   "cause": "tour"
+  },
+  {
+   "type": "figure_payee",
+   "t": 25.1,
+   "qui": [
+    3
+   ],
+   "n": 1
+  },
+  {
+   "type": "depassement_serre",
+   "t": 25.3,
+   "qui": [
+    1,
+    2
+   ],
+   "ecart_m": 6.4,
+   "ecart_lat_m": 5.9,
+   "en_air": [],
+   "kmh": [
+    431,
+    332
+   ]
+  },
+  {
+   "type": "figure_payee",
+   "t": 29.07,
+   "qui": [
+    3
+   ],
+   "n": 1
+  },
+  {
+   "type": "raccourci",
+   "t": 46.37,
+   "t1": 48.75,
+   "qui": [
+    2
+   ],
+   "gain_m": 1103,
+   "duree_s": 2.38
+  },
+  {
+   "type": "vol_groupe",
+   "t": 47,
+   "t1": 50,
+   "qui": [
+    1,
+    4
+   ],
+   "n_max": 2,
+   "duree_s": 3
+  },
+  {
+   "type": "raccourci",
+   "t": 47.03,
+   "t1": 49.98,
+   "qui": [
+    4
+   ],
+   "gain_m": 1134,
+   "duree_s": 2.95
+  },
+  {
+   "type": "figure",
+   "t": 48.18,
+   "qui": [
+    4
+   ],
+   "nom": "tailwhip"
+  },
+  {
+   "type": "dessus",
+   "qui": [
+    1,
+    4
+   ],
+   "t": 48.2,
+   "t0": 48.2,
+   "haut": 4,
+   "bas": 1,
+   "haut_m": 12,
+   "ecart_h_m": 8.1,
+   "t1": 48.2
+  },
+  {
+   "type": "figure_payee",
+   "t": 49.98,
+   "qui": [
+    4
+   ],
+   "n": 1
+  },
+  {
+   "type": "mort",
+   "t": 50.55,
+   "qui": [
+    1
+   ],
+   "cause": "air"
+  },
+  {
+   "type": "raccourci",
+   "t": 54.63,
+   "t1": 57.33,
+   "qui": [
+    3
+   ],
+   "gain_m": 1139,
+   "duree_s": 2.7
+  }
+ ],
+ "note": {
+  "note": 95,
+  "fenetre6": {
+   "t0": 13,
+   "t1": 19,
+   "note": 46
+  },
+  "fenetre10": {
+   "t0": 11.5,
+   "t1": 21.5,
+   "note": 56
+  },
+  "fenetre20": {
+   "t0": 5.5,
+   "t1": 25.5,
+   "note": 68.5
+  },
+  "compacite": 2.02,
+  "presents_moyen": 3.43,
+  "duree_commune_s": 60.9,
+  "clones_s": 26.7,
+  "compte": {
+   "depassement_serre": 3,
+   "depassement": 3,
+   "atterrissage": 14,
+   "vol_groupe": 4,
+   "raccourci": 7,
+   "figure_payee": 8,
+   "figure": 2,
+   "croisement_air": 1,
+   "mort": 2,
+   "dessus": 1
+  }
+ },
+ "autres_graines": [
+  {
+   "graine": 6000481,
+   "carte": "crypto",
+   "meteo": "soir",
+   "tau": 0.6,
+   "note": 10.56,
+   "resume": "g1:mort 21.73 g10:mort 50.55 g51:sort 53.03 g100:sort 60.82 g215:sort 56.25"
+  },
+  {
+   "graine": 6001628,
+   "carte": "jade",
+   "meteo": "nuit",
+   "tau": 0.4,
+   "note": 7,
+   "resume": "g1:mort 34.37 g10:roule 8033 m g51:roule 8498 m g100:roule 8595 m g215:roule 7672 m"
+  },
+  {
+   "graine": 6001517,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "tau": 0.4,
+   "note": 6.78,
+   "resume": "g1:sort 65.82 g10:sort 61.82 g51:sort 61.73 g100:sort 51.93 g215:sort 65.03"
+  },
+  {
+   "graine": 6001147,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "tau": 0.2,
+   "note": 6.15,
+   "resume": "g1:sort 60.17 g10:mort 34.4 g51:sort 54.4 g100:sort 55.22 g215:sort 55.73"
+  },
+  {
+   "graine": 6001295,
+   "carte": "nuages",
+   "meteo": "soir",
+   "tau": 0.4,
+   "note": 5.81,
+   "resume": "g1:sort 57.33 g10:sort 48.37 g51:sort 55.53 g100:sort 48.27 g215:sort 50.32"
+  },
+  {
+   "graine": 6000925,
+   "carte": "jade",
+   "meteo": "pluie",
+   "tau": 0,
+   "note": 3,
+   "resume": "g1:roule 8215 m g10:mort 37.77 g51:roule 8424 m g100:roule 8392 m g215:roule 7954 m"
+  },
+  {
+   "graine": 6000333,
+   "carte": "canyon",
+   "meteo": "soir",
+   "tau": 0.4,
+   "note": 2,
+   "resume": "g1:mort 39.53 g10:mort 49.93 g51:roule 7780 m g100:mort 24.92 g215:roule 9123 m"
+  },
+  {
+   "graine": 6000888,
+   "carte": "nuages",
+   "meteo": "midi",
+   "tau": -0.2,
+   "note": 1,
+   "resume": "g1:sort 46.78 g10:sort 63.42 g51:sort 67.05 g100:sort 53.75 g215:sort 54.63"
+  },
+  {
+   "graine": 6000074,
+   "carte": "jade",
+   "meteo": "soir",
+   "tau": -0.2,
+   "note": 1,
+   "resume": "g1:roule 8273 m g10:mort 39.67 g51:roule 8010 m g100:roule 7928 m g215:roule 7995 m"
+  },
+  {
+   "graine": 6000037,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "tau": -0.6,
+   "note": -3.89,
+   "resume": "g1:sort 54.28 g10:sort 60.02 g51:sort 64.83 g100:roule 5289 m g215:sort 64.52"
+  },
+  {
+   "graine": 6000296,
+   "carte": "grotte",
+   "meteo": "nuit",
+   "tau": -0.2,
+   "note": -4,
+   "resume": "g1:roule 8644 m g10:mort 64.75 g51:roule 7330 m g100:mort 37.5 g215:roule 7976 m"
+  },
+  {
+   "graine": 6000740,
+   "carte": "nuages",
+   "meteo": "nuit",
+   "tau": -0.2,
+   "note": -6.58,
+   "resume": "g1:sort 52.97 g10:sort 55.05 g51:sort 53.42 g100:mort 12.47 g215:sort 53.32"
+  }
+ ],
+ "classement": "classement sur la route 0 (mort < sortie ; mort tardive devant ; sortie precoce devant) compare a l ordre des generations (tau de Kendall) ; note = 10 tau + 3 si un des deux plus anciens meurt sur la route 0 - 5 si un des deux plus recents y meurt + ecart des sorties / 5 (15 s au plus) ; choix du casting",
+ "regime_verifie": "5/5"
 }
