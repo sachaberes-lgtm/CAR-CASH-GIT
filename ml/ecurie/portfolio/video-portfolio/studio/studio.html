@@ -357,16 +357,21 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
     const res={regle:'images du film dans la partie utile '+JSON.stringify(U)+' ; echec au-dela de '+MX+' images d\'affilee (taille, occultation, ecran), des '+MXC+' image(s) pour la camera dans le decor ; exige : '+[...exige].join(', '),
       taille:TA,max:MX,maxCamera:MXC,utile:U,exige:[...exige],voitures:[],paires:[],camera:null,echec:false};
     const s9=x=>+(x/(plan.ips||60)).toFixed(2);
-    RECS.forEach((r,k)=>{if(!montre[k])return;const pl=i=>((plan.plans||[])[CAMQ[i]]||{}).cible;const sujet=i=>pl(i)===r.rejeu;
-      const vu=i=>L[i].voit[k][1]===1&&L[i].voit[k][2]===0;
+    /* (6/12, meute v3) par plan de camera : « montrees »: [rejeux] = les caisses que le plan montre (les autres sont des figurants : ni taille,
+       ni occultation, ni recouvrement ; un trainard qui sort du cadre ne fait pas echouer) ; « sujets »: [rejeux] = tenues a la taille du sujet
+       en plus de la cible. Les plans dans l'ordre de cameras.js (tries par « de »), comme les indices de CAMQ. */
+    const PLS=(plan.plans||[]).slice().sort((x,y)=>x.de-y.de),plq=i=>PLS[CAMQ[i]]||{};
+    const compte=(i,k)=>{const M=plq(i).montrees;return !Array.isArray(M)||M.indexOf(RECS[k].rejeu)>=0;};
+    RECS.forEach((r,k)=>{if(!montre[k])return;const sujet=i=>plq(i).cible===r.rejeu||(Array.isArray(plq(i).sujets)&&plq(i).sujets.indexOf(r.rejeu)>=0);
+      const vu=i=>compte(i,k)&&L[i].voit[k][1]===1&&L[i].voit[k][2]===0;
       const W9=[];for(let i=0;i<n;i++)if(dans(i)&&vu(i))W9.push(L[i].voit[k][0]);W9.sort((a,b)=>a-b);
-      const petit=suites(i=>vu(i)&&L[i].voit[k][0]<(sujet(i)?TA.sujet:TA.autres)),cache=suites(i=>L[i].voit[k][1]===1&&L[i].voit[k][2]===1);
+      const petit=suites(i=>vu(i)&&L[i].voit[k][0]<(sujet(i)?TA.sujet:TA.autres)),cache=suites(i=>compte(i,k)&&L[i].voit[k][1]===1&&L[i].voit[k][2]===1);
       const pire=X=>X.reduce((m,x)=>x[1]-x[0]+1>m[1]-m[0]+1?x:m,[0,-1]);const p1=pire(petit),p2=pire(cache);
       res.voitures.push({rejeu:r.rejeu,imagesVues:W9.length,largeur:W9.length?{min:W9[0],mediane:W9[W9.length>>1],max:W9[W9.length-1]}:null,
         tropPetite:p1[1]>=p1[0]?{images:p1[1]-p1[0]+1,de_s:s9(p1[0]),a_s:s9(p1[1]),echec:p1[1]-p1[0]+1>MX}:null,
         cachee:p2[1]>=p2[0]?{images:p2[1]-p2[0]+1,de_s:s9(p2[0]),a_s:s9(p2[1]),echec:p2[1]-p2[0]+1>MX}:null});});
     for(let a=0;a<RECS.length;a++)for(let z=a+1;z<RECS.length;z++){if(!montre[a]||!montre[z])continue;
-      const fond=i=>{const A=IMG[i].ecran[a],Z=IMG[i].ecran[z],wa=L[i].voit[a],wz=L[i].voit[z];if(!(wa[1]&&wz[1]&&!wa[2]&&!wz[2]))return false;
+      const fond=i=>{if(!compte(i,a)||!compte(i,z))return false;const A=IMG[i].ecran[a],Z=IMG[i].ecran[z],wa=L[i].voit[a],wz=L[i].voit[z];if(!(wa[1]&&wz[1]&&!wa[2]&&!wz[2]))return false;
         return Math.hypot(A[2]-Z[2],A[3]-Z[3])<Math.max(wa[0],wz[0])/2;};
       const S9=suites(fond);if(!S9.length)continue;const p=S9.reduce((m,x)=>x[1]-x[0]>m[1]-m[0]?x:m);
       res.paires.push({paire:RECS[a].rejeu+' / '+RECS[z].rejeu,images:p[1]-p[0]+1,de_s:s9(p[0]),a_s:s9(p[1]),echec:p[1]-p[0]+1>MX});}

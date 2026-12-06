@@ -168,7 +168,9 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   écran (deux caisses montrées dont les centres à l'écran sont plus proches que la moitié de la plus large), chacune en échec au-delà de
   6 images d'affilée ; caméra dans le décor en échec dès 1 image.
   `"cadre": {"taille": {"sujet": 120, "autres": 60}, "max": 6, "maxCamera": 1, "exige": ["taille", "occultation", "ecran", "camera"]}`
-  dans le plan choisit ce qui fait échouer. **Sans `cadre`, tout est mesuré, seule la caméra dans le décor fait échouer.** Le film reste,
+  dans le plan choisit ce qui fait échouer. Par plan de caméra (6/12, meute v3) : `"montrees": [rejeux]` = les caisses que ce plan montre ;
+  les autres y sont des figurants, comptés ni pour la taille, ni pour l'occultation, ni pour le recouvrement : un traînard qui sort du cadre ne fait
+  pas échouer. `"sujets": [rejeux]` = tenues à la taille du sujet en plus de la `cible`, par exemple pour une cible `barycentre`. **Sans `cadre`, tout est mesuré, seule la caméra dans le décor fait échouer.** Le film reste,
   `tourner.js` sort en 1 et le dit (« CADRE (…) → PLAN EN ECHEC »).
 - **Les rejeux utilisés (6/12, chef ; piège trouvé par ch3)** : trois fichiers différents s'appellent `expert-g6000481.json`
   (`studio/labo` = la course en ALLÉGÉ, `casting/max` = la scène de 70 s en max, `casting/max-expert` = la course entière en max).
