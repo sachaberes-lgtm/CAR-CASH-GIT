@@ -34,7 +34,7 @@ Session `ch1`, branche `claude/video-ch1-accroche-7186f8` (partie de `video-port
 |---|---|---|---|
 | 6001147 (meute de niveaux, max) | **6,8 – 8,6** (accordée par le chef, 6/12) | M1 · le drone plonge | toutes sauf champion-ryzen |
 | 6001147 | 19,0 – 21,75 (proposée) | M2 + M2b · les deux dépassements sur meneur-g51 (20,2 et 21,6 s) | les 7 |
-| 6000740 (meute du studio, max) | 7,45 – 8,593 (proposée) | M3 · le plongeon | m1, m3–m8 |
+| 6000740 (meute du studio, max) | 7,67 – 8,593 (proposée) | M3 · le plongeon | m1, m3–m8 |
 | 6000740 | 8,593 – 12,40 (accordée) | T1 · T2 (gel à 9,40) · T3 · L | m1–m8 |
 
 Pourquoi ces bornes : avant 6,8 s (6001147) et avant 7,45 s (6000740) les bots partent du même point avec la même caisse et se traversent

@@ -1,6 +1,6 @@
 {
  "nom": "ch1-m3",
- "note": "Chapitre 1, plan M3 (images 879-961) : le plongeon, la meute du studio (6000740) en vol vers la boucle d'en bas, course 7,45 -> 8,593 s (x0,83 : le ralenti commence ici et continue dans T1, qui reprend à 8,593). v3 (6/12 6 h) : avant 7,45 s la meute se traverse ; m2 retiré du plan (toutes les traversées de 7,45 à 8,59 s le concernent : traversees.js). Caméra fixe 30 m devant et 3 m sous m6, qui les regarde passer.",
+ "note": "Chapitre 1, plan M3 (images 879-961) : le plongeon, la meute du studio (6000740) en vol vers la boucle d'en bas, course 7,67 -> 8,593 s (x0,67 : le ralenti commence ici et continue dans T1, qui reprend à 8,593). v3 (6/12 6 h) : avant 7,67 s la meute se traverse (m3/m6 jusqu'à 7,60, m1/m3 7,60-7,66 : camera.json) ; m2 retiré du plan (toutes les traversées de 7,45 à 8,59 s le concernent : traversees.js). Caméra fixe 30 m devant et 3 m sous m6, qui les regarde passer. v3b : caméra fixe 45 m devant (au lieu de 30) et champ 48 : les voitures restent plus longtemps dans le cadre.",
  "duree": 2.05,
  "ips": 60,
  "sortie": {
@@ -83,11 +83,11 @@
  "temps": [
   {
    "a": 0,
-   "course": 6.898996
+   "course": 7.22502
   },
   {
    "a": 0.666667,
-   "course": 7.45
+   "course": 7.67
   },
   {
    "a": 2.05,
@@ -102,11 +102,11 @@
    "cible": "m6-g6000740",
    "pris": 0.6,
    "decalage": [
-    8,
-    -3,
-    30
+    10,
+    -4,
+    45
    ],
-   "fov": 42,
+   "fov": 48,
    "note": "elan (saute au montage)"
   },
   {
@@ -116,11 +116,11 @@
    "cible": "m6-g6000740",
    "pris": 0.6,
    "decalage": [
-    8,
-    -3,
-    30
+    10,
+    -4,
+    45
    ],
-   "fov": 42
+   "fov": 48
   }
  ],
  "elan": {
