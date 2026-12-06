@@ -13,7 +13,8 @@
      travelling au ras de la route, sur le cote, a la vitesse de la voiture (cote, hauteur, avance [a0,a1])
      orbite     autour de la voiture ou du centre du groupe (rayon, hauteur, angle [a0,a1] en degres, tours)
      embarquee  posee sur la caisse (decalage dans le repere de la voiture, vise devant)
-     fixe       un point fixe du monde (pris par rapport a la voiture a un instant du plan), qui la regarde passer
+     fixe       un point fixe du monde (pris par rapport a la voiture a un instant du plan), qui la regarde passer ; « visee »: "figee"
+                (+ « viseDecalage ») ou « vise »: [x,y,z] : le cadre verrouille, sans panoramique (6/12, ch5)
      montee     de la poursuite vers le ciel, droit au-dessus du groupe, jusqu'a voir toute la route (h1)
    La cible : « cible »: <rejeu> ou « groupe » (le centre des voitures visibles) ou « barycentre » (la moyenne de toutes, lissee : studio.html) ; « vise »: decalage du point vise (m, vers l'avant). */
 (function(racine){
@@ -117,7 +118,13 @@ const CAMS={
     return {pos:pos,vis:V.add(pos,V.add(V.mul(R.avant,30),V.mul(R.haut,pl.viseHaut!=null?pl.viseHaut:-1.5))),haut:R.haut,fov:val(pl.fov||70,u),dur:true};},
   fixe(C,pl){/* le point fixe : pris une fois, a l'instant « pris » (0..1 du plan, 0,5 par defaut), par rapport a la cible a cet instant */
     if(!pl.__point){const R0=C.repA(pl.cible,pl.pris!=null?pl.pris:0.5),av=R0.avant,up=[0,1,0],dr=V.norm(V.cross(av,up)),o=pl.decalage||[8,1.2,0];
-      pl.__point=V.add(V.add(V.add(R0.p,V.mul(dr,o[0])),V.mul(up,o[1])),V.mul(av,o[2]));}
+      pl.__point=V.add(V.add(V.add(R0.p,V.mul(dr,o[0])),V.mul(up,o[1])),V.mul(av,o[2]));
+      /* (6/12 10 h 20, ch5 : « cadre verrouille, sans panoramique ») la visee figee : « vise »: [x, y, z] absolu dans le monde, ou
+         « visee »: "figee" = le point vise pris UNE fois, au meme instant « pris », la cible + « viseDecalage » [cote, haut, avant] dans le
+         meme repere que « decalage » ([0, 0.6, 0] par defaut). Sans l'un ni l'autre : la visee suit la voiture, comme avant. */
+      if(Array.isArray(pl.vise)&&pl.vise.length===3)pl.__vise=pl.vise.map(Number);
+      else if(pl.visee==='figee'){const q=pl.viseDecalage||[0,0.6,0];pl.__vise=V.add(V.add(V.add(R0.p,V.mul(dr,q[0])),V.mul(up,q[1])),V.mul(av,q[2]));}}
+    if(pl.__vise)return {pos:pl.__point,vis:pl.__vise,fov:val(pl.fov||35,C.u)};
     const R=C.rep(pl.cible);return {pos:pl.__point,vis:V.add(R.p,[0,0.6,0]),fov:val(pl.fov||35,C.u)};},
   montee(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible,true),up=[0,1,0],u=C.u,k=ease5(u);
     /* hauteur : [h0, h1] = la montee classique (lente puis rapide) ; ou un reglage anime ({cles}, [k0..kn]) suivi tel quel (ch4 : monter puis
