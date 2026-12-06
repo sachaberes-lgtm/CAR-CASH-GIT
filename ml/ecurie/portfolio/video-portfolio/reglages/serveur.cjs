@@ -5,6 +5,7 @@
      /<fichier>       un fichier du dossier de la page (premier argument)
    et reçoit les fichiers fabriqués par la page, EN FLUX (rien ne s'accumule dans la mémoire du navigateur) :
      POST /sauver?nom=<sous/dossier/fichier.ext>[&pos=<octet>]   écrit le corps à la position donnée (fichier créé au besoin)
+     Sans « pos », le corps est le fichier ENTIER : l'ancien est remplacé (sinon un fichier plus court gardait la queue de l'ancien, 6/12).
    Les écritures ne vont QUE dans le dossier de sortie (deuxième argument), jamais ailleurs, et seulement en .mp4 .wav .json .png .jpg .txt .cube.
    Requêtes Range (lecture de films par tranches). S'arrête seul après 6 heures, ou quand son parent meurt.
    usage : node serveur.cjs <dossier-de-la-page> <dossier-de-sortie> [--port N] */
@@ -96,7 +97,7 @@ http.createServer((q, r) => {
         try {
           const b = Buffer.concat(morceaux);
           const fd = fs.openSync(f, fs.existsSync(f) ? 'r+' : 'w');
-          if (u.searchParams.get('neuf') === '1') fs.ftruncateSync(fd, 0);
+          if (u.searchParams.get('neuf') === '1' || !u.searchParams.has('pos')) fs.ftruncateSync(fd, 0);
           fs.writeSync(fd, b, 0, b.length, pos); fs.closeSync(fd);
           r.writeHead(200, { 'Content-Type': 'text/plain' }); r.end('ok ' + b.length);
         } catch (e) { r.writeHead(500); r.end('echec ' + e.message); }

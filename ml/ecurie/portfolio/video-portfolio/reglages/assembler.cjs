@@ -34,7 +34,7 @@ function empreintes(f, decoder) {
 
 (function () {
   /* 1. vérifier */
-  const bilans = CH.map(f => verifier(f));
+  const bilans = CH.map(f => verifier(f, { sansSon: true }));  /* le son des chapitres n'est pas pris : seulement leur WAV */
   bilans.forEach(b => dire((b.ok ? 'conforme  ' : 'REFUSÉ    ') + path.basename(b.fichier) + ' : ' + (b.images || '?') + ' images' + (b.ok ? '' : ' — ' + b.erreurs.join(' ; '))));
   if (bilans.some(b => !b.ok)) { dire('ECHEC : un chapitre ne respecte pas les réglages ; rien n\'est assemblé'); process.exit(1); }
   if (new Set(bilans.map(b => b.avcC)).size !== 1) { dire('ECHEC : descriptions de flux différentes'); process.exit(1); }
@@ -58,7 +58,7 @@ function empreintes(f, decoder) {
     '-video_track_timescale', '60000', '-movflags', '+faststart', SORTIE);
   fs.rmSync(video, { force: true }); fs.rmSync(liste, { force: true });
   const fin = verifier(SORTIE, { images: total, sansWav: true });
-  dire('assemblé : ' + path.basename(SORTIE) + ', ' + fin.images + ' images (' + (total / 60).toFixed(3) + ' s), ' + (fs.statSync(SORTIE).size / 1e6).toFixed(1) + ' Mo, ' + (fin.ok ? 'conforme' : 'NON CONFORME : ' + fin.erreurs.join(' ; ')));
+  dire('assemblé : ' + path.basename(SORTIE) + ', ' + fin.images + ' images (' + (total / 60).toFixed(3) + ' s), ' + (fs.statSync(SORTIE).size / 1e6).toFixed(1) + ' Mo' + (fin.son ? ', son encodé ' + fin.son.integre + ' LUFS, crête vraie ' + fin.son.creteVraie + ' dBTP' : '') + ', ' + (fin.ok ? 'conforme' : 'NON CONFORME : ' + fin.erreurs.join(' ; ')));
   /* 5. la preuve */
   if (A.includes('--preuve')) {
     const P = { images: { attendu: total, obtenu: fin.images } };
