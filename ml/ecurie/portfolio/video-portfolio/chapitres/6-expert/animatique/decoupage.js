@@ -15,7 +15,8 @@ const D={
   mortVoulue:600,                                                /* la course est prise en route pour que la vraie mort tombe ici */
   apresMort:{fige:2,gris:20,attente:45,fermeture:40},           /* images apres la mort de la main humaine */
   moyenne:[690,830],silence1:[830,860],
-  vieHumaine:30,vieRobot:144,                                    /* s : PASSATION.md § 2 */
+  /* les moyennes de l'epreuve (grotte au palier 30), des deux champions reels : donnees-xeon/RESUME.md, « Les chiffres » (lu sur le Xeon le 6/12 a 2 h 44) */
+  vieHumaine:30.9,vieRobot:142.0,heuresCalcul:302,
   /* partie 2 : l'expert, en temps d'hypervitesse */
   plans:[
     {de:0, a:4, nom:'L\'EXPERT LANCE',            cam:'poursuite basse',                 type:'lance'},
@@ -45,11 +46,12 @@ const D={
   echelleVient:[2520,2580],barreaux:[2580,2700],expertAllume:[2700,2760],balayage:[2760,2880],fin:[2880,3000],
   texteNiveaux:2620,texteRien:2800,
   /* le pilote filme (verdict v2b) : 'secours' (celui de ch1, cette nuit) ou 'champion' (d1760aa670de, s'il arrive) ; ?pilote=champion pour voir l'autre */
-  pilote:'secours',
+  pilote:'champion',                                             /* 6/12, 4 h 25 : le vrai expert est arrive (chef) */
   nomTitre:{secours:'MAIN DE ROBOT',champion:'L\'EXPERT'},
   /* les chiffres de la partie 2 viennent UNIQUEMENT du rejeu filme ; null = pas encore lu (l'animatique montre des tirets) */
   chiffres:{
-    champion:{chrono:699.6,figures:33,raccourcis:18,source:'video-neurones/LISEZ-MOI.md, l\'expert a main de robot (a reverifier dans son rejeu)'},
+    champion:null,      /* le film est en regime MAX : les chiffres du rejeu en max du casting (CASTING-expert-max-PRET), pas encore lus */
+    championAllege:{chrono:699.6,figures:33,raccourcis:18,source:'donnees-xeon/RESUME.md : la course du 5/12 en regime allege ; a n\'afficher QUE sur un film de cette course'},
     secours:null
   }
 };

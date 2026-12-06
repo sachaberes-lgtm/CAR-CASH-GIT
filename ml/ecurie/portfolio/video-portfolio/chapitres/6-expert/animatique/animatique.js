@@ -188,11 +188,11 @@ function partie1(c,f){
   if(f>=D.moyenne[0]){const a=eOut(t01(f,D.moyenne[0],D.moyenne[0]+16))*(1-t01(f,D.silence1[0],D.silence1[0]+8));
     c.fillStyle=rgba(C.fond,.55*a);c.fillRect(0,H-300,W,300);
     texte(c,'EN MOYENNE, DANS LA GROTTE AU PALIER 30 :',W/2,H-210,24,rgba(C.blanc,.85),{align:'center',glow:false,alpha:a});
-    const y=H-130,px=48,s1='30 s',s2='2 min 24',lf=px*2.2,wl=largeur(c,s1,px)+lf+largeur(c,s2,px),x0=W/2-wl/2;
+    const y=H-130,px=48,s1=String(D.vieHumaine).replace('.',',')+' s',s2=Math.floor(D.vieRobot/60)+' min '+String(Math.round(D.vieRobot%60)).padStart(2,'0'),lf=px*2.2,wl=largeur(c,s1,px)+lf+largeur(c,s2,px),x0=W/2-wl/2;
     texte(c,s1,x0,y,px,C.cyan,{alpha:a,coeur:C.blanc});
     c.save();c.globalAlpha=a;c.fillStyle=C.blanc;const ax=x0+largeur(c,s1,px)+px*.5,ay=y-px/2;c.fillRect(ax,ay-3,lf-px*1.3,6);c.beginPath();c.moveTo(ax+lf-px*.9,ay);c.lineTo(ax+lf-px*1.4,ay-16);c.lineTo(ax+lf-px*1.4,ay+16);c.fill();c.restore();
     texte(c,s2,x0+largeur(c,s1,px)+lf,y,px,C.or,{alpha:a,coeur:C.blanc});
-    if(f>=D.moyenne[0]+50)texte(c,'291 h DE CALCUL',W/2,H-60,24,C.violet,{align:'center',alpha:a*eOut(t01(f,D.moyenne[0]+50,D.moyenne[0]+66)),coeur:C.blanc});}
+    if(f>=D.moyenne[0]+50)texte(c,D.heuresCalcul+' h DE CALCUL',W/2,H-60,24,C.violet,{align:'center',alpha:a*eOut(t01(f,D.moyenne[0]+50,D.moyenne[0]+66)),coeur:C.blanc});}
   /* la demi-seconde de silence : la camera plonge vers l'avant */
   if(f>=D.silence1[0]){const z=eIn(t01(f,D.silence1[0],D.silence1[1]));c.save();c.globalAlpha=.6*z;c.drawImage(c.canvas,-W*z*.2,-H*z*.2,W*(1+z*.4),H*(1+z*.4));c.restore();c.fillStyle=rgba(C.fond,.5*z);c.fillRect(0,0,W,H);}
 }

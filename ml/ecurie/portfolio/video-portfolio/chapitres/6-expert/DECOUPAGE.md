@@ -26,6 +26,11 @@ de `ch1`, `6 · L'EXPERT` si le champion `d1760aa670de` arrive (`decoupage.js` :
 (3) les chiffres de la partie 2 viennent **uniquement du rejeu filmé** (`decoupage.js` : `chiffres`) : tant qu'il n'est pas lu, l'animatique
 montre des tirets, et le grand chiffre final ne s'affiche que s'il est vrai pour ce film ; (4) on voit le jeu sous l'échelle.
 
+**Le vrai expert est arrivé (6/12, 4 h 25, session chef)** : pilote = le champion `d1760aa670de` (génome dans `donnees-xeon/`), titre
+**`6 · L'EXPERT`**. Le film est en régime max : ses chiffres de fin sont ceux du rejeu en max du casting (`CASTING-expert-max-PRET`). Partie 1 :
+les deux champions réels, main humaine `c1f50ef15e62` et main de robot `d1760aa670de`, en épreuve à palier imposé 30 dans la grotte (régime
+allégé, celui de l'épreuve ; le studio la tourne avec `rejouer-ecritures.js`). Moyennes : 30,9 s contre 142,0 s (`donnees-xeon/RESUME.md`).
+
 ## Partie 1 — Deux mains, deux vraies courses (images 0 à 859, 3:20–3:34)
 
 Deux courses dans la grotte au palier 30, la même graine, filmées par le studio, côte à côte. Au-dessus de chaque voiture, **ses touches en direct**
@@ -45,7 +50,7 @@ gauche le meilleur pilote à main humaine, à droite la main de robot (voir « �
 | 310–599 | 290 | Temps réel. En bas de chaque moitié, le **chrono dans la grotte**. | `0:00.0` qui défile, de chaque côté | moteurs, nitro |
 | 600 | — | **La main humaine meurt** (la vraie mort de la course, contre la roche) : un cadre rouge s'éteint autour de sa moitié (8 images, pas de blanc), elle se fige deux images après le choc, vire au gris (602–621), son chrono passe au rouge et s'arrête. | `12,1 s` | le choc, puis le moteur de gauche coupé |
 | 600–689 | 90 | La main de robot continue seule ; 45 images après la mort, sa moitié s'élargit jusqu'à tout l'écran (645–684). | — | un seul moteur, une nappe qui monte |
-| 690–829 | 140 | Plein écran sur la course à main de robot, qui tient. Les lignes s'écrivent en bas, légères, posées sur le jeu. | `EN MOYENNE, DANS LA GROTTE AU PALIER 30 :` · `30 s → 2 min 24` puis `291 h DE CALCUL` | montée de tension |
+| 690–829 | 140 | Plein écran sur la course à main de robot, qui tient. Les lignes s'écrivent en bas, légères, posées sur le jeu. | `EN MOYENNE, DANS LA GROTTE AU PALIER 30 :` · `30,9 s → 2 min 22` puis `302 h DE CALCUL` | montée de tension |
 | 830–859 | 30 | **Demi-seconde de silence** ; la caméra plonge vers l'avant (zoom de la poursuite). | — | silence |
 
 Le ralenti × 0,25 demande au studio des images intermédiaires (pas d'image répétée : règle du contrôle qualité). S'il ne sait pas : pas de
@@ -100,7 +105,7 @@ chiffres, et rien à l'écran ne l'appelle « l'expert » (on écrit MAIN DE ROB
 1. **Le studio sait-il rejouer une épreuve à palier imposé** (le palier 30 forcé à l'entrée de la grotte par `dbgTremble`, chaque image) ? Les
    bots à main humaine n'atteignent jamais le palier 30 d'eux-mêmes : sans cela, pas de main humaine dans la grotte au palier 30. Demandé au studio.
    **Repli accordé par le chef (verdict v2b, point 5)** : si le studio ne sait pas, la partie 1 passe sur la route 0 avec les mêmes deux mains et
-   une vraie mort humaine ; `30 s → 2 min 24 · 291 h DE CALCUL` se pose alors sur un plan de la course à main de robot dans la grotte s'il existe,
+   une vraie mort humaine ; `30,9 s → 2 min 22 · 302 h DE CALCUL` se pose alors sur un plan de la course à main de robot dans la grotte s'il existe,
    sinon en carton bref (2 s) sur la course filmée, avec sa source.
 2. Le chrono de fin : 699,6 s de course mais 42 601 images de film (710,0 s) le 5/12. Les 10,4 s d'écart sont-elles une seconde chance ? Se lit
    dans le rejeu.
@@ -110,7 +115,7 @@ chiffres, et rien à l'écran ne l'appelle « l'expert » (on écrit MAIN DE ROB
 
 - **Partie 1, le côté droit** : l'expert `d1760aa670de` (dès que son génome arrive), sur une graine de grotte où le meilleur pilote à main
   humaine meurt vers 10-15 s et où l'expert tient longtemps ; à défaut, le même cerveau des deux côtés (l'expérience de l'étude, « seule la main
-  change »), comme dans l'animatique. La ligne `EN MOYENNE … 30 s → 2 min 24` reste vraie dans les deux cas : ce sont les moyennes du meilleur
+  change »), comme dans l'animatique. La ligne `EN MOYENNE … 30,9 s → 2 min 22` reste vraie dans les deux cas : ce sont les moyennes du meilleur
   à main humaine et de l'expert (PASSATION.md § 2).
 
 ## Quel rejeu, quelle caméra (pour le studio)
