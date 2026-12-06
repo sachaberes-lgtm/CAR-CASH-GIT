@@ -1,0 +1,6 @@
+generation,pilote,courses,premiere_mort_mediane_s,premiere_mort_min_s,premiere_mort_max_s,seconde_chance_prise,duree_totale_mediane_s
+1,meneur-g1,12,98.08,21.73,216.23,0,98.1
+10,meneur-g10,12,68.88,34.4,215.05,1,68.9
+51,meneur-g51,12,148.17,82.6,309.98,3,151.45
+100,meneur-g100,12,159.55,12.47,255.03,2,159.55
+215,meneur-g215,12,193.48,94.68,320.85,5,202.4

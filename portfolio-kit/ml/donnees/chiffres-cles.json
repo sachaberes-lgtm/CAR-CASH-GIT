@@ -1,0 +1,160 @@
+{
+ "groupe": "ml-graphiques",
+ "recompte": "chaque valeur recomptee depuis par_graine par src/fabrique.py, puis comparee aux stats du fichier source (assert)",
+ "conventions": {
+  "chemins": "sources internes du projet (dossier de travail de la vidéo), non publiées ici",
+  "ecriture": "virgule decimale, comme la charte ; la mediane se dit toujours (« mediane, 12 graines »)"
+ },
+ "chiffres": [
+  {
+   "id": "expert-1re-mort-mediane",
+   "valeur": 316.23,
+   "unite": "s",
+   "a_ecrire": "316,23 s (médiane, 12 graines)",
+   "etendue": [
+    162.47,
+    567.5
+   ],
+   "source": "casting/expert-12-graines.json > generations[0].stats.premiere_mort_s",
+   "regle": "Comparer seulement la 1re mort (conditions égales). Toujours « médiane, 12 graines ». Voir validation/casting-expert-12-VERDICT.md, règles 1 et 2."
+  },
+  {
+   "id": "g215-1re-mort-mediane",
+   "valeur": 193.48,
+   "unite": "s",
+   "a_ecrire": "193,48 s (médiane, 12 graines)",
+   "etendue": [
+    94.68,
+    320.85
+   ],
+   "source": "casting/evolution-12-graines.json > generations[gen 215].stats.premiere_mort_s",
+   "regle": "Meneur de la génération 215 de l’élevage, main humaine. Toujours « médiane, 12 graines »."
+  },
+  {
+   "id": "expert-plus-tard-graines",
+   "valeur": 10,
+   "sur": 12,
+   "a_ecrire": "10 graines sur 12",
+   "exceptions": [
+    6000888,
+    6000925
+   ],
+   "source": "casting/expert-12-graines.json + casting/evolution-12-graines.json (par_graine, premiere_mort_s, graine par graine)",
+   "regle": "Dire les exceptions si on détaille (6000888, 6000925). Jamais « grâce à la main » : expert et g215 sont deux pilotes différents (cerveau, main, élevage). validation/casting-expert-12-VERDICT.md, règle 4."
+  },
+  {
+   "id": "evolution-1re-mort-medianes",
+   "valeur": {
+    "g1": 98.08,
+    "g10": 68.88,
+    "g51": 148.17,
+    "g100": 159.55,
+    "g215": 193.48
+   },
+   "unite": "s",
+   "etendues": {
+    "g1": [
+     21.73,
+     216.23
+    ],
+    "g10": [
+     34.4,
+     215.05
+    ],
+    "g51": [
+     82.6,
+     309.98
+    ],
+    "g100": [
+     12.47,
+     255.03
+    ],
+    "g215": [
+     94.68,
+     320.85
+    ]
+   },
+   "a_ecrire": "98,08 · 68,88 · 148,17 · 159,55 · 193,48 s (médiane, 12 graines)",
+   "source": "casting/evolution-12-graines.json > generations[].stats.premiere_mort_s",
+   "regle": "Montrer les 5 dans l’ordre, creux de la gén. 10 compris. Pas de courbe « qui monte à chaque génération » ni de phrase de progrès à chaque génération (validation/ch4-e2-et-c-v1-VERDICT.md, casting/evolution-12-graines.json > lecture). Gén. 1 = meilleur de la population (aucun meneur noté)."
+  },
+  {
+   "id": "g215-contre-g1",
+   "valeur": 1.97,
+   "unite": "fois",
+   "a_ecrire": "la gén. 215 tient 2 fois plus longtemps que la gén. 1 (médiane, 12 graines)",
+   "calcul": "193.48 / 98.08 = 1.973",
+   "source": "casting/evolution-12-graines.json",
+   "regle": "« 2 fois » seulement arrondi d’un rapport de 1,97 ; accordé dans validation/ch4-e2-et-c-v1-VERDICT.md. Ne pas l’étendre aux générations intermédiaires."
+  },
+  {
+   "id": "g215-plus-tard-que-g1-graines",
+   "valeur": 11,
+   "sur": 12,
+   "a_ecrire": "11 graines sur 12",
+   "source": "casting/evolution-12-graines.json > lecture.meme_graine (recompté : 11 sur 12)",
+   "regle": "Même graine, 1re mort. À citer avec le fait que gén. 10 ne bat gén. 1 que sur 5 graines sur 12."
+  },
+  {
+   "id": "seconde-chance-prise",
+   "valeur": {
+    "expert": 12,
+    "g215": 5
+   },
+   "sur": 12,
+   "a_ecrire": "expert 12 fois sur 12 · gén. 215 5 fois sur 12",
+   "source": "casting/expert-12-graines.json + casting/evolution-12-graines.json (par_graine.seconde_chance)",
+   "regle": "C’est la raison pour laquelle on ne compare jamais le temps total. Tout temps total affiché porte « 1 SECONDE CHANCE PRISE »."
+  },
+  {
+   "id": "expert-total-median",
+   "valeur": 493.65,
+   "unite": "s",
+   "a_ecrire": "493,65 s, 1 seconde chance prise (médiane, 12 graines)",
+   "etendue": [
+    289.7,
+    774.9
+   ],
+   "source": "casting/expert-12-graines.json > generations[0].stats.duree_s",
+   "regle": "À NE PAS comparer au total de g215 (202,4 s, seconde chance 5/12). Toujours avec « 1 SECONDE CHANCE PRISE »."
+  },
+  {
+   "id": "expert-6000481-cette-course",
+   "valeur": 774.3,
+   "unite": "s",
+   "a_ecrire": "774,3 s — CETTE COURSE",
+   "source": "casting/expert-12-graines.json > par_graine[6000481]",
+   "regle": "2e plus longue des 12 : ne représente jamais l’expert « en général » (validation/casting-expert-12-VERDICT.md, règle 3). Seule graine contrôlée exacte au navigateur."
+  },
+  {
+   "id": "expert-heures-de-calcul",
+   "valeur": 302.0,
+   "unite": "h",
+   "a_ecrire": "302 h de calcul",
+   "source": "dépôt du jeu : résumé de l’élevage de l’expert (dossier de données de la vidéo), tableau « la pépinière », ligne « heures de calcul » ; cité dans etat/ch6.md et accordé dans validation/ch6-partie1-v1-VERDICT.md",
+   "definition": "somme des temps de chaque épreuve de la pépinière à main de robot (28 générations finies, 3 852 épreuves), au moment de la lecture — la pépinière tournait encore",
+   "regle": "Rattaché à l’expert (d1760aa670de, sa propre pépinière), jamais à l’élevage de g215. Ce sont des heures de calcul cumulées, pas des heures d’horloge. Formulation accordée : « UNE AUTRE MAIN + 302 H D’ÉVOLUTION » (ch6-partie1-v1-VERDICT, correction 3). Comparaison : 29,9 h pour la pépinière à main humaine."
+  },
+  {
+   "id": "coffre-vie-moyenne",
+   "valeur": {
+    "main_humaine_c1f50ef15e62": 18.7,
+    "main_de_robot_d1760aa670de": 80.6
+   },
+   "unite": "s",
+   "a_ecrire": "18,7 s → 80,6 s (vie moyenne sur le coffre, graines jamais vues)",
+   "source": "dépôt du jeu : résumé de l’élevage de l’expert, ligne « sur le coffre seul »",
+   "regle": "Autre mesure (grotte au palier 30, 13 et 14 épreuves, fourchettes larges) : ne jamais la mêler aux chiffres des 12 graines. Deux pilotes différents ; « le gain de la seule main n’a pas été mesuré » (RESUME.md). Optionnel."
+  }
+ ],
+ "reserves": [
+  "Les 12 courses de l’expert sont exactes rejouées sans écran (Node) ; une seule (6000481) est contrôlée exacte au navigateur (casting/expert-12-graines.json > note).",
+  "L’expert a couru avec tmax 900 s, l’évolution avec tmax 600 s ; aucune 1re mort ne dépasse 567,5 s, la 1re mort n’est donc tronquée nulle part.",
+  "Les générations 1, 10, 51, 100, 215 ne sont pas espacées régulièrement ; le graphique les montre en colonnes égales et le dit."
+ ],
+ "police": {
+  "nom": "Press Start 2P",
+  "fichier": "dépôt du jeu : assets/fonts/pressstart2p.woff2 (embarquée en base64 dans les SVG)",
+  "licence": "SIL Open Font License 1.1, Copyright 2012 The Press Start 2P Project Authors (texte : OFL.txt, copie de ios/cashcar/www/assets/fonts/OFL.txt du dépôt)"
+ }
+}

@@ -1,0 +1,13 @@
+graine,expert_premiere_mort_s,g215_premiere_mort_s,ecart_s,expert_plus_tard,expert_cause,g215_cause,expert_seconde_chance,g215_seconde_chance
+6000037,194.05,128.25,65.8,1,tour,roche,1,0
+6000074,342.68,320.85,21.83,1,air,pic,1,1
+6000296,567.5,161.37,406.13,1,air,canyon,1,0
+6000333,251.02,204.47,46.55,1,air,roche,1,0
+6000481,459.38,217.45,241.93,1,roche,roche,1,0
+6000740,432.93,168.53,264.4,1,vide,roche,1,0
+6000888,162.47,188.08,-25.61,0,paroi,paroi,1,1
+6000925,180.27,227.28,-47.01,0,tour,paroi,1,1
+6001147,514.38,94.68,419.7,1,tour,tour,1,0
+6001295,289.78,164.42,125.36,1,paroi,roche,1,1
+6001517,287.35,198.87,88.48,1,air,air,1,0
+6001628,404.17,202.98,201.19,1,vide,paroi,1,1
