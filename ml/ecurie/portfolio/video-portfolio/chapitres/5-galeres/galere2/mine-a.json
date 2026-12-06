@@ -1,24 +1,26 @@
 {
   "nom": "ch5-mine-a",
-  "note": "ch5, galère 2, plans P5-P6 (temps 21 à 33) : machine (sans frein), épreuve palier 30 grotte tenue, graine 7000645 (casting). Approche en temps réel, ralenti ×0,25 sur un temps au bord du S, la roche sur le temps 31 (course 50,12 s, image 3007), puis 2 temps après la mort.",
+  "note": "ch5, galère 2, plans P5-P6 (temps 21 à 31 du chapitre) : machine (sans frein), épreuve palier 30 grotte tenue, graine 7000172, RÉGIME MAX (casting, scenes/la-mine.json, 6/12 5 h 50). Entrée dans le S image 2696 (44,93 s, 1 595 km/h), décolle sur la bosse image 2766 (46,10 s), meurt en l'air contre la roche image 2777 (46,28 s). Approche en temps réel ; ralenti ×0,25 sur le dernier temps (le décollage) ; la mort sur le temps 29 (a = 3,75) ; ensuite la caméra recule et monte (ne jamais entrer dans l'explosion).",
   "ips": 60,
-  "duree": 5.625,
+  "duree": 4.6875,
   "sortie": {"largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 5, "obturateur": 0.5},
-  "voitures": [{"rejeu": "machine-g7000645", "nom": "machine, sans frein"}],
-  "hote": "machine-g7000645",
+  "voitures": [{"rejeu": "mine-machine-g7000172", "nom": "machine, sans frein"}],
+  "hote": "mine-machine-g7000172",
   "effetsJeu": true,
   "temps": [
-    {"a": 0, "course": 45.78},
-    {"a": 3.75, "course": 49.53, "net": true},
-    {"a": 4.21875, "course": 49.6472, "net": true},
-    {"a": 4.6875, "course": 50.1159},
-    {"a": 5.625, "course": 51.0534}
+    {"a": 0, "course": 43.2365},
+    {"a": 2.8125, "course": 46.049, "net": true},
+    {"a": 3.75, "course": 46.2834, "net": true},
+    {"a": 4.6875, "course": 47.2209}
   ],
   "plans": [
-    {"de": 0, "a": 3.75, "camera": "poursuite", "cible": "machine-g7000645", "recul": [10, 7], "hauteur": [2.2, 1.6], "vise": 8, "fov": [56, 66]},
-    {"de": 3.75, "a": 5.625, "camera": "fixe", "cible": "machine-g7000645", "pris": 0.5, "decalage": [9, 1.6, 14], "fov": 38}
+    {"de": 0, "a": 2.8125, "camera": "poursuite", "cible": "mine-machine-g7000172", "recul": [10, 7], "hauteur": [2.2, 1.6], "vise": 8, "fov": [56, 66]},
+    {"de": 2.8125, "a": 4.6875, "camera": "poursuite", "cible": "mine-machine-g7000172",
+     "recul": {"cles": [[0, 7], [0.5, 6], [0.62, 11], [1, 26]]},
+     "hauteur": {"cles": [[0, 2.4], [0.5, 2.2], [0.62, 3.5], [1, 8]]},
+     "vise": 10, "fov": {"cles": [[0, 50], [0.5, 44], [1, 54]]}}
   ],
-  "trainee": {"duree": 0.5, "largeur": 0.2, "eclat": 2.2},
+  "trainee": {"duree": 0.4, "largeur": 0.2, "eclat": 2.2},
   "ombres": {"carte": 4096, "rayon": 70},
   "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
 }

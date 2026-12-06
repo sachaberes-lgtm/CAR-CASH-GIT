@@ -7,7 +7,7 @@
      L'habillage : la charte (carton GALÈRE 2, mention PALIER 30, compteur de vitesse lu dans sons.json du studio, texte qui s'écrit),
      plus la touche ↓ du bot, allumée d'après les VRAIES touches du rejeu (B = flèche du bas).
      Paramètres : ?A=<dossier du film A sous /labo/>&B=<dossier du film B>&rejeuB=<rejeu sous /labo/>&de=21&a=42.3333&nom=<sortie.mp4>
-     Les temps (de, a) sont des temps du chapitre (decoupage.js) ; le film A couvre les temps 21 → 33, le film B commence au temps 33. -->
+     Les temps (de, a) sont des temps du chapitre (decoupage.js) ; le film A couvre les temps 21 → 31, le film B commence au temps 31. -->
 <script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
 <script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
 <script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
@@ -21,7 +21,7 @@ const etat=t=>{window.__etat=t;};
 try{
   const Q=new URLSearchParams(location.search),D=window.DECOUPAGE,CH=window.CHARTE,C=CH.C,G=CH.G;
   const DE=+(Q.get('de')||21),A_=+(Q.get('a')||42+1/3),NOM=Q.get('nom')||'essai-galere2.mp4';
-  const T_A=21,T_B=33; /* le film A commence au temps 21 du chapitre, le film B au temps 33 */
+  const T_A=21,T_B=31; /* le film A commence au temps 21 du chapitre (la mort sur le temps 29), le film B au temps 31 (premier frein sur le temps 32) */
   const json=async u=>(await fetch(u,{cache:'no-store'})).json();
   const nomFilm=d=>d.replace(/\/$/,'').split('/').pop();
   const fA=Q.get('A'),fB=Q.get('B');
@@ -31,19 +31,26 @@ try{
   {let d=0;const S=[];for(const m of String(rjB.touches||'').matchAll(/(\d+)([GDHBNCgdhbnc])/g)){d+=+m[1];if(m[2].toUpperCase()==='B')S.push([d,m[2]==='B'?1:0]);}
     window.__freinB=S;}
   const freineA=img=>{let v=0;for(const [i,e] of window.__freinB){if(i>img)break;v=e;}return v;};
+  /* LES KM/H AFFICHÉS PAR LE JEU = vA × SPD × 3,6 (code/moteur/enregistreur-jeu.js:70), SPD = 0,48 (code/gameplay/gravite-orbite.js:21) ;
+     sons.json du studio donne vA × 3,6 (sans SPD) : on remet SPD. Contrôle : la plus haute valeur de A × 0,48 = 1 864 km/h, le casting
+     relève vmax 1 875 sur toute la course (rejeu machine-g7000645, fin.vmax). */
+  const SPD=0.48,kmh=s2=>s2?Math.round(s2[3]*SPD):0;
+  /* la mort de A : la première image du film où la voiture est en mode 3 (explosion) ; le compteur s'éteint là */
+  const mortA=soA.voitures[0].images.findIndex(x=>x[0]===3);
   const f0=D.img(DE),f1=D.img(A_),N=f1-f0;
   const enc=await EncodeurCommun.ouvrir({nom:NOM,images:N});
   const hab=document.createElement('canvas');hab.width=1920;hab.height=1080;const g=hab.getContext('2d');
   const premierFrein=window.__freinB.find(s=>s[1]===1);
-  const journal={de:DE,a:A_,images:N,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
-  /* la touche ↓, en blocs de la charte (pairs), en bas à droite, 24 px au-dessus du compteur (sa capitale : 7 × 8 px sur la ligne 984) */
+  const journal={de:DE,a:A_,images:N,mortA_imageFilmA:mortA,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
+  /* la touche ↓, en blocs de la charte (pairs), en bas à droite : au-dessus du compteur (capitale 7 × 8 px sur la ligne 984) et de la ligne de comparaison (7 × 4 px), 24 px d'écart */
   const FLECHE=['..XX..','..XX..','..XX..','XXXXXX','.XXXX.','..XX..'];
   function touche(x,y,on,age){const p=10,cote=96;g.save();
     g.fillStyle=on?C.or:'rgba(39,32,70,.85)';g.fillRect(x,y,cote,cote);g.fillStyle=on?C.orFonce||'#7a4400':C.encre0;g.fillRect(x+6,y+6,cote-12,cote-12);
     const col=on?C.or:'#6f6690';FLECHE.forEach((l,j)=>[...l].forEach((c,i)=>{if(c==='X'){g.fillStyle=col;g.fillRect(x+18+i*p,y+18+j*p,p,p);}}));
     if(on&&age<14){g.globalAlpha=1-age/14;g.strokeStyle=C.or;g.lineWidth=6;g.strokeRect(x-age*3,y-age*3,cote+age*6,cote+age*6);}
     g.restore();}
-  let allumeDepuis=-99;
+  let allumeDepuis=-99,entreeS=-1,passeF=-1,passe=false,sortieMeme=null;
+  const S_B=2710,BOSSE_B=2787; /* frein-60 : entrée du S, passage de la bosse (scenes/la-mine.json du casting, images du jeu) */
   for(let f=f0;f<f1;f++){
     const b=(f-D.PHASE)/D.IT,enA=b<T_B,k=enA?f-D.img(T_A):f-D.img(T_B);
     const im=(enA?imA:imB).images[k],so=(enA?soA:soB).voitures[0].images[k];
@@ -54,12 +61,21 @@ try{
     const bande=g.createLinearGradient(0,1080-300,0,1080);bande.addColorStop(0,'rgba(7,5,15,0)');bande.addColorStop(1,'rgba(7,5,15,.62)');g.fillStyle=bande;g.fillRect(0,1080-300,1920,300);
     if(f<D.img(T_A)+56)CH.carton(g,f-D.img(T_A),{mot:'GALÈRE',chiffre:'2',duree:56,fond:false,sortie:'fondu'});
     if(b>=23.5)CH.mention(g,f-D.img(23.5),{texte:'PALIER 30',coin:'hd',duree:100000});
-    const enVie=so[0]!==3;
-    if(b>=23.5&&enVie)CH.compteur(g,f-D.img(23.5),{valeur:ff=>{const kk=Math.max(0,k-(f-D.img(23.5)-ff));const s2=(enA?soA:soB).voitures[0].images[kk];return s2?s2[3]:0;},chiffres:4,etiquette:'KM/H',aligne:'droite',p:G.tailles.titre});
-    /* le texte s'écrit sur la mort (temps 31) et reste lisible par-dessus la coupe, jusqu'au temps 35 où il s'efface */
-    if(b>=31&&b<37)CH.texteQuiSEcrit(g,f-D.img(31),{texte:'IL NE FREINAIT JAMAIS',p:G.tailles.mot,debutSortie:D.img(35)-D.img(31)});
+    const enVie=!enA||mortA<0||k<mortA;
+    if(b>=23.5&&enVie)CH.compteur(g,f-D.img(23.5),{valeur:ff=>{const kk=Math.max(0,k-(f-D.img(23.5)-ff));const s2=(enA?soA:soB).voitures[0].images[kk];return kmh(s2);},chiffres:4,etiquette:'KM/H',aligne:'droite',p:G.tailles.titre});
+    /* le texte s'écrit sur la mort (temps 29), reste lisible par-dessus la coupe et s'efface au temps 32 ; puis le second dit ce qu'est B :
+       frein-60 = le même cerveau que machine, plus la règle du frein (casting, scenes/la-mine.json) */
+    if(b>=29&&b<34)CH.texteQuiSEcrit(g,f-D.img(29),{texte:'IL NE FREINAIT JAMAIS',p:G.tailles.mot,debutSortie:D.img(32)-D.img(29)});
+    if(b>=33&&!passe)CH.texteQuiSEcrit(g,f-D.img(33),{texte:'LE MÊME, AVEC UN FREIN',p:G.tailles.mot,debutSortie:sortieMeme!=null?sortieMeme-D.img(33):undefined});
+    /* la comparaison, à l'entrée du S de B (image du jeu 2710, casting) : la vitesse de machine au même endroit (image 2696 : 1 595 km/h) */
+    if(!enA&&im.image>=S_B){if(entreeS<0)entreeS=f;const t='SANS FREIN, ICI : 1 595';
+      CH.texteQuiSEcrit(g,f-entreeS,{texte:t,p:G.tailles.mention,x:G.droite-CH.largeurTexte(t,G.tailles.mention),ligne:G.ligneBas-7*G.tailles.titre-24,couleur:C.lavande});}
+    /* il passe la bosse au sol (image du jeu 2787, m = 0) là où machine décollait et mourait */
+    if(!enA&&im.image>=BOSSE_B+3){if(passeF<0){passeF=f;}passe=true;CH.texteQuiSEcrit(g,f-passeF,{texte:'IL PASSE.',p:G.tailles.mot});}
+    if(!enA&&!passe&&im.image>=BOSSE_B-60&&sortieMeme==null)sortieMeme=f;
     if(!enA){const on=freineA(im.image);if(on&&allumeDepuis<0)allumeDepuis=f;if(!on)allumeDepuis=-99;
-      touche(G.droite-96,G.ligneBas-7*G.tailles.titre-24-96,on,on?f-allumeDepuis:99);if(on)journal.freinAllume.push(f);}
+      touche(G.droite-96,G.ligneBas-7*G.tailles.titre-24-7*G.tailles.mention-24-96,on,on?f-allumeDepuis:99);if(on)journal.freinAllume.push(f);}
+    if(f===entreeS)journal.entreeS_B={image:f,kmh:kmh(so)};if(f===passeF)journal.passe_B={image:f,jeu:im.image};
     const coupe=f===f0||f===D.img(T_B);if(coupe)journal.coupes.push(f);
     await enc.image({film,filmEtalonne:true,habillage:hab,coupe});film.close();
     if((f-f0)%30===0)etat('image '+(f-f0)+' / '+N);

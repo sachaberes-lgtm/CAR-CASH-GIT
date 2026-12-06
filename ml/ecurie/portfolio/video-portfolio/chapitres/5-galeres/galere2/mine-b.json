@@ -1,20 +1,21 @@
 {
   "nom": "ch5-mine-b",
-  "note": "ch5, galère 2, plans P7-P8 (temps 33 à 42,33 pour l'essai de 10 s ; 33 à 47 au chapitre) : frein-60, même épreuve, même graine 7000645 ; même course que machine jusqu'à l'image 2862 (47,70 s), où il freine pour la première fois : sur le temps 37 du chapitre. Il passe le S.",
+  "note": "ch5, galère 2, plans P7-P8 (temps 31 à 47 du chapitre ; l'essai de 10 s s'arrête au temps 42,33) : frein-60 (le même cerveau + la règle du frein), même épreuve, même graine 7000172, RÉGIME MAX. Mêmes touches que machine jusqu'à l'image 2580 (43,0 s) : son premier frein, sur le temps 32. Entre dans le S image 2710 (45,17 s, 1 338 km/h), passe la bosse au sol image 2787 (46,45 s, vers le temps 40,4) et vit 47,6 s de plus. Temps réel tout du long.",
   "ips": 60,
-  "duree": 6.5625,
+  "duree": 7.5,
   "sortie": {"largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 5, "obturateur": 0.5},
-  "voitures": [{"rejeu": "frein-60-g7000645", "nom": "frein-60, avec frein"}],
-  "hote": "frein-60-g7000645",
+  "voitures": [{"rejeu": "mine-frein-60-g7000172", "nom": "frein-60, avec frein"}],
+  "hote": "mine-frein-60-g7000172",
+  "effetsJeu": true,
   "temps": [
-    {"a": 0, "course": 45.825},
-    {"a": 6.5625, "course": 52.3875}
+    {"a": 0, "course": 42.5313},
+    {"a": 7.5, "course": 50.0313}
   ],
   "plans": [
-    {"de": 0, "a": 1.875, "camera": "travelling", "cible": "frein-60-g7000645", "cote": [10, 8], "hauteur": [1.0, 1.6], "avance": [-3, 3], "fov": 40},
-    {"de": 1.875, "a": 6.5625, "camera": "poursuite", "cible": "frein-60-g7000645", "recul": [8, 10], "hauteur": [1.8, 2.4], "vise": 10, "fov": [62, 56]}
+    {"de": 0, "a": 2.34375, "camera": "poursuite", "cible": "mine-frein-60-g7000172", "recul": [6, 7], "hauteur": [1.2, 1.5], "cote": [2.6, 1.8], "vise": 10, "fov": [48, 54]},
+    {"de": 2.34375, "a": 7.5, "camera": "poursuite", "cible": "mine-frein-60-g7000172", "recul": [9, 8], "hauteur": [2.4, 2.0], "vise": 9, "fov": [60, 64]}
   ],
-  "trainee": {"duree": 0.5, "largeur": 0.2, "eclat": 2.2},
+  "trainee": {"duree": 0.4, "largeur": 0.2, "eclat": 2.2},
   "ombres": {"carte": 4096, "rayon": 70},
   "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
 }
