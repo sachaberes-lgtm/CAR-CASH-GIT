@@ -1,6 +1,6 @@
 {
  "nom": "expert-complet",
- "dit": "(6/12 7 h, demande de la chef pour ch6) l expert d1760aa670de, main de robot 3,2, regime MAX, 6000481, SANS plafond (tmax 900) : jusqu a sa vraie mort. Labo a part (casting/max-expert) : le rejeu de 70 s de la scene expert-contre-meute reste intact ; et 6001184, 6001221 (demandes/chef-pour-tous-expert.md, point 2)",
+ "dit": "(6/12 7 h, demande de la chef pour ch6) l expert d1760aa670de, main de robot 3,2, regime MAX, 6000481, SANS plafond (tmax 900) : jusqu a sa vraie mort. Labo a part (casting/max-expert) : le rejeu de 70 s de la scene expert-contre-meute reste intact ; et 6001184, 6001221 (demandes/chef-pour-tous-expert.md, point 2) ; (6/12 7 h 15, demande de la chef, points 6 a 9) et les 12 graines de evolution-12-graines, pour la mediane (expert-12-graines.json)",
  "tmax": 900,
  "regime": "max",
  "robot": "3,2",
@@ -22,6 +22,72 @@
    "nom": "expert d1760aa670de, main de robot",
    "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
    "graine": 6001221
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6001517
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6000740
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6001147
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6000037
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6001295
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6000925
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6000333
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6000888
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6001628
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6000074
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6000296
   }
  ]
 }

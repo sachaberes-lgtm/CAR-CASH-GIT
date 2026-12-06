@@ -5,7 +5,7 @@
    de la duree, du palier et de la distance, combien de courses atteignent tmax (non finies : la mediane est alors une borne basse), et la course
    la plus proche de la mediane (ecart relatif de duree + ecart relatif de distance, le plus petit).
    usage : node ml/ecurie/portfolio/video-portfolio/casting/evolution-12-graines.js --lot <jsonl> --labo <dossier> --ids meneur-g1,meneur-g10,...
-             [--sortie f.json] [--copie f2.json] */
+             [--graines a,b] [--sortie f.json] [--copie f2.json] */
 'use strict';
 const fs=require('fs'),path=require('path'),M=require('./moments');
 const A=process.argv.slice(2),opt=(n,d)=>{const i=A.indexOf('--'+n);return i>=0?A[i+1]:d;};
@@ -13,6 +13,9 @@ const LABO=opt('labo'),IDS=opt('ids').split(',');
 /* le chemin publie : $VIDEO_LABO/<labo relatif> (le labo du lot long est casting/max-entiere : un dossier par lot, voir jouer-lot.js) */
 const PUB='$VIDEO_LABO/'+path.relative(process.env.VIDEO_LABO||path.resolve(LABO,'..','..'),path.resolve(LABO))+'/';
 const lig=fs.readFileSync(opt('lot'),'utf8').trim().split('\n').map(l=>JSON.parse(l)).filter(x=>IDS.includes(x.id)&&!x.erreur);
+/* --graines a,b,... : seulement ces graines (l'expert a 14 courses, la mediane se prend sur les 12 de l'evolution) */
+const GR=opt('graines',null)?opt('graines').split(',').map(Number):null;
+if(GR)for(let i=lig.length-1;i>=0;i--)if(!GR.includes(lig[i].graine))lig.splice(i,1);
 const med=v=>{const s=v.slice().sort((a,b)=>a-b),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):null;};
 const gens=[];
 for(const id of IDS){
