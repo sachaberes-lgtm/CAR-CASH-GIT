@@ -329,7 +329,8 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
     let r=null;if(!b.isEmpty()&&b.max.x-b.min.x<20&&b.max.z-b.min.z<20)r=b;else{let c={};try{c=JSON.parse(Fa.rec.car||'{}');}catch(e){}const l=c.l||4,w=c.w||1.9,h=c.h||0.75;r=new T.Box3(new T.Vector3(-w/2,0,-l/2),new T.Vector3(w/2,h,l/2));}
     boites.set(Fa.g,r);return r;};
   rc.params.Points={threshold:0};rc.params.Line={threshold:0};if(rc.params.Line2)rc.params.Line2={threshold:0};
-  const mesure=(camera,c)=>{camera.updateMatrixWorld(true);rc.camera=camera; /* les sprites du decor en ont besoin pour le rayon (three) */const cp=new T.Vector3(c[0],c[1],c[2]),vise=new T.Vector3(c[3],c[4],c[5]),up=new T.Vector3(c[6],c[7],c[8]).normalize();
+  let precCam=null,precK=null;
+  const mesure=(camera,c,kP)=>{camera.updateMatrixWorld(true);rc.camera=camera; /* les sprites du decor en ont besoin pour le rayon (three) */const cp=new T.Vector3(c[0],c[1],c[2]),vise=new T.Vector3(c[3],c[4],c[5]),up=new T.Vector3(c[6],c[7],c[8]).normalize();
     /* la camera dans le decor */
     const camDecor=deuxCotes(()=>{const av=vise.clone().sub(cp).normalize(),dr=new T.Vector3().crossVectors(av,up).normalize(),up2=new T.Vector3().crossVectors(dr,av).normalize();
       const avD=obstacle(cp,cp.clone().add(av.clone().multiplyScalar(1.5)),0),
@@ -337,7 +338,11 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
       if(avD<1.5||(haut<3&&bas<3))return 1;
       /* derriere une surface : un des six rayons touche un DOS de face a moins de 2 m (sous la piste, dans une roche, dans un pilier) */
       for(const dir of [av,av.clone().negate(),up2,up2.clone().negate(),dr,dr.clone().negate()]){const r=rayonDos(cp,dir,2);if(r.dos)return 2;}
+      /* (6/12) TRAVERSEE ENTRE DEUX IMAGES : une camera rapide (orbite large, ~2 m par image) passe la chaussee sans jamais s'y trouver a une
+         image ; le segment de la camera precedente a celle-ci touche une surface = elle a traverse le decor (3). Remis a zero a chaque coupe. */
+      if(precCam&&precK===kP&&obstacle(precCam,cp,0)<Infinity)return 3;
       return 0;});
+    precCam=cp.clone();precK=kP;
     const voit=FAN.map(Fa=>{const g=Fa.g;if(!g.visible)return [0,0,0,0];const b=boite(Fa);g.updateMatrixWorld(true);
       let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,dev=true;
       for(let k=0;k<8;k++){v.set(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).applyMatrix4(g.matrixWorld);o3.copy(v);v.project(camera);if(v.z>=1)dev=false;
@@ -881,7 +886,7 @@ async function passe2(plan,RECS,CAM){
   const flou9={n:0,somme:0,max:S,images:[]};
   for(let f=0;f<NI;f++){
     ACC.vider();let quel=null,ecranF=null,ecranPL=null,cadreF=null;
-    const kPlan=CAM.quel[Math.min(CAM.quel.length-1,f)].k,plk=(plan.plans||[])[kPlan]||{},OBTf=plk.obturateur!=null?+plk.obturateur:OBT;
+    const kPlan=CAM.quel[Math.min(CAM.quel.length-1,f)].k,plk=(CAM.plans||plan.plans||[])[kPlan]||{},OBTf=plk.obturateur!=null?+plk.obturateur:OBT;
     let Sf=S;
     if(AUTO&&OBTf>0){const a0=(f-OBTf/2)/IPS,a1=(f+OBTf/2)/IPS,c0=CAMERAS.entre(CAM,Math.max(0,a0*IPS),kPlan),c1=CAMERAS.entre(CAM,Math.max(0,a1*IPS),kPlan);let dm=0;
       RECS.forEach((r,k)=>{if(!MONTRE9[k])return;const t0=CAM.course(a0),t1=CAM.course(a1),P0=poseA(r,t0),P1=poseA(r,t1);if(!P0.vis||!P1.vis)return;
@@ -916,7 +921,7 @@ async function passe2(plan,RECS,CAM){
           const t9=pr(u[0]*1.6,u[1]*1.6,u[2]*1.6),c9=pr(0,0,0),dev=c9[2]<1&&t9[2]<1;
           return [t9[0],t9[1],c9[0],c9[1],g.visible&&dev&&c9[0]>-200&&c9[0]<W+200&&c9[1]>-200&&c9[1]<H+200?1:0];});
         if(PLG&&plan.poseLongue.ecranPoints)ecranPL=PLG.ecran(camera,W,H,vec,a);
-        {const t9=performance.now();cadreF=CADRE.mesure(camera,c);tCadre+=performance.now()-t9;}}
+        {const t9=performance.now();cadreF=CADRE.mesure(camera,c,kPlan);tCadre+=performance.now()-t9;}}
       for(const x of caches){if(x.lum)x.o.intensity=x.i;else x.o.visible=x.v;}
       carH.visible=vH;
       camera.position.copy(sv.p);camera.quaternion.copy(sv.q);camera.up.copy(sv.up);camera.fov=sv.fov;camera.near=sv.near;camera.far=sv.far;camera.zoom=sv.zoom;camera.updateProjectionMatrix();camera.projectionMatrix.copy(sv.pm);camera.projectionMatrixInverse.copy(sv.pmi);camera.updateMatrixWorld(true);
@@ -969,7 +974,7 @@ async function passe2(plan,RECS,CAM){
     ecartsHasard:G.ecartsHasard.images||0,routeOk:routeOk,ok:hoteExact&&routeOk}})});
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
-  await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; largeur : par voiture, largeur a l\'ecran de sa carrosserie (px) ; cachee : 1 si le decor la cache (deux rayons camera -> caisse) ; bord : 1 si elle deborde du cadre ; cameraDecor : 1 si la camera est dans le decor (maille a moins de 1,5 m devant, ou entre deux surfaces), 2 si elle est derriere une surface (dos d\'une face a moins de 2 m : sous la chaussee, dans une roche) (6/12, cadreNeuf) ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
+  await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; largeur : par voiture, largeur a l\'ecran de sa carrosserie (px) ; cachee : 1 si le decor la cache (deux rayons camera -> caisse) ; bord : 1 si elle deborde du cadre ; cameraDecor : 1 si la camera est dans le decor (maille a moins de 1,5 m devant, ou entre deux surfaces), 2 si elle est derriere une surface (dos d\'une face a moins de 2 m : sous la chaussee, dans une roche), 3 si elle a traverse une surface depuis l\'image d\'avant (6/12, cadreNeuf) ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
   await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre AFFICHE : ce que le compteur du jeu ECRIT, lu dans elSpeed a l\'image de jeu que montre cette image du film ; 6/12 9 h, verifie par la sonde kmh-sonde-mine-b ; la formule seulement a la 1re image ; -1 = illisible ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, puis le texte du HUD qui restait a 0), distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
   return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};
 }
