@@ -6,10 +6,12 @@ Session `ch1`, branche `claude/video-ch1-accroche-7186f8` (partie de `video-port
 
 | étape | état |
 |---|---|
-| découpage à l'image près | fait : `DECOUPAGE.md` (v2 : le jeu d'abord, trait + logo en 2,93 s) |
+| découpage à l'image près | v2 ACCORDÉ par la session chef (6/12, 03:01) avec conditions ; **v3** soumis (logo 2,07 s, figé recalé sur le vrai plongeon à 9,40 s) |
 | animatique | faite : `animatique/animatique.html` (maquette three.js, durées exactes, grille d'hypervitesse, son de remplacement coupé par défaut) ; publiée pour Sacha : https://claude.ai/artifact/UpXJGJTLhZuo9pTmnpvm6h (page privée, la boucle hypervitesse convertie en MP3 à côté, non commitée) |
 | demandes aux autres | envoyées : `$VIDEO_LABO/demandes/ch1-pour-{casting,studio,charte-son,ch7}.md` |
-| tournage | attend `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE`, les moments de `casting` |
+| plans du studio | écrits : `plans/ch1-{m1,m3,t}.json` (M1, M3, T1→L) ; M2/M2b attendent le moment de `casting` |
+| secours de l'expert (pour ch1, ch2, ch6) | trois courses en régime max en cours (`outils/pilote-secours.js`, semences 0 et 3, graines 6000481 et 6001184) |
+| tournage | attend `STUDIO-PRET` et la place du tournage ; `REGLAGES-PRETS`, `CHARTE-PRETE` pour le montage |
 | essai de 10 s, chapitre complet, planche contact | à faire |
 | accord de Sacha | à demander sur la planche contact |
 
@@ -21,6 +23,8 @@ Session `ch1`, branche `claude/video-ch1-accroche-7186f8` (partie de `video-port
 - **Le trait rose** de l'ouverture : la traînée de l'expert si le studio sait la montrer seule dans le noir, sinon un trait dessiné.
 - **La voiture de l'expert est dorée** à l'image (traînée rose) : le chapitre 3 montre l'expert en voiture dorée.
 - Meute : graine 6000740 (nuages, nuit), repérée par `casting` ; seule la route 0 est commune, la meute est donc filmée de ~0,6 à ~10 s de course.
+- **Logo 2,07 s** (verdict du chef) : pris sur le trait d'ouverture (52 images) et non sur M2b, pour garder toutes les coupes sur un premier temps (à trancher par le chef).
+- **Le temps figé à 9,40 s de course** : le saut de la meute est un plongeon vers une boucle plus basse de la route ; à 9,40 s sept voitures se croisent sans se chevaucher (DECOUPAGE § 3).
 - **Le jeu d'abord** (Sacha, 6/12) : tout le chapitre est du vrai jeu filmé, sauf le logo (83 images). Trait d'ouverture (93 images, la traînée
   de l'expert dans le jeu) + logo = 2,93 s. La mesure gagnée sur la v1 va à un plan de meute de plus (M2b, travelling latéral).
 
@@ -49,3 +53,4 @@ Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 |---|---|
 | 6/12 | Découpage v1, animatique, demandes. Fusion de `video-portfolio` (08ae8f799) et des constats de `casting`. |
 | 6/12 | Consigne « le jeu d'abord » (fusion de `video-portfolio` 73556a0f9) : découpage v2 et animatique refaits, trait + logo 4,3 s → 2,93 s, plan M2b ajouté. |
+| 6/12 03:20 | Verdict ACCORDÉ ; découpage v3 (logo 2,07 s, figé à 9,40 s lu dans les rejeux m1–m8 en régime max), plans du studio, secours de l'expert lancé pour tous, casting prévenu. |
