@@ -268,5 +268,18 @@ function tableau(f) {
   journal.morceaux = MORCEAUX.map(m => ({ ch: m.ch, de: m.de, a: m.a, quoi: m.quoi, source: m.video || m.html, debutFilm: m.debutFilm }));
   tableau(path.join(SORTIES, '00-TABLEAU-v' + V + '.md'));
   fs.writeFileSync(path.join(SORTIES, 'film-de-travail-v' + V + '.json'), JSON.stringify(journal, null, 1));
+  /* LE MÉNAGE (6/12, consigne de la chef : le disque) : une fois le film copié dans le labo et comparé octet par octet, tout ce qui se refait
+     sans place au banc est jeté (morceaux, WAV, son, film de travail du dossier de travail) ; seuls les intermédiaires des pages (-page.mp4)
+     restent, sauf --tout-jeter. --garder : rien n'est jeté. */
+  if (!A.includes('--garder')) {
+    if (!fs.readFileSync(film).equals(fs.readFileSync(sortieT))) throw new Error('la copie du film dans le labo diffère : rien n\'est jeté');
+    let octets = 0;
+    for (const f of fs.readdirSync(TRAVAIL)) {
+      if (!/\.(mp4|wav|cle)$/.test(f) || (/-page\.(mp4|cle)$/.test(f) && !A.includes('--tout-jeter'))) continue;
+      octets += fs.statSync(path.join(TRAVAIL, f)).size; fs.rmSync(path.join(TRAVAIL, f), { force: true });
+    }
+    fs.rmSync(path.join(TRAVAIL, 'profils'), { recursive: true, force: true });
+    dire('ménage : ' + (octets / 1e9).toFixed(2) + ' Go jetés du dossier de travail');
+  }
   dire('FINI : ' + film + ' (' + s.images + ' images, ' + (journal.octets / 1e6).toFixed(0) + ' Mo, ' + journal.secondes + ' s)');
 })().catch(e => { console.error('ECHEC : ' + (e.stack || e)); process.exit(1); });

@@ -13,8 +13,10 @@ Sorties dans `$VIDEO_LABO/film-de-travail/` :
 - `00-TABLEAU-vN.md`, qui dit seconde par seconde ce qui est du vrai jeu filmé et ce qui est encore de la maquette ;
 - `film-de-travail-vN.json`, avec le journal et les mesures du son.
 
-Les morceaux et les WAV restent dans le dossier de travail (`--travail`, par défaut dans le dossier temporaire du système), hors du labo et du
-dépôt. Un morceau déjà fait n'est refait que si sa source, ses images ou les réglages ont changé.
+Les morceaux et les WAV se font dans le dossier de travail (`--travail`, par défaut dans le dossier temporaire du système), hors du labo et du
+dépôt. À la fin, une fois le film copié dans le labo et comparé octet par octet, tout ce qui se refait sans le banc est jeté. Seuls les
+intermédiaires des pages (`-page.mp4`) restent ; `--tout-jeter` les jette aussi, `--garder` ne jette rien. Un intermédiaire n'est refait que
+si sa page ou ses images ont changé.
 
 ## La table : `montage.json`
 
