@@ -96,7 +96,7 @@
   "plans": [
     {
       "de": 0,
-      "a": 3.6667,
+      "a": 3.65833,
       "camera": "drone",
       "cible": "barycentre",
       "hauteur": {
@@ -194,7 +194,7 @@
       "baryLissage": 0.8
     },
     {
-      "de": 3.6667,
+      "de": 3.65833,
       "a": 7.3333,
       "camera": "montee",
       "cible": "barycentre",
