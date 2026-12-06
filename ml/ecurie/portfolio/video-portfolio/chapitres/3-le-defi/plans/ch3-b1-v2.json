@@ -183,7 +183,8 @@
             50
           ]
         ]
-      }
+      },
+      "haut": "caisse"
     }
   ],
   "trainee": {
@@ -217,5 +218,6 @@
     "exige": [
       "camera"
     ]
-  }
+  },
+  "priorite": 1
 }

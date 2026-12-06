@@ -93,7 +93,8 @@
           ]
         ]
       },
-      "fov": 40
+      "fov": 40,
+      "haut": "caisse"
     }
   ],
   "trainee": {
@@ -116,5 +117,6 @@
   "utile": [
     45,
     220
-  ]
+  ],
+  "priorite": 1
 }
