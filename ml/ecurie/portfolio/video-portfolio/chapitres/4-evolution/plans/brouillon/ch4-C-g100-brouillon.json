@@ -1,6 +1,6 @@
 {
  "nom": "ch4-C-g100-brouillon",
- "note": "C : le meilleur de la generation 100, le meme passage — BROUILLON : doublures de la nuit, 2 i/s, pour la planche",
+ "note": "C : le meilleur de la generation 100 sur 6000481, son moment (chute ou fin de la route 0) — BROUILLON : doublures de la nuit, 2 i/s, pour la planche",
  "debutDansLeChapitre": 1838,
  "ips": 2,
  "duree": 1.25,
@@ -16,22 +16,22 @@
  },
  "voitures": [
   {
-   "rejeu": "m1-g6000740",
+   "rejeu": "meneur-g100-g6000481",
    "teinte": {
     "couleur": "#c335fa",
     "force": 0.35
    }
   }
  ],
- "hote": "m1-g6000740",
+ "hote": "meneur-g100-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 5.2
+   "course": 59.85
   },
   {
    "a": 1.25,
-   "course": 6.45
+   "course": 61.1
   }
  ],
  "plans": [
@@ -39,7 +39,7 @@
    "de": 0,
    "a": 1.25,
    "camera": "poursuite",
-   "cible": "m1-g6000740",
+   "cible": "meneur-g100-g6000481",
    "recul": 11,
    "hauteur": 3,
    "cote": 2.5,

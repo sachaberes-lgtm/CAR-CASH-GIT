@@ -16,12 +16,14 @@ function couleurGen(g){const lin=(a,b,t)=>a+(b-a)*t,t=Math.min(1,Math.max(0,g/21
   const h=((lin(h1,h2,u)%360)+360)%360,S=lin(A[2],B[2],u)/100,L=lin(A[3],B[3],u)/100;
   const f=n=>{const k=(n+h/30)%12,a=S*Math.min(L,1-L);return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0');};
   return '#'+f(0)+f(8)+f(4);}
-const GEN={};for(const g of [1,10,50,100,215])GEN[g]=couleurGen(g);
+const GEN={};for(const g of [1,10,51,100,215])GEN[g]=couleurGen(g);
 /* qui joue qui : [rejeu final, doublure de la nuit] */
 const QUI={
-  champion:['CH4-CHAMPION-a87c5c96','m3-g6000740'],
-  g1:['CH4-G1-MEILLEUR','m2-g6000740'], g10:['CH4-G10-MEILLEUR','m4-g6000740'], g50:['CH4-G50-MEILLEUR','m6-g6000740'],
-  g100:['CH4-G100-MEILLEUR','m1-g6000740'], g215:['CH4-G215-MEILLEUR','p26f6e3b2-g6000740'],
+  champion:['m3-g6000740','m3-g6000740'],   /* le champion a87c5c96 (champion-ryzen.js), rejeu du studio en regime max */
+  /* l'evolution : livree par le casting (CASTING-evolution-PRET, 6/12 5 h 10, accorde) : le meilleur de chaque generation, graine 6000481
+     (Crypto City au soir), regime max, controles exacts ; la 50 n'existe pas, c'est la 51. Plus de doublure pour eux. */
+  g1:['meneur-g1-g6000481','meneur-g1-g6000481'], g10:['meneur-g10-g6000481','meneur-g10-g6000481'], g51:['meneur-g51-g6000481','meneur-g51-g6000481'],
+  g100:['meneur-g100-g6000481','meneur-g100-g6000481'], g215:['meneur-g215-g6000481','meneur-g215-g6000481'],
   meute:[Array.from({length:26},(_,i)=>'CH4-G1-'+String(i+1).padStart(2,'0')),['m1','m2','m3','m4','m5','m6','m7','m8'].map(m=>m+'-g6000740')],
   /* les renvoyes de la generation 1 : 6 sur 26 (final) ; 2 sur 8 (doublure) */
   renvoyes:[['CH4-G1-RENVOYE-1','CH4-G1-RENVOYE-2','CH4-G1-RENVOYE-3','CH4-G1-RENVOYE-4','CH4-G1-RENVOYE-5','CH4-G1-RENVOYE-6'],['m4-g6000740','m7-g6000740']]
@@ -37,7 +39,7 @@ function plans(q){
      nitro coupee 23,4 puis rallumee 25,3 s, second decollage 51,9 s. UN PLAN PAR GESTE, chacun en temps reel continu : un saut de temps a
      l'interieur d'un plan faisait deborder la courbe du studio (temps de course negatifs, verdict chef 4 h 20). */
   const A=[['ch4-A12-titre-adn',0,5,3.5,"A1-A2 : le titre sur son passage, puis l'ADN en orbite (decollage a 6,5 s)",
-      [{de:0,a:2.5,camera:'fixe',cible:r('champion'),decalage:[10,0.6,8],pris:0.55,fov:35},
+      [{de:0,a:2.5,camera:'fixe',cible:r('champion'),decalage:[6,0.5,3],pris:0.5,fov:40}   /* brouillon 1 : la voiture passait trop loin ([10,0.6,8], 0,55) */,
        {de:2.5,a:5,camera:'orbite',cible:r('champion'),rayon:12,hauteur:2.5,angle:[200,290],fov:50}]],
     ['ch4-A3-placer',300,112/60,14.0,'A3 : SE PLACER, au sol avec nitro',[{de:0,a:112/60,camera:'poursuite',cible:r('champion'),recul:8,hauteur:1.6,vise:8,fov:58}]],
     ['ch4-A4-nitro',412,113/60,24.8,'A4 : NITRO, rallumee a 25,3 s',[{de:0,a:113/60,camera:'poursuite',cible:r('champion'),recul:[7,14],hauteur:[1.8,2.6],fov:[58,66]}]],
@@ -53,25 +55,33 @@ function plans(q){
     hote:QUI.meute[q][0],
     temps:[{a:0,course:4.0},{a:10,course:14.0},{a:12.5,gel:true}],
     plans:[{de:0,a:5,camera:'drone',cible:'groupe',hauteur:[60,18],recul:[-30,6],vise:12,fov:55},
-      {de:5,a:10,camera:'travelling',cible:'groupe',cote:[12,8],hauteur:0.8,avance:[-10,10],fov:42},
-      {de:10,a:12.5,camera:'orbite',cible:'groupe',rayon:28,hauteur:14,angle:[30,110],fov:50}]});
-  /* C : le meme passage de la route 0 (le premier decollage et sa reception), la meme camera, une generation apres l'autre */
-  const C=[['g1',1350,225],['g10',1575,150],['g50',1725,113],['g100',1838,75],['g215',1913,187]];
-  for(const [k,deb,n] of C){const g=+k.slice(1),d=+(n/60).toFixed(3);
-    L.push({nom:'ch4-C-'+k,debut:deb,duree:d,note:'C : le meilleur de la generation '+g+', le meme passage',
+      /* brouillon 1 : le travelling de cote perdait la meute, l'orbite de 28 m n'en montrait que 2-3 : poursuite basse DANS la meute, orbite plus large et plus haute */
+      {de:5,a:10,camera:'poursuite',cible:'groupe',recul:[7,5],hauteur:[1.3,1.0],cote:[2,-2],vise:14,fov:62},
+      {de:10,a:12.5,camera:'orbite',cible:'groupe',rayon:45,hauteur:24,angle:[30,100],fov:55}]});
+  /* C : generation apres generation, CE QUI ARRIVE VRAIMENT a chacun sur la route 0 de 6000481 (scene evolution-un-plan.json du casting) :
+     la 1 tombe a 21,73 s (une tour), la 10 a 50,55 s (en l'air), la 51 finit la route 0 a 53,03 s, la 100 a 60,82 s, la 215 a 56,25 s.
+     Chaque plan finit juste apres ce moment ; la meme poursuite pour tous. */
+  const C=[['g1',1350,225,18.6],['g10',1575,150,48.3],['g51',1725,113,51.45],['g100',1838,75,59.85],['g215',1913,187,53.6]];
+  for(const [k,deb,n,c0] of C){const g=+k.slice(1),d=+(n/60).toFixed(3);
+    L.push({nom:'ch4-C-'+k,debut:deb,duree:d,note:'C : le meilleur de la generation '+g+' sur 6000481, son moment (chute ou fin de la route 0)',
       voitures:[{rejeu:r(k),teinte:{couleur:GEN[g],force:0.35}}],hote:r(k),
-      temps:[{a:0,course:5.2},{a:d,course:5.2+d}],
+      temps:[{a:0,course:c0},{a:d,course:+(c0+d).toFixed(3)}],
       plans:[{de:0,a:d,camera:'poursuite',cible:r(k),recul:11,hauteur:3,cote:2.5,vise:10,fov:56}]});}
   /* D-E : les cinq ensemble, la montee, puis la pose longue (le ciel, la camera redescend). La pose longue elle-meme (117 trainees)
      est une demande au studio (pas encore faite) : ce plan donne le mouvement de camera et les cinq, la pose s'y ajoutera. */
-  const cinq=['g1','g10','g50','g100','g215'];
+  const cinq=['g1','g10','g51','g100','g215'];
   L.push({nom:'ch4-DE-evolution',debut:2100,duree:20,note:"D1 les cinq ensemble, D2 la montee, E la pose longue (camera qui redescend)",
     voitures:cinq.map(k=>({rejeu:r(k),teinte:{couleur:GEN[+k.slice(1)],force:0.45},trainee:GEN[+k.slice(1)]})),
-    hote:q?'m1-g6000740':r('g215'),
-    temps:[{a:0,course:3.0},{a:20,course:23.0}],
+    hote:r('g215'),
+    /* D1 dans la meilleure fenetre du casting (vols groupes, salto, croisement en l'air : 15,6-17,4 s) ; la montee part a 21,5 s :
+       la generation 1 tombe a 21,73 s sous la camera qui s'eleve */
+    temps:[{a:0,course:16.5},{a:20,course:36.5}],
     plans:[{de:0,a:5,camera:'poursuite',cible:'groupe',recul:[14,10],hauteur:[1.8,2.6],vise:12,fov:52},
-      {de:5,a:20,camera:'montee',cible:'groupe',hauteur:{cles:[[0,3],[0.167,260],[1,90]]},recul:10,devant:[150,220],fov:[55,62]}],
-    trainee:{duree:1.5,largeur:0.25,eclat:2.4},
+      /* brouillon 1 : la montee ne prend que hauteur [h0, h1] et devant en nombre (des cles donnaient NaN : ecran noir). D2 monte, puis E
+         un drone haut qui redescend lentement sur le groupe (« fais-la vivre ») */
+      {de:5,a:7.5,camera:'montee',cible:'groupe',hauteur:[3,260],recul:10,devant:180,fov:[55,62]},
+      {de:7.5,a:20,camera:'drone',cible:'groupe',hauteur:[260,90],recul:[-80,-35],vise:40,fov:[62,58]}],
+    trainee:{duree:0.8,largeur:0.12,eclat:1.8},
     poseLongue:{note:"a faire par le studio : les trainees de 117 courses (une par pilote de tete distinct, generations 1 a 215), visibles a partir de t(g) = 7.5 + 7.5 * ((g-1)/214)^(1/2.2) s du film, couleur par generation ; liste : schemas/donnees-anim.js suite[g][4..5]"}});
   return L;
 }

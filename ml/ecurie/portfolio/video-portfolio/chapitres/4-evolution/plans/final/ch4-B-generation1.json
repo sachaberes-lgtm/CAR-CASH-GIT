@@ -363,31 +363,35 @@
   {
    "de": 5,
    "a": 10,
-   "camera": "travelling",
+   "camera": "poursuite",
    "cible": "groupe",
+   "recul": [
+    7,
+    5
+   ],
+   "hauteur": [
+    1.3,
+    1
+   ],
    "cote": [
-    12,
-    8
+    2,
+    -2
    ],
-   "hauteur": 0.8,
-   "avance": [
-    -10,
-    10
-   ],
-   "fov": 42
+   "vise": 14,
+   "fov": 62
   },
   {
    "de": 10,
    "a": 12.5,
    "camera": "orbite",
    "cible": "groupe",
-   "rayon": 28,
-   "hauteur": 14,
+   "rayon": 45,
+   "hauteur": 24,
    "angle": [
     30,
-    110
+    100
    ],
-   "fov": 50
+   "fov": 55
   }
  ],
  "trainee": {

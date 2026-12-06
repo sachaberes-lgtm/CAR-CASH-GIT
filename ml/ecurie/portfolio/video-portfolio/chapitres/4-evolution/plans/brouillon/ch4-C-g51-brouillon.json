@@ -1,37 +1,37 @@
 {
- "nom": "ch4-C-g50",
- "note": "C : le meilleur de la generation 50, le meme passage",
+ "nom": "ch4-C-g51-brouillon",
+ "note": "C : le meilleur de la generation 51 sur 6000481, son moment (chute ou fin de la route 0) — BROUILLON : doublures de la nuit, 2 i/s, pour la planche",
  "debutDansLeChapitre": 1725,
- "ips": 60,
+ "ips": 2,
  "duree": 1.883,
  "sortie": {
   "largeur": 1920,
   "hauteur": 1080,
   "rendu": [
-   3840,
-   2160
+   1920,
+   1080
   ],
-  "sousImages": 5,
+  "sousImages": 1,
   "obturateur": 0.5
  },
  "voitures": [
   {
-   "rejeu": "CH4-G50-MEILLEUR",
+   "rejeu": "meneur-g51-g6000481",
    "teinte": {
-    "couleur": "#f73fda",
+    "couleur": "#f73fd8",
     "force": 0.35
    }
   }
  ],
- "hote": "CH4-G50-MEILLEUR",
+ "hote": "meneur-g51-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 5.2
+   "course": 51.45
   },
   {
    "a": 1.883,
-   "course": 7.083
+   "course": 53.333
   }
  ],
  "plans": [
@@ -39,7 +39,7 @@
    "de": 0,
    "a": 1.883,
    "camera": "poursuite",
-   "cible": "CH4-G50-MEILLEUR",
+   "cible": "meneur-g51-g6000481",
    "recul": 11,
    "hauteur": 3,
    "cote": 2.5,
@@ -63,5 +63,6 @@
   "saturation": 1.08,
   "vignette": 0.25,
   "grain": 1.2
- }
+ },
+ "lissage": 1
 }

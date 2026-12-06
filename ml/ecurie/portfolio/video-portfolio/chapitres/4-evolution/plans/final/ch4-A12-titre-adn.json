@@ -16,11 +16,11 @@
  },
  "voitures": [
   {
-   "rejeu": "CH4-CHAMPION-a87c5c96",
+   "rejeu": "m3-g6000740",
    "nom": "champion"
   }
  ],
- "hote": "CH4-CHAMPION-a87c5c96",
+ "hote": "m3-g6000740",
  "temps": [
   {
    "a": 0,
@@ -36,20 +36,20 @@
    "de": 0,
    "a": 2.5,
    "camera": "fixe",
-   "cible": "CH4-CHAMPION-a87c5c96",
+   "cible": "m3-g6000740",
    "decalage": [
-    10,
-    0.6,
-    8
+    6,
+    0.5,
+    3
    ],
-   "pris": 0.55,
-   "fov": 35
+   "pris": 0.5,
+   "fov": 40
   },
   {
    "de": 2.5,
    "a": 5,
    "camera": "orbite",
-   "cible": "CH4-CHAMPION-a87c5c96",
+   "cible": "m3-g6000740",
    "rayon": 12,
    "hauteur": 2.5,
    "angle": [

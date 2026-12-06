@@ -1,6 +1,6 @@
 {
  "nom": "ch4-C-g215",
- "note": "C : le meilleur de la generation 215, le meme passage",
+ "note": "C : le meilleur de la generation 215 sur 6000481, son moment (chute ou fin de la route 0)",
  "debutDansLeChapitre": 1913,
  "ips": 60,
  "duree": 3.117,
@@ -16,22 +16,22 @@
  },
  "voitures": [
   {
-   "rejeu": "CH4-G215-MEILLEUR",
+   "rejeu": "meneur-g215-g6000481",
    "teinte": {
     "couleur": "#ffc933",
     "force": 0.35
    }
   }
  ],
- "hote": "CH4-G215-MEILLEUR",
+ "hote": "meneur-g215-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 5.2
+   "course": 53.6
   },
   {
    "a": 3.117,
-   "course": 8.317
+   "course": 56.717
   }
  ],
  "plans": [
@@ -39,7 +39,7 @@
    "de": 0,
    "a": 3.117,
    "camera": "poursuite",
-   "cible": "CH4-G215-MEILLEUR",
+   "cible": "meneur-g215-g6000481",
    "recul": 11,
    "hauteur": 3,
    "cote": 2.5,

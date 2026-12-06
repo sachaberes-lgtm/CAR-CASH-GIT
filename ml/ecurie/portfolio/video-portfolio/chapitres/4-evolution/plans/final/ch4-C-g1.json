@@ -1,6 +1,6 @@
 {
  "nom": "ch4-C-g1",
- "note": "C : le meilleur de la generation 1, le meme passage",
+ "note": "C : le meilleur de la generation 1 sur 6000481, son moment (chute ou fin de la route 0)",
  "debutDansLeChapitre": 1350,
  "ips": 60,
  "duree": 3.75,
@@ -16,22 +16,22 @@
  },
  "voitures": [
   {
-   "rejeu": "CH4-G1-MEILLEUR",
+   "rejeu": "meneur-g1-g6000481",
    "teinte": {
     "couleur": "#9b4bf1",
     "force": 0.35
    }
   }
  ],
- "hote": "CH4-G1-MEILLEUR",
+ "hote": "meneur-g1-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 5.2
+   "course": 18.6
   },
   {
    "a": 3.75,
-   "course": 8.95
+   "course": 22.35
   }
  ],
  "plans": [
@@ -39,7 +39,7 @@
    "de": 0,
    "a": 3.75,
    "camera": "poursuite",
-   "cible": "CH4-G1-MEILLEUR",
+   "cible": "meneur-g1-g6000481",
    "recul": 11,
    "hauteur": 3,
    "cote": 2.5,

@@ -16,7 +16,7 @@
  },
  "voitures": [
   {
-   "rejeu": "m2-g6000740",
+   "rejeu": "meneur-g1-g6000481",
    "teinte": {
     "couleur": "#9b4bf1",
     "force": 0.45
@@ -24,7 +24,7 @@
    "trainee": "#9b4bf1"
   },
   {
-   "rejeu": "m4-g6000740",
+   "rejeu": "meneur-g10-g6000481",
    "teinte": {
     "couleur": "#af49f2",
     "force": 0.45
@@ -32,15 +32,15 @@
    "trainee": "#af49f2"
   },
   {
-   "rejeu": "m6-g6000740",
+   "rejeu": "meneur-g51-g6000481",
    "teinte": {
-    "couleur": "#f73fda",
+    "couleur": "#f73fd8",
     "force": 0.45
    },
-   "trainee": "#f73fda"
+   "trainee": "#f73fd8"
   },
   {
-   "rejeu": "m1-g6000740",
+   "rejeu": "meneur-g100-g6000481",
    "teinte": {
     "couleur": "#c335fa",
     "force": 0.45
@@ -48,7 +48,7 @@
    "trainee": "#c335fa"
   },
   {
-   "rejeu": "p26f6e3b2-g6000740",
+   "rejeu": "meneur-g215-g6000481",
    "teinte": {
     "couleur": "#ffc933",
     "force": 0.45
@@ -56,15 +56,15 @@
    "trainee": "#ffc933"
   }
  ],
- "hote": "m1-g6000740",
+ "hote": "meneur-g215-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 3
+   "course": 16.5
   },
   {
    "a": 20,
-   "course": 23
+   "course": 36.5
   }
  ],
  "plans": [
@@ -86,40 +86,44 @@
   },
   {
    "de": 5,
-   "a": 20,
+   "a": 7.5,
    "camera": "montee",
    "cible": "groupe",
-   "hauteur": {
-    "cles": [
-     [
-      0,
-      3
-     ],
-     [
-      0.167,
-      260
-     ],
-     [
-      1,
-      90
-     ]
-    ]
-   },
-   "recul": 10,
-   "devant": [
-    150,
-    220
+   "hauteur": [
+    3,
+    260
    ],
+   "recul": 10,
+   "devant": 180,
    "fov": [
     55,
     62
    ]
+  },
+  {
+   "de": 7.5,
+   "a": 20,
+   "camera": "drone",
+   "cible": "groupe",
+   "hauteur": [
+    260,
+    90
+   ],
+   "recul": [
+    -80,
+    -35
+   ],
+   "vise": 40,
+   "fov": [
+    62,
+    58
+   ]
   }
  ],
  "trainee": {
-  "duree": 1.5,
-  "largeur": 0.25,
-  "eclat": 2.4
+  "duree": 0.8,
+  "largeur": 0.12,
+  "eclat": 1.8
  },
  "ombres": {
   "carte": 4096,

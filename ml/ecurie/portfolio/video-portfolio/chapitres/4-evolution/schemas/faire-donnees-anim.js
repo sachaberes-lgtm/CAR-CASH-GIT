@@ -40,18 +40,28 @@ const vus=new Set();
 const suite=D.generations.map(G=>{const tete=(G.meneur||G.classes[0]).id, neuf=vus.has(tete)?0:1;vus.add(tete);
   return [G.generation,r(G.classes[0].palier,2),G.meneur?r(G.meneur.palier,2):null,G.date.slice(0,16),neuf,tete.slice(0,12)];});
 
-/* 4. LES CINQ DE L'EVOLUTION (DECOUPAGE.md § 5) : generations 1, 10, 50, 100 et la derniere. Le pilote retenu sera LE MEILLEUR DE LA
-   GENERATION SUR LA GRAINE DU TOURNAGE (le casting rejoue ses 26) ; en attendant, le pilote de tete (meneur, sinon premier classe), PROVISOIRE. */
-const derniere=D.generations[D.generations.length-1];
-const cinq=[1,10,50,100,derniere.generation].map(g=>{const G=D.generations[g],m=G.meneur||G.classes[0];
-  return{gen:g,id:m.id.slice(0,12),palier:r(m.palier,2),n:m.n,role:G.meneur?'meneur':'premier classe',provisoire:1};});
+/* 4. LES CINQ DE L'EVOLUTION : livres par le casting (CASTING-evolution-PRET, accorde 6/12 5 h 20) : le meilleur de chaque generation sur la
+   graine 6000481, et ce qui lui arrive vraiment sur la route 0 (tombe a t, ou finit la route 0 a t). Source : casting/scenes/evolution-un-plan.json.
+   5. LE GRAPHIQUE DES 12 GRAINES : casting/scenes/evolution-12-graines.json s'il existe (demande du chef au casting) ; sinon, en attendant,
+   compte depuis « autres_graines » de la meme scene (resume par graine : mort / sort / roule) : combien de fois chaque generation NE TOMBE PAS
+   sur la route 0, sur 12 graines. */
+const CASTING=path.resolve(__dirname,'../../../casting/scenes');
+const SCENE=JSON.parse(fs.readFileSync(path.join(CASTING,'evolution-un-plan.json'),'utf8'));
+const cinq=SCENE.pilotes.map(p=>({gen:p.generation,id:(/([0-9a-f]{12})/.exec(p.qui)||[])[1],rejeu:path.basename(p.rejeu,'.json'),
+  tombe:p.mort_route0?+p.mort_route0.t.toFixed(2):null,finit:p.sortie_route0_s!=null?+p.sortie_route0_s.toFixed(2):null}));
+let douze=null;
+const F12=path.join(CASTING,'evolution-12-graines.json');
+if(fs.existsSync(F12)){douze={source:'casting/scenes/evolution-12-graines.json',brut:JSON.parse(fs.readFileSync(F12,'utf8'))};}
+else{const c={};for(const a of SCENE.autres_graines)for(const [,g,k] of a.resume.matchAll(/g(\d+):(\w+)/g)){c[g]=c[g]||{mort:0,sort:0,roule:0};c[g][k]++;}
+  douze={source:'casting/scenes/evolution-un-plan.json, autres_graines (en attendant evolution-12-graines.json)',graines:SCENE.autres_graines.length,
+    gens:cinq.map(x=>({gen:x.gen,tombe:c[x.gen].mort,finit:c[x.gen].sort,roule:c[x.gen].roule,debout:SCENE.autres_graines.length-c[x.gen].mort}))};}
 const T=D.totaux;
 const out={source:D.source.commit,familles:D.familles,nNombres:nombres.length,
   totaux:{heures:T.heures,derniere:T.derniereGeneration,generations:T.generationsFinies,courses:T.coursesJouees,jours:Math.round(T.jours),debit24h:T.debit24h_h,
     nes:T.nes,renvoyes:T.renvoyes,surLaRoute:D.regles.surLaRoute,enfants:D.regles.enfantsParGeneration,courseParBot:D.regles.grainesParGeneration},
   champion:{id:c.id,ne:c.ne,origine:c.origine},mutation:{cle:MUT,avant:mut.avant,apres:mut.apres,index:nombres.findIndex(n=>n.c===MUT)},
-  nombres:nombres.map(n=>[n.f[0],r(n.v,4)]),noms:nombres.map(n=>n.c),grilles,suite,cinq};
+  nombres:nombres.map(n=>[n.f[0],r(n.v,4)]),noms:nombres.map(n=>n.c),grilles,suite,cinq,douze};
 const texte='/* fait par faire-donnees-anim.js depuis '+D.source.branche+' '+D.source.commit.slice(0,9)+' : ne pas editer */\nwindow.CH4='+JSON.stringify(out)+';\n';
 fs.writeFileSync(path.join(__dirname,'donnees-anim.js'),texte);
 console.log('donnees-anim.js',texte.length,'octets ;',nombres.length,'nombres ; grilles',grilles.map(g=>g.bots.length).join(','),'; suite',suite.length,
-  '; mutation',MUT,mut.avant,'->',mut.apres,'; cinq',JSON.stringify(cinq));
+  '; mutation',MUT,mut.avant,'->',mut.apres,'; cinq',JSON.stringify(cinq),'; douze',JSON.stringify(douze));

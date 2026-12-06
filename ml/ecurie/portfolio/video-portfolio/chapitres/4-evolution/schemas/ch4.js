@@ -182,7 +182,7 @@ function pixels(x,y,taille,coul,u,graine){
 }
 
 /* ===== C : LE MEME PASSAGE, GENERATION APRES GENERATION ===== */
-const ETAPES=[[1350,1575,1],[1575,1725,10],[1725,1838,50],[1838,1913,100],[1913,2100,215]];
+const ETAPES=[[1350,1575,D.cinq[0].gen],[1575,1725,D.cinq[1].gen],[1725,1838,D.cinq[2].gen],[1838,1913,D.cinq[3].gen],[1913,2100,D.cinq[4].gen]];   /* 1, 10, 51, 100, 215 */
 function etapeDe(f){for(const e of ETAPES)if(f>=e[0]&&f<e[1])return e;return ETAPES[ETAPES.length-1];}
 function passageC(f){
   const [a,b,g]=etapeDe(f), u=(f-a)/(b-a), q=ETAPES.findIndex(e=>e[0]===a)/4;
@@ -195,10 +195,12 @@ function passageC(f){
     maquette('C · LE JEU : LE MEME PASSAGE DE LA ROUTE 0, MEME CAMERA, GENERATION '+g);}
   const imp=f-a<10&&a>1350;
   compteur(g,W-MARGE,200,72,1,imp);
-  if(a===1350)legende('LE MEILLEUR DE LA GÉN. 1',null,f,1360,1572,C.blanc);
-  else legende('GÉNÉRATION SUIVANTE',null,f,a+1,Math.min(b-1,a+34),C.or);
+  /* ce qui arrive vraiment a ce pilote sur la route 0 (casting) ; aucun classement de vitesse (verdict chef 5 h 20) */
+  const c=D.cinq.find(x=>x.gen===g);
+  legende(ditCinq(c),a===1350?'LE MEILLEUR DE CHAQUE GÉNÉRATION':null,f,a+6,b-2,c.tombe!=null?C.rose:C.or);
 }
 
+function ditCinq(c){return 'GÉN. '+c.gen+' · '+(c.tombe!=null?'TOMBE À '+(c.tombe+1e-6).toFixed(1).replace('.',',')+' s':'FINIT');}
 /* le compteur de generation (en haut a droite pendant C, au centre pendant la pose longue) */
 function compteur(g,x,y,taille,a,impact){
   X.save();X.globalAlpha=a;X.font=taille+'px '+POLICE;X.textAlign='right';lueur(C.or,impact?40:20);X.fillStyle=C.or;
@@ -264,9 +266,25 @@ function vueDuCiel(f){
   if(f<2550)maquette('D2 · LE JEU : LA MONTEE (CAMERA MONTEE)');else maquette('E · LE JEU : LA POSE LONGUE (TRACES DU CASTING)');
   if(f>=2550&&f<3100){const fin=pas(3060,3100,f);compteur(gc,W/2+190,250,96,pas(2550,2570,f)*(1-fin),f>=3000&&f<3012);
     if(f>=3000&&f<3030){const u=pas(3000,3030,f);X.save();X.strokeStyle=C.or;X.globalAlpha=1-u;X.lineWidth=4;lueur(C.or,30);X.beginPath();X.arc(W/2+40,215,lin(60,420,sortie(u)),0,Math.PI*2);X.stroke();X.restore();sansLueur();}}
-  legende('JOUR ET NUIT',Math.floor(D.totaux.heures)+' HEURES',f,2575,2840,C.blanc);
-  legende(D.totaux.debit24h+' COURSES / HEURE',null,f,2850,2996,C.cyan);
-  legende(milliers(D.totaux.courses)+' COURSES','DE LA GÉNÉRATION 0 À LA '+D.totaux.derniere,f,3150,3300,C.or);
+  legende('JOUR ET NUIT',Math.floor(D.totaux.heures)+' HEURES',f,2575,2740,C.blanc);
+  legende(milliers(D.totaux.courses)+' COURSES',D.totaux.debit24h+' COURSES / HEURE · GÉNÉRATIONS 0 À '+D.totaux.derniere,f,2750,2996,C.cyan);
+  if(f>=3000)graphique(f);
+}
+/* ===== E2 : LE GRAPHIQUE DES 12 GRAINES (verdict chef 5 h 20 : « c'est ce graphique qui prouve ; le plan, lui, montre » ; lisible et en grand) =====
+   Pour chaque generation des cinq : sur 12 graines, combien de fois elle NE TOMBE PAS sur la route 0. Donnees : D.douze (casting). */
+function graphique(f){
+  const G=D.douze;if(!G||!G.gens)return;
+  const a=pas(3000,3014,f), N=G.graines||12;
+  X.save();X.globalAlpha=.82*a;X.fillStyle=C.noir;X.fillRect(0,0,W,H);X.restore();
+  texte('SUR '+N+' GRAINES',MARGE,170,22,C.gris,f-3004,3300-f,{lueur:0,vite:3});
+  texte('NE TOMBENT PAS SUR LA ROUTE 0',MARGE,236,44,C.blanc,f-3008,3300-f,{vite:3});
+  const x0=MARGE+300, L=W-x0-MARGE-300, h=96, y0=330;
+  G.gens.forEach((r,k)=>{const y=y0+k*(h+40), u=sortie(pas(3020+k*10,3070+k*10,f)), col=couleurGen(r.gen);
+    texte('GÉN. '+r.gen,MARGE,y+h*.68,34,col,f-3016-k*10,3300-f,{lueur:12,vite:4});
+    X.save();X.globalAlpha=a;X.strokeStyle='rgba(244,240,255,.25)';X.lineWidth=2;X.strokeRect(x0,y,L,h);
+    for(let j=1;j<N;j++){X.beginPath();X.moveTo(x0+L*j/N,y);X.lineTo(x0+L*j/N,y+h);X.stroke();}
+    lueur(col,18);X.fillStyle=col;X.fillRect(x0,y,L*r.debout/N*u,h);sansLueur();X.restore();
+    if(u>.98)texte(r.debout+' / '+N,x0+L+30,y+h*.68,40,C.blanc,f-3070-k*10,3300-f,{lueur:10,vite:4});});
 }
 function milliers(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
 /* l'horaire de la pose longue : la generation g (1 a 215) passe au compteur a l'image tPose(g) ; lent puis de plus en plus vite, 215 a l'image 3000 */

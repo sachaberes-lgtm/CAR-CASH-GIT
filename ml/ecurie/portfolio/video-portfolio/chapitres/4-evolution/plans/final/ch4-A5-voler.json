@@ -16,11 +16,11 @@
  },
  "voitures": [
   {
-   "rejeu": "CH4-CHAMPION-a87c5c96",
+   "rejeu": "m3-g6000740",
    "nom": "champion"
   }
  ],
- "hote": "CH4-CHAMPION-a87c5c96",
+ "hote": "m3-g6000740",
  "temps": [
   {
    "a": 0,
@@ -36,7 +36,7 @@
    "de": 0,
    "a": 1.25,
    "camera": "poursuite",
-   "cible": "CH4-CHAMPION-a87c5c96",
+   "cible": "m3-g6000740",
    "recul": 10,
    "hauteur": [
     2,

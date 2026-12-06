@@ -1,5 +1,4 @@
 Rejeux attendus du casting (demande ch4-pour-casting.md v3), a remplacer par leurs vrais noms :
-CH4-CHAMPION-a87c5c96
 CH4-G1-01
 CH4-G1-02
 CH4-G1-03
@@ -26,8 +25,3 @@ CH4-G1-23
 CH4-G1-24
 CH4-G1-25
 CH4-G1-26
-CH4-G1-MEILLEUR
-CH4-G10-MEILLEUR
-CH4-G50-MEILLEUR
-CH4-G100-MEILLEUR
-CH4-G215-MEILLEUR

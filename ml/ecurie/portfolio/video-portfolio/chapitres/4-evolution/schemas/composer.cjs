@@ -12,7 +12,7 @@ const A=process.argv.slice(2),opt=(n,d)=>{const i=A.indexOf('--'+n);return i>=0?
 const SORTIE=path.resolve(A[0]),IMAGES=opt('images',null);
 const CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PLANS=[[0,'A1 entrée, titre'],[150,"A2 l'ADN"],[300,'A3 se placer'],[412,'A4 nitro'],[525,'A5 voler'],
-  [600,'B1 génération 1'],[900,'B2 au ras du sol'],[1200,'B3 sélection'],[1350,'C1 gén. 1'],[1575,'C2 gén. 10'],[1725,'C3 gén. 50'],
+  [600,'B1 génération 1'],[900,'B2 au ras du sol'],[1200,'B3 sélection'],[1350,'C1 gén. 1'],[1575,'C2 gén. 10'],[1725,'C3 gén. 51'],
   [1838,'C4 gén. 100'],[1913,'C5 gén. 215'],[2100,'D1 les cinq'],[2400,'D2 la montée'],[2550,'E1 la pose longue'],[3000,"E2 l'œuvre"]];
 const nomPlan=F=>{let p=PLANS[0][1];for(const[a,b]of PLANS)if(F>=a)p=b;return p;};
 /* les films du brouillon */
@@ -36,14 +36,14 @@ const html=`<!doctype html><html><head><meta charset="utf-8"><style>@font-face{f
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>${fs.readFileSync(path.join(ICI,'donnees-anim.js'),'utf8')}</script><script>${fs.readFileSync(path.join(ICI,'ch4.js'),'utf8')}</script>
 <script>
-const A=window.CH4ANIM,cv=document.getElementById('c'),x=cv.getContext('2d');
+const A=window.CH4ANIM,cv=document.getElementById('c'),x=cv.getContext('2d'),couche=document.createElement('canvas');couche.width=1920;couche.height=1080;const cc=couche.getContext('2d');
 const COL=5,TW=576,TH=324,BAR=24,pl=document.createElement('canvas');pl.width=COL*TW;pl.height=Math.ceil(55/COL)*(TH+BAR);const p=pl.getContext('2d');
 p.fillStyle='#05030c';p.fillRect(0,0,pl.width,pl.height);
 /* les cinq : quel rejeu porte quelle generation (D1) */
 const QUIGEN={};
 window.poser=async function(s){
   x.clearRect(0,0,1920,1080);
-  if(s.fond){const im=new Image();im.src=s.fond;await im.decode();x.drawImage(im,0,0,1920,1080);A.dessiner(x,s.F,{reel:true});}
+  if(s.fond){const im=new Image();im.src=s.fond;await im.decode();x.drawImage(im,0,0,1920,1080);A.dessiner(cc,s.F,{reel:true});x.drawImage(couche,0,0);}   /* dessiner() efface son canevas : les surimpressions sur un calque a part */
   else A.dessiner(x,s.F,{});
   /* D1 : les etiquettes a la vraie place des voitures */
   if(s.etiq&&s.F>=2112&&s.F<2232)s.etiq.forEach((e,j)=>{if(!e.vis)return;const g=A.CINQ[j];if(g==null)return;
