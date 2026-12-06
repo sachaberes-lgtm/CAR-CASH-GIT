@@ -181,8 +181,9 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   - **largeur** = l'étendue horizontale, à l'écran, des SOMMETS de la carrosserie (dédoublonnés à 5 cm, 3 000 au plus), sans les ailes de vol
     (une pièce dont le centre est à plus de 1,2 m de l'axe). Les ailes restent à l'image. La boîte en 8 coins dépassait l'œil de 5 à 44 % sur
     une caisse en roulis (avec les ailes, de 50 à 60 %). `?boiteDiag=1` (`tourner.js --boite-diag`) journalise la boîte et ses pièces.
-  - **toutes les caisses à l'écran comptent** (taille, bord, occultation, recouvrement), figurant ou pas ; `"cadre": {"figurants": "libres"}`
-    = l'ancienne règle (seules les `montrees` du plan).
+  - **toutes les caisses à l'écran comptent** (taille, bord, recouvrement), figurant ou pas ; `"cadre": {"figurants": "libres"}`
+    = l'ancienne règle (seules les `montrees` du plan). L'**occultation** ne compte que les caisses que le plan montre (cible, `sujets`,
+    `montrees`) : une caisse au loin, cachée par la route, n'est pas à l'écran (meute v4 : le témoin, à 55 m, caché 16 images par la route dans le dernier plan, dont seule la tête est le sujet).
   - **bord** : une caisse coupée par le bord du cadre plus de `maxBord` (3) images d'affilée ; échec si `exige` contient `"bord"`.
   - **croix** : `angleHaut` (images.json) = l'angle entre l'axe caméra → caisse et le haut de la caisse ; sous 30° (de dessus) ou au-delà
     de 150° (de dessous), plus de `max` images : échec pour un SUJET si `exige` contient `"croix"`, avertissement pour les autres.

@@ -396,7 +396,10 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
     RECS.forEach((r,k)=>{if(!montre[k])return;const sujet=i=>plq(i).cible===r.rejeu||(Array.isArray(plq(i).sujets)&&plq(i).sujets.indexOf(r.rejeu)>=0);
       const vu=i=>compte(i,k)&&L[i].voit[k][1]===1&&L[i].voit[k][2]===0;
       const W9=[];for(let i=0;i<n;i++)if(dans(i)&&vu(i))W9.push(L[i].voit[k][0]);W9.sort((a,b)=>a-b);
-      const petit=suites(i=>vu(i)&&L[i].voit[k][0]<(sujet(i)?TA.sujet:TA.autres)),cache=suites(i=>compte(i,k)&&L[i].voit[k][1]===1&&L[i].voit[k][2]===1);
+      /* (6/12 12 h 30) l'occultation ne compte que les caisses que le plan MONTRE (cible, « sujets », « montrees ») : le verdict v3 (point 7) etend
+         taille, bord et recouvrement a toutes les caisses a l'ecran, pas l'occultation (une caisse au loin cachee par la route n'est pas a l'ecran) */
+      const compteOcc=i=>{if(sujet(i))return true;const M=plq(i).montrees;return Array.isArray(M)&&M.indexOf(r.rejeu)>=0;};
+      const petit=suites(i=>vu(i)&&L[i].voit[k][0]<(sujet(i)?TA.sujet:TA.autres)),cache=suites(i=>compteOcc(i)&&L[i].voit[k][1]===1&&L[i].voit[k][2]===1);
       /* bord (point 7) : coupee par le bord du cadre ; croix (point 9) : vue a moins de 30 degres de son dessus ou de son dessous */
       const croixF=i=>L[i].voit[k][4]!=null&&(L[i].voit[k][4]<30||L[i].voit[k][4]>150);
       const coupe=suites(i=>vu(i)&&L[i].voit[k][3]===1),croixS=suites(i=>vu(i)&&croixF(i)),croixSujet=suites(i=>vu(i)&&sujet(i)&&croixF(i));
