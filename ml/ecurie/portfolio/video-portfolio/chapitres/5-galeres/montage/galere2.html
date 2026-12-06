@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>ch5 · montage de la galère 2</title></head>
+<body style="margin:0;background:#000">
+<!-- ===== LE MONTAGE DE LA GALÈRE 2 (la mine), PAR L'ENCODEUR COMMUN (6/12/2026, session ch5) =====
+     Lancé sans fenêtre par reglages/lancer-page.cjs (page servie à « / », dépôt à /depot/, labo à /labo/).
+     Les images : deux films du studio (A : machine sans frein ; B : frein-60, même graine), relus image par image (LecteurPlan), déjà étalonnés.
+     L'habillage : la charte (carton GALÈRE 2, mention PALIER 30, compteur de vitesse lu dans sons.json du studio, texte qui s'écrit),
+     plus la touche ↓ du bot, allumée d'après les VRAIES touches du rejeu (B = flèche du bas).
+     Paramètres : ?A=<dossier du film A sous /labo/>&B=<dossier du film B>&rejeuB=<rejeu sous /labo/>&de=21&a=42.3333&nom=<sortie.mp4>
+     Les temps (de, a) sont des temps du chapitre (decoupage.js) ; le film A couvre les temps 21 → 33, le film B commence au temps 33. -->
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/police.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/charte.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/chapitres/5-galeres/decoupage.js"></script>
+<script>
+(async function(){'use strict';
+const etat=t=>{window.__etat=t;};
+try{
+  const Q=new URLSearchParams(location.search),D=window.DECOUPAGE,CH=window.CHARTE,C=CH.C,G=CH.G;
+  const DE=+(Q.get('de')||21),A_=+(Q.get('a')||42+1/3),NOM=Q.get('nom')||'essai-galere2.mp4';
+  const T_A=21,T_B=33; /* le film A commence au temps 21 du chapitre, le film B au temps 33 */
+  const json=async u=>(await fetch(u,{cache:'no-store'})).json();
+  const nomFilm=d=>d.replace(/\/$/,'').split('/').pop();
+  const fA=Q.get('A'),fB=Q.get('B');
+  const [imA,soA,imB,soB,rjB]=await Promise.all([json(fA+'/images.json'),json(fA+'/sons.json'),json(fB+'/images.json'),json(fB+'/sons.json'),json(Q.get('rejeuB'))]);
+  const plA=await LecteurPlan.ouvrir(fA+'/'+(Q.get('nomA')||nomFilm(fA))+'.mp4'),plB=await LecteurPlan.ouvrir(fB+'/'+(Q.get('nomB')||nomFilm(fB))+'.mp4');
+  /* la flèche du bas (B) du rejeu de frein-60 : enfoncée ou non, à chaque image du jeu */
+  {let d=0;const S=[];for(const m of String(rjB.touches||'').matchAll(/(\d+)([GDHBNCgdhbnc])/g)){d+=+m[1];if(m[2].toUpperCase()==='B')S.push([d,m[2]==='B'?1:0]);}
+    window.__freinB=S;}
+  const freineA=img=>{let v=0;for(const [i,e] of window.__freinB){if(i>img)break;v=e;}return v;};
+  const f0=D.img(DE),f1=D.img(A_),N=f1-f0;
+  const enc=await EncodeurCommun.ouvrir({nom:NOM,images:N});
+  const hab=document.createElement('canvas');hab.width=1920;hab.height=1080;const g=hab.getContext('2d');
+  const premierFrein=window.__freinB.find(s=>s[1]===1);
+  const journal={de:DE,a:A_,images:N,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
+  /* la touche ↓, en blocs de la charte (pairs), en bas à droite, 24 px au-dessus du compteur (sa capitale : 7 × 8 px sur la ligne 984) */
+  const FLECHE=['..XX..','..XX..','..XX..','XXXXXX','.XXXX.','..XX..'];
+  function touche(x,y,on,age){const p=10,cote=96;g.save();
+    g.fillStyle=on?C.or:'rgba(39,32,70,.85)';g.fillRect(x,y,cote,cote);g.fillStyle=on?C.orFonce||'#7a4400':C.encre0;g.fillRect(x+6,y+6,cote-12,cote-12);
+    const col=on?C.or:'#6f6690';FLECHE.forEach((l,j)=>[...l].forEach((c,i)=>{if(c==='X'){g.fillStyle=col;g.fillRect(x+18+i*p,y+18+j*p,p,p);}}));
+    if(on&&age<14){g.globalAlpha=1-age/14;g.strokeStyle=C.or;g.lineWidth=6;g.strokeRect(x-age*3,y-age*3,cote+age*6,cote+age*6);}
+    g.restore();}
+  let allumeDepuis=-99;
+  for(let f=f0;f<f1;f++){
+    const b=(f-D.PHASE)/D.IT,enA=b<T_B,k=enA?f-D.img(T_A):f-D.img(T_B);
+    const im=(enA?imA:imB).images[k],so=(enA?soA:soB).voitures[0].images[k];
+    if(!im||!so)throw new Error('image '+k+' absente du film '+(enA?'A':'B'));
+    const film=await (enA?plA:plB).image(k);
+    g.clearRect(0,0,1920,1080);
+    /* une bande sombre douce en bas, sous les textes (lisibilité : verdict v1, point 4) */
+    const bande=g.createLinearGradient(0,1080-300,0,1080);bande.addColorStop(0,'rgba(7,5,15,0)');bande.addColorStop(1,'rgba(7,5,15,.62)');g.fillStyle=bande;g.fillRect(0,1080-300,1920,300);
+    if(f<D.img(T_A)+56)CH.carton(g,f-D.img(T_A),{mot:'GALÈRE',chiffre:'2',duree:56,fond:false,sortie:'fondu'});
+    if(b>=23.5)CH.mention(g,f-D.img(23.5),{texte:'PALIER 30',coin:'hd',duree:100000});
+    const enVie=so[0]!==3;
+    if(b>=23.5&&enVie)CH.compteur(g,f-D.img(23.5),{valeur:ff=>{const kk=Math.max(0,k-(f-D.img(23.5)-ff));const s2=(enA?soA:soB).voitures[0].images[kk];return s2?s2[3]:0;},chiffres:4,etiquette:'KM/H',aligne:'droite',p:G.tailles.titre});
+    /* le texte s'écrit sur la mort (temps 31) et reste lisible par-dessus la coupe, jusqu'au temps 35 où il s'efface */
+    if(b>=31&&b<37)CH.texteQuiSEcrit(g,f-D.img(31),{texte:'IL NE FREINAIT JAMAIS',p:G.tailles.mot,debutSortie:D.img(35)-D.img(31)});
+    if(!enA){const on=freineA(im.image);if(on&&allumeDepuis<0)allumeDepuis=f;if(!on)allumeDepuis=-99;
+      touche(G.droite-96,G.ligneBas-7*G.tailles.titre-24-96,on,on?f-allumeDepuis:99);if(on)journal.freinAllume.push(f);}
+    const coupe=f===f0||f===D.img(T_B);if(coupe)journal.coupes.push(f);
+    await enc.image({film,filmEtalonne:true,habillage:hab,coupe});film.close();
+    if((f-f0)%30===0)etat('image '+(f-f0)+' / '+N);
+  }
+  const bilan=await enc.fermer();
+  journal.freinAllume=journal.freinAllume.length?[journal.freinAllume[0],journal.freinAllume[journal.freinAllume.length-1],journal.freinAllume.length]:[];
+  window.__resultat={bilan,journal};
+  etat(bilan.ok?'FINI '+N+' images':'ECHEC '+JSON.stringify(bilan).slice(0,300));
+}catch(e){window.__resultat={erreur:String(e&&e.stack||e)};etat('ECHEC '+String(e&&e.message||e));}
+})();
+</script>
+</body></html>
