@@ -1,0 +1,12 @@
+{
+  "aide": "Le montage du chapitre 3 (1 800 images). Chaque tranche : un film du studio (chemin dans le labo), ses images [de, a) ; elles se suivent bout à bout. Une tranche dont le film manque est prise dans le film de travail (secours, aux mêmes images du chapitre) et le bilan le dit. roulis : le quart de tour de C3, images du chapitre [de, a), en degrés (l'angle mesuré du ruban, pour qu'il finisse à l'horizontale).",
+  "secours": "ch3/ch3-travail-v3.mp4",
+  "tranches": [
+    {"id": "A1-A2", "film": "studio/films/ch3-a1a2-v4/ch3-a1a2-v4.mp4", "de": 45, "a": 659},
+    {"id": "B1", "film": "studio/films/ch3-b1-v2/ch3-b1-v2.mp4", "de": 44, "a": 484},
+    {"id": "B2", "film": "studio/films/ch3-b2-expert/ch3-b2-expert.mp4", "de": 45, "a": 220},
+    {"id": "C1", "film": "studio/films/ch3-c1-vol/ch3-c1-vol.mp4", "de": 45, "a": 221},
+    {"id": "C2-C3", "film": "studio/films/ch3-c2c3-v2/ch3-c2c3-v2.mp4", "de": 45, "a": 440}
+  ],
+  "roulis": {"de": 1646, "a": 1778, "degres": 90}
+}

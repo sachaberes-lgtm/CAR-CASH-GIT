@@ -1,0 +1,134 @@
+<!doctype html><meta charset="utf-8"><title>ch3 : le montage final (films du studio + charte, encodeur commun)</title>
+<body style="background:#000;color:#ccc;margin:0"><pre id="etat" style="position:fixed;top:0;left:0;margin:4px;z-index:2">…</pre>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/police.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/charte.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/chapitres/3-le-defi/echelle/echelle.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/chapitres/3-le-defi/partition.js"></script>
+<script>
+/* ===== CHAPITRE 3 : LE MONTAGE FINAL (6/12/2026, session ch3 ; « le jeu d'abord », films du studio, charte commune) =====
+   Les 1 800 images du chapitre, bout à bout, d'après montage-ch3.json : chaque tranche est un film du studio (déjà étalonné par lui :
+   filmEtalonne), relu image par image (lecteur-plan.js). Une tranche dont le film n'est pas encore tourné est prise dans le film de travail,
+   aux mêmes images du chapitre (secours : le bilan le dit, tranche par tranche).
+   Posé sur le film (avant l'encodeur, en lumière : seuls les néons se voient) : la petite échelle de B1, qui revient en B2 avec le socle d'or
+   de l'expert (echelle/echelle.js, partition.js). Le quart de tour de C3 (roulis) tourne le film autour du centre, agrandi juste assez pour
+   couvrir l'image (les plans C2-C3 sont rendus en 4K pour ça).
+   Posé en habillage (charte/charte.js, après l'étalonnage) : le titre « 3 · LE DÉFI » à sa place fixe, la phrase clé à 56 px en haut à gauche
+   sur deux lignes, les textes du bas (42 px), les deux bouts de l'échelle (1 et 30).
+   Le son : les sons du jeu viendront du mixage (charte-son, mixer.cjs) ; d'ici là &son=<wav du labo> ou un silence de la bonne longueur.
+   Paramètres : [&montage=<json dans ce dossier>] [&de=0&a=1800 : une partie du chapitre, pour un essai] [&son=<wav>] [&nom=<sortie.mp4>]
+   Lancé par : node reglages/lancer-page.cjs chapitres/3-le-defi/montage "montage.html?…" "$VIDEO_LABO/ch3/final" --qui "ch3 montage" */
+'use strict';
+const Q=new URLSearchParams(location.search),R={tranches:[]};window.__resultat=R;
+const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+const W=1920,H=1080,K=CHARTE.C,G=CHARTE.G,C=window.CH3,EC=C.echelle,ECH=window.Echelle;
+const borne=(x,a,b)=>x<a?a:(x>b?b:x),u01=(i,a,d)=>borne((i-a)/d,0,1);
+
+/* ---------- la petite échelle (la même que l'animatique accordée, verdicts v2b et v2c) ---------- */
+const CAL=new OffscreenCanvas(W,H),gc=CAL.getContext('2d');
+const MQ=new OffscreenCanvas(EC.cadre.l,EC.cadre.h),gq=MQ.getContext('2d');
+const PE={geometrie:{disposition:'escalier',xExpert:1566,yExpert:276,vide:false},lueur:2,
+  evenements:ECH.suite(1,30,0,0,'contour',8).map((e,q)=>Object.assign(e,{image:EC.barreau(q+1)})).concat([{image:EC.fin-14,barreaux:'tous',etat:'absent',duree:12}]),
+  camera:[{image:0,zoom:1,cible:'tout'}]};
+const X=EC.expert,PX={geometrie:{disposition:'escalier',xExpert:1566,yExpert:276,vide:false},lueur:2,respire:true,
+  evenements:[{image:0,barreaux:'tous',etat:'contour',duree:0},{image:X.allume,expert:'allume',duree:14}],camera:[{image:0,zoom:1,cible:'tout'}]};
+const GEO=ECH.geometrie(PE.geometrie);
+const sx=v=>EC.cadre.x+(v-40)*EC.cadre.l/1780,sy=v=>EC.cadre.y+(v-60)*EC.cadre.h/1000;
+/* rend l'opacité de l'échelle à l'image i du chapitre (0 = absente), et dessine son calque fondu dans MQ */
+function echelle(i){
+  const deux=i>=X.debut&&i<X.fin;
+  if(!deux&&(i<EC.debut||i>=EC.fin))return 0;
+  const a=deux?Math.min(u01(i,X.debut,10),1-u01(i,X.fin-8,8)):Math.min(u01(i,EC.debut,10),1-u01(i,EC.fin-8,8));
+  gc.setTransform(1,0,0,1,0,0);gc.clearRect(0,0,W,H);ECH.dessiner(gc,i,deux?PX:PE);
+  const dw=MQ.width,dh=MQ.height;
+  gq.globalCompositeOperation='source-over';gq.clearRect(0,0,dw,dh);gq.drawImage(CAL,40,60,1780,1000,0,0,dw,dh);gq.globalCompositeOperation='destination-in';
+  const fx=gq.createLinearGradient(0,0,dw,0);fx.addColorStop(0,'rgba(0,0,0,0)');fx.addColorStop(.06,'#000');fx.addColorStop(.94,'#000');fx.addColorStop(1,'rgba(0,0,0,0)');gq.fillStyle=fx;gq.fillRect(0,0,dw,dh);
+  const fy=gq.createLinearGradient(0,0,0,dh);fy.addColorStop(0,'rgba(0,0,0,0)');fy.addColorStop(.08,'#000');fy.addColorStop(.94,'#000');fy.addColorStop(1,'rgba(0,0,0,0)');gq.fillStyle=fy;gq.fillRect(0,0,dw,dh);
+  gq.globalCompositeOperation='source-over';
+  return {a,deux};}
+/* l'échelle posée EN LUMIÈRE sur le film (mode additif ; l'or de l'expert redessiné plein : en additif il virerait au blanc) */
+function poserEchelle(g,e){
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=e.a;g.drawImage(MQ,EC.cadre.x,EC.cadre.y);g.globalCompositeOperation='source-over';
+  if(e.deux){const x0=sx(1470),y0=sy(190),x1=sx(1670),y1=sy(300);g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.drawImage(MQ,EC.cadre.x,EC.cadre.y);}
+  g.restore();}
+/* ses deux bouts, en habillage (la police de la charte, blocs pairs, lisibles) */
+function boutsEchelle(g,i,e){
+  const b1=GEO.barreaux[0],b30=GEO.barreaux[29],p=4;
+  if(e.deux||i>=EC.barreau(1)){const x=CHARTE.pair(sx(b1.x-14)-8*p),y=CHARTE.pair(sy(b1.y-22));
+    CHARTE.peindreLisible(g,CHARTE.blocs('1',x,y,p),{couleur:ECH.couleur(1,30),alpha:e.a});}
+  if(e.deux||i>=EC.barreau(30)){const x=CHARTE.pair(sx(b30.x+b30.w/2)-8*p),y=CHARTE.pair(sy(b30.y+b30.h+14));
+    CHARTE.peindreLisible(g,CHARTE.blocs('30',x,y,p),{couleur:ECH.couleur(30,30),alpha:e.a});}}
+
+/* ---------- les textes de la partition, sur la charte ---------- */
+const LIGNES={cle:G.ligneHaut,cle2:G.ligneHaut+12*G.tailles.titre,bas:G.ligneBas2,bas2:G.ligneBas};
+function textes(g,i){
+  for(const t of C.textes){
+    if(i<t.debut||i>=t.fin)continue;const f=i-t.debut,n=Array.from(t.texte).length;
+    if(t.zone==='titre'){CHARTE.titreChapitre(g,f,{numero:3,titre:'LE DÉFI'});continue;}
+    const cle=/^cle/.test(t.zone),cad=Math.min(2,30/Math.max(1,n)),sortie=Math.ceil(n*cad/2)+2;
+    CHARTE.texteQuiSEcrit(g,f,{texte:t.texte,cle,x:G.gauche,ligne:LIGNES[t.zone],couleur:t.couleur==='or'?K.or:undefined,debutSortie:(t.fin-t.debut)-sortie});}}
+
+/* ---------- le quart de tour de C3 : l'angle à l'image i, et l'échelle qui couvre l'image ---------- */
+function roulis(RL,i){if(!RL||i<RL.de)return 0;const u=u01(i,RL.de,RL.a-RL.de);return RL.degres*CHARTE.E.glisse(u)*Math.PI/180;}
+
+(async()=>{try{
+  const M=await (await fetch(Q.get('montage')||'montage-ch3.json',{cache:'no-store'})).json();
+  const DE=+(Q.get('de')||0),A=+(Q.get('a')||C.IMAGES);
+  /* les tranches, posées sur les images du chapitre */
+  let pos=0;const TR=[];
+  for(const t of M.tranches){const n=t.a-t.de;
+    let ok=false;try{const r=await fetch('/labo/'+t.film,{headers:{Range:'bytes=0-15'},cache:'no-store'});ok=r.status===206||r.status===200;}catch(e){}
+    let IM=null;if(ok){try{const r=await fetch('/labo/'+t.film.replace(/\.mp4$/,'').replace(/[^/]+$/,'')+'images.json',{cache:'no-store'});if(r.ok)IM=await r.json();}catch(e){}}
+    TR.push({id:t.id,film:ok?t.film:M.secours,secours:!ok,de:ok?t.de:pos,debut:pos,fin:pos+n,IM});
+    R.tranches.push({id:t.id,film:ok?t.film:M.secours+' (SECOURS : '+t.film+' pas encore tourné)',images:[t.de,t.a],chapitre:[pos,pos+n]});
+    pos+=n;}
+  if(pos!==C.IMAGES)throw new Error('le montage fait '+pos+' images, le chapitre '+C.IMAGES);
+  const N=A-DE;R.de=DE;R.a=A;
+  let son=null;if(Q.get('son')){const b=await (await fetch('/labo/'+Q.get('son'))).arrayBuffer();son=lireWav(b);}
+  const enc=await EncodeurCommun.ouvrir({nom:Q.get('nom')||'3-le-defi.mp4',images:N});
+  const ch=new OffscreenCanvas(W,H),gh=ch.getContext('2d');
+  const f1=new OffscreenCanvas(W,H),g1=f1.getContext('2d');
+  let f4=null,g4=null;
+  const ouverts={};const lecteur=async film=>ouverts[film]||(ouverts[film]=await LecteurPlan.ouvrir('/labo/'+film));
+  const t0=performance.now();let trAvant=null,planAvant=null;
+  for(let i=DE;i<A;i++){
+    const tr=TR.find(t=>i>=t.debut&&i<t.fin),k=tr.de+(i-tr.debut),pl=await lecteur(tr.film);
+    if(k>=pl.images)throw new Error(tr.id+' : image '+k+' demandée, le film en a '+pl.images);
+    const img=await pl.image(k),grand=img.displayWidth>=3000;
+    const pIm=tr.IM&&tr.IM.images[k]?tr.IM.images[k].plan:null;
+    const coupe=i===DE||tr!==trAvant||(pIm!==null&&planAvant!==null&&pIm!==planAvant);trAvant=tr;planAvant=pIm;
+    /* le film : tel quel, ou tourné (roulis de C3) ; l'échelle en lumière par-dessus */
+    const th=roulis(M.roulis,i),e=echelle(i);let film=img;
+    if(th||e){
+      let g=g1,cv=f1,w=W,h=H;
+      if(grand){if(!f4){f4=new OffscreenCanvas(3840,2160);g4=f4.getContext('2d');}g=g4;cv=f4;w=3840;h=2160;}
+      g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,w,h);
+      if(th){const c=Math.abs(Math.cos(th)),s=Math.abs(Math.sin(th)),z=Math.max((w*c+h*s)/w,(w*s+h*c)/h);
+        g.translate(w/2,h/2);g.rotate(-th);g.scale(z,z);g.drawImage(img,-w/2,-h/2,w,h);g.setTransform(1,0,0,1,0,0);}
+      else g.drawImage(img,0,0,w,h);
+      if(e){g.save();g.scale(w/W,h/H);poserEchelle(g,e);g.restore();}
+      film=cv;}
+    gh.clearRect(0,0,W,H);textes(gh,i);if(e)boutsEchelle(gh,i,e);
+    await enc.image({film,filmEtalonne:true,habillage:ch,coupe});img.close();
+    if((i-DE)%30===0)dire('image '+i+' ('+(i-DE)+'/'+N+')');}
+  for(const f in ouverts)try{ouverts[f].fermer();}catch(e){}
+  const L=N*800,Gs=new Float32Array(L),Ds=new Float32Array(L);
+  if(son){Gs.set(son[0].subarray(DE*800,DE*800+L));Ds.set(son[1].subarray(DE*800,DE*800+L));}
+  enc.son(Gs,Ds);R.son=Q.get('son')||'silence (en attendant le mixage des sons du jeu)';
+  const b=await enc.fermer();b.msParImage=+((performance.now()-t0)/N).toFixed(1);R.bilan=b;
+  dire((b.ok?'FINI ':'ECHEC ')+JSON.stringify(b));
+}catch(e){dire('ECHEC '+(e.stack||e));}})();
+
+/* un WAV (PCM 16 ou float 32) 48 kHz : rend [gauche, droite] */
+function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
+  while(o+8<=d.byteLength){const id=String.fromCharCode(d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)),n=d.getUint32(o+4,true);
+    if(id==='fmt ')fmt={f:d.getUint16(o+8,true),c:d.getUint16(o+10,true),r:d.getUint32(o+12,true),b:d.getUint16(o+22,true)};
+    if(id==='data')data={o:o+8,n};o+=8+n+(n&1);}
+  if(!fmt||!data)throw new Error('WAV illisible');if(fmt.r!==48000)throw new Error('WAV a '+fmt.r+' Hz (48000 attendu)');
+  const oct=fmt.b/8,n=Math.floor(data.n/(oct*fmt.c)),Gw=new Float32Array(n),Dw=new Float32Array(n);
+  for(let i=0;i<n;i++)for(let c=0;c<Math.min(2,fmt.c);c++){const p=data.o+(i*fmt.c+c)*oct,v=fmt.f===3?d.getFloat32(p,true):d.getInt16(p,true)/32768;(c?Dw:Gw)[i]=v;}
+  if(fmt.c===1)Dw.set(Gw);return [Gw,Dw];}
+</script>
