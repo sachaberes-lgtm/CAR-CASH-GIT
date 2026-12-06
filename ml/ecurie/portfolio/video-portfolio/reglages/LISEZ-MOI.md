@@ -55,6 +55,23 @@ aperçu (AAC) et vérifie le fichier.
 Sortie : `<nom>.mp4` (vidéo + aperçu du son) et `<nom>.wav` (les sons du jeu, au échantillon près). La vitesse mesurée va de 4 à 7 images par
 seconde avec libx264 `slow` sur le Mac chargé : compter environ 4 min pour 1 000 images.
 
+## Poser la charte sur un plan du studio
+
+Le studio applique lui-même l'étalonnage commun et la lueur, sur ses images encore en flottant. Il sort ses plans en H.264 **CRF 8**
+(`reglages.json`, « intermediaire »). Un chapitre les relit image par image, exactement, et ne les ré-étalonne pas :
+
+```html
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+```
+```js
+const plan = await LecteurPlan.ouvrir('/labo/studio/films/<plan>/<plan>.mp4');      // /labo/ = $VIDEO_LABO, servi par serveur.cjs
+const img = await plan.image(i);                                                      // l'image i (ordre d'affichage), un VideoFrame
+await enc.image({ film: img, filmEtalonne: true, habillage: canvasCharte }); img.close();
+```
+
+Contrôlé le 6/12 (`essai/essai-lecteur.html` + `essai/controle-lecteur.cjs`) : les 300 images, lues dans l'ordre puis par sauts, ont le même
+plan Y que le décodage de ffmpeg, au bit près.
+
 ## Vérifier, comparer, assembler
 
 ```bash
@@ -87,6 +104,10 @@ Les fichiers de la preuve sont dans le labo, sous `charte-son/essais/assemblage/
    images étaient bonnes.
 3. **Un grain temporel synthétique fait exploser le débit** (160 Mb/s à CRF 14). Le jeu n'a pas de grain : n'en ajoutez pas.
 4. **Le disque** : une source sans perte de 6 s pèse 170 Mo. Ne jamais garder de suite d'images ; les essais se jettent après la mesure.
+5. **Taches noires sur les lumières fortes (corrigé le 6/12, trouvé par le studio).** Film + lueur peut dépasser 1. La courbe en S calcule
+   `pow((1 − v)/(1 − pivot), contraste)`, qui donne NaN pour v > 1, et le pixel sortait NOIR (explosions, rubans de nitro). `etalonner()`
+   borne maintenant à [0, 1] avant la courbe, en JS comme en GLSL. Entre 0 et 1, le résultat est identique au bit près. Un fichier encodé
+   avant ce correctif avec la lueur (film non étalonné par le studio) peut avoir ces taches : il faut le refaire.
 
 ## Le secours sans ffmpeg
 

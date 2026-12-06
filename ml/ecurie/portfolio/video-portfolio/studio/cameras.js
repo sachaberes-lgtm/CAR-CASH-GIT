@@ -12,15 +12,18 @@
      drone      haut au-dessus, en avant ou en arriere, qui plonge ou monte (hauteur [h0,h1], recul [r0,r1], cote, vise)
      travelling au ras de la route, sur le cote, a la vitesse de la voiture (cote, hauteur, avance [a0,a1])
      orbite     autour de la voiture ou du centre du groupe (rayon, hauteur, angle [a0,a1] en degres, tours)
+   Tout plan : « haut »: "caisse" = la camera prend le haut de la voiture (lisse sur « hautLissage » images, 8 par defaut).
      embarquee  posee sur la caisse (decalage dans le repere de la voiture, vise devant)
-     fixe       un point fixe du monde (pris par rapport a la voiture a un instant du plan), qui la regarde passer
+     fixe       un point fixe du monde (pris par rapport a la voiture a un instant du plan), qui la regarde passer ; « visee »: "figee"
+                (+ « viseDecalage ») ou « vise »: [x,y,z] : le cadre verrouille, sans panoramique (6/12, ch5)
      montee     de la poursuite vers le ciel, droit au-dessus du groupe, jusqu'a voir toute la route (h1)
-   La cible : « cible »: <rejeu> ou « groupe » (le centre des voitures visibles) ; « vise »: decalage du point vise (m, vers l'avant). */
+   La cible : « cible »: <rejeu> ou « groupe » (le centre des voitures visibles) ou « barycentre » (la moyenne de toutes, lissee : studio.html) ; « vise »: decalage du point vise (m, vers l'avant). */
 (function(racine){
 'use strict';
 const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
   dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
   len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+const maxH=x=>x&&x.cles?Math.max(...x.cles.map(c=>c[1])):Array.isArray(x)?Math.max(...x):+x;
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t),ease5=t=>t<=0?0:t>=1?1:t*t*t*(t*(t*6-15)+10);
 /* un reglage : fixe ; [debut, fin] qui glisse sur le plan ; ou [k0, k1, k2, ...] : des cles egalement espacees sur le plan, en courbe douce
    (Catmull-Rom) ; ou {cles:[[u, valeur], ...]} : des cles placees (u de 0 a 1 dans le plan) */
@@ -91,7 +94,8 @@ function repere(pose){
    une pente de 37 degres, une camera posee « 16 m derriere, 2 m au-dessus » a l'horizontale passe SOUS la route (debug-4, 6/12).
    pl.plat = true : l'ancien repere (avant aplati, haut vertical). */
 function cadre(C,pl){const R=C.rep(pl.cible),av=pl.plat?C.avantDoux(pl.cible,true):C.avantDoux(pl.cible,false);
-  let up=[0,1,0];if(!pl.plat){const d=V.dot(up,av);const u2=V.sub(up,V.mul(av,d));if(V.len(u2)>0.2)up=V.norm(u2);}
+  /* (6/12, chef et ch6) « haut »: "caisse" : le haut de la voiture (lisse) remplace la verticale, pour la position ET pour l'image */
+  let up=C.hautCaisse||[0,1,0];if(!pl.plat||C.hautCaisse){const d=V.dot(up,av);const u2=V.sub(up,V.mul(av,d));if(V.len(u2)>0.2)up=V.norm(u2);}
   const dr=V.norm(V.cross(av,up));return {R:R,av:av,up:up,dr:dr};}
 
 /* ----- UNE CAMERA BRUTE (avant lissage) pour une image : C = contexte {pose(cible, tCourse), groupe(tCourse), u (0..1 dans le plan), aPlan (s dans le plan), plan} ----- */
@@ -116,13 +120,23 @@ const CAMS={
     return {pos:pos,vis:V.add(pos,V.add(V.mul(R.avant,30),V.mul(R.haut,pl.viseHaut!=null?pl.viseHaut:-1.5))),haut:R.haut,fov:val(pl.fov||70,u),dur:true};},
   fixe(C,pl){/* le point fixe : pris une fois, a l'instant « pris » (0..1 du plan, 0,5 par defaut), par rapport a la cible a cet instant */
     if(!pl.__point){const R0=C.repA(pl.cible,pl.pris!=null?pl.pris:0.5),av=R0.avant,up=[0,1,0],dr=V.norm(V.cross(av,up)),o=pl.decalage||[8,1.2,0];
-      pl.__point=V.add(V.add(V.add(R0.p,V.mul(dr,o[0])),V.mul(up,o[1])),V.mul(av,o[2]));}
+      pl.__point=V.add(V.add(V.add(R0.p,V.mul(dr,o[0])),V.mul(up,o[1])),V.mul(av,o[2]));
+      /* (6/12 10 h 20, ch5 : « cadre verrouille, sans panoramique ») la visee figee : « vise »: [x, y, z] absolu dans le monde, ou
+         « visee »: "figee" = le point vise pris UNE fois, au meme instant « pris », la cible + « viseDecalage » [cote, haut, avant] dans le
+         meme repere que « decalage » ([0, 0.6, 0] par defaut). Sans l'un ni l'autre : la visee suit la voiture, comme avant. */
+      if(Array.isArray(pl.vise)&&pl.vise.length===3)pl.__vise=pl.vise.map(Number);
+      else if(pl.visee==='figee'){const q=pl.viseDecalage||[0,0.6,0];pl.__vise=V.add(V.add(V.add(R0.p,V.mul(dr,q[0])),V.mul(up,q[1])),V.mul(av,q[2]));}}
+    if(pl.__vise)return {pos:pl.__point,vis:pl.__vise,fov:val(pl.fov||35,C.u)};
     const R=C.rep(pl.cible);return {pos:pl.__point,vis:V.add(R.p,[0,0.6,0]),fov:val(pl.fov||35,C.u)};},
   montee(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible,true),up=[0,1,0],u=C.u,k=ease5(u);
-    const h=(pl.hauteur?pl.hauteur[0]:3)+((pl.hauteur?pl.hauteur[1]:900)-(pl.hauteur?pl.hauteur[0]:3))*k*k,rec=(pl.recul!=null?pl.recul:10)*(1-k);
+    /* hauteur : [h0, h1] = la montee classique (lente puis rapide) ; ou un reglage anime ({cles}, [k0..kn]) suivi tel quel (ch4 : monter puis
+       redescendre). recul et devant : nombre ou reglage anime. */
+    const H9=pl.hauteur,cl=Array.isArray(H9)&&H9.length===2,h=cl?H9[0]+(H9[1]-H9[0])*k*k:H9?val(H9,u):3+897*k*k;
+    const kv=cl||!H9?k:Math.max(0,Math.min(1,(h-(H9.cles?H9.cles[0][1]:H9[0]))/Math.max(1,Math.abs(maxH(H9)-(H9.cles?H9.cles[0][1]:H9[0])))));
+    const rec=val(pl.recul!=null?pl.recul:10,u)*(1-kv),dv=val(pl.devant!=null?pl.devant:250,u);
     const pos=V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h));
     /* la visee glisse de la voiture vers un point au loin sur la route (devant), pour reveler la route */
-    const vis=V.lerp(V.add(R.p,V.mul(av,6)),V.add(R.p,V.mul(av,(pl.devant!=null?pl.devant:250)*k)),k);
+    const vis=V.lerp(V.add(R.p,V.mul(av,6)),V.add(R.p,V.mul(av,dv*kv)),kv);
     return {pos:pos,vis:vis,fov:val(pl.fov||[55,65],u)};},
   /* LE FOUET (whip pan, ~6 images) : de la camera de la fin du plan d'avant a celle du debut du plan d'apres, la visee tourne tres vite (le flou
      de mouvement fait le reste). Calcule apres les autres plans (il a besoin de ses voisins) : ici une place seulement. */
@@ -135,10 +149,20 @@ function calculer(plan,outils){
   const plans=(plan.plans||[]).slice().sort((x,y)=>x.de-y.de);
   if(!plans.length)throw new Error('plan.plans vide');
   const brut=[],quel=[];
+  /* « haut »: "caisse" (ou le nom d'un rejeu) par plan (6/12, chef, verdict meute v3 ; ch6, la caisse au plafond de la grotte) : la camera
+     prend pour haut celui de la voiture, lisse sur « hautLissage » images du film (8 par defaut, gaussienne, jamais a travers une coupe). Le
+     monde bascule a l'ecran, la caisse reste a l'endroit ; les reglages du plan (hauteur, cote…) se comptent dans ce repere. */
+  const HC=new Array(NI+1).fill(null);
+  plans.forEach((pl,k)=>{if(!pl.haut)return;const F=[];for(let f=0;f<=NI;f++){const a=f/IPS;if(a>=pl.de&&(a<pl.a||(k===plans.length-1&&f===NI)))F.push(f);}
+    if(!F.length)return;const qui=pl.haut==='caisse'?pl.cible:pl.haut;
+    const B=F.map(f=>{const a=f/IPS,u=Math.max(0,Math.min(1,(a-pl.de)/Math.max(1e-6,pl.a-pl.de)));const R=outils.contexte(course(a),u,pl).rep(qui);return R.haut||[0,1,0];});
+    const N=pl.hautLissage!=null?pl.hautLissage:8,sg=Math.max(0.5,N/2);
+    F.forEach((f,j)=>{const s=[0,0,0];for(let i=Math.max(0,j-Math.ceil(2*sg));i<=Math.min(F.length-1,j+Math.ceil(2*sg));i++){const w=Math.exp(-(i-j)*(i-j)/(2*sg*sg));s[0]+=w*B[i][0];s[1]+=w*B[i][1];s[2]+=w*B[i][2];}
+      HC[f]=V.len(s)>1e-6?V.norm(s):B[j];});});
   for(let f=0;f<=NI;f++){const a=f/IPS;let k=plans.findIndex(p=>a>=p.de&&a<p.a);if(k<0)k=a<plans[0].de?0:plans.length-1;const pl=plans[k];
     const u=Math.max(0,Math.min(1,(a-pl.de)/Math.max(1e-6,pl.a-pl.de))),tc=course(a);
-    const C=outils.contexte(tc,u,pl);const fn=CAMS[pl.camera];if(!fn)throw new Error('camera inconnue : '+pl.camera);
-    const c=fn(C,pl);brut.push([].concat(c.pos,c.vis,c.haut||[0,1,0],[c.fov,pl.roulis||0]));quel.push({k:k,tc:tc,dur:!!c.dur||!!c.fouet,fouet:!!c.fouet});}
+    const C=outils.contexte(tc,u,pl);if(HC[f])C.hautCaisse=HC[f];const fn=CAMS[pl.camera];if(!fn)throw new Error('camera inconnue : '+pl.camera);
+    const c=fn(C,pl);if(HC[f]&&!c.haut)c.haut=HC[f];brut.push([].concat(c.pos,c.vis,c.haut||[0,1,0],[c.fov,val(pl.roulis||0,u)]));quel.push({k:k,tc:tc,dur:!!c.dur||!!c.fouet,fouet:!!c.fouet});}
   /* les fouets : entre la derniere image du plan d'avant et la premiere du plan d'apres ; la direction de visee tourne (slerp), la position glisse */
   for(let f=0;f<brut.length;f++){if(!quel[f].fouet)continue;let f0=f;while(f0>0&&quel[f0].fouet)f0--;let f1=f;while(f1<brut.length-1&&quel[f1].fouet)f1++;
     const A=brut[f0],B=brut[f1];if(quel[f0].fouet||quel[f1].fouet)throw new Error('un fouet doit etre entre deux plans');
@@ -163,13 +187,28 @@ function calculer(plan,outils){
 }
 
 /* la camera entre deux images (sous-images du flou de mouvement) : interpolation cubique (Catmull-Rom) */
-function entre(R,f){const i=Math.floor(f),t=f-i,A=R.cam,n=A.length-1,g=j=>A[Math.max(0,Math.min(n,j))];
+function entre(R,f,k){const A=R.cam,n=A.length-1,g=j=>A[Math.max(0,Math.min(n,j))];
+  /* k = le plan de l'image de sortie : une sous-image qui deborderait sur le plan d'avant (l'image d'une coupe) garde la camera du plan k
+     (sinon l'image de la coupe melange les deux plans : une double exposition, essai-meute-v1 a 3,00 s) */
+  if(k!=null){let i0=Math.max(0,Math.min(n,Math.floor(f)));if(R.quel[i0].k!==k){let j=Math.max(0,Math.min(n,Math.ceil(f)));while(j<n&&R.quel[j].k!==k)j++;if(R.quel[j].k===k)return g(j);}}
+  const i=Math.floor(f),t=f-i;
   if(t===0||i>=n)return g(i);
   /* une coupe entre i et i+1 : pas d'interpolation a travers */
   if(R.quel[Math.min(n,i+1)].k!==R.quel[i].k)return g(i);
-  const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+  /* les voisins d'au-dela d'une coupe ne comptent pas : prolonges en droite dans le plan */
+  const kk=R.quel[i].k,p1=g(i),p2=g(i+1),p0=(i>0&&R.quel[i-1].k===kk)?g(i-1):p1.map((v,c)=>2*v-p2[c]),p3=(i+2<=n&&R.quel[i+2].k===kk)?g(i+2):p2.map((v,c)=>2*v-p1[c]);
   return p1.map((v,c)=>0.5*((2*p1[c])+(-p0[c]+p2[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t*t+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*t*t*t));}
 
-const API={V:V,courbeTemps:courbeTemps,lisse:lisse,repere:repere,CAMS:CAMS,calculer:calculer,entre:entre,ease:ease,ease5:ease5};
+/* LES COUPES POSEES PILE SUR UNE IMAGE (6/12, chef ; trouve par ch1) : une coupe a moins de 1/1000 s du temps d'une image (0,666667 = 40/60)
+   donne cette image au plan d'avant ou d'apres selon l'arrondi : une image de l'ancienne camera apres la coupe (secousse d'une image).
+   Rend [{coupe, image, s, recoit, plans}] : la coupe, l'image, son temps, le plan (indice et camera) qui la recoit vraiment. Coupes sures :
+   au milieu de deux images. */
+function coupesPile(plan){const IPS=plan.ips||60,P=(plan.plans||[]).slice().sort((x,y)=>x.de-y.de),R=[];
+  for(let k=1;k<P.length;k++){const t=+P[k].de,f=Math.round(t*IPS);if(Math.abs(t-f/IPS)>=0.001)continue;const a=f/IPS;
+    let j=P.findIndex(p=>a>=p.de&&a<p.a);if(j<0)j=a<P[0].de?0:P.length-1;
+    R.push({coupe:t,image:f,s:+a.toFixed(4),recoit:j,camera:P[j].camera,attendu:k,juste:j===k});}
+  return R;}
+
+const API={V:V,courbeTemps:courbeTemps,lisse:lisse,repere:repere,CAMS:CAMS,calculer:calculer,entre:entre,ease:ease,ease5:ease5,coupesPile:coupesPile};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else racine.CAMERAS=API;
 })(typeof window!=='undefined'?window:this);
