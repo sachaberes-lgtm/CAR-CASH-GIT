@@ -1,0 +1,23 @@
+{
+  "note": "Huit bots sur la mer de nuages, graine 6100001, meteo aprem, main humaine (sauf l'expert du palier 30, main de robot 3,2). Pseudos inventes pour la mise en scene.",
+  "graine": 6100001,
+  "carte": "nuages",
+  "bots": [
+    { "id": "expertr", "pseudo": "NIMBUS", "voiture": "FORMULE OR", "pilote": "champion d1760aa670de de la pepiniere a main de robot (--robot 3,2)" },
+    { "id": "experth", "pseudo": "KAZE_92", "voiture": "REQUIN", "pilote": "champion c1f50ef15e62 de la pepiniere a main humaine" },
+    { "id": "fleche", "pseudo": "LEA.R", "voiture": "ACIDE", "pilote": "main-decomposee/pilotes/sans-coups.js (fleche tenue)" },
+    { "id": "machine", "pseudo": "TURBOMOMO", "voiture": "LE MANS 24", "pilote": "main-decomposee/pilotes/machine-reaction.js" },
+    { "id": "ryzen", "pseudo": "ORAGE_7", "voiture": "LA STRATOS", "pilote": "echelle/pilotes/champion-ryzen.js" },
+    { "id": "suivi", "pseudo": "P4ULO", "voiture": "COMÈTE", "pilote": "main-decomposee/pilotes/sans-suivi.js" },
+    { "id": "reaction", "pseudo": "MIRAGE", "voiture": "LE TAXI JAUNE", "pilote": "main-decomposee/pilotes/reaction-50.js" },
+    { "id": "nitro", "pseudo": "ZOE_404", "voiture": "LA DAYTONA", "pilote": "main-decomposee/pilotes/nitro-tenue.js" }
+  ],
+  "photos": [
+    { "nom": "01-le-grand-saut", "principal": "reaction", "t": 7.8, "cameras": [ "jeu", "drone", "cote", "face", "haut" ] },
+    { "nom": "02-raccourci-en-vol", "principal": "nitro", "t": 10.4, "cameras": [ "jeu", "drone", "cote", "face" ] },
+    { "nom": "04-a-la-reception", "principal": "ryzen", "t": 11.6, "cameras": [ "jeu", "drone", "basse", "cote" ] },
+    { "nom": "05-poursuite", "principal": "experth", "t": 13.4, "cameras": [ "jeu", "basse", "face" ] },
+    { "nom": "06-vol-en-formation", "principal": "ryzen", "t": 8.6, "cameras": [ "jeu", "drone", "cote" ] },
+    { "nom": "07-sortie-du-raccourci", "principal": "ryzen", "t": 10.6, "cameras": [ "jeu", "drone", "face" ] }
+  ]
+}
