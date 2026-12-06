@@ -36,7 +36,12 @@ try{
      relève vmax 1 875 sur toute la course (rejeu machine-g7000645, fin.vmax). */
   /* garde : si le studio corrige sons.json à la source (son « aide » parle alors de SPD ou des km/h affichés), on ne remultiplie pas */
   const dejaJeu=[soA,soB].every(x=>/SPD|affich/i.test(String(x.aide||'')));
-  const SPD=dejaJeu?1:0.48,kmh=s2=>s2?Math.round(s2[3]*SPD):0;
+  const SPD=dejaJeu?1:0.48;
+  /* le studio corrigé (fb81b419c) écrit −1 quand le compteur du jeu est illisible : on ne l'affiche jamais ; l'image reprend la dernière
+     valeur lisible du même film (le compteur du jeu montrait encore celle-là), et le journal compte ces images */
+  const illisibles=new Set();
+  const kmhK=(L,k)=>{for(let j=Math.min(k,L.length-1);j>=0;j--){const v=L[j]&&L[j][3];if(v!=null&&v>=0){if(j!==k)illisibles.add((L===soA.voitures[0].images?'A':'B')+k);return Math.round(v*SPD);}}return null;};
+  const kmh=s2=>s2&&s2[3]>=0?Math.round(s2[3]*SPD):null;
   /* la mort de A : la première image du film où la voiture est en mode 3 (explosion) ; le compteur s'éteint là */
   const mortA=soA.voitures[0].images.findIndex(x=>x[0]===3);
   const f0=D.img(DE),f1=D.img(A_),N=f1-f0;
@@ -56,7 +61,7 @@ try{
      sA = machine entre dans le S, sB = frein-60 entre dans le S, passeB = frein-60 a passé l'endroit où machine meurt */
   const S_A=+(Q.get('sA')||2696),S_B=+(Q.get('sB')||2710),PASSE_B=+(Q.get('passeB')||2790);
   /* la vitesse de machine à l'entrée du S, lue dans SON film (la valeur même de son compteur à cette image) */
-  const kA=imA.images.findIndex(x=>x.image>=S_A),vA=kA>=0?kmh(soA.voitures[0].images[kA]):null;
+  const kA=imA.images.findIndex(x=>x.image>=S_A),vA=kA>=0?kmhK(soA.voitures[0].images,kA):null;
   const milliers=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   for(let f=f0;f<f1;f++){
     const b=(f-D.PHASE)/D.IT,enA=b<T_B,k=enA?f-D.img(T_A):f-D.img(T_B);
@@ -70,7 +75,7 @@ try{
     /* une ÉPREUVE (palier 30 imposé, grotte tenue), pas une course naturelle : consigne de la session chef, 6/12 */
     if(b>=23.5)CH.mention(g,f-D.img(23.5),{texte:'ÉPREUVE · PALIER 30',coin:'hd',duree:100000});
     const enVie=!enA||mortA<0||k<mortA;
-    if(b>=23.5&&enVie)CH.compteur(g,f-D.img(23.5),{valeur:ff=>{const kk=Math.max(0,k-(f-D.img(23.5)-ff));const s2=(enA?soA:soB).voitures[0].images[kk];return kmh(s2);},chiffres:4,etiquette:'KM/H',aligne:'droite',p:G.tailles.titre});
+    if(b>=23.5&&enVie)CH.compteur(g,f-D.img(23.5),{valeur:ff=>{const kk=Math.max(0,k-(f-D.img(23.5)-ff));return kmhK((enA?soA:soB).voitures[0].images,kk)||0;},chiffres:4,etiquette:'KM/H',aligne:'droite',p:G.tailles.titre});
     /* le texte s'écrit sur la mort (temps 29), reste lisible par-dessus la coupe et s'efface au temps 32 ; puis le second dit ce qu'est B :
        frein-60 = le même cerveau que machine, plus la règle du frein (casting, scenes/la-mine.json) */
     if(b>=29&&b<34)CH.texteQuiSEcrit(g,f-D.img(29),{texte:'IL NE FREINAIT JAMAIS',p:G.tailles.mot,debutSortie:D.img(32)-D.img(29)});
@@ -83,14 +88,14 @@ try{
     if(!enA&&!passe&&im.image>=PASSE_B-60&&sortieMeme==null)sortieMeme=f;
     if(!enA){const on=freineA(im.image);if(on&&allumeDepuis<0)allumeDepuis=f;if(!on)allumeDepuis=-99;
       touche(G.droite-96,G.ligneBas-7*G.tailles.titre-24-7*G.tailles.mention-24-96,on,on?f-allumeDepuis:99);if(on)journal.freinAllume.push(f);}
-    if(f===entreeS)journal.entreeS_B={image:f,kmh:kmh(so)};if(f===passeF)journal.passe_B={image:f,jeu:im.image};
+    if(f===entreeS)journal.entreeS_B={image:f,kmh:kmhK(soB.voitures[0].images,k)};if(f===passeF)journal.passe_B={image:f,jeu:im.image};
     const coupe=f===f0||f===D.img(T_B);if(coupe)journal.coupes.push(f);
     await enc.image({film,filmEtalonne:true,habillage:hab,coupe});film.close();
     if((f-f0)%30===0)etat('image '+(f-f0)+' / '+N);
   }
   const bilan=await enc.fermer();
   journal.freinAllume=journal.freinAllume.length?[journal.freinAllume[0],journal.freinAllume[journal.freinAllume.length-1],journal.freinAllume.length]:[];
-  window.__resultat={bilan,journal};
+  journal.imagesKmhIllisibles=illisibles.size;window.__resultat={bilan,journal};
   etat(bilan.ok?'FINI '+N+' images':'ECHEC '+JSON.stringify(bilan).slice(0,300));
 }catch(e){window.__resultat={erreur:String(e&&e.stack||e)};etat('ECHEC '+String(e&&e.message||e));}
 })();
