@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animatique ch. 7</title>
+<style>
+@font-face{font-family:"Press Start 2P";src:url("../../../../../../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2") format("woff2");}
+html,body{margin:0;background:#05030c;color:#d9d2f2;font:13px/1.4 system-ui,sans-serif}
+#ecran{display:block;width:100%;max-width:1600px;margin:0 auto;aspect-ratio:16/9;background:#000}
+#barre{max-width:1600px;margin:8px auto;display:flex;gap:10px;align-items:center;padding:0 12px;flex-wrap:wrap}
+#barre input[type=range]{flex:1;min-width:200px}
+button{background:#17132b;color:#fff3e0;border:1px solid #6b3fd0;border-radius:4px;padding:4px 10px;cursor:pointer}
+#info{font-family:ui-monospace,monospace;min-width:150px}
+</style></head><body>
+<canvas id="ecran" width="1920" height="1080"></canvas>
+<div id="barre">
+  <button id="lecture">▶ lire</button>
+  <button id="moins">◀ image</button><button id="plus">image ▶</button>
+  <input id="curseur" type="range" min="0" max="2999" value="0">
+  <span id="info">0</span>
+  <label><input id="annot" type="checkbox" checked> annotations</label>
+  <label title="la musique proposée au chef : APESANTEUR à 300, NÉON DRIVE à 1 650, coupée pendant le temps arrêté"><input id="musique" type="checkbox"> musique proposée</label>
+</div>
+<script src="../graphismes/main-robot.js"></script>
+<script src="../graphismes/logo-final.js"></script>
+<script src="chapitre7.js"></script>
+<script>
+(async function(){
+'use strict';
+const q=new URLSearchParams(location.search);
+const toile=document.getElementById('ecran'),ctx=toile.getContext('2d',{willReadFrequently:true});
+const A=window.CH7.animatique;
+try{await document.fonts.load('8px "Press Start 2P"');await document.fonts.load('96px "Press Start 2P"');}catch(e){}
+let f=+(q.get('f')||0),lecture=false,t0=0,f0=0;
+const annot=document.getElementById('annot');if(q.get('annotations')==='0')annot.checked=false;
+const cur=document.getElementById('curseur'),info=document.getElementById('info'),bt=document.getElementById('lecture');
+function montrer(){A.rendre(ctx,f,{annotations:annot.checked});cur.value=f;info.textContent='image '+f;}
+window.rendreImage=function(n,o){f=n;A.rendre(ctx,n,o||{annotations:annot.checked});return true;};
+/* la musique : seulement si on coche la case (jamais dans un banc) */
+let AC=null,tampons={},sources=[];
+async function charger(n){if(tampons[n])return tampons[n];const r=await fetch('../../../../../../../VERSION%20PRINCIPALE/assets/audio/music/boucles/'+n+'.m4a');return (tampons[n]=await AC.decodeAudioData(await r.arrayBuffer()));}
+async function jouerMusique(depuis){
+  arreterMusique();if(!document.getElementById('musique').checked)return;
+  if(!AC)AC=new AudioContext();const ape=await charger('apesanteur'),neon=await charger('neon-drive');
+  const maintenant=AC.currentTime+0.05;
+  const poser=function(buf,deb,fin,decalage,fondu){/* deb/fin en images du chapitre ; decalage en s dans le fichier */
+    if(fin<=depuis)return;const g=AC.createGain();g.connect(AC.destination);const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(g);
+    const debut=Math.max(deb,depuis);const quand=maintenant+(debut-depuis)/60;const off=decalage+(debut-deb)/60;
+    s.start(quand,off%buf.duration);const tf=maintenant+(fin-depuis)/60;g.gain.setValueAtTime(1,tf-(fondu||0.03));g.gain.linearRampToValueAtTime(0,tf);s.stop(tf+0.05);sources.push(s);};
+  poser(ape,300,1620,0,0.04);
+  poser(neon,1650,2016,0,0.01);
+  poser(neon,2260,2626,(2260-1650)/60,0.02);
+  poser(ape,2626,3000,0,2.5);
+}
+function arreterMusique(){sources.forEach(function(s){try{s.stop();}catch(e){}});sources=[];}
+function boucle(){if(!lecture)return;f=Math.min(2999,f0+Math.floor((performance.now()-t0)/1000*60));montrer();if(f>=2999){lecture=false;bt.textContent='▶ lire';arreterMusique();return;}requestAnimationFrame(boucle);}
+bt.onclick=function(){lecture=!lecture;bt.textContent=lecture?'❚❚ pause':'▶ lire';if(lecture){if(f>=2999)f=0;t0=performance.now();f0=f;jouerMusique(f);requestAnimationFrame(boucle);}else arreterMusique();};
+cur.oninput=function(){f=+cur.value;if(lecture){t0=performance.now();f0=f;jouerMusique(f);}montrer();};
+document.getElementById('moins').onclick=function(){f=Math.max(0,f-1);montrer();};
+document.getElementById('plus').onclick=function(){f=Math.min(2999,f+1);montrer();};
+annot.onchange=montrer;
+document.addEventListener('keydown',function(e){if(e.key===' '){e.preventDefault();bt.onclick();}else if(e.key==='ArrowLeft'){f=Math.max(0,f-(e.shiftKey?60:1));montrer();}else if(e.key==='ArrowRight'){f=Math.min(2999,f+(e.shiftKey?60:1));montrer();}});
+montrer();window.__pret=true;
+})();
+</script>
+</body></html>
