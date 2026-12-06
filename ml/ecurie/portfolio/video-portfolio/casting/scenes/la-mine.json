@@ -1,32 +1,37 @@
 {
  "scene": "la-mine",
  "chapitre": 5,
- "graine": 7000645,
+ "graine": 7000172,
+ "regime": "max",
+ "regime_verifie": "max 2/2 (jeu.regime de chaque rejeu)",
  "jeu": {
   "version": "cashcar-v1627",
   "sha": "e7e1eed4718f",
-  "commit": "d02d83edf",
+  "commit": "52a008b07",
   "propre": true,
   "simulateur": "relief-canyon",
-  "regime": "allege"
+  "regime": "max"
  },
- "epreuve": "ml/ecurie/etude/entree-de-la-grotte/epreuve-grotte.js --palier 30 --carte grotte --tmax 120 (inchangee), enregistree par casting/mine-enregistre.js ; la seconde chance est refusee",
- "pourquoi_pas_naturelle": "les morts naturelles dans la mine des anciennes parties (machine 6000925, 6000037) ne se refont pas sous Node 26 (casting/CONSTATS.md) ; rejouees aujourd hui, machine meurt avant (6000925 : tour en ville a 134 s)",
+ "epreuve": "ml/ecurie/etude/entree-de-la-grotte/epreuve-grotte.js --palier 30 --carte grotte --tmax 120 (inchangee), enregistree par casting/mine-enregistre.js avec CASTING_REGIME=max ; la seconde chance n est pas prise",
+ "pourquoi_cette_graine": "(6/12 ~5 h) en regime max, la paire de 7000645 ne tient plus (frein-60 y meurt aussi, a 2 008 m). Recherche sur 16 graines (de 7000000 a 7000645, de 43 en 43) : 4 paires ou machine meurt dans la mine et frein-60 passe (7000129, 7000172, 7000387, 7000516). 7000172 : la plus courte (46 s avant la mine), les deux arrivent dans la grotte a la meme image (horloge 2540), memes touches jusqu au premier frein, et frein-60 va jusqu a la grotte suivante. Fichiers : $VIDEO_LABO/casting/max/mine-recherche.log",
  "route": {
   "numero": 1,
   "carte": "grotte",
   "meteo": "matin",
-  "longueur_m": 14695,
-  "le_S": "virage a droite de 1 560 a 1 740 m (5 degres par 20 m), 80 m droits, virage a gauche des 1 840 m"
+  "precedente": "crypto/matin (route 0)",
+  "le_S": "premier virage de 1 580 a 1 720 m (4 a 5 degres par 20 m), 80 m droits, virage inverse de 1 820 a 2 020 m (4 degres par 20 m), puis une bosse : a 2 100 m la voiture lancee decolle",
+  "mesure": "courbure de la ligne de la route (P, un point tous les 20 m), lue dans la partie de machine"
  },
  "commun": {
   "entree_grotte": {
-   "image": 2825,
-   "t": 47.08,
-   "s_m": 470,
-   "kmh": 1344
+   "t": 40.62,
+   "image": 2437,
+   "s_m": 6,
+   "kmh": 640,
+   "m": 0
   },
-  "memes_touches_jusqu_a_image": 2862
+  "memes_touches_jusqu_a_image": 2580,
+  "dit": "les deux courses sont les memes jusqu a l image 2580 (43,0 s) : la meme voiture, au meme endroit, les touches ne different qu au premier freinage"
  },
  "pilotes": [
   {
@@ -34,107 +39,164 @@
    "dit": "le pilote d elite, sans frein",
    "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
    "main": "humaine",
-   "rejeu": "$VIDEO_LABO/casting/mine-epreuve/rejeux/machine-g7000645.json",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/mine-machine-g7000172.json",
+   "trajectoire": "$VIDEO_LABO/casting/max/trajectoires/mine-machine-g7000172.json.gz",
    "controle": {
     "exacte": true,
-    "empreinte": "aa1b7b1645bb",
-    "images": 3012,
-    "outil": "casting/mine-rejouer.js"
+    "empreinte": "74dbd818c271",
+    "images": 2778,
+    "outil": "casting/mine-rejouer.js (processus neuf, regime du rejeu)",
+    "journal": "$VIDEO_LABO/casting/max/mine-machine-7000172-controle.log"
    },
-   "ecritures": 98,
+   "ecritures": 45,
    "entree_du_S": {
-    "image": 2964,
-    "t": 49.4,
-    "s_m": 1560,
-    "kmh": 1854
+    "t": 44.93,
+    "image": 2696,
+    "s_m": 1604,
+    "kmh": 1595,
+    "m": 0
+   },
+   "milieu_du_S": {
+    "t": 45.4,
+    "image": 2724,
+    "s_m": 1808,
+    "kmh": 1603,
+    "m": 0
+   },
+   "sortie_du_second_virage": {
+    "t": 45.98,
+    "image": 2759,
+    "s_m": 2058,
+    "kmh": 1523,
+    "m": 0
+   },
+   "decolle_sur_la_bosse": {
+    "t": 46.1,
+    "image": 2766,
+    "s_m": 2106,
+    "kmh": 1527,
+    "m": 1
    },
    "mort": {
-    "image": 3007,
-    "t": 50.12,
-    "s_m": 1792,
+    "t": 46.28,
+    "image": 2777,
     "cause": "roche",
-    "kmh": 1786
+    "route": 1,
+    "s_m": 2153,
+    "kmh": 1527,
+    "m": 1,
+    "dit": "juste apres le S : lance a 1 527 km/h, il decolle sur la bosse et percute la roche en l air (m=1)"
    },
    "touches_des_3_s_avant_la_mort": [
     [
-     2832,
-     "G",
-     1
-    ],
-    [
-     2836,
-     "G",
-     0
-    ],
-    [
-     2862,
+     2670,
      "D",
      1
     ],
     [
-     2862,
-     "N",
-     0
-    ],
-    [
-     2866,
+     2674,
      "D",
      0
     ],
     [
-     2874,
+     2694,
      "G",
      1
     ],
     [
-     2878,
+     2698,
      "G",
      0
     ],
     [
-     2934,
-     "G",
-     1
-    ],
-    [
-     2938,
-     "G",
-     0
-    ],
-    [
-     2949,
-     "G",
-     1
-    ],
-    [
-     2953,
-     "G",
-     0
-    ],
-    [
-     2977,
+     2700,
      "D",
      1
     ],
     [
-     2982,
+     2704,
      "D",
      0
     ],
     [
-     2982,
+     2710,
+     "D",
+     1
+    ],
+    [
+     2718,
+     "D",
+     0
+    ],
+    [
+     2718,
      "G",
      1
     ],
     [
-     2992,
+     2722,
      "G",
      0
     ],
     [
-     3000,
+     2724,
+     "D",
+     1
+    ],
+    [
+     2728,
+     "D",
+     0
+    ],
+    [
+     2730,
      "G",
      1
+    ],
+    [
+     2734,
+     "G",
+     0
+    ],
+    [
+     2738,
+     "D",
+     1
+    ],
+    [
+     2742,
+     "D",
+     0
+    ],
+    [
+     2742,
+     "G",
+     1
+    ],
+    [
+     2747,
+     "G",
+     0
+    ],
+    [
+     2751,
+     "G",
+     1
+    ],
+    [
+     2760,
+     "G",
+     0
+    ],
+    [
+     2764,
+     "G",
+     1
+    ],
+    [
+     2768,
+     "G",
+     0
     ]
    ]
   },
@@ -143,30 +205,71 @@
    "dit": "le meme cerveau, plus la regle du frein (etude frein-avant-la-mine)",
    "pilote": "ml/ecurie/etude/frein-avant-la-mine/pilotes/frein-60.js",
    "main": "humaine",
-   "rejeu": "$VIDEO_LABO/casting/mine-epreuve/rejeux/frein-60-g7000645.json",
+   "rejeu": "$VIDEO_LABO/casting/max/rejeux/mine-frein-60-g7000172.json",
+   "trajectoire": "$VIDEO_LABO/casting/max/trajectoires/mine-frein-60-g7000172.json.gz",
    "controle": {
     "exacte": true,
-    "empreinte": "034026bacdb5",
-    "images": 3822,
-    "outil": "casting/mine-rejouer.js"
+    "empreinte": "ae615f5cc471",
+    "images": 5634,
+    "outil": "casting/mine-rejouer.js (processus neuf, regime du rejeu)",
+    "journal": "$VIDEO_LABO/casting/max/mine-frein-60-7000172-controle.log"
    },
-   "ecritures": 379,
+   "ecritures": 524,
    "premier_frein": {
-    "image": 2862,
-    "t": 47.7
+    "image": 2580,
+    "t": 43
+   },
+   "entree_du_S": {
+    "t": 45.17,
+    "image": 2710,
+    "s_m": 1598,
+    "kmh": 1338,
+    "m": 0
+   },
+   "milieu_du_S": {
+    "t": 45.75,
+    "image": 2745,
+    "s_m": 1823,
+    "kmh": 1511,
+    "m": 0
+   },
+   "sortie_du_second_virage": {
+    "t": 46.33,
+    "image": 2780,
+    "s_m": 2064,
+    "kmh": 1524,
+    "m": 0
+   },
+   "sur_la_bosse": {
+    "t": 46.45,
+    "image": 2787,
+    "s_m": 2114,
+    "kmh": 1570,
+    "m": 0
    },
    "mine_passee": true,
    "mort": {
-    "image": 3821,
-    "t": 63.68,
-    "s_m": 8322,
+    "t": 93.88,
+    "image": 5633,
     "cause": "roche",
-    "kmh": 2099,
-    "dit": "bien plus loin dans la grotte"
+    "route": 2,
+    "s_m": 4317,
+    "kmh": 1874,
+    "m": 1,
+    "dit": "bien plus loin : sur la grotte suivante (route 2), a 93,9 s, 47,6 s apres la mort de machine"
    }
   }
  ],
- "pour_le_studio": "rejeu = touches + ecritures : juste apres J.lancer, dbgBancCarte(\"grotte\", meteo de la 1re map) ; apres l image i (J.image puis l enregistreur), window.dbgTremble({tier:t}) pour chaque [i,t] de rejeu.ecritures.apresImage. Sans ces ecritures la course n est pas la meme. Recette exacte : casting/mine-rejouer.js",
+ "en_chiffres": {
+  "entree_du_S_kmh": {
+   "machine": 1595,
+   "frein-60": 1338,
+   "ecart": 257
+  },
+  "dit": "a l entree du S, frein-60 roule 257 km/h moins vite (1 338 contre 1 595) et passe la bosse au sol ; machine y decolle et meurt"
+ },
+ "pour_le_studio": "rejeu = touches + ecritures : juste apres J.lancer, dbgBancCarte(\"grotte\", meteo de la 1re map) ; apres l image i (J.image puis l enregistreur), window.dbgTremble({tier:t}) pour chaque [i,t] de rejeu.ecritures.apresImage. Sans ces ecritures la course n est pas la meme. Recette exacte : casting/mine-rejouer.js ; ouvrir le jeu en regime max (ouvrir({regime:'max'})), comme le fait mine-rejouer.js en lisant rejeu.jeu.regime",
+ "ancienne": "la version allegee (7000645) est gardee dans scenes/la-mine-allege.json ; ne pas la tourner",
  "naturelle": {
   "dit": "LA VOIE (a) DU STUDIO : une course naturelle, rien d ecrit dans le jeu. Le pilote d elite (machine, main humaine, sans frein) monte seul au palier 30 et meurt dans le S d une grotte. Rejeu controle exact (meme empreinte, meme nombre d images, processus neuf).",
   "graine": 6000037,
@@ -206,6 +309,8 @@
   },
   "seconde_chance": "prise une fois plus tot (tour en ville, 179,13 s) ; a 394,65 s elle n est plus disponible",
   "le_frein_sur_la_meme_graine": "frein-60 sur 6000037 (exacte) ne prend pas la meme suite de maps apres la route 2 : il n atteint pas cette grotte (palier 27, mort dans le vide a 395,4 s). Pour « avec frein il passe », voir l epreuve ci-dessus (7000645).",
-  "risque": "course de 395 s : un ecart entre Node 26 et le V8 de Chrome est possible sur une si longue course ; le controle du studio le dira"
+  "risque": "course de 395 s : un ecart entre Node 26 et le V8 de Chrome est possible sur une si longue course ; le controle du studio le dira",
+  "regime": "allege",
+  "attention": "course naturelle de 395 s jouee en regime ALLEGE : pas valable pour le tournage en max"
  }
 }
