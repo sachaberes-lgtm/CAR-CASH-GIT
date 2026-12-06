@@ -1,0 +1,27 @@
+{
+ "nom": "expert-complet",
+ "dit": "(6/12 7 h, demande de la chef pour ch6) l expert d1760aa670de, main de robot 3,2, regime MAX, 6000481, SANS plafond (tmax 900) : jusqu a sa vraie mort. Labo a part (casting/max-expert) : le rejeu de 70 s de la scene expert-contre-meute reste intact ; et 6001184, 6001221 (demandes/chef-pour-tous-expert.md, point 2)",
+ "tmax": 900,
+ "regime": "max",
+ "robot": "3,2",
+ "courses": [
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6000481
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6001184
+  },
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+   "graine": 6001221
+  }
+ ]
+}

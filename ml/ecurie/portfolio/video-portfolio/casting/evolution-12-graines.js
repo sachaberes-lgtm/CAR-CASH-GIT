@@ -30,9 +30,10 @@ for(const id of IDS){
   const x0=lig.find(x=>x.id===id);
   gens.push({id:id,nom:x0&&x0.nom,generation:+(id.match(/g(\d+)$/)||[0,0])[1],courses:C.length,exactes:C.filter(c=>c.exacte).length,
     non_finies:C.filter(c=>!c.fini).length,mediane:{duree_s:mD,palier:mP,distance_m:mX},
-    moyenne:{duree_s:+(C.reduce((a,c)=>a+c.duree_s,0)/C.length).toFixed(1),palier:+(C.reduce((a,c)=>a+c.palier,0)/C.length).toFixed(2)},
-    min_max_duree_s:[Math.min(...C.map(c=>c.duree_s)),Math.max(...C.map(c=>c.duree_s))],
-    la_plus_proche_de_la_mediane:proche&&{graine:proche.graine,duree_s:proche.duree_s,palier:proche.palier,distance_m:proche.distance_m,cause:proche.cause,rejeu:proche.rejeu},
+    stats:Object.fromEntries(['duree_s','distance_m','palier','figures_payees','raccourcis'].map(k=>{const v=C.map(c=>c[k]||0);return [k,{mediane:med(v),min:Math.min(...v),max:Math.max(...v)}];})),
+    finissent_la_route0:C.filter(c=>c.routes>1).length,
+    moyenne:{distance_m:Math.round(C.reduce((a,c)=>a+c.distance_m,0)/C.length),duree_s:+(C.reduce((a,c)=>a+c.duree_s,0)/C.length).toFixed(1),palier:+(C.reduce((a,c)=>a+c.palier,0)/C.length).toFixed(2)},
+        la_plus_proche_de_la_mediane:proche&&{graine:proche.graine,duree_s:proche.duree_s,palier:proche.palier,distance_m:proche.distance_m,cause:proche.cause,rejeu:proche.rejeu},
     par_graine:C});
 }
 const x0=lig[0]||{};
