@@ -7,10 +7,11 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
 
 | étape | état |
 |---|---|
-| découpage (`DECOUPAGE.md`) | fait, version 1 : trois sections posées sur les mesures de neon-drive, 6 + 13 + 4 plans, textes et sons |
+| découpage (`DECOUPAGE.md`) | version 3 : **accordé par la chef** (verdict `validation/ch2-decoupage-animatique-v1-VERDICT.md`, 7 conditions tenues dans le texte) ; A1 sans plongée et C2 en travelling (redites avec le ch1) |
 | animatique | faite : `animatique/animatique.html` (source) ; servie avec ses vignettes et la boucle depuis `$VIDEO_LABO/ch2/animatique/` ; publiée pour Sacha (page privée « Animatique chapitre 2 ») |
 | demandes aux autres | envoyées : `$VIDEO_LABO/demandes/ch2-pour-casting.md`, `ch2-pour-studio.md`, `ch2-pour-charte-son.md` |
-| attend | `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE`, la carte des temps de neon-drive, les fenêtres du casting |
+| courses | ch2 joue ses courses à une voiture : `outils/course.js` (régime max) et `outils/lire.js` ; six courses du pilote d'élite à main de robot en cours (sections A et C) ; section B : le secours de l'expert fait par ch1 |
+| attend | `CASTING-expert-secours-PRET`, `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE`, la carte des temps de neon-drive, les fenêtres du casting |
 | tournage, essai de 10 s, chapitre, planche contact | pas commencé |
 
 ## Les décisions prises ici (à confirmer par Sacha à l'animatique)
@@ -31,7 +32,7 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
 
 | quoi | source |
 |---|---|
-| noms des maps | `code/maps/niveaux.js`, `SF_CARTES[…].nm` : MER DE NUAGES, CRYPTO CITY, PICS DE JADE, LES PROFONDEURS, CANYON DES GÉANTS, EN ORBITE |
+| noms des maps | `code/maps/niveaux.js` l. 73, 75, 76, 92, 95, 98 (`SF_CARTES[…].nm`) et `routes[].nm` de chaque trajectoire : MER DE NUAGES, CRYPTO CITY, PICS DE JADE, LES PROFONDEURS, CANYON DES GÉANTS, EN ORBITE |
 | tempo de neon-drive | `VERSION PRINCIPALE/assets/audio/music/boucles/boucles-donnees.js` : 118 BPM, 32,542 s ; phase mesurée (afconvert, flux d'énergie) : 0,00–0,01 s |
 | palette provisoire | CSS du jeu (`code/css/`) : or `#ffd75e`, violet `#b07bff`, cyan `#5ee6ff`, rose `#ff3ec8` |
 | paliers à l'écran | **pas encore** : viendront de la course du casting (instants de passage des seuils de `ml/bot/mesures.js`) ; ceux de l'animatique sont des repères |

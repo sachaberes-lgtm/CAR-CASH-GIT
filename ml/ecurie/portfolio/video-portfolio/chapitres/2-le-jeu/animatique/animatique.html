@@ -68,16 +68,16 @@ tr.ici td{background:#2a1a4a}
 const N=2100, FPS=60, BPM=118, T=b=>Math.round(b*3600/BPM);
 const COUL={nuages:'#ffd75e',ville:'#b07bff',jade:'#5ee6ff',grotte:'#ff3ec8',canyon:'#ffd75e',orbite:'#5ee6ff'};
 const P=[ /* les plans : a, b = première et dernière image */
- {id:'A1',a:0,b:213,im:'a1-nuages',cam:'drone',map:'MER DE NUAGES',m:'nuages',nom:100,vu:'Dans un nuage blanc rosé (le flash du chapitre 1), le titre ; la caméra sort par le bas et plonge sur la voiture.',rac:'caméra qui descend, voiture au centre, de dos',son:'souffle du nuage, moteur'},
- {id:'A2',a:214,b:365,im:'a2-ville',cam:'poursuite',map:'CRYPTO CITY',m:'ville',vu:'Nuit d\'orage violette ; la caméra finit sa descente au ras du bitume mouillé.',rac:'la caméra se met à glisser vers la droite',son:'pluie, moteur, éclair'},
- {id:'A3',a:366,b:518,im:'a3-jade',cam:'travelling',map:'PICS DE JADE',m:'jade',vu:'La voiture de profil, les pics et la brume derrière.',rac:'la voiture plonge dans l\'ombre',son:'moteur, vent'},
- {id:'A4',a:519,b:670,im:'a4-grotte',cam:'ras',map:'LES PROFONDEURS',m:'grotte',vu:'On sort du noir : les cristaux ; la voiture fonce sur la caméra et la frôle.',rac:'filé vers la droite',son:'passage du moteur, écho'},
- {id:'A5',a:671,b:823,im:'a5-canyon',cam:'grue',map:'CANYON DES GÉANTS',m:'canyon',vu:'Le filé se pose sur la voiture de dos, puis la caméra monte et découvre la gorge.',rac:'la caméra monte toujours',son:'moteur, écho de la gorge'},
- {id:'A6',a:824,b:975,im:'a6-orbite',cam:'orbite haute',map:'EN ORBITE',m:'orbite',vu:'Vue haute : la planète sous la route, la voiture traverse le cadre.',rac:'la caméra redescend vers la voiture',son:'moteur, silence de l\'espace'}];
+ {id:'A1',a:0,b:213,im:'a1-nuages',cam:'poursuite à l\'horizontale, partie du nuage',map:'MER DE NUAGES',m:'nuages',nom:100,vu:'Coupe franche du logo sombre (fin du ch1) au plein cadre blanc : la caméra est dans un banc de nuage posé sur la route ; moment : la voiture le crève devant elle, les cubes éclatent.',rac:'caméra qui descend, voiture au centre, de dos',son:'souffle du nuage, moteur'},
+ {id:'A2',a:214,b:365,im:'a2-ville',cam:'poursuite',map:'CRYPTO CITY',m:'ville',vu:'Nuit d\'orage violette, la caméra descend au ras du bitume mouillé ; moment : un éclair, un décollage entre les tours ou une rafale de pièces.',rac:'la caméra se met à glisser vers la droite',son:'pluie, moteur, éclair'},
+ {id:'A3',a:366,b:518,im:'a3-jade',cam:'travelling',map:'PICS DE JADE',m:'jade',vu:'La voiture de profil devant les pics ; moment : un décollage, elle vole de profil.',rac:'la voiture plonge dans l\'ombre',son:'moteur, vent'},
+ {id:'A4',a:519,b:670,im:'a4-grotte',cam:'fixe au ras, puis filé',map:'LES PROFONDEURS',m:'grotte',vu:'On sort du noir, les cristaux ; moment : la voiture frôle l\'objectif, la caméra pivote pour la suivre.',rac:'filé vers la droite',son:'passage du moteur, écho'},
+ {id:'A5',a:671,b:823,im:'a5-canyon',cam:'grue',map:'CANYON DES GÉANTS',m:'canyon',vu:'Le filé se pose sur la voiture de dos ; moment : le passage sous la voûte (tour de roulis) ou un saut dans la gorge ; la caméra monte.',rac:'la caméra monte toujours',son:'moteur, écho de la gorge'},
+ {id:'A6',a:824,b:975,im:'a6-orbite',cam:'haute, qui glisse sur le côté',map:'EN ORBITE',m:'orbite',vu:'La planète sous la route ; moment : un vol au-dessus de la planète.',rac:'la caméra redescend vers la voiture',son:'moteur, silence de l\'espace'}];
 const BB=[[976,1036,1,2,1007],[1037,1097,4,5,1068],[1098,1158,8,9,1129],[1159,1219,12,13,1190],[1220,1250,15,16,1236],[1251,1280,18,19,1266],[1281,1311,21,22,1297],[1312,1341,23,24,1327],[1342,1372,25,26,1358],[1373,1402,26,27,1388],[1403,1418,27,28,1411],[1419,1433,28,29,1426],[1434,1463,29,30,1449]];
 BB.forEach((c,i)=>P.push({id:'B'+(i+1),a:c[0],b:c[1],p0:c[2],p1:c[3],inc:c[4],im:'b'+String(i+1).padStart(2,'0'),cam:'poursuite (champ de vision '+Math.round(55+30*(c[2]-1)/29)+'°)',vu:'Palier '+c[2]+' → '+c[3]+' : la pièce du seuil est prise à l\'image '+c[4]+'.',rac:'la voiture garde sa place dans le cadre',son:'pièce du seuil, moteur de plus en plus aigu'}));
 P.push({id:'C1',a:1464,b:1585,im:'b10',cam:'poursuite basse',vu:'Palier 30, pleine vitesse, nitro ; la voiture décolle à l\'image 1 556.',rac:'la voiture monte dans le cadre',son:'moteur au maximum, nitro'},
- {id:'C2',a:1586,b:1830,im:'a1-nuages',cam:'orbite',vu:'Les ailes s\'ouvrent sur la coupe, puis la vrille au ralenti (1× → 0,3× → 1×).',rac:'la voiture redescend',son:'souffle, vent'},
+ {id:'C2',a:1586,b:1830,im:'a1-nuages',cam:'travelling latéral en contre-plongée',vu:'Les ailes s\'ouvrent sur la coupe ; la vrille vue de côté et d\'un peu dessous, au ralenti (1× → 0,3× → 1×), poses interpolées par le studio.',rac:'la voiture redescend',son:'souffle, vent'},
  {id:'C3',a:1831,b:1952,im:'a6-orbite',cam:'drone haut',vu:'On comprend le raccourci : la boucle sautée, l\'autre morceau de route qui monte vers elle.',rac:'demi-temps de silence avant l\'impact',son:'vent seul à partir de 1 922'},
  {id:'C4',a:1953,b:2099,im:'a1-nuages',cam:'ras, de côté',vu:'L\'atterrissage sur l\'image 1 953 (la boucle repart), étincelles ; la voiture s\'éloigne. 2 075 → 2 099 : plan calme pour la transition du chapitre 3.',rac:'—',son:'impact, crissement, moteur qui s\'éloigne'});
 const TXT=[[0,60,'titre','2 · LE JEU'],...P.filter(p=>p.map).map(p=>[p.nom||p.a+12,(p.nom||p.a+12)+59,'map',p.map,COUL[p.m]]),[1617,2044,'fig','FIGURES'],[1861,2044,'rac','· RACCOURCIS']];
@@ -99,14 +99,14 @@ const ralenti=v=>v<1617?1:v<1700?lerp(1,.3,(v-1617)/83):v<1790?lerp(.3,1,(v-1700
 function dessine(fr){
  const p=P.find(q=>fr>=q.a&&fr<=q.b),u=(fr-p.a)/(p.b-p.a);x.fillStyle='#000';x.fillRect(0,0,1920,1080);
  switch(p.id){
-  case 'A1':img(p.im,lerp(1.9,1.06,io(cl(u*1.15))),0,lerp(-260,0,ez(u)),0);nuage(1-cl((fr-28)/36));break;
+  case 'A1':img(p.im,lerp(1.32,1.08,ez(u)),0,0,0);nuage(1-cl((fr-28)/36));break; /* poursuite horizontale : on avance, on ne plonge pas */
   case 'A2':img(p.im,lerp(1.18,1.1,u),u>.75?-lerp(0,60,(u-.75)/.25):0,lerp(60,0,ez(u)),Math.sin(fr*.05)*.004);break; /* la pluie est celle du jeu (dans l'image) */
   case 'A3':img(p.im,1.3,lerp(200,-200,u),0,0);voile('#000',(u-.8)/.2);break; /* la voiture entre dans l'ombre de la map */
   case 'A4':img(p.im,lerp(1,1.45,ez(u)),u>.82?-lerp(0,260,(u-.82)/.18):0,0,0,u>.82?(u-.82)/.18*70:0);voile('#000',1-(fr-p.a)/12);break;
   case 'A5':img(p.im,1.32,u<.12?lerp(260,0,u/.12):0,lerp(-170,160,ez(u)),0,u<.12?(1-u/.12)*70:0);break;
-  case 'A6':img(p.im,lerp(1.42,1.22,u),0,lerp(170,0,ez(u)),lerp(-.05,.05,u));break;
+  case 'A6':img(p.im,1.3,lerp(-180,180,u),lerp(60,0,ez(u)),0);break; /* glisse sur le côté, pas d'orbite (ch1) */
   case 'C1':{const k=cl((fr-1556)/30);img(p.im,1.06+.05*k,0,k*140,k*.04);break}
-  case 'C2':{const g=fr-1586;let ph=0;for(let i=0;i<g;i++)ph+=ralenti(1586+i)*.035;img(p.im,1.55,0,0,.26*Math.sin(ph));break} /* l'orbite : la caméra tourne avec la voiture, plus lentement au sommet */
+  case 'C2':{const g=fr-1586;let ph=0;for(let k=0;k<g;k++)ph+=ralenti(1586+k)*.018;img(p.im,1.45,lerp(220,-220,ph/3.2),40,.12*Math.sin(ph*2));break} /* travelling latéral : la caméra glisse avec la voiture, plus lentement au sommet */
   case 'C3':img(p.im,lerp(1.0,1.12,ez(u)),0,lerp(-80,40,ez(u)),0);break; /* le drone haut : vraie vue du raccourci au tournage */
   case 'C4':{const t=fr-1953,tr=t<6?(hasard(fr)-.5)*40:0;img(p.im,lerp(1.12,1.3,ez(u)),tr,tr*.6,0);break} /* le choc et les étincelles seront ceux du jeu ; seule la caméra tremble */
   default:{const k=(p.p0-1)/29;img(p.im,lerp(1.3,1.0,k)+.04*u,0,0,0)} /* le champ de vision s'ouvre avec le palier */
