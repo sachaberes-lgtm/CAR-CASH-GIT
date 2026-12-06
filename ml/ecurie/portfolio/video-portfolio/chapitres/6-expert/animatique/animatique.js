@@ -192,7 +192,7 @@ function partie1(c,f){
     texte(c,s1,x0,y,px,C.cyan,{alpha:a,coeur:C.blanc});
     c.save();c.globalAlpha=a;c.fillStyle=C.blanc;const ax=x0+largeur(c,s1,px)+px*.5,ay=y-px/2;c.fillRect(ax,ay-3,lf-px*1.3,6);c.beginPath();c.moveTo(ax+lf-px*.9,ay);c.lineTo(ax+lf-px*1.4,ay-16);c.lineTo(ax+lf-px*1.4,ay+16);c.fill();c.restore();
     texte(c,s2,x0+largeur(c,s1,px)+lf,y,px,C.or,{alpha:a,coeur:C.blanc});
-    if(f>=D.moyenne[0]+50)texte(c,D.heuresCalcul+' h DE CALCUL',W/2,H-60,24,C.violet,{align:'center',alpha:a*eOut(t01(f,D.moyenne[0]+50,D.moyenne[0]+66)),coeur:C.blanc});}
+    if(f>=D.moyenne[0]+50)texte(c,D.heuresCalcul+' h DE CALCUL',W/2,H-60,42,C.violet,{align:'center',alpha:a*eOut(t01(f,D.moyenne[0]+50,D.moyenne[0]+66)),coeur:C.blanc});}
   /* la demi-seconde de silence : la camera plonge vers l'avant */
   if(f>=D.silence1[0]){const z=eIn(t01(f,D.silence1[0],D.silence1[1]));c.save();c.globalAlpha=.6*z;c.drawImage(c.canvas,-W*z*.2,-H*z*.2,W*(1+z*.4),H*(1+z*.4));c.restore();c.fillStyle=rgba(C.fond,.5*z);c.fillRect(0,0,W,H);}
 }
@@ -294,8 +294,8 @@ function partie2(c,f){
   /* les compteurs, en bas a gauche (sauf pendant le crash, ou ils passent au centre) */
   const k=compteurs(f);
   if(p.type!=='crash'){const a=eOut(t01(f,P[0].i0,P[0].i0+18));c.save();c.translate(-(1-a)*500,0);
-    texte(c,k?chrono(k.t):'--:--.-',M,H-M-56,40,C.blanc,{glow:true});   /* tirets : les vrais chiffres viendront du rejeu filme */
-    texte(c,(k?String(k.fig).padStart(2,'0'):'--')+' FIGURES',M,H-M,24,C.rose);if(!k||k.rac!==null)texte(c,(k?String(k.rac).padStart(2,'0'):'--')+' RACCOURCIS',M+360,H-M,24,C.cyan);c.restore();}
+    texte(c,k?chrono(k.t):'--:--.-',M,H-M-64,56,C.blanc,{glow:true});   /* tirets : les vrais chiffres viendront du rejeu filme */
+    texte(c,(k?String(k.fig).padStart(2,'0'):'--')+' FIGURES',M,H-M,42,C.rose);if(!k||k.rac!==null)texte(c,(k?String(k.rac).padStart(2,'0'):'--')+' RACCOURCIS',M+460,H-M,42,C.cyan);c.restore();}
 }
 function voitureProfil(c,x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.shadowColor=col;c.shadowBlur=20;c.fillStyle='#14102a';c.strokeStyle=col;c.lineWidth=4;
   c.beginPath();c.moveTo(-130,20);c.lineTo(-120,-10);c.lineTo(-40,-20);c.lineTo(0,-44);c.lineTo(70,-44);c.lineTo(110,-14);c.lineTo(130,0);c.lineTo(130,20);c.closePath();c.fill();c.stroke();
@@ -318,12 +318,12 @@ function crash(c,f,p){
       const col=[C.or,C.rose,C.cyan,C.blanc][i%4];c.save();c.shadowColor=col;c.shadowBlur=14;c.fillStyle=col;const sz=3+hash(i+77)*9;c.fillRect(W/2-40+xr-sz/2,560-y3-sz/2,sz,sz);c.restore();}
     const oc=t01(f,choc,choc+18);if(oc<1){c.save();c.strokeStyle=rgba(C.or,1-oc);c.lineWidth=12*(1-oc)+2;c.shadowColor=C.or;c.shadowBlur=30;c.beginPath();c.ellipse(W/2-40,560,60+oc*900,30+oc*420,0,0,Math.PI*2);c.stroke();c.restore();}   /* l'onde du choc (verdict v2b : pas de flash blanc) */
     if(D.fin){const m=Math.floor(D.fin.chrono/60),sec=Math.floor(D.fin.chrono%60);
-      /* (6/12, chef) les chiffres de 6000481 seulement avec « CETTE COURSE » ; chaque ligne >= 40 px et >= 2 s (gel+20 -> 2520 : 3,2 s ; seconde chance : 2 s) */
-      if(f>=gel+20){const a=eOut(t01(f,gel+20,gel+40));texte(c,'CETTE COURSE',W/2,H/2+150,40,C.cyan,{align:'center',alpha:a,coeur:C.blanc});
+      /* (6/12, chef) les chiffres de 6000481 seulement avec « CETTE COURSE » ; chaque ligne >= 42 px (charte), le chiffre cle 96 px (>= 56) et >= 2 s (gel+20 -> 2520 : 3,2 s ; seconde chance : 2 s) */
+      if(f>=gel+20){const a=eOut(t01(f,gel+20,gel+40));texte(c,'CETTE COURSE',W/2,H/2+150,42,C.cyan,{align:'center',alpha:a,coeur:C.blanc});
         texte(c,m+' MIN '+String(sec).padStart(2,'0'),W/2,H/2+260,96,C.or,{align:'center',alpha:a,coeur:C.blanc});}
-      if(f>=gel+40){const a=eOut(t01(f,gel+40,gel+60));texte(c,D.fin.figures+' FIGURES · '+D.fin.raccourcis+' RACCOURCIS',W/2,H/2+340,40,C.rose,{align:'center',alpha:a,coeur:C.blanc});}
+      if(f>=gel+40){const a=eOut(t01(f,gel+40,gel+60));texte(c,D.fin.figures+' FIGURES · '+D.fin.raccourcis+' RACCOURCIS',W/2,H/2+340,42,C.rose,{align:'center',alpha:a,coeur:C.blanc});}
       if(D.fin.secondeChance&&D.fin.secondeChance.length&&f>=gel+92){const a=eOut(t01(f,gel+92,gel+108));const n=D.fin.secondeChance.length;
-        texte(c,n+' SECONDE'+(n>1?'S':'')+' CHANCE'+(n>1?'S':'')+' PRISE'+(n>1?'S':''),W/2,H/2+410,40,C.blanc,{align:'center',alpha:a});}}
+        texte(c,n+' SECONDE'+(n>1?'S':'')+' CHANCE'+(n>1?'S':'')+' PRISE'+(n>1?'S':''),W/2,H/2+412,42,C.blanc,{align:'center',alpha:a});}}
     else if(!PROPRE&&f>=gel+20){c.save();c.setLineDash([12,10]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.strokeRect(W/2-420,H/2+170,840,220);c.font='20px Menlo, monospace';c.fillStyle='rgba(255,255,255,.55)';c.textAlign='center';
       c.fillText('chrono · figures · raccourcis : lus dans le rejeu filmé',W/2,H/2+270);c.fillText('(affichés seulement s\'ils sont vrais pour ce film)',W/2,H/2+302);c.restore();}
   }

@@ -90,3 +90,9 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
   sur 3 graines, qui est permise.
 - Compteur en cours de film : le chrono et les figures suivent la vraie course (route 0 de 0 à 43,23 s, puis la course en accéléré jusqu'à 770 s,
   puis la mort).
+- **Verdict du chef (8 h 30)** : la fin sur la vraie mort de 6000481 est ACCORDÉE, et la mention « 1 SECONDE CHANCE PRISE » aussi. Deux corrections :
+  - Le minimum de la charte est **42 px**. Tout l'écran de fin, le montage (bandeau, compteurs, « +N S ») et l'animatique sont passés à 42 px au moins.
+    Le chrono du montage est à 56 px, « 12 MIN 54 » reste à 96 px (le chiffre clé : 56 au moins).
+  - **Le plan de la mort (vers 774 s, tmax d'environ 800) ne se tourne pas** avant que le studio ait corrigé son défaut tmax (le hasard décroche
+    quand tmax est long) et que le contrôle de ce rejeu dans le navigateur sorte EXACT.
+  - Le casting donnera deux médianes, avec et sans seconde chance.

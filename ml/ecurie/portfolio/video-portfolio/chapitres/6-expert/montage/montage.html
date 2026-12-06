@@ -19,6 +19,7 @@
                  chaque bot montre ses touches a SON temps de course (temps de l'hote + avance) et son avance au-dessus de lui,
                  et la mention LES BOTS PARTENT AVEC DE L'AVANCE reste a l'ecran (verdict casting-expert-max : condition d'honnetete)]
                 [&titre=<nom en bas a droite, defaut MAIN DE ROBOT>]
+   Tailles : 42 px au moins partout (minimum de la charte, chef 6/12), 56 px pour le chrono.
    Les compteurs : chrono, puis les FIGURES payees si la course en a, sinon les PIECES ramassees (evenements piece) et la vitesse DU COMPTEUR
    DU JEU (au sol seulement, voir kmhA),
    tout lu dans la trajectoire sans ecran de la voiture a main de robot.
@@ -95,13 +96,13 @@ const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t
       let al=1;if(k!==robot){const d=er&&er[4]?Math.hypot(xc-er[2],yc-er[3]):9999;al=Math.max(0,Math.min(1,(700-d)/300));}
       const ic=Math.round((im.course+avance[k])*60);   /* SON temps de course : celui de l'hote + son avance */
       clavier(gh,xh,yh-6,u,M[k][Math.min(ic,M[k].length-1)],k===robot?C.or:C.cyan,al*.95);
-      if(avance[k]>0&&al>0.05){gh.save();gh.globalAlpha=al;texte(gh,'+'+avance[k].toFixed(1).replace('.',',')+' S',xh,yh-6-3.1*u,28,C.cyan,{align:'center'});gh.restore();}}
+      if(avance[k]>0&&al>0.05){gh.save();gh.globalAlpha=al;texte(gh,'+'+avance[k].toFixed(1).replace('.',',')+' S',xh,yh-6-3.1*u,42,C.cyan,{align:'center'});gh.restore();}}
     /* les compteurs */
-    texte(gh,chrono(im.course),72,H-120,40,C.blanc);
-    if(figures.length)texte(gh,String(figures.filter(t=>t<=im.course).length).padStart(2,'0')+' FIGURES',72,H-64,24,C.rose);
-    else{const k=kmhA(im.course);texte(gh,pieces.filter(t=>t<=im.course).length+' PIECES'+(k!==null?'  '+Math.round(k)+' KM/H':''),72,H-64,24,C.rose);}
-    texte(gh,TITRE,W-72,H-64,24,C.or,{align:'right'});
-    if(FANTOMES)texte(gh,'LES BOTS PARTENT AVEC DE L\'AVANCE',72,104,40,C.cyan);
+    texte(gh,chrono(im.course),72,H-128,56,C.blanc);
+    if(figures.length)texte(gh,String(figures.filter(t=>t<=im.course).length).padStart(2,'0')+' FIGURES',72,H-56,42,C.rose);
+    else{const k=kmhA(im.course);texte(gh,pieces.filter(t=>t<=im.course).length+' PIECES'+(k!==null?'  '+Math.round(k)+' KM/H':''),72,H-56,42,C.rose);}
+    texte(gh,TITRE,W-72,H-56,42,C.or,{align:'right'});
+    if(FANTOMES)texte(gh,'LES BOTS PARTENT AVEC DE L\'AVANCE',72,110,42,C.cyan);
     const img=await plan.image(i);
     if(VUE){gv.drawImage(img,0,0);gv.drawImage(ch,0,0);vue.style.display='block';img.close();dire('vue '+i);break;}
     const coupe=planAvant!==null&&im.plan!==planAvant;planAvant=im.plan;
