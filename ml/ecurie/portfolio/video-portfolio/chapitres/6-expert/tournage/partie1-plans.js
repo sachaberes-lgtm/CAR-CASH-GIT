@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+/* ===== CHAPITRE 6, PARTIE 1 : LES DEUX PLANS DU STUDIO (6/12/2026, session ch6 ; chef : « deux vraies courses filmees sous le meme plan ») =====
+   Deux epreuves a palier impose 30 dans la grotte (regime allege, celui de l'epreuve), graine 7000129 :
+     main humaine : le champion c1f50ef15e62 (donnees-xeon), 12,11 s tenues, mort « roche » ;
+     main de robot : le champion d1760aa670de, --robot 3,2 (tournage/main-robot.cjs), 106,5 s tenues.
+   Enregistrees par casting/mine-enregistre.js + ml/ecurie/etude/entree-de-la-grotte/epreuve-grotte.js (inchanges), rejeux dans $VIDEO_LABO/ch6/epreuves.
+   Les deux plans ont la MEME camera et la MEME loi des temps image par image (celle de l'animatique : titre en temps reel, ralenti x 0,25, rampe,
+   temps reel ; la course humaine prise en route pour que sa vraie mort tombe a l'image 600 du chapitre), les deux horloges de l'epreuve calees
+   ensemble (meme chrono des deux cotes). Apres la mort humaine, sa course reste figee (le temps arrete : 2 images apres le choc).
+   usage : node partie1-plans.js <dossier des epreuves> → ecrit partie1-humaine.json et partie1-robot.json a cote de ce fichier. */
+'use strict';
+const fs=require('fs'),path=require('path');
+const DOS=process.argv[2];if(!DOS){console.error('usage : node partie1-plans.js <dossier des epreuves>');process.exit(1);}
+global.window={};require('../animatique/decoupage.js');const D=window.DECOUPAGE;
+const lire=n=>JSON.parse(fs.readFileSync(path.join(DOS,'sorties',n+'.json'),'utf8'));
+const H=lire('h-7000129'),R=lire('r-7000129');
+const hH=H.horloge.image,mH=H.mort.image,hR=R.horloge.image;
+/* la loi des temps de l'animatique (animatique.js, VIT/GT), en images de course depuis l'horloge humaine */
+const t01=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),eInOut=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const N=D.tempsFort,GT=[];let g=0;
+for(let f=0;f<N;f++){let v=0;
+  if(f>=D.titre[0]&&f<D.ralenti[0])v=1;else if(f>=D.ralenti[0]&&f<D.rampe[0])v=D.vRalenti;
+  else if(f>=D.rampe[0]&&f<D.rampe[1])v=D.vRalenti+(1-D.vRalenti)*eInOut(t01(f,D.rampe[0],D.rampe[1]));else if(f>=D.rampe[1])v=1;
+  GT[f]=g;g+=v;}
+const G0=(mH-hH)-GT[D.mortVoulue];                     /* images de course (depuis l'horloge) a l'image 0 du chapitre */
+if(G0<-hH)throw new Error('la course humaine commence trop tard');
+const tableH=[],tableR=[];
+for(let f=0;f<N;f++){const depuis=G0+GT[f];
+  tableH.push(+((Math.min(hH+depuis,mH+2))/60).toFixed(5));
+  tableR.push(+((hR+depuis)/60).toFixed(5));}
+const camera=[{de:0,a:N/60,camera:'poursuite',cible:null,recul:9,hauteur:2.2,vise:8,fov:58}];
+const plan=(nom,rejeu,teinte,table,note)=>({nom:nom,note:note,ips:60,duree:+(N/60).toFixed(4),
+  sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
+  voitures:[{rejeu:rejeu,nom:nom,teinte:{couleur:teinte,force:0.35}}],hote:rejeu,
+  temps:{table:table},plans:camera.map(c=>Object.assign({},c,{cible:rejeu})),
+  trainee:{duree:0.6,largeur:0.2,eclat:2.2},ombres:{carte:4096,rayon:80},
+  etalonnage:{exposition:1,contraste:1,noir:0,saturation:1,vignette:0,grain:0}});
+const nH='Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage neutre (l\'etalonnage commun au montage).';
+const nR='Main de robot 3,2 : champion d1760aa670de, epreuve grotte palier 30, graine 7000129 (106,5 s tenues). A tourner avec NODE_OPTIONS="-r <chemin>/tournage/main-robot.cjs" MAIN_ROBOT=3,2 (la reference sans ecran a la cadence de la main de robot).';
+fs.writeFileSync(path.join(__dirname,'partie1-humaine.json'),JSON.stringify(plan('ch6-partie1-humaine','h-g7000129','#9fe8ff',tableH,nH),null,1));
+fs.writeFileSync(path.join(__dirname,'partie1-robot.json'),JSON.stringify(plan('ch6-partie1-robot','r-g7000129','#ffd75e',tableR,nR),null,1));
+console.log('images',N,'G0',G0,'humaine : course',tableH[0],'→',tableH[N-1],'(mort',(mH/60).toFixed(2),') ; robot :',tableR[0],'→',tableR[N-1]);
