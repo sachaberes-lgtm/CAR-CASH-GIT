@@ -48,8 +48,11 @@ Pour mettre un nouvel essai tourné dans le film, on coupe le morceau de maquett
    - Toutes les 60 images, il regarde si un tournage attend. Si oui, il ferme Chrome, rend sa place et reprend plus tard à la même image.
    - La place est rendue même si le processus est tué.
    - Il ne prend jamais le verrou de tournage.
-   - Les images JPEG passent en BT.709, plage limitée. Le bandeau est `banniere.html` (la mention de la charte, coin bas-droit, à 55 %),
-     en PNG posé par ffmpeg.
+   - Les images JPEG passent en BT.709, plage limitée.
+   - Une page relue est gardée en intermédiaire (`<morceau>-page.mp4`, CRF 8, sans bandeau). Le morceau final, avec le bandeau, en est
+     encodé par ffmpeg seul : changer le bandeau ou la nature d'un morceau ne redemande pas de place au banc.
+   - Le bandeau est `banniere.html` : MAQUETTE en p 4, lavande, coin bas-droit, SOUS la ligne de base commune des textes (984), posé à 55 %.
+     À la v1, en p 6 sur la ligne 984, il chevauchait les longues phrases du bas.
 3. **Le son.** Une seule partition pour tout le film → `son/mixer.cjs` → `son/masteriser.cjs` (−14 LUFS, −1 dBTP).
 4. **L'assemblage.** `reglages/assembler.cjs` vérifie chaque morceau, colle la vidéo sans la réencoder et pose le master en AAC 320 k.
 5. **La planche et le tableau.**

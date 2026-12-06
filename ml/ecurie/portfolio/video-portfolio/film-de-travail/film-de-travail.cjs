@@ -63,9 +63,18 @@ function cleDe(m) {
 }
 const fait = (m, k) => !REFAIRE && fs.existsSync(nomMorceau(m, k) + '.cle') && fs.readFileSync(nomMorceau(m, k) + '.cle', 'utf8') === cleDe(m) && fs.existsSync(nomMorceau(m, k) + '.mp4');
 
-function morceauVideo(m, k) {
-  const src = path.join(LABO, m.video), s = sonde(src), depuis = m.depuis || 0, base = nomMorceau(m, k);
-  if (s.images < depuis + m.n) dire('  ⚠ ' + m.video + ' : ' + s.images + ' images, il en faut ' + (depuis + m.n) + ' (la dernière est tenue)');
+/* une page relue est d'abord gardée en INTERMÉDIAIRE (<morceau>-page.mp4, CRF 8, sans bandeau : reglages.json « intermediaire ») ; le morceau
+   final, avec son bandeau, en est encodé par ffmpeg seul. Changer le bandeau ou la nature d'un morceau ne redemande donc pas Chrome. */
+const clePage = m => { const S = sourcePage(M.pages[m.html]), st = fs.statSync(S.fichier); return JSON.stringify({ src: S.fichier, taille: st.size, date: st.mtimeMs, de: m.de, a: m.a, page: M.pages[m.html], crf: R.intermediaire.crf }); };
+const pageFaite = (m, k) => !REFAIRE && fs.existsSync(nomMorceau(m, k) + '-page.cle') && fs.readFileSync(nomMorceau(m, k) + '-page.cle', 'utf8') === clePage(m) && fs.existsSync(nomMorceau(m, k) + '-page.mp4');
+const SORTIE_INTER = R.video.ffmpegSortie.map((x, i, a) => a[i - 1] === '-crf' ? String(R.intermediaire.crf) : x);
+function finir(m, k, src) {
+  const t = Date.now(); morceauVideo(m, k, src); silence(nomMorceau(m, k) + '.wav', m.n); fs.writeFileSync(nomMorceau(m, k) + '.cle', cleDe(m));
+  dire('  ' + path.basename(nomMorceau(m, k)) + '.mp4 : ' + m.n + ' images (' + Math.round((Date.now() - t) / 1000) + ' s)');
+}
+function morceauVideo(m, k, srcAbs) {
+  const src = srcAbs || path.join(LABO, m.video), s = sonde(src), depuis = srcAbs ? 0 : (m.depuis || 0), base = nomMorceau(m, k);
+  if (s.images < depuis + m.n) dire('  ⚠ ' + path.basename(src) + ' : ' + s.images + ' images, il en faut ' + (depuis + m.n) + ' (la dernière est tenue)');
   const echelle = s.l === 1920 && s.h === 1080 ? '' : ',scale=1920:1080:flags=lanczos';
   const src0 = '[0:v]trim=start_frame=' + depuis + ',setpts=PTS-STARTPTS' + echelle + ',tpad=stop_mode=clone:stop=' + m.n;
   execFileSync('ffmpeg', argsEncodage(['-i', src, ...(m.quoi === 'maquette' ? ENTREE_BANDEAU : [])], BANDEAU_FILTRE(src0, m.quoi === 'maquette'), m.n, base + '.mp4'), { stdio: 'inherit' });
@@ -163,8 +172,8 @@ async function rendrePage(cle, morceaux) {
   try {
     for (const { m, k } of morceaux) {
       const base = nomMorceau(m, k), t0 = Date.now();
-      const filtre = BANDEAU_FILTRE('[0:v]scale=1920:1080:in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv:flags=lanczos', true);
-      const ff = spawn('ffmpeg', argsEncodage(['-f', 'image2pipe', '-framerate', String(IPS), '-c:v', 'mjpeg', '-i', '-', ...ENTREE_BANDEAU], filtre, m.n, base + '.mp4'), { stdio: ['pipe', 'inherit', 'inherit'] });
+      const filtre = '[0:v]scale=1920:1080:in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv:flags=lanczos,setsar=0,format=yuv420p[o]';
+      const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(IPS), '-c:v', 'mjpeg', '-i', '-', '-filter_complex', filtre, '-map', '[o]', '-frames:v', String(m.n), '-an', ...SORTIE_INTER, '-chroma_sample_location', 'unspecified', base + '-page.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
       const fini = new Promise((ok, non) => ff.on('close', c => c === 0 ? ok() : non(new Error('ffmpeg ' + c))));
       for (let f = m.de; f < m.a; f++) {
         if ((f - m.de) % 60 === 0 && page && tournageAttend()) { dire('    un tournage attend une place : Chrome fermé, place rendue (reprise à l\'image ' + f + ')'); lacher(); }
@@ -176,8 +185,8 @@ async function rendrePage(cle, morceaux) {
         if ((f - m.de) % 600 === 599) { dire('    ' + cle + ' image ' + f + ' (' + Math.round((f - m.de + 1) / ((Date.now() - t0) / 1000)) + ' i/s)'); rafraichirPlace(); }
       }
       ff.stdin.end(); await fini;
-      silence(base + '.wav', m.n); fs.writeFileSync(base + '.cle', cleDe(m));
-      dire('  ' + path.basename(base) + '.mp4 : ' + m.n + ' images relues en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+      fs.writeFileSync(base + '-page.cle', clePage(m));
+      dire('  ' + path.basename(base) + '-page.mp4 : ' + m.n + ' images relues en ' + Math.round((Date.now() - t0) / 1000) + ' s');
     }
   } finally { lacher(); srv.close(); }
 }
@@ -237,13 +246,14 @@ function tableau(f) {
   const t0 = Date.now(), parPage = {};
   MORCEAUX.forEach((m, k) => {
     if (fait(m, k)) { dire('  gardé : ' + path.basename(nomMorceau(m, k))); return; }
-    if (m.video) { const t = Date.now(); morceauVideo(m, k); silence(nomMorceau(m, k) + '.wav', m.n); fs.writeFileSync(nomMorceau(m, k) + '.cle', cleDe(m)); dire('  ' + path.basename(nomMorceau(m, k)) + '.mp4 : ' + m.n + ' images (' + Math.round((Date.now() - t) / 1000) + ' s)'); }
+    if (m.video) finir(m, k);
+    else if (pageFaite(m, k)) finir(m, k, nomMorceau(m, k) + '-page.mp4');
     else (parPage[m.html] = parPage[m.html] || []).push({ m, k });
   });
   /* entre deux pages : la place est rendue, puis 30 s sans la reprendre (consigne de la chef, 6/12 : « si quelqu'un attend une place,
      laisse-la-lui » ; verrou-banc.sh réessaie toutes les 15 s, les autres bancs toutes les secondes) */
   let premiere = true;
-  for (const cle of Object.keys(parPage)) { if (!premiere) { dire('  pause de 30 s : la place reste aux autres'); await new Promise(r => setTimeout(r, 30000)); } premiere = false; await rendrePage(cle, parPage[cle]); }
+  for (const cle of Object.keys(parPage)) { if (!premiere) { dire('  pause de 30 s : la place reste aux autres'); await new Promise(r => setTimeout(r, 30000)); } premiere = false; await rendrePage(cle, parPage[cle]); for (const { m, k } of parPage[cle]) finir(m, k, nomMorceau(m, k) + '-page.mp4'); }
   if (ESSAI) { const { verifier } = require(path.join(VP, 'reglages', 'verifier.cjs'));
     MORCEAUX.forEach((m, k) => { const b = verifier(nomMorceau(m, k) + '.mp4'); dire((b.ok ? 'conforme ' : 'REFUSÉ   ') + path.basename(nomMorceau(m, k)) + ' ' + b.images + ' images ' + b.erreurs.join(' ; '));
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-sseof', '-0.05', '-i', nomMorceau(m, k) + '.mp4', '-frames:v', '1', nomMorceau(m, k) + '.png']); });
