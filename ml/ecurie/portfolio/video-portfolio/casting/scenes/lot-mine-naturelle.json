@@ -1,0 +1,6 @@
+{"nom":"mine-naturelle","dit":"chapitre 5, la mine, en course NATURELLE (le studio ne peut pas rejouer l'epreuve a palier impose) : le pilote d'elite (machine, main humaine) est mort au palier 30 dans le S d'une grotte sur ces graines (parties de l'echelle, jeu cashcar-v1627 : 6000925 route 8 a 1846 m, 344,5 s ; 6000037 route 9 a 1826 m, 394,7 s) ; frein-60 = le meme cerveau plus la regle du frein (etude frein-avant-la-mine) : passe-t-il la meme mine ?","tmax":410,"regime":"allege","courses":[
+{"id":"machine","nom":"pilote d'elite, sans frein","pilote":"ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js","graine":6000925,"tmax":360},
+{"id":"frein-60","nom":"le meme, avec la regle du frein","pilote":"ml/ecurie/etude/frein-avant-la-mine/pilotes/frein-60.js","graine":6000925,"tmax":380},
+{"id":"machine","nom":"pilote d'elite, sans frein","pilote":"ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js","graine":6000037,"tmax":410},
+{"id":"frein-60","nom":"le meme, avec la regle du frein","pilote":"ml/ecurie/etude/frein-avant-la-mine/pilotes/frein-60.js","graine":6000037,"tmax":430}
+]}

@@ -1,0 +1,1196 @@
+{
+ "scene": "sacha-et-leo",
+ "verdict": "NE SE REJOUENT PAS : les parties des joueurs (enregistreur du jeu, format cashcar-jeurec-1) n ont ni graine ni touches, et viennent d autres versions du jeu (60aa15e, ccdca9b, cd1b479) que celle des bots (cashcar-v1627). Ce qui existe : les positions 10 fois par seconde (x y z, s le long de la route, ecart lateral, hauteur, volant, nitro), les evenements (decollages, poses avec hauteur et duree, figures) et le trace de chaque route (un point tous les 20 m : x y z cap pente devers).",
+ "possibles": [
+  "un fantome hors jeu : la voiture de Sacha posee image par image sur SES positions (x y z, interpolees de 10 a 60 par seconde) ; sa route n existe pas dans le jeu d aujourd hui (le studio devrait la dessiner depuis son trace)",
+  "un fantome TRANSPOSE : son abscisse, son ecart et sa hauteur reels poses sur la route 0 d une graine de la meme map (par exemple 6000740, nuages, pour sa partie du 23/11 19:44 : vol de 221 m a 13,25 s) ; a dire a l ecran (« sa course posee sur la meme route »)",
+  "les chiffres seulement : hauteur d un vol pose 38 m (Sacha) contre 3 a 13 m (bots), ECHELLE.md section 3"
+ ],
+ "parties": [
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-1950.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T19:29:21.752Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "grotte",
+    "nuages",
+    "jade",
+    "espace",
+    "grotte"
+   ],
+   "duree_s": 195.55,
+   "cause": "glace",
+   "route0": {
+    "carte": "grotte",
+    "meteo": "midi",
+    "L": 9531
+   },
+   "vols_route0": [
+    {
+     "t": 42.45,
+     "route": 0,
+     "haut_m": 81,
+     "duree_s": 3.18,
+     "figures": 0
+    },
+    {
+     "t": 14.29,
+     "route": 0,
+     "haut_m": 69,
+     "duree_s": 3.18,
+     "figures": 0
+    },
+    {
+     "t": 59.27,
+     "route": 0,
+     "haut_m": 31,
+     "duree_s": 2.55,
+     "figures": 2
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 150.85,
+    "route": 3,
+    "haut_m": 267,
+    "duree_s": 3.32,
+    "figures": 4
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-1950.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T19:32:42.318Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "nuages",
+    "jade"
+   ],
+   "duree_s": 65.42,
+   "cause": "pic",
+   "route0": {
+    "carte": "nuages",
+    "meteo": "matin",
+    "L": 6274
+   },
+   "vols_route0": [
+    {
+     "t": 14.97,
+     "route": 0,
+     "haut_m": 106,
+     "duree_s": 2.45,
+     "figures": 0
+    },
+    {
+     "t": 11.48,
+     "route": 0,
+     "haut_m": 61,
+     "duree_s": 2.3,
+     "figures": 2
+    },
+    {
+     "t": 33.25,
+     "route": 0,
+     "haut_m": 12,
+     "duree_s": 3.15,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 14.97,
+    "route": 0,
+    "haut_m": 106,
+    "duree_s": 2.45,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-1950.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T19:33:50.848Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "canyon",
+    "grotte",
+    "ville",
+    "nuages",
+    "espace",
+    "grotte",
+    "jade",
+    "ville",
+    "nuages",
+    "espace",
+    "grotte",
+    "jade",
+    "nuages"
+   ],
+   "duree_s": 519.98,
+   "cause": "vide",
+   "route0": {
+    "carte": "canyon",
+    "meteo": "matin",
+    "L": 14741
+   },
+   "vols_route0": [
+    {
+     "t": 51.97,
+     "route": 0,
+     "haut_m": 117,
+     "duree_s": 3.45,
+     "figures": 0
+    },
+    {
+     "t": 91.22,
+     "route": 0,
+     "haut_m": 47,
+     "duree_s": 1.78,
+     "figures": 1
+    },
+    {
+     "t": 39.69,
+     "route": 0,
+     "haut_m": 39,
+     "duree_s": 1.82,
+     "figures": 1
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 188.09,
+    "route": 4,
+    "haut_m": 547,
+    "duree_s": 5.55,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-1950.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T19:42:41.409Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "nuages",
+    "canyon"
+   ],
+   "duree_s": 28.84,
+   "cause": "paroi",
+   "route0": {
+    "carte": "nuages",
+    "meteo": "soir",
+    "L": 8514
+   },
+   "vols_route0": [
+    {
+     "t": 10.83,
+     "route": 0,
+     "haut_m": 108,
+     "duree_s": 2.42,
+     "figures": 0
+    },
+    {
+     "t": 14.9,
+     "route": 0,
+     "haut_m": 40,
+     "duree_s": 1.88,
+     "figures": 0
+    },
+    {
+     "t": 7.83,
+     "route": 0,
+     "haut_m": 26,
+     "duree_s": 2.27,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 10.83,
+    "route": 0,
+    "haut_m": 108,
+    "duree_s": 2.42,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-1950.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T19:43:14.415Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "ville",
+    "jade"
+   ],
+   "duree_s": 67.07,
+   "cause": "pic",
+   "route0": {
+    "carte": "ville",
+    "meteo": "orage",
+    "L": 6702
+   },
+   "vols_route0": [
+    {
+     "t": 21.42,
+     "route": 0,
+     "haut_m": 70,
+     "duree_s": 3.83,
+     "figures": 0
+    },
+    {
+     "t": 26.16,
+     "route": 0,
+     "haut_m": 19,
+     "duree_s": 1.57,
+     "figures": 0
+    },
+    {
+     "t": 16.17,
+     "route": 0,
+     "haut_m": 10,
+     "duree_s": 1.45,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 63.52,
+    "route": 1,
+    "haut_m": 162,
+    "duree_s": 5.56,
+    "figures": 3
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-1950.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T19:44:25.887Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "nuages",
+    "espace",
+    "ville",
+    "jade",
+    "canyon"
+   ],
+   "duree_s": 172.31,
+   "cause": "paroi",
+   "route0": {
+    "carte": "nuages",
+    "meteo": "midi",
+    "L": 6287
+   },
+   "vols_route0": [
+    {
+     "t": 13.25,
+     "route": 0,
+     "haut_m": 221,
+     "duree_s": 4.68,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 13.25,
+    "route": 0,
+    "haut_m": 221,
+    "duree_s": 4.68,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-1950.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T19:47:25.815Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "nuages"
+   ],
+   "duree_s": 123.21,
+   "cause": "?",
+   "route0": {
+    "carte": "nuages",
+    "meteo": "soir",
+    "L": 6313
+   },
+   "vols_route0": [],
+   "plus_haut_vol": null
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-2020.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T20:15:37.841Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "grotte",
+    "espace",
+    "nuages"
+   ],
+   "duree_s": 154.78,
+   "cause": "air",
+   "route0": {
+    "carte": "grotte",
+    "meteo": "glace",
+    "L": 9458
+   },
+   "vols_route0": [
+    {
+     "t": 58.59,
+     "route": 0,
+     "haut_m": 134,
+     "duree_s": 3.02,
+     "figures": 2
+    },
+    {
+     "t": 42.58,
+     "route": 0,
+     "haut_m": 30,
+     "duree_s": 1.92,
+     "figures": 2
+    },
+    {
+     "t": 53.24,
+     "route": 0,
+     "haut_m": 28,
+     "duree_s": 1.92,
+     "figures": 2
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 58.59,
+    "route": 0,
+    "haut_m": 134,
+    "duree_s": 3.02,
+    "figures": 2
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-2020.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T20:18:18.327Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "jade"
+   ],
+   "duree_s": 53.72,
+   "cause": "pic",
+   "route0": {
+    "carte": "jade",
+    "meteo": "matin",
+    "L": 8750
+   },
+   "vols_route0": [
+    {
+     "t": 18.52,
+     "route": 0,
+     "haut_m": 75,
+     "duree_s": 3.2,
+     "figures": 3
+    },
+    {
+     "t": 22.48,
+     "route": 0,
+     "haut_m": 68,
+     "duree_s": 2.45,
+     "figures": 2
+    },
+    {
+     "t": 29.4,
+     "route": 0,
+     "haut_m": 33,
+     "duree_s": 3.17,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 18.52,
+    "route": 0,
+    "haut_m": 75,
+    "duree_s": 3.2,
+    "figures": 3
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-23-2020.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-23T20:19:17.673Z",
+   "version_du_jeu": "60aa15e",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "ville",
+    "espace",
+    "nuages",
+    "grotte"
+   ],
+   "duree_s": 158.81,
+   "cause": "roche",
+   "route0": {
+    "carte": "ville",
+    "meteo": "orage",
+    "L": 6956
+   },
+   "vols_route0": [
+    {
+     "t": 17.17,
+     "route": 0,
+     "haut_m": 35,
+     "duree_s": 3.42,
+     "figures": 4
+    },
+    {
+     "t": 36.79,
+     "route": 0,
+     "haut_m": 30,
+     "duree_s": 2.08,
+     "figures": 0
+    },
+    {
+     "t": 29.65,
+     "route": 0,
+     "haut_m": 19,
+     "duree_s": 1.45,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 132.1,
+    "route": 2,
+    "haut_m": 160,
+    "duree_s": 3.85,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-24-11-05.json",
+   "joueur": "Leo",
+   "debut": "2026-11-24T10:44:40.134Z",
+   "version_du_jeu": "ccdca9b",
+   "ecran": {
+    "w": 393,
+    "h": 654,
+    "portrait": true,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "tuto",
+    "jade"
+   ],
+   "duree_s": 86.97,
+   "cause": "pic",
+   "route0": {
+    "carte": "tuto",
+    "meteo": null,
+    "L": 4257
+   },
+   "vols_route0": [
+    {
+     "t": 21.83,
+     "route": 0,
+     "haut_m": 59,
+     "duree_s": 5.48,
+     "figures": 0
+    },
+    {
+     "t": 26.16,
+     "route": 0,
+     "haut_m": 38,
+     "duree_s": 2.75,
+     "figures": 3
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 81.39,
+    "route": 1,
+    "haut_m": 86,
+    "duree_s": 2.73,
+    "figures": 1
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-24-11-05.json",
+   "joueur": "Leo",
+   "debut": "2026-11-24T10:46:09.920Z",
+   "version_du_jeu": "ccdca9b",
+   "ecran": {
+    "w": 393,
+    "h": 654,
+    "portrait": true,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "espace",
+    "ville",
+    "grotte"
+   ],
+   "duree_s": 131.45,
+   "cause": "roche",
+   "route0": {
+    "carte": "espace",
+    "meteo": "soir",
+    "L": 9100
+   },
+   "vols_route0": [],
+   "plus_haut_vol": {
+    "t": 117.89,
+    "route": 1,
+    "haut_m": 21,
+    "duree_s": 1.54,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-24-11-05.json",
+   "joueur": "Leo",
+   "debut": "2026-11-24T10:48:49.319Z",
+   "version_du_jeu": "ccdca9b",
+   "ecran": {
+    "w": 393,
+    "h": 654,
+    "portrait": true,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "nuages",
+    "espace",
+    "ville",
+    "jade",
+    "grotte"
+   ],
+   "duree_s": 238.96,
+   "cause": "roche",
+   "route0": {
+    "carte": "nuages",
+    "meteo": "matin",
+    "L": 6317
+   },
+   "vols_route0": [
+    {
+     "t": 22.21,
+     "route": 0,
+     "haut_m": 75,
+     "duree_s": 1.63,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 22.21,
+    "route": 0,
+    "haut_m": 75,
+    "duree_s": 1.63,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-24-11-05.json",
+   "joueur": "Leo",
+   "debut": "2026-11-24T11:00:36.565Z",
+   "version_du_jeu": "ccdca9b",
+   "ecran": {
+    "w": 393,
+    "h": 654,
+    "portrait": true,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "nuages"
+   ],
+   "duree_s": 15.56,
+   "cause": "vide",
+   "route0": {
+    "carte": "nuages",
+    "meteo": "soir",
+    "L": 6278
+   },
+   "vols_route0": [],
+   "plus_haut_vol": null
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-24-11-05.json",
+   "joueur": "Leo",
+   "debut": "2026-11-24T11:00:56.230Z",
+   "version_du_jeu": "ccdca9b",
+   "ecran": {
+    "w": 393,
+    "h": 654,
+    "portrait": true,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "espace",
+    "jade",
+    "grotte",
+    "nuages",
+    "espace"
+   ],
+   "duree_s": 263.45,
+   "cause": "air",
+   "route0": {
+    "carte": "espace",
+    "meteo": "midi",
+    "L": 9230
+   },
+   "vols_route0": [
+    {
+     "t": 46.4,
+     "route": 0,
+     "haut_m": 35,
+     "duree_s": 2.23,
+     "figures": 0
+    },
+    {
+     "t": 41.88,
+     "route": 0,
+     "haut_m": 30,
+     "duree_s": 1.91,
+     "figures": 0
+    },
+    {
+     "t": 81.11,
+     "route": 0,
+     "haut_m": 13,
+     "duree_s": 1.41,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 101.81,
+    "route": 1,
+    "haut_m": 247,
+    "duree_s": 3.81,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-24-1213.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-24T12:05:51.734Z",
+   "version_du_jeu": "ccdca9b",
+   "ecran": {
+    "w": 782,
+    "h": 844,
+    "portrait": true,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "ville"
+   ],
+   "duree_s": 13.63,
+   "cause": "air",
+   "route0": {
+    "carte": "ville",
+    "meteo": "orage",
+    "L": 6900
+   },
+   "vols_route0": [],
+   "plus_haut_vol": null
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-24-1213.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-24T12:06:25.761Z",
+   "version_du_jeu": "ccdca9b",
+   "ecran": {
+    "w": 782,
+    "h": 844,
+    "portrait": true,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "espace",
+    "nuages",
+    "grotte",
+    "canyon"
+   ],
+   "duree_s": 237.9,
+   "cause": "paroi",
+   "route0": {
+    "carte": "espace",
+    "meteo": "soir",
+    "L": 9251
+   },
+   "vols_route0": [
+    {
+     "t": 59.48,
+     "route": 0,
+     "haut_m": 56,
+     "duree_s": 2.98,
+     "figures": 0
+    },
+    {
+     "t": 54.48,
+     "route": 0,
+     "haut_m": 27,
+     "duree_s": 3.99,
+     "figures": 0
+    },
+    {
+     "t": 78.08,
+     "route": 0,
+     "haut_m": 14,
+     "duree_s": 3.22,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 152.83,
+    "route": 2,
+    "haut_m": 157,
+    "duree_s": 4.7,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-24-1213.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-24T12:10:31.008Z",
+   "version_du_jeu": "ccdca9b",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "canyon",
+    "ville",
+    "nuages",
+    "espace",
+    "jade",
+    "ville"
+   ],
+   "duree_s": 162.13,
+   "cause": "tour",
+   "route0": {
+    "carte": "canyon",
+    "meteo": "nuit",
+    "L": 18690
+   },
+   "vols_route0": [
+    {
+     "t": 9.49,
+     "route": 0,
+     "haut_m": 38,
+     "duree_s": 1.22,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 49.24,
+    "route": 2,
+    "haut_m": 272,
+    "duree_s": 3.48,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-28-1715.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-28T17:05:27.045Z",
+   "version_du_jeu": "cd1b479",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "jade",
+    "espace",
+    "nuages",
+    "ville",
+    "canyon"
+   ],
+   "duree_s": 197.26,
+   "cause": "paroi",
+   "route0": {
+    "carte": "jade",
+    "meteo": "orage",
+    "L": 8581
+   },
+   "vols_route0": [
+    {
+     "t": 38.2,
+     "route": 0,
+     "haut_m": 180,
+     "duree_s": 4.72,
+     "figures": 2
+    },
+    {
+     "t": 64.32,
+     "route": 0,
+     "haut_m": 117,
+     "duree_s": 3.2,
+     "figures": 2
+    },
+    {
+     "t": 50.89,
+     "route": 0,
+     "haut_m": 108,
+     "duree_s": 3.1,
+     "figures": 1
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 124.17,
+    "route": 2,
+    "haut_m": 189,
+    "duree_s": 4.15,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-28-1715.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-28T17:08:48.160Z",
+   "version_du_jeu": "cd1b479",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "grotte",
+    "nuages",
+    "ville",
+    "espace",
+    "jade",
+    "grotte",
+    "canyon"
+   ],
+   "duree_s": 295.58,
+   "cause": "paroi",
+   "route0": {
+    "carte": "grotte",
+    "meteo": "midi",
+    "L": 9834
+   },
+   "vols_route0": [
+    {
+     "t": 62.94,
+     "route": 0,
+     "haut_m": 102,
+     "duree_s": 3.59,
+     "figures": 0
+    },
+    {
+     "t": 71.19,
+     "route": 0,
+     "haut_m": 51,
+     "duree_s": 1.88,
+     "figures": 1
+    },
+    {
+     "t": 33.35,
+     "route": 0,
+     "haut_m": 38,
+     "duree_s": 1.44,
+     "figures": 1
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 251.66,
+    "route": 5,
+    "haut_m": 182,
+    "duree_s": 4.67,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-28-1715.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-28T17:13:49.453Z",
+   "version_du_jeu": "cd1b479",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "espace",
+    "ville"
+   ],
+   "duree_s": 92.32,
+   "cause": "tour",
+   "route0": {
+    "carte": "espace",
+    "meteo": "midi",
+    "L": 9135
+   },
+   "vols_route0": [
+    {
+     "t": 35.13,
+     "route": 0,
+     "haut_m": 50,
+     "duree_s": 1.82,
+     "figures": 0
+    },
+    {
+     "t": 23.65,
+     "route": 0,
+     "haut_m": 41,
+     "duree_s": 2.83,
+     "figures": 2
+    },
+    {
+     "t": 43.7,
+     "route": 0,
+     "haut_m": 2,
+     "duree_s": 0.68,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 84.83,
+    "route": 1,
+    "haut_m": 92,
+    "duree_s": 1.88,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-28-1731.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-28T17:21:56.322Z",
+   "version_du_jeu": "cd1b479",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "grotte",
+    "jade",
+    "nuages",
+    "ville",
+    "grotte"
+   ],
+   "duree_s": 191.5,
+   "cause": "roche",
+   "route0": {
+    "carte": "grotte",
+    "meteo": "nuit",
+    "L": 9558
+   },
+   "vols_route0": [
+    {
+     "t": 33,
+     "route": 0,
+     "haut_m": 169,
+     "duree_s": 3.77,
+     "figures": 0
+    },
+    {
+     "t": 23.38,
+     "route": 0,
+     "haut_m": 66,
+     "duree_s": 2.38,
+     "figures": 1
+    },
+    {
+     "t": 42.67,
+     "route": 0,
+     "haut_m": 34,
+     "duree_s": 1.77,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 177,
+    "route": 4,
+    "haut_m": 183,
+    "duree_s": 2.91,
+    "figures": 0
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-28-1731.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-28T17:25:10.852Z",
+   "version_du_jeu": "cd1b479",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "canyon",
+    "espace"
+   ],
+   "duree_s": 115.13,
+   "cause": "air",
+   "route0": {
+    "carte": "canyon",
+    "meteo": "matin",
+    "L": 14386
+   },
+   "vols_route0": [
+    {
+     "t": 83.91,
+     "route": 0,
+     "haut_m": 106,
+     "duree_s": 2.25,
+     "figures": 0
+    },
+    {
+     "t": 79.23,
+     "route": 0,
+     "haut_m": 102,
+     "duree_s": 3.23,
+     "figures": 1
+    },
+    {
+     "t": 91.05,
+     "route": 0,
+     "haut_m": 81,
+     "duree_s": 2.55,
+     "figures": 2
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 105.47,
+    "route": 1,
+    "haut_m": 204,
+    "duree_s": 3.14,
+    "figures": 3
+   }
+  },
+  {
+   "fichier": "ml/bot/etalon/cashcar-parties-2026-11-28-1731.json",
+   "joueur": "Sacha",
+   "debut": "2026-11-28T17:27:11.491Z",
+   "version_du_jeu": "cd1b479",
+   "ecran": {
+    "w": 844,
+    "h": 486,
+    "portrait": false,
+    "app": false,
+    "tel": true
+   },
+   "maps": [
+    "nuages",
+    "ville",
+    "grotte",
+    "jade",
+    "espace",
+    "ville"
+   ],
+   "duree_s": 256.41,
+   "cause": "tour",
+   "route0": {
+    "carte": "nuages",
+    "meteo": "orage",
+    "L": 6370
+   },
+   "vols_route0": [
+    {
+     "t": 16.13,
+     "route": 0,
+     "haut_m": 73,
+     "duree_s": 4.61,
+     "figures": 2
+    },
+    {
+     "t": 36.85,
+     "route": 0,
+     "haut_m": 27,
+     "duree_s": 1.11,
+     "figures": 0
+    },
+    {
+     "t": 35.22,
+     "route": 0,
+     "haut_m": 7,
+     "duree_s": 1.47,
+     "figures": 0
+    }
+   ],
+   "plus_haut_vol": {
+    "t": 211.33,
+    "route": 4,
+    "haut_m": 218,
+    "duree_s": 4.58,
+    "figures": 0
+   }
+  }
+ ]
+}
