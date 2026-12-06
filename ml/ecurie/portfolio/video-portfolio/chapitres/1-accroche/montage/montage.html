@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>montage du chapitre 1</title>
+<body style="background:#07050f;color:#aea5d8;font:12px ui-monospace,Menlo,monospace"><pre id="etat">…</pre>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script>
+/* ===== LE MONTAGE DU CHAPITRE 1 PAR L'ENCODEUR COMMUN (6/12/2026, session ch1 : « toute image de la vidéo passe par l'encodeur commun ») =====
+   Lit montage.json (les plans, leurs films du studio dans $VIDEO_LABO, les textes), prend chaque image du film au rang exact (LecteurPlan),
+   la passe à l'encodeur commun AVEC l'étalonnage commun et la lueur (les plans de ch1 sont tournés en étalonnage NEUTRE : on n'étalonne qu'une
+   fois), pose l'habillage (PALIER 30) par-dessus, et marque chaque coupe (image clé). Un film absent : noir et le nom du plan en gris (carton).
+   ?montage=<url de montage.json>&nom=<sortie.mp4>&de=<image>&a=<image>&etalonne=1 (si les films sont déjà étalonnés par le studio)
+   Lancé sans fenêtre par reglages/lancer-page.cjs (verrou du banc, Chrome muet). */
+'use strict';
+const Q=new URLSearchParams(location.search),R={plans:[]};window.__resultat=R;
+const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+const W=1920,H=1080;
+(async()=>{try{
+  const M=await (await fetch(Q.get('montage')||'/depot/ml/ecurie/portfolio/video-portfolio/chapitres/1-accroche/montage.json',{cache:'no-store'})).json();
+  const DE=+(Q.get('de')||0),A=+(Q.get('a')||M.total),NOM=Q.get('nom')||'ch1.mp4',ETAL=Q.get('etalonne')==='1';
+  const police=new FontFace('PS2P','url("/depot/VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2")');await police.load();document.fonts.add(police);
+  const hab=document.createElement('canvas');hab.width=W;hab.height=H;const g=hab.getContext('2d');
+  /* les films : un lecteur par fichier, ouvert une fois */
+  const lecteurs={};
+  for(const p of M.plans){const f=p.source&&p.source.film;if(!f||f in lecteurs)continue;
+    try{lecteurs[f]=await LecteurPlan.ouvrir('/labo/'+f.split('/').map(encodeURIComponent).join('/'));}catch(e){lecteurs[f]=null;}}
+  const enc=await EncodeurCommun.ouvrir({nom:NOM,images:A-DE});
+  for(let i=DE;i<A;i++){
+    const p=M.plans.find(x=>i>=x.de&&i<x.a),src=p.source||{},L=src.film?lecteurs[src.film]:null;
+    if(i===Math.max(DE,p.de))R.plans.push({plan:p.id,de:i,film:L?src.film:null,images:L?L.images:0});
+    let film=null;
+    if(L){const k=(src.image||0)+(i-p.de);if(k>=L.images)throw new Error(p.id+' : image '+k+' demandée, le film en a '+L.images);film=await L.image(k);}
+    /* l'habillage : carton si le film manque, puis les textes */
+    g.clearRect(0,0,W,H);let rien=true;
+    if(!L){rien=false;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#5a5280';g.font='28px PS2P';g.fillText(p.id+' · '+(p.nom||''),W/2,H/2);
+      g.fillStyle='#3a3460';g.font='14px PS2P';g.fillText('a venir : '+(src.film||'film a tourner'),W/2,H/2+44);}
+    for(const t of M.textes||[]){if(i<t.de||i>=t.a)continue;const fe=t.fonduEntree||8,fs=t.fonduSortie||16;
+      const al=Math.max(0,Math.min(1,(i-t.de)/fe,(t.a-i)/fs));if(al<=0)continue;rien=false;
+      g.save();g.globalAlpha=al;g.font=(t.taille||26)+'px PS2P';g.textAlign='right';g.textBaseline='alphabetic';
+      const x=W-(t.margeX||96),y=H-(t.margeY||54)-16;g.fillStyle='rgba(7,5,15,.45)';g.fillText(t.texte,x+3,y+3);g.fillStyle='#fff';g.fillText(t.texte,x,y);g.restore();}
+    await enc.image({film:film,filmEtalonne:ETAL,habillage:rien?null:hab,coupe:i===p.de});
+    if(film)film.close();
+    if(i%30===0)dire('image '+i+' / '+A+' · plan '+p.id);
+  }
+  for(const f in lecteurs)if(lecteurs[f])lecteurs[f].fermer();
+  const b=await enc.fermer();R.bilan=b;
+  dire((b.ok?'FINI ':'ECHEC ')+(A-DE)+' images · '+JSON.stringify(b).slice(0,300));
+}catch(e){dire('ECHEC '+(e.stack||e));}})();
+</script>
