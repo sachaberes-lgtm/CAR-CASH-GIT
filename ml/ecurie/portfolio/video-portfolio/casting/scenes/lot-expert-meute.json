@@ -1,0 +1,68 @@
+{
+ "nom": "expert-meute",
+ "dit": "chapitres 1 et 6 : les bots a main humaine que l expert double un par un, graine 6000481 (4 barreaux de l echelle, 3 variantes, 3 vivants de la generation 215 du Ryzen) ; la route 0 suffit",
+ "tmax": 130,
+ "regime": "allege",
+ "courses": [
+  {
+   "id": "main-lente",
+   "nom": "barreau main lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000481
+  },
+  {
+   "id": "temoin",
+   "nom": "barreau temoin (c0025)",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000481
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "barreau champion du Ryzen (f2eca54e)",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6000481
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "barreau fleche tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6000481
+  },
+  {
+   "id": "sans-suivi",
+   "nom": "variante sans suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "graine": 6000481
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "variante nitro tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6000481
+  },
+  {
+   "id": "machine-reaction",
+   "nom": "variante machine + reaction du clavier",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js",
+   "graine": 6000481
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6000481
+  },
+  {
+   "id": "g215-1221f707",
+   "nom": "Ryzen generation 215, 1221f7071a7b (palier moyen estime 11.2 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/1221f7071a7b.js",
+   "graine": 6000481
+  },
+  {
+   "id": "g215-048e2f9e",
+   "nom": "Ryzen generation 215, 048e2f9eceb4 (palier moyen estime 11.3 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/048e2f9eceb4.js",
+   "graine": 6000481
+  }
+ ]
+}
