@@ -18,6 +18,15 @@ plan du collectif, des PC, des mains ni des écrans filmés : tout ce que le scr
 fabriquées, belles en elles-mêmes (le jeu, les traînées, les données mises en lumière). Quand il faut choisir entre expliquer et éblouir,
 on éblouit : le texte à l'écran reste court, la voix de Sacha portera l'explication.
 
+**Précisé par Sacha le 6/12, ensuite : le JEU d'abord, pas des images générées.** « Il faut qu'on montre le jeu, des visuels » ;
+« pas trop de générations 3D ». La vidéo est faite **à l'immense majorité de vraies parties filmées dans le vrai jeu** (le studio : les
+vraies courses rejouées, sous des caméras de cinéma, à plusieurs voitures, au ralenti, au temps arrêté, en pose longue — tout ce que
+rend le moteur du jeu à partir de vraies courses est bienvenu). L'évolution des bots se **montre par des parties**, étape par étape
+(les vraies courses de la génération 1, puis 10, 50, 100, la dernière), pas par des schémas. Les illustrations fabriquées à part
+(vue éclatée, ruban d'ADN, mains, juge, clavier, échelle dessinée, main de robot dorée…) sont **réduites au strict minimum** : quelques
+secondes au plus par chapitre, et de préférence en surimpression légère sur des images du jeu, jamais à la place du jeu. Le texte et
+les compteurs restent, posés sur le jeu.
+
 ## 2. Qui fait quoi (une session par partie, toutes en même temps)
 
 Chaque session travaille dans son propre worktree, sur sa propre branche partie de `video-portfolio`, et **n'écrit que dans ses dossiers**.
@@ -90,3 +99,4 @@ chemin écrit en dur). Chaque session écrit seulement dans `$VIDEO_LABO/<sa-ses
 |---|---|
 | 6/12 | Script posé (`SCRIPT.md`), branche `video-portfolio`, dix sessions lancées en même temps : `studio`, `charte-son`, `casting`, `ch1` à `ch7`. |
 | 6/12 | Sacha : pas de plans réels, « de l'art et de la beauté » ; ffmpeg installé ; le Xeon reste injoignable (le champion de l'expert est demandé à la session du Xeon par Sacha). |
+| 6/12 | Sacha : le jeu d'abord, de vraies parties filmées ; l'évolution montrée par des parties génération après génération ; les illustrations générées réduites au minimum. |
