@@ -13,7 +13,7 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
 | courses | ch2 joue ses courses à une voiture : `outils/course.js` (régime max) et `outils/lire.js`. Pilote d'élite (`ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js`) à main de robot 3,2, régime max. Retenues : **graine 6001184** (palier 30 à 361,8 s, 12 maps, 24 figures payées, 8 raccourcis, seconde chance seulement à 418 s, fin dans le vide à 527,1 s) et **graine 6001221** (palier 25, 5 maps). Les autres graines prévues (6001295, 6000777, 6000259) n'ont pas été jouées : la 6001184 suffit, et le Mac était saturé |
 | plans du studio | `choix.json` (quelle course, quel instant, pourquoi) → `outils/plans.js` → `plans/*.json` (A1–A6, B01–B13, C), déposés dans `$VIDEO_LABO/demandes/ch2-plans-pour-studio/`. Contrôles : la course vit tout le plan, aucune seconde chance dans un plan |
 | attend | `CHARTE-PRETE` (le texte), la carte des temps de neon-drive ; section B : l'expert (génome du champion à main de robot, `donnees-xeon/`) rejoué en max dès `CASTING-expert-max-PRET` (décision de la chef, 6/12 4 h 25) ; le pilote d'élite 6001184 reste le secours prêt. Recette : copier son rejeu et sa trajectoire dans `$VIDEO_LABO/ch2/labo/`, `lire.js --json lecture-<rejeu>.json`, vérifier aucune seconde chance avant le palier 30, mettre `choix.B.rejeu`, relancer `plans.js` ; comparer à l'expert 6001184 en allégé (palier 30 à 462 s). `STUDIO-PRET` et `REGLAGES-PRETS` fusionnés (3faafb556, 58eb578e0) |
-| tournage | essai A1→A3 en cours (`$VIDEO_LABO/ch2/films/essai-v1/`) |
+| tournage | essai A1→A3 v1 **refusé par le contrôle du studio** (4 h 21–4 h 29) : les courses à main de robot ne se rejouent pas exactes (voir décisions). Courses refaites à main humaine (mêmes graines), puis plans et essai refaits |
 | chapitre, planche contact | pas commencé |
 
 ## Les décisions prises ici (à confirmer par Sacha à l'animatique)
@@ -26,6 +26,10 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
   même fin) et DIFFÉRENTE aussi pour la 6001184. Mesuré : la position rejouée colle à la trajectoire enregistrée à moins de 3 m (bruit
   d'échantillonnage à 2 000 km/h) jusqu'à la seconde chance (369 s) ; après, l'horloge est décalée de 3 images. Tous les plans tombent avant
   la seconde chance de leur course.
+- **Main humaine, pas main de robot (6/12, 4 h 45)** : le contrôle du studio refuse mes trois courses à main de robot (écart 0 m, mais
+  l'argent diffère dès la première pièce : tirage « pièce de 2 » décalé, `hasardDecale` 3-4). Test croisé sur 6000481, 30 s, même pilote :
+  main humaine EXACTE, main de robot DIFFÉRENTE (`rejouer.js`). Preuves : `$VIDEO_LABO/demandes/ch2-pour-studio-main-de-robot.md` (studio et
+  chef prévenus). Les graines 6000481 et 6001184 sont rejouées à main humaine ; les choix et les plans suivront ces nouvelles courses.
 - **Pas de traînée du studio** (`trainee.on: false`) : le jeu pur, une seule voiture, ses effets du jeu gardés (`effetsJeu`).
 - **A1 en poursuite horizontale**, comme le découpage v3 (verdict des redites) : la relance de la chef parlait d'une « plongée de drone » ; j'ai
   gardé la poursuite, la plongée étant au ch1.

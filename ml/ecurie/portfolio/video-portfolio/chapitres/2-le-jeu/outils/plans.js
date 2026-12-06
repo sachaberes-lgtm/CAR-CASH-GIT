@@ -16,8 +16,7 @@ const ICI=path.resolve(__dirname,'..'),choix=JSON.parse(fs.readFileSync(process.
 const SORTIE=path.join(ICI,'plans');fs.mkdirSync(SORTIE,{recursive:true});
 const IPS=60,s=i=>+(i/IPS).toFixed(4);
 const COMMUN={ips:IPS,sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
-  trainee:{on:false},ombres:{carte:4096,rayon:80},
-  etalonnage:{exposition:1.0,contraste:1.08,noir:0.004,saturation:1.08,vignette:0.25,grain:1.2},effetsJeu:true};
+  trainee:{on:false},ombres:{carte:4096,rayon:80},effetsJeu:true}; /* pas de bloc etalonnage : le studio applique l'etalonnage commun (5 h 05) */
 /* une voiture seule, le jeu pur : ses effets du jeu (nitro, feu, rubans) sont gardes (effetsJeu), pas de trainee du studio en plus (trainee.on false) */
 const ecrire=(nom,plan)=>{const f=path.join(SORTIE,nom+'.json');fs.writeFileSync(f,JSON.stringify(Object.assign({nom:'ch2-'+nom},COMMUN,plan,choix.reglages||{}),null,1));return f;};
 const res=[];
