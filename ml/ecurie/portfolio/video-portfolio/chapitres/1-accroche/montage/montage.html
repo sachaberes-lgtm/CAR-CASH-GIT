@@ -13,7 +13,7 @@
    fois), pose l'habillage (PALIER 30) par-dessus, et marque chaque coupe (image clé). Un film absent : noir et le nom du plan en gris (carton).
    La charte (CHARTE-v1, charte-son) : montage.json « charte » = [{composant, de, a, reglages}], dessinés dans l'ordre (logo, flash, mention…),
    chacun à son image f = i − de. Un plan sans film avec « fond »:"noir" est du noir (pas de carton).
-   ?montage=<url de montage.json>&nom=<sortie.mp4>&de=<image>&a=<image>&etalonne=1 (si les films sont déjà étalonnés par le studio)
+   ?montage=<url de montage.json>&nom=<sortie.mp4>&de=<image>&a=<image>&etalonne=1 (si les films sont déjà étalonnés par le studio ; aussi « filmsEtalonnes »: true dans montage.json)
    Lancé sans fenêtre par reglages/lancer-page.cjs (verrou du banc, Chrome muet). */
 'use strict';
 const Q=new URLSearchParams(location.search),R={plans:[]};window.__resultat=R;
@@ -21,7 +21,7 @@ const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
 const W=1920,H=1080;
 (async()=>{try{
   const M=await (await fetch(Q.get('montage')||'/depot/ml/ecurie/portfolio/video-portfolio/chapitres/1-accroche/montage.json',{cache:'no-store'})).json();
-  const DE=+(Q.get('de')||0),A=+(Q.get('a')||M.total),NOM=Q.get('nom')||'ch1.mp4',ETAL=Q.get('etalonne')==='1';
+  const DE=+(Q.get('de')||0),A=+(Q.get('a')||M.total),NOM=Q.get('nom')||'ch1.mp4',ETAL=Q.get('etalonne')==='1'||M.filmsEtalonnes===true;
   const police=new FontFace('PS2P','url("/depot/VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2")');await police.load();document.fonts.add(police);
   const hab=document.createElement('canvas');hab.width=W;hab.height=H;const g=hab.getContext('2d');
   /* les films : un lecteur par fichier, ouvert une fois */

@@ -198,5 +198,7 @@
    },
    "source": "charte v1 : le flash blanc (réservé aux logos, règle du chef)"
   }
- ]
+ ],
+ "filmsEtalonnes": true,
+ "filmsEtalonnes_pourquoi": "studio 4e33af766 : tout film sort avec l'étalonnage commun et la lueur (LISEZ-MOI du studio) ; le montage ne les ré-étalonne pas"
 }
