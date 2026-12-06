@@ -33,7 +33,7 @@
     "musique": [ { "boucle": "garage-lofi", "pose": 0, "de": 0, "a": 1800, "fonduSortie": 30 } ],
     "impacts": [ { "image": 1054, "quoi": "l'expert (mesure 6)" } ] },
   { "id": "ch4", "titre": "4 · L'ÉVOLUTION", "images": 3300,
-    "morceaux": [ { "de": 0, "a": 3300, "quoi": "maquette", "video": "ch4/animatique/ch4-animatique-v2.mp4", "depuis": 0, "note": "animatique v2 (1280 × 720, agrandie)" } ],
+    "morceaux": [ { "de": 0, "a": 3300, "quoi": "maquette", "video": "ch4/animatique/ch4-animatique-v3.mp4", "depuis": 0, "note": "animatique v3 (1280 × 720, agrandie ; sans les zéros devant)" } ],
     "musique": [ { "boucle": "apesanteur", "pose": 0, "de": 0, "a": 3300, "fonduSortie": 30 } ],
     "impacts": [] },
   { "id": "ch5", "titre": "5 · LES GALÈRES", "images": 3300,
