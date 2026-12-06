@@ -60,7 +60,8 @@ try{
     /* une bande sombre douce en bas, sous les textes (lisibilité : verdict v1, point 4) */
     const bande=g.createLinearGradient(0,1080-300,0,1080);bande.addColorStop(0,'rgba(7,5,15,0)');bande.addColorStop(1,'rgba(7,5,15,.62)');g.fillStyle=bande;g.fillRect(0,1080-300,1920,300);
     if(f<D.img(T_A)+56)CH.carton(g,f-D.img(T_A),{mot:'GALÈRE',chiffre:'2',duree:56,fond:false,sortie:'fondu'});
-    if(b>=23.5)CH.mention(g,f-D.img(23.5),{texte:'PALIER 30',coin:'hd',duree:100000});
+    /* une ÉPREUVE (palier 30 imposé, grotte tenue), pas une course naturelle : consigne de la session chef, 6/12 */
+    if(b>=23.5)CH.mention(g,f-D.img(23.5),{texte:'ÉPREUVE · PALIER 30',coin:'hd',duree:100000});
     const enVie=!enA||mortA<0||k<mortA;
     if(b>=23.5&&enVie)CH.compteur(g,f-D.img(23.5),{valeur:ff=>{const kk=Math.max(0,k-(f-D.img(23.5)-ff));const s2=(enA?soA:soB).voitures[0].images[kk];return kmh(s2);},chiffres:4,etiquette:'KM/H',aligne:'droite',p:G.tailles.titre});
     /* le texte s'écrit sur la mort (temps 29), reste lisible par-dessus la coupe et s'efface au temps 32 ; puis le second dit ce qu'est B :
