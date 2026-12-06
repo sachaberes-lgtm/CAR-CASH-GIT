@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Studio</title>
+<!-- ===== LE STUDIO DE TOURNAGE, cote navigateur (6/12/2026, session studio de la video portfolio) =====
+     Lance par tourner.js (navigateur sans fenetre, profil neuf). Deux passes :
+       PASSE 1 — LE CONTROLE ET LES POSES. Chaque voiture du plan rejoue SA course dans le vrai jeu (le meme code de mise en route que la salle de
+         projection, ml/labo/projection/page.html : prelude, chauffe, photo, remise, recalage du hasard), sans dessin. A chaque decision, son etat
+         part au controle (serveur.js : la meme course sans ecran, decision par decision) ; a chaque image, la pose de sa caisse (la caisse et
+         chacune de ses pieces : roues, ailes, jets...) est relevee. Une voiture qui n'est pas EXACTE arrete tout : aucun film n'est fait.
+       PASSE 2 — LE TOURNAGE. Le jeu de la voiture HOTE fournit le monde (route, decor, ciel, lumiere) ; il est rejoue exactement jusqu'au plan.
+         Toutes les voitures (l'hote comprise) y sont posees en CLONES de la caisse du jeu, aux poses relevees (interpolees entre deux images) :
+         elles se croisent comme des fantomes. Camera du plan (cameras.js), rendu du jeu en 3840 x 2160 avec son post-traitement (ACES, bloom),
+         sous-images melangees (flou de mouvement), reduites en 1920 x 1080, etalonnees, envoyees a ffmpeg (serveur.js). Rien sur le disque.
+     ?controleSeul=1 : passe 1 seulement.  ?essai=N : N images de sortie seulement.  ?sonde=1 : le diagnostic (une image et l'etat du jeu). -->
+<style>
+body{margin:0;background:#000;color:#ddd;font:13px/1.4 system-ui,sans-serif}
+#etat{padding:6px 10px;background:#141310;color:#fbbf24}
+#scene{position:relative;transform-origin:0 0;transform:scale(.25);width:3840px;height:2160px}
+iframe{border:0;display:block;background:#000}
+canvas#sortie{display:none}
+</style></head><body>
+<div id="etat">…</div>
+<div id="scene"></div>
+<canvas id="sortie"></canvas>
+<script src="/studio/cameras.js"></script>
+<script>
+'use strict';
+/* ----- les modules de ml/ (CommonJS), comme dans la salle de projection ----- */
+const MODS={},CACHE={};window.__def=function(n,f){MODS[n]=f;};
+const VIDES={fs:{readFileSync(){return '';},existsSync(){return false;}},path:{join(){return [].join.call(arguments,'/');},basename(p){return String(p).split(/[\\/]/).pop();},sep:'/'},vm:{},crypto:{},os:{},child_process:{}};
+function requis(de){return function(n){
+  if(VIDES[n])return VIDES[n];
+  if(n==='./sim-env-reel')return {loadGame:null};
+  const base=de.split('/').slice(0,-1);for(const s of n.split('/')){if(s==='.')continue;if(s==='..')base.pop();else base.push(s);}
+  let k=base.join('/');if(!/\.js$/.test(k))k+='.js';
+  if(CACHE[k])return CACHE[k].exports;
+  if(!MODS[k])throw new Error('module non charge : '+k);
+  const m={exports:{}};CACHE[k]=m;MODS[k](m,m.exports,requis(k));return m.exports;};}
+const script=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('script illisible : '+src));document.head.appendChild(s);});
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search),attends=ms=>new Promise(ok=>setTimeout(ok,ms));
+const E=window.__etat={phase:'depart',texte:'',fini:false};
+function dit(phase,t){E.phase=phase;E.texte=t;$('etat').textContent=phase+' · '+t;}
+const journal=t=>fetch('/__dit',{method:'POST',body:t}).catch(()=>{});
+/* le battement : un canal de messages (requestAnimationFrame s'arrete quand la page n'est pas a l'ecran) */
+const tic=(()=>{const c=new MessageChannel();let r=null;c.port1.onmessage=()=>{const f=r;r=null;f&&f();};return ()=>new Promise(ok=>{r=ok;c.port2.postMessage(0);});})();
+
+let N9=null,MOD=null;
+async function modules(){
+  if(MOD)return MOD;
+  N9=await (await fetch('/__noms')).json();
+  for(const f of ['reel/jeu-reel.js','bot/yeux.js','bot/doigts.js','bot/mesures.js','bot/piloter.js'])await script('/__cjs?f='+f);
+  const r=requis('x.js');
+  MOD={creer:r('reel/jeu-reel').creer,Y:r('bot/yeux'),D:r('bot/doigts'),P:r('bot/piloter')};return MOD;
+}
+
+/* ===== CHARGER LE JEU POUR UN REJEU (la mise en route de la salle de projection, a l'identique) ===== */
+async function chargerJeu(nom,o){
+  o=o||{};const M=await modules();
+  const R=await (await fetch('/__rejeu?f='+encodeURIComponent(nom))).json();
+  if(!R.touches)throw new Error('rejeu introuvable : '+nom);
+  if(R.jeu.sha!==N9.jeu.sha)throw new Error('le rejeu '+nom+' vient d\'une autre version du jeu ('+R.jeu.version+') : il ne se rejoue que sur elle');
+  const r=await fetch('/__hasard?f='+encodeURIComponent(nom));const HAS0=r.ok?await r.json():null;
+  if(!HAS0||!HAS0.images)throw new Error('la course sans ecran de '+nom+' n\'a pas pu etre rejouee');
+  const REGIME=R.jeu.regime==='allege'?'allege':'3';
+  const SIM9=(R.jeu&&R.jeu.simulateur)||'avant-relief',REQ9=(N9.requetes&&N9.requetes[SIM9])||N9.requete;
+  const cadre=document.createElement('iframe');cadre.style.width=(o.w||640)+'px';cadre.style.height=(o.h||360)+'px';
+  $('scene').innerHTML='';$('scene').appendChild(cadre);
+  await new Promise(ok=>{cadre.onload=ok;cadre.src='/jeu/__projection.html'+REQ9+(REGIME==='allege'?'&allege=1&poste=3':'&poste=3')+(o.extra||'');});
+  const w=cadre.contentWindow,env=w.__ENV;
+  if(!env||!w.__EV)throw new Error('le jeu ne s\'est pas charge (pas de porte de lecture)');
+  await attends(o.attente||2500);
+  const g={sandbox:w,ev:e=>w.__EV(e),clk:env.clk,tick:env.tick,minuteries:env.minuteries,raf:env.raf,fire:env.fire,seed:env.seed};
+  const J=M.creer({silence:true,charge:()=>g,noms:N9.noms,simulateur:SIM9});
+  M.Y.installer(J);J.ev(M.P.JR_CODE);
+  const G={nom:nom,R:R,J:J,w:w,cadre:cadre,imageCoupee:0,serie:[],fr:0,k:0,fini:false,RC:null,dessin:true,ecartsHasard:{images:0,premieres:[]}};
+  try{w.__NATIF.ecoute.call(J.ev('renderer.domElement'),'webglcontextlost',function(){G.imageCoupee++;});}catch(e){}
+  /* le dessin se coupe pendant qu'on avance sans filmer (la course n'en depend pas : le simulateur n'a pas de dessin du tout) */
+  try{const rd=J.ev('renderer'),vrai=rd.render;rd.render=function(){if(!G.dessin)return;return vrai.apply(this,arguments);};}catch(e){}
+  const SAUV=M.P.sauvegardeDe(R.garage?M.P.normaliserGarage({figures:R.garage}):null);
+  J.lancer(R.graine,Object.assign(R.carte?{carte:R.carte,meteo:R.meteo}:{},SAUV?{sauvegarde:SAUV}:{}));
+  J.ev('__JR.debut()');
+  J.ev(M.P.HASARD_CODE);G.HAS=w.__HAS;G.HAS.mode='pose';G.poseEtat=J.ev('Math.random.__etat');G.trad=HAS0.noms.map(n=>G.HAS.noms.indexOf(n));G.HAS0=HAS0;
+  G.JR=w.__JR;G.T=M.D?(function(s){const A=[];let d=0;for(const m of String(s).matchAll(/(\d+)([GDHBNCgdhbnc])/g)){d+=+m[1];A.push([d,m[2].toUpperCase(),m[2]===m[2].toUpperCase()?1:0]);}return A;})(R.touches):[];
+  G.NMAX=Math.round((R.tmax||180)*60);
+  return G;
+}
+const INV=(function(){const x=0x6D2B79F5|0;let v=x;for(let i=0;i<6;i++)v=Math.imul(v,2-Math.imul(x,v));return v;})(),tirages=(a,b)=>Math.imul((b-a)|0,INV)>>>0;
+/* UNE IMAGE DU JEU : le meme pas que la salle de projection (regarder, remettre les touches, avancer d'un soixantieme, controler le hasard).
+   Rend true tant que la course continue. G.fr = le nombre d'images deja jouees ; l'image qui vient de se jouer porte l'indice G.fr-1. */
+function pas(G){
+  const {J,HAS0,M}={J:G.J,HAS0:G.HAS0,M:MOD},Y=M.Y,{TOUCHE,HUMAIN,REPRISE}=M.D;
+  if(G.fini){J.image();G.fr++;return false;}   /* apres la fin : le monde continue (sans controle), pour finir un plan */
+  const fr=G.fr;
+  if(G.RC&&G.RC.etat==='pub'&&Y.modeDe(J)!=='boom'){J.ev('__JR.debut()');G.RC=null;}
+  if(fr<HAS0.images.length){G.poseEtat(HAS0.images[fr]);const a=HAS0.appels[fr]||[],P={};for(let j=0;j<a.length;j+=2){const i=G.trad[a[j]];if(i>=0)(P[i]=P[i]||[]).push(a[j+1]);}G.HAS.pos=P;G.HAS.prof=0;}
+  else G.HAS.pos=null;
+  G.w.__IMG=fr;
+  if(fr%HUMAIN.decision===0){
+    const vue=Y.voir(J);G.serie.push([fr,vue.mode,vue.s||0,vue.lat||0,vue.vitesse||0,vue.nitro,vue.argent]);
+    if(vue.fini){let suite=false;
+      if(!G.RC){if(G.T.slice(G.k).some(t=>t[1]==='C')){J.ev('__JR.fin()');G.RC={etat:'attend',image:-1};suite=true;}}
+      else suite=!(G.RC.etat==='abandon'||(G.RC.etat==='pub'&&fr-G.RC.image>REPRISE.REPRISE_MAX));
+      if(!suite){G.fini=true;G.finA=fr;return false;}}
+  }
+  while(G.k<G.T.length&&G.T[G.k][0]<=fr){if(G.T[G.k][0]===fr){const t=G.T[G.k];
+      if(t[1]==='C'){if(t[2]){J.ev('chanceJoue()');if(G.RC){G.RC.etat='pub';G.RC.image=fr;}}else if(G.RC){G.RC.etat='abandon';G.RC.image=fr;}}
+      else J.touche(TOUCHE[t[1]],!!t[2]);}
+    G.k++;}
+  J.image();G.JR.image();
+  if(fr+1<HAS0.images.length){const vu=G.poseEtat(),du=HAS0.images[fr+1];
+    if(vu!==du){G.ecartsHasard.images++;if(G.ecartsHasard.premieres.length<12)G.ecartsHasard.premieres.push({image:fr,seconde:+(fr/60).toFixed(2),sansEcran:tirages(HAS0.images[fr],du),avecImage:tirages(HAS0.images[fr],vu)});}}
+  G.fr++;
+  if(G.fr>=G.NMAX){G.fini=true;G.finA=G.fr;return false;}
+  return true;
+}
+
+/* ===== LE RELEVE DES POSES (passe 1) =====
+   A chaque image de la fenetre [F0, F1] : la caisse (carGroup : position, orientation, echelle, visible) et chacune de ses pieces (meme chose,
+   dans le repere de son parent), dans l'ordre du parcours de l'arbre. 11 nombres par piece. Plus, a chaque image de la course : le mode, la
+   nitro, l'argent, la vitesse (pour la piste des sons), et l'empreinte de la ROUTE (elle change a chaque portail). */
+const NV=11;
+function empreinteRoute(J){const P=J.ev('pts'),NP=J.ev('NP'),L=J.ev('L');if(!P||!NP)return '0';const m=P[NP>>1]||{x:0,y:0,z:0},z=P[NP-1]||{x:0,y:0,z:0};
+  return NP+':'+(+L).toFixed(2)+':'+m.x.toFixed(2)+','+m.y.toFixed(2)+','+m.z.toFixed(2)+':'+z.x.toFixed(2)+','+z.z.toFixed(2);}
+function arbre(racine){const L=[];racine.traverse(o=>L.push(o));return L;}
+function signature(L){return L.length+':'+L.map(o=>o.type[0]+(o.children.length)).join('').slice(0,400);}
+function ecrisNoeud(A,o,k){A[k]=o.position.x;A[k+1]=o.position.y;A[k+2]=o.position.z;A[k+3]=o.quaternion.x;A[k+4]=o.quaternion.y;A[k+5]=o.quaternion.z;A[k+6]=o.quaternion.w;
+  A[k+7]=o.scale.x;A[k+8]=o.scale.y;A[k+9]=o.scale.z;A[k+10]=o.visible?1:0;}
+const MODES={drive:1,fall:2,boom:3};
+async function passe1(v,F0,F1,i,n){
+  dit('controle','voiture '+(i+1)+'/'+n+' : '+v.rejeu+' — chargement du jeu');
+  const G=await chargerJeu(v.rejeu,{w:640,h:360});G.dessin=false;
+  const J=G.J,cg=J.ev('carGroup');
+  if(cg.parent&&cg.parent!==J.ev('scene'))journal('attention : carGroup n\'est pas un enfant direct de la scene');
+  let noeuds=arbre(cg),sig=signature(noeuds),premier=cg.children[0];
+  const nN=noeuds.length,nF=F1-F0+1,P=new Float32Array(nF*nN*NV).fill(NaN);
+  const etat={mode:new Int8Array(G.NMAX),nitro:new Uint8Array(G.NMAX),argent:new Float64Array(G.NMAX),kmh:new Float32Array(G.NMAX)};
+  const routes=[];let pts0=null,rebati=0;
+  const t0=performance.now();let encore=true;
+  while(encore){const t=performance.now();
+    while(encore&&performance.now()-t<40){
+      encore=pas(G);const f=G.fr-1;
+      if(f>=G.NMAX)break;
+      /* la route : son empreinte, quand elle change (nouvelle zone apres un portail) */
+      const pt=J.ev('pts');if(pt!==pts0){pts0=pt;routes.push([f,empreinteRoute(J)]);}
+      const S=G.w.__S();etat.mode[f]=MODES[S.mode]||0;etat.nitro[f]=S.nitroOn?1:0;etat.kmh[f]=Math.abs(S.vA||0)*3.6;
+      try{etat.argent[f]=J.ev('runStats.coins|0')||0;}catch(e){}
+      if(f>=F0&&f<=F1){
+        if(cg.children[0]!==premier){premier=cg.children[0];const L2=arbre(cg);if(signature(L2)===sig)noeuds=L2;else{noeuds=null;rebati++;}}
+        const base=(f-F0)*nN*NV;ecrisNoeud(P,cg,base);
+        if(noeuds)for(let j=1;j<nN;j++)ecrisNoeud(P,noeuds[j],base+j*NV);
+      }
+    }
+    dit('controle','voiture '+(i+1)+'/'+n+' : '+v.rejeu+' — '+(G.fr/60).toFixed(1)+' s · '+Math.round(G.fr/Math.max(.001,(performance.now()-t0)/1000))+' images/s');
+    await tic();
+  }
+  try{J.lacher();}catch(e){}
+  const B=await (await fetch('/__controle',{method:'POST',body:JSON.stringify({rejeu:v.rejeu,serie:G.serie,images:G.fr,imageCoupee:G.imageCoupee,hasard:G.ecartsHasard})})).json();
+  /* les pieces qui ne bougent jamais dans la fenetre ne sont gardees qu'une fois */
+  const bouge=[];for(let j=1;j<nN;j++){let b=false;const k0=j*NV;for(let f=1;f<nF&&!b;f++){const k=f*nN*NV+k0;for(let c=0;c<NV;c++){const a=P[k+c],z=P[k0+c];if(!(a===z||(a!==a&&z!==z))){b=true;break;}}}if(b)bouge.push(j);}
+  const fin=G.finA!=null?G.finA:G.fr;
+  const rec={rejeu:v.rejeu,F0:F0,F1:F1,nN:nN,sig:sig,P:P,bouge:bouge,routes:routes,etat:etat,fin:fin,serie:G.serie,verdict:B,rebati:rebati,
+    car:(function(){try{return J.ev('JSON.stringify({level:level,name:CARS[level]&&CARS[level].name,accent:CARS[level]&&CARS[level].accent,color:CARS[level]&&CARS[level].color})');}catch(e){return '{}';}})()};
+  G.cadre.remove();
+  return rec;
+}
+
+/* ===== LA POSE D'UNE VOITURE a un temps de course tc (s) : interpolee entre deux images ===== */
+function poseA(rec,tc){
+  const x=tc*60,i=Math.floor(x),t=x-i,nN=rec.nN;
+  const cl=f=>Math.max(rec.F0,Math.min(Math.min(rec.F1,rec.fin-1),f));
+  const a=(cl(i)-rec.F0)*nN*NV,b=(cl(i+1)-rec.F0)*nN*NV,P=rec.P;
+  const p0=[P[a],P[a+1],P[a+2]],p1=[P[b],P[b+1],P[b+2]];
+  const saut=Math.hypot(p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2])>60;  /* un saut (reapparition, nouvelle zone) : pas d'interpolation a travers */
+  const tt=saut?0:t;
+  return {p:[p0[0]+(p1[0]-p0[0])*tt,p0[1]+(p1[1]-p0[1])*tt,p0[2]+(p1[2]-p0[2])*tt],q:slerp([P[a+3],P[a+4],P[a+5],P[a+6]],[P[b+3],P[b+4],P[b+5],P[b+6]],tt),
+    s:[P[a+7],P[a+8],P[a+9]],vis:P[a+10]>0.5,i:cl(i),t:tt,a:a,b:b};
+}
+function slerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=[-b[0],-b[1],-b[2],-b[3]];d=-d;}
+  if(d>0.9995){const r=a.map((v,k)=>v+(b[k]-v)*t),l=Math.hypot(r[0],r[1],r[2],r[3])||1;return r.map(v=>v/l);}
+  const th=Math.acos(d),s=Math.sin(th),wa=Math.sin((1-t)*th)/s,wb=Math.sin(t*th)/s;return a.map((v,k)=>v*wa+b[k]*wb);}
+function routeA(rec,f){let r='0';for(const x of rec.routes){if(x[0]<=f)r=x[1];else break;}return r;}
+
+/* ===== LES OUTILS DES CAMERAS : le contexte d'une image (cameras.js) ===== */
+function outilsCamera(RECS,plan,routeHote){
+  const parNom={};for(const r of RECS)parNom[r.rejeu]=r;
+  const visibles=tc=>RECS.filter(r=>{const p=poseA(r,tc);return p.vis&&tc*60<r.fin&&routeA(r,p.i)===routeHote(p.i);});
+  const pos=(c,tc)=>{if(c==='groupe'||!c){const V=visibles(tc),L=V.length?V:RECS;const s=[0,0,0];for(const r of L){const p=poseA(r,tc).p;s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];}return {p:s.map(x=>x/L.length),q:[0,0,0,1]};}
+    const r=parNom[c];if(!r)throw new Error('cible inconnue : '+c);return poseA(r,tc);};
+  const C=CAMERAS;
+  return {contexte(tc,u,pl){
+    const cible=pl.cible||plan.voitures[0].rejeu;
+    const rep=c=>{const P=pos(c,tc),R=C.repere({p:P.p,q:P.q});return R;};
+    const avantDoux=c=>{const d=0.2,a=pos(c,tc-d).p,b=pos(c,tc+d).p,v=C.V.sub(b,a);v[1]*=0.35;
+      if(C.V.len(v)<0.5){const R=C.repere(pos(c===('groupe')?RECS[0].rejeu:c,tc));return R.avant;}return C.V.norm(v);};
+    return {u:u,tc:tc,pose:c=>pos(c||cible,tc),rep:c=>{const R=rep(c||cible);R.avant=avantDoux(c||cible);return R;},avantDoux:c=>avantDoux(c||cible),
+      repA:(c,uu)=>{const tc2=COURSE((pl.de+(pl.a-pl.de)*uu));const P=pos(c||cible,tc2),R=C.repere({p:P.p,q:P.q});const d=0.2,a=pos(c||cible,tc2-d).p,b=pos(c||cible,tc2+d).p,v=C.V.sub(b,a);v[1]=0;if(C.V.len(v)>0.5)R.avant=C.V.norm(v);return R;}};
+  }};
+}
+let COURSE=null;
+
+/* ===== L'ACCUMULATION : sous-images 4K -> 1080p, en lumiere lineaire, puis etalonnage et grain de tramage ===== */
+function accumulateur(W,H,etal){
+  const cv=$('sortie');cv.width=W;cv.height=H;
+  const gl=cv.getContext('webgl2',{antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});
+  if(!gl)throw new Error('WebGL2 indisponible pour l\'accumulation');
+  if(!gl.getExtension('EXT_color_buffer_float'))throw new Error('EXT_color_buffer_float indisponible');
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
+  const prog=fs=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0,1);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;};
+  const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  /* la source 4K (le canevas du jeu), lue en filtre lineaire : 4 lectures decalees d'un demi-texel = un filtre en tente sur 3 x 3 texels 4K */
+  const src=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,src);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const tex=(f)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,f,W,H);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return {t,fb};};
+  const acc=tex(gl.getExtension('EXT_float_blend')?gl.RGBA32F:gl.RGBA16F),out=tex(gl.RGBA8);
+  const pA=prog(`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform vec2 px;uniform float w;
+vec3 lin(vec3 c){return pow(max(c,0.),vec3(2.2));}
+void main(){vec2 uv=vec2(v.x,1.-v.y);vec3 c=lin(texture(s,uv+vec2(-px.x,-px.y)).rgb)+lin(texture(s,uv+vec2(px.x,-px.y)).rgb)+lin(texture(s,uv+vec2(-px.x,px.y)).rgb)+lin(texture(s,uv+vec2(px.x,px.y)).rgb);
+o=vec4(c*.25*w,w);}`);
+  /* l'etalonnage : exposition, contraste autour d'un gris moyen, noirs, saturation, vignette ; puis le grain de tramage (anti-bandes) */
+  const pF=prog(`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform float ex,co,noir,sat,vig,grain;uniform float graine;
+float h(vec2 p){p=fract(p*vec2(443.897,441.423)+graine);p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
+void main(){vec3 c=texture(s,vec2(v.x,1.-v.y)).rgb*ex;
+c=max(c-noir,0.)/(1.-noir);
+vec3 g=pow(c,vec3(1./2.2));
+g=clamp((g-.5)*co+.5,0.,1.);
+float l=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(l),g,sat);
+vec2 q=v-.5;g*=mix(1.,smoothstep(.95,.25,length(q*vec2(1.,.82))),vig);
+g+= (h(gl_FragCoord.xy)-.5)*grain/255.;
+o=vec4(clamp(g,0.,1.),1.);}`);
+  const E9=Object.assign({exposition:1,contraste:1.06,noir:0.004,saturation:1.06,vignette:0.22,grain:1.2},etal||{});
+  let n=0;
+  return {
+    vider(){gl.bindFramebuffer(gl.FRAMEBUFFER,acc.fb);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);n=0;},
+    ajoute(canevas,poids){gl.bindTexture(gl.TEXTURE_2D,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canevas);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,acc.fb);gl.viewport(0,0,W,H);gl.useProgram(pA);gl.uniform1i(gl.getUniformLocation(pA,'s'),0);
+      gl.uniform2f(gl.getUniformLocation(pA,'px'),0.5/canevas.width,0.5/canevas.height);gl.uniform1f(gl.getUniformLocation(pA,'w'),poids);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.BLEND);n++;},
+    /* l'image finie : lue en RGBA, de haut en bas */
+    lire(img){gl.bindFramebuffer(gl.FRAMEBUFFER,out.fb);gl.viewport(0,0,W,H);gl.useProgram(pF);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,acc.t);
+      const U=k=>gl.getUniformLocation(pF,k);gl.uniform1i(U('s'),0);gl.uniform1f(U('ex'),E9.exposition);gl.uniform1f(U('co'),E9.contraste);gl.uniform1f(U('noir'),E9.noir);
+      gl.uniform1f(U('sat'),E9.saturation);gl.uniform1f(U('vig'),E9.vignette);gl.uniform1f(U('grain'),E9.grain);gl.uniform1f(U('graine'),(img%97)*0.123);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;}
+  };
+}
+
+/* ===== LES FANTOMES DANS LE MONDE DE L'HOTE : clones de la caisse, teintes, traînées ===== */
+function couleurDe(T,hex){const c=new T.Color();try{c.set(hex);}catch(e){c.set('#ff3bd4');}return c;}
+function fabriqueFantomes(G,RECS,plan){
+  const J=G.J,w=G.w,T=w.THREE,scene=J.ev('scene'),base=J.ev('carGroup');
+  const sigH=signature(arbre(base));
+  const PALETTE=['#ff2bd6','#22e6ff','#ffd23f','#9d4dff','#3dff9e','#ff6a2b','#4d8bff','#ff4d6d'];
+  const F=RECS.map((rec,ix)=>{
+    const v=plan.voitures[ix],te=v.teinte||{},g=base.clone(true);g.visible=false;g.name='studio-'+rec.rejeu;
+    const L=arbre(g),compatible=rec.sig===sigH&&rec.nN===L.length;
+    if(!compatible)journal('attention : la caisse de '+rec.rejeu+' n\'a pas la meme forme que celle de l\'hote ('+rec.sig.slice(0,30)+' / '+sigH.slice(0,30)+') : seule la caisse entiere suit sa pose');
+    /* les matieres : une copie par fantome (teinte, transparence propres) */
+    const mats=[];g.traverse(o=>{if(o.material){const cl=m=>{const m2=m.clone();m2.userData.base={col:m.color?m.color.clone():null,em:m.emissive?m.emissive.clone():null,op:m.opacity,tr:m.transparent};mats.push(m2);return m2;};o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material);}});
+    /* les pieces fixes : leur pose de la 1re image de la fenetre, une fois */
+    if(compatible)for(let j=1;j<L.length;j++){const k=j*NV,P=rec.P;if(P[k]===P[k]){L[j].position.set(P[k],P[k+1],P[k+2]);L[j].quaternion.set(P[k+3],P[k+4],P[k+5],P[k+6]);L[j].scale.set(P[k+7],P[k+8],P[k+9]);L[j].visible=P[k+10]>.5;}}
+    scene.add(g);
+    /* la boite de la caisse, dans son repere (l'avant est +Z) : les feux arriere pour les traînees */
+    const g0=g.position.clone(),q0=g.quaternion.clone();g.position.set(0,0,0);g.quaternion.identity();g.updateMatrixWorld(true);
+    const bx=new T.Box3();g.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry){o.geometry.computeBoundingBox&&!o.geometry.boundingBox&&o.geometry.computeBoundingBox();if(o.geometry.boundingBox){const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);if(isFinite(b.min.x))bx.union(b);}}});
+    g.position.copy(g0);g.quaternion.copy(q0);
+    const larg=Math.min(2.4,Math.max(1,(bx.max.x-bx.min.x)||1.8)),haut=Math.min(1.6,Math.max(.4,(bx.max.y-bx.min.y)||1)),arr=isFinite(bx.min.z)?bx.min.z:-2.2;
+    const feux=[[-larg*.36,bx.min.y+haut*.42,arr+.05],[larg*.36,bx.min.y+haut*.42,arr+.05]];
+    const coul=couleurDe(T,te.trainee||te.couleur||PALETTE[ix%PALETTE.length]);
+    const tr=(plan.trainee&&plan.trainee.on===false)||te.trainee===false?null:traineeNeuve(T,scene,coul,plan.trainee||{});
+    return {rec:rec,v:v,te:te,g:g,L:L,compatible:compatible,mats:mats,feux:feux,coul:coul,tr:tr,teinteFaite:null};
+  });
+  return F;
+}
+/* UNE TRAINEE : deux rubans face a la camera, derriere les feux, qui s'effacent avec l'age (additifs : le bloom du jeu les fait briller) */
+function traineeNeuve(T,scene,coul,o){
+  const M=48,geo=new T.BufferGeometry(),pos=new Float32Array(2*2*(M+1)*3),al=new Float32Array(2*2*(M+1)),idx=[];
+  for(let r=0;r<2;r++)for(let k=0;k<M;k++){const a=r*(M+1)*2+k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('aA',new T.BufferAttribute(al,1));geo.setIndex(idx);
+  const mat=new T.ShaderMaterial({uniforms:{c:{value:new T.Vector3(coul.r,coul.g,coul.b)},k:{value:o.eclat!=null?o.eclat:2.2}},
+    vertexShader:'attribute float aA;varying float vA;void main(){vA=aA;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 c;uniform float k;varying float vA;void main(){float a=clamp(vA,0.,1.);gl_FragColor=vec4(c*k*a+vec3(1.)*pow(a,6.)*.8,1.);}',
+    blending:T.AdditiveBlending,depthWrite:false,transparent:true,side:T.DoubleSide});
+  const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=5;scene.add(m);
+  return {m:m,geo:geo,pos:pos,al:al,M:M,duree:o.duree!=null?o.duree:0.55,largeur:o.largeur!=null?o.largeur:0.22};
+}
+function rot(q,v){const [x,y,z,w]=q,[vx,vy,vz]=v,ix=w*vx+y*vz-z*vy,iy=w*vy+z*vx-x*vz,iz=w*vz+x*vy-y*vx,iw=-x*vx-y*vy-z*vz;
+  return [ix*w+iw*-x+iy*-z-iz*-y,iy*w+iw*-y+iz*-x-ix*-z,iz*w+iw*-z+ix*-y-iy*-x];}
+function poseTrainee(Fa,tc,cam,montre,routeHote){
+  const tr=Fa.tr;if(!tr)return;if(!montre){tr.m.visible=false;return;}tr.m.visible=true;
+  const {M,pos,al}=tr,dt=tr.duree/M;
+  for(let r=0;r<2;r++){const pts=[];for(let k=0;k<=M;k++){const t=tc-k*dt;const p=poseA(Fa.rec,t);
+      const ok=p.vis&&t*60<Fa.rec.fin&&routeA(Fa.rec,p.i)===routeHote(p.i);pts.push({p:ok?(()=>{const o=rot(p.q,Fa.feux[r]);return [p.p[0]+o[0],p.p[1]+o[1],p.p[2]+o[2]];})():null});}
+    for(let k=0;k<=M;k++){const a=pts[k].p||pts[Math.max(0,k-1)].p||[0,-1e5,0],b=(pts[Math.min(M,k+1)].p)||a,c=pts[Math.max(0,k-1)].p||a;
+      const d=[b[0]-c[0],b[1]-c[1],b[2]-c[2]],e=[cam[0]-a[0],cam[1]-a[1],cam[2]-a[2]];let s=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];
+      const l=Math.hypot(s[0],s[1],s[2])||1,u=1-k/M,wd=tr.largeur*(0.35+0.65*u);s=s.map(x=>x/l*wd);
+      const o=(r*(M+1)+k)*2;pos.set([a[0]+s[0],a[1]+s[1],a[2]+s[2]],o*3);pos.set([a[0]-s[0],a[1]-s[1],a[2]-s[2]],(o+1)*3);
+      const al9=pts[k].p?Math.pow(u,1.6):0;al[o]=al9;al[o+1]=al9;}}
+  tr.geo.attributes.position.needsUpdate=true;tr.geo.attributes.aA.needsUpdate=true;
+}
+/* la pose d'un fantome a tc ; ses teintes (couleur de generation, fantome translucide, gris qui se desagrege) a l'instant a du film */
+function poseFantome(Fa,tc,a,routeHote){
+  const rec=Fa.rec,p=poseA(rec,tc),g=Fa.g;
+  const vivant=p.vis&&tc*60<rec.fin,memeRoute=routeA(rec,p.i)===routeHote(p.i);
+  let montre=vivant&&memeRoute&&Fa.v.visible!==false;
+  g.position.set(p.p[0],p.p[1],p.p[2]);g.quaternion.set(p.q[0],p.q[1],p.q[2],p.q[3]);g.scale.set(p.s[0],p.s[1],p.s[2]);
+  if(Fa.compatible){const P=rec.P,nN=rec.nN;for(const j of rec.bouge){const o=Fa.L[j],ka=p.a+j*NV,kb=p.b+j*NV;if(P[ka]!==P[ka])continue;const t=p.t;
+      o.position.set(P[ka]+(P[kb]-P[ka])*t,P[ka+1]+(P[kb+1]-P[ka+1])*t,P[ka+2]+(P[kb+2]-P[ka+2])*t);
+      const q=slerp([P[ka+3],P[ka+4],P[ka+5],P[ka+6]],[P[kb+3],P[kb+4],P[kb+5],P[kb+6]],t);o.quaternion.set(q[0],q[1],q[2],q[3]);
+      o.scale.set(P[ka+7]+(P[kb+7]-P[ka+7])*t,P[ka+8]+(P[kb+8]-P[ka+8])*t,P[ka+9]+(P[kb+9]-P[ka+9])*t);o.visible=P[ka+10]>.5;}}
+  /* les teintes */
+  const te=Fa.te;let k=0,op=1,gris=0,desag=0;
+  if(te.couleur&&te.mode!=='fantome')k=te.force!=null?te.force:0.65;
+  if(te.mode==='fantome'){op=te.opacite!=null?te.opacite:0.38;k=te.couleur?0.5:0;}
+  if(te.mode==='desagrege'){const u=(a-(te.debut||0))/(te.duree||1.2);gris=Math.max(0,Math.min(1,(a-(te.debut||0)+0.6)/0.6));desag=Math.max(0,Math.min(1,u));if(desag>=1)montre=false;}
+  const cle=k+'|'+op+'|'+gris.toFixed(2)+'|'+desag.toFixed(3);
+  if(cle!==Fa.teinteFaite){Fa.teinteFaite=cle;const T=Fa.g.parent&&Fa.g.parent.constructor?null:null;
+    const tint=te.couleur?Fa.coul:null;
+    for(const m of Fa.mats){const B=m.userData.base;
+      if(m.color&&B.col){m.color.copy(B.col);if(tint&&k)m.color.lerp(tint,k);if(gris){const l=m.color.r*.3+m.color.g*.59+m.color.b*.11;m.color.setRGB(m.color.r+(l*.8-m.color.r)*gris,m.color.g+(l*.8-m.color.g)*gris,m.color.b+(l*.8-m.color.b)*gris);}}
+      if(m.emissive&&B.em){m.emissive.copy(B.em);if(tint&&k)m.emissive.lerp(tint,k*.45);if(gris)m.emissive.multiplyScalar(1-gris);}
+      const o9=op*(1-desag);m.transparent=B.tr||o9<1;m.opacity=(B.op!=null?B.op:1)*o9;m.depthWrite=o9>=1;m.needsUpdate=m.userData.dejaT!==m.transparent;m.userData.dejaT=m.transparent;}}
+  g.visible=montre;
+  return montre;
+}
+
+/* ===== PASSE 2 : LE TOURNAGE ===== */
+async function passe2(plan,RECS,CAM){
+  const sortie=plan.sortie||{},W=sortie.largeur||1920,H=sortie.hauteur||1080,RW=(sortie.rendu||[3840,2160])[0],RH=(sortie.rendu||[3840,2160])[1];
+  const S=Math.max(1,sortie.sousImages||5),OBT=sortie.obturateur!=null?sortie.obturateur:0.5,IPS=plan.ips||60;
+  const hote=plan.hote||plan.voitures[0].rejeu,RH9=RECS.find(r=>r.rejeu===hote);if(!RH9)throw new Error('l\'hote '+hote+' n\'est pas dans les voitures du plan');
+  dit('tournage','chargement du monde (hote '+hote+') en '+RW+' x '+RH);
+  const G=await chargerJeu(hote,{w:RW,h:RH,extra:'&pcpx='+Math.ceil(RW*RH/1e6+1)+'&pcmin=1&fps=0',attente:4000});G.dessin=false;
+  const J=G.J,w=G.w,T=w.THREE,rd=J.ev('renderer'),cv=rd.domElement,camera=J.ev('camera');
+  const taille=new T.Vector2();rd.getDrawingBufferSize(taille);
+  journal('monde : canevas '+cv.width+'x'+cv.height+', tampon '+taille.x+'x'+taille.y+', pixelRatio '+rd.getPixelRatio());
+  if(taille.x<RW*.98||taille.y<RH*.98)throw new Error('le jeu ne dessine pas en '+RW+'x'+RH+' mais en '+taille.x+'x'+taille.y);
+  /* LA QUALITE AU MAXIMUM (sans toucher au jeu : ses propres reglages, poses de l'exterieur) : echelle de qualite figee au plus haut, ombres 4096
+     sur une fenetre large centree sur la scene, aucun effet de vitesse ni tremblement (une vraie camera de cinema) */
+  J.ev(`(function(){try{if(typeof dbgQual==='function')dbgQual(0);}catch(e){}try{window.dbgNoShake=true;}catch(e){}
+    try{sun.shadow.mapSize.set(${(plan.ombres&&plan.ombres.carte)||4096},${(plan.ombres&&plan.ombres.carte)||4096});if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
+      const R9=${(plan.ombres&&plan.ombres.rayon)||70};const c9=sun.shadow.camera;c9.left=-R9;c9.right=R9;c9.top=R9;c9.bottom=-R9;c9.far=Math.max(c9.far,420);c9.updateProjectionMatrix();}catch(e){}})()`);
+  /* la scene recadree pour NOTRE camera : ciel, soleil, rayons, lisere, fenetre d'ombre (le jeu les pose pour la sienne, juste avant son rendu) */
+  J.ev(`window.__STU={recadre:function(cx,cy,cz){
+    camera.updateMatrixWorld(true);
+    try{skyDome.position.copy(camera.position);skyU.uCam.value.copy(camera.position);}catch(e){}
+    try{sunSprite.position.copy(camera.position).addScaledVector(SUN_DIR,3600);horizonGlow.position.copy(camera.position).addScaledVector(SUN_DIR,3650);horizonGlow.position.y-=GLOW_DROP;
+      for(let r9=0;r9<RAYS.length;r9++){RAYS[r9].position.copy(camera.position).addScaledVector(SUN_DIR,3500).addScaledVector(SUN_PERP,RAY_OFF[r9]);RAYS[r9].position.y+=RAY_LIFT;}}catch(e){}
+    try{lvlPlanete(0);}catch(e){}
+    try{RIM_U.uSunV.value.copy(RIM_DIR);if(LVL.espace>.001)RIM_U.uSunV.value.lerp(ORB.terre,LVL.espace).normalize();RIM_U.uSunV.value.transformDirection(camera.matrixWorldInverse);
+      GFX_U.uUpV.value.set(0,1,0).transformDirection(camera.matrixWorldInverse);}catch(e){}
+    try{const ts9=(2*sun.shadow.camera.right)/sun.shadow.mapSize.x;const v9=new THREE.Vector3(cx,cy,cz);
+      L_PERP.crossVectors(L_DIR,ORB.haut).normalize();L_UP.crossVectors(L_PERP,L_DIR).normalize();
+      v9.addScaledVector(L_PERP,Math.round(v9.dot(L_PERP)/ts9)*ts9-v9.dot(L_PERP));v9.addScaledVector(L_UP,Math.round(v9.dot(L_UP)/ts9)*ts9-v9.dot(L_UP));
+      sun.target.position.copy(v9);sun.position.copy(v9).addScaledVector(L_DIR,200);sun.target.updateMatrixWorld();}catch(e){}
+    if(acesPass&&!${!!plan.effetsVitesse}){acesPass.uniforms.uSpeed.value=0;if(acesPass.uniforms.uSfx)acesPass.uniforms.uSfx.value=0;}
+  }}`);
+  const STU=w.__STU,composer=()=>J.ev('composer'),POST=J.ev('POST_ON');
+  /* les effets du jeu attaches a la SEULE caisse de l'hote (rubans de nitro, feu, traces, eclairs) : masques pendant notre rendu (toutes les voitures
+     ont les traînees du studio, pareilles pour toutes) — sauf plan.effetsJeu */
+  const caches=[];
+  if(!plan.effetsJeu){const vus=new Set();const prends=(x,d)=>{if(!x||d>2||vus.has(x))return;if(typeof x!=='object')return;vus.add(x);
+      if(x.isObject3D){if(x.isLight)caches.push({o:x,lum:true});else if(x!==J.ev('scene'))caches.push({o:x});return;}
+      if(Array.isArray(x)){for(const y of x)prends(y,d+1);return;}for(const k of Object.keys(x)){try{prends(x[k],d+1);}catch(e){}}};
+    for(const n of ['NFEU','SILS','trailL','trailR','rainbow','TRX','TC','TRACE','ventN','carLight','headSpot','PHARE_FX','nitroLight','trailLight']){try{prends(J.ev(n),0);}catch(e){}}
+    journal('effets de l\'hote masques pendant le rendu : '+caches.length+' objets');}
+  /* les fantomes */
+  dit('tournage','le monde avance jusqu\'au plan…');
+  const t0c=CAM.course(-(OBT/2)/IPS),fDebut=Math.max(0,Math.floor(t0c*60));
+  /* l'hote avance (sans dessin) jusqu'a l'image ou commence le plan */
+  const routeLive={};let ptsH=null;
+  const avance=(jusqua)=>{while(G.fr-1<jusqua){pas(G);const f=G.fr-1;const pt=J.ev('pts');if(pt!==ptsH){ptsH=pt;routeLive[f]=empreinteRoute(J);}}};
+  const routeHote=(i)=>routeA(RH9,i);   /* la route de l'hote a l'image i (relevee en passe 1 ; verifiee en direct ci-dessous) */
+  let tt=performance.now();
+  while(G.fr-1<fDebut-1){avance(Math.min(fDebut-1,G.fr+600));if(performance.now()-tt>200){dit('tournage','le monde avance : '+(G.fr/60).toFixed(1)+' s / '+(fDebut/60).toFixed(1)+' s');await tic();tt=performance.now();}}
+  const FAN=fabriqueFantomes(G,RECS,plan);
+  const ACC=accumulateur(W,H,plan.etalonnage);
+  const NI=Math.min(CAM.images,Q.get('essai')?+Q.get('essai'):1e9);
+  /* le film : ffmpeg (serveur) */
+  const nomFilm=String(plan.nom||'plan').replace(/[^\w-]/g,'');
+  const ouv=await fetch('/__film/debut?nom='+encodeURIComponent(nomFilm)+'&w='+W+'&h='+H+'&ips='+IPS,{method:'POST'});if(!ouv.ok)throw new Error('ffmpeg : '+await ouv.text());
+  const planche=document.createElement('canvas'),PW=384,PH=216,nV=Math.ceil(NI/IPS)+1,COL=Math.min(6,nV);planche.width=COL*PW;planche.height=Math.ceil(nV/COL)*(PH+18);
+  const pg=planche.getContext('2d');pg.fillStyle='#000';pg.fillRect(0,0,planche.width,planche.height);const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const tg=tmp.getContext('2d');
+  const journalImages=[],sons=RECS.map(r=>({rejeu:r.rejeu,images:[]}));
+  let lot=[],tLot=performance.now();const tDeb=performance.now();
+  const envoie=async(fin)=>{if(!lot.length)return;const n=lot.length,b=new Uint8Array(n*W*H*4);lot.forEach((x,i)=>b.set(x,i*W*H*4));lot=[];
+    const r=await fetch('/__film/images',{method:'POST',body:b});if(!r.ok)throw new Error('ffmpeg refuse les images : '+await r.text());};
+  const vec=new T.Vector3();
+  for(let f=0;f<NI;f++){
+    ACC.vider();let quel=null;
+    for(let s=0;s<S;s++){
+      const a=(f+OBT*((s+0.5)/S-0.5))/IPS,tc=CAM.course(a),i=Math.max(0,Math.floor(tc*60+1e-9));
+      avance(i);
+      const c=CAMERAS.entre(CAM,Math.max(0,a*IPS));
+      /* les voitures */
+      for(const Fa of FAN){const m=poseFantome(Fa,tc,a,routeHote);poseTrainee(Fa,tc,c.slice(0,3),m,routeHote);}
+      /* la camera : la sienne gardee, la notre posee, puis rendue a la sienne */
+      const sv={p:camera.position.clone(),q:camera.quaternion.clone(),up:camera.up.clone(),fov:camera.fov,near:camera.near,far:camera.far,pm:camera.projectionMatrix.clone(),pmi:camera.projectionMatrixInverse.clone(),zoom:camera.zoom};
+      camera.position.set(c[0],c[1],c[2]);camera.up.set(c[6],c[7],c[8]);camera.lookAt(c[3],c[4],c[5]);if(c[10])camera.rotateZ(c[10]*Math.PI/180);
+      camera.fov=c[9];camera.near=plan.pres||0.15;camera.far=Math.max(sv.far,plan.loin||9800);camera.zoom=1;camera.aspect=RW/RH;camera.updateProjectionMatrix();
+      STU.recadre(c[3],c[4],c[5]);
+      const carH=J.ev('carGroup'),vH=carH.visible;carH.visible=false;
+      for(const x of caches){if(x.lum){x.i=x.o.intensity;x.o.intensity=0;}else{x.v=x.o.visible;x.o.visible=false;}}
+      G.dessin=true;try{if(POST&&composer())composer().render();else rd.render(J.ev('scene'),camera);}finally{G.dessin=false;}
+      ACC.ajoute(cv,1/S);
+      for(const x of caches){if(x.lum)x.o.intensity=x.i;else x.o.visible=x.v;}
+      carH.visible=vH;
+      camera.position.copy(sv.p);camera.quaternion.copy(sv.q);camera.up.copy(sv.up);camera.fov=sv.fov;camera.near=sv.near;camera.far=sv.far;camera.zoom=sv.zoom;camera.updateProjectionMatrix();camera.projectionMatrix.copy(sv.pm);camera.projectionMatrixInverse.copy(sv.pmi);camera.updateMatrixWorld(true);
+      if(s===(S>>1))quel={a:+a.toFixed(4),course:+tc.toFixed(4),image:i,plan:CAM.quel[Math.min(CAM.quel.length-1,f)].k};
+    }
+    const img=ACC.lire(f);lot.push(img);
+    journalImages.push(quel);
+    /* la piste des sons : l'etat de chaque voiture a cette image du film (mode, nitro, argent, vitesse, distance a la camera, visible) */
+    {const a=f/IPS,tc=CAM.course(a),c=CAMERAS.entre(CAM,f);FAN.forEach((Fa,k)=>{const r=Fa.rec,i=Math.max(0,Math.min(r.etat.mode.length-1,Math.floor(tc*60))),p=poseA(r,tc);
+      sons[k].images.push([r.etat.mode[i],r.etat.nitro[i],r.etat.argent[i],+r.etat.kmh[i].toFixed(1),+Math.hypot(p.p[0]-c[0],p.p[1]-c[1],p.p[2]-c[2]).toFixed(1),Fa.g.visible?1:0]);});}
+    /* la planche contact : une image par seconde (et la derniere) */
+    if(f%IPS===0||f===NI-1){const id=new ImageData(new Uint8ClampedArray(img.buffer),W,H);tg.putImageData(id,0,0);const k=Math.min(nV-1,Math.floor(f/IPS)+(f===NI-1&&f%IPS?1:0));
+      const x=(k%COL)*PW,y=Math.floor(k/COL)*(PH+18);pg.drawImage(tmp,x,y,PW,PH);pg.fillStyle='#fbbf24';pg.font='12px monospace';pg.fillText((f/IPS).toFixed(2)+' s · course '+CAM.course(f/IPS).toFixed(2)+' s · plan '+(CAM.quel[f].k+1),x+4,y+PH+13);}
+    if(lot.length>=4||performance.now()-tLot>1500){await envoie();tLot=performance.now();}
+    if(f%10===0){const el=(performance.now()-tDeb)/1000;dit('tournage',(f+1)+'/'+NI+' images · '+(el/(f+1)).toFixed(2)+' s par image · reste ~'+Math.round(el/(f+1)*(NI-f-1))+' s');await tic();}
+  }
+  await envoie(true);
+  /* LE CONTROLE DE L'HOTE pendant le tournage : sa course doit etre, decision par decision, celle de la passe 1 (elle-meme controlee) */
+  const S1=RH9.serie,S2=G.serie;let diff=-1;for(let i=0;i<S2.length;i++){if(JSON.stringify(S1[i])!==JSON.stringify(S2[i])){diff=i;break;}}
+  const hoteExact=diff<0&&!G.imageCoupee&&!G.ecartsHasard.images;
+  /* la route de l'hote en direct = celle de la passe 1 */
+  let routeOk=true;for(const f in routeLive){if(routeA(RH9,+f)!==routeLive[f])routeOk=false;}
+  const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
+  await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
+  await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera)',images:journalImages})});
+  await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h, distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
+  return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI};
+}
+
+/* ===== LA SONDE (?sonde=1) : ce que voit le studio dans le jeu, une image ===== */
+async function sonde(plan){
+  const v=plan.voitures[0],RW=3840,RH=2160;
+  const G=await chargerJeu(v.rejeu,{w:RW,h:RH,extra:'&pcpx=9&pcmin=1&fps=0',attente:4000});G.dessin=false;
+  const J=G.J;for(let i=0;i<Math.round((plan.sondeA||6)*60);i++)pas(G);
+  const rd=J.ev('renderer'),cg=J.ev('carGroup'),sc=J.ev('scene');const T=G.w.THREE,ds=new T.Vector2();rd.getDrawingBufferSize(ds);
+  const info={canevas:[rd.domElement.width,rd.domElement.height],tampon:[ds.x,ds.y],pixelRatio:rd.getPixelRatio(),parentCaisse:cg.parent&&cg.parent.type,parentEstScene:cg.parent===sc,
+    noeuds:arbre(cg).length,scene:sc.children.length,composer:!!J.ev('composer'),post:J.ev('POST_ON'),ombre:J.ev('sun.shadow.mapSize.x'),QL:J.ev('JSON.stringify({k:QL.k,force:QL.force})'),
+    effets:['NFEU','SILS','trailL','rainbow','TRX','TC','TRACE','ventN','carLight','headSpot','PHARE_FX','nitroLight','trailLight','skyDome','sunSprite','RAYS','lvlPlanete','L_PERP','GLOW_DROP'].map(n=>{try{const x=J.ev(n);return n+':'+(x&&x.isObject3D?x.type:Array.isArray(x)?'tableau'+x.length:typeof x);}catch(e){return n+':ABSENT';}}),
+    route:empreinteRoute(J),etat:G.w.__S()};
+  G.dessin=true;J.image();G.dessin=false;
+  const b=await new Promise(ok=>{G.dessin=true;J.image();G.dessin=false;rd.domElement.toBlob(ok,'image/jpeg',0.85);});
+  await fetch('/__annexe?nom=sonde.jpg',{method:'POST',body:b});
+  await fetch('/__annexe?nom=sonde.json',{method:'POST',body:JSON.stringify(info,null,1)});
+  return info;
+}
+
+(async function(){
+  const plan=await (await fetch('/__plan')).json();if(!plan||!plan.voitures||!plan.voitures.length)throw new Error('plan illisible (il faut plan.voitures)');
+  if(Q.get('sonde')){const i=await sonde(plan);dit('fini','sonde : '+JSON.stringify(i).slice(0,300));E.fini=true;return;}
+  /* le temps du film -> le temps de la course ; la fenetre des poses (avec la longueur des traînees) */
+  const duree=plan.duree;if(!(duree>0))throw new Error('plan.duree manquant');
+  COURSE=CAMERAS.courbeTemps(plan.temps,duree);
+  let tmin=1e9,tmax=-1e9;for(let a=-0.05;a<=duree+0.05;a+=1/240){const c=COURSE(a);tmin=Math.min(tmin,c);tmax=Math.max(tmax,c);}
+  const tr=(plan.trainee&&plan.trainee.duree!=null?plan.trainee.duree:0.55)+0.6;
+  const F0=Math.max(0,Math.floor((tmin-tr)*60)),F1=Math.ceil((tmax+0.5)*60);
+  /* LA CHAUFFE : un premier chargement du jeu (le profil est neuf, rien n'est en cache : video-mosaique, piege 2), jete */
+  dit('chauffe','premier chargement du jeu (cache)…');
+  {const G=await chargerJeu(plan.voitures[0].rejeu,{w:640,h:360,attente:3000});G.dessin=false;for(let i=0;i<120;i++)pas(G);G.cadre.remove();}
+  /* PASSE 1 */
+  const RECS=[];
+  for(let i=0;i<plan.voitures.length;i++){
+    let rec=null;for(let essai=0;essai<2;essai++){rec=await passe1(plan.voitures[i],F0,F1,i,plan.voitures.length);if(rec.verdict&&rec.verdict.exact)break;
+      journal('controle '+rec.rejeu+' : pas exact ('+JSON.stringify(rec.verdict).slice(0,300)+'), second essai');}
+    if(!rec.verdict||!rec.verdict.exact){dit('erreur','la course '+rec.rejeu+' n\'est pas exacte dans le navigateur : '+JSON.stringify(rec.verdict).slice(0,400)+' — aucun film');return;}
+    journal('controle '+rec.rejeu+' : EXACT · '+rec.verdict.decisions[0]+' decisions · ecart '+rec.verdict.ecartMaxMetres+' m · routes '+rec.routes.length+' · pieces qui bougent '+rec.bouge.length+'/'+rec.nN+(rec.rebati?' · caisse rebatie '+rec.rebati+' images':''));
+    RECS.push(rec);
+  }
+  /* LA ROUTE COMMUNE : pour chaque voiture, sur la fenetre, les images ou elle est sur la route de l'hote */
+  const hote=plan.hote||plan.voitures[0].rejeu,RH9=RECS.find(r=>r.rejeu===hote);
+  const commun=RECS.map(r=>{let n=0,m=0;for(let f=F0;f<=Math.min(F1,r.fin-1);f++){m++;if(routeA(r,f)===routeA(RH9,f))n++;}return r.rejeu+' '+n+'/'+m;});
+  journal('route commune avec l\'hote sur la fenetre (images) : '+commun.join(' · '));
+  if(Q.get('controleSeul')){dit('fini','controle : '+RECS.length+' voitures exactes · route commune : '+commun.join(' · '));E.fini=true;return;}
+  /* LES CAMERAS (calculees d'avance, lissees) */
+  const outils=outilsCamera(RECS,plan,f=>routeA(RH9,f));
+  const CAM=CAMERAS.calculer(plan,outils);
+  const r=await passe2(plan,RECS,CAM);
+  if(!r.hoteExact||!r.routeOk){dit('erreur','le film est fait mais le monde de l\'hote n\'a pas suivi exactement sa course (decision '+r.diff+', route '+r.routeOk+') : film refuse (renomme -refuse)');return;}
+  dit('fini','film : '+r.fin.fichier+' · '+r.fin.images+' images · '+r.fin.duree_s+' s · hote exact sur '+r.decisionsHote+' decisions');E.fini=true;
+})().catch(e=>{dit('erreur',String(e&&e.stack||e).slice(0,800));journal('ERREUR '+String(e&&e.stack||e));});
+</script></body></html>

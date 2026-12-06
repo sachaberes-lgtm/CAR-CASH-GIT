@@ -1,0 +1,149 @@
+/* ===== LE STUDIO : LES CAMERAS (6/12/2026, session studio de la video portfolio) =====
+   Calcul pur, sans le jeu : a partir des POSES des voitures (relevees a chaque image de leur course, passe 1) et du PLAN, la trajectoire de
+   la camera a chaque image de sortie : position, point vise, haut, champ de vision. Tout est calcule D'AVANCE pour le plan entier, puis LISSE
+   sans dephasage (gaussienne aller-retour, par plan : jamais a travers une coupe) — pas d'a-coups, aucun retard de la camera sur la voiture.
+   Charge dans studio.html (window.CAMERAS) et lisible par Node (module.exports) pour les essais hors navigateur.
+
+   La COURBE DE TEMPS (plan.temps) : le temps de la course (s) en fonction du temps du film (s), par points de passage, interpolee en douceur
+   (Hermite monotone : pas de retour en arriere, pas de saut de vitesse) ; « gel » = le temps de la course s'arrete (temps fige).
+
+   Les camera (plan.plans[i].camera) — voir LISEZ-MOI.md pour chaque reglage :
+     poursuite  derriere la voiture, basse, qui suit sa direction (recul, hauteur, vise, fov)
+     drone      haut au-dessus, en avant ou en arriere, qui plonge ou monte (hauteur [h0,h1], recul [r0,r1], cote, vise)
+     travelling au ras de la route, sur le cote, a la vitesse de la voiture (cote, hauteur, avance [a0,a1])
+     orbite     autour de la voiture ou du centre du groupe (rayon, hauteur, angle [a0,a1] en degres, tours)
+     embarquee  posee sur la caisse (decalage dans le repere de la voiture, vise devant)
+     fixe       un point fixe du monde (pris par rapport a la voiture a un instant du plan), qui la regarde passer
+     montee     de la poursuite vers le ciel, droit au-dessus du groupe, jusqu'a voir toute la route (h1)
+   La cible : « cible »: <rejeu> ou « groupe » (le centre des voitures visibles) ; « vise »: decalage du point vise (m, vers l'avant). */
+(function(racine){
+'use strict';
+const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t),ease5=t=>t<=0?0:t>=1?1:t*t*t*(t*(t*6-15)+10);
+/* un reglage : fixe ; [debut, fin] qui glisse sur le plan ; ou [k0, k1, k2, ...] : des cles egalement espacees sur le plan, en courbe douce
+   (Catmull-Rom) ; ou {cles:[[u, valeur], ...]} : des cles placees (u de 0 a 1 dans le plan) */
+const val=(x,u,f)=>{
+  if(x&&x.cles){const K=x.cles.slice().sort((a,b)=>a[0]-b[0]);if(u<=K[0][0])return K[0][1];if(u>=K[K.length-1][0])return K[K.length-1][1];
+    let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const t=(u-K[i][0])/Math.max(1e-9,K[i+1][0]-K[i][0]),p0=(K[i-1]||K[i])[1],p1=K[i][1],p2=K[i+1][1],p3=(K[i+2]||K[i+1])[1];
+    return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);}
+  if(!Array.isArray(x))return x;
+  if(x.length<=2)return x[0]+(x[1]-x[0])*(f||ease5)(u);
+  const n=x.length-1,y=u*n,i=Math.min(n-1,Math.floor(y)),t=y-i,p0=x[Math.max(0,i-1)],p1=x[i],p2=x[i+1],p3=x[Math.min(n,i+2)];
+  return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);};
+
+/* ----- LA COURBE DE TEMPS : points {a: temps du film, course: temps de la course} ou {a, gel:true} ; rend course(a) ----- */
+function courbeTemps(points,duree){
+  const P=[];for(const p of points||[]){if(p.gel){P.push({a:+p.a,c:P.length?P[P.length-1].c:0,gel:true});}else P.push({a:+p.a,c:+p.course});}
+  P.sort((x,y)=>x.a-y.a);
+  if(!P.length)throw new Error('plan.temps vide');
+  if(P.length===1)P.push({a:duree,c:P[0].c+duree});
+  for(let i=1;i<P.length;i++)if(P[i].gel)P[i].c=P[i-1].c;
+  for(let i=1;i<P.length;i++)if(P[i].c<P[i-1].c)throw new Error('plan.temps : la course ne peut pas reculer ('+P[i-1].c+' puis '+P[i].c+')');
+  /* pentes de Fritsch-Carlson (monotone) ; un gel ou un palier ont une pente nulle aux deux bouts */
+  const n=P.length,d=[],m=new Array(n).fill(0);
+  for(let i=0;i<n-1;i++)d.push((P[i+1].c-P[i].c)/Math.max(1e-9,P[i+1].a-P[i].a));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=(d[i-1]*d[i]<=0)?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=0;m[i+1]=0;continue;}const al=m[i]/d[i],be=m[i+1]/d[i],s=al*al+be*be;if(s>9){const t=3/Math.sqrt(s);m[i]=t*al*d[i];m[i+1]=t*be*d[i];}}
+  /* un point marque « net » garde une coupure franche de vitesse (speed ramp brutal) : pente laissee a la pente du segment d'apres */
+  for(let i=0;i<n;i++)if(points[i]&&points[i].net&&i<n-1){m[i]=d[i];}
+  return function(a){
+    if(a<=P[0].a)return P[0].c+(a-P[0].a)*(m[0]||0);
+    if(a>=P[n-1].a)return P[n-1].c+(a-P[n-1].a)*(P[n-1].gel?0:m[n-1]);
+    let i=0;while(i<n-2&&a>P[i+1].a)i++;
+    const h=P[i+1].a-P[i].a,t=(a-P[i].a)/h,t2=t*t,t3=t2*t;
+    return (2*t3-3*t2+1)*P[i].c+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*P[i+1].c+(t3-t2)*h*m[i+1];
+  };
+}
+
+/* ----- LE LISSAGE sans dephasage : gaussienne (sigma en images), bords tenus (le debut et la fin du plan ne glissent pas) ----- */
+function lisse(T,sigma){
+  if(!(sigma>0)||T.length<3)return T.map(x=>x.slice());
+  const R=Math.ceil(sigma*3),W=[];for(let k=-R;k<=R;k++)W.push(Math.exp(-k*k/(2*sigma*sigma)));
+  return T.map((_,i)=>{const o=new Array(T[0].length).fill(0);let s=0;for(let k=-R;k<=R;k++){let j=i+k;
+      /* bord : reflet impair (la tendance continue au lieu de s'aplatir) */
+      let x;if(j<0)x=T[0].map((v,c)=>2*v-T[Math.min(T.length-1,-j)][c]);else if(j>=T.length)x=T[T.length-1].map((v,c)=>2*v-T[Math.max(0,2*(T.length-1)-j)][c]);else x=T[j];
+      const w=W[k+R];s+=w;for(let c=0;c<o.length;c++)o[c]+=w*x[c];}
+    return o.map(v=>v/s);});
+}
+
+/* ----- LES REPERES D'UNE VOITURE a un instant : position, avant, haut (tires de son quaternion), vitesse ----- */
+function repere(pose){
+  const [x,y,z,w]=pose.q;
+  /* l'avant de la caisse du jeu : -Z local ? +Z ? (pose.avant le dit, releve dans le jeu) ; le haut : +Y local */
+  const ax=pose.avantLocal||[0,0,1];
+  const rot=v=>{const [vx,vy,vz]=v,ix=w*vx+y*vz-z*vy,iy=w*vy+z*vx-x*vz,iz=w*vz+x*vy-y*vx,iw=-x*vx-y*vy-z*vz;
+    return [ix*w+iw*-x+iy*-z-iz*-y,iy*w+iw*-y+iz*-x-ix*-z,iz*w+iw*-z+ix*-y-iy*-x];};
+  return {p:pose.p,avant:V.norm(rot(ax)),haut:V.norm(rot([0,1,0]))};
+}
+
+/* ----- UNE CAMERA BRUTE (avant lissage) pour une image : C = contexte {pose(cible, tCourse), groupe(tCourse), u (0..1 dans le plan), aPlan (s dans le plan), plan} ----- */
+const CAMS={
+  poursuite(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u;
+    const rec=val(pl.recul!=null?pl.recul:9,u),h=val(pl.hauteur!=null?pl.hauteur:2.2,u),cote=val(pl.cote||0,u),vise=val(pl.vise!=null?pl.vise:6,u);
+    const dr=V.norm(V.cross(av,up));
+    return {pos:V.add(V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h)),V.mul(dr,cote)),vis:V.add(V.add(R.p,V.mul(av,vise)),V.mul(up,pl.viseHaut!=null?pl.viseHaut:0.8)),fov:val(pl.fov||58,u)};},
+  drone(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u,dr=V.norm(V.cross(av,up));
+    const h=val(pl.hauteur!=null?pl.hauteur:[60,25],u),rec=val(pl.recul!=null?pl.recul:[-30,10],u),cote=val(pl.cote||0,u),vise=val(pl.vise!=null?pl.vise:15,u);
+    return {pos:V.add(V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h)),V.mul(dr,cote)),vis:V.add(R.p,V.mul(av,vise)),fov:val(pl.fov||55,u)};},
+  travelling(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u,dr=V.norm(V.cross(av,up));
+    const cote=val(pl.cote!=null?pl.cote:9,u),h=val(pl.hauteur!=null?pl.hauteur:0.7,u),avance=val(pl.avance!=null?pl.avance:[-4,4],u);
+    return {pos:V.add(V.add(V.add(R.p,V.mul(dr,cote)),V.mul(up,h)),V.mul(av,avance)),vis:V.add(V.add(R.p,V.mul(av,pl.vise!=null?pl.vise:1)),V.mul(up,0.6)),fov:val(pl.fov||40,u)};},
+  orbite(C,pl){const R=C.rep(pl.cible),u=C.u,av=C.avantDoux(pl.cible),up=[0,1,0],dr=V.norm(V.cross(av,up));
+    const a0=(pl.angle?pl.angle[0]:0),a1=pl.angle?pl.angle[1]:a0+360*(pl.tours!=null?pl.tours:0.5);
+    const a=(a0+(a1-a0)*(pl.lineaire?u:ease(u)))*Math.PI/180,ray=val(pl.rayon!=null?pl.rayon:11,u),h=val(pl.hauteur!=null?pl.hauteur:2.5,u);
+    /* l'angle 0 = derriere la voiture ; il tourne dans le sens des aiguilles vu du ciel */
+    const dir=V.add(V.mul(av,-Math.cos(a)),V.mul(dr,Math.sin(a)));
+    return {pos:V.add(V.add(R.p,V.mul(dir,ray)),V.mul(up,h)),vis:V.add(R.p,V.mul(up,pl.viseHaut!=null?pl.viseHaut:0.6)),fov:val(pl.fov||50,u)};},
+  embarquee(C,pl){const P=C.pose(pl.cible),R=repere(P),u=C.u,dr=V.norm(V.cross(R.avant,R.haut));const o=pl.decalage||[0,1.25,-0.3];
+    const pos=V.add(V.add(V.add(R.p,V.mul(dr,o[0])),V.mul(R.haut,o[1])),V.mul(R.avant,o[2]));
+    return {pos:pos,vis:V.add(pos,V.add(V.mul(R.avant,30),V.mul(R.haut,pl.viseHaut!=null?pl.viseHaut:-1.5))),haut:R.haut,fov:val(pl.fov||70,u),dur:true};},
+  fixe(C,pl){/* le point fixe : pris une fois, a l'instant « pris » (0..1 du plan, 0,5 par defaut), par rapport a la cible a cet instant */
+    if(!pl.__point){const R0=C.repA(pl.cible,pl.pris!=null?pl.pris:0.5),av=R0.avant,up=[0,1,0],dr=V.norm(V.cross(av,up)),o=pl.decalage||[8,1.2,0];
+      pl.__point=V.add(V.add(V.add(R0.p,V.mul(dr,o[0])),V.mul(up,o[1])),V.mul(av,o[2]));}
+    const R=C.rep(pl.cible);return {pos:pl.__point,vis:V.add(R.p,[0,0.6,0]),fov:val(pl.fov||35,C.u)};},
+  montee(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u,k=ease5(u);
+    const h=(pl.hauteur?pl.hauteur[0]:3)+((pl.hauteur?pl.hauteur[1]:900)-(pl.hauteur?pl.hauteur[0]:3))*k*k,rec=(pl.recul!=null?pl.recul:10)*(1-k);
+    const pos=V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h));
+    /* la visee glisse de la voiture vers un point au loin sur la route (devant), pour reveler la route */
+    const vis=V.lerp(V.add(R.p,V.mul(av,6)),V.add(R.p,V.mul(av,(pl.devant!=null?pl.devant:250)*k)),k);
+    return {pos:pos,vis:vis,fov:val(pl.fov||[55,65],u)};},
+};
+
+/* ----- LE PLAN ENTIER : une camera par image de sortie (et ses sous-images), lissee par plan ----- */
+function calculer(plan,outils){
+  const IPS=plan.ips||60,duree=plan.duree,NI=Math.round(duree*IPS),course=courbeTemps(plan.temps,duree);
+  const plans=(plan.plans||[]).slice().sort((x,y)=>x.de-y.de);
+  if(!plans.length)throw new Error('plan.plans vide');
+  const brut=[],quel=[];
+  for(let f=0;f<=NI;f++){const a=f/IPS;let k=plans.findIndex(p=>a>=p.de&&a<p.a);if(k<0)k=a<plans[0].de?0:plans.length-1;const pl=plans[k];
+    const u=Math.max(0,Math.min(1,(a-pl.de)/Math.max(1e-6,pl.a-pl.de))),tc=course(a);
+    const C=outils.contexte(tc,u,pl);const fn=CAMS[pl.camera];if(!fn)throw new Error('camera inconnue : '+pl.camera);
+    const c=fn(C,pl);brut.push([].concat(c.pos,c.vis,c.haut||[0,1,0],[c.fov,pl.roulis||0]));quel.push({k:k,tc:tc,dur:!!c.dur});}
+  /* lissage par plan (jamais a travers une coupe) ; une camera embarquee reste collee a la caisse (pas lissee, sauf « lissage » demande) */
+  const out=new Array(brut.length);
+  for(let k=0;k<plans.length;k++){const I=[];for(let f=0;f<brut.length;f++)if(quel[f].k===k)I.push(f);if(!I.length)continue;
+    const pl=plans[k],sg=pl.lissage!=null?pl.lissage:(quel[I[0]].dur?0:(plan.lissage!=null?plan.lissage:9));
+    const L9=lisse(I.map(f=>brut[f]),sg*IPS/60);I.forEach((f,j)=>{out[f]=L9[j];});}
+  /* LES SECOUSSES (apres le lissage) : plan.secousses = [{a: s du film, duree: 0.1, amplitude: 0.12 m, roulis: 1.2 degres}] — un choc amorti,
+     deterministe (le meme a chaque rendu), applique a la position et au roulis. Ex. : l'atterrissage, 6 images. */
+  for(const sc of (plan.secousses||[])){const d=sc.duree||0.1,A=sc.amplitude!=null?sc.amplitude:0.12,Rz=sc.roulis!=null?sc.roulis:1.2;
+    for(let f=0;f<out.length;f++){const t=f/IPS-sc.a;if(t<0||t>d*2.5)continue;const env=Math.exp(-t/d*2.2)*Math.min(1,t*IPS/1.5);
+      const n1=Math.sin(t*2*Math.PI*17.3+1.1),n2=Math.sin(t*2*Math.PI*23.9+.4),n3=Math.sin(t*2*Math.PI*13.1+2.7);
+      out[f]=out[f].slice();out[f][0]+=A*env*n1;out[f][1]+=A*env*n2;out[f][2]+=A*env*n3*.6;out[f][10]+=Rz*env*n3;}}
+  /* fondu de camera entre deux plans (« fondu »: secondes) : mélange des deux poses au lieu d'une coupe franche */
+  return {ips:IPS,images:NI,course:course,cam:out,quel:quel,plans:plans};
+}
+
+/* la camera entre deux images (sous-images du flou de mouvement) : interpolation cubique (Catmull-Rom) */
+function entre(R,f){const i=Math.floor(f),t=f-i,A=R.cam,n=A.length-1,g=j=>A[Math.max(0,Math.min(n,j))];
+  if(t===0||i>=n)return g(i);
+  /* une coupe entre i et i+1 : pas d'interpolation a travers */
+  if(R.quel[Math.min(n,i+1)].k!==R.quel[i].k)return g(i);
+  const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+  return p1.map((v,c)=>0.5*((2*p1[c])+(-p0[c]+p2[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t*t+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*t*t*t));}
+
+const API={V:V,courbeTemps:courbeTemps,lisse:lisse,repere:repere,CAMS:CAMS,calculer:calculer,entre:entre,ease:ease,ease5:ease5};
+if(typeof module!=='undefined'&&module.exports)module.exports=API;else racine.CAMERAS=API;
+})(typeof window!=='undefined'?window:this);
