@@ -144,6 +144,9 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
 - **La main du rejeu** (6/12, trouvée par ch2) : une course à main de robot D,A (`--robot`) est rejouée en regardant le jeu toutes les D
   images, comme elle a été faite (`main-du-rejeu.js` : champ `main`, sinon « main de robot D,A » dans `pourquoi`), sans écran
   (`rejouer-main.js`, `rejouer-ecritures.js`) et dans le navigateur (`pas()`, une cadence par voiture).
+- **`"sonde": {"images": [1, 1764, 1770], "expr": "…"}` dans le plan** (6/12, la mine 7000172 ; autre chose que `--sonde`) : l'expression
+  est lue dans le jeu de chaque voiture après ces images de la passe 1 et notée au journal (« sonde <rejeu> image <f> : … »). Avec
+  `--camera-seule`, c'est la façon de comparer le décor ou l'état du navigateur à la course sans écran quand un contrôle diffère.
 - **L'étalonnage commun (6/12, demande de charte-son)** : tout film sort avec l'étalonnage de la vidéo entière, le même que les autres
   chapitres. Lueur en lumière linéaire (seuil de luminance 0,55, force 0,30, flou gaussien sigma 7 px au quart de taille, deux passes H + V),
   puis `etalonner()` de `reglages/etalonnage.js` (point noir, courbe en S autour d'un pivot, vibrance, teinte des ombres et des lumières) sur

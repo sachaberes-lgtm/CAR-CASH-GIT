@@ -156,6 +156,11 @@ function signature(L){return L.length+':'+L.map(o=>o.type[0]+(o.children.length)
 function ecrisNoeud(A,o,k){A[k]=o.position.x;A[k+1]=o.position.y;A[k+2]=o.position.z;A[k+3]=o.quaternion.x;A[k+4]=o.quaternion.y;A[k+5]=o.quaternion.z;A[k+6]=o.quaternion.w;
   A[k+7]=o.scale.x;A[k+8]=o.scale.y;A[k+9]=o.scale.z;A[k+10]=o.visible?1:0;}
 const MODES={drive:1,fall:2,boom:3};
+/* LA SONDE (6/12, la mine 7000172 de ch5) : "sonde": {"images": [1, 1764, 1770], "expr": "…"} dans le plan = l'expression lue dans le jeu de chaque
+   voiture apres ces images de la passe 1, notee au journal (« sonde <rejeu> image <f> : … »). Pour comparer le decor ou l'etat avec la course
+   sans ecran quand un controle differe ; sans effet sur la course (lecture seule, si l'expression ne change rien). */
+let SONDE=null;
+function sonder(J,nom,f){if(!SONDE||!SONDE.expr||(SONDE.images||[]).indexOf(f)<0)return;let r;try{r=JSON.stringify(J.ev(SONDE.expr));}catch(e){r='erreur '+e;}journal('sonde '+nom+' image '+f+' : '+String(r).slice(0,2000));}
 async function passe1(v,F0h,F1h,i,n){
   /* L'AVANCE D'UNE VOITURE (6/12, ch6 : « la course de fantomes » du casting) : "avance": 7.62 (s, >= 0) = au temps T de l'hote, cette voiture est
      a T + 7,62 s de SA course. Elle est relevee a ses propres images (F0h+D .. F1h+D+1, D = partie entiere de avance x 60), puis tout son releve
@@ -175,6 +180,7 @@ async function passe1(v,F0h,F1h,i,n){
     while(encore&&performance.now()-t<40){
       encore=pas(G);const f=G.fr-1;
       if(f>=G.NMAX)break;
+      sonder(J,v.rejeu,f);
       /* la route : son empreinte, quand elle change (nouvelle zone apres un portail) */
       const pt=J.ev('pts');if(pt!==pts0){pts0=pt;routes.push([f,empreinteRoute(J)]);}
       const S=G.w.__S();etat.mode[f]=MODES[S.mode]||0;etat.nitro[f]=S.nitroOn?1:0;etat.kmh[f]=(function(){try{const k=parseFloat(J.ev('(typeof elSpeed!=="undefined"&&elSpeed)?elSpeed.textContent:""'));return isFinite(k)?k:-1;}catch(e){return -1;}})(); /* (6/12, ch5) le chiffre AFFICHE par le compteur du jeu (elSpeed, boucle-6-hud.js:45 : speedKmh arrondi ; speedKmh est local a loop) ; -1 = illisible. Avant : |vA| x 3,6, sans SPD (faux) */
@@ -783,7 +789,7 @@ async function sonde(plan){
 }
 
 (async function(){
-  const plan=await (await fetch('/__plan')).json();if(!plan||!plan.voitures||!plan.voitures.length)throw new Error('plan illisible (il faut plan.voitures)');
+  const plan=await (await fetch('/__plan')).json();if(!plan||!plan.voitures||!plan.voitures.length)throw new Error('plan illisible (il faut plan.voitures)');SONDE=plan.sonde||null;
   if(Q.get('sonde')){const i=await sonde(plan);dit('fini','sonde : '+JSON.stringify(i).slice(0,300));E.fini=true;return;}
   /* ?diag=a,b : l'etat du rendu du jeu (brume, exposition, passes) image par image de a a b, dans le journal (chercher une panne d'image) */
   /* L'ESSAI DE L'ETALONNAGE COMMUN (tourner.js --essai-etalonnage) : des pavés de couleurs connues (16 x 16 px en 4K) passent par l'accumulateur
