@@ -1,0 +1,74 @@
+/* ===== CHAPITRE 2 : ECRIRE LES PLANS DU STUDIO (6/12/2026, nuit, session ch2 de la video portfolio) =====
+   Lit les CHOIX du chapitre (choix.json, a cote du decoupage : quelle course, quel instant pour chaque plan) et ecrit les plans JSON au format
+   du studio (studio/LISEZ-MOI.md, branche du studio) dans chapitres/2-le-jeu/plans/ : il n'y a plus qu'a lancer
+     VIDEO_LABO=<labo> node ml/ecurie/portfolio/video-portfolio/studio/tourner.js <plan.json> --labo $VIDEO_LABO/ch2/labo --sortie $VIDEO_LABO/ch2/films
+   Les images du chapitre (DECOUPAGE.md) sont converties en secondes du film de chaque plan : image / 60, l'image 0 du film = la premiere image
+   du plan dans le chapitre. Les coupes tombent donc sur des images entieres.
+   LA SECTION C (un seul film, 1 464 -> 2 099) : la loi des temps est calculee ici, point par point (tous les 1/20 s), pour que
+     · le decollage tombe a l'image 1 556 et la pose a l'image 1 953 (la reprise de la boucle) ;
+     · la vitesse de la course soit 1x avant le decollage, descende a un plancher (0,3x au moins : en dessous les nuages du decor sautent, et
+       jamais d'images doublees, verdict de la chef) au milieu du vol, et remonte a 1x avant la pose ;
+     · si le vol reel est trop court pour 0,3x, le decollage est retarde (le plan C1 s'allonge d'autant) plutot que de ralentir davantage.
+   usage : node .../outils/plans.js [choix.json]   (ecrit plans/*.json et affiche un resume) */
+'use strict';
+const fs=require('fs'),path=require('path');
+const ICI=path.resolve(__dirname,'..'),choix=JSON.parse(fs.readFileSync(process.argv[2]||path.join(ICI,'choix.json'),'utf8'));
+const SORTIE=path.join(ICI,'plans');fs.mkdirSync(SORTIE,{recursive:true});
+const IPS=60,s=i=>+(i/IPS).toFixed(4);
+const COMMUN={ips:IPS,sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
+  trainee:{on:false},ombres:{carte:4096,rayon:80},
+  etalonnage:{exposition:1.0,contraste:1.08,noir:0.004,saturation:1.08,vignette:0.25,grain:1.2},effetsJeu:true};
+/* une voiture seule, le jeu pur : ses effets du jeu (nitro, feu, rubans) sont gardes (effetsJeu), pas de trainee du studio en plus (trainee.on false) */
+const ecrire=(nom,plan)=>{const f=path.join(SORTIE,nom+'.json');fs.writeFileSync(f,JSON.stringify(Object.assign({nom:'ch2-'+nom},COMMUN,plan,choix.reglages||{}),null,1));return f;};
+const res=[];
+/* controle : la course hote doit vivre pendant tout le plan (studio : « elle doit vivre pendant tout le plan »). La lecture de la course
+   (lire.js --json, dans le labo du chapitre : $VIDEO_LABO/ch2/labo/lecture-<rejeu>.json) donne sa fin.
+   Une seconde chance dans le plan est refusee aussi (la caisse rebatie ne suit plus que sa pose d'ensemble, et l'ecran du jeu s'arrete). */
+const lect=rj=>{try{return JSON.parse(fs.readFileSync(path.join(process.env.VIDEO_LABO,'ch2','labo','lecture-'+rj+'.json'),'utf8'));}catch(e){return null;}};
+const verifier=(nom,rj,t0,t1)=>{const L=lect(rj);if(!L)return null;const f=L.fin.t,ch=(L.pertes||[]).map(e=>e[0]).filter(t=>t>=t0-0.5&&t<=t1+0.5);
+  if(t0<0||t1>f-0.1)console.error('ATTENTION '+nom+' : la course '+rj+' finit a '+f+' s, le plan montre '+t0.toFixed(2)+' -> '+t1.toFixed(2)+' s');
+  if(ch.length)console.error('ATTENTION '+nom+' : seconde chance a '+ch.join(', ')+' s dans le plan');
+  return t0>=0&&t1<=f-0.1&&!ch.length;};
+
+/* ---------- SECTION C ---------- */
+if(choix.C){
+  const c=choix.C,I0=1464,IF=2099,dur=(IF-I0+1)/IPS;
+  let aDec=s(1556-I0);const aPose=s(1953-I0),D=c.pose-c.decol,PLANCHER=0.3,r1=1.067,r2=1.65; /* rampes de descente et de remontee (s du film) */
+  /* debit moyen : rampe 1 -> p, palier p, rampe p -> 1 ; on cherche p pour que l'integrale = D */
+  let p,plateau=aPose-aDec-r1-r2;p=(D-(r1+r2)/2)/((r1+r2)/2+plateau);
+  if(p<PLANCHER){p=PLANCHER;const vol=(D-(r1+r2)/2*(1+p))/p+r1+r2;aDec=+(aPose-vol).toFixed(4);plateau=vol-r1-r2;}
+  if(p>1){p=1;aDec=+(aPose-D).toFixed(4);} /* vol plus long que la fenetre : pas de ralenti, decollage avance (jamais d'accelere) */
+  const debit=a=>a<aDec?1:a<aDec+r1?1+(p-1)*(a-aDec)/r1:a<aPose-r2?p:a<aPose?p+(1-p)*(a-(aPose-r2))/r2:1;
+  const pts=[];let t=c.decol-aDec,a=0;const pas=1/20;pts.push({a:0,course:+t.toFixed(4)});
+  while(a<dur-1e-9){const b=Math.min(dur,a+pas);const n=8;for(let k=0;k<n;k++){const u=a+(k+.5)*(b-a)/n;t+=debit(u)*(b-a)/n;}a=b;pts.push({a:+a.toFixed(4),course:+t.toFixed(4)});}
+  /* controle : la pose tombe bien a aPose */
+  const tA=x=>{for(let i=1;i<pts.length;i++)if(pts[i].a>=x){const q=pts[i-1],r=pts[i];return q.course+(r.course-q.course)*(x-q.a)/(r.a-q.a);}return pts[pts.length-1].course;};
+  const ecartPose=+(tA(aPose)-c.pose).toFixed(3);
+  const cible=c.rejeu,C2=s(1586-I0),C3=s(1831-I0),C4=s(1953-I0);
+  const C1a=Math.min(C2,aDec);
+  const plan={duree:+dur.toFixed(4),voitures:[{rejeu:cible}],hote:cible,temps:pts,
+    plans:[
+      {de:0,a:C2,camera:'poursuite',cible:cible,recul:[7,8.5],hauteur:[1.1,1.6],vise:10,fov:[78,72]},
+      {de:C2,a:C3,camera:'travelling',cible:cible,cote:[11,9],hauteur:[-1.8,-1.2],avance:[-3,3],vise:1,fov:46},
+      {de:C3,a:C4,camera:'drone',cible:cible,hauteur:[48,30],recul:[-6,8],cote:[14,8],vise:20,fov:58},
+      {de:C4,a:+dur.toFixed(4),camera:'fixe',cible:cible,pris:0.02,decalage:[7,0.9,9],fov:40}],
+    secousses:[{a:C4,duree:0.1,amplitude:0.15,roulis:1.5}],
+    note:'ch2 section C (images 1464-2099 du chapitre) : '+(c.pourquoi||'')+' ; decollage course '+c.decol+' s -> film '+aDec+' s (image '+(I0+Math.round(aDec*IPS))+'), pose '+c.pose+' s -> film '+aPose+' s (image 1953), ralenti plancher '+p.toFixed(2)+'x'};
+  res.push({plan:'C',fichier:ecrire('C',plan),courseOk:verifier('C',cible,pts[0].course,pts[pts.length-1].course),course:[pts[0].course,pts[pts.length-1].course],decollageImage:I0+Math.round(aDec*IPS),ralenti:+p.toFixed(3),ecartPose_s:ecartPose,C1_s:C1a});
+}
+
+/* ---------- SECTION A : un film par map ---------- */
+const A=[['A1',0,213],['A2',214,365],['A3',366,518],['A4',519,670],['A5',671,823],['A6',824,975]];
+const CAM={ /* la camera de chaque plan (DECOUPAGE.md, section A), cible = la voiture */
+  A1:c=>[{de:0,a:null,camera:'poursuite',recul:[5,9],hauteur:[1.4,2.2],vise:8,fov:[70,60]}],
+  A2:c=>[{de:0,a:null,camera:'poursuite',recul:9,hauteur:[3.5,0.8],vise:10,cote:{cles:[[0,0],[0.75,0],[1,1.5]]},fov:62}],
+  A3:c=>[{de:0,a:null,camera:'travelling',cote:12,hauteur:[1.5,2.5],avance:[-6,4],vise:1,fov:38}],
+  A4:c=>[{de:0,a:null,camera:'fixe',pris:0.5,decalage:[1.4,0.5,0],fov:[50,70]}],
+  A5:c=>[{de:0,a:null,camera:'montee',hauteur:[3,60],recul:10,devant:200,fov:[55,62]}],
+  A6:c=>[{de:0,a:null,camera:'travelling',cote:[30,24],hauteur:[22,14],avance:[-20,10],vise:4,fov:55}]};
+for(const [id,i0,i1] of A){const c=(choix.A||{})[id];if(!c)continue;
+  const dur=+((i1-i0+1)/IPS).toFixed(4),t0=+(c.moment-(c.momentDansLePlan!=null?c.momentDansLePlan:dur/2)).toFixed(3);
+  const plans=CAM[id](c).map(q=>Object.assign({cible:c.rejeu},q,{a:dur},c.camera||{}));
+  res.push({plan:id,courseOk:verifier(id,c.rejeu,t0,t0+dur),course:[t0,+(t0+dur).toFixed(3)],fichier:ecrire(id,{duree:dur,voitures:[{rejeu:c.rejeu}],hote:c.rejeu,temps:[{a:0,course:t0},{a:dur,course:+(t0+dur).toFixed(4)}],plans:plans,
+    note:'ch2 '+id+' (images '+i0+'-'+i1+') : '+(c.pourquoi||'')})});}
+console.log(JSON.stringify(res,null,1));

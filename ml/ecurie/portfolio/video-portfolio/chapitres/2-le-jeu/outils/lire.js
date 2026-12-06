@@ -5,7 +5,8 @@
        des pieces = la somme des evenements 'piece', comme le jeu ; une seconde chance qui fait perdre des pieces est signalee) ;
      · les VOLS : decollage, pose, duree, hauteur, figures lancees, figures payees a la pose, metres gagnes (la regle du raccourci de
        ml/bot/mesures.js, recopiee : pose sur la meme route = piste sautee moins distance volee ; vol qui passe le portail = L - 80 - s moins
-       distance volee jusqu'au portail ; >= 60 m = raccourci), le palier et la map a cet instant.
+       distance volee jusqu'au portail ; >= 60 m = raccourci), le palier et la map a cet instant ;
+     · les MOMENTS de chaque route : la rafale de pieces la plus dense en 2,5 s et les decollages (section A).
    Les heures sont celles de l'ENREGISTREMENT (0 = depart ; elles s'arretent pendant l'ecran de la seconde chance).
    usage : node .../outils/lire.js <trajectoire.json.gz> [--json sortie.json] */
 'use strict';
@@ -45,6 +46,14 @@ for(const v of vols){
   else{const b2=ici(v.tPose);if(b2&&g(a,'r')===g(b2,'r'))v.gain=Math.round((v.s1-v.s0)-vole(a,b2));}
   v.raccourci=v.gain!=null&&v.gain>=RACC;}
 const res={graine:(c.bot||{}).graine,regime:(c.bot||{}).regime,jeu:(c.bot||{}).jeu,fin:c.fin,routes:routes,paliers:paliers,pertes:pertes,vols:vols};
+/* les MOMENTS de chaque route (pour la section A : 2,54 s par map) : la rafale de pieces la plus dense en 2,5 s, et les decollages
+   (au moins 0,8 s de vol) avec leur hauteur ; la vitesse a cet instant */
+const kmhA=t=>{const e=ici(t);return e?Math.round(g(e,'kmh')):null;};
+const moments=routes.map(r=>{const P=ev.filter(e=>e[1]==='piece'&&e[0]>=r.de&&e[0]<r.a);let best=null;
+  for(const e of P){const n2=P.filter(q=>q[0]>=e[0]&&q[0]<e[0]+2.5).reduce((x,q)=>x+(q[2]|0),0);if(!best||n2>best.n)best={t:e[0],n:n2};}
+  const dec=vols.filter(v=>v.t>=r.de+1&&v.t<r.a-1.5&&(v.duree||0)>=0.8).map(v=>({t:v.t,duree:v.duree,h:v.hMax,kmh:kmhA(v.t),figs:v.figs.length,payees:v.payees||0,raccourci:!!v.raccourci}));
+  return {route:r.i,nom:r.nom,meteo:r.meteo,rafale:best,decollages:dec};});
+res.moments=moments;
 if(opt('json',null))fs.writeFileSync(opt('json'),JSON.stringify(res,null,1));
 const f=x=>x==null?'-':(+x).toFixed(1);
 console.log('graine '+res.graine+' · '+res.jeu+' · regime '+res.regime+' · fin '+f(tFin)+' s ('+(c.fin||{}).cause+') · palier '+pal);
@@ -54,3 +63,5 @@ if(pertes.length)console.log('SECONDE CHANCE : '+JSON.stringify(pertes));
 console.log('VOLS (figures ou raccourci, ou > 2 s)');
 for(const v of vols)if(v.figs.length||v.raccourci||v.duree>2)
   console.log('  '+f(v.t)+' -> '+f(v.tPose)+' s  '+f(v.duree)+' s  h '+f(v.hMax)+' m  palier '+v.palier+'  '+v.carte+'/'+v.meteo+'  figs ['+v.figs.join(',')+'] payees '+(v.payees||0)+'  gain '+(v.gain==null?'-':v.gain+' m')+(v.raccourci?'  RACCOURCI':'')+(v.mort?'  MORT '+v.mort:'')+(v.portail!=null?'  (portail)':''));
+console.log('MOMENTS (rafale de pieces en 2,5 s ; decollages >= 0,8 s : temps/duree/hauteur/km/h)');
+for(const m of moments)console.log('  '+m.route+' '+m.nom+'/'+m.meteo+'  rafale '+(m.rafale?m.rafale.n+' pieces @'+f(m.rafale.t):'-')+'  decol '+m.decollages.map(v=>f(v.t)+'/'+f(v.duree)+'s/h'+f(v.h)+'/'+v.kmh+(v.raccourci?'R':'')+(v.payees?'F':'')).join(' '));
