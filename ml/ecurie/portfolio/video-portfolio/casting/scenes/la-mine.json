@@ -3,7 +3,7 @@
  "chapitre": 5,
  "graine": 7000172,
  "regime": "max",
- "unite_kmh": "km/h du COMPTEUR du jeu. Colonne kmh des parties = |vA| x SPD x 3,6 (code/moteur/enregistreur-jeu.js:70, SPD = 0,48) ; le compteur affiche |vA| x 3,6 x SPD x vitMult() (boucle-2-conduite.js:140), vitMult = colonne vm. Verifie le 6/12 : vm = 1 a chaque instant cite ici, donc km/h cites = compteur. fin.vmax = le KM/H MAX du jeu (deja avec vitMult).",
+ "unite_kmh": "km/h du COMPTEUR du jeu. AU SOL : compteur = |vA| x 3,6 x SPD x vitMult() (boucle-2-conduite.js:140) = colonne kmh x colonne vm (kmh = |vA| x SPD x 3,6, enregistreur-jeu.js:70, SPD = 0,48) ; vm = 1 a chaque instant cite. EN L AIR : le compteur montre volH(fallVel) x 3,6 x SPD (boucle-3-physique.js:392, la vitesse a plat, sans vitMult) alors que la colonne kmh garde la vitesse 3D : compteur = kmh x part horizontale du deplacement (x, z). Corrige le 6/12 : decollage et mort de machine 1 527 -> 1 524, mort de frein-60 1 874 -> 1 857 (ancien chiffre garde dans kmh_enregistre_3d). fin.vmax = KM/H MAX du jeu.",
  "regime_verifie": "max 2/2 (jeu.regime de chaque rejeu)",
  "jeu": {
   "version": "cashcar-v1627",
@@ -75,8 +75,10 @@
     "t": 46.1,
     "image": 2766,
     "s_m": 2106,
-    "kmh": 1527,
-    "m": 1
+    "kmh": 1524,
+    "m": 1,
+    "kmh_enregistre_3d": 1527,
+    "kmh_note": "en l air : compteur = part horizontale (0.998) x kmh enregistre"
    },
    "mort": {
     "t": 46.28,
@@ -84,9 +86,11 @@
     "cause": "roche",
     "route": 1,
     "s_m": 2153,
-    "kmh": 1527,
+    "kmh": 1524,
     "m": 1,
-    "dit": "juste apres le S : lance a 1 527 km/h, il decolle sur la bosse et percute la roche en l air (m=1)"
+    "dit": "juste apres le S : lance a 1 524 km/h, il decolle sur la bosse et percute la roche en l air (m=1)",
+    "kmh_enregistre_3d": 1527,
+    "kmh_note": "en l air : compteur = part horizontale (0.998) x kmh enregistre"
    },
    "touches_des_3_s_avant_la_mort": [
     [
@@ -255,9 +259,11 @@
     "cause": "roche",
     "route": 2,
     "s_m": 4317,
-    "kmh": 1874,
+    "kmh": 1857,
     "m": 1,
-    "dit": "bien plus loin : sur la grotte suivante (route 2), a 93,9 s, 47,6 s apres la mort de machine"
+    "dit": "bien plus loin : sur la grotte suivante (route 2), a 93,9 s, 47,6 s apres la mort de machine",
+    "kmh_enregistre_3d": 1874,
+    "kmh_note": "en l air : compteur = part horizontale (0.991) x kmh enregistre"
    }
   }
  ],

@@ -5,7 +5,7 @@
   6
  ],
  "regime": "max",
- "unite_kmh": "km/h du COMPTEUR du jeu. Colonne kmh des parties = |vA| x SPD x 3,6 (code/moteur/enregistreur-jeu.js:70, SPD = 0,48) ; le compteur affiche |vA| x 3,6 x SPD x vitMult() (boucle-2-conduite.js:140), vitMult = colonne vm. Verifie le 6/12 : vm = 1 a chaque instant cite ici, donc km/h cites = compteur. fin.vmax = le KM/H MAX du jeu (deja avec vitMult). Expert sur ses 70 s : 720 km/h au plus a l echantillonnage de 0,11 s, 722 = fin.vmax (le chiffre du jeu) ; bots doubles : vm = 1 pendant les 70 s.",
+ "unite_kmh": "km/h du COMPTEUR du jeu (au sol : kmh x vm ; en l air : part horizontale de kmh, sans vitMult — voir la-mine.json). Colonne kmh des parties = |vA| x SPD x 3,6 (code/moteur/enregistreur-jeu.js:70, SPD = 0,48) ; le compteur affiche |vA| x 3,6 x SPD x vitMult() (boucle-2-conduite.js:140), vitMult = colonne vm. Verifie le 6/12 : vm = 1 a chaque instant cite ici, donc km/h cites = compteur. fin.vmax = le KM/H MAX du jeu (deja avec vitMult). Expert sur ses 70 s : 720 km/h au plus a l echantillonnage de 0,11 s, 722 = fin.vmax (le chiffre du jeu) ; bots doubles : vm = 1 pendant les 70 s.",
  "graine": 6000481,
  "route0": {
   "carte": "crypto",

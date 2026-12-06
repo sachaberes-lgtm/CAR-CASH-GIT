@@ -1,0 +1,219 @@
+{
+ "scene": "expert-g6000481-complet",
+ "chapitres": [
+  6,
+  1,
+  2
+ ],
+ "demande": "session chef 6/12 (~6 h) : l expert d1760aa670de en max SANS plafond, jusqu a sa vraie mort ; pour ch6 (fin du chapitre)",
+ "expert": {
+  "id": "d1760aa670de",
+  "pilote": "$VIDEO_LABO/casting/pilotes/expert/d1760aa670de.js",
+  "main": "robot 3,2"
+ },
+ "regime": "max",
+ "regime_verifie": "max 3/3 (jeu.regime des rejeux)",
+ "unite_kmh": "compteur du jeu : au sol kmh x vm ; en l air kmh x part horizontale (sans vitMult) ; vmax = fin.vmax, le KM/H MAX du jeu",
+ "la_course": {
+  "graine": 6000481,
+  "regime": "max",
+  "main": "robot 3,2",
+  "jeu": "cashcar-v1627",
+  "jeu_sha": "e7e1eed4718f",
+  "tmax_s": 900,
+  "duree_s": 774.3,
+  "palier": 30,
+  "figures_payees": 28,
+  "raccourcis": 9,
+  "argent": 14932712.01,
+  "pieces": 12018,
+  "figures_jeu": 28,
+  "vmax_kmh_compteur": 4347,
+  "routes": 21,
+  "cartes": [
+   "crypto/soir",
+   "espace/matin",
+   "canyon/nuit",
+   "nuages/matin",
+   "jade/midi",
+   "espace/soir",
+   "ville/orage",
+   "grotte/midi",
+   "nuages/matin",
+   "espace/soir",
+   "jade/orage",
+   "ville/orage",
+   "nuages/midi",
+   "grotte/glace",
+   "canyon/soir",
+   "jade/midi",
+   "nuages/matin",
+   "grotte/glace",
+   "espace/matin",
+   "ville/orage",
+   "jade/nuit"
+  ],
+  "distance_m": 321330,
+  "mort": {
+   "t": 774.33,
+   "image": 46460,
+   "cause": "pic",
+   "route": 20,
+   "carte": "jade/nuit",
+   "s_m": 20482,
+   "kmh_compteur": 3069,
+   "en_l_air": true,
+   "kmh_enregistre_3d": 6598,
+   "calcul_kmh": "en l air : kmh x part horizontale 0.93 (le compteur montre la vitesse a plat, sans vitMult)"
+  },
+  "morts": [
+   {
+    "t": 459.38,
+    "cause": "roche"
+   },
+   {
+    "t": 774.33,
+    "cause": "pic"
+   }
+  ],
+  "seconde_chance": [
+   459.38
+  ],
+  "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6000481.json",
+  "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6000481.json.gz",
+  "controle": {
+   "exacte": true,
+   "empreinte": "6e00cf7202a4",
+   "images": 46992,
+   "outil": "jouer-lot.js : piloter.rejouer, processus neuf, main de robot 3,2 posee"
+  },
+  "meme_debut_que_la_scene": {
+   "rejeu_70s": "$VIDEO_LABO/casting/max/rejeux/expert-g6000481.json",
+   "touches_identiques_jusqu_a_image_4180": true,
+   "touches_comparees": 623
+  }
+ },
+ "autres_graines": [
+  {
+   "graine": 6001221,
+   "regime": "max",
+   "main": "robot 3,2",
+   "jeu": "cashcar-v1627",
+   "jeu_sha": "e7e1eed4718f",
+   "tmax_s": 900,
+   "duree_s": 359.6,
+   "palier": 30,
+   "figures_payees": 11,
+   "raccourcis": 5,
+   "argent": 2574594.38,
+   "pieces": 6101,
+   "figures_jeu": 11,
+   "vmax_kmh_compteur": 3045,
+   "routes": 7,
+   "cartes": [
+    "canyon/matin",
+    "espace/midi",
+    "ville/orage",
+    "nuages/matin",
+    "canyon/nuit",
+    "espace/matin",
+    "grotte/nuit"
+   ],
+   "distance_m": 94914,
+   "mort": {
+    "t": 359.65,
+    "image": 21579,
+    "cause": "roche",
+    "route": 6,
+    "carte": "grotte/nuit",
+    "s_m": 13305,
+    "kmh_compteur": 733,
+    "en_l_air": true,
+    "kmh_enregistre_3d": 741,
+    "calcul_kmh": "en l air : kmh x part horizontale 0.989 (le compteur montre la vitesse a plat, sans vitMult)"
+   },
+   "morts": [
+    {
+     "t": 165.82,
+     "cause": "tour"
+    },
+    {
+     "t": 359.65,
+     "cause": "roche"
+    }
+   ],
+   "seconde_chance": [
+    165.82
+   ],
+   "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6001221.json",
+   "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6001221.json.gz",
+   "controle": {
+    "exacte": true,
+    "empreinte": "30c3cf978f68",
+    "images": 22047,
+    "outil": "jouer-lot.js : piloter.rejouer, processus neuf, main de robot 3,2 posee"
+   }
+  },
+  {
+   "graine": 6001184,
+   "regime": "max",
+   "main": "robot 3,2",
+   "jeu": "cashcar-v1627",
+   "jeu_sha": "e7e1eed4718f",
+   "tmax_s": 900,
+   "duree_s": 363,
+   "palier": 29,
+   "figures_payees": 3,
+   "raccourcis": 2,
+   "argent": 1343155.64,
+   "pieces": 4367,
+   "figures_jeu": 3,
+   "vmax_kmh_compteur": 2219,
+   "routes": 7,
+   "cartes": [
+    "grotte/soir",
+    "ville/orage",
+    "jade/pluie",
+    "espace/soir",
+    "grotte/midi",
+    "ville/orage",
+    "canyon/matin"
+   ],
+   "distance_m": 88147,
+   "mort": {
+    "t": 362.97,
+    "image": 21778,
+    "cause": "paroi",
+    "route": 6,
+    "carte": "canyon/matin",
+    "s_m": 26518,
+    "kmh_compteur": 1144,
+    "en_l_air": true,
+    "kmh_enregistre_3d": 1260,
+    "calcul_kmh": "en l air : kmh x part horizontale 0.842 (le compteur montre la vitesse a plat, sans vitMult)"
+   },
+   "morts": [
+    {
+     "t": 282.35,
+     "cause": "tour"
+    },
+    {
+     "t": 362.97,
+     "cause": "paroi"
+    }
+   ],
+   "seconde_chance": [
+    282.35
+   ],
+   "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6001184.json",
+   "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6001184.json.gz",
+   "controle": {
+    "exacte": true,
+    "empreinte": "ccc7b6a59e4d",
+    "images": 22320,
+    "outil": "jouer-lot.js : piloter.rejouer, processus neuf, main de robot 3,2 posee"
+   }
+  }
+ ],
+ "a_dire": "chiffres de CE rejeu en max (pas ceux de la course allegee du 5/12 : 699,6 s, 33 figures, 18 raccourcis). Seconde chance prise une fois (459,38 s) : le jeu la donne, la course continue. Les six depassements de la scene expert-contre-meute (70 s) sont dans cette meme course : touches identiques jusqu a l image 4180."
+}
