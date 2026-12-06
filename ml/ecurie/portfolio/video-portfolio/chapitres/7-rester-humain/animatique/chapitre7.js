@@ -459,7 +459,7 @@ function logoDeLumiere(ctx,f,cam,o){
   }
   R.CH7.logo.dessiner(ctx,{cx:LOGO.cx,cy:LOGO.cy,bloc:LOGO.bloc,t:f-LOGO.t0,tFin:LOGO.tFin-LOGO.t0,
     apparition:function(i,j){const b=B.idx[i+','+j];return b?(f-b.ta)/6:0;},
-    signature:(o&&o.signature)||'CASH CAR · [NOM DU COLLECTIF]',tSignature:f-2748,opacite:fin,tailleSignature:40});
+    signature:(o&&o.signature)||'CASH CAR · [NOM DU COLLECTIF]',tSignature:f-2748,opacite:fin,tailleSignature:42});
 }
 
 /* ===== LE MONTAGE ===== */
