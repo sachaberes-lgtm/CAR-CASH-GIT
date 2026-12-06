@@ -49,6 +49,8 @@ const N=images.length;if(N!==SEG[SEG.length-1][2]+1){console.error('trou dans la
 const textes=[{quoi:'titre',de:0,a:59,numero:2,titre:'LE JEU'}];
 for(const p of plans)if(p.lieu)textes.push({quoi:'lieu',de:p.lieu.image,a:p.lieu.image+59,nom:p.lieu.nom});
 if(N>976)textes.push({quoi:'compteur',etiquette:'PALIER',donnee:'palier',de:976,a:1494,entree:8,sortie:[1464,1494],but:30,seuils:[[30,'or']]});
+/* le palier de B est celui de la course du pilote d'elite : son chiffre porte « CETTE COURSE » (verdict essai v1, point 7), en coin bas droit */
+if(N>976)textes.push({quoi:'mention',de:976,a:1463,texte:'CETTE COURSE',coin:'bd'});
 if(N>1617)textes.push({quoi:'compteur',etiquette:'FIGURES',donnee:'figures',de:1617,a:2044,entree:8,sortie:[2014,2044],couleur:'magenta'});
 if(N>1861)textes.push({quoi:'compteur',etiquette:'RACCOURCIS',donnee:'raccourcis',de:1861,a:2044,entree:8,sortie:[2014,2044],couleur:'cyan',x:840});
 /* une donnee montree n'est jamais tenue au-dela de sa course : le compteur PALIER lit la course de B jusqu'a 1 463 ; sur C (une autre course),

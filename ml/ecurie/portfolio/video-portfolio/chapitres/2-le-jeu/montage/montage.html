@@ -24,6 +24,7 @@ function lireWav(buf){const v=new DataView(buf);let p=12,fmt=null,data=null;
 function texte(g,tx,i){const f=i-tx.de;if(f<0||i>tx.a)return;
   if(tx.quoi==='titre')return K.titreChapitre(g,f,{numero:tx.numero,titre:tx.titre});
   if(tx.quoi==='lieu')return K.lieu(g,f,{nom:tx.nom,duree:tx.a-tx.de+1});
+  if(tx.quoi==='mention')return K.mention(g,f,{texte:tx.texte,coin:tx.coin,duree:tx.a-tx.de+1});
   if(tx.quoi==='compteur'){
     /* entree : monte d'en dessous en `entree` images ; sortie : glisse vers le bas (DECOUPAGE.md) ; decalages pairs (4:2:0) */
     const ent=tx.entree?1-K.E.sortie(Math.min(1,f/tx.entree)):0,so=tx.sortie&&i>=tx.sortie[0]?K.E.entree(Math.min(1,(i-tx.sortie[0])/(tx.sortie[1]-tx.sortie[0]))):0;
