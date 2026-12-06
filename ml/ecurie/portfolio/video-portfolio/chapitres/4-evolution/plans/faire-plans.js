@@ -34,20 +34,22 @@ function plans(q){
   const r=k=>QUI[k][q];
   const L=[];
   /* A : le champion seul. Temps de course choisis sur sa course (graine 6000740) : decollage 6,5 s, au sol avec nitro 9,7-21,8 s,
-     nitro coupee 23,4 puis rallumee 25,3 s, second decollage 51,9 s. Coupes franches entre les gestes (le temps saute en avant). */
-  L.push({nom:'ch4-A-champion',debut:0,duree:10,note:"A1-A5 : le champion seul (titre, ADN, SE PLACER, NITRO, VOLER)",
-    voitures:[{rejeu:r('champion'),nom:'champion'}],hote:r('champion'),
-    temps:[{a:0,course:3.5},{a:2.5,course:6.0},{a:5.0,course:8.5,net:true},{a:5.017,course:14.0,net:true},{a:6.867,course:15.85,net:true},
-      {a:6.883,course:24.8,net:true},{a:8.733,course:26.65,net:true},{a:8.75,course:51.4,net:true},{a:10,course:52.65}],
-    plans:[{de:0,a:2.5,camera:'fixe',cible:r('champion'),decalage:[10,0.6,8],pris:0.55,fov:35},
-      {de:2.5,a:5.0,camera:'orbite',cible:r('champion'),rayon:12,hauteur:2.5,angle:[200,290],fov:50},
-      {de:5.0,a:6.867,camera:'poursuite',cible:r('champion'),recul:8,hauteur:1.6,vise:8,fov:58},
-      {de:6.867,a:8.75,camera:'poursuite',cible:r('champion'),recul:[7,14],hauteur:[1.8,2.6],fov:[58,66]},
-      {de:8.75,a:10,camera:'poursuite',cible:r('champion'),recul:10,hauteur:[2,6],fov:60}]});
+     nitro coupee 23,4 puis rallumee 25,3 s, second decollage 51,9 s. UN PLAN PAR GESTE, chacun en temps reel continu : un saut de temps a
+     l'interieur d'un plan faisait deborder la courbe du studio (temps de course negatifs, verdict chef 4 h 20). */
+  const A=[['ch4-A12-titre-adn',0,5,3.5,"A1-A2 : le titre sur son passage, puis l'ADN en orbite (decollage a 6,5 s)",
+      [{de:0,a:2.5,camera:'fixe',cible:r('champion'),decalage:[10,0.6,8],pris:0.55,fov:35},
+       {de:2.5,a:5,camera:'orbite',cible:r('champion'),rayon:12,hauteur:2.5,angle:[200,290],fov:50}]],
+    ['ch4-A3-placer',300,112/60,14.0,'A3 : SE PLACER, au sol avec nitro',[{de:0,a:112/60,camera:'poursuite',cible:r('champion'),recul:8,hauteur:1.6,vise:8,fov:58}]],
+    ['ch4-A4-nitro',412,113/60,24.8,'A4 : NITRO, rallumee a 25,3 s',[{de:0,a:113/60,camera:'poursuite',cible:r('champion'),recul:[7,14],hauteur:[1.8,2.6],fov:[58,66]}]],
+    ['ch4-A5-voler',525,75/60,51.4,'A5 : VOLER, decollage a 51,9 s',[{de:0,a:75/60,camera:'poursuite',cible:r('champion'),recul:10,hauteur:[2,6],fov:60}]]];
+  for(const [nom,deb,d0,c0,note,cams] of A){const d=+d0.toFixed(3);cams.forEach(c=>{c.a=+(+c.a).toFixed(3);});
+    L.push({nom,debut:deb,duree:d,note,voitures:[{rejeu:r('champion'),nom:'champion'}],hote:r('champion'),
+      temps:[{a:0,course:c0},{a:d,course:+(c0+d).toFixed(3)}],plans:cams});}
   /* B : la generation 1 entiere, puis la selection (temps fige, les renvoyes se desagregent) */
   const ren=QUI.renvoyes[q];
   L.push({nom:'ch4-B-generation1',debut:600,duree:12.5,note:"B1-B3 : la generation 1 (26 bots), au ras du sol, puis la selection",
-    voitures:QUI.meute[q].map(n=>ren.includes(n)?{rejeu:n,teinte:{mode:'desagrege',debut:10.63,duree:1.0}}:{rejeu:n,teinte:{couleur:GEN[1],force:0.25}}),
+    /* B3 : au temps 2 (10,63 s du plan) les renvoyes se desagregent ; au temps 3 (11,25 -> 11,83 s) les survivants glissent de ~15 degres de teinte */
+    voitures:QUI.meute[q].map(n=>ren.includes(n)?{rejeu:n,teinte:{mode:'desagrege',debut:10.63,duree:1.0}}:{rejeu:n,teinte:{couleur:GEN[1],force:0.25,vers:{couleur:couleurGen(18),de:11.25,a:11.83}}}),
     hote:QUI.meute[q][0],
     temps:[{a:0,course:4.0},{a:10,course:14.0},{a:12.5,gel:true}],
     plans:[{de:0,a:5,camera:'drone',cible:'groupe',hauteur:[60,18],recul:[-30,6],vise:12,fov:55},

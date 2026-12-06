@@ -1,0 +1,79 @@
+{
+ "nom": "ch4-A12-titre-adn",
+ "note": "A1-A2 : le titre sur son passage, puis l'ADN en orbite (decollage a 6,5 s)",
+ "debutDansLeChapitre": 0,
+ "ips": 60,
+ "duree": 5,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "CH4-CHAMPION-a87c5c96",
+   "nom": "champion"
+  }
+ ],
+ "hote": "CH4-CHAMPION-a87c5c96",
+ "temps": [
+  {
+   "a": 0,
+   "course": 3.5
+  },
+  {
+   "a": 5,
+   "course": 8.5
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 2.5,
+   "camera": "fixe",
+   "cible": "CH4-CHAMPION-a87c5c96",
+   "decalage": [
+    10,
+    0.6,
+    8
+   ],
+   "pris": 0.55,
+   "fov": 35
+  },
+  {
+   "de": 2.5,
+   "a": 5,
+   "camera": "orbite",
+   "cible": "CH4-CHAMPION-a87c5c96",
+   "rayon": 12,
+   "hauteur": 2.5,
+   "angle": [
+    200,
+    290
+   ],
+   "fov": 50
+  }
+ ],
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ }
+}

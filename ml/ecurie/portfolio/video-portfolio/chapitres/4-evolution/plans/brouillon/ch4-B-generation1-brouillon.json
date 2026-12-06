@@ -19,21 +19,36 @@
    "rejeu": "m1-g6000740",
    "teinte": {
     "couleur": "#9b4bf1",
-    "force": 0.25
+    "force": 0.25,
+    "vers": {
+     "couleur": "#c247f3",
+     "de": 11.25,
+     "a": 11.83
+    }
    }
   },
   {
    "rejeu": "m2-g6000740",
    "teinte": {
     "couleur": "#9b4bf1",
-    "force": 0.25
+    "force": 0.25,
+    "vers": {
+     "couleur": "#c247f3",
+     "de": 11.25,
+     "a": 11.83
+    }
    }
   },
   {
    "rejeu": "m3-g6000740",
    "teinte": {
     "couleur": "#9b4bf1",
-    "force": 0.25
+    "force": 0.25,
+    "vers": {
+     "couleur": "#c247f3",
+     "de": 11.25,
+     "a": 11.83
+    }
    }
   },
   {
@@ -48,14 +63,24 @@
    "rejeu": "m5-g6000740",
    "teinte": {
     "couleur": "#9b4bf1",
-    "force": 0.25
+    "force": 0.25,
+    "vers": {
+     "couleur": "#c247f3",
+     "de": 11.25,
+     "a": 11.83
+    }
    }
   },
   {
    "rejeu": "m6-g6000740",
    "teinte": {
     "couleur": "#9b4bf1",
-    "force": 0.25
+    "force": 0.25,
+    "vers": {
+     "couleur": "#c247f3",
+     "de": 11.25,
+     "a": 11.83
+    }
    }
   },
   {
@@ -70,7 +95,12 @@
    "rejeu": "m8-g6000740",
    "teinte": {
     "couleur": "#9b4bf1",
-    "force": 0.25
+    "force": 0.25,
+    "vers": {
+     "couleur": "#c247f3",
+     "de": 11.25,
+     "a": 11.83
+    }
    }
   }
  ],
