@@ -178,22 +178,30 @@ d'écart. Les essais sur ses pistes séparées, à −14 LUFS et −2,2 dBTP (pe
 
 | chaîne | explosion | autre crête (image 153) |
 |---|---|---|
-| limiteur seul (relâchement 60 ms), l'ancienne chaîne | 7,6 / 3,8 dB | 4,0 / 7,6 dB |
+| limiteur seul (relâchement 60 ms), l'ancienne chaîne | 6,8 / 3,8 dB | 3,9 / 6,8 dB |
 | limiteur, relâchement 5 ms | 3,9 / 2,2 dB (fenêtre fixe) | — |
-| **écrêteur doux −1 dBTP + limiteur (la chaîne adoptée)** | **3,7 / 1,7 dB** | 2,3 / 3,7 dB |
-| écrêteur à −2 dBTP + limiteur (`--ecreteur -2`) | 3,4 / 1,3 dB | 1,9 / 3,4 dB |
-| conduite −3 dB, ou conduite comprimée (3:1), puis la chaîne adoptée | 4,0 / 1,9 dB (pire) | 2,5 / 4,0 dB (pire) |
+| **écrêteur doux −1 dBTP + limiteur (la chaîne adoptée)** | **3,2 / 1,7 dB** | 1,4 / 3,2 dB |
+| écrêteur à −2 dBTP + limiteur (`--ecreteur -2`) * | 3,4 / 1,3 dB | 1,9 / 3,4 dB |
+| conduite −3 dB, ou conduite comprimée (3:1), puis la chaîne adoptée * | 4,0 / 1,9 dB (pire que 3,7 / 1,7 mesuré de même) | 2,5 / 4,0 dB (pire) |
+
+\* Mesuré avant la compensation du retard du limiteur (ci-dessous) : ces lignes se comparent entre elles, à la chaîne adoptée mesurée de
+même (3,7 / 1,7 et 2,3 / 3,7), pas aux deux lignes corrigées.
+
+**Le retard du limiteur.** `alimiter` de ffmpeg retarde le son de 3,3 ms (157 échantillons) si on ne lui demande pas de compenser
+(`latency=1`, en place depuis le 6/12 ~10 h 40 ; vérifié : décalage 0). C'est inaudible face à l'image, mais la comparaison sur 50 ms
+devenait fausse aux attaques franches. Le film de travail v2 en entier, avec la compensation : 1,0 dB perdu au plus sur 50 ms, 0,5 dB au
+plus sur 400 ms (les trois impacts : 0 / 0,8 / 0 dB sur 50 ms).
 
 Le limiteur seul rabaisse tout le corps de l'explosion pendant son relâchement. L'écrêteur ne coupe que l'attaque, quelques millisecondes :
 sur 10 s, il touche 0,13 s, et sa distorsion reste 19,6 dB sous l'explosion (un bruit large qu'elle masque) et à −35 dB ailleurs. Avec lui,
-l'explosion sort **1,7 dB plus forte** sur 400 ms.
+l'explosion sort **1,6 dB plus forte** sur 400 ms.
 
 **Ce qui ne marche pas : baisser le lit.** Baisser la musique ou les sons continus fait baisser la sonie du mix, donc le gain final MONTE et les
 crêtes avec : l'explosion est plus écrasée (mesuré ci-dessus). Un compresseur à attaque rapide sur les sons n'abaisse presque pas la crête :
 l'attaque d'une explosion dure moins que son attaque.
 
 **Ce qu'un chapitre fait si une ⚠ reste**, d'après la colonne qui dépasse :
-- **sur 400 ms, ailleurs qu'à l'explosion** (ch5 v4, image 153) : un son ponctuel presque aussi fort que l'explosion (−9,0 contre −8,1 LUFS sur
+- **sur 400 ms, ailleurs qu'à l'explosion** (ch5 v4, image 153) : un son ponctuel presque aussi fort que l'explosion (−9,3 contre −8,4 LUFS sur
   400 ms) fait mordre le limiteur longtemps. On baisse CE son (son `db` dans la partition), ni le lit ni l'explosion.
 - **sur 50 ms, à l'explosion** : son attaque est trop pointue par rapport au reste. Il faut alors un lit un peu plus dense autour d'elle
   (musique ou conduite +2 à +3 dB sur la galère : la sonie monte, le gain baisse), ou accepter l'écart. Dans les deux cas, on le dit dans la

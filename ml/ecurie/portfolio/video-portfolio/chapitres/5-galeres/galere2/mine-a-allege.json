@@ -1,6 +1,6 @@
 {
  "nom": "ch5-mine-a-allege",
- "note": "SECOURS (6/12, 6 h 20 : la mine 7000172 en max ne passe pas le contrôle du navigateur du studio). Épreuve 7000645 en régime ALLÉGÉ (casting/mine-epreuve), même mise en place que mine-a.json : machine entre dans le S vers 1 560 m (image ~2964, 49,40 s), quitte la route (m = 1 à 49,6 s) et heurte la roche image 3007 (50,117 s), sur le temps 29 (a = 3,75) ; ralenti ×0,25 sur le temps d'avant. v2 (verdict de l'essai v1, point 3) : la poursuite perdait la voiture ~0,3 s avant la roche (elle monte, passe au-dessus de la caméra, revient contre la roche) ; plan 2 en caméra FIXE posée sur la route 8 m derrière et 3 m au-dessus de la voiture au début du plan, qui tourne la tête vers elle jusqu'à l'explosion. v4 (verdict de l'essai v3, point 1 : « la mort ne se voit plus », caméra à 124 m de la roche) : temps en TABLE image par image (vitesse réelle jusqu'à l'image 163, rampe, ×0,25 de l'image 175 à la roche, image 225 = temps 29, puis réel) ; plan 2 : caméra FIXE prise à l'instant de l'impact (pris 0,5), 10 m à droite, 3 m au-dessus, 15 m AVANT la roche (18,3 m de l'impact) : la voiture arrive du tunnel vers nous et frappe la paroi devant la caméra. Choisie sur la sonde sonde-roche.json (10 points de vue, temps figé) : tout ce qui est au-delà du point d’impact est dans la roche, à droite comme à gauche (le premier essai, 14 m à gauche et 6 m au-delà, filmait la paroi). Champ : 32° → 40° à l'impact, puis se resserre à 34° sur l'explosion (avec 55°, l'explosion ne prenait que ~19 % du cadre). v5 (verdict de l'essai v4 : « on ne voit pas la voiture percuter la roche ») : plan 2 = CADRE VERROUILLÉ (studio 3e8f1e09b, « vise » absolu = le point visé ne bouge pas, aucun panoramique), caméra posée du côté OUVERT de la trajectoire, 18 m à gauche et 4 m au-dessus du point d'impact, presque perpendiculaire à la trajectoire : la paroi dans le tiers gauche (impact à x ≈ 520, y ≈ 640 sur 1920 × 1080), la galerie d'où sort la voiture à droite ; champ 40° fixe ; obturateur 0,25 sur ce plan (74966b17b). Choisi sur sonde-cadre.json (3 cadres, 2 instants). La paroi ne peut pas être dans le tiers droit : de ce côté, près de l'impact, tout est dans la roche (sondes). Temps : vitesse réelle jusqu'à l'image 185 (voiture à 70 m, hors du cadre), rampe en cosinus sur 10 images, ×0,1 sur les 30 dernières images avant la roche (25 m), impact image 225 = temps 29, puis réel.",
+ "note": "SECOURS (6/12, 6 h 20 : la mine 7000172 en max ne passe pas le contrôle du navigateur du studio). Épreuve 7000645 en régime ALLÉGÉ (casting/mine-epreuve), même mise en place que mine-a.json : machine entre dans le S vers 1 560 m (image ~2964, 49,40 s), quitte la route (m = 1 à 49,6 s) et heurte la roche image 3007 (50,117 s), sur le temps 29 (a = 3,75) ; ralenti ×0,25 sur le temps d'avant. v2 (verdict de l'essai v1, point 3) : la poursuite perdait la voiture ~0,3 s avant la roche (elle monte, passe au-dessus de la caméra, revient contre la roche) ; plan 2 en caméra FIXE posée sur la route 8 m derrière et 3 m au-dessus de la voiture au début du plan, qui tourne la tête vers elle jusqu'à l'explosion. v4 (verdict de l'essai v3, point 1 : « la mort ne se voit plus », caméra à 124 m de la roche) : temps en TABLE image par image (vitesse réelle jusqu'à l'image 163, rampe, ×0,25 de l'image 175 à la roche, image 225 = temps 29, puis réel) ; plan 2 : caméra FIXE prise à l'instant de l'impact (pris 0,5), 10 m à droite, 3 m au-dessus, 15 m AVANT la roche (18,3 m de l'impact) : la voiture arrive du tunnel vers nous et frappe la paroi devant la caméra. Choisie sur la sonde sonde-roche.json (10 points de vue, temps figé) : tout ce qui est au-delà du point d’impact est dans la roche, à droite comme à gauche (le premier essai, 14 m à gauche et 6 m au-delà, filmait la paroi). Champ : 32° → 40° à l'impact, puis se resserre à 34° sur l'explosion (avec 55°, l'explosion ne prenait que ~19 % du cadre). v5 (verdict de l'essai v4 : « on ne voit pas la voiture percuter la roche ») : plan 2 = CADRE VERROUILLÉ (studio 3e8f1e09b, « vise » absolu = le point visé ne bouge pas, aucun panoramique), caméra posée du côté OUVERT de la trajectoire, 18 m à gauche et 4 m au-dessus du point d'impact, presque perpendiculaire à la trajectoire : la paroi dans le tiers gauche (impact à x ≈ 520, y ≈ 640 sur 1920 × 1080), la galerie d'où sort la voiture à droite ; champ 40° fixe ; obturateur 0,25 sur ce plan (74966b17b). Choisi sur sonde-cadre.json (3 cadres, 2 instants). La paroi ne peut pas être dans le tiers droit : de ce côté, près de l'impact, tout est dans la roche (sondes). Temps : vitesse réelle jusqu'à l'image 185 (voiture à 70 m, hors du cadre), rampe en cosinus sur 10 images, ×0,1 sur les 30 dernières images avant la roche (25 m), impact image 225 = temps 29, puis réel. v5b : la sonde sonde-explosion.json (même plan à 70°) mesure le nuage : de 29° au-dessus à 11° au-dessous de l'axe visé à l'image 280 (1 126 px de haut à 40° : il ne tient dans aucun cadre fixe à 40°). La caméra est relevée de 9° (impact à y ≈ 870) et le champ s'ouvre de 40° à 46° entre les images 226 et 250 (le point visé ne bouge pas). À 46° fixe, la caisse ne ferait plus que ~5 images à 300 px ou plus.",
  "ips": 60,
  "duree": 4.6875,
  "sortie": {
@@ -339,13 +339,32 @@
     0
    ],
    "vise": [
-    1778.073,
-    -102.654,
-    -608.824
+    1778.207,
+    -97.96,
+    -608.487
    ],
-   "fov": 40,
+   "fov": {
+    "cles": [
+     [
+      0,
+      40
+     ],
+     [
+      0.509,
+      40
+     ],
+     [
+      0.722,
+      46
+     ],
+     [
+      1,
+      46
+     ]
+    ]
+   },
    "obturateur": 0.25,
-   "nom": "v5 : cadre verrouillé de côté, paroi à gauche, galerie à droite"
+   "nom": "v5 : cadre verrouillé de côté (point visé fixe), relevé de 9° ; champ 40° jusqu'à l'impact puis 46° à l'image 250 pour le nuage entier"
   }
  ],
  "trainee": {

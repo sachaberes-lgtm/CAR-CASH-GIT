@@ -53,7 +53,10 @@ try{
   const kmhK=(L,k)=>{for(let j=Math.min(k,L.length-1);j>=0;j--){const v=L[j]&&L[j][3];if(v!=null&&v>=0){if(j!==k)illisibles.add((L===soA.voitures[0].images?'A':'B')+k);return Math.round(v*SPD);}}return null;};
   const kmh=s2=>s2&&s2[3]>=0?Math.round(s2[3]*SPD):null;
   /* la mort de A : la première image du film où la voiture est en mode 3 (explosion) ; le compteur s'éteint là */
-  const mortA=soA.voitures[0].images.findIndex(x=>x[0]===3);
+  /* (6/12 ~10 h 45) le studio ≥ 62ad55a0a passe la colonne mode à 3 dès l'image de jeu du choc (3006), une image de jeu AVANT que le jeu ne
+     dessine l'explosion (3007) : au ralenti ×0,1, 10 images du film. La mort affichée = la première image où le compteur du jeu tombe à 0
+     (le jeu l'écrit à l'explosion) ; à défaut, la première en mode 3. */
+  const I9=soA.voitures[0].images,m0=I9.findIndex(x=>x[0]===3&&x[3]===0),mortA=m0>=0?m0:I9.findIndex(x=>x[0]===3);
   const DEBUT_LEGENDE=D.img(T_A)+(mortA>=0?mortA:D.img(29)-D.img(T_A))+15;
   const f0=D.img(DE),f1=D.img(A_),N=f1-f0;
   const enc=await EncodeurCommun.ouvrir({nom:NOM,images:N});
