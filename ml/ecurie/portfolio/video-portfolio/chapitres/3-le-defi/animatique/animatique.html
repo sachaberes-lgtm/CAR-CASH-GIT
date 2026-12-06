@@ -38,11 +38,11 @@ async function chercher(i){
 /* ---------- la petite échelle : une partition du composant commun, dessinée dans un calque 1920 × 1080 puis posée dans le coin ---------- */
 const EC=C.echelle,CAL=Object.assign(document.createElement('canvas'),{width:1920,height:1080}),gc=CAL.getContext('2d');
 const MQ=document.createElement('canvas'),gq=MQ.getContext('2d');
-const PE={geometrie:{disposition:'escalier'},lueur:2,
+const PE={geometrie:{disposition:'escalier',xExpert:1566,yExpert:276,vide:false},lueur:2,
   evenements:E.suite(1,30,0,0,'contour',8).map((e,q)=>Object.assign(e,{image:EC.barreau(q+1)})).concat([{image:EC.fin-14,barreaux:'tous',etat:'absent',duree:12}]),
   camera:[{image:0,zoom:1,cible:'tout'}]};
 /* B2 : la même échelle revient, déjà posée en contour, et le socle d'or de l'expert s'allume */
-const X=EC.expert,PX={geometrie:{disposition:'escalier'},lueur:2,respire:true,
+const X=EC.expert,PX={geometrie:{disposition:'escalier',xExpert:1566,yExpert:276,vide:false},lueur:2,respire:true,
   evenements:[{image:0,barreaux:'tous',etat:'contour',duree:0},{image:X.allume,expert:'allume',duree:14}],camera:[{image:0,zoom:1,cible:'tout'}]};
 function petiteEchelle(i){
   const deux=X&&i>=X.debut&&i<X.fin;
@@ -60,7 +60,7 @@ function petiteEchelle(i){
   /* les deux bouts, lisibles à cette taille : 1 en bas à gauche, 30 en haut ; l'expert à part, en or */
   const geo=PE._geo||(PE._geo=E.geometrie(PE.geometrie)),sx=v=>(c.x+(v-40)*c.l/1780)*k,sy=v=>(c.y+(v-60)*c.h/1000)*k;
   /* l'or de l'expert : sa zone redessinée en couleur pleine (en additif, l'or vire au blanc sur un fond clair) */
-  if(deux){const x0=sx(1600),y0=sy(120),x1=sx(1790),y1=sy(250);g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.globalAlpha=a;g.drawImage(MQ,c.x*k,c.y*k);g.restore();}
+  if(deux){const x0=sx(1470),y0=sy(190),x1=sx(1670),y1=sy(300);g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.globalAlpha=a;g.drawImage(MQ,c.x*k,c.y*k);g.restore();}
   g.font=Math.round(22*k)+'px "Press Start 2P"';g.textBaseline='top';g.shadowBlur=8*k;
   const b1=geo.barreaux[0],b30=geo.barreaux[29];
   if(deux||i>=EC.barreau(1)){g.shadowColor=g.fillStyle=E.couleur(1,30);g.textAlign='right';g.fillText('1',sx(b1.x-14),sy(b1.y-22));}
@@ -73,16 +73,16 @@ function texte(i,t){
   if(i<t.debut||i>=t.fin)return;
   const z=ZONES[t.zone],s=t.texte,n=s.length,f=t.frappe===undefined?.5:t.frappe;
   const montrees=f>0?Math.min(n,Math.floor((i-t.debut)/f)+1):n;
-  const sortie=t.fin-i<=10?(t.fin-i)/10:1;
-  g.save();g.font=Math.round(z.taille*k)+'px "Press Start 2P"';g.textBaseline='alphabetic';
+  /* la sortie : la ligne entière s'efface en 12 images (verdict v2b : la dissolution lettre par lettre laissait des lettres isolées) */
+  const sortie=t.fin-i<=12?(t.fin-i)/12:1;
+  g.save();g.globalAlpha=sortie;g.font=Math.round(z.taille*k)+'px "Press Start 2P"';g.textBaseline='alphabetic';
   const larg=g.measureText(s).width,x0=(z.align==='center'?z.x*k-larg/2:z.x*k),y=z.y*k;
   const coul=t.couleur==='or'?P.or:'#ffffff',lueur=t.couleur==='or'?P.or:P.rose;
-  /* lettre par lettre : la frappe à l'entrée, une dissolution pixel à la sortie (chaque lettre part à son tour, au hasard fixe) */
+  /* lettre par lettre : la frappe à l'entrée ; la sortie est un fondu de la ligne entière (plus haut) */
   let x=x0;
   /* la police pixel n'a pas de capitales accentuées (É s'y dessine en é) : la lettre de base, puis l'accent en deux pixels au-dessus */
   const ACC={'É':['E','aigu'],'È':['E','grave'],'Ê':['E','circ'],'À':['A','grave'],'Ç':['C','cedille']},u=z.taille*k/8;
   for(let q=0;q<montrees;q++){const a=ACC[s[q]],ch=a?a[0]:s[q],w=g.measureText(ch).width;
-    if(sortie<1&&hasard(q,7,11)>sortie){x+=w;continue;}
     const neuve=f>0&&q===montrees-1&&montrees<n;
     g.shadowColor=lueur;g.shadowBlur=(neuve?22:12)*k;g.fillStyle=neuve?lueur:coul;g.fillText(ch,x,y);
     if(a){const px=(cx,cy)=>g.fillRect(x+cx*u,y+cy*u,u,u);

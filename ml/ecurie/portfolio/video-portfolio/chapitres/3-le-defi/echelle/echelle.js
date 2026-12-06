@@ -82,7 +82,7 @@ E.geometrie=function(opts){
   for(let n=1;n<=N;n++){const x=Math.round(x0+(n-1)*dx),y=Math.round(yBas-(n-1)*dy),xs=Math.round(x0+n*dx);B.push({n:n,x:x,y:y,w:xs-x,h:Math.round(dy),contremarche:true,P:P,vx:x+dx/2-19*P/2+2,vy:y-6*P});}
   const xe=opts.xExpert||1690,ye=opts.yExpert||190,PE=opts.PExpert||4;
   ex={x:xe-80,y:ye,w:160,h:10,P:PE,vx:xe-20*PE/2,vy:ye-7*PE};
-  return {disposition:disp,N:N,barreaux:B,expert:ex,pas:{dx:dx,dy:dy},boite:{x:x0,y:ye-30,w:xe+70-x0,h:yBas-ye+60}};
+  return {disposition:disp,N:N,barreaux:B,expert:ex,vide:opts.vide!==false,pas:{dx:dx,dy:dy},boite:{x:x0,y:ye-30,w:xe+70-x0,h:yBas-ye+60}};
 };
 
 /* ---------- les états, lus dans la partition ----------
@@ -226,7 +226,7 @@ E.dessiner=function(g,image,partition){
   if(!(X.de==='absent'&&X.vers==='absent')){const m=geo.expert,u=av(X),or={plein:P.or,vitre:P.orClair,roue:P.orSombre,trait:P.or};
     const etatSocle=X.vers;
     /* le vide : trois points entre le dernier barreau et le socle */
-    if(geo.disposition==='escalier'){const d=geo.barreaux[geo.N-1],a={x:d.x+d.w+12,y:d.y-14},b={x:m.x-14,y:m.y+10};gn.fillStyle=X.vers==='allume'?melange(P.or,P.fond,.5):P.eteintTrait;
+    if(geo.disposition==='escalier'&&geo.vide){const d=geo.barreaux[geo.N-1],a={x:d.x+d.w+12,y:d.y-14},b={x:m.x-14,y:m.y+10};gn.fillStyle=X.vers==='allume'?melange(P.or,P.fond,.5):P.eteintTrait;
       for(let q=1;q<=3;q++){const v=q/4;gn.fillRect(Math.round(lin(a.x,b.x,v)),Math.round(lin(a.y,b.y,v)),4,4);}}
     /* le halo : un disque d'or très doux derrière l'expert allumé (il ne passe pas dans le calque net : il est peint à part, plus bas) */
     marche(gn,m,etatSocle,X.de,u,P.or,99,image);

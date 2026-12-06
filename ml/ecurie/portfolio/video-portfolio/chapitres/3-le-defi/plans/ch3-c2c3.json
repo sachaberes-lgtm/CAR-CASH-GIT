@@ -1,11 +1,11 @@
 {
  "nom": "ch3-c2c3",
- "note": "Chapitre 3, plans C2 (images 1405-1579 : la meute vue d'en haut) et C3 (1580-1799 : la montée jusqu'au trait rose, raccord ch4). Graine 6000740, régime max, la meute du studio (8 bots à main humaine) groupée juste après son atterrissage (7 à 8 voitures dans 60 m de 10,0 à 12,0 s), hors du décollage de 6,4 s (chapitre 1). Temps réel. Le quart de tour final (la route couchée à l'horizontale) se fait au montage : la caméra « montee » du studio a un roulis fixe.",
+ "note": "Chapitre 3, plans C2 (images 1405-1579 : la meute vue d'en haut) et C3 (1580-1799 : la montée jusqu'au trait rose, raccord ch4). Graine 6000740, régime max, la meute du studio (8 bots à main humaine) groupée juste après son atterrissage (7 à 8 voitures dans 60 m de 10,0 à 12,0 s), hors du décollage de 6,4 s (chapitre 1). Temps réel. Sortie en 4K (verdict v2b) : le quart de tour final (la route couchée à l'horizontale) se fait au montage, avec un agrandissement ×1,78 qui doit rester net ; la caméra « montee » du studio a un roulis fixe. Si le studio rend le roulis animable : roulis {\"cles\": [[0, 0], [0.55, 0], [1, 90]]} et sortie 1920 × 1080.",
  "ips": 60,
  "duree": 6.5833,
  "sortie": {
-  "largeur": 1920,
-  "hauteur": 1080,
+  "largeur": 3840,
+  "hauteur": 2160,
   "rendu": [
    3840,
    2160

@@ -30,7 +30,8 @@ un néon qui clignote et meurt ; vers `absent`, les pixels se défont.
 
 ```js
 const partition={
-  geometrie:{disposition:'escalier'},          /* ou 'colonne' ; options : x0, x1, yBas, yHaut, P (taille d'un pixel), xExpert, yExpert, PExpert */
+  geometrie:{disposition:'escalier'},          /* ou 'colonne' ; options : x0, x1, yBas, yHaut, P (taille d'un pixel), xExpert, yExpert, PExpert,
+                                                  vide:false (pas de trois points entre la marche 30 et le socle : socle collé, ch3) */
   evenements:[                                 /* dans n'importe quel ordre ; un événement part de l'état d'arrivée du précédent */
     {image:0,   barreaux:'tous', etat:'eteint', duree:0},   /* barreaux : 'tous', 'a-b', un nombre, ou une liste [1,2,3] */
     {image:40,  barreaux:[1],    etat:'allume', duree:12},
