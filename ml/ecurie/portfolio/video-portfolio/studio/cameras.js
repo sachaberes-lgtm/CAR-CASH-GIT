@@ -138,7 +138,7 @@ function calculer(plan,outils){
   for(let f=0;f<=NI;f++){const a=f/IPS;let k=plans.findIndex(p=>a>=p.de&&a<p.a);if(k<0)k=a<plans[0].de?0:plans.length-1;const pl=plans[k];
     const u=Math.max(0,Math.min(1,(a-pl.de)/Math.max(1e-6,pl.a-pl.de))),tc=course(a);
     const C=outils.contexte(tc,u,pl);const fn=CAMS[pl.camera];if(!fn)throw new Error('camera inconnue : '+pl.camera);
-    const c=fn(C,pl);brut.push([].concat(c.pos,c.vis,c.haut||[0,1,0],[c.fov,pl.roulis||0]));quel.push({k:k,tc:tc,dur:!!c.dur||!!c.fouet,fouet:!!c.fouet});}
+    const c=fn(C,pl);brut.push([].concat(c.pos,c.vis,c.haut||[0,1,0],[c.fov,val(pl.roulis||0,u)]));quel.push({k:k,tc:tc,dur:!!c.dur||!!c.fouet,fouet:!!c.fouet});}
   /* les fouets : entre la derniere image du plan d'avant et la premiere du plan d'apres ; la direction de visee tourne (slerp), la position glisse */
   for(let f=0;f<brut.length;f++){if(!quel[f].fouet)continue;let f0=f;while(f0>0&&quel[f0].fouet)f0--;let f1=f;while(f1<brut.length-1&&quel[f1].fouet)f1++;
     const A=brut[f0],B=brut[f1];if(quel[f0].fouet||quel[f1].fouet)throw new Error('un fouet doit etre entre deux plans');

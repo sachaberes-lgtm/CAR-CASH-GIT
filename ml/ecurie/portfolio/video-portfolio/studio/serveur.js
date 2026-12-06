@@ -111,6 +111,11 @@ const srv=http.createServer(async function(req,res){
       dire('controle '+(b.rejeu||'?')+' : '+(b.erreur?'ERREUR '+b.erreur:(b.exact?'EXACT':'DIFFERENT')+' · decisions '+b.decisions.join(' / ')+' · ecart max '+b.ecartMaxMetres+' m'+(b.premiereDifference?' · 1re difference a '+b.premiereDifference.seconde+' s':'')+(b.imageCoupee?' · image coupee '+b.imageCoupee:'')));
       fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
       res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify(b));}
+    /* le controle du PLAN entier (les caisses qui se traversent, le regime de chaque voiture) : range sous « _plan » dans controle.json */
+    if(p==='/__plan-controle'&&req.method==='POST'){let R0=null;try{R0=JSON.parse((await corps(req)).toString('utf8'));}catch(e){}
+      VERDICTS._plan=R0||{erreur:'illisible'};fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
+      if(R0&&R0.traversees&&R0.traversees.echec)dire('TRAVERSEE : des caisses se traversent ; plan signale en echec (controle.json, _plan.traversees)');
+      res.writeHead(200,{'Content-Type':MIME['.json']});return res.end('{}');}
     /* LE FILM : ffmpeg, au fil de l'eau. La page envoie les images FINIES (1920 x 1080, RGBA, de haut en bas, deja melangees et etalonnees) ;
        ffmpeg les convertit en BT.709 plage limitee et les encode (H.264 High, reglages communs : reglages.json de charte-son si present,
        sinon ceux d'attente). Aucune image n'est ecrite sur le disque. /__film/debut?nom=&w=&h=&ips=  /__film/images (n images RGBA collees)  /__film/fin?ok=1 */

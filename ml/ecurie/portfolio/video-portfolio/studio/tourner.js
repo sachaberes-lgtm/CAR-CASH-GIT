@@ -78,5 +78,8 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
     }
   }catch(e){fin='ECHEC : '+(e&&e.message||e);}
   finally{clearInterval(minuterie);rendreTout();}
-  dire(fin+' · charge '+os.loadavg().map(x=>x.toFixed(1)).join(' / '));process.exit(/^FINI/.test(fin)?0:1);
+  /* les caisses qui se traversent (controle.json, _plan.traversees) : le plan est signale en echec, le film reste */
+  let trav=null;try{trav=JSON.parse(fs.readFileSync(path.join(SORTIE,'controle.json'),'utf8'))._plan;trav=trav&&trav.traversees;}catch(e){}
+  if(trav&&trav.echec){fin+=' · TRAVERSEE : '+trav.paires.filter(p=>p.echec).map(p=>p.paire+' '+p.max+' im. ('+p.de_s+'-'+p.a_s+' s)').join(' ; ')+' → PLAN EN ECHEC';}
+  dire(fin+' · charge '+os.loadavg().map(x=>x.toFixed(1)).join(' / '));process.exit(/^FINI/.test(fin)&&!(trav&&trav.echec)?0:1);
 })().catch(e=>{dire('ECHEC : '+(e&&e.message||e));rendreTout();process.exit(1);});

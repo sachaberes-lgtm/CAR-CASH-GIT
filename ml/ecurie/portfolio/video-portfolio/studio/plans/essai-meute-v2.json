@@ -1,0 +1,184 @@
+{
+ "nom": "essai-meute-v2",
+ "note": "Essai v2 (verdict meute v1) : 8 bots a main humaine, graine 6000740, regime max. Fenetre de course 8,6-12,4 s ou les trajectoires se separent (controle des traversees de ch1 : propre) : m1, m4, m5 en vol, les autres sur la route. Traînees courtes (defauts v2), effets du jeu rendus, travelling sur la voiture de tete.",
+ "ips": 60,
+ "duree": 10,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 8,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "m1-g6000740",
+   "nom": "fleche tenue"
+  },
+  {
+   "rejeu": "m2-g6000740",
+   "nom": "temoin",
+   "teinte": {
+    "couleur": "#22e6ff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m3-g6000740",
+   "nom": "champion du Ryzen",
+   "teinte": {
+    "couleur": "#ffd23f",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m4-g6000740",
+   "nom": "main lente",
+   "teinte": {
+    "couleur": "#9d4dff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m5-g6000740",
+   "nom": "sans suivi",
+   "teinte": {
+    "couleur": "#3dff9e",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m6-g6000740",
+   "nom": "nitro tenue",
+   "teinte": {
+    "couleur": "#ff6a2b",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m7-g6000740",
+   "nom": "reaction 0",
+   "teinte": {
+    "couleur": "#4d8bff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m8-g6000740",
+   "nom": "reaction 50",
+   "teinte": {
+    "couleur": "#ff4d6d",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "m1-g6000740",
+ "temps": [
+  {
+   "a": 0,
+   "course": 8.6
+  },
+  {
+   "a": 3,
+   "course": 10.3
+  },
+  {
+   "a": 5,
+   "course": 10.9
+  },
+  {
+   "a": 7.5,
+   "gel": true
+  },
+  {
+   "a": 10,
+   "course": 12.4
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 3,
+   "camera": "poursuite",
+   "cible": "groupe",
+   "recul": [
+    16,
+    11
+   ],
+   "hauteur": [
+    2.2,
+    3.2
+   ],
+   "vise": 12,
+   "fov": 52
+  },
+  {
+   "de": 3,
+   "a": 5,
+   "camera": "drone",
+   "cible": "groupe",
+   "hauteur": [
+    45,
+    14
+   ],
+   "recul": [
+    -25,
+    6
+   ],
+   "cote": [
+    10,
+    4
+   ],
+   "vise": 10,
+   "fov": 55
+  },
+  {
+   "de": 5,
+   "a": 7.5,
+   "camera": "orbite",
+   "cible": "groupe",
+   "rayon": 24,
+   "hauteur": 6,
+   "angle": [
+    40,
+    400
+   ],
+   "fov": 48
+  },
+  {
+   "de": 7.5,
+   "a": 10,
+   "camera": "travelling",
+   "cible": "tete",
+   "cote": [
+    14,
+    11
+   ],
+   "hauteur": [
+    1.5,
+    2.5
+   ],
+   "avance": [
+    -6,
+    4
+   ],
+   "vise": 1,
+   "fov": 42
+  }
+ ],
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ }
+}
