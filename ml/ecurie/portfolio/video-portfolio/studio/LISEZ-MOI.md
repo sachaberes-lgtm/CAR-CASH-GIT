@@ -36,6 +36,7 @@ Options :
 | `--sortie <dossier>`, `--labo <labo des rejeux>` | où écrire, où lire les rejeux |
 | `--navigateur <chemin>` | un Chrome / Edge / Chromium précis (sinon trouvé seul) |
 | `--priorite 1\|2\|3` | rang dans la file du tournage (ou `"priorite"` dans le plan) : 1 essai à soumettre, 2 plan accordé (défaut), 3 brouillon ou pose longue |
+| `--horodatage <ms>` | un plan sorti de la file puis remis y reprend son rang : l'heure (ms) de son premier ticket (le nombre à 13 chiffres du nom du ticket) |
 | `--sans-verrou-tournage`, `--verrou-banc <script>` | pour une autre machine : pas de verrou commun, ou un autre script de place |
 
 **Sur une autre machine (Windows, Ryzen ou Xeon)** : Node 18+, Chrome ou Edge (trouvé dans Program Files / LocalAppData), `ffmpeg` et `ffprobe`
