@@ -1,8 +1,8 @@
 {
   "nom": "ch3-b1b2",
-  "note": "Chapitre 3, plans B1 + B2 de secours (images 615-1228, 10,2333 s). v2 (6/12, 5 h 40, correction de la session chef : ch1 prend le décollage de 6001147, course 6,8 -> 8,6 s) : B1 = le REPLI accordé, la meute de niveaux APRÈS 8,6 s, l'éventail vu de très haut. Graine 6001147, régime max (casting, CASTING-meute-niveaux-PRET), 6 bots : témoin, main lente, flèche tenue, pilote d'élite, générations 51 et 215 (sans champion-ryzen, comme le M1 de ch1 : il passe à 1,9 m de flèche tenue à 9,5 s). Éventail mesuré sur les trajectoires : 214 m de bout en bout à 8,6 s, 290 m à 10 s, 400 m à 11,5 s ; poses de 9,4 à 11,4 s sur la route d'en bas. Temps : ralenti x0,34 de 8,6 à 10,63 s (la chute et les poses en éventail), puis temps réel à T(22) (film 5,85 s) ; B2 de secours = la suite (12,1 -> 15,0 s). Drone très haut (180 -> 380 m), presque à la verticale. Si le casting trouve un autre saut de groupe (demandes/ch3-pour-casting-saut-b1.md), ce plan sera remplacé.",
+  "note": "Chapitre 3, plans B1 + B2 de secours (images 615-1228, 10,2333 s). v2 (6/12, 5 h 40, correction de la session chef : ch1 prend le décollage de 6001147, course 6,8 -> 8,6 s) : B1 = le REPLI accordé, la meute de niveaux APRÈS 8,6 s, l'éventail vu de très haut. Graine 6001147, régime max (casting, CASTING-meute-niveaux-PRET), 6 bots : témoin, main lente, flèche tenue, pilote d'élite, générations 51 et 215 (sans champion-ryzen, comme le M1 de ch1 : il passe à 1,9 m de flèche tenue à 9,5 s). Éventail mesuré sur les trajectoires : 214 m de bout en bout à 8,6 s, 290 m à 10 s, 400 m à 11,5 s ; poses de 9,4 à 11,4 s sur la route d'en bas. Temps : ralenti x0,34 de 8,6 à 10,63 s (la chute et les poses en éventail), puis temps réel à T(22) (film 5,85 s) ; B2 de secours = la suite (12,1 -> 15,0 s). Drone très haut (180 -> 380 m), presque à la verticale. Si le casting trouve un autre saut de groupe (demandes/ch3-pour-casting-saut-b1.md), ce plan sera remplacé. ÉLAN (6/12, 9 h 15) : 45 images d'élan à vitesse réelle devant (course 7.85 -> 8.60), coupées au montage : la carrosserie du studio arrive en retard au début d'un plan (voir A1+A2 v4) ; l'image 45 du film = la première image gardée.",
   "ips": 60,
-  "duree": 10.2333,
+  "duree": 10.9833,
   "sortie": {
     "largeur": 1920,
     "hauteur": 1080,
@@ -68,29 +68,34 @@
   "temps": [
     {
       "a": 0,
-      "course": 8.6
+      "course": 7.85
     },
     {
-      "a": 2.9167,
+      "a": 0.75,
+      "course": 8.6,
+      "net": true
+    },
+    {
+      "a": 3.6667,
       "course": 9.6
     },
     {
-      "a": 5.85,
+      "a": 6.6,
       "course": 10.63
     },
     {
-      "a": 7.3167,
+      "a": 8.0667,
       "course": 12.0967
     },
     {
-      "a": 10.2333,
+      "a": 10.9833,
       "course": 15.0133
     }
   ],
   "plans": [
     {
       "de": 0,
-      "a": 10.2333,
+      "a": 10.9833,
       "camera": "drone",
       "cible": "groupe",
       "hauteur": {
@@ -100,15 +105,19 @@
             180
           ],
           [
-            0.3,
+            0.0683,
+            180
+          ],
+          [
+            0.3478,
             240
           ],
           [
-            0.6,
+            0.6273,
             300
           ],
           [
-            1,
+            1.0,
             380
           ]
         ]
@@ -120,11 +129,15 @@
             60
           ],
           [
-            0.6,
+            0.0683,
+            60
+          ],
+          [
+            0.6273,
             90
           ],
           [
-            1,
+            1.0,
             110
           ]
         ]
@@ -136,11 +149,15 @@
             30
           ],
           [
-            0.5,
+            0.0683,
+            30
+          ],
+          [
+            0.5341,
             10
           ],
           [
-            1,
+            1.0,
             0
           ]
         ]
@@ -153,11 +170,15 @@
             55
           ],
           [
-            0.6,
+            0.0683,
+            55
+          ],
+          [
+            0.6273,
             62
           ],
           [
-            1,
+            1.0,
             62
           ]
         ]

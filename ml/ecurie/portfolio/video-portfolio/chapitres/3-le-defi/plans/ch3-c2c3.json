@@ -1,144 +1,185 @@
 {
- "nom": "ch3-c2c3",
- "note": "Chapitre 3, plans C2 (images 1405-1579 : la meute vue d'en haut) et C3 (1580-1799 : la montée jusqu'au trait rose, raccord ch4). Graine 6000740, régime max, la meute du studio (8 bots à main humaine) groupée juste après son atterrissage (7 à 8 voitures dans 60 m de 10,0 à 12,0 s), hors du décollage de 6,4 s (chapitre 1). Temps réel. Sortie en 4K (verdict v2b) : le quart de tour final (la route couchée à l'horizontale) se fait au montage, avec un agrandissement ×1,78 qui doit rester net ; la caméra « montee » du studio a un roulis fixe. Si le studio rend le roulis animable : roulis {\"cles\": [[0, 0], [0.55, 0], [1, 90]]} et sortie 1920 × 1080.",
- "ips": 60,
- "duree": 6.5833,
- "sortie": {
-  "largeur": 3840,
-  "hauteur": 2160,
-  "rendu": [
-   3840,
-   2160
+  "nom": "ch3-c2c3",
+  "note": "Chapitre 3, plans C2 (images 1405-1579 : la meute vue d'en haut) et C3 (1580-1799 : la montée jusqu'au trait rose, raccord ch4). Graine 6000740, régime max, la meute du studio (8 bots à main humaine) groupée juste après son atterrissage (7 à 8 voitures dans 60 m de 10,0 à 12,0 s), hors du décollage de 6,4 s (chapitre 1). Temps réel. Sortie en 4K (verdict v2b) : le quart de tour final (la route couchée à l'horizontale) se fait au montage, avec un agrandissement ×1,78 qui doit rester net ; la caméra « montee » du studio a un roulis fixe. Si le studio rend le roulis animable : roulis {\"cles\": [[0, 0], [0.55, 0], [1, 90]]} et sortie 1920 × 1080. ÉLAN (6/12, 9 h 15) : 45 images d'élan à vitesse réelle devant (course 9.65 -> 10.40), coupées au montage : la carrosserie du studio arrive en retard au début d'un plan (voir A1+A2 v4) ; l'image 45 du film = la première image gardée.",
+  "ips": 60,
+  "duree": 7.3333,
+  "sortie": {
+    "largeur": 3840,
+    "hauteur": 2160,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
+  "voitures": [
+    {
+      "rejeu": "m1-g6000740",
+      "nom": "fleche tenue"
+    },
+    {
+      "rejeu": "m2-g6000740",
+      "nom": "temoin",
+      "teinte": {
+        "couleur": "#22e6ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m3-g6000740",
+      "nom": "champion",
+      "teinte": {
+        "couleur": "#ffd23f",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m4-g6000740",
+      "nom": "main lente",
+      "teinte": {
+        "couleur": "#9d4dff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m5-g6000740",
+      "nom": "sans suivi",
+      "teinte": {
+        "couleur": "#3dff9e",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m6-g6000740",
+      "nom": "nitro tenue",
+      "teinte": {
+        "couleur": "#ff6a2b",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m7-g6000740",
+      "nom": "reaction 0",
+      "teinte": {
+        "couleur": "#4d8bff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m8-g6000740",
+      "nom": "reaction 50",
+      "teinte": {
+        "couleur": "#ff4d6d",
+        "force": 0.35
+      }
+    }
   ],
-  "sousImages": 5,
-  "obturateur": 0.5
- },
- "voitures": [
-  {
-   "rejeu": "m1-g6000740",
-   "nom": "fleche tenue"
+  "hote": "m1-g6000740",
+  "temps": [
+    {
+      "a": 0,
+      "course": 9.65
+    },
+    {
+      "a": 0.75,
+      "course": 10.4,
+      "net": true
+    },
+    {
+      "a": 7.3333,
+      "course": 16.9833
+    }
+  ],
+  "plans": [
+    {
+      "de": 0,
+      "a": 3.6667,
+      "camera": "drone",
+      "cible": "groupe",
+      "hauteur": {
+        "cles": [
+          [
+            0,
+            34
+          ],
+          [
+            0.2045,
+            34
+          ],
+          [
+            1,
+            44
+          ]
+        ]
+      },
+      "recul": {
+        "cles": [
+          [
+            0,
+            6
+          ],
+          [
+            0.2045,
+            6
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "cote": {
+        "cles": [
+          [
+            0,
+            3
+          ],
+          [
+            0.2045,
+            3
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "vise": 8,
+      "fov": 52
+    },
+    {
+      "de": 3.6667,
+      "a": 7.3333,
+      "camera": "montee",
+      "cible": "groupe",
+      "hauteur": [
+        40,
+        900
+      ],
+      "recul": 10,
+      "devant": 250,
+      "fov": [
+        55,
+        42
+      ]
+    }
+  ],
+  "trainee": {
+    "duree": 0.9,
+    "largeur": 0.24,
+    "eclat": 2.4
   },
-  {
-   "rejeu": "m2-g6000740",
-   "nom": "temoin",
-   "teinte": {
-    "couleur": "#22e6ff",
-    "force": 0.35
-   }
+  "ombres": {
+    "carte": 4096,
+    "rayon": 80
   },
-  {
-   "rejeu": "m3-g6000740",
-   "nom": "champion",
-   "teinte": {
-    "couleur": "#ffd23f",
-    "force": 0.35
-   }
-  },
-  {
-   "rejeu": "m4-g6000740",
-   "nom": "main lente",
-   "teinte": {
-    "couleur": "#9d4dff",
-    "force": 0.35
-   }
-  },
-  {
-   "rejeu": "m5-g6000740",
-   "nom": "sans suivi",
-   "teinte": {
-    "couleur": "#3dff9e",
-    "force": 0.35
-   }
-  },
-  {
-   "rejeu": "m6-g6000740",
-   "nom": "nitro tenue",
-   "teinte": {
-    "couleur": "#ff6a2b",
-    "force": 0.35
-   }
-  },
-  {
-   "rejeu": "m7-g6000740",
-   "nom": "reaction 0",
-   "teinte": {
-    "couleur": "#4d8bff",
-    "force": 0.35
-   }
-  },
-  {
-   "rejeu": "m8-g6000740",
-   "nom": "reaction 50",
-   "teinte": {
-    "couleur": "#ff4d6d",
-    "force": 0.35
-   }
+  "etalonnage": {
+    "exposition": 1.0,
+    "contraste": 1.08,
+    "noir": 0.004,
+    "saturation": 1.08,
+    "vignette": 0.25,
+    "grain": 1.2
   }
- ],
- "hote": "m1-g6000740",
- "temps": [
-  {
-   "a": 0,
-   "course": 10.4
-  },
-  {
-   "a": 6.5833,
-   "course": 16.9833
-  }
- ],
- "plans": [
-  {
-   "de": 0,
-   "a": 2.9167,
-   "camera": "drone",
-   "cible": "groupe",
-   "hauteur": [
-    34,
-    44
-   ],
-   "recul": [
-    6,
-    2
-   ],
-   "cote": [
-    3,
-    0
-   ],
-   "vise": 8,
-   "fov": 52
-  },
-  {
-   "de": 2.9167,
-   "a": 6.5833,
-   "camera": "montee",
-   "cible": "groupe",
-   "hauteur": [
-    40,
-    900
-   ],
-   "recul": 10,
-   "devant": 250,
-   "fov": [
-    55,
-    42
-   ]
-  }
- ],
- "trainee": {
-  "duree": 0.9,
-  "largeur": 0.24,
-  "eclat": 2.4
- },
- "ombres": {
-  "carte": 4096,
-  "rayon": 80
- },
- "etalonnage": {
-  "exposition": 1.0,
-  "contraste": 1.08,
-  "noir": 0.004,
-  "saturation": 1.08,
-  "vignette": 0.25,
-  "grain": 1.2
- }
 }
