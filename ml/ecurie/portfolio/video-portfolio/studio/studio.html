@@ -65,10 +65,28 @@ async function chargerJeu(nom,o){
   const SIM9=(R.jeu&&R.jeu.simulateur)||'avant-relief',REQ9=(N9.requetes&&N9.requetes[SIM9])||N9.requete;
   const cadre=document.createElement('iframe');cadre.style.width=(o.w||640)+'px';cadre.style.height=(o.h||360)+'px';
   $('scene').innerHTML='';$('scene').appendChild(cadre);
-  await new Promise(ok=>{cadre.onload=ok;cadre.src='/jeu/__projection.html'+REQ9+(REGIME==='allege'?'&allege=1&poste=3':'&poste=3')+(o.extra||'');});
+  /* ===== &lier=0 : CHAQUE OBJET DESSINE DES SA 1re IMAGE (6/12, ch3 « la carrosserie arrive ~30 images de jeu apres le debut du plan », ch2 « 29 images
+     presque noires au debut de A5c ») =====
+     En course, le jeu a un GARDE (LIERC, interface/vignette-moteur.js) : un objet dont le programme n'est pas encore lie n'est pas dessine, et 3 programmes
+     neufs au plus naissent par image du jeu. Les clones du studio (matieres copiees) et le rendu du film (sa camera, ses lumieres cachees, sa taille)
+     demandent des programmes neufs : ils sortaient ~30 images de jeu en retard (panneaux et roues absents, ou image presque noire). `?lier=0` = la
+     compilation d'avant, synchrone : tout est dessine des la 1re image du film. Le simulateur n'a rien a lier (lierPret toujours vrai) : la course n'en
+     depend pas. Controle : le garde doit etre eteint et aucun objet saute pendant le film (journal et controle.json, « garde »). */
+  await new Promise(ok=>{cadre.onload=ok;cadre.src='/jeu/__projection.html'+REQ9+(REGIME==='allege'?'&allege=1&poste=3':'&poste=3')+'&lier=0'+(o.extra||'');});
   const w=cadre.contentWindow,env=w.__ENV;
   if(!env||!w.__EV)throw new Error('le jeu ne s\'est pas charge (pas de porte de lecture)');
+  /* (6/12) le stockage du simulateur (serveur.js, STOCKAGE_SIM) : sans lui, la sauvegarde d'une course passe a la page suivante */
+  if(w.__STOCKAGE_SIM!==true)journal('ATTENTION '+nom+' : le stockage du simulateur n\'est pas en place (la sauvegarde d\'une course peut passer a la suivante)');
   await attends(o.attente||2500);
+  /* ===== LES POLICES AVANT LA COURSE (6/12, ch2 et chef : « tmax ») =====
+     La chauffe de l'atelier (atelierChauffe, interface/vignette-moteur.js) attend que document.fonts.check('26px "Press Start 2P"') soit vrai.
+     Le simulateur n'a pas de check : l'atelier s'y bâtit des la 1re occasion (main-ch2-g6000481 : a l'ecran de mort, image 18 979, 60 198 tirages
+     de buildGarageRoom, puis burnPools a l'image suivante). Le navigateur, police pas encore chargee, le batissait plus tard : 3 images de hasard
+     decale, controle refuse. Les six polices du jeu sont donc chargees ICI, avant le depart : check est vrai, l'atelier se batit a la meme
+     image que sans ecran, et le film garde ses vraies polices. */
+  {const fo=w.document.fonts,P9=['Press Start 2P','CC Symboles','CC Silkscreen','CC Jersey','CC Sixtyfour','CC Jacquard'];
+    if(fo&&fo.load){await Promise.race([Promise.all(P9.map(f=>fo.load('26px "'+f+'"').catch(()=>null))).then(()=>fo.ready),attends(20000)]);
+      const manque=P9.filter(f=>!fo.check('26px "'+f+'"'));if(manque.length)journal('ATTENTION '+nom+' : polices du jeu pas chargees ('+manque.join(', ')+') : la chauffe de l\'atelier peut tomber a une autre image que sans ecran');}}
   const g={sandbox:w,ev:e=>w.__EV(e),clk:env.clk,tick:env.tick,minuteries:env.minuteries,raf:env.raf,fire:env.fire,seed:env.seed};
   const J=M.creer({silence:true,charge:()=>g,noms:N9.noms,simulateur:SIM9});
   M.Y.installer(J);J.ev(M.P.JR_CODE);
@@ -156,6 +174,17 @@ function signature(L){return L.length+':'+L.map(o=>o.type[0]+(o.children.length)
 function ecrisNoeud(A,o,k){A[k]=o.position.x;A[k+1]=o.position.y;A[k+2]=o.position.z;A[k+3]=o.quaternion.x;A[k+4]=o.quaternion.y;A[k+5]=o.quaternion.z;A[k+6]=o.quaternion.w;
   A[k+7]=o.scale.x;A[k+8]=o.scale.y;A[k+9]=o.scale.z;A[k+10]=o.visible?1:0;}
 const MODES={drive:1,fall:2,boom:3};
+/* LES KM/H DU COMPTEUR (6/12, session chef ; 1re version lue dans elSpeed : 0 sur toutes les images des films de ch5, le HUD ne se met pas a
+   jour pendant le tournage). La formule du compteur du jeu, depuis l'etat de l'image : au sol Math.round(|vA| x 3,6 x SPD x vitMult())
+   (boucle-2-conduite.js:140, vF = vA), en vol Math.round(volH(fallVel) x 3,6 x SPD) (la vitesse d'avance, boucle-3-physique.js:392),
+   0 dans l'explosion (speedKmh n'y est pas pose). -1 = illisible. */
+const KMH_CODE='(function(){try{if(mode==="drive")return Math.round(Math.abs(vA)*3.6*SPD*vitMult());if(mode==="fall")return Math.round(volH(fallVel)*3.6*SPD);return 0;}catch(e){return -1;}})()';
+function kmhJeu(J){try{const k=+J.ev(KMH_CODE);return isFinite(k)?k:-1;}catch(e){return -1;}}
+/* LA SONDE (6/12, la mine 7000172 de ch5) : "sonde": {"images": [1, 1764, 1770], "expr": "…"} dans le plan = l'expression lue dans le jeu de chaque
+   voiture apres ces images de la passe 1, notee au journal (« sonde <rejeu> image <f> : … »). "film": [0, 30, 90] : la meme expression lue dans le jeu de l'hote apres ces images du FILM (passe 2), notee « sonde film image <f> ». Pour comparer le decor ou l'etat avec la course
+   sans ecran quand un controle differe ; sans effet sur la course (lecture seule, si l'expression ne change rien). */
+let SONDE=null;
+function sonder(J,nom,f){if(!SONDE||!SONDE.expr||(SONDE.images||[]).indexOf(f)<0)return;let r;try{r=JSON.stringify(J.ev(SONDE.expr));}catch(e){r='erreur '+e;}journal('sonde '+nom+' image '+f+' : '+String(r).slice(0,2000));}
 async function passe1(v,F0h,F1h,i,n){
   /* L'AVANCE D'UNE VOITURE (6/12, ch6 : « la course de fantomes » du casting) : "avance": 7.62 (s, >= 0) = au temps T de l'hote, cette voiture est
      a T + 7,62 s de SA course. Elle est relevee a ses propres images (F0h+D .. F1h+D+1, D = partie entiere de avance x 60), puis tout son releve
@@ -175,9 +204,10 @@ async function passe1(v,F0h,F1h,i,n){
     while(encore&&performance.now()-t<40){
       encore=pas(G);const f=G.fr-1;
       if(f>=G.NMAX)break;
+      sonder(J,v.rejeu,f);
       /* la route : son empreinte, quand elle change (nouvelle zone apres un portail) */
       const pt=J.ev('pts');if(pt!==pts0){pts0=pt;routes.push([f,empreinteRoute(J)]);}
-      const S=G.w.__S();etat.mode[f]=MODES[S.mode]||0;etat.nitro[f]=S.nitroOn?1:0;etat.kmh[f]=Math.abs(S.vA||0)*3.6;
+      const S=G.w.__S();etat.mode[f]=MODES[S.mode]||0;etat.nitro[f]=S.nitroOn?1:0;etat.kmh[f]=kmhJeu(J); /* (6/12, ch5 et chef) le compteur recalcule depuis l'etat (le texte du HUD restait a 0 pendant le tournage) */
       try{etat.argent[f]=J.ev('runStats.coins|0')||0;}catch(e){}
       if(f>=F0&&f<=F1){
         if(cg.children[0]!==premier){premier=cg.children[0];const L2=arbre(cg);if(signature(L2)===sig)noeuds=L2;else{noeuds=null;rebati++;}}
@@ -243,10 +273,15 @@ function traversees(plan,RECS,CAM,RH9){
     const LO=(dim[a][0]+dim[z][0])/2,LA=(dim[a][1]+dim[z][1])/2,HA=(dim[a][2]+dim[z][2])/2;
     if(Math.abs(dot(D,f))<LO&&Math.abs(dot(D,s))<LA&&Math.abs(dot(D,u))<HA&&(aLEcran(i,p.p)||aLEcran(i,q.p))){const c=RECS[a].rejeu+' / '+RECS[z].rejeu;(im[c]=im[c]||[]).push(i);}}
   const paires=[];
-  for(const c in im){const L=im[c];let suite=1,max=1,fin=0;for(let j=1;j<L.length;j++){suite=L[j]===L[j-1]+1?suite+1:1;if(suite>max){max=suite;fin=j;}}
-    const d=L[fin-max+1],e=L[fin];paires.push({paire:c,images:L.length,max:max,de:d,a:e,de_s:+(d/IPS).toFixed(2),a_s:+(e/IPS).toFixed(2),course_s:[+CAM.course(d/IPS).toFixed(2),+CAM.course(e/IPS).toFixed(2)],echec:max>N});}
-  return {regle:'boites (longueur, largeur, hauteur de la fiche CARS ; axe = sens de marche) de deux voitures montrees qui se coupent, l\'une au moins dans le cadre ; echec au-dela de '+N+' images d\'affilee (images du film)',
-    max:N,echec:paires.some(p=>p.echec),paires:paires};
+  /* LA PARTIE UTILE (6/12, session chef) : plan.utile = [premiere, derniere] image du film montree au montage (l'elan coupe n'en fait pas partie) ;
+     seules les traversees dedans font echouer le plan, les autres sont un avertissement */
+  const U=Array.isArray(plan.utile)&&plan.utile.length===2?[+plan.utile[0],+plan.utile[1]]:[0,n-1],dans=i=>i>=U[0]&&i<=U[1];
+  const suiteMax=L=>{if(!L.length)return null;let suite=1,max=1,fin=0;for(let j=1;j<L.length;j++){suite=L[j]===L[j-1]+1?suite+1:1;if(suite>max){max=suite;fin=j;}}return {max:max,d:L[fin-max+1],e:L[fin]};};
+  for(const c in im){const L=im[c],T9=suiteMax(L),I9=suiteMax(L.filter(dans)),R9=I9||T9,max=I9?I9.max:0;
+    paires.push({paire:c,images:L.length,max:max,de:R9.d,a:R9.e,de_s:+(R9.d/IPS).toFixed(2),a_s:+(R9.e/IPS).toFixed(2),course_s:[+CAM.course(R9.d/IPS).toFixed(2),+CAM.course(R9.e/IPS).toFixed(2)],echec:max>N,
+      horsUtile:T9.max>max?{max:T9.max,de:T9.d,a:T9.e,avertissement:'hors de la partie utile '+JSON.stringify(U)}:null});}
+  return {regle:'boites (longueur, largeur, hauteur de la fiche CARS ; axe = sens de marche) de deux voitures montrees qui se coupent, l\'une au moins dans le cadre ; echec au-dela de '+N+' images d\'affilee (images du film) dans la partie utile '+JSON.stringify(U)+(plan.utile?' (plan.utile)':' (tout le film)'),
+    max:N,utile:U,echec:paires.some(p=>p.echec),paires:paires};
 }
 function outilsCamera(RECS,plan,routeHote){
   const parNom={};for(const r of RECS)parNom[r.rejeu]=r;
@@ -259,7 +294,20 @@ function outilsCamera(RECS,plan,routeHote){
       /* poids continu (aucun saut quand une voiture passe la limite) : 1 pres de la mediane, 0,37 a GR, presque 0 a 1,5 GR */
       const s=[0,0,0];let W=0;for(const p of L){const w=Math.exp(-Math.pow(Math.hypot(p[0]-med[0],p[1]-med[1],p[2]-med[2])/GR,4));W+=w;s[0]+=w*p[0];s[1]+=w*p[1];s[2]+=w*p[2];}
       return {p:W>1e-9?s.map(x=>x/W):med,q:[0,0,0,1]};}
+    if(c==='barycentre')return {p:bary(tc),q:[0,0,0,1]};
     const r=parNom[c];if(!r)throw new Error('cible inconnue : '+c);return poseA(r,tc);};
+  /* ===== LE BARYCENTRE (6/12, chef pour ch1 M1 : « la moyenne des positions des voitures, lissee dans le temps, sans le saut de la mediane ») =====
+     cible "barycentre" : la moyenne des positions des voitures du plan de camera ("baryVoitures": [rejeux], sinon plan.barycentre, sinon toutes celles
+     dont "visible" n'est pas false), TOUTES comptees a chaque image : aucune n'entre ni ne sort de la moyenne, donc aucun saut (une voiture morte
+     reste a sa derniere pose, poseA). Puis lissee dans le temps : une gaussienne de "baryLissage" s (plan de camera, sinon plan.barycentreLissage ; 1 s
+     par defaut), 9 echantillons. */
+  let plCour=null;
+  const baryListe=()=>{const pl=plCour||{},N=pl.baryVoitures||plan.barycentre;if(pl.__bary)return pl.__bary;
+    const L=N?N.map(n=>{const r=parNom[n];if(!r)throw new Error('barycentre : voiture inconnue '+n);return r;}):RECS.filter((r,k)=>plan.voitures[k].visible!==false);
+    pl.__bary=L.length?L:RECS;return pl.__bary;};
+  const baryBrut=(tc,L)=>{const s=[0,0,0];for(const r of L){const p=poseA(r,tc).p;s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];}return s.map(x=>x/L.length);};
+  const bary=tc=>{const L=baryListe(),pl=plCour||{},sg=Math.max(0,(pl.baryLissage!=null?pl.baryLissage:(plan.barycentreLissage!=null?plan.barycentreLissage:1))/2);
+    if(sg<1e-3)return baryBrut(tc,L);const s=[0,0,0];let W=0;for(let k=-4;k<=4;k++){const w=Math.exp(-k*k/8),p=baryBrut(tc+k*sg/2,L);W+=w;s[0]+=w*p[0];s[1]+=w*p[1];s[2]+=w*p[2];}return s.map(x=>x/W);};
   const C=CAMERAS;
   /* LA VOITURE DE TETE (cible « tete », verdict meute v1, correction 4) : choisie UNE fois par plan, au milieu du plan, parmi les voitures
      montrees : la plus avancee dans le sens de marche du groupe. La camera la suit tout le plan (aucun saut si une autre la double). */
@@ -269,11 +317,11 @@ function outilsCamera(RECS,plan,routeHote){
     const L1=L0.filter(r=>{const p=poseA(r,tm).p;return Math.hypot(p[0]-med[0],p[1]-med[1],p[2]-med[2])<=2*GR;}),L=L1.length?L1:L0;let d=[0,0,0];for(const r of L){const a=poseA(r,tm-0.2).p,b=poseA(r,tm+0.2).p;d=[d[0]+b[0]-a[0],d[1]+b[1]-a[1],d[2]+b[2]-a[2]];}
     let best=L[0],bv=-1e18;for(const r of L){const p=poseA(r,tm).p,v=p[0]*d[0]+p[1]*d[1]+p[2]*d[2];if(v>bv){bv=v;best=r;}}
     pl.__tete=best.rejeu;journal('plan '+pl.de+'-'+pl.a+' s : la voiture de tete est '+best.rejeu);return pl.__tete;};
-  return {contexte(tc,u,pl){
+  return {contexte(tc,u,pl){plCour=pl;
     const cible=pl.cible==='tete'?tete(pl):(pl.cible||plan.voitures[0].rejeu),nm=c=>c==='tete'?tete(pl):(c||cible);
     const rep=c=>{const P=pos(c,tc),R=C.repere({p:P.p,q:P.q});return R;};
     const avantDoux=(c,plat)=>{const d=0.2,a=pos(c,tc-d).p,b=pos(c,tc+d).p,v=C.V.sub(b,a);if(plat)v[1]*=0.35;
-      if(C.V.len(v)<0.5){const R=C.repere(pos(c===('groupe')?RECS[0].rejeu:c,tc));return R.avant;}return C.V.norm(v);};
+      if(C.V.len(v)<0.5){const R=C.repere(pos(c==='groupe'||c==='barycentre'?RECS[0].rejeu:c,tc));return R.avant;}return C.V.norm(v);};
     return {u:u,tc:tc,pose:c=>pos(nm(c),tc),rep:c=>{const R=rep(nm(c));R.avant=avantDoux(nm(c),true);return R;},avantDoux:(c,plat)=>avantDoux(nm(c),plat),
       repA:(c,uu)=>{const tc2=COURSE((pl.de+(pl.a-pl.de)*uu));const P=pos(nm(c),tc2),R=C.repere({p:P.p,q:P.q});const d=0.2,a=pos(nm(c),tc2-d).p,b=pos(nm(c),tc2+d).p,v=C.V.sub(b,a);v[1]=0;if(C.V.len(v)>0.5)R.avant=C.V.norm(v);return R;}};
   }};
@@ -736,6 +784,7 @@ async function passe2(plan,RECS,CAM){
     }
     const img=ACC.lire(f);lot.push(img);
     journalImages.push(quel);
+    if(SONDE&&SONDE.expr&&(SONDE.film||[]).indexOf(f)>=0){let r9;try{r9=JSON.stringify(J.ev(SONDE.expr));}catch(e){r9='erreur '+e;}journal('sonde film image '+f+' (jeu '+(G.fr-1)+') : '+String(r9).slice(0,3000));}
     /* la piste des sons : l'etat de chaque voiture a cette image du film (mode, nitro, argent, vitesse, distance a la camera, visible) */
     {const a=f/IPS,tc=CAM.course(a),c=CAMERAS.entre(CAM,f);FAN.forEach((Fa,k)=>{const r=Fa.rec,i=Math.max(0,Math.min(r.etat.mode.length-1,Math.floor(tc*60))),p=poseA(r,tc);
       sons[k].images.push([r.etat.mode[i],r.etat.nitro[i],r.etat.argent[i],+r.etat.kmh[i].toFixed(1),+Math.hypot(p.p[0]-c[0],p.p[1]-c[1],p.p[2]-c[2]).toFixed(1),Fa.g.visible?1:0]);});}
@@ -746,6 +795,9 @@ async function passe2(plan,RECS,CAM){
     if(f%10===0){const el=(performance.now()-tDeb)/1000;dit('tournage',(f+1)+'/'+NI+' images · '+(el/(f+1)).toFixed(2)+' s par image · reste ~'+Math.round(el/(f+1)*(NI-f-1))+' s');await tic();}
   }
   await envoie(true);
+  {let gl9=null;try{gl9=J.ev('dbgLier()');}catch(e){}const sautes=gl9&&gl9.garde?(gl9.garde.sautes|0)+(gl9.garde.refus|0)+(gl9.garde.refusCompile|0):-1,on=!!(gl9&&gl9.garde&&gl9.garde.on);
+    journal((on||sautes!==0?'ATTENTION ':'')+'garde du jeu (objets non dessines tant que leur programme n\'est pas lie) : '+(on?'ALLUME':'eteint')+' · objets sautes '+sautes);
+    await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({garde:{allume:on,sautes:sautes,ok:!on&&sautes===0,aide:'(6/12) ok = chaque objet dessine des sa 1re image (sinon : carrosserie ou decor en retard au debut du plan)'}})});}
   if(DEC)journal('decor entre deux images : '+(nDecManque?nDecManque+' sous-images sans releve (decor a l\'image entiere)':'toutes les sous-images'));
   /* LE CONTROLE DE L'HOTE pendant le tournage : sa course doit etre, decision par decision, celle de la passe 1 (elle-meme controlee) */
   const S1=RH9.serie,S2=G.serie;let diff=-1;for(let i=0;i<S2.length;i++){if(JSON.stringify(S1[i])!==JSON.stringify(S2[i])){diff=i;break;}}
@@ -761,7 +813,7 @@ async function passe2(plan,RECS,CAM){
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
   await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
-  await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h, distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
+  await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre du compteur du jeu, recalcule a chaque image depuis l\'etat : au sol round(|vA| x 3,6 x SPD x vitMult()), en vol round(volH(fallVel) x 3,6 x SPD), 0 dans l\'explosion ; -1 = illisible ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, puis le texte du HUD qui restait a 0), distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
   return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};
 }
 
@@ -783,7 +835,7 @@ async function sonde(plan){
 }
 
 (async function(){
-  const plan=await (await fetch('/__plan')).json();if(!plan||!plan.voitures||!plan.voitures.length)throw new Error('plan illisible (il faut plan.voitures)');
+  const plan=await (await fetch('/__plan')).json();if(!plan||!plan.voitures||!plan.voitures.length)throw new Error('plan illisible (il faut plan.voitures)');SONDE=plan.sonde||null;
   if(Q.get('sonde')){const i=await sonde(plan);dit('fini','sonde : '+JSON.stringify(i).slice(0,300));E.fini=true;return;}
   /* ?diag=a,b : l'etat du rendu du jeu (brume, exposition, passes) image par image de a a b, dans le journal (chercher une panne d'image) */
   /* L'ESSAI DE L'ETALONNAGE COMMUN (tourner.js --essai-etalonnage) : des pavés de couleurs connues (16 x 16 px en 4K) passent par l'accumulateur
@@ -859,6 +911,7 @@ async function sonde(plan){
      d'affilee (plan.traversees.max, 2 par defaut) = le plan est SIGNALE EN ECHEC (controle.json, journal) ; le film se fait quand meme. */
   const TRAV=traversees(plan,RECS,CAM,RH9);
   journal(TRAV.echec?'TRAVERSEE : des caisses se traversent ('+TRAV.paires.filter(p=>p.echec).map(p=>p.paire+' '+p.max+' images d\'affilee de '+p.de_s+' a '+p.a_s+' s').join(' · ')+') : plan signale en ECHEC':'traversees : '+(TRAV.paires.length?TRAV.paires.length+' paire(s) en limite, aucune au-dela de '+TRAV.max+' images':'aucune caisse ne traverse une autre'));
+  {const H9=TRAV.paires.filter(p=>p.horsUtile);if(H9.length)journal('avertissement : traversee hors de la partie utile '+JSON.stringify(TRAV.utile)+' ('+H9.map(p=>p.paire+' '+p.horsUtile.max+' images, film '+p.horsUtile.de+'-'+p.horsUtile.a).join(' · ')+') : pas un echec');}
   await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({traversees:TRAV,regimes:RECS.map(r=>({rejeu:r.rejeu,regime:r.regime,ecritures:r.ecritures})),
     regle_regime:RECS.some(r=>r.regime==='allege')?'exception ecrite (session chef, verdict meute v1) : une epreuve a palier impose tourne dans le regime que le jeu impose a l\'epreuve (allege), puisque c\'est le vrai jeu ; tout le reste en regime max':'regime max'})});
   if(Q.get('camSeule')){dit('fini','camera seule : camera.json ecrit ('+CAM.cam.length+' images)'+(TRAV.echec?' · TRAVERSEE':''));E.fini=true;return;}

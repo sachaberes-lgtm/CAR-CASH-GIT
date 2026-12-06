@@ -1,8 +1,8 @@
 {
  "nom": "essai-meute-niveaux-v2",
- "note": "Essai v2 de la meute (verdict meute v1) sur la meute de niveaux du casting : 7 cerveaux differents (tous en LA HONTE), graine 6001147, regime max, nuages de nuit. Avant 6,8 s de course les 7 roulent sur la meme ligne et se traversent (controle : 80 a 187 images) : le film part de 6,8 s, juste apres le decollage. Ralenti x0,47 de 6,8 a 9,0 s, drone large qui monte ; gel a 9,0 s = l'instant le plus ouvert (16,9 m au moins entre deux caisses, 239 m d'un bout a l'autre ; avant 8,9 s deux caisses restent a 2-6 m), orbite de 230 m pendant 3 s ; reprise x0,48 jusqu'a 10,2 s, drone lointain qui redescend (atterrissages). Traînees courtes, effets du jeu rendus, controle des traversees, etalonnage commun.",
+ "note": "Essai v2 de la meute (verdict meute v1) sur la meute de niveaux du casting : 7 cerveaux differents (tous en LA HONTE), graine 6001147, regime max, nuages de nuit. Avant 6,8 s de course les 7 roulent sur la meme ligne et se traversent (controle : 80 a 187 images) : le film part de 7,92 s (rendu v2 du 6/12 5 h 10 : champion-ryzen / fleche-tenue se traversent de 7,74 a 7,87 s, 17 images au ralenti). Ralenti x0,23 a x0,27 de 7,92 a 9,0 s, drone large qui monte ; gel a 9,0 s = l'instant le plus ouvert (16,9 m au moins entre deux caisses, 239 m d'un bout a l'autre ; avant 8,9 s deux caisses restent a 2-6 m), orbite de 115 m pendant 3 s (230 m : 16 px illisibles ; 150 m : 23 px ; au gel six caisses tiennent dans 80 m du centre, g215 est 196 m devant : hors du gel) ; reprise x0,19 jusqu'a 9,38 s (controle camera seule du 6/12 6 h 22 : fleche-tenue / champion-ryzen se traversent de 9,42 a 9,48 s de course), drone lointain qui redescend. Traînees courtes, effets du jeu rendus, controle des traversees, etalonnage commun.",
  "ips": 60,
- "duree": 10,
+ "duree": 9.5,
  "sortie": {
   "largeur": 1920,
   "hauteur": 1080,
@@ -72,23 +72,23 @@
  "temps": [
   {
    "a": 0,
-   "course": 6.8
+   "course": 7.92
   },
   {
    "a": 3,
-   "course": 8.2
+   "course": 8.6
   },
   {
    "a": 4.5,
-   "course": 9.0
+   "course": 9
   },
   {
    "a": 7.5,
    "gel": true
   },
   {
-   "a": 10,
-   "course": 10.2
+   "a": 9.5,
+   "course": 9.38
   }
  ],
  "plans": [
@@ -98,52 +98,52 @@
    "camera": "drone",
    "cible": "groupe",
    "hauteur": [
-    20,
-    120
+    12,
+    55
    ],
    "recul": [
-    30,
-    -40
+    25,
+    -10
    ],
    "cote": [
-    30,
-    70
+    25,
+    50
    ],
    "vise": 0,
-   "fov": 62
+   "fov": 60
   },
   {
    "de": 4.5,
    "a": 7.5,
    "camera": "orbite",
    "cible": "groupe",
-   "rayon": 230,
-   "hauteur": 70,
+   "rayon": 115,
+   "hauteur": 38,
    "angle": [
     200,
     380
    ],
-   "fov": 58
+   "fov": 62
   },
   {
    "de": 7.5,
-   "a": 10,
+   "a": 9.5,
    "camera": "drone",
    "cible": "groupe",
    "hauteur": [
-    110,
-    45
+    60,
+    25
    ],
    "recul": [
-    -60,
-    40
+    -40,
+    30
    ],
    "cote": [
-    90,
-    50
+    60,
+    35
    ],
    "vise": 10,
-   "fov": 62
+   "fov": 58
   }
  ],
  "ombres": {
