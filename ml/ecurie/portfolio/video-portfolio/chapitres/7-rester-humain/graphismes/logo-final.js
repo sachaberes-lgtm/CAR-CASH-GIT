@@ -127,7 +127,15 @@ function dessiner(ctx,o){
   return boite;
 }
 
-const API={dessiner:dessiner,masque:masque};
+/* LE CARTON DE FIN : l'emplacement du nom du collectif (Sacha le donne au réveil ; aucun nom n'est inventé ici). Sans nom : le crochet.
+   Le nom passe en capitales, comme le reste du carton. LARGEUR_MAX : la signature doit tenir dans le cadre avec ses marges (1 760 px sur
+   1 920, à 42 px, la taille de la charte) ; la page de composition la mesure et refuse le film si elle déborde. */
+const LARGEUR_MAX=1760;
+function signature(nom){nom=String(nom||'').trim();return 'CASH CAR · '+(nom?nom.toUpperCase():'[NOM DU COLLECTIF]');}
+function largeurSignature(ctx,texte,taille){ctx.save();ctx.font=taille+'px '+POLICE;const esp=Math.round(taille*0.32);
+  if('letterSpacing' in ctx)ctx.letterSpacing=esp+'px';const l=ctx.measureText(texte).width+('letterSpacing' in ctx?0:texte.length*esp);ctx.restore();return Math.round(l);}
+
+const API={dessiner:dessiner,masque:masque,signature:signature,largeurSignature:largeurSignature,LARGEUR_MAX:LARGEUR_MAX};
 racine.CH7=racine.CH7||{};racine.CH7.logo=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

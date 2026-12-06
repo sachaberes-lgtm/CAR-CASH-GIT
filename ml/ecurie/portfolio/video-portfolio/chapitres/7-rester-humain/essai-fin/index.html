@@ -23,6 +23,7 @@ canvas{display:block;width:960px;height:540px}
    Les temps sont ceux du chapitre (DECOUPAGE.md) : ACCORD = 2 570 (le logo), SIGN = 2 692 (la signature), pose longue 2 237 → 2 481.
    Paramètres : ?film=<chemin sous /labo/>&dossier=<dossier du tournage sous /labo/>&de=<image du chapitre de la 1re image>&nom=<sortie.mp4>
    [&n=<images>] [&rien=1 : le film seul, sans habillage, pour comparer]
+   [&collectif=<nom> : le nom du collectif sur le carton de fin (sinon « [NOM DU COLLECTIF] »)]
    [&pose=0 : sans la pose longue dessinée (elle est dans le film : poseLongue 3D du studio)] [&vitesse=v : têtes à vitesse constante] */
 (async function(){
 'use strict';
@@ -130,10 +131,13 @@ try{
       const op=fc>=NOIR?1-lin(fc,2966,2994):1;
       CH7.logo.dessiner(g,{cx:LOGO.cx,cy:LOGO.cy,bloc:LOGO.bloc,t:fc-LOGO.t0,tFin:LOGO.tFin-LOGO.t0,
         apparition:(i,j)=>{const b=IDX[i+','+j];return b?(fc-b.ta)/6:0;},
-        signature:'CASH CAR · [NOM DU COLLECTIF]',tSignature:fc-SIGN,opacite:op,tailleSignature:42});
+        signature:SIGNATURE,tSignature:fc-SIGN,opacite:op,tailleSignature:42});
     }
   }
 
+  /* le carton de fin : ?collectif=<nom> (donné par Sacha) ; sans lui, le crochet. La largeur est mesurée : un nom trop long refuse le film. */
+  const SIGNATURE=CH7.logo.signature(q.get('collectif')),LSIG=CH7.logo.largeurSignature(g,SIGNATURE,42);
+  if(LSIG>CH7.logo.LARGEUR_MAX)throw new Error('signature trop large : '+LSIG+' px (max '+CH7.logo.LARGEUR_MAX+') : « '+SIGNATURE+' »');
   const enc=await EncodeurCommun.ouvrir({nom:q.get('nom')||'ch7-essai-fin.mp4',images:N});
   const t0=performance.now();
   for(let k=0;k<N;k++){
@@ -144,7 +148,7 @@ try{
     if(k%30===0)etat('image '+k+' / '+N+' ('+((performance.now()-t0)/1000).toFixed(0)+' s)');
   }
   const bilan=await enc.fermer();
-  window.__resultat={bilan,courses:C.length,teteFin:TH[N-1],doublons:TR.doublons.length,graine:TR.graine,route:TR.route,de:DE,images:N};
+  window.__resultat={bilan,courses:C.length,teteFin:TH[N-1],signature:SIGNATURE,signatureLargeur:LSIG,doublons:TR.doublons.length,graine:TR.graine,route:TR.route,de:DE,images:N};
   etat((bilan&&bilan.ok?'FINI ':'ECHEC ')+JSON.stringify({ok:bilan&&bilan.ok,images:N,courses:C.length}));
 }catch(e){window.__resultat={erreur:String(e&&e.stack||e)};etat('ECHEC '+(e&&e.message||e));}
 })();
