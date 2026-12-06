@@ -211,12 +211,12 @@
    "a": 6.183334,
    "camera": "poursuite",
    "cible": "m6-g6000740",
-   "recul": 12,
-   "hauteur": 8,
+   "recul": 10,
+   "hauteur": 11,
    "vise": 16,
-   "fov": 55,
-   "note": "T3 v2 (verdict 4) : poursuite de m6, qui reste nette (la caméra va avec elle) ; remplace le fixe à côté de l'objet rouge ; v2b : m3 roule 9 m derrière m6, là où était la caméra (4 m à la coupe) : caméra 8 m plus haut et 5 m de côté",
-   "cote": 5
+   "fov": 50,
+   "note": "T3 v2 (verdict 4) : poursuite de m6, qui reste nette (la caméra va avec elle) ; remplace le fixe à côté de l'objet rouge ; v2b : m3 roule 9 m derrière m6, là où était la caméra (4 m à la coupe) : caméra 8 m plus haut et 5 m de côté ; v2c (calcul hors banc sur les poses du film v1, 9,40 → 11,1 s) : 12/8/+5 laissait m3 à 5,9 m ; recul 10, hauteur 11, côté −8 : aucune autre voiture à moins de 11,4 m, m6 à 17 m, fov 50",
+   "cote": -8
   },
   {
    "de": 6.183334,

@@ -1,0 +1,17 @@
+{
+ "note": "Son de l'essai v2 (6/12) : les sons du jeu seuls, pas de musique. Images de l'essai (= image du film ch1-t moins 40). T1 : la conduite de m6 (conduite.html, le code du jeu) s'éteint pendant que le temps ralentit ; T2 (temps arrêté, 83-248) : le souffle grave tenu, puis le souffle qui monte, arrêt net à la reprise ; T3 : le mur d'air qui éclate et la conduite qui revient ; L : les atterrissages de la meute (sons.json du studio) ; 0,5 s de silence avant le flash (381-411) ; le logo claque au flash (411).",
+ "images": 538,
+ "graine": 1,
+ "studio": [ { "plan": "../../ch1/films/ch1-t", "image": -40, "distanceRef": 15 } ],
+ "pistes": [
+  { "fichier": "ch1/son/conduite-t-m6.wav", "image": 0, "de": 40, "a": 123, "fonduSortie": 55 },
+  { "fichier": "ch1/son/conduite-t-m6.wav", "image": 248, "de": 288, "a": 454, "fonduEntree": 3 },
+  { "fichier": "charte-son/sons/banque/fab.souffleTenu__v0_b0.wav", "image": 60, "de": 0, "a": 188, "db": -8, "fonduEntree": 25, "fonduSortie": 2 }
+ ],
+ "sons": [
+  { "son": "fab.souffleMonte", "image": 104, "db": -2 },
+  { "son": "jeu.palierVitesse", "image": 248, "db": -3 },
+  { "son": "depart.logo", "image": 411 }
+ ],
+ "silences": [ { "impact": 411, "duree": 30, "db": -40, "rampe": 4, "quoi": "flash et logo" } ]
+}
