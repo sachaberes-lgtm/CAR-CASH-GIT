@@ -33,7 +33,7 @@ label{color:var(--doux)}
 <body>
 <main>
 <h1>CH. 5 · LES GALÈRES · ANIMATIQUE</h1>
-<p class="sous">55 s, 3 300 images à 60 i/s, coupes sur les temps (128 BPM). Les plans marqués « À TOURNER » sont des esquisses ; les cartons, le clavier, les compteurs, le juge, le fantôme (hauteurs réelles) et la grille sont le graphisme du chapitre. Sans son.</p>
+<p class="sous">55 s, 3 300 images à 60 i/s, coupes sur les temps (128 BPM). Le jeu d'abord : chaque plan sera une vraie partie filmée par le studio. En attendant, de vraies captures du jeu tiennent leur place (marquées « À TOURNER ») ; par-dessus, les surimpressions du chapitre (bandeaux, textes, compteurs, touche FREIN, tampons BOT, hauteurs réelles du fantôme). Sans son.</p>
 <div class="ecran"><canvas id="c" width="1920" height="1080"></canvas></div>
 <div class="plans" id="plans"></div>
 <div class="barre">
@@ -51,6 +51,10 @@ label{color:var(--doux)}
 (function(){'use strict';
 const D=window.DECOUPAGE,ctx=document.getElementById('c').getContext('2d');
 if(window.FANTOME_DONNEES)window.DESSINS.poserFantome(window.FANTOME_DONNEES);
+/* les vraies captures du jeu qui tiennent la place des films (img/, hors git) */
+const IMGS={};const noms=window.DESSINS.VIGN.concat(['train-15000']);let reste=noms.length;
+const pret=new Promise(ok=>{for(const n of noms){const im=new Image();im.onload=im.onerror=()=>{if(--reste===0)ok();};im.src='img/'+n+'.jpg';IMGS[n]=im;}});
+window.DESSINS.poserImages(IMGS);
 let f=0,joue=false,t0=0,f0=0;
 const el=id=>document.getElementById(id);
 const couleurs={'ouverture':'#8a3bff','galère 1':'#9fe8ff','galère 2':'#ffd75e','galère 3':'#ff3ea5','cent morts':'#ff2b2b'};
@@ -70,7 +74,7 @@ document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();el('j
 window.planche=function(L){const o=document.createElement('canvas');o.width=1920;o.height=1080;const ox=o.getContext('2d');joue=false;
   ctx.fillStyle='#222';ctx.fillRect(0,0,1920,1080);L.forEach((g,i)=>{window.DESSINS.dessiner(ox,g);ctx.drawImage(o,(i%4)*480,Math.floor(i/4)*360,478,268);
   ctx.fillStyle='#fff';ctx.font='20px monospace';ctx.fillText(String(g),(i%4)*480+6,Math.floor(i/4)*360+292);});return 'ok';};
-document.fonts.load('32px "Press Start 2P"').then(()=>{rendre();requestAnimationFrame(boucle);},()=>{rendre();requestAnimationFrame(boucle);});
+Promise.all([document.fonts.load('32px "Press Start 2P"').catch(()=>{}),pret]).then(()=>{rendre();requestAnimationFrame(boucle);});
 })();
 </script>
 </body>

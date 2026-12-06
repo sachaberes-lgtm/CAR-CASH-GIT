@@ -7,9 +7,9 @@ Session `ch5`, branche `claude/video-ch5-galeres-03101b` (partie de `video-portf
 | étape | état |
 |---|---|
 | chiffres vérifiés dans les données | **fait** (tableau ci-dessous ; deux points à trancher par Sacha) |
-| découpage à l'image près | **fait** : `DECOUPAGE.md` (fabriqué par `faire-decoupage.js` depuis `decoupage.js`), 20 plans, 3 300 images, grille 128 BPM, **phase provisoire 0** |
-| graphismes : cartons, titre, clavier, compteurs, juge et loupe, fantôme, grille des cent morts | **esquisse animée** dans `animatique/dessins.js` (image par image, sans état : le même code servira au rendu) |
-| animatique | **faite, montrée à Sacha le 6/12** (page privée « Galères animatique ») ; en local : `sh faire-animatique.sh` → `$VIDEO_LABO/ch5/animatique/` (servir le dossier, ouvrir `index.html` ; `planche([images])` dans la console pour une mosaïque) |
+| découpage à l'image près | **refait « le jeu d'abord »** (consigne de Sacha, 6/12) : `DECOUPAGE.md` (fabriqué par `faire-decoupage.js` depuis `decoupage.js`), 17 plans, tous de vraies parties filmées, 3 300 images, grille 128 BPM, **phase provisoire 0** |
+| surimpressions : titre, bandeaux GALÈRE N, textes, compteur de vitesse, touche FREIN, rangées 4/16 · 12/16, tampons BOT, hauteurs du fantôme, compteur de morts | **esquissées** dans `animatique/dessins.js` (image par image, sans état : le même code servira au montage), posées sur de vraies captures du jeu |
+| animatique | **refaite le 6/12 sur de vraies captures du jeu** (chaque plan marqué « À TOURNER »), page privée « Galères animatique » republiée pour Sacha ; les captures (`animatique/img/`, hors git) viennent du labo ; en local : `sh faire-animatique.sh` → `$VIDEO_LABO/ch5/animatique/` (servir le dossier, ouvrir `index.html` ; `planche([images])` dans la console pour une mosaïque) |
 | tournage, montage, essai de 10 s, chapitre, planche contact | attend `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE`, le casting (mine, crashs) |
 
 ## Les chiffres affichés et leurs sources
@@ -26,7 +26,7 @@ Session `ch5`, branche `claude/video-ch5-galeres-03101b` (partie de `video-portf
 | LE JUGE RECONNAÎT TOUS LES BOTS | oui | `ml/ecurie/ECHELLE.md` § 3 : les 7 barreaux « trahi » à 120 s |
 | ET AUSSI LÉO | oui | `ml/ecurie/ECHELLE.md` § 3 : Léo 0,98 / 0,95, « trahi / trahi » (le juge dit « pas Sacha », pas « pas humain ») |
 | VOL MÉDIAN : 38 m · 5 m | oui | `node …/5-galeres/extraire-fantome.js` : Sacha 38 m sur 379 vols posés (19 parties de ses 5 fichiers), le bot témoin 5 m sur 492 ; mêmes valeurs dans `ECHELLE.md` (38 m, 5 m) |
-| le vol de Sacha à 75 m, 3 figures / le vol du bot à 5 m | oui | `donnees/fantome.json` : Sacha, `cashcar-parties-2026-11-23-2020.json` partie 1, vol posé à 18,52 s ; témoin, graine 6000259, vol posé à 182,65 s |
+| P14 : Sacha décolle vers 8,8 s, 221 m, 3,2 km en l'air, se pose à 13,25 s ; +2,3 KM | oui | `donnees/fantome.json` : Sacha, `ml/bot/etalon/cashcar-parties-2026-11-23-1950.json`, partie du 23/11 à 19:44:25 (nuages), vol posé à 13,25 s (221 m, 4,68 s) ; relevés en l'air (h > 5 m) de 8,77 à 13,23 s, s 403 → 3 641 m. Témoin : `…/handicap-essai/parties/temoin/6000740.json.gz`, mêmes secondes (t0 = 6,57) : saut de 54 m à 9 s, puis h = 0 de 1 800 à 4 200 m ; fin de fenêtre : Sacha à 3 906 m, le bot à 1 571 m → +2,3 km |
 | 100 MORTS | à faire vrai | 100 crashs réels demandés au casting |
 
 ### À trancher par Sacha
@@ -36,18 +36,23 @@ Session `ch5`, branche `claude/video-ch5-galeres-03101b` (partie de `video-portf
    je mets « OCT. 2026 » en petit sur la meute (ou rien, si Sacha préfère).
 2. **« LE FREIN N'EXISTAIT PAS »** : la touche existait (le bot a les touches d'un joueur) ; c'est son **cerveau** qui ne demandait jamais le frein (`ml/evolution/modele.js` l. 47 :
    « ni saut, ni figure, ni raccourci cherché, ni drift, ni frein »). Le clavier pixel le montre bien (touche présente, grise). Je garde le texte du script ; une variante plus exacte : « IL NE FREINAIT JAMAIS ».
-3. **Le fantôme de Sacha ne peut pas être un rejeu.** Les parties des joueurs (`ml/bot/etalon/`, format `cashcar-jeurec-1`) sont des **relevés à 10 par seconde** (position par
-   rapport à la route, hauteur, vitesse, pouce), **sans graine ni touches** (`code/moteur/enregistreur-jeu.js`) : le jeu ne peut pas les rejouer. Et une graine ne partage que sa
-   première route entre deux voitures (constat du casting). Ce que je fais : le fantôme en **traînées de lumière, vue de côté, avec les vraies hauteurs** de Sacha et du bot. Pour un
-   fantôme 3D sur la même route, il faudrait que le jeu enregistre la graine et chaque touche d'une partie de joueur (un changement dans `code/`, donc sa décision), puis qu'il rejoue
-   quelques parties. Nouvelles parties avec l'enregistreur actuel : même limite. Même chose pour la vignette de Léo (P16).
+3. **Le fantôme de Sacha (et Léo) ne peut pas être un rejeu.** Les parties des joueurs (`ml/bot/etalon/`, format `cashcar-jeurec-1`) sont des
+   **relevés à 10 par seconde** (abscisse, écart, hauteur, vitesse, pouce), **sans graine ni touches**, et d'autres versions du jeu (casting) :
+   le jeu ne peut pas les rejouer. Choix retenu (voie (b) du casting) : un **fantôme TRANSPOSÉ** — sa vraie abscisse, son vrai écart et sa vraie
+   hauteur posés sur la route 0 de la graine 6000740 (nuages, la même map que sa partie), à côté du bot témoin rejoué sur cette graine, aux mêmes
+   secondes de course. C'est à dire à l'écran (proposé : « SA VRAIE COURSE, POSÉE SUR LA MÊME ROUTE », en petit). Le studio ne filme que des
+   rejeux : la voiture fantôme est à fabriquer (demande posée au studio).
 
 ## Ce qui a changé par rapport au script
 
-- **Les cent morts** (idée forte du script, sans place dans le tableau) ferment le chapitre : 10 s, de 3:10 à 3:20. Une fin qui monte, et qui prépare le chapitre 6 (l'expert qui ne meurt presque plus).
+- **Le jeu d'abord** (Sacha, 6/12 : « il faut qu'on montre le jeu, des visuels », « pas trop de générations 3D ») : tous les plans sont de vraies parties
+  filmées ; le clavier pixel devient une touche FREIN en coin qui s'allume, le juge devient un tampon BOT qui s'abat sur la course.
+- **Les cent morts** (idée forte du script, sans place dans le tableau) ferment le chapitre : 10 s, de 3:10 à 3:20. Les 4 premiers crashs en plein écran,
+  un par temps, puis la caméra recule sur 4 × 4 et 10 × 10. Une fin qui monte, et qui prépare le chapitre 6 (l'expert qui ne meurt presque plus).
 - **Le fantôme de Sacha** est dans la galère 3, juste après « ET AUSSI LÉO » : il dit pourquoi le juge les reconnaît.
-- Les trois galères sont donc plus courtes que dans le script (13,1 s, 15 s et 15,9 s au lieu de 18, 20 et 17 s).
-- Décision de Sacha du 6/12 (« de l'art et de la beauté ») : les crashs seront filmés comme au cinéma (ralenti d'un temps avant l'impact, silence), les schémas restent pixel et soignés.
+- **La mine** se tourne en course naturelle (voie recommandée par le studio) : le casting a trouvé `machine` qui meurt de lui-même au palier 30 dans
+  le S d'une grotte (6000925 route 8, 6000037 route 9) et joue `frein-60` sur les mêmes graines ; à défaut, l'épreuve 7 000 645 avec ses `ecritures`.
+- Décision de Sacha du 6/12 (« de l'art et de la beauté ») : les crashs seront filmés comme au cinéma (ralenti d'un temps avant l'impact, silence).
 
 ## La galère 1 se tourne hors du vrai jeu
 
@@ -64,11 +69,11 @@ fond #0a0818 ; marge du texte 96 px, positions sur une grille de 8 px.
 
 ## Demandes posées
 
-`$VIDEO_LABO/demandes/ch5-pour-casting.md` (la mine : graines i = 0, 1, 3, 7, 10, 13, 14, 15 où sans frein meurt et avec frein passe, i = 15 préférée ; cent crashs ; vignettes
-du juge), `ch5-pour-studio.md` (la mine en épreuve à palier imposé, cent petits films, train.html), `ch5-pour-charte-son.md` (carte des temps, cartons, sons).
+`$VIDEO_LABO/demandes/ch5-pour-casting.md` (la mine ; cent crashs ; vignettes du juge ; la course de Léo et le témoin sur 6000740), `ch5-pour-studio.md` (la mine, cent petits films, train.html, les fantômes transposés), `ch5-pour-charte-son.md` (carte des temps, cartons, sons).
 
 ## Journal
 
 | quand | quoi |
 |---|---|
 | 6/12 | Chiffres vérifiés, découpage, données du fantôme, demandes, animatique. |
+| 6/12 | « Le jeu d'abord » : découpage refait (17 plans), fantôme transposé sur 6000740 (alignement dans le temps, données vérifiées), animatique sur vraies captures, cent morts : 4 en plein écran puis 4 × 4 et 10 × 10 ; réponses du casting et du studio intégrées. |
