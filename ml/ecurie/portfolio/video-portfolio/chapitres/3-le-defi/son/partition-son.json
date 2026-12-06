@@ -1,0 +1,21 @@
+{
+  "aide": "Les SONS DU JEU du chapitre 3 (sans musique : la musique est au mixage de la chef). mixer.cjs de charte-son. Chaque plan du studio est posé à l'image du chapitre où tombe son image 0 (son élan coupé tombe avant 0, ignoré) ; la conduite (nitro, vent, roulement) de la voiture sujet de chaque plan vient de conduite.html (outils/sons-ch3.sh). Le creux avant B2 : une demi-mesure presque muette (T(23) → T(24)), l'expert arrive dans le silence.",
+  "images": 1800,
+  "graine": 3,
+  "musique": [],
+  "studio": [
+    {"plan": "ch3-a1a2-v4", "image": -45, "visiblesSeuls": true},
+    {"plan": "ch3-b1-v2", "image": 570, "visiblesSeuls": true},
+    {"plan": "ch3-b2-expert", "image": 1009},
+    {"plan": "ch3-c1-vol", "image": 1184},
+    {"plan": "ch3-c2c3-v2", "image": 1360, "visiblesSeuls": true}
+  ],
+  "pistes": [
+    {"fichier": "ch3/sons/conduite/ch3-a1a2-v4-v0.wav", "image": 0, "de": 45, "a": 659},
+    {"fichier": "ch3/sons/conduite/ch3-b1-v2-v0.wav", "image": 614, "de": 44, "a": 484},
+    {"fichier": "ch3/sons/conduite/ch3-b2-expert-v0.wav", "image": 1054, "de": 45, "a": 220},
+    {"fichier": "ch3/sons/conduite/ch3-c1-vol-v0.wav", "image": 1229, "de": 45, "a": 221},
+    {"fichier": "ch3/sons/conduite/ch3-c2c3-v2-v0.wav", "image": 1405, "de": 45, "a": 440, "fonduSortie": 120}
+  ],
+  "silences": [{"impact": 1054, "duree": 44, "quoi": "l'expert (B2)"}]
+}
