@@ -1,34 +1,14 @@
 {
  "chapitre": 1,
- "note": "Essai de 10 s demande par la session chef : M1 + M3 + T1 + T2 + T3 (images 548-713 puis 879-1292 du chapitre).",
+ "note": "Essai demandé par la session chef. v2 (6/12 4 h 50) : T1 + T2 + T3 + L + place du logo (images 962-1499 du chapitre, 538 images, 8,97 s). M1 et M3 retirés : avant le plongeon (avant ~8,5 s de course) les 8 bots de la meute du studio partent du même point avec la même caisse et se traversent (outils/traversees.js) : interdit par le verdict meute v1. Ils attendent la meute de niveaux différents du casting, en régime max.",
  "ips": 60,
- "total": 580,
+ "total": 538,
  "plans": [
-  {
-   "id": "M1",
-   "nom": "le drone plonge",
-   "de": 0,
-   "a": 166,
-   "source": {
-    "film": "ch1/films/ch1-m1/ch1-m1.mp4",
-    "image": 40
-   }
-  },
-  {
-   "id": "M3",
-   "nom": "le plongeon",
-   "de": 166,
-   "a": 249,
-   "source": {
-    "film": "ch1/films/ch1-m3/ch1-m3.mp4",
-    "image": 40
-   }
-  },
   {
    "id": "T1",
    "nom": "le temps ralentit",
-   "de": 249,
-   "a": 332,
+   "de": 0,
+   "a": 83,
    "source": {
     "film": "ch1/films/ch1-t/ch1-t.mp4",
     "image": 40
@@ -37,8 +17,8 @@
   {
    "id": "T2",
    "nom": "le temps arrete",
-   "de": 332,
-   "a": 497,
+   "de": 83,
+   "a": 248,
    "source": {
     "film": "ch1/films/ch1-t/ch1-t.mp4",
     "image": 123
@@ -47,11 +27,30 @@
   {
    "id": "T3",
    "nom": "tout repart",
-   "de": 497,
-   "a": 580,
+   "de": 248,
+   "a": 331,
    "source": {
     "film": "ch1/films/ch1-t/ch1-t.mp4",
     "image": 288
+   }
+  },
+  {
+   "id": "L",
+   "nom": "la meute se pose",
+   "de": 331,
+   "a": 414,
+   "source": {
+    "film": "ch1/films/ch1-t/ch1-t.mp4",
+    "image": 371
+   }
+  },
+  {
+   "id": "LOGO",
+   "nom": "flash blanc + logo CASH CAR (charte)",
+   "de": 414,
+   "a": 538,
+   "source": {
+    "film": null
    }
   }
  ],
