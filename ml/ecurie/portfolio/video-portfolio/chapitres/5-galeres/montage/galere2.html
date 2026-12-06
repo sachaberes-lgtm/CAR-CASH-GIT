@@ -37,6 +37,15 @@ try{
   /* garde : si le studio corrige sons.json à la source (son « aide » parle alors de SPD ou des km/h affichés), on ne remultiplie pas */
   const dejaJeu=[soA,soB].every(x=>/SPD|affich/i.test(String(x.aide||'')));
   const SPD=dejaJeu?1:0.48;
+  /* REPLI (6/12, 6 h 50) : le studio d06da295c lit elSpeed, qui vaut 0 sur toutes les images de nos films (compteur du jeu masqué au tournage ?).
+     Si les km/h d'un film sont tous ≤ 0, on les prend dans la TRAJECTOIRE enregistrée par le jeu (code/moteur/enregistreur-jeu.js:70 :
+     kmh = vA × SPD × 3,6, la formule même du compteur), relevée ~10 fois par seconde, interpolée au temps de course de chaque image (images.json). */
+  const gz=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('trajectoire introuvable : '+u);const t=/\.gz$/.test(u)?await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text():await r.text();const o=JSON.parse(t);return o.partie||o;}; /* .json (t, kmh extraits) ou .json.gz */
+  const parTrajectoire=async(so,im,url)=>{const v=so.voitures[0].images;if(!url||v.some(x=>x[3]>0))return 'film';
+    const T=await gz(url),E=T.ech,ci=T.cols.indexOf('kmh'),ti=T.cols.indexOf('t');
+    const a=t=>{let j=1;while(j<E.length-1&&E[j][ti]<t)j++;const p=E[j-1],q=E[j];const u=Math.max(0,Math.min(1,(t-p[ti])/((q[ti]-p[ti])||1)));return p[ci]+u*(q[ci]-p[ci]);};
+    v.forEach((x,k)=>{x[3]=x[0]===3?-1:Math.round(a(im.images[k].course));});return 'trajectoire '+url;};
+  const sourceKmh=[await parTrajectoire(soA,imA,Q.get('trajA')),await parTrajectoire(soB,imB,Q.get('trajB'))];
   /* le studio corrigé (fb81b419c) écrit −1 quand le compteur du jeu est illisible : on ne l'affiche jamais ; l'image reprend la dernière
      valeur lisible du même film (le compteur du jeu montrait encore celle-là), et le journal compte ces images */
   const illisibles=new Set();
@@ -48,7 +57,7 @@ try{
   const enc=await EncodeurCommun.ouvrir({nom:NOM,images:N});
   const hab=document.createElement('canvas');hab.width=1920;hab.height=1080;const g=hab.getContext('2d');
   const premierFrein=window.__freinB.find(s=>s[1]===1);
-  const journal={de:DE,a:A_,images:N,facteurKmh:SPD,vitesseA_entreeS:vA,mortA_imageFilmA:mortA,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
+  const journal={de:DE,a:A_,images:N,facteurKmh:SPD,sourceKmh,mortA_imageFilmA:mortA,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
   /* la touche ↓, en blocs de la charte (pairs), en bas à droite : au-dessus du compteur (capitale 7 × 8 px sur la ligne 984) et de la ligne de comparaison (7 × 4 px), 24 px d'écart */
   const FLECHE=['..XX..','..XX..','..XX..','XXXXXX','.XXXX.','..XX..'];
   function touche(x,y,on,age){const p=10,cote=96;g.save();
@@ -61,7 +70,7 @@ try{
      sA = machine entre dans le S, sB = frein-60 entre dans le S, passeB = frein-60 a passé l'endroit où machine meurt */
   const S_A=+(Q.get('sA')||2696),S_B=+(Q.get('sB')||2710),PASSE_B=+(Q.get('passeB')||2790);
   /* la vitesse de machine à l'entrée du S, lue dans SON film (la valeur même de son compteur à cette image) */
-  const kA=imA.images.findIndex(x=>x.image>=S_A),vA=kA>=0?kmhK(soA.voitures[0].images,kA):null;
+  const kA=imA.images.findIndex(x=>x.image>=S_A),vA=kA>=0?kmhK(soA.voitures[0].images,kA):null;journal.vitesseA_entreeS={imageFilmA:kA,kmh:vA};
   const milliers=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   for(let f=f0;f<f1;f++){
     const b=(f-D.PHASE)/D.IT,enA=b<T_B,k=enA?f-D.img(T_A):f-D.img(T_B);
