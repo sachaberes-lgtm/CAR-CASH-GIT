@@ -6,7 +6,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 canvas{position:absolute;inset:0;margin:auto;max-width:100vw;max-height:100vh;aspect-ratio:16/9;width:100vw;height:auto}
 </style></head><body>
 <canvas id="c" width="1920" height="1080"></canvas>
-<script src="touches-7000129.js"></script>
+<script src="touches-partie1.js"></script>
+<script src="../../3-le-defi/echelle/echelle.js"></script>
 <script src="decoupage.js"></script>
 <script src="animatique.js"></script>
 <script>
@@ -16,6 +17,7 @@ canvas{position:absolute;inset:0;margin:auto;max-width:100vw;max-height:100vh;as
   const Q=new URLSearchParams(location.search),c=document.getElementById('c').getContext('2d');
   const police=new FontFace('PS2P','url("../../../../../../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2")');
   await police.load();document.fonts.add(police);
+  const police2=new FontFace('Press Start 2P','url("../../../../../../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2")');await police2.load();document.fonts.add(police2);
   const A=window.ANIMATIQUE;let f=+(Q.get('f')||0);
   if(Q.get('rendu')){
     const de=+(Q.get('de')||0),a=+(Q.get('a')||3000);

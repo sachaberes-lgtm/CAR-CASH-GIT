@@ -21,7 +21,8 @@ Un temps = 20,69 images. Hypothèse en attendant la carte des temps de `charte-s
 Deux courses dans la grotte au palier 30, la même graine, filmées par le studio, côte à côte. Au-dessus de chaque voiture, **ses touches en direct**
 (les cinq touches du jeu, ← → ↑ ↓ ESPACE, allumées les images exactes où le bot les tient : le journal `touches` du rejeu) : cyan pour la main
 humaine, or pour la main de robot. Animatique : graine 7000129 de l'étude, le même cerveau des deux côtés (main humaine : 12,1 s tenues ; main
-de robot : 111,2 s). Au tournage : à gauche le meilleur pilote à main humaine, à droite l'expert `d1760aa670de` (voir « À décider »).
+de robot : 111,2 s ; en attendant la fin de cette course, l'animatique prend la main de robot de la graine 11300301, 49,7 s). La mort à
+gauche tombe à l'image 1 086, calculée sur la vraie course (`animatique.js`, `F_MORT`). Au tournage : à gauche le meilleur pilote à main humaine, à droite l'expert `d1760aa670de` (voir « À décider »).
 
 | images | durée | image | texte (surimpression) | son |
 |---|---|---|---|---|
@@ -30,14 +31,14 @@ de robot : 111,2 s). Au tournage : à gauche le meilleur pilote à main humaine,
 | 70–129 | 60 | L'image s'ouvre en deux (12 images, accélération puis amorti) : à gauche la course à main humaine, à droite la main de robot, même cadrage. Les deux claviers apparaissent au-dessus des voitures. | `MAIN HUMAINE` · `MAIN DE ROBOT` (en haut de chaque moitié) | moteurs des deux voitures |
 | 130–369 | 240 | **Ralenti × 0,25** : une seconde de course en quatre. Les touches de gauche changent au plus 10 fois par seconde de jeu, celles de droite 20 fois : on voit le clavier de droite crépiter deux fois plus. | sous chaque titre : `10 DÉCISIONS / s`, `20 DÉCISIONS / s` | un tic-tac par décision, à gauche et à droite |
 | 370–489 | 120 | Rampe × 0,25 → × 1. | — | les tic-tac qui s'accélèrent |
-| 490–≈1 175 | ≈685 | Temps réel. En bas de chaque moitié, le **chrono dans la grotte**. | `0:00.0` qui défile, de chaque côté | moteurs, nitro |
-| ≈1 175 | — | **La main humaine meurt** (la vraie mort de la course, contre la roche) : sa moitié se fige deux images après le choc, vire au gris, son chrono passe au rouge et s'arrête. | `12,1 s` | le choc, puis le moteur de gauche coupé |
-| ≈1 175–1 259 | ≈85 | La main de robot continue seule ; sa moitié s'élargit jusqu'à tout l'écran (40 images). | — | un seul moteur |
+| 490–1 085 | 596 | Temps réel. En bas de chaque moitié, le **chrono dans la grotte**. | `0:00.0` qui défile, de chaque côté | moteurs, nitro |
+| 1 086 | — | **La main humaine meurt** (la vraie mort de la course, contre la roche) : sa moitié se fige deux images après le choc, vire au gris, son chrono passe au rouge et s'arrête. | `12,1 s` | le choc, puis le moteur de gauche coupé |
+| 1 086–1 259 | 174 | La main de robot continue seule ; 45 images après la mort, sa moitié s'élargit jusqu'à tout l'écran (1 131–1 170). | — | un seul moteur |
 | 1 260–1 409 | 150 | Plein écran sur la course à main de robot, qui tient. Les deux lignes s'écrivent en bas, légères, posées sur le jeu. | `EN MOYENNE AU PALIER 30 : 30 s → 2 min 24` puis `291 h DE CALCUL` | montée de tension |
 | 1 410–1 439 | 30 | **Demi-seconde de silence** ; la caméra plonge vers l'avant (zoom de la poursuite). | — | silence |
 
 Le ralenti × 0,25 demande au studio des images intermédiaires (pas d'image répétée : règle du contrôle qualité). S'il ne sait pas : pas de
-ralenti, la partie se joue en temps réel dès 130 et la course commence plus tôt (la mort reste vers 1 175).
+ralenti, la partie se joue en temps réel dès 130 et la course commence plus tôt (la mort reste vers 1 086).
 
 ## Partie 2 — L'expert (images 1 440 à 2 519, 3:44–4:02)
 
@@ -66,7 +67,10 @@ de course, FIGURES, RACCOURCIS : les valeurs du rejeu à l'instant montré).
 | 40–52 | 2268–2515 | 248 | **Le crash contre la tour, au ralenti** × 0,1 puis le temps arrêté : la caméra tourne de 90° autour du choc figé (débris, traînées, étincelles). Le chrono s'arrête. | orbite autour du choc |
 | — | 2516–2519 | 4 | Blanc. | — |
 
-Textes de la fin du crash, posés sur le temps arrêté : `11 min 40` (≈ 2 370) puis `33 FIGURES · 18 RACCOURCIS` (≈ 2 410).
+Textes de la fin du crash, posés sur le temps arrêté (≈ 2 370 puis ≈ 2 410) : **le chrono, les figures et les raccourcis de la course
+filmée**, lus dans son rejeu. `11 min 40 · 33 FIGURES · 18 RACCOURCIS` seulement si c'est la course du champion `d1760aa670de` (graine
+6000481) ; cette nuit c'est le secours de `ch1` (le pilote de départ de la pépinière à main de robot) : ses propres chiffres, et rien à l'écran
+ne l'appelle « l'expert » (on écrit MAIN DE ROBOT, PALIER 30).
 
 ## Partie 3 — L'échelle, sur le jeu (images 2 520 à 2 999, 4:02–4:10)
 
@@ -90,3 +94,15 @@ Textes de la fin du crash, posés sur le temps arrêté : `11 min 40` (≈ 2 370
   humaine meurt vers 10-15 s et où l'expert tient longtemps ; à défaut, le même cerveau des deux côtés (l'expérience de l'étude, « seule la main
   change »), comme dans l'animatique. La ligne `EN MOYENNE … 30 s → 2 min 24` reste vraie dans les deux cas : ce sont les moyennes du meilleur
   à main humaine et de l'expert (PASSATION.md § 2).
+
+## Quel rejeu, quelle caméra (pour le studio)
+
+| images | rejeu | voitures à l'écran | caméras du studio |
+|---|---|---|---|
+| 10–1 439 | deux épreuves à palier imposé 30, grotte tenue, même graine, même cerveau : main humaine / main de robot (3,2) — graine 7000129 de l'étude ou celle que donne `ch1` (`demandes/ch6-pour-ch1.md`) | une par moitié (rendues séparément, côte à côte au montage) | poursuite basse identique des deux côtés ; ralenti × 0,25 avec images intermédiaires ; plongée vers l'avant (1 410–1 439) |
+| 1 440–2 018 | la course longue à main de robot du secours (`CASTING-expert-secours-PRET`) + 4 à 6 bots à main humaine du casting sur la même graine, **route 0** | l'expert de secours et la meute | poursuite basse, travelling latéral, orbite, drone qui plonge, caméra fixe au bord, contre-plongée, embarquée |
+| 2 019–2 515 | la même course à main de robot, seule (après la route 0), jusqu'à sa mort | une | poursuite haute, drone en plongée, poursuite basse × 0,25, ralenti × 0,1 puis **temps arrêté** avec orbite de 90° |
+| 2 520–2 999 | la meute à main humaine, route 0, même graine | la meute | drone qui s'élève lentement ; l'échelle de `ch3` en surimpression (60 %) |
+
+Part du jeu filmé : toutes les images sauf les 10 de la transition (la dernière image du chapitre 5) ; ce qui est dessiné par-dessus : le
+titre (1 s), l'échelle (5 s, en surimpression), les touches en direct, les textes et les compteurs.

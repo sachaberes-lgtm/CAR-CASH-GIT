@@ -2,15 +2,18 @@
 
 Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfolio`, fusionnée jusqu'à 08ae8f799). Labo : `$VIDEO_LABO/ch6/`.
 
-## Où on en est (6/12)
+## Où on en est (6/12, nuit)
 
-- Fait : lecture des sources, chiffres vérifiés (tableau ci-dessous), `DECOUPAGE.md` (3 000 images, grille provisoire hypervitesse 174 BPM),
-  deux courses sans écran pour les **vraies touches** des deux mains (même cerveau, même graine), extraites dans `animatique/touches-11300301.js`.
-- En cours : l'animatique (`animatique/index.html`, canvas 1920 × 1080 piloté par numéro d'image).
-- Attend : le génome `d1760aa670de` (par git, `donnees-xeon/`), `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE` + carte des temps, la scène
-  « l'expert contre la meute » de `casting`, `ECHELLE-PRETE` de `ch3`.
-- Décision de Sacha (6/12) : aucun plan réel ; « On leur vend de l'art et de la beauté. » Entre expliquer et éblouir, on éblouit.
-- 6/12 vers 2 h 45 : le disque du Mac s'est rempli (ENOSPC) ; libéré par Sacha (4,1 Go libres à la reprise).
+- **Version 2, le jeu d'abord** (Sacha : « il faut qu'on montre le jeu, des visuels ») : `DECOUPAGE.md` réécrit ; les mains dessinées et les
+  barres de vie sont retirées. Partie 1 = deux vraies courses dans la grotte au palier 30 (main humaine qui meurt à 12,1 s, main de robot qui
+  tient), touches en direct au-dessus des voitures ; partie 2 = l'expert filmé ; partie 3 = l'échelle de `ch3` en surimpression sur le jeu.
+- Animatique v2 : `animatique/index.html` (`?f=N`, `?jouer=1`), rendu par `animatique/rendre.js` (sous les deux verrous) vers
+  `$VIDEO_LABO/ch6/rendu/animatique-ch6.mp4` + `planche-ch6.png`. Touches : `animatique/extraire-touches.js` → `touches-partie1.js`.
+- Nuit du 6 au 7/12 : Sacha dort, la session chef valide (`$VIDEO_LABO/validation/`). Option prudente prise : l'expert filmé sera le secours de
+  `ch1` (pilote de départ de la pépinière à main de robot) ; à l'écran rien ne l'appelle « l'expert », et les chiffres de fin seront ceux de
+  sa course (pas 11 min 40 · 33 · 18, qui sont ceux du champion `d1760aa670de`).
+- Fusionnés : `video-portfolio` (73556a0f9), le casting (constats), l'échelle de `ch3` (`ECHELLE-PRETE`, dde96a539).
+- Attend : `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE` + carte des temps, `CASTING-expert-secours-PRET` (ch1), la meute du casting.
 
 ## Les chiffres à l'écran et leurs sources
 
@@ -25,7 +28,10 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
 | 33 FIGURES · 18 RACCOURCIS | oui (figures payées ; raccourci = 60 m gagnés au moins, `ml/bot/mesures.js`) | idem ; à recompter dans le rejeu |
 | MAIN HUMAINE : NIVEAUX 1 À 6 | oui : avec une main aux délais humains, des bots qui tiennent les paliers 1 à 6, rien de 7 à 30 | `ml/ecurie/PASSATION.md` § 2, l'échelle version 1 |
 
-## Les deux courses des touches (6/12, sans écran)
+## Les courses des touches (6/12, sans écran)
+
+- Graine 7000129 (partie 1, version 2) : main humaine 12,11 s tenues dans la grotte, morte « roche » (horloge à l'image 123 de la grotte, mort à 850 :
+  (850 − 123) / 60 = 12,12 s) ; main de robot 111,15 s d'après l'étude (`sorties/robot-3/7000129.json`), rejouée avec trace cette nuit.
 
 `node ml/ecurie/etude/trajectoire-dans-le-s/epreuve-trace.js --graine 11300301 --palier 30 --carte grotte --pilote ml/ecurie/etude/trajectoire-dans-le-s/pilotes/champion.js --tmax 360 --apres 300 --traceS 60000 --sortie … --trace …` (+ `--robot 3,2`).
 
