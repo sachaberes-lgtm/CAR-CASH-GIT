@@ -12,7 +12,9 @@
 const fs=require('fs'),path=require('path'),M=require('./moments');
 const A=process.argv.slice(2),opt=(n,d)=>{const i=A.indexOf('--'+n);return i>=0?A[i+1]:d;};
 const LABO=path.resolve(opt('labo','.')),G=+opt('graine'),NB=+opt('n',16),OBL=(opt('obliges','')||'').split(',').filter(Boolean);
-const lignes=fs.readFileSync(opt('lot'),'utf8').trim().split('\n').map(l=>JSON.parse(l)).filter(x=>x.graine===G&&x.exacte&&!x.erreur);
+/* --exclus a,b : des pilotes a ne pas prendre (les clones du temoin, qui roulent a moins de 2 m de lui : on ne verrait qu'une voiture) */
+const EXC=(opt('exclus','')||'').split(',').filter(Boolean);
+const lignes=fs.readFileSync(opt('lot'),'utf8').trim().split('\n').map(l=>JSON.parse(l)).filter(x=>x.graine===G&&x.exacte&&!x.erreur).filter(x=>!EXC.includes(x.id));
 const vu=new Set(),C=[];for(const x of lignes.reverse())if(!vu.has(x.id)){vu.add(x.id);C.push(x);}
 const P=C.map(x=>M.charger(path.join(LABO,x.trajectoire)));
 const evaluer=idx=>{const pistes=M.poser(idx.map(i=>P[i]),{route:0,noms:idx.map(i=>C[i].id)}),mo=M.chercher(pistes,{route:0}),n=M.noter(mo,pistes);
