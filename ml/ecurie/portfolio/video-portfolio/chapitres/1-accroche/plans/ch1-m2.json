@@ -1,0 +1,140 @@
+{
+ "nom": "ch1-m2",
+ "note": "Chapitre 1, plans M2 (714-796) et M2b (797-878), un seul film : la meute de niveaux (6001147, max), course 19,0 -> 21,75 s en temps réel. Les deux seuls vrais dépassements de la route 0 hors des fenêtres prises (moments.js) : main-lente sur meneur-g51 à 20,2 s, machine sur meneur-g51 à 21,6 s. La fenêtre 6,8-8,6 s de 6001147 est à ch1 (M1) : chef, 6/12.",
+ "duree": 3.416667,
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 8,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "meneur-g51-g6001147"
+  },
+  {
+   "rejeu": "main-lente-g6001147",
+   "teinte": {
+    "couleur": "#9d4dff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "machine-g6001147",
+   "teinte": {
+    "couleur": "#3dff9e",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "temoin-g6001147",
+   "teinte": {
+    "couleur": "#22e6ff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "fleche-tenue-g6001147",
+   "teinte": {
+    "couleur": "#ffd23f",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "champion-ryzen-g6001147",
+   "teinte": {
+    "couleur": "#ffa53d",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "g215-e8ad572c-g6001147",
+   "teinte": {
+    "couleur": "#ff4d6d",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "meneur-g51-g6001147",
+ "trainee": {
+  "duree": 0.4,
+  "longueur": 18,
+  "largeur": 0.2,
+  "eclat": 1.4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.0,
+  "noir": 0.0,
+  "saturation": 1.0,
+  "vignette": 0.0,
+  "grain": 0.0,
+  "pourquoi": "neutre : l'etalonnage commun (reglages/etalonnage.js) est pose une seule fois par l'encodeur commun ; pas de grain (reglages, piege 3)"
+ },
+ "temps": [
+  {
+   "a": 0,
+   "course": 18.333333
+  },
+  {
+   "a": 0.666667,
+   "course": 19.0
+  },
+  {
+   "a": 3.416667,
+   "course": 21.75
+  }
+ ],
+ "plans": [
+  {
+   "camera": "poursuite",
+   "cible": "meneur-g51-g6001147",
+   "recul": 7,
+   "hauteur": 0.6,
+   "vise": 8,
+   "fov": 55,
+   "de": 0,
+   "a": 0.666667,
+   "note": "elan (saute au montage)"
+  },
+  {
+   "camera": "poursuite",
+   "cible": "meneur-g51-g6001147",
+   "recul": 7,
+   "hauteur": 0.6,
+   "vise": 8,
+   "fov": 55,
+   "de": 0.666667,
+   "a": 2.05,
+   "note": "M2 : main-lente dépasse meneur-g51 à 20,2 s (9 m)"
+  },
+  {
+   "de": 2.05,
+   "a": 3.416667,
+   "camera": "travelling",
+   "cible": "meneur-g51-g6001147",
+   "cote": 17,
+   "hauteur": 1.1,
+   "avance": [
+    -6,
+    6
+   ],
+   "fov": 40,
+   "note": "M2b : machine dépasse meneur-g51 à 21,6 s (6 m), de profil"
+  }
+ ],
+ "elan": {
+  "images": 40,
+  "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
+ },
+ "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral"
+}

@@ -28,6 +28,18 @@ Session `ch1`, branche `claude/video-ch1-accroche-7186f8` (partie de `video-port
 - **Le jeu d'abord** (Sacha, 6/12) : tout le chapitre est du vrai jeu filmé, sauf le logo (83 images). Trait d'ouverture (93 images, la traînée
   de l'expert dans le jeu) + logo = 2,93 s. La mesure gagnée sur la v1 va à un plan de meute de plus (M2b, travelling latéral).
 
+## Les fenêtres de course prises par ch1 (à ne pas reprendre ailleurs ; ch3, noter)
+
+| graine | fenêtre (s de course) | plan | voitures |
+|---|---|---|---|
+| 6001147 (meute de niveaux, max) | **6,8 – 8,6** (accordée par le chef, 6/12) | M1 · le drone plonge | toutes sauf champion-ryzen |
+| 6001147 | 19,0 – 21,75 (proposée) | M2 + M2b · les deux dépassements sur meneur-g51 (20,2 et 21,6 s) | les 7 |
+| 6000740 (meute du studio, max) | 7,45 – 8,593 (proposée) | M3 · le plongeon | m1, m3–m8 |
+| 6000740 | 8,593 – 12,40 (accordée) | T1 · T2 (gel à 9,40) · T3 · L | m1–m8 |
+
+Pourquoi ces bornes : avant 6,8 s (6001147) et avant 7,45 s (6000740) les bots partent du même point avec la même caisse et se traversent
+(`outils/traversees.js`) ; après 10 s, la meute de niveaux est éparpillée (au plus 2 voitures à moins de 30 m) et ne décolle plus groupée.
+
 ## Les réglages utilisés
 
 En attendant `REGLAGES-PRETS` : 1920 × 1080, 60 i/s, zone sûre de 5 % (96 × 54 px), Press Start 2P, palette du jeu (`code/css/etalonnage.css` :
@@ -61,3 +73,4 @@ Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 | 6/12 04:40 | Défaut des premières images vides : 40 images d'élan devant chaque plan ; films de l'essai (m1, m3, t) relancés. Contrôle des secours s3 abandonné (sans écran ≠ rejeu, et course faible). |
 | 6/12 04:55 | Meute du studio empilée avant le plongeon (`outils/traversees.js`) : M1 et M3 attendent la meute de niveaux du casting ; L arrêté à 12,40 s ; essai v2 = T1 → L + logo. Règles du verdict meute v1 appliquées. |
 | 6/12 05:00 | Le vrai expert est arrivé : courses de secours arrêtées (chef). |
+| 6/12 05:50 | M1 v3b ACCORDÉ (6001147, 6,8 → 8,6 s). M2/M2b proposés à 19,0 – 21,75 s (6001147), M3 à 7,45 – 8,593 s (6000740, sans m2). Charte prête fusionnée. |
