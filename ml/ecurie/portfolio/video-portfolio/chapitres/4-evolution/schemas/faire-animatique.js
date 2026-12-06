@@ -8,9 +8,9 @@ const ICI=__dirname, RACINE=path.resolve(ICI,'../../../../../../..');
 const LABO=process.env.VIDEO_LABO;if(!LABO)throw new Error('VIDEO_LABO manquant');
 const police=fs.readFileSync(path.join(RACINE,'VERSION PRINCIPALE/assets/fonts/pressstart2p.woff2')).toString('base64');
 const donnees=fs.readFileSync(path.join(ICI,'donnees-anim.js'),'utf8'), code=fs.readFileSync(path.join(ICI,'ch4.js'),'utf8');
-const PLANS=[[0,'P0 titre'],[60,'P1 la voiture'],[150,'P2 vue éclatée'],[300,"P3 l'ADN"],[450,'P4 se placer'],[600,'P5 nitro'],[750,'P6 voler'],
-  [862,'P6b la mutation'],[900,'P7 la meute, drone'],[1200,'P8 au ras du sol'],[1500,'P9 le classement'],[1800,"P10 la boucle s'emballe"],
-  [2100,"P11 l'évolution en un plan"],[2400,'P12 la pose longue'],[3000,"P13 l'œuvre"]];
+const PLANS=[[0,'A1 entrée, titre'],[150,"A2 l'ADN"],[300,'A3 se placer'],[412,'A4 nitro'],[525,'A5 voler'],
+  [600,'B1 génération 1'],[900,'B2 au ras du sol'],[1200,'B3 sélection'],[1350,'C1 gén. 1'],[1575,'C2 gén. 10'],[1725,'C3 gén. 50'],
+  [1838,'C4 gén. 100'],[1913,'C5 gén. 215'],[2100,'D1 les cinq'],[2400,'D2 la montée'],[2550,'E1 la pose longue'],[3000,"E2 l'œuvre"]];
 const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chapitre 4 animatique</title>
 <style>

@@ -3,7 +3,7 @@
    toujours les memes pixels (aucun Math.random, aucune horloge) ; c'est ce qui permet de rendre image par image.
    Les nombres viennent tous de window.CH4 (donnees-anim.js, fait depuis la selection reelle). Les plans du studio (voiture, meute, route,
    pose longue) sont ici des MAQUETTES marquees comme telles : elles seront remplacees par les films du studio, et les schemas
-   (ADN, grille, compteur, textes) seront poses par-dessus. ?couches=1 : seulement les schemas, fond transparent. */
+   (ADN, mots, compteur, etiquettes) seront poses par-dessus. v2 (6/12 nuit) : le jeu d'abord ; la v1 (vue eclatee, grille 2D) est dans git. ?couches=1 : seulement les schemas, fond transparent. */
 (function(){
 'use strict';
 const W=1920,H=1080,IPS=60,MESURE=150,TEMPS=37.5;
@@ -81,149 +81,98 @@ function voiture(x,y,s,coul,o){
   X.restore();
   X.restore();sansLueur();PETIT=false;
 }
-/* les points d'ancrage des pieces a l'ecran (le studio donnera les vrais, image par image) */
-function ancres(x,y,s,ex){return{p:[x+(ex*130+52)*s,y+(ex*70+26)*s],n:[x+(ex*-150-101)*s,y+ex*10*s],v:[x+(-ex*20-60)*s,y+(-ex*95-16)*s]};}
-
-/* ===== P0 : LE TITRE ===== */
-function titre(f){
-  if(!COUCHES){X.fillStyle=C.noir;X.fillRect(0,0,W,H);}
-  const s='4 · L\'ÉVOLUTION';
-  const fin=59-f;let sy=1;if(f>=50)sy=lin(1,.04,doux(pas(50,58,f)));
-  X.save();X.translate(W/2,H/2);X.scale(f>=50?lin(1,1.4,pas(50,58,f)):1,sy);
-  texte(s,0,28,64,C.rose,f*1.1,fin+10,{centre:1,lueur:30,vite:1});
+/* ===== LES MAQUETTES DU JEU (a remplacer par les films du studio) : une route en perspective ===== */
+function routePersp(hz,larg,cx,f,vit){
+  if(COUCHES)return;
+  X.save();const g2=X.createLinearGradient(0,0,0,hz);g2.addColorStop(0,'#1d0f3d');g2.addColorStop(1,'#3a1650');X.fillStyle=g2;X.fillRect(-W,0,3*W,hz);
+  X.fillStyle='#120b24';X.beginPath();X.moveTo(cx-30,hz);X.lineTo(cx+30,hz);X.lineTo(cx+larg/2,H);X.lineTo(cx-larg/2,H);X.closePath();X.fill();
+  X.strokeStyle=C.cyan;X.lineWidth=3;lueur(C.cyan,16);X.beginPath();X.moveTo(cx-30,hz);X.lineTo(cx-larg/2,H);X.moveTo(cx+30,hz);X.lineTo(cx+larg/2,H);X.stroke();sansLueur();
+  X.strokeStyle='rgba(155,77,255,.4)';X.lineWidth=2;
+  for(let j=0;j<14;j++){const u=((j/14+f*(vit||.012))%1);const y=hz+Math.pow(u,2.2)*(H-hz);const w=lin(60,larg,Math.pow(u,2.2));X.beginPath();X.moveTo(cx-w/2,y);X.lineTo(cx+w/2,y);X.stroke();}
   X.restore();
-  if(f>=50){X.globalAlpha=pas(50,56,f)*(1-pas(56,59,f));X.fillStyle=C.blanc;X.fillRect(W/2-500,H/2-2,1000,4);X.globalAlpha=1;}
 }
 
-/* ===== P1 a P6 : LA VOITURE, LA VUE ECLATEE, L'ADN ===== */
-const NOMBRES=D.nombres, NR=Math.ceil(NOMBRES.length/2);
-const ECART=46, VIT=7.2;   /* px entre deux barreaux de l'helice, px par image de defilement */
-/* l'helice defile vers la droite ; le defilement est cale pour que la mutation passe au centre de l'ecran a l'image 862 */
-const RANG_MUT=Math.floor(D.mutation.index/2), DEF_MUT=RANG_MUT*ECART-W/2;
-function defil(f){return DEF_MUT+VIT*(862-Math.min(f,862));}
-function famAllumee(f){return f>=750?'v':f>=600?'n':f>=450?'p':null;}
-function adn(f,cx,cy,anc){
-  const forme=sortie(pas(300,372,f)), lit=famAllumee(f), d=defil(f);
-  const zoom=f>=862?lin(1,3.2,doux(pas(862,888,f))):1;
-  const zx=W/2, zy=cy;
-  X.save();X.translate(zx,zy);X.scale(zoom,zoom);X.translate(-zx,-zy);
-  const r0=Math.max(0,Math.floor((d-80)/ECART)), r1=Math.min(NR-1,Math.ceil((d+W+80)/ECART));
-  const pts=[];
-  for(let r=r0;r<=r1;r++){
-    const x=r*ECART-d, ph=r*.42+f*.035;
-    for(let k=0;k<2;k++){
-      const i=r*2+k;if(i>=NOMBRES.length)continue;
-      const ang=ph+k*Math.PI, prof=(Math.cos(ang)+1)/2, yy=cy+Math.sin(ang)*118;
-      /* l'arrivee : chaque nombre part d'un point disperse */
-      const h1=hasard(i*7+3);const sx=h1()*W, sy=h1()*H;
-      const px=lin(sx,x,forme), py=lin(sy,yy,forme);
-      pts.push({i,r,k,x:px,y:py,prof});
-    }
-  }
-  /* les barreaux */
-  X.lineWidth=1.5;
-  for(const p of pts)if(p.k===0){const q=pts.find(o=>o.r===p.r&&o.k===1);if(!q)continue;
-    X.strokeStyle='rgba(244,240,255,'+(.08+.10*forme)+')';X.beginPath();X.moveTo(p.x,p.y);X.lineTo(q.x,q.y);X.stroke();}
-  /* les nombres, du fond vers l'avant */
+/* ===== A1 : L'ENTREE (raccord avec la ligne rose du chapitre 3) + LE TITRE ===== */
+function entreeA1(f){
+  if(!COUCHES){X.fillStyle=C.noir;X.fillRect(0,0,W,H);
+    /* le bord neon de la route, a l'horizontale au milieu de l'ecran : la ligne ou finit le chapitre 3 */
+    X.save();lueur('#ff3ec8',26);X.fillStyle='#ff3ec8';X.fillRect(0,537,W,6);X.fillStyle='#fff';X.fillRect(0,539,W,2);X.restore();sansLueur();
+    X.fillStyle='rgba(18,11,36,'+(.85*pas(0,40,f))+')';X.fillRect(0,543,W,H-543);
+    /* le champion la traverse en trombe (file) */
+    const u=pas(18,62,f);if(u>0&&u<1){const x=lin(-500,W+500,doux(u));
+      for(let k=0;k<8;k++){X.globalAlpha=.25-k*.03;X.fillStyle=C.rose;X.fillRect(x-200-k*90,500+k*4,180,6);}X.globalAlpha=1;
+      voiture(x,505,1.5,C.rose,{nitro:1});}
+    maquette('A1 · LE JEU : FIXE AU RAS DE LA ROUTE, LE CHAMPION PASSE');}
+  /* le titre de chapitre (composant de la charte a venir), pose sur le plan, 1 s */
+  if(f>=28&&f<92){X.save();texte("4 · L'ÉVOLUTION",W/2,430,56,C.blanc,(f-28)*1.2,91-f,{centre:1,lueur:26,vite:1});X.restore();}
+}
+
+/* ===== A2 : L'ADN EN SURIMPRESSION SUR LE CHAMPION EN VOL ===== */
+const NOMBRES=D.nombres, NR=Math.ceil(NOMBRES.length/2), ECART=40;
+function helice(f,de,cy,amp,alpha){
+  const forme=sortie(pas(de,de+36,f)), d=(f-de)*6.5+300;
+  const r0=Math.max(0,Math.floor((d-80)/ECART)), r1=Math.min(NR-1,Math.ceil((d+W+80)/ECART)), pts=[];
+  for(let r=r0;r<=r1;r++){const x=r*ECART-d, ph=r*.42+f*.04;
+    for(let k=0;k<2;k++){const i=r*2+k;if(i>=NOMBRES.length)continue;const ang=ph+k*Math.PI, prof=(Math.cos(ang)+1)/2;
+      const h1=hasard(i*7+3);const px=lin(h1()*W,x,forme), py=lin(cy+(h1()-.5)*400,cy+Math.sin(ang)*amp,forme);pts.push({i,r,k,x:px,y:py,prof});}}
+  X.save();X.lineWidth=1.2;
+  for(const p of pts)if(p.k===0){const q=pts.find(o=>o.r===p.r&&o.k===1);if(!q)continue;X.strokeStyle='rgba(244,240,255,'+(.1*forme*alpha)+')';X.beginPath();X.moveTo(p.x,p.y);X.lineTo(q.x,q.y);X.stroke();}
   pts.sort((a,b)=>a.prof-b.prof);
-  for(const p of pts){
-    const fam=NOMBRES[p.i][0], v=NOMBRES[p.i][1];
-    let s=fmt(v);
-    const estMut=p.i===D.mutation.index;
-    /* le genome montre est celui du champion (la valeur APRES sa mutation de naissance) ; en P6b on revient a la valeur du parent, puis on mute */
-    if(estMut&&f>=850&&f<870)s=fmt(D.mutation.avant);
-    if(estMut&&f>=870&&f<876)s=glitch(fmt(D.mutation.apres),f);
-    const allume=lit===fam, focus=1-.75*pas(846,862,f), base=(lit?(allume?1:.22):.62)*(estMut?1:focus);
-    const a=estMut&&f>=846?1:(.25+.75*p.prof)*base*forme;
-    const taille=Math.round(lin(12,22,p.prof)*(estMut&&f>=850?1.7:1));
-    X.font=taille+'px '+POLICE;X.textAlign='center';
-    const col=estMut&&f>=850?C.blanc:FAM[fam];
-    X.globalAlpha=a;if((allume&&p.prof>.5)||(estMut&&f>=846)){lueur(col,estMut?24:12);}X.fillStyle=col;X.fillText(s,p.x,p.y+taille/2);sansLueur();
-    if(allume&&anc&&p.prof>.55&&Math.abs(p.x-W/2)<520)p.fil=1;
-  }
-  X.globalAlpha=1;
-  /* les fils : des nombres allumes vers la piece de la voiture */
-  if(lit&&anc){
-    const de=lit==='p'?450:lit==='n'?600:750, tf=sortie(pas(de+6,de+40,f)), [ax,ay]=anc[lit], col=FAM[lit];
-    const fils=pts.filter(p=>p.fil).slice(-9);
-    for(const p of fils){
-      const mx=lin(p.x,ax,.5), my=lin(p.y,ay,.15)+60;
-      X.strokeStyle=col;X.globalAlpha=.55*tf;X.lineWidth=1.6;lueur(col,10);
-      X.beginPath();X.moveTo(p.x,p.y+12);
-      const N=24, n=Math.floor(N*tf);
-      for(let j=1;j<=n;j++){const t=j/N;const bx=(1-t)*(1-t)*p.x+2*(1-t)*t*mx+t*t*ax, by=(1-t)*(1-t)*(p.y+12)+2*(1-t)*t*my+t*t*ay;X.lineTo(bx,by);}
-      X.stroke();
-      /* une goutte de lumiere qui descend le fil */
-      if(tf>=1){const t=((f-de)*.03+p.i*.17)%1;const bx=(1-t)*(1-t)*p.x+2*(1-t)*t*mx+t*t*ax, by=(1-t)*(1-t)*(p.y+12)+2*(1-t)*t*my+t*t*ay;
-        X.globalAlpha=.95;X.fillStyle=C.blanc;X.fillRect(bx-3,by-3,6,6);}
-    }
-    sansLueur();X.globalAlpha=1;
-    /* l'anneau sur la piece */
-    const pul=.5+.5*Math.sin((f-de)*.25);X.strokeStyle=col;X.globalAlpha=tf*(.5+.4*pul);lueur(col,20);X.lineWidth=3;
-    X.beginPath();X.arc(ax,ay,lin(70,46,tf),0,Math.PI*2);X.stroke();sansLueur();X.globalAlpha=1;
-  }
+  for(const p of pts){const fam=NOMBRES[p.i][0], col=FAM[fam], taille=Math.round(lin(11,19,p.prof));
+    X.font=taille+'px '+POLICE;X.textAlign='center';X.globalAlpha=(.2+.8*p.prof)*forme*alpha;if(p.prof>.6)lueur(col,10);X.fillStyle=col;X.fillText(fmt(NOMBRES[p.i][1]),p.x,p.y+taille/2);sansLueur();}
   X.restore();
-  /* le flash blanc de la mutation */
-  if(f>=886){X.globalAlpha=pas(886,899,f);X.fillStyle=C.blanc;X.fillRect(0,0,W,H);X.globalAlpha=1;}
 }
 function fmt(v){if(v===null||v===undefined)return '·';const a=Math.abs(v);let s=a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):v.toFixed(3);
   return s.replace(/^(-?)0\./,'$1.');}
-function glitch(s,f){const h=hasard(f*13);const g='01#%$&@?';return s.split('').map(ch=>h()<.6?g[Math.floor(h()*g.length)]:ch).join('');}
-
-function planVoiture(f){
-  fondNuit();
-  if(!COUCHES){/* le sol : une grille de perspective tres sombre */
-    X.save();X.globalAlpha=.25;X.strokeStyle=C.violet;X.lineWidth=1;const hz=760;
-    for(let i=-12;i<=12;i++){X.beginPath();X.moveTo(W/2+i*40,hz);X.lineTo(W/2+i*260,H);X.stroke();}
-    for(let j=0;j<8;j++){const y=hz+Math.pow(j/8,2)*(H-hz)+((f*.6)%40)*(j/8);X.beginPath();X.moveTo(0,y);X.lineTo(W,y);X.stroke();}
-    X.restore();}
-  const ex=f<150?0:sortie(pas(150,230,f))*1+.06*Math.sin((f-150)*.03)*pas(150,230,f);
-  const cx=W/2+40, cy=H*.62+Math.sin(f*.02)*6, s=lin(2.1,2.35,pas(60,899,f));
-  const apparition=pas(60,96,f);
-  const lit=famAllumee(f);
-  if(!COUCHES)voiture(cx,cy,s,C.rose,{eclate:ex,alpha:apparition*(1-.8*pas(846,866,f)),ailes:lit==='v'?sortie(pas(750,790,f)):f>=150?.35*ex:0,
-    nitro:lit==='n'?(.55+.45*Math.sin((f-600)*.35))*pas(600,612,f):0,volant:lit==='p'?Math.sin((f-450)*.12)*pas(450,470,f):0});
-  if(f>=300)adn(f,W/2,300,ancres(cx,cy,s,ex));
-  maquette('VOITURE : PLAN STUDIO (VUE ÉCLATÉE)');
-  const F=D.familles;
-  legende("L'ADN D'UN BOT",D.nNombres+' NOMBRES',f,312,446);
-  legende('SE PLACER',F.placer+' GÈNES',f,456,596,C.cyan);
-  legende('NITRO',F.nitro+' GÈNES',f,606,746,C.rose);
-  legende('VOLER',F.voler+' GÈNES',f,756,856,C.violet);
+function adnA2(f){
+  if(!COUCHES){fondNuit();const ang=(f-150)*.012;voiture(W/2+Math.sin(ang)*60,690,2.2,C.rose,{ailes:1,nitro:.5});
+    maquette('A2 · LE JEU : ORBITE AUTOUR DU CHAMPION EN VOL');}
+  helice(f,150,250,85,.8*(1-pas(288,299,f)));
+  legende("L'ADN D'UN BOT",D.nNombres+' NOMBRES',f,162,297);
 }
 
-/* ===== P7-P8 : LA MEUTE (maquette du plan studio) ===== */
-function meute(f,g){
-  fondNuit();
-  const drone=f<1200, t=drone?pas(900,1200,f):pas(1200,1500,f);
-  const hz=drone?lin(120,330,sortie(t)):470;
-  if(!COUCHES){
-    /* le ciel et la route en perspective */
-    X.save();const g2=X.createLinearGradient(0,0,0,hz);g2.addColorStop(0,'#1d0f3d');g2.addColorStop(1,'#3a1650');X.fillStyle=g2;X.fillRect(0,0,W,hz);
-    const larg=drone?lin(900,1500,sortie(t)):2600, cx=W/2+Math.sin(f*.01)*120;
-    X.fillStyle='#120b24';X.beginPath();X.moveTo(cx-30,hz);X.lineTo(cx+30,hz);X.lineTo(cx+larg/2,H);X.lineTo(cx-larg/2,H);X.closePath();X.fill();
-    X.strokeStyle=C.cyan;X.lineWidth=3;lueur(C.cyan,16);X.beginPath();X.moveTo(cx-30,hz);X.lineTo(cx-larg/2,H);X.moveTo(cx+30,hz);X.lineTo(cx+larg/2,H);X.stroke();sansLueur();
-    X.strokeStyle='rgba(155,77,255,.4)';X.lineWidth=2;
-    for(let j=0;j<14;j++){const u=((j/14+f*.012)%1);const y=hz+Math.pow(u,2.2)*(H-hz);const w=lin(60,larg,Math.pow(u,2.2));X.beginPath();X.moveTo(cx-w/2,y);X.lineTo(cx+w/2,y);X.stroke();}
-    /* les 26 bots */
-    const bots=D.grilles[g-1].bots;
-    const liste=bots.map((b,i)=>{const h=hasard(i*31+7);return{b,i,lat:h()*2-1,av:h(),ph:h()*6,chute:b.renvoye?1100+Math.floor(h()*380):(h()<.25?1250+Math.floor(h()*230):1e9)};});
+/* ===== A3-A5 : SE PLACER, NITRO, VOLER, sur trois gestes du champion ===== */
+function gestesA(f){
+  const F=D.familles;
+  if(!COUCHES){fondNuit();
+    if(f<412){routePersp(430,2400,W/2+Math.sin(f*.05)*160,f);voiture(W/2+Math.sin((f-300)*.06)*260,830,1.6,C.rose,{volant:Math.cos((f-300)*.06),nitro:.3});
+      maquette('A3 · LE JEU : POURSUITE, IL SERRE LA CORDE');}
+    else if(f<525){routePersp(470,2600,W/2,f,.03);voiture(W/2,820,1.7,C.rose,{nitro:.6+.4*Math.sin(f*.5)});maquette('A4 · LE JEU : LA NITRO, CAMERA LACHEE');}
+    else{const u=pas(525,600,f);routePersp(lin(470,700,u),2600,W/2,f,.02);voiture(W/2,lin(820,560,sortie(u)),lin(1.7,2.1,u),C.rose,{ailes:sortie(pas(535,570,f)),nitro:.8});
+      maquette('A5 · LE JEU : DECOLLAGE, LES AILES');}}
+  legende('SE PLACER',F.placer+' GÈNES',f,302,410,C.cyan);
+  legende('NITRO',F.nitro+' GÈNES',f,414,523,C.rose);
+  legende('VOLER',F.voler+' GÈNES',f,527,599,C.violet);
+}
+
+/* ===== B : LA GENERATION 1, PUIS LA SELECTION DANS LE JEU (temps fige, les 6 renvoyes se desagregent) ===== */
+function meuteB(f){
+  const gel=f>=1200, fm=gel?1199:f, drone=fm<900, t=drone?pas(600,900,fm):pas(900,1200,fm);
+  const hz=drone?lin(120,330,sortie(t)):470, larg=drone?lin(900,1500,sortie(t)):2600, cx=W/2+Math.sin(fm*.01)*120;
+  const pan=gel?(f-1200)*.8:0;
+  if(!COUCHES){fondNuit();X.save();X.translate(-pan,0);routePersp(hz,larg,cx,fm);
+    const bots=D.grilles[0].bots;
+    const liste=bots.map((b,i)=>{const h=hasard(i*31+7);return{b,i,lat:h()*2-1,av:h(),ph:h()*6,chute:!b.renvoye&&h()<.15?960+Math.floor(h()*200):1e9};});
     liste.sort((a,b)=>a.av-b.av);
     for(const o of liste){
       const prof=drone?lin(.15,.95,o.av)*lin(.55,1,sortie(t)):lin(.25,1.05,o.av);
-      let lat=o.lat+Math.sin(f*.03+o.ph)*.12;
-      const y=hz+Math.pow(prof,2)*(H-hz)*.92, w=lin(60,larg,Math.pow(prof,2));
-      let x=cx+lat*w*.42, s=lin(.12,.9,Math.pow(prof,2))*(drone?.7:1.1);
-      let a=1;if(f>=o.chute){const u=pas(o.chute,o.chute+30,f);if(u>=1)continue;x+=Math.sign(lat||1)*u*300;a=1-u;
-        pixels(x,y,s*60,FAM.v,u,o.i);}
-      voiture(x,y,s,couleurBot(o.i,bots.length),{alpha:a,nitro:.4+.3*Math.sin(f*.2+o.ph)});
+      const lat=o.lat+Math.sin(fm*.03+o.ph)*.12, y=hz+Math.pow(prof,2)*(H-hz)*.92, w=lin(60,larg,Math.pow(prof,2));
+      let x=cx+lat*w*.42, s=lin(.12,.9,Math.pow(prof,2))*(drone?.7:1.1), a=1;
+      if(fm>=o.chute){const u=pas(o.chute,o.chute+30,fm);if(u>=1)continue;x+=Math.sign(lat||1)*u*300;a=1-u;}
+      let col=couleurBot(o.i,bots.length);
+      if(gel&&!o.b.renvoye)col=decale(col,Math.round(15*pas(1275,1310,f)));
+      if(o.b.renvoye&&gel){const gr=pas(1238,1250,f), po=pas(1250,1310,f);if(po>=1)continue;
+        if(po>0)pixels(x,y,s*60,C.gris,po,o.i);voiture(x,y,s,col,{gris:gr>.5?1:0,alpha:a*(1-po)});}
+      else voiture(x,y,s,col,{alpha:a,nitro:gel?0:.4+.3*Math.sin(fm*.2+o.ph)});
     }
     X.restore();
-  }
-  maquette('MEUTE DE 26 : PLAN STUDIO (CASTING : GÉNÉRATION '+g+')');
-  legende('GÉNÉRATION '+g,D.totaux.surLaRoute+' BOTS · LA MÊME ROUTE',f,1050,1192);
+    maquette(drone?'B1 · LE JEU : LA GENERATION 1 (26 BOTS), DRONE':gel?'B3 · LE JEU : TEMPS FIGE, LES 6 RENVOYES SE DESAGREGENT':'B2 · LE JEU : AU RAS DU SOL');}
+  legende('GÉNÉRATION 1',D.totaux.surLaRoute+' BOTS',f,750,896);
+  legende('SÉLECTION',null,f,1202,1273,C.blanc);
+  legende('MUTATION',null,f,1275,1348,C.cyan);
 }
 function couleurBot(i,n){return hsl(Math.round((i*360/n+268)%360),90,62);}
+function decale(c,dh){const m=/hsla\((\d+(?:\.\d+)?),/.exec(c);return m?c.replace(m[0],'hsla('+((+m[1]+dh)%360)+','):c;}
 /* une gerbe de pixels qui se defait (u de 0 a 1) */
 function pixels(x,y,taille,coul,u,graine){
   const h=hasard(graine*97+5);X.save();X.fillStyle=coul;
@@ -232,88 +181,36 @@ function pixels(x,y,taille,coul,u,graine){
   X.restore();
 }
 
-/* ===== P9-P10 : LA GRILLE DE SELECTION ===== */
-/* une case par place : 2 rangees de 13, dans l'ordre du classement */
-function caseXY(rang){const col=rang%13,lig=Math.floor(rang/13);return[W/2+(col-6)*128,lig?640:410];}
-/* une boucle de selection pour la grille g, entre les images a et b ; sous-etapes en fractions du temps */
-function boucle(f,g,a,b,lente){
-  const G=D.grilles[g-1], u=(f-a)/(b-a);
-  const etapes=lente?{arrive:[0,.15],gris:[.25,.37],poussiere:[.37,.6],nait:[.5,.75]}:{arrive:[0,.22],gris:[.22,.42],poussiere:[.42,.7],nait:[.55,.92]};
-  const prec=g>1?D.grilles[g-2]:null;
-  /* les places d'ou partent les bots (le classement de la generation d'avant), pour le glissement vers le nouveau rang */
-  const rangAvant={};if(prec&&!lente)prec.bots.forEach((x,i)=>{if(!x.renvoye)rangAvant[x.id]=i;});
-  const libres=[];
-  G.bots.forEach((bt,i)=>{
-    const [tx,ty]=caseXY(i);let x=tx,y=ty,a1=1;
-    const arr=pas(etapes.arrive[0],etapes.arrive[1],u);
-    if(lente){const d=hasard(i*11)()*.5;const v=sortie(cl((arr-d)/(1-d+.0001),0,1));y=lin(-120,ty,v);a1=v;}
-    else if(rangAvant[bt.id]!==undefined){const [sx,sy]=caseXY(rangAvant[bt.id]);const v=doux(arr);x=lin(sx,tx,v);y=lin(sy,ty,v);}
-    else{a1=sortie(arr);}   /* un ne de la generation d'avant : il etait deja la, il prend sa place */
-    const col=couleurBot(hashId(bt.id),26);
-    if(bt.renvoye){
-      const gr=pas(etapes.gris[0],etapes.gris[1],u), po=pas(etapes.poussiere[0],etapes.poussiere[1],u);
-      if(po>=1){libres.push(i);return;}
-      if(po>0){pixels(x,y,46,C.gris,po,i+g*40);libres.push(i);a1*=1-po;}
-      voiture(x,y,.42,col,{gris:gr>.5?1:0,alpha:a1*(gr>.5?lin(1,.7,gr):1)});
-    }else{
-      voiture(x,y,.42,col,{alpha:a1});
-      if(bt.champion||bt.temoin){X.save();X.globalAlpha=a1;X.strokeStyle=bt.champion?C.or:C.blanc;X.lineWidth=2;lueur(X.strokeStyle,12);
-        X.beginPath();X.arc(x,y,54,0,Math.PI*2);X.stroke();sansLueur();X.restore();}
-    }
-    /* le rang, au-dessus */
-    X.save();X.globalAlpha=a1*(bt.renvoye?.5:.8);X.font='14px '+POLICE;X.textAlign='center';X.fillStyle=C.blanc;X.fillText(String(i+1),x,y-58);X.restore();
-  });
-  /* les naissances : chaque parent se dedouble, l'enfant (teinte legerement changee) glisse vers une place liberee */
-  const nt=pas(etapes.nait[0],etapes.nait[1],u);
-  if(nt>0){
-    const places=G.bots.map((x,i)=>x.renvoye?i:-1).filter(i=>i>=0);
-    G.naissances.forEach((nn,k)=>{
-      const [dx,dy]=caseXY(places[k%places.length]);
-      const par=nn.parents.filter(p=>p>=0);if(!par.length)return;
-      const v=doux(cl(nt*1.25-k*.05,0,1));
-      for(const p of par){const [px,py]=caseXY(p);
-        X.save();X.strokeStyle=C.blanc;X.globalAlpha=.35*(1-v);X.setLineDash([6,6]);X.beginPath();X.moveTo(px,py);X.lineTo(dx,dy);X.stroke();X.restore();}
-      const [px,py]=caseXY(par[0]);
-      const col=couleurBot(hashId(G.bots[par[0]].id),26);
-      voiture(lin(px,dx,v),lin(py,dy,v)-Math.sin(v*Math.PI)*60,.42,decale(col,18+k*4),{alpha:cl(v*3,0,1)});
-    });
-  }
+/* ===== C : LE MEME PASSAGE, GENERATION APRES GENERATION ===== */
+const ETAPES=[[1350,1575,1],[1575,1725,10],[1725,1838,50],[1838,1913,100],[1913,2100,215]];
+function etapeDe(f){for(const e of ETAPES)if(f>=e[0]&&f<e[1])return e;return ETAPES[ETAPES.length-1];}
+function passageC(f){
+  const [a,b,g]=etapeDe(f), u=(f-a)/(b-a), q=ETAPES.findIndex(e=>e[0]===a)/4;
+  if(!COUCHES){fondNuit();
+    /* la meme camera a chaque etape : un virage a droite en perspective */
+    const cx=W/2+lin(-200,260,u);routePersp(420,2500,cx,f,.015);
+    const wob=(1-q)*Math.sin(u*14+g)*220, x=lin(W*.42,W*.62,u)+wob, y=lin(900,640,u);
+    let rot=0;if(g===215&&u>.45&&u<.85)rot=doux(pas(.45,.85,u))*Math.PI*2;
+    X.save();X.translate(x,y);X.rotate(rot);voiture(0,0,lin(1.6,1,u),couleurGen(g),{nitro:lin(.2,1,q),ailes:u>.4?1:0});X.restore();
+    maquette('C · LE JEU : LE MEME PASSAGE DE LA ROUTE 0, MEME CAMERA, GENERATION '+g);}
+  const imp=f-a<10&&a>1350;
+  compteur(g,W-MARGE,200,72,1,imp);
+  if(a===1350)legende('LE MEILLEUR DE LA GÉN. 1',null,f,1360,1572,C.blanc);
+  else legende('GÉNÉRATION SUIVANTE',null,f,a+1,Math.min(b-1,a+34),C.or);
 }
-function hashId(id){let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;return h%26;}
-function decale(c,dh){const m=/hsla\((\d+(?:\.\d+)?),/.exec(c);return m?c.replace(m[0],'hsla('+((+m[1]+dh)%360)+','):c;}
-/* le compteur de generation (en haut a droite pendant la grille, au centre pendant la pose longue) */
+
+/* le compteur de generation (en haut a droite pendant C, au centre pendant la pose longue) */
 function compteur(g,x,y,taille,a,impact){
   X.save();X.globalAlpha=a;X.font=taille+'px '+POLICE;X.textAlign='right';lueur(C.or,impact?40:20);X.fillStyle=C.or;
   X.fillText(String(g).padStart(3,'0'),x,y);X.font=Math.round(taille*.28)+'px '+POLICE;X.fillStyle=C.blanc;lueur(C.blanc,0);
   X.fillText('GÉNÉRATION',x,y-taille-14);X.restore();sansLueur();
 }
-const BOUCLES=[[1800,1875,2],[1875,1950,3],[1950,1988,4],[1988,2025,5],[2025,2062,6],[2062,2100,7]];
-function genAff(f){if(f<1725)return 1;if(f<1800)return 2;for(const[a,b,g]of BOUCLES)if(f<b)return f>=b-4?g+1:g;return 8;}
-function planGrille(f){
-  fondNuit();
-  if(f<1800)boucle(f,1,1500,1800,true);
-  else for(const[a,b,g]of BOUCLES)if(f>=a&&f<b)boucle(f,g,a,b,false);
-  /* le raccord vers P11 : le temoin grossit et devient la voiture GEN. 0 */
-  if(f>=2070){const G=D.grilles[6];const i=G.bots.findIndex(x=>x.temoin);const [x,y]=caseXY(i);const v=entree(pas(2070,2099,f));
-    X.globalAlpha=v;X.fillStyle=C.noir;X.fillRect(0,0,W,H);X.globalAlpha=1;voiture(lin(x,W/2,v),lin(y,H*.7,v),lin(.42,2.2,v),couleurGen(0),{});}
-  const g=genAff(f), imp=f>=1725&&f<1735;
-  if(f<2070)compteur(g,W-MARGE,200,72,pas(1500,1520,f),imp);
-  legende('SÉLECTION',null,f,1575,1648,C.blanc);
-  legende('MUTATION',null,f,1650,1723,C.cyan);
-  legende('GÉNÉRATION SUIVANTE',null,f,1725,1798,C.or);
-  if(f>=1800&&f<2062){/* la boucle s'emballe : les trois mots en rangee, le mot actif allume */
-    const k=BOUCLES.find(([a,b])=>f>=a&&f<b);const u=(f-k[0])/(k[1]-k[0]);const act=u<.42?0:u<.7?1:2;
-    const mots=['SÉLECTION','MUTATION','GÉNÉRATION SUIVANTE'];let x=MARGE;
-    X.save();X.font='32px '+POLICE;for(let m=0;m<3;m++){X.globalAlpha=m===act?1:.25;X.fillStyle=m===act?[C.blanc,C.cyan,C.or][m]:C.gris;
-      if(m===act)lueur(X.fillStyle,16);X.fillText(mots[m],x,BAS);sansLueur();x+=X.measureText(mots[m]+' · ').width;if(m<2){X.globalAlpha=.25;X.fillStyle=C.gris;X.fillText('·',x-X.measureText('· ').width,BAS);}}
-    X.restore();}
-}
 
-/* ===== P11-P13 : L'EVOLUTION EN UN PLAN, LA POSE LONGUE (maquettes du studio) + LE COMPTEUR ===== */
-const CINQ=[0,23,100,179,215];
+/* ===== D-E : L'EVOLUTION EN UN PLAN, LA MONTEE, LA POSE LONGUE (maquettes du studio) + LE COMPTEUR ===== */
+const CINQ=D.cinq.map(c=>c.gen);   /* 1, 10, 50, 100, 215 */
 /* la route 0 vue de haut : une longue courbe (maquette ; le studio donnera la vraie) */
 function route(t){const x=lin(-200,W+200,t);return[x,H*.48+Math.sin(t*8.2-1.2)*250+Math.sin(t*13.7+1)*55];}
-function palierGen(g){return D.suite[g][2]||D.suite[g][1];}
+function palierGen(g){return D.suite[g][2]||D.suite[g][1];}   /* (forme de remplacement des traces) */
 const PMAX=Math.max(...D.suite.map(s=>s[2]||s[1])), PMIN=Math.min(...D.suite.map(s=>s[2]||s[1]));
 /* une trainee : la route 0 parcourue jusqu'a une fraction donnee, avec un ecart lateral qui ondule (maquette) */
 function trainee(g,k,jusque,zoomC){
@@ -328,65 +225,64 @@ function trainee(g,k,jusque,zoomC){
 }
 function planEvolution(f){
   if(!COUCHES){X.fillStyle=C.noir;X.fillRect(0,0,W,H);}
-  if(f<2250){/* M15 : poursuite basse, maquette */
-    fondNuit();const u=pas(2100,2250,f);
-    if(!COUCHES){X.save();X.fillStyle='#120b24';X.beginPath();X.moveTo(W/2-40,420);X.lineTo(W/2+40,420);X.lineTo(W+400,H);X.lineTo(-400,H);X.closePath();X.fill();
-      X.strokeStyle=C.cyan;X.lineWidth=3;lueur(C.cyan,14);X.beginPath();X.moveTo(W/2-40,420);X.lineTo(-400,H);X.moveTo(W/2+40,420);X.lineTo(W+400,H);X.stroke();sansLueur();X.restore();}
-    CINQ.forEach((g,k)=>{const q=(palierGen(g)-PMIN)/(PMAX-PMIN);const av=k*.05+q*u*.35;const prof=lin(.95,.45,av);
+  if(f<2400){/* D1 : les cinq ensemble, poursuite basse (maquette) */
+    const u=pas(2100,2400,f);
+    if(!COUCHES){fondNuit();routePersp(420,2800,W/2,f,.02);}
+    CINQ.forEach((g,k)=>{const q=k/4, av=k*.05+q*u*.35, prof=lin(.95,.45,av);
       const x=W/2+(k-2)*lin(300,60,1-prof)*1.6, y=420+Math.pow(prof,2)*(H-420)*.9, s=lin(.3,1.2,Math.pow(prof,2));
-      voiture(x,y,s,couleurGen(g),{nitro:.6});
-      texte('GÉN. '+g,x,y-s*70,16,couleurGen(g),f-2112-k*4,2250-f,{centre:1,lueur:10});});
-    maquette('CINQ GÉNÉRATIONS : PLAN STUDIO');
+      if(!COUCHES)voiture(x,y,s,couleurGen(g),{nitro:.6});
+      texte('GÉN. '+g,x,y-s*70,16,couleurGen(g),f-2112-k*4,2232-f,{centre:1,lueur:10});});
+    legende('LE MEILLEUR DE CHAQUE GÉNÉRATION',null,f,2250,2396,C.blanc);
+    maquette('D1 · LE JEU : LES CINQ ENSEMBLE SUR LA ROUTE 0');
     return;
   }
   vueDuCiel(f);
 }
-/* la vue du ciel : M16 les cinq (accelere, trainees), puis la pose longue, puis l'oeuvre */
+/* la vue du ciel, un seul plan de 15 s : D2 la camera monte en laissant les cinq tracer (2400-2549), puis E la pose longue,
+   la camera redescend lentement vers la route pendant que les traces s'ajoutent (verdict v1 : « fais-la vivre ») */
 function vueDuCiel(f){
-  const monte=doux(pas(2250,3000,f)), z=lin(1.9,.9,monte)*(1+.015*Math.sin(f*.004)), cxv=lin(W*.38,W/2,monte), cyv=H*.48;
+  const monte=doux(pas(2400,2550,f)), desc=doux(pas(2550,3299,f));
+  const z=lin(1.9,.85,monte)*lin(1,1.3,desc), cxv=lin(W*.38,W/2,monte)+desc*60, cyv=H*.48;
   const zoomC=(x,y)=>[(x-cxv)*z+W/2,(y-cyv)*z+cyv];
   if(!COUCHES){fondNuit(.9);
-    /* les nuages qui passent sous la camera */
     const h=hasard(4);X.save();for(let k=0;k<14;k++){const x=((h()*W*1.4+f*lin(2,6,h()))%(W*1.4))-W*.2,y=h()*H,r=lin(160,420,h());
-      const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(120,90,200,'+(.05*monte)+')');g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(x-r,y-r,2*r,2*r);}X.restore();
-    /* la route 0 */
+      const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(120,90,200,'+(.05*monte*(1-desc*.6))+')');g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(x-r,y-r,2*r,2*r);}X.restore();
     X.save();X.strokeStyle='rgba(46,230,255,.18)';X.lineWidth=Math.max(2,26*z);X.beginPath();for(let j=0;j<=160;j++){const[x,y]=zoomC(...route(j/160));j?X.lineTo(x,y):X.moveTo(x,y);}X.stroke();X.restore();}
-  /* la pose longue : les generations deja passees au compteur */
+  /* la pose longue : une trace par pilote de tete NOUVEAU, generation apres generation ; le compteur avance a chaque generation */
   const gc=genPose(f);
   X.save();X.globalCompositeOperation=COUCHES?'source-over':'lighter';X.lineCap='round';
-  if(f>=2400){
-    for(let g=0;g<=gc;g++){const age=f-tPose(g);const a=cl(age/12,0,1);
-      X.strokeStyle=couleurGen(g,.16*a+(age<20?.5*(1-age/20):0));X.lineWidth=lin(1.4,2.4,g/215)*Math.max(.8,z*.8);trainee(g,0,cl(age/40,0,1)*1.001+.0,zoomC);}
+  if(f>=2550){
+    for(let g=1;g<=gc;g++){if(!D.suite[g][4])continue;const age=f-tPose(g);const a=cl(age/12,0,1);
+      X.strokeStyle=couleurGen(g,.2*a+(age<20?.5*(1-age/20):0));X.lineWidth=lin(1.4,2.4,g/215)*Math.max(.8,z*.8);trainee(g,0,cl(age/40,0,1)*1.001,zoomC);}
   }
-  /* les cinq, accelerees (M16) puis qui restent dans l'image */
-  CINQ.forEach((g,k)=>{const u=pas(2250,2400,f), q=(palierGen(g)-PMIN)/(PMAX-PMIN), jus=sortie(u)*lin(.45,1,q)+.02;
-    X.strokeStyle=couleurGen(g,f<2400?.95:lin(.95,.5,pas(2400,2500,f)));X.lineWidth=lin(3,5,q)*z*.8;lueur(couleurGen(g),f<2400?18:6);
-    const bout=trainee(g,9,jus,zoomC);sansLueur();
-    if(f<2420){const [x,y]=zoomC(...route(Math.min(jus,lin(.35,1,q)*.999)));X.fillStyle=C.blanc;X.fillRect(x-5,y-5,10,10);
-      texte('GÉN. '+g,x,y-22,14,couleurGen(g),f-2250,2420-f,{centre:1,lueur:8});}});
+  /* les cinq de D1, qui tracent pendant la montee puis restent dans l'image */
+  CINQ.forEach((g,k)=>{const u=pas(2400,2550,f), q=k/4, jus=sortie(u)*lin(.45,1,q)+.02;
+    X.strokeStyle=couleurGen(g,f<2550?.95:lin(.95,.5,pas(2550,2650,f)));X.lineWidth=lin(3,5,q)*z*.8;lueur(couleurGen(g),f<2550?18:6);
+    trainee(g,9,jus,zoomC);sansLueur();
+    if(f<2560){const [x,y]=zoomC(...route(Math.min(jus,lin(.35,1,q)*.999)));X.fillStyle=C.blanc;X.fillRect(x-5,y-5,10,10);}});
   X.restore();
-  if(f<2400)maquette('CINQ GÉNÉRATIONS VUES DU CIEL : PLAN STUDIO');else maquette('POSE LONGUE : PLAN STUDIO (TRACÉS DU CASTING)');
-  /* le compteur, au centre en haut, qui suit exactement les trainees posees */
-  if(f>=2400&&f<3100){const fin=pas(3060,3100,f);compteur(gc,W/2+190,250,96,pas(2400,2420,f)*(1-fin),f>=3000&&f<3012);
+  if(f<2550)maquette('D2 · LE JEU : LA MONTEE (CAMERA MONTEE)');else maquette('E · LE JEU : LA POSE LONGUE (TRACES DU CASTING)');
+  if(f>=2550&&f<3100){const fin=pas(3060,3100,f);compteur(gc,W/2+190,250,96,pas(2550,2570,f)*(1-fin),f>=3000&&f<3012);
     if(f>=3000&&f<3030){const u=pas(3000,3030,f);X.save();X.strokeStyle=C.or;X.globalAlpha=1-u;X.lineWidth=4;lueur(C.or,30);X.beginPath();X.arc(W/2+40,215,lin(60,420,sortie(u)),0,Math.PI*2);X.stroke();X.restore();sansLueur();}}
-  legende('JOUR ET NUIT',D.totaux.jours+' JOURS',f,2412,2690,C.blanc);
-  legende('~'+Math.round(D.totaux.debit24h/100)*100+' COURSES / HEURE',null,f,2712,2990,C.cyan);
-  legende(D.totaux.generations+' GÉNÉRATIONS',milliers(D.totaux.courses)+' COURSES',f,3150,3300,C.or);
+  legende('JOUR ET NUIT',Math.floor(D.totaux.heures)+' HEURES',f,2575,2840,C.blanc);
+  legende(D.totaux.debit24h+' COURSES / HEURE',null,f,2850,2996,C.cyan);
+  legende(milliers(D.totaux.courses)+' COURSES','DE LA GÉNÉRATION 0 À LA '+D.totaux.derniere,f,3150,3300,C.or);
 }
 function milliers(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
-/* l'horaire de la pose longue : la generation g apparait a l'image tPose(g) ; lent puis de plus en plus vite, 215 a l'image 3000 */
-const G0=8,GN=D.totaux.derniere;
-function tPose(g){if(g<=G0)return 2400;const v=(g-G0)/(GN-G0);return 2400+600*Math.pow(v,1/2.2);}
-function genPose(f){if(f<2400)return G0-1;if(f>=3000)return GN;const v=Math.pow((f-2400)/600,2.2);return Math.floor(G0+v*(GN-G0));}
+/* l'horaire de la pose longue : la generation g (1 a 215) passe au compteur a l'image tPose(g) ; lent puis de plus en plus vite, 215 a l'image 3000 */
+const G0=1,GN=D.totaux.derniere,P0=2550,P1=3000;
+function tPose(g){if(g<=G0)return P0;const v=(g-G0)/(GN-G0);return P0+(P1-P0)*Math.pow(v,1/2.2);}
+function genPose(f){if(f<P0)return 0;if(f>=P1)return GN;const v=Math.pow((f-P0)/(P1-P0),2.2);return Math.floor(G0+v*(GN-G0));}
 
 /* ===== L'IMAGE f ===== */
 function dessiner(ctx,f,o){
   X=ctx;COUCHES=!!(o&&o.couches);LEGER=!!(o&&o.leger);
   X.save();X.clearRect(0,0,W,H);if(!COUCHES){X.fillStyle=C.noir;X.fillRect(0,0,W,H);}
-  if(f<60)titre(f);
-  else if(f<900)planVoiture(f);
-  else if(f<1500)meute(f,1);
-  else if(f<2100)planGrille(f);
+  if(f<150)entreeA1(f);
+  else if(f<300)adnA2(f);
+  else if(f<600)gestesA(f);
+  else if(f<1350)meuteB(f);
+  else if(f<2100)passageC(f);
   else planEvolution(f);
   X.restore();
 }

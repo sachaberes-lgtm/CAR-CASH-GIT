@@ -7,14 +7,14 @@ Session `ch4`, branche `claude/video-ch4-evolution-41d010` (partie de `video-por
 | étape | état |
 |---|---|
 | vraies données extraites | fait : `donnees/extraire.js` → `donnees/chiffres.json` (dépôt) et `$VIDEO_LABO/ch4/donnees/donnees.json` (labo, ~640 Ko) |
-| découpage à l'image près | fait : `DECOUPAGE.md`, 14 plans sur 22 mesures d'apesanteur ; sans plan réel (décision de Sacha du 6/12) ; route 0 seule commune (casting) |
-| schémas animés (titre, ADN, grille de sélection, compteur, textes) | fait en première version : `schemas/ch4.js`, données `schemas/donnees-anim.js` |
-| animatique | fait : `$VIDEO_LABO/ch4/animatique/ch4-animatique.mp4` (1280×720, 60 i/s, 3 300 images, 55,000 s), page `animatique.html`, planche `planche/planche-animatique.jpg` |
-| demandes aux autres | posées : `$VIDEO_LABO/demandes/ch4-pour-{studio,casting,charte-son,ch3}.md` ; aucune réponse encore |
+| découpage à l'image près | **v2** : `DECOUPAGE.md`, 17 plans sur 22 mesures d'apesanteur ; le jeu d'abord ; verdict de la v1 intégré point par point (tableau en tête) |
+| surimpressions (titre, nombres de l'ADN, mots, compteur, étiquettes) | v2 : `schemas/ch4.js` (les plans du jeu y sont des maquettes marquées), données `schemas/donnees-anim.js` |
+| animatique | v1 refusée (verdict chef 02:59) ; **v2** : `$VIDEO_LABO/ch4/animatique/ch4-animatique-v2.mp4`, planche `planche/planche-animatique-v2.jpg`, page `animatique.html` |
+| demandes aux autres | posées : `$VIDEO_LABO/demandes/ch4-pour-{studio,casting,charte-son,ch3}.md` (casting v3, studio v2) ; aucune réponse encore |
 | plans du studio | attend `STUDIO-PRET` et les courses du casting |
 | charte définitive | attend `CHARTE-PRETE` (palette provisoire en un seul endroit : `C` en tête de `ch4.js`) |
 | essai de 10 s, chapitre complet, planche | à faire |
-| accord de Sacha | attend : les familles de gènes, les cinq voitures, puis l'animatique |
+| accord | la nuit, par la session chef (`$VIDEO_LABO/validation/ch4-decoupage-animatique-v2.md`) |
 
 ## Refaire
 
@@ -24,7 +24,7 @@ VIDEO_LABO=… node chapitres/4-evolution/donnees/extraire.js            # commi
 VIDEO_LABO=… node chapitres/4-evolution/schemas/faire-donnees-anim.js
 VIDEO_LABO=… node chapitres/4-evolution/schemas/faire-animatique.js     # → $VIDEO_LABO/ch4/animatique/animatique.html
 # sous les verrous (verrou-banc.sh et $VIDEO_LABO/verrou-tournage) :
-node chapitres/4-evolution/schemas/rendre.cjs $VIDEO_LABO/ch4/animatique/animatique.html $VIDEO_LABO/ch4/animatique/ch4-animatique.mp4 --largeur 1280
+node chapitres/4-evolution/schemas/rendre.cjs $VIDEO_LABO/ch4/animatique/animatique.html $VIDEO_LABO/ch4/animatique/ch4-animatique-v2.mp4 --largeur 1280
 ```
 
 `animatique.html` : barre de temps, boutons par plan, espace = lecture, flèches = image par image. `?rendu=1` : sans interface ;
@@ -37,16 +37,16 @@ Tous viennent de `origin/evolution-ryzen` au commit `e7c4db25e` (6/12, 2 h 00), 
 | à l'écran | valeur | source |
 |---|---|---|
 | 441 NOMBRES | 129 gènes + 222 + 90 poids | `ml/evolution/genome.js` `BORNES`, génome du champion dans `population.json` |
-| SE PLACER / NITRO / VOLER | 23 / 29 / 76 gènes | classement de cette session (`extraire.js`, listes `SOL` et `NITRO`) |
-| les nombres de l'hélice | le génome de `a87c5c961f95` (champion depuis la gén. 179) | `population.json` `vivants[].genome` |
-| la mutation (P6b) | `figHaut` 15 → 8,48 | `population.json`, `mutes` du champion (sa naissance, gén. 175) |
-| GÉNÉRATION 1 · 26 BOTS | 20 + 6 | `config.json` `mu`, `lambda` ; `generations.jsonl` |
-| la grille (rangs, renvoyés, naissances) | générations 1 à 7 | `generations.jsonl` (classement, naissances, parents) + `morts.jsonl` (notes des renvoyés) |
-| GÉNÉRATION 215 | dernière finie | `generations.jsonl` |
-| 8 JOURS | 191,6 h, du 28/11 0 h 26 au 6/12 1 h 04 (Paris), aucun trou > 2,5 h | dates de `generations.jsonl` |
-| ~300 COURSES / HEURE | 303 / h sur les 24 dernières heures | `generations.jsonl` (`courses.jouees`, `duree_s`) |
-| 216 GÉNÉRATIONS · 70 815 COURSES | générations 0 à 215 ; somme des courses jouées | `generations.jsonl` |
-| GÉN. 0 · 23 · 100 · 179 · 215 | témoin, sacre, meneur, sacre, meneur | `generations.jsonl` (`champion`, `meneur`) |
+| SE PLACER / NITRO / VOLER · 23 / 29 / 76 GÈNES | classement des 129 gènes | classement de cette session (`extraire.js`, listes `SOL` et `NITRO`) |
+| les nombres du ruban (A2) | le génome de `a87c5c961f95` (champion depuis la gén. 179) | `population.json` `vivants[].genome` |
+| GÉNÉRATION 1 · 26 BOTS | 20 gardés + 6 nouveau-nés | `config.json` `mu`, `lambda` ; `generations.jsonl` (génération 1) |
+| les 6 renvoyés (B3) | les 6 de la génération 1 | `generations.jsonl` (`morts`) + `morts.jsonl` (leur note) |
+| LE MEILLEUR DE LA GÉN. 1 / GÉN. 1 · 10 · 50 · 100 · 215 | le meilleur de chaque génération **sur la graine du tournage** | course du casting (à venir) ; provisoire : `donnees-anim.js` `cinq` |
+| le compteur 001 → 215 | dernière génération finie : 215 | `generations.jsonl` |
+| les traînées de la pose longue | 117 pilotes de tête distincts (générations 1 à 215) | `generations.jsonl` (`meneur`, sinon 1er de `population`) ; `donnees-anim.js` `suite[g][4]` |
+| JOUR ET NUIT · 191 HEURES | 191,6 h, du 28/11 0 h 26 au 6/12 1 h 04 (Paris), aucun trou > 2,5 h | dates de `generations.jsonl` |
+| 303 COURSES / HEURE | 303 / h sur les 24 dernières heures (moyenne 370, dernière génération 279) | `generations.jsonl` (`courses.jouees`, `duree_s`) |
+| 70 815 COURSES · DE LA GÉNÉRATION 0 À LA 215 | somme des courses jouées, générations 0 à 215 | `generations.jsonl` |
 
 ## Remarques pour la charte
 
@@ -60,3 +60,5 @@ Tous viennent de `origin/evolution-ryzen` au commit `e7c4db25e` (6/12, 2 h 00), 
 | 6/12 2 h 40 | données extraites, découpage, commit `dab6a4194` |
 | 6/12 2 h 50 | Sacha : aucun plan réel → fin refaite (évolution en un plan + pose longue avec compteur) ; disque plein pendant ~10 min (journal du studio) |
 | 6/12 2 h 57 | schémas animés, animatique rendue (3 300 images), commit `46159ada2` |
+| 6/12 03:00 | verdict chef sur la v1 : refusée (trop de schémas, même pilote en double, chiffres à unifier) |
+| 6/12 03:15 | v2 : découpage et surimpressions refaits (jeu d'abord, gén. 1·10·50·100·215 au meilleur sur la graine, pose longue 12,5 s qui descend, chiffres exacts) ; demandes casting v3, studio v2 |

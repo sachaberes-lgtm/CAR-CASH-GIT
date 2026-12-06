@@ -33,16 +33,25 @@ function grille(g){
 }
 const grilles=[];for(let g=1;g<=8;g++)grilles.push(grille(g));
 
-/* 3. LA SUITE DES GENERATIONS (compteur, pose longue) : pour chaque generation, le palier estime du premier classe et du meneur */
-const suite=D.generations.map(G=>[G.generation,r(G.classes[0].palier,2),G.meneur?r(G.meneur.palier,2):null,G.date.slice(0,16)]);
+/* 3. LA SUITE DES GENERATIONS (compteur, pose longue) : pour chaque generation, le palier estime du premier classe et du meneur, la date,
+   et si son pilote de tete (le meneur, sinon le premier classe) est NOUVEAU : la pose longue ne trace qu'une fois chaque pilote
+   (verdict v1 : « le meme pilote refait exactement la meme course »). */
+const vus=new Set();
+const suite=D.generations.map(G=>{const tete=(G.meneur||G.classes[0]).id, neuf=vus.has(tete)?0:1;vus.add(tete);
+  return [G.generation,r(G.classes[0].palier,2),G.meneur?r(G.meneur.palier,2):null,G.date.slice(0,16),neuf,tete.slice(0,12)];});
 
+/* 4. LES CINQ DE L'EVOLUTION (DECOUPAGE.md § 5) : generations 1, 10, 50, 100 et la derniere. Le pilote retenu sera LE MEILLEUR DE LA
+   GENERATION SUR LA GRAINE DU TOURNAGE (le casting rejoue ses 26) ; en attendant, le pilote de tete (meneur, sinon premier classe), PROVISOIRE. */
+const derniere=D.generations[D.generations.length-1];
+const cinq=[1,10,50,100,derniere.generation].map(g=>{const G=D.generations[g],m=G.meneur||G.classes[0];
+  return{gen:g,id:m.id.slice(0,12),palier:r(m.palier,2),n:m.n,role:G.meneur?'meneur':'premier classe',provisoire:1};});
 const T=D.totaux;
 const out={source:D.source.commit,familles:D.familles,nNombres:nombres.length,
-  totaux:{derniere:T.derniereGeneration,generations:T.generationsFinies,courses:T.coursesJouees,jours:Math.round(T.jours),debit24h:T.debit24h_h,
+  totaux:{heures:T.heures,derniere:T.derniereGeneration,generations:T.generationsFinies,courses:T.coursesJouees,jours:Math.round(T.jours),debit24h:T.debit24h_h,
     nes:T.nes,renvoyes:T.renvoyes,surLaRoute:D.regles.surLaRoute,enfants:D.regles.enfantsParGeneration,courseParBot:D.regles.grainesParGeneration},
   champion:{id:c.id,ne:c.ne,origine:c.origine},mutation:{cle:MUT,avant:mut.avant,apres:mut.apres,index:nombres.findIndex(n=>n.c===MUT)},
-  nombres:nombres.map(n=>[n.f[0],r(n.v,4)]),noms:nombres.map(n=>n.c),grilles,suite};
+  nombres:nombres.map(n=>[n.f[0],r(n.v,4)]),noms:nombres.map(n=>n.c),grilles,suite,cinq};
 const texte='/* fait par faire-donnees-anim.js depuis '+D.source.branche+' '+D.source.commit.slice(0,9)+' : ne pas editer */\nwindow.CH4='+JSON.stringify(out)+';\n';
 fs.writeFileSync(path.join(__dirname,'donnees-anim.js'),texte);
 console.log('donnees-anim.js',texte.length,'octets ;',nombres.length,'nombres ; grilles',grilles.map(g=>g.bots.length).join(','),'; suite',suite.length,
-  '; mutation',MUT,mut.avant,'->',mut.apres);
+  '; mutation',MUT,mut.avant,'->',mut.apres,'; cinq',JSON.stringify(cinq));
