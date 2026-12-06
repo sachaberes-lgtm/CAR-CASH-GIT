@@ -1,0 +1,207 @@
+{
+ "scene": "fantomes-ecartes",
+ "demande": "demandes/ch3-pour-casting-fantomes-ecartes.md (6/12 6 h)",
+ "regime": "max",
+ "outil": "casting/fantomes-ecartes.js",
+ "lots": [
+  "meute-public-max",
+  "expert-meute",
+  "niveaux-max",
+  "evolution-max ($VIDEO_LABO/casting/max/lots)"
+ ],
+ "exclus": "meneur-g1 (meme course que le temoin)",
+ "reponse": "NON pour 6 fantomes : aucune fenetre de 4 s (ni de 3 s) sur aucune graine, meme en decalant les departs de 10 s. Pourquoi : rester entre 5 et 30 m de la voiture seule pendant 4 s demande moins de ~6 m/s (22 km/h) d ecart de vitesse ; les cerveaux assez proches pour ca roulent a moins de 2 m (le tas de caisses), les autres s en vont en 1 a 2 s.",
+ "ce_qui_existe": {
+  "reel_meme_depart": {
+   "dit": "au mieux 3 fantomes pendant 4 s, departs simultanes (vraie course)",
+   "meilleur": {
+    "graine": 6000740,
+    "carte": "nuages",
+    "meteo": "nuit",
+    "seule": "g215-90c6218e",
+    "t0": 14,
+    "t1": 18,
+    "n": 3,
+    "ecart_min_entre_fantomes_m": 8.9,
+    "fantomes": [
+     {
+      "id": "g215-7c9d26e8",
+      "avance_s": 0,
+      "dist_min_m": 16,
+      "dist_max_m": 19.6,
+      "en_l_air_s": 0
+     },
+     {
+      "id": "g215-3b2d7c51",
+      "avance_s": 0,
+      "dist_min_m": 12.6,
+      "dist_max_m": 21.5,
+      "en_l_air_s": 0
+     },
+     {
+      "id": "g215-fa755091",
+      "avance_s": 0,
+      "dist_min_m": 5.2,
+      "dist_max_m": 23.7,
+      "en_l_air_s": 0
+     }
+    ],
+    "note": 3.6
+   }
+  },
+  "decale": {
+   "dit": "au mieux 5 fantomes pendant 3 s si chaque fantome part jusqu a 10 s avant ou apres : course de fantomes mise en scene, a dire a l ecran (comme l expert)",
+   "meilleurs": [
+    {
+     "graine": 6000740,
+     "carte": "nuages",
+     "meteo": "nuit",
+     "seule": "champion-ryzen",
+     "t0": 30,
+     "t1": 33,
+     "n": 5,
+     "ecart_min_entre_fantomes_m": 6.3,
+     "fantomes": [
+      {
+       "id": "g215-fa755091",
+       "avance_s": 0,
+       "dist_min_m": 19.9,
+       "dist_max_m": 25,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-048e2f9e",
+       "avance_s": 0.5,
+       "dist_min_m": 5.7,
+       "dist_max_m": 16,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-1221f707",
+       "avance_s": -0.5,
+       "dist_min_m": 9,
+       "dist_max_m": 22.4,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-10df7b08",
+       "avance_s": 1.5,
+       "dist_min_m": 9,
+       "dist_max_m": 25.4,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-de5e3210",
+       "avance_s": 0.5,
+       "dist_min_m": 13.8,
+       "dist_max_m": 25,
+       "en_l_air_s": 0
+      }
+     ],
+     "note": 5.42
+    },
+    {
+     "graine": 6000740,
+     "carte": "nuages",
+     "meteo": "nuit",
+     "seule": "temoin",
+     "t0": 32,
+     "t1": 35,
+     "n": 5,
+     "ecart_min_entre_fantomes_m": 6.4,
+     "fantomes": [
+      {
+       "id": "fleche-tenue",
+       "avance_s": -0.5,
+       "dist_min_m": 17.2,
+       "dist_max_m": 28.3,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-7c9d26e8",
+       "avance_s": 1,
+       "dist_min_m": 12.4,
+       "dist_max_m": 19.6,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-fa755091",
+       "avance_s": 1,
+       "dist_min_m": 7.5,
+       "dist_max_m": 24,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-1221f707",
+       "avance_s": 0.5,
+       "dist_min_m": 9.8,
+       "dist_max_m": 23.7,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "meneur-g10",
+       "avance_s": 1.5,
+       "dist_min_m": 16.2,
+       "dist_max_m": 28.8,
+       "en_l_air_s": 0
+      }
+     ],
+     "note": 5.42
+    },
+    {
+     "graine": 6000740,
+     "carte": "nuages",
+     "meteo": "nuit",
+     "seule": "g215-7c9d26e8",
+     "t0": 33,
+     "t1": 36,
+     "n": 5,
+     "ecart_min_entre_fantomes_m": 5.7,
+     "fantomes": [
+      {
+       "id": "temoin",
+       "avance_s": -1,
+       "dist_min_m": 12.4,
+       "dist_max_m": 19.6,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "fleche-tenue",
+       "avance_s": -1.5,
+       "dist_min_m": 8.2,
+       "dist_max_m": 19.5,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-fa755091",
+       "avance_s": 0,
+       "dist_min_m": 6.4,
+       "dist_max_m": 26.3,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-1221f707",
+       "avance_s": -0.5,
+       "dist_min_m": 11.2,
+       "dist_max_m": 16.5,
+       "en_l_air_s": 0
+      },
+      {
+       "id": "g215-de5e3210",
+       "avance_s": 1,
+       "dist_min_m": 5.1,
+       "dist_max_m": 28.7,
+       "en_l_air_s": 0
+      }
+     ],
+     "note": 5.38
+    }
+   ]
+  }
+ },
+ "demande_stricte": {
+  "regle": "voiture seule au sol ; chaque fantome entre 5 et 30 m d elle a chaque case de 0,1 s ; aucune paire de fantomes a moins de 4.5 m ; instants interdits : 6000740 6.4-12.4 s, 6001147 6.8-15 s ; note = nombre de fantomes + ecart minimal entre deux / 15 (choix du casting)",
+  "decalage_max_s": 10,
+  "candidats": 0
+ }
+}
