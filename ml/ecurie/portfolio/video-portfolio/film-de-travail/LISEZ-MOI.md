@@ -47,8 +47,9 @@ Pour mettre un nouvel essai tourné dans le film, on coupe le morceau de maquett
    - Il ne prend pas de place quand le tournage qui tient `verrou-tournage` n'en a pas.
    - Toutes les 60 images, il regarde si un tournage attend. Si oui, il ferme Chrome, rend sa place et reprend plus tard à la même image.
    - La place est rendue même si le processus est tué.
-   - Il ne prend jamais le verrou de tournage. Les images JPEG passent en BT.709, plage limitée. Le bandeau est `banniere.html` (la mention de la charte,
-   coin bas-droit), en PNG posé par ffmpeg.
+   - Il ne prend jamais le verrou de tournage.
+   - Les images JPEG passent en BT.709, plage limitée. Le bandeau est `banniere.html` (la mention de la charte, coin bas-droit, à 55 %),
+     en PNG posé par ffmpeg.
 3. **Le son.** Une seule partition pour tout le film → `son/mixer.cjs` → `son/masteriser.cjs` (−14 LUFS, −1 dBTP).
 4. **L'assemblage.** `reglages/assembler.cjs` vérifie chaque morceau, colle la vidéo sans la réencoder et pose le master en AAC 320 k.
 5. **La planche et le tableau.**
