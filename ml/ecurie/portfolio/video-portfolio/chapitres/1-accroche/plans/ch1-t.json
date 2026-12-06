@@ -1,0 +1,193 @@
+{
+ "nom": "ch1-t",
+ "note": "Chapitre 1, plans T1-T2-T3-L (images 962-1375) : ralenti 8,60 -> 9,40 s, temps fige a 9,40 s (sept voitures qui se croisent en piquant vers la route d'en bas), tout repart (six poses 9,50-9,72 s), m5 se pose a 12,23 s.",
+ "duree": 6.9,
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "m1-g6000740"
+  },
+  {
+   "rejeu": "m2-g6000740",
+   "teinte": {
+    "couleur": "#22e6ff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m3-g6000740",
+   "teinte": {
+    "couleur": "#ffd23f",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m4-g6000740",
+   "teinte": {
+    "couleur": "#9d4dff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m5-g6000740",
+   "teinte": {
+    "couleur": "#3dff9e",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m6-g6000740",
+   "teinte": {
+    "couleur": "#ff6a2b",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m7-g6000740",
+   "teinte": {
+    "couleur": "#4d8bff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m8-g6000740",
+   "teinte": {
+    "couleur": "#ff4d6d",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "m1-g6000740",
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "temps": [
+  {
+   "a": 0,
+   "course": 8.593
+  },
+  {
+   "a": 0.461111,
+   "course": 9.013
+  },
+  {
+   "a": 0.922222,
+   "course": 9.297
+  },
+  {
+   "a": 1.383333,
+   "course": 9.4
+  },
+  {
+   "a": 4.133333,
+   "gel": true
+  },
+  {
+   "a": 4.3,
+   "course": 9.533333,
+   "net": true
+  },
+  {
+   "a": 4.8,
+   "course": 10.333333
+  },
+  {
+   "a": 5.216667,
+   "course": 10.875
+  },
+  {
+   "a": 5.516667,
+   "course": 11.175
+  },
+  {
+   "a": 6.9,
+   "course": 12.558333
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 1.383333,
+   "camera": "drone",
+   "cible": "m6-g6000740",
+   "hauteur": [
+    14,
+    8
+   ],
+   "recul": [
+    16,
+    12
+   ],
+   "cote": [
+    6,
+    3
+   ],
+   "vise": 12,
+   "fov": 50
+  },
+  {
+   "de": 1.383333,
+   "a": 4.133333,
+   "camera": "orbite",
+   "cible": "m6-g6000740",
+   "rayon": 20,
+   "hauteur": [
+    -2,
+    4
+   ],
+   "angle": [
+    0,
+    360
+   ],
+   "lineaire": true,
+   "fov": 50
+  },
+  {
+   "de": 4.133333,
+   "a": 5.516667,
+   "camera": "poursuite",
+   "cible": "m6-g6000740",
+   "recul": 10,
+   "hauteur": 4,
+   "vise": 6,
+   "fov": 55
+  },
+  {
+   "de": 5.516667,
+   "a": 6.9,
+   "camera": "fixe",
+   "cible": "m5-g6000740",
+   "pris": 0.763,
+   "decalage": [
+    4,
+    0.6,
+    25
+   ],
+   "fov": 36
+  }
+ ]
+}

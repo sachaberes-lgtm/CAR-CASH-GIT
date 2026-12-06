@@ -1,0 +1,113 @@
+{
+ "nom": "ch1-m3",
+ "note": "Chapitre 1, plan M3 (images 879-961) : le plongeon groupe par-dessus le bord de la route, course 5,60 -> 6,98 s en temps reel (sauts a 6,40-6,52 s).",
+ "duree": 1.383333,
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "m1-g6000740"
+  },
+  {
+   "rejeu": "m2-g6000740",
+   "teinte": {
+    "couleur": "#22e6ff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m3-g6000740",
+   "teinte": {
+    "couleur": "#ffd23f",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m4-g6000740",
+   "teinte": {
+    "couleur": "#9d4dff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m5-g6000740",
+   "teinte": {
+    "couleur": "#3dff9e",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m6-g6000740",
+   "teinte": {
+    "couleur": "#ff6a2b",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m7-g6000740",
+   "teinte": {
+    "couleur": "#4d8bff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "m8-g6000740",
+   "teinte": {
+    "couleur": "#ff4d6d",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "m1-g6000740",
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "temps": [
+  {
+   "a": 0,
+   "course": 5.6
+  },
+  {
+   "a": 1.383333,
+   "course": 6.983333
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 1.383333,
+   "camera": "fixe",
+   "cible": "m6-g6000740",
+   "pris": 0.6,
+   "decalage": [
+    8,
+    -3,
+    30
+   ],
+   "fov": 40
+  }
+ ]
+}

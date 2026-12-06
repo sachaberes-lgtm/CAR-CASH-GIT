@@ -54,9 +54,10 @@ brutal), la place du texte et le logo. Le son, s'il est allumé : la boucle hype
 <script>
 (function(){'use strict';
 /* ===== LA GRILLE ET LES PLANS (6/12, ch1 : le découpage, image près) ===== */
-/* (6/12, consigne de Sacha : « le jeu d'abord ») le trait et le logo tiennent en 2,9 s : le logo dure une mesure et finit le chapitre,
-   la musique entre 16 mesures avant lui (image 92,86) */
-const IPS=60,TOTAL=1500,TEMPS=60/174*IPS,MESURE=4*TEMPS,ENTREE=TOTAL-83-16*MESURE;
+/* (6/12, consigne de Sacha : « le jeu d'abord ») le trait et le logo tiennent en 2,9 s ; (verdict du chef, 6/12) le logo tient
+   124 images (2,07 s, dont 1,8 s fixe) et finit le chapitre, la musique entre 16 mesures avant lui (image 51,86) : le trait (52 images) cède
+   les 41 images au logo, pour que toutes les coupes restent sur un premier temps */
+const IPS=60,TOTAL=1500,TEMPS=60/174*IPS,MESURE=4*TEMPS,LOGO_IM=124,ENTREE=TOTAL-LOGO_IM-16*MESURE; /* logo de 124 images (2,07 s, dont 1,8 s fixe) : verdict du chef 6/12 */
 const premier=m=>Math.round(ENTREE+m*MESURE);
 const PLANS=[
  {id:'P01',nom:'le trait',de:0,a:premier(0),sc:'trait',txt:'Noir. Un trait de lumière rose traverse l\'écran (dans le jeu : la traînée de l\'expert seule dans le noir), s\'embrase → coupe franche sur l\'entrée de la musique.'},
@@ -69,12 +70,12 @@ const PLANS=[
  {id:'M1',nom:'le drone plonge',de:premier(6),a:premier(8),sc:'M',txt:'Vue du ciel sur 16 bots sur la même route ; la caméra plonge jusqu\'au ras de la meute.'},
  {id:'M2',nom:'dans la meute',de:premier(8),a:premier(9),sc:'M',txt:'Au milieu des 16 : un dépassement de chaque côté de l\'objectif.'},
  {id:'M2b',nom:'la meute défile',de:premier(9),a:premier(10),sc:'M',txt:'Travelling latéral au ras de la route : la meute défile de profil, traînées de toutes les couleurs.'},
- {id:'M3',nom:'ils décollent ensemble',de:premier(10),a:premier(11),sc:'M',txt:'Dix bots quittent la route ensemble au-dessus de la mer de nuages (graine 6000740, 6,4 s). La musique s\'arrête net 8 images avant la mesure suivante.'},
- {id:'T1',nom:'le temps ralentit',de:premier(11),a:premier(12),sc:'M',txt:'Speed ramp : le temps tombe de 1 à 0 pendant qu\'ils montent, ailes ouvertes.'},
- {id:'T2',nom:'le temps arrêté',de:premier(12),a:premier(14),sc:'M',txt:'Temps figé à l\'instant du croisement ; la caméra fait le tour complet de la scène figée.'},
- {id:'T3',nom:'tout repart',de:premier(14),a:premier(15),sc:'M',txt:'Tout repart d\'un coup (vitesse 1,6) ; la musique revient pleine. Fouet de caméra, poursuite qui plonge.'},
- {id:'L',nom:'atterrissage',de:premier(15),a:premier(16),sc:'M',txt:'Pose sur le premier temps (image '+premier(15)+'), elle fonce et passe au-dessus de la caméra.'},
- {id:'LOGO',nom:'flash, CASH CAR',de:premier(16),a:TOTAL,sc:'logo',txt:'Flash blanc, le logo CASH CAR pixel or extrudé frappe sur le premier temps (image '+premier(16)+') : une mesure, 1,38 s.'}
+ {id:'M3',nom:'le plongeon',de:premier(10),a:premier(11),sc:'M',txt:'La meute plonge ensemble par-dessus le bord de la route (graine 6000740, 6,40–6,52 s), vers une boucle plus basse de la même route. La musique s\'arrête net 8 images avant la mesure suivante.'},
+ {id:'T1',nom:'le temps ralentit',de:premier(11),a:premier(12),sc:'M',txt:'Coupe en avant (8,60 s) : elles piquent vers la route d\'en bas, ailes ouvertes ; le temps tombe de 1 à 0.'},
+ {id:'T2',nom:'le temps arrêté',de:premier(12),a:premier(14),sc:'M',txt:'Temps figé à 9,40 s : sept voitures se croisent en piquant vers la route d\'en bas ; la caméra fait le tour complet de la scène figée.'},
+ {id:'T3',nom:'tout repart',de:premier(14),a:premier(15),sc:'M',txt:'Tout repart d\'un coup (vitesse 1,6) : six atterrissages en rafale ; la musique revient pleine.'},
+ {id:'L',nom:'le dernier se pose',de:premier(15),a:premier(16),sc:'M',txt:'Caméra basse, la meute passe au-dessus ; m5 remonte de sous la route et se pose devant l\'objectif sur le 4e temps (image '+Math.round(premier(15)+3*TEMPS)+').'},
+ {id:'LOGO',nom:'flash, CASH CAR',de:premier(16),a:TOTAL,sc:'logo',txt:'Flash blanc, le logo CASH CAR pixel or extrudé frappe sur le premier temps (image '+premier(16)+') : 124 images (2,07 s), fixe dès l’image '+(premier(16)+16)+'.'}
 ];
 const planDe=f=>PLANS.find(p=>f>=p.de&&f<p.a)||PLANS[PLANS.length-1];
 const COUPE_MUSIQUE=premier(11)-8,RETOUR_MUSIQUE=premier(14);
