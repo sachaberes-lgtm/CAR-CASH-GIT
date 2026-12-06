@@ -70,3 +70,8 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
   l'expert en max sans plafond, jusqu'à sa vraie mort : `expert-g6000481-complet.json`, même début, donc les dépassements de l'essai restent
   valables. Les chiffres de fin viendront de ce rejeu-là : chrono à la mort, figures, raccourcis, vrai crash. `chiffres.champion` reste null
   d'ici là, et `championMax` reste pour mémoire, jamais à l'écran.
+- **Vitesse à l'écran (chef, 6 h 15, unité trouvée par ch5)** : on affiche seulement ce que montre le compteur du jeu. Au sol, il affiche `|vA| × 3,6 × SPD × vitMult()`
+  (`code/moteur/boucle-2-conduite.js:140`, SPD = 0,48). La trajectoire garde `|vA| × SPD × 3,6` dans la colonne `kmh` (`code/moteur/enregistreur-jeu.js:70`)
+  et `vitMult()` dans la colonne `vm`. Le montage affiche donc `kmh × vm`, **au sol seulement**. En vol, la trajectoire compte aussi la chute,
+  alors que le compteur ne la compte pas (`volH`, `boucle-3-physique.js:392`) : on n'affiche rien plutôt qu'un chiffre faux. Dans l'essai (expert de 21 à 31 s),
+  l'expert est au sol tout le temps, et le compteur va de 444 à 572 km/h. Les « 722 km/h » (`fin.vmax` du rejeu) sont d'unité non vérifiée et ne vont jamais à l'écran.

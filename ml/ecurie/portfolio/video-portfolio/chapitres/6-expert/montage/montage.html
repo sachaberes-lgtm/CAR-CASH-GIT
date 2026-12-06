@@ -19,7 +19,8 @@
                  chaque bot montre ses touches a SON temps de course (temps de l'hote + avance) et son avance au-dessus de lui,
                  et la mention LES BOTS PARTENT AVEC DE L'AVANCE reste a l'ecran (verdict casting-expert-max : condition d'honnetete)]
                 [&titre=<nom en bas a droite, defaut MAIN DE ROBOT>]
-   Les compteurs : chrono, puis les FIGURES payees si la course en a, sinon les PIECES ramassees (evenements piece) et la vitesse (kmh),
+   Les compteurs : chrono, puis les FIGURES payees si la course en a, sinon les PIECES ramassees (evenements piece) et la vitesse DU COMPTEUR
+   DU JEU (au sol seulement, voir kmhA),
    tout lu dans la trajectoire sans ecran de la voiture a main de robot.
    Lance par : node reglages/lancer-page.cjs chapitres/6-expert/montage "montage.html?…" "$VIDEO_LABO/ch6/…" --qui "ch6 montage" */
 'use strict';
@@ -65,7 +66,12 @@ const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t
   /* les figures payees de la voiture a main de robot : sa trajectoire sans ecran (gz), evenements figure_payee */
   const tz=await fetch('/labo/'+LABO+'/trajectoires/'+ROBOT+'.json.gz');const traj=JSON.parse(await new Response(tz.body.pipeThrough(new DecompressionStream('gzip'))).text());
   const figures=traj.ev.filter(e=>e[1]==='figure_payee').map(e=>e[0]),pieces=traj.ev.filter(e=>e[1]==='piece').map(e=>e[0]);
-  const cT=traj.cols.indexOf('t'),cK=traj.cols.indexOf('kmh'),kmhA=t=>{let k=null;for(const r of traj.ech){if(r[cT]>t)break;k=r[cK];}return k;};
+  /* LA VITESSE DU COMPTEUR DU JEU (chef, 6/12 : « seulement la vitesse du compteur du jeu ») : au sol le compteur affiche |vA| x 3,6 x SPD x vitMult()
+     (code/moteur/boucle-2-conduite.js:140) ; la trajectoire garde |vA| x SPD x 3,6 (colonne kmh, code/moteur/enregistreur-jeu.js:70) et vitMult()
+     (colonne vm) : compteur = kmh x vm, au sol seulement (m = 0). En l'air la trajectoire compte aussi la chute (hypot 3D), le compteur non
+     (volH, boucle-3-physique.js:392) : rien n'est affiche en vol plutot qu'un chiffre faux. */
+  const cT=traj.cols.indexOf('t'),cK=traj.cols.indexOf('kmh'),cV=traj.cols.indexOf('vm'),cM=traj.cols.indexOf('m');
+  const kmhA=t=>{let r0=null;for(const r of traj.ech){if(r[cT]>t)break;r0=r;}return r0&&r0[cM]===0?r0[cK]*(cV>=0?r0[cV]:1):null;};
   /* les avances (s) des voitures, lues dans le plan du studio : 0 sans plan9 */
   const P9=Q.get('plan9')?await (await fetch('/depot/'+Q.get('plan9'))).json():null;
   const avance=ids.map(id=>{const v=P9&&P9.voitures.find(x=>x.rejeu===id);return (v&&+v.avance)||0;});
