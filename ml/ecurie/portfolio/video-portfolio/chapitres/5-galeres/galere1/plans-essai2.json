@@ -1,0 +1,11 @@
+{"seed":44,"sol":1,"plans":[
+ {"id":"a-p0","de":1780,"n":1,"cam":{"type":"suit","bot":0,"recul":16,"h":7,"vise":24}},
+ {"id":"b-p1-pt1","de":1870,"n":1,"cam":{"type":"point","bot":20,"s":1662,"lat":-24,"h":-3,"vise":0,"leve":0}},
+ {"id":"c-p1-pt2","de":1905,"n":1,"cam":{"type":"point","bots":[5,7,12,4,0,6,10,11,14],"s":1665,"lat":-30,"h":2,"vise":0,"leve":0}},
+ {"id":"d-p1-pt3","de":1930,"n":1,"cam":{"type":"point","bots":[0,6,10,11,14],"s":1668,"lat":-30,"h":2,"vise":0,"leve":0}},
+ {"id":"e-p2","de":1960,"n":1,"cam":{"type":"suit","bot":14,"recul":10,"h":8,"cote":6,"vise":6,"leve":-2}},
+ {"id":"f-p3","de":2050,"n":1,"cam":{"type":"suit","bot":20,"recul":10,"h":6,"vise":0,"leve":-3}},
+ {"id":"g-p4a","de":2200,"n":1,"cam":{"type":"suit","bots":[20,5,7,12,4,0,6,10,11,14],"recul":-20,"h":30,"cote":-30,"vise":0,"leve":0}},
+ {"id":"h-p4b","de":2262,"n":1,"cam":{"type":"suit","bots":[20,5,7,12,4,0,6,10,11,14],"recul":40,"h":25,"vise":0,"leve":0}},
+ {"id":"i-p4c","de":2300,"n":1,"cam":{"type":"suit","bots":[0,6,10,11,14],"recul":40,"h":25,"vise":0,"leve":0}}
+]}
