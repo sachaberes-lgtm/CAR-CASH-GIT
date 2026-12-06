@@ -38,7 +38,8 @@ CLAUDE FABLE » (T(32) → T(39) : 5,1 s).
   sans se recouvrir (casting, `CASTING-ch3-FANTOMES-NON` : rester à moins de 30 m pendant 4 s, c'est moins de 22 km/h d'écart ; les cerveaux
   assez proches roulent à moins de 2 m). Graine 6000740, voiture seule g215-90c6218e, fantômes g215-3b2d7c51, -7c9d26e8, -fa755091 (5-24 m
   d'elle, 8,9 m au moins entre eux), course 12,4 → 18,0 s à ×0,55. Les fantômes apparaissent aux images 176, 220, 263. Plan `plans/ch3-a1a2-v2.json`.
-- **B1** : la meute de niveaux accordée (casting, graine 6001147, régime max). **ch1 prend son décollage** (course 6,8 → 8,6 s) : correction
+- **B1** (6/12 11 h, v2) : le repli v1 (éventail vu de 180-380 m) est refusé, caisses de 15-23 px. **v2** : 6001147, course 19,4 → 23,4 s (×0,55), main lente, machine et génération 51 à moins de 40 m, le témoin qui revient se poser parmi eux à 22,2 s ; drone sur leur barycentre à 45-55 m ; flèche tenue et génération 215 masquées (trop loin). Plan `plans/ch3-b1-v2.json`.
+  Historique : la meute de niveaux accordée (casting, graine 6001147, régime max). **ch1 prend son décollage** (course 6,8 → 8,6 s) : correction
   de la session chef (6/12, 5 h 35). Demande au casting d'un autre saut de groupe (`demandes/ch3-pour-casting-saut-b1.md`) ; d'ici là, **le repli
   accordé** : la même meute APRÈS 8,6 s, l'éventail (214 → 400 m mesurés) qui retombe et se pose de 9,4 à 11,4 s, vu de très haut (drone
   180 → 380 m), 6 voitures (sans champion-ryzen, comme ch1). Plan `plans/ch3-b1b2.json`, ralenti ×0,34 puis temps réel à T(22).
