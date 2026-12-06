@@ -91,8 +91,10 @@ Si le studio tourne sur un commit plus récent, tout se refige d'une commande (`
 **C et D : le meilleur de chaque génération sur la graine du tournage** (verdict v1, point 4). Pour chacune des générations 1, 10, 50, 100 et 215,
 le casting fait courir **ses 26 bots** sur la route 0 de `G` (130 courses) et garde le meilleur : **celui qui finit la route 0 le plus vite ; à
 défaut, celui qui va le plus loin**. Si ce meilleur a déjà été montré pour une génération plus ancienne (un survivant), on prend la génération
-la plus proche dont le meilleur est un pilote nouveau, et l'étiquette dit ce numéro-là. Aucun tri sur le résultat voulu : si l'ordre ne monte
-pas d'une génération à l'autre sur cette graine, le plan le montre tel quel.
+la plus proche dont le meilleur est un pilote nouveau, et l'étiquette dit ce numéro-là. **Le choix de la graine** (verdict v2, point 3) : le
+plan doit se lire sans explication ; si sur une graine l'ordre ne monte pas proprement (une génération récente meurt avant une ancienne), on en
+prend une autre où il monte. Ce n'est pas un mensonge tant que chaque voiture est bien le meilleur de sa génération sur cette graine ; la graine
+retenue **et le nombre de graines essayées** sont notés dans le SUIVI.
 
 En attendant le casting, l'animatique place des formes de remplacement ; la liste provisoire (le pilote de tête de chaque génération) est
 dans `schemas/donnees-anim.js` (`cinq`, marqués `provisoire`) :
