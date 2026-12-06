@@ -52,15 +52,25 @@ La **livrée** (les trois traits sous les titres du jeu) : magenta · cyan · or
 
 | nom | p | hauteur de la capitale |
 |---|---|---|
-| mention | 4 | 28 px |
-| texte | 4 | 28 px |
-| mot | 6 | 42 px |
+| mention, texte, mot, étiquettes | 6 | 42 px |
 | titre | 8 | 56 px |
 | grand | 12 | 84 px |
 | carton | 16 | 112 px |
 | écran | 24 | 168 px |
 
-  Rien d'autre.
+  Rien d'autre. Aucun texte à lire sous 42 px (consigne : au moins 32 px ; les tailles sont paires, donc 6).
+- **Le titre de chapitre a UNE place**, la même dans les sept chapitres (`G.titreChapitre`) : en haut à gauche, x 96, le numéro (p6, or) à
+  y 96, le titre (p12, penché) dessous. Taille, entrée (balayage, 1 s en tout) et sortie (les lignes filent à droite) sont celles du composant :
+  ne passer que `numero` et `titre`.
+- **Tout ce qui est en bas** part du même coin : x 96, ligne de base 984 (nom de map, texte tapé, compteur, barre).
+
+## La lisibilité sur le jeu (« le jeu d'abord », 6/12)
+
+Les textes se posent sur des images du jeu, souvent très claires (nuages à midi, banquise). Chaque composant porte lui-même sa lisibilité, sans bande ni cadre :
+- une **ombre portée dure** : chaque bloc répété en encre (`#07050f`, 92 %), décalé de p/2 en bas à droite (au moins 2 px). C'est le relief des jeux pixel ;
+- une **ombre douce** : la forme en encre, réduite ×8 et ×24 puis agrandie, à 62 % : un halo sombre qui détache le texte d'un ciel blanc sans se voir sur un fond sombre.
+`CHARTE.peindreLisible(g, blocs, style, force)` fait les deux ; `CHARTE.ombreDouce(g, dessin, force)` pour une forme quelconque ; réglage commun `CHARTE.OMBRE`.
+`planche.html` montre tout sur les images les plus claires du jeu (`repertoire-maps/img/` : nuages-midi, banquise-midi, dunes-matin…).
 
 ## Les courbes (`CHARTE.E`)
 
@@ -76,17 +86,17 @@ La **livrée** (les trois traits sous les titres du jeu) : magenta · cyan · or
 
 | composant | réglages principaux | ce qu'il fait |
 |---|---|---|
-| `titreChapitre` | `numero`, `titre`, `x`, `ligne`, `duree:60` | « 02 » en or, puis le titre en grand, penché. Un balayage allume les blocs : chacun naît blanc, puis prend sa couleur. La livrée file dessous. Sortie : les lignes partent à droite. |
+| `titreChapitre` | `numero`, `titre` (place et taille FIXES), `duree:60` | « 02 » en or, puis le titre en grand, penché. Un balayage allume les blocs : chacun naît blanc, puis prend sa couleur. La livrée file dessous. Sortie : les lignes partent à droite. |
 | `carton` | `mot`, `chiffre`, `duree:72`, `sortie:'coupe'\|'fondu'` | plein écran (GALÈRE 1) : glitch de 7 images, puis le chiffre frappe en rouge avec un dépassement |
 | `texteQuiSEcrit` | `texte`, `cadence:2`, `debutSortie` | un signe toutes les 2 images, curseur magenta ; s'efface à l'envers |
-| `compteur` | `valeur: f => n`, `chiffres`, `etiquette`, `seuils:[[30,C.or]]`, `format` | sur des DONNÉES image par image : un chiffre qui change passe en deux temps (l'ancien monte, le nouveau arrive) et éclate ; trop rapide, il saute. `format` pour un chrono. |
+| `compteur` | `valeur: f => n`, `chiffres`, `etiquette` (p12, étiquette p6), `seuils:[[30,C.or]]`, `format` | sur des DONNÉES image par image : un chiffre qui change passe en deux temps (l'ancien monte, le nouveau arrive) et éclate ; trop rapide, il saute. `format` pour un chrono. |
 | `lieu` | `nom`, `duree:60` | le nom de la map en bas à gauche : un trait cyan pousse, le nom se découvre |
 | `mention` | `texte`, `coin:'bd'\|'bg'\|'hd'\|'hg'` | petit texte discret en coin (PALIER 30) |
 | `flash` | `duree:24`, `couleur`, `force` | blanc chaud : monte en 2 images, retombe en exponentielle |
 | `logo` / `blocsLogo` | `p:24`, `cx`, `cy`, `sousTitre`, `apparition(bloc, f)` | le logo du jeu, CASH CAR en or extrudé et penché, livrée dessous. Entrée « chaleur » : le métal naît blanc et refroidit, puis un reflet passe. `blocsLogo()` donne la grille de blocs, pour les allumer un par un (ch7). |
 | `mot` | `texte`, `centre`, `p:12` | un mot qui claque (NON.) : glitch bref, frappe grand et blanc, se pose |
 | `etiquette` | `texte`, `x`, `y` (le point visé) | un cartouche au-dessus d'une voiture, avec une pointe ; suit `images.json` → `ecran` du studio |
-| `barre` | `valeur: f => 0..1`, `segments`, `etiquette` | une barre de vie en segments : la part perdue reste blanche un instant, la barre rougit sous 25 % |
+| `barre` | `valeur: f => 0..1`, `segments`, `etiquette`, `hauteur:24` | une barre de vie en segments : la part perdue reste blanche un instant, la barre rougit sous 25 % |
 
 **Les chiffres montrés viennent toujours de vraies données**, image par image : celles du studio (`images.json`, `sons.json`) ou du casting.
 Les valeurs de `planche.html` ne sont là que pour la démonstration.
@@ -95,3 +105,4 @@ Les valeurs de `planche.html` ne sont là que pour la démonstration.
 
 - `shadowBlur` en `lighter` casse la toile dans Chrome sans fenêtre. La lueur est donc faite à la main : réduction, agrandissement, `lighter`.
 - Ne jamais poser un bloc sur une coordonnée impaire : la chroma 4:2:0 baverait.
+- `melange()` rend `rgb(…)` : `rvb()` le relit (avant le 6/12, le logo naissait brun parce qu'une couleur `rgb(…)` re-mélangée était refusée par la toile).
