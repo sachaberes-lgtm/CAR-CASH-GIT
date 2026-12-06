@@ -4,11 +4,15 @@
 <script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
 <script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
 <script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/police.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/charte.js"></script>
 <script>
 /* ===== LE MONTAGE DU CHAPITRE 1 PAR L'ENCODEUR COMMUN (6/12/2026, session ch1 : « toute image de la vidéo passe par l'encodeur commun ») =====
    Lit montage.json (les plans, leurs films du studio dans $VIDEO_LABO, les textes), prend chaque image du film au rang exact (LecteurPlan),
    la passe à l'encodeur commun AVEC l'étalonnage commun et la lueur (les plans de ch1 sont tournés en étalonnage NEUTRE : on n'étalonne qu'une
    fois), pose l'habillage (PALIER 30) par-dessus, et marque chaque coupe (image clé). Un film absent : noir et le nom du plan en gris (carton).
+   La charte (CHARTE-v1, charte-son) : montage.json « charte » = [{composant, de, a, reglages}], dessinés dans l'ordre (logo, flash, mention…),
+   chacun à son image f = i − de. Un plan sans film avec « fond »:"noir" est du noir (pas de carton).
    ?montage=<url de montage.json>&nom=<sortie.mp4>&de=<image>&a=<image>&etalonne=1 (si les films sont déjà étalonnés par le studio)
    Lancé sans fenêtre par reglages/lancer-page.cjs (verrou du banc, Chrome muet). */
 'use strict';
@@ -32,8 +36,9 @@ const W=1920,H=1080;
     if(L){const k=(src.image||0)+(i-p.de);if(k>=L.images)throw new Error(p.id+' : image '+k+' demandée, le film en a '+L.images);film=await L.image(k);}
     /* l'habillage : carton si le film manque, puis les textes */
     g.clearRect(0,0,W,H);let rien=true;
-    if(!L){rien=false;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#5a5280';g.font='28px PS2P';g.fillText(p.id+' · '+(p.nom||''),W/2,H/2);
+    if(!L&&p.fond!=='noir'){rien=false;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#5a5280';g.font='28px PS2P';g.fillText(p.id+' · '+(p.nom||''),W/2,H/2);
       g.fillStyle='#3a3460';g.font='14px PS2P';g.fillText('a venir : '+(src.film||'film a tourner'),W/2,H/2+44);}
+    for(const c of M.charte||[]){if(i<c.de||i>=c.a)continue;rien=false;g.save();CHARTE[c.composant](g,i-c.de,c.reglages||{});g.restore();}
     for(const t of M.textes||[]){if(i<t.de||i>=t.a)continue;const fe=t.fonduEntree||8,fs=t.fonduSortie||16;
       const al=Math.max(0,Math.min(1,(i-t.de)/fe,(t.a-i)/fs));if(al<=0)continue;rien=false;
       g.save();g.globalAlpha=al;g.font=(t.taille||26)+'px PS2P';g.textAlign='right';g.textBaseline='alphabetic';

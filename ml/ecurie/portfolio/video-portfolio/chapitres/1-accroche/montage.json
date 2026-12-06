@@ -160,21 +160,43 @@
    "de": 1376,
    "a": 1500,
    "source": {
-    "film": "ch1/logo/logo.mp4",
-    "image": 0
-   }
+    "film": null
+   },
+   "fond": "noir"
   }
  ],
- "textes": [
+ "textes": [],
+ "elan": 40,
+ "charte": [
   {
-   "texte": "PALIER 30",
+   "composant": "mention",
    "de": 64,
    "a": 548,
-   "fonduEntree": 8,
-   "fonduSortie": 16,
-   "taille": 26,
+   "reglages": {
+    "texte": "PALIER 30",
+    "coin": "bd",
+    "duree": 484
+   },
    "source": "le palier de la course filmee (rejeu), >= 30 a chaque image montree"
+  },
+  {
+   "composant": "logo",
+   "de": 1376,
+   "a": 1500,
+   "reglages": {
+    "p": 24,
+    "cy": 500
+   },
+   "source": "charte v1 (CHARTE-v1-A-VALIDER, 16ace8f72) : le logo du jeu"
+  },
+  {
+   "composant": "flash",
+   "de": 1373,
+   "a": 1397,
+   "reglages": {
+    "duree": 24
+   },
+   "source": "charte v1 : le flash blanc (réservé aux logos, règle du chef)"
   }
- ],
- "elan": 40
+ ]
 }

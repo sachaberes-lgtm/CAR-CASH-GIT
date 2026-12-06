@@ -51,9 +51,31 @@
    "a": 538,
    "source": {
     "film": null
-   }
+   },
+   "fond": "noir"
   }
  ],
  "textes": [],
- "elan": 40
+ "elan": 40,
+ "charte": [
+  {
+   "composant": "logo",
+   "de": 414,
+   "a": 538,
+   "reglages": {
+    "p": 24,
+    "cy": 500
+   },
+   "source": "charte v1 (CHARTE-v1-A-VALIDER, 16ace8f72) : le logo du jeu"
+  },
+  {
+   "composant": "flash",
+   "de": 411,
+   "a": 435,
+   "reglages": {
+    "duree": 24
+   },
+   "source": "charte v1 : le flash blanc (réservé aux logos, règle du chef)"
+  }
+ ]
 }
