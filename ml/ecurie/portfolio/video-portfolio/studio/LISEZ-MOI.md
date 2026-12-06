@@ -113,6 +113,10 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   déphasage** (`lissage`, en images, 9 par défaut, jamais à travers une coupe). `cible` : un rejeu, ou `"groupe"` (le centre des voitures
   visibles : la médiane, puis une moyenne pondérée qui oublie une voiture partie à plus de `groupeRayon` = 35 m), ou `"tete"` (la voiture de
   tête : la plus avancée dans le sens de marche du groupe au MILIEU du plan, suivie tout le plan ; le journal la nomme).
+  Ou `"barycentre"` (6/12) : la moyenne des positions de TOUTES les voitures (celles de `baryVoitures` du plan de caméra, sinon
+  `plan.barycentre`, sinon toutes celles dont `visible` n'est pas `false`), sans tri ni seuil : aucun saut quand une voiture passe d'un bord
+  à l'autre (une voiture morte reste à sa dernière pose). Puis lissée dans le temps par une gaussienne de `baryLissage` s (plan de caméra,
+  sinon `plan.barycentreLissage`, 1 s par défaut).
 - **Un réglage animé** : une valeur fixe (`12`) ; `[début, fin]` (glisse en douceur sur la durée du plan) ; `[k0, k1, …, kn]` (des clés également
   espacées, courbe de Catmull-Rom) ; ou `{"cles": [[0, 55], [0.3, 60], [1, 85]]}` (des clés à des instants choisis, 0 à 1 du plan). Vaut pour
   `fov`, `recul`, `hauteur`, `cote`, `vise`, `rayon`, `avance`, `roulis`.
@@ -148,6 +152,9 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
 - **`"sonde": {"images": [1, 1764, 1770], "expr": "…"}` dans le plan** (6/12, la mine 7000172 ; autre chose que `--sonde`) : l'expression
   est lue dans le jeu de chaque voiture après ces images de la passe 1 et notée au journal (« sonde <rejeu> image <f> : … »). Avec
   `--camera-seule`, c'est la façon de comparer le décor ou l'état du navigateur à la course sans écran quand un contrôle diffère.
+  `"film": [0, 30, 90]` lit la même expression dans le jeu de l'hôte après ces images du film (passe 2).
+- **`"utile": [45, 659]` dans le plan** (6/12, session chef) : la partie du film montrée au montage (sans l'élan coupé). Les traversées ne font
+  échouer le plan que dedans ; ailleurs, un avertissement (`horsUtile` dans `controle.json`). Sans `utile` : tout le film.
 - **L'étalonnage commun (6/12, demande de charte-son)** : tout film sort avec l'étalonnage de la vidéo entière, le même que les autres
   chapitres. Lueur en lumière linéaire (seuil de luminance 0,55, force 0,30, flou gaussien sigma 7 px au quart de taille, deux passes H + V),
   puis `etalonner()` de `reglages/etalonnage.js` (point noir, courbe en S autour d'un pivot, vibrance, teinte des ombres et des lumières) sur
