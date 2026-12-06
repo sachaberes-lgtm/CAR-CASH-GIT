@@ -1,0 +1,145 @@
+{
+  "nom": "ch5-mine-a-allege",
+  "note": "SECOURS (6/12, 6 h 20 : la mine 7000172 en max ne passe pas le contrôle du navigateur du studio). Épreuve 7000645 en régime ALLÉGÉ (casting/mine-epreuve), même mise en place que mine-a.json : machine entre dans le S vers 1 560 m (image ~2964, 49,40 s), quitte la route (m = 1 à 49,6 s) et heurte la roche image 3007 (50,117 s), sur le temps 29 (a = 3,75) ; ralenti ×0,25 sur le temps d'avant.",
+  "ips": 60,
+  "duree": 4.6875,
+  "sortie": {
+    "largeur": 1920,
+    "hauteur": 1080,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
+  "voitures": [
+    {
+      "rejeu": "machine-g7000645",
+      "nom": "machine, sans frein"
+    }
+  ],
+  "hote": "machine-g7000645",
+  "effetsJeu": true,
+  "temps": [
+    {
+      "a": 0,
+      "course": 47.0698
+    },
+    {
+      "a": 2.8125,
+      "course": 49.8823,
+      "net": true
+    },
+    {
+      "a": 3.75,
+      "course": 50.1167,
+      "net": true
+    },
+    {
+      "a": 4.6875,
+      "course": 51.0542
+    }
+  ],
+  "plans": [
+    {
+      "de": 0,
+      "a": 2.8125,
+      "camera": "poursuite",
+      "cible": "machine-g7000645",
+      "recul": [
+        10,
+        7
+      ],
+      "hauteur": [
+        2.2,
+        1.6
+      ],
+      "vise": 8,
+      "fov": [
+        56,
+        66
+      ]
+    },
+    {
+      "de": 2.8125,
+      "a": 4.6875,
+      "camera": "poursuite",
+      "cible": "machine-g7000645",
+      "recul": {
+        "cles": [
+          [
+            0,
+            7
+          ],
+          [
+            0.5,
+            6
+          ],
+          [
+            0.62,
+            11
+          ],
+          [
+            1,
+            26
+          ]
+        ]
+      },
+      "hauteur": {
+        "cles": [
+          [
+            0,
+            2.4
+          ],
+          [
+            0.5,
+            2.2
+          ],
+          [
+            0.62,
+            3.5
+          ],
+          [
+            1,
+            8
+          ]
+        ]
+      },
+      "vise": 10,
+      "fov": {
+        "cles": [
+          [
+            0,
+            50
+          ],
+          [
+            0.5,
+            44
+          ],
+          [
+            1,
+            54
+          ]
+        ]
+      }
+    }
+  ],
+  "trainee": {
+    "duree": 0.4,
+    "largeur": 0.2,
+    "eclat": 2.2
+  },
+  "ombres": {
+    "carte": 4096,
+    "rayon": 70
+  },
+  "etalonnage": {
+    "exposition": 1.0,
+    "contraste": 1.08,
+    "noir": 0.004,
+    "saturation": 1.08,
+    "vignette": 0.25,
+    "grain": 1.2
+  }
+}

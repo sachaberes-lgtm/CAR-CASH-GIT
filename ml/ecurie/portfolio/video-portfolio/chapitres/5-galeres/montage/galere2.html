@@ -41,7 +41,7 @@ try{
   const enc=await EncodeurCommun.ouvrir({nom:NOM,images:N});
   const hab=document.createElement('canvas');hab.width=1920;hab.height=1080;const g=hab.getContext('2d');
   const premierFrein=window.__freinB.find(s=>s[1]===1);
-  const journal={de:DE,a:A_,images:N,mortA_imageFilmA:mortA,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
+  const journal={de:DE,a:A_,images:N,vitesseA_entreeS:vA,mortA_imageFilmA:mortA,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
   /* la touche ↓, en blocs de la charte (pairs), en bas à droite : au-dessus du compteur (capitale 7 × 8 px sur la ligne 984) et de la ligne de comparaison (7 × 4 px), 24 px d'écart */
   const FLECHE=['..XX..','..XX..','..XX..','XXXXXX','.XXXX.','..XX..'];
   function touche(x,y,on,age){const p=10,cote=96;g.save();
@@ -50,7 +50,12 @@ try{
     if(on&&age<14){g.globalAlpha=1-age/14;g.strokeStyle=C.or;g.lineWidth=6;g.strokeRect(x-age*3,y-age*3,cote+age*6,cote+age*6);}
     g.restore();}
   let allumeDepuis=-99,entreeS=-1,passeF=-1,passe=false,sortieMeme=null;
-  const S_B=2710,BOSSE_B=2787; /* frein-60 : entrée du S, passage de la bosse (scenes/la-mine.json du casting, images du jeu) */
+  /* les repères de la mine, en images du JEU (paramètres ; par défaut la mine 7000172 en max, scenes/la-mine.json du casting) :
+     sA = machine entre dans le S, sB = frein-60 entre dans le S, passeB = frein-60 a passé l'endroit où machine meurt */
+  const S_A=+(Q.get('sA')||2696),S_B=+(Q.get('sB')||2710),PASSE_B=+(Q.get('passeB')||2790);
+  /* la vitesse de machine à l'entrée du S, lue dans SON film (la valeur même de son compteur à cette image) */
+  const kA=imA.images.findIndex(x=>x.image>=S_A),vA=kA>=0?kmh(soA.voitures[0].images[kA]):null;
+  const milliers=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   for(let f=f0;f<f1;f++){
     const b=(f-D.PHASE)/D.IT,enA=b<T_B,k=enA?f-D.img(T_A):f-D.img(T_B);
     const im=(enA?imA:imB).images[k],so=(enA?soA:soB).voitures[0].images[k];
@@ -68,12 +73,12 @@ try{
        frein-60 = le même cerveau que machine, plus la règle du frein (casting, scenes/la-mine.json) */
     if(b>=29&&b<34)CH.texteQuiSEcrit(g,f-D.img(29),{texte:'IL NE FREINAIT JAMAIS',p:G.tailles.mot,debutSortie:D.img(32)-D.img(29)});
     if(b>=33&&!passe)CH.texteQuiSEcrit(g,f-D.img(33),{texte:'LE MÊME, AVEC UN FREIN',p:G.tailles.mot,debutSortie:sortieMeme!=null?sortieMeme-D.img(33):undefined});
-    /* la comparaison, à l'entrée du S de B (image du jeu 2710, casting) : la vitesse de machine au même endroit (image 2696 : 1 595 km/h) */
-    if(!enA&&im.image>=S_B){if(entreeS<0)entreeS=f;const t='SANS FREIN, ICI : 1 595';
+    /* la comparaison, à l'entrée du S de B : la vitesse de machine au même endroit (7000172 : 1 595 km/h, casting) */
+    if(!enA&&vA&&im.image>=S_B){if(entreeS<0)entreeS=f;const t='SANS FREIN, ICI : '+milliers(vA);
       CH.texteQuiSEcrit(g,f-entreeS,{texte:t,p:G.tailles.mention,x:G.droite-CH.largeurTexte(t,G.tailles.mention),ligne:G.ligneBas-7*G.tailles.titre-24,couleur:C.lavande});}
     /* il passe la bosse au sol (image du jeu 2787, m = 0) là où machine décollait et mourait */
-    if(!enA&&im.image>=BOSSE_B+3){if(passeF<0){passeF=f;}passe=true;CH.texteQuiSEcrit(g,f-passeF,{texte:'IL PASSE.',p:G.tailles.mot});}
-    if(!enA&&!passe&&im.image>=BOSSE_B-60&&sortieMeme==null)sortieMeme=f;
+    if(!enA&&im.image>=PASSE_B){if(passeF<0){passeF=f;}passe=true;CH.texteQuiSEcrit(g,f-passeF,{texte:'IL PASSE.',p:G.tailles.mot});}
+    if(!enA&&!passe&&im.image>=PASSE_B-60&&sortieMeme==null)sortieMeme=f;
     if(!enA){const on=freineA(im.image);if(on&&allumeDepuis<0)allumeDepuis=f;if(!on)allumeDepuis=-99;
       touche(G.droite-96,G.ligneBas-7*G.tailles.titre-24-7*G.tailles.mention-24-96,on,on?f-allumeDepuis:99);if(on)journal.freinAllume.push(f);}
     if(f===entreeS)journal.entreeS_B={image:f,kmh:kmh(so)};if(f===passeF)journal.passe_B={image:f,jeu:im.image};

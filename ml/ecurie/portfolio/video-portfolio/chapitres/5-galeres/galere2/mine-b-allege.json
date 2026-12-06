@@ -1,0 +1,95 @@
+{
+  "nom": "ch5-mine-b-allege",
+  "note": "SECOURS (même raison). Épreuve 7000645, ALLÉGÉ : frein-60, premier frein image 2862 (47,70 s) sur le temps 32 ; à 1 560 m (entrée du S) image ~2990 (49,83 s, 1 286 km/h) ; passe 2 000 m image ~3059 (50,98 s) ; meurt bien plus loin (image 3821).",
+  "ips": 60,
+  "duree": 7.5,
+  "sortie": {
+    "largeur": 1920,
+    "hauteur": 1080,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
+  "voitures": [
+    {
+      "rejeu": "frein-60-g7000645",
+      "nom": "frein-60, avec frein"
+    }
+  ],
+  "hote": "frein-60-g7000645",
+  "effetsJeu": true,
+  "temps": [
+    {
+      "a": 0,
+      "course": 47.2313
+    },
+    {
+      "a": 7.5,
+      "course": 54.7313
+    }
+  ],
+  "plans": [
+    {
+      "de": 0,
+      "a": 2.34375,
+      "camera": "poursuite",
+      "cible": "frein-60-g7000645",
+      "recul": [
+        6,
+        7
+      ],
+      "hauteur": [
+        1.2,
+        1.5
+      ],
+      "cote": [
+        2.6,
+        1.8
+      ],
+      "vise": 10,
+      "fov": [
+        48,
+        54
+      ]
+    },
+    {
+      "de": 2.34375,
+      "a": 7.5,
+      "camera": "poursuite",
+      "cible": "frein-60-g7000645",
+      "recul": [
+        9,
+        8
+      ],
+      "hauteur": [
+        2.4,
+        2.0
+      ],
+      "vise": 9,
+      "fov": [
+        60,
+        64
+      ]
+    }
+  ],
+  "trainee": {
+    "duree": 0.4,
+    "largeur": 0.2,
+    "eclat": 2.2
+  },
+  "ombres": {
+    "carte": 4096,
+    "rayon": 70
+  },
+  "etalonnage": {
+    "exposition": 1.0,
+    "contraste": 1.08,
+    "noir": 0.004,
+    "saturation": 1.08,
+    "vignette": 0.25,
+    "grain": 1.2
+  }
+}
