@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 1.0167,
+ "duree": 1.6167,
  "voitures": [
   {
    "rejeu": "main-g6000481"
@@ -29,17 +29,32 @@
  "temps": [
   {
    "a": 0,
+   "course": 65.503
+  },
+  {
+   "a": 0.6,
    "course": 66.103
   },
   {
-   "a": 1.0167,
+   "a": 1.6167,
    "course": 67.1197
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 1.0167,
+   "a": 0.6,
+   "cible": "main-g6000481",
+   "camera": "poursuite",
+   "recul": 6,
+   "hauteur": 3.2,
+   "cote": 2.5,
+   "vise": 10,
+   "fov": 58.8
+  },
+  {
+   "de": 0.6,
+   "a": 1.6167,
    "cible": "main-g6000481",
    "camera": "poursuite",
    "recul": 6,
@@ -52,5 +67,6 @@
    ]
   }
  ],
- "note": "ch2 B02 (images 1037-1097) : palier 4 -> 5 a l'image 1068 (piece de seuil a 66.62 s de course)"
+ "note": "ch2 B02 (images 1037-1097) : palier 4 -> 5 a l'image 1068 (piece de seuil a 66.62 s de course)",
+ "rogner": 36
 }

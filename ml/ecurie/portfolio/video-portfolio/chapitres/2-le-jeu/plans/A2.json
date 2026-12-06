@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 2.5333,
+ "duree": 3.1333,
  "voitures": [
   {
    "rejeu": "main-g6001184"
@@ -29,10 +29,14 @@
  "temps": [
   {
    "a": 0,
+   "course": 95.67
+  },
+  {
+   "a": 0.6,
    "course": 96.27
   },
   {
-   "a": 2.5333,
+   "a": 3.1333,
    "course": 98.8033
   }
  ],
@@ -40,7 +44,18 @@
   {
    "cible": "main-g6001184",
    "de": 0,
-   "a": 2.5333,
+   "a": 0.6,
+   "camera": "poursuite",
+   "recul": 9,
+   "hauteur": 3.5,
+   "vise": 10,
+   "cote": 0,
+   "fov": 62
+  },
+  {
+   "cible": "main-g6001184",
+   "de": 0.6,
+   "a": 3.1333,
    "camera": "poursuite",
    "recul": 9,
    "hauteur": [
@@ -67,5 +82,6 @@
    "fov": 62
   }
  ],
- "note": "ch2 A2 (images 214-365) : CRYPTO CITY orage (route 1) : decollage a 65 m sous la pluie, raccourci de 1 175 m"
+ "note": "ch2 A2 (images 214-365) : CRYPTO CITY orage (route 1) : decollage a 65 m sous la pluie, raccourci de 1 175 m",
+ "rogner": 36
 }

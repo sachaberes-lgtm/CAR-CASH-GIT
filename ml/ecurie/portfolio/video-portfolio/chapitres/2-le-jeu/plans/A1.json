@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 3.5667,
+ "duree": 4.1667,
  "voitures": [
   {
    "rejeu": "main-g6000481"
@@ -29,10 +29,14 @@
  "temps": [
   {
    "a": 0,
+   "course": 103.15
+  },
+  {
+   "a": 0.6,
    "course": 103.75
   },
   {
-   "a": 3.5667,
+   "a": 4.1667,
    "course": 107.3167
   }
  ],
@@ -40,7 +44,17 @@
   {
    "cible": "main-g6000481",
    "de": 0,
-   "a": 3.5667,
+   "a": 0.6,
+   "camera": "poursuite",
+   "recul": 5,
+   "hauteur": 1.4,
+   "vise": 8,
+   "fov": 70
+  },
+  {
+   "cible": "main-g6000481",
+   "de": 0.6,
+   "a": 4.1667,
    "camera": "poursuite",
    "recul": [
     5,
@@ -57,5 +71,6 @@
    ]
   }
  ],
- "note": "ch2 A1 (images 0-213) : MER DE NUAGES soir (route 2) : tailwhip + salto, 76 m de haut, raccourci de 1 067 m, figure payee ; le titre se pose sur la premiere seconde, avant le decollage"
+ "note": "ch2 A1 (images 0-213) : MER DE NUAGES soir (route 2) : tailwhip + salto, 76 m de haut, raccourci de 1 067 m, figure payee ; le titre se pose sur la premiere seconde, avant le decollage",
+ "rogner": 36
 }

@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 2.5333,
+ "duree": 3.1333,
  "voitures": [
   {
    "rejeu": "main-g6000481"
@@ -29,10 +29,14 @@
  "temps": [
   {
    "a": 0,
+   "course": 54.13
+  },
+  {
+   "a": 0.6,
    "course": 54.73
   },
   {
-   "a": 2.5333,
+   "a": 3.1333,
    "course": 57.2633
   }
  ],
@@ -40,7 +44,18 @@
   {
    "cible": "main-g6000481",
    "de": 0,
-   "a": 2.5333,
+   "a": 0.6,
+   "camera": "travelling",
+   "cote": 30,
+   "hauteur": 22,
+   "avance": -20,
+   "vise": 4,
+   "fov": 55
+  },
+  {
+   "cible": "main-g6000481",
+   "de": 0.6,
+   "a": 3.1333,
    "camera": "travelling",
    "cote": [
     30,
@@ -58,5 +73,6 @@
    "fov": 55
   }
  ],
- "note": "ch2 A6 (images 824-975) : EN ORBITE matin (route 1) : salto a 218 m au-dessus de la planete, raccourci de 322 m, figure payee"
+ "note": "ch2 A6 (images 824-975) : EN ORBITE matin (route 1) : salto a 218 m au-dessus de la planete, raccourci de 322 m, figure payee",
+ "rogner": 36
 }

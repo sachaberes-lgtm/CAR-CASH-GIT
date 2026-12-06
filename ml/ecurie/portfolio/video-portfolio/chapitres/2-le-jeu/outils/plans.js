@@ -18,7 +18,18 @@ const IPS=60,s=i=>+(i/IPS).toFixed(4);
 const COMMUN={ips:IPS,sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
   trainee:{on:false},ombres:{carte:4096,rayon:80},effetsJeu:true}; /* pas de bloc etalonnage : le studio applique l'etalonnage commun (5 h 05) */
 /* une voiture seule, le jeu pur : ses effets du jeu (nitro, feu, rubans) sont gardes (effetsJeu), pas de trainee du studio en plus (trainee.on false) */
-const ecrire=(nom,plan)=>{const f=path.join(SORTIE,nom+'.json');fs.writeFileSync(f,JSON.stringify(Object.assign({nom:'ch2-'+nom},COMMUN,plan,choix.reglages||{}),null,1));return f;};
+/* L'AVANCE (6/12, essai v2 : les 29 premieres images d'un plan sortaient noires) : chaque plan est tourne 0,6 s (36 images) plus tot, la course
+   et la camera tenues a leur etat de depart pendant l'avance ; outils/coller.cjs coupe ces 36 images (--rogner 36). */
+const AVANCE=36,AV=AVANCE/IPS;
+const debutDe=v=>Array.isArray(v)?v[0]:(v&&v.cles?v.cles[0][1]:v);
+function avancer(plan){
+  const t0=plan.temps[0].course;
+  plan.temps=[{a:0,course:+(t0-AV).toFixed(4)}].concat(plan.temps.map(q=>Object.assign({},q,{a:+(q.a+AV).toFixed(4)})));
+  const p0=plan.plans[0],fixe={};for(const k in p0)fixe[k]=['camera','cible','de','a'].includes(k)?p0[k]:debutDe(p0[k]);
+  plan.plans=[Object.assign(fixe,{de:0,a:+AV.toFixed(4)})].concat(plan.plans.map(q=>Object.assign({},q,{de:+(q.de+AV).toFixed(4),a:+(q.a+AV).toFixed(4)})));
+  if(plan.secousses)plan.secousses=plan.secousses.map(q=>Object.assign({},q,{a:+(q.a+AV).toFixed(4)}));
+  plan.duree=+(plan.duree+AV).toFixed(4);plan.rogner=AVANCE;return plan;}
+const ecrire=(nom,plan)=>{plan=avancer(plan);const f=path.join(SORTIE,nom+'.json');fs.writeFileSync(f,JSON.stringify(Object.assign({nom:'ch2-'+nom},COMMUN,plan,choix.reglages||{}),null,1));return f;};
 const res=[];
 /* controle : la course hote doit vivre pendant tout le plan (studio : « elle doit vivre pendant tout le plan »). La lecture de la course
    (lire.js --json, dans le labo du chapitre : $VIDEO_LABO/ch2/labo/lecture-<rejeu>.json) donne sa fin.

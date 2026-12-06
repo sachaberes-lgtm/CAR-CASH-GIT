@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 2.55,
+ "duree": 3.15,
  "voitures": [
   {
    "rejeu": "main-g6000481"
@@ -29,10 +29,14 @@
  "temps": [
   {
    "a": 0,
+   "course": 211.1
+  },
+  {
+   "a": 0.6,
    "course": 211.7
   },
   {
-   "a": 2.55,
+   "a": 3.15,
    "course": 214.25
   }
  ],
@@ -40,7 +44,18 @@
   {
    "cible": "main-g6000481",
    "de": 0,
-   "a": 2.55,
+   "a": 0.6,
+   "camera": "travelling",
+   "cote": 12,
+   "hauteur": 1.5,
+   "avance": -6,
+   "vise": 1,
+   "fov": 38
+  },
+  {
+   "cible": "main-g6000481",
+   "de": 0.6,
+   "a": 3.15,
    "camera": "travelling",
    "cote": 12,
    "hauteur": [
@@ -55,5 +70,6 @@
    "fov": 38
   }
  ],
- "note": "ch2 A3 (images 366-518) : PICS DE JADE pluie (route 4) : decollage de 2,3 s vu de profil, 57 m, figure payee"
+ "note": "ch2 A3 (images 366-518) : PICS DE JADE pluie (route 4) : decollage de 2,3 s vu de profil, 57 m, figure payee",
+ "rogner": 36
 }

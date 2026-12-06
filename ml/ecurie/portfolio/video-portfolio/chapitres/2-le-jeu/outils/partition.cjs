@@ -4,14 +4,15 @@
    ($VIDEO_LABO/charte-son/sons) : decollage (1 -> 2), pose.nette (2 -> 1), chute.vent pendant un vol long, piece (hausse de l'argent, une
    toutes les 4 images au plus, hauteur qui monte comme la serie du jeu), nitro.plein (0 -> 1), crash (-> 3). Niveau selon la distance a la
    camera (-6 dB par doublement au-dela de 15 m, au plus -18 dB), panoramique au centre. Pas de musique (chapitre sans musique, consigne).
-   usage : node partition.cjs <sortie.json> <dossier du plan 1> <dossier du plan 2> …   (chaque dossier : la sortie de tourner.js, avec sons.json) */
+   usage : node partition.cjs <sortie.json> <dossier du plan 1> <dossier du plan 2> … [--rogner 36]   (chaque dossier : la sortie de tourner.js, avec
+           sons.json ; --rogner : les images d'avance coupees au debut de chaque plan) */
 'use strict';
 const fs=require('fs'),path=require('path');
-const A=process.argv.slice(2);if(A.length<2){console.error('usage : partition.cjs <sortie.json> <plan1/> <plan2/> …');process.exit(1);}
+const A0=process.argv.slice(2),iR=A0.indexOf('--rogner'),ROG=iR>=0?+A0[iR+1]:0,A=iR>=0?A0.filter((_,i)=>i!==iR&&i!==iR+1):A0;if(A.length<2){console.error('usage : partition.cjs <sortie.json> <plan1/> <plan2/> …');process.exit(1);}
 const sons=[];let base=0;
 const niveau=d=>-Math.min(18,Math.max(0,6*Math.log2(Math.max(1,d)/15)));
 for(const dir of A.slice(1)){
-  const S=JSON.parse(fs.readFileSync(path.join(dir,'sons.json'),'utf8')),im=S.voitures[0].images;
+  const S=JSON.parse(fs.readFileSync(path.join(dir,'sons.json'),'utf8')),im=S.voitures[0].images.slice(ROG);
   let derPiece=-9,serie=0,volDepuis=-1;
   for(let i=1;i<im.length;i++){const p=im[i-1],q=im[i];if(!q||!p)continue;const db=niveau(q[4]),f=base+i;if(!q[5])continue;
     if(p[0]===1&&q[0]===2){sons.push({son:'decollage',image:f,db:db});volDepuis=i;}
