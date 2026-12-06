@@ -62,8 +62,16 @@ const VERROU = process.env.VIDEO_VERROU_BANC || path.join(process.env.HOME || ''
 exports.prendreVerrou = function (qui) {
   if (process.env.VIDEO_VERROU === '0' || !fs.existsSync(VERROU)) return false;
   qui = qui + ' #' + process.pid;
-  execFileSync('bash', [VERROU, 'prendre', qui], { stdio: 'inherit' });
-  return qui;
+  /* (6/12, 4 h 30) le même verrou que verrou-banc.sh (mêmes dossiers, même fichier « qui », même reprise d'une place abandonnée depuis 15 min),
+     mais essayé chaque seconde au lieu de 15 : un tournage qui rend sa place et la reprend aussitôt ne la garde plus pour toujours */
+  const places = ['/private/tmp/cashcar-banc.lock', '/private/tmp/cashcar-banc.lock.2'], t0 = Date.now();
+  for (;;) {
+    for (const L of places) {
+      try { fs.mkdirSync(L); fs.writeFileSync(path.join(L, 'qui'), process.pid + ' ' + Math.floor(Date.now() / 1000) + ' ' + qui + '\n'); console.log('verrou pris par ' + qui + ' (' + path.basename(L) + ', après ' + Math.round((Date.now() - t0) / 1000) + ' s)'); return qui; }
+      catch (e) { try { const t = +fs.readFileSync(path.join(L, 'qui'), 'utf8').split(' ')[1]; if (t && Date.now() / 1000 - t > 900) { console.log('place abandonnée reprise : ' + fs.readFileSync(path.join(L, 'qui'), 'utf8').trim()); fs.rmSync(L, { recursive: true, force: true }); } } catch (e2) {} }
+    }
+    execFileSync('sleep', ['1']);
+  }
 };
 exports.rendreVerrou = function (pris) { if (pris) { try { execFileSync('bash', [VERROU, 'rendre'], { stdio: 'inherit' }); } catch (e) {} } };
 /* rafraîchit l'heure de SA place (un rendu long, toutes les 10 min : SUIVI § 4) ; `pris` = ce que prendreVerrou a rendu */

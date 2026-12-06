@@ -23,8 +23,12 @@ const SEQ=[
   [630,80,(g,f)=>K.carton(g,f,{mot:'GALÈRE',chiffre:'1'}),'noir'],
   [710,80,(g,f)=>K.mot(g,f,{texte:'NON.',centre:true,p:16}),'noir'],
   [790,150,(g,f)=>K.compteur(g,f,{etiquette:'GÉNÉRATION',valeur:i=>Math.round(8+200*Math.pow(Math.min(1,i/120),1.6)),chiffres:3,p:12,x:K.G.gauche,ligne:600}),'photo'],
+  [940,180,(g,f)=>K.etiquette(g,f,{texte:'GÉN. 0',x:1250+Math.round(20*Math.sin(f/20)),y:540,duree:180}),'photo'],
+  [940,180,(g,f)=>K.compteur(g,f,{etiquette:'CHRONO',valeur:i=>i*100/60,format:n=>{const c=Math.max(0,Math.round(n)),s=Math.floor(c/100);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'.'+String(c%100).padStart(2,'0');},p:6,aligne:'droite',ligne:K.G.ligneHaut+48}),'photo'],
+  [940,180,(g,f)=>K.barre(g,f,{valeur:i=>i<60?1:i<70?0.62:i<120?0.62:0.2,etiquette:'VIE'}),'photo'],
+  [940,180,(g,f)=>K.texteQuiSEcrit(g,f,{texte:'FIGURES · RACCOURCIS',x:K.G.gauche,ligne:K.G.ligneBas-64,p:4,cadence:2}),'photo'],
 ];
-const DUREE=940;
+const DUREE=1120;
 const fondA=new OffscreenCanvas(W,H),hab=new OffscreenCanvas(W,H),gh=hab.getContext('2d');let photo=null;
 async function chargerPhoto(){const r=await fetch('/depot/VERSION PRINCIPALE/repertoire-maps/img/jade-nuit.jpg');photo=await createImageBitmap(await r.blob());
   const g=fondA.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(photo,0,0,W,H);}
@@ -36,13 +40,13 @@ function composer(f){
 (async()=>{try{
   await document.fonts.ready;await chargerPhoto();
   if((Q.get('mode')||'contact')==='contact'){
-    const L=(Q.get('images')||'2,12,30,60,120,168,176,184,200,215,232,246,256,270,296,330,380,489,520,560,601,636,640,648,700,714,722,760,800,900').split(',').map(Number);
+    const L=(Q.get('images')||'2,12,30,120,176,184,200,215,246,270,330,380,489,560,601,636,648,714,722,800,801,802,900,960,1000,1012,1030,1070,1100,1119').split(',').map(Number);
     const cols=5,lw=480,lh=270,rows=Math.ceil(L.length/cols),P=new OffscreenCanvas(cols*lw,rows*(lh+20)),gp=P.getContext('2d');gp.fillStyle='#222';gp.fillRect(0,0,P.width,P.height);
     const tmp=new OffscreenCanvas(W,H),gt=tmp.getContext('2d');
     L.forEach((f,i)=>{const fond=composer(f);gt.fillStyle='#000';gt.fillRect(0,0,W,H);if(fond==='photo')gt.drawImage(fondA,0,0);gt.drawImage(hab,0,0);
       const x=(i%cols)*lw,y=Math.floor(i/cols)*(lh+20);gp.imageSmoothingQuality='high';gp.drawImage(tmp,x,y,lw,lh);gp.fillStyle='#fff';gp.font='14px monospace';gp.fillText('image '+f,x+6,y+lh+15);});
     /* une image en taille réelle aussi, pour juger la netteté */
-    const unique=+(Q.get('pleine')||176);composer(unique);gt.fillStyle='#000';gt.fillRect(0,0,W,H);if(composer(unique)==='photo')gt.drawImage(fondA,0,0);gt.drawImage(hab,0,0);
+    const unique=+(Q.get('pleine')||215);composer(unique);gt.fillStyle='#000';gt.fillRect(0,0,W,H);if(composer(unique)==='photo')gt.drawImage(fondA,0,0);gt.drawImage(hab,0,0);
     for(const [nom,c] of [['planche-contact.png',P],['planche-pleine.png',tmp]]){const b=await c.convertToBlob({type:'image/png'});await fetch('/sauver?nom='+nom+'&neuf=1',{method:'POST',body:b});}
     dire('FINI contact '+L.length+' images');return;}
   const enc=await EncodeurCommun.ouvrir({nom:'planche-charte.mp4',images:DUREE});

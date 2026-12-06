@@ -147,7 +147,7 @@
         d'un balayage lumineux (chacun naît blanc puis prend sa couleur), la livrée file dessous ; sortie : les lignes de blocs partent à droite,
         en accélérant, du haut vers le bas.  r = {numero:'02', titre:'LE JEU', x, ligne (ligne de base), duree:60, couleur, sansFond} */
   function titreChapitre(g, f, r) {
-    const D = r.duree || 60, p = r.p || G.tailles.titre, pn = Math.max(2, p / 2);
+    const D = r.duree || 60, p = r.p || G.tailles.grand, pn = Math.max(4, pair(p / 3));
     const x = r.x != null ? r.x : G.gauche, base = r.ligne != null ? r.ligne : 600;
     const yT = base - 7 * p, yN = yT - 4 * p - 7 * pn;
     const LN = blocs(r.numero || '', x, yN, pn), LT = blocs(r.titre || '', x, yT, p, { penche: true });
@@ -211,8 +211,9 @@
     const coul = r.couleur || C.texte;
     peindre(g, L, b => { if (b.i >= n) return null; const age = f - b.i * cad; return { couleur: r.debutSortie == null || f < r.debutSortie ? (age < 2 ? C.blanc : age < 5 ? melange(C.blanc, coul, (age - 2) / 3) : coul) : coul }; });
     const finEcrit = signes.length * cad;
-    if ((r.debutSortie == null || f < r.debutSortie) && f < finEcrit + 40 && Math.floor(f / 16) % 2 === 0 || f < finEcrit) {
-      const cx = pair(x + Math.min(n, signes.length) * 8 * p + (n >= signes.length ? 0 : 0)), cy = base - 7 * p;
+    const sort = r.debutSortie != null && f >= r.debutSortie;
+    if (sort ? n > 0 : (f < finEcrit || (f < finEcrit + 40 && Math.floor((f - finEcrit) / 16) % 2 === 0))) {
+      const cx = pair(x + Math.min(n, signes.length) * 8 * p), cy = base - 7 * p;
       g.fillStyle = r.couleurCurseur || C.magenta; g.fillRect(cx, cy, pair(p * 6), 7 * p);
     }
   }
@@ -220,33 +221,42 @@
   /* 4. LE COMPTEUR : des chiffres qui défilent comme un compteur mécanique, sur des données image par image.
         r = {valeur: f => nombre (les VRAIES données de la course montrée), chiffres:2, x, ligne, p:8, etiquette:'PALIER', couleur,
              seuils:[[30, C.or]] (couleur au-delà d'une valeur), roulement:6 (images pour qu'un chiffre passe au suivant), aligne:'gauche'|'droite'}
-        Un chiffre qui change monte en `roulement` images (sortie douce) et ÉCLATE (blanc puis sa couleur) ; une hausse de l'unité aussi. */
+        Un chiffre qui change monte en `roulement` images (sortie douce) et ÉCLATE (blanc puis sa couleur) ; un chiffre qui change plus vite
+        que le roulement saute sans rouler (lisible à chaque image). `format: n => chaîne` pour un chrono (« 1:23.4 ») : seuls les chiffres roulent. */
   function compteur(g, f, r) {
     const p = r.p || G.tailles.titre, nch = r.chiffres || 2, rl = r.roulement || 6;
     const v = Math.round(r.valeur(f)), avant = Math.round(r.valeur(Math.max(0, f - rl)));
-    const txt = n => String(Math.max(0, n)).padStart(nch, '0');
+    const txt = r.format ? n => r.format(n) : n => String(Math.max(0, n)).padStart(nch, '0');
     const etq = r.etiquette ? r.etiquette + ' ' : '';
-    const pe = r.pEtiquette || Math.max(2, p / 2);
-    const le = etq ? largeurTexte(etq, pe) + 2 * pe : 0, lc = nch * 8 * p - p;
+    const pe = r.pEtiquette || Math.max(4, pair(p / 2));
+    const le = etq ? largeurTexte(etq, pe) + 2 * pe : 0, lc = (r.format ? r.format(0).length : nch) * 8 * p - p;
     let x = r.x != null ? r.x : G.gauche; if (r.aligne === 'droite') x = (r.x != null ? r.x : G.droite) - le - lc;
     const base = r.ligne != null ? r.ligne : G.ligneBas;
     let coul = r.couleur || C.texte; for (const [s, c] of (r.seuils || [])) if (v >= s) coul = c;
     if (etq) peindre(g, blocs(etq, x, base - 7 * pe, pe), { couleur: r.couleurEtiquette || C.lavande });
-    const xc = pair(x + le), cases = txt(v), casesAvant = txt(avant);
-    for (let k = 0; k < nch; k++) {
-      /* depuis quand ce chiffre a-t-il sa valeur actuelle ? (on remonte les données ; elles sont pures) */
-      let depuis = rl + 1; for (let d = 1; d <= rl; d++) { if (txt(Math.round(r.valeur(Math.max(0, f - d))))[k] !== cases[k]) { depuis = d; break; } }
-      const ancien = depuis <= rl ? txt(Math.round(r.valeur(Math.max(0, f - depuis))))[k] : cases[k];
-      const t = depuis <= rl ? E.sortie(depuis / rl) : 1;
+    const xc = pair(x + le), cases = txt(v), casesAvant = txt(avant), nc = cases.length;
+    const signe = (d, k) => txt(Math.round(r.valeur(Math.max(0, f - d))))[k];
+    const ops = []; let brille = 0;
+    for (let k = 0; k < nc; k++) {
+      /* depuis quand ce chiffre a-t-il sa valeur actuelle ? (on remonte les données ; elles sont pures) ; et combien de temps avait duré la
+         précédente : un chiffre qui change plus vite que le roulement ne roule plus (il saute, avec son éclat) — sinon deux chiffres à moitié
+         passés se lisent comme un troisième signe */
+      if (!/[0-9]/.test(cases[k])) { const L = blocs(cases[k], xc + k * 8 * p, base - 7 * p, p); ops.push(a => peindre(a, L, { couleur: coul })); continue; }
+      let depuis = rl + 1; for (let d = 1; d <= rl; d++) { if (signe(d, k) !== cases[k]) { depuis = d; break; } }
+      let duree = 99; if (depuis <= rl) { for (let d = depuis + 1; d <= depuis + rl; d++) { if (signe(d, k) !== signe(depuis, k)) { duree = d - depuis; break; } } }
+      const rlk = Math.min(rl, duree), roule = depuis <= rl && rlk >= 3 && depuis < rlk;
+      const ancien = roule ? signe(depuis, k) : cases[k];
+      const t = roule ? E.sortie(depuis / rlk) : 1;
       const cx = xc + k * 8 * p, cy = base - 7 * p;
-      g.save(); g.beginPath(); g.rect(cx - p, cy - p, 8 * p, 9 * p); g.clip();
-      const glisse = pair((1 - t) * 9 * p);
-      if (t < 1) peindre(g, blocs(ancien, cx, cy - (9 * p - glisse), p), { couleur: coul, alpha: 1 - t });
-      const eclat = depuis <= rl ? clamp01(1 - depuis / (rl + 4)) : 0;
-      peindre(g, blocs(cases[k], cx, cy + glisse, p), { couleur: eclat > 0 ? melange(coul, C.blanc, eclat) : coul });
-      g.restore();
+      /* le passage en deux temps, sans jamais deux chiffres à la fois : l'ancien monte et s'éteint (première moitié), le nouveau arrive d'en
+         dessous et s'allume (seconde moitié) — une image arrêtée montre toujours UN chiffre lisible ; la lueur suit exactement ce qui est dessiné */
+      const eclat = depuis <= rl ? clamp01(1 - depuis / (rl + 4)) : 0; brille = Math.max(brille, eclat);
+      const L = t < 0.5 ? blocs(ancien, cx, cy - pair(t * 2 * 3 * p), p) : blocs(cases[k], cx, cy + pair((1 - t) * 2 * 3 * p), p);
+      const st = t < 0.5 ? { couleur: coul, alpha: 1 - 2 * t } : { couleur: eclat > 0 ? melange(coul, C.blanc, eclat) : coul, alpha: t < 1 ? 2 * t - 1 : 1 };
+      ops.push(a => { a.save(); a.beginPath(); a.rect(cx - p, cy - 5 * p, 8 * p, 17 * p); a.clip(); peindre(a, L, st); a.restore(); });
     }
-    if (v !== avant && v > avant) lueur(g, a => peindre(a, blocs(cases, xc, base - 7 * p, p), { couleur: coul }), 0.6 * clamp01(1 - 0), 0.6);
+    if (brille > 0) lueur(g, a => ops.forEach(o => o(a)), 0.6 * brille, 0.6);
+    ops.forEach(o => o(g));
   }
 
   /* 5. LE LIEU (nom de la map, en bas à gauche, 1 s) : un trait cyan pousse, le nom se découvre derrière lui ; sortie : le nom se replie
@@ -331,10 +341,46 @@
     const t = clamp01(f / 8), ech = 1 + 0.25 * (1 - E.ressort(t)), cx = x + l / 2, cy = base - 7 * p / 2;
     const coul = r.couleur || C.texte, c = f < 2 ? C.blanc : melange(C.blanc, coul, clamp01((f - 2) / 6));
     const st = b => ({ couleur: c, dx: (b.x + b.p / 2 - cx) * (ech - 1), dy: (b.y + b.p / 2 - cy) * (ech - 1), taille: b.p * ech, alpha: r.alpha == null ? 1 : r.alpha });
+    const gl = r.glitch === false ? 0 : f < 6 ? 1 - f / 6 : 0;
+    if (gl > 0) { g.save(); g.globalCompositeOperation = 'lighter';
+      [[C.magenta, -1], [C.cyan, 1]].forEach(([col, sg]) => peindre(g, L, b => Object.assign(st(b), { couleur: col, alpha: 0.8 * gl, dx: st(b).dx + sg * pair(14 * gl) + pair((hasard(f, b.y, 5) - 0.5) * 40 * gl) })));
+      g.restore(); }
     lueur(g, a => peindre(a, L, st), 0.5, 0.8); peindre(g, L, st);
+  }
+
+  /* 10. L'ÉTIQUETTE au-dessus d'une voiture (« GÉN. 0 ») : un petit cartouche d'encre, le texte, une pointe vers le point visé ; elle suit
+         le point image par image (les positions à l'écran du studio : images.json, `ecran`). r = {texte, x, y (le point visé), p:4, couleur,
+         fond:C.encre1, debut, duree} ; entrée : la pointe d'abord, puis le cartouche qui s'ouvre en largeur. */
+  function etiquette(g, f, r) {
+    const p = r.p || G.tailles.mention, l = largeurTexte(r.texte || '', p), D = r.duree || 1e9;
+    const a = entre(f, 0, 10, E.sortie) * (1 - entre(f, D - 8, D, E.entree)); if (a <= 0) return;
+    const h = 7 * p + 4 * p, w = l + 4 * p, x0 = pair(r.x - w / 2), y0 = pair(r.y - 4 * p - h), ouvre = entre(f, 3, 12, E.sortie);
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = r.couleur || C.cyan; for (let k = 0; k < 2; k++) g.fillRect(pair(r.x) - 2 * (2 - k), y0 + h + 2 * k, 4 * (2 - k), 2);
+    const wo = pair(w * ouvre), xo = pair(r.x - wo / 2);
+    g.fillStyle = r.fond || C.encre1; g.globalAlpha = a * 0.82; g.fillRect(xo, y0, wo, h);
+    g.globalAlpha = a; g.fillStyle = r.couleur || C.cyan; g.fillRect(xo, y0 + h - 2, wo, 2);
+    g.beginPath(); g.rect(xo, y0, wo, h); g.clip();
+    peindre(g, blocs(r.texte || '', x0 + 2 * p, y0 + 2 * p, p), { couleur: r.couleurTexte || C.texte });
+    g.restore();
+  }
+
+  /* 11. LA BARRE (vie, jauge) : des segments pairs, la part pleine suit la donnée image par image ; ce qui vient d'être perdu reste blanc
+         un instant puis s'efface (comme une barre de vie de jeu de combat). r = {valeur: f => 0..1, x, ligne, largeur:480, hauteur:16,
+         segments:24, couleur, couleurBas (sous 25 %), etiquette} */
+  function barre(g, f, r) {
+    const w = pair(r.largeur || 480), h = pair(r.hauteur || 16), n = r.segments || 24, x = r.x != null ? r.x : G.gauche, base = r.ligne != null ? r.ligne : G.ligneBas;
+    const v = clamp01(r.valeur(f)), avant = clamp01(Math.max(...[6, 12, 18].map(d => r.valeur(Math.max(0, f - d)))));
+    const pas = w / n, s = pair(pas) - 2, y = base - h;
+    if (r.etiquette) peindre(g, blocs(r.etiquette, x, y - 8 - 7 * 4, 4), { couleur: C.lavande });
+    const coul = v < 0.25 ? (r.couleurBas || C.rougeNeon) : (r.couleur || C.vert);
+    for (let k = 0; k < n; k++) { const xk = pair(x + k * pas), u = (k + 1) / n;
+      g.fillStyle = C.encre2; g.fillRect(xk, y, s, h);
+      if (u <= v + 1e-9) { g.fillStyle = coul; g.fillRect(xk, y, s, h); }
+      else if (u <= avant + 1e-9) { g.fillStyle = C.blanc; g.globalAlpha = 0.85; g.fillRect(xk, y, s, h); g.globalAlpha = 1; } }
   }
 
   racine.CHARTE = { C, LIVREE, G, E, bezier, entre, hasard, melange, degrade, pair, PENTE,
     blocs, largeurTexte, peindre, extruder, lueur, livree,
-    titreChapitre, carton, texteQuiSEcrit, compteur, lieu, mention, flash, logo, blocsLogo, mot };
+    titreChapitre, carton, texteQuiSEcrit, compteur, lieu, mention, flash, logo, blocsLogo, mot, etiquette, barre };
 })(self);
