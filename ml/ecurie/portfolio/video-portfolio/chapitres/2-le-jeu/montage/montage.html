@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>ch2 · montage</title>
+<body style="margin:0;background:#000;color:#ccc;font:12px monospace"><pre id="etat">…</pre>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/police.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/charte.js"></script>
+<script>
+/* ===== CHAPITRE 2 : LE MONTAGE (6/12/2026, matin, session ch2) =====
+   ?m=/labo/ch2/montage/<nom>.json (ecrit par outils/montage.cjs). Pour chaque image du chapitre : l'image du plan du studio (deja etalonnee
+   par lui : filmEtalonne, jamais deux fois), la charte par-dessus (titre, noms de map, compteurs sur les VRAIES donnees de la course), une image
+   cle a chaque coupe ; puis les sons du jeu (le WAV de la partition) et la fermeture (verifier.cjs tourne dans le serveur).
+   Lancer : VIDEO_LABO=… node reglages/lancer-page.cjs chapitres/2-le-jeu/montage "montage.html?m=/labo/ch2/montage/<nom>.json" "$VIDEO_LABO/ch2/montage" --qui "ch2 montage" */
+const Q=new URLSearchParams(location.search),R={};window.__resultat=R;
+const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+const K=CHARTE,W=1920,H=1080;
+function lireWav(buf){const v=new DataView(buf);let p=12,fmt=null,data=null;
+  while(p+8<=v.byteLength){const id=String.fromCharCode(v.getUint8(p),v.getUint8(p+1),v.getUint8(p+2),v.getUint8(p+3)),n=v.getUint32(p+4,true);
+    if(id==='fmt ')fmt={format:v.getUint16(p+8,true),canaux:v.getUint16(p+10,true),bits:v.getUint16(p+22,true)};if(id==='data')data=[p+8,n];p+=8+n+(n&1);}
+  if(!fmt||fmt.format!==3||fmt.bits!==32||fmt.canaux!==2)throw new Error('WAV attendu : float32 stereo');
+  const k=data[1]/8,g=new Float32Array(k),d=new Float32Array(k);for(let i=0;i<k;i++){g[i]=v.getFloat32(data[0]+i*8,true);d[i]=v.getFloat32(data[0]+i*8+4,true);}return [g,d];}
+/* un texte a l'image i (i = image du chapitre) */
+function texte(g,tx,i){const f=i-tx.de;if(f<0||i>tx.a)return;
+  if(tx.quoi==='titre')return K.titreChapitre(g,f,{numero:tx.numero,titre:tx.titre});
+  if(tx.quoi==='lieu')return K.lieu(g,f,{nom:tx.nom,duree:tx.a-tx.de+1});
+  if(tx.quoi==='compteur'){
+    /* entree : monte d'en dessous en `entree` images ; sortie : glisse vers le bas (DECOUPAGE.md) ; decalages pairs (4:2:0) */
+    const ent=tx.entree?1-K.E.sortie(Math.min(1,f/tx.entree)):0,so=tx.sortie&&i>=tx.sortie[0]?K.E.entree(Math.min(1,(i-tx.sortie[0])/(tx.sortie[1]-tx.sortie[0]))):0;
+    const dy=2*Math.round((ent+so)*200/2);if(dy>=200)return;
+    const V=tx.valeurs,val=q=>V[Math.max(0,Math.min(V.length-1,q))];
+    const r={etiquette:tx.etiquette,valeur:val,chiffres:2};if(tx.but!=null)r.but=tx.but;if(tx.x!=null)r.x=tx.x;
+    if(tx.couleur)r.couleur=K.C[tx.couleur];if(tx.seuils)r.seuils=tx.seuils.map(([s,c])=>[s,K.C[c]]);
+    g.save();g.translate(0,dy);K.compteur(g,f,r);g.restore();}}
+(async()=>{try{
+  const M=await (await fetch(Q.get('m'),{cache:'no-store'})).json();R.nom=M.nom;R.images=M.images;
+  const hab=document.createElement('canvas');hab.width=W;hab.height=H;const g=hab.getContext('2d');
+  const enc=await EncodeurCommun.ouvrir({nom:M.nom+'.mp4',images:M.images});
+  let pc=-1,lect=null;const t0=performance.now();
+  for(let i=0;i<M.images;i++){const D=M.donnees[i],P=M.plans[D.p];
+    if(D.p!==pc){if(lect)lect.fermer();lect=await LecteurPlan.ouvrir(P.film);if(lect.images!==P.images)throw new Error(P.id+' : '+lect.images+' images lues, '+P.images+' attendues');pc=D.p;}
+    const img=await lect.image(D.j);
+    g.clearRect(0,0,W,H);for(const tx of M.textes)texte(g,tx,i);
+    await enc.image({film:img,filmEtalonne:true,habillage:hab,coupe:i===P.debut});img.close();
+    if(i%30===0)dire('image '+i+' / '+M.images+' · plan '+P.id+' · '+((i+1)/((performance.now()-t0)/1000)).toFixed(1)+' i/s');}
+  if(lect)lect.fermer();
+  const [sg,sd]=lireWav(await (await fetch(M.wav,{cache:'no-store'})).arrayBuffer());
+  if(sg.length!==M.images*800)throw new Error('WAV : '+sg.length+' echantillons, '+M.images*800+' attendus');
+  enc.son(sg,sd);
+  const b=await enc.fermer();Object.assign(R,{bilan:b});
+  dire((b.ok?'FINI ':'ECHEC ')+M.images+' images · '+JSON.stringify(b.erreurs||[]).slice(0,300));
+}catch(e){dire('ECHEC '+(e.stack||e));}})();
+</script>
