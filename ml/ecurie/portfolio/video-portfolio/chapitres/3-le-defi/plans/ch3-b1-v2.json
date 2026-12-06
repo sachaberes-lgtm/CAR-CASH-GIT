@@ -1,6 +1,6 @@
 {
   "nom": "ch3-b1-v2",
-  "note": "Chapitre 3, plan B1 (images 615-1053, 7,3167 s, + 45 images d'élan coupées au montage). v1 (ch3-b1b2) refusé par moi-même : drone à 180-380 m, caisses de 6 à 50 px (médiane 15-23 px), on voyait la route et pas les bots. v2 : graine 6001147 (régime max), course 19,4 → 23,4 s (×0,55), bien après le départ que prend ch1 (6,8 → 8,6 s). Main lente, machine et génération 51 roulent à moins de 40 m les uns des autres, le témoin vole à côté de la route (60-80 m) et revient se poser parmi eux à 22,2 s. Flèche tenue (145-260 m) et génération 215 (300-500 m) sont trop loin pour ce cadre : masquées (visible:false), vraies courses, rien de déplacé. Drone sur le barycentre des 4, à 45-55 m : caisses ~80 px.",
+  "note": "Chapitre 3, plan B1 (images 615-1053, 7,3167 s, + 45 images d'élan coupées au montage). v1 (ch3-b1b2) refusé par moi-même : drone à 180-380 m, caisses de 6 à 50 px (médiane 15-23 px), on voyait la route et pas les bots. v2 : graine 6001147 (régime max), course 19,4 → 23,4 s (×0,55), bien après le départ que prend ch1 (6,8 → 8,6 s). Main lente, machine et génération 51 roulent à moins de 40 m les uns des autres, le témoin vole à côté de la route (60-80 m) et revient se poser parmi eux à 22,2 s. Flèche tenue (145-260 m) et génération 215 (300-500 m) sont trop loin pour ce cadre : masquées (visible:false), vraies courses, rien de déplacé. v2b (verdict de la chef, 10 h 25 : le témoin ≥ 120 px à 22,2 s, les autres ≥ 60 px) : à 22,2 s, main lente est 40 m devant le témoin, la machine 35 m et le meneur 51 m derrière : les quatre ne tiennent pas dans un cadre où le témoin fait 120 px. Le sujet est donc le témoin : drone devant lui qui regarde en arrière (recul −8 → −30 m, visée −20 → −30 m), haut pendant son vol (70 m, champ 60°), qui descend à 22 m (≈ 31 m du témoin, ≈ 135 px) à l'atterrissage ; derrière lui la machine (≈ 63 px à 22,2 s) et le meneur arrivent et le rattrapent (la machine le passe à 23,2 s : fin du plan). Course 19,4 → 23,2 s (×0,52).",
   "ips": 60,
   "duree": 8.0667,
   "sortie": {
@@ -78,7 +78,7 @@
     },
     {
       "a": 8.0667,
-      "course": 23.4
+      "course": 23.2
     }
   ],
   "plans": [
@@ -86,31 +86,28 @@
       "de": 0,
       "a": 8.0667,
       "camera": "drone",
-      "cible": "barycentre",
-      "baryVoitures": [
-        "temoin-g6001147",
-        "main-lente-g6001147",
-        "machine-g6001147",
-        "meneur-g51-g6001147"
-      ],
-      "baryLissage": 1.0,
+      "cible": "temoin-g6001147",
       "hauteur": {
         "cles": [
           [
             0,
-            45
+            70
           ],
           [
             0.093,
-            45
+            70
           ],
           [
-            0.6,
-            50
+            0.475,
+            55
+          ],
+          [
+            0.761,
+            22
           ],
           [
             1,
-            55
+            20
           ]
         ]
       },
@@ -118,48 +115,72 @@
         "cles": [
           [
             0,
-            22
+            -8
           ],
           [
             0.093,
-            22
+            -8
+          ],
+          [
+            0.475,
+            -14
+          ],
+          [
+            0.761,
+            -22
           ],
           [
             1,
-            16
+            -30
           ]
         ]
       },
-      "cote": {
+      "vise": {
         "cles": [
           [
             0,
-            8
+            -20
           ],
           [
             0.093,
-            8
+            -20
+          ],
+          [
+            0.475,
+            -25
+          ],
+          [
+            0.761,
+            -30
           ],
           [
             1,
-            0
+            -30
           ]
         ]
       },
-      "vise": 10,
+      "cote": 0,
       "fov": {
         "cles": [
           [
             0,
-            55
+            60
           ],
           [
             0.093,
+            60
+          ],
+          [
+            0.475,
             55
           ],
           [
+            0.761,
+            50
+          ],
+          [
             1,
-            60
+            50
           ]
         ]
       }
@@ -185,5 +206,16 @@
   "utile": [
     45,
     484
-  ]
+  ],
+  "cadre": {
+    "taille": {
+      "sujet": 120,
+      "autres": 60
+    },
+    "max": 6,
+    "maxCamera": 1,
+    "exige": [
+      "camera"
+    ]
+  }
 }
