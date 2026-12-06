@@ -1,0 +1,154 @@
+{
+ "nom": "essai-meute-niveaux-v2",
+ "note": "Essai v2 de la meute (verdict meute v1) sur la meute de niveaux du casting : 7 cerveaux differents (tous en LA HONTE), graine 6001147, regime max, nuages de nuit. Avant 6,8 s de course les 7 roulent sur la meme ligne et se traversent (controle : 80 a 187 images) : le film part de 6,8 s, juste apres le decollage. Ralenti x0,47 de 6,8 a 9,0 s, drone large qui monte ; gel a 9,0 s = l'instant le plus ouvert (16,9 m au moins entre deux caisses, 239 m d'un bout a l'autre ; avant 8,9 s deux caisses restent a 2-6 m), orbite de 230 m pendant 3 s ; reprise x0,48 jusqu'a 10,2 s, drone lointain qui redescend (atterrissages). Traînees courtes, effets du jeu rendus, controle des traversees, etalonnage commun.",
+ "ips": 60,
+ "duree": 10,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 8,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "temoin-g6001147",
+   "nom": "temoin"
+  },
+  {
+   "rejeu": "main-lente-g6001147",
+   "nom": "main lente",
+   "teinte": {
+    "couleur": "#9d4dff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "fleche-tenue-g6001147",
+   "nom": "fleche tenue",
+   "teinte": {
+    "couleur": "#22e6ff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "champion-ryzen-g6001147",
+   "nom": "champion du Ryzen",
+   "teinte": {
+    "couleur": "#ffd23f",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "machine-g6001147",
+   "nom": "machine (elite)",
+   "teinte": {
+    "couleur": "#ff6a2b",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "meneur-g51-g6001147",
+   "nom": "generation 51",
+   "teinte": {
+    "couleur": "#3dff9e",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "g215-e8ad572c-g6001147",
+   "nom": "generation 215",
+   "teinte": {
+    "couleur": "#ff2bd6",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "temoin-g6001147",
+ "groupeRayon": 160,
+ "temps": [
+  {
+   "a": 0,
+   "course": 6.8
+  },
+  {
+   "a": 3,
+   "course": 8.2
+  },
+  {
+   "a": 4.5,
+   "course": 9.0
+  },
+  {
+   "a": 7.5,
+   "gel": true
+  },
+  {
+   "a": 10,
+   "course": 10.2
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 4.5,
+   "camera": "drone",
+   "cible": "groupe",
+   "hauteur": [
+    20,
+    120
+   ],
+   "recul": [
+    30,
+    -40
+   ],
+   "cote": [
+    30,
+    70
+   ],
+   "vise": 0,
+   "fov": 62
+  },
+  {
+   "de": 4.5,
+   "a": 7.5,
+   "camera": "orbite",
+   "cible": "groupe",
+   "rayon": 230,
+   "hauteur": 70,
+   "angle": [
+    200,
+    380
+   ],
+   "fov": 58
+  },
+  {
+   "de": 7.5,
+   "a": 10,
+   "camera": "drone",
+   "cible": "groupe",
+   "hauteur": [
+    110,
+    45
+   ],
+   "recul": [
+    -60,
+    40
+   ],
+   "cote": [
+    90,
+    50
+   ],
+   "vise": 10,
+   "fov": 62
+  }
+ ],
+ "ombres": {
+  "carte": 4096,
+  "rayon": 120
+ },
+ "priorite": 1
+}
