@@ -11,7 +11,9 @@ Session `ch4`, branche `claude/video-ch4-evolution-41d010` (partie de `video-por
 | surimpressions (titre, nombres de l'ADN, mots, compteur, étiquettes) | v2 : `schemas/ch4.js` (les plans du jeu y sont des maquettes marquées), données `schemas/donnees-anim.js` |
 | animatique | v1 refusée (verdict chef 02:59) ; **v2** : `$VIDEO_LABO/ch4/animatique/ch4-animatique-v2.mp4`, planche `planche/planche-animatique-v2.jpg`, page `animatique.html` |
 | demandes aux autres | posées : `$VIDEO_LABO/demandes/ch4-pour-{studio,casting,charte-son,ch3}.md` (casting v3, studio v2) ; aucune réponse encore |
-| plans du studio | attend `STUDIO-PRET` et les courses du casting |
+| plans du studio | écrits par `plans/faire-plans.js` : `plans/final/` (11 plans, 60 i/s, 4K) copiés dans `$VIDEO_LABO/demandes/ch4-plans-pour-studio/` ; C et D-E avec les vrais pilotes du casting (graine 6000481) ; B attend la génération 1 entière (doublures m1-m8, `A-REMPLACER.txt`) ; la pose longue attend le studio |
+| brouillons (planche sur les vraies images) | `plans/brouillon/` (mêmes plans, 2 i/s), tournés dans `$VIDEO_LABO/ch4/brouillon/<plan>/` ; `schemas/composer.cjs` pose les surimpressions et fait `$VIDEO_LABO/ch4/planche-v2b/planche-v2b.jpg` |
+| essai de 10 s de l'évolution | `plans/final/ch4-DE-evolution.json --essai 600`, priorité 2, sortie `$VIDEO_LABO/ch4/essai/ch4-DE-evolution/` |
 | charte définitive | attend `CHARTE-PRETE` (palette provisoire en un seul endroit : `C` en tête de `ch4.js`) |
 | essai de 10 s, chapitre complet, planche | à faire |
 | accord | la nuit, par la session chef (`$VIDEO_LABO/validation/ch4-decoupage-animatique-v2.md`) |
@@ -41,12 +43,13 @@ Tous viennent de `origin/evolution-ryzen` au commit `e7c4db25e` (6/12, 2 h 00), 
 | les nombres du ruban (A2) | le génome de `a87c5c961f95` (champion depuis la gén. 179) | `population.json` `vivants[].genome` |
 | GÉNÉRATION 1 · 26 BOTS | 20 gardés + 6 nouveau-nés | `config.json` `mu`, `lambda` ; `generations.jsonl` (génération 1) |
 | les 6 renvoyés (B3) | les 6 de la génération 1 | `generations.jsonl` (`morts`) + `morts.jsonl` (leur note) |
-| LE MEILLEUR DE LA GÉN. 1 / GÉN. 1 · 10 · 50 · 100 · 215 | le meilleur de chaque génération **sur la graine du tournage** | course du casting (à venir) ; provisoire : `donnees-anim.js` `cinq` |
+| GÉN. 1 · TOMBE À 21,7 s ; GÉN. 10 · TOMBE À 50,6 s ; GÉN. 51 / 100 / 215 · FINIT | le meilleur de chaque génération sur la graine 6000481, route 0 | `casting/scenes/evolution-un-plan.json` (`pilotes[].mort_route0`, `sortie_route0_s`) → `donnees-anim.js` `cinq` |
+| SUR 12 GRAINES · NE TOMBENT PAS SUR LA ROUTE 0 : 9, 6, 12, 9, 12 | 12 graines moins les « mort » de chaque génération | `casting/scenes/evolution-un-plan.json` `autres_graines` (en attendant `evolution-12-graines.json`) → `donnees-anim.js` `douze` |
 | le compteur 001 → 215 | dernière génération finie : 215 | `generations.jsonl` |
 | les traînées de la pose longue | 117 pilotes de tête distincts (générations 1 à 215) | `generations.jsonl` (`meneur`, sinon 1er de `population`) ; `donnees-anim.js` `suite[g][4]` |
 | JOUR ET NUIT · 191 HEURES | 191,6 h, du 28/11 0 h 26 au 6/12 1 h 04 (Paris), aucun trou > 2,5 h | dates de `generations.jsonl` |
 | 303 COURSES / HEURE | 303 / h sur les 24 dernières heures (moyenne 370, dernière génération 279) | `generations.jsonl` (`courses.jouees`, `duree_s`) |
-| 70 815 COURSES · DE LA GÉNÉRATION 0 À LA 215 | somme des courses jouées, générations 0 à 215 | `generations.jsonl` |
+| 70 815 COURSES · 303 COURSES / HEURE · GÉNÉRATIONS 0 À 215 | somme des courses jouées, générations 0 à 215 | `generations.jsonl` |
 
 ## Remarques pour la charte
 
@@ -62,3 +65,8 @@ Tous viennent de `origin/evolution-ryzen` au commit `e7c4db25e` (6/12, 2 h 00), 
 | 6/12 2 h 57 | schémas animés, animatique rendue (3 300 images), commit `46159ada2` |
 | 6/12 03:00 | verdict chef sur la v1 : refusée (trop de schémas, même pilote en double, chiffres à unifier) |
 | 6/12 03:15 | v2 : découpage et surimpressions refaits (jeu d'abord, gén. 1·10·50·100·215 au meilleur sur la graine, pose longue 12,5 s qui descend, chiffres exacts) ; demandes casting v3, studio v2 |
+| 6/12 03:18 | verdict v2 : structure ACCORDÉE ; 303 / h accepté ; choisir une graine où l'ordre se lit |
+| 6/12 03:45 | studio et charte-son fusionnés ; plans du studio écrits (finaux + brouillons) ; meneur gén. 215 refait en régime max (97 s) |
+| 6/12 04:25 | premier brouillon A : temps de course négatifs (sauts de temps dans un plan) → A coupé en 4 plans continus |
+| 6/12 05:00 | brouillons A, C (doublures), B, D-E tournés ; montée en NaN (clés non prises par `montee`) et B qui perd la meute → corrigés |
+| 6/12 05:15 | file à tickets du studio : suite arrêtée, studio 4e33af766 fusionné ; CASTING-evolution-PRET accordé : C et D-E sur les vrais pilotes (6000481), textes TOMBE / FINIT, gén. 51, graphique des 12 graines en E2 ; essai de 10 s en file (priorité 2) |
