@@ -25,8 +25,11 @@ try{
   const json=async u=>(await fetch(u,{cache:'no-store'})).json();
   const nomFilm=d=>d.replace(/\/$/,'').split('/').pop();
   const fA=Q.get('A'),fB=Q.get('B');
-  /* sonsA / sonsB : la copie de sons.json au chiffre du COMPTEUR du jeu (montage/compteur.cjs : route kmh × vm, vol vitesse horizontale) ;
-     sans eux, le sons.json du studio */
+  /* sonsA / sonsB : le dossier d'un film du studio dont on lit les km/h (4e colonne de sons.json), sans eux celui du film lui-même.
+     (6/12, règle etat/studio-regle-kmh.md) Seul un film tourné avec le studio ≥ 62ad55a0a fait foi : sa colonne est le chiffre que le compteur
+     du jeu écrit à l'image de jeu que montre l'image du film ; on la prend telle quelle, sans calcul. montage/compteur.cjs (recalcul depuis la
+     trajectoire, une image de jeu de retard) n'est plus utilisé : gardé pour l'histoire. B (secours-b-v4, tourné avant) a reçu sa colonne
+     par la passe tourner.js --kmh-seul (6/12 10 h 19) : 450 valeurs, identiques à kmh-verif-mine-b du studio (même fenêtre). */
   const sA9=Q.get('sonsA')||fA,sB9=Q.get('sonsB')||fB;
   const [imA,soA,imB,soB,rjB]=await Promise.all([json(fA+'/images.json'),json(sA9+'/sons.json'),json(fB+'/images.json'),json(sB9+'/sons.json'),json(Q.get('rejeuB'))]);
   const plA=await LecteurPlan.ouvrir(fA+'/'+(Q.get('nomA')||nomFilm(fA))+'.mp4'),plB=await LecteurPlan.ouvrir(fB+'/'+(Q.get('nomB')||nomFilm(fB))+'.mp4');
@@ -37,11 +40,13 @@ try{
   /* LES KM/H AFFICHÉS PAR LE JEU = vA × SPD × 3,6 (code/moteur/enregistreur-jeu.js:70), SPD = 0,48 (code/gameplay/gravite-orbite.js:21) ;
      sons.json du studio donne vA × 3,6 (sans SPD) : on remet SPD. Contrôle : la plus haute valeur de A × 0,48 = 1 864 km/h, le casting
      relève vmax 1 875 sur toute la course (rejeu machine-g7000645, fin.vmax). */
-  /* garde : si le studio corrige sons.json à la source (son « aide » parle alors de SPD ou des km/h affichés), on ne remultiplie pas */
+  /* garde : si le studio corrige sons.json à la source (son « aide » parle alors de SPD ou des km/h affichés), on ne remultiplie pas
+     (c'est le cas de tout film du studio depuis fb81b419c ; qu'il soit ≥ 62ad55a0a, cela se tient par le choix des dossiers : journal.sourceKmh) */
   const dejaJeu=[soA,soB].every(x=>/SPD|affich/i.test(String(x.aide||'')));
   const SPD=dejaJeu?1:0.48;
   const sourceKmh=[sA9+'/sons.json',sB9+'/sons.json'];
-  if([soA,soB].some(x=>x.voitures[0].images.every(r=>!(r[3]>0))))throw new Error('km/h tous nuls ou illisibles : passer par montage/compteur.cjs (sonsA, sonsB)');
+  if(!dejaJeu)throw new Error('km/h : sons.json sans la colonne du compteur du jeu (studio ≥ 62ad55a0a exigé, etat/studio-regle-kmh.md)');
+  if([soA,soB].some(x=>x.voitures[0].images.every(r=>!(r[3]>0))))throw new Error('km/h tous nuls ou illisibles : prendre sons.json d’un film du studio ≥ 62ad55a0a (sonsA, sonsB)');
   /* le studio corrigé (fb81b419c) écrit −1 quand le compteur du jeu est illisible : on ne l'affiche jamais ; l'image reprend la dernière
      valeur lisible du même film (le compteur du jeu montrait encore celle-là), et le journal compte ces images */
   const illisibles=new Set();

@@ -1,0 +1,198 @@
+{
+ "nom": "ch5-sonde-cadre",
+ "note": "SONDE 3 (6/12, ch5, v5) : 3 cadres verrouillés (vise absolu) candidats pour le plan fixe A v5, chacun à 2 instants figés (voiture à 30 m et à 8 m de la roche) : paroi, sortie du tunnel, taille de la caisse.",
+ "ips": 60,
+ "duree": 0.6,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   1920,
+   1080
+  ],
+  "sousImages": 1,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "machine-g7000645",
+   "nom": "machine, sans frein"
+  }
+ ],
+ "hote": "machine-g7000645",
+ "effetsJeu": true,
+ "temps": {
+  "table": [
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.0561,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005,
+   50.1005
+  ]
+ },
+ "plans": [
+  {
+   "de": 0,
+   "a": 0.1,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -22.28,
+    2.14,
+    29.65
+   ],
+   "vise": [
+    1777.64,
+    -103.428,
+    -608.797
+   ],
+   "fov": 45,
+   "nom": "K1 [-18,4,0] f45 voiture à 30 m"
+  },
+  {
+   "de": 0.1,
+   "a": 0.2,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -29.28,
+    4.14,
+    34.65
+   ],
+   "vise": [
+    1772.628,
+    -101.942,
+    -616.153
+   ],
+   "fov": 40,
+   "nom": "K2 [-25,6,5] f40 voiture à 30 m"
+  },
+  {
+   "de": 0.2,
+   "a": 0.3,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -22.28,
+    2.14,
+    29.65
+   ],
+   "vise": [
+    1777.656,
+    -103.17,
+    -608.754
+   ],
+   "fov": 55,
+   "nom": "K3 [-18,4,0] f55 voiture à 30 m"
+  },
+  {
+   "de": 0.3,
+   "a": 0.4,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -19.65,
+    3.49,
+    7.83
+   ],
+   "vise": [
+    1777.64,
+    -103.428,
+    -608.797
+   ],
+   "fov": 45,
+   "nom": "K1 [-18,4,0] f45 voiture à 8 m"
+  },
+  {
+   "de": 0.4,
+   "a": 0.5,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -26.64,
+    5.49,
+    12.83
+   ],
+   "vise": [
+    1772.628,
+    -101.942,
+    -616.153
+   ],
+   "fov": 40,
+   "nom": "K2 [-25,6,5] f40 voiture à 8 m"
+  },
+  {
+   "de": 0.5,
+   "a": 0.6,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -19.65,
+    3.49,
+    7.83
+   ],
+   "vise": [
+    1777.656,
+    -103.17,
+    -608.754
+   ],
+   "fov": 55,
+   "nom": "K3 [-18,4,0] f55 voiture à 8 m"
+  }
+ ],
+ "trainee": {
+  "duree": 0.4,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 70
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ }
+}

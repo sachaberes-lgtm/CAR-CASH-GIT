@@ -1,4 +1,6 @@
 /* ===== LE CHIFFRE DU COMPTEUR DU JEU, IMAGE PAR IMAGE, POUR UN FILM DU STUDIO (6/12/2026, ch5 : verdict de l'essai v1, point 1) =====
+   ⚠ RETIRÉ DU MONTAGE (6/12, ~11 h, règle etat/studio-regle-kmh.md) : il avait une image de jeu de retard (354 images à plus de ±1 sur B,
+   mesure du studio). La vérité est la 4e colonne de sons.json d'un film tourné avec le studio ≥ 62ad55a0a. Gardé pour l'histoire.
    Le compteur du jeu affiche :
      sur la route  : |vF| × 3,6 × SPD × vitMult()       (code/moteur/boucle-2-conduite.js:140, spdMult = vitMult() l. 86)
      en vol        : volH(fallVel) × 3,6 × SPD           (code/moteur/boucle-3-physique.js:392 : la vitesse d'AVANCE, sans vitMult)

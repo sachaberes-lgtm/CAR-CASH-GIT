@@ -364,6 +364,12 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
     if(exige.has('ecran')&&res.paires.some(x=>x.echec))motifs.push('ecran');
     if(exige.has('camera')&&res.camera&&res.camera.echec)motifs.push('camera');
     if(nErr)res.erreursRayon={n:nErr,premiere:errMsg,note:'rayons perdus (comptes comme non caches)'};
+    /* (6/12, chef) ce qui depasse sans etre exige : un AVERTISSEMENT, ecrit pour chaque plan (les chapitres voient les chiffres sans les demander) */
+    const av=[];for(const x of res.voitures){if(x.tropPetite&&x.tropPetite.echec&&!exige.has('taille'))av.push('taille : '+x.rejeu+' sous '+TA.autres+'/'+TA.sujet+' px '+x.tropPetite.images+' images ('+x.tropPetite.de_s+'-'+x.tropPetite.a_s+' s)');
+      if(x.cachee&&x.cachee.echec&&!exige.has('occultation'))av.push('occultation : '+x.rejeu+' cachee '+x.cachee.images+' images ('+x.cachee.de_s+'-'+x.cachee.a_s+' s)');}
+    for(const x of res.paires)if(x.echec&&!exige.has('ecran'))av.push('ecran : '+x.paire+' fondues '+x.images+' images ('+x.de_s+'-'+x.a_s+' s)');
+    if(res.camera&&res.camera.echec&&!exige.has('camera'))av.push('camera dans le decor '+res.camera.images+' images');
+    res.avertissements=av;
     res.echec=motifs.length>0;res.motifs=motifs;return res;};
   return {mesure:mesure,bilan:bilan};
 }
@@ -836,10 +842,34 @@ async function passe2(plan,RECS,CAM){
   const envoie=async(fin)=>{if(!lot.length)return;const n=lot.length,b=new Uint8Array(n*W*H*4);lot.forEach((x,i)=>b.set(x,i*W*H*4));lot=[];
     const r=await fetch('/__film/images',{method:'POST',body:b});if(!r.ok)throw new Error('ffmpeg refuse les images : '+await r.text());};
   const vec=new T.Vector3();
+  /* LE FLOU DE MOUVEMENT (6/12 10 h 20, chef et ch5 : « au ralenti la caisse sort en 4-5 copies »). Les sous-images couvrent deja le temps
+     de jeu de CETTE image du film (obturateur x (course(f+1/2) - course(f-1/2)) : au ralenti x0,25, le quart d'une image de jeu). Les copies
+     venaient du NOMBRE de sous-images : une caisse qui traverse le cadre (155 px par image, ch5 image 216) gardait 78 px de flou en 5
+     copies, une tous les 15 px. Desormais, image par image : assez de sous-images pour qu'une caisse montree ne saute pas plus de
+     sortie.pasFlou px (3, en px d'une image de 1920 de large) d'une sous-image a la suivante, entre sortie.sousImages (5) et sortie.sousImagesMax (25), impair quand il
+     monte (la sous-image du milieu reste a l'instant exact de l'image). Et « obturateur » par plan de camera (plans[k].obturateur ; sinon
+     sortie.obturateur ; 0,5 = 180 degres ; 0,1 = caisse presque nette). sortie.sousImagesAuto: false = l'ancien nombre fixe. */
+  const SMAX=Math.max(S,sortie.sousImagesMax||25),PASF=sortie.pasFlou||3,AUTO=sortie.sousImagesAuto!==false&&!Q.get('sous');
+  const MONTRE9=RECS.map((r,k)=>plan.voitures[k].visible!==false);
+  const proj9=(c,q)=>{const p=c.slice(0,3),sub=(x,y)=>[x[0]-y[0],x[1]-y[1],x[2]-y[2]],dot=(x,y)=>x[0]*y[0]+x[1]*y[1]+x[2]*y[2],
+      nrm=x=>{const l=Math.hypot(x[0],x[1],x[2])||1;return [x[0]/l,x[1]/l,x[2]/l];},crs=(x,y)=>[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];
+    const fw=nrm(sub(c.slice(3,6),p));let rr=nrm(crs(fw,c.slice(6,9))),uu=crs(rr,fw);const ro=(c[10]||0)*Math.PI/180;
+    if(ro){const r2=rr.map((x,j)=>x*Math.cos(ro)+uu[j]*Math.sin(ro)),u2=uu.map((x,j)=>x*Math.cos(ro)-rr[j]*Math.sin(ro));rr=r2;uu=u2;}
+    const d=sub(q,p),z=dot(d,fw);if(z<=0.3)return null;const t=Math.tan(c[9]*Math.PI/360),AS=W/H;return [(1+dot(d,rr)/(z*t*AS))/2*W,(1-dot(d,uu)/(z*t))/2*H];};
+  const flou9={n:0,somme:0,max:S,images:[]};
   for(let f=0;f<NI;f++){
     ACC.vider();let quel=null,ecranF=null,ecranPL=null,cadreF=null;
-    for(let s=0;s<S;s++){
-      const a=(f+OBT*((s+0.5)/S-0.5))/IPS,tc=CAM.course(a),i=Math.max(0,Math.floor(tc*60+1e-9));
+    const kPlan=CAM.quel[Math.min(CAM.quel.length-1,f)].k,plk=(plan.plans||[])[kPlan]||{},OBTf=plk.obturateur!=null?+plk.obturateur:OBT;
+    let Sf=S;
+    if(AUTO&&OBTf>0){const a0=(f-OBTf/2)/IPS,a1=(f+OBTf/2)/IPS,c0=CAMERAS.entre(CAM,Math.max(0,a0*IPS),kPlan),c1=CAMERAS.entre(CAM,Math.max(0,a1*IPS),kPlan);let dm=0;
+      RECS.forEach((r,k)=>{if(!MONTRE9[k])return;const t0=CAM.course(a0),t1=CAM.course(a1),P0=poseA(r,t0),P1=poseA(r,t1);if(!P0.vis||!P1.vis)return;
+        const e0=proj9(c0,P0.p),e1=proj9(c1,P1.p);if(!e0||!e1)return;if(Math.max(e0[0],e1[0])<-200||Math.min(e0[0],e1[0])>W+200||Math.max(e0[1],e1[1])<-200||Math.min(e0[1],e1[1])>H+200)return;
+        dm=Math.max(dm,Math.hypot(e1[0]-e0[0],e1[1]-e0[1]));});
+      Sf=Math.min(SMAX,Math.max(S,Math.ceil(dm*(1920/W)/PASF)));if(Sf>S&&Sf%2===0)Sf=Sf+1>SMAX?Sf-1:Sf+1;if(Sf<S)Sf=S;
+      if(Sf>S)flou9.images.push([f,Sf,+dm.toFixed(1)]);}
+    flou9.n++;flou9.somme+=Sf;flou9.max=Math.max(flou9.max,Sf);
+    for(let s=0;s<Sf;s++){
+      const a=(f+OBTf*((s+0.5)/Sf-0.5))/IPS,tc=CAM.course(a),i=Math.max(0,Math.floor(tc*60+1e-9));
       let rendre=null;
       if(DEC){avance(i+1);if(decI===i)rendre=DEC.pose(decA,Math.max(0,Math.min(1,tc*60-i)));else{nDecManque++;}}else avance(i);
       const c=CAMERAS.entre(CAM,Math.max(0,a*IPS),CAM.quel[Math.min(CAM.quel.length-1,f)].k);
@@ -856,10 +886,10 @@ async function passe2(plan,RECS,CAM){
       for(const x of caches){if(x.lum){x.i=x.o.intensity;x.o.intensity=0;}else{x.v=x.o.visible;x.o.visible=false;}}
       G.dessin=true;try{if(POST&&composer())composer().render();else rd.render(J.ev('scene'),camera);}finally{G.dessin=false;}
       if(rendre)DEC.rends(rendre);
-      ACC.ajoute(cv,1/S);
+      ACC.ajoute(cv,1/Sf);
       /* LA POSITION A L'ECRAN de chaque voiture (sous-image du milieu) : le point au-dessus du toit (1,6 m sur le haut de la caisse) et le centre,
          en pixels de l'image de sortie ; vis = 1 si la voiture est montree et devant la camera (ch4 : etiquettes ; ch6 : touches ; ch7 : logo) */
-      if(s===(S>>1)){camera.updateMatrixWorld(true);ecranF=FAN.map(Fa=>{const g=Fa.g,u=rot([g.quaternion.x,g.quaternion.y,g.quaternion.z,g.quaternion.w],[0,1,0]);
+      if(s===(Sf>>1)){camera.updateMatrixWorld(true);ecranF=FAN.map(Fa=>{const g=Fa.g,u=rot([g.quaternion.x,g.quaternion.y,g.quaternion.z,g.quaternion.w],[0,1,0]);
           const pr=(dx,dy,dz)=>{vec.set(g.position.x+dx,g.position.y+dy,g.position.z+dz).project(camera);return [+((vec.x+1)/2*W).toFixed(1),+((1-vec.y)/2*H).toFixed(1),vec.z];};
           const t9=pr(u[0]*1.6,u[1]*1.6,u[2]*1.6),c9=pr(0,0,0),dev=c9[2]<1&&t9[2]<1;
           return [t9[0],t9[1],c9[0],c9[1],g.visible&&dev&&c9[0]>-200&&c9[0]<W+200&&c9[1]>-200&&c9[1]<H+200?1:0];});
@@ -868,7 +898,7 @@ async function passe2(plan,RECS,CAM){
       for(const x of caches){if(x.lum)x.o.intensity=x.i;else x.o.visible=x.v;}
       carH.visible=vH;
       camera.position.copy(sv.p);camera.quaternion.copy(sv.q);camera.up.copy(sv.up);camera.fov=sv.fov;camera.near=sv.near;camera.far=sv.far;camera.zoom=sv.zoom;camera.updateProjectionMatrix();camera.projectionMatrix.copy(sv.pm);camera.projectionMatrixInverse.copy(sv.pmi);camera.updateMatrixWorld(true);
-      if(s===(S>>1))quel={a:+a.toFixed(4),course:+tc.toFixed(4),image:i,plan:CAM.quel[Math.min(CAM.quel.length-1,f)].k,ecran:ecranF};if(s===(S>>1)&&ecranPL)quel.poseLongue=ecranPL;
+      if(s===(Sf>>1))quel={a:+a.toFixed(4),course:+tc.toFixed(4),image:i,plan:CAM.quel[Math.min(CAM.quel.length-1,f)].k,ecran:ecranF};if(s===(Sf>>1)&&ecranPL)quel.poseLongue=ecranPL;
     }
     const img=ACC.lire(f);lot.push(img);
     if(cadreF){quel.largeur=cadreF.voit.map(x=>x[0]);quel.cachee=cadreF.voit.map(x=>x[2]);quel.bord=cadreF.voit.map(x=>x[3]);quel.cameraDecor=cadreF.camDecor;}
@@ -888,10 +918,12 @@ async function passe2(plan,RECS,CAM){
     if(f%10===0){const el=(performance.now()-tDeb)/1000;dit('tournage',(f+1)+'/'+NI+' images · '+(el/(f+1)).toFixed(2)+' s par image · reste ~'+Math.round(el/(f+1)*(NI-f-1))+' s');await tic();}
   }
   await envoie(true);
+  journal('flou de mouvement : sous-images '+S+' a '+SMAX+(AUTO?' (auto, pas '+PASF+' px)':' (fixe)')+' · moyenne '+(flou9.somme/Math.max(1,flou9.n)).toFixed(1)+' · max '+flou9.max+' · '+flou9.images.length+' images au-dessus de '+S+(flou9.images.length?' (pire : image '+flou9.images.reduce((m,x)=>x[2]>m[2]?x:m)[0]+', '+flou9.images.reduce((m,x)=>x[2]>m[2]?x:m)[2]+' px)':''));
+  await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({flou:{sousImages:S,max:SMAX,auto:AUTO,pas:PASF,moyenne:+(flou9.somme/Math.max(1,flou9.n)).toFixed(2),images:flou9.images}})});
   {const CB=CADRE.bilan(cadreL,journalImages,cadreQ,RECS);CB.mesure_s=+(tCadre/1000).toFixed(1);
     const dit9=[];for(const x of CB.voitures){if(x.tropPetite)dit9.push(x.rejeu+' sous la taille '+x.tropPetite.images+' im. ('+x.tropPetite.de_s+'-'+x.tropPetite.a_s+' s)');if(x.cachee)dit9.push(x.rejeu+' cachee par le decor '+x.cachee.images+' im. ('+x.cachee.de_s+'-'+x.cachee.a_s+' s)');}
     for(const x of CB.paires)dit9.push(x.paire+' fondues a l\'ecran '+x.images+' im. ('+x.de_s+'-'+x.a_s+' s)');if(CB.camera)dit9.push('camera dans le decor '+CB.camera.images+' im. (pire '+CB.camera.pire.de_s+'-'+CB.camera.pire.a_s+' s)');
-    journal((CB.echec?'CADRE EN ECHEC ('+CB.motifs.join(', ')+') : ':'cadre : ')+(dit9.length?dit9.join(' · '):'rien a signaler')+' · largeurs '+CB.voitures.map(x=>x.rejeu+' '+(x.largeur?x.largeur.min+'/'+x.largeur.mediane+'/'+x.largeur.max:'-')).join(', ')+' px (min/mediane/max) · mesure '+CB.mesure_s+' s');
+    journal((CB.echec?'CADRE EN ECHEC ('+CB.motifs.join(', ')+') : ':CB.avertissements.length?'AVERTISSEMENT cadre ('+CB.avertissements.length+', sans echec : "cadre" dans le plan pour exiger) : ':'cadre : ')+(dit9.length?dit9.join(' · '):'rien a signaler')+' · largeurs '+CB.voitures.map(x=>x.rejeu+' '+(x.largeur?x.largeur.min+'/'+x.largeur.mediane+'/'+x.largeur.max:'-')).join(', ')+' px (min/mediane/max) · mesure '+CB.mesure_s+' s');
     await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({cadre:CB})});}
   {let gl9=null;try{gl9=J.ev('dbgLier()');}catch(e){}const sautes=gl9&&gl9.garde?(gl9.garde.sautes|0)+(gl9.garde.refus|0)+(gl9.garde.refusCompile|0):-1,on=!!(gl9&&gl9.garde&&gl9.garde.on);
     journal((on||sautes!==0?'ATTENTION ':'')+'garde du jeu (objets non dessines tant que leur programme n\'est pas lie) : '+(on?'ALLUME':'eteint')+' · objets sautes '+sautes);
@@ -911,7 +943,7 @@ async function passe2(plan,RECS,CAM){
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
   await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; largeur : par voiture, largeur a l\'ecran de sa carrosserie (px) ; cachee : 1 si le decor la cache (deux rayons camera -> caisse) ; bord : 1 si elle deborde du cadre ; cameraDecor : 1 si la camera est dans le decor (6/12, cadreNeuf) ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
-  await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre que le compteur du jeu ECRIT, lu dans elSpeed a l\'image de jeu que montre cette image du film ; 6/12 9 h, verifie par la sonde kmh-sonde-mine-b ; la formule seulement a la 1re image ; -1 = illisible ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, puis le texte du HUD qui restait a 0), distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
+  await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre AFFICHE : ce que le compteur du jeu ECRIT, lu dans elSpeed a l\'image de jeu que montre cette image du film ; 6/12 9 h, verifie par la sonde kmh-sonde-mine-b ; la formule seulement a la 1re image ; -1 = illisible ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, puis le texte du HUD qui restait a 0), distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
   return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};
 }
 
@@ -1000,6 +1032,12 @@ async function sonde(plan){
   /* LES CAMERAS (calculees d'avance, lissees) */
   const outils=outilsCamera(RECS,plan,f=>routeA(RH9,f));
   const CAM=CAMERAS.calculer(plan,outils);
+  /* --kmh-seul (6/12, chef) : la colonne km/h de sons.json, sans rendu ni encodage. Meme regle que passe2 : l'image de jeu que la page porte a
+     l'image f du film (floor(course x 60 + fraction d'avance) + 1 avec le decor entre deux images, le defaut). Rien d'autre n'est ecrit. */
+  if(Q.get('kmhSeul')){const IPS=plan.ips||60,NI=Math.min(CAM.images,Q.get('essai')?+Q.get('essai'):1e9),DEC9=plan.decorEntre!==false&&Q.get('decor')!=='0';
+    const V9=RECS.map(r=>{const k=[];for(let f=0;f<NI;f++){const tc=CAM.course(f/IPS),i=Math.max(0,Math.min(r.etat.mode.length-1,Math.floor(tc*60+(r.frac||0)+1e-9)+(DEC9?1:0)));k.push(+r.etat.kmh[i].toFixed(1));}return {rejeu:r.rejeu,kmh:k};});
+    await fetch('/__annexe?nom=kmh-seul.json',{method:'POST',body:JSON.stringify({aide:'km/h par voiture et par image du film (passe --kmh-seul)',decorEntre:DEC9,images:NI,voitures:V9})});
+    dit('fini','km/h seuls : '+NI+' images, '+RECS.length+' voiture(s)');E.fini=true;return;}
   /* camera.json : par image du film, la camera [pos, visee, haut, fov, roulis] et la pose de chaque voiture (pour relire un plan sans le rendre) */
   {const voit=RECS.map(r=>({rejeu:r.rejeu,poses:[]}));for(let f=0;f<CAM.cam.length;f++){const tc=CAM.course(f/(plan.ips||60));
       RECS.forEach((r,k)=>{const p=poseA(r,tc),R=CAMERAS.repere({p:p.p,q:p.q});voit[k].poses.push([...p.p.map(x=>+x.toFixed(2)),...R.haut.map(x=>+x.toFixed(3)),p.vis&&tc*60<r.fin?1:0,routeA(r,p.i)===routeA(RH9,p.i)?1:0]);});}

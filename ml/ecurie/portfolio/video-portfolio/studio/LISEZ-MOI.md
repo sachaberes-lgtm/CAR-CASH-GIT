@@ -166,6 +166,18 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   `"cadre": {"taille": {"sujet": 120, "autres": 60}, "max": 6, "maxCamera": 1, "exige": ["taille", "occultation", "ecran", "camera"]}`
   dans le plan choisit ce qui fait échouer. **Sans `cadre`, tout est mesuré, seule la caméra dans le décor fait échouer.** Le film reste,
   `tourner.js` sort en 1 et le dit (« CADRE (…) → PLAN EN ECHEC »).
+- **Les rejeux utilisés (6/12, chef ; piège trouvé par ch3)** : trois fichiers différents s'appellent `expert-g6000481.json`
+  (`studio/labo` = la course en ALLÉGÉ, `casting/max` = la scène de 70 s en max, `casting/max-expert` = la course entière en max).
+  `tourner.js` note au journal, pour chaque voiture, le chemin, l'empreinte sha1 et le régime du rejeu, et les écrit dans `controle.json` →
+  `_plan.rejeux`. Il **REFUSE** (code 2, avant toute file) un plan dont un rejeu `expert-*` ou au régime allégé viendrait du labo par défaut
+  (sans `--labo`), sauf si le plan dit `"regime": "allege"` (l'exception écrite pour les épreuves à palier imposé).
+- **`--kmh-seul --film <dossier>` (6/12, chef)** : réécrit la colonne km/h du `sons.json` d'un film déjà tourné, sans rendu (passe 1 seule ;
+  l'ancien fichier gardé en `sons-avant-kmh.json` ; contrôle dans `<film>-kmh/`). Mode d'emploi et liste des films : `$VIDEO_LABO/etat/studio-regle-kmh.md`.
+- **Le flou de mouvement (6/12, chef et ch5)** : les sous-images couvrent le temps de jeu de l'image du film (au ralenti ×0,25, le quart d'une
+  image de jeu). Leur NOMBRE monte seul, image par image, pour qu'une caisse montrée ne saute pas plus de `sortie.pasFlou` px (3, mesurés sur
+  une image de 1920) d'une sous-image à l'autre, jusqu'à `sortie.sousImagesMax` (25) ; `sortie.sousImagesAuto: false` = l'ancien nombre fixe.
+  `"obturateur"` par plan de caméra (sinon `sortie.obturateur`, 0,5 = 180° ; 0,1 = caisse presque nette). Bilan : `_plan.flou`.
+- **Caméra `fixe` à cadre verrouillé (6/12, ch5)** : `"visee": "figee"` (+ `"viseDecalage": [côté, haut, avant]`), ou `"vise": [x, y, z]`.
 - **Les km/h de `sons.json` (6/12 9 h, sonde `kmh-sonde-mine-b`)** : c'est le chiffre que le compteur du jeu ÉCRIT (`elSpeed`), lu
   directement. Le studio met `loop._nu` à false dans chaque page (comme le crochet de banc `o.compteur` du jeu, `rubans-nets.js`) : seuls
   le texte du compteur et celui de l'argent s'écrivent en plus, rien ne change dans la course. Et chaque ligne de `sons.json` prend
