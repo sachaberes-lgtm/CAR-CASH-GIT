@@ -53,8 +53,8 @@ temps de la course (1 = temps réel).
 | **E4 · le raccourci** | 341–423 | 83 | La voiture quitte la route exprès, s'envole, les ailes s'ouvrent ; en contrebas, l'autre morceau de route. | `poursuite` qui monte avec elle : 8 m derrière, 3 à 6 m au-dessus, champ 50° | l'expert | PALIER 30 | décollage, vent |
 | **E5 · orbite dans la vrille** | 424–506 | 83 | La vrille en plein vol ; la route d'arrivée tourne autour de la voiture. | `orbite` : rayon 7 m, 180° en 83 images (ease-in-out), champ 45° | l'expert | PALIER 30 | whoosh de la figure, vent |
 | **E6 · atterrissage parfait** | 507–588 | 82 | Pose sur la route d'arrivée sur le 2e temps (~528), étincelles, la voiture repart et sort du cadre. | caméra basse fixe au bord de la route, 0,3 m du sol, champ 40°, panoramique qui suit | l'expert | PALIER 30 sort de 573 à 588 | impact d'atterrissage, pièce de la figure payée |
-| **M1 · le drone plonge** | 589–754 | 166 (2 mesures) | Vue du ciel : la meute, ses traînées de couleur sur la même route. La caméra plonge et bascule jusqu'à finir au ras des voitures. | `drone` : départ ~115 m au-dessus, regard vertical, descente en courbe jusqu'à 4 m derrière la meute, regard à l'horizontale | la meute (graine 6000740) | — | moteurs de la meute qui montent / impact au 1er temps 672 |
-| **M2 · dans la meute** | 755–837 | 83 | Au milieu de la meute : deux dépassements, un de chaque côté de l'objectif. | `poursuite` au ras (0,6 m), à la vitesse moyenne de la meute, champ 55° | la meute | — | deux passages Doppler / impact à 755 |
+| **M1 · le drone plonge** | 589–754 | 166 (2 mesures) | Vue du ciel : dix traînées de couleur qui s'ouvrent en éventail depuis un seul point (le départ, ~3 à 5,8 s de course). La caméra plonge et bascule jusqu'à finir au ras des voitures. | `drone` : départ ~115 m au-dessus, regard vertical, descente en courbe jusqu'à 4 m derrière la meute, regard à l'horizontale | la meute (graine 6000740) | — | moteurs de la meute qui montent / impact au 1er temps 672 |
+| **M2 · dans la meute** | 755–837 | 83 | Au milieu de la meute, après le raccourci (seul endroit où les vitesses diffèrent) : deux vrais dépassements, un de chaque côté de l'objectif. | `poursuite` au ras (0,6 m), à la vitesse moyenne de la meute, champ 55° | la meute | — | deux passages Doppler / impact à 755 |
 | **M2b · la meute défile** | 838–919 | 82 | De profil, au ras de la route : la meute défile, traînées de toutes les couleurs, la mer de nuages derrière. | `travelling` latéral, 17 m de côté, 1,1 m du sol, un peu plus lent que la meute | la meute | — | passages / impact à 838 |
 | **M3 · ils décollent ensemble** | 920–1002 | 83 | Dix bots quittent la route au même moment et montent au-dessus de la mer de nuages de nuit ; leurs trajectoires vont se croiser. | grue : caméra latérale qui monte avec eux, 30 m de côté | les dix qui décollent (les autres restent sur la route) | — | décollages, vent / impact à 920, **la musique s'arrête net à 995** |
 | **T1 · le temps ralentit** | 1003–1085 | 83 | Ils montent, ailes ouvertes, traînées qui s'étirent ; la vitesse du temps tombe. | continuité de M3 ; la caméra ralentit avec le temps et vient se placer pour l'orbite | les dix | — | sons du jeu ralentis (grave, étirés) / silence |
@@ -80,12 +80,29 @@ Jeu : 1 417 images sur 1 500 si le trait est la vraie traînée (94,5 %), 1 324 
 
 Le flou de mouvement suit la vitesse du temps (pas de flou des voitures quand c'est figé, sauf celui de la caméra qui tourne).
 
-### Le calage sur la course de la meute (graine 6000740)
+### Le calage sur la course de la meute (graine 6000740) — lu dans les vraies trajectoires
 
-`casting` : à 6,4 s de course, dix voitures décollent ensemble et volent 3 s. Dans l'animatique, le décollage tombe 5,78 s de temps de
-course après le début de M1 et le vol dure 3,03 s ; **M1 commence donc vers 0,6 s de course** : la meute est encore groupée, juste après le
-départ, ce qui sert le plan drone. Si le départ est trop serré pour M2 (dépassements), M1 se raccourcit d'une mesure et M2 commence plus tard.
-Le figé se cale sur l'instant réel du croisement, que `casting` donnera ; tout le reste glisse avec lui.
+Lu le 6/12 dans les deux premières courses du casting sur 6000740 (`$VIDEO_LABO/casting/essai/trajectoires/temoin-g6000740.json.gz` et
+`r215-26f6e3b2-g6000740.json.gz`, jeu cashcar-v1627) :
+
+- **Toutes les voitures partent du même point, à 46 km/h, et restent superposées** (même distance parcourue au mètre près : 50,3 m à 1,68 s,
+  139,5 m à 3,3 s) ; elles ne s'écartent que de côté (−4 à +14 m à 3,3–4,8 s) ; les vitesses ne divergent qu'après ~4,8 s.
+  **Avant le décollage, il n'y a donc pas de dépassement** : une meute au départ est un éventail qui s'ouvre, pas un peloton.
+- Décollage au bord de la route à 6,45 s et 7,03 s (`decol`, 364 et 352 km/h), vol de 3,13 à 3,15 s, raccourci de ~1 000 m (de 395–438 m à
+  1 476–1 492 m), pose à 9,6 et 10,17 s **toujours sur la route 0** ; après la pose, les vitesses diffèrent beaucoup (204 contre 232 km/h,
+  puis 300 à 500 km/h) : **les vrais dépassements sont après le raccourci**, sur le reste de la route 0 (~10 à ~60 s de course).
+
+D'où le calage (le montage n'a pas besoin de suivre l'ordre de la course entre deux coupes) :
+
+| plan | moment de la course | pourquoi |
+|---|---|---|
+| M1 · le drone plonge | ~3,0 → 5,8 s | l'éventail : dix traînées qui s'ouvrent depuis un seul point, vues du ciel ; pas avant 3 s (voitures superposées) |
+| M2 · dans la meute | un moment entre ~10 et ~60 s, choisi par `casting` | deux vrais dépassements, un de chaque côté |
+| M2b · la meute défile | un moment de la route 0 où la meute est la plus étalée | profil, toutes les couleurs |
+| M3 → L | ~6,1 s → pose (~9,6 à 10,2 s), en continu | décollage groupé, montée, croisement figé, pose |
+
+Le figé se cale sur l'instant réel du croisement, que `casting` donnera ; T1 et T3 glissent avec lui. Si moins de dix voitures restent
+distinctes en vol (clones à moins de 2 m), le plan garde celles qui le sont.
 
 ## 4. Le texte à l'écran
 
