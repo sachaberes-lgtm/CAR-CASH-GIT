@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>le bandeau MAQUETTE du film de travail</title>
+<!-- (6/12/2026, charte-son) Le bandeau discret posé sur tout ce qui est encore de la maquette dans le film de travail : la « mention » de la
+     charte (p 6, lavande, ombre dure + halo), au coin bas-droit (le coin bas-gauche est l'ancre commune des textes des chapitres).
+     Un PNG 1920 × 1080 transparent, posé par ffmpeg (film-de-travail.cjs). Lancé par reglages/lancer-page.cjs. -->
+<body style="background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/police.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/charte.js"></script>
+<script>
+(async function () {
+  window.__etat = 'dessin';
+  const g = document.getElementById('c').getContext('2d');
+  CHARTE.mention(g, 600, { texte: 'MAQUETTE', coin: 'bd', duree: 1e6 });
+  const b = await new Promise(ok => document.getElementById('c').toBlob(ok, 'image/png'));
+  const r = await fetch('/sauver?nom=banniere-maquette.png', { method: 'POST', body: b });
+  window.__resultat = { octets: b.size, ok: r.ok };
+  window.__etat = r.ok ? 'FINI' : 'ECHEC sauvegarde';
+})().catch(e => { window.__etat = 'ECHEC ' + e.message; });
+</script>
