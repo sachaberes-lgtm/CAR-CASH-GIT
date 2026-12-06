@@ -72,12 +72,12 @@
   "rayon": 80
  },
  "etalonnage": {
-  "exposition": 1.0,
-  "contraste": 1.0,
-  "noir": 0.0,
-  "saturation": 1.0,
-  "vignette": 0.0,
-  "grain": 0.0,
+  "exposition": 1,
+  "contraste": 1,
+  "noir": 0,
+  "saturation": 1,
+  "vignette": 0,
+  "grain": 0,
   "pourquoi": "neutre : l'etalonnage commun (reglages/etalonnage.js) est pose une seule fois par l'encodeur commun ; pas de grain (reglages, piege 3)"
  },
  "temps": [
@@ -99,25 +99,29 @@
    "camera": "poursuite",
    "cible": "meneur-g51-g6001147",
    "recul": -12,
-   "hauteur": 8,
-   "vise": -20,
+   "hauteur": 5,
+   "vise": -25,
    "fov": 60,
    "de": 0,
    "a": 0.658333,
    "note": "elan (saute au montage)",
-   "cote": 15
+   "cote": 15,
+   "plat": true,
+   "viseHaut": -4
   },
   {
    "camera": "poursuite",
    "cible": "meneur-g51-g6001147",
    "recul": -12,
-   "hauteur": 8,
-   "vise": -20,
+   "hauteur": 5,
+   "vise": -25,
    "fov": 60,
    "de": 0.658333,
    "a": 3.1,
-   "note": "v2 (6/12, conditions de la chef) : caméra 12 m DEVANT le meneur, 8 m de haut, 15 m de côté, tournée vers l'arrière (visée 20 m derrière lui), champ 60°. Hors banc (outils/m2-v2-cherche.js, poses du film v1) : meneur entier ≥ 202 px vu à ~55° (trois quarts), main-lente entière sur les 83 images, 47 → 209 px, vue de 18 à 42°. main-lente sort du cadre par le bas vers 20,1 s quoi qu'on fasse (elle plonge sous la caméra) : M2 montre donc 18,717 → 20,1 s et finit à sa sortie.",
-   "cote": 15
+   "note": "v2c (6/12) : poursuite du meneur, caméra 12 m DEVANT lui, 5 m de haut, 15 m de côté, tournée vers l'arrière (visée 25 m derrière, 4 m sous la caisse), champ 60°, REPÈRE PLAT. Pourquoi : en v2b (8 m, visée +0,8, repère qui suit la pente) le meneur sortait par le bas aux images 61–66 et 86–101 (il tangue à 18,1 et 18,5 s, la caméra tanguait avec lui). Rejoué hors banc avec le vrai cameras.js du studio (outils/rejoue-camera.js, mêmes coupures que la caméra seule du studio) : meneur entier de 40 à 185, 218–316 px, vu à 45–86° ; main-lente entre par la gauche à l'image 48 (36 px) et n'est plus jamais coupée, 208 px à la fin ; vue à 23–24° quand elle fait 61–72 px (images 120–140), 26° et plus ensuite.",
+   "cote": 15,
+   "plat": true,
+   "viseHaut": -4
   }
  ],
  "elan": {
@@ -131,5 +135,6 @@
  ],
  "note_coupe": "6/12 (ch1, film M3 : l'image 40 montrait encore la caméra de l'élan) : les coupes entre plans de caméra sont posées au MILIEU de deux images (0,658333 = 39,5/60 ; 2,041667 = 122,5/60), sinon l'image du bord tombe dans le plan d'avant ; l'élan tient la caméra immobile au réglage de départ du plan montré, et une caméra fixe est UN seul plan (son point « pris » est relatif au plan).",
  "note_v2": "v2 (6/12) : ce film ne fait plus que M2 (course 18,717 → 20,1 s, main-lente fond du ciel et dépasse le meneur). M2b (« bon, ne bouge pas », chef) est pris dans le film v1 : ch1/films/ch1-m2b/ch1-m2.mp4, images 123–204 (travelling de profil, machine se pose à côté du meneur à 21,5 s). Pas de saut de temps dans un film.",
- "note_v2b": "v2b (6/12, verdict M1 film v2 : M1 coupé à l'image 143 du film = image 651 du chapitre, 5 temps ; « le plan suivant montre une caisse d'au moins 200 px ») : M2 commence plus tôt et dure 146 images (chapitre 651–796), course 17,683 → 20,1 s ; même caméra (meneur de trois quarts ≥ 200 px)."
+ "note_v2b": "v2b (6/12, verdict M1 film v2 : M1 coupé à l'image 143 du film = image 651 du chapitre, 5 temps ; « le plan suivant montre une caisse d'au moins 200 px ») : M2 commence plus tôt et dure 146 images (chapitre 651–796), course 17,683 → 20,1 s ; même caméra (meneur de trois quarts ≥ 200 px).",
+ "note_v2c": "v2c (6/12) : poursuite du meneur, caméra 12 m DEVANT lui, 5 m de haut, 15 m de côté, tournée vers l'arrière (visée 25 m derrière, 4 m sous la caisse), champ 60°, REPÈRE PLAT. Pourquoi : en v2b (8 m, visée +0,8, repère qui suit la pente) le meneur sortait par le bas aux images 61–66 et 86–101 (il tangue à 18,1 et 18,5 s, la caméra tanguait avec lui). Rejoué hors banc avec le vrai cameras.js du studio (outils/rejoue-camera.js, mêmes coupures que la caméra seule du studio) : meneur entier de 40 à 185, 218–316 px, vu à 45–86° ; main-lente entre par la gauche à l'image 48 (36 px) et n'est plus jamais coupée, 208 px à la fin ; vue à 23–24° quand elle fait 61–72 px (images 120–140), 26° et plus ensuite."
 }

@@ -5,12 +5,12 @@
    ±0,35 px en y autour du centre), on coupe vers M2b au plus tard à sa sortie ; (4) angle de vue des caisses ≥ 25° de leur axe (trois quarts, pas
    de face). Classement : images où main-lente est entière, puis sa plus grande taille. usage : node m2-v2-cherche.js <camera.json> [réglage json] */
 'use strict';
-const k=require(process.argv[2]),V=k.voitures,by=n=>V.find(v=>v.rejeu.startsWith(n)),M=by('meneur'),A=by('main-lente');
+const k=require(process.argv[2]),V=k.voitures,N1=k.cam.length-1,by=n=>V.find(v=>v.rejeu.startsWith(n)),M=by('meneur'),A=by('main-lente');
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a),norm=a=>mul(a,1/len(a)),
-  cross=(x,y)=>[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],P=(v,i)=>v.poses[i].slice(0,3),AV=(v,i)=>norm(sub(P(v,Math.min(204,i+6)),P(v,Math.max(0,i-6))));
+  cross=(x,y)=>[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],P=(v,i)=>v.poses[i].slice(0,3),AV=(v,i)=>norm(sub(P(v,Math.min(N1,i+6)),P(v,Math.max(0,i-6))));
 const DANS=(o)=>o&&o.x-o.px/2>0&&o.x+o.px/2<1920&&o.y-o.px*0.35>0&&o.y+o.px*0.35<1080;
 function eval1(E,detail){let mnM=1e9,angM=180,entiere=0,maxA=0,coupe=null,angA=180,vue=false,lignes=[];
-  for(let i=+(process.env.DE||40);i<=+(process.env.A||122);i++){const p=P(M,i),av=norm(sub(P(M,Math.min(204,i+12)),P(M,i-12)));let up=[0,1,0];up=norm(sub(up,mul(av,dot(up,av))));const dr=norm(cross(av,up));
+  for(let i=+(process.env.DE||40);i<=+(process.env.A||122);i++){const p=P(M,i),av=norm(sub(P(M,Math.min(N1,i+12)),P(M,i-12)));let up=[0,1,0];up=norm(sub(up,mul(av,dot(up,av))));const dr=norm(cross(av,up));
     const c=add(add(add(p,mul(av,-E.recul)),mul(up,E.hauteur)),mul(dr,E.cote)),vis=add(add(p,mul(av,E.vise)),mul(up,0.8));
     const f=norm(sub(vis,c)),r=norm(cross(f,[0,1,0])),u=cross(r,f),ech=540/Math.tan(E.fov*Math.PI/360);
     const pr=q=>{const d=sub(q,c),z=dot(d,f);return z<1?null:{x:960+dot(d,r)/z*ech,y:540-dot(d,u)/z*ech,px:4/z*ech};};
