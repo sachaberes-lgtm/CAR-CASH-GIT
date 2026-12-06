@@ -27,7 +27,7 @@ décalent avec elle (le découpage est écrit en temps de musique, pas en second
 
 | | images | durée | musique (proposée) | ce qui se passe |
 |---|---|---|---|---|
-| A | 0–750 | 12,5 s | suspendue (la note grave de la fin du ch. 6 qui tient), **un seul accord à 300** = APESANTEUR mesure 1 | titre, l'échelle, la main de robot qui descend… et se retire. NON. RESTER HUMAIN. |
+| A | 0–750 | 12,5 s | suspendue (la note grave de la fin du ch. 6 qui tient), **un seul accord à 300** = APESANTEUR mesure 1 | l'échelle se replie en fenêtre sur la meute, titre, la main de robot qui descend… et se retire. NON. RESTER HUMAIN. |
 | B | 750–1 650 | 15 s = 6 mesures | APESANTEUR mesures 4 à 9, qui remonte | la meute de 16 en travelling latéral, le ralenti du rattrapage |
 | C | 1 650–2 016 | 6,1 s = 12 temps | NÉON DRIVE à plein | le final en rafale : un plan par temps (≈ 0,51 s), deux en demi-temps |
 | D | 2 016–2 260 | 4,1 s = 2 mesures | **coupée** : le temps arrêté est le silence avant le dernier impact | la meute figée en plein vol, la caméra tourne autour |
@@ -36,20 +36,25 @@ décalent avec elle (le découpage est écrit en temps de musique, pas en second
 Écart au script (4:22 meute, 4:40 rafale, 4:52 logo) : meute 4:22,5–4:37,5, rafale + temps arrêté + atterrissage 4:37,5–4:47,7, logo à 4:53,8
 (6,2 s à l'écran). La meute perd 3 s au profit de la montée finale.
 
-## A — L'échelle et la main (0–750)
+## A — La meute, l'échelle en fenêtre, la main (0–750)
+
+**Consigne de Sacha relayée par ch3 (6/12)** : l'échelle n'est plus qu'une petite surimpression de quelques secondes sur le jeu. La meute du jeu est
+donc là dès le début, en un seul travelling latéral qui continue sans coupe jusqu'au mouvement B ; l'échelle (composant de ch3) est une fenêtre
+incrustée en haut à droite ; la main de robot est grande, dans l'image, au-dessus de la fenêtre.
 
 | plan | images | image | texte | son du jeu (dans le fichier) |
 |---|---|---|---|---|
-| A0 raccord | 0 | l'image exacte de la fin du ch. 6 : l'échelle, barreaux 1 à 6 allumés, l'expert allumé en haut, le milieu éteint | — | — |
-| A1 titre | 0–60 | le titre pixel du chapitre entre par-dessus l'échelle (balayage pixel 0–10), tient, sort (50–60) en révélant l'échelle | `7 · RESTER HUMAIN` (composant titre de la charte) | — |
-| A2 l'échelle | 60–150 | lente avancée de caméra (zoom 1,00 → 1,06) ; les barreaux éteints respirent à peine | — | — |
-| A3 la main descend | 150–270 | la main de robot dorée entre par le haut, doigts ouverts, et descend au-dessus du trou ; à mesure qu'elle approche, les barreaux éteints se chargent d'une lueur or, du haut vers le bas (« prête à allumer tous les barreaux d'un coup ») | — | un souffle qui monte (charge de nitro du jeu, filtrée) |
-| A4 le suspens | 270–300 | tout tient. Lueur au maximum, la main à un barreau du trou. **Demi-seconde de silence** | — | silence |
-| A5 NON | 300 | **l'accord**. La main s'arrête net ; la lueur des barreaux s'éteint d'un coup ; `NON.` claque | `NON.` | — |
-| A6 la main se retire | 300–560 | les doigts se referment à moitié, la main remonte lentement et sort par le haut, son or se ternit ; les barreaux 1 à 6 se rallument plus chaud | `NON.` reste | — |
-| A7 RESTER HUMAIN | 450 | `RESTER HUMAIN.` arrive sous `NON.`, sur le temps fort de la mesure 2 | `NON.` / `RESTER HUMAIN.` | — |
-| A8 tenue | 560–690 | l'échelle seule, les barreaux humains qui battent doucement au tempo (un battement par temps de 37,5 images) | les deux lignes | — |
-| A9 raccord vers la meute | 690–750 | les textes sortent (690–705) ; la caméra plonge sur la petite voiture du barreau 6 qui grossit jusqu'à remplir l'image | — | un moteur qui approche |
+| A0 raccord | 0 | l'image de la fin du ch. 6 : l'échelle plein écran, barreaux 1 à 6 allumés, l'expert allumé, le milieu éteint (sans les textes du ch. 6) | — | — |
+| A1 repli + titre | 8–52 | l'échelle se replie en fenêtre (40 % de l'écran, en haut à droite, filet violet) et découvre la meute de nuit, en travelling latéral | — | moteurs de la meute |
+| A1 titre | 26–86 | le titre du chapitre à gauche, sur un voile sombre (1 s) | `07 · LE CHOIX` (proposé : voir les questions) | — |
+| A2 | 86–150 | la meute roule ; la fenêtre de l'échelle avec son trou | — | — |
+| A3 la main descend | 150–270 | la main de robot dorée entre par le haut, doigts ouverts, et descend sur la fenêtre ; une lueur d'or monte dans les marches éteintes 7 à 30 (elles ne s'allument pas : aucun bot ne les tient) ; sa lumière d'or tombe aussi sur la meute | — | un souffle qui monte (charge de nitro, filtrée) |
+| A4 le suspens | 270–300 | tout tient, le servo de la main tremble d'un pixel. **Demi-seconde de silence** | — | silence |
+| A5 NON | 300 | **l'accord**. La main s'arrête net ; la lueur d'or s'éteint d'un coup, sur les marches comme sur la meute ; `NON.` claque à gauche | `NON.` | — |
+| A6 la main se retire | 300–580 | les doigts se referment à moitié, la main remonte et sort par le haut, son or se ternit, ses diodes s'éteignent | `NON.` | — |
+| A7 RESTER HUMAIN | 450 | `RESTER HUMAIN.` sous `NON.`, sur le temps fort de la mesure 2 | `NON.` / `RESTER HUMAIN.` | — |
+| A8 tenue | 580–690 | la meute, la fenêtre | les deux lignes | — |
+| A9 | 690–750 | les textes sortent (690–705) ; la fenêtre se défait (690–736) ; la caméra redescend vers la meute | — | — |
 
 ## B — La meute à main humaine (750–1 650)
 
@@ -58,7 +63,7 @@ Courses : la **meute tout public** de `casting` (16 bots à main humaine, niveau
 
 | plan | images | image | texte | son |
 |---|---|---|---|---|
-| B1 | 750–900 | raccord : la voiture du barreau 6 devient une voiture de la meute, à la même place dans le cadre. Travelling latéral large sur les 16 | — | moteurs de la meute |
+| B1 | 750–900 | le même travelling latéral, sans coupe depuis A, large sur les 16 | — | moteurs de la meute |
 | B2 | 900–1 050 | **ils hésitent** : deux voitures qui louvoient avant une bosse, une qui freine | `LES BOTS GARDENT UNE MAIN HUMAINE` (900–1 185) | — |
 | B3 | 1 050–1 200 | **un saut raté** : une voiture décolle trop tard et tombe sous la route | (suite) | chute |
 | B4 | 1 200–1 350 | **doublé** : une voiture se fait passer par deux autres, en l'air | `LA MAIN DE ROBOT : L'EXPERT SEUL` (1 200–1 335) | — |
@@ -119,13 +124,22 @@ La dernière image de la vidéo (2 999) est noire.
 | élément | qui | état |
 |---|---|---|
 | titre pixel du chapitre | `charte-son` (composant titre) | en attendant : l'animatique le dessine avec la police du jeu |
-| l'échelle avec son trou | `ch3` (`ECHELLE-PRETE`) | en attendant : une échelle de remplacement dans l'animatique |
+| la meute de fond du mouvement A | `casting` + `studio` | même travelling que B, en continu |
+| l'échelle avec son trou | `ch3` (`ECHELLE-PRETE`, fusionnée) | montée dans l'animatique, en fenêtre |
 | main de robot dorée | **ch7** (`graphismes/main-robot.js`) | faite ; proposée à `ch6` pour que ses mains soient de la même famille |
 | logo final + signature | **ch7** (`graphismes/logo-final.js`), d'après le logo de la charte quand il arrive | fait (provisoire) |
 | textes NON. / RESTER HUMAIN. / meute | `charte-son` (animations de texte) | en attendant : l'animatique |
-| meute tout public, rattrapage, saut raté, décollage groupé | `casting` | à demander |
-| plans map par map de la rafale | `casting` + `ch2` | à demander |
-| travelling latéral, orbite figée, ralenti, montée finale, pose longue | `studio` | à demander |
+| meute tout public, rattrapage, saut raté, décollage groupé | `casting` | demande posée (`$VIDEO_LABO/demandes/ch7-pour-*.md`) |
+| plans map par map de la rafale | `casting` + `ch2` | demande posée (`$VIDEO_LABO/demandes/ch7-pour-*.md`) |
+| travelling latéral, orbite figée, ralenti, montée finale, pose longue | `studio` | demande posée (`$VIDEO_LABO/demandes/ch7-pour-*.md`) |
+
+## Les contraintes du tournage
+
+- **La route 0 seulement** (constat du casting, 6/12) : c'est la seule route commune à toutes les courses. La meute (A, B), la montée et les
+  traînées (E) se tournent sur la route 0, entre 60 et 110 s de course. Jeu cashcar-v1627.
+- Le décollage groupé de la graine 6000740 (10 voitures à 6,4 s) sert déjà au ch. 1 : ce chapitre en prend un autre, et son temps arrêté
+  tourne de 200° (pas 360°) pour ne pas refaire le ch. 1.
+- Aucun chiffre à l'écran pour l'instant ; s'il en vient un, sa source est notée dans `SUIVI.md`.
 
 ## Questions ouvertes pour Sacha
 
@@ -133,3 +147,4 @@ La dernière image de la vidéo (2 999) est noire.
    seulement le nom du collectif. En attendant : comme le script.
 2. La dernière image : noir (proposé) ou le logo qui tient jusqu'au bout.
 3. Le logo fait de la lumière des traînées (E3–E4) : proposé à la place de « le logo apparaît au-dessus ».
+4. Le titre du chapitre : `07 · LE CHOIX` proposé, pour ne pas dire « RESTER HUMAIN » deux fois en 7 s (le script : « Rester humain et fin »).

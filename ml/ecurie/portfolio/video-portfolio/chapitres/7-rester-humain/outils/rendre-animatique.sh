@@ -8,7 +8,8 @@ RACINE="$(cd "$ICI/../../../../../../.." && pwd)"
 : "${VIDEO_LABO:?VIDEO_LABO manque}"
 PLAGE="${1:-0-2999}"
 VT="$VIDEO_LABO/verrou-tournage"
-VB=/Users/sachaberes/cash-car/verrou-banc.sh
+# le verrou commun des navigateurs : à côté du labo, sauf si VERROU_BANC dit où il est
+VB="${VERROU_BANC:-$(dirname "$VIDEO_LABO")/verrou-banc.sh}"
 LIBRE=$(df -g "$VIDEO_LABO" | awk 'NR==2{print $4}')
 if [ "$LIBRE" -lt 8 ]; then echo "moins de 8 Go libres ($LIBRE) : rendu refusé"; exit 1; fi
 until mkdir "$VT" 2>/dev/null; do
