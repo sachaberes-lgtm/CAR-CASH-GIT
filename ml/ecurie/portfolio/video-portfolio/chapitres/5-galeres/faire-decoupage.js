@@ -20,10 +20,10 @@ for(const p of D.PLANS){const a=D.img(p.de),b=D.img(p.a);
   L.push('| '+[p.id,p.partie,fr(p.de)+' → '+fr(p.a),a+' → '+b,(b-a)+' img ('+fr((b-a)/D.IPS)+' s)',abs(a),p.quoi,p.sur||'—',tx,p.son||'—',p.type].join(' | ')+' |');}
 const G=D.grille();
 L.push('','## La grille des cent morts','');
-L.push('Une case par crash filmé. Rythme : 1 case par temps pendant 4 temps, puis 2, 4, 8 par temps (4 temps chacun), puis 16 par temps pendant 2,5 temps. Les 4 premiers crashs passent en plein écran (un chasse l\'autre) ; puis la caméra recule au rythme des crashs (côté visible = √ des cases posées, l\'écran reste plein) jusqu\'à 10 × 10.','');
+L.push('Une case par crash filmé. Rythme : 1 case par temps pendant 6 temps, puis 2 par temps (6 temps), 4 par temps (6 temps), 8 par temps (4 temps), puis 16 par temps. Les 6 premiers crashs passent en plein écran (un chasse l\'autre) ; puis la caméra recule au rythme des crashs (côté visible = √ des cases posées, l\'écran reste plein) jusqu\'à 10 × 10.','');
 L.push('| cases | arrivent du temps | au temps | images | côté visible à la fin du lot |','|---|---|---|---|---|');
-const lots=[[0,4],[4,12],[12,16],[16,28],[28,60],[60,100]];
-for(const [i,j] of lots)L.push('| '+(i+1)+' à '+j+' | '+fr(G[i])+' | '+fr(G[j-1])+' | '+D.img(G[i])+' → '+D.img(G[j-1])+' | '+D.coteGrille(j)+' × '+D.coteGrille(j)+' |');
+const lots=[[0,6],[6,18],[18,42],[42,74],[74,100]];
+for(const [i,j] of lots)L.push('| '+(i+1)+' à '+j+' | '+fr(G[i])+' | '+fr(G[j-1])+' | '+D.img(G[i])+' → '+D.img(G[j-1])+' | '+fr(D.coteGrille(j))+' × '+fr(D.coteGrille(j))+' |');
 L.push('','## Contrôles','');
 let ok=true,prev=0;for(const p of D.PLANS){if(Math.abs(p.de-prev)>1e-9){ok=false;L.push('- ⚠ trou ou chevauchement avant '+p.id);}prev=p.a;}
 L.push('- Plans bout à bout, sans trou : **'+(ok?'oui':'non')+'** ; dernière image : '+D.img(D.PLANS[D.PLANS.length-1].a)+' (attendu '+D.TOTAL+').');
