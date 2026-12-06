@@ -195,12 +195,13 @@ function passageC(f){
     maquette('C · LE JEU : LE MEME PASSAGE DE LA ROUTE 0, MEME CAMERA, GENERATION '+g);}
   const imp=f-a<10&&a>1350;
   compteur(g,W-MARGE,200,72,1,imp);
-  /* ce qui arrive vraiment a ce pilote sur la route 0 (casting) ; aucun classement de vitesse (verdict chef 5 h 20) */
+  /* aucun classement de vitesse (verdict chef 5 h 20), aucune conclusion tiree d'une seule course (verdict v2b) */
   const c=D.cinq.find(x=>x.gen===g);
-  legende(ditCinq(c),a===1350?'LE MEILLEUR DE CHAQUE GÉNÉRATION':null,f,a+6,b-2,c.tombe!=null?C.rose:C.or);
+  legende('GÉN. '+c.gen,(a===1350?'LE MEILLEUR DE CHAQUE GÉNÉRATION · ':'')+'UNE COURSE',f,a+6,b-2,couleurGen(c.gen));
 }
 
-function ditCinq(c){return 'GÉN. '+c.gen+' · '+(c.tombe!=null?'TOMBE À '+(c.tombe+1e-6).toFixed(1).replace('.',',')+' s':'FINIT');}
+/* (verdict chef v2b, 6/12) plus de « TOMBE À / FINIT » : sur une seule graine, c'etait choisir l'image qui conclut. Chaque plan C sera
+   la course de sa generation la plus proche de sa mediane (casting, demande v4) ; a l'ecran : la generation, et « UNE COURSE » en petit. */
 /* le compteur de generation (en haut a droite pendant C, au centre pendant la pose longue) */
 function compteur(g,x,y,taille,a,impact){
   X.save();X.globalAlpha=a;X.font=taille+'px '+POLICE;X.textAlign='right';lueur(C.or,impact?40:20);X.fillStyle=C.or;
@@ -271,9 +272,10 @@ function vueDuCiel(f){
   if(f>=3000)graphique(f);
 }
 /* ===== E2 : LE GRAPHIQUE DES 12 GRAINES (verdict chef 5 h 20 : « c'est ce graphique qui prouve ; le plan, lui, montre » ; lisible et en grand) =====
-   Pour chaque generation des cinq : sur 12 graines, combien de fois elle NE TOMBE PAS sur la route 0. Donnees : D.douze (casting). */
+   (verdict v2b) seulement sur la mesure de la COURSE ENTIERE (D.douze.gens, demande v4 au casting) et seulement si elle monte franchement ;
+   sans elle, rien : la route 0 ne mesure pas l'evolution. */
 function graphique(f){
-  const G=D.douze;if(!G||!G.gens)return;
+  const G=D.douze;if(!G||!G.gens||!G.courseEntiere)return;
   const a=pas(3000,3014,f), N=G.graines||12;
   X.save();X.globalAlpha=.82*a;X.fillStyle=C.noir;X.fillRect(0,0,W,H);X.restore();
   texte('SUR '+N+' GRAINES',MARGE,170,22,C.gris,f-3004,3300-f,{lueur:0,vite:3});

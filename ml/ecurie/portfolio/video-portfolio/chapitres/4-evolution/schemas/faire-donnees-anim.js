@@ -42,19 +42,16 @@ const suite=D.generations.map(G=>{const tete=(G.meneur||G.classes[0]).id, neuf=v
 
 /* 4. LES CINQ DE L'EVOLUTION : livres par le casting (CASTING-evolution-PRET, accorde 6/12 5 h 20) : le meilleur de chaque generation sur la
    graine 6000481, et ce qui lui arrive vraiment sur la route 0 (tombe a t, ou finit la route 0 a t). Source : casting/scenes/evolution-un-plan.json.
-   5. LE GRAPHIQUE DES 12 GRAINES : casting/scenes/evolution-12-graines.json s'il existe (demande du chef au casting) ; sinon, en attendant,
-   compte depuis « autres_graines » de la meme scene (resume par graine : mort / sort / roule) : combien de fois chaque generation NE TOMBE PAS
-   sur la route 0, sur 12 graines. */
+   5. LE GRAPHIQUE DES 12 GRAINES : evolution-12-graines.json du casting (demande v4 : la COURSE ENTIERE, regime max, mediane par generation),
+   dans casting/scenes/ ou $VIDEO_LABO/casting/. Sinon RIEN (verdict chef v2b, 6/12 : la route 0 ne mesure pas l'evolution ; l'ancien
+   compte « ne tombent pas sur la route 0 » tire de autres_graines est retire). */
 const CASTING=path.resolve(__dirname,'../../../casting/scenes');
 const SCENE=JSON.parse(fs.readFileSync(path.join(CASTING,'evolution-un-plan.json'),'utf8'));
 const cinq=SCENE.pilotes.map(p=>({gen:p.generation,id:(/([0-9a-f]{12})/.exec(p.qui)||[])[1],rejeu:path.basename(p.rejeu,'.json'),
   tombe:p.mort_route0?+p.mort_route0.t.toFixed(2):null,finit:p.sortie_route0_s!=null?+p.sortie_route0_s.toFixed(2):null}));
 let douze=null;
-const F12=path.join(CASTING,'evolution-12-graines.json');
-if(fs.existsSync(F12)){douze={source:'casting/scenes/evolution-12-graines.json',brut:JSON.parse(fs.readFileSync(F12,'utf8'))};}
-else{const c={};for(const a of SCENE.autres_graines)for(const [,g,k] of a.resume.matchAll(/g(\d+):(\w+)/g)){c[g]=c[g]||{mort:0,sort:0,roule:0};c[g][k]++;}
-  douze={source:'casting/scenes/evolution-un-plan.json, autres_graines (en attendant evolution-12-graines.json)',graines:SCENE.autres_graines.length,
-    gens:cinq.map(x=>({gen:x.gen,tombe:c[x.gen].mort,finit:c[x.gen].sort,roule:c[x.gen].roule,debout:SCENE.autres_graines.length-c[x.gen].mort}))};}
+const F12=[path.join(CASTING,'evolution-12-graines.json'),path.join(LABO,'casting','evolution-12-graines.json')].find(f=>fs.existsSync(f));
+if(F12)douze={source:F12.startsWith(LABO)?'$VIDEO_LABO/casting/evolution-12-graines.json':'casting/scenes/evolution-12-graines.json',brut:JSON.parse(fs.readFileSync(F12,'utf8'))};
 const T=D.totaux;
 const out={source:D.source.commit,familles:D.familles,nNombres:nombres.length,
   totaux:{heures:T.heures,derniere:T.derniereGeneration,generations:T.generationsFinies,courses:T.coursesJouees,jours:Math.round(T.jours),debit24h:T.debit24h_h,

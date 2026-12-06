@@ -43,13 +43,14 @@ Tous viennent de `origin/evolution-ryzen` au commit `e7c4db25e` (6/12, 2 h 00), 
 | les nombres du ruban (A2) | le génome de `a87c5c961f95` (champion depuis la gén. 179) | `population.json` `vivants[].genome` |
 | GÉNÉRATION 1 · 26 BOTS | 20 gardés + 6 nouveau-nés | `config.json` `mu`, `lambda` ; `generations.jsonl` (génération 1) |
 | les 6 renvoyés (B3) | les 6 de la génération 1 | `generations.jsonl` (`morts`) + `morts.jsonl` (leur note) |
-| GÉN. 1 · TOMBE À 21,7 s ; GÉN. 10 · TOMBE À 50,6 s ; GÉN. 51 / 100 / 215 · FINIT | le meilleur de chaque génération sur la graine 6000481, route 0 | `casting/scenes/evolution-un-plan.json` (`pilotes[].mort_route0`, `sortie_route0_s`) → `donnees-anim.js` `cinq` |
-| SUR 12 GRAINES · NE TOMBENT PAS SUR LA ROUTE 0 : 9, 6, 12, 9, 12 | 12 graines moins les « mort » de chaque génération | `casting/scenes/evolution-un-plan.json` `autres_graines` (en attendant `evolution-12-graines.json`) → `donnees-anim.js` `douze` |
+| GÉN. 1 / 10 / 51 / 100 / 215 (C, D1) | les meneurs (meilleur palier estimé de la génération ; gén. 1 : meilleur sur ≥ 24 courses) | `casting/scenes/evolution-un-plan.json` `pilotes[].qui` → `donnees-anim.js` `cinq` |
+| ~~TOMBE À 21,7 s / FINIT~~, ~~NE TOMBENT PAS SUR LA ROUTE 0 : 9, 6, 12, 9, 12~~ | **retirés** (verdict v2b, 6/12 : une seule graine ; la route 0 ne mesure pas l'évolution) | — |
+| (E2, à venir) durée et palier médians par génération, course entière | 12 graines, régime max | `evolution-12-graines.json` du casting (demande v4) ; le lot `max/lots/evolution-max.jsonl` (`tmax` 75 s) bute sur le plafond |
 | le compteur 001 → 215 | dernière génération finie : 215 | `generations.jsonl` |
 | les traînées de la pose longue | 117 pilotes de tête distincts (générations 1 à 215) | `generations.jsonl` (`meneur`, sinon 1er de `population`) ; `donnees-anim.js` `suite[g][4]` |
-| JOUR ET NUIT · 191 HEURES | 191,6 h, du 28/11 0 h 26 au 6/12 1 h 04 (Paris), aucun trou > 2,5 h | dates de `generations.jsonl` |
+| JOUR ET NUIT · 191 HEURES | 191,6 h = date de la génération 215 (`2026-12-06T00:04:05Z`) − date de la génération 0 (`2026-11-28T00:26:29Z`), arrondi vers le bas ; aucun trou > 2,5 h | `git show e7c4db25e:ml/evolution/etat/generations.jsonl` (216 lignes, champ `date`), lu le 6/12 à 2 h 40 et relu à 5 h 45 par `donnees/extraire.js` (lignes 64-80) |
 | 303 COURSES / HEURE | 303 / h sur les 24 dernières heures (moyenne 370, dernière génération 279) | `generations.jsonl` (`courses.jouees`, `duree_s`) |
-| 70 815 COURSES · 303 COURSES / HEURE · GÉNÉRATIONS 0 À 215 | somme des courses jouées, générations 0 à 215 | `generations.jsonl` |
+| 70 815 COURSES · GÉNÉRATIONS 0 À 215 | somme de `courses.jouees` sur les 216 lignes (générations 0 à 215) | `git show e7c4db25e:ml/evolution/etat/generations.jsonl` (commit figé `origin/evolution-ryzen` du 6/12 2 h 00), lu le 6/12 à 2 h 40, recompté à 5 h 45 : 70 815 ; `donnees/extraire.js` ligne 65 → `chiffres.json` `coursesJouees` |
 
 ## Remarques pour la charte
 
@@ -70,3 +71,4 @@ Tous viennent de `origin/evolution-ryzen` au commit `e7c4db25e` (6/12, 2 h 00), 
 | 6/12 04:25 | premier brouillon A : temps de course négatifs (sauts de temps dans un plan) → A coupé en 4 plans continus |
 | 6/12 05:00 | brouillons A, C (doublures), B, D-E tournés ; montée en NaN (clés non prises par `montee`) et B qui perd la meute → corrigés |
 | 6/12 05:15 | file à tickets du studio : suite arrêtée, studio 4e33af766 fusionné ; CASTING-evolution-PRET accordé : C et D-E sur les vrais pilotes (6000481), textes TOMBE / FINIT, gén. 51, graphique des 12 graines en E2 ; essai de 10 s en file (priorité 2) |
+| 6/12 05:45 | verdict v2b : A accordé ; C et E2 refusés (une seule graine, la route 0 ne mesure pas l'évolution). « TOMBE À / FINIT » et le graphique route 0 retirés ; lot `evolution-max` (tmax 75 s) lu : médianes au plafond, rien ne monte ; demande v4 au casting (course entière sans plafond, course la plus proche de la médiane pour C) ; brouillons C suspendus ; sources de 70 815 et 191 h écrites |

@@ -41,15 +41,15 @@ noms à donner par le casting (§ 7) ; `G` = la graine retenue pour la meute (le
 | **B1 la meute** | 600–899 | 5 s | 5–6 | **La génération 1 entière : 26 bots** sur la route 0, drone qui plonge sur la meute | les 26 de la génération 1 sur `G` (un processus par course, superposés) · `drone` | M6 : **GÉNÉRATION 1 · 26 BOTS** | les moteurs de la meute |
 | **B2 au milieu** | 900–1199 | 5 s | 7–8 | Au ras du sol au milieu de la meute : elle se disperse, des bots tombent (seulement ceux qui tombent vraiment) | même meute · `travelling` bas | — | moteurs, chutes |
 | **B3 la sélection** | 1200–1349 | 2,5 s | 9 | **Le temps se fige** ; caméra haute qui glisse sur la meute arrêtée. Au temps 2 (1238), **les 6 vrais renvoyés** de la génération 1 virent au gris et se désagrègent ; au temps 3 (1275), les autres prennent une teinte légèrement changée | même meute, `temps:{gel}` · `drone` haut qui glisse ; teinte `desagrege` sur les 6 (ids : `donnees-anim.js`, `grilles[0]`) | T1 **SÉLECTION** ; T3 **MUTATION** | désintégration 8-bit, puis « pop » |
-| **C1 génération 1** | 1350–1574 | 6 temps | 10–11 | **Génération après génération, ce qui arrive vraiment à chacun sur la route 0** (graine 6000481, Crypto City au soir). Le meilleur de la génération 1 heurte une tour à 21,7 s | `meneur-g1-g6000481`, course 18,6 → 22,35 s · `poursuite` (la même pour C1–C5) | compteur **001** ; **GÉN. 1 · TOMBE À 21,7 s** · sous-titre LE MEILLEUR DE CHAQUE GÉNÉRATION | moteur, choc |
-| **C2 génération 10** | 1575–1724 | 4 temps | 11–12 | Le meilleur de la génération 10 tombe en l'air à 50,6 s | `meneur-g10-g6000481`, 48,3 → 50,8 s · idem | → **010** ; **GÉN. 10 · TOMBE À 50,6 s** | tic, moteur, chute |
-| **C3 génération 51** | 1725–1837 | 3 temps | 12 | Le meilleur de la génération 51 (la 50 n'existe pas) finit la route 0 | `meneur-g51-g6000481`, 51,45 → 53,33 s · idem | → **051** ; **GÉN. 51 · FINIT** | tic, portail |
-| **C4 génération 100** | 1838–1912 | 2 temps | 13 | Le meilleur de la génération 100 finit la route 0 | `meneur-g100-g6000481`, 59,85 → 61,1 s · idem | → **100** ; **GÉN. 100 · FINIT** | tic, portail |
-| **C5 génération 215** | 1913–2099 | 5 temps | 13–14 | Le meilleur de la génération 215 finit la route 0 | `meneur-g215-g6000481`, 53,6 → 56,7 s · idem | → **215** (impact) ; **GÉN. 215 · FINIT** | impact, portail |
+| **C1 génération 1** | 1350–1574 | 6 temps | 10–11 | **Génération après génération, une course de chacun** — pour chaque génération, **la course la plus proche de sa médiane** sur 12 graines, course entière, régime max (demande v4 au casting ; verdict v2b : plus la seule graine où la 1 tombe) | rejeu à venir (casting v4) · `poursuite` (la même pour C1–C5) | compteur **001** ; **GÉN. 1** · en petit LE MEILLEUR DE CHAQUE GÉNÉRATION · UNE COURSE | moteur |
+| **C2 génération 10** | 1575–1724 | 4 temps | 11–12 | la course de la génération 10 la plus proche de sa médiane (casting v4) | rejeu à venir (casting v4) · idem | → **010** ; **GÉN. 10** · en petit UNE COURSE | tic, moteur (selon la course) |
+| **C3 génération 51** | 1725–1837 | 3 temps | 12 | la course de la génération 51 la plus proche de sa médiane (casting v4) | rejeu à venir (casting v4) · idem | → **051** ; **GÉN. 51** · en petit UNE COURSE | tic, moteur (selon la course) |
+| **C4 génération 100** | 1838–1912 | 2 temps | 13 | la course de la génération 100 la plus proche de sa médiane (casting v4) | rejeu à venir (casting v4) · idem | → **100** ; **GÉN. 100** · en petit UNE COURSE | tic, moteur (selon la course) |
+| **C5 génération 215** | 1913–2099 | 5 temps | 13–14 | la course de la génération 215 la plus proche de sa médiane (casting v4) | rejeu à venir (casting v4) · idem | → **215** (impact) ; **GÉN. 215** · en petit UNE COURSE | impact, moteur (selon la course) |
 | **D1 les cinq ensemble** | 2100–2399 | 5 s | 15–16 | **L'évolution en un seul plan** : les cinq mêmes pilotes courent ensemble sur la route 0 (course 16,5 → 21,5 s : la meilleure fenêtre du casting, vols groupés, salto, croisement en l'air), chacun teinté de sa génération (violet 1 → rose → cyan → or 215) ; aucun classement de vitesse | les cinq rejeux de C, superposés, `teinte` par génération · `poursuite` basse puis `travelling` | **GÉN. 1** … **215** au-dessus de chacun, 2 s ; puis **LE MEILLEUR DE CHAQUE GÉNÉRATION** | cinq moteurs |
 | **D2 la montée** | 2400–2549 | 2,5 s | 17 | La caméra quitte les cinq et s'élève ; la génération 1 heurte sa tour (21,7 s) sous la caméra qui monte | mêmes rejeux, `trainee` · `montee` | — | souffle |
 | **E1 la pose longue** | 2550–2999 | 7,5 s | 18–20 | Du ciel, la caméra **redescend lentement** : les traînées de la route 0 s'ajoutent génération après génération (violet → or), **une par pilote, jamais deux fois le même** ; les premières s'éparpillent, les dernières vont loin | une course par pilote de tête de chaque génération sur `G` (117 rejeux, § 5) · pose longue du studio (à faire chez lui), caméra `fixe` qui descend | **compteur** au centre haut, qui suit les traînées (001 → 215, lent puis vite) ; **JOUR ET NUIT · 191 HEURES** ; **70 815 COURSES · 303 COURSES / HEURE · GÉNÉRATIONS 0 À 215** | nappe, tics qui s'accélèrent, impact sur 215 (image 3 000, mesure 21) |
-| **E2 la preuve** | 3000–3299 | 5 s | 21–22 | La pose entière, assombrie ; la descente continue, lente | même plan | **le graphique des 12 graines**, en grand : SUR 12 GRAINES · NE TOMBENT PAS SUR LA ROUTE 0 · GÉN. 1 **9/12**, 10 **6/12**, 51 **12/12**, 100 **9/12**, 215 **12/12** (barres qui poussent une à une) | souffle |
+| **E2 la preuve** | 3000–3299 | 5 s | 21–22 | La pose entière, assombrie ; la descente continue, lente | même plan | **le graphique des 12 graines SEULEMENT si la mesure de la course entière monte franchement** (casting v4 : durée et palier médians par génération, 12 graines, régime max ; source en petit « 12 COURSES PAR GÉNÉRATION · MÉDIANE ») ; sinon pas de graphique de progrès, la pose continue | souffle |
 
 Surimpressions fabriquées : 2,5 s de nombres (A2) + les mots, le compteur et les étiquettes. Tout le reste est le jeu.
 Un seul compte de générations : le compteur et les étiquettes disent le **numéro** de la génération (1, 10… 215) ; aucun texte ne dit
@@ -93,20 +93,34 @@ du Ryzen (meneur = meilleur palier estimé), même départ, **graine 6000481** (
 La graine est choisie parmi douze pour que l'écart se voie : c'est un choix de plan, pas une mesure (ce qui prouve, c'est le graphique d'E2).
 Source : `casting/scenes/evolution-un-plan.json`, lu par `schemas/faire-donnees-anim.js` (`cinq`, `douze`).
 
-| génération | pilote | palier estimé (Ryzen) | sur la route 0 de 6000481 | à l'écran |
-|---|---|---|---|---|
-| 1 | `bbd840aa45c3` (aucun meneur noté : meilleur palier sur 24 courses au moins) | 8,41 | heurte une tour à 21,73 s | GÉN. 1 · TOMBE À 21,7 s |
-| 10 | `613314026a8c` | 7,55 | tombe en l'air à 50,55 s | GÉN. 10 · TOMBE À 50,6 s |
-| 51 (la 50 n'existe pas) | `d75ae14cb202` | 8,94 | finit à 53,03 s | GÉN. 51 · FINIT |
-| 100 | `7d19ef0fa586` | 9,24 | finit à 60,82 s | GÉN. 100 · FINIT |
-| 215 | `26f6e3b232ff` | 12,23 | finit à 56,25 s | GÉN. 215 · FINIT |
+| génération | pilote | palier estimé (Ryzen) | sur la route 0 de 6000481 |
+|---|---|---|---|
+| 1 | `bbd840aa45c3` (aucun meneur noté : meilleur palier sur 24 courses au moins) | 8,41 | heurte une tour à 21,73 s |
+| 10 | `613314026a8c` | 7,55 | tombe en l'air à 50,55 s |
+| 51 (la 50 n'existe pas) | `d75ae14cb202` | 8,94 | finit à 53,03 s |
+| 100 | `7d19ef0fa586` | 9,24 | finit à 60,82 s |
+| 215 | `26f6e3b232ff` | 12,23 | finit à 56,25 s |
 
-Ce qu'on ne dit pas : aucun classement de vitesse (la 51 finit la première) ; jamais « chaque génération est meilleure » (la 10 a un palier
-plus bas que la 1).
+**Verdict v2b (6/12) : ces cinq courses ne servent plus qu'à D1** (les cinq ensemble sur la route 0 : une image, pas une mesure). C ne montre
+plus « TOMBE À / FINIT » : sur 12 graines, la génération 1 ne tombe pas sur la route 0 dans 9 cas, et la montrer tomber, c'était choisir
+l'image qui conclut. « LE MEILLEUR DE CHAQUE GÉNÉRATION » est vrai : meneur = meilleur palier estimé de la génération (règle du casting) ;
+pour la génération 1, aucun meneur noté, le meilleur palier sur 24 courses au moins.
 
-**E2, le graphique des 12 graines** : pour chacune des cinq générations, sur les 12 graines essayées par le casting, combien de fois elle **ne
-tombe pas** sur la route 0 : 9, 6, 12, 9, 12. Lu dans `autres_graines` de la scène du casting en attendant `evolution-12-graines.json` (demandé
-au casting par la session chef, avec la distance moyenne) : `faire-donnees-anim.js` le prendra seul dès qu'il existe.
+Ce qu'on ne dit pas : aucun classement de vitesse ; jamais « chaque génération est meilleure ».
+
+**E2 et C, la mesure de la course entière** (lot `evolution-max` du casting, 60 courses exactes, `tmax` 75 s, lu le 6/12 à 5 h 40) :
+
+| génération | tiennent jusqu'à 75 s | durée médiane | palier médian |
+|---|---|---|---|
+| 1 | 8 / 12 | 75 s (plafond) | 4 |
+| 10 | 5 / 12 | 68,9 s | 3,5 |
+| 51 | 12 / 12 | 75 s (plafond) | 4 |
+| 100 | 9 / 12 | 75 s (plafond) | 4 |
+| 215 | 12 / 12 | 75 s (plafond) | 4 |
+
+À 75 s la médiane bute sur le plafond : rien ne monte, rien ne se conclut. Demandé au casting (v4) : les mêmes 60 courses sans plafond.
+Le graphique d'E2 n'existe que si cette mesure monte franchement ; `faire-donnees-anim.js` la prend dès que `evolution-12-graines.json` existe
+et `ch4.js` ne dessine rien sans elle.
 
 **E, la pose longue** : pour chaque génération 1 à 215, son **pilote de tête** (le meneur, sinon le premier classé) ; une traînée **seulement
 quand ce pilote est nouveau** (un survivant refait exactement la même course : on ne la retrace pas) ; le compteur avance quand même à chaque
