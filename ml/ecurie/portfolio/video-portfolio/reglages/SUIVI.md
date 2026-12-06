@@ -1,0 +1,43 @@
+# Suivi de la session `charte-son` (réglages, charte, son)
+
+Branche : `claude/video-charte-son-f87752` (partie de `video-portfolio`). Labo : `$VIDEO_LABO/charte-son/`. État court : `$VIDEO_LABO/etat/charte-son.md`.
+
+## 1. Réglages — LIVRÉS le 6/12 (signal `REGLAGES-PRETS`)
+
+- `reglages.json` : la seule source des chiffres (image, libx264, couleur, son, étalonnage, lueur, avcC de référence).
+- `encodeur.js` (navigateur) + `serveur.cjs` (ffmpeg) : l'encodeur commun ; `lancer-page.cjs` : la page sans fenêtre, muette, sous verrou.
+- `verifier.cjs`, `comparer.cjs`, `assembler.cjs` (avec `--preuve`), `essai/lire-avfoundation.swift`.
+- `etalonnage.js` (+ `etalonnage.cube`, même courbe, sans la lueur), `mp4.js` (pour le secours WebCodecs et la lecture des structures).
+- Preuve : `essai/preuve-assemblage-6-12.json` ; mode d'emploi et pièges : `LISEZ-MOI.md`.
+
+Décisions prises seul (réversibles, notées pour Sacha) :
+- libx264 `slow` CRF 14 plutôt que 16 ou 18 : environ 1,2 dB de mieux sur la pire image, pour un fichier 20 % plus gros. Le disque le permet (cinq
+  minutes ≈ 1 Go).
+- Pas d'intermédiaire ProRes : 220 Mb/s en 1080p60, soit 2 Go par chapitre de 80 s, au-delà du budget disque de 3 Go par session. Le CRF 14
+  sert d'intermédiaire, et il est déjà au format final.
+- Le son des chapitres en WAV flottant à côté du MP4, et une seule compression AAC à la fin : coller des AAC laisserait un trou d'amorce à chaque
+  jointure.
+
+## 2. Charte — en cours
+- Police du jeu relevée en matrices 8 × 8 (`charte/police.js`, 126 signes, capitales accentuées dessinées à la main) ; palette, grille, courbes,
+  composants (`charte/charte.js`) ; planche de démonstration (`charte/planche.html`). Pas encore revus à l'image : la planche contact attend
+  une place du verrou des navigateurs (le studio tient les deux places depuis 3 h 40 ; demandé dans `demandes/charte-son-pour-studio.md`).
+- Ensuite : revue à l'image, vidéo de la planche, avis de Sacha, v2, `CHARTE-PRETE`.
+
+## 3. Son — en partie livré (signal `SON-PRET-partiel`, mode d'emploi `son/LISEZ-MOI.md`)
+- Carte des temps de toutes les boucles : premier temps fort = premier échantillon musical ; amorce AAC 0,047891 s ; grilles à ±2 ms.
+  Réponses aux sept chapitres dans `demandes/charte-son-pour-chN.md` et `charte-son-pour-tous-temps.md`.
+- Sons du jeu extraits (397 prises, 240 sons) ; outil de mixage d'un chapitre (sons du studio posés seuls depuis `sons.json`) ;
+  mixage final -14 LUFS préparé.
+- À faire : le moteur et la nitro (calculés en direct dans le jeu : à rendre dans un navigateur) ; sons fabriqués (désintégration 8 bits,
+  souffle grave qui monte).
+
+## Journal
+
+| quand | quoi |
+|---|---|
+| 6/12 matin | sonde des encodeurs du navigateur ; ffmpeg arrive (session chef) → libx264 ; disque plein (un journal du studio de 9,6 Go), signalé |
+| 6/12 | mesure de qualité CRF 12-18 ; encodeur commun ; preuve d'assemblage OK (paquets à l'octet, images au bit, AVFoundation) ; `REGLAGES-PRETS` |
+| 6/12, 3 h 40 | lecteur de plans image par image (exact) ; `REGLAGES-PRETS-v2` ; étalonnage commun proposé au studio (sans réponse) |
+| 6/12, 4 h | carte des temps (détection étalonnée, grille vérifiée contre boucles.py) ; réponses aux chapitres |
+| 6/12, 4 h 30 | sons du jeu extraits, mixage d'un chapitre, mixage final préparé ; `SON-PRET-partiel` ; la planche de la charte attend le verrou |

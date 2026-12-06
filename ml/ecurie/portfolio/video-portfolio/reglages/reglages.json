@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "date": "2026-12-06",
+  "note": "LES réglages communs de la vidéo portfolio. Aucun chapitre ne les change : un fichier qui s'en écarte ne s'assemble plus sans réencodage. Mode d'emploi : LISEZ-MOI.md.",
+  "image": {
+    "largeur": 1920, "hauteur": 1080, "ips": 60, "echelleTemps": 60000,
+    "sourcesAcceptees": "1920x1080, ou 3840x2160 (ramenée en 1080p par l'encodeur commun : moyenne 2x2 en lumière linéaire)"
+  },
+  "video": {
+    "encodeur": "libx264 (ffmpeg 6.0 du Mac)",
+    "ffmpegEntree": ["-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", "1920x1080", "-r", "60", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"],
+    "ffmpegSortie": ["-c:v", "libx264", "-preset", "slow", "-crf", "14", "-profile:v", "high", "-level:v", "4.2", "-pix_fmt", "yuv420p",
+      "-x264-params", "keyint=30:open-gop=0:bframes=3:b-pyramid=normal:aq-mode=3:vbv-maxrate=60000:vbv-bufsize=60000:colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv",
+      "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+      "-fps_mode", "passthrough", "-video_track_timescale", "60000"],
+    "pourquoi": {
+      "crf14": "mesuré le 6/12 (essais/qualite) : PSNR Y moyen 49,9 dB, pire image 44,3 dB, 13 Mb/s sur des panoramiques rapides ; CRF 16 : 49,0 / 43,0 ; CRF 18 : 48,1 / 41,7",
+      "vbv": "plafond 60 Mb/s = limite du niveau 4.2 en High (62,5) : un plan plein de détails ne fait pas exploser le fichier",
+      "keyint30": "GOP fermé d'au plus une demi-seconde (recommandation YouTube) ; image clé IDR aussi à chaque coupe (détection de scène)",
+      "aq3": "le quantificateur protège les zones sombres : pas de marches dans les noirs profonds ni autour des néons"
+    },
+    "couleur": "BT.709, plage limitée (Y 16..235) ; la conversion RVB → YUV 4:2:0 est faite par l'encodeur commun (shader), avec un tramage fixe d'un demi-pas contre les marches dans les dégradés",
+    "profilAttendu": { "codec": "h264", "profil": "High", "niveau": 42, "pix_fmt": "yuv420p", "couleur": "bt709/tv" },
+    "avcC": "0164002affe1001d6764002aacd940780227e59a808080a0000003002000000f01e30632c001000668e938332c8bfdf8f800",
+    "avcCNote": "la description du flux (SPS + PPS) que donnent ces réglages, relevée le 6/12 sur deux essais de contenus différents faits dans deux navigateurs : verifier.cjs refuse tout fichier qui en diffère"
+  },
+  "intermediaire": {
+    "note": "les plans du studio, relus par les chapitres (lecteur-plan.js) puis réencodés avec la charte : même chose que « video » mais CRF 8, déjà étalonnés par le studio (étalonnage commun appliqué en flottant), relus avec filmEtalonne: true",
+    "crf": 8
+  },
+  "son": {
+    "frequence": 48000, "canaux": 2, "echantillonsParImage": 800,
+    "chapitre": "WAV PCM flottant 32 bits, 48 kHz, stéréo, exactement images × 800 échantillons, à côté du MP4 (même nom, .wav) : les sons du jeu seuls, sans musique",
+    "apercu": "la même piste en AAC-LC 320 kb/s dans le MP4 du chapitre, pour le regarder avec le son ; l'assemblage final ne la prend PAS",
+    "final": "un seul encodage AAC-LC 320 kb/s 48 kHz du mixage complet (musique + sons, -14 LUFS intégrés, crête vraie ≤ -1 dBTP), par assembler.cjs",
+    "ffmpegSon": ["-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-ac", "2"]
+  },
+  "etalonnage": { "noir": 0.03, "contraste": 1.18, "pivot": 0.42, "vibrance": 0.22, "ombre": [0.010, -0.004, 0.018], "lumiere": [0.010, 0.003, -0.010] },
+  "lueur": { "seuil": 0.55, "force": 0.30, "rayon": 7.0, "note": "halo des néons, en lumière linéaire, sur le film seulement (jamais sur le graphisme) ; seuil sur la luminance linéaire, flou gaussien au quart de la taille" },
+  "secours": {
+    "webcodecs": "si ffmpeg manque : le même encodeur commun, moteur 'webcodecs' (H.264 matériel du navigateur, 40 Mb/s, avcC constant 0164002affe100102764002aac5680780227e59a8080808101000428ee3cb0fdf8f800). Les fichiers WebCodecs ne s'assemblent PAS avec les fichiers libx264 : ne pas mélanger."
+  }
+}

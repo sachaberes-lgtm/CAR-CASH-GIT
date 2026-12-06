@@ -1,0 +1,1484 @@
+{
+ "date": "2026-12-06",
+ "methode": "flux spectral + peigne, voir carte-des-temps.cjs",
+ "echantillonnage": 48000,
+ "etalonnage": {
+  "essais": [
+   -0.03,
+   -0.031,
+   -0.03,
+   -0.029
+  ],
+  "retard": -0.03
+ },
+ "boucles": {
+  "nuages-noite": {
+   "id": "nuages-noite",
+   "titre": "NUAGES · NOITE DE VELOCIDADE",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/nuages--phrases.m4a",
+   "cle": "sol# mineur",
+   "bpm": 132.25,
+   "bpmDonnees": 132.25,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 88.25,
+   "bpmPeigneFin": 132.25,
+   "ecartLongueur": 0,
+   "periode": 0.453686,
+   "periodeImages60": 27.2212,
+   "mesureImages60": 108.8847,
+   "longueurBoucle": 7.25898,
+   "longueurImages60": 435.539,
+   "mesures": 4,
+   "dureeDecodee": 90.7189,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": false,
+   "ecartALaGrilleMs": 13.5,
+   "tempsLePlusMarqueMesure": 0.2428,
+   "tempsLePlusFort": 3,
+   "forceParTemps": [
+    90.12,
+    156.91,
+    111.25,
+    198.62
+   ],
+   "debutsDeMesure": [
+    0,
+    1.81474,
+    3.62949,
+    5.44423
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    109,
+    218,
+    327
+   ],
+   "energieParMesureDb": [
+    -20.9,
+    -21.1,
+    -21.4,
+    -21.2
+   ],
+   "aiguParMesureDb": [
+    -18.7,
+    -8.8,
+    -0.2,
+    9
+   ],
+   "grosseCaisseParMesure": [
+    0.67,
+    0.68,
+    0.7,
+    1.16
+   ],
+   "sections": [],
+   "structure": null,
+   "couches": [],
+   "controle": {
+    "attaquesFortes": 287,
+    "ecartMedianAuTempsMs": 118.2,
+    "ecartMedianALaCrocheMs": 59.2,
+    "ecartMedianALaDoubleMs": 22.9,
+    "contrasteGrille": 1.26
+   },
+   "structureVerifiee": []
+  },
+  "neon-drive": {
+   "id": "neon-drive",
+   "titre": "NÉON DRIVE",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/neon-drive.m4a",
+   "cle": "la mineur",
+   "bpm": 118,
+   "bpmDonnees": 118,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 117.75,
+   "bpmPeigneFin": 118,
+   "ecartLongueur": 0,
+   "periode": 0.508475,
+   "periodeImages60": 30.5085,
+   "mesureImages60": 122.0339,
+   "longueurBoucle": 32.54238,
+   "longueurImages60": 1952.543,
+   "mesures": 16,
+   "dureeDecodee": 32.5529,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": 0,
+   "tempsLePlusMarqueMesure": 0,
+   "tempsLePlusFort": 3,
+   "forceParTemps": [
+    618.53,
+    690.97,
+    657.08,
+    709.59
+   ],
+   "debutsDeMesure": [
+    0,
+    2.0339,
+    4.0678,
+    6.10169,
+    8.13559,
+    10.16949,
+    12.20339,
+    14.23729,
+    16.27119,
+    18.30508,
+    20.33898,
+    22.37288,
+    24.40678,
+    26.44068,
+    28.47458,
+    30.50847
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    122,
+    244,
+    366,
+    488,
+    610,
+    732,
+    854,
+    976,
+    1098,
+    1220,
+    1342,
+    1464,
+    1586,
+    1708,
+    1831
+   ],
+   "energieParMesureDb": [
+    -12,
+    -11.9,
+    -12.2,
+    -12.1,
+    -12.1,
+    -12.2,
+    -12.2,
+    -12.2,
+    -11.8,
+    -11.8,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12.1,
+    -12.1
+   ],
+   "aiguParMesureDb": [
+    27.5,
+    27.2,
+    27.5,
+    27.3,
+    27.5,
+    27.8,
+    27.5,
+    27.5,
+    27.6,
+    27.4,
+    27.5,
+    27.6,
+    27.7,
+    27.6,
+    27.7,
+    27.5
+   ],
+   "grosseCaisseParMesure": [
+    1.94,
+    2.44,
+    3.73,
+    3.79,
+    3.06,
+    3.49,
+    3.69,
+    3.39,
+    2.68,
+    2.52,
+    3.83,
+    3.64,
+    3.02,
+    3.34,
+    3.55,
+    3.69
+   ],
+   "sections": [],
+   "structure": {
+    "phrases": "A = mesures 0-7 ; B = mesures 8-15 : charleston en double-croches et LEAD (mélodie) aux mesures 8 et 12",
+    "entrees": [
+     8,
+     12
+    ],
+    "controle": {},
+    "mesurable": "rien : le passage en B ne change ni le volume ni l'aigu du mélange (à moins de 0,5 dB) ; pour un vrai changement, prendre les couches"
+   },
+   "couches": [
+    {
+     "nom": "NAPPE",
+     "f": "assets/audio/music/boucles/neon-drive--c1.m4a",
+     "seuil": 0
+    },
+    {
+     "nom": "ARPEGE",
+     "f": "assets/audio/music/boucles/neon-drive--c2.m4a",
+     "seuil": 0.3
+    },
+    {
+     "nom": "BASSE",
+     "f": "assets/audio/music/boucles/neon-drive--c3.m4a",
+     "seuil": 0.5
+    },
+    {
+     "nom": "RYTHME",
+     "f": "assets/audio/music/boucles/neon-drive--c4.m4a",
+     "seuil": 0.7
+    },
+    {
+     "nom": "GROSSE CAISSE",
+     "f": "assets/audio/music/boucles/neon-drive--c5.m4a",
+     "seuil": 0.82
+    },
+    {
+     "nom": "LEAD",
+     "f": "assets/audio/music/boucles/neon-drive--c6.m4a",
+     "seuil": 0.97
+    }
+   ],
+   "controle": {
+    "attaquesFortes": 111,
+    "ecartMedianAuTempsMs": 4.4,
+    "ecartMedianALaCrocheMs": 2.7,
+    "ecartMedianALaDoubleMs": 2.7,
+    "contrasteGrille": 1.54
+   },
+   "structureVerifiee": []
+  },
+  "pluie-neon": {
+   "id": "pluie-neon",
+   "titre": "PLUIE NÉON",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/pluie-neon.m4a",
+   "cle": "fa mineur",
+   "bpm": 88,
+   "bpmDonnees": 88,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 88.25,
+   "bpmPeigneFin": 88,
+   "ecartLongueur": 0,
+   "periode": 0.681818,
+   "periodeImages60": 40.9091,
+   "mesureImages60": 163.6364,
+   "longueurBoucle": 43.63637,
+   "longueurImages60": 2618.182,
+   "mesures": 16,
+   "dureeDecodee": 43.6521,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": 4.6,
+   "tempsLePlusMarqueMesure": 0.0047,
+   "tempsLePlusFort": 3,
+   "forceParTemps": [
+    146.4,
+    187.32,
+    151.59,
+    199.8
+   ],
+   "debutsDeMesure": [
+    0,
+    2.72727,
+    5.45455,
+    8.18182,
+    10.90909,
+    13.63636,
+    16.36364,
+    19.09091,
+    21.81818,
+    24.54545,
+    27.27273,
+    30,
+    32.72727,
+    35.45455,
+    38.18182,
+    40.90909
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    164,
+    327,
+    491,
+    655,
+    818,
+    982,
+    1145,
+    1309,
+    1473,
+    1636,
+    1800,
+    1964,
+    2127,
+    2291,
+    2455
+   ],
+   "energieParMesureDb": [
+    -11.2,
+    -13.6,
+    -11.3,
+    -13.7,
+    -11.3,
+    -13.7,
+    -11.3,
+    -13.7,
+    -11.1,
+    -13.6,
+    -11.3,
+    -13.6,
+    -11.2,
+    -13.6,
+    -11.3,
+    -13.6
+   ],
+   "aiguParMesureDb": [
+    31.2,
+    31.4,
+    30.2,
+    30,
+    29.9,
+    30.1,
+    30.1,
+    30.2,
+    30.1,
+    30.2,
+    30,
+    30.1,
+    30.1,
+    30.2,
+    30,
+    30.1
+   ],
+   "grosseCaisseParMesure": [
+    1.46,
+    2.51,
+    2.42,
+    2.49,
+    2.62,
+    2.76,
+    2.23,
+    2.47,
+    2.72,
+    2.54,
+    2.25,
+    2.7,
+    2.74,
+    2.32,
+    2.35,
+    2.72
+   ],
+   "sections": [],
+   "structure": null,
+   "couches": [
+    {
+     "nom": "RHODES",
+     "f": "assets/audio/music/boucles/pluie-neon--c1.m4a",
+     "seuil": 0
+    },
+    {
+     "nom": "BASSE",
+     "f": "assets/audio/music/boucles/pluie-neon--c2.m4a",
+     "seuil": 0.45
+    },
+    {
+     "nom": "BATTERIE",
+     "f": "assets/audio/music/boucles/pluie-neon--c3.m4a",
+     "seuil": 0.72
+    }
+   ],
+   "controle": {
+    "attaquesFortes": 188,
+    "ecartMedianAuTempsMs": 139.1,
+    "ecartMedianALaCrocheMs": 55.5,
+    "ecartMedianALaDoubleMs": 20.5,
+    "contrasteGrille": 2.59
+   },
+   "structureVerifiee": []
+  },
+  "apesanteur": {
+   "id": "apesanteur",
+   "titre": "APESANTEUR",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/apesanteur.m4a",
+   "cle": "ré dorien",
+   "bpm": 96,
+   "bpmDonnees": 96,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 193.5,
+   "bpmPeigneFin": 96,
+   "ecartLongueur": 0,
+   "periode": 0.625,
+   "periodeImages60": 37.5,
+   "mesureImages60": 150,
+   "longueurBoucle": 40,
+   "longueurImages60": 2400,
+   "mesures": 16,
+   "dureeDecodee": 40.0065,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": -1.1,
+   "tempsLePlusMarqueMesure": 0.3101,
+   "tempsLePlusFort": 2,
+   "forceParTemps": [
+    123.54,
+    75.6,
+    476.58,
+    69.37
+   ],
+   "debutsDeMesure": [
+    0,
+    2.5,
+    5,
+    7.5,
+    10,
+    12.5,
+    15,
+    17.5,
+    20,
+    22.5,
+    25,
+    27.5,
+    30,
+    32.5,
+    35,
+    37.5
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    150,
+    300,
+    450,
+    600,
+    750,
+    900,
+    1050,
+    1200,
+    1350,
+    1500,
+    1650,
+    1800,
+    1950,
+    2100,
+    2250
+   ],
+   "energieParMesureDb": [
+    -14.2,
+    -13.5,
+    -14.3,
+    -14.3,
+    -14.2,
+    -13.3,
+    -14,
+    -14.4,
+    -13.8,
+    -13,
+    -12.9,
+    -13.6,
+    -13.1,
+    -13.4,
+    -14.8,
+    -14.1
+   ],
+   "aiguParMesureDb": [
+    31.2,
+    31,
+    32.3,
+    33.8,
+    35.6,
+    34,
+    34.3,
+    35.8,
+    33.7,
+    33.3,
+    36.4,
+    35,
+    36,
+    30.9,
+    33.5,
+    35.5
+   ],
+   "grosseCaisseParMesure": [
+    1.17,
+    3.04,
+    2.34,
+    2.6,
+    2.77,
+    2.45,
+    2.12,
+    2.45,
+    2.85,
+    3.39,
+    2.49,
+    2.49,
+    2.69,
+    2.72,
+    2.16,
+    2.1
+   ],
+   "sections": [],
+   "structure": {
+    "phrases": "pas de caisse claire ; cloches plus denses à partir de la mesure 8 (22 % → 34 % des pas) ; la nappe s'ouvre et se referme deux fois (ouverte aux mesures 4 et 12)",
+    "entrees": [
+     8
+    ],
+    "controle": {}
+   },
+   "couches": [],
+   "controle": {
+    "attaquesFortes": 108,
+    "ecartMedianAuTempsMs": 155,
+    "ecartMedianALaCrocheMs": 22.5,
+    "ecartMedianALaDoubleMs": 2.5,
+    "contrasteGrille": 1.29
+   },
+   "structureVerifiee": []
+  },
+  "caisse-enregistreuse": {
+   "id": "caisse-enregistreuse",
+   "titre": "CAISSE ENREGISTREUSE",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/caisse-enregistreuse.m4a",
+   "cle": "sol dorien",
+   "bpm": 124,
+   "bpmDonnees": 124,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 62,
+   "bpmPeigneFin": 124,
+   "ecartLongueur": 0,
+   "periode": 0.483871,
+   "periodeImages60": 29.0323,
+   "mesureImages60": 116.129,
+   "longueurBoucle": 30.96773,
+   "longueurImages60": 1858.064,
+   "mesures": 16,
+   "dureeDecodee": 30.974,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": -0.3,
+   "tempsLePlusMarqueMesure": -0.0005,
+   "tempsLePlusFort": 1,
+   "forceParTemps": [
+    728.01,
+    749.88,
+    672.42,
+    741.91
+   ],
+   "debutsDeMesure": [
+    0,
+    1.93548,
+    3.87097,
+    5.80645,
+    7.74194,
+    9.67742,
+    11.6129,
+    13.54839,
+    15.48387,
+    17.41935,
+    19.35484,
+    21.29032,
+    23.22581,
+    25.16129,
+    27.09677,
+    29.03226
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    116,
+    232,
+    348,
+    465,
+    581,
+    697,
+    813,
+    929,
+    1045,
+    1161,
+    1277,
+    1394,
+    1510,
+    1626,
+    1742
+   ],
+   "energieParMesureDb": [
+    -12.1,
+    -12,
+    -12.1,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12,
+    -12
+   ],
+   "aiguParMesureDb": [
+    26.9,
+    27.4,
+    26.9,
+    27.4,
+    27.2,
+    27.3,
+    26.8,
+    27.4,
+    27,
+    27.4,
+    27.1,
+    27.5,
+    26.9,
+    27.4,
+    27.1,
+    27.1
+   ],
+   "grosseCaisseParMesure": [
+    5.62,
+    7.43,
+    7.71,
+    7.29,
+    7.07,
+    6.43,
+    6.98,
+    6.21,
+    7.03,
+    6.19,
+    6.9,
+    6.27,
+    6.91,
+    6.83,
+    6.56,
+    7.15
+   ],
+   "sections": [],
+   "structure": null,
+   "couches": [],
+   "controle": {
+    "attaquesFortes": 119,
+    "ecartMedianAuTempsMs": 5.5,
+    "ecartMedianALaCrocheMs": 3.2,
+    "ecartMedianALaDoubleMs": 3.2,
+    "contrasteGrille": 1.14
+   },
+   "structureVerifiee": []
+  },
+  "garage-lofi": {
+   "id": "garage-lofi",
+   "titre": "GARAGE",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/garage-lofi.m4a",
+   "cle": "mi dorien",
+   "bpm": 82,
+   "bpmDonnees": 82,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 162.25,
+   "bpmPeigneFin": 82,
+   "ecartLongueur": 0,
+   "periode": 0.731707,
+   "periodeImages60": 43.9024,
+   "mesureImages60": 175.6098,
+   "longueurBoucle": 46.82927,
+   "longueurImages60": 2809.756,
+   "mesures": 16,
+   "dureeDecodee": 46.8332,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": -1.7,
+   "tempsLePlusMarqueMesure": -0.0007,
+   "tempsLePlusFort": 1,
+   "forceParTemps": [
+    223.6,
+    684.48,
+    534.22,
+    664.03
+   ],
+   "debutsDeMesure": [
+    0,
+    2.92683,
+    5.85366,
+    8.78049,
+    11.70732,
+    14.63415,
+    17.56098,
+    20.4878,
+    23.41463,
+    26.34146,
+    29.26829,
+    32.19512,
+    35.12195,
+    38.04878,
+    40.97561,
+    43.90244
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    176,
+    351,
+    527,
+    702,
+    878,
+    1054,
+    1229,
+    1405,
+    1580,
+    1756,
+    1932,
+    2107,
+    2283,
+    2459,
+    2634
+   ],
+   "energieParMesureDb": [
+    -11.7,
+    -13,
+    -11.6,
+    -13.1,
+    -11.6,
+    -13.1,
+    -11.5,
+    -13,
+    -11.6,
+    -13,
+    -11.6,
+    -13.1,
+    -11.6,
+    -13,
+    -11.5,
+    -13
+   ],
+   "aiguParMesureDb": [
+    26,
+    25.8,
+    24.9,
+    24.9,
+    24.5,
+    24.3,
+    24.8,
+    24.7,
+    25,
+    24.5,
+    24.1,
+    24.6,
+    24.9,
+    25.1,
+    24.5,
+    23.8
+   ],
+   "grosseCaisseParMesure": [
+    0.84,
+    2.53,
+    1.99,
+    3.5,
+    2.04,
+    3.31,
+    2.22,
+    2.77,
+    1.79,
+    3.35,
+    1.75,
+    3.44,
+    2.18,
+    3.07,
+    2.03,
+    3.89
+   ],
+   "sections": [],
+   "structure": {
+    "phrases": "swing 0,33 (les double-croches impaires sont en retard d'un tiers) ; A = 0-7 ; en B, une phrase de guitare répond aux mesures 9, 11, 13, 15",
+    "entrees": [
+     9,
+     11,
+     13,
+     15
+    ],
+    "controle": {}
+   },
+   "couches": [],
+   "controle": {
+    "attaquesFortes": 201,
+    "ecartMedianAuTempsMs": 195.1,
+    "ecartMedianALaCrocheMs": 82,
+    "ecartMedianALaDoubleMs": 32.9,
+    "contrasteGrille": 1.13
+   },
+   "structureVerifiee": []
+  },
+  "hypervitesse": {
+   "id": "hypervitesse",
+   "titre": "HYPERVITESSE",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/hypervitesse.m4a",
+   "cle": "fa# mineur",
+   "bpm": 174,
+   "bpmDonnees": 174,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 87,
+   "bpmPeigneFin": 174,
+   "ecartLongueur": 0,
+   "periode": 0.344828,
+   "periodeImages60": 20.6897,
+   "mesureImages60": 82.7586,
+   "longueurBoucle": 22.06896,
+   "longueurImages60": 1324.138,
+   "mesures": 16,
+   "dureeDecodee": 22.0807,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": 1.3,
+   "tempsLePlusMarqueMesure": 0.0014,
+   "tempsLePlusFort": 1,
+   "forceParTemps": [
+    497.09,
+    696.72,
+    34.82,
+    471.74
+   ],
+   "debutsDeMesure": [
+    0,
+    1.37931,
+    2.75862,
+    4.13793,
+    5.51724,
+    6.89655,
+    8.27586,
+    9.65517,
+    11.03448,
+    12.41379,
+    13.7931,
+    15.17241,
+    16.55172,
+    17.93103,
+    19.31034,
+    20.68966
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    83,
+    166,
+    248,
+    331,
+    414,
+    497,
+    579,
+    662,
+    745,
+    828,
+    910,
+    993,
+    1076,
+    1159,
+    1241
+   ],
+   "energieParMesureDb": [
+    -12.6,
+    -11.7,
+    -12.5,
+    -11.5,
+    -12.4,
+    -11.8,
+    -12.3,
+    -11.4,
+    -12.6,
+    -11.7,
+    -12.5,
+    -11.5,
+    -12.4,
+    -11.8,
+    -12.4,
+    -11.4
+   ],
+   "aiguParMesureDb": [
+    35.4,
+    35.4,
+    35.1,
+    36.9,
+    35.4,
+    35.4,
+    35.3,
+    37,
+    35.7,
+    35.3,
+    35.4,
+    36.8,
+    35.5,
+    35.4,
+    35.3,
+    36.9
+   ],
+   "grosseCaisseParMesure": [
+    0.27,
+    0.76,
+    0.84,
+    0.81,
+    0.72,
+    0.67,
+    0.66,
+    0.78,
+    0.82,
+    0.88,
+    1.03,
+    0.72,
+    0.92,
+    0.91,
+    0.67,
+    1.1
+   ],
+   "sections": [],
+   "structure": {
+    "phrases": "mesures 0-3 sans charleston fermé, il entre à la mesure 4 ; roulement de caisse claire à la fin de chaque phrase de 4 (mesures 3, 7, 11, 15)",
+    "entrees": [
+     4
+    ],
+    "controle": {
+     "roulements": [
+      3,
+      7,
+      11,
+      15
+     ]
+    },
+    "mesurable": "les roulements (+1,5 dB d'aigu) ; l'entrée du charleston à la mesure 4 ne se voit pas dans le mélange"
+   },
+   "couches": [],
+   "controle": {
+    "attaquesFortes": 75,
+    "ecartMedianAuTempsMs": 5.2,
+    "ecartMedianALaCrocheMs": 2.8,
+    "ecartMedianALaDoubleMs": 2.8,
+    "contrasteGrille": 1.78
+   },
+   "structureVerifiee": [
+    {
+     "quoi": "roulement m3",
+     "ecartDb": 1.8,
+     "ok": true
+    },
+    {
+     "quoi": "roulement m7",
+     "ecartDb": 1.7,
+     "ok": true
+    },
+    {
+     "quoi": "roulement m11",
+     "ecartDb": 1.4,
+     "ok": true
+    },
+    {
+     "quoi": "roulement m15",
+     "ecartDb": 1.6,
+     "ok": true
+    }
+   ]
+  },
+  "niv-altitude": {
+   "id": "niv-altitude",
+   "titre": "ALTITUDE",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/niv-altitude.m4a",
+   "cle": "ré majeur",
+   "bpm": 128,
+   "bpmDonnees": 128,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 63.75,
+   "bpmPeigneFin": 128,
+   "ecartLongueur": 0,
+   "periode": 0.46875,
+   "periodeImages60": 28.125,
+   "mesureImages60": 112.5,
+   "longueurBoucle": 7.5,
+   "longueurImages60": 450,
+   "mesures": 4,
+   "dureeDecodee": 7.5218,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": 2,
+   "tempsLePlusMarqueMesure": 0.002,
+   "tempsLePlusFort": 2,
+   "forceParTemps": [
+    426.3,
+    696.38,
+    709.86,
+    631.68
+   ],
+   "debutsDeMesure": [
+    0,
+    1.875,
+    3.75,
+    5.625
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    113,
+    225,
+    338
+   ],
+   "energieParMesureDb": [
+    -12,
+    -12,
+    -12,
+    -12
+   ],
+   "aiguParMesureDb": [
+    27,
+    26.8,
+    26.7,
+    26.6
+   ],
+   "grosseCaisseParMesure": [
+    1.12,
+    3.1,
+    3.17,
+    2.82
+   ],
+   "sections": [],
+   "structure": {
+    "phrases": "4 mesures (7,5 s) qui tournent ; quatre couches séparées pour bâtir la montée",
+    "entrees": [],
+    "controle": {}
+   },
+   "couches": [
+    {
+     "nom": "ACCORDS",
+     "f": "assets/audio/music/boucles/niv-altitude--c1.m4a",
+     "seuil": 0
+    },
+    {
+     "nom": "BASSE",
+     "f": "assets/audio/music/boucles/niv-altitude--c2.m4a",
+     "seuil": 0.4
+    },
+    {
+     "nom": "RYTHME",
+     "f": "assets/audio/music/boucles/niv-altitude--c3.m4a",
+     "seuil": 0.65
+    },
+    {
+     "nom": "GROSSE CAISSE",
+     "f": "assets/audio/music/boucles/niv-altitude--c4.m4a",
+     "seuil": 0.85
+    }
+   ],
+   "controle": {
+    "attaquesFortes": 29,
+    "ecartMedianAuTempsMs": 5,
+    "ecartMedianALaCrocheMs": 3.1,
+    "ecartMedianALaDoubleMs": 3.1,
+    "contrasteGrille": 1.66
+   },
+   "structureVerifiee": []
+  },
+  "niv-neon-noir": {
+   "id": "niv-neon-noir",
+   "titre": "NÉON NOIR",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/niv-neon-noir.m4a",
+   "cle": "do mineur",
+   "bpm": 120,
+   "bpmDonnees": 120,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 60,
+   "bpmPeigneFin": 120,
+   "ecartLongueur": 0,
+   "periode": 0.5,
+   "periodeImages60": 30,
+   "mesureImages60": 120,
+   "longueurBoucle": 8,
+   "longueurImages60": 480,
+   "mesures": 4,
+   "dureeDecodee": 8.0094,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": -0.1,
+   "tempsLePlusMarqueMesure": 0,
+   "tempsLePlusFort": 2,
+   "forceParTemps": [
+    721.81,
+    906.81,
+    971.19,
+    797.59
+   ],
+   "debutsDeMesure": [
+    0,
+    2,
+    4,
+    6
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    120,
+    240,
+    360
+   ],
+   "energieParMesureDb": [
+    -12.6,
+    -12.6,
+    -12.5,
+    -12.8
+   ],
+   "aiguParMesureDb": [
+    33.5,
+    33.4,
+    33.4,
+    33.9
+   ],
+   "grosseCaisseParMesure": [
+    1.21,
+    1.79,
+    1.43,
+    1.62
+   ],
+   "sections": [],
+   "structure": null,
+   "couches": [
+    {
+     "nom": "NAPPE",
+     "f": "assets/audio/music/boucles/niv-neon-noir--c1.m4a",
+     "seuil": 0
+    },
+    {
+     "nom": "BASSE",
+     "f": "assets/audio/music/boucles/niv-neon-noir--c2.m4a",
+     "seuil": 0.4
+    },
+    {
+     "nom": "CAISSE",
+     "f": "assets/audio/music/boucles/niv-neon-noir--c3.m4a",
+     "seuil": 0.62
+    },
+    {
+     "nom": "BATTERIE",
+     "f": "assets/audio/music/boucles/niv-neon-noir--c4.m4a",
+     "seuil": 0.82
+    }
+   ],
+   "controle": {
+    "attaquesFortes": 26,
+    "ecartMedianAuTempsMs": 0,
+    "ecartMedianALaCrocheMs": 0,
+    "ecartMedianALaDoubleMs": 0,
+    "contrasteGrille": 4.04
+   },
+   "structureVerifiee": []
+  },
+  "niv-metro": {
+   "id": "niv-metro",
+   "titre": "MÉTRO",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/niv-metro.m4a",
+   "cle": "fa mineur",
+   "bpm": 132,
+   "bpmDonnees": 132,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 66,
+   "bpmPeigneFin": 131.974,
+   "ecartLongueur": 0,
+   "periode": 0.454545,
+   "periodeImages60": 27.2727,
+   "mesureImages60": 109.0909,
+   "longueurBoucle": 7.27272,
+   "longueurImages60": 436.363,
+   "mesures": 4,
+   "dureeDecodee": 7.2896,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": -1.8,
+   "tempsLePlusMarqueMesure": -0.0019,
+   "tempsLePlusFort": 1,
+   "forceParTemps": [
+    561.32,
+    1305.54,
+    381.02,
+    1183.25
+   ],
+   "debutsDeMesure": [
+    0,
+    1.81818,
+    3.63636,
+    5.45455
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    109,
+    218,
+    327
+   ],
+   "energieParMesureDb": [
+    -12.2,
+    -12,
+    -12,
+    -11.9
+   ],
+   "aiguParMesureDb": [
+    31.8,
+    32,
+    32.1,
+    31.8
+   ],
+   "grosseCaisseParMesure": [
+    1.67,
+    3.44,
+    2.66,
+    2.39
+   ],
+   "sections": [],
+   "structure": null,
+   "couches": [],
+   "controle": {
+    "attaquesFortes": 31,
+    "ecartMedianAuTempsMs": 88.2,
+    "ecartMedianALaCrocheMs": 4.5,
+    "ecartMedianALaDoubleMs": 4.5,
+    "contrasteGrille": 1.87
+   },
+   "structureVerifiee": []
+  },
+  "niv-gravite": {
+   "id": "niv-gravite",
+   "titre": "GRAVITÉ ZÉRO",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/niv-gravite.m4a",
+   "cle": "ré dorien",
+   "bpm": 120,
+   "bpmDonnees": 120,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 60,
+   "bpmPeigneFin": 120,
+   "ecartLongueur": 0,
+   "periode": 0.5,
+   "periodeImages60": 30,
+   "mesureImages60": 120,
+   "longueurBoucle": 8,
+   "longueurImages60": 480,
+   "mesures": 4,
+   "dureeDecodee": 8.0094,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": 0.1,
+   "tempsLePlusMarqueMesure": 0,
+   "tempsLePlusFort": 2,
+   "forceParTemps": [
+    206.59,
+    159.96,
+    569.54,
+    293.87
+   ],
+   "debutsDeMesure": [
+    0,
+    2,
+    4,
+    6
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    120,
+    240,
+    360
+   ],
+   "energieParMesureDb": [
+    -13.1,
+    -13.2,
+    -13.2,
+    -13.4
+   ],
+   "aiguParMesureDb": [
+    29.8,
+    29.6,
+    26.9,
+    30.8
+   ],
+   "grosseCaisseParMesure": [
+    1.01,
+    2.57,
+    2.12,
+    1.92
+   ],
+   "sections": [],
+   "structure": null,
+   "couches": [
+    {
+     "nom": "NAPPE",
+     "f": "assets/audio/music/boucles/niv-gravite--c1.m4a",
+     "seuil": 0
+    },
+    {
+     "nom": "CLOCHES",
+     "f": "assets/audio/music/boucles/niv-gravite--c2.m4a",
+     "seuil": 0.35
+    },
+    {
+     "nom": "POULS",
+     "f": "assets/audio/music/boucles/niv-gravite--c3.m4a",
+     "seuil": 0.6
+    },
+    {
+     "nom": "SOUFFLE",
+     "f": "assets/audio/music/boucles/niv-gravite--c4.m4a",
+     "seuil": 0.85
+    }
+   ],
+   "controle": {
+    "attaquesFortes": 17,
+    "ecartMedianAuTempsMs": 0,
+    "ecartMedianALaCrocheMs": 0,
+    "ecartMedianALaDoubleMs": 0,
+    "contrasteGrille": 3.88
+   },
+   "structureVerifiee": []
+  },
+  "niv-satellite": {
+   "id": "niv-satellite",
+   "titre": "SATELLITE",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/niv-satellite.m4a",
+   "cle": "ré mineur",
+   "bpm": 126,
+   "bpmDonnees": 126,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 63.25,
+   "bpmPeigneFin": 126,
+   "ecartLongueur": 0,
+   "periode": 0.47619,
+   "periodeImages60": 28.5714,
+   "mesureImages60": 114.2857,
+   "longueurBoucle": 7.61905,
+   "longueurImages60": 457.143,
+   "mesures": 4,
+   "dureeDecodee": 7.6379,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": -1.1,
+   "tempsLePlusMarqueMesure": -0.0011,
+   "tempsLePlusFort": 2,
+   "forceParTemps": [
+    814.81,
+    1220.73,
+    1233.62,
+    1084.94
+   ],
+   "debutsDeMesure": [
+    0,
+    1.90476,
+    3.80952,
+    5.71429
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    114,
+    229,
+    343
+   ],
+   "energieParMesureDb": [
+    -12,
+    -12,
+    -12,
+    -12
+   ],
+   "aiguParMesureDb": [
+    6.8,
+    6.2,
+    6.8,
+    5.8
+   ],
+   "grosseCaisseParMesure": [
+    0.82,
+    1.46,
+    1.46,
+    1.42
+   ],
+   "sections": [],
+   "structure": null,
+   "couches": [],
+   "controle": {
+    "attaquesFortes": 32,
+    "ecartMedianAuTempsMs": 119.5,
+    "ecartMedianALaCrocheMs": 3.3,
+    "ecartMedianALaDoubleMs": 2.9,
+    "contrasteGrille": 1.44
+   },
+   "structureVerifiee": []
+  },
+  "niv-monstre": {
+   "id": "niv-monstre",
+   "titre": "TRIPLE MONSTRE",
+   "fichier": "VERSION PRINCIPALE/assets/audio/music/boucles/niv-monstre.m4a",
+   "cle": "fa phrygien",
+   "bpm": 120,
+   "bpmDonnees": 120,
+   "bpmConfirme": true,
+   "bpmAutocorrelation": 60,
+   "bpmPeigneFin": 120,
+   "ecartLongueur": 0,
+   "periode": 0.5,
+   "periodeImages60": 30,
+   "mesureImages60": 120,
+   "longueurBoucle": 8,
+   "longueurImages60": 480,
+   "mesures": 4,
+   "dureeDecodee": 8.0094,
+   "amorceDansLeFichier": 0.047891,
+   "grille": "temps k à k·periode s, mesure m à m·4·periode s, depuis le premier échantillon musical (amorce AAC retirée)",
+   "grilleVerifiee": true,
+   "ecartALaGrilleMs": -0.1,
+   "tempsLePlusMarqueMesure": 0,
+   "tempsLePlusFort": 3,
+   "forceParTemps": [
+    900.48,
+    989.64,
+    745.69,
+    1110
+   ],
+   "debutsDeMesure": [
+    0,
+    2,
+    4,
+    6
+   ],
+   "debutsDeMesureImages60": [
+    0,
+    120,
+    240,
+    360
+   ],
+   "energieParMesureDb": [
+    -11.8,
+    -11.8,
+    -12.1,
+    -12.2
+   ],
+   "aiguParMesureDb": [
+    28.9,
+    28.9,
+    29,
+    28.5
+   ],
+   "grosseCaisseParMesure": [
+    1.36,
+    2.15,
+    2.92,
+    2.1
+   ],
+   "sections": [],
+   "structure": null,
+   "couches": [],
+   "controle": {
+    "attaquesFortes": 31,
+    "ecartMedianAuTempsMs": 130,
+    "ecartMedianALaCrocheMs": 0,
+    "ecartMedianALaDoubleMs": 0,
+    "contrasteGrille": 1.35
+   },
+   "structureVerifiee": []
+  }
+ }
+}
