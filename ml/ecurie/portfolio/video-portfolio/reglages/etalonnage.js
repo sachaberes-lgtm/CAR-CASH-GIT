@@ -76,5 +76,9 @@ vec3 etalonner(vec3 c){
     return { etalonner, GLSL, cube, courbe, parametres: { NOIR, CONTRASTE, PIVOT, VIBRANCE, OMBRE, LUMIERE } };
   }
   const M = { fabrique };
-  if (typeof module !== 'undefined' && module.exports) module.exports = M; else racine.ETALONNAGE = M;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = M;
+    /* node etalonnage.js --cube [33] > etalonnage.cube : la table 3D des réglages communs (pas gardée dans git : elle se refait) */
+    if (require.main === module && process.argv[2] === '--cube') process.stdout.write(fabrique(require('./reglages.json').etalonnage).cube(+(process.argv[3] || 33)));
+  } else racine.ETALONNAGE = M;
 })(typeof self !== 'undefined' ? self : this);
