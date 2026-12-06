@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>échelle · exemples</title>
+<style>@font-face{font-family:"Press Start 2P";src:url("pressstart2p.woff2") format("woff2");}body{margin:0;background:#05030b;color:#ccc;font:13px monospace}canvas{display:block;width:min(100vw,1920px);height:auto}#etat{padding:6px 10px}</style>
+<canvas id="c" width="1920" height="1080"></canvas><div id="etat"></div>
+<script src="echelle.js"></script>
+<script>
+/* ===== L'ÉCHELLE : TROIS PARTITIONS D'EXEMPLE (6/12/2026, session ch3) =====
+   ?scene=ch3 (la montée, puis l'expert), ch6 (barreaux 1 à 6 allumés, l'expert en haut, le milieu éteint), ch7 (tout en contour éteint, l'appel
+   de la main : tous les barreaux s'allument d'un coup, puis retombent). ?image=N : une image ; ?jouer=1 : en temps réel (pour regarder, pas pour
+   rendre). Servi par outils/serveur.js du chapitre 3 : http://127.0.0.1:8793/exemple.html?scene=ch6&jouer=1 */
+(async function(){
+const Q=new URLSearchParams(location.search),E=window.Echelle,g=document.getElementById('c').getContext('2d');
+await document.fonts.load('16px "Press Start 2P"');
+const S={
+  /* chapitre 3 : un barreau par double-croche (garage-lofi, 82 temps/min : 10,976 images), l'expert après une demi-mesure de silence */
+  ch3:{duree:700,p:{evenements:E.suite(1,30,20,10.976,'contour').concat([{image:420,expert:'allume',duree:14}]),
+    camera:[{image:20,zoom:2.6,cible:1},{image:200,zoom:1.55,cible:12,courbe:'entree'},{image:370,zoom:1,cible:'tout',courbe:'sortie'}],numeros:[1,10,20,30],compteur:{debut:20,fin:370}}},
+  /* chapitre 6 : l'échelle est déjà là, éteinte ; les barreaux 1 à 6 se remplissent un à un (ceux qui existent à main humaine), l'expert s'allume */
+  ch6:{duree:480,p:{balayage:{debut:220,fin:400,de:7,a:29},evenements:[{image:0,barreaux:'tous',etat:'eteint',duree:0},{image:0,expert:'eteint',duree:0}]
+      .concat(E.suite(1,6,40,14,'allume',12)).concat([{image:150,expert:'allume',duree:14}]),numeros:[1,6,30]}},
+  /* chapitre 7 : la main (dessinée par ch7 dans calqueDevant) descend ; tous les barreaux s'allument d'un coup… puis retombent en contour éteint */
+  ch7:{duree:480,p:{evenements:[{image:0,barreaux:'1-6',etat:'allume',duree:0},{image:0,barreaux:'7-30',etat:'eteint',duree:0},{image:0,expert:'allume',duree:0},
+      {image:180,barreaux:'7-30',etat:'allume',duree:10},{image:300,barreaux:'7-30',etat:'eteint',duree:24}],
+    calqueDevant:(gn,i,geo)=>{ /* une main de remplacement : un simple rectangle d'or qui descend et remonte, dans le repère de l'échelle */
+      const y=i<180?-200+380*E.COURBES.sortie(Math.min(1,i/180)):(i<300?180:180-380*E.COURBES.entree(Math.min(1,(i-300)/120)));gn.fillStyle='#ffd75e';gn.fillRect(900,y,120,60);}}}
+};
+const sc=S[Q.get('scene')||'ch6'];
+const dessiner=i=>{g.setTransform(1,0,0,1,0,0);E.fond(g,i,sc.p);E.dessiner(g,i,sc.p);document.getElementById('etat').textContent=(Q.get('scene')||'ch6')+' · image '+i;};
+if(Q.get('jouer')){let i=0;const t=()=>{dessiner(i);i=(i+1)%sc.duree;requestAnimationFrame(t);};t();}
+else dessiner(+(Q.get('image')||sc.duree-1));
+window.dessiner=dessiner;
+})();
+</script>
