@@ -200,5 +200,15 @@
   }
  ],
  "filmsEtalonnes": true,
- "filmsEtalonnes_pourquoi": "studio 4e33af766 : tout film sort avec l'étalonnage commun et la lueur (LISEZ-MOI du studio) ; le montage ne les ré-étalonne pas"
+ "filmsEtalonnes_pourquoi": "studio 4e33af766 : tout film sort avec l'étalonnage commun et la lueur (LISEZ-MOI du studio) ; le montage ne les ré-étalonne pas",
+ "son": {
+  "silences": [
+   {
+    "de": 1343,
+    "a": 1373,
+    "pourquoi": "verdict essai v1, point 6 : 0,5 s de silence avant le flash et le logo (champ « silences » du mixeur)"
+   }
+  ],
+  "note": "le fichier du chapitre : sons du jeu seuls (son de conduite de SON-PRET + sons ponctuels du sons.json du studio), sans musique"
+ }
 }

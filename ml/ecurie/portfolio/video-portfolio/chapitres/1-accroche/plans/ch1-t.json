@@ -118,16 +118,9 @@
    "net": true
   },
   {
-   "a": 5.466667,
-   "course": 10.333333
-  },
-  {
-   "a": 5.883334,
-   "course": 10.875
-  },
-  {
    "a": 6.183334,
-   "course": 11.175
+   "course": 11.115,
+   "note": "x1,3 au plus après la reprise (verdict 4)"
   },
   {
    "a": 7.566667,
@@ -182,7 +175,26 @@
    "a": 4.8,
    "camera": "orbite",
    "cible": "groupe",
-   "rayon": 26,
+   "rayon": {
+    "cles": [
+     [
+      0,
+      26
+     ],
+     [
+      0.6,
+      25
+     ],
+     [
+      0.85,
+      21
+     ],
+     [
+      1,
+      20
+     ]
+    ]
+   },
    "hauteur": [
     0,
     5
@@ -197,25 +209,24 @@
   {
    "de": 4.8,
    "a": 6.183334,
-   "camera": "fixe",
+   "camera": "poursuite",
    "cible": "m6-g6000740",
-   "pris": 0.16,
-   "decalage": [
-    -6,
-    4,
-    30
-   ],
-   "fov": 50
+   "recul": 11,
+   "hauteur": 3.5,
+   "vise": 14,
+   "fov": 55,
+   "note": "T3 v2 (verdict 4) : poursuite de m6, qui reste nette (la caméra va avec elle) ; remplace le fixe à côté de l'objet rouge"
   },
   {
    "de": 6.183334,
    "a": 7.566667,
    "camera": "poursuite",
-   "cible": "groupe",
-   "recul": 16,
-   "hauteur": 5,
-   "vise": 30,
-   "fov": 60
+   "cible": "tete",
+   "recul": 7,
+   "hauteur": 1.3,
+   "vise": 18,
+   "fov": 55,
+   "note": "L v2 (verdict 5) : basse et proche de la voiture de tête"
   }
  ],
  "elan": {
@@ -223,5 +234,6 @@
   "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
  },
  "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral",
- "note_v3b": "6/12 5 h 45, planche de l'essai v1 : T1 trop près (m3 à 7 m, m1 à 10 m d'un drone à 50° : la caisse orange mange un tiers de l'image) -> recul 20, hauteur 12, côté 8 ; T3 fixe posé à côté d'un objet rouge du jeu au bord de la route (il mange le bord gauche) -> de l'autre côté, 4 m de haut."
+ "note_v3b": "6/12 5 h 45, planche de l'essai v1 : T1 trop près (m3 à 7 m, m1 à 10 m d'un drone à 50° : la caisse orange mange un tiers de l'image) -> recul 20, hauteur 12, côté 8 ; T3 fixe posé à côté d'un objet rouge du jeu au bord de la route (il mange le bord gauche) -> de l'autre côté, 4 m de haut.",
+ "note_v2_verdict": "essai v1, verdict du chef (6/12 5 h 55) : 3 orbite resserrée en fin (20 m), 4 T3 en poursuite et x1,3 au plus, 5 L en poursuite basse de la tête"
 }
