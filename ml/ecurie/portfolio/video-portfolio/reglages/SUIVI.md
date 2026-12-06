@@ -28,13 +28,17 @@ Décisions prises seul (réversibles, notées pour Sacha) :
   - carton sur le jeu assombri ; signature 42 px.
 - Bug trouvé par ch1 et corrigé : le logo passait par le brun (une couleur `rgb(…)` re-mélangée était refusée par la toile).
 
-## 3. Son — en partie livré (signal `SON-PRET-partiel`, mode d'emploi `son/LISEZ-MOI.md`)
+## 3. Son — LIVRÉ (signaux `SON-PRET-partiel` puis `SON-PRET`, mode d'emploi `son/LISEZ-MOI.md`)
 - Carte des temps de toutes les boucles : premier temps fort = premier échantillon musical ; amorce AAC 0,047891 s ; grilles à ±2 ms.
   Réponses aux sept chapitres dans `demandes/charte-son-pour-chN.md` et `charte-son-pour-tous-temps.md`.
 - Sons du jeu extraits (397 prises, 240 sons) ; outil de mixage d'un chapitre (sons du studio posés seuls depuis `sons.json`) ;
   mixage final -14 LUFS préparé.
 - Sons fabriqués à partir des sons du jeu (`son/fabriquer-sons.cjs`) : désintégration 8 bits, souffle grave qui monte, souffle tenu.
-- À faire : le moteur et la nitro (calculés en direct dans le jeu : à rendre dans un navigateur).
+- Le son de conduite du jeu (`son/conduite.html`) : nitro, vent, roulement et bus du jeu, rendus hors ligne à l'image près depuis le
+  `sons.json` du studio, en EXÉCUTANT le code du jeu (24 fonctions extraites de `code/` par leur nom) ; `mixer.cjs` le pose (`pistes`).
+- Pas de moteur : le jeu publié n'en a plus depuis le 17/11 (décision de Sacha) ; la vidéo ne lui en invente pas.
+- Silences avant impact (règle commune, verdict SON-PRET) : `"silences"` dans `mixer.cjs`, 0,5 s à −40 dB avant chaque choc, mesurés
+  (`son/sonie.cjs`, BS.1770, vérifié contre ffmpeg) puis remesurés par `masteriser.cjs` après le gain.
 
 ## Journal
 
@@ -47,3 +51,6 @@ Décisions prises seul (réversibles, notées pour Sacha) :
 | 6/12, 4 h 30 | sons du jeu extraits, mixage d'un chapitre, mixage final préparé ; `SON-PRET-partiel` ; la planche de la charte attend le verrou |
 | 6/12, 5 h | sons fabriqués ; charte « le jeu d'abord » : lisibilité sur images claires, revue sévère à l'image |
 | 6/12, 5 h 45 | verdict de la chef appliqué (charte v2) ; logo brun corrigé ; `CHARTE-PRETE` ; guide pour les chapitres |
+| 6/12, 5 h 55 | contrôle de la chef : le but du compteur (« → 30 ») ; le zigzag signalé est l'éclair du jeu dans la photo, pas la charte |
+| 6/12, 6 h | le son de conduite du jeu rendu à l'image près (nitro, vent, roulement) ; `SON-PRET` ; guide son pour les chapitres |
+| 6/12, 5 h 15 | SON-PRET accordé ; la règle des silences avant impact faite dans le mixeur et contrôlée au master (essai : −56 LUFS dans la tranche) |

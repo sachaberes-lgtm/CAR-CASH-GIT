@@ -280,7 +280,7 @@
 
   /* 4. LE COMPTEUR : des chiffres qui défilent comme un compteur mécanique, sur des données image par image.
         r = {valeur: f => nombre (les VRAIES données de la course montrée), chiffres:2, x, ligne, p:12, etiquette:'PALIER', couleur,
-             seuils:[[30, C.or]] (couleur au-delà d'une valeur), roulement:6 (images pour qu'un chiffre passe au suivant), aligne:'gauche'|'droite'}
+             seuils:[[30, C.or]] (couleur au-delà d'une valeur), but:30 (« → 30 » en petit après les chiffres), roulement:6 (images pour qu'un chiffre passe au suivant), aligne:'gauche'|'droite'}
         Un chiffre qui change monte en `roulement` images (sortie douce) et ÉCLATE (blanc puis sa couleur) ; un chiffre qui change plus vite
         que le roulement saute sans rouler (lisible à chaque image). `format: n => chaîne` pour un chrono (« 1:23.4 ») : seuls les chiffres roulent. */
   function compteur(g, f, r) {
@@ -318,6 +318,8 @@
     ombreDouce(g, a => ops.forEach(o => o(a)), 1); ops.forEach(o => o(g, true));
     if (brille > 0) lueur(g, a => ops.forEach(o => o(a)), 0.6 * brille, 0.6);
     ops.forEach(o => o(g));
+    /* le but (« → 30 »), petit, après les chiffres, sur la même ligne de base : un seul compteur, pas deux (contrôle de la chef, 6/12) */
+    if (r.but != null) { const Lb = blocs('→ ' + r.but, pair(xc + nc * 8 * p - p + 5 * pe), base - 7 * pe, pe); peindreLisible(g, Lb, { couleur: r.couleurEtiquette || C.lavande }); }
   }
 
   /* 5. LE LIEU (nom de la map, en bas à gauche, 1 s) : un trait cyan pousse, le nom se découvre derrière lui ; sortie : le nom se replie
