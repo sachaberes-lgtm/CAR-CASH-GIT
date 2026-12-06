@@ -193,8 +193,7 @@ function passageC(f){
     let rot=0;if(g===215&&u>.45&&u<.85)rot=doux(pas(.45,.85,u))*Math.PI*2;
     X.save();X.translate(x,y);X.rotate(rot);voiture(0,0,lin(1.6,1,u),couleurGen(g),{nitro:lin(.2,1,q),ailes:u>.4?1:0});X.restore();
     maquette('C · LE JEU : LE MEME PASSAGE DE LA ROUTE 0, MEME CAMERA, GENERATION '+g);}
-  const imp=f-a<10&&a>1350;
-  compteur(g,W-MARGE,200,72,1,imp);
+  /* (verdict film de travail v1) plus de compteur en haut a droite pendant C : la legende « GÉN. N · UNE COURSE » est le seul compte */
   /* aucun classement de vitesse (verdict chef 5 h 20), aucune conclusion tiree d'une seule course (verdict v2b) */
   const c=D.cinq.find(x=>x.gen===g);
   legende('GÉN. '+c.gen,(a===1350?'LE MEILLEUR DE CHAQUE GÉNÉRATION · ':'')+'UNE COURSE',f,a+6,b-2,couleurGen(c.gen));
@@ -205,8 +204,7 @@ function passageC(f){
 /* le compteur de generation (en haut a droite pendant C, au centre pendant la pose longue) */
 function compteur(g,x,y,taille,a,impact){
   X.save();X.globalAlpha=a;X.font=taille+'px '+POLICE;X.textAlign='right';lueur(C.or,impact?40:20);X.fillStyle=C.or;
-  X.fillText(String(g).padStart(3,'0'),x,y);X.font=Math.round(taille*.28)+'px '+POLICE;X.fillStyle=C.blanc;lueur(C.blanc,0);
-  X.fillText('GÉNÉRATION',x,y-taille-14);X.restore();sansLueur();
+  X.fillText('GÉN. '+g,x,y);X.restore();sansLueur();   /* sans zero devant, comme le titre (verdict film de travail v1) */
 }
 
 /* ===== D-E : L'EVOLUTION EN UN PLAN, LA MONTEE, LA POSE LONGUE (maquettes du studio) + LE COMPTEUR ===== */
@@ -265,7 +263,7 @@ function vueDuCiel(f){
     if(f<2560){const [x,y]=zoomC(...route(Math.min(jus,lin(.35,1,q)*.999)));X.fillStyle=C.blanc;X.fillRect(x-5,y-5,10,10);}});
   X.restore();
   if(f<2550)maquette('D2 · LE JEU : LA MONTEE (CAMERA MONTEE)');else maquette('E · LE JEU : LA POSE LONGUE (TRACES DU CASTING)');
-  if(f>=2550&&f<3100){const fin=pas(3060,3100,f);compteur(gc,W/2+190,250,96,pas(2550,2570,f)*(1-fin),f>=3000&&f<3012);
+  if(f>=2550&&f<3100){const fin=pas(3060,3100,f);compteur(gc,W/2+390,250,96,pas(2550,2570,f)*(1-fin),f>=3000&&f<3012);
     if(f>=3000&&f<3030){const u=pas(3000,3030,f);X.save();X.strokeStyle=C.or;X.globalAlpha=1-u;X.lineWidth=4;lueur(C.or,30);X.beginPath();X.arc(W/2+40,215,lin(60,420,sortie(u)),0,Math.PI*2);X.stroke();X.restore();sansLueur();}}
   legende('JOUR ET NUIT',Math.floor(D.totaux.heures)+' HEURES',f,2575,2740,C.blanc);
   legende(milliers(D.totaux.courses)+' COURSES',D.totaux.debit24h+' COURSES / HEURE · GÉNÉRATIONS 0 À '+D.totaux.derniere,f,2750,2996,C.cyan);
