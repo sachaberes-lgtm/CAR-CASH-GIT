@@ -204,7 +204,7 @@ async function passe1(v,F0h,F1h,i,n){
   if(cg.parent&&cg.parent!==J.ev('scene'))journal('attention : carGroup n\'est pas un enfant direct de la scene');
   let noeuds=arbre(cg),sig=signature(noeuds),premier=cg.children[0];
   const nN=noeuds.length,nF=F1-F0+1,P=new Float32Array(nF*nN*NV).fill(NaN);
-  const etat={mode:new Int8Array(G.NMAX),nitro:new Uint8Array(G.NMAX),argent:new Float64Array(G.NMAX),kmh:new Float32Array(G.NMAX),boom:new Int8Array(G.NMAX)};
+  const etat={mode:new Int8Array(G.NMAX),nitro:new Uint8Array(G.NMAX),argent:new Float64Array(G.NMAX),kmh:new Float32Array(G.NMAX),boom:new Int8Array(G.NMAX)};let choc=null; /* (6/12, chef) le pas ou la caisse meurt : distance du centre de la caisse au point du choc (IMP.s contre une paroi) */
   const routes=[];let pts0=null,rebati=0;
   const t0=performance.now();let encore=true;
   while(encore){const t=performance.now();
@@ -221,6 +221,7 @@ async function passe1(v,F0h,F1h,i,n){
          Ecrite au pas SUIVANT : la caisse est dessinee entre deux pas (x, x+1) mais la page porte l'etat du pas x+1 ; la caisse n'arrive au
          point du choc qu'a x = pas de la mort (mine A 7000645 : mode 3 au pas 3006 = film 215, l'etoile du choc deja dessinee, la caisse la
          touche au film 225, compteur a 0 ; preuve films/boom-mine-a). Apres la fin du rejeu l'etat n'est plus releve : boom y vaut 0. */
+      if(!choc&&etat.mode[f]===3&&(f===0||etat.mode[f-1]!==3))try{choc=JSON.parse(J.ev('JSON.stringify({paroi:!!(typeof IMP!=="undefined"&&IMP.on),d:(typeof IMP!=="undefined"&&IMP.on)?+boomPos.distanceTo(IMP.s).toFixed(2):null,v:(typeof IMP!=="undefined"&&IMP.on)?[IMP.s.x-boomPos.x,IMP.s.y-boomPos.y,IMP.s.z-boomPos.z]:null})'));choc.f=f;}catch(e){choc={f:f,erreur:String(e)};}
       if(f+1<G.NMAX)try{etat.boom[f+1]=+J.ev('mode==="boom"?(boomT>0?2:((typeof IMP!=="undefined"&&IMP.on)?1:0)):0')||0;}catch(e){}
       if(f>=F0&&f<=F1){
         if(cg.children[0]!==premier){premier=cg.children[0];const L2=arbre(cg);if(signature(L2)===sig)noeuds=L2;else{noeuds=null;rebati++;}}
@@ -244,6 +245,7 @@ async function passe1(v,F0h,F1h,i,n){
     rec.etat={mode:dec(etat.mode),nitro:dec(etat.nitro),argent:dec(etat.argent),kmh:dec(etat.kmh),boom:dec(etat.boom)};rec.routes=routes.map(x=>[x[0]-D,x[1]]);
     rec.F0=F0h;rec.F1=F1h+(FR>0?1:0);rec.fin=fin-D;rec.avance=AV;rec.frac=FR;
     journal(v.rejeu+' : avance de '+AV+' s (releve de '+(F0/60).toFixed(2)+' a '+(F1/60).toFixed(2)+' s de sa course, range aux images de l\'hote)');}
+  rec.choc=choc?Object.assign({},choc,{f:choc.f-D}):null;
   return rec;
 }
 
@@ -867,7 +869,7 @@ async function passe2(plan,RECS,CAM){
   const ouv=await fetch('/__film/debut?nom='+encodeURIComponent(nomFilm)+'&w='+W+'&h='+H+'&ips='+IPS,{method:'POST'});if(!ouv.ok)throw new Error('ffmpeg : '+await ouv.text());
   const planche=document.createElement('canvas'),PW=384,PH=216,nV=Math.ceil(NI/IPS)+1,COL=Math.min(6,nV);planche.width=COL*PW;planche.height=Math.ceil(nV/COL)*(PH+18);
   const pg=planche.getContext('2d');pg.fillStyle='#000';pg.fillRect(0,0,planche.width,planche.height);const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const tg=tmp.getContext('2d');
-  const journalImages=[],sons=RECS.map(r=>({rejeu:r.rejeu,images:[]}));
+  const journalImages=[],sons=RECS.map(r=>({rejeu:r.rejeu,images:[]}));const chocR=[];
   /* le cadre a l'ecran (taille, occultation, recouvrement, camera dans le decor) : cadreNeuf */
   const CADRE=(function(){const ex=new Set([J.ev('carGroup'),camera]);for(const Fa of FAN){ex.add(Fa.g);if(Fa.tr)ex.add(Fa.tr.m);}if(PLG)ex.add(PLG.m);if(TRP)for(const F of TRP.L)ex.add(F.g);
     return cadreNeuf(T,J.ev('scene'),ex,FAN,plan,W,H);})(),cadreL=[],cadreQ=[];let tCadre=0;
@@ -943,6 +945,9 @@ async function passe2(plan,RECS,CAM){
        floor(x)+1 et la voiture dessinee entre x et x+1 ; sans DEC, a floor(x). Avant : floor(tc*60), une image de jeu trop tot (la sonde
        kmh-sonde-mine-b : compteur affiche a l'image k du film = sons.json a l'image k+1), et sans la fraction d'avance des clones. */
     {const a=f/IPS,tc=CAM.course(a),c=CAMERAS.entre(CAM,f);FAN.forEach((Fa,k)=>{const r=Fa.rec,i=Math.max(0,Math.min(r.etat.mode.length-1,Math.floor(tc*60+(r.frac||0)+1e-9)+(DEC?1:0))),p=poseA(r,tc);
+      /* (6/12, chef) choc en avance au ralenti : la page porte deja le pas de la mort (etoile, phares eteints) quand la caisse dessinee en est encore loin */
+      if(r.choc&&i===r.choc.f&&!chocR[k]){const v9=(CAM.course((f+1)/IPS)-tc)*IPS;let dD=null;if(r.choc.v){const pM=poseA(r,(r.choc.f-(r.frac||0))/60).p;dD=+Math.hypot(pM[0]+r.choc.v[0]-p.p[0],pM[1]+r.choc.v[1]-p.p[1],pM[2]+r.choc.v[2]-p.p[2]).toFixed(2);}
+        chocR[k]={rejeu:r.rejeu,imageFilm:f,s:+a.toFixed(3),indiceReleve:r.choc.f,ralenti:+v9.toFixed(3),paroi:r.choc.paroi,distanceDessinee_m:dD,distanceAuPas_m:r.choc.d,imagesFilmParPas:+(1/Math.max(1e-6,v9*60/IPS)).toFixed(1),avertissement:v9<0.5};}
       sons[k].images.push([r.etat.mode[i],r.etat.nitro[i],r.etat.argent[i],+r.etat.kmh[i].toFixed(1),+Math.hypot(p.p[0]-c[0],p.p[1]-c[1],p.p[2]-c[2]).toFixed(1),Fa.g.visible?1:0,r.etat.boom?r.etat.boom[i]:-1]);});}
     /* la planche contact : une image par seconde (et la derniere) */
     if(f%IPS===0||f===NI-1){const id=new ImageData(new Uint8ClampedArray(img.buffer),W,H);tg.putImageData(id,0,0);const k=Math.min(nV-1,Math.floor(f/IPS)+(f===NI-1&&f%IPS?1:0));
@@ -981,6 +986,7 @@ async function passe2(plan,RECS,CAM){
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
   await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; largeur : par voiture, largeur a l\'ecran de sa carrosserie (px) ; cachee : 1 si le decor la cache (deux rayons camera -> caisse) ; bord : 1 si elle deborde du cadre ; cameraDecor : 1 si la camera est dans le decor (maille a moins de 1,5 m devant, ou entre deux surfaces), 2 si elle est derriere une surface (dos d\'une face a moins de 2 m : sous la chaussee, dans une roche), 3 si elle a traverse une surface depuis l\'image d\'avant (6/12, cadreNeuf) ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
+  {const L9=chocR.filter(x=>x);if(L9.length)await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({chocRalenti:{regle:'(6/12, chef) ralenti < x0,5 sur l\'image de jeu ou le mode passe a 3 = avertissement : la page porte deja le pas de la mort (etoile du choc, phares eteints) quand la caisse dessinee entre deux pas en est encore loin, pendant imagesFilmParPas images du film. distanceDessinee_m = centre de la caisse DESSINEE a imageFilm -> point du choc contre la paroi ; distanceAuPas_m = la meme chose pour la caisse du jeu au pas de la mort ; null = mort sans paroi',avertissement:L9.some(x=>x.avertissement),voitures:L9}})});}
   await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre AFFICHE : ce que le compteur du jeu ECRIT, lu dans elSpeed a l\'image de jeu que montre cette image du film ; 6/12 9 h, verifie par la sonde kmh-sonde-mine-b ; la formule seulement a la 1re image ; -1 = illisible ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, puis le texte du HUD qui restait a 0), distance a la camera (m), visible 0/1, boom : 0 rien, 1 coup contre une paroi, 2 boule de feu (ce que l\'image MONTRE ; le mode passe a 3 une image de jeu plus tot, ou 0,11 s plus tot contre une paroi ; -1 = rejeu sans cette colonne)]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash = boom ->2 (pas mode ->3), nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
   return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};
 }

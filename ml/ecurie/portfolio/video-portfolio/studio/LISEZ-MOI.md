@@ -186,6 +186,11 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   `mode` → 3. Après la fin du rejeu, l'état n'est plus relevé (boom 0) : la boule de feu qui suit se pose à l'image. `--kmh-seul` ajoute la
   colonne aux films déjà tournés. ⚠ Les EFFETS du jeu (étoile du choc, étincelles) sont dessinés au pas suivant, la caisse entre deux pas :
   au ralenti profond, l'étoile paraît jusqu'à une image de jeu avant que la caisse la touche.
+- **Choc en avance au ralenti (6/12, chef)** : `controle.json` → `_plan.chocRalenti`, pour chaque voiture qui meurt dans le film :
+  l'image du film où la page porte le pas de la mort (étoile du choc, phares éteints), le ralenti, les images du film par pas de jeu,
+  contre une paroi ou non, `distanceDessinee_m` (la caisse DESSINÉE à cette image → point du choc) et `distanceAuPas_m` (la caisse du jeu
+  au pas de la mort). Avertissement sous × 0,5, annoncé par `tourner.js` ; jamais un échec. Mine A 7000645 (`films/choc-ralenti-mine-a`) :
+  image 215, × 0,1, 10 images par pas, caisse dessinée à 7,49 m de la roche. Repli accordé : passer le choc à vitesse réelle au montage.
 - **`--kmh-seul --film <dossier>` (6/12, chef)** : réécrit la colonne km/h du `sons.json` d'un film déjà tourné, sans rendu (passe 1 seule ;
   l'ancien fichier gardé en `sons-avant-kmh.json` ; contrôle dans `<film>-kmh/`). Mode d'emploi et liste des films : `$VIDEO_LABO/etat/studio-regle-kmh.md`.
 - **Le flou de mouvement (6/12, chef et ch5)** : les sous-images couvrent le temps de jeu de l'image du film (au ralenti ×0,25, le quart d'une
