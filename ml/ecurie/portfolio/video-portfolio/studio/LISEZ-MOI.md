@@ -85,7 +85,7 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   "temps":  [ {"a": 0, "course": 4.0}, {"a": 2, "course": 6.0}, {"a": 4, "course": 6.5}, {"a": 5, "gel": true}, {"a": 6, "course": 7.5} ],
   "plans":  [ {"de": 0, "a": 2, "camera": "poursuite", "cible": "groupe"},
               {"de": 2, "a": 6, "camera": "orbite", "cible": "m2-g6000740", "rayon": 14, "angle": [0, 360]} ],
-  "trainee": {"duree": 0.6, "longueur": 18, "largeur": 0.2, "eclat": 2.2},
+  "trainee": {"duree": 0.4, "longueur": 12, "largeur": 0.09, "eclat": 1.3},
   "ombres": {"carte": 4096, "rayon": 80},
   "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
 }
@@ -108,10 +108,11 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
     `"temps": {"depart": 3.0, "vitesses": [1, 1, 0.9, …, 0, 0, …]}` (la vitesse du temps à chaque image : 1 = réel, 0 = figé).
 - **`plans`** : les plans de caméra, bout à bout (`de`, `a` en s du film). Coupe franche entre deux plans. Chaque plan est **lissé sans
   déphasage** (`lissage`, en images, 9 par défaut, jamais à travers une coupe). `cible` : un rejeu, ou `"groupe"` (le centre des voitures
-  visibles : la médiane, puis une moyenne pondérée qui oublie une voiture partie à plus de `groupeRayon` = 35 m).
+  visibles : la médiane, puis une moyenne pondérée qui oublie une voiture partie à plus de `groupeRayon` = 35 m), ou `"tete"` (la voiture de
+  tête : la plus avancée dans le sens de marche du groupe au MILIEU du plan, suivie tout le plan ; le journal la nomme).
 - **Un réglage animé** : une valeur fixe (`12`) ; `[début, fin]` (glisse en douceur sur la durée du plan) ; `[k0, k1, …, kn]` (des clés également
   espacées, courbe de Catmull-Rom) ; ou `{"cles": [[0, 55], [0.3, 60], [1, 85]]}` (des clés à des instants choisis, 0 à 1 du plan). Vaut pour
-  `fov`, `recul`, `hauteur`, `cote`, `vise`, `rayon`, `avance`.
+  `fov`, `recul`, `hauteur`, `cote`, `vise`, `rayon`, `avance`, `roulis`.
 - **Le repère de la route** : les décalages (derrière, au-dessus, à côté) se comptent dans le repère du mouvement de la cible (son avant en 3D, le
   haut perpendiculaire à cet avant) : sur une route en pente la caméra reste au-dessus de la route. `"plat": true` sur un plan = l'ancien repère
   (avant à l'horizontale, haut vertical). La `montee` garde la verticale du monde.
@@ -129,13 +130,41 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
 | `fouet` | un filé (whip pan) entre le plan d'avant et le plan d'après : la visée tourne de l'une à l'autre (6 images, par exemple `de: 4, a: 4.1`) |
 | `montee` | de la poursuite jusqu'au ciel au-dessus du groupe : `hauteur` ([3, 900]), `recul` (10), `devant` (250 m visés au loin), `fov` ([55,65]) |
 
-Tous ont aussi `roulis` (degrés).
+Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 90]]}` couche l'image d'un quart de tour à la fin du plan).
 
 - **`sortie.sousImages`** : sous-images par image (5 par défaut ; 1 = pas de flou de mouvement). `obturateur` : 0,5 = 180°. Les sous-images
   suivent la loi des temps : au ralenti les voitures sont presque nettes, au temps figé tout à fait nettes, et seule la caméra qui bouge fait un flou.
 - **`sortie.codec`** : `"h264"` (défaut ; CRF, preset et GOP lus dans `reglages/reglages.json` s'il existe) ou `"prores"` (ProRes 422 HQ, 10 bits).
 - **`etalonnage`** : exposition, contraste, noirs, saturation, vignette, grain de tramage (anti-bandes).
-- **`effetsJeu: true`** : garder les effets du jeu de la caisse hôte. **`effetsVitesse: true`** : garder le flou radial de vitesse du jeu.
+- **`trainee`** (verdict meute v1 : « le jeu reste au premier plan, les traînées sont un accent ») : `duree` 0,4 s (bornée à 0,45), `longueur`
+  12 m (bornée), `largeur` 0,09 m de demi-largeur par ruban (bornée au 1/8 de la largeur de la caisse : les deux rubans ensemble font au plus
+  la moitié de la caisse), pointe qui s'effile, opacité qui baisse avec l'âge, `eclat` 1,3. `"libre": true` lève les bornes (à justifier).
+  `"on": false` : aucune traînée ; `teinte.trainee: false` : pas de traînée pour cette voiture.
+- **Les effets du jeu** (rubans de nitro, feu de pixels, traînées pop, lumières) de la caisse hôte sont **rendus** (verdict meute v1 : « c'est le
+  jeu qu'on vend »). `effetsJeu: false` les masque. **`effetsVitesse: true`** : garder le flou radial de vitesse du jeu.
+- **`decorEntre`** (vrai par défaut) : au ralenti, le décor qui bouge (objets, instances, particules, uniformes des matières) est posé entre deux
+  images du jeu à chaque sous-image, puis remis à l'identique (la course n'en voit rien : l'hôte est recontrôlé). Un saut de plus de 30 m (objet
+  recyclé) n'est pas interpolé. `"decorEntre": false` (ou `?decor=0`) : l'ancien rendu, décor par images entières.
+- **`chauffe`** (90 par défaut) : les images du jeu jouées EN DESSINANT avant le début du plan. Limite connue : les ~35 premières images
+  dessinées après le chargement du jeu sortent vides (le fond seul), quelle que soit la caméra ; la cause dans le jeu n'est pas trouvée. Un
+  plan qui commence avant 1,5 s de course garde donc une partie vide (le journal le dit).
+- **`traversees`** : `{"max": 2}` — le contrôle des caisses qui se traversent (voir plus bas).
+
+## Le contrôle des caisses qui se traversent (écrit dans l'outil)
+
+Règle de `traversees.js` (ch1), dans chaque tournage et en `--camera-seule` : à chaque image du film, deux voitures **montrées** (pas
+`visible: false`, pas en mode `fantome`, vivantes, sur la route de l'hôte) dont les boîtes se coupent — axe = sens de marche, côtes = moyenne
+des longueur, largeur, hauteur de leurs fiches CARS. Une paire qui se coupe plus de `traversees.max` images d'affilée (2) : **le plan est
+signalé en échec** (`controle.json` → `_plan.traversees`, journal « TRAVERSEE », code de sortie 1) ; le film est fait quand même. Règle de
+Sacha : 0 m d'écart, aucun décalage d'affichage ; on choisit l'instant et la meute. Essayez une fenêtre en `--camera-seule` avant de la rendre.
+
+## Les épreuves à palier imposé (ch5, ch6)
+
+Un rejeu qui porte des `ecritures` (casting : `{carteTenue, apresImage: [[image, palier], [image, "pieces", n]]}`) est rejoué avec elles : sans
+écran par `rejouer-ecritures.js` (la référence du contrôle), et dans le navigateur aux mêmes endroits (après `J.lancer` : `dbgBancCarte`, puis
+après l'image i : `dbgTremble({tier})` ou `coinsGot = n`). **Exception écrite** (session chef, verdict meute v1) à la règle « tout en régime
+max » : une épreuve tourne dans le régime que le jeu impose à l'épreuve (allégé), puisque c'est le vrai jeu ; `controle.json` → `_plan.regimes`
+le dit pour chaque voiture. Les graines d'épreuve sont 7000000 + 43 i.
 
 ## Fabriquer un rejeu
 
@@ -150,17 +179,17 @@ même régime et de la même graine. Les rejeux du casting faits en `allege` ne 
   Après le premier portail, chaque voiture a sa propre route : le studio ne montre une voiture que tant qu'elle est sur la route de l'hôte
   (empreinte de la route vérifiée image par image ; le journal donne, pour chaque voiture, sa part d'images sur la route commune). Une scène à
   plusieurs voitures se tourne donc dans les 60 à 110 premières secondes de course.
-- **Le monde avance à la cadence du jeu** (1/60 s) : dans un ralenti ou un temps figé, les voitures et la caméra sont interpolées entre deux images,
-  mais le décor animé (nuages qui défilent, particules) reste sur l'image du jeu. Un ralenti très fort (< ×0,1) montre des nuages qui sautent.
+- **Le monde avance à la cadence du jeu** (1/60 s) : dans un ralenti ou un temps figé, les voitures, la caméra et le décor qui bouge sont posés
+  entre deux images (`decorEntre`) ; ce qui se recrée d'une image à l'autre (un objet recyclé, une matière qui change de texture) saute.
 - **Le temps de la course ne recule jamais** dans un plan (le jeu ne se rembobine pas). Pour revoir un moment sous un autre angle : un second plan.
-- **Les effets du jeu sont ceux de la caisse hôte** : la nitro, le feu, les rubans sont masqués pour qu'aucune voiture n'en ait plus qu'une autre.
-  Les jets de nitro de chaque caisse (ses pièces) restent, comme les ailes et les roues. Les lumières de la route suivent l'hôte seul.
+- **Les effets du jeu sont ceux de la caisse hôte** : la nitro, le feu, les rubans vivent dans son monde ; les autres voitures n'ont que leurs
+  pièces (jets, flammes des pots, ailes, roues) et la traînée du studio. Choisir comme hôte la voiture dont on veut voir la nitro.
 - **Les clones ont la forme de la caisse de l'hôte** (toutes les courses de bots partent avec la même voiture) ; une caisse rebâtie en course
   (seconde chance) ne suit plus que sa pose d'ensemble pendant ce temps (dit au journal).
 - **Pas de son enregistré** : le jeu filmé est muet (son prélude coupe tout son). `sons.json` donne, image par image, ce qu'il faut pour poser les
   sons du jeu au montage (décollages, atterrissages, crashs, nitro, pièces, vitesse, distance à la caméra) avec les sons propres de `charte-son`.
 - **Le ralenti et le temps figé** : voitures, roues, ailes, jets et traînées sont rendus **entre** deux images du jeu (poses interpolées) : aucune
-  image doublée pour elles. Le décor, lui, avance par images entières du jeu (voir plus haut).
+  image doublée pour elles ; le décor aussi (`decorEntre`, voir plus haut).
 - **Les pièces ramassées** : le monde est celui de l'hôte ; les pièces que les autres voitures ramassent restent posées à l'image.
 - **La pose longue** (des centaines de traînées vues du ciel) n'est pas encore faite (voir `SUIVI.md`).
 - Coût mesuré (Mac, chargé à ~100) : 0,13 s par sous-image 4K, soit 0,65 s par image de sortie à 5 sous-images ; voir `SUIVI.md` pour 8 et 4.

@@ -21,6 +21,7 @@
 const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
   dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
   len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+const maxH=x=>x&&x.cles?Math.max(...x.cles.map(c=>c[1])):Array.isArray(x)?Math.max(...x):+x;
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t),ease5=t=>t<=0?0:t>=1?1:t*t*t*(t*(t*6-15)+10);
 /* un reglage : fixe ; [debut, fin] qui glisse sur le plan ; ou [k0, k1, k2, ...] : des cles egalement espacees sur le plan, en courbe douce
    (Catmull-Rom) ; ou {cles:[[u, valeur], ...]} : des cles placees (u de 0 a 1 dans le plan) */
@@ -119,10 +120,14 @@ const CAMS={
       pl.__point=V.add(V.add(V.add(R0.p,V.mul(dr,o[0])),V.mul(up,o[1])),V.mul(av,o[2]));}
     const R=C.rep(pl.cible);return {pos:pl.__point,vis:V.add(R.p,[0,0.6,0]),fov:val(pl.fov||35,C.u)};},
   montee(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible,true),up=[0,1,0],u=C.u,k=ease5(u);
-    const h=(pl.hauteur?pl.hauteur[0]:3)+((pl.hauteur?pl.hauteur[1]:900)-(pl.hauteur?pl.hauteur[0]:3))*k*k,rec=(pl.recul!=null?pl.recul:10)*(1-k);
+    /* hauteur : [h0, h1] = la montee classique (lente puis rapide) ; ou un reglage anime ({cles}, [k0..kn]) suivi tel quel (ch4 : monter puis
+       redescendre). recul et devant : nombre ou reglage anime. */
+    const H9=pl.hauteur,cl=Array.isArray(H9)&&H9.length===2,h=cl?H9[0]+(H9[1]-H9[0])*k*k:H9?val(H9,u):3+897*k*k;
+    const kv=cl||!H9?k:Math.max(0,Math.min(1,(h-(H9.cles?H9.cles[0][1]:H9[0]))/Math.max(1,Math.abs(maxH(H9)-(H9.cles?H9.cles[0][1]:H9[0])))));
+    const rec=val(pl.recul!=null?pl.recul:10,u)*(1-kv),dv=val(pl.devant!=null?pl.devant:250,u);
     const pos=V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h));
     /* la visee glisse de la voiture vers un point au loin sur la route (devant), pour reveler la route */
-    const vis=V.lerp(V.add(R.p,V.mul(av,6)),V.add(R.p,V.mul(av,(pl.devant!=null?pl.devant:250)*k)),k);
+    const vis=V.lerp(V.add(R.p,V.mul(av,6)),V.add(R.p,V.mul(av,dv*kv)),kv);
     return {pos:pos,vis:vis,fov:val(pl.fov||[55,65],u)};},
   /* LE FOUET (whip pan, ~6 images) : de la camera de la fin du plan d'avant a celle du debut du plan d'apres, la visee tourne tres vite (le flou
      de mouvement fait le reste). Calcule apres les autres plans (il a besoin de ses voisins) : ici une place seulement. */

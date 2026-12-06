@@ -1,0 +1,135 @@
+{
+ "nom": "essai-pose-longue",
+ "note": "Essai de la pose longue (studio, 6/12) : les 8 courses max du casting sur 6001517, route 0, vues du ciel ; hote temoin.",
+ "ips": 60,
+ "duree": 8,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 8,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "temoin-g6001517",
+   "nom": "temoin"
+  }
+ ],
+ "hote": "temoin-g6001517",
+ "temps": [
+  {
+   "a": 0,
+   "course": 3
+  },
+  {
+   "a": 8,
+   "course": 11
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 8,
+   "camera": "montee",
+   "cible": "temoin-g6001517",
+   "hauteur": {
+    "cles": [
+     [
+      0,
+      3
+     ],
+     [
+      0.3,
+      260
+     ],
+     [
+      1,
+      140
+     ]
+    ]
+   },
+   "recul": 10,
+   "devant": [
+    150,
+    220
+   ],
+   "fov": [
+    55,
+    62
+   ]
+  }
+ ],
+ "poseLongue": {
+  "trajectoires": [
+   {
+    "fichier": "casting/max/trajectoires/champion-ryzen-g6001517.json.gz",
+    "couleur": "#9b4bf1",
+    "apparait": 0.6,
+    "trace": 1.2
+   },
+   {
+    "fichier": "casting/max/trajectoires/fleche-tenue-g6001517.json.gz",
+    "couleur": "#af49f2",
+    "apparait": 1.05,
+    "trace": 1.2
+   },
+   {
+    "fichier": "casting/max/trajectoires/g215-e8ad572c-g6001517.json.gz",
+    "couleur": "#c335fa",
+    "apparait": 1.5,
+    "trace": 1.2
+   },
+   {
+    "fichier": "casting/max/trajectoires/machine-g6001517.json.gz",
+    "couleur": "#f73fda",
+    "apparait": 1.95,
+    "trace": 1.2
+   },
+   {
+    "fichier": "casting/max/trajectoires/main-lente-g6001517.json.gz",
+    "couleur": "#ff2bd6",
+    "apparait": 2.4,
+    "trace": 1.2
+   },
+   {
+    "fichier": "casting/max/trajectoires/meneur-g1-g6001517.json.gz",
+    "couleur": "#ff6a2b",
+    "apparait": 2.85,
+    "trace": 1.2
+   },
+   {
+    "fichier": "casting/max/trajectoires/meneur-g51-g6001517.json.gz",
+    "couleur": "#ffd23f",
+    "apparait": 3.3,
+    "trace": 1.2
+   },
+   {
+    "fichier": "casting/max/trajectoires/temoin-g6001517.json.gz",
+    "couleur": "#22e6ff",
+    "apparait": 3.75,
+    "trace": 1.2,
+    "rejeu": "temoin-g6001517"
+   }
+  ],
+  "largeur": 0.8,
+  "eclat": 0.7,
+  "tete": 1.5,
+  "ecranPoints": 4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ }
+}

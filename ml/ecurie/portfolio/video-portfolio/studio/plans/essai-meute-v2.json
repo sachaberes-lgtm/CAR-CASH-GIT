@@ -1,6 +1,6 @@
 {
  "nom": "essai-meute-v2",
- "note": "Essai v2 (verdict meute v1) : 8 bots a main humaine, graine 6000740, regime max. Fenetre de course 8,6-12,4 s ou les trajectoires se separent (controle des traversees de ch1 : propre) : m1, m4, m5 en vol, les autres sur la route. Traînees courtes (defauts v2), effets du jeu rendus, travelling sur la voiture de tete.",
+ "note": "Essai v2 (verdict meute v1) : 8 bots a main humaine, graine 6000740, regime max. Fenetre de course 9,2-12,4 s ou les trajectoires se separent (controle des traversees de ch1 : propre) : m1, m4, m5 en vol, les autres sur la route. Traînees courtes (defauts v2), effets du jeu rendus, travelling sur la voiture de tete.",
  "ips": 60,
  "duree": 10,
  "sortie": {
@@ -79,7 +79,7 @@
  "temps": [
   {
    "a": 0,
-   "course": 8.6
+   "course": 9.2
   },
   {
    "a": 3,

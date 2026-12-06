@@ -92,6 +92,20 @@ function encodage(){const d={preset:'slow',crf:14,g:60};
     if(v.crf_master!=null)d.crf=+v.crf_master;else if(v.crf!=null)d.crf=+v.crf;if(v.preset)d.preset=String(v.preset).replace(/[^a-z]/g,'');if(v.gop)d.g=+v.gop;}}
   return d;}
 const VERDICTS={};let film=null,filmInfo=null;
+/* LA POSE LONGUE : une trajectoire du casting (format cashcar-jeurec-1, .json ou .json.gz, chemin RELATIF a $VIDEO_LABO, lue seulement) ;
+   rend la route 0 seule : [t, x, y, z] a plat, l'empreinte de la route 0 (sha1 de ses points), la graine, le regime, la version du jeu */
+function trajectoire(rel){
+  const VL=process.env.VIDEO_LABO;if(!VL||!rel)return {erreur:'VIDEO_LABO ou chemin manquant'};
+  const f=path.resolve(VL,String(rel));if(!f.startsWith(path.resolve(VL)+path.sep)||!/\.json(\.gz)?$/.test(f))return {erreur:'chemin refuse : '+rel};
+  if(!fs.existsSync(f))return {erreur:'introuvable : '+rel};
+  let d=null;try{let b=fs.readFileSync(f);if(/\.gz$/.test(f))b=require('zlib').gunzipSync(b);d=JSON.parse(b.toString('utf8'));}catch(e){return {erreur:'illisible : '+rel};}
+  if(!d||d.format!=='cashcar-jeurec-1'||!Array.isArray(d.ech)||!d.routes||!d.routes[0])return {erreur:'pas une trajectoire cashcar-jeurec-1 : '+rel};
+  const c=d.cols||[],it=c.indexOf('t'),ir=c.indexOf('r'),ix=c.indexOf('x'),iy=c.indexOf('y'),iz=c.indexOf('z');
+  const pts=[];for(const e of d.ech)if(e[ir]===0)pts.push(e[it],e[ix],e[iy],e[iz]);
+  const b=d.bot||{};
+  return {fichier:rel,graine:b.graine,regime:b.regime||'max',jeu:b.jeu,jeu_sha:b.jeu_sha,route0:require('crypto').createHash('sha1').update(JSON.stringify(d.routes[0].P)).digest('hex').slice(0,12),
+    carte:d.routes[0].carte||d.routes[0].id,pts:pts,fin:d.fin||null};
+}
 const HOTES=new Set(['localhost','127.0.0.1']);
 const srv=http.createServer(async function(req,res){
   try{
@@ -112,8 +126,9 @@ const srv=http.createServer(async function(req,res){
       fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
       res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify(b));}
     /* le controle du PLAN entier (les caisses qui se traversent, le regime de chaque voiture) : range sous « _plan » dans controle.json */
+    if(p==='/__trajectoire'){const j=trajectoire(u.searchParams.get('f'));res.writeHead(j.erreur?404:200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify(j));}
     if(p==='/__plan-controle'&&req.method==='POST'){let R0=null;try{R0=JSON.parse((await corps(req)).toString('utf8'));}catch(e){}
-      VERDICTS._plan=R0||{erreur:'illisible'};fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
+      VERDICTS._plan=Object.assign(VERDICTS._plan||{},R0||{erreur:'illisible'});fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
       if(R0&&R0.traversees&&R0.traversees.echec)dire('TRAVERSEE : des caisses se traversent ; plan signale en echec (controle.json, _plan.traversees)');
       res.writeHead(200,{'Content-Type':MIME['.json']});return res.end('{}');}
     /* LE FILM : ffmpeg, au fil de l'eau. La page envoie les images FINIES (1920 x 1080, RGBA, de haut en bas, deja melangees et etalonnees) ;
