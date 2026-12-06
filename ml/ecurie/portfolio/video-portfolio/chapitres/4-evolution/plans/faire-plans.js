@@ -83,10 +83,12 @@ function plans(q){
     voitures:cinq.map(k=>({rejeu:rd(k),teinte:{couleur:GEN[+k.slice(1)],force:0.45},trainee:GEN[+k.slice(1)]})),
     hote:rd('g215'),
     temps:{table:tD},
-    plans:[{de:0,a:5,camera:'poursuite',cible:'barycentre',recul:[58,48],hauteur:[16,12],vise:35,fov:50},
+    /* (camera seule, 11 h 10) derriere le barycentre, la camera passait devant la 51 et la 215 (en queue) : poursuite de la DERNIERE (la 51),
+       la 215 a cote (55-100 px), les trois de tete 80-130 m devant (15-25 px, avec leurs trainees) : aucun cadrage ne les grossit plus */
+    plans:[{de:0,a:5,camera:'poursuite',cible:rd('g51'),recul:16,hauteur:6,vise:60,fov:50},
       /* brouillon 1 : la montee ne prend que hauteur [h0, h1] et devant en nombre (des cles donnaient NaN : ecran noir). D2 monte, puis E
          un drone haut qui redescend lentement sur le groupe (« fais-la vivre ») */
-      {de:5,a:7.5,camera:'montee',cible:'barycentre',hauteur:[14,260],recul:40,devant:180,fov:[52,62]},
+      {de:5,a:7.5,camera:'montee',cible:rd('g51'),hauteur:[6,260],recul:16,devant:180,fov:[50,62]},
       {de:7.5,a:20,camera:'drone',cible:'barycentre',hauteur:[260,90],recul:[-80,-35],vise:40,fov:[62,58]}],
     trainee:{duree:0.8,largeur:0.12,eclat:1.8},
     poseLongue:{note:"a faire par le studio : les trainees de 117 courses (une par pilote de tete distinct, generations 1 a 215), visibles a partir de t(g) = 7.5 + 7.5 * ((g-1)/214)^(1/2.2) s du film, couleur par generation ; liste : schemas/donnees-anim.js suite[g][4..5]"}});

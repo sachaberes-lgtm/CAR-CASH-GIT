@@ -1266,31 +1266,25 @@
    "de": 0,
    "a": 5,
    "camera": "poursuite",
-   "cible": "barycentre",
-   "recul": [
-    58,
-    48
-   ],
-   "hauteur": [
-    16,
-    12
-   ],
-   "vise": 35,
+   "cible": "meneur-g51-g6000333",
+   "recul": 16,
+   "hauteur": 6,
+   "vise": 60,
    "fov": 50
   },
   {
    "de": 5,
    "a": 7.5,
    "camera": "montee",
-   "cible": "barycentre",
+   "cible": "meneur-g51-g6000333",
    "hauteur": [
-    14,
+    6,
     260
    ],
-   "recul": 40,
+   "recul": 16,
    "devant": 180,
    "fov": [
-    52,
+    50,
     62
    ]
   },
