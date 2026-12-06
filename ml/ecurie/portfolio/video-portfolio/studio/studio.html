@@ -150,7 +150,12 @@ function signature(L){return L.length+':'+L.map(o=>o.type[0]+(o.children.length)
 function ecrisNoeud(A,o,k){A[k]=o.position.x;A[k+1]=o.position.y;A[k+2]=o.position.z;A[k+3]=o.quaternion.x;A[k+4]=o.quaternion.y;A[k+5]=o.quaternion.z;A[k+6]=o.quaternion.w;
   A[k+7]=o.scale.x;A[k+8]=o.scale.y;A[k+9]=o.scale.z;A[k+10]=o.visible?1:0;}
 const MODES={drive:1,fall:2,boom:3};
-async function passe1(v,F0,F1,i,n){
+async function passe1(v,F0h,F1h,i,n){
+  /* L'AVANCE D'UNE VOITURE (6/12, ch6 : « la course de fantomes » du casting) : "avance": 7.62 (s, >= 0) = au temps T de l'hote, cette voiture est
+     a T + 7,62 s de SA course. Elle est relevee a ses propres images (F0h+D .. F1h+D+1, D = partie entiere de avance x 60), puis tout son releve
+     (poses, etat, routes, fin) est range aux images de l'HOTE ; le reste (moins d'une image) passe dans poseA. Cameras, traversees, sons et
+     images.json lisent donc la voiture a sa place, sans rien d'autre. */
+  const AV=Math.max(0,+(v.avance||0)),D=Math.floor(AV*60+1e-9),FR=AV*60-D,F0=F0h+D,F1=F1h+D+(FR>0?1:0);
   dit('controle','voiture '+(i+1)+'/'+n+' : '+v.rejeu+' — chargement du jeu');
   const G=await chargerJeu(v.rejeu,{w:640,h:360});G.dessin=false;
   const J=G.J,cg=J.ev('carGroup');
@@ -186,12 +191,16 @@ async function passe1(v,F0,F1,i,n){
     car:(function(){try{return J.ev('JSON.stringify({level:level,name:CARS[level]&&CARS[level].name,accent:CARS[level]&&CARS[level].accent,color:CARS[level]&&CARS[level].color,l:CARS[level]&&CARS[level].l,w:CARS[level]&&CARS[level].w,h:CARS[level]&&CARS[level].h})');}catch(e){return '{}';}})(),
     regime:G.R.jeu.regime==='allege'?'allege':'max',ecritures:G.R.ecritures?((G.R.ecritures.apresImage||[]).length+' ecritures'+(G.R.ecritures.carteTenue?', carte tenue '+G.R.ecritures.carteTenue:'')):null};
   G.cadre.remove();
+  if(D||FR){const dec=a=>{const b=new a.constructor(a.length);b.fill(a instanceof Float64Array||a instanceof Float32Array?0:0);for(let h=0;h+D<a.length;h++)b[h]=a[h+D];return b;};
+    rec.etat={mode:dec(etat.mode),nitro:dec(etat.nitro),argent:dec(etat.argent),kmh:dec(etat.kmh)};rec.routes=routes.map(x=>[x[0]-D,x[1]]);
+    rec.F0=F0h;rec.F1=F1h+(FR>0?1:0);rec.fin=fin-D;rec.avance=AV;rec.frac=FR;
+    journal(v.rejeu+' : avance de '+AV+' s (releve de '+(F0/60).toFixed(2)+' a '+(F1/60).toFixed(2)+' s de sa course, range aux images de l\'hote)');}
   return rec;
 }
 
 /* ===== LA POSE D'UNE VOITURE a un temps de course tc (s) : interpolee entre deux images ===== */
 function poseA(rec,tc){
-  const x=tc*60,i=Math.floor(x),t=x-i,nN=rec.nN;
+  const x=tc*60+(rec.frac||0),i=Math.floor(x),t=x-i,nN=rec.nN;
   const cl=f=>Math.max(rec.F0,Math.min(Math.min(rec.F1,rec.fin-1),f));
   const a=(cl(i)-rec.F0)*nN*NV,b=(cl(i+1)-rec.F0)*nN*NV,P=rec.P;
   const p0=[P[a],P[a+1],P[a+2]],p1=[P[b],P[b+1],P[b+2]];
@@ -316,7 +325,7 @@ for(int k=-r;k<=r;k++){float g=exp(-float(k*k)/(2.*sigma*sigma));ivec2 c=clamp(q
 vec3 versAff(vec3 c){c=max(c,0.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));}
 `+EC.GLSL+`
 float trame(ivec2 p,int k){uint h=uint(p.x)*1664525u^uint(p.y)*1013904223u^uint(k)*2654435761u;h^=h>>16;h*=0x7feb352du;h^=h>>15;h*=0x846ca68bu;h^=h>>16;return float(h&0xffffu)/65535.;}
-void main(){vec2 uv=vec2(v.x,1.-v.y);vec3 l=texture(s,uv).rgb+force*texture(lu,uv).rgb;vec3 c=etalonner(versAff(l));ivec2 p=ivec2(gl_FragCoord.xy);
+void main(){vec2 uv=vec2(v.x,1.-v.y);vec3 l=texture(s,uv).rgb+force*texture(lu,uv).rgb;vec3 c=etalonner(clamp(versAff(l),0.,1.)); /* (6/12, ch3 : taches noires) etalonner() attend [0,1] : au-dessus, sa courbe en S prend la puissance d'un negatif (NaN, noir) ; la lueur pousse les jets au-dessus de 1 */ivec2 p=ivec2(gl_FragCoord.xy);
 c+=vec3(trame(p,1)+trame(p,8)-1.,trame(p,2)+trame(p,9)-1.,trame(p,3)+trame(p,10)-1.)*0.5/255.;o=vec4(clamp(c,0.,1.),1.);}`)};}
   const passeC=(p,dest,w,h,tex,U)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dest);gl.viewport(0,0,w,h);gl.useProgram(p);tex.forEach(([nom,t],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(gl.getUniformLocation(p,nom),i);});
     for(const k in U){const L=gl.getUniformLocation(p,k),x=U[k];if(Array.isArray(x))gl.uniform2i(L,x[0],x[1]);else gl.uniform1f(L,x);}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);};
@@ -737,7 +746,7 @@ async function passe2(plan,RECS,CAM){
   let routeOk=true;for(const f in routeLive){if(routeA(RH9,+f)!==routeLive[f])routeOk=false;}
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
-  await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie',voitures:RECS.map(r=>r.rejeu),images:journalImages})});
+  await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
   await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h, distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
   return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};
 }
@@ -772,8 +781,11 @@ async function sonde(plan){
     const EC=ETALONNAGE.fabrique(RG.etalonnage);let mx=0,somme=0,n=0;
     for(let j=0;j<M;j++)for(let i=0;i<N;i++){const px=i*8+4,py=j*8+4,k=(py*W+px)*4,ref=EC.etalonner(...col[j*N+i].map(v=>v/255));
       for(let c=0;c<3;c++){const d=Math.abs(b[k+c]-ref[c]*255);mx=Math.max(mx,d);somme+=d;n++;}}
-    const avecLueur=accumulateur(W,H,{},RG);avecLueur.vider();avecLueur.ajoute(cv,1);avecLueur.lire(0);
-    const t=JSON.stringify({ecartMax_sur255:+mx.toFixed(3),ecartMoyen_sur255:+(somme/n).toFixed(3),paves:N*M,source:RG.source});
+    /* avec la lueur : aucun pixel noir la ou l'entree est claire (les taches noires de ch3, 6/12 : NaN au-dessus de 1) ; une moitie de paves blancs pour pousser la lueur */
+    for(let j=0;j<M;j+=2)for(let i=0;i<N;i++){g2.fillStyle='#fff';g2.fillRect(i*16,j*16,16,16);}
+    const avecLueur=accumulateur(W,H,{},RG);avecLueur.vider();avecLueur.ajoute(cv,1);const b2=avecLueur.lire(0);let noirs=0;
+    for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=((j*8+4)*W+i*8+4)*4,c=col[j*N+i],cl=j%2===0||(c[0]+c[1]+c[2])>150;if(cl&&b2[k]+b2[k+1]+b2[k+2]<3)noirs++;}
+    const t=JSON.stringify({ecartMax_sur255:+mx.toFixed(3),ecartMoyen_sur255:+(somme/n).toFixed(3),paves:N*M,noirsAvecLueur:noirs,source:RG.source});
     journal('essai de l\'etalonnage commun : '+t);dit('fini','essai etalonnage : '+t);E.fini=true;return;}
   if(Q.get('diag')){const [d0,d1]=Q.get('diag').split(',').map(Number);const G=await chargerJeu(plan.hote||plan.voitures[0].rejeu,{w:960,h:540,attente:3000});G.dessin=false;const J=G.J;
     if(!Q.get('sansTextures'))await attendsTextures(J,120000);
@@ -817,6 +829,7 @@ async function sonde(plan){
   }
   /* LA ROUTE COMMUNE : pour chaque voiture, sur la fenetre, les images ou elle est sur la route de l'hote */
   const hote=plan.hote||plan.voitures[0].rejeu,RH9=RECS.find(r=>r.rejeu===hote);
+  if(RH9&&RH9.avance){dit('erreur','l\'hote '+hote+' a une avance ('+RH9.avance+' s) : c\'est son monde qui est filme, son temps est celui du plan. Mettez l\'avance aux autres voitures.');return;}
   const commun=RECS.map(r=>{let n=0,m=0;for(let f=F0;f<=Math.min(F1,r.fin-1);f++){m++;if(routeA(r,f)===routeA(RH9,f))n++;}return r.rejeu+' '+n+'/'+m;});
   journal('route commune avec l\'hote sur la fenetre (images) : '+commun.join(' · '));
   if(Q.get('controleSeul')){dit('fini','controle : '+RECS.length+' voitures exactes · route commune : '+commun.join(' · '));E.fini=true;return;}
