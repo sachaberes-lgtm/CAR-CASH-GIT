@@ -8,10 +8,10 @@
    "pourquoi": "MER DE NUAGES soir (route 2) : tailwhip + salto, 76 m de haut, raccourci de 1 067 m, figure payee ; le titre se pose sur la premiere seconde, avant le decollage"
   },
   "A2": {
-   "rejeu": "main-g6001184",
+   "rejeu": "a2-g6001184",
    "moment": 97.17,
    "momentDansLePlan": 0.9,
-   "pourquoi": "CRYPTO CITY orage (route 1) : decollage a 65 m sous la pluie, raccourci de 1 175 m"
+   "pourquoi": "CRYPTO CITY orage (route 1) : decollage a 65 m sous la pluie, raccourci de 1 175 m ; rejeu a2-g6001184 = main-g6001184 arretee a 101 s (le controle du navigateur s'ecartait a 102,5 s, apres le plan ; studio prevenu)"
   },
   "A3": {
    "rejeu": "main-g6000481",
