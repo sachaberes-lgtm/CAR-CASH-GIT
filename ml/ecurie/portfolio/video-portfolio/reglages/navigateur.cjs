@@ -65,7 +65,15 @@ exports.prendreVerrou = function (qui) {
   execFileSync('bash', [VERROU, 'prendre', qui], { stdio: 'inherit' });
   return qui;
 };
-exports.rendreVerrou = function (pris) { if (pris) { try { execFileSync('bash', [VERROU, 'rendre'], { stdio: 'inherit' }); } catch (e) {} } };
+/* (6/12, ~7 h 30) rend SA place : « rendre-qui » avec le texte donné à prendre (unique : il porte le pid) ; l'ancien « rendre » libérait la
+   place la plus ANCIENNE, parfois celle d'un autre (une place morte était restée au nom de charte-son). Filet : le dossier, s'il est encore à nous. */
+exports.rendreVerrou = function (pris) {
+  if (!pris) return;
+  try { execFileSync('bash', [VERROU, 'rendre-qui', pris], { stdio: 'inherit' }); } catch (e) {}
+  for (const L of ['/private/tmp/cashcar-banc.lock', '/private/tmp/cashcar-banc.lock.2']) {
+    try { const q = fs.readFileSync(path.join(L, 'qui'), 'utf8'); if (q.startsWith(process.pid + ' ') && q.includes(pris)) fs.rmSync(L, { recursive: true, force: true }); } catch (e) {}
+  }
+};
 /* rafraîchit l'heure de SA place (un rendu long, toutes les 10 min : SUIVI § 4) ; `pris` = ce que prendreVerrou a rendu */
 exports.rafraichirVerrou = function (pris) {
   if (!pris) return;
