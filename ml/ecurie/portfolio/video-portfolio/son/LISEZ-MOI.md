@@ -149,11 +149,54 @@ node reglages/lancer-page.cjs son "conduite.html?scenario=essai-nitro&nom=essai"
 1. Il recolle chaque piste à l'échantillon près.
 2. Il creuse la musique sous la voix, s'il existe une piste `-voix.wav` (la vidéo n'en a pas pour l'instant), ou aux images données.
 3. Il mesure la sonie du complet (EBU R128) et calcule un seul gain pour −14 LUFS, appliqué aux trois versions : complet, sans musique, musique seule.
-4. Un limiteur de crête vraie vise −2 dBTP. L'AAC 320 k fait remonter la crête (un master à −1,2 est sorti à +0,5 dans un MP4) : la règle, −1 dBTP
-   au plus, se mesure sur le MP4 ENCODÉ. `reglages/verifier.cjs` la contrôle, et l'assembleur l'écrit pour le film fini.
+4. Les crêtes passent d'abord par un ÉCRÊTEUR DOUX (sur-échantillonné ×8, plafond −1 dBTP, genou à 60 % ; `--ecreteur N`,
+   `--sans-ecreteur`), qui ne rabote que l'attaque des explosions, puis par un limiteur de crête vraie qui vise −2 dBTP. L'AAC 320 k fait remonter
+   la crête (un master à −1,2 est sorti à +0,5 dans un MP4) : la règle, −1 dBTP au plus, se mesure sur le MP4 ENCODÉ. `reglages/verifier.cjs`
+   la contrôle, et l'assembleur l'écrit pour le film fini.
+   Le gain est ensuite REPRIS (3 fois au plus), pour que la sonie finale tombe à ±0,15 LU de −14. Avant ce correctif, le complet sortait à
+   −14,7 dès que le limiteur mordait.
 
 5. Il remesure, sur le complet fini, chaque silence avant impact des chapitres (`<base>-impacts.json`, décalé à sa place dans la vidéo) et
    signale ⚠ toute tranche au-dessus de −35 LUFS (dans `<sortie>-mesures.json`, « silences »).
 
+6. Il mesure LA RÈGLE DES EXPLOSIONS (ci-dessous) à chaque impact déclaré et aux cinq plus fortes pertes du film, et signale ⚠ au-delà de
+   3 dB (dans `<sortie>-mesures.json`, « explosions »).
+
 Essayé sur deux mixages d'essai : −14,1 LUFS, −1,2 dBTP, confirmé par une mesure séparée. L'AAC 320 k est encodé une seule fois, par
 `reglages/assembler.cjs --son <sortie>-complet.wav`.
+
+### Les explosions : −14 LUFS sans les écraser (règle du 6/12, demande de la chef)
+
+**La règle.** Le traitement des crêtes du master (écrêteur, puis limiteur) n'ôte pas plus de **3 dB** à une explosion. On le mesure en sonie
+sur **50 ms** (l'attaque) et sur **400 ms** (le corps), en comparant le mix traité au même mix au même gain, sans traitement des crêtes.
+`masteriser.cjs` fait cette mesure et l'écrit. **Un chapitre ne se masterise pas plus bas que −14 LUFS pour sauver une explosion** : à
+−17, son essai sonne 3 dB plus bas que le film où il ira.
+
+**Pourquoi.** Avec un master à −2 dBTP, la crête vraie d'un son ne peut pas dépasser la sonie intégrée de plus de 12 dB sans traitement.
+Avec 3 dB de traitement permis, cela fait environ 15 dB. L'essai v4 de ch5, avant le gain, est à −17,9 LUFS pour une crête de +1,0 dBTP : 18,9 dB
+d'écart. Les essais sur ses pistes séparées, à −14 LUFS et −2,2 dBTP (pertes sur 50 ms / 400 ms) :
+
+| chaîne | explosion | autre crête (image 153) |
+|---|---|---|
+| limiteur seul (relâchement 60 ms), l'ancienne chaîne | 7,6 / 3,8 dB | 4,0 / 7,6 dB |
+| limiteur, relâchement 5 ms | 3,9 / 2,2 dB (fenêtre fixe) | — |
+| **écrêteur doux −1 dBTP + limiteur (la chaîne adoptée)** | **3,7 / 1,7 dB** | 2,3 / 3,7 dB |
+| écrêteur à −2 dBTP + limiteur (`--ecreteur -2`) | 3,4 / 1,3 dB | 1,9 / 3,4 dB |
+| conduite −3 dB, ou conduite comprimée (3:1), puis la chaîne adoptée | 4,0 / 1,9 dB (pire) | 2,5 / 4,0 dB (pire) |
+
+Le limiteur seul rabaisse tout le corps de l'explosion pendant son relâchement. L'écrêteur ne coupe que l'attaque, quelques millisecondes :
+sur 10 s, il touche 0,13 s, et sa distorsion reste 19,6 dB sous l'explosion (un bruit large qu'elle masque) et à −35 dB ailleurs. Avec lui,
+l'explosion sort **1,7 dB plus forte** sur 400 ms.
+
+**Ce qui ne marche pas : baisser le lit.** Baisser la musique ou les sons continus fait baisser la sonie du mix, donc le gain final MONTE et les
+crêtes avec : l'explosion est plus écrasée (mesuré ci-dessus). Un compresseur à attaque rapide sur les sons n'abaisse presque pas la crête :
+l'attaque d'une explosion dure moins que son attaque.
+
+**Ce qu'un chapitre fait si une ⚠ reste**, d'après la colonne qui dépasse :
+- **sur 400 ms, ailleurs qu'à l'explosion** (ch5 v4, image 153) : un son ponctuel presque aussi fort que l'explosion (−9,0 contre −8,1 LUFS sur
+  400 ms) fait mordre le limiteur longtemps. On baisse CE son (son `db` dans la partition), ni le lit ni l'explosion.
+- **sur 50 ms, à l'explosion** : son attaque est trop pointue par rapport au reste. Il faut alors un lit un peu plus dense autour d'elle
+  (musique ou conduite +2 à +3 dB sur la galère : la sonie monte, le gain baisse), ou accepter l'écart. Dans les deux cas, on le dit dans la
+  soumission avec les chiffres de `-mesures.json`.
+- La mesure qui fait foi est celle du **film entier** : la sonie intégrée y est celle des 5 minutes, et un essai de 10 s presque fait
+  d'explosions est le cas le plus dur.
