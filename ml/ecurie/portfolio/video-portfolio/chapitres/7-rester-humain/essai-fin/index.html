@@ -19,7 +19,7 @@ canvas{display:block;width:960px;height:540px}
      - la POSE LONGUE : les vraies trajectoires de la route 0 (une traînée = une course jouée, aucune inventée ; outils/trajectoires-route0.cjs),
        projetées par la caméra exacte du studio (camera.json) ; une tête de lumière marque où chaque course est au même temps de course ;
      - la LUMIÈRE QUI MONTE : des têtes des courses vers les blocs du logo ;
-     - le LOGO CASH CAR en pixel or (graphismes/logo-final.js), allumé bloc par bloc, et la signature (40 px, tenue jusqu'à la fin).
+     - le LOGO CASH CAR en pixel or (graphismes/logo-final.js), allumé bloc par bloc, et la signature (42 px, tenue jusqu'à la fin).
    Les temps sont ceux du chapitre (DECOUPAGE.md) : ACCORD = 2 570 (le logo), SIGN = 2 692 (la signature), pose longue 2 237 → 2 481.
    Paramètres : ?film=<chemin sous /labo/>&dossier=<dossier du tournage sous /labo/>&de=<image du chapitre de la 1re image>&nom=<sortie.mp4>
    [&n=<images>] [&rien=1 : le film seul, sans habillage, pour comparer] */
@@ -43,7 +43,16 @@ try{
   const N=+(q.get('n')||cam.cam.length-1);
   /* les courses : points en mètres du monde (0,1 s par point, à partir de t0 de la course) */
   const COUL=['242,74,160','94,230,255','176,123,255','255,194,58','255,111,216','120,255,214'];
-  const C=TR.liste.map((c,k)=>({id:c.id,t0:c.t0,p:Float32Array.from(c.p),n:c.p.length/3,coul:COUL[k%COUL.length]}));
+  /* régime max seulement (règle commune, verdict essai v1) ; un saut de plus de 25 m en 0,1 s coupe le tracé */
+  const C=TR.liste.filter(c=>c.regime==='max').map((c,k)=>{const p=Float32Array.from(c.p),n=p.length/3,saut=new Uint8Array(n);
+    for(let i=1;i<n;i++)if(Math.hypot(p[i*3]-p[i*3-3],p[i*3+1]-p[i*3-2],p[i*3+2]-p[i*3-1])>25)saut[i]=1;
+    return {id:c.id,t0:c.t0,p,n,saut,coul:COUL[k%COUL.length]};});
+  /* LE TEMPS DES TÊTES (verdict essai v1 : « une traînée ne va jamais plus loin que sa tête ») : au départ les têtes sont au temps de course
+     des voitures (× 1) ; à partir de 1,5 s elles accélèrent en douceur jusqu'à × 6 à l'ACCORD (4,5 s), puis restent à × 6 : 29 comètes qui
+     parcourent la route et la couvrent pendant la montée. Chaque traînée va du départ de sa course jusqu'à sa tête, jamais plus loin. */
+  const VITE=s=>1+5*lisse(lin(s,1.5,(ACCORD-DE)/60));
+  const TH=new Float64Array(ims.images.length);TH[0]=ims.images[0].course;
+  for(let k=1;k<TH.length;k++)TH[k]=TH[k-1]+(ims.images[k].course-ims.images[k-1].course)*VITE(k/60);
 
   /* ---- la caméra exacte du studio (vérifiée : < 1 px contre images.json) ---- */
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
@@ -57,7 +66,8 @@ try{
   const m=CH7.logo.masque('CASH CAR');const L=[];
   for(let j=0;j<m.H;j++)for(let i=0;i<m.W;i++)if(m.plein[j*m.W+i])L.push([i,j]);
   const ordre=L.map((b,n)=>[alea(n*3.7+1)*0.6+(1-b[1]/m.H)*0.1+Math.abs(b[0]-m.W/2)/m.W*0.3,b]).sort((a,b)=>a[0]-b[0]);
-  const NB=ordre.length,BL=ordre.map((x,n)=>({i:x[1][0],j:x[1][1],ta:LOGO.t0+20+Math.round((LOGO.tFin-6-LOGO.t0-20)*n/(NB-1)),src:n%C.length,dev:alea(n+3)-0.5}));
+  /* les blocs se posent de gauche à droite (verdict essai v1 : jamais un faux mot pendant qu'ils arrivent), à quelques images près */
+  const NB=ordre.length,BL=ordre.map((x,n)=>({i:x[1][0],j:x[1][1],ta:LOGO.t0+20+Math.round((LOGO.tFin-10-LOGO.t0-20)*x[1][0]/(m.W-1)+alea(n*1.3)*4),src:n%C.length,dev:alea(n+3)-0.5}));
   const IDX={};BL.forEach(b=>{IDX[b.i+','+b.j]=b;});
   const lw=m.W*LOGO.bloc,lh=m.H*LOGO.bloc,ox=Math.round(LOGO.cx-lw/2),oy=Math.round(LOGO.cy-lh/2);
 
@@ -70,41 +80,47 @@ try{
     g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
     if(q.get('rien'))return;
     const K=camera(k),tc=ims.images[k].course;
-    /* la pose longue */
+    /* la pose longue : chaque course, de son départ jusqu'à sa tête (TH[k]), jamais plus loin ; la queue de la comète plus vive */
     const lp=lisse(lin(fc,2237,2481))*(fc>=NOIR?1-lin(fc,NOIR,2970):1);
     if(lp>0){
       g.save();g.globalCompositeOperation='lighter';g.lineJoin='round';g.lineCap='round';
+      const xs=C.map(c=>(TH[k]-c.t0)/0.1);
+      const trace=(c,i0,i1,xh)=>{g.beginPath();let on=false;
+        for(let i=Math.max(0,i0);i<=i1;i++){if(c.saut[i])on=false;const p=K.proj(c.p[i*3],c.p[i*3+1],c.p[i*3+2]);
+          if(!p||p[0]<-4000||p[0]>W+4000||p[1]<-4000||p[1]>H+4000){on=false;continue;}
+          if(on)g.lineTo(p[0],p[1]);else{g.moveTo(p[0],p[1]);on=true;}}
+        if(on&&xh<c.n-1){const t=tete(c,TH[k]);const p=t&&K.proj(t[0],t[1],t[2]);if(p)g.lineTo(p[0],p[1]);}
+        g.stroke();};
       for(const passe of [[7,0.07],[2.2,0.42]]){g.lineWidth=passe[0];
-        for(const c of C){g.strokeStyle='rgba('+c.coul+','+(passe[1]*lp)+')';g.beginPath();let on=false;
-          for(let i=0;i<c.n;i++){const p=K.proj(c.p[i*3],c.p[i*3+1],c.p[i*3+2]);
-            /* un saut de plus de 25 m en 0,1 s (retour sur la route après une chute) : le tracé est coupé, pas de trait inventé */
-            if(i>0&&Math.hypot(c.p[i*3]-c.p[i*3-3],c.p[i*3+1]-c.p[i*3-2],c.p[i*3+2]-c.p[i*3-1])>25)on=false;
-            if(!p||p[0]<-4000||p[0]>W+4000||p[1]<-4000||p[1]>H+4000){on=false;continue;}
-            if(on)g.lineTo(p[0],p[1]);else{g.moveTo(p[0],p[1]);on=true;}}
-          g.stroke();}}
-      /* les têtes : où est chaque course au même temps de course */
-      for(const c of C){const t=tete(c,tc);if(!t)continue;const p=K.proj(t[0],t[1],t[2]);if(!p)continue;
-        const rr=Math.max(5,Math.min(26,3200/p[2]));const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);
-        gr.addColorStop(0,'rgba(255,255,255,'+(0.9*lp)+')');gr.addColorStop(0.35,'rgba('+c.coul+','+(0.6*lp)+')');gr.addColorStop(1,'rgba('+c.coul+',0)');
+        C.forEach((c,n)=>{const x=xs[n];if(x<0)return;g.strokeStyle='rgba('+c.coul+','+(passe[1]*lp)+')';trace(c,0,Math.min(c.n-1,Math.floor(x)),x);});}
+      /* la queue de la comète : les 2 dernières secondes de course, plus large et plus vive vers la tête */
+      C.forEach((c,n)=>{const x=xs[n];if(x<0||x>c.n-1)return;const i1=Math.floor(x);
+        for(let q=0;q<4;q++){const a0=i1-20+q*5;g.lineWidth=2.5+q*1.2;g.strokeStyle='rgba('+c.coul+','+((0.12+q*0.12)*lp)+')';trace(c,a0,i1,q===3?x:c.n);}});
+      /* les têtes */
+      for(const c of C){const t=tete(c,TH[k]);if(!t)continue;const p=K.proj(t[0],t[1],t[2]);if(!p)continue;
+        const rr=Math.max(5,Math.min(22,3200/p[2]));const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);
+        gr.addColorStop(0,'rgba(255,255,255,'+(0.85*lp)+')');gr.addColorStop(0.35,'rgba('+c.coul+','+(0.55*lp)+')');gr.addColorStop(1,'rgba('+c.coul+',0)');
         g.fillStyle=gr;g.fillRect(p[0]-rr,p[1]-rr,rr*2,rr*2);}
       g.restore();
     }
     /* un voile sombre et doux sous le logo et la signature : le faisceau des traînées passe derrière sans gêner la lecture */
     const voile=lisse(lin(fc,LOGO.t0,ACCORD))*(fc>=NOIR?1-lin(fc,2966,2994):1);
     if(voile>0){g.save();g.translate(LOGO.cx,LOGO.cy+40);g.scale(1,0.3);
-      const gv=g.createRadialGradient(0,0,0,0,0,780);gv.addColorStop(0,'rgba(4,2,20,'+(0.62*voile)+')');gv.addColorStop(0.6,'rgba(4,2,20,'+(0.4*voile)+')');gv.addColorStop(1,'rgba(4,2,20,0)');
+      const gv=g.createRadialGradient(0,0,0,0,0,780);gv.addColorStop(0,'rgba(4,2,20,'+(0.26*voile)+')');gv.addColorStop(0.6,'rgba(4,2,20,'+(0.16*voile)+')');gv.addColorStop(1,'rgba(4,2,20,0)');
       g.fillStyle=gv;g.fillRect(-780,-780,1560,1560);g.restore();}
-    /* la lumière monte des têtes vers les blocs du logo */
+    /* la lumière monte des têtes vers les blocs du logo : des comètes à traîne douce, de la couleur de leur course puis dorées */
     if(fc>=LOGO.t0-56&&fc<LOGO.tFin+4){
-      g.save();g.globalCompositeOperation='lighter';
+      g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
       for(const b of BL){const ts=b.ta-56;if(fc<ts||fc>b.ta+2)continue;
-        const c=C[b.src];const t0=tete(c,ims.images[Math.max(0,Math.min(cam.cam.length-1,k-(fc-ts)))].course)||[c.p[0],c.p[1],c.p[2]];
+        const c=C[b.src];const kd=Math.max(0,Math.min(TH.length-1,k-(fc-ts)));const t0=tete(c,TH[kd])||[c.p[(c.n-1)*3],c.p[(c.n-1)*3+1],c.p[(c.n-1)*3+2]];
         const s=K.proj(t0[0],t0[1],t0[2]);if(!s)continue;
         const dx=ox+b.i*LOGO.bloc+LOGO.bloc/2,dy=oy+b.j*LOGO.bloc+LOGO.bloc/2;
         const pt=u=>{const cx=s[0]+b.dev*500,cy=Math.min(s[1],dy)-200;const a=(1-u)*(1-u),bb=2*u*(1-u),cc=u*u;return [a*s[0]+bb*cx+cc*dx,a*s[1]+bb*cy+cc*dy];};
-        const u=entree(Math.min(1,(fc-ts)/56)),u0=Math.max(0,u-0.08),p=pt(u),p0=pt(u0);
-        g.strokeStyle='rgba(255,210,120,.55)';g.lineWidth=3;g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p[0],p[1]);g.stroke();
-        const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],14);gr.addColorStop(0,'rgba(255,245,210,.95)');gr.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=gr;g.fillRect(p[0]-14,p[1]-14,28,28);}
+        const u=entree(Math.min(1,(fc-ts)/56));const cc=c.coul.split(',').map(Number),mix=v=>cc.map((x,i)=>Math.round(x+([255,200,90][i]-x)*v)).join(',');
+        for(let j=0;j<10;j++){const ua=Math.max(0,u-j*0.025),ub=Math.max(0,u-(j+1)*0.025);if(ua<=0)break;const pa=pt(ua),pb=pt(ub),f=1-j/10;
+          g.strokeStyle='rgba('+mix(ua)+','+(0.5*f*f)+')';g.lineWidth=1+3*f;g.beginPath();g.moveTo(pb[0],pb[1]);g.lineTo(pa[0],pa[1]);g.stroke();}
+        const p=pt(u),gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],12);gr.addColorStop(0,'rgba(255,245,215,.9)');gr.addColorStop(0.4,'rgba('+mix(u)+',.45)');gr.addColorStop(1,'rgba('+mix(u)+',0)');
+        g.fillStyle=gr;g.fillRect(p[0]-12,p[1]-12,24,24);}
       g.restore();
     }
     /* le logo et la signature */
@@ -112,7 +128,7 @@ try{
       const op=fc>=NOIR?1-lin(fc,2966,2994):1;
       CH7.logo.dessiner(g,{cx:LOGO.cx,cy:LOGO.cy,bloc:LOGO.bloc,t:fc-LOGO.t0,tFin:LOGO.tFin-LOGO.t0,
         apparition:(i,j)=>{const b=IDX[i+','+j];return b?(fc-b.ta)/6:0;},
-        signature:'CASH CAR · [NOM DU COLLECTIF]',tSignature:fc-SIGN,opacite:op,tailleSignature:40});
+        signature:'CASH CAR · [NOM DU COLLECTIF]',tSignature:fc-SIGN,opacite:op,tailleSignature:42});
     }
   }
 
@@ -126,7 +142,7 @@ try{
     if(k%30===0)etat('image '+k+' / '+N+' ('+((performance.now()-t0)/1000).toFixed(0)+' s)');
   }
   const bilan=await enc.fermer();
-  window.__resultat={bilan,courses:C.length,doublons:TR.doublons.length,graine:TR.graine,route:TR.route,de:DE,images:N};
+  window.__resultat={bilan,courses:C.length,teteFin:TH[N-1],doublons:TR.doublons.length,graine:TR.graine,route:TR.route,de:DE,images:N};
   etat((bilan&&bilan.ok?'FINI ':'ECHEC ')+JSON.stringify({ok:bilan&&bilan.ok,images:N,courses:C.length}));
 }catch(e){window.__resultat={erreur:String(e&&e.stack||e)};etat('ECHEC '+(e&&e.message||e));}
 })();

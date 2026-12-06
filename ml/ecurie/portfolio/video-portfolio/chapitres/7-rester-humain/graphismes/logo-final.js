@@ -112,10 +112,12 @@ function dessiner(ctx,o){
     const y=Math.round(boite.bas+o.tailleSignature*2.2+(1-k)*10);
     if('letterSpacing' in ctx)ctx.letterSpacing=esp+'px';
     ctx.globalAlpha=k*o.opacite;
-    /* une bande sombre et douce derrière la signature : lisible sur les traînées (verdict de la session chef, 6/12) */
-    const lw=ctx.measureText(o.signature).width+o.signature.length*esp,bh=o.tailleSignature*2.4,by=y-o.tailleSignature*0.7;
-    const gb=ctx.createLinearGradient(0,by,0,by+bh);gb.addColorStop(0,'rgba(5,3,12,0)');gb.addColorStop(0.3,'rgba(5,3,12,.62)');gb.addColorStop(0.7,'rgba(5,3,12,.62)');gb.addColorStop(1,'rgba(5,3,12,0)');
-    ctx.fillStyle=gb;ctx.fillRect(o.cx-lw/2-o.tailleSignature*2,by,lw+o.tailleSignature*4,bh);
+    /* un halo sombre derrière la signature, fondu de tous les côtés (une ellipse en dégradé, pas de bord franc : verdict essai v1 de la
+       session chef). measureText compte déjà l'espacement quand letterSpacing existe. */
+    const lw=ctx.measureText(o.signature).width+('letterSpacing' in ctx?0:o.signature.length*esp),ry=o.tailleSignature*1.5,rx=lw/2+o.tailleSignature*3;
+    ctx.save();ctx.translate(o.cx,y+o.tailleSignature*0.5);ctx.scale(1,ry/rx);
+    const gb=ctx.createRadialGradient(0,0,0,0,0,rx);gb.addColorStop(0,'rgba(5,3,12,.5)');gb.addColorStop(0.62,'rgba(5,3,12,.38)');gb.addColorStop(1,'rgba(5,3,12,0)');
+    ctx.fillStyle=gb;ctx.fillRect(-rx,-rx,rx*2,rx*2);ctx.restore();
     ctx.shadowColor='rgba(255,170,60,.55)';ctx.shadowBlur=10;
     ctx.fillStyle='#fff3e0';ctx.fillText(o.signature,o.cx+Math.round(esp/2),y);
     ctx.restore();
