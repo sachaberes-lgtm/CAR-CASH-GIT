@@ -65,7 +65,14 @@ async function chargerJeu(nom,o){
   const SIM9=(R.jeu&&R.jeu.simulateur)||'avant-relief',REQ9=(N9.requetes&&N9.requetes[SIM9])||N9.requete;
   const cadre=document.createElement('iframe');cadre.style.width=(o.w||640)+'px';cadre.style.height=(o.h||360)+'px';
   $('scene').innerHTML='';$('scene').appendChild(cadre);
-  await new Promise(ok=>{cadre.onload=ok;cadre.src='/jeu/__projection.html'+REQ9+(REGIME==='allege'?'&allege=1&poste=3':'&poste=3')+(o.extra||'');});
+  /* ===== &lier=0 : CHAQUE OBJET DESSINE DES SA 1re IMAGE (6/12, ch3 « la carrosserie arrive ~30 images de jeu apres le debut du plan », ch2 « 29 images
+     presque noires au debut de A5c ») =====
+     En course, le jeu a un GARDE (LIERC, interface/vignette-moteur.js) : un objet dont le programme n'est pas encore lie n'est pas dessine, et 3 programmes
+     neufs au plus naissent par image du jeu. Les clones du studio (matieres copiees) et le rendu du film (sa camera, ses lumieres cachees, sa taille)
+     demandent des programmes neufs : ils sortaient ~30 images de jeu en retard (panneaux et roues absents, ou image presque noire). `?lier=0` = la
+     compilation d'avant, synchrone : tout est dessine des la 1re image du film. Le simulateur n'a rien a lier (lierPret toujours vrai) : la course n'en
+     depend pas. Controle : le garde doit etre eteint et aucun objet saute pendant le film (journal et controle.json, « garde »). */
+  await new Promise(ok=>{cadre.onload=ok;cadre.src='/jeu/__projection.html'+REQ9+(REGIME==='allege'?'&allege=1&poste=3':'&poste=3')+'&lier=0'+(o.extra||'');});
   const w=cadre.contentWindow,env=w.__ENV;
   if(!env||!w.__EV)throw new Error('le jeu ne s\'est pas charge (pas de porte de lecture)');
   /* (6/12) le stockage du simulateur (serveur.js, STOCKAGE_SIM) : sans lui, la sauvegarde d'une course passe a la page suivante */
@@ -775,6 +782,9 @@ async function passe2(plan,RECS,CAM){
     if(f%10===0){const el=(performance.now()-tDeb)/1000;dit('tournage',(f+1)+'/'+NI+' images · '+(el/(f+1)).toFixed(2)+' s par image · reste ~'+Math.round(el/(f+1)*(NI-f-1))+' s');await tic();}
   }
   await envoie(true);
+  {let gl9=null;try{gl9=J.ev('dbgLier()');}catch(e){}const sautes=gl9&&gl9.garde?(gl9.garde.sautes|0)+(gl9.garde.refus|0)+(gl9.garde.refusCompile|0):-1,on=!!(gl9&&gl9.garde&&gl9.garde.on);
+    journal((on||sautes!==0?'ATTENTION ':'')+'garde du jeu (objets non dessines tant que leur programme n\'est pas lie) : '+(on?'ALLUME':'eteint')+' · objets sautes '+sautes);
+    await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({garde:{allume:on,sautes:sautes,ok:!on&&sautes===0,aide:'(6/12) ok = chaque objet dessine des sa 1re image (sinon : carrosserie ou decor en retard au debut du plan)'}})});}
   if(DEC)journal('decor entre deux images : '+(nDecManque?nDecManque+' sous-images sans releve (decor a l\'image entiere)':'toutes les sous-images'));
   /* LE CONTROLE DE L'HOTE pendant le tournage : sa course doit etre, decision par decision, celle de la passe 1 (elle-meme controlee) */
   const S1=RH9.serie,S2=G.serie;let diff=-1;for(let i=0;i<S2.length;i++){if(JSON.stringify(S1[i])!==JSON.stringify(S2[i])){diff=i;break;}}
