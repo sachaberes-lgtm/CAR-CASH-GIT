@@ -203,27 +203,27 @@
     },
     {
      "de": 591,
-     "a": 760,
+     "a": 773,
      "quoi": "jeu",
-     "video": "ch5/essai/ch5-essai-10s-v4.mp4",
+     "video": "ch5/essai/ch5-essai-10s-v5.mp4",
      "depuis": 0,
-     "note": "essai v4 (galère 2) : l approche, accordée"
+     "note": "essai v5 (galère 2) : l approche, accordée (km/h de la colonne du studio, ACCORDÉS)"
     },
     {
-     "de": 760,
-     "a": 822,
+     "de": 773,
+     "a": 824,
      "quoi": "jeu-non-accorde",
-     "video": "ch5/essai/ch5-essai-10s-v4.mp4",
-     "depuis": 169,
-     "note": "essai v4 : le plan fixe avant l impact, REFUSÉ (la v5 le refait)"
+     "video": "ch5/essai/ch5-essai-10s-v5.mp4",
+     "depuis": 182,
+     "note": "essai v5 : le choc (182–233), REFUSÉ : sous le bandeau"
     },
     {
-     "de": 822,
+     "de": 824,
      "a": 1191,
      "quoi": "jeu",
-     "video": "ch5/essai/ch5-essai-10s-v4.mp4",
-     "depuis": 231,
-     "note": "essai v4 : l explosion et B, ACCORDÉS"
+     "video": "ch5/essai/ch5-essai-10s-v5.mp4",
+     "depuis": 233,
+     "note": "essai v5 : l explosion et B, ACCORDÉS"
     },
     {
      "de": 1191,
@@ -244,10 +244,10 @@
    ],
    "pistes": [
     {
-     "fichier": "ch5/son/essai-v4-sons.wav",
+     "fichier": "ch5/son/essai-v5-sons.wav",
      "image": 591,
      "a": 600,
-     "note": "les sons de l essai v4 sans musique, avant master (le master du film les tient à −14 sans écraser l explosion)"
+     "note": "les sons de l essai v5 sans musique, avant master"
     }
    ],
    "impacts": [
