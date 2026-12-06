@@ -1,0 +1,2152 @@
+{
+ "scene": "evolution-12-graines",
+ "demande": "demandes/ch4-pour-casting-v4.md ; validation/ch4-animatique-v2b-VERDICT.md",
+ "regime": "max",
+ "jeu": "cashcar-v1627",
+ "jeu_sha": "e7e1eed4718f",
+ "main": "humaine",
+ "tmax": 600,
+ "graines": [
+  6000037,
+  6000074,
+  6000296,
+  6000333,
+  6000481,
+  6000740,
+  6000888,
+  6000925,
+  6001147,
+  6001295,
+  6001517,
+  6001628
+ ],
+ "regle": "une course par generation et par graine, du depart a la mort (seconde chance comprise, si le jeu la donne) ; DEUX mesures : premiere_mort_s (avant la seconde chance, a conditions egales) et duree_s (le total) ; mediane sur les graines ; distance = somme, route par route, de l abscisse la plus loin atteinte ; la plus proche de la mediane = plus petit ecart relatif de duree + ecart relatif de distance (choix du casting)",
+ "generations": [
+  {
+   "id": "meneur-g1",
+   "nom": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "generation": 1,
+   "courses": 12,
+   "exactes": 12,
+   "non_finies": 0,
+   "mediane": {
+    "duree_s": 98.1,
+    "palier": 5,
+    "distance_m": 12092
+   },
+   "stats": {
+    "duree_s": {
+     "mediane": 98.1,
+     "min": 21.7,
+     "max": 216.2
+    },
+    "premiere_mort_s": {
+     "mediane": 98.08,
+     "min": 21.73,
+     "max": 216.23
+    },
+    "distance_premiere_mort_m": {
+     "mediane": 12092,
+     "min": 1754,
+     "max": 25600
+    },
+    "distance_m": {
+     "mediane": 12092,
+     "min": 1754,
+     "max": 25600
+    },
+    "palier": {
+     "mediane": 5,
+     "min": 3,
+     "max": 10
+    },
+    "figures_payees": {
+     "mediane": 3,
+     "min": 0,
+     "max": 13
+    },
+    "raccourcis": {
+     "mediane": 2,
+     "min": 0,
+     "max": 6
+    }
+   },
+   "seconde_chance_prise": 0,
+   "finissent_la_route0": 9,
+   "moyenne": {
+    "distance_m": 13857,
+    "duree_s": 113.3,
+    "palier": 6
+   },
+   "la_plus_proche_de_la_mediane": {
+    "graine": 6001517,
+    "duree_s": 94.9,
+    "palier": 5,
+    "distance_m": 10441,
+    "cause": "pic",
+    "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6001517.json"
+   },
+   "par_graine": [
+    {
+     "graine": 6000037,
+     "duree_s": 80.7,
+     "premiere_mort_s": 80.67,
+     "distance_premiere_mort_m": 9371,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 4,
+     "distance_m": 9371,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "grotte"
+     ],
+     "figures_payees": 6,
+     "raccourcis": 4,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 80.67,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6000037.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6000037.json.gz"
+    },
+    {
+     "graine": 6000074,
+     "duree_s": 209.1,
+     "premiere_mort_s": 209.12,
+     "distance_premiere_mort_m": 25600,
+     "cause_premiere_mort": "vide",
+     "fini": true,
+     "cause": "vide",
+     "palier": 9,
+     "distance_m": 25600,
+     "routes": 3,
+     "cartes": [
+      "jade",
+      "grotte",
+      "nuages"
+     ],
+     "figures_payees": 12,
+     "raccourcis": 3,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 209.12,
+       "cause": "vide"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6000074.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6000074.json.gz"
+    },
+    {
+     "graine": 6000296,
+     "duree_s": 101.3,
+     "premiere_mort_s": 101.28,
+     "distance_premiere_mort_m": 13743,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 5,
+     "distance_m": 13743,
+     "routes": 2,
+     "cartes": [
+      "grotte",
+      "crypto"
+     ],
+     "figures_payees": 2,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 101.28,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6000296.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6000296.json.gz"
+    },
+    {
+     "graine": 6000333,
+     "duree_s": 39.5,
+     "premiere_mort_s": 39.53,
+     "distance_premiere_mort_m": 4100,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 3,
+     "distance_m": 4100,
+     "routes": 1,
+     "cartes": [
+      "canyon"
+     ],
+     "figures_payees": 0,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 39.53,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6000333.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6000333.json.gz"
+    },
+    {
+     "graine": 6000481,
+     "duree_s": 21.7,
+     "premiere_mort_s": 21.73,
+     "distance_premiere_mort_m": 1754,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "tour",
+     "palier": 3,
+     "distance_m": 1754,
+     "routes": 1,
+     "cartes": [
+      "crypto"
+     ],
+     "figures_payees": 2,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 21.73,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6000481.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6000481.json.gz"
+    },
+    {
+     "graine": 6000740,
+     "duree_s": 155.1,
+     "premiere_mort_s": 155.13,
+     "distance_premiere_mort_m": 20369,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 8,
+     "distance_m": 20369,
+     "routes": 3,
+     "cartes": [
+      "nuages",
+      "jade",
+      "grotte"
+     ],
+     "figures_payees": 2,
+     "raccourcis": 4,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 155.13,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6000740.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6000740.json.gz"
+    },
+    {
+     "graine": 6000888,
+     "duree_s": 139.8,
+     "premiere_mort_s": 139.75,
+     "distance_premiere_mort_m": 19990,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "tour",
+     "palier": 9,
+     "distance_m": 19990,
+     "routes": 3,
+     "cartes": [
+      "nuages",
+      "jade",
+      "ville"
+     ],
+     "figures_payees": 4,
+     "raccourcis": 3,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 139.75,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6000888.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6000888.json.gz"
+    },
+    {
+     "graine": 6000925,
+     "duree_s": 202.1,
+     "premiere_mort_s": 202.05,
+     "distance_premiere_mort_m": 24660,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 10,
+     "distance_m": 24660,
+     "routes": 3,
+     "cartes": [
+      "jade",
+      "espace",
+      "grotte"
+     ],
+     "figures_payees": 7,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 202.05,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6000925.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6000925.json.gz"
+    },
+    {
+     "graine": 6001147,
+     "duree_s": 64.4,
+     "premiere_mort_s": 64.38,
+     "distance_premiere_mort_m": 6793,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 3,
+     "distance_m": 6793,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "ville"
+     ],
+     "figures_payees": 2,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 64.38,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6001147.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6001147.json.gz"
+    },
+    {
+     "graine": 6001295,
+     "duree_s": 216.2,
+     "premiere_mort_s": 216.23,
+     "distance_premiere_mort_m": 25403,
+     "cause_premiere_mort": "vide",
+     "fini": true,
+     "cause": "vide",
+     "palier": 10,
+     "distance_m": 25403,
+     "routes": 4,
+     "cartes": [
+      "nuages",
+      "crypto",
+      "jade",
+      "grotte"
+     ],
+     "figures_payees": 13,
+     "raccourcis": 6,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 216.23,
+       "cause": "vide"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6001295.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6001295.json.gz"
+    },
+    {
+     "graine": 6001517,
+     "duree_s": 94.9,
+     "premiere_mort_s": 94.87,
+     "distance_premiere_mort_m": 10441,
+     "cause_premiere_mort": "pic",
+     "fini": true,
+     "cause": "pic",
+     "palier": 5,
+     "distance_m": 10441,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "jade"
+     ],
+     "figures_payees": 5,
+     "raccourcis": 4,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 94.87,
+       "cause": "pic"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6001517.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6001517.json.gz"
+    },
+    {
+     "graine": 6001628,
+     "duree_s": 34.4,
+     "premiere_mort_s": 34.37,
+     "distance_premiere_mort_m": 4064,
+     "cause_premiere_mort": "pic",
+     "fini": true,
+     "cause": "pic",
+     "palier": 3,
+     "distance_m": 4064,
+     "routes": 1,
+     "cartes": [
+      "jade"
+     ],
+     "figures_payees": 0,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 34.37,
+       "cause": "pic"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g1-g6001628.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g1-g6001628.json.gz"
+    }
+   ]
+  },
+  {
+   "id": "meneur-g10",
+   "nom": "meneur de la generation 10 du Ryzen (613314026a8c, ahat 7.5527)",
+   "generation": 10,
+   "courses": 12,
+   "exactes": 12,
+   "non_finies": 0,
+   "mediane": {
+    "duree_s": 68.9,
+    "palier": 4,
+    "distance_m": 8203
+   },
+   "stats": {
+    "duree_s": {
+     "mediane": 68.9,
+     "min": 34.4,
+     "max": 224.3
+    },
+    "premiere_mort_s": {
+     "mediane": 68.88,
+     "min": 34.4,
+     "max": 215.05
+    },
+    "distance_premiere_mort_m": {
+     "mediane": 8203,
+     "min": 2433,
+     "max": 28209
+    },
+    "distance_m": {
+     "mediane": 8203,
+     "min": 2433,
+     "max": 28631
+    },
+    "palier": {
+     "mediane": 4,
+     "min": 1,
+     "max": 12
+    },
+    "figures_payees": {
+     "mediane": 3,
+     "min": 0,
+     "max": 15
+    },
+    "raccourcis": {
+     "mediane": 1.5,
+     "min": 0,
+     "max": 6
+    }
+   },
+   "seconde_chance_prise": 1,
+   "finissent_la_route0": 6,
+   "moyenne": {
+    "distance_m": 11288,
+    "duree_s": 92.7,
+    "palier": 5.17
+   },
+   "la_plus_proche_de_la_mediane": {
+    "graine": 6001517,
+    "duree_s": 73,
+    "palier": 3,
+    "distance_m": 8130,
+    "cause": "vide",
+    "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6001517.json"
+   },
+   "par_graine": [
+    {
+     "graine": 6000037,
+     "duree_s": 224.3,
+     "premiere_mort_s": 215.05,
+     "distance_premiere_mort_m": 27800,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "tour",
+     "palier": 12,
+     "distance_m": 28631,
+     "routes": 4,
+     "cartes": [
+      "nuages",
+      "grotte",
+      "espace",
+      "crypto"
+     ],
+     "figures_payees": 7,
+     "raccourcis": 2,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 215.05,
+       "cause": "tour"
+      },
+      {
+       "t": 224.25,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6000037.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6000037.json.gz"
+    },
+    {
+     "graine": 6000074,
+     "duree_s": 39.7,
+     "premiere_mort_s": 39.67,
+     "distance_premiere_mort_m": 3819,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 3,
+     "distance_m": 3819,
+     "routes": 1,
+     "cartes": [
+      "jade"
+     ],
+     "figures_payees": 0,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 39.67,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6000074.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6000074.json.gz"
+    },
+    {
+     "graine": 6000296,
+     "duree_s": 64.8,
+     "premiere_mort_s": 64.75,
+     "distance_premiere_mort_m": 8276,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 3,
+     "distance_m": 8276,
+     "routes": 1,
+     "cartes": [
+      "grotte"
+     ],
+     "figures_payees": 2,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 64.75,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6000296.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6000296.json.gz"
+    },
+    {
+     "graine": 6000333,
+     "duree_s": 49.9,
+     "premiere_mort_s": 49.93,
+     "distance_premiere_mort_m": 5637,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 4,
+     "distance_m": 5637,
+     "routes": 1,
+     "cartes": [
+      "canyon"
+     ],
+     "figures_payees": 0,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 49.93,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6000333.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6000333.json.gz"
+    },
+    {
+     "graine": 6000481,
+     "duree_s": 50.5,
+     "premiere_mort_s": 50.55,
+     "distance_premiere_mort_m": 6940,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 4,
+     "distance_m": 6940,
+     "routes": 1,
+     "cartes": [
+      "crypto"
+     ],
+     "figures_payees": 1,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 50.55,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6000481.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6000481.json.gz"
+    },
+    {
+     "graine": 6000740,
+     "duree_s": 85.7,
+     "premiere_mort_s": 85.67,
+     "distance_premiere_mort_m": 9462,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 5,
+     "distance_m": 9462,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "jade"
+     ],
+     "figures_payees": 3,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 85.67,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6000740.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6000740.json.gz"
+    },
+    {
+     "graine": 6000888,
+     "duree_s": 144.4,
+     "premiere_mort_s": 144.37,
+     "distance_premiere_mort_m": 17005,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "tour",
+     "palier": 10,
+     "distance_m": 17005,
+     "routes": 3,
+     "cartes": [
+      "nuages",
+      "jade",
+      "crypto"
+     ],
+     "figures_payees": 11,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 144.37,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6000888.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6000888.json.gz"
+    },
+    {
+     "graine": 6000925,
+     "duree_s": 37.8,
+     "premiere_mort_s": 37.77,
+     "distance_premiere_mort_m": 2433,
+     "cause_premiere_mort": "vide",
+     "fini": true,
+     "cause": "vide",
+     "palier": 2,
+     "distance_m": 2433,
+     "routes": 1,
+     "cartes": [
+      "jade"
+     ],
+     "figures_payees": 3,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 37.77,
+       "cause": "vide"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6000925.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6000925.json.gz"
+    },
+    {
+     "graine": 6001147,
+     "duree_s": 34.4,
+     "premiere_mort_s": 34.4,
+     "distance_premiere_mort_m": 2980,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 1,
+     "distance_m": 2980,
+     "routes": 1,
+     "cartes": [
+      "nuages"
+     ],
+     "figures_payees": 3,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 34.4,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6001147.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6001147.json.gz"
+    },
+    {
+     "graine": 6001295,
+     "duree_s": 199,
+     "premiere_mort_s": 198.97,
+     "distance_premiere_mort_m": 28209,
+     "cause_premiere_mort": "eau",
+     "fini": true,
+     "cause": "eau",
+     "palier": 10,
+     "distance_m": 28209,
+     "routes": 4,
+     "cartes": [
+      "nuages",
+      "crypto",
+      "jade",
+      "grotte"
+     ],
+     "figures_payees": 15,
+     "raccourcis": 6,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 198.97,
+       "cause": "eau"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6001295.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6001295.json.gz"
+    },
+    {
+     "graine": 6001517,
+     "duree_s": 73,
+     "premiere_mort_s": 73,
+     "distance_premiere_mort_m": 8130,
+     "cause_premiere_mort": "vide",
+     "fini": true,
+     "cause": "vide",
+     "palier": 3,
+     "distance_m": 8130,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "jade"
+     ],
+     "figures_payees": 3,
+     "raccourcis": 3,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 73,
+       "cause": "vide"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6001517.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6001517.json.gz"
+    },
+    {
+     "graine": 6001628,
+     "duree_s": 109.1,
+     "premiere_mort_s": 109.1,
+     "distance_premiere_mort_m": 13935,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 5,
+     "distance_m": 13935,
+     "routes": 2,
+     "cartes": [
+      "jade",
+      "nuages"
+     ],
+     "figures_payees": 2,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 109.1,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g10-g6001628.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g10-g6001628.json.gz"
+    }
+   ]
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "generation": 51,
+   "courses": 12,
+   "exactes": 12,
+   "non_finies": 0,
+   "mediane": {
+    "duree_s": 151.45,
+    "palier": 8.5,
+    "distance_m": 18734.5
+   },
+   "stats": {
+    "duree_s": {
+     "mediane": 151.45,
+     "min": 82.6,
+     "max": 345.5
+    },
+    "premiere_mort_s": {
+     "mediane": 148.17,
+     "min": 82.6,
+     "max": 309.98
+    },
+    "distance_premiere_mort_m": {
+     "mediane": 18734.5,
+     "min": 8403,
+     "max": 42566
+    },
+    "distance_m": {
+     "mediane": 18734.5,
+     "min": 8403,
+     "max": 47889
+    },
+    "palier": {
+     "mediane": 8.5,
+     "min": 4,
+     "max": 14
+    },
+    "figures_payees": {
+     "mediane": 7.5,
+     "min": 0,
+     "max": 26
+    },
+    "raccourcis": {
+     "mediane": 2,
+     "min": 0,
+     "max": 6
+    }
+   },
+   "seconde_chance_prise": 3,
+   "finissent_la_route0": 11,
+   "moyenne": {
+    "distance_m": 20064,
+    "duree_s": 160.1,
+    "palier": 8.83
+   },
+   "la_plus_proche_de_la_mediane": {
+    "graine": 6000888,
+    "duree_s": 164.7,
+    "palier": 10,
+    "distance_m": 19422,
+    "cause": "paroi",
+    "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6000888.json"
+   },
+   "par_graine": [
+    {
+     "graine": 6000037,
+     "duree_s": 88.5,
+     "premiere_mort_s": 88.53,
+     "distance_premiere_mort_m": 9227,
+     "cause_premiere_mort": "eau",
+     "fini": true,
+     "cause": "eau",
+     "palier": 6,
+     "distance_m": 9227,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "grotte"
+     ],
+     "figures_payees": 6,
+     "raccourcis": 3,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 88.53,
+       "cause": "eau"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6000037.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6000037.json.gz"
+    },
+    {
+     "graine": 6000074,
+     "duree_s": 178,
+     "premiere_mort_s": 178.03,
+     "distance_premiere_mort_m": 22293,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 9,
+     "distance_m": 22293,
+     "routes": 3,
+     "cartes": [
+      "jade",
+      "grotte",
+      "espace"
+     ],
+     "figures_payees": 7,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 178.03,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6000074.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6000074.json.gz"
+    },
+    {
+     "graine": 6000296,
+     "duree_s": 345.5,
+     "premiere_mort_s": 309.98,
+     "distance_premiere_mort_m": 42566,
+     "cause_premiere_mort": "pic",
+     "fini": true,
+     "cause": "roche",
+     "palier": 14,
+     "distance_m": 47889,
+     "routes": 6,
+     "cartes": [
+      "grotte",
+      "crypto",
+      "espace",
+      "nuages",
+      "jade",
+      "grotte"
+     ],
+     "figures_payees": 26,
+     "raccourcis": 4,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 309.98,
+       "cause": "pic"
+      },
+      {
+       "t": 345.51,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6000296.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6000296.json.gz"
+    },
+    {
+     "graine": 6000333,
+     "duree_s": 115.3,
+     "premiere_mort_s": 115.33,
+     "distance_premiere_mort_m": 13007,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 6,
+     "distance_m": 13007,
+     "routes": 1,
+     "cartes": [
+      "canyon"
+     ],
+     "figures_payees": 0,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 115.33,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6000333.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6000333.json.gz"
+    },
+    {
+     "graine": 6000481,
+     "duree_s": 242.3,
+     "premiere_mort_s": 200.03,
+     "distance_premiere_mort_m": 24755,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 14,
+     "distance_m": 31871,
+     "routes": 4,
+     "cartes": [
+      "crypto",
+      "espace",
+      "nuages",
+      "grotte"
+     ],
+     "figures_payees": 16,
+     "raccourcis": 6,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 200.03,
+       "cause": "roche"
+      },
+      {
+       "t": 242.31,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6000481.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6000481.json.gz"
+    },
+    {
+     "graine": 6000740,
+     "duree_s": 175.9,
+     "premiere_mort_s": 158.18,
+     "distance_premiere_mort_m": 20918,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "air",
+     "palier": 13,
+     "distance_m": 22440,
+     "routes": 3,
+     "cartes": [
+      "nuages",
+      "jade",
+      "ville"
+     ],
+     "figures_payees": 10,
+     "raccourcis": 2,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 158.18,
+       "cause": "tour"
+      },
+      {
+       "t": 175.91,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6000740.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6000740.json.gz"
+    },
+    {
+     "graine": 6000888,
+     "duree_s": 164.7,
+     "premiere_mort_s": 164.72,
+     "distance_premiere_mort_m": 19422,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 10,
+     "distance_m": 19422,
+     "routes": 3,
+     "cartes": [
+      "nuages",
+      "jade",
+      "canyon"
+     ],
+     "figures_payees": 8,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 164.72,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6000888.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6000888.json.gz"
+    },
+    {
+     "graine": 6000925,
+     "duree_s": 108.6,
+     "premiere_mort_s": 108.62,
+     "distance_premiere_mort_m": 12819,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 7,
+     "distance_m": 12819,
+     "routes": 2,
+     "cartes": [
+      "jade",
+      "espace"
+     ],
+     "figures_payees": 1,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 108.62,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6000925.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6000925.json.gz"
+    },
+    {
+     "graine": 6001147,
+     "duree_s": 198.2,
+     "premiere_mort_s": 198.22,
+     "distance_premiere_mort_m": 24224,
+     "cause_premiere_mort": "pic",
+     "fini": true,
+     "cause": "pic",
+     "palier": 10,
+     "distance_m": 24224,
+     "routes": 4,
+     "cartes": [
+      "nuages",
+      "ville",
+      "espace",
+      "jade"
+     ],
+     "figures_payees": 11,
+     "raccourcis": 3,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 198.22,
+       "cause": "pic"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6001147.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6001147.json.gz"
+    },
+    {
+     "graine": 6001295,
+     "duree_s": 83.3,
+     "premiere_mort_s": 83.33,
+     "distance_premiere_mort_m": 11126,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "tour",
+     "palier": 4,
+     "distance_m": 11126,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "crypto"
+     ],
+     "figures_payees": 1,
+     "raccourcis": 3,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 83.33,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6001295.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6001295.json.gz"
+    },
+    {
+     "graine": 6001517,
+     "duree_s": 82.6,
+     "premiere_mort_s": 82.6,
+     "distance_premiere_mort_m": 8403,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 5,
+     "distance_m": 8403,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "jade"
+     ],
+     "figures_payees": 9,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 82.6,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6001517.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6001517.json.gz"
+    },
+    {
+     "graine": 6001628,
+     "duree_s": 138.2,
+     "premiere_mort_s": 138.15,
+     "distance_premiere_mort_m": 18047,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "tour",
+     "palier": 8,
+     "distance_m": 18047,
+     "routes": 3,
+     "cartes": [
+      "jade",
+      "nuages",
+      "ville"
+     ],
+     "figures_payees": 2,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 138.15,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g51-g6001628.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g51-g6001628.json.gz"
+    }
+   ]
+  },
+  {
+   "id": "meneur-g100",
+   "nom": "meneur de la generation 100 du Ryzen (7d19ef0fa586, ahat 9.2424)",
+   "generation": 100,
+   "courses": 12,
+   "exactes": 12,
+   "non_finies": 0,
+   "mediane": {
+    "duree_s": 159.55,
+    "palier": 10,
+    "distance_m": 21601.5
+   },
+   "stats": {
+    "duree_s": {
+     "mediane": 159.55,
+     "min": 12.5,
+     "max": 292.9
+    },
+    "premiere_mort_s": {
+     "mediane": 159.55,
+     "min": 12.47,
+     "max": 255.03
+    },
+    "distance_premiere_mort_m": {
+     "mediane": 21601.5,
+     "min": 1488,
+     "max": 33969
+    },
+    "distance_m": {
+     "mediane": 21601.5,
+     "min": 1488,
+     "max": 41866
+    },
+    "palier": {
+     "mediane": 10,
+     "min": 1,
+     "max": 14
+    },
+    "figures_payees": {
+     "mediane": 4,
+     "min": 0,
+     "max": 17
+    },
+    "raccourcis": {
+     "mediane": 2,
+     "min": 0,
+     "max": 6
+    }
+   },
+   "seconde_chance_prise": 2,
+   "finissent_la_route0": 9,
+   "moyenne": {
+    "distance_m": 19161,
+    "duree_s": 148.3,
+    "palier": 8.25
+   },
+   "la_plus_proche_de_la_mediane": {
+    "graine": 6000888,
+    "duree_s": 177.4,
+    "palier": 11,
+    "distance_m": 22013,
+    "cause": "air",
+    "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6000888.json"
+   },
+   "par_graine": [
+    {
+     "graine": 6000037,
+     "duree_s": 220.8,
+     "premiere_mort_s": 220.77,
+     "distance_premiere_mort_m": 25132,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 10,
+     "distance_m": 25132,
+     "routes": 3,
+     "cartes": [
+      "nuages",
+      "grotte",
+      "crypto"
+     ],
+     "figures_payees": 10,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 220.77,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6000037.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6000037.json.gz"
+    },
+    {
+     "graine": 6000074,
+     "duree_s": 102.5,
+     "premiere_mort_s": 102.53,
+     "distance_premiere_mort_m": 11388,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 6,
+     "distance_m": 11388,
+     "routes": 2,
+     "cartes": [
+      "jade",
+      "grotte"
+     ],
+     "figures_payees": 3,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 102.53,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6000074.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6000074.json.gz"
+    },
+    {
+     "graine": 6000296,
+     "duree_s": 37.5,
+     "premiere_mort_s": 37.5,
+     "distance_premiere_mort_m": 4229,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 3,
+     "distance_m": 4229,
+     "routes": 1,
+     "cartes": [
+      "grotte"
+     ],
+     "figures_payees": 2,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 37.5,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6000296.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6000296.json.gz"
+    },
+    {
+     "graine": 6000333,
+     "duree_s": 24.9,
+     "premiere_mort_s": 24.92,
+     "distance_premiere_mort_m": 3940,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 3,
+     "distance_m": 3940,
+     "routes": 1,
+     "cartes": [
+      "canyon"
+     ],
+     "figures_payees": 0,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 24.92,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6000333.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6000333.json.gz"
+    },
+    {
+     "graine": 6000481,
+     "duree_s": 184.8,
+     "premiere_mort_s": 184.83,
+     "distance_premiere_mort_m": 24130,
+     "cause_premiere_mort": "canyon",
+     "fini": true,
+     "cause": "canyon",
+     "palier": 10,
+     "distance_m": 24130,
+     "routes": 3,
+     "cartes": [
+      "crypto",
+      "espace",
+      "canyon"
+     ],
+     "figures_payees": 4,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 184.83,
+       "cause": "canyon"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6000481.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6000481.json.gz"
+    },
+    {
+     "graine": 6000740,
+     "duree_s": 12.5,
+     "premiere_mort_s": 12.47,
+     "distance_premiere_mort_m": 1488,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 1,
+     "distance_m": 1488,
+     "routes": 1,
+     "cartes": [
+      "nuages"
+     ],
+     "figures_payees": 0,
+     "raccourcis": 0,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 12.47,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6000740.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6000740.json.gz"
+    },
+    {
+     "graine": 6000888,
+     "duree_s": 177.4,
+     "premiere_mort_s": 177.38,
+     "distance_premiere_mort_m": 22013,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 11,
+     "distance_m": 22013,
+     "routes": 3,
+     "cartes": [
+      "nuages",
+      "jade",
+      "espace"
+     ],
+     "figures_payees": 7,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 177.38,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6000888.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6000888.json.gz"
+    },
+    {
+     "graine": 6000925,
+     "duree_s": 141.7,
+     "premiere_mort_s": 141.72,
+     "distance_premiere_mort_m": 21190,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 10,
+     "distance_m": 21190,
+     "routes": 3,
+     "cartes": [
+      "jade",
+      "espace",
+      "grotte"
+     ],
+     "figures_payees": 1,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 141.72,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6000925.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6000925.json.gz"
+    },
+    {
+     "graine": 6001147,
+     "duree_s": 198.7,
+     "premiere_mort_s": 198.7,
+     "distance_premiere_mort_m": 23612,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 10,
+     "distance_m": 23612,
+     "routes": 4,
+     "cartes": [
+      "nuages",
+      "ville",
+      "jade",
+      "canyon"
+     ],
+     "figures_payees": 13,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 198.7,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6001147.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6001147.json.gz"
+    },
+    {
+     "graine": 6001295,
+     "duree_s": 263.8,
+     "premiere_mort_s": 238.37,
+     "distance_premiere_mort_m": 31292,
+     "cause_premiere_mort": "vide",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 14,
+     "distance_m": 35782,
+     "routes": 5,
+     "cartes": [
+      "nuages",
+      "crypto",
+      "jade",
+      "espace",
+      "canyon"
+     ],
+     "figures_payees": 17,
+     "raccourcis": 6,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 238.37,
+       "cause": "vide"
+      },
+      {
+       "t": 263.75,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6001295.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6001295.json.gz"
+    },
+    {
+     "graine": 6001517,
+     "duree_s": 122,
+     "premiere_mort_s": 122.05,
+     "distance_premiere_mort_m": 15166,
+     "cause_premiere_mort": "vide",
+     "fini": true,
+     "cause": "vide",
+     "palier": 8,
+     "distance_m": 15166,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "jade"
+     ],
+     "figures_payees": 4,
+     "raccourcis": 4,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 122.05,
+       "cause": "vide"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6001517.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6001517.json.gz"
+    },
+    {
+     "graine": 6001628,
+     "duree_s": 292.9,
+     "premiere_mort_s": 255.03,
+     "distance_premiere_mort_m": 33969,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 13,
+     "distance_m": 41866,
+     "routes": 5,
+     "cartes": [
+      "jade",
+      "nuages",
+      "espace",
+      "ville",
+      "canyon"
+     ],
+     "figures_payees": 16,
+     "raccourcis": 4,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 255.03,
+       "cause": "tour"
+      },
+      {
+       "t": 292.93,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g100-g6001628.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g100-g6001628.json.gz"
+    }
+   ]
+  },
+  {
+   "id": "meneur-g215",
+   "nom": "meneur de la generation 215 du Ryzen (26f6e3b232ff, ahat 12.2301)",
+   "generation": 215,
+   "courses": 12,
+   "exactes": 12,
+   "non_finies": 0,
+   "mediane": {
+    "duree_s": 202.4,
+    "palier": 10,
+    "distance_m": 26508.5
+   },
+   "stats": {
+    "duree_s": {
+     "mediane": 202.4,
+     "min": 94.7,
+     "max": 399.7
+    },
+    "premiere_mort_s": {
+     "mediane": 193.48,
+     "min": 94.68,
+     "max": 320.85
+    },
+    "distance_premiere_mort_m": {
+     "mediane": 23696,
+     "min": 10794,
+     "max": 43231
+    },
+    "distance_m": {
+     "mediane": 26508.5,
+     "min": 10794,
+     "max": 55931
+    },
+    "palier": {
+     "mediane": 10,
+     "min": 6,
+     "max": 19
+    },
+    "figures_payees": {
+     "mediane": 6.5,
+     "min": 0,
+     "max": 26
+    },
+    "raccourcis": {
+     "mediane": 2,
+     "min": 1,
+     "max": 7
+    }
+   },
+   "seconde_chance_prise": 5,
+   "finissent_la_route0": 12,
+   "moyenne": {
+    "distance_m": 26402,
+    "duree_s": 206,
+    "palier": 10.92
+   },
+   "la_plus_proche_de_la_mediane": {
+    "graine": 6000888,
+    "duree_s": 200.3,
+    "palier": 12,
+    "distance_m": 26636,
+    "cause": "paroi",
+    "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6000888.json"
+   },
+   "par_graine": [
+    {
+     "graine": 6000037,
+     "duree_s": 128.3,
+     "premiere_mort_s": 128.25,
+     "distance_premiere_mort_m": 14292,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 7,
+     "distance_m": 14295,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "grotte"
+     ],
+     "figures_payees": 6,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 128.25,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6000037.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6000037.json.gz"
+    },
+    {
+     "graine": 6000074,
+     "duree_s": 399.7,
+     "premiere_mort_s": 320.85,
+     "distance_premiere_mort_m": 43231,
+     "cause_premiere_mort": "pic",
+     "fini": true,
+     "cause": "pic",
+     "palier": 19,
+     "distance_m": 55931,
+     "routes": 5,
+     "cartes": [
+      "jade",
+      "grotte",
+      "espace",
+      "nuages",
+      "jade"
+     ],
+     "figures_payees": 26,
+     "raccourcis": 7,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 320.85,
+       "cause": "pic"
+      },
+      {
+       "t": 399.72,
+       "cause": "pic"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6000074.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6000074.json.gz"
+    },
+    {
+     "graine": 6000296,
+     "duree_s": 161.4,
+     "premiere_mort_s": 161.37,
+     "distance_premiere_mort_m": 20897,
+     "cause_premiere_mort": "canyon",
+     "fini": true,
+     "cause": "canyon",
+     "palier": 10,
+     "distance_m": 20897,
+     "routes": 3,
+     "cartes": [
+      "grotte",
+      "crypto",
+      "canyon"
+     ],
+     "figures_payees": 7,
+     "raccourcis": 2,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 161.37,
+       "cause": "canyon"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6000296.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6000296.json.gz"
+    },
+    {
+     "graine": 6000333,
+     "duree_s": 204.5,
+     "premiere_mort_s": 204.47,
+     "distance_premiere_mort_m": 27255,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 10,
+     "distance_m": 27255,
+     "routes": 3,
+     "cartes": [
+      "canyon",
+      "nuages",
+      "grotte"
+     ],
+     "figures_payees": 7,
+     "raccourcis": 4,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 204.47,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6000333.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6000333.json.gz"
+    },
+    {
+     "graine": 6000481,
+     "duree_s": 217.4,
+     "premiere_mort_s": 217.45,
+     "distance_premiere_mort_m": 28724,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 10,
+     "distance_m": 28724,
+     "routes": 4,
+     "cartes": [
+      "crypto",
+      "espace",
+      "jade",
+      "grotte"
+     ],
+     "figures_payees": 16,
+     "raccourcis": 5,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 217.45,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6000481.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6000481.json.gz"
+    },
+    {
+     "graine": 6000740,
+     "duree_s": 168.5,
+     "premiere_mort_s": 168.53,
+     "distance_premiere_mort_m": 19620,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "roche",
+     "palier": 9,
+     "distance_m": 19620,
+     "routes": 3,
+     "cartes": [
+      "nuages",
+      "jade",
+      "grotte"
+     ],
+     "figures_payees": 6,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 168.53,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6000740.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6000740.json.gz"
+    },
+    {
+     "graine": 6000888,
+     "duree_s": 200.3,
+     "premiere_mort_s": 188.08,
+     "distance_premiere_mort_m": 23723,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 12,
+     "distance_m": 26636,
+     "routes": 4,
+     "cartes": [
+      "nuages",
+      "jade",
+      "ville",
+      "canyon"
+     ],
+     "figures_payees": 4,
+     "raccourcis": 1,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 188.08,
+       "cause": "paroi"
+      },
+      {
+       "t": 200.35,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6000888.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6000888.json.gz"
+    },
+    {
+     "graine": 6000925,
+     "duree_s": 247.9,
+     "premiere_mort_s": 227.28,
+     "distance_premiere_mort_m": 29756,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 12,
+     "distance_m": 31798,
+     "routes": 4,
+     "cartes": [
+      "jade",
+      "espace",
+      "ville",
+      "canyon"
+     ],
+     "figures_payees": 4,
+     "raccourcis": 2,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 227.28,
+       "cause": "paroi"
+      },
+      {
+       "t": 247.86,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6000925.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6000925.json.gz"
+    },
+    {
+     "graine": 6001147,
+     "duree_s": 94.7,
+     "premiere_mort_s": 94.68,
+     "distance_premiere_mort_m": 10794,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "tour",
+     "palier": 6,
+     "distance_m": 10794,
+     "routes": 2,
+     "cartes": [
+      "nuages",
+      "ville"
+     ],
+     "figures_payees": 0,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 94.68,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6001147.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6001147.json.gz"
+    },
+    {
+     "graine": 6001295,
+     "duree_s": 233,
+     "premiere_mort_s": 164.42,
+     "distance_premiere_mort_m": 23669,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "air",
+     "palier": 14,
+     "distance_m": 31404,
+     "routes": 4,
+     "cartes": [
+      "nuages",
+      "crypto",
+      "grotte",
+      "espace"
+     ],
+     "figures_payees": 9,
+     "raccourcis": 4,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 164.42,
+       "cause": "roche"
+      },
+      {
+       "t": 232.99,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6001295.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6001295.json.gz"
+    },
+    {
+     "graine": 6001517,
+     "duree_s": 198.9,
+     "premiere_mort_s": 198.87,
+     "distance_premiere_mort_m": 23089,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "air",
+     "palier": 10,
+     "distance_m": 23089,
+     "routes": 3,
+     "cartes": [
+      "nuages",
+      "jade",
+      "espace"
+     ],
+     "figures_payees": 8,
+     "raccourcis": 1,
+     "seconde_chance": false,
+     "morts": [
+      {
+       "t": 198.87,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6001517.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6001517.json.gz"
+    },
+    {
+     "graine": 6001628,
+     "duree_s": 217.2,
+     "premiere_mort_s": 202.98,
+     "distance_premiere_mort_m": 24577,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 12,
+     "distance_m": 26381,
+     "routes": 4,
+     "cartes": [
+      "jade",
+      "nuages",
+      "ville",
+      "canyon"
+     ],
+     "figures_payees": 5,
+     "raccourcis": 1,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 202.98,
+       "cause": "paroi"
+      },
+      {
+       "t": 217.23,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-entiere/rejeux/meneur-g215-g6001628.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-entiere/trajectoires/meneur-g215-g6001628.json.gz"
+    }
+   ]
+  }
+ ],
+ "lecture": {
+  "dit": "lecture du casting, sans rien arranger",
+  "premiere_mort_mediane_s": {
+   "g1": 98.1,
+   "g10": 68.9,
+   "g51": 148.2,
+   "g100": 159.6,
+   "g215": 193.5
+  },
+  "total_median_s": {
+   "g1": 98.1,
+   "g10": 68.9,
+   "g51": 151.5,
+   "g100": 159.6,
+   "g215": 202.4
+  },
+  "palier_median": {
+   "g1": 5,
+   "g10": 4,
+   "g51": 8.5,
+   "g100": 10,
+   "g215": 10
+  },
+  "tendance": "la vie avant la premiere mort monte franchement de la generation 51 a la 215 (148 -> 160 -> 193 s) et la 215 vit pres de 2 fois plus que la 1 (193 contre 98 s). MAIS la generation 10 est en dessous de la 1 (69 contre 98 s) : la montee n est pas reguliere des le debut. Les ecarts sont larges (g1 de 22 a 216 s, g215 de 95 a 321 s).",
+  "meme_graine": "graine par graine (memes 12 graines, premiere mort) : g215 vit plus longtemps que g1 sur 11 graines sur 12 ; g51 que g10 sur 10/12 ; g215 que g51 sur 10/12 ; g10 que g1 sur 5/12 seulement ; g100 que g51 sur 7/12.",
+  "a_l_ecran_honnete": "« GENERATION 1 : 98 s · GENERATION 215 : 193 s (mediane, 12 courses, avant la seconde chance) » est vrai. Une courbe qui monte a chaque generation serait fausse (la 10 est plus basse que la 1).",
+  "seconde_chance": "prise par 0, 1, 3, 2, 5 courses (g1, g10, g51, g100, g215) : la premiere mort compare a conditions egales ; le total la compte en plus"
+ }
+}
