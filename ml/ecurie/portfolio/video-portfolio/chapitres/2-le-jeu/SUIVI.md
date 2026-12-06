@@ -44,6 +44,12 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
 - **Le palier** : un montage de 13 extraits réels (2 temps, puis 1, puis ½), chaque +1 sur une vraie pièce de seuil, plutôt qu'un seul plan en
   accéléré (écarté : à 200× la route clignote et le flou coûte des centaines de sous-images).
 - **L'atterrissage tombe sur la reprise de la boucle** (image 1 953).
+- **Le cadre vérifié avant le tournage (6/12, 12 h 40, outils du studio de 10 h)** : caméra seule de A3–A6 et C, puis `precadre.cjs` (poses de
+  la caisse, caméra du vrai `cameras.js`). À cette vitesse (7 à 14 m par image), une caméra fixe ne tient pas la caisse (A4 : un point de 4 à
+  40 px ; C4 : 15 px à 250 m) et une poursuite à 7 m se fait dépasser au décollage. Corrigé : A3, A4 et le vol de C en `"haut": "caisse"` ou
+  en travelling, A4 et C4 en travelling au ras de la route, C3 en travelling haut et large (le drone voyait la caisse de dessus), A5 visée à
+  12 m, A6 plus près. Bilan : bord ≤ 2 images de suite, aucune croix, caisse ≥ 150 px (sauf 2 images de C). C commence à 239,28 s : la course
+  change de map à 239,2 s (la voiture saute à l'origine du monde) et la caméra lissée traversait 2 km. Coupes de C au milieu de deux images.
 - Toutes les scènes du chapitre sont à une seule voiture : la contrainte du casting (seule la route 0 est commune sur une graine) ne s'applique pas.
 
 ## Les sources des chiffres et des noms

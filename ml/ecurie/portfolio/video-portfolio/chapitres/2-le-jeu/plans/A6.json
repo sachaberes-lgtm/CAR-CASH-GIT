@@ -51,19 +51,19 @@
    "a": 3.2833,
    "camera": "travelling",
    "cote": [
-    30,
-    24
+    27,
+    22
    ],
    "hauteur": [
-    22,
-    14
+    20,
+    13
    ],
    "avance": [
     -20,
     10
    ],
    "vise": 4,
-   "fov": 55
+   "fov": 48
   }
  ],
  "note": "ch2 A6 (images 824-975) : EN ORBITE matin (route 1) : salto a 218 m au-dessus de la planete, raccourci de 322 m, figure payee",

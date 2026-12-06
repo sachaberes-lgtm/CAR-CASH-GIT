@@ -49,17 +49,20 @@
    "cible": "main-g6000481",
    "de": 0,
    "a": 3.2833,
-   "camera": "fixe",
-   "pris": 0.5,
-   "decalage": [
-    1.4,
-    0.5,
-    0
+   "camera": "travelling",
+   "cote": 11,
+   "hauteur": [
+    0.4,
+    0.9
    ],
-   "fov": [
-    50,
-    70
-   ]
+   "avance": [
+    4,
+    -2
+   ],
+   "vise": 2,
+   "fov": 50,
+   "lissage": 3,
+   "haut": "caisse"
   }
  ],
  "note": "ch2 A4 (images 519-670) : LES PROFONDEURS matin (route 7) : decollage au palier 30, raccourci de 3 044 m, la voiture frole la camera fixe au ras (seconde chance a 314,4 s, apres le plan)",

@@ -52,13 +52,13 @@
    "camera": "poursuite",
    "hauteur": [
     2.5,
-    9
+    5
    ],
    "recul": [
     8,
     14
    ],
-   "vise": 25,
+   "vise": 12,
    "fov": [
     58,
     64

@@ -26,7 +26,9 @@ const ELAN_AV=15,ELAN_AP=30,EAV=ELAN_AV/IPS,EAP=ELAN_AP/IPS;
 function avancer(plan){
   const T=plan.temps,n=T.length,pente=(p,q)=>q.gel?0:(q.course-p.course)/Math.max(1e-9,q.a-p.a);
   const v0=pente(T[0],T[1]),v1=pente(T[n-2],T[n-1]),D=plan.duree;
-  plan.temps=[{a:0,course:+(T[0].course-EAV*v0).toFixed(4)}].concat(T.map(q=>Object.assign({},q,{a:+(q.a+EAV).toFixed(4)})),[{a:+(D+EAV+EAP).toFixed(4),course:+(T[n-1].course+EAP*v1).toFixed(4)}]);
+  /* elanCourseMin : l'elan avant ne remonte pas plus loin (C : pas de retour sur la map d'avant) */
+  const c0=Math.max(T[0].course-EAV*v0,plan.elanCourseMin!=null?plan.elanCourseMin:-1e9);delete plan.elanCourseMin;
+  plan.temps=[{a:0,course:+c0.toFixed(4)}].concat(T.map(q=>Object.assign({},q,{a:+(q.a+EAV).toFixed(4)})),[{a:+(D+EAV+EAP).toFixed(4),course:+(T[n-1].course+EAP*v1).toFixed(4)}]);
   /* (6/12, 12 h 30, chef : outils du studio de 10 h) les coupes entre deux plans de camera tombent AU MILIEU de deux images, (n - 0,5)/60 :
      posees pile sur l'instant d'une image, l'image de la coupe allait au plan d'AVANT (CAMERAS.coupesPile). L'image n reste la 1re du plan suivant. */
   const DEMI=0.5/IPS,der=plan.plans.length-1;
@@ -52,23 +54,31 @@ if(choix.C){
      (1,07 et 1,65 s) ; si p tombe sous le plancher, on les raccourcit (jusqu'a 0,5 et 0,8 s : la descente tient alors entre le decollage et
      la coupe de C2) avant de retarder le decollage */
   let p,r1,r2,plateau;
-  for(const k of [1,0.8,0.6,0.469]){r1=+(1.067*k).toFixed(3);r2=+(1.65*k).toFixed(3);r2=Math.max(r2,0.8);plateau=aPose-aDec-r1-r2;p=(D-(r1+r2)/2)/((r1+r2)/2+plateau);if(p>=PLANCHER)break;}
+  /* (6/12, 12 h 40) c.debut : le temps de course de la 1re image de C. La course 6000481 change de map a 239,2 s (CRYPTO CITY, route 5 : la
+     voiture saute a l'origine du monde) ; partir a 239,19 s mettait le saut sur la 1re image, et la camera lissee traversait 2 km. Avant le
+     decollage, la course passe alors a k0 = (decol - debut) / aDec (0,94x : invisible), puis la rampe part de k0. */
+  const k0=c.debut!=null?(c.decol-c.debut)/aDec:1;
+  for(const k of [1,0.8,0.6,0.469]){r1=+(1.067*k).toFixed(3);r2=+(1.65*k).toFixed(3);r2=Math.max(r2,0.8);plateau=aPose-aDec-r1-r2;p=(D-r1*k0/2-r2/2)/((r1+r2)/2+plateau);if(p>=PLANCHER)break;}
   if(p<PLANCHER){p=PLANCHER;const vol=(D-(r1+r2)/2*(1+p))/p+r1+r2;aDec=+(aPose-vol).toFixed(4);plateau=vol-r1-r2;}
   if(p>1){p=1;aDec=+(aPose-D).toFixed(4);} /* vol plus long que la fenetre : pas de ralenti, decollage avance (jamais d'accelere) */
-  const debit=a=>a<aDec?1:a<aDec+r1?1+(p-1)*(a-aDec)/r1:a<aPose-r2?p:a<aPose?p+(1-p)*(a-(aPose-r2))/r2:1;
-  const pts=[];let t=c.decol-aDec,a=0;const pas=1/20;pts.push({a:0,course:+t.toFixed(4)});
+  const debit=a=>a<aDec?k0:a<aDec+r1?k0+(p-k0)*(a-aDec)/r1:a<aPose-r2?p:a<aPose?p+(1-p)*(a-(aPose-r2))/r2:1;
+  const pts=[];let t=c.debut!=null?c.debut:c.decol-aDec,a=0;const pas=1/20;pts.push({a:0,course:+t.toFixed(4)});
   while(a<dur-1e-9){const b=Math.min(dur,a+pas);const n=8;for(let k=0;k<n;k++){const u=a+(k+.5)*(b-a)/n;t+=debit(u)*(b-a)/n;}a=b;pts.push({a:+a.toFixed(4),course:+t.toFixed(4)});}
   /* controle : la pose tombe bien a aPose */
   const tA=x=>{for(let i=1;i<pts.length;i++)if(pts[i].a>=x){const q=pts[i-1],r=pts[i];return q.course+(r.course-q.course)*(x-q.a)/(r.a-q.a);}return pts[pts.length-1].course;};
   const ecartPose=+(tA(aPose)-c.pose).toFixed(3);
   const cible=c.rejeu,C2=s(1586-I0),C3=s(1831-I0),C4=s(1953-I0);
   const C1a=Math.min(C2,aDec);
-  const plan={duree:+dur.toFixed(4),voitures:[{rejeu:cible}],hote:cible,temps:pts,
+  const plan={duree:+dur.toFixed(4),voitures:[{rejeu:cible}],hote:cible,temps:pts,elanCourseMin:c.elanCourseMin,
     plans:[
-      {de:0,a:C2,camera:'poursuite',cible:cible,recul:[7,8.5],hauteur:[1.1,1.6],vise:10,fov:[78,72]},
-      {de:C2,a:C3,camera:'travelling',cible:cible,cote:[11,9],hauteur:[-1.8,-1.2],avance:[-3,3],vise:1,fov:46},
-      {de:C3,a:C4,camera:'drone',cible:cible,hauteur:[48,30],recul:[-6,8],cote:[14,8],vise:20,fov:58},
-      {de:C4,a:+dur.toFixed(4),camera:'fixe',cible:cible,pris:0.02,decalage:[7,0.9,9],fov:40}],
+      /* (12 h 40, precadre sur les poses de la camera seule) C1 : a 7 m derriere une caisse qui avance de 7 puis 13 m par image, la camera
+         lissee la depassait au decollage (49 images hors champ) ; C2 : 39 images hors champ en vrille ; C3 : 40 images de suite au bord haut et
+         vue de dessus ; C4 : la camera fixe la perdait (15 px a 250 m). Reglages dans plans/C.json, verifies par precadre.cjs. */
+      ...(choix.C.cameras||[
+      {camera:'poursuite',recul:[7,8.5],hauteur:[1.1,1.6],vise:10,fov:[78,72]},
+      {camera:'travelling',cote:[11,9],hauteur:[-1.8,-1.2],avance:[-3,3],vise:1,fov:46},
+      {camera:'drone',hauteur:[48,30],recul:[-6,8],cote:[14,8],vise:20,fov:58},
+      {camera:'fixe',pris:0.02,decalage:[7,0.9,9],fov:40}]).map((q,k)=>Object.assign({de:[0,C2,C3,C4][k],a:[C2,C3,C4,+dur.toFixed(4)][k],cible:cible},q))],
     secousses:[{a:C4,duree:0.1,amplitude:0.15,roulis:1.5}],
     note:'ch2 section C (images 1464-2099 du chapitre) : '+(c.pourquoi||'')+' ; decollage course '+c.decol+' s -> film '+aDec+' s (image '+(I0+Math.round(aDec*IPS))+'), pose '+c.pose+' s -> film '+aPose+' s (image 1953), ralenti plancher '+p.toFixed(2)+'x'};
   res.push({plan:'C',fichier:ecrire('C',plan),courseOk:verifier('C',cible,pts[0].course,pts[pts.length-1].course),course:[pts[0].course,pts[pts.length-1].course],decollageImage:I0+Math.round(aDec*IPS),ralenti:+p.toFixed(3),rampes:[r1,r2],ecartPose_s:ecartPose,C1_s:C1a});
@@ -95,10 +105,15 @@ const A=[['A1',0,213],['A2',214,365],['A3',366,518],['A4',519,670],['A5',671,823
 const CAM={ /* la camera de chaque plan (DECOUPAGE.md, section A), cible = la voiture */
   A1:c=>[{de:0,a:null,camera:'poursuite',recul:[5,9],hauteur:[1.4,2.2],vise:8,fov:[70,60]}],
   A2:c=>[{de:0,a:null,camera:'poursuite',recul:9,hauteur:[3.5,0.8],vise:10,cote:{cles:[[0,0],[0.75,0],[1,1.5]]},fov:62}],
-  A3:c=>[{de:0,a:null,camera:'travelling',cote:10,hauteur:[1,1.5],avance:[-3,2],vise:1,fov:42,lissage:5}], /* v2 (verdict essai v1) : le plan commence au decollage (avant, sur la route qui vrille, la camera de cote entrait dans le decor) ; travelling qui suit la voiture en hauteur, plus pres, moins lisse (la voiture ne fuit plus par le haut au decollage) */
-  A4:c=>[{de:0,a:null,camera:'fixe',pris:0.5,decalage:[1.4,0.5,0],fov:[50,70]}],
-  A5:c=>[{de:0,a:null,camera:'poursuite',hauteur:[2.5,9],recul:[8,14],vise:25,fov:[58,64]}], /* (6/12, essai v2) la grue `montee` sortait du canyon et finissait dans la paroi : une grue douce derriere la voiture */
-  A6:c=>[{de:0,a:null,camera:'travelling',cote:[30,24],hauteur:[22,14],avance:[-20,10],vise:4,fov:55}]};
+  /* (6/12, 12 h 40) controles du studio de 10 h (precadre.cjs sur les poses de la camera seule) : A3 debordait par le haut 20 images de suite et
+     se voyait de dessous en vrille -> « haut »: "caisse" (la caisse reste a l'endroit, le monde bascule), 13 m, lissage 3 (a la pose, la caisse
+     tombait au bord du cadre le temps que la camera lissee la rattrape) : bord 2 images, aucune croix, 333 px au moins */
+  A3:c=>[{de:0,a:null,camera:'travelling',cote:13,hauteur:[1,1.2],avance:[-3,2],vise:1,fov:48,lissage:3,haut:'caisse'}],
+  /* A4 : la camera fixe ne voyait qu'un point (4 a 40 px, la caisse a 800 m) sauf 5 images au passage : a cette vitesse on ne tient pas une
+     caisse fixe-et-proche. Travelling au ras de la route, de cote, qui la double puis se fait doubler (avance 4 -> -2) : 447 px au moins, aucun bord */
+  A4:c=>[{de:0,a:null,camera:'travelling',cote:11,hauteur:[0.4,0.9],avance:[4,-2],vise:2,fov:50,lissage:3,haut:'caisse'}],
+  A5:c=>[{de:0,a:null,camera:'poursuite',hauteur:[2.5,5],recul:[8,14],vise:12,fov:[58,64]}], /* (6/12, essai v2) la grue `montee` sortait du canyon et finissait dans la paroi : une grue douce derriere la voiture */ /* (12 h 40) visee 25 m et grue a 9 m : la caisse sortait par le bas 18 images ; visee 12 m, grue a 5 m : aucun bord, 150 px au moins */
+  A6:c=>[{de:0,a:null,camera:'travelling',cote:[27,22],hauteur:[20,13],avance:[-20,10],vise:4,fov:48}]}; /* (12 h 40) un peu plus pres : 124 -> 150 px au moins */
 for(const [id,i0,i1] of A){const c=(choix.A||{})[id];if(!c)continue;
   const dur=+((i1-i0+1)/IPS).toFixed(4),t0=+(c.moment-(c.momentDansLePlan!=null?c.momentDansLePlan:dur/2)).toFixed(3);
   const plans=CAM[id](c).map(q=>Object.assign({cible:c.rejeu},q,{a:dur},c.camera||{}));

@@ -50,18 +50,19 @@
    "de": 0,
    "a": 3.3,
    "camera": "travelling",
-   "cote": 10,
+   "cote": 13,
    "hauteur": [
     1,
-    1.5
+    1.2
    ],
    "avance": [
     -3,
     2
    ],
    "vise": 1,
-   "fov": 42,
-   "lissage": 5
+   "fov": 48,
+   "lissage": 3,
+   "haut": "caisse"
   }
  ],
  "note": "ch2 A3 (images 366-518) : PICS DE JADE pluie (route 4) : le decollage de 2,3 s (212,7 -> 214,98 s) vu de profil, 57 m, figure payee ; le plan commence au decollage (verdict essai v1)",
