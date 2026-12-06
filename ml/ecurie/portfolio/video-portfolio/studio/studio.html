@@ -177,7 +177,7 @@ async function passe1(v,F0h,F1h,i,n){
       if(f>=G.NMAX)break;
       /* la route : son empreinte, quand elle change (nouvelle zone apres un portail) */
       const pt=J.ev('pts');if(pt!==pts0){pts0=pt;routes.push([f,empreinteRoute(J)]);}
-      const S=G.w.__S();etat.mode[f]=MODES[S.mode]||0;etat.nitro[f]=S.nitroOn?1:0;etat.kmh[f]=Math.abs(S.vA||0)*3.6;
+      const S=G.w.__S();etat.mode[f]=MODES[S.mode]||0;etat.nitro[f]=S.nitroOn?1:0;etat.kmh[f]=(function(){try{const k=J.ev('typeof speedKmh==="number"?speedKmh:-1');return k>=0?k:Math.abs(S.vA||0)*3.6*0.48;}catch(e){return 0;}})(); /* (6/12, ch5) le chiffre du COMPTEUR du jeu (speedKmh, boucle-6-hud.js) ; avant : |vA| x 3,6, sans SPD = 0,48 (2 fois trop) */
       try{etat.argent[f]=J.ev('runStats.coins|0')||0;}catch(e){}
       if(f>=F0&&f<=F1){
         if(cg.children[0]!==premier){premier=cg.children[0];const L2=arbre(cg);if(signature(L2)===sig)noeuds=L2;else{noeuds=null;rebati++;}}
@@ -761,7 +761,7 @@ async function passe2(plan,RECS,CAM){
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
   await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
-  await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h, distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
+  await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre du compteur du jeu, speedKmh ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, faux), distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
   return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};
 }
 
