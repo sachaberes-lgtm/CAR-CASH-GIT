@@ -19,8 +19,18 @@ Décisions prises seul (réversibles, notées pour Sacha) :
   jointure.
 
 ## 2. Charte — en cours
+- Police du jeu relevée en matrices 8 × 8 (`charte/police.js`, 126 signes, capitales accentuées dessinées à la main) ; palette, grille, courbes,
+  composants (`charte/charte.js`) ; planche de démonstration (`charte/planche.html`). Pas encore revus à l'image : la planche contact attend
+  une place du verrou des navigateurs (le studio tient les deux places depuis 3 h 40 ; demandé dans `demandes/charte-son-pour-studio.md`).
+- Ensuite : revue à l'image, vidéo de la planche, avis de Sacha, v2, `CHARTE-PRETE`.
 
-## 3. Son — à faire
+## 3. Son — en partie livré (signal `SON-PRET-partiel`, mode d'emploi `son/LISEZ-MOI.md`)
+- Carte des temps de toutes les boucles : premier temps fort = premier échantillon musical ; amorce AAC 0,047891 s ; grilles à ±2 ms.
+  Réponses aux sept chapitres dans `demandes/charte-son-pour-chN.md` et `charte-son-pour-tous-temps.md`.
+- Sons du jeu extraits (397 prises, 240 sons) ; outil de mixage d'un chapitre (sons du studio posés seuls depuis `sons.json`) ;
+  mixage final -14 LUFS préparé.
+- À faire : le moteur et la nitro (calculés en direct dans le jeu : à rendre dans un navigateur) ; sons fabriqués (désintégration 8 bits,
+  souffle grave qui monte).
 
 ## Journal
 
@@ -28,3 +38,6 @@ Décisions prises seul (réversibles, notées pour Sacha) :
 |---|---|
 | 6/12 matin | sonde des encodeurs du navigateur ; ffmpeg arrive (session chef) → libx264 ; disque plein (un journal du studio de 9,6 Go), signalé |
 | 6/12 | mesure de qualité CRF 12-18 ; encodeur commun ; preuve d'assemblage OK (paquets à l'octet, images au bit, AVFoundation) ; `REGLAGES-PRETS` |
+| 6/12, 3 h 40 | lecteur de plans image par image (exact) ; `REGLAGES-PRETS-v2` ; étalonnage commun proposé au studio (sans réponse) |
+| 6/12, 4 h | carte des temps (détection étalonnée, grille vérifiée contre boucles.py) ; réponses aux chapitres |
+| 6/12, 4 h 30 | sons du jeu extraits, mixage d'un chapitre, mixage final préparé ; `SON-PRET-partiel` ; la planche de la charte attend le verrou |
