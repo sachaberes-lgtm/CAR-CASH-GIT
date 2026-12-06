@@ -79,16 +79,17 @@
    "id": "M1",
    "nom": "le drone plonge",
    "de": 548,
-   "a": 714,
+   "a": 651,
    "source": {
     "film": "ch1/films/ch1-m1/ch1-m1.mp4",
     "image": 40
-   }
+   },
+   "coupe_pourquoi": "verdict M1 film v2 : accordé de 40 à ~140 ; coupé après l'image 142 du film (chapitre 651 = 5 temps après 548, dans la fenêtre 130–150)"
   },
   {
    "id": "M2",
    "nom": "dans la meute",
-   "de": 714,
+   "de": 651,
    "a": 797,
    "source": {
     "film": "ch1/films/ch1-m2/ch1-m2.mp4",

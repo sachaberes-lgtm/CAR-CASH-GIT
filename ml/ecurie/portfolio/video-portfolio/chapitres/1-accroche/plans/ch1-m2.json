@@ -1,7 +1,7 @@
 {
  "nom": "ch1-m2",
  "note": "Chapitre 1, plans M2 (714-796) et M2b (797-878), un seul film : la meute de niveaux (6001147, max), course 19,0 -> 21,75 s en temps réel. Les deux seuls vrais dépassements de la route 0 hors des fenêtres prises (moments.js) : main-lente sur meneur-g51 à 20,2 s, machine sur meneur-g51 à 21,6 s. La fenêtre 6,8-8,6 s de 6001147 est à ch1 (M1) : chef, 6/12.",
- "duree": 2.05,
+ "duree": 3.1,
  "ips": 60,
  "sortie": {
   "largeur": 1920,
@@ -83,14 +83,14 @@
  "temps": [
   {
    "a": 0,
-   "course": 18.05
+   "course": 17.016667
   },
   {
    "a": 0.666667,
-   "course": 18.716667
+   "course": 17.683333
   },
   {
-   "a": 2.05,
+   "a": 3.1,
    "course": 20.1
   }
  ],
@@ -115,7 +115,7 @@
    "vise": -20,
    "fov": 60,
    "de": 0.658333,
-   "a": 2.05,
+   "a": 3.1,
    "note": "v2 (6/12, conditions de la chef) : caméra 12 m DEVANT le meneur, 8 m de haut, 15 m de côté, tournée vers l'arrière (visée 20 m derrière lui), champ 60°. Hors banc (outils/m2-v2-cherche.js, poses du film v1) : meneur entier ≥ 202 px vu à ~55° (trois quarts), main-lente entière sur les 83 images, 47 → 209 px, vue de 18 à 42°. main-lente sort du cadre par le bas vers 20,1 s quoi qu'on fasse (elle plonge sous la caméra) : M2 montre donc 18,717 → 20,1 s et finit à sa sortie.",
    "cote": 15
   }
@@ -127,8 +127,9 @@
  "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral",
  "utile": [
   40,
-  123
+  186
  ],
  "note_coupe": "6/12 (ch1, film M3 : l'image 40 montrait encore la caméra de l'élan) : les coupes entre plans de caméra sont posées au MILIEU de deux images (0,658333 = 39,5/60 ; 2,041667 = 122,5/60), sinon l'image du bord tombe dans le plan d'avant ; l'élan tient la caméra immobile au réglage de départ du plan montré, et une caméra fixe est UN seul plan (son point « pris » est relatif au plan).",
- "note_v2": "v2 (6/12) : ce film ne fait plus que M2 (course 18,717 → 20,1 s, main-lente fond du ciel et dépasse le meneur). M2b (« bon, ne bouge pas », chef) est pris dans le film v1 : ch1/films/ch1-m2b/ch1-m2.mp4, images 123–204 (travelling de profil, machine se pose à côté du meneur à 21,5 s). Pas de saut de temps dans un film."
+ "note_v2": "v2 (6/12) : ce film ne fait plus que M2 (course 18,717 → 20,1 s, main-lente fond du ciel et dépasse le meneur). M2b (« bon, ne bouge pas », chef) est pris dans le film v1 : ch1/films/ch1-m2b/ch1-m2.mp4, images 123–204 (travelling de profil, machine se pose à côté du meneur à 21,5 s). Pas de saut de temps dans un film.",
+ "note_v2b": "v2b (6/12, verdict M1 film v2 : M1 coupé à l'image 143 du film = image 651 du chapitre, 5 temps ; « le plan suivant montre une caisse d'au moins 200 px ») : M2 commence plus tôt et dure 146 images (chapitre 651–796), course 17,683 → 20,1 s ; même caméra (meneur de trois quarts ≥ 200 px)."
 }
