@@ -1,0 +1,103 @@
+{
+  "nom": "ch6-essai-expert-10s-v2",
+  "note": "ch6, essai de 10 s des depassements, v2 (verdict v1 : fond accorde, image refusee). Meme scene (expert-contre-meute, max, 6000481, avances). Aucune teinte : on ne peint pas les voitures du jeu. Cameras choisies pour que les deux voitures de chaque depassement soient dans le cadre, chacune a plus de 120 px de large, a +-0,3 s de l'instant (tournage/cadrage.js sur camera.json) : 22,47 s camera devant et sur le cote qui regarde arriver les voitures ; 25,9 s et 29,45 s cameras basses de trois-quarts, de chaque cote (la route penche de 18 deg a 25,9 s : la camera du studio garde la verticale du monde). Le drone est coupe.",
+  "priorite": 1,
+  "ips": 60,
+  "duree": 10,
+  "sortie": {
+    "largeur": 1920,
+    "hauteur": 1080,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
+  "voitures": [
+    {
+      "rejeu": "expert-g6000481",
+      "nom": "l'expert"
+    },
+    {
+      "rejeu": "g215-e8ad572c-g6000481",
+      "nom": "g215-e8ad572c",
+      "avance": 1.06
+    },
+    {
+      "rejeu": "temoin-g6000481",
+      "nom": "temoin",
+      "avance": 1.46
+    },
+    {
+      "rejeu": "nitro-tenue-g6000481",
+      "nom": "nitro-tenue",
+      "avance": 1.04
+    },
+    {
+      "rejeu": "sans-suivi-g6000481",
+      "nom": "sans-suivi",
+      "avance": 7.62
+    },
+    {
+      "rejeu": "machine-reaction-g6000481",
+      "nom": "machine-reaction",
+      "avance": 6.06
+    },
+    {
+      "rejeu": "g215-1221f707-g6000481",
+      "nom": "g215-1221f707",
+      "avance": 10.18
+    }
+  ],
+  "hote": "expert-g6000481",
+  "temps": [
+    {
+      "a": 0,
+      "course": 21.0
+    },
+    {
+      "a": 10,
+      "course": 31.0
+    }
+  ],
+  "plans": [
+    {
+      "de": 0,
+      "a": 3.2,
+      "camera": "poursuite",
+      "cible": "expert-g6000481",
+      "recul": -8,
+      "hauteur": 8,
+      "cote": -18,
+      "vise": 3,
+      "fov": 50
+    },
+    {
+      "de": 3.2,
+      "a": 6.6,
+      "camera": "poursuite",
+      "cible": "expert-g6000481",
+      "recul": 8,
+      "hauteur": 3,
+      "cote": -10,
+      "vise": -3,
+      "fov": 42
+    },
+    {
+      "de": 6.6,
+      "a": 10,
+      "camera": "poursuite",
+      "cible": "expert-g6000481",
+      "recul": 8,
+      "hauteur": 3,
+      "cote": 10,
+      "vise": -3,
+      "fov": 36
+    }
+  ],
+  "ombres": {
+    "carte": 4096,
+    "rayon": 80
+  }
+}

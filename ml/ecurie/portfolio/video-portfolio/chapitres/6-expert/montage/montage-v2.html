@@ -1,0 +1,123 @@
+<!doctype html><meta charset="utf-8"><title>ch6 : montage d'un plan du studio (v2, charte)</title>
+<body style="background:#000;color:#ccc;margin:0"><pre id="etat" style="position:fixed;top:0;left:0;margin:4px;z-index:2">…</pre>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/police.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/charte.js"></script>
+<script>
+/* ===== CHAPITRE 6 : LE MONTAGE D'UN PLAN DU STUDIO, V2 SUR LA CHARTE (6/12/2026, session ch6 ; verdict de l'essai v1 : « l'image est refusee ») =====
+   Relit un film du studio image par image (lecteur-plan.js), pose l'habillage par-dessus avec les composants de la charte (charte/charte.js :
+   police du jeu en blocs, accents redessines, ombre dure + halo sombre) et sort le tout par l'encodeur commun (film deja etalonne par le studio).
+   Ce qui est pose (verdict v1, points 3 a 5) :
+   - « EXPERT », etiquette or au-dessus de la voiture a main de robot (on ne peint plus la voiture du jeu) ;
+   - « +N S » (son avance), etiquette cyan au-dessus de chaque bot assez proche (18 px de haut au moins a l'ecran), sans chevauchement :
+     la plus proche de la camera garde la sienne ;
+   - un seul clavier, celui de l'expert, en grand en bas a droite (touches de 64 px), allume par SES vraies touches (journal du rejeu) ;
+   - « LES BOTS PARTENT AVEC DE L'AVANCE » en haut a gauche pendant tout le plan (condition d'honnetete du verdict casting-expert-max) ;
+   - en bas a gauche : le chrono de l'expert, ses PIÈCES (evenements piece de sa trajectoire) et ses KM/H du compteur du jeu (au sol : kmh x vm,
+     code/moteur/boucle-2-conduite.js:140 ; en vol, rien plutot qu'un chiffre faux).
+   Le son : &son=<chemin dans le labo d'un WAV stereo 48 kHz> (mixer.cjs de charte-son : conduite + sons du plan), recale a l'image DE ; sinon silence.
+   Parametres : ?film=<dossier du labo>&plan=<nom du plan>&robot=<id du rejeu de l'expert>&labo=<labo des rejeux>[&plan9=<plan .json dans le depot>]
+                [&son=<wav>][&nom=<sortie.mp4>][&de=0&a=N]
+   Lance par : node reglages/lancer-page.cjs chapitres/6-expert/montage "montage-v2.html?…" "$VIDEO_LABO/ch6/…" --qui "ch6 montage" */
+'use strict';
+const Q=new URLSearchParams(location.search),R={};window.__resultat=R;
+const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+const W=1920,H=1080,K=CHARTE.C;
+
+/* le journal des touches d'un rejeu : « n images depuis le changement d'avant, puis la touche » ; MAJUSCULE enfoncee, minuscule relachee ;
+   G D H B N = gauche droite haut bas ESPACE. Rend, par image de course, un masque : 1 G, 2 D, 4 H, 8 B, 16 N. */
+function masques(touches,n){
+  const M=new Uint8Array(n+1),BIT={G:1,D:2,H:4,B:8,N:16};let i=0,m=0,k=0;
+  while(k<touches.length){let s='';while(k<touches.length&&/[0-9]/.test(touches[k]))s+=touches[k++];const l=touches[k++];if(l===undefined)break;
+    const d=+s||0;for(let j=0;j<d&&i<=n;j++)M[i++]=m;const L=l.toUpperCase();if(BIT[L]){if(l===L)m|=BIT[L];else m&=~BIT[L];}}
+  while(i<=n)M[i++]=m;return M;}
+
+/* le clavier de l'expert : les cinq touches du jeu (← ↑ → ↓ en croix, ESPACE dessous), en blocs pairs, allumees quand elles sont tenues ;
+   les fleches sont dessinees en blocs (la police du jeu n'en a pas) ; lisibilite de la charte (ombreDouce) */
+const FLECHE={4:[[3],[2,3,4],[1,2,3,4,5],[3],[3]],8:[[3],[3],[1,2,3,4,5],[2,3,4],[3]],1:[[2],[1,2],[0,1,2,3,4,5],[1,2],[2]],2:[[3],[3,4],[0,1,2,3,4,5],[3,4],[3]]};
+function clavier(g,droite,bas,u,m,col){
+  const pas=CHARTE.pair(u*1.08),x0=CHARTE.pair(droite-3*pas),y0=CHARTE.pair(bas-2.6*pas);
+  const touche=(x,y,w,h,on,bit)=>{x=CHARTE.pair(x);y=CHARTE.pair(y);w=CHARTE.pair(w);h=CHARTE.pair(h);
+    g.fillStyle=on?col:K.encre1;g.globalAlpha=on?1:.78;g.fillRect(x,y,w,h);g.globalAlpha=1;
+    g.fillStyle=on?K.blanc||'#fff':col;const e=4;g.fillRect(x,y,w,e);g.fillRect(x,y+h-e,w,e);g.fillRect(x,y,e,h);g.fillRect(x+w-e,y,e,h);
+    if(bit&&FLECHE[bit]){const P=FLECHE[bit],q=CHARTE.pair(u/10),ox=CHARTE.pair(x+w/2-3*q),oy=CHARTE.pair(y+h/2-2.5*q);g.fillStyle=on?K.encre0:col;
+      P.forEach((ligne,j)=>ligne.forEach(c=>g.fillRect(ox+c*q,oy+j*q,q,q)));}};
+  CHARTE.ombreDouce(g,gg=>{gg.fillStyle='#000';gg.fillRect(x0-8,y0-8,3*pas+16,2*pas+u*.55+24);},1);
+  for(const [cx,cy,b] of [[1,0,4],[0,1,1],[1,1,8],[2,1,2]])touche(x0+cx*pas,y0+cy*pas,u,u,!!(m&b),b);
+  touche(x0,y0+2*pas+4,3*pas-(pas-u),u*.55,!!(m&16),0);}
+
+/* un texte de la charte (blocs pairs, ombre dure + halo) : x a gauche, base = ligne de base */
+const ecrire=(g,s,x,base,p,couleur)=>CHARTE.peindreLisible(g,CHARTE.blocs(s,x,base-7*p,p),{couleur});
+const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10%10);
+
+/* un WAV (PCM 16 ou float 32), stereo : rend [gauche, droite] en Float32Array */
+function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
+  while(o+8<=d.byteLength){const id=String.fromCharCode(d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)),n=d.getUint32(o+4,true);
+    if(id==='fmt ')fmt={f:d.getUint16(o+8,true),c:d.getUint16(o+10,true),r:d.getUint32(o+12,true),b:d.getUint16(o+22,true)};
+    if(id==='data')data={o:o+8,n};o+=8+n+(n&1);}
+  if(!fmt||!data)throw new Error('WAV illisible');if(fmt.r!==48000)throw new Error('WAV a '+fmt.r+' Hz (48000 attendu)');
+  const oct=fmt.b/8,n=Math.floor(data.n/(oct*fmt.c)),G=new Float32Array(n),D=new Float32Array(n);
+  for(let i=0;i<n;i++)for(let c=0;c<Math.min(2,fmt.c);c++){const p=data.o+(i*fmt.c+c)*oct,v=fmt.f===3?d.getFloat32(p,true):d.getInt16(p,true)/32768;(c?D:G)[i]=v;}
+  if(fmt.c===1)D.set(G);return [G,D];}
+
+(async()=>{try{
+  const FILM=Q.get('film'),PLAN=Q.get('plan'),ROBOT=Q.get('robot'),LABO=Q.get('labo')||'ch6/labo';
+  const IM=await (await fetch('/labo/'+FILM+'/images.json')).json();
+  const ids=IM.voitures,N0=IM.images.length,DE=+(Q.get('de')||0),A=+(Q.get('a')||N0),N=A-DE;
+  const rejeux=await Promise.all(ids.map(id=>fetch('/labo/'+LABO+'/rejeux/'+id+'.json').then(r=>r.json())));
+  const robot=ids.indexOf(ROBOT);if(robot<0)throw new Error('rejeu de l\'expert absent du plan : '+ROBOT);
+  const MR=masques(rejeux[robot].touches||'',rejeux[robot].images||20000);
+  /* la trajectoire sans ecran de l'expert (le serveur commun ne sert pas les .gz : une copie decompressee <id>.json d'abord) */
+  let traj;{const tj=await fetch('/labo/'+LABO+'/trajectoires/'+ROBOT+'.json');
+    if(tj.ok)traj=await tj.json();else{const tz=await fetch('/labo/'+LABO+'/trajectoires/'+ROBOT+'.json.gz');if(!tz.ok)throw new Error('trajectoire introuvable : '+ROBOT);
+      traj=JSON.parse(await new Response(tz.body.pipeThrough(new DecompressionStream('gzip'))).text());}}
+  const pieces=traj.ev.filter(e=>e[1]==='piece').map(e=>e[0]);
+  const cT=traj.cols.indexOf('t'),cK=traj.cols.indexOf('kmh'),cV=traj.cols.indexOf('vm'),cM=traj.cols.indexOf('m');
+  const kmhA=t=>{let r0=null;for(const r of traj.ech){if(r[cT]>t)break;r0=r;}return r0&&r0[cM]===0?r0[cK]*(cV>=0?r0[cV]:1):null;};
+  /* les avances : images.json du studio (champ avance, 2000f3034), sinon le plan */
+  const P9=Q.get('plan9')?await (await fetch('/depot/'+Q.get('plan9'))).json():null;
+  const avance=IM.avance||ids.map(id=>{const v=P9&&P9.voitures.find(x=>x.rejeu===id);return (v&&+v.avance)||0;});
+  const FANTOMES=avance.some(a=>a>0);
+  /* les donnees image par image (f = image du montage, 0 = DE) */
+  const tC=f=>IM.images[Math.min(A-1,DE+f)].course;
+  const nPieces=f=>pieces.filter(t=>t<=tC(f)).length,vKmh=f=>{const k=kmhA(tC(f));return k===null?-1:Math.round(k);};
+  let son=null;if(Q.get('son')){son=lireWav(await (await fetch('/labo/'+Q.get('son'))).arrayBuffer());}
+  R.source={film:FILM,plan:PLAN,robot:ROBOT,voitures:ids,avances:avance,pieces:pieces.length,son:Q.get('son')||null};
+  const plan=await LecteurPlan.ouvrir('/labo/'+FILM+'/'+PLAN+'.mp4');
+  if(plan.images!==N0)throw new Error('le film a '+plan.images+' images, images.json '+N0);
+  const ch=new OffscreenCanvas(W,H),gh=ch.getContext('2d');
+  const enc=await EncodeurCommun.ouvrir({nom:Q.get('nom')||('ch6-'+PLAN+'.mp4'),images:N});
+  const t0=performance.now();let planAvant=null;const depuis=ids.map(()=>-1);
+  for(let i=DE;i<A;i++){const f=i-DE,im=IM.images[i],er=im.ecran[robot];
+    gh.clearRect(0,0,W,H);
+    /* les etiquettes : l'expert d'abord (il garde toujours la sienne), puis les bots du plus proche au plus loin, sans chevauchement */
+    const vus=[],pose=(x,y,w,h)=>{for(const b of vus)if(x<b[0]+b[2]&&b[0]<x+w&&y<b[1]+b[3]&&b[1]<y+h)return false;vus.push([x,y,w,h]);return true;};
+    const taille=k=>{const e=im.ecran[k];return e&&e[4]?Math.abs(e[3]-e[1]):0;};
+    const ordre=[robot].concat(ids.map((_,k)=>k).filter(k=>k!==robot).sort((p,q)=>taille(q)-taille(p)));
+    for(const k of ordre){const e=im.ecran[k],dedans=e&&e[4]&&e[0]>-50&&e[0]<W+50&&e[1]>60&&e[1]<H;
+      const vise=dedans&&(k===robot||taille(k)>=18);
+      if(!vise){depuis[k]=-1;continue;}
+      const txt=k===robot?'EXPERT':'+'+avance[k].toFixed(1).replace('.',',')+' S',p=CHARTE.G.tailles.mention,w=CHARTE.largeurTexte(txt,p)+4*p,h=11*p;
+      if(!pose(e[0]-w/2,e[1]-4*p-h,w,h+4*p)){depuis[k]=-1;continue;}
+      if(depuis[k]<0)depuis[k]=f;
+      CHARTE.etiquette(gh,f-depuis[k],{texte:txt,x:e[0],y:e[1],couleur:k===robot?K.or:K.cyan,couleurTexte:k===robot?K.or:K.texte});}
+    /* les textes fixes : en haut l'avance, en bas le chrono, les pieces et les km/h, a droite le clavier */
+    if(FANTOMES)CHARTE.mention(gh,f,{texte:'LES BOTS PARTENT AVEC DE L\'AVANCE',coin:'hg',couleur:K.cyanClair,duree:N+60});
+    CHARTE.compteur(gh,f,{valeur:g=>Math.round(tC(g)*10),format:n=>chrono(n/10),p:8,ligne:900,couleur:K.texte});
+    CHARTE.compteur(gh,f,{valeur:nPieces,chiffres:3,p:8,etiquette:'PIÈCES',ligne:984,couleur:K.texte});
+    if(vKmh(f)>=0)CHARTE.compteur(gh,f,{valeur:vKmh,chiffres:3,p:8,etiquette:'KM/H',x:720,ligne:984,couleur:K.texte});
+    clavier(gh,CHARTE.G.droite,CHARTE.G.ligneBas,64,MR[Math.min(Math.round(im.course*60),MR.length-1)],K.or);
+    const img=await plan.image(i);
+    const coupe=planAvant!==null&&im.plan!==planAvant;planAvant=im.plan;
+    await enc.image({film:img,filmEtalonne:true,habillage:ch,coupe:coupe||i===DE});img.close();
+    if(i%30===0)dire('image '+i+'/'+A);}
+  const L=N*800;let G=new Float32Array(L),D=new Float32Array(L);
+  if(son){G.set(son[0].subarray(DE*800,DE*800+L));D.set(son[1].subarray(DE*800,DE*800+L));}
+  enc.son(G,D);
+  const b=await enc.fermer();b.msParImage=+((performance.now()-t0)/N).toFixed(1);R.bilan=b;
+  dire((b.ok?'FINI ':'ECHEC ')+JSON.stringify(b));
+}catch(e){dire('ECHEC '+(e.stack||e));}})();
+</script>
