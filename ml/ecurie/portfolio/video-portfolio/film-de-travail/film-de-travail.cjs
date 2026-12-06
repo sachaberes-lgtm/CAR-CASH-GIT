@@ -115,14 +115,21 @@ function tournageAttend() {
   const pid = +((t.match(/pid (\d+)/) || [])[1] || 0); if (!pid || !vivant(pid)) return false;
   return !PLACES.some(L => { const q = lireQui(L); return q && (q.startsWith(pid + ' ') || new RegExp('-' + pid + '(\\D|$)').test(q)); });
 }
-let MA_PLACE = null;
-function rendrePlace() { if (MA_PLACE && (lireQui(MA_PLACE) || '').startsWith(process.pid + ' ')) fs.rmSync(MA_PLACE, { recursive: true, force: true }); MA_PLACE = null; }
+let MA_PLACE = null, MON_QUI = null;
+const VERROU_BANC = process.env.VIDEO_VERROU_BANC || path.join(os.homedir(), 'cash-car', 'verrou-banc.sh');
+/* rendre SA place : « verrou-banc.sh rendre-qui <qui> » (la commande commune de la chef, 6/12), puis, filet, le dossier s'il est encore à notre pid */
+function rendrePlace() {
+  if (!MA_PLACE) return;
+  try { if (MON_QUI && fs.existsSync(VERROU_BANC)) execFileSync('bash', [VERROU_BANC, 'rendre-qui', MON_QUI], { stdio: 'ignore' }); } catch (e) {}
+  if ((lireQui(MA_PLACE) || '').startsWith(process.pid + ' ')) fs.rmSync(MA_PLACE, { recursive: true, force: true });
+  MA_PLACE = null;
+}
 process.on('exit', rendrePlace); for (const sg of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sg, () => { rendrePlace(); process.exit(1); });
 async function prendrePlace(qui) {
   let dit = 0;
   for (;;) {
     if (!tournageAttend()) for (const L of PLACES) {
-      try { fs.mkdirSync(L); fs.writeFileSync(path.join(L, 'qui'), process.pid + ' ' + Math.floor(Date.now() / 1000) + ' ' + qui + '\n'); MA_PLACE = L; dire('  place du banc prise (' + path.basename(L) + ')'); return; }
+      try { fs.mkdirSync(L); fs.writeFileSync(path.join(L, 'qui'), process.pid + ' ' + Math.floor(Date.now() / 1000) + ' ' + qui + '\n'); MA_PLACE = L; MON_QUI = qui; dire('  place du banc prise (' + path.basename(L) + ')'); return; }
       catch (e) { const q = lireQui(L), t = q ? +q.split(' ')[1] : 0; if (t && Date.now() / 1000 - t > 900 && !vivant(+q.split(' ')[0])) { dire('  place abandonnée reprise : ' + q); fs.rmSync(L, { recursive: true, force: true }); } }
     }
     if (Date.now() - dit > 300000) { dit = Date.now(); dire('  en attente d\'une place du banc (priorité 3 : les tournages passent d\'abord)'); }
