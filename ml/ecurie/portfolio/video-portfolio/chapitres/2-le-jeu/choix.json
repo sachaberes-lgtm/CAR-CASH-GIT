@@ -2,10 +2,10 @@
  "_lisez": "Les choix du chapitre 2 : quelle course (rejeu, dans $VIDEO_LABO/ch2/labo/rejeux) et quel instant de course pour chaque plan. outils/plans.js en fait les plans du studio (plans/*.json). moment = temps de course (s) du moment du plan ; momentDansLePlan = ou il tombe dans le plan (s du film, sinon le milieu). Les heures viennent de outils/lire.js (lecture-<rejeu>.json dans le labo).",
  "A": {
   "A1": {
-   "rejeu": "elite-g6001184",
-   "moment": 515.5,
-   "momentDansLePlan": 1.9,
-   "pourquoi": "MER DE NUAGES matin (route 11) : decollage de 2,4 s, 50 m de haut, figure payee, au palier 30, dans les nuages ; le titre se pose sur la premiere seconde"
+   "rejeu": "elite-g6000481",
+   "moment": 311.9,
+   "momentDansLePlan": 1.0,
+   "pourquoi": "MER DE NUAGES matin (route 6 de la 6000481) : double salto au palier 30, figure payee ; avant toute seconde chance (la 6001184 n'a de nuages au matin qu'apres la sienne, a 418 s : caisse rebatie). Le titre se pose sur la premiere seconde, avant le decollage"
   },
   "A2": {
    "rejeu": "elite-g6001184",

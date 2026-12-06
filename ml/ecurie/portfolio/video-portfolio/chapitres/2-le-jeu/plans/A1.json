@@ -30,23 +30,23 @@
  "duree": 3.5667,
  "voitures": [
   {
-   "rejeu": "elite-g6001184"
+   "rejeu": "elite-g6000481"
   }
  ],
- "hote": "elite-g6001184",
+ "hote": "elite-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 513.6
+   "course": 310.9
   },
   {
    "a": 3.5667,
-   "course": 517.1667
+   "course": 314.4667
   }
  ],
  "plans": [
   {
-   "cible": "elite-g6001184",
+   "cible": "elite-g6000481",
    "de": 0,
    "a": 3.5667,
    "camera": "poursuite",
@@ -65,5 +65,5 @@
    ]
   }
  ],
- "note": "ch2 A1 (images 0-213) : MER DE NUAGES matin (route 11) : decollage de 2,4 s, 50 m de haut, figure payee, au palier 30, dans les nuages ; le titre se pose sur la premiere seconde"
+ "note": "ch2 A1 (images 0-213) : MER DE NUAGES matin (route 6 de la 6000481) : double salto au palier 30, figure payee ; avant toute seconde chance (la 6001184 n'a de nuages au matin qu'apres la sienne, a 418 s : caisse rebatie). Le titre se pose sur la premiere seconde, avant le decollage"
 }

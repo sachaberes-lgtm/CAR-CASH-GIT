@@ -20,6 +20,12 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
 
 - **Les courses (condition 7 de la chef)** : graine 6001184 pour A1–A5, B et C ; graine 6001221 pour A6 (l'orbite au midi, pour ne pas montrer
   la même orbite du soir qu'en section C). Pilote d'élite à main de robot 3,2, régime max, jeu cashcar-v1627.
+- **A1 sur la graine 6000481** (MER DE NUAGES au matin, double salto à 311,9 s, palier 30) : la 6001184 n'a de nuages au matin qu'après sa
+  seconde chance (418 s), où la caisse rebâtie ne suit plus que sa pose d'ensemble (verdict des plans, chef).
+- **Rejeux « DIFFÉRENTS » au contrôle sans écran (6/12, 4 h)** : `rejouer.js` donne 27 672 images au lieu de 27 669 pour la 6000481 (même argent,
+  même fin) et DIFFÉRENTE aussi pour la 6001184. Mesuré : la position rejouée colle à la trajectoire enregistrée à moins de 3 m (bruit
+  d'échantillonnage à 2 000 km/h) jusqu'à la seconde chance (369 s) ; après, l'horloge est décalée de 3 images. Tous les plans tombent avant
+  la seconde chance de leur course.
 - **Pas de traînée du studio** (`trainee.on: false`) : le jeu pur, une seule voiture, ses effets du jeu gardés (`effetsJeu`).
 - **A1 en poursuite horizontale**, comme le découpage v3 (verdict des redites) : la relance de la chef parlait d'une « plongée de drone » ; j'ai
   gardé la poursuite, la plongée étant au ch1.
