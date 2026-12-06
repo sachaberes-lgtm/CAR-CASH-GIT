@@ -65,10 +65,28 @@ async function chargerJeu(nom,o){
   const SIM9=(R.jeu&&R.jeu.simulateur)||'avant-relief',REQ9=(N9.requetes&&N9.requetes[SIM9])||N9.requete;
   const cadre=document.createElement('iframe');cadre.style.width=(o.w||640)+'px';cadre.style.height=(o.h||360)+'px';
   $('scene').innerHTML='';$('scene').appendChild(cadre);
-  await new Promise(ok=>{cadre.onload=ok;cadre.src='/jeu/__projection.html'+REQ9+(REGIME==='allege'?'&allege=1&poste=3':'&poste=3')+(o.extra||'');});
+  /* ===== &lier=0 : CHAQUE OBJET DESSINE DES SA 1re IMAGE (6/12, ch3 « la carrosserie arrive ~30 images de jeu apres le debut du plan », ch2 « 29 images
+     presque noires au debut de A5c ») =====
+     En course, le jeu a un GARDE (LIERC, interface/vignette-moteur.js) : un objet dont le programme n'est pas encore lie n'est pas dessine, et 3 programmes
+     neufs au plus naissent par image du jeu. Les clones du studio (matieres copiees) et le rendu du film (sa camera, ses lumieres cachees, sa taille)
+     demandent des programmes neufs : ils sortaient ~30 images de jeu en retard (panneaux et roues absents, ou image presque noire). `?lier=0` = la
+     compilation d'avant, synchrone : tout est dessine des la 1re image du film. Le simulateur n'a rien a lier (lierPret toujours vrai) : la course n'en
+     depend pas. Controle : le garde doit etre eteint et aucun objet saute pendant le film (journal et controle.json, « garde »). */
+  await new Promise(ok=>{cadre.onload=ok;cadre.src='/jeu/__projection.html'+REQ9+(REGIME==='allege'?'&allege=1&poste=3':'&poste=3')+'&lier=0'+(o.extra||'');});
   const w=cadre.contentWindow,env=w.__ENV;
   if(!env||!w.__EV)throw new Error('le jeu ne s\'est pas charge (pas de porte de lecture)');
+  /* (6/12) le stockage du simulateur (serveur.js, STOCKAGE_SIM) : sans lui, la sauvegarde d'une course passe a la page suivante */
+  if(w.__STOCKAGE_SIM!==true)journal('ATTENTION '+nom+' : le stockage du simulateur n\'est pas en place (la sauvegarde d\'une course peut passer a la suivante)');
   await attends(o.attente||2500);
+  /* ===== LES POLICES AVANT LA COURSE (6/12, ch2 et chef : « tmax ») =====
+     La chauffe de l'atelier (atelierChauffe, interface/vignette-moteur.js) attend que document.fonts.check('26px "Press Start 2P"') soit vrai.
+     Le simulateur n'a pas de check : l'atelier s'y bâtit des la 1re occasion (main-ch2-g6000481 : a l'ecran de mort, image 18 979, 60 198 tirages
+     de buildGarageRoom, puis burnPools a l'image suivante). Le navigateur, police pas encore chargee, le batissait plus tard : 3 images de hasard
+     decale, controle refuse. Les six polices du jeu sont donc chargees ICI, avant le depart : check est vrai, l'atelier se batit a la meme
+     image que sans ecran, et le film garde ses vraies polices. */
+  {const fo=w.document.fonts,P9=['Press Start 2P','CC Symboles','CC Silkscreen','CC Jersey','CC Sixtyfour','CC Jacquard'];
+    if(fo&&fo.load){await Promise.race([Promise.all(P9.map(f=>fo.load('26px "'+f+'"').catch(()=>null))).then(()=>fo.ready),attends(20000)]);
+      const manque=P9.filter(f=>!fo.check('26px "'+f+'"'));if(manque.length)journal('ATTENTION '+nom+' : polices du jeu pas chargees ('+manque.join(', ')+') : la chauffe de l\'atelier peut tomber a une autre image que sans ecran');}}
   const g={sandbox:w,ev:e=>w.__EV(e),clk:env.clk,tick:env.tick,minuteries:env.minuteries,raf:env.raf,fire:env.fire,seed:env.seed};
   const J=M.creer({silence:true,charge:()=>g,noms:N9.noms,simulateur:SIM9});
   M.Y.installer(J);J.ev(M.P.JR_CODE);
@@ -276,7 +294,20 @@ function outilsCamera(RECS,plan,routeHote){
       /* poids continu (aucun saut quand une voiture passe la limite) : 1 pres de la mediane, 0,37 a GR, presque 0 a 1,5 GR */
       const s=[0,0,0];let W=0;for(const p of L){const w=Math.exp(-Math.pow(Math.hypot(p[0]-med[0],p[1]-med[1],p[2]-med[2])/GR,4));W+=w;s[0]+=w*p[0];s[1]+=w*p[1];s[2]+=w*p[2];}
       return {p:W>1e-9?s.map(x=>x/W):med,q:[0,0,0,1]};}
+    if(c==='barycentre')return {p:bary(tc),q:[0,0,0,1]};
     const r=parNom[c];if(!r)throw new Error('cible inconnue : '+c);return poseA(r,tc);};
+  /* ===== LE BARYCENTRE (6/12, chef pour ch1 M1 : « la moyenne des positions des voitures, lissee dans le temps, sans le saut de la mediane ») =====
+     cible "barycentre" : la moyenne des positions des voitures du plan de camera ("baryVoitures": [rejeux], sinon plan.barycentre, sinon toutes celles
+     dont "visible" n'est pas false), TOUTES comptees a chaque image : aucune n'entre ni ne sort de la moyenne, donc aucun saut (une voiture morte
+     reste a sa derniere pose, poseA). Puis lissee dans le temps : une gaussienne de "baryLissage" s (plan de camera, sinon plan.barycentreLissage ; 1 s
+     par defaut), 9 echantillons. */
+  let plCour=null;
+  const baryListe=()=>{const pl=plCour||{},N=pl.baryVoitures||plan.barycentre;if(pl.__bary)return pl.__bary;
+    const L=N?N.map(n=>{const r=parNom[n];if(!r)throw new Error('barycentre : voiture inconnue '+n);return r;}):RECS.filter((r,k)=>plan.voitures[k].visible!==false);
+    pl.__bary=L.length?L:RECS;return pl.__bary;};
+  const baryBrut=(tc,L)=>{const s=[0,0,0];for(const r of L){const p=poseA(r,tc).p;s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];}return s.map(x=>x/L.length);};
+  const bary=tc=>{const L=baryListe(),pl=plCour||{},sg=Math.max(0,(pl.baryLissage!=null?pl.baryLissage:(plan.barycentreLissage!=null?plan.barycentreLissage:1))/2);
+    if(sg<1e-3)return baryBrut(tc,L);const s=[0,0,0];let W=0;for(let k=-4;k<=4;k++){const w=Math.exp(-k*k/8),p=baryBrut(tc+k*sg/2,L);W+=w;s[0]+=w*p[0];s[1]+=w*p[1];s[2]+=w*p[2];}return s.map(x=>x/W);};
   const C=CAMERAS;
   /* LA VOITURE DE TETE (cible « tete », verdict meute v1, correction 4) : choisie UNE fois par plan, au milieu du plan, parmi les voitures
      montrees : la plus avancee dans le sens de marche du groupe. La camera la suit tout le plan (aucun saut si une autre la double). */
@@ -286,11 +317,11 @@ function outilsCamera(RECS,plan,routeHote){
     const L1=L0.filter(r=>{const p=poseA(r,tm).p;return Math.hypot(p[0]-med[0],p[1]-med[1],p[2]-med[2])<=2*GR;}),L=L1.length?L1:L0;let d=[0,0,0];for(const r of L){const a=poseA(r,tm-0.2).p,b=poseA(r,tm+0.2).p;d=[d[0]+b[0]-a[0],d[1]+b[1]-a[1],d[2]+b[2]-a[2]];}
     let best=L[0],bv=-1e18;for(const r of L){const p=poseA(r,tm).p,v=p[0]*d[0]+p[1]*d[1]+p[2]*d[2];if(v>bv){bv=v;best=r;}}
     pl.__tete=best.rejeu;journal('plan '+pl.de+'-'+pl.a+' s : la voiture de tete est '+best.rejeu);return pl.__tete;};
-  return {contexte(tc,u,pl){
+  return {contexte(tc,u,pl){plCour=pl;
     const cible=pl.cible==='tete'?tete(pl):(pl.cible||plan.voitures[0].rejeu),nm=c=>c==='tete'?tete(pl):(c||cible);
     const rep=c=>{const P=pos(c,tc),R=C.repere({p:P.p,q:P.q});return R;};
     const avantDoux=(c,plat)=>{const d=0.2,a=pos(c,tc-d).p,b=pos(c,tc+d).p,v=C.V.sub(b,a);if(plat)v[1]*=0.35;
-      if(C.V.len(v)<0.5){const R=C.repere(pos(c===('groupe')?RECS[0].rejeu:c,tc));return R.avant;}return C.V.norm(v);};
+      if(C.V.len(v)<0.5){const R=C.repere(pos(c==='groupe'||c==='barycentre'?RECS[0].rejeu:c,tc));return R.avant;}return C.V.norm(v);};
     return {u:u,tc:tc,pose:c=>pos(nm(c),tc),rep:c=>{const R=rep(nm(c));R.avant=avantDoux(nm(c),true);return R;},avantDoux:(c,plat)=>avantDoux(nm(c),plat),
       repA:(c,uu)=>{const tc2=COURSE((pl.de+(pl.a-pl.de)*uu));const P=pos(nm(c),tc2),R=C.repere({p:P.p,q:P.q});const d=0.2,a=pos(nm(c),tc2-d).p,b=pos(nm(c),tc2+d).p,v=C.V.sub(b,a);v[1]=0;if(C.V.len(v)>0.5)R.avant=C.V.norm(v);return R;}};
   }};
@@ -764,6 +795,9 @@ async function passe2(plan,RECS,CAM){
     if(f%10===0){const el=(performance.now()-tDeb)/1000;dit('tournage',(f+1)+'/'+NI+' images · '+(el/(f+1)).toFixed(2)+' s par image · reste ~'+Math.round(el/(f+1)*(NI-f-1))+' s');await tic();}
   }
   await envoie(true);
+  {let gl9=null;try{gl9=J.ev('dbgLier()');}catch(e){}const sautes=gl9&&gl9.garde?(gl9.garde.sautes|0)+(gl9.garde.refus|0)+(gl9.garde.refusCompile|0):-1,on=!!(gl9&&gl9.garde&&gl9.garde.on);
+    journal((on||sautes!==0?'ATTENTION ':'')+'garde du jeu (objets non dessines tant que leur programme n\'est pas lie) : '+(on?'ALLUME':'eteint')+' · objets sautes '+sautes);
+    await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({garde:{allume:on,sautes:sautes,ok:!on&&sautes===0,aide:'(6/12) ok = chaque objet dessine des sa 1re image (sinon : carrosserie ou decor en retard au debut du plan)'}})});}
   if(DEC)journal('decor entre deux images : '+(nDecManque?nDecManque+' sous-images sans releve (decor a l\'image entiere)':'toutes les sous-images'));
   /* LE CONTROLE DE L'HOTE pendant le tournage : sa course doit etre, decision par decision, celle de la passe 1 (elle-meme controlee) */
   const S1=RH9.serie,S2=G.serie;let diff=-1;for(let i=0;i<S2.length;i++){if(JSON.stringify(S1[i])!==JSON.stringify(S2[i])){diff=i;break;}}

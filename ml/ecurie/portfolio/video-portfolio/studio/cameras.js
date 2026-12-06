@@ -15,7 +15,7 @@
      embarquee  posee sur la caisse (decalage dans le repere de la voiture, vise devant)
      fixe       un point fixe du monde (pris par rapport a la voiture a un instant du plan), qui la regarde passer
      montee     de la poursuite vers le ciel, droit au-dessus du groupe, jusqu'a voir toute la route (h1)
-   La cible : « cible »: <rejeu> ou « groupe » (le centre des voitures visibles) ; « vise »: decalage du point vise (m, vers l'avant). */
+   La cible : « cible »: <rejeu> ou « groupe » (le centre des voitures visibles) ou « barycentre » (la moyenne de toutes, lissee : studio.html) ; « vise »: decalage du point vise (m, vers l'avant). */
 (function(racine){
 'use strict';
 const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],

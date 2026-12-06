@@ -113,6 +113,10 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   déphasage** (`lissage`, en images, 9 par défaut, jamais à travers une coupe). `cible` : un rejeu, ou `"groupe"` (le centre des voitures
   visibles : la médiane, puis une moyenne pondérée qui oublie une voiture partie à plus de `groupeRayon` = 35 m), ou `"tete"` (la voiture de
   tête : la plus avancée dans le sens de marche du groupe au MILIEU du plan, suivie tout le plan ; le journal la nomme).
+  Ou `"barycentre"` (6/12) : la moyenne des positions de TOUTES les voitures (celles de `baryVoitures` du plan de caméra, sinon
+  `plan.barycentre`, sinon toutes celles dont `visible` n'est pas `false`), sans tri ni seuil : aucun saut quand une voiture passe d'un bord
+  à l'autre (une voiture morte reste à sa dernière pose). Puis lissée dans le temps par une gaussienne de `baryLissage` s (plan de caméra,
+  sinon `plan.barycentreLissage`, 1 s par défaut).
 - **Un réglage animé** : une valeur fixe (`12`) ; `[début, fin]` (glisse en douceur sur la durée du plan) ; `[k0, k1, …, kn]` (des clés également
   espacées, courbe de Catmull-Rom) ; ou `{"cles": [[0, 55], [0.3, 60], [1, 85]]}` (des clés à des instants choisis, 0 à 1 du plan). Vaut pour
   `fov`, `recul`, `hauteur`, `cote`, `vise`, `rayon`, `avance`, `roulis`.
