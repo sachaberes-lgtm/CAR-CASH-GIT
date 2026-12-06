@@ -1,0 +1,157 @@
+{
+ "nom": "ch4-B-generation1-brouillon",
+ "note": "B1-B3 : la generation 1 (26 bots), au ras du sol, puis la selection — BROUILLON : doublures de la nuit, 2 i/s, pour la planche",
+ "debutDansLeChapitre": 600,
+ "ips": 2,
+ "duree": 12.5,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   1920,
+   1080
+  ],
+  "sousImages": 1,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "m1-g6000740",
+   "teinte": {
+    "couleur": "#9b4bf1",
+    "force": 0.25
+   }
+  },
+  {
+   "rejeu": "m2-g6000740",
+   "teinte": {
+    "couleur": "#9b4bf1",
+    "force": 0.25
+   }
+  },
+  {
+   "rejeu": "m3-g6000740",
+   "teinte": {
+    "couleur": "#9b4bf1",
+    "force": 0.25
+   }
+  },
+  {
+   "rejeu": "m4-g6000740",
+   "teinte": {
+    "mode": "desagrege",
+    "debut": 10.63,
+    "duree": 1
+   }
+  },
+  {
+   "rejeu": "m5-g6000740",
+   "teinte": {
+    "couleur": "#9b4bf1",
+    "force": 0.25
+   }
+  },
+  {
+   "rejeu": "m6-g6000740",
+   "teinte": {
+    "couleur": "#9b4bf1",
+    "force": 0.25
+   }
+  },
+  {
+   "rejeu": "m7-g6000740",
+   "teinte": {
+    "mode": "desagrege",
+    "debut": 10.63,
+    "duree": 1
+   }
+  },
+  {
+   "rejeu": "m8-g6000740",
+   "teinte": {
+    "couleur": "#9b4bf1",
+    "force": 0.25
+   }
+  }
+ ],
+ "hote": "m1-g6000740",
+ "temps": [
+  {
+   "a": 0,
+   "course": 4
+  },
+  {
+   "a": 10,
+   "course": 14
+  },
+  {
+   "a": 12.5,
+   "gel": true
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 5,
+   "camera": "drone",
+   "cible": "groupe",
+   "hauteur": [
+    60,
+    18
+   ],
+   "recul": [
+    -30,
+    6
+   ],
+   "vise": 12,
+   "fov": 55
+  },
+  {
+   "de": 5,
+   "a": 10,
+   "camera": "travelling",
+   "cible": "groupe",
+   "cote": [
+    12,
+    8
+   ],
+   "hauteur": 0.8,
+   "avance": [
+    -10,
+    10
+   ],
+   "fov": 42
+  },
+  {
+   "de": 10,
+   "a": 12.5,
+   "camera": "orbite",
+   "cible": "groupe",
+   "rayon": 28,
+   "hauteur": 14,
+   "angle": [
+    30,
+    110
+   ],
+   "fov": 50
+  }
+ ],
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "lissage": 1
+}

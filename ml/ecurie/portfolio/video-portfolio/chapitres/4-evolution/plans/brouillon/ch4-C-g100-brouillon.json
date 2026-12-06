@@ -1,0 +1,68 @@
+{
+ "nom": "ch4-C-g100-brouillon",
+ "note": "C : le meilleur de la generation 100, le meme passage — BROUILLON : doublures de la nuit, 2 i/s, pour la planche",
+ "debutDansLeChapitre": 1838,
+ "ips": 2,
+ "duree": 1.25,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   1920,
+   1080
+  ],
+  "sousImages": 1,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "m1-g6000740",
+   "teinte": {
+    "couleur": "#c335fa",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "m1-g6000740",
+ "temps": [
+  {
+   "a": 0,
+   "course": 5.2
+  },
+  {
+   "a": 1.25,
+   "course": 6.45
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 1.25,
+   "camera": "poursuite",
+   "cible": "m1-g6000740",
+   "recul": 11,
+   "hauteur": 3,
+   "cote": 2.5,
+   "vise": 10,
+   "fov": 56
+  }
+ ],
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "lissage": 1
+}

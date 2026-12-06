@@ -1,0 +1,67 @@
+{
+ "nom": "ch4-C-g215",
+ "note": "C : le meilleur de la generation 215, le meme passage",
+ "debutDansLeChapitre": 1913,
+ "ips": 60,
+ "duree": 3.117,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "CH4-G215-MEILLEUR",
+   "teinte": {
+    "couleur": "#ffc933",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "CH4-G215-MEILLEUR",
+ "temps": [
+  {
+   "a": 0,
+   "course": 5.2
+  },
+  {
+   "a": 3.117,
+   "course": 8.317
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 3.117,
+   "camera": "poursuite",
+   "cible": "CH4-G215-MEILLEUR",
+   "recul": 11,
+   "hauteur": 3,
+   "cote": 2.5,
+   "vise": 10,
+   "fov": 56
+  }
+ ],
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ }
+}

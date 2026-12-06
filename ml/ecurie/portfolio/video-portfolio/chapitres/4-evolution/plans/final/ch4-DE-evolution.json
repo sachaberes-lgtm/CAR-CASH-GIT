@@ -1,0 +1,139 @@
+{
+ "nom": "ch4-DE-evolution",
+ "note": "D1 les cinq ensemble, D2 la montee, E la pose longue (camera qui redescend)",
+ "debutDansLeChapitre": 2100,
+ "ips": 60,
+ "duree": 20,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "CH4-G1-MEILLEUR",
+   "teinte": {
+    "couleur": "#9b4bf1",
+    "force": 0.45
+   },
+   "trainee": "#9b4bf1"
+  },
+  {
+   "rejeu": "CH4-G10-MEILLEUR",
+   "teinte": {
+    "couleur": "#af49f2",
+    "force": 0.45
+   },
+   "trainee": "#af49f2"
+  },
+  {
+   "rejeu": "CH4-G50-MEILLEUR",
+   "teinte": {
+    "couleur": "#f73fda",
+    "force": 0.45
+   },
+   "trainee": "#f73fda"
+  },
+  {
+   "rejeu": "CH4-G100-MEILLEUR",
+   "teinte": {
+    "couleur": "#c335fa",
+    "force": 0.45
+   },
+   "trainee": "#c335fa"
+  },
+  {
+   "rejeu": "CH4-G215-MEILLEUR",
+   "teinte": {
+    "couleur": "#ffc933",
+    "force": 0.45
+   },
+   "trainee": "#ffc933"
+  }
+ ],
+ "hote": "CH4-G215-MEILLEUR",
+ "temps": [
+  {
+   "a": 0,
+   "course": 3
+  },
+  {
+   "a": 20,
+   "course": 23
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 5,
+   "camera": "poursuite",
+   "cible": "groupe",
+   "recul": [
+    14,
+    10
+   ],
+   "hauteur": [
+    1.8,
+    2.6
+   ],
+   "vise": 12,
+   "fov": 52
+  },
+  {
+   "de": 5,
+   "a": 20,
+   "camera": "montee",
+   "cible": "groupe",
+   "hauteur": {
+    "cles": [
+     [
+      0,
+      3
+     ],
+     [
+      0.167,
+      260
+     ],
+     [
+      1,
+      90
+     ]
+    ]
+   },
+   "recul": 10,
+   "devant": [
+    150,
+    220
+   ],
+   "fov": [
+    55,
+    62
+   ]
+  }
+ ],
+ "trainee": {
+  "duree": 1.5,
+  "largeur": 0.25,
+  "eclat": 2.4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "poseLongue": {
+  "note": "a faire par le studio : les trainees de 117 courses (une par pilote de tete distinct, generations 1 a 215), visibles a partir de t(g) = 7.5 + 7.5 * ((g-1)/214)^(1/2.2) s du film, couleur par generation ; liste : schemas/donnees-anim.js suite[g][4..5]"
+ }
+}

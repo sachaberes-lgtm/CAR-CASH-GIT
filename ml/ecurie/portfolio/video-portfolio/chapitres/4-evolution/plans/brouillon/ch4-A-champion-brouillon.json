@@ -1,0 +1,154 @@
+{
+ "nom": "ch4-A-champion-brouillon",
+ "note": "A1-A5 : le champion seul (titre, ADN, SE PLACER, NITRO, VOLER) — BROUILLON : doublures de la nuit, 2 i/s, pour la planche",
+ "debutDansLeChapitre": 0,
+ "ips": 2,
+ "duree": 10,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   1920,
+   1080
+  ],
+  "sousImages": 1,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "m3-g6000740",
+   "nom": "champion"
+  }
+ ],
+ "hote": "m3-g6000740",
+ "temps": [
+  {
+   "a": 0,
+   "course": 3.5
+  },
+  {
+   "a": 2.5,
+   "course": 6
+  },
+  {
+   "a": 5,
+   "course": 8.5,
+   "net": true
+  },
+  {
+   "a": 5.017,
+   "course": 14,
+   "net": true
+  },
+  {
+   "a": 6.867,
+   "course": 15.85,
+   "net": true
+  },
+  {
+   "a": 6.883,
+   "course": 24.8,
+   "net": true
+  },
+  {
+   "a": 8.733,
+   "course": 26.65,
+   "net": true
+  },
+  {
+   "a": 8.75,
+   "course": 51.4,
+   "net": true
+  },
+  {
+   "a": 10,
+   "course": 52.65
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 2.5,
+   "camera": "fixe",
+   "cible": "m3-g6000740",
+   "decalage": [
+    10,
+    0.6,
+    8
+   ],
+   "pris": 0.55,
+   "fov": 35
+  },
+  {
+   "de": 2.5,
+   "a": 5,
+   "camera": "orbite",
+   "cible": "m3-g6000740",
+   "rayon": 12,
+   "hauteur": 2.5,
+   "angle": [
+    200,
+    290
+   ],
+   "fov": 50
+  },
+  {
+   "de": 5,
+   "a": 6.867,
+   "camera": "poursuite",
+   "cible": "m3-g6000740",
+   "recul": 8,
+   "hauteur": 1.6,
+   "vise": 8,
+   "fov": 58
+  },
+  {
+   "de": 6.867,
+   "a": 8.75,
+   "camera": "poursuite",
+   "cible": "m3-g6000740",
+   "recul": [
+    7,
+    14
+   ],
+   "hauteur": [
+    1.8,
+    2.6
+   ],
+   "fov": [
+    58,
+    66
+   ]
+  },
+  {
+   "de": 8.75,
+   "a": 10,
+   "camera": "poursuite",
+   "cible": "m3-g6000740",
+   "recul": 10,
+   "hauteur": [
+    2,
+    6
+   ],
+   "fov": 60
+  }
+ ],
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "lissage": 1
+}

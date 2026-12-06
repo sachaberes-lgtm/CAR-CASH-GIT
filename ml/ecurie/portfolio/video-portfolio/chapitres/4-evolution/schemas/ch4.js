@@ -25,7 +25,7 @@ function couleurGen(g,a){const t=cl(g/215,0,1);const cles=[[0,268,85,62],[.35,33
   let i=0;while(i<cles.length-2&&t>cles[i+1][0])i++;const A=cles[i],B=cles[i+1],u=(t-A[0])/(B[0]-A[0]);
   let h1=A[1],h2=B[1];if(Math.abs(h2-h1)>180)h2+=h2<h1?360:-360;return hsl(((lin(h1,h2,u)%360)+360)%360,lin(A[2],B[2],u),lin(A[3],B[3],u),a);}
 
-let X=null, COUCHES=false, LEGER=false, PETIT=false;
+let X=null, COUCHES=false, LEGER=false, PETIT=false, REEL=false;   /* REEL : posees sur les vraies images du jeu (pas de formes de remplacement) */
 /* LEGER (lecture en direct) : pas de halo sur les petites voitures, le flou d'ombre est ce qui coute */
 function lueur(c,b){if(LEGER&&PETIT)return;X.shadowColor=c;X.shadowBlur=b;}
 function sansLueur(){X.shadowBlur=0;X.shadowColor='transparent';}
@@ -231,7 +231,7 @@ function planEvolution(f){
     CINQ.forEach((g,k)=>{const q=k/4, av=k*.05+q*u*.35, prof=lin(.95,.45,av);
       const x=W/2+(k-2)*lin(300,60,1-prof)*1.6, y=420+Math.pow(prof,2)*(H-420)*.9, s=lin(.3,1.2,Math.pow(prof,2));
       if(!COUCHES)voiture(x,y,s,couleurGen(g),{nitro:.6});
-      texte('GÉN. '+g,x,y-s*70,16,couleurGen(g),f-2112-k*4,2232-f,{centre:1,lueur:10});});
+      if(!REEL)texte('GÉN. '+g,x,y-s*70,16,couleurGen(g),f-2112-k*4,2232-f,{centre:1,lueur:10});});
     legende('LE MEILLEUR DE CHAQUE GÉNÉRATION',null,f,2250,2396,C.blanc);
     maquette('D1 · LE JEU : LES CINQ ENSEMBLE SUR LA ROUTE 0');
     return;
@@ -251,12 +251,12 @@ function vueDuCiel(f){
   /* la pose longue : une trace par pilote de tete NOUVEAU, generation apres generation ; le compteur avance a chaque generation */
   const gc=genPose(f);
   X.save();X.globalCompositeOperation=COUCHES?'source-over':'lighter';X.lineCap='round';
-  if(f>=2550){
+  if(f>=2550&&!REEL){
     for(let g=1;g<=gc;g++){if(!D.suite[g][4])continue;const age=f-tPose(g);const a=cl(age/12,0,1);
       X.strokeStyle=couleurGen(g,.2*a+(age<20?.5*(1-age/20):0));X.lineWidth=lin(1.4,2.4,g/215)*Math.max(.8,z*.8);trainee(g,0,cl(age/40,0,1)*1.001,zoomC);}
   }
   /* les cinq de D1, qui tracent pendant la montee puis restent dans l'image */
-  CINQ.forEach((g,k)=>{const u=pas(2400,2550,f), q=k/4, jus=sortie(u)*lin(.45,1,q)+.02;
+  if(!REEL)CINQ.forEach((g,k)=>{const u=pas(2400,2550,f), q=k/4, jus=sortie(u)*lin(.45,1,q)+.02;
     X.strokeStyle=couleurGen(g,f<2550?.95:lin(.95,.5,pas(2550,2650,f)));X.lineWidth=lin(3,5,q)*z*.8;lueur(couleurGen(g),f<2550?18:6);
     trainee(g,9,jus,zoomC);sansLueur();
     if(f<2560){const [x,y]=zoomC(...route(Math.min(jus,lin(.35,1,q)*.999)));X.fillStyle=C.blanc;X.fillRect(x-5,y-5,10,10);}});
@@ -276,7 +276,7 @@ function genPose(f){if(f<P0)return 0;if(f>=P1)return GN;const v=Math.pow((f-P0)/
 
 /* ===== L'IMAGE f ===== */
 function dessiner(ctx,f,o){
-  X=ctx;COUCHES=!!(o&&o.couches);LEGER=!!(o&&o.leger);
+  X=ctx;REEL=!!(o&&o.reel);COUCHES=REEL||!!(o&&o.couches);LEGER=!!(o&&o.leger);
   X.save();X.clearRect(0,0,W,H);if(!COUCHES){X.fillStyle=C.noir;X.fillRect(0,0,W,H);}
   if(f<150)entreeA1(f);
   else if(f<300)adnA2(f);
@@ -286,5 +286,5 @@ function dessiner(ctx,f,o){
   else planEvolution(f);
   X.restore();
 }
-window.CH4ANIM={dessiner,W,H,IPS,N:3300,MESURE,genPose,tPose};
+window.CH4ANIM={dessiner,W,H,IPS,N:3300,MESURE,genPose,tPose,couleurGen,CINQ};
 })();
