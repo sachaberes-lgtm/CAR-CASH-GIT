@@ -12,9 +12,9 @@ Session `ch3`, branche `claude/video-ch3-le-defi-ecda3e` (partie de `video-portf
 |---|---|
 | Découpage à l'image près, calé sur garage-lofi (82 temps/min, 30 s = 41 temps) | **fait** (`DECOUPAGE.md` v3, `partition.js` v3) |
 | L'échelle, composant commun ch3 / ch6 / ch7 | **livrée** (`echelle/`, signal `ECHELLE-PRETE`) ; ch6 et ch7 prévenus qu'elle ne sert plus qu'en surimpression |
-| Animatique v2 sur de vraies images du jeu | **faite** : `$VIDEO_LABO/ch3/ch3-animatique-v2.mp4`, planche `ch3-animatique-v2-planche.png` ; soumise à la session chef (`validation/ch3-decoupage-animatique-v2.md`) |
-| Plans A1–C3 tournés au studio | **attend** `studio` (`STUDIO-PRET`) et `casting` (voiture seule + 12 fantômes ; meute de niveaux qui décolle, autre graine que ch1) ; demandes mises à jour |
-| L'expert (B2) | génome `d1760aa670de` absent : **version de secours** (la petite échelle allume le socle d'or ; aucune voiture dite « l'expert ») |
+| Animatique v2c (maquette close, ACCORDÉE) | **faite** : `$VIDEO_LABO/ch3/ch3-animatique-v2.mp4`, planche `ch3-animatique-v2-planche.png` ; soumise à la session chef (`validation/ch3-decoupage-animatique-v2.md`) |
+| Plans A1–C3 tournés au studio | **en file au studio** (`demandes/ch3-plans-pour-studio/`, dans l'ordre du verdict v2c) : 1) `ch3-a1a2-essai` (fantômes m1–m8), 2) `ch3-c2c3` (4K), 3) `ch3-b1b2` (meute de niveaux accordée, g6001147, max) |
+| L'expert (B2) | le vrai expert existe (`d1760aa670de`), rejoué en régime allégé seulement (`CASTING-expert-ALLEGE`, graines 6000481…) ; en attendant `CASTING-expert-max-PRET` : **version de secours** (suite du plan B1, la petite échelle allume le socle d'or ; aucune voiture dite « l'expert ») |
 | Charte, réglages, carte des temps | **attend** `charte-son` (`CHARTE-PRETE`, `REGLAGES-PRETS`) |
 | Essai de 10 s, chapitre complet, planche contact, accord de Sacha | à faire |
 
@@ -66,3 +66,4 @@ Aucun chiffre n'est affiché à l'écran dans ce chapitre.
 | 6/12, 3 h 30 | ffprobe de l'animatique v2 : h264 1920 × 1080, 60/1, 1 800 images, 30,000 s ; contrôle image par image contre le fond (17 points, 40–46 dB). Trois films exacts (témoin, machine-reaction, main lente) ; fond de 1 800 images ; B2 en version de secours ; animatique v2 encodée, planche ; soumission à la session chef. |
 | 6/12, 4 h | Verdict v2 : ACCORDÉ avec corrections. Studio et réglages fusionnés (claude/video-studio-fadcd6, claude/video-charte-son-f87752). Textes à 36 px en bas à gauche ; petite échelle sans cadre, posée en lumière ; plans studio écrits : `plans/ch3-c2c3.json` (C2 la meute d'en haut, C3 la montée) et `plans/ch3-a1a2-essai.json` (essai de 10 s, 7 fantômes de la meute du studio en attendant les 12 du casting en régime max) ; fin sans fondu (quart de tour au montage). |
 | 6/12, 4 h 35 | Verdict v2b : ACCORDÉ, trois retouches faites : socle d'or collé à la marche 30 (option `vide:false` de l'échelle), crédits qui s'effacent d'un bloc en 12 images, plan C2+C3 du studio en sortie 4K (le quart de tour ×1,78 reste net ; roulis animé redemandé au studio). |
+| 6/12, 5 h | Verdict v2c : ACCORDÉ, maquette close, place au tournage. Plan B1 écrit sur la meute de niveaux accordée (`plans/ch3-b1b2.json` : g6001147, 7 bots en max, drone large, ralenti ×0,35 au sommet du vol) ; ses rejeux copiés dans `studio/labo/` ; les trois plans en file au studio dans l'ordre du chef. B2 : version de secours tant que l'expert n'est pas rejoué en max. |

@@ -35,10 +35,12 @@ CLAUDE FABLE » (T(32) → T(39) : 5,1 s).
 ## Ce que le studio et le casting doivent fournir (demandes posées)
 
 - **A1-A2** : une voiture seule pleine + 12 fantômes translucides apparaissant aux images dites, sur la route 0 d'une même graine.
-- **B1** : la meute de niveaux différents au moment d'un décollage groupé (graine **différente de celle du chapitre 1**, qui montre aussi une
-  meute qui décolle : demandé au casting) ; caméra latérale, ralenti.
-- **B2** : l'expert (`d1760aa670de`, main de robot ; son génome n'est pas dans le dépôt). Sans lui, la **version de secours** ci-dessus ;
-  le secours de l'expert fait par ch1 (palier 30, main de robot) pourra y passer, mais rien à l'écran ne le dira « l'expert » (verdict ch1, point 3).
+- **B1** : **la meute de niveaux accordée** (casting, `CASTING-meute-niveaux-PRET`) : graine 6001147, régime max, 7 bots (main lente, témoin,
+  flèche tenue, champion, pilote d'élite, générations 51 et 215) ; décollage à 6,9 s, les 7 en vol ensemble de 7,2 à 9,0 s, éventail de 250 m.
+  Plan studio `plans/ch3-b1b2.json` : un drone large qui recule et s'élève avec le vol, ralenti ×0,35 au sommet.
+- **B2** : **le vrai expert existe** (`d1760aa670de`, données de la pépinière dans `donnees-xeon/`, note `demandes/chef-pour-tous-expert.md`) ;
+  dès que le casting le rejoue en régime max (`CASTING-expert-max-PRET`, graines 6000481, 6001184, 6001221), B2 devient son passage plein cadre
+  sur sa route 0, et le socle d'or s'allume quand il passe. D'ici là, version de secours (la suite du plan B1).
 - **C1-C3** : un vol de nuit en orbite ; les traînées de la meute d'en haut ; une montée très haute où la route devient un trait.
 
 ## L'honnêteté
