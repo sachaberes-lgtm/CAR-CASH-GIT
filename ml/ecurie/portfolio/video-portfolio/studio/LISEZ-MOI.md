@@ -36,6 +36,7 @@ Options :
 | `--sortie <dossier>`, `--labo <labo des rejeux>` | où écrire, où lire les rejeux |
 | `--navigateur <chemin>` | un Chrome / Edge / Chromium précis (sinon trouvé seul) |
 | `--priorite 1\|2\|3` | rang dans la file du tournage (ou `"priorite"` dans le plan) : 1 essai à soumettre, 2 plan accordé (défaut), 3 brouillon ou pose longue |
+| `--horodatage <ms>` | un plan sorti de la file puis remis y reprend son rang : l'heure (ms) de son premier ticket (le nombre à 13 chiffres du nom du ticket) |
 | `--sans-verrou-tournage`, `--verrou-banc <script>` | pour une autre machine : pas de verrou commun, ou un autre script de place |
 
 **Sur une autre machine (Windows, Ryzen ou Xeon)** : Node 18+, Chrome ou Edge (trouvé dans Program Files / LocalAppData), `ffmpeg` et `ffprobe`
@@ -112,6 +113,10 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   déphasage** (`lissage`, en images, 9 par défaut, jamais à travers une coupe). `cible` : un rejeu, ou `"groupe"` (le centre des voitures
   visibles : la médiane, puis une moyenne pondérée qui oublie une voiture partie à plus de `groupeRayon` = 35 m), ou `"tete"` (la voiture de
   tête : la plus avancée dans le sens de marche du groupe au MILIEU du plan, suivie tout le plan ; le journal la nomme).
+  Ou `"barycentre"` (6/12) : la moyenne des positions de TOUTES les voitures (celles de `baryVoitures` du plan de caméra, sinon
+  `plan.barycentre`, sinon toutes celles dont `visible` n'est pas `false`), sans tri ni seuil : aucun saut quand une voiture passe d'un bord
+  à l'autre (une voiture morte reste à sa dernière pose). Puis lissée dans le temps par une gaussienne de `baryLissage` s (plan de caméra,
+  sinon `plan.barycentreLissage`, 1 s par défaut).
 - **Un réglage animé** : une valeur fixe (`12`) ; `[début, fin]` (glisse en douceur sur la durée du plan) ; `[k0, k1, …, kn]` (des clés également
   espacées, courbe de Catmull-Rom) ; ou `{"cles": [[0, 55], [0.3, 60], [1, 85]]}` (des clés à des instants choisis, 0 à 1 du plan). Vaut pour
   `fov`, `recul`, `hauteur`, `cote`, `vise`, `rayon`, `avance`, `roulis`.
@@ -138,6 +143,18 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   suivent la loi des temps : au ralenti les voitures sont presque nettes, au temps figé tout à fait nettes, et seule la caméra qui bouge fait un flou.
 - **`sortie.codec`** : `"h264"` (défaut : **CRF 8**, preset et couleurs lus dans `reglages/reglages.json` s'il existe) ou `"prores"`
   (ProRes 422 HQ, 10 bits ; le navigateur ne le lit pas : pour les essais seulement).
+- **`"avance": 7.62` sur une voiture** (6/12, ch6 : la course de fantômes du casting) : au temps T de l'hôte, cette voiture est à T + 7,62 s de
+  SA course. Elle est relevée à ses propres images puis rangée à celles de l'hôte (poses, état, routes, fin ; la fraction d'image passe dans
+  l'interpolation) : caméras, traversées, sons et `images.json` (champ `avance`) la lisent à sa place. L'hôte n'a pas d'avance (refus).
+- **La main du rejeu** (6/12, trouvée par ch2) : une course à main de robot D,A (`--robot`) est rejouée en regardant le jeu toutes les D
+  images, comme elle a été faite (`main-du-rejeu.js` : champ `main`, sinon « main de robot D,A » dans `pourquoi`), sans écran
+  (`rejouer-main.js`, `rejouer-ecritures.js`) et dans le navigateur (`pas()`, une cadence par voiture).
+- **`"sonde": {"images": [1, 1764, 1770], "expr": "…"}` dans le plan** (6/12, la mine 7000172 ; autre chose que `--sonde`) : l'expression
+  est lue dans le jeu de chaque voiture après ces images de la passe 1 et notée au journal (« sonde <rejeu> image <f> : … »). Avec
+  `--camera-seule`, c'est la façon de comparer le décor ou l'état du navigateur à la course sans écran quand un contrôle diffère.
+  `"film": [0, 30, 90]` lit la même expression dans le jeu de l'hôte après ces images du film (passe 2).
+- **`"utile": [45, 659]` dans le plan** (6/12, session chef) : la partie du film montrée au montage (sans l'élan coupé). Les traversées ne font
+  échouer le plan que dedans ; ailleurs, un avertissement (`horsUtile` dans `controle.json`). Sans `utile` : tout le film.
 - **L'étalonnage commun (6/12, demande de charte-son)** : tout film sort avec l'étalonnage de la vidéo entière, le même que les autres
   chapitres. Lueur en lumière linéaire (seuil de luminance 0,55, force 0,30, flou gaussien sigma 7 px au quart de taille, deux passes H + V),
   puis `etalonner()` de `reglages/etalonnage.js` (point noir, courbe en S autour d'un pivot, vibrance, teinte des ombres et des lumières) sur

@@ -31,7 +31,9 @@ let tientTournage=false,tientBanc=false,serveur=null,N=null,ticket=null;
 function rendreTout(){
   if(N){try{NV.fermer(N);}catch(e){}N=null;}
   if(serveur){try{if(process.platform==='win32')serveur.kill();else process.kill(-serveur.pid,'SIGKILL');}catch(e){}serveur=null;}
-  if(tientBanc){try{execFileSync(BANC_F,['rendre'],{stdio:'ignore'});}catch(e){}tientBanc=false;}
+  /* (6/12, session chef) rendre SA place : « rendre » libere la plus ancienne, qui peut etre celle d'un autre ; « rendre-qui » celle prise avec QUI
+     (un script de place d'une autre machine qui ne le connait pas garde « rendre ») */
+  if(tientBanc){try{let rq=false;try{rq=fs.readFileSync(BANC_F,'utf8').indexOf('rendre-qui')>=0;}catch(e){}execFileSync(BANC_F,rq?['rendre-qui',QUI]:['rendre'],{stdio:'ignore'});}catch(e){}tientBanc=false;}
   if(tientTournage){try{fs.rmSync(VERROU_T,{recursive:true,force:true});}catch(e){}tientTournage=false;}
   if(ticket){try{fs.rmSync(ticket,{force:true});}catch(e){}ticket=null;}
 }
@@ -65,7 +67,9 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
        poseLongue). Un tourner.js d'avant cette file (sans ticket) peut encore prendre le verrou au hasard : il n'y en aura plus apres lui. */
     const FILE_T=path.join(VL,'file-tournage');fs.mkdirSync(FILE_T,{recursive:true});
     const PRIO=Math.max(1,Math.min(3,Math.round(+(opt('priorite',null)||PLAN.priorite||(/brouillon/i.test(NOM)||PLAN.poseLongue?3:2)))||2));
-    ticket=path.join(FILE_T,PRIO+'-'+String(Date.now()).padStart(13,'0')+'-'+NOM.slice(0,60)+'-'+process.pid);
+    /* --horodatage <ms> (6/12, session chef) : un plan sorti de la file puis remis y reprend SON rang (l'heure de son premier ticket) */
+    const H9=+opt('horodatage',0),H0=H9>0&&H9<=Date.now()?Math.floor(H9):Date.now();
+    ticket=path.join(FILE_T,PRIO+'-'+String(H0).padStart(13,'0')+'-'+NOM.slice(0,60)+'-'+process.pid);
     fs.writeFileSync(ticket,JSON.stringify({pid:process.pid,plan:PLAN_F,nom:NOM,priorite:PRIO,depuis:new Date().toISOString()})+'\n');
     const vivant=pid=>{try{process.kill(pid,0);return true;}catch(e){return e.code==='EPERM';}};
     const teteDeFile=()=>{let L=[];try{L=fs.readdirSync(FILE_T).filter(x=>/^[1-3]-\d{13}-.*-\d+$/.test(x));}catch(e){}
