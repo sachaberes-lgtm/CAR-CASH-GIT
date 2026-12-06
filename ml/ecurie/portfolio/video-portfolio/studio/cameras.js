@@ -34,7 +34,15 @@ const val=(x,u,f)=>{
   return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);};
 
 /* ----- LA COURBE DE TEMPS : points {a: temps du film, course: temps de la course} ou {a, gel:true} ; rend course(a) ----- */
-function courbeTemps(points,duree){
+function courbeTemps(points,duree,ips){
+  /* LA TABLE IMAGE PAR IMAGE (ch1, ch3, ch7) : {"table": [course de l'image 0, de l'image 1, …]} (s de course, une valeur par image du film),
+     ou {"depart": 3.0, "vitesses": [1, 1, 0.8, …]} (la vitesse du temps a chaque image : 1 = reel, 0 = fige ; la course s'en deduit).
+     Entre deux images (les sous-images du flou), droite entre les deux valeurs. La course ne recule jamais. */
+  if(points&&!Array.isArray(points)&&(points.table||points.vitesses)){const I=ips||60;let T=points.table;
+    if(!T){T=[+points.depart||0];for(let k=1;k<points.vitesses.length;k++)T.push(T[k-1]+Math.max(0,+points.vitesses[k-1])/I);}
+    T=T.map(Number);for(let k=1;k<T.length;k++)if(!(T[k]>=T[k-1]))throw new Error('plan.temps.table : la course ne peut pas reculer (image '+k+')');
+    const n=T.length-1,d0=n>0?T[1]-T[0]:1/I,d1=n>0?T[n]-T[n-1]:1/I;
+    return function(a){const x=a*I;if(x<=0)return T[0]+x*d0;if(x>=n)return T[n]+(x-n)*d1;const k=Math.floor(x),t=x-k;return T[k]+(T[k+1]-T[k])*t;};}
   const P=[];for(const p of points||[]){if(p.gel){P.push({a:+p.a,c:P.length?P[P.length-1].c:0,gel:true});}else P.push({a:+p.a,c:+p.course});}
   P.sort((x,y)=>x.a-y.a);
   if(!P.length)throw new Error('plan.temps vide');
@@ -78,19 +86,26 @@ function repere(pose){
   return {p:pose.p,avant:V.norm(rot(ax)),haut:V.norm(rot([0,1,0]))};
 }
 
+/* LE REPERE DE LA ROUTE autour de la cible : l'avant = la direction 3D de son mouvement (lissee sur 0,4 s), le haut = la verticale rendue
+   perpendiculaire a cet avant (la normale d'une route en pente, sans son devers ; stable pendant les figures en vol), la droite. Sans cela, sur
+   une pente de 37 degres, une camera posee « 16 m derriere, 2 m au-dessus » a l'horizontale passe SOUS la route (debug-4, 6/12).
+   pl.plat = true : l'ancien repere (avant aplati, haut vertical). */
+function cadre(C,pl){const R=C.rep(pl.cible),av=pl.plat?C.avantDoux(pl.cible,true):C.avantDoux(pl.cible,false);
+  let up=[0,1,0];if(!pl.plat){const d=V.dot(up,av);const u2=V.sub(up,V.mul(av,d));if(V.len(u2)>0.2)up=V.norm(u2);}
+  const dr=V.norm(V.cross(av,up));return {R:R,av:av,up:up,dr:dr};}
+
 /* ----- UNE CAMERA BRUTE (avant lissage) pour une image : C = contexte {pose(cible, tCourse), groupe(tCourse), u (0..1 dans le plan), aPlan (s dans le plan), plan} ----- */
 const CAMS={
-  poursuite(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u;
+  poursuite(C,pl){const {R,av,up,dr}=cadre(C,pl),u=C.u;
     const rec=val(pl.recul!=null?pl.recul:9,u),h=val(pl.hauteur!=null?pl.hauteur:2.2,u),cote=val(pl.cote||0,u),vise=val(pl.vise!=null?pl.vise:6,u);
-    const dr=V.norm(V.cross(av,up));
     return {pos:V.add(V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h)),V.mul(dr,cote)),vis:V.add(V.add(R.p,V.mul(av,vise)),V.mul(up,pl.viseHaut!=null?pl.viseHaut:0.8)),fov:val(pl.fov||58,u)};},
-  drone(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u,dr=V.norm(V.cross(av,up));
+  drone(C,pl){const {R,av,up,dr}=cadre(C,pl),u=C.u;
     const h=val(pl.hauteur!=null?pl.hauteur:[60,25],u),rec=val(pl.recul!=null?pl.recul:[-30,10],u),cote=val(pl.cote||0,u),vise=val(pl.vise!=null?pl.vise:15,u);
     return {pos:V.add(V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h)),V.mul(dr,cote)),vis:V.add(R.p,V.mul(av,vise)),fov:val(pl.fov||55,u)};},
-  travelling(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u,dr=V.norm(V.cross(av,up));
+  travelling(C,pl){const {R,av,up,dr}=cadre(C,pl),u=C.u;
     const cote=val(pl.cote!=null?pl.cote:9,u),h=val(pl.hauteur!=null?pl.hauteur:0.7,u),avance=val(pl.avance!=null?pl.avance:[-4,4],u);
     return {pos:V.add(V.add(V.add(R.p,V.mul(dr,cote)),V.mul(up,h)),V.mul(av,avance)),vis:V.add(V.add(R.p,V.mul(av,pl.vise!=null?pl.vise:1)),V.mul(up,0.6)),fov:val(pl.fov||40,u)};},
-  orbite(C,pl){const R=C.rep(pl.cible),u=C.u,av=C.avantDoux(pl.cible),up=[0,1,0],dr=V.norm(V.cross(av,up));
+  orbite(C,pl){const {R,av,up,dr}=cadre(C,pl),u=C.u;
     const a0=(pl.angle?pl.angle[0]:0),a1=pl.angle?pl.angle[1]:a0+360*(pl.tours!=null?pl.tours:0.5);
     const a=(a0+(a1-a0)*(pl.lineaire?u:ease(u)))*Math.PI/180,ray=val(pl.rayon!=null?pl.rayon:11,u),h=val(pl.hauteur!=null?pl.hauteur:2.5,u);
     /* l'angle 0 = derriere la voiture ; il tourne dans le sens des aiguilles vu du ciel */
@@ -103,24 +118,35 @@ const CAMS={
     if(!pl.__point){const R0=C.repA(pl.cible,pl.pris!=null?pl.pris:0.5),av=R0.avant,up=[0,1,0],dr=V.norm(V.cross(av,up)),o=pl.decalage||[8,1.2,0];
       pl.__point=V.add(V.add(V.add(R0.p,V.mul(dr,o[0])),V.mul(up,o[1])),V.mul(av,o[2]));}
     const R=C.rep(pl.cible);return {pos:pl.__point,vis:V.add(R.p,[0,0.6,0]),fov:val(pl.fov||35,C.u)};},
-  montee(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u,k=ease5(u);
+  montee(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible,true),up=[0,1,0],u=C.u,k=ease5(u);
     const h=(pl.hauteur?pl.hauteur[0]:3)+((pl.hauteur?pl.hauteur[1]:900)-(pl.hauteur?pl.hauteur[0]:3))*k*k,rec=(pl.recul!=null?pl.recul:10)*(1-k);
     const pos=V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h));
     /* la visee glisse de la voiture vers un point au loin sur la route (devant), pour reveler la route */
     const vis=V.lerp(V.add(R.p,V.mul(av,6)),V.add(R.p,V.mul(av,(pl.devant!=null?pl.devant:250)*k)),k);
     return {pos:pos,vis:vis,fov:val(pl.fov||[55,65],u)};},
+  /* LE FOUET (whip pan, ~6 images) : de la camera de la fin du plan d'avant a celle du debut du plan d'apres, la visee tourne tres vite (le flou
+     de mouvement fait le reste). Calcule apres les autres plans (il a besoin de ses voisins) : ici une place seulement. */
+  fouet(C,pl){const R=C.rep(pl.cible);return {pos:R.p,vis:V.add(R.p,[0,0,1]),fov:50,fouet:true};},
 };
 
 /* ----- LE PLAN ENTIER : une camera par image de sortie (et ses sous-images), lissee par plan ----- */
 function calculer(plan,outils){
-  const IPS=plan.ips||60,duree=plan.duree,NI=Math.round(duree*IPS),course=courbeTemps(plan.temps,duree);
+  const IPS=plan.ips||60,duree=plan.duree,NI=Math.round(duree*IPS),course=courbeTemps(plan.temps,duree,IPS);
   const plans=(plan.plans||[]).slice().sort((x,y)=>x.de-y.de);
   if(!plans.length)throw new Error('plan.plans vide');
   const brut=[],quel=[];
   for(let f=0;f<=NI;f++){const a=f/IPS;let k=plans.findIndex(p=>a>=p.de&&a<p.a);if(k<0)k=a<plans[0].de?0:plans.length-1;const pl=plans[k];
     const u=Math.max(0,Math.min(1,(a-pl.de)/Math.max(1e-6,pl.a-pl.de))),tc=course(a);
     const C=outils.contexte(tc,u,pl);const fn=CAMS[pl.camera];if(!fn)throw new Error('camera inconnue : '+pl.camera);
-    const c=fn(C,pl);brut.push([].concat(c.pos,c.vis,c.haut||[0,1,0],[c.fov,pl.roulis||0]));quel.push({k:k,tc:tc,dur:!!c.dur});}
+    const c=fn(C,pl);brut.push([].concat(c.pos,c.vis,c.haut||[0,1,0],[c.fov,pl.roulis||0]));quel.push({k:k,tc:tc,dur:!!c.dur||!!c.fouet,fouet:!!c.fouet});}
+  /* les fouets : entre la derniere image du plan d'avant et la premiere du plan d'apres ; la direction de visee tourne (slerp), la position glisse */
+  for(let f=0;f<brut.length;f++){if(!quel[f].fouet)continue;let f0=f;while(f0>0&&quel[f0].fouet)f0--;let f1=f;while(f1<brut.length-1&&quel[f1].fouet)f1++;
+    const A=brut[f0],B=brut[f1];if(quel[f0].fouet||quel[f1].fouet)throw new Error('un fouet doit etre entre deux plans');
+    const u=(f-f0)/(f1-f0),e=u*u*(3-2*u);
+    const pa=A.slice(0,3),pb=B.slice(0,3),da=V.sub(A.slice(3,6),pa),db=V.sub(B.slice(3,6),pb),la=V.len(da),lb=V.len(db),na=V.norm(da),nb=V.norm(db);
+    const om=Math.acos(Math.max(-1,Math.min(1,V.dot(na,nb))));let d;
+    if(om<1e-4)d=na;else{const s0=Math.sin((1-e)*om)/Math.sin(om),s1=Math.sin(e*om)/Math.sin(om);d=V.norm(V.add(V.mul(na,s0),V.mul(nb,s1)));}
+    const p=V.lerp(pa,pb,e);brut[f]=[].concat(p,V.add(p,V.mul(d,la+(lb-la)*e)),V.norm(V.lerp(A.slice(6,9),B.slice(6,9),e)),[A[9]+(B[9]-A[9])*e,A[10]+(B[10]-A[10])*e]);}
   /* lissage par plan (jamais a travers une coupe) ; une camera embarquee reste collee a la caisse (pas lissee, sauf « lissage » demande) */
   const out=new Array(brut.length);
   for(let k=0;k<plans.length;k++){const I=[];for(let f=0;f<brut.length;f++)if(quel[f].k===k)I.push(f);if(!I.length)continue;

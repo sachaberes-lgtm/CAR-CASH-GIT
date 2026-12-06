@@ -15,15 +15,30 @@ Le film et ses annexes arrivent dans `$VIDEO_LABO/studio/films/<nom du plan>/` (
 
 | fichier | ce que c'est |
 |---|---|
-| `<nom>.mp4` | le film : 1920 × 1080, 60 i/s constantes, H.264 High, yuv420p, BT.709 plage limitée, sans son (`-refuse.mp4` s'il n'a pas passé le contrôle) |
+| `<nom>.mp4` | le film : 1920 × 1080, 60 i/s constantes, H.264 High, yuv420p, BT.709 plage limitée, sans son (`-refuse.mp4` s'il n'a pas passé le contrôle) ; `<nom>.mov` en ProRes 422 HQ si `sortie.codec` vaut `"prores"` |
 | `planche.jpg` | la planche contact : une image par seconde, avec le temps du film, le temps de la course et le numéro du plan |
 | `controle.json` | le contrôle d'exactitude de chaque voiture (voir plus bas) |
 | `sons.json` | la piste des sons : l'état de chaque voiture à chaque image du film (mode, nitro, argent, km/h, distance à la caméra, visible) |
-| `images.json` | pour chaque image du film : le temps de la course montré, l'image du jeu, le plan de caméra |
+| `images.json` | pour chaque image du film : le temps de la course montré, l'image du jeu, le plan de caméra, et **la position à l'écran de chaque voiture** (`ecran` : `[x, y]` du point 1,6 m au-dessus du toit, `[x, y]` du centre, visible 0/1, en pixels de l'image de sortie ; l'ordre est `voitures`) : pour poser étiquettes, touches, particules |
+| `camera.json` | pour chaque image du film : la caméra (position, visée, haut, champ, roulis, en mètres du monde) et la pose de chaque voiture |
 | `tourner.log`, `serveur.log` | les journaux |
 
-Options : `--essai 120` (les 120 premières images seulement, pour voir vite), `--controle-seul` (le contrôle, sans film), `--sonde` (une image du
-jeu et son état, pour chercher une panne), `--sortie <dossier>`, `--labo <labo des rejeux>`.
+Options :
+
+| option | effet |
+|---|---|
+| `--essai 120` | les 120 premières images seulement, pour voir vite |
+| `--sous-images 4` | remplace `sortie.sousImages` (le flou de mouvement ; 1 = aucun) |
+| `--camera-seule` | la passe 1 et `camera.json`, sans rendu : relire un plan de caméra en quelques minutes, sans le verrou du tournage |
+| `--controle-seul` | le contrôle, sans film |
+| `--sonde` | une image du jeu et son état, pour chercher une panne |
+| `--a-la-fois 3` | courses sans écran calculées en parallèle (3 au plus) |
+| `--sortie <dossier>`, `--labo <labo des rejeux>` | où écrire, où lire les rejeux |
+| `--navigateur <chemin>` | un Chrome / Edge / Chromium précis (sinon trouvé seul) |
+| `--sans-verrou-tournage`, `--verrou-banc <script>` | pour une autre machine : pas de verrou commun, ou un autre script de place |
+
+**Sur une autre machine (Windows, Ryzen ou Xeon)** : Node 18+, Chrome ou Edge (trouvé dans Program Files / LocalAppData), `ffmpeg` et `ffprobe`
+dans le PATH. Le disque est lu par Node (8 Go libres au moins) ; `verrou-banc.sh` n'est pris que s'il existe. Même commande, même plan, même film.
 
 ## Ce qui se passe
 
@@ -80,16 +95,27 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   avec `faire-rejeu.js` (ci-dessous) ou vient du casting (le copier dans le labo du studio).
   - `teinte.couleur` + `force` (0 à 1) : la couleur de génération, mêlée à la peinture. `trainee` : la couleur de la traînée (sinon la palette).
   - `teinte.mode: "fantome"` : translucide (`opacite`).
-  - `teinte.mode: "desagrege"` : vire au gris à partir de `debut` (s du film) et s'efface en `duree` s.
+  - `teinte.mode: "desagrege"` : vire au gris à partir de `debut` (s du film) et s'efface en `duree` s (marche aussi pendant un gel).
+  - `teinte.apparait` (s du film) et `fondu` (0,2 s) : la voiture est invisible avant, puis apparaît en fondu, traînée comprise.
   - `"visible": false` : la voiture ne se montre pas (elle peut servir de cible).
 - **`hote`** : la course qui fournit le monde. Elle doit vivre pendant tout le plan.
 - **`temps`** : le temps de la course (s) en fonction du temps du film (`a`, s). Entre deux points, une courbe douce qui ne recule jamais :
   - `course` qui avance d'autant que `a` = temps réel ; moins vite = ralenti ; plus vite = accéléré ;
   - `{"a": 5, "gel": true}` = le temps de la course est figé depuis le point d'avant (le temps arrêté : la caméra peut tourner autour) ;
   - `"net": true` sur un point = un speed ramp franc (pas d'adoucissement à ce point).
+  - **image par image** : `"temps": {"table": [3.0, 3.0167, …]}` (le temps de course de chaque image du film) ou
+    `"temps": {"depart": 3.0, "vitesses": [1, 1, 0.9, …, 0, 0, …]}` (la vitesse du temps à chaque image : 1 = réel, 0 = figé).
 - **`plans`** : les plans de caméra, bout à bout (`de`, `a` en s du film). Coupe franche entre deux plans. Chaque plan est **lissé sans
   déphasage** (`lissage`, en images, 9 par défaut, jamais à travers une coupe). `cible` : un rejeu, ou `"groupe"` (le centre des voitures
-  visibles). Un réglage peut glisser sur la durée du plan : `[début, fin]`.
+  visibles : la médiane, puis une moyenne pondérée qui oublie une voiture partie à plus de `groupeRayon` = 35 m).
+- **Un réglage animé** : une valeur fixe (`12`) ; `[début, fin]` (glisse en douceur sur la durée du plan) ; `[k0, k1, …, kn]` (des clés également
+  espacées, courbe de Catmull-Rom) ; ou `{"cles": [[0, 55], [0.3, 60], [1, 85]]}` (des clés à des instants choisis, 0 à 1 du plan). Vaut pour
+  `fov`, `recul`, `hauteur`, `cote`, `vise`, `rayon`, `avance`.
+- **Le repère de la route** : les décalages (derrière, au-dessus, à côté) se comptent dans le repère du mouvement de la cible (son avant en 3D, le
+  haut perpendiculaire à cet avant) : sur une route en pente la caméra reste au-dessus de la route. `"plat": true` sur un plan = l'ancien repère
+  (avant à l'horizontale, haut vertical). La `montee` garde la verticale du monde.
+- **`secousses`** (au niveau du plan entier) : `[{"a": 6.4, "duree": 0.1, "amplitude": 0.12, "roulis": 1.2}]` : un choc amorti, le même à chaque
+  rendu (un atterrissage : ~6 images).
 
 | `camera` | réglages (défaut) |
 |---|---|
@@ -99,11 +125,14 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
 | `orbite` | autour de la cible : `rayon` (11), `hauteur` (2,5), `angle` ([a0,a1] en degrés, 0 = derrière) ou `tours`, `lineaire`, `fov` (50) |
 | `embarquee` | posée sur la caisse : `decalage` ([x, haut, avant] = [0, 1,25, -0,3]), `fov` (70) ; pas lissée |
 | `fixe` | un point fixe, pris par rapport à la cible à l'instant `pris` (0 à 1 du plan) : `decalage` ([côté, haut, avant] = [8, 1,2, 0]), `fov` (35) |
+| `fouet` | un filé (whip pan) entre le plan d'avant et le plan d'après : la visée tourne de l'une à l'autre (6 images, par exemple `de: 4, a: 4.1`) |
 | `montee` | de la poursuite jusqu'au ciel au-dessus du groupe : `hauteur` ([3, 900]), `recul` (10), `devant` (250 m visés au loin), `fov` ([55,65]) |
 
 Tous ont aussi `roulis` (degrés).
 
-- **`sortie.sousImages`** : sous-images par image (5 par défaut ; 1 = pas de flou de mouvement). `obturateur` : 0,5 = 180°.
+- **`sortie.sousImages`** : sous-images par image (5 par défaut ; 1 = pas de flou de mouvement). `obturateur` : 0,5 = 180°. Les sous-images
+  suivent la loi des temps : au ralenti les voitures sont presque nettes, au temps figé tout à fait nettes, et seule la caméra qui bouge fait un flou.
+- **`sortie.codec`** : `"h264"` (défaut ; CRF, preset et GOP lus dans `reglages/reglages.json` s'il existe) ou `"prores"` (ProRes 422 HQ, 10 bits).
 - **`etalonnage`** : exposition, contraste, noirs, saturation, vignette, grain de tramage (anti-bandes).
 - **`effetsJeu: true`** : garder les effets du jeu de la caisse hôte. **`effetsVitesse: true`** : garder le flou radial de vitesse du jeu.
 
@@ -129,5 +158,8 @@ même régime et de la même graine. Les rejeux du casting faits en `allege` ne 
   (seconde chance) ne suit plus que sa pose d'ensemble pendant ce temps (dit au journal).
 - **Pas de son enregistré** : le jeu filmé est muet (son prélude coupe tout son). `sons.json` donne, image par image, ce qu'il faut pour poser les
   sons du jeu au montage (décollages, atterrissages, crashs, nitro, pièces, vitesse, distance à la caméra) avec les sons propres de `charte-son`.
+- **Le ralenti et le temps figé** : voitures, roues, ailes, jets et traînées sont rendus **entre** deux images du jeu (poses interpolées) : aucune
+  image doublée pour elles. Le décor, lui, avance par images entières du jeu (voir plus haut).
+- **Les pièces ramassées** : le monde est celui de l'hôte ; les pièces que les autres voitures ramassent restent posées à l'image.
 - **La pose longue** (des centaines de traînées vues du ciel) n'est pas encore faite (voir `SUIVI.md`).
-- Coût : environ 0,5 à 1 s de calcul par sous-image 4K ; un plan de 10 s à 5 sous-images ≈ 3 000 rendus.
+- Coût mesuré (Mac, chargé à ~100) : 0,13 s par sous-image 4K, soit 0,65 s par image de sortie à 5 sous-images ; voir `SUIVI.md` pour 8 et 4.
