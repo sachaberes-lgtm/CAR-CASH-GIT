@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>essai de l'encodeur commun</title>
+<body style="background:#000;color:#ccc"><pre id="etat">…</pre>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
+<script>
+/* (6/12/2026, charte-son) ESSAI DE L'ENCODEUR COMMUN, deux usages :
+   ?clip=A|B[&images=N][&moteur=ffmpeg|webcodecs]  fabrique un clip d'essai (un « film » de synthèse façon néon + un habillage de texte) et l'encode ;
+                                                   A et B ont des contenus et des longueurs différents : ils servent à prouver l'assemblage sans réencodage
+   ?controle=1                                     compare l'étalonnage du shader à la référence JS (etalonnage.js) sur une rampe de couleurs */
+const Q=new URLSearchParams(location.search),R={};window.__resultat=R;
+const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+const W=1920,H=1080;
+function film(g,i,clip){ /* un ciel de nuit, une route qui défile, des néons et des étincelles : de quoi exercer noirs, dégradés et couleurs pures */
+  const t=i/60,teinte=clip==='A'?[255,62,165]:[159,232,255];
+  const ciel=g.createLinearGradient(0,0,0,H);ciel.addColorStop(0,'#05030c');ciel.addColorStop(0.55,clip==='A'?'#2a0f3f':'#0c2a3f');ciel.addColorStop(1,'#000');
+  g.fillStyle=ciel;g.fillRect(0,0,W,H);
+  for(let k=0;k<14;k++){const z=((k*0.07+t*(clip==='A'?0.9:1.4))%1),y=H*0.55+z*z*H*0.45,l=W*(0.05+z*0.9);
+    g.fillStyle=`rgba(${teinte},${(0.25+z*0.75).toFixed(3)})`;g.fillRect(W/2-l/2,y,l,2+z*10);}
+  for(let k=0;k<40;k++){const a=k*2.399+t*(k%2?1:-1)*0.7,r=200+180*Math.sin(k*1.7+t);g.fillStyle=k%3?'#ffd75e':'#8a3bff';
+    g.beginPath();g.arc(W/2+Math.cos(a)*r*1.6,H*0.42+Math.sin(a)*r*0.5,3+(k%5),0,7);g.fill();}
+  g.fillStyle='#fff';g.fillRect(((t*700)%(W+400))-200,H*0.3,180,6);
+}
+function habillage(g,i,clip){
+  g.clearRect(0,0,W,H);g.font='48px monospace';g.fillStyle='#ffd75e';g.textBaseline='alphabetic';
+  g.fillText('ESSAI '+clip+' · IMAGE '+String(i).padStart(4,'0'),96,H-96);
+}
+(async()=>{try{
+  if(Q.get('controle')){ /* la rampe : 33 x 33 x 33 couleurs d'affichage, comparées pixel à pixel */
+    const C=EncodeurCommun._chaine(await EncodeurCommun.reglages());const n=33,cv=new OffscreenCanvas(W,H),g=cv.getContext('2d');
+    g.fillStyle='#000';g.fillRect(0,0,W,H);const id=g.getImageData(0,0,W,H);let k=0;const att=[];
+    for(let b=0;b<n;b++)for(let gg=0;gg<n;gg++)for(let r=0;r<n;r++){const x=k%W,y=Math.floor(k/W);const o=(y*W+x)*4;
+      const c=[r,gg,b].map(v=>Math.round(v*255/(n-1)));id.data.set([c[0],c[1],c[2],255],o);att.push([x,y,c]);k++;}
+    g.putImageData(id,0,0);
+    const reg=await EncodeurCommun.reglages();reg.lueur.force=0;const C2=EncodeurCommun._chaine(reg);C2.image(cv,null);const F=C2.lireFinal();
+    let pire=0,somme=0;for(const [x,y,c] of att){const o=(y*W+x)*4,ref=C2.etalonnage.etalonner(c[0]/255,c[1]/255,c[2]/255);
+      for(let j=0;j<3;j++){const e=Math.abs(F[o+j]-ref[j])*255;pire=Math.max(pire,e);somme+=e;}}
+    R.controle={couleurs:att.length,ecartMaxEn255e:+pire.toFixed(3),ecartMoyen:+(somme/att.length/3).toFixed(4)};
+    dire('FINI '+JSON.stringify(R.controle));return;}
+  const clip=Q.get('clip')||'A',N=+(Q.get('images')||(clip==='A'?120:180));
+  const cf=new OffscreenCanvas(W,H),gf=cf.getContext('2d'),ch=new OffscreenCanvas(W,H),gh=ch.getContext('2d');
+  const enc=await EncodeurCommun.ouvrir({nom:'essai-'+clip+'.mp4',images:N,moteur:Q.get('moteur')||'ffmpeg'});
+  const t0=performance.now();
+  for(let i=0;i<N;i++){film(gf,i,clip);habillage(gh,i,clip);await enc.image({film:cf,habillage:ch,coupe:i===60});if(i%30===0)dire('image '+i+'/'+N);}
+  const L=N*800,s=new Float32Array(L);for(let k=0;k<L;k++)s[k]=0.2*Math.sin(2*Math.PI*(clip==='A'?440:660)*k/48000)*(k%48000<4800?1:0);
+  enc.son(s,s);
+  const b=await enc.fermer();b.msParImage=+((performance.now()-t0)/N).toFixed(1);R.bilan=b;
+  dire((b.ok?'FINI ':'ECHEC ')+JSON.stringify(b));
+}catch(e){dire('ECHEC '+(e.stack||e));}})();
+</script>
