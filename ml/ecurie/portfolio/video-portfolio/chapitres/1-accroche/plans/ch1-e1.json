@@ -10,7 +10,7 @@
    3840,
    2160
   ],
-  "sousImages": 5,
+  "sousImages": 8,
   "obturateur": 0.5
  },
  "voitures": [
@@ -26,9 +26,10 @@
  ],
  "hote": "s0-g6000481",
  "trainee": {
-  "duree": 0.6,
+  "duree": 0.4,
+  "longueur": 18,
   "largeur": 0.2,
-  "eclat": 2.2
+  "eclat": 1.4
  },
  "ombres": {
   "carte": 4096,
@@ -85,5 +86,6 @@
  "elan": {
   "images": 40,
   "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
- }
+ },
+ "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral"
 }
