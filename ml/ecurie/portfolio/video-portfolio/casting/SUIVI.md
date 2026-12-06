@@ -13,6 +13,8 @@ hors du dépôt) ; ici, les outils et les listes de scènes (`scenes/`).
 | `jouer-lot.js` | joue un lot de courses (4 à la fois au plus), garde rejeu + partie, contrôle chaque course dans un processus neuf |
 | `choisir-meute.js` | choisit N pilotes d'un lot pour une meute (fenêtre de 20 s la plus riche, pas de clones) |
 | `vue-dessus.js` | la page « vue du dessus » d'une scène : trajectoires, zoom qui suit la meute, liste des moments |
+| `evolution-12-graines.js` | une course entière par génération et par graine : première mort, total, deux médianes, la course la plus proche de la médiane ; `--a-part` pour des graines hors médiane |
+| `repartir.sh` | lance les courses d'un lot une par une quand une place est libre (1 place si la file de tournage dépasse 5 tickets) |
 | `cent-crashs.js` | cent morts vraies et variées (note de spectacle + quotas par cause, map, pilote) |
 | `maps-une-par-une.js` | pour chaque map, les plus belles fenêtres de 10 s (toutes routes, une voiture) |
 | `doubler-un-par-un.js` | l'expert et 4 à 6 bots : une avance au départ pour chacun, qu'il les double un par un |
@@ -32,7 +34,8 @@ Plafond : 3 courses sans écran à la fois.
 | meute tout public (ch1, ch7) | **prête, max 16/16** : `scenes/meute-tout-public.json` — 6000740, le décollage de 6,4 s existe en max |
 | voiture seule et 12 fantômes (ch3, A1–A2) | **prête, max** : `scenes/seule-et-fantomes.json` — même réponse qu'en allégé |
 | l'évolution en un plan (ch4) | **prête, max 5/5** : `scenes/evolution-un-plan.json` — 6000481 (Crypto City) : g1 et g10 tombent, g51, g100, g215 finissent ; accordée comme image (D1), PAS comme preuve |
-| évolution sur 12 graines, course entière (ch4) | lot `lot-evolution-entiere.json` (60 courses, tmax 600, max) en cours ; rendra `scenes/evolution-12-graines.json` et `$VIDEO_LABO/casting/evolution-12-graines.json` |
+| évolution sur 12 graines, course entière (ch4) | **prête, max 60/60** : `scenes/evolution-12-graines.json` — 1re mort médiane g1 98,1 · g10 68,9 · g51 148,2 · g100 159,6 · g215 193,5 s ; g10 sous g1, écrit tel quel |
+| l'expert sur les 12 mêmes graines (ch6, écran de fin) | **prête, max 12/12 sans écran** : `scenes/expert-12-graines.json` (`evolution-12-graines.js --a-part`) — 1re mort médiane 316,2 s, total 493,7 s (seconde chance 12/12) ; proche médiane 6001628 ; 6001184 et 6001221 à part, pas encore exactes au navigateur |
 | l'expert contre la meute (ch1, ch6) | **accordée, max 7/7** : `scenes/expert-contre-meute.json` — d1760aa670de sur 6000481, six dépassements ; à l'écran : « les bots partent avec de l'avance » |
 | la mine (ch5) | **max 2/2, exacts 2/2** : épreuve palier 30 sur 7000172 (`scenes/la-mine.json`, signal CASTING-mine-PRET) ; l'allégée 7000645 est gardée dans `la-mine-allege.json` ; la mine naturelle reste à chercher en max |
 | cent crashs (ch5) | liste lue dans les anciennes parties (allégé) : à refaire en max |

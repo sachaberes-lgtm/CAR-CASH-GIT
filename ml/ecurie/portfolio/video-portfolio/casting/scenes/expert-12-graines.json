@@ -1,0 +1,700 @@
+{
+ "scene": "expert-12-graines",
+ "demande": "demandes/chef-pour-tous-expert.md (points 7, 8, 10, 11)",
+ "note": "Mediane sur les 12 graines de evolution-12-graines (route 0 commune) ; 6001184 et 6001221 (jouees avant, hors des 12) sont dans a_part, hors mediane. Controle au NAVIGATEUR (studio, regime max) : sur les 3 graines controlees, 6000481 est EXACTE ; 6001184 et 6001221 ne sont PAS encore exactes au navigateur (ecart a la premiere mort, tour, ville/orage, piste cos/sin Chrome/Node gardee pour la fin). Les 12 autres sont exactes sans ecran (Node), pas encore controlees au navigateur. Toutes les courses ont pris la seconde chance : tout temps affiche le dit (1 SECONDE CHANCE PRISE) ; deux medianes, premiere mort et total.",
+ "regime": "max",
+ "jeu": "cashcar-v1627",
+ "jeu_sha": "e7e1eed4718f",
+ "main": "robot 3,2",
+ "tmax": 900,
+ "graines": [
+  6000037,
+  6000074,
+  6000296,
+  6000333,
+  6000481,
+  6000740,
+  6000888,
+  6000925,
+  6001147,
+  6001295,
+  6001517,
+  6001628
+ ],
+ "regle": "une course par generation et par graine, du depart a la mort (seconde chance comprise, si le jeu la donne) ; DEUX mesures : premiere_mort_s (avant la seconde chance, a conditions egales) et duree_s (le total) ; mediane sur les graines ; distance = somme, route par route, de l abscisse la plus loin atteinte ; la plus proche de la mediane = plus petit ecart relatif de duree + ecart relatif de distance (choix du casting)",
+ "generations": [
+  {
+   "id": "expert",
+   "nom": "expert d1760aa670de, main de robot",
+   "generation": 0,
+   "courses": 12,
+   "exactes": 12,
+   "non_finies": 0,
+   "mediane": {
+    "duree_s": 493.65,
+    "palier": 30,
+    "distance_m": 169723
+   },
+   "stats": {
+    "duree_s": {
+     "mediane": 493.65,
+     "min": 289.7,
+     "max": 774.9
+    },
+    "premiere_mort_s": {
+     "mediane": 316.23,
+     "min": 162.47,
+     "max": 567.5
+    },
+    "distance_premiere_mort_m": {
+     "mediane": 99752.5,
+     "min": 26783,
+     "max": 208457
+    },
+    "distance_m": {
+     "mediane": 169723,
+     "min": 64039,
+     "max": 327776
+    },
+    "palier": {
+     "mediane": 30,
+     "min": 22,
+     "max": 30
+    },
+    "figures_payees": {
+     "mediane": 15.5,
+     "min": 4,
+     "max": 40
+    },
+    "raccourcis": {
+     "mediane": 8.5,
+     "min": 5,
+     "max": 16
+    }
+   },
+   "seconde_chance_prise": 12,
+   "finissent_la_route0": 12,
+   "moyenne": {
+    "distance_m": 182045,
+    "duree_s": 512.7,
+    "palier": 28.92
+   },
+   "la_plus_proche_de_la_mediane": {
+    "graine": 6001628,
+    "duree_s": 494.4,
+    "palier": 30,
+    "distance_m": 166541,
+    "cause": "tour",
+    "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6001628.json"
+   },
+   "par_graine": [
+    {
+     "graine": 6000037,
+     "duree_s": 289.7,
+     "premiere_mort_s": 194.05,
+     "distance_premiere_mort_m": 35567,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "vide",
+     "palier": 22,
+     "distance_m": 64039,
+     "routes": 7,
+     "cartes": [
+      "nuages",
+      "grotte",
+      "jade",
+      "crypto",
+      "espace",
+      "nuages",
+      "jade"
+     ],
+     "figures_payees": 4,
+     "raccourcis": 7,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 194.05,
+       "cause": "tour"
+      },
+      {
+       "t": 289.72,
+       "cause": "vide"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6000037.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6000037.json.gz"
+    },
+    {
+     "graine": 6000074,
+     "duree_s": 430.4,
+     "premiere_mort_s": 342.68,
+     "distance_premiere_mort_m": 103167,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "vide",
+     "palier": 30,
+     "distance_m": 139636,
+     "routes": 11,
+     "cartes": [
+      "jade",
+      "grotte",
+      "crypto",
+      "espace",
+      "jade",
+      "grotte",
+      "nuages",
+      "espace",
+      "ville",
+      "grotte",
+      "jade"
+     ],
+     "figures_payees": 9,
+     "raccourcis": 6,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 342.68,
+       "cause": "air"
+      },
+      {
+       "t": 430.43,
+       "cause": "vide"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6000074.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6000074.json.gz"
+    },
+    {
+     "graine": 6000296,
+     "duree_s": 694.8,
+     "premiere_mort_s": 567.5,
+     "distance_premiere_mort_m": 208457,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "tour",
+     "palier": 30,
+     "distance_m": 261410,
+     "routes": 18,
+     "cartes": [
+      "grotte",
+      "crypto",
+      "espace",
+      "jade",
+      "canyon",
+      "nuages",
+      "grotte",
+      "espace",
+      "jade",
+      "ville",
+      "nuages",
+      "espace",
+      "jade",
+      "crypto",
+      "grotte",
+      "nuages",
+      "jade",
+      "ville"
+     ],
+     "figures_payees": 40,
+     "raccourcis": 12,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 567.5,
+       "cause": "air"
+      },
+      {
+       "t": 694.82,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6000296.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6000296.json.gz"
+    },
+    {
+     "graine": 6000333,
+     "duree_s": 295.1,
+     "premiere_mort_s": 251.02,
+     "distance_premiere_mort_m": 57409,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 28,
+     "distance_m": 72926,
+     "routes": 6,
+     "cartes": [
+      "canyon",
+      "nuages",
+      "espace",
+      "jade",
+      "ville",
+      "canyon"
+     ],
+     "figures_payees": 7,
+     "raccourcis": 5,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 251.02,
+       "cause": "air"
+      },
+      {
+       "t": 295.14,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6000333.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6000333.json.gz"
+    },
+    {
+     "graine": 6000481,
+     "duree_s": 774.3,
+     "premiere_mort_s": 459.38,
+     "distance_premiere_mort_m": 175693,
+     "cause_premiere_mort": "roche",
+     "fini": true,
+     "cause": "pic",
+     "palier": 30,
+     "distance_m": 321330,
+     "routes": 21,
+     "cartes": [
+      "crypto",
+      "espace",
+      "canyon",
+      "nuages",
+      "jade",
+      "espace",
+      "ville",
+      "grotte",
+      "nuages",
+      "espace",
+      "jade",
+      "ville",
+      "nuages",
+      "grotte",
+      "canyon",
+      "jade",
+      "nuages",
+      "grotte",
+      "espace",
+      "ville",
+      "jade"
+     ],
+     "figures_payees": 28,
+     "raccourcis": 9,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 459.38,
+       "cause": "roche"
+      },
+      {
+       "t": 774.33,
+       "cause": "pic"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6000481.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6000481.json.gz"
+    },
+    {
+     "graine": 6000740,
+     "duree_s": 559.3,
+     "premiere_mort_s": 432.93,
+     "distance_premiere_mort_m": 116232,
+     "cause_premiere_mort": "vide",
+     "fini": true,
+     "cause": "tour",
+     "palier": 30,
+     "distance_m": 172905,
+     "routes": 13,
+     "cartes": [
+      "nuages",
+      "jade",
+      "grotte",
+      "espace",
+      "nuages",
+      "canyon",
+      "grotte",
+      "espace",
+      "ville",
+      "nuages",
+      "grotte",
+      "jade",
+      "ville"
+     ],
+     "figures_payees": 18,
+     "raccourcis": 8,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 432.93,
+       "cause": "vide"
+      },
+      {
+       "t": 559.26,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6000740.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6000740.json.gz"
+    },
+    {
+     "graine": 6000888,
+     "duree_s": 604.4,
+     "premiere_mort_s": 162.47,
+     "distance_premiere_mort_m": 26783,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "roche",
+     "palier": 30,
+     "distance_m": 237071,
+     "routes": 17,
+     "cartes": [
+      "nuages",
+      "jade",
+      "grotte",
+      "ville",
+      "espace",
+      "nuages",
+      "grotte",
+      "ville",
+      "espace",
+      "canyon",
+      "jade",
+      "nuages",
+      "grotte",
+      "ville",
+      "jade",
+      "espace",
+      "grotte"
+     ],
+     "figures_payees": 19,
+     "raccourcis": 16,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 162.47,
+       "cause": "paroi"
+      },
+      {
+       "t": 604.42,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6000888.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6000888.json.gz"
+    },
+    {
+     "graine": 6000925,
+     "duree_s": 319.4,
+     "premiere_mort_s": 180.27,
+     "distance_premiere_mort_m": 36040,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "lave",
+     "palier": 27,
+     "distance_m": 87561,
+     "routes": 8,
+     "cartes": [
+      "jade",
+      "espace",
+      "nuages",
+      "crypto",
+      "jade",
+      "espace",
+      "nuages",
+      "grotte"
+     ],
+     "figures_payees": 6,
+     "raccourcis": 5,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 180.27,
+       "cause": "tour"
+      },
+      {
+       "t": 319.45,
+       "cause": "lave"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6000925.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6000925.json.gz"
+    },
+    {
+     "graine": 6001147,
+     "duree_s": 774.9,
+     "premiere_mort_s": 514.38,
+     "distance_premiere_mort_m": 192069,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 30,
+     "distance_m": 327776,
+     "routes": 21,
+     "cartes": [
+      "nuages",
+      "ville",
+      "espace",
+      "grotte",
+      "jade",
+      "canyon",
+      "espace",
+      "nuages",
+      "grotte",
+      "ville",
+      "jade",
+      "espace",
+      "nuages",
+      "crypto",
+      "jade",
+      "espace",
+      "canyon",
+      "nuages",
+      "jade",
+      "espace",
+      "canyon"
+     ],
+     "figures_payees": 30,
+     "raccourcis": 13,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 514.38,
+       "cause": "tour"
+      },
+      {
+       "t": 774.91,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6001147.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6001147.json.gz"
+    },
+    {
+     "graine": 6001295,
+     "duree_s": 492.9,
+     "premiere_mort_s": 289.78,
+     "distance_premiere_mort_m": 96338,
+     "cause_premiere_mort": "paroi",
+     "fini": true,
+     "cause": "air",
+     "palier": 30,
+     "distance_m": 191157,
+     "routes": 14,
+     "cartes": [
+      "nuages",
+      "crypto",
+      "jade",
+      "espace",
+      "grotte",
+      "nuages",
+      "ville",
+      "espace",
+      "grotte",
+      "canyon",
+      "nuages",
+      "crypto",
+      "grotte",
+      "jade"
+     ],
+     "figures_payees": 13,
+     "raccourcis": 12,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 289.78,
+       "cause": "paroi"
+      },
+      {
+       "t": 492.9,
+       "cause": "air"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6001295.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6001295.json.gz"
+    },
+    {
+     "graine": 6001517,
+     "duree_s": 422.3,
+     "premiere_mort_s": 287.35,
+     "distance_premiere_mort_m": 77444,
+     "cause_premiere_mort": "air",
+     "fini": true,
+     "cause": "roche",
+     "palier": 30,
+     "distance_m": 142191,
+     "routes": 12,
+     "cartes": [
+      "nuages",
+      "jade",
+      "ville",
+      "espace",
+      "grotte",
+      "nuages",
+      "jade",
+      "ville",
+      "espace",
+      "nuages",
+      "jade",
+      "grotte"
+     ],
+     "figures_payees": 19,
+     "raccourcis": 11,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 287.35,
+       "cause": "air"
+      },
+      {
+       "t": 422.3,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6001517.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6001517.json.gz"
+    },
+    {
+     "graine": 6001628,
+     "duree_s": 494.4,
+     "premiere_mort_s": 404.17,
+     "distance_premiere_mort_m": 122631,
+     "cause_premiere_mort": "vide",
+     "fini": true,
+     "cause": "tour",
+     "palier": 30,
+     "distance_m": 166541,
+     "routes": 14,
+     "cartes": [
+      "jade",
+      "nuages",
+      "grotte",
+      "espace",
+      "jade",
+      "crypto",
+      "grotte",
+      "espace",
+      "jade",
+      "ville",
+      "grotte",
+      "nuages",
+      "espace",
+      "ville"
+     ],
+     "figures_payees": 12,
+     "raccourcis": 7,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 404.17,
+       "cause": "vide"
+      },
+      {
+       "t": 494.35,
+       "cause": "tour"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6001628.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6001628.json.gz"
+    }
+   ],
+   "a_part": [
+    {
+     "graine": 6001184,
+     "duree_s": 363,
+     "premiere_mort_s": 282.35,
+     "distance_premiere_mort_m": 56552,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "paroi",
+     "palier": 29,
+     "distance_m": 88147,
+     "routes": 7,
+     "cartes": [
+      "grotte",
+      "ville",
+      "jade",
+      "espace",
+      "grotte",
+      "ville",
+      "canyon"
+     ],
+     "figures_payees": 3,
+     "raccourcis": 2,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 282.35,
+       "cause": "tour"
+      },
+      {
+       "t": 362.97,
+       "cause": "paroi"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6001184.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6001184.json.gz"
+    },
+    {
+     "graine": 6001221,
+     "duree_s": 359.6,
+     "premiere_mort_s": 165.82,
+     "distance_premiere_mort_m": 29581,
+     "cause_premiere_mort": "tour",
+     "fini": true,
+     "cause": "roche",
+     "palier": 30,
+     "distance_m": 94914,
+     "routes": 7,
+     "cartes": [
+      "canyon",
+      "espace",
+      "ville",
+      "nuages",
+      "canyon",
+      "espace",
+      "grotte"
+     ],
+     "figures_payees": 11,
+     "raccourcis": 5,
+     "seconde_chance": true,
+     "morts": [
+      {
+       "t": 165.82,
+       "cause": "tour"
+      },
+      {
+       "t": 359.65,
+       "cause": "roche"
+      }
+     ],
+     "exacte": true,
+     "rejeu": "$VIDEO_LABO/casting/max-expert/rejeux/expert-g6001221.json",
+     "trajectoire": "$VIDEO_LABO/casting/max-expert/trajectoires/expert-g6001221.json.gz"
+    }
+   ]
+  }
+ ],
+ "lecture": [
+  "Sur les 12 graines (regime max, robot 3,2, sans plafond, 12/12 exactes sans ecran) : premiere mort, mediane 316,2 s (de 162,5 a 567,5 s) ; total avec la seconde chance, mediane 493,7 s (de 289,7 a 774,9 s). Palier median 30, 169,7 km medians, 15,5 figures payees, 8,5 raccourcis.",
+  "Les 12 courses ont TOUTES pris une seconde chance (2 morts chacune) : tout temps total affiche porte 1 SECONDE CHANCE PRISE ; la premiere mort est la mesure a conditions egales.",
+  "Course la plus proche de la mediane (duree + distance) : 6001628, 494,4 s, palier 30, 166,5 km, mort tour.",
+  "6000481 (774,3 s) est la 2e plus longue des 12 (apres 6001147, 774,9 s) : ses chiffres ne disent pas le niveau de l expert ; seulement avec CETTE COURSE.",
+  "A cote de meneur-g215 (evolution-12-graines, memes 12 graines, meme regime) : premiere mort mediane 316,2 s contre 193,5 s ; l expert meurt plus tard sur 10 graines sur 12 (pas sur 6000888 ni 6000925). Le total ne se compare pas tel quel : g215 a eu la seconde chance 5 fois sur 12, l expert 12 fois sur 12.",
+  "Controle au navigateur : 1 graine sur 3 controlees est exacte (6000481) ; 6001184 et 6001221 ne le sont pas encore (elles sont hors des 12, dans a_part). Les 12 n ont pas encore de controle au navigateur, sauf 6000481."
+ ]
+}
