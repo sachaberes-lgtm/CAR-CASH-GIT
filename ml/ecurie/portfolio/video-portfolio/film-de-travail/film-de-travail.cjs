@@ -62,7 +62,7 @@ function sonde(f) { const t = execFileSync('ffprobe', ['-v', 'error', '-select_s
 const nomMorceau = (m, k) => path.join(TRAVAIL, ESSAI ? 'essai' : '', String(k).padStart(2, '0') + '-' + m.ch + '-' + m.de + '-' + m.a + '-' + m.quoi);
 function cleDe(m) {
   const src = m.video ? path.join(LABO, m.video) : sourcePage(M.pages[m.html]).fichier, st = fs.statSync(src);
-  return JSON.stringify({ src, taille: st.size, date: st.mtimeMs, de: m.de, a: m.a, depuis: m.depuis, quoi: m.quoi, reglages: R.video.ffmpegSortie, filtres: BANDEAU_FILTRE('', true), bandeau: fs.statSync(BANNIERE).mtimeMs, page: m.html ? M.pages[m.html] : null });
+  return JSON.stringify({ src, taille: st.size, date: st.mtimeMs, de: m.de, a: m.a, depuis: m.depuis, fige: !!m.fige, quoi: m.quoi, reglages: R.video.ffmpegSortie, filtres: BANDEAU_FILTRE('', true), bandeau: fs.statSync(BANNIERE).mtimeMs, page: m.html ? M.pages[m.html] : null });
 }
 const fait = (m, k) => !REFAIRE && fs.existsSync(nomMorceau(m, k) + '.cle') && fs.readFileSync(nomMorceau(m, k) + '.cle', 'utf8') === cleDe(m) && fs.existsSync(nomMorceau(m, k) + '.mp4');
 
@@ -72,7 +72,7 @@ const clePage = m => { const S = sourcePage(M.pages[m.html]), st = fs.statSync(S
 const pageFaite = (m, k) => !REFAIRE && fs.existsSync(nomMorceau(m, k) + '-page.cle') && fs.readFileSync(nomMorceau(m, k) + '-page.cle', 'utf8') === clePage(m) && fs.existsSync(nomMorceau(m, k) + '-page.mp4');
 const SORTIE_INTER = R.video.ffmpegSortie.map((x, i, a) => a[i - 1] === '-crf' ? String(R.intermediaire.crf) : x);
 function finir(m, k, src) {
-  const t = Date.now(); morceauVideo(m, k, src); silence(nomMorceau(m, k) + '.wav', m.n); fs.writeFileSync(nomMorceau(m, k) + '.cle', cleDe(m));
+  const t = Date.now(); morceauVideo(m, k, src); fs.writeFileSync(nomMorceau(m, k) + '.cle', cleDe(m));
   dire('  ' + path.basename(nomMorceau(m, k)) + '.mp4 : ' + m.n + ' images (' + Math.round((Date.now() - t) / 1000) + ' s)');
   /* (6/12, 10 h 30, alerte disque de la chef : le dossier de travail montait à 2,95 Go avant le ménage de fin) l'intermédiaire d'une page est
      jeté dès que son morceau final existe, sauf --garder-pages / --garder */
@@ -82,8 +82,11 @@ function morceauVideo(m, k, srcAbs) {
   const src = srcAbs || path.join(LABO, m.video), s = sonde(src), depuis = srcAbs ? 0 : (m.depuis || 0), base = nomMorceau(m, k);
   if (s.images < depuis + m.n) dire('  ⚠ ' + path.basename(src) + ' : ' + s.images + ' images, il en faut ' + (depuis + m.n) + ' (la dernière est tenue)');
   const echelle = s.l === 1920 && s.h === 1080 ? '' : ',scale=1920:1080:flags=lanczos';
-  const src0 = '[0:v]trim=start_frame=' + depuis + ',setpts=PTS-STARTPTS' + echelle + ',tpad=stop_mode=clone:stop=' + m.n;
-  execFileSync('ffmpeg', argsEncodage(['-i', src, ...(m.quoi === 'maquette' ? ENTREE_BANDEAU : [])], BANDEAU_FILTRE(src0, m.quoi === 'maquette'), m.n, base + '.mp4'), { stdio: 'inherit' });
+  /* « fige » : une seule image de la source, tenue tout le morceau (6/12 : le film s'ouvre sur la 1re image de l'essai accordé de ch1) */
+  const src0 = '[0:v]trim=start_frame=' + depuis + (m.fige ? ':end_frame=' + (depuis + 1) : '') + ',setpts=PTS-STARTPTS' + echelle + ',tpad=stop_mode=clone:stop=' + m.n;
+  /* le bandeau MAQUETTE : sur tout ce qui n'est pas du vrai jeu ACCORDÉ (« maquette », et « jeu-non-accorde » : un plan filmé refusé) */
+  const bandeau = m.quoi !== 'jeu';
+  execFileSync('ffmpeg', argsEncodage(['-i', src, ...(bandeau ? ENTREE_BANDEAU : [])], BANDEAU_FILTRE(src0, bandeau), m.n, base + '.mp4'), { stdio: 'inherit' });
 }
 
 /* ---------- les animatiques en page : relues image par image dans Chrome sans fenêtre (muet, réseau extérieur coupé) ---------- */
@@ -210,6 +213,7 @@ function son() {
       P.pistes.push({ fichier: f, image: o + (p.image || 0), a: ch.images - (p.image || 0) });
     }
     for (const i of ch.impacts || []) P.silences.push({ impact: o + i.image, quoi: ch.id + ' ' + i.quoi });
+    for (const c of ch.creux || []) (P.creux = P.creux || []).push(Object.assign({}, c, { de: o + c.de, a: o + c.a }));
   }
   const fp = path.join(TRAVAIL, 'son-v' + V + '.json'); fs.writeFileSync(fp, JSON.stringify(P, null, 1));
   const mix = spawnSync(process.execPath, [path.join(VP, 'son', 'mixer.cjs'), fp, '--sortie', path.join(TRAVAIL, 'son-v' + V + '.wav')], { env: process.env, encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -230,7 +234,7 @@ function planche(film, sortie) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', film, '-vf', "select='not(mod(n\\,300))',setpts=N/TB,scale=320:180" + etiquette + ',tile=6x10:padding=4:margin=4', '-frames:v', '1', '-q:v', '3', sortie]);
 }
 function tableau(f) {
-  const nature = m => m.quoi === 'jeu' ? 'VRAI JEU' : 'MAQUETTE', L = [];
+  const nature = m => m.quoi === 'jeu' ? 'VRAI JEU' : m.quoi === 'jeu-non-accorde' ? 'JEU NON ACCORDÉ (bandeau)' : 'MAQUETTE', L = [];
   const jeu = MORCEAUX.filter(m => m.quoi === 'jeu').reduce((s, m) => s + m.n, 0);
   L.push('# Film de travail v' + V + ' — ce qui est du vrai jeu filmé, ce qui est encore de la maquette', '',
     'Fait le ' + new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }) + ' par charte-son (`film-de-travail/film-de-travail.cjs`, table `montage.json`). Film : `film-de-travail-v' + V + '.mp4` (' + tc(TOTAL) + ', ' + TOTAL + ' images), planche : `film-de-travail-v' + V + '-planche.jpg` (une image toutes les 5 s).',
@@ -252,6 +256,9 @@ function tableau(f) {
 /* ---------- tout ---------- */
 (async function () {
   const t0 = Date.now(), parPage = {};
+  /* le son d'abord (6/12, disque : rien ne monte à plus de ~1 Go dans le dossier de travail) : ses gros WAV sont jetés avant que les
+     morceaux de vidéo s'accumulent ; il ne reste que le master complet */
+  const master = ESSAI ? null : son();
   MORCEAUX.forEach((m, k) => {
     if (fait(m, k)) { dire('  gardé : ' + path.basename(nomMorceau(m, k))); return; }
     if (m.video) finir(m, k);
@@ -266,11 +273,10 @@ function tableau(f) {
     MORCEAUX.forEach((m, k) => { const b = verifier(nomMorceau(m, k) + '.mp4'); dire((b.ok ? 'conforme ' : 'REFUSÉ   ') + path.basename(nomMorceau(m, k)) + ' ' + b.images + ' images ' + b.erreurs.join(' ; '));
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-sseof', '-0.05', '-i', nomMorceau(m, k) + '.mp4', '-frames:v', '1', nomMorceau(m, k) + '.png']); });
     return; }
-  const master = son();
-  const films = MORCEAUX.map((m, k) => nomMorceau(m, k) + '.mp4'), sortieT = path.join(TRAVAIL, 'film-de-travail-v' + V + '.mp4');
+  /* le film s'écrit tout droit dans le labo (plus de copie de 645 Mo dans le dossier de travail) */
+  const film = path.join(SORTIES, 'film-de-travail-v' + V + '.mp4'), films = MORCEAUX.map((m, k) => nomMorceau(m, k) + '.mp4'), sortieT = film;
   const as = spawnSync(process.execPath, [path.join(VP, 'reglages', 'assembler.cjs'), sortieT, ...films, '--son', master], { encoding: 'utf8', maxBuffer: 1 << 26 });
   dire(as.stdout.trim().split('\n').slice(-4).join('\n')); if (as.status) throw new Error('assembler : ' + as.stdout + as.stderr);
-  const film = path.join(SORTIES, 'film-de-travail-v' + V + '.mp4'); fs.copyFileSync(sortieT, film);
   planche(film, path.join(SORTIES, 'film-de-travail-v' + V + '-planche.jpg'));
   const s = sonde(film); journal.images = s.images; journal.octets = fs.statSync(film).size; journal.secondes = Math.round((Date.now() - t0) / 1000);
   journal.morceaux = MORCEAUX.map(m => ({ ch: m.ch, de: m.de, a: m.a, quoi: m.quoi, source: m.video || m.html, debutFilm: m.debutFilm }));
@@ -280,7 +286,6 @@ function tableau(f) {
      est jeté : morceaux, WAV, son, film du dossier de travail, et les intermédiaires des pages (consigne de la chef : « vide les intermédiaires
      après chaque assemblage »). --garder-pages garde les intermédiaires des pages ; --garder : rien n'est jeté. */
   if (!A.includes('--garder')) {
-    if (!fs.readFileSync(film).equals(fs.readFileSync(sortieT))) throw new Error('la copie du film dans le labo diffère : rien n\'est jeté');
     let octets = 0;
     for (const f of fs.readdirSync(TRAVAIL)) {
       if (!/\.(mp4|wav|cle)$/.test(f) || (/-page\.(mp4|cle)$/.test(f) && A.includes('--garder-pages'))) continue;

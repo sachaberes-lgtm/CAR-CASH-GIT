@@ -2,7 +2,7 @@
    1. vérifie chaque chapitre (verifier.cjs) et que tous ont la MÊME description de flux (avcC) : sinon refus, rien n'est écrit ;
    2. colle la vidéo par ffmpeg (concat, -c copy, -auto_convert 0) : les images compressées sont recopiées telles quelles, à l'octet près
       (sans -auto_convert 0, ffmpeg ajoute la SPS et la PPS, 43 octets, devant chaque image clé : sans effet sur l'image, mais plus une copie exacte) ;
-   3. colle les WAV des chapitres au échantillon près (images × 800) → <sortie>-sons.wav ;
+   3. sans --son : colle les WAV des chapitres au échantillon près (images × 800) → <sortie>-sons.wav (avec --son, ils ne sont pas lus) ;
    4. le son final : les sons seuls, ou le mixage préparé par la session chef (--son <mix.wav>, déjà à -14 LUFS : voir son/LISEZ-MOI.md),
       encodé UNE fois en AAC-LC 320 kb/s, posé sur la vidéo copiée ; MP4 en départ rapide (moov au début) ;
    5. --preuve : contrôle que rien n'a été réencodé ni décalé — l'empreinte de chaque paquet vidéo de la sortie est celle du paquet du
@@ -39,24 +39,25 @@ function empreintes(f, decoder) {
   if (bilans.some(b => !b.ok)) { dire('ECHEC : un chapitre ne respecte pas les réglages ; rien n\'est assemblé'); process.exit(1); }
   if (new Set(bilans.map(b => b.avcC)).size !== 1) { dire('ECHEC : descriptions de flux différentes'); process.exit(1); }
   const total = bilans.reduce((s, b) => s + b.images, 0);
-  /* 2. la vidéo, copiée */
-  const base = SORTIE.replace(/\.mp4$/, ''), liste = base + '-liste.txt', video = base + '-video.mp4';
+  /* 2. la liste des chapitres (la vidéo est copiée à l'étape 4, en une seule passe avec le son : plus de vidéo intermédiaire de la taille du
+     film, 6/12, alerte disque de la chef) */
+  const base = SORTIE.replace(/\.mp4$/, ''), liste = base + '-liste.txt';
   fs.writeFileSync(liste, CH.map(f => "file '" + f.replace(/'/g, "'\\''") + "'").join('\n') + '\n');
-  ff('-auto_convert', '0', '-f', 'concat', '-safe', '0', '-i', liste, '-map', '0:v', '-c', 'copy', '-video_track_timescale', '60000', video);
-  /* 3. les sons des chapitres, collés au échantillon près */
-  const g = new Float32Array(total * 800), d = new Float32Array(total * 800); let pos = 0;
-  for (const f of CH) {
-    const W = lireWav(f.replace(/\.mp4$/, '.wav')), n = W.echantillons;
-    for (let i = 0; i < n; i++) { g[pos + i] = W.b.readFloatLE(W.data.debut + i * 8); d[pos + i] = W.b.readFloatLE(W.data.debut + i * 8 + 4); }
-    pos += n;
-  }
-  const sons = base + '-sons.wav'; ecrireWav(sons, g, d);
-  /* 4. le son final (une seule compression AAC), posé sur la vidéo copiée */
-  const son = opt('son', null) ? path.resolve(opt('son')) : sons;
-  if (son !== sons) { const M = lireWav(son); if (M.echantillons !== total * 800) dire('ATTENTION : le mixage fait ' + M.echantillons + ' échantillons pour ' + total * 800 + ' attendus (coupé ou complété)'); }
-  ff('-i', video, '-i', son, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...R.son.ffmpegSon, '-af', 'apad', '-t', String(total / 60),
+  /* 3. les sons des chapitres, collés au échantillon près ; inutiles avec --son (le mixage final est donné) : on ne les lit pas */
+  let son = opt('son', null) ? path.resolve(opt('son')) : null;
+  if (!son) {
+    const g = new Float32Array(total * 800), d = new Float32Array(total * 800); let pos = 0;
+    for (const f of CH) {
+      const W = lireWav(f.replace(/\.mp4$/, '.wav')), n = W.echantillons;
+      for (let i = 0; i < n; i++) { g[pos + i] = W.b.readFloatLE(W.data.debut + i * 8); d[pos + i] = W.b.readFloatLE(W.data.debut + i * 8 + 4); }
+      pos += n;
+    }
+    son = base + '-sons.wav'; ecrireWav(son, g, d);
+  } else { const M = lireWav(son); if (M.echantillons !== total * 800) dire('ATTENTION : le mixage fait ' + M.echantillons + ' échantillons pour ' + total * 800 + ' attendus (coupé ou complété)'); }
+  /* 4. la vidéo copiée et le son final (une seule compression AAC), en une passe */
+  ff('-auto_convert', '0', '-f', 'concat', '-safe', '0', '-i', liste, '-i', son, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...R.son.ffmpegSon, '-af', 'apad', '-t', String(total / 60),
     '-video_track_timescale', '60000', '-movflags', '+faststart', SORTIE);
-  fs.rmSync(video, { force: true }); fs.rmSync(liste, { force: true });
+  fs.rmSync(liste, { force: true });
   const fin = verifier(SORTIE, { images: total, sansWav: true });
   dire('assemblé : ' + path.basename(SORTIE) + ', ' + fin.images + ' images (' + (total / 60).toFixed(3) + ' s), ' + (fs.statSync(SORTIE).size / 1e6).toFixed(1) + ' Mo' + (fin.son ? ', son encodé ' + fin.son.integre + ' LUFS, crête vraie ' + fin.son.creteVraie + ' dBTP' : '') + ', ' + (fin.ok ? 'conforme' : 'NON CONFORME : ' + fin.erreurs.join(' ; ')));
   /* 5. la preuve */

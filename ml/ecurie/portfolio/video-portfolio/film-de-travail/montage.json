@@ -34,6 +34,15 @@
    "morceaux": [
     {
      "de": 0,
+     "a": 29,
+     "quoi": "jeu",
+     "video": "ch1/essais/essai-v3/ch1-essai-10s.mp4",
+     "depuis": 0,
+     "fige": true,
+     "note": "ouverture sur la 1re image de l essai accordé de ch1 (règle d ouverture : jamais de noir), tenue 0,48 s"
+    },
+    {
+     "de": 29,
      "a": 962,
      "quoi": "maquette",
      "html": "ch1",
@@ -79,6 +88,14 @@
    "morceaux": [
     {
      "de": 0,
+     "a": 366,
+     "quoi": "jeu",
+     "video": "ch2/films/essai-10s-v1/ch2-essai-A1A3.mp4",
+     "depuis": 0,
+     "note": "A1 et A2 ACCORDÉS (essai A1→A3 v1, A3 refusé et coupé)"
+    },
+    {
+     "de": 366,
      "a": 2100,
      "quoi": "maquette",
      "html": "ch2",
@@ -94,7 +111,15 @@
      "fonduSortie": 30
     }
    ],
-   "impacts": []
+   "impacts": [],
+   "pistes": [
+    {
+     "fichier": "ch2/films/essai-10s-v1/ch2-essai-A1A3-sons.wav",
+     "image": 0,
+     "a": 366,
+     "note": "les sons du jeu de A1 et A2"
+    }
+   ]
   },
   {
    "id": "ch3",
@@ -187,11 +212,27 @@
     },
     {
      "de": 591,
+     "a": 760,
+     "quoi": "jeu",
+     "video": "ch5/essai/ch5-essai-10s-v4.mp4",
+     "depuis": 0,
+     "note": "essai v4 (galère 2) : l approche, accordée"
+    },
+    {
+     "de": 760,
+     "a": 822,
+     "quoi": "jeu-non-accorde",
+     "video": "ch5/essai/ch5-essai-10s-v4.mp4",
+     "depuis": 169,
+     "note": "essai v4 : le plan fixe avant l impact, REFUSÉ (la v5 le refait)"
+    },
+    {
+     "de": 822,
      "a": 1191,
      "quoi": "jeu",
-     "video": "ch5/essai/ch5-essai-10s-v3.mp4",
-     "depuis": 0,
-     "note": "essai v3 de la galère 2 : la mine, le ralenti, la touche FREIN, le compteur du jeu"
+     "video": "ch5/essai/ch5-essai-10s-v4.mp4",
+     "depuis": 231,
+     "note": "essai v4 : l explosion et B, ACCORDÉS"
     },
     {
      "de": 1191,
@@ -212,13 +253,27 @@
    ],
    "pistes": [
     {
-     "fichier": "ch5/son/essai-v3-master-sans-musique.wav",
+     "fichier": "ch5/son/essai-v4-sons.wav",
      "image": 591,
      "a": 600,
-     "note": "chef, 6/12 : les sons de l'essai v3 sans sa musique (sinon elle sonne en double)"
+     "note": "les sons de l essai v4 sans musique, avant master (le master du film les tient à −14 sans écraser l explosion)"
     }
    ],
-   "impacts": []
+   "impacts": [
+    {
+     "image": 816,
+     "quoi": "la mine (crash)"
+    }
+   ],
+   "creux": [
+    {
+     "de": 591,
+     "a": 1191,
+     "db": -6,
+     "rampe": 12,
+     "note": "musique à −6 dB sous l essai, comme son mix accordé"
+    }
+   ]
   },
   {
    "id": "ch6",
