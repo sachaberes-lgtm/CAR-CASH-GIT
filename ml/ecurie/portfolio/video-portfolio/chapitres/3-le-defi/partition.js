@@ -45,7 +45,9 @@ C.echelle={
    l'ancrage commun ; la charte remplacera la police et la grille quand CHARTE-PRETE arrivera) */
 C.textes=[
   {id:'titre',texte:'3 · LE DÉFI',debut:T(0),fin:60,zone:'titre'},
-  {id:'a',texte:"DES BOTS QU'ON NE DISTINGUE PAS D'UN JOUEUR",debut:T(9),fin:T(13.5),zone:'bas',frappe:0.5},
+  /* la phrase clé (verdict A1+A2 v2) : 56 px, en haut à gauche sur deux lignes, la 2e se tape quand la 1re est finie (entière en 22 images) */
+  {id:'a',texte:"DES BOTS QU'ON NE DISTINGUE",debut:T(9),fin:T(13.5),zone:'cle',frappe:0.5},
+  {id:'a2',texte:"PAS D'UN JOUEUR",debut:T(9)+14,fin:T(13.5),zone:'cle2',frappe:0.5},
   {id:'b1',texte:'UN BOT PAR NIVEAU',debut:T(15),fin:T(27.75),zone:'bas',frappe:0.5},
   {id:'b2',texte:'+ UN EXPERT',debut:T(24),fin:T(27.75),zone:'bas2',frappe:0,couleur:'or'},
   {id:'c1',texte:"JEU : CODÉ PAR LE COLLECTIF, ASSISTÉ PAR L'IA",debut:T(28.5),fin:T(39),zone:'bas',frappe:0.5},

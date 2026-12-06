@@ -68,7 +68,9 @@ function petiteEchelle(i){
   g.restore();}
 
 /* ---------- le texte en pixel, sur la grille (provisoire : marge 96 px ; bas : lignes de base à 960 et 1008 ; haut : 150 et 198) ---------- */
-const ZONES={titre:{x:960,y:560,taille:56,align:'center'},bas:{x:96,y:948,taille:36},bas2:{x:96,y:1006,taille:36},haut:{x:96,y:150,taille:32},haut2:{x:96,y:206,taille:32}};
+const ZONES={titre:{x:960,y:560,taille:56,align:'center'},bas:{x:96,y:948,taille:36},bas2:{x:96,y:1006,taille:36},haut:{x:96,y:150,taille:32},haut2:{x:96,y:206,taille:32},
+  /* la phrase clé (verdict A1+A2 v2 : 56 px, en haut à gauche, dans le ciel du drone ; deux lignes) */
+  cle:{x:96,y:150,taille:56},cle2:{x:96,y:222,taille:56}};
 function texte(i,t){
   if(i<t.debut||i>=t.fin)return;
   const z=ZONES[t.zone],s=t.texte,n=s.length,f=t.frappe===undefined?.5:t.frappe;
@@ -84,6 +86,8 @@ function texte(i,t){
   const ACC={'É':['E','aigu'],'È':['E','grave'],'Ê':['E','circ'],'À':['A','grave'],'Ç':['C','cedille']},u=z.taille*k/8;
   for(let q=0;q<montrees;q++){const a=ACC[s[q]],ch=a?a[0]:s[q],w=g.measureText(ch).width;
     const neuve=f>0&&q===montrees-1&&montrees<n;
+    /* le halo sombre de la charte sous tout texte (ombre de 2 px, flou de 12 px à 60 % de noir), puis la lueur néon */
+    g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=12*k;g.shadowOffsetY=2*k;g.fillStyle=coul;g.fillText(ch,x,y);g.shadowOffsetY=0;
     g.shadowColor=lueur;g.shadowBlur=(neuve?22:12)*k;g.fillStyle=neuve?lueur:coul;g.fillText(ch,x,y);
     if(a){const px=(cx,cy)=>g.fillRect(x+cx*u,y+cy*u,u,u);
       if(a[1]==='aigu'){px(4,-10);px(3,-9);}else if(a[1]==='grave'){px(2,-10);px(3,-9);}else if(a[1]==='circ'){px(2,-9);px(3,-10);px(4,-9);}else{px(3,1);px(2,2);}}
@@ -126,7 +130,7 @@ async function dessiner(i){
   const voile=(re,y0,y1,haut)=>{const L=C.textes.filter(t=>re.test(t.zone)&&i>=t.debut&&i<t.fin);if(!L.length)return;
     const a=Math.min(1,Math.max(...L.map(t=>Math.min((i-t.debut)/12,(t.fin-i)/10))));const d=g.createLinearGradient(0,y0*k,0,y1*k);
     d.addColorStop(0,'rgba(5,3,11,0)');d.addColorStop(1,'rgba(5,3,11,'+(.7*a).toFixed(3)+')');g.fillStyle=d;g.fillRect(0,Math.min(y0,y1)*k,cv.width,Math.abs(y1-y0)*k);};
-  voile(/^bas/,800,1080);voile(/^haut/,300,0);
+  voile(/^bas/,800,1080);voile(/^haut/,300,0);voile(/^cle/,330,0);
   for(const t of C.textes)texte(i,t);
   noteMaquette(i);
 }

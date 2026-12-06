@@ -1,0 +1,181 @@
+{
+  "nom": "ch3-a1a2-v3",
+  "note": "Chapitre 3, A1 + A2 (images 0-613), v2 du 6/12 6 h 10. Les fantômes de m1-m8 (essai v1) étaient empilés sur la voiture seule (0 m) ; le casting ne trouve nulle part 6 fantômes écartés en régime max (CASTING-ch3-FANTOMES-NON) ; il trouve 3 fantômes VRAIS pendant 4 s : graine 6000740, voiture seule g215-90c6218e (au sol, 250-376 km/h), fantômes g215-3b2d7c51, g215-7c9d26e8, g215-fa755091, chacun à 5-24 m d'elle et à plus de 8,9 m l'un de l'autre de 14 à 18 s (scenes/fantomes-ecartes.json du casting). Temps ×0,547 d'un bout à l'autre (course 12,4 -> 18,0 s, hors des moments de ch1 : 6,4-12,4 s). La voiture seule roule seule jusqu'à 2,93 s (course 14,0), puis un fantôme par temps (2,93 / 3,67 / 4,38 s du film). fa755091 passe à 2 m d'elle à 12,5 s : il n'apparaît qu'à 4,38 s (course 14,8). Caméra : de profil serré tant qu'elle est seule, puis s'écarte à 22 m et monte à 4 m (±21 m de route dans le cadre : un fantôme 16-19 m devant, un 15-20 m derrière, un 4-9 m derrière). v3 (verdict v2, 7 h) : départ à 13,0 s de course au lieu de 12,4 (de 12,4 à 13,0 la caisse passe un tapis jaune et ramasse des pièces géantes au premier plan : image floue) ; seule et au ralenti ×0,34 jusqu'à 14,0 s, puis ×0,55 comme avant (fantômes aux mêmes instants). `avance` gardé à +2 m : la caisse est déjà dans le cadre à l'image 0 (images.json : centre à x 759) ; +2 la laisse à gauche avec de l'espace devant son nez, −2 la pousserait vers le bord droit.",
+  "ips": 60,
+  "duree": 10.2333,
+  "sortie": {
+    "largeur": 1920,
+    "hauteur": 1080,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
+  "voitures": [
+    {
+      "rejeu": "g215-90c6218e-g6000740",
+      "nom": "voiture seule"
+    },
+    {
+      "rejeu": "g215-3b2d7c51-g6000740",
+      "teinte": {
+        "mode": "fantome",
+        "opacite": 0.35,
+        "couleur": "#22e6ff",
+        "apparait": 2.9333,
+        "fondu": 0.2
+      }
+    },
+    {
+      "rejeu": "g215-7c9d26e8-g6000740",
+      "teinte": {
+        "mode": "fantome",
+        "opacite": 0.35,
+        "couleur": "#9d4dff",
+        "apparait": 3.6667,
+        "fondu": 0.2
+      }
+    },
+    {
+      "rejeu": "g215-fa755091-g6000740",
+      "teinte": {
+        "mode": "fantome",
+        "opacite": 0.35,
+        "couleur": "#22e6ff",
+        "apparait": 4.3833,
+        "fondu": 0.2
+      }
+    }
+  ],
+  "hote": "g215-90c6218e-g6000740",
+  "temps": [
+    {
+      "a": 0,
+      "course": 13.0
+    },
+    {
+      "a": 2.9333,
+      "course": 14.0
+    },
+    {
+      "a": 10.2333,
+      "course": 18.0
+    }
+  ],
+  "plans": [
+    {
+      "de": 0,
+      "a": 5.85,
+      "camera": "travelling",
+      "cible": "g215-90c6218e-g6000740",
+      "cote": {
+        "cles": [
+          [
+            0,
+            7
+          ],
+          [
+            0.45,
+            8
+          ],
+          [
+            0.7,
+            17
+          ],
+          [
+            1,
+            22
+          ]
+        ]
+      },
+      "hauteur": {
+        "cles": [
+          [
+            0,
+            0.8
+          ],
+          [
+            0.45,
+            1.1
+          ],
+          [
+            0.7,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "avance": {
+        "cles": [
+          [
+            0,
+            2
+          ],
+          [
+            0.45,
+            0
+          ],
+          [
+            1,
+            -2
+          ]
+        ]
+      },
+      "fov": {
+        "cles": [
+          [
+            0,
+            42
+          ],
+          [
+            0.45,
+            44
+          ],
+          [
+            0.7,
+            52
+          ],
+          [
+            1,
+            55
+          ]
+        ]
+      }
+    },
+    {
+      "de": 5.85,
+      "a": 10.2333,
+      "camera": "drone",
+      "cible": "groupe",
+      "hauteur": [
+        4,
+        26
+      ],
+      "recul": [
+        10,
+        26
+      ],
+      "cote": [
+        4,
+        0
+      ],
+      "vise": 14,
+      "fov": 58
+    }
+  ],
+  "trainee": {
+    "duree": 0.6,
+    "largeur": 0.2,
+    "eclat": 2.2
+  },
+  "ombres": {
+    "carte": 4096,
+    "rayon": 80
+  },
+  "groupeRayon": 40
+}
