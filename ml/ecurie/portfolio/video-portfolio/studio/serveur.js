@@ -87,10 +87,18 @@ function controle(R){
 const PLAN=fs.existsSync(PLAN_F)?lisJson(PLAN_F):null;
 /* LES REGLAGES D'ENCODAGE : ceux de charte-son ($VIDEO_LABO/signaux/REGLAGES-PRETS dit ou ; le fichier reglages/reglages.json du depot une fois
    fusionne), sinon ceux d'attente du SUIVI : H.264 High, CRF 14 (un original de montage, pas un envoi), image cle chaque seconde. */
-function encodage(){const d={preset:'slow',crf:14,g:60};
+/* (6/12, 5 h, charte-son) les films du studio sont des INTERMEDIAIRES (les chapitres les relisent, posent la charte, reencodent) : H.264 CRF 8,
+   le preset et les couleurs de reglages.json ; l'etalonnage commun est fait UNE fois, ici (voir reglagesImage). */
+function encodage(){const d={preset:'slow',crf:8,g:60};
   for(const f of [path.join(DEPOT,'ml','ecurie','portfolio','video-portfolio','reglages','reglages.json')]){const j=lisJson(f);if(j&&j.video){const v=j.video;
-    if(v.crf_master!=null)d.crf=+v.crf_master;else if(v.crf!=null)d.crf=+v.crf;if(v.preset)d.preset=String(v.preset).replace(/[^a-z]/g,'');if(v.gop)d.g=+v.gop;}}
+    if(v.crf_intermediaire!=null)d.crf=+v.crf_intermediaire;if(v.preset)d.preset=String(v.preset).replace(/[^a-z]/g,'');if(v.gop)d.g=+v.gop;
+    const o=v.ffmpegSortie;if(Array.isArray(o)){const i=o.indexOf('-preset');if(i>=0)d.preset=String(o[i+1]).replace(/[^a-z]/g,'');}}}
   return d;}
+/* l'etalonnage et la lueur communs : reglages.json du depot s'il existe, sinon les valeurs de charte-son au commit 3a82e323c */
+function reglagesImage(){const j=lisJson(path.join(DEPOT,'ml','ecurie','portfolio','video-portfolio','reglages','reglages.json'));
+  if(j&&j.etalonnage&&j.lueur)return {source:'reglages/reglages.json du depot',etalonnage:j.etalonnage,lueur:j.lueur};
+  return {source:'valeurs de charte-son, commit 3a82e323c (reglages/ pas encore fusionne)',etalonnage:{noir:0.03,contraste:1.18,pivot:0.42,vibrance:0.22,ombre:[0.010,-0.004,0.018],lumiere:[0.010,0.003,-0.010]},
+    lueur:{seuil:0.55,force:0.30,rayon:7.0}};}
 const VERDICTS={};let film=null,filmInfo=null;
 /* LA POSE LONGUE : une trajectoire du casting (format cashcar-jeurec-1, .json ou .json.gz, chemin RELATIF a $VIDEO_LABO, lue seulement) ;
    rend la route 0 seule : [t, x, y, z] a plat, l'empreinte de la route 0 (sha1 de ses points), la graine, le regime, la version du jeu */
@@ -113,6 +121,9 @@ const srv=http.createServer(async function(req,res){
     const o=req.headers.origin;if(o!=null){try{const u0=new URL(o);if(!HOTES.has(u0.hostname)){res.writeHead(403);return res.end('refuse');}}catch(e){res.writeHead(403);return res.end('refuse');}}
     const u=new URL(req.url,'http://localhost'),p=u.pathname;
     if(p==='/'||p==='/studio.html')return statique(ICI,'studio.html',res);
+    /* l'etalonnage commun (charte-son) : l'original de reglages/ s'il est dans le depot, sinon la copie du studio */
+    if(p==='/studio/etalonnage-commun.js'){const o=path.join(DEPOT,'ml','ecurie','portfolio','video-portfolio','reglages');if(fs.existsSync(path.join(o,'etalonnage.js')))return statique(o,'etalonnage.js',res);}
+    if(p==='/__reglages'){res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify(reglagesImage()));}
     if(/^\/studio\/[\w.-]+\.js$/.test(p))return statique(ICI,p.slice(8),res);
     if(p==='/__labo/prelude.js')return statique(path.join(ML,'labo','projection'),'prelude.js',res);
     if(p==='/__noms'){res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify({noms:nomsHautNiveau(),requete:REQUETE,requetes:REQUETES,jeu:L.versionJeu()}));}

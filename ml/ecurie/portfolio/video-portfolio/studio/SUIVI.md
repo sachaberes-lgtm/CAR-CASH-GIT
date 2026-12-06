@@ -44,10 +44,12 @@ Session `studio`, branche `claude/video-studio-fadcd6` (partie de `video-portfol
 | 6/12, 4 h 35 | Essai v2 de la meute en caméra seule : la fenêtre 8,6–12,4 s donnait une traversée m2/m6 (3 images à 8,83 s) → départ à 9,2 s. Voiture de tête du travelling : m5. |
 | 6/12, 4 h 40 | **Décor au ralenti, avant / après** à caméra fixe : sans interpolation le feu de pixels s'empile en double exposition ; avec, des cubes nets qui avancent (validation/studio-ralenti-decor.md). |
 | 6/12, 4 h 45 | **Pose longue** écrite (336e1829d) : trajectoires du casting (route 0, au mètre, 0,1 s), rubans à plat, horaire par traînée, contrôles graine / version / route 0 / régime, écart mesuré avec une voiture du plan, positions à l'écran pour ch7. La `montee` accepte une hauteur animée (ch4). Route 0 identique en max et en allégé (vérifié sur 6001517), mais les COURSES diffèrent (666 m d'écart pour le même pilote) : pas de mélange de régimes. |
+| 6/12, 5 h | **Étalonnage commun** (demande de charte-son) : lueur linéaire + `etalonner()` de `reglages/etalonnage.js` + tramage fixe d'un demi-pas, sans vignette ; le bloc `etalonnage` des plans est ignoré ; CRF 8. Essai `--essai-etalonnage` (32 400 pavés comparés à `etalonner()` en JS). Traversées : max 3 images, dans le cadre. |
+| 6/12, 5 h | **Essai v2 sur la meute de niveaux 6001147** (consigne de la session chef) : caméra seule refusée par le contrôle (au sol, de 4,0 à 6,6 s, les 7 LA HONTE roulent sur la même ligne : 80 à 187 images de traversée). Nouveau découpage : départ à 6,8 s (juste après le décollage), gel à 9,0 s, l'instant le plus ouvert relevé dans les trajectoires (16,9 m au moins entre deux caisses, 239 m d'un bout à l'autre). File refaite pour passer la v2 avant la pose longue ; l'essai du fantôme ch5 retiré de l'attente puis remis en file (règle des 3 processus node). |
 
 ## Ce qui reste
 
-- L'essai v2 de la meute (fenêtre 9,2–12,4 s) : rendre, regarder, soumettre. Une meute de niveaux différents (casting) pour une v3.
+- L'essai v2 de la meute sur la meute de niveaux 6001147 : rendre, regarder, soumettre (`validation/studio-essai-meute-v2.md`).
 - La pose longue : regarder l'essai sur 6001517 ; les 117 courses de ch4 dès que le casting les livre en max.
 - Les touches en direct au-dessus de la voiture (ch6) : le studio peut sortir, par image, les touches de chaque voiture (elles sont dans le rejeu).
 - Garder les poses de la passe 1 entre deux tournages du même plan (aujourd'hui elle est refaite à chaque fois).

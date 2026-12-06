@@ -35,6 +35,7 @@ Options :
 | `--a-la-fois 3` | courses sans écran calculées en parallèle (3 au plus) |
 | `--sortie <dossier>`, `--labo <labo des rejeux>` | où écrire, où lire les rejeux |
 | `--navigateur <chemin>` | un Chrome / Edge / Chromium précis (sinon trouvé seul) |
+| `--priorite 1\|2\|3` | rang dans la file du tournage (ou `"priorite"` dans le plan) : 1 essai à soumettre, 2 plan accordé (défaut), 3 brouillon ou pose longue |
 | `--sans-verrou-tournage`, `--verrou-banc <script>` | pour une autre machine : pas de verrou commun, ou un autre script de place |
 
 **Sur une autre machine (Windows, Ryzen ou Xeon)** : Node 18+, Chrome ou Edge (trouvé dans Program Files / LocalAppData), `ffmpeg` et `ffprobe`
@@ -44,7 +45,9 @@ dans le PATH. Le disque est lu par Node (8 Go libres au moins) ; `verrou-banc.sh
 
 1. **Les courses sans écran** (la référence) : chaque rejeu est rejoué par `ml/labo/rejouer.js --serie`, trois à la fois, hors des verrous.
    Plusieurs minutes par course la première fois, puis gardé (`<labo>/tampon/`).
-2. **Les verrous** : 8 Go libres au moins (sinon rien n'est tourné), `$VIDEO_LABO/verrou-tournage` (un tournage à la fois), une place de
+2. **La file et les verrous** : 8 Go libres au moins (sinon rien n'est tourné) ; un ticket dans `$VIDEO_LABO/file-tournage/`
+   (`<prio>-<horodatage>-<plan>-<pid>`, 6/12, consigne de la session chef) : seule la tête de file (priorité la plus forte, puis la plus
+   ancienne) prend `$VIDEO_LABO/verrou-tournage` (un tournage à la fois) ; tickets et verrou d'un processus mort jetés. Puis une place de
    `verrou-banc.sh` (l'heure de la place est récrite toutes les 10 minutes). Tout est rendu à la fin, même après un échec.
 3. **Passe 1, le contrôle et les poses** : un navigateur sans fenêtre, profil neuf, muet. Une chauffe (le jeu chargé une fois puis jeté :
    le piège du départ à froid), puis chaque voiture rejoue sa course **entière** dans le vrai jeu, sans dessin, avec le même code de mise en route
@@ -86,8 +89,7 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   "plans":  [ {"de": 0, "a": 2, "camera": "poursuite", "cible": "groupe"},
               {"de": 2, "a": 6, "camera": "orbite", "cible": "m2-g6000740", "rayon": 14, "angle": [0, 360]} ],
   "trainee": {"duree": 0.4, "longueur": 12, "largeur": 0.09, "eclat": 1.3},
-  "ombres": {"carte": 4096, "rayon": 80},
-  "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
+  "ombres": {"carte": 4096, "rayon": 80}
 }
 ```
 
@@ -134,8 +136,18 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
 
 - **`sortie.sousImages`** : sous-images par image (5 par défaut ; 1 = pas de flou de mouvement). `obturateur` : 0,5 = 180°. Les sous-images
   suivent la loi des temps : au ralenti les voitures sont presque nettes, au temps figé tout à fait nettes, et seule la caméra qui bouge fait un flou.
-- **`sortie.codec`** : `"h264"` (défaut ; CRF, preset et GOP lus dans `reglages/reglages.json` s'il existe) ou `"prores"` (ProRes 422 HQ, 10 bits).
-- **`etalonnage`** : exposition, contraste, noirs, saturation, vignette, grain de tramage (anti-bandes).
+- **`sortie.codec`** : `"h264"` (défaut : **CRF 8**, preset et couleurs lus dans `reglages/reglages.json` s'il existe) ou `"prores"`
+  (ProRes 422 HQ, 10 bits ; le navigateur ne le lit pas : pour les essais seulement).
+- **L'étalonnage commun (6/12, demande de charte-son)** : tout film sort avec l'étalonnage de la vidéo entière, le même que les autres
+  chapitres. Lueur en lumière linéaire (seuil de luminance 0,55, force 0,30, flou gaussien sigma 7 px au quart de taille, deux passes H + V),
+  puis `etalonner()` de `reglages/etalonnage.js` (point noir, courbe en S autour d'un pivot, vibrance, teinte des ombres et des lumières) sur
+  les valeurs sRGB d'affichage, puis un tramage FIXE d'un demi-pas (pas de grain qui bouge d'une image à l'autre). **Pas de vignette.**
+  Les valeurs viennent de `reglages/reglages.json` (`etalonnage`, `lueur`) ; tant que ce fichier n'est pas sur la branche, le serveur
+  (`/__reglages`) prend celles de charte-son du 6/12 et `etalonnage-commun.js` (copie, à ne pas modifier). Le contrôle les écrit dans
+  `controle.json` (`_plan.etalonnage`). **Le bloc `etalonnage` d'un plan est ignoré** ; `"etalonnageStudio": {…}` (l'ancien : exposition,
+  contraste, noirs, saturation, vignette, grain) reste possible pour un essai, jamais pour le film.
+  Essai : `node tourner.js <plan> --essai-etalonnage` passe 32 400 pavés de couleurs connues dans l'accumulateur (lueur coupée) et donne
+  l'écart avec `etalonner()` en JS (attendu : moins d'un pas sur 255).
 - **`trainee`** (verdict meute v1 : « le jeu reste au premier plan, les traînées sont un accent ») : `duree` 0,4 s (bornée à 0,45), `longueur`
   12 m (bornée), `largeur` 0,09 m de demi-largeur par ruban (bornée au 1/8 de la largeur de la caisse : les deux rubans ensemble font au plus
   la moitié de la caisse), pointe qui s'effile, opacité qui baisse avec l'âge, `eclat` 1,3. `"libre": true` lève les bornes (à justifier).
@@ -148,13 +160,13 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
 - **`chauffe`** (90 par défaut) : les images du jeu jouées EN DESSINANT avant le début du plan. Limite connue : les ~35 premières images
   dessinées après le chargement du jeu sortent vides (le fond seul), quelle que soit la caméra ; la cause dans le jeu n'est pas trouvée. Un
   plan qui commence avant 1,5 s de course garde donc une partie vide (le journal le dit).
-- **`traversees`** : `{"max": 2}` — le contrôle des caisses qui se traversent (voir plus bas).
+- **`traversees`** : `{"max": 3}` — le contrôle des caisses qui se traversent (voir plus bas).
 
 ## Le contrôle des caisses qui se traversent (écrit dans l'outil)
 
 Règle de `traversees.js` (ch1), dans chaque tournage et en `--camera-seule` : à chaque image du film, deux voitures **montrées** (pas
 `visible: false`, pas en mode `fantome`, vivantes, sur la route de l'hôte) dont les boîtes se coupent — axe = sens de marche, côtes = moyenne
-des longueur, largeur, hauteur de leurs fiches CARS. Une paire qui se coupe plus de `traversees.max` images d'affilée (2) : **le plan est
+des longueur, largeur, hauteur de leurs fiches CARS. Une paire qui se coupe, l’une au moins dans le cadre, plus de `traversees.max` images d’affilée (3, session chef) : **le plan est
 signalé en échec** (`controle.json` → `_plan.traversees`, journal « TRAVERSEE », code de sortie 1) ; le film est fait quand même. Règle de
 Sacha : 0 m d'écart, aucun décalage d'affichage ; on choisit l'instant et la meute. Essayez une fenêtre en `--camera-seule` avant de la rendre.
 
