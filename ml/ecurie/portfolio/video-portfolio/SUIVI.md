@@ -13,6 +13,11 @@ traîne, aucune transition cheap, aucun texte mal aligné, aucun saut de couleur
 ou se remplace. Le script est une base, pas une limite : une meilleure idée se propose à Sacha. **Tout est tourné neuf** : les films d'aperçu
 existants (mosaïque des 8 bots, film de l'expert) ne servent que de repère, ils sont trop pixelisés.
 
+**Décidé par Sacha le 6/12 : pas de plans réels.** « On leur vend de l'art et de la beauté. On veut juste leur couper le souffle. » Aucun
+plan du collectif, des PC, des mains ni des écrans filmés : tout ce que le script confiait à des plans réels est remplacé par des images
+fabriquées, belles en elles-mêmes (le jeu, les traînées, les données mises en lumière). Quand il faut choisir entre expliquer et éblouir,
+on éblouit : le texte à l'écran reste court, la voix de Sacha portera l'explication.
+
 ## 2. Qui fait quoi (une session par partie, toutes en même temps)
 
 Chaque session travaille dans son propre worktree, sur sa propre branche partie de `video-portfolio`, et **n'écrit que dans ses dossiers**.
@@ -51,8 +56,8 @@ chemin écrit en dur). Chaque session écrit seulement dans `$VIDEO_LABO/<sa-ses
 - **Courses sans écran (node)** : trois processus à la fois au plus par session, quatre pour `casting`.
 - **Disque** : environ 17 Go libres au départ. Aucune suite d'images gardée sur le disque (les images vont directement à l'encodeur) ; chaque
   session garde son dossier du labo sous 3 Go ; avant chaque rendu, vérifier qu'il reste au moins 8 Go libres, sinon s'arrêter et le dire.
-- **ffmpeg n'est pas installé sur le Mac** (ni Homebrew). Ne rien télécharger ni installer sans l'accord de Sacha : la question lui est posée.
-  En attendant, l'encodage passe par le navigateur (WebCodecs, comme `video-mosaique/mosaique.html`).
+- **ffmpeg est installé sur le Mac depuis le 6/12** (accord de Sacha) : `ffmpeg` 6.0 (libx264, ProRes, VideoToolbox, `loudnorm`, `ebur128`,
+  `zscale`, `lut3d`) et `ffprobe` 4.4, dans le `PATH`. Assemblage sans réencodage vérifié (`-f concat -c copy`).
 - **Le Xeon et le Ryzen ne sont pas joignables depuis ce Mac** (aucune connexion à distance). Le Ryzen se lit par git
   (`git fetch origin evolution-ryzen`). Ce qui ne vit que sur le Xeon (le champion de l'expert `d1760aa670de`, son état de pépinière) est
   demandé à Sacha.
@@ -66,8 +71,7 @@ chemin écrit en dur). Chaque session écrit seulement dans `$VIDEO_LABO/<sa-ses
   suivi du chapitre. Un chiffre du script qui ne se retrouve pas dans les données se signale à Sacha au lieu d'être affiché.
 - Un film n'est gardé que s'il est exact : chaque voiture refait sa course sans écran, écart 0 m à chaque décision, autant de décisions des deux
   côtés, aucune image coupée.
-- Les plans réels (le collectif, les PC la nuit, les mains) viennent de Sacha : en attendant, un carton de remplacement net, de la bonne durée,
-  marqué « PLAN RÉEL À VENIR ».
+- **Aucun plan réel** (décision de Sacha, § 1) : pas de carton « PLAN RÉEL À VENIR », on fabrique une image qui coupe le souffle à la place.
 - Le carton de fin affiche `CASH CAR · [NOM DU COLLECTIF]` tant que Sacha n'a pas donné le nom.
 - Chaque chapitre : un fichier vidéo à lui, **sans musique** (seulement les sons du jeu), aux réglages communs, de la durée exacte du script (en
   images à 60 i/s). Une transition entre deux chapitres se fait dans le fichier du chapitre suivant. Avant le chapitre complet, un essai de 10 s.
@@ -77,9 +81,7 @@ chemin écrit en dur). Chaque session écrit seulement dans `$VIDEO_LABO/<sa-ses
 
 ## 6. Ce que Sacha doit fournir (demandé le 6/12)
 
-- ffmpeg sur le Mac (ou l'accord pour l'installer), pour l'assemblage sans réencodage et le mixage à -14 LUFS.
 - Du Xeon : le génome du champion de l'expert `d1760aa670de` (ou son rejeu de la graine 6000481), pour les chapitres 1 et 6.
-- Les plans réels (collectif au travail, deux PC dans la pièce de nuit, mains sur le clavier), téléphone en 4K, plans fixes ou lents de 5 à 10 s.
 - Le nom du collectif.
 
 ## 7. Le journal
@@ -87,3 +89,4 @@ chemin écrit en dur). Chaque session écrit seulement dans `$VIDEO_LABO/<sa-ses
 | quand | quoi |
 |---|---|
 | 6/12 | Script posé (`SCRIPT.md`), branche `video-portfolio`, dix sessions lancées en même temps : `studio`, `charte-son`, `casting`, `ch1` à `ch7`. |
+| 6/12 | Sacha : pas de plans réels, « de l'art et de la beauté » ; ffmpeg installé ; le Xeon reste injoignable (le champion de l'expert est demandé à la session du Xeon par Sacha). |
