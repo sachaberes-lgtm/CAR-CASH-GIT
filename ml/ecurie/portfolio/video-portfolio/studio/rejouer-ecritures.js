@@ -16,7 +16,7 @@ const Y=require(path.join(ML,'bot','yeux'));
 const {HUMAIN,TOUCHE,REPRISE}=require(path.join(ML,'bot','doigts'));
 const A=process.argv.slice(2),opt=(n,d)=>{const i=A.indexOf('--'+n);return i>=0?A[i+1]:d;};
 const fichier=A[0];if(!fichier||!fs.existsSync(fichier)){console.log('usage : node rejouer-ecritures.js <rejeu.json> --serie <serie.json>');process.exit(1);}
-const R=JSON.parse(fs.readFileSync(fichier,'utf8')),E=R.ecritures||{apresImage:[]},jeu=L.versionJeu(),sim=L.simulateurDe(R.jeu);
+const R=JSON.parse(fs.readFileSync(fichier,'utf8')),E=R.ecritures||{apresImage:[]},MAIN=require('./main-du-rejeu').poserMain(HUMAIN,R),jeu=L.versionJeu(),sim=L.simulateurDe(R.jeu);
 const parImage=new Map();for(const e of (E.apresImage||[])){if(!parImage.has(e[0]))parImage.set(e[0],[]);parImage.get(e[0]).push(e);}
 const touches=L.decoderTouches(R.touches),t0=Date.now();
 const r=L.ensilence(()=>{

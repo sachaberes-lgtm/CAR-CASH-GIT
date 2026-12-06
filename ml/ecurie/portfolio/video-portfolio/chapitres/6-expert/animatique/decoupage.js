@@ -50,7 +50,12 @@ const D={
   nomTitre:{secours:'MAIN DE ROBOT',champion:'L\'EXPERT'},
   /* les chiffres de la partie 2 viennent UNIQUEMENT du rejeu filme ; null = pas encore lu (l'animatique montre des tirets) */
   chiffres:{
-    champion:null,      /* le film est en regime MAX : les chiffres du rejeu en max du casting (CASTING-expert-max-PRET), pas encore lus */
+    champion:null,      /* le film est en regime MAX : les chiffres de CE rejeu (championMax ci-dessous) ; l'ecran de fin (chrono a la mort, FIGURES, RACCOURCIS)
+                           ne leur va pas (course arretee par le temps, aucune figure) : null en attendant que le chef tranche la forme */
+    /* (6/12, 6 h, session ch6) lus dans $VIDEO_LABO/casting/max/rejeux/expert-g6000481.json (fin) et sa trajectoire (evenements) :
+       course ARRETEE PAR LE TEMPS a 70 s (tmax du casting, pas une mort), 0 figure payee, 461 pieces, 8 469,14 d'argent, 722 km/h au plus,
+       un changement de route (43,23 s, vers l'espace) */
+    championMax:{chrono:70.0,cause:'temps',figures:0,pieces:461,argent:8469.14,vmax:722,routes:1,source:'casting/max/rejeux/expert-g6000481.json (fin) + trajectoires/expert-g6000481.json.gz (ev), CASTING-expert-PRET v2'},
     championAllege:{chrono:699.6,figures:33,raccourcis:18,source:'donnees-xeon/RESUME.md : la course du 5/12 en regime allege ; a n\'afficher QUE sur un film de cette course'},
     secours:null
   }

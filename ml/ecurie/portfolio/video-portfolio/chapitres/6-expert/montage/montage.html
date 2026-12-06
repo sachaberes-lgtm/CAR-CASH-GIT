@@ -15,6 +15,12 @@
    Le film du studio sort deja avec l'etalonnage commun (studio du 6/12) : il passe tel quel (filmEtalonne: true), jamais etalonne deux fois.
    Parametres : ?film=<dossier du labo, ex. ch6/films/essai-depassements-10s>&plan=<nom du plan>&robot=<id du rejeu a main de robot>
                 &labo=<labo des rejeux, ex. ch6/labo>[&nom=<sortie.mp4>][&de=0&a=N][&vue=1 : seulement regarder, sans encoder]
+                [&plan9=<chemin du plan .json dans le depot> : les AVANCES des voitures (course de fantomes du casting, 6/12) ;
+                 chaque bot montre ses touches a SON temps de course (temps de l'hote + avance) et son avance au-dessus de lui,
+                 et la mention LES BOTS PARTENT AVEC DE L'AVANCE reste a l'ecran (verdict casting-expert-max : condition d'honnetete)]
+                [&titre=<nom en bas a droite, defaut MAIN DE ROBOT>]
+   Les compteurs : chrono, puis les FIGURES payees si la course en a, sinon les PIECES ramassees (evenements piece) et la vitesse (kmh),
+   tout lu dans la trajectoire sans ecran de la voiture a main de robot.
    Lance par : node reglages/lancer-page.cjs chapitres/6-expert/montage "montage.html?…" "$VIDEO_LABO/ch6/…" --qui "ch6 montage" */
 'use strict';
 const Q=new URLSearchParams(location.search),R={};window.__resultat=R;
@@ -58,8 +64,13 @@ const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t
   const robot=ids.indexOf(ROBOT);if(robot<0)throw new Error('rejeu a main de robot absent du plan : '+ROBOT);
   /* les figures payees de la voiture a main de robot : sa trajectoire sans ecran (gz), evenements figure_payee */
   const tz=await fetch('/labo/'+LABO+'/trajectoires/'+ROBOT+'.json.gz');const traj=JSON.parse(await new Response(tz.body.pipeThrough(new DecompressionStream('gzip'))).text());
-  const figures=traj.ev.filter(e=>e[1]==='figure_payee').map(e=>e[0]);
-  R.source={film:FILM,plan:PLAN,robot:ROBOT,voitures:ids,figuresPayees:figures};
+  const figures=traj.ev.filter(e=>e[1]==='figure_payee').map(e=>e[0]),pieces=traj.ev.filter(e=>e[1]==='piece').map(e=>e[0]);
+  const cT=traj.cols.indexOf('t'),cK=traj.cols.indexOf('kmh'),kmhA=t=>{let k=null;for(const r of traj.ech){if(r[cT]>t)break;k=r[cK];}return k;};
+  /* les avances (s) des voitures, lues dans le plan du studio : 0 sans plan9 */
+  const P9=Q.get('plan9')?await (await fetch('/depot/'+Q.get('plan9'))).json():null;
+  const avance=ids.map(id=>{const v=P9&&P9.voitures.find(x=>x.rejeu===id);return (v&&+v.avance)||0;});
+  const FANTOMES=avance.some(a=>a>0),TITRE=Q.get('titre')||'MAIN DE ROBOT';
+  R.source={film:FILM,plan:PLAN,robot:ROBOT,voitures:ids,avances:avance,figuresPayees:figures,pieces:pieces.length};
   const plan=await LecteurPlan.ouvrir('/labo/'+FILM+'/'+PLAN+'.mp4');
   if(plan.images!==N0)throw new Error('le film a '+plan.images+' images, images.json '+N0);
   const ch=new OffscreenCanvas(W,H),gh=ch.getContext('2d');
@@ -67,7 +78,7 @@ const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t
   const enc=VUE?null:await EncodeurCommun.ouvrir({nom:Q.get('nom')||('ch6-'+PLAN+'.mp4'),images:N});
   const t0=performance.now();let planAvant=null;
   for(let i=DE;i<A;i++){
-    const im=IM.images[i],ic=Math.round(im.course*60);
+    const im=IM.images[i];
     gh.clearRect(0,0,W,H);
     const er=im.ecran[robot];
     /* les claviers : la meute d'abord (pres du robot seulement), puis le robot par-dessus */
@@ -76,12 +87,15 @@ const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t
       const [xh,yh,xc,yc]=e;if(xh<-100||xh>W+100||yh<-100||yh>H+100)continue;
       const dy=Math.abs(yc-yh),u=Math.max(16,Math.min(40,dy*.55));
       let al=1;if(k!==robot){const d=er&&er[4]?Math.hypot(xc-er[2],yc-er[3]):9999;al=Math.max(0,Math.min(1,(700-d)/300));}
-      clavier(gh,xh,yh-6,u,M[k][Math.min(ic,M[k].length-1)],k===robot?C.or:C.cyan,al*.95);}
+      const ic=Math.round((im.course+avance[k])*60);   /* SON temps de course : celui de l'hote + son avance */
+      clavier(gh,xh,yh-6,u,M[k][Math.min(ic,M[k].length-1)],k===robot?C.or:C.cyan,al*.95);
+      if(avance[k]>0&&al>0.05){gh.save();gh.globalAlpha=al;texte(gh,'+'+avance[k].toFixed(1).replace('.',',')+' S',xh,yh-6-3.1*u,28,C.cyan,{align:'center'});gh.restore();}}
     /* les compteurs */
-    const nf=figures.filter(t=>t<=im.course).length;
     texte(gh,chrono(im.course),72,H-120,40,C.blanc);
-    texte(gh,String(nf).padStart(2,'0')+' FIGURES',72,H-64,24,C.rose);
-    texte(gh,'MAIN DE ROBOT',W-72,H-64,24,C.or,{align:'right'});
+    if(figures.length)texte(gh,String(figures.filter(t=>t<=im.course).length).padStart(2,'0')+' FIGURES',72,H-64,24,C.rose);
+    else{const k=kmhA(im.course);texte(gh,pieces.filter(t=>t<=im.course).length+' PIECES'+(k!==null?'  '+Math.round(k)+' KM/H':''),72,H-64,24,C.rose);}
+    texte(gh,TITRE,W-72,H-64,24,C.or,{align:'right'});
+    if(FANTOMES)texte(gh,'LES BOTS PARTENT AVEC DE L\'AVANCE',72,104,40,C.cyan);
     const img=await plan.image(i);
     if(VUE){gv.drawImage(img,0,0);gv.drawImage(ch,0,0);vue.style.display='block';img.close();dire('vue '+i);break;}
     const coupe=planAvant!==null&&im.plan!==planAvant;planAvant=im.plan;

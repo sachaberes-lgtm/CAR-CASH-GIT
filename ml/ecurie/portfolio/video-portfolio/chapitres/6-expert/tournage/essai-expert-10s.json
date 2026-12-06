@@ -1,0 +1,168 @@
+{
+  "nom": "ch6-essai-expert-10s",
+  "note": "ch6, essai de 10 s des depassements sur la scene accordee du casting (expert-contre-meute, CASTING-expert-PRET v2, regime max, graine 6000481, Crypto City au soir). L'expert d1760aa670de (main de robot 3,2) entre 21 et 31 s de sa course ; six bots a main humaine, chacun avec son AVANCE (course de fantomes mise en scene : au temps T de l'expert, le bot est a T + avance de sa course ; champ 'avance' demande au studio le 6/12 6 h). Depassements (trajectoires, avances comprises) : nitro-tenue 22,47 s, sans-suivi 25,9 s, machine-reaction 29,45 s (3,6 m d'ecart lateral). Etalonnage commun et trainees du studio.",
+  "priorite": 1,
+  "ips": 60,
+  "duree": 10,
+  "sortie": {
+    "largeur": 1920,
+    "hauteur": 1080,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
+  "voitures": [
+    {
+      "rejeu": "expert-g6000481",
+      "nom": "l'expert",
+      "teinte": {
+        "couleur": "#ffd75e",
+        "force": 0.45
+      }
+    },
+    {
+      "rejeu": "g215-e8ad572c-g6000481",
+      "nom": "g215-e8ad572c",
+      "avance": 1.06,
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "temoin-g6000481",
+      "nom": "temoin",
+      "avance": 1.46,
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "nitro-tenue-g6000481",
+      "nom": "nitro-tenue",
+      "avance": 1.04,
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "sans-suivi-g6000481",
+      "nom": "sans-suivi",
+      "avance": 7.62,
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "machine-reaction-g6000481",
+      "nom": "machine-reaction",
+      "avance": 6.06,
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "g215-1221f707-g6000481",
+      "nom": "g215-1221f707",
+      "avance": 10.18,
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    }
+  ],
+  "hote": "expert-g6000481",
+  "temps": [
+    {
+      "a": 0,
+      "course": 21.0
+    },
+    {
+      "a": 10,
+      "course": 31.0
+    }
+  ],
+  "plans": [
+    {
+      "de": 0,
+      "a": 2.8,
+      "camera": "poursuite",
+      "cible": "expert-g6000481",
+      "recul": [
+        11,
+        9
+      ],
+      "hauteur": [
+        2.6,
+        2.2
+      ],
+      "vise": 8,
+      "fov": 58
+    },
+    {
+      "de": 2.8,
+      "a": 5.6,
+      "camera": "travelling",
+      "cible": "expert-g6000481",
+      "cote": [
+        9,
+        7
+      ],
+      "hauteur": [
+        1.0,
+        1.4
+      ],
+      "avance": [
+        -6,
+        5
+      ],
+      "fov": 42
+    },
+    {
+      "de": 5.6,
+      "a": 7.6,
+      "camera": "drone",
+      "cible": "expert-g6000481",
+      "hauteur": [
+        40,
+        12
+      ],
+      "recul": [
+        -20,
+        8
+      ],
+      "vise": 12,
+      "fov": 55
+    },
+    {
+      "de": 7.6,
+      "a": 10,
+      "camera": "poursuite",
+      "cible": "expert-g6000481",
+      "recul": [
+        15,
+        8
+      ],
+      "hauteur": [
+        1.6,
+        1.3
+      ],
+      "vise": 10,
+      "fov": [
+        60,
+        52
+      ]
+    }
+  ],
+  "ombres": {
+    "carte": 4096,
+    "rayon": 80
+  }
+}

@@ -52,3 +52,17 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
 - `casting` / `studio` : deux mains différentes ne partagent sûrement que la première map de la graine (le tirage dépend de la course) : où tourner
   les dépassements ? Et la position à l'écran de chaque voiture, image par image, pour poser les touches en direct au-dessus.
 - `ch5` : sa dernière image (pour la transition). `ch7` : il repart de ma dernière image (l'échelle avec son trou).
+
+## 6/12, 6 h — la scène accordée du casting (expert-contre-meute, régime max) et la main de robot réparée
+- **Main de robot** : le défaut venait du rejeu, qui regardait le jeu (`Y.voir`) toutes les 6 images au lieu de 3. Preuve ch6 : `r1-g6000740`
+  rejoué sans écran avec la main 3,2 sort EXACT. Corrigé par le studio (cadence par voiture, 7837aa4c5, e82162cfe), repris ici.
+  `tournage/main-robot.cjs` ne sert plus.
+- **Scène** : `casting/scenes/expert-contre-meute.json` (graine 6000481, Crypto City au soir). Rejeux copiés dans `$VIDEO_LABO/ch6/expert`.
+  Dépassements recalculés depuis les trajectoires, avances comprises : 9,43, 18,15, 22,47, 25,9, 29,45, 32,9 s (ceux du casting).
+- **Essai** `tournage/essai-expert-10s.json` : l'expert entre 21 et 31 s ; trois dépassements, dont un serré (29,45 s, 3,6 m). Les bots
+  ont une `avance`. Ce champ est **demandé au studio**, il n'existe pas encore. Pas mis en file avant.
+- **Honnêteté** (verdict casting-expert-max) : `montage.html?plan9=…` montre « LES BOTS PARTENT AVEC DE L'AVANCE » en 40 px pendant tout le
+  plan, et « +7,6 S » au-dessus de chaque bot. Les touches de chaque bot sont lues à SON temps de course.
+- **Chiffres de fin** (rejeu en max) : 70 s (arrêtée par le temps, pas une mort), 0 figure, 461 pièces, 8 469,14, 722 km/h,
+  `decoupage.js` → `chiffres.championMax`. Ils ne vont pas avec l'écran de fin prévu (chrono à la mort, FIGURES, RACCOURCIS) : la forme est à
+  trancher par le chef. Dans le montage, pendant la course : chrono, PIÈCES et KM/H (les FIGURES seulement si la course en a).
