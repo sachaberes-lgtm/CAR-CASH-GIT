@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galères animatique</title>
+<style>
+@font-face{font-family:"Press Start 2P";src:url("pressstart2p.woff2") format("woff2");font-display:block}
+:root{--fond:#07060f;--panneau:#120c2a;--texte:#fff7ee;--doux:#aea5d8;--rose:#ff3ea5;--or:#ffd75e;--cyan:#9fe8ff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--fond:#07060f;--panneau:#120c2a;--texte:#fff7ee;--doux:#aea5d8}}
+:root[data-theme="dark"]{--fond:#07060f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:14px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:16px}
+h1{font:16px "Press Start 2P",monospace;color:var(--rose);margin:8px 0 4px;letter-spacing:1px}
+p.sous{color:var(--doux);margin:0 0 12px}
+.ecran{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.barre{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0}
+button{background:var(--panneau);color:var(--texte);border:1px solid #3a3160;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--rose)}
+input[type=range]{flex:1 1 300px;accent-color:var(--rose)}
+.lecture{font:12px ui-monospace,Menlo,monospace;color:var(--doux);min-width:260px}
+.temps{display:inline-block;width:10px;height:10px;border-radius:50%;background:#333;vertical-align:middle;margin-right:6px}
+.temps.on{background:var(--or)}
+.plan{background:var(--panneau);border-radius:6px;padding:12px 14px;margin-top:8px}
+.plan b{color:var(--or)}
+.plans{display:flex;gap:2px;margin-top:8px;height:22px}
+.plans div{flex:none;height:100%;cursor:pointer;font:10px ui-monospace,monospace;color:#000;overflow:hidden;padding:4px 3px;white-space:nowrap}
+label{color:var(--doux)}
+</style>
+</head>
+<body>
+<main>
+<h1>CH. 5 · LES GALÈRES · ANIMATIQUE</h1>
+<p class="sous">55 s, 3 300 images à 60 i/s, coupes sur les temps (128 BPM). Les plans marqués « À TOURNER » sont des esquisses ; les cartons, le clavier, les compteurs, le juge, le fantôme (hauteurs réelles) et la grille sont le graphisme du chapitre. Sans son.</p>
+<div class="ecran"><canvas id="c" width="1920" height="1080"></canvas></div>
+<div class="plans" id="plans"></div>
+<div class="barre">
+  <button id="jouer">▶ Lire</button>
+  <input id="curseur" type="range" min="0" max="3299" value="0">
+  <span class="lecture"><span class="temps" id="pastille"></span><span id="lecture">image 0</span></span>
+  <label><input type="checkbox" id="boucle" checked> en boucle</label>
+</div>
+<div class="plan" id="plan"></div>
+</main>
+<script src="decoupage.js"></script>
+<script src="dessins.js"></script>
+<script src="fantome.js"></script>
+<script>
+(function(){'use strict';
+const D=window.DECOUPAGE,ctx=document.getElementById('c').getContext('2d');
+if(window.FANTOME_DONNEES)window.DESSINS.poserFantome(window.FANTOME_DONNEES);
+let f=0,joue=false,t0=0,f0=0;
+const el=id=>document.getElementById(id);
+const couleurs={'ouverture':'#8a3bff','galère 1':'#9fe8ff','galère 2':'#ffd75e','galère 3':'#ff3ea5','cent morts':'#ff2b2b'};
+const bande=el('plans');
+for(const p of D.PLANS){const d=document.createElement('div');const w=(D.img(p.a)-D.img(p.de))/D.TOTAL*100;d.style.width='calc('+w+'% - 2px)';
+  d.style.background=couleurs[p.partie];d.title=p.id+' · '+p.quoi;d.textContent=p.id;d.onclick=()=>{f=D.img(p.de);f0=f;t0=performance.now();rendre();};bande.appendChild(d);}
+function rendre(){const p=window.DESSINS.dessiner(ctx,f);el('curseur').value=f;
+  const b=(f-D.PHASE)/D.IT;const s=f/D.IPS;
+  el('lecture').textContent='image '+f+' · '+s.toFixed(2).replace('.',',')+' s · temps '+b.toFixed(2).replace('.',',')+' · '+p.id;
+  el('pastille').className='temps'+(b%1<.18?' on':'');
+  el('plan').innerHTML='<b>'+p.id+' · '+p.partie+'</b> — '+p.quoi+(p.son?'<br><span style="color:var(--doux)">son : '+p.son+'</span>':'');}
+function boucle(now){if(joue){f=f0+Math.floor((now-t0)/1000*D.IPS);if(f>=D.TOTAL){if(el('boucle').checked){f0=0;t0=now;f=0;}else{f=D.TOTAL-1;joue=false;el('jouer').textContent='▶ Lire';}}rendre();}requestAnimationFrame(boucle);}
+el('jouer').onclick=()=>{joue=!joue;f0=f>=D.TOTAL-1?0:f;t0=performance.now();el('jouer').textContent=joue?'❚❚ Pause':'▶ Lire';};
+el('curseur').oninput=e=>{f=+e.target.value;f0=f;t0=performance.now();rendre();};
+document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();el('jouer').click();}if(e.key==='ArrowRight'){f=Math.min(D.TOTAL-1,f+1);f0=f;rendre();}if(e.key==='ArrowLeft'){f=Math.max(0,f-1);f0=f;rendre();}});
+/* planche(images) : jusqu'à 12 images du chapitre en mosaïque sur l'écran (contrôle visuel) */
+window.planche=function(L){const o=document.createElement('canvas');o.width=1920;o.height=1080;const ox=o.getContext('2d');joue=false;
+  ctx.fillStyle='#222';ctx.fillRect(0,0,1920,1080);L.forEach((g,i)=>{window.DESSINS.dessiner(ox,g);ctx.drawImage(o,(i%4)*480,Math.floor(i/4)*360,478,268);
+  ctx.fillStyle='#fff';ctx.font='20px monospace';ctx.fillText(String(g),(i%4)*480+6,Math.floor(i/4)*360+292);});return 'ok';};
+document.fonts.load('32px "Press Start 2P"').then(()=>{rendre();requestAnimationFrame(boucle);},()=>{rendre();requestAnimationFrame(boucle);});
+})();
+</script>
+</body>
+</html>

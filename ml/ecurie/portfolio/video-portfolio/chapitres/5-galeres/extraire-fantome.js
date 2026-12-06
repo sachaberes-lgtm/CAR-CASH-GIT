@@ -40,5 +40,6 @@ const sortie={fait:'node ml/ecurie/portfolio/video-portfolio/chapitres/5-galeres
   sacha:Object.assign({source:'ml/bot/etalon/cashcar-parties-2026-11-23-2020.json, partie 1'},fenSacha),
   temoin:Object.assign({source:'ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/temoin/6000259.json.gz'},fenTemoin)};
 fs.writeFileSync(path.join(ICI,'donnees','fantome.json'),JSON.stringify(sortie));
+fs.writeFileSync(path.join(ICI,'animatique','fantome.js'),'window.FANTOME_DONNEES='+JSON.stringify(sortie)+';\n'); /* la même chose, lisible par l'animatique sans serveur */
 console.log('médianes : Sacha',sortie.mediane_vol_pose_m.sacha,'m sur',hSacha.length,'vols (',vu.size,'parties ) ; témoin',sortie.mediane_vol_pose_m.temoin,'m sur',hTemoin.length,'vols');
 console.log('fenêtre Sacha :',fenSacha.P.length,'relevés, vol',JSON.stringify(fenSacha.vol),' ; témoin :',fenTemoin.P.length,'relevés, vol',JSON.stringify(fenTemoin.vol));
