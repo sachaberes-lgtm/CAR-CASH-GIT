@@ -43,9 +43,8 @@ Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 
 ## Les risques
 
-- L'expert : le casting a le cerveau du champion `d1760aa670de` (`CASTING-expert-PRET`), mais sa course est jouée en régime allégé, donc refusée pour
-  le tournage. ch1 la rejoue en régime max (graine 6000481, main de robot 3,2). En attendant, les plans E1-E6 sont écrits sur le secours
-  `s0-g6000481` (palier 30 de 262,33 à 368,98 s et de 374,36 à 452,38 s ; double salto posé à 0° à 314,52 s).
+- L'expert : le vrai champion `d1760aa670de` est arrivé (branche `video-donnees-xeon`, 6/12 4 h 25). Le casting le rejoue en régime max
+  (`CASTING-expert-max-PRET`). Les plans E1-E6, écrits sur le secours `s0-g6000481`, seront récrits sur ce rejeu. Le secours est abandonné.
 - **Défaut du studio** : les ~35 premières images de chaque film sortent vides (bleu nuit uni). Chaque plan de ch1 a 40 images d'élan
   (`"elan"` dans les plans), que le montage saute (`source.image` + 40). À retirer quand le studio aura corrigé.
 - Le temps figé et la vitesse du temps variable dépendent de ce que le studio saura faire.
@@ -60,3 +59,5 @@ Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 | 6/12 03:20 | Verdict ACCORDÉ ; découpage v3 (logo 2,07 s, figé à 9,40 s lu dans les rejeux m1–m8 en régime max), plans du studio, secours de l'expert lancé pour tous, casting prévenu. |
 | 6/12 04:00 | v3 ACCORDÉ. Meute calée sur les rejeux m1–m8 du studio (régime max, rejeux exacts, approuvé par le chef). Page de montage par l'encodeur commun (`montage/montage.html`). |
 | 6/12 04:40 | Défaut des premières images vides : 40 images d'élan devant chaque plan ; films de l'essai (m1, m3, t) relancés. Contrôle des secours s3 abandonné (sans écran ≠ rejeu, et course faible). |
+| 6/12 04:55 | Meute du studio empilée avant le plongeon (`outils/traversees.js`) : M1 et M3 attendent la meute de niveaux du casting ; L arrêté à 12,40 s ; essai v2 = T1 → L + logo. Règles du verdict meute v1 appliquées. |
+| 6/12 05:00 | Le vrai expert est arrivé : courses de secours arrêtées (chef). |
