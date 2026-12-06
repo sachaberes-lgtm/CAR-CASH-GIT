@@ -5,7 +5,12 @@
    de deux poses voisines, le haut de la caisse) par la camera du studio (camera.json : position, visee, haut, fov vertical, roulis), en
    1920 x 1080, et donne la largeur a l'ecran (px) et la part de la boite dans le cadre, image par image.
    usage : node cadrage.js <dossier du film ou de --camera-seule> --plan <plan.json> --paire expert-g6000481,nitro-tenue-g6000481@22.47 [--paire …]
-           [--l 4.0 --w 1.9 --h 0.75] [--marge 0.3] [--min 120]
+           [--l 4.0 --w 1.9 --h 0.75] [--marge 0.3] [--min 120] [--toujours expert-g6000481 [--min-toujours 120]]
+   --toujours (verdict v2 : « le heros doit rester grand : 120 px au moins sur TOUT le plan ») : cette voiture, a CHAQUE image du film, a la
+   meme regle (largeur et 80 % dans le cadre) ; le rapport donne les tranches ou elle est trop petite.
+   --auto <hote> : les paires sont trouvees dans camera.json (l'instant ou la voiture <hote> passe chaque autre voiture : signe de l'ecart le long de
+   son avant, poses de deux images voisines du meme plan) ; plus besoin des instants a la main (les trajectoires sans ecran trainent jusqu'a 0,25 s).
+   --garder <fichier.json> ({garder:[[de,a),…]] en images du film) : seules ces images comptent (les elans des cameras ne sont pas montres).
    L'instant d'une paire est en temps de course de l'HOTE (celui du plan) ; rend 0 si toutes les paires passent, 1 sinon. */
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -32,16 +37,31 @@ function mesure(i,k){const C=camera(i),B=boite(i,k);if(!B)return {larg:0,dedans:
   const ix=Math.max(0,Math.min(x1,W)-Math.max(x0,0)),iy=Math.max(0,Math.min(y1,H)-Math.max(y0,0)),aire=(x1-x0)*(y1-y0)||1;
   return {larg:Math.round(ix),dedans:+((ix*iy)/aire).toFixed(2),x:Math.round((x0+x1)/2),y:Math.round((y0+y1)/2)};}
 const tc=CAM.quel.map(q=>q.tc);
+const GARDE=opt('garder',null)?JSON.parse(fs.readFileSync(opt('garder'),'utf8')).garder:[[0,N]],montre=i=>GARDE.some(([a,b])=>i>=a&&i<b);
 let ok=true;const rapport=[];
-for(const s of (()=>{const r=[];for(let j=0;j<A.length;j++)if(A[j]==='--paire')r.push(A[j+1]);return r;})()){
+const PAIRES=(()=>{const r=[];for(let j=0;j<A.length;j++)if(A[j]==='--paire')r.push(A[j+1]);return r;})();
+const AUTO=opt('auto',null);
+if(AUTO){const h=ids.indexOf(AUTO),Ph=CAM.voitures[h].poses;
+  for(let k=0;k<ids.length;k++){if(k===h)continue;const Pk=CAM.voitures[k].poses;let avant=null;
+    for(let i=0;i<N;i++){const a=Ph[i],b=Pk[i];if(!a||!b||!a[6]||!b[6]||(i>0&&Math.abs(tc[i]-tc[i-1]-1/60)>0.002)||(i>0&&Ph[i-1]&&Math.hypot(a[0]-Ph[i-1][0],a[1]-Ph[i-1][1],a[2]-Ph[i-1][2])>30)){avant=null;continue;}
+      const av=nor(sub(Ph[Math.min(N-1,i+1)].slice(0,3),Ph[Math.max(0,i-1)].slice(0,3))),d=dot(sub(a.slice(0,3),b.slice(0,3)),av);
+      if(avant!==null&&avant<0&&d>=0)PAIRES.push(AUTO+','+ids[k]+'@'+tc[i].toFixed(3));avant=d;}}}
+for(const s of PAIRES){
   const [paire,t]=s.split('@'),[a,b]=paire.split(','),ka=ids.indexOf(a),kb=ids.indexOf(b),T=+t;
   if(ka<0||kb<0)throw new Error('voiture absente du plan : '+paire);
-  const imgs=tc.map((x,i)=>[x,i]).filter(([x])=>Math.abs(x-T)<=MARGE).map(([,i])=>i);
+  const imgs=tc.map((x,i)=>[x,i]).filter(([x,i])=>Math.abs(x-T)<=MARGE&&montre(i)).map(([,i])=>i);
   let pire={larg:1e9},bon=0;const lignes=[];
   for(const i of imgs){const ma=mesure(i,ka),mb=mesure(i,kb),m=Math.min(ma.larg*(ma.dedans>=.8?1:0),mb.larg*(mb.dedans>=.8?1:0));
     if(m>=MIN)bon++;if(m<pire.larg)pire={larg:m,i,ma,mb};if(i%6===0)lignes.push([+tc[i].toFixed(2),ma.larg,ma.dedans,mb.larg,mb.dedans]);}
   const passe=imgs.length>0&&bon===imgs.length;if(!passe)ok=false;
   rapport.push({paire,instant:T,images:imgs.length,bonnes:bon,passe,pire:{tc:pire.i!=null?+tc[pire.i].toFixed(2):null,a:pire.ma,b:pire.mb},
     toutes_les_6_images:'[tc, larg a, part dans le cadre a, larg b, part b]',lignes});}
-console.log(JSON.stringify({film:DOS,critere:'chaque voiture >= '+MIN+' px de large et >= 80 % de sa boite dans le cadre, a +-'+MARGE+' s',rapport},null,1));
+const TJ=opt('toujours',null),MINT=+opt('min-toujours',MIN);let toujours=null;
+if(TJ){const k=ids.indexOf(TJ);if(k<0)throw new Error('voiture absente du plan : '+TJ);
+  const larg=[];for(let i=0;i<N;i++){const m=mesure(i,k);larg.push(!montre(i)?1e9:m.dedans>=.8?m.larg:0);}
+  const trous=[];let d=-1;for(let i=0;i<=N;i++){const mal=i<N&&larg[i]<MINT;/* images non montrees : 1e9, jamais trop petites */if(mal&&d<0)d=i;if(!mal&&d>=0){const sl=larg.slice(d,i);
+    trous.push({de:+(d/60).toFixed(2),a:+(i/60).toFixed(2),tc:[+tc[d].toFixed(2),+tc[i-1].toFixed(2)],images:i-d,min:Math.min(...sl),montre:[+tc[d].toFixed(2)]});d=-1;}}
+  const tri=larg.filter(x=>x<1e9).sort((a,b)=>a-b);toujours={voiture:TJ,min:MINT,images:tri.length,bonnes:tri.filter(x=>x>=MINT).length,plusPetite:tri[0],mediane:tri[N>>1],trous};
+  if(trous.length)ok=false;}
+console.log(JSON.stringify({film:DOS,toujours,critere:'chaque voiture >= '+MIN+' px de large et >= 80 % de sa boite dans le cadre, a +-'+MARGE+' s',rapport},null,1));
 process.exit(ok?0:1);

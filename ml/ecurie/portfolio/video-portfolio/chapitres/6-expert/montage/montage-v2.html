@@ -20,7 +20,9 @@
      code/moteur/boucle-2-conduite.js:140 ; en vol, rien plutot qu'un chiffre faux).
    Le son : &son=<chemin dans le labo d'un WAV stereo 48 kHz> (mixer.cjs de charte-son : conduite + sons du plan), recale a l'image DE ; sinon silence.
    Parametres : ?film=<dossier du labo>&plan=<nom du plan>&robot=<id du rejeu de l'expert>&labo=<labo des rejeux>[&plan9=<plan .json dans le depot>]
-                [&son=<wav>][&nom=<sortie.mp4>][&de=0&a=N]
+                [&son=<wav>][&nom=<sortie.mp4>][&de=0&a=N][&garder=<fichier .json dans le depot : {garder:[[de,a),…]]}]
+   &garder (partie 2 : plusieurs plans en temps reel dans un film, avec l'elan des cameras non montre) : seules ces images du film sont montees,
+   bout a bout, coupe franche entre deux tranches ; le WAV de &son est alors celui du MONTAGE (image 0 = la 1re image gardee).
    Lance par : node reglages/lancer-page.cjs chapitres/6-expert/montage "montage-v2.html?…" "$VIDEO_LABO/ch6/…" --qui "ch6 montage" */
 'use strict';
 const Q=new URLSearchParams(location.search),R={};window.__resultat=R;
@@ -66,7 +68,9 @@ function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
 (async()=>{try{
   const FILM=Q.get('film'),PLAN=Q.get('plan'),ROBOT=Q.get('robot'),LABO=Q.get('labo')||'ch6/labo';
   const IM=await (await fetch('/labo/'+FILM+'/images.json')).json();
-  const ids=IM.voitures,N0=IM.images.length,DE=+(Q.get('de')||0),A=+(Q.get('a')||N0),N=A-DE;
+  const ids=IM.voitures,N0=IM.images.length,DE=+(Q.get('de')||0),A=+(Q.get('a')||N0);
+  const GARDE=Q.get('garder')?(await (await fetch('/depot/'+Q.get('garder'))).json()).garder:[[DE,A]];
+  const LISTE=[];for(const [a,b] of GARDE)for(let i=a;i<b;i++)LISTE.push(i);const N=LISTE.length;
   const rejeux=await Promise.all(ids.map(id=>fetch('/labo/'+LABO+'/rejeux/'+id+'.json').then(r=>r.json())));
   const robot=ids.indexOf(ROBOT);if(robot<0)throw new Error('rejeu de l\'expert absent du plan : '+ROBOT);
   const MR=masques(rejeux[robot].touches||'',rejeux[robot].images||20000);
@@ -82,7 +86,7 @@ function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
   const avance=IM.avance||ids.map(id=>{const v=P9&&P9.voitures.find(x=>x.rejeu===id);return (v&&+v.avance)||0;});
   const FANTOMES=avance.some(a=>a>0);
   /* les donnees image par image (f = image du montage, 0 = DE) */
-  const tC=f=>IM.images[Math.min(A-1,DE+f)].course;
+  const tC=f=>IM.images[LISTE[Math.max(0,Math.min(N-1,f))]].course;
   const nPieces=f=>pieces.filter(t=>t<=tC(f)).length,vKmh=f=>{const k=kmhA(tC(f));return k===null?-1:Math.round(k);};
   let son=null;if(Q.get('son')){son=lireWav(await (await fetch('/labo/'+Q.get('son'))).arrayBuffer());}
   R.source={film:FILM,plan:PLAN,robot:ROBOT,voitures:ids,avances:avance,pieces:pieces.length,son:Q.get('son')||null};
@@ -92,7 +96,9 @@ function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
   const enc=await EncodeurCommun.ouvrir({nom:Q.get('nom')||('ch6-'+PLAN+'.mp4'),images:N});
   const BANDEAU=CHARTE.largeurTexte('LES BOTS PARTENT AVEC DE L\'AVANCE',CHARTE.G.tailles.mention);
   const t0=performance.now();let planAvant=null;const depuis=ids.map(()=>-1);
-  for(let i=DE;i<A;i++){const f=i-DE,im=IM.images[i],er=im.ecran[robot];
+  for(let f=0;f<N;f++){const i=LISTE[f],im=IM.images[i],er=im.ecran[robot],saut=f>0&&i!==LISTE[f-1]+1;
+    /* une coupe entre deux tranches : l'etiquette de l'expert est deja la, celles des bots repartent */
+    if(saut)for(let k=0;k<ids.length;k++)depuis[k]=k===robot?f-12:-1;
     gh.clearRect(0,0,W,H);
     /* les etiquettes : l'expert d'abord (il garde toujours la sienne), puis les bots du plus proche au plus loin, sans chevauchement */
     const vus=[],pose=(x,y,w,h)=>{for(const b of vus)if(x<b[0]+b[2]&&b[0]<x+w&&y<b[1]+b[3]&&b[1]<y+h)return false;vus.push([x,y,w,h]);return true;};
@@ -107,24 +113,28 @@ function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
       const txt=k===robot?'EXPERT':'+'+avance[k].toFixed(1).replace('.',',')+' S',p=CHARTE.G.tailles.mention,w=CHARTE.largeurTexte(txt,p)+4*p,h=11*p;
       if(k===robot&&FANTOMES&&e[1]-4*p-h<168)e=[e[0],168+4*p+h,e[2],e[3],e[4]];
       if(!pose(e[0]-w/2,e[1]-4*p-h,w,h+4*p)){
-        /* pas de place au-dessus (banniere, etiquette EXPERT) : un bot prend la sienne SOUS sa caisse (le bas = centre + 0,6 x (centre - point haut)) */
-        const yb=e[3]+0.6*(e[3]-e[1])+8+h+4*p;
-        if(k===robot||yb>780||!pose(e[0]-w/2,yb-4*p-h,w,h+4*p)){depuis[k]=-1;continue;}
-        e=[e[0],yb,e[2],e[3],e[4]];}
+        /* pas de place au-dessus (banniere, etiquette EXPERT) : un bot prend la sienne SOUS sa caisse (le bas = centre + 0,6 x (centre - point haut)),
+           poussee du cote du bot, loin de l'expert (verdict v2, point 3 : « du cote du bot plutot qu'entre les deux ») ; sinon centree */
+        const yb=e[3]+0.6*(e[3]-e[1])+8+h+4*p,s=e[2]>=er[2]?1:-1,demi=Math.max(0,Math.abs(e[3]-e[1])*0.9);
+        const xs=[e[2]+s*Math.min(w/2,demi),e[2]].map(x=>Math.max(w/2+24,Math.min(W-w/2-24,x)));
+        const xb=k===robot||yb>780?null:xs.find(x=>pose(x-w/2,yb-4*p-h,w,h+4*p));
+        if(xb==null){depuis[k]=-1;continue;}
+        e=[xb,yb,e[2],e[3],e[4]];}
       if(depuis[k]<0)depuis[k]=f===0?-12:f;
       CHARTE.etiquette(gh,f-depuis[k],{texte:txt,x:e[0],y:e[1],couleur:k===robot?K.or:K.cyan,couleurTexte:k===robot?K.or:K.texte});}
     /* les textes fixes : en haut l'avance, en bas le chrono, les pieces et les km/h, a droite le clavier */
     if(FANTOMES)CHARTE.mention(gh,f+14,{texte:'LES BOTS PARTENT AVEC DE L\'AVANCE',coin:'hg',couleur:K.cyanClair,duree:N+80}); /* deja la a la 1re image */
     CHARTE.compteur(gh,f,{valeur:g=>Math.round(tC(g)*10),format:n=>chrono(n/10),p:8,ligne:900,couleur:K.texte});
-    CHARTE.compteur(gh,f,{valeur:nPieces,chiffres:3,p:8,etiquette:'PIÈCES',ligne:984,couleur:K.texte});
-    if(vKmh(f)>=0)CHARTE.compteur(gh,f,{valeur:vKmh,chiffres:3,p:8,etiquette:'KM/H',x:720,ligne:984,couleur:K.texte});
+    CHARTE.compteur(gh,f,{valeur:nPieces,chiffres:1,p:8,etiquette:'PIÈCES',ligne:984,couleur:K.texte});
+    if(vKmh(f)>=0)CHARTE.compteur(gh,f,{valeur:vKmh,chiffres:1,p:8,etiquette:'KM/H',x:720,ligne:984,couleur:K.texte});
     clavier(gh,CHARTE.G.droite,CHARTE.G.ligneBas,64,MR[Math.min(Math.round(im.course*60),MR.length-1)],K.or);
     const img=await plan.image(i);
-    const coupe=planAvant!==null&&im.plan!==planAvant;planAvant=im.plan;
-    await enc.image({film:img,filmEtalonne:true,habillage:ch,coupe:coupe||i===DE});img.close();
-    if(i%30===0)dire('image '+i+'/'+A);}
+    const coupe=saut||(planAvant!==null&&im.plan!==planAvant);planAvant=im.plan;
+    await enc.image({film:img,filmEtalonne:true,habillage:ch,coupe:coupe||f===0});img.close();
+    if(f%30===0)dire('image '+f+'/'+N);}
   const L=N*800;let G=new Float32Array(L),D=new Float32Array(L);
-  if(son){G.set(son[0].subarray(DE*800,DE*800+L));D.set(son[1].subarray(DE*800,DE*800+L));}
+  const o9=Q.get('garder')?0:DE*800;
+  if(son){G.set(son[0].subarray(o9,o9+L));D.set(son[1].subarray(o9,o9+L));}
   enc.son(G,D);
   const b=await enc.fermer();b.msParImage=+((performance.now()-t0)/N).toFixed(1);R.bilan=b;
   dire((b.ok?'FINI ':'ECHEC ')+JSON.stringify(b));
