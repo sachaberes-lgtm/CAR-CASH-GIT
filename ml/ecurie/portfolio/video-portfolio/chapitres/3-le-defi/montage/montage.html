@@ -11,7 +11,7 @@
 <script>
 /* ===== CHAPITRE 3 : LE MONTAGE FINAL (6/12/2026, session ch3 ; « le jeu d'abord », films du studio, charte commune) =====
    Les 1 800 images du chapitre, bout à bout, d'après montage-ch3.json : chaque tranche est un film du studio (déjà étalonné par lui :
-   filmEtalonne), relu image par image (lecteur-plan.js). Une tranche dont le film n'est pas encore tourné est prise dans le film de travail,
+   filmEtalonne), relu image par image (lecteur-plan.js). Une tranche dont le film n'est pas encore tourné est prise dans le fond de la maquette (sans texte),
    aux mêmes images du chapitre (secours : le bilan le dit, tranche par tranche).
    Posé sur le film (avant l'encodeur, en lumière : seuls les néons se voient) : la petite échelle de B1, qui revient en B2 avec le socle d'or
    de l'expert (echelle/echelle.js, partition.js). Le quart de tour de C3 (roulis) tourne le film autour du centre, agrandi juste assez pour
@@ -102,7 +102,8 @@ function roulis(RL,i){if(!RL||i<RL.de)return 0;const u=u01(i,RL.de,RL.a-RL.de);r
     const coupe=i===DE||tr!==trAvant||(pIm!==null&&planAvant!==null&&pIm!==planAvant);trAvant=tr;planAvant=pIm;
     /* le film : tel quel, ou tourné (roulis de C3) ; l'échelle en lumière par-dessus */
     const th=roulis(M.roulis,i),e=echelle(i);let film=img;
-    if(th||e){
+    const libre=!(img.displayWidth===1920||img.displayWidth===3840);   /* le fond de la maquette (secours) est en 1280 × 720 : ramené en 1920 */
+    if(th||e||libre){
       let g=g1,cv=f1,w=W,h=H;
       if(grand){if(!f4){f4=new OffscreenCanvas(3840,2160);g4=f4.getContext('2d');}g=g4;cv=f4;w=3840;h=2160;}
       g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,w,h);
