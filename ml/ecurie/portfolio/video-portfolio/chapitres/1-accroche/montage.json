@@ -1,0 +1,179 @@
+{
+ "chapitre": 1,
+ "note": "Le montage du chapitre 1 (DECOUPAGE.md v3). Films relatifs a $VIDEO_LABO ; un film absent devient un carton.",
+ "ips": 60,
+ "total": 1500,
+ "plans": [
+  {
+   "id": "P01",
+   "nom": "le trait",
+   "de": 0,
+   "a": 52,
+   "source": {
+    "film": "ch1/films/ch1-p01/ch1-p01.mp4",
+    "image": 0
+   }
+  },
+  {
+   "id": "E1",
+   "nom": "poursuite basse",
+   "de": 52,
+   "a": 135,
+   "source": {
+    "film": "ch1/films/ch1-e1/ch1-e1.mp4",
+    "image": 0
+   }
+  },
+  {
+   "id": "E2",
+   "nom": "face a face",
+   "de": 135,
+   "a": 217,
+   "source": {
+    "film": "ch1/films/ch1-e2/ch1-e2.mp4",
+    "image": 0
+   }
+  },
+  {
+   "id": "E3",
+   "nom": "rasant",
+   "de": 217,
+   "a": 300,
+   "source": {
+    "film": "ch1/films/ch1-e3/ch1-e3.mp4",
+    "image": 0
+   }
+  },
+  {
+   "id": "E4",
+   "nom": "le raccourci",
+   "de": 300,
+   "a": 383,
+   "source": {
+    "film": "ch1/films/ch1-e46/ch1-e46.mp4",
+    "image": 0
+   }
+  },
+  {
+   "id": "E5",
+   "nom": "orbite dans la vrille",
+   "de": 383,
+   "a": 466,
+   "source": {
+    "film": "ch1/films/ch1-e46/ch1-e46.mp4",
+    "image": 83
+   }
+  },
+  {
+   "id": "E6",
+   "nom": "atterrissage parfait",
+   "de": 466,
+   "a": 548,
+   "source": {
+    "film": "ch1/films/ch1-e46/ch1-e46.mp4",
+    "image": 166
+   }
+  },
+  {
+   "id": "M1",
+   "nom": "le drone plonge",
+   "de": 548,
+   "a": 714,
+   "source": {
+    "film": "ch1/films/ch1-m1/ch1-m1.mp4",
+    "image": 0
+   }
+  },
+  {
+   "id": "M2",
+   "nom": "dans la meute",
+   "de": 714,
+   "a": 797,
+   "source": {
+    "film": "ch1/films/ch1-m2/ch1-m2.mp4",
+    "image": 0
+   }
+  },
+  {
+   "id": "M2b",
+   "nom": "la meute defile",
+   "de": 797,
+   "a": 879,
+   "source": {
+    "film": "ch1/films/ch1-m2/ch1-m2.mp4",
+    "image": 83
+   }
+  },
+  {
+   "id": "M3",
+   "nom": "le plongeon",
+   "de": 879,
+   "a": 962,
+   "source": {
+    "film": "ch1/films/ch1-m3/ch1-m3.mp4",
+    "image": 0
+   }
+  },
+  {
+   "id": "T1",
+   "nom": "le temps ralentit",
+   "de": 962,
+   "a": 1045,
+   "source": {
+    "film": "ch1/films/ch1-t/ch1-t.mp4",
+    "image": 0
+   }
+  },
+  {
+   "id": "T2",
+   "nom": "le temps arrete",
+   "de": 1045,
+   "a": 1210,
+   "source": {
+    "film": "ch1/films/ch1-t/ch1-t.mp4",
+    "image": 83
+   }
+  },
+  {
+   "id": "T3",
+   "nom": "tout repart",
+   "de": 1210,
+   "a": 1293,
+   "source": {
+    "film": "ch1/films/ch1-t/ch1-t.mp4",
+    "image": 248
+   }
+  },
+  {
+   "id": "L",
+   "nom": "le dernier se pose",
+   "de": 1293,
+   "a": 1376,
+   "source": {
+    "film": "ch1/films/ch1-t/ch1-t.mp4",
+    "image": 331
+   }
+  },
+  {
+   "id": "LOGO",
+   "nom": "CASH CAR",
+   "de": 1376,
+   "a": 1500,
+   "source": {
+    "film": "ch1/logo/logo.mp4",
+    "image": 0
+   }
+  }
+ ],
+ "textes": [
+  {
+   "texte": "PALIER 30",
+   "de": 64,
+   "a": 548,
+   "fonduEntree": 8,
+   "fonduSortie": 16,
+   "taille": 26,
+   "source": "le palier de la course filmee (rejeu), >= 30 a chaque image montree"
+  }
+ ]
+}
