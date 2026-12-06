@@ -21,6 +21,17 @@ http.createServer((q,r)=>{
       if(!LABO||!/^[\w.\-]+\.(mp4|png)$/.test(nom)){r.writeHead(400);r.end('non');return;}
       const m=[];q.on('data',d=>m.push(d));q.on('end',()=>{try{fs.mkdirSync(LABO,{recursive:true});const b=Buffer.concat(m);fs.writeFileSync(path.join(LABO,nom),b);console.log('recu',nom,b.length);r.writeHead(200);r.end('ok '+b.length);}catch(e){r.writeHead(500);r.end('echec');}});
       return;}
+    /* le fond de la maquette (les vrais films du jeu, collés par monter-maquette.js) : lu dans le labo, avec les plages (la page y cherche
+       chaque image) */
+    if(u.pathname.startsWith('/labo/')){
+      const n=path.basename(decodeURIComponent(u.pathname)),f=LABO&&path.join(LABO,n);
+      if(!f||!/^[\w.\-]+\.mp4$/.test(n)||!fs.existsSync(f)){r.writeHead(404);r.end('non');return;}
+      const taille=fs.statSync(f).size,pl=/bytes=(\d*)-(\d*)/.exec(q.headers.range||'');
+      if(pl){const a=pl[1]?+pl[1]:0,b=pl[2]?Math.min(+pl[2],taille-1):taille-1;
+        r.writeHead(206,{'Content-Type':'video/mp4','Content-Range':'bytes '+a+'-'+b+'/'+taille,'Content-Length':b-a+1,'Accept-Ranges':'bytes','Cache-Control':'no-store'});
+        fs.createReadStream(f,{start:a,end:b}).pipe(r);}
+      else{r.writeHead(200,{'Content-Type':'video/mp4','Content-Length':taille,'Accept-Ranges':'bytes','Cache-Control':'no-store'});fs.createReadStream(f).pipe(r);}
+      return;}
     const nom=path.basename(decodeURIComponent(u.pathname))||'animatique.html';
     const f=nom==='pressstart2p.woff2'?POLICE:DOSSIERS.map(d=>path.join(d,nom)).find(x=>{try{return fs.statSync(x).isFile();}catch(e){return false;}});
     const type=f&&TYPES[path.extname(f)];

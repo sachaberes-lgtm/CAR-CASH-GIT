@@ -1,0 +1,79 @@
+{
+ "note": "Le fond de la maquette du chapitre 3 (6/12/2026, session ch3) : de vraies courses de la meute du casting, graine 6000740, filmées exactes dans la salle de projection (caméra du jeu, une voiture par film). t0 = la seconde du film où le plan commence ; vitesse < 1 = ralenti. outils/monter-maquette.js colle ces plans en 1 800 images.",
+ "graine": 6000740,
+ "plans": [
+  {
+   "plan": "A1",
+   "debut": 0,
+   "fin": 351,
+   "film": "temoin-g6000740",
+   "t0": 0.6,
+   "note": "au tournage : poursuite latérale basse ; fantômes 1 à 4 aux images 176, 220, 263, 307"
+  },
+  {
+   "plan": "A2",
+   "debut": 351,
+   "fin": 615,
+   "film": "main-lente-g6000740",
+   "t0": 33.0,
+   "note": "au tournage : drone qui s'élève ; fantômes 5 à 12 (translucides) la rejoignent"
+  },
+  {
+   "plan": "B1",
+   "debut": 615,
+   "fin": 790,
+   "film": "machine-reaction-g6000740",
+   "t0": 4.6,
+   "note": "au tournage : toute la meute de niveaux différents décolle et se croise ; travelling latéral"
+  },
+  {
+   "plan": "B1",
+   "debut": 790,
+   "fin": 966,
+   "film": "machine-reaction-g6000740",
+   "t0": 7.5167,
+   "vitesse": 0.35,
+   "note": "au tournage : toute la meute, ralenti au sommet du vol"
+  },
+  {
+   "plan": "B1",
+   "debut": 966,
+   "fin": 1054,
+   "film": "machine-reaction-g6000740",
+   "t0": 8.5434,
+   "note": "au tournage : l'atterrissage de la meute, pleine vitesse"
+  },
+  {
+   "plan": "B2",
+   "debut": 1054,
+   "fin": 1229,
+   "film": "machine-reaction-g6000740",
+   "t0": 10.0,
+   "note": "version de secours : pas de voiture présentée comme l'expert ; la petite échelle allume son socle d'or"
+  },
+  {
+   "plan": "C1",
+   "debut": 1229,
+   "fin": 1405,
+   "film": "temoin-g6000740",
+   "t0": 43.6,
+   "note": "au tournage : orbite lente autour de la voiture en vol"
+  },
+  {
+   "plan": "C2",
+   "debut": 1405,
+   "fin": 1580,
+   "film": "main-lente-g6000740",
+   "t0": 45.0,
+   "note": "au tournage : la meute vue d'en haut, traînées qui se croisent"
+  },
+  {
+   "plan": "C3",
+   "debut": 1580,
+   "fin": 1800,
+   "film": "temoin-g6000740",
+   "t0": 51.5,
+   "note": "au tournage : la caméra monte, la route devient un trait rose ; ici le portail du jeu, puis le noir"
+  }
+ ]
+}

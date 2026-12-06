@@ -1,39 +1,63 @@
 <!doctype html><meta charset="utf-8"><title>ch3 animatique</title>
 <style>
 @font-face{font-family:"Press Start 2P";src:url("pressstart2p.woff2") format("woff2");}
-body{margin:0;background:#05030b;color:#e8eef6;font:13px monospace}canvas{display:block;width:min(100vw,1920px);height:auto}#etat{padding:6px 10px}
+body{margin:0;background:#05030b;color:#e8eef6;font:13px monospace}canvas{display:block;width:min(100vw,1920px);height:auto}#etat{padding:6px 10px}video{display:none}
 </style>
 <canvas id="c" width="1920" height="1080"></canvas><div id="etat">chargement…</div>
+<video id="fond" muted playsinline preload="auto"></video>
 <script src="echelle.js"></script>
 <script src="partition.js"></script>
-<script src="ville.js"></script>
 <script>
-/* ===== L'ANIMATIQUE DU CHAPITRE 3 (6/12/2026, session ch3) =====
-   Le chapitre entier, image par image, avec à la place des plans tournés des schémas en pixel au bon tempo (la voiture seule et ses fantômes),
-   et à la place des plans réels soit un carton « PLAN RÉEL À VENIR » (?collectif=carton), soit les plans fabriqués proposés (?collectif=fabrique,
-   par défaut : de vrais terminaux du projet rejoués en pixel).
+/* ===== L'ANIMATIQUE DU CHAPITRE 3, VERSION 2 : LE JEU D'ABORD (6/12/2026, session ch3) =====
+   Le chapitre entier, image par image, sur de VRAIES images du jeu : le fond est fait des films de la salle de projection (trois courses de la
+   meute du casting, collées par outils/monter-maquette.js d'après montage-maquette.json, servies par /labo/fond-maquette.mp4). Par-dessus :
+   les textes, la petite échelle de 3 s (composant echelle/), et des notes de maquette en petit (ce que le studio tournera à la place).
    ?image=N  dessine une image ; ?planche=1 la planche contact (une image par seconde) ; ?encoder=1 le MP4 (H.264, 60 i/s) envoyé à /sauver.
-   ?essai=600 : seulement les 600 premières images. ?taille=1280 : la largeur de sortie (1920 par défaut). */
+   ?essai=600 : seulement les 600 premières images. ?taille=1280 : la largeur de sortie (1920 par défaut). ?notes=0 : sans les notes de maquette. */
 (async function(){
 'use strict';
 const Q=new URLSearchParams(location.search),E=window.Echelle,C=window.CH3,P=E.PALETTE,T=C.T;
 const dire=m=>{document.getElementById('etat').textContent=m;window.__etat=m;};
 const cv=document.getElementById('c'),LARG=+(Q.get('taille')||1920);cv.width=LARG;cv.height=Math.round(LARG*9/16);
-const g=cv.getContext('2d'),k=cv.width/1920;
-const COLLECTIF=Q.get('collectif')||'ville';
+const g=cv.getContext('2d'),k=cv.width/1920,NOTES=Q.get('notes')!=='0';
 await document.fonts.load('24px "Press Start 2P"');
-const J=await (await fetch('journal-ecurie.json',{cache:'no-store'})).json();
-const VD=await (await fetch('ville-du-code.json',{cache:'no-store'})).json(),VILLE=window.Ville.plan(VD);
+const M=await (await fetch('montage-maquette.json',{cache:'no-store'})).json();
 const borne=(x,a,b)=>x<a?a:(x>b?b:x),u01=(i,a,d)=>borne((i-a)/d,0,1);
 const hasard=(a,b,c)=>{let h=(a|0)*374761393+(b|0)*668265263+(c|0)*2147483647;h=(h^(h>>>13))*1274126177;h=h^(h>>>16);return ((h>>>0)%100000)/100000;};
 
-/* ---------- la partition de l'échelle (le composant commun) ---------- */
-const EC=C.echelle;
-const PE={
-  geometrie:{disposition:'escalier'},
-  evenements:E.suite(1,30,0,0,'contour',9).map((e,i)=>Object.assign(e,{image:EC.barreau(i+1)})).concat([{image:EC.expert,expert:'allume',duree:14}]),
-  camera:EC.camera,numeros:[1,10,20,30],compteur:{debut:EC.debut,fin:T(23)}
-};
+/* ---------- le fond : les vrais films du jeu ; on cherche l'image n°i (sa date au milieu de l'image) et on attend qu'elle soit là ---------- */
+const V=document.getElementById('fond');V.src=Q.get('fond')||'/labo/fond-maquette.mp4';
+await new Promise((ok,ko)=>{V.onloadeddata=ok;V.onerror=()=>ko(new Error('fond introuvable : '+V.src));});
+async function chercher(i){
+  const t=(i+0.5)/C.IPS;if(Math.abs(V.currentTime-t)<1e-4&&V.readyState>=2)return;
+  await new Promise(ok=>{let fait=false;const fin=()=>{if(!fait){fait=true;ok();}};
+    /* « seeked » seul : la planche saute d'une seconde à l'autre, et l'appel d'image vidéo (requestVideoFrameCallback) peut partir sur l'image
+       d'avant (mesuré le 6/12 : vignette 1590 = 1530) */
+    V.addEventListener('seeked',()=>setTimeout(fin,40),{once:true});V.currentTime=t;setTimeout(fin,5000);});}
+
+/* ---------- la petite échelle : une partition du composant commun, dessinée dans un calque 1920 × 1080 puis posée dans le coin ---------- */
+const EC=C.echelle,CAL=Object.assign(document.createElement('canvas'),{width:1920,height:1080}),gc=CAL.getContext('2d');
+const PE={geometrie:{disposition:'escalier'},lueur:1.4,
+  evenements:E.suite(1,30,0,0,'contour',8).map((e,q)=>Object.assign(e,{image:EC.barreau(q+1)})).concat([{image:EC.fin-14,barreaux:'tous',etat:'absent',duree:12}]),
+  camera:[{image:0,zoom:1,cible:'tout'}]};
+/* B2 : la même échelle revient, déjà posée en contour, et le socle d'or de l'expert s'allume */
+const X=EC.expert,PX={geometrie:{disposition:'escalier'},lueur:1.4,respire:true,
+  evenements:[{image:0,barreaux:'tous',etat:'contour',duree:0},{image:X.allume,expert:'allume',duree:14}],camera:[{image:0,zoom:1,cible:'tout'}]};
+function petiteEchelle(i){
+  const deux=X&&i>=X.debut&&i<X.fin;
+  if(!deux&&(i<EC.debut||i>=EC.fin))return;
+  const a=deux?Math.min(u01(i,X.debut,10),1-u01(i,X.fin-8,8)):Math.min(u01(i,EC.debut,10),1-u01(i,EC.fin-8,8)),c=EC.cadre;
+  gc.setTransform(1,0,0,1,0,0);gc.clearRect(0,0,1920,1080);E.dessiner(gc,i,deux?PX:PE);
+  g.save();g.globalAlpha=a;g.fillStyle='rgba(8,4,20,.62)';g.fillRect(c.x*k,c.y*k,c.l*k,c.h*k);
+  g.strokeStyle=P.violet;g.lineWidth=2*k;g.shadowColor=P.violet;g.shadowBlur=12*k;g.strokeRect(c.x*k,c.y*k,c.l*k,c.h*k);g.shadowBlur=0;
+  g.drawImage(CAL,70,150,1700,906,(c.x+8)*k,(c.y+8)*k,(c.l-16)*k,(c.h-16)*k);
+  /* les deux bouts, lisibles à cette taille : 1 en bas à gauche, 30 en haut ; l'expert à part, en or */
+  const geo=PE._geo||(PE._geo=E.geometrie(PE.geometrie)),sx=v=>(c.x+8+(v-70)*(c.l-16)/1700)*k,sy=v=>(c.y+8+(v-150)*(c.h-16)/906)*k;
+  g.font=Math.round(16*k)+'px "Press Start 2P"';g.textBaseline='top';g.shadowBlur=8*k;
+  const b1=geo.barreaux[0],b30=geo.barreaux[29];
+  if(deux||i>=EC.barreau(1)){g.shadowColor=g.fillStyle=E.couleur(1,30);g.textAlign='left';g.fillText('1',sx(b1.x),sy(b1.y+b1.h+14));}
+  if(deux||i>=EC.barreau(30)){g.shadowColor=g.fillStyle=E.couleur(30,30);g.textAlign='center';g.fillText('30',sx(b30.x+b30.w/2),sy(b30.y+b30.h+14));}
+  g.restore();}
 
 /* ---------- le texte en pixel, sur la grille (provisoire : marge 96 px ; bas : lignes de base à 960 et 1008 ; haut : 150 et 198) ---------- */
 const ZONES={titre:{x:960,y:560,taille:56,align:'center'},bas:{x:96,y:952,taille:24},bas2:{x:96,y:1000,taille:24},haut:{x:96,y:150,taille:32},haut2:{x:96,y:206,taille:32}};
@@ -64,145 +88,36 @@ function texte(i,t){
     g.fillRect(960*k-L/2,y+26*k,L,6*k);g.restore();}
 }
 
-/* ---------- A : la voiture seule et ses fantômes (le schéma du plan à tourner) ---------- */
-const VC={plein:P.rose,vitre:E.melange(P.rose,'#ffffff',.6),roue:'#2a0e22',trait:P.rose};
-function route(i,haut,vitesse){
-  /* une route vue de derrière, en perspective, qui défile ; haut : 0 (caméra basse) → 1 (drone) */
-  const W=cv.width,H=cv.height,hz=H*(.42-.14*haut),yb=H*1.02;
-  const d=g.createLinearGradient(0,0,0,hz);d.addColorStop(0,'#05030b');d.addColorStop(1,'#2a1040');g.fillStyle=d;g.fillRect(0,0,W,hz);
-  const s=g.createLinearGradient(0,hz,0,H);s.addColorStop(0,'#120a24');s.addColorStop(1,'#05030b');g.fillStyle=s;g.fillRect(0,hz,W,H-hz);
-  /* le soleil couché, des bandes (le ciel du jeu en simplifié) */
-  g.save();g.globalAlpha=.55;g.fillStyle=P.rose;g.beginPath();g.arc(W/2,hz,150*k,Math.PI,0);g.fill();g.fillStyle='#05030b';
-  for(let q=0;q<6;q++)g.fillRect(W/2-160*k,hz-(18+q*22)*k,320*k,(3+q*.6)*k);g.restore();
-  const lb=W*(.62-.12*haut),lh=W*.02;
-  g.fillStyle='#1b1230';g.beginPath();g.moveTo(W/2-lh,hz);g.lineTo(W/2+lh,hz);g.lineTo(W/2+lb,yb);g.lineTo(W/2-lb,yb);g.fill();
-  /* les bords néon */
-  g.save();g.shadowColor=P.cyan;g.shadowBlur=14*k;g.strokeStyle=P.cyan;g.lineWidth=3*k;g.beginPath();g.moveTo(W/2-lh,hz);g.lineTo(W/2-lb,yb);g.moveTo(W/2+lh,hz);g.lineTo(W/2+lb,yb);g.stroke();
-  /* les tirets qui défilent (la vitesse) */
-  g.fillStyle=P.violet;g.shadowColor=P.violet;
-  for(let q=0;q<14;q++){const v=((q/14)+(i*vitesse)%1)%1,p=Math.pow(v,2.2),y=hz+(yb-hz)*p,h=(4+40*p)*k,w=(2+10*p)*k;g.globalAlpha=Math.min(1,p*3);g.fillRect(W/2-w/2,y,w,h);}
-  g.restore();
-  return {hz:hz,yb:yb,lb:lb,lh:lh};}
-/* une voiture placée sur la route : voie (−1 … 1), profondeur (0 loin … 1 près), vue de derrière simplifiée en profil pixel */
-function surRoute(R,voie,prof,P0){const W=cv.width,p=Math.pow(prof,2.2),y=R.hz+(R.yb-R.hz)*p,demi=R.lh+(R.lb-R.lh)*p;return {x:W/2+voie*demi*.7,y:y,P:Math.max(1,P0*(.25+p))*k};}
-function plansA(i){
-  const enA1=i<T(8),haut=enA1?0:COURBES_doux(u01(i,T(8),T(14)-T(8))),R=route(i,haut,enA1?.035:.028);
-  const fant=C.fantomes,ghosts=[];
-  /* les places des 12 fantômes (voie, profondeur, petit balancement fixe) */
-  for(let f=0;f<fant.length;f++){if(i<fant[f])continue;
-    const voie=[-.55,.55,-.25,.3,-.75,.78,-.1,.12,-.45,.5,-.85,.88][f],base=[.62,.58,.42,.47,.74,.7,.3,.35,.52,.55,.82,.8][f];
-    const prof=base+.03*Math.sin((i+f*37)/53)-(enA1?0:.08*haut);ghosts.push({f:f,voie:voie+.04*Math.sin((i+f*11)/71),prof:prof});}
-  ghosts.sort((a,b)=>a.prof-b.prof);
-  const dessinerVoiture=(pos,couleurs,etat,de,u,seme,alpha)=>{const L=19*pos.P;g.save();g.globalAlpha=alpha;E.voiture(g,E.VOITURE,pos.x-L/2,pos.y-6*pos.P,pos.P,couleurs,etat,de,u,seme,i);g.restore();};
-  const moi={voie:0,prof:enA1?.66:.66-.1*haut};
-  const liste=ghosts.concat([{moi:true,voie:moi.voie,prof:moi.prof}]).sort((a,b)=>a.prof-b.prof);
-  for(const v of liste){const pos=surRoute(R,v.voie,v.prof,9);
-    if(v.moi){g.save();g.shadowColor=P.rose;g.shadowBlur=24*k;dessinerVoiture(pos,VC,'allume','allume',1,1,1);g.restore();continue;}
-    const t0=fant[v.f],u=u01(i,t0,C.dureeApparition),col=v.f%2?P.cyan:P.violet;
-    const cg={plein:col,vitre:E.melange(col,'#ffffff',.6),roue:E.melange(col,'#000000',.6),trait:col};
-    g.save();g.shadowColor=col;g.shadowBlur=18*k;dessinerVoiture(pos,cg,'allume','absent',u,40+v.f,.38+.5*(1-u));g.restore();}
-  /* l'étiquette du schéma : ce plan sera tourné au studio */
-  etiquette(enA1?'PLAN TOURNÉ À VENIR · A1 · POURSUITE BASSE, VOITURE SEULE':'PLAN TOURNÉ À VENIR · A2 · DRONE QUI MONTE, 12 FANTÔMES');
-}
-const COURBES_doux=E.COURBES.doux;
-function etiquette(s){g.save();g.font=Math.round(10*k)+'px "Press Start 2P"';g.textAlign='right';g.textBaseline='top';g.fillStyle='rgba(255,255,255,.55)';g.fillText(s,1824*k,40*k);g.restore();}
-
-/* ---------- C : le collectif ---------- */
-const ECH=['node ml/ecurie/echelle.js',
-  '| barreau        | tient le palier | record sur 48 |',
-  '| main-lente     | aucun           | 11            |',
-  '| temoin         | 3               | 17            |',
-  '| champion       | 6               | 17            |',
-  '| sans-coups     | 6               | 22            |',
-  '| reaction-50    | 9               | 21            |',
-  '| reaction-0     | 9               | 23            |',
-  '| machine        | 20              | 30            |',
-  '| Sacha          | 12              | 28            |'];
-const COMMITS=J.commits.filter(c=>!/ryzen|xeon/i.test(c.titre)).slice(0,14);
-function fenetre(x,y,w,h,titre){g.save();g.fillStyle='#0d0819';g.fillRect(x*k,y*k,w*k,h*k);g.strokeStyle=P.violet;g.lineWidth=2*k;g.shadowColor=P.violet;g.shadowBlur=14*k;g.strokeRect(x*k,y*k,w*k,h*k);
-  g.shadowBlur=0;g.fillStyle='#1e1336';g.fillRect(x*k,y*k,w*k,26*k);g.fillStyle=P.violet;g.font=Math.round(10*k)+'px "Press Start 2P"';g.textBaseline='middle';g.fillText(titre,(x+14)*k,(y+14)*k);
-  [P.rose,P.or,P.cyan].forEach((c,q)=>{g.fillStyle=c;g.fillRect((x+w-24-q*20)*k,(y+8)*k,10*k,10*k);});g.restore();}
-function lignes(L,x,y,i,debut,vitesse,taille,coul,max){
-  /* des lignes qui se tapent (la première au clavier, lettre par lettre ; les suivantes d'un bloc : la sortie d'une commande) */
-  g.save();g.font=Math.round(taille*k)+'px "Press Start 2P"';g.textBaseline='top';
-  const dt=i-debut;let vis=0;
-  const premiere=L[0],n1=Math.min(premiere.length,Math.max(0,Math.floor(dt/vitesse)));
-  g.fillStyle=P.cyan;g.shadowColor=P.cyan;g.shadowBlur=8*k;g.fillText('$ '+premiere.slice(0,n1),x*k,y*k);
-  const apres=dt-premiere.length*vitesse-6;
-  if(n1<premiere.length||apres<0){if(Math.floor(dt/15)%2===0){g.fillRect((x+(2+n1)*taille)*k,y*k,taille*.8*k,taille*k);}g.restore();return;}
-  vis=Math.min(L.length-1,Math.floor(apres/3)+1);
-  const debutVue=Math.max(1,vis-(max||99)+1);
-  for(let q=debutVue;q<=vis;q++){g.fillStyle=coul(q);g.shadowColor=g.fillStyle;g.fillText(L[q],x*k,(y+(q-debutVue+1)*taille*1.8)*k);}
+/* ---------- les notes de maquette (en petit, en haut à droite) : ce que l'image deviendra au tournage ---------- */
+function noteMaquette(i){
+  if(!NOTES)return;const p=M.plans.find(q=>i>=q.debut&&i<q.fin);if(!p)return;
+  g.save();g.font=Math.round(15*k)+'px monospace';g.textAlign='right';g.textBaseline='top';
+  const l1='MAQUETTE · '+p.plan+' · vrai jeu : '+p.film+' (graine '+M.graine+'), '+(p.vitesse&&p.vitesse!==1?'ralenti ×'+p.vitesse+', ':'')+'caméra du jeu',l2=p.note||'';
+  g.fillStyle='rgba(0,0,0,.55)';const w=Math.max(g.measureText(l1).width,g.measureText(l2).width)+20*k;g.fillRect(1900*k-w,14*k,w,(l2?50:28)*k);
+  g.fillStyle='rgba(255,255,255,.8)';g.fillText(l1,1890*k,20*k);if(l2){g.fillStyle='rgba(255,215,94,.9)';g.fillText(l2,1890*k,42*k);}
+  /* les fantômes à venir : un repère à chaque image d'apparition */
+  C.fantomes.forEach((f,q)=>{if(i>=f&&i<f+40){g.globalAlpha=1-(i-f)/40;g.fillStyle=P.cyan;g.textAlign='right';g.fillText('+ fantôme '+(q+1),1890*k,(70+(q%4)*20)*k);}});
   g.restore();}
-function planC1(i){ /* un terminal : la vraie commande de l'échelle et sa vraie sortie (ECHELLE.md, version 1, colonnes réduites) */
-  g.fillStyle='#05030b';g.fillRect(0,0,cv.width,cv.height);
-  const z=1+.04*u01(i,T(28),T(32)-T(28));g.save();g.translate(960*k,540*k);g.scale(z,z);g.translate(-960*k,-540*k);
-  fenetre(250,170,1420,600,'TERMINAL · ml/ecurie');
-  lignes(ECH,290,226,i,T(28)+4,1.1,16,q=>q===1?P.violet:(/machine|Sacha/.test(ECH[q])?P.or:'#e8e2ff'),12);g.restore();
-  etiquette(COLLECTIF==='fabrique'?'PLAN FABRIQUÉ PROPOSÉ · C1 · EN ATTENDANT LE PLAN RÉEL':'');}
-function planC2(i){ /* une session de travail avec l'IA : la vraie demande de Sacha (30/11, PASSATION § 1), puis le vrai journal des commits */
-  g.fillStyle='#05030b';g.fillRect(0,0,cv.width,cv.height);
-  const z=1.04-.04*u01(i,T(32),T(36)-T(32));g.save();g.translate(960*k,540*k);g.scale(z,z);g.translate(-960*k,-540*k);
-  fenetre(250,170,1420,600,'SESSION · SACHA ET CLAUDE');
-  const dem="fait ce que tu veux mais je veux que ce soit parfait sois autonome a chaque etape";
-  g.save();g.font=Math.round(14*k)+'px "Press Start 2P"';g.textBaseline='top';g.fillStyle=P.rose;g.shadowColor=P.rose;g.shadowBlur=8*k;
-  const n=Math.min(dem.length,Math.max(0,Math.floor((i-T(32)-2)/.55)));const mots=dem.slice(0,n);
-  g.fillText('SACHA, 30/11 :',290*k,226*k);g.fillStyle='#ffffff';g.shadowBlur=4*k;
-  const l1=mots.slice(0,46),l2=mots.slice(46);g.fillText('« '+l1,290*k,256*k);if(l2)g.fillText('  '+l2+(n>=dem.length?' »':''),290*k,284*k);g.restore();
-  if(n>=dem.length){const L=['git log']. concat(COMMITS.map(c=>c.date+'  '+c.titre.slice(0,64)));
-    lignes(L,290,340,i,T(32)+2+dem.length*.55+6,.9,12,q=>q%3===0?P.cyan:'#cfc6ef',14);}
-  g.restore();
-  etiquette(COLLECTIF==='fabrique'?'PLAN FABRIQUÉ PROPOSÉ · C2 · EN ATTENDANT LE PLAN RÉEL':'');}
-function planC3(i){ /* la machine la nuit : un ventilateur et son anneau de LED (fabriqué), puis le raccord : les LED deviennent une ligne de néon rose */
-  const W=cv.width,H=cv.height;g.fillStyle='#030208';g.fillRect(0,0,W,H);
-  const r0=C.raccord.debut,ur=u01(i,r0,C.raccord.fin-r0),cx=960*k,cy=540*k;
-  const zoom=1+.06*u01(i,T(36),r0-T(36))+5*E.COURBES.entree(ur),R=230*k*zoom,rot=i*.11*(1+3*ur);
-  g.save();g.globalAlpha=1-E.COURBES.entree(borne(ur*1.4,0,1));
-  /* le cadre et les pales en pixel */
-  g.fillStyle='#120c22';g.fillRect(cx-R*1.25,cy-R*1.25,R*2.5,R*2.5);
-  g.fillStyle='#1d1433';for(let p=0;p<7;p++){const a=rot+p*2*Math.PI/7;g.save();g.translate(cx,cy);g.rotate(a);g.fillRect(R*.2,-R*.09,R*.72,R*.18);g.restore();}
-  g.fillStyle='#2a1f47';g.beginPath();g.arc(cx,cy,R*.22,0,2*Math.PI);g.fill();
-  /* l'anneau de LED : 24 pixels qui tournent dans les couleurs du jeu */
-  for(let q=0;q<24;q++){const a=q*2*Math.PI/24+rot*.15,c=[P.rose,P.violet,P.cyan,P.violet][Math.floor((q+i/6)%4)];
-    g.save();g.shadowColor=c;g.shadowBlur=30*k;g.fillStyle=c;const s=14*k*zoom;g.fillRect(cx+Math.cos(a)*R*1.02-s/2,cy+Math.sin(a)*R*1.02-s/2,s,s);g.restore();}
-  g.restore();
-  /* le raccord : une ligne rose qui naît au centre et traverse l'écran (elle ouvre le chapitre 4) */
-  if(ur>0){const L=W*E.COURBES.doux(ur),h=Math.max(2,6*k*(1-.5*ur));g.save();g.shadowColor=P.rose;g.shadowBlur=40*k;g.fillStyle=P.rose;g.fillRect(cx-L/2,cy-h/2,L,h);g.fillStyle='#ffffff';g.fillRect(cx-L/2,cy-h/4,L,h/2);g.restore();}
-  etiquette(ur>0?'RACCORD RÉEL → JEU · LA LIGNE ROSE OUVRE LE CHAPITRE 4':(COLLECTIF==='fabrique'?'PLAN FABRIQUÉ PROPOSÉ · C3 · EN ATTENDANT LE PLAN RÉEL':''));}
-function carton(i,p,desc){ /* le carton de remplacement des plans réels (règle du SUIVI commun) */
-  g.fillStyle='#07040f';g.fillRect(0,0,cv.width,cv.height);
-  g.save();g.strokeStyle='rgba(176,123,255,.35)';g.lineWidth=2*k;g.setLineDash([12*k,10*k]);g.strokeRect(96*k,96*k,1728*k,888*k);g.restore();
-  g.save();g.textAlign='center';g.font=Math.round(32*k)+'px "Press Start 2P"';g.fillStyle=P.violet;g.shadowColor=P.violet;g.shadowBlur=12*k;g.fillText('PLAN RÉEL À VENIR',960*k,440*k);
-  g.shadowBlur=0;g.font=Math.round(14*k)+'px "Press Start 2P"';g.fillStyle='rgba(255,255,255,.7)';g.fillText(desc,960*k,500*k);
-  g.fillText(p.id+' · '+((p.fin-p.debut)/60).toFixed(2).replace('.',',')+' s · '+(p.fin-p.debut)+' images',960*k,536*k);g.restore();}
-
-/* ---------- C : la ville du code (décision de Sacha du 6/12 : pas de plans réels) ---------- */
-const CAMV=C.ville.camera;
-function planVille(i){
-  const cam=window.Ville.camera(CAMV,i);
-  window.Ville.dessiner(g,i,VILLE,cam,{ml:E.COURBES.doux(u01(i,C.ville.ml[0],C.ville.ml[1]-C.ville.ml[0])),raccord:u01(i,C.raccord.debut,C.raccord.fin-C.raccord.debut)});
-  /* l'ouverture : la coupe depuis le noir de l'échelle, en 8 images */
-  if(i<T(28)+8){g.fillStyle='#05030b';g.globalAlpha=1-(i-T(28))/8;g.fillRect(0,0,cv.width,cv.height);g.globalAlpha=1;}}
 
 /* ---------- l'image n°i du chapitre ---------- */
-function dessiner(i){
+async function dessiner(i){
+  await chercher(i);
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';
-  const p=C.plans.find(q=>i>=q.debut&&i<q.fin);
-  if(p.id==='A1'||p.id==='A2')plansA(i);
-  else if(p.id==='B1'||p.id==='B2'){E.fond(g,i,PE);
-    const r=E.dessiner(g,i,PE);
-    /* la sortie de l'échelle : tout s'éteint en 10 images avant la coupe */
-    if(i>=EC.sortie){g.fillStyle='#05030b';g.globalAlpha=u01(i,EC.sortie,T(28)-EC.sortie);g.fillRect(0,0,cv.width,cv.height);g.globalAlpha=1;}
-    /* l'éclair de l'expert */
-    if(i>=EC.expert&&i<EC.expert+6){g.fillStyle=P.orClair;g.globalAlpha=.35*(1-(i-EC.expert)/6);g.fillRect(0,0,cv.width,cv.height);g.globalAlpha=1;}
-    void r;}
-  else if(COLLECTIF==='ville')planVille(i);
-  else if(p.id==='C1')planC1(i);else if(p.id==='C2')planC2(i);else planC3(i);
-  /* le voile sous les textes du bas (lisibilité sur la ville et la route) : il suit l'entrée et la sortie des lignes */
-  const bas=C.textes.filter(t=>/^bas/.test(ZONES[t.zone]&&t.zone)&&i>=t.debut&&i<t.fin);
-  if(bas.length){const a=Math.min(1,Math.max(...bas.map(t=>Math.min((i-t.debut)/12,(t.fin-i)/10))));const d=g.createLinearGradient(0,cv.height*.74,0,cv.height);
-    d.addColorStop(0,'rgba(5,3,11,0)');d.addColorStop(1,'rgba(5,3,11,'+(.72*a).toFixed(3)+')');g.fillStyle=d;g.fillRect(0,cv.height*.74,cv.width,cv.height*.26);}
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(V,0,0,cv.width,cv.height);
+  /* le titre : un voile doux au centre pour qu'il se lise sur le jeu */
+  if(i<60){const a=Math.min(1,i/6,(60-i)/10);const d=g.createRadialGradient(960*k,540*k,0,960*k,540*k,700*k);d.addColorStop(0,'rgba(5,3,11,'+(.6*a)+')');d.addColorStop(1,'rgba(5,3,11,0)');g.fillStyle=d;g.fillRect(0,0,cv.width,cv.height);}
+  /* l'éclair de l'expert */
+  if(C.plans[3]&&i>=T(24)&&i<T(24)+6){g.fillStyle=P.orClair;g.globalAlpha=.3*(1-(i-T(24))/6);g.fillRect(0,0,cv.width,cv.height);g.globalAlpha=1;}
+  /* le raccord : le décor s'éteint (au tournage, la caméra monte et la route devient un trait rose ; ici, le noir seul) */
+  if(i>=C.raccord.debut){g.fillStyle='#05030b';g.globalAlpha=E.COURBES.doux(u01(i,C.raccord.debut,C.raccord.fin-C.raccord.debut-20));g.fillRect(0,0,cv.width,cv.height);g.globalAlpha=1;}
+  petiteEchelle(i);
+  /* les voiles sous les textes (bas et haut), qui suivent l'entrée et la sortie des lignes */
+  const voile=(re,y0,y1,haut)=>{const L=C.textes.filter(t=>re.test(t.zone)&&i>=t.debut&&i<t.fin);if(!L.length)return;
+    const a=Math.min(1,Math.max(...L.map(t=>Math.min((i-t.debut)/12,(t.fin-i)/10))));const d=g.createLinearGradient(0,y0*k,0,y1*k);
+    d.addColorStop(0,'rgba(5,3,11,0)');d.addColorStop(1,'rgba(5,3,11,'+(.7*a).toFixed(3)+')');g.fillStyle=d;g.fillRect(0,Math.min(y0,y1)*k,cv.width,Math.abs(y1-y0)*k);};
+  voile(/^bas/,800,1080);voile(/^haut/,300,0);
   for(const t of C.textes)texte(i,t);
+  noteMaquette(i);
 }
 window.dessiner=dessiner;
 
@@ -244,7 +159,7 @@ async function encoder(){
   const enc=new VideoEncoder({output:(ch,meta)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);M.push({d:d,cle:ch.type==='key'});if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!avcC)avcC=new Uint8Array(meta.decoderConfig.description);},error:e=>{err=e;}});
   enc.configure(conf);
   const attendre=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0);});
-  for(let i=0;i<N&&!err;i++){dessiner(i);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/IPS),duration:Math.round(1e6/IPS)});enc.encode(f,{keyFrame:i%60===0});f.close();
+  for(let i=0;i<N&&!err;i++){await dessiner(i);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/IPS),duration:Math.round(1e6/IPS)});enc.encode(f,{keyFrame:i%60===0});f.close();
     while(enc.encodeQueueSize>4&&!err)await attendre();if(i%60===0){dire('image '+i+' sur '+N);await attendre();}}
   await enc.flush();enc.close();
   if(err||!avcC){dire('ECHEC : '+(err?err.message:'pas de description du codec'));return;}
@@ -255,8 +170,8 @@ async function encoder(){
 async function planche(){ /* une image par seconde : 30 vignettes (6 × 5), le numéro de l'image dessous */
   const W=1920,H=1080,vw=300,vh=169,cols=6,pad=14,haut=40;
   const sortie=document.createElement('canvas');sortie.width=cols*(vw+pad)+pad;sortie.height=haut+5*(vh+pad+18)+pad;const s=sortie.getContext('2d');
-  s.fillStyle='#111';s.fillRect(0,0,sortie.width,sortie.height);s.fillStyle='#fff';s.font='14px monospace';s.fillText('ch3 · animatique · une image par seconde (image 30 s + 0 = la première de chaque seconde) · collectif='+COLLECTIF,pad,26);
-  for(let q=0;q<30;q++){const i=q*60+(+(Q.get('decal')||30));dessiner(Math.min(i,C.IMAGES-1));const x=pad+(q%cols)*(vw+pad),y=haut+Math.floor(q/cols)*(vh+pad+18);
+  s.fillStyle='#111';s.fillRect(0,0,sortie.width,sortie.height);s.fillStyle='#fff';s.font='14px monospace';s.fillText('ch3 · animatique v2 (le jeu d\'abord) · une image par seconde · vraies images du jeu (maquette)',pad,26);
+  for(let q=0;q<30;q++){const i=q*60+(+(Q.get('decal')||30));await dessiner(Math.min(i,C.IMAGES-1));const x=pad+(q%cols)*(vw+pad),y=haut+Math.floor(q/cols)*(vh+pad+18);
     s.drawImage(cv,x,y,vw,vh);s.fillStyle='#bbb';s.font='12px monospace';s.fillText(q+' s · image '+i+' · '+C.plans.find(p=>i>=p.debut&&i<p.fin).id,x,y+vh+14);}
   cv.width=sortie.width;cv.height=sortie.height;g.setTransform(1,0,0,1,0,0);g.drawImage(sortie,0,0);
   const b=await new Promise(r=>sortie.toBlob(r,'image/png')),nom=Q.get('nom')||'ch3-planche.png';
@@ -264,6 +179,6 @@ async function planche(){ /* une image par seconde : 30 vignettes (6 × 5), le n
 
 if(Q.get('encoder'))encoder().catch(e=>dire('ECHEC : '+(e&&e.message||e)));
 else if(Q.get('planche'))planche().catch(e=>dire('ECHEC : '+(e&&e.message||e)));
-else{const i=+(Q.get('image')||1060);dessiner(i);dire('FINI [image '+i+']');}
+else{const i=+(Q.get('image')||800);await dessiner(i);dire('FINI [image '+i+']');}
 })().catch(e=>{document.getElementById('etat').textContent='ECHEC : '+e.message;window.__etat='ECHEC : '+e.message;});
 </script>
