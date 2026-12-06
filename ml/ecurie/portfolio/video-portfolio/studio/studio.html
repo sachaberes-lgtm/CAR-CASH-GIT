@@ -255,10 +255,15 @@ function traversees(plan,RECS,CAM,RH9){
     const LO=(dim[a][0]+dim[z][0])/2,LA=(dim[a][1]+dim[z][1])/2,HA=(dim[a][2]+dim[z][2])/2;
     if(Math.abs(dot(D,f))<LO&&Math.abs(dot(D,s))<LA&&Math.abs(dot(D,u))<HA&&(aLEcran(i,p.p)||aLEcran(i,q.p))){const c=RECS[a].rejeu+' / '+RECS[z].rejeu;(im[c]=im[c]||[]).push(i);}}
   const paires=[];
-  for(const c in im){const L=im[c];let suite=1,max=1,fin=0;for(let j=1;j<L.length;j++){suite=L[j]===L[j-1]+1?suite+1:1;if(suite>max){max=suite;fin=j;}}
-    const d=L[fin-max+1],e=L[fin];paires.push({paire:c,images:L.length,max:max,de:d,a:e,de_s:+(d/IPS).toFixed(2),a_s:+(e/IPS).toFixed(2),course_s:[+CAM.course(d/IPS).toFixed(2),+CAM.course(e/IPS).toFixed(2)],echec:max>N});}
-  return {regle:'boites (longueur, largeur, hauteur de la fiche CARS ; axe = sens de marche) de deux voitures montrees qui se coupent, l\'une au moins dans le cadre ; echec au-dela de '+N+' images d\'affilee (images du film)',
-    max:N,echec:paires.some(p=>p.echec),paires:paires};
+  /* LA PARTIE UTILE (6/12, session chef) : plan.utile = [premiere, derniere] image du film montree au montage (l'elan coupe n'en fait pas partie) ;
+     seules les traversees dedans font echouer le plan, les autres sont un avertissement */
+  const U=Array.isArray(plan.utile)&&plan.utile.length===2?[+plan.utile[0],+plan.utile[1]]:[0,n-1],dans=i=>i>=U[0]&&i<=U[1];
+  const suiteMax=L=>{if(!L.length)return null;let suite=1,max=1,fin=0;for(let j=1;j<L.length;j++){suite=L[j]===L[j-1]+1?suite+1:1;if(suite>max){max=suite;fin=j;}}return {max:max,d:L[fin-max+1],e:L[fin]};};
+  for(const c in im){const L=im[c],T9=suiteMax(L),I9=suiteMax(L.filter(dans)),R9=I9||T9,max=I9?I9.max:0;
+    paires.push({paire:c,images:L.length,max:max,de:R9.d,a:R9.e,de_s:+(R9.d/IPS).toFixed(2),a_s:+(R9.e/IPS).toFixed(2),course_s:[+CAM.course(R9.d/IPS).toFixed(2),+CAM.course(R9.e/IPS).toFixed(2)],echec:max>N,
+      horsUtile:T9.max>max?{max:T9.max,de:T9.d,a:T9.e,avertissement:'hors de la partie utile '+JSON.stringify(U)}:null});}
+  return {regle:'boites (longueur, largeur, hauteur de la fiche CARS ; axe = sens de marche) de deux voitures montrees qui se coupent, l\'une au moins dans le cadre ; echec au-dela de '+N+' images d\'affilee (images du film) dans la partie utile '+JSON.stringify(U)+(plan.utile?' (plan.utile)':' (tout le film)'),
+    max:N,utile:U,echec:paires.some(p=>p.echec),paires:paires};
 }
 function outilsCamera(RECS,plan,routeHote){
   const parNom={};for(const r of RECS)parNom[r.rejeu]=r;
@@ -872,6 +877,7 @@ async function sonde(plan){
      d'affilee (plan.traversees.max, 2 par defaut) = le plan est SIGNALE EN ECHEC (controle.json, journal) ; le film se fait quand meme. */
   const TRAV=traversees(plan,RECS,CAM,RH9);
   journal(TRAV.echec?'TRAVERSEE : des caisses se traversent ('+TRAV.paires.filter(p=>p.echec).map(p=>p.paire+' '+p.max+' images d\'affilee de '+p.de_s+' a '+p.a_s+' s').join(' · ')+') : plan signale en ECHEC':'traversees : '+(TRAV.paires.length?TRAV.paires.length+' paire(s) en limite, aucune au-dela de '+TRAV.max+' images':'aucune caisse ne traverse une autre'));
+  {const H9=TRAV.paires.filter(p=>p.horsUtile);if(H9.length)journal('avertissement : traversee hors de la partie utile '+JSON.stringify(TRAV.utile)+' ('+H9.map(p=>p.paire+' '+p.horsUtile.max+' images, film '+p.horsUtile.de+'-'+p.horsUtile.a).join(' · ')+') : pas un echec');}
   await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({traversees:TRAV,regimes:RECS.map(r=>({rejeu:r.rejeu,regime:r.regime,ecritures:r.ecritures})),
     regle_regime:RECS.some(r=>r.regime==='allege')?'exception ecrite (session chef, verdict meute v1) : une epreuve a palier impose tourne dans le regime que le jeu impose a l\'epreuve (allege), puisque c\'est le vrai jeu ; tout le reste en regime max':'regime max'})});
   if(Q.get('camSeule')){dit('fini','camera seule : camera.json ecrit ('+CAM.cam.length+' images)'+(TRAV.echec?' · TRAVERSEE':''));E.fini=true;return;}
