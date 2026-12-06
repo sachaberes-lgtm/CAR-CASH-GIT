@@ -25,7 +25,8 @@ function couleurGen(g,a){const t=cl(g/215,0,1);const cles=[[0,268,85,62],[.35,33
   let i=0;while(i<cles.length-2&&t>cles[i+1][0])i++;const A=cles[i],B=cles[i+1],u=(t-A[0])/(B[0]-A[0]);
   let h1=A[1],h2=B[1];if(Math.abs(h2-h1)>180)h2+=h2<h1?360:-360;return hsl(((lin(h1,h2,u)%360)+360)%360,lin(A[2],B[2],u),lin(A[3],B[3],u),a);}
 
-let X=null, COUCHES=false, LEGER=false, PETIT=false, REEL=false;   /* REEL : posees sur les vraies images du jeu (pas de formes de remplacement) */
+let X=null, COUCHES=false, LEGER=false, PETIT=false, REEL=false, FILM=false;   /* FILM : rendu pour le film (verdict E2/C : plus de « MAQUETTE » en haut a droite) */
+   /* REEL : posees sur les vraies images du jeu (pas de formes de remplacement) */
 /* LEGER (lecture en direct) : pas de halo sur les petites voitures, le flou d'ombre est ce qui coute */
 function lueur(c,b){if(LEGER&&PETIT)return;X.shadowColor=c;X.shadowBlur=b;}
 function sansLueur(){X.shadowBlur=0;X.shadowColor='transparent';}
@@ -44,7 +45,7 @@ function texte(s,x,y,taille,coul,t,fin,o){
 /* le texte de plan, toujours au meme endroit : en bas a gauche, sur la grille */
 function legende(s,sous,f,de,a,coul){if(f<de||f>=a)return;texte(s,MARGE,BAS,48,coul||C.blanc,f-de,a-f);
   if(sous)texte(sous,MARGE,BAS+40,16,C.gris,f-de-8,a-f,{lueur:0});}
-function maquette(s){if(COUCHES)return;X.save();X.font='14px '+POLICE;X.fillStyle='rgba(244,240,255,.38)';X.textAlign='right';
+function maquette(s){if(COUCHES||FILM)return;X.save();X.font='14px '+POLICE;X.fillStyle='rgba(244,240,255,.38)';X.textAlign='right';
   X.fillText('MAQUETTE · '+s,W-MARGE,72);X.restore();}
 function fondNuit(a){if(COUCHES)return;const g=X.createRadialGradient(W/2,H*.55,80,W/2,H*.55,W*.75);g.addColorStop(0,'#140c2e');g.addColorStop(1,C.noir);
   X.globalAlpha=a==null?1:a;X.fillStyle=g;X.fillRect(0,0,W,H);X.globalAlpha=1;}
@@ -198,8 +199,10 @@ function passageC(f){
   const c=D.cinq.find(x=>x.gen===g);
   /* (chef, CASTING-evolution-12-PRET) la course la plus proche de la mediane de la generation, et son vrai temps : « CETTE COURSE » */
   const m=D.douze&&D.douze.gens&&D.douze.gens.find(x=>x.gen===g), pm=m&&m.proche&&m.proche.premiere_mort_s;
-  legende('GÉN. '+c.gen,(a===1350?'LE MEILLEUR DE CHAQUE GÉNÉRATION · ':'')+(pm!=null?'CETTE COURSE : 1RE MORT À '+(pm+1e-6).toFixed(1).replace('.',',')+' s':'UNE COURSE'),
-    f,a+6,b-2,couleurGen(c.gen));
+  /* (verdict E2/C) les lignes sous GÉN. N a 42 px, avec halo ; une phrase par ligne */
+  const lignes=(a===1350?['LE MEILLEUR DE CHAQUE GÉNÉRATION']:[]).concat(pm!=null?['CETTE COURSE : 1RE MORT À '+(pm+1e-6).toFixed(1).replace('.',',')+' s']:['UNE COURSE']);
+  if(f>=a+6&&f<b-2){const y0=BAS+16-lignes.length*58;texte('GÉN. '+c.gen,MARGE,y0,56,couleurGen(c.gen),f-a-6,b-2-f);
+    lignes.forEach((l,i)=>texte(l,MARGE,y0+62+i*58,42,C.blanc,f-a-14-i*8,b-2-f,{lueur:14,vite:3}));}
 }
 
 /* (verdict chef v2b, 6/12) plus de « TOMBE À / FINIT » : sur une seule graine, c'etait choisir l'image qui conclut. Chaque plan C sera
@@ -266,7 +269,7 @@ function vueDuCiel(f){
     if(f<2560){const [x,y]=zoomC(...route(Math.min(jus,lin(.35,1,q)*.999)));X.fillStyle=C.blanc;X.fillRect(x-5,y-5,10,10);}});
   X.restore();
   if(f<2550)maquette('D2 · LE JEU : LA MONTEE (CAMERA MONTEE)');else maquette('E · LE JEU : LA POSE LONGUE (TRACES DU CASTING)');
-  if(f>=2550&&f<3100){const fin=D.douze&&D.douze.courseEntiere?pas(3006,3020,f):pas(3060,3100,f);compteur(gc,W/2+390,250,96,pas(2550,2570,f)*(1-fin),f>=3000&&f<3012);
+  if(f>=2550&&f<3100){const fin=D.douze&&D.douze.courseEntiere?pas(3000,3010,f):pas(3060,3100,f);compteur(gc,W/2+390,250,96,pas(2550,2570,f)*(1-fin),f>=3000&&f<3012);
     if(f>=3000&&f<3030){const u=pas(3000,3030,f);X.save();X.strokeStyle=C.or;X.globalAlpha=1-u;X.lineWidth=4;lueur(C.or,30);X.beginPath();X.arc(W/2+40,215,lin(60,420,sortie(u)),0,Math.PI*2);X.stroke();X.restore();sansLueur();}}
   legende('JOUR ET NUIT',Math.floor(D.totaux.heures)+' HEURES',f,2575,2740,C.blanc);
   legende(milliers(D.totaux.courses)+' COURSES',D.totaux.debit24h+' COURSES / HEURE · GÉNÉRATIONS 0 À '+D.totaux.derniere,f,2750,2996,C.cyan);
@@ -278,25 +281,28 @@ function vueDuCiel(f){
    du casting par faire-donnees-anim.js. Sans cette mesure : rien. Aucun mot de progres (« de mieux en mieux ») : les barres parlent. */
 function graphique(f){
   const G=D.douze;if(!G||!G.gens||!G.courseEntiere)return;
-  const T0=3020, a=pas(T0,T0+14,f), N=G.graines||12;   /* le compteur « GÉN. 215 » s'efface de 3000 a 3020 avant (verdict : un seul compte) */
+  /* (verdict E2/C) les barres poussent une a une (0,25 s chacune) ; le graphique tient, s'efface, puis la phrase en or, SEULE, au moins 2 s */
+  const T0=3010, TS=3166, TP=3176, a=pas(T0,T0+10,f), N=G.graines||12, out=1-pas(TS,TS+8,f);   /* phrase seule de 3176 a 3299 : 2,07 s */
   const S=Math.ceil(Math.max(...G.gens.map(r=>r.max))/50)*50;
   X.save();X.globalAlpha=.82*a;X.fillStyle=C.noir;X.fillRect(0,0,W,H);X.restore();
-  texte('SECONDES AVANT LA PREMIÈRE MORT',MARGE,200,44,C.blanc,f-T0-4,3300-f,{vite:3});
-  const x0=MARGE+300, L=W-x0-MARGE-60, h=84, y0=290;
-  G.gens.forEach((r,k)=>{const y=y0+k*(h+40), u=sortie(pas(T0+16+k*10,T0+60+k*10,f)), col=couleurGen(r.gen), yb=y+h-8;
-    texte('GÉN. '+r.gen,MARGE,y+44,34,col,f-T0-12-k*10,3300-f,{lueur:12,vite:4});
-    /* du plus court au plus long : un trait fin SOUS la barre (l'etiquette de la barre ne se lit pas comme le maximum) */
-    X.save();X.globalAlpha=a*u*.6;X.strokeStyle=C.blanc;X.lineWidth=2;X.beginPath();
-    X.moveTo(x0+L*r.min/S,yb);X.lineTo(x0+L*r.max/S,yb);X.moveTo(x0+L*r.min/S,yb-8);X.lineTo(x0+L*r.min/S,yb+8);
-    X.moveTo(x0+L*r.max/S,yb-8);X.lineTo(x0+L*r.max/S,yb+8);X.stroke();X.restore();
-    X.save();X.globalAlpha=a;lueur(col,18);X.fillStyle=col;X.fillRect(x0,y,L*r.med/S*u,52);sansLueur();X.restore();
-    if(u>.98)texte(Math.round(r.med)+' s',x0+L*r.med/S+20,y+42,30,C.blanc,f-T0-60-k*10,3300-f,{lueur:10,vite:4});});
-  texte('MÉDIANE · '+N+' GRAINES · TRAIT : DE LA PLUS COURTE À LA PLUS LONGUE',MARGE,y0+5*(h+40)+10,16,C.gris,f-T0-70,3300-f,{lueur:0,vite:3});
-  /* la phrase autorisee par le chef (« GÉN. 215 TIENT 2 FOIS PLUS LONGTEMPS QUE GÉN. 1 ») : calculee, dite seulement si le rapport est proche d'un entier ;
-     jamais une phrase qui dirait que ca monte a chaque generation (la 10 est sous la 1) */
+  if(f<TS+8){
+    texte('SECONDES AVANT LA PREMIÈRE MORT',MARGE,170,44,C.blanc,f-T0-4,TS+8-f,{vite:3});
+    const x0=MARGE+300, L=W-x0-MARGE-60, h=72, pasY=112, y0=240;
+    G.gens.forEach((r,k)=>{const y=y0+k*pasY, d=T0+8+k*15, u=sortie(pas(d,d+15,f)), col=couleurGen(r.gen), yb=y+h-6;
+      texte('GÉN. '+r.gen,MARGE,y+40,34,col,f-d+4,TS+8-f,{lueur:12,vite:4});
+      X.save();X.globalAlpha=a*u*.6*out;X.strokeStyle=C.blanc;X.lineWidth=2;X.beginPath();
+      X.moveTo(x0+L*r.min/S,yb);X.lineTo(x0+L*r.max/S,yb);X.moveTo(x0+L*r.min/S,yb-8);X.lineTo(x0+L*r.min/S,yb+8);
+      X.moveTo(x0+L*r.max/S,yb-8);X.lineTo(x0+L*r.max/S,yb+8);X.stroke();X.restore();
+      X.save();X.globalAlpha=a*out;lueur(col,18);X.fillStyle=col;X.fillRect(x0,y,L*r.med/S*u,48);sansLueur();X.restore();
+      if(u>.98)texte(Math.round(r.med)+' s',x0+L*r.med/S+20,y+38,30,C.blanc,f-d-15,TS+8-f,{lueur:10,vite:4});});
+    const yl=y0+5*pasY+60;
+    texte('MÉDIANE · '+N+' GRAINES',MARGE,yl,42,C.blanc,f-T0-40,TS+8-f,{lueur:12,vite:3});
+    texte('TRAIT : DE LA PLUS COURTE À LA PLUS LONGUE',MARGE,yl+58,42,C.blanc,f-T0-48,TS+8-f,{lueur:12,vite:3});}
+  /* la phrase autorisee par le chef : calculee, dite seulement si le rapport est proche d'un entier ; jamais « ca monte a chaque generation » */
   const g1=G.gens.find(r=>r.gen===1), gz=G.gens.find(r=>r.gen===D.totaux.derniere);
-  if(g1&&gz){const q=gz.med/g1.med, k=Math.round(q);
-    if(k>=2&&Math.abs(q-k)<.1)texte('GÉN. '+gz.gen+' TIENT '+k+' FOIS PLUS LONGTEMPS QUE GÉN. 1',MARGE,y0+5*(h+40)+80,34,C.or,f-T0-110,3300-f,{lueur:14,vite:3});}
+  if(g1&&gz&&f>=TP){const q=gz.med/g1.med, k=Math.round(q);
+    if(k>=2&&Math.abs(q-k)<.1){texte('GÉN. '+gz.gen+' TIENT '+k+' FOIS',W/2,H/2-20,64,C.or,f-TP,3300-f+10,{lueur:24,vite:3,centre:true});
+      texte('PLUS LONGTEMPS QUE GÉN. 1',W/2,H/2+70,64,C.or,f-TP-10,3300-f+10,{lueur:24,vite:3,centre:true});}}
 }
 function milliers(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
 /* l'horaire de la pose longue : la generation g (1 a 215) passe au compteur a l'image tPose(g) ; lent puis de plus en plus vite, 215 a l'image 3000 */
@@ -306,7 +312,7 @@ function genPose(f){if(f<P0)return 0;if(f>=P1)return GN;const v=Math.pow((f-P0)/
 
 /* ===== L'IMAGE f ===== */
 function dessiner(ctx,f,o){
-  X=ctx;REEL=!!(o&&o.reel);COUCHES=REEL||!!(o&&o.couches);LEGER=!!(o&&o.leger);
+  X=ctx;REEL=!!(o&&o.reel);FILM=!!(o&&o.film);COUCHES=REEL||!!(o&&o.couches);LEGER=!!(o&&o.leger);
   X.save();X.clearRect(0,0,W,H);if(!COUCHES){X.fillStyle=C.noir;X.fillRect(0,0,W,H);}
   if(f<150)entreeA1(f);
   else if(f<300)adnA2(f);

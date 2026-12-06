@@ -46,7 +46,7 @@ document.getElementById('temps').oninput=e=>{joue=false;document.getElementById(
 document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();document.getElementById('jouer').click();}if(e.code==='ArrowRight')montrer(f+1);if(e.code==='ArrowLeft')montrer(f-1);});
 const pl=document.getElementById('plans');for(const[a,b]of P){const bt=document.createElement('button');bt.textContent=b;bt.onclick=()=>{joue=false;montrer(a);};pl.appendChild(bt);}
 const petit=document.createElement('canvas');
-window.image=function(n,q,l){A.dessiner(ctx,n,{couches});let c=cv;if(l&&l<1920){petit.width=l;petit.height=Math.round(l*9/16);const p=petit.getContext('2d');p.imageSmoothingQuality='high';p.drawImage(cv,0,0,petit.width,petit.height);c=petit;}
+window.image=function(n,q,l){A.dessiner(ctx,n,{couches,film:true});let c=cv;if(l&&l<1920){petit.width=l;petit.height=Math.round(l*9/16);const p=petit.getContext('2d');p.imageSmoothingQuality='high';p.drawImage(cv,0,0,petit.width,petit.height);c=petit;}
   return c.toDataURL('image/jpeg',q||.92);};
 document.fonts.load('16px "Press Start 2P"').then(()=>{window.__pret=true;montrer(0);});
 </script></body></html>`;
