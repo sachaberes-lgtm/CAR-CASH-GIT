@@ -1,0 +1,476 @@
+{
+ "nom": "meute-vivier",
+ "dit": "le vivier de la meute tout public : 26 pilotes a main humaine (4 barreaux de l echelle, 6 variantes du temoin, 16 vivants de la generation 215 du Ryzen) sur les 3 graines les mieux notees par classer-graines.js ; 80 s suffisent (la route 0, seule commune, finit vers 60-70 s sur ces graines)",
+ "tmax": 80,
+ "regime": "allege",
+ "courses": [
+  {
+   "id": "main-lente",
+   "nom": "barreau main lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000740
+  },
+  {
+   "id": "temoin",
+   "nom": "barreau temoin (c0025)",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000740
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "barreau champion du Ryzen (f2eca54e)",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6000740
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "barreau fleche tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6000740
+  },
+  {
+   "id": "sans-suivi",
+   "nom": "variante sans suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "graine": 6000740
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "variante nitro tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6000740
+  },
+  {
+   "id": "machine-reaction",
+   "nom": "variante machine + reaction du clavier",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js",
+   "graine": 6000740
+  },
+  {
+   "id": "fautes",
+   "nom": "variante fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6000740
+  },
+  {
+   "id": "nitro-decor",
+   "nom": "variante nitro decor",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/nitro-decor.js",
+   "graine": 6000740
+  },
+  {
+   "id": "insiste",
+   "nom": "variante insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-26f6e3b2",
+   "nom": "Ryzen generation 215, 26f6e3b232ff (palier moyen estime 12.2 sur 60 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/26f6e3b232ff.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-7c9d26e8",
+   "nom": "Ryzen generation 215, 7c9d26e859a1 (palier moyen estime 11.7 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/7c9d26e859a1.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-b47721df",
+   "nom": "Ryzen generation 215, b47721dfe530 (palier moyen estime 11.6 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/b47721dfe530.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-e13c5ad4",
+   "nom": "Ryzen generation 215, e13c5ad40fc6 (palier moyen estime 11.6 sur 204 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e13c5ad40fc6.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-90c6218e",
+   "nom": "Ryzen generation 215, 90c6218ec3a3 (palier moyen estime 11.6 sur 72 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/90c6218ec3a3.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-3b2d7c51",
+   "nom": "Ryzen generation 215, 3b2d7c5179e8 (palier moyen estime 11.5 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/3b2d7c5179e8.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-fa755091",
+   "nom": "Ryzen generation 215, fa755091dfeb (palier moyen estime 11.3 sur 120 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/fa755091dfeb.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-048e2f9e",
+   "nom": "Ryzen generation 215, 048e2f9eceb4 (palier moyen estime 11.3 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/048e2f9eceb4.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-c42ea34d",
+   "nom": "Ryzen generation 215, c42ea34d067d (palier moyen estime 11.3 sur 60 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/c42ea34d067d.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-155b8184",
+   "nom": "Ryzen generation 215, 155b81842247 (palier moyen estime 11.2 sur 180 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/155b81842247.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-1221f707",
+   "nom": "Ryzen generation 215, 1221f7071a7b (palier moyen estime 11.2 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/1221f7071a7b.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-765b66b7",
+   "nom": "Ryzen generation 215, 765b66b72628 (palier moyen estime 11.0 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/765b66b72628.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-10df7b08",
+   "nom": "Ryzen generation 215, 10df7b086d27 (palier moyen estime 11.0 sur 252 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/10df7b086d27.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-de5e3210",
+   "nom": "Ryzen generation 215, de5e3210738e (palier moyen estime 10.7 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/de5e3210738e.js",
+   "graine": 6000740
+  },
+  {
+   "id": "g215-4be9a7b6",
+   "nom": "Ryzen generation 215, 4be9a7b6348e (palier moyen estime 10.6 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/4be9a7b6348e.js",
+   "graine": 6000740
+  },
+  {
+   "id": "main-lente",
+   "nom": "barreau main lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6001517
+  },
+  {
+   "id": "temoin",
+   "nom": "barreau temoin (c0025)",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001517
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "barreau champion du Ryzen (f2eca54e)",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6001517
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "barreau fleche tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6001517
+  },
+  {
+   "id": "sans-suivi",
+   "nom": "variante sans suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "graine": 6001517
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "variante nitro tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6001517
+  },
+  {
+   "id": "machine-reaction",
+   "nom": "variante machine + reaction du clavier",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js",
+   "graine": 6001517
+  },
+  {
+   "id": "fautes",
+   "nom": "variante fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6001517
+  },
+  {
+   "id": "nitro-decor",
+   "nom": "variante nitro decor",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/nitro-decor.js",
+   "graine": 6001517
+  },
+  {
+   "id": "insiste",
+   "nom": "variante insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-26f6e3b2",
+   "nom": "Ryzen generation 215, 26f6e3b232ff (palier moyen estime 12.2 sur 60 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/26f6e3b232ff.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-7c9d26e8",
+   "nom": "Ryzen generation 215, 7c9d26e859a1 (palier moyen estime 11.7 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/7c9d26e859a1.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-b47721df",
+   "nom": "Ryzen generation 215, b47721dfe530 (palier moyen estime 11.6 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/b47721dfe530.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-e13c5ad4",
+   "nom": "Ryzen generation 215, e13c5ad40fc6 (palier moyen estime 11.6 sur 204 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e13c5ad40fc6.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-90c6218e",
+   "nom": "Ryzen generation 215, 90c6218ec3a3 (palier moyen estime 11.6 sur 72 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/90c6218ec3a3.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-3b2d7c51",
+   "nom": "Ryzen generation 215, 3b2d7c5179e8 (palier moyen estime 11.5 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/3b2d7c5179e8.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-fa755091",
+   "nom": "Ryzen generation 215, fa755091dfeb (palier moyen estime 11.3 sur 120 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/fa755091dfeb.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-048e2f9e",
+   "nom": "Ryzen generation 215, 048e2f9eceb4 (palier moyen estime 11.3 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/048e2f9eceb4.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-c42ea34d",
+   "nom": "Ryzen generation 215, c42ea34d067d (palier moyen estime 11.3 sur 60 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/c42ea34d067d.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-155b8184",
+   "nom": "Ryzen generation 215, 155b81842247 (palier moyen estime 11.2 sur 180 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/155b81842247.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-1221f707",
+   "nom": "Ryzen generation 215, 1221f7071a7b (palier moyen estime 11.2 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/1221f7071a7b.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-765b66b7",
+   "nom": "Ryzen generation 215, 765b66b72628 (palier moyen estime 11.0 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/765b66b72628.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-10df7b08",
+   "nom": "Ryzen generation 215, 10df7b086d27 (palier moyen estime 11.0 sur 252 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/10df7b086d27.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-de5e3210",
+   "nom": "Ryzen generation 215, de5e3210738e (palier moyen estime 10.7 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/de5e3210738e.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-4be9a7b6",
+   "nom": "Ryzen generation 215, 4be9a7b6348e (palier moyen estime 10.6 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/4be9a7b6348e.js",
+   "graine": 6001517
+  },
+  {
+   "id": "main-lente",
+   "nom": "barreau main lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6001147
+  },
+  {
+   "id": "temoin",
+   "nom": "barreau temoin (c0025)",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001147
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "barreau champion du Ryzen (f2eca54e)",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6001147
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "barreau fleche tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6001147
+  },
+  {
+   "id": "sans-suivi",
+   "nom": "variante sans suivi",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js",
+   "graine": 6001147
+  },
+  {
+   "id": "nitro-tenue",
+   "nom": "variante nitro tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js",
+   "graine": 6001147
+  },
+  {
+   "id": "machine-reaction",
+   "nom": "variante machine + reaction du clavier",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js",
+   "graine": 6001147
+  },
+  {
+   "id": "fautes",
+   "nom": "variante fautes",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js",
+   "graine": 6001147
+  },
+  {
+   "id": "nitro-decor",
+   "nom": "variante nitro decor",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/nitro-decor.js",
+   "graine": 6001147
+  },
+  {
+   "id": "insiste",
+   "nom": "variante insiste",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-26f6e3b2",
+   "nom": "Ryzen generation 215, 26f6e3b232ff (palier moyen estime 12.2 sur 60 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/26f6e3b232ff.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-7c9d26e8",
+   "nom": "Ryzen generation 215, 7c9d26e859a1 (palier moyen estime 11.7 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/7c9d26e859a1.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-b47721df",
+   "nom": "Ryzen generation 215, b47721dfe530 (palier moyen estime 11.6 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/b47721dfe530.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-e13c5ad4",
+   "nom": "Ryzen generation 215, e13c5ad40fc6 (palier moyen estime 11.6 sur 204 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e13c5ad40fc6.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-90c6218e",
+   "nom": "Ryzen generation 215, 90c6218ec3a3 (palier moyen estime 11.6 sur 72 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/90c6218ec3a3.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-3b2d7c51",
+   "nom": "Ryzen generation 215, 3b2d7c5179e8 (palier moyen estime 11.5 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/3b2d7c5179e8.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-fa755091",
+   "nom": "Ryzen generation 215, fa755091dfeb (palier moyen estime 11.3 sur 120 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/fa755091dfeb.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-048e2f9e",
+   "nom": "Ryzen generation 215, 048e2f9eceb4 (palier moyen estime 11.3 sur 24 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/048e2f9eceb4.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-c42ea34d",
+   "nom": "Ryzen generation 215, c42ea34d067d (palier moyen estime 11.3 sur 60 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/c42ea34d067d.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-155b8184",
+   "nom": "Ryzen generation 215, 155b81842247 (palier moyen estime 11.2 sur 180 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/155b81842247.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-1221f707",
+   "nom": "Ryzen generation 215, 1221f7071a7b (palier moyen estime 11.2 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/1221f7071a7b.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-765b66b7",
+   "nom": "Ryzen generation 215, 765b66b72628 (palier moyen estime 11.0 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/765b66b72628.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-10df7b08",
+   "nom": "Ryzen generation 215, 10df7b086d27 (palier moyen estime 11.0 sur 252 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/10df7b086d27.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-de5e3210",
+   "nom": "Ryzen generation 215, de5e3210738e (palier moyen estime 10.7 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/de5e3210738e.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-4be9a7b6",
+   "nom": "Ryzen generation 215, 4be9a7b6348e (palier moyen estime 10.6 sur 12 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/4be9a7b6348e.js",
+   "graine": 6001147
+  }
+ ]
+}

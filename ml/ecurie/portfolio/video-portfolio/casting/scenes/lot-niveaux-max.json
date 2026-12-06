@@ -1,0 +1,296 @@
+{
+ "nom": "niveaux-max",
+ "dit": "meute de NIVEAUX DIFFERENTS (cerveaux et mains differents : 3 barreaux de l echelle, champion du Ryzen, pilote d elite, meneurs des generations 1 et 51, un vivant de la 215), REGIME MAX (celui du tournage), sur six graines autres que 6000740 : chercher un decollage ou les trajectoires se separent nettement en vol",
+ "tmax": 60,
+ "regime": "max",
+ "courses": [
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6001517
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001517
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "fleche-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6001517
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6001517
+  },
+  {
+   "id": "machine",
+   "nom": "machine",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
+   "graine": 6001517
+  },
+  {
+   "id": "meneur-g1",
+   "nom": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "graine": 6001517
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "graine": 6001517
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6001517
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6001147
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001147
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "fleche-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6001147
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6001147
+  },
+  {
+   "id": "machine",
+   "nom": "machine",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
+   "graine": 6001147
+  },
+  {
+   "id": "meneur-g1",
+   "nom": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "graine": 6001147
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "graine": 6001147
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6001147
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000037
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000037
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "fleche-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6000037
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6000037
+  },
+  {
+   "id": "machine",
+   "nom": "machine",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
+   "graine": 6000037
+  },
+  {
+   "id": "meneur-g1",
+   "nom": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "graine": 6000037
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "graine": 6000037
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6000037
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6001295
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6001295
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "fleche-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6001295
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6001295
+  },
+  {
+   "id": "machine",
+   "nom": "machine",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
+   "graine": 6001295
+  },
+  {
+   "id": "meneur-g1",
+   "nom": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "graine": 6001295
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "graine": 6001295
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6001295
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000481
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000481
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "fleche-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6000481
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6000481
+  },
+  {
+   "id": "machine",
+   "nom": "machine",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
+   "graine": 6000481
+  },
+  {
+   "id": "meneur-g1",
+   "nom": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "graine": 6000481
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "graine": 6000481
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6000481
+  },
+  {
+   "id": "main-lente",
+   "nom": "main-lente",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
+   "graine": 6000925
+  },
+  {
+   "id": "temoin",
+   "nom": "temoin",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
+   "graine": 6000925
+  },
+  {
+   "id": "fleche-tenue",
+   "nom": "fleche-tenue",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
+   "graine": 6000925
+  },
+  {
+   "id": "champion-ryzen",
+   "nom": "champion-ryzen",
+   "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
+   "graine": 6000925
+  },
+  {
+   "id": "machine",
+   "nom": "machine",
+   "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
+   "graine": 6000925
+  },
+  {
+   "id": "meneur-g1",
+   "nom": "meilleur ahat (n >= 24) de la population, aucun meneur note de la generation 1 du Ryzen (bbd840aa45c3, ahat 8.4115)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "graine": 6000925
+  },
+  {
+   "id": "meneur-g51",
+   "nom": "meneur de la generation 51 du Ryzen (d75ae14cb202, ahat 8.9368)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "graine": 6000925
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "Ryzen generation 215, e8ad572cb2fa (palier moyen estime 11.7 sur 48 courses)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6000925
+  }
+ ]
+}

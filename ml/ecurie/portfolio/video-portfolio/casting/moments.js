@@ -49,9 +49,11 @@ function poser(parties,o){
   o=o||{};const route=o.route==null?0:o.route;
   return parties.map((P,k)=>{
     const c=P.partie,col={};c.cols.forEach((n,i)=>col[n]=i);const E=c.ech,g=(e,n)=>e[col[n]];
-    const tFin=E.length?g(E[E.length-1],'t'):0,N=Math.floor(tFin/PAS)+1,cases=new Array(N).fill(null);
+    /* o.avances[k] (s) : cette voiture est partie AVANT le temps 0 de la scene ; a la case i de la scene, elle est a son temps i*PAS + avance */
+    const av=o.avances&&o.avances[k]||0;
+    const tFin=E.length?g(E[E.length-1],'t')-av:0,N=Math.max(0,Math.floor(tFin/PAS)+1),cases=new Array(N).fill(null);
     let j=0;
-    for(let i=0;i<N;i++){const t=i*PAS;
+    for(let i=0;i<N;i++){const t=i*PAS+av;
       while(j+1<E.length&&g(E[j+1],'t')<=t)j++;
       const a=E[j],b=E[j+1];if(!a||g(a,'t')>t+1e-9)continue;
       const ok=e=>e&&(route==='toutes'||g(e,'r')===route)&&g(e,'m')!==3;
@@ -63,7 +65,7 @@ function poser(parties,o){
       cases[i]={x:L('x'),y:L('y'),z:L('z'),s:L('s'),lat:L('lat'),h:L('h'),kmh:L('kmh'),m:g(u<0.5?a:bb,'m'),r:g(a,'r'),nit:g(a,'nit'),dessous:g(a,'dessous')};
     }
     const b=c.bot||{};
-    return {k:k,nom:o.noms&&o.noms[k]||b.nom||path.basename(P.fichier),fichier:P.fichier,graine:b.graine,partie:c,cases:cases,col:col,
+    return {k:k,av:av,nom:o.noms&&o.noms[k]||b.nom||path.basename(P.fichier),fichier:P.fichier,graine:b.graine,partie:c,cases:cases,col:col,
       resultat:P.resultat,fin:c.fin||{}};
   });
 }
@@ -95,19 +97,19 @@ function chercher(pistes,o){
   const at=(p,i)=>p.cases[i]||null;
   /* --- les moments d'une seule voiture (sur la route commune) --- */
   for(const p of pistes){
-    const c=p.partie,col=p.col,surR=t=>route==='toutes'||routeA(c,col,t)===route;
+    const c=p.partie,col=p.col,av=p.av||0,surR=t=>t>=av&&(route==='toutes'||routeA(c,col,t)===route),T=t=>r2(t-av);
     for(const v of vols(c,col)){
       if(!surR(v.t))continue;
-      if(v.gain!=null&&v.gain>=60)M.push({type:'raccourci',t:r2(v.t),t1:r2(v.tPose),qui:[p.k],gain_m:v.gain,duree_s:v.duree});
-      if(!v.mort&&(v.duree>=1.2||v.hMax>=15))M.push({type:'atterrissage',t:r2(v.tPose),t0:r2(v.t),qui:[p.k],duree_s:v.duree,haut_m:v.hMax,figures:v.figs});
+      if(v.gain!=null&&v.gain>=60)M.push({type:'raccourci',t:T(v.t),t1:T(v.tPose),qui:[p.k],gain_m:v.gain,duree_s:v.duree});
+      if(!v.mort&&(v.duree>=1.2||v.hMax>=15))M.push({type:'atterrissage',t:T(v.tPose),t0:T(v.t),qui:[p.k],duree_s:v.duree,haut_m:v.hMax,figures:v.figs});
     }
     for(const e of c.ev||[]){if(!surR(e[0]))continue;
-      if(e[1]==='fig')M.push({type:'figure',t:r2(e[0]),qui:[p.k],nom:e[2]});
-      else if(e[1]==='figure_payee')M.push({type:'figure_payee',t:r2(e[0]),qui:[p.k],n:e[2]});
-      else if(e[1]==='mort')M.push({type:'mort',t:r2(e[0]),qui:[p.k],cause:e[2]});}
+      if(e[1]==='fig')M.push({type:'figure',t:T(e[0]),qui:[p.k],nom:e[2]});
+      else if(e[1]==='figure_payee')M.push({type:'figure_payee',t:T(e[0]),qui:[p.k],n:e[2]});
+      else if(e[1]==='mort')M.push({type:'mort',t:T(e[0]),qui:[p.k],cause:e[2]});}
   }
   /* --- decollages ensemble --- */
-  const D=[];for(const p of pistes)for(const e of p.partie.ev||[])if(e[1]==='decol'){const q=at(p,Math.round(e[0]/PAS));if(q)D.push({k:p.k,t:e[0],q:q});}
+  const D=[];for(const p of pistes)for(const e of p.partie.ev||[])if(e[1]==='decol'){const ts=e[0]-(p.av||0),q=ts>=0?at(p,Math.round(ts/PAS)):null;if(q)D.push({k:p.k,t:ts,q:q});}
   D.sort((a,b)=>a.t-b.t);
   for(let i=0;i<D.length;i++)for(let j=i+1;j<D.length&&D[j].t-D[i].t<=0.5;j++)if(D[i].k!==D[j].k&&d3(D[i].q,D[j].q)<40&&d3(D[i].q,D[j].q)>=3)
     M.push({type:'decol_ensemble',t:r2(D[i].t),qui:[D[i].k,D[j].k],ecart_m:r1(d3(D[i].q,D[j].q))});
@@ -167,9 +169,14 @@ function noter(M,pistes,o){
   for(let i=0;i<N;i++){const Q=pistes.map(p=>p.cases[i]).filter(vivant),U=[];for(const q of Q)if(!U.some(u=>d3(u,q)<2))U.push(q);
     const S=U.map(q=>q.s).sort((a,b)=>a-b);if(!S.length)continue;cases++;present+=S.length;
     let m=1,j=0;for(let k=0;k<S.length;k++){while(S[k]-S[j]>120)j++;m=Math.max(m,k-j+1);}somme+=m;}
+  /* les clones : le temps (en s) ou deux voitures vivantes sont a moins de 2 m l'une de l'autre (a l'ecran : une seule voiture), somme sur les paires,
+     hors des 3 premieres secondes (toutes partent du meme point) */
+  let clones=0;const K=pistes.length;
+  for(let i=Math.round(3/PAS);i<N;i++)for(let a=0;a<K;a++){const qa=pistes[a].cases[i];if(!vivant(qa))continue;
+    for(let b=a+1;b<K;b++){const qb=pistes[b].cases[i];if(vivant(qb)&&d3(qa,qb)<2)clones+=PAS;}}
   const compte={};for(const m of M)compte[m.type]=(compte[m.type]||0)+1;
   return {note:r1(total),fenetre6:fen(6),fenetre10:fen(10),fenetre20:fen(20),compacite:r2(cases?somme/cases:0),presents_moyen:r2(cases?present/cases:0),
-    duree_commune_s:r1(cases*PAS),compte:compte};
+    duree_commune_s:r1(cases*PAS),clones_s:r1(clones),compte:compte};
 }
 
 module.exports={charger,poser,chercher,noter,vols,POIDS,PAS};
