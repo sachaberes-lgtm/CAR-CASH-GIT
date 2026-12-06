@@ -1,0 +1,1079 @@
+{
+ "nom": "generations-meute",
+ "dit": "chapitre 4 : toute la population vivante de six generations du Ryzen (1, 10, 51, 100, 208, 215), main humaine, sur la graine de la meute 6000740 : la meute d une generation (24 parmi 26) et la pose longue (toutes les trajectoires) ; les vivants de 215 deja joues dans le vivier ne sont pas rejoues (meme labo, memes ids)",
+ "tmax": 80,
+ "regime": "allege",
+ "courses": [
+  {
+   "id": "g1-8538e525",
+   "nom": "generation 1 du Ryzen, 8538e52517d6 (ahat 9.0423, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/8538e52517d6.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-bbd840aa",
+   "nom": "generation 1 du Ryzen, bbd840aa45c3 (ahat 8.4115, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-3381581a",
+   "nom": "generation 1 du Ryzen, 3381581a804c (ahat 8.2171, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/3381581a804c.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-5ac8b21b",
+   "nom": "generation 1 du Ryzen, 5ac8b21b6164 (ahat 8.106, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/5ac8b21b6164.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-1410b8e2",
+   "nom": "generation 1 du Ryzen, 1410b8e2c162 (ahat 8.106, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/1410b8e2c162.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-0e6f21f7",
+   "nom": "generation 1 du Ryzen, 0e6f21f75ac5 (ahat 7.9949, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/0e6f21f75ac5.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-55404fa1",
+   "nom": "generation 1 du Ryzen, 55404fa19cc3 (ahat 7.9393, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/55404fa19cc3.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-0d1d2234",
+   "nom": "generation 1 du Ryzen, 0d1d22342117 (ahat 7.5006, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/0d1d22342117.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-772e9d0d",
+   "nom": "generation 1 du Ryzen, 772e9d0d32bd (ahat 7.4671, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/772e9d0d32bd.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-ad23d8f0",
+   "nom": "generation 1 du Ryzen, ad23d8f05428 (ahat 7.459, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/ad23d8f05428.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-3e74602d",
+   "nom": "generation 1 du Ryzen, 3e74602d2cc6 (ahat 7.3756, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/3e74602d2cc6.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-919d8a47",
+   "nom": "generation 1 du Ryzen, 919d8a478380 (ahat 7.3004, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/919d8a478380.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-8ded66d8",
+   "nom": "generation 1 du Ryzen, 8ded66d8d42f (ahat 7.2726, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/8ded66d8d42f.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-64b8863f",
+   "nom": "generation 1 du Ryzen, 64b8863f1ae7 (ahat 7.2449, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/64b8863f1ae7.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-cf6d727e",
+   "nom": "generation 1 du Ryzen, cf6d727e1623 (ahat 7.106, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/cf6d727e1623.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-37070c82",
+   "nom": "generation 1 du Ryzen, 37070c8290bb (ahat 7.0226, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/37070c8290bb.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-62ee2146",
+   "nom": "generation 1 du Ryzen, 62ee2146c2ba (ahat 6.9393, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/62ee2146c2ba.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-55838c85",
+   "nom": "generation 1 du Ryzen, 55838c85e496 (ahat 6.7506, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/55838c85e496.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-8aca154c",
+   "nom": "generation 1 du Ryzen, 8aca154c9f1d (ahat 6.584, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/8aca154c9f1d.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-374cae70",
+   "nom": "generation 1 du Ryzen, 374cae70caf0 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/374cae70caf0.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-e9a6f6ee",
+   "nom": "generation 1 du Ryzen, e9a6f6ee1301 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/e9a6f6ee1301.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-e289fcde",
+   "nom": "generation 1 du Ryzen, e289fcde9402 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/e289fcde9402.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-988cb469",
+   "nom": "generation 1 du Ryzen, 988cb46985cd (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/988cb46985cd.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-991b5702",
+   "nom": "generation 1 du Ryzen, 991b57027b5d (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/991b57027b5d.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g1-5dd04fbc",
+   "nom": "generation 1 du Ryzen, 5dd04fbc6f9f (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/5dd04fbc6f9f.js",
+   "graine": 6000740,
+   "generation": 1
+  },
+  {
+   "id": "g10-c7dadd65",
+   "nom": "generation 10 du Ryzen, c7dadd65d9c1 (ahat 8.3947, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/c7dadd65d9c1.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-68370db5",
+   "nom": "generation 10 du Ryzen, 68370db5b457 (ahat 8.228, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/68370db5b457.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-01d55e4f",
+   "nom": "generation 10 du Ryzen, 01d55e4f1239 (ahat 8.1903, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/01d55e4f1239.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-d3cdc038",
+   "nom": "generation 10 du Ryzen, d3cdc038e3d0 (ahat 8.1625, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/d3cdc038e3d0.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-a8df36fb",
+   "nom": "generation 10 du Ryzen, a8df36fb07c3 (ahat 8.1447, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/a8df36fb07c3.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-7fac983d",
+   "nom": "generation 10 du Ryzen, 7fac983d9611 (ahat 8.1447, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/7fac983d9611.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-a93c40ce",
+   "nom": "generation 10 du Ryzen, a93c40ceddd0 (ahat 7.7459, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/a93c40ceddd0.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-61e91050",
+   "nom": "generation 10 du Ryzen, 61e910500611 (ahat 7.6744, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/61e910500611.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-92baca8c",
+   "nom": "generation 10 du Ryzen, 92baca8c4e7d (ahat 7.5845, n 96)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/92baca8c4e7d.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-69171afd",
+   "nom": "generation 10 du Ryzen, 69171afda175 (ahat 7.5792, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/69171afda175.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-0321d7d5",
+   "nom": "generation 10 du Ryzen, 0321d7d5ee23 (ahat 7.571, n 48)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/0321d7d5ee23.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-61331402",
+   "nom": "generation 10 du Ryzen, 613314026a8c (ahat 7.5527, n 72)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/613314026a8c.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-167015a4",
+   "nom": "generation 10 du Ryzen, 167015a469d6 (ahat 7.5494, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/167015a469d6.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-d52d353b",
+   "nom": "generation 10 du Ryzen, d52d353bbecc (ahat 7.5309, n 108)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/d52d353bbecc.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-8cd6a762",
+   "nom": "generation 10 du Ryzen, 8cd6a762bff7 (ahat 7.4244, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/8cd6a762bff7.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-4d345de4",
+   "nom": "generation 10 du Ryzen, 4d345de45979 (ahat 7.3623, n 84)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/4d345de45979.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-a50c97b7",
+   "nom": "generation 10 du Ryzen, a50c97b7ac2b (ahat 7.3577, n 60)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/a50c97b7ac2b.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-132622f0",
+   "nom": "generation 10 du Ryzen, 132622f0f829 (ahat 6.853, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/132622f0f829.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-8ab3f129",
+   "nom": "generation 10 du Ryzen, 8ab3f129a4e6 (ahat 6.853, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/8ab3f129a4e6.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-bbd840aa",
+   "nom": "generation 10 du Ryzen, bbd840aa45c3 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/bbd840aa45c3.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-1410b8e2",
+   "nom": "generation 10 du Ryzen, 1410b8e2c162 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/1410b8e2c162.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-7cc69652",
+   "nom": "generation 10 du Ryzen, 7cc6965232c5 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/7cc6965232c5.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-330fb8cd",
+   "nom": "generation 10 du Ryzen, 330fb8cd9920 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/330fb8cd9920.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-0a989e22",
+   "nom": "generation 10 du Ryzen, 0a989e22b4cf (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/0a989e22b4cf.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g10-4c6df90c",
+   "nom": "generation 10 du Ryzen, 4c6df90c3d34 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/4c6df90c3d34.js",
+   "graine": 6000740,
+   "generation": 10
+  },
+  {
+   "id": "g51-e44e9ebc",
+   "nom": "generation 51 du Ryzen, e44e9ebc6d22 (ahat 9.0176, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/e44e9ebc6d22.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-d75ae14c",
+   "nom": "generation 51 du Ryzen, d75ae14cb202 (ahat 8.9368, n 48)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-5becf863",
+   "nom": "generation 51 du Ryzen, 5becf863be53 (ahat 8.8522, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/5becf863be53.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-d2ae5c04",
+   "nom": "generation 51 du Ryzen, d2ae5c04ccea (ahat 8.8409, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d2ae5c04ccea.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-f9bef74e",
+   "nom": "generation 51 du Ryzen, f9bef74e83ca (ahat 8.6677, n 144)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/f9bef74e83ca.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-11f82ade",
+   "nom": "generation 51 du Ryzen, 11f82ade8879 (ahat 8.6476, n 108)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/11f82ade8879.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-010ada01",
+   "nom": "generation 51 du Ryzen, 010ada01ea15 (ahat 8.6187, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/010ada01ea15.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-7da25837",
+   "nom": "generation 51 du Ryzen, 7da25837f43a (ahat 8.5885, n 132)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/7da25837f43a.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-b4c35a6f",
+   "nom": "generation 51 du Ryzen, b4c35a6f231f (ahat 8.5075, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/b4c35a6f231f.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-b75d918d",
+   "nom": "generation 51 du Ryzen, b75d918d0a13 (ahat 8.4772, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/b75d918d0a13.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-e7f5f89a",
+   "nom": "generation 51 du Ryzen, e7f5f89a627a (ahat 8.3542, n 60)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/e7f5f89a627a.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-7f6a1e06",
+   "nom": "generation 51 du Ryzen, 7f6a1e06bc42 (ahat 8.2689, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/7f6a1e06bc42.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-c2a0d952",
+   "nom": "generation 51 du Ryzen, c2a0d9523acd (ahat 8.2035, n 48)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/c2a0d9523acd.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-648176f7",
+   "nom": "generation 51 du Ryzen, 648176f7714f (ahat 8.0605, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/648176f7714f.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-46395366",
+   "nom": "generation 51 du Ryzen, 463953663864 (ahat 8.0593, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/463953663864.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-f2eca54e",
+   "nom": "generation 51 du Ryzen, f2eca54ee99c (ahat 8.0226, n 420)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/f2eca54ee99c.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-7be834da",
+   "nom": "generation 51 du Ryzen, 7be834da2afb (ahat 7.8939, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/7be834da2afb.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-64ab491f",
+   "nom": "generation 51 du Ryzen, 64ab491fcac0 (ahat 7.8301, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/64ab491fcac0.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-b2a89a03",
+   "nom": "generation 51 du Ryzen, b2a89a03b392 (ahat 7.1855, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/b2a89a03b392.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-847e32f1",
+   "nom": "generation 51 du Ryzen, 847e32f18011 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/847e32f18011.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-57d70612",
+   "nom": "generation 51 du Ryzen, 57d70612e347 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/57d70612e347.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-1a2f47bf",
+   "nom": "generation 51 du Ryzen, 1a2f47bfa904 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/1a2f47bfa904.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-82bba15b",
+   "nom": "generation 51 du Ryzen, 82bba15b4dca (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/82bba15b4dca.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-39567538",
+   "nom": "generation 51 du Ryzen, 395675383648 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/395675383648.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g51-2e69de49",
+   "nom": "generation 51 du Ryzen, 2e69de491a28 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/2e69de491a28.js",
+   "graine": 6000740,
+   "generation": 51
+  },
+  {
+   "id": "g100-a7e7afb1",
+   "nom": "generation 100 du Ryzen, a7e7afb1929b (ahat 9.4399, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/a7e7afb1929b.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-0e287ba1",
+   "nom": "generation 100 du Ryzen, 0e287ba1abc0 (ahat 9.3683, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/0e287ba1abc0.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-5615496f",
+   "nom": "generation 100 du Ryzen, 5615496fcba9 (ahat 9.3475, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/5615496fcba9.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-d0ad10a2",
+   "nom": "generation 100 du Ryzen, d0ad10a2fded (ahat 9.2641, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/d0ad10a2fded.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-7d19ef0f",
+   "nom": "generation 100 du Ryzen, 7d19ef0fa586 (ahat 9.2424, n 48)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/7d19ef0fa586.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-00dc08d9",
+   "nom": "generation 100 du Ryzen, 00dc08d9ed85 (ahat 9.199, n 72)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/00dc08d9ed85.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-44f37f0c",
+   "nom": "generation 100 du Ryzen, 44f37f0ca827 (ahat 9.1987, n 60)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/44f37f0ca827.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-b9f1a657",
+   "nom": "generation 100 du Ryzen, b9f1a657c3bc (ahat 8.8983, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/b9f1a657c3bc.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-0cb32146",
+   "nom": "generation 100 du Ryzen, 0cb32146578d (ahat 8.8566, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/0cb32146578d.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-e3ab439c",
+   "nom": "generation 100 du Ryzen, e3ab439ca154 (ahat 8.8475, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/e3ab439ca154.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-7cec82ec",
+   "nom": "generation 100 du Ryzen, 7cec82ec2ea8 (ahat 8.8197, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/7cec82ec2ea8.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-e0f6beca",
+   "nom": "generation 100 du Ryzen, e0f6beca79ca (ahat 8.7924, n 48)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/e0f6beca79ca.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-d152a6fd",
+   "nom": "generation 100 du Ryzen, d152a6fde264 (ahat 8.7733, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/d152a6fde264.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-a84c2c2d",
+   "nom": "generation 100 du Ryzen, a84c2c2d11e2 (ahat 8.7589, n 120)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/a84c2c2d11e2.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-b4c38f34",
+   "nom": "generation 100 du Ryzen, b4c38f347552 (ahat 8.6412, n 84)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/b4c38f347552.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-c259a46a",
+   "nom": "generation 100 du Ryzen, c259a46a7fd3 (ahat 8.5141, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/c259a46a7fd3.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-ea12ba0f",
+   "nom": "generation 100 du Ryzen, ea12ba0fcb8e (ahat 8.3983, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/ea12ba0fcb8e.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-c97110dc",
+   "nom": "generation 100 du Ryzen, c97110dc419b (ahat 8.0233, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/c97110dc419b.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-f2eca54e",
+   "nom": "generation 100 du Ryzen, f2eca54ee99c (ahat 7.9729, n 300)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/f2eca54ee99c.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-19e3767c",
+   "nom": "generation 100 du Ryzen, 19e3767cc346 (ahat 7.0851, n 300)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/19e3767cc346.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-4b6c9764",
+   "nom": "generation 100 du Ryzen, 4b6c976458bc (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/4b6c976458bc.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-15eb53fa",
+   "nom": "generation 100 du Ryzen, 15eb53fa4ece (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/15eb53fa4ece.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-d9b19002",
+   "nom": "generation 100 du Ryzen, d9b19002496a (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/d9b19002496a.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-2e074abd",
+   "nom": "generation 100 du Ryzen, 2e074abdd9de (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/2e074abdd9de.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-b5279814",
+   "nom": "generation 100 du Ryzen, b52798147034 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/b52798147034.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g100-a79050f3",
+   "nom": "generation 100 du Ryzen, a79050f35b4e (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/a79050f35b4e.js",
+   "graine": 6000740,
+   "generation": 100
+  },
+  {
+   "id": "g208-10b6b7b0",
+   "nom": "generation 208 du Ryzen, 10b6b7b064c4 (ahat 12.1259, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/10b6b7b064c4.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-e13c5ad4",
+   "nom": "generation 208 du Ryzen, e13c5ad40fc6 (ahat 12.097, n 120)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/e13c5ad40fc6.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-3747b9bc",
+   "nom": "generation 208 du Ryzen, 3747b9bc5e34 (ahat 11.9118, n 48)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/3747b9bc5e34.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-bd73ac56",
+   "nom": "generation 208 du Ryzen, bd73ac566521 (ahat 11.6435, n 72)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/bd73ac566521.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-fa755091",
+   "nom": "generation 208 du Ryzen, fa755091dfeb (ahat 11.6177, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/fa755091dfeb.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-16f25ca1",
+   "nom": "generation 208 du Ryzen, 16f25ca14b7f (ahat 11.6077, n 72)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/16f25ca14b7f.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-951c82fd",
+   "nom": "generation 208 du Ryzen, 951c82fd1a3d (ahat 11.5968, n 36)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/951c82fd1a3d.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-7a7e26ee",
+   "nom": "generation 208 du Ryzen, 7a7e26eec2df (ahat 11.5458, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/7a7e26eec2df.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-3347f28f",
+   "nom": "generation 208 du Ryzen, 3347f28ff9b8 (ahat 11.3342, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/3347f28ff9b8.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-84cd9bda",
+   "nom": "generation 208 du Ryzen, 84cd9bda1159 (ahat 11.3326, n 132)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/84cd9bda1159.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-24a6b578",
+   "nom": "generation 208 du Ryzen, 24a6b578f931 (ahat 11.2958, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/24a6b578f931.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-155b8184",
+   "nom": "generation 208 du Ryzen, 155b81842247 (ahat 11.2885, n 96)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/155b81842247.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-10df7b08",
+   "nom": "generation 208 du Ryzen, 10df7b086d27 (ahat 11.1649, n 168)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/10df7b086d27.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-ce3c32db",
+   "nom": "generation 208 du Ryzen, ce3c32dbbdf2 (ahat 10.9906, n 60)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/ce3c32dbbdf2.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-56cae596",
+   "nom": "generation 208 du Ryzen, 56cae5961ad8 (ahat 10.8759, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/56cae5961ad8.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-9ef39926",
+   "nom": "generation 208 du Ryzen, 9ef399268927 (ahat 10.5842, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/9ef399268927.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-9cf98653",
+   "nom": "generation 208 du Ryzen, 9cf986538331 (ahat 10.5842, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/9cf986538331.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-016771a8",
+   "nom": "generation 208 du Ryzen, 016771a80a23 (ahat 10.4176, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/016771a80a23.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-a87c5c96",
+   "nom": "generation 208 du Ryzen, a87c5c961f95 (ahat 10.025, n 408)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/a87c5c961f95.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-19e3767c",
+   "nom": "generation 208 du Ryzen, 19e3767cc346 (ahat 7.0184, n 1596)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/19e3767cc346.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-372c6a54",
+   "nom": "generation 208 du Ryzen, 372c6a54d2ba (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/372c6a54d2ba.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-c9a2e8c9",
+   "nom": "generation 208 du Ryzen, c9a2e8c91886 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/c9a2e8c91886.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-91407988",
+   "nom": "generation 208 du Ryzen, 914079885e5a (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/914079885e5a.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-75e3fc60",
+   "nom": "generation 208 du Ryzen, 75e3fc60a736 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/75e3fc60a736.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-44971c1f",
+   "nom": "generation 208 du Ryzen, 44971c1f52d4 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/44971c1f52d4.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g208-716abc01",
+   "nom": "generation 208 du Ryzen, 716abc01e1eb (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g208/716abc01e1eb.js",
+   "graine": 6000740,
+   "generation": 208
+  },
+  {
+   "id": "g215-26f6e3b2",
+   "nom": "generation 215 du Ryzen, 26f6e3b232ff (ahat 12.2301, n 60)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/26f6e3b232ff.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-7c9d26e8",
+   "nom": "generation 215 du Ryzen, 7c9d26e859a1 (ahat 11.6787, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/7c9d26e859a1.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-e8ad572c",
+   "nom": "generation 215 du Ryzen, e8ad572cb2fa (ahat 11.6637, n 48)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e8ad572cb2fa.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-b47721df",
+   "nom": "generation 215 du Ryzen, b47721dfe530 (ahat 11.6247, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/b47721dfe530.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-e13c5ad4",
+   "nom": "generation 215 du Ryzen, e13c5ad40fc6 (ahat 11.595, n 204)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/e13c5ad40fc6.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-90c6218e",
+   "nom": "generation 215 du Ryzen, 90c6218ec3a3 (ahat 11.5605, n 72)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/90c6218ec3a3.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-3b2d7c51",
+   "nom": "generation 215 du Ryzen, 3b2d7c5179e8 (ahat 11.4565, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/3b2d7c5179e8.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-fa755091",
+   "nom": "generation 215 du Ryzen, fa755091dfeb (ahat 11.2898, n 120)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/fa755091dfeb.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-048e2f9e",
+   "nom": "generation 215 du Ryzen, 048e2f9eceb4 (ahat 11.2898, n 24)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/048e2f9eceb4.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-c42ea34d",
+   "nom": "generation 215 du Ryzen, c42ea34d067d (ahat 11.2717, n 60)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/c42ea34d067d.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-155b8184",
+   "nom": "generation 215 du Ryzen, 155b81842247 (ahat 11.2275, n 180)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/155b81842247.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-1221f707",
+   "nom": "generation 215 du Ryzen, 1221f7071a7b (ahat 11.1664, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/1221f7071a7b.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-765b66b7",
+   "nom": "generation 215 du Ryzen, 765b66b72628 (ahat 11.047, n 48)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/765b66b72628.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-10df7b08",
+   "nom": "generation 215 du Ryzen, 10df7b086d27 (ahat 10.9737, n 252)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/10df7b086d27.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-de5e3210",
+   "nom": "generation 215 du Ryzen, de5e3210738e (ahat 10.7497, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/de5e3210738e.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-4be9a7b6",
+   "nom": "generation 215 du Ryzen, 4be9a7b6348e (ahat 10.583, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/4be9a7b6348e.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-a831ea25",
+   "nom": "generation 215 du Ryzen, a831ea25576c (ahat 10.0414, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/a831ea25576c.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-a87c5c96",
+   "nom": "generation 215 du Ryzen, a87c5c961f95 (ahat 9.8843, n 492)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/a87c5c961f95.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-84cbb068",
+   "nom": "generation 215 du Ryzen, 84cbb068b034 (ahat 9.708, n 12)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/84cbb068b034.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-19e3767c",
+   "nom": "generation 215 du Ryzen, 19e3767cc346 (ahat 6.9874, n 1680)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/19e3767cc346.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-d3e170b2",
+   "nom": "generation 215 du Ryzen, d3e170b240ba (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/d3e170b240ba.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-d5d9feea",
+   "nom": "generation 215 du Ryzen, d5d9feea219c (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/d5d9feea219c.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-86d860a6",
+   "nom": "generation 215 du Ryzen, 86d860a6cd02 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/86d860a6cd02.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-0f8825ca",
+   "nom": "generation 215 du Ryzen, 0f8825cae8b8 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/0f8825cae8b8.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-7745f288",
+   "nom": "generation 215 du Ryzen, 7745f288fbce (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/7745f288fbce.js",
+   "graine": 6000740,
+   "generation": 215
+  },
+  {
+   "id": "g215-31763006",
+   "nom": "generation 215 du Ryzen, 31763006e781 (ahat null, n 0)",
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/31763006e781.js",
+   "graine": 6000740,
+   "generation": 215
+  }
+ ]
+}
