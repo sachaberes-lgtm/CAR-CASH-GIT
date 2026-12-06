@@ -58,6 +58,17 @@ l'échelle de `ch3`, le studio `claude/video-studio-fadcd6`, les réglages `clau
   - le logo se pose de gauche à droite ;
   - les comètes vers le logo ont une traîne et partent d'une tête visible ;
   - signature à 42 px sur un halo fondu ; voile retiré ; halo du logo resserré en ellipse.
+- **Verdict essai v2 (accordé) : la lueur d'horizon.** Le roulis de 15° faisait entrer la lueur d'horizon du jeu, une diagonale nette derrière
+  « CAR ». La caméra v3 n'a plus de roulis. Elle monte à 850 m, glisse de 700 m sur le côté, avec un champ resserré à 48° et une visée à 750 m.
+  Vérifié sur la caméra exacte du studio (`--camera-seule`) :
+  - le haut de l'image reste à −6° sous l'horizon au plus (la v2 montait à +15,6°) ;
+  - aucun point des 30 trajectoires dans le logo de l'image 204 à la fin ;
+  - avant la signature (392), le faisceau passe sous le logo, là où elle s'écrira, puis il en sort.
+  Pas besoin du dégradé de repli.
+- **Le carton de fin** : `?collectif=<nom>` sur la page (`CH7.logo.signature`). Sans nom : `[NOM DU COLLECTIF]` (aucun nom inventé). La
+  largeur est mesurée à 42 px ; au-delà de 1 760 px, le film est refusé.
+- **Monter l'essai d'un coup** : `outils/monter-essai.sh <dossier du tournage> <version>`. Il fait le recompte, la composition, `verifier.cjs`,
+  la planche et les images à 0,2 s et 9 s dans `validation/`.
 - **La pose longue de l'essai reste celle de la page de composition**, pas encore la `poseLongue` du studio (écrite le 6/12, jamais tournée
   au moment de l'essai : on ne risque pas la place de tournage dessus). À essayer pour le chapitre entier : traînées dans le rendu 3D, max seul (29 courses).
 - Nuit du 6/12 (Sacha dort) : signature comme le script, dernière image noire ; pas de plongée de drone ni d'orbite dans une vrille (ch. 1).
@@ -109,3 +120,4 @@ l'échelle de `ch3`, le studio `claude/video-studio-fadcd6`, les réglages `clau
 | 6/12 ~6 h | Premier tournage de l'essai de la fin en échec (traversées) ; meute ramenée à 6 (m6, m8 retirées) ; studio repris de `claude/video-studio-fadcd6` ; casting/max arrivé : pose longue recomptée à 55 courses de 40 pilotes ; retournage en priorité 1. |
 | 6/12 ~6 h 40 | Essai de la fin retourné sans traversée (contrôle : aucune paire), composé (55 traînées, lumière qui monte, logo, signature 40 px), `verifier.cjs` ok:true ; tracé coupé aux sauts de plus de 25 m (traits droits parasites), voile doux sous le logo ; soumis : `validation/ch7-essai-10s-v1.md`. |
 | 6/12 ~7 h 15 | Verdict essai v1 (structure accordée) : comètes, max seul, recadrage simulé hors ligne puis tourné (v2, la boucle touchait la signature après 8,5 s → v3), signature 42 px, halo fondu ; retournage v3 en priorité 1. |
+| 6/12 ~10 h 30 | Verdict essai v2 accordé (une correction : la lueur d'horizon) : caméra v3 sans roulis, vérifiée sur la caméra exacte ; carton de fin avec l'emplacement du nom ; script de montage ; studio repris deux fois (garde du jeu `&lier=0`, garde des rejeux) ; ticket reposé à son rang d'origine (`--horodatage`). |
