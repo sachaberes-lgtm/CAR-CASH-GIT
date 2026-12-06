@@ -1,0 +1,64 @@
+{
+ "nom": "ch2-B08",
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "trainee": {
+  "on": false
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "effetsJeu": true,
+ "duree": 0.5,
+ "voitures": [
+  {
+   "rejeu": "elite-g6001184"
+  }
+ ],
+ "hote": "elite-g6001184",
+ "temps": [
+  {
+   "a": 0,
+   "course": 314.97
+  },
+  {
+   "a": 0.5,
+   "course": 315.47
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 0.5,
+   "cible": "elite-g6001184",
+   "camera": "poursuite",
+   "recul": 6,
+   "hauteur": 3.2,
+   "cote": 2.5,
+   "vise": 10,
+   "fov": [
+    75.7,
+    77.5
+   ]
+  }
+ ],
+ "note": "ch2 B08 (images 1312-1341) : palier 23 -> 24 a l'image 1327 (piece de seuil a 315.22 s de course)"
+}

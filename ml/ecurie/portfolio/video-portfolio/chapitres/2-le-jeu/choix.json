@@ -1,0 +1,51 @@
+{
+ "_lisez": "Les choix du chapitre 2 : quelle course (rejeu, dans $VIDEO_LABO/ch2/labo/rejeux) et quel instant de course pour chaque plan. outils/plans.js en fait les plans du studio (plans/*.json). moment = temps de course (s) du moment du plan ; momentDansLePlan = ou il tombe dans le plan (s du film, sinon le milieu). Les heures viennent de outils/lire.js (lecture-<rejeu>.json dans le labo).",
+ "A": {
+  "A1": {
+   "rejeu": "elite-g6001184",
+   "moment": 515.5,
+   "momentDansLePlan": 1.9,
+   "pourquoi": "MER DE NUAGES matin (route 11) : decollage de 2,4 s, 50 m de haut, figure payee, au palier 30, dans les nuages ; le titre se pose sur la premiere seconde"
+  },
+  "A2": {
+   "rejeu": "elite-g6001184",
+   "moment": 92.2,
+   "momentDansLePlan": 0.9,
+   "pourquoi": "CRYPTO CITY orage (route 1) : salto, 110 m de haut, raccourci de 1 144 m, figure payee"
+  },
+  "A3": {
+   "rejeu": "elite-g6001184",
+   "moment": 346.7,
+   "momentDansLePlan": 1.0,
+   "pourquoi": "PICS DE JADE pluie (route 6) : decollage de 2,2 s vu de profil, figure payee, palier 29"
+  },
+  "A4": {
+   "rejeu": "elite-g6001184",
+   "moment": 48.2,
+   "momentDansLePlan": 1.3,
+   "pourquoi": "LES PROFONDEURS soir (route 0) : la rafale de pieces la plus dense de la grotte du soir, la voiture frole la camera fixe au ras (pas le meme instant que l'extrait B05)"
+  },
+  "A5": {
+   "rejeu": "elite-g6001184",
+   "moment": 284.0,
+   "momentDansLePlan": 0.7,
+   "pourquoi": "CANYON DES GEANTS soir (route 5) : saut de 2,4 s a 176 m de haut, figure payee ; la grue monte avec lui"
+  },
+  "A6": {
+   "rejeu": "elite-g6001221",
+   "moment": 100.6,
+   "momentDansLePlan": 0.9,
+   "pourquoi": "EN ORBITE midi (autre course : la section C est deja en orbite le soir) : raccourci de 136 m, 192 m au-dessus de la planete"
+  }
+ },
+ "B": {
+  "rejeu": "elite-g6001184",
+  "pourquoi": "palier 1 -> 30 sans seconde chance avant le palier 30 (seconde chance a 418 s, palier 30 a 361,8 s) ; secours si celui de ch1 n'arrive pas"
+ },
+ "C": {
+  "rejeu": "elite-g6001184",
+  "decol": 182.6,
+  "pose": 185.3,
+  "pourquoi": "EN ORBITE soir : salto a 212 m de haut au-dessus de la planete, raccourci de 225 m, figure payee (le plus haut saut a figure de la course)"
+ }
+}

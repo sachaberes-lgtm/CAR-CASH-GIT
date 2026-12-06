@@ -1,0 +1,63 @@
+{
+ "nom": "ch2-B13",
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "trainee": {
+  "on": false
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "effetsJeu": true,
+ "duree": 0.5,
+ "voitures": [
+  {
+   "rejeu": "elite-g6001184"
+  }
+ ],
+ "hote": "elite-g6001184",
+ "temps": [
+  {
+   "a": 0,
+   "course": 361.5
+  },
+  {
+   "a": 0.5,
+   "course": 362
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 0.5,
+   "cible": "elite-g6001184",
+   "camera": "poursuite",
+   "recul": 8,
+   "hauteur": 1.6,
+   "vise": 8,
+   "fov": [
+    83.2,
+    85.1
+   ]
+  }
+ ],
+ "note": "ch2 B13 (images 1434-1463) : palier 29 -> 30 a l'image 1449 (piece de seuil a 361.75 s de course)"
+}

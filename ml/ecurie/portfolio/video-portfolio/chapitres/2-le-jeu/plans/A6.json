@@ -1,0 +1,70 @@
+{
+ "nom": "ch2-A6",
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "trainee": {
+  "on": false
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "effetsJeu": true,
+ "duree": 2.5333,
+ "voitures": [
+  {
+   "rejeu": "elite-g6001221"
+  }
+ ],
+ "hote": "elite-g6001221",
+ "temps": [
+  {
+   "a": 0,
+   "course": 99.7
+  },
+  {
+   "a": 2.5333,
+   "course": 102.2333
+  }
+ ],
+ "plans": [
+  {
+   "cible": "elite-g6001221",
+   "de": 0,
+   "a": 2.5333,
+   "camera": "travelling",
+   "cote": [
+    30,
+    24
+   ],
+   "hauteur": [
+    22,
+    14
+   ],
+   "avance": [
+    -20,
+    10
+   ],
+   "vise": 4,
+   "fov": 55
+  }
+ ],
+ "note": "ch2 A6 (images 824-975) : EN ORBITE midi (autre course : la section C est deja en orbite le soir) : raccourci de 136 m, 192 m au-dessus de la planete"
+}

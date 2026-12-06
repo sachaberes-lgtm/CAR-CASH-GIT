@@ -33,9 +33,12 @@ const verifier=(nom,rj,t0,t1)=>{const L=lect(rj);if(!L)return null;const f=L.fin
 /* ---------- SECTION C ---------- */
 if(choix.C){
   const c=choix.C,I0=1464,IF=2099,dur=(IF-I0+1)/IPS;
-  let aDec=s(1556-I0);const aPose=s(1953-I0),D=c.pose-c.decol,PLANCHER=0.3,r1=1.067,r2=1.65; /* rampes de descente et de remontee (s du film) */
-  /* debit moyen : rampe 1 -> p, palier p, rampe p -> 1 ; on cherche p pour que l'integrale = D */
-  let p,plateau=aPose-aDec-r1-r2;p=(D-(r1+r2)/2)/((r1+r2)/2+plateau);
+  let aDec=s(1556-I0);const aPose=s(1953-I0),D=c.pose-c.decol,PLANCHER=0.3;
+  /* debit : rampe 1 -> p (r1 s du film), palier p, rampe p -> 1 (r2) ; on cherche p pour que l'integrale = D. Rampes longues d'abord
+     (1,07 et 1,65 s) ; si p tombe sous le plancher, on les raccourcit (jusqu'a 0,5 et 0,8 s : la descente tient alors entre le decollage et
+     la coupe de C2) avant de retarder le decollage */
+  let p,r1,r2,plateau;
+  for(const k of [1,0.8,0.6,0.469]){r1=+(1.067*k).toFixed(3);r2=+(1.65*k).toFixed(3);r2=Math.max(r2,0.8);plateau=aPose-aDec-r1-r2;p=(D-(r1+r2)/2)/((r1+r2)/2+plateau);if(p>=PLANCHER)break;}
   if(p<PLANCHER){p=PLANCHER;const vol=(D-(r1+r2)/2*(1+p))/p+r1+r2;aDec=+(aPose-vol).toFixed(4);plateau=vol-r1-r2;}
   if(p>1){p=1;aDec=+(aPose-D).toFixed(4);} /* vol plus long que la fenetre : pas de ralenti, decollage avance (jamais d'accelere) */
   const debit=a=>a<aDec?1:a<aDec+r1?1+(p-1)*(a-aDec)/r1:a<aPose-r2?p:a<aPose?p+(1-p)*(a-(aPose-r2))/r2:1;
@@ -54,8 +57,24 @@ if(choix.C){
       {de:C4,a:+dur.toFixed(4),camera:'fixe',cible:cible,pris:0.02,decalage:[7,0.9,9],fov:40}],
     secousses:[{a:C4,duree:0.1,amplitude:0.15,roulis:1.5}],
     note:'ch2 section C (images 1464-2099 du chapitre) : '+(c.pourquoi||'')+' ; decollage course '+c.decol+' s -> film '+aDec+' s (image '+(I0+Math.round(aDec*IPS))+'), pose '+c.pose+' s -> film '+aPose+' s (image 1953), ralenti plancher '+p.toFixed(2)+'x'};
-  res.push({plan:'C',fichier:ecrire('C',plan),courseOk:verifier('C',cible,pts[0].course,pts[pts.length-1].course),course:[pts[0].course,pts[pts.length-1].course],decollageImage:I0+Math.round(aDec*IPS),ralenti:+p.toFixed(3),ecartPose_s:ecartPose,C1_s:C1a});
+  res.push({plan:'C',fichier:ecrire('C',plan),courseOk:verifier('C',cible,pts[0].course,pts[pts.length-1].course),course:[pts[0].course,pts[pts.length-1].course],decollageImage:I0+Math.round(aDec*IPS),ralenti:+p.toFixed(3),rampes:[r1,r2],ecartPose_s:ecartPose,C1_s:C1a});
 }
+
+/* ---------- SECTION B : PALIER 01 -> 30, 13 extraits d'une seule course (DECOUPAGE.md, section B) ----------
+   Chaque extrait est un film a part (le temps de course saute entre deux extraits : le studio ne le fait pas dans un film). Le +1 du compteur
+   tombe sur l'image de seuil de l'extrait (incFrame) : le temps de course de cette image = l'heure ou la piece de seuil est prise (lire.js).
+   Le champ de vision s'ouvre de 55 a 85 degres sur l'ensemble de la section. Les cameras tournent sur trois angles de poursuite. */
+const BB=[[976,1036,1,2,1007],[1037,1097,4,5,1068],[1098,1158,8,9,1129],[1159,1219,12,13,1190],[1220,1250,15,16,1236],[1251,1280,18,19,1266],
+  [1281,1311,21,22,1297],[1312,1341,23,24,1327],[1342,1372,25,26,1358],[1373,1402,26,27,1388],[1403,1418,27,28,1411],[1419,1433,28,29,1426],[1434,1463,29,30,1449]];
+if(choix.B){const rj=choix.B.rejeu,Lb=lect(rj);if(!Lb)console.error('ATTENTION B : pas de lecture de '+rj);
+  else{const tP=q=>{const x=Lb.paliers.find(z=>z.p===q);return x?x.t:null;};
+    const ANG=[{camera:'poursuite',recul:8,hauteur:1.6,vise:8},{camera:'poursuite',recul:6,hauteur:3.2,cote:2.5,vise:10},{camera:'poursuite',recul:10,hauteur:0.9,cote:-1.5,vise:6}];
+    BB.forEach(([a,b,p0,p1,inc],k)=>{const t1=tP(p1);if(t1==null){console.error('ATTENTION B : palier '+p1+' jamais atteint');return;}
+      const dur=+((b-a+1)/IPS).toFixed(4),t0=+(t1-(inc-a)/IPS).toFixed(3),f0=55+30*(a-976)/(1463-976),f1=55+30*(b+1-976)/(1463-976);
+      const nom='B'+String(k+1).padStart(2,'0');
+      res.push({plan:nom,courseOk:verifier(nom,rj,t0,t0+dur),course:[t0,+(t0+dur).toFixed(3)],palier:p0+'->'+p1,fichier:ecrire(nom,{duree:dur,voitures:[{rejeu:rj}],hote:rj,
+        temps:[{a:0,course:t0},{a:dur,course:+(t0+dur).toFixed(4)}],plans:[Object.assign({de:0,a:dur,cible:rj},ANG[k%3],{fov:[+f0.toFixed(1),+f1.toFixed(1)]})],
+        note:'ch2 '+nom+' (images '+a+'-'+b+') : palier '+p0+' -> '+p1+' a l\'image '+inc+' (piece de seuil a '+t1+' s de course)'})});});}}
 
 /* ---------- SECTION A : un film par map ---------- */
 const A=[['A1',0,213],['A2',214,365],['A3',366,518],['A4',519,670],['A5',671,823],['A6',824,975]];

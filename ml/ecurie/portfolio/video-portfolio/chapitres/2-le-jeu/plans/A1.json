@@ -1,0 +1,69 @@
+{
+ "nom": "ch2-A1",
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "trainee": {
+  "on": false
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "effetsJeu": true,
+ "duree": 3.5667,
+ "voitures": [
+  {
+   "rejeu": "elite-g6001184"
+  }
+ ],
+ "hote": "elite-g6001184",
+ "temps": [
+  {
+   "a": 0,
+   "course": 513.6
+  },
+  {
+   "a": 3.5667,
+   "course": 517.1667
+  }
+ ],
+ "plans": [
+  {
+   "cible": "elite-g6001184",
+   "de": 0,
+   "a": 3.5667,
+   "camera": "poursuite",
+   "recul": [
+    5,
+    9
+   ],
+   "hauteur": [
+    1.4,
+    2.2
+   ],
+   "vise": 8,
+   "fov": [
+    70,
+    60
+   ]
+  }
+ ],
+ "note": "ch2 A1 (images 0-213) : MER DE NUAGES matin (route 11) : decollage de 2,4 s, 50 m de haut, figure payee, au palier 30, dans les nuages ; le titre se pose sur la premiere seconde"
+}

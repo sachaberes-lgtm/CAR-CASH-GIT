@@ -1,0 +1,79 @@
+{
+ "nom": "ch2-A2",
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "trainee": {
+  "on": false
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "effetsJeu": true,
+ "duree": 2.5333,
+ "voitures": [
+  {
+   "rejeu": "elite-g6001184"
+  }
+ ],
+ "hote": "elite-g6001184",
+ "temps": [
+  {
+   "a": 0,
+   "course": 91.3
+  },
+  {
+   "a": 2.5333,
+   "course": 93.8333
+  }
+ ],
+ "plans": [
+  {
+   "cible": "elite-g6001184",
+   "de": 0,
+   "a": 2.5333,
+   "camera": "poursuite",
+   "recul": 9,
+   "hauteur": [
+    3.5,
+    0.8
+   ],
+   "vise": 10,
+   "cote": {
+    "cles": [
+     [
+      0,
+      0
+     ],
+     [
+      0.75,
+      0
+     ],
+     [
+      1,
+      1.5
+     ]
+    ]
+   },
+   "fov": 62
+  }
+ ],
+ "note": "ch2 A2 (images 214-365) : CRYPTO CITY orage (route 1) : salto, 110 m de haut, raccourci de 1 144 m, figure payee"
+}

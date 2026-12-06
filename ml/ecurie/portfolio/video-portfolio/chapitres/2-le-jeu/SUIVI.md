@@ -10,11 +10,19 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
 | découpage (`DECOUPAGE.md`) | version 3 : **accordé par la chef** (verdict `validation/ch2-decoupage-animatique-v1-VERDICT.md`, 7 conditions tenues dans le texte) ; A1 sans plongée et C2 en travelling (redites avec le ch1) |
 | animatique | faite : `animatique/animatique.html` (source) ; servie avec ses vignettes et la boucle depuis `$VIDEO_LABO/ch2/animatique/` ; publiée pour Sacha (page privée « Animatique chapitre 2 ») |
 | demandes aux autres | envoyées : `$VIDEO_LABO/demandes/ch2-pour-casting.md`, `ch2-pour-studio.md`, `ch2-pour-charte-son.md` |
-| courses | ch2 joue ses courses à une voiture : `outils/course.js` (régime max) et `outils/lire.js` ; six courses du pilote d'élite à main de robot en cours (sections A et C) ; section B : le secours de l'expert fait par ch1 |
-| attend | `CASTING-expert-secours-PRET`, `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE`, la carte des temps de neon-drive, les fenêtres du casting |
-| tournage, essai de 10 s, chapitre, planche contact | pas commencé |
+| courses | ch2 joue ses courses à une voiture : `outils/course.js` (régime max) et `outils/lire.js`. Pilote d'élite (`ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js`) à main de robot 3,2, régime max. Retenues : **graine 6001184** (palier 30 à 361,8 s, 12 maps, 24 figures payées, 8 raccourcis, seconde chance seulement à 418 s, fin dans le vide à 527,1 s) et **graine 6001221** (palier 25, 5 maps). Les autres graines prévues (6001295, 6000777, 6000259) n'ont pas été jouées : la 6001184 suffit, et le Mac était saturé |
+| plans du studio | `choix.json` (quelle course, quel instant, pourquoi) → `outils/plans.js` → `plans/*.json` (A1–A6, B01–B13, C), déposés dans `$VIDEO_LABO/demandes/ch2-plans-pour-studio/`. Contrôles : la course vit tout le plan, aucune seconde chance dans un plan |
+| attend | `CHARTE-PRETE` (le texte), la carte des temps de neon-drive ; `CASTING-expert-secours-PRET` n'est plus bloquant (la section B a son secours dans la 6001184). `STUDIO-PRET` et `REGLAGES-PRETS` fusionnés (3faafb556, 58eb578e0) |
+| tournage | essai A1→A3 en cours (`$VIDEO_LABO/ch2/films/essai-v1/`) |
+| chapitre, planche contact | pas commencé |
 
 ## Les décisions prises ici (à confirmer par Sacha à l'animatique)
+
+- **Les courses (condition 7 de la chef)** : graine 6001184 pour A1–A5, B et C ; graine 6001221 pour A6 (l'orbite au midi, pour ne pas montrer
+  la même orbite du soir qu'en section C). Pilote d'élite à main de robot 3,2, régime max, jeu cashcar-v1627.
+- **Pas de traînée du studio** (`trainee.on: false`) : le jeu pur, une seule voiture, ses effets du jeu gardés (`effetsJeu`).
+- **A1 en poursuite horizontale**, comme le découpage v3 (verdict des redites) : la relance de la chef parlait d'une « plongée de drone » ; j'ai
+  gardé la poursuite, la plongée étant au ch1.
 
 - **Le jeu pur** (consigne de Sacha relayée le 6/12) : tout le chapitre est filmé dans le vrai jeu ; rien d'ajouté au montage que le texte
   (titre, noms de map, PALIER, FIGURES · RACCOURCIS). Découpage passé en version 2 ; l'animatique a perdu ses dessins (lignes de vitesse,
@@ -35,9 +43,10 @@ Session `ch2`. Branche locale `claude/video-ch2-le-jeu-809400` (partie de `video
 | noms des maps | `code/maps/niveaux.js` l. 73, 75, 76, 92, 95, 98 (`SF_CARTES[…].nm`) et `routes[].nm` de chaque trajectoire : MER DE NUAGES, CRYPTO CITY, PICS DE JADE, LES PROFONDEURS, CANYON DES GÉANTS, EN ORBITE |
 | tempo de neon-drive | `VERSION PRINCIPALE/assets/audio/music/boucles/boucles-donnees.js` : 118 BPM, 32,542 s ; phase mesurée (afconvert, flux d'énergie) : 0,00–0,01 s |
 | palette provisoire | CSS du jeu (`code/css/`) : or `#ffd75e`, violet `#b07bff`, cyan `#5ee6ff`, rose `#ff3ec8` |
-| paliers à l'écran | **pas encore** : viendront de la course du casting (instants de passage des seuils de `ml/bot/mesures.js`) ; ceux de l'animatique sont des repères |
+| paliers à l'écran | course 6001184 : la pièce de seuil de chaque palier (`SEUILS` de `ml/bot/mesures.js`, somme des événements `piece` de la trajectoire), lue par `outils/lire.js` ; chaque extrait B pose le +1 sur l'heure de cette pièce |
+| le saut de la section C | course 6001184, EN ORBITE soir : décollage 182,6 s, pose 185,3 s, salto, 212 m de haut, raccourci de 225 m (règle `RACC` de `ml/bot/mesures.js`), figure payée. Ralenti plancher 0,325× (rampes 0,64 s et 0,99 s), décollage à l'image 1 556, pose à l'image 1 953 |
 | vignettes de l'animatique | captures d'archive du jeu (octobre 2026), hors du dépôt ; ce ne sont pas des plans du film |
 
 ## Réglages utilisés
 
-Aucun encore (en attente de `REGLAGES-PRETS`). Jeu de tournage : cashcar-v1627, sha e7e1eed4718f (`$VIDEO_LABO/casting/CONSTATS.md`).
+Réglages communs fusionnés (`reglages/`, libx264 CRF 14) : les films du studio de l'essai sont encore assemblés à part ; le chapitre passera par l'encodeur commun. Jeu de tournage : cashcar-v1627, sha e7e1eed4718f (`$VIDEO_LABO/casting/CONSTATS.md`).
