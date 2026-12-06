@@ -10,9 +10,7 @@
     {"rejeu": "m3-g6000740", "nom": "champion du Ryzen", "teinte": {"couleur": "#ffd23f", "force": 0.35}},
     {"rejeu": "m4-g6000740", "nom": "main lente", "teinte": {"couleur": "#9d4dff", "force": 0.35}},
     {"rejeu": "m5-g6000740", "nom": "sans suivi", "teinte": {"couleur": "#3dff9e", "force": 0.35}},
-    {"rejeu": "m6-g6000740", "nom": "nitro tenue", "teinte": {"couleur": "#ff6a2b", "force": 0.35}},
-    {"rejeu": "m7-g6000740", "nom": "reaction 0", "teinte": {"couleur": "#4d8bff", "force": 0.35}},
-    {"rejeu": "m8-g6000740", "nom": "reaction 50", "teinte": {"couleur": "#ff4d6d", "force": 0.35}}
+    {"rejeu": "m7-g6000740", "nom": "reaction 0", "teinte": {"couleur": "#4d8bff", "force": 0.35}}
   ],
   "hote": "m1-g6000740",
   "temps": [
