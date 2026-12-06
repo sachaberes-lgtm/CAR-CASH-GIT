@@ -240,7 +240,10 @@ function tableau(f) {
     if (m.video) { const t = Date.now(); morceauVideo(m, k); silence(nomMorceau(m, k) + '.wav', m.n); fs.writeFileSync(nomMorceau(m, k) + '.cle', cleDe(m)); dire('  ' + path.basename(nomMorceau(m, k)) + '.mp4 : ' + m.n + ' images (' + Math.round((Date.now() - t) / 1000) + ' s)'); }
     else (parPage[m.html] = parPage[m.html] || []).push({ m, k });
   });
-  for (const cle of Object.keys(parPage)) await rendrePage(cle, parPage[cle]);
+  /* entre deux pages : la place est rendue, puis 30 s sans la reprendre (consigne de la chef, 6/12 : « si quelqu'un attend une place,
+     laisse-la-lui » ; verrou-banc.sh réessaie toutes les 15 s, les autres bancs toutes les secondes) */
+  let premiere = true;
+  for (const cle of Object.keys(parPage)) { if (!premiere) { dire('  pause de 30 s : la place reste aux autres'); await new Promise(r => setTimeout(r, 30000)); } premiere = false; await rendrePage(cle, parPage[cle]); }
   if (ESSAI) { const { verifier } = require(path.join(VP, 'reglages', 'verifier.cjs'));
     MORCEAUX.forEach((m, k) => { const b = verifier(nomMorceau(m, k) + '.mp4'); dire((b.ok ? 'conforme ' : 'REFUSÉ   ') + path.basename(nomMorceau(m, k)) + ' ' + b.images + ' images ' + b.erreurs.join(' ; '));
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-sseof', '-0.05', '-i', nomMorceau(m, k) + '.mp4', '-frames:v', '1', nomMorceau(m, k) + '.png']); });
