@@ -20,6 +20,7 @@ Session `ch5`, branche `claude/video-ch5-galeres-03101b` (partie de `video-portf
 | FIGURES : 0 | oui | commit `5799d5bb1` : « cerveau champion rejoue sur 24 bots — aura totale 0 » |
 | (en réserve) 92 % des fins de course : explosé en l'air | oui | `ml/train/results/runs/multi-2026-10-20T13-23-01-740Z.json`, `deaths` : airtime 32 594 sur 35 516 fins (idle 1 156, arrivée 1 256, vide 510) ; « airtime » = plus de 6 s en l'air (`AIR_MAX`, `ml/train/train.html`) |
 | OCT. 2026 (petit, sur la meute) | oui | date du run de 300 générations |
+| la jauge d'air de 6 s, les disparitions à 37,12 → 38,28 s | oui | `AIR_MAX=6` (`train.html` de 5799d5bb1) ; `galere1/meute.cjs trace 44` (graine 44, manche au sol) |
 | SANS FREIN 4/16 · AVEC FREIN 12/16 | oui | `node ml/ecurie/etude/frein-avant-la-mine/essai.js compter` (machine 4 sur 16, frein-60 12 sur 16) ; détail graine par graine dans `animatique/dessins.js` (`MINES`) |
 | vitesse à l'entrée du S : ~536 m/s sans frein, ~400 avec | oui (ordre de grandeur) | `ml/ecurie/etude/frein-avant-la-mine/LISEZ-MOI.md` ; le compteur vivant lira la course filmée |
 | PALIER 30 | oui | l'épreuve impose le palier 30 à l'entrée de la grotte (`sorties/grotte/*/*.json`, `palierImpose`) |
@@ -59,12 +60,24 @@ Session `ch5`, branche `claude/video-ch5-galeres-03101b` (partie de `video-portf
   le S d'une grotte (6000925 route 8, 6000037 route 9) et joue `frein-60` sur les mêmes graines ; à défaut, l'épreuve 7 000 645 avec ses `ecritures`.
 - Décision de Sacha du 6/12 (« de l'art et de la beauté ») : les crashs seront filmés comme au cinéma (ralenti d'un temps avant l'impact, silence).
 
-## La galère 1 se tourne hors du vrai jeu
+## La galère 1 se tourne hors du vrai jeu (train.html de 5799d5bb1)
 
-Les bots de l'époque vivent dans `ml/train/train.html` (la copie du jeu de juillet, avec son mode entraînement : `?train=1`, 24 voitures). Vu le 6/12 dans le volet du navigateur :
-la meute de 24 roule dans un ciel rose avec la planète, l'image tient. Le champion du run de 300 générations est `git show 5799d5bb1:ml/train/results/champion.json`
-(le `results/champion.json` actuel est celui du 20/10 au soir, `7029ca1ed`, graine 1101, 150 générations). À faire : un petit tournage image par image de `train.html` (pas de
-studio pour lui), exactitude contrôlée contre `ml/train/sim-train.js` / `check-course.js` sans écran.
+- **Pourquoi pas le jeu d'aujourd'hui** (verdict v1, point 1) : le cerveau d'octobre est le petit réseau de `ml/train` (15 entrées calculées par
+  la copie du jeu, 4 sorties) ; le studio ne rejoue que des pilotes de `ml/bot` (interdit d'y toucher), et la physique a changé juste après
+  (`71bac35b6`, une heure plus tard : gravité ×1,45, route ×2). Branché ailleurs, il ne conduirait plus pareil : ce ne serait plus « la meute d'octobre ».
+- **Le monde** : `git archive 5799d5bb1 ml/train` dans `$VIDEO_LABO/ch5/train-5799/` (+ `../sim/node_modules/three` = le `three.min.js` du
+  dossier, pour la référence sans écran), et `train-banc.html` = `train.html` + une seule ligne (`window.__ev`, pour poser la caméra).
+- **La course** : le champion (`results/champion.json` de ce commit, gén. 290, record 10 723) dans les 24 voitures, graine 44, manche au sol
+  (la 2e de la génération : la 1re part en vol). Même mise en place des deux côtés (`galere1/commun.js`).
+- **Ce qui s'y passe vraiment** (`node galere1/meute.cjs … trace 44 40`) : entre 31,10 et 32,27 s, 10 voitures glissent hors du bord gauche
+  (écart −14 m) et tombent sous la route ; chacune meurt « airtime » exactement 6 s plus tard (37,12 → 38,28 s). Les 14 autres meurent de même
+  plus loin. Graines 22 et 33 : aucune mort de toute la course ; 11 : tout le monde à 80 s ; 55 : 38,6 s ; 66 : 63 s.
+- **Pas d'explosion** : dans `train.html`, un bot mort est simplement effacé (`TRAIN.kill` : `mesh.visible=false`). Le film le montre tel quel ;
+  une petite bouffée pixel, en surimpression, marque l'instant. Le « FIGURES : 0 » vient après la dernière disparition.
+- **Le tournage** : `galere1/tournage.cjs` (Chrome sans fenêtre, muet, CDP ; requestAnimationFrame capturé : une image du film = un pas de
+  1/60 s de `TRAIN.tick`), caméras `galere1/camera.js`, lancé par `galere1/tourner.sh` sous `verrou-banc.sh` et `verrou-tournage`.
+  **Exactitude** : l'état des 24 voitures est comparé à chaque image à la trace sans écran ; au premier écart, on s'arrête (`controle.json`).
+- La galère 1 est une seule course en temps réel (course 29,46 → 39,30 s), coupée entre quatre caméras : rien n'est ralenti ni figé.
 
 ## Réglages utilisés
 
@@ -81,5 +94,6 @@ fond #0a0818 ; marge du texte 96 px, positions sur une grille de 8 px.
 | quand | quoi |
 |---|---|
 | 6/12 | Chiffres vérifiés, découpage, données du fantôme, demandes, animatique. |
+| 6/12 nuit | Verdict v1 ACCORDÉ avec conditions : galère 1 ramenée à 21 temps (la chute, pas la poursuite), suite avancée de 9 temps, cent morts sur 14 s (6 en plein écran), plus de flash ; outils du tournage de train.html ; fantôme : 8 s si le studio pose une voiture fantôme, sinon 4 s. |
 | 6/12 nuit | Trois points tranchés prudemment, grille des cent morts au rythme des crashs (√n, écran plein), soumission v1 à la session chef. |
 | 6/12 | « Le jeu d'abord » : découpage refait (17 plans), fantôme transposé sur 6000740 (alignement dans le temps, données vérifiées), animatique sur vraies captures, cent morts : 4 en plein écran puis 4 × 4 et 10 × 10 ; réponses du casting et du studio intégrées. |
