@@ -1,7 +1,7 @@
 {
  "nom": "ch1-m2",
  "note": "Chapitre 1, plans M2 (714-796) et M2b (797-878), un seul film : la meute de niveaux (6001147, max), course 19,0 -> 21,75 s en temps réel. Les deux seuls vrais dépassements de la route 0 hors des fenêtres prises (moments.js) : main-lente sur meneur-g51 à 20,2 s, machine sur meneur-g51 à 21,6 s. La fenêtre 6,8-8,6 s de 6001147 est à ch1 (M1) : chef, 6/12.",
- "duree": 3.416667,
+ "duree": 2.05,
  "ips": 60,
  "sortie": {
   "largeur": 1920,
@@ -83,55 +83,41 @@
  "temps": [
   {
    "a": 0,
-   "course": 18.333333
+   "course": 18.05
   },
   {
    "a": 0.666667,
-   "course": 19.0
+   "course": 18.716667
   },
   {
-   "a": 3.416667,
-   "course": 21.75
+   "a": 2.05,
+   "course": 20.1
   }
  ],
  "plans": [
   {
    "camera": "poursuite",
    "cible": "meneur-g51-g6001147",
-   "recul": -16,
-   "hauteur": 2.5,
-   "vise": -25,
+   "recul": -12,
+   "hauteur": 8,
+   "vise": -20,
    "fov": 60,
    "de": 0,
    "a": 0.658333,
    "note": "elan (saute au montage)",
-   "cote": 3.5
+   "cote": 15
   },
   {
    "camera": "poursuite",
    "cible": "meneur-g51-g6001147",
-   "recul": -16,
-   "hauteur": 2.5,
-   "vise": -25,
+   "recul": -12,
+   "hauteur": 8,
+   "vise": -20,
    "fov": 60,
    "de": 0.658333,
-   "a": 2.041667,
-   "note": "v2 (6/12, ch1) : film v1 jugé (poursuite au ras, 7 m derrière : la caméra est dans la fumée de la nitro du meneur, cubes orange plein cadre ; main-lente, le 1er dépassement, n'est qu'à 20 px). Caméra 16 m DEVANT le meneur, 2,5 m de haut, 3,5 m de côté, tournée vers l'arrière (visée 25 m derrière lui), champ 60° : le meneur de face à ~230 px, main-lente qui fond du ciel derrière lui et le dépasse au ras de l'objectif (46 → 320 px, 79 images sur 83). Mesuré hors banc sur les poses du film v1 (outils/m2-poursuite.js, le modèle redonne le meneur de v1 à 593 px, le studio 594).",
-   "cote": 3.5
-  },
-  {
-   "de": 2.041667,
-   "a": 3.416667,
-   "camera": "travelling",
-   "cible": "meneur-g51-g6001147",
-   "cote": 17,
-   "hauteur": 1.1,
-   "avance": [
-    -6,
-    6
-   ],
-   "fov": 40,
-   "note": "M2b : machine dépasse meneur-g51 à 21,6 s (6 m), de profil"
+   "a": 2.05,
+   "note": "v2 (6/12, conditions de la chef) : caméra 12 m DEVANT le meneur, 8 m de haut, 15 m de côté, tournée vers l'arrière (visée 20 m derrière lui), champ 60°. Hors banc (outils/m2-v2-cherche.js, poses du film v1) : meneur entier ≥ 202 px vu à ~55° (trois quarts), main-lente entière sur les 83 images, 47 → 209 px, vue de 18 à 42°. main-lente sort du cadre par le bas vers 20,1 s quoi qu'on fasse (elle plonge sous la caméra) : M2 montre donc 18,717 → 20,1 s et finit à sa sortie.",
+   "cote": 15
   }
  ],
  "elan": {
@@ -141,7 +127,8 @@
  "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral",
  "utile": [
   40,
-  205
+  123
  ],
- "note_coupe": "6/12 (ch1, film M3 : l'image 40 montrait encore la caméra de l'élan) : les coupes entre plans de caméra sont posées au MILIEU de deux images (0,658333 = 39,5/60 ; 2,041667 = 122,5/60), sinon l'image du bord tombe dans le plan d'avant ; l'élan tient la caméra immobile au réglage de départ du plan montré, et une caméra fixe est UN seul plan (son point « pris » est relatif au plan)."
+ "note_coupe": "6/12 (ch1, film M3 : l'image 40 montrait encore la caméra de l'élan) : les coupes entre plans de caméra sont posées au MILIEU de deux images (0,658333 = 39,5/60 ; 2,041667 = 122,5/60), sinon l'image du bord tombe dans le plan d'avant ; l'élan tient la caméra immobile au réglage de départ du plan montré, et une caméra fixe est UN seul plan (son point « pris » est relatif au plan).",
+ "note_v2": "v2 (6/12) : ce film ne fait plus que M2 (course 18,717 → 20,1 s, main-lente fond du ciel et dépasse le meneur). M2b (« bon, ne bouge pas », chef) est pris dans le film v1 : ch1/films/ch1-m2b/ch1-m2.mp4, images 123–204 (travelling de profil, machine se pose à côté du meneur à 21,5 s). Pas de saut de temps dans un film."
 }
