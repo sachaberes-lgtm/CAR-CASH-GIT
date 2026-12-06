@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>relever la police</title>
+<style>@font-face{font-family:'PS2P';src:url('/depot/VERSION PRINCIPALE/assets/fonts/pressstart2p.woff2') format('woff2');}</style>
+<body><pre id="etat">…</pre>
+<script>
+/* (6/12/2026, charte-son) RELEVER LA POLICE DU JEU (Press Start 2P) EN MATRICES DE PIXELS : chaque signe dessiné à 8 px (sa taille native, une
+   grille de 8 x 8), lu pixel par pixel, gardé si le pixel est couvert à plus de moitié. On vérifie aussi à 64 px que chaque bloc de 8 x 8 est
+   plein ou vide (sinon la police ne serait pas une vraie police à pixels et la matrice mentirait). Sort window.__resultat = {signe: [8 lignes]}. */
+const R={glyphes:{},controle:{}};window.__resultat=R;const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+const SIGNES=' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"-+=/\\()[]<>#%&*@$€·×→←↑↓_|~^°éèêàùçâîôûëïüÉÈÊÀ';
+(async()=>{try{
+  await document.fonts.load('8px PS2P');await document.fonts.load('64px PS2P');
+  const c=new OffscreenCanvas(32,16),g=c.getContext('2d',{willReadFrequently:true});
+  const C=new OffscreenCanvas(256,128),G=C.getContext('2d',{willReadFrequently:true});
+  for(const s of SIGNES){
+    g.clearRect(0,0,32,16);g.fillStyle='#fff';g.font='8px PS2P';g.textBaseline='top';g.fillText(s,8,4);
+    const d=g.getImageData(8,4,8,8).data;const lignes=[];let largeur=g.measureText(s).width;
+    for(let y=0;y<8;y++){let l='';for(let x=0;x<8;x++)l+=d[(y*8+x)*4+3]>127?'#':'.';lignes.push(l);}
+    /* contrôle à 64 px : chaque bloc 8x8 doit être plein ou vide (on mesure la part de pixels « entre deux ») */
+    G.clearRect(0,0,256,128);G.fillStyle='#fff';G.font='64px PS2P';G.textBaseline='top';G.fillText(s,64,32);
+    const D=G.getImageData(64,32,64,64).data;let flous=0,diff=0;
+    for(let by=0;by<8;by++)for(let bx=0;bx<8;bx++){let sum=0;for(let y=0;y<8;y++)for(let x=0;x<8;x++)sum+=D[((by*8+y)*64+bx*8+x)*4+3];const m=sum/64/255;
+      if(m>0.1&&m<0.9)flous++;if((m>0.5)!==(lignes[by][bx]==='#'))diff++;}
+    R.glyphes[s]=lignes;R.controle[s]={largeur,flous,diff};
+  }
+  /* au-dessus de la grille ? (accents qui dépasseraient) : un signe dessiné 4 px plus bas, lignes 0..3 */
+  for(const s of 'ÉÈÊÀéç'){g.clearRect(0,0,32,16);g.fillText(s,8,4+4);const d=g.getImageData(8,4,8,4).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>127)n++;R.controle[s].dessus=n;}
+  dire('FINI '+Object.keys(R.glyphes).length+' signes');
+}catch(e){dire('ECHEC '+(e.stack||e));}})();
+</script>
