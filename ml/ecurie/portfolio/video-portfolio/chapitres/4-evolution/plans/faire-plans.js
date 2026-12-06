@@ -39,7 +39,7 @@ function plans(q){
      nitro coupee 23,4 puis rallumee 25,3 s, second decollage 51,9 s. UN PLAN PAR GESTE, chacun en temps reel continu : un saut de temps a
      l'interieur d'un plan faisait deborder la courbe du studio (temps de course negatifs, verdict chef 4 h 20). */
   const A=[['ch4-A12-titre-adn',0,5,3.5,"A1-A2 : le titre sur son passage, puis l'ADN en orbite (decollage a 6,5 s)",
-      [{de:0,a:2.5,camera:'fixe',cible:r('champion'),decalage:[6,0.5,3],pris:0.5,fov:40}   /* brouillon 1 : la voiture passait trop loin ([10,0.6,8], 0,55) */,
+      [{de:0,a:2.5,camera:'fixe',cible:r('champion'),decalage:[3.5,0.6,3],pris:0.8,fov:40}   /* brouillon 1 : trop loin ([10,0.6,8], 0,55) ; brouillon 2 ([6,0.5,3], 0,5) encore petite : verdict v2b « la camera se rapproche » */,
        {de:2.5,a:5,camera:'orbite',cible:r('champion'),rayon:12,hauteur:2.5,angle:[200,290],fov:50}]],
     ['ch4-A3-placer',300,112/60,14.0,'A3 : SE PLACER, au sol avec nitro',[{de:0,a:112/60,camera:'poursuite',cible:r('champion'),recul:8,hauteur:1.6,vise:8,fov:58}]],
     ['ch4-A4-nitro',412,113/60,24.8,'A4 : NITRO, rallumee a 25,3 s',[{de:0,a:113/60,camera:'poursuite',cible:r('champion'),recul:[7,14],hauteur:[1.8,2.6],fov:[58,66]}]],
