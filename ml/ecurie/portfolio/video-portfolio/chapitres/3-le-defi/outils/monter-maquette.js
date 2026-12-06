@@ -10,7 +10,8 @@ const LABO=process.env.VIDEO_LABO;if(!LABO){console.error('VIDEO_LABO manque');p
 const ICI=path.join(__dirname,'..'),M=JSON.parse(fs.readFileSync(path.join(ICI,'animatique','montage-maquette.json'),'utf8'));
 const VID=path.join(LABO,'ch3','projo','videos'),SORTIE=path.join(LABO,'ch3','fond-maquette.mp4');
 /* une entrée par plan, ouverte à sa seconde (-ss avant -i : ffmpeg saute à l'image clé d'avant puis décode jusqu'à la seconde exacte) */
-const entrees=[];M.plans.forEach(p=>{const f=path.join(VID,p.film+'.webm');if(!fs.existsSync(f)){console.error('film absent : '+f);process.exit(1);}entrees.push('-ss',p.t0.toFixed(4),'-i',f);});
+const entrees=[];/* un film du studio se donne par son chemin dans <labo>/ch3/ (« tournage/ch3-c2c3/ch3-c2c3.mp4 ») ; sinon c'est un film de la salle de projection */
+M.plans.forEach(p=>{const f=p.film.includes('/')?path.join(LABO,'ch3',p.film):path.join(VID,p.film+'.webm');if(!fs.existsSync(f)){console.error('film absent : '+f);process.exit(1);}entrees.push('-ss',p.t0.toFixed(4),'-i',f);});
 let att=0;const filtres=[],noms=[];
 M.plans.forEach((p,k)=>{
   if(p.debut!==att){console.error('trou ou chevauchement avant le plan '+k+' (image '+p.debut+', attendu '+att+')');process.exit(1);}

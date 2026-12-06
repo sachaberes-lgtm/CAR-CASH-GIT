@@ -1,7 +1,7 @@
 # Chapitre 3 — Le défi : le découpage à l'image près
 
 Chapitre 3 de la vidéo portfolio : **1:00 → 1:30, 1 800 images à 60 i/s** (images 0 à 1 799 de ce fichier ; image 0 = 1:00,00 du film).
-Session `ch3`, 6/12/2026. **Version 3 : le jeu d'abord** (consigne de Sacha : « il faut qu'on montre le jeu, des visuels », « pas trop de
+Session `ch3`, 6/12/2026. **Version 3 : le jeu d'abord** (accordée par la session chef le 6/12, avec corrections : version 3b ci-dessous) (consigne de Sacha : « il faut qu'on montre le jeu, des visuels », « pas trop de
 générations 3D »). Tout le chapitre est fait de **vraies parties filmées dans le vrai jeu** par le studio ; le seul graphisme fabriqué est
 l'échelle, en **petite surimpression de 3 s** sur le jeu. La version 2 (l'échelle plein écran, la ville du code) est abandonnée.
 
@@ -16,15 +16,21 @@ Hypothèse à confirmer par la carte des temps de `charte-son` : le premier temp
 
 | plan | images | temps | ce qu'on voit (tourné au studio) | texte / surimpression | son du jeu |
 |---|---|---|---|---|---|
-| **A1** voiture seule | 0 – 350 | b0 – b8 (5,85 s) | Coupe franche sur le temps fort. **Une voiture seule** sur la route de nuit, poursuite latérale basse et lente. Les **fantômes 1 à 4** (vraies courses de bots à main humaine, même graine, translucides) apparaissent autour d'elle, un par temps : 176, 220, 263, 307. | Titre « 3 · LE DÉFI », images 0 – 59. | Son moteur de la voiture seule. |
-| **A2** les fantômes | 351 – 614 | b8 – b14 (4,40 s) | **Drone qui s'élève** derrière elle : **fantômes 5 à 12**, un par croche (351 … 505). Ils se doublent ; deux décollent. | « DES BOTS QU'ON NE DISTINGUE PAS D'UN JOUEUR », 395 → 593. | Les moteurs, plus bas. |
-| **B1** les niveaux | 615 – 1053 | b14 – b24 (7,32 s) | **La meute de bots de niveaux différents sur la même route** (main lente, témoin, champion de la sélection, flèche tenue…), au moment où **ils décollent ensemble et se croisent en l'air**. Travelling latéral à la hauteur des voitures en vol, du plus faible au meilleur, puis **ralenti** au sommet du vol (vitesse 0,35 de T(18) à T(21)) et reprise à pleine vitesse sur l'atterrissage à T(22). | « UN BOT PAR NIVEAU » à T(15). **Petite échelle en surimpression** (cadre 720 × 405 dans le coin bas droit, de T(16) à T(20,5)) : les 30 marches se posent en contour, une par triple-croche (713 → 872), « 1 » et « 30 » aux deux bouts, puis elle se défait. | Moteurs, souffle du vol ; ralenti : le son se creuse. |
+| **A1** voiture seule | 0 – 350 | b0 – b8 (5,85 s) | Coupe franche sur le temps fort. **Une voiture seule** sur la route de nuit, poursuite latérale basse et lente, **temps ×0,6** (course 0,5 → 4,0 s : le passage groupé du casting). Les **fantômes 1 à 4** (vraies courses de bots à main humaine, même graine, translucides) apparaissent autour d'elle, un par temps : 176, 220, 263, 307. | Titre « 3 · LE DÉFI », images 0 – 59. | Son moteur de la voiture seule. |
+| **A2** les fantômes | 351 – 614 | b8 – b14 (4,40 s) | **Drone qui s'élève** derrière elle : **fantômes 5 à 12**, un par croche (351 … 505). Temps ×0,5 (course 4,0 → 6,2 s) : **tout le monde reste au sol** (le décollage de 6,4 s est le moment du chapitre 1). | « DES BOTS QU'ON NE DISTINGUE PAS D'UN JOUEUR », 395 → 593. | Les moteurs, plus bas. |
+| **B1** les niveaux | 615 – 1053 | b14 – b24 (7,32 s) | **La meute de bots de niveaux différents sur la même route** (main lente, témoin, champion de la sélection, flèche tenue…), au moment où **ils décollent ensemble et se croisent en l'air**. Travelling latéral à la hauteur des voitures en vol, du plus faible au meilleur, puis **ralenti** au sommet du vol (vitesse 0,35 de T(18) à T(21)) et reprise à pleine vitesse sur l'atterrissage à T(22). | « UN BOT PAR NIVEAU » à T(15), en bas à gauche. **Petite échelle en surimpression** (920 × 517 en bas à droite, **sans cadre**, posée en lumière : seules les marches néon se voient), de T(16) à T(20,5) : les 30 marches se posent en contour, une par triple-croche (713 → 872), « 1 » et « 30 » aux deux bouts, puis elle se défait. | Moteurs, souffle du vol ; ralenti : le son se creuse. |
 | **B2** l'expert | 1054 – 1228 | b24 – b28 (2,92 s) | Silence d'une demi-mesure avant (T(23) → T(24), le son du jeu baisse). **Avec le génome de l'expert** : à T(24), l'expert à main de robot passe plein cadre à pleine vitesse (palier 30), caméra au ras de la route qui se fait doubler. **Version de secours** (cette nuit : le génome n'arrivera pas) : la meute repart après l'atterrissage, nitro et cubes de pièces, **et la petite échelle revient** (déjà en contour) : le socle d'or de l'expert s'y allume à T(24). Aucune voiture n'est présentée comme l'expert. | « + UN EXPERT » (or) s'ajoute à T(24). Petite échelle de 1043 à 1217. | Le passage, très fort ; ou l'impact de l'expert. |
 | **C1** le jeu | 1229 – 1404 | b28 – b32 (2,93 s) | **Le jeu dans sa beauté** : une voiture qui décolle, ouvre ses ailes et vole de nuit au-dessus de la ville, orbite lente autour d'elle. | « JEU : CODÉ PAR LE COLLECTIF, ASSISTÉ PAR L'IA » à T(28,5). | Vent, moteur. |
-| **C2** les bots | 1405 – 1579 | b32 – b36 (2,93 s) | **Les traînées de la meute** vues d'en haut : les vraies courses des bots sur la route 0, leurs traînées néon qui se croisent (le moteur du jeu, plusieurs voitures). | « MACHINE LEARNING : AVEC CLAUDE FABLE » à T(32). | |
-| **C3** le raccord | 1580 – 1799 | b36 – b41 (3,66 s) | La caméra monte encore, très haut, de nuit : la route et ses néons deviennent **un seul trait rose** ; à T(39) le reste s'éteint (fondu au noir du décor), le trait se couche à l'horizontale au milieu de l'écran (dernière image). **Raccord 100 % jeu** vers le chapitre 4. | Les textes sortent à T(39). | La musique passe à `apesanteur`. |
+| **C2** les bots | 1405 – 1579 | b32 – b36 (2,93 s) | **La meute vue d'en haut** (studio, `plans/ch3-c2c3.json`) : les 8 bots de niveaux différents groupés sur la route 0 juste après leur atterrissage (course 10,4 → 13,3 s : 7 à 8 voitures dans 60 m), drone à 34 → 44 m, leurs traînées néon. | « MACHINE LEARNING : AVEC CLAUDE FABLE » à T(32). | |
+| **C3** le raccord | 1580 – 1799 | b36 – b41 (3,66 s) | La caméra du studio (`montee`) monte de 40 à 900 m à la verticale de la meute : la route devient **un trait rose et gris** ; de T(37,5) à T(40,5) l'image tourne d'un quart de tour (au montage) et le trait se couche **à l'horizontale au milieu de l'écran** (dernière image). **Pas de fondu au noir.** Raccord 100 % jeu vers le chapitre 4. | Les textes sortent à T(39). | La musique passe à `apesanteur`. |
 
 Total : 351 + 264 + 439 + 175 + 176 + 175 + 220 = **1 800 images**.
+
+## Les textes (verdict du 6/12)
+
+Tous **en bas à gauche** (marge 96 px ; lignes de base à 948 et 1006 px), **36 px** en Press Start 2P en attendant le composant de la charte.
+Les crédits sont sur deux lignes : « JEU : CODÉ PAR LE COLLECTIF, ASSISTÉ PAR L'IA » (T(28,5) → T(39) : 7,7 s) puis « MACHINE LEARNING : AVEC
+CLAUDE FABLE » (T(32) → T(39) : 5,1 s).
 
 ## Ce que le studio et le casting doivent fournir (demandes posées)
 

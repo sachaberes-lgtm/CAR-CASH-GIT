@@ -38,21 +38,25 @@ C.echelle={
   /* B2 (version de secours tant que le génome de l'expert n'est pas là) : la petite échelle revient, toute en contour, et le socle d'or de
      l'expert s'allume sur le temps 24 (l'expert existe : d1760aa670de). Aucune voiture n'est présentée comme l'expert. */
   expert:{debut:T(23.75),allume:T(24),fin:T(27.75)},
-  cadre:{x:1128,y:604,l:720,h:405}
+  cadre:{x:960,y:520,l:920,h:517}
 };
 
-/* les textes : [entrée, sortie) ; frappe = images par lettre ; zone = 'bas' | 'haut' (la grille de la charte, provisoire) */
+/* les textes : [entrée, sortie) ; frappe = images par lettre ; zone = 'bas' | 'bas2' (verdict du 6/12 : au moins 32 px, tous en bas à gauche,
+   l'ancrage commun ; la charte remplacera la police et la grille quand CHARTE-PRETE arrivera) */
 C.textes=[
   {id:'titre',texte:'3 · LE DÉFI',debut:T(0),fin:60,zone:'titre'},
   {id:'a',texte:"DES BOTS QU'ON NE DISTINGUE PAS D'UN JOUEUR",debut:T(9),fin:T(13.5),zone:'bas',frappe:0.5},
-  {id:'b1',texte:'UN BOT PAR NIVEAU',debut:T(15),fin:T(27.75),zone:'haut',frappe:0.5},
-  {id:'b2',texte:'+ UN EXPERT',debut:T(24),fin:T(27.75),zone:'haut2',frappe:0,couleur:'or'},
+  {id:'b1',texte:'UN BOT PAR NIVEAU',debut:T(15),fin:T(27.75),zone:'bas',frappe:0.5},
+  {id:'b2',texte:'+ UN EXPERT',debut:T(24),fin:T(27.75),zone:'bas2',frappe:0,couleur:'or'},
   {id:'c1',texte:"JEU : CODÉ PAR LE COLLECTIF, ASSISTÉ PAR L'IA",debut:T(28.5),fin:T(39),zone:'bas',frappe:0.5},
   {id:'c2',texte:'MACHINE LEARNING : AVEC CLAUDE FABLE',debut:T(32),fin:T(39),zone:'bas2',frappe:0.5}
 ];
 
 /* le raccord vers ch4 : la route vue de très haut devient un trait rose ; le décor s'éteint, le trait se couche à l'horizontale (100 % jeu) */
-C.raccord={debut:T(39),fin:T(41)};
+C.raccord={debut:T(39),fin:T(41),
+  /* le quart de tour qui couche la route à l'horizontale (fait au montage : la caméra « montee » du studio a un roulis fixe) ; pas de fondu au
+     noir (verdict du 6/12) : la dernière image est la route vue de très haut, un trait horizontal au milieu de l'écran */
+  roulis:{debut:T(37.5),fin:T(40.5),degres:90}};
 
 /* les notes de la petite échelle, pour le son (une par marche posée) : [{image, note}] ; la note en demi-tons au-dessus de la tonique */
 C.notes=function(){const gamme=[0,2,3,5,7,9,10];/* mi dorien, la tonalité de garage-lofi */const o=[];

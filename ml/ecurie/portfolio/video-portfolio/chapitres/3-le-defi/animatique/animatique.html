@@ -37,30 +37,38 @@ async function chercher(i){
 
 /* ---------- la petite échelle : une partition du composant commun, dessinée dans un calque 1920 × 1080 puis posée dans le coin ---------- */
 const EC=C.echelle,CAL=Object.assign(document.createElement('canvas'),{width:1920,height:1080}),gc=CAL.getContext('2d');
-const PE={geometrie:{disposition:'escalier'},lueur:1.4,
+const MQ=document.createElement('canvas'),gq=MQ.getContext('2d');
+const PE={geometrie:{disposition:'escalier'},lueur:2,
   evenements:E.suite(1,30,0,0,'contour',8).map((e,q)=>Object.assign(e,{image:EC.barreau(q+1)})).concat([{image:EC.fin-14,barreaux:'tous',etat:'absent',duree:12}]),
   camera:[{image:0,zoom:1,cible:'tout'}]};
 /* B2 : la même échelle revient, déjà posée en contour, et le socle d'or de l'expert s'allume */
-const X=EC.expert,PX={geometrie:{disposition:'escalier'},lueur:1.4,respire:true,
+const X=EC.expert,PX={geometrie:{disposition:'escalier'},lueur:2,respire:true,
   evenements:[{image:0,barreaux:'tous',etat:'contour',duree:0},{image:X.allume,expert:'allume',duree:14}],camera:[{image:0,zoom:1,cible:'tout'}]};
 function petiteEchelle(i){
   const deux=X&&i>=X.debut&&i<X.fin;
   if(!deux&&(i<EC.debut||i>=EC.fin))return;
   const a=deux?Math.min(u01(i,X.debut,10),1-u01(i,X.fin-8,8)):Math.min(u01(i,EC.debut,10),1-u01(i,EC.fin-8,8)),c=EC.cadre;
   gc.setTransform(1,0,0,1,0,0);gc.clearRect(0,0,1920,1080);E.dessiner(gc,i,deux?PX:PE);
-  g.save();g.globalAlpha=a;g.fillStyle='rgba(8,4,20,.62)';g.fillRect(c.x*k,c.y*k,c.l*k,c.h*k);
-  g.strokeStyle=P.violet;g.lineWidth=2*k;g.shadowColor=P.violet;g.shadowBlur=12*k;g.strokeRect(c.x*k,c.y*k,c.l*k,c.h*k);g.shadowBlur=0;
-  g.drawImage(CAL,70,150,1700,906,(c.x+8)*k,(c.y+8)*k,(c.l-16)*k,(c.h-16)*k);
+  /* sans cadre (verdict du 6/12) : l'échelle posée en lumière (mode additif) ; le corps sombre des marches disparaît, il ne reste que les
+     néons ; ses bords sont fondus (sinon la lueur de l'échelle laisse un rectangle net) */
+  const dw=Math.round(c.l*k),dh=Math.round(c.h*k);if(MQ.width!==dw||MQ.height!==dh){MQ.width=dw;MQ.height=dh;}
+  gq.globalCompositeOperation='source-over';gq.clearRect(0,0,dw,dh);gq.drawImage(CAL,40,60,1780,1000,0,0,dw,dh);gq.globalCompositeOperation='destination-in';
+  const fx=gq.createLinearGradient(0,0,dw,0);fx.addColorStop(0,'rgba(0,0,0,0)');fx.addColorStop(.06,'#000');fx.addColorStop(.94,'#000');fx.addColorStop(1,'rgba(0,0,0,0)');gq.fillStyle=fx;gq.fillRect(0,0,dw,dh);
+  const fy=gq.createLinearGradient(0,0,0,dh);fy.addColorStop(0,'rgba(0,0,0,0)');fy.addColorStop(.08,'#000');fy.addColorStop(.94,'#000');fy.addColorStop(1,'rgba(0,0,0,0)');gq.fillStyle=fy;gq.fillRect(0,0,dw,dh);
+  gq.globalCompositeOperation='source-over';
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a;g.drawImage(MQ,c.x*k,c.y*k);g.globalCompositeOperation='source-over';
   /* les deux bouts, lisibles à cette taille : 1 en bas à gauche, 30 en haut ; l'expert à part, en or */
-  const geo=PE._geo||(PE._geo=E.geometrie(PE.geometrie)),sx=v=>(c.x+8+(v-70)*(c.l-16)/1700)*k,sy=v=>(c.y+8+(v-150)*(c.h-16)/906)*k;
-  g.font=Math.round(16*k)+'px "Press Start 2P"';g.textBaseline='top';g.shadowBlur=8*k;
+  const geo=PE._geo||(PE._geo=E.geometrie(PE.geometrie)),sx=v=>(c.x+(v-40)*c.l/1780)*k,sy=v=>(c.y+(v-60)*c.h/1000)*k;
+  /* l'or de l'expert : sa zone redessinée en couleur pleine (en additif, l'or vire au blanc sur un fond clair) */
+  if(deux){const x0=sx(1600),y0=sy(120),x1=sx(1790),y1=sy(250);g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.globalAlpha=a;g.drawImage(MQ,c.x*k,c.y*k);g.restore();}
+  g.font=Math.round(22*k)+'px "Press Start 2P"';g.textBaseline='top';g.shadowBlur=8*k;
   const b1=geo.barreaux[0],b30=geo.barreaux[29];
-  if(deux||i>=EC.barreau(1)){g.shadowColor=g.fillStyle=E.couleur(1,30);g.textAlign='left';g.fillText('1',sx(b1.x),sy(b1.y+b1.h+14));}
+  if(deux||i>=EC.barreau(1)){g.shadowColor=g.fillStyle=E.couleur(1,30);g.textAlign='right';g.fillText('1',sx(b1.x-14),sy(b1.y-22));}
   if(deux||i>=EC.barreau(30)){g.shadowColor=g.fillStyle=E.couleur(30,30);g.textAlign='center';g.fillText('30',sx(b30.x+b30.w/2),sy(b30.y+b30.h+14));}
   g.restore();}
 
 /* ---------- le texte en pixel, sur la grille (provisoire : marge 96 px ; bas : lignes de base à 960 et 1008 ; haut : 150 et 198) ---------- */
-const ZONES={titre:{x:960,y:560,taille:56,align:'center'},bas:{x:96,y:952,taille:24},bas2:{x:96,y:1000,taille:24},haut:{x:96,y:150,taille:32},haut2:{x:96,y:206,taille:32}};
+const ZONES={titre:{x:960,y:560,taille:56,align:'center'},bas:{x:96,y:948,taille:36},bas2:{x:96,y:1006,taille:36},haut:{x:96,y:150,taille:32},haut2:{x:96,y:206,taille:32}};
 function texte(i,t){
   if(i<t.debut||i>=t.fin)return;
   const z=ZONES[t.zone],s=t.texte,n=s.length,f=t.frappe===undefined?.5:t.frappe;
@@ -103,13 +111,16 @@ function noteMaquette(i){
 async function dessiner(i){
   await chercher(i);
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(V,0,0,cv.width,cv.height);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  /* le quart de tour de la fin (C3) : l'image tourne autour du centre et grandit juste assez pour couvrir l'écran */
+  const RL=C.raccord.roulis,th=RL&&i>=RL.debut?E.COURBES.doux(u01(i,RL.debut,RL.fin-RL.debut))*RL.degres*Math.PI/180:0;
+  if(th){const W=cv.width,H=cv.height,cs=Math.abs(Math.cos(th)),sn=Math.abs(Math.sin(th)),sc=Math.max((W*cs+H*sn)/W,(W*sn+H*cs)/H);
+    g.save();g.fillStyle='#05030b';g.fillRect(0,0,W,H);g.translate(W/2,H/2);g.rotate(-th);g.scale(sc,sc);g.drawImage(V,-W/2,-H/2,W,H);g.restore();}
+  else g.drawImage(V,0,0,cv.width,cv.height);
   /* le titre : un voile doux au centre pour qu'il se lise sur le jeu */
   if(i<60){const a=Math.min(1,i/6,(60-i)/10);const d=g.createRadialGradient(960*k,540*k,0,960*k,540*k,700*k);d.addColorStop(0,'rgba(5,3,11,'+(.6*a)+')');d.addColorStop(1,'rgba(5,3,11,0)');g.fillStyle=d;g.fillRect(0,0,cv.width,cv.height);}
   /* l'éclair de l'expert */
   if(C.plans[3]&&i>=T(24)&&i<T(24)+6){g.fillStyle=P.orClair;g.globalAlpha=.3*(1-(i-T(24))/6);g.fillRect(0,0,cv.width,cv.height);g.globalAlpha=1;}
-  /* le raccord : le décor s'éteint (au tournage, la caméra monte et la route devient un trait rose ; ici, le noir seul) */
-  if(i>=C.raccord.debut){g.fillStyle='#05030b';g.globalAlpha=E.COURBES.doux(u01(i,C.raccord.debut,C.raccord.fin-C.raccord.debut-20));g.fillRect(0,0,cv.width,cv.height);g.globalAlpha=1;}
   petiteEchelle(i);
   /* les voiles sous les textes (bas et haut), qui suivent l'entrée et la sortie des lignes */
   const voile=(re,y0,y1,haut)=>{const L=C.textes.filter(t=>re.test(t.zone)&&i>=t.debut&&i<t.fin);if(!L.length)return;
