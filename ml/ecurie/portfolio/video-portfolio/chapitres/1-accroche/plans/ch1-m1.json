@@ -92,61 +92,43 @@
    "de": 0,
    "a": 0.666667,
    "camera": "drone",
-   "cible": "temoin-g6001147",
-   "hauteur": [
-    40,
-    30,
-    24,
-    20
-   ],
-   "recul": [
-    -2,
-    6,
-    14,
-    22
-   ],
-   "vise": [
-    2,
-    3,
-    5,
-    8
-   ],
-   "fov": [
-    50,
-    56,
-    64,
-    70
-   ],
-   "note": "elan (saute au montage)"
+   "cible": "barycentre",
+   "plat": true,
+   "hauteur": 12,
+   "recul": 20,
+   "vise": 5,
+   "fov": 50,
+   "note": "élan (sauté au montage), au réglage de départ"
   },
   {
    "de": 0.666667,
    "a": 3.433334,
    "camera": "drone",
-   "cible": "temoin-g6001147",
+   "cible": "barycentre",
+   "plat": true,
    "hauteur": [
-    40,
-    30,
-    24,
-    20
+    12,
+    41.3,
+    70.7,
+    100
    ],
    "recul": [
-    -2,
-    6,
-    14,
-    22
+    20,
+    33.3,
+    46.7,
+    60
    ],
    "vise": [
-    2,
-    3,
     5,
-    8
+    10,
+    15,
+    20
    ],
    "fov": [
     50,
-    56,
-    64,
-    70
+    55,
+    60,
+    65
    ]
   }
  ],
@@ -158,5 +140,6 @@
  "utile": [
   40,
   206
- ]
+ ],
+ "note_v4": "v4 (verdict chef M1 film v1 : A refusé, C avec un recul qui suit l'ouverture) : drone sur le BARYCENTRE des 6 (cible demandée au studio par la chef), repère plat ; part à 12 m de haut et 20 m derrière (6/6 caisses, 175-235 px), monte et recule jusqu'à 100 m de haut et 60 m derrière, champ 50 → 65° (fin : 5/6, 27 px au moins). Milieu : 4/6 (machine part à gauche, jusqu'à x = −3000 px ; témoin au bord droit). Mesuré hors banc sur les poses du film v1 (outils/drone-m1.js, barycentre lissé ±10 images)."
 }

@@ -1,0 +1,145 @@
+{
+ "nom": "ch1-m1",
+ "note": "Chapitre 1, plan M1 (images 548-713) : le drone plonge sur la meute de NIVEAUX (CASTING-meute-niveaux-PRET, régime max, graine 6001147, 7 cerveaux différents) au moment où elle décolle et s'ouvre en éventail : course 6,8 -> 9,567 s en temps réel. v3 (6/12 5 h 20) : la meute du studio (6000740) était empilée avant 8,6 s ; celle-ci est sans traversée à partir de 6,8 s (avant, même départ, même caisse). Hôte : temoin (le cœur du groupe avec fleche-tenue et champion-ryzen). v3b : champion-ryzen retiré du plan (il traverse fleche-tenue à 7,8 et 9,5 s, à 2,2 m) ; course 6,8 -> 8,6 s en léger ralenti (x0,65, poses interpolées) : après 8,7 s l'éventail s'ouvre à plus de 100 m et le drone ne cadre plus rien ; plongée moins basse (11 m). Caméra : visée sur temoin (le centre du groupe sautait d'une voiture à l'autre au décollage et la visée partait à 90°), drone 40 -> 20 m, champ 50 -> 70 : 2 à 5 voitures dans le cadre tout du long (cadre.js).",
+ "duree": 3.433334,
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 8,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "temoin-g6001147"
+  },
+  {
+   "rejeu": "fleche-tenue-g6001147",
+   "teinte": {
+    "couleur": "#22e6ff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "main-lente-g6001147",
+   "teinte": {
+    "couleur": "#9d4dff",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "machine-g6001147",
+   "teinte": {
+    "couleur": "#3dff9e",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "meneur-g51-g6001147",
+   "teinte": {
+    "couleur": "#ff6a2b",
+    "force": 0.35
+   }
+  },
+  {
+   "rejeu": "g215-e8ad572c-g6001147",
+   "teinte": {
+    "couleur": "#ff4d6d",
+    "force": 0.35
+   }
+  }
+ ],
+ "hote": "temoin-g6001147",
+ "trainee": {
+  "duree": 0.4,
+  "longueur": 18,
+  "largeur": 0.2,
+  "eclat": 1.4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.0,
+  "noir": 0.0,
+  "saturation": 1.0,
+  "vignette": 0.0,
+  "grain": 0.0,
+  "pourquoi": "neutre : l'etalonnage commun (reglages/etalonnage.js) est pose une seule fois par l'encodeur commun ; pas de grain (reglages, piege 3)"
+ },
+ "temps": [
+  {
+   "a": 0,
+   "course": 6.366265
+  },
+  {
+   "a": 0.666667,
+   "course": 6.8
+  },
+  {
+   "a": 3.433334,
+   "course": 8.6
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 0.666667,
+   "camera": "drone",
+   "cible": "fleche-tenue-g6001147",
+   "plat": true,
+   "hauteur": 12,
+   "recul": 12,
+   "vise": 5,
+   "fov": 50,
+   "note": "élan (sauté au montage), au réglage de départ"
+  },
+  {
+   "de": 0.666667,
+   "a": 3.433334,
+   "camera": "drone",
+   "cible": "fleche-tenue-g6001147",
+   "plat": true,
+   "hauteur": [
+    12,
+    49.8,
+    69.2,
+    85
+   ],
+   "recul": [
+    12,
+    26.5,
+    34,
+    40
+   ],
+   "vise": [
+    5,
+    7.6,
+    8.9,
+    10
+   ],
+   "fov": [
+    50,
+    55,
+    60,
+    65
+   ]
+  }
+ ],
+ "elan": {
+  "images": 40,
+  "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
+ },
+ "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral",
+ "utile": [
+  40,
+  206
+ ],
+ "note_v4": "v4 B (secours si la cible barycentre n'est pas au studio vers 11 h 30, verdict chef) : drone sur la flèche, repère plat, 12 → 85 m de haut, 12 → 40 m derrière, champ 50 → 65° ; mesuré hors banc : départ 4/6 (162 px au moins), milieu 3/6, fin 5/6 (31 px au moins). Moins bon que C."
+}
