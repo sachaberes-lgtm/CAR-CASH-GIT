@@ -86,7 +86,7 @@ chiffres, et rien à l'écran ne l'appelle « l'expert » (on écrit MAIN DE ROB
 | images | durée | image | surimpression | son |
 |---|---|---|---|---|
 | 2520–2579 | 60 | Du blanc vers un plan du jeu lent : drone qui s'élève au-dessus de la route 0 de la graine 6000481, la meute à main humaine qui roule en bas, assombri de 50 %. | — | **une note grave** |
-| 2580–2879 | 300 | **L'échelle de `ch3` en surimpression légère** (à droite, 60 % d'opacité) : barreaux 1 à 6 qui s'allument un par un (20 images chacun), l'expert en or tout en haut (2 700), un balayage qui remonte de 7 à 29 sans rien allumer (2 760–2 879). | `MAIN HUMAINE : NIVEAUX 1 À 6` (2 620) · `ENTRE LES DEUX : RIEN` (2 800) | — |
+| 2580–2879 | 300 | **L'échelle de `ch3` en surimpression légère** (sa partition, en diagonale sur tout l'écran : barreau 1 en bas à gauche, 30 en haut à droite ; 60 % d'opacité) : barreaux 1 à 6 qui s'allument un par un (20 images chacun), l'expert en or tout en haut (2 700), un balayage qui remonte de 7 à 29 sans rien allumer (2 760–2 879). | `MAIN HUMAINE : NIVEAUX 1 À 6` (2 620) · `ENTRE LES DEUX : RIEN` (2 800) | — |
 | 2880–2999 | 120 | Tenue. **La dernière image est la première du chapitre 7** (« l'échelle avec son trou ») : `ch7` repart de cet état. | — | la note qui s'éteint |
 
 ## Ce qui doit être vrai avant de tourner
