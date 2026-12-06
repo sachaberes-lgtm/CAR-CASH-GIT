@@ -85,7 +85,7 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   "temps":  [ {"a": 0, "course": 4.0}, {"a": 2, "course": 6.0}, {"a": 4, "course": 6.5}, {"a": 5, "gel": true}, {"a": 6, "course": 7.5} ],
   "plans":  [ {"de": 0, "a": 2, "camera": "poursuite", "cible": "groupe"},
               {"de": 2, "a": 6, "camera": "orbite", "cible": "m2-g6000740", "rayon": 14, "angle": [0, 360]} ],
-  "trainee": {"duree": 0.6, "largeur": 0.2, "eclat": 2.2},
+  "trainee": {"duree": 0.6, "longueur": 18, "largeur": 0.2, "eclat": 2.2},
   "ombres": {"carte": 4096, "rayon": 80},
   "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
 }

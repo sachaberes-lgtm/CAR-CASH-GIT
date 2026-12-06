@@ -310,13 +310,15 @@ function traineeNeuve(T,scene,coul,o){
     fragmentShader:'uniform vec3 c;uniform float k;varying float vA;void main(){float a=clamp(vA,0.,1.);gl_FragColor=vec4(c*k*a+vec3(1.)*pow(a,6.)*.8*min(k,1.),1.);}',
     blending:T.AdditiveBlending,depthWrite:false,transparent:true,side:T.DoubleSide});
   const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=5;scene.add(m);
-  return {m:m,geo:geo,pos:pos,al:al,M:M,eclat:o.eclat!=null?o.eclat:2.2,duree:o.duree!=null?o.duree:0.55,largeur:o.largeur!=null?o.largeur:0.22};
+  return {m:m,geo:geo,pos:pos,al:al,M:M,eclat:o.eclat!=null?o.eclat:2.2,longueur:o.longueur!=null?o.longueur:18,duree:o.duree!=null?o.duree:0.55,largeur:o.largeur!=null?o.largeur:0.22};
 }
 function rot(q,v){const [x,y,z,w]=q,[vx,vy,vz]=v,ix=w*vx+y*vz-z*vy,iy=w*vy+z*vx-x*vz,iz=w*vz+x*vy-y*vx,iw=-x*vx-y*vy-z*vz;
   return [ix*w+iw*-x+iy*-z-iz*-y,iy*w+iw*-y+iz*-x-ix*-z,iz*w+iw*-z+ix*-y-iy*-x];}
 function poseTrainee(Fa,tc,cam,montre,routeHote){
   const tr=Fa.tr;if(!tr)return;if(!montre){tr.m.visible=false;return;}tr.m.visible=true;tr.m.material.uniforms.k.value=tr.eclat*(Fa.eclatF!=null?Fa.eclatF:1);
-  const {M,pos,al}=tr,dt=tr.duree/M;
+  /* la longueur de la traînee est bornee en metres (tr.longueur, 18 m) : en vol, a 100 m/s, 0,55 s faisaient 55 m de rayon laser (essai-meute-v1) */
+  const pa=poseA(Fa.rec,tc).p,pb=poseA(Fa.rec,tc-0.05).p,v9=Math.hypot(pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2])/0.05;
+  const {M,pos,al}=tr,dt=Math.min(tr.duree,v9>1?tr.longueur/v9:tr.duree)/M;
   for(let r=0;r<2;r++){const pts=[];for(let k=0;k<=M;k++){const t=tc-k*dt;const p=poseA(Fa.rec,t);
       const ok=p.vis&&t*60<Fa.rec.fin&&routeA(Fa.rec,p.i)===routeHote(p.i);pts.push({p:ok?(()=>{const o=rot(p.q,Fa.feux[r]);return [p.p[0]+o[0],p.p[1]+o[1],p.p[2]+o[2]];})():null});}
     for(let k=0;k<=M;k++){const a=pts[k].p||pts[Math.max(0,k-1)].p||[0,-1e5,0],b=(pts[Math.min(M,k+1)].p)||a,c=pts[Math.max(0,k-1)].p||a;
