@@ -14,9 +14,9 @@ Sorties dans `$VIDEO_LABO/film-de-travail/` :
 - `film-de-travail-vN.json`, avec le journal et les mesures du son.
 
 Les morceaux et les WAV se font dans le dossier de travail (`--travail`, par défaut dans le dossier temporaire du système), hors du labo et du
-dépôt. À la fin, une fois le film copié dans le labo et comparé octet par octet, tout ce qui se refait sans le banc est jeté. Seuls les
-intermédiaires des pages (`-page.mp4`) restent ; `--tout-jeter` les jette aussi, `--garder` ne jette rien. Un intermédiaire n'est refait que
-si sa page ou ses images ont changé.
+dépôt. À la fin, une fois le film copié dans le labo et comparé octet par octet, tout le dossier de travail est vidé, intermédiaires des
+pages compris (consigne de la chef). `--garder-pages` garde les intermédiaires des pages, `--garder` ne jette rien.
+Dans le labo, on garde la v1 jusqu'au bilan du matin, puis seulement les deux dernières versions.
 
 ## La table : `montage.json`
 

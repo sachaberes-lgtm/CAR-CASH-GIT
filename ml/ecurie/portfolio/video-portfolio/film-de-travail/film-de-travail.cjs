@@ -269,13 +269,13 @@ function tableau(f) {
   tableau(path.join(SORTIES, '00-TABLEAU-v' + V + '.md'));
   fs.writeFileSync(path.join(SORTIES, 'film-de-travail-v' + V + '.json'), JSON.stringify(journal, null, 1));
   /* LE MÉNAGE (6/12, consigne de la chef : le disque) : une fois le film copié dans le labo et comparé octet par octet, tout ce qui se refait
-     sans place au banc est jeté (morceaux, WAV, son, film de travail du dossier de travail) ; seuls les intermédiaires des pages (-page.mp4)
-     restent, sauf --tout-jeter. --garder : rien n'est jeté. */
+     est jeté : morceaux, WAV, son, film du dossier de travail, et les intermédiaires des pages (consigne de la chef : « vide les intermédiaires
+     après chaque assemblage »). --garder-pages garde les intermédiaires des pages ; --garder : rien n'est jeté. */
   if (!A.includes('--garder')) {
     if (!fs.readFileSync(film).equals(fs.readFileSync(sortieT))) throw new Error('la copie du film dans le labo diffère : rien n\'est jeté');
     let octets = 0;
     for (const f of fs.readdirSync(TRAVAIL)) {
-      if (!/\.(mp4|wav|cle)$/.test(f) || (/-page\.(mp4|cle)$/.test(f) && !A.includes('--tout-jeter'))) continue;
+      if (!/\.(mp4|wav|cle)$/.test(f) || (/-page\.(mp4|cle)$/.test(f) && A.includes('--garder-pages'))) continue;
       octets += fs.statSync(path.join(TRAVAIL, f)).size; fs.rmSync(path.join(TRAVAIL, f), { force: true });
     }
     fs.rmSync(path.join(TRAVAIL, 'profils'), { recursive: true, force: true });
