@@ -171,7 +171,9 @@ function centres(IM){const n=IM.images.length,x=new Float32Array(n);let der=W/2;
       const bas=G.ligneHaut+250;const gr=gh.createLinearGradient(0,0,0,bas+60);gr.addColorStop(0,'rgba(7,5,15,'+(.62*a)+')');gr.addColorStop(.8,'rgba(7,5,15,'+(.5*a)+')');gr.addColorStop(1,'rgba(7,5,15,0)');
       gh.fillStyle=gr;gh.fillRect(0,0,W,bas+60);
       const l0='VIE MOYENNE, GRAINES JAMAIS VUES, PALIER 30 :';ecrire(gh,l0,W/2,G.ligneHaut,6,K.texte,a,'centre');
-      const s1=String(D.coffreHumaine).replace('.',',')+' S',s2=Math.floor(D.coffreRobot/60)+' MIN '+String(Math.floor(D.coffreRobot%60)).padStart(2,'0'),fl=' → ';
+      /* les deux durees ecrites comme le jeu les ecrit (plqDuree, code/voitures/plaque.js:234, arrondi a la seconde) : 18,7 s → 19 S, 80,6 s → 1 MIN 21 (chef, 6/12) */
+      const plqDuree=s=>{s=Math.max(0,Math.round(+s||0));const h=Math.floor(s/3600),mn=Math.floor(s%3600/60),sc=s%60;if(h)return h+' H '+String(mn).padStart(2,'0');if(mn)return mn+' MIN '+String(sc).padStart(2,'0');return sc+' S';};
+      const s1=plqDuree(D.coffreHumaine),s2=plqDuree(D.coffreRobot),fl=' → ';
       const l1=CHARTE.largeurTexte(s1,8),lf=CHARTE.largeurTexte(fl,8),l2=CHARTE.largeurTexte(s2,8),x0=W/2-(l1+lf+l2)/2,y1=G.ligneHaut+104;
       ecrire(gh,s1,x0,y1,8,K.cyanClair,a);ecrire(gh,fl,x0+l1,y1,8,K.texte,a);ecrire(gh,s2,x0+l1+lf,y1,8,K.or,a);
       const ah=a*eOut(t01(f,D.moyenne[0]+40,D.moyenne[0]+56)),l3='UNE AUTRE MAIN + '+D.heuresCalcul+' H D\'ÉVOLUTION';

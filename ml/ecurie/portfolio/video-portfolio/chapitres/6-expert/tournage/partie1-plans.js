@@ -33,14 +33,18 @@ for(let f=0;f<N;f++){const depuis=G0+GT[f];
 const camera=[{de:0,a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3}];
 /* verdict partie 1 v1, point 1 : le robot atterrit AU PLAFOND de la grotte a l'image 437 (demi-tonneau en 5 images, haut de la caisse y = -0,98
    jusqu'a la fin) ; la poursuite tient le haut du MONDE, donc la camera passait cote dessous de caisse (on voyait le dessous, roues en l'air).
-   En attendant « haut: caisse » au studio : de 436 a 442 (le demi-tonneau est a 437-441) la camera passe du cote du toit (hauteur 2,6 -> -2,6 le long du haut du monde) en
-   tournant de 180 degres (roulis), puis reste ainsi : le toit est en haut de l'image (cadrage.js --toujours, critere du toit a +-60 degres). */
-const FLIP=436,FLIP_A=442,SENS=1,ROULIS=JSON.parse(fs.readFileSync(path.join(__dirname,'partie1-robot-roulis.json'),'utf8'));   /* roulis de 442 a 860 : clés tirées de la mesure du toit (voir ce fichier) */
+   A partir de 442 (le demi-tonneau est a 437-441) la camera est du cote du toit (hauteur -2,6 le long du haut du monde) et tourne de ~180
+   degres (roulis) : le toit est en haut de l'image (cadrage.js --toujours, critere du toit a +-60 degres). La transition : voir cameraR. */
+const FLIP_A=442,ROULIS=JSON.parse(fs.readFileSync(path.join(__dirname,'partie1-robot-roulis.json'),'utf8'));   /* roulis de 442 a 860 : clés tirées de la mesure du toit (voir ce fichier) */
 /* les coupes au milieu de deux images ((n - 0,5)/60 : l'image n ouvre le plan ; regle de la chef, etat/studio.md : une coupe pile sur une image
    peut l'envoyer au plan d'avant, une secousse d'une image) */
 const C9=n=>(n-0.5)/60;
-const cameraR=[{de:0,a:C9(FLIP),camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
-  {de:C9(FLIP),a:C9(FLIP_A),camera:'poursuite',cible:null,recul:7,hauteur:[2.6,-2.6],viseHaut:0,vise:2,fov:62,roulis:[0,180*SENS],lissage:3},
+/* v4 (chef, 6/12 midi : « pas plus vite que ~3 degres par image », mal de mer) : la transition faite a la main tournait l'image de 36,7 degres
+   par image (tournage/vitesse-roulis.cjs) ; le « haut »: "caisse" du studio (fad8f8808) aussi, 16 degres par image lisse sur 20, 13 sur 48 (il
+   moyenne les vecteurs : un demi-tonneau de 5 images reste concentre au milieu). Donc UNE COUPE FRANCHE a 442, juste apres le demi-tonneau :
+   avant, le haut du monde (on voit la caisse monter au plafond, la grotte immobile) ; a partir de 442, la camera cote toit, retournee
+   (roulis ~180), la caisse a l'endroit. Aucune rotation continue de l'image. */
+const cameraR=[{de:0,a:C9(FLIP_A),camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
   {de:C9(FLIP_A),a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:-2.6,viseHaut:-0.8,vise:2,fov:62,roulis:{cles:ROULIS.cles},lissage:3}];
 /* verdict partie 1 v1, point 6 : a la mort de l'humaine (choc a l'image ~599) la caisse faisait ~170 px, floue. De 580 la poursuite se rapproche
    (recul 7 -> 5,5, hauteur 2,6 -> 2,1), presque sans lissage (la camera ne traine plus derriere la caisse qui s'arrete) et l'obturateur passe a 0,2. */

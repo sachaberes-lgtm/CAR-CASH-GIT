@@ -109,3 +109,25 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
 - **Mort à 774,33 s** (`tournage/fin-expert-mort.json`) : le contrôle dans le navigateur est EXACT (15 665/15 665 décisions). Le temps du plan est une table, avec saut, ralenti ×0,25, choc à l'image 147, ×0,1, puis temps arrêté. Neuf caméras essayées pour le saut (cam-mort-a … h, g2). On garde g2 : une poursuite qui plonge, repère à plat (`plat:true`), viseHaut −1,9. L'expert fait au moins 120 px sur 418 images sur 419. La dernière (773,89 s) montre la caisse sur la tranche en plein tonneau : 80 px de large, mais 335 px de haut, entière dans le cadre.
 - **km/h** : depuis le studio 62ad55a0a, la colonne 4 du sons.json est exacte. `montage-v2.html` la lit (au sol seulement, mode 1) et note sa source dans le résultat. `sons-corriges.cjs` ne refait les km/h et l'argent que s'ils sont tous à 0.
 - **Chaîne d'après tournage** : `montage/apres-tournage.sh` enchaîne le contrôle du film TOURNÉ (EXACT, `garde.ok`, traversées), le cadrage, les sons corrigés aux images gardées, la conduite et le mixage, le montage, puis la planche numérotée (`planche-numerotee.py` : seconde · plan · temps de course · bot et son « +N S »).
+
+## 6/12, midi — partie 1 v2 (verdict v1 refusé, 10 corrections ; plan accordé avec une correction de chiffre)
+- **Les moyennes du coffre** (`donnees-xeon/RESUME.md`, l. 38) : vie moyenne 18,7 s (main humaine) contre 80,6 s (main de robot), sur les graines
+  jamais utilisées pour choisir. **Le coffre n'a que 13 épreuves (humaine) et 14 (robot)**, 12 graines en commun : les fourchettes sont larges
+  (RESUME.md, l. 56). L'écran garde « EN MOYENNE » et n'écrit jamais de rapport (« ×4 »).
+- **Écrites comme le jeu écrit une durée** : `plqDuree` (`code/voitures/plaque.js:234`, `Math.round` à la seconde), recopiée dans
+  `montage/montage-partie1.html` et appliquée aux DEUX chiffres : 18,7 s → « 19 S », 80,6 s → « 1 MIN 21 » (comme 141,97 s → « 2 MIN 22 »).
+- **Ligne d'honnêteté** sous les chiffres : « UNE AUTRE MAIN + 302 H D'ÉVOLUTION ». Les deux voitures sont deux pilotes : `c1f50ef15e62`
+  (main humaine, 1re génération, 29,9 h) et `d1760aa670de` (main de robot, 16 gènes mutés, 28 générations, **302 h**, rattachées au robot).
+  RESUME.md le dit : le gain de la seule main n'a pas été mesuré. DÉCOUPAGE corrigé (« deux pilotes, pas le même cerveau »).
+- **L'étude « même pilote » n'est pas montrée** (`ml/ecurie/etude/trajectoire-dans-le-s/LISEZ-MOI.md`, l. 14-17 : 28 s → 69 s sur 16 grottes) :
+  mon recompte sur ses données brutes donne 28,7 → 65,5 s, sur 15 épreuves et non 16. L'écart n'est pas expliqué, donc on ne l'affiche pas
+  (décision du chef).
+- **Le chrono** : le HUD du jeu écrit son chrono de frénésie en `M:SS` (`frenDuree`, `code/gameplay/frenesie.js:221`) et ses décimales
+  françaises avec une virgule (`VERSION PRINCIPALE/index.html`, l. 40338 : `LANG==='fr'?',':'.'`). Le montage écrit `M:SS,d` (frenDuree plus
+  le dixième, avec la virgule du jeu).
+- **10 et 20 décisions/s, sur les rejeux FILMÉS** : `ml/ecurie/etude/trajectoire-dans-le-s/epreuve-trace.js` relancé sur la graine 7000129,
+  palier 30, grotte, avec les deux pilotes filmés. Il refait les mêmes courses que les rejeux `h-g7000129` et `r-g7000129` (12,11 s et 106,5 s
+  tenues, mort « roche » aux images 5702 et 11328, comme `sorties/h-7000129.json` et `r-7000129.json`). Traces (labo, hors dépôt) :
+  `ch6/touches/filmes/trace-h-7000129.json` : 948 décisions, 946 des 947 intervalles valent 0,1 s (**10/s**) ;
+  `trace-r-7000129.json` : 3 647 décisions, 3 636 des 3 646 intervalles valent 0,05 s (**20/s**). Les tics du son (gauche et droite) sont
+  posés sur ces décisions (`montage/son-partie1.cjs --trace-h/--trace-r`).

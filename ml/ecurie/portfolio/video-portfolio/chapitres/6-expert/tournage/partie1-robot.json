@@ -887,32 +887,13 @@
  "plans": [
   {
    "de": 0,
-   "a": 7.258333333333334,
+   "a": 7.358333333333333,
    "camera": "poursuite",
    "cible": "r-g7000129",
    "recul": 7,
    "hauteur": 2.6,
    "vise": 2,
    "fov": 62,
-   "lissage": 3
-  },
-  {
-   "de": 7.258333333333334,
-   "a": 7.358333333333333,
-   "camera": "poursuite",
-   "cible": "r-g7000129",
-   "recul": 7,
-   "hauteur": [
-    2.6,
-    -2.6
-   ],
-   "viseHaut": 0,
-   "vise": 2,
-   "fov": 62,
-   "roulis": [
-    0,
-    180
-   ],
    "lissage": 3
   },
   {

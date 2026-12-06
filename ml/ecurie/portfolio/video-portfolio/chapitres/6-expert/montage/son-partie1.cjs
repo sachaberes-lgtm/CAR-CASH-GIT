@@ -39,7 +39,7 @@ const N = D.tempsFort, sons = [], bilan = {};
 function imageDe(IM, t) { for (let f = 0; f < IM.length - 1; f++) { const a = IM[f].course, b = IM[f + 1].course; if (a <= t && t < b) return [f, Math.round((t - a) / (b - a) * 800)]; } return null; }
 /* les decisions : la trace (images de course ou le cerveau a decide) ou, faute de mieux, les appuis du journal des touches */
 function decisions(trace, rejeu) {
-  if (trace && fs.existsSync(trace)) { const T = lireJ(trace); return { source: 'trace ' + path.basename(trace), images: T.decisions.map(x => Array.isArray(x) ? x[0] : x.image) }; }
+  if (trace && fs.existsSync(trace)) { const T = lireJ(trace); return { source: 'trace ' + path.basename(trace), images: T.decisions.map(x => Array.isArray(x) ? x[0] : x.image != null ? x.image : Math.round(x.t * 60)) }; }   /* epreuve-trace.js : { t (s de course), volant… } */
   const R = lireJ(rejeu), out = []; let i = 0; for (const [, n, l] of R.touches.matchAll(/(\d*)([A-Za-z])/g)) { i += +(n || 0); if (l === l.toUpperCase()) out.push(i); }
   return { source: 'appuis du journal ' + path.basename(rejeu), images: [...new Set(out)] };
 }

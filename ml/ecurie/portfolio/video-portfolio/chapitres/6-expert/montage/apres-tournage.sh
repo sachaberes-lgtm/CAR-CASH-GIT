@@ -36,18 +36,20 @@ node "$ICI/sons-corriges.cjs" "$FILM" "$VIDEO_LABO/$LABOR" "$SON/sons-$NOM" ${GA
 IMAGES=$(python3 -c "import json,sys;print(len(json.load(open(sys.argv[1]))['images']))" "$SON/sons-$NOM/images.json")
 [ "${JUSQUA:-9}" -lt 4 ] && { echo "arret apres l etape 3 (JUSQUA)"; exit 0; }
 echo "== 4. son ($IMAGES images)"
-( cd "$VP" && node reglages/lancer-page.cjs son "conduite.html?plan=../../ch6/son/sons-$NOM&voiture=0&nom=conduite-$NOM-hote" "$SON" --qui "ch6 son conduite $NOM" 2>&1 | tail -3 )
+( cd "$VP" && node reglages/lancer-page.cjs son "conduite.html?plan=../../ch6/son/sons-$NOM&voiture=0&palier=30&nom=conduite-$NOM-hote" "$SON" --qui "ch6 son conduite $NOM" 2>&1 | tail -3 )
 cat > "$SON/partition-$NOM.json" <<EOF
 { "images": $IMAGES, "graine": 6,
   "pistes": [ { "fichier": "ch6/son/conduite-$NOM-hote.wav", "image": 0 } ],
   "studio": [ { "plan": "$SON/sons-$NOM", "image": 0 } ] }
 EOF
 ( cd "$VP/son" && node mixer.cjs "$SON/partition-$NOM.json" --sortie "$SON/$NOM.wav" | tail -4 )
+# la soumission au niveau de la charte-son (verdict partie 1 v1, point 4) : -14 LUFS, crete vraie <= -1 dBTP (son/masteriser.cjs)
+( cd "$VP/son" && node masteriser.cjs "$SON/$NOM-maitre" "$SON/$NOM.wav" | tail -4 )
 echo "== 5. montage"
 PLANR=$(rel "$PLAN"); GR=${GARDER:+$(rel "$GARDER")}
 PNOM=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['nom'])" "$PLAN")
-( cd "$VP" && node reglages/lancer-page.cjs chapitres/6-expert/montage "montage-v2.html?film=$FILMR&plan=$PNOM&robot=$HOTE&labo=$LABOR&plan9=$PLANR${GR:+&garder=$GR}&son=ch6/son/$NOM.wav&nom=ch6-$NOM.mp4" "$M" --qui "ch6 montage $NOM" 2>&1 | tail -3 )
+( cd "$VP" && node reglages/lancer-page.cjs chapitres/6-expert/montage "montage-v2.html?film=$FILMR&plan=$PNOM&robot=$HOTE&labo=$LABOR&plan9=$PLANR${GR:+&garder=$GR}&son=ch6/son/$NOM-maitre-complet.wav&nom=ch6-$NOM.mp4" "$M" --qui "ch6 montage $NOM" 2>&1 | tail -3 )
 echo "== 6. planche"
 python3 "$ICI/planche-numerotee.py" "$M/ch6-$NOM.mp4" "$FILM" "$PLAN" "$M/ch6-$NOM-planche.jpg" ${GARDER:+--garder "$GARDER"} --pas 0.5 --colonnes 6
-$FF -v error -i "$M/ch6-$NOM.mp4" -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume" || true
+$FF -nostats -i "$M/ch6-$NOM.mp4" -vn -af ebur128=peak=true -f null - 2>&1 | grep -A12 "^\[Parsed_ebur128.*Summary" | grep -E "I:|Peak:" || true
 echo "fini : $M/ch6-$NOM.mp4"
