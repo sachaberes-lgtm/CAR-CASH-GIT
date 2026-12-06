@@ -33,7 +33,8 @@ const W=1920,H=1080;let TOILE=null;
     const p=M.plans.find(x=>i>=x.de&&i<x.a),src=p.source||{},L=src.film?lecteurs[src.film]:null;
     if(i===Math.max(DE,p.de))R.plans.push({plan:p.id,de:i,film:L?src.film:null,images:L?L.images:0});
     let film=null;
-    if(L){const k=(src.image||0)+(i-p.de);if(k>=L.images)throw new Error(p.id+' : image '+k+' demandée, le film en a '+L.images);film=await L.image(k);}
+    /* source.remplace = {"image du film": autre image} (6/12, chef : ch1-t image 40 = caméra de l'élan → copie de 41 ; une image dupliquée ne se voit pas) */
+    if(L){let k=(src.image||0)+(i-p.de);if(src.remplace&&src.remplace[k]!=null)k=src.remplace[k];if(k>=L.images)throw new Error(p.id+' : image '+k+' demandée, le film en a '+L.images);film=await L.image(k);}
     /* ===== LES NIVEAUX D'UN PLAN (6/12, chef : P01 « baisser l'exposition au montage », le secours du décor éteint) =====
        plan.niveaux = {noir, gain} : v ← gain·max(0, v − noir)/(1 − noir) sur chaque canal, AVANT l'étalonnage commun (qui reste posé une
        seule fois) ; le décor sombre tombe au noir, la traînée (proche du blanc) reste. Sans « niveaux » : l'image du film telle quelle. */

@@ -122,7 +122,11 @@
    "a": 1045,
    "source": {
     "film": "ch1/films/ch1-t/ch1-t.mp4",
-    "image": 40
+    "image": 40,
+    "remplace": {
+     "40": 41
+    },
+    "remplace_pourquoi": "ch1-t v2c : l'image 40 (1re de T1) est la caméra de l'élan, 6 m à côté ; copie de l'image 41 (chef, 6/12). L'image 371 (1re de L, encore T3) est gardée : continue avec 370."
    }
   },
   {
