@@ -7,7 +7,7 @@ Session `ch1`, branche `claude/video-ch1-accroche-7186f8` (partie de `video-port
 | étape | état |
 |---|---|
 | découpage à l'image près | fait : `DECOUPAGE.md` (v1) |
-| animatique | faite : `animatique/animatique.html` (maquette three.js, durées exactes, grille d'hypervitesse, son de remplacement coupé par défaut) ; montrée à Sacha |
+| animatique | faite : `animatique/animatique.html` (maquette three.js, durées exactes, grille d'hypervitesse, son de remplacement coupé par défaut) ; publiée pour Sacha : https://claude.ai/artifact/UpXJGJTLhZuo9pTmnpvm6h (page privée, la boucle hypervitesse convertie en MP3 à côté, non commitée) |
 | demandes aux autres | envoyées : `$VIDEO_LABO/demandes/ch1-pour-{casting,studio,charte-son,ch7}.md` |
 | tournage | attend `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE`, les moments de `casting` |
 | essai de 10 s, chapitre complet, planche contact | à faire |

@@ -362,7 +362,7 @@ function frise(f){fx.clearRect(0,0,1500,84);fx.fillStyle='#130f25';fx.fillRect(0
 
 /* ===== LE SON (seulement après un geste ; coupé par défaut) ===== */
 let AC=null,tampon=null,sonOn=false,noeuds=[];
-const URLS=['hypervitesse.m4a','../../../../../../../VERSION%20PRINCIPALE/assets/audio/music/boucles/hypervitesse.m4a'];
+const URLS=['hypervitesse.mp3','../../../../../../../VERSION%20PRINCIPALE/assets/audio/music/boucles/hypervitesse.m4a'];
 async function chargerSon(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(tampon)return;
   for(const u of URLS){try{const r=await fetch(u);if(!r.ok)continue;tampon=await AC.decodeAudioData(await r.arrayBuffer());return;}catch(e){}}}
 function arreterSon(){for(const n of noeuds){try{n.stop();}catch(e){}}noeuds=[];}
