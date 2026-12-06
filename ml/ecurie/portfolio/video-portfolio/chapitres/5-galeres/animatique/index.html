@@ -74,7 +74,14 @@ document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();el('j
 window.planche=function(L){const o=document.createElement('canvas');o.width=1920;o.height=1080;const ox=o.getContext('2d');joue=false;
   ctx.fillStyle='#222';ctx.fillRect(0,0,1920,1080);L.forEach((g,i)=>{window.DESSINS.dessiner(ox,g);ctx.drawImage(o,(i%4)*480,Math.floor(i/4)*360,478,268);
   ctx.fillStyle='#fff';ctx.font='20px monospace';ctx.fillText(String(g),(i%4)*480+6,Math.floor(i/4)*360+292);});return 'ok';};
-Promise.all([document.fonts.load('32px "Press Start 2P"').catch(()=>{}),pret]).then(()=>{rendre();requestAnimationFrame(boucle);});
+/* ?planche : une image par seconde du chapitre (55 cases, 8 × 7 de 240 × 135), seule sur la page, pour la validation */
+function plancheSecondes(){const o=document.createElement('canvas');o.width=1920;o.height=1080;const ox=o.getContext('2d');
+  const c=document.getElementById('c');c.width=1920;c.height=945;document.body.innerHTML='';document.body.style.margin='0';document.body.appendChild(c);c.style.cssText='width:1920px;height:945px';
+  const k=c.getContext('2d');k.fillStyle='#000';k.fillRect(0,0,1920,945);
+  for(let s=0;s<55;s++){const g=Math.min(D.TOTAL-1,s*D.IPS+30),p=window.DESSINS.dessiner(ox,g);const x=(s%8)*240,y=Math.floor(s/8)*135;
+    k.drawImage(o,x+1,y+1,238,133);k.fillStyle='rgba(0,0,0,.7)';k.fillRect(x+1,y+1,96,16);k.fillStyle='#fff';k.font='12px monospace';k.fillText(s+',5 s · '+p.id,x+4,y+13);}
+  document.title='planche-prete';}
+Promise.all([document.fonts.load('32px "Press Start 2P"').catch(()=>{}),pret]).then(()=>{if(/planche/.test(location.search)){plancheSecondes();return;}rendre();requestAnimationFrame(boucle);});
 })();
 </script>
 </body>

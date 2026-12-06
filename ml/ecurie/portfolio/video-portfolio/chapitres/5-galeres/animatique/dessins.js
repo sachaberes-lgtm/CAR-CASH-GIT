@@ -91,10 +91,10 @@ function plan(ctx,f,p){const lf=f-D.img(p.de),dur=D.img(p.a)-D.img(p.de),q=lf/du
   case 'P1':jeu(ctx,'train-15000',lf,{zoom:1.1,panX:.3,zoomV:.0008});bandeau(ctx,f,D.img(2),1);
     if(b>=4.5)texte(ctx,'OCT. 2026',W-M,M+24,{taille:16,align:'right',couleur:C.grisC});aTourner(ctx,'P1 · poursuite basse dans la meute du run de 300 générations (5799d5bb1)');break;
   case 'P2':jeu(ctx,'train-4000',lf,{zoom:1.25,panX:.6,panY:-.4});aTourner(ctx,'P2 · une voiture prend le bord et décolle');break;
-  case 'P3':{const fige=lf>dur-D.IT&&lf<dur-4;jeu(ctx,'train-9000',fige?dur-D.IT:lf,{zoom:1.3,panX:-.3,fige:fige});
-    explosion(ctx,W*.72,H*.38,(lf-(dur-4))/40,420,3);aTourner(ctx,'P3 · elle ne revient pas : explose en l\'air (temps figé avant l\'impact)');break;}
+  case 'P3':{jeu(ctx,'train-9000',lf,{zoom:1.3,panX:-.3});
+    explosion(ctx,W*.72,H*.38,(lf-(dur-4))/40,420,3);aTourner(ctx,'P3 · elle ne revient pas : explose en l\'air, temps réel');break;}
   case 'P4':jeu(ctx,'train-22000',lf,{zoom:1.35,ox:-300,oy:120});explosion(ctx,W*.62,H*.42,(lf-dur*.45)/45,460,4);aTourner(ctx,'P4 · une deuxième, autre angle');break;
-  case 'P5':jeu(ctx,'train-4000',lf*.3,{zoom:1.5,miroir:1,ox:200});explosion(ctx,W*.45,H*.4,(lf-dur*.4)/60,520,5);aTourner(ctx,'P5 · une troisième, de face, au ralenti');break;
+  case 'P5':jeu(ctx,'train-4000',lf,{zoom:1.5,miroir:1,ox:200});explosion(ctx,W*.45,H*.4,(lf-dur*.4)/45,520,5);aTourner(ctx,'P5 · une troisième, de face');break;
   case 'P6':jeu(ctx,'train-22000',lf,{zoom:1.02,zoomV:.0003});
     for(let k=0;k<6;k++){const t0=dur*(.12+k*.14);explosion(ctx,W*(.3+hach(k,9)*.5),H*(.25+hach(k,10)*.3),(lf-t0)/40,180,20+k);}
     bas(ctx,'300 GÉNÉRATIONS',f,D.img(18),{monte:72,taille:48});
@@ -105,7 +105,7 @@ function plan(ctx,f,p){const lf=f-D.img(p.de),dur=D.img(p.a)-D.img(p.de),q=lf/du
     aTourner(ctx,'P7 · pilote d\'élite SANS frein, course naturelle (casting), vers la mine');break;
   case 'P8':{const ral=lf<D.IT;jeu(ctx,'b05',ral?lf*.25:D.IT*.25+(lf-D.IT),{zoom:1.15,zoomV:.002,fige:ral});
     if(lf<D.IT*1.1)vitesse(ctx,536);explosion(ctx,W*.55,H*.55,(lf-D.IT)/70,700,8);
-    bas(ctx,'LE FREIN N\'EXISTAIT PAS',f,D.img(40),{taille:40});aTourner(ctx,'P8 · ralenti au bord de la mine, puis la roche');break;}
+    bas(ctx,'IL NE FREINAIT JAMAIS',f,D.img(40),{taille:40});aTourner(ctx,'P8 · ralenti interpolé du studio au bord de la mine, puis la roche');break;}
   case 'P9':jeu(ctx,'a4-grotte',dur-lf,{zoom:1.2,miroir:1});ctx.save();ctx.fillStyle='rgba(90,80,140,.12)';ctx.fillRect(0,0,W,H);ctx.restore();
     toucheBas(ctx,W-M-112,H-M-220,112,0);sprite(ctx,['o...o...','oo..oo..','ooo.ooo.','oooooooo','ooo.ooo.','oo..oo..','o...o...'].map(l=>l.split('').reverse().join('')),{o:(f>>3)%2?C.blanc:C.grisC},M,M,6);
     aTourner(ctx,'P9 · retour arrière, même approche, caméra de côté');break;
@@ -122,6 +122,7 @@ function plan(ctx,f,p){const lf=f-D.img(p.de),dur=D.img(p.a)-D.img(p.de),q=lf/du
   case 'P13':{jeu(ctx,'a1-nuages',lf,{zoom:1.1,zoomV:.0008});
     const u=cl((b-72)/3,0,1),hy=Math.sin(u*Math.PI);ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=C.cyan;ctx.shadowColor=C.cyan;ctx.shadowBlur=30;ctx.fillRect(W*.5-60,H*.62-hy*260,120,48);ctx.restore();
     texte(ctx,'LÉO · VRAI JOUEUR',W*.5,H*.62-hy*260-32,{taille:16,align:'center',couleur:C.cyan,alpha:cl((b-71)*2,0,1)});
+    texte(ctx,'SA VRAIE COURSE, POSÉE SUR LA MÊME ROUTE',W-M,M+24,{taille:12,align:'right',couleur:C.grisC});
     if(b>=76&&b<77){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,0,W,H);}
     tampon(ctx,W*.5,H*.42,(b-77)*D.IT/22,'BOT',C.rouge,1.3);bas(ctx,'ET AUSSI LÉO',f,D.img(77),{taille:48,couleur:C.rouge,halo:C.rouge});
     aTourner(ctx,'P13 · fantôme de Léo (sa course du 24/11) sur la route 0 de la graine 6000740');break;}
@@ -129,7 +130,7 @@ function plan(ctx,f,p){const lf=f-D.img(p.de),dur=D.img(p.a)-D.img(p.de),q=lf/du
   default:grilleMorts(ctx,f);}
 }
 /* le fantôme de Sacha : les deux courses AUX MÊMES SECONDES (départ commun), vue de côté qui suit. Abscisse et hauteur réelles, 10 relevés
-   par seconde (donnees/fantome.json). Sacha s'envole et coupe 3,3 km ; le bot roule. Le film : le studio, sur la route 0 de 6000740. */
+   par seconde (donnees/fantome.json). Sacha s'envole et coupe 3,2 km ; le bot saute 54 m avec la meute puis roule. Le film : le studio, sur la route 0 de 6000740. */
 function fantome(ctx,f,p){const lf=f-D.img(p.de),t=lf/D.IPS;jeu(ctx,'b09',lf,{zoom:1.08,panX:-.15});
   ctx.save();ctx.fillStyle='rgba(10,8,36,.3)';ctx.fillRect(0,0,W,H);ctx.restore();
   if(!FANTOME){texte(ctx,'(données du fantôme non chargées)',W/2,H/2,{taille:16,align:'center'});return;}
@@ -156,10 +157,11 @@ const VIGN=['b01','b02','b03','b04','b05','b06','b07','b08','b09','b10','b11','b
 const ORDRE=(function(){const L=[];for(let j=0;j<10;j++)for(let i=0;i<10;i++)L.push([i,j]);const d=c=>Math.max(Math.abs(c[0]-4.5),Math.abs(c[1]-4.5));
   L.sort((a,b)=>d(a)-d(b)||hach(a[0]*10+a[1],5)-hach(b[0]*10+b[1],5));return L;})();
 function grilleMorts(ctx,f){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const G=D.grille(),bc=f/D.IT;let n=0;while(n<100&&G[n]<=bc)n++;
-  /* les 4 premiers crashs en plein écran (un chasse l'autre), puis la caméra recule sur 4 × 4, puis sur 10 × 10 */
-  const cote=D.coteGrille(Math.max(1,n));const tChg={4:G[4],10:G[16]}[cote]||G[0];const u=lis((bc-tChg)/.5);
-  const coteAv=cote===10?4:1;const cv=cote===1?1:coteAv+(cote-coteAv)*u,tw=W/cv,th=H/cv;
-  const cd=ORDRE[Math.max(0,Math.min(n,4)-1)],centre=cote===1?[cd[0]+.5,cd[1]+.5]:cote===4?[cd[0]+.5+(4.5-cd[0])*u,cd[1]+.5+(4.5-cd[1])*u]:[5,5];
+  /* les 4 premiers crashs en plein écran (un chasse l'autre) ; ensuite la caméra recule AU RYTHME des crashs : côté visible = √(cases posées),
+     pour que l'écran reste plein (les cases arrivent anneau par anneau autour du centre) */
+  const cote=D.coteGrille(Math.max(1,n));const nc=n>=100?100:n-1+lis((bc-G[Math.max(0,n-1)])/Math.max(.01,(G[n]||G[99])-G[Math.max(0,n-1)]));
+  const u=lis((bc-G[4])/.5);const cv=n<=4?1:1+(Math.sqrt(Math.max(4,nc))-1)*Math.min(1,u*1.0+(n>5?1:0)),tw=W/cv,th=H/cv;
+  const cd=ORDRE[Math.max(0,Math.min(n,4)-1)],uc=n<=4?0:u,centre=[cd[0]+.5+(5-(cd[0]+.5))*uc,cd[1]+.5+(5-(cd[1]+.5))*uc];
   for(let k=0;k<n;k++){const [ci,cj]=ORDRE[k];const x=W/2+(ci-centre[0])*tw,y=H/2+(cj-centre[1])*th;if(x>W||y>H||x+tw<0||y+th<0)continue;
     const age=(bc-G[k])*D.IT;ctx.save();ctx.beginPath();ctx.rect(x,y,tw,th);ctx.clip();ctx.translate(x,y);ctx.scale(tw/W,th/H);
     jeu(ctx,VIGN[(k*7)%VIGN.length],age,{zoom:1.15+hach(k,3)*.3,miroir:k%2,panX:.5});explosion(ctx,W*(.35+hach(k,1)*.3),H*(.4+hach(k,2)*.2),(age-8)/50,560,k);ctx.restore();}

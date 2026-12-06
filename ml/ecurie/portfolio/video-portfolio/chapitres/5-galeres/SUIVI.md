@@ -29,7 +29,12 @@ Session `ch5`, branche `claude/video-ch5-galeres-03101b` (partie de `video-portf
 | P14 : Sacha décolle vers 8,8 s, 221 m, 3,2 km en l'air, se pose à 13,25 s ; +2,3 KM | oui | `donnees/fantome.json` : Sacha, `ml/bot/etalon/cashcar-parties-2026-11-23-1950.json`, partie du 23/11 à 19:44:25 (nuages), vol posé à 13,25 s (221 m, 4,68 s) ; relevés en l'air (h > 5 m) de 8,77 à 13,23 s, s 403 → 3 641 m. Témoin : `…/handicap-essai/parties/temoin/6000740.json.gz`, mêmes secondes (t0 = 6,57) : saut de 54 m à 9 s, puis h = 0 de 1 800 à 4 200 m ; fin de fenêtre : Sacha à 3 906 m, le bot à 1 571 m → +2,3 km |
 | 100 MORTS | à faire vrai | 100 crashs réels demandés au casting |
 
-### À trancher par Sacha
+### À trancher par Sacha — tranchés la nuit du 6/12 (option la plus prudente, consigne de la session chef)
+
+- 1 → « OCT. 2026 » ; 2 → « IL NE FREINAIT JAMAIS » (exact) ; 3 → fantôme transposé, dit à l'écran (« SA VRAIE COURSE, POSÉE SUR LA MÊME ROUTE »).
+- Pas d'image figée ni de ralenti par images doublées (verdict ch2) : galère 1 en temps réel ; seul ralenti, celui du studio, interpolé (P8).
+- Soumis à la session chef : `$VIDEO_LABO/validation/ch5-animatique-v1.md` (+ planche une image par seconde).
+
 
 1. **« Les voitures de septembre » : ce sont celles d'octobre.** En septembre, les runs vont jusqu'à 50 générations (`run-seed*.json`, `multi-2026-09-*`). Le run de 300 générations
    et son « 0 figure » datent du **20 octobre** (`5799d5bb1`), toujours dans la copie du jeu (`ml/train/train.html`). Le texte « 300 GÉNÉRATIONS · FIGURES : 0 » est juste ;
@@ -76,4 +81,5 @@ fond #0a0818 ; marge du texte 96 px, positions sur une grille de 8 px.
 | quand | quoi |
 |---|---|
 | 6/12 | Chiffres vérifiés, découpage, données du fantôme, demandes, animatique. |
+| 6/12 nuit | Trois points tranchés prudemment, grille des cent morts au rythme des crashs (√n, écran plein), soumission v1 à la session chef. |
 | 6/12 | « Le jeu d'abord » : découpage refait (17 plans), fantôme transposé sur 6000740 (alignement dans le temps, données vérifiées), animatique sur vraies captures, cent morts : 4 en plein écran puis 4 × 4 et 10 × 10 ; réponses du casting et du studio intégrées. |
