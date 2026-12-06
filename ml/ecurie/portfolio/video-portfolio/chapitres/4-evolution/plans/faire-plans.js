@@ -58,15 +58,18 @@ function plans(q){
       /* brouillon 1 : le travelling de cote perdait la meute, l'orbite de 28 m n'en montrait que 2-3 : poursuite basse DANS la meute, orbite plus large et plus haute */
       {de:5,a:10,camera:'poursuite',cible:'groupe',recul:[7,5],hauteur:[1.3,1.0],cote:[2,-2],vise:14,fov:62},
       {de:10,a:12.5,camera:'orbite',cible:'groupe',rayon:45,hauteur:24,angle:[30,100],fov:55}]});
-  /* C : generation apres generation, CE QUI ARRIVE VRAIMENT a chacun sur la route 0 de 6000481 (scene evolution-un-plan.json du casting) :
-     la 1 tombe a 21,73 s (une tour), la 10 a 50,55 s (en l'air), la 51 finit la route 0 a 53,03 s, la 100 a 60,82 s, la 215 a 56,25 s.
-     Chaque plan finit juste apres ce moment ; la meme poursuite pour tous. */
-  const C=[['g1',1350,225,18.6],['g10',1575,150,48.3],['g51',1725,113,51.45],['g100',1838,75,59.85],['g215',1913,187,53.6]];
-  for(const [k,deb,n,c0] of C){const g=+k.slice(1),d=+(n/60).toFixed(3);
-    L.push({nom:'ch4-C-'+k,debut:deb,duree:d,note:'C : le meilleur de la generation '+g+' sur 6000481, son moment (chute ou fin de la route 0)',
-      voitures:[{rejeu:r(k),teinte:{couleur:GEN[g],force:0.35}}],hote:r(k),
+  /* (verdicts v2b et CASTING-evolution-12-PRET, 6/12 ~10 h) C n'est plus la route 0 de 6000481 : pour chaque generation, LA COURSE LA PLUS PROCHE DE
+     SA MEDIANE (casting, evolution-12-graines.json : g1 et g10 sur 6001517, g51, g100, g215 sur 6000888 ; rejeux de casting/max-entiere copies
+     dans ch4/labo). Chaque plan finit sur la PREMIERE mort de cette course (0,6 s apres), et l'ecran dit « CETTE COURSE : 1RE MORT A t ».
+     g215 prend ensuite la seconde chance (mort totale 200,35 s) : on ne montre et ne dit que la premiere (regle du chef : conditions egales). */
+  const CMED={g1:['meneur-g1-g6001517',94.87],g10:['meneur-g10-g6001517',73.0],g51:['meneur-g51-g6000888',164.72],
+    g100:['meneur-g100-g6000888',177.38],g215:['meneur-g215-g6000888',188.08]};
+  const C=[['g1',1350,225],['g10',1575,150],['g51',1725,113],['g100',1838,75],['g215',1913,187]];
+  for(const [k,deb,n] of C){const g=+k.slice(1),d=+(n/60).toFixed(3),[rj,mort]=CMED[k],c0=+(mort+0.6-d).toFixed(3);
+    L.push({nom:'ch4-C-'+k,debut:deb,duree:d,note:'C : la course de la generation '+g+' la plus proche de sa mediane ('+rj+'), jusqu a sa premiere mort ('+mort+' s)',
+      voitures:[{rejeu:rj,teinte:{couleur:GEN[g],force:0.35}}],hote:rj,
       temps:[{a:0,course:c0},{a:d,course:+(c0+d).toFixed(3)}],
-      plans:[{de:0,a:d,camera:'poursuite',cible:r(k),recul:11,hauteur:3,cote:2.5,vise:10,fov:56}]});}
+      plans:[{de:0,a:d,camera:'poursuite',cible:rj,recul:11,hauteur:3,cote:2.5,vise:10,fov:56}]});}
   /* D-E : les cinq ensemble, la montee, puis la pose longue (le ciel, la camera redescend). La pose longue elle-meme (117 trainees)
      est une demande au studio (pas encore faite) : ce plan donne le mouvement de camera et les cinq, la pose s'y ajoutera. */
   const cinq=['g1','g10','g51','g100','g215'];

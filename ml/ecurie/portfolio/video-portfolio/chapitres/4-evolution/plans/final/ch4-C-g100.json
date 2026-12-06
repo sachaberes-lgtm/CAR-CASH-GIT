@@ -1,6 +1,6 @@
 {
  "nom": "ch4-C-g100",
- "note": "C : le meilleur de la generation 100 sur 6000481, son moment (chute ou fin de la route 0)",
+ "note": "C : la course de la generation 100 la plus proche de sa mediane (meneur-g100-g6000888), jusqu a sa premiere mort (177.38 s)",
  "debutDansLeChapitre": 1838,
  "ips": 60,
  "duree": 1.25,
@@ -16,22 +16,22 @@
  },
  "voitures": [
   {
-   "rejeu": "meneur-g100-g6000481",
+   "rejeu": "meneur-g100-g6000888",
    "teinte": {
     "couleur": "#c335fa",
     "force": 0.35
    }
   }
  ],
- "hote": "meneur-g100-g6000481",
+ "hote": "meneur-g100-g6000888",
  "temps": [
   {
    "a": 0,
-   "course": 59.85
+   "course": 176.73
   },
   {
    "a": 1.25,
-   "course": 61.1
+   "course": 177.98
   }
  ],
  "plans": [
@@ -39,7 +39,7 @@
    "de": 0,
    "a": 1.25,
    "camera": "poursuite",
-   "cible": "meneur-g100-g6000481",
+   "cible": "meneur-g100-g6000888",
    "recul": 11,
    "hauteur": 3,
    "cote": 2.5,

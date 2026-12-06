@@ -1,6 +1,6 @@
 {
  "nom": "ch4-C-g51",
- "note": "C : le meilleur de la generation 51 sur 6000481, son moment (chute ou fin de la route 0)",
+ "note": "C : la course de la generation 51 la plus proche de sa mediane (meneur-g51-g6000888), jusqu a sa premiere mort (164.72 s)",
  "debutDansLeChapitre": 1725,
  "ips": 60,
  "duree": 1.883,
@@ -16,22 +16,22 @@
  },
  "voitures": [
   {
-   "rejeu": "meneur-g51-g6000481",
+   "rejeu": "meneur-g51-g6000888",
    "teinte": {
     "couleur": "#f73fd8",
     "force": 0.35
    }
   }
  ],
- "hote": "meneur-g51-g6000481",
+ "hote": "meneur-g51-g6000888",
  "temps": [
   {
    "a": 0,
-   "course": 51.45
+   "course": 163.437
   },
   {
    "a": 1.883,
-   "course": 53.333
+   "course": 165.32
   }
  ],
  "plans": [
@@ -39,7 +39,7 @@
    "de": 0,
    "a": 1.883,
    "camera": "poursuite",
-   "cible": "meneur-g51-g6000481",
+   "cible": "meneur-g51-g6000888",
    "recul": 11,
    "hauteur": 3,
    "cote": 2.5,

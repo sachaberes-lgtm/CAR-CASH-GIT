@@ -196,7 +196,10 @@ function passageC(f){
   /* (verdict film de travail v1) plus de compteur en haut a droite pendant C : la legende « GÉN. N · UNE COURSE » est le seul compte */
   /* aucun classement de vitesse (verdict chef 5 h 20), aucune conclusion tiree d'une seule course (verdict v2b) */
   const c=D.cinq.find(x=>x.gen===g);
-  legende('GÉN. '+c.gen,(a===1350?'LE MEILLEUR DE CHAQUE GÉNÉRATION · ':'')+'UNE COURSE',f,a+6,b-2,couleurGen(c.gen));
+  /* (chef, CASTING-evolution-12-PRET) la course la plus proche de la mediane de la generation, et son vrai temps : « CETTE COURSE » */
+  const m=D.douze&&D.douze.gens&&D.douze.gens.find(x=>x.gen===g), pm=m&&m.proche&&m.proche.premiere_mort_s;
+  legende('GÉN. '+c.gen,(a===1350?'LE MEILLEUR DE CHAQUE GÉNÉRATION · ':'')+(pm!=null?'CETTE COURSE : 1RE MORT À '+(pm+1e-6).toFixed(1).replace('.',',')+' s':'UNE COURSE'),
+    f,a+6,b-2,couleurGen(c.gen));
 }
 
 /* (verdict chef v2b, 6/12) plus de « TOMBE À / FINIT » : sur une seule graine, c'etait choisir l'image qui conclut. Chaque plan C sera
@@ -263,28 +266,37 @@ function vueDuCiel(f){
     if(f<2560){const [x,y]=zoomC(...route(Math.min(jus,lin(.35,1,q)*.999)));X.fillStyle=C.blanc;X.fillRect(x-5,y-5,10,10);}});
   X.restore();
   if(f<2550)maquette('D2 · LE JEU : LA MONTEE (CAMERA MONTEE)');else maquette('E · LE JEU : LA POSE LONGUE (TRACES DU CASTING)');
-  if(f>=2550&&f<3100){const fin=pas(3060,3100,f);compteur(gc,W/2+390,250,96,pas(2550,2570,f)*(1-fin),f>=3000&&f<3012);
+  if(f>=2550&&f<3100){const fin=D.douze&&D.douze.courseEntiere?pas(3006,3020,f):pas(3060,3100,f);compteur(gc,W/2+390,250,96,pas(2550,2570,f)*(1-fin),f>=3000&&f<3012);
     if(f>=3000&&f<3030){const u=pas(3000,3030,f);X.save();X.strokeStyle=C.or;X.globalAlpha=1-u;X.lineWidth=4;lueur(C.or,30);X.beginPath();X.arc(W/2+40,215,lin(60,420,sortie(u)),0,Math.PI*2);X.stroke();X.restore();sansLueur();}}
   legende('JOUR ET NUIT',Math.floor(D.totaux.heures)+' HEURES',f,2575,2740,C.blanc);
   legende(milliers(D.totaux.courses)+' COURSES',D.totaux.debit24h+' COURSES / HEURE · GÉNÉRATIONS 0 À '+D.totaux.derniere,f,2750,2996,C.cyan);
   if(f>=3000)graphique(f);
 }
-/* ===== E2 : LE GRAPHIQUE DES 12 GRAINES (verdict chef 5 h 20 : « c'est ce graphique qui prouve ; le plan, lui, montre » ; lisible et en grand) =====
-   (verdict v2b) seulement sur la mesure de la COURSE ENTIERE (D.douze.gens, demande v4 au casting) et seulement si elle monte franchement ;
-   sans elle, rien : la route 0 ne mesure pas l'evolution. */
+/* ===== E2 : LE GRAPHIQUE DES 12 GRAINES (verdicts chef 5 h 20, v2b, mesure v1 : la COURSE ENTIERE, sans plafond, regime max) =====
+   Pour chaque generation des cinq : le temps avant la PREMIERE mort (regle du chef : conditions egales), mediane sur les 12 graines (barre),
+   du plus court au plus long (trait fin). Donnees : D.douze.gens = [{gen, med, min, max}] en secondes, tirees de evolution-12-graines.json
+   du casting par faire-donnees-anim.js. Sans cette mesure : rien. Aucun mot de progres (« de mieux en mieux ») : les barres parlent. */
 function graphique(f){
   const G=D.douze;if(!G||!G.gens||!G.courseEntiere)return;
-  const a=pas(3000,3014,f), N=G.graines||12;
+  const T0=3020, a=pas(T0,T0+14,f), N=G.graines||12;   /* le compteur « GÉN. 215 » s'efface de 3000 a 3020 avant (verdict : un seul compte) */
+  const S=Math.ceil(Math.max(...G.gens.map(r=>r.max))/50)*50;
   X.save();X.globalAlpha=.82*a;X.fillStyle=C.noir;X.fillRect(0,0,W,H);X.restore();
-  texte('SUR '+N+' GRAINES',MARGE,170,22,C.gris,f-3004,3300-f,{lueur:0,vite:3});
-  texte('NE TOMBENT PAS SUR LA ROUTE 0',MARGE,236,44,C.blanc,f-3008,3300-f,{vite:3});
-  const x0=MARGE+300, L=W-x0-MARGE-300, h=96, y0=330;
-  G.gens.forEach((r,k)=>{const y=y0+k*(h+40), u=sortie(pas(3020+k*10,3070+k*10,f)), col=couleurGen(r.gen);
-    texte('GÉN. '+r.gen,MARGE,y+h*.68,34,col,f-3016-k*10,3300-f,{lueur:12,vite:4});
-    X.save();X.globalAlpha=a;X.strokeStyle='rgba(244,240,255,.25)';X.lineWidth=2;X.strokeRect(x0,y,L,h);
-    for(let j=1;j<N;j++){X.beginPath();X.moveTo(x0+L*j/N,y);X.lineTo(x0+L*j/N,y+h);X.stroke();}
-    lueur(col,18);X.fillStyle=col;X.fillRect(x0,y,L*r.debout/N*u,h);sansLueur();X.restore();
-    if(u>.98)texte(r.debout+' / '+N,x0+L+30,y+h*.68,40,C.blanc,f-3070-k*10,3300-f,{lueur:10,vite:4});});
+  texte('SECONDES AVANT LA PREMIÈRE MORT',MARGE,200,44,C.blanc,f-T0-4,3300-f,{vite:3});
+  const x0=MARGE+300, L=W-x0-MARGE-60, h=84, y0=290;
+  G.gens.forEach((r,k)=>{const y=y0+k*(h+40), u=sortie(pas(T0+16+k*10,T0+60+k*10,f)), col=couleurGen(r.gen), yb=y+h-8;
+    texte('GÉN. '+r.gen,MARGE,y+44,34,col,f-T0-12-k*10,3300-f,{lueur:12,vite:4});
+    /* du plus court au plus long : un trait fin SOUS la barre (l'etiquette de la barre ne se lit pas comme le maximum) */
+    X.save();X.globalAlpha=a*u*.6;X.strokeStyle=C.blanc;X.lineWidth=2;X.beginPath();
+    X.moveTo(x0+L*r.min/S,yb);X.lineTo(x0+L*r.max/S,yb);X.moveTo(x0+L*r.min/S,yb-8);X.lineTo(x0+L*r.min/S,yb+8);
+    X.moveTo(x0+L*r.max/S,yb-8);X.lineTo(x0+L*r.max/S,yb+8);X.stroke();X.restore();
+    X.save();X.globalAlpha=a;lueur(col,18);X.fillStyle=col;X.fillRect(x0,y,L*r.med/S*u,52);sansLueur();X.restore();
+    if(u>.98)texte(Math.round(r.med)+' s',x0+L*r.med/S+20,y+42,30,C.blanc,f-T0-60-k*10,3300-f,{lueur:10,vite:4});});
+  texte('MÉDIANE · '+N+' GRAINES · TRAIT : DE LA PLUS COURTE À LA PLUS LONGUE',MARGE,y0+5*(h+40)+10,16,C.gris,f-T0-70,3300-f,{lueur:0,vite:3});
+  /* la phrase autorisee par le chef (« GÉN. 215 TIENT 2 FOIS PLUS LONGTEMPS QUE GÉN. 1 ») : calculee, dite seulement si le rapport est proche d'un entier ;
+     jamais une phrase qui dirait que ca monte a chaque generation (la 10 est sous la 1) */
+  const g1=G.gens.find(r=>r.gen===1), gz=G.gens.find(r=>r.gen===D.totaux.derniere);
+  if(g1&&gz){const q=gz.med/g1.med, k=Math.round(q);
+    if(k>=2&&Math.abs(q-k)<.1)texte('GÉN. '+gz.gen+' TIENT '+k+' FOIS PLUS LONGTEMPS QUE GÉN. 1',MARGE,y0+5*(h+40)+80,34,C.or,f-T0-110,3300-f,{lueur:14,vite:3});}
 }
 function milliers(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
 /* l'horaire de la pose longue : la generation g (1 a 215) passe au compteur a l'image tPose(g) ; lent puis de plus en plus vite, 215 a l'image 3000 */

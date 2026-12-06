@@ -51,7 +51,29 @@ const cinq=SCENE.pilotes.map(p=>({gen:p.generation,id:(/([0-9a-f]{12})/.exec(p.q
   tombe:p.mort_route0?+p.mort_route0.t.toFixed(2):null,finit:p.sortie_route0_s!=null?+p.sortie_route0_s.toFixed(2):null}));
 let douze=null;
 const F12=[path.join(CASTING,'evolution-12-graines.json'),path.join(LABO,'casting','evolution-12-graines.json')].find(f=>fs.existsSync(f));
-if(F12)douze={source:F12.startsWith(LABO)?'$VIDEO_LABO/casting/evolution-12-graines.json':'casting/scenes/evolution-12-graines.json',brut:JSON.parse(fs.readFileSync(F12,'utf8'))};
+if(F12){const B=JSON.parse(fs.readFileSync(F12,'utf8'));
+  /* regle du chef : on compare sur la PREMIERE mort (conditions egales) ; tout doit etre exact et fini, sinon rien */
+  const gens=cinq.map(c=>{const G=B.generations.find(x=>x.generation===c.gen);if(!G)return null;const P=G.stats.premiere_mort_s,Dm=G.stats.distance_premiere_mort_m;
+    return {gen:c.gen,bon:G.courses===12&&G.exactes===12&&G.non_finies===0,med:P.mediane,min:P.min,max:P.max,distMed:Dm.mediane,palierMed:G.stats.palier.mediane,
+      secondeChance:G.seconde_chance_prise,proche:G.la_plus_proche_de_la_mediane&&(pr=>{const pg=G.par_graine.find(x=>x.graine===pr.graine)||{};
+        return {graine:pr.graine,rejeu:path.basename(pr.rejeu||'','.json'),premiere_mort_s:pg.premiere_mort_s,cause_premiere_mort:pg.cause_premiere_mort,
+          seconde_chance:!!pg.seconde_chance,duree_s:pr.duree_s};})(G.la_plus_proche_de_la_mediane)};});
+  if(gens.every(g=>g&&g.bon))douze={source:F12.startsWith(LABO)?'$VIDEO_LABO/casting/evolution-12-graines.json':'casting/scenes/evolution-12-graines.json',
+    courseEntiere:true,graines:B.graines.length,regime:B.regime,tmax:B.tmax,regle:'temps avant la PREMIERE mort (stats.premiere_mort_s), mediane sur les graines',gens};}
+/* en attendant ce fichier : le lot brut du casting, les memes 60 courses (casting/max-entiere, tmax 600 s, regime max, controlees exactes).
+   On n'en tire rien si une course n'est pas exacte, n'a pas fini par une mort (« temps ») ou a pris la seconde chance (premiere mort inconnue). */
+const LOT=path.join(LABO,'casting','max-entiere','lots','evolution-entiere.jsonl');
+if(!F12&&fs.existsSync(LOT)){
+  const cs=fs.readFileSync(LOT,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l));
+  const med=v=>{v=v.slice().sort((a,b)=>a-b);const n=v.length;return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;};
+  const gens=cinq.map(c=>{const r=cs.filter(x=>x.id==='meneur-g'+c.gen);
+    const bon=r.length===12&&r.every(x=>x.exacte&&!x.chancePrise&&x.cause!=='temps');
+    const t=r.map(x=>x.duree_s), m=med(t), proche=r.slice().sort((a,b)=>Math.abs(a.duree_s-m)-Math.abs(b.duree_s-m))[0];
+    return {gen:c.gen,bon,n:r.length,med:+m.toFixed(2),min:Math.min(...t),max:Math.max(...t),palierMed:med(r.map(x=>x.palier)),
+      proche:proche&&{graine:proche.graine,duree_s:proche.duree_s,cause:proche.cause,rejeu:path.basename(proche.rejeu,'.json')}};});
+  if(gens.every(g=>g.bon))douze={source:'$VIDEO_LABO/casting/max-entiere/lots/evolution-entiere.jsonl (lot du casting, en attendant evolution-12-graines.json)',
+    courseEntiere:true,graines:12,regle:'temps avant la PREMIERE mort ; aucune seconde chance prise',gens};
+}
 const T=D.totaux;
 const out={source:D.source.commit,familles:D.familles,nNombres:nombres.length,
   totaux:{heures:T.heures,derniere:T.derniereGeneration,generations:T.generationsFinies,courses:T.coursesJouees,jours:Math.round(T.jours),debit24h:T.debit24h_h,

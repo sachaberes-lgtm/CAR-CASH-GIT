@@ -1,6 +1,6 @@
 {
  "nom": "ch4-C-g1-brouillon",
- "note": "C : le meilleur de la generation 1 sur 6000481, son moment (chute ou fin de la route 0) — BROUILLON : doublures de la nuit, 2 i/s, pour la planche",
+ "note": "C : la course de la generation 1 la plus proche de sa mediane (meneur-g1-g6001517), jusqu a sa premiere mort (94.87 s) — BROUILLON : doublures de la nuit, 2 i/s, pour la planche",
  "debutDansLeChapitre": 1350,
  "ips": 2,
  "duree": 3.75,
@@ -16,22 +16,22 @@
  },
  "voitures": [
   {
-   "rejeu": "meneur-g1-g6000481",
+   "rejeu": "meneur-g1-g6001517",
    "teinte": {
     "couleur": "#9b4bf1",
     "force": 0.35
    }
   }
  ],
- "hote": "meneur-g1-g6000481",
+ "hote": "meneur-g1-g6001517",
  "temps": [
   {
    "a": 0,
-   "course": 18.6
+   "course": 91.72
   },
   {
    "a": 3.75,
-   "course": 22.35
+   "course": 95.47
   }
  ],
  "plans": [
@@ -39,7 +39,7 @@
    "de": 0,
    "a": 3.75,
    "camera": "poursuite",
-   "cible": "meneur-g1-g6000481",
+   "cible": "meneur-g1-g6001517",
    "recul": 11,
    "hauteur": 3,
    "cote": 2.5,

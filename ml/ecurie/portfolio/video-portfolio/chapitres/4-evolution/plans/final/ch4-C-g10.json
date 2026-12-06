@@ -1,6 +1,6 @@
 {
  "nom": "ch4-C-g10",
- "note": "C : le meilleur de la generation 10 sur 6000481, son moment (chute ou fin de la route 0)",
+ "note": "C : la course de la generation 10 la plus proche de sa mediane (meneur-g10-g6001517), jusqu a sa premiere mort (73 s)",
  "debutDansLeChapitre": 1575,
  "ips": 60,
  "duree": 2.5,
@@ -16,22 +16,22 @@
  },
  "voitures": [
   {
-   "rejeu": "meneur-g10-g6000481",
+   "rejeu": "meneur-g10-g6001517",
    "teinte": {
     "couleur": "#af49f2",
     "force": 0.35
    }
   }
  ],
- "hote": "meneur-g10-g6000481",
+ "hote": "meneur-g10-g6001517",
  "temps": [
   {
    "a": 0,
-   "course": 48.3
+   "course": 71.1
   },
   {
    "a": 2.5,
-   "course": 50.8
+   "course": 73.6
   }
  ],
  "plans": [
@@ -39,7 +39,7 @@
    "de": 0,
    "a": 2.5,
    "camera": "poursuite",
-   "cible": "meneur-g10-g6000481",
+   "cible": "meneur-g10-g6001517",
    "recul": 11,
    "hauteur": 3,
    "cote": 2.5,
