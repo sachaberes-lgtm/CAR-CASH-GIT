@@ -27,7 +27,7 @@ décalent avec elle (le découpage est écrit en temps de musique, pas en second
 
 | | images | durée | musique (proposée) | ce qui se passe |
 |---|---|---|---|---|
-| A | 0–750 | 12,5 s | suspendue (la note grave de la fin du ch. 6 qui tient), **un seul accord à 300** = APESANTEUR mesure 1 | l'échelle se replie en fenêtre sur la meute, titre, la main de robot qui descend… et se retire. NON. RESTER HUMAIN. |
+| A | 0–750 | 12,5 s | suspendue (la note grave de la fin du ch. 6 qui tient), **un seul accord à 300** = APESANTEUR mesure 1 | la meute du jeu ; l'échelle en petite fenêtre, la petite main de robot (1,5 s)… NON. ; puis un bot à main humaine de près : RESTER HUMAIN. |
 | B | 750–1 650 | 15 s = 6 mesures | APESANTEUR mesures 4 à 9, qui remonte | la meute de 16 en travelling latéral, le ralenti du rattrapage |
 | C | 1 650–2 016 | 6,1 s = 12 temps | NÉON DRIVE à plein | le final en rafale : un plan par temps (≈ 0,51 s), deux en demi-temps |
 | D | 2 016–2 260 | 4,1 s = 2 mesures | **coupée** : le temps arrêté est le silence avant le dernier impact | la meute figée en plein vol, la caméra tourne autour |
@@ -36,25 +36,26 @@ décalent avec elle (le découpage est écrit en temps de musique, pas en second
 Écart au script (4:22 meute, 4:40 rafale, 4:52 logo) : meute 4:22,5–4:37,5, rafale + temps arrêté + atterrissage 4:37,5–4:47,7, logo à 4:53,8
 (6,2 s à l'écran). La meute perd 3 s au profit de la montée finale.
 
-## A — La meute, l'échelle en fenêtre, la main (0–750)
+## A — La meute, l'échelle en petite fenêtre, la main (0–750)
 
-**Consigne de Sacha relayée par ch3 (6/12)** : l'échelle n'est plus qu'une petite surimpression de quelques secondes sur le jeu. La meute du jeu est
-donc là dès le début, en un seul travelling latéral qui continue sans coupe jusqu'au mouvement B ; l'échelle (composant de ch3) est une fenêtre
-incrustée en haut à droite ; la main de robot est grande, dans l'image, au-dessus de la fenêtre.
+**Consignes de Sacha (6/12)** : le JEU d'abord, de vraies parties filmées ; les illustrations tombent à quelques secondes, en surimpression
+légère sur le jeu, jamais à sa place. La main de robot dorée devient donc **petite et courte (1,5 s)**, posée sur la petite fenêtre de
+l'échelle ; tout le reste du mouvement est la meute du jeu, en un seul travelling latéral qui continue sans coupe jusqu'au mouvement B.
 
 | plan | images | image | texte | son du jeu (dans le fichier) |
 |---|---|---|---|---|
-| A0 raccord | 0 | l'image de la fin du ch. 6 : l'échelle plein écran, barreaux 1 à 6 allumés, l'expert allumé, le milieu éteint (sans les textes du ch. 6) | — | — |
-| A1 repli + titre | 8–52 | l'échelle se replie en fenêtre (40 % de l'écran, en haut à droite, filet violet) et découvre la meute de nuit, en travelling latéral | — | moteurs de la meute |
-| A1 titre | 26–86 | le titre du chapitre à gauche, sur un voile sombre (1 s) | `07 · LE CHOIX` (proposé : voir les questions) | — |
-| A2 | 86–150 | la meute roule ; la fenêtre de l'échelle avec son trou | — | — |
-| A3 la main descend | 150–270 | la main de robot dorée entre par le haut, doigts ouverts, et descend sur la fenêtre ; une lueur d'or monte dans les marches éteintes 7 à 30 (elles ne s'allument pas : aucun bot ne les tient) ; sa lumière d'or tombe aussi sur la meute | — | un souffle qui monte (charge de nitro, filtrée) |
-| A4 le suspens | 270–300 | tout tient, le servo de la main tremble d'un pixel. **Demi-seconde de silence** | — | silence |
-| A5 NON | 300 | **l'accord**. La main s'arrête net ; la lueur d'or s'éteint d'un coup, sur les marches comme sur la meute ; `NON.` claque à gauche | `NON.` | — |
-| A6 la main se retire | 300–580 | les doigts se referment à moitié, la main remonte et sort par le haut, son or se ternit, ses diodes s'éteignent | `NON.` | — |
-| A7 RESTER HUMAIN | 450 | `RESTER HUMAIN.` sous `NON.`, sur le temps fort de la mesure 2 | `NON.` / `RESTER HUMAIN.` | — |
-| A8 tenue | 580–690 | la meute, la fenêtre | les deux lignes | — |
-| A9 | 690–750 | les textes sortent (690–705) ; la fenêtre se défait (690–736) ; la caméra redescend vers la meute | — | — |
+| A0 raccord | 0–8 | l'image de la fin du ch. 6 : l'échelle plein écran (sans les textes du ch. 6) | — | — |
+| A1 JEU + repli | 8–52 | l'échelle se replie en petite fenêtre (32 % de la largeur, en haut à droite, filet violet) et découvre **la meute, de nuit, en travelling latéral** (route 0) | — | moteurs de la meute |
+| A1 titre | 26–86 | le titre posé sur le premier plan, à gauche (1 s) | `07 · LE CHOIX` | — |
+| A2 JEU | 86–210 | la meute roule ; la petite fenêtre de l'échelle avec son trou | — | — |
+| A3 la main | 210–300 | une petite main de robot dorée descend sur la fenêtre (1,3 s), une lueur d'or monte dans les marches éteintes 7 à 30 (elles ne s'allument pas : aucun bot ne les tient) et effleure la meute ; 286–300 : le servo tremble d'un pixel, **silence** | — | silence à partir de 270 |
+| A4 NON | 300–336 | **l'accord**. La lueur s'éteint net ; la main remonte, la fenêtre se replie et disparaît (0,6 s) ; `NON.` claque à gauche, dans le ciel | `NON.` | — |
+| A5 JEU | 336–450 | la meute, plein écran, plus rien par-dessus que `NON.` | `NON.` | moteurs |
+| A6 JEU | 450–690 | la caméra se rapproche d'**un bot de la meute** (au tiers droit) : à main humaine, il corrige sa trajectoire d'un petit coup de volant (casting : un bot à palier humain qui rattrape un écart, route 0) | `NON.` / `RESTER HUMAIN.` (450) | moteur proche |
+| A7 JEU | 690–750 | les textes sortent (690–705) ; la caméra recule dans la meute | — | — |
+
+Surimpression fabriquée dans ce mouvement : la fenêtre de l'échelle 8–336 (5,5 s, 10 % de l'écran) dont la main 210–336 (2,1 s, retrait
+compris). Plein écran fabriqué : l'image de raccord 0–8 seulement.
 
 ## B — La meute à main humaine (750–1 650)
 
@@ -82,11 +83,11 @@ Courses : le **jeu map par map** de `casting`, et les rejeux de `ch2` refilmés 
 | plan | images | image |
 |---|---|---|
 | R1 | 1 650–1 681 | **nitro** : gros plan arrière, la flamme qui s'allume sur le temps fort |
-| R2 | 1 681–1 711 | **vrille** : orbite autour d'une voiture qui vrille en l'air |
+| R2 | 1 681–1 711 | **vrille** : de côté, caméra qui glisse le long d'une voiture qui vrille en l'air (pas d'orbite : l'orbite dans la vrille est au ch. 1) |
 | R3 | 1 711–1 742 | **nuage** : la voiture crève un nuage, caméra en poursuite |
 | R4 | 1 742–1 772 | **néons** : la ville sous la pluie, reflets sur la route, travelling au ras |
 | R5 | 1 772–1 803 | **planète** : l'espace, la planète sous la route, plan large |
-| R6 | 1 803–1 833 | Pics de Jade, drone qui plonge |
+| R6 | 1 803–1 833 | Pics de Jade, la caméra descend derrière la voiture entre deux pics (pas de plongée de drone : elle est au ch. 1) |
 | R7 | 1 833–1 864 | grotte, caméra embarquée |
 | R8 | 1 864–1 894 | canyon, poursuite basse, raccourci |
 | R9 | 1 894–1 925 | ailes ouvertes au-dessus de la mer, plongée |
@@ -109,15 +110,41 @@ Le seul de la fin (le ch. 1 a le sien). Il sert le final : c'est le silence avan
 
 | plan | images | image | texte | son |
 |---|---|---|---|---|
-| E1 atterrissage | 2 260 | **la meute retombe sur la route sur le temps fort** (impact, la caméra encaisse) | — | impact, NÉON DRIVE revient |
-| E2 la montée | 2 280–2 626 | la caméra quitte la meute et monte, douce puis de plus en plus vite, en s'inclinant vers le bas ; la meute devient 16 points ; la route se révèle tout entière, couverte des traînées de **milliers de courses** (la pose longue, qui s'allume de 2 380 à 2 560) | — | moteurs qui s'éloignent |
+| E1 atterrissage | 2 260 | **la meute retombe sur la route sur le temps fort** (l'impact du jeu, la caméra encaisse ; pas d'éclair ajouté) | — | impact, NÉON DRIVE revient |
+| E2 la montée | 2 280–2 626 | la caméra quitte la meute et monte (≈ 300 m, assez bas pour que le faisceau des traînées ait de la largeur), douce puis de plus en plus vite, en s'inclinant vers le bas ; la meute devient 16 points ; la route se révèle tout entière, couverte des traînées de **milliers de courses** (la pose longue, qui s'allume de 2 380 à 2 560) | — | moteurs qui s'éloignent |
 | E3 la lumière monte | 2 540–2 626 | **proposé** : des traînées, la lumière se détache et monte vers le haut du cadre, où elle se rassemble en blocs | — | une montée |
 | E4 le logo | 2 626 | le logo CASH CAR en pixel or est fait de cette lumière : le dernier bloc se pose sur le temps fort, éclair, puis un reflet le balaie | `CASH CAR` | **accord final** |
 | E5 la signature | 2 748 | en dessous : `CASH CAR · [NOM DU COLLECTIF]` (mesure suivante) | `CASH CAR · [NOM DU COLLECTIF]` | le moteur s'éloigne |
 | E6 tenue | 2 748–2 940 | le logo tient ; la caméra monte encore à peine ; les traînées continuent de couler sous lui | — | — |
-| E7 noir | 2 940–3 000 | fondu au noir ; le logo s'éteint en dernier (2 970–3 000) | — | la queue de l'accord |
+| E7 noir | 2 940–3 000 | fondu au noir ; le logo s'éteint en dernier (2 966–2 994), les dernières images sont noires | — | la queue de l'accord |
 
 La dernière image de la vidéo (2 999) est noire.
+
+## Le jeu d'abord : le compte
+
+Consigne de Sacha (6/12) : la vidéo est faite de vraies parties filmées dans le vrai jeu ; ce qui est fabriqué à part tombe à quelques
+secondes, en surimpression légère, jamais à la place du jeu.
+
+| ce qui est à l'écran | images | part du chapitre |
+|---|---|---|
+| **le jeu plein écran** (meute, rattrapage, rafale, temps arrêté, atterrissage, montée, pose longue) | 8–2 940 | **97,7 %** |
+| fabriqué plein écran : l'échelle du raccord avec le ch. 6 | 0–8 | 0,3 % (0,13 s) |
+| fabriqué en surimpression : la petite fenêtre de l'échelle (≈ 10 % de l'écran), dont la main de robot 210–336 | 8–336 | 5,5 s sur le jeu |
+| fabriqué en surimpression : le logo fait de la lumière des traînées, la signature | 2 560–2 994 | 7,2 s sur le jeu |
+| noir de fin | 2 940–3 000 | 1 s |
+
+Dans l'animatique, « le jeu » est encore un petit monde de remplacement (boîtes colorées, une route) : chaque plan nomme la course et la caméra
+qui le remplaceront (colonne « source » des annotations), tournées par le studio dans le vrai jeu, en régime max.
+
+## Les choix de la nuit (Sacha dort : l'option la plus prudente, notée)
+
+0. Redites avec le ch. 1 (verdict de la session chef) : pas de drone qui plonge ni d'orbite dans une vrille ici ; le temps arrêté du ch. 7 tourne de 200° (le ch. 1 fait un tour complet), sur un autre saut de groupe.
+
+1. Signature sous le logo : **comme le script**, `CASH CAR · [NOM DU COLLECTIF]` ; le retrait de « CASH CAR » redondant reste proposé.
+2. Dernière image : **noire** (2 999 l'est pour de bon ; le logo s'éteint de 2 966 à 2 994).
+3. Le logo fait de la lumière des traînées : accordé par la session chef (6/12).
+4. Titre : `07 · LE CHOIX`, posé sur le premier plan (règle commune).
+5. Aucun éclair blanc de transition (à l'accord de 300 et à l'atterrissage de 2 260) : le jeu et la musique marquent seuls ces temps.
 
 ## Ce qui est à moi, ce qui vient des autres
 
@@ -126,7 +153,7 @@ La dernière image de la vidéo (2 999) est noire.
 | titre pixel du chapitre | `charte-son` (composant titre) | en attendant : l'animatique le dessine avec la police du jeu |
 | la meute de fond du mouvement A | `casting` + `studio` | même travelling que B, en continu |
 | l'échelle avec son trou | `ch3` (`ECHELLE-PRETE`, fusionnée) | montée dans l'animatique, en fenêtre |
-| main de robot dorée | **ch7** (`graphismes/main-robot.js`) | faite ; proposée à `ch6` pour que ses mains soient de la même famille |
+| main de robot dorée (surimpression de 1,5 s) | **ch7** (`graphismes/main-robot.js`) | faite ; proposée à `ch6` pour que ses mains soient de la même famille |
 | logo final + signature | **ch7** (`graphismes/logo-final.js`), d'après le logo de la charte quand il arrive | fait (provisoire) |
 | textes NON. / RESTER HUMAIN. / meute | `charte-son` (animations de texte) | en attendant : l'animatique |
 | meute tout public, rattrapage, saut raté, décollage groupé | `casting` | demande posée (`$VIDEO_LABO/demandes/ch7-pour-*.md`) |

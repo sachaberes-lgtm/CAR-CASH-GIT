@@ -76,7 +76,7 @@ process.on('exit',fermer);process.on('SIGINT',()=>process.exit(130));process.on(
       const c=document.createElement('canvas');c.width=cols*(w+m)+m;c.height=rows*(h+m+bande)+m;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
       const t=document.getElementById('ecran');x.imageSmoothingQuality='high';
       L.forEach(function(f,n){window.rendreImage(f,{annotations:false});const cx=m+(n%cols)*(w+m),cy=m+Math.floor(n/cols)*(h+m+bande);x.drawImage(t,cx,cy,w,h);
-        x.fillStyle='#d9d2f2';x.font='13px ui-monospace,monospace';const s=250+f/60;x.fillText('image '+f+'  '+Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0'),cx+2,cy+h+16);});
+        x.fillStyle='#d9d2f2';x.font='13px ui-monospace,monospace';const s=Math.floor((250+f/60)*10)/10;x.fillText('image '+f+'  '+Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0'),cx+2,cy+h+16);});
       return c.toDataURL('image/png');})()`,600000);
     const f=path.join(sortie,nom+'-planche.png');fs.writeFileSync(f,Buffer.from(d.split(',')[1],'base64'));console.log('planche :',f,liste.length,'images');
   }
