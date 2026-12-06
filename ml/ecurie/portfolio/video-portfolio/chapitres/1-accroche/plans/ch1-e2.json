@@ -1,0 +1,81 @@
+{
+ "nom": "ch1-e2",
+ "note": "Chapitre 1, E2 (images 135-216) : face a face, la voiture fonce vers l'objectif et le depasse au ras (nuages, ~3 000 km/h). Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
+ "duree": 1.366667,
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "s0-g6000481",
+   "nom": "secours de l'expert (pilote de depart de la pepiniere, main de robot 3,2)",
+   "teinte": {
+    "couleur": "#ffd75e",
+    "force": 0.55,
+    "trainee": "#ff3ec8"
+   }
+  }
+ ],
+ "hote": "s0-g6000481",
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.0,
+  "noir": 0.0,
+  "saturation": 1.0,
+  "vignette": 0.0,
+  "grain": 0.0,
+  "pourquoi": "neutre : l'etalonnage commun est pose une fois par l'encodeur commun"
+ },
+ "temps": [
+  {
+   "a": 0,
+   "course": 306.4
+  },
+  {
+   "a": 1.366667,
+   "course": 307.766667
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 1.366667,
+   "camera": "drone",
+   "cible": "s0-g6000481",
+   "hauteur": [
+    0.6,
+    0.9
+   ],
+   "recul": [
+    -25,
+    6
+   ],
+   "cote": [
+    1.6,
+    1.6
+   ],
+   "vise": [
+    0,
+    12
+   ],
+   "fov": 32
+  }
+ ]
+}

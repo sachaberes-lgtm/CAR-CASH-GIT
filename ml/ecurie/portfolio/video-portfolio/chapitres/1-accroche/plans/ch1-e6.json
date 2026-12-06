@@ -1,0 +1,71 @@
+{
+ "nom": "ch1-e6",
+ "note": "Chapitre 1, E6 (images 466-547) : pose a 314,52 s (alignee a 0 degre, figure payee) sur le 2e temps, elle repart. Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
+ "duree": 1.366667,
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "s0-g6000481",
+   "nom": "secours de l'expert (pilote de depart de la pepiniere, main de robot 3,2)",
+   "teinte": {
+    "couleur": "#ffd75e",
+    "force": 0.55,
+    "trainee": "#ff3ec8"
+   }
+  }
+ ],
+ "hote": "s0-g6000481",
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.0,
+  "noir": 0.0,
+  "saturation": 1.0,
+  "vignette": 0.0,
+  "grain": 0.0,
+  "pourquoi": "neutre : l'etalonnage commun est pose une fois par l'encodeur commun"
+ },
+ "temps": [
+  {
+   "a": 0,
+   "course": 314.17
+  },
+  {
+   "a": 1.366667,
+   "course": 315.536667
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 1.366667,
+   "camera": "fixe",
+   "cible": "s0-g6000481",
+   "pris": 0.26,
+   "decalage": [
+    7,
+    0,
+    20
+   ],
+   "fov": 40
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "nom": "ch1-e1",
+ "note": "Chapitre 1, E1 (images 52-134) : poursuite basse, nitro, 2 300 km/h dans la grotte. Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
+ "duree": 1.383333,
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "s0-g6000481",
+   "nom": "secours de l'expert (pilote de depart de la pepiniere, main de robot 3,2)",
+   "teinte": {
+    "couleur": "#ffd75e",
+    "force": 0.55,
+    "trainee": "#ff3ec8"
+   }
+  }
+ ],
+ "hote": "s0-g6000481",
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.0,
+  "noir": 0.0,
+  "saturation": 1.0,
+  "vignette": 0.0,
+  "grain": 0.0,
+  "pourquoi": "neutre : l'etalonnage commun est pose une fois par l'encodeur commun"
+ },
+ "temps": [
+  {
+   "a": 0,
+   "course": 353.85
+  },
+  {
+   "a": 1.383333,
+   "course": 355.233333
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 1.383333,
+   "camera": "poursuite",
+   "cible": "s0-g6000481",
+   "recul": 5,
+   "hauteur": 0.5,
+   "cote": 0.8,
+   "vise": 8,
+   "fov": 38
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "nom": "ch1-e45",
+ "note": "Chapitre 1, E4-E5 (images 300-465) : elle quitte le bord expres (311,92 s), double salto (312,58 et 313,18 s), temps reel ; orbite autour d'elle. Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
+ "duree": 2.766667,
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "s0-g6000481",
+   "nom": "secours de l'expert (pilote de depart de la pepiniere, main de robot 3,2)",
+   "teinte": {
+    "couleur": "#ffd75e",
+    "force": 0.55,
+    "trainee": "#ff3ec8"
+   }
+  }
+ ],
+ "hote": "s0-g6000481",
+ "trainee": {
+  "duree": 0.6,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.0,
+  "noir": 0.0,
+  "saturation": 1.0,
+  "vignette": 0.0,
+  "grain": 0.0,
+  "pourquoi": "neutre : l'etalonnage commun est pose une fois par l'encodeur commun"
+ },
+ "temps": [
+  {
+   "a": 0,
+   "course": 310.75
+  },
+  {
+   "a": 2.766667,
+   "course": 313.516667
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 1.383333,
+   "camera": "poursuite",
+   "cible": "s0-g6000481",
+   "recul": 8,
+   "hauteur": [
+    3,
+    6
+   ],
+   "vise": 10,
+   "fov": 50
+  },
+  {
+   "de": 1.383333,
+   "a": 2.766667,
+   "camera": "orbite",
+   "cible": "s0-g6000481",
+   "rayon": 7,
+   "hauteur": 1.5,
+   "angle": [
+    30,
+    210
+   ],
+   "fov": 45
+  }
+ ]
+}
