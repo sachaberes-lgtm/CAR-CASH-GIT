@@ -13,6 +13,7 @@
    <nom>.mp4, planche.jpg, controle.json, sons.json, images.json, tourner.log, serveur.log. */
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn,execFileSync}=require('child_process'),NV=require('./navigateur.js');
+const MAIN_R=require('./main-du-rejeu.js');
 const A=process.argv.slice(2),opt=(n,d)=>{const i=A.indexOf('--'+n);return i>=0?A[i+1]:d;},a=n=>A.includes('--'+n);
 const VL=process.env.VIDEO_LABO;if(!VL){console.error('VIDEO_LABO obligatoire (le labo commun, hors du depot)');process.exit(1);}
 if(!A[0]||!fs.existsSync(A[0])){console.error('usage : tourner.js <plan.json> [--sortie <dossier>] [--controle-seul] [--essai <images>]');process.exit(1);}
@@ -45,12 +46,14 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
   /* LES COURSES SANS ECRAN (la reference du controle) d'abord, 3 a la fois, HORS des verrous : rejouer.js --serie (plusieurs minutes chacune) */
   {const RJ=path.resolve(__dirname,'..','..','..','..','labo','rejouer.js'),tampon=path.join(LABO,'tampon');fs.mkdirSync(tampon,{recursive:true});
     const a9=PLAN.voitures.map(v=>v.rejeu).filter((x,i,A)=>A.indexOf(x)===i).filter(n=>{const r=path.join(LABO,'rejeux',n+'.json'),s=path.join(tampon,'serie-'+n+'.json');
-      if(!fs.existsSync(r))throw new Error('rejeu introuvable dans le labo du studio : '+n);return !fs.existsSync(s)||fs.statSync(s).mtimeMs<fs.statSync(r).mtimeMs;});
+      if(!fs.existsSync(r))throw new Error('rejeu introuvable dans le labo du studio : '+n);if(!fs.existsSync(s)||fs.statSync(s).mtimeMs<fs.statSync(r).mtimeMs)return true;
+        /* une course a main de robot : sa serie doit avoir ete faite a sa cadence (marque serie-<n>.main-<D>, 6/12) */
+        const m9=MAIN_R.mainDe(JSON.parse(fs.readFileSync(r,'utf8')));return !!m9&&!fs.existsSync(s.replace(/\.json$/,'.main-'+m9.decision));});
     if(a9.length)dire('courses sans ecran a rejouer d\'abord : '+a9.join(', '));
     let i=0;const un=()=>new Promise(ok=>{const n=a9[i++];if(!n)return ok();const t=Date.now();
       let ecr9=false;try{ecr9=!!JSON.parse(fs.readFileSync(path.join(LABO,'rejeux',n+'.json'),'utf8')).ecritures;}catch(e){}
-      const p=spawn(process.execPath,[ecr9?path.join(__dirname,'rejouer-ecritures.js'):RJ,path.join(LABO,'rejeux',n+'.json'),'--serie',path.join(tampon,'serie-'+n+'.json')],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:'ignore'});
-      p.on('close',c=>{dire('  sans ecran '+n+' : '+(c===0?'exacte':'DIFFERENTE de son rejeu (code '+c+')')+' en '+Math.round((Date.now()-t)/1000)+' s');un().then(ok);});});
+      const p=spawn(process.execPath,[ecr9?path.join(__dirname,'rejouer-ecritures.js'):path.join(__dirname,'rejouer-main.js'),path.join(LABO,'rejeux',n+'.json'),'--serie',path.join(tampon,'serie-'+n+'.json')],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:'ignore'});
+      p.on('close',c=>{{const m9=MAIN_R.mainDe(JSON.parse(fs.readFileSync(path.join(LABO,'rejeux',n+'.json'),'utf8')));if(m9)fs.writeFileSync(path.join(tampon,'serie-'+n+'.main-'+m9.decision),'main de robot '+m9.decision+','+m9.appui+'\n');}dire('  sans ecran '+n+' : '+(c===0?'exacte':'DIFFERENTE de son rejeu (code '+c+')')+' en '+Math.round((Date.now()-t)/1000)+' s');un().then(ok);});});
     await Promise.all(Array.from({length:Math.max(1,Math.min(3,+opt('a-la-fois',3)))},un));}
   if(!SEUL&&!a('sans-verrou-tournage')){
     /* ===== LA FILE A TICKETS (6/12/2026, session chef : « la file du tournage est le goulot ») =====
