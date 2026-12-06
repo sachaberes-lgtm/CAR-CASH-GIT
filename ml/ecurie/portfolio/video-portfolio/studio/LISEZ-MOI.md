@@ -18,7 +18,7 @@ Le film et ses annexes arrivent dans `$VIDEO_LABO/studio/films/<nom du plan>/` (
 | `<nom>.mp4` | le film : 1920 × 1080, 60 i/s constantes, H.264 High, yuv420p, BT.709 plage limitée, sans son (`-refuse.mp4` s'il n'a pas passé le contrôle) ; `<nom>.mov` en ProRes 422 HQ si `sortie.codec` vaut `"prores"` |
 | `planche.jpg` | la planche contact : une image par seconde, avec le temps du film, le temps de la course et le numéro du plan |
 | `controle.json` | le contrôle d'exactitude de chaque voiture (voir plus bas) |
-| `sons.json` | la piste des sons : l'état de chaque voiture à chaque image du film (mode, nitro, argent, km/h, distance à la caméra, visible) |
+| `sons.json` | la piste des sons : l'état de chaque voiture à chaque image du film (mode, nitro, argent, km/h, distance à la caméra, visible, boom) |
 | `images.json` | pour chaque image du film : le temps de la course montré, l'image du jeu, le plan de caméra, et **la position à l'écran de chaque voiture** (`ecran` : `[x, y]` du point 1,6 m au-dessus du toit, `[x, y]` du centre, visible 0/1, en pixels de l'image de sortie ; l'ordre est `voitures`) : pour poser étiquettes, touches, particules |
 | `camera.json` | pour chaque image du film : la caméra (position, visée, haut, champ, roulis, en mètres du monde) et la pose de chaque voiture |
 | `tourner.log`, `serveur.log` | les journaux |
@@ -123,6 +123,9 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
 - **Le repère de la route** : les décalages (derrière, au-dessus, à côté) se comptent dans le repère du mouvement de la cible (son avant en 3D, le
   haut perpendiculaire à cet avant) : sur une route en pente la caméra reste au-dessus de la route. `"plat": true` sur un plan = l'ancien repère
   (avant à l'horizontale, haut vertical). La `montee` garde la verticale du monde.
+- **`"haut": "caisse"`** (6/12, chef et ch6 ; ou `"haut": "<rejeu>"`) sur un plan : la caméra prend le haut de la voiture, lissé sur
+  `hautLissage` images (8 par défaut, gaussienne, jamais à travers une coupe), pour sa position ET pour l'image : une caisse qui se retourne en
+  vol reste à l'endroit à l'écran, le monde bascule, et la route au-dessus devient un sol. Preuve : `films/haut-caisse-essai`.
 - **`secousses`** (au niveau du plan entier) : `[{"a": 6.4, "duree": 0.1, "amplitude": 0.12, "roulis": 1.2}]` : un choc amorti, le même à chaque
   rendu (un atterrissage : ~6 images).
 
@@ -159,18 +162,60 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   l'écran de la carrosserie, en px de l'image de sortie, sans jets ni lueurs), `cachee` (1 si le décor la cache : deux rayons caméra →
   caisse, centre et toit, arrêtés par une maille opaque du décor à plus de 1 m de la caisse), `bord` (1 si elle déborde du cadre), et
   `cameraDecor` (1 si la caméra est dans le décor : une maille à moins de 1,5 m devant elle, ou prise entre deux surfaces à moins de 3 m
-  au-dessus et au-dessous). Le bilan est dans `controle.json` → `_plan.cadre`, sur la partie `utile` :
+  au-dessus et au-dessous ; 2 si elle est DERRIÈRE une surface : un des six rayons, devant, derrière, haut, bas, côtés, touche le dos
+  d'une face à moins de 2 m, comme sous la chaussée ou dans une roche ; 3 si elle a TRAVERSÉ une surface depuis l'image d'avant, dans le même
+  plan : une caméra rapide passe la chaussée entre deux images. Pour ces rayons-là, toutes les faces comptent des deux côtés).
+  ⚠ Les rayons ont besoin des sommets des pistes, que le jeu jette une fois envoyés au GPU (`memLibere`) : la passe 2 charge donc le jeu
+  avec `&memoire=ancien`, qui ne change que la mémoire (`"memoireAncien": false` dans le plan = sans, et alors la route ne bloque aucun
+  rayon). `controle.json` → `_plan.passe2` dit si le monde du film a refait EXACTEMENT la course de l'hôte : décisions, hasard, image coupée,
+  route, et avec quelle mémoire (`memoire`). Le bilan est dans `controle.json` → `_plan.cadre`, sur la partie `utile` :
   taille (la caisse sujet, cible du plan de caméra, ≥ 120 px, les autres montrées ≥ 60 px), occultation (une caisse montrée cachée),
   écran (deux caisses montrées dont les centres à l'écran sont plus proches que la moitié de la plus large), chacune en échec au-delà de
   6 images d'affilée ; caméra dans le décor en échec dès 1 image.
   `"cadre": {"taille": {"sujet": 120, "autres": 60}, "max": 6, "maxCamera": 1, "exige": ["taille", "occultation", "ecran", "camera"]}`
-  dans le plan choisit ce qui fait échouer. **Sans `cadre`, tout est mesuré, seule la caméra dans le décor fait échouer.** Le film reste,
+  dans le plan choisit ce qui fait échouer. Par plan de caméra (6/12, meute v3) : `"montrees": [rejeux]` = les caisses que ce plan montre ;
+  les autres y sont des figurants, comptés ni pour la taille, ni pour l'occultation, ni pour le recouvrement : un traînard qui sort du cadre ne fait
+  pas échouer. `"sujets": [rejeux]` = tenues à la taille du sujet en plus de la `cible`, par exemple pour une cible `barycentre`. **Sans `cadre`, tout est mesuré, seule la caméra dans le décor fait échouer.** Le film reste,
   `tourner.js` sort en 1 et le dit (« CADRE (…) → PLAN EN ECHEC »).
+- **Le cadre, suite (6/12, verdict meute v3 de la chef)** :
+  - **largeur** = l'étendue horizontale, à l'écran, des SOMMETS de la carrosserie (dédoublonnés à 5 cm, 3 000 au plus), sans les ailes de vol
+    (une pièce dont le centre est à plus de 1,2 m de l'axe). Les ailes restent à l'image. La boîte en 8 coins dépassait l'œil de 5 à 44 % sur
+    une caisse en roulis (avec les ailes, de 50 à 60 %). `?boiteDiag=1` (`tourner.js --boite-diag`) journalise la boîte et ses pièces.
+  - **toutes les caisses à l'écran comptent** (taille, bord, occultation, recouvrement), figurant ou pas ; `"cadre": {"figurants": "libres"}`
+    = l'ancienne règle (seules les `montrees` du plan).
+  - **bord** : une caisse coupée par le bord du cadre plus de `maxBord` (3) images d'affilée ; échec si `exige` contient `"bord"`.
+  - **croix** : `angleHaut` (images.json) = l'angle entre l'axe caméra → caisse et le haut de la caisse ; sous 30° (de dessus) ou au-delà
+    de 150° (de dessous), plus de `max` images : échec pour un SUJET si `exige` contient `"croix"`, avertissement pour les autres.
+  - **devant l'objectif** : `devantObjectif` (images.json) = la part de 5 × 5 rayons à travers l'image qui touchent le décor à moins de 4 m ;
+    avertissement au-delà de 10 %.
+  - **bougé** : `bouge` (images.json), en px de l'image de sortie sur la fenêtre de l'obturateur : `caisses` = le déplacement du centre de
+    chaque caisse à l'écran ; `cadre` = le plus grand déplacement de neuf points du cadre par la seule ROTATION de la caméra (panoramique,
+    bascule, roulis : tout le cadre file ; le décor qui défile dans un travelling n'en est pas). Bilan `_plan.cadre.bouge` : un sujet au-delà
+    de `bougeMax` (15) px, le cadre au-delà de `bougeCadreMax` (30) px. Échec si `exige` contient `"flou"` (sujet, plus de `max` images),
+    avertissement sinon.
+  - **coupes posées pile sur une image** (`CAMERAS.coupesPile`, `_plan.coupesPile`, annoncées par `tourner.js`) : une coupe à moins de 1/1 000 s
+    de l'instant d'une image. « SECOUSSE » = l'image de la coupe va au plan d'AVANT. Poser les coupes au milieu de deux images, (n − 0,5)/60.
+    `$VIDEO_LABO/studio/outils/coupes-pile.cjs <plans>` les cherche dans des plans sans les tourner.
+  - **hors navigateur** : `$VIDEO_LABO/studio/outils/precadre.cjs <plan> <camera.json déjà tournés>` estime, par plan de caméra, largeur, bord
+    (et sa plus longue suite), croix, sens de la course à l'écran, bougé, vitesse de la caméra, et le changement d'axe à chaque coupe. Les
+    poses viennent de films déjà tournés de la même course ; ni décor ni occultation.
 - **Les rejeux utilisés (6/12, chef ; piège trouvé par ch3)** : trois fichiers différents s'appellent `expert-g6000481.json`
   (`studio/labo` = la course en ALLÉGÉ, `casting/max` = la scène de 70 s en max, `casting/max-expert` = la course entière en max).
   `tourner.js` note au journal, pour chaque voiture, le chemin, l'empreinte sha1 et le régime du rejeu, et les écrit dans `controle.json` →
   `_plan.rejeux`. Il **REFUSE** (code 2, avant toute file) un plan dont un rejeu `expert-*` ou au régime allégé viendrait du labo par défaut
   (sans `--labo`), sauf si le plan dit `"regime": "allege"` (l'exception écrite pour les épreuves à palier imposé).
+- **La colonne `boom` de `sons.json` (6/12, ch5)** : la caisse est dessinée entre deux pas de jeu, la page porte l'état du pas suivant. Le
+  `mode` passe donc à 3 un pas trop tôt pour l'image : au ralenti × 0,1, dix images où la caisse vole encore vers le choc (mine A 7000645 :
+  mode 3 au film 215, la caisse touche au film 225, compteur à 0). 7e colonne, au pas où la caisse dessinée arrive : 0 rien, 1 coup contre
+  une paroi (la caisse s'écrase 0,11 s, `gameplay/impact.js`), 2 boule de feu. **Le son du crash se pose sur `boom` 0 → 1 ou 2**, pas sur
+  `mode` → 3. Après la fin du rejeu, l'état n'est plus relevé (boom 0) : la boule de feu qui suit se pose à l'image. `--kmh-seul` ajoute la
+  colonne aux films déjà tournés. ⚠ Les EFFETS du jeu (étoile du choc, étincelles) sont dessinés au pas suivant, la caisse entre deux pas :
+  au ralenti profond, l'étoile paraît jusqu'à une image de jeu avant que la caisse la touche.
+- **Choc en avance au ralenti (6/12, chef)** : `controle.json` → `_plan.chocRalenti`, pour chaque voiture qui meurt dans le film :
+  l'image du film où la page porte le pas de la mort (étoile du choc, phares éteints), le ralenti, les images du film par pas de jeu,
+  contre une paroi ou non, `distanceDessinee_m` (la caisse DESSINÉE à cette image → point du choc) et `distanceAuPas_m` (la caisse du jeu
+  au pas de la mort). Avertissement sous × 0,5, annoncé par `tourner.js` ; jamais un échec. Mine A 7000645 (`films/choc-ralenti-mine-a`) :
+  image 215, × 0,1, 10 images par pas, caisse dessinée à 7,49 m de la roche. Repli accordé : passer le choc à vitesse réelle au montage.
 - **`--kmh-seul --film <dossier>` (6/12, chef)** : réécrit la colonne km/h du `sons.json` d'un film déjà tourné, sans rendu (passe 1 seule ;
   l'ancien fichier gardé en `sons-avant-kmh.json` ; contrôle dans `<film>-kmh/`). Mode d'emploi et liste des films : `$VIDEO_LABO/etat/studio-regle-kmh.md`.
 - **Le flou de mouvement (6/12, chef et ch5)** : les sous-images couvrent le temps de jeu de l'image du film (au ralenti ×0,25, le quart d'une
