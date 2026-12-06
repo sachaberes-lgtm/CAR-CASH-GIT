@@ -22,7 +22,16 @@ const V={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b
   dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
   len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t),ease5=t=>t<=0?0:t>=1?1:t*t*t*(t*(t*6-15)+10);
-const val=(x,u,f)=>Array.isArray(x)?x[0]+(x[1]-x[0])*(f||ease5)(u):x;   /* un reglage fixe, ou [debut, fin] qui glisse sur le plan */
+/* un reglage : fixe ; [debut, fin] qui glisse sur le plan ; ou [k0, k1, k2, ...] : des cles egalement espacees sur le plan, en courbe douce
+   (Catmull-Rom) ; ou {cles:[[u, valeur], ...]} : des cles placees (u de 0 a 1 dans le plan) */
+const val=(x,u,f)=>{
+  if(x&&x.cles){const K=x.cles.slice().sort((a,b)=>a[0]-b[0]);if(u<=K[0][0])return K[0][1];if(u>=K[K.length-1][0])return K[K.length-1][1];
+    let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const t=(u-K[i][0])/Math.max(1e-9,K[i+1][0]-K[i][0]),p0=(K[i-1]||K[i])[1],p1=K[i][1],p2=K[i+1][1],p3=(K[i+2]||K[i+1])[1];
+    return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);}
+  if(!Array.isArray(x))return x;
+  if(x.length<=2)return x[0]+(x[1]-x[0])*(f||ease5)(u);
+  const n=x.length-1,y=u*n,i=Math.min(n-1,Math.floor(y)),t=y-i,p0=x[Math.max(0,i-1)],p1=x[i],p2=x[i+1],p3=x[Math.min(n,i+2)];
+  return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);};
 
 /* ----- LA COURBE DE TEMPS : points {a: temps du film, course: temps de la course} ou {a, gel:true} ; rend course(a) ----- */
 function courbeTemps(points,duree){
@@ -117,6 +126,12 @@ function calculer(plan,outils){
   for(let k=0;k<plans.length;k++){const I=[];for(let f=0;f<brut.length;f++)if(quel[f].k===k)I.push(f);if(!I.length)continue;
     const pl=plans[k],sg=pl.lissage!=null?pl.lissage:(quel[I[0]].dur?0:(plan.lissage!=null?plan.lissage:9));
     const L9=lisse(I.map(f=>brut[f]),sg*IPS/60);I.forEach((f,j)=>{out[f]=L9[j];});}
+  /* LES SECOUSSES (apres le lissage) : plan.secousses = [{a: s du film, duree: 0.1, amplitude: 0.12 m, roulis: 1.2 degres}] — un choc amorti,
+     deterministe (le meme a chaque rendu), applique a la position et au roulis. Ex. : l'atterrissage, 6 images. */
+  for(const sc of (plan.secousses||[])){const d=sc.duree||0.1,A=sc.amplitude!=null?sc.amplitude:0.12,Rz=sc.roulis!=null?sc.roulis:1.2;
+    for(let f=0;f<out.length;f++){const t=f/IPS-sc.a;if(t<0||t>d*2.5)continue;const env=Math.exp(-t/d*2.2)*Math.min(1,t*IPS/1.5);
+      const n1=Math.sin(t*2*Math.PI*17.3+1.1),n2=Math.sin(t*2*Math.PI*23.9+.4),n3=Math.sin(t*2*Math.PI*13.1+2.7);
+      out[f]=out[f].slice();out[f][0]+=A*env*n1;out[f][1]+=A*env*n2;out[f][2]+=A*env*n3*.6;out[f][10]+=Rz*env*n3;}}
   /* fondu de camera entre deux plans (« fondu »: secondes) : mélange des deux poses au lieu d'une coupe franche */
   return {ips:IPS,images:NI,course:course,cam:out,quel:quel,plans:plans};
 }

@@ -19,16 +19,17 @@ if(!A[0]||!fs.existsSync(A[0])){console.error('usage : tourner.js <plan.json> [-
 const PLAN_F=path.resolve(A[0]),PLAN=JSON.parse(fs.readFileSync(PLAN_F,'utf8')),NOM=String(PLAN.nom||path.basename(PLAN_F,'.json')).replace(/[^\w-]/g,'');
 const LABO=path.resolve(opt('labo',path.join(VL,'studio','labo'))),SORTIE=path.resolve(opt('sortie',path.join(VL,'studio','films',NOM)));
 const SONDE=a('sonde'),SEUL=a('controle-seul')||SONDE,VERROU_T=path.join(VL,'verrou-tournage'),BANC=path.resolve(__dirname,'..','..','..','..','..','..','..','verrou-banc.sh');
-const BANC_F=fs.existsSync(BANC)?BANC:path.join(os.homedir(),'cash-car','verrou-banc.sh');
+/* le verrou du banc : verrou-banc.sh (ce Mac) ; ailleurs (Windows, une machine de rendu seule) : --verrou-banc <script>, ou aucun (dit au journal) */
+const BANC_F=[opt('verrou-banc',null),BANC,path.join(os.homedir(),'cash-car','verrou-banc.sh')].find(f=>f&&fs.existsSync(f))||null;
 fs.mkdirSync(SORTIE,{recursive:true});
 const journal=path.join(SORTIE,'tourner.log'),dire=s=>{const l='['+new Date().toTimeString().slice(0,8)+'] '+s;fs.appendFileSync(journal,l+'\n');console.log(l);};
 const dors=ms=>new Promise(r=>setTimeout(r,ms));
 const QUI='studio-'+NOM+'-'+process.pid;
-function disqueLibreGo(){try{const l=execFileSync('df',['-k',VL],{encoding:'utf8'}).trim().split('\n').pop().split(/\s+/);return +l[3]/1048576;}catch(e){return -1;}}
+function disqueLibreGo(){try{const st=fs.statfsSync(VL);return st.bavail*st.bsize/1073741824;}catch(e){return -1;}}  /* (Mac et Windows) */
 let tientTournage=false,tientBanc=false,serveur=null,N=null;
 function rendreTout(){
   if(N){try{NV.fermer(N);}catch(e){}N=null;}
-  if(serveur){try{process.kill(-serveur.pid,'SIGKILL');}catch(e){}serveur=null;}
+  if(serveur){try{if(process.platform==='win32')serveur.kill();else process.kill(-serveur.pid,'SIGKILL');}catch(e){}serveur=null;}
   if(tientBanc){try{execFileSync(BANC_F,['rendre'],{stdio:'ignore'});}catch(e){}tientBanc=false;}
   if(tientTournage){try{fs.rmSync(VERROU_T,{recursive:true,force:true});}catch(e){}tientTournage=false;}
 }
@@ -47,16 +48,16 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
     let i=0;const un=()=>new Promise(ok=>{const n=a9[i++];if(!n)return ok();const t=Date.now();
       const p=spawn(process.execPath,[RJ,path.join(LABO,'rejeux',n+'.json'),'--serie',path.join(tampon,'serie-'+n+'.json')],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:'ignore'});
       p.on('close',c=>{dire('  sans ecran '+n+' : '+(c===0?'exacte':'DIFFERENTE de son rejeu (code '+c+')')+' en '+Math.round((Date.now()-t)/1000)+' s');un().then(ok);});});
-    await Promise.all([un(),un(),un()]);}
+    await Promise.all(Array.from({length:Math.max(1,Math.min(3,+opt('a-la-fois',3)))},un));}
   if(!SEUL&&!a('sans-verrou-tournage')){
     for(let n=0;;n++){try{fs.mkdirSync(VERROU_T);fs.writeFileSync(path.join(VERROU_T,'qui'),'studio · plan '+NOM+' · depuis '+new Date().toISOString()+' · pid '+process.pid+'\n');tientTournage=true;break;}
       catch(e){if(n%20===0){let q='';try{q=fs.readFileSync(path.join(VERROU_T,'qui'),'utf8').trim();}catch(x){}dire('verrou du tournage tenu ('+q+') : j\'attends');}await dors(15000);}}
   }
-  dire('place du banc : j\'attends mon tour…');execFileSync(BANC_F,['prendre',QUI],{stdio:'ignore'});tientBanc=true;dire('place du banc prise');
+  if(BANC_F){dire('place du banc : j\'attends mon tour…');execFileSync(BANC_F,['prendre',QUI],{stdio:'ignore'});tientBanc=true;dire('place du banc prise');}else dire('pas de verrou-banc.sh sur cette machine : aucun verrou de banc pris');
   const minuterie=setInterval(rafraichirPlace,10*60*1000);
   let fin='ECHEC : inconnu';
   try{
-    serveur=spawn(process.execPath,[path.join(__dirname,'serveur.js'),'--plan',PLAN_F,'--sortie',SORTIE],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:['ignore','pipe','ignore'],detached:true});
+    serveur=spawn(process.execPath,[path.join(__dirname,'serveur.js'),'--plan',PLAN_F,'--sortie',SORTIE],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:['ignore','pipe','ignore'],detached:process.platform!=='win32'});
     const port=await new Promise((ok,ko)=>{let s='';const t=setTimeout(()=>ko(new Error('le serveur ne repond pas')),20000);serveur.stdout.on('data',d=>{s+=d;const m=/PORT (\d+)/.exec(s);if(m){clearTimeout(t);ok(+m[1]);}});});
     const NAV=NV.trouver(opt('navigateur',null));if(!NAV)throw new Error('aucun navigateur trouve (--navigateur <chemin>)');
     const q=['x=1'];if(SONDE)q.push('sonde=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));

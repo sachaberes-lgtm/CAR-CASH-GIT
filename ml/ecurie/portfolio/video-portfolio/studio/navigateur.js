@@ -4,8 +4,10 @@
 'use strict';
 const fs=require('fs'),path=require('path'),net=require('net'),http=require('http'),{spawn,execFileSync}=require('child_process');
 exports.trouver=function(choix){
-  return choix||['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium',
-    process.env.ProgramFiles+'\\Google\\Chrome\\Application\\chrome.exe','/usr/bin/chromium','/usr/bin/google-chrome'].find(f=>{try{return fs.statSync(f).isFile();}catch(e){return false;}})||null;
+  /* Chrome d'abord (Mac, Windows), puis Edge (Windows : il se relance lui-meme, d'ou la fermeture par le profil), puis Linux */
+  const pf=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean);
+  return choix||['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium']
+    .concat(pf.map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')),pf.map(p=>path.join(p,'Microsoft','Edge','Application','msedge.exe')),['/usr/bin/chromium','/usr/bin/google-chrome']).find(f=>{try{return fs.statSync(f).isFile();}catch(e){return false;}})||null;
 };
 exports.portLibre=()=>new Promise((ok,non)=>{const s=net.createServer();s.on('error',non);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>ok(p));});});
 exports.lancer=async function(nav,profil,url,taille){
@@ -14,13 +16,13 @@ exports.lancer=async function(nav,profil,url,taille){
   const port=await exports.portLibre();
   const p=spawn(nav,['--headless=new','--user-data-dir='+profil,'--remote-debugging-port='+port,'--no-first-run','--no-default-browser-check','--disable-extensions','--mute-audio',
     '--window-size='+(taille||'1400,900'),'--hide-scrollbars','--ignore-gpu-blocklist','--enable-gpu-rasterization','--disable-background-timer-throttling','--disable-renderer-backgrounding',
-    '--disable-backgrounding-occluded-windows','--disable-gpu-watchdog','--disable-features=CalculateNativeWinOcclusion','--js-flags=--max-old-space-size=6144',url],{stdio:'ignore',detached:true});
+    '--disable-backgrounding-occluded-windows','--disable-gpu-watchdog','--disable-features=CalculateNativeWinOcclusion','--js-flags=--max-old-space-size=6144',url],{stdio:'ignore',detached:process.platform!=='win32'});
   p.on('error',()=>{});p.unref();
   return {profil:profil,port:port,pid:p.pid};
 };
 exports.fermer=function(N){
   if(!N)return;const nom=path.basename(N.profil);if(!/^[\w.-]+$/.test(nom))return;
-  try{if(N.pid)process.kill(-N.pid,'SIGKILL');}catch(e){}
+  try{if(N.pid&&process.platform!=='win32')process.kill(-N.pid,'SIGKILL');}catch(e){}
   try{if(process.platform==='win32')execFileSync('powershell',['-NoProfile','-NonInteractive','-Command',"Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*"+nom+"*' -and $_.Name -notlike 'powershell*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"],{stdio:'ignore'});
     else execFileSync('pkill',['-9','-f','user-data-dir='+N.profil],{stdio:'ignore'});}catch(e){}
   for(let i=0;i<5;i++){try{fs.rmSync(N.profil,{recursive:true,force:true});break;}catch(e){try{execFileSync(process.execPath,['-e','setTimeout(()=>{},600)']);}catch(e2){}}}

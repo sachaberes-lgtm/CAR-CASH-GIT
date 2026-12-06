@@ -114,10 +114,12 @@ const srv=http.createServer(async function(req,res){
        sinon ceux d'attente). Aucune image n'est ecrite sur le disque. /__film/debut?nom=&w=&h=&ips=  /__film/images (n images RGBA collees)  /__film/fin?ok=1 */
     if(p==='/__film/debut'&&req.method==='POST'){const nom=nom9(u.searchParams.get('nom'))||'film';
       filmInfo={nom:nom,w:+u.searchParams.get('w'),h:+u.searchParams.get('h'),ips:+u.searchParams.get('ips')||60,fichier:path.join(SORTIE,nom+'.mp4'),images:0};
-      const E9=encodage(),args=['-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',filmInfo.w+'x'+filmInfo.h,'-r',String(filmInfo.ips),'-i','-',
-        '-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p','-c:v','libx264','-profile:v','high','-preset',E9.preset,'-crf',String(E9.crf),
-        '-g',String(E9.g),'-bf','2','-r',String(filmInfo.ips),'-fps_mode','cfr','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-movflags','+faststart',
-        '-metadata','comment=CASH CAR studio '+nom,filmInfo.fichier+'.part.mp4'];
+      const E9=encodage(),pro=PLAN&&PLAN.sortie&&PLAN.sortie.codec==='prores';if(pro)filmInfo.fichier=filmInfo.fichier.replace(/\.mp4$/,'.mov');
+      /* ProRes 422 HQ (plan.sortie.codec = 'prores') : un intermediaire de montage sans perte visible ; sinon H.264 High */
+      const enc=pro?['-c:v','prores_ks','-profile:v','3','-vendor','apl0','-pix_fmt','yuv422p10le']:['-c:v','libx264','-profile:v','high','-preset',E9.preset,'-crf',String(E9.crf),'-g',String(E9.g),'-bf','2','-pix_fmt','yuv420p','-movflags','+faststart'];
+      const args=['-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',filmInfo.w+'x'+filmInfo.h,'-r',String(filmInfo.ips),'-i','-',
+        '-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int'].concat(enc,['-r',String(filmInfo.ips),'-fps_mode','cfr',
+        '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-metadata','comment=CASH CAR studio '+nom,filmInfo.fichier+'.part'+(pro?'.mov':'.mp4')]);
       film=spawn('ffmpeg',args,{stdio:['pipe','ignore','pipe']});film.err='';film.stderr.on('data',d=>{film.err=(film.err+d).slice(-2000);});
       film.fin=new Promise(ok=>film.on('close',c=>ok(c)));film.on('error',e=>{film.err+=String(e);});
       dire('film ouvert : '+nom+'.mp4 '+filmInfo.w+'x'+filmInfo.h+' '+filmInfo.ips+' i/s · ffmpeg '+args.slice(10).join(' '));res.writeHead(200);return res.end('{}');}
@@ -128,8 +130,8 @@ const srv=http.createServer(async function(req,res){
       res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify({total:filmInfo.images}));}
     if(p==='/__film/fin'&&req.method==='POST'){if(!film){res.writeHead(400);return res.end('pas de film ouvert');}
       film.stdin.end();const c=await film.fin,ok=u.searchParams.get('ok')==='1';
-      const final=ok?filmInfo.fichier:filmInfo.fichier.replace(/\.mp4$/,'-refuse.mp4');
-      if(c===0)fs.renameSync(filmInfo.fichier+'.part.mp4',final);
+      const final=ok?filmInfo.fichier:filmInfo.fichier.replace(/(\.\w+)$/,'-refuse$1');
+      if(c===0)fs.renameSync(filmInfo.fichier+'.part'+path.extname(filmInfo.fichier),final);
       let pr=null;try{pr=JSON.parse(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-count_frames','-show_entries','stream=nb_read_frames,width,height,r_frame_rate,pix_fmt,color_space,color_primaries,color_transfer,color_range,profile','-of','json',final],{encoding:'utf8'})).streams[0];}catch(e){}
       const r={fichier:final,code:c,images:filmInfo.images,duree_s:+(filmInfo.images/filmInfo.ips).toFixed(3),octets:c===0?fs.statSync(final).size:0,ffprobe:pr,erreur:c?film.err:null};
       film=null;dire('film ferme : '+JSON.stringify(r));
