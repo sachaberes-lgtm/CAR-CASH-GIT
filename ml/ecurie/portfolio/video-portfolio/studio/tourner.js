@@ -31,7 +31,9 @@ let tientTournage=false,tientBanc=false,serveur=null,N=null,ticket=null;
 function rendreTout(){
   if(N){try{NV.fermer(N);}catch(e){}N=null;}
   if(serveur){try{if(process.platform==='win32')serveur.kill();else process.kill(-serveur.pid,'SIGKILL');}catch(e){}serveur=null;}
-  if(tientBanc){try{execFileSync(BANC_F,['rendre'],{stdio:'ignore'});}catch(e){}tientBanc=false;}
+  /* (6/12, session chef) rendre SA place : « rendre » libere la plus ancienne, qui peut etre celle d'un autre ; « rendre-qui » celle prise avec QUI
+     (un script de place d'une autre machine qui ne le connait pas garde « rendre ») */
+  if(tientBanc){try{let rq=false;try{rq=fs.readFileSync(BANC_F,'utf8').indexOf('rendre-qui')>=0;}catch(e){}execFileSync(BANC_F,rq?['rendre-qui',QUI]:['rendre'],{stdio:'ignore'});}catch(e){}tientBanc=false;}
   if(tientTournage){try{fs.rmSync(VERROU_T,{recursive:true,force:true});}catch(e){}tientTournage=false;}
   if(ticket){try{fs.rmSync(ticket,{force:true});}catch(e){}ticket=null;}
 }
