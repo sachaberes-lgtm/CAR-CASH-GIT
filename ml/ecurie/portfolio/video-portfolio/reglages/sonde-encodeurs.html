@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>sonde des encodeurs</title>
+<body><pre id="etat">…</pre>
+<script>
+/* (6/12/2026, charte-son) CE QUE LE NAVIGATEUR DU MAC SAIT ENCODER : configurations H.264 1080p60 et AAC, essayées pour de vrai (30 images),
+   avec les octets de la description (avcC) et le contenu de la SPS, pour choisir les réglages communs. */
+const R={};window.__resultat=R;const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+const hex=a=>Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join('');
+/* lecteur de bits exp-Golomb, pour la SPS */
+function bits(u){let i=0;return{u(n){let v=0;for(let k=0;k<n;k++){v=v*2+((u[i>>3]>>(7-(i&7)))&1);i++;}return v;},ue(){let z=0;while(this.u(1)===0)z++;return (2**z)-1+this.u(z);},se(){const k=this.ue();return k&1?(k+1)/2:-k/2;}};}
+function rbsp(n){const o=[];for(let i=0;i<n.length;i++){if(i>=2&&n[i]===3&&n[i-1]===0&&n[i-2]===0)continue;o.push(n[i]);}return new Uint8Array(o);}
+function lireSps(s){const b=bits(rbsp(s.subarray(1)));const o={};o.profil=b.u(8);b.u(8);o.niveau=b.u(8);b.ue();
+  if([100,110,122,244,44,83,86,118,128].includes(o.profil)){o.chroma=b.ue();if(o.chroma===3)b.u(1);o.bitDepthL=b.ue()+8;b.ue();b.u(1);if(b.u(1)){for(let i=0;i<8;i++)if(b.u(1)){let l=8,n=8;for(let j=0;j<(i<6?16:64);j++){if(n)n=(l+b.se()+256)%256;l=n||l;}}}}
+  o.log2MaxFrameNum=b.ue()+4;o.pocType=b.ue();if(o.pocType===0)b.ue();else if(o.pocType===1){b.u(1);b.se();b.se();const n=b.ue();for(let i=0;i<n;i++)b.se();}
+  o.maxRefFrames=b.ue();b.u(1);o.mbW=b.ue()+1;o.mbH=b.ue()+1;o.frameMbsOnly=b.u(1);if(!o.frameMbsOnly)b.u(1);b.u(1);
+  if(b.u(1)){o.crop=[b.ue(),b.ue(),b.ue(),b.ue()];}
+  o.vui=b.u(1);if(o.vui){if(b.u(1)){const a=b.u(8);if(a===255){b.u(16);b.u(16);}o.aspect=a;}if(b.u(1))b.u(1);
+    if(b.u(1)){o.videoFormat=b.u(3);o.fullRange=b.u(1);if(b.u(1)){o.primaries=b.u(8);o.transfer=b.u(8);o.matrix=b.u(8);}}
+    if(b.u(1)){b.ue();b.ue();}if(b.u(1)){o.numUnitsInTick=b.u(32);o.timeScale=b.u(32);o.fixedFrameRate=b.u(1);}
+    o.nalHrd=b.u(1);}
+  return o;}
+function lireAvcC(d){const o={profil:d[1],compat:d[2],niveau:d[3]};let p=5;const ns=d[p++]&31;o.sps=[];for(let i=0;i<ns;i++){const l=d[p]<<8|d[p+1];p+=2;o.sps.push(d.subarray(p,p+l));p+=l;}
+  const np=d[p++];o.pps=[];for(let i=0;i<np;i++){const l=d[p]<<8|d[p+1];p+=2;o.pps.push(d.subarray(p,p+l));p+=l;}return o;}
+function nals(d){const o=[];let p=0;while(p+4<=d.length){const l=(d[p]<<24|d[p+1]<<16|d[p+2]<<8|d[p+3])>>>0;o.push(d[p+4]&31);p+=4+l;}return o;}
+/* une image d'essai I420 BT.709 plage limitée, faite à la main (dégradé + carré qui bouge) */
+function imageI420(i,W,H){const y=new Uint8Array(W*H),u=new Uint8Array(W*H/4),v=new Uint8Array(W*H/4);
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++)y[r*W+c]=16+((c+i*8)%220);
+  for(let r=0;r<H/2;r++)for(let c=0;c<W/2;c++){u[r*W/2+c]=128+((r>>3)%40)-20;v[r*W/2+c]=128;}
+  const d=new Uint8Array(W*H*1.5);d.set(y,0);d.set(u,W*H);d.set(v,W*H*1.25);
+  return new VideoFrame(d,{format:'I420',codedWidth:W,codedHeight:H,timestamp:Math.round(i*1e6/60),duration:Math.round(1e6/60),colorSpace:{primaries:'bt709',transfer:'bt709',matrix:'bt709',fullRange:false}});}
+async function essaie(nom,conf,parImage){
+  const r={nom,conf:JSON.parse(JSON.stringify(conf))};R[nom]=r;
+  try{const s=await VideoEncoder.isConfigSupported(conf);r.supporte=s.supported;if(!s.supported)return;}catch(e){r.erreur=String(e);return;}
+  const sorties=[];let desc=null,err=null;
+  const enc=new VideoEncoder({output:(ch,meta)=>{const d=new Uint8Array(ch.byteLength);ch.copyTo(d);sorties.push({t:ch.timestamp,cle:ch.type==='key',n:d.length,nal:nals(d)});if(meta&&meta.decoderConfig){if(meta.decoderConfig.description)desc=new Uint8Array(meta.decoderConfig.description);r.colorSpace=meta.decoderConfig.colorSpace||null;}},error:e=>{err=String(e);}});
+  try{enc.configure(conf);const t0=performance.now();
+    for(let i=0;i<90;i++){const f=imageI420(i,conf.width,conf.height);enc.encode(f,Object.assign({keyFrame:i%30===0},parImage?parImage(i):{}));f.close();}
+    await enc.flush();r.msParImage=+((performance.now()-t0)/90).toFixed(2);enc.close();}catch(e){r.erreur=String(e);return;}
+  if(err)r.erreur=err;
+  r.images=sorties.length;r.ordreMonotone=sorties.every((s,i)=>i===0||s.t>sorties[i-1].t);
+  r.cles=sorties.map((s,i)=>s.cle?i:-1).filter(i=>i>=0);
+  r.nalsPremiere=sorties[0]&&sorties[0].nal;r.nalsSeconde=sorties[1]&&sorties[1].nal;r.nalsCle30=sorties[30]&&sorties[30].nal;
+  r.octetsMoyens=Math.round(sorties.reduce((a,s)=>a+s.n,0)/sorties.length);
+  if(desc){r.avcC=hex(desc);const a=lireAvcC(desc);r.sps=lireSps(a.sps[0]);}
+}
+async function essaieSon(nom,conf){const r={nom,conf};R[nom]=r;
+  try{const s=await AudioEncoder.isConfigSupported(conf);r.supporte=s.supported;if(!s.supported)return;}catch(e){r.erreur=String(e);return;}
+  const out=[];let desc=null;const enc=new AudioEncoder({output:(c,m)=>{out.push({t:c.timestamp,d:c.duration,n:c.byteLength});if(m&&m.decoderConfig&&m.decoderConfig.description)desc=new Uint8Array(m.decoderConfig.description);},error:e=>{r.erreur=String(e);}});
+  enc.configure(conf);const n=48000;const d=new Float32Array(n*2);for(let i=0;i<n;i++){d[i]=Math.sin(i*2*Math.PI*440/48000)*0.3;d[n+i]=d[i];}
+  enc.encode(new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:0,data:d}));await enc.flush();
+  r.paquets=out.length;r.premier=out[0];r.dernier=out[out.length-1];r.desc=desc&&hex(desc);}
+(async()=>{try{
+  dire('sonde…');R.navigateur=navigator.userAgent;
+  const base={codec:'avc1.64002A',width:1920,height:1080,framerate:60,bitrate:30e6,avc:{format:'avc'},latencyMode:'quality'};
+  await essaie('materiel-vbr',Object.assign({},base,{hardwareAcceleration:'prefer-hardware',bitrateMode:'variable'}));
+  await essaie('materiel-cbr',Object.assign({},base,{hardwareAcceleration:'prefer-hardware',bitrateMode:'constant'}));
+  await essaie('logiciel-vbr',Object.assign({},base,{hardwareAcceleration:'prefer-software',bitrateMode:'variable'}));
+  await essaie('materiel-qp',Object.assign({},base,{hardwareAcceleration:'prefer-hardware',bitrateMode:'quantizer'}),()=>({avc:{quantizer:18}}));
+  await essaie('logiciel-qp',Object.assign({},base,{hardwareAcceleration:'prefer-software',bitrateMode:'quantizer'}),()=>({avc:{quantizer:18}}));
+  await essaie('materiel-vbr-bis',Object.assign({},base,{hardwareAcceleration:'prefer-hardware',bitrateMode:'variable'}));
+  await essaie('materiel-vbr-annexb',Object.assign({},base,{hardwareAcceleration:'prefer-hardware',bitrateMode:'variable',avc:{format:'annexb'}}));
+  await essaie('hevc-materiel',{codec:'hvc1.2.4.L123.B0',width:1920,height:1080,framerate:60,bitrate:30e6,hardwareAcceleration:'prefer-hardware',hevc:{format:'hevc'}});
+  await essaieSon('aac-320',{codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:320000});
+  await essaieSon('opus-256',{codec:'opus',sampleRate:48000,numberOfChannels:2,bitrate:256000});
+  dire('FINI');
+}catch(e){dire('ECHEC '+e.stack);}})();
+</script>
