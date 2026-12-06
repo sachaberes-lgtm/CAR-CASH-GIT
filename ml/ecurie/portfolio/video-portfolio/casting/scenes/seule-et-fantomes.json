@@ -14,8 +14,8 @@
     "g215-26f6e3b2",
     "g215-7c9d26e8",
     "g215-e13c5ad4",
-    "g215-048e2f9e",
     "g215-fa755091",
+    "g215-048e2f9e",
     "g215-c42ea34d",
     "g215-90c6218e",
     "g215-de5e3210",
@@ -50,11 +50,11 @@
      "part_du_temps_a_moins_du_rayon": 0.98
     },
     {
-     "id": "g215-048e2f9e",
+     "id": "g215-fa755091",
      "part_du_temps_a_moins_du_rayon": 0.98
     },
     {
-     "id": "g215-fa755091",
+     "id": "g215-048e2f9e",
      "part_du_temps_a_moins_du_rayon": 0.98
     },
     {
@@ -78,18 +78,18 @@
    "a2": {
     "depassements": [],
     "fantomes_qui_decollent": [
-     "temoin",
      "champion-ryzen",
+     "temoin",
      "fleche-tenue",
      "nitro-tenue",
      "g215-26f6e3b2",
      "g215-7c9d26e8",
-     "g215-90c6218e",
      "g215-e13c5ad4",
+     "g215-90c6218e",
      "g215-3b2d7c51",
-     "g215-048e2f9e",
      "g215-fa755091",
      "g215-c42ea34d",
+     "g215-048e2f9e",
      "g215-765b66b7",
      "g215-de5e3210",
      "g215-4be9a7b6"
@@ -177,8 +177,8 @@
      "nitro-tenue",
      "g215-26f6e3b2",
      "g215-7c9d26e8",
-     "g215-90c6218e",
      "g215-e13c5ad4",
+     "g215-90c6218e",
      "g215-3b2d7c51",
      "g215-fa755091",
      "g215-c42ea34d",
@@ -268,12 +268,12 @@
      "fleche-tenue",
      "g215-26f6e3b2",
      "g215-7c9d26e8",
-     "g215-90c6218e",
      "g215-e13c5ad4",
+     "g215-90c6218e",
      "g215-3b2d7c51",
-     "g215-048e2f9e",
      "g215-fa755091",
      "g215-c42ea34d",
+     "g215-048e2f9e",
      "g215-1221f707",
      "g215-de5e3210",
      "g215-4be9a7b6"
@@ -354,18 +354,18 @@
    "a2": {
     "depassements": [],
     "fantomes_qui_decollent": [
-     "temoin",
      "champion-ryzen",
-     "nitro-tenue",
+     "temoin",
      "sans-suivi",
+     "nitro-tenue",
      "machine-reaction",
      "g215-e8ad572c",
      "g215-b47721df",
-     "g215-048e2f9e",
      "g215-fa755091",
-     "g215-10df7b08",
+     "g215-048e2f9e",
      "g215-1221f707",
-     "g215-765b66b7"
+     "g215-765b66b7",
+     "g215-10df7b08"
     ],
     "groupes": 111
    },
@@ -446,11 +446,11 @@
      "fleche-tenue",
      "g215-26f6e3b2",
      "g215-7c9d26e8",
-     "g215-90c6218e",
      "g215-e13c5ad4",
+     "g215-90c6218e",
      "g215-3b2d7c51",
-     "g215-048e2f9e",
      "g215-c42ea34d",
+     "g215-048e2f9e",
      "g215-1221f707",
      "g215-765b66b7",
      "g215-de5e3210",
@@ -462,27 +462,28 @@
   }
  ],
  "trajectoires": {
-  "temoin": "rejeux/temoin-g6000740.json",
   "main-lente": "rejeux/main-lente-g6000740.json",
   "champion-ryzen": "rejeux/champion-ryzen-g6000740.json",
+  "temoin": "rejeux/temoin-g6000740.json",
   "fleche-tenue": "rejeux/fleche-tenue-g6000740.json",
-  "nitro-tenue": "rejeux/nitro-tenue-g6000740.json",
   "sans-suivi": "rejeux/sans-suivi-g6000740.json",
-  "machine-reaction": "rejeux/machine-reaction-g6000740.json",
+  "nitro-tenue": "rejeux/nitro-tenue-g6000740.json",
   "g215-26f6e3b2": "rejeux/g215-26f6e3b2-g6000740.json",
+  "machine-reaction": "rejeux/machine-reaction-g6000740.json",
   "g215-7c9d26e8": "rejeux/g215-7c9d26e8-g6000740.json",
   "g215-e8ad572c": "rejeux/g215-e8ad572c-g6000740.json",
-  "g215-90c6218e": "rejeux/g215-90c6218e-g6000740.json",
   "g215-b47721df": "rejeux/g215-b47721df-g6000740.json",
   "g215-e13c5ad4": "rejeux/g215-e13c5ad4-g6000740.json",
+  "g215-90c6218e": "rejeux/g215-90c6218e-g6000740.json",
   "g215-3b2d7c51": "rejeux/g215-3b2d7c51-g6000740.json",
-  "g215-048e2f9e": "rejeux/g215-048e2f9e-g6000740.json",
   "g215-fa755091": "rejeux/g215-fa755091-g6000740.json",
   "g215-c42ea34d": "rejeux/g215-c42ea34d-g6000740.json",
-  "g215-10df7b08": "rejeux/g215-10df7b08-g6000740.json",
+  "g215-048e2f9e": "rejeux/g215-048e2f9e-g6000740.json",
   "g215-1221f707": "rejeux/g215-1221f707-g6000740.json",
   "g215-765b66b7": "rejeux/g215-765b66b7-g6000740.json",
+  "g215-10df7b08": "rejeux/g215-10df7b08-g6000740.json",
   "g215-de5e3210": "rejeux/g215-de5e3210-g6000740.json",
   "g215-4be9a7b6": "rejeux/g215-4be9a7b6-g6000740.json"
- }
+ },
+ "regime": "max"
 }
