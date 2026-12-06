@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "date": "2026-12-06",
+  "note": "LES réglages communs de la vidéo portfolio. Ne pas changer pour un chapitre : tout fichier qui s'en écarte ne s'assemble plus sans réencodage. Mode d'emploi : LISEZ-MOI.md.",
+  "image": { "largeur": 1920, "hauteur": 1080, "ips": 60, "echelleTemps": 60000, "dureeImage": 1000, "sourcesAcceptees": ["1920x1080", "3840x2160 (ramenée en 1080p par l'encodeur, moyenne 2x2 en lumière linéaire)"] },
+  "video": {
+    "codec": "avc1.64002A", "profil": "High (100)", "niveau": "4.2",
+    "acceleration": "prefer-hardware", "modeDebit": "variable", "debit": 40000000, "latence": "quality",
+    "gopMax": 30, "gopNote": "GOP fermé (aucune image B, chaque image clé est une IDR) d'au plus 30 images (une demi-seconde, recommandation YouTube) ; image clé forcée à chaque coupe de plan (coupe: true) et sur la première image",
+    "couleur": { "primaires": "bt709", "transfert": "bt709", "matrice": "bt709", "pleinePlage": false, "note": "plage limitée : Y 16..235, Cb Cr 16..240 ; la conversion RVB → YUV 4:2:0 est faite par l'encodeur commun (shader), avec un tramage fixe d'un demi-pas contre les marches dans les dégradés" },
+    "avcC": "0164002affe100102764002aac5680780227e59a8080808101000428ee3cb0fdf8f800"
+  },
+  "son": {
+    "frequence": 48000, "canaux": 2, "echantillonsParImage": 800,
+    "chapitre": "WAV PCM flottant 32 bits, 48 kHz, stéréo, exactement images × 800 échantillons, à côté du MP4 (même nom, .wav) : les sons du jeu seuls, sans musique",
+    "apercu": "la même piste en AAC-LC 320 kb/s dans le MP4 du chapitre, pour regarder le chapitre avec le son ; l'assemblage final ne la prend PAS",
+    "final": "un seul encodage AAC-LC 320 kb/s du mixage complet (musique + sons), à la toute fin, par encoder-son.html ; amorce retirée par la liste d'édition",
+    "codec": "mp4a.40.2", "debit": 320000, "amorceAAC": 2112
+  },
+  "etalonnage": { "noir": 0.03, "contraste": 1.18, "pivot": 0.42, "vibrance": 0.22, "ombre": [0.010, -0.004, 0.018], "lumiere": [0.010, 0.003, -0.010] },
+  "lueur": { "seuil": 0.55, "force": 0.30, "rayon": 7.0, "note": "halo des néons, en lumière linéaire, sur le film seulement (jamais sur le graphisme) ; seuil sur la luminance linéaire, flou gaussien au quart de la taille" }
+}
