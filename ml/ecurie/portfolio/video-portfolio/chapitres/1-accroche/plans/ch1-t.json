@@ -215,8 +215,9 @@
    "hauteur": 11,
    "vise": 3,
    "fov": 42,
-   "note": "T3 v2 (verdict 4) : poursuite de m6, qui reste nette (la caméra va avec elle) ; remplace le fixe à côté de l'objet rouge ; v2b : m3 roule 9 m derrière m6, là où était la caméra (4 m à la coupe) : caméra 8 m plus haut et 5 m de côté ; v2c (calcul hors banc sur les poses du film v1, 9,40 → 11,1 s) : 12/8/+5 laissait m3 à 5,9 m ; recul 10, hauteur 11, côté −8 : aucune autre voiture à moins de 11,4 m, m6 à 17 m, fov 50 ; v2d (planche de l'essai v2 a) : vise 16 calait m6 en bas à droite, coupée par le bord (y ≈ 1000) → vise 3, fov 42 : m6 près du centre, ~350 px",
-   "cote": -8
+   "note": "T3 v2 (verdict 4) : poursuite de m6, qui reste nette (la caméra va avec elle) ; remplace le fixe à côté de l'objet rouge ; v2b : m3 roule 9 m derrière m6, là où était la caméra (4 m à la coupe) : caméra 8 m plus haut et 5 m de côté ; v2c (calcul hors banc sur les poses du film v1, 9,40 → 11,1 s) : 12/8/+5 laissait m3 à 5,9 m ; recul 10, hauteur 11, côté −8 : aucune autre voiture à moins de 11,4 m, m6 à 17 m, fov 50 ; v2d (planche de l'essai v2 a) : vise 16 calait m6 en bas à droite, coupée par le bord (y ≈ 1000) → vise 3, fov 42 : m6 près du centre, ~350 px ; v2e (essai v2 b, images 248-260) : à la reprise m6 se pose, son avant 3D bascule et la caméra tangue (m6 floue à 256-260) → repère plat (plat: true, horizon droit)",
+   "cote": -8,
+   "plat": true
   },
   {
    "de": 6.183334,
@@ -228,7 +229,8 @@
    "vise": -22,
    "viseHaut": 0.6,
    "fov": 52,
-   "note": "L v2b : la tête du groupe principal est m2 (6 à 12 m devant la médiane ; « tete » du studio prenait m4, partie seule à 100 m) ; caméra basse 9 m DEVANT m2, qui regarde en arrière : m2 fonce sur l'objectif, m3 et m6 derrière ; v2d (planche de l'essai v2 a) : à 1,3 m la caméra traversait les pièces que m2 allait ramasser (image 395 de l'essai pleine d'une pièce) → 3,5 m de haut (le haut d'une pièce est vers 2 m), recul −10, vise −22, fov 52 : 6-7 voitures, la plus proche à 10,5 m"
+   "note": "L v2b : la tête du groupe principal est m2 (6 à 12 m devant la médiane ; « tete » du studio prenait m4, partie seule à 100 m) ; caméra basse 9 m DEVANT m2, qui regarde en arrière : m2 fonce sur l'objectif, m3 et m6 derrière ; v2d (planche de l'essai v2 a) : à 1,3 m la caméra traversait les pièces que m2 allait ramasser (image 395 de l'essai pleine d'une pièce) → 3,5 m de haut (le haut d'une pièce est vers 2 m), recul −10, vise −22, fov 52 : 6-7 voitures, la plus proche à 10,5 m ; v2e (essai v2 b, images 385-410) : à 3,5 m la caméra ne traverse plus les pièces, mais la file de pièces que m2 va prendre passe entre elle et m2 (une pièce cache m2 à 410, dernière image avant le flash) → 4 m de côté (cote −4) : m2 au tiers gauche, la file de pièces à côté d'elle, la plus proche voiture à 12,5 m (outils/camera-l.js)",
+   "cote": -4
   }
  ],
  "elan": {
