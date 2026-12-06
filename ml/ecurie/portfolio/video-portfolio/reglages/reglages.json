@@ -24,6 +24,10 @@
     "avcC": "0164002affe1001d6764002aacd940780227e59a808080a0000003002000000f01e30632c001000668e938332c8bfdf8f800",
     "avcCNote": "la description du flux (SPS + PPS) que donnent ces réglages, relevée le 6/12 sur deux essais de contenus différents faits dans deux navigateurs : verifier.cjs refuse tout fichier qui en diffère"
   },
+  "intermediaire": {
+    "note": "les plans du studio, relus par les chapitres (lecteur-plan.js) puis réencodés avec la charte : même chose que « video » mais CRF 8, déjà étalonnés par le studio (étalonnage commun appliqué en flottant), relus avec filmEtalonne: true",
+    "crf": 8
+  },
   "son": {
     "frequence": 48000, "canaux": 2, "echantillonsParImage": 800,
     "chapitre": "WAV PCM flottant 32 bits, 48 kHz, stéréo, exactement images × 800 échantillons, à côté du MP4 (même nom, .wav) : les sons du jeu seuls, sans musique",
