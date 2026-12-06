@@ -91,19 +91,31 @@ const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t
     const im=IM.images[i];
     gh.clearRect(0,0,W,H);
     const er=im.ecran[robot];
-    /* les claviers : la meute d'abord (pres du robot seulement), puis le robot par-dessus */
-    const ordre=ids.map((_,k)=>k).filter(k=>k!==robot).concat([robot]);
-    for(const k of ordre){const e=im.ecran[k];if(!e||!e[4])continue;
+    /* les claviers : la meute d'abord (pres du robot seulement, la plus proche de la camera en premier), puis le robot par-dessus.
+       (essai v1, planche) une voiture trop loin (moins de 18 px de haut a l'ecran) n'a ni clavier ni avance ; une etiquette « +N S » qui
+       chevaucherait une autre n'est pas posee (la plus proche garde la sienne). */
+    const vus=[];const pose=(x,y,w,h)=>{for(const b of vus)if(x<b[0]+b[2]&&b[0]<x+w&&y<b[1]+b[3]&&b[1]<y+h)return false;vus.push([x,y,w,h]);return true;};
+    const taille=k=>{const e=im.ecran[k];return e?Math.abs(e[3]-e[1]):0;};
+    const ordre=ids.map((_,k)=>k).filter(k=>k!==robot).sort((p,q)=>taille(q)-taille(p));
+    if(er&&er[4]){const u=Math.max(16,Math.min(40,taille(robot)*.55));vus.push([er[0]-1.7*u,er[1]-6-2.7*u,3.4*u,2.7*u]);}
+    for(const k of ordre.concat([robot])){const e=im.ecran[k];if(!e||!e[4])continue;
       const [xh,yh,xc,yc]=e;if(xh<-100||xh>W+100||yh<-100||yh>H+100)continue;
-      const dy=Math.abs(yc-yh),u=Math.max(16,Math.min(40,dy*.55));
+      const dy=Math.abs(yc-yh);if(k!==robot&&dy<18)continue;
+      const u=Math.max(16,Math.min(40,dy*.55));
       let al=1;if(k!==robot){const d=er&&er[4]?Math.hypot(xc-er[2],yc-er[3]):9999;al=Math.max(0,Math.min(1,(700-d)/300));}
       const ic=Math.round((im.course+avance[k])*60);   /* SON temps de course : celui de l'hote + son avance */
       clavier(gh,xh,yh-6,u,M[k][Math.min(ic,M[k].length-1)],k===robot?C.or:C.cyan,al*.95);
-      if(avance[k]>0&&al>0.05){gh.save();gh.globalAlpha=al;texte(gh,'+'+avance[k].toFixed(1).replace('.',',')+' S',xh,yh-6-3.1*u,42,C.cyan,{align:'center'});gh.restore();}}
+      if(avance[k]>0&&al>0.05){const s9='+'+avance[k].toFixed(1).replace('.',',')+' S',w9=s9.length*42,y9=yh-6-3.1*u;
+        if(pose(xh-w9/2-8,y9-46,w9+16,54)){gh.save();gh.globalAlpha=al;texte(gh,s9,xh,y9,42,C.cyan,{align:'center'});gh.restore();}}}
+    /* (essai v1, planche) les textes fixes sur une plaque sombre legere : le rose et le cyan se perdaient sur la route orange */
+    const plaque=(x,y,w,h)=>{gh.save();gh.fillStyle='rgba(10,8,24,.5)';gh.beginPath();gh.roundRect(x,y,w,h,14);gh.fill();gh.restore();};
     /* les compteurs */
+    const kv=figures.length?null:kmhA(im.course),bas=figures.length?String(figures.filter(t=>t<=im.course).length).padStart(2,'0')+' FIGURES'
+      :pieces.filter(t=>t<=im.course).length+' PIECES'+(kv!==null?'  '+Math.round(kv)+' KM/H':'');
+    plaque(48,H-196,Math.max(9*56,bas.length*42)+48,168);plaque(W-72-TITRE.length*42-24,H-112,TITRE.length*42+48,80);
+    if(FANTOMES)plaque(48,56,'LES BOTS PARTENT AVEC DE L\'AVANCE'.length*42+48,78);
     texte(gh,chrono(im.course),72,H-128,56,C.blanc);
-    if(figures.length)texte(gh,String(figures.filter(t=>t<=im.course).length).padStart(2,'0')+' FIGURES',72,H-56,42,C.rose);
-    else{const k=kmhA(im.course);texte(gh,pieces.filter(t=>t<=im.course).length+' PIECES'+(k!==null?'  '+Math.round(k)+' KM/H':''),72,H-56,42,C.rose);}
+    texte(gh,bas,72,H-56,42,C.rose);
     texte(gh,TITRE,W-72,H-56,42,C.or,{align:'right'});
     if(FANTOMES)texte(gh,'LES BOTS PARTENT AVEC DE L\'AVANCE',72,110,42,C.cyan);
     const img=await plan.image(i);
