@@ -143,15 +143,15 @@
    "cible": "m6-g6000740",
    "hauteur": [
     14,
-    8
+    12
    ],
    "recul": [
     16,
-    12
+    20
    ],
    "cote": [
     6,
-    3
+    8
    ],
    "vise": 12,
    "fov": 50,
@@ -164,15 +164,15 @@
    "cible": "m6-g6000740",
    "hauteur": [
     14,
-    8
+    12
    ],
    "recul": [
     16,
-    12
+    20
    ],
    "cote": [
     6,
-    3
+    8
    ],
    "vise": 12,
    "fov": 50
@@ -201,8 +201,8 @@
    "cible": "m6-g6000740",
    "pris": 0.16,
    "decalage": [
-    6,
-    2,
+    -6,
+    4,
     30
    ],
    "fov": 50
@@ -222,5 +222,6 @@
   "images": 40,
   "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
  },
- "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral"
+ "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral",
+ "note_v3b": "6/12 5 h 45, planche de l'essai v1 : T1 trop près (m3 à 7 m, m1 à 10 m d'un drone à 50° : la caisse orange mange un tiers de l'image) -> recul 20, hauteur 12, côté 8 ; T3 fixe posé à côté d'un objet rouge du jeu au bord de la route (il mange le bord gauche) -> de l'autre côté, 4 m de haut."
 }
