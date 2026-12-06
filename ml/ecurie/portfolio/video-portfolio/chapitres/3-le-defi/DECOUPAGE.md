@@ -46,6 +46,7 @@ CLAUDE FABLE » (T(32) → T(39) : 5,1 s).
   Historique : **le vrai expert existe** (`d1760aa670de`, données de la pépinière dans `donnees-xeon/`, note `demandes/chef-pour-tous-expert.md`) ;
   dès que le casting le rejoue en régime max (`CASTING-expert-max-PRET`, graines 6000481, 6001184, 6001221), B2 devient son passage plein cadre
   sur sa route 0, et le socle d'or s'allume quand il passe. D'ici là, version de secours (la suite du plan B1).
+- **C1** (6/12 10 h 45) : le vrai vol de l'expert en max au-dessus de Crypto City au soir (bord de la route 0 à 40,43 s, plongée de 67 m, course 40,35 → 43,15 s), orbite lente ; plan `plans/ch3-c1-vol.json`.
 - **C1-C3** : un vol de nuit en orbite ; les traînées de la meute d'en haut ; une montée très haute où la route devient un trait.
 
 ## L'honnêteté

@@ -1,0 +1,119 @@
+{
+  "nom": "ch3-c1-vol",
+  "note": "Chapitre 3, plan C1 (images 1229-1404, 2,9333 s, + 45 images d'élan coupées au montage) : le jeu dans sa beauté. L'expert (régime MAX, scène de 70 s du casting, graine 6000481) quitte le bord de la route 0 (Crypto City au soir) à 40,43 s et vole 2,8 s, en plongée de 67 m au milieu de la ville, jusqu'à 43,18 s (le changement de route de 43,23 s est HORS du plan : la position y saute). Course 40,35 → 43,15 s (temps ×0,95). Orbite lente autour de lui, au-dessus, la ville dessous. Hors des moments de ch6 (21 → 33 s) et de ch1 (239 → 459 s). ⚠ À TOURNER avec --labo $VIDEO_LABO/casting/max (la copie studio/labo est la course en allégé).",
+  "ips": 60,
+  "duree": 3.6833,
+  "sortie": {
+    "largeur": 1920,
+    "hauteur": 1080,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
+  "voitures": [
+    {
+      "rejeu": "expert-g6000481",
+      "nom": "l'expert (main de robot)"
+    }
+  ],
+  "hote": "expert-g6000481",
+  "temps": [
+    {
+      "a": 0,
+      "course": 39.6
+    },
+    {
+      "a": 0.75,
+      "course": 40.35,
+      "net": true
+    },
+    {
+      "a": 3.6833,
+      "course": 43.15
+    }
+  ],
+  "plans": [
+    {
+      "de": 0,
+      "a": 3.6833,
+      "camera": "orbite",
+      "cible": "expert-g6000481",
+      "rayon": {
+        "cles": [
+          [
+            0,
+            10
+          ],
+          [
+            0.2036,
+            10
+          ],
+          [
+            1,
+            13
+          ]
+        ]
+      },
+      "hauteur": {
+        "cles": [
+          [
+            0,
+            4
+          ],
+          [
+            0.2036,
+            4
+          ],
+          [
+            1,
+            6
+          ]
+        ]
+      },
+      "angle": [
+        60,
+        150
+      ],
+      "fov": {
+        "cles": [
+          [
+            0,
+            50
+          ],
+          [
+            0.2036,
+            50
+          ],
+          [
+            1,
+            46
+          ]
+        ]
+      }
+    }
+  ],
+  "trainee": {
+    "duree": 0.6,
+    "largeur": 0.2,
+    "eclat": 2.2
+  },
+  "ombres": {
+    "carte": 4096,
+    "rayon": 80
+  },
+  "etalonnage": {
+    "exposition": 1.0,
+    "contraste": 1.08,
+    "noir": 0.004,
+    "saturation": 1.08,
+    "vignette": 0.25,
+    "grain": 1.2
+  },
+  "utile": [
+    45,
+    221
+  ]
+}
