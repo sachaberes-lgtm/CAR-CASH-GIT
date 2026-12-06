@@ -21,30 +21,46 @@ const COUL=['#f24aa0','#5ee6ff','#b07bff','#ffd75e','#ff8a1f','#4f8cff','#22d6bd
 const POL='"Press Start 2P"';
 const GRILLE={marge:96,col:144}; /* la grille des textes : marges de 96 px, 12 colonnes de 144 px */
 
-/* ===== LES PLANS (pour les annotations) ===== */
+/* ===== LA TABLE DU CHAPITRE (verdict de la session chef, nuit du 6/12 : B ramené de 15 à 10 s) =====
+   Le petit monde de remplacement garde sa partition d'origine (images « anciennes », o) ; le chapitre (images f) la monte en coupes :
+   B ne garde que trois moments (le plan large, le saut raté, le rattrapage au ralenti) ; la rafale passe à 16 temps ; la montée s'allonge. */
+const N1=1350, tk=function(k){return Math.round(N1+k*3600/118);};      /* NÉON DRIVE, premier temps fort à 1 350 */
+const C_FIN=tk(16), D_FIN=tk(24), ACCORD=tk(40), SIGN=tk(44), NOIR=2940;  /* 1 838, 2 082, 2 570, 2 692 */
+function ancienne(f){
+  if(f<900)return f;                                            /* A, puis B1 : le plan large */
+  if(f<1050)return f+150;                                       /* B2 : le saut raté (ancien 1 050–1 200) */
+  if(f<N1)return f+300;                                         /* B3–B5 : le rattrapage au ralenti, la nitro (ancien 1 350–1 650) */
+  if(f<C_FIN)return 1650+(f-N1)*366/(C_FIN-N1);                 /* C : 16 temps sur la course de l'ancienne rafale */
+  if(f<D_FIN)return 2016+(f-C_FIN);                             /* D : le temps arrêté */
+  if(f<D_FIN+20)return 2260+(f-D_FIN);                          /* E1 : l'atterrissage */
+  if(f<ACCORD)return 2280+(f-D_FIN-20)*346/(ACCORD-D_FIN-20);   /* E2 : la montée, plus lente */
+  if(f<SIGN)return 2626+(f-ACCORD);                             /* E4 : le logo */
+  if(f<NOIR)return 2748+(f-SIGN)*192/(NOIR-SIGN);               /* E5 : la signature, tenue */
+  return f;                                                     /* E7 : le noir */
+}
 const PLANS=[
  [0,86,'A1','JEU : la meute · l\'échelle se replie en fenêtre · titre','ch3 : échelle ; charte : titre ; casting + studio : la meute (route 0)'],
  [86,210,'A2','JEU : la meute, l\'échelle en petite fenêtre','casting (meute) + studio (travelling latéral)'],
  [210,300,'A3','la main de robot, petite, descend sur la fenêtre (1,5 s)','ch7 : main de robot (surimpression)'],
  [300,336,'A4','NON. · la main et la fenêtre s\'en vont','charte : texte'],
- [336,450,'A5','JEU : la meute, plein écran','casting + studio'],
+ [336,450,'A5','JEU : la meute, plein écran · NON.','casting + studio'],
  [450,690,'A6','JEU : un bot à main humaine de près · RESTER HUMAIN.','casting (un bot qui corrige sa trajectoire) + studio ; charte : texte'],
  [690,750,'A7','JEU : on recule dans la meute','studio'],
- [750,900,'B1','la meute, travelling latéral','casting (meute tout public) + studio'],
- [900,1050,'B2','ils hésitent','casting + studio'],
- [1050,1200,'B3','un saut raté','casting + studio'],
- [1200,1350,'B4','doublé','casting + studio'],
- [1350,1590,'B5','ralenti : il se rattrape','casting + studio (ralenti)'],
- [1590,1620,'B6','retour dans la meute','studio'],
- [1620,1650,'B7','silence · nitro','studio'],
- [tn(0),tn(1),'R1','NITRO','casting map par map / ch2'],[tn(1),tn(2),'R2','VRILLE','casting / ch2'],[tn(2),tn(3),'R3','NUAGE','casting / ch2'],
- [tn(3),tn(4),'R4','NÉONS','casting / ch2'],[tn(4),tn(5),'R5','PLANÈTE','casting / ch2'],[tn(5),tn(6),'R6','JADE','casting / ch2'],
- [tn(6),tn(7),'R7','GROTTE','casting / ch2'],[tn(7),tn(8),'R8','CANYON','casting / ch2'],[tn(8),tn(9),'R9','AILES · MER','casting / ch2'],
- [tn(9),tn(10),'R10','CROISEMENT','casting (meute)'],[tn(10),Math.round(NEON0+10.5*NT),'R11a','NITRO SERRÉ','casting / ch2'],
- [Math.round(NEON0+10.5*NT),tn(11),'R11b','PIÈCES','casting / ch2'],[tn(11),tn(12),'R12','LA MEUTE DÉCOLLE','casting (meute) + studio'],
- [tn(12),2230,'D2','LE TEMPS ARRÊTÉ · orbite','studio (temps arrêté)'],[2230,2260,'D3','le temps repart','studio'],
- [2260,2280,'E1','LE DERNIER ATTERRISSAGE','studio'],[2280,2540,'E2','LA MONTÉE FINALE','studio (montée) + casting (milliers de courses)'],
- [2540,2626,'E3','la lumière monte','ch7'],[2626,2748,'E4','LOGO','ch7 (logo de la charte)'],[2748,2940,'E5','signature · tenue','ch7'],[2940,3000,'E7','noir','—']
+ [750,900,'B1','JEU : la meute, travelling latéral · LES BOTS GARDENT UNE MAIN HUMAINE','casting (meute tout public, g6000740) + studio'],
+ [900,1050,'B2','JEU : un saut raté','casting (une vraie chute sur la route 0) + studio'],
+ [1050,1290,'B3','JEU : ralenti, il se rattrape','casting + studio (ralenti, images intermédiaires)'],
+ [1290,1320,'B4','JEU : retour dans la meute','studio'],
+ [1320,1350,'B5','silence · nitro','studio'],
+ [tk(0),tk(1),'R1','NITRO','casting map par map / ch2'],[tk(1),tk(2),'R2','VRILLE','casting / ch2'],[tk(2),tk(3),'R3','NUAGE','casting / ch2'],
+ [tk(3),tk(4),'R4','NÉONS','casting / ch2'],[tk(4),tk(5),'R5','PLANÈTE','casting / ch2'],[tk(5),tk(6),'R6','JADE','casting / ch2'],
+ [tk(6),tk(7),'R7','GROTTE','casting / ch2'],[tk(7),tk(8),'R8','CANYON','casting / ch2'],[tk(8),tk(9),'R9','AILES · MER','casting / ch2'],
+ [tk(9),tk(10),'R10','CROISEMENT','casting (meute)'],[tk(10),tk(11),'R13','VOLCAN','casting / ch2'],[tk(11),tk(12),'R14','PARIS','casting / ch2'],
+ [tk(12),tk(13),'R15','FIGURE','casting / ch2'],[tk(13),tk(14),'R16','DÉPASSEMENT','casting (meute)'],
+ [tk(14),Math.round(N1+14.5*3600/118),'R11a','NITRO SERRÉ','casting / ch2'],[Math.round(N1+14.5*3600/118),tk(15),'R11b','PIÈCES','casting / ch2'],
+ [tk(15),tk(16),'R12','LA MEUTE DÉCOLLE','casting (meute) + studio'],
+ [tk(16),D_FIN-30,'D2','LE TEMPS ARRÊTÉ · orbite 200°','studio (temps arrêté)'],[D_FIN-30,D_FIN,'D3','le temps repart','studio'],
+ [D_FIN,D_FIN+20,'E1','LE DERNIER ATTERRISSAGE','studio'],[D_FIN+20,ACCORD-86,'E2','LA MONTÉE · LA POSE LONGUE','studio (montée) + vraies trajectoires (route 0)'],
+ [ACCORD-86,ACCORD,'E3','la lumière monte des traînées','ch7'],[ACCORD,SIGN,'E4','LOGO','ch7 (logo de la charte)'],[SIGN,NOIR,'E5','signature · tenue','ch7'],[NOIR,3000,'E7','noir','—']
 ];
 function planDe(f){for(let i=0;i<PLANS.length;i++)if(f>=PLANS[i][0]&&f<PLANS[i][1])return PLANS[i];return PLANS[PLANS.length-1];}
 
@@ -139,17 +155,7 @@ function sceneA(ctx,f){
   }
   /* l'éclair de l'accord */
   /* (pas d'éclair à l'accord : pas de transition gratuite ; c'est la lueur qui s'éteint net qui marque le NON.) */
-  /* le titre (1 s) : à gauche, pendant que l'échelle se replie */
-  if(f>=26&&f<86){const k=sortie(lin(f,26,38)),s=1-lin(f,74,86);
-    ecrire(ctx,'07',GRILLE.marge+GRILLE.col,470,{taille:24,couleur:PAL.rose,halo:PAL.rose,alpha:k*s});
-    ecrire(ctx,'LE CHOIX',GRILLE.marge+GRILLE.col,560,{taille:64,couleur:PAL.creme,halo:'rgba(242,74,160,.8)',alpha:k*s,esp:Math.round(mix(14,6,k))});}
-  /* NON. / RESTER HUMAIN. (remplaçants de la charte) */
-  const sortieTexte=1-lin(f,690,705);
-  if(f>=300){const k=lin(f,300,306),s=mix(1.35,1,sortie(k));
-    ctx.save();ctx.translate(GRILLE.marge+GRILLE.col,400);ctx.scale(s,s);
-    ecrire(ctx,'NON.',0,0,{taille:96,couleur:PAL.creme,halo:PAL.rose,alpha:sortieTexte});ctx.restore();}
-  if(f>=450){const k=sortie(lin(f,450,464));
-    ecrire(ctx,'RESTER HUMAIN.',GRILLE.marge+GRILLE.col,490+Math.round((1-k)*10),{taille:40,couleur:PAL.rose,halo:'rgba(242,74,160,.9)',alpha:k*sortieTexte});}
+  /* (le titre et NON. / RESTER HUMAIN. sont posés par textesChapitre, sur la table du chapitre) */
 }
 
 /* ===== LE PETIT MONDE 3D (remplaçant des images du jeu) ===== */
@@ -183,6 +189,7 @@ const vit=function(f){
   return 1;
 };
 const TT=(function(){const a=new Float64Array(3001);for(let f=1;f<=3000;f++)a[f]=a[f-1]+vit(f-1)/60;const z=a[TARR];for(let f=0;f<=3000;f++)a[f]-=z;return a;})();
+function tt(o){const i=Math.max(0,Math.min(2999,Math.floor(o)));const u=o-i;return TT[i]+(TT[Math.min(3000,i+1)]-TT[i])*u;}
 const VIT=80;
 const O=[];for(let i=0;i<16;i++)O.push(50-i*2.15+alea(i)*1.4);
 const LAT=[];for(let i=0;i<16;i++)LAT.push((((i*7)%5)-2)*2.3+(alea(i+40)-0.5)*1.2);
@@ -289,7 +296,7 @@ function centreMeute(T){let s=0,n=0;for(let i=0;i<16;i++){const v=voiture(i,T);i
 
 /* ===== B — LA MEUTE (750–1 650) ===== */
 function sceneMeute(ctx,f){
-  const T=TT[f];
+  const T=tt(f);
   const sc=centreMeute(T);
   const r=repere(sc);
   let cible=V3.add(route(sc),[0,2+7*(1-lin(f,300,420)),0]);
@@ -309,14 +316,7 @@ function sceneMeute(ctx,f){
   ciel(ctx,cam);nuages(ctx,cam,1);
   dessinerRoute(ctx,cam,sc-400,sc+700,4);
   dessinerVoitures(ctx,cam,T,{nitro:f>=1620});
-  /* textes (remplaçants de la charte) : en bas à gauche, sur la grille */
-  /* une bande sombre sous les textes du bas (lisibilité sur un fond clair) */
-  const bande=Math.max(lin(f,890,905)*(1-lin(f,1185,1195)),lin(f,1190,1205)*(1-lin(f,1335,1345)));
-  if(bande>0){ctx.save();const g=ctx.createLinearGradient(0,880,0,H);g.addColorStop(0,'rgba(5,3,12,0)');g.addColorStop(0.45,'rgba(5,3,12,'+(0.6*bande)+')');g.addColorStop(1,'rgba(5,3,12,'+(0.6*bande)+')');ctx.fillStyle=g;ctx.fillRect(0,880,W,H-880);ctx.restore();}
-  const t1a=lin(f,900,900+33*2)/1,t1s=1-lin(f,1170,1185);
-  if(f>=900&&f<1185)ecrire(ctx,'LES BOTS GARDENT UNE MAIN HUMAINE',GRILLE.marge,960,{taille:40,couleur:PAL.creme,halo:'rgba(94,230,255,.6)',coupe:t1a,alpha:t1s});
-  const t2a=lin(f,1200,1200+32*2),t2s=1-lin(f,1320,1335);
-  if(f>=1200&&f<1335)ecrire(ctx,'LA MAIN DE ROBOT : L\'EXPERT SEUL',GRILLE.marge,960,{taille:40,couleur:PAL.or,halo:'rgba(255,194,58,.6)',coupe:t2a,alpha:t2s});
+  /* (les textes de B sont posés par textesChapitre, sur la table du chapitre) */
   if(f>=1350&&f<1590){ctx.save();const k=lisse(lin(f,1350,1400))*(1-lisse(lin(f,1550,1590)));const g=ctx.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.95);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+0.55*k+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();}
 }
 
@@ -336,10 +336,14 @@ const RAF={
   R10:{i:0,o0:[0,22,6],o1:[0,22,6],vise:0,fov:50,teinte:'242,74,160'},
   R11a:{i:0,o0:[-6,1.5,3],o1:[-5.5,1.2,2.8],vise:8,fov:36,teinte:'94,230,255',nitro:1},
   R11b:{i:7,o0:[3,7,2.5],o1:[1,7,2.5],vise:-2,fov:38,teinte:'255,194,58'},
+  R13:{i:12,o0:[-20,0,30],o1:[-8,0,12],vise:14,fov:50,teinte:'255,90,30'},
+  R14:{i:7,o0:[-30,15,12],o1:[-20,12,8],vise:10,fov:48,teinte:'255,170,210'},
+  R15:{i:2,o0:[2,12,4],o1:[-2,12,4],vise:0,fov:44,teinte:'176,123,255'},
+  R16:{i:0,o0:[-10,-9,2],o1:[-4,-9,2],vise:4,fov:44,teinte:'94,230,255'},
   R12:{i:-1,o0:[-30,46,6],o1:[10,46,6],vise:0,fov:50,teinte:'242,74,160',nitro:1}
 };
 function planRafale(ctx,code,k,f){
-  const P=RAF[code]||RAF.R12;const T=TT[f];
+  const P=RAF[code]||RAF.R12;const T=tt(f);
   let base,sc;
   if(P.i<0){sc=centreMeute(T);base=V3.add(route(sc),[0,2,0]);}
   else{const v=voiture(P.i,T)||voiture(0,T);base=posVoiture(v);sc=v.s;}
@@ -390,7 +394,7 @@ function poseLongue(ctx,cam,alpha){
   ctx.restore();
 }
 function camFinale(f){
-  const T=TT[f];
+  const T=tt(f);
   if(f<2230){const th=mix(THETA0,THETA1,lisse(lin(f,TARR,2230)));return camera(camOrbite(th,C0,42,mix(5,9,Math.sin(lin(f,TARR,2230)*Math.PI))),C0,48);}
   const Cm=centreGroupe(T);
   if(f<2280){return camera(camOrbite(THETA1,Cm,42,5),Cm,48);}
@@ -404,7 +408,7 @@ function camFinale(f){
   return camera(pos,cible,mix(48,56,lisse(k)));
 }
 function sceneDE(ctx,f,o){
-  const T=TT[f];
+  const T=tt(f);
   const cam=(f>=TARR)?camFinale(f):(function(){
     /* R12 : la meute décolle, la caméra la suit de côté, un peu derrière */
     const Cm=centreGroupe(T);return camera(camOrbite(THETA0,Cm,42,5),Cm,48);})();
@@ -455,22 +459,40 @@ function logoDeLumiere(ctx,f,cam,o){
   }
   R.CH7.logo.dessiner(ctx,{cx:LOGO.cx,cy:LOGO.cy,bloc:LOGO.bloc,t:f-LOGO.t0,tFin:LOGO.tFin-LOGO.t0,
     apparition:function(i,j){const b=B.idx[i+','+j];return b?(f-b.ta)/6:0;},
-    signature:(o&&o.signature)||'CASH CAR · [NOM DU COLLECTIF]',tSignature:f-2748,opacite:fin});
+    signature:(o&&o.signature)||'CASH CAR · [NOM DU COLLECTIF]',tSignature:f-2748,opacite:fin,tailleSignature:40});
 }
 
 /* ===== LE MONTAGE ===== */
+/* ===== LES TEXTES, sur la table du chapitre (remplaçants du composant de la charte ; un texte à la fois, 48 px au moins) ===== */
+function textesChapitre(ctx,f){
+  /* le titre (1 s) : à gauche, pendant que l'échelle se replie ; « 7 · LE CHOIX », sans zéro (règle commune) */
+  if(f>=26&&f<86){const k=sortie(lin(f,26,38)),s=1-lin(f,74,86);
+    ecrire(ctx,'7 · LE CHOIX',GRILLE.marge+GRILLE.col,520,{taille:64,couleur:PAL.creme,halo:'rgba(242,74,160,.8)',alpha:k*s,esp:Math.round(mix(14,6,k))});}
+  /* NON. seul (300–420), puis RESTER HUMAIN. seul (450–690), au même endroit, dans le ciel à gauche */
+  if(f>=300&&f<420){const k=lin(f,300,306),s=mix(1.35,1,sortie(k));
+    ctx.save();ctx.translate(GRILLE.marge+GRILLE.col,360);ctx.scale(s,s);
+    ecrire(ctx,'NON.',0,0,{taille:96,couleur:PAL.creme,halo:PAL.rose,alpha:1-lin(f,408,420)});ctx.restore();}
+  if(f>=450&&f<705){const k=sortie(lin(f,450,464));
+    ecrire(ctx,'RESTER HUMAIN.',GRILLE.marge+GRILLE.col,360+Math.round((1-k)*10),{taille:64,couleur:PAL.creme,halo:'rgba(242,74,160,.9)',alpha:k*(1-lin(f,690,705))});}
+  /* B : une seule phrase, vraie pour la meute filmée (16 pilotes, tous « main : humaine » dans le lot du casting) */
+  if(f>=780&&f<1035){
+    const bande=lin(f,770,785)*(1-lin(f,1030,1045));
+    ctx.save();const g=ctx.createLinearGradient(0,860,0,H);g.addColorStop(0,'rgba(5,3,12,0)');g.addColorStop(0.4,'rgba(5,3,12,'+(0.6*bande)+')');g.addColorStop(1,'rgba(5,3,12,'+(0.6*bande)+')');ctx.fillStyle=g;ctx.fillRect(0,860,W,H-860);ctx.restore();
+    ecrire(ctx,'LES BOTS GARDENT UNE MAIN HUMAINE',GRILLE.marge,975,{taille:48,couleur:PAL.creme,halo:'rgba(94,230,255,.6)',coupe:lin(f,780,780+66),alpha:1-lin(f,1015,1030)});}
+}
+
 function rendre(ctx,f,o){
   o=o||{};f=Math.max(0,Math.min(2999,Math.floor(f)));
+  const fo=ancienne(f);
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';
   if(f<750)sceneA(ctx,f);
-  else if(f<NEON0)sceneMeute(ctx,f);
-  else if(f<tn(11)){
-    const p=planDe(f);planRafale(ctx,p[2],(f-p[0])/(p[1]-p[0]),f);
-  }
-  else sceneDE(ctx,f,o);
-  /* le noir de la fin : la scène s'éteint (2 940–2 970), le logo après (2 970–3 000, dans logoDeLumiere) */
-  if(f>=2940){const k=lin(f,2940,2970);ctx.save();ctx.fillStyle='rgba(0,0,0,'+k+')';ctx.fillRect(0,0,W,H);ctx.restore();
-    if(f>=2940&&R.CH7&&R.CH7.logo&&k>0){const cam=camFinale(f);logoDeLumiere(ctx,f,cam,o);}}
+  else if(f<N1)sceneMeute(ctx,fo);
+  else if(f<C_FIN){const p=planDe(f);planRafale(ctx,p[2],(f-p[0])/(p[1]-p[0]),fo);}
+  else sceneDE(ctx,fo,o);
+  textesChapitre(ctx,f);
+  /* le noir de la fin : la scène s'éteint (2 940–2 970), le logo après (2 966–2 994, dans logoDeLumiere) */
+  if(f>=NOIR){const k=lin(f,NOIR,2970);ctx.save();ctx.fillStyle='rgba(0,0,0,'+k+')';ctx.fillRect(0,0,W,H);ctx.restore();
+    if(R.CH7&&R.CH7.logo&&k>0){const cam=camFinale(f);logoDeLumiere(ctx,f,cam,o);}}
   if(o.annotations)annoter(ctx,f);
   ctx.restore();
 }
@@ -481,14 +503,14 @@ function annoter(ctx,f){
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(24,24,860,62);
   ctx.fillStyle=PAL.or;ctx.fillText('ANIMATIQUE · '+p[2]+' · '+p[3],36,34);
   ctx.fillStyle='#d9d2f2';ctx.font='11px '+POL;ctx.fillText('vrai plan : '+p[4],36,60);
-  const mus=f<300?'(suspendue)':f<NEON0?'APESANTEUR mesure '+(Math.floor((f-300)/150)+1)+' temps '+(Math.floor(((f-300)%150)/37.5)+1):
-    (f>=TARR&&f<2260)?'(coupée)':f<2626?'NÉON DRIVE temps '+Math.floor((f-NEON0)/NT):'accord final';
+  const mus=f<300?'(suspendue)':f<N1?'APESANTEUR mesure '+(Math.floor((f-300)/150)+1)+' temps '+(Math.floor(((f-300)%150)/37.5)+1):
+    (f>=C_FIN&&f<D_FIN)?'(coupée)':f<ACCORD?'NÉON DRIVE temps '+Math.floor((f-N1)/(3600/118)):'accord final';
   const txt='image '+f+' / 3000   '+tc(f)+'   '+mus;
   ctx.font='12px '+POL;const w=ctx.measureText(txt).width;
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(W-w-48,H-52,w+24,32);ctx.fillStyle='#fff';ctx.fillText(txt,W-w-36,H-42);
   /* le temps qui bat */
   let surTemps=false;
-  if(f>=300&&f<NEON0)surTemps=((f-300)%37.5)<3;else if(f>=NEON0&&f<2626&&!(f>=TARR&&f<2260))surTemps=((f-NEON0)%NT)<3;
+  if(f>=300&&f<N1)surTemps=((f-300)%37.5)<3;else if(f>=N1&&f<ACCORD&&!(f>=C_FIN&&f<D_FIN))surTemps=((f-N1)%(3600/118))<3;
   if(surTemps){ctx.fillStyle=PAL.rose;ctx.fillRect(W-36,H-80,16,16);}
   ctx.restore();
 }

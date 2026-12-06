@@ -112,6 +112,10 @@ function dessiner(ctx,o){
     const y=Math.round(boite.bas+o.tailleSignature*2.2+(1-k)*10);
     if('letterSpacing' in ctx)ctx.letterSpacing=esp+'px';
     ctx.globalAlpha=k*o.opacite;
+    /* une bande sombre et douce derrière la signature : lisible sur les traînées (verdict de la session chef, 6/12) */
+    const lw=ctx.measureText(o.signature).width+o.signature.length*esp,bh=o.tailleSignature*2.4,by=y-o.tailleSignature*0.7;
+    const gb=ctx.createLinearGradient(0,by,0,by+bh);gb.addColorStop(0,'rgba(5,3,12,0)');gb.addColorStop(0.3,'rgba(5,3,12,.62)');gb.addColorStop(0.7,'rgba(5,3,12,.62)');gb.addColorStop(1,'rgba(5,3,12,0)');
+    ctx.fillStyle=gb;ctx.fillRect(o.cx-lw/2-o.tailleSignature*2,by,lw+o.tailleSignature*4,bh);
     ctx.shadowColor='rgba(255,170,60,.55)';ctx.shadowBlur=10;
     ctx.fillStyle='#fff3e0';ctx.fillText(o.signature,o.cx+Math.round(esp/2),y);
     ctx.restore();

@@ -1,0 +1,32 @@
+{
+  "nom": "ch7-fin-essai-10s",
+  "note": "ch7, essai de 10 s de la fin (images 2 300 a 2 900 du chapitre) : la montee au-dessus de la meute a main humaine, graine 6000740, route 0, regime max, juste apres l'atterrissage du groupe (~9,5 s de course). La pose longue (vraies trajectoires) et le logo sont poses par-dessus par la page essai-fin/ du chapitre, avec camera.json.",
+  "ips": 60,
+  "duree": 10,
+  "sortie": {"largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 4, "obturateur": 0.5},
+  "voitures": [
+    {"rejeu": "m1-g6000740", "nom": "fleche tenue"},
+    {"rejeu": "m2-g6000740", "nom": "temoin", "teinte": {"couleur": "#22e6ff", "force": 0.35}},
+    {"rejeu": "m3-g6000740", "nom": "champion du Ryzen", "teinte": {"couleur": "#ffd23f", "force": 0.35}},
+    {"rejeu": "m4-g6000740", "nom": "main lente", "teinte": {"couleur": "#9d4dff", "force": 0.35}},
+    {"rejeu": "m5-g6000740", "nom": "sans suivi", "teinte": {"couleur": "#3dff9e", "force": 0.35}},
+    {"rejeu": "m6-g6000740", "nom": "nitro tenue", "teinte": {"couleur": "#ff6a2b", "force": 0.35}},
+    {"rejeu": "m7-g6000740", "nom": "reaction 0", "teinte": {"couleur": "#4d8bff", "force": 0.35}},
+    {"rejeu": "m8-g6000740", "nom": "reaction 50", "teinte": {"couleur": "#ff4d6d", "force": 0.35}}
+  ],
+  "hote": "m1-g6000740",
+  "temps": [
+    {"a": 0, "course": 13.0},
+    {"a": 10, "course": 23.0}
+  ],
+  "plans": [
+    {"de": 0, "a": 10, "camera": "drone", "cible": "groupe", "plat": true,
+     "hauteur": {"cles": [[0, 79], [0.2, 170], [0.45, 330], [1, 370]]},
+     "recul": {"cles": [[0, 30], [0.45, 110], [1, 130]]},
+     "vise": {"cles": [[0, 60], [0.45, 200], [1, 230]]},
+     "fov": {"cles": [[0, 52], [0.45, 58], [1, 60]]}}
+  ],
+  "trainee": {"duree": 1.5, "largeur": 0.25, "eclat": 2.4},
+  "ombres": {"carte": 4096, "rayon": 120},
+  "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
+}

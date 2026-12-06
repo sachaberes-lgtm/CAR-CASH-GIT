@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>ch7 · la fin : pose longue et logo sur le film du studio</title>
+<style>
+@font-face{font-family:"Press Start 2P";src:url("/depot/VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2") format("woff2");}
+html,body{margin:0;background:#000;color:#ddd;font:13px system-ui}
+canvas{display:block;width:960px;height:540px}
+</style></head><body>
+<canvas id="habillage" width="1920" height="1080"></canvas>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/chapitres/7-rester-humain/graphismes/logo-final.js"></script>
+<script>
+/* ===== CH7 : LA FIN SUR LE VRAI JEU (6/12/2026, ch7 ; verdict de la session chef : « l'essai de 10 s de la fin, dans le vrai jeu ») =====
+   Le film : la montée du studio au-dessus de la meute à main humaine (graine 6000740, route 0, régime max), déjà étalonné par le studio.
+   Par-dessus (habillage, après l'étalonnage), image par image :
+     - la POSE LONGUE : les vraies trajectoires de la route 0 (une traînée = une course jouée, aucune inventée ; outils/trajectoires-route0.cjs),
+       projetées par la caméra exacte du studio (camera.json) ; une tête de lumière marque où chaque course est au même temps de course ;
+     - la LUMIÈRE QUI MONTE : des têtes des courses vers les blocs du logo ;
+     - le LOGO CASH CAR en pixel or (graphismes/logo-final.js), allumé bloc par bloc, et la signature (40 px, tenue jusqu'à la fin).
+   Les temps sont ceux du chapitre (DECOUPAGE.md) : ACCORD = 2 570 (le logo), SIGN = 2 692 (la signature), pose longue 2 237 → 2 481.
+   Paramètres : ?film=<chemin sous /labo/>&dossier=<dossier du tournage sous /labo/>&de=<image du chapitre de la 1re image>&nom=<sortie.mp4>
+   [&n=<images>] [&rien=1 : le film seul, sans habillage, pour comparer] */
+(async function(){
+'use strict';
+const q=new URLSearchParams(location.search);
+const W=1920,H=1080;
+const DE=+(q.get('de')||2300);
+const ACCORD=2570,SIGN=2692,NOIR=2940,LOGO={cx:960,cy:250,bloc:17,t0:ACCORD-66,tFin:ACCORD};
+const etat=function(s){window.__etat=s;};
+const cl=(x,a,b)=>x<a?a:x>b?b:x, lin=(f,a,b)=>cl((f-a)/(b-a),0,1), lisse=k=>{k=cl(k,0,1);return k*k*(3-2*k);}, entree=k=>{k=cl(k,0,1);return k*k*k;};
+function alea(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+try{
+  etat('chargement');
+  await document.fonts.load('8px "Press Start 2P"');await document.fonts.load('40px "Press Start 2P"');
+  const dossier='/labo/'+q.get('dossier');
+  const cam=await (await fetch(dossier+'/camera.json')).json();
+  const ims=await (await fetch(dossier+'/images.json')).json();
+  const TR=await (await fetch('/labo/ch7/essai-fin/route0-g6000740.json')).json();
+  const plan=await LecteurPlan.ouvrir('/labo/'+q.get('film'));
+  const N=+(q.get('n')||cam.cam.length-1);
+  /* les courses : points en mètres du monde (0,1 s par point, à partir de t0 de la course) */
+  const COUL=['242,74,160','94,230,255','176,123,255','255,194,58','255,111,216','120,255,214'];
+  const C=TR.liste.map((c,k)=>({id:c.id,t0:c.t0,p:Float32Array.from(c.p),n:c.p.length/3,coul:COUL[k%COUL.length]}));
+
+  /* ---- la caméra exacte du studio (vérifiée : < 1 px contre images.json) ---- */
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+    cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nr=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];};
+  function camera(k){const v=cam.cam[k];const pos=v.slice(0,3),f=nr(sub(v.slice(3,6),pos));let r=nr(cr(f,v.slice(6,9))),u=cr(r,f);
+    const rl=(v[10]||0)*Math.PI/180;if(rl){const c=Math.cos(rl),s=Math.sin(rl);const r2=[0,1,2].map(i=>r[i]*c+u[i]*s),u2=[0,1,2].map(i=>u[i]*c-r[i]*s);r=r2;u=u2;}
+    const F=(H/2)/Math.tan(v[9]*Math.PI/360);
+    return {pos,f,r,u,F,proj:function(x,y,z){const d=[x-pos[0],y-pos[1],z-pos[2]];const zz=dot(d,f);if(zz<1)return null;return [W/2+dot(d,r)/zz*F,H/2-dot(d,u)/zz*F,zz];}};}
+
+  /* ---- les blocs du logo, et la course d'où part la lumière de chacun ---- */
+  const m=CH7.logo.masque('CASH CAR');const L=[];
+  for(let j=0;j<m.H;j++)for(let i=0;i<m.W;i++)if(m.plein[j*m.W+i])L.push([i,j]);
+  const ordre=L.map((b,n)=>[alea(n*3.7+1)*0.6+(1-b[1]/m.H)*0.1+Math.abs(b[0]-m.W/2)/m.W*0.3,b]).sort((a,b)=>a[0]-b[0]);
+  const NB=ordre.length,BL=ordre.map((x,n)=>({i:x[1][0],j:x[1][1],ta:LOGO.t0+20+Math.round((LOGO.tFin-6-LOGO.t0-20)*n/(NB-1)),src:n%C.length,dev:alea(n+3)-0.5}));
+  const IDX={};BL.forEach(b=>{IDX[b.i+','+b.j]=b;});
+  const lw=m.W*LOGO.bloc,lh=m.H*LOGO.bloc,ox=Math.round(LOGO.cx-lw/2),oy=Math.round(LOGO.cy-lh/2);
+
+  const hab=document.getElementById('habillage'),g=hab.getContext('2d');
+  /* la tête d'une course au temps de course tc (là où cette course est, au même instant) */
+  function tete(c,tc){const x=(tc-c.t0)/0.1;if(x<0||x>c.n-1)return null;const i=Math.floor(x),u=x-i,j=Math.min(c.n-1,i+1);
+    return [c.p[i*3]+(c.p[j*3]-c.p[i*3])*u,c.p[i*3+1]+(c.p[j*3+1]-c.p[i*3+1])*u,c.p[i*3+2]+(c.p[j*3+2]-c.p[i*3+2])*u];}
+
+  function habiller(k,fc){
+    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
+    if(q.get('rien'))return;
+    const K=camera(k),tc=ims.images[k].course;
+    /* la pose longue */
+    const lp=lisse(lin(fc,2237,2481))*(fc>=NOIR?1-lin(fc,NOIR,2970):1);
+    if(lp>0){
+      g.save();g.globalCompositeOperation='lighter';g.lineJoin='round';g.lineCap='round';
+      for(const passe of [[7,0.07],[2.2,0.42]]){g.lineWidth=passe[0];
+        for(const c of C){g.strokeStyle='rgba('+c.coul+','+(passe[1]*lp)+')';g.beginPath();let on=false;
+          for(let i=0;i<c.n;i++){const p=K.proj(c.p[i*3],c.p[i*3+1],c.p[i*3+2]);
+            if(!p||p[0]<-4000||p[0]>W+4000||p[1]<-4000||p[1]>H+4000){on=false;continue;}
+            if(on)g.lineTo(p[0],p[1]);else{g.moveTo(p[0],p[1]);on=true;}}
+          g.stroke();}}
+      /* les têtes : où est chaque course au même temps de course */
+      for(const c of C){const t=tete(c,tc);if(!t)continue;const p=K.proj(t[0],t[1],t[2]);if(!p)continue;
+        const rr=Math.max(5,Math.min(26,3200/p[2]));const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);
+        gr.addColorStop(0,'rgba(255,255,255,'+(0.9*lp)+')');gr.addColorStop(0.35,'rgba('+c.coul+','+(0.6*lp)+')');gr.addColorStop(1,'rgba('+c.coul+',0)');
+        g.fillStyle=gr;g.fillRect(p[0]-rr,p[1]-rr,rr*2,rr*2);}
+      g.restore();
+    }
+    /* la lumière monte des têtes vers les blocs du logo */
+    if(fc>=LOGO.t0-56&&fc<LOGO.tFin+4){
+      g.save();g.globalCompositeOperation='lighter';
+      for(const b of BL){const ts=b.ta-56;if(fc<ts||fc>b.ta+2)continue;
+        const c=C[b.src];const t0=tete(c,ims.images[Math.max(0,Math.min(cam.cam.length-1,k-(fc-ts)))].course)||[c.p[0],c.p[1],c.p[2]];
+        const s=K.proj(t0[0],t0[1],t0[2]);if(!s)continue;
+        const dx=ox+b.i*LOGO.bloc+LOGO.bloc/2,dy=oy+b.j*LOGO.bloc+LOGO.bloc/2;
+        const pt=u=>{const cx=s[0]+b.dev*500,cy=Math.min(s[1],dy)-200;const a=(1-u)*(1-u),bb=2*u*(1-u),cc=u*u;return [a*s[0]+bb*cx+cc*dx,a*s[1]+bb*cy+cc*dy];};
+        const u=entree(Math.min(1,(fc-ts)/56)),u0=Math.max(0,u-0.08),p=pt(u),p0=pt(u0);
+        g.strokeStyle='rgba(255,210,120,.55)';g.lineWidth=3;g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p[0],p[1]);g.stroke();
+        const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],14);gr.addColorStop(0,'rgba(255,245,210,.95)');gr.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=gr;g.fillRect(p[0]-14,p[1]-14,28,28);}
+      g.restore();
+    }
+    /* le logo et la signature */
+    if(fc>=LOGO.t0){
+      const op=fc>=NOIR?1-lin(fc,2966,2994):1;
+      CH7.logo.dessiner(g,{cx:LOGO.cx,cy:LOGO.cy,bloc:LOGO.bloc,t:fc-LOGO.t0,tFin:LOGO.tFin-LOGO.t0,
+        apparition:(i,j)=>{const b=IDX[i+','+j];return b?(fc-b.ta)/6:0;},
+        signature:'CASH CAR · [NOM DU COLLECTIF]',tSignature:fc-SIGN,opacite:op,tailleSignature:40});
+    }
+  }
+
+  const enc=await EncodeurCommun.ouvrir({nom:q.get('nom')||'ch7-essai-fin.mp4',images:N});
+  const t0=performance.now();
+  for(let k=0;k<N;k++){
+    const fc=DE+k;habiller(k,fc);
+    const img=await plan.image(k);
+    await enc.image({film:img,filmEtalonne:true,habillage:hab,coupe:k===0});
+    img.close();
+    if(k%30===0)etat('image '+k+' / '+N+' ('+((performance.now()-t0)/1000).toFixed(0)+' s)');
+  }
+  const bilan=await enc.fermer();
+  window.__resultat={bilan,courses:C.length,doublons:TR.doublons.length,graine:TR.graine,route:TR.route,de:DE,images:N};
+  etat((bilan&&bilan.ok?'FINI ':'ECHEC ')+JSON.stringify({ok:bilan&&bilan.ok,images:N,courses:C.length}));
+}catch(e){window.__resultat={erreur:String(e&&e.stack||e)};etat('ECHEC '+(e&&e.message||e));}
+})();
+</script>
+</body></html>
