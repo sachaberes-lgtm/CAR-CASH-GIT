@@ -55,6 +55,23 @@ aperçu (AAC) et vérifie le fichier.
 Sortie : `<nom>.mp4` (vidéo + aperçu du son) et `<nom>.wav` (les sons du jeu, au échantillon près). La vitesse mesurée va de 4 à 7 images par
 seconde avec libx264 `slow` sur le Mac chargé : compter environ 4 min pour 1 000 images.
 
+## Poser la charte sur un plan du studio
+
+Le studio applique lui-même l'étalonnage commun et la lueur, sur ses images encore en flottant. Il sort ses plans en H.264 **CRF 8**
+(`reglages.json`, « intermediaire »). Un chapitre les relit image par image, exactement, et ne les ré-étalonne pas :
+
+```html
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+```
+```js
+const plan = await LecteurPlan.ouvrir('/labo/studio/films/<plan>/<plan>.mp4');      // /labo/ = $VIDEO_LABO, servi par serveur.cjs
+const img = await plan.image(i);                                                      // l'image i (ordre d'affichage), un VideoFrame
+await enc.image({ film: img, filmEtalonne: true, habillage: canvasCharte }); img.close();
+```
+
+Contrôlé le 6/12 (`essai/essai-lecteur.html` + `essai/controle-lecteur.cjs`) : les 300 images, lues dans l'ordre puis par sauts, ont le même
+plan Y que le décodage de ffmpeg, au bit près.
+
 ## Vérifier, comparer, assembler
 
 ```bash
