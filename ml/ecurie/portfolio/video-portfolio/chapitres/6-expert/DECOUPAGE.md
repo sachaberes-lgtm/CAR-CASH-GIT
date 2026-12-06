@@ -37,8 +37,11 @@ Deux courses dans la grotte au palier 30, la même graine, filmées par le studi
 (les cinq touches du jeu, ← → ↑ ↓ ESPACE, allumées les images exactes où le bot les tient : le journal `touches` du rejeu) : cyan pour la main
 humaine, or pour la main de robot. Animatique : graine 7000129 de l'étude, le même cerveau des deux côtés (main humaine : 12,1 s tenues ; main
 de robot : 111,2 s, rejouée avec trace cette nuit, le même temps que l'étude). La course humaine
-est prise en route pour que **sa vraie mort tombe à l'image 600** (`decoupage.js`, `mortVoulue` ; `animatique.js`, `F_MORT`). Au tournage : à
-gauche le meilleur pilote à main humaine, à droite la main de robot (voir « À décider »).
+est prise en route pour que **sa vraie mort tombe à l'image 600** (`decoupage.js`, `mortVoulue` ; `animatique.js`, `F_MORT`). **Tranché au
+tournage (6/12)** : deux pilotes différents, pas le même cerveau. À gauche le champion à main humaine `c1f50ef15e62` (génération 1, 0 gène muté,
+pépinière de 5 générations, 29,9 h). À droite le champion à main de robot `d1760aa670de` (16 gènes mutés et d'autres réglages, 28 générations,
+302 h). Le film ne montre donc **pas** « seule la main change ». Les moyennes le disent (verdict partie 1 v1, point 3) : le coffre d'abord
+(18,7 S → 1 MIN 20), puis « UNE AUTRE MAIN + 302 H D'ÉVOLUTION ».
 
 | images | durée | image | texte (surimpression) | son |
 |---|---|---|---|---|
@@ -113,7 +116,8 @@ chiffres, et rien à l'écran ne l'appelle « l'expert » (on écrit MAIN DE ROB
 
 ## À décider (proposé, pas encore tranché)
 
-- **Partie 1, le côté droit** : l'expert `d1760aa670de` (dès que son génome arrive), sur une graine de grotte où le meilleur pilote à main
+- ~~**Partie 1, le côté droit**~~ : tranché au tournage (6/12) : `d1760aa670de` à droite, `c1f50ef15e62` à gauche, deux pilotes ; à l'écran,
+  le coffre (18,7 s → 80,6 s) et la ligne « UNE AUTRE MAIN + 302 H D'ÉVOLUTION » (verdict du chef, partie 1 v1, point 3). Ancien texte : l'expert `d1760aa670de` (dès que son génome arrive), sur une graine de grotte où le meilleur pilote à main
   humaine meurt vers 10-15 s et où l'expert tient longtemps ; à défaut, le même cerveau des deux côtés (l'expérience de l'étude, « seule la main
   change »), comme dans l'animatique. La ligne `EN MOYENNE … 30,9 s → 2 min 22` reste vraie dans les deux cas : ce sont les moyennes du meilleur
   à main humaine et de l'expert (PASSATION.md § 2).
@@ -122,7 +126,7 @@ chiffres, et rien à l'écran ne l'appelle « l'expert » (on écrit MAIN DE ROB
 
 | images | rejeu | voitures à l'écran | caméras du studio |
 |---|---|---|---|
-| 10–859 | deux épreuves à palier imposé 30, grotte tenue, même graine, même cerveau : main humaine / main de robot (3,2) — graine 7000129 de l'étude ou celle que donne `ch1` (`demandes/ch6-pour-ch1.md`) | une par moitié (rendues séparément, côte à côte au montage) | poursuite basse identique des deux côtés ; ralenti × 0,25 avec images intermédiaires ; plongée vers l'avant (830–859) |
+| 10–859 | deux épreuves à palier imposé 30, grotte tenue, même graine 7000129, **deux pilotes** : `c1f50ef15e62` à main humaine / `d1760aa670de` à main de robot (3,2) | une par moitié (rendues séparément, côte à côte au montage) | poursuite basse identique des deux côtés ; ralenti × 0,25 avec images intermédiaires ; plongée vers l'avant (830–859) |
 | 860–1 521 | la course longue à main de robot du secours (`CASTING-expert-secours-PRET`) + 4 à 6 bots à main humaine du casting sur la même graine, **route 0** | l'expert de secours et la meute | poursuite basse, travelling latéral, orbite, drone qui plonge, caméra fixe au bord, contre-plongée, embarquée, poursuite haute qui monte (portail) |
 | 1 522–2 515 | la même course à main de robot, seule (après la route 0, plusieurs maps), jusqu'à sa mort | une | poursuite haute, drone en plongée, poursuite basse × 0,25, ralenti × 0,1 puis **temps arrêté** avec orbite de 90° |
 | 2 520–2 999 | la meute à main humaine, route 0, même graine | la meute | drone qui s'élève lentement ; l'échelle de `ch3` en surimpression (60 %) |

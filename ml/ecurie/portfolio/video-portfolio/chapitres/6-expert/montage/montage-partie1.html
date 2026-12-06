@@ -22,8 +22,14 @@
      830-859  demi-seconde de silence : l'image plonge vers l'avant.
    Chaque moitie montre une FENETRE du film qui suit sa voiture (centre de la caisse lisse sur 1/3 s, images.json du studio), la largeur de la moitie.
    Textes de la charte, 42 px au moins (p6), chrono 56 px (p8).
+   v2 (verdict partie 1 v1, 6/12 11 h 35) : l'habillage ne touche jamais la caisse : clavier, chrono et moyennes se placent d'apres la BOITE
+   PROJETEE de chaque caisse (cadrage.js --boites : [x0,y0,x1,y1,toit] par image du film), et chaque image est controlee (R.chevauchements) ;
+   le chrono passe en haut (sous le nom de la main) et s'ecrit comme les durees du jeu (M:SS, code/gameplay/frenesie.js l. 221, frenDuree) avec
+   la virgule decimale du jeu en francais (index.html l. 40338) ; les moyennes : le coffre (18,7 S -> 1 MIN 20) et « UNE AUTRE MAIN + 302 H
+   D'EVOLUTION » ; « RALENTI x 0,25 » fixe puis fondu au debut de la rampe ; cadre rouge de 20 px tenu 16 images ; le nom de la main humaine
+   n'apparait qu'une fois sa moitie assez large ; la plongee finale grossit autour de la caisse du robot, entiere.
    Parametres : ?h=<dossier du film humain>&r=<dossier du film robot>&hn=<nom du film humain>&rn=<nom du film robot>&labo=ch6/epreuves
-                &hid=h-g7000129&rid=r-g7000129&hs=h-7000129&rs=r-7000129[&son=<wav du montage>][&nom=<sortie.mp4>][&de=0&a=860]
+                &hid=h-g7000129&rid=r-g7000129&hs=h-7000129&rs=r-7000129&hb=<boites humaine>&rb=<boites robot>[&son=<wav du montage>][&nom=<sortie.mp4>][&de=0&a=860]
    Lance par : node reglages/lancer-page.cjs chapitres/6-expert/montage "montage-partie1.html?…" "$VIDEO_LABO/ch6/montage" --qui "ch6 partie 1" */
 'use strict';
 const Q=new URLSearchParams(location.search),R={};window.__resultat=R;
@@ -51,7 +57,7 @@ function clavier(g,cx,bas,u,m,col,alpha){
   touche(x0,y0+2*pas+4,3*pas-(pas-u),u*.55,!!(m&16),0);g.restore();}
 const ecrire=(g,s,x,base,p,couleur,alpha,aligne)=>{if(alpha<=0)return;const l=CHARTE.largeurTexte(s,p),x0=aligne==='centre'?x-l/2:aligne==='droite'?x-l:x;
   CHARTE.peindreLisible(g,CHARTE.blocs(s,CHARTE.pair(x0),base-7*p,p),{couleur,alpha});};
-const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10%10);
+const chrono=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+','+Math.floor(t*10%10);   /* M:SS,d : frenDuree du jeu + la virgule decimale francaise */
 function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
   while(o+8<=d.byteLength){const id=String.fromCharCode(d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)),n=d.getUint32(o+4,true);
     if(id==='fmt ')fmt={f:d.getUint16(o+8,true),c:d.getUint16(o+10,true),r:d.getUint32(o+12,true),b:d.getUint16(o+22,true)};
@@ -77,6 +83,9 @@ function centres(IM){const n=IM.images.length,x=new Float32Array(n);let der=W/2;
   const hH=SH.horloge.image,mortH=SH.mort.image,hR=SR.horloge.image;
   if(IMH.images.length<N0||IMR.images.length<N0)throw new Error('films trop courts');
   const cH=centres(IMH),cR=centres(IMR);
+  const BH=Q.get('hb')?(await lireJ('/labo/'+Q.get('hb'))).images:null,BR=Q.get('rb')?(await lireJ('/labo/'+Q.get('rb'))).images:null;
+  const CHEV=[];R.chevauchements=CHEV;   /* [image, moitie, quoi] : un texte ou un clavier qui touche la boite projetee de la caisse */
+  const coupe=(a,b)=>a&&b&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
   /* l'image du chapitre ou la main humaine meurt (sa vraie mort), lue dans le film */
   let FM=N0;for(let f=0;f<N0;f++)if(IMH.images[f].course*60>=mortH-0.5){FM=f;break;}
   const AM=D.apresMort;
@@ -88,6 +97,7 @@ function centres(IM){const n=IM.images.length,x=new Float32Array(n);let der=W/2;
   const t0=performance.now();
   /* la vitesse du temps a l'image f (pour l'etiquette du ralenti) : la loi de l'animatique */
   const vit=f=>f>=D.titre[0]&&f<D.ralenti[0]?1:f>=D.ralenti[0]&&f<D.rampe[0]?D.vRalenti:f>=D.rampe[0]&&f<D.rampe[1]?D.vRalenti+(1-D.vRalenti)*(t01(f,D.rampe[0],D.rampe[1])<.5?2*Math.pow(t01(f,D.rampe[0],D.rampe[1]),2):1-Math.pow(-2*t01(f,D.rampe[0],D.rampe[1])+2,2)/2):1;
+  let PLONGE=null;
   for(let f=DE;f<A;f++){
     const ih=await PH.image(f),ir=await PR.image(f);
     fc.globalCompositeOperation='source-over';fc.fillStyle='#000';fc.fillRect(0,0,W,H);gh.clearRect(0,0,W,H);
@@ -108,8 +118,14 @@ function centres(IM){const n=IM.images.length,x=new Float32Array(n);let der=W/2;
       if(wG>1){fc.fillStyle=K.blanc;fc.globalAlpha=Math.min(1,wG/40);fc.fillRect(wG-2,0,4,H);fc.globalAlpha=1;}
     }
     /* la demi-seconde de silence : l'image plonge vers l'avant */
+    /* v2, point 7 : la plongee grossit AUTOUR DE LA CAISSE du robot (son centre a l'image 830), au plus x1,4 et jamais au point de couper la caisse
+       a la derniere image (la boite de l'image 859, marge 24 px) */
     if(f>=D.silence1[0]){const z=eIn(t01(f,D.silence1[0],D.silence1[1]));tp.clearRect(0,0,W,H);tp.drawImage(FC,0,0);
-      fc.drawImage(TMP,-W*z*.2,-H*z*.2,W*(1+z*.4),H*(1+z*.4));fc.fillStyle='rgba(7,5,15,'+(.5*z)+')';fc.fillRect(0,0,W,H);}
+      if(!PLONGE){const b0=BR&&BR[D.silence1[0]],b1=BR&&BR[D.silence1[1]-1];const fx=b0?(b0[0]+b0[2])/2-sxR+wG:W/2,fy=b0?(b0[1]+b0[3])/2:H/2;let smax=1.4;
+        if(b1){const q=[b1[0]-sxR+wG,b1[1],b1[2]-sxR+wG,b1[3]];if(q[0]<fx)smax=Math.min(smax,(fx-24)/(fx-q[0]));if(q[2]>fx)smax=Math.min(smax,(W-24-fx)/(q[2]-fx));
+          if(q[1]<fy)smax=Math.min(smax,(fy-24)/(fy-q[1]));if(q[3]>fy)smax=Math.min(smax,(H-24-fy)/(q[3]-fy));}
+        PLONGE={fx,fy,s:Math.max(1,smax)};R.plongee=PLONGE;}
+      const sc=1+(PLONGE.s-1)*z;fc.drawImage(TMP,PLONGE.fx-PLONGE.fx*sc,PLONGE.fy-PLONGE.fy*sc,W*sc,H*sc);fc.fillStyle='rgba(7,5,15,'+(.5*z)+')';fc.fillRect(0,0,W,H);}
     ih.close&&ih.close();ir.close&&ir.close();
 
     /* ---- l'habillage ---- */
@@ -120,28 +136,48 @@ function centres(IM){const n=IM.images.length,x=new Float32Array(n);let der=W/2;
       const moities=[];if(wG>1)moities.push({x:0,w:wG,robot:false,sx:sxH,IM:IMH,M:MH,horloge:hH,a:pe});moities.push({x:wG,w:W-wG,robot:true,sx:sxR,IM:IMR,M:MRb,horloge:hR,a:1});
       for(const m of moities){const col=m.robot?K.or:K.cyanClair,mort=!m.robot&&f>=FM,im=m.IM.images[f];
         gh.save();gh.beginPath();gh.rect(m.x,0,m.w,H);gh.clip();
-        const xt=m.x+(m.x===0?G.gauche:72);
-        ecrire(gh,m.robot?'MAIN DE ROBOT':'MAIN HUMAINE',xt,G.ligneHaut,6,col,m.a);
-        if(f>=D.ralenti[0]&&f<D.rampe[1]+30){const a=m.a*(1-t01(f,D.rampe[1],D.rampe[1]+30));
-          ecrire(gh,(m.robot?'20':'10')+' DÉCISIONS / S',xt,G.ligneHaut+72,6,K.texte,a);
-          const v=vit(f);if(v<.995)ecrire(gh,'RALENTI × '+v.toFixed(2).replace('.',','),xt,G.ligneHaut+144,6,K.lavande,a);}
+        const xt=m.x+(m.x===0?G.gauche:72),nom=m.robot?'MAIN DE ROBOT':'MAIN HUMAINE',ln=CHARTE.largeurTexte(nom,6);
+        /* v2, point 8 : le nom de la main humaine n'apparait qu'une fois sa moitie plus large que lui (plus de « MAIN HU| » coupe par le volet) */
+        const an=(m.robot?1:t01(m.w,xt+ln+40,xt+ln+160))*(m.robot?1-t01(f,D.moyenne[0]-10,D.moyenne[0]):1);
+        const boitesTexte=[];if(an>0){ecrire(gh,nom,xt,G.ligneHaut,6,col,m.a*an);boitesTexte.push([xt,G.ligneHaut-42,xt+ln,G.ligneHaut+6,'nom']);}
+        const Bx=(m.robot?BR:BH),bf=Bx&&Bx[f]?[m.x+Bx[f][0]-m.sx,Bx[f][1],m.x+Bx[f][2]-m.sx,Bx[f][3]]:null;
+        if(f>=D.ralenti[0]&&f<D.rampe[1]+20){const a=m.a*(1-t01(f,D.rampe[1],D.rampe[1]+20));
+          ecrire(gh,(m.robot?'20':'10')+' DÉCISIONS / S',xt,G.ligneHaut+72,6,K.texte,a);boitesTexte.push([xt,G.ligneHaut+72-42,xt+CHARTE.largeurTexte('20 DÉCISIONS / S',6),G.ligneHaut+78,'decisions']);
+          const ar=a*(1-t01(f,D.rampe[0],D.rampe[0]+12));if(ar>0){ecrire(gh,'RALENTI x '+String(D.vRalenti.toFixed(2)).replace('.',','),xt,G.ligneHaut+144,6,K.lavande,ar);boitesTexte.push([xt,G.ligneHaut+144-7*6,xt+CHARTE.largeurTexte('RALENTI x 0,25',6),G.ligneHaut+144+6,'ralenti']);}}
         /* les touches au-dessus de la voiture (le point 1,6 m au-dessus du toit, images.json), dans la fenetre de la moitie */
-        const e=im.ecran[0];if(e&&e[4]&&moy>0){const u=44,pas=CHARTE.pair(u*1.08),cx=Math.max(m.x+1.5*pas+12,Math.min(m.x+m.w-1.5*pas-12,m.x+(e[0]-m.sx))),bas=Math.max(2.6*pas+G.ligneHaut+170,Math.min(e[1]-12,H-260));
+        /* v2, point 2 : le clavier se pose A L'ECRAN au-dessus de la boite projetee de la caisse (marge 16 px), sous les textes du haut ; sans place
+           au-dessus, a cote de la caisse (du cote le plus large). Sans boite (avant la sortie de cadrage.js) : l'ancien point 1,6 m au-dessus du toit. */
+        const e=im.ecran[0];if(((bf)||(e&&e[4]))&&moy>0){const u=44,pas=CHARTE.pair(u*1.08),hc=2.6*pas+4,lc=3*pas,haut=Math.max(G.ligneHaut+(f<D.rampe[1]+20?160:120),boitesTexte.reduce((z,b)=>Math.max(z,b[3]),0)+16);
+          let cx,bas;
+          if(bf){cx=(bf[0]+bf[2])/2;bas=bf[1]-16;
+            if(bas-hc<haut){const gauche=bf[0]-m.x,droite=m.x+m.w-bf[2];cx=gauche>droite?bf[0]-16-lc/2:bf[2]+16+lc/2;bas=Math.max(haut+hc,Math.min(H-200,(bf[1]+bf[3])/2+hc/2));}}
+          else{cx=m.x+(e[0]-m.sx);bas=Math.max(hc+haut,Math.min(e[1]-12,H-260));}
+          cx=Math.max(m.x+lc/2+12,Math.min(m.x+m.w-lc/2-12,cx));
+          const kb=[cx-lc/2,bas-hc,cx+lc/2,bas+4];if(coupe(kb,bf))CHEV.push([f,m.robot?'robot':'humaine','clavier']);
           const g9=Math.round(im.course*60);clavier(gh,cx,bas,u,mort?0:m.M[Math.min(g9,m.M.length-1)],col,m.a*(mort?.45:1)*moy);}
         /* le chrono de l'epreuve */
-        if(f>=D.rampe[1]&&moy>0){const tc=mort?(mortH-m.horloge)/60:Math.max(0,(im.course*60-m.horloge)/60),a=t01(f,D.rampe[1],D.rampe[1]+10)*moy;
-          gh.save();gh.globalAlpha=a;CHARTE.compteur(gh,f,{valeur:()=>Math.round(tc*10),format:n=>chrono(n/10),p:8,x:xt,ligne:G.ligneBas,couleur:mort?K.rouge:K.texte});gh.restore();}
+        /* v2, point 2 : le chrono passe EN HAUT, sous le nom de la main (en bas il passait sur l'arriere de la caisse, 590-606) */
+        if(f>=D.rampe[1]+16&&moy>0){const tc=mort?(mortH-m.horloge)/60:Math.max(0,(im.course*60-m.horloge)/60),a=t01(f,D.rampe[1]+16,D.rampe[1]+28)*moy*m.a;
+          const lg=G.ligneHaut+96;gh.save();gh.globalAlpha=a;CHARTE.compteur(gh,f,{valeur:()=>Math.round(tc*10),format:n=>chrono(n/10),p:8,x:xt,ligne:lg,couleur:mort?K.rouge:K.texte});gh.restore();
+          boitesTexte.push([xt,lg-56,xt+CHARTE.largeurTexte('0:00,0',8),lg+8,'chrono']);}
+        for(const b of boitesTexte)if(coupe(b,bf))CHEV.push([f,m.robot?'robot':'humaine',b[4]]);
         gh.restore();
-        if(mort&&f-FM<8){gh.strokeStyle=K.rouge;gh.globalAlpha=1-(f-FM)/8;gh.lineWidth=10;gh.strokeRect(m.x+5,5,m.w-10,H-10);gh.globalAlpha=1;}}
+        /* v2, point 6 : cadre rouge de 20 px, tenu 16 images puis eteint en 4 */
+        if(mort&&f-FM<20){gh.strokeStyle=K.rouge;gh.globalAlpha=1-t01(f-FM,16,20);gh.lineWidth=20;gh.strokeRect(m.x+10,10,m.w-20,H-20);gh.globalAlpha=1;}}
     }
-    /* les moyennes de l'epreuve, posees sur la course qui tient */
+    /* les moyennes (v2, point 3) : EN HAUT (la caisse du robot est en bas du cadre) ; le coffre de RESUME.md (graines jamais utilisees pour choisir),
+       puis la ligne qui dit que ce ne sont pas que deux mains (deux pilotes : une autre main ET 302 h d'evolution) */
     if(f>=D.moyenne[0]&&f<D.silence1[1]){const a=eOut(t01(f,D.moyenne[0],D.moyenne[0]+16))*(1-t01(f,D.silence1[0],D.silence1[0]+8));
-      gh.fillStyle='rgba(7,5,15,'+(.55*a)+')';gh.fillRect(0,H-330,W,330);
-      ecrire(gh,'EN MOYENNE, GROTTE AU PALIER 30 :',W/2,H-236,6,K.texte,a,'centre');
-      const s1=String(D.vieHumaine).replace('.',',')+' S',s2=Math.floor(D.vieRobot/60)+' MIN '+String(Math.round(D.vieRobot%60)).padStart(2,'0'),fl=' → ';
-      const l1=CHARTE.largeurTexte(s1,8),lf=CHARTE.largeurTexte(fl,8),l2=CHARTE.largeurTexte(s2,8),x0=W/2-(l1+lf+l2)/2;
-      ecrire(gh,s1,x0,H-140,8,K.cyanClair,a);ecrire(gh,fl,x0+l1,H-140,8,K.texte,a);ecrire(gh,s2,x0+l1+lf,H-140,8,K.or,a);
-      if(f>=D.moyenne[0]+50)ecrire(gh,D.heuresCalcul+' H DE CALCUL',W/2,H-60,6,K.violet,a*eOut(t01(f,D.moyenne[0]+50,D.moyenne[0]+66)),'centre');}
+      const bas=G.ligneHaut+250;const gr=gh.createLinearGradient(0,0,0,bas+60);gr.addColorStop(0,'rgba(7,5,15,'+(.62*a)+')');gr.addColorStop(.8,'rgba(7,5,15,'+(.5*a)+')');gr.addColorStop(1,'rgba(7,5,15,0)');
+      gh.fillStyle=gr;gh.fillRect(0,0,W,bas+60);
+      const l0='VIE MOYENNE, GRAINES JAMAIS VUES, PALIER 30 :';ecrire(gh,l0,W/2,G.ligneHaut,6,K.texte,a,'centre');
+      const s1=String(D.coffreHumaine).replace('.',',')+' S',s2=Math.floor(D.coffreRobot/60)+' MIN '+String(Math.floor(D.coffreRobot%60)).padStart(2,'0'),fl=' → ';
+      const l1=CHARTE.largeurTexte(s1,8),lf=CHARTE.largeurTexte(fl,8),l2=CHARTE.largeurTexte(s2,8),x0=W/2-(l1+lf+l2)/2,y1=G.ligneHaut+104;
+      ecrire(gh,s1,x0,y1,8,K.cyanClair,a);ecrire(gh,fl,x0+l1,y1,8,K.texte,a);ecrire(gh,s2,x0+l1+lf,y1,8,K.or,a);
+      const ah=a*eOut(t01(f,D.moyenne[0]+40,D.moyenne[0]+56)),l3='UNE AUTRE MAIN + '+D.heuresCalcul+' H D\'ÉVOLUTION';
+      if(ah>0)ecrire(gh,l3,W/2,bas,6,K.violet,ah,'centre');
+      const zone=[W/2-Math.max(CHARTE.largeurTexte(l0,6),CHARTE.largeurTexte(l3,6))/2,G.ligneHaut-42,W/2+Math.max(CHARTE.largeurTexte(l0,6),CHARTE.largeurTexte(l3,6))/2,bas+8];
+      const bR=BR&&BR[f]?[wG+BR[f][0]-sxR,BR[f][1],wG+BR[f][2]-sxR,BR[f][3]]:null;if(coupe(zone,bR))CHEV.push([f,'robot','moyennes']);}
     await enc.image({film:FC,filmEtalonne:true,habillage:ch,coupe:f===DE});
     if(f%30===0)dire('image '+f+'/'+A);}
   const L=N*800;let Gs=new Float32Array(L),Ds=new Float32Array(L);

@@ -17,6 +17,10 @@ const D={
   moyenne:[690,830],silence1:[830,860],
   /* les moyennes de l'epreuve (grotte au palier 30), des deux champions reels : donnees-xeon/RESUME.md, « Les chiffres » (lu sur le Xeon le 6/12 a 2 h 44) */
   vieHumaine:30.9,vieRobot:142.0,heuresCalcul:302,
+  /* verdict partie 1 v1, point 3 (chef, 6/12 11 h 35) : a l'ecran, le COFFRE (graines jamais utilisees pour choisir) : RESUME.md, « sur le coffre seul »,
+     13 epreuves a main humaine (vie moyenne 18,7 s) contre 14 a main de robot (80,6 s). Deux pilotes differents (c1f50ef15e62, generation 1, 0 gene mute ;
+     d1760aa670de, 16 genes mutes et d'autres reglages) : la ligne d'honnetete dit qu'il n'y a pas que la main. */
+  coffreHumaine:18.7,coffreRobot:80.6,epreuvesCoffre:[13,14],
   /* partie 2 : l'expert, en temps d'hypervitesse */
   plans:[
     {de:0, a:4, nom:'L\'EXPERT LANCE',            cam:'poursuite basse',                 type:'lance'},
