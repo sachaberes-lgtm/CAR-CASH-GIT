@@ -32,7 +32,7 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
 | 291 h DE CALCUL | oui, tel qu'écrit : la pépinière à main de robot, 27 générations, 3 739 épreuves, au 5/12 17 h 44 (le champion est sacré à la génération 8) | `ml/ecurie/PASSATION.md` § 2 |
 | 11 min 40 | 699,6 s = 11 min 39,6 s, arrondi. **À vérifier** : le film du 5/12 fait 42 601 images = 710,0 s ; les 10,4 s d'écart sont peut-être une seconde chance | `video-neurones/LISEZ-MOI.md`, « L'expert à main de robot » |
 | 33 FIGURES · 18 RACCOURCIS | oui (figures payées ; raccourci = 60 m gagnés au moins, `ml/bot/mesures.js`) | idem ; à recompter dans le rejeu |
-| MAIN HUMAINE : NIVEAUX 1 À 6 | oui : avec une main aux délais humains, des bots qui tiennent les paliers 1 à 6, rien de 7 à 30 | `ml/ecurie/PASSATION.md` § 2, l'échelle version 1 |
+| MAIN HUMAINE : NIVEAUX 1 À 6 · ENTRE LES DEUX : RIEN | oui : « avec une main aux délais humains, des bots qui tiennent les paliers 1 à 6. Rien de 7 à 30 » ; « les deux » = la main humaine (1 à 6) et l'expert à main de robot (en haut) | `ml/ecurie/PASSATION.md` l. 41 (§ 2) ; `ml/ecurie/ECHELLE.md`, version 1 (l'échelle) ; repris par `ch3` (`chapitres/3-le-defi/SUIVI.md`) |
 
 ## Les courses des touches (6/12, sans écran)
 

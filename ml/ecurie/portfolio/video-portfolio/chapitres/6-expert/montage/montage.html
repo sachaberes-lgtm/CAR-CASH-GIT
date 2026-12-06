@@ -1,0 +1,95 @@
+<!doctype html><meta charset="utf-8"><title>ch6 : montage d'un plan du studio</title>
+<body style="background:#000;color:#ccc;margin:0"><pre id="etat" style="position:fixed;top:0;left:0;margin:4px;z-index:2">…</pre>
+<canvas id="vue" width="1920" height="1080" style="width:100%;display:none"></canvas>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script>
+/* ===== CHAPITRE 6 : LE MONTAGE D'UN PLAN DU STUDIO (6/12/2026, session ch6 ; chef : « tout passe par l'encodeur commun ») =====
+   Relit un film du studio image par image (lecteur-plan.js), pose l'habillage du chapitre par-dessus et sort le tout par l'encodeur commun :
+   - au-dessus de chaque voiture, SES TOUCHES EN DIRECT (le journal `touches` de son rejeu, a l'image de course montree : images.json du studio),
+     or pour la main de robot, cyan pour la main humaine ; les claviers de la meute ne s'allument que pres de la voiture a main de robot ;
+   - en bas a gauche, le chrono de course et les FIGURES payees de la voiture a main de robot (sa trajectoire sans ecran : evenements
+     figure_payee), les deux lus dans le rejeu, rien d'invente ; les RACCOURCIS ne s'affichent pas tant qu'ils ne sont pas comptes.
+   Le film du studio est tourne avec un etalonnage NEUTRE : l'etalonnage commun est pose ici, une seule fois (filmEtalonne: false).
+   Parametres : ?film=<dossier du labo, ex. ch6/films/essai-depassements-10s>&plan=<nom du plan>&robot=<id du rejeu a main de robot>
+                &labo=<labo des rejeux, ex. ch6/labo>[&nom=<sortie.mp4>][&de=0&a=N][&vue=1 : seulement regarder, sans encoder]
+   Lance par : node reglages/lancer-page.cjs chapitres/6-expert/montage "montage.html?…" "$VIDEO_LABO/ch6/…" --qui "ch6 montage" */
+'use strict';
+const Q=new URLSearchParams(location.search),R={};window.__resultat=R;
+const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+const W=1920,H=1080,C={rose:'#ff3ea5',violet:'#8a3bff',cyan:'#9fe8ff',or:'#ffd75e',rouge:'#ff2b2b',fond:'#0a0818',blanc:'#fff6fb'};
+const POLICE='"Press Start 2P"';
+
+/* le journal des touches d'un rejeu : « n images depuis le changement d'avant, puis la touche » ; MAJUSCULE enfoncee, minuscule relachee ;
+   G D H B N = gauche droite haut bas ESPACE. Rend, par image de course, un masque : 1 G, 2 D, 4 H, 8 B, 16 N. */
+function masques(touches,n){
+  const M=new Uint8Array(n+1),BIT={G:1,D:2,H:4,B:8,N:16};let i=0,m=0,k=0;
+  while(k<touches.length){let s='';while(k<touches.length&&/[0-9]/.test(touches[k]))s+=touches[k++];const l=touches[k++];if(l===undefined)break;
+    const d=+s||0;for(let j=0;j<d&&i<=n;j++)M[i++]=m;const L=l.toUpperCase();if(BIT[L]){if(l===L)m|=BIT[L];else m&=~BIT[L];}}
+  while(i<=n)M[i++]=m;return M;}
+
+/* un clavier : les cinq touches du jeu (← ↑ → ↓ en croix, ESPACE dessous), allumees quand elles sont tenues */
+function clavier(g,cx,bas,u,m,col,alpha){
+  if(alpha<=0.01)return;g.save();g.globalAlpha=alpha;
+  const pos=[[1,0,4,'↑'],[0,1,1,'←'],[1,1,8,'↓'],[2,1,2,'→']],x0=cx-1.5*u-u*.1,y0=bas-2.6*u;
+  const touche=(x,y,w,h,on,sym)=>{g.lineWidth=Math.max(1.5,u*.07);
+    if(on){g.shadowColor=col;g.shadowBlur=u*.7;g.fillStyle=col;}else{g.shadowBlur=0;g.fillStyle='rgba(10,8,24,.55)';}
+    g.beginPath();g.roundRect(x,y,w,h,u*.16);g.fill();g.shadowBlur=0;g.strokeStyle=on?C.blanc:col;g.globalAlpha=alpha*(on?1:.7);g.stroke();g.globalAlpha=alpha;
+    g.fillStyle=on?C.fond:col;g.font=Math.round(u*.5)+'px '+POLICE;g.textAlign='center';g.textBaseline='middle';
+    if(sym)g.fillText(sym,x+w/2,y+h/2+1);};
+  for(const [cx2,cy2,b,s] of pos)touche(x0+cx2*u*1.05,y0+cy2*u*1.05,u,u,!!(m&b),s);
+  touche(x0,y0+2.1*u,3.1*u+u*.05,u*.5,!!(m&16),'');
+  g.restore();}
+
+const texte=(g,s,x,y,px,col,o)=>{o=o||{};g.save();g.font=px+'px '+POLICE;g.textAlign=o.align||'left';g.textBaseline='alphabetic';
+  g.shadowColor=col;g.shadowBlur=o.glow===false?0:px*.5;g.fillStyle=col;g.fillText(s,x,y);g.shadowBlur=0;g.fillStyle=o.coeur||col;g.fillText(s,x,y);g.restore();};
+const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10%10);
+
+(async()=>{try{
+  const ff=new FontFace('Press Start 2P','url(/depot/VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2)');document.fonts.add(await ff.load());
+  await document.fonts.load('40px '+POLICE);
+  const FILM=Q.get('film'),PLAN=Q.get('plan'),ROBOT=Q.get('robot'),LABO=Q.get('labo')||'ch6/labo';
+  const IM=await (await fetch('/labo/'+FILM+'/images.json')).json();
+  const ids=IM.voitures,N0=IM.images.length,DE=+(Q.get('de')||0),A=+(Q.get('a')||N0),N=A-DE;
+  const rejeux=await Promise.all(ids.map(id=>fetch('/labo/'+LABO+'/rejeux/'+id+'.json').then(r=>r.json())));
+  const M=rejeux.map(r=>masques(r.touches||'',r.images||20000));
+  const robot=ids.indexOf(ROBOT);if(robot<0)throw new Error('rejeu a main de robot absent du plan : '+ROBOT);
+  /* les figures payees de la voiture a main de robot : sa trajectoire sans ecran (gz), evenements figure_payee */
+  const tz=await fetch('/labo/'+LABO+'/trajectoires/'+ROBOT+'.json.gz');const traj=JSON.parse(await new Response(tz.body.pipeThrough(new DecompressionStream('gzip'))).text());
+  const figures=traj.ev.filter(e=>e[1]==='figure_payee').map(e=>e[0]);
+  R.source={film:FILM,plan:PLAN,robot:ROBOT,voitures:ids,figuresPayees:figures};
+  const plan=await LecteurPlan.ouvrir('/labo/'+FILM+'/'+PLAN+'.mp4');
+  if(plan.images!==N0)throw new Error('le film a '+plan.images+' images, images.json '+N0);
+  const ch=new OffscreenCanvas(W,H),gh=ch.getContext('2d');
+  const VUE=Q.get('vue')==='1';const vue=document.getElementById('vue'),gv=vue.getContext('2d');
+  const enc=VUE?null:await EncodeurCommun.ouvrir({nom:Q.get('nom')||('ch6-'+PLAN+'.mp4'),images:N});
+  const t0=performance.now();let planAvant=null;
+  for(let i=DE;i<A;i++){
+    const im=IM.images[i],ic=Math.round(im.course*60);
+    gh.clearRect(0,0,W,H);
+    const er=im.ecran[robot];
+    /* les claviers : la meute d'abord (pres du robot seulement), puis le robot par-dessus */
+    const ordre=ids.map((_,k)=>k).filter(k=>k!==robot).concat([robot]);
+    for(const k of ordre){const e=im.ecran[k];if(!e||!e[4])continue;
+      const [xh,yh,xc,yc]=e;if(xh<-100||xh>W+100||yh<-100||yh>H+100)continue;
+      const dy=Math.abs(yc-yh),u=Math.max(16,Math.min(40,dy*.55));
+      let al=1;if(k!==robot){const d=er&&er[4]?Math.hypot(xc-er[2],yc-er[3]):9999;al=Math.max(0,Math.min(1,(700-d)/300));}
+      clavier(gh,xh,yh-6,u,M[k][Math.min(ic,M[k].length-1)],k===robot?C.or:C.cyan,al*.95);}
+    /* les compteurs */
+    const nf=figures.filter(t=>t<=im.course).length;
+    texte(gh,chrono(im.course),72,H-120,40,C.blanc);
+    texte(gh,String(nf).padStart(2,'0')+' FIGURES',72,H-64,24,C.rose);
+    texte(gh,'MAIN DE ROBOT',W-72,H-64,24,C.or,{align:'right'});
+    const img=await plan.image(i);
+    if(VUE){gv.drawImage(img,0,0);gv.drawImage(ch,0,0);vue.style.display='block';img.close();dire('vue '+i);break;}
+    const coupe=planAvant!==null&&im.plan!==planAvant;planAvant=im.plan;
+    await enc.image({film:img,filmEtalonne:false,habillage:ch,coupe:coupe||i===DE});img.close();
+    if(i%30===0)dire('image '+i+'/'+A);}
+  if(VUE){dire('FINI vue');return;}
+  const L=N*800,s=new Float32Array(L);enc.son(s,s);   /* les sons du jeu viendront de charte-son (sons.json) : silence de la bonne longueur */
+  const b=await enc.fermer();b.msParImage=+((performance.now()-t0)/N).toFixed(1);R.bilan=b;
+  dire((b.ok?'FINI ':'ECHEC ')+JSON.stringify(b));
+}catch(e){dire('ECHEC '+(e.stack||e));}})();
+</script>

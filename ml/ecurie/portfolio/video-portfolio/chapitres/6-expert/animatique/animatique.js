@@ -161,11 +161,12 @@ function moitie(c,f,x,w,robot,entree,gris){
 /* ---------- partie 1 ---------- */
 function partie1(c,f){
   c.fillStyle=C.fond;c.fillRect(0,0,W,H);
-  if(f<D.transition[1]){ /* la derniere image du chapitre 5 (remplacement : le tampon BOT) qui se defait en gros pixels sur la grotte */
-    moitie(c,D.titre[0],0,W,true,0,0);
-    const p=t01(f,0,D.transition[1]),b=Math.round(8+56*p);
-    for(let yy=0;yy<H;yy+=b)for(let xx=0;xx<W;xx+=b)if(hash(xx*.37+yy*1.91+b)>=eIn(p)*1.15){c.fillStyle='#17122a';c.fillRect(xx,yy,b,b);}
-    if(p<.5){c.save();c.translate(W/2,H/2);c.rotate(-.12);c.strokeStyle=C.rouge;c.lineWidth=16;c.globalAlpha=1-p*2;c.strokeRect(-300,-130,600,260);c.restore();texte(c,'BOT',W/2,H/2+48,128,C.rouge,{align:'center',alpha:1-p*2});}
+  if(f<D.transition[1]){ /* verdict v2c : plus de carton BOT sur du noir ; l'entree se fait sur le jeu lui-meme, en gros pixels qui s'affinent (64 -> 1 px) */
+    const o=moitie.tampon||(moitie.tampon=document.createElement('canvas'));o.width=W;o.height=H;const g=o.getContext('2d');
+    moitie(g,D.titre[0],0,W,true,0,0);
+    const b=Math.max(1,Math.round(64*Math.pow(1-t01(f,0,D.transition[1]),2))),pw=Math.ceil(W/b),ph=Math.ceil(H/b);
+    const p2=moitie.petit||(moitie.petit=document.createElement('canvas'));p2.width=pw;p2.height=ph;const q=p2.getContext('2d');q.imageSmoothingEnabled=true;q.drawImage(o,0,0,pw,ph);
+    c.imageSmoothingEnabled=false;c.drawImage(p2,0,0,pw*b,ph*b);c.imageSmoothingEnabled=true;
     return;}
   if(f<D.partage[0]){ /* le titre pixel sur la grotte, plein ecran sur la course de droite */
     moitie(c,f,0,W,true,0,0);c.fillStyle=rgba(C.fond,.4);c.fillRect(0,0,W,H);
@@ -339,10 +340,10 @@ const ECH=window.Echelle,PART=ECH?{
 function partie3(c,f){
   meuteDuCiel(c,f);
   if(ECH){c.save();c.globalAlpha=.6*eOut(t01(f,D.barreaux[0]-50,D.barreaux[0]-20));ECH.dessiner(c,f,PART);c.restore();c.setTransform(1,0,0,1,0,0);}
-  if(f>=D.texteNiveaux){texte(c,'MAIN HUMAINE :',M,M+120,40,C.cyan,{n:(f-D.texteNiveaux)/2,coeur:C.blanc});
-    texte(c,'NIVEAUX 1 À 6',M,M+184,40,C.cyan,{n:(f-D.texteNiveaux)/2-14,coeur:C.blanc});}
-  if(f>=D.texteRien){texte(c,'ENTRE LES DEUX :',M,M+312,40,C.blanc,{n:(f-D.texteRien)/2,glow:false});
-    texte(c,'RIEN',M,M+376,40,C.rose,{n:(f-D.texteRien)/2-16,coeur:C.blanc});}
+  /* verdict v2c : 48 px (au moins 40), une phrase par ligne, chaque ligne seule a l'ecran 3 s avant la suivante (composant de la charte a venir) */
+  if(f>=D.texteNiveaux)texte(c,'MAIN HUMAINE : NIVEAUX 1 À 6',M,M+130,48,C.cyan,{n:(f-D.texteNiveaux)/2,coeur:C.blanc});
+  if(f>=D.texteRien){texte(c,'ENTRE LES DEUX :',M,M+230,48,C.blanc,{n:(f-D.texteRien)/2,glow:false});
+    texte(c,'RIEN',M+largeur(c,'ENTRE LES DEUX : ',48),M+230,48,C.rose,{n:(f-D.texteRien)/2-17,coeur:C.blanc});}
 }
 
 /* ---------- l'image f ---------- */
