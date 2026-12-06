@@ -92,8 +92,11 @@ rencontrerait dans une partie s'il mourait en moyenne au palier 20 ») : `huit-c
 une **mosaïque** de 8 films côte à côte, parce que **le jeu n'a pas de course à plusieurs voitures**. Ce qu'elle montre vraiment : les meilleures
 courses (sur 48 chacun) de bots à temps de réaction humain dont la course ordinaire finit entre le palier 6 et le palier 9 ; paliers 22, 20, 19,
 18, 18, 17, 16, 16 (moyenne 18,25) ; six des huit viennent du même bot (« flèche tenue »). **Aucun bot à main humaine ne tient le palier 20** :
-entre le palier 9 environ et l'expert à main de robot, il n'existe rien. Sacha trouve l'expert à main de robot « très convaincant » ; la question
-qui lui est posée le 6/12 : les bots tout public au-dessus du palier 10 peuvent-ils avoir eux aussi une main plus rapide qu'un joueur ?
+entre le palier 9 environ et l'expert à main de robot, il n'existe rien. Sacha trouve l'expert à main de robot « très convaincant ».
+**DÉCIDÉ PAR SACHA LE 6/12 (lu à 1 h 42)** : à la question « les bots tout public au-dessus du palier 10 peuvent-ils avoir eux aussi une main plus
+rapide qu'un joueur ? », sa réponse est **« Non, rester humain »**. Les bots du matchmaking gardent donc la main humaine à tous les paliers ; la
+main de robot reste réservée à l'expert. Ce que cela veut dire : les paliers 10 à 29 ne s'atteindront que par un meilleur pilotage à temps de
+réaction humain (c'est le travail de la sélection du Ryzen), pas en accélérant la main.
 L'outil, ses cinq pièges mesurés (la sauvegarde du jeu qui reste dans le navigateur, le départ à froid, le volet caché, Edge qui se relance, les
 6 connexions) et les courses qui ne se filment pas : `portfolio/outils/video-mosaique/LISEZ-MOI.md`. **À retenir pour toute mesure** :
 trois longues courses sur treize ne sont pas les mêmes dans le navigateur et dans le simulateur, avec une sauvegarde vierge.
@@ -139,8 +142,9 @@ humain ; elle ne fabrique qu'un niveau.
    arrêter, refaire la fusion, relancer ; une nouvelle époque s'ouvre, la population est gardée et reçoit le frein, **mais son pilote de départ
    recevrait le frein lui aussi** : mieux vaut alors repartir de zéro en déplaçant `ml\ecurie\expert\etat` (rien de précieux n'y est encore). À lui de choisir : l'expert seul (conseillé) ou les deux
    à la fois (`lancer-expert.cmd 5 --avec-la-selection`). De temps en temps, `envoyer-expert.cmd` pour qu'une session puisse lire où il en est.
-2. **Dire s'il garde la main de robot de l'expert** (20 décisions par seconde, touches de 33 ms : `"main"` dans `expert/config*.json`). Elle est
-   active ; la retirer est une ligne. Et dire si l'expert a le droit de ralentir (la note compte les morts par minute, pas la vitesse).
+2. ~~Dire s'il garde la main de robot de l'expert~~ **Répondu le 5 et le 6/12** : l'expert à main de robot est « très convaincant », elle reste
+   (20 décisions par seconde, touches de 33 ms : `"main"` dans `expert/config*.json`) ; les bots tout public, eux, restent à main humaine à tous
+   les paliers. Reste à dire si l'expert a le droit de ralentir (la note compte les morts par minute, pas la vitesse).
 2 bis. **Une phrase : « un bot de niveau N, c'est un bot qui… »** Proposition : il meurt au plus 0,4 fois par minute au palier N. Tout le reste en dépend.
 3. **Enregistrer la frénésie** (un changement dans `code/`, donc son accord) et **six parties d'un vrai débutant**, d'un ami, de Léo : le juge ne
    connaît que Sacha.
