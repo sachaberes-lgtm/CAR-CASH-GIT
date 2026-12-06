@@ -316,7 +316,7 @@ for(int k=-r;k<=r;k++){float g=exp(-float(k*k)/(2.*sigma*sigma));ivec2 c=clamp(q
 vec3 versAff(vec3 c){c=max(c,0.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));}
 `+EC.GLSL+`
 float trame(ivec2 p,int k){uint h=uint(p.x)*1664525u^uint(p.y)*1013904223u^uint(k)*2654435761u;h^=h>>16;h*=0x7feb352du;h^=h>>15;h*=0x846ca68bu;h^=h>>16;return float(h&0xffffu)/65535.;}
-void main(){vec2 uv=vec2(v.x,1.-v.y);vec3 l=texture(s,uv).rgb+force*texture(lu,uv).rgb;vec3 c=etalonner(versAff(l));ivec2 p=ivec2(gl_FragCoord.xy);
+void main(){vec2 uv=vec2(v.x,1.-v.y);vec3 l=texture(s,uv).rgb+force*texture(lu,uv).rgb;vec3 c=etalonner(clamp(versAff(l),0.,1.)); /* (6/12, ch3 : taches noires) etalonner() attend [0,1] : au-dessus, sa courbe en S prend la puissance d'un negatif (NaN, noir) ; la lueur pousse les jets au-dessus de 1 */ivec2 p=ivec2(gl_FragCoord.xy);
 c+=vec3(trame(p,1)+trame(p,8)-1.,trame(p,2)+trame(p,9)-1.,trame(p,3)+trame(p,10)-1.)*0.5/255.;o=vec4(clamp(c,0.,1.),1.);}`)};}
   const passeC=(p,dest,w,h,tex,U)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dest);gl.viewport(0,0,w,h);gl.useProgram(p);tex.forEach(([nom,t],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(gl.getUniformLocation(p,nom),i);});
     for(const k in U){const L=gl.getUniformLocation(p,k),x=U[k];if(Array.isArray(x))gl.uniform2i(L,x[0],x[1]);else gl.uniform1f(L,x);}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);};
@@ -772,8 +772,11 @@ async function sonde(plan){
     const EC=ETALONNAGE.fabrique(RG.etalonnage);let mx=0,somme=0,n=0;
     for(let j=0;j<M;j++)for(let i=0;i<N;i++){const px=i*8+4,py=j*8+4,k=(py*W+px)*4,ref=EC.etalonner(...col[j*N+i].map(v=>v/255));
       for(let c=0;c<3;c++){const d=Math.abs(b[k+c]-ref[c]*255);mx=Math.max(mx,d);somme+=d;n++;}}
-    const avecLueur=accumulateur(W,H,{},RG);avecLueur.vider();avecLueur.ajoute(cv,1);avecLueur.lire(0);
-    const t=JSON.stringify({ecartMax_sur255:+mx.toFixed(3),ecartMoyen_sur255:+(somme/n).toFixed(3),paves:N*M,source:RG.source});
+    /* avec la lueur : aucun pixel noir la ou l'entree est claire (les taches noires de ch3, 6/12 : NaN au-dessus de 1) ; une moitie de paves blancs pour pousser la lueur */
+    for(let j=0;j<M;j+=2)for(let i=0;i<N;i++){g2.fillStyle='#fff';g2.fillRect(i*16,j*16,16,16);}
+    const avecLueur=accumulateur(W,H,{},RG);avecLueur.vider();avecLueur.ajoute(cv,1);const b2=avecLueur.lire(0);let noirs=0;
+    for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=((j*8+4)*W+i*8+4)*4,c=col[j*N+i],cl=j%2===0||(c[0]+c[1]+c[2])>150;if(cl&&b2[k]+b2[k+1]+b2[k+2]<3)noirs++;}
+    const t=JSON.stringify({ecartMax_sur255:+mx.toFixed(3),ecartMoyen_sur255:+(somme/n).toFixed(3),paves:N*M,noirsAvecLueur:noirs,source:RG.source});
     journal('essai de l\'etalonnage commun : '+t);dit('fini','essai etalonnage : '+t);E.fini=true;return;}
   if(Q.get('diag')){const [d0,d1]=Q.get('diag').split(',').map(Number);const G=await chargerJeu(plan.hote||plan.voitures[0].rejeu,{w:960,h:540,attente:3000});G.dessin=false;const J=G.J;
     if(!Q.get('sansTextures'))await attendsTextures(J,120000);
