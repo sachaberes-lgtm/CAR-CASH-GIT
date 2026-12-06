@@ -1,6 +1,6 @@
 {
   "nom": "ch5-mine-a-allege",
-  "note": "SECOURS (6/12, 6 h 20 : la mine 7000172 en max ne passe pas le contrôle du navigateur du studio). Épreuve 7000645 en régime ALLÉGÉ (casting/mine-epreuve), même mise en place que mine-a.json : machine entre dans le S vers 1 560 m (image ~2964, 49,40 s), quitte la route (m = 1 à 49,6 s) et heurte la roche image 3007 (50,117 s), sur le temps 29 (a = 3,75) ; ralenti ×0,25 sur le temps d'avant.",
+  "note": "SECOURS (6/12, 6 h 20 : la mine 7000172 en max ne passe pas le contrôle du navigateur du studio). Épreuve 7000645 en régime ALLÉGÉ (casting/mine-epreuve), même mise en place que mine-a.json : machine entre dans le S vers 1 560 m (image ~2964, 49,40 s), quitte la route (m = 1 à 49,6 s) et heurte la roche image 3007 (50,117 s), sur le temps 29 (a = 3,75) ; ralenti ×0,25 sur le temps d'avant. v2 (verdict de l'essai v1, point 3) : la poursuite perdait la voiture ~0,3 s avant la roche (elle monte, passe au-dessus de la caméra, revient contre la roche) ; plan 2 en caméra FIXE posée sur la route 8 m derrière et 3 m au-dessus de la voiture au début du plan, qui tourne la tête vers elle jusqu'à l'explosion.",
   "ips": 60,
   "duree": 4.6875,
   "sortie": {
@@ -64,62 +64,31 @@
     {
       "de": 2.8125,
       "a": 4.6875,
-      "camera": "poursuite",
+      "camera": "fixe",
       "cible": "machine-g7000645",
-      "recul": {
-        "cles": [
-          [
-            0,
-            7
-          ],
-          [
-            0.5,
-            6
-          ],
-          [
-            0.62,
-            11
-          ],
-          [
-            1,
-            26
-          ]
-        ]
-      },
-      "hauteur": {
-        "cles": [
-          [
-            0,
-            2.4
-          ],
-          [
-            0.5,
-            2.2
-          ],
-          [
-            0.62,
-            3.5
-          ],
-          [
-            1,
-            8
-          ]
-        ]
-      },
-      "vise": 10,
+      "pris": 0,
+      "decalage": [
+        0,
+        3,
+        -8
+      ],
       "fov": {
         "cles": [
           [
             0,
-            50
+            52
+          ],
+          [
+            0.25,
+            40
           ],
           [
             0.5,
-            44
+            30
           ],
           [
             1,
-            54
+            36
           ]
         ]
       }
