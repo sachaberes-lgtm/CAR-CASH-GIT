@@ -45,29 +45,32 @@
    "cible": "main-g6000481",
    "de": 0,
    "a": 0.6,
-   "camera": "travelling",
-   "cote": 12,
-   "hauteur": 1.5,
-   "avance": -6,
+   "camera": "orbite",
+   "rayon": 9,
+   "hauteur": 1.8,
+   "angle": 15,
    "vise": 1,
-   "fov": 38
+   "fov": 44
   },
   {
    "cible": "main-g6000481",
    "de": 0.6,
    "a": 3.15,
-   "camera": "travelling",
-   "cote": 12,
-   "hauteur": [
-    1.5,
-    2.5
+   "camera": "orbite",
+   "rayon": [
+    9,
+    11
    ],
-   "avance": [
-    -6,
-    4
+   "hauteur": [
+    1.8,
+    3
+   ],
+   "angle": [
+    15,
+    75
    ],
    "vise": 1,
-   "fov": 38
+   "fov": 44
   }
  ],
  "note": "ch2 A3 (images 366-518) : PICS DE JADE pluie (route 4) : decollage de 2,3 s vu de profil, 57 m, figure payee",

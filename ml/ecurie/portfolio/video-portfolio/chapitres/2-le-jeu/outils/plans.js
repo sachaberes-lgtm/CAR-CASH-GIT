@@ -91,7 +91,7 @@ const A=[['A1',0,213],['A2',214,365],['A3',366,518],['A4',519,670],['A5',671,823
 const CAM={ /* la camera de chaque plan (DECOUPAGE.md, section A), cible = la voiture */
   A1:c=>[{de:0,a:null,camera:'poursuite',recul:[5,9],hauteur:[1.4,2.2],vise:8,fov:[70,60]}],
   A2:c=>[{de:0,a:null,camera:'poursuite',recul:9,hauteur:[3.5,0.8],vise:10,cote:{cles:[[0,0],[0.75,0],[1,1.5]]},fov:62}],
-  A3:c=>[{de:0,a:null,camera:'travelling',cote:12,hauteur:[1.5,2.5],avance:[-6,4],vise:1,fov:38}],
+  A3:c=>[{de:0,a:null,camera:'orbite',rayon:[9,11],hauteur:[1.8,3],angle:[15,75],vise:1,fov:44}], /* v2 : l'orbite part de derriere (le travelling a 12 m sur le cote passait derriere les rochers de la route : voiture cachee la 1re seconde) et finit de trois quarts quand la voiture vole */
   A4:c=>[{de:0,a:null,camera:'fixe',pris:0.5,decalage:[1.4,0.5,0],fov:[50,70]}],
   A5:c=>[{de:0,a:null,camera:'poursuite',hauteur:[2.5,9],recul:[8,14],vise:25,fov:[58,64]}], /* (6/12, essai v2) la grue `montee` sortait du canyon et finissait dans la paroi : une grue douce derriere la voiture */
   A6:c=>[{de:0,a:null,camera:'travelling',cote:[30,24],hauteur:[22,14],avance:[-20,10],vise:4,fov:55}]};
