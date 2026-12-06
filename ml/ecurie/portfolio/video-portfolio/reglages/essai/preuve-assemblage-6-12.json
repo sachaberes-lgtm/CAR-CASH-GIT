@@ -1,0 +1,25 @@
+{
+ "images": {
+  "attendu": 300,
+  "obtenu": 300
+ },
+ "paquets": {
+  "chapitres": 300,
+  "sortie": 300,
+  "identiques": true
+ },
+ "imagesDecodees": {
+  "chapitres": 300,
+  "sortie": 300,
+  "identiques": true,
+  "premiereDifference": -1
+ },
+ "son": {
+  "codec": "aac",
+  "frequence": 48000,
+  "canaux": 2,
+  "duree": 5,
+  "dureeVideo": 5
+ },
+ "ok": true
+}
