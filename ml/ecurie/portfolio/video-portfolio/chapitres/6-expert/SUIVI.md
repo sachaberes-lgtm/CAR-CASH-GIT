@@ -12,6 +12,12 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
 - Nuit du 6 au 7/12 : Sacha dort, la session chef valide (`$VIDEO_LABO/validation/`). Option prudente prise : l'expert filmé sera le secours de
   `ch1` (pilote de départ de la pépinière à main de robot) ; à l'écran rien ne l'appelle « l'expert », et les chiffres de fin seront ceux de
   sa course (pas 11 min 40 · 33 · 18, qui sont ceux du champion `d1760aa670de`).
+- **Verdict du chef sur la v2b : structure ACCORDÉE** (`$VIDEO_LABO/validation/ch6-decoupage-animatique-v1-VERDICT.md`). Appliqué (v2c,
+  soumis en `ch6-decoupage-animatique-v2.md`) : plus de coup de blanc (coupe franche après une demi-seconde de silence), titre
+  `6 · MAIN DE ROBOT` tant que c'est le secours (`6 · L'EXPERT` si le champion arrive : `decoupage.js`, `pilote`), chiffres de la partie 2 lus
+  dans le seul rejeu filmé (`chiffres` ; tirets en attendant), la meute visible sous l'échelle ; repli du palier imposé accordé.
+- Secours de `ch1` en préparation : un rejeu `s3-g6000481` (graine du champion) existe dans son labo, mort contre une **tour** à 327 s, avec une
+  seconde chance ; j'attends son signal `CASTING-expert-secours-PRET` avant de m'en servir.
 - Fusionnés : `video-portfolio` (73556a0f9), le casting (constats), l'échelle de `ch3` (`ECHELLE-PRETE`, dde96a539).
 - Attend : `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE` + carte des temps, `CASTING-expert-secours-PRET` (ch1), la meute du casting.
 
