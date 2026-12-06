@@ -12,8 +12,10 @@
 'use strict';
 const fs=require('fs'),path=require('path'),M=require('./moments');
 const A=process.argv.slice(2),opt=(n,d)=>{const i=A.indexOf('--'+n);return i>=0?A[i+1]:d;};
+/* --exclus a,b : des pilotes a ne pas compter (meneur-g1 fait au metre pres la course du temoin : meme cerveau, 6/12) */
+const EXC=(opt('exclus','')||'').split(',').filter(Boolean);
 const FEN=+opt('fenetre',60),LABO=opt('labo'),MIN=+opt('min',6),LAT=+opt('lat',5),HAUT=+opt('haut',3),COLLE=+opt('colle',2);
-const lig=fs.readFileSync(opt('lot'),'utf8').trim().split('\n').map(l=>JSON.parse(l)).filter(x=>x.exacte&&!x.erreur);
+const lig=fs.readFileSync(opt('lot'),'utf8').trim().split('\n').map(l=>JSON.parse(l)).filter(x=>x.exacte&&!x.erreur&&!EXC.includes(x.id));
 const graines=opt('graines',null)?opt('graines').split(',').map(Number):[...new Set(lig.map(x=>x.graine))];
 const d3=(p,q)=>Math.hypot(p.s-q.s,p.lat-q.lat,p.h-q.h);
 const res=[];
