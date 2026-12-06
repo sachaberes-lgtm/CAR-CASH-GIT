@@ -12,7 +12,7 @@
      or pour la main de robot, cyan pour la main humaine ; les claviers de la meute ne s'allument que pres de la voiture a main de robot ;
    - en bas a gauche, le chrono de course et les FIGURES payees de la voiture a main de robot (sa trajectoire sans ecran : evenements
      figure_payee), les deux lus dans le rejeu, rien d'invente ; les RACCOURCIS ne s'affichent pas tant qu'ils ne sont pas comptes.
-   Le film du studio est tourne avec un etalonnage NEUTRE : l'etalonnage commun est pose ici, une seule fois (filmEtalonne: false).
+   Le film du studio sort deja avec l'etalonnage commun (studio du 6/12) : il passe tel quel (filmEtalonne: true), jamais etalonne deux fois.
    Parametres : ?film=<dossier du labo, ex. ch6/films/essai-depassements-10s>&plan=<nom du plan>&robot=<id du rejeu a main de robot>
                 &labo=<labo des rejeux, ex. ch6/labo>[&nom=<sortie.mp4>][&de=0&a=N][&vue=1 : seulement regarder, sans encoder]
    Lance par : node reglages/lancer-page.cjs chapitres/6-expert/montage "montage.html?…" "$VIDEO_LABO/ch6/…" --qui "ch6 montage" */
@@ -85,7 +85,7 @@ const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t
     const img=await plan.image(i);
     if(VUE){gv.drawImage(img,0,0);gv.drawImage(ch,0,0);vue.style.display='block';img.close();dire('vue '+i);break;}
     const coupe=planAvant!==null&&im.plan!==planAvant;planAvant=im.plan;
-    await enc.image({film:img,filmEtalonne:false,habillage:ch,coupe:coupe||i===DE});img.close();
+    await enc.image({film:img,filmEtalonne:true,habillage:ch,coupe:coupe||i===DE});img.close();
     if(i%30===0)dire('image '+i+'/'+A);}
   if(VUE){dire('FINI vue');return;}
   const L=N*800,s=new Float32Array(L);enc.son(s,s);   /* les sons du jeu viendront de charte-son (sons.json) : silence de la bonne longueur */

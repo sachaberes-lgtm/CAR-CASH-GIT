@@ -1,6 +1,6 @@
 {
  "nom": "ch6-partie1-humaine",
- "note": "Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage neutre (l'etalonnage commun au montage).",
+ "note": "Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage commun et trainees par defaut du studio.",
  "ips": 60,
  "duree": 14.3333,
  "sortie": {
@@ -900,21 +900,9 @@
    "fov": 58
   }
  ],
- "trainee": {
-  "duree": 0.6,
-  "largeur": 0.2,
-  "eclat": 2.2
- },
  "ombres": {
   "carte": 4096,
   "rayon": 80
  },
- "etalonnage": {
-  "exposition": 1,
-  "contraste": 1,
-  "noir": 0,
-  "saturation": 1,
-  "vignette": 0,
-  "grain": 0
- }
+ "priorite": 2
 }

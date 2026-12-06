@@ -1,32 +1,178 @@
 {
   "nom": "ch6-essai-depassements-10s",
-  "note": "ch6, essai de 10 s des depassements (verdict v2c). Main de robot r1 (pilote de l'etude, --robot 3,2, regime max, graine 6000740) dans la meute a main humaine m1-m8 du studio, route 0. Depassements (depassements.js) en temps de course : m4 8,17 et 8,92, m6 8,73, m4 11,98, m5 12,68, duel avec m2 14,30 / 15,57 / 17,47. Etalonnage du studio neutre : l'etalonnage commun est pose une seule fois, au montage (encodeur commun).",
+  "note": "ch6, essai de 10 s des depassements (verdict v2c). Main de robot r1 (pilote de l'etude, --robot 3,2, regime max, graine 6000740) dans la meute a main humaine m1-m8 du studio, route 0. Depassements (depassements.js) en temps de course : m4 8,17 et 8,92, m6 8,73, m4 11,98, m5 12,68, duel avec m2 14,30 / 15,57 / 17,47. Etalonnage commun et trainees du studio par defaut (verdict meute v1) ; le montage passe le film tel quel (filmEtalonne: true).",
   "ips": 60,
   "duree": 10,
-  "sortie": {"largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 5, "obturateur": 0.5},
+  "sortie": {
+    "largeur": 1920,
+    "hauteur": 1080,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
   "voitures": [
-    {"rejeu": "r1-g6000740", "nom": "main de robot", "teinte": {"couleur": "#ffd75e", "force": 0.45}},
-    {"rejeu": "m1-g6000740", "nom": "main humaine 1", "teinte": {"couleur": "#9fe8ff", "force": 0.35}},
-    {"rejeu": "m2-g6000740", "nom": "main humaine 2", "teinte": {"couleur": "#9fe8ff", "force": 0.35}},
-    {"rejeu": "m3-g6000740", "nom": "main humaine 3", "teinte": {"couleur": "#9fe8ff", "force": 0.35}},
-    {"rejeu": "m4-g6000740", "nom": "main humaine 4", "teinte": {"couleur": "#9fe8ff", "force": 0.35}},
-    {"rejeu": "m5-g6000740", "nom": "main humaine 5", "teinte": {"couleur": "#9fe8ff", "force": 0.35}},
-    {"rejeu": "m6-g6000740", "nom": "main humaine 6", "teinte": {"couleur": "#9fe8ff", "force": 0.35}},
-    {"rejeu": "m7-g6000740", "nom": "main humaine 7", "teinte": {"couleur": "#9fe8ff", "force": 0.35}},
-    {"rejeu": "m8-g6000740", "nom": "main humaine 8", "teinte": {"couleur": "#9fe8ff", "force": 0.35}}
+    {
+      "rejeu": "r1-g6000740",
+      "nom": "main de robot",
+      "teinte": {
+        "couleur": "#ffd75e",
+        "force": 0.45
+      }
+    },
+    {
+      "rejeu": "m1-g6000740",
+      "nom": "main humaine 1",
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m2-g6000740",
+      "nom": "main humaine 2",
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m3-g6000740",
+      "nom": "main humaine 3",
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m4-g6000740",
+      "nom": "main humaine 4",
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m5-g6000740",
+      "nom": "main humaine 5",
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m6-g6000740",
+      "nom": "main humaine 6",
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m7-g6000740",
+      "nom": "main humaine 7",
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "m8-g6000740",
+      "nom": "main humaine 8",
+      "teinte": {
+        "couleur": "#9fe8ff",
+        "force": 0.35
+      }
+    }
   ],
   "hote": "r1-g6000740",
   "temps": [
-    {"a": 0, "course": 8.0},
-    {"a": 10, "course": 18.0}
+    {
+      "a": 0,
+      "course": 8.0
+    },
+    {
+      "a": 10,
+      "course": 18.0
+    }
   ],
   "plans": [
-    {"de": 0, "a": 2.6, "camera": "poursuite", "cible": "r1-g6000740", "recul": [11, 9], "hauteur": [2.6, 2.2], "vise": 8, "fov": 58},
-    {"de": 2.6, "a": 5.2, "camera": "travelling", "cible": "r1-g6000740", "cote": [9, 7], "hauteur": [1.0, 1.4], "avance": [-6, 5], "fov": 42},
-    {"de": 5.2, "a": 7.0, "camera": "drone", "cible": "r1-g6000740", "hauteur": [40, 12], "recul": [-20, 8], "vise": 12, "fov": 55},
-    {"de": 7.0, "a": 10, "camera": "poursuite", "cible": "r1-g6000740", "recul": [15, 8], "hauteur": [1.6, 1.3], "vise": 10, "fov": [60, 52]}
+    {
+      "de": 0,
+      "a": 2.6,
+      "camera": "poursuite",
+      "cible": "r1-g6000740",
+      "recul": [
+        11,
+        9
+      ],
+      "hauteur": [
+        2.6,
+        2.2
+      ],
+      "vise": 8,
+      "fov": 58
+    },
+    {
+      "de": 2.6,
+      "a": 5.2,
+      "camera": "travelling",
+      "cible": "r1-g6000740",
+      "cote": [
+        9,
+        7
+      ],
+      "hauteur": [
+        1.0,
+        1.4
+      ],
+      "avance": [
+        -6,
+        5
+      ],
+      "fov": 42
+    },
+    {
+      "de": 5.2,
+      "a": 7.0,
+      "camera": "drone",
+      "cible": "r1-g6000740",
+      "hauteur": [
+        40,
+        12
+      ],
+      "recul": [
+        -20,
+        8
+      ],
+      "vise": 12,
+      "fov": 55
+    },
+    {
+      "de": 7.0,
+      "a": 10,
+      "camera": "poursuite",
+      "cible": "r1-g6000740",
+      "recul": [
+        15,
+        8
+      ],
+      "hauteur": [
+        1.6,
+        1.3
+      ],
+      "vise": 10,
+      "fov": [
+        60,
+        52
+      ]
+    }
   ],
-  "trainee": {"duree": 0.6, "largeur": 0.2, "eclat": 2.2},
-  "ombres": {"carte": 4096, "rayon": 80},
-  "etalonnage": {"exposition": 1.0, "contraste": 1.0, "noir": 0.0, "saturation": 1.0, "vignette": 0.0, "grain": 0}
+  "ombres": {
+    "carte": 4096,
+    "rayon": 80
+  },
+  "priorite": 1
 }

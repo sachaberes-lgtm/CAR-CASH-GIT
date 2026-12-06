@@ -8,7 +8,7 @@
      5. ferme tout et rend les verrous, meme apres un echec.
    usage (racine du depot) :
      VIDEO_LABO=<labo commun> node ml/ecurie/portfolio/video-portfolio/studio/tourner.js <plan.json> [--sortie <dossier>] [--controle-seul]
-        [--essai <images>] [--sans-verrou-tournage] [--sonde] [--camera-seule]   (--controle-seul : passe 1 seulement, sans film ; --camera-seule : passe 1 et camera.json, sans film ; ni l'un ni l'autre ne prend le verrou du tournage)
+        [--essai <images>] [--priorite 1|2|3] [--sans-verrou-tournage] [--sonde] [--camera-seule]   (--controle-seul : passe 1 seulement, sans film ; --camera-seule : passe 1 et camera.json, sans film ; ni l'un ni l'autre ne prend le verrou du tournage)
    Les rejeux sont lus dans le labo du studio ($VIDEO_LABO/studio/labo, ou --labo). La sortie va par defaut dans $VIDEO_LABO/studio/films/<nom du plan>/ :
    <nom>.mp4, planche.jpg, controle.json, sons.json, images.json, tourner.log, serveur.log. */
 'use strict';
@@ -18,7 +18,7 @@ const VL=process.env.VIDEO_LABO;if(!VL){console.error('VIDEO_LABO obligatoire (l
 if(!A[0]||!fs.existsSync(A[0])){console.error('usage : tourner.js <plan.json> [--sortie <dossier>] [--controle-seul] [--essai <images>]');process.exit(1);}
 const PLAN_F=path.resolve(A[0]),PLAN=JSON.parse(fs.readFileSync(PLAN_F,'utf8')),NOM=String(PLAN.nom||path.basename(PLAN_F,'.json')).replace(/[^\w-]/g,'');
 const LABO=path.resolve(opt('labo',path.join(VL,'studio','labo'))),SORTIE=path.resolve(opt('sortie',path.join(VL,'studio','films',NOM)));
-const SONDE=a('sonde'),CAMS9=a('camera-seule'),DIAG=opt('diag',null),SEUL=a('controle-seul')||SONDE||CAMS9||!!DIAG,VERROU_T=path.join(VL,'verrou-tournage'),BANC=path.resolve(__dirname,'..','..','..','..','..','..','..','verrou-banc.sh');
+const SONDE=a('sonde'),CAMS9=a('camera-seule'),ETAL9=a('essai-etalonnage'),DIAG=opt('diag',null),SEUL=a('controle-seul')||SONDE||CAMS9||ETAL9||!!DIAG,VERROU_T=path.join(VL,'verrou-tournage'),BANC=path.resolve(__dirname,'..','..','..','..','..','..','..','verrou-banc.sh');
 /* le verrou du banc : verrou-banc.sh (ce Mac) ; ailleurs (Windows, une machine de rendu seule) : --verrou-banc <script>, ou aucun (dit au journal) */
 const BANC_F=[opt('verrou-banc',null),BANC,path.join(os.homedir(),'cash-car','verrou-banc.sh')].find(f=>f&&fs.existsSync(f))||null;
 fs.mkdirSync(SORTIE,{recursive:true});
@@ -26,13 +26,15 @@ const journal=path.join(SORTIE,'tourner.log'),dire=s=>{const l='['+new Date().to
 const dors=ms=>new Promise(r=>setTimeout(r,ms));
 const QUI='studio-'+NOM+'-'+process.pid;
 function disqueLibreGo(){try{const st=fs.statfsSync(VL);return st.bavail*st.bsize/1073741824;}catch(e){return -1;}}  /* (Mac et Windows) */
-let tientTournage=false,tientBanc=false,serveur=null,N=null;
+let tientTournage=false,tientBanc=false,serveur=null,N=null,ticket=null;
 function rendreTout(){
   if(N){try{NV.fermer(N);}catch(e){}N=null;}
   if(serveur){try{if(process.platform==='win32')serveur.kill();else process.kill(-serveur.pid,'SIGKILL');}catch(e){}serveur=null;}
   if(tientBanc){try{execFileSync(BANC_F,['rendre'],{stdio:'ignore'});}catch(e){}tientBanc=false;}
   if(tientTournage){try{fs.rmSync(VERROU_T,{recursive:true,force:true});}catch(e){}tientTournage=false;}
+  if(ticket){try{fs.rmSync(ticket,{force:true});}catch(e){}ticket=null;}
 }
+process.on('exit',()=>{if(ticket){try{fs.rmSync(ticket,{force:true});}catch(e){}}});
 for(const sig of ['SIGINT','SIGTERM','SIGHUP'])process.on(sig,()=>{dire('arret demande ('+sig+') : tout est rendu');rendreTout();process.exit(2);});
 /* la place du banc : on recrit son heure (sinon une place tenue plus de 15 min est reprise par une autre session) */
 function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if(!/^cashcar-banc\.lock(\.\d+)?$/.test(f))continue;const q=path.join('/private/tmp',f,'qui');
@@ -51,8 +53,29 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
       p.on('close',c=>{dire('  sans ecran '+n+' : '+(c===0?'exacte':'DIFFERENTE de son rejeu (code '+c+')')+' en '+Math.round((Date.now()-t)/1000)+' s');un().then(ok);});});
     await Promise.all(Array.from({length:Math.max(1,Math.min(3,+opt('a-la-fois',3)))},un));}
   if(!SEUL&&!a('sans-verrou-tournage')){
-    for(let n=0;;n++){try{fs.mkdirSync(VERROU_T);fs.writeFileSync(path.join(VERROU_T,'qui'),'studio · plan '+NOM+' · depuis '+new Date().toISOString()+' · pid '+process.pid+'\n');tientTournage=true;break;}
-      catch(e){if(n%20===0){let q='';try{q=fs.readFileSync(path.join(VERROU_T,'qui'),'utf8').trim();}catch(x){}dire('verrou du tournage tenu ('+q+') : j\'attends');}await dors(15000);}}
+    /* ===== LA FILE A TICKETS (6/12/2026, session chef : « la file du tournage est le goulot ») =====
+       Avant : chaque tourner.js interrogeait le verrou toutes les 15 s et le premier qui tombait dessus passait (des brouillons passaient
+       devant un essai qui attendait depuis plus d'une heure). Maintenant : un ticket $VIDEO_LABO/file-tournage/<prio>-<horodatage>-<qui>-<pid> ;
+       seule la TETE de file (priorite la plus forte, puis la plus ancienne) prend le verrou. Les tickets d'un processus mort sont jetes,
+       un verrou tenu par un processus mort aussi. Priorite : --priorite 1|2|3 ou "priorite" dans le plan ; 1 = essai de 10 s a soumettre,
+       2 = plan accorde d'un chapitre (defaut), 3 = brouillon, pose longue (defaut si le nom du plan dit « brouillon » ou si le plan a une
+       poseLongue). Un tourner.js d'avant cette file (sans ticket) peut encore prendre le verrou au hasard : il n'y en aura plus apres lui. */
+    const FILE_T=path.join(VL,'file-tournage');fs.mkdirSync(FILE_T,{recursive:true});
+    const PRIO=Math.max(1,Math.min(3,Math.round(+(opt('priorite',null)||PLAN.priorite||(/brouillon/i.test(NOM)||PLAN.poseLongue?3:2)))||2));
+    ticket=path.join(FILE_T,PRIO+'-'+String(Date.now()).padStart(13,'0')+'-'+NOM.slice(0,60)+'-'+process.pid);
+    fs.writeFileSync(ticket,JSON.stringify({pid:process.pid,plan:PLAN_F,nom:NOM,priorite:PRIO,depuis:new Date().toISOString()})+'\n');
+    const vivant=pid=>{try{process.kill(pid,0);return true;}catch(e){return e.code==='EPERM';}};
+    const teteDeFile=()=>{let L=[];try{L=fs.readdirSync(FILE_T).filter(x=>/^[1-3]-\d{13}-.*-\d+$/.test(x));}catch(e){}
+      L=L.filter(x=>{const pid=+x.slice(x.lastIndexOf('-')+1);if(pid===process.pid||vivant(pid))return true;try{fs.rmSync(path.join(FILE_T,x),{force:true});}catch(e){}return false;});
+      L.sort();return {tete:L[0],rang:L.indexOf(path.basename(ticket))+1,n:L.length};};
+    const verrouMort=()=>{try{const q=fs.readFileSync(path.join(VERROU_T,'qui'),'utf8');const m=/pid (\d+)/.exec(q);const age=Date.now()-fs.statSync(VERROU_T).mtimeMs;
+      if(m&&!vivant(+m[1])&&age>30000){fs.rmSync(VERROU_T,{recursive:true,force:true});dire('verrou du tournage laisse par un processus mort ('+q.trim()+') : jete');}}catch(e){}};
+    dire('file du tournage : ticket '+path.basename(ticket)+' (priorite '+PRIO+')');
+    for(let n=0;;n++){const F=teteDeFile();
+      if(F.tete===path.basename(ticket)){verrouMort();try{fs.mkdirSync(VERROU_T);fs.writeFileSync(path.join(VERROU_T,'qui'),'studio · plan '+NOM+' · depuis '+new Date().toISOString()+' · pid '+process.pid+'\n');tientTournage=true;
+        try{fs.rmSync(ticket,{force:true});}catch(e){}ticket=null;dire('verrou du tournage pris (tete de file, priorite '+PRIO+')');break;}catch(e){}}
+      if(n%60===0){let q='';try{q=fs.readFileSync(path.join(VERROU_T,'qui'),'utf8').trim();}catch(x){}dire('file du tournage : rang '+F.rang+' sur '+F.n+(q?' ; verrou tenu ('+q+')':'')+' : j\'attends');}
+      await dors(F.tete===path.basename(ticket||'')?2000:5000);}
   }
   if(BANC_F){dire('place du banc : j\'attends mon tour…');execFileSync(BANC_F,['prendre',QUI],{stdio:'ignore'});tientBanc=true;dire('place du banc prise');}else dire('pas de verrou-banc.sh sur cette machine : aucun verrou de banc pris');
   const minuterie=setInterval(rafraichirPlace,10*60*1000);
@@ -61,7 +84,7 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
     serveur=spawn(process.execPath,[path.join(__dirname,'serveur.js'),'--plan',PLAN_F,'--sortie',SORTIE],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:['ignore','pipe','ignore'],detached:process.platform!=='win32'});
     const port=await new Promise((ok,ko)=>{let s='';const t=setTimeout(()=>ko(new Error('le serveur ne repond pas')),20000);serveur.stdout.on('data',d=>{s+=d;const m=/PORT (\d+)/.exec(s);if(m){clearTimeout(t);ok(+m[1]);}});});
     const NAV=NV.trouver(opt('navigateur',null));if(!NAV)throw new Error('aucun navigateur trouve (--navigateur <chemin>)');
-    const q=['x=1'];if(DIAG){q.push('diag='+encodeURIComponent(DIAG));if(a('diag-rendu'))q.push('diagRendu=1');if(a('diag-temps'))q.push('diagTemps=1');}else if(SONDE)q.push('sonde=1');else if(CAMS9)q.push('camSeule=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));if(opt('sous-images',null))q.push('sous='+(+opt('sous-images')|0));
+    const q=['x=1'];if(DIAG){q.push('diag='+encodeURIComponent(DIAG));if(a('diag-rendu'))q.push('diagRendu=1');if(a('diag-temps'))q.push('diagTemps=1');}else if(SONDE)q.push('sonde=1');else if(ETAL9)q.push('essaiEtal=1');else if(CAMS9)q.push('camSeule=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));if(opt('sous-images',null))q.push('sous='+(+opt('sous-images')|0));
     N=await NV.lancer(NAV,path.join(os.tmpdir(),'studio-profil-'+process.pid+'-'+Date.now()),'http://127.0.0.1:'+port+'/studio.html?'+q.join('&'),'1920,1200');
     dire('navigateur sans fenetre lance (profil neuf) : studio.html?'+q.join('&'));
     const t0=Date.now();let dernier='',fige=0,n=0;
@@ -78,5 +101,8 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
     }
   }catch(e){fin='ECHEC : '+(e&&e.message||e);}
   finally{clearInterval(minuterie);rendreTout();}
-  dire(fin+' · charge '+os.loadavg().map(x=>x.toFixed(1)).join(' / '));process.exit(/^FINI/.test(fin)?0:1);
+  /* les caisses qui se traversent (controle.json, _plan.traversees) : le plan est signale en echec, le film reste */
+  let trav=null;try{trav=JSON.parse(fs.readFileSync(path.join(SORTIE,'controle.json'),'utf8'))._plan;trav=trav&&trav.traversees;}catch(e){}
+  if(trav&&trav.echec){fin+=' · TRAVERSEE : '+trav.paires.filter(p=>p.echec).map(p=>p.paire+' '+p.max+' im. ('+p.de_s+'-'+p.a_s+' s)').join(' ; ')+' → PLAN EN ECHEC';}
+  dire(fin+' · charge '+os.loadavg().map(x=>x.toFixed(1)).join(' / '));process.exit(/^FINI/.test(fin)&&!(trav&&trav.echec)?0:1);
 })().catch(e=>{dire('ECHEC : '+(e&&e.message||e));rendreTout();process.exit(1);});

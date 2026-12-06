@@ -33,9 +33,8 @@ const plan=(nom,rejeu,teinte,table,note)=>({nom:nom,note:note,ips:60,duree:+(N/6
   sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
   voitures:[{rejeu:rejeu,nom:nom,teinte:{couleur:teinte,force:0.35}}],hote:rejeu,
   temps:{table:table},plans:camera.map(c=>Object.assign({},c,{cible:rejeu})),
-  trainee:{duree:0.6,largeur:0.2,eclat:2.2},ombres:{carte:4096,rayon:80},
-  etalonnage:{exposition:1,contraste:1,noir:0,saturation:1,vignette:0,grain:0}});
-const nH='Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage neutre (l\'etalonnage commun au montage).';
+  ombres:{carte:4096,rayon:80},priorite:2});
+const nH='Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage commun et trainees par defaut du studio.';
 const nR='Main de robot 3,2 : champion d1760aa670de, epreuve grotte palier 30, graine 7000129 (106,5 s tenues). A tourner avec NODE_OPTIONS="-r <chemin>/tournage/main-robot.cjs" MAIN_ROBOT=3,2 (la reference sans ecran a la cadence de la main de robot).';
 fs.writeFileSync(path.join(__dirname,'partie1-humaine.json'),JSON.stringify(plan('ch6-partie1-humaine','h-g7000129','#9fe8ff',tableH,nH),null,1));
 fs.writeFileSync(path.join(__dirname,'partie1-robot.json'),JSON.stringify(plan('ch6-partie1-robot','r-g7000129','#ffd75e',tableR,nR),null,1));
