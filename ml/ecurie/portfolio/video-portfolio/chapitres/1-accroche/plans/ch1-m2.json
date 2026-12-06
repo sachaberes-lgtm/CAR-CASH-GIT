@@ -98,24 +98,26 @@
   {
    "camera": "poursuite",
    "cible": "meneur-g51-g6001147",
-   "recul": 7,
-   "hauteur": 0.6,
-   "vise": 8,
-   "fov": 55,
+   "recul": -16,
+   "hauteur": 2.5,
+   "vise": -25,
+   "fov": 60,
    "de": 0,
    "a": 0.658333,
-   "note": "elan (saute au montage)"
+   "note": "elan (saute au montage)",
+   "cote": 3.5
   },
   {
    "camera": "poursuite",
    "cible": "meneur-g51-g6001147",
-   "recul": 7,
-   "hauteur": 0.6,
-   "vise": 8,
-   "fov": 55,
+   "recul": -16,
+   "hauteur": 2.5,
+   "vise": -25,
+   "fov": 60,
    "de": 0.658333,
    "a": 2.041667,
-   "note": "M2 : main-lente dépasse meneur-g51 à 20,2 s (9 m)"
+   "note": "v2 (6/12, ch1) : film v1 jugé (poursuite au ras, 7 m derrière : la caméra est dans la fumée de la nitro du meneur, cubes orange plein cadre ; main-lente, le 1er dépassement, n'est qu'à 20 px). Caméra 16 m DEVANT le meneur, 2,5 m de haut, 3,5 m de côté, tournée vers l'arrière (visée 25 m derrière lui), champ 60° : le meneur de face à ~230 px, main-lente qui fond du ciel derrière lui et le dépasse au ras de l'objectif (46 → 320 px, 79 images sur 83). Mesuré hors banc sur les poses du film v1 (outils/m2-poursuite.js, le modèle redonne le meneur de v1 à 593 px, le studio 594).",
+   "cote": 3.5
   },
   {
    "de": 2.041667,
