@@ -18,12 +18,14 @@
                    "db": 0, "distanceRef": 15, "visiblesSeuls": false } ],
      "pistes": [ { "fichier": "charte-son/sons/conduite/x.wav",       ← un WAV déjà rendu (le son de conduite du jeu : conduite.html), tel quel
                    "image": 0, "de": 0, "a": 600, "db": 0, "fonduEntree": 0, "fonduSortie": 12 } ],
+     "silences": [ { "impact": 1240, "duree": 30, "db": -40, "rampe": 4,  ← RÈGLE COMMUNE : 0,5 s de presque-silence (≤ −35 LUFS) avant chaque
+                     "quoi": "crash" } ],                              ←   impact (crash, décollage-clé, logo) ; tout revient À l'image de l'impact
      "graine": 1 }                                                  ← le hasard des prises est fixé : même partition, même WAV au bit près
    Niveau d'un son : dbDuJeu (son niveau dans le jeu) + bus du jeu (ui −5, rec 0, fx +1, amb −4 : sfx.js) + db de la partition.
    Les sons sont SECS (sans la salle du jeu) ; la musique est la boucle du jeu telle quelle, bouclée à sa longueur exacte. */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const { wav, lire } = require('./wav.cjs'), TEMPS = require('./temps.cjs');
+const { wav, lire } = require('./wav.cjs'), TEMPS = require('./temps.cjs'), SONIE = require('./sonie.cjs');
 const DEPOT = path.resolve(__dirname, '..', '..', '..', '..', '..'), VP = path.join(DEPOT, 'VERSION PRINCIPALE');
 const SR = 48000, PAR_IMAGE = 800, BUS = { ui: -5, rec: 0, fx: 1, amb: -4 };
 const dbg = x => Math.pow(10, x / 20);
@@ -123,9 +125,34 @@ function mixer(P, { labo = process.env.VIDEO_LABO } = {}) {
       S[0][i] += x[0][de + k] * g * e; S[1][i] += x[1][de + k] * g * e; }
     journal.push('piste ' + path.basename(f) + ' images ' + (p.de || 0) + '-' + (a / PAR_IMAGE) + ' posée à l\'image ' + (p.image || 0) + ', ' + (p.db || 0) + ' dB');
   }
+  /* LES SILENCES AVANT IMPACT (6/12, verdict SON-PRET : « 0,5 s de presque-silence, −35 LUFS ou moins, avant chaque impact ») : sur les
+     `duree` images qui précèdent l'image de l'impact, TOUT baisse (musique, sons, pistes) de `db` (−40 par défaut), en `rampe` images
+     (fondu en cosinus, pris AVANT la tranche) ; tout revient d'un coup À l'image de l'impact, en 64 échantillons (1,3 ms, contre le clic,
+     posés juste APRÈS l'image : la tranche reste entière à `db`, et 1,3 ms d'attaque adoucie ne s'entend pas). La tranche est mesurée (BS.1770) et le mixeur le dit si elle passe −35 LUFS.
+     Les impacts sont écrits dans <base>-impacts.json : masteriser.cjs les remesure après son gain. */
+  const impacts = [];
+  if ((P.silences || []).length) {
+    const env = new Float32Array(N).fill(1), REMONTE = 64;
+    for (const s of P.silences) {
+      const imp = Math.round(s.impact * PAR_IMAGE), d = imp - Math.round((s.duree ?? 30) * PAR_IMAGE), r = Math.round((s.rampe ?? 4) * PAR_IMAGE), bas = dbg(s.db ?? -40);
+      for (let i = Math.max(0, d - r); i < Math.min(N, imp + REMONTE); i++) {
+        const v = i < d ? 1 + (bas - 1) * (0.5 - 0.5 * Math.cos(Math.PI * (i - (d - r)) / r)) : i < imp ? bas : bas + (1 - bas) * (i - imp + 1) / (REMONTE + 1);
+        env[i] = Math.min(env[i], v);
+      }
+      impacts.push({ impact: s.impact, duree: s.duree ?? 30, db: s.db ?? -40, quoi: s.quoi || '' });
+    }
+    for (const X of [M, S]) for (let c = 0; c < 2; c++) for (let i = 0; i < N; i++) X[c][i] *= env[i];
+  }
   const T = [new Float32Array(N), new Float32Array(N)]; let crete = 0;
   for (let c = 0; c < 2; c++) for (let i = 0; i < N; i++) { T[c][i] = M[c][i] + S[c][i]; crete = Math.max(crete, Math.abs(T[c][i])); }
-  return { total: T, musique: M, sons: S, crete, journal };
+  if (impacts.length) {
+    const k = SONIE.ponderer(T);
+    for (const m of impacts) {
+      const imp = Math.round(m.impact * PAR_IMAGE); m.lufs = +SONIE.tranche(k, imp - Math.round(m.duree * PAR_IMAGE), imp).toFixed(1);
+      journal.push('silence avant l\'impact image ' + m.impact + (m.quoi ? ' (' + m.quoi + ')' : '') + ' : ' + m.duree + ' images à ' + m.db + ' dB → ' + m.lufs + ' LUFS' + (m.lufs > -35 ? ' ⚠ AU-DESSUS DE −35 LUFS (baissez db, ou le son qui déborde dans la tranche)' : ''));
+    }
+  }
+  return { total: T, musique: M, sons: S, crete, journal, impacts };
 }
 module.exports = { mixer };
 
@@ -135,6 +162,7 @@ if (require.main === module) {
   const P = JSON.parse(fs.readFileSync(fp, 'utf8')), sortie = path.resolve(opt('sortie', fp.replace(/\.json$/, '.wav')));
   const r = mixer(P), base = sortie.replace(/\.wav$/, '');
   fs.writeFileSync(sortie, wav(r.total, SR)); fs.writeFileSync(base + '-musique.wav', wav(r.musique, SR)); fs.writeFileSync(base + '-sons.wav', wav(r.sons, SR));
+  if (r.impacts.length) fs.writeFileSync(base + '-impacts.json', JSON.stringify({ images: P.images, impacts: r.impacts }, null, 1)); else fs.rmSync(base + '-impacts.json', { force: true });
   console.log(r.journal.join('\n'));
   console.log('écrit : ' + sortie + ' (' + P.images + ' images, ' + P.images * PAR_IMAGE + ' échantillons, crête ' + (20 * Math.log10(r.crete + 1e-12)).toFixed(1) + ' dBFS' + (r.crete > 1 ? ' ⚠ AU-DESSUS DE 0 dBFS : le mixage final remettra le niveau, mais baissez les sons' : '') + ') + -musique.wav, -sons.wav');
 }

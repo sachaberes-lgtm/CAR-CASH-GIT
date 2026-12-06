@@ -10,10 +10,11 @@ Rien ici ne joue de son : tout se calcule hors ligne et s'écrit en WAV (float32
 | `carte-des-temps.cjs` | mesure la grille de chaque boucle du jeu (tempo, phase, mesures, structure), étalonnée et vérifiée → `carte-des-temps.json` |
 | `temps.cjs` | lit la carte : `node temps.cjs neon-drive --pose 0 --jusqua 2700` → débuts de mesure en images et en échantillons |
 | `extraire-sons.cjs` | sort les sons du jeu propres : `VIDEO_LABO=… node extraire-sons.cjs` → `$VIDEO_LABO/charte-son/sons/banque/*.wav` + `sons.json` |
-| `mixer.cjs` | le son d'un chapitre depuis une partition JSON (musique sur la grille, sons, creux, sons des plans du studio) → WAV exact + pistes séparées |
+| `mixer.cjs` | le son d'un chapitre depuis une partition JSON (musique sur la grille, sons, creux, silences avant impact, sons des plans du studio) → WAV exact + pistes séparées |
 | `conduite.html` | le SON DE CONDUITE du jeu (nitro, vent, roulement), rendu hors ligne à l'image près depuis les états du studio : voir plus bas |
 | `masteriser.cjs` | le mixage final à −14 LUFS (préparé, à lancer sur la vidéo finie) : trois versions au même gain, creux pour la voix |
 | `wav.cjs` | écrire et lire un WAV float32 |
+| `sonie.cjs` | la sonie d'une tranche (pondération K de BS.1770, sans ffmpeg) : sert à mesurer les silences avant impact |
 
 ## La carte des temps
 
@@ -77,7 +78,8 @@ Rien ici ne joue de son : tout se calcule hors ligne et s'écrit en WAV (float32
   "musique": [{ "boucle": "garage-lofi", "pose": 0, "db": -3, "fonduSortie": 30 }],
   "sons": [{ "son": "piece", "image": 412, "st": 4, "pan": -0.3 }],
   "studio": [{ "plan": "essai-meute-v2", "image": 0 }],
-  "creux": [{ "de": 1010, "a": 1053, "db": -12, "rampe": 6 }] }
+  "creux": [{ "de": 1010, "a": 1053, "db": -12, "rampe": 6 }],
+  "silences": [{ "impact": 1240, "quoi": "crash" }] }
 ```
 
 `VIDEO_LABO=… node mixer.cjs partition.json --sortie ch3.wav` → `ch3.wav` (exactement images × 800 échantillons, stéréo, float32), `ch3-musique.wav`, `ch3-sons.wav`.
@@ -89,6 +91,20 @@ Rien ici ne joue de son : tout se calcule hors ligne et s'écrit en WAV (float32
   La carte est `CARTE_STUDIO` ; `"carte": {…}` la remplace.
 - Contrôlé : la musique sortie est la boucle décodée par ffmpeg à 3·10⁻⁸ près (premier tour). La reprise tombe à la longueur exacte de la boucle
   (fractionnaire), et les creux font exactement leur niveau.
+
+### La règle commune : un silence avant chaque impact
+**0,5 s de presque-silence (−35 LUFS ou moins) avant chaque impact** : crash, décollage-clé, logo (verdict SON-PRET de la chef).
+Une ligne par impact dans `"silences"` : `{ "impact": <image>, "duree": 30, "db": -40, "rampe": 4, "quoi": "crash" }` (seul `impact` est requis).
+- Sur les `duree` images qui précèdent l'image de l'impact, TOUT baisse de `db` : musique, sons, pistes de conduite. La baisse se fait en `rampe` images
+  (fondu en cosinus), placées AVANT la tranche, pour que les 0,5 s soient entières.
+- Tout revient d'un coup à l'image de l'impact, en 64 échantillons (1,3 ms) placés juste après, pour éviter le clic. Le son de l'impact, posé
+  à cette image, garde son attaque.
+- La tranche est mesurée (`sonie.cjs`) : le journal donne sa sonie et la signale ⚠ au-dessus de −35 LUFS. Les impacts sont écrits dans
+  `<base>-impacts.json`, et `masteriser.cjs` les remesure APRÈS son gain (le master monte tout de 4 à 5 dB).
+- Contrôlé : `sonie.cjs` donne −20,0 LUFS sur une sinusoïde 1 kHz à −20 dBFS, comme ffmpeg, et colle à la sonie momentanée de ffmpeg à
+  0,05 LU près sur un vrai mixage. Sur l'essai de la meute (−19 LUFS, explosion à l'image 400), la tranche mesure −60 LUFS au mixage et −56 LUFS
+  après le master. ffmpeg y lit −58,6 LUFS (momentanée) ; l'impact sort à −1,2 dBTP.
+- Si la tranche passe −35 LUFS, c'est qu'un son long y déborde (une queue d'explosion d'avant, une pièce) : baissez `db` ou déplacez ce son.
 
 ## Le son de conduite (conduite.html)
 
@@ -134,6 +150,9 @@ node reglages/lancer-page.cjs son "conduite.html?scenario=essai-nitro&nom=essai"
 2. Il creuse la musique sous la voix, s'il existe une piste `-voix.wav` (la vidéo n'en a pas pour l'instant), ou aux images données.
 3. Il mesure la sonie du complet (EBU R128) et calcule un seul gain pour −14 LUFS, appliqué aux trois versions : complet, sans musique, musique seule.
 4. Un limiteur de crête vraie protège −1 dBTP.
+
+5. Il remesure, sur le complet fini, chaque silence avant impact des chapitres (`<base>-impacts.json`, décalé à sa place dans la vidéo) et
+   signale ⚠ toute tranche au-dessus de −35 LUFS (dans `<sortie>-mesures.json`, « silences »).
 
 Essayé sur deux mixages d'essai : −14,1 LUFS, −1,2 dBTP, confirmé par une mesure séparée. L'AAC 320 k est encodé une seule fois, par
 `reglages/assembler.cjs --son <sortie>-complet.wav`.

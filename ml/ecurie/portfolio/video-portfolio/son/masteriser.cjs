@@ -4,7 +4,8 @@
      <sortie>-complet.wav        musique + sons (+ voix)       → −14 LUFS intégrés, crête vraie ≤ −1 dBTP
      <sortie>-sans-musique.wav   sons (+ voix)                 → même gain que le complet (pas renormalisé : les deux se recollent)
      <sortie>-musique-seule.wav  musique                       → même gain
-   et <sortie>-mesures.json (sonie intégrée, plage, crête vraie de chaque version, gain appliqué, creux).
+   et <sortie>-mesures.json (sonie intégrée, plage, crête vraie de chaque version, gain appliqué, creux, silences avant impact).
+   Les silences avant impact (mixer.cjs, « silences ») sont remesurés ici APRÈS le gain, depuis les <base>-impacts.json des chapitres.
    Étapes :
      1. chaque piste est recollée à l'échantillon près (chaque chapitre doit faire un multiple de 800 échantillons, sinon on s'arrête) ;
      2. LES CREUX POUR LA VOIX : si une piste voix existe, la musique baisse de --creux dB (−8 par défaut) quand la voix parle (enveloppe de la voix
@@ -19,7 +20,7 @@
    L'AAC : l'assembleur (reglages/assembler.cjs --son <sortie>-complet.wav) l'encode une seule fois, en 320 k. */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process');
-const { wav, lire } = require('./wav.cjs');
+const { wav, lire } = require('./wav.cjs'), SONIE = require('./sonie.cjs');
 const SR = 48000, PAR_IMAGE = 800;
 
 function recoller(fichiers) {
@@ -80,14 +81,27 @@ if (require.main === module) {
   const complet = somme(M, S, V), avant = sonie(complet), cible = +opt('cible', -14), gainDb = cible - avant.integre, k = Math.pow(10, gainDb / 20);
   journal.avant = avant; journal.gainDb = +gainDb.toFixed(2);
   const versions = { complet: somme(M, S, V), 'sans-musique': somme(S, V), 'musique-seule': somme(M) };
-  journal.versions = {};
+  journal.versions = {}; let completFini = null;
   for (const [nom, can] of Object.entries(versions)) {
     for (const c of can) for (let i = 0; i < n; i++) c[i] *= k;
     const brut = sonie(can), fin = brut.creteVraie > -1 ? limiter(can, -1.2) : can, apres = fin === can ? brut : sonie(fin);
-    fs.writeFileSync(sortie + '-' + nom + '.wav', wav(fin, SR));
+    fs.writeFileSync(sortie + '-' + nom + '.wav', wav(fin, SR)); if (nom === 'complet') completFini = fin;
     journal.versions[nom] = { avantLimiteur: brut, apres, limiteurDb: +(Math.max(0, brut.creteVraie - apres.creteVraie)).toFixed(2) };
     console.log(nom.padEnd(14) + ' ' + apres.integre + ' LUFS · plage ' + apres.plage + ' LU · crête vraie ' + apres.creteVraie + ' dBTP' + (journal.versions[nom].limiteurDb > 3 ? ' ⚠ limiteur ' + journal.versions[nom].limiteurDb + ' dB' : ''));
   }
+  /* LES SILENCES AVANT IMPACT, REMESURÉS APRÈS LE GAIN (règle commune : ≤ −35 LUFS sur la tranche) : les <base>-impacts.json écrits par
+     mixer.cjs, décalés de la place de leur chapitre dans la vidéo */
+  journal.silences = []; let decal = 0; const kc = SONIE.ponderer(completFini);
+  for (const f of chs) {
+    const fi = base(f) + '-impacts.json', images = lire(base(f) + '-sons.wav').can[0].length / PAR_IMAGE;
+    if (existe(fi)) for (const m of JSON.parse(fs.readFileSync(fi, 'utf8')).impacts) {
+      const imp = (decal + m.impact) * PAR_IMAGE, l = +SONIE.tranche(kc, imp - m.duree * PAR_IMAGE, imp).toFixed(1);
+      journal.silences.push({ chapitre: path.basename(f), image: decal + m.impact, quoi: m.quoi, lufs: l, ok: l <= -35 });
+      if (l > -35) console.log('⚠ silence avant l\'impact image ' + (decal + m.impact) + ' (' + path.basename(f) + (m.quoi ? ', ' + m.quoi : '') + ') : ' + l + ' LUFS après le gain, au-dessus de −35');
+    }
+    decal += images;
+  }
+  if (journal.silences.length) console.log('silences avant impact : ' + journal.silences.filter(x => x.ok).length + '/' + journal.silences.length + ' à −35 LUFS ou moins (le plus fort : ' + Math.max(...journal.silences.map(x => x.lufs)) + ' LUFS)');
   fs.writeFileSync(sortie + '-mesures.json', JSON.stringify(journal, null, 1));
   console.log('gain ' + journal.gainDb + ' dB (complet mesuré à ' + avant.integre + ' LUFS) → ' + sortie + '-{complet,sans-musique,musique-seule}.wav');
 }
