@@ -34,19 +34,10 @@
    "morceaux": [
     {
      "de": 0,
-     "a": 29,
-     "quoi": "jeu",
-     "video": "ch1/essais/essai-v3/ch1-essai-10s.mp4",
-     "depuis": 0,
-     "fige": true,
-     "note": "ouverture sur la 1re image de l essai accordé de ch1 (règle d ouverture : jamais de noir), tenue 0,48 s"
-    },
-    {
-     "de": 29,
      "a": 962,
      "quoi": "maquette",
      "html": "ch1",
-     "note": "animatique du ch. 1 (trait, expert au palier 30, plongeon sur la meute)"
+     "note": "animatique du ch. 1 (ouverture sur le jeu depuis bb452eafd ; trait, expert au palier 30, plongeon sur la meute)"
     },
     {
      "de": 962,
