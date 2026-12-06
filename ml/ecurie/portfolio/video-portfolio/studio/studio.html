@@ -330,11 +330,19 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
   const rayonDos=(a,dir,L)=>{dosVu={dos:false};const d=obstacle(a,a.clone().add(dir.clone().multiplyScalar(L)),0),r={d:d,dos:d<Infinity&&dosVu.dos};dosVu=null;return r;};
   /* la boite de la carrosserie dans le repere de la caisse */
   const boite=Fa=>{if(boites.has(Fa.g))return boites.get(Fa.g);const g=Fa.g,sp=g.position.clone(),sq=g.quaternion.clone(),ss=g.scale.clone();
-    g.position.set(0,0,0);g.quaternion.identity();g.scale.set(1,1,1);g.updateMatrixWorld(true);const b=new T.Box3();
+    g.position.set(0,0,0);g.quaternion.identity();g.scale.set(1,1,1);g.updateMatrixWorld(true);const b=new T.Box3(),SOM=new Map();const DBG9=Q.get('boiteDiag')?[]:null;
     g.traverse(x=>{if(!x.isMesh||!x.geometry||x.isPoints||x.isLine||x.isSprite)return;for(let y=x;y&&y!==g;y=y.parent)if(!y.visible)return;if(!bloque(x.material))return;
-      x.geometry.boundingBox||x.geometry.computeBoundingBox();if(x.geometry.boundingBox)b.union(x.geometry.boundingBox.clone().applyMatrix4(x.matrixWorld));});
+      /* (6/12, verdict meute v3 point 6) la boite de la CAISSE, sans les ailes de vol : une piece dont le centre est a plus de 1,2 m de l'axe (les ailes,
+         de 0,68 a 2,62 m de chaque cote) n'en fait pas partie ; avec elles, la largeur a l'ecran etait 1,5 a 1,6 fois celle de la caisse. */
+      x.geometry.boundingBox||x.geometry.computeBoundingBox();if(x.geometry.boundingBox){const bb=x.geometry.boundingBox.clone().applyMatrix4(x.matrixWorld);if(Math.abs((bb.min.x+bb.max.x)/2)>1.2){if(DBG9)DBG9.push(['AILE',+bb.min.x.toFixed(2),+bb.max.x.toFixed(2)]);return;}b.union(bb);
+      /* (6/12 12 h, preuve a l'oeil du point 6) la boite en 8 coins debordait encore de 40 % sur une caisse en roulis (temoin, image 45 : 137 px pour
+         95 a l'oeil) : la largeur se mesure sur les SOMMETS de la carrosserie (sans les ailes), dedoublonnes a 5 cm pres */
+      {const P9=x.geometry.attributes&&x.geometry.attributes.position;if(P9){const w9=new T.Vector3();for(let i=0;i<P9.count;i++){w9.fromBufferAttribute(P9,i).applyMatrix4(x.matrixWorld);const k9=Math.round(w9.x*20)+','+Math.round(w9.y*20)+','+Math.round(w9.z*20);if(!SOM.has(k9))SOM.set(k9,[w9.x,w9.y,w9.z]);}}}if(DBG9)DBG9.push([x.name||x.type,(x.material&&x.material.type)||'?',+bb.min.x.toFixed(2),+bb.max.x.toFixed(2),+bb.min.y.toFixed(2),+bb.max.y.toFixed(2),+bb.min.z.toFixed(2),+bb.max.z.toFixed(2)]);}});
     g.position.copy(sp);g.quaternion.copy(sq);g.scale.copy(ss);g.updateMatrixWorld(true);
     let r=null;if(!b.isEmpty()&&b.max.x-b.min.x<20&&b.max.z-b.min.z<20)r=b;else{let c={};try{c=JSON.parse(Fa.rec.car||'{}');}catch(e){}const l=c.l||4,w=c.w||1.9,h=c.h||0.75;r=new T.Box3(new T.Vector3(-w/2,0,-l/2),new T.Vector3(w/2,h,l/2));}
+    if(r===b&&SOM.size){let L9=[...SOM.values()];if(L9.length>3000){const st=L9.length/3000;L9=Array.from({length:3000},(_,i)=>L9[Math.floor(i*st)]);}r.sommets=new Float32Array(L9.flat());}
+    if(DBG9)journal('boite '+Fa.rec.rejeu+' : '+(r.sommets?r.sommets.length/3:0)+' sommets');
+    if(DBG9){DBG9.sort((p,q)=>(q[7]-q[6])+(q[3]-q[2])-(p[7]-p[6])-(p[3]-p[2]));journal('boite '+Fa.rec.rejeu+' : '+JSON.stringify([r.min.toArray().map(x=>+x.toFixed(2)),r.max.toArray().map(x=>+x.toFixed(2))])+' fiche '+Fa.rec.car+' ; pieces ('+DBG9.length+'), les plus grandes : '+JSON.stringify(DBG9.slice(0,8)));}
     boites.set(Fa.g,r);return r;};
   rc.params.Points={threshold:0};rc.params.Line={threshold:0};if(rc.params.Line2)rc.params.Line2={threshold:0};
   let precCam=null,precK=null;
@@ -353,16 +361,23 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
     precCam=cp.clone();precK=kP;
     const voit=FAN.map(Fa=>{const g=Fa.g;if(!g.visible)return [0,0,0,0];const b=boite(Fa);g.updateMatrixWorld(true);
       let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,dev=true;
-      for(let k=0;k<8;k++){v.set(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).applyMatrix4(g.matrixWorld);o3.copy(v);v.project(camera);if(v.z>=1)dev=false;
+      const S9=b.sommets,n9=S9?S9.length/3:8;
+      for(let k=0;k<n9;k++){if(S9)v.set(S9[3*k],S9[3*k+1],S9[3*k+2]);else v.set(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z);v.applyMatrix4(g.matrixWorld);o3.copy(v);v.project(camera);if(v.z>=1)dev=false;
         const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);}
       if(!dev)return [0,0,0,0];
       const dansCadre=x1>0&&x0<W&&y1>0&&y0<H?1:0,bord=dansCadre&&(x0<0||x1>W||y0<0||y1>H)?1:0;
       let cachee=0;if(dansCadre){const ctr=b.getCenter(new T.Vector3()).applyMatrix4(g.matrixWorld),toit=new T.Vector3((b.min.x+b.max.x)/2,b.max.y,(b.min.z+b.max.z)/2).applyMatrix4(g.matrixWorld);
         cachee=obstacle(cp,ctr,1)<Infinity&&obstacle(cp,toit,1)<Infinity?1:0;}
-      return [+(x1-x0).toFixed(1),dansCadre,cachee,bord];});
-    return {voit:voit,camDecor:camDecor};};
+      /* (6/12, verdict meute v3, point 9) l'angle entre l'axe camera -> caisse et le haut de la caisse : < 30 = vue de dessus, > 150 = de dessous (croix) */
+      const ctr9=b.getCenter(new T.Vector3()).applyMatrix4(g.matrixWorld),hq=new T.Quaternion();g.getWorldQuaternion(hq);const hW=new T.Vector3(0,1,0).applyQuaternion(hq),dc=cp.clone().sub(ctr9).normalize();
+      const ang=Math.round(Math.acos(Math.max(-1,Math.min(1,hW.dot(dc))))*180/Math.PI);
+      return [+(x1-x0).toFixed(1),dansCadre,cachee,bord,ang];});
+    /* (6/12, verdict meute v3, point 8) un objet du decor devant l'objectif : 5 x 5 rayons a travers l'image, la part qui touche une surface a moins de 4 m */
+    let flou=0;{const n9=5;let t9=0;for(let ix=0;ix<n9;ix++)for(let iy=0;iy<n9;iy++){const q=new T.Vector3((ix+0.5)/n9*2-1,(iy+0.5)/n9*2-1,0.5).unproject(camera).sub(cp).normalize();
+      if(obstacle(cp,cp.clone().add(q.multiplyScalar(4)),0)<Infinity)t9++;}flou=+(t9/(n9*n9)).toFixed(2);}
+    return {voit:voit,camDecor:camDecor,flou:flou};};
   /* le bilan sur tout le film */
-  const bilan=(L,IMG,CAMQ,RECS)=>{const C=plan.cadre||{},TA=Object.assign({sujet:120,autres:60},C.taille||{}),MX=C.max!=null?C.max:6,MXC=C.maxCamera!=null?C.maxCamera:1;
+  const bilan=(L,IMG,CAMQ,RECS)=>{const C=plan.cadre||{},TA=Object.assign({sujet:120,autres:60},C.taille||{}),MX=C.max!=null?C.max:6,MXC=C.maxCamera!=null?C.maxCamera:1,MXB=C.maxBord!=null?C.maxBord:3;
     const exige=new Set(C.exige||(plan.cadre?['taille','occultation','ecran','camera']:['camera'])),n=L.length;
     const U=Array.isArray(plan.utile)&&plan.utile.length===2?[+plan.utile[0],+plan.utile[1]]:[0,n-1],dans=i=>i>=U[0]&&i<=U[1];
     const montre=RECS.map((r,k)=>plan.voitures[k].visible!==false&&!(plan.voitures[k].teinte&&plan.voitures[k].teinte.mode==='fantome'));
@@ -374,15 +389,25 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
        ni occultation, ni recouvrement ; un trainard qui sort du cadre ne fait pas echouer) ; « sujets »: [rejeux] = tenues a la taille du sujet
        en plus de la cible. Les plans dans l'ordre de cameras.js (tries par « de »), comme les indices de CAMQ. */
     const PLS=(plan.plans||[]).slice().sort((x,y)=>x.de-y.de),plq=i=>PLS[CAMQ[i]]||{};
-    const compte=(i,k)=>{const M=plq(i).montrees;return !Array.isArray(M)||M.indexOf(RECS[k].rejeu)>=0;};
+    /* (6/12, verdict meute v3, point 7) une caisse A L'ECRAN est montree, figurant ou pas : taille, bord, recouvrement et occultation la comptent.
+       « cadre »: {"figurants": "libres"} = l'ancienne regle (seules les « montrees » du plan comptent). */
+    const LIBRES=C.figurants==='libres';
+    const compte=(i,k)=>{if(!LIBRES)return true;const M=plq(i).montrees;return !Array.isArray(M)||M.indexOf(RECS[k].rejeu)>=0;};
     RECS.forEach((r,k)=>{if(!montre[k])return;const sujet=i=>plq(i).cible===r.rejeu||(Array.isArray(plq(i).sujets)&&plq(i).sujets.indexOf(r.rejeu)>=0);
       const vu=i=>compte(i,k)&&L[i].voit[k][1]===1&&L[i].voit[k][2]===0;
       const W9=[];for(let i=0;i<n;i++)if(dans(i)&&vu(i))W9.push(L[i].voit[k][0]);W9.sort((a,b)=>a-b);
       const petit=suites(i=>vu(i)&&L[i].voit[k][0]<(sujet(i)?TA.sujet:TA.autres)),cache=suites(i=>compte(i,k)&&L[i].voit[k][1]===1&&L[i].voit[k][2]===1);
-      const pire=X=>X.reduce((m,x)=>x[1]-x[0]+1>m[1]-m[0]+1?x:m,[0,-1]);const p1=pire(petit),p2=pire(cache);
+      /* bord (point 7) : coupee par le bord du cadre ; croix (point 9) : vue a moins de 30 degres de son dessus ou de son dessous */
+      const croixF=i=>L[i].voit[k][4]!=null&&(L[i].voit[k][4]<30||L[i].voit[k][4]>150);
+      const coupe=suites(i=>vu(i)&&L[i].voit[k][3]===1),croixS=suites(i=>vu(i)&&croixF(i)),croixSujet=suites(i=>vu(i)&&sujet(i)&&croixF(i));
+      const pire=X=>X.reduce((m,x)=>x[1]-x[0]+1>m[1]-m[0]+1?x:m,[0,-1]);const p1=pire(petit),p2=pire(cache),p3=pire(coupe),p4=pire(croixS),p5=pire(croixSujet);
+      const angs=[];for(let i=0;i<n;i++)if(dans(i)&&vu(i)&&L[i].voit[k][4]!=null)angs.push(L[i].voit[k][4]);angs.sort((x,y)=>x-y);
       res.voitures.push({rejeu:r.rejeu,imagesVues:W9.length,largeur:W9.length?{min:W9[0],mediane:W9[W9.length>>1],max:W9[W9.length-1]}:null,
         tropPetite:p1[1]>=p1[0]?{images:p1[1]-p1[0]+1,de_s:s9(p1[0]),a_s:s9(p1[1]),echec:p1[1]-p1[0]+1>MX}:null,
-        cachee:p2[1]>=p2[0]?{images:p2[1]-p2[0]+1,de_s:s9(p2[0]),a_s:s9(p2[1]),echec:p2[1]-p2[0]+1>MX}:null});});
+        cachee:p2[1]>=p2[0]?{images:p2[1]-p2[0]+1,de_s:s9(p2[0]),a_s:s9(p2[1]),echec:p2[1]-p2[0]+1>MX}:null,
+        bord:p3[1]>=p3[0]?{images:p3[1]-p3[0]+1,de_s:s9(p3[0]),a_s:s9(p3[1]),echec:p3[1]-p3[0]+1>MXB}:null,
+        angleHaut:angs.length?{min:angs[0],mediane:angs[angs.length>>1],max:angs[angs.length-1]}:null,
+        croix:p4[1]>=p4[0]?{images:p4[1]-p4[0]+1,de_s:s9(p4[0]),a_s:s9(p4[1]),sujet:p5[1]>=p5[0]?{images:p5[1]-p5[0]+1,de_s:s9(p5[0]),a_s:s9(p5[1])}:null,echec:p5[1]-p5[0]+1>MX}:null});});
     for(let a=0;a<RECS.length;a++)for(let z=a+1;z<RECS.length;z++){if(!montre[a]||!montre[z])continue;
       const fond=i=>{if(!compte(i,a)||!compte(i,z))return false;const A=IMG[i].ecran[a],Z=IMG[i].ecran[z],wa=L[i].voit[a],wz=L[i].voit[z];if(!(wa[1]&&wz[1]&&!wa[2]&&!wz[2]))return false;
         return Math.hypot(A[2]-Z[2],A[3]-Z[3])<Math.max(wa[0],wz[0])/2;};
@@ -394,12 +419,31 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
     if(exige.has('occultation')&&res.voitures.some(x=>x.cachee&&x.cachee.echec))motifs.push('occultation');
     if(exige.has('ecran')&&res.paires.some(x=>x.echec))motifs.push('ecran');
     if(exige.has('camera')&&res.camera&&res.camera.echec)motifs.push('camera');
+    if(exige.has('bord')&&res.voitures.some(x=>x.bord&&x.bord.echec))motifs.push('bord');
+    if(exige.has('croix')&&res.voitures.some(x=>x.croix&&x.croix.echec))motifs.push('croix');
+    /* objets du decor devant l'objectif (point 8) : plus de 10 % du cadre a moins de 4 m ; avertissement */
+    {const SF=suites(i=>(L[i].flou||0)>0.1);if(SF.length){const p=SF.reduce((m,x)=>x[1]-x[0]>m[1]-m[0]?x:m);let mx=0;for(let i=0;i<n;i++)mx=Math.max(mx,L[i].flou||0);res.devantObjectif={images:SF.reduce((s,x)=>s+x[1]-x[0]+1,0),pire:{images:p[1]-p[0]+1,de_s:s9(p[0]),a_s:s9(p[1])},partMax:mx};}}
+    /* (6/12 12 h 40) le BOUGE : un sujet qui file de plus de « bougeMax » px (15 par defaut) sur la fenetre de l'obturateur ; le cadre entier qui file
+       de plus de « bougeCadreMax » px (30). Echec si « flou » est exige (sujet au-dela de MX images d'affilee), avertissement sinon. */
+    {const BM=C.bougeMax!=null?C.bougeMax:15,BC=C.bougeCadreMax!=null?C.bougeCadreMax:30;res.bouge={sujetMax:BM,cadreMax:BC,voitures:[]};
+      RECS.forEach((r,k)=>{if(!montre[k])return;const sujet=i=>plq(i).cible===r.rejeu||(Array.isArray(plq(i).sujets)&&plq(i).sujets.indexOf(r.rejeu)>=0);
+        const b=i=>L[i].bouge&&L[i].bouge.caisses?L[i].bouge.caisses[k]:null;const S9=suites(i=>sujet(i)&&L[i].voit[k][1]===1&&b(i)!=null&&b(i)>BM);
+        if(!S9.length)return;const p=S9.reduce((m,x)=>x[1]-x[0]>m[1]-m[0]?x:m);let mx=0;for(let i=p[0];i<=p[1];i++)mx=Math.max(mx,b(i));
+        res.bouge.voitures.push({rejeu:r.rejeu,images:S9.reduce((s,x)=>s+x[1]-x[0]+1,0),pire:{images:p[1]-p[0]+1,de_s:s9(p[0]),a_s:s9(p[1]),px:+mx.toFixed(1)},echec:p[1]-p[0]+1>MX});});
+      const SB=suites(i=>L[i].bouge&&L[i].bouge.cadre>BC);if(SB.length){const p=SB.reduce((m,x)=>x[1]-x[0]>m[1]-m[0]?x:m);let mx=0;for(let i=p[0];i<=p[1];i++)mx=Math.max(mx,L[i].bouge.cadre);
+        res.bouge.cadre={images:SB.reduce((s,x)=>s+x[1]-x[0]+1,0),pire:{images:p[1]-p[0]+1,de_s:s9(p[0]),a_s:s9(p[1]),px:+mx.toFixed(1)}};}
+      if(exige.has('flou')&&res.bouge.voitures.some(x=>x.echec))motifs.push('flou');}
     if(nErr)res.erreursRayon={n:nErr,premiere:errMsg,note:'rayons perdus (comptes comme non caches)'};
     /* (6/12, chef) ce qui depasse sans etre exige : un AVERTISSEMENT, ecrit pour chaque plan (les chapitres voient les chiffres sans les demander) */
     const av=[];for(const x of res.voitures){if(x.tropPetite&&x.tropPetite.echec&&!exige.has('taille'))av.push('taille : '+x.rejeu+' sous '+TA.autres+'/'+TA.sujet+' px '+x.tropPetite.images+' images ('+x.tropPetite.de_s+'-'+x.tropPetite.a_s+' s)');
       if(x.cachee&&x.cachee.echec&&!exige.has('occultation'))av.push('occultation : '+x.rejeu+' cachee '+x.cachee.images+' images ('+x.cachee.de_s+'-'+x.cachee.a_s+' s)');}
     for(const x of res.paires)if(x.echec&&!exige.has('ecran'))av.push('ecran : '+x.paire+' fondues '+x.images+' images ('+x.de_s+'-'+x.a_s+' s)');
     if(res.camera&&res.camera.echec&&!exige.has('camera'))av.push('camera dans le decor '+res.camera.images+' images');
+    for(const x of res.voitures){if(x.bord&&x.bord.echec&&!exige.has('bord'))av.push('bord : '+x.rejeu+' coupee '+x.bord.images+' images ('+x.bord.de_s+'-'+x.bord.a_s+' s)');
+      if(x.croix&&(x.croix.images>MX)&&!(x.croix.echec&&exige.has('croix')))av.push('croix : '+x.rejeu+' vue de dessus ou de dessous '+x.croix.images+' images ('+x.croix.de_s+'-'+x.croix.a_s+' s)'+(x.croix.sujet?' dont '+x.croix.sujet.images+' en sujet':''));}
+    if(res.devantObjectif)av.push('devant l\'objectif : un objet du decor couvre '+Math.round(res.devantObjectif.partMax*100)+' % du cadre a moins de 4 m, '+res.devantObjectif.images+' images (pire '+res.devantObjectif.pire.de_s+'-'+res.devantObjectif.pire.a_s+' s)');
+    for(const x of res.bouge.voitures)if(!(x.echec&&exige.has('flou')))av.push('bouge : '+x.rejeu+' (sujet) file de plus de '+res.bouge.sujetMax+' px '+x.images+' images (pire '+x.pire.de_s+'-'+x.pire.a_s+' s, '+x.pire.px+' px)');
+    if(res.bouge.cadre)av.push('bouge du cadre : le decor file de plus de '+res.bouge.cadreMax+' px '+res.bouge.cadre.images+' images (pire '+res.bouge.cadre.pire.de_s+'-'+res.bouge.cadre.pire.a_s+' s, '+res.bouge.cadre.pire.px+' px)');
     res.avertissements=av;
     res.echec=motifs.length>0;res.motifs=motifs;return res;};
   return {mesure:mesure,bilan:bilan};
@@ -903,6 +947,21 @@ async function passe2(plan,RECS,CAM){
       Sf=Math.min(SMAX,Math.max(S,Math.ceil(dm*(1920/W)/PASF)));if(Sf>S&&Sf%2===0)Sf=Sf+1>SMAX?Sf-1:Sf+1;if(Sf<S)Sf=S;
       if(Sf>S)flou9.images.push([f,Sf,+dm.toFixed(1)]);}
     flou9.n++;flou9.somme+=Sf;flou9.max=Math.max(flou9.max,Sf);
+    /* (6/12 12 h 40, preuve haut-caisse : la case 4 est floue de plein cadre, sans objet devant l'objectif) LE BOUGE de l'image, en px de l'image de
+       sortie, sur la fenetre de l'obturateur : par caisse, le deplacement de son centre a l'ecran ; « cadre » = le plus grand deplacement de neuf
+       points du cadre par la seule ROTATION de la camera (panoramique, bascule, roulis : tout le cadre file ; le decor qui defile dans un travelling
+       n'en est pas). */
+    let bouge9=null;if(OBTf>0){const a0=(f-OBTf/2)/IPS,a1=(f+OBTf/2)/IPS,c0=CAMERAS.entre(CAM,Math.max(0,a0*IPS),kPlan),c1=CAMERAS.entre(CAM,Math.max(0,a1*IPS),kPlan);
+      const caisses=RECS.map((r,k)=>{const t0=CAM.course(a0),t1=CAM.course(a1),P0=poseA(r,t0),P1=poseA(r,t1);if(!P0.vis||!P1.vis)return null;const e0=proj9(c0,P0.p),e1=proj9(c1,P1.p);
+        return e0&&e1?+Math.hypot(e1[0]-e0[0],e1[1]-e0[1]).toFixed(1):null;});
+      let bc=0;{const p1=c1.slice(0,3),v1=c1.slice(3,6),D=Math.hypot(v1[0]-p1[0],v1[1]-p1[1],v1[2]-p1[2]);
+        for(const x of [0.05,0.5,0.95])for(const y of [0.05,0.5,0.95]){/* le point du monde que c1 voit en (x, y), a la distance D, puis vu par c0 */
+          let lo=0,X=null;const e1=[x*W,y*H];const fw=[v1[0]-p1[0],v1[1]-p1[1],v1[2]-p1[2]].map(q=>q/D);
+          const t=Math.tan(c1[9]*Math.PI/360),AS=W/H,up=c1.slice(6,9),crs=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+          let rr=crs(fw,up);lo=Math.hypot(rr[0],rr[1],rr[2])||1;rr=rr.map(q=>q/lo);let uu=crs(rr,fw);const ro=(c1[10]||0)*Math.PI/180;
+          if(ro){const r2=rr.map((q,j)=>q*Math.cos(ro)+uu[j]*Math.sin(ro)),u2=uu.map((q,j)=>q*Math.cos(ro)-rr[j]*Math.sin(ro));rr=r2;uu=u2;}
+          const sx=(2*x-1)*t*AS,sy=(1-2*y)*t;X=[0,1,2].map(j=>p1[j]+D*(fw[j]+sx*rr[j]+sy*uu[j]));const c0r=c0.slice();for(let j=0;j<3;j++){c0r[j]=p1[j];c0r[3+j]=c0[3+j]-c0[j]+p1[j];}const e0=proj9(c0r,X);if(e0)bc=Math.max(bc,Math.hypot(e1[0]-e0[0],e1[1]-e0[1]));}}
+      bouge9={caisses:caisses,cadre:+bc.toFixed(1)};}
     for(let s=0;s<Sf;s++){
       const a=(f+OBTf*((s+0.5)/Sf-0.5))/IPS,tc=CAM.course(a),i=Math.max(0,Math.floor(tc*60+1e-9));
       let rendre=null;
@@ -936,8 +995,9 @@ async function passe2(plan,RECS,CAM){
       if(s===(Sf>>1))quel={a:+a.toFixed(4),course:+tc.toFixed(4),image:i,plan:CAM.quel[Math.min(CAM.quel.length-1,f)].k,ecran:ecranF};if(s===(Sf>>1)&&ecranPL)quel.poseLongue=ecranPL;
     }
     const img=ACC.lire(f);lot.push(img);
-    if(cadreF){quel.largeur=cadreF.voit.map(x=>x[0]);quel.cachee=cadreF.voit.map(x=>x[2]);quel.bord=cadreF.voit.map(x=>x[3]);quel.cameraDecor=cadreF.camDecor;}
-    cadreL.push(cadreF||{voit:FAN.map(()=>[0,0,0,0]),camDecor:0});cadreQ.push(CAM.quel[Math.min(CAM.quel.length-1,f)].k);
+    if(cadreF){quel.largeur=cadreF.voit.map(x=>x[0]);quel.cachee=cadreF.voit.map(x=>x[2]);quel.bord=cadreF.voit.map(x=>x[3]);quel.angleHaut=cadreF.voit.map(x=>x[4]==null?null:x[4]);quel.cameraDecor=cadreF.camDecor;quel.devantObjectif=cadreF.flou;}
+    if(bouge9&&quel)quel.bouge=bouge9;if(cadreF)cadreF.bouge=bouge9;
+    cadreL.push(cadreF||{voit:FAN.map(()=>[0,0,0,0,null]),camDecor:0,flou:0,bouge:bouge9});cadreQ.push(CAM.quel[Math.min(CAM.quel.length-1,f)].k);
     journalImages.push(quel);
     if(SONDE&&SONDE.expr&&(SONDE.film||[]).indexOf(f)>=0){let r9;try{r9=JSON.stringify(J.ev(SONDE.expr));}catch(e){r9='erreur '+e;}journal('sonde film image '+f+' (jeu '+(G.fr-1)+') : '+String(r9).slice(0,3000));}
     /* la piste des sons : l'etat de chaque voiture a cette image du film (mode, nitro, argent, vitesse, distance a la camera, visible) */
@@ -986,6 +1046,7 @@ async function passe2(plan,RECS,CAM){
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
   await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; largeur : par voiture, largeur a l\'ecran de sa carrosserie (px) ; cachee : 1 si le decor la cache (deux rayons camera -> caisse) ; bord : 1 si elle deborde du cadre ; cameraDecor : 1 si la camera est dans le decor (maille a moins de 1,5 m devant, ou entre deux surfaces), 2 si elle est derriere une surface (dos d\'une face a moins de 2 m : sous la chaussee, dans une roche), 3 si elle a traverse une surface depuis l\'image d\'avant (6/12, cadreNeuf) ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
+  {const CP=CAMERAS.coupesPile(plan);if(CP.length)await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({coupesPile:{regle:'(6/12, chef ; ch1) coupe de camera a moins de 1/1000 s du temps d\'une image : l\'image va au plan d\'avant ou d\'apres selon l\'arrondi (juste = false : une image de l\'ancienne camera apres la coupe). Poser les coupes au milieu de deux images.',avertissement:true,coupes:CP}})});}
   {const L9=chocR.filter(x=>x);if(L9.length)await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({chocRalenti:{regle:'(6/12, chef) ralenti < x0,5 sur l\'image de jeu ou le mode passe a 3 = avertissement : la page porte deja le pas de la mort (etoile du choc, phares eteints) quand la caisse dessinee entre deux pas en est encore loin, pendant imagesFilmParPas images du film. distanceDessinee_m = centre de la caisse DESSINEE a imageFilm -> point du choc contre la paroi ; distanceAuPas_m = la meme chose pour la caisse du jeu au pas de la mort ; null = mort sans paroi',avertissement:L9.some(x=>x.avertissement),voitures:L9}})});}
   await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre AFFICHE : ce que le compteur du jeu ECRIT, lu dans elSpeed a l\'image de jeu que montre cette image du film ; 6/12 9 h, verifie par la sonde kmh-sonde-mine-b ; la formule seulement a la 1re image ; -1 = illisible ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, puis le texte du HUD qui restait a 0), distance a la camera (m), visible 0/1, boom : 0 rien, 1 coup contre une paroi, 2 boule de feu (ce que l\'image MONTRE ; le mode passe a 3 une image de jeu plus tot, ou 0,11 s plus tot contre une paroi ; -1 = rejeu sans cette colonne)]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash = boom ->2 (pas mode ->3), nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
   return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};

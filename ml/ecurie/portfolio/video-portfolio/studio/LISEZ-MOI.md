@@ -123,6 +123,9 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
 - **Le repère de la route** : les décalages (derrière, au-dessus, à côté) se comptent dans le repère du mouvement de la cible (son avant en 3D, le
   haut perpendiculaire à cet avant) : sur une route en pente la caméra reste au-dessus de la route. `"plat": true` sur un plan = l'ancien repère
   (avant à l'horizontale, haut vertical). La `montee` garde la verticale du monde.
+- **`"haut": "caisse"`** (6/12, chef et ch6 ; ou `"haut": "<rejeu>"`) sur un plan : la caméra prend le haut de la voiture, lissé sur
+  `hautLissage` images (8 par défaut, gaussienne, jamais à travers une coupe), pour sa position ET pour l'image : une caisse qui se retourne en
+  vol reste à l'endroit à l'écran, le monde bascule, et la route au-dessus devient un sol. Preuve : `films/haut-caisse-essai`.
 - **`secousses`** (au niveau du plan entier) : `[{"a": 6.4, "duree": 0.1, "amplitude": 0.12, "roulis": 1.2}]` : un choc amorti, le même à chaque
   rendu (un atterrissage : ~6 images).
 
@@ -174,6 +177,28 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   les autres y sont des figurants, comptés ni pour la taille, ni pour l'occultation, ni pour le recouvrement : un traînard qui sort du cadre ne fait
   pas échouer. `"sujets": [rejeux]` = tenues à la taille du sujet en plus de la `cible`, par exemple pour une cible `barycentre`. **Sans `cadre`, tout est mesuré, seule la caméra dans le décor fait échouer.** Le film reste,
   `tourner.js` sort en 1 et le dit (« CADRE (…) → PLAN EN ECHEC »).
+- **Le cadre, suite (6/12, verdict meute v3 de la chef)** :
+  - **largeur** = l'étendue horizontale, à l'écran, des SOMMETS de la carrosserie (dédoublonnés à 5 cm, 3 000 au plus), sans les ailes de vol
+    (une pièce dont le centre est à plus de 1,2 m de l'axe). Les ailes restent à l'image. La boîte en 8 coins dépassait l'œil de 5 à 44 % sur
+    une caisse en roulis (avec les ailes, de 50 à 60 %). `?boiteDiag=1` (`tourner.js --boite-diag`) journalise la boîte et ses pièces.
+  - **toutes les caisses à l'écran comptent** (taille, bord, occultation, recouvrement), figurant ou pas ; `"cadre": {"figurants": "libres"}`
+    = l'ancienne règle (seules les `montrees` du plan).
+  - **bord** : une caisse coupée par le bord du cadre plus de `maxBord` (3) images d'affilée ; échec si `exige` contient `"bord"`.
+  - **croix** : `angleHaut` (images.json) = l'angle entre l'axe caméra → caisse et le haut de la caisse ; sous 30° (de dessus) ou au-delà
+    de 150° (de dessous), plus de `max` images : échec pour un SUJET si `exige` contient `"croix"`, avertissement pour les autres.
+  - **devant l'objectif** : `devantObjectif` (images.json) = la part de 5 × 5 rayons à travers l'image qui touchent le décor à moins de 4 m ;
+    avertissement au-delà de 10 %.
+  - **bougé** : `bouge` (images.json), en px de l'image de sortie sur la fenêtre de l'obturateur : `caisses` = le déplacement du centre de
+    chaque caisse à l'écran ; `cadre` = le plus grand déplacement de neuf points du cadre par la seule ROTATION de la caméra (panoramique,
+    bascule, roulis : tout le cadre file ; le décor qui défile dans un travelling n'en est pas). Bilan `_plan.cadre.bouge` : un sujet au-delà
+    de `bougeMax` (15) px, le cadre au-delà de `bougeCadreMax` (30) px. Échec si `exige` contient `"flou"` (sujet, plus de `max` images),
+    avertissement sinon.
+  - **coupes posées pile sur une image** (`CAMERAS.coupesPile`, `_plan.coupesPile`, annoncées par `tourner.js`) : une coupe à moins de 1/1 000 s
+    de l'instant d'une image. « SECOUSSE » = l'image de la coupe va au plan d'AVANT. Poser les coupes au milieu de deux images, (n − 0,5)/60.
+    `$VIDEO_LABO/studio/outils/coupes-pile.cjs <plans>` les cherche dans des plans sans les tourner.
+  - **hors navigateur** : `$VIDEO_LABO/studio/outils/precadre.cjs <plan> <camera.json déjà tournés>` estime, par plan de caméra, largeur, bord
+    (et sa plus longue suite), croix, sens de la course à l'écran, bougé, vitesse de la caméra, et le changement d'axe à chaque coupe. Les
+    poses viennent de films déjà tournés de la même course ; ni décor ni occultation.
 - **Les rejeux utilisés (6/12, chef ; piège trouvé par ch3)** : trois fichiers différents s'appellent `expert-g6000481.json`
   (`studio/labo` = la course en ALLÉGÉ, `casting/max` = la scène de 70 s en max, `casting/max-expert` = la course entière en max).
   `tourner.js` note au journal, pour chaque voiture, le chemin, l'empreinte sha1 et le régime du rejeu, et les écrit dans `controle.json` →
