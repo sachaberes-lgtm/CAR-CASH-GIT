@@ -448,17 +448,21 @@
   {
    "de": 0,
    "a": 1.3667,
-   "nom": "JADE DE NUIT : LE DERNIER SAUT (travelling lateral : de derriere, la caisse qui monte sortait du cadre ou devenait trop petite)",
-   "camera": "travelling",
+   "nom": "JADE DE NUIT : LE DERNIER SAUT (poursuite qui plonge, repere a plat)",
+   "camera": "poursuite",
    "cible": "expert-g6000481",
-   "cote": 14,
-   "hauteur": 3,
-   "avance": [
-    -5,
-    2
+   "recul": [
+    20,
+    14
    ],
-   "vise": 1,
-   "fov": 44
+   "hauteur": [
+    10,
+    5
+   ],
+   "vise": 0,
+   "viseHaut": -1.9,
+   "fov": 44,
+   "plat": true
   },
   {
    "de": 1.3667,
