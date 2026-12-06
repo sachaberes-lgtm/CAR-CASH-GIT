@@ -1,0 +1,75 @@
+{
+ "nom": "epreuve-grotte30",
+ "note": "Essai : une epreuve a palier impose (palier 30, grotte tenue, graine 7000000, pilote machine du casting), rejouee avec ses ecritures ; la poursuite jusqu'au crash dans la roche (77,0 s). Regime allege (celui de l'epreuve).",
+ "ips": 60,
+ "duree": 4,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 5,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "grotte30-g7000000",
+   "nom": "machine, palier 30"
+  }
+ ],
+ "hote": "grotte30-g7000000",
+ "temps": [
+  {
+   "a": 0,
+   "course": 73.2
+  },
+  {
+   "a": 2.5,
+   "course": 75.7
+  },
+  {
+   "a": 4,
+   "course": 76.6
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 4,
+   "camera": "poursuite",
+   "cible": "grotte30-g7000000",
+   "recul": [
+    9,
+    7
+   ],
+   "hauteur": [
+    2.0,
+    1.6
+   ],
+   "vise": 8,
+   "fov": [
+    58,
+    66
+   ]
+  }
+ ],
+ "trainee": {
+  "duree": 0.5,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 70
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ }
+}

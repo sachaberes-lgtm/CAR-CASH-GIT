@@ -18,7 +18,7 @@ const VL=process.env.VIDEO_LABO;if(!VL){console.error('VIDEO_LABO obligatoire (l
 if(!A[0]||!fs.existsSync(A[0])){console.error('usage : tourner.js <plan.json> [--sortie <dossier>] [--controle-seul] [--essai <images>]');process.exit(1);}
 const PLAN_F=path.resolve(A[0]),PLAN=JSON.parse(fs.readFileSync(PLAN_F,'utf8')),NOM=String(PLAN.nom||path.basename(PLAN_F,'.json')).replace(/[^\w-]/g,'');
 const LABO=path.resolve(opt('labo',path.join(VL,'studio','labo'))),SORTIE=path.resolve(opt('sortie',path.join(VL,'studio','films',NOM)));
-const SONDE=a('sonde'),CAMS9=a('camera-seule'),SEUL=a('controle-seul')||SONDE||CAMS9,VERROU_T=path.join(VL,'verrou-tournage'),BANC=path.resolve(__dirname,'..','..','..','..','..','..','..','verrou-banc.sh');
+const SONDE=a('sonde'),CAMS9=a('camera-seule'),DIAG=opt('diag',null),SEUL=a('controle-seul')||SONDE||CAMS9||!!DIAG,VERROU_T=path.join(VL,'verrou-tournage'),BANC=path.resolve(__dirname,'..','..','..','..','..','..','..','verrou-banc.sh');
 /* le verrou du banc : verrou-banc.sh (ce Mac) ; ailleurs (Windows, une machine de rendu seule) : --verrou-banc <script>, ou aucun (dit au journal) */
 const BANC_F=[opt('verrou-banc',null),BANC,path.join(os.homedir(),'cash-car','verrou-banc.sh')].find(f=>f&&fs.existsSync(f))||null;
 fs.mkdirSync(SORTIE,{recursive:true});
@@ -46,7 +46,8 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
       if(!fs.existsSync(r))throw new Error('rejeu introuvable dans le labo du studio : '+n);return !fs.existsSync(s)||fs.statSync(s).mtimeMs<fs.statSync(r).mtimeMs;});
     if(a9.length)dire('courses sans ecran a rejouer d\'abord : '+a9.join(', '));
     let i=0;const un=()=>new Promise(ok=>{const n=a9[i++];if(!n)return ok();const t=Date.now();
-      const p=spawn(process.execPath,[RJ,path.join(LABO,'rejeux',n+'.json'),'--serie',path.join(tampon,'serie-'+n+'.json')],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:'ignore'});
+      let ecr9=false;try{ecr9=!!JSON.parse(fs.readFileSync(path.join(LABO,'rejeux',n+'.json'),'utf8')).ecritures;}catch(e){}
+      const p=spawn(process.execPath,[ecr9?path.join(__dirname,'rejouer-ecritures.js'):RJ,path.join(LABO,'rejeux',n+'.json'),'--serie',path.join(tampon,'serie-'+n+'.json')],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:'ignore'});
       p.on('close',c=>{dire('  sans ecran '+n+' : '+(c===0?'exacte':'DIFFERENTE de son rejeu (code '+c+')')+' en '+Math.round((Date.now()-t)/1000)+' s');un().then(ok);});});
     await Promise.all(Array.from({length:Math.max(1,Math.min(3,+opt('a-la-fois',3)))},un));}
   if(!SEUL&&!a('sans-verrou-tournage')){
@@ -60,7 +61,7 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
     serveur=spawn(process.execPath,[path.join(__dirname,'serveur.js'),'--plan',PLAN_F,'--sortie',SORTIE],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:['ignore','pipe','ignore'],detached:process.platform!=='win32'});
     const port=await new Promise((ok,ko)=>{let s='';const t=setTimeout(()=>ko(new Error('le serveur ne repond pas')),20000);serveur.stdout.on('data',d=>{s+=d;const m=/PORT (\d+)/.exec(s);if(m){clearTimeout(t);ok(+m[1]);}});});
     const NAV=NV.trouver(opt('navigateur',null));if(!NAV)throw new Error('aucun navigateur trouve (--navigateur <chemin>)');
-    const q=['x=1'];if(SONDE)q.push('sonde=1');else if(CAMS9)q.push('camSeule=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));if(opt('sous-images',null))q.push('sous='+(+opt('sous-images')|0));
+    const q=['x=1'];if(DIAG){q.push('diag='+encodeURIComponent(DIAG));if(a('diag-rendu'))q.push('diagRendu=1');if(a('diag-temps'))q.push('diagTemps=1');}else if(SONDE)q.push('sonde=1');else if(CAMS9)q.push('camSeule=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));if(opt('sous-images',null))q.push('sous='+(+opt('sous-images')|0));
     N=await NV.lancer(NAV,path.join(os.tmpdir(),'studio-profil-'+process.pid+'-'+Date.now()),'http://127.0.0.1:'+port+'/studio.html?'+q.join('&'),'1920,1200');
     dire('navigateur sans fenetre lance (profil neuf) : studio.html?'+q.join('&'));
     const t0=Date.now();let dernier='',fige=0,n=0;

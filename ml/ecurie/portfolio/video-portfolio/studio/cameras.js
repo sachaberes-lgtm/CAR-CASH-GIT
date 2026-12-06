@@ -163,11 +163,16 @@ function calculer(plan,outils){
 }
 
 /* la camera entre deux images (sous-images du flou de mouvement) : interpolation cubique (Catmull-Rom) */
-function entre(R,f){const i=Math.floor(f),t=f-i,A=R.cam,n=A.length-1,g=j=>A[Math.max(0,Math.min(n,j))];
+function entre(R,f,k){const A=R.cam,n=A.length-1,g=j=>A[Math.max(0,Math.min(n,j))];
+  /* k = le plan de l'image de sortie : une sous-image qui deborderait sur le plan d'avant (l'image d'une coupe) garde la camera du plan k
+     (sinon l'image de la coupe melange les deux plans : une double exposition, essai-meute-v1 a 3,00 s) */
+  if(k!=null){let i0=Math.max(0,Math.min(n,Math.floor(f)));if(R.quel[i0].k!==k){let j=Math.max(0,Math.min(n,Math.ceil(f)));while(j<n&&R.quel[j].k!==k)j++;if(R.quel[j].k===k)return g(j);}}
+  const i=Math.floor(f),t=f-i;
   if(t===0||i>=n)return g(i);
   /* une coupe entre i et i+1 : pas d'interpolation a travers */
   if(R.quel[Math.min(n,i+1)].k!==R.quel[i].k)return g(i);
-  const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+  /* les voisins d'au-dela d'une coupe ne comptent pas : prolonges en droite dans le plan */
+  const kk=R.quel[i].k,p1=g(i),p2=g(i+1),p0=(i>0&&R.quel[i-1].k===kk)?g(i-1):p1.map((v,c)=>2*v-p2[c]),p3=(i+2<=n&&R.quel[i+2].k===kk)?g(i+2):p2.map((v,c)=>2*v-p1[c]);
   return p1.map((v,c)=>0.5*((2*p1[c])+(-p0[c]+p2[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t*t+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*t*t*t));}
 
 const API={V:V,courbeTemps:courbeTemps,lisse:lisse,repere:repere,CAMS:CAMS,calculer:calculer,entre:entre,ease:ease,ease5:ease5};

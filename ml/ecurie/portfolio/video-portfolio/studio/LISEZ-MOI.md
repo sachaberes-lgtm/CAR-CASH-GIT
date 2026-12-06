@@ -85,7 +85,7 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   "temps":  [ {"a": 0, "course": 4.0}, {"a": 2, "course": 6.0}, {"a": 4, "course": 6.5}, {"a": 5, "gel": true}, {"a": 6, "course": 7.5} ],
   "plans":  [ {"de": 0, "a": 2, "camera": "poursuite", "cible": "groupe"},
               {"de": 2, "a": 6, "camera": "orbite", "cible": "m2-g6000740", "rayon": 14, "angle": [0, 360]} ],
-  "trainee": {"duree": 0.6, "largeur": 0.2, "eclat": 2.2},
+  "trainee": {"duree": 0.6, "longueur": 18, "largeur": 0.2, "eclat": 2.2},
   "ombres": {"carte": 4096, "rayon": 80},
   "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
 }
@@ -97,6 +97,7 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   - `teinte.mode: "fantome"` : translucide (`opacite`).
   - `teinte.mode: "desagrege"` : vire au gris à partir de `debut` (s du film) et s'efface en `duree` s (marche aussi pendant un gel).
   - `teinte.apparait` (s du film) et `fondu` (0,2 s) : la voiture est invisible avant, puis apparaît en fondu, traînée comprise.
+  - `teinte.vers: {"couleur": "#…", "de": 2, "a": 3}` : la couleur glisse de `couleur` à celle-ci entre deux instants du film (la traînée garde la sienne).
   - `"visible": false` : la voiture ne se montre pas (elle peut servir de cible).
 - **`hote`** : la course qui fournit le monde. Elle doit vivre pendant tout le plan.
 - **`temps`** : le temps de la course (s) en fonction du temps du film (`a`, s). Entre deux points, une courbe douce qui ne recule jamais :
