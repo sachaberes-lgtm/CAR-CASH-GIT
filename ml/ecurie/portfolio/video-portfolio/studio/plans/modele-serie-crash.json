@@ -1,0 +1,8 @@
+{
+ "note": "Modele du mode serie (ch5, les cent crashs) : 2 s, 1,5 s avant la mort, poursuite serree.",
+ "ips": 60, "avant": 1.5, "duree": 2,
+ "sortie": {"largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 8, "obturateur": 0.5},
+ "plans": [{"de": 0, "a": 2, "camera": "poursuite", "cible": "voiture", "recul": [7, 5.5], "hauteur": [1.8, 1.4], "vise": 5, "fov": 60}],
+ "ombres": {"carte": 4096, "rayon": 60},
+ "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
+}
