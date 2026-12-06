@@ -1,6 +1,6 @@
 {
  "nom": "ch1-m1",
- "note": "Chapitre 1, plan M1 (images 548-713) : le drone plonge sur la meute de NIVEAUX (CASTING-meute-niveaux-PRET, régime max, graine 6001147, 7 cerveaux différents) au moment où elle décolle et s'ouvre en éventail : course 6,8 -> 9,567 s en temps réel. v3 (6/12 5 h 20) : la meute du studio (6000740) était empilée avant 8,6 s ; celle-ci est sans traversée à partir de 6,8 s (avant, même départ, même caisse). Hôte : temoin (le cœur du groupe avec fleche-tenue et champion-ryzen).",
+ "note": "Chapitre 1, plan M1 (images 548-713) : le drone plonge sur la meute de NIVEAUX (CASTING-meute-niveaux-PRET, régime max, graine 6001147, 7 cerveaux différents) au moment où elle décolle et s'ouvre en éventail : course 6,8 -> 9,567 s en temps réel. v3 (6/12 5 h 20) : la meute du studio (6000740) était empilée avant 8,6 s ; celle-ci est sans traversée à partir de 6,8 s (avant, même départ, même caisse). Hôte : temoin (le cœur du groupe avec fleche-tenue et champion-ryzen). v3b : champion-ryzen retiré du plan (il traverse fleche-tenue à 7,8 et 9,5 s, à 2,2 m) ; course 6,8 -> 8,6 s en léger ralenti (x0,65, poses interpolées) : après 8,7 s l'éventail s'ouvre à plus de 100 m et le drone ne cadre plus rien ; plongée moins basse (11 m). Caméra : visée sur temoin (le centre du groupe sautait d'une voiture à l'autre au décollage et la visée partait à 90°), drone 40 -> 20 m, champ 50 -> 70 : 2 à 5 voitures dans le cadre tout du long (cadre.js).",
  "duree": 3.433334,
  "ips": 60,
  "sortie": {
@@ -21,13 +21,6 @@
    "rejeu": "fleche-tenue-g6001147",
    "teinte": {
     "couleur": "#22e6ff",
-    "force": 0.35
-   }
-  },
-  {
-   "rejeu": "champion-ryzen-g6001147",
-   "teinte": {
-    "couleur": "#ffd23f",
     "force": 0.35
    }
   },
@@ -83,7 +76,7 @@
  "temps": [
   {
    "a": 0,
-   "course": 6.133333
+   "course": 6.366265
   },
   {
    "a": 0.666667,
@@ -91,7 +84,7 @@
   },
   {
    "a": 3.433334,
-   "course": 9.566667
+   "course": 8.6
   }
  ],
  "plans": [
@@ -99,30 +92,30 @@
    "de": 0,
    "a": 0.666667,
    "camera": "drone",
-   "cible": "groupe",
+   "cible": "temoin-g6001147",
    "hauteur": [
-    45,
+    40,
     30,
-    14,
-    4
+    24,
+    20
    ],
    "recul": [
     -2,
-    0,
-    6,
-    10
-   ],
-   "vise": [
-    3,
     6,
     14,
     22
    ],
+   "vise": [
+    2,
+    3,
+    5,
+    8
+   ],
    "fov": [
     50,
-    52,
-    55,
-    58
+    56,
+    64,
+    70
    ],
    "note": "elan (saute au montage)"
   },
@@ -130,30 +123,30 @@
    "de": 0.666667,
    "a": 3.433334,
    "camera": "drone",
-   "cible": "groupe",
+   "cible": "temoin-g6001147",
    "hauteur": [
-    45,
+    40,
     30,
-    14,
-    4
+    24,
+    20
    ],
    "recul": [
     -2,
-    0,
-    6,
-    10
-   ],
-   "vise": [
-    3,
     6,
     14,
     22
    ],
+   "vise": [
+    2,
+    3,
+    5,
+    8
+   ],
    "fov": [
     50,
-    52,
-    55,
-    58
+    56,
+    64,
+    70
    ]
   }
  ],
