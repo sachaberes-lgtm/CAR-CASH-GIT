@@ -34,14 +34,16 @@ try{
   /* LES KM/H AFFICHÉS PAR LE JEU = vA × SPD × 3,6 (code/moteur/enregistreur-jeu.js:70), SPD = 0,48 (code/gameplay/gravite-orbite.js:21) ;
      sons.json du studio donne vA × 3,6 (sans SPD) : on remet SPD. Contrôle : la plus haute valeur de A × 0,48 = 1 864 km/h, le casting
      relève vmax 1 875 sur toute la course (rejeu machine-g7000645, fin.vmax). */
-  const SPD=0.48,kmh=s2=>s2?Math.round(s2[3]*SPD):0;
+  /* garde : si le studio corrige sons.json à la source (son « aide » parle alors de SPD ou des km/h affichés), on ne remultiplie pas */
+  const dejaJeu=[soA,soB].every(x=>/SPD|affich/i.test(String(x.aide||'')));
+  const SPD=dejaJeu?1:0.48,kmh=s2=>s2?Math.round(s2[3]*SPD):0;
   /* la mort de A : la première image du film où la voiture est en mode 3 (explosion) ; le compteur s'éteint là */
   const mortA=soA.voitures[0].images.findIndex(x=>x[0]===3);
   const f0=D.img(DE),f1=D.img(A_),N=f1-f0;
   const enc=await EncodeurCommun.ouvrir({nom:NOM,images:N});
   const hab=document.createElement('canvas');hab.width=1920;hab.height=1080;const g=hab.getContext('2d');
   const premierFrein=window.__freinB.find(s=>s[1]===1);
-  const journal={de:DE,a:A_,images:N,vitesseA_entreeS:vA,mortA_imageFilmA:mortA,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
+  const journal={de:DE,a:A_,images:N,facteurKmh:SPD,vitesseA_entreeS:vA,mortA_imageFilmA:mortA,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
   /* la touche ↓, en blocs de la charte (pairs), en bas à droite : au-dessus du compteur (capitale 7 × 8 px sur la ligne 984) et de la ligne de comparaison (7 × 4 px), 24 px d'écart */
   const FLECHE=['..XX..','..XX..','..XX..','XXXXXX','.XXXX.','..XX..'];
   function touche(x,y,on,age){const p=10,cote=96;g.save();
