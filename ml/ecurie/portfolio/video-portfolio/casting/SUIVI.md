@@ -31,8 +31,9 @@ Plafond : 3 courses sans écran à la fois.
 | meute de niveaux (studio, ch3 B1, ch7) | **prête, max 7/7** : `scenes/meute-niveaux.json` — 6001147, 7 pilotes, décollage à 6,9 s, séparés 1,6 s en vol |
 | meute tout public (ch1, ch7) | **prête, max 16/16** : `scenes/meute-tout-public.json` — 6000740, le décollage de 6,4 s existe en max |
 | voiture seule et 12 fantômes (ch3, A1–A2) | **prête, max** : `scenes/seule-et-fantomes.json` — même réponse qu'en allégé |
-| l'évolution en un plan (ch4) | **prête, max 5/5** : `scenes/evolution-un-plan.json` — 6000481 (Crypto City) : g1 et g10 tombent, g51, g100, g215 finissent |
-| l'expert contre la meute (ch1, ch6) | faite en allégé (6000481 y était la ville sous l'orage ; en max c'est Crypto City) : refaite en max, en cours |
+| l'évolution en un plan (ch4) | **prête, max 5/5** : `scenes/evolution-un-plan.json` — 6000481 (Crypto City) : g1 et g10 tombent, g51, g100, g215 finissent ; accordée comme image (D1), PAS comme preuve |
+| évolution sur 12 graines, course entière (ch4) | lot `lot-evolution-entiere.json` (60 courses, tmax 600, max) en cours ; rendra `scenes/evolution-12-graines.json` et `$VIDEO_LABO/casting/evolution-12-graines.json` |
+| l'expert contre la meute (ch1, ch6) | **accordée, max 7/7** : `scenes/expert-contre-meute.json` — d1760aa670de sur 6000481, six dépassements ; à l'écran : « les bots partent avec de l'avance » |
 | la mine (ch5) | **max 2/2, exacts 2/2** : épreuve palier 30 sur 7000172 (`scenes/la-mine.json`, signal CASTING-mine-PRET) ; l'allégée 7000645 est gardée dans `la-mine-allege.json` ; la mine naturelle reste à chercher en max |
 | cent crashs (ch5) | liste lue dans les anciennes parties (allégé) : à refaire en max |
 | maps une par une, palier 1 → 30 (ch2) | ch2 les joue lui-même |
