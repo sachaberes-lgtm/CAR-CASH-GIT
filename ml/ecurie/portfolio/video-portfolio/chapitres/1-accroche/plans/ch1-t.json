@@ -79,11 +79,12 @@
  },
  "etalonnage": {
   "exposition": 1.0,
-  "contraste": 1.08,
-  "noir": 0.004,
-  "saturation": 1.08,
-  "vignette": 0.25,
-  "grain": 1.2
+  "contraste": 1.0,
+  "noir": 0.0,
+  "saturation": 1.0,
+  "vignette": 0.0,
+  "grain": 0.0,
+  "pourquoi": "neutre : l'etalonnage commun (reglages/etalonnage.js) est pose une seule fois par l'encodeur commun ; pas de grain (reglages, piege 3)"
  },
  "temps": [
   {
@@ -153,41 +154,41 @@
    "de": 1.383333,
    "a": 4.133333,
    "camera": "orbite",
-   "cible": "m6-g6000740",
-   "rayon": 20,
+   "cible": "groupe",
+   "rayon": 26,
    "hauteur": [
-    -2,
-    4
+    0,
+    5
    ],
    "angle": [
     0,
     360
    ],
    "lineaire": true,
-   "fov": 50
+   "fov": 52
   },
   {
    "de": 4.133333,
    "a": 5.516667,
-   "camera": "poursuite",
+   "camera": "fixe",
    "cible": "m6-g6000740",
-   "recul": 10,
-   "hauteur": 4,
-   "vise": 6,
-   "fov": 55
+   "pris": 0.16,
+   "decalage": [
+    6,
+    2,
+    30
+   ],
+   "fov": 50
   },
   {
    "de": 5.516667,
    "a": 6.9,
-   "camera": "fixe",
-   "cible": "m5-g6000740",
-   "pris": 0.763,
-   "decalage": [
-    4,
-    0.6,
-    25
-   ],
-   "fov": 36
+   "camera": "poursuite",
+   "cible": "groupe",
+   "recul": 16,
+   "hauteur": 5,
+   "vise": 30,
+   "fov": 60
   }
  ]
 }
