@@ -97,6 +97,7 @@ Un fichier JSON. Exemple complet : `plans/essai-meute-10s.json`.
   - `teinte.mode: "fantome"` : translucide (`opacite`).
   - `teinte.mode: "desagrege"` : vire au gris à partir de `debut` (s du film) et s'efface en `duree` s (marche aussi pendant un gel).
   - `teinte.apparait` (s du film) et `fondu` (0,2 s) : la voiture est invisible avant, puis apparaît en fondu, traînée comprise.
+  - `teinte.vers: {"couleur": "#…", "de": 2, "a": 3}` : la couleur glisse de `couleur` à celle-ci entre deux instants du film (la traînée garde la sienne).
   - `"visible": false` : la voiture ne se montre pas (elle peut servir de cible).
 - **`hote`** : la course qui fournit le monde. Elle doit vivre pendant tout le plan.
 - **`temps`** : le temps de la course (s) en fonction du temps du film (`a`, s). Entre deux points, une courbe douce qui ne recule jamais :

@@ -31,6 +31,9 @@ Session `studio`, branche `claude/video-studio-fadcd6` (partie de `video-portfol
 | 6/12 | **Faute du studio** : un `cat *.log > tout.log` dans le dossier lu par le motif a écrit 9,6 Go et rempli le disque (la session chef l'a effacé). Règle : jamais une sortie dans le dossier qu'un motif lit ; les journaux du studio vont dans `$VIDEO_LABO/studio/journaux/`. |
 | 6/12 | ffmpeg installé (session chef) : l'encodage passe par ffmpeg ; Sacha : aucun plan réel, la beauté d'abord. |
 | 6/12 | Sonde : le jeu dessine bien en 3840 × 2160 dans le navigateur sans fenêtre. Meute d'essai : 8 bots à main humaine, graine 6000740 (repérée par le casting), régime max. |
+| 6/12, 3 h 20 | **Debug-4** (4 voitures, 60 images) : exact (0 m sur 1200, 1200, 641, 211 décisions), 0,65 s par image à 5 sous-images 4K (0,13 s par sous-image), charge ~100 à 108. Défaut : les 34 premières images vides. |
+| 6/12, 3 h 30 | **Cause** (relevée par `camera.json`, `--camera-seule`) : la route du départ descend à 37° ; la poursuite posait sa hauteur à la verticale et son recul à l'horizontale : à 16 m derrière, elle était 6 m SOUS la route. Les caméras se placent maintenant dans le repère du mouvement (avant 3D, haut perpendiculaire) ; `plat: true` pour l'ancien. Le centre du groupe : médiane puis moyenne pondérée (m4 et m7 partent à 90-150 m du peloton au décollage). |
+| 6/12, 3 h 45 | Ajouts : positions à l'écran (`images.json`), temps image par image, apparition datée, fouet. Réponses : `$VIDEO_LABO/demandes/studio-pour-tous.md`. STUDIO-PRET posé (partiel). |
 
 ## Ce qui reste
 
