@@ -89,6 +89,12 @@ async function chargerJeu(nom,o){
   {const m9=R.main&&R.main.decision>0?[0,R.main.decision]:/main de robot\s*(\d)\s*,\s*(\d)/i.exec((R.pourquoi||[]).join(' '));G.dec=m9?+m9[1]:0;if(G.dec)journal(nom+' : main de robot, une decision toutes les '+G.dec+' images (comme son enregistrement)');}
   G.JR=w.__JR;G.T=M.D?(function(s){const A=[];let d=0;for(const m of String(s).matchAll(/(\d+)([GDHBNCgdhbnc])/g)){d+=+m[1];A.push([d,m[2].toUpperCase(),m[2]===m[2].toUpperCase()?1:0]);}return A;})(R.touches):[];
   G.NMAX=Math.round((R.tmax||180)*60);G.ecr=ECR?parImage:null;
+  /* LA RELANCE (6/12, session chef : la chauffe a t = 0) : la meme course depuis la meme sauvegarde vierge, dans la meme page (le rendu reste
+     chaud). Le recalage du hasard reprend a l'image 0 (l'etat de chaque image est pose par pas()) ; la serie et les ecarts repartent de zero :
+     le controle porte sur la seconde lecture. */
+  G.relancer=()=>{J.lancer(R.graine,Object.assign(R.carte?{carte:R.carte,meteo:R.meteo}:{},SAUV?{sauvegarde:SAUV}:{}));
+    if(ECR&&ECR.carteTenue)J.ev('(function(){const c=(LVL&&LVL.cur)||{};return dbgBancCarte('+JSON.stringify(ECR.carteTenue)+',c.meteo||null);})()');
+    J.ev('__JR.debut()');G.fr=0;G.k=0;G.fini=false;G.RC=null;G.serie=[];delete G.finA;G.ecartsHasard={images:0,premieres:[]};};
   return G;
 }
 /* LES TEXTURES DU JEU : elles arrivent du reseau apres le chargement (profil neuf, machine chargee : plusieurs secondes) ; tant qu'il en manque,
@@ -663,7 +669,15 @@ async function passe2(plan,RECS,CAM){
      le plan sont donc jouees en dessinant (camera du jeu), sans rien garder. Un plan qui commence avant 1,5 s de course en garde une partie vide. */
   const CHAUFFE=plan.chauffe!=null?plan.chauffe:90,fChauffe=Math.max(0,fDebut-1-CHAUFFE);
   while(G.fr-1<fChauffe){avance(Math.min(fChauffe,G.fr+600));if(performance.now()-tt>200){dit('tournage','le monde avance : '+(G.fr/60).toFixed(1)+' s / '+(fDebut/60).toFixed(1)+' s');await tic();tt=performance.now();}}
-  if(fDebut-1-CHAUFFE<0&&CHAUFFE>0)journal('attention : le plan commence a '+(fDebut/60).toFixed(2)+' s de course, la chauffe du rendu n\'a que '+Math.max(0,fDebut-1)+' images (il en faut ~35)');
+  /* LA REPETITION DU DEPART (6/12, session chef : « joue le depart une premiere fois sans filmer, puis relance la course ») : un plan qui commence
+     avant la chauffe joue d'abord CHAUFFE images de la course en dessinant, puis la course est relancee (G.relancer) et filmee depuis 0.
+     plan.repetition = false : l'ancien comportement (images vides au debut). */
+  const REP=plan.repetition!==false&&CHAUFFE>0&&fDebut-1-CHAUFFE<0;
+  if(REP){while(G.fr<CHAUFFE){avance(G.fr);G.dessin=true;try{if(POST&&composer())composer().render();else rd.render(J.ev('scene'),camera);}finally{G.dessin=false;}
+      if(performance.now()-tt>200){dit('tournage','repetition du depart : '+(G.fr/60).toFixed(2)+' s');await tic();tt=performance.now();}}
+    G.relancer();for(const k in routeLive)delete routeLive[k];ptsH=null;
+    journal('repetition du depart : '+CHAUFFE+' images jouees en dessinant, puis la course relancee depuis la sauvegarde vierge (le controle porte sur la seconde lecture)');}
+  else if(fDebut-1-CHAUFFE<0&&CHAUFFE>0)journal('attention : le plan commence a '+(fDebut/60).toFixed(2)+' s de course, la chauffe du rendu n\'a que '+Math.max(0,fDebut-1)+' images (il en faut ~35)');
   while(G.fr-1<fDebut-1){avance(G.fr);G.dessin=true;try{if(POST&&composer())composer().render();else rd.render(J.ev('scene'),camera);}finally{G.dessin=false;}if(performance.now()-tt>200){dit('tournage','chauffe du rendu : '+(G.fr/60).toFixed(2)+' s / '+(fDebut/60).toFixed(2)+' s');await tic();tt=performance.now();}}
   const FAN=fabriqueFantomes(G,RECS,plan);
   const PLG=plan.poseLongue&&(plan.poseLongue.trajectoires||[]).length?await poseLongueNeuve(T,J.ev('scene'),plan.poseLongue,G,RECS):null;
