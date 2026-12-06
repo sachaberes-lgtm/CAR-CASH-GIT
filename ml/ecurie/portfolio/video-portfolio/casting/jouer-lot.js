@@ -25,7 +25,7 @@ if(process.env.CASTING_TRAVAILLEUR){
   if(ROBOT){const q=ROBOT.split(',').map(Number);H.decision=q[0];H.appui=q[1];H.repos=q[1];}
   const L=require(path.join(RACINE,'ml','labo','labo'));
   const {ouvrir,charger,course,rejouer}=require(path.join(RACINE,'ml','bot','piloter'));
-  const regime=process.env.CASTING_REGIME||'allege';
+  const regime=process.env.CASTING_REGIME||'max';
   const J=L.ensilence(()=>ouvrir({regime:regime}));
   process.on('message',t=>{
     const t0=Date.now();let res;
@@ -66,7 +66,7 @@ if(process.env.CASTING_TRAVAILLEUR){
   const total=file.length;let finis=0,exactes=0;const t0=Date.now();
   console.log(new Date().toTimeString().slice(0,5)+' lot '+(LOT.nom||'')+' : '+total+' courses a jouer ('+(LOT.courses.length-total)+' deja faites), '+K+' travailleurs, '+(ROBOT?'main de robot '+ROBOT:'main humaine'));
   if(!total)process.exit(0);
-  const env=Object.assign({},process.env,{CASTING_TRAVAILLEUR:'1',LABO_DIR:LABO,CASTING_REGIME:LOT.regime||'allege'},ROBOT?{CASTING_ROBOT:ROBOT}:{});
+  const env=Object.assign({},process.env,{CASTING_TRAVAILLEUR:'1',LABO_DIR:LABO,CASTING_REGIME:LOT.regime||'max'},ROBOT?{CASTING_ROBOT:ROBOT}:{});
   /* un processus neuf par tache ; une course finie ajoute son controle en tete de file */
   let actifs=0;
   const lancer=t=>{actifs++;const w=fork(__filename,[],{env:env,cwd:RACINE});let rendu=false;
