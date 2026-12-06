@@ -151,7 +151,7 @@ async function ouvrirPage(P, S, srv) {
   } catch (e) { if (C) C.fermer(); NV.fermer(N); throw e; }
 }
 async function rendrePage(cle, morceaux) {
-  const P = M.pages[cle], S = sourcePage(P), srv = await serveur(S.racine), qui = 'charte-son-film-de-travail-' + cle + ' (prio 3)';
+  const P = M.pages[cle], S = sourcePage(P), srv = await serveur(S.racine), qui = 'film-travail-' + process.pid + ' charte-son ' + cle + ' prio 3';
   let page = null; const lacher = () => { if (page) { page.fermer(); page = null; } rendrePlace(); };
   try {
     for (const { m, k } of morceaux) {
