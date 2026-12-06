@@ -891,7 +891,7 @@
  "plans": [
   {
    "de": 0,
-   "a": 2.2833,
+   "a": 2.275,
    "camera": "poursuite",
    "cible": "main-g6000481",
    "recul": [
@@ -909,8 +909,8 @@
    ]
   },
   {
-   "de": 2.2833,
-   "a": 6.3667,
+   "de": 2.275,
+   "a": 6.3584,
    "camera": "travelling",
    "cible": "main-g6000481",
    "cote": [
@@ -929,8 +929,8 @@
    "fov": 46
   },
   {
-   "de": 6.3667,
-   "a": 8.4,
+   "de": 6.3584,
+   "a": 8.3917,
    "camera": "drone",
    "cible": "main-g6000481",
    "hauteur": [
@@ -949,7 +949,7 @@
    "fov": 58
   },
   {
-   "de": 8.4,
+   "de": 8.3917,
    "a": 11.35,
    "camera": "fixe",
    "cible": "main-g6000481",

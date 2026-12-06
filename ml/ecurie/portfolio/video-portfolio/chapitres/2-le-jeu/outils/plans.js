@@ -27,7 +27,10 @@ function avancer(plan){
   const T=plan.temps,n=T.length,pente=(p,q)=>q.gel?0:(q.course-p.course)/Math.max(1e-9,q.a-p.a);
   const v0=pente(T[0],T[1]),v1=pente(T[n-2],T[n-1]),D=plan.duree;
   plan.temps=[{a:0,course:+(T[0].course-EAV*v0).toFixed(4)}].concat(T.map(q=>Object.assign({},q,{a:+(q.a+EAV).toFixed(4)})),[{a:+(D+EAV+EAP).toFixed(4),course:+(T[n-1].course+EAP*v1).toFixed(4)}]);
-  plan.plans=plan.plans.map((q,k)=>Object.assign({},q,{de:k===0?0:+(q.de+EAV).toFixed(4),a:k===plan.plans.length-1?+(D+EAV+EAP).toFixed(4):+(q.a+EAV).toFixed(4)}));
+  /* (6/12, 12 h 30, chef : outils du studio de 10 h) les coupes entre deux plans de camera tombent AU MILIEU de deux images, (n - 0,5)/60 :
+     posees pile sur l'instant d'une image, l'image de la coupe allait au plan d'AVANT (CAMERAS.coupesPile). L'image n reste la 1re du plan suivant. */
+  const DEMI=0.5/IPS,der=plan.plans.length-1;
+  plan.plans=plan.plans.map((q,k)=>Object.assign({},q,{de:k===0?0:+(q.de+EAV-DEMI).toFixed(4),a:k===der?+(D+EAV+EAP).toFixed(4):+(q.a+EAV-DEMI).toFixed(4)}));
   if(plan.secousses)plan.secousses=plan.secousses.map(q=>Object.assign({},q,{a:+(q.a+EAV).toFixed(4)}));
   plan.duree=+(D+EAV+EAP).toFixed(4);plan.rogner=ELAN_AV;plan.rognerFin=ELAN_AP;return plan;}
 const ecrire=(nom,plan)=>{plan=avancer(plan);const f=path.join(SORTIE,nom+'.json');fs.writeFileSync(f,JSON.stringify(Object.assign({nom:'ch2-'+nom},COMMUN,plan,choix.reglages||{}),null,1));return f;};
