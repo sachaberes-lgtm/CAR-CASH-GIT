@@ -34,7 +34,10 @@ CLAUDE FABLE » (T(32) → T(39) : 5,1 s).
 
 ## Ce que le studio et le casting doivent fournir (demandes posées)
 
-- **A1-A2** : une voiture seule pleine + 12 fantômes translucides apparaissant aux images dites, sur la route 0 d'une même graine.
+- **A1-A2** (v2, 6/12 6 h 15) : **3 vrais fantômes**, pas 12 : sur aucune course en régime max, 6 bots ne restent entre 5 et 30 m d'une voiture
+  sans se recouvrir (casting, `CASTING-ch3-FANTOMES-NON` : rester à moins de 30 m pendant 4 s, c'est moins de 22 km/h d'écart ; les cerveaux
+  assez proches roulent à moins de 2 m). Graine 6000740, voiture seule g215-90c6218e, fantômes g215-3b2d7c51, -7c9d26e8, -fa755091 (5-24 m
+  d'elle, 8,9 m au moins entre eux), course 12,4 → 18,0 s à ×0,55. Les fantômes apparaissent aux images 176, 220, 263. Plan `plans/ch3-a1a2-v2.json`.
 - **B1** : la meute de niveaux accordée (casting, graine 6001147, régime max). **ch1 prend son décollage** (course 6,8 → 8,6 s) : correction
   de la session chef (6/12, 5 h 35). Demande au casting d'un autre saut de groupe (`demandes/ch3-pour-casting-saut-b1.md`) ; d'ici là, **le repli
   accordé** : la même meute APRÈS 8,6 s, l'éventail (214 → 400 m mesurés) qui retombe et se pose de 9,4 à 11,4 s, vu de très haut (drone
