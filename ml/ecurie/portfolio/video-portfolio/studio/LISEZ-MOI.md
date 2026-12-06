@@ -194,9 +194,10 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
     bascule, roulis : tout le cadre file ; le décor qui défile dans un travelling n'en est pas). Bilan `_plan.cadre.bouge` : un sujet au-delà
     de `bougeMax` (15) px, le cadre au-delà de `bougeCadreMax` (30) px. Échec si `exige` contient `"flou"` (sujet, plus de `max` images),
     avertissement sinon.
-  - **coupes posées pile sur une image** (`CAMERAS.coupesPile`, `_plan.coupesPile`, annoncées par `tourner.js`) : une coupe à moins de 1/1 000 s
-    de l'instant d'une image. « SECOUSSE » = l'image de la coupe va au plan d'AVANT. Poser les coupes au milieu de deux images, (n − 0,5)/60.
-    `$VIDEO_LABO/studio/outils/coupes-pile.cjs <plans>` les cherche dans des plans sans les tourner.
+  - **coupes posées pile sur une image** (`CAMERAS.coupesPile`, `_plan.coupesPile`, annoncées dans `serveur.log` du film) : une coupe à moins de
+    1/1 000 s de l'instant d'une image. « SECOUSSE » = l'image de la coupe va au plan d'AVANT. Poser les coupes au milieu de deux images,
+    (n − 0,5)/60. `node outils/coupes-pile.cjs <plans>` les cherche dans des plans sans les tourner. Preuve : `films/coupe-pile-ch1-m1`
+    (ch1-m1 avec l'ancienne coupe à 0,666667 s : image 40 → plan 0, attendu 1, comme dans `images.json`).
   - **hors navigateur** : `$VIDEO_LABO/studio/outils/precadre.cjs <plan> <camera.json déjà tournés>` estime, par plan de caméra, largeur, bord
     (et sa plus longue suite), croix, sens de la course à l'écran, bougé, vitesse de la caméra, et le changement d'axe à chaque coupe. Les
     poses viennent de films déjà tournés de la même course ; ni décor ni occultation.
