@@ -192,7 +192,7 @@ function passageC(f){
     const wob=(1-q)*Math.sin(u*14+g)*220, x=lin(W*.42,W*.62,u)+wob, y=lin(900,640,u);
     let rot=0;if(g===215&&u>.45&&u<.85)rot=doux(pas(.45,.85,u))*Math.PI*2;
     X.save();X.translate(x,y);X.rotate(rot);voiture(0,0,lin(1.6,1,u),couleurGen(g),{nitro:lin(.2,1,q),ailes:u>.4?1:0});X.restore();
-    maquette('C · LE JEU : LE MEME PASSAGE DE LA ROUTE 0, MEME CAMERA, GENERATION '+g);}
+    maquette('C · LE JEU : LA COURSE MEDIANE DE LA GENERATION '+g+', JUSQU A SA 1RE MORT');}
   /* (verdict film de travail v1) plus de compteur en haut a droite pendant C : la legende « GÉN. N · UNE COURSE » est le seul compte */
   /* aucun classement de vitesse (verdict chef 5 h 20), aucune conclusion tiree d'une seule course (verdict v2b) */
   const c=D.cinq.find(x=>x.gen===g);
