@@ -1,7 +1,7 @@
 /* ===== CHAPITRE 6, L'EXPERT : L'ANIMATIQUE (6/12/2026, session ch6 : « une animatique a montrer a Sacha ») =====
    dessiner(ctx, f) dessine l'image f du chapitre (0 a 2 999) en 1920 x 1080, sans etat : chaque image se calcule seule (rendu dans n'importe quel
    ordre). Les graphismes (titre, mains, touches, barres, compteurs, echelle) sont ceux du chapitre, a la palette provisoire ; les plans du jeu
-   (grotte, route, voitures) sont des PLANS DE REMPLACEMENT en attendant les films du studio. Les touches sont les VRAIES (touches-11300301.js).
+   (grotte, route, voitures) sont des PLANS DE REMPLACEMENT en attendant les films du studio. Les touches et la mort de la main humaine sont les VRAIES (touches-<graine>.js). Version 2 (6/12) : le jeu d'abord (Sacha).
    evenementsSon() rend les sons de l'animatique (tic-tac des decisions, chocs, note) pour la piste temoin. */
 'use strict';
 (function(){
@@ -108,162 +108,94 @@ function clavier(c,x,y,u,masque,col,alpha){
   return {l:3*u+2*g,h:2*(u+g)+u*.62,centre:{G:[x+u/2,y+u+g+u/2],D:[x+2*(u+g)+u/2,y+u+g+u/2],B:[x+u+g+u/2,y+u+g+u/2],N:[x+1.5*u+g,y+2*(u+g)+u*.31],H:[x+u+g+u/2,y+u/2]}};
 }
 
-/* ---------- les mains en pixel ---------- */
-/* le gant, doigt tendu vers le bas : v = la manchette, o = le gant, k = le pli des doigts replies, p = le pouce */
-const MAIN=[
-"..###########..",
-"..#vvvvvvvvv#..",
-"..#vvvvvvvvv#..",
-"..###########..",
-"..#ooooooooo#..",
-".#ooooooooooo#.",
-"#pp#ooooooooo#.",
-"#ppp#okookooko#",
-"#ppp#okookooko#",
-".#pp#ooooooooo#",
-"..##ooooooooo#.",
-"...#ooo######..",
-"...#ooo#.......",
-"...#ooo#.......",
-"...#ooo#.......",
-"...#ooo#.......",
-"...#ooo#.......",
-"....###........"];
-function main(c,x,y,px,robot,appui){
-  /* (x, y) = le bout du doigt */
-  const W0=MAIN[0].length,H0=MAIN.length,ox=x-5*px,oy=y-H0*px+appui*px*1.4;
-  const P=robot?{'#':C.or,v:'#8a6a1c',o:'#3a3150',k:'#1c1830',p:'#4a4060'}:{'#':C.cyan,v:'#2f6f86',o:'#e8f8ff',k:'#9cc8d8',p:'#d2eef8'};
-  c.save();
-  for(let r=0;r<H0;r++)for(let q=0;q<W0;q++){const ch=MAIN[r][q];if(ch==='.')continue;
-    let col=P[ch];
-    if(robot&&ch==='o'&&r>=12&&r%2===1)col='#6a5420';            /* les phalanges du robot */
-    if(robot&&ch==='o'&&(r===5||r===9)&&(q===4||q===11))col=C.or;  /* les rivets */
-    c.fillStyle=col;c.fillRect(ox+q*px,oy+r*px,px,px);}
-  /* l'eclat au bout du doigt quand il frappe */
-  if(appui>.05){c.globalAlpha=appui;c.shadowColor=robot?C.or:C.cyan;c.shadowBlur=40;c.fillStyle=C.blanc;c.fillRect(ox+3*px,oy+(H0-1)*px,4*px,px);}
-  c.restore();
-}
-
-/* ---------- le temps des deux courses dans la partie 1 : ralenti x 0,1, rampe, temps reel, arret ---------- */
-const VIT=[],GT=[];
-(function(){let g=0;for(let f=0;f<=D.reel[1];f++){let v=0;
-  if(f>=D.partage[0]&&f<D.rampe[0])v=.1;else if(f>=D.rampe[0]&&f<D.rampe[1])v=.1+.9*eInOut(t01(f,D.rampe[0],D.rampe[1]));else if(f>=D.rampe[1]&&f<D.arretMains)v=1;
-  VIT[f]=v;GT[f]=g;g+=v;}})();
-const gDe=f=>GT[cl(Math.floor(f),0,GT.length-1)];
+/* ---------- les deux vraies courses (touches-<graine>.js) : le temps de jeu montre a l'image f ---------- */
 const course=n=>T.courses[n];
 function masqueA(n,g){const s=course(n).touches;return parseInt(s[cl(Math.floor(g),0,s.length-1)],16)||0;}
 function derniereDecision(n,g){const d=course(n).decisions;let lo=0,hi=d.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(d[m]<=g){r=m;lo=m+1;}else hi=m-1;}return r;}
+const DIST={};for(const n of ['humaine','robot']){const v=course(n).vitesse,d=[0];for(let i=1;i<v.length;i++)d[i]=d[i-1]+v[i]/60;DIST[n]=d;}
+const distA=(n,g)=>DIST[n][cl(Math.floor(g),0,DIST[n].length-1)];
+/* partie 1 : temps reel pendant le titre, ralenti x 0,25, rampe, temps reel ; le temps de jeu 0 = l'entree dans la grotte, a l'image du titre */
+const VIT=[],GT=[];
+(function(){let g=0;for(let f=0;f<D.tempsFort;f++){let v=0;
+  if(f>=D.titre[0]&&f<D.ralenti[0])v=1;else if(f>=D.ralenti[0]&&f<D.rampe[0])v=D.vRalenti;else if(f>=D.rampe[0]&&f<D.rampe[1])v=D.vRalenti+(1-D.vRalenti)*eInOut(t01(f,D.rampe[0],D.rampe[1]));else if(f>=D.rampe[1])v=1;
+  VIT[f]=v;GT[f]=g;g+=v;}})();
+const gDe=f=>GT[cl(Math.floor(f),0,GT.length-1)];
+/* l'image ou la main humaine meurt (sa vraie mort) */
+const F_MORT=(function(){const m=course('humaine').mortImage;for(let f=0;f<GT.length;f++)if(GT[f]>=m)return f;return GT.length;})();
+const secondes=(n,g)=>Math.max(0,(g-course(n).horloge)/60);
+const enS=s=>s.toFixed(1).replace('.',',')+' s';
 
-/* un panneau de la partie 1 : la grotte de sa course, le titre, la main, le clavier, la bande des decisions */
-function panneau(c,f,x,w,nom,robot,entree){
-  const col=robot?C.or:C.cyan,n=robot?'robot':'humaine',g=gDe(f),v=VIT[cl(f,0,VIT.length-1)]||0;
-  grotte(c,x,0,w,H,course(n).image0/3+g*.9*(robot?1.06:1),{voile:.55,fx:.5,fy:.4,lum:.8});
+/* une moitie : la grotte de sa course, sa voiture, ses touches dessus, son titre, son chrono */
+function moitie(c,f,x,w,robot,entree,gris){
+  const n=robot?'robot':'humaine',col=robot?C.or:C.cyan;
+  const mort=!robot&&f>=F_MORT;const g=mort?course(n).mortImage+D.apresMort.fige:gDe(f);
+  c.save();c.beginPath();c.rect(x,0,w,H);c.clip();
+  const cx=x+w/2;
+  grotte(c,cx-480,0,960,H,distA(n,g)/90,{voile:.15,fy:.42});
+  /* la voiture : elle glisse a gauche ou a droite selon les touches tenues sur la derniere demi-seconde */
+  let dx=0;for(let j=0;j<30;j++){const m=masqueA(n,g-j);dx+=((m&BITS.G)?-1:0)+((m&BITS.D)?1:0);}
+  const vx=cx+dx*5,vy=860;
+  if(mort){ /* le choc */
+    const t=f-F_MORT;for(let i=0;i<70;i++){const a=hash(i)*Math.PI*2,r=Math.min(t,D.apresMort.fige)*40+hash(i+3)*60;c.fillStyle=[C.or,C.rose,C.cyan][i%3];c.fillRect(vx+Math.cos(a)*r,vy-60+Math.sin(a)*r*.6,5,5);}
+    voiture(c,vx,vy,1.3,col,{rot:.35});
+  }else{voiture(c,vx,vy,1.3,col,{nitro:(masqueA(n,g)&BITS.N)?.7+.2*Math.sin(f):0});}
   c.save();c.globalAlpha=entree;
-  const xm=x+M;
-  texte(c,robot?'MAIN DE ROBOT':'MAIN HUMAINE',xm,M+48,40,col);
-  /* l'etiquette de vitesse du temps, sous le titre */
-  const tag=v>=.995?'TEMPS REEL':'RALENTI × '+(v<.105?'0,1':v.toFixed(2).replace('.',','));
-  texte(c,tag,xm,M+96,20,rgba(C.blanc,.75),{glow:false});
-  /* le compteur de decisions */
-  const i=derniereDecision(n,g);
-  texte(c,'DÉCISIONS',xm,M+144,20,rgba(col,.8),{glow:false});texte(c,String(Math.max(0,i+1)).padStart(4,'0'),xm+largeur(c,'DÉCISIONS ',20),M+144,20,col);
-  /* le clavier, centre en bas du panneau */
-  const u=104;
-  const lk=3*u+2*u*.14,kx=x+(w-lk)/2,ky=600;
-  const masque=masqueA(n,g),Kz=clavier(c,kx,ky,u,masque,col,1);
-  /* la main : elle va vers la touche changee en dernier, et frappe a chaque decision */
-  const dt=i>=0?(g-course(n).decisions[i]):99;const ecran=v>0?dt/v:99;const appui=i>=0?Math.max(0,1-ecran/7):0;
-  let cible='B';const ordre=['N','G','D','B'];for(const k of ordre)if(masque&BITS[k]){cible=k;break;}
-  /* position lissee : moyenne des touches tenues sur les 12 dernieres images d'ecran (sans etat : on la recalcule) */
-  let sx=0,sy=0,nn=0;for(let j=0;j<12;j++){const gg=gDe(f-j),m=masqueA(n,gg);let ci='B';for(const k of ordre)if(m&BITS[k]){ci=k;break;}const p=Kz.centre[ci];sx+=p[0]*(12-j);sy+=p[1]*(12-j);nn+=12-j;}
-  main(c,sx/nn,sy/nn-u*.42,9,robot,appui);
-  /* la bande des decisions : une seconde de jeu, un trait par decision ; la ligne « maintenant » a droite */
-  const bx=x+(w-720)/2,by=980,bw=720;
-  c.fillStyle=rgba(col,.12);c.fillRect(bx,by-30,bw,36);
-  const d=course(n).decisions;
-  for(let j=Math.max(0,i-30);j<=i;j++){const age=g-d[j];if(age>60||age<0)continue;const xx=bx+bw*(1-age/60);
-    const vif=v>0?Math.max(0,1-(age/v)/10):0;c.save();c.shadowColor=col;c.shadowBlur=vif*20;c.fillStyle=vif>0?C.blanc:col;c.globalAlpha=.45+.55*Math.max(vif,1-age/60);c.fillRect(Math.round(xx)-3,by-30,6,36);c.restore();}
-  c.fillStyle=col;c.fillRect(bx+bw-2,by-40,4,56);
-  texte(c,'1 SECONDE',bx,by+40,16,rgba(col,.7),{glow:false});texte(c,'MAINTENANT',bx+bw,by+40,16,rgba(col,.7),{glow:false,align:'right'});
+  const u=44;clavier(c,vx-(3*u+2*u*.14)/2,vy-150-2.62*u,u,mort?0:masqueA(n,g),col,1);
+  c.restore();
+  if(gris>0){c.save();c.globalCompositeOperation='saturation';c.fillStyle='rgba(0,0,0,'+gris+')';c.fillRect(x,0,w,H);c.restore();c.fillStyle=rgba(C.fond,.45*gris);c.fillRect(x,0,w,H);}
+  if(mort&&f-F_MORT<6){c.fillStyle=rgba(C.blanc,1-(f-F_MORT)/6);c.fillRect(x,0,w,H);}
+  /* titre et chrono, sur la grille de la moitie */
+  c.save();c.globalAlpha=entree;const xm=x+M*.75;
+  texte(c,robot?'MAIN DE ROBOT':'MAIN HUMAINE',xm,M+24,32,col,{coeur:C.blanc});
+  texte(c,(robot?'20':'10')+' DÉCISIONS / s',xm,M+72,20,rgba(C.blanc,.8),{glow:false});
+  const v=VIT[cl(f,0,VIT.length-1)];if(!mort&&v<.995&&f>=D.ralenti[0])texte(c,'RALENTI × '+v.toFixed(2).replace('.',','),x+w-M*.75,M+24,20,rgba(C.blanc,.7),{glow:false,align:'right'});
+  const s=secondes(n,g);
+  texte(c,enS(s),xm,H-M*.75,48,mort?C.rouge:col,{coeur:mort?C.rouge:C.blanc});
+  texte(c,'DANS LA GROTTE · PALIER 30',xm,H-M*.75-72,16,rgba(C.blanc,.6),{glow:false});
+  c.restore();
   c.restore();
 }
 
-/* ---------- les parties ---------- */
+/* ---------- partie 1 ---------- */
 function partie1(c,f){
   c.fillStyle=C.fond;c.fillRect(0,0,W,H);
-  if(f<D.transition[1]){ /* la derniere image du chapitre 5 (remplacement : le tampon BOT) qui se defait en gros pixels */
-    const p=t01(f,0,D.transition[1]);c.fillStyle='#17122a';c.fillRect(0,0,W,H);
-    c.save();c.translate(W/2,H/2);c.rotate(-.12);c.strokeStyle=C.rouge;c.lineWidth=16;c.strokeRect(-300,-130,600,260);c.restore();
-    texte(c,'BOT',W/2,H/2+48,128,C.rouge,{align:'center'});
-    texte(c,'(DERNIÈRE IMAGE DU CHAPITRE 5)',W/2,H-M,16,rgba(C.blanc,.4),{align:'center',glow:false});
-    const b=Math.round(8+56*p);for(let yy=0;yy<H;yy+=b)for(let xx=0;xx<W;xx+=b)if(hash(xx*.37+yy*1.91+b)<eIn(p)*1.15){c.fillStyle=C.fond;c.fillRect(xx,yy,b,b);}
+  if(f<D.transition[1]){ /* la derniere image du chapitre 5 (remplacement : le tampon BOT) qui se defait en gros pixels sur la grotte */
+    moitie(c,D.titre[0],0,W,true,0,0);
+    const p=t01(f,0,D.transition[1]),b=Math.round(8+56*p);
+    for(let yy=0;yy<H;yy+=b)for(let xx=0;xx<W;xx+=b)if(hash(xx*.37+yy*1.91+b)>=eIn(p)*1.15){c.fillStyle='#17122a';c.fillRect(xx,yy,b,b);}
+    if(p<.5){c.save();c.translate(W/2,H/2);c.rotate(-.12);c.strokeStyle=C.rouge;c.lineWidth=16;c.globalAlpha=1-p*2;c.strokeRect(-300,-130,600,260);c.restore();texte(c,'BOT',W/2,H/2+48,128,C.rouge,{align:'center',alpha:1-p*2});}
     return;}
-  if(f<D.titre[1]){ /* le titre pixel du chapitre */
+  if(f<D.partage[0]){ /* le titre pixel sur la grotte, plein ecran sur la course de droite */
+    moitie(c,f,0,W,true,0,0);c.fillStyle=rgba(C.fond,.4);c.fillRect(0,0,W,H);
     const p=f-D.titre[0],sortie=t01(f,D.titre[1]-12,D.titre[1]);
-    c.save();
-    const s='L\'EXPERT',px=96,larg=largeur(c,'6 · '+s,px),x0=(W-larg)/2,y0=H/2+px/2;
-    const n=cl(p/2.2,0,s.length+4);
-    if(sortie>0){c.translate(0,0);c.globalAlpha=1-sortie;}
-    texte(c,'6',x0,y0,px,C.or,{n:n>=1?1:0,flou:60});
-    texte(c,'·',x0+largeur(c,'6 ',px),y0,px,C.violet,{n:n>=2?1:0});
+    c.save();if(sortie>0)c.globalAlpha=1-sortie;
+    const s='L\'EXPERT',px=96,larg=largeur(c,'6 · '+s,px),x0=(W-larg)/2,y0=H/2+px/2-60;const n=cl(p/2.2,0,s.length+4);
+    texte(c,'6',x0,y0,px,C.or,{n:n>=1?1:0,flou:60});texte(c,'·',x0+largeur(c,'6 ',px),y0,px,C.violet,{n:n>=2?1:0});
     texte(c,s,x0+largeur(c,'6 · ',px),y0,px,C.rose,{n:n-2,flou:60,coeur:C.blanc});
-    /* trait de lumiere sous le titre */
     const tl=eOut(t01(p,6,30));c.fillStyle=C.rose;c.shadowColor=C.rose;c.shadowBlur=30;c.fillRect(W/2-larg/2*tl,y0+40,larg*tl,6);
-    /* sortie en tranches : chaque bande glisse */
-    if(sortie>0){for(let b=0;b<12;b++){const dx=(hash(b+7)-.5)*400*sortie;c.drawImage(c.canvas,0,b*90,W,90,dx,b*90,W,90);}}
     c.restore();return;}
-  /* l'ecran partage */
-  const pe=eOut(t01(f,D.partage[0],D.partage[0]+24));
-  const fin=f>=D.reel[1]-20?eIn(t01(f,D.reel[1]-20,D.reel[1])):0;
-  const w=W/2;
-  c.save();c.beginPath();c.rect(w-w*pe,0,w*pe,H);c.clip();panneau(c,f,0,w,'',false,pe*(1-fin));c.restore();
-  c.save();c.beginPath();c.rect(w,0,w*pe,H);c.clip();panneau(c,f,w,w,'',true,pe*(1-fin));c.restore();
-  /* le trait de lumiere au milieu */
-  c.save();c.shadowColor=C.blanc;c.shadowBlur=30;c.fillStyle=C.blanc;c.globalAlpha=pe*(1-fin);c.fillRect(w-2,0,4,H*pe);c.restore();
-  /* les chiffres : 10 / s et 20 / s */
-  if(f>=D.reel[0]){const a=eOut(t01(f,D.reel[0],D.reel[0]+16))*(1-fin);
-    texte(c,'10 / s',w/2,520,96,C.cyan,{align:'center',alpha:a,coeur:C.blanc});
-    texte(c,'20 / s',w+w/2,520,96,C.or,{align:'center',alpha:a,coeur:C.blanc});}
-  if(fin>0){c.fillStyle=rgba(C.fond,fin*.6);c.fillRect(0,0,W,H);}
+  /* l'ecran partage, puis la fermeture de la moitie gauche apres la mort */
+  const pe=eOut(t01(f,D.partage[0],D.partage[0]+12));
+  const A=D.apresMort,ferme=eInOut(t01(f,F_MORT+A.attente,F_MORT+A.attente+A.fermeture)),gris=t01(f,F_MORT+A.fige,F_MORT+A.fige+A.gris);
+  const wG=W/2*(1-ferme),xD=wG*pe+(W/2)*(1-pe)*(1-ferme),wD=W-xD;
+  if(wG>1)moitie(c,f,W/2-wG*pe,wG*pe,false,pe,gris);
+  moitie(c,f,f<D.partage[0]+12?W/2*(1-pe)+0:xD,f<D.partage[0]+12?W/2+W/2*(1-pe):wD,true,pe,0);
+  if(wG>1){c.save();c.shadowColor=C.blanc;c.shadowBlur=30;c.fillStyle=C.blanc;c.globalAlpha=pe*(1-ferme);c.fillRect(wG*pe-2,0,4,H);c.restore();}
+  /* les moyennes, posees sur la course qui tient */
+  if(f>=D.moyenne[0]){const a=eOut(t01(f,D.moyenne[0],D.moyenne[0]+16))*(1-t01(f,D.silence1[0],D.silence1[0]+8));
+    c.fillStyle=rgba(C.fond,.55*a);c.fillRect(0,H-300,W,300);
+    texte(c,'EN MOYENNE, DANS LA GROTTE AU PALIER 30 :',W/2,H-210,24,rgba(C.blanc,.85),{align:'center',glow:false,alpha:a});
+    const y=H-130,px=48,s1='30 s',s2='2 min 24',lf=px*2.2,wl=largeur(c,s1,px)+lf+largeur(c,s2,px),x0=W/2-wl/2;
+    texte(c,s1,x0,y,px,C.cyan,{alpha:a,coeur:C.blanc});
+    c.save();c.globalAlpha=a;c.fillStyle=C.blanc;const ax=x0+largeur(c,s1,px)+px*.5,ay=y-px/2;c.fillRect(ax,ay-3,lf-px*1.3,6);c.beginPath();c.moveTo(ax+lf-px*.9,ay);c.lineTo(ax+lf-px*1.4,ay-16);c.lineTo(ax+lf-px*1.4,ay+16);c.fill();c.restore();
+    texte(c,s2,x0+largeur(c,s1,px)+lf,y,px,C.or,{alpha:a,coeur:C.blanc});
+    if(f>=D.moyenne[0]+50)texte(c,'291 h DE CALCUL',W/2,H-60,24,C.violet,{align:'center',alpha:a*eOut(t01(f,D.moyenne[0]+50,D.moyenne[0]+66)),coeur:C.blanc});}
+  /* la demi-seconde de silence : la camera plonge vers l'avant */
+  if(f>=D.silence1[0]){const z=eIn(t01(f,D.silence1[0],D.silence1[1]));c.save();c.globalAlpha=.6*z;c.drawImage(c.canvas,-W*z*.2,-H*z*.2,W*(1+z*.4),H*(1+z*.4));c.restore();c.fillStyle=rgba(C.fond,.5*z);c.fillRect(0,0,W,H);}
 }
 
-const duree=s=>s<60?Math.floor(s)+' s':Math.floor(s/60)+' min '+String(Math.floor(s%60)).padStart(2,'0');
-function barre(c,x,y,w,h,part,col,mort,eclat){
-  const seg=24,gap=4,nSeg=Math.floor(w/(seg+gap));
-  for(let i=0;i<nSeg;i++){const plein=(i+1)/nSeg<=part+1e-9,demi=!plein&&i/nSeg<part;
-    c.save();if(plein||demi){c.shadowColor=mort?C.rouge:col;c.shadowBlur=12+eclat*40;c.fillStyle=mort?C.rouge:col;c.globalAlpha=demi?.5:1;}else{c.fillStyle=rgba(col,.1);}
-    c.fillRect(x+i*(seg+gap),y,seg,h);c.restore();}
-}
-function partie2(c,f){
-  const avance=f*.25;
-  const asp=t01(f,D.aspiration[0],D.aspiration[1]);
-  grotte(c,0,0,W,H,avance+eIn(asp)*6,{voile:.35});
-  c.save();
-  if(asp>0){c.translate(W/2,H*.46);c.scale(1+eIn(asp)*.6,1+eIn(asp)*.6);c.translate(-W/2,-H*.46);c.globalAlpha=1-eIn(asp);}
-  const ent=eOut(t01(f,D.grotteTexte[0],D.grotteTexte[0]+20));
-  texte(c,'DANS LA GROTTE AU PALIER 30',M,M+72,48,C.rose,{n:(f-D.grotteTexte[0])/2,curseur:true,f:f,alpha:ent,coeur:C.blanc});
-  /* les deux barres : pleine longueur = 2 min 30 */
-  const plein=150,x=M,w=W-2*M-360,bh=64;
-  const tj=Math.max(0,(f-D.barres[0])/60*D.echelleJeu);
-  const apparait=eOut(t01(f,D.barres[0]-30,D.barres[0]));
-  c.globalAlpha*=apparait;
-  const th=Math.min(tj,D.vieHumaine),tr=Math.min(tj,D.vieRobot);
-  const fH=D.barres[0]+D.vieHumaine/D.echelleJeu*60,fR=D.barres[0]+D.vieRobot/D.echelleJeu*60;
-  const mortH=f>=fH,eH=mortH?Math.max(0,1-(f-fH)/18):0,eR=f>=fR?Math.max(0,1-(f-fR)/24):0;
-  const secH=mortH&&f-fH<8?(hash(f)-.5)*14:0;
-  texte(c,'MAIN HUMAINE · LE MEILLEUR',x,420,24,C.cyan,{glow:false});
-  c.save();c.translate(secH,0);barre(c,x,444,w,bh,th/plein,C.cyan,mortH,eH);c.restore();
-  texte(c,duree(th),x+w+40,444+bh-10,48,mortH?C.rouge:C.cyan,{coeur:C.blanc});
-  texte(c,'MAIN DE ROBOT · L\'EXPERT',x,624,24,C.or,{glow:false});
-  barre(c,x,648,w,bh,tr/plein,C.or,false,eR+(f>=D.tenue[0]?.25*(.5+.5*Math.sin(f/9)):0));
-  texte(c,duree(tr),x+w+40,648+bh-10,48,C.or,{coeur:C.blanc});
-  /* les graduations en minutes */
-  for(let m=0;m<=2;m++){const xx=x+w*(m*60/plein);c.fillStyle=rgba(C.blanc,.35);c.fillRect(xx,744,2,14);texte(c,m+' MIN',xx,790,16,rgba(C.blanc,.45),{glow:false,align:m?'center':'left'});}
-  if(f>=D.calcul[0])texte(c,'291 h DE CALCUL',x,920,40,C.violet,{n:(f-D.calcul[0])/2.5,curseur:true,f:f,coeur:C.blanc});
-  c.restore();
-}
 
-/* ---------- partie 3 : la route (plan de remplacement) ---------- */
+/* ---------- partie 2 : la route (plan de remplacement) ---------- */
 function ciel(c,hz,teinte){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,C.fond);g.addColorStop(cl(hz/H,0,1)*.98,teinte||'#3a1250');g.addColorStop(Math.min(1,cl(hz/H,0,1)+.02),'#120a24');g.addColorStop(1,C.fond);c.fillStyle=g;c.fillRect(0,0,W,H);
   for(let i=0;i<120;i++){const x=hash(i)*W,y=hash(i+300)*hz;c.fillStyle=rgba(C.blanc,.2+.5*hash(i+600));c.fillRect(x,y,2,2);}}
 function route(c,hz,avance,larg,cx){
@@ -299,7 +231,7 @@ function compteurs(f){
 }
 const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10%10);
 
-function partie3(c,f){
+function partie2(c,f){
   const P=D.plans,p=P.find(q=>f>=q.i0&&f<q.i1)||P[P.length-1],q=t01(f,p.i0,p.i1),g=f*1.0;
   c.fillStyle=C.fond;c.fillRect(0,0,W,H);
   const vit=p.type==='silence'?.25:1;
@@ -381,10 +313,16 @@ function crash(c,f,p){
   if(f>=D.blanc[0]){c.fillStyle=rgba(C.blanc,t01(f,D.blanc[0]-1,D.blanc[1]-1));c.fillRect(0,0,W,H);}
 }
 
-/* ---------- partie 4 : l'echelle (remplacement de celle de ch3) ---------- */
-function partie4(c,f){
-  c.fillStyle=C.fond;c.fillRect(0,0,W,H);
-  const vient=eOut(t01(f,D.echelleVient[0],D.echelleVient[1]));
+/* ---------- partie 3 : l'echelle (remplacement de celle de ch3), en surimpression sur un plan du jeu ---------- */
+/* le plan du jeu dessous : un drone qui s'eleve au-dessus de la route 0, la meute a main humaine qui roule (remplacement) */
+function meuteDuCiel(c,f){
+  const t=f-D.echelleVient[0],hz=120+t*.12;ciel(c,hz,'#2a0f44');route(c,hz,f*.5,.55-t*.0004);
+  for(let b=0;b<6;b++){const z=.25+.12*b+.02*Math.sin(f/40+b),s=Math.pow(1-z,2),y=hz+(H-hz)*s,x=W/2+(hash(b+11)-.5)*W*.5*s;voiture(c,x,y,.15+.5*s,C.cyan);}
+  c.fillStyle=rgba(C.fond,.5);c.fillRect(0,0,W,H);
+}
+function partie3(c,f){
+  meuteDuCiel(c,f);
+  const vient=.6*eOut(t01(f,D.barreaux[0]-40,D.barreaux[0]));
   const x=1180,lw=520,y0=968,pas=25,bh=13;
   c.save();c.globalAlpha=vient;
   /* les montants */
@@ -417,33 +355,31 @@ function partie4(c,f){
 const PROPRE=/[?&]propre=1/.test(location.search);
 function dessiner(c,f){
   c.save();
-  if(f<720)partie1(c,f);else if(f<1440)partie2(c,f);else if(f<2520)partie3(c,f);else partie4(c,f);
+  if(f<D.tempsFort)partie1(c,f);else if(f<D.finPartie2)partie2(c,f);else partie3(c,f);
   c.restore();
-  /* le grain et le vignettage communs */
   c.save();const v=c.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*1.05);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=v;c.fillRect(0,0,W,H);c.restore();
   if(!PROPRE){
     const s=(D.debutGlobal+f)/60,mm=Math.floor(s/60),ss=(s%60).toFixed(2).padStart(5,'0');
-    c.save();c.font='18px Menlo, monospace';c.textAlign='right';c.fillStyle='rgba(255,255,255,.55)';
-    c.fillText('ANIMATIQUE CH6 · image '+String(f).padStart(4,'0')+' · '+mm+':'+ss,W-24,32);
-    if(f>=1440&&f<2520){const p=D.plans.find(q=>f>=q.i0&&f<q.i1)||D.plans[D.plans.length-1];c.textAlign='left';
-      c.fillText('PLAN STUDIO À VENIR · '+p.nom+' · '+p.cam+' · images '+p.i0+'–'+(p.i1-1)+' · compteurs provisoires',24,32);}
-    else if(f<720||f>=2520){c.textAlign='left';c.fillText(f<720&&f>=70?'fond : plan studio à venir · touches réelles (graine 11300301, même cerveau)':f>=2520?'échelle de remplacement (composant de ch3 à venir)':'',24,32);}
-    c.restore();}
+    c.save();c.font='18px Menlo, monospace';c.fillStyle='rgba(255,255,255,.6)';c.textAlign='right';
+    c.fillText('ANIMATIQUE CH6 · image '+String(f).padStart(4,'0')+' · '+mm+':'+ss,W-24,32);c.textAlign='left';
+    let l='';
+    if(f<D.tempsFort)l='JEU FILMÉ À VENIR : deux courses dans la grotte au palier 30 · touches et morts RÉELLES (graine '+T.courses.robot.graine+', même cerveau, main humaine / main de robot)';
+    else if(f<D.finPartie2){const p=D.plans.find(q=>f>=q.i0&&f<q.i1)||D.plans[D.plans.length-1];l='JEU FILMÉ À VENIR · '+p.nom+' · '+p.cam+' · images '+p.i0+'–'+(p.i1-1)+' · compteurs provisoires, touches réelles';}
+    else l='JEU FILMÉ À VENIR : drone au-dessus de la meute · échelle de ch3 à venir, en surimpression';
+    c.fillText(l,24,32);c.restore();}
 }
 
 /* ---------- les sons de la piste temoin : [image (decimale), sorte, voie -1..1] ---------- */
 function evenementsSon(){
   const E=[];
   for(const [n,voie] of [['humaine',-.7],['robot',.7]]){const d=course(n).decisions;
-    for(const g of d){ /* l'image d'ecran ou le temps de jeu atteint g */
-      for(let f=D.partage[0];f<D.arretMains;f++)if(GT[f]<=g&&GT[f+1]>g&&VIT[f]>0){E.push([f+(g-GT[f])/VIT[f],n==='robot'?'tic2':'tic1',voie]);break;}}}
-  E.push([D.titre[0],'titre',0]);
-  E.push([D.barres[0]+D.vieHumaine/D.echelleJeu*60,'clac',0]);E.push([D.barres[0]+D.vieRobot/D.echelleJeu*60,'ding',0]);
+    for(const g of d)for(let f=D.partage[0];f<D.moyenne[0];f++){if(n==='humaine'&&f>=F_MORT)break;
+      if(GT[f]<=g&&GT[f+1]>g&&VIT[f]>0){E.push([f+(g-GT[f])/VIT[f],n==='robot'?'tic2':'tic1',voie]);break;}}}
+  E.push([D.titre[0],'titre',0]);E.push([F_MORT,'choc',-.6]);
   const cr=D.plans[D.plans.length-1];E.push([cr.i0+22,'choc',0]);
   E.push([D.echelleVient[0],'grave',0]);
   for(let n=1;n<=6;n++)E.push([D.barreaux[0]+(n-1)*20,'note'+n,0]);E.push([D.expertAllume[0],'or',0]);
-  for(const p of D.plans)if(p.i0<cr.i0)E.push([p.i0,'coupe',0]);
   return E.sort((a,b)=>a[0]-b[0]);
 }
-window.ANIMATIQUE={W:W,H:H,dessiner:dessiner,evenementsSon:evenementsSon};
+window.ANIMATIQUE={W:W,H:H,dessiner:dessiner,evenementsSon:evenementsSon,F_MORT:F_MORT};
 })();
