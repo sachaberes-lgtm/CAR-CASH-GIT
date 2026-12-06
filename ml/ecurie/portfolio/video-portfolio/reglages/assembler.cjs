@@ -34,7 +34,7 @@ function empreintes(f, decoder) {
 
 (function () {
   /* 1. vérifier */
-  const bilans = CH.map(f => verifier(f, { sansSon: true }));  /* le son des chapitres n'est pas pris : seulement leur WAV */
+  const bilans = CH.map(f => verifier(f, { sansSon: true, sansWav: !!opt('son', null) }));  /* le son des chapitres n'est pas pris : seulement leur WAV, et pas même lui avec --son */
   bilans.forEach(b => dire((b.ok ? 'conforme  ' : 'REFUSÉ    ') + path.basename(b.fichier) + ' : ' + (b.images || '?') + ' images' + (b.ok ? '' : ' — ' + b.erreurs.join(' ; '))));
   if (bilans.some(b => !b.ok)) { dire('ECHEC : un chapitre ne respecte pas les réglages ; rien n\'est assemblé'); process.exit(1); }
   if (new Set(bilans.map(b => b.avcC)).size !== 1) { dire('ECHEC : descriptions de flux différentes'); process.exit(1); }
