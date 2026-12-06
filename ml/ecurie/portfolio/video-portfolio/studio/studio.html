@@ -71,18 +71,39 @@ async function chargerJeu(nom,o){
   const g={sandbox:w,ev:e=>w.__EV(e),clk:env.clk,tick:env.tick,minuteries:env.minuteries,raf:env.raf,fire:env.fire,seed:env.seed};
   const J=M.creer({silence:true,charge:()=>g,noms:N9.noms,simulateur:SIM9});
   M.Y.installer(J);J.ev(M.P.JR_CODE);
-  const G={nom:nom,R:R,J:J,w:w,cadre:cadre,imageCoupee:0,serie:[],fr:0,k:0,fini:false,RC:null,dessin:true,ecartsHasard:{images:0,premieres:[]}};
+  const G={nom:nom,R:R,J:J,w:w,cadre:cadre,imageCoupee:0,ecr:null,serie:[],fr:0,k:0,fini:false,RC:null,dessin:true,ecartsHasard:{images:0,premieres:[]}};
   try{w.__NATIF.ecoute.call(J.ev('renderer.domElement'),'webglcontextlost',function(){G.imageCoupee++;});}catch(e){}
   /* le dessin se coupe pendant qu'on avance sans filmer (la course n'en depend pas : le simulateur n'a pas de dessin du tout) */
   try{const rd=J.ev('renderer'),vrai=rd.render;rd.render=function(){if(!G.dessin)return;return vrai.apply(this,arguments);};}catch(e){}
   const SAUV=M.P.sauvegardeDe(R.garage?M.P.normaliserGarage({figures:R.garage}):null);
   J.lancer(R.graine,Object.assign(R.carte?{carte:R.carte,meteo:R.meteo}:{},SAUV?{sauvegarde:SAUV}:{}));
+  /* LES ECRITURES d'une epreuve a palier impose (casting, mine-enregistre.js ; ch5 la mine, ch6 la grotte) : la carte tenue juste apres le depart,
+     puis le palier pose apres certaines images (pas()). La reference sans ecran les refait aussi (rejouer-ecritures.js). */
+  const ECR=R.ecritures||null,parImage=new Map();
+  if(ECR){for(const e of (ECR.apresImage||[])){if(!parImage.has(e[0]))parImage.set(e[0],[]);parImage.get(e[0]).push(e);}
+    if(ECR.carteTenue)J.ev('(function(){const c=(LVL&&LVL.cur)||{};return dbgBancCarte('+JSON.stringify(ECR.carteTenue)+',c.meteo||null);})()');}
   J.ev('__JR.debut()');
   J.ev(M.P.HASARD_CODE);G.HAS=w.__HAS;G.HAS.mode='pose';G.poseEtat=J.ev('Math.random.__etat');G.trad=HAS0.noms.map(n=>G.HAS.noms.indexOf(n));G.HAS0=HAS0;
   G.JR=w.__JR;G.T=M.D?(function(s){const A=[];let d=0;for(const m of String(s).matchAll(/(\d+)([GDHBNCgdhbnc])/g)){d+=+m[1];A.push([d,m[2].toUpperCase(),m[2]===m[2].toUpperCase()?1:0]);}return A;})(R.touches):[];
-  G.NMAX=Math.round((R.tmax||180)*60);
+  G.NMAX=Math.round((R.tmax||180)*60);G.ecr=ECR?parImage:null;
   return G;
 }
+/* LES TEXTURES DU JEU : elles arrivent du reseau apres le chargement (profil neuf, machine chargee : plusieurs secondes) ; tant qu'il en manque,
+   tout ce qui est texture se dessine noir (debug-4 et essai-meute-v1 : 34 images vides au debut, 6/12). On attend qu'elles soient toutes la. */
+function texturesEnAttente(J){return J.ev(`(function(){const vues=new Set();let n=0,att=0;const ex=[];
+  const tex=t=>{if(!t||!t.isTexture||vues.has(t))return;vues.add(t);n++;const im=t.image;
+    let ok=!!im;if(im&&Array.isArray(im))ok=im.length>0&&im.every(x=>x&&(x.complete!==false)&&((x.width||x.naturalWidth||0)>0||x.data));
+    else if(im&&typeof HTMLImageElement!=='undefined'&&im instanceof HTMLImageElement)ok=im.complete&&im.naturalWidth>0;
+    else if(im&&!(im.data||im.width>0))ok=false;
+    if(t.isRenderTargetTexture||t.isDataTexture||t.isCanvasTexture||t.isVideoTexture)ok=true;
+    if(!ok){att++;if(ex.length<6)ex.push(t.name||(t.image&&t.image.src?String(t.image.src).split('/').pop():'?'));}};
+  const mat=m=>{if(!m)return;for(const k in m){const v=m[k];if(v&&v.isTexture)tex(v);}if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)tex(v);else if(Array.isArray(v))v.forEach(x=>x&&x.isTexture&&tex(x));}};
+  scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(mat);});
+  if(scene.background&&scene.background.isTexture)tex(scene.background);if(scene.environment)tex(scene.environment);
+  return {n:n,att:att,ex:ex};})()`);}
+async function attendsTextures(J,maxMs){const t0=performance.now();let r=texturesEnAttente(J),dernier=0;
+  while(r.att>0&&performance.now()-t0<maxMs){if(performance.now()-dernier>3000){dit('textures',r.att+' textures du jeu en attente sur '+r.n+' ('+r.ex.join(', ')+')');dernier=performance.now();}await attends(250);r=texturesEnAttente(J);}
+  journal('textures du jeu : '+(r.n-r.att)+' / '+r.n+' chargees en '+Math.round(performance.now()-t0)+' ms'+(r.att?' — ATTENTION '+r.att+' manquent encore : '+r.ex.join(', '):''));return r;}
 const INV=(function(){const x=0x6D2B79F5|0;let v=x;for(let i=0;i<6;i++)v=Math.imul(v,2-Math.imul(x,v));return v;})(),tirages=(a,b)=>Math.imul((b-a)|0,INV)>>>0;
 /* UNE IMAGE DU JEU : le meme pas que la salle de projection (regarder, remettre les touches, avancer d'un soixantieme, controler le hasard).
    Rend true tant que la course continue. G.fr = le nombre d'images deja jouees ; l'image qui vient de se jouer porte l'indice G.fr-1. */
@@ -106,6 +127,7 @@ function pas(G){
       else J.touche(TOUCHE[t[1]],!!t[2]);}
     G.k++;}
   J.image();G.JR.image();
+  if(G.ecr){for(const e of G.ecr.get(fr)||[]){if(e[1]==='pieces')J.ev('coinsGot='+(e[2]|0));else J.ev('window.dbgTremble({tier:'+(e[1]|0)+'})');}}
   if(fr+1<HAS0.images.length){const vu=G.poseEtat(),du=HAS0.images[fr+1];
     if(vu!==du){G.ecartsHasard.images++;if(G.ecartsHasard.premieres.length<12)G.ecartsHasard.premieres.push({image:fr,seconde:+(fr/60).toFixed(2),sansEcran:tirages(HAS0.images[fr],du),avecImage:tirages(HAS0.images[fr],vu)});}}
   G.fr++;
@@ -288,13 +310,15 @@ function traineeNeuve(T,scene,coul,o){
     fragmentShader:'uniform vec3 c;uniform float k;varying float vA;void main(){float a=clamp(vA,0.,1.);gl_FragColor=vec4(c*k*a+vec3(1.)*pow(a,6.)*.8*min(k,1.),1.);}',
     blending:T.AdditiveBlending,depthWrite:false,transparent:true,side:T.DoubleSide});
   const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=5;scene.add(m);
-  return {m:m,geo:geo,pos:pos,al:al,M:M,eclat:o.eclat!=null?o.eclat:2.2,duree:o.duree!=null?o.duree:0.55,largeur:o.largeur!=null?o.largeur:0.22};
+  return {m:m,geo:geo,pos:pos,al:al,M:M,eclat:o.eclat!=null?o.eclat:2.2,longueur:o.longueur!=null?o.longueur:18,duree:o.duree!=null?o.duree:0.55,largeur:o.largeur!=null?o.largeur:0.22};
 }
 function rot(q,v){const [x,y,z,w]=q,[vx,vy,vz]=v,ix=w*vx+y*vz-z*vy,iy=w*vy+z*vx-x*vz,iz=w*vz+x*vy-y*vx,iw=-x*vx-y*vy-z*vz;
   return [ix*w+iw*-x+iy*-z-iz*-y,iy*w+iw*-y+iz*-x-ix*-z,iz*w+iw*-z+ix*-y-iy*-x];}
 function poseTrainee(Fa,tc,cam,montre,routeHote){
   const tr=Fa.tr;if(!tr)return;if(!montre){tr.m.visible=false;return;}tr.m.visible=true;tr.m.material.uniforms.k.value=tr.eclat*(Fa.eclatF!=null?Fa.eclatF:1);
-  const {M,pos,al}=tr,dt=tr.duree/M;
+  /* la longueur de la traînee est bornee en metres (tr.longueur, 18 m) : en vol, a 100 m/s, 0,55 s faisaient 55 m de rayon laser (essai-meute-v1) */
+  const pa=poseA(Fa.rec,tc).p,pb=poseA(Fa.rec,tc-0.05).p,v9=Math.hypot(pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2])/0.05;
+  const {M,pos,al}=tr,dt=Math.min(tr.duree,v9>1?tr.longueur/v9:tr.duree)/M;
   for(let r=0;r<2;r++){const pts=[];for(let k=0;k<=M;k++){const t=tc-k*dt;const p=poseA(Fa.rec,t);
       const ok=p.vis&&t*60<Fa.rec.fin&&routeA(Fa.rec,p.i)===routeHote(p.i);pts.push({p:ok?(()=>{const o=rot(p.q,Fa.feux[r]);return [p.p[0]+o[0],p.p[1]+o[1],p.p[2]+o[2]];})():null});}
     for(let k=0;k<=M;k++){const a=pts[k].p||pts[Math.max(0,k-1)].p||[0,-1e5,0],b=(pts[Math.min(M,k+1)].p)||a,c=pts[Math.max(0,k-1)].p||a;
@@ -322,15 +346,69 @@ function poseFantome(Fa,tc,a,routeHote){
   /* L'APPARITION datee (ch3) : invisible avant teinte.apparait (s du film), puis un fondu de teinte.fondu s (0,2 par defaut), traînee comprise */
   let ap=1;if(te.apparait!=null){ap=Math.max(0,Math.min(1,(a-te.apparait)/Math.max(1e-3,te.fondu!=null?te.fondu:0.2)));ap=ap*ap*(3-2*ap);if(ap<=0)montre=false;}
   op*=ap;Fa.eclatF=(te.mode==='fantome'?0.6:1)*ap;
-  const cle=k+'|'+op.toFixed(3)+'|'+gris.toFixed(2)+'|'+desag.toFixed(3);
+  /* LA TEINTE QUI CHANGE (ch4) : teinte.vers = {couleur:'#…', de: s du film, a: s du film} : la couleur glisse de l'une a l'autre */
+  let uv=0;if(te.vers&&te.couleur){uv=Math.max(0,Math.min(1,(a-(te.vers.de||0))/Math.max(1e-3,(te.vers.a!=null?te.vers.a:(te.vers.de||0)+1)-(te.vers.de||0))));uv=uv*uv*(3-2*uv);}
+  const cle=k+'|'+op.toFixed(3)+'|'+gris.toFixed(2)+'|'+desag.toFixed(3)+'|'+uv.toFixed(3);
   if(cle!==Fa.teinteFaite){Fa.teinteFaite=cle;const T=Fa.g.parent&&Fa.g.parent.constructor?null:null;
-    const tint=te.couleur?Fa.coul:null;
+    let tint=te.couleur?Fa.coul:null;
+    if(tint&&uv>0){if(!Fa.coul2)Fa.coul2=Fa.coul.clone().set(te.vers.couleur);tint=Fa.coul.clone().lerp(Fa.coul2,uv);}
     for(const m of Fa.mats){const B=m.userData.base;
       if(m.color&&B.col){m.color.copy(B.col);if(tint&&k)m.color.lerp(tint,k);if(gris){const l=m.color.r*.3+m.color.g*.59+m.color.b*.11;m.color.setRGB(m.color.r+(l*.8-m.color.r)*gris,m.color.g+(l*.8-m.color.g)*gris,m.color.b+(l*.8-m.color.b)*gris);}}
       if(m.emissive&&B.em){m.emissive.copy(B.em);if(tint&&k)m.emissive.lerp(tint,k*.45);if(gris)m.emissive.multiplyScalar(1-gris);}
       const o9=op*(1-desag);m.transparent=B.tr||o9<1;m.opacity=(B.op!=null?B.op:1)*o9;m.depthWrite=o9>=1;m.needsUpdate=m.userData.dejaT!==m.transparent;m.userData.dejaT=m.transparent;}}
   g.visible=montre;
   return montre;
+}
+
+/* ===== LE DECOR ENTRE DEUX IMAGES DU JEU (6/12, la session chef : « au ralenti le decor saccade ») =====
+   Le monde du jeu n'avance que par images entieres (1/60 s). Pour un instant i + t : le monde est avance jusqu'a l'image i + 1, et juste avant ce
+   dernier pas on releve tout ce qui bouge dans le decor (pose des objets, matrices des instances, attributs dynamiques des particules, uniformes
+   des matieres, opacites). Au rendu, chaque valeur qui a change est posee entre les deux (droite ; rotation par slerp), le rendu se fait, puis la
+   valeur de l'image i + 1 est remise A L'IDENTIQUE : la course n'en voit rien (l'hote est recontrole en fin de tournage). Un saut (objet recycle,
+   particule qui renait, horloge qui reboucle) n'est pas interpole : il garde la valeur de l'image i + 1, comme avant. plan.decorEntre=false : l'ancien. */
+function decorEntre(T,scene,exclus){
+  const SAUT=30,petit=(a,b)=>Math.abs(b-a)<=0.5+0.1*Math.max(Math.abs(a),Math.abs(b));
+  const tableau=v=>v&&typeof v==='object'&&(v.isVector2||v.isVector3||v.isVector4||v.isColor||v.isQuaternion);
+  function releve(){const R={o:[],ins:[],att:[],uni:[],mat:[]};const mats=new Set(),atts=new Set();
+    const va=o=>{if(exclus.has(o))return;
+      R.o.push([o,o.position.x,o.position.y,o.position.z,o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w,o.scale.x,o.scale.y,o.scale.z]);
+      if(o.isInstancedMesh&&o.instanceMatrix&&o.instanceMatrix.array.length<4e6)R.ins.push([o,o.instanceMatrix.array.slice()]);
+      const g=o.geometry;if(g&&g.attributes)for(const k in g.attributes){const at=g.attributes[k];if(at&&at.usage===T.DynamicDrawUsage&&at.array&&at.array.length<4e6&&!atts.has(at)){atts.add(at);R.att.push([at,at.array.slice()]);}}
+      if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m&&!mats.has(m))mats.add(m);}
+      for(const c of o.children)va(c);};
+    va(scene);
+    for(const m of mats){R.mat.push([m,m.opacity]);if(m.uniforms)for(const k in m.uniforms){const u=m.uniforms[k];if(!u)continue;const v=u.value;
+      if(typeof v==='number')R.uni.push([u,null,v]);else if(tableau(v))R.uni.push([u,v,v.toArray()]);}}
+    return R;}
+  /* pose l'instant t (0..1) entre le releve A (image i) et l'etat present (image i + 1) ; rend la liste de quoi remettre */
+  function pose(A,t){const back=[];if(!A)return back;
+    for(const e of A.o){const o=e[0];const p=o.position,q=o.quaternion,s=o.scale;
+      const meme=p.x===e[1]&&p.y===e[2]&&p.z===e[3]&&q.x===e[4]&&q.y===e[5]&&q.z===e[6]&&q.w===e[7]&&s.x===e[8]&&s.y===e[9]&&s.z===e[10];if(meme)continue;
+      if(Math.hypot(p.x-e[1],p.y-e[2],p.z-e[3])>SAUT)continue;
+      back.push(['o',o,p.x,p.y,p.z,q.x,q.y,q.z,q.w,s.x,s.y,s.z]);
+      const B=[q.x,q.y,q.z,q.w],Q=slerp([e[4],e[5],e[6],e[7]],B,t);
+      p.set(e[1]+(p.x-e[1])*t,e[2]+(p.y-e[2])*t,e[3]+(p.z-e[3])*t);q.set(Q[0],Q[1],Q[2],Q[3]);s.set(e[8]+(s.x-e[8])*t,e[9]+(s.y-e[9])*t,e[10]+(s.z-e[10])*t);}
+    for(const [o,a] of A.ins){const im=o.instanceMatrix,b=im.array;if(b.length!==a.length)continue;let diff=false;for(let k=0;k<b.length;k++)if(b[k]!==a[k]){diff=true;break;}if(!diff)continue;
+      const keep=b.slice();back.push(['a',im,keep]);
+      for(let j=0;j<b.length;j+=16){const dx=keep[j+12]-a[j+12],dy=keep[j+13]-a[j+13],dz=keep[j+14]-a[j+14];if(dx*dx+dy*dy+dz*dz>SAUT*SAUT)continue;for(let k=j;k<j+16;k++)b[k]=a[k]+(keep[k]-a[k])*t;}
+      im.needsUpdate=true;}
+    for(const [at,a] of A.att){const b=at.array;if(b.length!==a.length)continue;let diff=false;for(let k=0;k<b.length;k++)if(b[k]!==a[k]){diff=true;break;}if(!diff)continue;
+      const keep=b.slice();back.push(['a',at,keep]);const n=at.itemSize||1;
+      if(n===3){for(let j=0;j<b.length;j+=3){const dx=keep[j]-a[j],dy=keep[j+1]-a[j+1],dz=keep[j+2]-a[j+2];if(dx*dx+dy*dy+dz*dz>SAUT*SAUT)continue;b[j]=a[j]+dx*t;b[j+1]=a[j+1]+dy*t;b[j+2]=a[j+2]+dz*t;}}
+      else for(let k=0;k<b.length;k++){if(petit(a[k],keep[k]))b[k]=a[k]+(keep[k]-a[k])*t;}
+      at.needsUpdate=true;}
+    for(const [u,v,a] of A.uni){if(v===null){const b=u.value;if(typeof b!=='number'||b===a||!petit(a,b))continue;back.push(['n',u,b]);u.value=a+(b-a)*t;}
+      else{if(u.value!==v)continue;const b=v.toArray();let diff=false,saut=false;for(let k=0;k<b.length;k++){if(b[k]!==a[k])diff=true;if(Math.abs(b[k]-a[k])>SAUT)saut=true;}if(!diff||saut)continue;
+        back.push(['v',v,b]);v.fromArray(b.map((x,k)=>a[k]+(x-a[k])*t));}}
+    for(const [m,a] of A.mat){const b=m.opacity;if(b===a||typeof b!=='number')continue;back.push(['m',m,b]);m.opacity=a+(b-a)*t;}
+    return back;}
+  /* remet l'image i + 1 a l'identique */
+  function rends(back){for(let k=back.length-1;k>=0;k--){const e=back[k];
+      if(e[0]==='o'){e[1].position.set(e[2],e[3],e[4]);e[1].quaternion.set(e[5],e[6],e[7],e[8]);e[1].scale.set(e[9],e[10],e[11]);}
+      else if(e[0]==='a'){e[1].array.set(e[2]);e[1].needsUpdate=true;}
+      else if(e[0]==='n')e[1].value=e[2];else if(e[0]==='v')e[1].fromArray(e[2]);else if(e[0]==='m')e[1].opacity=e[2];}
+    if(back.length)scene.updateMatrixWorld(true);}
+  return {releve,pose,rends};
 }
 
 /* ===== PASSE 2 : LE TOURNAGE ===== */
@@ -340,6 +418,7 @@ async function passe2(plan,RECS,CAM){
   const hote=plan.hote||plan.voitures[0].rejeu,RH9=RECS.find(r=>r.rejeu===hote);if(!RH9)throw new Error('l\'hote '+hote+' n\'est pas dans les voitures du plan');
   dit('tournage','chargement du monde (hote '+hote+') en '+RW+' x '+RH);
   const G=await chargerJeu(hote,{w:RW,h:RH,extra:'&pcpx='+Math.ceil(RW*RH/1e6+1)+'&pcmin=1&fps=0',attente:4000});G.dessin=false;
+  await attendsTextures(G.J,120000);
   const J=G.J,w=G.w,T=w.THREE,rd=J.ev('renderer'),cv=rd.domElement,camera=J.ev('camera');
   const taille=new T.Vector2();rd.getDrawingBufferSize(taille);
   journal('monde : canevas '+cv.width+'x'+cv.height+', tampon '+taille.x+'x'+taille.y+', pixelRatio '+rd.getPixelRatio());
@@ -378,11 +457,21 @@ async function passe2(plan,RECS,CAM){
   const t0c=CAM.course(-(OBT/2)/IPS),fDebut=Math.max(0,Math.floor(t0c*60));
   /* l'hote avance (sans dessin) jusqu'a l'image ou commence le plan */
   const routeLive={};let ptsH=null;
-  const avance=(jusqua)=>{while(G.fr-1<jusqua){pas(G);const f=G.fr-1;const pt=J.ev('pts');if(pt!==ptsH){ptsH=pt;routeLive[f]=empreinteRoute(J);}}};
+  /* le decor entre deux images : releve pris juste avant le pas qui mene a l'image demandee (DEC=null : l'ancien, decor a l'image entiere) */
+  let DEC=null,decA=null,decI=-2,nDecManque=0;
+  const avance=(jusqua)=>{while(G.fr-1<jusqua){if(DEC&&G.fr-1===jusqua-1){decA=DEC.releve();decI=G.fr-1;}pas(G);const f=G.fr-1;const pt=J.ev('pts');if(pt!==ptsH){ptsH=pt;routeLive[f]=empreinteRoute(J);}}};
   const routeHote=(i)=>routeA(RH9,i);   /* la route de l'hote a l'image i (relevee en passe 1 ; verifiee en direct ci-dessous) */
   let tt=performance.now();
-  while(G.fr-1<fDebut-1){avance(Math.min(fDebut-1,G.fr+600));if(performance.now()-tt>200){dit('tournage','le monde avance : '+(G.fr/60).toFixed(1)+' s / '+(fDebut/60).toFixed(1)+' s');await tic();tt=performance.now();}}
+  /* LA CHAUFFE DU RENDU : les ~35 premieres images du jeu DESSINEES apres le chargement sortent vides (fond seul : debug-4 et essai-meute-v1,
+     6/12 ; ni la brume, ni l'exposition, ni les textures, ni le temps reel : il faut des pas du jeu avec dessin). Les 90 dernieres images avant
+     le plan sont donc jouees en dessinant (camera du jeu), sans rien garder. Un plan qui commence avant 1,5 s de course en garde une partie vide. */
+  const CHAUFFE=plan.chauffe!=null?plan.chauffe:90,fChauffe=Math.max(0,fDebut-1-CHAUFFE);
+  while(G.fr-1<fChauffe){avance(Math.min(fChauffe,G.fr+600));if(performance.now()-tt>200){dit('tournage','le monde avance : '+(G.fr/60).toFixed(1)+' s / '+(fDebut/60).toFixed(1)+' s');await tic();tt=performance.now();}}
+  if(fDebut-1-CHAUFFE<0&&CHAUFFE>0)journal('attention : le plan commence a '+(fDebut/60).toFixed(2)+' s de course, la chauffe du rendu n\'a que '+Math.max(0,fDebut-1)+' images (il en faut ~35)');
+  while(G.fr-1<fDebut-1){avance(G.fr);G.dessin=true;try{if(POST&&composer())composer().render();else rd.render(J.ev('scene'),camera);}finally{G.dessin=false;}if(performance.now()-tt>200){dit('tournage','chauffe du rendu : '+(G.fr/60).toFixed(2)+' s / '+(fDebut/60).toFixed(2)+' s');await tic();tt=performance.now();}}
   const FAN=fabriqueFantomes(G,RECS,plan);
+  if(plan.decorEntre!==false&&Q.get('decor')!=='0'){const ex=new Set([J.ev('carGroup'),camera]);for(const Fa of FAN){ex.add(Fa.g);if(Fa.tr)ex.add(Fa.tr.m);}DEC=decorEntre(T,J.ev('scene'),ex);
+    journal('decor entre deux images du jeu : oui');}else journal('decor entre deux images du jeu : non (image entiere)');
   const ACC=accumulateur(W,H,plan.etalonnage);
   const NI=Math.min(CAM.images,Q.get('essai')?+Q.get('essai'):1e9);
   /* le film : ffmpeg (serveur) */
@@ -399,8 +488,9 @@ async function passe2(plan,RECS,CAM){
     ACC.vider();let quel=null,ecranF=null;
     for(let s=0;s<S;s++){
       const a=(f+OBT*((s+0.5)/S-0.5))/IPS,tc=CAM.course(a),i=Math.max(0,Math.floor(tc*60+1e-9));
-      avance(i);
-      const c=CAMERAS.entre(CAM,Math.max(0,a*IPS));
+      let rendre=null;
+      if(DEC){avance(i+1);if(decI===i)rendre=DEC.pose(decA,Math.max(0,Math.min(1,tc*60-i)));else{nDecManque++;}}else avance(i);
+      const c=CAMERAS.entre(CAM,Math.max(0,a*IPS),CAM.quel[Math.min(CAM.quel.length-1,f)].k);
       /* les voitures */
       for(const Fa of FAN){const m=poseFantome(Fa,tc,a,routeHote);poseTrainee(Fa,tc,c.slice(0,3),m,routeHote);}
       /* la camera : la sienne gardee, la notre posee, puis rendue a la sienne */
@@ -411,6 +501,7 @@ async function passe2(plan,RECS,CAM){
       const carH=J.ev('carGroup'),vH=carH.visible;carH.visible=false;
       for(const x of caches){if(x.lum){x.i=x.o.intensity;x.o.intensity=0;}else{x.v=x.o.visible;x.o.visible=false;}}
       G.dessin=true;try{if(POST&&composer())composer().render();else rd.render(J.ev('scene'),camera);}finally{G.dessin=false;}
+      if(rendre)DEC.rends(rendre);
       ACC.ajoute(cv,1/S);
       /* LA POSITION A L'ECRAN de chaque voiture (sous-image du milieu) : le point au-dessus du toit (1,6 m sur le haut de la caisse) et le centre,
          en pixels de l'image de sortie ; vis = 1 si la voiture est montree et devant la camera (ch4 : etiquettes ; ch6 : touches ; ch7 : logo) */
@@ -435,6 +526,7 @@ async function passe2(plan,RECS,CAM){
     if(f%10===0){const el=(performance.now()-tDeb)/1000;dit('tournage',(f+1)+'/'+NI+' images · '+(el/(f+1)).toFixed(2)+' s par image · reste ~'+Math.round(el/(f+1)*(NI-f-1))+' s');await tic();}
   }
   await envoie(true);
+  if(DEC)journal('decor entre deux images : '+(nDecManque?nDecManque+' sous-images sans releve (decor a l\'image entiere)':'toutes les sous-images'));
   /* LE CONTROLE DE L'HOTE pendant le tournage : sa course doit etre, decision par decision, celle de la passe 1 (elle-meme controlee) */
   const S1=RH9.serie,S2=G.serie;let diff=-1;for(let i=0;i<S2.length;i++){if(JSON.stringify(S1[i])!==JSON.stringify(S2[i])){diff=i;break;}}
   const hoteExact=diff<0&&!G.imageCoupee&&!G.ecartsHasard.images;
@@ -467,6 +559,29 @@ async function sonde(plan){
 (async function(){
   const plan=await (await fetch('/__plan')).json();if(!plan||!plan.voitures||!plan.voitures.length)throw new Error('plan illisible (il faut plan.voitures)');
   if(Q.get('sonde')){const i=await sonde(plan);dit('fini','sonde : '+JSON.stringify(i).slice(0,300));E.fini=true;return;}
+  /* ?diag=a,b : l'etat du rendu du jeu (brume, exposition, passes) image par image de a a b, dans le journal (chercher une panne d'image) */
+  if(Q.get('diag')){const [d0,d1]=Q.get('diag').split(',').map(Number);const G=await chargerJeu(plan.hote||plan.voitures[0].rejeu,{w:960,h:540,attente:3000});G.dessin=false;const J=G.J;
+    if(!Q.get('sansTextures'))await attendsTextures(J,120000);
+    while(G.fr<d0)pas(G);
+    const lis=()=>J.ev(`(function(){const o={};try{o.fog=scene.fog?[scene.fog.color.getHexString(),+scene.fog.near.toFixed(1),+scene.fog.far.toFixed(1),scene.fog.density]:null;}catch(e){o.fog='?';}
+      try{const u=acesPass.uniforms;const a={};for(const k in u){const v=u[k].value;if(typeof v==='number')a[k]=+v.toFixed(3);}o.aces=a;}catch(e){}
+      try{o.cam=camera.position.toArray().map(x=>Math.round(x));o.car=carGroup.position.toArray().map(x=>Math.round(x));o.carVis=carGroup.visible;}catch(e){}
+      try{let n=0;const L=[];scene.traverse(x=>{if(x.visible&&x.material&&(x.renderOrder>=900||x.material.depthTest===false)){n++;if(L.length<12)L.push((x.name||x.type)+':'+x.renderOrder);}});o.calques=L;}catch(e){}
+      try{let nv=0;const vis=x=>{if(!x.visible)return;if(x.isMesh||x.isPoints||x.isLine)nv++;for(const c of x.children)vis(c);};vis(scene);o.meshesVus=nv;o.enfants=scene.children.map((c,k)=>c.visible?'':(k+':'+(c.name||c.type))).filter(Boolean).slice(0,40).join(',');}catch(e){}
+      try{o.passes=composer.passes.map(p=>{const u={};if(p.uniforms)for(const k in p.uniforms){const v=p.uniforms[k].value;if(typeof v==='number'&&k!=='uJit'&&k!=='uTime'&&k!=='time')u[k]=+v.toFixed(3);}return (p.constructor&&p.constructor.name||'?')+(p.enabled?'':'(off)')+JSON.stringify(u);}).join(' | ');}catch(e){o.passes='?';}
+      try{o.loupe=typeof LOUPE!=='undefined'?JSON.stringify(Object.keys(LOUPE).reduce((r,k)=>{const v=LOUPE[k];if(typeof v==='number'||typeof v==='boolean')r[k]=typeof v==='number'?+v.toFixed(3):v;return r;},{})):'absent';}catch(e){o.loupe='?';}
+      try{o.bg=scene.background&&scene.background.isColor?scene.background.getHexString():String(scene.background);}catch(e){}
+      return JSON.stringify(o);})()`);
+    if(Q.get('diagRendu')){const rd=J.ev('renderer'),cv=rd.domElement,pc=document.createElement('canvas');pc.width=64;pc.height=36;const pg=pc.getContext('2d',{willReadFrequently:true});
+      const lum=()=>{pg.drawImage(cv,0,0,64,36);const d=pg.getImageData(0,0,64,36).data;let s=0;for(let k=0;k<d.length;k+=4)s+=d[k]*.2126+d[k+1]*.7152+d[k+2]*.0722;return Math.round(s/(d.length/4));};
+      const L1=[];for(let k=0;k<50;k++){G.dessin=true;try{J.ev('composer').render();}finally{G.dessin=false;}L1.push(lum());if(k%10===9)await tic();}
+      journal('diag rendus sur place (image '+(G.fr-1)+') : '+L1.join(' '));
+      if(Q.get('diagTemps')){const t0=performance.now(),L3=[];while(performance.now()-t0<60000){G.dessin=true;try{J.ev('composer').render();}finally{G.dessin=false;}L3.push(Math.round((performance.now()-t0)/1000)+'s:'+lum());await attends(500);}
+        journal('diag rendus dans le temps reel (sans avancer) : '+L3.join(' '));}
+      const L2=[];for(let k=0;k<40;k++){pas(G);G.dessin=true;try{J.ev('composer').render();}finally{G.dessin=false;}L2.push(lum());}
+      journal('diag rendus en avancant : '+L2.join(' '));dit('fini','diag fait');E.fini=true;return;}
+    let avant='';for(let f=d0;f<=d1;f++){pas(G);const s=lis().replace(/"cam":\[[^\]]*\],"car":\[[^\]]*\],/,'').replace(/"cam2":\[[^\]]*\],/,'').replace(/"uJit":[0-9.]+,?/g,'').replace(/"uSpeed":[0-9.]+,?/g,'').replace(/"uRn":[0-9.]+,?/g,'');if(s!==avant){journal('diag image '+(G.fr-1)+' : '+s);avant=s;}}
+    dit('fini','diag fait');E.fini=true;return;}
   /* le temps du film -> le temps de la course ; la fenetre des poses (avec la longueur des traînees) */
   const duree=plan.duree;if(!(duree>0))throw new Error('plan.duree manquant');
   COURSE=CAMERAS.courbeTemps(plan.temps,duree,plan.ips||60);
