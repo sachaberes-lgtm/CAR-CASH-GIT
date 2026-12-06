@@ -68,7 +68,7 @@ try{
   const L_COMP=G.ligneHaut+24+H_MIN,Y_TOUCHE=L_COMP+24;
   journal.tailles={mention:H_MIN,compteurChiffres:7*G.tailles.titre,compteurEtiquette:H_MIN,comparaison:H_MIN,phrases:H_CLE,carton:7*G.tailles.grand,cartonChiffre:7*G.tailles.ecran,touche:96};
   let allumeDepuis=-99,entreeS=-1,passeF=-1,passe=false,sortieMeme=null;
-  /* les repères de la mine, en images du JEU (paramètres ; par défaut la mine 7000172 en max, scenes/la-mine.json du casting) :
+  /* les repères de la mine, en images du JEU (paramètres ; les défauts sont ceux de 7000172, abandonnée le 6/12 : le plan principal est l'épreuve 7000645, sA 2964, sB 2990, passeB 3059) :
      sA = machine entre dans le S, sB = frein-60 entre dans le S, passeB = frein-60 a passé l'endroit où machine meurt */
   const S_A=+(Q.get('sA')||2696),S_B=+(Q.get('sB')||2710),PASSE_B=+(Q.get('passeB')||2790);
   /* la vitesse de machine à l'entrée du S, lue dans SON film (la valeur même de son compteur à cette image) */
