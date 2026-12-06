@@ -8,7 +8,7 @@
      5. ferme tout et rend les verrous, meme apres un echec.
    usage (racine du depot) :
      VIDEO_LABO=<labo commun> node ml/ecurie/portfolio/video-portfolio/studio/tourner.js <plan.json> [--sortie <dossier>] [--controle-seul]
-        [--essai <images>] [--sans-verrou-tournage]   (--controle-seul : passe 1 seulement, sans film ; il ne prend pas le verrou du tournage)
+        [--essai <images>] [--sans-verrou-tournage] [--sonde]   (--controle-seul : passe 1 seulement, sans film ; il ne prend pas le verrou du tournage)
    Les rejeux sont lus dans le labo du studio ($VIDEO_LABO/studio/labo, ou --labo). La sortie va par defaut dans $VIDEO_LABO/studio/films/<nom du plan>/ :
    <nom>.mp4, planche.jpg, controle.json, sons.json, images.json, tourner.log, serveur.log. */
 'use strict';
@@ -18,7 +18,7 @@ const VL=process.env.VIDEO_LABO;if(!VL){console.error('VIDEO_LABO obligatoire (l
 if(!A[0]||!fs.existsSync(A[0])){console.error('usage : tourner.js <plan.json> [--sortie <dossier>] [--controle-seul] [--essai <images>]');process.exit(1);}
 const PLAN_F=path.resolve(A[0]),PLAN=JSON.parse(fs.readFileSync(PLAN_F,'utf8')),NOM=String(PLAN.nom||path.basename(PLAN_F,'.json')).replace(/[^\w-]/g,'');
 const LABO=path.resolve(opt('labo',path.join(VL,'studio','labo'))),SORTIE=path.resolve(opt('sortie',path.join(VL,'studio','films',NOM)));
-const SEUL=a('controle-seul'),VERROU_T=path.join(VL,'verrou-tournage'),BANC=path.resolve(__dirname,'..','..','..','..','..','..','..','verrou-banc.sh');
+const SONDE=a('sonde'),SEUL=a('controle-seul')||SONDE,VERROU_T=path.join(VL,'verrou-tournage'),BANC=path.resolve(__dirname,'..','..','..','..','..','..','..','verrou-banc.sh');
 const BANC_F=fs.existsSync(BANC)?BANC:path.join(os.homedir(),'cash-car','verrou-banc.sh');
 fs.mkdirSync(SORTIE,{recursive:true});
 const journal=path.join(SORTIE,'tourner.log'),dire=s=>{const l='['+new Date().toTimeString().slice(0,8)+'] '+s;fs.appendFileSync(journal,l+'\n');console.log(l);};
@@ -39,6 +39,15 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
 (async function(){
   const libre=disqueLibreGo();dire('plan '+NOM+' ('+PLAN_F+') · sortie '+SORTIE+' · disque libre '+libre.toFixed(1)+' Go');
   if(!SEUL&&libre>=0&&libre<8){dire('ECHEC : moins de 8 Go libres sur le disque : rien n\'est tourne (regle du SUIVI)');process.exit(1);}
+  /* LES COURSES SANS ECRAN (la reference du controle) d'abord, 3 a la fois, HORS des verrous : rejouer.js --serie (plusieurs minutes chacune) */
+  {const RJ=path.resolve(__dirname,'..','..','..','..','labo','rejouer.js'),tampon=path.join(LABO,'tampon');fs.mkdirSync(tampon,{recursive:true});
+    const a9=PLAN.voitures.map(v=>v.rejeu).filter((x,i,A)=>A.indexOf(x)===i).filter(n=>{const r=path.join(LABO,'rejeux',n+'.json'),s=path.join(tampon,'serie-'+n+'.json');
+      if(!fs.existsSync(r))throw new Error('rejeu introuvable dans le labo du studio : '+n);return !fs.existsSync(s)||fs.statSync(s).mtimeMs<fs.statSync(r).mtimeMs;});
+    if(a9.length)dire('courses sans ecran a rejouer d\'abord : '+a9.join(', '));
+    let i=0;const un=()=>new Promise(ok=>{const n=a9[i++];if(!n)return ok();const t=Date.now();
+      const p=spawn(process.execPath,[RJ,path.join(LABO,'rejeux',n+'.json'),'--serie',path.join(tampon,'serie-'+n+'.json')],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:'ignore'});
+      p.on('close',c=>{dire('  sans ecran '+n+' : '+(c===0?'exacte':'DIFFERENTE de son rejeu (code '+c+')')+' en '+Math.round((Date.now()-t)/1000)+' s');un().then(ok);});});
+    await Promise.all([un(),un(),un()]);}
   if(!SEUL&&!a('sans-verrou-tournage')){
     for(let n=0;;n++){try{fs.mkdirSync(VERROU_T);fs.writeFileSync(path.join(VERROU_T,'qui'),'studio · plan '+NOM+' · depuis '+new Date().toISOString()+' · pid '+process.pid+'\n');tientTournage=true;break;}
       catch(e){if(n%20===0){let q='';try{q=fs.readFileSync(path.join(VERROU_T,'qui'),'utf8').trim();}catch(x){}dire('verrou du tournage tenu ('+q+') : j\'attends');}await dors(15000);}}
@@ -50,7 +59,7 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
     serveur=spawn(process.execPath,[path.join(__dirname,'serveur.js'),'--plan',PLAN_F,'--sortie',SORTIE],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:['ignore','pipe','ignore'],detached:true});
     const port=await new Promise((ok,ko)=>{let s='';const t=setTimeout(()=>ko(new Error('le serveur ne repond pas')),20000);serveur.stdout.on('data',d=>{s+=d;const m=/PORT (\d+)/.exec(s);if(m){clearTimeout(t);ok(+m[1]);}});});
     const NAV=NV.trouver(opt('navigateur',null));if(!NAV)throw new Error('aucun navigateur trouve (--navigateur <chemin>)');
-    const q=['x=1'];if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));
+    const q=['x=1'];if(SONDE)q.push('sonde=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));
     N=await NV.lancer(NAV,path.join(os.tmpdir(),'studio-profil-'+process.pid+'-'+Date.now()),'http://127.0.0.1:'+port+'/studio.html?'+q.join('&'),'1920,1200');
     dire('navigateur sans fenetre lance (profil neuf) : studio.html?'+q.join('&'));
     const t0=Date.now();let dernier='',fige=0,n=0;

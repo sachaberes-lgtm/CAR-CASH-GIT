@@ -5,11 +5,11 @@
      · les rejeux du labo du studio, et la MEME COURSE SANS ECRAN (ml/labo/rejouer.js --serie, un processus neuf, gardee au tampon) : son etat
        a chaque decision sert au CONTROLE D'EXACTITUDE, son hasard a chaque image sert a recaler le navigateur ;
      · la page du studio (studio.html) et le plan de tournage.
-   Il recoit : le verdict de chaque voiture (controle), les images codees du film (ecrites AU FIL DE L'EAU dans le MP4, mp4.js), la planche contact,
+   Il recoit : le verdict de chaque voiture (controle), les images finies du film (encodees AU FIL DE L'EAU par ffmpeg), la planche contact,
    la piste des evenements sonores. Rien d'autre ne s'ecrit sur le disque.
    usage : LABO_DIR=<labo du studio> node serveur.js --plan <plan.json> --sortie <dossier> [--port 0]   (lance par tourner.js) */
 'use strict';
-const http=require('http'),fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
+const http=require('http'),fs=require('fs'),path=require('path'),{spawnSync,spawn,execFileSync}=require('child_process');
 const A=process.argv.slice(2),opt=(n,d)=>{const i=A.indexOf('--'+n);return i>=0?A[i+1]:d;};
 if(!process.env.LABO_DIR){console.error('LABO_DIR obligatoire (le labo du studio)');process.exit(1);}
 const DEPOT=path.resolve(__dirname,'..','..','..','..','..'),ML=path.join(DEPOT,'ml'),JEU=path.join(DEPOT,'VERSION PRINCIPALE'),ICI=__dirname;
@@ -18,7 +18,6 @@ const {nomsHautNiveau,REQUETE,REQUETES}=require(path.join(ML,'reel','jeu-reel'))
 const {PORTES}=require(path.join(ML,'reel','sim-env-reel'));
 const PLAN_F=path.resolve(opt('plan','')),SORTIE=path.resolve(opt('sortie','.')),PORT0=+opt('port',0);
 fs.mkdirSync(SORTIE,{recursive:true});
-const MP4=require('./mp4');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png',
   '.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav',
   '.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.glb':'model/gltf-binary','.gz':'application/gzip','.webmanifest':'application/manifest+json'};
@@ -84,6 +83,12 @@ function controle(R){
   return b;
 }
 const PLAN=fs.existsSync(PLAN_F)?lisJson(PLAN_F):null;
+/* LES REGLAGES D'ENCODAGE : ceux de charte-son ($VIDEO_LABO/signaux/REGLAGES-PRETS dit ou ; le fichier reglages/reglages.json du depot une fois
+   fusionne), sinon ceux d'attente du SUIVI : H.264 High, CRF 14 (un original de montage, pas un envoi), image cle chaque seconde. */
+function encodage(){const d={preset:'slow',crf:14,g:60};
+  for(const f of [path.join(DEPOT,'ml','ecurie','portfolio','video-portfolio','reglages','reglages.json')]){const j=lisJson(f);if(j&&j.video){const v=j.video;
+    if(v.crf_master!=null)d.crf=+v.crf_master;else if(v.crf!=null)d.crf=+v.crf;if(v.preset)d.preset=String(v.preset).replace(/[^a-z]/g,'');if(v.gop)d.g=+v.gop;}}
+  return d;}
 const VERDICTS={};let film=null,filmInfo=null;
 const HOTES=new Set(['localhost','127.0.0.1']);
 const srv=http.createServer(async function(req,res){
@@ -104,17 +109,31 @@ const srv=http.createServer(async function(req,res){
       dire('controle '+(b.rejeu||'?')+' : '+(b.erreur?'ERREUR '+b.erreur:(b.exact?'EXACT':'DIFFERENT')+' · decisions '+b.decisions.join(' / ')+' · ecart max '+b.ecartMaxMetres+' m'+(b.premiereDifference?' · 1re difference a '+b.premiereDifference.seconde+' s':'')+(b.imageCoupee?' · image coupee '+b.imageCoupee:'')));
       fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
       res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify(b));}
-    /* LE FILM, au fil de l'eau : /__film/debut?w=&h=&ips=&nom= , puis /__film/images (paquets : [taille u32, cle u32] + octets), puis /__film/fin (avcC) */
+    /* LE FILM : ffmpeg, au fil de l'eau. La page envoie les images FINIES (1920 x 1080, RGBA, de haut en bas, deja melangees et etalonnees) ;
+       ffmpeg les convertit en BT.709 plage limitee et les encode (H.264 High, reglages communs : reglages.json de charte-son si present,
+       sinon ceux d'attente). Aucune image n'est ecrite sur le disque. /__film/debut?nom=&w=&h=&ips=  /__film/images (n images RGBA collees)  /__film/fin?ok=1 */
     if(p==='/__film/debut'&&req.method==='POST'){const nom=nom9(u.searchParams.get('nom'))||'film';
-      filmInfo={nom:nom,w:+u.searchParams.get('w'),h:+u.searchParams.get('h'),ips:+u.searchParams.get('ips')||60,fichier:path.join(SORTIE,nom+'.mp4')};
-      film=MP4.ouvrir(filmInfo.fichier,filmInfo);dire('film ouvert : '+nom+'.mp4 '+filmInfo.w+'x'+filmInfo.h+' '+filmInfo.ips+' i/s');res.writeHead(200);return res.end('{}');}
+      filmInfo={nom:nom,w:+u.searchParams.get('w'),h:+u.searchParams.get('h'),ips:+u.searchParams.get('ips')||60,fichier:path.join(SORTIE,nom+'.mp4'),images:0};
+      const E9=encodage(),args=['-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',filmInfo.w+'x'+filmInfo.h,'-r',String(filmInfo.ips),'-i','-',
+        '-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p','-c:v','libx264','-profile:v','high','-preset',E9.preset,'-crf',String(E9.crf),
+        '-g',String(E9.g),'-bf','2','-r',String(filmInfo.ips),'-fps_mode','cfr','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-movflags','+faststart',
+        '-metadata','comment=CASH CAR studio '+nom,filmInfo.fichier+'.part.mp4'];
+      film=spawn('ffmpeg',args,{stdio:['pipe','ignore','pipe']});film.err='';film.stderr.on('data',d=>{film.err=(film.err+d).slice(-2000);});
+      film.fin=new Promise(ok=>film.on('close',c=>ok(c)));film.on('error',e=>{film.err+=String(e);});
+      dire('film ouvert : '+nom+'.mp4 '+filmInfo.w+'x'+filmInfo.h+' '+filmInfo.ips+' i/s · ffmpeg '+args.slice(10).join(' '));res.writeHead(200);return res.end('{}');}
     if(p==='/__film/images'&&req.method==='POST'){const d=await corps(req);if(!film){res.writeHead(400);return res.end('pas de film ouvert');}
-      let n=0;for(let o9=0;o9<d.length;){if(o9+8>d.length||o9+8+d.readUInt32LE(o9)>d.length){res.writeHead(400);return res.end('envoi coupe');}
-        const l=d.readUInt32LE(o9),k=d.readUInt32LE(o9+4);film.ajoute(d.subarray(o9+8,o9+8+l),!!k);o9+=8+l;n++;}
-      res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify({recues:n,total:film.images()}));}
-    if(p==='/__film/fin'&&req.method==='POST'){const d=await corps(req);if(!film){res.writeHead(400);return res.end('pas de film ouvert');}
-      const r=film.fermer(d);film=null;dire('film ferme : '+filmInfo.nom+'.mp4 · '+r.images+' images · '+r.duree_s+' s · '+Math.round(r.octets/1048576)+' Mo');
-      res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify(Object.assign({fichier:filmInfo.fichier},r)));}
+      const t=filmInfo.w*filmInfo.h*4;if(d.length%t){res.writeHead(400);return res.end('envoi coupe ('+d.length+' octets)');}
+      if(film.exitCode!==null){res.writeHead(500);return res.end('ffmpeg arrete : '+film.err);}
+      await new Promise(ok=>{if(film.stdin.write(d))ok();else film.stdin.once('drain',ok);});filmInfo.images+=d.length/t;
+      res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify({total:filmInfo.images}));}
+    if(p==='/__film/fin'&&req.method==='POST'){if(!film){res.writeHead(400);return res.end('pas de film ouvert');}
+      film.stdin.end();const c=await film.fin,ok=u.searchParams.get('ok')==='1';
+      const final=ok?filmInfo.fichier:filmInfo.fichier.replace(/\.mp4$/,'-refuse.mp4');
+      if(c===0)fs.renameSync(filmInfo.fichier+'.part.mp4',final);
+      let pr=null;try{pr=JSON.parse(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-count_frames','-show_entries','stream=nb_read_frames,width,height,r_frame_rate,pix_fmt,color_space,color_primaries,color_transfer,color_range,profile','-of','json',final],{encoding:'utf8'})).streams[0];}catch(e){}
+      const r={fichier:final,code:c,images:filmInfo.images,duree_s:+(filmInfo.images/filmInfo.ips).toFixed(3),octets:c===0?fs.statSync(final).size:0,ffprobe:pr,erreur:c?film.err:null};
+      film=null;dire('film ferme : '+JSON.stringify(r));
+      res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify(r));}
     /* fichiers annexes du film : planche contact (jpeg), evenements sonores et journal des images (json) */
     if(p==='/__annexe'&&req.method==='POST'){const n=String(u.searchParams.get('nom')||'').replace(/[^\w.-]/g,'');if(!/\.(jpg|png|json)$/.test(n)){res.writeHead(400);return res.end('nom refuse');}
       const d=await corps(req);fs.writeFileSync(path.join(SORTIE,n),d);dire('annexe ecrite : '+n+' ('+Math.round(d.length/1024)+' Ko)');res.writeHead(200);return res.end('{}');}
