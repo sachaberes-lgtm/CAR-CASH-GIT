@@ -15,21 +15,29 @@ const PLANS=[[0,'A1 entrée, titre'],[150,"A2 l'ADN"],[300,'A3 se placer'],[412,
   [600,'B1 génération 1'],[900,'B2 au ras du sol'],[1200,'B3 sélection'],[1350,'C1 gén. 1'],[1575,'C2 gén. 10'],[1725,'C3 gén. 51'],
   [1838,'C4 gén. 100'],[1913,'C5 gén. 215'],[2100,'D1 les cinq'],[2400,'D2 la montée'],[2550,'E1 la pose longue'],[3000,"E2 l'œuvre"]];
 const nomPlan=F=>{let p=PLANS[0][1];for(const[a,b]of PLANS)if(F>=a)p=b;return p;};
-/* les films du brouillon */
-const BR=path.join(ICI,'..','plans','brouillon');
-const films=fs.readdirSync(BR).filter(f=>f.endsWith('.json')).map(f=>{const P=JSON.parse(fs.readFileSync(path.join(BR,f),'utf8'));
-  const d=path.join(LABO,'ch4','brouillon',P.nom.replace(/-brouillon$/,'')),mp4=path.join(d,P.nom+'.mp4');
-  let im=null;try{im=JSON.parse(fs.readFileSync(path.join(d,'images.json'),'utf8'));}catch(e){}
-  return {P,mp4:fs.existsSync(mp4)?mp4:null,im,doublures:P.voitures.map(v=>v.rejeu.replace(/-g\d+$/,''))};});
+/* les films : pour chaque plan, le film final ($VIDEO_LABO/ch4/films/<plan>/), sinon l'essai (ch4/essai/<plan>/, ses premieres images
+   seulement), sinon le brouillon (ch4/brouillon/<plan>/, doublures a 2 i/s) ; v2c (6/12, chef : « refais la planche v2c sur les vrais films ») */
+const FI=path.join(ICI,'..','plans','final'),BR=path.join(ICI,'..','plans','brouillon');
+const lire=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'));}catch(e){return null;}};
+const sources=[];
+for(const f of fs.readdirSync(FI).filter(f=>f.endsWith('.json'))){const P=lire(path.join(FI,f));if(!P||!P.nom)continue;
+  for(const [genre,dos,nomF,PP] of [['film','films',P.nom,P],['essai','essai',P.nom,P],['brouillon','brouillon',P.nom+'-brouillon',lire(path.join(BR,P.nom+'-brouillon.json'))]]){
+    if(!PP)continue;const d=path.join(LABO,'ch4',dos,P.nom),mp4=path.join(d,nomF+'.mp4');if(!fs.existsSync(mp4))continue;
+    const im=lire(path.join(d,'images.json')),c=lire(path.join(d,'controle.json'));
+    const n=im&&im.images?im.images.length:Math.round(PP.duree*PP.ips);
+    sources.push({genre,P:PP,debut:P.debutDansLeChapitre,mp4,im,n,
+      echec:!!(c&&c._plan&&((c._plan.traversees&&c._plan.traversees.ok===false)||(c._plan.garde&&c._plan.garde.ok===false))),
+      doublures:genre==='brouillon'?PP.voitures.map(v=>v.rejeu.replace(/-g\d+$/,'')):[]});}}
+const ORDRE={film:0,essai:1,brouillon:2};sources.sort((a,b)=>ORDRE[a.genre]-ORDRE[b.genre]);
 function image(mp4,i){return execFileSync('ffmpeg',['-v','error','-i',mp4,'-vf','select=eq(n\\,'+i+')','-frames:v','1','-f','image2pipe','-c:v','mjpeg','-q:v','3','-'],{maxBuffer:1<<26});}
 const secondes=[];
 for(let k=0;k<55;k++){const F=60*k;
-  const fm=films.find(x=>F>=x.P.debutDansLeChapitre&&F<x.P.debutDansLeChapitre+Math.round(x.P.duree*60));
+  const fm=sources.find(x=>{if(F<x.debut||F>=x.debut+Math.round(x.P.duree*60))return false;return Math.round((F-x.debut)/60*x.P.ips)<x.n;});
   let fond=null,etiq=null,note='MAQUETTE (pas de film)';
-  if(fm&&fm.mp4){const n=fm.im?fm.im.images.length:Math.round(fm.P.duree*fm.P.ips),i=Math.min(n-1,Math.round((F-fm.P.debutDansLeChapitre)/60*fm.P.ips));
+  if(fm){const i=Math.min(fm.n-1,Math.round((F-fm.debut)/60*fm.P.ips));
     fond='data:image/jpeg;base64,'+image(fm.mp4,i).toString('base64');
-    if(fm.im&&fm.im.images[i])etiq=fm.im.images[i].ecran.map((e,j)=>({x:e[0],y:e[1],vis:e[4],rejeu:fm.im.voitures[j]}));
-    note='jeu : '+fm.P.nom.replace(/-brouillon$/,'')+' · '+[...new Set(fm.doublures)].slice(0,4).join(' ')+(fm.doublures.length>4?' …':'');}
+    if(fm.im&&fm.im.images[i]&&fm.im.images[i].ecran)etiq=fm.im.images[i].ecran.map((e,j)=>({x:e[0],y:e[1],vis:e[4],rejeu:fm.im.voitures[j]}));
+    note=fm.genre.toUpperCase()+(fm.echec?' (EN ECHEC)':'')+' · '+fm.P.nom.replace(/-brouillon$/,'').replace(/^ch4-/,'')+' i'+i+(fm.doublures.length?' · doublures':'');}
   secondes.push({k,F,plan:nomPlan(F),fond,etiq,note});}
 const police=fs.readFileSync(path.join(RACINE,'VERSION PRINCIPALE/assets/fonts/pressstart2p.woff2')).toString('base64');
 const html=`<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:"Press Start 2P";src:url(data:font/woff2;base64,${police}) format("woff2");}</style></head><body>
@@ -50,7 +58,7 @@ window.poser=async function(s){
     x.save();x.font='16px "Press Start 2P"';x.textAlign='center';x.shadowColor=A.couleurGen(g);x.shadowBlur=10;x.fillStyle=A.couleurGen(g);x.fillText('GÉN. '+g,e.x,e.y);x.restore();});
   const c=(s.k%COL)*TW,r=Math.floor(s.k/COL)*(TH+BAR);p.imageSmoothingQuality='high';p.drawImage(cv,c,r,TW,TH);
   p.fillStyle='#120b24';p.fillRect(c,r+TH,TW,BAR);p.fillStyle='#ffc53d';p.font='bold 13px monospace';p.fillText(String(s.k).padStart(2,'0')+' s · '+s.F+' · '+s.plan,c+6,r+TH+16);
-  p.fillStyle=s.fond?'#8c87a3':'#ff5b7a';p.font='11px monospace';p.textAlign='right';p.fillText(s.note.slice(0,46),c+TW-6,r+TH+16);p.textAlign='left';
+  p.fillStyle=!s.fond||/ECHEC|doublures/.test(s.note)?'#ff5b7a':'#8c87a3';p.font='11px monospace';p.textAlign='right';p.fillText(s.note.slice(0,46),c+TW-6,r+TH+16);p.textAlign='left';
   return cv.toDataURL('image/jpeg',.9);
 };
 window.planche=()=>pl.toDataURL('image/jpeg',.88);

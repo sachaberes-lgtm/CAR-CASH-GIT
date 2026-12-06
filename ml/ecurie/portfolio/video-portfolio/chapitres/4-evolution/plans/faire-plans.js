@@ -71,19 +71,23 @@ function plans(q){
       temps:[{a:0,course:c0},{a:d,course:+(c0+d).toFixed(3)}],
       plans:[{de:0,a:d,camera:'poursuite',cible:rj,recul:11,hauteur:3,cote:2.5,vise:10,fov:56}]});}
   /* D-E : les cinq ensemble, la montee, puis la pose longue (le ciel, la camera redescend). La pose longue elle-meme (117 trainees)
-     est une demande au studio (pas encore faite) : ce plan donne le mouvement de camera et les cinq, la pose s'y ajoutera. */
-  const cinq=['g1','g10','g51','g100','g215'];
-  L.push({nom:'ch4-DE-evolution',debut:2100,duree:20,note:"D1 les cinq ensemble, D2 la montee, E la pose longue (camera qui redescend)",
-    voitures:cinq.map(k=>({rejeu:r(k),teinte:{couleur:GEN[+k.slice(1)],force:0.45},trainee:GEN[+k.slice(1)]})),
-    hote:r('g215'),
-    /* D1 dans la meilleure fenetre du casting (vols groupes, salto, croisement en l'air : 15,6-17,4 s) ; la montee part a 21,5 s :
-       la generation 1 tombe a 21,73 s sous la camera qui s'eleve */
-    temps:[{a:0,course:16.5},{a:20,course:36.5}],
-    plans:[{de:0,a:5,camera:'poursuite',cible:'groupe',recul:[14,10],hauteur:[1.8,2.6],vise:12,fov:52},
+     est une demande au studio (pas encore faite) : ce plan donne le mouvement de camera et les cinq, la pose s'y ajoutera.
+     (6/12 ~11 h 30, essai DE sur 6000481 : TRAVERSEE g1/g10.) Les meneurs des generations 1 et 10 roulent EXACTEMENT la meme ligne au debut
+     de chaque graine (6000481 : jusqu'a 17,4 s), donc deux caisses l'une dans l'autre. Banc des 12 graines (casting/max-entiere/trajectoires) :
+     6000333 est la seule ou les cinq restent a moins de 150 m sans se chevaucher, de 10,4 a 13,2 s (la 1 et la 10 se separent a 10,2 s ;
+     la 51 et la 215 se frolent a 13,3 s). D1 = ces 2,75 s de course au ralenti x0,55 (5 s de film) ; la montee repart a 13,6 s, apres le
+     frolement, sur la coupe (deux images de file au changement de plan). Memes cerveaux, meme jeu v1627, regime max que les rejeux de C. */
+  const cinq=['g1','g10','g51','g100','g215'],D1G='g6000333',rd=k=>'meneur-'+k+'-'+D1G;
+  const ipsD=q?2:60,tD=[];for(let i=0;i<20*ipsD;i++)tD.push(+(i<5*ipsD?10.4+i*(2.75/(5*ipsD)):13.6+(i-5*ipsD)/ipsD).toFixed(5));
+  L.push({nom:'ch4-DE-evolution',debut:2100,duree:20,note:"D1 les cinq ensemble (graine 6000333, 10,4-13,15 s au ralenti), D2 la montee, E la pose longue (camera qui redescend)",
+    voitures:cinq.map(k=>({rejeu:rd(k),teinte:{couleur:GEN[+k.slice(1)],force:0.45},trainee:GEN[+k.slice(1)]})),
+    hote:rd('g215'),
+    temps:{table:tD},
+    plans:[{de:0,a:5,camera:'poursuite',cible:'barycentre',recul:[58,48],hauteur:[16,12],vise:35,fov:50},
       /* brouillon 1 : la montee ne prend que hauteur [h0, h1] et devant en nombre (des cles donnaient NaN : ecran noir). D2 monte, puis E
          un drone haut qui redescend lentement sur le groupe (« fais-la vivre ») */
-      {de:5,a:7.5,camera:'montee',cible:'groupe',hauteur:[3,260],recul:10,devant:180,fov:[55,62]},
-      {de:7.5,a:20,camera:'drone',cible:'groupe',hauteur:[260,90],recul:[-80,-35],vise:40,fov:[62,58]}],
+      {de:5,a:7.5,camera:'montee',cible:'barycentre',hauteur:[14,260],recul:40,devant:180,fov:[52,62]},
+      {de:7.5,a:20,camera:'drone',cible:'barycentre',hauteur:[260,90],recul:[-80,-35],vise:40,fov:[62,58]}],
     trainee:{duree:0.8,largeur:0.12,eclat:1.8},
     poseLongue:{note:"a faire par le studio : les trainees de 117 courses (une par pilote de tete distinct, generations 1 a 215), visibles a partir de t(g) = 7.5 + 7.5 * ((g-1)/214)^(1/2.2) s du film, couleur par generation ; liste : schemas/donnees-anim.js suite[g][4..5]"}});
   return L;
