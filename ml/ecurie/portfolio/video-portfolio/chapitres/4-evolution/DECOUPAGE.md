@@ -69,7 +69,7 @@ Temps = images du chapitre. M = mesure (M1 = 0–149). « Studio » = tourné da
 | **P8 au ras du sol** | 1200–1499 | 5 s | 9–10 | Travelling au ras de la route au milieu de la meute ; les bots tombent un par un | — | moteurs, chutes | studio |
 | **P9 le classement** | 1500–1799 | 5 s | 11–12 | Les 26 voitures en grille, rangées par leur vraie note (12 courses chacun). T3 (1575) : les 6 renvoyés virent au gris puis se désagrègent en pixels (1612–1680). M12 (1650) : les 6 parents se dédoublent, l'enfant prend une teinte légèrement changée et glisse dans une place libre. T3 (1725) : le compteur passe à 2 | T3 M11 **SÉLECTION** · M12 **MUTATION** · T3 M12 **GÉNÉRATION SUIVANTE** | 8-bit de désintégration ; « pop » de naissance | 2D sur vignettes du studio |
 | **P10 la boucle s'emballe** | 1800–2099 | 5 s | 13–14 | La même grille, avec les vraies données de chaque génération : 2 générations par mesure (M13), puis une par temps (M14) ; les trois mots clignotent avec | compteur **GÉNÉRATION 2 → 7** | tics de plus en plus serrés | 2D |
-| **P11 l'évolution en un seul plan** | 2100–2399 | 5 s | 15–16 | Cinq bots partent ensemble sur la même route, chacun la couleur de sa génération : **GÉN. 0** (le témoin) · **23** (1ᵉʳ sacre) · **100** (le meilleur de la gén. 100) · **179** (2ᵉ sacre) · **215** (le meilleur aujourd'hui). M15 en temps réel, poursuite basse ; M16 la caméra s'élève, le temps accélère, chacun laisse sa traînée, les plus anciens tombent les premiers (une gerbe de pixels à l'endroit de la chute) | une étiquette pixel au-dessus de chaque voiture (**GÉN. 0** …) | moteurs, puis souffle | studio |
+| **P11 l'évolution en un seul plan** | 2100–2399 | 5 s | 15–16 | Cinq bots partent ensemble sur la même route, chacun la couleur de sa génération : **GÉN. 0** (le témoin) · **23** (1ᵉʳ sacre) · **100** (le meilleur de la gén. 100) · **179** (2ᵉ sacre) · **215** (le meilleur aujourd'hui). M15 en temps réel, poursuite basse ; M16 la caméra s'élève, le temps accélère, chacun laisse sa traînée sur la route 0 ; les plus récents prennent l'avance (une gerbe de pixels là où l'un tombe, s'il tombe) | une étiquette pixel au-dessus de chaque voiture (**GÉN. 0** …) | moteurs, puis souffle | studio |
 | **P12 la pose longue** | 2400–2999 | 10 s | 17–20 | La caméra continue de monter jusqu'au-dessus des nuages. Les traînées s'ajoutent **génération après génération**, dans l'ordre : le meilleur de chaque génération sur la même graine, couleur de sa génération (violet → rose → cyan → or). Les premières lignes s'éparpillent et s'arrêtent tôt ; les dernières vont loin et se resserrent en un faisceau. Le compteur en surimpression suit exactement les traînées posées : **8 → 215**, lent puis de plus en plus vite | compteur **GÉNÉRATION 8 → 215** ; M17 **JOUR ET NUIT** ; M19 **~300 COURSES / HEURE** | nappe qui monte, tics du compteur qui s'accélèrent ; impact quand il se pose sur 215 (image 3 000) | studio + 2D |
 | **P13 l'œuvre** | 3000–3299 | 5 s | 21–22 | Le compteur se pose sur 215 (impact) et s'efface ; image tenue, dérive très lente : la pose longue entière, toutes les générations, le faisceau d'or au centre | M22 (3150) **216 GÉNÉRATIONS · 70 815 COURSES** | souffle, silence | studio + 2D |
 
@@ -95,6 +95,13 @@ courses ; gén. 215 : `26f6e3b232ff`, palier 12,2 sur 60 courses, le meneur actu
 **P12, la pose longue** : les courses du meilleur de chaque génération (0 à 215) sur une même graine, et au besoin les trois premiers (648
 courses). **Le resserrement sera mesuré avant d'être montré** (écart moyen des trajectoires par tranche de générations) ; s'il n'y est pas, le plan
 reste beau mais le texte ne dit rien de plus.
+
+**La route 0** (constat du casting, 6/12) : sur une même graine, seule la première route (60 à 110 s de course) est commune à toutes les voitures.
+P7-P8, P11 et P12 se tournent donc sur la route 0, version du jeu `cashcar-v1627`. Conséquences :
+- **P11** : à des paliers estimés de 7 à 12, ces pilotes ne meurent sans doute pas sur la route 0. Le plan ne promet donc pas « les anciens
+  tombent » : il montre **qui va le plus loin le plus vite** sur la même route, et les chutes seulement si elles y arrivent vraiment. Le casting
+  mesure ; je cale le plan sur ce qu'il trouve (en accéléré, la route 0 entière tient dans les 2,5 s de M16).
+- **P12** : la pose longue est faite des traînées de la route 0 : la même route pour toutes, c'est ce qui rend le resserrement lisible.
 
 ## 6. Le son (sans musique)
 
