@@ -1,0 +1,89 @@
+# Vidéo portfolio — le suivi commun
+
+À lire en premier par toute session qui travaille sur la vidéo, puis `SCRIPT.md` (le script), `ml/ecurie/PASSATION.md`,
+`ml/ecurie/portfolio/outils/video-mosaique/LISEZ-MOI.md` et `ml/ecurie/portfolio/outils/video-neurones/LISEZ-MOI.md` (les outils de
+tournage existants et leurs pièges : sauvegarde du jeu qui reste dans le navigateur, départ à froid, navigateur qui se relance, etc.).
+
+Commencé le 6/12/2026. Branche commune : `video-portfolio` (partie de `bots-ecurie`, jamais poussée sans l'accord de Sacha).
+
+## 1. L'exigence
+
+Le rendu d'un trailer de vrai studio. Le jeu doit avoir l'air incroyable ; maîtrise du montage, du son, du rythme et de la typo. Aucun plan qui
+traîne, aucune transition cheap, aucun texte mal aligné, aucun saut de couleur, aucune image pixelisée. Un plan qui n'est pas au niveau se refait
+ou se remplace. Le script est une base, pas une limite : une meilleure idée se propose à Sacha. **Tout est tourné neuf** : les films d'aperçu
+existants (mosaïque des 8 bots, film de l'expert) ne servent que de repère, ils sont trop pixelisés.
+
+## 2. Qui fait quoi (une session par partie, toutes en même temps)
+
+Chaque session travaille dans son propre worktree, sur sa propre branche partie de `video-portfolio`, et **n'écrit que dans ses dossiers**.
+Elle commite sur sa branche quand elle veut ; elle ne pousse rien et ne fusionne rien dans `main`, `bots-ecurie` ni `video-portfolio`.
+L'assemblage (étape 5), la musique (6), la relecture extérieure (7) et les trois rendus (8) sont faits à la fin par la session chef, qui
+fusionne les branches dans `video-portfolio`.
+
+| session | ce qu'elle fabrique | ses dossiers dans le dépôt (sous `ml/ecurie/portfolio/video-portfolio/`) |
+|---|---|---|
+| `studio` | le studio de tournage : toutes les voitures dans une seule scène 3D, caméras scriptables, rendu image par image 4K → 1080p avec flou de mouvement, contrôle d'exactitude | `studio/` |
+| `charte-son` | le fichier de réglages, la charte graphique en code (titres, cartons, compteurs, animations de texte), la carte des temps des boucles, les sons du jeu enregistrés proprement | `reglages/`, `charte/`, `son/` |
+| `casting` | les courses : beaucoup de courses sans écran, puis les graines et les pilotes qui donnent les plus beaux moments, pour chaque scène du plan de fabrication | `casting/` |
+| `ch1` … `ch7` | un chapitre chacun : découpage, graphismes propres au chapitre, plans tournés, fichier vidéo du chapitre (sans musique) | `chapitres/N-nom/` |
+
+Les noms de dossier des chapitres : `1-accroche`, `2-le-jeu`, `3-le-defi`, `4-evolution`, `5-galeres`, `6-expert`, `7-rester-humain`.
+
+## 3. Le labo commun (hors du dépôt)
+
+Les films, rejeux et rendus ne vont **jamais** dans git (le dépôt est public, les fichiers sont lourds). Ils vont dans le labo commun, un dossier
+hors du dépôt dont le chemin est donné aux sessions par leur consigne (dans le code : la variable d'environnement `VIDEO_LABO`, jamais un
+chemin écrit en dur). Chaque session écrit seulement dans `$VIDEO_LABO/<sa-session>/` et lit celui des autres.
+
+- `$VIDEO_LABO/etat/<session>.md` : l'état de chaque session, tenu par elle seule (ce qui est fait, ce qui attend, sa branche, son dernier commit).
+- `$VIDEO_LABO/signaux/` : un fichier par livraison, posé par la session qui livre, par exemple `CHARTE-PRETE`, `REGLAGES-PRETS`, `STUDIO-PRET`,
+  `CASTING-meute-public-PRET`. Le fichier dit la branche, le commit et ce qui est livré. Pour s'en servir : `git merge <cette branche>` dans
+  la sienne (branche locale, rien n'est poussé). Une livraison corrigée pose `…-v2`, etc.
+- `$VIDEO_LABO/demandes/<de>-pour-<a>.md` : une demande d'une session à une autre (un plan de caméra en plus, une course de plus).
+
+## 4. Les ressources du Mac (Apple M4, 10 cœurs, 16 Go, **peu de disque**)
+
+- **Navigateur sans fenêtre** : toujours par `verrou-banc.sh` (deux navigateurs à la fois au plus sur tout le Mac, consigne de Sacha). Une place
+  tenue plus de 15 minutes est reprise : un rendu long réécrit l'heure de sa place toutes les 10 minutes. Toujours rendre la place, même après un
+  échec.
+- **Un tournage à la fois** (règle de Sacha) : en plus du verrou du banc, un rendu de film prend `$VIDEO_LABO/verrou-tournage` (créé par
+  `mkdir`, avec dedans qui et depuis quand) et le rend à la fin. Un profil de navigateur neuf et une sauvegarde du jeu vide par film.
+- **Courses sans écran (node)** : trois processus à la fois au plus par session, quatre pour `casting`.
+- **Disque** : environ 17 Go libres au départ. Aucune suite d'images gardée sur le disque (les images vont directement à l'encodeur) ; chaque
+  session garde son dossier du labo sous 3 Go ; avant chaque rendu, vérifier qu'il reste au moins 8 Go libres, sinon s'arrêter et le dire.
+- **ffmpeg n'est pas installé sur le Mac** (ni Homebrew). Ne rien télécharger ni installer sans l'accord de Sacha : la question lui est posée.
+  En attendant, l'encodage passe par le navigateur (WebCodecs, comme `video-mosaique/mosaique.html`).
+- **Le Xeon et le Ryzen ne sont pas joignables depuis ce Mac** (aucune connexion à distance). Le Ryzen se lit par git
+  (`git fetch origin evolution-ryzen`). Ce qui ne vit que sur le Xeon (le champion de l'expert `d1760aa670de`, son état de pépinière) est
+  demandé à Sacha.
+
+## 5. Les règles
+
+- Ne rien modifier dans le jeu (`code/`, `VERSION PRINCIPALE/`), ni dans `ml/bot`, `ml/evolution`, `ml/labo`. Les outils existants se lisent et
+  se copient, ils ne se modifient pas.
+- Dépôt public : aucune clé, aucun chemin personnel, aucun nom de PC (« le Xeon », « le Ryzen », « le Mac »).
+- **Les chiffres à l'écran viennent des vraies données**, jamais inventés : chaque chiffre affiché a sa source (fichier, commande) notée dans le
+  suivi du chapitre. Un chiffre du script qui ne se retrouve pas dans les données se signale à Sacha au lieu d'être affiché.
+- Un film n'est gardé que s'il est exact : chaque voiture refait sa course sans écran, écart 0 m à chaque décision, autant de décisions des deux
+  côtés, aucune image coupée.
+- Les plans réels (le collectif, les PC la nuit, les mains) viennent de Sacha : en attendant, un carton de remplacement net, de la bonne durée,
+  marqué « PLAN RÉEL À VENIR ».
+- Le carton de fin affiche `CASH CAR · [NOM DU COLLECTIF]` tant que Sacha n'a pas donné le nom.
+- Chaque chapitre : un fichier vidéo à lui, **sans musique** (seulement les sons du jeu), aux réglages communs, de la durée exacte du script (en
+  images à 60 i/s). Une transition entre deux chapitres se fait dans le fichier du chapitre suivant. Avant le chapitre complet, un essai de 10 s.
+  Après le chapitre, une planche contact (une image par seconde) montrée à Sacha dans la session du chapitre ; **on attend son accord**.
+- Tenir à jour le `SUIVI.md` de son propre dossier (réglages utilisés, ce qui est fait, ce qui reste, sources des chiffres) pour qu'une autre
+  session puisse reprendre exactement où on en est.
+
+## 6. Ce que Sacha doit fournir (demandé le 6/12)
+
+- ffmpeg sur le Mac (ou l'accord pour l'installer), pour l'assemblage sans réencodage et le mixage à -14 LUFS.
+- Du Xeon : le génome du champion de l'expert `d1760aa670de` (ou son rejeu de la graine 6000481), pour les chapitres 1 et 6.
+- Les plans réels (collectif au travail, deux PC dans la pièce de nuit, mains sur le clavier), téléphone en 4K, plans fixes ou lents de 5 à 10 s.
+- Le nom du collectif.
+
+## 7. Le journal
+
+| quand | quoi |
+|---|---|
+| 6/12 | Script posé (`SCRIPT.md`), branche `video-portfolio`, dix sessions lancées en même temps : `studio`, `charte-son`, `casting`, `ch1` à `ch7`. |
