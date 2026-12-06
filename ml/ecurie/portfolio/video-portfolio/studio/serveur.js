@@ -24,6 +24,17 @@ const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 const journal=path.join(SORTIE,'serveur.log'),dire=s=>{try{fs.appendFileSync(journal,'['+new Date().toTimeString().slice(0,8)+'] '+s+'\n');}catch(e){}};
 
 /* LA PAGE DU JEU : exactement celle de la salle de projection (ml/labo/projection.js, pageJeu) */
+/* ===== LE STOCKAGE DU SIMULATEUR (6/12, ch2 et chef : « tmax ») =====
+   La sauvegarde du jeu se lit et s'ecrit par PROPRIETE (localStorage[SAVE.K], code/sauvegarde.js), pas par getItem/setItem : le prelude, qui ne
+   bouche que ces trois methodes, la laissait passer. Une course du navigateur qui allait jusqu'a sa fin ecrivait donc la vraie sauvegarde de
+   l'origine du studio, et la page suivante (le second essai du controle, ou la voiture suivante du plan) partait avec : de l'argent en banque,
+   le x2 du jour deja pris, ECOD.k = 1 au lieu de 2 (denom 0,75 au lieu de 1,5 ; MESURE : main-ch2-g6000481, « argent 3,26 contre 4,91 a 4,2 s »).
+   Le simulateur (ml/reel/sim-env-reel.js) donne au jeu deux objets simples : getItem rend null, une ecriture par propriete reste dans la page.
+   La page de projection recoit exactement les memes, avant le jeu. */
+const STOCKAGE_SIM='<script>(function(){function neuf(){return {getItem(){return null;},setItem(){},removeItem(){}};}const l=neuf(),s=neuf();'+
+  'try{Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return l;}});}catch(e){}'+
+  'try{Object.defineProperty(window,"sessionStorage",{configurable:true,get:function(){return s;}});}catch(e){}'+
+  'window.__STOCKAGE_SIM=(window.localStorage===l&&window.sessionStorage===s);})();</script>';
 function pageJeu(){
   let html=fs.readFileSync(path.join(JEU,'index.html'),'utf8');
   const blocs=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)],b=blocs.find(m=>m[1].includes('survTick')&&m[1].includes('buildTrack'));
@@ -31,7 +42,7 @@ function pageJeu(){
   const k9=b.index+'<script>'.length+b[1].lastIndexOf('})();');
   html=html.slice(0,k9)+PORTES+html.slice(k9);
   html=html.replace(/<script([^>]*?)\ssrc="([^"]+)"([^>]*)><\/script>/g,(m,a,src)=>/^(vendor\/|figures\.js)/.test(src)?m:'<!-- (studio) pas charge, comme dans le simulateur : '+src+' -->');
-  return html.replace(/<head>/i,'<head><script src="/__labo/prelude.js"></script><style>#splash{display:none!important}</style>');
+  return html.replace(/<head>/i,'<head><script src="/__labo/prelude.js"></script>'+STOCKAGE_SIM+'<style>#splash{display:none!important}</style>');
 }
 const dedans=(racine,f)=>{const r=path.relative(racine,f);return !!r&&!r.startsWith('..')&&!path.isAbsolute(r);};
 function module9(f){
