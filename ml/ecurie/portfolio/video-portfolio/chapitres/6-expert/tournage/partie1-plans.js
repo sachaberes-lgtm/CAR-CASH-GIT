@@ -36,14 +36,17 @@ const camera=[{de:0,a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vis
    En attendant « haut: caisse » au studio : de 436 a 442 (le demi-tonneau est a 437-441) la camera passe du cote du toit (hauteur 2,6 -> -2,6 le long du haut du monde) en
    tournant de 180 degres (roulis), puis reste ainsi : le toit est en haut de l'image (cadrage.js --toujours, critere du toit a +-60 degres). */
 const FLIP=436,FLIP_A=442,SENS=1,ROULIS=JSON.parse(fs.readFileSync(path.join(__dirname,'partie1-robot-roulis.json'),'utf8'));   /* roulis de 442 a 860 : clés tirées de la mesure du toit (voir ce fichier) */
-const cameraR=[{de:0,a:FLIP/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
-  {de:FLIP/60,a:FLIP_A/60,camera:'poursuite',cible:null,recul:7,hauteur:[2.6,-2.6],viseHaut:0,vise:2,fov:62,roulis:[0,180*SENS],lissage:3},
-  {de:FLIP_A/60,a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:-2.6,viseHaut:-0.8,vise:2,fov:62,roulis:{cles:ROULIS.cles},lissage:3}];
+/* les coupes au milieu de deux images ((n - 0,5)/60 : l'image n ouvre le plan ; regle de la chef, etat/studio.md : une coupe pile sur une image
+   peut l'envoyer au plan d'avant, une secousse d'une image) */
+const C9=n=>(n-0.5)/60;
+const cameraR=[{de:0,a:C9(FLIP),camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
+  {de:C9(FLIP),a:C9(FLIP_A),camera:'poursuite',cible:null,recul:7,hauteur:[2.6,-2.6],viseHaut:0,vise:2,fov:62,roulis:[0,180*SENS],lissage:3},
+  {de:C9(FLIP_A),a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:-2.6,viseHaut:-0.8,vise:2,fov:62,roulis:{cles:ROULIS.cles},lissage:3}];
 /* verdict partie 1 v1, point 6 : a la mort de l'humaine (choc a l'image ~599) la caisse faisait ~170 px, floue. De 580 la poursuite se rapproche
    (recul 7 -> 5,5, hauteur 2,6 -> 2,1), presque sans lissage (la camera ne traine plus derriere la caisse qui s'arrete) et l'obturateur passe a 0,2. */
-const cameraH=[{de:0,a:580/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
-  {de:580/60,a:600/60,camera:'poursuite',cible:null,recul:[7,5.5],hauteur:[2.6,2.1],vise:2,fov:62,lissage:1,obturateur:0.2},
-  {de:600/60,a:N/60,camera:'poursuite',cible:null,recul:5.5,hauteur:2.1,vise:2,fov:62,lissage:1,obturateur:0.2}];
+const cameraH=[{de:0,a:C9(580),camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
+  {de:C9(580),a:C9(600),camera:'poursuite',cible:null,recul:[7,5.5],hauteur:[2.6,2.1],vise:2,fov:62,lissage:1,obturateur:0.2},
+  {de:C9(600),a:N/60,camera:'poursuite',cible:null,recul:5.5,hauteur:2.1,vise:2,fov:62,lissage:1,obturateur:0.2}];
 const plan=(nom,rejeu,teinte,table,note,cams)=>({nom:nom,note:note,ips:60,duree:+(N/60).toFixed(4),
   sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
   voitures:[{rejeu:rejeu,nom:nom}],hote:rejeu, /* 6/12 matin : plus de teinte (on ne peint pas la voiture du jeu) ; « teinte » reste en argument, inutilise */

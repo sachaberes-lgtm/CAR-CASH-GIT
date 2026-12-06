@@ -447,7 +447,7 @@
  "plans": [
   {
    "de": 0,
-   "a": 1.3667,
+   "a": 1.358333,
    "nom": "JADE DE NUIT : LE DERNIER SAUT (poursuite qui plonge, repere a plat)",
    "camera": "poursuite",
    "cible": "expert-g6000481",
@@ -465,8 +465,8 @@
    "plat": true
   },
   {
-   "de": 1.3667,
-   "a": 2.0667,
+   "de": 1.358333,
+   "a": 2.058333,
    "nom": "DEMI-SECONDE DE SILENCE, x 0,25",
    "camera": "poursuite",
    "cible": "expert-g6000481",
@@ -476,7 +476,7 @@
    "fov": 50
   },
   {
-   "de": 2.0667,
+   "de": 2.058333,
    "a": 6.9667,
    "nom": "LE CRASH EN L AIR CONTRE UN PIC, AU RALENTI, PUIS LE TEMPS ARRETE",
    "camera": "orbite",

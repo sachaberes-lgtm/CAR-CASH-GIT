@@ -1035,7 +1035,7 @@
  "plans": [
   {
    "de": 0.0,
-   "a": 3.5167,
+   "a": 3.508333,
    "nom": "lance + depassement 1 (g215-e8ad572c 9,42 s) : camera devant, comme l essai v2 (commence a 8,25 s : temoin et nitro-tenue se traversent a 7,5-8,2 s)",
    "camera": "poursuite",
    "cible": "expert-g6000481",
@@ -1046,8 +1046,8 @@
    "fov": 50
   },
   {
-   "de": 3.5167,
-   "a": 5.6333,
+   "de": 3.508333,
+   "a": 5.625,
    "nom": "depassement 2 (temoin 18,12 s) : camera devant, de l autre cote",
    "camera": "poursuite",
    "cible": "expert-g6000481",
@@ -1058,8 +1058,8 @@
    "fov": 50
   },
   {
-   "de": 5.6333,
-   "a": 7.7667,
+   "de": 5.625,
+   "a": 7.758333,
    "nom": "depassement 3 (nitro-tenue 22,45 s) : la camera de l essai v2",
    "camera": "poursuite",
    "cible": "expert-g6000481",
@@ -1070,8 +1070,8 @@
    "fov": 50
   },
   {
-   "de": 7.7667,
-   "a": 9.9,
+   "de": 7.758333,
+   "a": 9.891667,
    "nom": "depassement 4 (sans-suivi 25,87 s)",
    "camera": "poursuite",
    "cible": "expert-g6000481",
@@ -1082,8 +1082,8 @@
    "fov": 42
   },
   {
-   "de": 9.9,
-   "a": 12.0333,
+   "de": 9.891667,
+   "a": 12.025,
    "nom": "depassement 5 (machine-reaction 29,43 s)",
    "camera": "poursuite",
    "cible": "expert-g6000481",
@@ -1094,8 +1094,8 @@
    "fov": 36
   },
   {
-   "de": 12.0333,
-   "a": 14.15,
+   "de": 12.025,
+   "a": 14.141667,
    "nom": "dernier depassement (g215-1221f707 32,93 s)",
    "camera": "poursuite",
    "cible": "expert-g6000481",
@@ -1106,7 +1106,7 @@
    "fov": 48
   },
   {
-   "de": 14.15,
+   "de": 14.141667,
    "a": 16.2833,
    "nom": "le portail : il file vers la sortie de la route 0 (43,23 s) ; coupe a 42,7 s, l elan finit avant le saut de la voiture",
    "camera": "poursuite",
