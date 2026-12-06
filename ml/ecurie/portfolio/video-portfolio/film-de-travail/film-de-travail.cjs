@@ -142,7 +142,9 @@ function rendrePlace() {
   if ((lireQui(MA_PLACE) || '').startsWith(process.pid + ' ')) fs.rmSync(MA_PLACE, { recursive: true, force: true });
   MA_PLACE = null;
 }
-process.on('exit', rendrePlace); for (const sg of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sg, () => { rendrePlace(); process.exit(1); });
+/* arrêté en cours de page : le navigateur sans fenêtre est fermé aussi (6/12 : un Chrome orphelin restait ouvert après un arrêt) */
+const NAVIGATEURS = new Set(), toutFermer = () => { for (const N of NAVIGATEURS) NV.fermer(N); NAVIGATEURS.clear(); rendrePlace(); };
+process.on('exit', toutFermer); for (const sg of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sg, () => { toutFermer(); process.exit(1); });
 async function prendrePlace(qui) {
   let dit = 0;
   for (;;) {
@@ -166,14 +168,14 @@ async function ouvrirPage(P, S, srv) {
     '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1',
     'http://127.0.0.1:' + srv.address().port + S.url + (P.params || '')], { stdio: 'ignore', detached: true });
   proc.on('error', () => {});
-  const N = { profil, port: dport, proc }; let C = null;
+  const N = { profil, port: dport, proc }; let C = null; NAVIGATEURS.add(N);
   try {
     C = await cdpOuvrir(dport);
     let pret = false; for (let i = 0; i < 240 && !pret; i++) { try { pret = await C.valeur('!!(' + P.pret + ')'); } catch (e) {} if (!pret) await new Promise(r => setTimeout(r, 250)); }
     if (!pret) throw new Error('la page n\'est pas prête après 60 s');
     await new Promise(r => setTimeout(r, 1500));
-    return { C, fermer: () => { C.fermer(); NV.fermer(N); } };
-  } catch (e) { if (C) C.fermer(); NV.fermer(N); throw e; }
+    return { C, fermer: () => { C.fermer(); NV.fermer(N); NAVIGATEURS.delete(N); } };
+  } catch (e) { if (C) C.fermer(); NV.fermer(N); NAVIGATEURS.delete(N); throw e; }
 }
 async function rendrePage(cle, morceaux) {
   const P = M.pages[cle], S = sourcePage(P), srv = await serveur(S.racine), qui = 'film-travail-' + process.pid + ' charte-son ' + cle + ' prio 3';
