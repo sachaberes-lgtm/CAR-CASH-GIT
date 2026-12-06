@@ -962,6 +962,11 @@ async function passe2(plan,RECS,CAM){
   const hoteExact=diff<0&&!G.imageCoupee&&!G.ecartsHasard.images&&transOk;
   /* la route de l'hote en direct = celle de la passe 1 */
   let routeOk=true;for(const f in routeLive){if(routeA(RH9,+f)!==routeLive[f])routeOk=false;}
+  /* (6/12, chef) LA PASSE 2 DANS controle.json : l'hote du film a-t-il refait EXACTEMENT sa course (decisions, hasard, image coupee, route),
+     et avec quelle memoire du jeu (&memoire=ancien : les sommets des pistes gardes pour les rayons du cadre) */
+  await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({passe2:{aide:'le monde du film (page de l\'hote) contre la passe 1 de l\'hote : chaque decision identique, aucun ecart de hasard, aucune image coupee, la meme route',
+    memoire:MEM9?'ancien (&memoire=ancien)':'celle du jeu',hote:hote,exact:hoteExact,decisions:S2.length,premiereDecisionDifferente:diff,imageCoupee:!!G.imageCoupee,
+    ecartsHasard:G.ecartsHasard.images||0,routeOk:routeOk,ok:hoteExact&&routeOk}})});
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
   await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; largeur : par voiture, largeur a l\'ecran de sa carrosserie (px) ; cachee : 1 si le decor la cache (deux rayons camera -> caisse) ; bord : 1 si elle deborde du cadre ; cameraDecor : 1 si la camera est dans le decor (maille a moins de 1,5 m devant, ou entre deux surfaces), 2 si elle est derriere une surface (dos d\'une face a moins de 2 m : sous la chaussee, dans une roche) (6/12, cadreNeuf) ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});

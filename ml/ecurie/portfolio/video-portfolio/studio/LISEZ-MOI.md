@@ -163,7 +163,8 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   d'une face à moins de 2 m, comme sous la chaussée ou dans une roche ; pour ces rayons-là, toutes les faces comptent des deux côtés).
   ⚠ Les rayons ont besoin des sommets des pistes, que le jeu jette une fois envoyés au GPU (`memLibere`) : la passe 2 charge donc le jeu
   avec `&memoire=ancien`, qui ne change que la mémoire (`"memoireAncien": false` dans le plan = sans, et alors la route ne bloque aucun
-  rayon). Le bilan est dans `controle.json` → `_plan.cadre`, sur la partie `utile` :
+  rayon). `controle.json` → `_plan.passe2` dit si le monde du film a refait EXACTEMENT la course de l'hôte : décisions, hasard, image coupée,
+  route, et avec quelle mémoire (`memoire`). Le bilan est dans `controle.json` → `_plan.cadre`, sur la partie `utile` :
   taille (la caisse sujet, cible du plan de caméra, ≥ 120 px, les autres montrées ≥ 60 px), occultation (une caisse montrée cachée),
   écran (deux caisses montrées dont les centres à l'écran sont plus proches que la moitié de la plus large), chacune en échec au-delà de
   6 images d'affilée ; caméra dans le décor en échec dès 1 image.
