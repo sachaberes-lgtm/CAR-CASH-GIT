@@ -178,7 +178,7 @@ function centres(IM){const n=IM.images.length,x=new Float32Array(n);let der=W/2;
     if(f>=D.moyenne[0]&&f<D.silence1[1]){const a=eOut(t01(f,D.moyenne[0],D.moyenne[0]+16))*(1-t01(f,D.silence1[0],D.silence1[0]+8));
       const bas=G.ligneHaut+250;const gr=gh.createLinearGradient(0,0,0,bas+60);gr.addColorStop(0,'rgba(7,5,15,'+(.62*a)+')');gr.addColorStop(.8,'rgba(7,5,15,'+(.5*a)+')');gr.addColorStop(1,'rgba(7,5,15,0)');
       gh.fillStyle=gr;gh.fillRect(0,0,W,bas+60);
-      const l0='VIE MOYENNE, GRAINES JAMAIS VUES, PALIER 30 :';ecrire(gh,l0,W/2,G.ligneHaut,6,K.texte,a,'centre');
+      const l0='VIE MOYENNE, GRAINES JAMAIS VUES :';   /* 34 signes en p 6 = 1 626 px : la v2 a 45 signes (« , PALIER 30 ») sortait de l'ecran des deux cotes ; le palier 30 est dans le SUIVI */ecrire(gh,l0,W/2,G.ligneHaut,6,K.texte,a,'centre');
       /* les deux durees ecrites comme le jeu les ecrit (plqDuree, code/voitures/plaque.js:234, arrondi a la seconde) : 18,7 s → 19 S, 80,6 s → 1 MIN 21 (chef, 6/12) */
       const plqDuree=s=>{s=Math.max(0,Math.round(+s||0));const h=Math.floor(s/3600),mn=Math.floor(s%3600/60),sc=s%60;if(h)return h+' H '+String(mn).padStart(2,'0');if(mn)return mn+' MIN '+String(sc).padStart(2,'0');return sc+' S';};
       const s1=plqDuree(D.coffreHumaine),s2=plqDuree(D.coffreRobot),fl=' → ';

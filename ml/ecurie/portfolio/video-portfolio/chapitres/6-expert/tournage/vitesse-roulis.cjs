@@ -24,5 +24,14 @@ for (let n = DE; n < JUSQUA; n++) {
 let m = 0, im = -1; v.forEach((x, i) => { if (x != null && x > m) { m = x; im = DE + i; } });
 const trop = []; v.forEach((x, i) => { if (x != null && x > MAX) trop.push(DE + i); });
 const tranches = []; for (const i of trop) { const t = tranches[tranches.length - 1]; if (t && t[1] === i - 1) t[1] = i; else tranches.push([i, i]); }
+/* films v4 (6/12) : la vue de dessous. Angle entre la visee (camera -> caisse, retournee) et le haut de la caisse (camera.json, voitures) :
+   ~70 degres = de derriere et un peu de dessus ; au-dela de 90, la camera est sous le plancher (roues visibles), meme quand le toit projete
+   pointe encore vers le haut de l'ecran (le critere du toit de cadrage.js ne le voit pas). --dessous 90 : le seuil. */
+const VO = C.voitures && (Array.isArray(C.voitures) ? C.voitures[0] : Object.values(C.voitures)[0]), SD = opt('dessous', 90), dessous = [];
+let dmax = 0, idm = -1;
+if (VO && VO.poses) for (let n = DE; n <= JUSQUA; n++) { const P = VO.poses[n]; if (!P) continue; const d = nor(sub(P.slice(0, 3), cam[n].slice(0, 3))), u = nor(P.slice(3, 6));
+  const a = Math.acos(Math.max(-1, Math.min(1, -dot(d, u)))) * 180 / Math.PI; if (a > dmax) { dmax = a; idm = n; } if (a > SD) dessous.push(n); }
+const td = []; for (const i of dessous) { const t = td[td.length - 1]; if (t && t[1] === i - 1) t[1] = i; else td.push([i, i]); }
 console.log(JSON.stringify({ film: path.basename(A[0]), max: +m.toFixed(2), image: im, seuil: MAX, auDessus: trop.length, tranches,
+  vueAuToit: { max: Math.round(dmax), image: idm, seuil: SD, dessous: dessous.length, tranches: td },
   autour: im >= 0 ? v.slice(Math.max(0, im - DE - 6), im - DE + 7).map(x => x == null ? null : +x.toFixed(2)) : [] }));

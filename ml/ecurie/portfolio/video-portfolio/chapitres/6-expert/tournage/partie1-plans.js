@@ -33,9 +33,9 @@ for(let f=0;f<N;f++){const depuis=G0+GT[f];
 const camera=[{de:0,a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3}];
 /* verdict partie 1 v1, point 1 : le robot atterrit AU PLAFOND de la grotte a l'image 437 (demi-tonneau en 5 images, haut de la caisse y = -0,98
    jusqu'a la fin) ; la poursuite tient le haut du MONDE, donc la camera passait cote dessous de caisse (on voyait le dessous, roues en l'air).
-   A partir de 442 (le demi-tonneau est a 437-441) la camera est du cote du toit (hauteur -2,6 le long du haut du monde) et tourne de ~180
-   degres (roulis) : le toit est en haut de l'image (cadrage.js --toujours, critere du toit a +-60 degres). La transition : voir cameraR. */
-const FLIP_A=442,ROULIS=JSON.parse(fs.readFileSync(path.join(__dirname,'partie1-robot-roulis.json'),'utf8'));   /* roulis de 442 a 860 : clés tirées de la mesure du toit (voir ce fichier) */
+   A partir de 442 (le demi-tonneau est a 437-441) la camera prend le haut de la caisse : le toit est en haut de l'image (cadrage.js
+   --toujours, critere du toit a +-60 degres). La transition : voir cameraR. */
+const FLIP_A=442;
 /* les coupes au milieu de deux images ((n - 0,5)/60 : l'image n ouvre le plan ; regle de la chef, etat/studio.md : une coupe pile sur une image
    peut l'envoyer au plan d'avant, une secousse d'une image) */
 const C9=n=>(n-0.5)/60;
@@ -47,12 +47,19 @@ const C9=n=>(n-0.5)/60;
 const cameraR=[{de:0,a:C9(FLIP_A),camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
   /* chef, 6/12 : la coupe doit changer d'axe d'au moins 30 degres (sans decalage : 22,7) ; la camera d'apres la coupe part de 4 m sur le cote
      et revient dans l'axe vers l'image 590 (cote en cles) */
-  {de:C9(FLIP_A),a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:-2.6,viseHaut:-0.8,cote:{cles:[[0,4],[0.1,3.4],[0.22,1.2],[0.35,0],[1,0]]},vise:2,fov:62,roulis:{cles:ROULIS.cles},lissage:3}];
+  /* films v4, vus a l'image : la caisse reste sur la voute et les parois jusqu'apres 718 (haut de la caisse y de -1 a -0,5), elle roule
+     LENTEMENT ; tenue au bas du monde, la camera la voyait de cote puis de dessous (91 a 99 degres entre la visee et le toit, 558-606, roues
+     visibles). Donc, apres la coupe seulement (le lissage ne traverse jamais une coupe : le demi-tonneau de 437-441 n'y entre pas), le haut
+     de la camera est celui de la caisse (« haut »: "caisse", studio fad8f8808, lisse sur 20 images) et la poursuite se compte dans ce repere :
+     hauteur 2,6 au-dessus du toit, comme avant la coupe ; plus de cles de roulis. */
+  {de:C9(FLIP_A),a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,haut:'caisse',hautLissage:20,cote:{cles:[[0,4],[0.1,3.4],[0.22,1.2],[0.35,0],[1,0]]},lissage:3}];
 /* verdict partie 1 v1, point 6 : a la mort de l'humaine (choc a l'image ~599) la caisse faisait ~170 px, floue. De 580 la poursuite se rapproche
    (recul 7 -> 5,5, hauteur 2,6 -> 2,1), presque sans lissage (la camera ne traine plus derriere la caisse qui s'arrete) et l'obturateur passe a 0,2. */
 const cameraH=[{de:0,a:C9(580),camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
-  {de:C9(580),a:C9(600),camera:'poursuite',cible:null,recul:[7,5.5],hauteur:[2.6,2.1],vise:2,fov:62,lissage:1,obturateur:0.2},
-  {de:C9(600),a:N/60,camera:'poursuite',cible:null,recul:5.5,hauteur:2.1,vise:2,fov:62,lissage:1,obturateur:0.2}];
+  {de:C9(580),a:C9(598),camera:'poursuite',cible:null,recul:[7,5.6],hauteur:[2.6,2.15],vise:2,fov:62,lissage:1,obturateur:0.2},
+  /* films v4 : la poursuite entrait dans le mur avec la caisse (600 : un mur vert, la caisse cachee). A 598 (une image avant le choc) la camera S'ARRETE la ou elle est
+     (fixe, prise au debut du plan, au meme decalage que la poursuite) et regarde la caisse aller au mur. */
+  {de:C9(598),a:N/60,camera:'fixe',cible:null,pris:0,decalage:[0,2.15,-5.6],fov:62,lissage:1,obturateur:0.2}];
 const plan=(nom,rejeu,teinte,table,note,cams)=>({nom:nom,note:note,ips:60,duree:+(N/60).toFixed(4),
   sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
   voitures:[{rejeu:rejeu,nom:nom}],hote:rejeu, /* 6/12 matin : plus de teinte (on ne peint pas la voiture du jeu) ; « teinte » reste en argument, inutilise */
