@@ -25,5 +25,8 @@ const ligne={id:id,nom:'pilote',sha:crypto.createHash('sha1').update(fs.readFile
   jeu:Object.assign({},L.versionJeu(),{regime:REGIME}),tmax:tmax};
 const pourquoi=['studio de la video portfolio : '+(ROBOT?'main de robot '+ROBOT:'main humaine')+', regime '+REGIME+', pilote '+path.relative(RACINE,src).split(path.sep).join('/')+(opt('note',null)?' ; '+opt('note'):'')];
 const rj=L.garder(ligne,{graine:graine,bilan:r.bilan,partie:r.partie,touches:r.touches},pourquoi);
+/* (6/12, main de robot) la main dans un champ du rejeu : le studio rejoue a sa cadence (main-du-rejeu.js ; a defaut, il la lit dans « pourquoi ») */
+if(ROBOT){const H9=require(path.join(RACINE,'ml','bot','doigts')).HUMAIN,F9=path.join(LABO,'rejeux',L.nomCourse(id,graine)+'.json');
+  try{const R9=JSON.parse(fs.readFileSync(F9,'utf8'));R9.main={decision:H9.decision,appui:H9.appui,repos:H9.repos};fs.writeFileSync(F9,JSON.stringify(R9));}catch(e){console.error('main non ecrite dans le rejeu : '+e.message);}}
 console.log('garde : rejeux/'+L.nomCourse(id,graine)+'.json — palier '+r.bilan.palier+', '+r.bilan.duree_s+' s, '+r.bilan.cause+', '+(r.bilan.cartes||[]).join(' > ')+', '+r.bilan.figures_payees+' figures, '+rj.images+' images');
 process.exit(0);
