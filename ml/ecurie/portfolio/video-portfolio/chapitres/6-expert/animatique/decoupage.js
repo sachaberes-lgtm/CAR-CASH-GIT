@@ -5,15 +5,16 @@
 'use strict';
 (function(){
 const BPM=174,TEMPS=60/BPM*60;        /* un temps = 20,69 images */
-const TEMPS_FORT=1440;                /* PROVISOIRE : le premier temps fort d'hypervitesse (3:44) */
+const TEMPS_FORT=860;                 /* PROVISOIRE : le premier temps fort d'hypervitesse (3:34,33) ; v2b : la partie 1 raccourcie a 14,3 s */
 const k=n=>Math.round(TEMPS_FORT+n*TEMPS);
 const D={
   images:3000,fps:60,debutGlobal:12000,
   bpm:BPM,temps:TEMPS,tempsFort:TEMPS_FORT,k:k,
   /* partie 1 : deux mains, deux vraies courses dans la grotte au palier 30 */
-  transition:[0,10],titre:[10,70],partage:[70,130],ralenti:[130,370],rampe:[370,490],vRalenti:.25,
+  transition:[0,10],titre:[10,70],partage:[70,130],ralenti:[130,250],rampe:[250,310],vRalenti:.25,
+  mortVoulue:600,                                                /* la course est prise en route pour que la vraie mort tombe ici */
   apresMort:{fige:2,gris:20,attente:45,fermeture:40},           /* images apres la mort de la main humaine */
-  moyenne:[1260,1410],silence1:[1410,1440],
+  moyenne:[690,830],silence1:[830,860],
   vieHumaine:30,vieRobot:144,                                    /* s : PASSATION.md § 2 */
   /* partie 2 : l'expert, en temps d'hypervitesse */
   plans:[
@@ -28,10 +29,15 @@ const D={
     {de:22,a:23,nom:'RAFALE : NITRO',             cam:'poursuite basse',                 type:'nitro'},
     {de:23,a:24,nom:'RAFALE : FIGURE',            cam:'orbite',                          type:'figure'},
     {de:24,a:28,nom:'DERNIER DEPASSEMENT',        cam:'embarquee, puis decroche',        type:'depasse'},
-    {de:28,a:36,nom:'SEUL DEVANT, VITESSE MAXIMALE',cam:'poursuite haute, tres large',   type:'seul'},
-    {de:36,a:38,nom:'LA TOUR',                    cam:'drone, plongee',                  type:'tour'},
-    {de:38,a:40,nom:'DEMI-SECONDE DE SILENCE',    cam:'poursuite basse, x 0,25',         type:'silence'},
-    {de:40,a:52,nom:'LE CRASH, AU RALENTI, PUIS LE TEMPS ARRETE',cam:'orbite autour du choc',type:'crash'}
+    {de:28,a:32,nom:'LE PORTAIL : IL QUITTE LA ROUTE 0, LA MEUTE RESTE DERRIERE',cam:'poursuite haute qui monte',type:'portail'},
+    {de:32,a:40,nom:'SEUL DEVANT, VITESSE MAXIMALE',cam:'poursuite haute, tres large',   type:'seul'},
+    {de:40,a:44,nom:'FIGURE HAUTE',               cam:'orbite large',                    type:'figure'},
+    {de:44,a:48,nom:'RACCOURCI LONG',             cam:'drone',                           type:'raccourci'},
+    {de:48,a:56,nom:'LA COURSE EN ACCELERE (maps qui changent)',cam:'poursuites variees, fondus d\'un temps',type:'seul'},
+    {de:56,a:60,nom:'NITRO',                      cam:'poursuite basse',                 type:'nitro'},
+    {de:60,a:64,nom:'LA TOUR',                    cam:'drone, plongee',                  type:'tour'},
+    {de:64,a:66,nom:'DEMI-SECONDE DE SILENCE',    cam:'poursuite basse, x 0,25',         type:'silence'},
+    {de:66,a:80,nom:'LE CRASH, AU RALENTI, PUIS LE TEMPS ARRETE',cam:'orbite autour du choc',type:'crash'}
   ],
   finPartie2:2520,blanc:[2516,2520],
   /* partie 3 : l'echelle, en surimpression sur le jeu */

@@ -118,7 +118,9 @@ const distA=(n,g)=>DIST[n][cl(Math.floor(g),0,DIST[n].length-1)];
 const VIT=[],GT=[];
 (function(){let g=0;for(let f=0;f<D.tempsFort;f++){let v=0;
   if(f>=D.titre[0]&&f<D.ralenti[0])v=1;else if(f>=D.ralenti[0]&&f<D.rampe[0])v=D.vRalenti;else if(f>=D.rampe[0]&&f<D.rampe[1])v=D.vRalenti+(1-D.vRalenti)*eInOut(t01(f,D.rampe[0],D.rampe[1]));else if(f>=D.rampe[1])v=1;
-  VIT[f]=v;GT[f]=g;g+=v;}})();
+  VIT[f]=v;GT[f]=g;g+=v;}
+  /* on decale le depart pour que la vraie mort de la main humaine tombe a D.mortVoulue (sans toucher a sa course) */
+  const G0=Math.max(0,course('humaine').mortImage-GT[D.mortVoulue]);for(let f=0;f<GT.length;f++)GT[f]+=G0;GT.G0=G0;})();
 const gDe=f=>GT[cl(Math.floor(f),0,GT.length-1)];
 /* l'image ou la main humaine meurt (sa vraie mort) */
 const F_MORT=(function(){const m=course('humaine').mortImage;for(let f=0;f<GT.length;f++)if(GT[f]>=m)return f;return GT.length;})();
@@ -149,7 +151,7 @@ function moitie(c,f,x,w,robot,entree,gris){
   texte(c,robot?'MAIN DE ROBOT':'MAIN HUMAINE',xm,M+24,32,col,{coeur:C.blanc});
   texte(c,(robot?'20':'10')+' DÉCISIONS / s',xm,M+72,20,rgba(C.blanc,.8),{glow:false});
   const v=VIT[cl(f,0,VIT.length-1)];if(!mort&&v<.995&&f>=D.ralenti[0])texte(c,'RALENTI × '+v.toFixed(2).replace('.',','),x+w-M*.75,M+24,20,rgba(C.blanc,.7),{glow:false,align:'right'});
-  const s=secondes(n,g),ac=1-t01(f,D.moyenne[0]-10,D.moyenne[0]);
+  const s=secondes(n,mort?course(n).mortImage:g),ac=1-t01(f,D.moyenne[0]-10,D.moyenne[0]);
   if(ac>0){texte(c,enS(s),xm,H-M*.75,48,mort?C.rouge:col,{coeur:mort?C.rouge:C.blanc,alpha:ac});
   texte(c,'DANS LA GROTTE · PALIER 30',xm,H-M*.75-72,16,rgba(C.blanc,.6),{glow:false,alpha:ac});}
   c.restore();
@@ -217,9 +219,9 @@ function touchesDessus(c,x,y,robot,g,s){
 }
 /* le chrono, les figures, les raccourcis montres a l'instant f (PROVISOIRE : en attendant le rejeu de l'expert) */
 function compteurs(f){
-  const P=D.plans,iDern=P.findIndex(p=>p.type==='seul');
+  const P=D.plans,iDern=P.findIndex(p=>p.type==='portail');
   let t;
-  const p0=P[0].i0,pD=P[iDern].i0,pT=P[iDern].i1,pC=P[P.length-1].i0;
+  const p0=P[0].i0,pD=P[iDern].i0,pT=P.find(p=>p.type==='tour').i0,pC=P[P.length-1].i0;
   if(f<pD)t=62+(f-p0)/(pD-p0)*46;                         /* la route 0 : de 62 a 108 s */
   else if(f<pT)t=108+eIn(t01(f,pD,pT))*(690-108);           /* le reste de la course, en accelere */
   else if(f<pC)t=690+(f-pT)/(pC-pT)*9.3;
@@ -238,6 +240,11 @@ function partie2(c,f){
   switch(p.type){
     case 'lance':case 'nitro':{const hz=430;ciel(c,hz);route(c,hz,f*.9*vit);lignesVitesse(c,p.type==='nitro'?90:40,p.type==='nitro'?1.4:.7,f);
       const x=W/2+Math.sin(f/14)*60;voiture(c,x,860,1.6,C.or,{nitro:p.type==='nitro'?.9+.2*Math.sin(f):.4});touchesDessus(c,x,700,true,g);break;}
+    case 'portail':{ /* il quitte la route 0 : un anneau de lumiere vient, la meute reste derriere */
+      const hz=430-q*120;ciel(c,hz,'#2a0f44');route(c,hz,f*.9);lignesVitesse(c,50,.9,f);
+      const z=1-eIn(q),rr=60+900*(1-z);c.save();c.shadowColor=C.cyan;c.shadowBlur=40;c.strokeStyle=rgba(C.cyan,.4+.6*(1-z));c.lineWidth=6+20*(1-z);c.beginPath();c.ellipse(W/2,hz+40+(H*.35)*(1-z),rr,rr*.7,0,0,Math.PI*2);c.stroke();c.restore();
+      for(let b=0;b<3;b++){const s2=.5-q*.35;voiture(c,W/2+(b-1)*220,900+b*10+q*120,Math.max(.1,s2),C.cyan);}
+      voiture(c,W/2,720-q*120,1.2-q*.4,C.or,{nitro:.8});touchesDessus(c,W/2,600-q*120,true,g,1-q*.3);break;}
     case 'depasse':{ /* travelling lateral : la route de profil, le bot recule, l'expert passe */
       const hz=560;ciel(c,hz,'#2a0f44');c.fillStyle='#0e0820';c.fillRect(0,hz+120,W,160);
       c.save();c.shadowColor=C.rose;c.shadowBlur=20;c.fillStyle=C.rose;c.fillRect(0,hz+118,W,6);c.fillRect(0,hz+276,W,6);c.restore();
@@ -271,13 +278,13 @@ function partie2(c,f){
     case 'seul':{ /* poursuite haute tres large, le temps defile */
       const hz=300;ciel(c,hz,['#3a1250','#12304a','#4a2a10','#2a0f44'][Math.floor(q*4)%4]);route(c,hz,f*1.4,.7);lignesVitesse(c,60,1.2,f);
       voiture(c,W/2,760,.9,C.or,{nitro:.8});touchesDessus(c,W/2,660,true,g,.8);
-      for(let b=0;b<4;b++){const a=t01(q,b*.25,b*.25+.06)*(1-t01(q,b*.25+.2,b*.25+.25));if(a>0){c.fillStyle=rgba(C.blanc,a*.35);c.fillRect(0,0,W,H);}}break;}
+      for(let b=0;b<4;b++){const a=t01(q,b*.25,b*.25+.06)*(1-t01(q,b*.25+.2,b*.25+.25));if(a>0){c.fillStyle=rgba(C.blanc,a*.12);c.fillRect(0,0,W,H);}}break;}
     case 'tour':case 'silence':{const hz=480;ciel(c,hz,'#3a1250');const av=p.type==='silence'?(P.find(x=>x.type==='tour').i1-P.find(x=>x.type==='tour').i0)+(f-p.i0)*.25:f-p.i0;
-      route(c,hz,(p.type==='silence'?2226+(f-2226)*.25:f)*.9);
+      route(c,hz,(p.type==='silence'?p.i0+(f-p.i0)*.25:f)*.9);
       const ts=.4+av/60*1.1;c.save();c.shadowColor=C.violet;c.shadowBlur=30;c.fillStyle='#1c1238';c.strokeStyle=C.violet;c.lineWidth=4;
       const tw=180*ts,th=900*ts;c.fillRect(W/2+60*ts-tw/2,hz+60*ts-th,tw,th);c.strokeRect(W/2+60*ts-tw/2,hz+60*ts-th,tw,th);
       for(let i=0;i<12;i++){c.fillStyle=rgba(C.rose,.6);c.fillRect(W/2+60*ts-tw/2+10*ts,hz+60*ts-th+i*70*ts+20*ts,tw-20*ts,10*ts);}c.restore();
-      voiture(c,W/2-40,860,1.5,C.or,{nitro:p.type==='silence'?.3:.8});touchesDessus(c,W/2-40,700,true,p.type==='silence'?2226+(f-2226)*.25:g);
+      voiture(c,W/2-40,860,1.5,C.or,{nitro:p.type==='silence'?.3:.8});touchesDessus(c,W/2-40,700,true,p.type==='silence'?p.i0+(f-p.i0)*.25:g);
       if(p.type==='silence'){c.fillStyle=rgba(C.fond,.25*q);c.fillRect(0,0,W,H);}break;}
     case 'crash':{crash(c,f,p);break;}
   }
@@ -366,5 +373,7 @@ function evenementsSon(){
   for(let n=1;n<=6;n++)E.push([D.barreaux[0]+(n-1)*20,'note'+n,0]);E.push([D.expertAllume[0],'or',0]);
   return E.sort((a,b)=>a[0]-b[0]);
 }
-window.ANIMATIQUE={W:W,H:H,dessiner:dessiner,evenementsSon:evenementsSon,F_MORT:F_MORT};
+const cr0=D.plans[D.plans.length-1].i0;
+window.ANIMATIQUE={W:W,H:H,dessiner:dessiner,evenementsSon:evenementsSon,F_MORT:F_MORT,
+  sonParams:{nappe:[F_MORT+20,D.silence1[0]],battement:[D.tempsFort,cr0-30],temps:D.temps}};
 })();

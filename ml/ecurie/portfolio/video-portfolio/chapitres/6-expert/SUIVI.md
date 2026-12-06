@@ -31,7 +31,7 @@ Session `ch6`, branche `claude/video-ch6-expert-a5a8d5` (partie de `video-portfo
 ## Les courses des touches (6/12, sans écran)
 
 - Graine 7000129 (partie 1, version 2) : main humaine 12,11 s tenues dans la grotte, morte « roche » (horloge à l'image 123 de la grotte, mort à 850 :
-  (850 − 123) / 60 = 12,12 s) ; main de robot 111,15 s d'après l'étude (`sorties/robot-3/7000129.json`), rejouée avec trace cette nuit.
+  (850 − 123) / 60 = 12,12 s) ; main de robot rejouée avec trace cette nuit : 111,15 s tenues, morte « roche », 3 516 décisions (le même temps que l'étude, `sorties/robot-3/7000129.json`). C'est la paire de l'animatique v2b (`touches-partie1.js`).
 
 `node ml/ecurie/etude/trajectoire-dans-le-s/epreuve-trace.js --graine 11300301 --palier 30 --carte grotte --pilote ml/ecurie/etude/trajectoire-dans-le-s/pilotes/champion.js --tmax 360 --apres 300 --traceS 60000 --sortie … --trace …` (+ `--robot 3,2`).
 

@@ -19,11 +19,15 @@ canvas{position:absolute;inset:0;margin:auto;max-width:100vw;max-height:100vh;as
   await police.load();document.fonts.add(police);
   const police2=new FontFace('Press Start 2P','url("../../../../../../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2")');await police2.load();document.fonts.add(police2);
   const A=window.ANIMATIQUE;let f=+(Q.get('f')||0);
+  if(Q.get('planche')){ /* une image par seconde, 10 x 5 vignettes de 384 x 216, chacune numerotee */
+    const P=document.createElement('canvas');P.width=3880;P.height=1110;const p=P.getContext('2d');p.fillStyle='#0a0818';p.fillRect(0,0,P.width,P.height);
+    for(let i=0;i<50;i++){A.dessiner(c,i*60);const x=4+(i%10)*388,y=4+Math.floor(i/10)*222;p.drawImage(c.canvas,x,y,384,216);p.font='14px Menlo, monospace';p.fillStyle='#fff';p.fillText(i+' s · '+i*60,x+6,y+210);}
+    const b=await new Promise(r=>P.toBlob(r,'image/png'));await fetch('/planche',{method:'POST',body:b});window.__fini=true;return;}
   if(Q.get('rendu')){
     const de=+(Q.get('de')||0),a=+(Q.get('a')||3000);
     for(let i=de;i<a;i++){A.dessiner(c,i);const b=await new Promise(r=>c.canvas.toBlob(r,'image/jpeg',.95));
       const r=await fetch('/image?f='+i,{method:'POST',body:b});if(!r.ok)throw new Error('image '+i);}
-    await fetch('/fin',{method:'POST',body:JSON.stringify({sons:A.evenementsSon()})});window.__fini=true;return;}
+    await fetch('/fin',{method:'POST',body:JSON.stringify({sons:A.evenementsSon(),params:A.sonParams})});window.__fini=true;return;}
   A.dessiner(c,f);window.__pret=true;
   if(Q.get('jouer')){let t0=null;const boucle=t=>{if(t0===null)t0=t-f/60*1000;const g=Math.floor((t-t0)/1000*60)%3000;A.dessiner(c,g);requestAnimationFrame(boucle);};requestAnimationFrame(boucle);}
 })();
