@@ -89,11 +89,11 @@ Si le studio tourne sur un commit plus récent, tout se refige d'une commande (`
 ## 5. Les pilotes de l'évolution
 
 **C et D : livrés par le casting** (`CASTING-evolution-PRET`, accordé par la session chef le 6/12 vers 5 h 20) : le meilleur de chaque génération
-du Ryzen (meneur = meilleur palier estimé), même départ, **graine 6000481** (Crypto City au soir), régime max, cinq courses contrôlées exactes.
+de l'entraînement (meneur = meilleur palier estimé), même départ, **graine 6000481** (Crypto City au soir), régime max, cinq courses contrôlées exactes.
 La graine est choisie parmi douze pour que l'écart se voie : c'est un choix de plan, pas une mesure (ce qui prouve, c'est le graphique d'E2).
 Source : `casting/scenes/evolution-un-plan.json`, lu par `schemas/faire-donnees-anim.js` (`cinq`, `douze`).
 
-| génération | pilote | palier estimé (Ryzen) | sur la route 0 de 6000481 |
+| génération | pilote | palier estimé (entraînement) | sur la route 0 de 6000481 |
 |---|---|---|---|
 | 1 | `bbd840aa45c3` (aucun meneur noté : meilleur palier sur 24 courses au moins) | 8,41 | heurte une tour à 21,73 s |
 | 10 | `613314026a8c` | 7,55 | tombe en l'air à 50,55 s |
