@@ -1,0 +1,168 @@
+{
+ "nom": "ch5-sonde-roche-large",
+ "note": "SONDE 2 (6/12, ch5, verdict v4) : 6 points du côté OUVERT (gauche de la trajectoire), grand angle 100°, temps figé quand la voiture est à 12 m de la roche : où sont la paroi et la sortie du tunnel, pour un cadre verrouillé.",
+ "ips": 60,
+ "duree": 0.6,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   1920,
+   1080
+  ],
+  "sousImages": 1,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "machine-g7000645",
+   "nom": "machine, sans frein"
+  }
+ ],
+ "hote": "machine-g7000645",
+ "effetsJeu": true,
+ "temps": {
+  "table": [
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923,
+   50.0923
+  ]
+ },
+ "plans": [
+  {
+   "de": 0.0,
+   "a": 0.1,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -20.3,
+    3.24,
+    11.83
+   ],
+   "fov": 100,
+   "nom": "L1 [-18, 4, 0]"
+  },
+  {
+   "de": 0.1,
+   "a": 0.2,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -22.3,
+    3.24,
+    3.84
+   ],
+   "fov": 100,
+   "nom": "L2 [-20, 4, -8]"
+  },
+  {
+   "de": 0.2,
+   "a": 0.3,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -24.3,
+    4.24,
+    -3.16
+   ],
+   "fov": 100,
+   "nom": "L3 [-22, 5, -15]"
+  },
+  {
+   "de": 0.3,
+   "a": 0.4,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -17.3,
+    3.24,
+    -10.16
+   ],
+   "fov": 100,
+   "nom": "L4 [-15, 4, -22]"
+  },
+  {
+   "de": 0.4,
+   "a": 0.5,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -27.3,
+    5.24,
+    16.83
+   ],
+   "fov": 100,
+   "nom": "L5 [-25, 6, 5]"
+  },
+  {
+   "de": 0.5,
+   "a": 0.6,
+   "camera": "fixe",
+   "cible": "machine-g7000645",
+   "pris": 0.5,
+   "decalage": [
+    -32.3,
+    7.24,
+    1.84
+   ],
+   "fov": 100,
+   "nom": "L6 [-30, 8, -10]"
+  }
+ ],
+ "trainee": {
+  "duree": 0.4,
+  "largeur": 0.2,
+  "eclat": 2.2
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 70
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ }
+}

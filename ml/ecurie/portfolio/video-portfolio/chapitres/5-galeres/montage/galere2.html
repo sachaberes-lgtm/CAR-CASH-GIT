@@ -49,11 +49,12 @@ try{
   const kmh=s2=>s2&&s2[3]>=0?Math.round(s2[3]*SPD):null;
   /* la mort de A : la première image du film où la voiture est en mode 3 (explosion) ; le compteur s'éteint là */
   const mortA=soA.voitures[0].images.findIndex(x=>x[0]===3);
+  const DEBUT_LEGENDE=D.img(T_A)+(mortA>=0?mortA:D.img(29)-D.img(T_A))+15;
   const f0=D.img(DE),f1=D.img(A_),N=f1-f0;
   const enc=await EncodeurCommun.ouvrir({nom:NOM,images:N});
   const hab=document.createElement('canvas');hab.width=1920;hab.height=1080;const g=hab.getContext('2d');
   const premierFrein=window.__freinB.find(s=>s[1]===1);
-  const journal={de:DE,a:A_,images:N,facteurKmh:SPD,sourceKmh,mortA_imageFilmA:mortA,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
+  const journal={de:DE,a:A_,images:N,facteurKmh:SPD,sourceKmh,mortA_imageFilmA:mortA,debutLegende:DEBUT_LEGENDE,premierFreinImageJeu:premierFrein?premierFrein[0]:null,coupes:[],freinAllume:[]};
   /* la touche ↓, en blocs de la charte (pairs), en bas à droite : au-dessus du compteur (capitale 7 × 8 px sur la ligne 984) et de la ligne de comparaison (7 × 4 px), 24 px d'écart */
   const FLECHE=['..XX..','..XX..','..XX..','XXXXXX','.XXXX.','..XX..'];
   function touche(x,y,on,age){const p=10,cote=96;g.save();
@@ -92,7 +93,8 @@ try{
     if(b>=23.5&&enVie)CH.compteur(g,f-D.img(23.5),{valeur:ff=>{const kk=Math.max(0,k-(f-D.img(23.5)-ff));return kmhK((enA?soA:soB).voitures[0].images,kk)||0;},chiffres:4,format:n=>String(n).padStart(4,' '),etiquette:'KM/H',pEtiquette:P_MIN,aligne:'droite',ligne:G.ligneHaut,p:G.tailles.titre});
     /* le texte s'écrit sur la mort (temps 29), reste lisible par-dessus la coupe et s'efface au temps 32 ; puis le second dit ce qu'est B :
        frein-60 = le même cerveau que machine, plus la règle du frein (casting, scenes/la-mine.json) */
-    if(b>=29&&b<34)CH.texteQuiSEcrit(g,f-D.img(29),{texte:'IL NE FREINAIT JAMAIS',p:P_CLE,debutSortie:D.img(32)-D.img(29)});
+    /* (verdict v4, point 6) la légende part ~15 images APRÈS le choc (l'explosion à pleine taille), pas sur l'image de l'impact ; elle sort toujours au temps 32 */
+    if(f>=DEBUT_LEGENDE&&b<34)CH.texteQuiSEcrit(g,f-DEBUT_LEGENDE,{texte:'IL NE FREINAIT JAMAIS',p:P_CLE,debutSortie:D.img(32)-DEBUT_LEGENDE});
     if(b>=33&&!passe)CH.texteQuiSEcrit(g,f-D.img(33),{texte:'LE MÊME, AVEC UN FREIN',p:P_CLE,debutSortie:sortieMeme!=null?sortieMeme-D.img(33):undefined});
     /* la comparaison, à l'entrée du S de B : la vitesse de machine au même endroit (7000172 : 1 595 km/h, casting) */
     if(!enA&&vA&&im.image>=S_B){if(entreeS<0)entreeS=f;const t='SANS FREIN, ICI : '+milliers(vA);
