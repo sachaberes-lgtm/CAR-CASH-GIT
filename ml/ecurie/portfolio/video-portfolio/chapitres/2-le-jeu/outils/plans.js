@@ -82,7 +82,7 @@ const CAM={ /* la camera de chaque plan (DECOUPAGE.md, section A), cible = la vo
   A2:c=>[{de:0,a:null,camera:'poursuite',recul:9,hauteur:[3.5,0.8],vise:10,cote:{cles:[[0,0],[0.75,0],[1,1.5]]},fov:62}],
   A3:c=>[{de:0,a:null,camera:'travelling',cote:12,hauteur:[1.5,2.5],avance:[-6,4],vise:1,fov:38}],
   A4:c=>[{de:0,a:null,camera:'fixe',pris:0.5,decalage:[1.4,0.5,0],fov:[50,70]}],
-  A5:c=>[{de:0,a:null,camera:'montee',hauteur:[3,60],recul:10,devant:200,fov:[55,62]}],
+  A5:c=>[{de:0,a:null,camera:'poursuite',hauteur:[2.5,9],recul:[8,14],vise:25,fov:[58,64]}], /* (6/12, essai v2) la grue `montee` sortait du canyon et finissait dans la paroi : une grue douce derriere la voiture */
   A6:c=>[{de:0,a:null,camera:'travelling',cote:[30,24],hauteur:[22,14],avance:[-20,10],vise:4,fov:55}]};
 for(const [id,i0,i1] of A){const c=(choix.A||{})[id];if(!c)continue;
   const dur=+((i1-i0+1)/IPS).toFixed(4),t0=+(c.moment-(c.momentDansLePlan!=null?c.momentDansLePlan:dur/2)).toFixed(3);

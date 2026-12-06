@@ -41,16 +41,19 @@
    "cible": "main-g6001221",
    "de": 0,
    "a": 2.55,
-   "camera": "montee",
+   "camera": "poursuite",
    "hauteur": [
-    3,
-    60
+    2.5,
+    9
    ],
-   "recul": 10,
-   "devant": 200,
+   "recul": [
+    8,
+    14
+   ],
+   "vise": 25,
    "fov": [
-    55,
-    62
+    58,
+    64
    ]
   }
  ],
