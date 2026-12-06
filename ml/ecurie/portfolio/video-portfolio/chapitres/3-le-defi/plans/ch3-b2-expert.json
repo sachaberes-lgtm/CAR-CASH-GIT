@@ -1,18 +1,120 @@
 {
   "nom": "ch3-b2-expert",
-  "note": "Chapitre 3, plan B2 (images 1054-1228, 2,9167 s) : l'expert (d1760aa670de, main de robot 3,2) seul sur sa route 0 (graine 6000481, ville, orage), en ligne droite sous nitro à 430-500 km/h ; caméra au ras de la route, sur le côté, qui se fait doubler (avance de +12 m à -30 m). Le socle d'or de la petite échelle s'allume à la première image. À TOURNER SEULEMENT sur le rejeu en régime MAX (signal CASTING-expert-max-PRET) ; les instants (course 22,3 → 25,2 s, au sol, nitro) viennent de la course en allégé : à revérifier sur la trajectoire max avant de déposer.",
+  "note": "Chapitre 3, plan B2 (images 1054-1228, 2,9167 s, + 45 images d'élan coupées au montage) : l'expert (d1760aa670de, main de robot 3,2) seul sur sa route 1 « EN ORBITE » (graine 6000481, régime MAX : rejeu de la scène de 70 s du casting, 4 200 images, contrôle studio EXACT 1 400/1 400). Instants vérifiés sur la trajectoire max (casting/max/trajectoires) : course 54,0 → 56,92 s, au sol, nitro, 585 → 650 km/h, ligne presque droite (lat 3,3 → 6,3 m). Hors des moments de ch6 (21 → 33 s, dépassements ; la mort) et de ch1 (239 → 459 s). Caméra au ras de la route, sur le côté, qui se fait doubler (avance +12 → −30 m). ⚠ À TOURNER avec --labo $VIDEO_LABO/casting/max : la copie studio/labo/rejeux/expert-g6000481.json est la course en ALLÉGÉ (7 800 images).",
   "ips": 60,
-  "duree": 2.9167,
-  "sortie": {"largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 5, "obturateur": 0.5},
+  "duree": 3.6667,
+  "sortie": {
+    "largeur": 1920,
+    "hauteur": 1080,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
   "voitures": [
-    {"rejeu": "expert-g6000481", "nom": "l'expert (main de robot)"}
+    {
+      "rejeu": "expert-g6000481",
+      "nom": "l'expert (main de robot)"
+    }
   ],
   "hote": "expert-g6000481",
-  "temps": [{"a": 0, "course": 22.3}, {"a": 2.9167, "course": 25.2167}],
-  "plans": [
-    {"de": 0, "a": 2.9167, "camera": "travelling", "cible": "expert-g6000481", "cote": [4.5, 6], "hauteur": [0.5, 0.8], "avance": {"cles": [[0, 12], [0.35, 0], [1, -30]]}, "fov": 40}
+  "temps": [
+    {
+      "a": 0,
+      "course": 53.25
+    },
+    {
+      "a": 0.75,
+      "course": 54.0,
+      "net": true
+    },
+    {
+      "a": 3.6667,
+      "course": 56.9167
+    }
   ],
-  "trainee": {"duree": 0.6, "largeur": 0.2, "eclat": 2.2},
-  "ombres": {"carte": 4096, "rayon": 80},
-  "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
+  "plans": [
+    {
+      "de": 0,
+      "a": 3.6667,
+      "camera": "travelling",
+      "cible": "expert-g6000481",
+      "cote": {
+        "cles": [
+          [
+            0,
+            4.5
+          ],
+          [
+            0.2045,
+            4.5
+          ],
+          [
+            1,
+            6
+          ]
+        ]
+      },
+      "hauteur": {
+        "cles": [
+          [
+            0,
+            0.5
+          ],
+          [
+            0.2045,
+            0.5
+          ],
+          [
+            1,
+            0.8
+          ]
+        ]
+      },
+      "avance": {
+        "cles": [
+          [
+            0,
+            12
+          ],
+          [
+            0.2045,
+            12
+          ],
+          [
+            0.48292499999999994,
+            0
+          ],
+          [
+            1,
+            -30
+          ]
+        ]
+      },
+      "fov": 40
+    }
+  ],
+  "trainee": {
+    "duree": 0.6,
+    "largeur": 0.2,
+    "eclat": 2.2
+  },
+  "ombres": {
+    "carte": 4096,
+    "rayon": 80
+  },
+  "etalonnage": {
+    "exposition": 1.0,
+    "contraste": 1.08,
+    "noir": 0.004,
+    "saturation": 1.08,
+    "vignette": 0.25,
+    "grain": 1.2
+  },
+  "utile": [
+    45,
+    220
+  ]
 }

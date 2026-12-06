@@ -1,6 +1,6 @@
 {
   "nom": "ch3-c2c3-v2",
-  "note": "Chapitre 3, plans C2 (images 1405-1579 : la meute vue d'en haut) et C3 (1580-1799 : la montée jusqu'au trait rose, raccord ch4). Graine 6000740, régime max, la meute du studio (8 bots à main humaine) groupée juste après son atterrissage (7 à 8 voitures dans 60 m de 10,0 à 12,0 s), hors du décollage de 6,4 s (chapitre 1). Temps réel. Sortie en 4K (verdict v2b) : le quart de tour final (la route couchée à l'horizontale) se fait au montage, avec un agrandissement ×1,78 qui doit rester net ; la caméra « montee » du studio a un roulis fixe. Si le studio rend le roulis animable : roulis {\"cles\": [[0, 0], [0.55, 0], [1, 90]]} et sortie 1920 × 1080. ÉLAN (6/12, 9 h 15) : 45 images d'élan à vitesse réelle devant (course 9.65 -> 10.40), coupées au montage : la carrosserie du studio arrive en retard au début d'un plan (voir A1+A2 v4) ; l'image 45 du film = la première image gardée. v2 (6/12, 10 h 05) : la v1 (exacte 8/8, garde ok) échoue au contrôle des traversées : m3/m6 aux images 233-238 (course 13,53-13,62, visible à ~45 m, deux caisses qui se fondent) et m1/m8 aux images 373-389 (course 15,87-16,13, à ~500 m). m3 et m8 deviennent invisibles (visible: false ; m3 passe aussi à 4,2 m de m7 à 16,1 s) : 6 vraies courses à l'image, rien de déplacé. Le cadrage du groupe suit les voitures visibles. Le drone de C2 finit plus haut (62 m, champ 58°) : en v1, de l'image 200 à 236, la meute qui s'étale sortait du cadre (2 ou 3 caisses vues).",
+  "note": "Chapitre 3, plans C2 (images 1405-1579 : la meute vue d'en haut) et C3 (1580-1799 : la montée jusqu'au trait rose, raccord ch4). Graine 6000740, régime max, la meute du studio (8 bots à main humaine) groupée juste après son atterrissage (7 à 8 voitures dans 60 m de 10,0 à 12,0 s), hors du décollage de 6,4 s (chapitre 1). Temps réel. Sortie en 4K (verdict v2b) : le quart de tour final (la route couchée à l'horizontale) se fait au montage, avec un agrandissement ×1,78 qui doit rester net ; la caméra « montee » du studio a un roulis fixe. Si le studio rend le roulis animable : roulis {\"cles\": [[0, 0], [0.55, 0], [1, 90]]} et sortie 1920 × 1080. ÉLAN (6/12, 9 h 15) : 45 images d'élan à vitesse réelle devant (course 9.65 -> 10.40), coupées au montage : la carrosserie du studio arrive en retard au début d'un plan (voir A1+A2 v4) ; l'image 45 du film = la première image gardée. v2 (6/12, 10 h 05) : la v1 (exacte 8/8, garde ok) échoue au contrôle des traversées : m3/m6 aux images 233-238 (course 13,53-13,62, visible à ~45 m, deux caisses qui se fondent) et m1/m8 aux images 373-389 (course 15,87-16,13, à ~500 m). m3 et m8 deviennent invisibles (visible: false ; m3 passe aussi à 4,2 m de m7 à 16,1 s) : 6 vraies courses à l'image, rien de déplacé. Le cadrage du groupe suit les voitures visibles. Le drone de C2 finit plus haut (62 m, champ 58°) : en v1, de l'image 200 à 236, la meute qui s'étale sortait du cadre (2 ou 3 caisses vues). v2b (verdict du chef, 10 h 15) : drone et montée sur la cible « barycentre » (les 6 voitures montrées, lissage 0,8 s), visée qui avance dans le sens de marche (8 → 22 m) et caméra qui passe devant (recul 6 → −4 m) pour que le paquet reste entier jusqu'à la coupe ; utile = images 45 à 439.",
   "ips": 60,
   "duree": 7.3333,
   "sortie": {
@@ -98,7 +98,7 @@
       "de": 0,
       "a": 3.6667,
       "camera": "drone",
-      "cible": "groupe",
+      "cible": "barycentre",
       "hauteur": {
         "cles": [
           [
@@ -131,7 +131,7 @@
           ],
           [
             1,
-            2
+            -4
           ]
         ]
       },
@@ -151,7 +151,26 @@
           ]
         ]
       },
-      "vise": 8,
+      "vise": {
+        "cles": [
+          [
+            0,
+            8
+          ],
+          [
+            0.2045,
+            8
+          ],
+          [
+            0.6,
+            16
+          ],
+          [
+            1,
+            22
+          ]
+        ]
+      },
       "fov": {
         "cles": [
           [
@@ -171,13 +190,14 @@
             58
           ]
         ]
-      }
+      },
+      "baryLissage": 0.8
     },
     {
       "de": 3.6667,
       "a": 7.3333,
       "camera": "montee",
-      "cible": "groupe",
+      "cible": "barycentre",
       "hauteur": [
         40,
         900
@@ -187,7 +207,8 @@
       "fov": [
         55,
         42
-      ]
+      ],
+      "baryLissage": 0.8
     }
   ],
   "trainee": {
@@ -206,5 +227,9 @@
     "saturation": 1.08,
     "vignette": 0.25,
     "grain": 1.2
-  }
+  },
+  "utile": [
+    45,
+    440
+  ]
 }

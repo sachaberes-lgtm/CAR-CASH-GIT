@@ -42,7 +42,8 @@ CLAUDE FABLE » (T(32) → T(39) : 5,1 s).
   de la session chef (6/12, 5 h 35). Demande au casting d'un autre saut de groupe (`demandes/ch3-pour-casting-saut-b1.md`) ; d'ici là, **le repli
   accordé** : la même meute APRÈS 8,6 s, l'éventail (214 → 400 m mesurés) qui retombe et se pose de 9,4 à 11,4 s, vu de très haut (drone
   180 → 380 m), 6 voitures (sans champion-ryzen, comme ch1). Plan `plans/ch3-b1b2.json`, ralenti ×0,34 puis temps réel à T(22).
-- **B2** : **le vrai expert existe** (`d1760aa670de`, données de la pépinière dans `donnees-xeon/`, note `demandes/chef-pour-tous-expert.md`) ;
+- **B2** (6/12 10 h 30) : **l'expert en régime max** (`CASTING-expert-PRET` v3), seul, sur sa route « EN ORBITE » de 6000481, course 54,0 → 56,92 s, au sol sous nitro à 585-650 km/h (hors des moments de ch1 et ch6) ; plan `plans/ch3-b2-expert.json`.
+  Historique : **le vrai expert existe** (`d1760aa670de`, données de la pépinière dans `donnees-xeon/`, note `demandes/chef-pour-tous-expert.md`) ;
   dès que le casting le rejoue en régime max (`CASTING-expert-max-PRET`, graines 6000481, 6001184, 6001221), B2 devient son passage plein cadre
   sur sa route 0, et le socle d'or s'allume quand il passe. D'ici là, version de secours (la suite du plan B1).
 - **C1-C3** : un vol de nuit en orbite ; les traînées de la meute d'en haut ; une montée très haute où la route devient un trait.
