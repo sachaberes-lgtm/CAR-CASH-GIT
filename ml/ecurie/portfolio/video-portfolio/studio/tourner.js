@@ -111,5 +111,8 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
   /* les caisses qui se traversent (controle.json, _plan.traversees) : le plan est signale en echec, le film reste */
   let trav=null;try{trav=JSON.parse(fs.readFileSync(path.join(SORTIE,'controle.json'),'utf8'))._plan;trav=trav&&trav.traversees;}catch(e){}
   if(trav&&trav.echec){fin+=' · TRAVERSEE : '+trav.paires.filter(p=>p.echec).map(p=>p.paire+' '+p.max+' im. ('+p.de_s+'-'+p.a_s+' s)').join(' ; ')+' → PLAN EN ECHEC';}
-  dire(fin+' · charge '+os.loadavg().map(x=>x.toFixed(1)).join(' / '));process.exit(/^FINI/.test(fin)&&!(trav&&trav.echec)?0:1);
+  /* (6/12) le cadre a l'ecran (taille, occultation, recouvrement, camera dans le decor) : _plan.cadre ; le film reste */
+  let cad=null;try{cad=JSON.parse(fs.readFileSync(path.join(SORTIE,'controle.json'),'utf8'))._plan;cad=cad&&cad.cadre;}catch(e){}
+  if(cad&&cad.echec){fin+=' · CADRE ('+(cad.motifs||[]).join(', ')+') → PLAN EN ECHEC (controle.json, _plan.cadre)';}
+  dire(fin+' · charge '+os.loadavg().map(x=>x.toFixed(1)).join(' / '));process.exit(/^FINI/.test(fin)&&!(trav&&trav.echec)&&!(cad&&cad.echec)?0:1);
 })().catch(e=>{dire('ECHEC : '+(e&&e.message||e));rendreTout();process.exit(1);});

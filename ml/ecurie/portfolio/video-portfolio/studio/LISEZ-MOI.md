@@ -155,6 +155,23 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   `"film": [0, 30, 90]` lit la même expression dans le jeu de l'hôte après ces images du film (passe 2).
 - **`"utile": [45, 659]` dans le plan** (6/12, session chef) : la partie du film montrée au montage (sans l'élan coupé). Les traversées ne font
   échouer le plan que dedans ; ailleurs, un avertissement (`horsUtile` dans `controle.json`). Sans `utile` : tout le film.
+- **Le cadre à l'écran (6/12, verdict meute v2 du chef)** : à chaque image du film, `images.json` donne par voiture `largeur` (largeur à
+  l'écran de la carrosserie, en px de l'image de sortie, sans jets ni lueurs), `cachee` (1 si le décor la cache : deux rayons caméra →
+  caisse, centre et toit, arrêtés par une maille opaque du décor à plus de 1 m de la caisse), `bord` (1 si elle déborde du cadre), et
+  `cameraDecor` (1 si la caméra est dans le décor : une maille à moins de 1,5 m devant elle, ou prise entre deux surfaces à moins de 3 m
+  au-dessus et au-dessous). Le bilan est dans `controle.json` → `_plan.cadre`, sur la partie `utile` :
+  taille (la caisse sujet, cible du plan de caméra, ≥ 120 px, les autres montrées ≥ 60 px), occultation (une caisse montrée cachée),
+  écran (deux caisses montrées dont les centres à l'écran sont plus proches que la moitié de la plus large), chacune en échec au-delà de
+  6 images d'affilée ; caméra dans le décor en échec dès 1 image.
+  `"cadre": {"taille": {"sujet": 120, "autres": 60}, "max": 6, "maxCamera": 1, "exige": ["taille", "occultation", "ecran", "camera"]}`
+  dans le plan choisit ce qui fait échouer. **Sans `cadre`, tout est mesuré, seule la caméra dans le décor fait échouer.** Le film reste,
+  `tourner.js` sort en 1 et le dit (« CADRE (…) → PLAN EN ECHEC »).
+- **Les km/h de `sons.json` (6/12 9 h, sonde `kmh-sonde-mine-b`)** : c'est le chiffre que le compteur du jeu ÉCRIT (`elSpeed`), lu
+  directement. Le studio met `loop._nu` à false dans chaque page (comme le crochet de banc `o.compteur` du jeu, `rubans-nets.js`) : seuls
+  le texte du compteur et celui de l'argent s'écrivent en plus, rien ne change dans la course. Et chaque ligne de `sons.json` prend
+  l'image de jeu que la page porte à cette image du film (avec le décor entre deux images, celle vers laquelle la voiture est dessinée).
+  Avant : une image de jeu trop tôt, et une formule fausse quand la vitesse change après le compteur (image 50 de la mine-b : 1 665 contre
+  1 595 affichés). Les autres colonnes (mode, nitro, argent) suivent la même image : leurs changements arrivent 1/60 s plus tard qu'avant.
 - **L'étalonnage commun (6/12, demande de charte-son)** : tout film sort avec l'étalonnage de la vidéo entière, le même que les autres
   chapitres. Lueur en lumière linéaire (seuil de luminance 0,55, force 0,30, flou gaussien sigma 7 px au quart de taille, deux passes H + V),
   puis `etalonner()` de `reglages/etalonnage.js` (point noir, courbe en S autour d'un pivot, vibrance, teinte des ombres et des lumières) sur
