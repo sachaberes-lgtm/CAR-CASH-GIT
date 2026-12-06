@@ -50,19 +50,18 @@ vent, impact), enregistrés par `charte-son`.
 ### A. Titre et six maps (images 0 → 975)
 
 **L'ouverture** (le titre posé sur le premier plan est devenu la règle des sept chapitres, verdict de la chef). Le chapitre 1 finit sur le
-logo CASH CAR or sur fond presque noir (image 1 499 du ch1, pas de flash à la fin). **Coupe franche, sur le premier temps, du logo sombre à
-un plein cadre blanc rosé** : la caméra est en poursuite **à l'horizontale, à l'intérieur d'un banc de nuage posé sur la route** (les nuages
-au ras de la route de la MER DE NUAGES, `cotonModules`). Le contraste noir → blanc fait l'effet du flash, sans rien ajouter au montage. Le
-titre de chapitre (composant de la charte) s'y pose 1 s ; la voiture crève le nuage devant la caméra, qui en sort derrière elle (la couronne de
-cubes du jeu, `nuages-pouf-gpu`). Pas de plongée de drone : elle est au ch1 (décision de la chef). Si le studio ne peut pas tenir la caméra
-dans le nuage : la poursuite entre dans le banc, le cadre blanchit, et le plan commence là.
+logo CASH CAR or sur fond presque noir (image 1 499 du ch1, pas de flash à la fin). **Coupe franche, sur le premier temps, du logo sombre à une image du jeu** (consigne de la chef, 6/12 : le flash blanc est réservé aux
+logos ; le raccord d'entrée part d'une image du jeu, aucun aplat blanc ni rose) : la MER DE NUAGES du soir, caméra en poursuite **à
+l'horizontale** derrière la voiture, la mer de nuages et le ciel du soir dans le cadre dès l'image 0. Le titre de chapitre (composant de la
+charte) se pose 1 s sur ce plan, avant le décollage ; puis la voiture décolle (tailwhip + salto, course `main-g6000481` à 105,05 s, `choix.json`).
+Pas de plongée de drone : elle est au ch1 (décision de la chef).
 
 **Chaque plan contient un moment** (verdict, point 2), pas seulement un décor : la colonne « moment » dit lequel, à trouver dans les courses
 (`outils/lire.js`). Un plan où il ne se passe rien est remplacé.
 
 | plan | images | temps | map (vrai nom) · météo | caméra | le moment | raccord de sortie | texte | sons |
 |---|---|---|---|---|---|---|---|---|
-| A1 | 0 → 213 | 0 → 7 | **MER DE NUAGES** · soir ou matin (pas la nuit : la nuit des nuages est au ch1) | **poursuite** à l'horizontale, partie de l'intérieur du nuage | la voiture crève le banc de nuage, les cubes éclatent autour d'elle, puis elle file vers un virage | voiture au centre, de dos ; la caméra commence à descendre | 0 → 60 : **2 · LE JEU** ; 100 → 159 : **MER DE NUAGES** | souffle du nuage, moteur |
+| A1 | 0 → 213 | 0 → 7 | **MER DE NUAGES** · soir ou matin (pas la nuit : la nuit des nuages est au ch1) | **poursuite** à l'horizontale, image du jeu dès l'image 0 | le décollage : tailwhip + salto à 76 m au-dessus des nuages, raccourci de 1 067 m | voiture au centre, de dos ; la caméra commence à descendre | 0 → 60 : **2 · LE JEU** ; 100 → 159 : **MER DE NUAGES** | souffle du nuage, moteur |
 | A2 | 214 → 365 | 7 → 12 | **CRYPTO CITY** · orage de nuit (`villeOrage`, violet) | **poursuite** qui descend jusqu'au ras du bitume mouillé ; reflets des néons, pluie | un éclair, ou un décollage entre les tours, ou une rafale de pièces qui éclatent | la caméra se met à glisser vers la droite | 226 → 285 : **CRYPTO CITY** | pluie, moteur, tonnerre si éclair |
 | A3 | 366 → 518 | 12 → 17 | **PICS DE JADE** · soir | **travelling** latéral : la voiture de profil, les pics et la brume derrière ; même vitesse de glisse qu'à la fin de A2 | un décollage : la voiture vole de profil devant les pics | la voiture plonge dans l'ombre (galerie, arche, ombre d'un pic) | 378 → 437 : **PICS DE JADE** | moteur, vent |
 | A4 | 519 → 670 | 17 → 22 | **LES PROFONDEURS** · cristaux (`grt-midi-mine`) | **fixe** au ras de la route, de face : on sort du noir, la voiture fonce sur la caméra | le frôlement : elle passe à un mètre de l'objectif, la caméra pivote pour la suivre (filé) | filé vers la droite, flou de mouvement | 531 → 590 : **LES PROFONDEURS** | passage du moteur, écho |
