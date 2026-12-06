@@ -107,6 +107,15 @@ try{
     await enc.image({film,filmEtalonne:true,habillage:hab,coupe});film.close();
     if((f-f0)%30===0)etat('image '+(f-f0)+' / '+N);
   }
+  /* le son de l'essai (?son=<WAV float32 48 kHz du labo>) : le mixage de son/mixer.cjs (musique de la charte, son de conduite du jeu rendu
+     sur sons.json des deux films, silence avant l'explosion) ; sans lui, un silence de la bonne longueur */
+  if(Q.get('son')){const b=await (await fetch(Q.get('son'),{cache:'no-store'})).arrayBuffer(),v=new DataView(b);let o=12,fmt=null,can=null;
+    while(o+8<=b.byteLength){const id=String.fromCharCode(v.getUint8(o),v.getUint8(o+1),v.getUint8(o+2),v.getUint8(o+3)),t=v.getUint32(o+4,true),d=o+8;
+      if(id==='fmt ')fmt={code:v.getUint16(d,true),nc:v.getUint16(d+2,true),sr:v.getUint32(d+4,true),bits:v.getUint16(d+14,true)};
+      if(id==='data'&&fmt){if(fmt.code!==3||fmt.bits!==32||fmt.sr!==48000)throw new Error('son : WAV float32 48 kHz attendu');const n=t/(4*fmt.nc)|0;
+        can=Array.from({length:fmt.nc},()=>new Float32Array(n));for(let i=0;i<n;i++)for(let c=0;c<fmt.nc;c++)can[c][i]=v.getFloat32(d+(i*fmt.nc+c)*4,true);}
+      o=d+t+(t&1);}
+    if(!can)throw new Error('son : WAV illisible');enc.son(can[0],can[1]||can[0]);journal.son={fichier:Q.get('son'),echantillons:can[0].length};}
   const bilan=await enc.fermer();
   journal.freinAllume=journal.freinAllume.length?[journal.freinAllume[0],journal.freinAllume[journal.freinAllume.length-1],journal.freinAllume.length]:[];
   journal.imagesKmhIllisibles=illisibles.size;window.__resultat={bilan,journal};
