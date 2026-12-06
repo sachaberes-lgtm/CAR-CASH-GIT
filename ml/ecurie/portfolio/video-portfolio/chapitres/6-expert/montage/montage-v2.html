@@ -87,9 +87,15 @@ function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
   const FANTOMES=avance.some(a=>a>0);
   /* les donnees image par image (f = image du montage, 0 = DE) */
   const tC=f=>IM.images[LISTE[Math.max(0,Math.min(N-1,f))]].course;
-  const nPieces=f=>pieces.filter(t=>t<=tC(f)).length,vKmh=f=>{const k=kmhA(tC(f));return k===null?-1:Math.round(k);};
+  /* les km/h : la 4e colonne de sons.json du studio telle quelle (exacte depuis le studio 62ad55a0a : le chiffre que le compteur du jeu ecrit,
+     etat/studio-regle-kmh.md), au sol seulement (mode 1 = route ; en vol, rien) ; un film plus ancien (colonne a 0) : kmh x vm de la trajectoire */
+  let SJ=null;try{const r=await fetch('/labo/'+FILM+'/sons.json');if(r.ok)SJ=await r.json();}catch(e){}
+  const SV=SJ&&SJ.voitures&&SJ.voitures.find(v=>v.rejeu===ROBOT),kmhStudio=!!(SV&&SV.images.some(x=>+x[3]>0));
+  const nPieces=f=>pieces.filter(t=>t<=tC(f)).length,vKmh=f=>{
+    if(kmhStudio){const x=SV.images[LISTE[Math.max(0,Math.min(N-1,f))]];return x&&x[0]===1&&+x[3]>0?Math.round(+x[3]):-1;}
+    const k=kmhA(tC(f));return k===null?-1:Math.round(k);};
   let son=null;if(Q.get('son')){son=lireWav(await (await fetch('/labo/'+Q.get('son'))).arrayBuffer());}
-  R.source={film:FILM,plan:PLAN,robot:ROBOT,voitures:ids,avances:avance,pieces:pieces.length,son:Q.get('son')||null};
+  R.source={film:FILM,plan:PLAN,robot:ROBOT,voitures:ids,avances:avance,pieces:pieces.length,son:Q.get('son')||null,kmh:kmhStudio?'sons.json du studio (colonne 4)':'trajectoire (kmh x vm)'};
   const plan=await LecteurPlan.ouvrir('/labo/'+FILM+'/'+PLAN+'.mp4');
   if(plan.images!==N0)throw new Error('le film a '+plan.images+' images, images.json '+N0);
   const ch=new OffscreenCanvas(W,H),gh=ch.getContext('2d');

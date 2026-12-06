@@ -156,6 +156,7 @@ const srv=http.createServer(async function(req,res){
     if(p==='/__plan-controle'&&req.method==='POST'){let R0=null;try{R0=JSON.parse((await corps(req)).toString('utf8'));}catch(e){}
       VERDICTS._plan=Object.assign(VERDICTS._plan||{},R0||{erreur:'illisible'});fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
       if(R0&&R0.traversees&&R0.traversees.echec)dire('TRAVERSEE : des caisses se traversent ; plan signale en echec (controle.json, _plan.traversees)');
+      if(R0&&R0.cadre&&R0.cadre.echec)dire('CADRE : plan signale en echec ('+(R0.cadre.motifs||[]).join(', ')+') (controle.json, _plan.cadre)');
       res.writeHead(200,{'Content-Type':MIME['.json']});return res.end('{}');}
     /* LE FILM : ffmpeg, au fil de l'eau. La page envoie les images FINIES (1920 x 1080, RGBA, de haut en bas, deja melangees et etalonnees) ;
        ffmpeg les convertit en BT.709 plage limitee et les encode (H.264 High, reglages communs : reglages.json de charte-son si present,
