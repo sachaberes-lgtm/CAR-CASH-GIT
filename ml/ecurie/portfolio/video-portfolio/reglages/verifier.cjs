@@ -74,6 +74,19 @@ function verifier(f, o) {
     ok(p.color_range === 'tv' && p.color_space === 'bt709' && p.color_primaries === 'bt709' && p.color_transfer === 'bt709', 'couleur ' + [p.color_range, p.color_space, p.color_primaries, p.color_transfer].join('/'));
     ok(p.r_frame_rate === '60/1', 'cadence ' + p.r_frame_rate);
   } catch (e) { E.push('ffprobe : ' + e.message.split('\n')[0]); }
+  /* (6/12, règle de la chef) LE SON ENCODÉ : la crête vraie se mesure sur le fichier ENCODÉ (l'AAC la fait remonter : un master à −1,2 dBTP
+     est sorti à +0,5 dans un MP4) ; −1 dBTP au plus. Mesurée par ffmpeg ebur128 (sur-échantillonnage ×4) sur la piste son du MP4, s'il en a une.
+     o.sansSon : pas de contrôle (l'assembleur ne prend pas le son des chapitres, seulement leur WAV). */
+  if (!o.sansSon) {
+    try {
+      const r = require('child_process').spawnSync('ffmpeg', ['-nostats', '-hide_banner', '-i', f, '-vn', '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-'], { maxBuffer: 1 << 28 });
+      const t = String(r.stderr || ''), res = t.slice(t.lastIndexOf('Summary:'));
+      if (/Stream #\d+:\d+.*Audio/.test(t) && res.length > 8) {
+        I.son = { integre: +(res.match(/I:\s+(-?[\d.]+) LUFS/) || [0, NaN])[1], creteVraie: +(res.match(/Peak:\s+(-?[\d.]+|-inf) dBFS/) || [0, NaN])[1] };
+        ok(!(I.son.creteVraie > -1), 'crête vraie du son ENCODÉ ' + I.son.creteVraie + ' dBTP (−1 au plus : baisser le limiteur du master)');
+      }
+    } catch (e) { E.push('mesure du son : ' + e.message.split('\n')[0]); }
+  }
   if (!o.sansWav) {
     const w = f.replace(/\.mp4$/, '.wav');
     if (!fs.existsSync(w)) E.push('pas de WAV à côté (' + path.basename(w) + ')');

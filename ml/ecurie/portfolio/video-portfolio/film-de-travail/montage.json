@@ -39,10 +39,10 @@
   { "id": "ch5", "titre": "5 · LES GALÈRES", "images": 3300,
     "morceaux": [
      { "de": 0, "a": 591, "quoi": "maquette", "html": "ch5", "note": "animatique du ch. 5 (ouverture, galère 1)" },
-     { "de": 591, "a": 1191, "quoi": "jeu", "video": "ch5/essai/essai-galere2-brouillon.mp4", "depuis": 0, "note": "essai galère 2 (brouillon) : la mine sans frein, le ralenti, la touche FREIN" },
+     { "de": 591, "a": 1191, "quoi": "jeu", "video": "ch5/essai/ch5-essai-10s-v3.mp4", "depuis": 0, "note": "essai v3 de la galère 2 : la mine, le ralenti, la touche FREIN, le compteur du jeu" },
      { "de": 1191, "a": 3300, "quoi": "maquette", "html": "ch5", "note": "animatique du ch. 5 (galère 2 fin, galère 3, cent morts)" } ],
     "musique": [ { "boucle": "niv-altitude", "pose": 0, "de": 0, "a": 3300, "fonduSortie": 30 } ],
-    "pistes": [ { "fichier": "ch5/essai/essai-galere2-brouillon.wav", "image": 591, "a": 600 } ],
+    "pistes": [ { "fichier": "ch5/son/essai-v3-master-sans-musique.wav", "image": 591, "a": 600, "note": "chef, 6/12 : les sons de l'essai v3 sans sa musique (sinon elle sonne en double)" } ],
     "impacts": [] },
   { "id": "ch6", "titre": "6 · L'EXPERT", "images": 3000,
     "morceaux": [ { "de": 0, "a": 3000, "quoi": "maquette", "video": "ch6/rendu-v2c/animatique-ch6.mp4", "depuis": 0, "note": "animatique v2c (accordée)" } ],

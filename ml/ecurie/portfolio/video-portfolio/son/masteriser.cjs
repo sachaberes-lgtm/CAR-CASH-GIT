@@ -1,7 +1,7 @@
 /* ===== VIDÉO PORTFOLIO, SON : LE MIXAGE FINAL À −14 LUFS (6/12/2026, charte-son ; PRÉPARÉ, à lancer par le chef sur la vidéo finie) =====
    Entrée : les WAV des chapitres, dans l'ordre, chacun avec ses pistes séparées (mixer.cjs écrit <base>.wav, <base>-musique.wav, <base>-sons.wav ;
    une piste <base>-voix.wav est prise si elle existe). Sortie : trois versions de la vidéo entière, À LA MÊME ÉCHELLE :
-     <sortie>-complet.wav        musique + sons (+ voix)       → −14 LUFS intégrés, crête vraie ≤ −1 dBTP
+     <sortie>-complet.wav        musique + sons (+ voix)       → −14 LUFS intégrés, crête vraie ≤ −2 dBTP avant l'AAC (≤ −1 dBTP mesurée sur le MP4 encodé)
      <sortie>-sans-musique.wav   sons (+ voix)                 → même gain que le complet (pas renormalisé : les deux se recollent)
      <sortie>-musique-seule.wav  musique                       → même gain
    et <sortie>-mesures.json (sonie intégrée, plage, crête vraie de chaque version, gain appliqué, creux, silences avant impact).
@@ -22,6 +22,9 @@
 const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process');
 const { wav, lire } = require('./wav.cjs'), SONIE = require('./sonie.cjs');
 const SR = 48000, PAR_IMAGE = 800;
+/* (6/12, règle de la chef) l'AAC 320 k fait remonter la crête vraie (master à −1,2 dBTP → +0,5 dans un MP4) : le limiteur vise −2 dBTP
+   (−2,2 au plafond), et la crête se contrôle sur le MP4 encodé (reglages/verifier.cjs, assembler.cjs) : −1 dBTP au plus. --plafond -2 */
+const PLAFOND = +((process.argv.indexOf('--plafond') >= 0 ? process.argv[process.argv.indexOf('--plafond') + 1] : null) ?? -2);
 
 function recoller(fichiers) {
   const parts = fichiers.map(f => { const r = lire(f); if (r.sr !== SR) throw new Error(f + ' : ' + r.sr + ' Hz'); if (r.can[0].length % PAR_IMAGE) throw new Error(f + ' : ' + r.can[0].length + ' échantillons, pas un multiple de 800'); return r.can.length === 1 ? [r.can[0], r.can[0]] : r.can; });
@@ -84,7 +87,7 @@ if (require.main === module) {
   journal.versions = {}; let completFini = null;
   for (const [nom, can] of Object.entries(versions)) {
     for (const c of can) for (let i = 0; i < n; i++) c[i] *= k;
-    const brut = sonie(can), fin = brut.creteVraie > -1 ? limiter(can, -1.2) : can, apres = fin === can ? brut : sonie(fin);
+    const brut = sonie(can), fin = brut.creteVraie > PLAFOND ? limiter(can, PLAFOND - 0.2) : can, apres = fin === can ? brut : sonie(fin);
     fs.writeFileSync(sortie + '-' + nom + '.wav', wav(fin, SR)); if (nom === 'complet') completFini = fin;
     journal.versions[nom] = { avantLimiteur: brut, apres, limiteurDb: +(Math.max(0, brut.creteVraie - apres.creteVraie)).toFixed(2) };
     console.log(nom.padEnd(14) + ' ' + apres.integre + ' LUFS · plage ' + apres.plage + ' LU · crête vraie ' + apres.creteVraie + ' dBTP' + (journal.versions[nom].limiteurDb > 3 ? ' ⚠ limiteur ' + journal.versions[nom].limiteurDb + ' dB' : ''));

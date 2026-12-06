@@ -149,7 +149,8 @@ node reglages/lancer-page.cjs son "conduite.html?scenario=essai-nitro&nom=essai"
 1. Il recolle chaque piste à l'échantillon près.
 2. Il creuse la musique sous la voix, s'il existe une piste `-voix.wav` (la vidéo n'en a pas pour l'instant), ou aux images données.
 3. Il mesure la sonie du complet (EBU R128) et calcule un seul gain pour −14 LUFS, appliqué aux trois versions : complet, sans musique, musique seule.
-4. Un limiteur de crête vraie protège −1 dBTP.
+4. Un limiteur de crête vraie vise −2 dBTP. L'AAC 320 k fait remonter la crête (un master à −1,2 est sorti à +0,5 dans un MP4) : la règle, −1 dBTP
+   au plus, se mesure sur le MP4 ENCODÉ. `reglages/verifier.cjs` la contrôle, et l'assembleur l'écrit pour le film fini.
 
 5. Il remesure, sur le complet fini, chaque silence avant impact des chapitres (`<base>-impacts.json`, décalé à sa place dans la vidéo) et
    signale ⚠ toute tranche au-dessus de −35 LUFS (dans `<sortie>-mesures.json`, « silences »).
