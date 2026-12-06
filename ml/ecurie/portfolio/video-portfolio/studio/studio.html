@@ -71,6 +71,15 @@ async function chargerJeu(nom,o){
   /* (6/12) le stockage du simulateur (serveur.js, STOCKAGE_SIM) : sans lui, la sauvegarde d'une course passe a la page suivante */
   if(w.__STOCKAGE_SIM!==true)journal('ATTENTION '+nom+' : le stockage du simulateur n\'est pas en place (la sauvegarde d\'une course peut passer a la suivante)');
   await attends(o.attente||2500);
+  /* ===== LES POLICES AVANT LA COURSE (6/12, ch2 et chef : « tmax ») =====
+     La chauffe de l'atelier (atelierChauffe, interface/vignette-moteur.js) attend que document.fonts.check('26px "Press Start 2P"') soit vrai.
+     Le simulateur n'a pas de check : l'atelier s'y bâtit des la 1re occasion (main-ch2-g6000481 : a l'ecran de mort, image 18 979, 60 198 tirages
+     de buildGarageRoom, puis burnPools a l'image suivante). Le navigateur, police pas encore chargee, le batissait plus tard : 3 images de hasard
+     decale, controle refuse. Les six polices du jeu sont donc chargees ICI, avant le depart : check est vrai, l'atelier se batit a la meme
+     image que sans ecran, et le film garde ses vraies polices. */
+  {const fo=w.document.fonts,P9=['Press Start 2P','CC Symboles','CC Silkscreen','CC Jersey','CC Sixtyfour','CC Jacquard'];
+    if(fo&&fo.load){await Promise.race([Promise.all(P9.map(f=>fo.load('26px "'+f+'"').catch(()=>null))).then(()=>fo.ready),attends(20000)]);
+      const manque=P9.filter(f=>!fo.check('26px "'+f+'"'));if(manque.length)journal('ATTENTION '+nom+' : polices du jeu pas chargees ('+manque.join(', ')+') : la chauffe de l\'atelier peut tomber a une autre image que sans ecran');}}
   const g={sandbox:w,ev:e=>w.__EV(e),clk:env.clk,tick:env.tick,minuteries:env.minuteries,raf:env.raf,fire:env.fire,seed:env.seed};
   const J=M.creer({silence:true,charge:()=>g,noms:N9.noms,simulateur:SIM9});
   M.Y.installer(J);J.ev(M.P.JR_CODE);
