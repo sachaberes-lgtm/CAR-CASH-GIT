@@ -59,4 +59,4 @@ Tous viennent de `origin/evolution-ryzen` au commit `e7c4db25e` (6/12, 2 h 00), 
 |---|---|
 | 6/12 2 h 40 | données extraites, découpage, commit `dab6a4194` |
 | 6/12 2 h 50 | Sacha : aucun plan réel → fin refaite (évolution en un plan + pose longue avec compteur) ; disque plein pendant ~10 min (journal du studio) |
-| 6/12 3 h 00 | schémas animés, animatique rendue (3 300 images) |
+| 6/12 2 h 57 | schémas animés, animatique rendue (3 300 images), commit `46159ada2` |
