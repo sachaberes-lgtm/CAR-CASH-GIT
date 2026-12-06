@@ -1,35 +1,184 @@
 {
   "nom": "ch3-b1b2",
-  "note": "Chapitre 3, plans B1 (images 615-1053 : « UN BOT PAR NIVEAU ») et B2 en version de secours (1054-1228 : la meute repart, la petite échelle allume le socle d'or). La meute de niveaux accordée (casting, CASTING-meute-niveaux-PRET) : graine 6001147, régime max, 7 bots de niveaux et cerveaux différents ; décollage à 6,9 s, les 7 en vol ensemble de 7,2 à 9,0 s, éventail de 250 m, atterrissages de 9,4 à 11,4 s. Ralenti ×0,35 au sommet du vol (images 790-965 du chapitre). Plan large, pas de chiffre sur les voitures. Si l'expert en max arrive (CASTING-expert-max-PRET), B2 devient un plan à part et ce film se coupe à 7,317 s.",
+  "note": "Chapitre 3, plans B1 + B2 de secours (images 615-1228, 10,2333 s). v2 (6/12, 5 h 40, correction de la session chef : ch1 prend le décollage de 6001147, course 6,8 -> 8,6 s) : B1 = le REPLI accordé, la meute de niveaux APRÈS 8,6 s, l'éventail vu de très haut. Graine 6001147, régime max (casting, CASTING-meute-niveaux-PRET), 6 bots : témoin, main lente, flèche tenue, pilote d'élite, générations 51 et 215 (sans champion-ryzen, comme le M1 de ch1 : il passe à 1,9 m de flèche tenue à 9,5 s). Éventail mesuré sur les trajectoires : 214 m de bout en bout à 8,6 s, 290 m à 10 s, 400 m à 11,5 s ; poses de 9,4 à 11,4 s sur la route d'en bas. Temps : ralenti x0,34 de 8,6 à 10,63 s (la chute et les poses en éventail), puis temps réel à T(22) (film 5,85 s) ; B2 de secours = la suite (12,1 -> 15,0 s). Drone très haut (180 -> 380 m), presque à la verticale. Si le casting trouve un autre saut de groupe (demandes/ch3-pour-casting-saut-b1.md), ce plan sera remplacé.",
   "ips": 60,
   "duree": 10.2333,
-  "sortie": {"largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 5, "obturateur": 0.5},
-  "groupeRayon": 160,
+  "sortie": {
+    "largeur": 1920,
+    "hauteur": 1080,
+    "rendu": [
+      3840,
+      2160
+    ],
+    "sousImages": 5,
+    "obturateur": 0.5
+  },
+  "groupeRayon": 300,
   "voitures": [
-    {"rejeu": "temoin-g6001147", "nom": "temoin", "teinte": {"couleur": "#22e6ff", "force": 0.35}},
-    {"rejeu": "main-lente-g6001147", "nom": "main lente", "teinte": {"couleur": "#9d4dff", "force": 0.35}},
-    {"rejeu": "fleche-tenue-g6001147", "nom": "fleche tenue", "teinte": {"couleur": "#3dff9e", "force": 0.35}},
-    {"rejeu": "champion-ryzen-g6001147", "nom": "champion", "teinte": {"couleur": "#ffd23f", "force": 0.35}},
-    {"rejeu": "machine-g6001147", "nom": "pilote d'elite", "teinte": {"couleur": "#ff4d6d", "force": 0.35}},
-    {"rejeu": "meneur-g51-g6001147", "nom": "generation 51", "teinte": {"couleur": "#4d8bff", "force": 0.35}},
-    {"rejeu": "g215-e8ad572c-g6001147", "nom": "generation 215", "teinte": {"couleur": "#ff6a2b", "force": 0.35}}
+    {
+      "rejeu": "temoin-g6001147",
+      "nom": "temoin",
+      "teinte": {
+        "couleur": "#22e6ff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "main-lente-g6001147",
+      "nom": "main lente",
+      "teinte": {
+        "couleur": "#9d4dff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "fleche-tenue-g6001147",
+      "nom": "fleche tenue",
+      "teinte": {
+        "couleur": "#3dff9e",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "machine-g6001147",
+      "nom": "pilote d'elite",
+      "teinte": {
+        "couleur": "#ff4d6d",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "meneur-g51-g6001147",
+      "nom": "generation 51",
+      "teinte": {
+        "couleur": "#4d8bff",
+        "force": 0.35
+      }
+    },
+    {
+      "rejeu": "g215-e8ad572c-g6001147",
+      "nom": "generation 215",
+      "teinte": {
+        "couleur": "#ff6a2b",
+        "force": 0.35
+      }
+    }
   ],
   "hote": "temoin-g6001147",
   "temps": [
-    {"a": 0, "course": 5.0},
-    {"a": 2.9167, "course": 7.9167},
-    {"a": 5.85, "course": 8.9434},
-    {"a": 7.3167, "course": 10.41},
-    {"a": 10.2333, "course": 13.3267}
+    {
+      "a": 0,
+      "course": 8.6
+    },
+    {
+      "a": 2.9167,
+      "course": 9.6
+    },
+    {
+      "a": 5.85,
+      "course": 10.63
+    },
+    {
+      "a": 7.3167,
+      "course": 12.0967
+    },
+    {
+      "a": 10.2333,
+      "course": 15.0133
+    }
   ],
   "plans": [
-    {"de": 0, "a": 10.2333, "camera": "drone", "cible": "groupe",
-     "hauteur": {"cles": [[0, 6], [0.28, 30], [0.55, 62], [0.75, 48], [1, 22]]},
-     "recul": {"cles": [[0, 22], [0.28, 70], [0.55, 140], [0.75, 120], [1, 45]]},
-     "cote": {"cles": [[0, 0], [0.5, 40], [1, 10]]},
-     "vise": 30, "fov": {"cles": [[0, 52], [0.5, 64], [1, 55]]}}
+    {
+      "de": 0,
+      "a": 10.2333,
+      "camera": "drone",
+      "cible": "groupe",
+      "hauteur": {
+        "cles": [
+          [
+            0,
+            180
+          ],
+          [
+            0.3,
+            240
+          ],
+          [
+            0.6,
+            300
+          ],
+          [
+            1,
+            380
+          ]
+        ]
+      },
+      "recul": {
+        "cles": [
+          [
+            0,
+            60
+          ],
+          [
+            0.6,
+            90
+          ],
+          [
+            1,
+            110
+          ]
+        ]
+      },
+      "cote": {
+        "cles": [
+          [
+            0,
+            30
+          ],
+          [
+            0.5,
+            10
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "vise": 60,
+      "fov": {
+        "cles": [
+          [
+            0,
+            55
+          ],
+          [
+            0.6,
+            62
+          ],
+          [
+            1,
+            62
+          ]
+        ]
+      }
+    }
   ],
-  "trainee": {"duree": 0.9, "largeur": 0.24, "eclat": 2.4},
-  "ombres": {"carte": 4096, "rayon": 80},
-  "etalonnage": {"exposition": 1.0, "contraste": 1.08, "noir": 0.004, "saturation": 1.08, "vignette": 0.25, "grain": 1.2}
+  "trainee": {
+    "duree": 0.9,
+    "largeur": 0.24,
+    "eclat": 2.4
+  },
+  "ombres": {
+    "carte": 4096,
+    "rayon": 80
+  },
+  "etalonnage": {
+    "exposition": 1.0,
+    "contraste": 1.08,
+    "noir": 0.004,
+    "saturation": 1.08,
+    "vignette": 0.25,
+    "grain": 1.2
+  }
 }

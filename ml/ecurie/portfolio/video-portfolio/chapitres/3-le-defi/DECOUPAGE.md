@@ -35,9 +35,10 @@ CLAUDE FABLE » (T(32) → T(39) : 5,1 s).
 ## Ce que le studio et le casting doivent fournir (demandes posées)
 
 - **A1-A2** : une voiture seule pleine + 12 fantômes translucides apparaissant aux images dites, sur la route 0 d'une même graine.
-- **B1** : **la meute de niveaux accordée** (casting, `CASTING-meute-niveaux-PRET`) : graine 6001147, régime max, 7 bots (main lente, témoin,
-  flèche tenue, champion, pilote d'élite, générations 51 et 215) ; décollage à 6,9 s, les 7 en vol ensemble de 7,2 à 9,0 s, éventail de 250 m.
-  Plan studio `plans/ch3-b1b2.json` : un drone large qui recule et s'élève avec le vol, ralenti ×0,35 au sommet.
+- **B1** : la meute de niveaux accordée (casting, graine 6001147, régime max). **ch1 prend son décollage** (course 6,8 → 8,6 s) : correction
+  de la session chef (6/12, 5 h 35). Demande au casting d'un autre saut de groupe (`demandes/ch3-pour-casting-saut-b1.md`) ; d'ici là, **le repli
+  accordé** : la même meute APRÈS 8,6 s, l'éventail (214 → 400 m mesurés) qui retombe et se pose de 9,4 à 11,4 s, vu de très haut (drone
+  180 → 380 m), 6 voitures (sans champion-ryzen, comme ch1). Plan `plans/ch3-b1b2.json`, ralenti ×0,34 puis temps réel à T(22).
 - **B2** : **le vrai expert existe** (`d1760aa670de`, données de la pépinière dans `donnees-xeon/`, note `demandes/chef-pour-tous-expert.md`) ;
   dès que le casting le rejoue en régime max (`CASTING-expert-max-PRET`, graines 6000481, 6001184, 6001221), B2 devient son passage plein cadre
   sur sa route 0, et le socle d'or s'allume quand il passe. D'ici là, version de secours (la suite du plan B1).
