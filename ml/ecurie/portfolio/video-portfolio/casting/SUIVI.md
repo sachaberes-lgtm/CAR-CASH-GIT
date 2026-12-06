@@ -21,10 +21,18 @@ hors du dépôt) ; ici, les outils et les listes de scènes (`scenes/`).
 ## Les scènes
 | scène | état |
 |---|---|
-| meute tout public (ch1, ch7) | vivier en cours (26 pilotes × 3 graines, 6000740 d'abord) |
-| maps une par une (ch2, ch7) | `scenes/maps-une-par-une.json` : 5 fenêtres par map, sur les parties de l'échelle (jeu v1627) ; à rejouer en rejeux contrôlés |
-| la mine (ch5) | le studio préfère une course NATURELLE : machine meurt au palier 30 dans le S d'une grotte sur 6000925 et 6000037 ; lot `lot-mine-naturelle.json` (machine contre frein-60) à jouer |
-| cent crashs (ch5) | `scenes/cent-crashs.json` (100 morts sur 756, 13 pilotes, 6 maps) ; rejeux à faire |
-| meute d'une génération, évolution en un plan, pose longue (ch4) | pilotes du Ryzen prêts (gén. 1, 10, 51, 100, 208, 215) |
-| l'expert contre la meute (ch1, ch6) | `doubler-un-par-un.js` prêt ; le génome attendu de Sacha |
+| meute tout public (ch1, ch7) | **prête** : `scenes/meute-tout-public.json` — 6000740 (nuages, nuit), 16 pilotes à main humaine sans clones, 528 moments ; vue du dessus faite |
+| voiture seule et 12 fantômes (ch3, A1–A2) | **prête** : `scenes/seule-et-fantomes.json` — 6000740, g215-1221f707 de 0,5 à 10,75 s ; la meute décolle à 6,4 s |
+| la mine (ch5) | **prête** : `scenes/la-mine.json` — naturelle (machine 6000037, palier 30, mort dans le S à 394,65 s) ; épreuve 7000645 (machine meurt image 3007, frein-60 passe), rejouable avec ses écritures |
+| l'expert contre la meute (ch1, ch6) | **prête** : `scenes/expert-contre-meute.json` — 6000481, d1760aa670de à main de robot, cinq bots doublés un par un de 11 à 27,5 s |
+| l'évolution en un plan (ch4) | `scenes/evolution-un-plan.json` : 6001517 presque dans l'ordre ; recherche sur dix graines en cours |
+| meute d'une génération, pose longue (ch4) | lot `lot-generations-meute.json` (six générations × 25-26 vivants sur 6000740) dans la file |
+| cent crashs (ch5) | liste de 83 morts d'avant 85 s (`scenes/cent-crashs.json`) ; rejeux dans la file |
+| maps une par une (ch2, ch7) | candidats lus dans les anciennes parties ; à refaire sur les courses contrôlées du casting (`maps-une-par-une.js` lit aussi les labos) |
+| palier 1 → 30 | machine 6000037 (la mine naturelle) monte au palier 30 ; `paliers.js` lira la montée |
 | Sacha et Léo | ne se rejouent pas (ni graine ni touches, autres versions du jeu) : `scenes/sacha-leo.json` |
+
+## Constats
+- Une course par processus, et un contrôle dans un processus neuf : sinon la sauvegarde du jeu passe d'une course à l'autre.
+- Les parties anciennes de l'échelle (Node 24) ne se refont pas toujours sous Node 26 (6000925 s'écarte à 92 s ; 6000037 se refait jusqu'à 394 s).
+- Les longues courses risquent un écart entre Node et le V8 de Chrome ; les scènes de route 0 (< 70 s) n'en ont montré aucun.
