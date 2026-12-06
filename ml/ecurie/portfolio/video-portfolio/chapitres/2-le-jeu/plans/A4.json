@@ -18,35 +18,27 @@
   "carte": 4096,
   "rayon": 80
  },
- "etalonnage": {
-  "exposition": 1,
-  "contraste": 1.08,
-  "noir": 0.004,
-  "saturation": 1.08,
-  "vignette": 0.25,
-  "grain": 1.2
- },
  "effetsJeu": true,
  "duree": 2.5333,
  "voitures": [
   {
-   "rejeu": "elite-g6001184"
+   "rejeu": "main-g6000481"
   }
  ],
- "hote": "elite-g6001184",
+ "hote": "main-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 46.9
+   "course": 309.55
   },
   {
    "a": 2.5333,
-   "course": 49.4333
+   "course": 312.0833
   }
  ],
  "plans": [
   {
-   "cible": "elite-g6001184",
+   "cible": "main-g6000481",
    "de": 0,
    "a": 2.5333,
    "camera": "fixe",
@@ -62,5 +54,5 @@
    ]
   }
  ],
- "note": "ch2 A4 (images 519-670) : LES PROFONDEURS soir (route 0) : la rafale de pieces la plus dense de la grotte du soir, la voiture frole la camera fixe au ras (pas le meme instant que l'extrait B05)"
+ "note": "ch2 A4 (images 519-670) : LES PROFONDEURS matin (route 7) : decollage au palier 30, raccourci de 3 044 m, la voiture frole la camera fixe au ras (seconde chance a 314,4 s, apres le plan)"
 }

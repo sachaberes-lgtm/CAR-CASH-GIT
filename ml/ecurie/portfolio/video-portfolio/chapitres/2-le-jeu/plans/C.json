@@ -18,874 +18,866 @@
   "carte": 4096,
   "rayon": 80
  },
- "etalonnage": {
-  "exposition": 1,
-  "contraste": 1.08,
-  "noir": 0.004,
-  "saturation": 1.08,
-  "vignette": 0.25,
-  "grain": 1.2
- },
  "effetsJeu": true,
  "duree": 10.6,
  "voitures": [
   {
-   "rejeu": "elite-g6001184"
+   "rejeu": "main-g6000481"
   }
  ],
- "hote": "elite-g6001184",
+ "hote": "main-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 181.0667
+   "course": 239.1867
   },
   {
    "a": 0.05,
-   "course": 181.1167
+   "course": 239.2367
   },
   {
    "a": 0.1,
-   "course": 181.1667
+   "course": 239.2867
   },
   {
    "a": 0.15,
-   "course": 181.2167
+   "course": 239.3367
   },
   {
    "a": 0.2,
-   "course": 181.2667
+   "course": 239.3867
   },
   {
    "a": 0.25,
-   "course": 181.3167
+   "course": 239.4367
   },
   {
    "a": 0.3,
-   "course": 181.3667
+   "course": 239.4867
   },
   {
    "a": 0.35,
-   "course": 181.4167
+   "course": 239.5367
   },
   {
    "a": 0.4,
-   "course": 181.4667
+   "course": 239.5867
   },
   {
    "a": 0.45,
-   "course": 181.5167
+   "course": 239.6367
   },
   {
    "a": 0.5,
-   "course": 181.5667
+   "course": 239.6867
   },
   {
    "a": 0.55,
-   "course": 181.6167
+   "course": 239.7367
   },
   {
    "a": 0.6,
-   "course": 181.6667
+   "course": 239.7867
   },
   {
    "a": 0.65,
-   "course": 181.7167
+   "course": 239.8367
   },
   {
    "a": 0.7,
-   "course": 181.7667
+   "course": 239.8867
   },
   {
    "a": 0.75,
-   "course": 181.8167
+   "course": 239.9367
   },
   {
    "a": 0.8,
-   "course": 181.8667
+   "course": 239.9867
   },
   {
    "a": 0.85,
-   "course": 181.9167
+   "course": 240.0367
   },
   {
    "a": 0.9,
-   "course": 181.9667
+   "course": 240.0867
   },
   {
    "a": 0.95,
-   "course": 182.0167
+   "course": 240.1367
   },
   {
    "a": 1,
-   "course": 182.0667
+   "course": 240.1867
   },
   {
    "a": 1.05,
-   "course": 182.1167
+   "course": 240.2367
   },
   {
    "a": 1.1,
-   "course": 182.1667
+   "course": 240.2867
   },
   {
    "a": 1.15,
-   "course": 182.2167
+   "course": 240.3367
   },
   {
    "a": 1.2,
-   "course": 182.2667
+   "course": 240.3867
   },
   {
    "a": 1.25,
-   "course": 182.3167
+   "course": 240.4367
   },
   {
    "a": 1.3,
-   "course": 182.3667
+   "course": 240.4867
   },
   {
    "a": 1.35,
-   "course": 182.4167
+   "course": 240.5367
   },
   {
    "a": 1.4,
-   "course": 182.4667
+   "course": 240.5867
   },
   {
    "a": 1.45,
-   "course": 182.5167
+   "course": 240.6367
   },
   {
    "a": 1.5,
-   "course": 182.5667
+   "course": 240.6867
   },
   {
    "a": 1.55,
-   "course": 182.6166
+   "course": 240.7367
   },
   {
    "a": 1.6,
-   "course": 182.6644
+   "course": 240.7865
   },
   {
    "a": 1.65,
-   "course": 182.7095
+   "course": 240.836
   },
   {
    "a": 1.7,
-   "course": 182.752
+   "course": 240.8852
   },
   {
    "a": 1.75,
-   "course": 182.7919
+   "course": 240.9341
   },
   {
    "a": 1.8,
-   "course": 182.8292
+   "course": 240.9828
   },
   {
    "a": 1.85,
-   "course": 182.8638
+   "course": 241.0312
   },
   {
    "a": 1.9,
-   "course": 182.8958
+   "course": 241.0793
   },
   {
    "a": 1.95,
-   "course": 182.9251
+   "course": 241.1272
   },
   {
    "a": 2,
-   "course": 182.9518
+   "course": 241.1747
   },
   {
    "a": 2.05,
-   "course": 182.9759
+   "course": 241.222
   },
   {
    "a": 2.1,
-   "course": 182.9973
+   "course": 241.2691
   },
   {
    "a": 2.15,
-   "course": 183.0161
+   "course": 241.3158
   },
   {
    "a": 2.2,
-   "course": 183.0326
+   "course": 241.3623
   },
   {
    "a": 2.25,
-   "course": 183.0489
+   "course": 241.4085
   },
   {
    "a": 2.3,
-   "course": 183.0651
+   "course": 241.4544
   },
   {
    "a": 2.35,
-   "course": 183.0814
+   "course": 241.5
   },
   {
    "a": 2.4,
-   "course": 183.0976
+   "course": 241.5454
   },
   {
    "a": 2.45,
-   "course": 183.1139
+   "course": 241.5905
   },
   {
    "a": 2.5,
-   "course": 183.1301
+   "course": 241.6353
   },
   {
    "a": 2.55,
-   "course": 183.1464
+   "course": 241.6799
   },
   {
    "a": 2.6,
-   "course": 183.1626
+   "course": 241.7242
   },
   {
    "a": 2.65,
-   "course": 183.1789
+   "course": 241.7683
   },
   {
    "a": 2.7,
-   "course": 183.1951
+   "course": 241.8124
   },
   {
    "a": 2.75,
-   "course": 183.2113
+   "course": 241.8566
   },
   {
    "a": 2.8,
-   "course": 183.2276
+   "course": 241.9007
   },
   {
    "a": 2.85,
-   "course": 183.2438
+   "course": 241.9448
   },
   {
    "a": 2.9,
-   "course": 183.2601
+   "course": 241.989
   },
   {
    "a": 2.95,
-   "course": 183.2763
+   "course": 242.0331
   },
   {
    "a": 3,
-   "course": 183.2926
+   "course": 242.0773
   },
   {
    "a": 3.05,
-   "course": 183.3088
+   "course": 242.1214
   },
   {
    "a": 3.1,
-   "course": 183.3251
+   "course": 242.1655
   },
   {
    "a": 3.15,
-   "course": 183.3413
+   "course": 242.2097
   },
   {
    "a": 3.2,
-   "course": 183.3575
+   "course": 242.2538
   },
   {
    "a": 3.25,
-   "course": 183.3738
+   "course": 242.2979
   },
   {
    "a": 3.3,
-   "course": 183.39
+   "course": 242.3421
   },
   {
    "a": 3.35,
-   "course": 183.4063
+   "course": 242.3862
   },
   {
    "a": 3.4,
-   "course": 183.4225
+   "course": 242.4303
   },
   {
    "a": 3.45,
-   "course": 183.4388
+   "course": 242.4745
   },
   {
    "a": 3.5,
-   "course": 183.455
+   "course": 242.5186
   },
   {
    "a": 3.55,
-   "course": 183.4713
+   "course": 242.5627
   },
   {
    "a": 3.6,
-   "course": 183.4875
+   "course": 242.6069
   },
   {
    "a": 3.65,
-   "course": 183.5038
+   "course": 242.651
   },
   {
    "a": 3.7,
-   "course": 183.52
+   "course": 242.6952
   },
   {
    "a": 3.75,
-   "course": 183.5362
+   "course": 242.7393
   },
   {
    "a": 3.8,
-   "course": 183.5525
+   "course": 242.7834
   },
   {
    "a": 3.85,
-   "course": 183.5687
+   "course": 242.8276
   },
   {
    "a": 3.9,
-   "course": 183.585
+   "course": 242.8717
   },
   {
    "a": 3.95,
-   "course": 183.6012
+   "course": 242.9158
   },
   {
    "a": 4,
-   "course": 183.6175
+   "course": 242.96
   },
   {
    "a": 4.05,
-   "course": 183.6337
+   "course": 243.0041
   },
   {
    "a": 4.1,
-   "course": 183.65
+   "course": 243.0482
   },
   {
    "a": 4.15,
-   "course": 183.6662
+   "course": 243.0924
   },
   {
    "a": 4.2,
-   "course": 183.6825
+   "course": 243.1365
   },
   {
    "a": 4.25,
-   "course": 183.6987
+   "course": 243.1806
   },
   {
    "a": 4.3,
-   "course": 183.7149
+   "course": 243.2248
   },
   {
    "a": 4.35,
-   "course": 183.7312
+   "course": 243.2689
   },
   {
    "a": 4.4,
-   "course": 183.7474
+   "course": 243.3131
   },
   {
    "a": 4.45,
-   "course": 183.7637
+   "course": 243.3572
   },
   {
    "a": 4.5,
-   "course": 183.7799
+   "course": 243.4013
   },
   {
    "a": 4.55,
-   "course": 183.7962
+   "course": 243.4455
   },
   {
    "a": 4.6,
-   "course": 183.8124
+   "course": 243.4896
   },
   {
    "a": 4.65,
-   "course": 183.8287
+   "course": 243.5337
   },
   {
    "a": 4.7,
-   "course": 183.8449
+   "course": 243.5779
   },
   {
    "a": 4.75,
-   "course": 183.8612
+   "course": 243.622
   },
   {
    "a": 4.8,
-   "course": 183.8774
+   "course": 243.6661
   },
   {
    "a": 4.85,
-   "course": 183.8936
+   "course": 243.7103
   },
   {
    "a": 4.9,
-   "course": 183.9099
+   "course": 243.7544
   },
   {
    "a": 4.95,
-   "course": 183.9261
+   "course": 243.7985
   },
   {
    "a": 5,
-   "course": 183.9424
+   "course": 243.8427
   },
   {
    "a": 5.05,
-   "course": 183.9586
+   "course": 243.8868
   },
   {
    "a": 5.1,
-   "course": 183.9749
+   "course": 243.931
   },
   {
    "a": 5.15,
-   "course": 183.9911
+   "course": 243.9751
   },
   {
    "a": 5.2,
-   "course": 184.0074
+   "course": 244.0192
   },
   {
    "a": 5.25,
-   "course": 184.0236
+   "course": 244.0634
   },
   {
    "a": 5.3,
-   "course": 184.0398
+   "course": 244.1075
   },
   {
    "a": 5.35,
-   "course": 184.0561
+   "course": 244.1516
   },
   {
    "a": 5.4,
-   "course": 184.0723
+   "course": 244.1958
   },
   {
    "a": 5.45,
-   "course": 184.0886
+   "course": 244.2399
   },
   {
    "a": 5.5,
-   "course": 184.1048
+   "course": 244.284
   },
   {
    "a": 5.55,
-   "course": 184.1211
+   "course": 244.3282
   },
   {
    "a": 5.6,
-   "course": 184.1373
+   "course": 244.3723
   },
   {
    "a": 5.65,
-   "course": 184.1536
+   "course": 244.4165
   },
   {
    "a": 5.7,
-   "course": 184.1698
+   "course": 244.4606
   },
   {
    "a": 5.75,
-   "course": 184.1861
+   "course": 244.5047
   },
   {
    "a": 5.8,
-   "course": 184.2023
+   "course": 244.5489
   },
   {
    "a": 5.85,
-   "course": 184.2185
+   "course": 244.593
   },
   {
    "a": 5.9,
-   "course": 184.2348
+   "course": 244.6371
   },
   {
    "a": 5.95,
-   "course": 184.251
+   "course": 244.6813
   },
   {
    "a": 6,
-   "course": 184.2673
+   "course": 244.7254
   },
   {
    "a": 6.05,
-   "course": 184.2835
+   "course": 244.7695
   },
   {
    "a": 6.1,
-   "course": 184.2998
+   "course": 244.8137
   },
   {
    "a": 6.15,
-   "course": 184.316
+   "course": 244.8578
   },
   {
    "a": 6.2,
-   "course": 184.3323
+   "course": 244.9019
   },
   {
    "a": 6.25,
-   "course": 184.3485
+   "course": 244.9461
   },
   {
    "a": 6.3,
-   "course": 184.3648
+   "course": 244.9902
   },
   {
    "a": 6.35,
-   "course": 184.381
+   "course": 245.0344
   },
   {
    "a": 6.4,
-   "course": 184.3972
+   "course": 245.0785
   },
   {
    "a": 6.45,
-   "course": 184.4135
+   "course": 245.1226
   },
   {
    "a": 6.5,
-   "course": 184.4297
+   "course": 245.1668
   },
   {
    "a": 6.55,
-   "course": 184.446
+   "course": 245.211
   },
   {
    "a": 6.6,
-   "course": 184.4622
+   "course": 245.2554
   },
   {
    "a": 6.65,
-   "course": 184.4785
+   "course": 245.3
   },
   {
    "a": 6.7,
-   "course": 184.4947
+   "course": 245.3447
   },
   {
    "a": 6.75,
-   "course": 184.511
+   "course": 245.3897
   },
   {
    "a": 6.8,
-   "course": 184.5272
+   "course": 245.4348
   },
   {
    "a": 6.85,
-   "course": 184.5435
+   "course": 245.4801
   },
   {
    "a": 6.9,
-   "course": 184.5597
+   "course": 245.5255
   },
   {
    "a": 6.95,
-   "course": 184.5759
+   "course": 245.5712
   },
   {
    "a": 7,
-   "course": 184.5922
+   "course": 245.617
   },
   {
    "a": 7.05,
-   "course": 184.6084
+   "course": 245.663
   },
   {
    "a": 7.1,
-   "course": 184.6247
+   "course": 245.7092
   },
   {
    "a": 7.15,
-   "course": 184.6409
+   "course": 245.7555
   },
   {
    "a": 7.2,
-   "course": 184.6577
+   "course": 245.8021
   },
   {
    "a": 7.25,
-   "course": 184.6762
+   "course": 245.8488
   },
   {
    "a": 7.3,
-   "course": 184.6963
+   "course": 245.8957
   },
   {
    "a": 7.35,
-   "course": 184.7182
+   "course": 245.9427
   },
   {
    "a": 7.4,
-   "course": 184.7418
+   "course": 245.99
   },
   {
    "a": 7.45,
-   "course": 184.7671
+   "course": 246.0374
   },
   {
    "a": 7.5,
-   "course": 184.7941
+   "course": 246.085
   },
   {
    "a": 7.55,
-   "course": 184.8227
+   "course": 246.1328
   },
   {
    "a": 7.6,
-   "course": 184.8531
+   "course": 246.1808
   },
   {
    "a": 7.65,
-   "course": 184.8852
+   "course": 246.2289
   },
   {
    "a": 7.7,
-   "course": 184.919
+   "course": 246.2772
   },
   {
    "a": 7.75,
-   "course": 184.9546
+   "course": 246.3257
   },
   {
    "a": 7.8,
-   "course": 184.9918
+   "course": 246.3744
   },
   {
    "a": 7.85,
-   "course": 185.0307
+   "course": 246.4232
   },
   {
    "a": 7.9,
-   "course": 185.0713
+   "course": 246.4722
   },
   {
    "a": 7.95,
-   "course": 185.1136
+   "course": 246.5214
   },
   {
    "a": 8,
-   "course": 185.1577
+   "course": 246.5708
   },
   {
    "a": 8.05,
-   "course": 185.2034
+   "course": 246.6204
   },
   {
    "a": 8.1,
-   "course": 185.2509
+   "course": 246.6701
   },
   {
    "a": 8.15,
-   "course": 185.3
+   "course": 246.72
   },
   {
    "a": 8.2,
-   "course": 185.35
+   "course": 246.77
   },
   {
    "a": 8.25,
-   "course": 185.4
+   "course": 246.82
   },
   {
    "a": 8.3,
-   "course": 185.45
+   "course": 246.87
   },
   {
    "a": 8.35,
-   "course": 185.5
+   "course": 246.92
   },
   {
    "a": 8.4,
-   "course": 185.55
+   "course": 246.97
   },
   {
    "a": 8.45,
-   "course": 185.6
+   "course": 247.02
   },
   {
    "a": 8.5,
-   "course": 185.65
+   "course": 247.07
   },
   {
    "a": 8.55,
-   "course": 185.7
+   "course": 247.12
   },
   {
    "a": 8.6,
-   "course": 185.75
+   "course": 247.17
   },
   {
    "a": 8.65,
-   "course": 185.8
+   "course": 247.22
   },
   {
    "a": 8.7,
-   "course": 185.85
+   "course": 247.27
   },
   {
    "a": 8.75,
-   "course": 185.9
+   "course": 247.32
   },
   {
    "a": 8.8,
-   "course": 185.95
+   "course": 247.37
   },
   {
    "a": 8.85,
-   "course": 186
+   "course": 247.42
   },
   {
    "a": 8.9,
-   "course": 186.05
+   "course": 247.47
   },
   {
    "a": 8.95,
-   "course": 186.1
+   "course": 247.52
   },
   {
    "a": 9,
-   "course": 186.15
+   "course": 247.57
   },
   {
    "a": 9.05,
-   "course": 186.2
+   "course": 247.62
   },
   {
    "a": 9.1,
-   "course": 186.25
+   "course": 247.67
   },
   {
    "a": 9.15,
-   "course": 186.3
+   "course": 247.72
   },
   {
    "a": 9.2,
-   "course": 186.35
+   "course": 247.77
   },
   {
    "a": 9.25,
-   "course": 186.4
+   "course": 247.82
   },
   {
    "a": 9.3,
-   "course": 186.45
+   "course": 247.87
   },
   {
    "a": 9.35,
-   "course": 186.5
+   "course": 247.92
   },
   {
    "a": 9.4,
-   "course": 186.55
+   "course": 247.97
   },
   {
    "a": 9.45,
-   "course": 186.6
+   "course": 248.02
   },
   {
    "a": 9.5,
-   "course": 186.65
+   "course": 248.07
   },
   {
    "a": 9.55,
-   "course": 186.7
+   "course": 248.12
   },
   {
    "a": 9.6,
-   "course": 186.75
+   "course": 248.17
   },
   {
    "a": 9.65,
-   "course": 186.8
+   "course": 248.22
   },
   {
    "a": 9.7,
-   "course": 186.85
+   "course": 248.27
   },
   {
    "a": 9.75,
-   "course": 186.9
+   "course": 248.32
   },
   {
    "a": 9.8,
-   "course": 186.95
+   "course": 248.37
   },
   {
    "a": 9.85,
-   "course": 187
+   "course": 248.42
   },
   {
    "a": 9.9,
-   "course": 187.05
+   "course": 248.47
   },
   {
    "a": 9.95,
-   "course": 187.1
+   "course": 248.52
   },
   {
    "a": 10,
-   "course": 187.15
+   "course": 248.57
   },
   {
    "a": 10.05,
-   "course": 187.2
+   "course": 248.62
   },
   {
    "a": 10.1,
-   "course": 187.25
+   "course": 248.67
   },
   {
    "a": 10.15,
-   "course": 187.3
+   "course": 248.72
   },
   {
    "a": 10.2,
-   "course": 187.35
+   "course": 248.77
   },
   {
    "a": 10.25,
-   "course": 187.4
+   "course": 248.82
   },
   {
    "a": 10.3,
-   "course": 187.45
+   "course": 248.87
   },
   {
    "a": 10.35,
-   "course": 187.5
+   "course": 248.92
   },
   {
    "a": 10.4,
-   "course": 187.55
+   "course": 248.97
   },
   {
    "a": 10.45,
-   "course": 187.6
+   "course": 249.02
   },
   {
    "a": 10.5,
-   "course": 187.65
+   "course": 249.07
   },
   {
    "a": 10.55,
-   "course": 187.7
+   "course": 249.12
   },
   {
    "a": 10.6,
-   "course": 187.75
+   "course": 249.17
   }
  ],
  "plans": [
@@ -893,7 +885,7 @@
    "de": 0,
    "a": 2.0333,
    "camera": "poursuite",
-   "cible": "elite-g6001184",
+   "cible": "main-g6000481",
    "recul": [
     7,
     8.5
@@ -912,7 +904,7 @@
    "de": 2.0333,
    "a": 6.1167,
    "camera": "travelling",
-   "cible": "elite-g6001184",
+   "cible": "main-g6000481",
    "cote": [
     11,
     9
@@ -932,7 +924,7 @@
    "de": 6.1167,
    "a": 8.15,
    "camera": "drone",
-   "cible": "elite-g6001184",
+   "cible": "main-g6000481",
    "hauteur": [
     48,
     30
@@ -952,7 +944,7 @@
    "de": 8.15,
    "a": 10.6,
    "camera": "fixe",
-   "cible": "elite-g6001184",
+   "cible": "main-g6000481",
    "pris": 0.02,
    "decalage": [
     7,
@@ -970,5 +962,5 @@
    "roulis": 1.5
   }
  ],
- "note": "ch2 section C (images 1464-2099 du chapitre) : EN ORBITE soir : salto a 212 m de haut au-dessus de la planete, raccourci de 225 m, figure payee (le plus haut saut a figure de la course) ; decollage course 182.6 s -> film 1.5333 s (image 1556), pose 185.3 s -> film 8.15 s (image 1953), ralenti plancher 0.32x"
+ "note": "ch2 section C (images 1464-2099 du chapitre) : CRYPTO CITY matin (route 5) : double salto a 872 m de haut, raccourci de 3 254 m, figure payee, palier 20 ; vol de 6 s : presque en temps reel ; decollage course 240.72 s -> film 1.5333 s (image 1556), pose 246.72 s -> film 8.15 s (image 1953), ralenti plancher 0.88x"
 }

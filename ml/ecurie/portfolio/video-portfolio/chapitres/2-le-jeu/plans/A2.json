@@ -18,35 +18,27 @@
   "carte": 4096,
   "rayon": 80
  },
- "etalonnage": {
-  "exposition": 1,
-  "contraste": 1.08,
-  "noir": 0.004,
-  "saturation": 1.08,
-  "vignette": 0.25,
-  "grain": 1.2
- },
  "effetsJeu": true,
  "duree": 2.5333,
  "voitures": [
   {
-   "rejeu": "elite-g6001184"
+   "rejeu": "main-g6001184"
   }
  ],
- "hote": "elite-g6001184",
+ "hote": "main-g6001184",
  "temps": [
   {
    "a": 0,
-   "course": 91.3
+   "course": 96.27
   },
   {
    "a": 2.5333,
-   "course": 93.8333
+   "course": 98.8033
   }
  ],
  "plans": [
   {
-   "cible": "elite-g6001184",
+   "cible": "main-g6001184",
    "de": 0,
    "a": 2.5333,
    "camera": "poursuite",
@@ -75,5 +67,5 @@
    "fov": 62
   }
  ],
- "note": "ch2 A2 (images 214-365) : CRYPTO CITY orage (route 1) : salto, 110 m de haut, raccourci de 1 144 m, figure payee"
+ "note": "ch2 A2 (images 214-365) : CRYPTO CITY orage (route 1) : decollage a 65 m sous la pluie, raccourci de 1 175 m"
 }

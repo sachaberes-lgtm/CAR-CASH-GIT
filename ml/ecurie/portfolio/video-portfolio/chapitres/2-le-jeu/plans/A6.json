@@ -18,35 +18,27 @@
   "carte": 4096,
   "rayon": 80
  },
- "etalonnage": {
-  "exposition": 1,
-  "contraste": 1.08,
-  "noir": 0.004,
-  "saturation": 1.08,
-  "vignette": 0.25,
-  "grain": 1.2
- },
  "effetsJeu": true,
  "duree": 2.5333,
  "voitures": [
   {
-   "rejeu": "elite-g6001221"
+   "rejeu": "main-g6000481"
   }
  ],
- "hote": "elite-g6001221",
+ "hote": "main-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 99.7
+   "course": 54.73
   },
   {
    "a": 2.5333,
-   "course": 102.2333
+   "course": 57.2633
   }
  ],
  "plans": [
   {
-   "cible": "elite-g6001221",
+   "cible": "main-g6000481",
    "de": 0,
    "a": 2.5333,
    "camera": "travelling",
@@ -66,5 +58,5 @@
    "fov": 55
   }
  ],
- "note": "ch2 A6 (images 824-975) : EN ORBITE midi (autre course : la section C est deja en orbite le soir) : raccourci de 136 m, 192 m au-dessus de la planete"
+ "note": "ch2 A6 (images 824-975) : EN ORBITE matin (route 1) : salto a 218 m au-dessus de la planete, raccourci de 322 m, figure payee"
 }

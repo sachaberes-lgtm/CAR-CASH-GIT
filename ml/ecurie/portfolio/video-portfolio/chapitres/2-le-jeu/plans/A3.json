@@ -18,35 +18,27 @@
   "carte": 4096,
   "rayon": 80
  },
- "etalonnage": {
-  "exposition": 1,
-  "contraste": 1.08,
-  "noir": 0.004,
-  "saturation": 1.08,
-  "vignette": 0.25,
-  "grain": 1.2
- },
  "effetsJeu": true,
  "duree": 2.55,
  "voitures": [
   {
-   "rejeu": "elite-g6001184"
+   "rejeu": "main-g6000481"
   }
  ],
- "hote": "elite-g6001184",
+ "hote": "main-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 345.7
+   "course": 211.7
   },
   {
    "a": 2.55,
-   "course": 348.25
+   "course": 214.25
   }
  ],
  "plans": [
   {
-   "cible": "elite-g6001184",
+   "cible": "main-g6000481",
    "de": 0,
    "a": 2.55,
    "camera": "travelling",
@@ -63,5 +55,5 @@
    "fov": 38
   }
  ],
- "note": "ch2 A3 (images 366-518) : PICS DE JADE pluie (route 6) : decollage de 2,2 s vu de profil, figure payee, palier 29"
+ "note": "ch2 A3 (images 366-518) : PICS DE JADE pluie (route 4) : decollage de 2,3 s vu de profil, 57 m, figure payee"
 }

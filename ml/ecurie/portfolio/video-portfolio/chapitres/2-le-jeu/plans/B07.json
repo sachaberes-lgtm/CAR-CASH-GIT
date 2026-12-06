@@ -18,37 +18,29 @@
   "carte": 4096,
   "rayon": 80
  },
- "etalonnage": {
-  "exposition": 1,
-  "contraste": 1.08,
-  "noir": 0.004,
-  "saturation": 1.08,
-  "vignette": 0.25,
-  "grain": 1.2
- },
  "effetsJeu": true,
  "duree": 0.5167,
  "voitures": [
   {
-   "rejeu": "elite-g6001184"
+   "rejeu": "main-g6000481"
   }
  ],
- "hote": "elite-g6001184",
+ "hote": "main-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 292.303
+   "course": 281.163
   },
   {
    "a": 0.5167,
-   "course": 292.8197
+   "course": 281.6797
   }
  ],
  "plans": [
   {
    "de": 0,
    "a": 0.5167,
-   "cible": "elite-g6001184",
+   "cible": "main-g6000481",
    "camera": "poursuite",
    "recul": 8,
    "hauteur": 1.6,
@@ -59,5 +51,5 @@
    ]
   }
  ],
- "note": "ch2 B07 (images 1281-1311) : palier 21 -> 22 a l'image 1297 (piece de seuil a 292.57 s de course)"
+ "note": "ch2 B07 (images 1281-1311) : palier 21 -> 22 a l'image 1297 (piece de seuil a 281.43 s de course)"
 }
