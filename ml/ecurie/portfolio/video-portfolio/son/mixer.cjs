@@ -42,7 +42,11 @@ function hermite(x, p) {
   return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
 }
 /* LES ÉVÉNEMENTS DU STUDIO → LES SONS DU JEU. sons.json : par voiture, par image du film, [mode 1 route 2 vol 3 explosion, nitro 0/1, argent,
-   km/h, distance à la caméra (m), visible 0/1]. Un son par changement. Le niveau suit la distance (−6 dB par doublement au-delà de distanceRef),
+   km/h, distance à la caméra (m), visible 0/1, boom 0 rien · 1 coup contre une paroi · 2 boule de feu]. Un son par changement.
+   LE CRASH (6/12, studio 75833355a, ch5 d'accord) : il tombe sur « boom » 0 → 1 ou 2, relevé au pas où la caisse DESSINÉE touche. Le mode,
+   lui, passe à 3 un pas de jeu plus tôt que l'image : au ralenti ×0,1, 10 images trop tôt (mine A de ch5 : 215 au lieu de 225). Un sons.json
+   sans cette colonne (ancien film : absente ou −1) garde mode → 3. Après la fin du rejeu, boom n'est plus relevé : la boule de feu qui suit se
+   pose à l'image, dans la partition du chapitre. Le niveau suit la distance (−6 dB par doublement au-delà de distanceRef),
    la balance suit la place à l'écran (images.json, « ecran », quand le studio la donne). La nitro et le moteur ne sont pas dans la banque (calculés
    en direct dans le jeu) : rendus à part, en attendant la nitro est muette. */
 const CARTE_STUDIO = { decollage: 'decollage', atterrissage: 'pose.choc', crash: 'explosion', crashLoin: 'explosion.loin', piece: 'piece', nitro: null };
@@ -51,6 +55,7 @@ function evenementsStudio(st, { labo }) {
   let ecran = null; try { const I = JSON.parse(fs.readFileSync(path.join(dos, 'images.json'), 'utf8')); if (I.images && I.images[0] && I.images[0].ecran) ecran = I.images; } catch (e) { /* pas de positions : centré */ }
   const carte = Object.assign({}, CARTE_STUDIO, st.carte || {}), ref = st.distanceRef || 15, sons = [];
   J.voitures.forEach((v, nv) => { const I = v.images; let combo = 0, dernierePiece = -99;
+    const aBoom = I.some(x => typeof x[6] === 'number' && x[6] >= 0);
     for (let i = 1; i < I.length; i++) {
       const a = I[i - 1], b = I[i]; if (st.visiblesSeuls && !b[5]) continue;
       const d = Math.max(ref, b[4] || ref), db = (st.db || 0) - 20 * Math.log10(d / ref);
@@ -58,7 +63,7 @@ function evenementsStudio(st, { labo }) {
       const poser = (quoi, extra) => { const nom = carte[quoi]; if (nom) sons.push(Object.assign({ son: nom, image: (st.image || 0) + i, db, pan, origine: v.rejeu + ' ' + quoi }, extra || {})); };
       if (a[0] === 1 && b[0] === 2) poser('decollage');
       if (a[0] === 2 && b[0] === 1) poser('atterrissage');
-      if (a[0] !== 3 && b[0] === 3) poser(d > 60 ? 'crashLoin' : 'crash');
+      if (aBoom ? !(a[6] > 0) && b[6] > 0 : a[0] !== 3 && b[0] === 3) poser(d > 60 ? 'crashLoin' : 'crash');
       if (!a[1] && b[1]) poser('nitro');
       if (b[2] > a[2]) { combo = i - dernierePiece < 45 ? combo + 1 : 0; dernierePiece = i; poser('piece', { st: [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, combo)] }); }
     } });
