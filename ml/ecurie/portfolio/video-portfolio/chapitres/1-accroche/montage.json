@@ -12,7 +12,8 @@
    "source": {
     "film": "ch1/films/ch1-p01/ch1-p01.mp4",
     "image": 40
-   }
+   },
+   "regle_ouverture": "l'image 0 du chapitre (et du film) est une image du jeu, ni noir ni aplat (chef, 6/12) ; « niveaux » éventuels réglés sur le film, sans aller au noir"
   },
   {
    "id": "E1",

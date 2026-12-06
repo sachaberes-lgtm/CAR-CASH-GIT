@@ -60,7 +60,7 @@ brutal), la place du texte et le logo. Le son, s'il est allumé : la boucle hype
 const IPS=60,TOTAL=1500,TEMPS=60/174*IPS,MESURE=4*TEMPS,LOGO_IM=124,ENTREE=TOTAL-LOGO_IM-16*MESURE; /* logo de 124 images (2,07 s, dont 1,8 s fixe) : verdict du chef 6/12 */
 const premier=m=>Math.round(ENTREE+m*MESURE);
 const PLANS=[
- {id:'P01',nom:'le trait',de:0,a:premier(0),sc:'trait',txt:'Noir. Un trait de lumière rose traverse l\'écran (dans le jeu : la traînée de l\'expert seule dans le noir), s\'embrase → coupe franche sur l\'entrée de la musique.'},
+ {id:'P01',nom:'le trait',de:0,a:premier(0),sc:'trait',txt:'Dès l\'image 0, le jeu (jamais de noir ni d\'aplat, règle d\'ouverture) : la traînée rose de l\'expert traverse l\'écran, s\'embrase → coupe franche sur l\'entrée de la musique.'},
  {id:'E1',nom:'poursuite basse',de:premier(0),a:premier(1),sc:'E',txt:'L\'expert à main de robot au palier 30, pleine vitesse, nitro. Caméra à 0,5 m du sol, 5 m derrière.'},
  {id:'E2',nom:'face à face',de:premier(1),a:premier(2),sc:'E',txt:'La voiture fonce vers l\'objectif et le dépasse au ras.'},
  {id:'E3',nom:'rasant',de:premier(2),a:premier(3),sc:'E',txt:'Virage serré à pleine vitesse, travelling latéral au ras de la route.'},
@@ -282,7 +282,8 @@ function cameraMeute(pl,f){
 /* ===== LE CALQUE 2D : le trait, le texte, le flash, le logo, les repères ===== */
 let reperes=true;
 function trait(f){
-  g.fillStyle='#000';g.fillRect(0,0,1920,1080);
+  /* (6/12, chef : « la toute première image du film est une image du jeu, sans aplat, sans noir ») : plus de fond noir, le trait passe
+     sur la scène de l'expert (dessiner) */
   const P=premier(0),u=f/(P-1),tete=-80+2100*Math.pow(cl(f/(.87*P),0,1),1.7),ep=1.5+10*sm(.25,.95,u);
   const yDe=x=>540+Math.sin(x*.0045+1.3)*42*(1-sm(.5,1,u))+Math.sin(x*.013)*6*(1-u);
   g.save();g.globalCompositeOperation='lighter';
@@ -344,6 +345,7 @@ function dessiner(f){
   if(pl.sc==='E'){poser(expert,poseExpert,tauE(f));cameraExpert(pl,f);R.render(SE,cam);}
   else if(pl.sc==='M'){const t=tauM(f);for(const m of meute)poser(m.v,s=>poseMeute(m,s),t);poserEtincelles(t);etincelles.visible=t>T_SAUT;
     for(const n of nuages){n.position.copy(n.userData.b).add(V(Math.sin(t*.3*n.userData.k)*6,0,0));}cameraMeute(pl,f);R.render(SM,cam);}
+  else if(pl.sc==='trait'){const fe=premier(0);poser(expert,poseExpert,tauE(fe));cameraExpert({id:'E1',de:fe,a:fe+1},fe);R.render(SE,cam);}   /* la 1re image de E1, tenue : avant elle la course de l'expert n'existe pas */
   else{R.setClearColor(0x000000,1);R.clear();}
   if(pl.sc==='trait')trait(f);
   if(pl.sc==='E')palier(f);
