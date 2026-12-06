@@ -1,0 +1,153 @@
+<!doctype html><meta charset="utf-8"><title>ch6 : montage de la partie 1 (deux mains, deux vraies courses)</title>
+<body style="background:#000;color:#ccc;margin:0"><pre id="etat" style="position:fixed;top:0;left:0;margin:4px;z-index:2">…</pre>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/mp4.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/etalonnage.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/encodeur.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/reglages/lecteur-plan.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/police.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/charte.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/chapitres/6-expert/animatique/decoupage.js"></script>
+<script>
+/* ===== CHAPITRE 6, PARTIE 1 : LE MONTAGE DES DEUX VRAIES COURSES (6/12/2026, session ch6 ; DECOUPAGE.md v2c accorde, verdict essai v2) =====
+   Images 0 a 859 du chapitre. Deux films du studio (tournage/partie1-*.json : la meme loi des temps image par image, celle de l'animatique) :
+   la main humaine a gauche, la main de robot a droite. Ce montage suit la chronologie de l'animatique (animatique.js, partie1) :
+     0-9      la course de droite en gros pixels qui s'affinent (64 -> 1 px) ;
+     10-69    plein ecran sur la course de droite, assombrie de 40 %, le titre de chapitre de la charte « 6 · L'EXPERT » ;
+     70-129   l'image s'ouvre en deux (12 images, amorti) ; au-dessus de chaque voiture SES touches en direct (journal du rejeu), cyan / or ;
+     130-309  ralenti x 0,25 puis rampe (la loi des temps est dans les films) : « 10 DÉCISIONS / S » et « 20 DÉCISIONS / S », « RALENTI × … » ;
+     310-599  temps reel, le chrono de l'epreuve en bas de chaque moitie (depuis l'horloge de l'epreuve : sorties/<id>.json) ;
+     600      la vraie mort de la main humaine : cadre rouge 8 images, image figee (dans le film), grise de 602 a 621, chrono rouge arrete ;
+     645-684  la moitie de droite s'elargit a tout l'ecran ;
+     690-829  les moyennes de l'epreuve (decoupage.js : vieHumaine, vieRobot, heuresCalcul ; donnees-xeon/RESUME.md) ;
+     830-859  demi-seconde de silence : l'image plonge vers l'avant.
+   Chaque moitie montre une FENETRE du film qui suit sa voiture (centre de la caisse lisse sur 1/3 s, images.json du studio), la largeur de la moitie.
+   Textes de la charte, 42 px au moins (p6), chrono 56 px (p8).
+   Parametres : ?h=<dossier du film humain>&r=<dossier du film robot>&hn=<nom du film humain>&rn=<nom du film robot>&labo=ch6/epreuves
+                &hid=h-g7000129&rid=r-g7000129&hs=h-7000129&rs=r-7000129[&son=<wav du montage>][&nom=<sortie.mp4>][&de=0&a=860]
+   Lance par : node reglages/lancer-page.cjs chapitres/6-expert/montage "montage-partie1.html?…" "$VIDEO_LABO/ch6/montage" --qui "ch6 partie 1" */
+'use strict';
+const Q=new URLSearchParams(location.search),R={};window.__resultat=R;
+const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
+const W=1920,H=1080,K=CHARTE.C,G=CHARTE.G,D=window.DECOUPAGE;
+const t01=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),eOut=t=>1-Math.pow(1-t,3),eIn=t=>t*t*t,eInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+/* le journal des touches d'un rejeu (meme lecture que montage-v2.html) : par image de course, 1 G, 2 D, 4 H, 8 B, 16 N */
+function masques(touches,n){
+  const M=new Uint8Array(n+1),BIT={G:1,D:2,H:4,B:8,N:16};let i=0,m=0,k=0;
+  while(k<touches.length){let s='';while(k<touches.length&&/[0-9]/.test(touches[k]))s+=touches[k++];const l=touches[k++];if(l===undefined)break;
+    const d=+s||0;for(let j=0;j<d&&i<=n;j++)M[i++]=m;const L=l.toUpperCase();if(BIT[L]){if(l===L)m|=BIT[L];else m&=~BIT[L];}}
+  while(i<=n)M[i++]=m;return M;}
+const FLECHE={4:[[3],[2,3,4],[1,2,3,4,5],[3],[3]],8:[[3],[3],[1,2,3,4,5],[2,3,4],[3]],1:[[2],[1,2],[0,1,2,3,4,5],[1,2],[2]],2:[[3],[3,4],[0,1,2,3,4,5],[3,4],[3]]};
+/* le clavier (cinq touches du jeu) : (cx, bas) = le milieu et le bas du clavier */
+function clavier(g,cx,bas,u,m,col,alpha){
+  const pas=CHARTE.pair(u*1.08),x0=CHARTE.pair(cx-1.5*pas),y0=CHARTE.pair(bas-2.6*pas);
+  g.save();g.globalAlpha=alpha;
+  const touche=(x,y,w,h,on,bit)=>{x=CHARTE.pair(x);y=CHARTE.pair(y);w=CHARTE.pair(w);h=CHARTE.pair(h);
+    g.fillStyle=on?col:K.encre1;g.globalAlpha=alpha*(on?1:.78);g.fillRect(x,y,w,h);g.globalAlpha=alpha;
+    g.fillStyle=on?K.blanc:col;const e=4;g.fillRect(x,y,w,e);g.fillRect(x,y+h-e,w,e);g.fillRect(x,y,e,h);g.fillRect(x+w-e,y,e,h);
+    if(bit&&FLECHE[bit]){const P=FLECHE[bit],q=CHARTE.pair(u/10),ox=CHARTE.pair(x+w/2-3*q),oy=CHARTE.pair(y+h/2-2.5*q);g.fillStyle=on?K.encre0:col;
+      P.forEach((ligne,j)=>ligne.forEach(c=>g.fillRect(ox+c*q,oy+j*q,q,q)));}};
+  for(const [a,b,bit] of [[1,0,4],[0,1,1],[1,1,8],[2,1,2]])touche(x0+a*pas,y0+b*pas,u,u,!!(m&bit),bit);
+  touche(x0,y0+2*pas+4,3*pas-(pas-u),u*.55,!!(m&16),0);g.restore();}
+const ecrire=(g,s,x,base,p,couleur,alpha,aligne)=>{if(alpha<=0)return;const l=CHARTE.largeurTexte(s,p),x0=aligne==='centre'?x-l/2:aligne==='droite'?x-l:x;
+  CHARTE.peindreLisible(g,CHARTE.blocs(s,CHARTE.pair(x0),base-7*p,p),{couleur,alpha});};
+const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10%10);
+function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
+  while(o+8<=d.byteLength){const id=String.fromCharCode(d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)),n=d.getUint32(o+4,true);
+    if(id==='fmt ')fmt={f:d.getUint16(o+8,true),c:d.getUint16(o+10,true),r:d.getUint32(o+12,true),b:d.getUint16(o+22,true)};
+    if(id==='data')data={o:o+8,n};o+=8+n+(n&1);}
+  if(!fmt||!data||fmt.r!==48000)throw new Error('WAV illisible ou pas a 48 kHz');
+  const oct=fmt.b/8,n=Math.floor(data.n/(oct*fmt.c)),Gc=new Float32Array(n),Dc=new Float32Array(n);
+  for(let i=0;i<n;i++)for(let c=0;c<Math.min(2,fmt.c);c++){const p=data.o+(i*fmt.c+c)*oct,v=fmt.f===3?d.getFloat32(p,true):d.getInt16(p,true)/32768;(c?Dc:Gc)[i]=v;}
+  if(fmt.c===1)Dc.set(Gc);return [Gc,Dc];}
+
+/* le centre de la voiture a l'ecran, lisse (gaussienne de 20 images), tenu quand elle n'est pas visible */
+function centres(IM){const n=IM.images.length,x=new Float32Array(n);let der=W/2;
+  for(let i=0;i<n;i++){const e=IM.images[i].ecran[0];if(e&&e[4]&&e[2]>-200&&e[2]<W+200)der=e[2];x[i]=der;}
+  const s=new Float32Array(n),sg=20;for(let i=0;i<n;i++){let a=0,w=0;for(let j=-2*sg;j<=2*sg;j++){const k=Math.max(0,Math.min(n-1,i+j)),q=Math.exp(-j*j/(2*sg*sg/4));a+=q*x[k];w+=q;}s[i]=a/w;}
+  return s;}
+
+(async()=>{try{
+  const LABO=Q.get('labo')||'ch6/epreuves',N0=D.tempsFort,DE=+(Q.get('de')||0),A=+(Q.get('a')||N0),N=A-DE;
+  const lireJ=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('introuvable : '+u);return r.json();};
+  const IMH=await lireJ('/labo/'+Q.get('h')+'/images.json'),IMR=await lireJ('/labo/'+Q.get('r')+'/images.json');
+  const RH=await lireJ('/labo/'+LABO+'/rejeux/'+Q.get('hid')+'.json'),RR=await lireJ('/labo/'+LABO+'/rejeux/'+Q.get('rid')+'.json');
+  const SH=await lireJ('/labo/'+LABO+'/sorties/'+Q.get('hs')+'.json'),SR=await lireJ('/labo/'+LABO+'/sorties/'+Q.get('rs')+'.json');
+  const MH=masques(RH.touches||'',RH.images||20000),MRb=masques(RR.touches||'',RR.images||20000);
+  const hH=SH.horloge.image,mortH=SH.mort.image,hR=SR.horloge.image;
+  if(IMH.images.length<N0||IMR.images.length<N0)throw new Error('films trop courts');
+  const cH=centres(IMH),cR=centres(IMR);
+  /* l'image du chapitre ou la main humaine meurt (sa vraie mort), lue dans le film */
+  let FM=N0;for(let f=0;f<N0;f++)if(IMH.images[f].course*60>=mortH-0.5){FM=f;break;}
+  const AM=D.apresMort;
+  const PH=await LecteurPlan.ouvrir('/labo/'+Q.get('h')+'/'+Q.get('hn')+'.mp4'),PR=await LecteurPlan.ouvrir('/labo/'+Q.get('r')+'/'+Q.get('rn')+'.mp4');
+  let son=null;if(Q.get('son'))son=lireWav(await (await fetch('/labo/'+Q.get('son'))).arrayBuffer());
+  R.source={h:Q.get('h'),r:Q.get('r'),touches:[Q.get('hid'),Q.get('rid')],horloges:[hH,hR],mortHumaine:{image:mortH,imageChapitre:FM},son:Q.get('son')||null};
+  const FC=new OffscreenCanvas(W,H),fc=FC.getContext('2d'),TMP=new OffscreenCanvas(W,H),tp=TMP.getContext('2d'),ch=new OffscreenCanvas(W,H),gh=ch.getContext('2d');
+  const enc=await EncodeurCommun.ouvrir({nom:Q.get('nom')||'ch6-partie1.mp4',images:N});
+  const t0=performance.now();
+  /* la vitesse du temps a l'image f (pour l'etiquette du ralenti) : la loi de l'animatique */
+  const vit=f=>f>=D.titre[0]&&f<D.ralenti[0]?1:f>=D.ralenti[0]&&f<D.rampe[0]?D.vRalenti:f>=D.rampe[0]&&f<D.rampe[1]?D.vRalenti+(1-D.vRalenti)*(t01(f,D.rampe[0],D.rampe[1])<.5?2*Math.pow(t01(f,D.rampe[0],D.rampe[1]),2):1-Math.pow(-2*t01(f,D.rampe[0],D.rampe[1])+2,2)/2):1;
+  for(let f=DE;f<A;f++){
+    const ih=await PH.image(f),ir=await PR.image(f);
+    fc.globalCompositeOperation='source-over';fc.fillStyle='#000';fc.fillRect(0,0,W,H);gh.clearRect(0,0,W,H);
+    const fenetre=(img,cx,x0,w)=>{const sx=Math.max(0,Math.min(W-w,cx-w/2));fc.drawImage(img,sx,0,w,H,x0,0,w,H);return sx;};
+    let wG=0,sxH=0,sxR=0;
+    if(f<D.transition[1]){ /* les gros pixels qui s'affinent */
+      const b=Math.max(1,Math.round(64*Math.pow(1-t01(f,0,D.transition[1]),2))),pw=Math.ceil(W/b),ph=Math.ceil(H/b);
+      tp.clearRect(0,0,W,H);tp.imageSmoothingEnabled=true;tp.drawImage(ir,0,0,pw,ph);fc.imageSmoothingEnabled=false;fc.drawImage(TMP,0,0,pw,ph,0,0,pw*b,ph*b);fc.imageSmoothingEnabled=true;
+    }else if(f<D.partage[0]){fc.drawImage(ir,0,0,W,H);
+    }else{
+      const pe=eOut(t01(f,D.partage[0],D.partage[0]+12)),ferme=eInOut(t01(f,FM+AM.attente,FM+AM.attente+AM.fermeture));
+      wG=Math.round(W/2*pe*(1-ferme));
+      if(wG>1){sxH=fenetre(ih,cH[f],0,wG);
+        const gris=t01(f,FM+AM.fige,FM+AM.fige+AM.gris);
+        if(gris>0){fc.save();fc.beginPath();fc.rect(0,0,wG,H);fc.clip();fc.globalCompositeOperation='saturation';fc.fillStyle='rgba(0,0,0,'+gris+')';fc.fillRect(0,0,wG,H);
+          fc.globalCompositeOperation='source-over';fc.fillStyle='rgba(7,5,15,'+(.45*gris)+')';fc.fillRect(0,0,wG,H);fc.restore();}}
+      sxR=fenetre(ir,cR[f],wG,W-wG);
+      if(wG>1){fc.fillStyle=K.blanc;fc.globalAlpha=Math.min(1,wG/40);fc.fillRect(wG-2,0,4,H);fc.globalAlpha=1;}
+    }
+    /* la demi-seconde de silence : l'image plonge vers l'avant */
+    if(f>=D.silence1[0]){const z=eIn(t01(f,D.silence1[0],D.silence1[1]));tp.clearRect(0,0,W,H);tp.drawImage(FC,0,0);
+      fc.drawImage(TMP,-W*z*.2,-H*z*.2,W*(1+z*.4),H*(1+z*.4));fc.fillStyle='rgba(7,5,15,'+(.5*z)+')';fc.fillRect(0,0,W,H);}
+    ih.close&&ih.close();ir.close&&ir.close();
+
+    /* ---- l'habillage ---- */
+    if(f>=D.titre[0]&&f<D.partage[0]){gh.fillStyle='rgba(7,5,15,.4)';gh.fillRect(0,0,W,H);
+      CHARTE.titreChapitre(gh,f-D.titre[0],{numero:6,titre:'L\'EXPERT',duree:D.titre[1]-D.titre[0]});}
+    if(f>=D.partage[0]){
+      const pe=eOut(t01(f,D.partage[0],D.partage[0]+12)),moy=1-t01(f,D.moyenne[0]-10,D.moyenne[0]);
+      const moities=[];if(wG>1)moities.push({x:0,w:wG,robot:false,sx:sxH,IM:IMH,M:MH,horloge:hH,a:pe});moities.push({x:wG,w:W-wG,robot:true,sx:sxR,IM:IMR,M:MRb,horloge:hR,a:1});
+      for(const m of moities){const col=m.robot?K.or:K.cyanClair,mort=!m.robot&&f>=FM,im=m.IM.images[f];
+        gh.save();gh.beginPath();gh.rect(m.x,0,m.w,H);gh.clip();
+        const xt=m.x+(m.x===0?G.gauche:72);
+        ecrire(gh,m.robot?'MAIN DE ROBOT':'MAIN HUMAINE',xt,G.ligneHaut,6,col,m.a);
+        if(f>=D.ralenti[0]&&f<D.rampe[1]+30){const a=m.a*(1-t01(f,D.rampe[1],D.rampe[1]+30));
+          ecrire(gh,(m.robot?'20':'10')+' DÉCISIONS / S',xt,G.ligneHaut+72,6,K.texte,a);
+          const v=vit(f);if(v<.995)ecrire(gh,'RALENTI × '+v.toFixed(2).replace('.',','),xt,G.ligneHaut+144,6,K.lavande,a);}
+        /* les touches au-dessus de la voiture (le point 1,6 m au-dessus du toit, images.json), dans la fenetre de la moitie */
+        const e=im.ecran[0];if(e&&e[4]&&moy>0){const u=44,pas=CHARTE.pair(u*1.08),cx=Math.max(m.x+1.5*pas+12,Math.min(m.x+m.w-1.5*pas-12,m.x+(e[0]-m.sx))),bas=Math.max(2.6*pas+G.ligneHaut+170,Math.min(e[1]-12,H-260));
+          const g9=Math.round(im.course*60);clavier(gh,cx,bas,u,mort?0:m.M[Math.min(g9,m.M.length-1)],col,m.a*(mort?.45:1)*moy);}
+        /* le chrono de l'epreuve */
+        if(f>=D.rampe[1]&&moy>0){const tc=mort?(mortH-m.horloge)/60:Math.max(0,(im.course*60-m.horloge)/60),a=t01(f,D.rampe[1],D.rampe[1]+10)*moy;
+          gh.save();gh.globalAlpha=a;CHARTE.compteur(gh,f,{valeur:()=>Math.round(tc*10),format:n=>chrono(n/10),p:8,x:xt,ligne:G.ligneBas,couleur:mort?K.rouge:K.texte});gh.restore();}
+        gh.restore();
+        if(mort&&f-FM<8){gh.strokeStyle=K.rouge;gh.globalAlpha=1-(f-FM)/8;gh.lineWidth=10;gh.strokeRect(m.x+5,5,m.w-10,H-10);gh.globalAlpha=1;}}
+    }
+    /* les moyennes de l'epreuve, posees sur la course qui tient */
+    if(f>=D.moyenne[0]&&f<D.silence1[1]){const a=eOut(t01(f,D.moyenne[0],D.moyenne[0]+16))*(1-t01(f,D.silence1[0],D.silence1[0]+8));
+      gh.fillStyle='rgba(7,5,15,'+(.55*a)+')';gh.fillRect(0,H-330,W,330);
+      ecrire(gh,'EN MOYENNE, GROTTE AU PALIER 30 :',W/2,H-236,6,K.texte,a,'centre');
+      const s1=String(D.vieHumaine).replace('.',',')+' S',s2=Math.floor(D.vieRobot/60)+' MIN '+String(Math.round(D.vieRobot%60)).padStart(2,'0'),fl=' → ';
+      const l1=CHARTE.largeurTexte(s1,8),lf=CHARTE.largeurTexte(fl,8),l2=CHARTE.largeurTexte(s2,8),x0=W/2-(l1+lf+l2)/2;
+      ecrire(gh,s1,x0,H-140,8,K.cyanClair,a);ecrire(gh,fl,x0+l1,H-140,8,K.texte,a);ecrire(gh,s2,x0+l1+lf,H-140,8,K.or,a);
+      if(f>=D.moyenne[0]+50)ecrire(gh,D.heuresCalcul+' H DE CALCUL',W/2,H-60,6,K.violet,a*eOut(t01(f,D.moyenne[0]+50,D.moyenne[0]+66)),'centre');}
+    await enc.image({film:FC,filmEtalonne:true,habillage:ch,coupe:f===DE});
+    if(f%30===0)dire('image '+f+'/'+A);}
+  const L=N*800;let Gs=new Float32Array(L),Ds=new Float32Array(L);
+  if(son){Gs.set(son[0].subarray(DE*800,DE*800+L));Ds.set(son[1].subarray(DE*800,DE*800+L));}
+  enc.son(Gs,Ds);
+  const b=await enc.fermer();b.msParImage=+((performance.now()-t0)/N).toFixed(1);R.bilan=b;
+  dire((b.ok?'FINI ':'ECHEC ')+JSON.stringify(b));
+}catch(e){dire('ECHEC '+(e.stack||e));}})();
+</script>

@@ -28,7 +28,9 @@ const tableH=[],tableR=[];
 for(let f=0;f<N;f++){const depuis=G0+GT[f];
   tableH.push(+((Math.min(hH+depuis,mH+2))/60).toFixed(5));
   tableR.push(+((hR+depuis)/60).toFixed(5));}
-const camera=[{de:0,a:N/60,camera:'poursuite',cible:null,recul:9,hauteur:2.2,vise:8,fov:58}];
+/* 6/12 matin : la poursuite d'avant (recul 9, vise 8, lissage 9) perdait la voiture dans les virages de la grotte (robot hors cadre 409 images sur 860) ;
+   celle-ci la tient (cadrage.js --toujours : medianes 343 et 347 px, seules les images 7-13, sous les gros pixels, la perdent) */
+const camera=[{de:0,a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3}];
 const plan=(nom,rejeu,teinte,table,note)=>({nom:nom,note:note,ips:60,duree:+(N/60).toFixed(4),
   sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
   voitures:[{rejeu:rejeu,nom:nom}],hote:rejeu, /* 6/12 matin : plus de teinte (on ne peint pas la voiture du jeu) ; « teinte » reste en argument, inutilise */

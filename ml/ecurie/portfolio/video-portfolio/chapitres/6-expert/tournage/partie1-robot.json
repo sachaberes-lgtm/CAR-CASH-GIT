@@ -1,6 +1,6 @@
 {
  "nom": "ch6-partie1-robot",
- "note": "Main de robot 3,2 : champion d1760aa670de, epreuve grotte palier 30, graine 7000129 (106,5 s tenues). A tourner avec NODE_OPTIONS=\"-r <chemin>/tournage/main-robot.cjs\" MAIN_ROBOT=3,2 (la reference sans ecran a la cadence de la main de robot). (6/12 matin, ch6 : teinte retiree, comme pour l essai v2 accorde : on ne peint pas la voiture du jeu ; retourne avec le studio 02476f5d8, &lier=0 et polices.)",
+ "note": "Main de robot 3,2 : champion d1760aa670de, epreuve grotte palier 30, graine 7000129 (106,5 s tenues). A tourner avec NODE_OPTIONS=\"-r <chemin>/tournage/main-robot.cjs\" MAIN_ROBOT=3,2 (la reference sans ecran a la cadence de la main de robot). (6/12 matin, ch6 : teinte retiree, comme pour l essai v2 accorde : on ne peint pas la voiture du jeu ; retourne avec le studio 02476f5d8, &lier=0 et polices.) (6/12, 10 h, ch6 : nouvelle poursuite recul 7, hauteur 2,6, vise 2, fov 62, lissage 3 : l ancienne perdait la voiture dans les virages ; verifiee par cadrage.js --toujours.)",
  "ips": 60,
  "duree": 14.3333,
  "sortie": {
@@ -890,10 +890,11 @@
    "a": 14.333333333333334,
    "camera": "poursuite",
    "cible": "r-g7000129",
-   "recul": 9,
-   "hauteur": 2.2,
-   "vise": 8,
-   "fov": 58
+   "recul": 7,
+   "hauteur": 2.6,
+   "vise": 2,
+   "fov": 62,
+   "lissage": 3
   }
  ],
  "ombres": {

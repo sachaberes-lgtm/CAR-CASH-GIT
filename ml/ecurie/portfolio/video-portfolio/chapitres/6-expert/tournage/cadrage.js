@@ -30,7 +30,10 @@ function camera(i){const c=CAM.cam[i],p=c.slice(0,3),v=c.slice(3,6),up=c.slice(6
 const proj=(C,q)=>{const d=sub(q,C.p),zc=-dot(d,C.z);if(zc<=0.05)return null;return [W/2+dot(d,C.x)/zc*C.f,H/2-dot(d,C.y)/zc*C.f];};
 /* la boite de la voiture k a l'image i : centre = pose (le bas de la caisse), avant = d'une pose a la suivante, haut = celui de la caisse */
 function boite(i,k){const P=CAM.voitures[k].poses,a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],c=P[i];if(!c||!c[6])return null;
-  const o=c.slice(0,3),up=nor(c.slice(3,6));let av=sub(b.slice(0,3),a.slice(0,3));av=nor(sub(av,mul(up,dot(av,up))));const cote=cr(av,up);
+  const o=c.slice(0,3),up=nor(c.slice(3,6));let av=sub(b.slice(0,3),a.slice(0,3));
+  /* temps arrete (gel) : deux poses voisines identiques, le cap se prend sur la derniere pose qui bougeait */
+  for(let j=i-2;Math.hypot(...av)<1e-3&&j>=0;j--)av=sub(c.slice(0,3),P[j].slice(0,3));
+  for(let j=i+2;Math.hypot(...av)<1e-3&&j<P.length;j++)av=sub(P[j].slice(0,3),c.slice(0,3));   /* temps fige au depart : le cap de la suite */av=nor(sub(av,mul(up,dot(av,up))));const cote=cr(av,up);
   const pts=[];for(const sl of [-.5,.5])for(const sw of [-.5,.5])for(const sh of [0,1])pts.push(add(add(add(o,mul(av,sl*L)),mul(cote,sw*Wd)),mul(up,sh*Hd)));return pts;}
 function mesure(i,k){const C=camera(i),B=boite(i,k);if(!B)return {larg:0,dedans:0};const q=B.map(b=>proj(C,b));if(q.some(x=>!x))return {larg:0,dedans:0};
   const xs=q.map(v=>v[0]),ys=q.map(v=>v[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
