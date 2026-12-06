@@ -78,19 +78,26 @@ function repere(pose){
   return {p:pose.p,avant:V.norm(rot(ax)),haut:V.norm(rot([0,1,0]))};
 }
 
+/* LE REPERE DE LA ROUTE autour de la cible : l'avant = la direction 3D de son mouvement (lissee sur 0,4 s), le haut = la verticale rendue
+   perpendiculaire a cet avant (la normale d'une route en pente, sans son devers ; stable pendant les figures en vol), la droite. Sans cela, sur
+   une pente de 37 degres, une camera posee « 16 m derriere, 2 m au-dessus » a l'horizontale passe SOUS la route (debug-4, 6/12).
+   pl.plat = true : l'ancien repere (avant aplati, haut vertical). */
+function cadre(C,pl){const R=C.rep(pl.cible),av=pl.plat?C.avantDoux(pl.cible,true):C.avantDoux(pl.cible,false);
+  let up=[0,1,0];if(!pl.plat){const d=V.dot(up,av);const u2=V.sub(up,V.mul(av,d));if(V.len(u2)>0.2)up=V.norm(u2);}
+  const dr=V.norm(V.cross(av,up));return {R:R,av:av,up:up,dr:dr};}
+
 /* ----- UNE CAMERA BRUTE (avant lissage) pour une image : C = contexte {pose(cible, tCourse), groupe(tCourse), u (0..1 dans le plan), aPlan (s dans le plan), plan} ----- */
 const CAMS={
-  poursuite(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u;
+  poursuite(C,pl){const {R,av,up,dr}=cadre(C,pl),u=C.u;
     const rec=val(pl.recul!=null?pl.recul:9,u),h=val(pl.hauteur!=null?pl.hauteur:2.2,u),cote=val(pl.cote||0,u),vise=val(pl.vise!=null?pl.vise:6,u);
-    const dr=V.norm(V.cross(av,up));
     return {pos:V.add(V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h)),V.mul(dr,cote)),vis:V.add(V.add(R.p,V.mul(av,vise)),V.mul(up,pl.viseHaut!=null?pl.viseHaut:0.8)),fov:val(pl.fov||58,u)};},
-  drone(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u,dr=V.norm(V.cross(av,up));
+  drone(C,pl){const {R,av,up,dr}=cadre(C,pl),u=C.u;
     const h=val(pl.hauteur!=null?pl.hauteur:[60,25],u),rec=val(pl.recul!=null?pl.recul:[-30,10],u),cote=val(pl.cote||0,u),vise=val(pl.vise!=null?pl.vise:15,u);
     return {pos:V.add(V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h)),V.mul(dr,cote)),vis:V.add(R.p,V.mul(av,vise)),fov:val(pl.fov||55,u)};},
-  travelling(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u,dr=V.norm(V.cross(av,up));
+  travelling(C,pl){const {R,av,up,dr}=cadre(C,pl),u=C.u;
     const cote=val(pl.cote!=null?pl.cote:9,u),h=val(pl.hauteur!=null?pl.hauteur:0.7,u),avance=val(pl.avance!=null?pl.avance:[-4,4],u);
     return {pos:V.add(V.add(V.add(R.p,V.mul(dr,cote)),V.mul(up,h)),V.mul(av,avance)),vis:V.add(V.add(R.p,V.mul(av,pl.vise!=null?pl.vise:1)),V.mul(up,0.6)),fov:val(pl.fov||40,u)};},
-  orbite(C,pl){const R=C.rep(pl.cible),u=C.u,av=C.avantDoux(pl.cible),up=[0,1,0],dr=V.norm(V.cross(av,up));
+  orbite(C,pl){const {R,av,up,dr}=cadre(C,pl),u=C.u;
     const a0=(pl.angle?pl.angle[0]:0),a1=pl.angle?pl.angle[1]:a0+360*(pl.tours!=null?pl.tours:0.5);
     const a=(a0+(a1-a0)*(pl.lineaire?u:ease(u)))*Math.PI/180,ray=val(pl.rayon!=null?pl.rayon:11,u),h=val(pl.hauteur!=null?pl.hauteur:2.5,u);
     /* l'angle 0 = derriere la voiture ; il tourne dans le sens des aiguilles vu du ciel */
@@ -103,7 +110,7 @@ const CAMS={
     if(!pl.__point){const R0=C.repA(pl.cible,pl.pris!=null?pl.pris:0.5),av=R0.avant,up=[0,1,0],dr=V.norm(V.cross(av,up)),o=pl.decalage||[8,1.2,0];
       pl.__point=V.add(V.add(V.add(R0.p,V.mul(dr,o[0])),V.mul(up,o[1])),V.mul(av,o[2]));}
     const R=C.rep(pl.cible);return {pos:pl.__point,vis:V.add(R.p,[0,0.6,0]),fov:val(pl.fov||35,C.u)};},
-  montee(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible),up=[0,1,0],u=C.u,k=ease5(u);
+  montee(C,pl){const R=C.rep(pl.cible),av=C.avantDoux(pl.cible,true),up=[0,1,0],u=C.u,k=ease5(u);
     const h=(pl.hauteur?pl.hauteur[0]:3)+((pl.hauteur?pl.hauteur[1]:900)-(pl.hauteur?pl.hauteur[0]:3))*k*k,rec=(pl.recul!=null?pl.recul:10)*(1-k);
     const pos=V.add(V.add(R.p,V.mul(av,-rec)),V.mul(up,h));
     /* la visee glisse de la voiture vers un point au loin sur la route (devant), pour reveler la route */
