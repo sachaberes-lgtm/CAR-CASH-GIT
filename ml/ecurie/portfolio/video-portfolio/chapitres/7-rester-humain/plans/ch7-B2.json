@@ -1,0 +1,191 @@
+{
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 4,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "temoin-g6000740",
+   "nom": "temoin"
+  },
+  {
+   "rejeu": "main-lente-g6000740",
+   "nom": "main-lente"
+  },
+  {
+   "rejeu": "champion-ryzen-g6000740",
+   "nom": "champion-ryzen"
+  },
+  {
+   "rejeu": "fleche-tenue-g6000740",
+   "nom": "fleche-tenue"
+  },
+  {
+   "rejeu": "sans-suivi-g6000740",
+   "nom": "sans-suivi"
+  },
+  {
+   "rejeu": "machine-reaction-g6000740",
+   "nom": "machine-reaction"
+  },
+  {
+   "rejeu": "nitro-tenue-g6000740",
+   "nom": "nitro-tenue"
+  },
+  {
+   "rejeu": "g215-10df7b08-g6000740",
+   "nom": "g215-10df7b08"
+  },
+  {
+   "rejeu": "g215-b47721df-g6000740",
+   "nom": "g215-b47721df"
+  },
+  {
+   "rejeu": "g215-1221f707-g6000740",
+   "nom": "g215-1221f707"
+  },
+  {
+   "rejeu": "g215-048e2f9e-g6000740",
+   "nom": "g215-048e2f9e"
+  },
+  {
+   "rejeu": "g215-fa755091-g6000740",
+   "nom": "g215-fa755091"
+  },
+  {
+   "rejeu": "g215-c42ea34d-g6000740",
+   "nom": "g215-c42ea34d"
+  },
+  {
+   "rejeu": "g215-765b66b7-g6000740",
+   "nom": "g215-765b66b7"
+  },
+  {
+   "rejeu": "g215-4be9a7b6-g6000740",
+   "nom": "g215-4be9a7b6"
+  }
+ ],
+ "trainee": {
+  "duree": 1.5,
+  "largeur": 0.25,
+  "eclat": 2.4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 120
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "priorite": 2,
+ "note": "ch7 B2 (chapitre 900-1050) : le saut rate, main-lente tombe dans le vide (course 15,6 -> 18,1 s ; morte a 20,97 s, cause vide). Drone derriere elle, qui reste haut pendant qu'elle tombe.",
+ "duree": 2.5,
+ "hote": "main-lente-g6000740",
+ "temps": [
+  {
+   "a": 0,
+   "course": 15.6
+  },
+  {
+   "a": 2.5,
+   "course": 18.1
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 2.5,
+   "camera": "drone",
+   "cible": "main-lente-g6000740",
+   "plat": true,
+   "hauteur": {
+    "cles": [
+     [
+      0,
+      14
+     ],
+     [
+      0.16,
+      12
+     ],
+     [
+      0.36,
+      30
+     ],
+     [
+      0.56,
+      62
+     ],
+     [
+      0.76,
+      92
+     ],
+     [
+      1,
+      115
+     ]
+    ]
+   },
+   "recul": {
+    "cles": [
+     [
+      0,
+      24
+     ],
+     [
+      0.5,
+      30
+     ],
+     [
+      1,
+      42
+     ]
+    ]
+   },
+   "cote": {
+    "cles": [
+     [
+      0,
+      -10
+     ],
+     [
+      1,
+      -16
+     ]
+    ]
+   },
+   "vise": 6,
+   "fov": 50,
+   "montrees": [
+    "main-lente-g6000740"
+   ],
+   "sujets": [
+    "main-lente-g6000740"
+   ]
+  }
+ ],
+ "cadre": {
+  "figurants": "libres",
+  "taille": {
+   "sujet": 60,
+   "autres": 0
+  },
+  "exige": [
+   "camera",
+   "bord"
+  ]
+ },
+ "nom": "ch7-B2"
+}

@@ -1,0 +1,238 @@
+{
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 4,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "temoin-g6000740",
+   "nom": "temoin"
+  },
+  {
+   "rejeu": "main-lente-g6000740",
+   "nom": "main-lente"
+  },
+  {
+   "rejeu": "champion-ryzen-g6000740",
+   "nom": "champion-ryzen"
+  },
+  {
+   "rejeu": "fleche-tenue-g6000740",
+   "nom": "fleche-tenue"
+  },
+  {
+   "rejeu": "sans-suivi-g6000740",
+   "nom": "sans-suivi"
+  },
+  {
+   "rejeu": "machine-reaction-g6000740",
+   "nom": "machine-reaction"
+  },
+  {
+   "rejeu": "nitro-tenue-g6000740",
+   "nom": "nitro-tenue"
+  },
+  {
+   "rejeu": "g215-10df7b08-g6000740",
+   "nom": "g215-10df7b08"
+  },
+  {
+   "rejeu": "g215-b47721df-g6000740",
+   "nom": "g215-b47721df"
+  },
+  {
+   "rejeu": "g215-1221f707-g6000740",
+   "nom": "g215-1221f707"
+  },
+  {
+   "rejeu": "g215-048e2f9e-g6000740",
+   "nom": "g215-048e2f9e"
+  },
+  {
+   "rejeu": "g215-fa755091-g6000740",
+   "nom": "g215-fa755091"
+  },
+  {
+   "rejeu": "g215-c42ea34d-g6000740",
+   "nom": "g215-c42ea34d"
+  },
+  {
+   "rejeu": "g215-765b66b7-g6000740",
+   "nom": "g215-765b66b7"
+  },
+  {
+   "rejeu": "g215-4be9a7b6-g6000740",
+   "nom": "g215-4be9a7b6"
+  }
+ ],
+ "trainee": {
+  "duree": 1.5,
+  "largeur": 0.25,
+  "eclat": 2.4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 120
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "priorite": 2,
+ "note": "ch7 A + B1 (chapitre 0-900) : la meute tout public en max, un seul travelling lateral (course 23,5 -> 38,5 s), loin sur la meute, pres de g215-fa755091 pour A6 (son coup de volant au bord de la route a 32,45 s de course), puis il recule. Plans ecrits par outils/plans-chapitre.py.",
+ "duree": 15.0,
+ "hote": "temoin-g6000740",
+ "temps": [
+  {
+   "a": 0,
+   "course": 23.5
+  },
+  {
+   "a": 15.0,
+   "course": 38.5
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 15.0,
+   "camera": "travelling",
+   "cible": "g215-fa755091-g6000740",
+   "cote": {
+    "cles": [
+     [
+      0,
+      90
+     ],
+     [
+      0.4667,
+      70
+     ],
+     [
+      0.56,
+      16
+     ],
+     [
+      0.72,
+      14
+     ],
+     [
+      0.8133,
+      60
+     ],
+     [
+      1,
+      110
+     ]
+    ]
+   },
+   "hauteur": {
+    "cles": [
+     [
+      0,
+      12
+     ],
+     [
+      0.4667,
+      9
+     ],
+     [
+      0.56,
+      2.5
+     ],
+     [
+      0.72,
+      2.5
+     ],
+     [
+      0.8133,
+      8
+     ],
+     [
+      1,
+      14
+     ]
+    ]
+   },
+   "avance": {
+    "cles": [
+     [
+      0,
+      -20
+     ],
+     [
+      0.4667,
+      -10
+     ],
+     [
+      0.56,
+      -3
+     ],
+     [
+      0.72,
+      -2
+     ],
+     [
+      0.8133,
+      -15
+     ],
+     [
+      1,
+      -25
+     ]
+    ]
+   },
+   "vise": 0,
+   "fov": {
+    "cles": [
+     [
+      0,
+      42
+     ],
+     [
+      0.56,
+      40
+     ],
+     [
+      0.72,
+      40
+     ],
+     [
+      1,
+      42
+     ]
+    ]
+   },
+   "montrees": [
+    "g215-fa755091-g6000740"
+   ],
+   "sujets": [
+    "g215-fa755091-g6000740"
+   ]
+  }
+ ],
+ "cadre": {
+  "figurants": "libres",
+  "taille": {
+   "sujet": 90,
+   "autres": 0
+  },
+  "exige": [
+   "camera",
+   "croix",
+   "bord"
+  ]
+ },
+ "nom": "ch7-AB1"
+}
