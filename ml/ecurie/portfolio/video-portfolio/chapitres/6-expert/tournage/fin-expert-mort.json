@@ -1,0 +1,12 @@
+{
+  "nom": "ch6-fin-expert-mort",
+  "note": "ch6, la fin du chapitre (accordee par la chef) : la vraie mort de l'expert, graine 6000481, casting max-expert (sans plafond, tmax 900) : en l'air contre un pic a 774,33 s, apres 1 seconde chance prise a 459,38 s. D'abord --controle-seul : le plan n'est tourne que si le controle du navigateur est EXACT (consigne de la chef). Le decoupage final (gel, cameras) viendra apres.",
+  "priorite": 2,
+  "ips": 60,
+  "duree": 10,
+  "sortie": { "largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 5, "obturateur": 0.5 },
+  "hote": "expert-g6000481",
+  "voitures": [ { "rejeu": "expert-g6000481", "nom": "l'expert" } ],
+  "temps": [ { "a": 0, "course": 765.0 }, { "a": 10, "course": 775.0 } ],
+  "plans": [ { "de": 0, "a": 10, "camera": "poursuite", "cible": "expert-g6000481", "recul": 10, "hauteur": 4, "cote": -6, "vise": 0, "fov": 50 } ]
+}
