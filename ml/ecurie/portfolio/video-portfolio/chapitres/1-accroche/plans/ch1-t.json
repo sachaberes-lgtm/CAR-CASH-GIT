@@ -131,28 +131,19 @@
  "plans": [
   {
    "de": 0,
-   "a": 0.666667,
+   "a": 0.658333,
    "camera": "drone",
    "cible": "m6-g6000740",
-   "hauteur": [
-    14,
-    12
-   ],
-   "recul": [
-    16,
-    20
-   ],
-   "cote": [
-    6,
-    8
-   ],
+   "hauteur": 14,
+   "recul": 16,
+   "cote": 6,
    "vise": 12,
    "fov": 50,
    "note": "elan (saute au montage)"
   },
   {
-   "de": 0.666667,
-   "a": 2.05,
+   "de": 0.658333,
+   "a": 2.041667,
    "camera": "drone",
    "cible": "m6-g6000740",
    "hauteur": [
@@ -171,8 +162,8 @@
    "fov": 50
   },
   {
-   "de": 2.05,
-   "a": 4.8,
+   "de": 2.041667,
+   "a": 4.791667,
    "camera": "orbite",
    "cible": "groupe",
    "rayon": {
@@ -207,8 +198,8 @@
    "fov": 52
   },
   {
-   "de": 4.8,
-   "a": 6.183334,
+   "de": 4.791667,
+   "a": 6.175,
    "camera": "poursuite",
    "cible": "m6-g6000740",
    "recul": 10,
@@ -220,7 +211,7 @@
    "plat": true
   },
   {
-   "de": 6.183334,
+   "de": 6.175,
    "a": 7.566667,
    "camera": "poursuite",
    "cible": "m2-g6000740",
@@ -243,5 +234,6 @@
  "utile": [
   40,
   454
- ]
+ ],
+ "note_coupe": "6/12 (ch1) : mesuré sur le film v2c (camera.json) : l'image 40 (1re de T1) était encore l'élan (saut de 6 m à 41) et l'image 371 (1re de L) encore T3 (saut de 22 m à 372 : la coupe tombait une image après le temps). Coupes posées au milieu de deux images ; l'élan tient la caméra du début de T1. Vaut pour un prochain tournage."
 }

@@ -103,7 +103,7 @@
    "vise": 8,
    "fov": 55,
    "de": 0,
-   "a": 0.666667,
+   "a": 0.658333,
    "note": "elan (saute au montage)"
   },
   {
@@ -113,12 +113,12 @@
    "hauteur": 0.6,
    "vise": 8,
    "fov": 55,
-   "de": 0.666667,
-   "a": 2.05,
+   "de": 0.658333,
+   "a": 2.041667,
    "note": "M2 : main-lente dépasse meneur-g51 à 20,2 s (9 m)"
   },
   {
-   "de": 2.05,
+   "de": 2.041667,
    "a": 3.416667,
    "camera": "travelling",
    "cible": "meneur-g51-g6001147",
@@ -140,5 +140,6 @@
  "utile": [
   40,
   205
- ]
+ ],
+ "note_coupe": "6/12 (ch1, film M3 : l'image 40 montrait encore la caméra de l'élan) : les coupes entre plans de caméra sont posées au MILIEU de deux images (0,658333 = 39,5/60 ; 2,041667 = 122,5/60), sinon l'image du bord tombe dans le plan d'avant ; l'élan tient la caméra immobile au réglage de départ du plan montré, et une caméra fixe est UN seul plan (son point « pris » est relatif au plan)."
 }

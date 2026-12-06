@@ -61,20 +61,17 @@
  "plans": [
   {
    "de": 0,
-   "a": 0.666667,
+   "a": 0.658333,
    "note": "élan (sauté au montage)",
    "camera": "travelling",
    "fov": 45,
    "cible": "expert-g6000481",
    "cote": 10,
    "hauteur": 1.5,
-   "avance": [
-    2,
-    -25
-   ]
+   "avance": 2
   },
   {
-   "de": 0.666667,
+   "de": 0.658333,
    "a": 2.033333,
    "camera": "travelling",
    "fov": 45,
@@ -96,5 +93,6 @@
   40,
   122
  ],
- "tournage": "après la correction tmax du studio et un contrôle EXACT dans le navigateur (verdict chef essai v2) ; --labo ch1 (rejeu et cerveau copiés dans ch1/labo)"
+ "tournage": "après la correction tmax du studio et un contrôle EXACT dans le navigateur (verdict chef essai v2) ; --labo ch1 (rejeu et cerveau copiés dans ch1/labo)",
+ "note_coupe": "6/12 (ch1, film M3 : l'image 40 montrait encore la caméra de l'élan) : les coupes entre plans de caméra sont posées au MILIEU de deux images (0,658333 = 39,5/60 ; 2,041667 = 122,5/60), sinon l'image du bord tombe dans le plan d'avant ; l'élan tient la caméra immobile au réglage de départ du plan montré, et une caméra fixe est UN seul plan (son point « pris » est relatif au plan)."
 }

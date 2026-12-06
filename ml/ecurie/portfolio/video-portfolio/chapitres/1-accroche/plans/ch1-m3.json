@@ -97,30 +97,17 @@
  "plans": [
   {
    "de": 0,
-   "a": 0.666667,
+   "a": 2.05,
    "camera": "fixe",
    "cible": "m6-g6000740",
-   "pris": 0.6,
+   "pris": 0.730081,
    "decalage": [
     10,
     -4,
     45
    ],
    "fov": 48,
-   "note": "elan (saute au montage)"
-  },
-  {
-   "de": 0.666667,
-   "a": 2.05,
-   "camera": "fixe",
-   "cible": "m6-g6000740",
-   "pris": 0.6,
-   "decalage": [
-    10,
-    -4,
-    45
-   ],
-   "fov": 48
+   "note": "élan et plan montré en UN plan fixe (6/12) : le point est pris à 1.4967 s du film, comme avant (pris 0.60 du plan montré)"
   }
  ],
  "elan": {
@@ -131,5 +118,6 @@
  "utile": [
   40,
   123
- ]
+ ],
+ "note_coupe": "6/12 (ch1, film M3 : l'image 40 montrait la caméra fixe de l'élan, prise ailleurs) : une caméra fixe est UN seul plan, élan compris, son point « pris » étant relatif au plan."
 }

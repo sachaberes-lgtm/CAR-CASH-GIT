@@ -61,30 +61,17 @@
  "plans": [
   {
    "de": 0,
-   "a": 0.666667,
-   "note": "élan (sauté au montage)",
-   "camera": "fixe",
-   "pris": 0.97,
-   "decalage": [
-    2.5,
-    0.3,
-    0
-   ],
-   "fov": 50,
-   "cible": "expert-g6000481"
-  },
-  {
-   "de": 0.666667,
    "a": 1.533333,
    "camera": "fixe",
-   "pris": 0.97,
+   "pris": 0.983043,
    "decalage": [
     2.5,
     0.3,
     0
    ],
    "fov": 50,
-   "cible": "expert-g6000481"
+   "cible": "expert-g6000481",
+   "note": "élan et plan montré en UN plan fixe (6/12) : le point est pris à 1.5073 s du film, comme avant (pris 0.97 du plan montré)"
   }
  ],
  "elan": {
@@ -96,5 +83,6 @@
   40,
   92
  ],
- "tournage": "après la correction tmax du studio et un contrôle EXACT dans le navigateur (verdict chef essai v2) ; --labo ch1 (rejeu et cerveau copiés dans ch1/labo)"
+ "tournage": "après la correction tmax du studio et un contrôle EXACT dans le navigateur (verdict chef essai v2) ; --labo ch1 (rejeu et cerveau copiés dans ch1/labo)",
+ "note_coupe": "6/12 (ch1, film M3 : l'image 40 montrait la caméra fixe de l'élan, prise ailleurs) : une caméra fixe est UN seul plan, élan compris, son point « pris » étant relatif au plan."
 }
