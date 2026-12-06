@@ -13,6 +13,9 @@
                  "prise": "hasard" | 0, "pan": -0.3,                 ← pan : −1 gauche … +1 droite (loi à puissance constante)
                  "decalage": 0 } ],                                  ← en échantillons, pour un son posé entre deux images
      "creux": [ { "de": 1010, "a": 1053, "db": -12, "rampe": 6 } ],  ← la musique baisse (images, rampe en images)
+     "studio": [ { "plan": "<dossier d'un film du studio>", "image": 0,   ← les SONS DU JEU posés seuls depuis le sons.json du studio, à partir de l'image du chapitre
+                   "carte": { "decollage": "decollage", … },         ← facultatif : remplace la carte par défaut (CARTE_STUDIO ; null = muet)
+                   "db": 0, "distanceRef": 15, "visiblesSeuls": false } ],
      "graine": 1 }                                                   ← le hasard des prises est fixé : même partition, même WAV au bit près
    Niveau d'un son : dbDuJeu (son niveau dans le jeu) + bus du jeu (ui −5, rec 0, fx +1, amb −4 : sfx.js) + db de la partition.
    Les sons sont SECS (sans la salle du jeu) ; la musique est la boucle du jeu telle quelle, bouclée à sa longueur exacte. */
@@ -33,6 +36,29 @@ function decoderBoucle(f) {
 function hermite(x, p) {
   const i = Math.floor(p), t = p - i, a = x[i - 1] || 0, b = x[i] || 0, c = x[i + 1] || 0, d = x[i + 2] || 0;
   return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+}
+/* LES ÉVÉNEMENTS DU STUDIO → LES SONS DU JEU. sons.json : par voiture, par image du film, [mode 1 route 2 vol 3 explosion, nitro 0/1, argent,
+   km/h, distance à la caméra (m), visible 0/1]. Un son par changement. Le niveau suit la distance (−6 dB par doublement au-delà de distanceRef),
+   la balance suit la place à l'écran (images.json, « ecran », quand le studio la donne). La nitro et le moteur ne sont pas dans la banque (calculés
+   en direct dans le jeu) : rendus à part, en attendant la nitro est muette. */
+const CARTE_STUDIO = { decollage: 'decollage', atterrissage: 'pose.choc', crash: 'explosion', crashLoin: 'explosion.loin', piece: 'piece', nitro: null };
+function evenementsStudio(st, { labo }) {
+  const dos = path.isAbsolute(st.plan) ? st.plan : path.join(labo, 'studio', 'films', st.plan), J = JSON.parse(fs.readFileSync(path.join(dos, 'sons.json'), 'utf8'));
+  let ecran = null; try { const I = JSON.parse(fs.readFileSync(path.join(dos, 'images.json'), 'utf8')); if (I.images && I.images[0] && I.images[0].ecran) ecran = I.images; } catch (e) { /* pas de positions : centré */ }
+  const carte = Object.assign({}, CARTE_STUDIO, st.carte || {}), ref = st.distanceRef || 15, sons = [];
+  J.voitures.forEach((v, nv) => { const I = v.images; let combo = 0, dernierePiece = -99;
+    for (let i = 1; i < I.length; i++) {
+      const a = I[i - 1], b = I[i]; if (st.visiblesSeuls && !b[5]) continue;
+      const d = Math.max(ref, b[4] || ref), db = (st.db || 0) - 20 * Math.log10(d / ref);
+      let pan = 0; if (ecran && ecran[i] && ecran[i].ecran && ecran[i].ecran[nv]) { const e = ecran[i].ecran[nv], x = e.length >= 5 ? e[2] : e[0]; /* [x, y au-dessus du toit, x, y du centre, visible] */ if (typeof x === 'number') pan = Math.max(-0.7, Math.min(0.7, (x / 1920) * 2 - 1)); }
+      const poser = (quoi, extra) => { const nom = carte[quoi]; if (nom) sons.push(Object.assign({ son: nom, image: (st.image || 0) + i, db, pan, origine: v.rejeu + ' ' + quoi }, extra || {})); };
+      if (a[0] === 1 && b[0] === 2) poser('decollage');
+      if (a[0] === 2 && b[0] === 1) poser('atterrissage');
+      if (a[0] !== 3 && b[0] === 3) poser(d > 60 ? 'crashLoin' : 'crash');
+      if (!a[1] && b[1]) poser('nitro');
+      if (b[2] > a[2]) { combo = i - dernierePiece < 45 ? combo + 1 : 0; dernierePiece = i; poser('piece', { st: [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, combo)] }); }
+    } });
+  return sons;
 }
 function hasard(graine) { let s = graine >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 
@@ -64,9 +90,10 @@ function mixer(P, { labo = process.env.VIDEO_LABO } = {}) {
       for (let i = Math.max(0, d - r); i < Math.min(N, f + r); i++) { const u = i < d ? (i - (d - r)) / r : i > f ? (f + r - i) / r : 1, v = 1 + (bas - 1) * (0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, u)))); env[i] = Math.min(env[i], v); } }
     for (let i = 0; i < N; i++) { M[0][i] *= env[i]; M[1][i] *= env[i]; }
   }
-  /* LES SONS */
-  const lus = {};
-  for (const s of P.sons || []) {
+  /* LES SONS (ceux de la partition, puis ceux des plans du studio) */
+  const lus = {}, tous = (P.sons || []).slice();
+  for (const st of P.studio || []) { const e = evenementsStudio(st, { labo }); tous.push(...e); journal.push('studio ' + st.plan + ' : ' + e.length + ' sons posés'); }
+  for (const s of tous) {
     const fiche = MAN.sons[s.son]; if (!fiche) throw new Error('son inconnu : ' + s.son);
     const st = s.st || 0, base = fiche.bases.reduce((m, b) => Math.abs(st - b) < Math.abs(st - m) ? b : m, fiche.bases[0]);
     const prises = fiche.prises.filter(p => p.base === base), pr = s.prise === undefined || s.prise === 'hasard' ? prises[Math.floor(tirer() * prises.length)] : prises[s.prise % prises.length];
