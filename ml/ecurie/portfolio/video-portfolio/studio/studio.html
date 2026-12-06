@@ -72,7 +72,7 @@ async function chargerJeu(nom,o){
      demandent des programmes neufs : ils sortaient ~30 images de jeu en retard (panneaux et roues absents, ou image presque noire). `?lier=0` = la
      compilation d'avant, synchrone : tout est dessine des la 1re image du film. Le simulateur n'a rien a lier (lierPret toujours vrai) : la course n'en
      depend pas. Controle : le garde doit etre eteint et aucun objet saute pendant le film (journal et controle.json, « garde »). */
-  await new Promise(ok=>{cadre.onload=ok;cadre.src='/jeu/__projection.html'+REQ9+(REGIME==='allege'?'&allege=1&poste=3':'&poste=3')+'&lier=0'+(o.extra||'');});
+  await new Promise(ok=>{cadre.onload=ok;cadre.src='/jeu/__projection.html'+REQ9+(REGIME==='allege'?'&allege=1&poste=3':'&poste=3')+'&lier=0'+(o.extra||'')+(SONDE&&SONDE.memoire&&!/memoire=/.test(o.extra||'')?'&memoire=ancien':'');});
   const w=cadre.contentWindow,env=w.__ENV;
   if(!env||!w.__EV)throw new Error('le jeu ne s\'est pas charge (pas de porte de lecture)');
   /* (6/12) le stockage du simulateur (serveur.js, STOCKAGE_SIM) : sans lui, la sauvegarde d'une course passe a la page suivante */
@@ -188,7 +188,8 @@ const KMH_CODE='(function(){var f=-1;try{if(mode==="drive")f=Math.round(Math.abs
 function kmhJeu(J){try{const k=+J.ev(KMH_CODE);return isFinite(k)?k:-1;}catch(e){return -1;}}
 /* LA SONDE (6/12, la mine 7000172 de ch5) : "sonde": {"images": [1, 1764, 1770], "expr": "…"} dans le plan = l'expression lue dans le jeu de chaque
    voiture apres ces images de la passe 1, notee au journal (« sonde <rejeu> image <f> : … »). "film": [0, 30, 90] : la meme expression lue dans le jeu de l'hote apres ces images du FILM (passe 2), notee « sonde film image <f> ». Pour comparer le decor ou l'etat avec la course
-   sans ecran quand un controle differe ; sans effet sur la course (lecture seule, si l'expression ne change rien). */
+   sans ecran quand un controle differe ; sans effet sur la course (lecture seule, si l'expression ne change rien).
+   "memoire": true (6/12) : les pages de la passe 1 gardent aussi les sommets des pistes (&memoire=ancien, comme la passe 2) : pour sonder les rayons. */
 let SONDE=null;
 function sonder(J,nom,f){if(!SONDE||!SONDE.expr||(SONDE.images||[]).indexOf(f)<0)return;let r;try{r=JSON.stringify(J.ev(SONDE.expr));}catch(e){r='erreur '+e;}journal('sonde '+nom+' image '+f+' : '+String(r).slice(0,2000));}
 async function passe1(v,F0h,F1h,i,n){
@@ -310,7 +311,15 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
   const bloque=m=>{if(!m)return false;const L=Array.isArray(m)?m:[m];return L.some(x=>x&&x.blending!==ADD&&!(x.transparent&&(x.opacity==null?1:x.opacity)<0.5)&&x.visible!==false&&x.colorWrite!==false);};
   /* le 1er obstacle du decor sur le segment a -> b (distance), ou Infinity */
   const obstacle=(a,b,marge)=>{d3.subVectors(b,a);const L=d3.length();if(L<1e-3)return Infinity;d3.multiplyScalar(1/L);rc.set(a,d3);rc.near=0.05;rc.far=Math.max(0.06,L-marge);
-    let H9;try{H9=rc.intersectObject(scene,true);}catch(e){nErr++;if(!errMsg)errMsg=String(e&&e.message||e);return Infinity;}for(const h of H9){const ob=h.object;if(!ob.isMesh||ob.isPoints||ob.isLine||ob.isSprite)continue;if(exclu(ob))continue;if(!bloque(ob.material))continue;return h.distance;}return Infinity;};
+    let H9;try{H9=rc.intersectObject(scene,true);}catch(e){nErr++;if(!errMsg)errMsg=String(e&&e.message||e);return Infinity;}for(const h of H9){const ob=h.object;if(!ob.isMesh||ob.isPoints||ob.isLine||ob.isSprite)continue;if(exclu(ob))continue;if(!bloque(ob.material))continue;
+      if(dosVu&&h.face){nM.getNormalMatrix(ob.matrixWorld);n3.copy(h.face.normal).applyMatrix3(nM).normalize();dosVu.dos=n3.dot(d3)>0;}return h.distance;}return Infinity;};
+  /* (6/12) LES FACES DES DEUX COTES, le temps des rayons de la camera : le rayon de three ne touche que les faces que le rendu dessine (une piste
+     FrontSide est invisible d'en dessous) ; pour savoir si la camera est SOUS la chaussee ou DANS une roche, toutes les faces comptent, et l'on note
+     si le rayon touche un DOS de face (= la camera est derriere la surface). Les cotes sont remis tels quels avant le rendu. */
+  const nM=new T.Matrix3(),n3=new T.Vector3();let dosVu=null;
+  const deuxCotes=f=>{const M=new Map();scene.traverse(x=>{if(!x.isMesh||!x.material)return;const L=Array.isArray(x.material)?x.material:[x.material];for(const m of L)if(m&&!M.has(m)&&m.side!==T.DoubleSide){M.set(m,m.side);m.side=T.DoubleSide;}});
+    try{return f();}finally{for(const [m,sd] of M)m.side=sd;}};
+  const rayonDos=(a,dir,L)=>{dosVu={dos:false};const d=obstacle(a,a.clone().add(dir.clone().multiplyScalar(L)),0),r={d:d,dos:d<Infinity&&dosVu.dos};dosVu=null;return r;};
   /* la boite de la carrosserie dans le repere de la caisse */
   const boite=Fa=>{if(boites.has(Fa.g))return boites.get(Fa.g);const g=Fa.g,sp=g.position.clone(),sq=g.quaternion.clone(),ss=g.scale.clone();
     g.position.set(0,0,0);g.quaternion.identity();g.scale.set(1,1,1);g.updateMatrixWorld(true);const b=new T.Box3();
@@ -322,9 +331,13 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
   rc.params.Points={threshold:0};rc.params.Line={threshold:0};if(rc.params.Line2)rc.params.Line2={threshold:0};
   const mesure=(camera,c)=>{camera.updateMatrixWorld(true);rc.camera=camera; /* les sprites du decor en ont besoin pour le rayon (three) */const cp=new T.Vector3(c[0],c[1],c[2]),vise=new T.Vector3(c[3],c[4],c[5]),up=new T.Vector3(c[6],c[7],c[8]).normalize();
     /* la camera dans le decor */
-    const avD=obstacle(cp,cp.clone().add(vise.clone().sub(cp).normalize().multiplyScalar(1.5)),0),
-      haut=obstacle(cp.clone().add(up.clone().multiplyScalar(3)),cp,0),bas=obstacle(cp.clone().sub(up.clone().multiplyScalar(3)),cp,0);
-    const camDecor=(avD<1.5)||(haut<3&&bas<3)?1:0;
+    const camDecor=deuxCotes(()=>{const av=vise.clone().sub(cp).normalize(),dr=new T.Vector3().crossVectors(av,up).normalize(),up2=new T.Vector3().crossVectors(dr,av).normalize();
+      const avD=obstacle(cp,cp.clone().add(av.clone().multiplyScalar(1.5)),0),
+        haut=obstacle(cp.clone().add(up.clone().multiplyScalar(3)),cp,0),bas=obstacle(cp.clone().sub(up.clone().multiplyScalar(3)),cp,0);
+      if(avD<1.5||(haut<3&&bas<3))return 1;
+      /* derriere une surface : un des six rayons touche un DOS de face a moins de 2 m (sous la piste, dans une roche, dans un pilier) */
+      for(const dir of [av,av.clone().negate(),up2,up2.clone().negate(),dr,dr.clone().negate()]){const r=rayonDos(cp,dir,2);if(r.dos)return 2;}
+      return 0;});
     const voit=FAN.map(Fa=>{const g=Fa.g;if(!g.visible)return [0,0,0,0];const b=boite(Fa);g.updateMatrixWorld(true);
       let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,dev=true;
       for(let k=0;k<8;k++){v.set(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).applyMatrix4(g.matrixWorld);o3.copy(v);v.project(camera);if(v.z>=1)dev=false;
@@ -357,7 +370,7 @@ function cadreNeuf(T,scene,exclus,FAN,plan,W,H){
         return Math.hypot(A[2]-Z[2],A[3]-Z[3])<Math.max(wa[0],wz[0])/2;};
       const S9=suites(fond);if(!S9.length)continue;const p=S9.reduce((m,x)=>x[1]-x[0]>m[1]-m[0]?x:m);
       res.paires.push({paire:RECS[a].rejeu+' / '+RECS[z].rejeu,images:p[1]-p[0]+1,de_s:s9(p[0]),a_s:s9(p[1]),echec:p[1]-p[0]+1>MX});}
-    const SC=suites(i=>L[i].camDecor===1);if(SC.length){const p=SC.reduce((m,x)=>x[1]-x[0]>m[1]-m[0]?x:m);res.camera={images:SC.reduce((s,x)=>s+x[1]-x[0]+1,0),pire:{images:p[1]-p[0]+1,de_s:s9(p[0]),a_s:s9(p[1])},echec:p[1]-p[0]+1>=MXC};}
+    const SC=suites(i=>L[i].camDecor>0);if(SC.length){const p=SC.reduce((m,x)=>x[1]-x[0]>m[1]-m[0]?x:m);res.camera={images:SC.reduce((s,x)=>s+x[1]-x[0]+1,0),pire:{images:p[1]-p[0]+1,de_s:s9(p[0]),a_s:s9(p[1])},echec:p[1]-p[0]+1>=MXC};}
     const motifs=[];
     if(exige.has('taille')&&res.voitures.some(x=>x.tropPetite&&x.tropPetite.echec))motifs.push('taille');
     if(exige.has('occultation')&&res.voitures.some(x=>x.cachee&&x.cachee.echec))motifs.push('occultation');
@@ -755,7 +768,11 @@ async function passe2(plan,RECS,CAM){
   const S=Math.max(1,+Q.get('sous')||sortie.sousImages||5),OBT=sortie.obturateur!=null?sortie.obturateur:0.5,IPS=plan.ips||60;
   const hote=plan.hote||plan.voitures[0].rejeu,RH9=RECS.find(r=>r.rejeu===hote);if(!RH9)throw new Error('l\'hote '+hote+' n\'est pas dans les voitures du plan');
   dit('tournage','chargement du monde (hote '+hote+') en '+RW+' x '+RH);
-  const G=await chargerJeu(hote,{w:RW,h:RH,extra:'&pcpx='+Math.ceil(RW*RH/1e6+1)+'&pcmin=1&fps=0',attente:4000});G.dessin=false;
+  /* (6/12) &memoire=ancien : le jeu jette la copie JavaScript des sommets d'une piste une fois envoyee au GPU (memLibere, rendu/palier-appareil.js) ;
+     sans elle, les rayons du cadre (occultation, camera dans le decor) traversent la route. Le drapeau ne change que la memoire (copies gardees),
+     ni l'etat ni le hasard de la course : le controle EXACT le surveille comme avant. plan.memoireAncien:false = sans. */
+  const MEM9=plan.memoireAncien===false||Q.get('memoire')==='0'?'':'&memoire=ancien';
+  const G=await chargerJeu(hote,{w:RW,h:RH,extra:'&pcpx='+Math.ceil(RW*RH/1e6+1)+'&pcmin=1&fps=0'+MEM9,attente:4000});G.dessin=false;
   await attendsTextures(G.J,120000);
   const J=G.J,w=G.w,T=w.THREE,rd=J.ev('renderer'),cv=rd.domElement,camera=J.ev('camera');
   const taille=new T.Vector2();rd.getDrawingBufferSize(taille);
@@ -942,7 +959,7 @@ async function passe2(plan,RECS,CAM){
   let routeOk=true;for(const f in routeLive){if(routeA(RH9,+f)!==routeLive[f])routeOk=false;}
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
-  await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; largeur : par voiture, largeur a l\'ecran de sa carrosserie (px) ; cachee : 1 si le decor la cache (deux rayons camera -> caisse) ; bord : 1 si elle deborde du cadre ; cameraDecor : 1 si la camera est dans le decor (6/12, cadreNeuf) ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
+  await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; largeur : par voiture, largeur a l\'ecran de sa carrosserie (px) ; cachee : 1 si le decor la cache (deux rayons camera -> caisse) ; bord : 1 si elle deborde du cadre ; cameraDecor : 1 si la camera est dans le decor (maille a moins de 1,5 m devant, ou entre deux surfaces), 2 si elle est derriere une surface (dos d\'une face a moins de 2 m : sous la chaussee, dans une roche) (6/12, cadreNeuf) ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
   await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre AFFICHE : ce que le compteur du jeu ECRIT, lu dans elSpeed a l\'image de jeu que montre cette image du film ; 6/12 9 h, verifie par la sonde kmh-sonde-mine-b ; la formule seulement a la 1re image ; -1 = illisible ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, puis le texte du HUD qui restait a 0), distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
   return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};
 }
@@ -950,7 +967,7 @@ async function passe2(plan,RECS,CAM){
 /* ===== LA SONDE (?sonde=1) : ce que voit le studio dans le jeu, une image ===== */
 async function sonde(plan){
   const v=plan.voitures[0],RW=3840,RH=2160;
-  const G=await chargerJeu(v.rejeu,{w:RW,h:RH,extra:'&pcpx=9&pcmin=1&fps=0',attente:4000});G.dessin=false;
+  const G=await chargerJeu(v.rejeu,{w:RW,h:RH,extra:'&pcpx=9&pcmin=1&fps=0&memoire=ancien',attente:4000});G.dessin=false;
   const J=G.J;for(let i=0;i<Math.round((plan.sondeA||6)*60);i++)pas(G);
   const rd=J.ev('renderer'),cg=J.ev('carGroup'),sc=J.ev('scene');const T=G.w.THREE,ds=new T.Vector2();rd.getDrawingBufferSize(ds);
   const info={canevas:[rd.domElement.width,rd.domElement.height],tampon:[ds.x,ds.y],pixelRatio:rd.getPixelRatio(),parentCaisse:cg.parent&&cg.parent.type,parentEstScene:cg.parent===sc,
