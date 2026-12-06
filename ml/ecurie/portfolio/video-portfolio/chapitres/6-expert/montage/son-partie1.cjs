@@ -56,7 +56,7 @@ for (const [cote, S, pan] of [['humaine', SH, -0.6], ['robot', SR, 0.6]]) {
   for (let i = 1; i < N; i++) { const a = I[i - 1], b = I[i], p = cote === 'robot' && i >= FM + D.apresMort.attente + D.apresMort.fermeture ? 0 : pan;
     if (cote === 'humaine' && i < D.partage[0]) continue; if (cote === 'robot' && i < D.titre[0]) continue;
     if (a[0] === 1 && b[0] === 2) sons.push({ son: 'decollage', image: i, db: -3, pan: p, origine: cote + ' decollage' });
-    if (a[0] === 2 && b[0] === 1) sons.push({ son: 'pose.choc', image: i, db: -6, pan: p, origine: cote + ' pose' });
+    if (a[0] === 2 && b[0] === 1) sons.push({ son: 'pose.choc', image: i, db: -10, pan: p, origine: cote + ' pose' });   /* -10 : a -6 les poses (440, 314, 295) faisaient mordre le limiteur du maitre de 3,9 dB */
     const choc = boom ? (!crash && b[6] > 0) : (a[0] !== 3 && b[0] === 3);
     if (choc) { crash = true; sons.push({ son: 'explosion', image: i, db: -12, pan: p, origine: cote + ' crash (' + (boom ? 'boom' : 'mode 3') + ')' }); bilan['crash ' + cote] = i; } }
 }
