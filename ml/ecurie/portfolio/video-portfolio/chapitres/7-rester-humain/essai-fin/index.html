@@ -77,6 +77,8 @@ try{
       for(const passe of [[7,0.07],[2.2,0.42]]){g.lineWidth=passe[0];
         for(const c of C){g.strokeStyle='rgba('+c.coul+','+(passe[1]*lp)+')';g.beginPath();let on=false;
           for(let i=0;i<c.n;i++){const p=K.proj(c.p[i*3],c.p[i*3+1],c.p[i*3+2]);
+            /* un saut de plus de 25 m en 0,1 s (retour sur la route après une chute) : le tracé est coupé, pas de trait inventé */
+            if(i>0&&Math.hypot(c.p[i*3]-c.p[i*3-3],c.p[i*3+1]-c.p[i*3-2],c.p[i*3+2]-c.p[i*3-1])>25)on=false;
             if(!p||p[0]<-4000||p[0]>W+4000||p[1]<-4000||p[1]>H+4000){on=false;continue;}
             if(on)g.lineTo(p[0],p[1]);else{g.moveTo(p[0],p[1]);on=true;}}
           g.stroke();}}
@@ -87,6 +89,11 @@ try{
         g.fillStyle=gr;g.fillRect(p[0]-rr,p[1]-rr,rr*2,rr*2);}
       g.restore();
     }
+    /* un voile sombre et doux sous le logo et la signature : le faisceau des traînées passe derrière sans gêner la lecture */
+    const voile=lisse(lin(fc,LOGO.t0,ACCORD))*(fc>=NOIR?1-lin(fc,2966,2994):1);
+    if(voile>0){g.save();g.translate(LOGO.cx,LOGO.cy+40);g.scale(1,0.3);
+      const gv=g.createRadialGradient(0,0,0,0,0,780);gv.addColorStop(0,'rgba(4,2,20,'+(0.62*voile)+')');gv.addColorStop(0.6,'rgba(4,2,20,'+(0.4*voile)+')');gv.addColorStop(1,'rgba(4,2,20,0)');
+      g.fillStyle=gv;g.fillRect(-780,-780,1560,1560);g.restore();}
     /* la lumière monte des têtes vers les blocs du logo */
     if(fc>=LOGO.t0-56&&fc<LOGO.tFin+4){
       g.save();g.globalCompositeOperation='lighter';
