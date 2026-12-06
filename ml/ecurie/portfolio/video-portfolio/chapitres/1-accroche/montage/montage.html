@@ -18,7 +18,7 @@
 'use strict';
 const Q=new URLSearchParams(location.search),R={plans:[]};window.__resultat=R;
 const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
-const W=1920,H=1080;
+const W=1920,H=1080;let TOILE=null;
 (async()=>{try{
   const M=await (await fetch(Q.get('montage')||'/depot/ml/ecurie/portfolio/video-portfolio/chapitres/1-accroche/montage.json',{cache:'no-store'})).json();
   const DE=+(Q.get('de')||0),A=+(Q.get('a')||M.total),NOM=Q.get('nom')||'ch1.mp4',ETAL=Q.get('etalonne')==='1'||M.filmsEtalonnes===true;
@@ -34,6 +34,13 @@ const W=1920,H=1080;
     if(i===Math.max(DE,p.de))R.plans.push({plan:p.id,de:i,film:L?src.film:null,images:L?L.images:0});
     let film=null;
     if(L){const k=(src.image||0)+(i-p.de);if(k>=L.images)throw new Error(p.id+' : image '+k+' demandée, le film en a '+L.images);film=await L.image(k);}
+    /* ===== LES NIVEAUX D'UN PLAN (6/12, chef : P01 « baisser l'exposition au montage », le secours du décor éteint) =====
+       plan.niveaux = {noir, gain} : v ← gain·max(0, v − noir)/(1 − noir) sur chaque canal, AVANT l'étalonnage commun (qui reste posé une
+       seule fois) ; le décor sombre tombe au noir, la traînée (proche du blanc) reste. Sans « niveaux » : l'image du film telle quelle. */
+    if(film&&p.niveaux){const nv=p.niveaux,s0=nv.noir||0,ga=nv.gain||1;if(!TOILE){TOILE=document.createElement("canvas");TOILE.width=W;TOILE.height=H;}
+      const t=TOILE,tg=t.getContext('2d',{willReadFrequently:true});tg.drawImage(film,0,0,W,H);film.close();
+      const d=tg.getImageData(0,0,W,H),a=d.data,lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=Math.round(255*ga*Math.max(0,v/255-s0)/(1-s0));
+      for(let j=0;j<a.length;j+=4){a[j]=lut[a[j]];a[j+1]=lut[a[j+1]];a[j+2]=lut[a[j+2]];}tg.putImageData(d,0,0);film=t;}
     /* l'habillage : carton si le film manque, puis les textes */
     g.clearRect(0,0,W,H);let rien=true;
     if(!L&&p.fond!=='noir'){rien=false;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#5a5280';g.font='28px PS2P';g.fillText(p.id+' · '+(p.nom||''),W/2,H/2);
@@ -44,7 +51,7 @@ const W=1920,H=1080;
       g.save();g.globalAlpha=al;g.font=(t.taille||26)+'px PS2P';g.textAlign='right';g.textBaseline='alphabetic';
       const x=W-(t.margeX||96),y=H-(t.margeY||54)-16;g.fillStyle='rgba(7,5,15,.45)';g.fillText(t.texte,x+3,y+3);g.fillStyle='#fff';g.fillText(t.texte,x,y);g.restore();}
     await enc.image({film:film,filmEtalonne:ETAL,habillage:rien?null:hab,coupe:i===p.de});
-    if(film)film.close();
+    if(film&&film.close)film.close();
     if(i%30===0)dire('image '+i+' / '+A+' · plan '+p.id);
   }
   for(const f in lecteurs)if(lecteurs[f])lecteurs[f].fermer();
