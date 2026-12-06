@@ -156,6 +156,8 @@ const srv=http.createServer(async function(req,res){
     if(p==='/__plan-controle'&&req.method==='POST'){let R0=null;try{R0=JSON.parse((await corps(req)).toString('utf8'));}catch(e){}
       VERDICTS._plan=Object.assign(VERDICTS._plan||{},R0||{erreur:'illisible'});fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
       if(R0&&R0.traversees&&R0.traversees.echec)dire('TRAVERSEE : des caisses se traversent ; plan signale en echec (controle.json, _plan.traversees)');
+      if(R0&&R0.coupesPile)dire('COUPE PILE SUR UNE IMAGE : '+R0.coupesPile.coupes.map(x=>x.coupe+' s = image '+x.image+', recue par le plan '+x.recoit+(x.juste?'':' (le plan d\'avant : SECOUSSE)')).join(', ')+' (controle.json, _plan.coupesPile)');
+      if(R0&&R0.chocRalenti&&R0.chocRalenti.avertissement)dire('CHOC EN AVANCE AU RALENTI : '+R0.chocRalenti.voitures.filter(x=>x.avertissement).map(x=>x.rejeu+' image '+x.imageFilm+' (x'+x.ralenti+', '+x.imagesFilmParPas+' images par pas, caisse dessinee a '+x.distanceDessinee_m+' m du choc)').join(', ')+' (controle.json, _plan.chocRalenti)');
       if(R0&&R0.cadre&&R0.cadre.echec)dire('CADRE : plan signale en echec ('+(R0.cadre.motifs||[]).join(', ')+') (controle.json, _plan.cadre)');
       res.writeHead(200,{'Content-Type':MIME['.json']});return res.end('{}');}
     /* LE FILM : ffmpeg, au fil de l'eau. La page envoie les images FINIES (1920 x 1080, RGBA, de haut en bas, deja melangees et etalonnees) ;

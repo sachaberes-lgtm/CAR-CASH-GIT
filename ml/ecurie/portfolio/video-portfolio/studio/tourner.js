@@ -20,7 +20,7 @@ if(!A[0]||!fs.existsSync(A[0])){console.error('usage : tourner.js <plan.json> [-
 const PLAN_F=path.resolve(A[0]),PLAN=JSON.parse(fs.readFileSync(PLAN_F,'utf8')),NOM=String(PLAN.nom||path.basename(PLAN_F,'.json')).replace(/[^\w-]/g,'');
 /* --kmh-seul --film <dossier d'un film deja tourne> (6/12, chef) : la passe 1 seule, comme au tournage, puis la colonne km/h du sons.json du
    film est reecrite (le chiffre que le compteur ECRIT, a l'image de jeu que montre chaque image du film) ; l'ancien sons.json est garde en
-   sons-avant-kmh.json. Le controle et le reste se font dans <film>-kmh (la sortie), pour ne rien ecraser dans le dossier du film. */
+   sons-avant-kmh.json. (6/12, ch5) Elle ecrit aussi la 7e colonne, boom (ce que l'image montre de l'explosion). Le controle et le reste se font dans <film>-kmh (la sortie), pour ne rien ecraser dans le dossier du film. */
 const KMH9=a('kmh-seul'),FILM9=opt('film',null)?path.resolve(opt('film')):null;
 if(KMH9&&(!FILM9||!fs.existsSync(path.join(FILM9,'sons.json')))){console.error('--kmh-seul : --film <dossier du film, avec son sons.json> obligatoire');process.exit(1);}
 const LABO=path.resolve(opt('labo',path.join(VL,'studio','labo'))),SORTIE=path.resolve(opt('sortie',KMH9?FILM9+'-kmh':path.join(VL,'studio','films',NOM)));
@@ -106,7 +106,7 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
     serveur=spawn(process.execPath,[path.join(__dirname,'serveur.js'),'--plan',PLAN_F,'--sortie',SORTIE],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:['ignore','pipe','ignore'],detached:process.platform!=='win32'});
     const port=await new Promise((ok,ko)=>{let s='';const t=setTimeout(()=>ko(new Error('le serveur ne repond pas')),20000);serveur.stdout.on('data',d=>{s+=d;const m=/PORT (\d+)/.exec(s);if(m){clearTimeout(t);ok(+m[1]);}});});
     const NAV=NV.trouver(opt('navigateur',null));if(!NAV)throw new Error('aucun navigateur trouve (--navigateur <chemin>)');
-    const q=['x=1'];if(DIAG){q.push('diag='+encodeURIComponent(DIAG));if(a('diag-rendu'))q.push('diagRendu=1');if(a('diag-temps'))q.push('diagTemps=1');}else if(SONDE)q.push('sonde=1');else if(ETAL9)q.push('essaiEtal=1');else if(KMH9)q.push('kmhSeul=1');else if(CAMS9)q.push('camSeule=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));if(opt('sous-images',null))q.push('sous='+(+opt('sous-images')|0));
+    const q=['x=1'];if(DIAG){q.push('diag='+encodeURIComponent(DIAG));if(a('diag-rendu'))q.push('diagRendu=1');if(a('diag-temps'))q.push('diagTemps=1');}else if(SONDE)q.push('sonde=1');else if(ETAL9)q.push('essaiEtal=1');else if(KMH9)q.push('kmhSeul=1');else if(CAMS9)q.push('camSeule=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));if(a('boite-diag'))q.push('boiteDiag=1');if(opt('sous-images',null))q.push('sous='+(+opt('sous-images')|0));
     N=await NV.lancer(NAV,path.join(os.tmpdir(),'studio-profil-'+process.pid+'-'+Date.now()),'http://127.0.0.1:'+port+'/studio.html?'+q.join('&'),'1920,1200');
     dire('navigateur sans fenetre lance (profil neuf) : studio.html?'+q.join('&'));
     const t0=Date.now();let dernier='',fige=0,n=0;
@@ -134,11 +134,12 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
       const pb=[];if(K.voitures.length!==S0.voitures.length)pb.push(K.voitures.length+' voitures contre '+S0.voitures.length);
       K.voitures.forEach((v,k)=>{const w=S0.voitures[k];if(!w)return;if(w.rejeu!==v.rejeu)pb.push('voiture '+k+' : '+v.rejeu+' contre '+w.rejeu);if(w.images.length!==v.kmh.length)pb.push(v.rejeu+' : '+v.kmh.length+' images contre '+w.images.length);});
       if(pb.length){fin='ECHEC : --kmh-seul, le plan ne correspond pas au film ('+pb.join(' ; ')+') : sons.json inchange';}
-      else{const avant=path.join(FILM9,'sons-avant-kmh.json');if(!fs.existsSync(avant))fs.copyFileSync(fS,avant);let n=0,ch=0,mx=0;
-        K.voitures.forEach((v,k)=>{S0.voitures[k].images.forEach((im,f)=>{n++;const x=v.kmh[f];if(im[3]!==x){ch++;mx=Math.max(mx,Math.abs(x-im[3]));}im[3]=x;});});
+      else{const avant=path.join(FILM9,'sons-avant-kmh.json');if(!fs.existsSync(avant))fs.copyFileSync(fS,avant);let n=0,ch=0,mx=0;const boom9=[];
+        K.voitures.forEach((v,k)=>{S0.voitures[k].images.forEach((im,f)=>{n++;const x=v.kmh[f];if(im[3]!==x){ch++;mx=Math.max(mx,Math.abs(x-im[3]));}im[3]=x;if(v.boom){im[6]=v.boom[f];if(v.boom[f]===2&&(f===0||v.boom[f-1]!==2))boom9.push(v.rejeu+' boule de feu a l\'image '+f+(im[0]===3?'':' (mode '+im[0]+')'));}});});
         S0.kmh={refait:new Date().toISOString(),par:'tourner.js --kmh-seul',regle:'le chiffre que le compteur du jeu ECRIT (elSpeed), a l\'image de jeu que montre chaque image du film (6/12, 62ad55a0a)',ancien:'sons-avant-kmh.json'};
         S0.aide='km/h = le chiffre AFFICHE par le compteur du jeu (elSpeed), refait par tourner.js --kmh-seul le '+new Date().toISOString().slice(0,16)+' || '+(S0.aide||'');
-        fs.writeFileSync(fS,JSON.stringify(S0));fin+=' · km/h reecrits dans '+fS+' : '+ch+' valeurs changees sur '+n+' (ecart max '+mx+')';}}
+        S0.boom={par:'tourner.js --kmh-seul',regle:'7e colonne : 0 rien, 1 coup contre une paroi, 2 boule de feu, ce que l\'image MONTRE (6/12, ch5 : le mode passe a 3 une image de jeu plus tot)'};
+        fs.writeFileSync(fS,JSON.stringify(S0));fin+=' · km/h reecrits dans '+fS+' : '+ch+' valeurs changees sur '+n+' (ecart max '+mx+')'+(boom9.length?' · '+boom9.join(', '):' · aucune boule de feu');}}
     catch(e){fin='ECHEC : --kmh-seul : '+(e&&e.message||e);}}
   if(cad&&cad.echec){fin+=' · CADRE ('+(cad.motifs||[]).join(', ')+') → PLAN EN ECHEC (controle.json, _plan.cadre)';}
   dire(fin+' · charge '+os.loadavg().map(x=>x.toFixed(1)).join(' / '));process.exit(/^FINI/.test(fin)&&!(trav&&trav.echec)&&!(cad&&cad.echec)?0:1);
