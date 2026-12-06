@@ -1,0 +1,105 @@
+{
+ "source": "git log --since=2026-11-28 -- ml/ecurie (titres des commits BOTS-ML, coupés avant la liste des fichiers) ; sans les titres qui nomment une machine",
+ "commits": [
+  {
+   "commit": "238df07dd",
+   "date": "05/12 18:26",
+   "titre": "la video de l'expert a main de robot, et ou en est la pepiniere"
+  },
+  {
+   "commit": "7261cad99",
+   "date": "01/12 13:58",
+   "titre": "l'expert a une main de robot"
+  },
+  {
+   "commit": "49ecc2252",
+   "date": "01/12 12:44",
+   "titre": "le second pari de la trajectoire ne donne rien de net, et le troisieme est ecrit avant de jouer"
+  },
+  {
+   "commit": "09fc74e9f",
+   "date": "01/12 12:10",
+   "titre": "le premier pari de la trajectoire est perdu, et le second est ecrit avant de jouer"
+  },
+  {
+   "commit": "32e3e787e",
+   "date": "01/12 11:27",
+   "titre": "le pari « braquer d'apres la route qui vient », ecrit avant de jouer"
+  },
+  {
+   "commit": "9498361f3",
+   "date": "01/12 01:34",
+   "titre": "la pepiniere de la mine"
+  },
+  {
+   "commit": "1d369af3c",
+   "date": "01/12 00:03",
+   "titre": "l'expert sait freiner"
+  },
+  {
+   "commit": "815fad6dc",
+   "date": "30/11 22:54",
+   "titre": "le pari « freiner avant la mine », ecrit avant de jouer"
+  },
+  {
+   "commit": "f5cefb889",
+   "date": "30/11 18:20",
+   "titre": "l'echelle version 1, honnete : deux niveaux cote a cote et le verdict du juge a la place du « oui » tape"
+  },
+  {
+   "commit": "832e76bf4",
+   "date": "30/11 17:57",
+   "titre": "le controle du soir demande par Sacha"
+  },
+  {
+   "commit": "f2375f3ef",
+   "date": "30/11 16:59",
+   "titre": "la note de la selection recompense le palier, les figures en l'air et les raccourcis, plus la ressemblance ; la passation ramenee a une page"
+  },
+  {
+   "commit": "c43d6e2be",
+   "date": "30/11 14:50",
+   "titre": "une video par barreau a main humaine de l'echelle, et le piege des deux tournages a la fois"
+  },
+  {
+   "commit": "9b518968f",
+   "date": "30/11 14:15",
+   "titre": "l'echelle des bots, version 0"
+  },
+  {
+   "commit": "ea0e0eaea",
+   "date": "30/11 14:13",
+   "titre": "la regle de l'agent « vols annonces » ecartee sur 48 graines neuves, et le chapitre de midi"
+  },
+  {
+   "commit": "62d7b3e61",
+   "date": "30/11 14:10",
+   "titre": "le controle surprise demande par Sacha"
+  },
+  {
+   "commit": "745e5dafe",
+   "date": "30/11 13:20",
+   "titre": "l'etude « vols annonces » de l'agent (4,96 $) et mes paris avant les 192 courses"
+  },
+  {
+   "commit": "6e47179f3",
+   "date": "30/11 12:43",
+   "titre": "l'agent « vols-annonces » est lance"
+  },
+  {
+   "commit": "1bd9098eb",
+   "date": "30/11 06:36",
+   "titre": "la consigne de l'etude suivante, « ce que les yeux annoncent d'un vol et ce qui arrive »"
+  },
+  {
+   "commit": "736ef82a6",
+   "date": "30/11 06:35",
+   "titre": "la video « le bot qui s'ennuie » et l'outil qui choisit la course"
+  },
+  {
+   "commit": "d297e7825",
+   "date": "30/11 06:23",
+   "titre": "le bot qui sort expres pour faire des figures : un tiers de figure de plus par minute, un palier de moins"
+  }
+ ]
+}
