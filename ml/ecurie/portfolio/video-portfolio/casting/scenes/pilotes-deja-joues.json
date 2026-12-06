@@ -1,0 +1,13 @@
+{"dit":"les pilotes a main humaine dont 48 parties existent deja (graines 6000000 + 37 i, jeu cashcar-v1627) : neuf variantes du cerveau c0025 et le champion du Ryzen f2eca54e",
+ "pilotes":[
+ {"nom":"main-lente","parties":"ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/main-lente","pilote":"ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js"},
+ {"nom":"temoin","parties":"ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/temoin","pilote":"ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js"},
+ {"nom":"fautes","parties":"ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/fautes","pilote":"ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/fautes.js"},
+ {"nom":"nitro-decor","parties":"ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/nitro-decor","pilote":"ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/nitro-decor.js"},
+ {"nom":"insiste","parties":"ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/insiste","pilote":"ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/insiste.js"},
+ {"nom":"sans-suivi","parties":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-suivi","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js"},
+ {"nom":"fleche-tenue","parties":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-coups","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js"},
+ {"nom":"nitro-tenue","parties":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/nitro-tenue","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/nitro-tenue.js"},
+ {"nom":"machine-reaction","parties":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/machine-reaction","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/machine-reaction.js"},
+ {"nom":"champion-ryzen","parties":"ml/ecurie/echelle/parties/champion-ryzen","pilote":"ml/ecurie/echelle/pilotes/champion-ryzen.js"}
+]}
