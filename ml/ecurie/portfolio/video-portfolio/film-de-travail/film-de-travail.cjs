@@ -54,7 +54,9 @@ function argsEncodage(entrees, filtre, n, sortie) {
 const BANDEAU_FILTRE = (src, maquette) => maquette
   ? src + '[v];[1:v]format=rgba,colorchannelmixer=aa=0.55,scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[b];[v][b]overlay=0:0:eof_action=repeat,setsar=0,format=yuv420p[o]'
   : src + ',setsar=0,format=yuv420p[o]';
-const ENTREE_BANDEAU = ['-loop', '1', '-framerate', String(IPS), '-i', BANNIERE];
+/* une seule image (pas de « -loop 1 ») : l'overlay la tient jusqu'au bout (eof_action=repeat). Avec -loop 1, un morceau qui commence loin dans
+   sa source (trim=start_frame=614) faisait relire le PNG en boucle pendant le saut : « Invalid PNG signature » sans fin (v2, 6/12) */
+const ENTREE_BANDEAU = ['-i', BANNIERE];
 function silence(f, n) { fs.writeFileSync(f, wav([new Float32Array(n * PAR_IMAGE), new Float32Array(n * PAR_IMAGE)], SR)); }
 function sonde(f) { const t = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=width,height,nb_read_packets', '-of', 'csv=p=0', f]).toString().trim().split(','); return { l: +t[0], h: +t[1], images: +t[2] }; }
 const nomMorceau = (m, k) => path.join(TRAVAIL, ESSAI ? 'essai' : '', String(k).padStart(2, '0') + '-' + m.ch + '-' + m.de + '-' + m.a + '-' + m.quoi);
