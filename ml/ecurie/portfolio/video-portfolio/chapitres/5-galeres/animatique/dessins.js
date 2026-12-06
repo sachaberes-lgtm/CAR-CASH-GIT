@@ -75,7 +75,8 @@ function bandeau(ctx,f,f0,n){const lf=f-f0,dur=Math.round(2*D.IT);if(lf<0||lf>=d
   for(let k=0;k<3;k++){const casse=k===2&&lf>10;sprite(ctx,casse?['.rr.r..','rrr.rr.','rrr.rrr','.rr.rr.','..r.r..','...r...']:['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:casse?C.gris:C.rouge},W/2+400+k*64,H/2-28,6);}}
 function bas(ctx,s,f,f0,o){o=o||{};if(f<f0)return;ctx.save();ctx.globalAlpha=cl((f-f0)/6,0,1);const g=ctx.createLinearGradient(0,H-300,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=g;ctx.fillRect(0,H-300,W,300);ctx.restore();
   tape(ctx,s,M,H-M-40-(o.monte||0),f,f0,{taille:o.taille||40,couleur:o.couleur||C.blanc,halo:o.halo});}
-function vitesse(ctx,v){texte(ctx,String(Math.round(v)),W-M,M+72,{taille:64,align:'right',couleur:v>500?C.rouge:C.cyan,halo:v>500?C.rouge:C.cyan});
+/* le compteur de l'animatique était un chiffre inventé (M/S) : il ne paraît plus qu'avec les annotations ; le vrai est dans l'essai (compteur du jeu) */
+function vitesse(ctx,v){if(!ANNOT)return;texte(ctx,String(Math.round(v)),W-M,M+72,{taille:64,align:'right',couleur:v>500?C.rouge:C.cyan,halo:v>500?C.rouge:C.cyan});
   texte(ctx,'M/S',W-M,M+112,{taille:16,align:'right',couleur:C.grisC});}
 /* la touche FREIN pixel ; a de 0 (grise, en pointillé) à 1 (allumée) */
 function toucheBas(ctx,x,y,t,a){ctx.save();const haut=a>0?3:8;ctx.globalAlpha=.92;
@@ -114,17 +115,15 @@ function plan(ctx,f,p){PLAN_ID=p.id;const lf=f-D.img(p.de),dur=D.img(p.a)-D.img(
     if(f>=D.img(19)){const cli=(f-D.img(19))%16<8&&f-D.img(19)<48;texte(ctx,'FIGURES : 0',M,H-M-40,{taille:48,couleur:cli?C.blanc:C.rouge,halo:C.rouge});}
     aTourner(ctx,'caméra haute : la meute tombe, les voitures disparaissent à 6 s d\'air');break;}
   case 'P5':jeu(ctx,'a4-grotte',lf,{zoom:1.08,zoomV:.001});bandeau(ctx,f,D.img(21),2);
-    if(b>=23){vitesse(ctx,438.9+q*(536-438.9));texte(ctx,'PALIER 30',M,M+24,{taille:16,couleur:C.or});}
-    aTourner(ctx,'pilote d\'élite SANS frein, course naturelle (casting), vers la mine');break;
-  case 'P6':{const ral=lf<D.IT;jeu(ctx,'b05',ral?lf*.25:D.IT*.25+(lf-D.IT),{zoom:1.15,zoomV:.002,fige:ral});
-    if(lf<D.IT*1.1)vitesse(ctx,536);explosion(ctx,W*.55,H*.55,(lf-D.IT)/70,700,8);
-    bas(ctx,'IL NE FREINAIT JAMAIS',f,D.img(31),{taille:40});aTourner(ctx,'ralenti interpolé du studio au bord de la mine, puis la roche');break;}
-  case 'P7':jeu(ctx,'a4-grotte',dur-lf,{zoom:1.2,miroir:1});ctx.save();ctx.fillStyle='rgba(90,80,140,.12)';ctx.fillRect(0,0,W,H);ctx.restore();
-    toucheBas(ctx,W-M-112,H-M-220,112,0);sprite(ctx,['o...o...','oo..oo..','ooo.ooo.','oooooooo','ooo.ooo.','oo..oo..','o...o...'].map(l=>l.split('').reverse().join('')),{o:(f>>3)%2?C.blanc:C.grisC},M,M,6);
-    aTourner(ctx,'retour arrière, même approche, caméra de côté');break;
-  case 'P8':{jeu(ctx,'a4-grotte',lf,{zoom:1.1,zoomV:.0006,panX:.2});const a=sortie((f-D.img(37))/5);toucheBas(ctx,W-M-112,H-M-220,112,a);
+    if(b>=23){vitesse(ctx,438.9+q*(536-438.9));texte(ctx,'ÉPREUVE · PALIER 30',M,M+24,{taille:16,couleur:C.or});}
+    aTourner(ctx,'pilote d\'élite SANS frein, épreuve de la mine (casting), vers la roche');break;
+  case 'P6':{jeu(ctx,'b05',D.IT*.25+lf,{zoom:1.15,zoomV:.002});explosion(ctx,W*.55,H*.55,lf/70,700,8);
+    bas(ctx,'IL NE FREINAIT JAMAIS',f,D.img(29),{taille:40});aTourner(ctx,'la roche sur le temps 29, la vraie explosion du jeu');break;}
+  case 'P7':jeu(ctx,'a4-grotte',lf,{zoom:1.1,zoomV:.0006,panX:.2});toucheBas(ctx,W-M-112,H-M-220,112,0);
+    aTourner(ctx,'coupe : frein-60, même épreuve, même graine');break;
+  case 'P8':{jeu(ctx,'a4-grotte',lf,{zoom:1.1,zoomV:.0006,panX:.2});const a=sortie((f-D.img(32))/5);toucheBas(ctx,W-M-112,H-M-220,112,a);
     if(lf<30){ctx.save();ctx.globalAlpha=1-lf/30;ctx.strokeStyle=C.or;ctx.lineWidth=6;ctx.beginPath();ctx.arc(W-M-56,H-M-156,60+lf*8,0,6.283);ctx.stroke();ctx.restore();}
-    vitesse(ctx,536-sortie(q*1.6)*(536-400));aTourner(ctx,'même graine AVEC frein : la touche s\'allume, 400 m/s, il passe la mine');break;}
+    vitesse(ctx,536-sortie(q*1.6)*(536-400));bas(ctx,'IL PASSE.',f,D.img(39),{taille:40});aTourner(ctx,'même graine AVEC frein : la touche s\'allume, il passe la mine');break;}
   case 'P9':{jeu(ctx,'b05',lf,{zoom:1.05,panY:-.25});ctx.save();const g=ctx.createLinearGradient(0,H-330,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');ctx.fillStyle=g;ctx.fillRect(0,H-330,W,330);ctx.restore();
     rangee(ctx,'SANS FREIN',MINES.sans,H-M-170,f,D.img(47),C.cyan);rangee(ctx,'AVEC FREIN',MINES.avec,H-M-90,f,D.img(49),C.or);
     aTourner(ctx,'il file, la caméra monte au-dessus de la grotte');break;}
