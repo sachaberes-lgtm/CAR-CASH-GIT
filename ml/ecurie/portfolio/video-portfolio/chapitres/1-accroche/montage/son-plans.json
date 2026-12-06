@@ -1,0 +1,7 @@
+{
+ "note": "Par plan (hors T1 → L, qui reprend le son de l'essai accordé) : le son de conduite de la voiture suivie, rendu par son/conduite.html (le code du jeu) sur la tranche montrée du film ($VIDEO_LABO/ch1/conduites-m.sh), son niveau (dB) et ses fondus (images). Les sons ponctuels (décollages, atterrissages, figures) viennent du sons.json du studio (outils/partition-chapitre.js). Niveaux : poursuite proche 0 dB, drone haut −8 dB (on entend la meute de loin).",
+ "plans": {
+  "M1": { "conduite": "conduite-m1-meneur.wav", "db": -8, "fonduEntree": 4, "fonduSortie": 3, "pourquoi": "drone qui plonge sur la meute : le meneur de loin" },
+  "M2b": { "conduite": "conduite-m2b-meneur.wav", "db": 0, "fonduEntree": 3, "fonduSortie": 3, "pourquoi": "travelling de profil au ras du meneur" }
+ }
+}
