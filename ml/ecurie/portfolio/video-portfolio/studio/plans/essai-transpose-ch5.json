@@ -1,0 +1,77 @@
+{
+ "nom": "essai-transpose-ch5",
+ "note": "Essai du fantome transpose (ch5, P12) : le temoin (m2, graine 6000740, regime max) en rejeu exact, et la course de Sacha (releves de position du 23/11, 19 h 44) posee sur la route 0 par la fonction de route du jeu. Fenetre de course 6,57-15,07 s, temps reel.",
+ "ips": 60,
+ "duree": 8.5,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 8,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "m2-g6000740",
+   "nom": "temoin"
+  }
+ ],
+ "hote": "m2-g6000740",
+ "transposes": [
+  {
+   "fichier": "studio/donnees/ch5-fantome.json",
+   "cle": "sacha",
+   "nom": "sacha",
+   "couleur": "#22e6ff",
+   "opacite": 0.4
+  }
+ ],
+ "temps": [
+  {
+   "a": 0,
+   "course": 6.57
+  },
+  {
+   "a": 8.5,
+   "course": 15.07
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 8.5,
+   "camera": "drone",
+   "cible": "m2-g6000740",
+   "hauteur": [
+    25,
+    70
+   ],
+   "recul": [
+    -5,
+    30
+   ],
+   "cote": [
+    35,
+    90
+   ],
+   "vise": 20,
+   "fov": 62
+  }
+ ],
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "priorite": 2
+}

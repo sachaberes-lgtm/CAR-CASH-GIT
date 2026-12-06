@@ -22,6 +22,7 @@ canvas#sortie{display:none}
 <div id="scene"></div>
 <canvas id="sortie"></canvas>
 <script src="/studio/cameras.js"></script>
+<script src="/studio/etalonnage-commun.js"></script>
 <script>
 'use strict';
 /* ----- les modules de ml/ (CommonJS), comme dans la salle de projection ----- */
@@ -71,18 +72,39 @@ async function chargerJeu(nom,o){
   const g={sandbox:w,ev:e=>w.__EV(e),clk:env.clk,tick:env.tick,minuteries:env.minuteries,raf:env.raf,fire:env.fire,seed:env.seed};
   const J=M.creer({silence:true,charge:()=>g,noms:N9.noms,simulateur:SIM9});
   M.Y.installer(J);J.ev(M.P.JR_CODE);
-  const G={nom:nom,R:R,J:J,w:w,cadre:cadre,imageCoupee:0,serie:[],fr:0,k:0,fini:false,RC:null,dessin:true,ecartsHasard:{images:0,premieres:[]}};
+  const G={nom:nom,R:R,J:J,w:w,cadre:cadre,imageCoupee:0,ecr:null,serie:[],fr:0,k:0,fini:false,RC:null,dessin:true,ecartsHasard:{images:0,premieres:[]}};
   try{w.__NATIF.ecoute.call(J.ev('renderer.domElement'),'webglcontextlost',function(){G.imageCoupee++;});}catch(e){}
   /* le dessin se coupe pendant qu'on avance sans filmer (la course n'en depend pas : le simulateur n'a pas de dessin du tout) */
   try{const rd=J.ev('renderer'),vrai=rd.render;rd.render=function(){if(!G.dessin)return;return vrai.apply(this,arguments);};}catch(e){}
   const SAUV=M.P.sauvegardeDe(R.garage?M.P.normaliserGarage({figures:R.garage}):null);
   J.lancer(R.graine,Object.assign(R.carte?{carte:R.carte,meteo:R.meteo}:{},SAUV?{sauvegarde:SAUV}:{}));
+  /* LES ECRITURES d'une epreuve a palier impose (casting, mine-enregistre.js ; ch5 la mine, ch6 la grotte) : la carte tenue juste apres le depart,
+     puis le palier pose apres certaines images (pas()). La reference sans ecran les refait aussi (rejouer-ecritures.js). */
+  const ECR=R.ecritures||null,parImage=new Map();
+  if(ECR){for(const e of (ECR.apresImage||[])){if(!parImage.has(e[0]))parImage.set(e[0],[]);parImage.get(e[0]).push(e);}
+    if(ECR.carteTenue)J.ev('(function(){const c=(LVL&&LVL.cur)||{};return dbgBancCarte('+JSON.stringify(ECR.carteTenue)+',c.meteo||null);})()');}
   J.ev('__JR.debut()');
   J.ev(M.P.HASARD_CODE);G.HAS=w.__HAS;G.HAS.mode='pose';G.poseEtat=J.ev('Math.random.__etat');G.trad=HAS0.noms.map(n=>G.HAS.noms.indexOf(n));G.HAS0=HAS0;
   G.JR=w.__JR;G.T=M.D?(function(s){const A=[];let d=0;for(const m of String(s).matchAll(/(\d+)([GDHBNCgdhbnc])/g)){d+=+m[1];A.push([d,m[2].toUpperCase(),m[2]===m[2].toUpperCase()?1:0]);}return A;})(R.touches):[];
-  G.NMAX=Math.round((R.tmax||180)*60);
+  G.NMAX=Math.round((R.tmax||180)*60);G.ecr=ECR?parImage:null;
   return G;
 }
+/* LES TEXTURES DU JEU : elles arrivent du reseau apres le chargement (profil neuf, machine chargee : plusieurs secondes) ; tant qu'il en manque,
+   tout ce qui est texture se dessine noir (debug-4 et essai-meute-v1 : 34 images vides au debut, 6/12). On attend qu'elles soient toutes la. */
+function texturesEnAttente(J){return J.ev(`(function(){const vues=new Set();let n=0,att=0;const ex=[];
+  const tex=t=>{if(!t||!t.isTexture||vues.has(t))return;vues.add(t);n++;const im=t.image;
+    let ok=!!im;if(im&&Array.isArray(im))ok=im.length>0&&im.every(x=>x&&(x.complete!==false)&&((x.width||x.naturalWidth||0)>0||x.data));
+    else if(im&&typeof HTMLImageElement!=='undefined'&&im instanceof HTMLImageElement)ok=im.complete&&im.naturalWidth>0;
+    else if(im&&!(im.data||im.width>0))ok=false;
+    if(t.isRenderTargetTexture||t.isDataTexture||t.isCanvasTexture||t.isVideoTexture)ok=true;
+    if(!ok){att++;if(ex.length<6)ex.push(t.name||(t.image&&t.image.src?String(t.image.src).split('/').pop():'?'));}};
+  const mat=m=>{if(!m)return;for(const k in m){const v=m[k];if(v&&v.isTexture)tex(v);}if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)tex(v);else if(Array.isArray(v))v.forEach(x=>x&&x.isTexture&&tex(x));}};
+  scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(mat);});
+  if(scene.background&&scene.background.isTexture)tex(scene.background);if(scene.environment)tex(scene.environment);
+  return {n:n,att:att,ex:ex};})()`);}
+async function attendsTextures(J,maxMs){const t0=performance.now();let r=texturesEnAttente(J),dernier=0;
+  while(r.att>0&&performance.now()-t0<maxMs){if(performance.now()-dernier>3000){dit('textures',r.att+' textures du jeu en attente sur '+r.n+' ('+r.ex.join(', ')+')');dernier=performance.now();}await attends(250);r=texturesEnAttente(J);}
+  journal('textures du jeu : '+(r.n-r.att)+' / '+r.n+' chargees en '+Math.round(performance.now()-t0)+' ms'+(r.att?' — ATTENTION '+r.att+' manquent encore : '+r.ex.join(', '):''));return r;}
 const INV=(function(){const x=0x6D2B79F5|0;let v=x;for(let i=0;i<6;i++)v=Math.imul(v,2-Math.imul(x,v));return v;})(),tirages=(a,b)=>Math.imul((b-a)|0,INV)>>>0;
 /* UNE IMAGE DU JEU : le meme pas que la salle de projection (regarder, remettre les touches, avancer d'un soixantieme, controler le hasard).
    Rend true tant que la course continue. G.fr = le nombre d'images deja jouees ; l'image qui vient de se jouer porte l'indice G.fr-1. */
@@ -106,6 +128,7 @@ function pas(G){
       else J.touche(TOUCHE[t[1]],!!t[2]);}
     G.k++;}
   J.image();G.JR.image();
+  if(G.ecr){for(const e of G.ecr.get(fr)||[]){if(e[1]==='pieces')J.ev('coinsGot='+(e[2]|0));else J.ev('window.dbgTremble({tier:'+(e[1]|0)+'})');}}
   if(fr+1<HAS0.images.length){const vu=G.poseEtat(),du=HAS0.images[fr+1];
     if(vu!==du){G.ecartsHasard.images++;if(G.ecartsHasard.premieres.length<12)G.ecartsHasard.premieres.push({image:fr,seconde:+(fr/60).toFixed(2),sansEcran:tirages(HAS0.images[fr],du),avecImage:tirages(HAS0.images[fr],vu)});}}
   G.fr++;
@@ -158,7 +181,8 @@ async function passe1(v,F0,F1,i,n){
   const bouge=[];for(let j=1;j<nN;j++){let b=false;const k0=j*NV;for(let f=1;f<nF&&!b;f++){const k=f*nN*NV+k0;for(let c=0;c<NV;c++){const a=P[k+c],z=P[k0+c];if(!(a===z||(a!==a&&z!==z))){b=true;break;}}}if(b)bouge.push(j);}
   const fin=G.finA!=null?G.finA:G.fr;
   const rec={rejeu:v.rejeu,F0:F0,F1:F1,nN:nN,sig:sig,P:P,bouge:bouge,routes:routes,etat:etat,fin:fin,serie:G.serie,verdict:B,rebati:rebati,
-    car:(function(){try{return J.ev('JSON.stringify({level:level,name:CARS[level]&&CARS[level].name,accent:CARS[level]&&CARS[level].accent,color:CARS[level]&&CARS[level].color})');}catch(e){return '{}';}})()};
+    car:(function(){try{return J.ev('JSON.stringify({level:level,name:CARS[level]&&CARS[level].name,accent:CARS[level]&&CARS[level].accent,color:CARS[level]&&CARS[level].color,l:CARS[level]&&CARS[level].l,w:CARS[level]&&CARS[level].w,h:CARS[level]&&CARS[level].h})');}catch(e){return '{}';}})(),
+    regime:G.R.jeu.regime==='allege'?'allege':'max',ecritures:G.R.ecritures?((G.R.ecritures.apresImage||[]).length+' ecritures'+(G.R.ecritures.carteTenue?', carte tenue '+G.R.ecritures.carteTenue:'')):null};
   G.cadre.remove();
   return rec;
 }
@@ -180,6 +204,33 @@ function slerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=[-
 function routeA(rec,f){let r='0';for(const x of rec.routes){if(x[0]<=f)r=x[1];else break;}return r;}
 
 /* ===== LES OUTILS DES CAMERAS : le contexte d'une image (cameras.js) ===== */
+function traversees(plan,RECS,CAM,RH9){
+  const N=(plan.traversees&&plan.traversees.max!=null)?plan.traversees.max:3,IPS=plan.ips||60,n=CAM.cam.length;
+  /* « dans le cadre » (session chef) : une image ne compte que si l'une des deux caisses est a l'ecran (camera du film a cette image) */
+  const sortie=plan.sortie||{},AS=(sortie.largeur||1920)/(sortie.hauteur||1080);
+  const aLEcran=(i,q)=>{const c=CAM.cam[i];if(!c)return true;const p=c.slice(0,3),f=norm(sub(c.slice(3,6),p));let rr=norm(cross(f,c.slice(6,9))),uu=cross(rr,f);
+    const ro=(c[10]||0)*Math.PI/180;if(ro){const r2=rr.map((x,j)=>x*Math.cos(ro)+uu[j]*Math.sin(ro)),u2=uu.map((x,j)=>x*Math.cos(ro)-rr[j]*Math.sin(ro));rr=r2;uu=u2;}
+    const d=sub(q,p),z=dot(d,f);if(z<=0.3)return false;const t=Math.tan(c[9]*Math.PI/360),x=dot(d,rr)/(z*t*AS),y=dot(d,uu)/(z*t);return Math.abs(x)<1.05&&Math.abs(y)<1.05;};
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.sqrt(dot(a,a)),norm=a=>{const l=len(a)||1;return [a[0]/l,a[1]/l,a[2]/l];},
+    cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const dim=RECS.map(r=>{let c={};try{c=JSON.parse(r.car||'{}');}catch(e){}return [c.l||4.0,c.w||1.9,c.h||0.75];});
+  const montre=RECS.map((r,k)=>plan.voitures[k].visible!==false&&!(plan.voitures[k].teinte&&plan.voitures[k].teinte.mode==='fantome'));
+  const P=RECS.map(r=>{const o=[];for(let f=0;f<n;f++){const tc=CAM.course(f/IPS),p=poseA(r,tc),R=CAMERAS.repere({p:p.p,q:p.q});
+      o.push({p:p.p,h:R.haut,ok:p.vis&&tc*60<r.fin&&routeA(r,p.i)===routeA(RH9,p.i)});}return o;});
+  const im={};
+  for(let i=0;i<n;i++)for(let a=0;a<RECS.length;a++)for(let z=a+1;z<RECS.length;z++){if(!montre[a]||!montre[z])continue;const p=P[a][i],q=P[z][i];
+    if(!p.ok||!q.ok)continue;const D=sub(q.p,p.p);if(len(D)>8)continue;
+    let f=sub(P[a][Math.min(n-1,i+1)].p,P[a][Math.max(0,i-1)].p);if(len(f)<1e-3){const tc=CAM.course(i/IPS);f=sub(poseA(RECS[a],tc+0.1).p,poseA(RECS[a],tc-0.1).p);}
+    if(len(f)<1e-3)f=CAMERAS.repere({p:p.p,q:poseA(RECS[a],CAM.course(i/IPS)).q}).avant;
+    f=norm(f);const u=norm(p.h),s=norm(cross(f,u));
+    const LO=(dim[a][0]+dim[z][0])/2,LA=(dim[a][1]+dim[z][1])/2,HA=(dim[a][2]+dim[z][2])/2;
+    if(Math.abs(dot(D,f))<LO&&Math.abs(dot(D,s))<LA&&Math.abs(dot(D,u))<HA&&(aLEcran(i,p.p)||aLEcran(i,q.p))){const c=RECS[a].rejeu+' / '+RECS[z].rejeu;(im[c]=im[c]||[]).push(i);}}
+  const paires=[];
+  for(const c in im){const L=im[c];let suite=1,max=1,fin=0;for(let j=1;j<L.length;j++){suite=L[j]===L[j-1]+1?suite+1:1;if(suite>max){max=suite;fin=j;}}
+    const d=L[fin-max+1],e=L[fin];paires.push({paire:c,images:L.length,max:max,de:d,a:e,de_s:+(d/IPS).toFixed(2),a_s:+(e/IPS).toFixed(2),course_s:[+CAM.course(d/IPS).toFixed(2),+CAM.course(e/IPS).toFixed(2)],echec:max>N});}
+  return {regle:'boites (longueur, largeur, hauteur de la fiche CARS ; axe = sens de marche) de deux voitures montrees qui se coupent, l\'une au moins dans le cadre ; echec au-dela de '+N+' images d\'affilee (images du film)',
+    max:N,echec:paires.some(p=>p.echec),paires:paires};
+}
 function outilsCamera(RECS,plan,routeHote){
   const parNom={};for(const r of RECS)parNom[r.rejeu]=r;
   const visibles=tc=>RECS.filter(r=>{const p=poseA(r,tc);return p.vis&&tc*60<r.fin&&routeA(r,p.i)===routeHote(p.i);});
@@ -193,19 +244,31 @@ function outilsCamera(RECS,plan,routeHote){
       return {p:W>1e-9?s.map(x=>x/W):med,q:[0,0,0,1]};}
     const r=parNom[c];if(!r)throw new Error('cible inconnue : '+c);return poseA(r,tc);};
   const C=CAMERAS;
+  /* LA VOITURE DE TETE (cible « tete », verdict meute v1, correction 4) : choisie UNE fois par plan, au milieu du plan, parmi les voitures
+     montrees : la plus avancee dans le sens de marche du groupe. La camera la suit tout le plan (aucun saut si une autre la double). */
+  const tete=pl=>{if(pl.__tete)return pl.__tete;const tm=COURSE((pl.de+pl.a)/2),V=visibles(tm).filter(r=>{const k=RECS.indexOf(r);return plan.voitures[k].visible!==false;});
+    /* seulement les voitures pres du groupe (a moins de 2 x groupeRayon de la mediane) : une voiture qui tombe loin sous la route n'est pas « en tete » */
+    const L0=V.length?V:RECS,med=[0,1,2].map(i=>{const a=L0.map(r=>poseA(r,tm).p[i]).sort((x,y)=>x-y);return a[a.length>>1];});
+    const L1=L0.filter(r=>{const p=poseA(r,tm).p;return Math.hypot(p[0]-med[0],p[1]-med[1],p[2]-med[2])<=2*GR;}),L=L1.length?L1:L0;let d=[0,0,0];for(const r of L){const a=poseA(r,tm-0.2).p,b=poseA(r,tm+0.2).p;d=[d[0]+b[0]-a[0],d[1]+b[1]-a[1],d[2]+b[2]-a[2]];}
+    let best=L[0],bv=-1e18;for(const r of L){const p=poseA(r,tm).p,v=p[0]*d[0]+p[1]*d[1]+p[2]*d[2];if(v>bv){bv=v;best=r;}}
+    pl.__tete=best.rejeu;journal('plan '+pl.de+'-'+pl.a+' s : la voiture de tete est '+best.rejeu);return pl.__tete;};
   return {contexte(tc,u,pl){
-    const cible=pl.cible||plan.voitures[0].rejeu;
+    const cible=pl.cible==='tete'?tete(pl):(pl.cible||plan.voitures[0].rejeu),nm=c=>c==='tete'?tete(pl):(c||cible);
     const rep=c=>{const P=pos(c,tc),R=C.repere({p:P.p,q:P.q});return R;};
     const avantDoux=(c,plat)=>{const d=0.2,a=pos(c,tc-d).p,b=pos(c,tc+d).p,v=C.V.sub(b,a);if(plat)v[1]*=0.35;
       if(C.V.len(v)<0.5){const R=C.repere(pos(c===('groupe')?RECS[0].rejeu:c,tc));return R.avant;}return C.V.norm(v);};
-    return {u:u,tc:tc,pose:c=>pos(c||cible,tc),rep:c=>{const R=rep(c||cible);R.avant=avantDoux(c||cible,true);return R;},avantDoux:(c,plat)=>avantDoux(c||cible,plat),
-      repA:(c,uu)=>{const tc2=COURSE((pl.de+(pl.a-pl.de)*uu));const P=pos(c||cible,tc2),R=C.repere({p:P.p,q:P.q});const d=0.2,a=pos(c||cible,tc2-d).p,b=pos(c||cible,tc2+d).p,v=C.V.sub(b,a);v[1]=0;if(C.V.len(v)>0.5)R.avant=C.V.norm(v);return R;}};
+    return {u:u,tc:tc,pose:c=>pos(nm(c),tc),rep:c=>{const R=rep(nm(c));R.avant=avantDoux(nm(c),true);return R;},avantDoux:(c,plat)=>avantDoux(nm(c),plat),
+      repA:(c,uu)=>{const tc2=COURSE((pl.de+(pl.a-pl.de)*uu));const P=pos(nm(c),tc2),R=C.repere({p:P.p,q:P.q});const d=0.2,a=pos(nm(c),tc2-d).p,b=pos(nm(c),tc2+d).p,v=C.V.sub(b,a);v[1]=0;if(C.V.len(v)>0.5)R.avant=C.V.norm(v);return R;}};
   }};
 }
 let COURSE=null;
 
 /* ===== L'ACCUMULATION : sous-images 4K -> 1080p, en lumiere lineaire, puis etalonnage et grain de tramage ===== */
-function accumulateur(W,H,etal){
+/* (6/12, 5 h, charte-son : « l'etalonnage se fait UNE fois, chez le studio, la ou l'image est encore en flottant ») : par defaut, l'etalonnage
+   COMMUN (reglages/etalonnage.js + reglages.json) : la lueur des neons en lumiere lineaire (seuil sur la luminance, au quart de la taille, flou
+   gaussien H+V deux fois), puis etalonner() sur les valeurs d'affichage sRGB, pas de vignette, un tramage FIXE d'un demi-pas (le meme a chaque
+   image : un bruit qui change ferait exploser le debit). L'ancien etalonnage du studio seulement si le plan dit "etalonnageStudio". */
+function accumulateur(W,H,etal,RG){
   const cv=$('sortie');cv.width=W;cv.height=H;
   const gl=cv.getContext('webgl2',{antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});
   if(!gl)throw new Error('WebGL2 indisponible pour l\'accumulation');
@@ -220,7 +283,7 @@ function accumulateur(W,H,etal){
   const acc=tex(gl.getExtension('EXT_float_blend')?gl.RGBA32F:gl.RGBA16F),out=tex(gl.RGBA8);
   const pA=prog(`#version 300 es
 precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform vec2 px;uniform float w;
-vec3 lin(vec3 c){return pow(max(c,0.),vec3(2.2));}
+vec3 lin(vec3 c){c=max(c,0.);return mix(c/12.92,pow((c+0.055)/1.055,vec3(2.4)),step(vec3(0.04045),c));}
 void main(){vec2 uv=vec2(v.x,1.-v.y);vec3 c=lin(texture(s,uv+vec2(-px.x,-px.y)).rgb)+lin(texture(s,uv+vec2(px.x,-px.y)).rgb)+lin(texture(s,uv+vec2(-px.x,px.y)).rgb)+lin(texture(s,uv+vec2(px.x,px.y)).rgb);
 o=vec4(c*.25*w,w);}`);
   /* l'etalonnage : exposition, contraste autour d'un gris moyen, noirs, saturation, vignette ; puis le grain de tramage (anti-bandes) */
@@ -229,13 +292,32 @@ precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform float ex,
 float h(vec2 p){p=fract(p*vec2(443.897,441.423)+graine);p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
 void main(){vec3 c=texture(s,vec2(v.x,1.-v.y)).rgb*ex;
 c=max(c-noir,0.)/(1.-noir);
-vec3 g=pow(c,vec3(1./2.2));
+vec3 g=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));
 g=clamp((g-.5)*co+.5,0.,1.);
 float l=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(l),g,sat);
 vec2 q=v-.5;g*=mix(1.,smoothstep(.95,.25,length(q*vec2(1.,.82))),vig);
 g+= (h(gl_FragCoord.xy)-.5)*grain/255.;
 o=vec4(clamp(g,0.,1.),1.);}`);
   const E9=Object.assign({exposition:1,contraste:1.06,noir:0.004,saturation:1.06,vignette:0.22,grain:1.2},etal||{});
+  /* L'ETALONNAGE COMMUN */
+  let C=null;
+  if(RG){const EC=ETALONNAGE.fabrique(RG.etalonnage),LU=RG.lueur,w4=W/4,h4=H/4;
+    const tq=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA16F,w4,h4);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return {t,fb};};
+    const H0='#version 300 es\nprecision highp float;precision highp int;in vec2 v;out vec4 o;\n';
+    C={c1:tq(),c2:tq(),LU:LU,
+      clair:prog(H0+`uniform sampler2D s;uniform float seuil;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*4;vec3 a=vec3(0.);for(int j=0;j<4;j++)for(int i=0;i<4;i++)a+=texelFetch(s,q+ivec2(i,j),0).rgb;
+a/=16.;float y=dot(a,vec3(.2126,.7152,.0722));o=vec4(a*(max(0.,y-seuil)/max(y,1e-4)),1.);}`),
+      flou:prog(H0+`uniform sampler2D t;uniform ivec2 dir;uniform float sigma;uniform ivec2 taille;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec3 a=vec3(0.);float w=0.;int r=int(ceil(sigma*3.));
+for(int k=-r;k<=r;k++){float g=exp(-float(k*k)/(2.*sigma*sigma));ivec2 c=clamp(q+dir*k,ivec2(0),taille-1);a+=texelFetch(t,c,0).rgb*g;w+=g;}o=vec4(a/w,1.);}`),
+      fin:prog(H0+`uniform sampler2D s;uniform sampler2D lu;uniform float force;
+vec3 versAff(vec3 c){c=max(c,0.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));}
+`+EC.GLSL+`
+float trame(ivec2 p,int k){uint h=uint(p.x)*1664525u^uint(p.y)*1013904223u^uint(k)*2654435761u;h^=h>>16;h*=0x7feb352du;h^=h>>15;h*=0x846ca68bu;h^=h>>16;return float(h&0xffffu)/65535.;}
+void main(){vec2 uv=vec2(v.x,1.-v.y);vec3 l=texture(s,uv).rgb+force*texture(lu,uv).rgb;vec3 c=etalonner(versAff(l));ivec2 p=ivec2(gl_FragCoord.xy);
+c+=vec3(trame(p,1)+trame(p,8)-1.,trame(p,2)+trame(p,9)-1.,trame(p,3)+trame(p,10)-1.)*0.5/255.;o=vec4(clamp(c,0.,1.),1.);}`)};}
+  const passeC=(p,dest,w,h,tex,U)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dest);gl.viewport(0,0,w,h);gl.useProgram(p);tex.forEach(([nom,t],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(gl.getUniformLocation(p,nom),i);});
+    for(const k in U){const L=gl.getUniformLocation(p,k),x=U[k];if(Array.isArray(x))gl.uniform2i(L,x[0],x[1]);else gl.uniform1f(L,x);}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.activeTexture(gl.TEXTURE0);};
   let n=0;
   return {
     vider(){gl.bindFramebuffer(gl.FRAMEBUFFER,acc.fb);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);n=0;},
@@ -244,7 +326,13 @@ o=vec4(clamp(g,0.,1.),1.);}`);
       gl.uniform2f(gl.getUniformLocation(pA,'px'),0.5/canevas.width,0.5/canevas.height);gl.uniform1f(gl.getUniformLocation(pA,'w'),poids);
       gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.BLEND);n++;},
     /* l'image finie : lue en RGBA, de haut en bas */
-    lire(img){gl.bindFramebuffer(gl.FRAMEBUFFER,out.fb);gl.viewport(0,0,W,H);gl.useProgram(pF);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,acc.t);
+    lire(img){
+      if(C){const w4=W/4,h4=H/4,LU=C.LU;
+        if(LU.force>0){passeC(C.clair,C.c1.fb,w4,h4,[['s',acc.t]],{seuil:LU.seuil});
+          for(let k=0;k<2;k++){passeC(C.flou,C.c2.fb,w4,h4,[['t',C.c1.t]],{dir:[1,0],sigma:LU.rayon,taille:[w4,h4]});passeC(C.flou,C.c1.fb,w4,h4,[['t',C.c2.t]],{dir:[0,1],sigma:LU.rayon,taille:[w4,h4]});}}
+        passeC(C.fin,out.fb,W,H,[['s',acc.t],['lu',C.c1.t]],{force:LU.force});
+        const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;}
+      gl.bindFramebuffer(gl.FRAMEBUFFER,out.fb);gl.viewport(0,0,W,H);gl.useProgram(pF);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,acc.t);
       const U=k=>gl.getUniformLocation(pF,k);gl.uniform1i(U('s'),0);gl.uniform1f(U('ex'),E9.exposition);gl.uniform1f(U('co'),E9.contraste);gl.uniform1f(U('noir'),E9.noir);
       gl.uniform1f(U('sat'),E9.saturation);gl.uniform1f(U('vig'),E9.vignette);gl.uniform1f(U('grain'),E9.grain);gl.uniform1f(U('graine'),(img%97)*0.123);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;}
@@ -273,36 +361,155 @@ function fabriqueFantomes(G,RECS,plan){
     const larg=Math.min(2.4,Math.max(1,(bx.max.x-bx.min.x)||1.8)),haut=Math.min(1.6,Math.max(.4,(bx.max.y-bx.min.y)||1)),arr=isFinite(bx.min.z)?bx.min.z:-2.2;
     const feux=[[-larg*.36,bx.min.y+haut*.42,arr+.05],[larg*.36,bx.min.y+haut*.42,arr+.05]];
     const coul=couleurDe(T,te.trainee||te.couleur||PALETTE[ix%PALETTE.length]);
-    const tr=(plan.trainee&&plan.trainee.on===false)||te.trainee===false?null:traineeNeuve(T,scene,coul,plan.trainee||{});
+    const tr=(plan.trainee&&plan.trainee.on===false)||te.trainee===false?null:traineeNeuve(T,scene,coul,plan.trainee||{},larg);
     return {rec:rec,v:v,te:te,g:g,L:L,compatible:compatible,mats:mats,feux:feux,coul:coul,tr:tr,teinteFaite:null};
   });
   return F;
 }
-/* UNE TRAINEE : deux rubans face a la camera, derriere les feux, qui s'effacent avec l'age (additifs : le bloom du jeu les fait briller) */
-function traineeNeuve(T,scene,coul,o){
+/* UNE TRAINEE : deux rubans face a la camera, derriere les feux, qui s'effacent avec l'age (additifs : le bloom du jeu les fait briller).
+   Verdict meute v1, correction 2 (« le jeu reste au premier plan, les traînees sont un accent ») : vie bornee a 0,45 s (0,4 par defaut) et a
+   12 m ; chaque ruban fait au plus 1/4 de la largeur de la caisse (les deux ensemble : la moitie) ; la pointe s'effile a zero ; l'opacite
+   baisse avec l'age ; eclat 1,3 et un coeur blanc discret (le bloom elargissait les bandes). trainee.libre = true leve les bornes. */
+function traineeNeuve(T,scene,coul,o,larg){
+  const libre=!!o.libre,lc=larg||1.9;
   const M=48,geo=new T.BufferGeometry(),pos=new Float32Array(2*2*(M+1)*3),al=new Float32Array(2*2*(M+1)),idx=[];
   for(let r=0;r<2;r++)for(let k=0;k<M;k++){const a=r*(M+1)*2+k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
   geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('aA',new T.BufferAttribute(al,1));geo.setIndex(idx);
   const mat=new T.ShaderMaterial({uniforms:{c:{value:new T.Vector3(coul.r,coul.g,coul.b)},k:{value:o.eclat!=null?o.eclat:2.2}},
     vertexShader:'attribute float aA;varying float vA;void main(){vA=aA;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform vec3 c;uniform float k;varying float vA;void main(){float a=clamp(vA,0.,1.);gl_FragColor=vec4(c*k*a+vec3(1.)*pow(a,6.)*.8*min(k,1.),1.);}',
+    fragmentShader:'uniform vec3 c;uniform float k;varying float vA;void main(){float a=clamp(vA,0.,1.);gl_FragColor=vec4(c*k*a+vec3(1.)*pow(a,6.)*.35*min(k,1.),1.);}',
     blending:T.AdditiveBlending,depthWrite:false,transparent:true,side:T.DoubleSide});
   const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=5;scene.add(m);
-  return {m:m,geo:geo,pos:pos,al:al,M:M,eclat:o.eclat!=null?o.eclat:2.2,duree:o.duree!=null?o.duree:0.55,largeur:o.largeur!=null?o.largeur:0.22};
+  const du=o.duree!=null?o.duree:0.4,lo=o.longueur!=null?o.longueur:12,la=o.largeur!=null?o.largeur:0.09;
+  return {m:m,geo:geo,pos:pos,al:al,M:M,eclat:o.eclat!=null?o.eclat:1.3,longueur:libre?lo:Math.min(lo,12),duree:libre?du:Math.min(du,0.45),largeur:libre?la:Math.min(la,lc/8)};
 }
 function rot(q,v){const [x,y,z,w]=q,[vx,vy,vz]=v,ix=w*vx+y*vz-z*vy,iy=w*vy+z*vx-x*vz,iz=w*vz+x*vy-y*vx,iw=-x*vx-y*vy-z*vz;
   return [ix*w+iw*-x+iy*-z-iz*-y,iy*w+iw*-y+iz*-x-ix*-z,iz*w+iw*-z+ix*-y-iy*-x];}
 function poseTrainee(Fa,tc,cam,montre,routeHote){
   const tr=Fa.tr;if(!tr)return;if(!montre){tr.m.visible=false;return;}tr.m.visible=true;tr.m.material.uniforms.k.value=tr.eclat*(Fa.eclatF!=null?Fa.eclatF:1);
-  const {M,pos,al}=tr,dt=tr.duree/M;
+  /* la longueur de la traînee est bornee en metres (tr.longueur, 12 m) : en vol, a 100 m/s, 0,55 s faisaient 55 m de rayon laser (essai-meute-v1) */
+  const pa=poseA(Fa.rec,tc).p,pb=poseA(Fa.rec,tc-0.05).p,v9=Math.hypot(pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2])/0.05;
+  const {M,pos,al}=tr,dt=Math.min(tr.duree,v9>1?tr.longueur/v9:tr.duree)/M;
   for(let r=0;r<2;r++){const pts=[];for(let k=0;k<=M;k++){const t=tc-k*dt;const p=poseA(Fa.rec,t);
       const ok=p.vis&&t*60<Fa.rec.fin&&routeA(Fa.rec,p.i)===routeHote(p.i);pts.push({p:ok?(()=>{const o=rot(p.q,Fa.feux[r]);return [p.p[0]+o[0],p.p[1]+o[1],p.p[2]+o[2]];})():null});}
     for(let k=0;k<=M;k++){const a=pts[k].p||pts[Math.max(0,k-1)].p||[0,-1e5,0],b=(pts[Math.min(M,k+1)].p)||a,c=pts[Math.max(0,k-1)].p||a;
       const d=[b[0]-c[0],b[1]-c[1],b[2]-c[2]],e=[cam[0]-a[0],cam[1]-a[1],cam[2]-a[2]];let s=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];
-      const l=Math.hypot(s[0],s[1],s[2])||1,u=1-k/M,wd=tr.largeur*(0.35+0.65*u);s=s.map(x=>x/l*wd);
+      const l=Math.hypot(s[0],s[1],s[2])||1,u=1-k/M,wd=tr.largeur*Math.pow(u,0.7);s=s.map(x=>x/l*wd);
       const o=(r*(M+1)+k)*2;pos.set([a[0]+s[0],a[1]+s[1],a[2]+s[2]],o*3);pos.set([a[0]-s[0],a[1]-s[1],a[2]-s[2]],(o+1)*3);
-      const al9=pts[k].p?Math.pow(u,1.6):0;al[o]=al9;al[o+1]=al9;}}
+      const al9=pts[k].p?Math.pow(u,2.2):0;al[o]=al9;al[o+1]=al9;}}
   tr.geo.attributes.position.needsUpdate=true;tr.geo.attributes.aA.needsUpdate=true;
+}
+/* ===== LA POSE LONGUE (6/12, ch4 « E » et ch7 : des centaines de traînees de la route 0 vues du ciel, horaire fourni) =====
+   plan.poseLongue = {trajectoires: [{fichier: "casting/…/x-g6000740.json.gz" (relatif a $VIDEO_LABO), couleur, apparait (s du FILM), trace (s :
+   le temps pour dessiner tout son trace, 1,2), rejeu (facultatif : le meme course parmi les voitures du plan, pour mesurer l'ecart)}],
+   largeur (m, 0,8), eclat (0,7), tete (eclat de la pointe qui avance, 1,5), ecranPoints (points par traînee dont la position a l'ecran va dans
+   images.json, 0), regimeLibre (false)}.
+   Les points sont ceux des courses SANS ECRAN du casting (x, y, z au metre, tous les 0,1 s) sur la route 0, la meme route que celle de l'hote
+   (verifie : meme graine, meme version du jeu, meme empreinte de la route 0 pour toutes ; meme regime, sauf regimeLibre). Les rubans sont poses
+   a plat (vus du ciel), se dessinent du depart a la fin en « trace » secondes a partir de « apparait », et restent (ils s'accumulent). */
+async function poseLongueNeuve(T,scene,PL,G,RECS){
+  const L=PL.trajectoires||[],H=G.R,regH=H.jeu.regime==='allege'?'allege':'max',lots=[];
+  for(let i=0;i<L.length;i+=16){const b=await Promise.all(L.slice(i,i+16).map(t=>fetch('/__trajectoire?f='+encodeURIComponent(t.fichier)).then(r=>r.json())));lots.push(...b);
+    dit('tournage','pose longue : '+lots.length+' / '+L.length+' trajectoires lues');}
+  const err=[],route0=lots[0]&&lots[0].route0;
+  lots.forEach((d,k)=>{if(d.erreur){err.push(d.erreur);return;}
+    if(String(d.graine)!==String(H.graine))err.push(d.fichier+' : graine '+d.graine+' (hote '+H.graine+')');
+    if(d.jeu_sha&&H.jeu.sha&&d.jeu_sha!==H.jeu.sha)err.push(d.fichier+' : autre version du jeu ('+d.jeu+')');
+    if(d.route0!==route0)err.push(d.fichier+' : route 0 differente');
+    if(d.regime!==regH&&!PL.regimeLibre)err.push(d.fichier+' : regime '+d.regime+' (hote '+regH+')');});
+  if(err.length)throw new Error('pose longue refusee : '+err.slice(0,5).join(' ; ')+(err.length>5?' … ('+err.length+' erreurs)':''));
+  /* l'ecart avec les voitures du plan (meme course) : les points du casting contre les poses du navigateur */
+  const ecarts=[];
+  L.forEach((t,k)=>{if(!t.rejeu)return;const rec=RECS.find(r=>r.rejeu===t.rejeu);if(!rec)return;const P=lots[k].pts;let m=0,n=0;
+    for(let j=0;j<P.length;j+=4){const tt=P[j],f=tt*60;if(f<rec.F0||f>Math.min(rec.F1,rec.fin-1))continue;const p=poseA(rec,tt);if(!p.vis)continue;
+      m=Math.max(m,Math.hypot(p.p[0]-P[j+1],p.p[1]-P[j+2],p.p[2]-P[j+3]));n++;}
+    ecarts.push({rejeu:t.rejeu,points:n,ecartMax_m:+m.toFixed(2)});});
+  /* les rubans */
+  const W0=PL.largeur!=null?PL.largeur:0.8,pos=[],aS=[],aE=[],aI=[],idx=[],infos=[];
+  const cr=(p0,p1,p2,p3,u)=>{const u2=u*u,u3=u2*u;return 0.5*(2*p1+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u2+(-p0+3*p1-3*p2+p3)*u3);};
+  L.forEach((t,k)=>{const P=lots[k].pts,segs=[];let cur=[];
+    for(let j=0;j<P.length;j+=4){const q=[P[j+1],P[j+2],P[j+3]],o=cur[cur.length-1];
+      if(o&&(Math.hypot(q[0]-o[1],q[1]-o[2],q[2]-o[3])>45||P[j]-o[0]>0.5)){if(cur.length>1)segs.push(cur);cur=[];}cur.push([P[j],q[0],q[1],q[2]]);}
+    if(cur.length>1)segs.push(cur);
+    /* sur-echantillonnage (x 3, Catmull-Rom : les points sont au metre pres) et longueur totale */
+    const fins=segs.map(sg=>{const o=[];for(let j=0;j<sg.length-1;j++){const a=sg[Math.max(0,j-1)],b=sg[j],c=sg[j+1],d=sg[Math.min(sg.length-1,j+2)];
+        for(let u=0;u<3;u++){const v=u/3;o.push([1,2,3].map(c9=>cr(a[c9],b[c9],c[c9],d[c9],v)));}}const z=sg[sg.length-1];o.push([z[1],z[2],z[3]]);return o;});
+    let tot=0;for(const o of fins)for(let j=1;j<o.length;j++)tot+=Math.hypot(o[j][0]-o[j-1][0],o[j][1]-o[j-1][1],o[j][2]-o[j-1][2]);
+    const col=couleurDe(T,t.couleur||'#ff2bd6'),t0=+t.apparait||0,tr=t.trace!=null?+t.trace:(PL.trace!=null?PL.trace:1.2);
+    infos.push({longueur:Math.round(tot),points:P.length/4,coul:col,t0:t0,tr:tr,ech:[]});
+    let acc=0;
+    for(const o of fins){const base=pos.length/3;
+      for(let j=0;j<o.length;j++){if(j)acc+=Math.hypot(o[j][0]-o[j-1][0],o[j][1]-o[j-1][1],o[j][2]-o[j-1][2]);
+        const a=o[Math.max(0,j-1)],b=o[Math.min(o.length-1,j+1)];let d=[b[0]-a[0],0,b[2]-a[2]];const l=Math.hypot(d[0],d[2]);
+        const sd=l>1e-6?[-d[2]/l*W0/2,0,d[0]/l*W0/2]:[W0/2,0,0];const S9=tot>0?acc/tot:0;
+        pos.push(o[j][0]+sd[0],o[j][1]+sd[1],o[j][2]+sd[2],o[j][0]-sd[0],o[j][1]-sd[1],o[j][2]-sd[2]);
+        aS.push(S9,S9);aE.push(1,-1);aI.push(t0,tr,k,0,t0,tr,k,0);
+        if(PL.ecranPoints)infos[k].ech.push([S9,o[j]]);
+        if(j){const v=base+2*j;idx.push(v-2,v-1,v,v-1,v+1,v);}}}
+  });
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('aS',new T.Float32BufferAttribute(aS,1));
+  geo.setAttribute('aE',new T.Float32BufferAttribute(aE,1));geo.setAttribute('aI',new T.Float32BufferAttribute(aI,4));geo.setIndex(idx.length>65535?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1));
+  /* la couleur de chaque traînee : une petite texture (une ligne par trajectoire) */
+  const NC=Math.max(1,L.length),tx=new Uint8Array(NC*4);infos.forEach((n,k)=>{tx[k*4]=Math.round(Math.min(1,n.coul.r)*255);tx[k*4+1]=Math.round(Math.min(1,n.coul.g)*255);tx[k*4+2]=Math.round(Math.min(1,n.coul.b)*255);tx[k*4+3]=255;});
+  const tex=new T.DataTexture(tx,NC,1,T.RGBAFormat);tex.needsUpdate=true;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestFilter;
+  const mat=new T.ShaderMaterial({uniforms:{uT:{value:0},uK:{value:PL.eclat!=null?PL.eclat:0.7},uTete:{value:PL.tete!=null?PL.tete:1.5},uC:{value:tex},uN:{value:NC}},
+    vertexShader:'attribute float aS;attribute float aE;attribute vec4 aI;varying float vS;varying float vE;varying vec4 vI;void main(){vS=aS;vE=aE;vI=aI;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform float uT;uniform float uK;uniform float uTete;uniform sampler2D uC;uniform float uN;varying float vS;varying float vE;varying vec4 vI;'
+      +'void main(){float pr=vI.y>0.?(uT-vI.x)/vI.y:(uT>=vI.x?2.:-1.);if(pr<=0.||vS>pr)discard;vec3 c=texture2D(uC,vec2((vI.z+.5)/uN,.5)).rgb;'
+      +'float te=pr<1.?exp(-(pr-vS)*vI.y*8.):0.;float bord=smoothstep(0.,.7,1.-abs(vE));float a=bord*(1.+uTete*te);'
+      +'gl_FragColor=vec4(c*uK*a+vec3(1.)*te*bord*.5*uTete,1.);}',
+    blending:T.AdditiveBlending,depthWrite:false,transparent:true,side:T.DoubleSide});
+  const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=4;scene.add(m);
+  journal('pose longue : '+L.length+' traînees, '+(pos.length/3)+' sommets, route 0 '+route0+', regime '+regH+(ecarts.length?' · ecart avec les voitures du plan : '+ecarts.map(e=>e.rejeu+' '+e.ecartMax_m+' m').join(', '):''));
+  return {m:m,mat:mat,infos:infos,
+    controle:{trajectoires:L.length,graine:H.graine,route0:route0,regime:regH,regimeLibre:!!PL.regimeLibre,sommets:pos.length/3,ecarts:ecarts,
+      source:'courses sans ecran du casting (format cashcar-jeurec-1 : x, y, z au metre, tous les 0,1 s), route 0 seule'},
+    /* la position a l'ecran de points pris sur chaque traînee (ch7 : le logo de lumiere) : [x, y, dessine 0/1] par point */
+    ecran(camera,W,H,vec,a){if(!PL.ecranPoints)return null;const n=PL.ecranPoints;return infos.map(I=>{const o=[];if(!I.ech.length)return o;
+      for(let q=0;q<n;q++){const sv=(q+0.5)/n;let j=0;while(j<I.ech.length-1&&I.ech[j][0]<sv)j++;const p=I.ech[j][1];vec.set(p[0],p[1],p[2]).project(camera);
+        const pr=I.tr>0?(a-I.t0)/I.tr:(a>=I.t0?2:-1);o.push([+((vec.x+1)/2*W).toFixed(1),+((1-vec.y)/2*H).toFixed(1),pr>=sv&&vec.z<1?1:0]);}return o;});}};
+}
+/* ===== LES FANTOMES TRANSPOSES (6/12, ch5 : « la course de Sacha posee sur la route 0 de 6000740 ») =====
+   plan.transposes = [{fichier: "studio/donnees/ch5-fantome.json" (relatif a $VIDEO_LABO), cle: "sacha", nom, couleur ("#22e6ff"), opacite (0,35),
+   s0 (abscisse de depart sur la route de l'hote ; defaut : s0abs des donnees), t0 (temps de COURSE de l'hote ou commence la fenetre ; defaut :
+   t0 des donnees), fondu (0,2 s)}]. Les donnees : cols t, s, lat, h, mode (10 par seconde, s compte depuis le debut de la fenetre).
+   Ce n'est PAS un rejeu : des releves de position (l'enregistreur du jeu) poses par la fonction de la route du jeu : frameAt(s0 + s) + cote x lat
+   + normale x h (au sol c'est la formule meme du jeu ; en vol l'enregistreur garde l'ecart au point de route le plus proche, sans l'ecart le
+   long de la route). Une caisse fantome translucide, hors de la course de l'hote (aucune collision, la course n'en voit rien).
+   LE CONTROLE : la meme formule appliquee a l'etat de l'HOTE (s, lat, hauteur ; en vol : point le plus proche et ecarts) doit retomber sur sa
+   caisse : l'ecart (au sol / en vol) va dans controle.json ; au-dela de 1,5 m au sol le plan est refuse. */
+async function transposesNeufs(T,G,plan){
+  const J=G.J,FA=J.ev('frameAt'),out={p:new T.Vector3(),t:new T.Vector3(),n:new T.Vector3(),b:new T.Vector3()},L=[];
+  for(const tr of plan.transposes){
+    const j=await (await fetch('/__donnee?f='+encodeURIComponent(tr.fichier))).json();if(j.erreur)throw new Error('fantome transpose : '+j.erreur);
+    const D=tr.cle?j[tr.cle]:j;if(!D||!D.P)throw new Error('fantome transpose : pas de P dans '+tr.fichier+(tr.cle?' ['+tr.cle+']':''));
+    const C=D.cols||['t','s','lat','h','mode'],it=C.indexOf('t'),is=C.indexOf('s'),il=C.indexOf('lat'),ih=C.indexOf('h'),im=C.indexOf('mode');
+    const s0=tr.s0!=null?+tr.s0:+D.s0abs,t0=tr.t0!=null?+tr.t0:+D.t0;
+    const pts=D.P.map(e=>{FA(s0+e[is],out);const p=out.p.clone().addScaledVector(out.b,e[il]).addScaledVector(out.n,e[ih]);return {t:t0+e[it],p:p,n:out.n.clone(),m:e[im]};});
+    const g=J.ev('carGroup').clone(true);g.name='studio-transpose-'+(tr.nom||tr.cle||'');g.visible=false;
+    const coul=couleurDe(T,tr.couleur||'#22e6ff'),op=tr.opacite!=null?tr.opacite:0.35,mats=[];
+    g.traverse(o=>{if(o.material){const cl=m=>{const m2=m.clone();m2.transparent=true;m2.opacity=(m.opacity!=null?m.opacity:1)*op;m2.depthWrite=false;
+        if(m2.color)m2.color.lerp(coul,0.6);if(m2.emissive)m2.emissive.lerp(coul,0.5);mats.push(m2);return m2;};o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material);}});
+    J.ev('scene').add(g);
+    L.push({tr:tr,pts:pts,g:g,mats:mats,op:op,fondu:tr.fondu!=null?tr.fondu:0.2,t0:pts[0].t,t1:pts[pts.length-1].t});
+    journal('fantome transpose '+(tr.nom||tr.cle)+' : '+pts.length+' points, course '+pts[0].t.toFixed(2)+'-'+pts[pts.length-1].t.toFixed(2)+' s, s0 '+s0);
+  }
+  const q=new T.Quaternion(),M=new T.Matrix4(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3();
+  /* le controle sur l'hote : la formule contre sa caisse, a chaque image du jeu ou il est appele */
+  const ecart={sol:0,vol:0,nSol:0,nVol:0};
+  return {L:L,ecart:ecart,
+    mesureHote(){const e=J.ev('(function(){var g=(typeof side==="number"&&side<0)?-1:1;if(mode==="fall")return curNear?[lastNearS,curLatOff,curHOff,1,1]:null;if(mode!=="drive")return null;return [s,lat*g,(typeof hopY==="number"?hopY:0)*g,0,g];})()');
+      if(!e)return;FA(e[0],out);const p=out.p.clone().addScaledVector(out.b,e[1]).addScaledVector(out.n,e[2]),c=J.ev('carGroup').position,d=p.distanceTo(c);
+      if(e[3]){ecart.vol=Math.max(ecart.vol,d);ecart.nVol++;}else{ecart.sol=Math.max(ecart.sol,d);ecart.nSol++;}},
+    pose(tc){for(const F of L){const P=F.pts;if(tc<F.t0||tc>F.t1){F.g.visible=false;continue;}
+        let i=0;while(i<P.length-2&&P[i+1].t<tc)i++;const a=P[i],b=P[i+1],u=Math.max(0,Math.min(1,(tc-a.t)/Math.max(1e-6,b.t-a.t)));
+        /* Catmull-Rom sur les positions (10 par seconde), l'avant = la derivee */
+        const p0=P[Math.max(0,i-1)].p,p3=P[Math.min(P.length-1,i+2)].p,cr=(k)=>{const A=p0.getComponent(k),B=a.p.getComponent(k),C2=b.p.getComponent(k),D2=p3.getComponent(k);
+          return [0.5*(2*B+(-A+C2)*u+(2*A-5*B+4*C2-D2)*u*u+(-A+3*B-3*C2+D2)*u*u*u),0.5*((-A+C2)+2*(2*A-5*B+4*C2-D2)*u+3*(-A+3*B-3*C2+D2)*u*u)];};
+        const X=cr(0),Y=cr(1),Z=cr(2);F.g.position.set(X[0],Y[0],Z[0]);z.set(X[1],Y[1],Z[1]);if(z.lengthSq()<1e-6)z.set(0,0,1);z.normalize();
+        y.copy(a.n).lerp(b.n,u);if(a.m||b.m)y.set(0,1,0);y.addScaledVector(z,-y.dot(z));if(y.lengthSq()<1e-6)y.set(0,1,0);y.normalize();x.crossVectors(y,z).normalize();
+        M.makeBasis(x,y,z);F.g.quaternion.setFromRotationMatrix(M);
+        const k=Math.min(1,(tc-F.t0)/Math.max(1e-6,F.fondu),(F.t1-tc)/Math.max(1e-6,F.fondu));for(const m of F.mats)m.opacity=F.op*Math.max(0,k);F.g.visible=k>0;}}};
 }
 /* la pose d'un fantome a tc ; ses teintes (couleur de generation, fantome translucide, gris qui se desagrege) a l'instant a du film */
 function poseFantome(Fa,tc,a,routeHote){
@@ -322,15 +529,69 @@ function poseFantome(Fa,tc,a,routeHote){
   /* L'APPARITION datee (ch3) : invisible avant teinte.apparait (s du film), puis un fondu de teinte.fondu s (0,2 par defaut), traînee comprise */
   let ap=1;if(te.apparait!=null){ap=Math.max(0,Math.min(1,(a-te.apparait)/Math.max(1e-3,te.fondu!=null?te.fondu:0.2)));ap=ap*ap*(3-2*ap);if(ap<=0)montre=false;}
   op*=ap;Fa.eclatF=(te.mode==='fantome'?0.6:1)*ap;
-  const cle=k+'|'+op.toFixed(3)+'|'+gris.toFixed(2)+'|'+desag.toFixed(3);
+  /* LA TEINTE QUI CHANGE (ch4) : teinte.vers = {couleur:'#…', de: s du film, a: s du film} : la couleur glisse de l'une a l'autre */
+  let uv=0;if(te.vers&&te.couleur){uv=Math.max(0,Math.min(1,(a-(te.vers.de||0))/Math.max(1e-3,(te.vers.a!=null?te.vers.a:(te.vers.de||0)+1)-(te.vers.de||0))));uv=uv*uv*(3-2*uv);}
+  const cle=k+'|'+op.toFixed(3)+'|'+gris.toFixed(2)+'|'+desag.toFixed(3)+'|'+uv.toFixed(3);
   if(cle!==Fa.teinteFaite){Fa.teinteFaite=cle;const T=Fa.g.parent&&Fa.g.parent.constructor?null:null;
-    const tint=te.couleur?Fa.coul:null;
+    let tint=te.couleur?Fa.coul:null;
+    if(tint&&uv>0){if(!Fa.coul2)Fa.coul2=Fa.coul.clone().set(te.vers.couleur);tint=Fa.coul.clone().lerp(Fa.coul2,uv);}
     for(const m of Fa.mats){const B=m.userData.base;
       if(m.color&&B.col){m.color.copy(B.col);if(tint&&k)m.color.lerp(tint,k);if(gris){const l=m.color.r*.3+m.color.g*.59+m.color.b*.11;m.color.setRGB(m.color.r+(l*.8-m.color.r)*gris,m.color.g+(l*.8-m.color.g)*gris,m.color.b+(l*.8-m.color.b)*gris);}}
       if(m.emissive&&B.em){m.emissive.copy(B.em);if(tint&&k)m.emissive.lerp(tint,k*.45);if(gris)m.emissive.multiplyScalar(1-gris);}
       const o9=op*(1-desag);m.transparent=B.tr||o9<1;m.opacity=(B.op!=null?B.op:1)*o9;m.depthWrite=o9>=1;m.needsUpdate=m.userData.dejaT!==m.transparent;m.userData.dejaT=m.transparent;}}
   g.visible=montre;
   return montre;
+}
+
+/* ===== LE DECOR ENTRE DEUX IMAGES DU JEU (6/12, la session chef : « au ralenti le decor saccade ») =====
+   Le monde du jeu n'avance que par images entieres (1/60 s). Pour un instant i + t : le monde est avance jusqu'a l'image i + 1, et juste avant ce
+   dernier pas on releve tout ce qui bouge dans le decor (pose des objets, matrices des instances, attributs dynamiques des particules, uniformes
+   des matieres, opacites). Au rendu, chaque valeur qui a change est posee entre les deux (droite ; rotation par slerp), le rendu se fait, puis la
+   valeur de l'image i + 1 est remise A L'IDENTIQUE : la course n'en voit rien (l'hote est recontrole en fin de tournage). Un saut (objet recycle,
+   particule qui renait, horloge qui reboucle) n'est pas interpole : il garde la valeur de l'image i + 1, comme avant. plan.decorEntre=false : l'ancien. */
+function decorEntre(T,scene,exclus){
+  const SAUT=30,petit=(a,b)=>Math.abs(b-a)<=0.5+0.1*Math.max(Math.abs(a),Math.abs(b));
+  const tableau=v=>v&&typeof v==='object'&&(v.isVector2||v.isVector3||v.isVector4||v.isColor||v.isQuaternion);
+  function releve(){const R={o:[],ins:[],att:[],uni:[],mat:[]};const mats=new Set(),atts=new Set();
+    const va=o=>{if(exclus.has(o))return;
+      R.o.push([o,o.position.x,o.position.y,o.position.z,o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w,o.scale.x,o.scale.y,o.scale.z]);
+      if(o.isInstancedMesh&&o.instanceMatrix&&o.instanceMatrix.array.length<4e6)R.ins.push([o,o.instanceMatrix.array.slice()]);
+      const g=o.geometry;if(g&&g.attributes)for(const k in g.attributes){const at=g.attributes[k];if(at&&at.usage===T.DynamicDrawUsage&&at.array&&at.array.length<4e6&&!atts.has(at)){atts.add(at);R.att.push([at,at.array.slice()]);}}
+      if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material]))if(m&&!mats.has(m))mats.add(m);}
+      for(const c of o.children)va(c);};
+    va(scene);
+    for(const m of mats){R.mat.push([m,m.opacity]);if(m.uniforms)for(const k in m.uniforms){const u=m.uniforms[k];if(!u)continue;const v=u.value;
+      if(typeof v==='number')R.uni.push([u,null,v]);else if(tableau(v))R.uni.push([u,v,v.toArray()]);}}
+    return R;}
+  /* pose l'instant t (0..1) entre le releve A (image i) et l'etat present (image i + 1) ; rend la liste de quoi remettre */
+  function pose(A,t){const back=[];if(!A)return back;
+    for(const e of A.o){const o=e[0];const p=o.position,q=o.quaternion,s=o.scale;
+      const meme=p.x===e[1]&&p.y===e[2]&&p.z===e[3]&&q.x===e[4]&&q.y===e[5]&&q.z===e[6]&&q.w===e[7]&&s.x===e[8]&&s.y===e[9]&&s.z===e[10];if(meme)continue;
+      if(Math.hypot(p.x-e[1],p.y-e[2],p.z-e[3])>SAUT)continue;
+      back.push(['o',o,p.x,p.y,p.z,q.x,q.y,q.z,q.w,s.x,s.y,s.z]);
+      const B=[q.x,q.y,q.z,q.w],Q=slerp([e[4],e[5],e[6],e[7]],B,t);
+      p.set(e[1]+(p.x-e[1])*t,e[2]+(p.y-e[2])*t,e[3]+(p.z-e[3])*t);q.set(Q[0],Q[1],Q[2],Q[3]);s.set(e[8]+(s.x-e[8])*t,e[9]+(s.y-e[9])*t,e[10]+(s.z-e[10])*t);}
+    for(const [o,a] of A.ins){const im=o.instanceMatrix,b=im.array;if(b.length!==a.length)continue;let diff=false;for(let k=0;k<b.length;k++)if(b[k]!==a[k]){diff=true;break;}if(!diff)continue;
+      const keep=b.slice();back.push(['a',im,keep]);
+      for(let j=0;j<b.length;j+=16){const dx=keep[j+12]-a[j+12],dy=keep[j+13]-a[j+13],dz=keep[j+14]-a[j+14];if(dx*dx+dy*dy+dz*dz>SAUT*SAUT)continue;for(let k=j;k<j+16;k++)b[k]=a[k]+(keep[k]-a[k])*t;}
+      im.needsUpdate=true;}
+    for(const [at,a] of A.att){const b=at.array;if(b.length!==a.length)continue;let diff=false;for(let k=0;k<b.length;k++)if(b[k]!==a[k]){diff=true;break;}if(!diff)continue;
+      const keep=b.slice();back.push(['a',at,keep]);const n=at.itemSize||1;
+      if(n===3){for(let j=0;j<b.length;j+=3){const dx=keep[j]-a[j],dy=keep[j+1]-a[j+1],dz=keep[j+2]-a[j+2];if(dx*dx+dy*dy+dz*dz>SAUT*SAUT)continue;b[j]=a[j]+dx*t;b[j+1]=a[j+1]+dy*t;b[j+2]=a[j+2]+dz*t;}}
+      else for(let k=0;k<b.length;k++){if(petit(a[k],keep[k]))b[k]=a[k]+(keep[k]-a[k])*t;}
+      at.needsUpdate=true;}
+    for(const [u,v,a] of A.uni){if(v===null){const b=u.value;if(typeof b!=='number'||b===a||!petit(a,b))continue;back.push(['n',u,b]);u.value=a+(b-a)*t;}
+      else{if(u.value!==v)continue;const b=v.toArray();let diff=false,saut=false;for(let k=0;k<b.length;k++){if(b[k]!==a[k])diff=true;if(Math.abs(b[k]-a[k])>SAUT)saut=true;}if(!diff||saut)continue;
+        back.push(['v',v,b]);v.fromArray(b.map((x,k)=>a[k]+(x-a[k])*t));}}
+    for(const [m,a] of A.mat){const b=m.opacity;if(b===a||typeof b!=='number')continue;back.push(['m',m,b]);m.opacity=a+(b-a)*t;}
+    return back;}
+  /* remet l'image i + 1 a l'identique */
+  function rends(back){for(let k=back.length-1;k>=0;k--){const e=back[k];
+      if(e[0]==='o'){e[1].position.set(e[2],e[3],e[4]);e[1].quaternion.set(e[5],e[6],e[7],e[8]);e[1].scale.set(e[9],e[10],e[11]);}
+      else if(e[0]==='a'){e[1].array.set(e[2]);e[1].needsUpdate=true;}
+      else if(e[0]==='n')e[1].value=e[2];else if(e[0]==='v')e[1].fromArray(e[2]);else if(e[0]==='m')e[1].opacity=e[2];}
+    if(back.length)scene.updateMatrixWorld(true);}
+  return {releve,pose,rends};
 }
 
 /* ===== PASSE 2 : LE TOURNAGE ===== */
@@ -340,6 +601,7 @@ async function passe2(plan,RECS,CAM){
   const hote=plan.hote||plan.voitures[0].rejeu,RH9=RECS.find(r=>r.rejeu===hote);if(!RH9)throw new Error('l\'hote '+hote+' n\'est pas dans les voitures du plan');
   dit('tournage','chargement du monde (hote '+hote+') en '+RW+' x '+RH);
   const G=await chargerJeu(hote,{w:RW,h:RH,extra:'&pcpx='+Math.ceil(RW*RH/1e6+1)+'&pcmin=1&fps=0',attente:4000});G.dessin=false;
+  await attendsTextures(G.J,120000);
   const J=G.J,w=G.w,T=w.THREE,rd=J.ev('renderer'),cv=rd.domElement,camera=J.ev('camera');
   const taille=new T.Vector2();rd.getDrawingBufferSize(taille);
   journal('monde : canevas '+cv.width+'x'+cv.height+', tampon '+taille.x+'x'+taille.y+', pixelRatio '+rd.getPixelRatio());
@@ -365,10 +627,12 @@ async function passe2(plan,RECS,CAM){
     if(acesPass&&!${!!plan.effetsVitesse}){acesPass.uniforms.uSpeed.value=0;if(acesPass.uniforms.uSfx)acesPass.uniforms.uSfx.value=0;}
   }}`);
   const STU=w.__STU,composer=()=>J.ev('composer'),POST=J.ev('POST_ON');
-  /* les effets du jeu attaches a la SEULE caisse de l'hote (rubans de nitro, feu, traces, eclairs) : masques pendant notre rendu (toutes les voitures
-     ont les traînees du studio, pareilles pour toutes) — sauf plan.effetsJeu */
+  /* les effets du jeu attaches a la SEULE caisse de l'hote (rubans de nitro, feu de pixels, traînees pop, traces, eclairs) : RENDUS par defaut
+     (verdict meute v1, correction 3 : « c'est le jeu qu'on vend ») ; plan.effetsJeu = false les masque. Ils vivent dans le monde de l'hote :
+     les autres voitures (clones) n'ont que leurs pieces (jets, flammes des pots, ailes) et la traînee du studio. Au ralenti, le decor pose entre
+     deux images les deplace avec le reste (objets, instances, particules). */
   const caches=[];
-  if(!plan.effetsJeu){const vus=new Set();const prends=(x,d)=>{if(!x||d>2||vus.has(x))return;if(typeof x!=='object')return;vus.add(x);
+  if(plan.effetsJeu===false){const vus=new Set();const prends=(x,d)=>{if(!x||d>2||vus.has(x))return;if(typeof x!=='object')return;vus.add(x);
       if(x.isObject3D){if(x.isLight)caches.push({o:x,lum:true});else if(x!==J.ev('scene'))caches.push({o:x});return;}
       if(Array.isArray(x)){for(const y of x)prends(y,d+1);return;}for(const k of Object.keys(x)){try{prends(x[k],d+1);}catch(e){}}};
     for(const n of ['NFEU','SILS','trailL','trailR','rainbow','TRX','TC','TRACE','ventN','carLight','headSpot','PHARE_FX','nitroLight','trailLight']){try{prends(J.ev(n),0);}catch(e){}}
@@ -378,12 +642,29 @@ async function passe2(plan,RECS,CAM){
   const t0c=CAM.course(-(OBT/2)/IPS),fDebut=Math.max(0,Math.floor(t0c*60));
   /* l'hote avance (sans dessin) jusqu'a l'image ou commence le plan */
   const routeLive={};let ptsH=null;
-  const avance=(jusqua)=>{while(G.fr-1<jusqua){pas(G);const f=G.fr-1;const pt=J.ev('pts');if(pt!==ptsH){ptsH=pt;routeLive[f]=empreinteRoute(J);}}};
+  /* le decor entre deux images : releve pris juste avant le pas qui mene a l'image demandee (DEC=null : l'ancien, decor a l'image entiere) */
+  let DEC=null,decA=null,decI=-2,nDecManque=0;
+  const avance=(jusqua)=>{while(G.fr-1<jusqua){if(DEC&&G.fr-1===jusqua-1){decA=DEC.releve();decI=G.fr-1;}pas(G);const f=G.fr-1;const pt=J.ev('pts');if(pt!==ptsH){ptsH=pt;routeLive[f]=empreinteRoute(J);}}};
   const routeHote=(i)=>routeA(RH9,i);   /* la route de l'hote a l'image i (relevee en passe 1 ; verifiee en direct ci-dessous) */
   let tt=performance.now();
-  while(G.fr-1<fDebut-1){avance(Math.min(fDebut-1,G.fr+600));if(performance.now()-tt>200){dit('tournage','le monde avance : '+(G.fr/60).toFixed(1)+' s / '+(fDebut/60).toFixed(1)+' s');await tic();tt=performance.now();}}
+  /* LA CHAUFFE DU RENDU : les ~35 premieres images du jeu DESSINEES apres le chargement sortent vides (fond seul : debug-4 et essai-meute-v1,
+     6/12 ; ni la brume, ni l'exposition, ni les textures, ni le temps reel : il faut des pas du jeu avec dessin). Les 90 dernieres images avant
+     le plan sont donc jouees en dessinant (camera du jeu), sans rien garder. Un plan qui commence avant 1,5 s de course en garde une partie vide. */
+  const CHAUFFE=plan.chauffe!=null?plan.chauffe:90,fChauffe=Math.max(0,fDebut-1-CHAUFFE);
+  while(G.fr-1<fChauffe){avance(Math.min(fChauffe,G.fr+600));if(performance.now()-tt>200){dit('tournage','le monde avance : '+(G.fr/60).toFixed(1)+' s / '+(fDebut/60).toFixed(1)+' s');await tic();tt=performance.now();}}
+  if(fDebut-1-CHAUFFE<0&&CHAUFFE>0)journal('attention : le plan commence a '+(fDebut/60).toFixed(2)+' s de course, la chauffe du rendu n\'a que '+Math.max(0,fDebut-1)+' images (il en faut ~35)');
+  while(G.fr-1<fDebut-1){avance(G.fr);G.dessin=true;try{if(POST&&composer())composer().render();else rd.render(J.ev('scene'),camera);}finally{G.dessin=false;}if(performance.now()-tt>200){dit('tournage','chauffe du rendu : '+(G.fr/60).toFixed(2)+' s / '+(fDebut/60).toFixed(2)+' s');await tic();tt=performance.now();}}
   const FAN=fabriqueFantomes(G,RECS,plan);
-  const ACC=accumulateur(W,H,plan.etalonnage);
+  const PLG=plan.poseLongue&&(plan.poseLongue.trajectoires||[]).length?await poseLongueNeuve(T,J.ev('scene'),plan.poseLongue,G,RECS):null;
+  if(PLG)await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({poseLongue:PLG.controle})});
+  const TRP=plan.transposes&&plan.transposes.length?await transposesNeufs(T,G,plan):null;
+  if(TRP&&routeHote(fDebut)!==routeHote(0))throw new Error('fantome transpose : l\'hote n\'est plus sur la route 0 au debut du plan');
+  if(plan.decorEntre!==false&&Q.get('decor')!=='0'){const ex=new Set([J.ev('carGroup'),camera]);for(const Fa of FAN){ex.add(Fa.g);if(Fa.tr)ex.add(Fa.tr.m);}if(PLG)ex.add(PLG.m);if(TRP)for(const F of TRP.L)ex.add(F.g);DEC=decorEntre(T,J.ev('scene'),ex);
+    journal('decor entre deux images du jeu : oui');}else journal('decor entre deux images du jeu : non (image entiere)');
+  const RG=plan.etalonnageStudio?null:await (await fetch('/__reglages')).json();
+  const ACC=accumulateur(W,H,plan.etalonnageStudio||{},RG);
+  journal(RG?'etalonnage COMMUN (charte-son ; '+RG.source+') : lueur seuil '+RG.lueur.seuil+' force '+RG.lueur.force+', courbe '+JSON.stringify(RG.etalonnage)+(plan.etalonnage?' ; le bloc "etalonnage" du plan est ignore':''):'etalonnage du STUDIO (plan.etalonnageStudio) : le film n\'a PAS l\'etalonnage commun');
+  await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({etalonnage:RG?{commun:true,source:RG.source,lueur:RG.lueur,courbe:RG.etalonnage,tramage:'fixe, un demi-pas',note:'film deja etalonne : enc.image({film, filmEtalonne: true})'}:{commun:false,studio:plan.etalonnageStudio}})});
   const NI=Math.min(CAM.images,Q.get('essai')?+Q.get('essai'):1e9);
   /* le film : ffmpeg (serveur) */
   const nomFilm=String(plan.nom||'plan').replace(/[^\w-]/g,'');
@@ -396,13 +677,16 @@ async function passe2(plan,RECS,CAM){
     const r=await fetch('/__film/images',{method:'POST',body:b});if(!r.ok)throw new Error('ffmpeg refuse les images : '+await r.text());};
   const vec=new T.Vector3();
   for(let f=0;f<NI;f++){
-    ACC.vider();let quel=null,ecranF=null;
+    ACC.vider();let quel=null,ecranF=null,ecranPL=null;
     for(let s=0;s<S;s++){
       const a=(f+OBT*((s+0.5)/S-0.5))/IPS,tc=CAM.course(a),i=Math.max(0,Math.floor(tc*60+1e-9));
-      avance(i);
-      const c=CAMERAS.entre(CAM,Math.max(0,a*IPS));
+      let rendre=null;
+      if(DEC){avance(i+1);if(decI===i)rendre=DEC.pose(decA,Math.max(0,Math.min(1,tc*60-i)));else{nDecManque++;}}else avance(i);
+      const c=CAMERAS.entre(CAM,Math.max(0,a*IPS),CAM.quel[Math.min(CAM.quel.length-1,f)].k);
       /* les voitures */
       for(const Fa of FAN){const m=poseFantome(Fa,tc,a,routeHote);poseTrainee(Fa,tc,c.slice(0,3),m,routeHote);}
+      if(PLG)PLG.mat.uniforms.uT.value=a;
+      if(TRP){TRP.pose(tc);if(s===0)TRP.mesureHote();}
       /* la camera : la sienne gardee, la notre posee, puis rendue a la sienne */
       const sv={p:camera.position.clone(),q:camera.quaternion.clone(),up:camera.up.clone(),fov:camera.fov,near:camera.near,far:camera.far,pm:camera.projectionMatrix.clone(),pmi:camera.projectionMatrixInverse.clone(),zoom:camera.zoom};
       camera.position.set(c[0],c[1],c[2]);camera.up.set(c[6],c[7],c[8]);camera.lookAt(c[3],c[4],c[5]);if(c[10])camera.rotateZ(c[10]*Math.PI/180);
@@ -411,17 +695,19 @@ async function passe2(plan,RECS,CAM){
       const carH=J.ev('carGroup'),vH=carH.visible;carH.visible=false;
       for(const x of caches){if(x.lum){x.i=x.o.intensity;x.o.intensity=0;}else{x.v=x.o.visible;x.o.visible=false;}}
       G.dessin=true;try{if(POST&&composer())composer().render();else rd.render(J.ev('scene'),camera);}finally{G.dessin=false;}
+      if(rendre)DEC.rends(rendre);
       ACC.ajoute(cv,1/S);
       /* LA POSITION A L'ECRAN de chaque voiture (sous-image du milieu) : le point au-dessus du toit (1,6 m sur le haut de la caisse) et le centre,
          en pixels de l'image de sortie ; vis = 1 si la voiture est montree et devant la camera (ch4 : etiquettes ; ch6 : touches ; ch7 : logo) */
       if(s===(S>>1)){camera.updateMatrixWorld(true);ecranF=FAN.map(Fa=>{const g=Fa.g,u=rot([g.quaternion.x,g.quaternion.y,g.quaternion.z,g.quaternion.w],[0,1,0]);
           const pr=(dx,dy,dz)=>{vec.set(g.position.x+dx,g.position.y+dy,g.position.z+dz).project(camera);return [+((vec.x+1)/2*W).toFixed(1),+((1-vec.y)/2*H).toFixed(1),vec.z];};
           const t9=pr(u[0]*1.6,u[1]*1.6,u[2]*1.6),c9=pr(0,0,0),dev=c9[2]<1&&t9[2]<1;
-          return [t9[0],t9[1],c9[0],c9[1],g.visible&&dev&&c9[0]>-200&&c9[0]<W+200&&c9[1]>-200&&c9[1]<H+200?1:0];});}
+          return [t9[0],t9[1],c9[0],c9[1],g.visible&&dev&&c9[0]>-200&&c9[0]<W+200&&c9[1]>-200&&c9[1]<H+200?1:0];});
+        if(PLG&&plan.poseLongue.ecranPoints)ecranPL=PLG.ecran(camera,W,H,vec,a);}
       for(const x of caches){if(x.lum)x.o.intensity=x.i;else x.o.visible=x.v;}
       carH.visible=vH;
       camera.position.copy(sv.p);camera.quaternion.copy(sv.q);camera.up.copy(sv.up);camera.fov=sv.fov;camera.near=sv.near;camera.far=sv.far;camera.zoom=sv.zoom;camera.updateProjectionMatrix();camera.projectionMatrix.copy(sv.pm);camera.projectionMatrixInverse.copy(sv.pmi);camera.updateMatrixWorld(true);
-      if(s===(S>>1))quel={a:+a.toFixed(4),course:+tc.toFixed(4),image:i,plan:CAM.quel[Math.min(CAM.quel.length-1,f)].k,ecran:ecranF};
+      if(s===(S>>1))quel={a:+a.toFixed(4),course:+tc.toFixed(4),image:i,plan:CAM.quel[Math.min(CAM.quel.length-1,f)].k,ecran:ecranF};if(s===(S>>1)&&ecranPL)quel.poseLongue=ecranPL;
     }
     const img=ACC.lire(f);lot.push(img);
     journalImages.push(quel);
@@ -435,9 +721,16 @@ async function passe2(plan,RECS,CAM){
     if(f%10===0){const el=(performance.now()-tDeb)/1000;dit('tournage',(f+1)+'/'+NI+' images · '+(el/(f+1)).toFixed(2)+' s par image · reste ~'+Math.round(el/(f+1)*(NI-f-1))+' s');await tic();}
   }
   await envoie(true);
+  if(DEC)journal('decor entre deux images : '+(nDecManque?nDecManque+' sous-images sans releve (decor a l\'image entiere)':'toutes les sous-images'));
   /* LE CONTROLE DE L'HOTE pendant le tournage : sa course doit etre, decision par decision, celle de la passe 1 (elle-meme controlee) */
   const S1=RH9.serie,S2=G.serie;let diff=-1;for(let i=0;i<S2.length;i++){if(JSON.stringify(S1[i])!==JSON.stringify(S2[i])){diff=i;break;}}
-  const hoteExact=diff<0&&!G.imageCoupee&&!G.ecartsHasard.images;
+  let transOk=true;
+  if(TRP){const e=TRP.ecart;transOk=e.nSol>0&&e.sol<=1.5;
+    journal('fantome transpose, controle sur l\'hote : ecart max au sol '+e.sol.toFixed(2)+' m ('+e.nSol+' images), en vol '+e.vol.toFixed(2)+' m ('+e.nVol+' images)'+(transOk?'':' : REFUSE (plus de 1,5 m au sol, ou aucune image au sol)'));
+    await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({transposes:{regle:'frameAt(s0 + s) + cote x lat + normale x h ; verifie sur l\'hote : la formule appliquee a son etat contre sa caisse',
+      ecartSol_m:+e.sol.toFixed(3),imagesSol:e.nSol,ecartVol_m:+e.vol.toFixed(3),imagesVol:e.nVol,ok:transOk,
+      note:'releves de position (pas un rejeu) ; en vol, l\'enregistreur ne garde pas l\'ecart le long de la route'}})});}
+  const hoteExact=diff<0&&!G.imageCoupee&&!G.ecartsHasard.images&&transOk;
   /* la route de l'hote en direct = celle de la passe 1 */
   let routeOk=true;for(const f in routeLive){if(routeA(RH9,+f)!==routeLive[f])routeOk=false;}
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
@@ -467,11 +760,46 @@ async function sonde(plan){
 (async function(){
   const plan=await (await fetch('/__plan')).json();if(!plan||!plan.voitures||!plan.voitures.length)throw new Error('plan illisible (il faut plan.voitures)');
   if(Q.get('sonde')){const i=await sonde(plan);dit('fini','sonde : '+JSON.stringify(i).slice(0,300));E.fini=true;return;}
+  /* ?diag=a,b : l'etat du rendu du jeu (brume, exposition, passes) image par image de a a b, dans le journal (chercher une panne d'image) */
+  /* L'ESSAI DE L'ETALONNAGE COMMUN (tourner.js --essai-etalonnage) : des pavés de couleurs connues (16 x 16 px en 4K) passent par l'accumulateur
+     (lueur coupee), et sortent comparés a etalonner() en JS (la reference de charte-son). Ecart attendu : <= 0,5/255 de tramage + l'arrondi. */
+  if(Q.get('essaiEtal')){const RG=await (await fetch('/__reglages')).json();const W=1920,H=1080,cv=document.createElement('canvas');cv.width=3840;cv.height=2160;const g2=cv.getContext('2d');
+    const N=240,M=135,col=[];let x9=12345;const rnd=()=>{x9=(x9*1103515245+12345)&0x7fffffff;return x9/0x7fffffff;};
+    for(let j=0;j<M;j++)for(let i=0;i<N;i++){const c=[rnd(),rnd(),rnd()].map(v=>Math.round(v*255));col.push(c);g2.fillStyle='rgb('+c.join(',')+')';g2.fillRect(i*16,j*16,16,16);}
+    const RG0=Object.assign({},RG,{lueur:Object.assign({},RG.lueur,{force:0})});const A=accumulateur(W,H,{},RG0);A.vider();A.ajoute(cv,1);const b=A.lire(0);
+    const EC=ETALONNAGE.fabrique(RG.etalonnage);let mx=0,somme=0,n=0;
+    for(let j=0;j<M;j++)for(let i=0;i<N;i++){const px=i*8+4,py=j*8+4,k=(py*W+px)*4,ref=EC.etalonner(...col[j*N+i].map(v=>v/255));
+      for(let c=0;c<3;c++){const d=Math.abs(b[k+c]-ref[c]*255);mx=Math.max(mx,d);somme+=d;n++;}}
+    const avecLueur=accumulateur(W,H,{},RG);avecLueur.vider();avecLueur.ajoute(cv,1);avecLueur.lire(0);
+    const t=JSON.stringify({ecartMax_sur255:+mx.toFixed(3),ecartMoyen_sur255:+(somme/n).toFixed(3),paves:N*M,source:RG.source});
+    journal('essai de l\'etalonnage commun : '+t);dit('fini','essai etalonnage : '+t);E.fini=true;return;}
+  if(Q.get('diag')){const [d0,d1]=Q.get('diag').split(',').map(Number);const G=await chargerJeu(plan.hote||plan.voitures[0].rejeu,{w:960,h:540,attente:3000});G.dessin=false;const J=G.J;
+    if(!Q.get('sansTextures'))await attendsTextures(J,120000);
+    while(G.fr<d0)pas(G);
+    const lis=()=>J.ev(`(function(){const o={};try{o.fog=scene.fog?[scene.fog.color.getHexString(),+scene.fog.near.toFixed(1),+scene.fog.far.toFixed(1),scene.fog.density]:null;}catch(e){o.fog='?';}
+      try{const u=acesPass.uniforms;const a={};for(const k in u){const v=u[k].value;if(typeof v==='number')a[k]=+v.toFixed(3);}o.aces=a;}catch(e){}
+      try{o.cam=camera.position.toArray().map(x=>Math.round(x));o.car=carGroup.position.toArray().map(x=>Math.round(x));o.carVis=carGroup.visible;}catch(e){}
+      try{let n=0;const L=[];scene.traverse(x=>{if(x.visible&&x.material&&(x.renderOrder>=900||x.material.depthTest===false)){n++;if(L.length<12)L.push((x.name||x.type)+':'+x.renderOrder);}});o.calques=L;}catch(e){}
+      try{let nv=0;const vis=x=>{if(!x.visible)return;if(x.isMesh||x.isPoints||x.isLine)nv++;for(const c of x.children)vis(c);};vis(scene);o.meshesVus=nv;o.enfants=scene.children.map((c,k)=>c.visible?'':(k+':'+(c.name||c.type))).filter(Boolean).slice(0,40).join(',');}catch(e){}
+      try{o.passes=composer.passes.map(p=>{const u={};if(p.uniforms)for(const k in p.uniforms){const v=p.uniforms[k].value;if(typeof v==='number'&&k!=='uJit'&&k!=='uTime'&&k!=='time')u[k]=+v.toFixed(3);}return (p.constructor&&p.constructor.name||'?')+(p.enabled?'':'(off)')+JSON.stringify(u);}).join(' | ');}catch(e){o.passes='?';}
+      try{o.loupe=typeof LOUPE!=='undefined'?JSON.stringify(Object.keys(LOUPE).reduce((r,k)=>{const v=LOUPE[k];if(typeof v==='number'||typeof v==='boolean')r[k]=typeof v==='number'?+v.toFixed(3):v;return r;},{})):'absent';}catch(e){o.loupe='?';}
+      try{o.bg=scene.background&&scene.background.isColor?scene.background.getHexString():String(scene.background);}catch(e){}
+      return JSON.stringify(o);})()`);
+    if(Q.get('diagRendu')){const rd=J.ev('renderer'),cv=rd.domElement,pc=document.createElement('canvas');pc.width=64;pc.height=36;const pg=pc.getContext('2d',{willReadFrequently:true});
+      const lum=()=>{pg.drawImage(cv,0,0,64,36);const d=pg.getImageData(0,0,64,36).data;let s=0;for(let k=0;k<d.length;k+=4)s+=d[k]*.2126+d[k+1]*.7152+d[k+2]*.0722;return Math.round(s/(d.length/4));};
+      const L1=[];for(let k=0;k<50;k++){G.dessin=true;try{J.ev('composer').render();}finally{G.dessin=false;}L1.push(lum());if(k%10===9)await tic();}
+      journal('diag rendus sur place (image '+(G.fr-1)+') : '+L1.join(' '));
+      if(Q.get('diagTemps')){const t0=performance.now(),L3=[];while(performance.now()-t0<60000){G.dessin=true;try{J.ev('composer').render();}finally{G.dessin=false;}L3.push(Math.round((performance.now()-t0)/1000)+'s:'+lum());await attends(500);}
+        journal('diag rendus dans le temps reel (sans avancer) : '+L3.join(' '));}
+      const L2=[];for(let k=0;k<40;k++){pas(G);G.dessin=true;try{J.ev('composer').render();}finally{G.dessin=false;}L2.push(lum());}
+      journal('diag rendus en avancant : '+L2.join(' '));dit('fini','diag fait');E.fini=true;return;}
+    let avant='';for(let f=d0;f<=d1;f++){pas(G);const s=lis().replace(/"cam":\[[^\]]*\],"car":\[[^\]]*\],/,'').replace(/"cam2":\[[^\]]*\],/,'').replace(/"uJit":[0-9.]+,?/g,'').replace(/"uSpeed":[0-9.]+,?/g,'').replace(/"uRn":[0-9.]+,?/g,'');if(s!==avant){journal('diag image '+(G.fr-1)+' : '+s);avant=s;}}
+    dit('fini','diag fait');E.fini=true;return;}
   /* le temps du film -> le temps de la course ; la fenetre des poses (avec la longueur des traînees) */
   const duree=plan.duree;if(!(duree>0))throw new Error('plan.duree manquant');
   COURSE=CAMERAS.courbeTemps(plan.temps,duree,plan.ips||60);
   let tmin=1e9,tmax=-1e9;for(let a=-0.05;a<=duree+0.05;a+=1/240){const c=COURSE(a);tmin=Math.min(tmin,c);tmax=Math.max(tmax,c);}
-  const tr=(plan.trainee&&plan.trainee.duree!=null?plan.trainee.duree:0.55)+0.6;
+  const tr=(plan.trainee&&plan.trainee.duree!=null?plan.trainee.duree:0.4)+0.6;
   const F0=Math.max(0,Math.floor((tmin-tr)*60)),F1=Math.ceil((tmax+0.5)*60);
   /* LA CHAUFFE : un premier chargement du jeu (le profil est neuf, rien n'est en cache : video-mosaique, piege 2), jete */
   dit('chauffe','premier chargement du jeu (cache)…');
@@ -497,7 +825,14 @@ async function sonde(plan){
   {const voit=RECS.map(r=>({rejeu:r.rejeu,poses:[]}));for(let f=0;f<CAM.cam.length;f++){const tc=CAM.course(f/(plan.ips||60));
       RECS.forEach((r,k)=>{const p=poseA(r,tc),R=CAMERAS.repere({p:p.p,q:p.q});voit[k].poses.push([...p.p.map(x=>+x.toFixed(2)),...R.haut.map(x=>+x.toFixed(3)),p.vis&&tc*60<r.fin?1:0,routeA(r,p.i)===routeA(RH9,p.i)?1:0]);});}
     await fetch('/__annexe?nom=camera.json',{method:'POST',body:JSON.stringify({aide:'cam : par image [pos3, visee3, haut3, fov, roulis] ; voitures : par image [pos3, haut3 (de la caisse), vivante, route de l\'hote]',cam:CAM.cam.map(c=>c.map(x=>+x.toFixed(3))),quel:CAM.quel,voitures:voit})});}
-  if(Q.get('camSeule')){dit('fini','camera seule : camera.json ecrit ('+CAM.cam.length+' images)');E.fini=true;return;}
+  /* LE CONTROLE DES CAISSES QUI SE TRAVERSENT (verdict meute v1, correction 1 b ; regle de traversees.js de ch1) : a chaque image du film,
+     deux voitures MONTREES dont les boites (longueur, largeur, hauteur de leur fiche CARS, axe = sens de marche) se coupent. Plus de N images
+     d'affilee (plan.traversees.max, 2 par defaut) = le plan est SIGNALE EN ECHEC (controle.json, journal) ; le film se fait quand meme. */
+  const TRAV=traversees(plan,RECS,CAM,RH9);
+  journal(TRAV.echec?'TRAVERSEE : des caisses se traversent ('+TRAV.paires.filter(p=>p.echec).map(p=>p.paire+' '+p.max+' images d\'affilee de '+p.de_s+' a '+p.a_s+' s').join(' · ')+') : plan signale en ECHEC':'traversees : '+(TRAV.paires.length?TRAV.paires.length+' paire(s) en limite, aucune au-dela de '+TRAV.max+' images':'aucune caisse ne traverse une autre'));
+  await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({traversees:TRAV,regimes:RECS.map(r=>({rejeu:r.rejeu,regime:r.regime,ecritures:r.ecritures})),
+    regle_regime:RECS.some(r=>r.regime==='allege')?'exception ecrite (session chef, verdict meute v1) : une epreuve a palier impose tourne dans le regime que le jeu impose a l\'epreuve (allege), puisque c\'est le vrai jeu ; tout le reste en regime max':'regime max'})});
+  if(Q.get('camSeule')){dit('fini','camera seule : camera.json ecrit ('+CAM.cam.length+' images)'+(TRAV.echec?' · TRAVERSEE':''));E.fini=true;return;}
   const r=await passe2(plan,RECS,CAM);
   if(!r.hoteExact||!r.routeOk){dit('erreur','le film est fait mais le monde de l\'hote n\'a pas suivi exactement sa course (decision '+r.diff+', route '+r.routeOk+') : film refuse (renomme -refuse)');return;}
   journal('temps de rendu : '+r.sParImage.toFixed(2)+' s par image de sortie ('+r.S+' sous-images 4K : '+(r.sParImage/r.S).toFixed(3)+' s par sous-image), '+r.images+' images');
