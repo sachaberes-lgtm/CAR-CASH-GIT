@@ -241,7 +241,9 @@ function outilsCamera(RECS,plan,routeHote){
   /* LA VOITURE DE TETE (cible « tete », verdict meute v1, correction 4) : choisie UNE fois par plan, au milieu du plan, parmi les voitures
      montrees : la plus avancee dans le sens de marche du groupe. La camera la suit tout le plan (aucun saut si une autre la double). */
   const tete=pl=>{if(pl.__tete)return pl.__tete;const tm=COURSE((pl.de+pl.a)/2),V=visibles(tm).filter(r=>{const k=RECS.indexOf(r);return plan.voitures[k].visible!==false;});
-    const L=V.length?V:RECS;let d=[0,0,0];for(const r of L){const a=poseA(r,tm-0.2).p,b=poseA(r,tm+0.2).p;d=[d[0]+b[0]-a[0],d[1]+b[1]-a[1],d[2]+b[2]-a[2]];}
+    /* seulement les voitures pres du groupe (a moins de 2 x groupeRayon de la mediane) : une voiture qui tombe loin sous la route n'est pas « en tete » */
+    const L0=V.length?V:RECS,med=[0,1,2].map(i=>{const a=L0.map(r=>poseA(r,tm).p[i]).sort((x,y)=>x-y);return a[a.length>>1];});
+    const L1=L0.filter(r=>{const p=poseA(r,tm).p;return Math.hypot(p[0]-med[0],p[1]-med[1],p[2]-med[2])<=2*GR;}),L=L1.length?L1:L0;let d=[0,0,0];for(const r of L){const a=poseA(r,tm-0.2).p,b=poseA(r,tm+0.2).p;d=[d[0]+b[0]-a[0],d[1]+b[1]-a[1],d[2]+b[2]-a[2]];}
     let best=L[0],bv=-1e18;for(const r of L){const p=poseA(r,tm).p,v=p[0]*d[0]+p[1]*d[1]+p[2]*d[2];if(v>bv){bv=v;best=r;}}
     pl.__tete=best.rejeu;journal('plan '+pl.de+'-'+pl.a+' s : la voiture de tete est '+best.rejeu);return pl.__tete;};
   return {contexte(tc,u,pl){

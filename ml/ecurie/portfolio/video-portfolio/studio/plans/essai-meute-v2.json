@@ -154,19 +154,19 @@
    "camera": "travelling",
    "cible": "tete",
    "cote": [
-    14,
-    11
+    24,
+    18
    ],
    "hauteur": [
-    1.5,
-    2.5
+    2.5,
+    3.5
    ],
    "avance": [
-    -6,
-    4
+    -8,
+    2
    ],
-   "vise": 1,
-   "fov": 42
+   "vise": -8,
+   "fov": 50
   }
  ],
  "ombres": {

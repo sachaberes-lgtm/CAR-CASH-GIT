@@ -177,6 +177,21 @@ plat dans le monde de l'hôte et dessinées selon un horaire :
   (`poseLongue` : [x, y, dessiné] par point ; ch7 : le logo de lumière).
 - La caméra `montee` accepte une `hauteur` animée (`{"cles": [[0, 3], [0.17, 260], [1, 90]]}` : monter puis redescendre) et un `devant` animé.
 
+## Les fantômes transposés (ch5)
+
+Une course qui n'est PAS un rejeu (relevés de position de l'enregistreur du jeu, 10 par seconde : t, s, lat, h, mode), posée sur la route de
+l'hôte par la fonction de route du jeu : `frameAt(s0 + s)` + côté × lat + normale × h. Une caisse fantôme translucide, hors de la course
+(l'hôte n'en voit rien) :
+
+    "transposes": [{"fichier": "studio/donnees/ch5-fantome.json", "cle": "sacha", "nom": "sacha", "couleur": "#22e6ff", "opacite": 0.4,
+                    "s0": 429.1, "t0": 6.57, "fondu": 0.2}]
+
+`s0` et `t0` (défaut : `s0abs` et `t0` des données) : l'abscisse de départ sur la route de l'hôte et le temps de COURSE de l'hôte où commence la
+fenêtre. **Le contrôle** : la même formule appliquée à l'état de l'hôte (au sol : s, lat, hauteur ; en vol : le point de route le plus proche et
+les écarts, comme l'enregistreur) doit retomber sur sa caisse ; l'écart va dans `controle.json` (`_plan.transposes`), et au-delà de 1,5 m au
+sol le film est refusé. En vol, l'enregistreur ne garde pas l'écart LE LONG de la route : la pose en vol est approchée (l'écart est mesuré).
+L'hôte doit être sur la route 0 au début du plan. À dire à l'écran : c'est une course posée sur une autre route, pas un rejeu.
+
 ## Les épreuves à palier imposé (ch5, ch6)
 
 Un rejeu qui porte des `ecritures` (casting : `{carteTenue, apresImage: [[image, palier], [image, "pieces", n]]}`) est rejoué avec elles : sans
