@@ -1,0 +1,66 @@
+{
+ "rejeu": "expert-g6000481",
+ "mode": "touches",
+ "date": "2026-12-05T17:18:28.769Z",
+ "jeu": {
+  "version": "cashcar-v1627",
+  "sha": "e7e1eed4718f",
+  "commit": "7261cad99",
+  "propre": true,
+  "simulateur": "relief-canyon"
+ },
+ "exact": true,
+ "decisions": [
+  7086,
+  7086
+ ],
+ "premiereDifference": null,
+ "ecartMaxMetres": 0,
+ "fin": {
+  "sansEcran": {
+   "mode": "boom",
+   "s": 0,
+   "argent": 12203671.3
+  },
+  "avecImage": {
+   "mode": "boom",
+   "s": 0,
+   "argent": 12203671.3
+  }
+ },
+ "aide": "serie : [image, mode, s, lat, vitesse, nitro, argent] a chaque decision (10 par seconde)",
+ "imageCoupee": 0,
+ "recale": true,
+ "hasard": {
+  "images": 3,
+  "premieres": [
+   {
+    "image": 36012,
+    "seconde": 600.2,
+    "sansEcran": 60343,
+    "avecImage": 27
+   },
+   {
+    "image": 36013,
+    "seconde": 600.22,
+    "sansEcran": 1380,
+    "avecImage": 0
+   },
+   {
+    "image": 36034,
+    "seconde": 600.57,
+    "sansEcran": 240,
+    "avecImage": 0
+   }
+  ]
+ },
+ "imagesParSeconde": 49,
+ "duree_s": 865.7,
+ "film": {
+  "mode": "exact",
+  "canevas": [
+   1280,
+   720
+  ]
+ }
+}
