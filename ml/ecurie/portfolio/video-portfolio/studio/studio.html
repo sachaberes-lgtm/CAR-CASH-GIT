@@ -156,6 +156,12 @@ function signature(L){return L.length+':'+L.map(o=>o.type[0]+(o.children.length)
 function ecrisNoeud(A,o,k){A[k]=o.position.x;A[k+1]=o.position.y;A[k+2]=o.position.z;A[k+3]=o.quaternion.x;A[k+4]=o.quaternion.y;A[k+5]=o.quaternion.z;A[k+6]=o.quaternion.w;
   A[k+7]=o.scale.x;A[k+8]=o.scale.y;A[k+9]=o.scale.z;A[k+10]=o.visible?1:0;}
 const MODES={drive:1,fall:2,boom:3};
+/* LES KM/H DU COMPTEUR (6/12, session chef ; 1re version lue dans elSpeed : 0 sur toutes les images des films de ch5, le HUD ne se met pas a
+   jour pendant le tournage). La formule du compteur du jeu, depuis l'etat de l'image : au sol Math.round(|vA| x 3,6 x SPD x vitMult())
+   (boucle-2-conduite.js:140, vF = vA), en vol Math.round(volH(fallVel) x 3,6 x SPD) (la vitesse d'avance, boucle-3-physique.js:392),
+   0 dans l'explosion (speedKmh n'y est pas pose). -1 = illisible. */
+const KMH_CODE='(function(){try{if(mode==="drive")return Math.round(Math.abs(vA)*3.6*SPD*vitMult());if(mode==="fall")return Math.round(volH(fallVel)*3.6*SPD);return 0;}catch(e){return -1;}})()';
+function kmhJeu(J){try{const k=+J.ev(KMH_CODE);return isFinite(k)?k:-1;}catch(e){return -1;}}
 /* LA SONDE (6/12, la mine 7000172 de ch5) : "sonde": {"images": [1, 1764, 1770], "expr": "…"} dans le plan = l'expression lue dans le jeu de chaque
    voiture apres ces images de la passe 1, notee au journal (« sonde <rejeu> image <f> : … »). Pour comparer le decor ou l'etat avec la course
    sans ecran quand un controle differe ; sans effet sur la course (lecture seule, si l'expression ne change rien). */
@@ -183,7 +189,7 @@ async function passe1(v,F0h,F1h,i,n){
       sonder(J,v.rejeu,f);
       /* la route : son empreinte, quand elle change (nouvelle zone apres un portail) */
       const pt=J.ev('pts');if(pt!==pts0){pts0=pt;routes.push([f,empreinteRoute(J)]);}
-      const S=G.w.__S();etat.mode[f]=MODES[S.mode]||0;etat.nitro[f]=S.nitroOn?1:0;etat.kmh[f]=(function(){try{const k=parseFloat(J.ev('(typeof elSpeed!=="undefined"&&elSpeed)?elSpeed.textContent:""'));return isFinite(k)?k:-1;}catch(e){return -1;}})(); /* (6/12, ch5) le chiffre AFFICHE par le compteur du jeu (elSpeed, boucle-6-hud.js:45 : speedKmh arrondi ; speedKmh est local a loop) ; -1 = illisible. Avant : |vA| x 3,6, sans SPD (faux) */
+      const S=G.w.__S();etat.mode[f]=MODES[S.mode]||0;etat.nitro[f]=S.nitroOn?1:0;etat.kmh[f]=kmhJeu(J); /* (6/12, ch5 et chef) le compteur recalcule depuis l'etat (le texte du HUD restait a 0 pendant le tournage) */
       try{etat.argent[f]=J.ev('runStats.coins|0')||0;}catch(e){}
       if(f>=F0&&f<=F1){
         if(cg.children[0]!==premier){premier=cg.children[0];const L2=arbre(cg);if(signature(L2)===sig)noeuds=L2;else{noeuds=null;rebati++;}}
@@ -767,7 +773,7 @@ async function passe2(plan,RECS,CAM){
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
   await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera), ecran : par voiture (ordre du plan) [x, y du point 1,6 m au-dessus du toit, x, y du centre, visible 0/1] en pixels de l\'image de sortie ; avance : par voiture, son avance sur l\'hote (s) : sa course = course + avance',voitures:RECS.map(r=>r.rejeu),avance:RECS.map(r=>r.avance||0),images:journalImages})});
-  await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre affiche par le compteur du jeu, entier ; -1 = illisible ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, faux), distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
+  await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h (le chiffre du compteur du jeu, recalcule a chaque image depuis l\'etat : au sol round(|vA| x 3,6 x SPD x vitMult()), en vol round(volH(fallVel) x 3,6 x SPD), 0 dans l\'explosion ; -1 = illisible ; corrige le 6/12 : avant, |vA| x 3,6 sans SPD, puis le texte du HUD qui restait a 0), distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
   return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};
 }
 
