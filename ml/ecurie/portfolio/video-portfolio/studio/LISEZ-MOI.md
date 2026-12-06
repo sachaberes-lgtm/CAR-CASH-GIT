@@ -18,7 +18,7 @@ Le film et ses annexes arrivent dans `$VIDEO_LABO/studio/films/<nom du plan>/` (
 | `<nom>.mp4` | le film : 1920 × 1080, 60 i/s constantes, H.264 High, yuv420p, BT.709 plage limitée, sans son (`-refuse.mp4` s'il n'a pas passé le contrôle) ; `<nom>.mov` en ProRes 422 HQ si `sortie.codec` vaut `"prores"` |
 | `planche.jpg` | la planche contact : une image par seconde, avec le temps du film, le temps de la course et le numéro du plan |
 | `controle.json` | le contrôle d'exactitude de chaque voiture (voir plus bas) |
-| `sons.json` | la piste des sons : l'état de chaque voiture à chaque image du film (mode, nitro, argent, km/h, distance à la caméra, visible) |
+| `sons.json` | la piste des sons : l'état de chaque voiture à chaque image du film (mode, nitro, argent, km/h, distance à la caméra, visible, boom) |
 | `images.json` | pour chaque image du film : le temps de la course montré, l'image du jeu, le plan de caméra, et **la position à l'écran de chaque voiture** (`ecran` : `[x, y]` du point 1,6 m au-dessus du toit, `[x, y]` du centre, visible 0/1, en pixels de l'image de sortie ; l'ordre est `voitures`) : pour poser étiquettes, touches, particules |
 | `camera.json` | pour chaque image du film : la caméra (position, visée, haut, champ, roulis, en mètres du monde) et la pose de chaque voiture |
 | `tourner.log`, `serveur.log` | les journaux |
@@ -179,6 +179,13 @@ Tous ont aussi `roulis` (degrés, animable : `{"cles": [[0, 0], [0.55, 0], [1, 9
   `tourner.js` note au journal, pour chaque voiture, le chemin, l'empreinte sha1 et le régime du rejeu, et les écrit dans `controle.json` →
   `_plan.rejeux`. Il **REFUSE** (code 2, avant toute file) un plan dont un rejeu `expert-*` ou au régime allégé viendrait du labo par défaut
   (sans `--labo`), sauf si le plan dit `"regime": "allege"` (l'exception écrite pour les épreuves à palier imposé).
+- **La colonne `boom` de `sons.json` (6/12, ch5)** : la caisse est dessinée entre deux pas de jeu, la page porte l'état du pas suivant. Le
+  `mode` passe donc à 3 un pas trop tôt pour l'image : au ralenti × 0,1, dix images où la caisse vole encore vers le choc (mine A 7000645 :
+  mode 3 au film 215, la caisse touche au film 225, compteur à 0). 7e colonne, au pas où la caisse dessinée arrive : 0 rien, 1 coup contre
+  une paroi (la caisse s'écrase 0,11 s, `gameplay/impact.js`), 2 boule de feu. **Le son du crash se pose sur `boom` 0 → 1 ou 2**, pas sur
+  `mode` → 3. Après la fin du rejeu, l'état n'est plus relevé (boom 0) : la boule de feu qui suit se pose à l'image. `--kmh-seul` ajoute la
+  colonne aux films déjà tournés. ⚠ Les EFFETS du jeu (étoile du choc, étincelles) sont dessinés au pas suivant, la caisse entre deux pas :
+  au ralenti profond, l'étoile paraît jusqu'à une image de jeu avant que la caisse la touche.
 - **`--kmh-seul --film <dossier>` (6/12, chef)** : réécrit la colonne km/h du `sons.json` d'un film déjà tourné, sans rendu (passe 1 seule ;
   l'ancien fichier gardé en `sons-avant-kmh.json` ; contrôle dans `<film>-kmh/`). Mode d'emploi et liste des films : `$VIDEO_LABO/etat/studio-regle-kmh.md`.
 - **Le flou de mouvement (6/12, chef et ch5)** : les sous-images couvrent le temps de jeu de l'image du film (au ralenti ×0,25, le quart d'une
