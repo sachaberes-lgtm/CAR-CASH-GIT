@@ -145,7 +145,7 @@ function moitie(c,f,x,w,robot,entree,gris){
   const u=44;clavier(c,vx-(3*u+2*u*.14)/2,vy-150-2.62*u,u,mort?0:masqueA(n,g),col,1);
   c.restore();
   if(gris>0){c.save();c.globalCompositeOperation='saturation';c.fillStyle='rgba(0,0,0,'+gris+')';c.fillRect(x,0,w,H);c.restore();c.fillStyle=rgba(C.fond,.45*gris);c.fillRect(x,0,w,H);}
-  if(mort&&f-F_MORT<6){c.fillStyle=rgba(C.blanc,1-(f-F_MORT)/6);c.fillRect(x,0,w,H);}
+  if(mort&&f-F_MORT<8){c.strokeStyle=rgba(C.rouge,1-(f-F_MORT)/8);c.lineWidth=10;c.strokeRect(x+5,5,w-10,H-10);}   /* verdict v2b : un cadre rouge, pas de blanc */
   /* titre et chrono, sur la grille de la moitie */
   c.save();c.globalAlpha=entree;const xm=x+M*.75;
   texte(c,robot?'MAIN DE ROBOT':'MAIN HUMAINE',xm,M+24,32,col,{coeur:C.blanc});
@@ -171,7 +171,7 @@ function partie1(c,f){
     moitie(c,f,0,W,true,0,0);c.fillStyle=rgba(C.fond,.4);c.fillRect(0,0,W,H);
     const p=f-D.titre[0],sortie=t01(f,D.titre[1]-12,D.titre[1]);
     c.save();if(sortie>0)c.globalAlpha=1-sortie;
-    const s='L\'EXPERT',px=96,larg=largeur(c,'6 · '+s,px),x0=(W-larg)/2,y0=H/2+px/2-60;const n=cl(p/2.2,0,s.length+4);
+    const s=D.nomTitre[D.pilote],px=s.length>10?80:96,larg=largeur(c,'6 · '+s,px),x0=(W-larg)/2,y0=H/2+px/2-60;const n=cl(p/2.2,0,s.length+4);
     texte(c,'6',x0,y0,px,C.or,{n:n>=1?1:0,flou:60});texte(c,'·',x0+largeur(c,'6 ',px),y0,px,C.violet,{n:n>=2?1:0});
     texte(c,s,x0+largeur(c,'6 · ',px),y0,px,C.rose,{n:n-2,flou:60,coeur:C.blanc});
     const tl=eOut(t01(p,6,30));c.fillStyle=C.rose;c.shadowColor=C.rose;c.shadowBlur=30;c.fillRect(W/2-larg/2*tl,y0+40,larg*tl,6);
@@ -219,16 +219,17 @@ function touchesDessus(c,x,y,robot,g,s){
 }
 /* le chrono, les figures, les raccourcis montres a l'instant f (PROVISOIRE : en attendant le rejeu de l'expert) */
 function compteurs(f){
+  if(!D.fin)return null;                                 /* pas de rejeu lu : rien d'invente */
   const P=D.plans,iDern=P.findIndex(p=>p.type==='portail');
   let t;
   const p0=P[0].i0,pD=P[iDern].i0,pT=P.find(p=>p.type==='tour').i0,pC=P[P.length-1].i0;
   if(f<pD)t=62+(f-p0)/(pD-p0)*46;                         /* la route 0 : de 62 a 108 s */
   else if(f<pT)t=108+eIn(t01(f,pD,pT))*(690-108);           /* le reste de la course, en accelere */
   else if(f<pC)t=690+(f-pT)/(pC-pT)*9.3;
-  else t=Math.min(D.chronoFin,699.3+(f-pC)/22*.3);
+  else t=Math.min(D.fin.chrono,D.fin.chrono-.3+(f-pC)/22*.3);
   let fig=0,rac=0;
   for(const p of P){if(f<p.i0)break;if(p.type==='figure')fig++;if(p.type==='raccourci')rac++;}
-  if(f>=pD){const a=f>=pT?1:eIn(t01(f,pD,pT));fig=fig+Math.round((D.figuresFin-fig)*a);rac=rac+Math.round((D.raccourcisFin-rac)*a);}
+  if(f>=pD){const a=f>=pT?1:eIn(t01(f,pD,pT));fig=fig+Math.round((D.fin.figures-fig)*a);rac=rac+Math.round((D.fin.raccourcis-rac)*a);}
   return {t:t,fig:fig,rac:rac};
 }
 const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10%10);
@@ -278,7 +279,7 @@ function partie2(c,f){
     case 'seul':{ /* poursuite haute tres large, le temps defile */
       const hz=300;ciel(c,hz,['#3a1250','#12304a','#4a2a10','#2a0f44'][Math.floor(q*4)%4]);route(c,hz,f*1.4,.7);lignesVitesse(c,60,1.2,f);
       voiture(c,W/2,760,.9,C.or,{nitro:.8});touchesDessus(c,W/2,660,true,g,.8);
-      for(let b=0;b<4;b++){const a=t01(q,b*.25,b*.25+.06)*(1-t01(q,b*.25+.2,b*.25+.25));if(a>0){c.fillStyle=rgba(C.blanc,a*.12);c.fillRect(0,0,W,H);}}break;}
+      for(let b=0;b<4;b++){const a=t01(q,b*.25,b*.25+.06)*(1-t01(q,b*.25+.2,b*.25+.25));if(a>0){c.fillStyle=rgba(C.rose,a*.10);c.fillRect(0,0,W,H);}}break;}
     case 'tour':case 'silence':{const hz=480;ciel(c,hz,'#3a1250');const av=p.type==='silence'?(P.find(x=>x.type==='tour').i1-P.find(x=>x.type==='tour').i0)+(f-p.i0)*.25:f-p.i0;
       route(c,hz,(p.type==='silence'?p.i0+(f-p.i0)*.25:f)*.9);
       const ts=.4+av/60*1.1;c.save();c.shadowColor=C.violet;c.shadowBlur=30;c.fillStyle='#1c1238';c.strokeStyle=C.violet;c.lineWidth=4;
@@ -291,8 +292,8 @@ function partie2(c,f){
   /* les compteurs, en bas a gauche (sauf pendant le crash, ou ils passent au centre) */
   const k=compteurs(f);
   if(p.type!=='crash'){const a=eOut(t01(f,P[0].i0,P[0].i0+18));c.save();c.translate(-(1-a)*500,0);
-    texte(c,chrono(k.t),M,H-M-56,40,C.blanc,{glow:true});
-    texte(c,String(k.fig).padStart(2,'0')+' FIGURES',M,H-M,24,C.rose);texte(c,String(k.rac).padStart(2,'0')+' RACCOURCIS',M+360,H-M,24,C.cyan);c.restore();}
+    texte(c,k?chrono(k.t):'--:--.-',M,H-M-56,40,C.blanc,{glow:true});   /* tirets : les vrais chiffres viendront du rejeu filme */
+    texte(c,(k?String(k.fig).padStart(2,'0'):'--')+' FIGURES',M,H-M,24,C.rose);texte(c,(k?String(k.rac).padStart(2,'0'):'--')+' RACCOURCIS',M+360,H-M,24,C.cyan);c.restore();}
 }
 function voitureProfil(c,x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.shadowColor=col;c.shadowBlur=20;c.fillStyle='#14102a';c.strokeStyle=col;c.lineWidth=4;
   c.beginPath();c.moveTo(-130,20);c.lineTo(-120,-10);c.lineTo(-40,-20);c.lineTo(0,-44);c.lineTo(70,-44);c.lineTo(110,-14);c.lineTo(130,0);c.lineTo(130,20);c.closePath();c.fill();c.stroke();
@@ -313,19 +314,21 @@ function crash(c,f,p){
     for(let i=0;i<160;i++){const a=hash(i)*Math.PI*2,b=(hash(i+500)-.3)*Math.PI,r=e*(60+hash(i+900)*520);
       const x3=Math.cos(a)*Math.cos(b)*r,y3=Math.sin(b)*r,z3=Math.sin(a)*Math.cos(b)*r;const xr=x3*Math.cos(orbite)-z3*Math.sin(orbite);
       const col=[C.or,C.rose,C.cyan,C.blanc][i%4];c.save();c.shadowColor=col;c.shadowBlur=14;c.fillStyle=col;const sz=3+hash(i+77)*9;c.fillRect(W/2-40+xr-sz/2,560-y3-sz/2,sz,sz);c.restore();}
-    const fl=Math.max(0,1-(f-choc)/10);if(fl>0){c.fillStyle=rgba(C.blanc,fl);c.fillRect(0,0,W,H);}
-    if(f>=gel+20){const a=eOut(t01(f,gel+20,gel+40));texte(c,'11 min 40',W/2,H/2+260,96,C.or,{align:'center',alpha:a,coeur:C.blanc});}
-    if(f>=gel+60){const a=eOut(t01(f,gel+60,gel+80));texte(c,'33 FIGURES · 18 RACCOURCIS',W/2,H/2+360,32,C.rose,{align:'center',alpha:a,coeur:C.blanc});}
+    const oc=t01(f,choc,choc+18);if(oc<1){c.save();c.strokeStyle=rgba(C.or,1-oc);c.lineWidth=12*(1-oc)+2;c.shadowColor=C.or;c.shadowBlur=30;c.beginPath();c.ellipse(W/2-40,560,60+oc*900,30+oc*420,0,0,Math.PI*2);c.stroke();c.restore();}   /* l'onde du choc (verdict v2b : pas de flash blanc) */
+    if(D.fin){const m=Math.floor(D.fin.chrono/60),sec=Math.round(D.fin.chrono%60);
+      if(f>=gel+20){const a=eOut(t01(f,gel+20,gel+40));texte(c,m+' min '+String(sec).padStart(2,'0'),W/2,H/2+260,96,C.or,{align:'center',alpha:a,coeur:C.blanc});}
+      if(f>=gel+60){const a=eOut(t01(f,gel+60,gel+80));texte(c,D.fin.figures+' FIGURES · '+D.fin.raccourcis+' RACCOURCIS',W/2,H/2+360,32,C.rose,{align:'center',alpha:a,coeur:C.blanc});}}
+    else if(!PROPRE&&f>=gel+20){c.save();c.setLineDash([12,10]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.strokeRect(W/2-420,H/2+170,840,220);c.font='20px Menlo, monospace';c.fillStyle='rgba(255,255,255,.55)';c.textAlign='center';
+      c.fillText('chrono · figures · raccourcis : lus dans le rejeu filmé',W/2,H/2+270);c.fillText('(affichés seulement s\'ils sont vrais pour ce film)',W/2,H/2+302);c.restore();}
   }
-  if(f>=D.blanc[0]){c.fillStyle=rgba(C.blanc,t01(f,D.blanc[0]-1,D.blanc[1]-1));c.fillRect(0,0,W,H);}
 }
 
 /* ---------- partie 3 : l'echelle (remplacement de celle de ch3), en surimpression sur un plan du jeu ---------- */
 /* le plan du jeu dessous : un drone qui s'eleve au-dessus de la route 0, la meute a main humaine qui roule (remplacement) */
 function meuteDuCiel(c,f){
   const t=f-D.echelleVient[0],hz=120+t*.12;ciel(c,hz,'#2a0f44');route(c,hz,f*.5,.55-t*.0004);
-  for(let b=0;b<6;b++){const z=.25+.12*b+.02*Math.sin(f/40+b),s=Math.pow(1-z,2),y=hz+(H-hz)*s,x=W/2+(hash(b+11)-.5)*W*.5*s;voiture(c,x,y,.15+.5*s,C.cyan);}
-  c.fillStyle=rgba(C.fond,.68);c.fillRect(0,0,W,H);
+  for(let b=0;b<8;b++){const z=.12+.1*b+.02*Math.sin(f/40+b),s=Math.pow(1-z,2),y=hz+(H-hz)*s,x=W/2+(hash(b+11)-.5)*W*.55*s;voiture(c,x,y,.25+.8*s,C.cyan);}
+  c.fillStyle=rgba(C.fond,.3);c.fillRect(0,0,W,H);      /* verdict v2b : la meute reste visible et belle sous l'echelle */
 }
 /* l'echelle de ch3 (chapitres/3-le-defi/echelle/echelle.js), en images du chapitre : apparait eteinte, 1 a 6 s'allument, l'expert, le balayage */
 const ECH=window.Echelle,PART=ECH?{
@@ -340,7 +343,6 @@ function partie3(c,f){
     texte(c,'NIVEAUX 1 À 6',M,M+184,40,C.cyan,{n:(f-D.texteNiveaux)/2-14,coeur:C.blanc});}
   if(f>=D.texteRien){texte(c,'ENTRE LES DEUX :',M,M+312,40,C.blanc,{n:(f-D.texteRien)/2,glow:false});
     texte(c,'RIEN',M,M+376,40,C.rose,{n:(f-D.texteRien)/2-16,coeur:C.blanc});}
-  if(f<D.echelleVient[0]+8){c.fillStyle=rgba(C.blanc,1-t01(f,D.echelleVient[0],D.echelleVient[0]+8));c.fillRect(0,0,W,H);}
 }
 
 /* ---------- l'image f ---------- */
@@ -356,7 +358,7 @@ function dessiner(c,f){
     c.fillText('ANIMATIQUE CH6 · image '+String(f).padStart(4,'0')+' · '+mm+':'+ss,W-24,32);c.textAlign='left';
     let l='';
     if(f<D.tempsFort)l='JEU FILMÉ À VENIR · grotte palier 30 · touches et mort RÉELLES (graines '+T.courses.humaine.graine+' / '+T.courses.robot.graine+')';
-    else if(f<D.finPartie2){const p=D.plans.find(q=>f>=q.i0&&f<q.i1)||D.plans[D.plans.length-1];l='JEU FILMÉ À VENIR · '+p.nom+' · '+p.cam+' · images '+p.i0+'–'+(p.i1-1)+' · compteurs provisoires, touches réelles';}
+    else if(f<D.finPartie2){const p=D.plans.find(q=>f>=q.i0&&f<q.i1)||D.plans[D.plans.length-1];l='JEU FILMÉ À VENIR · '+p.nom+' · '+p.cam+' · images '+p.i0+'–'+(p.i1-1)+' · '+(D.fin?'chiffres : '+D.fin.source:'chiffres : à lire dans le rejeu du secours')+' · pilote '+D.pilote;}
     else l='JEU FILMÉ À VENIR : drone au-dessus de la meute · échelle de ch3 à venir, en surimpression';
     c.fillText(l,24,H-14);c.restore();}
 }

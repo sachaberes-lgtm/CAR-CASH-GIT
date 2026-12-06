@@ -39,13 +39,22 @@ const D={
     {de:64,a:66,nom:'DEMI-SECONDE DE SILENCE',    cam:'poursuite basse, x 0,25',         type:'silence'},
     {de:66,a:80,nom:'LE CRASH, AU RALENTI, PUIS LE TEMPS ARRETE',cam:'orbite autour du choc',type:'crash'}
   ],
-  finPartie2:2520,blanc:[2516,2520],
+  finPartie2:2520,blanc:[2520,2520],                             /* verdict v2b : plus de coup de blanc ; coupe franche sur une demi-seconde de silence */
+  silenceFin:[2490,2520],
   /* partie 3 : l'echelle, en surimpression sur le jeu */
   echelleVient:[2520,2580],barreaux:[2580,2700],expertAllume:[2700,2760],balayage:[2760,2880],fin:[2880,3000],
   texteNiveaux:2620,texteRien:2800,
-  /* la fin de la course de l'expert (video-neurones/LISEZ-MOI.md) */
-  chronoFin:699.6,figuresFin:33,raccourcisFin:18
+  /* le pilote filme (verdict v2b) : 'secours' (celui de ch1, cette nuit) ou 'champion' (d1760aa670de, s'il arrive) ; ?pilote=champion pour voir l'autre */
+  pilote:'secours',
+  nomTitre:{secours:'MAIN DE ROBOT',champion:'L\'EXPERT'},
+  /* les chiffres de la partie 2 viennent UNIQUEMENT du rejeu filme ; null = pas encore lu (l'animatique montre des tirets) */
+  chiffres:{
+    champion:{chrono:699.6,figures:33,raccourcis:18,source:'video-neurones/LISEZ-MOI.md, l\'expert a main de robot (a reverifier dans son rejeu)'},
+    secours:null
+  }
 };
+if(typeof location!=='undefined'){const m=/[?&]pilote=(secours|champion)/.exec(location.search);if(m)D.pilote=m[1];}
+D.fin=D.chiffres[D.pilote];
 D.plans.forEach(p=>{p.i0=k(p.de);p.i1=Math.min(k(p.a),D.finPartie2);});
 D.plans[D.plans.length-1].i1=D.blanc[0];
 window.DECOUPAGE=D;

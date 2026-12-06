@@ -19,6 +19,13 @@ Un temps = 20,69 images. Hypothèse en attendant la carte des temps de `charte-s
 **Version 2b (6/12, nuit)** : la partie 1 passe de 24 s à 14,3 s et l'expert filmé de 18 s à 27,7 s (la planche v2 montrait trop d'écran
 partagé et pas assez de course) ; un plan « le portail » et trois plans seuls (figure haute, raccourci long, course en accéléré) sont ajoutés.
 
+**Verdict du chef sur la v2b (structure accordée), appliqué** : (1) plus aucun coup de blanc (le flash est réservé aux logos) : la mort
+humaine est marquée par un cadre rouge, le choc contre la tour par une onde dorée, et le passage crash → échelle est une **coupe franche
+après une demi-seconde de silence** (2 490–2 519) ; (2) le titre dépend du pilote filmé : **`6 · MAIN DE ROBOT`** tant que c'est le secours
+de `ch1`, `6 · L'EXPERT` si le champion `d1760aa670de` arrive (`decoupage.js` : `pilote`, `nomTitre` ; `?pilote=champion` dans l'animatique) ;
+(3) les chiffres de la partie 2 viennent **uniquement du rejeu filmé** (`decoupage.js` : `chiffres`) : tant qu'il n'est pas lu, l'animatique
+montre des tirets, et le grand chiffre final ne s'affiche que s'il est vrai pour ce film ; (4) on voit le jeu sous l'échelle.
+
 ## Partie 1 — Deux mains, deux vraies courses (images 0 à 859, 3:20–3:34)
 
 Deux courses dans la grotte au palier 30, la même graine, filmées par le studio, côte à côte. Au-dessus de chaque voiture, **ses touches en direct**
@@ -31,12 +38,12 @@ gauche le meilleur pilote à main humaine, à droite la main de robot (voir « �
 | images | durée | image | texte (surimpression) | son |
 |---|---|---|---|---|
 | 0–9 | 10 | **Transition depuis le chapitre 5** : sa dernière image se défait en gros pixels (8 → 64 px) qui laissent voir la grotte. | — | queue du chapitre 5 coupée net |
-| 10–69 | 60 | La grotte au palier 30, poursuite basse sur la voiture de droite, assombrie de 40 % ; **le titre pixel** par-dessus (règle commune : le titre sur le premier plan). | `6 · L'EXPERT` | le son de titre de la charte |
+| 10–69 | 60 | La grotte au palier 30, poursuite basse sur la voiture de droite, assombrie de 40 % ; **le titre pixel** par-dessus (règle commune : le titre sur le premier plan). | `6 · MAIN DE ROBOT` (secours) ou `6 · L'EXPERT` (champion) | le son de titre de la charte |
 | 70–129 | 60 | L'image s'ouvre en deux (accélération puis amorti) : à gauche la course à main humaine, à droite la main de robot, même cadrage. Les deux claviers apparaissent au-dessus des voitures. | `MAIN HUMAINE` · `MAIN DE ROBOT` (en haut de chaque moitié) | moteurs des deux voitures |
 | 130–249 | 120 | **Ralenti × 0,25** : une demi-seconde de course en deux. Les touches de gauche changent au plus 10 fois par seconde de jeu, celles de droite 20 fois : on voit le clavier de droite crépiter deux fois plus. | sous chaque titre : `10 DÉCISIONS / s`, `20 DÉCISIONS / s` | un tic-tac par décision, à gauche et à droite |
 | 250–309 | 60 | Rampe × 0,25 → × 1. | — | les tic-tac qui s'accélèrent |
 | 310–599 | 290 | Temps réel. En bas de chaque moitié, le **chrono dans la grotte**. | `0:00.0` qui défile, de chaque côté | moteurs, nitro |
-| 600 | — | **La main humaine meurt** (la vraie mort de la course, contre la roche) : sa moitié se fige deux images après le choc, vire au gris (602–621), son chrono passe au rouge et s'arrête. | `12,1 s` | le choc, puis le moteur de gauche coupé |
+| 600 | — | **La main humaine meurt** (la vraie mort de la course, contre la roche) : un cadre rouge s'éteint autour de sa moitié (8 images, pas de blanc), elle se fige deux images après le choc, vire au gris (602–621), son chrono passe au rouge et s'arrête. | `12,1 s` | le choc, puis le moteur de gauche coupé |
 | 600–689 | 90 | La main de robot continue seule ; 45 images après la mort, sa moitié s'élargit jusqu'à tout l'écran (645–684). | — | un seul moteur, une nappe qui monte |
 | 690–829 | 140 | Plein écran sur la course à main de robot, qui tient. Les lignes s'écrivent en bas, légères, posées sur le jeu. | `EN MOYENNE, DANS LA GROTTE AU PALIER 30 :` · `30 s → 2 min 24` puis `291 h DE CALCUL` | montée de tension |
 | 830–859 | 30 | **Demi-seconde de silence** ; la caméra plonge vers l'avant (zoom de la poursuite). | — | silence |
@@ -73,8 +80,7 @@ gauche, trois compteurs vivants (chrono de course, FIGURES, RACCOURCIS : les val
 | 56–60 | 2019–2100 | 82 | Nitro. | poursuite basse |
 | 60–64 | 2101–2183 | 83 | La tour apparaît devant. | drone, plongée |
 | 64–66 | 2184–2225 | 42 | **Demi-seconde de silence** : × 0,25. | poursuite basse |
-| 66–80 | 2226–2515 | 290 | **Le crash contre la tour** (choc à 2 248), au ralenti × 0,25 puis × 0,1, puis **le temps arrêté** (2 308) : la caméra tourne de 90° autour du choc figé (débris, traînées, étincelles). Le chrono s'arrête. | orbite autour du choc |
-| — | 2516–2519 | 4 | Blanc. | — |
+| 66–80 | 2226–2519 | 294 | **Le crash contre la tour** (choc à 2 248, une onde dorée part du choc, pas de flash), au ralenti × 0,25 puis × 0,1, puis **le temps arrêté** (2 308) : la caméra tourne de 90° autour du choc figé (débris, traînées, étincelles). Le chrono s'arrête. Le son s'est éteint : **demi-seconde de silence** (2 490–2 519) avant la coupe. | orbite autour du choc |
 
 Textes de la fin du crash, posés sur le temps arrêté (2 328 puis 2 368) : **le chrono, les figures et les raccourcis de la course
 filmée**, lus dans son rejeu. `11 min 40 · 33 FIGURES · 18 RACCOURCIS` (ce que montre l'animatique) seulement si c'est la course du champion
@@ -85,7 +91,7 @@ chiffres, et rien à l'écran ne l'appelle « l'expert » (on écrit MAIN DE ROB
 
 | images | durée | image | surimpression | son |
 |---|---|---|---|---|
-| 2520–2579 | 60 | Du blanc vers un plan du jeu lent : drone qui s'élève au-dessus de la route 0 de la graine 6000481, la meute à main humaine qui roule en bas, assombri de 50 %. | — | **une note grave** |
+| 2520–2579 | 60 | **Coupe franche** sur un plan du jeu lent : drone qui s'élève au-dessus de la route 0 de la graine de la course filmée, la meute à main humaine (8 voitures) qui roule en bas, **assombrie de 30 % seulement : elle doit rester visible et belle sous l'échelle**. Si au tournage elle disparaît sous l'échelle, baisser l'opacité de l'échelle (pas la resserrer : `ch7` reprend l'image exacte). | — | **une note grave** |
 | 2580–2879 | 300 | **L'échelle de `ch3` en surimpression légère** (sa partition, en diagonale sur tout l'écran : barreau 1 en bas à gauche, 30 en haut à droite ; 60 % d'opacité) : barreaux 1 à 6 qui s'allument un par un (20 images chacun), l'expert en or tout en haut (2 700), un balayage qui remonte de 7 à 29 sans rien allumer (2 760–2 879). | `MAIN HUMAINE : NIVEAUX 1 À 6` (2 620) · `ENTRE LES DEUX : RIEN` (2 800) | — |
 | 2880–2999 | 120 | Tenue. **La dernière image est la première du chapitre 7** (« l'échelle avec son trou ») : `ch7` repart de cet état. | — | la note qui s'éteint |
 
@@ -93,6 +99,9 @@ chiffres, et rien à l'écran ne l'appelle « l'expert » (on écrit MAIN DE ROB
 
 1. **Le studio sait-il rejouer une épreuve à palier imposé** (le palier 30 forcé à l'entrée de la grotte par `dbgTremble`, chaque image) ? Les
    bots à main humaine n'atteignent jamais le palier 30 d'eux-mêmes : sans cela, pas de main humaine dans la grotte au palier 30. Demandé au studio.
+   **Repli accordé par le chef (verdict v2b, point 5)** : si le studio ne sait pas, la partie 1 passe sur la route 0 avec les mêmes deux mains et
+   une vraie mort humaine ; `30 s → 2 min 24 · 291 h DE CALCUL` se pose alors sur un plan de la course à main de robot dans la grotte s'il existe,
+   sinon en carton bref (2 s) sur la course filmée, avec sa source.
 2. Le chrono de fin : 699,6 s de course mais 42 601 images de film (710,0 s) le 5/12. Les 10,4 s d'écart sont-elles une seconde chance ? Se lit
    dans le rejeu.
 3. La vitesse maximale ne s'écrit que si le rejeu la donne.
