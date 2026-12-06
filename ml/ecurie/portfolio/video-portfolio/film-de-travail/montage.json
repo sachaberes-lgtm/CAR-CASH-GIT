@@ -1,5 +1,5 @@
 {
- "aide": "LE FILM DE TRAVAIL (6/12/2026, charte-son, demande de la chef pour le bilan du matin de Sacha). Chapitres dans l'ordre ; pour chacun, ses morceaux en IMAGES DU CHAPITRE (60 i/s), sans trou ni chevauchement, de 0 à images. Un morceau : « jeu » = du vrai jeu filmé (essai tourné), « maquette » = l'animatique du chapitre (bandeau MAQUETTE). Source : « video » (un MP4, chemin relatif à $VIDEO_LABO, « depuis » = l'image de la source qui tombe sur le début du morceau) ou « html » (une animatique en page : la page est relue image par image, sans son). « musique » : les boucles du jeu, pose / de / a en images du chapitre (carte des temps : son/temps.cjs) ; « pistes » : un son tout fait du chapitre ; « impacts » : les images des chocs (0,5 s de presque-silence avant chacun). Refaire : node film-de-travail.cjs --version N.",
+ "aide": "LE FILM DE TRAVAIL (6/12/2026, charte-son, demande de la chef pour le bilan du matin de Sacha). Chapitres dans l'ordre ; pour chacun, ses morceaux en IMAGES DU CHAPITRE (60 i/s), sans trou ni chevauchement, de 0 à images. Un morceau : « jeu » = du vrai jeu filmé (essai tourné), « maquette » = l'animatique du chapitre (bandeau MAQUETTE). Source : « video » (un MP4, chemin relatif à $VIDEO_LABO, « depuis » = l'image de la source qui tombe sur le début du morceau) ou « html » (une animatique en page : la page est relue image par image, sans son). « musique » : les boucles du jeu, pose / de / a en images du chapitre (carte des temps : son/temps.cjs) ; « pistes » : un son tout fait du chapitre ; « impacts » : les images des chocs (0,5 s de presque-silence avant chacun). « siExiste » : des morceaux qui remplacent ceux du chapitre dès que le fichier nommé existe dans le labo. Refaire : node film-de-travail.cjs --version N.",
  "pages": {
   "ch1": { "branche": "claude/video-ch1-accroche-7186f8", "chemin": "ml/ecurie/portfolio/video-portfolio/chapitres/1-accroche/animatique/animatique.html", "params": "?propre=1",
            "pret": "!!(window.dbgCh1 && window.THREE)",
@@ -27,6 +27,9 @@
     "impacts": [] },
   { "id": "ch3", "titre": "3 · LE DÉFI", "images": 1800,
     "morceaux": [ { "de": 0, "a": 1800, "quoi": "maquette", "video": "ch3/ch3-animatique-v2c.mp4", "depuis": 0, "note": "animatique v2c (accordée)" } ],
+    "siExiste": { "video": "ch3/ch3-travail-v3.mp4", "note": "chef, 6/12 ~8 h : le fichier de travail de ch3 remplace l'animatique dès qu'il existe",
+      "morceaux": [ { "de": 0, "a": 614, "quoi": "jeu", "video": "ch3/ch3-travail-v3.mp4", "depuis": 0, "note": "A1+A2 du studio, la phrase à 56 px" },
+                    { "de": 614, "a": 1800, "quoi": "maquette", "video": "ch3/ch3-travail-v3.mp4", "depuis": 614, "note": "maquette v2c (dans le fichier de travail de ch3)" } ] },
     "musique": [ { "boucle": "garage-lofi", "pose": 0, "de": 0, "a": 1800, "fonduSortie": 30 } ],
     "impacts": [ { "image": 1054, "quoi": "l'expert (mesure 6)" } ] },
   { "id": "ch4", "titre": "4 · L'ÉVOLUTION", "images": 3300,

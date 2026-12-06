@@ -31,6 +31,7 @@ if (!fs.existsSync(BANNIERE)) { console.error('le bandeau manque : node reglages
 /* ---------- les morceaux, à plat ---------- */
 const MORCEAUX = []; let debut = 0;
 for (const ch of M.chapitres) {
+  if (ch.siExiste && fs.existsSync(path.join(LABO, ch.siExiste.video))) { ch.morceaux = ch.siExiste.morceaux; dire(ch.id + ' : ' + ch.siExiste.video + ' existe, il remplace la maquette'); }
   let attendu = 0;
   for (const m of ch.morceaux) {
     if (m.de !== attendu) throw new Error(ch.id + ' : trou ou chevauchement à l\'image ' + m.de);
