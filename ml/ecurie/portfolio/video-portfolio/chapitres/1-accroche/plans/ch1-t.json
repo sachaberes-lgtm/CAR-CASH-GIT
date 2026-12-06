@@ -239,5 +239,9 @@
  },
  "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral",
  "note_v3b": "6/12 5 h 45, planche de l'essai v1 : T1 trop près (m3 à 7 m, m1 à 10 m d'un drone à 50° : la caisse orange mange un tiers de l'image) -> recul 20, hauteur 12, côté 8 ; T3 fixe posé à côté d'un objet rouge du jeu au bord de la route (il mange le bord gauche) -> de l'autre côté, 4 m de haut.",
- "note_v2_verdict": "essai v1, verdict du chef (6/12 5 h 55) : 3 orbite resserrée en fin (20 m), 4 T3 en poursuite et x1,3 au plus, 5 L en poursuite basse de la tête"
+ "note_v2_verdict": "essai v1, verdict du chef (6/12 5 h 55) : 3 orbite resserrée en fin (20 m), 4 T3 en poursuite et x1,3 au plus, 5 L en poursuite basse de la tête",
+ "utile": [
+  40,
+  454
+ ]
 }

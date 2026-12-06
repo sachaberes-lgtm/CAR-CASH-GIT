@@ -1,7 +1,7 @@
 {
  "nom": "ch1-e45",
- "note": "Chapitre 1, E4-E5 (images 300-465) : elle quitte le bord expres (311,92 s), double salto (312,58 et 313,18 s), temps reel ; orbite autour d'elle. Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
- "duree": 3.433334,
+ "note": "Chapitre 1, E4-E5 (images 300-465) : CRYPTO CITY sous l'orage (route 6) : il quitte la route par le bord exprès (283,28 s, 1 460 km/h), passe 5 m sous la route, remonte à 29 m (salto, 284,33 s) et file vers le début de la grotte (route 7) ; orbite autour de lui en E5. 283,15 → 285,92 s, temps réel. rejeu complet de l'expert en max : casting/expert-g6000481-complet.json (774,3 s, exacte sans écran, empreinte 6e00cf7202a4) ; palier 30 = 4 385 pièces (ml/bot/mesures.js), atteint à 239,62 s, tenu jusqu'à la seconde chance de 459,38 s (trajectoire du casting, comptée par la session ch1).",
+ "duree": 3.433333,
  "ips": 60,
  "sortie": {
   "largeur": 1920,
@@ -15,8 +15,8 @@
  },
  "voitures": [
   {
-   "rejeu": "s0-g6000481",
-   "nom": "secours de l'expert (pilote de depart de la pepiniere, main de robot 3,2)",
+   "rejeu": "expert-g6000481",
+   "nom": "l'expert d1760aa670de (champion à main de robot 3,2, données du Xeon)",
    "teinte": {
     "couleur": "#ffd75e",
     "force": 0.55,
@@ -24,7 +24,7 @@
    }
   }
  ],
- "hote": "s0-g6000481",
+ "hote": "expert-g6000481",
  "trainee": {
   "duree": 0.4,
   "longueur": 18,
@@ -47,15 +47,15 @@
  "temps": [
   {
    "a": 0,
-   "course": 310.083333
+   "course": 282.483333
   },
   {
    "a": 0.666667,
-   "course": 310.75
+   "course": 283.15
   },
   {
-   "a": 3.433334,
-   "course": 313.516667
+   "a": 3.433333,
+   "course": 285.916667
   }
  ],
  "plans": [
@@ -63,7 +63,6 @@
    "de": 0,
    "a": 0.666667,
    "camera": "poursuite",
-   "cible": "s0-g6000481",
    "recul": 8,
    "hauteur": [
     3,
@@ -71,38 +70,44 @@
    ],
    "vise": 10,
    "fov": 50,
-   "note": "elan (saute au montage)"
+   "note": "élan (sauté au montage)",
+   "cible": "expert-g6000481"
   },
   {
    "de": 0.666667,
    "a": 2.05,
    "camera": "poursuite",
-   "cible": "s0-g6000481",
    "recul": 8,
    "hauteur": [
     3,
     6
    ],
    "vise": 10,
-   "fov": 50
+   "fov": 50,
+   "cible": "expert-g6000481"
   },
   {
    "de": 2.05,
-   "a": 3.433334,
+   "a": 3.433333,
    "camera": "orbite",
-   "cible": "s0-g6000481",
    "rayon": 7,
    "hauteur": 1.5,
    "angle": [
     30,
     210
    ],
-   "fov": 45
+   "fov": 45,
+   "cible": "expert-g6000481"
   }
  ],
  "elan": {
   "images": 40,
   "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
  },
- "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral"
+ "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral",
+ "utile": [
+  40,
+  206
+ ],
+ "tournage": "après la correction tmax du studio et un contrôle EXACT dans le navigateur (verdict chef essai v2) ; --labo ch1 (rejeu et cerveau copiés dans ch1/labo)"
 }

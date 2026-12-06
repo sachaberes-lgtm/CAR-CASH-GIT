@@ -1,6 +1,6 @@
 {
  "nom": "ch1-e3",
- "note": "Chapitre 1, E3 (images 217-299) : virage serre dans la grotte, travelling lateral rasant. Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
+ "note": "Chapitre 1, E3 (images 217-299) : la grotte (route 7), long virage à droite (16° pour 100 m) : il lâche la nitro et perd 110 km/h à l'entrée (1 641 → 1 527), puis la remet dans la courbe (→ 1 748). Il ne freine pas au plancher (le découpage disait « freine » : ce rejeu ne le fait pas). 299,45 → 300,83 s, temps réel. rejeu complet de l'expert en max : casting/expert-g6000481-complet.json (774,3 s, exacte sans écran, empreinte 6e00cf7202a4) ; palier 30 = 4 385 pièces (ml/bot/mesures.js), atteint à 239,62 s, tenu jusqu'à la seconde chance de 459,38 s (trajectoire du casting, comptée par la session ch1).",
  "duree": 2.05,
  "ips": 60,
  "sortie": {
@@ -15,8 +15,8 @@
  },
  "voitures": [
   {
-   "rejeu": "s0-g6000481",
-   "nom": "secours de l'expert (pilote de depart de la pepiniere, main de robot 3,2)",
+   "rejeu": "expert-g6000481",
+   "nom": "l'expert d1760aa670de (champion à main de robot 3,2, données du Xeon)",
    "teinte": {
     "couleur": "#ffd75e",
     "force": 0.55,
@@ -24,7 +24,7 @@
    }
   }
  ],
- "hote": "s0-g6000481",
+ "hote": "expert-g6000481",
  "trainee": {
   "duree": 0.4,
   "longueur": 18,
@@ -47,23 +47,23 @@
  "temps": [
   {
    "a": 0,
-   "course": 340.933333
+   "course": 298.783333
   },
   {
    "a": 0.666667,
-   "course": 341.6
+   "course": 299.45
   },
   {
    "a": 2.05,
-   "course": 342.983333
+   "course": 300.833333
   }
  ],
  "plans": [
   {
    "de": 0,
    "a": 0.666667,
+   "note": "élan (sauté au montage)",
    "camera": "travelling",
-   "cible": "s0-g6000481",
    "cote": 9,
    "hauteur": 1.0,
    "avance": [
@@ -71,25 +71,30 @@
     4
    ],
    "fov": 40,
-   "note": "elan (saute au montage)"
+   "cible": "expert-g6000481"
   },
   {
    "de": 0.666667,
    "a": 2.05,
    "camera": "travelling",
-   "cible": "s0-g6000481",
    "cote": 9,
    "hauteur": 1.0,
    "avance": [
     -4,
     4
    ],
-   "fov": 40
+   "fov": 40,
+   "cible": "expert-g6000481"
   }
  ],
  "elan": {
   "images": 40,
   "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
  },
- "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral"
+ "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral",
+ "utile": [
+  40,
+  123
+ ],
+ "tournage": "après la correction tmax du studio et un contrôle EXACT dans le navigateur (verdict chef essai v2) ; --labo ch1 (rejeu et cerveau copiés dans ch1/labo)"
 }

@@ -1,0 +1,100 @@
+{
+ "nom": "ch1-p01",
+ "note": "Chapitre 1, P01 (images 0-51) : le trait. L'expert à la nitro EN ORBITE (route 9), 2 097 → 2 298 km/h, 344,00 → 344,87 s ; caméra fixe à 0,3 m du sol et 2,5 m de sa trajectoire, prise là où il passe à la fin du plan : il arrive de loin et passe au ras. ⚠ Le décor éteint (seule la traînée dans le noir) n'existe pas au studio : demandé (demandes/ch1-pour-studio.md) ; sans lui, le montage descend l'exposition (secours à juger). rejeu complet de l'expert en max : casting/expert-g6000481-complet.json (774,3 s, exacte sans écran, empreinte 6e00cf7202a4) ; palier 30 = 4 385 pièces (ml/bot/mesures.js), atteint à 239,62 s, tenu jusqu'à la seconde chance de 459,38 s (trajectoire du casting, comptée par la session ch1).",
+ "duree": 1.533333,
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 8,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "expert-g6000481",
+   "nom": "l'expert d1760aa670de (champion à main de robot 3,2, données du Xeon)",
+   "teinte": {
+    "couleur": "#ffd75e",
+    "force": 0.55,
+    "trainee": "#ff3ec8"
+   }
+  }
+ ],
+ "hote": "expert-g6000481",
+ "trainee": {
+  "duree": 0.4,
+  "longueur": 18,
+  "largeur": 0.2,
+  "eclat": 1.4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 80
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.0,
+  "noir": 0.0,
+  "saturation": 1.0,
+  "vignette": 0.0,
+  "grain": 0.0,
+  "pourquoi": "neutre : l'etalonnage commun est pose une fois par l'encodeur commun"
+ },
+ "temps": [
+  {
+   "a": 0,
+   "course": 343.333333
+  },
+  {
+   "a": 0.666667,
+   "course": 344.0
+  },
+  {
+   "a": 1.533333,
+   "course": 344.866667
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 0.666667,
+   "note": "élan (sauté au montage)",
+   "camera": "fixe",
+   "pris": 0.97,
+   "decalage": [
+    2.5,
+    0.3,
+    0
+   ],
+   "fov": 50,
+   "cible": "expert-g6000481"
+  },
+  {
+   "de": 0.666667,
+   "a": 1.533333,
+   "camera": "fixe",
+   "pris": 0.97,
+   "decalage": [
+    2.5,
+    0.3,
+    0
+   ],
+   "fov": 50,
+   "cible": "expert-g6000481"
+  }
+ ],
+ "elan": {
+  "images": 40,
+  "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
+ },
+ "note_regles_chef": "verdict studio-essai-meute-v1 (6/12 4 h 08) : 8 sous-images ; traînées accent (0,4 s, 18 m au plus, éclat 1,4) ; aucun décalage latéral",
+ "utile": [
+  40,
+  92
+ ],
+ "tournage": "après la correction tmax du studio et un contrôle EXACT dans le navigateur (verdict chef essai v2) ; --labo ch1 (rejeu et cerveau copiés dans ch1/labo)"
+}
