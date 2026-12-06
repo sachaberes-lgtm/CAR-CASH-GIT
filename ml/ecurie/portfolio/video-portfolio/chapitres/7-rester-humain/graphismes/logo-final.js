@@ -47,9 +47,11 @@ function dessinerMot(ctx,m,o,t){
   const tout=sortie((t-fin+12)/20);
   if(tout>0){
     ctx.save();ctx.globalCompositeOperation='lighter';
-    const g=ctx.createRadialGradient(o.cx,o.cy,0,o.cx,o.cy,L*0.62);
-    g.addColorStop(0,'rgba(255,190,60,'+(0.28*tout*o.opacite)+')');g.addColorStop(0.5,'rgba(255,120,40,'+(0.10*tout*o.opacite)+')');g.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=g;ctx.fillRect(o.cx-L,o.cy-L*0.6,L*2,L*1.2);ctx.restore();
+    /* une ellipse serrée sur le mot (verdict essai v1 : le grand disque faisait une tache brune derrière le logo) */
+    ctx.translate(o.cx,o.cy);ctx.scale(1,0.32);
+    const g=ctx.createRadialGradient(0,0,0,0,0,L*0.6);
+    g.addColorStop(0,'rgba(255,190,60,'+(0.2*tout*o.opacite)+')');g.addColorStop(0.55,'rgba(255,140,50,'+(0.07*tout*o.opacite)+')');g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.fillRect(-L,-L,L*2,L*2);ctx.restore();
   }
   ctx.save();ctx.globalAlpha=o.opacite;
   for(let i=0;i<m.W;i++){

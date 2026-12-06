@@ -50,6 +50,14 @@ l'échelle de `ch3`, le studio `claude/video-studio-fadcd6`, les réglages `clau
   en échec (m3/m6 0,53–0,62 s ; m3/m8 6,12–6,23 s ; m2/m6 6,4–6,47 s). La règle de Sacha est « 0 m d'écart, on choisit l'instant et la
   meute » : m6 (nitro tenue) et m8 (réaction 50) sont retirées du plan, car elles sont dans les trois paires. Les traînées de leurs courses restent
   dans la pose longue (ce sont des courses jouées).
+- **Verdict essai v1 (6/12 ~6 h 45) appliqué** :
+  - les traînées s'arrêtent à leur tête ; les têtes partent sur les voitures (× 1), puis accélèrent de 1,5 s à l'ACCORD jusqu'à × 6 : 29 comètes ;
+  - régime max seul (29 courses) ;
+  - la caméra est recadrée hors ligne par la projection des trajectoires : `cote` 250 puis 350 m, `roulis` 15°, `vise` 550 m, montée basse 79 → 120 m jusqu'à 1,5 s.
+    La caméra drone n'a pas de lacet : elle vise toujours un point devant le groupe. C'est le glissement de côté qui sort le faisceau du logo et de la signature ;
+  - le logo se pose de gauche à droite ;
+  - les comètes vers le logo ont une traîne et partent d'une tête visible ;
+  - signature à 42 px sur un halo fondu ; voile retiré ; halo du logo resserré en ellipse.
 - **La pose longue de l'essai reste celle de la page de composition**, pas encore la `poseLongue` du studio (écrite le 6/12, jamais tournée
   au moment de l'essai : on ne risque pas la place de tournage dessus). À essayer pour le chapitre entier : traînées dans le rendu 3D, max seul (29 courses).
 - Nuit du 6/12 (Sacha dort) : signature comme le script, dernière image noire ; pas de plongée de drone ni d'orbite dans une vrille (ch. 1).
@@ -100,3 +108,4 @@ l'échelle de `ch3`, le studio `claude/video-studio-fadcd6`, les réglages `clau
 | 6/12 ~4 h 30 | La session chef source la phrase de la main de robot (décision de Sacha du 6/12, `donnees-xeon/RESUME.md`) et annonce le vrai expert : la phrase revient en B3, seule, 48 px, source citée. |
 | 6/12 ~6 h | Premier tournage de l'essai de la fin en échec (traversées) ; meute ramenée à 6 (m6, m8 retirées) ; studio repris de `claude/video-studio-fadcd6` ; casting/max arrivé : pose longue recomptée à 55 courses de 40 pilotes ; retournage en priorité 1. |
 | 6/12 ~6 h 40 | Essai de la fin retourné sans traversée (contrôle : aucune paire), composé (55 traînées, lumière qui monte, logo, signature 40 px), `verifier.cjs` ok:true ; tracé coupé aux sauts de plus de 25 m (traits droits parasites), voile doux sous le logo ; soumis : `validation/ch7-essai-10s-v1.md`. |
+| 6/12 ~7 h 15 | Verdict essai v1 (structure accordée) : comètes, max seul, recadrage simulé hors ligne puis tourné (v2, la boucle touchait la signature après 8,5 s → v3), signature 42 px, halo fondu ; retournage v3 en priorité 1. |

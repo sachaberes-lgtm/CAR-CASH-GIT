@@ -1,6 +1,6 @@
 {
   "nom": "ch7-fin-essai-10s",
-  "note": "ch7, essai de 10 s (v2 : montee basse 79 -> 120 m jusqu'a 1,5 s, puis la camera monte en glissant de 250 m sur le cote et tourne de 15 degres : le logo reste libre des l'ACCORD, la boucle passe dans le tiers droit ; cadrage choisi hors ligne par projection des 29 trajectoires max) de la fin (images 2 300 a 2 900 du chapitre) : la montee au-dessus de la meute a main humaine, graine 6000740, route 0, regime max, juste apres l'atterrissage du groupe (~9,5 s de course). La pose longue (vraies trajectoires) et le logo sont poses par-dessus par la page essai-fin/ du chapitre, avec camera.json.",
+  "note": "ch7, essai de 10 s (v2 : montee basse 79 -> 120 m jusqu'a 1,5 s, puis la camera monte en glissant de 250 m sur le cote et tourne de 15 degres : le logo et la signature restent libres de l'ACCORD a la fin, la boucle passe dans le tiers droit ; cadrage choisi hors ligne par projection des 29 trajectoires max) de la fin (images 2 300 a 2 900 du chapitre) : la montee au-dessus de la meute a main humaine, graine 6000740, route 0, regime max, juste apres l'atterrissage du groupe (~9,5 s de course). La pose longue (vraies trajectoires) et le logo sont poses par-dessus par la page essai-fin/ du chapitre, avec camera.json.",
   "ips": 60,
   "duree": 10,
   "sortie": {"largeur": 1920, "hauteur": 1080, "rendu": [3840, 2160], "sousImages": 4, "obturateur": 0.5},
@@ -20,9 +20,9 @@
   "plans": [
     {"de": 0, "a": 10, "camera": "drone", "cible": "groupe", "plat": true,
      "hauteur": {"cles": [[0, 79], [0.15, 120], [0.45, 333], [1, 370]]},
-     "recul": {"cles": [[0, 30], [0.15, 40], [0.45, 212], [1, 250]]},
-     "vise": {"cles": [[0, 60], [0.15, 70], [0.45, 304], [1, 350]]},
-     "cote": {"cles": [[0, 0], [0.15, 0], [0.45, 250], [1, 250]]},
+     "recul": {"cles": [[0, 30], [0.15, 40], [0.45, 212], [1, 350]]},
+     "vise": {"cles": [[0, 60], [0.15, 70], [0.45, 304], [1, 550]]},
+     "cote": {"cles": [[0, 0], [0.15, 0], [0.45, 250], [1, 350]]},
      "roulis": {"cles": [[0, 0], [0.15, 0], [0.45, 15], [1, 15]]},
      "fov": {"cles": [[0, 52], [0.45, 58], [1, 60]]}}
   ],

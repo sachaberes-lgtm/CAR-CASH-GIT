@@ -99,21 +99,21 @@ try{
       /* les têtes */
       for(const c of C){const t=tete(c,TH[k]);if(!t)continue;const p=K.proj(t[0],t[1],t[2]);if(!p)continue;
         const rr=Math.max(5,Math.min(22,3200/p[2]));const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],rr);
-        gr.addColorStop(0,'rgba(255,255,255,'+(0.85*lp)+')');gr.addColorStop(0.35,'rgba('+c.coul+','+(0.55*lp)+')');gr.addColorStop(1,'rgba('+c.coul+',0)');
+        /* les têtes se voient plus tôt que leurs traînées : on lit dès le début où finit chaque course (une traînée ne dépasse jamais sa tête) */
+        const lt=Math.min(1,lp*2.5);
+        gr.addColorStop(0,'rgba(255,255,255,'+(0.9*lt)+')');gr.addColorStop(0.35,'rgba('+c.coul+','+(0.6*lt)+')');gr.addColorStop(1,'rgba('+c.coul+',0)');
         g.fillStyle=gr;g.fillRect(p[0]-rr,p[1]-rr,rr*2,rr*2);}
       g.restore();
     }
-    /* un voile sombre et doux sous le logo et la signature : le faisceau des traînées passe derrière sans gêner la lecture */
-    const voile=lisse(lin(fc,LOGO.t0,ACCORD))*(fc>=NOIR?1-lin(fc,2966,2994):1);
-    if(voile>0){g.save();g.translate(LOGO.cx,LOGO.cy+40);g.scale(1,0.3);
-      const gv=g.createRadialGradient(0,0,0,0,0,780);gv.addColorStop(0,'rgba(4,2,20,'+(0.26*voile)+')');gv.addColorStop(0.6,'rgba(4,2,20,'+(0.16*voile)+')');gv.addColorStop(1,'rgba(4,2,20,0)');
-      g.fillStyle=gv;g.fillRect(-780,-780,1560,1560);g.restore();}
+    /* (le voile sous le logo est retiré : le recadrage de la caméra garde le faisceau hors du logo et de la signature) */
     /* la lumière monte des têtes vers les blocs du logo : des comètes à traîne douce, de la couleur de leur course puis dorées */
     if(fc>=LOGO.t0-56&&fc<LOGO.tFin+4){
       g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
       for(const b of BL){const ts=b.ta-56;if(fc<ts||fc>b.ta+2)continue;
         const c=C[b.src];const kd=Math.max(0,Math.min(TH.length-1,k-(fc-ts)));const t0=tete(c,TH[kd])||[c.p[(c.n-1)*3],c.p[(c.n-1)*3+1],c.p[(c.n-1)*3+2]];
-        const s=K.proj(t0[0],t0[1],t0[2]);if(!s)continue;
+        const s=K.proj(t0[0],t0[1],t0[2]);
+        /* une comète ne part que d'une tête visible (sinon un trait droit qui entre du bord) : le bloc se pose quand même, en fondu */
+        if(!s||s[0]<0||s[0]>W||s[1]<0||s[1]>H)continue;
         const dx=ox+b.i*LOGO.bloc+LOGO.bloc/2,dy=oy+b.j*LOGO.bloc+LOGO.bloc/2;
         const pt=u=>{const cx=s[0]+b.dev*500,cy=Math.min(s[1],dy)-200;const a=(1-u)*(1-u),bb=2*u*(1-u),cc=u*u;return [a*s[0]+bb*cx+cc*dx,a*s[1]+bb*cy+cc*dy];};
         const u=entree(Math.min(1,(fc-ts)/56));const cc=c.coul.split(',').map(Number),mix=v=>cc.map((x,i)=>Math.round(x+([255,200,90][i]-x)*v)).join(',');
