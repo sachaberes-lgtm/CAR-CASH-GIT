@@ -6,7 +6,7 @@ Session `ch1`, branche `claude/video-ch1-accroche-7186f8` (partie de `video-port
 
 | étape | état |
 |---|---|
-| découpage à l'image près | fait : `DECOUPAGE.md` (v1) |
+| découpage à l'image près | fait : `DECOUPAGE.md` (v2 : le jeu d'abord, trait + logo en 2,93 s) |
 | animatique | faite : `animatique/animatique.html` (maquette three.js, durées exactes, grille d'hypervitesse, son de remplacement coupé par défaut) ; publiée pour Sacha : https://claude.ai/artifact/UpXJGJTLhZuo9pTmnpvm6h (page privée, la boucle hypervitesse convertie en MP3 à côté, non commitée) |
 | demandes aux autres | envoyées : `$VIDEO_LABO/demandes/ch1-pour-{casting,studio,charte-son,ch7}.md` |
 | tournage | attend `STUDIO-PRET`, `REGLAGES-PRETS`, `CHARTE-PRETE`, les moments de `casting` |
@@ -20,12 +20,14 @@ Session `ch1`, branche `claude/video-ch1-accroche-7186f8` (partie de `video-port
 - **La musique revient sur « tout repart »** (image 1196) et non sur l'atterrissage.
 - **Le trait rose** de l'ouverture : la traînée de l'expert si le studio sait la montrer seule dans le noir, sinon un trait dessiné.
 - **La voiture de l'expert est dorée** à l'image (traînée rose) : le chapitre 3 montre l'expert en voiture dorée.
-- Meute : graine 6000740 (nuages, nuit), repérée par `casting` ; seule la route 0 est commune, la meute est donc filmée de 2,0 à ~9,5 s de course.
+- Meute : graine 6000740 (nuages, nuit), repérée par `casting` ; seule la route 0 est commune, la meute est donc filmée de ~0,6 à ~10 s de course.
+- **Le jeu d'abord** (Sacha, 6/12) : tout le chapitre est du vrai jeu filmé, sauf le logo (83 images). Trait d'ouverture (93 images, la traînée
+  de l'expert dans le jeu) + logo = 2,93 s. La mesure gagnée sur la v1 va à un plan de meute de plus (M2b, travelling latéral).
 
 ## Les réglages utilisés
 
 En attendant `REGLAGES-PRETS` : 1920 × 1080, 60 i/s, zone sûre de 5 % (96 × 54 px), Press Start 2P, palette du jeu (`code/css/etalonnage.css` :
-`--neoM` #ff3ec8, `--neoC` #00eaff, `--neoL` #b58cff, `--or` #ffd75e, `--k0` #07050f). Grille musicale : hypervitesse 174 BPM, entrée à l'image 120.
+`--neoM` #ff3ec8, `--neoC` #00eaff, `--neoL` #b58cff, `--or` #ffd75e, `--k0` #07050f). Grille musicale : hypervitesse 174 BPM, premier temps à l'image 92,86 (16 mesures avant le logo, qui commence à 1417).
 Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 
 ## Les chiffres à l'écran et leurs sources
@@ -46,3 +48,4 @@ Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 | quand | quoi |
 |---|---|
 | 6/12 | Découpage v1, animatique, demandes. Fusion de `video-portfolio` (08ae8f799) et des constats de `casting`. |
+| 6/12 | Consigne « le jeu d'abord » (fusion de `video-portfolio` 73556a0f9) : découpage v2 et animatique refaits, trait + logo 4,3 s → 2,93 s, plan M2b ajouté. |

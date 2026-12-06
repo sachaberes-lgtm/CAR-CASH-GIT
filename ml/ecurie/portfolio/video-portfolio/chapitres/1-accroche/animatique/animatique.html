@@ -54,11 +54,13 @@ brutal), la place du texte et le logo. Le son, s'il est allumé : la boucle hype
 <script>
 (function(){'use strict';
 /* ===== LA GRILLE ET LES PLANS (6/12, ch1 : le découpage, image près) ===== */
-const IPS=60,TOTAL=1500,TEMPS=60/174*IPS,MESURE=4*TEMPS,ENTREE=120;
+/* (6/12, consigne de Sacha : « le jeu d'abord ») le trait et le logo tiennent en 2,9 s : le logo dure une mesure et finit le chapitre,
+   la musique entre 16 mesures avant lui (image 92,86) */
+const IPS=60,TOTAL=1500,TEMPS=60/174*IPS,MESURE=4*TEMPS,ENTREE=TOTAL-83-16*MESURE;
 const premier=m=>Math.round(ENTREE+m*MESURE);
 const PLANS=[
- {id:'P01',nom:'le trait',de:0,a:120,sc:'trait',txt:'Noir. Un trait de lumière rose traverse l\'écran, s\'embrase → coupe franche sur l\'entrée de la musique.'},
- {id:'E1',nom:'poursuite basse',de:120,a:premier(1),sc:'E',txt:'L\'expert à main de robot au palier 30, pleine vitesse, nitro. Caméra à 0,5 m du sol, 5 m derrière.'},
+ {id:'P01',nom:'le trait',de:0,a:premier(0),sc:'trait',txt:'Noir. Un trait de lumière rose traverse l\'écran (dans le jeu : la traînée de l\'expert seule dans le noir), s\'embrase → coupe franche sur l\'entrée de la musique.'},
+ {id:'E1',nom:'poursuite basse',de:premier(0),a:premier(1),sc:'E',txt:'L\'expert à main de robot au palier 30, pleine vitesse, nitro. Caméra à 0,5 m du sol, 5 m derrière.'},
  {id:'E2',nom:'face à face',de:premier(1),a:premier(2),sc:'E',txt:'La voiture fonce vers l\'objectif et le dépasse au ras.'},
  {id:'E3',nom:'rasant',de:premier(2),a:premier(3),sc:'E',txt:'Virage serré à pleine vitesse, travelling latéral au ras de la route.'},
  {id:'E4',nom:'le raccourci',de:premier(3),a:premier(4),sc:'E',txt:'Elle quitte la route exprès, s\'envole, ailes ouvertes ; l\'autre route en contrebas.'},
@@ -66,19 +68,20 @@ const PLANS=[
  {id:'E6',nom:'atterrissage parfait',de:premier(5),a:premier(6),sc:'E',txt:'Pose sur le 2e temps, étincelles, elle repart. Caméra basse au bord de la route.'},
  {id:'M1',nom:'le drone plonge',de:premier(6),a:premier(8),sc:'M',txt:'Vue du ciel sur 16 bots sur la même route ; la caméra plonge jusqu\'au ras de la meute.'},
  {id:'M2',nom:'dans la meute',de:premier(8),a:premier(9),sc:'M',txt:'Au milieu des 16 : un dépassement de chaque côté de l\'objectif.'},
- {id:'M3',nom:'ils décollent ensemble',de:premier(9),a:premier(10),sc:'M',txt:'Trois bots quittent la route ensemble au-dessus de la mer de nuages. La musique s\'arrête net à l\'image 940.'},
- {id:'T1',nom:'le temps ralentit',de:premier(10),a:premier(11),sc:'M',txt:'Speed ramp : le temps tombe de 1 à 0 pendant qu\'ils montent, ailes ouvertes.'},
- {id:'T2',nom:'le temps arrêté',de:premier(11),a:premier(13),sc:'M',txt:'Temps figé à l\'instant du croisement ; la caméra fait le tour complet de la scène figée.'},
- {id:'T3',nom:'tout repart',de:premier(13),a:premier(14),sc:'M',txt:'Tout repart d\'un coup (vitesse 1,6) ; la musique revient pleine. Fouet de caméra, poursuite qui plonge.'},
- {id:'L',nom:'atterrissage',de:premier(14),a:premier(15),sc:'M',txt:'Pose sur le premier temps (image 1279), elle fonce et passe au-dessus de la caméra.'},
- {id:'LOGO',nom:'flash, CASH CAR',de:premier(15),a:TOTAL,sc:'logo',txt:'Flash blanc, le logo CASH CAR pixel or extrudé frappe sur le premier temps (image 1361) et reste.'}
+ {id:'M2b',nom:'la meute défile',de:premier(9),a:premier(10),sc:'M',txt:'Travelling latéral au ras de la route : la meute défile de profil, traînées de toutes les couleurs.'},
+ {id:'M3',nom:'ils décollent ensemble',de:premier(10),a:premier(11),sc:'M',txt:'Dix bots quittent la route ensemble au-dessus de la mer de nuages (graine 6000740, 6,4 s). La musique s\'arrête net 8 images avant la mesure suivante.'},
+ {id:'T1',nom:'le temps ralentit',de:premier(11),a:premier(12),sc:'M',txt:'Speed ramp : le temps tombe de 1 à 0 pendant qu\'ils montent, ailes ouvertes.'},
+ {id:'T2',nom:'le temps arrêté',de:premier(12),a:premier(14),sc:'M',txt:'Temps figé à l\'instant du croisement ; la caméra fait le tour complet de la scène figée.'},
+ {id:'T3',nom:'tout repart',de:premier(14),a:premier(15),sc:'M',txt:'Tout repart d\'un coup (vitesse 1,6) ; la musique revient pleine. Fouet de caméra, poursuite qui plonge.'},
+ {id:'L',nom:'atterrissage',de:premier(15),a:premier(16),sc:'M',txt:'Pose sur le premier temps (image '+premier(15)+'), elle fonce et passe au-dessus de la caméra.'},
+ {id:'LOGO',nom:'flash, CASH CAR',de:premier(16),a:TOTAL,sc:'logo',txt:'Flash blanc, le logo CASH CAR pixel or extrudé frappe sur le premier temps (image '+premier(16)+') : une mesure, 1,38 s.'}
 ];
 const planDe=f=>PLANS.find(p=>f>=p.de&&f<p.a)||PLANS[PLANS.length-1];
-const COUPE_MUSIQUE=940,RETOUR_MUSIQUE=premier(13);
+const COUPE_MUSIQUE=premier(11)-8,RETOUR_MUSIQUE=premier(14);
 
 /* ===== LA VITESSE DU TEMPS DE LA MEUTE (T1 ralenti, T2 figé, T3 départ brutal) ===== */
 const vitesseTemps=f=>{
-  const a=premier(10),b=premier(11),c=premier(13);
+  const a=premier(11),b=premier(12),c=premier(14);
   if(f<a)return 1;
   if(f<b){const u=(f-a)/(b-a);if(f>=b-8)return .04*(b-f)/8;return 1-(.96)*(1-Math.pow(1-u,3));}
   if(f<c)return 0;
@@ -90,7 +93,7 @@ const TAU_M=new Float64Array(TOTAL+1);
 {let t=0;for(let f=0;f<=TOTAL;f++){TAU_M[f]=t;if(f>=premier(6))t+=vitesseTemps(f)/IPS;}}
 const tauM=f=>TAU_M[Math.max(0,Math.min(TOTAL,f|0))]-TAU_M[premier(6)];
 const tauE=f=>(f-ENTREE)/IPS;
-const T_FIGE=tauM(premier(11)),T_POSE=tauM(premier(14)),T_SAUT=2*T_FIGE-T_POSE;
+const T_FIGE=tauM(premier(12)),T_POSE=tauM(premier(15)),T_SAUT=2*T_FIGE-T_POSE;
 
 /* ===== THREE : la scène ===== */
 const glc=document.getElementById('gl'),ov=document.getElementById('ov'),g=ov.getContext('2d');
@@ -257,6 +260,8 @@ function cameraMeute(pl,f){
     const p=haut.clone().lerp(bas,e);p.add(V(0,25*Math.sin(Math.PI*e),0));
     const cib=c.clone().addScaledVector(fw,lerp(20,60,e));const up=fw.clone().lerp(UP,sm(.2,.9,e)).normalize();return regle(p,cib,lerp(55,50,e),up);}
   case 'M2':{const s=60+VM*t,c=centreC(s),fw=centreC(s+1).sub(c).normalize();return regle(c.clone().add(V(0,.75,0)).add(secousse(f,.05)),c.clone().addScaledVector(fw,40).add(V(0,.6,0)),58);}
+  case 'M2b':{const c=centreMeute(t),fw=centreC(-c.z+1).sub(centreC(-c.z)).normalize(),dr=fw.clone().cross(UP).normalize();
+    return regle(c.clone().addScaledVector(dr,-17).addScaledVector(fw,lerp(-14,10,u)).setY(c.y+1.1),c.clone().addScaledVector(fw,lerp(-4,14,u)).setY(c.y+.8),44);}
   case 'M3':{const sw=SAUTEURS.map(i=>poseMeute(meute[i],t).p),c=sw[0].clone().add(sw[1]).multiplyScalar(.5),fw=centreC(-c.z+1).sub(centreC(-c.z)).normalize(),dr=fw.clone().cross(UP).normalize();
     return regle(c.clone().addScaledVector(dr,-30).addScaledVector(fw,-10).setY(lerp(3,c.y*.6+6,ease(u))),c.clone().addScaledVector(fw,8),48);}
   case 'T1':{const sw=SAUTEURS.map(i=>poseMeute(meute[i],t).p),c=sw[0].clone().add(sw[1]).multiplyScalar(.5),fw=centreC(-c.z+1).sub(centreC(-c.z)).normalize(),dr=fw.clone().cross(UP).normalize();
@@ -277,7 +282,7 @@ function cameraMeute(pl,f){
 let reperes=true;
 function trait(f){
   g.fillStyle='#000';g.fillRect(0,0,1920,1080);
-  const u=f/119,tete=-80+2100*Math.pow(cl(f/104,0,1),1.7),ep=1.5+10*sm(.25,.95,u);
+  const P=premier(0),u=f/(P-1),tete=-80+2100*Math.pow(cl(f/(.87*P),0,1),1.7),ep=1.5+10*sm(.25,.95,u);
   const yDe=x=>540+Math.sin(x*.0045+1.3)*42*(1-sm(.5,1,u))+Math.sin(x*.013)*6*(1-u);
   g.save();g.globalCompositeOperation='lighter';
   for(const [lw,a,blur] of [[ep*7,.10,60],[ep*3,.35,24],[ep,1,0]]){
@@ -285,12 +290,12 @@ function trait(f){
     g.strokeStyle=`rgba(255,62,200,${a})`;g.lineWidth=lw;g.shadowColor='#ff3ec8';g.shadowBlur=blur;g.lineCap='round';g.stroke();}
   g.shadowBlur=0;
   if(tete<1920){const y=yDe(tete);const d=g.createRadialGradient(tete,y,0,tete,y,90);d.addColorStop(0,'rgba(255,240,250,1)');d.addColorStop(.25,'rgba(255,62,200,.7)');d.addColorStop(1,'rgba(255,62,200,0)');g.fillStyle=d;g.fillRect(tete-90,y-90,180,180);}
-  const fl=sm(96,119,f);if(fl>0){const d=g.createRadialGradient(960,540,0,960,540,1200*fl+50);d.addColorStop(0,`rgba(255,235,248,${fl})`);d.addColorStop(.35,`rgba(255,62,200,${.85*fl})`);d.addColorStop(1,`rgba(255,62,200,${.25*fl})`);g.fillStyle=d;g.fillRect(0,0,1920,1080);}
+  const fl=sm(.8*P,P-1,f);if(fl>0){const d=g.createRadialGradient(960,540,0,960,540,1200*fl+50);d.addColorStop(0,`rgba(255,235,248,${fl})`);d.addColorStop(.35,`rgba(255,62,200,${.85*fl})`);d.addColorStop(1,`rgba(255,62,200,${.25*fl})`);g.fillStyle=d;g.fillRect(0,0,1920,1080);}
   g.restore();
 }
 const MARGE_X=96,MARGE_Y=54;   /* la zone sûre (5 %) en attendant la grille de la charte */
 function palier(f){
-  const a=sm(132,140,f)*(1-sm(600,616,f));if(a<=0)return;
+  const a=sm(premier(0)+12,premier(0)+20,f)*(1-sm(premier(6)-16,premier(6),f));if(a<=0)return;
   g.save();g.globalAlpha=a;g.font='26px "Press Start 2P"';g.textBaseline='alphabetic';g.textAlign='right';
   const x=1920-MARGE_X,y=1080-MARGE_Y-16;g.fillStyle='rgba(7,5,15,.45)';g.fillText('PALIER 30',x+3,y+3);
   g.fillStyle='#fff7ee';g.fillText('PALIER ',x-g.measureText('30').width,y);g.fillStyle='#ffd75e';g.fillText('30',x,y);
@@ -310,7 +315,7 @@ function fabriquerLogo(){const x=LOGO.getContext('2d'),T=150;x.clearRect(0,0,160
   logoPret=true;}
 const BRILLE=document.createElement('canvas');BRILLE.width=1600;BRILLE.height=420;
 function logo(f){
-  const d=f-premier(15);g.fillStyle='#07050f';g.fillRect(0,0,1920,1080);
+  const d=f-premier(16);g.fillStyle='#07050f';g.fillRect(0,0,1920,1080);
   const v=g.createRadialGradient(960,560,0,960,560,1100);v.addColorStop(0,'rgba(90,31,122,.55)');v.addColorStop(1,'rgba(7,5,15,0)');g.fillStyle=v;g.fillRect(0,0,1920,1080);
   /* les braises d'or */
   g.save();g.globalCompositeOperation='lighter';for(let k=0;k<90;k++){const a=hache(k*91.7),b=hache(k*17.3);
@@ -319,16 +324,16 @@ function logo(f){
   const k=d<9?lerp(1.18,.985,ease(d/9)):d<16?lerp(.985,1,ease((d-9)/7)):1+.0004*(d-16);
   g.save();g.translate(960,520);g.scale(k,k);g.drawImage(LOGO,-800,-210);
   /* la lumière qui balaie les lettres */
-  const sw=(f-1395)/40;if(sw>0&&sw<1){const b=BRILLE.getContext('2d');b.clearRect(0,0,1600,420);b.globalCompositeOperation='source-over';b.drawImage(LOGO,0,0);
+  const sw=(f-premier(16)-22)/36;if(sw>0&&sw<1){const b=BRILLE.getContext('2d');b.clearRect(0,0,1600,420);b.globalCompositeOperation='source-over';b.drawImage(LOGO,0,0);
     b.globalCompositeOperation='source-in';const x0=-300+2200*ease(sw),gr=b.createLinearGradient(x0-160,0,x0+160,60);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');
     b.fillStyle=gr;b.fillRect(0,0,1600,420);g.globalCompositeOperation='lighter';g.drawImage(BRILLE,-800,-210);}
   g.restore();
 }
-function flash(f){const p=premier(15);const a=f<p?sm(p-3,p,f):f<p+2?1:1-sm(p+2,p+15,f);if(a>0){g.fillStyle=`rgba(255,255,255,${a})`;g.fillRect(0,0,1920,1080);}}
+function flash(f){const p=premier(16);const a=f<p?sm(p-3,p,f):f<p+2?1:1-sm(p+2,p+15,f);if(a>0){g.fillStyle=`rgba(255,255,255,${a})`;g.fillRect(0,0,1920,1080);}}
 function repere(f,pl){if(!reperes)return;g.save();g.font='15px ui-monospace,Menlo,monospace';g.textBaseline='top';g.fillStyle='rgba(7,5,15,.6)';
   const s=`ANIMATIQUE · ${pl.id} · ${pl.nom} · image ${f}  (maquette, pas une image du jeu)`;const w=g.measureText(s).width;g.fillRect(MARGE_X-8,MARGE_Y-6,w+16,28);
   g.fillStyle='#c9bdf0';g.fillText(s,MARGE_X,MARGE_Y);
-  if(pl.sc==='M'&&f>=premier(10)&&f<premier(14)){const vt=vitesseTemps(f);g.fillStyle='rgba(7,5,15,.6)';g.fillRect(MARGE_X-8,MARGE_Y+26,250,28);g.fillStyle=vt===0?'#00eaff':'#ffd75e';g.fillText('temps × '+vt.toFixed(2)+(vt===0?'  FIGÉ':''),MARGE_X,MARGE_Y+32);}
+  if(pl.sc==='M'&&f>=premier(11)&&f<premier(15)){const vt=vitesseTemps(f);g.fillStyle='rgba(7,5,15,.6)';g.fillRect(MARGE_X-8,MARGE_Y+26,250,28);g.fillStyle=vt===0?'#00eaff':'#ffd75e';g.fillText('temps × '+vt.toFixed(2)+(vt===0?'  FIGÉ':''),MARGE_X,MARGE_Y+32);}
   const m=(f-ENTREE)/MESURE;if(f>=ENTREE&&!(f>=COUPE_MUSIQUE&&f<RETOUR_MUSIQUE)){const ph=((f-ENTREE)%TEMPS)/TEMPS;if(ph<.2){g.fillStyle=Math.abs(m-Math.round(m))<.05?'rgba(255,62,200,.9)':'rgba(181,140,255,.6)';g.fillRect(1920-MARGE_X-14,MARGE_Y,14,14);}}
   g.restore();}
 
@@ -373,15 +378,15 @@ function programmerSon(f0){arreterSon();if(!sonOn||!AC)return;const t0=AC.curren
     s.start(at(d),((d-ENTREE)/IPS)%tampon.duration);s.stop(at(a));noeuds.push(s);};
   musique(ENTREE,COUPE_MUSIQUE);musique(RETOUR_MUSIQUE,TOTAL);
   /* le souffle grave qui monte (P01) */
-  if(f0<116){const s=AC.createBufferSource();s.buffer=bruit(2.2);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(80,at(f0));lp.frequency.exponentialRampToValueAtTime(900,at(116));
-    const gg=AC.createGain();gg.gain.setValueAtTime(.0001,at(f0));gg.gain.exponentialRampToValueAtTime(.9,at(116));gg.gain.setValueAtTime(0,at(118));s.connect(lp).connect(gg).connect(maitre);s.start(at(f0),f0/IPS);noeuds.push(s);}
+  if(f0<premier(0)-4){const s=AC.createBufferSource();s.buffer=bruit(2.2);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(80,at(f0));lp.frequency.exponentialRampToValueAtTime(900,at(premier(0)-4));
+    const gg=AC.createGain();gg.gain.setValueAtTime(.0001,at(f0));gg.gain.exponentialRampToValueAtTime(.9,at(premier(0)-4));gg.gain.setValueAtTime(0,at(premier(0)-2));s.connect(lp).connect(gg).connect(maitre);s.start(at(f0),f0/IPS);noeuds.push(s);}
   /* les impacts de remplacement */
-  for(const f of [ENTREE,premier(3),premier(5)+21,premier(6),premier(7),premier(8),premier(9),RETOUR_MUSIQUE,premier(14),premier(15)]){if(f<f0)continue;
+  for(const f of [premier(0),premier(3),premier(5)+21,premier(6),premier(7),premier(8),premier(9),premier(10),RETOUR_MUSIQUE,premier(15),premier(16)]){if(f<f0)continue;
     const o=AC.createOscillator(),gg=AC.createGain();o.frequency.setValueAtTime(120,at(f));o.frequency.exponentialRampToValueAtTime(38,at(f)+.35);gg.gain.setValueAtTime(.9,at(f));gg.gain.exponentialRampToValueAtTime(.001,at(f)+.5);
     o.connect(gg).connect(maitre);o.start(at(f));o.stop(at(f)+.55);noeuds.push(o);}
   /* la note tenue du temps arrêté */
-  if(f0<premier(13)-4){const de=Math.max(premier(11)-30,f0),o=AC.createOscillator(),gg=AC.createGain();o.type='triangle';o.frequency.value=92.5;gg.gain.setValueAtTime(.0001,at(de));gg.gain.exponentialRampToValueAtTime(.18,at(Math.max(de+1,premier(11))));gg.gain.setValueAtTime(.18,at(premier(13)-4));gg.gain.exponentialRampToValueAtTime(.0001,at(premier(13)));
-    o.connect(gg).connect(maitre);o.start(at(de));o.stop(at(premier(13))+.05);noeuds.push(o);}
+  if(f0<premier(14)-4){const de=Math.max(premier(12)-30,f0),o=AC.createOscillator(),gg=AC.createGain();o.type='triangle';o.frequency.value=92.5;gg.gain.setValueAtTime(.0001,at(de));gg.gain.exponentialRampToValueAtTime(.18,at(Math.max(de+1,premier(12))));gg.gain.setValueAtTime(.18,at(premier(14)-4));gg.gain.exponentialRampToValueAtTime(.0001,at(premier(14)));
+    o.connect(gg).connect(maitre);o.start(at(de));o.stop(at(premier(14))+.05);noeuds.push(o);}
 }
 
 /* ===== LA LECTURE ===== */
