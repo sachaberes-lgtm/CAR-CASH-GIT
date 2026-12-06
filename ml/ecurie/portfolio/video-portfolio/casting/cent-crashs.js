@@ -10,10 +10,13 @@
 const fs=require('fs'),path=require('path'),M=require('./moments');
 const A=process.argv.slice(2),opt=(n,d)=>{const i=A.indexOf('--'+n);return i>=0?A[i+1]:d;};
 const C=JSON.parse(fs.readFileSync(A[0],'utf8')),NB=+opt('n',100);
+/* --avant 85 : seulement les morts d'avant 85 s de course. MESURE du 6/12 (casting/CONSTATS.md) : les parties de l'echelle, jouees sous Node 24,
+   ne se refont sous Node 26 qu'a l'identique jusqu'a ~90 s ; une mort plus tardive ne se rejoue pas telle quelle. */
+const AVANT=+opt('avant',1e9);
 const morts=[];
 for(const p of C.pilotes)for(const f of fs.readdirSync(p.parties).filter(f=>/\.json\.gz$/.test(f))){
   const P=M.charger(path.join(p.parties,f)),c=P.partie,col={};c.cols.forEach((n,i)=>col[n]=i);const E=c.ech,ev=c.ev||[];
-  for(const e of ev){if(e[1]!=='mort')continue;const t=e[0];
+  for(const e of ev){if(e[1]!=='mort'||e[0]>=AVANT)continue;const t=e[0];
     /* l'etat juste avant la mort : le dernier echantillon a moins de 1 s avant */
     let q=null,fig=false;for(let i=E.length-1;i>=0;i--){if(E[i][col.t]<=t-0.05){q=E[i];break;}}
     if(!q||t-q[col.t]>1)continue;
@@ -37,7 +40,7 @@ for(const m of morts){if(pris.length>=NB)break;const k=m.pilote+m.graine+m.t;if(
 for(const m of morts){if(pris.length>=NB)break;const k=m.pilote+m.graine+m.t;if(vus.has(k)||(qP[m.pilote]||0)>=Math.ceil(NB/6))continue;
   if(pris.some(x=>x.graine===m.graine&&x.carte===m.carte&&Math.abs(x.t-m.t)<20))continue;
   vus.add(k);pris.push(m);qC[m.cause]=(qC[m.cause]||0)+1;qM[m.carte]=(qM[m.carte]||0)+1;qP[m.pilote]=(qP[m.pilote]||0)+1;}
-const sortie={scene:'cent-crashs',jeu:'cashcar-v1627',source:'parties deja jouees : '+C.pilotes.map(p=>p.parties).join(', '),
+const sortie={scene:'cent-crashs',avant_s:AVANT<1e9?AVANT:null,jeu:'cashcar-v1627',source:'parties deja jouees : '+C.pilotes.map(p=>p.parties).join(', '),
   regle:'note de spectacle = vitesse/400 + 1 en l\'air + hauteur/30 (2 au plus) + 1,5 figure en cours + 3/racine(nombre de morts de cette cause) + 0,3 apres 20 s ; quotas : cause <= n/6, map <= n/5, pilote <= n/6 ; choix du casting',
   morts_lues:morts.length,causes_lues:parCause,choisies:pris.length,
   compte:{causes:qC,maps:qM,pilotes:qP},morts:pris.map((m,i)=>Object.assign({rang:i+1},m))};
