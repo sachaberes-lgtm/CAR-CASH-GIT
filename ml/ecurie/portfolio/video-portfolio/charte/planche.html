@@ -6,51 +6,59 @@
 <script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/police.js"></script>
 <script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/charte.js"></script>
 <script>
-/* (6/12/2026, charte-son) LA PLANCHE DE LA CHARTE : tous les composants, l'un après l'autre, sur une photo du jeu (Pics de Jade, nuit) et sur noir.
+/* (6/12/2026, charte-son) LA PLANCHE DE LA CHARTE : tous les composants, l'un après l'autre, sur des images du jeu (les plus claires d'abord).
    ?mode=contact[&images=0,30,…]  une planche contact (PNG) des images demandées, pour régler vite (composées sans étalonnage)
    ?mode=video                    la vidéo entière par l'encodeur commun (film étalonné + habillage) → planche-charte.mp4 */
 const Q=new URLSearchParams(location.search),R={};window.__resultat=R;const dire=s=>{window.__etat=s;document.getElementById('etat').textContent=s;};
 const W=1920,H=1080,K=CHARTE,C=K.C;
-/* LE DÉROULÉ : [début, durée, ce qui se dessine, fond] ; les chiffres du compteur ici sont une démonstration, PAS des données (rien de ceci ne va dans la vidéo) */
+/* LE DÉROULÉ v2 (6/12, nuit : « le jeu d'abord ») : tout se pose SUR des images du jeu, et d'abord sur les plus claires (nuages à midi, banquise,
+   dunes) : le pire cas de lisibilité. [début, durée, ce qui se dessine, fond] ; les chiffres ici sont une démonstration, PAS des données. */
 const SEQ=[
-  [0,24,(g,f)=>K.flash(g,f,{duree:24}),'noir'],
-  [0,170,(g,f)=>K.logo(g,f,{p:24,cy:500,sousTitre:'[NOM DU COLLECTIF]'}),'noir'],
-  [170,60,(g,f)=>K.titreChapitre(g,f,{numero:'02',titre:'LE JEU'}),'photo'],
-  [240,60,(g,f)=>K.lieu(g,f,{nom:'PICS DE JADE'}),'photo'],
-  [300,190,(g,f)=>K.compteur(g,f,{etiquette:'PALIER',valeur:i=>Math.min(30,1+Math.floor(i/6)),chiffres:2,seuils:[[30,C.or]]}),'photo'],
-  [300,190,(g,f)=>K.mention(g,f,{texte:'DÉMONSTRATION',coin:'hd',duree:190}),'photo'],
-  [490,140,(g,f)=>K.texteQuiSEcrit(g,f,{texte:'LES BOTS GARDENT UNE MAIN HUMAINE',cadence:2,debutSortie:110}),'photo'],
-  [630,80,(g,f)=>K.carton(g,f,{mot:'GALÈRE',chiffre:'1'}),'noir'],
-  [710,80,(g,f)=>K.mot(g,f,{texte:'NON.',centre:true,p:16}),'noir'],
-  [790,150,(g,f)=>K.compteur(g,f,{etiquette:'GÉNÉRATION',valeur:i=>Math.round(8+200*Math.pow(Math.min(1,i/120),1.6)),chiffres:3,p:12,x:K.G.gauche,ligne:600}),'photo'],
-  [940,180,(g,f)=>K.etiquette(g,f,{texte:'GÉN. 0',x:1250+Math.round(20*Math.sin(f/20)),y:540,duree:180}),'photo'],
-  [940,180,(g,f)=>K.compteur(g,f,{etiquette:'CHRONO',valeur:i=>i*100/60,format:n=>{const c=Math.max(0,Math.round(n)),s=Math.floor(c/100);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'.'+String(c%100).padStart(2,'0');},p:6,aligne:'droite',ligne:K.G.ligneHaut+48}),'photo'],
-  [940,180,(g,f)=>K.barre(g,f,{valeur:i=>i<60?1:i<70?0.62:i<120?0.62:0.2,etiquette:'VIE'}),'photo'],
-  [940,180,(g,f)=>K.texteQuiSEcrit(g,f,{texte:'FIGURES · RACCOURCIS',x:K.G.gauche,ligne:K.G.ligneBas-64,p:4,cadence:2}),'photo'],
+  [0,24,(g,f)=>K.flash(g,f,{duree:24}),'nuages-midi'],
+  [0,170,(g,f)=>K.logo(g,f,{p:24,cy:470,sousTitre:'[NOM DU COLLECTIF]'}),'nuages-midi'],  /* sous-titre lisible de l'image 30 à 170 : 2,3 s ; dans la vidéo, le logo tient plus */
+  [170,60,(g,f)=>K.titreChapitre(g,f,{numero:2,titre:'LE JEU'}),'banquise-midi'],
+  [230,10,()=>{},'banquise-midi'],
+  [240,60,(g,f)=>K.titreChapitre(g,f,{numero:5,titre:'LES GALÈRES'}),'nuages-midi'],
+  [240,80,(g,f)=>K.lieu(g,f,{nom:'MER DE NUAGES',duree:80}),'nuages-midi'],
+  [320,190,(g,f)=>K.compteur(g,f,{etiquette:'PALIER',valeur:i=>Math.min(30,1+Math.floor(i/6)),chiffres:2,seuils:[[30,C.or]],but:30}),'dunes-matin'],
+  [510,150,(g,f)=>K.texteQuiSEcrit(g,f,{texte:'LES BOTS GARDENT UNE MAIN HUMAINE',debutSortie:120}),'banquise-midi'],
+  [660,80,(g,f)=>K.mot(g,f,{texte:'RESTER HUMAIN.',centre:true,p:12,assombrir:0.35}),'canyon-matin'],
+  [740,120,(g,f)=>K.compteur(g,f,{etiquette:'GÉNÉRATION',valeur:i=>Math.round(8+200*Math.pow(Math.min(1,i/100),1.6)),chiffres:3,p:12}),'nuages-midi'],
+  [740,120,(g,f)=>K.mention(g,f,{texte:'PALIER 30',coin:'hd',duree:120}),'nuages-midi'],
+  [740,120,(g,f)=>K.etiquette(g,f,{texte:'GÉN. 0',x:1100+Math.round(20*Math.sin(f/20)),y:560,duree:120}),'nuages-midi'],
+  [860,150,(g,f)=>K.compteur(g,f,{etiquette:'CHRONO',valeur:i=>i*100/60,format:n=>{const c=Math.max(0,Math.round(n)),s=Math.floor(c/100);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'.'+String(c%100).padStart(2,'0');},p:6,aligne:'droite',ligne:K.G.ligneHaut+48}),'jade-midi'],
+  [860,150,(g,f)=>K.barre(g,f,{valeur:i=>i<50?1:i<120?0.62:0.2,etiquette:'VIE'}),'jade-midi'],
+  [1010,120,(g,f)=>K.compteur(g,f,{etiquette:'FIGURES',valeur:i=>Math.min(33,Math.floor(i/3)),chiffres:2}),'dunes-matin'],
+  [1010,120,(g,f)=>K.compteur(g,f,{etiquette:'RACCOURCIS',valeur:i=>Math.min(18,Math.floor(i/5)),chiffres:2,x:840}),'dunes-matin'],
+  [1130,80,(g,f)=>K.carton(g,f,{mot:'GALÈRE',chiffre:'1'}),'canyon-matin'],
+  [1210,60,(g,f)=>K.carton(g,f,{mot:'GALÈRE',chiffre:'2',fond:'plat'}),'noir'],
 ];
-const DUREE=1120;
-const fondA=new OffscreenCanvas(W,H),hab=new OffscreenCanvas(W,H),gh=hab.getContext('2d');let photo=null;
-async function chargerPhoto(){const r=await fetch('/depot/VERSION PRINCIPALE/repertoire-maps/img/jade-nuit.jpg');photo=await createImageBitmap(await r.blob());
-  const g=fondA.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(photo,0,0,W,H);}
+const DUREE=1270,FONDS=['nuages-midi','banquise-midi','dunes-matin','canyon-matin','jade-midi'];
+const hab=new OffscreenCanvas(W,H),gh=hab.getContext('2d'),PH={};
+async function chargerPhotos(){for(const n of FONDS){const r=await fetch('/depot/VERSION PRINCIPALE/repertoire-maps/img/'+n+'.jpg');const im=await createImageBitmap(await r.blob());
+  const c=new OffscreenCanvas(W,H),g=c.getContext('2d');g.imageSmoothingQuality='high';
+  /* la photo couvre l'écran (recadrée au centre) */
+  const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(W-w)/2,(H-h)/2,w,h);PH[n]=c;}}
 function composer(f){
   gh.setTransform(1,0,0,1,0,0);gh.globalAlpha=1;gh.globalCompositeOperation='source-over';gh.clearRect(0,0,W,H);let fond='noir';
-  for(const [a,d,dessin,fd] of SEQ){if(f>=a&&f<a+d){dessin(gh,f-a);if(fd==='photo')fond='photo';}}
+  for(const [a,d,dessin,fd] of SEQ){if(f>=a&&f<a+d){if(fd!=='noir')fond=fd;}}
+  for(const [a,d,dessin] of SEQ){if(f>=a&&f<a+d)dessin(gh,f-a);}
   return fond;
 }
 (async()=>{try{
-  await document.fonts.ready;await chargerPhoto();
+  await document.fonts.ready;await chargerPhotos();
   if((Q.get('mode')||'contact')==='contact'){
-    const L=(Q.get('images')||'2,12,30,120,176,184,200,215,246,270,330,380,489,560,601,636,648,714,722,800,801,802,900,960,1000,1012,1030,1070,1100,1119').split(',').map(Number);
+    const L=(Q.get('images')||'3,20,60,140,172,174,176,178,200,226,236,250,262,330,420,500,516,530,560,664,672,700,760,850,880,1000,1060,1120,1140,1180').split(',').map(Number);
     const cols=5,lw=480,lh=270,rows=Math.ceil(L.length/cols),P=new OffscreenCanvas(cols*lw,rows*(lh+20)),gp=P.getContext('2d');gp.fillStyle='#222';gp.fillRect(0,0,P.width,P.height);
     const tmp=new OffscreenCanvas(W,H),gt=tmp.getContext('2d');
-    L.forEach((f,i)=>{const fond=composer(f);gt.fillStyle='#000';gt.fillRect(0,0,W,H);if(fond==='photo')gt.drawImage(fondA,0,0);gt.drawImage(hab,0,0);
+    L.forEach((f,i)=>{const fond=composer(f);gt.fillStyle='#000';gt.fillRect(0,0,W,H);if(fond!=='noir')gt.drawImage(PH[fond],0,0);gt.drawImage(hab,0,0);
       const x=(i%cols)*lw,y=Math.floor(i/cols)*(lh+20);gp.imageSmoothingQuality='high';gp.drawImage(tmp,x,y,lw,lh);gp.fillStyle='#fff';gp.font='14px monospace';gp.fillText('image '+f,x+6,y+lh+15);});
     /* une image en taille réelle aussi, pour juger la netteté */
-    const unique=+(Q.get('pleine')||215);composer(unique);gt.fillStyle='#000';gt.fillRect(0,0,W,H);if(composer(unique)==='photo')gt.drawImage(fondA,0,0);gt.drawImage(hab,0,0);
+    const unique=+(Q.get('pleine')||205);gt.fillStyle='#000';gt.fillRect(0,0,W,H);const fu=composer(unique);if(fu!=='noir')gt.drawImage(PH[fu],0,0);gt.drawImage(hab,0,0);
     for(const [nom,c] of [['planche-contact.png',P],['planche-pleine.png',tmp]]){const b=await c.convertToBlob({type:'image/png'});await fetch('/sauver?nom='+nom+'&neuf=1',{method:'POST',body:b});}
     dire('FINI contact '+L.length+' images');return;}
   const enc=await EncodeurCommun.ouvrir({nom:'planche-charte.mp4',images:DUREE});
-  for(let f=0;f<DUREE;f++){const fond=composer(f);await enc.image({film:fond==='photo'?fondA:null,habillage:hab,coupe:[170,630,710,790].includes(f)});if(f%60===0)dire('image '+f+'/'+DUREE);}
+  for(let f=0;f<DUREE;f++){const fond=composer(f);await enc.image({film:fond!=='noir'?PH[fond]:null,habillage:hab,coupe:[170,240,320,510,660,740,860,1010,1130,1210].includes(f)});if(f%60===0)dire('image '+f+'/'+DUREE);}
   const b=await enc.fermer();R.bilan=b;dire((b.ok?'FINI ':'ECHEC ')+JSON.stringify(b).slice(0,400));
 }catch(e){dire('ECHEC '+(e.stack||e));}})();
 </script>
