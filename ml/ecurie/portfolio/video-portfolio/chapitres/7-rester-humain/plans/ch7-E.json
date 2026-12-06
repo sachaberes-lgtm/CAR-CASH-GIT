@@ -1,0 +1,304 @@
+{
+ "ips": 60,
+ "sortie": {
+  "largeur": 1920,
+  "hauteur": 1080,
+  "rendu": [
+   3840,
+   2160
+  ],
+  "sousImages": 4,
+  "obturateur": 0.5
+ },
+ "voitures": [
+  {
+   "rejeu": "temoin-g6000740",
+   "nom": "temoin"
+  },
+  {
+   "rejeu": "main-lente-g6000740",
+   "nom": "main-lente"
+  },
+  {
+   "rejeu": "champion-ryzen-g6000740",
+   "nom": "champion-ryzen"
+  },
+  {
+   "rejeu": "fleche-tenue-g6000740",
+   "nom": "fleche-tenue"
+  },
+  {
+   "rejeu": "sans-suivi-g6000740",
+   "nom": "sans-suivi"
+  },
+  {
+   "rejeu": "machine-reaction-g6000740",
+   "nom": "machine-reaction"
+  },
+  {
+   "rejeu": "nitro-tenue-g6000740",
+   "nom": "nitro-tenue"
+  },
+  {
+   "rejeu": "g215-10df7b08-g6000740",
+   "nom": "g215-10df7b08"
+  },
+  {
+   "rejeu": "g215-b47721df-g6000740",
+   "nom": "g215-b47721df"
+  },
+  {
+   "rejeu": "g215-1221f707-g6000740",
+   "nom": "g215-1221f707"
+  },
+  {
+   "rejeu": "g215-048e2f9e-g6000740",
+   "nom": "g215-048e2f9e"
+  },
+  {
+   "rejeu": "g215-fa755091-g6000740",
+   "nom": "g215-fa755091"
+  },
+  {
+   "rejeu": "g215-c42ea34d-g6000740",
+   "nom": "g215-c42ea34d"
+  },
+  {
+   "rejeu": "g215-765b66b7-g6000740",
+   "nom": "g215-765b66b7"
+  },
+  {
+   "rejeu": "g215-4be9a7b6-g6000740",
+   "nom": "g215-4be9a7b6"
+  }
+ ],
+ "trainee": {
+  "duree": 1.5,
+  "largeur": 0.25,
+  "eclat": 2.4
+ },
+ "ombres": {
+  "carte": 4096,
+  "rayon": 120
+ },
+ "etalonnage": {
+  "exposition": 1.0,
+  "contraste": 1.08,
+  "noir": 0.004,
+  "saturation": 1.08,
+  "vignette": 0.25,
+  "grain": 1.2
+ },
+ "priorite": 2,
+ "note": "ch7 E (chapitre 1808-3000) : D retire (option 2 de la session chef). E1 : g215-c42ea34d touche la route a 16,08 s sur le temps fort de 1838, derape ; E2 : drone bas sur la meute, puis la montee a 850 m sans roulis (cles de l'essai v3 accorde, memes images du chapitre). outils/plans-chapitre.py.",
+ "duree": 19.86667,
+ "hote": "temoin-g6000740",
+ "temps": [
+  {
+   "a": 0,
+   "course": 15.58
+  },
+  {
+   "a": 19.86667,
+   "course": 35.44667
+  }
+ ],
+ "plans": [
+  {
+   "de": 0,
+   "a": 1.15833,
+   "camera": "travelling",
+   "cible": "g215-c42ea34d-g6000740",
+   "haut": "caisse",
+   "cote": [
+    12,
+    10
+   ],
+   "hauteur": [
+    1.6,
+    1.4
+   ],
+   "avance": [
+    12,
+    7
+   ],
+   "vise": 0,
+   "fov": 40,
+   "montrees": [
+    "g215-c42ea34d-g6000740"
+   ],
+   "sujets": [
+    "g215-c42ea34d-g6000740"
+   ]
+  },
+  {
+   "de": 1.15833,
+   "a": 19.86667,
+   "camera": "drone",
+   "cible": "groupe",
+   "plat": true,
+   "hauteur": {
+    "cles": [
+     [
+      0.0004,
+      6
+     ],
+     [
+      0.2428,
+      10
+     ],
+     [
+      0.3764,
+      79
+     ],
+     [
+      0.4566,
+      120
+     ],
+     [
+      0.6169,
+      765
+     ],
+     [
+      0.9109,
+      850
+     ],
+     [
+      1.0,
+      860
+     ]
+    ]
+   },
+   "recul": {
+    "cles": [
+     [
+      0.0004,
+      18
+     ],
+     [
+      0.2428,
+      22
+     ],
+     [
+      0.3764,
+      30
+     ],
+     [
+      0.4566,
+      40
+     ],
+     [
+      0.6169,
+      298
+     ],
+     [
+      0.9109,
+      350
+     ],
+     [
+      1.0,
+      356
+     ]
+    ]
+   },
+   "vise": {
+    "cles": [
+     [
+      0.0004,
+      30
+     ],
+     [
+      0.2428,
+      40
+     ],
+     [
+      0.3764,
+      60
+     ],
+     [
+      0.4566,
+      70
+     ],
+     [
+      0.6169,
+      652
+     ],
+     [
+      0.9109,
+      750
+     ],
+     [
+      1.0,
+      760
+     ]
+    ]
+   },
+   "cote": {
+    "cles": [
+     [
+      0.0004,
+      0
+     ],
+     [
+      0.3764,
+      0
+     ],
+     [
+      0.4566,
+      0
+     ],
+     [
+      0.6169,
+      490
+     ],
+     [
+      0.9109,
+      700
+     ],
+     [
+      1.0,
+      712
+     ]
+    ]
+   },
+   "fov": {
+    "cles": [
+     [
+      0.0004,
+      52
+     ],
+     [
+      0.4566,
+      52
+     ],
+     [
+      0.6169,
+      50
+     ],
+     [
+      0.9109,
+      48
+     ],
+     [
+      1.0,
+      48
+     ]
+    ]
+   }
+  }
+ ],
+ "cadre": {
+  "figurants": "libres",
+  "taille": {
+   "sujet": 200,
+   "autres": 0
+  },
+  "exige": [
+   "camera",
+   "croix",
+   "bord",
+   "flou"
+  ]
+ },
+ "nom": "ch7-E"
+}

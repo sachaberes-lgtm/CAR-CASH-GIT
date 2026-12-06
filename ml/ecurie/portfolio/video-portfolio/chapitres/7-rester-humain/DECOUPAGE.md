@@ -30,18 +30,18 @@ décalent avec elle (le découpage est écrit en temps de musique, pas en second
 |---|---|---|---|---|
 | A | 0–750 | 12,5 s | suspendue (la note grave de la fin du ch. 6 qui tient), **un seul accord à 300** = APESANTEUR mesure 1 | la meute du jeu ; l'échelle en petite fenêtre, la petite main de robot (1,5 s)… NON. ; puis un bot à main humaine de près : RESTER HUMAIN. |
 | B | 750–1 350 | **10 s** = 4 mesures | APESANTEUR mesures 4 à 7, qui remonte | la meute en travelling latéral : le plan large, un saut raté, le rattrapage au ralenti |
-| C | 1 350–1 838 | 8,1 s = 16 temps | NÉON DRIVE à plein | le final en rafale : un plan par temps (≈ 0,51 s), deux en demi-temps |
-| D | 1 838–2 082 | 4,1 s = 2 mesures | **coupée** : le temps arrêté est le silence avant le dernier impact | la meute figée en plein vol, la caméra tourne de 200° |
-| E | 2 082–3 000 | 15,3 s | NÉON DRIVE revient sur l'atterrissage (2 082), s'arrête à 2 570 sur un **accord final** qui sonne jusqu'au bout | le dernier atterrissage, la montée finale, la pose longue, le logo |
+| C | 1 350–1 808 | 7,6 s = 15 temps | NÉON DRIVE à plein | le final en rafale : un plan par temps (≈ 0,51 s), deux en demi-temps |
+| ~~D~~ | — | — | — | **retiré** (session chef, 6/12 ~12 h 45) : la meute tout public n'a qu'un saut de groupe sur la route 0, celui que le ch. 1 fige déjà ; ses 4 s vont à la montée, du vrai jeu qui avance |
+| E | 1 808–3 000 | 19,9 s | NÉON DRIVE continue ; l'atterrissage tombe sur le temps fort de 1 838 ; **accord final** à 2 570, qui sonne jusqu'au bout | une voiture se pose en dérapage, la meute de près, la montée finale, la pose longue, le logo |
 
-Écart au script (4:22 meute, 4:40 rafale, 4:52 logo) : meute 4:22,5–4:32,5, rafale + temps arrêté + atterrissage 4:32,5–4:44,7, logo à 4:52,8
+Écart au script (4:22 meute, 4:40 rafale, 4:52 logo) : meute 4:22,5–4:32,5, rafale 4:32,5–4:40,1, atterrissage 4:40,6, logo à 4:52,8
 (6,2 s à l'écran avant le noir). La meute perd 8 s : 2 vont à la rafale (16 temps au lieu de 12), 6 à la montée et à la pose longue.
 
 ## A — La meute, l'échelle en petite fenêtre, la main (0–750)
 
 **Consignes de Sacha (6/12)** : le JEU d'abord, de vraies parties filmées ; les illustrations tombent à quelques secondes, en surimpression
 légère sur le jeu, jamais à sa place. La main de robot dorée devient donc **petite et courte (1,5 s)**, posée sur la petite fenêtre de
-l'échelle ; tout le reste du mouvement est la meute du jeu, en un seul travelling latéral qui continue sans coupe jusqu'au mouvement B.
+l'échelle ; tout le reste du mouvement est la meute du jeu (course 23,5 → 38,5 s), en quatre plans coupés sur la musique (verdict de la session chef du 6/12 ~12 h 45 : pas de plan de 15 s) : travelling latéral loin (0–300), drone devant la meute (300–450, coupe sur l'accord), près du bot de A6 (450–690), drone derrière qui recule (690–900).
 
 | plan | images | image | texte | son du jeu (dans le fichier) |
 |---|---|---|---|---|
@@ -66,9 +66,9 @@ montre de façon lisible — trois moments, montés en coupes, choisis par le ca
 
 | plan | images | image | texte | son |
 |---|---|---|---|---|
-| B1 | 750–900 | le même travelling latéral, sans coupe depuis A, large sur la meute | `LES BOTS GARDENT UNE MAIN HUMAINE` (780–1 030, 48 px, en bas sur une bande sombre) | moteurs de la meute |
-| B2 | 900–1 050 | **un saut raté** : une voiture décolle mal et tombe (une vraie chute de la route 0) | (suite) | chute |
-| B3 ralenti | 1 050–1 290 | **lent ralenti sur un bot qui se rattrape** (réception de travers, sauvée) : vitesse 1 → 0,2 (1 050–1 100), 0,2 jusqu'à 1 250, → 1 (1 290) | `LA MAIN DE ROBOT : L'EXPERT SEUL` (1 060–1 260, 48 px, or, seule) | son étiré, puis moteur qui repart |
+| B1 | 750–900 | le drone derrière la meute, qui recule et monte (même plan depuis 690) | `LES BOTS GARDENT UNE MAIN HUMAINE` (780–1 030, 48 px, en bas sur une bande sombre) | moteurs de la meute |
+| B2 | 900–1 050 | **un saut raté** : main-lente, sortie de la route, monte à 50 m puis tombe dans le vide (course 15,6 → 18,1 s ; morte à 20,97 s, cause « vide ») ; drone derrière elle, caisse ≥ 120 px avant la chute | (suite) | chute |
+| B3 ralenti | 1 050–1 290 | **lent ralenti sur un bot qui se rattrape** : sans-suivi revient d'un vol hors de la route et se pose au bord (22,48 s, lat −24,6 m pour un bord à 28 m), redresse et rallume la nitro (23,28 s) ; travelling de trois quarts avant, jamais de dessus ; vitesse 1 → 0,2 (1 050–1 100), 0,2 jusqu'à 1 250, → 1 (1 290) | `LA MAIN DE ROBOT : L'EXPERT SEUL` (1 060–1 260, 48 px, or, seule) | son étiré, puis moteur qui repart |
 | B4 | 1 290–1 320 | il revient dans la meute, la caméra recule | — | — |
 | B5 silence | 1 320–1 350 | **demi-seconde de silence** : la meute allume la nitro | — | silence |
 
@@ -97,24 +97,21 @@ Courses : le **jeu map par map** de `casting`, et les rejeux de `ch2` refilmés 
 | R16 | 1 747–1 777 | un dépassement dans la meute, de côté |
 | R11a | 1 777–1 793 | demi-temps : nitro, plan serré |
 | R11b | 1 793–1 808 | demi-temps : pièces ramassées, plan serré |
-| R12 | 1 808–1 838 | **la meute décolle ensemble** (même course que B), travelling latéral |
+| R12 | — | (pris par E1 : la rafale finit à 1 808) |
 
-## D — Le temps arrêté (1 838–2 082)
+## D — Le temps arrêté : RETIRÉ (6/12 ~12 h 45)
 
-Le seul de la fin (le ch. 1 a le sien). Il sert le final : c'est le silence avant le dernier impact, et il ramène dans la meute d'où part la montée.
+Décision de la session chef (option 2 de ch7) : sur la route 0 de 6000740, la meute tout public n'a qu'un saut de groupe (vol de 6,4 à
+10,2 s ; trajectoires max et moments du casting), et le ch. 1 le fige déjà à 9,4 s. Un second temps figé au même endroit serait une redite
+dans un film de 5 min. Les 4 s libérées vont à la montée (vrai jeu à × 1, pas de ralenti étiré). Le ralenti du chapitre reste sous 25 % : le
+seul est B3 (240 images, 8 %).
 
-| plan | images | image | son |
-|---|---|---|---|
-| D1 | 1 838 | **le temps se fige** au sommet du saut de groupe de R12 : plusieurs voitures se croisent en l'air, traînées, étincelles de nitro, nuages suspendus | la musique se coupe net ; un souffle grave tient |
-| D2 | 1 838–2 052 | la caméra tourne de 200° autour de la scène figée (douce au départ et à l'arrivée), un peu au-dessus | — |
-| D3 | 2 052–2 082 | **demi-seconde de silence** ; le temps repart en rampe (0 → 1) | silence |
-
-## E — Le dernier atterrissage, la montée finale, le logo (2 082–3 000)
+## E — Le dernier atterrissage, la montée finale, le logo (1 808–3 000)
 
 | plan | images | image | texte | son |
 |---|---|---|---|---|
-| E1 atterrissage | 2 082 | **la meute retombe sur la route sur le temps fort** (l'impact du jeu, la caméra encaisse ; pas d'éclair ajouté) | — | impact, NÉON DRIVE revient |
-| E2 la montée | 2 102–2 484 | la caméra du studio (drone, essai accordé le 6/12) reste basse sur la meute jusqu'à ≈ 120 m pour qu'on suive une voiture, puis monte vite à ≈ 850 m en glissant de côté, sans roulis, champ resserré à 48° (le haut de l'image reste sous l'horizon) ; la route se révèle, couverte des traînées de **toutes les courses jouées sur cette route en régime max** : la pose longue (2 237–2 481), de vraies trajectoires (30 courses max au 6/12, recomptées à chaque tournage, aucune inventée). **Une traînée ne va jamais plus loin que sa tête** : les têtes partent sur les voitures (× 1), puis accélèrent en douceur jusqu'à × 6 à l'ACCORD — des comètes qui couvrent la route sous nos yeux | — | moteurs qui s'éloignent |
+| E1 atterrissage | 1 808–1 878 | **g215-c42ea34d (un bot de la meute) touche la route sur le temps fort de 1 838** (16,08 s de course), dérape et braque à fond jusqu'à 16,78 s : travelling de trois quarts avant, la caméra prend le haut de la caisse, caisse ≥ 200 px, coupe 0,67 s après le contact (au milieu d'une image) | — | impact |
+| E2 la montée | 1 878–2 484 | la caméra du studio (drone, essai accordé le 6/12) roule basse derrière la meute (6 à 10 m, 1 878–2 150), monte à 79 m (2 300) et reste sous ≈ 120 m jusqu'à 2 390 pour qu'on suive une voiture, puis monte vite à ≈ 850 m en glissant de côté, sans roulis, champ resserré à 48° (le haut de l'image reste sous l'horizon) ; la route se révèle, couverte des traînées de **toutes les courses jouées sur cette route en régime max** : la pose longue (2 237–2 481), de vraies trajectoires (30 courses max au 6/12, recomptées à chaque tournage, aucune inventée). **Une traînée ne va jamais plus loin que sa tête** : les têtes partent sur les voitures (× 1), puis accélèrent en douceur jusqu'à × 6 à l'ACCORD — des comètes qui couvrent la route sous nos yeux | — | moteurs qui s'éloignent |
 | E3 la lumière monte | 2 484–2 570 | des têtes visibles, des comètes à traîne douce (de la couleur de leur course, puis dorées) montent vers les blocs du logo ; les blocs se posent de gauche à droite (jamais un faux mot) | — | une montée |
 | E4 le logo | 2 570 | le logo CASH CAR en pixel or est fait de cette lumière : le dernier bloc se pose sur le temps fort, puis un reflet le balaie | `CASH CAR` | **accord final** |
 | E5 la signature | 2 692 | en dessous : `CASH CAR · [NOM DU COLLECTIF]`, **42 px** (charte), sur un halo sombre fondu de tous les côtés (le crochet reste tant que Sacha n'a pas donné le nom) | `CASH CAR · [NOM DU COLLECTIF]` | le moteur s'éloigne |
@@ -130,7 +127,7 @@ secondes, en surimpression légère, jamais à la place du jeu.
 
 | ce qui est à l'écran | images | part du chapitre |
 |---|---|---|
-| **le jeu plein écran** (meute, rattrapage, rafale, temps arrêté, atterrissage, montée ; la pose longue = les vraies trajectoires projetées par la caméra du studio) | 8–2 940 | **97,7 %** |
+| **le jeu plein écran** (meute, rattrapage, rafale, atterrissage, montée ; la pose longue = les vraies trajectoires projetées par la caméra du studio) | 8–2 940 | **97,7 %** |
 | fabriqué plein écran : l'échelle du raccord avec le ch. 6 | 0–8 | 0,3 % (0,13 s) |
 | fabriqué en surimpression : la petite fenêtre de l'échelle (≈ 10 % de l'écran), dont la main de robot 210–336 | 8–336 | 5,5 s sur le jeu |
 | fabriqué en surimpression : le logo fait de la lumière des traînées, la signature | 2 504–2 994 | 8,2 s sur le jeu |
@@ -141,13 +138,13 @@ qui le remplaceront (colonne « source » des annotations), tournées par le stu
 
 ## Les choix de la nuit (Sacha dort : l'option la plus prudente, notée)
 
-0. Redites avec le ch. 1 (verdict de la session chef) : pas de drone qui plonge ni d'orbite dans une vrille ici ; le temps arrêté du ch. 7 tourne de 200° (le ch. 1 fait un tour complet), sur un autre saut de groupe.
+0. Redites avec le ch. 1 (verdict de la session chef) : pas de drone qui plonge ni d'orbite dans une vrille ici ; pas de temps arrêté (retiré le 6/12 : il refaisait celui du ch. 1).
 
 1. Signature sous le logo : **comme le script**, `CASH CAR · [NOM DU COLLECTIF]` ; le retrait de « CASH CAR » redondant reste proposé.
 2. Dernière image : **noire** (2 999 l'est pour de bon ; le logo s'éteint de 2 966 à 2 994).
 3. Le logo fait de la lumière des traînées : accordé par la session chef (6/12).
 4. Titre : `7 · LE CHOIX` (sans zéro, comme les autres chapitres), posé sur le premier plan (règle commune).
-5. Aucun éclair blanc de transition (à l'accord de 300 et à l'atterrissage de 2 260) : le jeu et la musique marquent seuls ces temps.
+5. Aucun éclair blanc de transition (à l'accord de 300 et à l'atterrissage de 1 838) : le jeu et la musique marquent seuls ces temps.
 
 ## Les phrases et leurs sources (verdict, point 5)
 
@@ -171,14 +168,15 @@ Accord avec ch6 : le vrai expert est arrivé (`d1760aa670de`, 6/12 ~4 h 25) ; ch
 | textes NON. / RESTER HUMAIN. / meute | `charte-son` (animations de texte) | en attendant : l'animatique |
 | meute tout public, rattrapage, saut raté, décollage groupé | `casting` | demande posée (`$VIDEO_LABO/demandes/ch7-pour-*.md`) |
 | plans map par map de la rafale | `casting` + `ch2` | demande posée (`$VIDEO_LABO/demandes/ch7-pour-*.md`) |
-| travelling latéral, orbite figée, ralenti, montée finale, pose longue | `studio` | demande posée (`$VIDEO_LABO/demandes/ch7-pour-*.md`) |
+| travelling latéral, ralenti, montée finale, pose longue | `studio` | demande posée (`$VIDEO_LABO/demandes/ch7-pour-*.md`) |
 
 ## Les contraintes du tournage
 
 - **La route 0 seulement** (constat du casting, 6/12) : c'est la seule route commune à toutes les courses. La meute (A, B), la montée et les
-  traînées (E) se tournent sur la route 0, entre 60 et 110 s de course. Jeu cashcar-v1627.
-- Le décollage groupé de la graine 6000740 (10 voitures à 6,4 s) sert déjà au ch. 1 : ce chapitre en prend un autre, et son temps arrêté
-  tourne de 200° (pas 360°) pour ne pas refaire le ch. 1.
+  traînées (E) se tournent sur la route 0 (la meute en tête passe sur la route 1 vers 51 s). Jeu cashcar-v1627.
+- Le saut de groupe de la graine 6000740 (6,4 → 10,2 s) sert au ch. 1 (temps arrêté à 9,4 s) : ce chapitre n'y touche pas. Ses fenêtres de
+  course : A et B1 23,5 → 38,5 s ; B2 15,6 → 18,1 s ; B3–B5 ≈ 21,7 → 24,1 s ; E 15,58 → 35,45 s. Plans : `plans/ch7-*.json`, écrits par
+  `outils/plans-chapitre.py`, tournés avec `--labo $VIDEO_LABO/casting/max`.
 - Aucun chiffre à l'écran pour l'instant ; s'il en vient un, sa source est notée dans `SUIVI.md`.
 
 ## Questions ouvertes pour Sacha

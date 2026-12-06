@@ -90,7 +90,7 @@
   "grain": 1.2
  },
  "priorite": 2,
- "note": "ch7 A + B1 (chapitre 0-900) : la meute tout public en max, un seul travelling lateral (course 23,5 -> 38,5 s), loin sur la meute, pres de g215-fa755091 pour A6 (son coup de volant au bord de la route a 32,45 s de course), puis il recule. Plans ecrits par outils/plans-chapitre.py.",
+ "note": "ch7 A + B1 (chapitre 0-900) : la meute tout public en max, course 23,5 -> 38,5 s, en quatre plans (travelling lateral loin, drone devant, pres de g215-fa755091 pour son coup de volant au bord de la route a 32,45 s, drone derriere qui recule). outils/plans-chapitre.py.",
  "duree": 15.0,
  "hote": "temoin-g6000740",
  "temps": [
@@ -106,118 +106,98 @@
  "plans": [
   {
    "de": 0,
-   "a": 15.0,
+   "a": 4.99167,
    "camera": "travelling",
    "cible": "g215-fa755091-g6000740",
-   "cote": {
-    "cles": [
-     [
-      0,
-      90
-     ],
-     [
-      0.4667,
-      70
-     ],
-     [
-      0.56,
-      16
-     ],
-     [
-      0.72,
-      14
-     ],
-     [
-      0.8133,
-      60
-     ],
-     [
-      1,
-      110
-     ]
-    ]
-   },
-   "hauteur": {
-    "cles": [
-     [
-      0,
-      12
-     ],
-     [
-      0.4667,
-      9
-     ],
-     [
-      0.56,
-      2.5
-     ],
-     [
-      0.72,
-      2.5
-     ],
-     [
-      0.8133,
-      8
-     ],
-     [
-      1,
-      14
-     ]
-    ]
-   },
-   "avance": {
-    "cles": [
-     [
-      0,
-      -20
-     ],
-     [
-      0.4667,
-      -10
-     ],
-     [
-      0.56,
-      -3
-     ],
-     [
-      0.72,
-      -2
-     ],
-     [
-      0.8133,
-      -15
-     ],
-     [
-      1,
-      -25
-     ]
-    ]
-   },
+   "cote": [
+    80,
+    64
+   ],
+   "hauteur": [
+    11,
+    8
+   ],
+   "avance": [
+    -24,
+    -12
+   ],
    "vise": 0,
-   "fov": {
-    "cles": [
-     [
-      0,
-      42
-     ],
-     [
-      0.56,
-      40
-     ],
-     [
-      0.72,
-      40
-     ],
-     [
-      1,
-      42
-     ]
-    ]
-   },
+   "fov": 42,
+   "montrees": [
+    "g215-fa755091-g6000740"
+   ]
+  },
+  {
+   "de": 4.99167,
+   "a": 7.49167,
+   "camera": "drone",
+   "cible": "g215-fa755091-g6000740",
+   "plat": true,
+   "hauteur": [
+    16,
+    12
+   ],
+   "recul": [
+    -46,
+    -38
+   ],
+   "cote": [
+    -26,
+    -22
+   ],
+   "vise": 0,
+   "fov": 46,
+   "montrees": [
+    "g215-fa755091-g6000740"
+   ]
+  },
+  {
+   "de": 7.49167,
+   "a": 11.49167,
+   "camera": "travelling",
+   "cible": "g215-fa755091-g6000740",
+   "cote": [
+    17,
+    13
+   ],
+   "hauteur": [
+    2.8,
+    2.2
+   ],
+   "avance": [
+    -5,
+    -2
+   ],
+   "vise": 0,
+   "fov": 40,
    "montrees": [
     "g215-fa755091-g6000740"
    ],
    "sujets": [
+    "g215-fa755091-g6000740"
+   ]
+  },
+  {
+   "de": 11.49167,
+   "a": 15.0,
+   "camera": "drone",
+   "cible": "g215-fa755091-g6000740",
+   "plat": true,
+   "hauteur": [
+    5,
+    20
+   ],
+   "recul": [
+    14,
+    48
+   ],
+   "cote": [
+    -6,
+    -10
+   ],
+   "vise": 20,
+   "fov": 50,
+   "montrees": [
     "g215-fa755091-g6000740"
    ]
   }
@@ -225,7 +205,7 @@
  "cadre": {
   "figurants": "libres",
   "taille": {
-   "sujet": 90,
+   "sujet": 120,
    "autres": 0
   },
   "exige": [

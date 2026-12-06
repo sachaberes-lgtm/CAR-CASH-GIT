@@ -39,25 +39,28 @@ def ecrire(nom, plan):
     print('écrit', nom, p['duree'], 's')
 
 
-# ---- A + B1 (chapitre 0–900, 15 s) : un seul travelling latéral, sans coupe, course 23,5 → 38,5 s à × 1. La meute en tête de course (dix
-# voitures sur ~300 m). Cible : g215-fa755091, au milieu de la meute ; la caméra est loin (90 m) pour la meute, s'approche à 14–16 m pour A6
-# (chapitre 450–690 = course 31,0 → 35,0 : à 32,22–32,68 s elle frôle le bord de la route, lat 25,6 m, un coup de volant à gauche, et revient),
-# puis recule (A7, B1). u = t / 15.
+# ---- A + B1 (chapitre 0–900, 15 s) : la meute en tête de course (dix voitures sur ~300 m), course 23,5 → 38,5 s à × 1. Verdict de la session
+# chef (6/12 ~12 h 45) : le travelling se DÉCOUPE, pas de plan de 15 s. Quatre plans, coupes au milieu d'une image, l'axe change à chaque coupe :
+#   P1 0–300 (A1–A3) : travelling latéral loin sur la meute, côté droit ;
+#   P2 300–450 (A4–A5, coupe sur l'accord de 300) : drone devant la meute, haut, de trois quarts : elle vient vers nous ;
+#   P3 450–690 (A6) : près de g215-fa755091 (à 32,22–32,68 s de course, elle frôle le bord, lat 25,6 m, coup de volant à gauche, revient) ;
+#   P4 690–900 (A7–B1) : drone derrière la meute, qui recule et monte.
 D = 15.0
-u = lambda t: t / D
+FA = R('g215-fa755091')
 ecrire('ch7-AB1', {
-    'note': "ch7 A + B1 (chapitre 0-900) : la meute tout public en max, un seul travelling lateral (course 23,5 -> 38,5 s), loin sur la meute, "
-            "pres de g215-fa755091 pour A6 (son coup de volant au bord de la route a 32,45 s de course), puis il recule. Plans ecrits par "
-            "outils/plans-chapitre.py.",
+    'note': "ch7 A + B1 (chapitre 0-900) : la meute tout public en max, course 23,5 -> 38,5 s, en quatre plans (travelling lateral loin, drone "
+            "devant, pres de g215-fa755091 pour son coup de volant au bord de la route a 32,45 s, drone derriere qui recule). outils/plans-chapitre.py.",
     'duree': D, 'hote': R('temoin'),
     'temps': [{'a': 0, 'course': 23.5}, {'a': D, 'course': 23.5 + D}],
-    'plans': [{'de': 0, 'a': D, 'camera': 'travelling', 'cible': R('g215-fa755091'),
-               'cote': cles((0, 90), (u(7.0), 70), (u(8.4), 16), (u(10.8), 14), (u(12.2), 60), (1, 110)),
-               'hauteur': cles((0, 12), (u(7.0), 9), (u(8.4), 2.5), (u(10.8), 2.5), (u(12.2), 8), (1, 14)),
-               'avance': cles((0, -20), (u(7.0), -10), (u(8.4), -3), (u(10.8), -2), (u(12.2), -15), (1, -25)),
-               'vise': 0, 'fov': cles((0, 42), (u(8.4), 40), (u(10.8), 40), (1, 42)),
-               'montrees': [R('g215-fa755091')], 'sujets': [R('g215-fa755091')]}],
-    'cadre': {'figurants': 'libres', 'taille': {'sujet': 90, 'autres': 0}, 'exige': ['camera', 'croix', 'bord']},
+    'plans': [{'de': 0, 'a': coupe(300), 'camera': 'travelling', 'cible': FA, 'cote': [80, 64], 'hauteur': [11, 8],
+               'avance': [-24, -12], 'vise': 0, 'fov': 42, 'montrees': [FA]},
+              {'de': coupe(300), 'a': coupe(450), 'camera': 'drone', 'cible': FA, 'plat': True, 'hauteur': [16, 12],
+               'recul': [-46, -38], 'cote': [-26, -22], 'vise': 0, 'fov': 46, 'montrees': [FA]},
+              {'de': coupe(450), 'a': coupe(690), 'camera': 'travelling', 'cible': FA, 'cote': [17, 13], 'hauteur': [2.8, 2.2],
+               'avance': [-5, -2], 'vise': 0, 'fov': 40, 'montrees': [FA], 'sujets': [FA]},
+              {'de': coupe(690), 'a': D, 'camera': 'drone', 'cible': FA, 'plat': True, 'hauteur': [5, 20], 'recul': [14, 48],
+               'cote': [-6, -10], 'vise': 20, 'fov': 50, 'montrees': [FA]}],
+    'cadre': {'figurants': 'libres', 'taille': {'sujet': 120, 'autres': 0}, 'exige': ['camera', 'croix', 'bord']},
 })
 
 # ---- B2 (chapitre 900–1050, 2,5 s) : le saut raté. main-lente quitte la route (14,3 s, lat 68 m), monte à 50 m au-dessus de la route
@@ -99,4 +102,33 @@ ecrire('ch7-B3B5', {
                'hauteur': [2.6, 6], 'recul': [9, 22], 'cote': 0, 'vise': 8, 'fov': 52,
                'montrees': [R('sans-suivi')], 'sujets': [R('sans-suivi')]}],
     'cadre': {'figurants': 'libres', 'taille': {'sujet': 120, 'autres': 0}, 'exige': ['camera', 'croix', 'bord', 'flou']},
+})
+
+# ---- E (chapitre 1 808–3 000, 19,87 s) : D est RETIRÉ (session chef, 6/12 ~12 h 45 : option 2) ; ses 4 s vont à du vrai jeu, la montée.
+# E1 (1 808–1 878) : g215-c42ea34d en l'air, touche la route à 16,08 s de course SUR le temps fort de 1 838, dérape (16,18 s) et braque à fond
+# jusqu'à 16,78 s : travelling de trois quarts avant, "haut": "caisse", caisse ≥ 200 px. Coupe 0,67 s après le contact (au milieu d'une image).
+# E2 (1 878–3 000) : drone sur le groupe de tête (la meute, ~500 m devant c42ea34d), bas jusqu'à 2 150, puis la montée de l'essai accordé,
+# calée sur les mêmes images du chapitre (79 m à 2 300, 120 m à 2 390, 765 m à l'ACCORD 2 570, 850 m à 2 900), sans roulis, fov 48 au bout.
+# La pose longue et le logo sont posés par la page essai-fin/ (de=1808). Course 15,58 → 35,45 s à × 1.
+D = 1192 / IPS
+C4 = R('g215-c42ea34d')
+t = lambda img: (img - 1808) / IPS
+c1 = coupe(70)
+ue = lambda img: (t(img) - c1) / (D - c1)
+K = lambda *P: cles(*[(ue(i), x) for i, x in P])
+ecrire('ch7-E', {
+    'note': "ch7 E (chapitre 1808-3000) : D retire (option 2 de la session chef). E1 : g215-c42ea34d touche la route a 16,08 s sur le temps "
+            "fort de 1838, derape ; E2 : drone bas sur la meute, puis la montee a 850 m sans roulis (cles de l'essai v3 accorde, memes images "
+            "du chapitre). outils/plans-chapitre.py.",
+    'duree': round(D, 5), 'hote': R('temoin'),
+    'temps': [{'a': 0, 'course': 15.58}, {'a': round(D, 5), 'course': round(15.58 + D, 5)}],
+    'plans': [{'de': 0, 'a': c1, 'camera': 'travelling', 'cible': C4, 'haut': 'caisse', 'cote': [12, 10], 'hauteur': [1.6, 1.4],
+               'avance': [12, 7], 'vise': 0, 'fov': 40, 'montrees': [C4], 'sujets': [C4]},
+              {'de': c1, 'a': round(D, 5), 'camera': 'drone', 'cible': 'groupe', 'plat': True,
+               'hauteur': K((1878, 6), (2150, 10), (2300, 79), (2390, 120), (2570, 765), (2900, 850), (3000, 860)),
+               'recul': K((1878, 18), (2150, 22), (2300, 30), (2390, 40), (2570, 298), (2900, 350), (3000, 356)),
+               'vise': K((1878, 30), (2150, 40), (2300, 60), (2390, 70), (2570, 652), (2900, 750), (3000, 760)),
+               'cote': K((1878, 0), (2300, 0), (2390, 0), (2570, 490), (2900, 700), (3000, 712)),
+               'fov': K((1878, 52), (2390, 52), (2570, 50), (2900, 48), (3000, 48))}],
+    'cadre': {'figurants': 'libres', 'taille': {'sujet': 200, 'autres': 0}, 'exige': ['camera', 'croix', 'bord', 'flou']},
 })
