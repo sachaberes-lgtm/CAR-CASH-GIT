@@ -1,7 +1,7 @@
 {
  "nom": "ch1-t",
  "note": "Chapitre 1, plans T1-T2-T3-L (images 962-1375) : ralenti 8,60 -> 9,40 s, temps fige a 9,40 s (sept voitures qui se croisent en piquant vers la route d'en bas), tout repart (six poses 9,50-9,72 s), m5 se pose a 12,23 s.",
- "duree": 6.9,
+ "duree": 7.566667,
  "ips": 60,
  "sortie": {
   "largeur": 1920,
@@ -89,50 +89,75 @@
  "temps": [
   {
    "a": 0,
+   "course": 7.926333
+  },
+  {
+   "a": 0.666667,
    "course": 8.593
   },
   {
-   "a": 0.461111,
+   "a": 1.127778,
    "course": 9.013
   },
   {
-   "a": 0.922222,
+   "a": 1.588889,
    "course": 9.297
   },
   {
-   "a": 1.383333,
+   "a": 2.05,
    "course": 9.4
   },
   {
-   "a": 4.133333,
+   "a": 4.8,
    "gel": true
   },
   {
-   "a": 4.3,
+   "a": 4.966667,
    "course": 9.533333,
    "net": true
   },
   {
-   "a": 4.8,
+   "a": 5.466667,
    "course": 10.333333
   },
   {
-   "a": 5.216667,
+   "a": 5.883334,
    "course": 10.875
   },
   {
-   "a": 5.516667,
+   "a": 6.183334,
    "course": 11.175
   },
   {
-   "a": 6.9,
+   "a": 7.566667,
    "course": 12.558333
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 1.383333,
+   "a": 0.666667,
+   "camera": "drone",
+   "cible": "m6-g6000740",
+   "hauteur": [
+    14,
+    8
+   ],
+   "recul": [
+    16,
+    12
+   ],
+   "cote": [
+    6,
+    3
+   ],
+   "vise": 12,
+   "fov": 50,
+   "note": "elan (saute au montage)"
+  },
+  {
+   "de": 0.666667,
+   "a": 2.05,
    "camera": "drone",
    "cible": "m6-g6000740",
    "hauteur": [
@@ -151,8 +176,8 @@
    "fov": 50
   },
   {
-   "de": 1.383333,
-   "a": 4.133333,
+   "de": 2.05,
+   "a": 4.8,
    "camera": "orbite",
    "cible": "groupe",
    "rayon": 26,
@@ -168,8 +193,8 @@
    "fov": 52
   },
   {
-   "de": 4.133333,
-   "a": 5.516667,
+   "de": 4.8,
+   "a": 6.183334,
    "camera": "fixe",
    "cible": "m6-g6000740",
    "pris": 0.16,
@@ -181,8 +206,8 @@
    "fov": 50
   },
   {
-   "de": 5.516667,
-   "a": 6.9,
+   "de": 6.183334,
+   "a": 7.566667,
    "camera": "poursuite",
    "cible": "groupe",
    "recul": 16,
@@ -190,5 +215,9 @@
    "vise": 30,
    "fov": 60
   }
- ]
+ ],
+ "elan": {
+  "images": 40,
+  "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
+ }
 }

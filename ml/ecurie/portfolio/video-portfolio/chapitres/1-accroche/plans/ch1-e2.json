@@ -1,7 +1,7 @@
 {
  "nom": "ch1-e2",
  "note": "Chapitre 1, E2 (images 135-216) : face a face, la voiture fonce vers l'objectif et le depasse au ras (nuages, ~3 000 km/h). Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
- "duree": 1.366667,
+ "duree": 2.033334,
  "ips": 60,
  "sortie": {
   "largeur": 1920,
@@ -46,17 +46,45 @@
  "temps": [
   {
    "a": 0,
+   "course": 305.733333
+  },
+  {
+   "a": 0.666667,
    "course": 306.4
   },
   {
-   "a": 1.366667,
+   "a": 2.033334,
    "course": 307.766667
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 1.366667,
+   "a": 0.666667,
+   "camera": "drone",
+   "cible": "s0-g6000481",
+   "hauteur": [
+    0.6,
+    0.9
+   ],
+   "recul": [
+    -25,
+    6
+   ],
+   "cote": [
+    1.6,
+    1.6
+   ],
+   "vise": [
+    0,
+    12
+   ],
+   "fov": 32,
+   "note": "elan (saute au montage)"
+  },
+  {
+   "de": 0.666667,
+   "a": 2.033334,
    "camera": "drone",
    "cible": "s0-g6000481",
    "hauteur": [
@@ -77,5 +105,9 @@
    ],
    "fov": 32
   }
- ]
+ ],
+ "elan": {
+  "images": 40,
+  "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
+ }
 }

@@ -1,7 +1,7 @@
 {
  "nom": "ch1-e45",
  "note": "Chapitre 1, E4-E5 (images 300-465) : elle quitte le bord expres (311,92 s), double salto (312,58 et 313,18 s), temps reel ; orbite autour d'elle. Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
- "duree": 2.766667,
+ "duree": 3.433334,
  "ips": 60,
  "sortie": {
   "largeur": 1920,
@@ -46,17 +46,35 @@
  "temps": [
   {
    "a": 0,
+   "course": 310.083333
+  },
+  {
+   "a": 0.666667,
    "course": 310.75
   },
   {
-   "a": 2.766667,
+   "a": 3.433334,
    "course": 313.516667
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 1.383333,
+   "a": 0.666667,
+   "camera": "poursuite",
+   "cible": "s0-g6000481",
+   "recul": 8,
+   "hauteur": [
+    3,
+    6
+   ],
+   "vise": 10,
+   "fov": 50,
+   "note": "elan (saute au montage)"
+  },
+  {
+   "de": 0.666667,
+   "a": 2.05,
    "camera": "poursuite",
    "cible": "s0-g6000481",
    "recul": 8,
@@ -68,8 +86,8 @@
    "fov": 50
   },
   {
-   "de": 1.383333,
-   "a": 2.766667,
+   "de": 2.05,
+   "a": 3.433334,
    "camera": "orbite",
    "cible": "s0-g6000481",
    "rayon": 7,
@@ -80,5 +98,9 @@
    ],
    "fov": 45
   }
- ]
+ ],
+ "elan": {
+  "images": 40,
+  "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
+ }
 }

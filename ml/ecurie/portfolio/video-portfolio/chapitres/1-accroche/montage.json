@@ -11,7 +11,7 @@
    "a": 52,
    "source": {
     "film": "ch1/films/ch1-p01/ch1-p01.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -21,7 +21,7 @@
    "a": 135,
    "source": {
     "film": "ch1/films/ch1-e1/ch1-e1.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -31,7 +31,7 @@
    "a": 217,
    "source": {
     "film": "ch1/films/ch1-e2/ch1-e2.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -41,7 +41,7 @@
    "a": 300,
    "source": {
     "film": "ch1/films/ch1-e3/ch1-e3.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -51,7 +51,7 @@
    "a": 383,
    "source": {
     "film": "ch1/films/ch1-e45/ch1-e45.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -61,7 +61,7 @@
    "a": 466,
    "source": {
     "film": "ch1/films/ch1-e45/ch1-e45.mp4",
-    "image": 83
+    "image": 123
    }
   },
   {
@@ -71,7 +71,7 @@
    "a": 548,
    "source": {
     "film": "ch1/films/ch1-e6/ch1-e6.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -81,7 +81,7 @@
    "a": 714,
    "source": {
     "film": "ch1/films/ch1-m1/ch1-m1.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -91,7 +91,7 @@
    "a": 797,
    "source": {
     "film": "ch1/films/ch1-m2/ch1-m2.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -101,7 +101,7 @@
    "a": 879,
    "source": {
     "film": "ch1/films/ch1-m2/ch1-m2.mp4",
-    "image": 83
+    "image": 123
    }
   },
   {
@@ -111,7 +111,7 @@
    "a": 962,
    "source": {
     "film": "ch1/films/ch1-m3/ch1-m3.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -121,7 +121,7 @@
    "a": 1045,
    "source": {
     "film": "ch1/films/ch1-t/ch1-t.mp4",
-    "image": 0
+    "image": 40
    }
   },
   {
@@ -131,7 +131,7 @@
    "a": 1210,
    "source": {
     "film": "ch1/films/ch1-t/ch1-t.mp4",
-    "image": 83
+    "image": 123
    }
   },
   {
@@ -141,7 +141,7 @@
    "a": 1293,
    "source": {
     "film": "ch1/films/ch1-t/ch1-t.mp4",
-    "image": 248
+    "image": 288
    }
   },
   {
@@ -151,7 +151,7 @@
    "a": 1376,
    "source": {
     "film": "ch1/films/ch1-t/ch1-t.mp4",
-    "image": 331
+    "image": 371
    }
   },
   {
@@ -175,5 +175,6 @@
    "taille": 26,
    "source": "le palier de la course filmee (rejeu), >= 30 a chaque image montree"
   }
- ]
+ ],
+ "elan": 40
 }

@@ -1,7 +1,7 @@
 {
  "nom": "ch1-e3",
  "note": "Chapitre 1, E3 (images 217-299) : virage serre dans la grotte, travelling lateral rasant. Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
- "duree": 1.383333,
+ "duree": 2.05,
  "ips": 60,
  "sortie": {
   "largeur": 1920,
@@ -46,17 +46,35 @@
  "temps": [
   {
    "a": 0,
+   "course": 340.933333
+  },
+  {
+   "a": 0.666667,
    "course": 341.6
   },
   {
-   "a": 1.383333,
+   "a": 2.05,
    "course": 342.983333
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 1.383333,
+   "a": 0.666667,
+   "camera": "travelling",
+   "cible": "s0-g6000481",
+   "cote": 9,
+   "hauteur": 1.0,
+   "avance": [
+    -4,
+    4
+   ],
+   "fov": 40,
+   "note": "elan (saute au montage)"
+  },
+  {
+   "de": 0.666667,
+   "a": 2.05,
    "camera": "travelling",
    "cible": "s0-g6000481",
    "cote": 9,
@@ -67,5 +85,9 @@
    ],
    "fov": 40
   }
- ]
+ ],
+ "elan": {
+  "images": 40,
+  "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
+ }
 }

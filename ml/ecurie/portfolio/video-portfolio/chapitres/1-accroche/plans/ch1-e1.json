@@ -1,7 +1,7 @@
 {
  "nom": "ch1-e1",
  "note": "Chapitre 1, E1 (images 52-134) : poursuite basse, nitro, 2 300 km/h dans la grotte. Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
- "duree": 1.383333,
+ "duree": 2.05,
  "ips": 60,
  "sortie": {
   "largeur": 1920,
@@ -46,17 +46,33 @@
  "temps": [
   {
    "a": 0,
+   "course": 353.183333
+  },
+  {
+   "a": 0.666667,
    "course": 353.85
   },
   {
-   "a": 1.383333,
+   "a": 2.05,
    "course": 355.233333
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 1.383333,
+   "a": 0.666667,
+   "camera": "poursuite",
+   "cible": "s0-g6000481",
+   "recul": 5,
+   "hauteur": 0.5,
+   "cote": 0.8,
+   "vise": 8,
+   "fov": 38,
+   "note": "elan (saute au montage)"
+  },
+  {
+   "de": 0.666667,
+   "a": 2.05,
    "camera": "poursuite",
    "cible": "s0-g6000481",
    "recul": 5,
@@ -65,5 +81,9 @@
    "vise": 8,
    "fov": 38
   }
- ]
+ ],
+ "elan": {
+  "images": 40,
+  "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
+ }
 }

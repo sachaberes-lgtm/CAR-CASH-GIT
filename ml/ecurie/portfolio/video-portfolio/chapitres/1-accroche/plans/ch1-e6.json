@@ -1,7 +1,7 @@
 {
  "nom": "ch1-e6",
  "note": "Chapitre 1, E6 (images 466-547) : pose a 314,52 s (alignee a 0 degre, figure payee) sur le 2e temps, elle repart. Rejeu s0-g6000481 (regime max), palier 30 a chaque image (262,3-369 s).",
- "duree": 1.366667,
+ "duree": 2.033334,
  "ips": 60,
  "sortie": {
   "largeur": 1920,
@@ -46,17 +46,35 @@
  "temps": [
   {
    "a": 0,
+   "course": 313.503333
+  },
+  {
+   "a": 0.666667,
    "course": 314.17
   },
   {
-   "a": 1.366667,
+   "a": 2.033334,
    "course": 315.536667
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 1.366667,
+   "a": 0.666667,
+   "camera": "fixe",
+   "cible": "s0-g6000481",
+   "pris": 0.26,
+   "decalage": [
+    7,
+    0,
+    20
+   ],
+   "fov": 40,
+   "note": "elan (saute au montage)"
+  },
+  {
+   "de": 0.666667,
+   "a": 2.033334,
    "camera": "fixe",
    "cible": "s0-g6000481",
    "pris": 0.26,
@@ -67,5 +85,9 @@
    ],
    "fov": 40
   }
- ]
+ ],
+ "elan": {
+  "images": 40,
+  "pourquoi": "les ~35 premieres images d'un film du studio sortent vides (demandes/ch1-pour-studio.md, 6/12 04:20) : 40 images d'elan, sautees au montage"
+ }
 }
