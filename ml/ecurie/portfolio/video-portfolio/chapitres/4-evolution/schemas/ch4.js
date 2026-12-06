@@ -281,28 +281,28 @@ function vueDuCiel(f){
    du casting par faire-donnees-anim.js. Sans cette mesure : rien. Aucun mot de progres (« de mieux en mieux ») : les barres parlent. */
 function graphique(f){
   const G=D.douze;if(!G||!G.gens||!G.courseEntiere)return;
-  /* (verdict E2/C) les barres poussent une a une (0,25 s chacune) ; le graphique tient, s'efface, puis la phrase en or, SEULE, au moins 2 s */
-  const T0=3010, TS=3166, TP=3176, a=pas(T0,T0+10,f), N=G.graines||12, out=1-pas(TS,TS+8,f);   /* phrase seule de 3176 a 3299 : 2,07 s */
+  /* (verdicts E2/C v1 et v2) les barres poussent une a une (0,25 s chacune, 1,25 s en tout) ; le graphique complet seul ~0,8 s ; puis la phrase en
+     or S'AJOUTE dans la moitie basse et tient 2,75 s ; le graphique RESTE jusqu'a la fin du chapitre */
+  const T0=3010, TP=3135, a=pas(T0,T0+10,f), N=G.graines||12, F9=3300-f+10;
   const S=Math.ceil(Math.max(...G.gens.map(r=>r.max))/50)*50;
   X.save();X.globalAlpha=.82*a;X.fillStyle=C.noir;X.fillRect(0,0,W,H);X.restore();
-  if(f<TS+8){
-    texte('SECONDES AVANT LA PREMIÈRE MORT',MARGE,170,44,C.blanc,f-T0-4,TS+8-f,{vite:3});
-    const x0=MARGE+300, L=W-x0-MARGE-60, h=72, pasY=112, y0=240;
-    G.gens.forEach((r,k)=>{const y=y0+k*pasY, d=T0+8+k*15, u=sortie(pas(d,d+15,f)), col=couleurGen(r.gen), yb=y+h-6;
-      texte('GÉN. '+r.gen,MARGE,y+40,34,col,f-d+4,TS+8-f,{lueur:12,vite:4});
-      X.save();X.globalAlpha=a*u*.6*out;X.strokeStyle=C.blanc;X.lineWidth=2;X.beginPath();
-      X.moveTo(x0+L*r.min/S,yb);X.lineTo(x0+L*r.max/S,yb);X.moveTo(x0+L*r.min/S,yb-8);X.lineTo(x0+L*r.min/S,yb+8);
-      X.moveTo(x0+L*r.max/S,yb-8);X.lineTo(x0+L*r.max/S,yb+8);X.stroke();X.restore();
-      X.save();X.globalAlpha=a*out;lueur(col,18);X.fillStyle=col;X.fillRect(x0,y,L*r.med/S*u,48);sansLueur();X.restore();
-      if(u>.98)texte(Math.round(r.med)+' s',x0+L*r.med/S+20,y+38,30,C.blanc,f-d-15,TS+8-f,{lueur:10,vite:4});});
-    const yl=y0+5*pasY+60;
-    texte('MÉDIANE · '+N+' GRAINES',MARGE,yl,42,C.blanc,f-T0-40,TS+8-f,{lueur:12,vite:3});
-    texte('TRAIT : DE LA PLUS COURTE À LA PLUS LONGUE',MARGE,yl+58,42,C.blanc,f-T0-48,TS+8-f,{lueur:12,vite:3});}
+  texte('SECONDES AVANT LA PREMIÈRE MORT',MARGE,150,44,C.blanc,f-T0-2,F9,{vite:3});
+  const x0=MARGE+300, L=W-x0-MARGE-60, h=62, pasY=92, y0=210;
+  G.gens.forEach((r,k)=>{const y=y0+k*pasY, d=T0+2+k*15, u=sortie(pas(d,d+15,f)), col=couleurGen(r.gen), yb=y+h-4;
+    texte('GÉN. '+r.gen,MARGE,y+36,34,col,f-d+4,F9,{lueur:12,vite:4});
+    X.save();X.globalAlpha=a*u*.6;X.strokeStyle=C.blanc;X.lineWidth=2;X.beginPath();
+    X.moveTo(x0+L*r.min/S,yb);X.lineTo(x0+L*r.max/S,yb);X.moveTo(x0+L*r.min/S,yb-8);X.lineTo(x0+L*r.min/S,yb+8);
+    X.moveTo(x0+L*r.max/S,yb-8);X.lineTo(x0+L*r.max/S,yb+8);X.stroke();X.restore();
+    X.save();X.globalAlpha=a;lueur(col,18);X.fillStyle=col;X.fillRect(x0,y,L*r.med/S*u,44);sansLueur();X.restore();
+    if(u>.98)texte(Math.round(r.med)+' s',x0+L*r.med/S+20,y+36,30,C.blanc,f-d-15,F9,{lueur:10,vite:4});});
+  const yl=y0+5*pasY+42;
+  texte('MÉDIANE · '+N+' GRAINES',MARGE,yl,42,C.blanc,f-T0-40,F9,{lueur:12,vite:3});
+  texte('TRAIT : DE LA PLUS COURTE À LA PLUS LONGUE',MARGE,yl+56,42,C.blanc,f-T0-48,F9,{lueur:12,vite:3});
   /* la phrase autorisee par le chef : calculee, dite seulement si le rapport est proche d'un entier ; jamais « ca monte a chaque generation » */
   const g1=G.gens.find(r=>r.gen===1), gz=G.gens.find(r=>r.gen===D.totaux.derniere);
   if(g1&&gz&&f>=TP){const q=gz.med/g1.med, k=Math.round(q);
-    if(k>=2&&Math.abs(q-k)<.1){texte('GÉN. '+gz.gen+' TIENT '+k+' FOIS',W/2,H/2-20,64,C.or,f-TP,3300-f+10,{lueur:24,vite:3,centre:true});
-      texte('PLUS LONGTEMPS QUE GÉN. 1',W/2,H/2+70,64,C.or,f-TP-10,3300-f+10,{lueur:24,vite:3,centre:true});}}
+    if(k>=2&&Math.abs(q-k)<.1){texte('GÉN. '+gz.gen+' TIENT '+k+' FOIS',W/2,yl+170,58,C.or,f-TP,F9,{lueur:24,vite:3,centre:true});
+      texte('PLUS LONGTEMPS QUE GÉN. 1',W/2,yl+246,58,C.or,f-TP-10,F9,{lueur:24,vite:3,centre:true});}}
 }
 function milliers(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
 /* l'horaire de la pose longue : la generation g (1 a 215) passe au compteur a l'image tPose(g) ; lent puis de plus en plus vite, 215 a l'image 3000 */
