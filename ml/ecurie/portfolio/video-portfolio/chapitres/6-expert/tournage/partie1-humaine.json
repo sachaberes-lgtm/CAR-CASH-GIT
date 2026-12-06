@@ -1,6 +1,6 @@
 {
  "nom": "ch6-partie1-humaine",
- "note": "Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage commun et trainees par defaut du studio. (6/12 matin, ch6 : teinte retiree, comme pour l essai v2 accorde : on ne peint pas la voiture du jeu ; retourne avec le studio 02476f5d8, &lier=0 et polices.) (6/12, 10 h, ch6 : nouvelle poursuite recul 7, hauteur 2,6, vise 2, fov 62, lissage 3 : l ancienne perdait la voiture dans les virages ; verifiee par cadrage.js --toujours.)",
+ "note": "Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage commun et trainees par defaut du studio. Sans teinte (on ne peint pas la voiture du jeu). Poursuite recul 7, hauteur 2,6, vise 2, fov 62, lissage 3 (cadrage.js --toujours).",
  "ips": 60,
  "duree": 14.3333,
  "sortie": {
@@ -887,7 +887,7 @@
  "plans": [
   {
    "de": 0,
-   "a": 14.333333333333334,
+   "a": 9.666666666666666,
    "camera": "poursuite",
    "cible": "h-g7000129",
    "recul": 7,
@@ -895,6 +895,36 @@
    "vise": 2,
    "fov": 62,
    "lissage": 3
+  },
+  {
+   "de": 9.666666666666666,
+   "a": 10,
+   "camera": "poursuite",
+   "cible": "h-g7000129",
+   "recul": [
+    7,
+    5.5
+   ],
+   "hauteur": [
+    2.6,
+    2.1
+   ],
+   "vise": 2,
+   "fov": 62,
+   "lissage": 1,
+   "obturateur": 0.2
+  },
+  {
+   "de": 10,
+   "a": 14.333333333333334,
+   "camera": "poursuite",
+   "cible": "h-g7000129",
+   "recul": 5.5,
+   "hauteur": 2.1,
+   "vise": 2,
+   "fov": 62,
+   "lissage": 1,
+   "obturateur": 0.2
   }
  ],
  "ombres": {

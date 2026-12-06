@@ -31,13 +31,26 @@ for(let f=0;f<N;f++){const depuis=G0+GT[f];
 /* 6/12 matin : la poursuite d'avant (recul 9, vise 8, lissage 9) perdait la voiture dans les virages de la grotte (robot hors cadre 409 images sur 860) ;
    celle-ci la tient (cadrage.js --toujours : medianes 343 et 347 px, seules les images 7-13, sous les gros pixels, la perdent) */
 const camera=[{de:0,a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3}];
-const plan=(nom,rejeu,teinte,table,note)=>({nom:nom,note:note,ips:60,duree:+(N/60).toFixed(4),
+/* verdict partie 1 v1, point 1 : le robot atterrit AU PLAFOND de la grotte a l'image 437 (demi-tonneau en 5 images, haut de la caisse y = -0,98
+   jusqu'a la fin) ; la poursuite tient le haut du MONDE, donc la camera passait cote dessous de caisse (on voyait le dessous, roues en l'air).
+   En attendant « haut: caisse » au studio : de 436 a 442 (le demi-tonneau est a 437-441) la camera passe du cote du toit (hauteur 2,6 -> -2,6 le long du haut du monde) en
+   tournant de 180 degres (roulis), puis reste ainsi : le toit est en haut de l'image (cadrage.js --toujours, critere du toit a +-60 degres). */
+const FLIP=436,FLIP_A=442,SENS=1,ROULIS=JSON.parse(fs.readFileSync(path.join(__dirname,'partie1-robot-roulis.json'),'utf8'));   /* roulis de 442 a 860 : clés tirées de la mesure du toit (voir ce fichier) */
+const cameraR=[{de:0,a:FLIP/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
+  {de:FLIP/60,a:FLIP_A/60,camera:'poursuite',cible:null,recul:7,hauteur:[2.6,-2.6],viseHaut:0,vise:2,fov:62,roulis:[0,180*SENS],lissage:3},
+  {de:FLIP_A/60,a:N/60,camera:'poursuite',cible:null,recul:7,hauteur:-2.6,viseHaut:-0.8,vise:2,fov:62,roulis:{cles:ROULIS.cles},lissage:3}];
+/* verdict partie 1 v1, point 6 : a la mort de l'humaine (choc a l'image ~599) la caisse faisait ~170 px, floue. De 580 la poursuite se rapproche
+   (recul 7 -> 5,5, hauteur 2,6 -> 2,1), presque sans lissage (la camera ne traine plus derriere la caisse qui s'arrete) et l'obturateur passe a 0,2. */
+const cameraH=[{de:0,a:580/60,camera:'poursuite',cible:null,recul:7,hauteur:2.6,vise:2,fov:62,lissage:3},
+  {de:580/60,a:600/60,camera:'poursuite',cible:null,recul:[7,5.5],hauteur:[2.6,2.1],vise:2,fov:62,lissage:1,obturateur:0.2},
+  {de:600/60,a:N/60,camera:'poursuite',cible:null,recul:5.5,hauteur:2.1,vise:2,fov:62,lissage:1,obturateur:0.2}];
+const plan=(nom,rejeu,teinte,table,note,cams)=>({nom:nom,note:note,ips:60,duree:+(N/60).toFixed(4),
   sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
   voitures:[{rejeu:rejeu,nom:nom}],hote:rejeu, /* 6/12 matin : plus de teinte (on ne peint pas la voiture du jeu) ; « teinte » reste en argument, inutilise */
-  temps:{table:table},plans:camera.map(c=>Object.assign({},c,{cible:rejeu})),
+  temps:{table:table},plans:(cams||camera).map(c=>Object.assign({},c,{cible:rejeu})),
   ombres:{carte:4096,rayon:80},priorite:2});
-const nH='Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage commun et trainees par defaut du studio.';
+const nH='Main humaine : champion c1f50ef15e62, epreuve grotte palier 30, graine 7000129 (12,11 s tenues). Etalonnage commun et trainees par defaut du studio. Sans teinte (on ne peint pas la voiture du jeu). Poursuite recul 7, hauteur 2,6, vise 2, fov 62, lissage 3 (cadrage.js --toujours).';
 const nR='Main de robot 3,2 : champion d1760aa670de, epreuve grotte palier 30, graine 7000129 (106,5 s tenues). A tourner avec NODE_OPTIONS="-r <chemin>/tournage/main-robot.cjs" MAIN_ROBOT=3,2 (la reference sans ecran a la cadence de la main de robot).';
-fs.writeFileSync(path.join(__dirname,'partie1-humaine.json'),JSON.stringify(plan('ch6-partie1-humaine','h-g7000129','#9fe8ff',tableH,nH),null,1));
-fs.writeFileSync(path.join(__dirname,'partie1-robot.json'),JSON.stringify(plan('ch6-partie1-robot','r-g7000129','#ffd75e',tableR,nR),null,1));
+fs.writeFileSync(path.join(__dirname,'partie1-humaine.json'),JSON.stringify(plan('ch6-partie1-humaine','h-g7000129','#9fe8ff',tableH,nH,cameraH),null,1));
+fs.writeFileSync(path.join(__dirname,'partie1-robot.json'),JSON.stringify(plan('ch6-partie1-robot','r-g7000129','#ffd75e',tableR,nR,cameraR),null,1));
 console.log('images',N,'G0',G0,'humaine : course',tableH[0],'→',tableH[N-1],'(mort',(mH/60).toFixed(2),') ; robot :',tableR[0],'→',tableR[N-1]);
