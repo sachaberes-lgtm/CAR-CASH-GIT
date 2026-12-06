@@ -37,6 +37,8 @@ Décisions prises seul (réversibles, notées pour Sacha) :
 - Le son de conduite du jeu (`son/conduite.html`) : nitro, vent, roulement et bus du jeu, rendus hors ligne à l'image près depuis le
   `sons.json` du studio, en EXÉCUTANT le code du jeu (24 fonctions extraites de `code/` par leur nom) ; `mixer.cjs` le pose (`pistes`).
 - Pas de moteur : le jeu publié n'en a plus depuis le 17/11 (décision de Sacha) ; la vidéo ne lui en invente pas.
+- Silences avant impact (règle commune, verdict SON-PRET) : `"silences"` dans `mixer.cjs`, 0,5 s à −40 dB avant chaque choc, mesurés
+  (`son/sonie.cjs`, BS.1770, vérifié contre ffmpeg) puis remesurés par `masteriser.cjs` après le gain.
 
 ## Journal
 
@@ -51,3 +53,4 @@ Décisions prises seul (réversibles, notées pour Sacha) :
 | 6/12, 5 h 45 | verdict de la chef appliqué (charte v2) ; logo brun corrigé ; `CHARTE-PRETE` ; guide pour les chapitres |
 | 6/12, 5 h 55 | contrôle de la chef : le but du compteur (« → 30 ») ; le zigzag signalé est l'éclair du jeu dans la photo, pas la charte |
 | 6/12, 6 h | le son de conduite du jeu rendu à l'image près (nitro, vent, roulement) ; `SON-PRET` ; guide son pour les chapitres |
+| 6/12, 6 h 45 | SON-PRET accordé ; la règle des silences avant impact faite dans le mixeur et contrôlée au master (essai : −56 LUFS dans la tranche) |
