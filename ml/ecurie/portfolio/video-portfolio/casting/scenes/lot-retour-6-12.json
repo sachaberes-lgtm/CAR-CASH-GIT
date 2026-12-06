@@ -1,0 +1,63 @@
+{
+ "nom": "retour-6-12",
+ "dit": "(6/12 6 h 55) remettre les rejeux de casting/max ecrases par un lot plus long sur le meme id et la meme graine",
+ "regime": "max",
+ "courses": [
+  {
+   "id": "meneur-g51",
+   "graine": 6001147,
+   "tmax": 60,
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "pourquoi": "scene meute-niveaux (empreinte fc111dc309bd attendue)"
+  },
+  {
+   "id": "meneur-g51",
+   "graine": 6001517,
+   "tmax": 75,
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "pourquoi": "evolution-max, ecrase par evolution-entiere"
+  },
+  {
+   "id": "meneur-g1",
+   "graine": 6001517,
+   "tmax": 75,
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "pourquoi": "evolution-max, ecrase par evolution-entiere"
+  },
+  {
+   "id": "meneur-g215",
+   "graine": 6001517,
+   "tmax": 75,
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g215/26f6e3b232ff.js",
+   "pourquoi": "evolution-max, ecrase par evolution-entiere"
+  },
+  {
+   "id": "meneur-g100",
+   "graine": 6001517,
+   "tmax": 75,
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g100/7d19ef0fa586.js",
+   "pourquoi": "evolution-max, ecrase par evolution-entiere"
+  },
+  {
+   "id": "meneur-g1",
+   "graine": 6000740,
+   "tmax": 75,
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g1/bbd840aa45c3.js",
+   "pourquoi": "evolution-max, ecrase par evolution-entiere"
+  },
+  {
+   "id": "meneur-g10",
+   "graine": 6000740,
+   "tmax": 75,
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g10/613314026a8c.js",
+   "pourquoi": "evolution-max, ecrase par evolution-entiere"
+  },
+  {
+   "id": "meneur-g51",
+   "graine": 6000740,
+   "tmax": 75,
+   "pilote": "$VIDEO_LABO/casting/pilotes/ryzen-g51/d75ae14cb202.js",
+   "pourquoi": "evolution-max, ecrase par evolution-entiere"
+  }
+ ]
+}

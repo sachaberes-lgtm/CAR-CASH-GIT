@@ -56,6 +56,7 @@ if(process.env.CASTING_TRAVAILLEUR){
 }else{
   /* ---------- le chef : distribue le lot ---------- */
   if(!A[0]||!opt('labo',null)){console.error('usage : jouer-lot.js <lot.json> --labo <dossier> [--travailleurs 4] [--robot 3,2]');process.exit(1);}
+  const L0=require(path.join(RACINE,'ml','labo','labo'));
   const LOT=JSON.parse(fs.readFileSync(A[0],'utf8')),LABO=path.resolve(opt('labo')),K=Math.min(4,+opt('travailleurs',4)),ROBOT=opt('robot',LOT.robot||null);
   fs.mkdirSync(path.join(LABO,'lots'),{recursive:true});
   const sortie=path.join(LABO,'lots',(LOT.nom||path.basename(A[0],'.json'))+'.jsonl');
@@ -63,6 +64,14 @@ if(process.env.CASTING_TRAVAILLEUR){
   if(fs.existsSync(sortie))for(const l of fs.readFileSync(sortie,'utf8').split('\n'))if(l.trim()){try{const x=JSON.parse(l);if(x.exacte||(x.exacte===null&&!x.erreur))faits.set(x.id+'|'+x.graine,Math.max(faits.get(x.id+'|'+x.graine)||0,x.tmax));}catch(e){}}
   const tmax=LOT.tmax||900;
   const file=LOT.courses.map(c=>Object.assign({sorte:'course',tmax:c.tmax||tmax,sansControle:A.includes('--sans-controle')},c)).filter(c=>!((faits.get(c.id+'|'+c.graine)||0)>=c.tmax));
+  /* (6/12, 6 h 50) GARDE : deux lots qui jouent le meme pilote sur la meme graine ecrivent le MEME fichier (rejeux/<id>-g<graine>.json) ; le
+     second ecrasait le rejeu du premier (meute-niveaux a perdu ainsi meneur-g51-g6001147, refait). Une course dont le rejeu existe deja dans ce
+     labo, inscrit par un AUTRE lot, est refusee : donner un autre --labo (un dossier par lot), ou --ecraser si c'est voulu. */
+  if(!A.includes('--ecraser')){const autres=new Set();
+    for(const f of fs.readdirSync(path.join(LABO,'lots')).filter(f=>f.endsWith('.jsonl')&&path.join(LABO,'lots',f)!==sortie))
+      for(const l of fs.readFileSync(path.join(LABO,'lots',f),'utf8').split('\n'))if(l.trim()){try{const x=JSON.parse(l);if(x.rejeu)autres.add(x.rejeu+'|'+f);}catch(e){}}
+    const pris=file.map(c=>[...autres].find(a=>a.startsWith('rejeux/'+L0.nomCourse(c.id,c.graine)+'.json|'))).filter(Boolean);
+    if(pris.length){console.error('REFUSE : '+pris.length+' rejeux de ce lot appartiennent deja a un autre lot de '+LABO+' ('+pris.slice(0,4).join(', ')+'...) : prendre un autre --labo, ou --ecraser');process.exit(2);}}
   const total=file.length;let finis=0,exactes=0;const t0=Date.now();
   console.log(new Date().toTimeString().slice(0,5)+' lot '+(LOT.nom||'')+' : '+total+' courses a jouer ('+(LOT.courses.length-total)+' deja faites), '+K+' travailleurs, '+(ROBOT?'main de robot '+ROBOT:'main humaine'));
   if(!total)process.exit(0);

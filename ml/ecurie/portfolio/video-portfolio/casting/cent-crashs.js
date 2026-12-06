@@ -14,7 +14,7 @@ const C=JSON.parse(fs.readFileSync(A[0],'utf8')),NB=+opt('n',100);
    ne se refont sous Node 26 qu'a l'identique jusqu'a ~90 s ; une mort plus tardive ne se rejoue pas telle quelle. */
 const AVANT=+opt('avant',1e9);
 const morts=[];
-for(const p of C.pilotes)for(const f of fs.readdirSync(p.parties).filter(f=>/\.json\.gz$/.test(f))){
+for(const p of C.pilotes)for(const f of fs.readdirSync(p.parties).filter(f=>/\.json\.gz$/.test(f)&&!(p.sauf&&new RegExp(p.sauf).test(f)))){
   const P=M.charger(path.join(p.parties,f)),c=P.partie,col={};c.cols.forEach((n,i)=>col[n]=i);const E=c.ech,ev=c.ev||[];
   for(const e of ev){if(e[1]!=='mort'||e[0]>=AVANT)continue;const t=e[0];
     /* l'etat juste avant la mort : le dernier echantillon a moins de 1 s avant */
@@ -22,7 +22,7 @@ for(const p of C.pilotes)for(const f of fs.readdirSync(p.parties).filter(f=>/\.j
     if(!q||t-q[col.t]>1)continue;
     for(let i=E.length-1;i>=0;i--){const u=E[i][col.t];if(u>t)continue;if(u<t-1.5)break;if(E[i][col.m]===2)fig=true;}
     const r=q[col.r],route=c.routes[r]||{},air=q[col.m]===1||q[col.m]===2;
-    morts.push({pilote:p.nom,fichier_pilote:p.pilote,graine:c.bot.graine,t:t,cause:e[2],carte:route.carte,meteo:route.meteo,route:r,kmh:q[col.kmh],
+    morts.push({pilote:p.nom||f.replace(/-g\d+\.json\.gz$/,''),fichier_pilote:p.pilote||null,rejeu:p.rejeux?p.rejeux+'/'+f.replace(/\.json\.gz$/,'.json'):undefined,graine:c.bot.graine,t:t,cause:e[2],carte:route.carte,meteo:route.meteo,route:r,kmh:q[col.kmh],
       en_air:air,haut_m:Math.round(q[col.h]),figure_en_cours:fig,mode_jeu:e[5]||null,
       premiere:!ev.some(x=>x[1]==='mort'&&x[0]<t),chance_apres:ev.some(x=>x[1]==='seconde_chance'&&x[0]>=t&&x[0]<t+0.5),duree_course_s:c.fin&&c.fin.t});}
 }
