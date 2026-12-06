@@ -90,22 +90,31 @@ function lireWav(b){const d=new DataView(b);let o=12,fmt=null,data=null;
   if(plan.images!==N0)throw new Error('le film a '+plan.images+' images, images.json '+N0);
   const ch=new OffscreenCanvas(W,H),gh=ch.getContext('2d');
   const enc=await EncodeurCommun.ouvrir({nom:Q.get('nom')||('ch6-'+PLAN+'.mp4'),images:N});
+  const BANDEAU=CHARTE.largeurTexte('LES BOTS PARTENT AVEC DE L\'AVANCE',CHARTE.G.tailles.mention);
   const t0=performance.now();let planAvant=null;const depuis=ids.map(()=>-1);
   for(let i=DE;i<A;i++){const f=i-DE,im=IM.images[i],er=im.ecran[robot];
     gh.clearRect(0,0,W,H);
     /* les etiquettes : l'expert d'abord (il garde toujours la sienne), puis les bots du plus proche au plus loin, sans chevauchement */
     const vus=[],pose=(x,y,w,h)=>{for(const b of vus)if(x<b[0]+b[2]&&b[0]<x+w&&y<b[1]+b[3]&&b[1]<y+h)return false;vus.push([x,y,w,h]);return true;};
+    /* v2b (verdict de la planche v2) : les places des textes fixes sont prises d'avance ; un bot dont l'etiquette y tomberait n'en a pas,
+       l'expert descend la sienne juste sous la banniere (de 160 a 168 px : 27 images vers 29 s de course) */
+    const reserve=[[CHARTE.G.gauche-12,96,BANDEAU+24,72],[CHARTE.G.gauche-12,820,1100,200],[CHARTE.G.droite-260,780,272,240]];
     const taille=k=>{const e=im.ecran[k];return e&&e[4]?Math.abs(e[3]-e[1]):0;};
     const ordre=[robot].concat(ids.map((_,k)=>k).filter(k=>k!==robot).sort((p,q)=>taille(q)-taille(p)));
-    for(const k of ordre){const e=im.ecran[k],dedans=e&&e[4]&&e[0]>-50&&e[0]<W+50&&e[1]>60&&e[1]<H;
+    for(const k of ordre){if(k!==robot&&reserve.length)vus.push(...reserve.splice(0));let e=im.ecran[k];const dedans=e&&e[4]&&e[0]>-50&&e[0]<W+50&&e[1]>60&&e[1]<H;
       const vise=dedans&&(k===robot||taille(k)>=18);
       if(!vise){depuis[k]=-1;continue;}
       const txt=k===robot?'EXPERT':'+'+avance[k].toFixed(1).replace('.',',')+' S',p=CHARTE.G.tailles.mention,w=CHARTE.largeurTexte(txt,p)+4*p,h=11*p;
-      if(!pose(e[0]-w/2,e[1]-4*p-h,w,h+4*p)){depuis[k]=-1;continue;}
-      if(depuis[k]<0)depuis[k]=f;
+      if(k===robot&&FANTOMES&&e[1]-4*p-h<168)e=[e[0],168+4*p+h,e[2],e[3],e[4]];
+      if(!pose(e[0]-w/2,e[1]-4*p-h,w,h+4*p)){
+        /* pas de place au-dessus (banniere, etiquette EXPERT) : un bot prend la sienne SOUS sa caisse (le bas = centre + 0,6 x (centre - point haut)) */
+        const yb=e[3]+0.6*(e[3]-e[1])+8+h+4*p;
+        if(k===robot||yb>780||!pose(e[0]-w/2,yb-4*p-h,w,h+4*p)){depuis[k]=-1;continue;}
+        e=[e[0],yb,e[2],e[3],e[4]];}
+      if(depuis[k]<0)depuis[k]=f===0?-12:f;
       CHARTE.etiquette(gh,f-depuis[k],{texte:txt,x:e[0],y:e[1],couleur:k===robot?K.or:K.cyan,couleurTexte:k===robot?K.or:K.texte});}
     /* les textes fixes : en haut l'avance, en bas le chrono, les pieces et les km/h, a droite le clavier */
-    if(FANTOMES)CHARTE.mention(gh,f,{texte:'LES BOTS PARTENT AVEC DE L\'AVANCE',coin:'hg',couleur:K.cyanClair,duree:N+60});
+    if(FANTOMES)CHARTE.mention(gh,f+14,{texte:'LES BOTS PARTENT AVEC DE L\'AVANCE',coin:'hg',couleur:K.cyanClair,duree:N+80}); /* deja la a la 1re image */
     CHARTE.compteur(gh,f,{valeur:g=>Math.round(tC(g)*10),format:n=>chrono(n/10),p:8,ligne:900,couleur:K.texte});
     CHARTE.compteur(gh,f,{valeur:nPieces,chiffres:3,p:8,etiquette:'PIÈCES',ligne:984,couleur:K.texte});
     if(vKmh(f)>=0)CHARTE.compteur(gh,f,{valeur:vKmh,chiffres:3,p:8,etiquette:'KM/H',x:720,ligne:984,couleur:K.texte});
