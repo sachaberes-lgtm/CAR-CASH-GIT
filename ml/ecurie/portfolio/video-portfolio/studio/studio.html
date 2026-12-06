@@ -432,6 +432,48 @@ async function poseLongueNeuve(T,scene,PL,G,RECS){
       for(let q=0;q<n;q++){const sv=(q+0.5)/n;let j=0;while(j<I.ech.length-1&&I.ech[j][0]<sv)j++;const p=I.ech[j][1];vec.set(p[0],p[1],p[2]).project(camera);
         const pr=I.tr>0?(a-I.t0)/I.tr:(a>=I.t0?2:-1);o.push([+((vec.x+1)/2*W).toFixed(1),+((1-vec.y)/2*H).toFixed(1),pr>=sv&&vec.z<1?1:0]);}return o;});}};
 }
+/* ===== LES FANTOMES TRANSPOSES (6/12, ch5 : « la course de Sacha posee sur la route 0 de 6000740 ») =====
+   plan.transposes = [{fichier: "studio/donnees/ch5-fantome.json" (relatif a $VIDEO_LABO), cle: "sacha", nom, couleur ("#22e6ff"), opacite (0,35),
+   s0 (abscisse de depart sur la route de l'hote ; defaut : s0abs des donnees), t0 (temps de COURSE de l'hote ou commence la fenetre ; defaut :
+   t0 des donnees), fondu (0,2 s)}]. Les donnees : cols t, s, lat, h, mode (10 par seconde, s compte depuis le debut de la fenetre).
+   Ce n'est PAS un rejeu : des releves de position (l'enregistreur du jeu) poses par la fonction de la route du jeu : frameAt(s0 + s) + cote x lat
+   + normale x h (au sol c'est la formule meme du jeu ; en vol l'enregistreur garde l'ecart au point de route le plus proche, sans l'ecart le
+   long de la route). Une caisse fantome translucide, hors de la course de l'hote (aucune collision, la course n'en voit rien).
+   LE CONTROLE : la meme formule appliquee a l'etat de l'HOTE (s, lat, hauteur ; en vol : point le plus proche et ecarts) doit retomber sur sa
+   caisse : l'ecart (au sol / en vol) va dans controle.json ; au-dela de 1,5 m au sol le plan est refuse. */
+async function transposesNeufs(T,G,plan){
+  const J=G.J,FA=J.ev('frameAt'),out={p:new T.Vector3(),t:new T.Vector3(),n:new T.Vector3(),b:new T.Vector3()},L=[];
+  for(const tr of plan.transposes){
+    const j=await (await fetch('/__donnee?f='+encodeURIComponent(tr.fichier))).json();if(j.erreur)throw new Error('fantome transpose : '+j.erreur);
+    const D=tr.cle?j[tr.cle]:j;if(!D||!D.P)throw new Error('fantome transpose : pas de P dans '+tr.fichier+(tr.cle?' ['+tr.cle+']':''));
+    const C=D.cols||['t','s','lat','h','mode'],it=C.indexOf('t'),is=C.indexOf('s'),il=C.indexOf('lat'),ih=C.indexOf('h'),im=C.indexOf('mode');
+    const s0=tr.s0!=null?+tr.s0:+D.s0abs,t0=tr.t0!=null?+tr.t0:+D.t0;
+    const pts=D.P.map(e=>{FA(s0+e[is],out);const p=out.p.clone().addScaledVector(out.b,e[il]).addScaledVector(out.n,e[ih]);return {t:t0+e[it],p:p,n:out.n.clone(),m:e[im]};});
+    const g=J.ev('carGroup').clone(true);g.name='studio-transpose-'+(tr.nom||tr.cle||'');g.visible=false;
+    const coul=couleurDe(T,tr.couleur||'#22e6ff'),op=tr.opacite!=null?tr.opacite:0.35,mats=[];
+    g.traverse(o=>{if(o.material){const cl=m=>{const m2=m.clone();m2.transparent=true;m2.opacity=(m.opacity!=null?m.opacity:1)*op;m2.depthWrite=false;
+        if(m2.color)m2.color.lerp(coul,0.6);if(m2.emissive)m2.emissive.lerp(coul,0.5);mats.push(m2);return m2;};o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material);}});
+    J.ev('scene').add(g);
+    L.push({tr:tr,pts:pts,g:g,mats:mats,op:op,fondu:tr.fondu!=null?tr.fondu:0.2,t0:pts[0].t,t1:pts[pts.length-1].t});
+    journal('fantome transpose '+(tr.nom||tr.cle)+' : '+pts.length+' points, course '+pts[0].t.toFixed(2)+'-'+pts[pts.length-1].t.toFixed(2)+' s, s0 '+s0);
+  }
+  const q=new T.Quaternion(),M=new T.Matrix4(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3();
+  /* le controle sur l'hote : la formule contre sa caisse, a chaque image du jeu ou il est appele */
+  const ecart={sol:0,vol:0,nSol:0,nVol:0};
+  return {L:L,ecart:ecart,
+    mesureHote(){const e=J.ev('(function(){var g=(typeof side==="number"&&side<0)?-1:1;if(mode==="fall")return curNear?[lastNearS,curLatOff,curHOff,1,1]:null;if(mode!=="drive")return null;return [s,lat*g,(typeof hopY==="number"?hopY:0)*g,0,g];})()');
+      if(!e)return;FA(e[0],out);const p=out.p.clone().addScaledVector(out.b,e[1]).addScaledVector(out.n,e[2]),c=J.ev('carGroup').position,d=p.distanceTo(c);
+      if(e[3]){ecart.vol=Math.max(ecart.vol,d);ecart.nVol++;}else{ecart.sol=Math.max(ecart.sol,d);ecart.nSol++;}},
+    pose(tc){for(const F of L){const P=F.pts;if(tc<F.t0||tc>F.t1){F.g.visible=false;continue;}
+        let i=0;while(i<P.length-2&&P[i+1].t<tc)i++;const a=P[i],b=P[i+1],u=Math.max(0,Math.min(1,(tc-a.t)/Math.max(1e-6,b.t-a.t)));
+        /* Catmull-Rom sur les positions (10 par seconde), l'avant = la derivee */
+        const p0=P[Math.max(0,i-1)].p,p3=P[Math.min(P.length-1,i+2)].p,cr=(k)=>{const A=p0.getComponent(k),B=a.p.getComponent(k),C2=b.p.getComponent(k),D2=p3.getComponent(k);
+          return [0.5*(2*B+(-A+C2)*u+(2*A-5*B+4*C2-D2)*u*u+(-A+3*B-3*C2+D2)*u*u*u),0.5*((-A+C2)+2*(2*A-5*B+4*C2-D2)*u+3*(-A+3*B-3*C2+D2)*u*u)];};
+        const X=cr(0),Y=cr(1),Z=cr(2);F.g.position.set(X[0],Y[0],Z[0]);z.set(X[1],Y[1],Z[1]);if(z.lengthSq()<1e-6)z.set(0,0,1);z.normalize();
+        y.copy(a.n).lerp(b.n,u);if(a.m||b.m)y.set(0,1,0);y.addScaledVector(z,-y.dot(z));if(y.lengthSq()<1e-6)y.set(0,1,0);y.normalize();x.crossVectors(y,z).normalize();
+        M.makeBasis(x,y,z);F.g.quaternion.setFromRotationMatrix(M);
+        const k=Math.min(1,(tc-F.t0)/Math.max(1e-6,F.fondu),(F.t1-tc)/Math.max(1e-6,F.fondu));for(const m of F.mats)m.opacity=F.op*Math.max(0,k);F.g.visible=k>0;}}};
+}
 /* la pose d'un fantome a tc ; ses teintes (couleur de generation, fantome translucide, gris qui se desagrege) a l'instant a du film */
 function poseFantome(Fa,tc,a,routeHote){
   const rec=Fa.rec,p=poseA(rec,tc),g=Fa.g;
@@ -578,7 +620,9 @@ async function passe2(plan,RECS,CAM){
   const FAN=fabriqueFantomes(G,RECS,plan);
   const PLG=plan.poseLongue&&(plan.poseLongue.trajectoires||[]).length?await poseLongueNeuve(T,J.ev('scene'),plan.poseLongue,G,RECS):null;
   if(PLG)await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({poseLongue:PLG.controle})});
-  if(plan.decorEntre!==false&&Q.get('decor')!=='0'){const ex=new Set([J.ev('carGroup'),camera]);for(const Fa of FAN){ex.add(Fa.g);if(Fa.tr)ex.add(Fa.tr.m);}if(PLG)ex.add(PLG.m);DEC=decorEntre(T,J.ev('scene'),ex);
+  const TRP=plan.transposes&&plan.transposes.length?await transposesNeufs(T,G,plan):null;
+  if(TRP&&routeHote(fDebut)!==routeHote(0))throw new Error('fantome transpose : l\'hote n\'est plus sur la route 0 au debut du plan');
+  if(plan.decorEntre!==false&&Q.get('decor')!=='0'){const ex=new Set([J.ev('carGroup'),camera]);for(const Fa of FAN){ex.add(Fa.g);if(Fa.tr)ex.add(Fa.tr.m);}if(PLG)ex.add(PLG.m);if(TRP)for(const F of TRP.L)ex.add(F.g);DEC=decorEntre(T,J.ev('scene'),ex);
     journal('decor entre deux images du jeu : oui');}else journal('decor entre deux images du jeu : non (image entiere)');
   const ACC=accumulateur(W,H,plan.etalonnage);
   const NI=Math.min(CAM.images,Q.get('essai')?+Q.get('essai'):1e9);
@@ -602,6 +646,7 @@ async function passe2(plan,RECS,CAM){
       /* les voitures */
       for(const Fa of FAN){const m=poseFantome(Fa,tc,a,routeHote);poseTrainee(Fa,tc,c.slice(0,3),m,routeHote);}
       if(PLG)PLG.mat.uniforms.uT.value=a;
+      if(TRP){TRP.pose(tc);if(s===0)TRP.mesureHote();}
       /* la camera : la sienne gardee, la notre posee, puis rendue a la sienne */
       const sv={p:camera.position.clone(),q:camera.quaternion.clone(),up:camera.up.clone(),fov:camera.fov,near:camera.near,far:camera.far,pm:camera.projectionMatrix.clone(),pmi:camera.projectionMatrixInverse.clone(),zoom:camera.zoom};
       camera.position.set(c[0],c[1],c[2]);camera.up.set(c[6],c[7],c[8]);camera.lookAt(c[3],c[4],c[5]);if(c[10])camera.rotateZ(c[10]*Math.PI/180);
@@ -639,7 +684,13 @@ async function passe2(plan,RECS,CAM){
   if(DEC)journal('decor entre deux images : '+(nDecManque?nDecManque+' sous-images sans releve (decor a l\'image entiere)':'toutes les sous-images'));
   /* LE CONTROLE DE L'HOTE pendant le tournage : sa course doit etre, decision par decision, celle de la passe 1 (elle-meme controlee) */
   const S1=RH9.serie,S2=G.serie;let diff=-1;for(let i=0;i<S2.length;i++){if(JSON.stringify(S1[i])!==JSON.stringify(S2[i])){diff=i;break;}}
-  const hoteExact=diff<0&&!G.imageCoupee&&!G.ecartsHasard.images;
+  let transOk=true;
+  if(TRP){const e=TRP.ecart;transOk=e.nSol>0&&e.sol<=1.5;
+    journal('fantome transpose, controle sur l\'hote : ecart max au sol '+e.sol.toFixed(2)+' m ('+e.nSol+' images), en vol '+e.vol.toFixed(2)+' m ('+e.nVol+' images)'+(transOk?'':' : REFUSE (plus de 1,5 m au sol, ou aucune image au sol)'));
+    await fetch('/__plan-controle',{method:'POST',body:JSON.stringify({transposes:{regle:'frameAt(s0 + s) + cote x lat + normale x h ; verifie sur l\'hote : la formule appliquee a son etat contre sa caisse',
+      ecartSol_m:+e.sol.toFixed(3),imagesSol:e.nSol,ecartVol_m:+e.vol.toFixed(3),imagesVol:e.nVol,ok:transOk,
+      note:'releves de position (pas un rejeu) ; en vol, l\'enregistreur ne garde pas l\'ecart le long de la route'}})});}
+  const hoteExact=diff<0&&!G.imageCoupee&&!G.ecartsHasard.images&&transOk;
   /* la route de l'hote en direct = celle de la passe 1 */
   let routeOk=true;for(const f in routeLive){if(routeA(RH9,+f)!==routeLive[f])routeOk=false;}
   const fin=await (await fetch('/__film/fin?ok='+(hoteExact&&routeOk?1:0),{method:'POST'})).json();

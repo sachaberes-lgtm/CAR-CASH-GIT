@@ -126,6 +126,10 @@ const srv=http.createServer(async function(req,res){
       fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
       res.writeHead(200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify(b));}
     /* le controle du PLAN entier (les caisses qui se traversent, le regime de chaque voiture) : range sous « _plan » dans controle.json */
+    /* une donnee JSON du labo (lue seulement, chemin relatif a $VIDEO_LABO) : les fantomes transposes (ch5) */
+    if(p==='/__donnee'){const VL=process.env.VIDEO_LABO,rel=u.searchParams.get('f')||'',f=VL?path.resolve(VL,rel):'';
+      if(!VL||!f.startsWith(path.resolve(VL)+path.sep)||!/\.json$/.test(f)||!fs.existsSync(f)){res.writeHead(404,{'Content-Type':MIME['.json']});return res.end(JSON.stringify({erreur:'donnee refusee ou introuvable : '+rel}));}
+      return statique(path.dirname(f),path.basename(f),res);}
     if(p==='/__trajectoire'){const j=trajectoire(u.searchParams.get('f'));res.writeHead(j.erreur?404:200,{'Content-Type':MIME['.json']});return res.end(JSON.stringify(j));}
     if(p==='/__plan-controle'&&req.method==='POST'){let R0=null;try{R0=JSON.parse((await corps(req)).toString('utf8'));}catch(e){}
       VERDICTS._plan=Object.assign(VERDICTS._plan||{},R0||{erreur:'illisible'});fs.writeFileSync(path.join(SORTIE,'controle.json'),JSON.stringify(VERDICTS,null,1));
