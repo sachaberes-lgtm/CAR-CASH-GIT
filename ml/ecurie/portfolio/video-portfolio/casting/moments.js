@@ -167,9 +167,14 @@ function noter(M,pistes,o){
   for(let i=0;i<N;i++){const Q=pistes.map(p=>p.cases[i]).filter(vivant),U=[];for(const q of Q)if(!U.some(u=>d3(u,q)<2))U.push(q);
     const S=U.map(q=>q.s).sort((a,b)=>a-b);if(!S.length)continue;cases++;present+=S.length;
     let m=1,j=0;for(let k=0;k<S.length;k++){while(S[k]-S[j]>120)j++;m=Math.max(m,k-j+1);}somme+=m;}
+  /* les clones : le temps (en s) ou deux voitures vivantes sont a moins de 2 m l'une de l'autre (a l'ecran : une seule voiture), somme sur les paires,
+     hors des 3 premieres secondes (toutes partent du meme point) */
+  let clones=0;const K=pistes.length;
+  for(let i=Math.round(3/PAS);i<N;i++)for(let a=0;a<K;a++){const qa=pistes[a].cases[i];if(!vivant(qa))continue;
+    for(let b=a+1;b<K;b++){const qb=pistes[b].cases[i];if(vivant(qb)&&d3(qa,qb)<2)clones+=PAS;}}
   const compte={};for(const m of M)compte[m.type]=(compte[m.type]||0)+1;
   return {note:r1(total),fenetre6:fen(6),fenetre10:fen(10),fenetre20:fen(20),compacite:r2(cases?somme/cases:0),presents_moyen:r2(cases?present/cases:0),
-    duree_commune_s:r1(cases*PAS),compte:compte};
+    duree_commune_s:r1(cases*PAS),clones_s:r1(clones),compte:compte};
 }
 
 module.exports={charger,poser,chercher,noter,vols,POIDS,PAS};
