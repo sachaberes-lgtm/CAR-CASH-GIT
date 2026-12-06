@@ -16,9 +16,10 @@
      4. LES CRÊTES, SANS ÉCRASER LES EXPLOSIONS (6/12, demande de la chef) : d'abord un ÉCRÊTEUR DOUX sur-échantillonné ×8 (courbe tanh au-dessus
         d'un genou à 60 % du plafond, plafond −1 dBTP, --ecreteur) qui ne rabote que l'attaque des explosions, quelques millisecondes, sans
         relâchement ; puis le limiteur de crête vraie (ffmpeg alimiter, sur-échantillonné ×4) à −2,2 dBTP pour le reste. Le limiteur seul, avec
-        son relâchement de 60 ms, rabaissait tout le CORPS de l'explosion : sur l'essai v4 de ch5 à −14 LUFS, −3,5 dB de sonie sur 400 ms et
-        −5,7 dB sur 50 ms ; avec l'écrêteur devant : −1,6 et −2,4 dB, et l'explosion sort 1,7 dB plus forte. L'écrêteur a touché 0,33 s sur
-        10 s, sa distorsion est 19,6 dB sous l'explosion (un bruit large, qui la masque) et à −35 dB ailleurs. --sans-ecreteur : l'ancienne chaîne ;
+        son relâchement de 60 ms, rabaissait tout le CORPS de l'explosion : sur l'essai v4 de ch5 à −14 LUFS, −3,8 dB de sonie sur 400 ms et
+        −6,8 dB sur 50 ms ; avec l'écrêteur devant : −1,7 et −3,2 dB, et l'explosion sort 1,6 dB plus forte. L'écrêteur touche 0,13 s sur
+        ces 10 s, sa distorsion est ~20 dB sous l'explosion (un bruit large, qui la masque) et à −35 dB ailleurs. Le limiteur compense son
+        retard (latency=1 : sans elle, 3,3 ms de décalage, qui faussaient aussi la mesure du point 6). --sans-ecreteur : l'ancienne chaîne ;
      5. le gain est REPRIS après les crêtes (jusqu'à 3 fois) pour que la sonie finale tombe à ±0,15 LU de la cible (avant : −14,7 au lieu de −14
         dès que le limiteur mordait) ;
      6. LA RÈGLE DES EXPLOSIONS est mesurée : à chaque impact déclaré (les -impacts.json) et sur les cinq plus fortes pertes du film, la sonie
@@ -61,7 +62,7 @@ function limiter(can, plafondDb) {
   const f = path.join(require('os').tmpdir(), 'masteriser-l-' + process.pid + '.wav'); fs.writeFileSync(f, wav(can, SR));
   try {
     const lim = Math.pow(10, plafondDb / 20);
-    const b = execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-af', 'aresample=192000,alimiter=limit=' + lim.toFixed(6) + ':attack=1:release=60:level=disabled:asc=1,aresample=48000:filter_size=128:cutoff=0.97', '-f', 'f32le', '-ac', '2', '-'], { maxBuffer: 2 ** 31 });
+    const b = execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-af', 'aresample=192000,alimiter=limit=' + lim.toFixed(6) + ':attack=1:release=60:level=disabled:asc=1:latency=1,aresample=48000:filter_size=128:cutoff=0.97', '-f', 'f32le', '-ac', '2', '-'], { maxBuffer: 2 ** 31 });
     const x = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), n = can[0].length, o = [new Float32Array(n), new Float32Array(n)];
     for (let i = 0; i < n && 2 * i + 1 < x.length; i++) { o[0][i] = x[2 * i]; o[1][i] = x[2 * i + 1]; }
     return o;

@@ -74,6 +74,9 @@ const SORTIE_INTER = R.video.ffmpegSortie.map((x, i, a) => a[i - 1] === '-crf' ?
 function finir(m, k, src) {
   const t = Date.now(); morceauVideo(m, k, src); silence(nomMorceau(m, k) + '.wav', m.n); fs.writeFileSync(nomMorceau(m, k) + '.cle', cleDe(m));
   dire('  ' + path.basename(nomMorceau(m, k)) + '.mp4 : ' + m.n + ' images (' + Math.round((Date.now() - t) / 1000) + ' s)');
+  /* (6/12, 10 h 30, alerte disque de la chef : le dossier de travail montait à 2,95 Go avant le ménage de fin) l'intermédiaire d'une page est
+     jeté dès que son morceau final existe, sauf --garder-pages / --garder */
+  if (src && /-page\.mp4$/.test(src) && !A.includes('--garder-pages') && !A.includes('--garder') && !ESSAI) { fs.rmSync(src, { force: true }); fs.rmSync(src.replace(/\.mp4$/, '.cle'), { force: true }); }
 }
 function morceauVideo(m, k, srcAbs) {
   const src = srcAbs || path.join(LABO, m.video), s = sonde(src), depuis = srcAbs ? 0 : (m.depuis || 0), base = nomMorceau(m, k);
@@ -214,6 +217,8 @@ function son() {
   const mas = spawnSync(process.execPath, [path.join(VP, 'son', 'masteriser.cjs'), path.join(TRAVAIL, 'master-v' + V), path.join(TRAVAIL, 'son-v' + V + '.wav')], { encoding: 'utf8', maxBuffer: 1 << 26 });
   if (mas.status) throw new Error('masteriser : ' + mas.stderr);
   dire(mix.stdout.split('\n').filter(l => /silence|écrit|⚠/.test(l)).join('\n')); dire(mas.stdout.trim());
+  /* le mix et ses pistes ne servent plus une fois le master fait (6/12, disque) : seul le complet va à l'assembleur */
+  if (!A.includes('--garder')) for (const f of ['son-v' + V + '.wav', 'son-v' + V + '-musique.wav', 'son-v' + V + '-sons.wav', 'master-v' + V + '-sans-musique.wav', 'master-v' + V + '-musique-seule.wav', ...M.chapitres.filter(c => c.pistesVideo).map(c => c.id + '-son-de-l-animatique.wav')]) fs.rmSync(path.join(TRAVAIL, f), { force: true });
   journal.son = { partition: P, mesures: JSON.parse(fs.readFileSync(path.join(TRAVAIL, 'master-v' + V + '-mesures.json'), 'utf8')) };
   return path.join(TRAVAIL, 'master-v' + V + '-complet.wav');
 }
