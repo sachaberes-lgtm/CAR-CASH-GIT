@@ -44,6 +44,14 @@ function jeu(ctx,nom,f,o){o=o||{};const im=IMG[nom];
 function aTourner(ctx,s){ctx.save();ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(M-12,H-60-22,Math.min(W-2*M+24,[...s].length*10+140),34);ctx.restore();
   texte(ctx,'À TOURNER · '+s,M,H-56,{taille:8,couleur:C.grisC,ombre:false});}
 /* une explosion de jeu (esquisse, le film aura la vraie) */
+/* la jauge d'air d'une voiture en vol (règle de l'entraînement : 6 s, AIR_MAX de train.html) ; t = secondes en l'air */
+function jaugeAir(ctx,t){const x=M,y=M+8,w=360,h=24,r=cl(1-t/6,0,1);ctx.save();ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x-8,y-8,w+16,h+56);
+  texte(ctx,'AIR',x,y+16,{taille:16,couleur:C.grisC});ctx.fillStyle='#2a2440';ctx.fillRect(x+72,y,w-72,h);
+  ctx.fillStyle=r<.25&&(Math.floor(t*6)%2)?C.blanc:(r<.25?C.rouge:C.cyan);ctx.fillRect(x+72,y,(w-72)*r,h);
+  texte(ctx,(6-Math.min(6,t)).toFixed(1).replace('.',',')+' S',x+w,y+48,{taille:16,align:'right',couleur:r<.25?C.rouge:C.blanc});ctx.restore();}
+/* la petite bouffée pixel posée sur une voiture qui disparaît (le jeu d'entraînement la fait juste s'effacer) ; p de 0 à 1 */
+function pouf(ctx,x,y,p,g){if(p<0||p>1)return;ctx.save();for(let i=0;i<14;i++){const a=hach(i,g)*6.283,d=8+60*sortie(p)*(.5+hach(i,g+3)*.5);
+  bloc(ctx,x+Math.cos(a)*d,y+Math.sin(a)*d-p*30,cl(10*(1-p),2,10),[C.blanc,C.grisC,C.rose][i%3]);}ctx.restore();}
 function explosion(ctx,x,y,p,taille,g){if(p<0||p>1)return;ctx.save();
   if(p<.08){ctx.globalAlpha=(1-p/.08)*.8;ctx.fillStyle=C.blanc;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
   const r=taille*sortie(p);const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,240,200,'+(1-p)+')');gr.addColorStop(.4,'rgba(255,120,40,'+(.8*(1-p))+')');gr.addColorStop(1,'rgba(255,40,80,0)');
@@ -91,42 +99,43 @@ function plan(ctx,f,p){const lf=f-D.img(p.de),dur=D.img(p.a)-D.img(p.de),q=lf/du
   case 'P1':jeu(ctx,'train-15000',lf,{zoom:1.1,panX:.3,zoomV:.0008});bandeau(ctx,f,D.img(2),1);
     if(b>=4.5)texte(ctx,'OCT. 2026',W-M,M+24,{taille:16,align:'right',couleur:C.grisC});aTourner(ctx,'P1 · poursuite basse dans la meute du run de 300 générations (5799d5bb1)');break;
   case 'P2':jeu(ctx,'train-4000',lf,{zoom:1.25,panX:.6,panY:-.4});aTourner(ctx,'P2 · une voiture prend le bord et décolle');break;
-  case 'P3':{jeu(ctx,'train-9000',lf,{zoom:1.3,panX:-.3});
-    explosion(ctx,W*.72,H*.38,(lf-(dur-4))/40,420,3);aTourner(ctx,'P3 · elle ne revient pas : explose en l\'air, temps réel');break;}
-  case 'P4':jeu(ctx,'train-22000',lf,{zoom:1.35,ox:-300,oy:120});explosion(ctx,W*.62,H*.42,(lf-dur*.45)/45,460,4);aTourner(ctx,'P4 · une deuxième, autre angle');break;
-  case 'P5':jeu(ctx,'train-4000',lf,{zoom:1.5,miroir:1,ox:200});explosion(ctx,W*.45,H*.4,(lf-dur*.4)/45,520,5);aTourner(ctx,'P5 · une troisième, de face');break;
-  case 'P6':jeu(ctx,'train-22000',lf,{zoom:1.02,zoomV:.0003});
-    for(let k=0;k<6;k++){const t0=dur*(.12+k*.14);explosion(ctx,W*(.3+hach(k,9)*.5),H*(.25+hach(k,10)*.3),(lf-t0)/40,180,20+k);}
+  case 'P3':jeu(ctx,'train-9000',lf,{zoom:1.3,panX:-.3});aTourner(ctx,'P3 · les autres suivent au même endroit');break;
+  /* galère 1 : la course de la graine 44 en temps réel ; temps de course = 25,9 s + temps du film. Décollages et morts : galere1/trace-44.json */
+  case 'P4':{jeu(ctx,'train-22000',lf,{zoom:1.35,ox:-300,oy:120});const tc=25.9+f/D.IPS;jaugeAir(ctx,cl(tc-31.10,0,6));
+    aTourner(ctx,'P4 · elle tombe dans le vide ; jauge d\'air (6 s)');break;}
+  case 'P5':{jeu(ctx,'train-22000',lf,{zoom:1.02,zoomV:.0003});const tc=25.9+f/D.IPS;
+    const MORTS=[37.12,37.42,37.67,37.68,38.00,38.08,38.08,38.17,38.25,38.28];
+    MORTS.forEach((tm,k)=>pouf(ctx,W*(.25+hach(k,9)*.5),H*(.45+hach(k,10)*.3),(tc-tm)*D.IPS/24,k));
     bas(ctx,'300 GÉNÉRATIONS',f,D.img(18),{monte:72,taille:48});
-    if(f>=D.img(22)){const cli=(f-D.img(22))%16<8&&f-D.img(22)<48;texte(ctx,'FIGURES : 0',M,H-M-40,{taille:48,couleur:cli?C.blanc:C.rouge,halo:C.rouge});}
-    aTourner(ctx,'P6 · caméra haute : les sorties éclatent l\'une après l\'autre');break;
-  case 'P7':jeu(ctx,'a4-grotte',lf,{zoom:1.08,zoomV:.001});bandeau(ctx,f,D.img(30),2);
+    if(f>=D.img(27)){const cli=(f-D.img(27))%16<8&&f-D.img(27)<48;texte(ctx,'FIGURES : 0',M,H-M-40,{taille:48,couleur:cli?C.blanc:C.rouge,halo:C.rouge});}
+    aTourner(ctx,'P5 · caméra haute : la meute tombe, les voitures disparaissent à 6 s d\'air');break;}
+  case 'P6':jeu(ctx,'a4-grotte',lf,{zoom:1.08,zoomV:.001});bandeau(ctx,f,D.img(30),2);
     if(b>=32){vitesse(ctx,438.9+q*(536-438.9));texte(ctx,'PALIER 30',M,M+24,{taille:16,couleur:C.or});}
-    aTourner(ctx,'P7 · pilote d\'élite SANS frein, course naturelle (casting), vers la mine');break;
-  case 'P8':{const ral=lf<D.IT;jeu(ctx,'b05',ral?lf*.25:D.IT*.25+(lf-D.IT),{zoom:1.15,zoomV:.002,fige:ral});
+    aTourner(ctx,'P6 · pilote d\'élite SANS frein, course naturelle (casting), vers la mine');break;
+  case 'P7':{const ral=lf<D.IT;jeu(ctx,'b05',ral?lf*.25:D.IT*.25+(lf-D.IT),{zoom:1.15,zoomV:.002,fige:ral});
     if(lf<D.IT*1.1)vitesse(ctx,536);explosion(ctx,W*.55,H*.55,(lf-D.IT)/70,700,8);
-    bas(ctx,'IL NE FREINAIT JAMAIS',f,D.img(40),{taille:40});aTourner(ctx,'P8 · ralenti interpolé du studio au bord de la mine, puis la roche');break;}
-  case 'P9':jeu(ctx,'a4-grotte',dur-lf,{zoom:1.2,miroir:1});ctx.save();ctx.fillStyle='rgba(90,80,140,.12)';ctx.fillRect(0,0,W,H);ctx.restore();
+    bas(ctx,'IL NE FREINAIT JAMAIS',f,D.img(40),{taille:40});aTourner(ctx,'P6 · ralenti interpolé du studio au bord de la mine, puis la roche');break;}
+  case 'P8':jeu(ctx,'a4-grotte',dur-lf,{zoom:1.2,miroir:1});ctx.save();ctx.fillStyle='rgba(90,80,140,.12)';ctx.fillRect(0,0,W,H);ctx.restore();
     toucheBas(ctx,W-M-112,H-M-220,112,0);sprite(ctx,['o...o...','oo..oo..','ooo.ooo.','oooooooo','ooo.ooo.','oo..oo..','o...o...'].map(l=>l.split('').reverse().join('')),{o:(f>>3)%2?C.blanc:C.grisC},M,M,6);
-    aTourner(ctx,'P9 · retour arrière, même approche, caméra de côté');break;
-  case 'P10':{jeu(ctx,'a4-grotte',lf,{zoom:1.1,zoomV:.0006,panX:.2});const a=sortie((f-D.img(46))/5);toucheBas(ctx,W-M-112,H-M-220,112,a);
+    aTourner(ctx,'P7 · retour arrière, même approche, caméra de côté');break;
+  case 'P9':{jeu(ctx,'a4-grotte',lf,{zoom:1.1,zoomV:.0006,panX:.2});const a=sortie((f-D.img(46))/5);toucheBas(ctx,W-M-112,H-M-220,112,a);
     if(lf<30){ctx.save();ctx.globalAlpha=1-lf/30;ctx.strokeStyle=C.or;ctx.lineWidth=6;ctx.beginPath();ctx.arc(W-M-56,H-M-156,60+lf*8,0,6.283);ctx.stroke();ctx.restore();}
-    vitesse(ctx,536-sortie(q*1.6)*(536-400));aTourner(ctx,'P10 · même graine AVEC frein : la touche s\'allume, 400 m/s, il passe la mine');break;}
-  case 'P11':{jeu(ctx,'b05',lf,{zoom:1.05,panY:-.25});ctx.save();const g=ctx.createLinearGradient(0,H-330,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');ctx.fillStyle=g;ctx.fillRect(0,H-330,W,330);ctx.restore();
+    vitesse(ctx,536-sortie(q*1.6)*(536-400));aTourner(ctx,'P8 · même graine AVEC frein : la touche s\'allume, 400 m/s, il passe la mine');break;}
+  case 'P10':{jeu(ctx,'b05',lf,{zoom:1.05,panY:-.25});ctx.save();const g=ctx.createLinearGradient(0,H-330,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');ctx.fillStyle=g;ctx.fillRect(0,H-330,W,330);ctx.restore();
     rangee(ctx,'SANS FREIN',MINES.sans,H-M-170,f,D.img(56),C.cyan);rangee(ctx,'AVEC FREIN',MINES.avec,H-M-90,f,D.img(58),C.or);
-    aTourner(ctx,'P11 · il file, la caméra monte au-dessus de la grotte');break;}
-  case 'P12':{const noms=['b01','b03','b07','a2-ville','b11','a5-canyon','b13'],qui=['MAIN LENTE','TÉMOIN','CHAMPION DU RYZEN','FLÈCHE TENUE','RÉACTION ×2','SANS RÉACTION','PILOTE D\'ÉLITE'];
+    aTourner(ctx,'P9 · il file, la caméra monte au-dessus de la grotte');break;}
+  case 'P11':{const noms=['b01','b03','b07','a2-ville','b11','a5-canyon','b13'],qui=['MAIN LENTE','TÉMOIN','CHAMPION DU RYZEN','FLÈCHE TENUE','RÉACTION ×2','SANS RÉACTION','PILOTE D\'ÉLITE'];
     const kk=b<64?0:Math.min(6,Math.floor(b-63));jeu(ctx,noms[kk],f-D.img(b<64?62:63+kk),{zoom:1.12});bandeau(ctx,f,D.img(62),3);
     if(b>=64){texte(ctx,qui[kk],W-M,M+24,{taille:16,align:'right',couleur:C.grisC});tampon(ctx,W*.68,H*.4,(b-(63+kk)-.45)*D.IT/22,'BOT',C.rouge);}
-    bas(ctx,'LE JUGE RECONNAÎT TOUS LES BOTS',f,D.img(64),{taille:32});aTourner(ctx,'P12 · une vraie course par barreau de l\'échelle, une coupe par temps');break;}
-  case 'P13':{jeu(ctx,'a1-nuages',lf,{zoom:1.1,zoomV:.0008});
+    bas(ctx,'LE JUGE RECONNAÎT TOUS LES BOTS',f,D.img(64),{taille:32});aTourner(ctx,'P10 · une vraie course par barreau de l\'échelle, une coupe par temps');break;}
+  case 'P12':{jeu(ctx,'a1-nuages',lf,{zoom:1.1,zoomV:.0008});
     const u=cl((b-72)/3,0,1),hy=Math.sin(u*Math.PI);ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=C.cyan;ctx.shadowColor=C.cyan;ctx.shadowBlur=30;ctx.fillRect(W*.5-60,H*.62-hy*260,120,48);ctx.restore();
     texte(ctx,'LÉO · VRAI JOUEUR',W*.5,H*.62-hy*260-32,{taille:16,align:'center',couleur:C.cyan,alpha:cl((b-71)*2,0,1)});
     texte(ctx,'SA VRAIE COURSE, POSÉE SUR LA MÊME ROUTE',W-M,M+24,{taille:12,align:'right',couleur:C.grisC});
     if(b>=76&&b<77){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,0,W,H);}
     tampon(ctx,W*.5,H*.42,(b-77)*D.IT/22,'BOT',C.rouge,1.3);bas(ctx,'ET AUSSI LÉO',f,D.img(77),{taille:48,couleur:C.rouge,halo:C.rouge});
-    aTourner(ctx,'P13 · fantôme de Léo (sa course du 24/11) sur la route 0 de la graine 6000740');break;}
-  case 'P14':fantome(ctx,f,p);break;
+    aTourner(ctx,'P11 · fantôme de Léo (sa course du 24/11) sur la route 0 de la graine 6000740');break;}
+  case 'P13':fantome(ctx,f,p);break;
   default:grilleMorts(ctx,f);}
 }
 /* le fantôme de Sacha : les deux courses AUX MÊMES SECONDES (départ commun), vue de côté qui suit. Abscisse et hauteur réelles, 10 relevés
@@ -151,7 +160,7 @@ function fantome(ctx,f,p){const lf=f-D.img(p.de),t=lf/D.IPS;jeu(ctx,'b09',lf,{zo
   const av=(xS-xB)/1000;if(f>=D.img(90))texte(ctx,'+'+av.toFixed(1).replace('.',',')+' KM',sx(xS),sy(0)+72,{taille:24,align:'center',couleur:C.rose,halo:C.rose,alpha:cl((f-D.img(90))/8,0,1)});
   bas(ctx,'VOL MÉDIAN : '+FANTOME.mediane_vol_pose_m.sacha+' M · '+FANTOME.mediane_vol_pose_m.temoin+' M',f,D.img(92),{taille:24});
   texte(ctx,'SA VRAIE COURSE, POSÉE SUR LA MÊME ROUTE',W-M,M+24,{taille:12,align:'right',couleur:C.grisC});
-  aTourner(ctx,'P14 · route 0 de 6000740, mêmes secondes : fantôme de Sacha (23/11, 19 h 44) et bot témoin');}
+  aTourner(ctx,'P12 · route 0 de 6000740, mêmes secondes : fantôme de Sacha (23/11, 19 h 44) et bot témoin');}
 /* ---------- cent morts ---------- */
 const VIGN=['b01','b02','b03','b04','b05','b06','b07','b08','b09','b10','b11','b12','b13','a1-nuages','a2-ville','a3-jade','a4-grotte','a5-canyon','a6-orbite','train-4000','train-9000','train-22000'];
 const ORDRE=(function(){const L=[];for(let j=0;j<10;j++)for(let i=0;i<10;i++)L.push([i,j]);const d=c=>Math.max(Math.abs(c[0]-4.5),Math.abs(c[1]-4.5));
@@ -170,7 +179,7 @@ function grilleMorts(ctx,f){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const G=D
   const fin=bc>=114.5;ctx.save();ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(W-M-344,M-12,368,104);ctx.restore();
   texte(ctx,'MORTS',W-M-320,M+40,{taille:24,couleur:C.grisC});texte(ctx,String(n),W-M,M+72,{taille:fin?64:48,align:'right',couleur:fin?C.rouge:C.blanc,halo:fin?C.rouge:null});
   if(fin)tampon(ctx,W/2,H/2,(bc-114.5)*D.IT/20,'100',C.rouge,1.4);
-  if(n<5)aTourner(ctx,'P15 · cent vrais crashs (casting/scenes/cent-crashs.json), les 4 plus beaux en plein écran');}
+  if(n<5)aTourner(ctx,'P13 · cent vrais crashs (casting/scenes/cent-crashs.json), les 4 plus beaux en plein écran');}
 function grain(ctx,f){ctx.save();ctx.globalAlpha=.035;for(let i=0;i<200;i++){ctx.fillStyle=i%2?'#fff':'#000';ctx.fillRect(hach(i,f)*W,hach(i+999,f)*H,2,2);}ctx.restore();}
 function dessiner(ctx,f){f=cl(Math.floor(f),0,D.TOTAL-1);ctx.save();ctx.imageSmoothingEnabled=true;let p=D.PLANS[D.PLANS.length-1];
   for(const q of D.PLANS)if(f>=D.img(q.de)&&f<D.img(q.a))p=q;plan(ctx,f,p);grain(ctx,f);ctx.restore();return p;}

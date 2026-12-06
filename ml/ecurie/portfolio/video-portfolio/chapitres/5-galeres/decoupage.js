@@ -14,39 +14,39 @@ const FIN=(TOTAL-PHASE)/IT; /* 117,33 temps */
 /* chaque plan : [début, fin) en temps ; type : ce qui le fabrique (« jeu » = de vraies parties filmées ; le graphisme n'est jamais qu'une
    surimpression légère, décision de Sacha du 6/12 : « il faut qu'on montre le jeu ») ; sur : les surimpressions ; texte : ce qui s'écrit (temps du chapitre) */
 const PLANS=[
-  {id:'P0',de:0,a:2,partie:'ouverture',type:'jeu (train.html)',quoi:'Depuis le chapitre 4, coupe franche sur la meute de 24 voitures d\'octobre lancée sur sa route (train.html, plan large). Le titre du chapitre en surimpression.',
+  {id:'P0',de:0,a:2,partie:'ouverture',type:'jeu (train.html, graine 44)',quoi:'Depuis le chapitre 4, coupe franche sur la meute d\'octobre : 24 voitures, toutes le MÊME cerveau (le champion du run de 300 générations, 5799d5bb1, gén. 290), lancées sur leur route (train.html de son commit, graine 44, manche au sol). Toute la galère 1 est UNE course en temps réel (course 25,9 → 40 s), coupée entre plusieurs caméras.',
     sur:'titre pixel du chapitre',texte:[{b:0.25,t:'05 · LES GALÈRES'}],son:'moteurs'},
-  /* ---------- GALÈRE 1 : les bots d'octobre ne savent pas revenir sur la route (vraies courses, dans la copie du jeu de l'époque) ---------- */
-  {id:'P1',de:2,a:10,partie:'galère 1',type:'jeu (train.html)',quoi:'Poursuite basse dans la meute du champion du run de 300 générations (5799d5bb1) : ça roule bien, serré, vite. « GALÈRE 1 » s\'imprime par-dessus sur les deux premiers temps.',
+  /* ---------- GALÈRE 1 : les bots d'octobre ne savent pas revenir sur la route (une vraie course, dans la copie du jeu de leur commit) ---------- */
+  {id:'P1',de:2,a:10,partie:'galère 1',type:'jeu (train.html, graine 44)',quoi:'Poursuite basse dans la meute : ça roule bien, serré, vite. « GALÈRE 1 » s\'imprime par-dessus sur les deux premiers temps.',
     sur:'bandeau GALÈRE 1 (2 temps), date',texte:[{b:2,t:'GALÈRE 1'},{b:4.5,t:'OCT. 2026',petit:1}],son:'son d\'échec 8 bits, moteurs'},
-  {id:'P2',de:10,a:12,partie:'galère 1',type:'jeu (train.html)',quoi:'Une voiture prend le bord et décolle.',son:'whoosh'},
-  {id:'P3',de:12,a:14,partie:'galère 1',type:'jeu (train.html)',quoi:'Elle ne revient pas : la jauge d\'air se vide, elle explose en l\'air, en temps réel (train.html n\'a pas le ralenti interpolé du studio : ni image figée, ni image doublée).',son:'souffle qui se coupe, explosion'},
-  {id:'P4',de:14,a:16,partie:'galère 1',type:'jeu (train.html)',quoi:'Une deuxième, autre angle : explose en l\'air.',son:'explosion'},
-  {id:'P5',de:16,a:18,partie:'galère 1',type:'jeu (train.html)',quoi:'Une troisième, caméra de face, en temps réel : explose en l\'air.',son:'explosion'},
-  {id:'P6',de:18,a:30,partie:'galère 1',type:'jeu (train.html)',quoi:'Caméra haute derrière la meute : les voitures sortent et éclatent l\'une après l\'autre. Les deux lignes tombent sur les temps.',
-    sur:'deux lignes de texte',texte:[{b:18,t:'300 GÉNÉRATIONS'},{b:22,t:'FIGURES : 0',rouge:1}],son:'explosions, bip d\'échec sur le 0'},
+  {id:'P2',de:10,a:12,partie:'galère 1',type:'jeu (train.html, graine 44)',quoi:'Caméra posée au bord gauche de la route : la première voiture (n° 20, course 31,1 s) glisse hors du bord et tombe.',son:'whoosh'},
+  {id:'P3',de:12,a:14,partie:'galère 1',type:'jeu (train.html, graine 44)',quoi:'Autre angle : les autres la suivent, une à une, au même endroit (même cerveau, même erreur).',son:'whoosh × 3'},
+  {id:'P4',de:14,a:18,partie:'galère 1',type:'jeu (train.html, graine 44)',quoi:'Poursuite d\'une voiture qui tombe dans le vide sous la route ; sa jauge d\'air (6 s, la règle de l\'entraînement) se vide en surimpression.',
+    sur:'jauge d\'air (vraie valeur du rejeu)',son:'vent, bip de la jauge'},
+  {id:'P5',de:18,a:30,partie:'galère 1',type:'jeu (train.html, graine 44)',quoi:'Caméra haute au-dessus du vide : la meute tombe ; à 6 s d\'air, les voitures disparaissent l\'une après l\'autre (mort « airtime », course 37,1 → 38,3 s), chacune marquée d\'une petite bouffée pixel. Ciel vide.',
+    sur:'deux lignes de texte, bouffées pixel aux morts',texte:[{b:18,t:'300 GÉNÉRATIONS'},{b:27,t:'FIGURES : 0',rouge:1}],son:'un « pop » par voiture, bip d\'échec sur le 0'},
   /* ---------- GALÈRE 2 : le frein (la même graine pour les deux pilotes, machine puis frein-60 ; choix du casting) ---------- */
-  {id:'P7',de:30,a:38,partie:'galère 2',type:'jeu (studio)',quoi:'Le pilote d\'élite SANS frein dans la grotte au palier 30, en course NATURELLE (casting : 6000925 route 8 ou 6000037 route 9, jeu v1627 ; à défaut l\'épreuve 7 000 645) : poursuite basse, il prend de la vitesse vers la mine. « GALÈRE 2 » sur les deux premiers temps ; compteur de vitesse vivant.',
+  {id:'P6',de:30,a:38,partie:'galère 2',type:'jeu (studio)',quoi:'Le pilote d\'élite SANS frein dans la grotte au palier 30, en course NATURELLE (casting : 6000925 route 8 ou 6000037 route 9, jeu v1627 ; à défaut l\'épreuve 7 000 645) : poursuite basse, il prend de la vitesse vers la mine. « GALÈRE 2 » sur les deux premiers temps ; compteur de vitesse vivant.',
     sur:'bandeau GALÈRE 2, compteur de vitesse',texte:[{b:30,t:'GALÈRE 2'},{b:32.5,t:'PALIER 30',petit:1}],son:'son d\'échec, moteur à fond'},
-  {id:'P8',de:38,a:42,partie:'galère 2',type:'jeu (studio)',quoi:'Ralenti du studio au bord de la mine (courbe « temps » ×0,25, voitures interpolées entre les images du jeu ; un temps de silence), puis la roche à pleine vitesse.',
+  {id:'P7',de:38,a:42,partie:'galère 2',type:'jeu (studio)',quoi:'Ralenti du studio au bord de la mine (courbe « temps » ×0,25, voitures interpolées entre les images du jeu ; un temps de silence), puis la roche à pleine vitesse.',
     sur:'une ligne',texte:[{b:40,t:'IL NE FREINAIT JAMAIS'}],son:'silence, crash'},
-  {id:'P9',de:42,a:46,partie:'galère 2',type:'jeu (studio)',quoi:'Retour arrière : la même approche, caméra de côté. En coin, la touche FREIN ↓ du bot, grise : il ne l\'appuie jamais.',
+  {id:'P8',de:42,a:46,partie:'galère 2',type:'jeu (studio)',quoi:'Retour arrière : la même approche, caméra de côté. En coin, la touche FREIN ↓ du bot, grise : il ne l\'appuie jamais.',
     sur:'touche ↓ grise en coin',son:'rembobinage court'},
-  {id:'P10',de:46,a:56,partie:'galère 2',type:'jeu (studio)',quoi:'Même graine, AVEC la règle du frein : sur le temps 46 la touche ↓ s\'allume (vraies touches du rejeu), la vitesse tombe vers 400 m/s, il passe la mine et file dans la grotte.',
+  {id:'P9',de:46,a:56,partie:'galère 2',type:'jeu (studio)',quoi:'Même graine, AVEC la règle du frein : sur le temps 46 la touche ↓ s\'allume (vraies touches du rejeu), la vitesse tombe vers 400 m/s, il passe la mine et file dans la grotte.',
     sur:'touche ↓ allumée, compteur de vitesse',son:'« ding », freinage, moteur qui repart'},
-  {id:'P11',de:56,a:62,partie:'galère 2',type:'jeu (studio)',quoi:'Il sort de la mine, caméra qui monte au-dessus de la grotte. En bas, les deux compteurs (16 mines chacun) se remplissent sur les temps.',
+  {id:'P10',de:56,a:62,partie:'galère 2',type:'jeu (studio)',quoi:'Il sort de la mine, caméra qui monte au-dessus de la grotte. En bas, les deux compteurs (16 mines chacun) se remplissent sur les temps.',
     sur:'deux rangées de 16 cases en bas',texte:[{b:56,t:'SANS FREIN 4/16'},{b:58,t:'AVEC FREIN 12/16'}],son:'une note par case'},
   /* ---------- GALÈRE 3 : le juge, puis le fantôme (graine 6000740, nuages, route 0 commune) ---------- */
-  {id:'P12',de:62,a:70,partie:'galère 3',type:'jeu (studio)',quoi:'Sept vraies courses, une par barreau de l\'échelle (casting), une coupe par temps : sur chacune un tampon BOT s\'abat. « GALÈRE 3 » sur les deux premiers temps.',
+  {id:'P11',de:62,a:70,partie:'galère 3',type:'jeu (studio)',quoi:'Sept vraies courses, une par barreau de l\'échelle (casting), une coupe par temps : sur chacune un tampon BOT s\'abat. « GALÈRE 3 » sur les deux premiers temps.',
     sur:'bandeau GALÈRE 3, tampon BOT (×7)',texte:[{b:62,t:'GALÈRE 3'},{b:64,t:'LE JUGE RECONNAÎT TOUS LES BOTS'}],son:'son d\'échec, un tampon par coupe'},
-  {id:'P13',de:70,a:78,partie:'galère 3',type:'jeu (studio, fantôme)',quoi:'Léo, un vrai joueur : sa course du 24/11 (nuages), posée sur la route 0 de la graine 6000740, voiture fantôme ; il décolle (75 m). Silence (76 → 77), tampon BOT au temps 77.',
+  {id:'P12',de:70,a:78,partie:'galère 3',type:'jeu (studio, fantôme)',quoi:'Léo, un vrai joueur : sa course du 24/11 (nuages), posée sur la route 0 de la graine 6000740, voiture fantôme ; il décolle (75 m). Silence (76 → 77), tampon BOT au temps 77.',
     sur:'étiquette LÉO, tampon BOT',texte:[{b:71,t:'LÉO · VRAI JOUEUR',petit:1},{b:77,t:'ET AUSSI LÉO',rouge:1}],son:'silence, tampon, son comique'},
-  {id:'P14',de:78,a:96,partie:'galère 3',type:'jeu (studio, fantôme)',quoi:'Route 0 de 6000740, les deux voitures aux MÊMES secondes de course (départ commun), caméra de côté puis drone qui suit : le fantôme de Sacha (sa course du 23/11 à 19 h 44, nuages) décolle vers 8,8 s, monte à 221 m et coupe 3,2 km en 4,5 s (vol posé à 13,25 s) ; le bot témoin fait un saut de 54 m avec la meute (9 s), puis reste collé à la route (h = 0 pendant 21 s, de 1 800 à 4 200 m). Sacha se pose 2,3 km devant. Hauteurs vivantes au-dessus des deux voitures.',
+  {id:'P13',de:78,a:96,partie:'galère 3',type:'jeu (studio, fantôme)',quoi:'Route 0 de 6000740, les deux voitures aux MÊMES secondes de course (départ commun), caméra de côté puis drone qui suit : le fantôme de Sacha (sa course du 23/11 à 19 h 44, nuages) décolle vers 8,8 s, monte à 221 m et coupe 3,2 km en 4,5 s (vol posé à 13,25 s) ; le bot témoin fait un saut de 54 m avec la meute (9 s), puis reste collé à la route (h = 0 pendant 21 s, de 1 800 à 4 200 m). Sacha se pose 2,3 km devant. Hauteurs vivantes au-dessus des deux voitures.',
     sur:'deux étiquettes de hauteur, une ligne',texte:[{b:79,t:'SACHA  n M'},{b:79,t:'BOT  n M'},{b:90,t:'+2,3 KM'},{b:92,t:'VOL MÉDIAN : 38 m · 5 m',petit:1}],son:'whoosh du vol'},
   /* ---------- CENT MORTS EN DIX SECONDES (100 vrais crashs, casting/scenes/cent-crashs.json) ---------- */
-  {id:'P15',de:96,a:114.5,partie:'cent morts',type:'jeu (studio, grille)',quoi:'Cent vrais crashs filmés : 1 par temps (les 4 plus beaux en plein écran), puis 2, 4, 8 et 16 par temps ; puis, dès le temps 100, la caméra recule au rythme des crashs (côté visible = √ des cases posées : l\'écran reste plein) jusqu\'à 10 × 10. Le compteur de morts suit.',
+  {id:'P14',de:96,a:114.5,partie:'cent morts',type:'jeu (studio, grille)',quoi:'Cent vrais crashs filmés : 1 par temps (les 4 plus beaux en plein écran), puis 2, 4, 8 et 16 par temps ; puis, dès le temps 100, la caméra recule au rythme des crashs (côté visible = √ des cases posées : l\'écran reste plein) jusqu\'à 10 × 10. Le compteur de morts suit.',
     sur:'compteur de morts',texte:[{b:96,t:'MORTS',petit:1}],son:'un crash par case, de plus en plus serrés'},
-  {id:'P16',de:114.5,a:FIN,partie:'cent morts',type:'jeu (studio, grille)',quoi:'La grille pleine continue de vivre, le compteur tamponne 100. Dernière image du chapitre (le chapitre 6 fait sa transition depuis elle).',
+  {id:'P15',de:114.5,a:FIN,partie:'cent morts',type:'jeu (studio, grille)',quoi:'La grille pleine continue de vivre, le compteur tamponne 100. Dernière image du chapitre (le chapitre 6 fait sa transition depuis elle).',
     sur:'tampon 100',texte:[{b:114.5,t:'100'}],son:'tampon, silence'}
 ];
 /* LA GRILLE : à quel temps (du chapitre) chaque case apparaît */

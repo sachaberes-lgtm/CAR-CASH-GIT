@@ -1,0 +1,9 @@
+{"seed":44,"sol":1,"plans":[
+ {"id":"e1-meute","de":1560,"n":1,"cam":{"type":"suit","bot":0,"recul":14,"h":6,"vise":20}},
+ {"id":"e2-basse","de":1700,"n":1,"cam":{"type":"suit","bot":0,"recul":5,"h":1.4,"cote":2,"vise":14,"leve":0.8}},
+ {"id":"e3-bord","de":1855,"n":1,"cam":{"type":"fixe","bot":20,"recul":-6,"h":3,"cote":-22,"vise":0,"leve":0}},
+ {"id":"e4-bord2","de":1868,"n":1,"cam":{"type":"suit","bot":20,"recul":10,"h":4,"cote":6,"vise":8}},
+ {"id":"e5-chute","de":1960,"n":1,"cam":{"type":"suit","bot":20,"recul":10,"h":6,"vise":0,"leve":-3}},
+ {"id":"e6-haute","de":2150,"n":1,"cam":{"type":"fixe","bot":12,"recul":30,"h":40,"cote":-10,"vise":0,"leve":0}},
+ {"id":"e7-mort","de":2230,"n":1,"cam":{"type":"suit","bot":5,"recul":12,"h":8,"vise":0,"leve":0}}
+]}
