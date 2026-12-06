@@ -179,39 +179,54 @@
 
   /* =================================== LES COMPOSANTS =================================== */
 
-  /* 1. LE TITRE DE CHAPITRE (1 s = 60 images) : « 02 » en or, petit, puis LE TITRE en grand, penché comme le jeu ; les blocs s'allument au passage
-        d'un balayage lumineux (chacun naît blanc puis prend sa couleur), la livrée file dessous ; sortie : les lignes de blocs partent à droite,
-        en accélérant, du haut vers le bas.  r = {numero:'02', titre:'LE JEU', x, ligne (ligne de base), duree:60, couleur, sansFond} */
+  /* 1. LE TITRE DE CHAPITRE (1 s = 60 images), posé SUR le premier plan filmé du chapitre : « 2 · LE JEU » sur une ligne, en grand (p12),
+        penché comme le jeu, le « 2 · » en or ; un balayage de 5 images allume les blocs (chacun naît blanc puis prend sa couleur) : tout est lisible
+        à l'image 6 ; la livrée file dessous ; sortie (16 dernières images) : les lignes de blocs partent à droite, en accélérant.
+        r = {numero:2, titre:'LE JEU', duree:60, couleur} — x et ligne existent mais ne servent pas : la place est commune aux sept chapitres.
+        Au plus 18 signes en tout (« 2 · » compris), pour tenir dans la zone sûre. */
   function titreChapitre(g, f, r) {
-    const D = r.duree || 60, p = r.p || G.tailles.grand, pn = Math.max(6, pair(p / 2));
-    /* la place est FIXE (G.titreChapitre : en haut à gauche, dans la marge) : ne pas la changer d'un chapitre à l'autre */
-    const x = r.x != null ? r.x : G.titreChapitre.x, yN = r.ligne != null ? r.ligne - 7 * p - 4 * p - 7 * pn : G.titreChapitre.haut;
-    const yT = yN + 7 * pn + 4 * p, base = yT + 7 * p;
-    const LN = blocs(r.numero || '', x, yN, pn), LT = blocs(r.titre || '', x, yT, p, { penche: true });
-    const lt = largeurTexte(r.titre || '', p) + 2 * p, sortieA = D - 16;
+    const D = r.duree || 60, p = r.p || G.tailles.grand;
+    /* le format commun (verdict de la chef, 6/12) : « 2 · LE JEU », le numéro sans zéro devant, sur UNE ligne ; le numéro et le point en or.
+       La place est FIXE (G.titreChapitre : en haut à gauche, dans la marge) : ne pas la changer d'un chapitre à l'autre */
+    const num = String(r.numero == null ? '' : r.numero).replace(/^0+(?=\d)/, '');
+    const x = r.x != null ? r.x : G.titreChapitre.x, yT = r.ligne != null ? r.ligne - 7 * p : G.titreChapitre.haut, base = yT + 7 * p;
+    /* « 2 · » serré à l'œil : 6p d'encre à encre de part et d'autre du point, comme l'espace entre deux mots du titre */
+    const encre = L => L.length ? [Math.min(...L.map(b => b.x)), Math.max(...L.map(b => b.x + b.p))] : [x, x];
+    const LN = [];
+    if (num) { const A = blocs(num, x, yT, p, { penche: true }); LN.push(...A);
+      const P0 = blocs('·', 0, yT, p, { penche: true }), dP = encre(A)[1] + 6 * p - encre(P0)[0];
+      LN.push(...P0.map(b => Object.assign(b, { x: pair(b.x + dP) }))); }
+    const T0 = blocs(r.titre || '', 0, yT, p, { penche: true }), dT = num ? encre(LN)[1] + 6 * p - encre(T0)[0] : x;
+    const LT = T0.map(b => Object.assign(b, { x: pair(b.x + dT) })), ln = num ? encre(LN)[1] + 6 * p - x : 0;
+    const lt = ln + largeurTexte(r.titre || '', p) + 2 * p, sortieA = D - 16;
     const style = (L, couleur, debut, duree) => b => {
       const n = Math.max(1, L.length ? Math.max(...L.map(u => u.x)) - x : 1);
-      const naissance = debut + duree * ((b.x - x) / n) + (b.r + 2) * 0.35;   /* le balayage, légèrement en biais */
+      const naissance = debut + duree * ((b.x - x) / n) + (b.r + 2) * 0.12;   /* le balayage, à peine en biais : tout est lisible à l'image 6 */
       const age = f - naissance; if (age < 0) return null;
       const sortie = f - sortieA - (b.r + 2) * 0.9; let dx = 0, alpha = 1;
       if (sortie > 0) { const t = clamp01(sortie / 12); dx = E.entree(t) * 900; alpha = 1 - E.entree(t); }
       return { couleur: age < 2 ? C.blanc : age < 6 ? melange(C.blanc, couleur, (age - 2) / 4) : couleur, alpha, dx };
     };
     const coulT = r.couleur || C.texte;
-    ombreDouce(g, a => { peindre(a, LT, style(LT, coulT, 6, 14)); peindre(a, LN, style(LN, C.or, 2, 8)); }, 1);
-    peindreDur(g, LT, style(LT, coulT, 6, 14)); peindreDur(g, LN, style(LN, C.or, 2, 8));
-    lueur(g, a => { peindre(a, LT, style(LT, coulT, 6, 14)); peindre(a, LN, style(LN, C.or, 2, 8)); }, 0.55, 0.8);
-    peindre(g, LN, style(LN, C.or, 2, 8));
-    peindre(g, LT, style(LT, coulT, 6, 14));
-    livree(g, x, base + 3 * p, Math.min(lt, 560), entre(f, 4, 22, E.sortie), { retrait: entre(f, sortieA + 2, D - 2, E.entree), epaisseur: 4, ecart: 4 });
+    ombreDouce(g, a => { peindre(a, LT, style(LT, coulT, 0, 5)); peindre(a, LN, style(LN, C.or, 0, 5)); }, 1);
+    peindreDur(g, LT, style(LT, coulT, 0, 5)); peindreDur(g, LN, style(LN, C.or, 0, 5));
+    lueur(g, a => { peindre(a, LT, style(LT, coulT, 0, 5)); peindre(a, LN, style(LN, C.or, 0, 5)); }, 0.55, 0.8);
+    peindre(g, LN, style(LN, C.or, 0, 5));
+    peindre(g, LT, style(LT, coulT, 0, 5));
+    livree(g, x, base + 3 * p, lt, entre(f, 2, 16, E.sortie), { retrait: entre(f, sortieA + 2, D - 2, E.entree), epaisseur: 4, ecart: 4 });
   }
 
   /* 2. LE CARTON (plein écran) : un mot et un chiffre, rien d'autre. Entrée en GLITCH très bref (couleurs séparées, tranches décalées),
         le chiffre frappe en rouge avec un léger dépassement, puis tout se tient immobile ; sortie franche (coupe sur le temps) ou fondu court.
-        r = {mot:'GALÈRE', chiffre:'1', duree:72, couleur:C.rougeNeon, fond:true, sortie:'coupe'|'fondu'} */
+        r = {mot:'GALÈRE', chiffre:'1', duree:72, couleur:C.rougeNeon, fond:'jeu'|'plat'|false, assombrir:0.5, sortie:'coupe'|'fondu'} */
   function carton(g, f, r) {
     const D = r.duree || 72, pm = r.p || G.tailles.grand, pc = r.pChiffre || G.tailles.ecran;
-    if (r.fond !== false) { g.fillStyle = C.encre0; g.fillRect(0, 0, W, H);
+    /* le fond : par défaut LE JEU assombri (verdict du 6/12 : « le jeu d'abord ») ; 'plat' (ou true) : l'encre pleine ; false : rien */
+    const plat = r.fond === 'plat' || r.fond === true, assombri = r.fond == null || r.fond === 'jeu';
+    if (assombri) { const a = (r.assombrir == null ? 0.5 : r.assombrir) * (r.sortie === 'fondu' ? 1 - entre(f, D - 10, D, E.entree) : 1);
+      g.globalAlpha = a; g.fillStyle = C.encre0; g.fillRect(0, 0, W, H);
+      const v = g.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, W * 0.62); v.addColorStop(0, 'rgba(7,5,15,0)'); v.addColorStop(1, 'rgba(7,5,15,0.6)'); g.fillStyle = v; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+    if (plat) { g.fillStyle = C.encre0; g.fillRect(0, 0, W, H);
       const v = g.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, W * 0.62); v.addColorStop(0, 'rgba(39,32,70,0.55)'); v.addColorStop(1, 'rgba(7,5,15,0)'); g.fillStyle = v; g.fillRect(0, 0, W, H); }
     const mot = r.mot || '', ch = r.chiffre || '';
     const lm = largeurTexte(mot, pm), lc = largeurTexte(ch, pc), esp = ch ? 6 * pm : 0, total = lm + esp + lc;
@@ -227,24 +242,28 @@
       g.restore();
     }
     const stM = b => ({ couleur: f < 3 ? C.blanc : C.texte, alpha: fin * clamp01(f / 2), dx: gl ? pair((hasard(f, b.y >> 4, 7) - 0.5) * 40 * gl) : 0 });
-    if (r.fond === false) peindreLisible(g, LM, stM); else peindre(g, LM, stM);
+    if (!plat) peindreLisible(g, LM, stM); else peindre(g, LM, stM);
     /* le chiffre frappe à l'image 5 : il naît grand et blanc, se pose en 10 images avec un dépassement */
     const tc = f - 5;
     if (tc >= 0) {
       const t = clamp01(tc / 10), echelle = 1 + 0.35 * (1 - E.ressort(t));
       const cx = x0 + lm + esp + lc / 2, cy = base - 7 * pc / 2;
       const coulC = tc < 2 ? C.blanc : melange(C.blanc, coul, clamp01((tc - 2) / 6));
+      if (!plat) { const stC = b => ({ couleur: '#fff', alpha: fin, dx: (b.x + b.p / 2 - cx) * (echelle - 1), dy: (b.y + b.p / 2 - cy) * (echelle - 1), taille: b.p * echelle });
+        ombreDouce(g, a => peindre(a, LC, stC), 1); peindreDur(g, LC, stC); }
       lueur(g, a => peindre(a, LC, b => ({ couleur: coul, alpha: fin, dx: (b.x + b.p / 2 - cx) * (echelle - 1), dy: (b.y + b.p / 2 - cy) * (echelle - 1), taille: b.p * echelle })), 0.9 * fin, 1);
       peindre(g, LC, b => ({ couleur: coulC, alpha: fin, dx: (b.x + b.p / 2 - cx) * (echelle - 1), dy: (b.y + b.p / 2 - cy) * (echelle - 1), taille: b.p * echelle }));
     }
-    if (r.sortie === 'fondu' && fin < 1 && r.fond !== false) { g.globalAlpha = 1 - fin; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+    if (r.sortie === 'fondu' && fin < 1 && plat) { g.globalAlpha = 1 - fin; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
   }
 
   /* 3. LE TEXTE QUI S'ÉCRIT : un signe toutes les `cadence` images, chacun naît blanc ; un curseur bloc qui clignote au rythme du jeu (16/16),
         disparaît 40 images après la fin ; sortie (facultative) : effacé à l'envers, deux fois plus vite.
-        r = {texte, x, ligne, p:6, couleur, cadence:2, debutSortie, penche} */
+        r = {texte, x, ligne, p:6, cle:false, couleur, cadence:2, debutSortie, penche}
+        Verdict du 6/12 : la phrase est ENTIÈRE en 0,5 s au plus (la cadence se resserre seule), puis tient au moins 1,5 s (debutSortie ≥ 120) ;
+        42 px (au moins 36) ; une phrase-clé (RESTER HUMAIN.) prend `cle: true` : 56 px (au moins 48). */
   function texteQuiSEcrit(g, f, r) {
-    const p = r.p || G.tailles.texte, cad = r.cadence || 2, x = r.x != null ? r.x : G.gauche, base = r.ligne != null ? r.ligne : G.ligneBas;
+    const p = r.p || (r.cle ? G.tailles.titre : G.tailles.texte), cad = Math.min(r.cadence || 2, 30 / Math.max(1, Array.from(r.texte || '').length)), x = r.x != null ? r.x : G.gauche, base = r.ligne != null ? r.ligne : G.ligneBas;
     const signes = Array.from(r.texte || ''), L = blocs(r.texte || '', x, base - 7 * p, p, { penche: r.penche });
     let n = Math.min(signes.length, Math.floor(f / cad) + 1);
     if (r.debutSortie != null && f >= r.debutSortie) n = Math.max(0, signes.length - Math.floor((f - r.debutSortie) * 2 / cad));
@@ -265,7 +284,7 @@
         Un chiffre qui change monte en `roulement` images (sortie douce) et ÉCLATE (blanc puis sa couleur) ; un chiffre qui change plus vite
         que le roulement saute sans rouler (lisible à chaque image). `format: n => chaîne` pour un chrono (« 1:23.4 ») : seuls les chiffres roulent. */
   function compteur(g, f, r) {
-    const p = r.p || G.tailles.grand, nch = r.chiffres || 2, rl = r.roulement || 6;
+    const p = r.p || G.tailles.grand, nch = r.chiffres || 2, rl = r.roulement != null ? r.roulement : r.format ? 0 : 6;   /* un chrono ne roule pas : ses chiffres changent net, comme un vrai */
     const v = Math.round(r.valeur(f)), avant = Math.round(r.valeur(Math.max(0, f - rl)));
     const txt = r.format ? n => r.format(n) : n => String(Math.max(0, n)).padStart(nch, '0');
     const etq = r.etiquette ? r.etiquette + ' ' : '';
@@ -294,7 +313,7 @@
       const eclat = depuis <= rl ? clamp01(1 - depuis / (rl + 4)) : 0; brille = Math.max(brille, eclat);
       const L = t < 0.5 ? blocs(ancien, cx, cy - pair(t * 2 * 3 * p), p) : blocs(cases[k], cx, cy + pair((1 - t) * 2 * 3 * p), p);
       const st = t < 0.5 ? { couleur: coul, alpha: 1 - 2 * t } : { couleur: eclat > 0 ? melange(coul, C.blanc, eclat) : coul, alpha: t < 1 ? 2 * t - 1 : 1 };
-      ops.push((a, dur) => { a.save(); a.beginPath(); a.rect(cx - p, cy - 5 * p, 8 * p + (dur ? p : 0), 17 * p); a.clip(); (dur ? peindreDur : peindre)(a, L, st); a.restore(); });
+      ops.push((a, dur) => { a.save(); a.beginPath(); a.rect(cx, cy - 5 * p, 7 * p + (dur ? pair(Math.max(2, p / 2)) : 0), 17 * p); a.clip(); (dur ? peindreDur : peindre)(a, L, st); a.restore(); });
     }
     ombreDouce(g, a => ops.forEach(o => o(a)), 1); ops.forEach(o => o(g, true));
     if (brille > 0) lueur(g, a => ops.forEach(o => o(a)), 0.6 * brille, 0.6);
@@ -378,7 +397,7 @@
     if (r.livree !== false) livree(g, Q.x + pair(p * 0.5), Q.y + Q.hauteur + 2 * p, Q.largeur - p, entre(f, 8, 30, E.sortie), { epaisseur: pair(p / 4), ecart: pair(p / 4) });
     if (r.sousTitre) {
       const ps = r.pSousTitre || 6, ls = largeurTexte(r.sousTitre, ps, { espace: 1 });
-      peindreLisible(g, blocs(r.sousTitre, pair(W / 2 - ls / 2), Q.y + Q.hauteur + 6 * p, ps, { espace: 1 }), { couleur: C.lavande, alpha: entre(f, 30, 54, E.sortie) }, entre(f, 30, 54, E.sortie));
+      peindreLisible(g, blocs(r.sousTitre, pair(W / 2 - ls / 2), Q.y + Q.hauteur + 6 * p, ps, { espace: 1 }), { couleur: C.lavande, alpha: entre(f, 12, 30, E.sortie) }, entre(f, 12, 30, E.sortie));
     }
   }
 
@@ -390,6 +409,7 @@
     const t = clamp01(f / 8), ech = 1 + 0.25 * (1 - E.ressort(t)), cx = x + l / 2, cy = base - 7 * p / 2;
     const coul = r.couleur || C.texte, c = f < 2 ? C.blanc : melange(C.blanc, coul, clamp01((f - 2) / 6));
     const st = b => ({ couleur: c, dx: (b.x + b.p / 2 - cx) * (ech - 1), dy: (b.y + b.p / 2 - cy) * (ech - 1), taille: b.p * ech, alpha: r.alpha == null ? 1 : r.alpha });
+    if (r.assombrir) { g.globalAlpha = clamp01(r.assombrir) * clamp01(f / 3); g.fillStyle = C.encre0; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     const gl = r.glitch === false ? 0 : f < 6 ? 1 - f / 6 : 0;
     if (gl > 0) { g.save(); g.globalCompositeOperation = 'lighter';
       [[C.magenta, -1], [C.cyan, 1]].forEach(([col, sg]) => peindre(g, L, b => Object.assign(st(b), { couleur: col, alpha: 0.8 * gl, dx: st(b).dx + sg * pair(14 * gl) + pair((hasard(f, b.y, 5) - 0.5) * 40 * gl) })));
