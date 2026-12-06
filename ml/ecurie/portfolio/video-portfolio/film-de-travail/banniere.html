@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>le bandeau MAQUETTE du film de travail</title>
+<!-- (6/12/2026, charte-son) Le bandeau discret posé sur tout ce qui est encore de la maquette dans le film de travail : la « mention » de la
+     charte en p 4, lavande, ombre dure + halo, au coin bas-droit SOUS la ligne de base commune des textes (984).
+     Un PNG 1920 × 1080 transparent, posé par ffmpeg (film-de-travail.cjs). Lancé par reglages/lancer-page.cjs. -->
+<body style="background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/police.js"></script>
+<script src="/depot/ml/ecurie/portfolio/video-portfolio/charte/charte.js"></script>
+<script>
+(async function () {
+  window.__etat = 'dessin';
+  const g = document.getElementById('c').getContext('2d');
+  /* v2 (6/12, ~7 h 30) : à la v1, la mention (p 6, ligne de base 984) chevauchait les longues phrases du bas des chapitres. Le bandeau passe
+     SOUS la ligne commune : p 4 (28 px), ligne de base 1048, calé à droite ; ombre et halo de la charte. */
+  const K = CHARTE, p = 4, l = K.largeurTexte('MAQUETTE', p), x = K.pair(K.G.droite - l), base = 1048;
+  K.peindreLisible(g, K.blocs('MAQUETTE', x, base - 7 * p, p), { couleur: K.C.lavande, alpha: 0.92 }, 1);
+  const b = await new Promise(ok => document.getElementById('c').toBlob(ok, 'image/png'));
+  const r = await fetch('/sauver?nom=banniere-maquette.png', { method: 'POST', body: b });
+  window.__resultat = { octets: b.size, ok: r.ok };
+  window.__etat = r.ok ? 'FINI' : 'ECHEC sauvegarde';
+})().catch(e => { window.__etat = 'ECHEC ' + e.message; });
+</script>

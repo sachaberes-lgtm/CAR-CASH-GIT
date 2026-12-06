@@ -104,6 +104,10 @@ Les fichiers de la preuve sont dans le labo, sous `charte-son/essais/assemblage/
    images étaient bonnes.
 3. **Un grain temporel synthétique fait exploser le débit** (160 Mb/s à CRF 14). Le jeu n'a pas de grain : n'en ajoutez pas.
 4. **Le disque** : une source sans perte de 6 s pèse 170 Mo. Ne jamais garder de suite d'images ; les essais se jettent après la mesure.
+5. **Taches noires sur les lumières fortes (corrigé le 6/12, trouvé par le studio).** Film + lueur peut dépasser 1. La courbe en S calcule
+   `pow((1 − v)/(1 − pivot), contraste)`, qui donne NaN pour v > 1, et le pixel sortait NOIR (explosions, rubans de nitro). `etalonner()`
+   borne maintenant à [0, 1] avant la courbe, en JS comme en GLSL. Entre 0 et 1, le résultat est identique au bit près. Un fichier encodé
+   avant ce correctif avec la lueur (film non étalonné par le studio) peut avoir ces taches : il faut le refaire.
 
 ## Le secours sans ffmpeg
 

@@ -1,0 +1,5 @@
+{ "_dit": "essai : 10 s, route à 420 km/h, un appui bref (0,17 s), un long nitro (3 s), un vol avec nitro, l'atterrissage (charte-son, 6/12)",
+  "images": 600, "palier": 15,
+  "etats": [[0, 120, "route", 0, 380, 420], [120, 130, "route", 1, 420, 425], [130, 240, "route", 0, 425, 420],
+            [240, 420, "route", 1, 420, 760], [420, 450, "route", 0, 760, 700], [450, 470, "vol", 0, 700, 690],
+            [470, 530, "vol", 1, 690, 820], [530, 560, "vol", 0, 820, 800], [560, 600, "route", 0, 760, 700]] }

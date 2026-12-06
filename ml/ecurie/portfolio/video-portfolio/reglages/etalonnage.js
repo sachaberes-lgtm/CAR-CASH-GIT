@@ -29,7 +29,9 @@
       return o;
     }
     function etalonner(r, g, b) {
-      let c = [r, g, b].map(v => Math.max(0, (v - NOIR) / (1 - NOIR)));
+      /* (6/12, signalé par le studio) bornée à [0, 1] AVANT la courbe : au-dessus de 1 (film + lueur), (1 − v) est négatif, la puissance
+         donne NaN et le pixel sort NOIR (taches noires sur les explosions et les rubans de nitro) */
+      let c = [r, g, b].map(v => Math.min(1, Math.max(0, (v - NOIR) / (1 - NOIR))));
       c = c.map(courbe);
       const y = KR * c[0] + KG * c[1] + KB * c[2];
       const mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
@@ -51,7 +53,7 @@ float eCourbe(float v){
   return o;
 }
 vec3 etalonner(vec3 c){
-  c=max(vec3(0.0),(c-vec3(E_NOIR))/(1.0-E_NOIR));
+  c=clamp((c-vec3(E_NOIR))/(1.0-E_NOIR),0.0,1.0); /* (6/12) borné avant la courbe : au-dessus de 1, pow(négatif) = NaN = noir */
   c=vec3(eCourbe(c.r),eCourbe(c.g),eCourbe(c.b));
   float y=dot(c,vec3(0.2126,0.7152,0.0722));
   float mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b));
