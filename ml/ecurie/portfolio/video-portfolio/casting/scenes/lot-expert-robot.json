@@ -1,8 +1,8 @@
 {
  "nom": "expert-robot",
- "dit": "chapitres 1 et 6 : l expert (champion de la pepiniere a main de robot, d1760aa670de, generation 8, copie de la branche video-donnees-xeon) avec SA main de robot (3 images par decision, touches de 2 images), graine 6000481 ; la route 0 suffit",
- "tmax": 130,
- "regime": "allege",
+ "dit": "chapitres 1 et 6 : l expert (champion de la pepiniere a main de robot, d1760aa670de, generation 8, copie de la branche video-donnees-xeon) avec SA main de robot (3 images par decision, touches de 2 images), graine 6000481 ; la route 0 suffit ; REGIME MAX (6/12, 5 h 10) ; 70 s suffisent (route 0)",
+ "tmax": 70,
+ "regime": "max",
  "robot": "3,2",
  "courses": [
   {

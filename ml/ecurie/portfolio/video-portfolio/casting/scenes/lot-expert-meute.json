@@ -1,8 +1,8 @@
 {
  "nom": "expert-meute",
- "dit": "chapitres 1 et 6 : les bots a main humaine que l expert double un par un, graine 6000481 (4 barreaux de l echelle, 3 variantes, 3 vivants de la generation 215 du Ryzen) ; la route 0 suffit",
- "tmax": 130,
- "regime": "allege",
+ "dit": "chapitres 1 et 6 : les bots a main humaine que l expert double un par un, graine 6000481 (4 barreaux de l echelle, 3 variantes, 3 vivants de la generation 215 du Ryzen) ; la route 0 suffit ; REGIME MAX (6/12, 5 h 10) ; 70 s suffisent (route 0)",
+ "tmax": 70,
+ "regime": "max",
  "courses": [
   {
    "id": "main-lente",
