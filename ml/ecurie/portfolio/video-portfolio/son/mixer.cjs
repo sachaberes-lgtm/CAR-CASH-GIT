@@ -16,7 +16,9 @@
      "studio": [ { "plan": "<dossier d'un film du studio>", "image": 0,   ← les SONS DU JEU posés seuls depuis le sons.json du studio, à partir de l'image du chapitre
                    "carte": { "decollage": "decollage", … },         ← facultatif : remplace la carte par défaut (CARTE_STUDIO ; null = muet)
                    "db": 0, "distanceRef": 15, "visiblesSeuls": false } ],
-     "graine": 1 }                                                   ← le hasard des prises est fixé : même partition, même WAV au bit près
+     "pistes": [ { "fichier": "charte-son/sons/conduite/x.wav",       ← un WAV déjà rendu (le son de conduite du jeu : conduite.html), tel quel
+                   "image": 0, "de": 0, "a": 600, "db": 0, "fonduEntree": 0, "fonduSortie": 12 } ],
+     "graine": 1 }                                                  ← le hasard des prises est fixé : même partition, même WAV au bit près
    Niveau d'un son : dbDuJeu (son niveau dans le jeu) + bus du jeu (ui −5, rec 0, fx +1, amb −4 : sfx.js) + db de la partition.
    Les sons sont SECS (sans la salle du jeu) ; la musique est la boucle du jeu telle quelle, bouclée à sa longueur exacte. */
 'use strict';
@@ -106,6 +108,20 @@ function mixer(P, { labo = process.env.VIDEO_LABO } = {}) {
       /* mono : centré par le pan ; stéréo : chaque canal garde le sien, le pan penche la balance */
       if (x.length > 1) { S[0][i] += l * g * Math.min(1, 1 - pan) ; S[1][i] += r * g * Math.min(1, 1 + pan); } else { S[0][i] += l * gl; S[1][i] += r * gr; } }
     journal.push('son ' + s.son + ' image ' + s.image + (st ? ' st ' + st : '') + ' prise ' + pr.fichier);
+  }
+  /* LES PISTES TOUTES FAITES (6/12) : un WAV déjà rendu, posé tel quel sur la piste des sons — le son de conduite du jeu (conduite.html),
+     calé à l'image près sur le même plan du studio. fichier : chemin absolu ou relatif à $VIDEO_LABO ; image : où il commence dans le chapitre ;
+     de / a : la tranche du fichier, en images ; db ; fonduEntree / fonduSortie en images. */
+  for (const p of P.pistes || []) {
+    const f = path.isAbsolute(p.fichier) ? p.fichier : path.join(labo || '', p.fichier), r = lire(f);
+    if (r.sr !== SR) throw new Error(f + ' : ' + r.sr + ' Hz');
+    const x = r.can.length > 1 ? r.can : [r.can[0], r.can[0]], g = dbg(p.db || 0);
+    const de = Math.round((p.de || 0) * PAR_IMAGE), a = Math.min(x[0].length, p.a != null ? Math.round(p.a * PAR_IMAGE) : x[0].length), i0 = Math.round((p.image || 0) * PAR_IMAGE);
+    const fe = (p.fonduEntree || 0) * PAR_IMAGE, fs = (p.fonduSortie || 0) * PAR_IMAGE, L = a - de;
+    for (let k = 0; k < L; k++) { const i = i0 + k; if (i < 0) continue; if (i >= N) break;
+      const e = (fe ? Math.min(1, k / fe) : 1) * (fs ? Math.min(1, (L - 1 - k) / fs) : 1);
+      S[0][i] += x[0][de + k] * g * e; S[1][i] += x[1][de + k] * g * e; }
+    journal.push('piste ' + path.basename(f) + ' images ' + (p.de || 0) + '-' + (a / PAR_IMAGE) + ' posée à l\'image ' + (p.image || 0) + ', ' + (p.db || 0) + ' dB');
   }
   const T = [new Float32Array(N), new Float32Array(N)]; let crete = 0;
   for (let c = 0; c < 2; c++) for (let i = 0; i < N; i++) { T[c][i] = M[c][i] + S[c][i]; crete = Math.max(crete, Math.abs(T[c][i])); }
