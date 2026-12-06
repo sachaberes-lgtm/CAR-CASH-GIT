@@ -326,7 +326,7 @@ function poseFantome(Fa,tc,a,routeHote){
 /* ===== PASSE 2 : LE TOURNAGE ===== */
 async function passe2(plan,RECS,CAM){
   const sortie=plan.sortie||{},W=sortie.largeur||1920,H=sortie.hauteur||1080,RW=(sortie.rendu||[3840,2160])[0],RH=(sortie.rendu||[3840,2160])[1];
-  const S=Math.max(1,sortie.sousImages||5),OBT=sortie.obturateur!=null?sortie.obturateur:0.5,IPS=plan.ips||60;
+  const S=Math.max(1,+Q.get('sous')||sortie.sousImages||5),OBT=sortie.obturateur!=null?sortie.obturateur:0.5,IPS=plan.ips||60;
   const hote=plan.hote||plan.voitures[0].rejeu,RH9=RECS.find(r=>r.rejeu===hote);if(!RH9)throw new Error('l\'hote '+hote+' n\'est pas dans les voitures du plan');
   dit('tournage','chargement du monde (hote '+hote+') en '+RW+' x '+RH);
   const G=await chargerJeu(hote,{w:RW,h:RH,extra:'&pcpx='+Math.ceil(RW*RH/1e6+1)+'&pcmin=1&fps=0',attente:4000});G.dessin=false;
@@ -428,7 +428,7 @@ async function passe2(plan,RECS,CAM){
   await new Promise(ok=>planche.toBlob(b=>{fetch('/__annexe?nom=planche.jpg',{method:'POST',body:b}).then(ok,ok);},'image/jpeg',0.9));
   await fetch('/__annexe?nom=images.json',{method:'POST',body:JSON.stringify({aide:'par image du film : a (s du film), course (s de la course), image (indice de l\'image du jeu), plan (indice du plan de camera)',images:journalImages})});
   await fetch('/__annexe?nom=sons.json',{method:'POST',body:JSON.stringify({aide:'par voiture, par image du film (60 i/s) : [mode 1 route 2 vol 3 explosion, nitro 0/1, argent, km/h, distance a la camera (m), visible 0/1]. Les sons se posent sur les changements : decollage 1->2, atterrissage 2->1, crash ->3, nitro 0->1, pieces = hausse de l\'argent.',ips:IPS,voitures:sons})});
-  return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI};
+  return {fin:fin,hoteExact:hoteExact,routeOk:routeOk,diff:diff,decisionsHote:S2.length,images:NI,S:S,sParImage:(performance.now()-tDeb)/1000/NI};
 }
 
 /* ===== LA SONDE (?sonde=1) : ce que voit le studio dans le jeu, une image ===== */
@@ -477,8 +477,14 @@ async function sonde(plan){
   /* LES CAMERAS (calculees d'avance, lissees) */
   const outils=outilsCamera(RECS,plan,f=>routeA(RH9,f));
   const CAM=CAMERAS.calculer(plan,outils);
+  /* camera.json : par image du film, la camera [pos, visee, haut, fov, roulis] et la pose de chaque voiture (pour relire un plan sans le rendre) */
+  {const voit=RECS.map(r=>({rejeu:r.rejeu,poses:[]}));for(let f=0;f<CAM.cam.length;f++){const tc=CAM.course(f/(plan.ips||60));
+      RECS.forEach((r,k)=>{const p=poseA(r,tc),R=CAMERAS.repere({p:p.p,q:p.q});voit[k].poses.push([...p.p.map(x=>+x.toFixed(2)),...R.haut.map(x=>+x.toFixed(3)),p.vis&&tc*60<r.fin?1:0,routeA(r,p.i)===routeA(RH9,p.i)?1:0]);});}
+    await fetch('/__annexe?nom=camera.json',{method:'POST',body:JSON.stringify({aide:'cam : par image [pos3, visee3, haut3, fov, roulis] ; voitures : par image [pos3, haut3 (de la caisse), vivante, route de l\'hote]',cam:CAM.cam.map(c=>c.map(x=>+x.toFixed(3))),quel:CAM.quel,voitures:voit})});}
+  if(Q.get('camSeule')){dit('fini','camera seule : camera.json ecrit ('+CAM.cam.length+' images)');E.fini=true;return;}
   const r=await passe2(plan,RECS,CAM);
   if(!r.hoteExact||!r.routeOk){dit('erreur','le film est fait mais le monde de l\'hote n\'a pas suivi exactement sa course (decision '+r.diff+', route '+r.routeOk+') : film refuse (renomme -refuse)');return;}
+  journal('temps de rendu : '+r.sParImage.toFixed(2)+' s par image de sortie ('+r.S+' sous-images 4K : '+(r.sParImage/r.S).toFixed(3)+' s par sous-image), '+r.images+' images');
   dit('fini','film : '+r.fin.fichier+' · '+r.fin.images+' images · '+r.fin.duree_s+' s · hote exact sur '+r.decisionsHote+' decisions');E.fini=true;
 })().catch(e=>{dit('erreur',String(e&&e.stack||e).slice(0,800));journal('ERREUR '+String(e&&e.stack||e));});
 </script></body></html>

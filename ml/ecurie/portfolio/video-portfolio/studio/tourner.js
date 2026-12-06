@@ -8,7 +8,7 @@
      5. ferme tout et rend les verrous, meme apres un echec.
    usage (racine du depot) :
      VIDEO_LABO=<labo commun> node ml/ecurie/portfolio/video-portfolio/studio/tourner.js <plan.json> [--sortie <dossier>] [--controle-seul]
-        [--essai <images>] [--sans-verrou-tournage] [--sonde]   (--controle-seul : passe 1 seulement, sans film ; il ne prend pas le verrou du tournage)
+        [--essai <images>] [--sans-verrou-tournage] [--sonde] [--camera-seule]   (--controle-seul : passe 1 seulement, sans film ; --camera-seule : passe 1 et camera.json, sans film ; ni l'un ni l'autre ne prend le verrou du tournage)
    Les rejeux sont lus dans le labo du studio ($VIDEO_LABO/studio/labo, ou --labo). La sortie va par defaut dans $VIDEO_LABO/studio/films/<nom du plan>/ :
    <nom>.mp4, planche.jpg, controle.json, sons.json, images.json, tourner.log, serveur.log. */
 'use strict';
@@ -18,7 +18,7 @@ const VL=process.env.VIDEO_LABO;if(!VL){console.error('VIDEO_LABO obligatoire (l
 if(!A[0]||!fs.existsSync(A[0])){console.error('usage : tourner.js <plan.json> [--sortie <dossier>] [--controle-seul] [--essai <images>]');process.exit(1);}
 const PLAN_F=path.resolve(A[0]),PLAN=JSON.parse(fs.readFileSync(PLAN_F,'utf8')),NOM=String(PLAN.nom||path.basename(PLAN_F,'.json')).replace(/[^\w-]/g,'');
 const LABO=path.resolve(opt('labo',path.join(VL,'studio','labo'))),SORTIE=path.resolve(opt('sortie',path.join(VL,'studio','films',NOM)));
-const SONDE=a('sonde'),SEUL=a('controle-seul')||SONDE,VERROU_T=path.join(VL,'verrou-tournage'),BANC=path.resolve(__dirname,'..','..','..','..','..','..','..','verrou-banc.sh');
+const SONDE=a('sonde'),CAMS9=a('camera-seule'),SEUL=a('controle-seul')||SONDE||CAMS9,VERROU_T=path.join(VL,'verrou-tournage'),BANC=path.resolve(__dirname,'..','..','..','..','..','..','..','verrou-banc.sh');
 /* le verrou du banc : verrou-banc.sh (ce Mac) ; ailleurs (Windows, une machine de rendu seule) : --verrou-banc <script>, ou aucun (dit au journal) */
 const BANC_F=[opt('verrou-banc',null),BANC,path.join(os.homedir(),'cash-car','verrou-banc.sh')].find(f=>f&&fs.existsSync(f))||null;
 fs.mkdirSync(SORTIE,{recursive:true});
@@ -60,7 +60,7 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
     serveur=spawn(process.execPath,[path.join(__dirname,'serveur.js'),'--plan',PLAN_F,'--sortie',SORTIE],{env:Object.assign({},process.env,{LABO_DIR:LABO}),stdio:['ignore','pipe','ignore'],detached:process.platform!=='win32'});
     const port=await new Promise((ok,ko)=>{let s='';const t=setTimeout(()=>ko(new Error('le serveur ne repond pas')),20000);serveur.stdout.on('data',d=>{s+=d;const m=/PORT (\d+)/.exec(s);if(m){clearTimeout(t);ok(+m[1]);}});});
     const NAV=NV.trouver(opt('navigateur',null));if(!NAV)throw new Error('aucun navigateur trouve (--navigateur <chemin>)');
-    const q=['x=1'];if(SONDE)q.push('sonde=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));
+    const q=['x=1'];if(SONDE)q.push('sonde=1');else if(CAMS9)q.push('camSeule=1');else if(SEUL)q.push('controleSeul=1');if(opt('essai',null))q.push('essai='+(+opt('essai')|0));if(opt('sous-images',null))q.push('sous='+(+opt('sous-images')|0));
     N=await NV.lancer(NAV,path.join(os.tmpdir(),'studio-profil-'+process.pid+'-'+Date.now()),'http://127.0.0.1:'+port+'/studio.html?'+q.join('&'),'1920,1200');
     dire('navigateur sans fenetre lance (profil neuf) : studio.html?'+q.join('&'));
     const t0=Date.now();let dernier='',fige=0,n=0;
@@ -70,11 +70,12 @@ function rafraichirPlace(){try{for(const f of fs.readdirSync('/private/tmp')){if
       if(e&&e.phase==='fini'){fin='FINI · '+e.texte;break;}
       if(e&&e.phase==='erreur'){fin='ECHEC · '+e.texte;break;}
       if(t===dernier)fige++;else{fige=0;dernier=t;}
+      if(n%12===0)dire('charge de la machine : '+os.loadavg().map(x=>x.toFixed(1)).join(' / ')+' ('+os.cpus().length+' coeurs)');
       if(++n%12===0||(e&&e.phase!==(dernier.split(' · ')[0])))dire('… '+t.slice(0,200));
       if(fige>=120){fin='ECHEC : la page ne bouge plus depuis 10 minutes ('+t.slice(0,160)+')';break;}
       if(Date.now()-t0>4*3600*1000){fin='ECHEC : plus de 4 h';break;}
     }
   }catch(e){fin='ECHEC : '+(e&&e.message||e);}
   finally{clearInterval(minuterie);rendreTout();}
-  dire(fin);process.exit(/^FINI/.test(fin)?0:1);
+  dire(fin+' · charge '+os.loadavg().map(x=>x.toFixed(1)).join(' / '));process.exit(/^FINI/.test(fin)?0:1);
 })().catch(e=>{dire('ECHEC : '+(e&&e.message||e));rendreTout();process.exit(1);});
