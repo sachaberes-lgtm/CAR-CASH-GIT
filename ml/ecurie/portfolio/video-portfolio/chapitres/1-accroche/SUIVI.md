@@ -50,12 +50,13 @@ Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 
 | chiffre | source |
 |---|---|
-| PALIER 30 | le palier de la course filmée à chaque image (rejeu) ; course de l'expert : `ml/ecurie/PASSATION.md` (palier 30, graine 6000481) |
+| PALIER 30 | rejeu complet de l'expert en max (`casting/expert-g6000481-complet.json` du labo, 774,3 s, exact) : palier = `palierDe(pièces)` de `ml/bot/mesures.js` (palier 30 = 4 385 pièces) ; pièces comptées sur la trajectoire du casting : palier 30 de 239,62 s à la seconde chance (459,38 s). E1–E6 et P01 sont tous dans 249–426 s. |
 | 174 BPM, 16 mesures | `VERSION PRINCIPALE/assets/audio/music/boucles/boucles-donnees.js` (hypervitesse) |
 
 ## Les risques
 
-- L'expert : le vrai champion `d1760aa670de` est arrivé (branche `video-donnees-xeon`, 6/12 4 h 25). Le casting le rejoue en régime max
+- L'expert : le vrai champion `d1760aa670de` est arrivé ; E1–E6 et P01 sont écrits sur son rejeu complet (6/12 9 h 50), tournage après la correction tmax du studio et un contrôle EXACT.
+  Avant : (branche `video-donnees-xeon`, 6/12 4 h 25). Le casting le rejoue en régime max
   (`CASTING-expert-max-PRET`). Les plans E1-E6, écrits sur le secours `s0-g6000481`, seront récrits sur ce rejeu. Le secours est abandonné.
 - **Défaut du studio** : les ~35 premières images de chaque film sortent vides (bleu nuit uni). Chaque plan de ch1 a 40 images d'élan
   (`"elan"` dans les plans), que le montage saute (`source.image` + 40). À retirer quand le studio aura corrigé.
@@ -80,3 +81,5 @@ Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 | 6/12 07:05 | Essai v2 a (labo `ch1/essais/essai-v2a`, vérifié 538 images) jugé sur la planche et en grand : NON SOUMIS. T3 : m6 calée en bas à droite, coupée par le bord (vise 16) ; L : la caméra devant m2 à 1,3 m traversait les pièces que m2 allait ramasser (image 395, 0,25 s avant le flash, pleine d'une pièce). Calculs hors banc (`outils/visee-t3.js`, `outils/camera-l.js`) : T3 vise 3, fov 42 (m6 près du centre, ~350 px) ; L à 3,5 m de haut, recul −10, vise −22, fov 52 (6-7 voitures, la plus proche à 10,5 m ; derrière m2, m6 passait à 1,2 m de l'objectif). Film T v2 b relancé en priorité 1. |
 | 6/12 07:25 | Essai v2 b (labo `ch1/essais/essai-v2b`) : T3 270-330 bon (m6 nette au centre, m2 et m8 autour), L 350 fort ; NON SOUMIS : T3 248-260 la caméra tangue quand m6 se pose (m6 floue), L 385-410 la file de pièces que m2 va prendre passe devant elle (une pièce cache m2 à la dernière image avant le flash). T3 en repère plat, L à 4 m de côté. Film T v2 c en priorité 1. |
 | 6/12 07:55 | Essai v2 c SOUMIS (`validation/ch1-essai-10s-v2.md` du labo, avec planche et la reprise/fin en grand) : gel ≥ 36 %, T3 repère plat (m6 nette au centre), L 10 m devant m2, 3,5 m de haut, 4 m de côté (m2 entière à la dernière image avant le flash), son des sons du jeu avec 0,5 s de silence avant le flash (−64 LUFS). |
+| 6/12 09:35 | Essai 10 s v2 ACCORDÉ par la chef : modèle du chapitre ; pièces floues de L et caisse de T1 gardées. |
+| 6/12 09:50 | E1–E6 et P01 récrits sur le vrai expert (`expert-g6000481`, max) : E1 orbite à la nitro 249,00 s · E2 face à face Crypto City sous l'orage 425,00 s · E3 virage de la grotte 299,45 s (il ne freine pas : il lâche la nitro et la remet) · E4-E5 raccourci de la ville vers la grotte 283,15 s (salto) · E6 pose sur la grotte à 286,27 s = image 487, travelling · P01 fixe au ras, orbite 344,00 s (décor éteint demandé au studio). Champ `utile` du studio sur tous les plans. |
