@@ -166,5 +166,46 @@
    }
   }
  ],
- "pour_le_studio": "rejeu = touches + ecritures : juste apres J.lancer, dbgBancCarte(\"grotte\", meteo de la 1re map) ; apres l image i (J.image puis l enregistreur), window.dbgTremble({tier:t}) pour chaque [i,t] de rejeu.ecritures.apresImage. Sans ces ecritures la course n est pas la meme. Recette exacte : casting/mine-rejouer.js"
+ "pour_le_studio": "rejeu = touches + ecritures : juste apres J.lancer, dbgBancCarte(\"grotte\", meteo de la 1re map) ; apres l image i (J.image puis l enregistreur), window.dbgTremble({tier:t}) pour chaque [i,t] de rejeu.ecritures.apresImage. Sans ces ecritures la course n est pas la meme. Recette exacte : casting/mine-rejouer.js",
+ "naturelle": {
+  "dit": "LA VOIE (a) DU STUDIO : une course naturelle, rien d ecrit dans le jeu. Le pilote d elite (machine, main humaine, sans frein) monte seul au palier 30 et meurt dans le S d une grotte. Rejeu controle exact (meme empreinte, meme nombre d images, processus neuf).",
+  "graine": 6000037,
+  "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
+  "main": "humaine",
+  "rejeu": "$VIDEO_LABO/casting/mine/rejeux/machine-g6000037.json",
+  "controle": {
+   "exacte": true,
+   "empreinte": "bdd417453e43",
+   "images": 24168
+  },
+  "palier": 30,
+  "route": {
+   "numero": 9,
+   "carte": "grotte",
+   "meteo": "matin",
+   "le_S": "droit jusqu a 1 560 m, virage a droite de 1 580 a 1 740 m, 60 m droits, virage a gauche des 1 820 m"
+  },
+  "entree_grotte": {
+   "t": 390.33,
+   "image": 23420,
+   "kmh": 1038
+  },
+  "entree_du_S": {
+   "t": 393.93,
+   "image": 23636,
+   "s_m": 1537,
+   "kmh": 1783
+  },
+  "mort": {
+   "t": 394.65,
+   "image": 23679,
+   "s_m": 1826,
+   "cause": "roche",
+   "kmh": 1746,
+   "dit": "au debut du second virage, en l air (m=1) apres la bosse"
+  },
+  "seconde_chance": "prise une fois plus tot (tour en ville, 179,13 s) ; a 394,65 s elle n est plus disponible",
+  "le_frein_sur_la_meme_graine": "frein-60 sur 6000037 (exacte) ne prend pas la meme suite de maps apres la route 2 : il n atteint pas cette grotte (palier 27, mort dans le vide a 395,4 s). Pour « avec frein il passe », voir l epreuve ci-dessus (7000645).",
+  "risque": "course de 395 s : un ecart entre Node 26 et le V8 de Chrome est possible sur une si longue course ; le controle du studio le dira"
+ }
 }
