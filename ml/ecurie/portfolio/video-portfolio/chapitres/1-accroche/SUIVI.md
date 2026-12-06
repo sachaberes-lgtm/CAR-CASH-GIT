@@ -43,7 +43,11 @@ Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 
 ## Les risques
 
-- Le génome de l'expert (`d1760aa670de`) n'existe que sur le Xeon : Sacha doit l'apporter. Secours décrit dans `DECOUPAGE.md` § 6.
+- L'expert : le casting a le cerveau du champion `d1760aa670de` (`CASTING-expert-PRET`), mais sa course est jouée en régime allégé, donc refusée pour
+  le tournage. ch1 la rejoue en régime max (graine 6000481, main de robot 3,2). En attendant, les plans E1-E6 sont écrits sur le secours
+  `s0-g6000481` (palier 30 de 262,33 à 368,98 s et de 374,36 à 452,38 s ; double salto posé à 0° à 314,52 s).
+- **Défaut du studio** : les ~35 premières images de chaque film sortent vides (bleu nuit uni). Chaque plan de ch1 a 40 images d'élan
+  (`"elan"` dans les plans), que le montage saute (`source.image` + 40). À retirer quand le studio aura corrigé.
 - Le temps figé et la vitesse du temps variable dépendent de ce que le studio saura faire.
 - Le 6/12 vers 3 h le disque du Mac est tombé à 850 Mo libres (journal du studio qui se recopiait) : réglé par la session chef (23 Go libres).
 
@@ -54,3 +58,5 @@ Jeu des tournages : cashcar-v1627 (sha e7e1eed4718f).
 | 6/12 | Découpage v1, animatique, demandes. Fusion de `video-portfolio` (08ae8f799) et des constats de `casting`. |
 | 6/12 | Consigne « le jeu d'abord » (fusion de `video-portfolio` 73556a0f9) : découpage v2 et animatique refaits, trait + logo 4,3 s → 2,93 s, plan M2b ajouté. |
 | 6/12 03:20 | Verdict ACCORDÉ ; découpage v3 (logo 2,07 s, figé à 9,40 s lu dans les rejeux m1–m8 en régime max), plans du studio, secours de l'expert lancé pour tous, casting prévenu. |
+| 6/12 04:00 | v3 ACCORDÉ. Meute calée sur les rejeux m1–m8 du studio (régime max, rejeux exacts, approuvé par le chef). Page de montage par l'encodeur commun (`montage/montage.html`). |
+| 6/12 04:40 | Défaut des premières images vides : 40 images d'élan devant chaque plan ; films de l'essai (m1, m3, t) relancés. Contrôle des secours s3 abandonné (sans écran ≠ rejeu, et course faible). |
