@@ -31,7 +31,7 @@ const PLANS=[
     sur:'une ligne',texte:[{b:29,t:'IL NE FREINAIT JAMAIS'}],son:'crash'},
   {id:'P7',de:31,a:32,partie:'galère 2',type:'jeu (studio)',quoi:'Coupe : frein-60, le même cerveau plus la règle du frein, même épreuve, même graine, quelques secondes avant la mine. En coin, la touche FREIN ↓ grise.',
     sur:'touche ↓ grise',son:'conduite du jeu'},
-  {id:'P8',de:32,a:47,partie:'galère 2',type:'jeu (studio)',quoi:'Premier frein sur le temps 32 (vraies touches du rejeu : la touche ↓ s\'allume à chaque coup) ; il entre dans le S à 1289 km/h (en regard : SANS FREIN, ICI : 1857), passe l\'endroit de la mort (IL PASSE., temps ~39) et file dans la grotte.',
+  {id:'P8',de:32,a:47,partie:'galère 2',type:'jeu (studio)',quoi:'Premier frein sur le temps 32 (vraies touches du rejeu : la touche ↓ s\'allume à chaque coup) ; il entre dans le S à 1293 km/h (en regard : SANS FREIN, ICI : 1857), passe l\'endroit de la mort (IL PASSE., temps ~39) et file dans la grotte.',
     sur:'touche ↓ allumée, compteur KM/H, comparaison SANS FREIN, ICI',texte:[{b:33,t:'LE MÊME, AVEC UN FREIN'},{b:39,t:'IL PASSE.'}],son:'conduite du jeu, freinage'},
   {id:'P9',de:47,a:53,partie:'galère 2',type:'jeu (studio)',quoi:'Il sort de la mine, caméra qui monte au-dessus de la grotte. En bas, les deux compteurs (16 mines chacun) se remplissent sur les temps.',
     sur:'deux rangées de 16 cases en bas',texte:[{b:47,t:'SANS FREIN 4/16'},{b:49,t:'AVEC FREIN 12/16'}],son:'une note par case'},
