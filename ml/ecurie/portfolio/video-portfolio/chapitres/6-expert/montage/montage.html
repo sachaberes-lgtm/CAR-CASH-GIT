@@ -65,7 +65,10 @@ const chrono=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t
   const M=rejeux.map(r=>masques(r.touches||'',r.images||20000));
   const robot=ids.indexOf(ROBOT);if(robot<0)throw new Error('rejeu a main de robot absent du plan : '+ROBOT);
   /* les figures payees de la voiture a main de robot : sa trajectoire sans ecran (gz), evenements figure_payee */
-  const tz=await fetch('/labo/'+LABO+'/trajectoires/'+ROBOT+'.json.gz');const traj=JSON.parse(await new Response(tz.body.pipeThrough(new DecompressionStream('gzip'))).text());
+  /* le serveur commun (reglages/serveur.cjs) ne sert pas les .gz : une copie decompressee <id>.json a cote d'abord, sinon le .gz */
+  let traj;{const tj=await fetch('/labo/'+LABO+'/trajectoires/'+ROBOT+'.json');
+    if(tj.ok)traj=await tj.json();else{const tz=await fetch('/labo/'+LABO+'/trajectoires/'+ROBOT+'.json.gz');if(!tz.ok)throw new Error('trajectoire introuvable : '+ROBOT);
+      traj=JSON.parse(await new Response(tz.body.pipeThrough(new DecompressionStream('gzip'))).text());}}
   const figures=traj.ev.filter(e=>e[1]==='figure_payee').map(e=>e[0]),pieces=traj.ev.filter(e=>e[1]==='piece').map(e=>e[0]);
   /* LA VITESSE DU COMPTEUR DU JEU (chef, 6/12 : « seulement la vitesse du compteur du jeu ») : au sol le compteur affiche |vA| x 3,6 x SPD x vitMult()
      (code/moteur/boucle-2-conduite.js:140) ; la trajectoire garde |vA| x SPD x 3,6 (colonne kmh, code/moteur/enregistreur-jeu.js:70) et vitMult()
