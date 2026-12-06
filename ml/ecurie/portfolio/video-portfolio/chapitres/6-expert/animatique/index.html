@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animatique ch6</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+canvas{position:absolute;inset:0;margin:auto;max-width:100vw;max-height:100vh;aspect-ratio:16/9;width:100vw;height:auto}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="touches-11300301.js"></script>
+<script src="decoupage.js"></script>
+<script src="animatique.js"></script>
+<script>
+/* ?f=N : une image ; ?jouer=1 : joue en temps reel depuis f ; ?rendu=1 : envoie chaque image au serveur de rendre.js (POST /image), puis /fin */
+'use strict';
+(async function(){
+  const Q=new URLSearchParams(location.search),c=document.getElementById('c').getContext('2d');
+  const police=new FontFace('PS2P','url("../../../../../../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2")');
+  await police.load();document.fonts.add(police);
+  const A=window.ANIMATIQUE;let f=+(Q.get('f')||0);
+  if(Q.get('rendu')){
+    const de=+(Q.get('de')||0),a=+(Q.get('a')||3000);
+    for(let i=de;i<a;i++){A.dessiner(c,i);const b=await new Promise(r=>c.canvas.toBlob(r,'image/jpeg',.95));
+      const r=await fetch('/image?f='+i,{method:'POST',body:b});if(!r.ok)throw new Error('image '+i);}
+    await fetch('/fin',{method:'POST',body:JSON.stringify({sons:A.evenementsSon()})});window.__fini=true;return;}
+  A.dessiner(c,f);window.__pret=true;
+  if(Q.get('jouer')){let t0=null;const boucle=t=>{if(t0===null)t0=t-f/60*1000;const g=Math.floor((t-t0)/1000*60)%3000;A.dessiner(c,g);requestAnimationFrame(boucle);};requestAnimationFrame(boucle);}
+})();
+</script>
+</body></html>

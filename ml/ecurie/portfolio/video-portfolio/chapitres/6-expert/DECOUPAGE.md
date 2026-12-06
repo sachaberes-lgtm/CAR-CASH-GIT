@@ -54,8 +54,8 @@ or pour l'expert, cyan pour les mains humaines. En bas à gauche, trois compteur
 | 21–22 | 1874–1894 | 21 | Rafale : raccourci. | drone |
 | 22–23 | 1895–1915 | 21 | Rafale : nitro. | poursuite basse |
 | 23–24 | 1916–1936 | 21 | Rafale : figure. | orbite |
-| 24–28 | 1937–2018 | 82 | **Dernier dépassement**, vitesse maximale (la vitesse affichée si le rejeu la donne, sinon rien). | embarquée, puis la caméra décroche en arrière |
-| 28–36 | 2019–2184 | 166 | Seul devant. Le chrono défile vite (montage en accéléré de la fin de course, fondus de 4 images au rythme d'un temps), maps qui changent. | poursuite haute, très large |
+| 24–28 | 1937–2018 | 82 | **Dernier dépassement** : la caméra le laisse filer devant toute la meute. | embarquée, puis la caméra décroche en arrière |
+| 28–36 | 2019–2184 | 166 | Seul devant, **vitesse maximale** (palier 30). Le chrono défile vite (montage en accéléré de la fin de course, fondus de 4 images au rythme d'un temps), maps qui changent. La vitesse ne s'écrit que si le rejeu la donne. | poursuite haute, très large |
 | 36–38 | 2185–2225 | 41 | La tour apparaît devant. | drone, plongée |
 | 38–40 | 2226–2267 | 42 | **Demi-seconde de silence** (2 238–2 267) : l'image se fige presque (× 0,25). | poursuite basse |
 | 40–52 | 2268–2515 | 248 | **Le crash contre la tour, au ralenti** × 0,1 puis gel ; la caméra tourne de 90° autour du point d'impact pendant le gel. Le chrono s'arrête : `11 min 40`. Les compteurs se figent : `33 FIGURES · 18 RACCOURCIS`. | orbite autour du choc |
@@ -79,9 +79,10 @@ choc à 2 268, puis **silence** jusqu'à 2 519.
 1. Le chrono de fin : 699,6 s de course mais **42 601 images de film (710,0 s)** pour le film du 5/12. Les 10,4 s d'écart sont-elles une
    seconde chance (le film continue, la course s'arrête) ? Si oui, « morte sur une tour » est la seconde mort, et il y a une première mort à
    montrer ou à éviter au montage. Se lit dans le rejeu.
-2. **Les bots à main humaine sur la même route** : une main différente change la course avant le portail, donc le tirage du jeu
-   (`etude/trajectoire-dans-le-s/LISEZ-MOI.md`, « Ce que ça ne dit pas »). Deux pilotes sur la même graine ne partagent donc sûrement que la
-   **première map** (≈ 80 s, paliers bas). Les dépassements se tournent donc là, sauf si le studio place les fantômes autrement. Demandé à `casting`
-   et `studio`.
+2. **Les bots à main humaine sur la même route : seulement sur la route 0** (constat du casting, `$VIDEO_LABO/casting/CONSTATS.md` : route 0
+   identique dans 288 paires sur 288, route 1 dans 0 sur 208 ; 60 à 130 s de course selon la map). Les plans 1 440 à 2 018 (lancé, les cinq
+   dépassements, la rafale) se tournent donc sur la route 0, entre ≈ 60 et 110 s de la course de l'expert, à des paliers bas ; le reste
+   (2 019 à 2 515 : seul devant, la tour, le crash) se filme voiture seule. Le chrono affiché suit ces temps-là. Jeu des tournages :
+   cashcar-v1627 (sha e7e1eed4718f).
 3. Les bots à main humaine meurent entre ≈ 100 et 240 s (`video-neurones/LISEZ-MOI.md`) : tous les dépassements sont dans les premières minutes.
 4. La vitesse maximale affichée ne s'écrit que si le rejeu la donne.
