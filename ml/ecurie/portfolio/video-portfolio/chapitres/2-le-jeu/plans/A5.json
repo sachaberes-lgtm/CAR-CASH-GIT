@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 3.15,
+ "duree": 3.3,
  "voitures": [
   {
    "rejeu": "main-g6001221"
@@ -29,32 +29,26 @@
  "temps": [
   {
    "a": 0,
-   "course": 40.63
+   "course": 40.98
   },
   {
-   "a": 0.6,
+   "a": 0.25,
    "course": 41.23
   },
   {
-   "a": 3.15,
+   "a": 2.8,
    "course": 43.78
+  },
+  {
+   "a": 3.3,
+   "course": 44.28
   }
  ],
  "plans": [
   {
    "cible": "main-g6001221",
    "de": 0,
-   "a": 0.6,
-   "camera": "poursuite",
-   "hauteur": 2.5,
-   "recul": 8,
-   "vise": 25,
-   "fov": 58
-  },
-  {
-   "cible": "main-g6001221",
-   "de": 0.6,
-   "a": 3.15,
+   "a": 3.3,
    "camera": "poursuite",
    "hauteur": [
     2.5,
@@ -72,5 +66,6 @@
   }
  ],
  "note": "ch2 A5 (images 671-823) : CANYON DES GEANTS matin (route 0 de la 6001221) : la descente douce entre les geants a 500 km/h (vers 76 s la route vrille de 90 degres : image couchee a l'essai v2)",
- "rogner": 36
+ "rogner": 15,
+ "rognerFin": 30
 }

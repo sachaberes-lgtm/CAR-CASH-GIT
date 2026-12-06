@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 1.6167,
+ "duree": 1.7667,
  "voitures": [
   {
    "rejeu": "emax-g6000481"
@@ -29,31 +29,25 @@
  "temps": [
   {
    "a": 0,
-   "course": 15.863
+   "course": 16.213
   },
   {
-   "a": 0.6,
+   "a": 0.25,
    "course": 16.463
   },
   {
-   "a": 1.6167,
+   "a": 1.2667,
    "course": 17.4797
+  },
+  {
+   "a": 1.7667,
+   "course": 17.9797
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 0.6,
-   "cible": "emax-g6000481",
-   "camera": "poursuite",
-   "recul": 8,
-   "hauteur": 1.6,
-   "vise": 8,
-   "fov": 55
-  },
-  {
-   "de": 0.6,
-   "a": 1.6167,
+   "a": 1.7667,
    "cible": "emax-g6000481",
    "camera": "poursuite",
    "recul": 8,
@@ -66,5 +60,6 @@
   }
  ],
  "note": "ch2 B01 (images 976-1036) : palier 1 -> 2 a l'image 1007 (piece de seuil a 16.98 s de course)",
- "rogner": 36
+ "rogner": 15,
+ "rognerFin": 30
 }

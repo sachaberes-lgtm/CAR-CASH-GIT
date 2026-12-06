@@ -18,17 +18,18 @@ const IPS=60,s=i=>+(i/IPS).toFixed(4);
 const COMMUN={ips:IPS,sortie:{largeur:1920,hauteur:1080,rendu:[3840,2160],sousImages:5,obturateur:0.5},
   trainee:{on:false},ombres:{carte:4096,rayon:80},effetsJeu:true}; /* pas de bloc etalonnage : le studio applique l'etalonnage commun (5 h 05) */
 /* une voiture seule, le jeu pur : ses effets du jeu (nitro, feu, rubans) sont gardes (effetsJeu), pas de trainee du studio en plus (trainee.on false) */
-/* L'AVANCE (6/12, essai v2 : les 29 premieres images d'un plan sortaient noires) : chaque plan est tourne 0,6 s (36 images) plus tot, la course
-   et la camera tenues a leur etat de depart pendant l'avance ; outils/coller.cjs coupe ces 36 images (--rogner 36). */
-const AVANCE=36,AV=AVANCE/IPS;
-const debutDe=v=>Array.isArray(v)?v[0]:(v&&v.cles?v.cles[0][1]:v);
+/* L'ELAN (6/12, verdict de l'essai v1, point 5 : le studio a corrige le debut sombre, plus d'avance de 0,6 s) : chaque plan est tourne avec 0,25 s
+   (15 images) avant et 0,5 s (30 images) apres ce qu'il montre (la camera vise avec les poses a +-0,2 s : trouvaille de ch6). La course continue
+   a la vitesse de ses bords ; le premier et le dernier plan de camera s'allongent (meme camera, rien de fige). rogner / rognerFin : les images
+   d'elan, coupees au montage (outils/montage.cjs, outils/coller.cjs). */
+const ELAN_AV=15,ELAN_AP=30,EAV=ELAN_AV/IPS,EAP=ELAN_AP/IPS;
 function avancer(plan){
-  const t0=plan.temps[0].course;
-  plan.temps=[{a:0,course:+(t0-AV).toFixed(4)}].concat(plan.temps.map(q=>Object.assign({},q,{a:+(q.a+AV).toFixed(4)})));
-  const p0=plan.plans[0],fixe={};for(const k in p0)fixe[k]=['camera','cible','de','a'].includes(k)?p0[k]:debutDe(p0[k]);
-  plan.plans=[Object.assign(fixe,{de:0,a:+AV.toFixed(4)})].concat(plan.plans.map(q=>Object.assign({},q,{de:+(q.de+AV).toFixed(4),a:+(q.a+AV).toFixed(4)})));
-  if(plan.secousses)plan.secousses=plan.secousses.map(q=>Object.assign({},q,{a:+(q.a+AV).toFixed(4)}));
-  plan.duree=+(plan.duree+AV).toFixed(4);plan.rogner=AVANCE;return plan;}
+  const T=plan.temps,n=T.length,pente=(p,q)=>q.gel?0:(q.course-p.course)/Math.max(1e-9,q.a-p.a);
+  const v0=pente(T[0],T[1]),v1=pente(T[n-2],T[n-1]),D=plan.duree;
+  plan.temps=[{a:0,course:+(T[0].course-EAV*v0).toFixed(4)}].concat(T.map(q=>Object.assign({},q,{a:+(q.a+EAV).toFixed(4)})),[{a:+(D+EAV+EAP).toFixed(4),course:+(T[n-1].course+EAP*v1).toFixed(4)}]);
+  plan.plans=plan.plans.map((q,k)=>Object.assign({},q,{de:k===0?0:+(q.de+EAV).toFixed(4),a:k===plan.plans.length-1?+(D+EAV+EAP).toFixed(4):+(q.a+EAV).toFixed(4)}));
+  if(plan.secousses)plan.secousses=plan.secousses.map(q=>Object.assign({},q,{a:+(q.a+EAV).toFixed(4)}));
+  plan.duree=+(D+EAV+EAP).toFixed(4);plan.rogner=ELAN_AV;plan.rognerFin=ELAN_AP;return plan;}
 const ecrire=(nom,plan)=>{plan=avancer(plan);const f=path.join(SORTIE,nom+'.json');fs.writeFileSync(f,JSON.stringify(Object.assign({nom:'ch2-'+nom},COMMUN,plan,choix.reglages||{}),null,1));return f;};
 const res=[];
 /* controle : la course hote doit vivre pendant tout le plan (studio : « elle doit vivre pendant tout le plan »). La lecture de la course
@@ -91,7 +92,7 @@ const A=[['A1',0,213],['A2',214,365],['A3',366,518],['A4',519,670],['A5',671,823
 const CAM={ /* la camera de chaque plan (DECOUPAGE.md, section A), cible = la voiture */
   A1:c=>[{de:0,a:null,camera:'poursuite',recul:[5,9],hauteur:[1.4,2.2],vise:8,fov:[70,60]}],
   A2:c=>[{de:0,a:null,camera:'poursuite',recul:9,hauteur:[3.5,0.8],vise:10,cote:{cles:[[0,0],[0.75,0],[1,1.5]]},fov:62}],
-  A3:c=>[{de:0,a:null,camera:'orbite',rayon:[9,11],hauteur:[1.8,3],angle:[15,75],vise:1,fov:44}], /* v2 : l'orbite part de derriere (le travelling a 12 m sur le cote passait derriere les rochers de la route : voiture cachee la 1re seconde) et finit de trois quarts quand la voiture vole */
+  A3:c=>[{de:0,a:null,camera:'travelling',cote:10,hauteur:[1,1.5],avance:[-3,2],vise:1,fov:42,lissage:5}], /* v2 (verdict essai v1) : le plan commence au decollage (avant, sur la route qui vrille, la camera de cote entrait dans le decor) ; travelling qui suit la voiture en hauteur, plus pres, moins lisse (la voiture ne fuit plus par le haut au decollage) */
   A4:c=>[{de:0,a:null,camera:'fixe',pris:0.5,decalage:[1.4,0.5,0],fov:[50,70]}],
   A5:c=>[{de:0,a:null,camera:'poursuite',hauteur:[2.5,9],recul:[8,14],vise:25,fov:[58,64]}], /* (6/12, essai v2) la grue `montee` sortait du canyon et finissait dans la paroi : une grue douce derriere la voiture */
   A6:c=>[{de:0,a:null,camera:'travelling',cote:[30,24],hauteur:[22,14],avance:[-20,10],vise:4,fov:55}]};

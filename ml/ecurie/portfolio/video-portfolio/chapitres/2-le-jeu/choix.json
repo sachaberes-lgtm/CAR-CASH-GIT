@@ -16,8 +16,8 @@
   "A3": {
    "rejeu": "main-g6000481",
    "moment": 212.7,
-   "momentDansLePlan": 1,
-   "pourquoi": "PICS DE JADE pluie (route 4) : decollage de 2,3 s vu de profil, 57 m, figure payee"
+   "momentDansLePlan": 0.1,
+   "pourquoi": "PICS DE JADE pluie (route 4) : le decollage de 2,3 s (212,7 -> 214,98 s) vu de profil, 57 m, figure payee ; le plan commence au decollage (verdict essai v1)"
   },
   "A4": {
    "rejeu": "main-g6000481",

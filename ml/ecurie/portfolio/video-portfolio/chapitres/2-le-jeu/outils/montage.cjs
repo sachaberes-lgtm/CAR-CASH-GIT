@@ -7,6 +7,7 @@
        ml/bot/mesures.js) et les raccourcis (les vols « raccourci » de lire.js, comptes a la pose) ;
    et la liste des textes (titre, noms de map, compteurs), aux images de DECOUPAGE.md. Le nom de chaque map est celui que le jeu a ecrit dans la
    course (routes[].nm), a l'instant du plan.
+   Le plan lu est la copie gardee a cote du film (<film>/plan-rendu.json : ses images d elan, rogner / rognerFin), sinon plans/<id>.json.
    Puis la partition des sons du jeu (outils/partition.cjs -> son/mixer.cjs) : <nom>.wav, que la page donne a l'encodeur.
    usage : VIDEO_LABO=… node montage.cjs [--nom ch2-montage] [--jusqua 518]   (--jusqua : derniere image du chapitre, pour un essai) */
 'use strict';
@@ -30,15 +31,15 @@ const figuresPayees=rj=>{if(traj[rj])return traj[rj];const nomT=rj.replace(/^a2-
 
 const images=[],plans=[];
 for(const [id,a,b] of SEG){
-  const dir=path.join(FILMS,id),P=JSON.parse(fs.readFileSync(path.join(ICI,'plans',id+'.json'),'utf8')),rj=P.hote,rog=P.rogner|0;
+  const dir=path.join(FILMS,id),PR=path.join(dir,'plan-rendu.json'),P=JSON.parse(fs.readFileSync(fs.existsSync(PR)?PR:path.join(ICI,'plans',id+'.json'),'utf8')),rj=P.hote,rog=P.rogner|0,fin=P.rognerFin|0;
   const film=path.join(dir,'ch2-'+id+'.mp4');if(!fs.existsSync(film)){console.error('MANQUE le film de '+id+' : '+film);process.exit(2);}
   const IM=JSON.parse(fs.readFileSync(path.join(dir,'images.json'),'utf8')).images,n=b-a+1;
-  if(IM.length!==n+rog){console.error(id+' : '+IM.length+' images au studio, '+(n+rog)+' attendues');process.exit(2);}
+  if(IM.length!==n+rog+fin){console.error(id+' : '+IM.length+' images au studio, '+(n+rog+fin)+' attendues');process.exit(2);}
   const L=lect(rj),FP=figuresPayees(rj),racc=L.vols.filter(v=>v.raccourci&&v.tPose!=null).map(v=>v.tPose);
   const palierA=t=>{let p=1;for(const x of L.paliers)if(x.t<=t+1e-6)p=x.p;return p;};
   const fig=t=>FP.reduce((s,e)=>s+(e[0]<=t+1e-6?e[1]:0),0),rac=t=>racc.filter(x=>x<=t+1e-6).length;
   const route=t=>{let r=L.routes[0];for(const x of L.routes)if(x.de<=t)r=x;return r;};
-  plans.push({id:id,debut:a,fin:b,film:'/labo/'+path.relative(LABO,film).split(path.sep).join('/'),rogner:rog,rejeu:rj,images:IM.length});
+  plans.push({id:id,debut:a,fin:b,film:'/labo/'+path.relative(LABO,film).split(path.sep).join('/'),rogner:rog,rognerFin:fin,rejeu:rj,images:IM.length});
   for(let j=0;j<n;j++){const t=IM[j+rog].course;images.push({p:plans.length-1,j:j+rog,t:+t.toFixed(4),palier:palierA(t),figures:fig(t),raccourcis:rac(t)});}
   if(LIEU[id]!=null){const t=IM[rog+Math.round(n/2)].course;plans[plans.length-1].lieu={image:LIEU[id],nom:route(t).nom,meteo:route(t).meteo};}
 }
@@ -56,8 +57,7 @@ for(const tx of textes)if(tx.donnee){tx.valeurs=[];for(let i=tx.de;i<=Math.min(t
 
 /* les sons du jeu : partition des plans, puis mixer.cjs */
 const part=path.join(SORTIE,NOM+'-partition.json'),wav=path.join(SORTIE,NOM+'.wav');
-const rogs=[...new Set(plans.map(p=>p.rogner))];if(rogs.length>1){console.error('rogner differe d\'un plan a l\'autre : partition.cjs ne sait pas');process.exit(2);}
-execFileSync(process.execPath,[path.join(ICI,'outils','partition.cjs'),part,...plans.map(p=>path.join(FILMS,p.id)),'--rogner',String(rogs[0])],{stdio:'inherit'});
+execFileSync(process.execPath,[path.join(ICI,'outils','partition.cjs'),part,...plans.map(p=>path.join(FILMS,p.id)+'::'+p.rogner+'::'+p.rognerFin)],{stdio:'inherit'});
 execFileSync(process.execPath,[path.join(VP,'son','mixer.cjs'),part,'--sortie',wav],{stdio:'inherit',env:process.env});
 fs.writeFileSync(path.join(SORTIE,NOM+'.json'),JSON.stringify({nom:NOM,images:N,plans:plans,textes:textes,wav:'/labo/'+path.relative(LABO,wav).split(path.sep).join('/'),donnees:images}));
 console.log('montage '+NOM+' : '+N+' images, '+plans.length+' plans, '+textes.length+' textes ('+textes.map(t=>t.quoi+(t.nom?' '+t.nom:t.etiquette?' '+t.etiquette:'')).join(', ')+')');

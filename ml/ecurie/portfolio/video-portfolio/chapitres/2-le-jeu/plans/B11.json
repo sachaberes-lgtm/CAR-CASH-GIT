@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 0.8667,
+ "duree": 1.0167,
  "voitures": [
   {
    "rejeu": "emax-g6000481"
@@ -29,32 +29,25 @@
  "temps": [
   {
    "a": 0,
-   "course": 217.337
+   "course": 217.687
   },
   {
-   "a": 0.6,
+   "a": 0.25,
    "course": 217.937
   },
   {
-   "a": 0.8667,
+   "a": 0.5167,
    "course": 218.2037
+  },
+  {
+   "a": 1.0167,
+   "course": 218.7037
   }
  ],
  "plans": [
   {
    "de": 0,
-   "a": 0.6,
-   "cible": "emax-g6000481",
-   "camera": "poursuite",
-   "recul": 6,
-   "hauteur": 3.2,
-   "cote": 2.5,
-   "vise": 10,
-   "fov": 81.3
-  },
-  {
-   "de": 0.6,
-   "a": 0.8667,
+   "a": 1.0167,
    "cible": "emax-g6000481",
    "camera": "poursuite",
    "recul": 6,
@@ -68,5 +61,6 @@
   }
  ],
  "note": "ch2 B11 (images 1403-1418) : palier 27 -> 28 a l'image 1411 (piece de seuil a 218.07 s de course)",
- "rogner": 36
+ "rogner": 15,
+ "rognerFin": 30
 }

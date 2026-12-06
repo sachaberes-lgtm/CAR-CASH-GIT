@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 3.15,
+ "duree": 3.3,
  "voitures": [
   {
    "rejeu": "main-g6000481"
@@ -29,50 +29,42 @@
  "temps": [
   {
    "a": 0,
-   "course": 211.1
+   "course": 212.35
   },
   {
-   "a": 0.6,
-   "course": 211.7
+   "a": 0.25,
+   "course": 212.6
   },
   {
-   "a": 3.15,
-   "course": 214.25
+   "a": 2.8,
+   "course": 215.15
+  },
+  {
+   "a": 3.3,
+   "course": 215.65
   }
  ],
  "plans": [
   {
    "cible": "main-g6000481",
    "de": 0,
-   "a": 0.6,
-   "camera": "orbite",
-   "rayon": 9,
-   "hauteur": 1.8,
-   "angle": 15,
-   "vise": 1,
-   "fov": 44
-  },
-  {
-   "cible": "main-g6000481",
-   "de": 0.6,
-   "a": 3.15,
-   "camera": "orbite",
-   "rayon": [
-    9,
-    11
-   ],
+   "a": 3.3,
+   "camera": "travelling",
+   "cote": 10,
    "hauteur": [
-    1.8,
-    3
+    1,
+    1.5
    ],
-   "angle": [
-    15,
-    75
+   "avance": [
+    -3,
+    2
    ],
    "vise": 1,
-   "fov": 44
+   "fov": 42,
+   "lissage": 5
   }
  ],
- "note": "ch2 A3 (images 366-518) : PICS DE JADE pluie (route 4) : decollage de 2,3 s vu de profil, 57 m, figure payee",
- "rogner": 36
+ "note": "ch2 A3 (images 366-518) : PICS DE JADE pluie (route 4) : le decollage de 2,3 s (212,7 -> 214,98 s) vu de profil, 57 m, figure payee ; le plan commence au decollage (verdict essai v1)",
+ "rogner": 15,
+ "rognerFin": 30
 }

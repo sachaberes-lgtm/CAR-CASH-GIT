@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 3.1333,
+ "duree": 3.2833,
  "voitures": [
   {
    "rejeu": "main-g6000481"
@@ -29,31 +29,26 @@
  "temps": [
   {
    "a": 0,
-   "course": 308.95
+   "course": 309.3
   },
   {
-   "a": 0.6,
+   "a": 0.25,
    "course": 309.55
   },
   {
-   "a": 3.1333,
+   "a": 2.7833,
    "course": 312.0833
+  },
+  {
+   "a": 3.2833,
+   "course": 312.5833
   }
  ],
  "plans": [
   {
    "cible": "main-g6000481",
    "de": 0,
-   "a": 0.6,
-   "camera": "fixe",
-   "pris": 0.5,
-   "decalage": 1.4,
-   "fov": 50
-  },
-  {
-   "cible": "main-g6000481",
-   "de": 0.6,
-   "a": 3.1333,
+   "a": 3.2833,
    "camera": "fixe",
    "pris": 0.5,
    "decalage": [
@@ -68,5 +63,6 @@
   }
  ],
  "note": "ch2 A4 (images 519-670) : LES PROFONDEURS matin (route 7) : decollage au palier 30, raccourci de 3 044 m, la voiture frole la camera fixe au ras (seconde chance a 314,4 s, apres le plan)",
- "rogner": 36
+ "rogner": 15,
+ "rognerFin": 30
 }

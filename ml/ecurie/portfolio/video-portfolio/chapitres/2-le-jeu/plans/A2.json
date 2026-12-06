@@ -19,7 +19,7 @@
   "rayon": 80
  },
  "effetsJeu": true,
- "duree": 3.1333,
+ "duree": 3.2833,
  "voitures": [
   {
    "rejeu": "a2-g6001184"
@@ -29,33 +29,26 @@
  "temps": [
   {
    "a": 0,
-   "course": 95.67
+   "course": 96.02
   },
   {
-   "a": 0.6,
+   "a": 0.25,
    "course": 96.27
   },
   {
-   "a": 3.1333,
+   "a": 2.7833,
    "course": 98.8033
+  },
+  {
+   "a": 3.2833,
+   "course": 99.3033
   }
  ],
  "plans": [
   {
    "cible": "a2-g6001184",
    "de": 0,
-   "a": 0.6,
-   "camera": "poursuite",
-   "recul": 9,
-   "hauteur": 3.5,
-   "vise": 10,
-   "cote": 0,
-   "fov": 62
-  },
-  {
-   "cible": "a2-g6001184",
-   "de": 0.6,
-   "a": 3.1333,
+   "a": 3.2833,
    "camera": "poursuite",
    "recul": 9,
    "hauteur": [
@@ -83,5 +76,6 @@
   }
  ],
  "note": "ch2 A2 (images 214-365) : CRYPTO CITY orage (route 1) : decollage a 65 m sous la pluie, raccourci de 1 175 m ; rejeu a2-g6001184 = main-g6001184 arretee a 101 s (le controle du navigateur s'ecartait a 102,5 s, apres le plan ; studio prevenu)",
- "rogner": 36
+ "rogner": 15,
+ "rognerFin": 30
 }
