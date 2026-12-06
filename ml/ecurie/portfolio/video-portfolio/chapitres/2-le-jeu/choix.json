@@ -16,13 +16,13 @@
   "A3": {
    "rejeu": "main-g6000481",
    "moment": 212.7,
-   "momentDansLePlan": 1.0,
+   "momentDansLePlan": 1,
    "pourquoi": "PICS DE JADE pluie (route 4) : decollage de 2,3 s vu de profil, 57 m, figure payee"
   },
   "A4": {
    "rejeu": "main-g6000481",
    "moment": 310.55,
-   "momentDansLePlan": 1.0,
+   "momentDansLePlan": 1,
    "pourquoi": "LES PROFONDEURS matin (route 7) : decollage au palier 30, raccourci de 3 044 m, la voiture frole la camera fixe au ras (seconde chance a 314,4 s, apres le plan)"
   },
   "A5": {
@@ -39,8 +39,8 @@
   }
  },
  "B": {
-  "rejeu": "main-g6000481",
-  "pourquoi": "repli a main humaine (decision de la chef, 6/12) : palier 30 a 307,8 s, seconde chance seulement a 314,4 s ; l'expert en max le remplacera quand le studio rejouera la main de robot"
+  "rejeu": "emax-g6000481",
+  "pourquoi": "le pilote d elite en regime max (casting, course entiere 6000481, controle EXACT du navigateur 15 665/15 665 decisions) : palier 30 a 239,6 s, seconde chance seulement a 459,4 s ; repli possible : main-g6000481 (palier 30 a 307,8 s)"
  },
  "C": {
   "rejeu": "main-g6000481",

@@ -22,29 +22,29 @@
  "duree": 1.6167,
  "voitures": [
   {
-   "rejeu": "main-g6000481"
+   "rejeu": "emax-g6000481"
   }
  ],
- "hote": "main-g6000481",
+ "hote": "emax-g6000481",
  "temps": [
   {
    "a": 0,
-   "course": 65.503
+   "course": 51.133
   },
   {
    "a": 0.6,
-   "course": 66.103
+   "course": 51.733
   },
   {
    "a": 1.6167,
-   "course": 67.1197
+   "course": 52.7497
   }
  ],
  "plans": [
   {
    "de": 0,
    "a": 0.6,
-   "cible": "main-g6000481",
+   "cible": "emax-g6000481",
    "camera": "poursuite",
    "recul": 6,
    "hauteur": 3.2,
@@ -55,7 +55,7 @@
   {
    "de": 0.6,
    "a": 1.6167,
-   "cible": "main-g6000481",
+   "cible": "emax-g6000481",
    "camera": "poursuite",
    "recul": 6,
    "hauteur": 3.2,
@@ -67,6 +67,6 @@
    ]
   }
  ],
- "note": "ch2 B02 (images 1037-1097) : palier 4 -> 5 a l'image 1068 (piece de seuil a 66.62 s de course)",
+ "note": "ch2 B02 (images 1037-1097) : palier 4 -> 5 a l'image 1068 (piece de seuil a 52.25 s de course)",
  "rogner": 36
 }
