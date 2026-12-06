@@ -158,6 +158,25 @@ des longueur, largeur, hauteur de leurs fiches CARS. Une paire qui se coupe plus
 signalé en échec** (`controle.json` → `_plan.traversees`, journal « TRAVERSEE », code de sortie 1) ; le film est fait quand même. Règle de
 Sacha : 0 m d'écart, aucun décalage d'affichage ; on choisit l'instant et la meute. Essayez une fenêtre en `--camera-seule` avant de la rendre.
 
+## La pose longue (ch4, ch7)
+
+Des centaines de traînées de la route 0, tirées des **trajectoires sans écran du casting** (format `cashcar-jeurec-1`, `.json.gz`), posées à
+plat dans le monde de l'hôte et dessinées selon un horaire :
+
+    "poseLongue": {"trajectoires": [{"fichier": "casting/max/trajectoires/temoin-g6001517.json.gz", "couleur": "#9b4bf1",
+                                     "apparait": 7.5, "trace": 1.2, "rejeu": "temoin-g6001517"}, …],
+                   "largeur": 0.8, "eclat": 0.7, "tete": 1.5, "ecranPoints": 0}
+
+- `fichier` : chemin relatif à `$VIDEO_LABO` (lu seulement). Seule la route 0 est gardée.
+- `apparait` (s du film) : la traînée commence à se dessiner, du départ à la fin de son tracé en `trace` s (0 = d'un coup), avec une pointe
+  brillante (`tete`) ; elle reste ensuite (les traînées s'accumulent). Le temps est celui du FILM : elles se dessinent aussi pendant un gel.
+- Vérifié avant le rendu (sinon refus) : même graine et même version du jeu que l'hôte, **même empreinte de la route 0** pour toutes, même
+  régime que l'hôte (`regimeLibre: true` pour mêler, noté). `rejeu` : si cette course est aussi une voiture du plan, l'écart entre les points
+  du casting et ses poses dans le navigateur va dans `controle.json` (`_plan.poseLongue.ecarts`).
+- `ecranPoints: n` : la position à l'écran de n points pris le long de chaque traînée, image par image, dans `images.json`
+  (`poseLongue` : [x, y, dessiné] par point ; ch7 : le logo de lumière).
+- La caméra `montee` accepte une `hauteur` animée (`{"cles": [[0, 3], [0.17, 260], [1, 90]]}` : monter puis redescendre) et un `devant` animé.
+
 ## Les épreuves à palier imposé (ch5, ch6)
 
 Un rejeu qui porte des `ecritures` (casting : `{carteTenue, apresImage: [[image, palier], [image, "pieces", n]]}`) est rejoué avec elles : sans
@@ -191,5 +210,5 @@ même régime et de la même graine. Les rejeux du casting faits en `allege` ne 
 - **Le ralenti et le temps figé** : voitures, roues, ailes, jets et traînées sont rendus **entre** deux images du jeu (poses interpolées) : aucune
   image doublée pour elles ; le décor aussi (`decorEntre`, voir plus haut).
 - **Les pièces ramassées** : le monde est celui de l'hôte ; les pièces que les autres voitures ramassent restent posées à l'image.
-- **La pose longue** (des centaines de traînées vues du ciel) n'est pas encore faite (voir `SUIVI.md`).
+- **La pose longue** dessine des points du casting (au mètre, tous les 0,1 s), pas des poses rendues dans le navigateur : l'écart avec une voiture du plan qui a aussi sa trajectoire est mesuré (`rejeu`).
 - Coût mesuré (Mac, chargé à ~100) : 0,13 s par sous-image 4K, soit 0,65 s par image de sortie à 5 sous-images ; voir `SUIVI.md` pour 8 et 4.
