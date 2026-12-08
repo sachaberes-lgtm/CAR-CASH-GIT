@@ -25,7 +25,8 @@ const tc = f => { const s = f / IPS; return Math.floor(s / 60) + ':' + (s % 60).
 
 /* ---------- garde-fous : disque, labo ---------- */
 function libreGo() { const t = execFileSync('df', ['-k', TRAVAIL]).toString().trim().split('\n').pop().split(/\s+/); return +t[3] / 1024 / 1024; }
-if (libreGo() < 8) { console.error('moins de 8 Go libres : rien n\'est rendu'); process.exit(1); }
+const DISQUE_MIN = +opt('disque-min', 8);  /* 8 Go par défaut ; plus bas seulement sur demande de la chef (un rendu monte à ~1,7 Go) */
+if (libreGo() < DISQUE_MIN) { console.error('moins de ' + DISQUE_MIN + ' Go libres : rien n\'est rendu'); process.exit(1); }
 if (!fs.existsSync(BANNIERE)) { console.error('le bandeau manque : node reglages/lancer-page.cjs film-de-travail banniere.html $VIDEO_LABO/film-de-travail'); process.exit(1); }
 
 /* ---------- les morceaux, à plat ---------- */
