@@ -34,10 +34,25 @@
    "morceaux": [
     {
      "de": 0,
-     "a": 962,
+     "a": 548,
      "quoi": "maquette",
      "html": "ch1",
      "note": "animatique du ch. 1 (ouverture sur le jeu depuis bb452eafd ; trait, expert au palier 30, plongeon sur la meute)"
+    },
+    {
+     "de": 548,
+     "a": 650,
+     "quoi": "jeu",
+     "video": "ch1/films/ch1-m1/ch1-m1.mp4",
+     "depuis": 40,
+     "note": "M1 film v2 ACCORDÉ de 40 à ~140 : images 40–141 du film (coupe à 142, chapitre 548–650, comme ch1)"
+    },
+    {
+     "de": 650,
+     "a": 962,
+     "quoi": "maquette",
+     "html": "ch1",
+     "note": "animatique du ch. 1 (suite après M1)"
     },
     {
      "de": 962,
@@ -273,11 +288,43 @@
    "morceaux": [
     {
      "de": 0,
-     "a": 860,
+     "a": 10,
      "quoi": "maquette",
      "video": "ch6/rendu-v2c/animatique-ch6.mp4",
      "depuis": 0,
-     "note": "animatique v2c (partie 1)"
+     "note": "animatique v2c"
+    },
+    {
+     "de": 10,
+     "a": 70,
+     "quoi": "jeu",
+     "video": "ch6/montage/ch6-partie1-v1.mp4",
+     "depuis": 10,
+     "note": "partie 1 v1 : le titre « 6 · L EXPERT », ACCORDÉ"
+    },
+    {
+     "de": 70,
+     "a": 100,
+     "quoi": "jeu-non-accorde",
+     "video": "ch6/montage/ch6-partie1-v1.mp4",
+     "depuis": 70,
+     "note": "partie 1 v1 : le passage titre → écran partagé, pas accordé"
+    },
+    {
+     "de": 100,
+     "a": 300,
+     "quoi": "jeu",
+     "video": "ch6/montage/ch6-partie1-v1.mp4",
+     "depuis": 100,
+     "note": "partie 1 v1 : l écran partagé main humaine / main de robot, ACCORDÉ"
+    },
+    {
+     "de": 300,
+     "a": 860,
+     "quoi": "maquette",
+     "video": "ch6/rendu-v2c/animatique-ch6.mp4",
+     "depuis": 300,
+     "note": "animatique v2c (partie 1, suite ; la v1 est refusée après 300)"
     },
     {
      "de": 860,
