@@ -1,21 +1,21 @@
 # Le récit de la sélection naturelle des bots
 
-*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 08/12/2026 à 22 h 00.*
+*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 08/12/2026 à 23 h 00.*
 
 Les mots : le **palier** dit jusqu'où un pilote va dans une course ; l'**écart aux joueurs** dit à quel point il conduit autrement que les vrais joueurs (0 = comme eux) ; la **note F** = palier − 4 × écart décide qui reste. Le **témoin** est le pilote de départ, écrit à la main, jamais modifié. Le **champion** est le meilleur pilote prouvé sur des courses neuves ; au début, c'est le témoin. Le **coffre** : 40 courses qui ne servent jamais à l'entraînement, le seul vrai juge. Le **meneur** est le mieux noté des autres ; il tente parfois un **sacre** (rejouer contre le champion sur des courses neuves). Un **immigré** est une copie très changée du champion, ajoutée pour garder de la variété. Une **nouvelle époque** commence quand le jeu ou le bot change : les notes repartent de zéro et le champion doit se **revalider** face au témoin.
 
 ## Où on en est
 
-1. **269 générations finies** depuis le 28/11/2026 à 00 h 46 (10 jours et 20 h) ; phase C, 3e époque ; la génération 269 est en cours.
-2. 1 634 pilotes sont nés (dont 20 au départ), 1 608 ont été renvoyés, 26 vivent.
-3. Le champion en titre est **`a87c5c96`**, sacré à la génération 179 (palier 10,03, écart aux joueurs 1,00, note F 11,9, 1128 courses).
-4. Le meneur de la dernière génération (le mieux noté après le champion) est `ae465f0b` : palier 11,79, écart aux joueurs 1,15, note F 14,0, 120 courses.
-5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 6,99, écart aux joueurs 0,68, note F 9,4, 2316 courses.
-6. 47 tentatives de sacre, 2 réussies. En moyenne, l'avance du meneur fondait de 1,12 point de note sur les courses neuves : c'est la part de chance qu'il avait eue à l'entraînement.
+1. **270 générations finies** depuis le 28/11/2026 à 00 h 46 (10 jours et 21 h) ; phase C, 3e époque ; la génération 270 est en cours.
+2. 1 640 pilotes sont nés (dont 20 au départ), 1 614 ont été renvoyés, 26 vivent.
+3. Le champion en titre est **`a87c5c96`**, sacré à la génération 179 (palier 10,01, écart aux joueurs 1,00, note F 11,9, 1140 courses).
+4. Le meneur de la dernière génération (le mieux noté après le champion) est `ae465f0b` : palier 11,76, écart aux joueurs 1,17, note F 13,9, 132 courses.
+5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 6,99, écart aux joueurs 0,68, note F 9,4, 2328 courses.
+6. 48 tentatives de sacre, 2 réussies. En moyenne, l'avance du meneur fondait de 1,17 point de note sur les courses neuves : c'est la part de chance qu'il avait eue à l'entraînement.
 7. Dernière mesure du coffre (génération 260) : sur les 40 courses qui ne servent jamais à l'entraînement, le champion `a87c5c96` va 2,98 paliers plus loin que le témoin (au-delà du bruit des courses (1,5 palier sur 40 courses)) et ressemble moins aux joueurs (écart +0,38).
 8. **La sélection apprend-elle vraiment ?** 2 champions autres que le témoin ont été mesurés au coffre. Le dernier, `a87c5c96`, y va 2,98 paliers plus loin que le témoin, au-delà du bruit des courses (1,5 palier sur 40 courses). 1 sur 2 vont plus loin que le témoin au-delà du bruit : sur des courses qui n'ont jamais servi à l'entraînement, la sélection a trouvé mieux que le pilote de départ.
-9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,083 (génération 268) (0 = tous pareils).
-10. La machine : 87 835 courses jouées, 0,0 % non mesurées ; 2 arrêts de plus d'une heure entre deux générations.
+9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,083 (génération 269) (0 = tous pareils).
+10. La machine : 88 195 courses jouées, 0,0 % non mesurées ; 2 arrêts de plus d'une heure entre deux générations.
 
 ## Les mutations comptent-elles ?
 
@@ -1575,7 +1575,13 @@ Avant elle, 9 h 02 sans génération (arrêt, veille ou coupure). 6 naissances (
 
 - Greffe : `5e347eef` est né du champion `a87c5c96`, copié tel quel, avec raccCartes_grotte = 1, raccJumeau_grotte = 1 (le champion les portait déjà, ou cette copie existait déjà : une petite mutation ordinaire en plus).
 
-### Génération 269 — en cours
+### Génération 269 — 08/12/2026 à 22 h 11
 
-6 naissances (1 immigré, 5 mutations). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `242c54f6` (raccCartes_canyon = 1, raccJumeau_canyon = 1). Les courses sont en train de se jouer.
+6 naissances (1 immigré, 5 mutations). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `242c54f6` (raccCartes_canyon = 1, raccJumeau_canyon = 1). 6 renvois : les notes F les plus basses. Le meneur est `ae465f0b` : palier 11,76, écart aux joueurs 1,17, note F 13,9, 132 courses. 360 courses jouées en 1 h 09. Validation : le meneur `ae465f0b` rejoue contre le champion `a87c5c96` sur des courses neuves, 24 d'abord, puis 12 de plus tant qu'il semble devant, jusqu'à 96. Son avance de note est de −1,53 ± 1,30 ; elle était de +2,06 à l'entraînement. Il n'est pas sacré : arrêté au 1er regard, sur 24 graines (z -1,17 sous 0,50).
+
+- Greffe : `242c54f6` est né du champion `a87c5c96`, copié tel quel, avec raccCartes_canyon = 1, raccJumeau_canyon = 1 (le champion les portait déjà, ou cette copie existait déjà : une petite mutation ordinaire en plus).
+
+### Génération 270 — en cours
+
+6 naissances (1 immigré, 3 croisements, 2 mutations). Les courses sont en train de se jouer.
 
