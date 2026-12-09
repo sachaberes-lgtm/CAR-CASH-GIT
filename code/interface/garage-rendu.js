@@ -5,7 +5,10 @@
 function bqScene(t){if(t===renderer.domElement)return true;if(!t||!t.closest||!t.closest('#gBq'))return false;
   return !t.closest('#gBqPan,button,a,input,select,textarea,[role=button],[role=tab],.bqU,.bqK');}
 (function(){
-  addEventListener('pointerdown',function(e){if(!GBQ.on||!garageOn||GAR.go||!bqScene(e.target))return;if(GBQ.drag)return;
+  /* (2026-12-09, passe debug Vercel) LE DOIGT PERDU EN ARRIÈRE-PLAN (règle JC-07, comme le garage dans missions/atelier.js) : sans pointercancel au départ de l'appli, GBQ.drag gardait un doigt mort — la caisse de la boutique ne se touchait plus et la colonne restait comprimée (bqaFocus). On le lâche au départ en arrière-plan, et au premier doigt « primaire » (aucun autre doigt sur le verre). */
+  function bqDoigtPerdu(){const d=GBQ.drag;if(!d)return;GBQ.drag=null;clearTimeout(d.ft);try{bqaFocus(false);}catch(er){}try{bqLance(0);}catch(er){}}
+  document.addEventListener('visibilitychange',function(){if(document.hidden)bqDoigtPerdu();});document.addEventListener('pause',bqDoigtPerdu);
+  addEventListener('pointerdown',function(e){if(!GBQ.on||!garageOn||GAR.go||!bqScene(e.target))return;if(GBQ.drag){if(!(e.isPrimary&&e.pointerType==='touch'))return;bqDoigtPerdu();}
     const t0=performance.now();GBQ.drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:t0,k:bqPrise(e),x0:e.clientX,y0:e.clientY,t0:t0,loin:false,attrape:!!GBQ.lan||Math.abs(GBQ.yawV)>.3};GBQ.lan=null;GBQ.yawV=0;GBQ.pitV=0;GBQ.rolV=0;{const id9=e.pointerId,dr9=GBQ.drag;dr9.ft=setTimeout(function(){if(GBQ.drag===dr9)try{bqaFocus(true);}catch(er){}},110);} /* (2026-11-12) la colonne de droite se comprime tant que le doigt TIENT la caisse : un toucher bref (tape) ne la fait pas bouger, elle attend 110 ms (130 avant le 2026-11-13 : « le menu doit partir vite ») ou un glissé */e.stopPropagation();},true);
   addEventListener('pointermove',function(e){const d=GBQ.drag;if(!d||d.id!==e.pointerId)return;e.stopPropagation();
     if(!d.loin&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>8){d.loin=true;bqPoseTient();try{bqaFocus(true);}catch(er){}} // (2026-10-15) LA POSE TENUE : elle a glissé → posée à la main

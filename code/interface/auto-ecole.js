@@ -394,6 +394,7 @@ function tutoTick(dt){
     case 5: if(tutoPayees()>(TUTO.p0|0)){EC.rel=0;tutoBravo();}
             else if(TUTO.sauts>=3&&mode==='drive')tutoBravo();
             else if(mode==='fall'&&TUTO.t>12){sandRevive();TUTO.t=0;tutoAffiche(figGlisseOn()?'GLISSE DEPUIS NITRO, LACHE':'TAPE 2 FOIS VITE SUR NITRO');}
+            else if(mode!=='fall')TUTO.t=0; /* (2026-12-09, passe debug Vercel) les 12 s sont un temps de VOL : au sol le compteur repart de zéro (avant, 12 s passées sur la route à chercher le double-tap faisaient replacer la caisse dès qu'elle décollait, la figure en cours comprise) */
             break;
   }
 }

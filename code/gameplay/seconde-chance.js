@@ -54,6 +54,7 @@ const ENTRE={n:0,tous:3,tLong:120,apresR:45,on:false,vu:0};
 function pubEntre(go){
   if(ENTRE.on)return;
   if(!PUBR.app||PUBR.on||typeof window.CC_PUB_ENTRE!=='function'){go();return;}
+  if(TUTO.quitte){go();return;} /* (2026-12-09, passe debug Vercel) une auto-école QUITTÉE n'est pas une partie (comme la seconde chance et le ×2) : REPRENDRE relance la leçon sans pub plein écran et sans compter dans le « 1 sur 3 » */
   ENTRE.n++;
   const long=(RUNX.t||0)>ENTRE.tLong,recente=PUBR.finR>0&&performance.now()-PUBR.finR<ENTRE.apresR*1000;
   if(recente||!(long||ENTRE.n>=ENTRE.tous)){go();return;}

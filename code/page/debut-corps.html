@@ -59,7 +59,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
 (function(){
   var vu=false;
   function esc(t){return String(t).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
-  function ccEn(){var lg9='';try{lg9=localStorage.ccLang||'';}catch(e){}return lg9?lg9!=='fr':!/^fr/i.test((navigator.language||'fr'));} // (passe qualité) la langue CHOISIE d'abord
+  function ccEn(){/* (2026-12-09, passe debug Vercel) la langue comme langAuto du jeu : ccLang seulement s'il vaut fr ou en (un ancien 'zh' n'y compte plus), sinon la 1re langue de l'appareil que le jeu parle, l'anglais à défaut (un appareil allemand puis français jouait en français avec ce texte en anglais) */var lg9='';try{lg9=localStorage.ccLang||'';}catch(e){}if(lg9==='fr'||lg9==='en')return lg9==='en';try{var L=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];for(var i=0;i<L.length;i++){var k=String(L[i]).toLowerCase().slice(0,2);if(k==='fr')return false;if(k==='en')return true;}}catch(e){}return true;} // (passe qualité) la langue CHOISIE d'abord
   function diag(){ // ce qu'on veut savoir AVANT de poser la moindre question au joueur — (2026-10-14, textes) dans sa langue
     var d=[],en=ccEn(),O=en?'yes':'oui',N=en?'no':'non',R=en?'BLOCKED':'REFUSÉE';
     d.push((en?'opened from: ':'ouverture : ')+location.protocol+(location.protocol==='file:'?(en?' (double-click)':' (double-clic)'):(en?' (server)':' (serveur)')));
