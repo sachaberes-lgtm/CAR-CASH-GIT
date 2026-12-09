@@ -275,16 +275,19 @@
       // Langue déjà choisie ? (stockage purement local, sans aucune donnée personnelle)
       var saved='';
       try{ saved=localStorage.getItem('ccLang'); }catch(e){}
-      function apply(lang){
+      /* (2026-12-09, passe debug Vercel) la langue de l'appareil quand rien n'est choisi (comme langAuto du jeu), et ccLang écrit seulement sur un clic : la page imposait le français à tout le monde et l'écrivait, le jeu web passait ensuite en français */
+      var auto='en';try{var L=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];for(var i=0;i<L.length;i++){var c=String(L[i]).toLowerCase().slice(0,2);if(c==='fr'||c==='en'){auto=c;break;}}}catch(e){}
+      function apply(lang,choisi){
         body.classList.remove('lang-fr','lang-en');
         body.classList.add('lang-'+lang);
         fr.classList.toggle('active', lang==='fr');
         en.classList.toggle('active', lang==='en');
-        try{ localStorage.setItem('ccLang',lang); }catch(e){}
+        document.documentElement.lang=lang;
+        if(choisi)try{ localStorage.setItem('ccLang',lang); }catch(e){}
       }
-      apply((saved==='en')?'en':'fr');
-      fr.addEventListener('click',function(){apply('fr');});
-      en.addEventListener('click',function(){apply('en');});
+      apply((saved==='en'||saved==='fr')?saved:auto,false);
+      fr.addEventListener('click',function(){apply('fr',true);});
+      en.addEventListener('click',function(){apply('en',true);});
     })();
   </script>
 </body>
