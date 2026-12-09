@@ -1169,6 +1169,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
     if(pan&&pan.classList.contains('open')&&!pan.classList.contains('sortant')){panOpen(false,true);uiClic('retour');return;}
     if(PROF[mCur]&&surAccueilCiel()){mTap('back',null);return;} // (2026-10-17) une page posée sur l'accueil-atelier : Échap = son RETOUR
     if(garageOn||(typeof stallOn!=='undefined'&&stallOn))return; // l'atelier et l'étal ont déjà leur Échap
+    if(started&&!gameOver&&mode==='boom'){boomSkip();return;} /* (2026-12-09, passe debug Vercel) Échap pendant l'explosion : comme P et le ⏸ (voir __panBascule, gearOpenHandler), il avance à l'écran de fin au lieu d'ouvrir une feuille PAUSE qui ne fige rien (togglePause la refuse) et restait par-dessus l'écran de mort et la seconde chance */
     if(started&&!gameOver){panOpen(true);hap(10);return;}
     if(overlay.style.display!=='none'&&PROF[mCur])mTap('back',null);
   });

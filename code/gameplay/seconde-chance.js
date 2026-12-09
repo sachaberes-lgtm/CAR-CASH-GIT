@@ -145,7 +145,7 @@ function chanceOuvre(boom,sc,q){ // fin de endGame : la partie est versée, l'é
    Valable pour TOUTE mort (explosion, chute dans le vide, mer), pas de durée minimale ni de « une seule fois par partie » : seuls les modes sans
    enjeu (tuto, parc, survie, balade, atelier) l'excluent. `chanceCoeur()` sert le bon `chanceG` que la machine vient de verser, par le chemin
    de la plaque (chancePrend). */
-function chanceCoeurOk(){return !!(CHANCE.on&&!SANDBOX&&!TUTO.on&&!TUTO.quitte&&!PARK.on&&!SURV.on&&!BALADE&&started&&gameOver&&!garageOn&&!CHANCE.auto);}
+function chanceCoeurOk(){return !!(CHANCE.on&&!SANDBOX&&!TUTO.on&&!TUTO.quitte&&!PARK.on&&!SURV.on&&!BALADE&&started&&gameOver&&mode==='boom'&&!garageOn&&!CHANCE.auto);} /* (2026-12-09, passe debug Vercel) QUITTER n'est pas une mort (endGame, chanceOuvre) : la partie quittée ne repart pas, le cœur gagné reste en bon pour la prochaine chute */
 function chanceCoeur(){
   if(!chanceCoeurOk()||(SAVE.d.chanceG|0)<=0)return false;
   clearTimeout(CHANCE.tm);CHANCE.offre=false;CHANCE.gratuit=true;chanceSignal();
@@ -607,12 +607,12 @@ function enCoursPose(){
     const rs9=(CHANCE.used&&CHANCE.rs)||{tr:0,ga:0,bu:0,sv:0}; // (2026-10-14) SECONDE CHANCE : la 1re fin a déjà versé sa part
     SAVE.d.enCours={v:Math.max(0,money-chanceBase()),a:Math.max(0,Math.round(auraRun)-(CHANCE.used?CHANCE.a0:0))+Math.max(0,g),e:engTier|0,
       tr:Math.max(0,(runStats.tricks|0)-rs9.tr),ga:Math.max(0,(runStats.gaps|0)-rs9.ga),bu:Math.max(0,(runStats.bumps|0)-rs9.bu),sv:Math.max(0,(runStats.surv|0)-rs9.sv),zo:runStats.zones|0,ch:runStats.chainMax|0,
-      km:Math.round(runStats.vmax)||0,s:Math.round(money),f:(FLOW.lv===4&&FREN.t>0)?Math.floor(FREN.t*10)/10:0};
+      km:Math.round(runStats.vmax)||0,s:Math.round(money),f:(FLOW.lv===4&&FREN.t>0)?Math.floor(FREN.t*10)/10:0,rprs:CHANCE.used?1:0,aTot:Math.max(0,Math.round(auraRun))+Math.max(0,g)}; /* (2026-12-09, passe debug Vercel) `rprs` : la partie est une REPRISE (seconde chance), déjà comptée à sa 1re fin (commitExploits : ex.runs et auraH.n) · `aTot` : l'aura de TOUTE la partie, pour le record (SAVE.load) */
     jourCommit(); /* (2026-10-14, GAMEPLAY — Sacha : « la 1re partie du JOUR ×2 ») une partie du jour tuée en arrière-plan marque le jour AUSSI : sinon on la tuait d'un balayage puis on rejouait un 2e ×2 le même jour (idempotent : jourCommit ne paie qu'une fois par partie) */
     return true;
   }catch(e){return false;}
 }
-function enCoursRetire(){try{if(SAVE.d&&SAVE.d.enCours){delete SAVE.d.enCours;SAVE.flush();}}catch(e){}} // l'appli est revenue : la partie continue, c'est elle qui versera
+function enCoursRetire(){try{if(SAVE.d&&SAVE.d.enCours){delete SAVE.d.enCours;if(!EN_APP&&SAVE._ecrit!=null){let dq9=null;try{dq9=localStorage.getItem(SAVE.K);}catch(e){}if(dq9!==SAVE._ecrit)return;}SAVE.flush();}}catch(e){}} /* (2026-12-09, passe debug Vercel) le disque n'est plus ce que CETTE page a écrit (un autre onglet a joué pendant qu'elle dormait dans le bfcache) : on n'écrit pas. Au bouton Retour, Chrome envoie `resume` et visibilitychange AVANT pageshow : en pleine course ce flush écrasait la sauvegarde de l'autre onglet et remettait SAVE._ecrit à jour, le contrôle de pageshow (garage-menu-inventaire) ne voyait plus rien ; il recharge maintenant */ // l'appli est revenue : la partie continue, c'est elle qui versera
 /* (2026-11-08, Sacha : « là il y a la musique alors que je suis mort ») L'ÉCRAN DE MORT EST MUET : la musique de la course s'éteint au crash (explode,
    tape-stop) et plus rien ne repart dessous — avant, 1,4 s après la mort, le lobby du menu y jouait le morceau de la PROCHAINE course. La musique
    revient avec REJOUER (sa course), CONTINUER (le même morceau) ou le retour au menu, au garage, aux missions (accueilRetour → musicMenu).
