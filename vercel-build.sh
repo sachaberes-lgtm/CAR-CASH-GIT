@@ -68,6 +68,8 @@ node outils/retraits-publies.cjs .vercel-static/jouer
 node outils/retire-foret.cjs .vercel-static/jouer || echo "⚠ retire-foret : échec, la banque part avec les sons de la forêt"
 node outils/scinde-banque.cjs .vercel-static/jouer || echo "⚠ scinde-banque : échec, la banque part entière"
 node outils/publie-audio.cjs .vercel-static/jouer || echo "⚠ publie-audio : échec, la copie part avec tous ses sons"
+# (2026-12-09, passe debug Vercel) la musique de course FIGÉE des morceaux du tirage, que le téléphone demande (outils/publie-musique-figee.cjs) : sans elle, 404 et le direct à ~190 oscillateurs
+node outils/publie-musique-figee.cjs "VERSION PRINCIPALE" .vercel-static/jouer || echo "⚠ publie-musique-figee : échec, le téléphone joue la musique en direct"
 # (2026-10-18, Sacha : « retirer les commentaires de la copie mise en ligne » + « les outils de test dbg… ») LA COPIE ALLÉGÉE : la copie
 # publiée perd ses commentaires (index.html 7,6 → 4,5 Mo, ≈ −1 Mo téléchargé par joueur) et les crochets window.dbgX que rien de publié
 # n'appelle ; le SOURCE garde tout. Chaque fichier n'est réécrit que si ses jetons restent identiques (voir outils/publie-allege.cjs) ;
