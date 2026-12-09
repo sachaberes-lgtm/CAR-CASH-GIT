@@ -67297,12 +67297,14 @@ function bat10(){
       else for(let k=0;k<n;k++){const o3=(c0+k)*3,o2=(c0+k)*2;V.set(pa.getX(k),pa.getY(k),pa.getZ(k)).applyMatrix4(M);ep[o3]=V.x;ep[o3+1]=V.y;ep[o3+2]=V.z;
         V.set(na.getX(k),na.getY(k),na.getZ(k)).applyMatrix3(N).normalize();en[o3]=V.x;en[o3+1]=V.y;en[o3+2]=V.z;
         if(ua){eu[o2]=ua.getX(k);eu[o2+1]=ua.getY(k);}else{eu[o2]=0;eu[o2+1]=0;}}
-      if(geo.index){const ix=geo.index.array;for(let k=0;k<ix.length;k++)e.i.push(ix[k]+c0);}
+      if(geo.index){e.ix9=1;const ix=geo.index.array;for(let k=0;k<ix.length;k++)e.i.push(ix[k]+c0);}
       else for(let k=0;k<n;k++)e.i.push(k+c0);
       e.c=c1;return o;},
     fin(g){L.forEach((e,mat)=>{const bg=new THREE.BufferGeometry();
       bg.setAttribute('position',new THREE.BufferAttribute(e.p.slice(0,e.c*3),3));bg.setAttribute('normal',new THREE.BufferAttribute(e.n.slice(0,e.c*3),3));
-      bg.setAttribute('uv',new THREE.BufferAttribute(e.u.slice(0,e.c*2),2));bg.setIndex(e.i);bg.computeBoundingSphere();bg.userData.fin9=1; /* (2026-11-13) une géométrie fusionnée PROPRE à cette pièce (voir engLeger) */
+      /* (2026-12-09, passe debug Vercel) les UV seulement si la matière lit une carte (ou un shader sur mesure), l'index seulement si une pièce en avait un : sans quoi il est l'identité et le dessin sans index donne les mêmes triangles — ~9,6 Mo de moins sur les 30 moteurs gardés */
+      if(mat.map||mat.bumpMap||mat.specularMap||mat.emissiveMap||mat.alphaMap||mat.normalMap||mat.aoMap||mat.lightMap||mat.roughnessMap||mat.metalnessMap||mat.displacementMap||mat.isShaderMaterial||mat.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile)bg.setAttribute('uv',new THREE.BufferAttribute(e.u.slice(0,e.c*2),2));
+      if(e.ix9)bg.setIndex(e.i);bg.computeBoundingSphere();bg.userData.fin9=1; /* (2026-11-13) une géométrie fusionnée PROPRE à cette pièce (voir engLeger) */
       g.add(new THREE.Mesh(bg,mat));});L.clear();return o;}
   };
   return o;
