@@ -21,10 +21,11 @@ function traduisGroupe(spec,corps,tout){   // corps : le groupe dont les enfants
   let Tc=0;tout.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position&&!o.userData.sol&&!o.userData.noShadow&&o.material&&!Array.isArray(o.material)&&!o.material.transparent){const g=o.geometry;Tc+=g.index?g.index.count/3:g.attributes.position.count/3;}});
   if(Tc<=12000)return;
   const inv=new THREE.Matrix4().copy(corps.matrixWorld).invert(),M=new THREE.Matrix4(),P=new THREE.Vector3(),pein=[];
+  let gPeint='p';try{const d9=cosmSur('peinture');if(d9&&d9.id!=='usine')gPeint=d9.mot?'pm:'+d9.mot:(d9.g||'p');}catch(e){} /* (2026-12-09, passe debug Vercel) la famille que peintPal a donnée à la tôle (NOIR MAT, BRAISE, LAGON, ÉCLAIR, les motifs) : sans elle, la caisse changeait de carrosserie selon la peinture achetée */
   for(const o of corps.children){
     if(!o.isMesh||!o.geometry||!o.geometry.attributes.position||o.userData.sol||o.userData.noShadow||!o.material||Array.isArray(o.material))continue;
     {const tg=o.material.userData&&o.material.userData.g;   // matière TAGUÉE (la liste des voitures) : peinture 'p', métallisé 'k', nacre 'n'
-      if(tg!==undefined&&tg!==null){if(!(tg==='p'||tg==='k'||tg==='n'))continue;}
+      if(tg!==undefined&&tg!==null){if(!(tg==='p'||tg==='k'||tg==='n'||tg===gPeint))continue;}
       else{if(o.material.isMeshBasicMaterial)continue;   // les FEUX (matière émissive) : on n'y touche pas
         const sh=o.material.shininess;if(!(sh===44||sh===70||sh===90))continue;}}   // SEULE la peinture (laque 44, nacre 70, métallisé 90)
     const g=o.geometry;g.computeBoundingBox();const bb=g.boundingBox;if(bb.min.distanceTo(bb.max)*Math.max(o.scale.x,o.scale.y,o.scale.z)<.25)continue;   // les petites pièces restent
@@ -39,7 +40,7 @@ function traduisGroupe(spec,corps,tout){   // corps : le groupe dont les enfants
   const apres=cell=>{let t=0;for(const m of pein){const {id}=cluster(m,cell);for(let q=0;q<m.nT;q++){const a=id[m.ix?m.ix.getX(q*3):q*3],b=id[m.ix?m.ix.getX(q*3+1):q*3+1],c=id[m.ix?m.ix.getX(q*3+2):q*3+2];if(a!==b&&b!==c&&a!==c)t++;}}return t;};
   let cell=LANG_CACHE.get(spec.name);
   if(!cell){let Tp=0;for(const m of pein)Tp+=m.nT;const cible=Tc/2-(Tc-Tp);   // les triangles de peinture qu'il faut garder pour que TOUTE la caisse tombe à la moitié
-    let lo=.05,hi=.45;if(cible<=0){cell=hi;}else{for(let i=0;i<8;i++){const mid=(lo+hi)/2;if(apres(mid)>cible)lo=mid;else hi=mid;}cell=hi;}
+    let lo=.05,hi=.45;const but=cible>0?cible:Tp/2; /* (2026-12-09, passe debug Vercel) la moitié de la caisse hors d'atteinte (la peinture pèse moins que le reste, LA FÉLINE) : on divise la peinture par deux, plus par trente-cinq (case maximale) */for(let i=0;i<8;i++){const mid=(lo+hi)/2;if(apres(mid)>but)lo=mid;else hi=mid;}cell=hi;
     LANG_CACHE.set(spec.name,cell);}
   for(const m of pein){
     const o=m.o,cl=cluster(m,cell),id=cl.id,X=new Float32Array(cl.k*4),C=new Float32Array(cl.k*3);
