@@ -618,7 +618,7 @@
   const LIT_ID=(function(){const m=/[?&]lit=(nuages|altitude|apesanteur|p1)\b/.exec(location.search);return m?m[1]:'nuages';})(),LIT_URL=LITS[LIT_ID][0],LIT_DEMI=LITS[LIT_ID][1];
   let LIT=null,litEnCours=false;
   function chargeLit(){
-    if(LIT||litEnCours||SANS_SON)return;litEnCours=true;
+    if(LIT||litEnCours||SANS_SON||!SND.sfx||!(VOL.sfx>0))return;litEnCours=true; /* (2026-12-09, passe debug Vercel) son coupé (même test que son()) : la nappe n'est ni téléchargée ni décodée, et le film ne l'attend plus */
     try{fetch(LIT_URL).then(function(r){return r.arrayBuffer();}).then(function(ab){
       const C=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,44100,44100);
       return new Promise(function(ok,ko){const pr=C.decodeAudioData(ab,ok,ko);if(pr&&pr.then)pr.then(ok,ko);});
@@ -836,6 +836,8 @@
     SNAP=null;SNAPPIX=null;GAMECV=null;ECL=null;ETC=null;PXC=null;LOGO=null;MESH=null;RAY=null;
     /* (2026-11-13, finition · mémoire) le film fini rend ses gros objets : la nappe décodée (~11 Mo), la réponse de la réverbération (irPret la refait si besoin) et la toile du film ; remesureRot n'était jamais retiré */
     LIT=null;IR48=null;try{cv.width=cv.height=0;}catch(e){}try{removeEventListener('resize',remesureRot);}catch(e){}
+    /* (2026-12-09, passe debug Vercel) les données des labels aussi : la boule et ses 660 vignettes (~8 Mo) restaient tenues par les écouteurs de la page (pointermove, resize) et window.__ccIntroAuto ; qui les lit les refait au besoin (ETS.x||(ETS.x=…)) */
+    for(const k in ETS)delete ETS[k];
   }
   function secours(){ /* l'intro a planté : le jeu s'ouvre sur-le-champ, quoi qu'il arrive (sans casse, sans fondu) */
     if(fini)return;

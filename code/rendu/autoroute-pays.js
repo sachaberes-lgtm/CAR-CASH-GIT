@@ -221,7 +221,7 @@ function arpRetire(P){ /* (banc) la route de la piste en cours s'en va : un pays
   const i=AR.plans.indexOf(P);if(i>=0)AR.plans.splice(i,1);
   if(!P.pays){for(const m of (P.mats||[]))m.visible=false;return;}
   for(const m of P.mats)MAT_SURSIS.add(m);matSursisN=3; /* ses matières : jetées comme celles d'une piste quittée */
-  const S=new Set(P.mailles);for(const m of P.mailles){scene.remove(m);if(m.geometry)m.geometry.dispose();}
+  const S=new Set(P.mailles);for(const m of P.mailles){scene.remove(m);if(m.geometry)m.geometry.dispose();if(m.isInstancedMesh)m.dispose(); /* (2026-12-09, passe debug Vercel) les poteaux : leurs tampons d'instances aussi */}
   for(let i=trackMeshes.length-1;i>=0;i--)if(S.has(trackMeshes[i]))trackMeshes.splice(i,1);
   for(let i=PISTE_LOD.length-1;i>=0;i--)if(S.has(PISTE_LOD[i].hi))PISTE_LOD.splice(i,1);
   P.mailles.length=0;P.potM.length=0;}

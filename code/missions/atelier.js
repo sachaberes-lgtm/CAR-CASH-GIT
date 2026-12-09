@@ -26,7 +26,8 @@ function gmHoloBuild(g){ // les hologrammes 3D des ancres : un faisceau (sprite)
     GMIS.holo.push({beam:beam,ring:ring,a:a});}
   if(PASS_ON)try{pvSolBuild(g);}catch(e){console.warn('pass sol',e);} /* (2026-11-07) ?pass=1 : l'anneau de sol du viseur, en vrai objet 3D */
 }
-function gmHoloTick(t9){const e=GMIS.e;for(let i=0;i<GMIS.holo.length;i++){const h=GMIS.holo[i],o=e*(.34+.12*Math.sin(t9*2.7+i*1.3));
+function gmHoloTick(t9){const e=GMIS.e,holoVu=e>.003; /* (2026-12-09, passe debug Vercel) fondu à zéro (hors de l'écran MISSIONS) : faisceaux et anneaux CACHÉS ; three.js dessinait les 7 à opacité 0 à chaque image du garage et du menu */
+  for(let i=0;i<GMIS.holo.length;i++){const h=GMIS.holo[i];if(h.beam.visible!==holoVu){h.beam.visible=holoVu;if(h.ring)h.ring.visible=holoVu;}if(!holoVu)continue;const o=e*(.34+.12*Math.sin(t9*2.7+i*1.3));
   h.beam.material.opacity=o;if(h.ring){h.ring.material.opacity=e*.8;const k=1+.12*Math.sin(t9*3.1+i);h.ring.scale.set(k,k,k);}}}
 function gmRender(vu){if(!vu)try{m2Verifie(false);}catch(e){console.warn('missions',e);} /* (2026-12-09, passe debug Vercel) les missions sont jugées à l'arrivée sur l'écran : une COLLECTION remplie par un achat restait barre pleine, sans RÉCUPÈRE, jusqu'à la fin de la partie suivante */ // vu : l'écran est déjà là (un défi coché) — les cartes ne rejouent pas leur entrée
   if(PASS_ON)return pvRender(vu); /* (2026-11-07) ?pass=1 : LE VISEUR (missions/pass-viseur.js), la caméra reste sur la caisse */
@@ -79,7 +80,7 @@ function garAccueil(){ // appelé par le routeur à chaque arrivée sur 'home'
  clicM(document.querySelector('#gmBas .gmJouer'),function(e){garJouer();});                 // JOUER : la map des PLAY (voir « LE NIVEAU DES PLAY » ; la partie sans fin hors du hub), la mission suivie à l'écran
  {const nd=$('gmNoeuds');if(nd)nd.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go)return;
    m2Clic(e);}); /* (2026-10-16) LES MISSIONS v2 : suivre, récupérer, voir, TERMINÉES */
-   nd.addEventListener('keydown',function(e){if((e.code==='Enter'||e.code==='Space')&&e.target.closest&&e.target.closest('.m2L,.m2Fin')){e.preventDefault();e.stopPropagation();e.target.click();}});}
+   nd.addEventListener('keydown',function(e){if((e.code==='Enter'||e.code==='Space')&&e.target.closest&&e.target.closest('.m2L,.mcL,.mcV,.m2Fin')){e.preventDefault();e.stopPropagation();e.target.click();}});} /* (2026-12-09, passe debug Vercel) Entrée / Espace sur une ligne .mcL (refonte de l'écran) : la clé ne faisait plus rien */
 }
 
 function gSecoue(b){b.classList.remove('secoue');void b.offsetWidth;b.classList.add('secoue');hap([8,40,8]);} // le NON du garage : ça bouge, ça vibre, et un toast dit pourquoi

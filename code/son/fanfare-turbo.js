@@ -152,12 +152,12 @@ function driftChargeSnd(){
     // (2026-10-14, session SON) le bourdon suit la TONALITÉ comme `drift.charge` de la banque (SON_TON, de −2 à +5 demi-tons ; GLISSE de Jade +1) : avant, il restait sur si-mi fixes
     // et se frottait à la note de palier de la banque (jusqu'à 5 demi-tons d'écart). `_t` est null/undefined tant que la banque n'est pas branchée : alors ×1. (audit oreille-neuve n°3 §4)
     const f=base*Math.pow(2,(sonTonSuit._t||0)/12)*(1+.25*fr);
-    DRS.o1.frequency.setTargetAtTime(f,T,.03);DRS.o2.frequency.setTargetAtTime(f*1.5,T,.03);
-    DRS.lp.frequency.setTargetAtTime(600+lv*650+fr*300,T,.05);
-    DRS.lfo.frequency.setTargetAtTime(13+lv*4,T,.05);
-    DRS.g.gain.setTargetAtTime((lv?.010+lv*.006:.005)*(REG_ON?REG_NIV.charge:1),T,.04); /* (2026-11-11, LA RÉGIE) le bourdon de charge un cran plus présent : c'est lui qui dit « lâche » */ // (2026-10-14, session SON) −3 dB : à plein niveau le carré (−28 dBFS) écrasait le crissement qu'il accompagne (−35)
+    stt(DRS.o1.frequency,f,T,.03);stt(DRS.o2.frequency,f*1.5,T,.03); /* (2026-12-09, passe debug Vercel) par `stt` (console-son.js) : une consigne qui ne bouge pas n'est plus reposée à chaque image du drift (cinq automations brutes par image) */
+    stt(DRS.lp.frequency,600+lv*650+fr*300,T,.05);
+    stt(DRS.lfo.frequency,13+lv*4,T,.05);
+    stt(DRS.g.gain,(lv?.010+lv*.006:.005)*(REG_ON?REG_NIV.charge:1),T,.04); /* (2026-11-11, LA RÉGIE) le bourdon de charge un cran plus présent : c'est lui qui dit « lâche » */ // (2026-10-14, session SON) −3 dB : à plein niveau le carré (−28 dBFS) écrasait le crissement qu'il accompagne (−35)
     DRS._on=true;
-  }else if(DRS._on){DRS._on=false;DRS.g.gain.setTargetAtTime(0,T,.03);} /* (2026-11-10, passe optimisation) l'extinction est programmée UNE fois à la fin du drift (avant : une automation audio par image, pour toujours, dès le premier drift) */
+  }else if(DRS._on){DRS._on=false;DRS.g.gain.setTargetAtTime(0,T,.03);DRS.g.gain._s9=0;} /* (2026-12-09, passe debug Vercel) _s9 : la mémoire de stt, pour qu'un drift repris aussitôt rallume le bourdon */ /* (2026-11-10, passe optimisation) l'extinction est programmée UNE fois à la fin du drift (avant : une automation audio par image, pour toujours, dès le premier drift) */
 }
 /* LE RASE-BORD GRONDE (2026-09-25) : frôler le vide à pleine vitesse rechargeait le nitro en silence. Maintenant la
    caisse roule sur une BANDE RUGUEUSE — bruit grave haché par un carré (~30 Hz, plus vite avec la vitesse) — et le pouce

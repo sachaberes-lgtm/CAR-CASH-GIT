@@ -185,7 +185,7 @@ function cryptoPicto(x,k,cx,cy,s,col){x.save();x.translate(cx,cy);x.fillStyle=x.
   else if(k==='lune'){x.beginPath();x.arc(0,0,s*.5,0,6.283);x.fill();x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(-s*.15,-s*.1,s*.11,0,6.283);x.arc(s*.18,s*.16,s*.08,0,6.283);x.fill();}
   x.restore();}
 function cryptoPubAtlas(){
-  if(CRYPTO.mat.pubT)return CRYPTO.mat.pubT;
+  const langPub9=typeof LANG==='undefined'?'fr':LANG;if(CRYPTO.mat.pubT&&CRYPTO.mat.pubL===langPub9)return CRYPTO.mat.pubT; /* (2026-12-09, passe debug Vercel) LES RÉCLAMES SUIVENT LA LANGUE, comme celles de la ville (villePubAtlas, 24/10) : la langue changée, l'atlas est repeint à la ville suivante */
   const C=256,cv=document.createElement('canvas');cv.width=2048;cv.height=1024;const x=cv.getContext('2d'); // (2026-10-15) 8 × 4 écrans
   const PUB=[['BTC','#3dff9a','#03170c','+420 %','up'],['TO THE MOON','#ffd75e','#140c3a','NEXT STOP','fusee'],['HODL','#7df9ff','#2a0c4a','DIAMOND HANDS','diam'],['ATH','#3dff9a','#062014','ALL TIME HIGH','up'],
     ['BULL RUN','#ffd75e','#0b3a1c','GREEN ONLY','taureau'],['WAGMI','#ffffff','#0f7a3a','WE ALL MAKE IT','up'],['100X','#ffd75e','#3a1206','LEVIER MAX','up'],['ETH','#d8e2ff','#2b1d6e','+69 %','eth'],
@@ -205,11 +205,12 @@ function cryptoPubAtlas(){
     const fz=Math.min(40,Math.floor((C-44)/Math.max(3,p[0].length)));x.font=fz+'px "Press Start 2P",monospace';x.fillText(p[0],ox+C/2,oy+C*.62);
     x.font='12px "Press Start 2P",monospace';x.fillStyle='#ffffff';x.fillText(p[3],ox+C/2,oy+C*.8);
     if(p[4]==='up'||p[4]==='bougies'){x.fillStyle=p[1];x.globalAlpha=.6;for(let i=0;i<7;i++)x.fillRect(ox+30+i*28,oy+C-34-i*3,16,6+i*3);x.globalAlpha=1;}});
+  CRYPTO.mat.pubL=langPub9;if(CRYPTO.mat.pubT){CRYPTO.mat.pubT.image=cv;CRYPTO.mat.pubT.needsUpdate=true;return CRYPTO.mat.pubT;} /* (2026-12-09, passe debug Vercel) la même texture, sa toile remplacée : la matière des écrans ne bouge pas */
   const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;texLibere(t); // (2026-10-14, passe perf mobile) — (2026-10-15) 2048 × 1024 : 8 Mo, rendus après l'envoi
   CRYPTO.mat.pubT=t;return t;
 }
 function cryptoMatPub(){
-  if(CRYPTO.mat.pub)return CRYPTO.mat.pub;
+  if(CRYPTO.mat.pub){cryptoPubAtlas();return CRYPTO.mat.pub;} /* (2026-12-09, passe debug Vercel) l'atlas relit la langue (repeint seulement si elle a changé) */
   const m=new THREE.MeshBasicMaterial({map:cryptoPubAtlas(),side:THREE.DoubleSide});
   m.onBeforeCompile=function(sh){sh.uniforms.uT9=CITY.uT;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9;')

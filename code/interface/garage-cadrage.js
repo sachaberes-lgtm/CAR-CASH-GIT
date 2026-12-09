@@ -201,7 +201,7 @@ function garJouer(e){
   if(att9||bq9){try{gGarageReplie();}catch(x){}if(bq9)att9=650;garJouer._t=performance.now()+att9+200;uiGarde(att9+200);} /* (24/10, relecture VÉRIFS-A : « HOME touché pendant l'attente, la course partait quand même ») TOUS les touchers sont ignorés pendant le lâcher, pas seulement un second JOUER : HOME ou BOUTIQUE y créaient un état mêlé (accueil affiché, puis la course partait) */
   const part=function(){
     if(!garageOn||GAR.go)return;
-    if(SHOP.tab==='voiture'){if(!carUnlocked(garageI))garageShow(equippedCar());}
+    if(SHOP.tab==='voiture'){if(!carUnlocked(garCibleI())){if(GAR.sw&&!GAR.sw.fait)GAR.sw.to=equippedCar();else garageShow(equippedCar());}} /* (2026-12-09, passe debug Vercel) JOUER pendant une bascule : on juge la caisse que le plateau VA montrer (garCibleI) ; garageLaunch finit la bascule sur GAR.sw.to, une caisse fermée sortait par la porte */
     else if(SHOP.prev&&!shopOwned(SHOP.prev.cat,COSM[SHOP.prev.cat][SHOP.prev.i].id)){shopTab('voiture');garageShow(equippedCar());}
     goImmersive();
     if(jadePlayOk()){jadeJouer();return;} // (2026-10-12, Léo) le JOUER lance le SOLEIL DE JADE — depuis le 13/10 seulement avec ?play=jade

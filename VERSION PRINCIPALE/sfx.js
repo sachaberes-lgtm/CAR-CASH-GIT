@@ -120,7 +120,7 @@ function charge(){
      l'explosion…) : ils passent en tête de file AVANT leur premier play(), au lieu de partir « tardifs » (23 ms à 2,7 s mesurés à la sonde) ou de se taire.
      fixe : gardés comme `pre:1` (jamais évincés). Un id inconnu est ignoré. Rend le nombre de tampons mis en file. */
   S.chauffe=function(ids,fixe){let n9=0;try{for(const id of ids||[]){const f=B.m[id];if(!f)continue;const bases=f.bases&&f.bases.length?f.bases:[0],nv=Math.max(1,f.v|0);
-    for(let v=0;v<nv;v++)for(const b of bases){const cle=id+'#'+v+'#'+b;if(fixe)S.gardes[cle]=1;if(S.buf[cle]){S.use[cle]=performance.now();continue;}if(S.demande(cle))n9++;}}}catch(e){}return n9;}; /* déjà décodé : on le rajeunit (sinon l'éviction le reprenait 60 s après le décodage, avant la mort) */
+    for(let v=0;v<nv;v++)for(const b of bases){const cle=id+'#'+v+'#'+b;if(fixe)S.gardes[cle]=1;if(S.buf[cle]){S.use[cle]=performance.now();continue;}if(S.demande(cle))n9++;else if(!fixe&&DEMANDE&&B.d[cle]==null)(S.voulus||(S.voulus={}))[cle]=1;}}}catch(e){}return n9;}; /* (2026-12-09, passe debug Vercel) un son de la 2e moitié de la banque pas encore arrivée est noté (S.voulus) : S.ajoute le met en file à son arrivée, la chauffe n'est plus perdue */ /* déjà décodé : on le rajeunit (sinon l'éviction le reprenait 60 s après le décodage, avant la mort) */
   const evince=function(vie,seul){ // un son muet depuis `vie` ms, sans voix vivante, rend son tampon (son base64 est gardé : il se refera)
     const now=performance.now(),n=S.ac?S.ac.currentTime:0;
     for(const cle in S.buf){if(!B.d[cle]||garde(cle)||now-(S.use[cle]||0)<vie||(seul&&!seul[cle]))continue;
@@ -141,7 +141,7 @@ function charge(){
   S.relance=suivant;suivant();
   /* (2026-10-24, passe perf — « le 1er lancement ») LA 2e MOITIÉ DE LA BANQUE : la copie PUBLIÉE ne porte d'abord que les fiches `pre:1` (outils/scinde-banque.cjs) ; le reste
      (sons-banque-2.js, ~4,3 Mo transférés) arrive après l'événement load, et ses sons entrent dans la même file de décodage. Un son pas encore là : play() se tait. */
-  S.ajoute=function(d){for(const k in d){if(B.d[k]!=null||!d[k]||saute(k))continue;B.d[k]=d[k];cles.push(k);if(!DEMANDE||garde(k))fond.push(k);}S.nTot=cles.length;suivant();};
+  S.ajoute=function(d){for(const k in d){if(B.d[k]!=null||!d[k]||saute(k))continue;B.d[k]=d[k];cles.push(k);if(!DEMANDE||garde(k))fond.push(k);else if(S.voulus&&S.voulus[k]){delete S.voulus[k];S.demande(k);}}S.nTot=cles.length;suivant();};
   if(B.partiel)suite();
 }
 function suite(){

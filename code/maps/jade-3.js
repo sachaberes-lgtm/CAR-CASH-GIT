@@ -326,9 +326,8 @@ function* jadeChutePrep(PIL,jr,root){ // (LE PRÉ-BÂTI) un générateur : rende
     const dx=(q[0]-pts[bi].x)/(dH||1),dz=(q[1]-pts[bi].z)/(dH||1),dl9=jr()*350,g9=8+jr()*7,w9=.12+jr()*.25; /* (les trois tirages AVANT le test, dans l'ordre d'avant : le hasard ne bouge pas) */
     if(RT9){const t9=performance.now(),ok9=jadeChuteLibre(q,dx,dz,g9,w9,RT9);JCH.ms+=performance.now()-t9;if(performance.now()>JF.lim)yield;if(!ok9){JCH.refus++;continue;}} /* LES PICS NE TOMBENT JAMAIS SUR LA ROUTE : celle-ci reste debout (rendez-vous à l'échéance JF.lim : au passage elle est infinie) */
     JCH.L.push({pi:pi,q:q,sN:sN,dl:dl9,ax:new THREE.Vector3(dz,0,-dx),dx:dx,dz:dz,g:g9,w:w9,t0:0,fin:false,spl:false,orig:null});}
-  // L'ÉCUME EN CUBES : une réserve de 700 cubes blancs (une instance), lancés à l'impact
-  const g=new THREE.BoxGeometry(1,1,1),im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0xf4f8fa,emissive:0x2a3238}),700);im.count=0;im.frustumCulled=false;im.userData.jeter=true;
-  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(im);JCH.splash=im;}
+  /* (2026-12-09, passe debug Vercel) L'ÉCUME EN CUBES n'est plus bâtie : elle partait de la mer, retirée, et JCH.sp n'est plus jamais rempli (la réserve de 700 cubes et sa matière étaient refaites à chaque bâti, jamais montrées). jadeChuteTick et jadeChuteRaz lisent JCH.splash nul. */
+  JCH.splash=null;}
 /* ===== LES PICS NE TOMBENT JAMAIS SUR LA ROUTE (2026-11-13, Sacha, en jouant le Pic de Jade : « les pics de Jade ne devraient pas pouvoir tomber sur la route » ; reporté le 2026-11-24 du commit b205042b6, jamais livré) =====
    L'effondrement ne regardait que le point de route le plus proche EN PLAN (une montagne qui le surplombe ou le frôle reste debout) ; elle bascule « vers
    l'extérieur » de CE point, dérive de 0,3 m par mètre de chute et tombe de toute sa hauteur + 360 m. Sur la descente Alléluia la route repasse dessous (spirale,

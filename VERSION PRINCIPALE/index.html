@@ -2062,7 +2062,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
     var ecrit=function(){clearTimeout(attT);attente=0;attT=0;try{ /* (2026-11-07, OPTI ULTIME : « 30 Ko réécrits à chaque ligne = on fausse la mesure ») plafond de MAXO octets : les plus anciennes lignes `fluide`/`vivant` partent d'abord, puis les autres sondes ; jamais gel, contexte, memoire, banc */
       var s9=JSON.stringify(L),i9,k9;
       while(s9.length>MAXO&&L.length>1){i9=-1;for(k9=0;k9<L.length;k9++)if(L[k9].g==='fluide'||L[k9].g==='vivant'){i9=k9;break;}
-        if(i9<0)for(k9=0;k9<L.length;k9++)if(!/^(gel|contexte|memoire|banc)$/.test(L[k9].g)){i9=k9;break;}
+        if(i9<0)for(k9=0;k9<L.length;k9++)if(!VRAIS[L[k9].g]&&!/^(gel|contexte|memoire|banc)$/.test(L[k9].g)){i9=k9;break;} /* (2026-12-09, passe debug Vercel) les VRAIS (erreur, promesse, boucle, panne, son) ne partent plus pour la taille : les sondes d'abord */
         if(i9<0)break;L.splice(i9,1);s9=JSON.stringify(L);}
       localStorage.setItem(CLE,s9);}catch(_){}};
     window.__ccNote=function(genre,msg,ou){
@@ -2072,7 +2072,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
         lit();var e=null;for(var i=0;i<L.length;i++)if(L[i].k===cle){e=L[i];break;}
         var v=(typeof CC_VER==='string'?CC_VER:'?');
         if(e){e.n++;e.t=t;e.v=v;if(ou)e.o=String(ou).slice(0,160);}
-        else{L.push({k:cle,g:genre,m:msg,o:ou?String(ou).slice(0,160):'',n:1,t0:t,t:t,v:v,d:window.__gameReady?1:0});if(L.length>80)L.splice(0,L.length-80);
+        else{L.push({k:cle,g:genre,m:msg,o:ou?String(ou).slice(0,160):'',n:1,t0:t,t:t,v:v,d:window.__gameReady?1:0});while(L.length>80){i=0;while(i<L.length&&VRAIS[L[i].g])i++;L.splice(i<L.length?i:0,1);} /* (2026-12-09, passe debug Vercel) au-delà de 80 lignes, la plus ancienne ligne qui n'est pas une VRAIE panne part d'abord (avant : la plus ancienne tout court, souvent une vraie erreur chassée par les sondes) ; i, l'indice de la recherche plus haut, est resservi */
           var cp=CAPS[genre];if(cp){var k9=0,j9;for(j9=L.length-1;j9>=0;j9--)if(L[j9].g===genre&&++k9>cp)L.splice(j9,1);}} /* (2026-11-06) les sondes (« serpent », « fluide ») ne chassent pas les vraies erreurs : un plafond par genre */
         var lent=genre==='fluide'||genre==='vivant'; /* les lignes qui reviennent toutes les 4 s s'écrivent au plus toutes les 20 s ; une autre ligne ramène l'écriture à 0,4 s */
         if(!attente||(!lent&&attT&&attente===2)){clearTimeout(attT);attente=lent?2:1;attT=setTimeout(ecrit,lent?20000:400);}
@@ -2208,6 +2208,11 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
     try{var r9=e.reason;window.__ccNote('promesse',r9&&r9.message||r9,r9&&r9.stack&&String(r9.stack).split('\n')[1]);}catch(_){}
     if(window.__gameReady){try{console.warn('promesse rejetée',e.reason);e.preventDefault();}catch(_){}return;}
     window.__crash((ccEn()?'unhandled promise: ':'promesse rejetée : ')+(e.reason&&e.reason.message||e.reason));});
+  /* (2026-12-09, passe debug Vercel) UN FICHIER DE SCRIPT DU JEU QUI N'ARRIVE PAS (réseau coupé, cache incomplet) : l'« error » de la balise ne remonte pas
+     jusqu'à l'écouteur ci-dessus (et n'a pas de message) ; prise en capture, elle laisse une ligne « chargement » dans la boîte noire. Adresses relatives
+     seulement : un script tiers bloqué (la pub) ne note rien. */
+  addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT')return;var u=t.getAttribute('src')||'';if(!u||/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u))return;
+    try{window.__ccNote('chargement','fichier non reçu : '+u.split('?')[0]);}catch(_){}},true);
   // LE CHIEN DE GARDE : 8 s sans que la boucle ait tourné une seule fois = ce n'est plus un chargement long.
   // (2026-09-29, audit de sortie) une erreur ISOLÉE dans la boucle (rattrapée, la partie continue) posait l'écran plein — on vérifie qu'elle
   // REVIENT : la boucle la réécrit à chaque image quand elle plante vraiment ; une exception d'une seule image ne revient pas.
@@ -13231,7 +13236,7 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 <!-- (2026-09-28) LA CONSOLE DE SON : la banque de sons (générée par atelier-son/cuire.js) et son lecteur. `defer` : ils ne retardent
      pas le démarrage (on n'en a besoin qu'au premier geste) ; changer `?v=` à chaque nouvelle banque (le service worker garde l'ancienne sinon). -->
 <script defer src="sons-banque.js?v=42"></script>
-<script defer src="sfx.js?v=16"></script>
+<script defer src="sfx.js?v=17"></script>
 <script>
 (function(){
 'use strict';
@@ -13242,9 +13247,9 @@ if(window.CC_COLONNE)return; // (2026-09-28) sur l'ordi cette page n'est que le 
    DEV : les paramètres d'adresse qui donnent un avantage ou faussent la partie (?pub=0 ?chance=0 ?spin=0 ?cadeau=1 ?lecon=non ?eco=ancien,
    et ceux des autres zones : ?carte= ?niveau= ?simu=1) ne comptent que sur une copie LOCALE (localhost, 127.0.0.1, réseau privé, fichier)
    ou avec `?dev=…` dans l'adresse. Sur le site public et dans l'app, ils sont ignorés. `qDev(/re/)` = « ce paramètre ET le mode DEV ». */
-const EN_APP=!!window.Capacitor||/[?&]app=1\b/.test(location.search);
 const DEV=location.protocol==='file:'||/[?&]dev=/.test(location.search)||
   /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$|\.(local|localhost|test)$/.test(location.hostname);
+const EN_APP=!!window.Capacitor||(DEV&&/[?&]app=1\b/.test(location.search)); /* (2026-12-09, passe debug Vercel) ?app=1 en DEV seulement (DEV est donc posé avant) : sur le site public il coupait la pub et rendait la seconde chance gratuite, comme ?pub=0 ; les bancs tournent en local */
 function qDev(re){return DEV&&re.test(location.search);}
 if(EN_APP)try{document.documentElement.classList.add('ccApp');}catch(e){}
 /* ===== LA BARRE D'AIR TIME REVIENT SUR LE SITE (2026-11-24, Sacha : « remets la barre de air time sur le Vercel ») =====
@@ -16925,7 +16930,7 @@ function pcubeDest(){ if(!PCUBE.grp)return;
   let t=PCUBE.img[k];
   if(!t){t=PCUBE.img[k]=new THREE.Texture();t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;
     const im=new Image();im.onload=function(){const up=function(){t.image=im;t.needsUpdate=true;t.pret=true;try{renderer.initTexture(t);}catch(e){} /* (2026-11-01) montée au GPU à l'arrivée (16 ms ×4), pas dans l'image où le portail paraît */if(PCUBE.cle===k){PCUBE.mU.uTex.value=t;PCUBE.mU.uHas.value=1;}};if(PORTV_ON)pveApres(up);else up();}; /* (lot portv) arrivée pendant un passage : montée après lui, dans une image calme (pveApres) */
-    im.onerror=function(){t.rate=true;};im.src='assets/portail/'+k+'.webp';
+    im.onerror=function(){if(PCUBE.img[k]===t)delete PCUBE.img[k];}; /* (2026-12-09, passe debug Vercel) une carte ratée (réseau) ne reste plus en cache, vide pour toute la séance (t.rate n'était lu nulle part) : le prochain portail vers cette map la redemande ; la texture n'a jamais reçu d'image, rien à libérer */im.src='assets/portail/'+k+'.webp';
     const cles=Object.keys(PCUBE.img);if(cles.length>4){const v=cles[0];if(v!==k){try{PCUBE.img[v].dispose();}catch(e){}delete PCUBE.img[v];}}} // on n'en garde que quelques-unes
   if(t.pret){PCUBE.mU.uTex.value=t;PCUBE.mU.uHas.value=1;}}
 function pcubePose(F){ // le portail de la piste neuve : au bout de la route, centre à H m au-dessus du bitume, la fenêtre face à la caisse
@@ -17139,7 +17144,7 @@ function qlSonde(){ try{ const g9=renderer.getContext();
     const pas=function(){let av=false;try{av=g9.getQueryParameter(q,g9.QUERY_RESULT_AVAILABLE);}catch(e){}
       if(!av&&performance.now()-t1<1500){setTimeout(pas,8);return;} // le résultat arrive quelques images plus tard : on repasse, sans attendre
       let gpu=null;try{if(av&&!g9.getParameter(QLT.ext.GPU_DISJOINT_EXT))gpu=g9.getQueryParameter(q,g9.QUERY_RESULT)/1e6;g9.deleteQuery(q);}catch(e){}
-      S.pend--;if(gpu==null&&++QLT.rate>=5)QLT.ok=false; // une puce qui ne rend jamais son chrono : retour à l'ancienne sonde
+      S.pend--;if(gpu==null){if(++QLT.rate>=5)QLT.ok=false;}else QLT.rate=0; /* (2026-12-09, passe debug Vercel) cinq échecs D'AFFILÉE : une mesure rendue remet le compte à zéro (des ratés épars sur la session ramenaient pour de bon le readPixels bloquant sur l'ordinateur) */ // une puce qui ne rend jamais son chrono : retour à l'ancienne sonde
       if(S!==QLR.S)return;if(gpu!=null){QLR.sA.push(Math.min(120,cpu+gpu));(QLR.cg||(QLR.cg=[])).push([+cpu.toFixed(1),+gpu.toFixed(1)]);if(QLR.cg.length>10)QLR.cg.shift();}qlSondeFin();};
     setTimeout(pas,8);return;}
   if(qlChrono(g9))return; // chrono pas encore lancé (la sonde vient d'être armée en cours d'image) : il partira à l'image suivante
@@ -19510,8 +19515,9 @@ function nuEmbBati(){ // appelée à la fin de buildCoton (le niveau NUAGES, jam
   if(nm+ne>0){const m=new THREE.Mesh(mkg(PA,AA,DA),M.add);m.name='nuEmbLumiere';m.frustumCulled=false;m.renderOrder=3;m.matrixAutoUpdate=false;m.visible=NUEMB.vis;m.onBeforeRender=tick;COTON.root.add(m);NUEMB.A=m;}
   if(no>0){const m=new THREE.Mesh(mkg(PB,AB,DB),M.nrm);m.name='nuEmbOiseaux';m.frustumCulled=false;m.renderOrder=3;m.matrixAutoUpdate=false;m.visible=NUEMB.vis;m.onBeforeRender=tick;COTON.root.add(m);NUEMB.B=m;}
   const U=NUEMB.U;U.uC0.value.fromArray(A.c0);U.uC1.value.fromArray(A.c1);U.uC2.value.fromArray(A.c2);U.uC3.value.fromArray(A.c3);U.uCb.value.fromArray(A.cb);U.uG.value.fromArray(A.g);NUEMB.sig=mt;
-  if(!NUEMB.chaud&&typeof renderer!=='undefined'){NUEMB.chaud=true;try{const sc=new THREE.Scene(),a=NUEMB.A,b=NUEMB.B; // le programme se compile ICI, sous le voile du JOUER, pas à la 1re image en course
-    for(const m9 of [a,b])if(m9){sc.add(m9);}renderer.compile(sc,camera);for(const m9 of [a,b])if(m9){sc.remove(m9);COTON.root.add(m9);}}catch(e9){}}
+  if(!NUEMB.chaud&&typeof renderer!=='undefined'){NUEMB.chaud=true;const enfEmb9=scene.children;try{const a=NUEMB.A,b=NUEMB.B; // le programme se compile ICI, sous le voile du JOUER, pas à la 1re image en course
+    /* (2026-12-09, passe debug Vercel) SOUS LES LUMIÈRES DE LA SCÈNE (même recette que chauffeRendu(que)) : leur nombre est écrit dans le programme, la scène vide en compilait un que la course n'utilise jamais. Le temps du compile, la scène ne garde que ses lumières et ces deux maillages (qui restent dans COTON.root) */
+    scene.children=enfEmb9.filter(function(o){return o.isLight;});for(const m9 of [a,b])if(m9)scene.children.push(m9);renderer.compile(scene,camera);}catch(e9){}finally{scene.children=enfEmb9;}}
 }
 window.dbgEmbNuages=function(a,o){ /* (banc) sans argument : l'état · true/false : montrer / cacher · ('nu',{nuK,nuR,nuLav…}) : la matière des cumulus de l'ambiance courante, à chaud · ('u',{uG:[…],uC0:[…]…}) */
   if(a==='nu'){const n=BIO.name,B=BIOMES[n];if(B&&o){Object.assign(B,JSON.parse(JSON.stringify(o)));bioGo(n,.01);bioStep(1);}return B&&{bio:n,nuLav:B.nuLav,nuR:B.nuR,nuK:B.nuK};}
@@ -23742,7 +23748,7 @@ function arpRetire(P){ /* (banc) la route de la piste en cours s'en va : un pays
   const i=AR.plans.indexOf(P);if(i>=0)AR.plans.splice(i,1);
   if(!P.pays){for(const m of (P.mats||[]))m.visible=false;return;}
   for(const m of P.mats)MAT_SURSIS.add(m);matSursisN=3; /* ses matières : jetées comme celles d'une piste quittée */
-  const S=new Set(P.mailles);for(const m of P.mailles){scene.remove(m);if(m.geometry)m.geometry.dispose();}
+  const S=new Set(P.mailles);for(const m of P.mailles){scene.remove(m);if(m.geometry)m.geometry.dispose();if(m.isInstancedMesh)m.dispose(); /* (2026-12-09, passe debug Vercel) les poteaux : leurs tampons d'instances aussi */}
   for(let i=trackMeshes.length-1;i>=0;i--)if(S.has(trackMeshes[i]))trackMeshes.splice(i,1);
   for(let i=PISTE_LOD.length-1;i>=0;i--)if(S.has(PISTE_LOD[i].hi))PISTE_LOD.splice(i,1);
   P.mailles.length=0;P.potM.length=0;}
@@ -24792,7 +24798,7 @@ function* pisteDirecteG(seed){const W=pisteTravail(null);if(RV.on&&started&&!gam
 function pisteDirecte(seed){const W=pisteTravail(null),g=pisteRoute(seed,W);prebAvec(W,function(){while(!g.next().done);});return W;} // la route d'un trait (tout newTrack qui n'a rien de bâti d'avance)
 function pisteInstalle(W){ // la route bâtie (d'un trait ou d'avance) devient LA route : l'ancienne sort de la scène, la neuve y entre dans l'ordre où elle a été bâtie
   sceneRetire(trackMeshes); // (chasse aux gels) d'un seul passage (voir sceneRetire)
-  for(const m of trackMeshes){if(m.geometry){if(PVE.dedans)PVE.lib.push(m.geometry);else m.geometry.dispose();}if(m.material&&m.material.dispose)MAT_SURSIS.add(m.material);} // (perf) matières en sursis : voir MAT_SURSIS · (lot portv) au passage étalé, les géométries d'avant sont rendues APRÈS (pveLib)
+  for(const m of trackMeshes){if(m.geometry){if(PVE.dedans)PVE.lib.push(m.geometry);else m.geometry.dispose();}if(m.isInstancedMesh){if(PVE.dedans)PVE.lib.push(m);else m.dispose();} /* (2026-12-09, passe debug Vercel) une InstancedMesh rend aussi ses tampons d'instances (poteaux des autoroutes, piliers de la ville vitrée, néons) ; pveLib appelle dispose() comme pour une géométrie */if(m.material&&m.material.dispose)MAT_SURSIS.add(m.material);} // (perf) matières en sursis : voir MAT_SURSIS · (lot portv) au passage étalé, les géométries d'avant sont rendues APRÈS (pveLib)
   matSursisN=3;trackMeshes.length=0;
   prebEchange(W,false);
   for(let i=0;i<trackMeshes.length;i++)scene.add(trackMeshes[i]);
@@ -24831,7 +24837,7 @@ function* prebDecorG(W,nom,O,gen){ // UN DÉCOR d'avance : gen (son build, en g�
   /* (2026-11-13, la chasse aux millisecondes de l'ordi) `yield r.value` et non `yield` : le travailleur de la grotte cède 'attente' (grwCreuse, grwMailleDe) pour que la tranche rende la main
      tout de suite — le `yield` vide l'avalait, et prebTravaille relançait le générateur en boucle jusqu'au bout de sa tranche, à CHAQUE image de l'attente (MESURÉ sur l'ordi, nuages → grotte :
      ~65-75 ms par seconde d'attente active ; le téléphone aussi depuis le 08/11). */
-  for(;;){let r;try{r=it.next();}catch(e){W.decorErr=e;break;}if(r.done)break;yield r.value;} // une exception dans son build : elle est rendue au passage, au même endroit (prebDecor), comme si le build s'était fait là
+  try{for(;;){let r;try{r=it.next();}catch(e){W.decorErr=e;break;}if(r.done)break;yield r.value;}}finally{try{it.return();}catch(e){}} /* (2026-12-09, passe debug Vercel) pré-bâti annulé (prebAnnule : g.return()) : le build du décor est refermé aussi, ses finally tournent (le travailleur de la grotte arrêté, sa grille rendue) ; sans effet sur un build fini */ // une exception dans son build : elle est rendue au passage, au même endroit (prebDecor), comme si le build s'était fait là
   W.decorTM=trackMeshes.splice(nA);W.decor=nom;}
 function prebDecor(W,nom){ // (buildTrack) le décor bâti d'avance entre en scène là où son build l'aurait bâti
   if(!W||W.decor!==nom)return false;W.decor=null;
@@ -27475,6 +27481,7 @@ function cyMineMats(){if(CY_MINE.m)return CY_MINE.m;
   const f=new THREE.MeshBasicMaterial({color:0xffc04a,fog:false,side:THREE.DoubleSide});f.dispose=function(){};
   CY_MINE.m=m;CY_MINE.f=f;return m;}
 function cyMine(iv){const S=CY.S;if(!S)return null;const i0=Math.max(1,Math.round(iv[0]/S.ds)),i1=Math.min(S.n-2,Math.round(iv[1]/S.ds));if(i1-i0<8)return null;
+  if(CY.poseTard){CY.poseTard.push(function(){cyMine(iv);});return {i0:i0,i1:i1,L0:ROAD_HALF+CY_MINE.g};} /* (2026-12-09, passe debug Vercel) en course allégée, le maillage part dans les pièces étalées de cyMonuments ; les bornes de la collision (cyMineHeurt) sont rendues tout de suite, les mêmes */
   const M=CY_MINE,L0=ROAD_HALF+M.g,MH=M.MH,FL=-THICK-.6,rg=mulberry32((0x3157E^(CY.seed>>>0))>>>0) /* (2026-11-07) la graine de la piste, plus le numéro de construction */,P=[],C=[],I=[],FP=[],FI=[];
   const DM=CY.deco&&CY.deco.mine,cad=DM?DM.cad:M.cad,tq=DM?DM.tq:2; // (2026-10-20, LE DÉCOR TIRÉ) les cadres tous les 16 ou 24 m, une torche par cadre ou un sur deux, les filons, le bois
   const at=(i,l,h)=>[S.x[i]-S.tz[i]*l,S.y[i]+h,S.z[i]+S.tx[i]*l];
@@ -27631,14 +27638,19 @@ function cyRoute66(){
 function cyMonuments(seed){
   if(CY.grp){for(const o of CY.grp.children.slice()){CY.grp.remove(o);if(instSegJette(o))continue; /* (2026-11-10) un segment d'instances : son proxy et ses tampons d'instances (voir LES SEGMENTS SE LIBÈRENT) */if(o.geometry&&o.userData.jeter)o.geometry.dispose();if(o.isInstancedMesh)o.dispose(); /* (2026-11-10) ses tampons d'instances, comme cyLiberer */}}
   const M9=cyMonuMats();CY.grp.visible=true;
+  /* (2026-12-09, passe debug Vercel) LE TUBE ET LA MINE ÉTALÉS AUSSI : leurs maillages (le tube de la phrase du mur, ~45 ms sur ordinateur pour 1 500 m ; la mine) se bâtissaient
+     d'un bloc dans la pose, hors de l'étalement des monuments ci-dessous. Même règle que lui (en course, version allégée ; `?sans=cyetale` = d'un bloc) : leurs bornes et leur
+     COLLISION (CY.vouT, CY.mineT : analytiques) restent posées tout de suite, seul le maillage part en tête des pièces étalées (cyVoute, cyMine le déposent dans CY.poseTard). */
+  const etaleCy9=ALLEGE&&started&&running&&!gameOver&&!/[?&]sans=[^&]*cyetale/.test(location.search);CY.poseTard=etaleCy9?[]:null;
   try{cyCouloir();}catch(e){console.warn('canyon : couloir',e);} // les parois du COULOIR et la galerie du TUNNEL d'arrivée
+  const tardCy9=CY.poseTard||[];CY.poseTard=null;
   if(CY.arche){const m=new THREE.Mesh(cyArcheGeo(CY.arche),M9.a);m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);}
   const D9=CY.deco;
   /* (2026-11-12, ios-ultime : « optimise le canyon ») LES MONUMENTS ÉTALÉS — la pose du monde (cyMondePose) tombe AU PASSAGE du portail, d'un bloc : 55 à 102 ms sur ordinateur (dbgCanyon().ms.pose),
      plusieurs centaines sur un téléphone chaud = une image figée à l'entrée du canyon. Le couloir, le tunnel et l'arche (ce qu'on peut toucher) restent posés tout de suite ; les peupliers, les
      cheminées, la Route 66 et les éboulis (du décor) se posent UN PAR IMAGE sur les quatre suivantes — seulement en course et en version allégée ; hors course (départ sous le voile, banc) tout
      est posé d'un coup comme avant. `?sans=cyetale` = d'un bloc. */
-  const E9=[function(){
+  const E9=tardCy9.concat([function(){
   {const S=CY.S,N9=Math.round(PAL.b('cyArbres',700)*(D9?D9.arbres.k:1)),rg=mulberry32((seed^0x7A33)>>>0),L9=[]; // (2026-10-20) × la ripisylve tirée
    if(S)for(let k=0;k<N9*6&&L9.length<N9;k++){const i=Math.floor(rg()*(S.n-1));if(S.zS[i]>.5)continue;if(CY_V3.on&&cyDansTube(i*S.ds))continue; /* (V3) aucun arbre autour d'un tunnel de phrase : le tube balaie ~67 m autour de la route quand elle roule — MESURÉ, graine 1 : un peuplier dans le tube, tête en bas */const sg=rg()<.5?-1:1,lat=S.wR[i]+3+rg()*26,tx=S.tx[i],tz=S.tz[i],of9=CY_V3.on&&S.of?S.of[i]:0,x=S.x[i]+tz*of9-tz*sg*lat,z=S.z[i]-tx*of9+tx*sg*lat,o9={};if(CY_V3.on&&Math.abs(of9-sg*lat)<ROAD_HALF+22)continue; /* (V3) l'arbre pousse au bord de l'eau, autour de l'AXE de la vallée (la corniche le décale de la route), jamais à moins de 22 m du bord : collés à la route, ils se lisaient comme des taches noires */
      const h=cyHauteur(x,z,o9);if(o9.eau||o9.rk>.3||h>S.F[i]+6||TUN2_ON&&i*S.ds>L-CY_TUN2.ev0-80)continue;const ht=(9+rg()*13)*(1+.4*rg());if(h+ht>S.y[i]-THICK-4)continue;if(!cyLibre(x,z,ht*.3,h+ht))continue; /* (2026-11-07) contre TOUTE la route (cyLibre) */L9.push([x,h-.5,z,ht,rg()*6.28]);}
@@ -27657,8 +27669,8 @@ function cyMonuments(seed){
   CY.rais=null; // (14/10 soir) les RAIS DE LUMIÈRE retirés : sur la paroi ils se lisaient comme des traînées de ciel étalé (verdict de Sacha)
   CY.decoN=null;if(D9){try{cyEboulis(D9,M9);}catch(e){console.warn('canyon : éboulis',e);}}
   CY_VAU.n=D9?D9.vautours:5; // (2026-10-20) 2 à 9 vautours (5 avant)
-  }],fin9=function(){CY.grp.updateMatrixWorld(true);CY.monu=!!(CY.arche||CY.chem.length||CY.r66m2&&CY.r66m2.length);};
-  if(ALLEGE&&started&&running&&!gameOver&&!/[?&]sans=[^&]*cyetale/.test(location.search)){const job9=CY.job;let k9=0;CY.r66=0;CY.r66m=null;CY.r66m2=[];fin9();(function pas9(){setTimeout(function(){if(CY.job!==job9||!CY.on||!(LVL.cur&&LVL.cur.piste==='canyon'))return;try{E9[k9]();}catch(e){console.warn('canyon : monuments étalés',e);}fin9();if(++k9<E9.length)pas9();},34);})();}
+  }]),fin9=function(){CY.grp.updateMatrixWorld(true);CY.monu=!!(CY.arche||CY.chem.length||CY.r66m||CY.r66m2&&CY.r66m2.length);}; /* (2026-12-09, passe debug Vercel) CY.r66m : la mesa de la station-service compte aussi (sans arche, cheminées ni motel, cyMonuHeurt n'était jamais lu) */
+  if(etaleCy9){const job9=CY.job;let k9=0;CY.r66=0;CY.r66m=null;CY.r66m2=[];fin9();(function pas9(){setTimeout(function(){if(CY.job!==job9||!CY.on||!(LVL.cur&&LVL.cur.piste==='canyon'))return;try{E9[k9]();}catch(e){console.warn('canyon : monuments étalés',e);}fin9();if(++k9<E9.length)pas9();},34);})();}
   else{for(const f9 of E9)f9();fin9();}
 }
 window.dbgCyMonuments=function(){if(!CY.on)return null;cyMonuments(CY.seed>>>0);return CY.grp.children.length;}; /* (banc) repose les monuments : en course allégée, par tranches */
@@ -28086,7 +28098,8 @@ function cyVouteV3(iv){
    toutes entre 0 et 1 (le tube V3 : 0,06-0,98 mesuré) ; sinon en flottants comme avant. ~400 Ko de moins par tube, ce qui paie l'attribut aIn. */
 function cyVouCoul(C){for(let i=0;i<C.length;i++)if(!(C[i]>=0&&C[i]<=1))return new THREE.Float32BufferAttribute(C,3);const u=new Uint16Array(C.length);for(let i=0;i<C.length;i++)u[i]=Math.round(C[i]*65535);return new THREE.BufferAttribute(u,3,true);}
 function cyVoute(iv){
-  if(CY_V3.on)return cyVouteV3(iv);
+  if(CY_V3.on){if(CY.poseTard&&iv[1]-iv[0]>60&&CY.grp){const vouTard9={s0:iv[0],s1:iv[1],tri:0};CY.poseTard.push(function(){const vouFait9=cyVouteV3(iv);if(vouFait9)vouTard9.tri=vouFait9.tri;});return vouTard9;} /* (2026-12-09, passe debug Vercel) en course allégée, le maillage du tube part dans les pièces étalées de cyMonuments (une par image) ; ses bornes (la collision, cyVouteHeurt) sont rendues tout de suite */
+    return cyVouteV3(iv);}
   const V=CY_VOU,len=iv[1]-iv[0];if(!(len>60)||!CY.grp)return null;
   const F9={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},step=Math.max(10,len/200),n=Math.ceil(len/step),R=V.R,P=[],C=[],I=[];
   const hsh=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);};
@@ -33276,7 +33289,8 @@ function* buildGrotteG(seed){ // ses rendez-vous (JF.lim) ne rendent la main qu'
      pas fini quand vient le JOUER (ou le portail) est fini par prebTravaille(Infinity) : `direct`, lu au début du générateur, valait faux, et
      TOUTE la grotte restante se maillait dans la même image (MESURÉ en ligne, trace Chrome : 220 ms de grtTroncon/grtMailleNets au JOUER, sur
      l'ordi). Comme un bâti direct : les 1 100 premiers mètres tout de suite, le reste par les tranches de grotteTick (grtTranches). */
-  while(GROTTE.fi<ord.length){const c=ord[GROTTE.fi];if((direct||jfDirect())&&R.S[Math.min(R.n-1,V.chS[c])]>1100)break;yield* grtTronconG(c);GROTTE.fi++;if(performance.now()>JF.lim)yield;}
+  let mailleFinie9=false;try{while(GROTTE.fi<ord.length){const c=ord[GROTTE.fi];if((direct||jfDirect())&&R.S[Math.min(R.n-1,V.chS[c])]>1100)break;yield* grtTronconG(c);GROTTE.fi++;if(performance.now()>JF.lim)yield;}mailleFinie9=true;}
+  finally{if(!mailleFinie9)grwFin();} /* (2026-12-09, passe debug Vercel) pré-bâti annulé (ou une erreur) pendant les tronçons : la copie de la grille chez le travailleur des mailles est rendue tout de suite, plus à la grotte suivante */
   GROTTE.pret=GROTTE.fi>=ord.length;tm.mailles=Math.round(performance.now()-t9);
   GROTTE.ms=Math.round(performance.now()-t0);
   grotteMeteo(GROTTE.met,started?bioPortDur():.01);
@@ -34461,7 +34475,7 @@ function cryptoPicto(x,k,cx,cy,s,col){x.save();x.translate(cx,cy);x.fillStyle=x.
   else if(k==='lune'){x.beginPath();x.arc(0,0,s*.5,0,6.283);x.fill();x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.arc(-s*.15,-s*.1,s*.11,0,6.283);x.arc(s*.18,s*.16,s*.08,0,6.283);x.fill();}
   x.restore();}
 function cryptoPubAtlas(){
-  if(CRYPTO.mat.pubT)return CRYPTO.mat.pubT;
+  const langPub9=typeof LANG==='undefined'?'fr':LANG;if(CRYPTO.mat.pubT&&CRYPTO.mat.pubL===langPub9)return CRYPTO.mat.pubT; /* (2026-12-09, passe debug Vercel) LES RÉCLAMES SUIVENT LA LANGUE, comme celles de la ville (villePubAtlas, 24/10) : la langue changée, l'atlas est repeint à la ville suivante */
   const C=256,cv=document.createElement('canvas');cv.width=2048;cv.height=1024;const x=cv.getContext('2d'); // (2026-10-15) 8 × 4 écrans
   const PUB=[['BTC','#3dff9a','#03170c','+420 %','up'],['TO THE MOON','#ffd75e','#140c3a','NEXT STOP','fusee'],['HODL','#7df9ff','#2a0c4a','DIAMOND HANDS','diam'],['ATH','#3dff9a','#062014','ALL TIME HIGH','up'],
     ['BULL RUN','#ffd75e','#0b3a1c','GREEN ONLY','taureau'],['WAGMI','#ffffff','#0f7a3a','WE ALL MAKE IT','up'],['100X','#ffd75e','#3a1206','LEVIER MAX','up'],['ETH','#d8e2ff','#2b1d6e','+69 %','eth'],
@@ -34481,11 +34495,12 @@ function cryptoPubAtlas(){
     const fz=Math.min(40,Math.floor((C-44)/Math.max(3,p[0].length)));x.font=fz+'px "Press Start 2P",monospace';x.fillText(p[0],ox+C/2,oy+C*.62);
     x.font='12px "Press Start 2P",monospace';x.fillStyle='#ffffff';x.fillText(p[3],ox+C/2,oy+C*.8);
     if(p[4]==='up'||p[4]==='bougies'){x.fillStyle=p[1];x.globalAlpha=.6;for(let i=0;i<7;i++)x.fillRect(ox+30+i*28,oy+C-34-i*3,16,6+i*3);x.globalAlpha=1;}});
+  CRYPTO.mat.pubL=langPub9;if(CRYPTO.mat.pubT){CRYPTO.mat.pubT.image=cv;CRYPTO.mat.pubT.needsUpdate=true;return CRYPTO.mat.pubT;} /* (2026-12-09, passe debug Vercel) la même texture, sa toile remplacée : la matière des écrans ne bouge pas */
   const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;texLibere(t); // (2026-10-14, passe perf mobile) — (2026-10-15) 2048 × 1024 : 8 Mo, rendus après l'envoi
   CRYPTO.mat.pubT=t;return t;
 }
 function cryptoMatPub(){
-  if(CRYPTO.mat.pub)return CRYPTO.mat.pub;
+  if(CRYPTO.mat.pub){cryptoPubAtlas();return CRYPTO.mat.pub;} /* (2026-12-09, passe debug Vercel) l'atlas relit la langue (repeint seulement si elle a changé) */
   const m=new THREE.MeshBasicMaterial({map:cryptoPubAtlas(),side:THREE.DoubleSide});
   m.onBeforeCompile=function(sh){sh.uniforms.uT9=CITY.uT;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT9;varying float vS9;')
@@ -34892,6 +34907,7 @@ function villeVerreTick(dt){
     K.x+=(J.k[0]-K.x)*k;K.y+=(J.k[1]-K.y)*k;K.z+=(J.k[2]-K.z)*k;VV.uClL.value.set(J.l[0],J.l[1],J.l[2]);VV.uClA.value.set(J.a[0],J.a[1],J.a[2]);
     VV.uNuit.value+=(J.n-VV.uNuit.value)*Math.min(1,k*4);VV.uSunK.value+=(J.s-VV.uSunK.value)*Math.min(1,k*4);
     VIT.uSun.value.copy(SUN_DIR);VIT.uSunC.value.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(Math.min(1.6,sun.intensity)); /* l'éclat du soleil, de sa couleur (la ville vitrée les posait ; elle n'est plus jouée) */
+    {const sClS9=VIT.uSun.value,hClS9=Math.hypot(sClS9.x,sClS9.z)||1;VIT.uClS.value.set(sClS9.x/hClS9*.012,sClS9.z/hClS9*.012);} /* (2026-12-09, passe debug Vercel) le côté au soleil des nuages renvoyés (vitreTick le posait, même formule) : sans lui, c2 = c1 et le relief des nuages du verre était plat */
     VV.uClD.value.x+=dt*.0016;VV.uClD.value.y+=dt*.0007;return;}
   VV.uNuit.value=1;VV.uSunK.value=0; /* LA NUIT (la ville sous la pluie) : les bureaux allumés, pas de soleil dans le verre */
   VV.uZen.value.set(f.r*.55+a.r*.04,f.g*.55+a.g*.04,f.b*.55+a.b*.04);
@@ -38174,9 +38190,8 @@ function* jadeChutePrep(PIL,jr,root){ // (LE PRÉ-BÂTI) un générateur : rende
     const dx=(q[0]-pts[bi].x)/(dH||1),dz=(q[1]-pts[bi].z)/(dH||1),dl9=jr()*350,g9=8+jr()*7,w9=.12+jr()*.25; /* (les trois tirages AVANT le test, dans l'ordre d'avant : le hasard ne bouge pas) */
     if(RT9){const t9=performance.now(),ok9=jadeChuteLibre(q,dx,dz,g9,w9,RT9);JCH.ms+=performance.now()-t9;if(performance.now()>JF.lim)yield;if(!ok9){JCH.refus++;continue;}} /* LES PICS NE TOMBENT JAMAIS SUR LA ROUTE : celle-ci reste debout (rendez-vous à l'échéance JF.lim : au passage elle est infinie) */
     JCH.L.push({pi:pi,q:q,sN:sN,dl:dl9,ax:new THREE.Vector3(dz,0,-dx),dx:dx,dz:dz,g:g9,w:w9,t0:0,fin:false,spl:false,orig:null});}
-  // L'ÉCUME EN CUBES : une réserve de 700 cubes blancs (une instance), lancés à l'impact
-  const g=new THREE.BoxGeometry(1,1,1),im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0xf4f8fa,emissive:0x2a3238}),700);im.count=0;im.frustumCulled=false;im.userData.jeter=true;
-  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(im);JCH.splash=im;}
+  /* (2026-12-09, passe debug Vercel) L'ÉCUME EN CUBES n'est plus bâtie : elle partait de la mer, retirée, et JCH.sp n'est plus jamais rempli (la réserve de 700 cubes et sa matière étaient refaites à chaque bâti, jamais montrées). jadeChuteTick et jadeChuteRaz lisent JCH.splash nul. */
+  JCH.splash=null;}
 /* ===== LES PICS NE TOMBENT JAMAIS SUR LA ROUTE (2026-11-13, Sacha, en jouant le Pic de Jade : « les pics de Jade ne devraient pas pouvoir tomber sur la route » ; reporté le 2026-11-24 du commit b205042b6, jamais livré) =====
    L'effondrement ne regardait que le point de route le plus proche EN PLAN (une montagne qui le surplombe ou le frôle reste debout) ; elle bascule « vers
    l'extérieur » de CE point, dérive de 0,3 m par mètre de chute et tombe de toute sa hauteur + 360 m. Sur la descente Alléluia la route repasse dessous (spirale,
@@ -39360,7 +39375,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
     const H=t-b,km=(b+t)/2,l0=corps.length,ln=neon.length;nT++;nRep++;
     if(VI){corps.push(cx,km,cz,w,H,p);genre.push(0);tqC.push(cx,km,cz);}
     else{let wk=w,pk=p;for(let k=0;k<3;k++){const fr=k===2?1:.55+.17*k;corps.push(cx,b+H*fr/2,cz,wk,H*fr,pk);genre.push(0);tqC.push(cx,km,cz);wk=snap(wk*.74);pk=snap(pk*.74);}}
-    const ha=40+R.h*50;corps.push(cx,t+ha/2,cz,VI?1.4:2.4,ha,VI?1.4:2.4);genre.push(2);tqC.push(cx,km,cz);neon.push(cx,t+ha,cz,4.5,4.5,4.5);neonC.push(5);tqN.push(cx,km,cz);
+    const ha=Math.min(40+R.h*50,routeAuDessus(cx,cz,hd,t)-t-12); /* (2026-12-09, passe debug Vercel) le mât borné par la route au-dessus, comme celui des tours ordinaires : tourLibre ne garde que 60 m de vide sur le toit, le mât en faisait jusqu'à 90 (il reste ≥ 48 m : aucun volume ne disparaît, aucun tirage vr ne bouge) */corps.push(cx,t+ha/2,cz,VI?1.4:2.4,ha,VI?1.4:2.4);genre.push(2);tqC.push(cx,km,cz);neon.push(cx,t+ha,cz,4.5,4.5,4.5);neonC.push(5);tqN.push(cx,km,cz);
     if(R.cour&&!VI){neon.push(cx,t-1.4,cz,w*.74*.74*1.05,2.8,p*.74*.74*1.05);neonC.push(6);tqN.push(cx,km,cz);}
     if(VI)VTW.push([l0/6,corps.length/6,ln/6,neon.length/6,yN,0,t]);}
   /* ===== LES ANCRES DE LA ROUTE (2026-11-13, Sacha : « ça n'interagit pas assez avec l'environnement » — voir route-rythme.js, VILLE_ANCRES) =====
@@ -39384,7 +39399,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
       if(perdu||!bt||bt[1]-bt[0]<200){nAx++;CITY.anc.push({t:'perdue',x:Math.round(cx),z:Math.round(cz),y:Math.round(a9.y)});continue;}
       const b=bt[0],t=bt[1],H=t-b,km=(b+t)/2;nT++;nA++;CITY.anc.push({t:'geante',x:Math.round(cx),z:Math.round(cz),y:Math.round(a9.y),w:w,top:Math.round(t)});
       let wk=w,pk=w;for(let k=0;k<3;k++){const fr=k===2?1:.55+.17*k;corps.push(cx,b+H*fr/2,cz,wk,H*fr,pk);genre.push(0);tqC.push(cx,km,cz);wk=snap(wk*.74);pk=snap(pk*.74);}
-      const ha=40+h9*50;corps.push(cx,t+ha/2,cz,2.4,ha,2.4);genre.push(2);tqC.push(cx,km,cz);neon.push(cx,t+ha,cz,4.5,4.5,4.5);neonC.push(5);tqN.push(cx,km,cz);
+      const ha=Math.min(40+h9*50,routeAuDessus(cx,cz,hd,t)-t-12); /* (2026-12-09, passe debug Vercel) même borne que les tours repères : un toit rogné par tourLibre laisse la route à 60 m */corps.push(cx,t+ha/2,cz,2.4,ha,2.4);genre.push(2);tqC.push(cx,km,cz);neon.push(cx,t+ha,cz,4.5,4.5,4.5);neonC.push(5);tqN.push(cx,km,cz);
       if(h9>.4){neon.push(cx,t-1.4,cz,w*.74*.74*1.05,2.8,w*.74*.74*1.05);neonC.push(6);tqN.push(cx,km,cz);}}
     nRep+=0;CITY.nAnc=[nA,nAx];}
   if(ech9())yield;
@@ -61382,8 +61397,8 @@ window.dbgBrume=function(on,k){if(on!=null&&ALLEGE)BRUME.on=!!on;if(k!=null)BRUM
    (tranche + deux faces) : trois appels de dessin par pièce, ×2 faces de route, sur des centaines de pièces — et une
    facture « clip-art » au milieu d'un jeu en pixels et en facettes. Désormais : un OCTOGONE épais (la coupe low-poly
    des caisses), frappé d'un « $ » en VRAIS pixels (texture 16×16, filtrage au plus proche), UNE matière, UN appel. */
-const COIN_CV=document.createElement('canvas');COIN_CV.width=COIN_CV.height=32;
-const COIN_CV2=document.createElement('canvas');COIN_CV2.width=COIN_CV2.height=32; /* (2026-11-05, Sacha : « à la place des pièces sur la route, met des pièces de 1 et 2 euros ») la 2 €, peinte avec la 1 € : anneau d'ARGENT, cœur d'OR (l'inverse) */
+const COIN_CV=document.createElement('canvas');COIN_CV.width=COIN_CV.height=32;COIN_CV.getContext('2d',{willReadFrequently:true}); /* (2026-12-09, passe debug Vercel) relue par pieceUsure (getImageData) à chaque changement de pièce : la toile reste en mémoire CPU, comme orbite-lune ou burn-out */
+const COIN_CV2=document.createElement('canvas');COIN_CV2.width=COIN_CV2.height=32;COIN_CV2.getContext('2d',{willReadFrequently:true}); /* (2026-11-05, Sacha : « à la place des pièces sur la route, met des pièces de 1 et 2 euros ») la 2 €, peinte avec la 1 € : anneau d'ARGENT, cœur d'OR (l'inverse) */
 /* (2026-10-14, passe graphismes) LA SAPÈQUE DES PICS DE JADE — Sacha : « dans la map montagne chinoise, change les pièces qui sont pour
    l'instant vertes en pièces chinoises avec un carré, un trou carré à l'intérieur ». Le vert venait de la palette 'Y' de coinPeint (champ
    de jade #6ff0ae). Sur la piste jade (mode classique ET Soleil de Jade : la clé 'Y' de coinSymbole, l'appel de buildJade ne bouge pas) la
@@ -61501,7 +61516,7 @@ function pieceUsure(cv,graine,bloc){
     d[i]=Math.max(0,Math.min(255,r*k));d[i+1]=Math.max(0,Math.min(255,g*k));d[i+2]=Math.max(0,Math.min(255,b*k));}
   c.putImageData(im,0,0);}
 function coinPeintU(sym){coinPeint(sym);pieceUsure(COIN_CV,7411,sym==='E'?1:2);if(sym==='E')pieceUsure(COIN_CV2,7412,1);}
-const coinTex=(function(){coinPeintU('E');const cv=COIN_CV;
+const coinTex=(function(){coinPeintU('E');coinSymbole.k='E';const cv=COIN_CV; /* (2026-12-09, passe debug Vercel) la toile est déjà peinte en euros : le 1er coinSymbole('E') du départ ne la repeint ni ne la relit plus (getImageData ×2 de trop, l'avertissement willReadFrequently) */
   /* (2026-09-26, vague 2) LES PIÈCES NE SCINTILLENT PLUS AU LOIN. Filtrée au plus proche EN RÉDUCTION et sans mipmaps, la pièce de
      16 pixels tirait un texel au hasard à chaque image dès 40 m : moiré, et une rangée de pièces clignotait comme des lampadaires.
      Désormais des mipmaps (la pièce lointaine devient un disque d'or moyen, stable) ; en AGRANDISSEMENT on garde le plus proche : de
@@ -64661,7 +64676,7 @@ function shopPop(src){
   src.classList.add('spParti');
   try{uiGarde();}catch(e){}try{typeof sfx==='function'&&sfx('ui.modale');}catch(e){}hap(8);
   if(!a&&window.ccAchat&&!Object.keys(ACH_PRIX).length)try{achatsPrix();}catch(e){} /* (2026-11-14, qualité boutique, INT-AUDIT 3) les prix d'Apple ne sont pas encore venus : on les redemande, la fenêtre les prend à l'arrivée (shopPopAJour) */
-  setTimeout(function(){if(SPOP.i===i&&el.classList.contains('on'))shopTourne(i,el);},spDuree()+60); /* la vue garage démarre une fois la fenêtre posée */
+  setTimeout(function(){if(SPOP.i===i&&el.classList.contains('on')&&!el.classList.contains('sortant'))shopTourne(i,el);},spDuree()+60); /* la vue garage démarre une fois la fenêtre posée */ /* (2026-12-09, passe debug Vercel) pas sur une fenêtre refermée pendant son entrée (elle SORT encore) : la ronde des 32 photos partait pour rien ; rouverte entre-temps, shopPop a armé son propre minuteur */
 }
 function shopPopVise(r){ // pose --dx/--dy/--s : l'écart entre la vignette `r` et la carte posée au centre
   const c=SPOP.el&&SPOP.el.querySelector('.spCarte');if(!c||!r||!(r.width>0))return;
@@ -72785,9 +72800,7 @@ function boomDetone(){ // (2026-10-15) LA DÉTONATION — tout de suite (vide, a
      Même grondement pour toutes, un peu allégé (.35/.5 → .3, sub .3) : `boomSnd` part dans la même milliseconde sur le même bus. */
   if(!SONV2){noiseBurst(1.2,.3,240);subBoom(.3);}
   else{const mc9={vide:'mort.vide',air:'mort.air',arret:'mort.arret',police:'mort.police'}[mortCause];if(mc9&&!TUTO.on)sfx(mc9);} // (console) chaque mort a sa signature (sauf à l'auto-école : un crash n'y est qu'un RATÉ), par-dessus l'explosion : on ENTEND pourquoi on est mort · (2026-09-30) le SATELLITE percuté (PLUIE DE SATELLITES) : l'arc électrique qui grille, `mort.foudre` — cuit dans la banque, joué nulle part jusqu'ici
-  if(level>=4){
-    shake=Math.max(shake,level===5?3.6:3);
-  }
+  /* (2026-12-09, passe debug Vercel) retiré : la secousse « level>=4 » (reste de l'époque où level était une progression) était écrasée plus bas par shake=2.6, pour toutes les caisses */
   // (2026-09-26, audit rendu) on RECYCLE la lumière dorée de la pose (toujours en scène, à 0) : le nombre de lumières ne change plus,
   // aucun programme ne se recompile — c'était un gel de 1,5 s (PC) pile sur l'explosion
   boomLight=swapLight;boomLight.color.set(BOOMV.li);boomLight.distance=460;boomLight.intensity=7;boomLight.position.copy(boomPos);
@@ -74485,7 +74498,8 @@ function triEnv(w,pk,att,dec){ // un gain à enveloppe : montée de att s, retom
   const g=AC.createGain();g.gain.setValueAtTime(.0001,w);g.gain.linearRampToValueAtTime(pk,w+att);g.gain.exponentialRampToValueAtTime(.0001,w+att+dec);return g;
 }
 function triBruit(w,len){ // une source de bruit blanc (tampon en cache : noiseBuf)
-  const s=AC.createBufferSource();s.buffer=noiseBuf(Math.max(.06,len));s.start(w);s.stop(w+len+.05);return s;
+  const s=AC.createBufferSource();if(len>2){s.buffer=noiseBuf(2);s.loop=true;}else s.buffer=noiseBuf(Math.max(.06,len)); /* (2026-12-09, passe debug Vercel) une MONTÉE (2,7 à 5,9 s selon le tempo) boucle le bruit de 2 s déjà cuit : elle en fabriquait un de sa durée exacte, synthèse en pleine frénésie et jusqu'à 3 tampons d'environ 1 Mo gardés par tempo */
+  s.start(w);s.stop(w+len+.05);return s;
 }
 function triBoum(w,v,out){ // le grave de l'impact : un sinus qui PLONGE (150 → 38 Hz) puis tient, saturé (les harmoniques s'entendent sur un haut-parleur de téléphone)
   const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(150,w);o.frequency.exponentialRampToValueAtTime(38,w+.3);
@@ -75476,7 +75490,7 @@ function sonsChauffeCarte(niv){if(!niv)return;const L=SONS_CARTE[niv.carte]||SON
   try{if(typeof SURV!=='undefined'&&(SURV.on||SURV.armed))sonsChauffe(['alerte.dernier','rival.boum']);}catch(e){}} /* (2026-11-10, refonte du son) + les fruits, les figures et les poses : ils partaient en retard à leur premier appel de la course (fumée : 15 à 70 ms) */
 const SONS_TITRE=['riche.bon','riche.gemme','riche.verre','riche.piece','riche.petit','riche.fleurs','riche.coeur','riche.bouchon','riche.coup','riche.combo','fourgon.billets','pluie.billets','garage.tole','garage.bascule','ui.jouer'];
 const SONS_SPIN=['spin.levier','spin.jeton','spin.roule','spin.tease','spin.piece','spin.gain','spin.jackpot','spin.ouvre','spin.cran','spin.cliquet','spin.presque','spin.ferme','spin.arret']; /* à l'ouverture de la machine : son premier tirage n'avait ni levier ni jeton */
-function sonsChauffe(L,fixe){try{if(SONV2&&window.CCSON&&window.CCSON.chauffe){window.CCSON.chauffe(L,!!fixe);if(L===SONS_COURSE&&window.CCSON.enCourse)window.CCSON.enCourse();}}catch(e){}} /* (2026-11-10, refonte du son) chauffer les sons de la course = une course commence (ou continue, au portail) : le lecteur ne rend plus aucun tampon jusqu'à la mort — la PREMIÈRE course ne passait pas par resetGame, ses sons étaient évincés au bout de 60 s */
+function sonsChauffe(L,fixe){try{if(SONV2&&window.CCSON&&window.CCSON.chauffe){if(fixe||SND.sfx||SAVE.d.sfx!==false)window.CCSON.chauffe(L,!!fixe); /* (2026-12-09, passe debug Vercel) les effets coupés par le joueur : on ne décode plus le paquet de course (~110 tampons) pour rien ; le noyau (fixe) reste, et un son rallumé en pleine course passe par la demande */if(L===SONS_COURSE&&window.CCSON.enCourse)window.CCSON.enCourse();}}catch(e){}} /* (2026-11-10, refonte du son) chauffer les sons de la course = une course commence (ou continue, au portail) : le lecteur ne rend plus aucun tampon jusqu'à la mort — la PREMIÈRE course ne passait pas par resetGame, ses sons étaient évincés au bout de 60 s */
 function sfx(id,o){
   if(typeof id!=='string'){sonPanne('sfx sans identifiant',String(id));return null;} /* (2026-11-05, DEBUG-TOTAL) id.indexOf hors du try : un id absent LEVAIT chez l'appelant (souvent dans la boucle) */
   if(SONV2&&id.indexOf('ui.')===0&&pauseSonDort())return pauseSon(id,o); // (2026-10-16) LE CLIC DANS LA PAUSE (voir pauseSon)
@@ -76454,12 +76468,12 @@ function driftChargeSnd(){
     // (2026-10-14, session SON) le bourdon suit la TONALITÉ comme `drift.charge` de la banque (SON_TON, de −2 à +5 demi-tons ; GLISSE de Jade +1) : avant, il restait sur si-mi fixes
     // et se frottait à la note de palier de la banque (jusqu'à 5 demi-tons d'écart). `_t` est null/undefined tant que la banque n'est pas branchée : alors ×1. (audit oreille-neuve n°3 §4)
     const f=base*Math.pow(2,(sonTonSuit._t||0)/12)*(1+.25*fr);
-    DRS.o1.frequency.setTargetAtTime(f,T,.03);DRS.o2.frequency.setTargetAtTime(f*1.5,T,.03);
-    DRS.lp.frequency.setTargetAtTime(600+lv*650+fr*300,T,.05);
-    DRS.lfo.frequency.setTargetAtTime(13+lv*4,T,.05);
-    DRS.g.gain.setTargetAtTime((lv?.010+lv*.006:.005)*(REG_ON?REG_NIV.charge:1),T,.04); /* (2026-11-11, LA RÉGIE) le bourdon de charge un cran plus présent : c'est lui qui dit « lâche » */ // (2026-10-14, session SON) −3 dB : à plein niveau le carré (−28 dBFS) écrasait le crissement qu'il accompagne (−35)
+    stt(DRS.o1.frequency,f,T,.03);stt(DRS.o2.frequency,f*1.5,T,.03); /* (2026-12-09, passe debug Vercel) par `stt` (console-son.js) : une consigne qui ne bouge pas n'est plus reposée à chaque image du drift (cinq automations brutes par image) */
+    stt(DRS.lp.frequency,600+lv*650+fr*300,T,.05);
+    stt(DRS.lfo.frequency,13+lv*4,T,.05);
+    stt(DRS.g.gain,(lv?.010+lv*.006:.005)*(REG_ON?REG_NIV.charge:1),T,.04); /* (2026-11-11, LA RÉGIE) le bourdon de charge un cran plus présent : c'est lui qui dit « lâche » */ // (2026-10-14, session SON) −3 dB : à plein niveau le carré (−28 dBFS) écrasait le crissement qu'il accompagne (−35)
     DRS._on=true;
-  }else if(DRS._on){DRS._on=false;DRS.g.gain.setTargetAtTime(0,T,.03);} /* (2026-11-10, passe optimisation) l'extinction est programmée UNE fois à la fin du drift (avant : une automation audio par image, pour toujours, dès le premier drift) */
+  }else if(DRS._on){DRS._on=false;DRS.g.gain.setTargetAtTime(0,T,.03);DRS.g.gain._s9=0;} /* (2026-12-09, passe debug Vercel) _s9 : la mémoire de stt, pour qu'un drift repris aussitôt rallume le bourdon */ /* (2026-11-10, passe optimisation) l'extinction est programmée UNE fois à la fin du drift (avant : une automation audio par image, pour toujours, dès le premier drift) */
 }
 /* LE RASE-BORD GRONDE (2026-09-25) : frôler le vide à pleine vitesse rechargeait le nitro en silence. Maintenant la
    caisse roule sur une BANDE RUGUEUSE — bruit grave haché par un carré (~30 Hz, plus vite avec la vitesse) — et le pouce
@@ -76954,7 +76968,7 @@ const SND={sfx:true,music:true,vib:true};const AUTRE_SON={on:false,ok:!/[?&]sans
    Interrupteurs : ?jour=0 (ni ×2, ni série, ni prime : le jeu d'avant au dollar près) · ?cadeau=0. Sauvegarde : SAVE.d.jour={d,n} (dernier jour compté, série à cette date) · SAVE.d.cad={t} (dernier cadeau ouvert, en ms). Crochets : dbgJour(), dbgCadeau().
    Contrat avec l'accueil (INTERFACE), aussi sur window : cadeauEtat() → {pret, dansMs, jour} (PUR, appelable chaque seconde ; + actif · serie · valeur) · cadeauOuvre() → false si rien n'est prêt, sinon verse et rend une promesse du montant (événement document 'cc:cadeau', .valeur = le montant) · jourTexte() → la phrase du quotidien. C'est elle qui dessine la ligne : ce bloc ne pose AUCUN élément d'accueil. */
 const JOUR={on:!/[?&]jour=0\b/.test(location.search),x2:2,prime:[0,25,40,55,70,85,100],tMin:15,max:9999,k:1,e:1,cmp:false,dep:'',fin:null,dec:0}; // x2 · prime[] : par jour de série (sa longueur = le plafond) · tMin : secondes de course pour qu'une partie COMPTE · max : borne de la série · k : le multiplicateur de la partie en cours (e : celui d'ECOD seul) · cmp/dep : la partie compte, sa date de DÉPART · fin : ce que la dernière fin de partie a versé · dec : décalage des bancs, en jours
-const CADO={on:/[?&]cadeau=1\b/.test(location.search), /* (2026-10-19, Sacha : « dans le bouton mission il y a un truc streak 3 days gift ready, enlève ça ») le cadeau est ÉTEINT : sa ligne ne se montre plus en tête de MISSIONS ; ?cadeau=1 le rallume (la série de jours et le ×2 du jour, eux, restent) */periode:216e5,min:25,pc:.08,max:2500,force:false}; // periode : 6 h en ms · min : le plancher en $ · pc : la part du meilleur gain d'une partie · force : le banc (dbgCadeau) passe outre l'auto-école
+const CADO={on:qDev(/[?&]cadeau=1\b/), /* (2026-12-09, passe debug Vercel) en DEV seulement, comme HYG-10 le promet (icones-fenetre.js) : sur le site public, ?cadeau=1 rallumait le cadeau en argent toutes les 6 h */ /* (2026-10-19, Sacha : « dans le bouton mission il y a un truc streak 3 days gift ready, enlève ça ») le cadeau est ÉTEINT : sa ligne ne se montre plus en tête de MISSIONS ; ?cadeau=1 le rallume (la série de jours et le ×2 du jour, eux, restent) */periode:216e5,min:25,pc:.08,max:2500,force:false}; // periode : 6 h en ms · min : le plancher en $ · pc : la part du meilleur gain d'une partie · force : le banc (dbgCadeau) passe outre l'auto-école
 function jourAuj(){ // la date LOCALE de l'appareil, 'AAAA-MM-JJ' ; '' si l'horloge est illisible ou absurde (le jour est alors ignoré, rien ne plante)
   const t=new Date();if(JOUR.dec)t.setDate(t.getDate()+JOUR.dec);
   const y=t.getFullYear(),m=t.getMonth()+1,d=t.getDate();
@@ -77347,7 +77361,7 @@ const SAVE={
       try{localStorage.removeItem(this.K+'_natif');}catch(e){}
       try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences)window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});}catch(e){}
     }catch(e){}},
-  flush(){if(this.natif===2||this.neuf)return;this._fT=Date.now();try{this.d.v=this.V;const s=JSON.stringify(this.d);try{localStorage[this.K]=s;this.dirty=false;if(this.natif===1)localStorage[this.K+'_natif']='1';}catch(e){} /* (2026-11-03, audit p3) TÉMOIN « miroir non confirmé » : écrite pendant que le secours n'est pas lu, cette sauvegarde (peut-être vierge) ne doit pas passer pour la vraie au lancement suivant (voir plus bas) */ /* (2026-10-14, chasse aux bugs) localStorage plein/refusé : le miroir natif doit partir quand même (avant, l'exception sautait Preferences.set) ; `dirty` reste levé, le filet de 30 s réessaie */
+  flush(){if(this.natif===2||this.neuf)return;this._fT=Date.now();try{this.d.v=this.V;const s=JSON.stringify(this.d);try{localStorage[this.K]=s;this.dirty=false;if(this.natif===1)localStorage[this.K+'_natif']='1';}catch(e){this.dirty=true;} /* (2026-12-09, passe debug Vercel) une écriture refusée relève `dirty` : après un SAVE.flush() direct (sans mark) il restait baissé et le filet ne réessayait jamais */ /* (2026-11-03, audit p3) TÉMOIN « miroir non confirmé » : écrite pendant que le secours n'est pas lu, cette sauvegarde (peut-être vierge) ne doit pas passer pour la vraie au lancement suivant (voir plus bas) */ /* (2026-10-14, chasse aux bugs) localStorage plein/refusé : le miroir natif doit partir quand même (avant, l'exception sautait Preferences.set) ; `dirty` reste levé, le filet de 30 s réessaie */
     // P0-03 : miroir natif sous Capacitor — NSUserDefaults (Preferences) survit aux purges WKWebView.
     // Le web n'a pas ce plugin : la garde saute et on reste sur localStorage seul.
     if(this.natif===0&&window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences){try{window.Capacitor.Plugins.Preferences.set({key:this.K,value:s});}catch(e){}}
@@ -79536,7 +79550,7 @@ function m2GagneEstime(){const d=SAVE.d;let t=bank();
   return Math.max(t,d.bankMax||0);}
 /* ---- LA VÉRIFICATION : une mission tombe dès que sa valeur passe le seuil (en course : 4 fois par seconde, sans la collection) ---- */
 function m2Verifie(enC){const s=m2Etat();let n=0;try{peintDefisVerifie(enC);}catch(e){console.warn('peintDefis',e);} /* (2026-11-05, le nuancier v3) les DÉFIS DES PEINTURES (« ou gagne-la ») : au même rythme que les missions */
-  for(const m of M2){if(s.ok.indexOf(m.id)>=0||!m2Dispo(m))continue;if(enC&&m.f==='collection')continue;let v=0;try{v=m2Val(m);}catch(e){continue;}
+  for(const m of M2){if(s.ok.indexOf(m.id)>=0||(enC&&m.f==='collection')||!m2Dispo(m))continue; /* (2026-12-09, passe debug Vercel) la collection sautée en course AVANT m2Dispo (4 fois par seconde) */let v=0;try{v=m2Val(m);}catch(e){continue;}
     if(v>=m2Seuil(m)){s.ok.push(m.id);s.nv.push(m.id);if(enC||m2EnC())M2R.run.push(m.id);n++;try{m2Annonce(m,enC);}catch(e){}}}
   if(n){SAVE.mark();if(!enC)try{m2Portes();}catch(e){}}return n;}
 /* l'annonce d'une mission réussie : EN COURSE, la LIGNE du bas (#m2Ligne) ; hors course, le toast. Une secrète ne dit rien d'elle */
@@ -79605,14 +79619,14 @@ function m2Tick(dt,kmh){if(!m2Ok()||paused)return;const s=m2Etat(),r=s.r;if(!M2R
   if(kmh>(r.kmh||0))r.kmh=Math.round(kmh);
   if(mode==='drive'||mode==='fall'){s.c.kmTot=(s.c.kmTot||0)+kmh*dt/3600;if(SND.sfx||SND.music)M2R.sonne=true;if(SND.music&&((engTier|0)+1)>=10){const E=window.POUCE_JEU&&POUCE_JEU.joue()&&POUCE_JEU.E; /* (2026-10-25) le morceau de CETTE course, à son palier 10 */
     if(E&&E.id){const L=s.c.musP10||(s.c.musP10=[]);if(L.indexOf(E.id)<0&&L.length<80){L.push(E.id);SAVE.mark();}}}}
-  {const k9=secCarte(),sg=k9.c+'/'+k9.m+'/'+(LVL.n|0);if(M2R.lv!==sg){M2R.lv=sg;m2Niveau(k9);}} /* (2026-12-09, passe debug Vercel) signé sur LVL.n (posé avec LVL.cur) et plus sur runStats.zones : au portail, zones changeait une image AVANT la carte et le niveau quitté était recompté */ /* (2026-10-22, Sacha : « tableau des peintures ») un niveau entré */
+  const k9=secCarte();if(M2R.lv!==k9.c||M2R.lvM!==k9.m||M2R.lvN!==(LVL.n|0)){M2R.lv=k9.c;M2R.lvM=k9.m;M2R.lvN=LVL.n|0;m2Niveau(k9);} /* (2026-12-09, passe debug Vercel) une seule lecture de secCarte() par image (resservie plus bas : cartes, temps joués) et la signature en trois champs : plus de chaîne neuve ni de trois petits objets à chaque image de course ; m2Raz remet M2R.lv à '' et force la relecture */ /* (2026-12-09, passe debug Vercel) signé sur LVL.n (posé avec LVL.cur) et plus sur runStats.zones : au portail, zones changeait une image AVANT la carte et le niveau quitté était recompté */ /* (2026-10-22, Sacha : « tableau des peintures ») un niveau entré */
   if(mode==='drive'&&side<0)m2Cpt('envers',kmh*dt/3600,100,'envers'); /* MONDE À L'ENVERS : 100 km sous la dalle (side < 0) */
   if(((engTier|0)+1)>=24)secGagne('guerrier'); /* SUPER GUERRIER : le palier 24 */
  /* (2026-10-22) les kilomètres à vie (LA QUEUE DE CANARD) ; SND : la partie a-t-elle eu du son ou de la musique (LA SILENCIEUSE) */
   if(nitroOn&&(mode==='drive'||mode==='fall')){s.c.nitS=(s.c.nitS||0)+dt;if(pwrNitroT>0)s.c.nmaxS=(s.c.nmaxS||0)+dt;SAVE.mark();} /* (2026-10-22) les secondes de nitro, et celles brûlées pendant une NITRO MAX */
   if(FLOW.lv===4){r.frenN=1;if(FREN.t>(r.frenT||0))r.frenT=FREN.t;}
-  const k=secCarte().c;if(k&&s.c.cartes.indexOf(k)<0){s.c.cartes.push(k);SAVE.mark();}
-  {const k9=secCarte();if(k9.c&&k9.m){const H=s.c.met||(s.c.met={}),L=H[k9.c]||(H[k9.c]=[]);if(L.indexOf(k9.m)<0){L.push(k9.m);SAVE.mark();jbqNote({meteo:k9.c+'/'+k9.m});}}} /* (2026-10-22) les temps joués, map par map (LA STRATOS) */
+  const k=k9.c;if(k&&s.c.cartes.indexOf(k)<0){s.c.cartes.push(k);SAVE.mark();}
+  {if(k9.c&&k9.m){const H=s.c.met||(s.c.met={}),L=H[k9.c]||(H[k9.c]=[]);if(L.indexOf(k9.m)<0){L.push(k9.m);SAVE.mark();jbqNote({meteo:k9.c+'/'+k9.m});}}} /* (2026-10-22) les temps joués, map par map (LA STRATOS) */
   if(k==='banquise'&&BANQ.sur>0){s.c.verglasKm=(s.c.verglasKm||0)+kmh*dt/3600;} /* (2026-10-22) les km sur le verglas du glacier (L'ICEBERG) */
   if(mode==='fall'){if(!JEAU.dans){M2R.volT+=dt;s.c.airS=(s.c.airS||0)+dt;SAVE.mark();}if(k==='nuages'&&M2R.volT>(r.vol||0))r.vol=M2R.volT;if(k==='ville')m2Tours(r);}
   if(k==='banquise'&&BANQ.glisse&&BANQ.sur===2){M2R.lac+=dt;if(M2R.lac>(r.lac||0))r.lac=M2R.lac;}else M2R.lac=0;
@@ -79662,7 +79676,7 @@ function m2Fin(){ // endGame (une mort, ou QUITTER) : la partie entière se juge
   if(PASS_ON)try{passPartie();}catch(e){console.warn('pass',e);} /* (2026-11-07) le pass : une partie de plus (le garde-fou des emplacements) */
   if(mortCause&&M2R.ctl>=M2K.partie){if((m2Etat().c.morts|0)>=M2K.bete){if(!(RUNX.nitro>0))m2Flag('sansnit');if(!(RUNX.coins>0))m2Flag('sanspiece');} /* (2026-11-11) un débutant les faisait sans le vouloir : à partir de la 20e mort, comme les morts « bêtes » */if(!M2R.sonne)m2Flag('silence');}
   M2R.fin=1;try{m2Verifie(false);}finally{M2R.fin=0;}{const s9=m2Etat();s9.su=s9.su.filter(function(id){return s9.ok.indexOf(id)<0;});} /* une suivie réussie se récupère : elle quitte le suivi */SAVE.flush();}
-function m2Rejoue(){const s=m2Etat();s.c.rejoue=(s.c.rejoue|0)+1;if(s.c.rejoue>(s.r.rejoue|0))s.r.rejoue=s.c.rejoue;SAVE.mark();}
+function m2Rejoue(){const s=m2Etat();if(!m2Rejoue._lance){m2Rejoue._lance=1;s.c.rejoue=0;} /* (2026-12-09, passe debug Vercel) le jeu s'ouvre sur le MENU : le premier REJOUER d'un lancement recommence la série (sauvegardée, elle survivait à la fermeture du jeu en pleine série) */s.c.rejoue=(s.c.rejoue|0)+1;if(s.c.rejoue>(s.r.rejoue|0))s.r.rejoue=s.c.rejoue;SAVE.mark();}
 function m2Menu(){const s=m2Etat();if(s.c.rejoue){s.c.rejoue=0;SAVE.mark();}}
 /* CONSOLE : dbgMissions() = chaque mission (visibles ET secrètes) : sa valeur, son seuil, réussie, prise · dbgMissions('gagne',id) = la
    réussir pour de vrai (sa récompense attend à l'écran ; une secrète joue sa révélation) · ('prend',id) · ('raz') = tout effacer
@@ -80086,7 +80100,7 @@ function m2SecretHtml(){return '<span class="m2Deb sec"><span class="m2DebT">'+p
 function m2VaMission(id){const m=m2Def(id);if(!m||m.f==='secret')return;
   if(m2Pret(id)){m2PrendIci(id);return;} /* (2026-10-31) réussie, pas encore prise : RÉCUPÈRE sur place (voir m2PrendIci) */
   uiClic('nav');hap(8);
-  const va=function(){garMode('missions');setTimeout(function(){const r=document.querySelector('#gmListe .m2L[data-m2="'+id+'"]');if(r){try{r.scrollIntoView({block:'center'});}catch(e){}r.classList.add('flash');}},REDUCED_MOTION?0:380);};
+  const va=function(){garMode('missions');setTimeout(function(){const r=document.querySelector('#gmListe [data-m2="'+id+'"]');if(r){try{r.scrollIntoView({block:'center'});}catch(e){}r.classList.add('flash');}},REDUCED_MOTION?0:380);}; /* (2026-12-09, passe debug Vercel) les lignes sont des .mcL depuis la refonte : « .m2L » ne trouvait plus rien, la mission n'était ni amenée en vue ni éclairée (même sélecteur que GAR.aMisId dans m2Render) */
   if(!garageOn){GAR.aMisId=id;garMissionsOuvre();return;}
   ecranWipe(function(){
     if(GBQ.on||GMODE.m==='shop')try{gGarageReplie();GBQ.on=GBQ.veut=false;GBQ.bascule=true;bqClasses(false);try{garBqAmbiance(false);bqSonCoupe(.4);}catch(e){}GBQ.lueur=0;GBQ.sec=null;SHOP.prev=null;buildCar(CARS[equippedCar()]);}catch(e){} // la boutique rangée d'un coup sous le voile (la recette de son ◀ depuis l'accueil)
@@ -83500,7 +83514,7 @@ function traceInit(){
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
   m.frustumCulled=false;m.renderOrder=1;scene.add(m);TRACE.pos=pos;TRACE.uv=uv;TRACE.geo=g;TRACE.mesh=m;
 }
-function traceVide(){if(!TRACE.pos)return;TRACE.pos.fill(0);for(const n of ['position','uv']){const a=TRACE.geo.attributes[n];a.updateRange.offset=0;a.updateRange.count=-1;a.needsUpdate=true;}TRACE.r[0]=TRACE.r[1]=null;}
+function traceVide(){if(!TRACE.pos)return;TRACE.pos.fill(0);for(const n of ['position','uv']){const a=TRACE.geo.attributes[n];a.updateRange.offset=0;a.updateRange.count=-1;a.needsUpdate=true;}TRACE.r[0]=TRACE.r[1]=null;TRACE.envoiTout=true;} /* (2026-12-09, passe debug Vercel) envoiTout : l'effacement part EN ENTIER à la carte graphique, même si traceTick pose une plage partielle avant le dessin */
 function traceQuad(q,A0,A1,B0,B1,v0,v1){ // écrit le quad q : (A0,A1) = bord arrière du morceau, (B0,B1) = bord avant, v = distance/motif
   const P=TRACE.pos,U=TRACE.uv,o=q*12,u=q*8;
   P[o]=A0.x;P[o+1]=A0.y;P[o+2]=A0.z;P[o+3]=A1.x;P[o+4]=A1.y;P[o+5]=A1.z;P[o+6]=B0.x;P[o+7]=B0.y;P[o+8]=B0.z;P[o+9]=B1.x;P[o+10]=B1.y;P[o+11]=B1.z;
@@ -83547,9 +83561,9 @@ function traceTick(actif){
     traceQuad(r.q,r.a0,r.a1,L9,R9,v0,v1);                                            // LE BOUT VIVANT : jusqu'au pneu, à chaque image
     if(dd>=.5){r.a0.copy(L9);r.a1.copy(R9);r.d+=dd;r.q=TRACE.i;TRACE.i=(TRACE.i+1)%TRACE.N;} // on fige, et un nouveau bout part de là
   }
-  if(TRACE.lo>=0)for(const n of TRACE_ATT){const a=TRACE.geo.attributes[n],st=n==='uv'?8:12;
-    if(TRACE.hi-TRACE.lo<40){a.updateRange.offset=TRACE.lo*st;a.updateRange.count=(TRACE.hi-TRACE.lo+1)*st;}else{a.updateRange.offset=0;a.updateRange.count=-1;}
-    a.needsUpdate=true;}
+  if(TRACE.lo>=0){for(const n of TRACE_ATT){const a=TRACE.geo.attributes[n],st=n==='uv'?8:12;
+    if(!TRACE.envoiTout&&TRACE.hi-TRACE.lo<40){a.updateRange.offset=TRACE.lo*st;a.updateRange.count=(TRACE.hi-TRACE.lo+1)*st;}else{a.updateRange.offset=0;a.updateRange.count=-1;}
+    a.needsUpdate=true;}TRACE.envoiTout=false;} /* (2026-12-09, passe debug Vercel) après un traceVide, l'envoi reste entier : une plage partielle écrasait l'effacement, les traces de l'ancienne route restaient sur la puce */
 }
 /* (2026-10-14, session PERF — pour les voiles d'INTERFACE) LES SIGNAUX DE CONSTRUCTION, sur `document` (même famille que `cc:chance`) :
    · `cc:portail`      — le voile du portail vient d'être posé (portPasseNiveau) : la construction part DEUX rAF plus tard (tout de suite en vol) ;
@@ -85318,7 +85332,7 @@ function filTick(dt,on){
         P9[o+6]=b.x-CV4.x;P9[o+7]=b.y-CV4.y;P9[o+8]=b.z-CV4.z;P9[o+9]=b.x+CV4.x;P9[o+10]=b.y+CV4.y;P9[o+11]=b.z+CV4.z;
         const f9=env*(h?1.15:.9),r9=h?.95*f9:.36*f9,g9=h?.97*f9:.22*f9,b9=h?1.2*f9:.7*f9;for(let k=0;k<4;k++){C9[o+k*3]=r9;C9[o+k*3+1]=g9;C9[o+k*3+2]=b9;}}}}
   for(let i=n;i<ECL2.N;i++){const o=i*12;if(P9[o+1]===-99999)continue;for(let k=0;k<4;k++){P9[o+k*3+1]=-99999;C9[o+k*3]=C9[o+k*3+1]=C9[o+k*3+2]=0;}}
-  const at=ECL2.m.geometry.attributes;at.position.needsUpdate=true;at.color.needsUpdate=true;FIL.lit=true;ECL2.viv=true;}
+  if(n||ECL2.viv){const at=ECL2.m.geometry.attributes;at.position.needsUpdate=true;at.color.needsUpdate=true;}FIL.lit=true;ECL2.viv=n>0; /* (2026-12-09, passe debug Vercel) comme eclEcrit : les 240 rubans ne repartent vers la carte que s'ils sont écrits cette image ou l'étaient à la précédente (leur effacement) ; avant, à chaque image d'orage, même sans aucun fil */}
 function eclEnv(E){const u=1-E.vie/E.dur;return u<.1?1:u<.2?1-.45*((u-.1)/.1):u<.3?.55+.45*((u-.2)/.1):Math.max(0,1-(u-.3)/.7);} // le coup : un fondu à deux lobes (jamais une alternance)
 function eclEcrit(E){ // (2026-10-21) les rubans d'un jeu d'éclairs : halo violet (large, doux) + coeur blanc-bleu ; l'enveloppe est UN fondu à deux lobes (le coup, un creux à 55 %, le retour) — jamais une alternance
   E=E||ECL;const P=E.pos,C=E.col,cam=camera.position,on=E.vie>0;let n=0;
@@ -90018,7 +90032,7 @@ function richInit(){
   M.piece2=piece(richTexPiece('2'),120);M.piece1=piece(richTexPiece('1'),120);M.piece50=piece(richTexPiece('50'),120);M.btc=piece(richTexBtc(),110);
   M.or=metal(richTexUni('#ffb52e'),140);M.lingot=metal(richTexUni('#ffbd3d'),170); // l'or : un jaune profond (F0 de l'or ≈ 1 · .71 · .29), c'est le reflet qui l'éclaire
   M.diamant=richMat(RICH_FS_GEMME,{uTint:{value:new THREE.Color(1,1,1)}});
-  RICH.texBillets=RICH_BILLETS.map(richTexBillet);RICH.texBillet=RICH.texBillets[RICH_B100]; // (2026-10-10) la série des sept valeurs ; le 100 (sarcelle) habille aussi la liasse
+  RICH.texBillet=richTexBillet(RICH_BILLETS[RICH_B100]);RICH.texBillets=RICH_BILLETS.map(function(){return RICH.texBillet;}); /* (2026-12-09, passe debug Vercel) les billets éjectés sont dessinés en cubes (tcBilletMesh, richesse-3.js) et leur maillage reste caché : seule la toile du 100 sert encore (la liasse) ; les six autres valeurs étaient peintes pour rien */ // (2026-10-10) la série des sept valeurs ; le 100 (sarcelle) habille aussi la liasse
   M.billets=RICH_BILLETS.map(function(B,i){return richMat(RICH_FS_SOUPLE,{uMap:{value:RICH.texBillets[i]},uSheen:{value:new THREE.Color(B.sh[0],B.sh[1],B.sh[2])},uSheenK:{value:.5},uBend:{value:2.3},uLum:{value:.6}},{SOUPLE:1},THREE.DoubleSide);}); // (même programme : 0 compilé de plus)
   M.billet=M.billets[RICH_B100];
   M.trefle=richMat(RICH_FS_SOUPLE,{uMap:{value:richTexTrefle()},uSheen:{value:new THREE.Color(.55,1,.5)},uSheenK:{value:.35},uBend:{value:.7}},{SOUPLE:1},THREE.DoubleSide);
@@ -90934,7 +90948,7 @@ function bq161(g){
   pos.forEach(function(p,k){M9.makeTranslation(-W/2+p[0]*P+P/2,p[1]*P+P/2,0);im.setMatrixAt(k,M9);});
   // il RESSORT D'UN MUR : un pan blanc (le blanc du fond, invisible en lui-même) juste derrière, qui porte son OMBRE douce, décalée en bas à droite
   const cv=document.createElement('canvas'),S=24,mg=3;cv.width=(lx-1+2*mg)*S;cv.height=(5+2*mg)*S;const x=cv.getContext('2d');x.filter='blur('+(S*.35)+'px)';x.fillStyle='rgba(60,70,90,.55)';
-  pos.forEach(function(p){x.fillRect((mg+p[0])*S,(mg+4-p[1])*S,S,S);});
+  pos.forEach(function(p){x.fillRect((mg+p[0])*S,(mg+4-p[1])*S,S,S);});flou2dRepli(x,cv.width,cv.height,S*.35); /* (2026-12-09, passe debug Vercel) Safari / WKWebView n'ont pas ctx.filter : l'ombre douce du 1.61 y sortait à bords nets ; le repli floute la toile après coup (rend tout de suite là où le filtre existe, voir LE FLOU DES TOILES SANS ctx.filter, rendu/soleil-planete.js) */
   const L9=(lx-1+2*mg)*P,H9=(5+2*mg)*P,mur=new THREE.Mesh(new THREE.PlaneGeometry(L9,H9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,fog:false}));
   const grp=new THREE.Group();grp.add(im);mur.position.set(P*.45,-P*.55+2.5*P,-D/2-.02);grp.add(mur);
   grp.position.set(0,7.2,-22);grp.rotation.set(.06,-.18,0);g.add(grp);GBQ.s161=grp;}
@@ -93220,7 +93234,7 @@ function garJouer(e){
   if(att9||bq9){try{gGarageReplie();}catch(x){}if(bq9)att9=650;garJouer._t=performance.now()+att9+200;uiGarde(att9+200);} /* (24/10, relecture VÉRIFS-A : « HOME touché pendant l'attente, la course partait quand même ») TOUS les touchers sont ignorés pendant le lâcher, pas seulement un second JOUER : HOME ou BOUTIQUE y créaient un état mêlé (accueil affiché, puis la course partait) */
   const part=function(){
     if(!garageOn||GAR.go)return;
-    if(SHOP.tab==='voiture'){if(!carUnlocked(garageI))garageShow(equippedCar());}
+    if(SHOP.tab==='voiture'){if(!carUnlocked(garCibleI())){if(GAR.sw&&!GAR.sw.fait)GAR.sw.to=equippedCar();else garageShow(equippedCar());}} /* (2026-12-09, passe debug Vercel) JOUER pendant une bascule : on juge la caisse que le plateau VA montrer (garCibleI) ; garageLaunch finit la bascule sur GAR.sw.to, une caisse fermée sortait par la porte */
     else if(SHOP.prev&&!shopOwned(SHOP.prev.cat,COSM[SHOP.prev.cat][SHOP.prev.i].id)){shopTab('voiture');garageShow(equippedCar());}
     goImmersive();
     if(jadePlayOk()){jadeJouer();return;} // (2026-10-12, Léo) le JOUER lance le SOLEIL DE JADE — depuis le 13/10 seulement avec ?play=jade
@@ -94991,7 +95005,8 @@ function gmHoloBuild(g){ // les hologrammes 3D des ancres : un faisceau (sprite)
     GMIS.holo.push({beam:beam,ring:ring,a:a});}
   if(PASS_ON)try{pvSolBuild(g);}catch(e){console.warn('pass sol',e);} /* (2026-11-07) ?pass=1 : l'anneau de sol du viseur, en vrai objet 3D */
 }
-function gmHoloTick(t9){const e=GMIS.e;for(let i=0;i<GMIS.holo.length;i++){const h=GMIS.holo[i],o=e*(.34+.12*Math.sin(t9*2.7+i*1.3));
+function gmHoloTick(t9){const e=GMIS.e,holoVu=e>.003; /* (2026-12-09, passe debug Vercel) fondu à zéro (hors de l'écran MISSIONS) : faisceaux et anneaux CACHÉS ; three.js dessinait les 7 à opacité 0 à chaque image du garage et du menu */
+  for(let i=0;i<GMIS.holo.length;i++){const h=GMIS.holo[i];if(h.beam.visible!==holoVu){h.beam.visible=holoVu;if(h.ring)h.ring.visible=holoVu;}if(!holoVu)continue;const o=e*(.34+.12*Math.sin(t9*2.7+i*1.3));
   h.beam.material.opacity=o;if(h.ring){h.ring.material.opacity=e*.8;const k=1+.12*Math.sin(t9*3.1+i);h.ring.scale.set(k,k,k);}}}
 function gmRender(vu){if(!vu)try{m2Verifie(false);}catch(e){console.warn('missions',e);} /* (2026-12-09, passe debug Vercel) les missions sont jugées à l'arrivée sur l'écran : une COLLECTION remplie par un achat restait barre pleine, sans RÉCUPÈRE, jusqu'à la fin de la partie suivante */ // vu : l'écran est déjà là (un défi coché) — les cartes ne rejouent pas leur entrée
   if(PASS_ON)return pvRender(vu); /* (2026-11-07) ?pass=1 : LE VISEUR (missions/pass-viseur.js), la caméra reste sur la caisse */
@@ -95044,7 +95059,7 @@ function garAccueil(){ // appelé par le routeur à chaque arrivée sur 'home'
  clicM(document.querySelector('#gmBas .gmJouer'),function(e){garJouer();});                 // JOUER : la map des PLAY (voir « LE NIVEAU DES PLAY » ; la partie sans fin hors du hub), la mission suivie à l'écran
  {const nd=$('gmNoeuds');if(nd)nd.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go)return;
    m2Clic(e);}); /* (2026-10-16) LES MISSIONS v2 : suivre, récupérer, voir, TERMINÉES */
-   nd.addEventListener('keydown',function(e){if((e.code==='Enter'||e.code==='Space')&&e.target.closest&&e.target.closest('.m2L,.m2Fin')){e.preventDefault();e.stopPropagation();e.target.click();}});}
+   nd.addEventListener('keydown',function(e){if((e.code==='Enter'||e.code==='Space')&&e.target.closest&&e.target.closest('.m2L,.mcL,.mcV,.m2Fin')){e.preventDefault();e.stopPropagation();e.target.click();}});} /* (2026-12-09, passe debug Vercel) Entrée / Espace sur une ligne .mcL (refonte de l'écran) : la clé ne faisait plus rien */
 }
 
 function gSecoue(b){b.classList.remove('secoue');void b.offsetWidth;b.classList.add('secoue');hap([8,40,8]);} // le NON du garage : ça bouge, ça vibre, et un toast dit pourquoi
@@ -99110,7 +99125,7 @@ if(MG.on)mgTs(3); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 3
          caméra de vol gardait le pivot de sa PLACE mais pas celui de sa VISÉE — le regard sautait de 4 à 14° à la 1re image de chaque saut
          depuis une bosse. La visée de conduite emporte son pivot, puis fond vers la caisse comme avant. */
       if(!(loop._camAirT>0)&&loop._vise)loop._vise.applyQuaternion(CAM_ROUTE.q);
-      {const n9=performance.now();if(n9-(CAMV.t||0)>400){CAMV.zoom=0;CAMV.vtg=0;CAMV.p0ok=false;CAMV.s0=THREE.MathUtils.clamp(volTaille(camera.position.distanceTo(fallPos),camera.fov),.1,.4);camFxSouffle(speedKmh);/* (2026-11-11, CAM_FX) le souffle du décollage */}CAMV.t=n9;} // 1re image du vol : un coup de zoom PARFAIT en cours ne survit pas au décollage · la TAILLE de la caisse au sol, mesurée à l'instant du décollage
+      {const n9=performance.now();/* (2026-12-09, passe debug Vercel) la 1re image du vol se lit aussi sur _camAirT (remis à 0 par startFall) : une pause de plus de 0,4 s en plein vol ne rejoue plus le décollage (zoom PARFAIT coupé, souffle, taille remesurée) */if(!(loop._camAirT>0)&&n9-(CAMV.t||0)>400){CAMV.zoom=0;CAMV.vtg=0;CAMV.p0ok=false;CAMV.s0=THREE.MathUtils.clamp(volTaille(camera.position.distanceTo(fallPos),camera.fov),.1,.4);camFxSouffle(speedKmh);/* (2026-11-11, CAM_FX) le souffle du décollage */}CAMV.t=n9;} // 1re image du vol : un coup de zoom PARFAIT en cours ne survit pas au décollage · la TAILLE de la caisse au sol, mesurée à l'instant du décollage
       {const pr9=camProche('vol');tmp2.copy(fallPos).addScaledVector(tmp,-(9.0-bigAir*2.6)*(1-POR*.16)*pr9).addScaledVector(FLY_U,(3.5+bigAir*2.4)*(1+POR*.12)*pr9*camDynVolHaut(bigAir));} /* (LA CAMÉRA DE PRÈS EN PORTRAIT) recul ET hauteur ×camProche('vol') : même angle, plus près */ // derrière la trajectoire, au-dessus de la caisse — « au-dessus » = vers le HAUT DE LA CAISSE (vol libre), pas vers le ciel
       /* (bord v2) LE SUIVI SANS À-COUP : l'ancien `camera.position.lerp(cible)` suivait une cible qui file — à la 1re image de vol la caméra
          passait d'un coup de « roule AVEC la caisse » (conduite : écart lissé) à « reste presque sur place » : la caisse s'échappait. On
@@ -99279,7 +99294,7 @@ if(MG.on)mgTs(3); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 3
     ptTick(dt); // (particules v2) la vitesse de la caisse : le repère des étincelles étirées
     updatePool(dust,dt,2);
     try{impTick(dt);}catch(e){loopWarn(4194304,'impact',e);} // (2026-10-15) L'IMPACT : le cratère, l'étoile, les éclats, le feu qui couve
-    try{impMiniTick(dt);}catch(e){loopWarn(4194304,'impact mini',e);} // (2026-10-15 soir) L'IMPACT EN MINIATURE (le coup d'épaule contre une paroi)
+    try{impMiniTick(dt);}catch(e){loopWarnN('impact mini',e); /* (2026-12-09, passe debug Vercel) par nom : le bit 4194304 était aussi celui de l'impact */} // (2026-10-15 soir) L'IMPACT EN MINIATURE (le coup d'épaule contre une paroi)
     updateStreaks(dt);
     updatePool(flames,dt,1);
     updatePool(flameCore,dt,1);
@@ -99726,8 +99741,7 @@ if(MG.on)mgTs(5); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 5
     if(PCUBE.on)pcubeTick(t,speedKmh,dt); // (2026-10-17) LE PORTAIL DE CUBES : l'onde, les flotteurs, l'aspiration
     // (console de son) LE PORTAIL APPROCHE : un bourdon qui monte, UNE fois par portail (portalMesh est neuf à chaque piste), ~2 s avant l'ovule — et près du BOUT de la piste (un ruban qui repasse sous l'ovule ne le déclenche pas)
     if(SONV2&&portalMesh&&PORTAL.son!==portalMesh&&!PARK.on&&mode!=='boom'){const v9=Math.max(10,speedKmh/3.6),d9=carGroup.position.distanceTo(PORTAL.c)-PORTAL.R*.95;if(d9<v9*2&&L-(mode==='fall'?lastNearS:s)<v9*3+120){PORTAL.son=portalMesh;sfx('portail.proche');}}
-    // pads turbo : on n'anime la texture (dessin canvas + upload GPU) que si un pad est réellement en vue
-    {let pv9=false;for(const p9 of PADS)if(p9>s-80&&p9<s+520){pv9=true;break;}if(pv9)updatePadTex(t);}
+    updatePadTex(t); /* (2026-12-09, passe debug Vercel) pads turbo : la texture ne fait que glisser (offset, ni dessin ni envoi à la puce) ; la garde « un pad en vue » lisait s, figé en vol : les chevrons s'arrêtaient */
 if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6 — voir moteur/mouchard-gels.js */
     // HUD
     // FILÉS DE VITESSE — RÉTABLIS (2026-09-05) : ce commentaire prétendait qu'« un warp du shader »
@@ -100014,13 +100028,13 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   try{jsgTick(dt);}catch(e){loopWarn(64,'singes de jade',e);}
   if(MG.on)mgSt('grotteTick');if(!mortS9)try{grotteTick(dtA9);}catch(e){window.__grotteErr=e;loopWarn(1<<26,'grotte',e);} // (2026-10-18) LES PROFONDEURS : les tranches, la lumière, la salle (son ambiance), les poussières
   if(MG.on)mgSt('banqTick, gabarits');if(!mortS9)try{banqTick(dtA9);}catch(e){window.__banqErr=e;loopWarn(524288,'banquise',e);} // (2026-10-14) LA BANQUISE : lumière, météo, traces, gerbes, flocons, aurores, le vent
-  if(!JADE.geos)try{jadeGabFond();}catch(e){loopWarn(131072,'gabarits',e);} // (2026-10-14, OPTIMISATION) les gabarits de la jade, taillés au menu (voir LES GABARITS TAILLÉS AU MENU)
+  if(!JADE.geos)try{jadeGabFond();}catch(e){loopWarnN('gabarits',e); /* (2026-12-09, passe debug Vercel) par nom : le bit 131072 était aussi celui du soleil du canyon */} // (2026-10-14, OPTIMISATION) les gabarits de la jade, taillés au menu (voir LES GABARITS TAILLÉS AU MENU)
   if(MG.on)mgSt('crypto, vitre, pluie d\'argent');try{cryptoTick(dt,running&&!paused&&!gameOver&&!BANC_FIGE);}catch(e){loopWarn(32768,'crypto',e);}
   try{vitreTick(dt,running&&!paused&&!gameOver&&!BANC_FIGE);}catch(e){loopWarn(8388608,'vitre',e);} // (2026-10-17) LA VILLE VITRÉE : les nuages et leur reflet, l'éclat du soleil, les bureaux la nuit // (2026-10-13) CRYPTO CITY : la lune ₿, les pièces, les fusées, les feux, l'ATH
   try{plaTick(dt,running&&!paused&&!BANC_FIGE);}catch(e){loopWarn(65536,'pluie d argent',e);} // (2026-10-13) LA PLUIE D'ARGENT v2
-  if(MG.on)mgSt('canyon, dunes, grues');try{canyonTick(dt);cyVautours(dt);}catch(e){loopWarn(262144,'canyon',e);}try{dunesTick(dt);}catch(e){loopWarn(33554432,'dunes',e);} /* (2026-10-18) LES DUNES D'OR : après canyonTick (l'ombre des crêtes sur la caisse) */ // (2026-10-14) LE CANYON DES GÉANTS : les lumières du relief, l'ombre des parois sur la caisse
+  if(MG.on)mgSt('canyon, dunes, grues');try{canyonTick(dt);cyVautours(dt);}catch(e){loopWarnN('canyon',e); /* (2026-12-09, passe debug Vercel) par nom : le bit 262144 était aussi celui de la banquise (boucle-3-physique.js) */}try{dunesTick(dt);}catch(e){loopWarn(33554432,'dunes',e);} /* (2026-10-18) LES DUNES D'OR : après canyonTick (l'ombre des crêtes sur la caisse) */ // (2026-10-14) LE CANYON DES GÉANTS : les lumières du relief, l'ombre des parois sur la caisse
   if((GRUE.L.length||JADE.root)&&!mortS9)try{grueTick(dtA9);}catch(e){loopWarnN('grues',e);} // …et les vols de grues // (Paris) le scintillement et le phare
-  if(MG.on)mgSt('lumTick');try{lumTick(dt,speedKmh);}catch(e){loopWarn(1<<23,'lumières',e);} // (2026-10-17) LES LUMIÈRES DE LA CAISSE v2 : phares, feux, nitro, traînées (voir LUM_GLSL)
+  if(MG.on)mgSt('lumTick');try{lumTick(dt,speedKmh);}catch(e){loopWarnN('lumières',e); /* (2026-12-09, passe debug Vercel) par nom : le bit 1<<23 était aussi celui de la vitre, la seconde panne ne se disait jamais */} // (2026-10-17) LES LUMIÈRES DE LA CAISSE v2 : phares, feux, nitro, traînées (voir LUM_GLSL)
   /* ===== LA BOUTIQUE FERMÉE SUR ELLE-MÊME (2026-11-15, boutique iOS — audit du travail par image, MESURÉ au banc 390 × 844 : la boutique ouverte APRÈS une course dessinait
      144 appels / 229 k triangles au repos, contre 121 / 149 k avant la 1re course) la salle blanche est une sphère opaque de 60 m qui écrit la profondeur, et la caméra reste
      à moins de ~45 m de son centre : rien au-delà de ~110 m ne peut se voir. Or (1) le plan lointain restait à 9 800 m : le niveau, 1,5 km plus bas, entrait dans le champ et
@@ -101370,7 +101384,7 @@ const FILMW=(function(){
   const LIT_ID=(function(){const m=/[?&]lit=(nuages|altitude|apesanteur|p1)\b/.exec(location.search);return m?m[1]:'nuages';})(),LIT_URL=LITS[LIT_ID][0],LIT_DEMI=LITS[LIT_ID][1];
   let LIT=null,litEnCours=false;
   function chargeLit(){
-    if(LIT||litEnCours||SANS_SON)return;litEnCours=true;
+    if(LIT||litEnCours||SANS_SON||!SND.sfx||!(VOL.sfx>0))return;litEnCours=true; /* (2026-12-09, passe debug Vercel) son coupé (même test que son()) : la nappe n'est ni téléchargée ni décodée, et le film ne l'attend plus */
     try{fetch(LIT_URL).then(function(r){return r.arrayBuffer();}).then(function(ab){
       const C=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,44100,44100);
       return new Promise(function(ok,ko){const pr=C.decodeAudioData(ab,ok,ko);if(pr&&pr.then)pr.then(ok,ko);});
@@ -101588,6 +101602,8 @@ const FILMW=(function(){
     SNAP=null;SNAPPIX=null;GAMECV=null;ECL=null;ETC=null;PXC=null;LOGO=null;MESH=null;RAY=null;
     /* (2026-11-13, finition · mémoire) le film fini rend ses gros objets : la nappe décodée (~11 Mo), la réponse de la réverbération (irPret la refait si besoin) et la toile du film ; remesureRot n'était jamais retiré */
     LIT=null;IR48=null;try{cv.width=cv.height=0;}catch(e){}try{removeEventListener('resize',remesureRot);}catch(e){}
+    /* (2026-12-09, passe debug Vercel) les données des labels aussi : la boule et ses 660 vignettes (~8 Mo) restaient tenues par les écouteurs de la page (pointermove, resize) et window.__ccIntroAuto ; qui les lit les refait au besoin (ETS.x||(ETS.x=…)) */
+    for(const k in ETS)delete ETS[k];
   }
   function secours(){ /* l'intro a planté : le jeu s'ouvre sur-le-champ, quoi qu'il arrive (sans casse, sans fondu) */
     if(fini)return;

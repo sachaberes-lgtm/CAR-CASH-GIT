@@ -52,7 +52,7 @@ function qlSonde(){ try{ const g9=renderer.getContext();
     const pas=function(){let av=false;try{av=g9.getQueryParameter(q,g9.QUERY_RESULT_AVAILABLE);}catch(e){}
       if(!av&&performance.now()-t1<1500){setTimeout(pas,8);return;} // le résultat arrive quelques images plus tard : on repasse, sans attendre
       let gpu=null;try{if(av&&!g9.getParameter(QLT.ext.GPU_DISJOINT_EXT))gpu=g9.getQueryParameter(q,g9.QUERY_RESULT)/1e6;g9.deleteQuery(q);}catch(e){}
-      S.pend--;if(gpu==null&&++QLT.rate>=5)QLT.ok=false; // une puce qui ne rend jamais son chrono : retour à l'ancienne sonde
+      S.pend--;if(gpu==null){if(++QLT.rate>=5)QLT.ok=false;}else QLT.rate=0; /* (2026-12-09, passe debug Vercel) cinq échecs D'AFFILÉE : une mesure rendue remet le compte à zéro (des ratés épars sur la session ramenaient pour de bon le readPixels bloquant sur l'ordinateur) */ // une puce qui ne rend jamais son chrono : retour à l'ancienne sonde
       if(S!==QLR.S)return;if(gpu!=null){QLR.sA.push(Math.min(120,cpu+gpu));(QLR.cg||(QLR.cg=[])).push([+cpu.toFixed(1),+gpu.toFixed(1)]);if(QLR.cg.length>10)QLR.cg.shift();}qlSondeFin();};
     setTimeout(pas,8);return;}
   if(qlChrono(g9))return; // chrono pas encore lancé (la sonde vient d'être armée en cours d'image) : il partira à l'image suivante

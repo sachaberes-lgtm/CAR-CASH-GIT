@@ -382,7 +382,7 @@ function m2SecretHtml(){return '<span class="m2Deb sec"><span class="m2DebT">'+p
 function m2VaMission(id){const m=m2Def(id);if(!m||m.f==='secret')return;
   if(m2Pret(id)){m2PrendIci(id);return;} /* (2026-10-31) réussie, pas encore prise : RÉCUPÈRE sur place (voir m2PrendIci) */
   uiClic('nav');hap(8);
-  const va=function(){garMode('missions');setTimeout(function(){const r=document.querySelector('#gmListe .m2L[data-m2="'+id+'"]');if(r){try{r.scrollIntoView({block:'center'});}catch(e){}r.classList.add('flash');}},REDUCED_MOTION?0:380);};
+  const va=function(){garMode('missions');setTimeout(function(){const r=document.querySelector('#gmListe [data-m2="'+id+'"]');if(r){try{r.scrollIntoView({block:'center'});}catch(e){}r.classList.add('flash');}},REDUCED_MOTION?0:380);}; /* (2026-12-09, passe debug Vercel) les lignes sont des .mcL depuis la refonte : « .m2L » ne trouvait plus rien, la mission n'était ni amenée en vue ni éclairée (même sélecteur que GAR.aMisId dans m2Render) */
   if(!garageOn){GAR.aMisId=id;garMissionsOuvre();return;}
   ecranWipe(function(){
     if(GBQ.on||GMODE.m==='shop')try{gGarageReplie();GBQ.on=GBQ.veut=false;GBQ.bascule=true;bqClasses(false);try{garBqAmbiance(false);bqSonCoupe(.4);}catch(e){}GBQ.lueur=0;GBQ.sec=null;SHOP.prev=null;buildCar(CARS[equippedCar()]);}catch(e){} // la boutique rangée d'un coup sous le voile (la recette de son ◀ depuis l'accueil)

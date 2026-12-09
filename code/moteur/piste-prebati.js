@@ -325,7 +325,7 @@ function* pisteDirecteG(seed){const W=pisteTravail(null);if(RV.on&&started&&!gam
 function pisteDirecte(seed){const W=pisteTravail(null),g=pisteRoute(seed,W);prebAvec(W,function(){while(!g.next().done);});return W;} // la route d'un trait (tout newTrack qui n'a rien de bâti d'avance)
 function pisteInstalle(W){ // la route bâtie (d'un trait ou d'avance) devient LA route : l'ancienne sort de la scène, la neuve y entre dans l'ordre où elle a été bâtie
   sceneRetire(trackMeshes); // (chasse aux gels) d'un seul passage (voir sceneRetire)
-  for(const m of trackMeshes){if(m.geometry){if(PVE.dedans)PVE.lib.push(m.geometry);else m.geometry.dispose();}if(m.material&&m.material.dispose)MAT_SURSIS.add(m.material);} // (perf) matières en sursis : voir MAT_SURSIS · (lot portv) au passage étalé, les géométries d'avant sont rendues APRÈS (pveLib)
+  for(const m of trackMeshes){if(m.geometry){if(PVE.dedans)PVE.lib.push(m.geometry);else m.geometry.dispose();}if(m.isInstancedMesh){if(PVE.dedans)PVE.lib.push(m);else m.dispose();} /* (2026-12-09, passe debug Vercel) une InstancedMesh rend aussi ses tampons d'instances (poteaux des autoroutes, piliers de la ville vitrée, néons) ; pveLib appelle dispose() comme pour une géométrie */if(m.material&&m.material.dispose)MAT_SURSIS.add(m.material);} // (perf) matières en sursis : voir MAT_SURSIS · (lot portv) au passage étalé, les géométries d'avant sont rendues APRÈS (pveLib)
   matSursisN=3;trackMeshes.length=0;
   prebEchange(W,false);
   for(let i=0;i<trackMeshes.length;i++)scene.add(trackMeshes[i]);
@@ -364,7 +364,7 @@ function* prebDecorG(W,nom,O,gen){ // UN DÉCOR d'avance : gen (son build, en g�
   /* (2026-11-13, la chasse aux millisecondes de l'ordi) `yield r.value` et non `yield` : le travailleur de la grotte cède 'attente' (grwCreuse, grwMailleDe) pour que la tranche rende la main
      tout de suite — le `yield` vide l'avalait, et prebTravaille relançait le générateur en boucle jusqu'au bout de sa tranche, à CHAQUE image de l'attente (MESURÉ sur l'ordi, nuages → grotte :
      ~65-75 ms par seconde d'attente active ; le téléphone aussi depuis le 08/11). */
-  for(;;){let r;try{r=it.next();}catch(e){W.decorErr=e;break;}if(r.done)break;yield r.value;} // une exception dans son build : elle est rendue au passage, au même endroit (prebDecor), comme si le build s'était fait là
+  try{for(;;){let r;try{r=it.next();}catch(e){W.decorErr=e;break;}if(r.done)break;yield r.value;}}finally{try{it.return();}catch(e){}} /* (2026-12-09, passe debug Vercel) pré-bâti annulé (prebAnnule : g.return()) : le build du décor est refermé aussi, ses finally tournent (le travailleur de la grotte arrêté, sa grille rendue) ; sans effet sur un build fini */ // une exception dans son build : elle est rendue au passage, au même endroit (prebDecor), comme si le build s'était fait là
   W.decorTM=trackMeshes.splice(nA);W.decor=nom;}
 function prebDecor(W,nom){ // (buildTrack) le décor bâti d'avance entre en scène là où son build l'aurait bâti
   if(!W||W.decor!==nom)return false;W.decor=null;

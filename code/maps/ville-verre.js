@@ -77,6 +77,7 @@ function villeVerreTick(dt){
     K.x+=(J.k[0]-K.x)*k;K.y+=(J.k[1]-K.y)*k;K.z+=(J.k[2]-K.z)*k;VV.uClL.value.set(J.l[0],J.l[1],J.l[2]);VV.uClA.value.set(J.a[0],J.a[1],J.a[2]);
     VV.uNuit.value+=(J.n-VV.uNuit.value)*Math.min(1,k*4);VV.uSunK.value+=(J.s-VV.uSunK.value)*Math.min(1,k*4);
     VIT.uSun.value.copy(SUN_DIR);VIT.uSunC.value.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(Math.min(1.6,sun.intensity)); /* l'éclat du soleil, de sa couleur (la ville vitrée les posait ; elle n'est plus jouée) */
+    {const sClS9=VIT.uSun.value,hClS9=Math.hypot(sClS9.x,sClS9.z)||1;VIT.uClS.value.set(sClS9.x/hClS9*.012,sClS9.z/hClS9*.012);} /* (2026-12-09, passe debug Vercel) le côté au soleil des nuages renvoyés (vitreTick le posait, même formule) : sans lui, c2 = c1 et le relief des nuages du verre était plat */
     VV.uClD.value.x+=dt*.0016;VV.uClD.value.y+=dt*.0007;return;}
   VV.uNuit.value=1;VV.uSunK.value=0; /* LA NUIT (la ville sous la pluie) : les bureaux allumés, pas de soleil dans le verre */
   VV.uZen.value.set(f.r*.55+a.r*.04,f.g*.55+a.g*.04,f.b*.55+a.b*.04);

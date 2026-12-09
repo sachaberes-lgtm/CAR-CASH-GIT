@@ -98,7 +98,7 @@ for(let ch=true;ch;){ch=false;for(const n of [...retirables])if(dehors.has(n)||(
 let sortie=[],i=0,nbRet=0;
 for(const p of P){sortie.push(html.slice(i,p.a));const t=html.slice(p.a,p.b);let r=t;
   if(p.k==='html'){const s=sauts(t);r=s?'<!--'+'\n'.repeat(s)+'-->':'<!---->';}
-  else if(p.k==='css'){const c=reecrireCSS(t);r=(c!==null&&accolades(c)===accolades(t))?c:t;if(r===t&&c!==null)console.log('⚠ un <style> gardé tel quel (accolades)');}
+  else if(p.k==='css'){const c=reecrireCSS(t);r=(c!==null&&accolades(c)===accolades(t))?c:t;if(c!==null&&accolades(c)!==accolades(t))console.log('⚠ un <style> gardé tel quel (accolades)'); /* (2026-12-09, passe debug Vercel) l'alerte ne sort plus pour un <style> sans commentaire (réécriture identique) : seulement quand la réécriture est refusée */}
   else if(p.L){const ret=p.cand.filter(c=>retirables.has(c.nom));const c=reecrireJS(t,p.L.com,ret);
     if(verifieJS(t,c,p.L.type,ret)){r=c;nbRet+=ret.length;}else console.log('⚠ un <script> gardé tel quel (jetons différents)');}
   sortie.push(r);i=p.b;}

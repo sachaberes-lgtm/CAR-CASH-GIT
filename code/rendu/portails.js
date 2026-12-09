@@ -132,7 +132,7 @@ function pcubeDest(){ if(!PCUBE.grp)return;
   let t=PCUBE.img[k];
   if(!t){t=PCUBE.img[k]=new THREE.Texture();t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;
     const im=new Image();im.onload=function(){const up=function(){t.image=im;t.needsUpdate=true;t.pret=true;try{renderer.initTexture(t);}catch(e){} /* (2026-11-01) montée au GPU à l'arrivée (16 ms ×4), pas dans l'image où le portail paraît */if(PCUBE.cle===k){PCUBE.mU.uTex.value=t;PCUBE.mU.uHas.value=1;}};if(PORTV_ON)pveApres(up);else up();}; /* (lot portv) arrivée pendant un passage : montée après lui, dans une image calme (pveApres) */
-    im.onerror=function(){t.rate=true;};im.src='assets/portail/'+k+'.webp';
+    im.onerror=function(){if(PCUBE.img[k]===t)delete PCUBE.img[k];}; /* (2026-12-09, passe debug Vercel) une carte ratée (réseau) ne reste plus en cache, vide pour toute la séance (t.rate n'était lu nulle part) : le prochain portail vers cette map la redemande ; la texture n'a jamais reçu d'image, rien à libérer */im.src='assets/portail/'+k+'.webp';
     const cles=Object.keys(PCUBE.img);if(cles.length>4){const v=cles[0];if(v!==k){try{PCUBE.img[v].dispose();}catch(e){}delete PCUBE.img[v];}}} // on n'en garde que quelques-unes
   if(t.pret){PCUBE.mU.uTex.value=t;PCUBE.mU.uHas.value=1;}}
 function pcubePose(F){ // le portail de la piste neuve : au bout de la route, centre à H m au-dessus du bitume, la fenêtre face à la caisse

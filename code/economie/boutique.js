@@ -84,7 +84,7 @@ function shopPop(src){
   src.classList.add('spParti');
   try{uiGarde();}catch(e){}try{typeof sfx==='function'&&sfx('ui.modale');}catch(e){}hap(8);
   if(!a&&window.ccAchat&&!Object.keys(ACH_PRIX).length)try{achatsPrix();}catch(e){} /* (2026-11-14, qualité boutique, INT-AUDIT 3) les prix d'Apple ne sont pas encore venus : on les redemande, la fenêtre les prend à l'arrivée (shopPopAJour) */
-  setTimeout(function(){if(SPOP.i===i&&el.classList.contains('on'))shopTourne(i,el);},spDuree()+60); /* la vue garage démarre une fois la fenêtre posée */
+  setTimeout(function(){if(SPOP.i===i&&el.classList.contains('on')&&!el.classList.contains('sortant'))shopTourne(i,el);},spDuree()+60); /* la vue garage démarre une fois la fenêtre posée */ /* (2026-12-09, passe debug Vercel) pas sur une fenêtre refermée pendant son entrée (elle SORT encore) : la ronde des 32 photos partait pour rien ; rouverte entre-temps, shopPop a armé son propre minuteur */
 }
 function shopPopVise(r){ // pose --dx/--dy/--s : l'écart entre la vignette `r` et la carte posée au centre
   const c=SPOP.el&&SPOP.el.querySelector('.spCarte');if(!c||!r||!(r.width>0))return;

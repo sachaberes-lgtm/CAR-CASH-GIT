@@ -105,7 +105,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
     var ecrit=function(){clearTimeout(attT);attente=0;attT=0;try{ /* (2026-11-07, OPTI ULTIME : « 30 Ko réécrits à chaque ligne = on fausse la mesure ») plafond de MAXO octets : les plus anciennes lignes `fluide`/`vivant` partent d'abord, puis les autres sondes ; jamais gel, contexte, memoire, banc */
       var s9=JSON.stringify(L),i9,k9;
       while(s9.length>MAXO&&L.length>1){i9=-1;for(k9=0;k9<L.length;k9++)if(L[k9].g==='fluide'||L[k9].g==='vivant'){i9=k9;break;}
-        if(i9<0)for(k9=0;k9<L.length;k9++)if(!/^(gel|contexte|memoire|banc)$/.test(L[k9].g)){i9=k9;break;}
+        if(i9<0)for(k9=0;k9<L.length;k9++)if(!VRAIS[L[k9].g]&&!/^(gel|contexte|memoire|banc)$/.test(L[k9].g)){i9=k9;break;} /* (2026-12-09, passe debug Vercel) les VRAIS (erreur, promesse, boucle, panne, son) ne partent plus pour la taille : les sondes d'abord */
         if(i9<0)break;L.splice(i9,1);s9=JSON.stringify(L);}
       localStorage.setItem(CLE,s9);}catch(_){}};
     window.__ccNote=function(genre,msg,ou){
@@ -115,7 +115,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
         lit();var e=null;for(var i=0;i<L.length;i++)if(L[i].k===cle){e=L[i];break;}
         var v=(typeof CC_VER==='string'?CC_VER:'?');
         if(e){e.n++;e.t=t;e.v=v;if(ou)e.o=String(ou).slice(0,160);}
-        else{L.push({k:cle,g:genre,m:msg,o:ou?String(ou).slice(0,160):'',n:1,t0:t,t:t,v:v,d:window.__gameReady?1:0});if(L.length>80)L.splice(0,L.length-80);
+        else{L.push({k:cle,g:genre,m:msg,o:ou?String(ou).slice(0,160):'',n:1,t0:t,t:t,v:v,d:window.__gameReady?1:0});while(L.length>80){i=0;while(i<L.length&&VRAIS[L[i].g])i++;L.splice(i<L.length?i:0,1);} /* (2026-12-09, passe debug Vercel) au-delà de 80 lignes, la plus ancienne ligne qui n'est pas une VRAIE panne part d'abord (avant : la plus ancienne tout court, souvent une vraie erreur chassée par les sondes) ; i, l'indice de la recherche plus haut, est resservi */
           var cp=CAPS[genre];if(cp){var k9=0,j9;for(j9=L.length-1;j9>=0;j9--)if(L[j9].g===genre&&++k9>cp)L.splice(j9,1);}} /* (2026-11-06) les sondes (« serpent », « fluide ») ne chassent pas les vraies erreurs : un plafond par genre */
         var lent=genre==='fluide'||genre==='vivant'; /* les lignes qui reviennent toutes les 4 s s'écrivent au plus toutes les 20 s ; une autre ligne ramène l'écriture à 0,4 s */
         if(!attente||(!lent&&attT&&attente===2)){clearTimeout(attT);attente=lent?2:1;attT=setTimeout(ecrit,lent?20000:400);}
@@ -251,6 +251,11 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
     try{var r9=e.reason;window.__ccNote('promesse',r9&&r9.message||r9,r9&&r9.stack&&String(r9.stack).split('\n')[1]);}catch(_){}
     if(window.__gameReady){try{console.warn('promesse rejetée',e.reason);e.preventDefault();}catch(_){}return;}
     window.__crash((ccEn()?'unhandled promise: ':'promesse rejetée : ')+(e.reason&&e.reason.message||e.reason));});
+  /* (2026-12-09, passe debug Vercel) UN FICHIER DE SCRIPT DU JEU QUI N'ARRIVE PAS (réseau coupé, cache incomplet) : l'« error » de la balise ne remonte pas
+     jusqu'à l'écouteur ci-dessus (et n'a pas de message) ; prise en capture, elle laisse une ligne « chargement » dans la boîte noire. Adresses relatives
+     seulement : un script tiers bloqué (la pub) ne note rien. */
+  addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT')return;var u=t.getAttribute('src')||'';if(!u||/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u))return;
+    try{window.__ccNote('chargement','fichier non reçu : '+u.split('?')[0]);}catch(_){}},true);
   // LE CHIEN DE GARDE : 8 s sans que la boucle ait tourné une seule fois = ce n'est plus un chargement long.
   // (2026-09-29, audit de sortie) une erreur ISOLÉE dans la boucle (rattrapée, la partie continue) posait l'écran plein — on vérifie qu'elle
   // REVIENT : la boucle la réécrit à chaque image quand elle plante vraiment ; une exception d'une seule image ne revient pas.

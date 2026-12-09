@@ -13,6 +13,7 @@ function cyMineMats(){if(CY_MINE.m)return CY_MINE.m;
   const f=new THREE.MeshBasicMaterial({color:0xffc04a,fog:false,side:THREE.DoubleSide});f.dispose=function(){};
   CY_MINE.m=m;CY_MINE.f=f;return m;}
 function cyMine(iv){const S=CY.S;if(!S)return null;const i0=Math.max(1,Math.round(iv[0]/S.ds)),i1=Math.min(S.n-2,Math.round(iv[1]/S.ds));if(i1-i0<8)return null;
+  if(CY.poseTard){CY.poseTard.push(function(){cyMine(iv);});return {i0:i0,i1:i1,L0:ROAD_HALF+CY_MINE.g};} /* (2026-12-09, passe debug Vercel) en course allégée, le maillage part dans les pièces étalées de cyMonuments ; les bornes de la collision (cyMineHeurt) sont rendues tout de suite, les mêmes */
   const M=CY_MINE,L0=ROAD_HALF+M.g,MH=M.MH,FL=-THICK-.6,rg=mulberry32((0x3157E^(CY.seed>>>0))>>>0) /* (2026-11-07) la graine de la piste, plus le numéro de construction */,P=[],C=[],I=[],FP=[],FI=[];
   const DM=CY.deco&&CY.deco.mine,cad=DM?DM.cad:M.cad,tq=DM?DM.tq:2; // (2026-10-20, LE DÉCOR TIRÉ) les cadres tous les 16 ou 24 m, une torche par cadre ou un sur deux, les filons, le bois
   const at=(i,l,h)=>[S.x[i]-S.tz[i]*l,S.y[i]+h,S.z[i]+S.tx[i]*l];
@@ -169,14 +170,19 @@ function cyRoute66(){
 function cyMonuments(seed){
   if(CY.grp){for(const o of CY.grp.children.slice()){CY.grp.remove(o);if(instSegJette(o))continue; /* (2026-11-10) un segment d'instances : son proxy et ses tampons d'instances (voir LES SEGMENTS SE LIBÈRENT) */if(o.geometry&&o.userData.jeter)o.geometry.dispose();if(o.isInstancedMesh)o.dispose(); /* (2026-11-10) ses tampons d'instances, comme cyLiberer */}}
   const M9=cyMonuMats();CY.grp.visible=true;
+  /* (2026-12-09, passe debug Vercel) LE TUBE ET LA MINE ÉTALÉS AUSSI : leurs maillages (le tube de la phrase du mur, ~45 ms sur ordinateur pour 1 500 m ; la mine) se bâtissaient
+     d'un bloc dans la pose, hors de l'étalement des monuments ci-dessous. Même règle que lui (en course, version allégée ; `?sans=cyetale` = d'un bloc) : leurs bornes et leur
+     COLLISION (CY.vouT, CY.mineT : analytiques) restent posées tout de suite, seul le maillage part en tête des pièces étalées (cyVoute, cyMine le déposent dans CY.poseTard). */
+  const etaleCy9=ALLEGE&&started&&running&&!gameOver&&!/[?&]sans=[^&]*cyetale/.test(location.search);CY.poseTard=etaleCy9?[]:null;
   try{cyCouloir();}catch(e){console.warn('canyon : couloir',e);} // les parois du COULOIR et la galerie du TUNNEL d'arrivée
+  const tardCy9=CY.poseTard||[];CY.poseTard=null;
   if(CY.arche){const m=new THREE.Mesh(cyArcheGeo(CY.arche),M9.a);m.userData.jeter=1;m.matrixAutoUpdate=false;m.updateMatrix();CY.grp.add(m);}
   const D9=CY.deco;
   /* (2026-11-12, ios-ultime : « optimise le canyon ») LES MONUMENTS ÉTALÉS — la pose du monde (cyMondePose) tombe AU PASSAGE du portail, d'un bloc : 55 à 102 ms sur ordinateur (dbgCanyon().ms.pose),
      plusieurs centaines sur un téléphone chaud = une image figée à l'entrée du canyon. Le couloir, le tunnel et l'arche (ce qu'on peut toucher) restent posés tout de suite ; les peupliers, les
      cheminées, la Route 66 et les éboulis (du décor) se posent UN PAR IMAGE sur les quatre suivantes — seulement en course et en version allégée ; hors course (départ sous le voile, banc) tout
      est posé d'un coup comme avant. `?sans=cyetale` = d'un bloc. */
-  const E9=[function(){
+  const E9=tardCy9.concat([function(){
   {const S=CY.S,N9=Math.round(PAL.b('cyArbres',700)*(D9?D9.arbres.k:1)),rg=mulberry32((seed^0x7A33)>>>0),L9=[]; // (2026-10-20) × la ripisylve tirée
    if(S)for(let k=0;k<N9*6&&L9.length<N9;k++){const i=Math.floor(rg()*(S.n-1));if(S.zS[i]>.5)continue;if(CY_V3.on&&cyDansTube(i*S.ds))continue; /* (V3) aucun arbre autour d'un tunnel de phrase : le tube balaie ~67 m autour de la route quand elle roule — MESURÉ, graine 1 : un peuplier dans le tube, tête en bas */const sg=rg()<.5?-1:1,lat=S.wR[i]+3+rg()*26,tx=S.tx[i],tz=S.tz[i],of9=CY_V3.on&&S.of?S.of[i]:0,x=S.x[i]+tz*of9-tz*sg*lat,z=S.z[i]-tx*of9+tx*sg*lat,o9={};if(CY_V3.on&&Math.abs(of9-sg*lat)<ROAD_HALF+22)continue; /* (V3) l'arbre pousse au bord de l'eau, autour de l'AXE de la vallée (la corniche le décale de la route), jamais à moins de 22 m du bord : collés à la route, ils se lisaient comme des taches noires */
      const h=cyHauteur(x,z,o9);if(o9.eau||o9.rk>.3||h>S.F[i]+6||TUN2_ON&&i*S.ds>L-CY_TUN2.ev0-80)continue;const ht=(9+rg()*13)*(1+.4*rg());if(h+ht>S.y[i]-THICK-4)continue;if(!cyLibre(x,z,ht*.3,h+ht))continue; /* (2026-11-07) contre TOUTE la route (cyLibre) */L9.push([x,h-.5,z,ht,rg()*6.28]);}
@@ -195,8 +201,8 @@ function cyMonuments(seed){
   CY.rais=null; // (14/10 soir) les RAIS DE LUMIÈRE retirés : sur la paroi ils se lisaient comme des traînées de ciel étalé (verdict de Sacha)
   CY.decoN=null;if(D9){try{cyEboulis(D9,M9);}catch(e){console.warn('canyon : éboulis',e);}}
   CY_VAU.n=D9?D9.vautours:5; // (2026-10-20) 2 à 9 vautours (5 avant)
-  }],fin9=function(){CY.grp.updateMatrixWorld(true);CY.monu=!!(CY.arche||CY.chem.length||CY.r66m2&&CY.r66m2.length);};
-  if(ALLEGE&&started&&running&&!gameOver&&!/[?&]sans=[^&]*cyetale/.test(location.search)){const job9=CY.job;let k9=0;CY.r66=0;CY.r66m=null;CY.r66m2=[];fin9();(function pas9(){setTimeout(function(){if(CY.job!==job9||!CY.on||!(LVL.cur&&LVL.cur.piste==='canyon'))return;try{E9[k9]();}catch(e){console.warn('canyon : monuments étalés',e);}fin9();if(++k9<E9.length)pas9();},34);})();}
+  }]),fin9=function(){CY.grp.updateMatrixWorld(true);CY.monu=!!(CY.arche||CY.chem.length||CY.r66m||CY.r66m2&&CY.r66m2.length);}; /* (2026-12-09, passe debug Vercel) CY.r66m : la mesa de la station-service compte aussi (sans arche, cheminées ni motel, cyMonuHeurt n'était jamais lu) */
+  if(etaleCy9){const job9=CY.job;let k9=0;CY.r66=0;CY.r66m=null;CY.r66m2=[];fin9();(function pas9(){setTimeout(function(){if(CY.job!==job9||!CY.on||!(LVL.cur&&LVL.cur.piste==='canyon'))return;try{E9[k9]();}catch(e){console.warn('canyon : monuments étalés',e);}fin9();if(++k9<E9.length)pas9();},34);})();}
   else{for(const f9 of E9)f9();fin9();}
 }
 window.dbgCyMonuments=function(){if(!CY.on)return null;cyMonuments(CY.seed>>>0);return CY.grp.children.length;}; /* (banc) repose les monuments : en course allégée, par tranches */

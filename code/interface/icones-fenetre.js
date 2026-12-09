@@ -7,9 +7,9 @@ if(window.CC_COLONNE)return; // (2026-09-28) sur l'ordi cette page n'est que le 
    DEV : les paramètres d'adresse qui donnent un avantage ou faussent la partie (?pub=0 ?chance=0 ?spin=0 ?cadeau=1 ?lecon=non ?eco=ancien,
    et ceux des autres zones : ?carte= ?niveau= ?simu=1) ne comptent que sur une copie LOCALE (localhost, 127.0.0.1, réseau privé, fichier)
    ou avec `?dev=…` dans l'adresse. Sur le site public et dans l'app, ils sont ignorés. `qDev(/re/)` = « ce paramètre ET le mode DEV ». */
-const EN_APP=!!window.Capacitor||/[?&]app=1\b/.test(location.search);
 const DEV=location.protocol==='file:'||/[?&]dev=/.test(location.search)||
   /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$|\.(local|localhost|test)$/.test(location.hostname);
+const EN_APP=!!window.Capacitor||(DEV&&/[?&]app=1\b/.test(location.search)); /* (2026-12-09, passe debug Vercel) ?app=1 en DEV seulement (DEV est donc posé avant) : sur le site public il coupait la pub et rendait la seconde chance gratuite, comme ?pub=0 ; les bancs tournent en local */
 function qDev(re){return DEV&&re.test(location.search);}
 if(EN_APP)try{document.documentElement.classList.add('ccApp');}catch(e){}
 /* ===== LA BARRE D'AIR TIME REVIENT SUR LE SITE (2026-11-24, Sacha : « remets la barre de air time sur le Vercel ») =====

@@ -113,7 +113,8 @@ function cyVouteV3(iv){
    toutes entre 0 et 1 (le tube V3 : 0,06-0,98 mesuré) ; sinon en flottants comme avant. ~400 Ko de moins par tube, ce qui paie l'attribut aIn. */
 function cyVouCoul(C){for(let i=0;i<C.length;i++)if(!(C[i]>=0&&C[i]<=1))return new THREE.Float32BufferAttribute(C,3);const u=new Uint16Array(C.length);for(let i=0;i<C.length;i++)u[i]=Math.round(C[i]*65535);return new THREE.BufferAttribute(u,3,true);}
 function cyVoute(iv){
-  if(CY_V3.on)return cyVouteV3(iv);
+  if(CY_V3.on){if(CY.poseTard&&iv[1]-iv[0]>60&&CY.grp){const vouTard9={s0:iv[0],s1:iv[1],tri:0};CY.poseTard.push(function(){const vouFait9=cyVouteV3(iv);if(vouFait9)vouTard9.tri=vouFait9.tri;});return vouTard9;} /* (2026-12-09, passe debug Vercel) en course allégée, le maillage du tube part dans les pièces étalées de cyMonuments (une par image) ; ses bornes (la collision, cyVouteHeurt) sont rendues tout de suite */
+    return cyVouteV3(iv);}
   const V=CY_VOU,len=iv[1]-iv[0];if(!(len>60)||!CY.grp)return null;
   const F9={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},step=Math.max(10,len/200),n=Math.ceil(len/step),R=V.R,P=[],C=[],I=[];
   const hsh=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);};

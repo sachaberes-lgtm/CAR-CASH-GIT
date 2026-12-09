@@ -192,7 +192,7 @@ function m2GagneEstime(){const d=SAVE.d;let t=bank();
   return Math.max(t,d.bankMax||0);}
 /* ---- LA VÉRIFICATION : une mission tombe dès que sa valeur passe le seuil (en course : 4 fois par seconde, sans la collection) ---- */
 function m2Verifie(enC){const s=m2Etat();let n=0;try{peintDefisVerifie(enC);}catch(e){console.warn('peintDefis',e);} /* (2026-11-05, le nuancier v3) les DÉFIS DES PEINTURES (« ou gagne-la ») : au même rythme que les missions */
-  for(const m of M2){if(s.ok.indexOf(m.id)>=0||!m2Dispo(m))continue;if(enC&&m.f==='collection')continue;let v=0;try{v=m2Val(m);}catch(e){continue;}
+  for(const m of M2){if(s.ok.indexOf(m.id)>=0||(enC&&m.f==='collection')||!m2Dispo(m))continue; /* (2026-12-09, passe debug Vercel) la collection sautée en course AVANT m2Dispo (4 fois par seconde) */let v=0;try{v=m2Val(m);}catch(e){continue;}
     if(v>=m2Seuil(m)){s.ok.push(m.id);s.nv.push(m.id);if(enC||m2EnC())M2R.run.push(m.id);n++;try{m2Annonce(m,enC);}catch(e){}}}
   if(n){SAVE.mark();if(!enC)try{m2Portes();}catch(e){}}return n;}
 /* l'annonce d'une mission réussie : EN COURSE, la LIGNE du bas (#m2Ligne) ; hors course, le toast. Une secrète ne dit rien d'elle */
@@ -261,14 +261,14 @@ function m2Tick(dt,kmh){if(!m2Ok()||paused)return;const s=m2Etat(),r=s.r;if(!M2R
   if(kmh>(r.kmh||0))r.kmh=Math.round(kmh);
   if(mode==='drive'||mode==='fall'){s.c.kmTot=(s.c.kmTot||0)+kmh*dt/3600;if(SND.sfx||SND.music)M2R.sonne=true;if(SND.music&&((engTier|0)+1)>=10){const E=window.POUCE_JEU&&POUCE_JEU.joue()&&POUCE_JEU.E; /* (2026-10-25) le morceau de CETTE course, à son palier 10 */
     if(E&&E.id){const L=s.c.musP10||(s.c.musP10=[]);if(L.indexOf(E.id)<0&&L.length<80){L.push(E.id);SAVE.mark();}}}}
-  {const k9=secCarte(),sg=k9.c+'/'+k9.m+'/'+(LVL.n|0);if(M2R.lv!==sg){M2R.lv=sg;m2Niveau(k9);}} /* (2026-12-09, passe debug Vercel) signé sur LVL.n (posé avec LVL.cur) et plus sur runStats.zones : au portail, zones changeait une image AVANT la carte et le niveau quitté était recompté */ /* (2026-10-22, Sacha : « tableau des peintures ») un niveau entré */
+  const k9=secCarte();if(M2R.lv!==k9.c||M2R.lvM!==k9.m||M2R.lvN!==(LVL.n|0)){M2R.lv=k9.c;M2R.lvM=k9.m;M2R.lvN=LVL.n|0;m2Niveau(k9);} /* (2026-12-09, passe debug Vercel) une seule lecture de secCarte() par image (resservie plus bas : cartes, temps joués) et la signature en trois champs : plus de chaîne neuve ni de trois petits objets à chaque image de course ; m2Raz remet M2R.lv à '' et force la relecture */ /* (2026-12-09, passe debug Vercel) signé sur LVL.n (posé avec LVL.cur) et plus sur runStats.zones : au portail, zones changeait une image AVANT la carte et le niveau quitté était recompté */ /* (2026-10-22, Sacha : « tableau des peintures ») un niveau entré */
   if(mode==='drive'&&side<0)m2Cpt('envers',kmh*dt/3600,100,'envers'); /* MONDE À L'ENVERS : 100 km sous la dalle (side < 0) */
   if(((engTier|0)+1)>=24)secGagne('guerrier'); /* SUPER GUERRIER : le palier 24 */
  /* (2026-10-22) les kilomètres à vie (LA QUEUE DE CANARD) ; SND : la partie a-t-elle eu du son ou de la musique (LA SILENCIEUSE) */
   if(nitroOn&&(mode==='drive'||mode==='fall')){s.c.nitS=(s.c.nitS||0)+dt;if(pwrNitroT>0)s.c.nmaxS=(s.c.nmaxS||0)+dt;SAVE.mark();} /* (2026-10-22) les secondes de nitro, et celles brûlées pendant une NITRO MAX */
   if(FLOW.lv===4){r.frenN=1;if(FREN.t>(r.frenT||0))r.frenT=FREN.t;}
-  const k=secCarte().c;if(k&&s.c.cartes.indexOf(k)<0){s.c.cartes.push(k);SAVE.mark();}
-  {const k9=secCarte();if(k9.c&&k9.m){const H=s.c.met||(s.c.met={}),L=H[k9.c]||(H[k9.c]=[]);if(L.indexOf(k9.m)<0){L.push(k9.m);SAVE.mark();jbqNote({meteo:k9.c+'/'+k9.m});}}} /* (2026-10-22) les temps joués, map par map (LA STRATOS) */
+  const k=k9.c;if(k&&s.c.cartes.indexOf(k)<0){s.c.cartes.push(k);SAVE.mark();}
+  {if(k9.c&&k9.m){const H=s.c.met||(s.c.met={}),L=H[k9.c]||(H[k9.c]=[]);if(L.indexOf(k9.m)<0){L.push(k9.m);SAVE.mark();jbqNote({meteo:k9.c+'/'+k9.m});}}} /* (2026-10-22) les temps joués, map par map (LA STRATOS) */
   if(k==='banquise'&&BANQ.sur>0){s.c.verglasKm=(s.c.verglasKm||0)+kmh*dt/3600;} /* (2026-10-22) les km sur le verglas du glacier (L'ICEBERG) */
   if(mode==='fall'){if(!JEAU.dans){M2R.volT+=dt;s.c.airS=(s.c.airS||0)+dt;SAVE.mark();}if(k==='nuages'&&M2R.volT>(r.vol||0))r.vol=M2R.volT;if(k==='ville')m2Tours(r);}
   if(k==='banquise'&&BANQ.glisse&&BANQ.sur===2){M2R.lac+=dt;if(M2R.lac>(r.lac||0))r.lac=M2R.lac;}else M2R.lac=0;
@@ -318,7 +318,7 @@ function m2Fin(){ // endGame (une mort, ou QUITTER) : la partie entière se juge
   if(PASS_ON)try{passPartie();}catch(e){console.warn('pass',e);} /* (2026-11-07) le pass : une partie de plus (le garde-fou des emplacements) */
   if(mortCause&&M2R.ctl>=M2K.partie){if((m2Etat().c.morts|0)>=M2K.bete){if(!(RUNX.nitro>0))m2Flag('sansnit');if(!(RUNX.coins>0))m2Flag('sanspiece');} /* (2026-11-11) un débutant les faisait sans le vouloir : à partir de la 20e mort, comme les morts « bêtes » */if(!M2R.sonne)m2Flag('silence');}
   M2R.fin=1;try{m2Verifie(false);}finally{M2R.fin=0;}{const s9=m2Etat();s9.su=s9.su.filter(function(id){return s9.ok.indexOf(id)<0;});} /* une suivie réussie se récupère : elle quitte le suivi */SAVE.flush();}
-function m2Rejoue(){const s=m2Etat();s.c.rejoue=(s.c.rejoue|0)+1;if(s.c.rejoue>(s.r.rejoue|0))s.r.rejoue=s.c.rejoue;SAVE.mark();}
+function m2Rejoue(){const s=m2Etat();if(!m2Rejoue._lance){m2Rejoue._lance=1;s.c.rejoue=0;} /* (2026-12-09, passe debug Vercel) le jeu s'ouvre sur le MENU : le premier REJOUER d'un lancement recommence la série (sauvegardée, elle survivait à la fermeture du jeu en pleine série) */s.c.rejoue=(s.c.rejoue|0)+1;if(s.c.rejoue>(s.r.rejoue|0))s.r.rejoue=s.c.rejoue;SAVE.mark();}
 function m2Menu(){const s=m2Etat();if(s.c.rejoue){s.c.rejoue=0;SAVE.mark();}}
 /* CONSOLE : dbgMissions() = chaque mission (visibles ET secrètes) : sa valeur, son seuil, réussie, prise · dbgMissions('gagne',id) = la
    réussir pour de vrai (sa récompense attend à l'écran ; une secrète joue sa révélation) · ('prend',id) · ('raz') = tout effacer

@@ -227,7 +227,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
     const H=t-b,km=(b+t)/2,l0=corps.length,ln=neon.length;nT++;nRep++;
     if(VI){corps.push(cx,km,cz,w,H,p);genre.push(0);tqC.push(cx,km,cz);}
     else{let wk=w,pk=p;for(let k=0;k<3;k++){const fr=k===2?1:.55+.17*k;corps.push(cx,b+H*fr/2,cz,wk,H*fr,pk);genre.push(0);tqC.push(cx,km,cz);wk=snap(wk*.74);pk=snap(pk*.74);}}
-    const ha=40+R.h*50;corps.push(cx,t+ha/2,cz,VI?1.4:2.4,ha,VI?1.4:2.4);genre.push(2);tqC.push(cx,km,cz);neon.push(cx,t+ha,cz,4.5,4.5,4.5);neonC.push(5);tqN.push(cx,km,cz);
+    const ha=Math.min(40+R.h*50,routeAuDessus(cx,cz,hd,t)-t-12); /* (2026-12-09, passe debug Vercel) le mât borné par la route au-dessus, comme celui des tours ordinaires : tourLibre ne garde que 60 m de vide sur le toit, le mât en faisait jusqu'à 90 (il reste ≥ 48 m : aucun volume ne disparaît, aucun tirage vr ne bouge) */corps.push(cx,t+ha/2,cz,VI?1.4:2.4,ha,VI?1.4:2.4);genre.push(2);tqC.push(cx,km,cz);neon.push(cx,t+ha,cz,4.5,4.5,4.5);neonC.push(5);tqN.push(cx,km,cz);
     if(R.cour&&!VI){neon.push(cx,t-1.4,cz,w*.74*.74*1.05,2.8,p*.74*.74*1.05);neonC.push(6);tqN.push(cx,km,cz);}
     if(VI)VTW.push([l0/6,corps.length/6,ln/6,neon.length/6,yN,0,t]);}
   /* ===== LES ANCRES DE LA ROUTE (2026-11-13, Sacha : « ça n'interagit pas assez avec l'environnement » — voir route-rythme.js, VILLE_ANCRES) =====
@@ -251,7 +251,7 @@ function* buildVoxCityG(seed,accC){ /* (lot portv) la ville en tranches : rend l
       if(perdu||!bt||bt[1]-bt[0]<200){nAx++;CITY.anc.push({t:'perdue',x:Math.round(cx),z:Math.round(cz),y:Math.round(a9.y)});continue;}
       const b=bt[0],t=bt[1],H=t-b,km=(b+t)/2;nT++;nA++;CITY.anc.push({t:'geante',x:Math.round(cx),z:Math.round(cz),y:Math.round(a9.y),w:w,top:Math.round(t)});
       let wk=w,pk=w;for(let k=0;k<3;k++){const fr=k===2?1:.55+.17*k;corps.push(cx,b+H*fr/2,cz,wk,H*fr,pk);genre.push(0);tqC.push(cx,km,cz);wk=snap(wk*.74);pk=snap(pk*.74);}
-      const ha=40+h9*50;corps.push(cx,t+ha/2,cz,2.4,ha,2.4);genre.push(2);tqC.push(cx,km,cz);neon.push(cx,t+ha,cz,4.5,4.5,4.5);neonC.push(5);tqN.push(cx,km,cz);
+      const ha=Math.min(40+h9*50,routeAuDessus(cx,cz,hd,t)-t-12); /* (2026-12-09, passe debug Vercel) même borne que les tours repères : un toit rogné par tourLibre laisse la route à 60 m */corps.push(cx,t+ha/2,cz,2.4,ha,2.4);genre.push(2);tqC.push(cx,km,cz);neon.push(cx,t+ha,cz,4.5,4.5,4.5);neonC.push(5);tqN.push(cx,km,cz);
       if(h9>.4){neon.push(cx,t-1.4,cz,w*.74*.74*1.05,2.8,w*.74*.74*1.05);neonC.push(6);tqN.push(cx,km,cz);}}
     nRep+=0;CITY.nAnc=[nA,nAx];}
   if(ech9())yield;

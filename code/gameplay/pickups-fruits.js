@@ -3,8 +3,8 @@
    (tranche + deux faces) : trois appels de dessin par pièce, ×2 faces de route, sur des centaines de pièces — et une
    facture « clip-art » au milieu d'un jeu en pixels et en facettes. Désormais : un OCTOGONE épais (la coupe low-poly
    des caisses), frappé d'un « $ » en VRAIS pixels (texture 16×16, filtrage au plus proche), UNE matière, UN appel. */
-const COIN_CV=document.createElement('canvas');COIN_CV.width=COIN_CV.height=32;
-const COIN_CV2=document.createElement('canvas');COIN_CV2.width=COIN_CV2.height=32; /* (2026-11-05, Sacha : « à la place des pièces sur la route, met des pièces de 1 et 2 euros ») la 2 €, peinte avec la 1 € : anneau d'ARGENT, cœur d'OR (l'inverse) */
+const COIN_CV=document.createElement('canvas');COIN_CV.width=COIN_CV.height=32;COIN_CV.getContext('2d',{willReadFrequently:true}); /* (2026-12-09, passe debug Vercel) relue par pieceUsure (getImageData) à chaque changement de pièce : la toile reste en mémoire CPU, comme orbite-lune ou burn-out */
+const COIN_CV2=document.createElement('canvas');COIN_CV2.width=COIN_CV2.height=32;COIN_CV2.getContext('2d',{willReadFrequently:true}); /* (2026-11-05, Sacha : « à la place des pièces sur la route, met des pièces de 1 et 2 euros ») la 2 €, peinte avec la 1 € : anneau d'ARGENT, cœur d'OR (l'inverse) */
 /* (2026-10-14, passe graphismes) LA SAPÈQUE DES PICS DE JADE — Sacha : « dans la map montagne chinoise, change les pièces qui sont pour
    l'instant vertes en pièces chinoises avec un carré, un trou carré à l'intérieur ». Le vert venait de la palette 'Y' de coinPeint (champ
    de jade #6ff0ae). Sur la piste jade (mode classique ET Soleil de Jade : la clé 'Y' de coinSymbole, l'appel de buildJade ne bouge pas) la
@@ -122,7 +122,7 @@ function pieceUsure(cv,graine,bloc){
     d[i]=Math.max(0,Math.min(255,r*k));d[i+1]=Math.max(0,Math.min(255,g*k));d[i+2]=Math.max(0,Math.min(255,b*k));}
   c.putImageData(im,0,0);}
 function coinPeintU(sym){coinPeint(sym);pieceUsure(COIN_CV,7411,sym==='E'?1:2);if(sym==='E')pieceUsure(COIN_CV2,7412,1);}
-const coinTex=(function(){coinPeintU('E');const cv=COIN_CV;
+const coinTex=(function(){coinPeintU('E');coinSymbole.k='E';const cv=COIN_CV; /* (2026-12-09, passe debug Vercel) la toile est déjà peinte en euros : le 1er coinSymbole('E') du départ ne la repeint ni ne la relit plus (getImageData ×2 de trop, l'avertissement willReadFrequently) */
   /* (2026-09-26, vague 2) LES PIÈCES NE SCINTILLENT PLUS AU LOIN. Filtrée au plus proche EN RÉDUCTION et sans mipmaps, la pièce de
      16 pixels tirait un texel au hasard à chaque image dès 40 m : moiré, et une rangée de pièces clignotait comme des lampadaires.
      Désormais des mipmaps (la pièce lointaine devient un disque d'or moyen, stable) ; en AGRANDISSEMENT on garde le plus proche : de

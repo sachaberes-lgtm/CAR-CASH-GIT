@@ -79,8 +79,9 @@ function nuEmbBati(){ // appelée à la fin de buildCoton (le niveau NUAGES, jam
   if(nm+ne>0){const m=new THREE.Mesh(mkg(PA,AA,DA),M.add);m.name='nuEmbLumiere';m.frustumCulled=false;m.renderOrder=3;m.matrixAutoUpdate=false;m.visible=NUEMB.vis;m.onBeforeRender=tick;COTON.root.add(m);NUEMB.A=m;}
   if(no>0){const m=new THREE.Mesh(mkg(PB,AB,DB),M.nrm);m.name='nuEmbOiseaux';m.frustumCulled=false;m.renderOrder=3;m.matrixAutoUpdate=false;m.visible=NUEMB.vis;m.onBeforeRender=tick;COTON.root.add(m);NUEMB.B=m;}
   const U=NUEMB.U;U.uC0.value.fromArray(A.c0);U.uC1.value.fromArray(A.c1);U.uC2.value.fromArray(A.c2);U.uC3.value.fromArray(A.c3);U.uCb.value.fromArray(A.cb);U.uG.value.fromArray(A.g);NUEMB.sig=mt;
-  if(!NUEMB.chaud&&typeof renderer!=='undefined'){NUEMB.chaud=true;try{const sc=new THREE.Scene(),a=NUEMB.A,b=NUEMB.B; // le programme se compile ICI, sous le voile du JOUER, pas à la 1re image en course
-    for(const m9 of [a,b])if(m9){sc.add(m9);}renderer.compile(sc,camera);for(const m9 of [a,b])if(m9){sc.remove(m9);COTON.root.add(m9);}}catch(e9){}}
+  if(!NUEMB.chaud&&typeof renderer!=='undefined'){NUEMB.chaud=true;const enfEmb9=scene.children;try{const a=NUEMB.A,b=NUEMB.B; // le programme se compile ICI, sous le voile du JOUER, pas à la 1re image en course
+    /* (2026-12-09, passe debug Vercel) SOUS LES LUMIÈRES DE LA SCÈNE (même recette que chauffeRendu(que)) : leur nombre est écrit dans le programme, la scène vide en compilait un que la course n'utilise jamais. Le temps du compile, la scène ne garde que ses lumières et ces deux maillages (qui restent dans COTON.root) */
+    scene.children=enfEmb9.filter(function(o){return o.isLight;});for(const m9 of [a,b])if(m9)scene.children.push(m9);renderer.compile(scene,camera);}catch(e9){}finally{scene.children=enfEmb9;}}
 }
 window.dbgEmbNuages=function(a,o){ /* (banc) sans argument : l'état · true/false : montrer / cacher · ('nu',{nuK,nuR,nuLav…}) : la matière des cumulus de l'ambiance courante, à chaud · ('u',{uG:[…],uC0:[…]…}) */
   if(a==='nu'){const n=BIO.name,B=BIOMES[n];if(B&&o){Object.assign(B,JSON.parse(JSON.stringify(o)));bioGo(n,.01);bioStep(1);}return B&&{bio:n,nuLav:B.nuLav,nuR:B.nuR,nuK:B.nuK};}

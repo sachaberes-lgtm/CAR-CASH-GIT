@@ -46,7 +46,8 @@ function triEnv(w,pk,att,dec){ // un gain à enveloppe : montée de att s, retom
   const g=AC.createGain();g.gain.setValueAtTime(.0001,w);g.gain.linearRampToValueAtTime(pk,w+att);g.gain.exponentialRampToValueAtTime(.0001,w+att+dec);return g;
 }
 function triBruit(w,len){ // une source de bruit blanc (tampon en cache : noiseBuf)
-  const s=AC.createBufferSource();s.buffer=noiseBuf(Math.max(.06,len));s.start(w);s.stop(w+len+.05);return s;
+  const s=AC.createBufferSource();if(len>2){s.buffer=noiseBuf(2);s.loop=true;}else s.buffer=noiseBuf(Math.max(.06,len)); /* (2026-12-09, passe debug Vercel) une MONTÉE (2,7 à 5,9 s selon le tempo) boucle le bruit de 2 s déjà cuit : elle en fabriquait un de sa durée exacte, synthèse en pleine frénésie et jusqu'à 3 tampons d'environ 1 Mo gardés par tempo */
+  s.start(w);s.stop(w+len+.05);return s;
 }
 function triBoum(w,v,out){ // le grave de l'impact : un sinus qui PLONGE (150 → 38 Hz) puis tient, saturé (les harmoniques s'entendent sur un haut-parleur de téléphone)
   const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(150,w);o.frequency.exponentialRampToValueAtTime(38,w+.3);

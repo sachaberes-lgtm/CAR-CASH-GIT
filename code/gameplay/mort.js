@@ -423,9 +423,7 @@ function boomDetone(){ // (2026-10-15) LA DÉTONATION — tout de suite (vide, a
      Même grondement pour toutes, un peu allégé (.35/.5 → .3, sub .3) : `boomSnd` part dans la même milliseconde sur le même bus. */
   if(!SONV2){noiseBurst(1.2,.3,240);subBoom(.3);}
   else{const mc9={vide:'mort.vide',air:'mort.air',arret:'mort.arret',police:'mort.police'}[mortCause];if(mc9&&!TUTO.on)sfx(mc9);} // (console) chaque mort a sa signature (sauf à l'auto-école : un crash n'y est qu'un RATÉ), par-dessus l'explosion : on ENTEND pourquoi on est mort · (2026-09-30) le SATELLITE percuté (PLUIE DE SATELLITES) : l'arc électrique qui grille, `mort.foudre` — cuit dans la banque, joué nulle part jusqu'ici
-  if(level>=4){
-    shake=Math.max(shake,level===5?3.6:3);
-  }
+  /* (2026-12-09, passe debug Vercel) retiré : la secousse « level>=4 » (reste de l'époque où level était une progression) était écrasée plus bas par shake=2.6, pour toutes les caisses */
   // (2026-09-26, audit rendu) on RECYCLE la lumière dorée de la pose (toujours en scène, à 0) : le nombre de lumières ne change plus,
   // aucun programme ne se recompile — c'était un gel de 1,5 s (PC) pile sur l'explosion
   boomLight=swapLight;boomLight.color.set(BOOMV.li);boomLight.distance=460;boomLight.intensity=7;boomLight.position.copy(boomPos);
