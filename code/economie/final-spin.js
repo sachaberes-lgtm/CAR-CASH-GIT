@@ -321,7 +321,7 @@ function spinAppui(){ // le tirage : un jeton du plateau part dans la fente, le 
   try{if(SONV2)sfx('spin.jeton',{t:.28});}catch(e){} /* (2026-10-15 soir) le jeton tinte sur la lèvre de la fente, roule dans la goulotte */
   spinPlateau(true);spinLabels();
   spinLance(spinTire());}
-function spinLance(R){ // les trois rouleaux : l'élan, la course, la pose — positions en SYMBOLES, vitesse en symboles par seconde
+function spinLance(R){SPIN.att=R; /* (2026-12-09, passe debug Vercel) le tirage en attente : versé par spinFilet si la page part pendant les rouleaux */ // les trois rouleaux : l'élan, la course, la pose — positions en SYMBOLES, vitesse en symboles par seconde
   SPIN.roule=true;SPIN.el.classList.add('roule');SPIN.el.classList.remove('gagne','jackpot');SPIN.gEl.className='spGain attente';SPIN.gEl.innerHTML='<span>'+sansAcc(TR('TAPE POUR BLOQUER'))+'</span>'; /* (2026-11-10, Sacha : « quand on tape ça bloque une roue, en trois taps on a la récompense ») */spinDeverrouille();
   const V=19,T0=performance.now(),tease=R.s[0]===R.s[1],N=SPIN.N;
   /* la POSE : passé son heure (stop[r]), un rouleau file jusqu'à ce que son symbole soit à 6-7,5 crans (9-11 pour le suspense), puis freine
@@ -417,6 +417,7 @@ function spinEpique(){
   const L=[];for(let i=0;i<CARS.length;i++){if(spinEpiqueOk(i,mis))L.push(i);}
   return L.length?L[(Math.random()*L.length)|0]:-1;}
 function spinDonne(R){ // le lot, dans la sauvegarde — l'argent au compte, les bons dans leurs tiroirs, le jeton au plateau, la caisse au garage
+  if(R.donne)return;R.donne=1;if(SPIN.att===R)SPIN.att=null; /* (2026-12-09, passe debug Vercel) versé UNE fois : par la fin des rouleaux (spinPaye) ou par spinFilet */
   const L=R.lot;R.car=-1;R.cash=L.cash|0;
   if(L.voiture){const i=spinEpique();if(i>=0){if(!Array.isArray(SAVE.d.owned))SAVE.d.owned=[];if(SAVE.d.owned.indexOf(i)<0)SAVE.d.owned.push(i);
     try{carWas[i]=true;}catch(e){} /* la machine la fête : la course suivante ne la recrie pas « NOUVELLE CAISSE » */R.car=i;R.cash=0;}}
@@ -425,6 +426,8 @@ function spinDonne(R){ // le lot, dans la sauvegarde — l'argent au compte, les
   if(L.bon)SAVE.d[L.bon]=Math.min(3,(SAVE.d[L.bon]|0)+1);
   if(L.jeton)SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+L.jeton);
   SAVE.flush();}
+function spinFilet(){try{if(SPIN.att)spinDonne(SPIN.att);}catch(e){}} /* (2026-12-09, passe debug Vercel) la page part en plein tirage (F5, onglet fermé, appel sur le téléphone) : le jeton était déjà débité et écrit au levier, le lot n'était versé qu'à la fin des rouleaux (rAF) — il suit maintenant le jeton sur le disque. Au retour, spinPaye ne le reverse pas (R.donne) */
+addEventListener('pagehide',spinFilet);document.addEventListener('visibilitychange',function(){if(document.hidden)spinFilet();});
 function spinPaye(R){ // le gain : donné TOUT DE SUITE, puis l'écran de la machine le raconte
   spinDonne(R);const L=R.lot,coeurDirect=L.id==='coeur'&&chanceCoeurOk(),gros=R.i>=2,jack=L.id==='sept',C=R.cash|0,V=R.car>=0; /* (2026-10-19) C = l'argent VERSÉ (0 quand le 7 donne une caisse), V = une caisse gagnée */
   SPIN.gEl.className='spGain '+(jack?'jackpot':gros?'gros':R.i>=0?'lot':'conso')+(V?' voit':'');

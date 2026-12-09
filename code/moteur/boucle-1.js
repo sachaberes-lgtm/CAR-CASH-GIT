@@ -60,7 +60,7 @@ function loop(now){
      cadence n'est plus régulière et l'anti-yoyo (plafond mémorisé) reprend la main. Banc : scratchpad gfx2-etal/r30.js. */
   loop._jit=(loop._jit==null?4:loop._jit)*.95+Math.abs(ms9-(loop._ms||16))*.05;
   {const cad9=(loop._ms||16)>29.5&&(loop._ms||16)<37.5;if(cad9&&loop._jit<2)loop._r30T=now+2500; // tenu 2,5 s : une image sautée (66 ms) ne fait pas basculer
-   loop._r30=cad9&&now<(loop._r30T||0);}
+   loop._r30=cad9&&now<(loop._r30T||0)&&!(POSTE.auto&&CAD.w>12);} /* (2026-12-09, passe debug Vercel) l'ordinateur : 30 i/s réguliers avec plus de 12 ms de travail par image, c'est la synchro d'un processeur qui bute, pas un écran bridé (même seuil que posteCadOk) : l'échelle QL et le juge du poste peuvent alors descendre */
   loop._spk=(loop._spk||0)*.985+(ms9>(loop._r30?45:26)?1:0);
   QLR.a[QLR.i]=ms9;QLR.i=(QLR.i+1)%QLR.a.length;if(QLR.n<QLR.a.length)QLR.n++; sondeFluide(now,ms9); // (tour 2) l'anneau des 60 dernières images, lu par les centiles
   /* ⚠ LENTEUR SOUTENUE, JAMAIS UN PIC (2026-09-24) — toujours vrai : on ne dégrade que « calme » (ni reconstruction de zone, ni retour
