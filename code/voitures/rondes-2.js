@@ -314,7 +314,8 @@ k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},g:{g:'g',c:0x172231},
     D.box('K',.13,.29,.02,x,.695,ZQ-.004);                                                                // la cuvette noire
     D.box('L',.12,.175,.012,x,.75,ZQ-.012);D.box('O',.12,.075,.012,x,.605,ZQ-.012);D.box('w',.12,.02,.012,x,.555,ZQ-.012);   // rouge, orange, recul
     D.box('k',.05,.07,.06,sd*.585,.43,ZQ-.005);});                                                      // les butoirs caoutchouc de la lame
-  D.box('R',.70,.20,.016,0,.655,ZQ-.005);D.box('c',.70,.014,.016,0,.762,ZQ-.008);D.box('k',.38,.13,.012,0,.645,ZQ-.012);D.box('w',.34,.10,.012,0,.645,ZQ-.018);   // le tableau de poupe en RELIEF (la tôle, un décroché), son jonc chromé, la plaqueD.box('c',.10,.03,.03,0,.905,-1.665);D.box('k',.34,.012,.02,.10,1.025,-1.562,-.83,0,0);D.box('k',.03,.03,.03,-.07,1.02,-1.57,-.83,0,0);
+  D.box('R',.70,.20,.016,0,.655,ZQ-.005);D.box('c',.70,.014,.016,0,.762,ZQ-.008);D.box('k',.38,.13,.012,0,.645,ZQ-.012);D.box('w',.34,.10,.012,0,.645,ZQ-.018);   /* le tableau de poupe en RELIEF (la tôle, un décroché), son jonc chromé, la plaque */
+  /* (2026-12-09, passe debug Vercel) la serrure du hayon et l'essuie-glace arrière, avalés par le // de fin de ligne */D.box('c',.10,.03,.03,0,.905,-1.665);D.box('k',.34,.012,.02,.10,1.025,-1.562,-.83,0,0);D.box('k',.03,.03,.03,-.07,1.02,-1.57,-.83,0,0);
   // les RÉTROS ronds chromés sur leur tige, la POIGNÉE de porte, les ESSUIE-GLACES
   D.sym(sd=>{D.box('k',.09,.016,.02,sd*.675,.895,.60,0,sd*.30,sd*.45);D.cyl('c',.046,.03,10,sd*.725,.925,.585,'z');D.cyl('g',.036,.012,10,sd*.725,.925,.569,'z');
     D.box('c',.014,.026,.13,sd*.708,.80,-.10,0,0,sd*.225);

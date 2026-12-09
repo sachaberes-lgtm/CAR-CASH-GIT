@@ -49,7 +49,7 @@ const FPS_CAP=!/[?&]fps=0\b/.test(location.search); /* (2026-10-20) le plafond �
 const FPS={rp:0,eN:0,n:1,per:1000/60,der:0,a:new Float32Array(90)};
 function fpsSaute(now){ // en tête de loop : rend true si cette image d'écran se saute
   const d=now-FPS.rp;FPS.rp=now;if(d>2&&d<100)FPS.a[FPS.eN++]=d;
-  if(FPS.eN>=90){FPS.a.sort();FPS.per=FPS.a[45];FPS.n=Math.max(1,Math.floor(1000/FPS.per/60+.2));FPS.eN=0;}
+  if(FPS.eN>=90){FPS.a.sort();FPS.per=FPS.a[45];FPS.n=Math.max(1,Math.floor(1000/FPS.per/60+.05)); /* (2026-12-09, passe debug Vercel) +.05 et non +.2 : la marge garde 59,94 / 119,88 / 239,76 à 1 / 2 / 4, mais les écrans 168-179 Hz ne tombent plus sous 60 i/s */FPS.eN=0;}
   if(FPS.n<2)return false;
   if(now-FPS.der<FPS.per*(FPS.n-.5))return true;
   FPS.der=now;return false;}

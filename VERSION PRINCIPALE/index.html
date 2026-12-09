@@ -53017,7 +53017,8 @@ k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},g:{g:'g',c:0x172231},
     D.box('K',.13,.29,.02,x,.695,ZQ-.004);                                                                // la cuvette noire
     D.box('L',.12,.175,.012,x,.75,ZQ-.012);D.box('O',.12,.075,.012,x,.605,ZQ-.012);D.box('w',.12,.02,.012,x,.555,ZQ-.012);   // rouge, orange, recul
     D.box('k',.05,.07,.06,sd*.585,.43,ZQ-.005);});                                                      // les butoirs caoutchouc de la lame
-  D.box('R',.70,.20,.016,0,.655,ZQ-.005);D.box('c',.70,.014,.016,0,.762,ZQ-.008);D.box('k',.38,.13,.012,0,.645,ZQ-.012);D.box('w',.34,.10,.012,0,.645,ZQ-.018);   // le tableau de poupe en RELIEF (la tôle, un décroché), son jonc chromé, la plaqueD.box('c',.10,.03,.03,0,.905,-1.665);D.box('k',.34,.012,.02,.10,1.025,-1.562,-.83,0,0);D.box('k',.03,.03,.03,-.07,1.02,-1.57,-.83,0,0);
+  D.box('R',.70,.20,.016,0,.655,ZQ-.005);D.box('c',.70,.014,.016,0,.762,ZQ-.008);D.box('k',.38,.13,.012,0,.645,ZQ-.012);D.box('w',.34,.10,.012,0,.645,ZQ-.018);   /* le tableau de poupe en RELIEF (la tôle, un décroché), son jonc chromé, la plaque */
+  /* (2026-12-09, passe debug Vercel) la serrure du hayon et l'essuie-glace arrière, avalés par le // de fin de ligne */D.box('c',.10,.03,.03,0,.905,-1.665);D.box('k',.34,.012,.02,.10,1.025,-1.562,-.83,0,0);D.box('k',.03,.03,.03,-.07,1.02,-1.57,-.83,0,0);
   // les RÉTROS ronds chromés sur leur tige, la POIGNÉE de porte, les ESSUIE-GLACES
   D.sym(sd=>{D.box('k',.09,.016,.02,sd*.675,.895,.60,0,sd*.30,sd*.45);D.cyl('c',.046,.03,10,sd*.725,.925,.585,'z');D.cyl('g',.036,.012,10,sd*.725,.925,.569,'z');
     D.box('c',.014,.026,.13,sd*.708,.80,-.10,0,0,sd*.225);
@@ -90025,7 +90026,8 @@ function richInit(){
   M.montre=metal(richTexMontre(),150);M.montreArg=metal(richTexMontreArg(),230);M.argent=metal(richTexUni('#dfe4ec'),230);M.cigare=metal(richTexUni('#5a3418'),35);M.cendre=metal(richTexUni('#8d8a85'),12); // (2026-10-21, Léo : « une montre argentée, Rolex ») la même montre en acier, cadran argent soleillé, bracelet Oyster — une sur deux
   M.cranes=[['#fbf9ff',[1,1,1]]].map(function(P){const m9=metal(richTexUni(P[0]),190);m9.userData.gc=P[1];return m9;}); // (2026-10-21, Léo : « enlève les crânes colorés, garde la blanche, plus stylée ») UN SEUL crâne : blanc nacré, vernis serré — plus de pastels
   M.jetons=[['#c61b2c','5'],['#1d8f3a','25'],['#18181d','100'],['#6a2a9a','500'],['#e09a12','1000']].map(function(J){return richMat(RICH_FS_SOUPLE,{uMap:{value:richTexJeton(J[0],J[1])},uSheen:{value:new THREE.Color(1,1,1)},uSheenK:{value:.28},uBend:{value:0}},{SOUPLE:1},THREE.DoubleSide);}); // la terre cuite des jetons : mate, un peu de lustre
-  M.carte=metal(richTexCarte(),130);M.champagne=metal(richTexChampagne(),90);M.vins=[M.champagne].concat(RICH_VINS.map(function(V9){return metal(richTexVin(V9),V9.shin||100);})); // (2026-10-16) les vins : le programme du métal, comme le champagne (0 compilé de plus)M.noir=metal(richTexUni('#16121c'),60);
+  M.carte=metal(richTexCarte(),130);M.champagne=metal(richTexChampagne(),90);M.vins=[M.champagne].concat(RICH_VINS.map(function(V9){return metal(richTexVin(V9),V9.shin||100);})); /* (2026-10-16) les vins : le programme du métal, comme le champagne (0 compilé de plus) */
+  M.noir=metal(richTexUni('#16121c'),60); /* (2026-12-09, passe debug Vercel) sortie du commentaire // qui l'avalait : les creux des crânes prenaient la matière blanche par défaut de three */
   M.liasse=richMat(RICH_FS_SOUPLE,{uMap:{value:richTexLiasse()},uSheen:{value:new THREE.Color(.49,1,.62)},uSheenK:{value:.2},uBend:{value:0}},{SOUPLE:1},THREE.DoubleSide); // la liasse ne plie pas
   Gm.piece=richPiece();Gm.billet=new THREE.PlaneGeometry(1,.46,16,4);Gm.trefle=new THREE.PlaneGeometry(1,1,6,6);
   M.coeur=new THREE.ShaderMaterial({uniforms:Object.assign({},RICH_U,{uRouge:{value:new THREE.Color(.95,.12,.3)},uFuch:{value:new THREE.Color(1,.38,.74)},uBlanc:{value:1},uA:{value:.2},uPop:{value:0}}),vertexShader:RICH_VS_COEUR,fragmentShader:RICH_FS_COEUR,
@@ -92905,7 +92907,7 @@ function garageRender(dt){ // la caisse sur son plateau, la caméra tourne à 36
   let fovG=52*FOV_K*(1+(VC.fov-1)*VK);
   // (2026-09-26) l'onglet VOITURES porte la barre des familles et la bande de vignettes : la caisse doit monter dans le cadre
   // (visée plus basse, un peu de recul) — sinon elle tourne DERRIÈRE les vignettes. Transition douce entre les onglets.
-  garageRender._v=(garageRender._v||0)+(((SHOP.tab==='voiture'&&gEl&&!gEl.classList.contains('quiet')&&!gEl.classList.contains('menu')&&!gEl.classList.contains('vitrine'))?1:0)-(garageRender._v||0))*.12; // (2026-10-04) en VITRINE non plus : pas de bande de vignettes // (2026-09-30) pas au MENU : il n'a pas de bande de vignettes (la caméra reculait pour elle, la caisse flottait dans le vide en portrait)
+  garageRender._v=(garageRender._v||0)+(((SHOP.tab==='voiture'&&gEl&&!gEl.classList.contains('quiet')&&!gEl.classList.contains('menu')&&!gEl.classList.contains('vitrine'))?1:0)-(garageRender._v||0))*(dt>0?1-Math.exp(-dt*7.7):.12); /* (2026-12-09, passe debug Vercel) .12 par image à 60 i/s, mais au temps et non à l'image (à 144 Hz le fondu allait 2,4 fois plus vite) ; dt nul (le calage, six passes) garde .12 */ // (2026-10-04) en VITRINE non plus : pas de bande de vignettes // (2026-09-30) pas au MENU : il n'a pas de bande de vignettes (la caméra reculait pour elle, la caisse flottait dans le vide en portrait)
   const vG=garageRender._v*POR;
   let dG0=garageDist*(1+POR*.34)*(1+vG*.12)*(gEl&&gEl.classList.contains('menu')?.8+.02*POR:1); // (debout ×.82 et plus de recul pour la bande de vignettes : la caisse de PROFIL — le plateau la tourne — tient encore dans la largeur) // (2026-09-30) au MENU il n'y a plus d'onglets en bas : la caméra s'approche, la caisse est le sujet
   // (2026-09-26, audit rendu) le recul pouvait atteindre ~12 m alors que rien de haut n'est garanti libre au-delà de 8,3 m : la caméra
@@ -96526,7 +96528,7 @@ const FPS_CAP=!/[?&]fps=0\b/.test(location.search); /* (2026-10-20) le plafond �
 const FPS={rp:0,eN:0,n:1,per:1000/60,der:0,a:new Float32Array(90)};
 function fpsSaute(now){ // en tête de loop : rend true si cette image d'écran se saute
   const d=now-FPS.rp;FPS.rp=now;if(d>2&&d<100)FPS.a[FPS.eN++]=d;
-  if(FPS.eN>=90){FPS.a.sort();FPS.per=FPS.a[45];FPS.n=Math.max(1,Math.floor(1000/FPS.per/60+.2));FPS.eN=0;}
+  if(FPS.eN>=90){FPS.a.sort();FPS.per=FPS.a[45];FPS.n=Math.max(1,Math.floor(1000/FPS.per/60+.05)); /* (2026-12-09, passe debug Vercel) +.05 et non +.2 : la marge garde 59,94 / 119,88 / 239,76 à 1 / 2 / 4, mais les écrans 168-179 Hz ne tombent plus sous 60 i/s */FPS.eN=0;}
   if(FPS.n<2)return false;
   if(now-FPS.der<FPS.per*(FPS.n-.5))return true;
   FPS.der=now;return false;}
