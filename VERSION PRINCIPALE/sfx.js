@@ -125,7 +125,8 @@ function charge(){
     const now=performance.now(),n=S.ac?S.ac.currentTime:0;
     for(const cle in S.buf){if(!B.d[cle]||garde(cle)||now-(S.use[cle]||0)<vie||(seul&&!seul[cle]))continue;
       const L=S.voix[cle.split('#')[0]];let vive=false;if(L)for(const x of L)if(x.fin>n){vive=true;break;}if(vive)continue;
-      delete S.buf[cle];delete S.off[cle];S.nDec--;S.evinces++;}};
+      delete S.buf[cle];delete S.off[cle];S.nDec--;S.evinces++;if(L)L.length=0;} /* (2026-12-09, passe debug Vercel) les voix finies lâchent leur source : elles gardaient l'AudioBuffer joignable et l'éviction ne rendait rien des sons JOUÉS */
+    for(const g9 in S.grp)if(n-S.grp[g9].t>1)S.grp[g9].voix.length=0;};
   if(DEMANDE)setInterval(function(){if(S.enCourse)return;evince(VIE);},10000); // L'ÉVICTION — (2026-11-10, refonte du son) JAMAIS pendant une course : un son de course muet depuis 60 s (un pouvoir, la fronde, la récolte) rendait son tampon et repartait 75 à 115 ms EN RETARD à son prochain appel (mesuré à la fumée) ; la course est un paquet, rendu à la mort (finCourse)
   /* ===== LA COURSE EST UN PAQUET (2026-11-07, Perf 3 P1, DIR-02/SON-02 : « libérer entre deux courses ce qui n'est pas en jeu ») =====
      MESURÉ (banc, iPhone émulé) : 15,5 Mo de PCM au menu (fiches `pre:1` + `ui.*`), 21-26 Mo en course ; l'éviction à 60 s ne rendait rien pendant l'écran de fin
