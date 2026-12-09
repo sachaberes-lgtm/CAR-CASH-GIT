@@ -43,7 +43,7 @@ function premiereFoisEtape(k){ /* (2026-11-09, chasse : renommée, elle masquait
    quatre textures (192-512 px) montent : la chauffe du menu ne faisait que `renderer.compile` de ces moteurs gardés (`ENG_PRET`) et des trois quads de la carte.
    · `premCartes` : les trois quads dessinés pour de bon, à l'échelle zéro, sur la toile (la cible de la vraie carte) ;
    · `premMoteursTic` : une chaîne de petites tranches (350 ms), lancée par le menu, qui attend la fin de la chauffe des moteurs (`CHAUFFE_R.fait`), jamais pendant
-     une course, un lâcher ou un piqué, et dessine UN moteur gardé par tranche dans `engRT` — sauf si ses programmes ont déjà été dessinés. */
+     une course, un lâcher ou un piqué, et dessine UN moteur gardé par tranche dans un tampon de travail (`PREMM.rt`, clone d'`engRT`), garage ouvert compris (2026-12-09) — sauf si ses programmes ont déjà été dessinés. */
 function premCartes(){
   if(typeof engCarteQuad==='undefined'||!engVigQuadScene)return;
   const q=[engCarteQuad,engHalo,engNoir],v=q.map(function(o){return o.visible;}),s=q.map(function(o){return o.scale.clone();}),vq=engVigQuad.visible,ac=renderer.autoClear,t0=renderer.getRenderTarget();
@@ -61,7 +61,7 @@ function premMoteurUn(){ /* dessine UN moteur gardé dont les programmes n'ont p
       for(const k of cles)PREMM.vus.add(k);
       if(!PREMM.feu){PREMM.feu=new THREE.Mesh(engVigFeuGeo,engVigFeuMat);PREMM.feu.frustumCulled=false;}
       engVigScene.add(g);engVigScene.add(PREMM.feu);
-      try{engVigRendRT(engRT);}finally{engVigScene.remove(g);engVigScene.remove(PREMM.feu);}
+      try{engVigRendRT(PREMM.rt||(PREMM.rt=engRT.clone()));}finally{ /* (2026-12-09, passe debug Vercel) un tampon de travail (même format, mêmes programmes) : la vignette affichée au garage (engRT) n'est plus touchée */engVigScene.remove(g);engVigScene.remove(PREMM.feu);}
     }
   }
   return false;
@@ -70,8 +70,8 @@ function premMoteursTic(){
   if(!PREM_ON||PREMM.fini||++PREMM.n>700)return;
   let libre=false;
   try{
-    libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go&&!garageOn;
-    if(libre&&premMoteurUn()){PREMM.fini=true;return;}
+    libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go; /* (2026-12-09, passe debug Vercel) plus de !garageOn : l'accueil EST le garage, la chaîne attendait un écran qui n'existe pas avant la 1re partie et ne tournait jamais */
+    if(libre&&premMoteurUn()){PREMM.fini=true;if(PREMM.rt){PREMM.rt.dispose();PREMM.rt=null;}return;}
   }catch(e){console.warn('premMoteursTic',e);}
   setTimeout(premMoteursTic,libre?250:900);
 }

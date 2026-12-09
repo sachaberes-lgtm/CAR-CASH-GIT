@@ -296,12 +296,12 @@ function dragonDecorBuild(){
 }
 function dragonDecor(dt){
   const on=false&&pwrAurT>0&&!(mode==='boom'||gameOver); /* (2026-10-21, Léo : « enlève le rond chelou transparent ») plus d'oeil dans le ciel */
+  /* (2026-12-09, passe debug Vercel) le compteur d'aura hypnotique, AVANT la sortie du disque retiré : sans la chauffe (DRG_DEC null), la classe hyp n'était jamais posée */
+  if(!DRG_EL.e)DRG_EL.e=document.getElementById('auraV2');
+  if(DRG_EL.e){const h9=pwrAurT>0;if(DRG_EL._h!==h9){DRG_EL._h=h9;DRG_EL.e.classList.toggle('hyp',h9);}}
   if(!DRG_DEC){if(!on)return;dragonDecorBuild();}
   const D=DRG_DEC;D.a+=((on?.5:0)-D.a)*Math.min(1,dt*2.5);D.m.visible=D.a>.01;D.m.material.uniforms.uA.value=D.a;
   if(D.m.visible){camera.getWorldDirection(DRG_V);D.m.position.copy(camera.position).addScaledVector(DRG_V,620);D.m.position.y+=190;D.m.updateMatrixWorld(true);}
-  // le compteur d'aura hypnotique
-  if(!DRG_EL.e)DRG_EL.e=document.getElementById('auraV2');
-  if(DRG_EL.e){const h9=pwrAurT>0;if(DRG_EL._h!==h9){DRG_EL._h=h9;DRG_EL.e.classList.toggle('hyp',h9);}}
 }
 {const st=document.createElement('style');st.textContent='#auraV2.hyp #avVal{animation:drgHue 1.8s linear infinite}@keyframes drgHue{0%{filter:hue-rotate(0deg) drop-shadow(0 0 6px #e0157a)}50%{filter:hue-rotate(90deg) drop-shadow(0 0 9px #7ad040)}100%{filter:hue-rotate(0deg) drop-shadow(0 0 6px #e0157a)}}';document.head.appendChild(st);}
 
@@ -416,7 +416,7 @@ window.dbgRaisin=function(k){if(k==='vide')fallTR=airMax()+.05;return {stage:RAI
    Quelques secondes après le chargement, au menu : un exemplaire de chaque fruit-pouvoir (et son aura), l'objet des éclairs, l'anneau de l'onde de choc et le disque du
    décor Genjutsu sont posés une fois dans la scène, compilés hors écran, puis retirés — le 1er citron de la partie ne fait pas saccader l'image. */
 function fruitsChauffe(){
-  if(fruitsChauffe.ok||(started&&!gameOver))return;fruitsChauffe.ok=true;
+  if(fruitsChauffe.ok)return;if(started&&!gameOver){setTimeout(fruitsChauffe,4000);return;}fruitsChauffe.ok=true; /* (2026-12-09, passe debug Vercel) une course en cours à T+9 s : on réessaie 4 s plus tard (avant, la chauffe était abandonnée pour toute la séance) */
   try{const g=new THREE.Group();for(const k of ['n','v','x','a','m']){const m=mkPower(k,1);g.add(m);}
     if(!ZAP.grp)zapBuild();if(!DRG_DEC)dragonDecorBuild();
     scene.add(g);ZAP.ring.visible=true;ZAP.grp.visible=true;DRG_DEC.m.visible=true;raisinAiles().visible=true;

@@ -69956,12 +69956,12 @@ function dragonDecorBuild(){
 }
 function dragonDecor(dt){
   const on=false&&pwrAurT>0&&!(mode==='boom'||gameOver); /* (2026-10-21, Léo : « enlève le rond chelou transparent ») plus d'oeil dans le ciel */
+  /* (2026-12-09, passe debug Vercel) le compteur d'aura hypnotique, AVANT la sortie du disque retiré : sans la chauffe (DRG_DEC null), la classe hyp n'était jamais posée */
+  if(!DRG_EL.e)DRG_EL.e=document.getElementById('auraV2');
+  if(DRG_EL.e){const h9=pwrAurT>0;if(DRG_EL._h!==h9){DRG_EL._h=h9;DRG_EL.e.classList.toggle('hyp',h9);}}
   if(!DRG_DEC){if(!on)return;dragonDecorBuild();}
   const D=DRG_DEC;D.a+=((on?.5:0)-D.a)*Math.min(1,dt*2.5);D.m.visible=D.a>.01;D.m.material.uniforms.uA.value=D.a;
   if(D.m.visible){camera.getWorldDirection(DRG_V);D.m.position.copy(camera.position).addScaledVector(DRG_V,620);D.m.position.y+=190;D.m.updateMatrixWorld(true);}
-  // le compteur d'aura hypnotique
-  if(!DRG_EL.e)DRG_EL.e=document.getElementById('auraV2');
-  if(DRG_EL.e){const h9=pwrAurT>0;if(DRG_EL._h!==h9){DRG_EL._h=h9;DRG_EL.e.classList.toggle('hyp',h9);}}
 }
 {const st=document.createElement('style');st.textContent='#auraV2.hyp #avVal{animation:drgHue 1.8s linear infinite}@keyframes drgHue{0%{filter:hue-rotate(0deg) drop-shadow(0 0 6px #e0157a)}50%{filter:hue-rotate(90deg) drop-shadow(0 0 9px #7ad040)}100%{filter:hue-rotate(0deg) drop-shadow(0 0 6px #e0157a)}}';document.head.appendChild(st);}
 
@@ -70076,7 +70076,7 @@ window.dbgRaisin=function(k){if(k==='vide')fallTR=airMax()+.05;return {stage:RAI
    Quelques secondes après le chargement, au menu : un exemplaire de chaque fruit-pouvoir (et son aura), l'objet des éclairs, l'anneau de l'onde de choc et le disque du
    décor Genjutsu sont posés une fois dans la scène, compilés hors écran, puis retirés — le 1er citron de la partie ne fait pas saccader l'image. */
 function fruitsChauffe(){
-  if(fruitsChauffe.ok||(started&&!gameOver))return;fruitsChauffe.ok=true;
+  if(fruitsChauffe.ok)return;if(started&&!gameOver){setTimeout(fruitsChauffe,4000);return;}fruitsChauffe.ok=true; /* (2026-12-09, passe debug Vercel) une course en cours à T+9 s : on réessaie 4 s plus tard (avant, la chauffe était abandonnée pour toute la séance) */
   try{const g=new THREE.Group();for(const k of ['n','v','x','a','m']){const m=mkPower(k,1);g.add(m);}
     if(!ZAP.grp)zapBuild();if(!DRG_DEC)dragonDecorBuild();
     scene.add(g);ZAP.ring.visible=true;ZAP.grp.visible=true;DRG_DEC.m.visible=true;raisinAiles().visible=true;
@@ -85731,7 +85731,7 @@ function premiereFoisEtape(k){ /* (2026-11-09, chasse : renommée, elle masquait
    quatre textures (192-512 px) montent : la chauffe du menu ne faisait que `renderer.compile` de ces moteurs gardés (`ENG_PRET`) et des trois quads de la carte.
    · `premCartes` : les trois quads dessinés pour de bon, à l'échelle zéro, sur la toile (la cible de la vraie carte) ;
    · `premMoteursTic` : une chaîne de petites tranches (350 ms), lancée par le menu, qui attend la fin de la chauffe des moteurs (`CHAUFFE_R.fait`), jamais pendant
-     une course, un lâcher ou un piqué, et dessine UN moteur gardé par tranche dans `engRT` — sauf si ses programmes ont déjà été dessinés. */
+     une course, un lâcher ou un piqué, et dessine UN moteur gardé par tranche dans un tampon de travail (`PREMM.rt`, clone d'`engRT`), garage ouvert compris (2026-12-09) — sauf si ses programmes ont déjà été dessinés. */
 function premCartes(){
   if(typeof engCarteQuad==='undefined'||!engVigQuadScene)return;
   const q=[engCarteQuad,engHalo,engNoir],v=q.map(function(o){return o.visible;}),s=q.map(function(o){return o.scale.clone();}),vq=engVigQuad.visible,ac=renderer.autoClear,t0=renderer.getRenderTarget();
@@ -85749,7 +85749,7 @@ function premMoteurUn(){ /* dessine UN moteur gardé dont les programmes n'ont p
       for(const k of cles)PREMM.vus.add(k);
       if(!PREMM.feu){PREMM.feu=new THREE.Mesh(engVigFeuGeo,engVigFeuMat);PREMM.feu.frustumCulled=false;}
       engVigScene.add(g);engVigScene.add(PREMM.feu);
-      try{engVigRendRT(engRT);}finally{engVigScene.remove(g);engVigScene.remove(PREMM.feu);}
+      try{engVigRendRT(PREMM.rt||(PREMM.rt=engRT.clone()));}finally{ /* (2026-12-09, passe debug Vercel) un tampon de travail (même format, mêmes programmes) : la vignette affichée au garage (engRT) n'est plus touchée */engVigScene.remove(g);engVigScene.remove(PREMM.feu);}
     }
   }
   return false;
@@ -85758,8 +85758,8 @@ function premMoteursTic(){
   if(!PREM_ON||PREMM.fini||++PREMM.n>700)return;
   let libre=false;
   try{
-    libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go&&!garageOn;
-    if(libre&&premMoteurUn()){PREMM.fini=true;return;}
+    libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go; /* (2026-12-09, passe debug Vercel) plus de !garageOn : l'accueil EST le garage, la chaîne attendait un écran qui n'existe pas avant la 1re partie et ne tournait jamais */
+    if(libre&&premMoteurUn()){PREMM.fini=true;if(PREMM.rt){PREMM.rt.dispose();PREMM.rt=null;}return;}
   }catch(e){console.warn('premMoteursTic',e);}
   setTimeout(premMoteursTic,libre?250:900);
 }
