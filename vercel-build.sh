@@ -112,3 +112,7 @@ if [ -f pages-app/app-ads.txt ] && grep -q 'pub-[0-9]\{16\}' pages-app/app-ads.t
 # Identifiant vide = pas de régie = pas d'ads.txt. f08c47fec0942fa0 = l'identifiant de Google dans le registre des vendeurs (TAG-ID).
 PUBID=$(grep -o "var CC_ADSENSE='ca-pub-[0-9]*'" "VERSION PRINCIPALE/index.html" | head -1 | grep -o "pub-[0-9]*" || true)
 if [ -n "$PUBID" ]; then printf 'google.com, %s, DIRECT, f08c47fec0942fa0\n' "$PUBID" > .vercel-static/ads.txt; fi
+# (2026-12-09, passe debug Vercel) /favicon.ico et /robots.txt à la RACINE : les navigateurs et les robots les demandent à chaque visite
+# (404 jusque-là). Le favicon est l'icône 32 px du jeu (un PNG sous le nom .ico : tous les navigateurs le lisent).
+cp "VERSION PRINCIPALE/assets/icons/icon-32.png" .vercel-static/favicon.ico
+printf 'User-agent: *\nAllow: /\n' > .vercel-static/robots.txt

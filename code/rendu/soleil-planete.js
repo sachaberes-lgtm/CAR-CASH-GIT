@@ -584,7 +584,8 @@ const POSTE=(function(){
   P.faible=/Intel[^,]*\b(HD|UHD) Graphics|\bGMA \d|Mali-|Adreno|PowerVR|VideoCore|Radeon\(?T?M?\)? (HD|R[2-5]) |GeForce (GT|GTS)? ?[2-7]\d\d\b/i.test(puce);
   /* le petit banc du processeur (le même que PAL : ~4-5 ms sur un ordi récent), UNE fois par poste */
   const banc=function(){try{const N=4096,x=new Float32Array(N),y=new Float32Array(N);let m=1e9;
-      for(let r=0;r<4;r++){const t0=performance.now();let s=0,h=7;
+      const T9=performance.now(); /* (2026-12-09, passe debug Vercel) le meilleur des tours joués pendant 60 ms (4 au moins, 24 au plus) : 4 tours fixes mesuraient surtout l'attente du compilateur optimisant au tout début du script, et un PC puissant pouvait partir ALLÉGÉ ou LÉGER pour de bon */
+      for(let r=0;r<24&&(r<4||performance.now()-T9<60);r++){const t0=performance.now();let s=0,h=7;
         for(let k=0;k<120;k++)for(let i=0;i<N;i++){h=(Math.imul(h,1103515245)+12345)|0;x[i]=(h>>>8)*5.96e-8;y[i]=x[i]*x[(i+17)&4095]+y[(i+4095)&4095]*.5;s+=y[i];}
         const d=performance.now()-t0;if(s===s&&d<m)m=d;}
       return +m.toFixed(1);}catch(e){return null;}};
@@ -595,7 +596,7 @@ const POSTE=(function(){
   else if(P.logiciel){P.r=0;P.src='rendu logiciel (pas de carte graphique)';}
   else if(a&&a.src==='mesure'&&a.r>=0&&a.r<=3){P.r=a.r;P.src='appris en course';P.banc=a.banc!=null?a.banc:null;}
   else{
-    P.banc=(a&&a.banc!=null)?a.banc:banc();
+    P.banc=(a&&a.banc!=null&&a.bv===2)?a.banc:banc(); /* (2026-12-09) bv:2 = mesuré par le banc à 60 ms : les postes classés par l'ancien banc refont la mesure UNE fois */
     let r=3,pq=[];
     if(P.faible){r=2;pq.push('puce intégrée');}
     if(P.coeurs&&P.coeurs<=2){r=Math.min(r,1);pq.push(P.coeurs+' cœurs');}
@@ -603,7 +604,7 @@ const POSTE=(function(){
     if(P.banc!=null&&P.banc>=POSTE_BANC[1]){r=Math.min(r,1);pq.push('banc '+P.banc+' ms');}
     else if(P.banc!=null&&P.banc>=POSTE_BANC[0]){r=Math.min(r,2);pq.push('banc '+P.banc+' ms');}
     P.r=r;P.src=pq.length?pq.join(' · '):'poste récent';
-    posteEcrit({r:r,src:'depart',puce:puce,banc:P.banc});}
+    posteEcrit({r:r,src:'depart',puce:puce,banc:P.banc,bv:2});}
   P.pal=[0,1,2,2][P.r];P.allege=P.r<=2;
   if(a&&a.k>0&&a.kr===P.r)P.k0=a.k|0; /* le cran où l'échelle s'était posée à la dernière course de ce régime : on en repart, sans les secondes de saccades du début */
   try{document.documentElement.dataset.poste=String(P.r);}catch(e){}
