@@ -132,7 +132,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
        la largeur de la fenêtre ; JAMAIS moins de 844 px de large (l'écran de l'iPhone couché, celui de l'ancien cadre) : une fenêtre 16:9 donne 844 × 475 — la hauteur grandit au lieu que tout grossisse
        (2026-11-16, Sacha : « certains boutons de l'interface ont été mal redimensionnés, notamment l'écran d'accueil » : à 693 × 390 les boutons de l'accueil s'affichaient 47 % plus gros qu'avant) ;
        une très large s'arrête à 1 000 (bandes noires sur les côtés) ; une fenêtre debout donne au jeu 390 px de large et au moins 844 de haut (sa mise en page debout). Le zoom (ou l'échelle, si le navigateur ne propage pas le zoom) l'agrandit à la fenêtre. */
-    document.addEventListener('DOMContentLoaded',function(){
+    var pose=function(){if(pose.fait||!document.body)return;pose.fait=1; /* (2026-12-09, passe debug Vercel) LE CADRE POSÉ DÈS LE DÉBUT DU CORPS : appelé par le 1er script du <body> (debut-corps.html), sans attendre la fin des ~1 Mo de document inerte ; les deux téléchargements du HTML ne se suivent plus. DOMContentLoaded reste en filet */
       var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=/[?&]cadre=scale\b/.test(q)?'scale':'zoom',lw=844,lh=390;
       f.id='colonne';f.setAttribute('aria-label','CASH CAR');f.setAttribute('allow','autoplay; fullscreen; gamepad');
       f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.appendChild(f);document.body.appendChild(tel);
@@ -151,7 +151,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
       ['keydown','keyup'].forEach(function(t){addEventListener(t,function(e){
         try{f.contentWindow.postMessage({cc:'touche',t:t,key:e.key,code:e.code,rep:e.repeat},'*');}catch(_){}
         if(/^(Space|Arrow|Shift|Escape|Enter)/.test(e.code))e.preventDefault();donne();});});
-    });
+    };window.__ccCadrePose=pose;document.addEventListener('DOMContentLoaded',pose);
     return;}
   document.addEventListener('DOMContentLoaded',function(){
     var f=document.createElement('iframe'),u=location.href.split('#')[0];
@@ -1964,7 +1964,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px} /* (2026
    la lecture du grand script de ~10 Mo… deux fois (38,6 Mo mesurés, deux tâches longues). Le boîtier, l'iframe et les boutons sont tous
    construits par le <head> (à DOMContentLoaded) : ici le reste du document devient un texte caché, inerte (rien n'est chargé ni exécuté).
    `?cadre=ancien` : la page-cadre d'avant. */
-if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search))document.write('<plaintext id="ccCadreInerte" hidden style="display:none">');
+if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search)){try{if(window.__ccCadrePose)window.__ccCadrePose();}catch(_){}document.write('<plaintext id="ccCadreInerte" hidden style="display:none">');} /* (2026-12-09, passe debug Vercel) le cadre PC est posé AVANT que le reste devienne inerte : l'iframe n'attend plus la fin des ~1 Mo de document */
 </script>
 <!-- ===== LE VOILE DU DÉPART, EN TÊTE DU CORPS (2026-11-05, Sacha : « des latences sur le serpent de chargement ») =====
      Le serpent (#spCharge) et le voile noir étaient à 625 Ko sur 770 Ko du document, après ~500 Ko de CSS et d'écrans : mesuré au banc (CPU ×4), il n'existait dans la page qu'après
@@ -93539,6 +93539,12 @@ const ONGLET={id:'',passif:false};
     localStorage.setItem('ccOngletActif',ONGLET.id);}catch(e){return;}
   addEventListener('storage',function(e){if(e.key!=='ccOngletActif'||!e.newValue||e.newValue===ONGLET.id||ONGLET.passif)return;
     ONGLET.passif=true;try{SAVE.flush=function(){};SAVE.mark=function(){};}catch(x){}
+    try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});
+  /* (2026-12-09, passe debug Vercel) L'ONGLET PASSIF QUI REVIENT DEVANT LES YEUX : le toast partait pendant qu'il était CACHÉ (l'autre onglet
+     venait de s'ouvrir devant lui) et le joueur, revenu ici, jouait des heures sans rien sauvegarder. Hors course il se recharge (il reprend
+     la main, avec la sauvegarde du disque : il n'avait rien écrit depuis) ; en course, il le redit. */
+  document.addEventListener('visibilitychange',function(){if(document.hidden||!ONGLET.passif)return;let enC9=false;try{enC9=started&&!gameOver;}catch(x){}
+    if(!enC9){location.reload();return;}
     try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});})();
 /* ===== POUCE HAUT ET VOL INVERSÉ NE FONT PLUS QU'UN (2026-11-05, Opus : jury INT-40) =====
    Au doigt, les deux lignes des réglages se MULTIPLIAIENT (volSens × volInv) : deux interrupteurs, la même icône, le même effet, et un joueur qui

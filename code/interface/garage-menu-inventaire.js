@@ -296,6 +296,12 @@ const ONGLET={id:'',passif:false};
     localStorage.setItem('ccOngletActif',ONGLET.id);}catch(e){return;}
   addEventListener('storage',function(e){if(e.key!=='ccOngletActif'||!e.newValue||e.newValue===ONGLET.id||ONGLET.passif)return;
     ONGLET.passif=true;try{SAVE.flush=function(){};SAVE.mark=function(){};}catch(x){}
+    try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});
+  /* (2026-12-09, passe debug Vercel) L'ONGLET PASSIF QUI REVIENT DEVANT LES YEUX : le toast partait pendant qu'il était CACHÉ (l'autre onglet
+     venait de s'ouvrir devant lui) et le joueur, revenu ici, jouait des heures sans rien sauvegarder. Hors course il se recharge (il reprend
+     la main, avec la sauvegarde du disque : il n'avait rien écrit depuis) ; en course, il le redit. */
+  document.addEventListener('visibilitychange',function(){if(document.hidden||!ONGLET.passif)return;let enC9=false;try{enC9=started&&!gameOver;}catch(x){}
+    if(!enC9){location.reload();return;}
     try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});})();
 /* ===== POUCE HAUT ET VOL INVERSÉ NE FONT PLUS QU'UN (2026-11-05, Opus : jury INT-40) =====
    Au doigt, les deux lignes des réglages se MULTIPLIAIENT (volSens × volInv) : deux interrupteurs, la même icône, le même effet, et un joueur qui

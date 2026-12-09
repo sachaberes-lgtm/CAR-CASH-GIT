@@ -132,7 +132,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
        la largeur de la fenêtre ; JAMAIS moins de 844 px de large (l'écran de l'iPhone couché, celui de l'ancien cadre) : une fenêtre 16:9 donne 844 × 475 — la hauteur grandit au lieu que tout grossisse
        (2026-11-16, Sacha : « certains boutons de l'interface ont été mal redimensionnés, notamment l'écran d'accueil » : à 693 × 390 les boutons de l'accueil s'affichaient 47 % plus gros qu'avant) ;
        une très large s'arrête à 1 000 (bandes noires sur les côtés) ; une fenêtre debout donne au jeu 390 px de large et au moins 844 de haut (sa mise en page debout). Le zoom (ou l'échelle, si le navigateur ne propage pas le zoom) l'agrandit à la fenêtre. */
-    document.addEventListener('DOMContentLoaded',function(){
+    var pose=function(){if(pose.fait||!document.body)return;pose.fait=1; /* (2026-12-09, passe debug Vercel) LE CADRE POSÉ DÈS LE DÉBUT DU CORPS : appelé par le 1er script du <body> (debut-corps.html), sans attendre la fin des ~1 Mo de document inerte ; les deux téléchargements du HTML ne se suivent plus. DOMContentLoaded reste en filet */
       var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=/[?&]cadre=scale\b/.test(q)?'scale':'zoom',lw=844,lh=390;
       f.id='colonne';f.setAttribute('aria-label','CASH CAR');f.setAttribute('allow','autoplay; fullscreen; gamepad');
       f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.appendChild(f);document.body.appendChild(tel);
@@ -151,7 +151,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
       ['keydown','keyup'].forEach(function(t){addEventListener(t,function(e){
         try{f.contentWindow.postMessage({cc:'touche',t:t,key:e.key,code:e.code,rep:e.repeat},'*');}catch(_){}
         if(/^(Space|Arrow|Shift|Escape|Enter)/.test(e.code))e.preventDefault();donne();});});
-    });
+    };window.__ccCadrePose=pose;document.addEventListener('DOMContentLoaded',pose);
     return;}
   document.addEventListener('DOMContentLoaded',function(){
     var f=document.createElement('iframe'),u=location.href.split('#')[0];
