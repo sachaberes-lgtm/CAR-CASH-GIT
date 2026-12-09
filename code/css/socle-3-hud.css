@@ -163,7 +163,7 @@
   @keyframes nitroPlein{0%,100%{box-shadow:0 -3px 0 var(--k1),0 3px 0 var(--k1),-3px 0 0 var(--k1),3px 0 0 var(--k1),0 7px 0 rgba(0,0,0,.35)}
     50%{box-shadow:0 -3px 0 var(--neoA),0 3px 0 var(--neoA),-3px 0 0 var(--neoA),3px 0 0 var(--neoA),0 7px 0 rgba(0,0,0,.35)}}
   body.touch #nitroBar.gain{animation:nitroGain .45s steps(4)}
-  body.touch #nitroBar.plein{animation:nitroPlein .9s steps(2) infinite}
+  body.touch #nitroBar.plein{animation:none} /* (2026-12-09, passe debug Vercel) nitroPlein n'animait que box-shadow, verrouillée en !important plus bas : jamais vue, recalculée à chaque image. La règle reste : barre pleine, elle passe devant .gain */
   @media (prefers-reduced-motion:reduce){body.touch #nitroBar.gain,body.touch #nitroBar.plein{animation:none}}
   /* ---- L'AUTO-ÉCOLE (2026-09-25) : une carte d'arcade sous la jauge, qui ne cache jamais la route ---- */
   #coach{position:fixed;left:50%;top:calc(var(--ccT,env(safe-area-inset-top,0px)) + 62px);z-index:66;width:min(340px,calc(100vw - 32px));box-sizing:border-box;

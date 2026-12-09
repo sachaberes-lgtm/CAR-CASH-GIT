@@ -328,7 +328,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
     addEventListener('touchend',stNote,{capture:true,passive:true});    // le lever du doigt adopté : c'est le filet de stNote qui rend le volant
     addEventListener('touchcancel',stNote,{capture:true,passive:true});
     addEventListener('mousemove',function(e){ // le même pouce orphelin, à la souris (le cadre de l'ordi : bouton enfoncé pendant le volet)
-      if(TCTL.act||TCTL.pad||!(e.buttons&1)||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)||!started||gameOver||paused||mode==='boom'||!stLibre(e.target))return;
+      if(PC_CLAVIER||TCTL.act||TCTL.pad||!(e.buttons&1)||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)||!started||gameOver||paused||mode==='boom'||!stLibre(e.target))return;
       const r=sz.getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)stDown('souris',e.clientX,e.clientY); });
     // repli SOURIS : on attrape sur le volant, on suit et on lâche PARTOUT (le curseur sort vite de la zone)
     sz.addEventListener('mousedown',function(e){ if(TCTL.pad||e.button!==0)return; e.preventDefault(); stDown('souris',e.clientX,e.clientY); });

@@ -347,7 +347,7 @@ window.dbgVp=function(w,h){if(w)VP.w=w;if(h)VP.h=h;return {vp:[VP.w,VP.h],vue:[i
    (tete.html, 2026-11-06), mais DPR_CAP n'était lu qu'une fois : fenêtre agrandie, F11 ou autre écran = 3D étirée et floue jusqu'au rechargement. Le téléphone
    garde son plafond (ALLEGE / TEL_NATIF). Anti-rebond de 150 ms : qlReprise réalloue la toile et les cibles. */
 let DPR_VU=devicePixelRatio,DPR_VU_T=0;
-addEventListener('resize',function(){if(ALLEGE||TEL_NATIF||Math.abs(devicePixelRatio-DPR_VU)<.01)return;clearTimeout(DPR_VU_T);
+addEventListener('resize',function(){if(TEL_NATIF||(ALLEGE&&!POSTE.auto)||Math.abs(devicePixelRatio-DPR_VU)<.01)return;clearTimeout(DPR_VU_T); /* (2026-12-09, passe debug Vercel) l'ordinateur en régime ALLÉGÉ / LÉGER / MINIMUM (POSTE.auto) relit lui aussi sa densité au changement de zoom ; le vrai téléphone et ?tel=1 gardent leur plafond */
   DPR_VU_T=setTimeout(function(){DPR_VU=devicePixelRatio;try{DPR_CAP=dprPlafond(!!(typeof SAVE!=='undefined'&&SAVE.d&&SAVE.d.q==='fast'));if(typeof VHD!=='undefined'&&VHD.on){VHD.dpr=VHD.max=vhdDpr();VHD.murT=0;}qlReprise();}catch(e){}},150);});
 /* ===== LE RESIZE REGROUPÉ (2026-11-07, finition : « des détails plus pro sans vraie différence ») ===== sur l'ordi, tirer le bord de la fenêtre
    lance des dizaines de `resize` par seconde : chacun réallouait les cibles du bloom (composer.setSize) et EFFAÇAIT les toiles 2D en réécrivant leur

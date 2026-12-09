@@ -286,13 +286,13 @@ function garSurCaisse(e){
 function invHoldFin(){if(!INV||!INV.hold)return;INV.hold=null;cancelAnimationFrame(INV.raf);const a=$('gInvAnneau');if(a)a.classList.remove('on');}
 /* ===== UN SEUL ONGLET ÉCRIT LA SAUVEGARDE (2026-11-05, Opus : jury DIR-30) =====
    Sur le site, deux onglets du jeu écrivaient la même cashcarSave sans verrou : le dernier qui écrivait gagnait (des caisses achetées dans
-   l'un disparaissaient en jouant dans l'autre). Chaque onglet porte un jeton (sessionStorage : il survit au rechargement de CET onglet) et
+   l'un disparaissaient en jouant dans l'autre). Chaque chargement tire un jeton neuf (pas de sessionStorage : un onglet dupliqué le recopiait) et
    le pose dans localStorage.ccOngletActif à l'ouverture : c'est le DERNIER ouvert qui joue. L'événement `storage` prévient les autres, qui
    passent en LECTURE SEULE (SAVE.flush / SAVE.mark ne font plus rien) et le disent ; recharger un onglet passif le rend actif.
    Pas dans l'app (une seule vue). `?onglets=ancien` : sans verrou. */
 const ONGLET={id:'',passif:false};
 (function(){if(EN_APP||/[?&]onglets=ancien\b/.test(location.search))return;
-  try{ONGLET.id=sessionStorage.getItem('ccOnglet')||'';if(!ONGLET.id){ONGLET.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);sessionStorage.setItem('ccOnglet',ONGLET.id);}
+  try{ONGLET.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7); /* (2026-12-09, passe debug Vercel) un jeton NEUF à chaque chargement : relu dans sessionStorage, que « Dupliquer l'onglet » recopie, il était le même dans les deux onglets, qui écrivaient alors la même sauvegarde */
     localStorage.setItem('ccOngletActif',ONGLET.id);}catch(e){return;}
   addEventListener('storage',function(e){if(e.key!=='ccOngletActif'||!e.newValue||e.newValue===ONGLET.id||ONGLET.passif)return;
     ONGLET.passif=true;try{SAVE.flush=function(){};SAVE.mark=function(){};}catch(x){}

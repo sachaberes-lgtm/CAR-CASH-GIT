@@ -156,7 +156,7 @@ function nuGeoLibre(g){ /* une géométrie remplacée : libérée seulement si p
   if(!g||!g.dispose)return;for(const im of COTON.im)if(im.geometry===g)return;if(COTON.skin)for(const S of COTON.skin)if(S&&S.m.geometry===g)return;g.dispose();}
 function nuSymMaj(){const w=nuSymVoulu();if(!!COTON.sym===w||!COTON.S||COTON.S.length<COTON_KINDS||!COTON.im||!COTON.im.length)return;COTON.sym=w;nuSymRebuild();}
 function nuSymRebuild(){const gen=COTON.symGen=(COTON.symGen|0)+1;
-  for(let f=0;f<4;f++)for(let k=0;k<COTON_KINDS;k++)nuage8Async(COTON.S[k],N8_FIN[f],function(r){if(gen!==COTON.symGen)return; /* une carte plus récente a relancé le calcul : ce résultat est périmé */
+  for(let f=0,fMax=(C3_ON?PAL.b('nuFin',3):3);f<=fMax;f++)for(let k=0;k<COTON_KINDS;k++)nuage8Async( /* (2026-12-09, passe debug Vercel) comme cotonInit */COTON.S[k],N8_FIN[f],function(r){if(gen!==COTON.symGen)return; /* une carte plus récente a relancé le calcul : ce résultat est périmé */
     const vieux=[];for(let f2=f;f2<4;f2++){const j=k*4+f2;vieux.push(COTON.im[j].geometry);if(COTON.skin&&COTON.skin[j])vieux.push(COTON.skin[j].m.geometry);}
     cotonFinesse(k,f,cotonBuf(r));if(r.skin)nuSkinPose(k,f,r.skin);for(const g of vieux)nuGeoLibre(g);},0);}
 window.dbgNuSym=function(v){if(v!=null&&!!v!==!!COTON.sym){COTON.sym=!!v;nuSymRebuild();}return {sym:!!COTON.sym,voulu:nuSymVoulu(),gen:COTON.symGen|0,prets:COTON.pret?COTON.pret.reduce(function(x,y){return x+y;},0):0};}; /* (banc) l'état des nuages sans dessus dessous ; dbgNuSym(true|false) force l'un ou l'autre (recalcule les 100 gabarits) */

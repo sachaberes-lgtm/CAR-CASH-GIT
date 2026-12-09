@@ -350,10 +350,10 @@ function grtBouche(V){const n0=V.pool.length;let n=0;
       let air=false;for(let u=0;u<16&&!air;u++)for(let w=0;w<16;w++)if(DN[ax===0?(u<<4)|(w<<8):ax===1?u|(w<<8):u|(w<<4)]>0){air=true;break;}
       if(air){const c2=grtCh(V,a,b,e);V.chS[c2]=Math.min(V.chS[c2],V.chS[c]);n++;}}}
   return n;}
-function grotteVide(){
+function grotteVide(garde9){ /* (2026-12-09, passe debug Vercel) garde9 (prebDecor) : la grotte pré-bâtie qu'on installe n'est pas finie de mailler, son travail de mailles reste vivant */
   if(GROTTE.root){const r9=GROTTE.root;if((typeof PORTV_ON!=="undefined"&&PORTV_ON)&&PVE.dedans)pveApres(function(){return grotteJetteG(r9);}); /* (2026-11-17, lot portv) au passage étalé, la grotte qu'on quitte est libérée APRÈS (en tranches, pveApres) */else r9.traverse(function(o){if(o.userData.jeter&&o.geometry)o.geometry.dispose();});GROTTE.root=null;}
   GROTTE.V=null;GROTTE.R=null;GROTTE.galeries=null;GROTTE.grp=[];GROTTE.file=null;GROTTE.fi=0;GROTTE.msFile=0;GROTTE.pret=false;GROTTE.col=null;GROTTE.salle=-1;GROTTE.piliers=null;
-  GROTTE.petits=null;GROTTE.lotsF=null;GROTTE.puits=null;GROTTE.lac=null;GROTTE.lavLum=null;GROTTE.eau=null;GROTTE.dec=null;GROTTE.LL=null;GROTTE.heurt='';grwFin();
+  GROTTE.petits=null;GROTTE.lotsF=null;GROTTE.puits=null;GROTTE.lac=null;GROTTE.lavLum=null;GROTTE.eau=null;GROTTE.dec=null;GROTTE.LL=null;GROTTE.heurt='';if(!garde9)grwFin();
   GROTTE.envPret=null;} /* (2026-11-03, passe maps cohérentes) envPret (le témoin des ciels préparés, voir grotteTick) gardait la RACINE de la grotte quittée — tous ses tronçons et leurs mailles
    restaient dans le tas JavaScript jusqu'à la grotte suivante */
 function* grotteJetteG(r){const L9=[];r.traverse(function(o){L9.push(o);});let n=0;for(const o of L9){if(o.userData.jeter&&o.geometry)o.geometry.dispose();if((++n&31)===0)yield;}} /* (lot portv) les mêmes libérations que grotteVide, quelques-unes par pas */

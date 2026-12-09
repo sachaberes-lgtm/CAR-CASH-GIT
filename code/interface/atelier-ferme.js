@@ -631,7 +631,7 @@ const SHOP_LBL={voiture:'CAISSE',peinture:'PEINTURE',aile:'AILES',trainee:'TRAÎ
 /* (2026-11-07, Perf 3 — P5, OPTI ULTIME / P6 : « getImageData 160×210 depuis la boucle, 27 fois sur une course de 5 min ») sur un VRAI téléphone la prise ne se fait JAMAIS en course (started && !gameOver && !MENUV.retour) : la vignette du HOME garde la dernière prise (et html.cielNuit/cielJour) jusqu'au retour au menu. `PAL.B.cielPrise` (1 = actif), `?cielprise=ancien` = comme avant. */
 PAL.B.cielPrise=[1,1,1];
 const CIELPRISE_ANCIEN=/[?&]cielprise=ancien\b/.test(location.search);
-function homeCielPrise(now){
+function homeCielPrise(now){if(!CIELPRISE_ANCIEN)return; /* (2026-12-09, passe debug Vercel) LA PRISE N'A PLUS DE DESTINATAIRE : la vignette du HOME n'est plus affichée (garage-hub-bas.css, .gHomeCielCv{display:none}) et html.cielNuit / html.cielJour n'ont plus de règle : on ne relit plus l'image WebGL au menu (220 à 590 ms par prise sur iPhone). ?cielprise=ancien = comme avant */
   if(TEL_NATIF&&!CIELPRISE_ANCIEN&&PAL.b('cielPrise',0)&&started&&!gameOver&&!MENUV.retour)return;
   const ciel=(garageOn&&!!gEl&&gEl.classList.contains('menu'))||(!garageOn&&((!started||gameOver)||MENUV.retour)); // l'ACCUEIL : le garage en mode « menu » (le ciel), ou l'ancien menu hors garage
   if(!ciel||(typeof stallOn!=='undefined'&&stallOn))return;

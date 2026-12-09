@@ -678,7 +678,7 @@ function musicStop(tape){ // fin de partie : « tape-stop » (la bande ralentit 
   try{if(window.POUCE_JEU)POUCE_JEU.fin(!!tape);}catch(e){} // (15/10) Pouce bleu s'éteint (la mort : un fondu court)
   musicMode='none';musicVoulue=false;MUSREP.att=false;
   DEPMUS.f0=-1; // (LE DÉPART EN MUSIQUE) un fondu d'entrée en cours s'arrête là
-  clearInterval(FRENM.iv);FRENM.on=false;FRENM.sw=false;FRENM.surm=false; // la frénésie ne survit pas à la partie
+  clearInterval(FRENM.iv);FRENM.on=false;FRENM.sw=false;FRENM.surm=false;try{triEditFin();}catch(e){} /* (2026-12-09, passe debug Vercel) l'édit de la triade s'arrête avec la musique : MUSIQUE éteinte en pleine frénésie le laissait tourner sans fin */ // la frénésie ne survit pas à la partie
   const el=musicEl;
   /* (2026-09-30) LA BANDE N'A PLUS QU'UN FIL : l'intervalle du tape-stop (~0,6 s) n'était jamais rangé — un REJOUER rapide (uiGarde
      libère au bout de 320 ms) relançait le morceau, et l'intervalle d'avant continuait de le ralentir, de baisser son volume, puis le

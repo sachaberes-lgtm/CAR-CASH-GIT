@@ -30,7 +30,7 @@ html body.touch.play #auraV2{animation:hmGauche .55s var(--ease) 1.32s both}
 /* ---------------------------------------------- 2. LA JAUGE DE NITRO -------------------------------------------------- */
 /* PLEINE : elle respire (la lueur de la nitro monte et redescend) — l'animation d'origine touchait une ombre verrouillée en !important */
 @keyframes hmPlein{0%,100%{filter:brightness(1)}50%{filter:brightness(1.32)}}
-html body.touch #nitroBar.plein:not(.boost):not(.bleu) #nitroR,html body.touch #nitroBar.plein:not(.boost):not(.bleu) #nitroX{animation:hmPlein 1.3s var(--ease) infinite}
+/* (2026-12-09, passe debug Vercel) sous l'écriture allégée (html.ecrLeger) le filtre du HUD est verrouillé à none : la respiration n'y est plus posée ; ailleurs inchangée */html:not(.ecrLeger) body.touch #nitroBar.plein:not(.boost):not(.bleu) #nitroR,html:not(.ecrLeger) body.touch #nitroBar.plein:not(.boost):not(.bleu) #nitroX{animation:hmPlein 1.3s var(--ease) infinite}
 html body.touch #nitroBar.plein:not(.boost):not(.bleu)::before{animation:hmEclairPret 1.3s var(--ease) infinite}
 @keyframes hmEclairPret{50%{scale:1.14}}
 /* À SEC : le cadre et l'éclair battent ROUGE — on le voit du coin de l'œil avant de ne plus rien avoir sous le pouce */

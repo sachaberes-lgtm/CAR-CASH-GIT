@@ -402,7 +402,7 @@ function nuage8Async(S,N,cb,vit,dyF){ // dyF : le décalage vertical de ses cube
 function cotonFinesse(k,f,g){ // une finesse est arrivée : elle remplace l'ébauche dans SON lot et dans les lots plus fins encore en attente
   COTON.pret[k*4+f]=1;const tri=g.index.count/3;
   for(let f2=f;f2<4;f2++){const j=k*4+f2;if(f2>f&&COTON.pret[j])break;const im=COTON.im[j];im.geometry=g;im.userData.tri=tri;}
-  let n=0;for(let i=0;i<COTON.pret.length;i++)n+=COTON.pret[i];if(n===COTON.pret.length&&!COTON.msPret)COTON.msPret=performance.now()-COTON.t0;}
+  let n=0;for(let i=0;i<COTON.pret.length;i++)n+=COTON.pret[i];if(n>=COTON_KINDS*((C3_ON?PAL.b('nuFin',3):3)+1)&&!COTON.msPret)COTON.msPret=performance.now()-COTON.t0;} /* (2026-12-09, passe debug Vercel) « tout prêt » = les finesses ATTENDUES à ce palier */
 /* LA MATIÈRE v8 — la lumière d'un peintre (Ghibli, Zelda : Tears of the Kingdom) : une frontière d'ombre DOUCE mais franche (wrap puis rampe),
    le côté soleil crème, le côté ombre pris par le CIEL (bleu, lavande sous le ventre), l'ombre PORTÉE des bourgeons du haut (G cuit),
    les creux (R cuit), la base plus sourde, et à contre-jour la LISIÈRE qui s'embrase (diffusion avant). Les couleurs sont celles de

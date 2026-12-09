@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CASH CAR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">
+<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png">
 <!-- ================= L'ÉDITION, ET LA COLONNE DE L'ORDI (2026-09-28) =================
      Sacha : « quand on ouvre cette version, la disposition des affichages de la version PC et de la version mobile verticale doit
@@ -307,7 +307,7 @@ html.colonne.pcPlein #tel{box-shadow:none;background:#000}
 <style>
 @font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;font-display:block;src:url('./assets/fonts/pressstart2p.woff2') format('woff2');}
 /* (ios-ultime, POLICES) LES SYMBOLES ET LES ÉMOJIS EN PIXEL : Press Start 2P n'a ni → ← ★ ✓ ▲ ▶ ⚙ ∞ ⚠… ni émojis ; ils tombaient dans Apple Symbols / Apple Color Emoji (couleur, hors grille). CC Symboles les dessine sur la même grille (trait de 2 px) : 🏆 🔒 ⚡ 🔑 🏁 🚀 🎯 💥 💸 📋 ⏱ ☠ 🏎 ; tout autre émoji = glyphe vide de largeur nulle (voir majPix pour l'espace qui le suit). Fabrique : outils/polices/fabrique-ccsymboles.py */
-@font-face{font-family:'CC Symboles';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/ccsymboles.woff2') format('woff2');}
+@font-face{font-family:'CC Symboles';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/ccsymboles.woff2?v=1') format('woff2');}
 /* LES POLICES DES RARETÉS (2026-10-18, Sacha : « en fonction de la rareté de la figure, écris-la dans une couleur et une police différente » — choisi au quiz :
    une police PIXEL par rareté, pour le NOM des figures en course seulement ; voir <style id="policeUnique"> et <style id="figuresHud"> v5). Licence OFL : assets/fonts/OFL.txt */
 @font-face{font-family:'CC Silkscreen';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/silkscreen.woff2') format('woff2');}
@@ -1287,7 +1287,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px} /* (2026
   @keyframes nitroPlein{0%,100%{box-shadow:0 -3px 0 var(--k1),0 3px 0 var(--k1),-3px 0 0 var(--k1),3px 0 0 var(--k1),0 7px 0 rgba(0,0,0,.35)}
     50%{box-shadow:0 -3px 0 var(--neoA),0 3px 0 var(--neoA),-3px 0 0 var(--neoA),3px 0 0 var(--neoA),0 7px 0 rgba(0,0,0,.35)}}
   body.touch #nitroBar.gain{animation:nitroGain .45s steps(4)}
-  body.touch #nitroBar.plein{animation:nitroPlein .9s steps(2) infinite}
+  body.touch #nitroBar.plein{animation:none} /* (2026-12-09, passe debug Vercel) nitroPlein n'animait que box-shadow, verrouillée en !important plus bas : jamais vue, recalculée à chaque image. La règle reste : barre pleine, elle passe devant .gain */
   @media (prefers-reduced-motion:reduce){body.touch #nitroBar.gain,body.touch #nitroBar.plein{animation:none}}
   /* ---- L'AUTO-ÉCOLE (2026-09-25) : une carte d'arcade sous la jauge, qui ne cache jamais la route ---- */
   #coach{position:fixed;left:50%;top:calc(var(--ccT,env(safe-area-inset-top,0px)) + 62px);z-index:66;width:min(340px,calc(100vw - 32px));box-sizing:border-box;
@@ -4463,7 +4463,7 @@ html body.touch.play #auraV2{animation:hmGauche .55s var(--ease) 1.32s both}
 /* ---------------------------------------------- 2. LA JAUGE DE NITRO -------------------------------------------------- */
 /* PLEINE : elle respire (la lueur de la nitro monte et redescend) — l'animation d'origine touchait une ombre verrouillée en !important */
 @keyframes hmPlein{0%,100%{filter:brightness(1)}50%{filter:brightness(1.32)}}
-html body.touch #nitroBar.plein:not(.boost):not(.bleu) #nitroR,html body.touch #nitroBar.plein:not(.boost):not(.bleu) #nitroX{animation:hmPlein 1.3s var(--ease) infinite}
+/* (2026-12-09, passe debug Vercel) sous l'écriture allégée (html.ecrLeger) le filtre du HUD est verrouillé à none : la respiration n'y est plus posée ; ailleurs inchangée */html:not(.ecrLeger) body.touch #nitroBar.plein:not(.boost):not(.bleu) #nitroR,html:not(.ecrLeger) body.touch #nitroBar.plein:not(.boost):not(.bleu) #nitroX{animation:hmPlein 1.3s var(--ease) infinite}
 html body.touch #nitroBar.plein:not(.boost):not(.bleu)::before{animation:hmEclairPret 1.3s var(--ease) infinite}
 @keyframes hmEclairPret{50%{scale:1.14}}
 /* À SEC : le cadre et l'éclair battent ROUGE — on le voit du coin de l'œil avant de ne plus rien avoir sous le pouce */
@@ -5274,7 +5274,7 @@ html body #flowHud[data-lv="0"] .fM{opacity:.8!important}
       (#frenTitre) garde les siens. `?sans=ecrleger` = comme avant.
    2. « quand le joueur relâche le nitro pendant 0,9 seconde on peut faire disparaître tout le HUD sauf le bouton pause — pour un côté contemplatif » : body.hudCalme (hudCalmeTick). Le HUD, les commandes et les plaques
       s'effacent en fondu ; ils restent touchables (opacité seule) ; le bouton pause (#tSet) n'est pas touché. Ils reviennent dès que le nitro repart. `?sans=hudcalme` = comme avant. */
-html.ecrLeger :is(#hud,#pwrChip,#touchCtl) *:not(#frenTitre):not(#frenTitre *){filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* (2026-12-09, passe debug Vercel) les silhouettes des caisses à gagner de l'écran MISSIONS (.mcSil) gardent leur filtre : il porte le sens (noir tant que la mission n'est pas faite). :where() = spécificité inchangée */html.ecrLeger :is(#hud,#pwrChip,#touchCtl) *:not(#frenTitre):not(#frenTitre *):not(:where(.mcSil img)){filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* (2026-11-12, Sacha : « il y a souvent un bug sur le compteur de cash où un chiffre reste transparent entre deux positions ») LA FRAPPE DE L'ARGENT SANS FILTRE. À chaque pièce le total « frappe »
    (hfCashA/B : un saut de 3 px ET un filtre d'éclat animés en 3 crans). Sous l'écriture allégée le filtre est interdit (`filter:none!important`) mais son animation tournait toujours : WebKit gardait le
    calque de l'animation et y laissait parfois un chiffre (texte en dégradé, `background-clip:text`) non repeint, à mi-saut. La frappe allégée ne bouge que la position ; le bloc a son calque à lui. */
@@ -13416,7 +13416,7 @@ function toast(h,muet){const t=document.getElementById('toast');if(!t)return;
   /* (2026-11-10, debug HUD H-01) EN COURSE SUR TÉLÉPHONE, LE TOAST PASSE PAR LE FIL : sa plaque (haut, centre, 88 vw) se posait SUR le compteur d'aura et sur l'argent
      (« JETON SPIN ×1 » mesuré au banc chevauche.cjs, 390 × 844 : 1 480 px² sur #auraV2, 664 sur #cashHud), et toute la colonne de droite est sous elle. En course,
      un seul système dit les choses sans prendre l'écran : le FIL, en bas au centre. Aux menus, au garage, sur l'ordinateur : le toast d'avant. */
-  try{const B9=document.body.classList;if(B9.contains('touch')&&B9.contains('play')&&LEFIL.on){const x9=String(h).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+  try{const B9=document.body.classList;if(B9.contains('touch')&&B9.contains('play')&&LEFIL.on&&!(LEFIL.muet&&paused)){ /* (2026-12-09, passe debug Vercel) EN PAUSE sous le HUD léger, le toast d'avant revient : le fil muet avalait COPIE !, CODE INCONNU… En course rien ne change */const x9=String(h).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
     if(x9&&fil(x9,/pxi-croix/.test(h)?'#ff5a6a':'#ffd75e',2)){try{if(SONV2&&!muet){if(/pxi-coche/.test(h))sfx('ui.ok');else if(/pxi-croix/.test(h))sfx('ui.erreur');}}catch(e){}return;}}}catch(e){}
   const deja=t.classList.contains('on');t.innerHTML=String(h).replace(/ · /g,' · ');t.classList.add('on'); /* (2026-11-13, passe des détails) le « · » colle au mot d'avant : un toast sur deux lignes ne commence plus sa 2e ligne par un point (« PEINTURE GAGNEE / · VERT BILLET ») */
   if(deja&&!REDUCED_MOTION&&t.animate)try{t.animate([{translate:'0 -7px'},{translate:'0 0'}],{duration:180,easing:'ease-out'});}catch(e){} /* (2026-11-07) un 2e toast pendant que le 1er est visible : il re-claque au lieu de changer de texte sans bouger */
@@ -15685,7 +15685,7 @@ window.dbgVp=function(w,h){if(w)VP.w=w;if(h)VP.h=h;return {vp:[VP.w,VP.h],vue:[i
    (tete.html, 2026-11-06), mais DPR_CAP n'était lu qu'une fois : fenêtre agrandie, F11 ou autre écran = 3D étirée et floue jusqu'au rechargement. Le téléphone
    garde son plafond (ALLEGE / TEL_NATIF). Anti-rebond de 150 ms : qlReprise réalloue la toile et les cibles. */
 let DPR_VU=devicePixelRatio,DPR_VU_T=0;
-addEventListener('resize',function(){if(ALLEGE||TEL_NATIF||Math.abs(devicePixelRatio-DPR_VU)<.01)return;clearTimeout(DPR_VU_T);
+addEventListener('resize',function(){if(TEL_NATIF||(ALLEGE&&!POSTE.auto)||Math.abs(devicePixelRatio-DPR_VU)<.01)return;clearTimeout(DPR_VU_T); /* (2026-12-09, passe debug Vercel) l'ordinateur en régime ALLÉGÉ / LÉGER / MINIMUM (POSTE.auto) relit lui aussi sa densité au changement de zoom ; le vrai téléphone et ?tel=1 gardent leur plafond */
   DPR_VU_T=setTimeout(function(){DPR_VU=devicePixelRatio;try{DPR_CAP=dprPlafond(!!(typeof SAVE!=='undefined'&&SAVE.d&&SAVE.d.q==='fast'));if(typeof VHD!=='undefined'&&VHD.on){VHD.dpr=VHD.max=vhdDpr();VHD.murT=0;}qlReprise();}catch(e){}},150);});
 /* ===== LE RESIZE REGROUPÉ (2026-11-07, finition : « des détails plus pro sans vraie différence ») ===== sur l'ordi, tirer le bord de la fenêtre
    lance des dizaines de `resize` par seconde : chacun réallouait les cibles du bloom (composer.setSize) et EFFAÇAIT les toiles 2D en réécrivant leur
@@ -18152,7 +18152,7 @@ function nuage8Async(S,N,cb,vit,dyF){ // dyF : le décalage vertical de ses cube
 function cotonFinesse(k,f,g){ // une finesse est arrivée : elle remplace l'ébauche dans SON lot et dans les lots plus fins encore en attente
   COTON.pret[k*4+f]=1;const tri=g.index.count/3;
   for(let f2=f;f2<4;f2++){const j=k*4+f2;if(f2>f&&COTON.pret[j])break;const im=COTON.im[j];im.geometry=g;im.userData.tri=tri;}
-  let n=0;for(let i=0;i<COTON.pret.length;i++)n+=COTON.pret[i];if(n===COTON.pret.length&&!COTON.msPret)COTON.msPret=performance.now()-COTON.t0;}
+  let n=0;for(let i=0;i<COTON.pret.length;i++)n+=COTON.pret[i];if(n>=COTON_KINDS*((C3_ON?PAL.b('nuFin',3):3)+1)&&!COTON.msPret)COTON.msPret=performance.now()-COTON.t0;} /* (2026-12-09, passe debug Vercel) « tout prêt » = les finesses ATTENDUES à ce palier */
 /* LA MATIÈRE v8 — la lumière d'un peintre (Ghibli, Zelda : Tears of the Kingdom) : une frontière d'ombre DOUCE mais franche (wrap puis rampe),
    le côté soleil crème, le côté ombre pris par le CIEL (bleu, lavande sous le ventre), l'ombre PORTÉE des bourgeons du haut (G cuit),
    les creux (R cuit), la base plus sourde, et à contre-jour la LISIÈRE qui s'embrase (diffusion avant). Les couleurs sont celles de
@@ -18508,7 +18508,7 @@ function cotonInit(){ if(COTON.root)return; // une fois par session : 24 gabarit
         for(const q9 of [['c',MV.cub],['o',MV.coe],['p',MV.pea],['b',MV.corps],['g',MV.fan]]){const x=new THREE.InstancedMesh(g0,q9[1],COTON.cap);x.instanceMatrix=V.A;x.instanceColor=V.C; // les trois maillages partagent LEURS instances (les nuages trop proches restent dans le lot v8)
         x.frustumCulled=false;x.count=0;x.visible=false;x.castShadow=x.receiveShadow=false;x.matrixAutoUpdate=false;COTON.root.add(x);V[q9[0]]=x;}COTON.vit[k*4+f9]=V;}}}
   {COTON.sym=nuSymVoulu();/* (2026-11-05, sans dessus dessous) le nuage naît symétrique ou non selon la map du moment */for(let k=0;k<COTON_KINDS;k++)COTON.S[k].seed=k*7+1;COTON.pret.fill(0); // (v8) les QUATRE finesses de la surface arrivent de l'ouvrier ; l'ébauche en sphères tient la place
-    for(let f=0;f<4;f++)for(let k=0;k<COTON_KINDS;k++)nuage8Async(COTON.S[k],N8_FIN[f],function(r){const g9=cotonBuf(r);cotonFinesse(k,f,g9);if(r.skin)nuSkinPose(k,f,r.skin);if(r.vit){nuVitPose(k,2,r);nuVitPose(k,3,r);}if(r.fant){nuFantPose(k,2,r,g9);nuFantPose(k,3,r,g9);}},f===2?NUVIT.nc:0);} // (vitrail) calculé UNE fois par gabarit (avec la finesse 2 : le cœur n'est vu que dans les joints), les deux lots fins le partagent // les plus légères d'abord : le ciel s'affine en quelques instants, sans jamais geler
+    for(let f=0,fMax=(C3_ON?PAL.b('nuFin',3):3);f<=fMax;f++)for(let k=0;k<COTON_KINDS;k++)nuage8Async(COTON.S[k],N8_FIN[f],function(r){ /* (2026-12-09, passe debug Vercel) fMax = la finesse la plus fine que cotonTick peut dessiner (son fm) : au palier 0 la finesse 3 n'est plus calculée ni gardée */const g9=cotonBuf(r);cotonFinesse(k,f,g9);if(r.skin)nuSkinPose(k,f,r.skin);if(r.vit){nuVitPose(k,2,r);nuVitPose(k,3,r);}if(r.fant){nuFantPose(k,2,r,g9);nuFantPose(k,3,r,g9);}},f===2?NUVIT.nc:0);} // (vitrail) calculé UNE fois par gabarit (avec la finesse 2 : le cœur n'est vu que dans les joints), les deux lots fins le partagent // les plus légères d'abord : le ciel s'affine en quelques instants, sans jamais geler
   for(const s of SPH)s.dispose();COTON.I=new Float32Array(COTON.cap*COTON_ST);COTON.RT=new Float32Array(COTON.cap);COTON.rtN=0;COTON.rtSym=null;COTON.G=new Float32Array(COTON.cap*2).fill(1); /* (2026-11-14) RT : le rayon VRAI de chaque nuage pour le tri de champ (cotonRayons) · G : le rebond du pouf (rayon, hauteur), hors des chiffres du nuage (nuaPoufPulses) */COTON.msInit=performance.now()-COTON.t0;
 }
 function cotonGrille(){ // la piste en cases de 120 m : un point tous les ~18 m (la garde ne teste que les cases voisines)
@@ -19320,7 +19320,7 @@ function nuGeoLibre(g){ /* une géométrie remplacée : libérée seulement si p
   if(!g||!g.dispose)return;for(const im of COTON.im)if(im.geometry===g)return;if(COTON.skin)for(const S of COTON.skin)if(S&&S.m.geometry===g)return;g.dispose();}
 function nuSymMaj(){const w=nuSymVoulu();if(!!COTON.sym===w||!COTON.S||COTON.S.length<COTON_KINDS||!COTON.im||!COTON.im.length)return;COTON.sym=w;nuSymRebuild();}
 function nuSymRebuild(){const gen=COTON.symGen=(COTON.symGen|0)+1;
-  for(let f=0;f<4;f++)for(let k=0;k<COTON_KINDS;k++)nuage8Async(COTON.S[k],N8_FIN[f],function(r){if(gen!==COTON.symGen)return; /* une carte plus récente a relancé le calcul : ce résultat est périmé */
+  for(let f=0,fMax=(C3_ON?PAL.b('nuFin',3):3);f<=fMax;f++)for(let k=0;k<COTON_KINDS;k++)nuage8Async( /* (2026-12-09, passe debug Vercel) comme cotonInit */COTON.S[k],N8_FIN[f],function(r){if(gen!==COTON.symGen)return; /* une carte plus récente a relancé le calcul : ce résultat est périmé */
     const vieux=[];for(let f2=f;f2<4;f2++){const j=k*4+f2;vieux.push(COTON.im[j].geometry);if(COTON.skin&&COTON.skin[j])vieux.push(COTON.skin[j].m.geometry);}
     cotonFinesse(k,f,cotonBuf(r));if(r.skin)nuSkinPose(k,f,r.skin);for(const g of vieux)nuGeoLibre(g);},0);}
 window.dbgNuSym=function(v){if(v!=null&&!!v!==!!COTON.sym){COTON.sym=!!v;nuSymRebuild();}return {sym:!!COTON.sym,voulu:nuSymVoulu(),gen:COTON.symGen|0,prets:COTON.pret?COTON.pret.reduce(function(x,y){return x+y;},0):0};}; /* (banc) l'état des nuages sans dessus dessous ; dbgNuSym(true|false) force l'un ou l'autre (recalcule les 100 gabarits) */
@@ -24830,7 +24830,7 @@ function* prebDecorG(W,nom,O,gen){ // UN DÉCOR d'avance : gen (son build, en g�
 function prebDecor(W,nom){ // (buildTrack) le décor bâti d'avance entre en scène là où son build l'aurait bâti
   if(!W||W.decor!==nom)return false;W.decor=null;
   const O=W.mods[0][0],S=W.mods[0][1],GARDE={banquise:[],grotte:[]}[nom]; // (le loup, l'éruption : ceux du module vivant, que son « Vide » vient de remettre à zéro)
-  if(nom==='grotte')grotteVide();else banqVide();
+  if(nom==='grotte')grotteVide(!!(S.file&&S.fi<S.file.length)); /* (2026-12-09, passe debug Vercel) pré-bâti pas fini : le travailleur des mailles garde les tronçons restants */ else banqVide();
   for(const k of Object.keys(O))if(!(k in S)&&GARDE.indexOf(k)<0)delete O[k];
   for(const k of Object.keys(S))if(GARDE.indexOf(k)<0)O[k]=S[k];
   if(nom==='banquise'){const t9=W.tabs[0][1];BK_NUE.length=0;for(const m of t9)BK_NUE.push(m);} // la route nue du glacier (bkPisteNue(true), fait d'avance)
@@ -33222,10 +33222,10 @@ function grtBouche(V){const n0=V.pool.length;let n=0;
       let air=false;for(let u=0;u<16&&!air;u++)for(let w=0;w<16;w++)if(DN[ax===0?(u<<4)|(w<<8):ax===1?u|(w<<8):u|(w<<4)]>0){air=true;break;}
       if(air){const c2=grtCh(V,a,b,e);V.chS[c2]=Math.min(V.chS[c2],V.chS[c]);n++;}}}
   return n;}
-function grotteVide(){
+function grotteVide(garde9){ /* (2026-12-09, passe debug Vercel) garde9 (prebDecor) : la grotte pré-bâtie qu'on installe n'est pas finie de mailler, son travail de mailles reste vivant */
   if(GROTTE.root){const r9=GROTTE.root;if((typeof PORTV_ON!=="undefined"&&PORTV_ON)&&PVE.dedans)pveApres(function(){return grotteJetteG(r9);}); /* (2026-11-17, lot portv) au passage étalé, la grotte qu'on quitte est libérée APRÈS (en tranches, pveApres) */else r9.traverse(function(o){if(o.userData.jeter&&o.geometry)o.geometry.dispose();});GROTTE.root=null;}
   GROTTE.V=null;GROTTE.R=null;GROTTE.galeries=null;GROTTE.grp=[];GROTTE.file=null;GROTTE.fi=0;GROTTE.msFile=0;GROTTE.pret=false;GROTTE.col=null;GROTTE.salle=-1;GROTTE.piliers=null;
-  GROTTE.petits=null;GROTTE.lotsF=null;GROTTE.puits=null;GROTTE.lac=null;GROTTE.lavLum=null;GROTTE.eau=null;GROTTE.dec=null;GROTTE.LL=null;GROTTE.heurt='';grwFin();
+  GROTTE.petits=null;GROTTE.lotsF=null;GROTTE.puits=null;GROTTE.lac=null;GROTTE.lavLum=null;GROTTE.eau=null;GROTTE.dec=null;GROTTE.LL=null;GROTTE.heurt='';if(!garde9)grwFin();
   GROTTE.envPret=null;} /* (2026-11-03, passe maps cohérentes) envPret (le témoin des ciels préparés, voir grotteTick) gardait la RACINE de la grotte quittée — tous ses tronçons et leurs mailles
    restaient dans le tas JavaScript jusqu'à la grotte suivante */
 function* grotteJetteG(r){const L9=[];r.traverse(function(o){L9.push(o);});let n=0;for(const o of L9){if(o.userData.jeter&&o.geometry)o.geometry.dispose();if((++n&31)===0)yield;}} /* (lot portv) les mêmes libérations que grotteVide, quelques-unes par pas */
@@ -38895,7 +38895,7 @@ function jadeChauffeNiveau(){ if(!JADE.root||!JADE.root.parent)return;
 const JADE_CHP={fait:0,lam:null,m:new THREE.Matrix4(),v:new THREE.Vector3()};
 function jadeChauffeLots(){const M9=jadeMats();return [
   [['vr','I',M9.vr],['vrX','I',M9.vrX],['vrP','I',M9.vrP],['vrO','I',M9.vrO]].concat(ALLEGE?[['vrO1','I',M9.vrO1]]:[]), /* (2026-11-14) la bande 1 opaque du téléphone (jade-3.js, JADE_B1O) */                  // les familles des montagnes (verre en trois passes ; opaque au loin) et les cubes fins
-  [['arb','I',M9.arb],['vrM','M',M9.vrM],['vrXM','M',M9.vrXM],['vrPM','M',M9.vrPM]],              // la forêt peinte ; la Porte du ciel et les monuments de près
+  [['arb','I',M9.arb]].concat(JADE_V3?[]:[['vrM','M',M9.vrM],['vrXM','M',M9.vrXM],['vrPM','M',M9.vrPM]]), /* (2026-12-09, passe debug Vercel) la descente Alléluia (JADE_V3) ne bâtit ni la Porte ni le Pont du ciel : leurs programmes ne se compilent plus pour rien ; ?sans=jadev3 les garde */              // la forêt peinte ; la Porte du ciel et les monuments de près
   [['vrOM','M',M9.vrOM],['chute','M',JADE_CHUTE_M],['rayon','M',JADE_RAYON_M],['brume','I',JADE_BRUME_M]].concat(JADE_AV&&JADE_OPT?[['liane','M',JAV_MAT.liane()],['eau','M',JAV_MAT.eau()]]:[]), /* (2026-11-17, L'OPTIMISATION iPHONE) les deux matières des verbes (jade-avatar.js) : sans elles, leurs programmes naissaient au portail */ // le monument de loin, les cascades, les rayons, la brume
   [['grue','E',null]]];}                                                                          // la grue, l'écume des chutes (la mer est retirée)
 function jadeChauffeProgs(k,j){const lots=jadeChauffeLots();if(k>=lots.length)return false; /* (2026-11-09, les programmes d'en face en course, voir PLIE) `j` : UN morceau du lot (un élément, ou l'un des 4 morceaux de la mer) — absent : le lot entier, comme au menu ; rend vrai s'il reste un morceau après celui-ci */
@@ -43432,7 +43432,7 @@ function orbiteTick(t){ // chaque image : lumière, visibilité, place et regard
 function orbiteChauffe(){ // au menu (chauffeDivers) : le pinceau de la lune lancé, les programmes compilés — rien ne naît au portail
   luneAvance(); /* (2026-11-11) la 1re étape du pinceau de la lune ; la boucle peint le reste, une étape par image (luneVoile) */
   renderer.compile(scene,camera); // lune, satellites et éclats sont DANS la scène (invisibles) : compile() les prend (il parcourt tout, visible ou non)
-  setTimeout(function(){try{nuagesTerre();if(renderer.initTexture)renderer.initTexture(NUAGES_T.tex);}catch(e){}planetesPrepeint();},0); /* (2026-11-12, optimisé) les nuages de la Terre, Mars et Saturne : peints au menu, une tâche chacun — plus rien au portail */
+  setTimeout(function(){try{nuagesTerre();if(renderer.initTexture)renderer.initTexture(NUAGES_T.tex);}catch(e){}setTimeout(function(){planetesPrepeint();},0);},0); /* (2026-12-09, passe debug Vercel) Mars se peignait dans la tâche des nuages (~200 ms d'un bloc) : elle part dans la tâche suivante */ /* (2026-11-12, optimisé) les nuages de la Terre, Mars et Saturne : peints au menu, une tâche chacun — plus rien au portail */
 }
 window.dbgOrbite=function(k){  if(k==='cout'){const r=renderer.info,m=()=>{r.autoReset=false;r.reset();renderer.render(scene,camera);r.autoReset=true;return [r.render.calls,r.render.triangles];}; // (dev) dbgOrbite('cout') : ce que coûtent lune + satellites dans l'image vue
     const a=m(),v=SATS.map(im=>im.visible);for(const im of SATS)im.visible=false;const s=m();SATS.forEach((im,i)=>im.visible=v[i]);
@@ -73841,7 +73841,7 @@ function musicStop(tape){ // fin de partie : « tape-stop » (la bande ralentit 
   try{if(window.POUCE_JEU)POUCE_JEU.fin(!!tape);}catch(e){} // (15/10) Pouce bleu s'éteint (la mort : un fondu court)
   musicMode='none';musicVoulue=false;MUSREP.att=false;
   DEPMUS.f0=-1; // (LE DÉPART EN MUSIQUE) un fondu d'entrée en cours s'arrête là
-  clearInterval(FRENM.iv);FRENM.on=false;FRENM.sw=false;FRENM.surm=false; // la frénésie ne survit pas à la partie
+  clearInterval(FRENM.iv);FRENM.on=false;FRENM.sw=false;FRENM.surm=false;try{triEditFin();}catch(e){} /* (2026-12-09, passe debug Vercel) l'édit de la triade s'arrête avec la musique : MUSIQUE éteinte en pleine frénésie le laissait tourner sans fin */ // la frénésie ne survit pas à la partie
   const el=musicEl;
   /* (2026-09-30) LA BANDE N'A PLUS QU'UN FIL : l'intervalle du tape-stop (~0,6 s) n'était jamais rangé — un REJOUER rapide (uiGarde
      libère au bout de 320 ms) relançait le morceau, et l'intervalle d'avant continuait de le ralentir, de baisser son volume, puis le
@@ -88101,7 +88101,7 @@ const SHOP_LBL={voiture:'CAISSE',peinture:'PEINTURE',aile:'AILES',trainee:'TRAÎ
 /* (2026-11-07, Perf 3 — P5, OPTI ULTIME / P6 : « getImageData 160×210 depuis la boucle, 27 fois sur une course de 5 min ») sur un VRAI téléphone la prise ne se fait JAMAIS en course (started && !gameOver && !MENUV.retour) : la vignette du HOME garde la dernière prise (et html.cielNuit/cielJour) jusqu'au retour au menu. `PAL.B.cielPrise` (1 = actif), `?cielprise=ancien` = comme avant. */
 PAL.B.cielPrise=[1,1,1];
 const CIELPRISE_ANCIEN=/[?&]cielprise=ancien\b/.test(location.search);
-function homeCielPrise(now){
+function homeCielPrise(now){if(!CIELPRISE_ANCIEN)return; /* (2026-12-09, passe debug Vercel) LA PRISE N'A PLUS DE DESTINATAIRE : la vignette du HOME n'est plus affichée (garage-hub-bas.css, .gHomeCielCv{display:none}) et html.cielNuit / html.cielJour n'ont plus de règle : on ne relit plus l'image WebGL au menu (220 à 590 ms par prise sur iPhone). ?cielprise=ancien = comme avant */
   if(TEL_NATIF&&!CIELPRISE_ANCIEN&&PAL.b('cielPrise',0)&&started&&!gameOver&&!MENUV.retour)return;
   const ciel=(garageOn&&!!gEl&&gEl.classList.contains('menu'))||(!garageOn&&((!started||gameOver)||MENUV.retour)); // l'ACCUEIL : le garage en mode « menu » (le ciel), ou l'ancien menu hors garage
   if(!ciel||(typeof stallOn!=='undefined'&&stallOn))return;
@@ -93528,13 +93528,13 @@ function garSurCaisse(e){
 function invHoldFin(){if(!INV||!INV.hold)return;INV.hold=null;cancelAnimationFrame(INV.raf);const a=$('gInvAnneau');if(a)a.classList.remove('on');}
 /* ===== UN SEUL ONGLET ÉCRIT LA SAUVEGARDE (2026-11-05, Opus : jury DIR-30) =====
    Sur le site, deux onglets du jeu écrivaient la même cashcarSave sans verrou : le dernier qui écrivait gagnait (des caisses achetées dans
-   l'un disparaissaient en jouant dans l'autre). Chaque onglet porte un jeton (sessionStorage : il survit au rechargement de CET onglet) et
+   l'un disparaissaient en jouant dans l'autre). Chaque chargement tire un jeton neuf (pas de sessionStorage : un onglet dupliqué le recopiait) et
    le pose dans localStorage.ccOngletActif à l'ouverture : c'est le DERNIER ouvert qui joue. L'événement `storage` prévient les autres, qui
    passent en LECTURE SEULE (SAVE.flush / SAVE.mark ne font plus rien) et le disent ; recharger un onglet passif le rend actif.
    Pas dans l'app (une seule vue). `?onglets=ancien` : sans verrou. */
 const ONGLET={id:'',passif:false};
 (function(){if(EN_APP||/[?&]onglets=ancien\b/.test(location.search))return;
-  try{ONGLET.id=sessionStorage.getItem('ccOnglet')||'';if(!ONGLET.id){ONGLET.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);sessionStorage.setItem('ccOnglet',ONGLET.id);}
+  try{ONGLET.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7); /* (2026-12-09, passe debug Vercel) un jeton NEUF à chaque chargement : relu dans sessionStorage, que « Dupliquer l'onglet » recopie, il était le même dans les deux onglets, qui écrivaient alors la même sauvegarde */
     localStorage.setItem('ccOngletActif',ONGLET.id);}catch(e){return;}
   addEventListener('storage',function(e){if(e.key!=='ccOngletActif'||!e.newValue||e.newValue===ONGLET.id||ONGLET.passif)return;
     ONGLET.passif=true;try{SAVE.flush=function(){};SAVE.mark=function(){};}catch(x){}
@@ -102389,7 +102389,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
     addEventListener('touchend',stNote,{capture:true,passive:true});    // le lever du doigt adopté : c'est le filet de stNote qui rend le volant
     addEventListener('touchcancel',stNote,{capture:true,passive:true});
     addEventListener('mousemove',function(e){ // le même pouce orphelin, à la souris (le cadre de l'ordi : bouton enfoncé pendant le volet)
-      if(TCTL.act||TCTL.pad||!(e.buttons&1)||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)||!started||gameOver||paused||mode==='boom'||!stLibre(e.target))return;
+      if(PC_CLAVIER||TCTL.act||TCTL.pad||!(e.buttons&1)||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)||!started||gameOver||paused||mode==='boom'||!stLibre(e.target))return;
       const r=sz.getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)stDown('souris',e.clientX,e.clientY); });
     // repli SOURIS : on attrape sur le volant, on suit et on lâche PARTOUT (le curseur sort vite de la zone)
     sz.addEventListener('mousedown',function(e){ if(TCTL.pad||e.button!==0)return; e.preventDefault(); stDown('souris',e.clientX,e.clientY); });
