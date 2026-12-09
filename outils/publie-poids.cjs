@@ -50,3 +50,16 @@ try {
     else console.log('publie-poids : musique-moteur.json déjà compact');
   }
 } catch (e) { console.log('publie-poids : ⚠ musique-moteur.json laissé tel quel : ' + e.message); }
+
+/* ---------- 3. la musique du menu en 128 kbps (2026-12-09, passe debug Vercel) ----------
+   assets/audio/music/lobby/chris-matin.m4a part à 191 kbps (2,5 Mo) ; l'app la réencode en 128 kbps (preparer-www.js, afconvert).
+   app-ios/ressources/chris-matin-128.m4a : la même, AAC 128 kbps (ffmpeg), même durée au pas d'échantillon près (108,128 s) — 2,5 → 1,7 Mo.
+   Remplacée SEULEMENT si l'original est celui qui a été converti (même sha1) ; sinon il reste et un message le dit. (Le rendu de palier
+   nuit-de-velours/p1.m4a, lui aussi au-dessus de 150 kbps, n'est PAS converti : la conversion le raccourcissait de 53 ms et c'est une boucle calée.) */
+try {
+  const CM_SHA1 = '3124536f7f8148f478c04cc47dcca86f06a595b5';
+  const src = path.join(dos, 'assets', 'audio', 'music', 'lobby', 'chris-matin.m4a'), neuf = path.join(__dirname, '..', 'app-ios', 'ressources', 'chris-matin-128.m4a');
+  if (!fs.existsSync(src) || !fs.existsSync(neuf)) console.log('publie-poids : chris-matin (original ou 128 kbps) absent, rien à faire');
+  else if (crypto.createHash('sha1').update(fs.readFileSync(src)).digest('hex') !== CM_SHA1) console.log('publie-poids : ⚠ chris-matin.m4a a changé, la version 128 kbps est périmée : l\'original reste');
+  else { const a = fs.statSync(src).size; fs.copyFileSync(neuf, src); console.log('publie-poids : chris-matin.m4a en 128 kbps, ' + ko(a) + ' → ' + ko(fs.statSync(src).size)); }
+} catch (e) { console.log('publie-poids : ⚠ chris-matin laissée telle quelle : ' + e.message); }
