@@ -78993,7 +78993,7 @@ function frEncaisse(paye){ // (2026-11-05, Opus : GP-03) `paye` faux = aucune fi
   figComboEncaisse();const g=figNitRend(paye!==false);if(SONV2&&g>.01)try{sfx('nitro.plein',{t:.2});}catch(e){}}
 function frCoupe(){if(FR.C)FR.C.vide();FR.on=false;FR.lift=0;FX2.nitL=0;} // (la course s'arrête, la caisse explose) rien à rendre
 function frFin(){const C=FR.C,P=C.pose();for(let i=0;i<P.payees.length;i++)frPaye(P.payees[i]); // le bond fini : ce qui reste se juge (une figure presque finie compte)
-  FR.ecFin=+(C.ecart()*57.3).toFixed(1);C.vide();FR.on=false;FR.lift=0;FR.fini++;frEncaisse(FR_REND_ANCIEN||P.payees.length>0); /* (2026-11-05, Opus : jury GP-03) la figure de route remboursait 40 % de nitro SANS condition (+20 % de jauge net par double-tap, sans quitter le sol) : seulement si une figure a été PLANTÉE ; `?figrend=ancien` = toujours */ // (FX2.nitL gardé : frEncaisse rend ses 40 %) — ecFin (banc) : de combien elle se recale à la dernière image (°)
+  FR.ecFin=+(C.ecart()*57.3).toFixed(1);C.vide();FR.on=false;FR.lift=0;FR.fini++;frEncaisse(FR_REND_ANCIEN||FX2.nPay>0) /* (2026-12-09, passe debug Vercel) FX2.nPay (figPaye) voit aussi les figures plantées pendant le bond : P.payees restait vide et les 40 % de nitro n'étaient jamais rendus */; /* (2026-11-05, Opus : jury GP-03) la figure de route remboursait 40 % de nitro SANS condition (+20 % de jauge net par double-tap, sans quitter le sol) : seulement si une figure a été PLANTÉE ; `?figrend=ancien` = toujours */ // (FX2.nitL gardé : frEncaisse rend ses 40 %) — ecFin (banc) : de combien elle se recale à la dernière image (°)
   sensCoup(0,.6,-1.4);hap([8,18]);try{if(SONV2)sfx('pose.nette',{t:.02});}catch(e){} // elle retombe : la suspension encaisse, le petit son de la pose
   const sp9=CARS[level]||CARS[0];if(!pnetCoupe('figure'))for(const sd of [-1,1]){FX2.v.set(sd*sp9.w*.45,.2,0); /* (2026-11-15, LE RENDU NET) */ carGroup.localToWorld(FX2.v);for(let k=0;k<4;k++)spawnP(dust,FX2.v.x,FX2.v.y,FX2.v.z,FR.vel.x*.7+(Math.random()-.5)*5,1+Math.random()*2,FR.vel.z*.7+(Math.random()-.5)*5,.3+Math.random()*.25);}}
 /* ===== LES RAILS DU DÉPART (2026-11-05, Opus : jury DIR-09, décision D7 — recommandation du jury, Sacha n'a pas tranché) =====
@@ -79011,7 +79011,7 @@ window.dbgRails=function(){return {on:RAILS.on,reste:+RAILS.t.toFixed(2),lat:+la
 function frTick(dt){railsTick(dt);if(!FR.on)return; // (la boucle, en course) le corps de la figure avance
   if(!started||gameOver||mode!=='drive'){frCoupe();return;}
   if(paused)return;
-  const C=FR.C;FR.t+=dt;C.budget=Math.max(.05,FR.T-FR.t);C.poseK=FR.t>FR.D?1:0; // poseK : sa durée jouée, l'air la range VITE (un battement — le shimmy — mettait 1,3 s à se calmer, puis se recalait d'un coup)
+  const C=FR.C;C.budget=Math.max(.05,FR.T-FR.t);FR.t+=dt; /* (2026-12-09, passe debug Vercel) budget lu AVANT d'avancer l'horloge : une image de 50 ms au double-tap avortait la figure */C.poseK=FR.t>FR.D?1:0; // poseK : sa durée jouée, l'air la range VITE (un battement — le shimmy — mettait 1,3 s à se calmer, puis se recalait d'un coup)
   const fin=C.tick(dt);
   for(let i=0;i<C.evts.length;i++)frBoum(C.evts[i]);C.evts.length=0;
   for(let i=0;i<C.figs.length;i++){const r=C.figs[i];if(r.paye)continue; // CHAQUE TOUR SE SENT (comme en vol : le souffle de son axe, un tic dans la main) ; un battement, à chaque aller-retour
