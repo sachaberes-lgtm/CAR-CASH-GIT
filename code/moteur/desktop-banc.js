@@ -67,7 +67,9 @@ if(!(IS_MOBILE||/[?&]touch=1/.test(location.search))){
 // PWA : enregistrement du service worker (offline + installable), en http(s) uniquement et HORS Capacitor.
 // Sous Capacitor (app native iOS), window.Capacitor est défini et le protocole est capacitor:// — un
 // service worker n'y a pas sa place : on ne l'installe pas.
-if('serviceWorker'in navigator&&!window.Capacitor&&(location.protocol==='http:'||location.protocol==='https:')){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); }); }
+if('serviceWorker'in navigator&&!window.Capacitor&&(location.protocol==='http:'||location.protocol==='https:')){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); });
+  var garde9=function(){try{var c=navigator.serviceWorker.controller;if(c)c.postMessage({cc:'garde',u:performance.getEntriesByType('resource').filter(function(e){return e.initiatorType!=='audio'&&e.initiatorType!=='video';}).map(function(e){return e.name;})});}catch(_){}};
+  navigator.serviceWorker.addEventListener('controllerchange',function(){setTimeout(garde9,15000);});addEventListener('load',function(){setTimeout(garde9,20000);}); /* (2026-12-09, passe debug Vercel) le cache neuf réamorcé avec ce que la page a chargé (voir sw.js, « message »), 15 s après un changement de service worker ET 20 s après le chargement (une mise à jour activée avant que la page écoute ne donne pas de controllerchange ; le service worker saute ce qu'il a déjà) : le jeu redémarre hors ligne après une mise à jour */ }
 /* LA MISE À JOUR TOUTE SEULE (2026-10-01, Léo : « trouve un moyen pour qu'on joue au même jeu, juste — fais-moi ça en un coup »).
    Deux joueurs pouvaient voir deux jeux : une appli posée sur l'écran d'accueil de l'iPhone REPREND la page gardée en mémoire (aucun
    rechargement pendant des jours), un onglet resté ouvert garde l'ancienne. Le jeu connaît son commit (CC_BUILD, gravé par
