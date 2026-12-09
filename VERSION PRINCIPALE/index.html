@@ -54073,7 +54073,7 @@ function japRuban(P,w){const n=P.length,h=w/2,G=[],D=[];for(let i=0;i<n;i++){con
 function japEchelle(P,k){let cx=0,cy=0;for(const p of P){cx+=p[0];cy+=p[1];}cx/=P.length;cy/=P.length;return P.map(p=>[cx+(p[0]-cx)*k,cy+(p[1]-cy)*k]);}
 /* LA PRÉCHAUFFE (comme `perleTraits`) : la tôle de chaque japonaise découpée au plan une fois, pendant la préchauffe du menu (`chauffeDivers`) —
    le gabarit tourne dans un chantier muet (`K.muet` : il s'arrête après la tôle) et garde sa découpe sur sa fonction (`_tole`). Une caisse par appel. */
-function japChauffe(){for(const n of ['mx5rf','mx5na','ae86','pikes']){ /* (2026-11-18) 'corolla' sorti : LA FIDÈLE est retirée du jeu, plus rien ne la montre */const F=typeof SHAPES==='object'&&SHAPES[n];if(!F||F._tole)continue;
+function japChauffe(){for(const n of ['mx5rf','mx5na','pikes']){ /* (2026-12-09, passe debug Vercel) 'ae86' sorti : LE TOFU est retiré du jeu (cars.js), sa tôle découpée à chaque préchauffe du menu coûtait ~285 ms pour rien */ /* (2026-11-18) 'corolla' sorti : LA FIDÈLE est retirée du jeu, plus rien ne la montre */const F=typeof SHAPES==='object'&&SHAPES[n];if(!F||F._tole)continue;
     const nA=(typeof BLING==='object'&&BLING&&BLING.anim)?BLING.anim.length:-1;
     try{F({kit:pal=>lpKit(typeof peintPal==='function'?peintPal(pal):pal),commit:kt=>{const gs=kt.done();for(const g in gs)gs[g].dispose();},mats:{},add:o=>o,muet:1});}catch(e){console.warn('japChauffe',n,e);}
     if(!F._tole)F._tole=1;   /* (27/10) un gabarit taillé à la main (la Lame, la Cerise…) ne pose jamais `_tole` : sans cette marque la préchauffe le rejouait à chaque appel et n'arrivait plus jamais à l'AE86, à la Corolla ni à la Pikes */
@@ -77206,6 +77206,7 @@ const SAVE={
     if(d.auraH&&typeof d.auraH==='object'&&isFinite(+d.auraH.s)&&isFinite(+d.auraH.n))c.auraH={s:Math.max(0,Math.min(1e12,Math.round(+d.auraH.s)||0)),n:Math.max(0,Math.min(1e7,Math.round(+d.auraH.n)||0))};
     else if(c.ex&&c.ex.runs>0)c.auraH={s:c.aura,n:c.ex.runs};
     c.bankMax=Math.max(c.bank||0,Math.min(1e30,Math.round(+d.bankMax)||0));c.bankMaxVu=Math.max(0,Math.min(c.bankMax,Math.round(+d.bankMaxVu)||0)); // (2026-10-06) LE RECORD DE FORTUNE (la jauge d'argent) : jamais sous la banque ; vu = celui que la jauge a déjà fêté
+    if(typeof d.serieCar==='number'&&d.serieCar>=0&&d.serieCar===Math.floor(d.serieCar))c.serieCar=d.serieCar; /* (2026-12-09, passe debug Vercel) LA VOITURE DE LA SEMAINE (missions/aujourdhui.js) : san() ne la recopiait pas, elle était retirée à chaque chargement et une autre épique était tirée — la silhouette changeait d'une session à l'autre au lieu de rester la même toute la semaine. spinEpiqueOk la revalide à la lecture */
     c.frenRec=Math.max(0,Math.min(3600,Math.round((+d.frenRec||0)*10)/10)); // (v3) le record de frénésie, borné à une heure
     // (2026-09-30) LA PARTIE INTERROMPUE (voir enCoursPose) : bornée comme les exploits — un code importé ne remplit pas la banque par ce biais
     if(d.enCours&&typeof d.enCours==='object'){const e=d.enCours,n=(k,hi)=>Math.min(hi,Math.max(0,Math.round(+e[k])||0));

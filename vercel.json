@@ -3,6 +3,7 @@
   "framework": null,
   "buildCommand": "sh vercel-build.sh",
   "outputDirectory": ".vercel-static",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)ROBLOX' ':(exclude)passation' ':(exclude)ml'",
   "git": {
     "deploymentEnabled": {
       "**": false,
