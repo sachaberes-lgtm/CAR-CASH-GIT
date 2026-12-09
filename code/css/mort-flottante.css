@@ -272,6 +272,7 @@ html body #mob #mDead.m5 #mObj .obM.ok:not(.sec)>em{max-width:none}
 @media (orientation:portrait),(orientation:landscape) and (min-height:541px){
   /* les tailles suivent la HAUTEUR UTILE (l'écran moins l'encoche et la barre du bas) : 844 → 56 / 52 / 64 ; iPhone à encoche (763) → 50 / 47 / 58 */
   html body #mob #mDead.m5{--m6Av:calc(100vh - var(--sT,0px) - var(--sB,0px))}
+  @supports (height:100dvh){html body #mob #mDead.m5{--m6Av:calc(100dvh - var(--sT,0px) - var(--sB,0px))}} /* (2026-12-09, passe debug Vercel) Safari iPhone en onglet : 100vh = barres repliées, 100dvh = la hauteur vraiment visible */
   html body #mob #mDead.m5.on{--m6H:clamp(48px,calc(var(--m6Av) * .066),56px);--m6Lg:clamp(54px,calc(var(--m6Av) * .076),64px);--m6D:clamp(44px,calc(var(--m6Av) * .062),52px);
     --m6Pas:clamp(12px,calc(var(--m6Av) * .023),20px);--m6Fs:11px;--m6Rf:var(--f9);grid-template-columns:var(--m6H) minmax(0,1fr) minmax(0,1fr);
     grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto auto;
