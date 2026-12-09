@@ -41,7 +41,7 @@ const MAT9=(function(){
   // Presque neutre en couleur (elle doit se laisser teinter), mais VIVANTE en spéculaire : c'est le
   // grain de moulage et les micro-piqûres qui accrochent la lumière et empêchent l'effet plastique.
   const nA=bruit(31),nA2=bruit(97);
-  const alu=trio((u,v)=>{
+  const aluF=()=>trio((u,v)=>{
     const g=fbm(nA,u*9,v*9,3,.5), fin=fbm(nA2,u*38,v*38,2,.5);
     const base=.74+(g-.5)*.10+(fin-.5)*.07;
     const piq=Math.pow(fbm(nA2,u*26,v*26,2,.5),6);          // rares piqûres de fonderie
@@ -52,7 +52,7 @@ const MAT9=(function(){
   // ---- FIBRE DE CARBONE : sergé 2/2 tissé par le code ----
   // Le motif seul ne suffit pas : ce qui fait lire le carbone, c'est que le reflet COURT le long des
   // mèches — donc le spéculaire suit l'orientation du fil, pas la couleur.
-  const carbone=trio((u,v)=>{
+  const carboneF=()=>trio((u,v)=>{
     const N=10, fx=u*N, fy=v*N;
     const ix=Math.floor(fx), iy=Math.floor(fy);
     const sens=((ix+iy)%4<2)?0:1;                            // le pas du sergé 2/2
@@ -64,7 +64,7 @@ const MAT9=(function(){
             cl((1-arr)*(1-arr)*.95)];                        // le fil brille en son milieu
   });
   // ---- FONTE ROUILLÉE : réservée à l'épave ----
-  const fonte=(function(){
+  const fonteF=(function(){
   const S=192,seed=7;
   const rnd32=a=>function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
     t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -106,8 +106,10 @@ const MAT9=(function(){
   cvS.getContext('2d').putImageData(iS,0,0);
   const mk=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
   return {map:mk(cvC),bump:mk(cvB),spec:mk(cvS)};
-  })();
-  return {fonte:fonte,alu:alu,carbone:carbone};
+  });
+  /* (2026-12-09, passe debug Vercel) LES FAMILLES PARESSEUSES : peintes au premier moteur qui les montre, plus à l'évaluation du script (~70-100 ms avant le premier écran, dont l'alu, le carbone et la croûte que les paliers 2-30 — bloc30 / orig10 — ne montrent jamais). Mêmes graines, mêmes pixels. */
+  let alu9=null,car9=null,fon9=null;
+  return {get fonte(){return fon9||(fon9=fonteF());},get alu(){return alu9||(alu9=aluF());},get carbone(){return car9||(car9=carboneF());}};
 })();
 // ---- LE COLLECTEUR CHAUFFÉ : sur une photo de vrai moteur, l'inox BLEUIT près de la culasse,
 // vire paille, puis redevient poli. C'est ce dégradé qui vend la pièce — pas sa forme.
@@ -140,7 +142,7 @@ function texCan9(col){
    Basalte fendu, veines qui prennent la lumière. ⚠ Une roche N'EST PAS BRILLANTE : la première
    version avait un relief à .055 et un pic spéculaire sur chaque fissure — un banc de paillettes.
    Le relief est calmé et le spéculaire plafonné bas. */
-const T_CROUTE9=(function(){
+const T_CROUTE9F=(function(){
   const S2=192,rr=a=>function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
     t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
   const br=s0=>{const G=256,r=rr(s0),tb=new Float32Array(G*G);
@@ -166,7 +168,8 @@ const T_CROUTE9=(function(){
   cs.forEach((c,i)=>c.getContext('2d').putImageData(im[i],0,0));
   const mk=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
   return {map:mk(cs[0]),bump:mk(cs[1]),spec:mk(cs[2])};
-})();
+});
+let T_CR9=null;const T_CROUTE9={get map(){return (T_CR9||(T_CR9=T_CROUTE9F())).map;},get bump(){return (T_CR9||(T_CR9=T_CROUTE9F())).bump;},get spec(){return (T_CR9||(T_CR9=T_CROUTE9F())).spec;}}; /* (2026-12-09, passe debug Vercel) la croûte aussi, au premier usage */
 // ---- LES MATÉRIAUX : c'est là que se joue le « métallique brillant », pas dans la géométrie ----
 // ⚠ EN r128 (MeshPhong, pas de PBR) le chrome ne vient PAS d'une texture : il vient d'une
 // `shininess` très haute + une `envMap` fortement réfléchissante. Le ciel du jeu sert de sonde —

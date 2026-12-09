@@ -17,6 +17,11 @@ function mkEngine(i){
      avec l'échelle — fonderie mate et terne jusqu'au 4 EN LIGNE, puis alu clair et poli. */
   const ep=i===0;
   const nv=i<ENG_VAGUE; // la nouvelle main (matières brossées, ridées, soudures, détail assemblé) — voir `ENG_VAGUE`
+  /* (2026-12-09, passe debug Vercel) les paliers 2-30 sortent AVANT les matières génériques ci-dessous (bloc30 / orig10 ne lisent que g, E, K, S, rnd, KT) : leurs textures n'étaient jamais montrées */
+  const KT=kit10(th30Kit(E,i));   // la palette de l'IDENTITÉ du palier (moteurs-themes.js)
+  if(i===13){setColib14(true);bloc30(g,2,E,KT,rnd,ENG_LOOK[2],squel9(ENG_LOOK[2]));setColib14(false);return g;}   /* (2026-10-29, Léo : « le colibri 3 d'avant était plus beau ») le palier 14 = le palier 3 d'origine, sur la palette du 14 */
+  if(i>=1&&i<18){bloc30(g,i,E,KT,rnd,K,S);return g;}   // paliers 2-18 : le bloc facetté commun + la pièce unique du palier (moteurs-originaux.js)
+  if(i>=18){orig10(g,i,E,KT,rnd);return g;}   // paliers 19-30 : dessins entièrement neufs (rotor, turbine, plasma, réacteur, astre…) — voir moteurs-originaux.js
   const bloc=ep?M9.fonte(E.col):M9.alu(i<4?0x8c96a6:0xa4adba,i<4?100:150); // (vague 2, H7) alu foncé d'un cran (0xbcc3cc / 0xd0d5de) : sous le ciel rose, il renvoyait de la MOUSSE rose
   const sombre=ep?M9.fonte(0x6a6259):M9.noir();
   const chrome=(i===0)?M9.fonte(0xa49c90):M9.inox();   // l'épave n'a PAS de chrome : de la fonte nue
@@ -39,10 +44,6 @@ function mkEngine(i){
   const relique=i>=24;
   const croute=M9.croute(),cristal=M9.cristal(E.col);
   const MT={bloc:bloc,sombre:sombre,chrome:chrome,habit:habit,carter:carter};
-  const KT=kit10(th30Kit(E,i));   // la palette de l'IDENTITÉ du palier (moteurs-themes.js)
-  if(i===13){setColib14(true);bloc30(g,2,E,KT,rnd,ENG_LOOK[2],squel9(ENG_LOOK[2]));setColib14(false);return g;}   /* (2026-10-29, Léo : « le colibri 3 d'avant était plus beau ») le palier 14 = le palier 3 d'origine, sur la palette du 14 */
-  if(i>=1&&i<18){bloc30(g,i,E,KT,rnd,K,S);return g;}   // paliers 2-18 : le bloc facetté commun + la pièce unique du palier (moteurs-originaux.js)
-  if(i>=18){orig10(g,i,E,KT,rnd);return g;}   // paliers 19-30 : dessins entièrement neufs (rotor, turbine, plasma, réacteur, astre…) — voir moteurs-originaux.js
 
   // ---------- LE CORPS, par architecture ----------
   if(piston){

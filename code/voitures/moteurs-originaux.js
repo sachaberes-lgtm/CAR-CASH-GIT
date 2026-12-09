@@ -341,7 +341,7 @@ function crown30(B,K,S,KT,i,E,rnd,g){
 
 /* ============ PALIERS 19-30 : PLUS DE BLOC — des objets ============ */
 function orig10(g,i,E,K,rnd){
-  const B=bat10(),croute=M9.croute(E.col);B.f=true;B.plat();
+  const B=bat10();B.f=true;B.plat(); /* (2026-12-09, passe debug Vercel) croute retirée : jamais lue */
   let ech=[-1.5,0,0];
   switch(i){
   case 18:{ // ROTATIF TRIPLE — TROIS ROTORS DE REULEAUX sous verre, sur un arbre chromé

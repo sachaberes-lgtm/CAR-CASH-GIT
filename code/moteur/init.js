@@ -348,6 +348,7 @@ const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
     setTimeout(function(){sp9.remove();},1150);
   }
   sp9.addEventListener('click',function(){ // 1er clic = lancer, 2e = passer
+    try{if(!window.Capacitor&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){} /* (2026-12-09, passe debug Vercel) le stockage persistant demandé au premier geste (hors app) : la sauvegarde web ne vit que dans localStorage, que le navigateur peut évincer */
     try{musicDeverrouille();}catch(e){} // ⚠ LE geste qui libère la musique pour toute la session (voir le lecteur unique)
     if(!launched)launch();
     else if(performance.now()-tLaunch>600)hide(); // ⚠ un DOUBLE-CLIC sur la plaque sautait tout

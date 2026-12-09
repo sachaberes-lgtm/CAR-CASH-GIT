@@ -66805,7 +66805,7 @@ const MAT9=(function(){
   // Presque neutre en couleur (elle doit se laisser teinter), mais VIVANTE en spéculaire : c'est le
   // grain de moulage et les micro-piqûres qui accrochent la lumière et empêchent l'effet plastique.
   const nA=bruit(31),nA2=bruit(97);
-  const alu=trio((u,v)=>{
+  const aluF=()=>trio((u,v)=>{
     const g=fbm(nA,u*9,v*9,3,.5), fin=fbm(nA2,u*38,v*38,2,.5);
     const base=.74+(g-.5)*.10+(fin-.5)*.07;
     const piq=Math.pow(fbm(nA2,u*26,v*26,2,.5),6);          // rares piqûres de fonderie
@@ -66816,7 +66816,7 @@ const MAT9=(function(){
   // ---- FIBRE DE CARBONE : sergé 2/2 tissé par le code ----
   // Le motif seul ne suffit pas : ce qui fait lire le carbone, c'est que le reflet COURT le long des
   // mèches — donc le spéculaire suit l'orientation du fil, pas la couleur.
-  const carbone=trio((u,v)=>{
+  const carboneF=()=>trio((u,v)=>{
     const N=10, fx=u*N, fy=v*N;
     const ix=Math.floor(fx), iy=Math.floor(fy);
     const sens=((ix+iy)%4<2)?0:1;                            // le pas du sergé 2/2
@@ -66828,7 +66828,7 @@ const MAT9=(function(){
             cl((1-arr)*(1-arr)*.95)];                        // le fil brille en son milieu
   });
   // ---- FONTE ROUILLÉE : réservée à l'épave ----
-  const fonte=(function(){
+  const fonteF=(function(){
   const S=192,seed=7;
   const rnd32=a=>function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
     t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -66870,8 +66870,10 @@ const MAT9=(function(){
   cvS.getContext('2d').putImageData(iS,0,0);
   const mk=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
   return {map:mk(cvC),bump:mk(cvB),spec:mk(cvS)};
-  })();
-  return {fonte:fonte,alu:alu,carbone:carbone};
+  });
+  /* (2026-12-09, passe debug Vercel) LES FAMILLES PARESSEUSES : peintes au premier moteur qui les montre, plus à l'évaluation du script (~70-100 ms avant le premier écran, dont l'alu, le carbone et la croûte que les paliers 2-30 — bloc30 / orig10 — ne montrent jamais). Mêmes graines, mêmes pixels. */
+  let alu9=null,car9=null,fon9=null;
+  return {get fonte(){return fon9||(fon9=fonteF());},get alu(){return alu9||(alu9=aluF());},get carbone(){return car9||(car9=carboneF());}};
 })();
 // ---- LE COLLECTEUR CHAUFFÉ : sur une photo de vrai moteur, l'inox BLEUIT près de la culasse,
 // vire paille, puis redevient poli. C'est ce dégradé qui vend la pièce — pas sa forme.
@@ -66904,7 +66906,7 @@ function texCan9(col){
    Basalte fendu, veines qui prennent la lumière. ⚠ Une roche N'EST PAS BRILLANTE : la première
    version avait un relief à .055 et un pic spéculaire sur chaque fissure — un banc de paillettes.
    Le relief est calmé et le spéculaire plafonné bas. */
-const T_CROUTE9=(function(){
+const T_CROUTE9F=(function(){
   const S2=192,rr=a=>function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
     t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
   const br=s0=>{const G=256,r=rr(s0),tb=new Float32Array(G*G);
@@ -66930,7 +66932,8 @@ const T_CROUTE9=(function(){
   cs.forEach((c,i)=>c.getContext('2d').putImageData(im[i],0,0));
   const mk=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
   return {map:mk(cs[0]),bump:mk(cs[1]),spec:mk(cs[2])};
-})();
+});
+let T_CR9=null;const T_CROUTE9={get map(){return (T_CR9||(T_CR9=T_CROUTE9F())).map;},get bump(){return (T_CR9||(T_CR9=T_CROUTE9F())).bump;},get spec(){return (T_CR9||(T_CR9=T_CROUTE9F())).spec;}}; /* (2026-12-09, passe debug Vercel) la croûte aussi, au premier usage */
 // ---- LES MATÉRIAUX : c'est là que se joue le « métallique brillant », pas dans la géométrie ----
 // ⚠ EN r128 (MeshPhong, pas de PBR) le chrome ne vient PAS d'une texture : il vient d'une
 // `shininess` très haute + une `envMap` fortement réfléchissante. Le ciel du jeu sert de sonde —
@@ -67692,7 +67695,7 @@ function crown30(B,K,S,KT,i,E,rnd,g){
 
 /* ============ PALIERS 19-30 : PLUS DE BLOC — des objets ============ */
 function orig10(g,i,E,K,rnd){
-  const B=bat10(),croute=M9.croute(E.col);B.f=true;B.plat();
+  const B=bat10();B.f=true;B.plat(); /* (2026-12-09, passe debug Vercel) croute retirée : jamais lue */
   let ech=[-1.5,0,0];
   switch(i){
   case 18:{ // ROTATIF TRIPLE — TROIS ROTORS DE REULEAUX sous verre, sur un arbre chromé
@@ -69206,6 +69209,11 @@ function mkEngine(i){
      avec l'échelle — fonderie mate et terne jusqu'au 4 EN LIGNE, puis alu clair et poli. */
   const ep=i===0;
   const nv=i<ENG_VAGUE; // la nouvelle main (matières brossées, ridées, soudures, détail assemblé) — voir `ENG_VAGUE`
+  /* (2026-12-09, passe debug Vercel) les paliers 2-30 sortent AVANT les matières génériques ci-dessous (bloc30 / orig10 ne lisent que g, E, K, S, rnd, KT) : leurs textures n'étaient jamais montrées */
+  const KT=kit10(th30Kit(E,i));   // la palette de l'IDENTITÉ du palier (moteurs-themes.js)
+  if(i===13){setColib14(true);bloc30(g,2,E,KT,rnd,ENG_LOOK[2],squel9(ENG_LOOK[2]));setColib14(false);return g;}   /* (2026-10-29, Léo : « le colibri 3 d'avant était plus beau ») le palier 14 = le palier 3 d'origine, sur la palette du 14 */
+  if(i>=1&&i<18){bloc30(g,i,E,KT,rnd,K,S);return g;}   // paliers 2-18 : le bloc facetté commun + la pièce unique du palier (moteurs-originaux.js)
+  if(i>=18){orig10(g,i,E,KT,rnd);return g;}   // paliers 19-30 : dessins entièrement neufs (rotor, turbine, plasma, réacteur, astre…) — voir moteurs-originaux.js
   const bloc=ep?M9.fonte(E.col):M9.alu(i<4?0x8c96a6:0xa4adba,i<4?100:150); // (vague 2, H7) alu foncé d'un cran (0xbcc3cc / 0xd0d5de) : sous le ciel rose, il renvoyait de la MOUSSE rose
   const sombre=ep?M9.fonte(0x6a6259):M9.noir();
   const chrome=(i===0)?M9.fonte(0xa49c90):M9.inox();   // l'épave n'a PAS de chrome : de la fonte nue
@@ -69228,10 +69236,6 @@ function mkEngine(i){
   const relique=i>=24;
   const croute=M9.croute(),cristal=M9.cristal(E.col);
   const MT={bloc:bloc,sombre:sombre,chrome:chrome,habit:habit,carter:carter};
-  const KT=kit10(th30Kit(E,i));   // la palette de l'IDENTITÉ du palier (moteurs-themes.js)
-  if(i===13){setColib14(true);bloc30(g,2,E,KT,rnd,ENG_LOOK[2],squel9(ENG_LOOK[2]));setColib14(false);return g;}   /* (2026-10-29, Léo : « le colibri 3 d'avant était plus beau ») le palier 14 = le palier 3 d'origine, sur la palette du 14 */
-  if(i>=1&&i<18){bloc30(g,i,E,KT,rnd,K,S);return g;}   // paliers 2-18 : le bloc facetté commun + la pièce unique du palier (moteurs-originaux.js)
-  if(i>=18){orig10(g,i,E,KT,rnd);return g;}   // paliers 19-30 : dessins entièrement neufs (rotor, turbine, plasma, réacteur, astre…) — voir moteurs-originaux.js
 
   // ---------- LE CORPS, par architecture ----------
   if(piston){
@@ -100405,6 +100409,7 @@ const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
     setTimeout(function(){sp9.remove();},1150);
   }
   sp9.addEventListener('click',function(){ // 1er clic = lancer, 2e = passer
+    try{if(!window.Capacitor&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){} /* (2026-12-09, passe debug Vercel) le stockage persistant demandé au premier geste (hors app) : la sauvegarde web ne vit que dans localStorage, que le navigateur peut évincer */
     try{musicDeverrouille();}catch(e){} // ⚠ LE geste qui libère la musique pour toute la session (voir le lecteur unique)
     if(!launched)launch();
     else if(performance.now()-tLaunch>600)hide(); // ⚠ un DOUBLE-CLIC sur la plaque sautait tout
