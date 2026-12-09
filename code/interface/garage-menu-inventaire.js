@@ -301,8 +301,10 @@ const ONGLET={id:'',passif:false};
      venait de s'ouvrir devant lui) et le joueur, revenu ici, jouait des heures sans rien sauvegarder. Hors course il se recharge (il reprend
      la main, avec la sauvegarde du disque : il n'avait rien écrit depuis) ; en course, il le redit. */
   document.addEventListener('visibilitychange',function(){if(document.hidden||!ONGLET.passif)return;let enC9=false;try{enC9=started&&!gameOver;}catch(x){}
-    if(!enC9){location.reload();return;}
-    try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});})();
+    if(!enC9){let ac9=null;try{ac9=localStorage.getItem('ccOngletActif');}catch(x){}if(!ac9){location.reload();return;}} /* (2026-12-09, passe debug Vercel, relecture finale) seulement si l'onglet actif est FERMÉ (il a retiré son jeton) : un simple coup d'œil sur cet onglet prenait le verrou à l'onglet actif, même en pleine course, dont la fin n'était plus sauvegardée */
+    try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});
+  addEventListener('pagehide',function(){if(ONGLET.passif)return;try{if(localStorage.getItem('ccOngletActif')===ONGLET.id)localStorage.removeItem('ccOngletActif');}catch(x){}});
+  addEventListener('pageshow',function(e){if(e&&e.persisted&&!ONGLET.passif){try{localStorage.setItem('ccOngletActif',ONGLET.id);}catch(x){}}});})();
 /* ===== POUCE HAUT ET VOL INVERSÉ NE FONT PLUS QU'UN (2026-11-05, Opus : jury INT-40) =====
    Au doigt, les deux lignes des réglages se MULTIPLIAIENT (volSens × volInv) : deux interrupteurs, la même icône, le même effet, et un joueur qui
    ne sait lequel toucher. Sur un vrai téléphone (TEL_NATIF : au doigt), VOL INVERSÉ disparaît et son choix est replié dans POUCE HAUT (même sens au doigt qu'avant). L'ordi

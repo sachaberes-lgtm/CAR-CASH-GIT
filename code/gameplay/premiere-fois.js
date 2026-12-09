@@ -67,7 +67,7 @@ function premMoteurUn(){ /* dessine UN moteur gardé dont les programmes n'ont p
   return false;
 }
 function premMoteursTic(){
-  if(!PREM_ON||PREMM.fini||++PREMM.n>700)return;
+  if(!PREM_ON||PREMM.fini||++PREMM.n>700){if(PREMM.rt){PREMM.rt.dispose();PREMM.rt=null;}return;} /* (2026-12-09, passe debug Vercel, relecture finale) plafond atteint : le tampon de travail est libéré aussi */
   let libre=false;
   try{
     libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go; /* (2026-12-09, passe debug Vercel) plus de !garageOn : l'accueil EST le garage, la chaîne attendait un écran qui n'existe pas avant la 1re partie et ne tournait jamais */

@@ -21,6 +21,7 @@ renderLeaders(-1);
 /* (2026-10-21, Léo : « une nouvelle intro beaucoup plus moderne et stylée pour le label 1.61, du style Xbox ou PlayStation ») l'intro est
    désormais celle de moteur/intro-161.js (blips, noir, gros logo qui casse l'écran). `?intro=ancien` rend celle d'avant, juste dessous. */
 const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
+(function(){if(window.Capacitor||!navigator.storage||!navigator.storage.persist||/Firefox\//.test(navigator.userAgent))return;let persistFait=false;const persistGeste=function(){if(persistFait)return;persistFait=true;removeEventListener('pointerdown',persistGeste,true);removeEventListener('keydown',persistGeste,true);try{navigator.storage.persist().catch(function(){});}catch(e){}};addEventListener('pointerdown',persistGeste,true);addEventListener('keydown',persistGeste,true);})(); /* (2026-12-09, passe debug Vercel, relecture finale) le stockage persistant au PREMIER geste, quelle que soit l'intro (posé dans l'ancienne seule, il ne partait jamais : INTRO_NEUVE par défaut). Hors app ; pas sur Firefox, qui ouvrirait une fenêtre d'autorisation au joueur */
 (function(){ // ---------- INTRO STUDIO « 1.61 » : accumulation… battements… FISSION ----------
   const sp9=document.getElementById('splash');
   if(!sp9||INTRO_NEUVE)return;

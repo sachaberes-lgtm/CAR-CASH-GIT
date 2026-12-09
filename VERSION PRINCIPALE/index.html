@@ -34495,7 +34495,7 @@ function cryptoPubAtlas(){
     const fz=Math.min(40,Math.floor((C-44)/Math.max(3,p[0].length)));x.font=fz+'px "Press Start 2P",monospace';x.fillText(p[0],ox+C/2,oy+C*.62);
     x.font='12px "Press Start 2P",monospace';x.fillStyle='#ffffff';x.fillText(p[3],ox+C/2,oy+C*.8);
     if(p[4]==='up'||p[4]==='bougies'){x.fillStyle=p[1];x.globalAlpha=.6;for(let i=0;i<7;i++)x.fillRect(ox+30+i*28,oy+C-34-i*3,16,6+i*3);x.globalAlpha=1;}});
-  CRYPTO.mat.pubL=langPub9;if(CRYPTO.mat.pubT){CRYPTO.mat.pubT.image=cv;CRYPTO.mat.pubT.needsUpdate=true;return CRYPTO.mat.pubT;} /* (2026-12-09, passe debug Vercel) la même texture, sa toile remplacée : la matière des écrans ne bouge pas */
+  CRYPTO.mat.pubL=langPub9;if(CRYPTO.mat.pubT){const T9=CRYPTO.mat.pubT;if(!T9.onUpdate){T9._lib=0;texLibere(T9);} /* (2026-12-09, passe debug Vercel, relecture finale) la toile repeinte (langue changée) est rendue à son tour après l'envoi sur téléphone : 8 Mo gardés sinon */T9.image=cv;T9.needsUpdate=true;return T9;} /* (2026-12-09, passe debug Vercel) la même texture, sa toile remplacée : la matière des écrans ne bouge pas */
   const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;texLibere(t); // (2026-10-14, passe perf mobile) — (2026-10-15) 2048 × 1024 : 8 Mo, rendus après l'envoi
   CRYPTO.mat.pubT=t;return t;
 }
@@ -59408,7 +59408,7 @@ function traduisGroupe(spec,corps,tout){   // corps : le groupe dont les enfants
   for(const o of corps.children){
     if(!o.isMesh||!o.geometry||!o.geometry.attributes.position||o.userData.sol||o.userData.noShadow||!o.material||Array.isArray(o.material))continue;
     {const tg=o.material.userData&&o.material.userData.g;   // matière TAGUÉE (la liste des voitures) : peinture 'p', métallisé 'k', nacre 'n'
-      if(tg!==undefined&&tg!==null){if(!(tg==='p'||tg==='k'||tg==='n'||tg===gPeint))continue;}
+      if(tg!==undefined&&tg!==null){if(!(tg==='p'||tg==='k'||tg==='n'||(tg===gPeint&&gPeint!=='c'&&gPeint!=='g')))continue; /* (2026-12-09, passe debug Vercel, relecture finale) une peinture de famille 'c' ou 'g' partage le tampon lpKit des chromes et des vitres (LA FÉLINE) : la maille fusionnée n'est pas que de la tôle, on ne la regroupe pas */}
       else{if(o.material.isMeshBasicMaterial)continue;   // les FEUX (matière émissive) : on n'y touche pas
         const sh=o.material.shininess;if(!(sh===44||sh===70||sh===90))continue;}}   // SEULE la peinture (laque 44, nacre 70, métallisé 90)
     const g=o.geometry;g.computeBoundingBox();const bb=g.boundingBox;if(bb.min.distanceTo(bb.max)*Math.max(o.scale.x,o.scale.y,o.scale.z)<.25)continue;   // les petites pièces restent
@@ -85781,7 +85781,7 @@ function premMoteurUn(){ /* dessine UN moteur gardé dont les programmes n'ont p
   return false;
 }
 function premMoteursTic(){
-  if(!PREM_ON||PREMM.fini||++PREMM.n>700)return;
+  if(!PREM_ON||PREMM.fini||++PREMM.n>700){if(PREMM.rt){PREMM.rt.dispose();PREMM.rt=null;}return;} /* (2026-12-09, passe debug Vercel, relecture finale) plafond atteint : le tampon de travail est libéré aussi */
   let libre=false;
   try{
     libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go; /* (2026-12-09, passe debug Vercel) plus de !garageOn : l'accueil EST le garage, la chaîne attendait un écran qui n'existe pas avant la 1re partie et ne tournait jamais */
@@ -93582,8 +93582,10 @@ const ONGLET={id:'',passif:false};
      venait de s'ouvrir devant lui) et le joueur, revenu ici, jouait des heures sans rien sauvegarder. Hors course il se recharge (il reprend
      la main, avec la sauvegarde du disque : il n'avait rien écrit depuis) ; en course, il le redit. */
   document.addEventListener('visibilitychange',function(){if(document.hidden||!ONGLET.passif)return;let enC9=false;try{enC9=started&&!gameOver;}catch(x){}
-    if(!enC9){location.reload();return;}
-    try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});})();
+    if(!enC9){let ac9=null;try{ac9=localStorage.getItem('ccOngletActif');}catch(x){}if(!ac9){location.reload();return;}} /* (2026-12-09, passe debug Vercel, relecture finale) seulement si l'onglet actif est FERMÉ (il a retiré son jeton) : un simple coup d'œil sur cet onglet prenait le verrou à l'onglet actif, même en pleine course, dont la fin n'était plus sauvegardée */
+    try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});
+  addEventListener('pagehide',function(){if(ONGLET.passif)return;try{if(localStorage.getItem('ccOngletActif')===ONGLET.id)localStorage.removeItem('ccOngletActif');}catch(x){}});
+  addEventListener('pageshow',function(e){if(e&&e.persisted&&!ONGLET.passif){try{localStorage.setItem('ccOngletActif',ONGLET.id);}catch(x){}}});})();
 /* ===== POUCE HAUT ET VOL INVERSÉ NE FONT PLUS QU'UN (2026-11-05, Opus : jury INT-40) =====
    Au doigt, les deux lignes des réglages se MULTIPLIAIENT (volSens × volInv) : deux interrupteurs, la même icône, le même effet, et un joueur qui
    ne sait lequel toucher. Sur un vrai téléphone (TEL_NATIF : au doigt), VOL INVERSÉ disparaît et son choix est replié dans POUCE HAUT (même sens au doigt qu'avant). L'ordi
@@ -100103,6 +100105,7 @@ renderLeaders(-1);
 /* (2026-10-21, Léo : « une nouvelle intro beaucoup plus moderne et stylée pour le label 1.61, du style Xbox ou PlayStation ») l'intro est
    désormais celle de moteur/intro-161.js (blips, noir, gros logo qui casse l'écran). `?intro=ancien` rend celle d'avant, juste dessous. */
 const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
+(function(){if(window.Capacitor||!navigator.storage||!navigator.storage.persist||/Firefox\//.test(navigator.userAgent))return;let persistFait=false;const persistGeste=function(){if(persistFait)return;persistFait=true;removeEventListener('pointerdown',persistGeste,true);removeEventListener('keydown',persistGeste,true);try{navigator.storage.persist().catch(function(){});}catch(e){}};addEventListener('pointerdown',persistGeste,true);addEventListener('keydown',persistGeste,true);})(); /* (2026-12-09, passe debug Vercel, relecture finale) le stockage persistant au PREMIER geste, quelle que soit l'intro (posé dans l'ancienne seule, il ne partait jamais : INTRO_NEUVE par défaut). Hors app ; pas sur Firefox, qui ouvrirait une fenêtre d'autorisation au joueur */
 (function(){ // ---------- INTRO STUDIO « 1.61 » : accumulation… battements… FISSION ----------
   const sp9=document.getElementById('splash');
   if(!sp9||INTRO_NEUVE)return;

@@ -205,7 +205,7 @@ function cryptoPubAtlas(){
     const fz=Math.min(40,Math.floor((C-44)/Math.max(3,p[0].length)));x.font=fz+'px "Press Start 2P",monospace';x.fillText(p[0],ox+C/2,oy+C*.62);
     x.font='12px "Press Start 2P",monospace';x.fillStyle='#ffffff';x.fillText(p[3],ox+C/2,oy+C*.8);
     if(p[4]==='up'||p[4]==='bougies'){x.fillStyle=p[1];x.globalAlpha=.6;for(let i=0;i<7;i++)x.fillRect(ox+30+i*28,oy+C-34-i*3,16,6+i*3);x.globalAlpha=1;}});
-  CRYPTO.mat.pubL=langPub9;if(CRYPTO.mat.pubT){CRYPTO.mat.pubT.image=cv;CRYPTO.mat.pubT.needsUpdate=true;return CRYPTO.mat.pubT;} /* (2026-12-09, passe debug Vercel) la même texture, sa toile remplacée : la matière des écrans ne bouge pas */
+  CRYPTO.mat.pubL=langPub9;if(CRYPTO.mat.pubT){const T9=CRYPTO.mat.pubT;if(!T9.onUpdate){T9._lib=0;texLibere(T9);} /* (2026-12-09, passe debug Vercel, relecture finale) la toile repeinte (langue changée) est rendue à son tour après l'envoi sur téléphone : 8 Mo gardés sinon */T9.image=cv;T9.needsUpdate=true;return T9;} /* (2026-12-09, passe debug Vercel) la même texture, sa toile remplacée : la matière des écrans ne bouge pas */
   const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;texLibere(t); // (2026-10-14, passe perf mobile) — (2026-10-15) 2048 × 1024 : 8 Mo, rendus après l'envoi
   CRYPTO.mat.pubT=t;return t;
 }

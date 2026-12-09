@@ -25,7 +25,7 @@ function traduisGroupe(spec,corps,tout){   // corps : le groupe dont les enfants
   for(const o of corps.children){
     if(!o.isMesh||!o.geometry||!o.geometry.attributes.position||o.userData.sol||o.userData.noShadow||!o.material||Array.isArray(o.material))continue;
     {const tg=o.material.userData&&o.material.userData.g;   // matière TAGUÉE (la liste des voitures) : peinture 'p', métallisé 'k', nacre 'n'
-      if(tg!==undefined&&tg!==null){if(!(tg==='p'||tg==='k'||tg==='n'||tg===gPeint))continue;}
+      if(tg!==undefined&&tg!==null){if(!(tg==='p'||tg==='k'||tg==='n'||(tg===gPeint&&gPeint!=='c'&&gPeint!=='g')))continue; /* (2026-12-09, passe debug Vercel, relecture finale) une peinture de famille 'c' ou 'g' partage le tampon lpKit des chromes et des vitres (LA FÉLINE) : la maille fusionnée n'est pas que de la tôle, on ne la regroupe pas */}
       else{if(o.material.isMeshBasicMaterial)continue;   // les FEUX (matière émissive) : on n'y touche pas
         const sh=o.material.shininess;if(!(sh===44||sh===70||sh===90))continue;}}   // SEULE la peinture (laque 44, nacre 70, métallisé 90)
     const g=o.geometry;g.computeBoundingBox();const bb=g.boundingBox;if(bb.min.distanceTo(bb.max)*Math.max(o.scale.x,o.scale.y,o.scale.z)<.25)continue;   // les petites pièces restent
