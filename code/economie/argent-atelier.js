@@ -108,7 +108,7 @@ window.dbgArgent=function(c){if(c!==undefined)GARG.force=c;
     cas:GARG.cas?{k0:GARG.cas.k0,sp:GARG.cas.sp,T:+GARG.cas.T.toFixed(2),dur:+GARG.cas.dur.toFixed(2),poses:GARG.cas.nfL}:null,pos:GARG.pos};};
 function garArgent(g){
   const t00=performance.now(),T0=new THREE.BoxGeometry(1,1,1).toNonIndexed(),TP=T0.attributes.position.array;T0.dispose(); // le cube unité, 36 sommets
-  const P=[],C=[],M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E9=new THREE.Euler(0,0,0,'YXZ'),V=new THREE.Vector3(),S=new THREE.Vector3(),co=new THREE.Color();
+  let P=new Float32Array(480000),C=new Float32Array(480000),curP9=0;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E9=new THREE.Euler(0,0,0,'YXZ'),V=new THREE.Vector3(),S=new THREE.Vector3(),co=new THREE.Color();
   let sd=0x5eed51;const rn=()=>{sd=(sd+0x6D2B79F5)|0;let q=Math.imul(sd^sd>>>15,1|sd);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296;}; // à part : le rnd du jeu n'est pas touché
   /* (2026-11-07) les COUPURES ont leur graine à elles : `voisin(d, pd, pv)` rend la coupure d avec la chance pd, une voisine (d ± 1) avec pv,
      sinon n'importe laquelle */
@@ -118,8 +118,10 @@ function garArgent(g){
   // une boîte : taille (w,h,d), CENTRE (x,y,z), cap/tangage/roulis — une couleur, un grain de ±5 % (du papier, pas du plastique)
   const bx=(w,h,d,x,y,z,ry,rx,rz,hex,gr)=>{E9.set(rx||0,ry||0,rz||0);Q.setFromEuler(E9);M.compose(V.set(x,y,z),Q,S.set(w,h,d));
     co.setHex(hex);const k=1+((gr==null?rn():gr)-.5)*.1;
+    if(curP9+108>P.length){const P2=new Float32Array(P.length*2),C2=new Float32Array(C.length*2);P2.set(P);C2.set(C);P=P2;C=C2;} /* (2026-12-09, passe debug Vercel) deux tampons préalloués et un curseur au lieu de tableaux à push (80-92 → ~68 ms, mêmes sommets) */
+    const cr=co.r*k,cg=co.g*k,cb=co.b*k;
     for(let i=0;i<108;i+=3){const a=TP[i],b=TP[i+1],c=TP[i+2];
-      P.push(e[0]*a+e[4]*b+e[8]*c+e[12],e[1]*a+e[5]*b+e[9]*c+e[13],e[2]*a+e[6]*b+e[10]*c+e[14]);C.push(co.r*k,co.g*k,co.b*k);}};
+      P[curP9]=e[0]*a+e[4]*b+e[8]*c+e[12];P[curP9+1]=e[1]*a+e[5]*b+e[9]*c+e[13];P[curP9+2]=e[2]*a+e[6]*b+e[10]*c+e[14];C[curP9]=cr;C[curP9+1]=cg;C[curP9+2]=cb;curP9+=3;}};
   /* LA LIASSE (v2, après capture : des bandes or / rose / cyan et une tranche crème se lisaient comme des CONFETTIS) : tout est VERT
      BILLET, sombre (SON règle la clé de la boutique : pas de fluo) — tranche vert-de-gris, face vert foncé, bande papier kraft doré
      éteint ; et plus grosse (×3,2 d'une vraie liasse : de la caméra, à 10 m, une vraie serait une miette). */
@@ -278,9 +280,9 @@ function garArgent(g){
   const offs=[0],fait=ord.map(()=>0);
   for(let n=0;;n++){let best=-1,bf=2;
     for(let k=0;k<ord.length;k++){const p9=ord[k];if(p9.a>n||fait[k]>=p9.it.length)continue;const f=fait[k]/p9.it.length;if(f<bf){bf=f;best=k;}}
-    if(best<0){if(ord.every((p9,k)=>fait[k]>=p9.it.length))break;offs.push(P.length/3);continue;} // un seuil pas encore atteint : l'objet n (rien de neuf)
-    ord[best].it[fait[best]++]();offs.push(P.length/3);}
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+    if(best<0){if(ord.every((p9,k)=>fait[k]>=p9.it.length))break;offs.push(curP9/3);continue;} // un seuil pas encore atteint : l'objet n (rien de neuf)
+    ord[best].it[fait[best]++]();offs.push(curP9/3);}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P.slice(0,curP9),3));geo.setAttribute('color',new THREE.BufferAttribute(C.slice(0,curP9),3));
   geo.computeVertexNormals();lpOmbre(geo,.6); // l'ombre cuite au pied des tas (celle des meubles)
   let mt=null;for(const m9 of GAR.meubles||[])if(m9.material&&m9.material.userData&&m9.material.userData.g==='m'){mt=m9.material;break;}
   if(!mt){mt=lpMat('m');if(!mt.envMap){mt.envMap=envTex;mt.combine=THREE.MixOperation;mt.reflectivity=0;}}
