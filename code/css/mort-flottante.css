@@ -339,7 +339,7 @@ html body #mob #mDead.m5 #mObj .obM.ok:not(.sec)>em{max-width:none}
   html body #mob #mDead.m5 .m6Mot .m6Scene{min-height:40px}
   html body #mob #mDead.m5 #mObj{margin-top:8px!important;gap:7px!important}
 }
-@media (prefers-reduced-motion:reduce){html body #mob #mDead.m5 :is(.m6Halo,.m6Ombre,.hMotCv,.m6Barre,.m6Val,.m6Scene,.m6Scene::after,.m6Ligne,.m6Badge,.obM,.obM *){animation:none!important}}
+@media (prefers-reduced-motion:reduce){html body #mob #mDead.m5 :is(.m6Halo,.m6Ombre,.hMotCv,.m6Barre,.m6Val,.m6Scene,.m6Ligne,.m6Badge,.obM,.obM *),html body #mob #mDead.m5 .m6Scene::after{animation:none!important}} /* (2026-12-09, passe debug Vercel) le pseudo-élément hors du :is() (qui ne l'accepte pas et rendait toute la règle caduque) : l'éclat blanc se tait aussi en mouvement réduit */
 html[data-reduced-motion="1"] body #mob #mDead.m5 :is(.m6Halo,.m6Ombre,.hMotCv,.m6Barre,.m6Val,.m6Scene,.m6Scene::after,.m6Ligne,.m6Badge,.obM,.obM *){animation:none!important}
 /* ===== L'APP ET LA PUB (2026-11-05, Opus : décision D1 ; 2026-11-23, Sacha : la vraie pub AdMob) =====
    Dans un ancien binaire sans le module AdMob (html.ccSansPub, seconde-chance.js), le ×2 du gain et la pub maison n'existent pas. Avec le

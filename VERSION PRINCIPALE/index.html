@@ -10272,7 +10272,7 @@ html body #mob #mDead.m5 #mObj .obM.ok:not(.sec)>em{max-width:none}
   html body #mob #mDead.m5 .m6Mot .m6Scene{min-height:40px}
   html body #mob #mDead.m5 #mObj{margin-top:8px!important;gap:7px!important}
 }
-@media (prefers-reduced-motion:reduce){html body #mob #mDead.m5 :is(.m6Halo,.m6Ombre,.hMotCv,.m6Barre,.m6Val,.m6Scene,.m6Scene::after,.m6Ligne,.m6Badge,.obM,.obM *){animation:none!important}}
+@media (prefers-reduced-motion:reduce){html body #mob #mDead.m5 :is(.m6Halo,.m6Ombre,.hMotCv,.m6Barre,.m6Val,.m6Scene,.m6Ligne,.m6Badge,.obM,.obM *),html body #mob #mDead.m5 .m6Scene::after{animation:none!important}} /* (2026-12-09, passe debug Vercel) le pseudo-élément hors du :is() (qui ne l'accepte pas et rendait toute la règle caduque) : l'éclat blanc se tait aussi en mouvement réduit */
 html[data-reduced-motion="1"] body #mob #mDead.m5 :is(.m6Halo,.m6Ombre,.hMotCv,.m6Barre,.m6Val,.m6Scene,.m6Scene::after,.m6Ligne,.m6Badge,.obM,.obM *){animation:none!important}
 /* ===== L'APP ET LA PUB (2026-11-05, Opus : décision D1 ; 2026-11-23, Sacha : la vraie pub AdMob) =====
    Dans un ancien binaire sans le module AdMob (html.ccSansPub, seconde-chance.js), le ×2 du gain et la pub maison n'existent pas. Avec le
@@ -13216,7 +13216,7 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 </div>
 <script src="vendor/three.min.js"></script>
 <script src="figures.js?v=10"></script>
-<script src="creatures/vitrail.js?v=1"></script><script>if(/[?&]singes(jade)?=1\b/.test(location.search))document.write('<script src="creatures/singe.js?v=2"><\/script>');</script><!-- (2026-10-15, Léo) LES SINGES DU SOLEIL DE JADE : la recette vitrail et le singe (ses poses), hors d'index.html — (2026-10-22) le singe n'est chargé que sur `?singes=1` : les singes sont éteints par défaut (voir JSG_ON) -->
+<script>if(/[?&]singes(jade)?=1\b/.test(location.search))document.write('<script src="creatures/vitrail.js?v=1"><\/script><script src="creatures/singe.js?v=2"><\/script>');</script><!-- (2026-12-09, passe debug Vercel) le vitrail ne se charge plus qu'avec les singes, ses seuls lecteurs : un script bloquant de moins à chaque lancement --><!-- (2026-10-15, Léo) LES SINGES DU SOLEIL DE JADE : la recette vitrail et le singe (ses poses), hors d'index.html — (2026-10-22) le singe n'est chargé que sur `?singes=1` : les singes sont éteints par défaut (voir JSG_ON) -->
 <script src="assets/audio/musique-bus.js?v=8"></script><!-- (2026-10-15, pôle SON) LE BUS DE LA MUSIQUE : les basses réglées morceau par morceau — le MÊME réglage que la bibliothèque (voir MUS_WA) -->
 <script src="assets/audio/pouce-bleu-jeu.js?v=20"></script><!-- (2026-10-15, pôle SON) POUCE BLEU EN COURSE : un morceau de Pouce bleu par course, qui suit le moteur (voir PBJ) --><!-- (2026-10-14) LES FIGURES : le catalogue et le lecteur, partagés avec la boîte blanche (boite-figures.html) -->
 <!-- POST-PROCESSING r128 (bloom cinématique) — version EXACTE alignée sur three r128. Chargés avant le jeu ;
@@ -13426,7 +13426,7 @@ function toast(h,muet){const t=document.getElementById('toast');if(!t)return;
 // une ligne de panneau : icône · libellé · pastille d'état (l'ÉTAT se lit dans la pastille, la plaque ne se grise plus)
 function tpLbl(ic,txt,etat,on){const tg=(etat==='ON'||etat==='OFF'); // ON/OFF → un INTERRUPTEUR pixel ; une valeur → une étiquette or à chevron
   return pxi(ic)+'<span class="tpL">'+TR(txt)+'</span>'+(etat==null?'':tg?'<b class="bascule'+(on?'':' ko')+'">'+etat+'</b>':'<b class="valeur">'+TR(etat)+'</b>');}
-addEventListener('error',function(e){try{document.title='ERR:'+e.message+' @'+e.lineno;}catch(_){}}); // capteur d'init (les erreurs top-level échappent à la console headless)
+if(DEV)addEventListener('error',function(e){try{document.title='ERR:'+e.message+' @'+e.lineno;}catch(_){}}); /* capteur d'init (les erreurs top-level échappent à la console headless) — (2026-12-09, passe debug Vercel) en développement seulement : en production il renommait l'onglet du joueur pour de bon */
 if(typeof THREE==='undefined'){ // CDN indisponible : un message clair plutôt qu'un écran noir muet
   document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#12081f;color:#ffd75e;font:10px var(--pix);text-align:center;padding:20px;z-index:99">'+((function(){try{const l=localStorage.ccLang;return l?l!=='fr':!/^fr/i.test(navigator.language||'fr');}catch(e){return false;}})()?'CASH CAR couldn&#39;t load its 3D engine.<br>Check your internet connection, then reload the page.':'CASH CAR n&#39;a pas pu charger son moteur 3D.<br>V&eacute;rifie ta connexion internet puis recharge la page.')+'</div>'); // (2026-10-14, textes) bilingue
   return;
@@ -102845,7 +102845,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
   /* (2026-11-05, Sacha : « enlève le petit carré doré qui monte l'argent ») les petits carrés dorés qui venaient se fondre dans le chiffre pendant le compte (m6Pieces) sont retirés */
   function mCount(el,to,direct){ // égrène le montant : départ franc, arrivée en douceur
     if(!el)return;
-    if(mCntT)clearInterval(mCntT);
+    if(mCntT){clearInterval(mCntT);mCntT=0;} /* (2026-12-09, passe debug Vercel) remis à 0 comme ailleurs : sinon la plaque ×2 ne revenait plus pour cette mort */
     const v6=!!(el.closest&&el.closest('#mDead.m5')),tot=v6?$t('mCashTot'):null,sol=bank(),
       cpt=function(x){if(tot&&tot.firstChild&&tot.firstChild.nodeType===3)tot.firstChild.nodeValue=TR('COMPTE')+(LANG==='fr'?' : ':': ')+fmtSolde(x);}; /* (2026-11-09, debug iOS) plus de Math.round : le gain est TRONQUÉ (v9), le compte arrondi finissait 1 au-dessus (+311 puis COMPTE 312) ; fmtSolde tronque déjà */
     if(v6){el.classList.remove('m6Cpt');el.style.removeProperty('--k');m6Monte(el,fmtSolde(Math.max(0,to)));}

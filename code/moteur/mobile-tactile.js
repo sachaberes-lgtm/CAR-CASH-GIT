@@ -751,7 +751,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
   /* (2026-11-05, Sacha : « enlève le petit carré doré qui monte l'argent ») les petits carrés dorés qui venaient se fondre dans le chiffre pendant le compte (m6Pieces) sont retirés */
   function mCount(el,to,direct){ // égrène le montant : départ franc, arrivée en douceur
     if(!el)return;
-    if(mCntT)clearInterval(mCntT);
+    if(mCntT){clearInterval(mCntT);mCntT=0;} /* (2026-12-09, passe debug Vercel) remis à 0 comme ailleurs : sinon la plaque ×2 ne revenait plus pour cette mort */
     const v6=!!(el.closest&&el.closest('#mDead.m5')),tot=v6?$t('mCashTot'):null,sol=bank(),
       cpt=function(x){if(tot&&tot.firstChild&&tot.firstChild.nodeType===3)tot.firstChild.nodeValue=TR('COMPTE')+(LANG==='fr'?' : ':': ')+fmtSolde(x);}; /* (2026-11-09, debug iOS) plus de Math.round : le gain est TRONQUÉ (v9), le compte arrondi finissait 1 au-dessus (+311 puis COMPTE 312) ; fmtSolde tronque déjà */
     if(v6){el.classList.remove('m6Cpt');el.style.removeProperty('--k');m6Monte(el,fmtSolde(Math.max(0,to)));}
