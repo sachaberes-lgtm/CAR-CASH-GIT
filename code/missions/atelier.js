@@ -28,7 +28,7 @@ function gmHoloBuild(g){ // les hologrammes 3D des ancres : un faisceau (sprite)
 }
 function gmHoloTick(t9){const e=GMIS.e;for(let i=0;i<GMIS.holo.length;i++){const h=GMIS.holo[i],o=e*(.34+.12*Math.sin(t9*2.7+i*1.3));
   h.beam.material.opacity=o;if(h.ring){h.ring.material.opacity=e*.8;const k=1+.12*Math.sin(t9*3.1+i);h.ring.scale.set(k,k,k);}}}
-function gmRender(vu){ // vu : l'écran est déjà là (un défi coché) — les cartes ne rejouent pas leur entrée
+function gmRender(vu){if(!vu)try{m2Verifie(false);}catch(e){console.warn('missions',e);} /* (2026-12-09, passe debug Vercel) les missions sont jugées à l'arrivée sur l'écran : une COLLECTION remplie par un achat restait barre pleine, sans RÉCUPÈRE, jusqu'à la fin de la partie suivante */ // vu : l'écran est déjà là (un défi coché) — les cartes ne rejouent pas leur entrée
   if(PASS_ON)return pvRender(vu); /* (2026-11-07) ?pass=1 : LE VISEUR (missions/pass-viseur.js), la caméra reste sur la caisse */
   return m2Render(vu); /* (2026-10-16) LES MISSIONS v2 : la liste unique */
 }

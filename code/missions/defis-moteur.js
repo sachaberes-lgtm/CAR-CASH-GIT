@@ -261,7 +261,7 @@ function m2Tick(dt,kmh){if(!m2Ok()||paused)return;const s=m2Etat(),r=s.r;if(!M2R
   if(kmh>(r.kmh||0))r.kmh=Math.round(kmh);
   if(mode==='drive'||mode==='fall'){s.c.kmTot=(s.c.kmTot||0)+kmh*dt/3600;if(SND.sfx||SND.music)M2R.sonne=true;if(SND.music&&((engTier|0)+1)>=10){const E=window.POUCE_JEU&&POUCE_JEU.joue()&&POUCE_JEU.E; /* (2026-10-25) le morceau de CETTE course, à son palier 10 */
     if(E&&E.id){const L=s.c.musP10||(s.c.musP10=[]);if(L.indexOf(E.id)<0&&L.length<80){L.push(E.id);SAVE.mark();}}}}
-  {const k9=secCarte(),sg=k9.c+'/'+k9.m+'/'+(runStats.zones|0);if(M2R.lv!==sg){M2R.lv=sg;m2Niveau(k9);}} /* (2026-10-22, Sacha : « tableau des peintures ») un niveau entré */
+  {const k9=secCarte(),sg=k9.c+'/'+k9.m+'/'+(LVL.n|0);if(M2R.lv!==sg){M2R.lv=sg;m2Niveau(k9);}} /* (2026-12-09, passe debug Vercel) signé sur LVL.n (posé avec LVL.cur) et plus sur runStats.zones : au portail, zones changeait une image AVANT la carte et le niveau quitté était recompté */ /* (2026-10-22, Sacha : « tableau des peintures ») un niveau entré */
   if(mode==='drive'&&side<0)m2Cpt('envers',kmh*dt/3600,100,'envers'); /* MONDE À L'ENVERS : 100 km sous la dalle (side < 0) */
   if(((engTier|0)+1)>=24)secGagne('guerrier'); /* SUPER GUERRIER : le palier 24 */
  /* (2026-10-22) les kilomètres à vie (LA QUEUE DE CANARD) ; SND : la partie a-t-elle eu du son ou de la musique (LA SILENCIEUSE) */
