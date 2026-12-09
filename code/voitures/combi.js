@@ -279,6 +279,7 @@ return function(K){
           const ds=fen===0?[0,0,0]:PEINT.has(k)?[dJoint(lgn,p0),dJoint(lgn,sw?p2:p1),dJoint(lgn,sw?p1:p2)]:null;emet(CODES[k].g,sw?[p0,p2,p1]:[p0,p1,p2],n,k,ds);}}}
     C9={};for(const g in OUT){const o=OUT[g];C9[g]={P:new Float32Array(o.P),N:new Float32Array(o.N),K:Uint8Array.from(o.K),D:new Float32Array(o.D)};}
     CACHE[YEUX?1:0]=C9;}
+  if(K.muet)return {}; /* (2026-12-09, passe debug Vercel) la préchauffe du menu (combiChauffe) : la découpe seule, gardée dans CACHE */
   // ---- LA TÔLE POSÉE : ses couleurs (la peinture de la boutique comprise), une géométrie par matière ----
   const gs={},BASE=(()=>{CPx.setHex(EP.c);return [CPx.r,CPx.g,CPx.b];})(),pDe=(EP.g==='p'||EP.g.charAt(0)==='p')&&EP.f!==0,FIX=CODES.map(d=>{if(d.c==null)return null;CPx.setHex(d.c);return [CPx.r,CPx.g,CPx.b];});
   const FE9=typeof fenteVar==='function'?fenteVar():null,FC9=[0,0,0];   // (2026-10-19) LA FENTE C : la variante lue une fois (`?fente=A` = le trait noir d'avant)
@@ -399,4 +400,5 @@ return function(K){
 };
 
 })();
+function combiChauffe(){const F=typeof SHAPES==='object'&&SHAPES.combi;if(!F||F._chaud)return false;F._chaud=1;try{F({muet:1});}catch(e){console.warn('combiChauffe',e);}return true;} /* (2026-12-09, passe debug Vercel) LA PRÉCHAUFFE DU COMBI : sa découpe au plan (~265 ms sur PC à froid) payée pendant la préchauffe du menu, plus au garage la 1re fois qu'on feuillette jusqu'à lui */
 ECH_POTS.combi={p:[{t:'reel',r:.026,k:'C',len:.32,jeu:.006,jonc:.006,pts:[[.70,.29,-2.10]]}]}; // un seul pot, à gauche sous le pare-chocs, comme le T1 (le plan : vue de dos)
