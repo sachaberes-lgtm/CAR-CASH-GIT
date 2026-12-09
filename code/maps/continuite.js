@@ -157,8 +157,9 @@ function planetesToile(nom){const g=planetGroup.userData;if(!PLANETES_TEX.terre)
   if(nom==='terre')g.peintTerre(x);else (PLANETES_PEINTRES[nom]||g.peintTerre)(x,g.W9,g.H9);
   tx=new THREE.CanvasTexture(cv);tx.wrapS=THREE.RepeatWrapping;texLibere(tx);PLANETES_TEX[nom]=tx;return tx;}
 function planetesPrepeint(fin){ /* (menu) Mars puis Saturne, une par tâche (pas un long blocage), envoyées au GPU tout de suite */
-  const L9=['mars','saturne'].filter(function(n){return !PLANETES_TEX[n];});
-  const un=function(){const n=L9.shift();if(!n){if(fin)fin();return;}try{const tx=planetesToile(n);if(renderer.initTexture)renderer.initTexture(tx);}catch(e){}setTimeout(un,0);};un();}
+  const L9=['mars','saturne'].filter(function(n){return !PLANETES_TEX[n];}),g9=planetGroup.userData;
+  const un=function(){const n=L9.shift();if(!n){if(fin)fin();return;}try{const tx=planetesToile(n);if(renderer.initTexture)renderer.initTexture(tx);}catch(e){}setTimeout(un,0);};
+  const terre=function(){let ok=true;try{const deja=g9.terrePeinte();ok=g9.terreAvance(5);if(ok&&!deja&&renderer.initTexture)renderer.initTexture(g9.terreTex);}catch(e){ok=true;}if(ok)un();else setTimeout(terre,0);};terre();} /* (2026-12-09, passe debug Vercel) la Terre d'abord, par tranches de 5 ms (terrePinceau), puis Mars et Saturne */
 let planetesCache=null;
 window.dbgPlanete=function(nom,o){ // banc : peint la planète `nom` tout de suite, réglages à chaud o={teinte,atmo,limbe} ; o.vue = cadre la planète et re-rend une image (course en pause) ; vue:2 = SEULE (ni route, ni voiture, ni lune) ; '?' = laquelle est peinte
   if(planetesCache){for(const c of planetesCache)c[0].visible=c[1];planetesCache=null;}
@@ -166,7 +167,7 @@ window.dbgPlanete=function(nom,o){ // banc : peint la planète `nom` tout de sui
     if(o&&o.mesure){const I=renderer.info;I.autoReset=false;I.reset();if(POST_ON&&composer)composer.render();else renderer.render(scene,camera);r.appels=I.render.calls;r.triangles=I.render.triangles;r.programmes=I.programs?I.programs.length:null;I.autoReset=true;} // banc : le coût d'UNE image
     return r;}
   const base=PLANETES[nom||'terre'];if(!base)return Object.keys(PLANETES);
-  const a=Object.assign({},base,o||{}),g=planetGroup.userData;g.globe.material.color.setHex(a.teinte);g.atmo.material.color.setHex(a.atmo);planetesPeint(a);
+  const a=Object.assign({},base,o||{}),g=planetGroup.userData;g.globe.material.color.setHex(a.teinte);g.atmo.material.color.setHex(a.atmo);planetesPeint(a);if(g.peint==='terre'&&g.terreAssure)g.terreAssure();
   if(o&&o.vue){camera.lookAt(planetGroup.position);camera.updateMatrixWorld();
     if(o.vue===2){planetesCache=scene.children.map(function(c){return [c,c.visible];});for(const c of scene.children)if(c!==planetGroup&&c!==skyDome)c.visible=false;}
     if(POST_ON&&composer)composer.render();else renderer.render(scene,camera);}
@@ -252,7 +253,7 @@ function lvlGo(dur){ // les deux leviers HORS biome (uSpace, taille de planète)
   const c=LVL.cur;
   LVL.espaceDe=LVL.espace;LVL.planeteDe=LVL.planete;LVL.pluieDe=LVL.pluie;LVL.villeDe=LVL.ville;LVL.villeA=c&&c.id==='ville'&&!c.crypto&&!c.vitre?1:0;LVL.cryptoDe=LVL.crypto;LVL.cryptoA=c&&(c.crypto||c.vitre)?1:0;LVL.nuitDe=LVL.nuit;LVL.nuitA=c&&c.nuit?1:0;LVL.jadeDe=LVL.jade;LVL.jadeA=c&&c.id==='jade'?1:0;LVL.canyonDe=LVL.canyon;LVL.canyonA=c&&(c.id==='canyon'||c.id==='dunes')?1:0;LVL.dunesDe=LVL.dunes;LVL.dunesA=c&&c.id==='dunes'?1:0;LVL.grotteDe=LVL.grotte;LVL.grotteA=c&&c.id==='grotte'?1:0;LVL.merDe=LVL.mer;LVL.merA=c&&(c.id==='nuages'||c.id==='orage'||c.crypto||c.vitre)&&!c.sansNuages?1:0;LVL.routeDe=LVL.route;LVL.sheenDe=LVL.sheen;
   LVL.brumeDe=LVL.brume;LVL.brumeA=c&&c.brume?c.brume:0;vtGo(); // (2026-10-16) le brouillard de la ville et les couleurs fixes de sa teinte suivent le même fondu
-  LVL.espaceA=c?c.espace:0;LVL.planeteA=c?c.planete:0;LVL.pluieA=c?c.pluie:0;LVL.routeA=c&&c.route!=null?c.route:0;LVL.sheenA=c&&c.sheen!=null?c.sheen:.1; // (planète : 0 par défaut — plus de Terre là où le niveau ne la demande pas)
+  LVL.espaceA=c?c.espace:0;LVL.planeteA=c?c.planete:0;LVL.pluieA=c?c.pluie:0;LVL.routeA=c&&c.route!=null?c.route:0;LVL.sheenA=c&&c.sheen!=null?c.sheen:.1;if(LVL.planeteA>0&&planetGroup.userData.peint==='terre'&&planetGroup.userData.terreAssure)planetGroup.userData.terreAssure(); /* (2026-12-09, passe debug Vercel) filet : l'orbite atteinte avant la fin de la peinture du menu — le reste du pinceau d'une traite */ // (planète : 0 par défaut — plus de Terre là où le niveau ne la demande pas)
   LVL.symDe=LVL.sym||0;LVL.symA=hautOn()?1:0; // (2026-10-15) LE CIEL SANS DESSOUS : la map NUAGES en course (voir hautOn, uSym)
   LVL.k=0;LVL.dur=dur||4;
   if(LVL.dur<=.05)lvlStep(1);

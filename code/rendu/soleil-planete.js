@@ -100,16 +100,17 @@ const PLANET_R=1560,PLANET_D=3400; // ~62 % de la hauteur : la demi-sphère barr
    leur BIOME (désert, steppe, prairie, forêt, jungle, taïga, toundra, glace), leur RELIEF (chaînes de montagnes, neiges, ombrage de
    colline). Les océans vont du marine des pôles à l'azur des tropiques. Le bruit est périodique en longitude (la toile boucle) et
    tiré de `Math.random` — la Terre est repeinte avec une graine fixe (voir peintTerre). `W`,`H` : la taille de la toile. */
-function terrePeintre(x,W,H){
-  const rnd=Math.random,S=W/1024,cl=function(v,a,b){return v<a?a:v>b?b:v;},sm=function(a,b,v){const t=cl((v-a)/(b-a),0,1);return t*t*(3-2*t);},mx=function(a,b,t){return a+(b-a)*t;};
+/* (2026-12-09, passe debug Vercel) UN PINCEAU PAR ÉTAPES : générateur comme lunePinceau. La Terre ne se peint plus à l'évaluation du script (350-490 ms d'un bloc sur ordinateur, 150-200 sur téléphone) mais au menu, par tranches de 5 ms (planetesPrepeint) ; même image au pixel près (banc hors navigateur : 0 octet différent en 1024 et en 512). `rnd` remplace Math.random (graine fixe planetesAlea(77)). */
+function* terrePinceau(x,W,H,rnd){
+  const S=W/1024,cl=function(v,a,b){return v<a?a:v>b?b:v;},sm=function(a,b,v){const t=cl((v-a)/(b-a),0,1);return t*t*(3-2*t);},mx=function(a,b,t){return a+(b-a)*t;};
   /* ---- le bruit : une table de valeurs, interpolée ; `cx` cases en travers (la toile boucle), `o` décale la table par octave ---- */
-  const T=new Float32Array(65536);for(let i=0;i<65536;i++)T[i]=rnd();
+  const T=new Float32Array(65536);for(let i=0;i<65536;i++)T[i]=rnd();yield;
   const nz=function(u,v,cx,o){const cy=cx>>1,px=u*cx,py=v*cy,ix=px|0,iy=py|0,fx=px-ix,fy=py-iy,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),
     x0=((ix%cx)+o*37)&255,x1=(((ix+1)%cx)+o*37)&255,y0=(iy+o*91)&255,y1=(iy+1+o*91)&255,a=T[y0*256+x0],b=T[y0*256+x1],c=T[y1*256+x0],d=T[y1*256+x1];
     return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;};
   const fbm=function(u,v,cx,o,n){let s=0,a=.5,t=0;for(let k=0;k<n;k++){s+=a*nz(u,v,cx<<k,o+k);t+=a;a*=.5;}return s/t;};
   /* les champs DOUX (montagnes, climats, bruits de couleur) se calculent sur une grille 256 × 128 puis se lisent en bilinéaire : 16 fois moins de calcul, même image */
-  const GW=256,GH=128,grille=function(fn){const a=new Float32Array(GW*GH);for(let j=0;j<GH;j++)for(let k=0;k<GW;k++)a[j*GW+k]=fn((k+.5)/GW,(j+.5)/GH);return a;};
+  const GW=256,GH=128,grille=function*(fn){const a=new Float32Array(GW*GH);for(let j=0;j<GH;j++){if(j&&!(j&15))yield;for(let k=0;k<GW;k++)a[j*GW+k]=fn((k+.5)/GW,(j+.5)/GH);}return a;};
   const lit=function(a,u,v){const px=u*GW-.5,py=cl(v*GH-.5,0,GH-1.001),ix=Math.floor(px),iy=py|0,fx=px-ix,fy=py-iy,x0=((ix%GW)+GW)%GW,x1=(x0+1)%GW,
     A=a[iy*GW+x0],Bv=a[iy*GW+x1],C=a[(iy+1)*GW+x0],Dv=a[(iy+1)*GW+x1];return A+(Bv-A)*fx+(C-A)*fy+(A-Bv-C+Dv)*fx*fy;};
   /* ---- les terres : [lon,lat, lon,lat, …] ---- */
@@ -167,7 +168,7 @@ function terrePeintre(x,W,H){
   cx2.fillStyle='#000';cx2.fillRect(0,0,W,H);cx2.fillStyle='#fff';
   for(const P of TERRES){cx2.beginPath();for(let i=0;i<P.length;i+=2){const px=(P[i]+180)/360*W,py=(90-P[i+1])/180*H;if(i)cx2.lineTo(px,py);else cx2.moveTo(px,py);}cx2.closePath();cx2.fill();}
   const md=cx2.getImageData(0,0,W,H).data,M=new Float32Array(W*H);
-  for(let i=0;i<W*H;i++)M[i]=md[i*4]/255;
+  for(let i=0;i<W*H;i++)M[i]=md[i*4]/255;toileRend(cm);yield;
   /* ---- le flou de la carte des terres (la distance à la côte), séparable, bouclé en longitude ---- */
   const blur=function(src,r){const t=new Float32Array(W*H),o=new Float32Array(W*H),n=2*r+1;
     for(let y=0;y<H;y++){const row=y*W;let s=0;for(let k=-r;k<=r;k++)s+=src[row+((k+W)%W)];
@@ -175,7 +176,7 @@ function terrePeintre(x,W,H){
     for(let q=0;q<W;q++){let s=0;for(let k=-r;k<=r;k++)s+=t[Math.min(H-1,Math.max(0,k))*W+q];
       for(let y=0;y<H;y++){o[y*W+q]=s/n;s+=t[Math.min(H-1,y+r+1)*W+q]-t[Math.max(0,y-r)*W+q];}}
     return o;};
-  const r1=Math.max(1,Math.round(2*S)),B=blur(blur(M,r1),r1),B2=blur(B,Math.max(2,Math.round(9*S)));
+  const r1=Math.max(1,Math.round(2*S)),B0=blur(M,r1);yield;const B=blur(B0,r1);yield;const B2=blur(B,Math.max(2,Math.round(9*S)));yield;
   /* ---- les chaînes de montagnes : [lon1,lat1,lon2,lat2, largeur(°), force] ---- */
   const CHAINES=[
     [-135,62,-125,55,4,.9],[-125,55,-114,46,4,1],[-114,46,-107,37,4.5,1],[-107,37,-105,31,3,.6],[-106,30,-101,22,3.2,.7],[-101,22,-96,17,2.5,.55],
@@ -204,13 +205,13 @@ function terrePeintre(x,W,H){
     [-78,6,5,4,.6],[-85,11,4,3,.55],[96,22,5,4,.55],[106,15,5,6,.6],[50,-17,2,4,.7],[-47,-3,6,3,.45],[82,22,6,4,.35],[75,12,2,5,.45],[145,-16,3,4,.4]];
   const rg=function(L,lon,lat){let m=0;for(let i=0;i<L.length;i++){const c=L[i],dx=(lon-c[0])/c[2],dy=(lat-c[1])/c[3],d=dx*dx+dy*dy;if(d<1.6){const v=c[4]*(1-sm(.25,1.4,d));if(v>m)m=v;}}return m;};
   /* ---- les champs doux, sur la grille ---- */
-  const GM=grille(function(u,v){return mont(u*360-180,90-v*180);}),GD=grille(function(u,v){return rg(DESERTS,u*360-180,90-v*180);}),GJ=grille(function(u,v){return rg(JUNGLES,u*360-180,90-v*180);}),
-    GH0=grille(function(u,v){return fbm(u,v,9,21,3);}),GS=grille(function(u,v){return fbm(u,v,18,31,2);}),GP=grille(function(u,v){return fbm(u,v,26,41,2);}),
-    GN=grille(function(u,v){return fbm(u,v,30,51,2);}),GI=grille(function(u,v){return fbm(u,v,20,61,2);}),GE=grille(function(u,v){return fbm(u,v,14,11,3);}),
-    GR=grille(function(u,v){return 1-Math.abs(2*nz(u,v,40,13)-1);}),GO=grille(function(u,v){return fbm(u,v,8,71,3);}),GG=grille(function(u,v){return fbm(u,v,14,81,3);}),GV=grille(function(u,v){return fbm(u,v,40,91,3);});
+  const GM=yield* grille(function(u,v){return mont(u*360-180,90-v*180);});yield;const GD=yield* grille(function(u,v){return rg(DESERTS,u*360-180,90-v*180);});yield;const GJ=yield* grille(function(u,v){return rg(JUNGLES,u*360-180,90-v*180);});
+    yield;const GH0=yield* grille(function(u,v){return fbm(u,v,9,21,3);});yield;const GS=yield* grille(function(u,v){return fbm(u,v,18,31,2);});yield;const GP=yield* grille(function(u,v){return fbm(u,v,26,41,2);});
+    yield;const GN=yield* grille(function(u,v){return fbm(u,v,30,51,2);});yield;const GI=yield* grille(function(u,v){return fbm(u,v,20,61,2);});yield;const GE=yield* grille(function(u,v){return fbm(u,v,14,11,3);});
+    yield;const GR=yield* grille(function(u,v){return 1-Math.abs(2*nz(u,v,40,13)-1);});yield;const GO=yield* grille(function(u,v){return fbm(u,v,8,71,3);});yield;const GG=yield* grille(function(u,v){return fbm(u,v,14,81,3);});yield;const GV=yield* grille(function(u,v){return fbm(u,v,40,91,3);});yield;
   /* ---- passe 1 : où est la terre (la côte déchiquetée), à quelle hauteur ---- */
   const LAND=new Uint8Array(W*H),EL=new Float32Array(W*H),AW=14*S,AW2=5*S;
-  for(let y=0;y<H;y++){const v=(y+.5)/H,lat=90-v*180;
+  for(let y=0;y<H;y++){if(y&&!(y&3))yield;const v=(y+.5)/H,lat=90-v*180;
     for(let q=0;q<W;q++){const i=y*W+q,b2=B2[i];
       if(b2<.003)continue;
       const u=(q+.5)/W;
@@ -226,7 +227,7 @@ function terrePeintre(x,W,H){
     TOUNDRA=[138,138,116],ROCHE=[148,126,102],NEIGE=[246,250,253],GLACE=[222,236,248];
   let R=0,G=0,Bc=0;
   const set=function(a){R=a[0];G=a[1];Bc=a[2];},to=function(a,t){R+=(a[0]-R)*t;G+=(a[1]-G)*t;Bc+=(a[2]-Bc)*t;};
-  for(let y=0;y<H;y++){const v=(y+.5)/H,lat=90-v*180,al=Math.abs(lat),
+  for(let y=0;y<H;y++){if(!(y&3))yield;const v=(y+.5)/H,lat=90-v*180,al=Math.abs(lat),
       base=.62-.34*Math.exp(-Math.pow((al-24)/9,2))+.14*Math.exp(-Math.pow(lat/8,2)),
       tTaiga=sm(48,58,al),tTundra=al,ligne=.68-.28*Math.min(1,al/66),trop=1-sm(8,58,al),glN=lat>0?77:64,
       pr0=mx(8,22,trop*.7+.1),pg0=mx(40,100,trop*.8+.1),pb0=mx(92,182,trop*.7+.2),sr=mx(30,56,trop),sg=mx(150,196,trop),sb=mx(176,194,trop);
@@ -272,10 +273,8 @@ const planetGroup=(function(){
   // TEXTURE ÉQUIRECTANGULAIRE d'après la réf : EUROPE + AFRIQUE, océan azur vif, Sahara ocre,
   // massifs enneigés, récifs et fosses. Tout est procédural (aucun asset) mais géographiquement lisible.
   const W9=TERRE_PETITE?512:1024,H9=W9>>1,cv=document.createElement('canvas');cv.width=W9;cv.height=H9;const x=cv.getContext('2d');
-  const paintTerre=function(x){ /* (2026-11-09, Sacha : « c'est juste une boule bleue ») la Terre est peinte par terrePeintre : vrais continents, biomes, reliefs, plateau continental */
-  terrePeintre(x,W9,H9);
-  };const peintTerre=function(x){const r0=Math.random;Math.random=planetesAlea(77);try{paintTerre(x);}finally{Math.random=r0;}};peintTerre(x); // (graine fixe : la Terre est la même à chaque repeinte)
-  const tex=new THREE.CanvasTexture(cv);tex.wrapS=THREE.RepeatWrapping;texLibere(tex); // (2026-10-14, passe perf mobile) 1024 × 512 peinte une fois : 2 Mo rendus après l'envoi (paliers 0-1)
+  const peintTerre=function(x){const p9=terrePinceau(x,W9,H9,planetesAlea(77));while(!p9.next().done){}}; /* (2026-12-09, passe debug Vercel) d'une traite (repeinte par planetesPeint) — graine fixe : la Terre est la même à chaque repeinte */
+  const tex=new THREE.CanvasTexture(cv);tex.wrapS=THREE.RepeatWrapping;tex.version=0;texLibere(tex);let pinceau9=null,peinte9=false; /* (2026-12-09, passe debug Vercel) version 0 : la toile encore vide n'est ni envoyée ni rendue (three n'envoie que version > 0) ; terreAvance la marque une fois peinte */ // (2026-10-14, passe perf mobile) 1024 × 512 peinte une fois : 2 Mo rendus après l'envoi (paliers 0-1)
   // ⚠ le grade final (expo + saturation + bloom) BRÛLE tout ce qui est clair : mesurée à [253,231,239],
   // la planète ressortait BLANCHE. On la rentre donc volontairement sombre — c'est le post qui la rallume.
   const globe=new THREE.Mesh(new THREE.SphereGeometry(PLANET_R,44,30),
@@ -357,6 +356,10 @@ const planetGroup=(function(){
      de profondeur) : la route, les caisses, la ville les masquent ; le ciel, lui, est plus loin qu'eux. */
   atmo.material.depthTest=true;halo.material.depthTest=true;
   g.userData.globe=globe;g.userData.atmo=atmo;g.userData.halo=halo;
+  const terreAvance=function(ms){if(peinte9)return true; /* (2026-12-09, passe debug Vercel) une tranche de `ms` millisecondes du pinceau ; vrai quand la Terre est peinte */
+    try{if(!pinceau9)pinceau9=terrePinceau(x,W9,H9,planetesAlea(77));const t0=performance.now();let r9;do{r9=pinceau9.next();}while(!r9.done&&performance.now()-t0<ms);if(!r9.done)return false;}catch(e){try{console.warn('terrePinceau',e);}catch(_){}}
+    peinte9=true;pinceau9=null;tex.needsUpdate=true;return true;};
+  g.userData.terreTex=tex;g.userData.terreAvance=terreAvance;g.userData.terreAssure=function(){terreAvance(Infinity);};g.userData.terrePeinte=function(){return peinte9;};
   g.userData.tex=tex;g.userData.peintTerre=peintTerre;g.userData.W9=W9;g.userData.H9=H9;g.userData.peint='terre'; // (2026-10-14, passe graphismes) de quoi repeindre la toile (planetesPeint)
   scene.add(g);return g;
 })();
