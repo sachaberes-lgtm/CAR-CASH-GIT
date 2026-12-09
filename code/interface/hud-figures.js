@@ -44,7 +44,7 @@ function figRepsEnCours(r){const m=r&&r.mv&&r.mv[0];return m?Math.max(1,Math.rou
 const FIG_RP={commun:{k:1,w:1},rare:{k:1.59,w:1.1},exotique:{k:1.85,w:.7},epique:{k:1.15,w:1.15},legendaire:{k:1.9,w:.9},combo:{k:1,w:1}};
 const BUMP_FIG={id:'bump',n:'BUMP',en:'BUMP',aura:30};
 const BUMP_FIG_ON=!/[?&]bumpfig=0\b/.test(location.search);
-try{if(document.fonts&&document.fonts.load)setTimeout(function(){['CC Silkscreen','CC Jersey','CC Sixtyfour','CC Jacquard'].forEach(function(f){document.fonts.load('20px "'+f+'"','BUMP').catch(function(){});});},2500);}catch(e){} // les quatre polices chargées d'avance (au menu) : la 1re figure rare ne s'écrit pas d'abord en Press Start 2P
+try{if(document.fonts&&document.fonts.load)chargeEtape('polices',function(){['CC Silkscreen','CC Jersey','CC Sixtyfour','CC Jacquard'].forEach(function(f){document.fonts.load('20px "'+f+'"','BUMP').catch(function(){});});});}catch(e){} /* (2026-12-09, passe debug Vercel) une étape du chargement (sous le serpent) au lieu d'un minuteur fixe de 2,5 s qui tombait pendant l'intro */ // les quatre polices chargées d'avance (au menu) : la 1re figure rare ne s'écrit pas d'abord en Press Start 2P
 function bumpNomH(k){return k>=4?'MEGA BUMP':k===3?'TRIPLE BUMP':k===2?'DOUBLE BUMP':'BUMP';}
 function figRarH(f,k){if(!f)return 'commun';if(f.id==='bump')return k>=4?'epique':k===3?'exotique':k===2?'rare':'commun';
   let r='commun';try{r=cosmRar('figure',f);}catch(e){}return FIG_RP[r]?r:'commun';}

@@ -1019,8 +1019,9 @@
 
   mesure();
   chargeLit();
-  setTimeout(irPret,FILM_CHAUFFE?0:500); /* pendant l'attente du toucher : 10 ms de calcul, hors de vue */
-  setTimeout(chauffe,FILM_CHAUFFE?0:900); /* puis le reste (quelques dizaines de ms, hors de vue) */ /* (2026-11-15, LE FILM CHARGE LE RESTE) sur le téléphone : tout de suite, les vignettes de la boule se convertissent à côté pendant les étapes */
+  const tot9=FILM_CHAUFFE||(!INTRO_AP&&!BALADE&&!SIMU_JEU); /* (2026-12-09, passe debug Vercel) sur l'ordinateur aussi, la chauffe se paie juste après le script, avant l'étape piste : armée à 900 ms, elle tombait dans la fenêtre de calme (40 images sous 40 ms) et la remettait à zéro — le film ne pouvait pas partir avant ~1,8 s */
+  setTimeout(irPret,tot9?0:500); /* pendant l'attente du toucher : 10 ms de calcul, hors de vue */
+  setTimeout(chauffe,tot9?0:900); /* puis le reste (quelques dizaines de ms, hors de vue) */ /* (2026-11-15, LE FILM CHARGE LE RESTE) sur le téléphone : tout de suite, les vignettes de la boule se convertissent à côté pendant les étapes */
   let remesureTO=0;
   function remesureGroupee(){clearTimeout(remesureTO);remesureTO=setTimeout(remesure,120);} /* (2026-10-26, Sacha : « petites latences au lancement ») sur mobile, la barre d'adresse qui se rétracte envoie plusieurs `resize` d'affilée PENDANT le film : chacun relançait `remesure` (donc `prepare`, synchrone : logo, fracture) tout de suite, ça saccadait ; groupés en un seul passage 120 ms après la dernière secousse */
   /* (2026-11-13, Sacha, build 100 : « l'écran d'accueil avec la planète : quand on retourne l'écran, la moitié du rectangle est noire, et après ça se met normal — ça dure 1 seconde mais c'est chiant »)
