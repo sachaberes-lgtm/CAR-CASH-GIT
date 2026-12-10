@@ -136,6 +136,7 @@ overlay.addEventListener('click',function(e){
 });
 $('playBtn').addEventListener('click',function(e){
   e.stopPropagation();
+  if(MULTI&&MULTI.choix&&MULTI.choix(function(){ $('playBtn').click(); }))return; /* (2026-12-10, LE MULTIJOUEUR) JOUER ouvre d'abord le choix SOLO / SURVIVANT ; SOLO rappelle ce départ, inchangé — voir multi/multi-ecrans.js */
   uiClic('jouer'); /* (2026-11-10, LA TOUCHE) le JOUER de l'ordinateur a son moteur, comme celui du téléphone (il n'avait que le clic du filet) */
   playViaGarage(); // « on ne peut jouer que depuis le garage » (2026-09-05) — voir playViaGarage()
 });

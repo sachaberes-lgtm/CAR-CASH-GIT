@@ -189,6 +189,7 @@ $('gClose').addEventListener('click',e=>{e.stopPropagation();uiPop(e.currentTarg
 function garJouer(e){
   if(e)e.stopPropagation();
   if(!garageOn||GAR.go||ecranWipe._on||pendingScore!=null||performance.now()<(garJouer._t||0))return;
+  if(MULTI&&MULTI.choix&&MULTI.choix(function(){ garJouer(); }))return; /* (2026-12-10, LE MULTIJOUEUR) JOUER ouvre d'abord le choix SOLO / SURVIVANT ; SOLO rappelle ce départ, inchangé — voir multi/multi-ecrans.js */
   invFerme(true);invHoldFin();
   const el=$('gJouer');uiPop(el);uiClic('jouer');try{pixBurst(el,16);}catch(x){} // (2026-10-16) le bruit de MOTEUR
   /* (2026-10-18, session UI-REVUE, Sacha : « rajoute le bouton JOUER avec les 3 flèches animées dans le garage » → l'INVENTAIRE et la BOUTIQUE,

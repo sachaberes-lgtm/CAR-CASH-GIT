@@ -68,6 +68,8 @@ css/boutique-a-iphone.css            # <style id="bqA"> : LA BOUTIQUE, VERSION A
 css/pc-clavier.css                   # <style id="pcClavierCss"> : LA VRAIE VERSION PC (2026-11-16) — le pouce et le volant effacés, les touches du clavier à l'écran
 css/reglage-image.css                # <style id="reglageImage"> : HAUTE / BASSE (2026-11-14) — le réglage IMAGE du téléphone en choix à deux positions, sa ligne d'explication (réglages + pause couchée)
 page/ecrans-menus.html               # HTML : hub du garage, plaque, moteur atteint, coque mobile (accueil, mort, modes, boutique, réglages, pause)
+css/multi.css                        # <style id="multi-css"> : le style du squelette des écrans du multijoueur (2026-12-10)
+page/ecrans-multi.html               # HTML : #multi, les écrans du multijoueur (2026-12-10)
 page/bibliotheques.html              # <script src> : three.js, figures, sons, post-traitement — et l'ouverture du <script> du jeu
 interface/icones-fenetre.js          # ouverture du jeu (function, 'use strict'), icônes pixel, la fenêtre du jeu
 moteur/mouchard-gels.js              # le mouchard des gels (?perfrec=2) : minuteries, écouteurs, rAF et tranches de loop chronométrés — lu par la boîte de vol
@@ -358,5 +360,6 @@ moteur/enregistreur-jeu.js           # L'ENREGISTREUR DE JEU (?jeurec=1 ou boît
 moteur/banc-iphone.js              # 🤖 le banc iPhone automatique (inerte sans localStorage.ccBancAuto / ?banc=auto) : l'app se joue seule le protocole P7 et note tout dans la boîte noire
 moteur/banc-tremble.js               # le banc du tremblement : dbgTremble() lit la caisse vue par la caméra (place, assiette, ressorts), image par image
 multi/multi-coeur.js                 # LE MULTIJOUEUR, le cœur (2026-12-10, mode SURVIVANT) : MULTI — la même route pour tous (graine et palier de la salle), le lien au serveur, la pose envoyée 15×/s, les caisses des autres interpolées ; inerte tant que MULTI.on est faux
+multi/multi-ecrans.js                # LE MULTIJOUEUR, les écrans (2026-12-10) : choix SOLO / SURVIVANT, salle, décompte, « en vie », classement
 moteur/desktop-banc.js               # ⚙ du desktop, le banc du téléphone, démarrage (requestAnimationFrame), fin du jeu
 page/fin.html                        # </script></body></html>

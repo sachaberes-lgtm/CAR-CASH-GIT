@@ -52,6 +52,14 @@
         "VERSION PRINCIPALE"
       ],
       "port": 8841
+    },
+    {
+      "name": "cashcar-multi",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "serveur-multi/serveur.cjs"
+      ],
+      "port": 8787
     }
   ]
 }

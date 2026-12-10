@@ -12,7 +12,7 @@
    Les phases d'une salle : attente → decompte → course → fin → (retour) attente.
    Lancer : `node serveur.cjs` (PORT=8787 par défaut ; ORIGINES=liste d'origines permises, vide = toutes). Santé : GET /sante. */
 'use strict';
-const http=require('http'),crypto=require('crypto');
+const http=require('http'),crypto=require('crypto'),fs=require('fs'),path=require('path');
 const {WebSocketServer}=require('ws');
 const BOTS=require('./bots.cjs');
 
@@ -29,6 +29,8 @@ const REGLAGES={
   dureeMaxMs:300000,      /* une course qui ne finit pas est tranchée à la distance */
   salleVideMs:60000,      /* une salle sans personne de connecté disparaît */
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
+  jeu:process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE'),  /* le dossier du jeu, servi par le même port (vide : non servi) */
+  avecSW:false,
   proto:1,                /* la version du protocole (MULTI.PROTO côté jeu) : un jeu resté sur une vieille version en cache est refusé (« version ») au lieu de casser une course */
   origines:(process.env.ORIGINES||'').split(',').map(function(s){return s.trim();}).filter(Boolean),
   cartes:null,            /* la liste des cartes tirables (jalon 2) ; null = le jeu choisit d'après la graine */
@@ -41,6 +43,7 @@ function entier(v,a,b){ v=Math.floor(+v); return v>=a&&v<=b?v:a; }
 
 function demarrer(options){
   const R=Object.assign({},REGLAGES,options||{});
+  if(R.jeu){ R.jeu=path.resolve(String(R.jeu)); if(!fs.existsSync(path.join(R.jeu,'index.html')))R.jeu=''; }
   const salles=new Map();
   const stats={recus:0,envoyes:0,refuses:0,depuis:Date.now()};
   const dire=R.silence?function(){}:function(){ console.log.apply(console,[new Date().toISOString().slice(11,19)].concat([].slice.call(arguments))); };
@@ -270,6 +273,29 @@ function demarrer(options){
     }
   }
 
+  /* ----- LE JEU SERVI PAR LE MÊME PORT (R.jeu : le dossier VERSION PRINCIPALE) : une seule adresse pour la page et pour la salle, donc un seul
+     tunnel, et le jeu trouve son serveur tout seul (MULTI.adresse). sw.js n'est PAS servi : pas de cache de service worker entre deux essais. ----- */
+  const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.m4a':'audio/mp4','.mp4':'video/mp4','.webm':'video/webm','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.wasm':'application/wasm','.glb':'model/gltf-binary','.bin':'application/octet-stream','.txt':'text/plain; charset=utf-8'};
+  function servirJeu(req,res){
+    if(!R.jeu||(req.method!=='GET'&&req.method!=='HEAD')){ res.writeHead(404); return res.end(); }
+    let chemin; try{ chemin=decodeURIComponent(String(req.url).split('?')[0]); }catch(e){ res.writeHead(400); return res.end(); }
+    if(chemin.charAt(chemin.length-1)==='/')chemin+='index.html';
+    const fichier=path.normalize(path.join(R.jeu,chemin));
+    if(fichier.indexOf(R.jeu+path.sep)!==0||(!R.avecSW&&path.basename(fichier)==='sw.js')){ res.writeHead(404); return res.end(); }
+    fs.stat(fichier,function(err,st){
+      if(err||!st.isFile()){ res.writeHead(404); return res.end(); }
+      const tete={'Content-Type':TYPES[path.extname(fichier).toLowerCase()]||'application/octet-stream','Content-Length':st.size,'Cache-Control':'no-cache'};
+      const plage=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||''); /* les sons et les films demandent des plages (Safari) */
+      if(plage&&(plage[1]||plage[2])){
+        let a=plage[1]?+plage[1]:Math.max(0,st.size-(+plage[2])),b=plage[1]&&plage[2]?Math.min(+plage[2],st.size-1):st.size-1;
+        if(a>b||a>=st.size){ res.writeHead(416,{'Content-Range':'bytes */'+st.size}); return res.end(); }
+        tete['Content-Range']='bytes '+a+'-'+b+'/'+st.size; tete['Content-Length']=b-a+1; tete['Accept-Ranges']='bytes';
+        res.writeHead(206,tete); if(req.method==='HEAD')return res.end(); return fs.createReadStream(fichier,{start:a,end:b}).pipe(res);
+      }
+      tete['Accept-Ranges']='bytes'; res.writeHead(200,tete); if(req.method==='HEAD')return res.end(); fs.createReadStream(fichier).pipe(res);
+    });
+  }
+
   /* ----- les prises ----- */
   const serveur=http.createServer(function(req,res){
     if(req.url==='/sante'){
@@ -277,7 +303,7 @@ function demarrer(options){
       res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
       return res.end(JSON.stringify({ok:true,salles:salles.size,voitures:n,prises:wss.clients.size,depuisS:Math.round((Date.now()-stats.depuis)/1000),recus:stats.recus,envoyes:stats.envoyes,refuses:stats.refuses}));
     }
-    res.writeHead(404); res.end();
+    servirJeu(req,res);
   });
   const wss=new WebSocketServer({server:serveur,maxPayload:R.maxOctets});
   wss.on('connection',function(ws,req){
@@ -308,6 +334,6 @@ function demarrer(options){
 
 module.exports={demarrer:demarrer,REGLAGES:REGLAGES};
 if(require.main===module){
-  demarrer().then(function(s){ console.log('CASH CAR multijoueur : à l\'écoute sur le port '+s.port+' (santé : /sante)'); })
+  demarrer().then(function(s){ console.log('CASH CAR multijoueur : à l\'écoute sur le port '+s.port+' (santé : /sante)'+(s.reglages.jeu?' — le jeu : http://localhost:'+s.port+'/':'')); })
     .catch(function(e){ console.error('CASH CAR multijoueur : démarrage impossible —',e.message); process.exit(1); });
 }

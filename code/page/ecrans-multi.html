@@ -1,0 +1,50 @@
+<!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
+     LE SQUELETTE : des écrans qui MARCHENT, sans direction artistique (elle se fait dans une autre session, avec Léo). Un seul calque, #multi, au-dessus de tout ;
+     un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css. -->
+<div id="multi" hidden>
+  <div class="muP" id="muChoix">
+    <div class="muT">CHOISIS TON MODE</div>
+    <div class="muDuo">
+      <button class="muTuile" id="muSolo" aria-label="Solo : ta route, ton record"><b>SOLO</b><span>Ta route, ton record.</span></button>
+      <button class="muTuile muOr" id="muSurv" aria-label="Survivant : tous sur la même route, le dernier en vie gagne"><b>SURVIVANT</b><span>Tous sur la même route. Le dernier en vie gagne.</span></button>
+    </div>
+    <button class="muB muGris" id="muChoixRetour">RETOUR</button>
+  </div>
+  <div class="muP" id="muEntree">
+    <div class="muT">SURVIVANT</div>
+    <label class="muL">TON PSEUDO<input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
+    <button class="muB muOr" id="muCreer">CREER UNE SALLE</button>
+    <div class="muOu">ou</div>
+    <label class="muL">LE CODE D'UN AMI<input id="muCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" enterkeyhint="go"></label>
+    <button class="muB" id="muRejoindre">REJOINDRE</button>
+    <div class="muErr" id="muErr1" role="status"></div>
+    <button class="muB muGris" id="muEntreeRetour">RETOUR</button>
+  </div>
+  <div class="muP" id="muSalle">
+    <div class="muT">SALLE <b id="muCodeAff">----</b></div>
+    <div class="muS" id="muInfo"></div>
+    <ol class="muListe" id="muJoueurs"></ol>
+    <div class="muRang" id="muHote"><button class="muB muPetit" id="muBotMoins">− BOT</button><button class="muB muPetit" id="muBotPlus">+ BOT</button></div>
+    <button class="muB" id="muPret">JE SUIS PRET</button>
+    <button class="muB muOr" id="muLancer">LANCER LA COURSE</button>
+    <div class="muErr" id="muErr2" role="status"></div>
+    <button class="muB muGris" id="muQuitter">QUITTER LA SALLE</button>
+  </div>
+  <div class="muP muVoile" id="muCharge">
+    <div class="muT" id="muChargeT">CONSTRUCTION DE LA PISTE…</div>
+    <div class="muGros" id="muCompte"></div>
+  </div>
+  <div class="muP" id="muFin">
+    <div class="muT" id="muFinT">COURSE TERMINEE</div>
+    <div class="muS" id="muFinS"></div>
+    <ol class="muListe" id="muClassement"></ol>
+    <button class="muB muOr" id="muRejouer">REJOUER</button>
+    <button class="muB muGris" id="muMenu">MENU</button>
+  </div>
+  <div class="muP" id="muPerdu">
+    <div class="muT">CONNEXION PERDUE</div>
+    <div class="muS" id="muPerduS"></div>
+    <button class="muB" id="muPerduOk">OK</button>
+  </div>
+  <div id="muCourse"><span id="muVie"></span><span id="muFil"></span></div>
+</div>

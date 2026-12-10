@@ -7,7 +7,8 @@
         adversaire et sa VRAIE position au même instant ;
      4. un portail, chacun avec un palier moteur différent → MÊME PISTE encore, et chacun retrouve son palier ;
      5. un processus tué net → éliminé après le délai de reprise ; puis les morts une à une → délai d'annonce, classement identique partout.
-   Priorité basse. Imprime une vingtaine de lignes, sort avec 0 si tout est vert. */
+   Priorité basse. Imprime une vingtaine de lignes, sort avec 0 si tout est vert. Sur une machine saturée (l'évolution des bots tourne à côté),
+   les contrôles de cadence peuvent rater une passe : relancer avant de conclure. */
 'use strict';
 const os=require('os'),path=require('path'),{fork}=require('child_process');
 try{ os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
@@ -71,7 +72,9 @@ function auTemps(v,T){ /* la vraie position d'une caisse à l'instant T, entre d
   /* 2. la barrière de chargement, le départ commun */
   await Promise.all(C.map(function(c){ return c.vuOuAttendre('libere',90000); }));
   const t0=C[0].vues.libere.t0, lib=C.map(function(c){ return c.vues.libere.a-t0; });
-  controle('départ commun : même heure chez tous, tous libérés à l\'heure dite',C.every(function(c){ return c.vues.libere.t0===t0; })&&lib.every(function(x){ return x>=0&&x<150; }),
+  /* personne AVANT l'heure (c'est ça, l'équité) ; après, chacun part à sa 1re image : la médiane sous 150 ms, et moins de 2 s même si une image
+     lourde tombe pile sur le départ (sans écran, les travaux « par tranches » du jeu passent d'un bloc : gel de 1,4 s MESURÉ sur ville/orage) */
+  controle('départ commun : même heure chez tous, personne avant, libérés à leur 1re image après',C.every(function(c){ return c.vues.libere.t0===t0; })&&lib.every(function(x){ return x>=0&&x<2000; })&&centile(lib,.5)<150,
     'écart au signal '+lib.map(function(x){ return Math.round(x)+' ms'; }).join(', ')+' · départ '+((t0-tLance)/1000).toFixed(1)+' s après LANCER');
 
   /* 3. la fenêtre de mesure : on laisse rouler */

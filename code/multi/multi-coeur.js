@@ -80,7 +80,8 @@ MULTI.heure=function(){ return Date.now()+MULTI.decalage; };
 MULTI.adresse=function(){
   const q=/[?&]serveur=([^&]+)/.exec(location.search);
   if(q)return decodeURIComponent(q[1]);
-  return MULTI.ADRESSE||((location.protocol==='https:'?'wss://':'ws://')+(location.hostname||'localhost')+':8787');
+  /* sans adresse réglée : le serveur qui a servi la page (serveur-multi/serveur.cjs sert aussi le jeu : une seule adresse, y compris par le tunnel) */
+  return MULTI.ADRESSE||((location.protocol==='https:'?'wss://':'ws://')+((/^https?:$/.test(location.protocol)&&location.host)?location.host:'localhost:8787'));
 };
 MULTI.etat=function(e){ MULTI.etatLien=e; MULTI.appel('lien',e); };
 MULTI.appel=function(n,a){ const f=MULTI.sur[n]; if(typeof f==='function')try{ f(a); }catch(e){ console.warn('MULTI.sur.'+n,e); } };
@@ -108,6 +109,8 @@ MULTI.connecter=function(url){
     if(MULTI.lien!==w)return;
     clearInterval(MULTI._ping); MULTI.lien=null; MULTI.etat('coupe');
     if(MULTI.moi&&MULTI._essais<8){ MULTI._essais++; MULTI._reprise=true; setTimeout(function(){ if(MULTI.moi)MULTI.connecter(); },1500); }
+    /* 8 essais (12 s) sans retrouver le serveur : la place est perdue, on le DIT (sans ça la salle restait figée à l'écran, sans un mot) */
+    else if(MULTI.moi){ MULTI.moi=null; MULTI._reprise=false; MULTI._essais=0; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu','injoignable'); }
   };
 };
 MULTI.creer=function(pseudo){ MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
@@ -116,6 +119,14 @@ MULTI.pret=function(v){ MULTI.dire({t:'pret',v:!!v}); };
 MULTI.bot=function(n){ MULTI.dire({t:'bot',n:n}); };
 MULTI.lancer=function(){ MULTI.dire({t:'lancer'}); };
 MULTI.retour=function(){ MULTI.dire({t:'retour'}); };
+/* SOLDER MA PARTIE en cours, comme le QUITTER de la pause (gains versés, écran de fin du jeu). Le joueur gagne ou se fait sortir parfois en pleine
+   pause, voire devant « QUITTER LA PARTIE ? » : on referme d'abord la fenêtre (son dernier bouton, CONTINUER, comme Échap) et la feuille de pause. */
+MULTI.solder=function(){
+  if(!(MULTI.on&&started&&!gameOver&&mode!=='boom'))return;
+  try{ const md9=document.getElementById('modale'); if(md9&&md9.classList.contains('on')){ const b9=md9.querySelectorAll('.modB .pbtn'); if(b9.length)b9[b9.length-1].click(); } }catch(e){}
+  try{ feuilleFerme(document.getElementById('tPanel'),'open'); }catch(e){}
+  try{ MULTI._mortDite=true; MULTI._retenue=false; paused=false; endGame(); }catch(e){ console.warn('MULTI solder',e); }
+};
 MULTI.quitter=function(){ /* quitte la salle et ferme le lien */
   MULTI.dire({t:'quitter'}); MULTI.moi=null; MULTI.salle=null; MULTI.course=null; MULTI._reprise=false; MULTI._file=[];
   if(MULTI.on)MULTI.arreter();
@@ -145,14 +156,21 @@ MULTI.recu=function(m){
       for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.voiture=j.voiture; A.bot=j.bot; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant; }
       MULTI.appel('salle',m); return;
     case 'depart': {
-      MULTI.course=m; MULTI.viderAutres(); MULTI.planifier(m.graine,m.carte);
+      MULTI.course=m; MULTI.viderAutres();
+      /* bâtir la piste gèle l'image 1 à 10 s : s'il y a des écrans (sur.chargement), on leur laisse le temps de dessiner leur voile d'abord */
+      const bati9=function(){
+      if(MULTI.course!==m)return;
+      MULTI.planifier(m.graine,m.carte);
       const refus=MULTI.partir();
       if(refus){ MULTI.appel('erreur',refus); return; }
       /* « charge » (ma piste est bâtie) ne part PAS ici : les 1res images après une construction sont lourdes (MESURÉ sans écran : 1,2 s sur nuages,
          7 s sur canyon). image() le dira quand 8 images de suite seront passées en moins de 100 ms (ou après 10 s) ; le serveur ne donne
          l'heure du départ (« feu ») que quand tout le monde l'a dit. */
       MULTI._aCharger=true; MULTI._fluide=0; MULTI._imgA=0; MULTI._chargeA=Date.now();
-      MULTI.appel('depart',m); return;
+      MULTI.appel('depart',m);
+      };
+      if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m); setTimeout(bati9,80); } else bati9();
+      return;
     }
     case 'feu': if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
     case 'etats':
@@ -162,8 +180,16 @@ MULTI.recu=function(m){
         if(!B.length||x[1]>B[B.length-1].ts){ B.push({ts:x[1],e:x.slice(2)}); if(B.length>40)B.shift(); MULTI.mes.etats++; }
       }
       return;
-    case 'elimine': { const A=MULTI.autres[m.id]; if(A)A.vivant=false; MULTI.appel('elimine',m); return; }
-    case 'fin': MULTI.classement=m.classement; MULTI.arreter(); MULTI.appel('fin',m); return;
+    case 'elimine': { const A=MULTI.autres[m.id]; if(A)A.vivant=false;
+      /* éliminé par le SERVEUR (inactif, coupé) alors que ma voiture roule encore ici : ma partie se solde tout de suite */
+      if(MULTI.moi&&m.id===MULTI.moi.id&&!MULTI._mortDite)MULTI.solder();
+      MULTI.appel('elimine',m); return; }
+    case 'fin':
+      MULTI.classement=m.classement;
+      /* le survivant roule encore : sa partie se termine ici, AVANT arreter() pour que la seconde chance soit encore coupée.
+         Tout le monde arrive ainsi à l'écran de fin dans le même état (started && gameOver). */
+      MULTI.solder();
+      MULTI.arreter(); MULTI.appel('fin',m); return;
     case 'erreur':
       /* ma place n'existe plus (revenu trop tard, salle fermée) : on arrête d'envoyer, le jeu redevient le solo, l'écran le dira */
       if(MULTI.moi&&(m.code==='jeton_refuse'||m.code==='hors_salle'||(MULTI._reprise&&m.code==='salle_inconnue'))){ MULTI.moi=null; MULTI._reprise=false; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu',m.code); return; }
@@ -235,5 +261,6 @@ MULTI._rAF=function(){ /* sa propre cadence : la boucle du jeu n'est pas touché
 window.dbgMulti=function(){
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff}; }
   return {on:MULTI.on,lien:MULTI.etatLien,url:MULTI.url,moi:MULTI.moi,phase:MULTI.salle&&MULTI.salle.phase,graine:MULTI.graine,zone:runStats.zones|0,
-          carte:MULTI.tirage[0]&&MULTI.tirage[0].carte,decalage:Math.round(MULTI.decalage),rtt:MULTI.rtt,retenue:MULTI._retenue,envoyes:MULTI.mes.envoyes,etats:MULTI.mes.etats,autres:a};
+          carte:MULTI.tirage[0]&&MULTI.tirage[0].carte,decalage:Math.round(MULTI.decalage),rtt:MULTI.rtt,retenue:MULTI._retenue,envoyes:MULTI.mes.envoyes,etats:MULTI.mes.etats,autres:a,
+          jeu:{parti:started,fini:gameOver,pause:paused,mode:mode,kmh:Math.round(vKmh()),pose:(started?MULTI.pose().slice(0,5).map(function(x){ return Math.round(x*10)/10; }):null)}};
 };
