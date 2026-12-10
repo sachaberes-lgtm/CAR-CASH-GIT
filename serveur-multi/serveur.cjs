@@ -31,6 +31,9 @@ const REGLAGES={
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
   jeu:process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE'),  /* le dossier du jeu, servi par le même port (vide : non servi) */
   avecSW:false,
+  chocs:process.env.CHOCS==='1', /* (jalon 5) les chocs entre voitures : COUPÉS par défaut (les caisses se traversent). CHOCS=1 les allume pour toutes les salles */
+  chocReposMs:900,        /* un seul choc par paire pendant ce temps (les deux joueurs signalent le même contact) */
+  chocPortee:20,          /* m : au-delà de cet écart entre les deux dernières poses connues, le choc est refusé */
   finSansHumain:true,     /* tous les humains éliminés : la course s'arrête (les bots restants classés par leur trace) */
   bots:process.env.BOTS||null,  /* le dossier des traces de bots (vide : serveur-multi/bots) — voir bots.cjs */
   proto:1,                /* la version du protocole (MULTI.PROTO côté jeu) : un jeu resté sur une vieille version en cache est refusé (« version ») au lieu de casser une course */
@@ -48,7 +51,7 @@ function demarrer(options){
   if(R.bots)BOTS.dossier(R.bots);
   if(R.jeu){ R.jeu=path.resolve(String(R.jeu)); if(!fs.existsSync(path.join(R.jeu,'index.html')))R.jeu=''; }
   const salles=new Map();
-  const stats={recus:0,envoyes:0,refuses:0,depuis:Date.now()};
+  const stats={recus:0,envoyes:0,refuses:0,chocs:0,chocsRefuses:0,depuis:Date.now()};
   const dire=R.silence?function(){}:function(){ console.log.apply(console,[new Date().toISOString().slice(11,19)].concat([].slice.call(arguments))); };
 
   /* ----- envoyer ----- */
@@ -148,14 +151,14 @@ function demarrer(options){
     if(S.joueurs.size<R.minVoitures)return 'pas_assez';
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
     const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes});
-    S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size;
+    S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={};
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot;
       j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,index:ib++,plan:p}):null;
     });
     dire(S.code,'chargement — graine',S.graine,'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':''));
-    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:0,ordre:S.ordre}); maj(S);
+    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:0,ordre:S.ordre,chocs:!!R.chocs}); maj(S);
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ feu(S); },R.chargeMaxMs);
     return null;
@@ -259,6 +262,21 @@ function demarrer(options){
         for(let i=0;i<m.e.length;i++){ if(typeof m.e[i]!=='number'||!isFinite(m.e[i]))return; }
         j.e=m.e; j.ts=(typeof m.ts==='number'&&isFinite(m.ts))?m.ts:t; j.neuf=true;
         if(m.e[1]>j.prog){ j.prog=m.e[1]; j.progA=t; }
+        return;
+      }
+      case 'choc': { /* (jalon 5) un joueur dit avoir touché `avec`. Retenu si : les chocs sont allumés, les deux roulent encore, même piste, proches, et pas
+                        déjà un choc entre ces deux-là à l'instant (les DEUX signalent le même contact : un seul est gardé). Renvoyé aux deux ;
+                        un bot ne dévie pas (sa course est enregistrée) : le joueur seul le reçoit. */
+        if(!R.chocs||S.phase!=='course'||!j.vivant||!j.e||j.e.length<5)return;
+        const k=S.joueurs.get(String(m.avec));
+        if(!k||k===j||!k.vivant||!k.e||k.e.length<5){ stats.chocsRefuses++; return; }
+        const dx=j.e[2]-k.e[2],dy=j.e[3]-k.e[3],dz=j.e[4]-k.e[4];
+        if(j.e[0]!==k.e[0]||dx*dx+dy*dy+dz*dz>R.chocPortee*R.chocPortee){ stats.chocsRefuses++; return; }
+        const cle=j.id<k.id?j.id+'|'+k.id:k.id+'|'+j.id;
+        if(S.chocs[cle]&&t-S.chocs[cle]<R.chocReposMs){ stats.chocsRefuses++; return; }
+        S.chocs[cle]=t; stats.chocs++;
+        const c={t:'choc',a:j.id,b:k.id,cote:m.cote<0?-1:1,long:Math.max(-9,Math.min(9,+m.long||0))};
+        envoyer(j.ws,c); if(!k.bot)envoyer(k.ws,c);
         return;
       }
       case 'mort': return eliminer(S,j,propre(m.cause||'chute'));

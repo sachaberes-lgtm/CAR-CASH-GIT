@@ -41,11 +41,14 @@ function empreinte(){
 }
 
 /* le pilote simplet : garder le décalage latéral visé */
-const tenu={};
+const tenu={};let ligne=null,lignePause=0;
 function touche(code,bas){ if(!!tenu[code]===!!bas)return; tenu[code]=bas; J.touche(code,bas); }
 function piloter(){
   const e=J.etat();
   if(e.mode!=='drive'||e.gameOver){ touche('ArrowLeft',false); touche('ArrowRight',false); return e; }
+  /* (jalon 5) une LIGNE IMPOSÉE (commande « ligne ») : touches lâchées et cap remis dans l'axe, la caisse glisse vers cette place en travers à 3 m/s au plus — pour amener
+     deux caisses au contact à coup sûr. Suspendue 1 s après un choc : on mesure alors la poussée seule. */
+  if(ligne!=null){ touche('ArrowLeft',false); touche('ArrowRight',false); J.ev('psi=0;yawR=0;'+(Date.now()>lignePause?'lat+=Math.max(-.1,Math.min(.1,'+ligne+'-lat));':'')+'1'); return e; } /* psi=0 : touches lâchées, la caisse garde sinon son cap de travers et file au bord */
   const c=(e.lat-A.cible)+3*e.psi;
   touche('ArrowRight',c>.35); touche('ArrowLeft',c<-.35);
   return e;
@@ -80,7 +83,7 @@ M.sur.feu=function(){ noter('feu'); };
 M.sur.elimine=function(m){ annonces.push({id:m.id,rang:m.rang,cause:m.cause,a:M.heure()}); };
 /* (jalon 5) un choc retenu par le serveur : sa place en travers au choc, puis 0,5 s après (a-t-il été poussé du bon côté ?) */
 const chocs=[];
-M.sur.choc=function(m){ const c={a:M.heure(),avec:M.C.dernier&&M.C.dernier.avec,signe:M.C.dernier&&M.C.dernier.signe,long:M.C.dernier&&M.C.dernier.long,lat0:+J.ev('lat'),lat1:null,v0:+J.ev('vA')}; chocs.push(c); setTimeout(function(){ c.lat1=+J.ev('lat'); },500); };
+M.sur.choc=function(m){ lignePause=Date.now()+1000; const c={a:M.heure(),avec:M.C.dernier&&M.C.dernier.avec,signe:M.C.dernier&&M.C.dernier.signe,long:M.C.dernier&&M.C.dernier.long,lat0:+J.ev('lat'),lat1:null,v0:+J.ev('vA')}; chocs.push(c); setTimeout(function(){ c.lat1=+J.ev('lat'); },500); };
 M.sur.fin=function(m){ dire({t:'fin',classement:m.classement.map(function(x){ return x.id; }).join(','),on:M.on}); };
 M.sur.erreur=function(c){ dire({t:'erreur',code:c}); };
 M.sur.perdu=function(c){ dire({t:'erreur',code:'perdu:'+c}); };
@@ -91,7 +94,7 @@ process.on('message',function(c){
   else if(c.c==='pret')M.pret(true);
   else if(c.c==='lancer')M.lancer();
   else if(c.c==='bot')M.bot(c.n==null?1:c.n);
-  else if(c.c==='cible')A.cible=+c.v||0; /* (jalon 5) changer de ligne en course : pour aller au contact d'un autre */
+  else if(c.c==='ligne')ligne=(c.v==null?null:+c.v); /* (jalon 5) imposer sa place en travers de la route : pour aller au contact d'un autre */
   else if(c.c==='saut'){ /* un portail franchi : la piste de la zone suivante, bâtie alors que CE joueur a un palier moteur différent des autres */
     fen={a:M.heure(),envoyes:M.mes.envoyes,s:Math.round(J.etat().s),pose:M.pose().slice(0,5),cg:[Math.round(CG.position.x),Math.round(CG.position.y),Math.round(CG.position.z)],memeObjet:J.ev('carGroup')===CG,autres:Object.keys(M.autres).map(function(id){ const X=M.autres[id]; return id+':'+(X.vu?'vu':'caché')+':'+(X.aff?X.aff.map(Math.round).join(','):'-')+':tampon'+X.tampon.length; }).join(' ')};  /* fin de la fenêtre de mesure : après, la construction d'un bloc gèle le fil (dans le jeu, le portail l'étale) */
     if(mort)return dire({t:'saut',mort:true});

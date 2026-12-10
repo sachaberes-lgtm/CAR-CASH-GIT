@@ -43,7 +43,7 @@ MULTI.planifier=function(graine,carte){ /* le plan des zones, le même chez tous
   for(let z=0;z<MULTI.ZONES;z++){
     let c;
     if(z===0&&carte&&cartes.indexOf(carte)>=0)c=carte;
-    else{ const choix=cartes.filter(function(k){ return k!==prec; }); c=choix[Math.floor(r()*choix.length)]; }
+    else{ const choix=cartes.length>1?cartes.filter(function(k){ return k!==prec; }):cartes; /* une seule carte au tirage : elle se suit elle-même (sans cela, pas de carte du tout) */ c=choix[Math.floor(r()*choix.length)]; }
     const ms=Object.keys(SF_CARTES[c].m).sort(),te=SF_CARTES[c].teintes;
     T.push({carte:c,meteo:ms[Math.floor(r()*ms.length)],teinte:te&&te.length?te[Math.floor(r()*te.length)]:null});
     prec=c;
