@@ -202,7 +202,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
       return F.apply(this,a);};};
     var oST=ST,oRAF=RAF;
     window.setTimeout=enrobe(oST,'minuteur');window.requestAnimationFrame=enrobe(oRAF,'image');
-    try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){tache('tâche longue',e.startTime,e.duration);});}).observe({entryTypes:['longtask']});}catch(_){}
+    try{if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0)new PerformanceObserver(function(l){l.getEntries().forEach(function(e){tache('tâche longue',e.startTime,e.duration);});}).observe({entryTypes:['longtask']});}catch(_){} /* (2026-12-10, passe debug Vercel) seulement là où « longtask » existe (Chrome, Edge) : Firefox écrivait deux avertissements à chaque lancement (« Ignoring unsupported entryTypes: longtask. », « No valid entryTypes; aborting registration. ») ; Safari ne l'a pas non plus */
     document.addEventListener('visibilitychange',function(){vc=now();});
     /* le pouls du fil principal : un minuteur de 30 ms ; un retard > 100 ms = le fil était pris */
     var pouls=function(){if(fini)return;var n=now();if(n-hbT>100)garde(TIM,{t0:hbT,t1:n});hbT=n;ST(pouls,30);};ST(pouls,30);

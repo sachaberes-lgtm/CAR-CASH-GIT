@@ -1133,6 +1133,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
        impossible d'annuler en glissant hors du bouton. `click` est le geste natif : il part au relâcher, et le
        navigateur l'annule tout seul si le doigt a glissé (défilement). Même chose pour la souris. */
     mob.addEventListener('click',mHit);
+    mob.addEventListener('keydown',function(e){if(e.code!=='Enter'||e.repeat||!e.target||!e.target.matches||!e.target.matches('[data-m][role="button"]'))return;e.preventDefault();e.stopPropagation();e.target.click();}); /* (2026-12-10, passe debug Vercel) ENTRÉE SUR LA TOUCHE QUI A LE FOCUS : GARAGE, RÉGLAGES et ⌂ de l'écran de fin (tabindex 0, contour :focus-visible) n'avaient pas d'écouteur clavier, et Entrée remontait jusqu'à la branche de mort de curseurs.js, qui cliquait REJOUER. La touche focalisée reçoit maintenant son propre clic (mHit, même garde de 600 ms) et Entrée ne remonte plus */
     try{bqTap2($t('mDead'),'.pbtn');}catch(e){} /* (2026-12-09, passe debug Vercel) l'écran de fin au deuxième doigt : mort le pouce resté sur le volant (TCTL.fant), REJOUER, CONTINUER, ×2, GARAGE… ne recevaient aucun `click` (iOS n'en fait pas pour un toucher secondaire, voir le ⏸ et la feuille de pause plus haut). bqTap2 (boutique-scene-1.js) en fait un el.click() : mêmes écouteurs, même garde de 600 ms ; un doigt seul garde son clic natif */
   }
   // L'ancien overlay lançait la partie AU MOINDRE CLIC, n'importe où. Avec de vrais écrans, c'est un
