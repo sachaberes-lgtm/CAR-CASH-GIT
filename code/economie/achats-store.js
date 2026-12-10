@@ -275,10 +275,12 @@ function confOuvre(){
     ['SUPPRIMER TES DONNÉES',"DÉSINSTALLER L'APPLICATION EFFACE TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION."],
     ['','CONTACT : 16180contact@gmail.com']);
   let h='';T.forEach(function(t){if(t[0])h+='<h2>'+TR(t[0])+'</h2>';h+='<p>'+TR(t[1])+'</p>';});
-  f.innerHTML=h+'<div class="confX" role="button">'+TR('FERMER')+'</div>';
-  const ferme=function(e){if(e){e.preventDefault();e.stopPropagation();}if(f.parentNode)f.remove();};
-  f.querySelector('.confX').addEventListener('click',ferme);
-  document.body.appendChild(f);
+  f.innerHTML=h+'<div class="confX" role="button" tabindex="0">'+TR('FERMER')+'</div>';
+  const x9=f.querySelector('.confX'),av9=document.activeElement;
+  const cle9=function(e){if(!f.isConnected){removeEventListener('keydown',cle9,true);return;}if(e.code!=='Escape'&&!((e.code==='Enter'||e.code==='Space')&&document.activeElement===x9))return;if(e.repeat){e.preventDefault();e.stopPropagation();return;}ferme(e);};
+  const ferme=function(e){if(e){e.preventDefault();e.stopPropagation();}removeEventListener('keydown',cle9,true);if(f.parentNode)f.remove();if(PC_CLAVIER&&av9&&av9.isConnected&&av9.focus)try{av9.focus({preventScroll:true});}catch(_){}};
+  x9.addEventListener('click',ferme);addEventListener('keydown',cle9,true); /* (2026-12-10, passe debug Vercel) LA CONFIDENTIALITÉ SE FERME AU CLAVIER : FERMER prend le focus (tabindex 0), Entrée ou Espace dessus et Échap la ferment ; l'écouteur en capture passe avant l'Échap de la coque, qui fermait les réglages ou la pause SOUS la page restée ouverte. Le focus revient ensuite à la ligne CONFIDENTIALITÉ */
+  document.body.appendChild(f);if(PC_CLAVIER)try{x9.focus({preventScroll:true});}catch(_){}
 }
 window.confOuvre=confOuvre;
 /* crochets du banc : on AJOUTE à dbgAchats (jamais de remplacement) */

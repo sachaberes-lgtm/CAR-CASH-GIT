@@ -15,7 +15,7 @@ html.pcClavier #coach .ecScene .main{display:none!important} /* le petit film de
 html.pcClavier body.touch.play #pcTouches{display:block}
 #pcTouches{position:fixed;inset:0;pointer-events:none;z-index:6;font-family:var(--pix);-webkit-font-smoothing:none}
 /* (2026-12-10, passe debug Vercel) LES RÉGLAGES DU DOIGT : au clavier, VIBRATIONS (aucun vibreur) et MAIN (droitier / gaucher : les commandes au doigt sont effacées) ne réglaient rien de visible */
-html.pcClavier .mLigne:is([data-m="vib"],[data-m="gau"]){display:none!important}
+html.pcClavier .mLigne:is([data-m="vib"],[data-m="gau"],[data-m="figg"]){display:none!important} /* (2026-12-10, passe debug Vercel) FIGURES aussi : 2 TAPS ⇄ GLISSER règle le geste du pouce sur NITRO, qu'aucune touche ne fait ; au clavier GLISSER ne faisait que cacher le rappel des figures (#fhLeg) */
 #pcTouches .pckDir,#pcTouches .pckNit{position:absolute;bottom:calc(var(--ccB,0px) + 12px);display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .25s}
 #pcTouches .pckDir{left:calc(var(--ccL,0px) + 14px);opacity:.62}
 #pcTouches .pckNit{right:calc(var(--hudD,16px) + 10px)}

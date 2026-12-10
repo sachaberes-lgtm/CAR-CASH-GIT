@@ -12890,7 +12890,7 @@ html.pcClavier #coach .ecScene .main{display:none!important} /* le petit film de
 html.pcClavier body.touch.play #pcTouches{display:block}
 #pcTouches{position:fixed;inset:0;pointer-events:none;z-index:6;font-family:var(--pix);-webkit-font-smoothing:none}
 /* (2026-12-10, passe debug Vercel) LES RÉGLAGES DU DOIGT : au clavier, VIBRATIONS (aucun vibreur) et MAIN (droitier / gaucher : les commandes au doigt sont effacées) ne réglaient rien de visible */
-html.pcClavier .mLigne:is([data-m="vib"],[data-m="gau"]){display:none!important}
+html.pcClavier .mLigne:is([data-m="vib"],[data-m="gau"],[data-m="figg"]){display:none!important} /* (2026-12-10, passe debug Vercel) FIGURES aussi : 2 TAPS ⇄ GLISSER règle le geste du pouce sur NITRO, qu'aucune touche ne fait ; au clavier GLISSER ne faisait que cacher le rappel des figures (#fhLeg) */
 #pcTouches .pckDir,#pcTouches .pckNit{position:absolute;bottom:calc(var(--ccB,0px) + 12px);display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .25s}
 #pcTouches .pckDir{left:calc(var(--ccL,0px) + 14px);opacity:.62}
 #pcTouches .pckNit{right:calc(var(--hudD,16px) + 10px)}
@@ -13372,7 +13372,7 @@ function feuilleFerme(el,cls){ if(!el||!el.classList.contains(cls))return; try{u
   if(document.documentElement.getAttribute('data-reduced-motion')==='1'){el.classList.remove(cls,'sortant');return;}
   el.classList.add('sortant'); el._fermeT=setTimeout(function(){el.classList.remove(cls,'sortant');},el._sortMs||170); }
 function modale(o){return new Promise(function(res){
-  const m=document.getElementById('modale'),c=document.getElementById('modC'),b=m.querySelector('.modB');
+  const m=document.getElementById('modale'),c=document.getElementById('modC'),b=m.querySelector('.modB'),fo9=PC_CLAVIER?document.activeElement:null; /* (2026-12-10, passe debug Vercel) au clavier, l'élément qui avait le focus avant la fenêtre (la ligne de pause, la ligne des réglages) : il le retrouve quand la fenêtre se ferme */
   m.classList.toggle('facC6',!!o.cartes); // (2026-10-14, charte 6) les boutons en CARTES
   m.classList.toggle('bienv',o.cls==='bienv'); // (2026-10-16) LA QUESTION DE BIENVENUE (bienvMontre) a son habillage
   let ck=m.querySelector('.modCoche');if(ck)ck.remove();ck=null; // (2026-10-16) `o.coche` : une case « NE PLUS ME DEMANDER » sous les cartes, rendue dans `coche`
@@ -13383,11 +13383,11 @@ function modale(o){return new Promise(function(res){
   document.getElementById('modT').textContent=TR(o.titre);document.getElementById('modX').textContent=o.texte?TR(o.texte):'';
   c.style.display=o.champ!=null?'':'none';c.value=o.champ||'';c.readOnly=!!o.lecture;
   b.innerHTML='';
-  for(const k of o.boutons){const e=document.createElement('div');e.className='pbtn '+(k.cls||'pb-cyan');e.setAttribute('role','button');if(PC_CLAVIER){e.tabIndex=0;e.addEventListener('keydown',function(ev){if(ev.code!=='Enter'&&ev.code!=='Space')return;ev.preventDefault();ev.stopPropagation();if(!ev.repeat)e.click();});} /* (2026-12-10, passe debug Vercel) LES BOUTONS DE LA FENÊTRE AU CLAVIER : sans tabindex ni écouteur, seul Échap (le dernier bouton, l'annulation) répondait ; VALIDER, QUITTER, RECOMMENCER, EFFACER restaient à la souris. Entrée ou Espace pressent le bouton focalisé, une seule fois (la garde « arme » des boutons rouges reste celle du clic) */if(document.documentElement.classList.contains('pcClavier')){e.tabIndex=0;e.addEventListener('keydown',function(ev){if(ev.code!=='Enter'||ev.repeat)return;ev.preventDefault();ev.stopPropagation();e.click();});} /* (2026-12-10, passe debug Vercel) LA FENÊTRE AU CLAVIER : ses boutons n'avaient ni tabindex ni écouteur Entrée, QUITTER LA PARTIE ? et RECOMMENCER ? ne se confirmaient qu'à la souris. Sur l'ordinateur à clavier seulement, Tab les parcourt et Entrée les presse par le même clic (l'armement de 420 ms reste) */
+  for(const k of o.boutons){const e=document.createElement('div');e.className='pbtn '+(k.cls||'pb-cyan');e.setAttribute('role','button');if(PC_CLAVIER){e.tabIndex=0;e.addEventListener('keydown',function(ev){if(ev.code!=='Enter'&&ev.code!=='Space')return;ev.preventDefault();ev.stopPropagation();if(!ev.repeat)e.click();});} /* (2026-12-10, passe debug Vercel) LES BOUTONS DE LA FENÊTRE AU CLAVIER : sans tabindex ni écouteur, seul Échap (le dernier bouton, l'annulation) répondait ; VALIDER, QUITTER, RECOMMENCER, EFFACER restaient à la souris. Entrée ou Espace pressent le bouton focalisé, une seule fois (la garde « arme » des boutons rouges reste celle du clic) *//* (2026-12-10, passe debug Vercel) le second écouteur Entrée (le même correctif posé deux fois, html.pcClavier = PC_CLAVIER) est retiré : Entrée pressait chaque bouton DEUX fois (deux clics sonores, deux fermetures) */
     e.innerHTML=(k.ic?pxi(k.ic):'')+'<span>'+TR(k.l)+'</span>'+(k.sous?'<small>'+TR(k.sous)+'</small>':''); // (2026-10-14) k.sous : la promesse d'une carte
     const arme=k.cls==='pb-red'; // (2026-09-26, charte v4) EFFACER / QUITTER / RECOMMENCER s'arment après 420 ms : le 2e tap d'un double appui tombe dans le vide
     if(arme){e.classList.add('arme');setTimeout(function(){e.classList.remove('arme');},420);}
-    e.addEventListener('click',function(ev){ev.stopPropagation();if(e.classList.contains('arme')){hap(6);return;}uiClic(k.cls==='pb-red'?'danger':(k.v||o.cls==='bienv')?'':'retour');try{c.blur();}/* (2026-10-16) un bouton v:0 de la question de bienvenue est un CHOIX, pas un ANNULER */catch(_){}feuilleFerme(m,'on');res({v:k.v,texte:c.value,coche:!!(ck&&ck.classList.contains('on'))});});b.appendChild(e);}
+    e.addEventListener('click',function(ev){ev.stopPropagation();if(e.classList.contains('arme')){hap(6);return;}uiClic(k.cls==='pb-red'?'danger':(k.v||o.cls==='bienv')?'':'retour');try{c.blur();}/* (2026-10-16) un bouton v:0 de la question de bienvenue est un CHOIX, pas un ANNULER */catch(_){}feuilleFerme(m,'on');if(fo9&&fo9!==document.body)setTimeout(function(){try{const a9=document.activeElement;if((!a9||a9===document.body||m.contains(a9))&&fo9.isConnected&&fo9.getClientRects().length)fo9.focus({preventScroll:true});}catch(_){}},(m._sortMs||170)+40); /* (2026-12-10, passe debug Vercel) rendu APRÈS l'animation de fermeture : essayé dans le clic, la ligne de pause encore cachée sous la fenêtre refusait le focus (constaté au banc : le focus restait sur la page) ; seulement si rien d'autre ne l'a pris entre-temps */res({v:k.v,texte:c.value,coche:!!(ck&&ck.classList.contains('on'))});});b.appendChild(e);}
   feuilleOuvre(m,'on');try{typeof sfx==='function'&&sfx('ui.modale');}catch(e){}if(PC_CLAVIER&&o.champ==null)setTimeout(function(){try{const bs=b.querySelectorAll('.pbtn');if(m.classList.contains('on')&&bs.length)bs[bs.length-1].focus({preventScroll:true});}catch(_){}},60); /* (2026-12-10, passe debug Vercel) au clavier, le focus va au DERNIER bouton, l'annulation (comme Échap) : Entrée n'efface ni ne quitte jamais par mégarde, Maj+Tab atteint le bouton qui confirme */
   if(o.champ!=null)setTimeout(function(){try{c.focus();if(o.lecture)c.select();}catch(e){}},60);
   else if(document.documentElement.classList.contains('pcClavier')){try{const bs9=b.querySelectorAll('.pbtn');if(bs9.length)bs9[bs9.length-1].focus({preventScroll:true});}catch(e){}} /* (2026-12-10, passe debug Vercel) au clavier, la fenêtre s'ouvre le focus sur son DERNIER bouton, l'annulation (comme Échap) : Maj+Tab mène à QUITTER ou RECOMMENCER, et le focus ne reste plus sur la ligne de pause cachée dessous */
@@ -65703,10 +65703,12 @@ function confOuvre(){
     ['SUPPRIMER TES DONNÉES',"DÉSINSTALLER L'APPLICATION EFFACE TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION."],
     ['','CONTACT : 16180contact@gmail.com']);
   let h='';T.forEach(function(t){if(t[0])h+='<h2>'+TR(t[0])+'</h2>';h+='<p>'+TR(t[1])+'</p>';});
-  f.innerHTML=h+'<div class="confX" role="button">'+TR('FERMER')+'</div>';
-  const ferme=function(e){if(e){e.preventDefault();e.stopPropagation();}if(f.parentNode)f.remove();};
-  f.querySelector('.confX').addEventListener('click',ferme);
-  document.body.appendChild(f);
+  f.innerHTML=h+'<div class="confX" role="button" tabindex="0">'+TR('FERMER')+'</div>';
+  const x9=f.querySelector('.confX'),av9=document.activeElement;
+  const cle9=function(e){if(!f.isConnected){removeEventListener('keydown',cle9,true);return;}if(e.code!=='Escape'&&!((e.code==='Enter'||e.code==='Space')&&document.activeElement===x9))return;if(e.repeat){e.preventDefault();e.stopPropagation();return;}ferme(e);};
+  const ferme=function(e){if(e){e.preventDefault();e.stopPropagation();}removeEventListener('keydown',cle9,true);if(f.parentNode)f.remove();if(PC_CLAVIER&&av9&&av9.isConnected&&av9.focus)try{av9.focus({preventScroll:true});}catch(_){}};
+  x9.addEventListener('click',ferme);addEventListener('keydown',cle9,true); /* (2026-12-10, passe debug Vercel) LA CONFIDENTIALITÉ SE FERME AU CLAVIER : FERMER prend le focus (tabindex 0), Entrée ou Espace dessus et Échap la ferment ; l'écouteur en capture passe avant l'Échap de la coque, qui fermait les réglages ou la pause SOUS la page restée ouverte. Le focus revient ensuite à la ligne CONFIDENTIALITÉ */
+  document.body.appendChild(f);if(PC_CLAVIER)try{x9.focus({preventScroll:true});}catch(_){}
 }
 window.confOuvre=confOuvre;
 /* crochets du banc : on AJOUTE à dbgAchats (jamais de remplacement) */
@@ -78959,7 +78961,7 @@ window.dbgFigure=function(id,sens){const F=window.FIG&&FIG.par;if(!F)return 'pas
    Lu aux événements (doigt, souris du cadre de l'ordi), joué par la boucle (`GLI.req`, comme `VEQ.dReq`). Console : `dbgGlisse()`,
    `dbgGlisse('l'|'r'|'u'|'d')` (un glissé sans doigt), `dbgGlisse('on'|'off')`. */
 const GLI={seuil:38,coup:90,req:null,reqT:0,n:0,refus:0,der:null,id:null,x0:0,y0:0,vu:null,el:null,tq:0,fait:false,part:false,coups:0};
-function figGlisseOn(){return !!(SAVE.d&&SAVE.d.figG==='glisse');}
+function figGlisseOn(){return !PC_CLAVIER&&!!(SAVE.d&&SAVE.d.figG==='glisse');} /* (2026-12-10, passe debug Vercel) au clavier la figure est toujours le double-tap ESPACE : un GLISSER déjà gardé dans la sauvegarde ne cache plus le rappel des figures ni n'éteint la direction visée */
 function figGBascule(){SAVE.d.figG=figGlisseOn()?'tap':'glisse';SAVE.flush();figGClasse();}
 function figGClasse(){try{document.body.classList.toggle('figGlisse',figGlisseOn());}catch(e){}}
 figGClasse();
@@ -91522,7 +91524,8 @@ function garBqUI(){let ui=document.getElementById('gBq');if(ui)return ui;
     +'<button type="button" id="gBqPv" class="bqFl" aria-label="'+sansAcc(TR('PRÉCÉDENT'))+'">'+pxi('gauche')+'</button><button type="button" id="gBqNx" class="bqFl" aria-label="'+sansAcc(TR('SUIVANT'))+'">'+pxi('droite')+'</button>';
   gEl.insertBefore(ui,gEl.firstChild);
   {const ga=document.getElementById('gAct');if(ga&&!document.getElementById('gBqBtn')){const bt=document.createElement('div');bt.id='gBqBtn';bt.setAttribute('role','button');bt.tabIndex=0;ga.appendChild(bt);
-    bt.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on||!GBQ.on)return;uiPop(bt);bqAction();});}}
+    bt.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on||!GBQ.on)return;uiPop(bt);bqAction();});
+    if(PC_CLAVIER)bt.addEventListener('keydown',function(e){if(e.code!=='Enter'&&e.code!=='Space')return;e.preventDefault();e.stopPropagation();if(!e.repeat)bt.click();}); /* (2026-12-10, passe debug Vercel) ACHETER / ÉQUIPER DE LA BOUTIQUE AU CLAVIER : #gBqBtn (div, tabindex 0) n'écoutait que le clic, Entrée sur lui remontait au garage, qui ne fait rien en boutique (shopRet). Sur l'ordinateur à clavier, Entrée ou Espace le pressent par le même clic, une seule fois par appui (la répétition d'une touche tenue n'achète pas deux fois) */}}
   const pan=ui.querySelector('#gBqPan'),ok=function(){return garageOn&&!GAR.go&&!ecranWipe._on&&GBQ.on;};
   ui.querySelector('#gBqCats').addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('button');if(!b)return;e.stopPropagation();if(!ok())return;
     uiPop(b);uiClic('onglet');hap(6);const c=b.getAttribute('data-c');if(c!==GBQ.cat||GBQ.ong!=='cat'){if(c==='figure'&&GBQ.cat!=='figure'){fsRaz();if(bqaPalette()){const S9=figSlots();let d9=0;for(let s=0;s<3;s++)if(!S9[s]){d9=s;break;}FSEL.dir=d9;GBQ.figK=null;}} /* (2026-11-11) version A : on arrive sur un geste visé — le premier emplacement vide — et sans figure regardée */GBQ.cat=c;GBQ.ong='cat';GBQ.rk='';{const t9=c==='achat'?'voiture':c;if(SHOP_CATS.indexOf(t9)>=0&&SHOP.tab!==t9)shopTab(t9);} /* (2026-11-07, chasse TEL-N01) la vedette suit le rayon, comme quand on touche une vitrine (bqEssaie) */bqTourne(c);}});
@@ -95059,7 +95062,7 @@ document.querySelectorAll('#gInv .ivTab').forEach(function(b){b.addEventListener
   uiPop(b);uiClic('onglet');INV.cat=c;if(GAR_TAB_ANG[c]!=null)garTourneVers(GAR_TAB_ANG[c]); /* comme la console : la caisse TOURNE vers ce qu'on habille (TRAÎNÉES : les tuyères) — (2026-10-24, Léo) elle sautait aux traînées et ne bougeait pas pour le reste */
   const g=$('ivGrille');if(g)g.scrollTop=0;invRender();});});
 $('ivGrille').addEventListener('click',function(e){const t=e.target.closest('.ivT');if(!t)return;e.stopPropagation();invEquipe(+t.getAttribute('data-i'),t);});
-$('ivGrille').addEventListener('keydown',function(e){if(e.code!=='Enter'&&e.code!=='Space')return;const t=e.target&&e.target.closest&&e.target.closest('.ivT');if(!t)return;e.preventDefault();e.stopPropagation();if(!e.repeat)t.click();}); /* (2026-12-10, passe debug Vercel) LES TUILES DE L'INVENTAIRE AU CLAVIER : role=button et tabindex 0, mais aucun écouteur clavier (le garage avale Entrée tant que l'inventaire est ouvert) ; Entrée ou Espace sur la tuile focalisée l'équipe par son clic, une seule fois */
+$('ivGrille').addEventListener('keydown',function(e){if(e.code!=='Enter'&&e.code!=='Space')return;const t=e.target&&e.target.closest&&e.target.closest('.ivT');if(!t)return;e.preventDefault();e.stopPropagation();if(!e.repeat){const i9=t.getAttribute('data-i');t.click();if(!t.isConnected){const n9=this.querySelector('.ivT[data-i="'+i9+'"]');if(n9)try{n9.focus({preventScroll:true});}catch(x){}}}}); /* (2026-12-10, passe debug Vercel) LE FOCUS SUIT LA TUILE : équiper une figure change ses emplacements, invRender reconstruit la grille (clé fsCle) et la tuile focalisée disparaissait ; le focus retombait sur la page et Entrée ne répondait plus. Il revient sur la même tuile (data-i) dans la grille neuve */ /* (2026-12-10, passe debug Vercel) LES TUILES DE L'INVENTAIRE AU CLAVIER : role=button et tabindex 0, mais aucun écouteur clavier (le garage avale Entrée tant que l'inventaire est ouvert) ; Entrée ou Espace sur la tuile focalisée l'équipe par son clic, une seule fois */
 $('ivFerme').addEventListener('click',function(e){e.stopPropagation();uiPop(e.currentTarget);uiClic('retour');invFerme();});
 window.dbgInv=function(a,b){if(a==='ouvre')return invOuvre();if(a==='D'){INV.D=+b||.45;return INV.D;}if(a==='cam'){Object.assign(VITRINE_CAM,b||{});return VITRINE_CAM;}if(a==='gabarit')return garGabarit();if(a==='rect'){const r=garCaisseRect();return r&&{x0:Math.round(r.x0),x1:Math.round(r.x1),y0:Math.round(r.y0),y1:Math.round(r.y1)};}if(a==='ferme'){invFerme();return true;}
   if(a==='mvt')return [GAR.vA||0,GAR.vAv||0,GAR.vAc||0,GAR.vD||0]; // (2026-10-05) le banc du tour au doigt : angle, vitesse, cible, décalage
@@ -95157,7 +95160,7 @@ function garAccueil(){ // appelé par le routeur à chaque arrivée sur 'home'
   ecranWipe(function(){if(garageOn||(started&&!gameOver))return;GAR.aMenu=true;openGarage();});
 }
 {const clicM=function(el,f){if(!el)return;el.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on)return;uiPop(el);f(el);});
-   el.addEventListener('keydown',function(e){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();el.click();}});};
+   el.addEventListener('keydown',function(e){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)el.click();}});}; /* (2026-12-10, passe debug Vercel) RETOUR ET JOUER DES MISSIONS AU CLAVIER : Entrée sur RETOUR (div atteinte par Tab) faisait son clic puis remontait à l'écouteur du garage, qui lançait garJouer : retour à l'accueil ET départ de la course. La touche s'arrête à son bouton, une fois par appui */
  clicM(document.querySelector('#gmBas .gmHome'),function(){uiClic('retour');garMisRetour();});
  clicM(document.querySelector('#gmHead .c6Ret'),function(){uiClic('retour');garMisRetour();}); // (2026-10-14, charte 6) le ◀ de l'en-tête = HOME (masqué sous c6)             // HOME : le menu (ou la VITRINE, si on en vient)
  clicM(document.querySelector('#gmBas .gmJouer'),function(e){garJouer();});                 // JOUER : la map des PLAY (voir « LE NIVEAU DES PLAY » ; la partie sans fin hors du hub), la mission suivie à l'écran

@@ -74,7 +74,7 @@ function garAccueil(){ // appelé par le routeur à chaque arrivée sur 'home'
   ecranWipe(function(){if(garageOn||(started&&!gameOver))return;GAR.aMenu=true;openGarage();});
 }
 {const clicM=function(el,f){if(!el)return;el.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on)return;uiPop(el);f(el);});
-   el.addEventListener('keydown',function(e){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();el.click();}});};
+   el.addEventListener('keydown',function(e){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)el.click();}});}; /* (2026-12-10, passe debug Vercel) RETOUR ET JOUER DES MISSIONS AU CLAVIER : Entrée sur RETOUR (div atteinte par Tab) faisait son clic puis remontait à l'écouteur du garage, qui lançait garJouer : retour à l'accueil ET départ de la course. La touche s'arrête à son bouton, une fois par appui */
  clicM(document.querySelector('#gmBas .gmHome'),function(){uiClic('retour');garMisRetour();});
  clicM(document.querySelector('#gmHead .c6Ret'),function(){uiClic('retour');garMisRetour();}); // (2026-10-14, charte 6) le ◀ de l'en-tête = HOME (masqué sous c6)             // HOME : le menu (ou la VITRINE, si on en vient)
  clicM(document.querySelector('#gmBas .gmJouer'),function(e){garJouer();});                 // JOUER : la map des PLAY (voir « LE NIVEAU DES PLAY » ; la partie sans fin hors du hub), la mission suivie à l'écran
