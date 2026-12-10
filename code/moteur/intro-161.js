@@ -471,13 +471,14 @@
      L'intro BOULE attendait son toucher sans jamais le dire (dIndice ne vit que dans le film du logo) : un testeur qui ne touche pas voit une
      planète qui tourne, sans fin. 2 s après que tout est prêt (pretT), le même « TOUCHE » discret que le logo, sous la boule. `?touche=ancien` : sans. */
   const TOUCHE_BOULE=!/[?&]touche=ancien\b/.test(location.search);
+  const INV_GESTE9=LANG==='fr'?(PC_CLAVIER?'CLIQUE':'TOUCHE'):(PC_CLAVIER?'CLICK':'TAP'); /* (2026-12-10, passe debug Vercel) sur l'ORDINATEUR on clique : « TOUCHE » sous la boule et sous le logo disait le geste du téléphone */
   function dToucheBoule(c,u){const a=lisse(2,2.8,u)*(.45+.25*Math.sin(u*3.1));if(a<=.01)return;
     c.save();c.globalAlpha=a;c.fillStyle='#fff1cf';c.textAlign='center';c.textBaseline='middle';c.font=Math.max(9,Math.round(11*ku))+'px "Press Start 2P",monospace';
-    c.fillText(LANG==='fr'?'TOUCHE':'TAP',W/2,Math.min(H-24*ku,H/2+Math.min(W,H)*.40));c.restore();}
+    c.fillText(INV_GESTE9,W/2,Math.min(H-24*ku,H/2+Math.min(W,H)*.40));c.restore();}
   function dIndice(c,t){ /* l'invitation, très discrète : le logo attend qu'on le touche */
     const a=lisse(0,.8,t-TL.slam-1.2)*(.45+.25*Math.sin((t-TL.slam)*3.1));if(a<=.01)return;
     c.save();c.globalAlpha=a;c.fillStyle='#fff1cf';c.textAlign='center';c.textBaseline='middle';c.font=Math.max(9,Math.round(11*ku))+'px "Press Start 2P",monospace';
-    c.fillText(LANG==='fr'?'TOUCHE':'TAP',W/2,Math.min(H-16*ku,LOGO.cy+1.55*LOGO.fs));c.restore();
+    c.fillText(INV_GESTE9,W/2,Math.min(H-16*ku,LOGO.cy+1.55*LOGO.fs));c.restore();
   }
   function dActe3(c,t,mode){
     const u=t-TL.slam,L=LOGO,cxL=W/2,cyL=L.cy,sk=mode?{x:0,y:0,r:0,k:1,a:0}:secousse(t),k=sk.k,ap=lisse(0,.2,u);
