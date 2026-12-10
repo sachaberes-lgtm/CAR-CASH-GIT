@@ -1,6 +1,6 @@
-# Passation — l'écurie des bots, le 6/12/2026 à 0 h 08
+# Passation — l'écurie des bots, le 10/12/2026 à 17 h 34
 
-À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (16 h 59) est dans l'historique git ; tout ce qui précède
+À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (6/12, 0 h 08) est dans l'historique git ; tout ce qui précède
 le 30/11 à 15 h est dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
 
 ## 1. Le but, dans les mots de Sacha
@@ -101,6 +101,30 @@ L'outil, ses cinq pièges mesurés (la sauvegarde du jeu qui reste dans le navig
 6 connexions) et les courses qui ne se filment pas : `portfolio/outils/video-mosaique/LISEZ-MOI.md`. **À retenir pour toute mesure** :
 trois longues courses sur treize ne sont pas les mêmes dans le navigateur et dans le simulateur, avec une sauvegarde vierge.
 
+**La pépinière à main de robot, relue le 10/12 à 17 h 34** (`resume.txt` écrit à 16 h 51 ; génération 56 en cours, 7 736 épreuves, 0 panne,
+620,5 h de calcul). **Deux sacres de plus depuis le 5/12** : `821876a13d8c` à la génération 31, puis **`892c70a351e4` à la génération 51** (p = 0,013),
+le champion actuel : **0,40 mort par minute (0,36 à 0,44), 149,9 s de vie moyenne** sur 410 épreuves ; sur le coffre 0,61 mort par minute (98,3 s)
+contre 1,67 pour le pilote de départ, soit 2,73 fois moins (`d1760aa670de` : 2,24). Un gain réel mais petit : « presque jamais mourir » n'est
+toujours pas atteint (une mort toutes les 2 min 30 s), et les trois derniers prétendants sont rejetés (générations 52, 53, 55).
+
+**Le 6/12, pour le portfolio de Sacha (aucun changement au jeu)** :
+- **Les données de l'expert pour la vidéo faite sur le Mac** : branche `video-donnees-xeon` (commit `07ea94302`, poussée, **pas fusionnée**),
+  dossier `portfolio/video-portfolio/donnees-xeon/` : les deux champions (`d1760aa670de` main de robot, `c1f50ef15e62` main humaine), les trois
+  rejeux de l'expert du 5/12 avec trajectoires (rejoués à l'identique le 6/12), et `RESUME.md` (chiffres sourcés, lus le 6/12 à 2 h 44). Les
+  chiffres y datent d'avant les sacres des générations 31 et 51.
+- **Les photos « multijoueur »** (demande de Sacha : « qu'on comprenne : ah, c'est le mode multijoueur, ils font la course ») : outil
+  `portfolio/outils/photos-multijoueur/` (commit `1a9f2d188`). **Le jeu n'a pas de course à plusieurs : c'est une mise en scène.** Huit bots
+  courent seuls sur la même graine (6100001) et la même map imposée (mer de nuages) : la route est la même au mètre près. La course d'un bot est
+  projetée dans le vrai jeu et arrêtée ; les sept autres caisses sont posées à leur position de la même seconde ; pseudos et panneau « EN LIGNE »
+  inventés, classement vrai. Dix photos gardées (réception, poursuite, raccourci en vol, le grand saut à 7,8 s sous quatre angles).
+- **Huit schémas et graphiques** (dessinés à partir des vraies données) : la chaîne simulateur → écran, comment pilote un bot (yeux, cerveau,
+  main ; main humaine contre main de robot), la pépinière, 31 générations, main humaine 30,9 s contre main de robot 142,0 s (avec l'avertissement
+  « l'écart ne vient pas que de la main »), les chiffres, l'odyssée de l'expert (699,6 s), les places des huit bots seconde par seconde. Source
+  refaisable : `planches.html` + `data.js` (dossier Images du Xeon, `CASH-CAR\schemas-et-graphiques\`). Les chiffres y sont ceux du 6/12 après-midi.
+- **Le Drive partagé avec Léo** (dossier « cash car » › « CAR CAHS V3 » › « Visuels portfolio — bots (30-11 au 6-12) ») : les dix photos, une
+  fiche « À LIRE » (ce qui est vrai, ce qui est mis en scène) et le sous-dossier « Schémas et graphiques ». **Les vidéos n'y sont pas** : l'envoi
+  depuis une session est limité à 10 Mo, elles en font 30 ; Google Drive pour ordinateur n'est pas installé sur le Xeon.
+
 **La note du Ryzen** (palier + 1,5 × figures + 1,5 × raccourcis, plafonnés) : **fusionnée par Sacha le 30/11 à 17 h 36** (`153869e3e`), « nouvelle
 epoque de notes » lue dans son journal. Ses risques, relevés par le contrôle : elle paie la figure lancée, pas réussie ; plus rien n'y tient l'air
 humain ; elle ne fabrique qu'un niveau.
@@ -109,7 +133,8 @@ humain ; elle ne fabrique qu'un niveau.
 
 - **Sur le Xeon : LA PÉPINIÈRE DE LA MINE À MAIN DE ROBOT, lancée à neuf le 1/12 à 13 h 57**, mise en pause le 5/12 de 17 h 44 à 18 h 21 pour
   tourner la vidéo de l'expert, puis de 19 h 39 au 6/12 à 0 h 08 pour celle des huit bots, **relancée le 6/12 à 0 h 08** (génération 27, 3 784
-  épreuves, elle a repris où elle en était) par `lancer-expert.cmd 3` avec les variables
+  épreuves, elle a repris où elle en était) ; **elle tourne sans arrêt depuis** (relue le 10/12 à 17 h 34 : génération 56, 0 panne ; les
+  photos et les graphiques du 6/12 n'ont fait que lire ses fichiers) ; lancée par `lancer-expert.cmd 3` avec les variables
   `EXPERT_ETAT` (le dossier `etat-xeon-mine`) et `EXPERT_CONFIG` (`--config …config-mine.json`) : elle repart donc seule après une erreur.
   3 épreuves à la fois, dans une fenêtre réduite à son
   nom (`expert/LISEZ-MOI.md` § 6 bis) : 16 pilotes qui ne jouent que des grottes au palier 30 et essaient seuls onze réglages (frein, ligne, virage
@@ -148,13 +173,17 @@ humain ; elle ne fabrique qu'un niveau.
 2 bis. **Une phrase : « un bot de niveau N, c'est un bot qui… »** Proposition : il meurt au plus 0,4 fois par minute au palier N. Tout le reste en dépend.
 3. **Enregistrer la frénésie** (un changement dans `code/`, donc son accord) et **six parties d'un vrai débutant**, d'un ami, de Léo : le juge ne
    connaît que Sacha.
+3 bis. **Déposer à la main les trois vidéos dans le Drive** (dossier « Visuels portfolio — bots ») : `huit-courses-de-bots-leger.mp4`,
+   `bot-expert-main-de-robot-leger-1.mp4` et `-2.mp4` (dossier Vidéos du Xeon, `CASH-CAR\`). Et dire si la branche `video-donnees-xeon` doit
+   être fusionnée quelque part ou rester à part pour le Mac.
 4. Plus ancien : la mine au palier 30 (décision de jeu si l'expert y bute toujours), le nom de l'école dans deux fichiers du dépôt public.
 
 ## 5. La suite, dans l'ordre (ce que je ferais en reprenant)
 
 1. **Lire l'expert** : `git show origin/evolution-ryzen:ml/ecurie/expert/etat/resume.txt` et, ici, la pépinière
-   (`node ml/ecurie/expert/expert.js etat --config ml/ecurie/expert/config-mine.json --etat ml/ecurie/expert/etat-xeon-mine`). **Au 5/12 elle
-   plafonne depuis la génération 8 (0,42 mort par minute) : la laisser tourner ne suffira sans doute pas, il faut une règle neuve.** Et le champion
+   (`node ml/ecurie/expert/expert.js etat --config ml/ecurie/expert/config-mine.json --etat ml/ecurie/expert/etat-xeon-mine`). **Au 10/12 elle
+   avance encore, mais à petits pas (0,42 → 0,40 mort par minute en 48 générations, deux sacres) : la laisser tourner ne suffira sans doute pas,
+   il faut une règle neuve.** Avant de refaire un visuel ou une vidéo, mettre à jour les chiffres (le champion n'est plus `d1760aa670de`). Et le champion
    n'a jamais été mesuré hors de la grotte, sauf trois courses naturelles (paliers 30, 30 et 25) : le passer à l'épreuve générale (`config.json`). **Avant toute règle
    neuve : l'orbe de vitesse** (première cause de mort de la main de robot ; la règle `orbeFuite` réécrite n'a jamais été jouée : regarder si les
    pilotes qui la portent survivent mieux) ; puis **le pilote compte des choses en « vues »** (`ml/evolution/modele.js` l. 261, 357, 491 : la ligne
@@ -212,6 +241,9 @@ humain ; elle ne fabrique qu'un niveau.
 | le journal pour le jury | `portfolio/journal/LISEZ-MOI.md` (chapitres du 30/11 : `_matin`, `_midi`, `_apres-midi` ; le soir reste à écrire) |
 | les dépenses | `ml/labo/journal/depenses.jsonl` ; lanceur d'agent : `agent-api.js` |
 | les vidéos | dossier Vidéos du Xeon, `CASH-CAR\` (hors dépôt, sans copie ailleurs) |
+| les outils vidéo et photo | `portfolio/outils/video-neurones/`, `video-mosaique/`, `photos-multijoueur/` (chacun son `LISEZ-MOI.md`) |
+| les photos et les graphiques | dossier Images du Xeon, `CASH-CAR\multijoueur-nuages\` et `CASH-CAR\schemas-et-graphiques\` ; copie dans le Drive partagé avec Léo |
+| les données de l'expert pour le Mac | branche `video-donnees-xeon`, `portfolio/video-portfolio/donnees-xeon/RESUME.md` |
 
 Restes sans gravité : trois copies de travail qui ne servent plus (`CASH-CAR-evolution-essai`, `CASH-CAR-bots-banc`, `CASH-CAR-genes-v4`), un dossier
 parasite à la racine du disque, 4 Go de fichiers temporaires, un fichier non rangé (`ml/bot/results/note-essai-main-allege-t120-parties.json`).
