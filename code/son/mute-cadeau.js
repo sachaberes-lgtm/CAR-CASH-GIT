@@ -119,7 +119,7 @@ window.cadeauEtat=cadeauEtat;window.cadeauOuvre=cadeauOuvre;window.jourTexte=jou
 function cadeauLigne(){const el=document.getElementById('mCadeau'),h=document.getElementById('garage');if(!el||!h)return; /* (14/10 ~21 h, Sacha : « enlève cadeau, touche et mission » de l'accueil) le cadeau vit EN TÊTE de l'écran MISSIONS : il ne se montre que MISSIONS ouvert */
   if(!(h.classList.contains('on')&&h.classList.contains('missions'))||typeof cadeauEtat!=='function'){if(!el.hidden)el.hidden=true;return;}
   let e;try{e=cadeauEtat();}catch(x){return;}if(!e||!e.actif){if(!el.hidden)el.hidden=true;return;} /* (2026-10-17, Sacha) pas encore de cadeau (la leçon pas faite, ?cadeau=0, horloge absurde) : la ligne se tait — elle disait « PROCHAIN CADEAU DANS 0 MIN » sans fin */
-  let t;if(e.pret)t=TR('CADEAU PRÊT · TOUCHE');else{const m=Math.max(1,Math.ceil((+e.dansMs||0)/60000)),hh=Math.floor(m/60),mm=m%60;
+  let t;if(e.pret)t=TR(PC_CLAVIER?'CADEAU PRÊT · CLIQUE':'CADEAU PRÊT · TOUCHE'); /* (2026-12-10, passe debug Vercel) sur l'ORDINATEUR on clique : la ligne du cadeau (en tête de MISSIONS) disait le geste du téléphone, comme INV_GESTE9 */else{const m=Math.max(1,Math.ceil((+e.dansMs||0)/60000)),hh=Math.floor(m/60),mm=m%60;
     t=TR('PROCHAIN CADEAU DANS')+' '+(hh?hh+' H '+String(mm).padStart(2,'0'):mm+' MIN');if(e.jour)t=TR('×2 SUR TA 1RE PARTIE')+' · '+t;}
   if((e.serie|0)>1)t=TR('SÉRIE')+' '+(e.serie|0)+' '+TR('JOURS')+' · '+t; /* la SÉRIE de jours (Sacha : « ce qui fait revenir le lendemain ») */
   t=sansAcc(t);const sp=el.querySelector('span');if(sp&&sp.textContent!==t)sp.textContent=t;
@@ -128,7 +128,7 @@ try{const el=document.getElementById('mCadeau');if(el)el.addEventListener('click
   if(!e||!e.pret)return;try{uiClic('');}catch(x){}try{hap([10,30,10]);}catch(x){}try{Promise.resolve(cadeauOuvre()).then(cadeauLigne,cadeauLigne);}catch(x){}});
   setInterval(cadeauLigne,1000);}catch(e){}
 ;(function(){const c=document.getElementById('mCadeau'),hd=document.getElementById('gmHead');if(c&&hd)hd.appendChild(c);})(); /* le cadeau en tête de MISSIONS (le clic de GAMEPLAY suit le nœud) */
-try{Object.assign(I18N,{'CADEAU PRÊT · TOUCHE':'GIFT READY · TAP','PROCHAIN CADEAU DANS':'NEXT GIFT IN','×2 SUR TA 1RE PARTIE':'×2 ON YOUR 1ST RUN','SÉRIE':'STREAK','JOURS':'DAYS'});}catch(e){}
+try{Object.assign(I18N,{'CADEAU PRÊT · TOUCHE':'GIFT READY · TAP','CADEAU PRÊT · CLIQUE':'GIFT READY · CLICK','PROCHAIN CADEAU DANS':'NEXT GIFT IN','×2 SUR TA 1RE PARTIE':'×2 ON YOUR 1ST RUN','SÉRIE':'STREAK','JOURS':'DAYS'});}catch(e){}
 Object.assign(I18N,{'CADEAU':'GIFT','Série {n} jours':'{n}-day streak','×2 sur ta 1re partie du jour':'×2 on your 1st run of the day','×2 sur ta 1re partie':'×2 on your 1st run','Prochain ×2 demain':'Next ×2 tomorrow','×2 du jour':'×2 of the day','Série {n}':'Streak {n}'});
 window.dbgJour=function(a){ // (banc) l'état du quotidien. 'demain' = le jour d'après · 'saute' = un jour sauté (+2) · 'hier' = −1 (fuseau) · 'recule' = l'horloge recule de 2 jours · 'auj' = décalage remis à 0 · 'raz' = jour et série effacés · 'compte' = la partie en cours a tenu tMin secondes
   if(a==='demain')JOUR.dec+=1;else if(a==='saute')JOUR.dec+=2;else if(a==='hier')JOUR.dec-=1;else if(a==='recule')JOUR.dec-=2;else if(a==='auj')JOUR.dec=0;

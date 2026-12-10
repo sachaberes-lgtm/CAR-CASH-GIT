@@ -260,11 +260,11 @@ function ventDessine(kmh,nitro,dt){
 }
 function drawSpeedLines(kmh,nitro,dt){ // speed lines façon anime : traits radiaux fuyant le centre — (2026-10-21) remplacées par LE VENT ci-dessus, sauf ?vent=ancien
   if(!VENT.ancien){if(mobhVentSaute(dt))return;ventDessine(kmh,nitro,mobhChaud()?(mobhVentDt()||dt):dt);return;} /* (2026-10-25, A6) régime chaud : une image sur deux, le calque garde l'image d'avant (rien n'est effacé), le dt s'accumule */
-  const W=slCv.width,H=slCv.height;dt=dt||.016;
+  const K9=slCv._k||1,W=slCv.width/K9,H=slCv.height/K9;dt=dt||.016; /* (2026-12-10, passe debug Vercel) ?vent=ancien en points, comme ventDessine : la toile peut être plus dense (SL_K) */
   const vcL=vCroisiere();
   let k=Math.max(0,(kmh-vcL*.6)/vcL)+(nitro?.6:0); // (2026-09-25) « un peu » en croisière, beaucoup plus au momentum, au boost, en nitro
   slCtx.setTransform(1,0,0,1,0,0);
-  if(k<=.03&&!SL.vivants){if(drawSpeedLines._had){slCtx.clearRect(0,0,W,H);drawSpeedLines._had=false;slCv.style.visibility='hidden';}return;} // rien à tracer : on n'efface le plein écran qu'UNE fois (plus de clearRect/frame à basse vitesse)
+  slCtx.setTransform(K9,0,0,K9,0,0);if(k<=.03&&!SL.vivants){if(drawSpeedLines._had){slCtx.clearRect(0,0,W,H);drawSpeedLines._had=false;slCv.style.visibility='hidden';}return;} // rien à tracer : on n'efface le plein écran qu'UNE fois (plus de clearRect/frame à basse vitesse)
   slCtx.clearRect(0,0,W,H);if(!drawSpeedLines._had){drawSpeedLines._had=true;slCv.style.visibility='visible';} // une écriture de style par TRANSITION, jamais par image
   k=Math.min(1.35,k);
   const cx=W/2,cy=H*.46,m9=Math.min(W,H),cible=Math.floor(k*30);
@@ -287,7 +287,7 @@ function drawSpeedLines(kmh,nitro,dt){ // speed lines façon anime : traits radi
     SL.t[i]+=dt;const u=SL.t[i]/SL.T[i];if(u>=1)continue;viv++;
     const ca=Math.cos(SL.a[i]),sa=Math.sin(SL.a[i])*.82,d9=Math.hypot(ca,sa),r=SL.r[i]+SL.v[i]*SL.t[i];
     slCtx.globalAlpha=SL.al[i]*Math.sin(u*3.1416)*Math.min(1,k+.25); // s'allume, file, s'éteint
-    slCtx.setTransform(ca/d9,sa/d9,-sa/d9,ca/d9,cx+ca*r,cy+sa*r);slCtx.drawImage(im9,0,-SL.w[i]*1.5,SL.l[i]*d9,SL.w[i]*3);
+    slCtx.setTransform(ca/d9*K9,sa/d9*K9,-sa/d9*K9,ca/d9*K9,(cx+ca*r)*K9,(cy+sa*r)*K9);slCtx.drawImage(im9,0,-SL.w[i]*1.5,SL.l[i]*d9,SL.w[i]*3);
   }
   SL.vivants=viv;
   slCtx.setTransform(1,0,0,1,0,0);slCtx.globalAlpha=1;slCtx.globalCompositeOperation='source-over';
@@ -300,15 +300,15 @@ const NFX_FN=18,NFX_FIL={a:new Float32Array(NFX_FN),r:new Float32Array(NFX_FN),v
 function nfxFiles(dt){
   const S=NFX_FIL,spr=drawSpeedLines.spr;
   if(!VENT.ancien){if(S.arme){S.arme=false;VENT.pic=1;}return;} // LE VENT : l'allumage = une survitesse de l'air, plus une gerbe radiale
-  if(S.arme){S.arme=false;const m9=Math.min(slCv.width,slCv.height),k=NFX.ignK;
+  if(S.arme){S.arme=false;const m9=Math.min(slCv.width,slCv.height)/(slCv._k||1),k=NFX.ignK; /* (2026-12-10, passe debug Vercel) en points (SL_K) */
     for(let i=0;i<NFX_FN;i++){S.a[i]=nfxR()*6.2832;S.r[i]=m9*(.12+nfxR()*.22);S.v[i]=m9*(2.2+nfxR()*1.6)*(.7+.3*k);
       S.t[i]=-nfxR()*.1;S.T[i]=.2+nfxR()*.16;S.l[i]=(180+nfxR()*260)*(.6+.4*k);S.w[i]=.8+nfxR()*1.1;}}
   if(!spr||!drawSpeedLines._had){for(let i=0;i<NFX_FN;i++)S.t[i]+=dt;return;} // calque éteint : rien à dessiner, mais la gerbe s'use quand même
-  const cx=slCv.width/2,cy=slCv.height*.46,im9=nitroBlue?spr.b:spr.c;let on=false;
+  const K9=slCv._k||1,cx=slCv.width/K9/2,cy=slCv.height/K9*.46,im9=nitroBlue?spr.b:spr.c;let on=false; /* (2026-12-10, passe debug Vercel) la gerbe en points sur la toile dense (SL_K) */
   for(let i=0;i<NFX_FN;i++){if(S.t[i]>=S.T[i])continue;S.t[i]+=dt;const u=S.t[i]/S.T[i];if(u<=0||u>=1)continue;if(!on){on=true;slCtx.globalCompositeOperation='lighter';}
     const ca=Math.cos(S.a[i]),sa=Math.sin(S.a[i])*.82,d9=Math.hypot(ca,sa),r=S.r[i]+S.v[i]*S.t[i];
     slCtx.globalAlpha=.55*Math.sin(u*3.1416);
-    slCtx.setTransform(ca/d9,sa/d9,-sa/d9,ca/d9,cx+ca*r,cy+sa*r);slCtx.drawImage(im9,0,-S.w[i]*1.5,S.l[i]*d9,S.w[i]*3);}
+    slCtx.setTransform(ca/d9*K9,sa/d9*K9,-sa/d9*K9,ca/d9*K9,(cx+ca*r)*K9,(cy+sa*r)*K9);slCtx.drawImage(im9,0,-S.w[i]*1.5,S.l[i]*d9,S.w[i]*3);}
   if(on){slCtx.setTransform(1,0,0,1,0,0);slCtx.globalAlpha=1;slCtx.globalCompositeOperation='source-over';}
 }
 let pendingScore=null;

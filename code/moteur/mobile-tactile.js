@@ -27,7 +27,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
   /* ===== MODE GAUCHER (2026-10-28, Léo : « une fonction gaucher pour les gauchers en jeu ») ===== le volant passe à DROITE, la NITRO et les flèches à
      GAUCHE (CSS `body.gaucher`). Le stick garde SA mécanique à l'identique : les x du pouce sont MIROITÉS dans le rectangle du volant (`sL+sR-x`) et le
      braquage lu est renversé — la place au bord, l'arc du pouce, le drift se retrouvent côté droit, comme une image dans un miroir. */
-  let GAU=!!SAVE.d.gaucher; document.body.classList.toggle('gaucher',GAU);
+  let GAU=!!SAVE.d.gaucher&&!PC_CLAVIER; /* (2026-12-10, passe debug Vercel) au clavier, la ligne MAIN est masquée : un GAUCHER gardé dans la sauvegarde ne déplace plus le fil ni les missions */ document.body.classList.toggle('gaucher',GAU);
   const nl=$t('nitroLbl'); if(nl)nl.textContent='NITRO';
   // ⚠ on écrit AUSSI dataset.fr : c'est lui que relit applyLangDOM à chaque bascule de langue —
   // sans ça, changer de langue faisait revenir « molette » sur un écran qui n'en a pas.

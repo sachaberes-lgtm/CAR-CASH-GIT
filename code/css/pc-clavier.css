@@ -14,6 +14,8 @@ html.pcClavier body.touch #tSteer #tStick{display:none!important}
 html.pcClavier #coach .ecScene .main{display:none!important} /* le petit film de l'auto-école : plus de doigt au clavier */
 html.pcClavier body.touch.play #pcTouches{display:block}
 #pcTouches{position:fixed;inset:0;pointer-events:none;z-index:6;font-family:var(--pix);-webkit-font-smoothing:none}
+/* (2026-12-10, passe debug Vercel) LES RÉGLAGES DU DOIGT : au clavier, VIBRATIONS (aucun vibreur) et MAIN (droitier / gaucher : les commandes au doigt sont effacées) ne réglaient rien de visible */
+html.pcClavier .mLigne:is([data-m="vib"],[data-m="gau"]){display:none!important}
 #pcTouches .pckDir,#pcTouches .pckNit{position:absolute;bottom:calc(var(--ccB,0px) + 12px);display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .25s}
 #pcTouches .pckDir{left:calc(var(--ccL,0px) + 14px);opacity:.62}
 #pcTouches .pckNit{right:calc(var(--hudD,16px) + 10px)}
@@ -41,4 +43,7 @@ html.pcClavier body.touch.play #pcTouches{display:block}
 html[data-reduced-motion] #pcTouches.plein .pckEsp:not(.on){animation:none}
 /* debout (une fenêtre plus haute que large) : un peu plus petit */
 @media (orientation:portrait){#pcTouches .pckEsp{min-width:104px;height:28px}#pcTouches .pckK{min-width:24px;height:22px}}
+/* (2026-12-10, passe debug Vercel) LE RAPPEL DES FIGURES AU BORD : en vol, #fhLeg se calait contre la flamme NITRO (hud-leger.css), invisible au clavier — il flottait loin du bord, devant la route ; sans flamme, il rejoint le bord (et le bord gauche en gaucher). Avec ?touches=1, la touche ESPACE tient ce coin : on n'y touche pas */
+html.pcClavier body.touch.play.figVol.figDir:not(.gaucher):not(:has(#pcTouches)) #fhLeg{right:calc(var(--hudD) + 8px)}
+html.pcClavier body.gaucher.touch.play.figVol.figDir:not(:has(#pcTouches)) #fhLeg{left:calc(var(--hudG) + 8px)}
 </style>
