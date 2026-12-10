@@ -1,0 +1,14 @@
+{
+  "name": "cashcar-serveur-multi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CASH CAR : le serveur du mode SURVIVANT (salles, relais des voitures, arbitrage)",
+  "main": "serveur.cjs",
+  "scripts": {
+    "start": "node serveur.cjs",
+    "test": "node tests/charge.cjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

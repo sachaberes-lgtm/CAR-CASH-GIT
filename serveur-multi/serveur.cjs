@@ -1,0 +1,292 @@
+/* ===== LE SERVEUR MULTIJOUEUR DE CASH CAR (2026-12-10, Sacha : « un vrai mode multijoueur jouable : vrais joueurs + bots dans la même course ») =====
+   LE MODE SURVIVANT : tout le monde roule sur la même route (une graine commune), le dernier en vie gagne.
+   CE QUE FAIT LE SERVEUR : il tient les SALLES (code à 4 lettres), donne le DÉPART (graine, carte, heure commune), RELAIE l'état des
+   voitures (un paquet groupé toutes les 66 ms) et ARBITRE (qui est en vie, le rang, la fin, les coupures de réseau).
+   CE QU'IL NE FAIT PAS : la physique. Chaque joueur calcule sa propre voiture dans son jeu ; le serveur ne juge que ce qu'on lui déclare.
+   LE PROTOCOLE (JSON, un objet par message, le type dans `t`) :
+     joueur → serveur : creer{pseudo,voiture} · rejoindre{code,pseudo,voiture} · reprendre{code,jeton} · pret{v} · bot{n:+1|-1} · lancer
+                        etat{ts,e:[piste,s,lat,h,cap,v,vol,dist]} · mort{cause} · retour · quitter · ping{c}
+     serveur → joueur : bienvenue{id,jeton,salle,reprise,course} · salle{code,hote,phase,max,joueurs[]} · depart{graine,carte,t0,ordre[]}
+                        etats{ts,l:[[id,ts,...e]]} · elimine{id,rang,cause,vivants} · fin{raison,classement[]} · pong{c,s} · erreur{code}
+     `choc` est réservé aux collisions arbitrées (jalon 5).
+   Les phases d'une salle : attente → decompte → course → fin → (retour) attente.
+   Lancer : `node serveur.cjs` (PORT=8787 par défaut ; ORIGINES=liste d'origines permises, vide = toutes). Santé : GET /sante. */
+'use strict';
+const http=require('http'),crypto=require('crypto');
+const {WebSocketServer}=require('ws');
+const BOTS=require('./bots.cjs');
+
+const REGLAGES={
+  port:process.env.PORT!=null?+process.env.PORT:8787,
+  maxVoitures:8,          /* joueurs + bots dans une salle */
+  minVoitures:2,          /* en dessous, LANCER est refusé */
+  tickMs:66,              /* le relais groupé : 15 paquets par seconde */
+  decompteMs:4000,        /* entre LANCER et le départ */
+  repriseMs:15000,        /* une coupure de réseau a ce temps pour revenir avant l'élimination */
+  coeurMs:5000,           /* battement de cœur : une prise muette deux battements de suite est fermée */
+  inactifMs:20000,        /* en course, sans avancer pendant ce temps : éliminé */
+  dureeMaxMs:300000,      /* une course qui ne finit pas est tranchée à la distance */
+  salleVideMs:60000,      /* une salle sans personne de connecté disparaît */
+  maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
+  origines:(process.env.ORIGINES||'').split(',').map(function(s){return s.trim();}).filter(Boolean),
+  cartes:null,            /* la liste des cartes tirables (jalon 2) ; null = le jeu choisit d'après la graine */
+  silence:false
+};
+const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ'; /* sans I ni O : pas de confusion avec 1 et 0 */
+
+function propre(p){ return String(p==null?'':p).replace(/[\u0000-\u001f\u007f<>&"'`\\]/g,'').trim().slice(0,12)||'JOUEUR'; }
+function entier(v,a,b){ v=Math.floor(+v); return v>=a&&v<=b?v:a; }
+
+function demarrer(options){
+  const R=Object.assign({},REGLAGES,options||{});
+  const salles=new Map();
+  const stats={recus:0,envoyes:0,refuses:0,depuis:Date.now()};
+  const dire=R.silence?function(){}:function(){ console.log.apply(console,[new Date().toISOString().slice(11,19)].concat([].slice.call(arguments))); };
+
+  /* ----- envoyer ----- */
+  function envoyer(ws,o){ if(ws&&ws.readyState===1){ ws.send(JSON.stringify(o)); stats.envoyes++; } }
+  function diffuser(S,o){ const txt=JSON.stringify(o); S.joueurs.forEach(function(j){ if(j.ws&&j.ws.readyState===1){ j.ws.send(txt); stats.envoyes++; } }); }
+  function vue(S){
+    return {t:'salle',code:S.code,hote:S.hote,phase:S.phase,max:R.maxVoitures,joueurs:Array.from(S.joueurs.values()).map(function(j){
+      return {id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,bot:j.bot,vivant:j.vivant,connecte:j.connecte,rang:j.rang}; })};
+  }
+  function maj(S){ diffuser(S,vue(S)); }
+  function vivants(S){ let n=0; S.joueurs.forEach(function(j){ if(j.vivant)n++; }); return n; }
+  function humainsConnectes(S){ let n=0; S.joueurs.forEach(function(j){ if(!j.bot&&j.connecte)n++; }); return n; }
+
+  /* ----- les salles ----- */
+  function codeNeuf(){
+    for(let essai=0;essai<50;essai++){
+      let c=''; for(let i=0;i<4;i++)c+=LETTRES[crypto.randomInt(LETTRES.length)];
+      if(!salles.has(c))return c;
+    }
+    return null;
+  }
+  function nouveauJoueur(S,ws,m,bot){
+    const id=(bot?'b':'j')+(++S.seq);
+    const j={id:id,pseudo:bot?'BOT':propre(m.pseudo),voiture:bot?0:entier(m.voiture,0,999),pret:!!bot,bot:!!bot,vivant:true,connecte:true,
+             ws:bot?null:ws,jeton:bot?null:crypto.randomBytes(12).toString('hex'),e:null,ts:0,neuf:false,prog:0,progA:0,rang:0,cause:null,coupeA:0,pilote:null};
+    S.joueurs.set(id,j);
+    if(!bot){ ws.j=j; ws.S=S; }
+    return j;
+  }
+  function nommerBots(S){ let n=0; S.joueurs.forEach(function(j){ if(j.bot)j.pseudo='BOT '+(++n); }); }
+  function choisirHote(S){
+    const h=S.joueurs.get(S.hote);
+    if(h&&!h.bot&&h.connecte)return;
+    for(const j of S.joueurs.values()){ if(!j.bot&&j.connecte){ S.hote=j.id; dire(S.code,'hôte →',j.pseudo); return; } }
+  }
+  function fermerSalle(S,pourquoi){ clearTimeout(S.minuterie); salles.delete(S.code); dire(S.code,'salle fermée',pourquoi); }
+  function bienvenue(ws,S,j,reprise){
+    const m={t:'bienvenue',id:j.id,jeton:j.jeton,salle:vue(S),reprise:!!reprise,maintenant:Date.now()};
+    if(S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre};
+    envoyer(ws,m);
+  }
+
+  function creer(ws,m){
+    if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
+    if(salles.size>=R.maxSalles)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
+    const code=codeNeuf(); if(!code)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
+    const S={code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:Date.now()};
+    salles.set(code,S);
+    const j=nouveauJoueur(S,ws,m,false); S.hote=j.id;
+    dire(code,'salle créée par',j.pseudo);
+    bienvenue(ws,S,j,false);
+  }
+  function rejoindre(ws,m){
+    if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
+    const S=salles.get(String(m.code||'').toUpperCase().slice(0,4));
+    if(!S)return envoyer(ws,{t:'erreur',code:'salle_inconnue'});
+    if(S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'en_course'});
+    if(S.joueurs.size>=R.maxVoitures)return envoyer(ws,{t:'erreur',code:'salle_pleine'});
+    const j=nouveauJoueur(S,ws,m,false);
+    choisirHote(S);
+    dire(S.code,'entre',j.pseudo,'('+S.joueurs.size+')');
+    bienvenue(ws,S,j,false); maj(S);
+  }
+  function reprendre(ws,m){
+    if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
+    const S=salles.get(String(m.code||'').toUpperCase().slice(0,4));
+    if(!S)return envoyer(ws,{t:'erreur',code:'salle_inconnue'});
+    let j=null; const jeton=String(m.jeton||'');
+    S.joueurs.forEach(function(x){ if(!x.bot&&x.jeton&&x.jeton===jeton)j=x; });
+    if(!j)return envoyer(ws,{t:'erreur',code:'jeton_refuse'});
+    if(j.ws&&j.ws!==ws){ const vieux=j.ws; vieux.j=null; vieux.S=null; try{vieux.close(4000,'remplace');}catch(e){} }
+    j.ws=ws; j.connecte=true; j.coupeA=0; ws.j=j; ws.S=S;
+    choisirHote(S);
+    dire(S.code,'revient',j.pseudo);
+    bienvenue(ws,S,j,true); maj(S);
+  }
+  function sortir(S,j){ /* le joueur quitte pour de bon */
+    if(S.phase==='course'||S.phase==='decompte'){ if(S.phase==='course')eliminer(S,j,'abandon'); else j.vivant=false; j.connecte=false; j.coupeA=Infinity; }
+    else S.joueurs.delete(j.id);
+    if(j.ws){ j.ws.j=null; j.ws.S=null; j.ws=null; }
+    if(!salles.has(S.code))return;
+    choisirHote(S); maj(S);
+  }
+  function coupe(ws){ /* la prise s'est fermée sans prévenir : le joueur a repriseMs pour revenir */
+    const j=ws.j,S=ws.S; if(!j||!S||j.ws!==ws)return;
+    j.ws=null; j.connecte=false; j.coupeA=Date.now();
+    dire(S.code,'coupure',j.pseudo);
+    choisirHote(S); maj(S);
+  }
+
+  /* ----- la course ----- */
+  function lancer(S){
+    S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte)S.joueurs.delete(id); });
+    if(S.joueurs.size<R.minVoitures)return 'pas_assez';
+    let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
+    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots});
+    S.graine=p.graine; S.carte=p.carte; S.t0=Date.now()+R.decompteMs; S.phase='decompte'; S.nDepart=S.joueurs.size;
+    S.ordre=Array.from(S.joueurs.keys()); let ib=0;
+    S.joueurs.forEach(function(j){
+      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=S.t0;
+      j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,index:ib++}):null;
+    });
+    dire(S.code,'départ dans',R.decompteMs,'ms — graine',S.graine,'—',S.nDepart,'voitures dont',nBots,'bots');
+    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre}); maj(S);
+    clearTimeout(S.minuterie);
+    S.minuterie=setTimeout(function(){ if(S.phase==='decompte'){ S.phase='course'; maj(S); } },R.decompteMs);
+    return null;
+  }
+  function eliminer(S,j,cause){
+    if(S.phase!=='course'||!j.vivant)return;
+    j.vivant=false; j.rang=vivants(S)+1; j.cause=cause;
+    diffuser(S,{t:'elimine',id:j.id,rang:j.rang,cause:cause,vivants:vivants(S)});
+    dire(S.code,'éliminé',j.pseudo,'('+cause+') rang',j.rang);
+    const v=vivants(S);
+    if(v===0||(S.nDepart>=2&&v<=1))finir(S,'survivant');
+  }
+  function finir(S,raison){
+    if(S.phase!=='course')return;
+    Array.from(S.joueurs.values()).filter(function(j){return j.vivant;}).sort(function(a,b){return b.prog-a.prog;}).forEach(function(j,i){ j.rang=i+1; });
+    S.phase='fin';
+    const cl=Array.from(S.joueurs.values()).filter(function(j){return j.rang>0;}).sort(function(a,b){return a.rang-b.rang;})
+      .map(function(j){ return {id:j.id,pseudo:j.pseudo,bot:j.bot,rang:j.rang,dist:Math.max(0,Math.round(j.prog)),cause:j.cause}; });
+    dire(S.code,'fin ('+raison+') :',cl.map(function(c){return c.rang+'.'+c.pseudo;}).join(' '));
+    diffuser(S,{t:'fin',raison:raison,classement:cl}); maj(S);
+  }
+  function retour(S){
+    S.phase='attente'; clearTimeout(S.minuterie);
+    S.joueurs.forEach(function(j,id){
+      if(!j.bot&&!j.connecte){ S.joueurs.delete(id); return; }
+      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.pret=!!j.bot; j.pilote=null;
+    });
+    choisirHote(S); maj(S);
+  }
+
+  /* ----- le battement du serveur : relais groupé, bots, coupures, inactifs, salles vides ----- */
+  function tick(){
+    const t=Date.now();
+    salles.forEach(function(S){
+      if(S.phase==='course'){
+        const tc=t-S.t0;
+        S.joueurs.forEach(function(j){ /* les bots roulent ici */
+          if(!j.bot||!j.vivant||!j.pilote)return;
+          const r=j.pilote.etat(tc);
+          if(r.mort){ eliminer(S,j,r.mort); return; }
+          j.e=r.e; j.ts=t; j.neuf=true; if(r.e[7]>j.prog){ j.prog=r.e[7]; j.progA=t; }
+        });
+        if(S.phase!=='course')return;
+        const l=[];
+        S.joueurs.forEach(function(j){ if(j.neuf&&j.vivant&&j.e){ l.push([j.id,j.ts].concat(j.e)); j.neuf=false; } });
+        if(l.length)diffuser(S,{t:'etats',ts:t,l:l});
+        Array.from(S.joueurs.values()).forEach(function(j){
+          if(!j.vivant||S.phase!=='course')return;
+          if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs)eliminer(S,j,'deconnexion');
+          else if(tc>R.inactifMs&&t-j.progA>R.inactifMs)eliminer(S,j,'inactif');
+        });
+        if(S.phase==='course'&&tc>R.dureeMaxMs)finir(S,'temps');
+      }else{
+        let change=false;
+        S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs&&S.phase!=='decompte'){ S.joueurs.delete(id); change=true; } });
+        if(change){ choisirHote(S); maj(S); }
+      }
+      if(humainsConnectes(S)===0){ if(!S.videA)S.videA=t; else if(t-S.videA>R.salleVideMs)fermerSalle(S,'vide'); }
+      else S.videA=0;
+    });
+  }
+
+  /* ----- un message d'un joueur ----- */
+  function recu(ws,brut){
+    const t=Date.now();
+    if(t-ws.fenetreA>=1000){ ws.fenetreA=t; ws.fenetreN=0; }
+    if(++ws.fenetreN>R.maxMsgParSec){ stats.refuses++; return; }
+    let m; try{ m=JSON.parse(brut); }catch(e){ stats.refuses++; return; }
+    if(!m||typeof m!=='object'||typeof m.t!=='string'){ stats.refuses++; return; }
+    stats.recus++;
+    const j=ws.j,S=ws.S;
+    switch(m.t){
+      case 'ping': return envoyer(ws,{t:'pong',c:m.c,s:t});
+      case 'creer': return creer(ws,m);
+      case 'rejoindre': return rejoindre(ws,m);
+      case 'reprendre': return reprendre(ws,m);
+    }
+    if(!j||!S)return envoyer(ws,{t:'erreur',code:'hors_salle'});
+    switch(m.t){
+      case 'etat': {
+        if(S.phase!=='course'||!j.vivant||!Array.isArray(m.e)||m.e.length!==8)return;
+        for(let i=0;i<8;i++){ if(typeof m.e[i]!=='number'||!isFinite(m.e[i]))return; }
+        j.e=m.e; j.ts=(typeof m.ts==='number'&&isFinite(m.ts))?m.ts:t; j.neuf=true;
+        if(m.e[7]>j.prog){ j.prog=m.e[7]; j.progA=t; }
+        return;
+      }
+      case 'mort': return eliminer(S,j,propre(m.cause||'chute'));
+      case 'pret': if(S.phase==='attente'){ j.pret=!!m.v; maj(S); } return;
+      case 'bot': {
+        if(S.hote!==j.id||S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'refuse'});
+        if(m.n>0){ if(S.joueurs.size>=R.maxVoitures)return envoyer(ws,{t:'erreur',code:'salle_pleine'}); nouveauJoueur(S,null,{},true); }
+        else{ let dernier=null; S.joueurs.forEach(function(x){ if(x.bot)dernier=x; }); if(dernier)S.joueurs.delete(dernier.id); }
+        nommerBots(S); return maj(S);
+      }
+      case 'lancer': {
+        if(S.hote!==j.id||S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'refuse'});
+        const refus=lancer(S); if(refus)envoyer(ws,{t:'erreur',code:refus});
+        return;
+      }
+      case 'retour': if(S.hote===j.id&&S.phase==='fin')retour(S); else envoyer(ws,{t:'erreur',code:'refuse'}); return;
+      case 'quitter': return sortir(S,j);
+    }
+  }
+
+  /* ----- les prises ----- */
+  const serveur=http.createServer(function(req,res){
+    if(req.url==='/sante'){
+      let n=0; salles.forEach(function(S){ n+=S.joueurs.size; });
+      res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
+      return res.end(JSON.stringify({ok:true,salles:salles.size,voitures:n,prises:wss.clients.size,depuisS:Math.round((Date.now()-stats.depuis)/1000),recus:stats.recus,envoyes:stats.envoyes,refuses:stats.refuses}));
+    }
+    res.writeHead(404); res.end();
+  });
+  const wss=new WebSocketServer({server:serveur,maxPayload:R.maxOctets});
+  wss.on('connection',function(ws,req){
+    if(R.origines.length&&R.origines.indexOf(req.headers.origin)<0){ ws.close(1008,'origine'); return; }
+    if(wss.clients.size>R.maxPrises){ ws.close(1013,'plein'); return; }
+    ws.j=null; ws.S=null; ws.coeur=true; ws.fenetreA=Date.now(); ws.fenetreN=0;
+    ws.on('pong',function(){ ws.coeur=true; });
+    ws.on('message',function(d,binaire){ if(!binaire)try{ recu(ws,d.toString()); }catch(e){ dire('ERREUR',e&&e.stack||e); } });
+    ws.on('close',function(){ coupe(ws); });
+    ws.on('error',function(){});
+  });
+  const horlogeTick=setInterval(tick,R.tickMs);
+  const horlogeCoeur=setInterval(function(){
+    wss.clients.forEach(function(ws){ if(!ws.coeur){ ws.terminate(); return; } ws.coeur=false; try{ws.ping();}catch(e){} });
+  },R.coeurMs);
+
+  function fermer(){
+    clearInterval(horlogeTick); clearInterval(horlogeCoeur);
+    salles.forEach(function(S){ clearTimeout(S.minuterie); }); salles.clear();
+    wss.clients.forEach(function(ws){ try{ws.terminate();}catch(e){} });
+    return new Promise(function(ok){ wss.close(function(){ serveur.close(function(){ ok(); }); }); });
+  }
+  return new Promise(function(ok,ko){
+    serveur.once('error',ko);
+    serveur.listen(R.port,function(){ ok({port:serveur.address().port,fermer:fermer,salles:salles,stats:stats,reglages:R}); });
+  });
+}
+
+module.exports={demarrer:demarrer,REGLAGES:REGLAGES};
+if(require.main===module){
+  demarrer().then(function(s){ console.log('CASH CAR multijoueur : à l\'écoute sur le port '+s.port+' (santé : /sante)'); })
+    .catch(function(e){ console.error('CASH CAR multijoueur : démarrage impossible —',e.message); process.exit(1); });
+}
