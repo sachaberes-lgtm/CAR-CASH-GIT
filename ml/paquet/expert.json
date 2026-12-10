@@ -536,6 +536,30 @@
    "graines": 24,
    "source": "ml/ecurie/expert/etat-xeon-mine/validations.jsonl, generation 51",
    "date": "2026-12-09T22:04:38.064Z"
+  },
+  {
+   "quoi": "morts par minute au palier 30, toutes les maps (coffre du paquet)",
+   "valeur": 0.37,
+   "unite": "mort/min",
+   "fourchette95": [
+    0.28,
+    0.48
+   ],
+   "epreuves": 64,
+   "morts": 61,
+   "minutes": 164.16,
+   "vieMoyenne_s": 153.9,
+   "ouIlMeurt": {
+    "grotte": 11,
+    "ville": 27,
+    "jade": 7,
+    "nuages": 3,
+    "canyon": 11,
+    "(avant le portail)": 1,
+    "espace": 1
+   },
+   "source": "banc de l'usine (ml/usine/banc.js, usine mesurer) : epreuve a palier impose 30, toutes les maps, main de robot 3,2, les 64 premieres graines du coffre du paquet",
+   "date": "2026-12-10T21:44:31.846Z"
   }
  ],
  "origine": {

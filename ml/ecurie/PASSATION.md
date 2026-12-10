@@ -1,4 +1,4 @@
-# Passation — l'écurie des bots, le 10/12/2026 à 20 h 30
+# Passation — l'écurie des bots, le 10/12/2026 à 22 h 45
 
 À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (10/12, 17 h 34) est dans l'historique git ; tout ce qui précède
 le 30/11 à 15 h est dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
@@ -22,7 +22,8 @@ d'avoir le meilleur jeu possible ».
   pas une promesse** : le plafond de l'expert vient surtout du cerveau (§ 5), une secousse ne lui donne pas de règle neuve.
 - **Ce qui a été mesuré le 10/12 sur le Xeon** (bacs à part dans `ml/usine/etat-essai/`, la pépinière tournant à côté ; `node ml/usine/essai.js`) :
   - le contrat (`verifier.js --regime allege`, 11 min) : 73 contrôles passés, 1 raté, « trop cher par vue » au canyon (6,9 ms pour 6), un
-    budget de temps qui dépend de la charge du PC. **Choix de la session** : ce seul contrôle ne bloque pas les promotions. Pas rejoué sur un PC au repos ;
+    budget de temps qui dépend de la charge du PC. **Choix de la session** : ce seul contrôle ne bloque pas les promotions. Pas rejoué sur un PC au repos.
+    `node ml/bot/verifier.js` tel quel (régime complet, 15 min, à 21 h 05) : 74 contrôles passés, le même seul raté (6,3 ms pour 6 au canyon) ;
   - essai « chaîne » (petite sélection de zéro) : 19 contrôles sur 19 en 37 min : lancement, doublon refusé, arrêt propre en 55 s, reprise
     sans épreuve rejouée, processus tués puis reprise, secousse (diversité 0,0093 → 0,0221, pas de sacre pendant) ;
   - essai « duel » (vrais pilotes, grotte, palier 30, 6 graines) : `892c70a351e4` 6 morts en 13,32 min (0,45/min), pilote de départ 6 morts en
@@ -34,6 +35,18 @@ d'avoir le meilleur jeu possible ».
     `a87c5c961f95` palier moyen 10,5 contre 6,94 pour le témoin c0025, écart +3,56 palier, p = 0,011 → promu au second regard (p = 0,063 au
     premier, sur 8 graines) ; figures payées 2,94/min contre 2,61, raccourcis 0,45/min contre 0,93 ; sens inverse refusé sans rien rejouer.
     **Le tout public n'a jamais été essayé sur le vrai état du Ryzen** (ce PC ne l'a pas) : c'est la première chose à regarder là-bas.
+- **L'expert du paquet mesuré sur TOUTES les maps** (`ml\usine.cmd mesurer expert`, fini à 22 h 44 ; épreuve générale, palier 30, main de
+  robot, les 64 premières graines du coffre du paquet, 2 h 17 à 2 épreuves à la fois) : **0,37 mort/min** (0,28 à 0,48), 61 morts en
+  164,16 min, vie moyenne 153,9 s, 3 épreuves sans mort. C'est le chiffre que tout prétendant devra battre ; il est dans la fiche
+  (`ml/paquet/expert.json`) et ses 64 épreuves sont gardées (`ml/usine/etat/banc/expert.jsonl`, hors dépôt), le titulaire ne les rejouera pas.
+  - Où il meurt (la map où l'épreuve finit) : ville 28, grotte 11, canyon 11, jade 7, nuages 3, espace 1. Ce qui le tue : les tours de
+    la ville 22 fois sur 61, la paroi du canyon 9, la roche de la grotte 8.
+  - Par map, à lire avec prudence (le temps est compté sur la map d'arrivée, pas partagé entre les maps traversées) : ville 0,60/min
+    (46,5 min), grotte 0,42 (26,2 min), canyon 0,41 (27 min), jade 0,23 (30,4 min), nuages 0,18 (16,4 min).
+  - La grotte donne ici 0,42, la pépinière 0,40 sur 410 épreuves : les deux instruments disent la même chose.
+  - **Lecture de la session, pas une mesure** : la grotte n'est plus sa première cause de mort, la ville l'est (un peu plus d'un tiers des
+    morts sur les seules tours). Continuer la pépinière de la mine travaille 11 morts sur 61 ; une pépinière de la ville, ou la sélection
+    générale (`config.json`), viserait la plus grosse part. À décider par Sacha ; rien n'a été changé.
 - **Relue par un agent adverse payé sur la clé d'API** (6,79 $ ; `ml/usine/relecture/RELECTURE-2026-12-10.md`, suites données à la fin) :
   1 défaut bloquant (une fiche abîmée prise pour « aucun titulaire »), 7 sérieux, 14 mineurs ; tous corrigés sauf deux mineurs (M9, M10).
   Les seuils du duel viennent de sa simulation (64 épreuves par regard, 4 regards, alpha 0,008 : 2,0 % de promotions à tort, 56 % de
