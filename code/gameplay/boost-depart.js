@@ -170,7 +170,8 @@ const slCv=$('slCv'),slCtx=slCv.getContext('2d');
 // ⚠ DÉCLARÉ ICI, avec slCv : le dimensionnement juste en dessous s'en sert, et un `const`
 // déclaré plus bas dans le fichier est en ZONE MORTE TEMPORELLE — on y accède, ça jette.
 const juiceCv=$('juiceCv'),juiceCx=juiceCv?juiceCv.getContext('2d'):null;
-slCv.width=innerWidth;slCv.height=innerHeight;if(juiceCv){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}
+const SL_K=function(){return ALLEGE?1:Math.min(2,window.devicePixelRatio||1);}; /* (2026-12-10, passe debug Vercel) LE VENT NET SUR L'ORDINATEUR : la toile des filés était en points CSS (844 pt de large dans la colonne) puis agrandie ×1,8 à ×4,5 par le navigateur, les comètes de 1 à 3 px devenaient des traînées floues. Hors ALLEGE elle suit la densité (plafond 2) ; ventDessine compte toujours en points (slCv._k, son setTransform). Le téléphone : inchangé. */
+slCv._k=SL_K();slCv.width=Math.round(innerWidth*slCv._k);slCv.height=Math.round(innerHeight*slCv._k);if(juiceCv){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}
 /* FILÉS v2 (2026-09-26, passe graphique) : les traits étaient TIRÉS AU HASARD À CHAQUE IMAGE — 30 bâtons qui changeaient de place 60 fois
    par seconde, un grésillement plus qu'un mouvement. Désormais chaque filé VIT : il naît loin du centre, FILE vers le bord en ~0,3 s,
    s'allume et s'éteint en douceur (enveloppe sinus), puis renaît ailleurs. Plus FINS (0,5-1,3 px), plus longs, en COMÈTE (tête franche
@@ -211,11 +212,11 @@ function ventPose(i,loin){ // (re)nait un trait : un point de l'écran (loin du 
    effacée à chaque image (mesuré : 3,3 % du processeur de la boucle au banc ×4, à grande vitesse nitro tenue). [ANCIEN, MOYEN, RÉCENT] : la moitié, 70 %, tous. */
 PAL.B.ventK=[.5,.7,1];
 function ventDessine(kmh,nitro,dt){
-  const W=slCv.width,H=slCv.height;dt=Math.min(dt||.016,mobhChaud()?MOBH_R.ventCap:.05); /* (2026-10-25, A6) régime chaud : le dt cumulé de deux images ne doit pas être rogné à 50 ms */
+  const K9=slCv._k||1,W=slCv.width/K9,H=slCv.height/K9;dt=Math.min(dt||.016,mobhChaud()?MOBH_R.ventCap:.05); /* (2026-12-10, passe debug Vercel) W, H en points : la toile peut être plus dense (SL_K) */ /* (2026-10-25, A6) régime chaud : le dt cumulé de deux images ne doit pas être rogné à 50 ms */
   const vcL=vCroisiere();
   let k=Math.max(0,(kmh-vcL*.6)/vcL)+(nitro?.6:0);if(mode==='boom'||gameOver)k=0;
   VENT.pic=Math.max(0,VENT.pic-dt*2.6);
-  slCtx.setTransform(1,0,0,1,0,0);
+  slCtx.setTransform(K9,0,0,K9,0,0); /* (2026-12-10, passe debug Vercel) le repère en points sur une toile à K9 pixels par point : clearRect(0,0,W,H) efface toute la toile */
   // la vitesse de la CAMÉRA dans le monde (c'est elle qui traverse l'air), lissée ; une téléportation (portail, replacement) remet l'air à neuf
   camera.updateMatrixWorld();camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
   const P=camera.position,jump=Math.hypot(P.x-VENT.pxP,P.y-VENT.pyP,P.z-VENT.pzP);
@@ -253,7 +254,7 @@ function ventDessine(kmh,nitro,dt){
     let a=.5*fl*eloin*epr*Math.max(0,cen)*Math.min(1,k+.3);if(mk<1.25)a*=(mk-.7)/.55;if(a<.02)continue;
     const w=Math.max(.9,Math.min(3.2,.036*foc*VENT.ep[i]*inv))*2.4;
     slCtx.globalAlpha=Math.min(.95,a);const ang=Math.atan2(dy,dx),co=Math.cos(ang),si=Math.sin(ang);
-    slCtx.setTransform(co,si,-si,co,qx,qy);slCtx.drawImage(spr[VENT.pal[i]],0,-w*.5,L,w);
+    slCtx.setTransform(co*K9,si*K9,-si*K9,co*K9,qx*K9,qy*K9);slCtx.drawImage(spr[VENT.pal[i]],0,-w*.5,L,w); /* (2026-12-10, passe debug Vercel) même trait, en points, sur la toile dense */
   }
   VENT.vivants=viv;slCtx.setTransform(1,0,0,1,0,0);slCtx.globalAlpha=1;slCtx.globalCompositeOperation='source-over';
 }

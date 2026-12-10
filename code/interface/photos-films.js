@@ -440,7 +440,7 @@ function shArcHtml(i,a){return (i===chatPackI()&&!a&&(!COHERENCE||carEnVente(i))
    rangée debout, dans l'ordre du rayon ACHAT (bqAchat : l'offre de lancement, puis de la moins chère à la plus chère). Toucher une boîte ouvre
    la fenêtre d'achat (shopPop), inchangée. Les images arrivent une par une (shopPhotoTour). Le style : achat-boites.css.
    `?vitrine=0` : la photo de catalogue d'avant, dans la même niche. */
-const SHB_GRAND=720; /* la grande boîte de l'offre (314 px de large debout) : rendue en 720, comme l'ancienne photo de l'offre — à 480 (vitLarg d'un téléphone) elle était floue sur un écran ×3 */
+const SHB_GRAND=IMG_TEL?720:1200; /* (2026-12-10, passe debug Vercel) L'OFFRE NETTE SUR L'ORDINATEUR : couchée dans la colonne la grande boîte s'affiche sur ~408 pt, soit 926 px sur un 1080p et 1235 sur un 1440p ; à 720 l'image était étirée ×1,3 à ×1,7. Hors IMG_TEL elle est rendue en 1200 (sa clé de cache porte la largeur, vitrineCle). Le téléphone : 720, inchangé. */ /* la grande boîte de l'offre (314 px de large debout) : rendue en 720, comme l'ancienne photo de l'offre — à 480 (vitLarg d'un téléphone) elle était floue sur un écran ×3 */
 function shBoiteVt(){return typeof VITM!=='undefined'&&VITM.on;}
 function shBoiteCle(i,big){return shBoiteVt()?vitrineCle(i,false,carOwned(i),big?SHB_GRAND:0):i;} /* la clé de l'image de la boîte dans PHOTO.cache (une caisse À TOI : sa vitrine « sortie de sa boîte ») */
 function shBoiteImg(i,big){const u=PHOTO.cache[shBoiteCle(i,big)];return u?'<img class="shBxI" src="'+u+'" alt="" draggable="false">':'';}

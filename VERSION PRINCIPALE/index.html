@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CASH CAR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">
+<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png">
 <!-- ================= L'ÉDITION, ET LA COLONNE DE L'ORDI (2026-09-28) =================
      Sacha : « quand on ouvre cette version, la disposition des affichages de la version PC et de la version mobile verticale doit
@@ -65,7 +65,7 @@ const EDITION='mobile';
   var base=window.devicePixelRatio||1,fe=window.frameElement,pd=window.parent.devicePixelRatio||1;
   if(base>pd*1.05)return; /* Chrome : la densité du jeu contient déjà le zoom du cadre */
   window.CC_DPR_CADRE=true; /* (2026-11-06) drapeau : `?vhd15=0` retire le ×1,5 de la vitrine du garage dans le cadre (voir vhdDpr). (2026-11-06, Léo, après comparaison A/B/C : « le rendu B est largement mieux, pour tout le monde ») la vitrine garde son ×1,5 : 1,4 × 1,5 = 2,1 */
-  Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){try{return pd*Math.max(1,fe.getBoundingClientRect().width/Math.max(1,window.innerWidth));}catch(e){return base;}}});}catch(e){}})();
+  Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){try{return /* (2026-12-10, passe debug Vercel) la densité de la page-cadre relue à chaque lecture : figée au chargement, elle restait celle du 1er écran quand la fenêtre passait sur un écran de densité différente */ (window.parent.devicePixelRatio||pd)*Math.max(1,fe.getBoundingClientRect().width/Math.max(1,window.innerWidth));}catch(e){return base;}}});}catch(e){}})();
 if(/[?&]portes=haut\b/.test(location.search))document.documentElement.classList.add('portesHaut'); /* (2026-10-20, Léo : « le mission, le shop, tu remets ça en dessous ») les portes du garage sous le nom (Sacha, 19/10) : seulement avec ?portes=haut */
 if(/[?&]garage=(leo|avant)\b/.test(location.search))document.documentElement.classList.add('garLeo'); /* (2026-10-19, Sacha) LE GARAGE QUI PREND TOUT L'ÉCRAN (la feuille garageHaut) est le défaut ; ?garage=leo (ou =avant) rend le garage d'avant */
 if(/[?&]garjouer=0\b/.test(location.search))document.documentElement.classList.add('sansGarJouer'); /* (2026-10-18) le JOUER de l'inventaire et de la boutique, coupé : voir <style id="jouerGarage"> */
@@ -133,7 +133,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
        (2026-11-16, Sacha : « certains boutons de l'interface ont été mal redimensionnés, notamment l'écran d'accueil » : à 693 × 390 les boutons de l'accueil s'affichaient 47 % plus gros qu'avant) ;
        une très large s'arrête à 1 000 (bandes noires sur les côtés) ; une fenêtre debout donne au jeu 390 px de large et au moins 844 de haut (sa mise en page debout). Le zoom (ou l'échelle, si le navigateur ne propage pas le zoom) l'agrandit à la fenêtre. */
     var pose=function(){if(pose.fait||!document.body)return;pose.fait=1; /* (2026-12-09, passe debug Vercel) LE CADRE POSÉ DÈS LE DÉBUT DU CORPS : appelé par le 1er script du <body> (debut-corps.html), sans attendre la fin des ~1 Mo de document inerte ; les deux téléchargements du HTML ne se suivent plus. DOMContentLoaded reste en filet */
-      var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=/[?&]cadre=scale\b/.test(q)?'scale':'zoom',lw=844,lh=390;
+      var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=(/[?&]cadre=scale\b/.test(q)||!(window.CSS&&CSS.supports&&CSS.supports('zoom','2')))?'scale':'zoom',lw=844,lh=390; /* (2026-12-10, passe debug Vercel) SANS ZOOM CSS (Firefox < 126, dont l'ESR 115 de Windows 7/8.1 et des vieux macOS) : f.style.zoom n'y fait rien, l'iframe garde 844 px et le contrôle au chargement (innerWidth = lw) la croyait agrandie, si bien que le jeu restait en petit dans le coin haut-gauche. Là, l'échelle (transform) d'emblée */
       f.id='colonne';f.setAttribute('aria-label','CASH CAR');f.setAttribute('allow','autoplay; fullscreen; gamepad');
       f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.appendChild(f);document.body.appendChild(tel);
       var cadre=function(){var W=Math.max(1,innerWidth),Hh=Math.max(1,innerHeight),a=W/Hh;
@@ -143,7 +143,8 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
         f.style.width=lw+'px';f.style.height=lh+'px';
         if(MODE==='zoom'){f.style.transform='';f.style.zoom=z.toFixed(4);}else{f.style.zoom='';f.style.transformOrigin='0 0';f.style.transform='scale('+z.toFixed(4)+')';}
         ts.width=(lw*z)+'px';ts.height=(lh*z)+'px';ts.padding='0';ts.borderRadius='0';ts.left=((W-lw*z)/2)+'px';ts.top=((Hh-lh*z)/2)+'px';};
-      cadre();addEventListener('resize',function(){cadre();try{f.contentWindow.dispatchEvent(new Event('resize'));}catch(_){}});
+      var rz=function(){cadre();try{f.contentWindow.dispatchEvent(new Event('resize'));}catch(_){}};cadre();addEventListener('resize',rz);
+      (function suitDpr(){try{var m=matchMedia('(resolution: '+devicePixelRatio+'dppx)'),h=function(){m.removeEventListener('change',h);rz();suitDpr();};m.addEventListener('change',h);}catch(_){}})(); /* (2026-12-10, passe debug Vercel) L'AUTRE ÉCRAN : glisser la fenêtre vers un écran de densité différente ne change pas sa taille CSS, donc aucun resize. La densité est écoutée ici et le jeu reçoit le même resize qu'au redimensionnement (il relit alors devicePixelRatio, palier-appareil.js) */
       f.addEventListener('load',function(){try{var iw=f.contentWindow.innerWidth,ih=f.contentWindow.innerHeight;if(MODE==='zoom'&&(Math.abs(iw-lw)>3||Math.abs(ih-lh)>3)){MODE='scale';cadre();}}catch(_){}});
       window.__tourneLbl=function(){}; /* applyLangDOM le rappelle : plus de boutons ici */
       var donne=function(){try{f.contentWindow.focus();}catch(_){}};
@@ -173,7 +174,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
        cadre dessine l'écran arrondi + l'encoche, par-dessus l'image comme sur le vrai. `?encoche=0` = sans. */
     var en=null;if(ENC){en=document.createElement('div');en.id='encoche';tel.appendChild(en);
       document.documentElement.classList.add('encoche');}
-    var MODE=/[?&]cadre=scale\b/.test(q)?'scale':'zoom'; // voir « LE ZOOM NE PASSE PAS PARTOUT » plus bas
+    var MODE=(/[?&]cadre=scale\b/.test(q)||!(window.CSS&&CSS.supports&&CSS.supports('zoom','2')))?'scale':'zoom'; /* (2026-12-10, passe debug Vercel) sans zoom CSS (Firefox < 126) : l'échelle d'emblée, comme la page-cadre PC */ // voir « LE ZOOM NE PASSE PAS PARTOUT » plus bas
     var TEL_B=en?11:0; // la lunette du 13 Pro ≈ 11 pt de chaque côté de l'écran (sans encoche : l'écran nu, comme avant)
     var cadre=function(){
       // de l'air autour du boîtier ; en bas la place du bouton TOURNER et du numéro de version
@@ -234,7 +235,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
       if(/^(Space|Arrow|Shift|Escape|Enter)/.test(e.code))e.preventDefault();donne();});});
   });
 })();
-</script>
+</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
 <script>
 /* LA RÉGIE ADSENSE (2026-10-15 soir, Sacha : « branche les vraies pubs sur le site web avec Google AdSense (jeux H5) ») — le chargeur de
    l'Ad Placement API de Google (« H5 Games Ads »), côté page ; le côté jeu (adBreak de type reward → la SECONDE CHANCE) est le bloc
@@ -354,7 +355,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px} /* (2026
      poursuite en trois frames. On ne les voyait pas. Ici le jus est peint EN 2D, PAR-DESSUS TOUT :
      c'est la lentille qui est repeinte, comme dans une GoPro qu'on éclabousse. Impossible à rater,
      et ça ne coûte rien au moteur 3D. */
-  #juiceCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:1;visibility:hidden} /* idem (juiceScreenTick) — opacité 1 (c'était .92) : c'est la goutte qui dose (v3) */
+  #juiceCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:1;visibility:hidden;image-rendering:pixelated} /* (2026-12-10, passe debug Vercel) la toile du jus est en points CSS : dans la colonne de l'ordi le navigateur l'agrandit ×2 à ×4,5 ; sans `pixelated` cet agrandissement lissait le pixel art (comme #airPie) */ /* idem (juiceScreenTick) — opacité 1 (c'était .92) : c'est la goutte qui dose (v3) */
   /* `#gPlayMain` — SANS BULLE, PLUS GROS, FAIT DE CUBES (2026-09-05 quater, retour du user : « je
      veux pas entouré d'une bulle », puis « plus gros le bouton play et plus de cube qui le
      constitue »). Pas de fond, pas de padding-boîte, pas de `.saveBtn` : juste des lettres
@@ -2038,12 +2039,12 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
     b.setAttribute('style','position:fixed;inset:0;z-index:99999;background:#07050f;color:#ffd75e;box-sizing:border-box;'+
       'font:8px/1.8 var(--pix);padding:calc(var(--ccT,env(safe-area-inset-top,0px)) + 28px) 24px calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 24px);overflow:auto;-webkit-user-select:text;user-select:text');
     b.innerHTML='<div style="font:14px/1.5 var(--pix);color:#fff;margin-bottom:10px">'+(en?'CASH CAR hit a snag.':'CASH CAR a calé.')+'</div>'+
-      '<div style="font:10px/1.7 var(--pix);color:#c9bdf0;margin-bottom:22px">'+(en?'Tap RESTART: your progress is saved.':'Touche RELANCER : ta progression est sauvegardée.')+'</div>'+
+      '<div style="font:10px/1.7 var(--pix);color:#c9bdf0;margin-bottom:22px">'+(document.documentElement.classList.contains('pcClavier')?(en?'Click RESTART: your progress is saved.':'Clique sur RELANCER : ta progression est sauvegardée.'):(en?'Tap RESTART: your progress is saved.':'Touche RELANCER : ta progression est sauvegardée.')) /* (2026-12-10, passe debug Vercel) l'ORDINATEUR (html.pcClavier) clique */+'</div>'+
       '<button id="ccRelance" style="display:block;width:100%;max-width:360px;min-height:56px;margin:0 0 28px;border:0;font:12px var(--pix);letter-spacing:1px;color:#3a1800;background:linear-gradient(180deg,#ffe78e,#f7ae16);box-shadow:0 5px 0 #9c5200;cursor:pointer">'+(en?'RESTART':'RELANCER')+'</button>'+
       '<div style="color:#ff5e7a;margin-bottom:6px">'+esc(titre)+(detail?'\n'+esc(detail):'')+'</div>'+
       '<div style="color:#6b6290;white-space:pre-wrap">'+esc(diag())+'</div>';
     (document.body||document.documentElement).appendChild(b);
-    try{document.getElementById('ccRelance').addEventListener('click',function(){location.reload();});}catch(_){}
+    try{document.getElementById('ccRelance').addEventListener('click',function(){var R9=window.__ccRates||[],p9=0,fin9=function(){if(p9)return;p9=1;location.reload();};if(!R9.length||typeof fetch!=='function'){fin9();return;}setTimeout(fin9,8000);Promise.all(R9.map(function(u){return fetch(u,{cache:'reload'}).then(function(r){return r.arrayBuffer();}).catch(function(){});})).then(fin9,fin9);});}catch(_){} /* (2026-12-10, passe debug Vercel) RELANCER re-télécharge d'abord en entier (cache:'reload', corps lu) les scripts du site qui n'ont pas été reçus : une 404 gardée « immutable » un an dans le cache HTTP est écrasée au lieu d'être relue ; sans fichier raté, rechargement simple comme avant */
   };
   /* (2026-09-26, passe débogage) CES ÉCOUTEURS GARDENT LE DÉMARRAGE, PAS LA PARTIE. Ils restaient armés toute la session : la moindre
      erreur tardive (hors du try/catch de la boucle) ou une promesse rejetée — `AC.resume()` au retour d'arrière-plan sur iPhone, un
@@ -2159,7 +2160,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
       return F.apply(this,a);};};
     var oST=ST,oRAF=RAF;
     window.setTimeout=enrobe(oST,'minuteur');window.requestAnimationFrame=enrobe(oRAF,'image');
-    try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){tache('tâche longue',e.startTime,e.duration);});}).observe({entryTypes:['longtask']});}catch(_){}
+    try{if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0)new PerformanceObserver(function(l){l.getEntries().forEach(function(e){tache('tâche longue',e.startTime,e.duration);});}).observe({entryTypes:['longtask']});}catch(_){} /* (2026-12-10, passe debug Vercel) seulement là où « longtask » existe (Chrome, Edge) : Firefox écrivait deux avertissements à chaque lancement (« Ignoring unsupported entryTypes: longtask. », « No valid entryTypes; aborting registration. ») ; Safari ne l'a pas non plus */
     document.addEventListener('visibilitychange',function(){vc=now();});
     /* le pouls du fil principal : un minuteur de 30 ms ; un retard > 100 ms = le fil était pris */
     var pouls=function(){if(fini)return;var n=now();if(n-hbT>100)garde(TIM,{t0:hbT,t1:n});hbT=n;ST(pouls,30);};ST(pouls,30);
@@ -2212,7 +2213,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
      jusqu'à l'écouteur ci-dessus (et n'a pas de message) ; prise en capture, elle laisse une ligne « chargement » dans la boîte noire. Adresses relatives
      seulement : un script tiers bloqué (la pub) ne note rien. */
   addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT')return;var u=t.getAttribute('src')||'';if(!u||/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u))return;
-    try{window.__ccNote('chargement','fichier non reçu : '+u.split('?')[0]);}catch(_){}},true);
+    try{window.__ccNote('chargement','fichier non reçu : '+u.split('?')[0]);}catch(_){}try{(window.__ccRates=window.__ccRates||[]).push(t.src);}catch(_){}},true); /* (2026-12-10, passe debug Vercel) l'adresse du script raté est gardée pour RELANCER : vercel.json sert aussi les 404 de jeu.*.js, vendor/ et assets/ en « immutable » un an, et un simple rechargement relisait la 404 du cache */
   // LE CHIEN DE GARDE : 8 s sans que la boucle ait tourné une seule fois = ce n'est plus un chargement long.
   // (2026-09-29, audit de sortie) une erreur ISOLÉE dans la boucle (rattrapée, la partie continue) posait l'écran plein — on vérifie qu'elle
   // REVIENT : la boucle la réécrit à chaque image quand elle plante vraiment ; une exception d'une seule image ne revient pas.
@@ -15268,7 +15269,7 @@ const POSTE=(function(){
   /* la carte graphique : retenue d'une visite à l'autre (palPuce la relit sur le vrai contexte et corrige) ; à la 1re visite, un contexte d'une ligne, rendu aussitôt */
   let puce=(a&&a.puce)||'';
   if(!puce){try{const c=document.createElement('canvas');c.width=c.height=1;const o={powerPreference:'high-performance'},g=c.getContext('webgl2',o)||c.getContext('webgl',o);
-    if(g){const x=g.getExtension('WEBGL_debug_renderer_info');puce=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):'';const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}}catch(e){}}
+    if(g){const ff9=/Firefox\//.test(navigator.userAgent),x=ff9?null:g.getExtension('WEBGL_debug_renderer_info');puce=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):ff9?String(g.getParameter(g.RENDERER)||''):''; /* (2026-12-10, passe debug Vercel) Firefox : RENDERER rend la même puce, sans l'avertissement « WEBGL_debug_renderer_info is deprecated in Firefox » */const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}}catch(e){}}
   P.puce=puce;
   P.logiciel=/SwiftShader|llvmpipe|softpipe|Software|Basic Render|WARP/i.test(puce);
   P.faible=/Intel[^,]*\b(HD|UHD) Graphics|\bGMA \d|Mali-|Adreno|PowerVR|VideoCore|Radeon\(?T?M?\)? (HD|R[2-5]) |GeForce (GT|GTS)? ?[2-7]\d\d\b/i.test(puce);
@@ -15489,7 +15490,7 @@ function texLibere(tex){if(!tex||tex._lib)return tex;tex._lib=1;const av=tex.onU
   tex.onUpdate=function(t){if(av)av(t);t.onUpdate=av||null;if(PAL.b('memToiles',0)||ALLEGE){toileRend(t.image);MEM_TOILES.n++;} /* (2026-11-05, jury RND-03) tout téléphone (ALLEGE), pas seulement les paliers ancien/moyen : un iPhone récent est au palier 0 */};return tex;}
 const MEM_TOILES={n:0};window.dbgToiles=function(){return {palier:PAL.n,actif:PAL.b('memToiles',0)||ALLEGE,rendues:MEM_TOILES.n};}; // (dev) combien de toiles ont été rendues
 function palPuce(gl9){ // (après la création du contexte) la puce graphique, là où le navigateur la dit (Android) : une puce d'entrée de gamme rabat le palier
-  try{const x=gl9.getExtension('WEBGL_debug_renderer_info'),r=x?String(gl9.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):'';PAL.puce=r;posteVu(r);
+  try{const ff9=/Firefox\//.test(navigator.userAgent),x=ff9?null:gl9.getExtension('WEBGL_debug_renderer_info'),r=x?String(gl9.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):ff9?String(gl9.getParameter(gl9.RENDERER)||''):''; /* (2026-12-10, passe debug Vercel) Firefox : RENDERER rend la même puce (assainie), sans l'avertissement de dépréciation à chaque lancement */PAL.puce=r;posteVu(r);
     if(PAL.src==='?palier'||PAL.src==='appris en course'||!IS_MOBILE||FORCE_TEL)return;
     const vieux=/Adreno \(TM\) [1-5]\d\d|Mali-(4|T\d|G5[127]|G3\d|G71|G72)|PowerVR (SGX|Rogue G[6E])|Apple A(7|8|9|10)\b/i.test(r),moyenne=/Adreno \(TM\) 6[0-4]\d|Mali-G(7[6-8]|6[18])/i.test(r);
     const n=vieux?0:moyenne?Math.min(PAL.n,1):PAL.n;if(n<PAL.n){PAL.n=n;PAL.bas=n===0;PAL.moyen=n<=1;PAL.src+=' · '+r.slice(0,40);try{document.documentElement.dataset.palier=String(n);}catch(e){}}}catch(e){}}
@@ -15595,17 +15596,18 @@ let DPR_CAP=Math.min(devicePixelRatio,ALLEGE?1:1.5),curDPR=Math.min(DPR_CAP,devi
    MESURÉ (Chrome headless, page-cadre de l'ordi, dbgVhdEcran / dbgNette, course sur les nuages) : fenêtre 1920×1080 ×1 → ECRAN 1898×982 pts, 1,9 Mpx : pas 4K, pas Retina, course aux pixels réels (1757×812, 1,43 Mpx) ;
    2560×1440 ×1,5 (le 4K à 150 %, l'ordi de Sacha) → 2538×1342 pts, 7,7 Mpx physiques : 4K, course 2080×961 = 2,0 Mpx et vitrine 2,6 (avec `?ecran4k=0`, l'ancienne mesure : 2631×1216 = 3,2 Mpx, vitrine 4,2) ;
    3840×2160 ×2 → 31,5 Mpx : 4K, 2,0 / 2,6 ; 1920×1080 ×2 et 1920×1350 ×2 (iMac Retina) → RETINA_OK, 3,2 / 4,2 et plancher 1,5 : inchangés. `?ecran4k=0` = l'ancienne mesure, sur la colonne. */
-const ECRAN=(function(){let w=innerWidth,h=innerHeight,d=devicePixelRatio||1,src='fenetre';
+function ecranMesure(){let w=innerWidth,h=innerHeight,d=devicePixelRatio||1,src='fenetre';
   if(window.parent!==window&&!/[?&]ecran4k=0\b/.test(location.search)){try{const p=window.parent;w=p.innerWidth;h=p.innerHeight;d=p.devicePixelRatio||d;src='parent';}catch(e){w=screen.width;h=screen.height;src='screen';}}
-  return {w:w,h:h,d:+d.toFixed(3),src:src,pts:w*h,px:Math.round(w*h*d*d)};})();
-const RETINA_OK=!/[?&]retina=0\b/.test(location.search)&&ECRAN.d>=2&&ECRAN.pts<=2.6e6;
-const PC_4K=!/[?&]4k=0\b/.test(location.search)&&!RETINA_OK&&ECRAN.px>=4.5e6;
-const PC_PX=(function(){const m=/[?&]pcpx=([\d.]+)/.exec(location.search);return m?+m[1]*1e6:PC_4K?2.0e6:3.2e6;})(); /* (2026-10-25, Sacha : « Chrome prend 1 700 Mo de GPU ») budget 4,5 M → 3,2 M : toujours les pixels réels d'un écran 1080p, mais plus la 4K/2 ; `?pcpx=4.5` = avant */
-const VHD_PX_PC=(function(){const m=/[?&]vhdpc=([\d.]+)/.exec(location.search);return m?+m[1]*1e6:PC_4K?2.6e6:4.2e6;})(); /* budget de pixels de la vitrine du menu sur ordinateur (8,3 M avant) ; `?vhdpc=8.3` = avant */
+  return {w:w,h:h,d:+d.toFixed(3),src:src,pts:w*h,px:Math.round(w*h*d*d)};}
+const ECRAN=ecranMesure();
+let RETINA_OK=!/[?&]retina=0\b/.test(location.search)&&ECRAN.d>=2&&ECRAN.pts<=2.6e6;
+let PC_4K=!/[?&]4k=0\b/.test(location.search)&&!RETINA_OK&&ECRAN.px>=4.5e6;
+let PC_PX=(function(){const m=/[?&]pcpx=([\d.]+)/.exec(location.search);return m?+m[1]*1e6:PC_4K?2.0e6:3.2e6;})(); /* (2026-10-25, Sacha : « Chrome prend 1 700 Mo de GPU ») budget 4,5 M → 3,2 M : toujours les pixels réels d'un écran 1080p, mais plus la 4K/2 ; `?pcpx=4.5` = avant */
+let VHD_PX_PC=(function(){const m=/[?&]vhdpc=([\d.]+)/.exec(location.search);return m?+m[1]*1e6:PC_4K?2.6e6:4.2e6;})(); /* budget de pixels de la vitrine du menu sur ordinateur (8,3 M avant) ; `?vhdpc=8.3` = avant */
 /* (2026-11-06, Léo : « le jeu est de mauvaise qualité sur iMac Safari ») LE PLANCHER D'UN ÉCRAN RETINA : sur un iMac (densité 2), le budget de pixels (PC_PX) tombe sous 1,25 dès que la fenêtre dépasse ~1,3 Mpx de points CSS,
    et le plancher le retenait à 1,25 : la 3D était dessinée à 62 % des pixels de l'écran, puis agrandie ×1,6 (floue) pendant que l'interface DOM restait nette. Sur un écran de densité ≥ 2, le plancher monte à 1,5 (le plafond « NETTE »
    des téléphones) ; la résolution adaptative (QL) sait toujours baisser si la machine tire. `?pcmin=1.25` = avant. */
-const PC_MIN=(function(){const m=/[?&]pcmin=([\d.]+)/.exec(location.search);return m?+m[1]:(RETINA_OK?1.5:1.25);})();
+let PC_MIN=(function(){const m=/[?&]pcmin=([\d.]+)/.exec(location.search);return m?+m[1]:(RETINA_OK?1.5:1.25);})();
 PAL.B.imgDprCap=[1.25,1.35,1.25];PAL.B.imgQlDepart=[5,2,1];/* (2026-11-07, passe perf 3, P2 · levier c) téléphone récent : plafond NETTE 1,25 au lieu de 1,5 (−31 % de pixels : 513 000 au lieu de 740 000 sur un 390×844) et la course part au cran 1 de l'échelle QL ; `?img=max` / `?imgsans=c` = comme avant */
 /* (2026-11-14, LE PROFIL) sur un téléphone profilé le plafond est celui du NIVEAU (PRF.n), quel que soit `fast` : BASSE n'est plus « DPR 1 », c'est le niveau BASSE de la classe.
    N1 = le plafond de la NETTE d'aujourd'hui (levier c : 1,25) ; N2 1,5 ; N3 2 ; N4 les pixels réels dans 3,2 Mpx (2 à 3). `prfSuit` rattrape d'abord un réglage changé dans SAVE (les boutons appellent applyQ). */
@@ -15695,9 +15697,13 @@ window.dbgVp=function(w,h){if(w)VP.w=w;if(h)VP.h=h;return {vp:[VP.w,VP.h],vue:[i
 /* (2026-11-07, chasse PC-N02) LA DENSITÉ QUI CHANGE APRÈS LE CHARGEMENT (ordi) : la page-cadre dispatche un resize dans l'iframe quand son zoom change
    (tete.html, 2026-11-06), mais DPR_CAP n'était lu qu'une fois : fenêtre agrandie, F11 ou autre écran = 3D étirée et floue jusqu'au rechargement. Le téléphone
    garde son plafond (ALLEGE / TEL_NATIF). Anti-rebond de 150 ms : qlReprise réalloue la toile et les cibles. */
+/* (2026-12-10, passe debug Vercel) L'ÉCRAN RELU QUAND LA DENSITÉ CHANGE : ECRAN, RETINA_OK, PC_4K et les budgets étaient figés sur la fenêtre du chargement (fenêtre ouverte petite puis agrandie sur un 4K : budgets 3,2 / 4,2 Mpx au lieu de 2,0 / 2,6). Mêmes règles qu'au chargement ; `?pcpx=`, `?vhdpc=` et `?pcmin=` priment toujours */
+function ecranRelit(){const q=location.search;Object.assign(ECRAN,ecranMesure());
+  RETINA_OK=!/[?&]retina=0\b/.test(q)&&ECRAN.d>=2&&ECRAN.pts<=2.6e6;PC_4K=!/[?&]4k=0\b/.test(q)&&!RETINA_OK&&ECRAN.px>=4.5e6;
+  if(!/[?&]pcpx=[\d.]+/.test(q))PC_PX=PC_4K?2.0e6:3.2e6;if(!/[?&]vhdpc=[\d.]+/.test(q))VHD_PX_PC=PC_4K?2.6e6:4.2e6;if(!/[?&]pcmin=[\d.]+/.test(q))PC_MIN=RETINA_OK?1.5:1.25;}
 let DPR_VU=devicePixelRatio,DPR_VU_T=0;
 addEventListener('resize',function(){if(TEL_NATIF||(ALLEGE&&!POSTE.auto)||Math.abs(devicePixelRatio-DPR_VU)<.01)return;clearTimeout(DPR_VU_T); /* (2026-12-09, passe debug Vercel) l'ordinateur en régime ALLÉGÉ / LÉGER / MINIMUM (POSTE.auto) relit lui aussi sa densité au changement de zoom ; le vrai téléphone et ?tel=1 gardent leur plafond */
-  DPR_VU_T=setTimeout(function(){DPR_VU=devicePixelRatio;try{DPR_CAP=dprPlafond(!!(typeof SAVE!=='undefined'&&SAVE.d&&SAVE.d.q==='fast'));if(typeof VHD!=='undefined'&&VHD.on){VHD.dpr=VHD.max=vhdDpr();VHD.murT=0;}qlReprise();}catch(e){}},150);});
+  DPR_VU_T=setTimeout(function(){DPR_VU=devicePixelRatio;try{ecranRelit();DPR_CAP=dprPlafond(!!(typeof SAVE!=='undefined'&&SAVE.d&&SAVE.d.q==='fast'));if(typeof VHD!=='undefined'&&VHD.on){VHD.dpr=VHD.max=vhdDpr();VHD.murT=0;}qlReprise();}catch(e){}},150);});
 /* ===== LE RESIZE REGROUPÉ (2026-11-07, finition : « des détails plus pro sans vraie différence ») ===== sur l'ordi, tirer le bord de la fenêtre
    lance des dizaines de `resize` par seconde : chacun réallouait les cibles du bloom (composer.setSize) et EFFAÇAIT les toiles 2D en réécrivant leur
    largeur. Désormais UNE retaille par image (rAF), et une toile n'est retaillée que si sa taille change. */
@@ -15723,7 +15729,7 @@ window.dbgRetaille=function(espion){if(espion&&!RTL.espion){RTL.espion=true; /* 
   if(espion===2){RTL.faites=RTL.sautees=RTL.demandes=RTL.images=RTL.rs=RTL.rp=RTL.cs=RTL.cp=0;}
   return {on:RETAILLE1,faites:RTL.faites,sautees:RTL.sautees,demandes:RTL.demandes,images:RTL.images,rendererSetSize:RTL.rs,rendererSetPixelRatio:RTL.rp,composerSetSize:RTL.cs,composerSetPixelRatio:RTL.cp,taille:[RTL.w,RTL.h]};};
 if(RETAILLE1)addEventListener('resize',retailleDemande);
-else addEventListener('resize',()=>{cancelAnimationFrame(retailleRaf);retailleRaf=requestAnimationFrame(()=>{retailleRaf=0;if(innerWidth<1||innerHeight<1)return;RTL.faites++;RTL.images++; /* (2026-11-05, DEBUG-TOTAL) une fenêtre à 0 px (iframe du cadre cachée, rotation de WebView) : aspect infini, matrice NaN et toiles à 0 jusqu'au resize suivant — on attend une vraie taille */camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();fovFit();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);if(slCv.width!==innerWidth||slCv.height!==innerHeight){slCv.width=innerWidth;slCv.height=innerHeight;}if(juiceCv&&(juiceCv.width!==innerWidth||juiceCv.height!==innerHeight)){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}try{retailleImage();}catch(e){} /* (2026-11-13, LA ROTATION SANS ÉCRAN NOIR) la toile vient d'être effacée par la retaille : une image tout de suite (vrai téléphone seulement) */});});
+else addEventListener('resize',()=>{cancelAnimationFrame(retailleRaf);retailleRaf=requestAnimationFrame(()=>{retailleRaf=0;if(innerWidth<1||innerHeight<1)return;RTL.faites++;RTL.images++; /* (2026-11-05, DEBUG-TOTAL) une fenêtre à 0 px (iframe du cadre cachée, rotation de WebView) : aspect infini, matrice NaN et toiles à 0 jusqu'au resize suivant — on attend une vraie taille */camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();fovFit();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);{const k9=SL_K(),w9=Math.round(innerWidth*k9),h9=Math.round(innerHeight*k9);if(slCv.width!==w9||slCv.height!==h9||slCv._k!==k9){slCv._k=k9;slCv.width=w9;slCv.height=h9;}} /* (2026-12-10, passe debug Vercel) le resize de l'ordinateur (RETAILLE1 faux) remettait la toile du vent en points sans toucher slCv._k : même densité qu'applyDPR (SL_K, boost-depart.js) */if(juiceCv&&(juiceCv.width!==innerWidth||juiceCv.height!==innerHeight)){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}try{retailleImage();}catch(e){} /* (2026-11-13, LA ROTATION SANS ÉCRAN NOIR) la toile vient d'être effacée par la retaille : une image tout de suite (vrai téléphone seulement) */});});
 const hemi=new THREE.HemisphereLight(0xba86b6,0x18162e,0.40);scene.add(hemi); // ambiance VICE CITY NUIT (assombrie) : ciel rose-mauve baissé, sol indigo — la pénombre gagne, les lumières de la caisse vivent (nommée : les BIOMES la pilotent)
 const sun=new THREE.DirectionalLight(0xff6a3c,1.45);sun.position.copy(SUN_DIR).multiplyScalar(3800);scene.add(sun); // BRAISE ROUGE-CORAIL : la lumière rasante peint le bitume en rouge sombre — golden hour devenue red hour
 const fill=new THREE.DirectionalLight(0x4f74e8,.24);fill.position.set(-200,-400,-100);scene.add(fill); // fill BLEU NÉON par en dessous : les ventres de caisse prennent la ville
@@ -17399,7 +17405,7 @@ function vhdMonte(now,vrai){ // (2026-10-13, LE FILET v2) un cran de netteté qu
   const d9=Math.min(VHD.max,VHD.dpr*1.25);if(VHD.murT&&now-VHD.murT<45000&&d9>VHD.mur-.02)return false;
   if(d9<VHD.dpr+.02||(vrai&&vrai*(d9/VHD.dpr)*(d9/VHD.dpr)>14))return false;VHD.dpr=d9;VHD.haut++;VHD.monteT=now;vhdNote(now,'monte');curDPR=-1;qlPose(0);return true;}
 function vhdNote(now,quoi){VHD.log.push([Math.round(now/100)/10,quoi,+VHD.dpr.toFixed(2),+QLR.vrai.toFixed(1),+QLR.p75.toFixed(1),+QLR.p90.toFixed(1)]);if(VHD.log.length>12)VHD.log.shift();} // (banc) dbgVHD().journal
-addEventListener('resize',function(){if(VHD.on){VHD.dpr=VHD.max=vhdDpr();VHD.murT=0;curDPR=-1;qlPose(0);}}); // téléphone tourné, fenêtre retaillée : le budget de pixels se recalcule
+let VHD_RZ=0;addEventListener('resize',function(){if(!VHD.on)return;const f9=function(){if(!VHD.on)return;const d9=vhdDpr();VHD.dpr=VHD.max=d9;VHD.murT=0;if(TEL_NATIF||Math.abs(d9-curDPR)>.001){curDPR=-1;qlPose(0);}};if(TEL_NATIF){f9();return;}clearTimeout(VHD_RZ);VHD_RZ=setTimeout(f9,150);}); /* (2026-12-10, passe debug Vercel) L'ORDI QUI RETAILLE SA FENÊTRE AU MENU : chaque resize (et la page-cadre en renvoie un de plus à chacun des siens) réallouait d'un coup la toile 3D et toutes les cibles du halo (curDPR=-1 → setPixelRatio), en plus de la retaille regroupée de la même image. Sur l'ordi : une seule relecture 150 ms après le dernier resize, et rien n'est réalloué si la densité de la vitrine n'a pas bougé (la taille suit déjà par la retaille regroupée de palier-appareil.js). Le vrai téléphone : inchangé. */ // téléphone tourné, fenêtre retaillée : le budget de pixels se recalcule
 /* LE DÉPART AU BON CRAN, PAR PALIER (2026-10-14, passe perf mobile — voir PAL). MESURÉ (iPhone 7 émulé 667×375, avant) : l'accueil était
    calculé en 1067×600 avec une carte d'ombre 2048 (le budget VHD « téléphone » = 3,2 M de pixels, celui d'un iPhone 15 Pro), l'écran de fin
    de partie pareil — avec le niveau entier derrière (~1 M de triangles) —, puis chaque course repartait du cran 0 (ombre 1024, halo plein,
@@ -34153,7 +34159,7 @@ function villePubAtlas(){
     x.font='8px "Press Start 2P",monospace';x.fillStyle='#ffffff';x.fillText(p[3],ox+C/2,oy+C*.74);
     for(let i=0;i<5;i++){x.fillStyle=p[1];x.globalAlpha=.55;x.fillRect(ox+14+i*20,oy+C-22,12,4);}x.globalAlpha=1;});
   CITY.pubT=te9;if(CITY.pub){CITY.pub.image=cv;CITY.pub.needsUpdate=true;return CITY.pub;} // (teintes) la même texture, sa toile remplacée : la matière des panneaux ne bouge pas
-  const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;texLibere(t); // (2026-10-14, passe perf mobile) 512² : 1 Mo
+  const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=Math.min(ALLEGE?4:8,renderer.capabilities.getMaxAnisotropy()); /* (2026-12-10, passe debug Vercel) les réclames se lisent DE BIAIS en passant : sans anisotropie leur texte fondait dès quelques mètres (Cryptocity en a 4, la route 8) */texLibere(t); // (2026-10-14, passe perf mobile) 512² : 1 Mo
   CITY.pub=t;return t;
 }
 function villeMatPub(){
@@ -60370,12 +60376,18 @@ function engViveChauffe(){ /* au menu (et à l'écran de mort), une fois la chau
   if(!engViveCree())return;
   const i=ENG_VIVE.ch,N=ENGINE_TIERS.length;
   try{
-    if(i>=N){const f=new THREE.Mesh(engVigFeuGeo,engVigFeuMat);engVigScene.add(f);ENG_VIVE.r.compile(engVigScene,engVigCam);engVigScene.remove(f);ENG_VIVE.ch=-1;return;} /* dernier tour : la flamme */
+    if(i>=N){const f=new THREE.Mesh(engVigFeuGeo,engVigFeuMat);engVigScene.add(f);engViveCompile();engVigScene.remove(f);ENG_VIVE.ch=-1;return;} /* dernier tour : la flamme */
     const g=ENG_PRET[i];ENG_VIVE.ch=i+1;
     if(!g)return;
-    if(g.parent){ENG_VIVE.r.compile(engVigScene,engVigCam);return;} /* il est déjà dans la scène (le moteur de la vignette) : la scène entière */
-    engVigScene.add(g);ENG_VIVE.r.compile(engVigScene,engVigCam);engVigScene.remove(g);
+    if(g.parent){engViveCompile();return;} /* il est déjà dans la scène (le moteur de la vignette) : la scène entière */
+    engVigScene.add(g);engViveCompile();engVigScene.remove(g);
   }catch(e){ENG_VIVE.up=false;ENG_VIVE.ch=-1;}
+}
+function engViveCompile(){ /* (2026-12-10, LE FILM LIE LE RESTE) à froid, sous le serpent : les programmes du second contexte sont LANCÉS sans être lus (le même crochet de three que la liaison douce), la puce les lie pendant le film ; sinon comme avant */
+  const r=ENG_VIVE.r;
+  if(!(FROID.lance&&!FROID.fini)){r.compile(engVigScene,engVigCam);return;}
+  const d=r.debug,v=d.checkShaderErrors;d.checkShaderErrors=false;r.__ccLier=true;
+  try{r.compile(engVigScene,engVigCam);}finally{r.__ccLier=false;d.checkShaderErrors=v;}
 }
 function engHorsChamp(g,f){ /* `f` avec la pièce dans la scène du moteur, sans élagage (hors du champ, three n'enverrait rien), puis tout remis */
   const dedans=!!g.parent,fc=[];g.traverse(function(o){if(o.isMesh){fc.push(o,o.frustumCulled);o.frustumCulled=false;}});
@@ -60577,7 +60589,7 @@ function atelierChauffe(){ // vrai si elle a travaillé à cette image (la chauf
     try{buildGarageRoom();}catch(e){console.warn('atelier',e);GAR.chaud=true;}
     return true;}
   let q9=[GAR.root];try{q9=q9.concat(burnPools());}catch(e){} // (2026-10-08) les réservoirs du burn-out (la fumée en pixels…) compilés avec l'atelier : rien au 1er burn-out
-  CHAUFFE_R.saute=0;chauffeRendu(q9);if(!CHAUFFE_R.saute||atelierChauffe.rejoue)GAR.chaud=true;else atelierChauffe.rejoue=1;return true; /* (LA LIAISON EN ARRIÈRE-PLAN) pas tout lié : redessiné une fois, lié */
+  CHAUFFE_R.saute=0;chauffeRendu(q9);if(!CHAUFFE_R.saute||atelierChauffe.rejoue)GAR.chaud=true;else if(froidLanceur()){GAR.chaud=true;FROID.R.push('atelier');}else atelierChauffe.rejoue=1;return true; /* (LE FILM LIE LE RESTE) à froid : le 2e dessin attend la fin de la liaison, au menu (froidRejoue) */ /* (LA LIAISON EN ARRIÈRE-PLAN) pas tout lié : redessiné une fois, lié */
 }
 /* UNE ÉTAPE DE CHAUFFE EST UN CHARGEMENT, PAS UNE LENTEUR (2026-09-28, chasse aux gels). Sur iPhone chaque étape (un moteur compilé, une
    fournée de programmes) dure 30 à 250 ms : une trentaine d'images d'affilée au menu, passé les 3,5 s de grâce du chargement, et la
@@ -60657,8 +60669,8 @@ function lierInit(){
   renderer.compile=function(s,c){if(LIER.doux||!started||gameOver||LIERC.on)return compileDoux(s,c);return LIER.compile0.call(renderer,s,c);};
   const r0=renderer.render; /* hors course, une scène dessinée attend la liaison de ses programmes neufs sans figer (voir lierScene) — ni en course, ni pour un carré de passe (pas une scène) */
   renderer.render=function(sc,cam){if(started&&!gameOver){if(LIERC.on&&lierGardee(sc))return lierCourseRendu(r0,sc,cam);return r0.call(renderer,sc,cam);}LIERC.enC=false; /* (2026-11-10) en course : le garde (voir LIERC) */
-    if(LIER.dem!==2||!sc||!sc.isScene)return r0.call(renderer,sc,cam);
-    LIER.cam=cam;let H=null;try{H=lierScene(sc);}catch(e){}try{return r0.call(renderer,sc,cam);}finally{lierMenuFin(H);}};} /* hors course, tout renderer.compile est doux (nuages, orbite, fruits…) ; en course, comme avant */
+    if((LIER.dem!==2&&!froidLanceur())||!sc||!sc.isScene)return r0.call(renderer,sc,cam); /* (2026-12-10) à froid, la chauffe dessine déjà pendant que la 1re image se lie : même garde */
+    LIER.cam=cam;let H=null;try{H=lierScene(sc);}catch(e){}try{return FROID.on&&!FROID.fini&&lierGardee(sc)?froidRendu(r0,sc,cam):r0.call(renderer,sc,cam);}finally{lierMenuFin(H);}};} /* (LE FILM LIE LE RESTE) à froid, un programme né DANS le dessin (les matières de profondeur des ombres) est lancé sans être lu : voir froidRendu */ /* hors course, tout renderer.compile est doux (nuages, orbite, fruits…) ; en course, comme avant */
 function compileDoux(s,c){
   lierInit();if(!LIER.X&&!(LIER.T&&started&&!gameOver)){(LIER.compile0||renderer.compile).call(renderer,s,c);return;}
   const P0=renderer.info.programs||[];
@@ -60731,8 +60743,8 @@ function lierDemarrage(now){ /* (loop) vrai : cette image ne dessine pas, les pr
     try{if(POST_ON)lierPasses();}catch(e){console.warn('lierPasses',e);}
     cielChauffeLance(); /* (2026-11-05) les 7 programmes du ciel, lancés avec le reste : ils se lient à côté (voir ciel2.js) */
     return true;}
-  if(lierPret()||performance.now()-LIER.t0>20000){LIER.dem=2;LIER.msDem=Math.round(performance.now()-LIER.t0);cielChauffe();return false;}
-  return true;}
+  if(lierPret()||performance.now()-LIER.t0>20000){LIER.dem=2;LIER.msDem=Math.round(performance.now()-LIER.t0);froidJuge(true);cielChauffe();return false;}
+  froidJuge(false);return true;}
 function lierScene(sc){ /* (renderer.render d'une SCÈNE, HORS COURSE) un objet neuf (la caisse du menu, l'atelier, un décor bâti après le démarrage) : ses programmes sont lancés en doux, et
      ce qui n'est pas encore lié n'est pas dessiné cette fois (il apparaît une ou deux images plus tard) au lieu de figer l'écran. Rend les matières cachées, que `lierMenuFin` remet. */
   lierPret();let neuf=false;const H=[];
@@ -60778,8 +60790,8 @@ function departAttend(G){ /* vrai : cette image, la course ne part pas encore (l
 window.dbgDepart=function(){return Object.assign({},DEPART_ATT);};
 function engChauffe(){ /* (LA LIAISON EN ARRIÈRE-PLAN) l'étape d'avant se lie encore : le menu tourne, la suivante attend ; l'étape compile en doux */
   if(SANS_CHAUFFE)return;
-  if(!lierPret()&&!denseMoteur())return;
-  LIER.doux=true;try{engChauffe1();}finally{LIER.doux=false;}}
+  if(!froidLanceur()&&!lierPret()&&!denseMoteur())return; /* (LE FILM LIE LE RESTE) à froid, sous le serpent : l'étape suivante n'attend pas la liaison de la précédente */
+  LIER.doux=true;try{engChauffe1();}finally{LIER.doux=false;if(FROID.on)froidCompte();}}
 /* ===== LE CHARGEMENT DENSE (2026-11-13, demarrage-vite : « le lancement prend 13 à 20 s sur le 13 Pro, avec des trous ») =====
    MESURÉ (banc outils/banc-demarrage/lancement.cjs, Chrome iPhone émulé, processeur ×4, ?introapres=1 = le chemin du téléphone) : sous le serpent, AVANT le film, tout le
    travail se fait en série et au rythme du MENU : (1) la boucle redessine le menu 3D entier (bloom, ACES, vignette du moteur) à chaque image alors que le voile noir
@@ -60798,28 +60810,95 @@ const DENSE_MS=28,DENSE_RENDU=1000;
 const FILM_TR={fin:0}; /* (2026-11-15, qualité · lot lancement2) l'échéance de la tranche de chargement en cours pendant le film d'intro (0 : hors du film) — voir filmTranche, moteur/intro-161.js */
 function denseActif(){return DENSE.ok&&!started&&!SANS_CHAUFFE&&!window.__introCouvre&&!window.__ccFilmPart&&!CHAUFFE_R.tMenu&&!!document.getElementById('splash');} /* filets : le menu révélé (cc:revele) ou le voile retiré — une intro sautée, plantée ou l'ancienne (?intro=ancien) ne laisse jamais le menu à une image par seconde */
 function denseMoteur(){return denseActif()&&!!GAR.chaud&&engChaudI>=0&&engChaudI<=ENGINE_TIERS.length&&!ENG_BB.length;} /* un palier de moteur (ou la flamme) : compilé, pas dessiné — il n'attend pas la liaison du précédent */
-function denseCle(){return engChaudI+'|'+CHAUFFE_R.div+'|'+(CHAUFFE_R.fait?1:0)+'|'+CHAUFFE_R.ap+'|'+(GAR.chaud?1:0)+'|'+(GAR.root?1:0)+'|'+ENG_BB.length+'|'+CHAUFFE_R.refait+'|'+CHAUFFE_R.rejoue+'|'+(atelierChauffe.rejoue|0);}
+function denseCle(){return engChaudI+'|'+CHAUFFE_R.div+'|'+(CHAUFFE_R.fait?1:0)+'|'+CHAUFFE_R.ap+'|'+(GAR.chaud?1:0)+'|'+(GAR.root?1:0)+'|'+ENG_BB.length+'|'+CHAUFFE_R.refait+'|'+CHAUFFE_R.rejoue+'|'+(atelierChauffe.rejoue|0)+'|'+FROID.R.length+(FROID.lance?'L':'');}
 function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fait que du chargement */
   if(!denseActif()){if(DENSE.t0&&!DENSE.tFin)DENSE.tFin=now;return false;}
   if(!DENSE.t0)DENSE.t0=now;
   if(now-DENSE.rendu>=DENSE_RENDU){DENSE.rendu=now;return false;} /* une vraie image du menu par seconde (ses tampons, son ciel, ce que la boucle prépare en dessinant) */
   const t0=performance.now();DENSE.img++;
+  if(CHAUFFE_R.t&&now>CHAUFFE_R.t&&LIER.dem!==2&&froidLanceur()){CHAUFFE_R.t=0;LIER.doux=true;try{jadeChauffeNiveau();chauffeRendu();ccConstr('chauffe');}catch(e){console.warn('froid niveau',e);}finally{LIER.doux=false;froidCompte();}} /* (2026-12-10, LE FILM LIE LE RESTE) à froid, la 1re image se lie encore : la passe du niveau neuf (boucle-6-hud.js, une vraie image la faisait) est LANCÉE ici, en doux — le départ d'avance l'attend ; la scène entière repasse par la puce au menu, liée */
   for(let k=0;k<40&&performance.now()-t0<DENSE_MS;k++){
     const a=denseCle();engChauffe();
     if(denseCle()!==a){DENSE.pas++;continue;}
     /* rien n'a bougé : la chauffe attend une liaison (ou elle a fini ce qu'elle fait avant le départ d'avance) — une tôle pendant ce temps */
     if(CHAUFFE_R.ap>=0&&GAR.chaud&&engChaudI>=0){chauffeGrace();if(!chauffeApres(CHAUFFE_R.ap++))CHAUFFE_R.ap=-1;DENSE.toles++;}
     break;}
-  if(!JADE.geos&&CHAUFFE_R.fait)for(let k=0;k<40&&!JADE.geos&&performance.now()-t0<DENSE_MS;k++){const n9=GAB_FOND.n;try{jadeGabFond();}catch(e){break;}if(GAB_FOND.n===n9)break;} /* les gabarits de la jade (le départ d'avance de la jade les attend) : tranche après tranche, dans la même image */
-  if(PREB.on&&CHAUFFE_R.fait&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{prebTick(now);}finally{DENSE.prebFin=0;}}
+  for(let k=0;k<40&&froidVif()&&performance.now()-t0<DENSE_MS;k++)try{froidFait(engViveChauffe);}catch(e){break;} /* (LE FILM LIE LE RESTE) à froid : les programmes du second contexte (la toile du moteur vif) sont lancés sous le serpent, sans être lus (engViveCompile) — ils ne tomberont pas au menu */
+  if(!JADE.geos&&(CHAUFFE_R.fait||FROID.lance))for(let k=0;k<40&&!JADE.geos&&performance.now()-t0<DENSE_MS;k++){const n9=GAB_FOND.n;try{froidFait(jadeGabFond);}catch(e){break;}if(GAB_FOND.n===n9)break;} /* les gabarits de la jade (le départ d'avance de la jade les attend) : tranche après tranche, dans la même image */
+  if(PREB.on&&(CHAUFFE_R.fait||FROID.lance)&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{froidFait(function(){prebTick(now);});}finally{DENSE.prebFin=0;}}
   DENSE.ms+=performance.now()-t0;
   return true;}
 window.dbgDense=function(){return {ok:DENSE.ok,actif:denseActif(),images:DENSE.img,pas:DENSE.pas,toles:DENSE.toles,ms:Math.round(DENSE.ms),duree:DENSE.t0?Math.round((DENSE.tFin||performance.now())-DENSE.t0):0};};
+/* ===== LE FILM LIE LE RESTE (2026-12-10, Sacha : « la version mobile met trop de temps à se lancer ; au premier démarrage, ça met trop de temps ») =====
+   MESURÉ (banc outils/banc-demarrage/lancement.cjs `--lien 110` : chaque programme met 110 ms à se lier, l'un après l'autre — ce que fait un iPhone dont Metal n'a rien en cache :
+   le 1er lancement après une installation ou une mise à jour, relevé le 27/10 sur l'iPhone 15 de Léo ; processeur ×2) : « prêt » à 22,4-23,3 s contre ~7 s cache chaud. Les ~160
+   programmes se lient en file à la puce (~18 s), et la chauffe attend à chaque étape que ceux de la précédente soient liés : pendant ce temps le fil du jeu ne fait RIEN, et le
+   film ne part qu'au bout. Or la boule du film est faite pour ça : elle tourne tant que la page n'est pas prête (4,6 s au moins, 20 s au plus).
+   Désormais, QUAND LA LIAISON EST LENTE (`froidJuge`, mesuré sur la 1re image : au moins 1,2 s de liaison et 45 ms par programme ; cache chaud : ~5 ms, rien ne change), téléphone seulement
+   (le chargement dense : INTRO_APRES et TEL_NATIF / ALLEGE) :
+   · sous le serpent, une étape de chauffe n'attend plus la liaison de la précédente (`froidLanceur`) : tout le travail du jeu (objets, matières, programmes LANCÉS) se fait d'affilée,
+     la puce lie à côté. Une étape dont le dessin hors écran a sauté des programmes pas encore liés n'est pas rejouée tout de suite : elle entre dans la file des rejeux (`FROID.R`) ;
+     la scène entière (`chauffeRendu()`) aussi ;
+   · le film part dès que tout est lancé (`FROID.lance` ; les tôles et le début du départ d'avance d'abord, comme avant) : la puce continue de lier PENDANT le film, sans une ligne du jeu
+     (2e passe, Sacha : « au moins pour le film, c'est le temps de chargement qui est long ») la chauffe se lance PENDANT que la 1re image se lie (boucle-1.js : denseTick sous lierDemarrage ;
+     la passe du niveau neuf, CHAUFFE_R.t, est lancée dans denseTick) : le film n'attend plus la liaison de la 1re image ;
+   · la boule interroge la puce 5 fois par seconde, sans attente (`froidReste`) ; quand il ne reste que la durée de l'explosion, le jeu dessine ses trois premières images SOUS le film
+     (`froidVraie` ; avant, elles se dessinaient sous le serpent — pageCalme les attendait), puis la boule est prête ;
+   · la boule n'accepte le toucher qu'une fois cette estimation passée, à 2,5 s près (l'explosion en dure 4) — plafond inchangé : 20 s de boule ;
+   · au menu, la chauffe reprend comme elle le fait déjà après un plafond : les rejeux un par image (`froidRejoue`), puis la scène entière, liés ; le JOUER attend la fin comme avant
+     (`departAttend` : CHAUFFE_R.fait ne passe à vrai qu'au bout) ; tant que ce n'est pas fini, un programme né DANS un dessin de la scène (les ombres) est lancé sans être lu (`froidRendu`).
+   Mêmes étapes, mêmes objets, mêmes programmes, mêmes dessins hors écran : seul le moment change, et seulement à froid. `?sans=froid` : comme avant. `?froid=1` : forcer (banc). `dbgFroid()`. */
+const FROID={ok:DENSE.ok&&!/[?&]sans=[^&]*froid/.test(location.search),force:/[?&]froid=1\b/.test(location.search),on:false,fini:false,lance:false,msP:0,n0:0,fin:0,finFilm:0,R:[],nR:0,vu:false,tOn:0,tLance:0,tFini:0,reste:0,vraies:-1,tQ:0,tVraie:0};
+const FROID_MS=45,FROID_T=1200,FROID_EXPLO=2500,FROID_VRAIES=3;
+function froidJuge(finie){ /* (lierDemarrage) pendant que la 1re image se lie : la puce est-elle lente ? `finie` : la 1re image est liée — la durée d'un programme est figée */
+  if(!FROID.ok||!LIER.X)return;
+  if(FROID.lance)return; /* le film est parti : la durée d'un programme est figée */
+  const d=performance.now()-LIER.t0,n=Math.max(1,LIER.n-LIER.att.length); /* lancés moins en attente = liés (la chauffe lancée en plus s'ajoute des deux côtés) */
+  if(!FROID.on&&!finie&&(FROID.force||(d>=FROID_T&&d/n>=FROID_MS))){FROID.on=true;FROID.tOn=performance.now();}
+  if(FROID.on)FROID.msP=Math.max(FROID.force?1:FROID_MS,Math.min(400,d/n));}
+function froidLanceur(){return FROID.on&&!FROID.fini&&denseActif();} /* à froid, sous le serpent : on LANCE sans attendre — (2e passe, Sacha : « au moins pour le film ») ni la liaison de l'étape d'avant, ni celle de la 1re image */
+function froidCompte(){ /* (après chaque étape) la file de la puce : les programmes lancés depuis le dernier passage s'ajoutent au bout */
+  let n=LIER.n;try{if(ENG_VIVE.r)n+=(ENG_VIVE.r.info.programs||[]).length;}catch(e){} /* le second contexte passe par la même puce */
+  if(n>FROID.n0){const t=performance.now();FROID.fin=Math.max(t,FROID.fin)+(n-FROID.n0)*FROID.msP;FROID.n0=n;}}
+function froidFait(f){ /* le départ d'avance et les gabarits de la jade attendent la fin de la chauffe (CHAUFFE_R.fait) : à froid, tout LANCÉ leur suffit (du calcul pur, la puce lie à côté) */
+  if(!FROID.lance||CHAUFFE_R.fait)return f();
+  CHAUFFE_R.fait=true;try{return f();}finally{CHAUFFE_R.fait=false;}}
+function froidRendu(r,sc,cam){ /* un dessin de la scène, à froid, hors course : comme le garde de course (lierCourseRendu), sans son budget — né dans le dessin = lancé, pas lu, pas dessiné cette fois */
+  if(!FROID.vu){FROID.vu=true;const P=renderer.info.programs||[];for(let i=0;i<P.length;i++)if(!LIER.vus.has(P[i])){LIER.vus.add(P[i]);LIER.hors.push(P[i]);}} /* ce qui existe déjà hors de la liaison douce a été lié et lu */
+  const d=renderer.debug,v=d.checkShaderErrors;d.checkShaderErrors=false;renderer.__ccLier=true;renderer.__ccAttend=lierAttend;
+  try{return r.call(renderer,sc,cam);}finally{renderer.__ccLier=false;d.checkShaderErrors=v;renderer.__ccAttend=undefined;froidCompte();}}
+function froidRejoue(){ /* (engChauffe1, après le film, tout lié) une étape de la file, redessinée */
+  const k=FROID.R.shift();FROID.nR++;
+  try{if(k==='atelier'){if(GAR.root&&!garageOn){let q9=[GAR.root];try{q9=q9.concat(burnPools());}catch(e){}chauffeRendu(q9);}}
+    else{CHAUFFE_R.saute=0;chauffeDivers(k);}}catch(e){console.warn('froidRejoue',k,e);}}
+function froidVif(){return FROID.lance&&!CHAUFFE_R.fait&&ENG_VIVE.ok&&!ENG_VIVE.ko&&ENG_VIVE.ch>=0&&performance.now()-FROID.tLance<6000;} /* le second contexte a encore des moteurs à compiler (6 s au plus après « tout lancé ») */
+function froidReste(){ /* les ms que la puce mettra encore à tout lier : ce qui attend × la durée mesurée d'un programme. Une question à la puce, sans attente (COMPLETION_STATUS) */
+  let n=0,v=0;try{lierPret();n=LIER.att.length;if(ENG_VIVE.r)v=(ENG_VIVE.r.info.programs||[]).length;}catch(e){} /* le second contexte passe par la même file */
+  if(!n)return 0;
+  /* deux lectures, la plus longue gagne : ce que le jeu suit encore (LIER.att), et la file entière servie en série depuis le début (tous les programmes des deux contextes, +10 % pour ceux que le jeu ne suit pas : passes, ciel, ombres — MESURÉ au banc : 158 suivis pour 171 liés) */
+  return Math.max((n+v)*FROID.msP,LIER.t0+((renderer.info.programs||[]).length+v)*1.1*FROID.msP-performance.now());}
+function froidFilm(){ /* (introPartir) le film part : rend les ms de liaison qui restent (pour la note) */
+  if(!FROID.on||FROID.fini)return 0;
+  FROID.reste=Math.round(froidReste());FROID.finFilm=performance.now()+FROID.reste;return FROID.reste;}
+function froidFilmAttend(){ /* (la boule, à chaque image du film une fois écrite) vrai : le toucher n'est pas encore accepté. La puce est interrogée 5 fois par seconde ; quand il ne reste que la durée de
+  l'explosion, le jeu dessine FROID_VRAIES vraies images du menu SOUS le film (la 1re image de la scène : ses tampons, ses états de pipeline — avant, elle se dessinait sous le serpent), puis la boule est prête */
+  if(!FROID.on||FROID.fini||!window.__ccFilmPart)return false;
+  if(FROID.vraies<0){const t=performance.now();if(t-FROID.tQ<200)return true;FROID.tQ=t;
+    if(froidReste()>FROID_EXPLO)return true;
+    FROID.vraies=FROID_VRAIES;FROID.tVraie=t;return true;}
+  return FROID.vraies>0&&performance.now()-FROID.tVraie<3000;}
+function froidVraie(){ /* (loop, sous le film) vrai : cette image du jeu se calcule et se dessine quand même, cachée par le film */
+  if(FROID.vraies<=0||!FROID.on||FROID.fini)return false;
+  FROID.vraies--;return true;}
+function froidNote(){try{if(window.__ccNote)window.__ccNote('chargement3','froid : '+Math.round(FROID.msP)+' ms par programme · lancé à '+(Math.round(FROID.tLance/100)/10)+' s · restait '+(Math.round(FROID.reste/100)/10)+' s de liaison au film · '+FROID.nR+' rejeux · fini à '+(Math.round(FROID.tFini/100)/10)+' s · programmes '+((renderer.info.programs||[]).length));}catch(e){}}
+window.dbgFroid=function(){return {ok:FROID.ok,on:FROID.on,fini:FROID.fini,lance:FROID.lance,msParProgramme:Math.round(FROID.msP),file:FROID.R.slice(),rejeux:FROID.nR,resteAuFilm:FROID.reste,tOn:Math.round(FROID.tOn),tLance:Math.round(FROID.tLance),tFini:Math.round(FROID.tFini),enCours:LIER.att.length,depart:(function(){try{const c=prebDepCible();return {cible:!!c,volet:!!ecranWipe._on,t:!!CHAUFFE_R.t,enRoute:!!PREB.W,fait:!!PREB.fait,echecs:PREB.echecs,neuf:Math.round(performance.now()-PREB.tNeuf)};}catch(e){return String(e);}})()};};
 function engChauffe1(){
   if(ENG_BB.length){const g=ENG_BB.shift();try{if(!g.userData.bb&&!g.parent)g.userData.bb=new THREE.Box3().setFromObject(g);}catch(e){}chauffeGrace();return;} /* (2026-10-31) la boîte de cadrage d'un moteur gardé, dans SA propre image (voir ENG_BB) */
   if(atelierChauffe()){chauffeGrace();return;} // (chasse aux gels) L'ATELIER D'ABORD : c'est lui que JOUER montre dans la seconde
-  if(engChaudI<0){chauffeGrace();const k9=CHAUFFE_R.div;CHAUFFE_R.saute=0;const r9=chauffeDivers(k9);if(CHAUFFE_R.encore){CHAUFFE_R.encore=0;return;} /* (2026-11-01) une étape en plusieurs images : rejouée tant qu'il en reste */if(CHAUFFE_R.saute&&CHAUFFE_R.rejoue!==k9){CHAUFFE_R.rejoue=k9;return;}CHAUFFE_R.div=k9+1;if(!r9)engChaudI=0;return;} /* (LA LIAISON EN ARRIÈRE-PLAN) une étape dont le dessin a sauté des programmes en cours de liaison est rejouée une fois, liée */ // d'abord ce qui peut naître à N'IMPORTE quel moment de la course (pigeons, trace, ville) — (chasse aux gels) une étape par image
-  if(engChaudI>ENGINE_TIERS.length){if(!CHAUFFE_R.fait){chauffeGrace();CHAUFFE_R.saute=0;chauffeRendu();if(CHAUFFE_R.saute&&!CHAUFFE_R.refait){CHAUFFE_R.refait=1;return;}CHAUFFE_R.fait=true;CHAUFFE_R.tFait=performance.now();return;} // (tour 2) les moteurs prêts : toute la scène passe une fois par la puce
+  if(FROID.R.length&&!froidLanceur()){chauffeGrace();froidRejoue();return;} /* (LE FILM LIE LE RESTE) après le film : les étapes dont le dessin avait sauté des programmes pas encore liés, une par image, liées (engChauffe a attendu lierPret) */
+  if(engChaudI<0){chauffeGrace();const k9=CHAUFFE_R.div;CHAUFFE_R.saute=0;const r9=chauffeDivers(k9);if(CHAUFFE_R.encore){CHAUFFE_R.encore=0;return;} /* (2026-11-01) une étape en plusieurs images : rejouée tant qu'il en reste */if(CHAUFFE_R.saute&&froidLanceur())FROID.R.push(k9); /* (LE FILM LIE LE RESTE) à froid : rejouée au menu, liée — pas tout de suite */else if(CHAUFFE_R.saute&&CHAUFFE_R.rejoue!==k9){CHAUFFE_R.rejoue=k9;return;}CHAUFFE_R.div=k9+1;if(!r9)engChaudI=0;return;} /* (LA LIAISON EN ARRIÈRE-PLAN) une étape dont le dessin a sauté des programmes en cours de liaison est rejouée une fois, liée */ // d'abord ce qui peut naître à N'IMPORTE quel moment de la course (pigeons, trace, ville) — (chasse aux gels) une étape par image
+  if(engChaudI>ENGINE_TIERS.length){if(!CHAUFFE_R.fait){if(froidLanceur()){if(!FROID.lance){FROID.lance=true;FROID.tLance=performance.now();}return;} /* (LE FILM LIE LE RESTE) à froid : tout est LANCÉ ; la scène entière passe par la puce au menu, liée */
+    chauffeGrace();CHAUFFE_R.saute=0;const n9=LIERC.nes+LIERC.sautes;chauffeRendu();if((CHAUFFE_R.saute||(FROID.on&&!FROID.fini&&LIERC.nes+LIERC.sautes!==n9))&&!CHAUFFE_R.refait){CHAUFFE_R.refait=1;return;}CHAUFFE_R.fait=true;CHAUFFE_R.tFait=performance.now();if(FROID.on&&!FROID.fini){FROID.fini=true;FROID.tFini=CHAUFFE_R.tFait;froidNote();}return;} // (tour 2) les moteurs prêts : toute la scène passe une fois par la puce
     if(CHAUFFE_R.ap>=0&&!ecranWipe._on&&!GAR.go&&!CHUTE.go&&(PREB.W?PREB.fait:(!PREB.on||!prebDepCible()||performance.now()-CHAUFFE_R.tFait>15000))){chauffeGrace();if(!chauffeApres(CHAUFFE_R.ap++))CHAUFFE_R.ap=-1;} // (2026-10-24) les tôles des voitures, une par image, le départ d'avance prêt (voir chauffeApres) — (2026-10-28) jamais pendant un lâcher ou un piqué (LE DÉPART ATTEND LA CHAUFFE : une tôle de 1,9 s sous le voile retarderait la course)
     return;}
   chauffeGrace();
@@ -61330,8 +61409,8 @@ window.dbgStep=function(n,ms){
 };
 /* (2026-11-16, lot jsimage) le banc du JS par image lit le compte d'images et les tranches du mouchard (outils/banc-jsimage) */
 window.dbgJsImage=function(){return {fr:loop._fr|0,nLoop:MG.nLoop,tr:Array.from(MG.tr)};};
-window.CASHCAR_BUILD='2026-07-20 v5 (anti-flicker + anti-cache)'; // vérif version : taper CASHCAR_BUILD en console
-console.log('%c🏎 CASH CAR — build '+CASHCAR_BUILD,'color:#f24aa0;font-weight:bold'); // si ce texte n'apparaît pas au chargement → tu es sur une VIEILLE version en cache (Ctrl+Shift+R)
+window.CASHCAR_BUILD=(typeof CC_BUILD==='string'&&!/^__/.test(CC_BUILD))?CC_BUILD.slice(0,7):'local'; /* (2026-12-10, passe debug Vercel) la VRAIE version publiée (l'empreinte que vercel-build.sh pose dans CC_BUILD, la même que version.json) : la bannière disait « 2026-07-20 v5 » à tous ceux qui ouvraient la console. Taper CASHCAR_BUILD en console pour la relire */
+console.log('%c CASH CAR %c '+CASHCAR_BUILD+' ','background:#f24aa0;color:#fff;font-weight:bold;padding:2px 6px;border-radius:3px 0 0 3px','background:#1c1326;color:#f9c74f;padding:2px 6px;border-radius:0 3px 3px 0'); /* si cette ligne n'apparaît pas au chargement : vieille version en cache (Ctrl+Maj+R) */
 /* (2026-10-24, allègement mobile) `dbgGros(seuil)` : les objets VISIBLES de la scène qui pèsent le plus (triangles, instances, matière, parent), tous niveaux confondus — le relevé qui manquait hors de Jade */
 window.dbgGros=function(seuil){seuil=seuil||15000;const o=[],tot={n:0,m:0};scene.traverse(function(x){if(!(x.isMesh||x.isPoints||x.isLine)||!x.geometry)return;let v=true,p=x;while(p){if(!p.visible){v=false;break;}p=p.parent;}if(!v)return;const g=x.geometry,n=(g.index?g.index.count:(g.attributes.position?g.attributes.position.count:0))/3*(x.isInstancedMesh?x.count:1);tot.n+=n;tot.m++;if(n<seuil)return;o.push([Math.round(n/1000)+'k',x.name||'',x.type+(x.isInstancedMesh?'[I'+x.count+']':''),x.material&&(x.material.type+(x.material.name?':'+x.material.name:'')),x.parent===scene?'scène':(x.parent&&x.parent.name)||'sous',x.frustumCulled?'cull':'-',Object.keys(g.attributes).join('+'),[x.position.x,x.position.y,x.position.z].map(function(q){return Math.round(q);}).join(','),x.material&&x.material.vertexColors?'vc':'',(x.userData&&Object.keys(x.userData).join('+'))||'',x.material&&x.material.color?x.material.color.getHexString():'']);});o.sort(function(a,b){return parseFloat(b[0])-parseFloat(a[0]);});return {total:Math.round(tot.n/1000)+'k',maillages:tot.m,gros:o.slice(0,30)};};
 window.dbgPerf=function(){return {ms:+(loop._ms||0).toFixed(1),fps:Math.round(1000/Math.max(1,loop._ms||16)),spikes:+(loop._spk||0).toFixed(1),dpr:+curDPR.toFixed(2),dprCeil:loop._dprCeilT?+loop._dprCeil.toFixed(2):null,cloudIn:+cloudInS.toFixed(2),nuages:CLOUDS.length,tier:QUAL_LOW?'LOW':QUAL_MED?'MED':'FULL',r30:!!loop._r30,jit:+(loop._jit||0).toFixed(1),cad:CAD.on?30:60};};
@@ -64569,7 +64648,7 @@ function shArcHtml(i,a){return (i===chatPackI()&&!a&&(!COHERENCE||carEnVente(i))
    rangée debout, dans l'ordre du rayon ACHAT (bqAchat : l'offre de lancement, puis de la moins chère à la plus chère). Toucher une boîte ouvre
    la fenêtre d'achat (shopPop), inchangée. Les images arrivent une par une (shopPhotoTour). Le style : achat-boites.css.
    `?vitrine=0` : la photo de catalogue d'avant, dans la même niche. */
-const SHB_GRAND=720; /* la grande boîte de l'offre (314 px de large debout) : rendue en 720, comme l'ancienne photo de l'offre — à 480 (vitLarg d'un téléphone) elle était floue sur un écran ×3 */
+const SHB_GRAND=IMG_TEL?720:1200; /* (2026-12-10, passe debug Vercel) L'OFFRE NETTE SUR L'ORDINATEUR : couchée dans la colonne la grande boîte s'affiche sur ~408 pt, soit 926 px sur un 1080p et 1235 sur un 1440p ; à 720 l'image était étirée ×1,3 à ×1,7. Hors IMG_TEL elle est rendue en 1200 (sa clé de cache porte la largeur, vitrineCle). Le téléphone : 720, inchangé. */ /* la grande boîte de l'offre (314 px de large debout) : rendue en 720, comme l'ancienne photo de l'offre — à 480 (vitLarg d'un téléphone) elle était floue sur un écran ×3 */
 function shBoiteVt(){return typeof VITM!=='undefined'&&VITM.on;}
 function shBoiteCle(i,big){return shBoiteVt()?vitrineCle(i,false,carOwned(i),big?SHB_GRAND:0):i;} /* la clé de l'image de la boîte dans PHOTO.cache (une caisse À TOI : sa vitrine « sortie de sa boîte ») */
 function shBoiteImg(i,big){const u=PHOTO.cache[shBoiteCle(i,big)];return u?'<img class="shBxI" src="'+u+'" alt="" draggable="false">':'';}
@@ -70292,7 +70371,7 @@ Object.assign(I18N,{'FINAL SPIN':'FINAL SPIN','JETON SPIN':'SPIN TOKEN','TIRER':
   'PETIT SAC':'SMALL BAG',"SAC D'ARGENT":'MONEY BAG','GROS SAC':'BIG BAG','SECONDE CHANCE GRATUITE':'FREE SECOND CHANCE','DÉPART BOOSTÉ':'BOOSTED START',
   '+1 JETON':'+1 TOKEN','LOT DE CONSOLATION':'CONSOLATION PRIZE','TIRE LE LEVIER':'PULL THE LEVER','À TA PROCHAINE CHUTE':'ON YOUR NEXT CRASH',
   'TOUS LES POUVOIRS · MOTEUR +1':'ALL POWER-UPS · ENGINE +1','UN TIRAGE DE PLUS':'ONE MORE PULL','GRATUIT':'FREE','À LA PROCHAINE PARTIE':'ON YOUR NEXT RUN',
-  'VOITURE ÉPIQUE':'EPIC CAR','TU REPARS TOUT DE SUITE':'YOU RESPAWN RIGHT NOW','TAPE POUR BLOQUER':'TAP TO LOCK','TAPE ENCORE':'TAP AGAIN','TAPE VITE':'TAP FAST'}); // (2026-10-19) le jackpot donne une caisse
+  'VOITURE ÉPIQUE':'EPIC CAR','TU REPARS TOUT DE SUITE':'YOU RESPAWN RIGHT NOW','TAPE POUR BLOQUER':'TAP TO LOCK','TAPE ENCORE':'TAP AGAIN','TAPE VITE':'TAP FAST','CLIQUE POUR BLOQUER':'CLICK TO LOCK','CLIQUE ENCORE':'CLICK AGAIN','CLIQUE VITE':'CLICK FAST'}); /* (2026-12-10, passe debug Vercel) les trois consignes de l'ORDINATEUR, qui clique (ou Entrée / Espace) au lieu de taper l'écran */ // (2026-10-19) le jackpot donne une caisse
 const SPIN={on:!qDev(/[?&]spin=0\b/), /* (2026-11-05, Opus : HYG-10) ?spin=0 en DEV seulement */pZone:.28,max:3,pose:0,ouvert:false,vu0:0,roule:false,force:null,total:0,el:null,N:20,
   /* LES LOTS — une ligne par lot, l'index = le symbole des rouleaux. p = probabilité par tirage (le reste : la consolation).
      (2026-10-19, Sacha : « seconde chance doit être plus probable ; les sacs d'argent doivent être plus rares mais ils rapportent 50× plus
@@ -70592,7 +70671,7 @@ function spinAppui(){ // le tirage : un jeton du plateau part dans la fente, le 
   spinPlateau(true);spinLabels();
   spinLance(spinTire());}
 function spinLance(R){SPIN.att=R; /* (2026-12-09, passe debug Vercel) le tirage en attente : versé par spinFilet si la page part pendant les rouleaux */ // les trois rouleaux : l'élan, la course, la pose — positions en SYMBOLES, vitesse en symboles par seconde
-  SPIN.roule=true;SPIN.el.classList.add('roule');SPIN.el.classList.remove('gagne','jackpot');SPIN.gEl.className='spGain attente';SPIN.gEl.innerHTML='<span>'+sansAcc(TR('TAPE POUR BLOQUER'))+'</span>'; /* (2026-11-10, Sacha : « quand on tape ça bloque une roue, en trois taps on a la récompense ») */spinDeverrouille();
+  SPIN.roule=true;SPIN.el.classList.add('roule');SPIN.el.classList.remove('gagne','jackpot');SPIN.gEl.className='spGain attente';SPIN.gEl.innerHTML='<span>'+sansAcc(TR(PC_CLAVIER?'CLIQUE POUR BLOQUER':'TAPE POUR BLOQUER'))+'</span>'; /* (2026-11-10, Sacha : « quand on tape ça bloque une roue, en trois taps on a la récompense ») */spinDeverrouille();
   const V=19,T0=performance.now(),tease=R.s[0]===R.s[1],N=SPIN.N;
   /* la POSE : passé son heure (stop[r]), un rouleau file jusqu'à ce que son symbole soit à 6-7,5 crans (9-11 pour le suspense), puis freine
      (easeOutBack raccordée à la vitesse : f'(0)=4) — jamais avant que son voisin de gauche ne soit posé depuis 0,3 s */
@@ -70659,7 +70738,7 @@ function spinVerrouille(r,k){
   try{if(!spinCalme()){const A=3+k*2.2,bx=el.querySelector('.spBox');
     bx.animate([{transform:'translate(0,0)'},{transform:'translate('+(-A)+'px,'+(A*.7)+'px) rotate('+(-A*.12)+'deg)'},{transform:'translate('+A*.7+'px,'+(-A*.5)+'px) rotate('+(A*.1)+'deg)'},{transform:'none'}],{duration:260,easing:'ease-out'});}}catch(e){}
   try{if(SONV2)sfx('spin.levier',{vol:-7});else uiClic('');}catch(e){}hap(k>=3?[16,30,22]:12);
-  const g=SPIN.gEl;if(g&&g.classList.contains('attente')){const sp=g.querySelector('span');if(sp)sp.textContent=sansAcc(TR(k===1?'TAPE ENCORE':'TAPE VITE'));}}
+  const g=SPIN.gEl;if(g&&g.classList.contains('attente')){const sp=g.querySelector('span');if(sp)sp.textContent=sansAcc(TR(PC_CLAVIER?(k===1?'CLIQUE ENCORE':'CLIQUE VITE'):(k===1?'TAPE ENCORE':'TAPE VITE')));}}
 function spinDeverrouille(){SPIN.rous.forEach(function(ro){ro.classList.remove('verr');});}
 /* ===== LA MACHINE QUI JOUE (2026-11-11, Sacha : « retravaille l'animation, mieux, plus fun, plus cool ») =====
    spinCalme : « réduire les animations » coupe les secousses, les éclats et les sauts. spinSaute : le symbole de la ligne SAUTE à la pose (gros, puis sa taille).
@@ -77759,7 +77838,7 @@ window.dbgTouch=function(){return{relais:TCTL.nHer||0,coupes:TCTL.nAnn||0,on:TCT
 // (posé une fois par frame dans la physique, à côté de son `up` — une seule vérité, pas deux
 // façons de relire les touches qui divergeraient le jour où on remappe le clavier)
 let gasOn=false;
-addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();if(TCTL.on&&!e.repeat&&(e.code==='Space'||e.code==='Enter')&&boomSkip())return;if(e.code==='KeyP'){if(window.__panBascule){if(!e.repeat)window.__panBascule();}else togglePause();} /* (2026-09-28) en coque tactile P ouvre/ferme le panneau ⏸ (voir __panBascule) ; ailleurs, la pause de toujours */if(e.code==='Enter'&&!e.repeat&&started&&gameOver&&pendingScore==null&&!garageOn&&overlay.style.display!=='none'&&!(e.target&&e.target.closest&&e.target.closest('input,textarea'))&&!document.querySelector('#modale.on,#tPanel.open,#spinM.on')){const rp9=document.querySelector('body.touch #mDead.on [data-m="replay"]');if(rp9)rp9.click();else if(!document.body.classList.contains('touch'))playViaGarage();} // (2026-09-25) jamais depuis un champ ou une fenêtre ouverte ; en coque tactile, seul le bouton or de l'écran de mort
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Tab'&&started&&!gameOver&&!paused&&!garageOn&&!document.querySelector('#tPanel.open,#modale.on,#spinM.on'))e.preventDefault(); /* (2026-12-10, passe debug Vercel) TAB EN COURSE : voisin de A / Q, il posait le contour blanc du focus sur le pause (#tGear, tabindex 0) puis sortait le focus de la colonne vers la barre d'adresse : plus de pilotage jusqu'au prochain clic. Menus, pause et fenêtres gardent leur Tab */if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code)&&!(e.target&&e.target.closest&&e.target.closest('input,textarea,select')&&!(started&&!gameOver&&!paused&&!document.querySelector('#tPanel.open,#modale.on'))))e.preventDefault(); /* (2026-12-10, passe debug Vercel) hors course, en pause ou fenêtre ouverte, un curseur de volume focalisé garde ses flèches et le champ du code de sauvegarde ses flèches et son ESPACE ; en pleine course rien ne change */if(TCTL.on&&!e.repeat&&(e.code==='Space'||e.code==='Enter')&&boomSkip())return;if(e.code==='KeyP'){if(window.__panBascule){if(!e.repeat)window.__panBascule();}else togglePause();} /* (2026-09-28) en coque tactile P ouvre/ferme le panneau ⏸ (voir __panBascule) ; ailleurs, la pause de toujours */if(e.code==='Enter'&&!e.repeat&&started&&gameOver&&pendingScore==null&&!garageOn&&overlay.style.display!=='none'&&!(e.target&&e.target.closest&&e.target.closest('input,textarea'))&&!document.querySelector('#modale.on,#tPanel.open,#spinM.on')){const rp9=document.querySelector('body.chOffre #mDead.on #mChance:not([hidden])')||document.querySelector('body.touch #mDead.on [data-m="replay"]');/* (2026-12-10, passe debug Vercel) PENDANT L'OFFRE DE SECONDE CHANCE, ⌂ · REJOUER sont masqués (body.chOffre : CONTINUER prend la place de REJOUER, css/mort-flottante.css). Entrée cliquait ce REJOUER invisible : la partie repartait et l'offre affichée s'en allait sans un mot. Entrée suit maintenant la plaque d'or visible, CONTINUER (sa garde de 600 ms et son contrôle « hidden » restent ceux de go) */if(rp9)rp9.click();else if(!document.body.classList.contains('touch'))playViaGarage();} // (2026-09-25) jamais depuis un champ ou une fenêtre ouverte ; en coque tactile, seul le bouton or de l'écran de mort
   if(e.code==='Space'&&!e.repeat&&started&&!gameOver){ // double-tap NITRO (<280 ms) = BRAQUAGE (e.repeat : une touche MAINTENUE ne compte pas)
     const n9=performance.now();
     // (le double-tap « DÉCOLLAGE » est retiré — voir styleFromBoost)
@@ -79988,14 +80067,14 @@ function m2Clic(e){const t=e.target;if(!t||!t.closest)return;
        un 2e toucher sur la MÊME ligne dans les 3 s la retire, comme avant. `?retire=ancien` : un seul toucher. */
     if(!/[?&]retire=ancien\b/.test(location.search)&&(M2E.arme!==id||performance.now()-(M2E.armeT||0)>3000)){
       M2E.arme=id;M2E.armeT=performance.now();document.querySelectorAll('#gmListe .m2L.m2Arme').forEach(function(e9){e9.classList.remove('m2Arme');});
-      row.classList.add('m2Arme');try{toast(sansAcc(TR('TOUCHE ENCORE POUR RETIRER')));}catch(x){}uiClic('');hap(6);
+      row.classList.add('m2Arme');try{toast(sansAcc(TR(PC_CLAVIER?'CLIQUE ENCORE POUR RETIRER':'TOUCHE ENCORE POUR RETIRER')));}catch(x){}uiClic('');hap(6);
       try{uiGarde(450);}catch(x){} /* (2026-11-08, sortie du jeu, INT-N05) le 2e toucher d'un DOUBLE-TAP (< 450 ms) est avalé : il retirait la mission avant qu'on ait pu lire « TOUCHE ENCORE » */
       return;}
     M2E.arme=null;
     if(!s.mq)s.mq=[];if(s.mq.indexOf(id)<0)s.mq.push(id);SAVE.flush();uiClic('off');hap(10);m2Render(true);return;}
   /* (2026-11-05, Opus : jury INT-05) une mission EN COURS ne se suit plus, mais son toucher n'est pas une faute : plus le son du refus, un toucher neutre */
   uiClic('');hap(4);}
-Object.assign(I18N,{'TOUCHE ENCORE POUR RETIRER':'TAP AGAIN TO REMOVE'});
+Object.assign(I18N,{'TOUCHE ENCORE POUR RETIRER':'TAP AGAIN TO REMOVE','CLIQUE ENCORE POUR RETIRER':'CLICK AGAIN TO REMOVE'}); /* (2026-12-10, passe debug Vercel) l'ORDINATEUR clique : le toast d'armement le dit */
 /* LE POINT VERT DES PORTES (à la place des trois pastilles du carnet) : une récompense attend d'être récupérée */
 function m2Portes(){const n=m2NbPret();
   document.querySelectorAll('#gvMis,.ghT[data-h="mis"],#mHome [data-m="mis"]').forEach(function(d){let p=d.querySelector(':scope>.m2Pt');
@@ -81314,7 +81393,8 @@ const slCv=$('slCv'),slCtx=slCv.getContext('2d');
 // ⚠ DÉCLARÉ ICI, avec slCv : le dimensionnement juste en dessous s'en sert, et un `const`
 // déclaré plus bas dans le fichier est en ZONE MORTE TEMPORELLE — on y accède, ça jette.
 const juiceCv=$('juiceCv'),juiceCx=juiceCv?juiceCv.getContext('2d'):null;
-slCv.width=innerWidth;slCv.height=innerHeight;if(juiceCv){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}
+const SL_K=function(){return ALLEGE?1:Math.min(2,window.devicePixelRatio||1);}; /* (2026-12-10, passe debug Vercel) LE VENT NET SUR L'ORDINATEUR : la toile des filés était en points CSS (844 pt de large dans la colonne) puis agrandie ×1,8 à ×4,5 par le navigateur, les comètes de 1 à 3 px devenaient des traînées floues. Hors ALLEGE elle suit la densité (plafond 2) ; ventDessine compte toujours en points (slCv._k, son setTransform). Le téléphone : inchangé. */
+slCv._k=SL_K();slCv.width=Math.round(innerWidth*slCv._k);slCv.height=Math.round(innerHeight*slCv._k);if(juiceCv){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}
 /* FILÉS v2 (2026-09-26, passe graphique) : les traits étaient TIRÉS AU HASARD À CHAQUE IMAGE — 30 bâtons qui changeaient de place 60 fois
    par seconde, un grésillement plus qu'un mouvement. Désormais chaque filé VIT : il naît loin du centre, FILE vers le bord en ~0,3 s,
    s'allume et s'éteint en douceur (enveloppe sinus), puis renaît ailleurs. Plus FINS (0,5-1,3 px), plus longs, en COMÈTE (tête franche
@@ -81355,11 +81435,11 @@ function ventPose(i,loin){ // (re)nait un trait : un point de l'écran (loin du 
    effacée à chaque image (mesuré : 3,3 % du processeur de la boucle au banc ×4, à grande vitesse nitro tenue). [ANCIEN, MOYEN, RÉCENT] : la moitié, 70 %, tous. */
 PAL.B.ventK=[.5,.7,1];
 function ventDessine(kmh,nitro,dt){
-  const W=slCv.width,H=slCv.height;dt=Math.min(dt||.016,mobhChaud()?MOBH_R.ventCap:.05); /* (2026-10-25, A6) régime chaud : le dt cumulé de deux images ne doit pas être rogné à 50 ms */
+  const K9=slCv._k||1,W=slCv.width/K9,H=slCv.height/K9;dt=Math.min(dt||.016,mobhChaud()?MOBH_R.ventCap:.05); /* (2026-12-10, passe debug Vercel) W, H en points : la toile peut être plus dense (SL_K) */ /* (2026-10-25, A6) régime chaud : le dt cumulé de deux images ne doit pas être rogné à 50 ms */
   const vcL=vCroisiere();
   let k=Math.max(0,(kmh-vcL*.6)/vcL)+(nitro?.6:0);if(mode==='boom'||gameOver)k=0;
   VENT.pic=Math.max(0,VENT.pic-dt*2.6);
-  slCtx.setTransform(1,0,0,1,0,0);
+  slCtx.setTransform(K9,0,0,K9,0,0); /* (2026-12-10, passe debug Vercel) le repère en points sur une toile à K9 pixels par point : clearRect(0,0,W,H) efface toute la toile */
   // la vitesse de la CAMÉRA dans le monde (c'est elle qui traverse l'air), lissée ; une téléportation (portail, replacement) remet l'air à neuf
   camera.updateMatrixWorld();camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
   const P=camera.position,jump=Math.hypot(P.x-VENT.pxP,P.y-VENT.pyP,P.z-VENT.pzP);
@@ -81397,7 +81477,7 @@ function ventDessine(kmh,nitro,dt){
     let a=.5*fl*eloin*epr*Math.max(0,cen)*Math.min(1,k+.3);if(mk<1.25)a*=(mk-.7)/.55;if(a<.02)continue;
     const w=Math.max(.9,Math.min(3.2,.036*foc*VENT.ep[i]*inv))*2.4;
     slCtx.globalAlpha=Math.min(.95,a);const ang=Math.atan2(dy,dx),co=Math.cos(ang),si=Math.sin(ang);
-    slCtx.setTransform(co,si,-si,co,qx,qy);slCtx.drawImage(spr[VENT.pal[i]],0,-w*.5,L,w);
+    slCtx.setTransform(co*K9,si*K9,-si*K9,co*K9,qx*K9,qy*K9);slCtx.drawImage(spr[VENT.pal[i]],0,-w*.5,L,w); /* (2026-12-10, passe debug Vercel) même trait, en points, sur la toile dense */
   }
   VENT.vivants=viv;slCtx.setTransform(1,0,0,1,0,0);slCtx.globalAlpha=1;slCtx.globalCompositeOperation='source-over';
 }
@@ -82615,7 +82695,7 @@ function pcVoile(rendre){
       '#portC.go canvas{animation:pcAvance 1.5s cubic-bezier(.25,.55,.35,1) both}@keyframes pcAvance{from{transform:scale(1)}to{transform:scale(1.16)}}';
     document.head.appendChild(st);}
   cancelAnimationFrame(PCV.raf);clearTimeout(PCV.tS);
-  const k=Math.min(1.5,window.devicePixelRatio||1),w=Math.max(2,Math.round(VP.w*k)),h=Math.max(2,Math.round(VP.h*k));
+  const k=ALLEGE?Math.min(1.5,window.devicePixelRatio||1):Math.min(window.devicePixelRatio||1,Math.max(1.5,curDPR)),w=Math.max(2,Math.round(VP.w*k)),h=Math.max(2,Math.round(VP.h*k)); /* (2026-12-10, passe debug Vercel) L'IMAGE QU'ON TRAVERSE À LA DÉFINITION DE LA 3D : sur l'ordinateur (iframe zoomée de la page-cadre, densité vue ~2 à 3) la copie du portail était réduite à 1,5 pixel par point puis réétirée plein écran (×1,4 à ×2 de flou à chaque changement de map). Hors ALLEGE elle prend la résolution de la toile 3D (curDPR), jamais plus que l'écran. Le téléphone (ALLEGE) : inchangé. */
   if(PCV.cv.width!==w||PCV.cv.height!==h){PCV.cv.width=w;PCV.cv.height=h;PCV.src.width=w;PCV.src.height=h;}
   PCV.fen=true;
   /* (3e tour) PAS DE RENDU EN PLUS : au sol, l'image qu'on traverse est recopiée juste APRÈS le rendu normal de cette image (pcCopie, appelée
@@ -89150,7 +89230,7 @@ function cielArcTex(f){let t=CARC.tex[f];if(t)return t.pret?t:null;
   t=CARC.tex[f]=new THREE.Texture();t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;
   const im=new Image();im.onload=function(){t.image=cielReduit(im);if(t.image!==im&&!/[?&]sans=cieltoile\b/.test(location.search))texLibere(t);t.needsUpdate=true;cielArcArrive(t);};im.src='assets/ciel/'+f;return null;} /* (2026-11-13, ios-aide) la photo RÉDUITE (une toile 2048 × 512 peinte une fois, ~4 Mo, trois chargées d'avance) est rendue une fois montée à la puce (texLibere : téléphone) — ces textures ne sont jamais renvoyées ni jetées (CARC.tex vit toute la session) ; `?sans=cieltoile` = gardée */
 function cielArcMer(){if(CARC.mer)return CARC.mer.pret?CARC.mer:null;const t=CARC.mer=new THREE.Texture();t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
-  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.premultiplyAlpha=false;const im=new Image();im.onload=function(){t.image=im;t.needsUpdate=true;cielArcArrive(t);};im.src='assets/ciel/mer-cumulus.png';return null;}
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.premultiplyAlpha=false;const im=new Image();im.onload=function(){t.image=im;t.needsUpdate=true;cielArcArrive(t);};im.onerror=function(){if(/\.webp$/.test(im.src)){im.onerror=null;im.src=im.src.replace(/\.webp$/,'.png');}}; /* (2026-12-10, passe debug Vercel) la copie publiée charge la mer de nuages en webp (publie-poids.cjs) : Safari 14-15 sous macOS 10.15 Catalina ne le décode pas, la mer restait vide ; repli sur le PNG, que la copie publiée garde */im.src='assets/ciel/mer-cumulus.png';return null;}
 /* (2026-11-10, le plan de feu) LE CIEL PHOTO DES NUAGES, DE JOUR : sur l'iPhone le midi sortait gris-vert (la teinte sarcelle des ombres posée sur une photo
    grise, une mer de cumulus aux ombres ternes). La photo un cran plus exposée, l'ombre de la mer et l'air de l'horizon tirés vers l'azur ; la teinte des
    ombres est baissée dans PLAN_FEU (daSh). Que des valeurs. `?lumiere=0` = avant. */
@@ -91350,8 +91430,8 @@ function bqaFlPlace(A){const p=document.getElementById('gBqPv'),n=document.getEl
   {const t9=performance.now(),c9=GBQ.lay+'|'+bt._k+'|'+bt.style.display;if(bqaFlPlace._c!==c9){bqaFlPlace._c=c9;bqaFlPlace._t0=t9;}else if(t9-bqaFlPlace._t0>700&&t9-(bqaFlPlace._t||0)<300)return;bqaFlPlace._t=t9;} /* (2026-11-11, optimisation) deux mesures de boîte par image pour rien : on remesure pendant 0,7 s après un changement (la barre qui entre en glissant), puis trois fois par seconde */
   const b=bt.getBoundingClientRect(),a=ac.getBoundingClientRect(),vu=b.height>8&&a.width>8,k=vu?Math.round(b.top+(b.height-44)/2)+':'+Math.round(a.left)+':'+Math.round(VP.w-a.right):'x';
   if(p._k===k)return;p._k=k;p.style.visibility=n.style.visibility=vu?'':'hidden';if(!vu)return;const q=k.split(':');p.style.top=n.style.top=q[0]+'px';p.style.left=q[1]+'px';p.style.right='auto';n.style.right=q[2]+'px';n.style.left='auto';}
-function bqaVide(){return GBQ.on&&GBQ.panOn&&document.documentElement.classList.contains('bqA')?{e:'vide',t:document.querySelector('#gBqPan .bqVideV')?'TOUT EST À TOI':GBQ.cat==='figure'?'TOUCHE UNE FIGURE':'TOUCHE UN OBJET'}:null;} /* rien de choisi (le rayon FIGURES avant le premier toucher) : la rangée reste, le bouton dit quoi faire — les flèches gardent leur place */
-Object.assign(I18N,{'TOUCHE UNE FIGURE':'TAP A TRICK','TOUCHE UN OBJET':'TAP AN ITEM'});
+function bqaVide(){return GBQ.on&&GBQ.panOn&&document.documentElement.classList.contains('bqA')?{e:'vide',t:document.querySelector('#gBqPan .bqVideV')?'TOUT EST À TOI':GBQ.cat==='figure'?(PC_CLAVIER?'CLIQUE SUR UNE FIGURE':'TOUCHE UNE FIGURE'):(PC_CLAVIER?'CLIQUE SUR UN OBJET':'TOUCHE UN OBJET')}:null;} /* (2026-12-10, passe debug Vercel) sur l'ORDINATEUR on clique : le bouton vide disait le geste du téléphone (comme INV_GESTE9) */ /* rien de choisi (le rayon FIGURES avant le premier toucher) : la rangée reste, le bouton dit quoi faire — les flèches gardent leur place */
+Object.assign(I18N,{'TOUCHE UNE FIGURE':'TAP A TRICK','TOUCHE UN OBJET':'TAP AN ITEM','CLIQUE SUR UNE FIGURE':'CLICK A TRICK','CLIQUE SUR UN OBJET':'CLICK AN ITEM'});
 const BQFS={k:'',S:null};
 function bqFigSelEl(pan){let el=document.getElementById('bqFigSel');if(el)return el;
   el=document.createElement('div');el.id='bqFigSel';el.setAttribute('role','group');
@@ -95299,7 +95379,7 @@ addEventListener('pointermove',e=>{
   gpx=e.clientX;gpy=e.clientY;});
 // ⚠ ORBITE BORNÉE À 7,8 m : au-delà on sortait par les murs et on traversait la servante et les
 // piles de pneus. Le décor est rangé POUR ce rayon (rien de posé à moins de 8,3 m du centre).
-addEventListener('wheel',e=>{if(!garageOn||PLQ.on||PLQ.prof)return;garageDist=THREE.MathUtils.clamp(garageDist+e.deltaY*.008,4.6,8.6);},{passive:true}); // plafond 7,8→8,6 (2026-09-05) : le zoom arrière par défaut est monté, la molette doit pouvoir suivre
+addEventListener('wheel',e=>{if(!garageOn||PLQ.on||PLQ.prof)return;if(e.target&&e.target.closest&&e.target.closest('#gTop,#gBottom,#gFlot,#gmBas,#gmListe,#modale,#gInv,#gHub,#gBqPan,#gBqCats,#prof,#plq,#tPanel,#confFen'))return; /* (2026-12-10, passe debug Vercel) la molette sur une liste (inventaire, vitrine du jour, rayons, missions, fenêtre) la fait défiler, elle seule : elle ne zoome plus la caisse derrière. Mêmes zones que le glissé du garage (pointerdown plus haut), plus les listes qui défilent */garageDist=THREE.MathUtils.clamp(garageDist+e.deltaY*.008,4.6,8.6);},{passive:true}); // plafond 7,8→8,6 (2026-09-05) : le zoom arrière par défaut est monté, la molette doit pouvoir suivre
 addEventListener('keydown',e=>{if(!garageOn||ecranWipe._on||PLQ.on||PLQ.prof||window.__introCouvre||document.getElementById('splash'))return; /* (audit p11) l'INTRO DU STUDIO couvre le garage ciel ouvert : Entrée lançait garJouer (caisse lâchée, musique de course) puis start() refusait tant que #splash existe — planté au menu. Même garde que start() */ /* (24/10, relecture : « Espace / I / P agissent-ils sur le garage derrière la plaque ? ») le profil ou l'atelier de la plaque ouverts par-dessus : le clavier ne touche plus le garage dessous (I ouvrait l'inventaire, les flèches changeaient la caisse, Entrée lançait la course) — comme la molette (preuve-clavier-profil) */if(GATL.on&&e.code==='Escape'){e.preventDefault();gAtelier(false);return;}if(INV.on){if(e.code==='Escape'||e.code==='KeyI'){e.preventDefault();invFerme();}return;}if(e.code==='KeyI'&&!e.repeat&&garAtelierLibre()){invOuvre();return;} /* (2026-10-04) L'INVENTAIRE au clavier : I l'ouvre, I ou Échap le referme */ if(e.code==='Escape'){if(!GAR.go&&gEl.classList.contains('missions'))garMisRetour();else if(!GAR.go&&!gEl.classList.contains('menu')&&(gModeM()==='shop'||gModeM()==='tous')){uiClic('retour');gModeVa('shop');} /* (2026-10-12, passe qualité) en BOUTIQUE, Échap = ◀ RETOUR (le même chemin que la touche), pas la sortie du garage */ else if(!GAR.go&&!gEl.classList.contains('menu')){if(window.__mRetour)ecranWipe(closeGarage);else ecranWipe(function(){if(started&&gameOver)accueilRetour();garMode('menu');});}}else if(e.code==='ArrowLeft'){if(!bqaClavier(-1))garageGo(-1);}else if(e.code==='ArrowRight'){if(!bqaClavier(1))garageGo(1);} /* (2026-11-11) en boutique version A, ← → suivent l'ordre AFFICHÉ de la liste (bqaPas), avec le bras et la bande qui se recentre */else if(e.code==='Enter'&&!e.repeat&&!document.querySelector('#modale.on')&&!gEl.classList.contains('shopRet')){e.preventDefault();garJouer();}}); // (passe qualité) pas de JOUER au clavier en BOUTIQUE : la touche JOUER y est masquée · même chemin que les flèches à l'écran (boutique comprise, premium exclues) · (2026-09-29) Entrée = JOUER, comme à l'accueil
 
 // ---------- BOUCLE ----------
@@ -98220,8 +98300,8 @@ function loop(now){
   if(MG.on)mgSt('b1 entrée (chargement, cadence)'); /* (lot MESURE-RAFALES) sous-tranche, ?perfrec=2 seulement ; sur sa ligne (fusion avec qa/portv) */
   loop._raf=requestAnimationFrame(loop); /* (2026-11-07, finition) l'identifiant : dbgStep annule l'image qu'un appel manuel programme (il empilait n boucles) */
   if(chargementTick(now)){loop._pn=now;last=now;return;} if(PVE.ph&&pveTick(now)){loop._pn=now;last=now;return;}if(PVE.lib.length||PVE.apres.length)pveLib(now); /* (2026-11-17, lot portv) LE PORTAIL ÉTALÉ : sous le voile, l'image ne fait que la construction — voir piste-prebati.js */ /* (2026-11-05, passe perf mobile 2, A2.a) le chargement sous la boule : une étape par image, sans dessiner — voir CHARGEMENT */
-  if(window.__introCouvre){loop._pn=now;last=now;return;} // (2026-10-22, Léo : « ça bug ») l'INTRO DU STUDIO couvre tout l'écran : dessous, le jeu ne calcule ni ne dessine rien (il faisait saccader le film, surtout sur un Mac chargé) — voir moteur/intro-161.js
-  if(lierDemarrage(now)){loop._pn=now;last=now;return;}
+  if(window.__introCouvre&&!froidVraie()){loop._pn=now;last=now;return;} /* (2026-12-10, LE FILM LIE LE RESTE) froidVraie : à froid, trois vraies images du menu sous le film, tout lié — voir interface/vignette-moteur.js */ // (2026-10-22, Léo : « ça bug ») l'INTRO DU STUDIO couvre tout l'écran : dessous, le jeu ne calcule ni ne dessine rien (il faisait saccader le film, surtout sur un Mac chargé) — voir moteur/intro-161.js
+  if(lierDemarrage(now)){if(froidLanceur())denseTick(now);loop._pn=now;last=now;return;} /* (2026-12-10) à froid : la chauffe se lance PENDANT que la 1re image se lie */
   if(DENSE.ok&&denseTick(now)){loop._pn=now;last=now;return;} /* (2026-11-13, demarrage-vite) LE CHARGEMENT DENSE : sous le serpent, l'image ne fait que du chargement — voir interface/vignette-moteur.js */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : les programmes de la 1re image se lient à côté, le jeu ne dessine pas encore — voir interface/vignette-moteur.js */
   if(CAD.ok&&cadSauteH(now))return; // (2026-10-14, passe perf mobile) LA CADENCE STABLE : cette image d'écran se saute, sans RIEN toucher — voir CAD — (2026-11-17, lot lenteur) par l'horloge du calage (cadSauteH, cadence.js)
   if((CAD.ok||PFR_ON)&&hcSaute(now))return; /* (2026-10-24) le téléphone au frais aussi (voir PFR_ON) */ /* (2026-10-23, audit mobile) hors course (accueil, garage) : 30 i/s sur les vieux paliers — voir HC */
@@ -100530,7 +100610,7 @@ function applyDPR(){ try{ const W=innerWidth,H=innerHeight;
      plus fort des deux. Sur l'ordi à l'accueil (VHD, sur-échantillonné : up9 < 1) rien ne change. */
   if(acesPass&&acesPass.uniforms.uSharp){const up9=Math.min(3,devicePixelRatio||1)/Math.max(.01,curDPR),piqN=up9>1.05?Math.min(PIQUE_NAT,(up9-1)*PIQUE_NAT):0;
     acesPass.uniforms.uSharp.value=PIQUE_ON?Math.max(piqN,Math.min(.45,(DPR_CAP-curDPR)/Math.max(.01,DPR_CAP)*1.5)):0;} // (tour 2) sous le plafond, le piqué compense (1,25/1,5 → .25 · 1,0/1,5 → .45)
-  if(slCv.width!==W||slCv.height!==H){slCv.width=W;slCv.height=H;}
+  {const k9=SL_K(),w9=Math.round(W*k9),h9=Math.round(H*k9);if(slCv.width!==w9||slCv.height!==h9||slCv._k!==k9){slCv._k=k9;slCv.width=w9;slCv.height=h9;}} /* (2026-12-10, passe debug Vercel) la toile du vent suit la densité hors ALLEGE (voir SL_K, boost-depart.js) */
   if(juiceCv&&(juiceCv.width!==W||juiceCv.height!==H)){juiceCv.width=W;juiceCv.height=H;} }catch(e){} }
 // PAUSE AUTO : l'appli passe en arrière-plan (onglet caché, app minimisée) → on gèle + on coupe le son
 addEventListener('visibilitychange',function(){ if(document.hidden&&started&&!gameOver&&!paused&&mode!=='boom')togglePause(); /* (2026-10-14, chasse aux bugs) PAS pendant l'EXPLOSION : la pause figeait la boule de feu, coupait le son de mort et rouvrait le panneau PAUSE au retour sur une partie déjà perdue — l'arrière-plan gèle déjà tout (plus d'images, contexte audio suspendu) ; au retour la mort avance comme au ⏸ (boomSkip, plus bas) */
@@ -100905,10 +100985,10 @@ const FILMW=(function(){
   }
   /* (2026-11-07, OPTI ULTIME : « étape rendu 326 ms = le 1er dessin du canevas 2D plein écran ») sur TÉLÉPHONE (TEL_NATIF), le film se dessine à 1,5 pixel de canevas par point d'écran au lieu de 2 : 44 % de pixels en moins
      sur le canevas plein écran (iPhone 13 Pro : 585 × 1 266 au lieu de 780 × 1 688). Plafond FIXE (pas « bas puis haut » : changer de taille referait `prepare` — logo, fracture — au milieu du film). `?intros=2` = comme avant, `?intros=N` règle le plafond (banc). */
-  const INTRO_S_MAX=(function(){const m=/[?&]intros=([\d.]+)/.exec(location.search);return m?Math.max(.6,+m[1]):(typeof TEL_NATIF!=='undefined'&&TEL_NATIF?1.5:2);})();
+  const INTRO_S_MAX=(function(){const m=/[?&]intros=([\d.]+)/.exec(location.search);return m?Math.max(.6,+m[1]):(typeof TEL_NATIF!=='undefined'&&TEL_NATIF?1.5:(typeof ALLEGE!=='undefined'&&ALLEGE)?2:3);})(); /* (2026-12-10, passe debug Vercel) l'ordinateur non allégé : plafond 3 (la colonne d'un 1440p voit une densité de 3,03 ; à 2 le film était étiré ×1,5) */
   function mesure(){
     const t=tailleEcran();W=t[0];H=t[1]; /* ce qui se VOIT (la fenêtre du cadre), jamais plus : un voile plus large que la fenêtre décalait tout le dessin (vu le 23/10 : logo énorme, coupé à droite) */
-    S=Math.max(.6,Math.min(devicePixelRatio||1,INTRO_S_MAX,Math.sqrt(2.2e6/(W*H)))); /* net sur un téléphone, borné en pixels : un grand écran ne coûte pas plus */
+    S=Math.max(.6,Math.min(devicePixelRatio||1,INTRO_S_MAX,Math.sqrt(((typeof TEL_NATIF!=='undefined'&&TEL_NATIF)||(typeof ALLEGE!=='undefined'&&ALLEGE)?2.2e6:3.2e6)/(W*H)))); /* (2026-12-10, passe debug Vercel) le budget du film sur l'ordinateur = celui de sa 3D (3,2 Mpx, PC_PX) ; téléphone et poste allégé : 2,2 Mpx, inchangé */ /* net sur un téléphone, borné en pixels : un grand écran ne coûte pas plus */
     cv.width=Math.round(W*S);cv.height=Math.round(H*S);cv.style.width=W+'px';cv.style.height=H+'px';cv.style.left='0';cv.style.top='0'; /* le dessin et l'écran font EXACTEMENT la même taille */
     ku=Math.max(.75,Math.min(W,H)/390);
     try{if(window.__ccSondeCrea)window.__ccSondeCrea('#toile S='+S.toFixed(2)+' '+cv.width+'x'+cv.height+' cap '+INTRO_S_MAX,performance.now(),0);}catch(e){} /* (2026-11-07) la sonde du serpent note la taille réelle de la toile du film (le plafond a-t-il agi ?) */
@@ -101082,6 +101162,7 @@ const FILMW=(function(){
     sp.style.touchAction='none';
     sp.addEventListener('pointerdown',function(ev){
       bDown=true;bMove=0;bLx=ev.clientX;bLy=ev.clientY;bLt=performance.now();bVy=0;bVp=0;
+      sonDuGeste(); /* (2026-12-10, passe debug Vercel) le contexte du film parti muet naît ici, dans le geste */
       try{if(SON&&filmMuet&&iAC&&!SON.dr){ /* le film partait muet : ce premier geste libère le son, la suite sonne */
         acReveil(iAC);filmMuet=false;SON.suite();SON.charge(iAC.currentTime+.05,(performance.now()-tLance)/1000-latV,pretT!==null);}}catch(x){}
     },true);
@@ -101254,13 +101335,14 @@ const FILMW=(function(){
      L'intro BOULE attendait son toucher sans jamais le dire (dIndice ne vit que dans le film du logo) : un testeur qui ne touche pas voit une
      planète qui tourne, sans fin. 2 s après que tout est prêt (pretT), le même « TOUCHE » discret que le logo, sous la boule. `?touche=ancien` : sans. */
   const TOUCHE_BOULE=!/[?&]touche=ancien\b/.test(location.search);
+  const INV_GESTE9=LANG==='fr'?(PC_CLAVIER?'CLIQUE':'TOUCHE'):(PC_CLAVIER?'CLICK':'TAP'); /* (2026-12-10, passe debug Vercel) sur l'ORDINATEUR on clique : « TOUCHE » sous la boule et sous le logo disait le geste du téléphone */
   function dToucheBoule(c,u){const a=lisse(2,2.8,u)*(.45+.25*Math.sin(u*3.1));if(a<=.01)return;
     c.save();c.globalAlpha=a;c.fillStyle='#fff1cf';c.textAlign='center';c.textBaseline='middle';c.font=Math.max(9,Math.round(11*ku))+'px "Press Start 2P",monospace';
-    c.fillText(LANG==='fr'?'TOUCHE':'TAP',W/2,Math.min(H-24*ku,H/2+Math.min(W,H)*.40));c.restore();}
+    c.fillText(INV_GESTE9,W/2,Math.min(H-24*ku,H/2+Math.min(W,H)*.40));c.restore();}
   function dIndice(c,t){ /* l'invitation, très discrète : le logo attend qu'on le touche */
     const a=lisse(0,.8,t-TL.slam-1.2)*(.45+.25*Math.sin((t-TL.slam)*3.1));if(a<=.01)return;
     c.save();c.globalAlpha=a;c.fillStyle='#fff1cf';c.textAlign='center';c.textBaseline='middle';c.font=Math.max(9,Math.round(11*ku))+'px "Press Start 2P",monospace';
-    c.fillText(LANG==='fr'?'TOUCHE':'TAP',W/2,Math.min(H-16*ku,LOGO.cy+1.55*LOGO.fs));c.restore();
+    c.fillText(INV_GESTE9,W/2,Math.min(H-16*ku,LOGO.cy+1.55*LOGO.fs));c.restore();
   }
   function dActe3(c,t,mode){
     const u=t-TL.slam,L=LOGO,cxL=W/2,cyL=L.cy,sk=mode?{x:0,y:0,r:0,k:1,a:0}:secousse(t),k=sk.k,ap=lisse(0,.2,u);
@@ -101571,8 +101653,14 @@ const FILMW=(function(){
     try{const pr=O.startRendering();if(pr&&pr.then)pr.then(fin,ko);else O.oncomplete=function(ev){fin(ev.renderedBuffer);};}catch(e){BUM.err=true;}
   }
   let dSon=.2; /* la marge (s) entre le toucher et le départ du son : de quoi construire le son sans que l'image ne saccade (réglée sur la durée mesurée) */
+  function sansGesteSon(){try{if(!navigator.userActivation&&navigator.getAutoplayPolicy)return navigator.getAutoplayPolicy('audiocontext')!=='allowed'; /* (2026-12-10, passe debug Vercel) Firefox 112 à 119 : getAutoplayPolicy sans navigator.userActivation (arrivé en 120), le film créait son AudioContext avant tout geste et Firefox écrivait « An AudioContext was prevented from starting automatically… » */ return !!(navigator.userActivation&&!navigator.userActivation.hasBeenActive)&&!(navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy('audiocontext')==='allowed');}catch(e){return false;}} /* (2026-12-10, passe debug Vercel) vrai = un AudioContext créé maintenant naîtrait suspendu (personne n'a touché la page) : Chrome écrit alors « The AudioContext was not allowed to start » en jaune dans la console, à la création ET à chaque resume() */
+  function sonDuGeste(){ /* (2026-12-10, passe debug Vercel) DANS le premier geste : le contexte que le film parti muet n'a pas créé (voir son), et le son du film construit dessus (~22 ms mesurés sur l'ordi) ; la suite (suite, charge, casse) ne change pas */
+    if(!filmMuet||SON||iAC||SANS_SON||!SND.sfx||!(VOL.sfx>0))return;
+    try{iAC=new (window.AudioContext||window.webkitAudioContext)();const v9=iAC.createGain();v9.gain.value=(typeof sfxVol==='function'?sfxVol():VOL.sfx);v9.connect(iAC.destination);VOL9=v9;SON=construitSon(iAC,0,v9);latV=0;}catch(e){}
+  }
   function son(geste){
     if(SANS_SON||!SND.sfx||!(VOL.sfx>0))return; /* mute SON ou curseur EFFETS à zéro : l'intro reste muette */
+    if(!geste&&!preAC&&sansGesteSon()){filmMuet=true;return;} /* (2026-12-10, passe debug Vercel) le film part tout seul et personne n'a encore touché la page : aucun contexte audio maintenant (deux avertissements jaunes dans la console PC) ; il naît au premier toucher (sonDuGeste), le film reste muet jusque-là, comme avant */
     try{iAC=preAC||new (window.AudioContext||window.webkitAudioContext)();}catch(e){iAC=null;preAC=null;return;}
     preAC=null;
     try{acReveil(iAC);}catch(e){}
@@ -101681,6 +101769,7 @@ const FILMW=(function(){
   }
   let musIntro=false; /* (plus rien ne la lance avant le ciel : voir tapBoule) */
   function passer(){
+    sonDuGeste(); /* (2026-12-10, passe debug Vercel) une touche du clavier (kd) ou un clic est aussi un premier geste : la casse y trouve son contexte */
     if(BOULE){tapBoule();return;}
     if(!lance||fini||casse||passee)return;passee=true;
     try{if(iAC&&iAC.state!=='running')acReveil(iAC);}catch(e){} /* le toucher libère le son (film muet) : la casse sonne */
@@ -101744,7 +101833,7 @@ const FILMW=(function(){
     if(!lance){try{attente();}catch(e){}return;}
     try{
       const t=(now-tLance)/1000-latV;
-      if(BOULE){if(pretT===null&&t>=BOULE_PRET_T&&(t>=20||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())))){FC.pret=performance.now(); /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet)SON.pret(iAC.currentTime+.02);}catch(e){}}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
+      if(BOULE){if(pretT===null&&t>=BOULE_PRET_T&&(t>=20||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())&&!froidFilmAttend()))){FC.pret=performance.now(); /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ni avant la fin estimée de la liaison */ /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet)SON.pret(iAC.currentTime+.02);}catch(e){}}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
       if(DEMO){const T=PERIODE_DEMO(),idx=Math.floor(Math.max(0,t)/T);if(idx>0)sonDemo(idx,t-idx*T);else sonDemo(0,t);rendu(t);return;}
       if(!ouvert&&t>=TL.noir)crea('ouvrir',ouvrir);
       if(!revele&&!doux&&!passee){ /* le jeu ne dessine rien derrière le film (voir `loop`), SAUF quelques images dans le NOIR COMPLET : ses accrocs du premier dessin (relecture du ciel, compilations) ne se voient pas là, et il reprend à chaud 0,5 s avant la casse */
@@ -101798,7 +101887,8 @@ const FILMW=(function(){
     }
   }
   function retient(){touchRetenu=true;try{if(preAC&&preAC.state!=='running')acReveil(preAC);}catch(e){}} /* (2026-11-09, debug) le toucher retenu RÉVEILLE le contexte audio DANS le geste : Safari iOS refuse resume() hors d'un geste, et le film lancé plus tard (minuterie) programmait tout son son sur une horloge figée, qui partait d'un bloc au toucher de la boule */
-  function kd(){if(!lance&&!fini){if(INTRO_AP&&!pretIntro){retient();return;}lancer(true);}else if(lance&&performance.now()-tLance>600)passer();}
+  function kd(e){if(e&&(e.ctrlKey||e.metaKey||e.altKey||/^(Control|Shift|Alt|AltGraph|Meta|OS|Escape|CapsLock)$/.test(e.key)))return; /* (2026-12-10, passe debug Vercel) une touche qui n'est pas un geste pour le navigateur (Ctrl, Maj, Alt, Cmd, Échap, et les raccourcis Ctrl+Maj+I / Cmd+Opt+I qui ouvrent les outils de développement) ne lance plus le film ni la casse : la boule explosait MUETTE et Chrome écrivait 91 avertissements « AudioContext was not allowed to start » dans la console de qui ouvrait l'inspecteur */
+    if(!lance&&!fini){if(INTRO_AP&&!pretIntro){retient();return;}lancer(true);}else if(lance&&performance.now()-tLance>600)passer();}
   function pose(e){try{const r=cv.getBoundingClientRect();TOUCH={x:e.clientX-r.left,y:e.clientY-r.top};}catch(x){TOUCH=null;}}
   function remesure(){pciDer=-1e9;if(fini||casse)return;mesure();if(lance){if(PCI_ON&&prepEn===W+'x'+H+'x'+S){PCI_N.prepEvitees++;return;}try{if(ROT_ETALE)prepareEtale();else prepare();}catch(e){}}else if(ROT_ETALE&&prepEn&&prepEn!==W+'x'+H+'x'+S){try{prepareEtale();}catch(e){}}} /* (LE PIVOT PENDANT L'INTRO) étalée sur le téléphone, et refaite aussi AVANT le film */ /* (passe perf PC) un `resize` qui ne change ni la taille ni l'échelle (le zoom du cadre bureau en envoie) ne refait plus tout le film : boule, logo, fracture étaient refaits À L'IDENTIQUE (même règle que `lancer` et `chauffe`) */
 
@@ -101833,7 +101923,7 @@ const FILMW=(function(){
   });
   function autoLance(){ /* le film part TOUT SEUL : le navigateur dit si le son est permis sans toucher (sinon le film passe muet, la casse sonnera au toucher) */
     if(lance||fini)return;
-    let A=null;if(!SANS_SON&&SND.sfx&&VOL.sfx>0){try{A=(INTRO_AP&&preAC)||crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){A=null;}}
+    let A=null;if(!SANS_SON&&SND.sfx&&VOL.sfx>0&&((INTRO_AP&&preAC)||!sansGesteSon())){try{A=(INTRO_AP&&preAC)||crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){A=null;}}
     if(!A){lancer(false);return;}
     preAC=A;let fait=false;const go=function(){if(fait)return;fait=true;if(lance){if(A!==iAC)try{A.close();}catch(e){}return;}lancer(false);}; /* (24/10, relecture : « le son de l'intro coupé net ») un toucher pendant l'attente de A.resume() (≤ 0,3 s) lance le film SUR A (son() prend preAC) : A n'est fermé que s'il n'a pas servi — avant, le film tapé tôt passait muet */
     try{if(!DEPART_LENT&&(A.state==='running'||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))){go();return;}A.resume().then(go,go);}catch(e){go();} /* (2026-11-05) le navigateur le laisse sonner d'emblée, ou personne n'a encore touché la page (resume() ne répondrait jamais) : on part tout de suite, muet dans ce second cas (son() le voit), le toucher libérera le son */
@@ -101854,7 +101944,7 @@ const FILMW=(function(){
   function pageCalme(){
     if(!CALME_ON||performance.now()-calmeT0>14000)return true;
     if(document.readyState!=='complete'||!chauffeOk)return false;
-    return (window.__imagesJeu|0)>=3&&calmeBons>=(FILM_CH?FILM_CALME:40); /* le jeu a lié ses programmes ET dessiné ses premières images (c'est ça, la chauffe qui gelait l'explosion) */
+    return ((window.__imagesJeu|0)>=3||(FROID.on&&!FROID.fini))&&calmeBons>=(FILM_CH?FILM_CALME:40); /* (2026-12-10, LE FILM LIE LE RESTE) à froid : les premières images du jeu se dessinent SOUS le film, tout lié, avant que la boule soit prête (froidFilmAttend, froidVraie) */ /* le jeu a lié ses programmes ET dessiné ses premières images (c'est ça, la chauffe qui gelait l'explosion) */
   }
   function essaiAuto(n){ /* attendre que le DOM soit prêt, la police du film chargée et la fenêtre visible */
     if(lance||fini)return;
@@ -101872,9 +101962,10 @@ const FILMW=(function(){
     try{
       if(!chauffeOk)return 'chauffe-intro';
       if(!CHARGEMENT.fini)return 'etapes';
-      if(LIER.dem!==2||(LIER.X&&!lierPret()))return 'lier';
-      if(!(engChaudI>ENGINE_TIERS.length&&CHAUFFE_R.fait))return 'chauffe';
+      if(!(FROID.on&&!FROID.fini)&&(LIER.dem!==2||(LIER.X&&!lierPret())))return 'lier'; /* (2026-12-10, LE FILM LIE LE RESTE, vignette-moteur.js) à froid : la 1re image liée suffit, la puce lie le reste pendant le film */
+      if(!(engChaudI>ENGINE_TIERS.length&&(CHAUFFE_R.fait||FROID.lance)))return 'chauffe'; /* à froid : tout LANCÉ (FROID.lance) ; la scène entière passe par la puce au menu */
       if(CHAUFFE_R.ap>=0)return 'tôles';
+      if(froidVif())return 'moteur-vif'; /* à froid : le second contexte (liaison synchrone) finit sous le serpent */
       if(!FILM_CH&&PREB.on&&PREB.W&&PREB.dep&&!PREB.fait)return 'depart-avance'; /* (2026-11-15, LE FILM CHARGE LE RESTE) en route : le film le finit lui-même, par tranches (filmTranche) ; pas encore commencé : toujours attendu ici (son début est un bloc) */
       if(FILM_CH&&filmPasLong())return 'depart-avance'; /* (2026-11-16, 3e passe) le pas long connu du départ d'avance se fait encore sous le serpent (voir filmPasLong) */
       if(DENSE.ok&&PREB.on&&!PREB.W&&!PREB.fait&&PREB.echecs<3){const c9=prebDepCible();if(c9&&c9.t!==PREB.non)return 'depart-avance';} /* (2026-11-13, LE CHARGEMENT DENSE) les tôles n'attendent plus le départ d'avance : c'est le film qui l'attend (avant, il partait après les tôles, donc après lui) */
@@ -101905,7 +101996,7 @@ const FILMW=(function(){
     if(!(ms>0))return;
     if(a<FC.repos){FC.sautees++;return;}
     if(!noir&&(a-now>FILM_MS+6||FC.long)){FC.long=0;FC.sautees++;return;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
-    FILM_TR.fin=performance.now()+ms;try{prebTick(now);}catch(x){}finally{FILM_TR.fin=0;}
+    FILM_TR.fin=performance.now()+ms;try{froidFait(function(){prebTick(now);});}catch(x){}finally{FILM_TR.fin=0;}
     const d=performance.now()-a;
     if(d>ms+6&&FC.longs.length<16)FC.longs.push([+tf.toFixed(2),Math.round(d),filmPhase()]); /* (3e passe) les tranches qui débordent : quand, combien, dans quelle phase du départ d'avance (dbgIntro.film().longs) */
     if(noir){FC.nN++;FC.msN+=d;}else{FC.n++;FC.ms+=d;if(d>FC.pire)FC.pire=d;if(d>FILM_MS+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;}
@@ -101921,7 +102012,7 @@ const FILMW=(function(){
       const a=performance.now();
       if(a<FC.repos||a-now>FILM_MS+6||FC.long){FC.long=0;FC.sautees++;return;}
       const n0=GAB_FOND.n,s9=PAL.B.gabFondMs;PAL.B.gabFondMs=[FILM_MS,FILM_MS,FILM_MS,FILM_MS,FILM_MS,FILM_MS];
-      try{jadeGabFond();}finally{PAL.B.gabFondMs=s9;}
+      try{froidFait(jadeGabFond);}finally{PAL.B.gabFondMs=s9;}
       if(GAB_FOND.n===n0)return; /* refusé (chauffe, volet…) : rien de fait, l'image suivante réessaie */
       const d=performance.now()-a;FC.gN++;FC.gMs+=d;if(d>FC.pire)FC.pire=d;if(d>FILM_MS+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;
       if(JADE.geos||GAB_FOND.fini)FC.gFin=performance.now();
@@ -101957,13 +102048,14 @@ const FILMW=(function(){
      note l'instant (s depuis l'origine de la page) où elle s'est libérée ; la DERNIÈRE de la liste désigne le chantier suivant. La ligne dit aussi le nombre de programmes
      liés, le chargement dense (images, pas, tôles, ms : DENSE, vignette-moteur.js) et l'état du téléphone : économie d'énergie (`__ccEco`), thermique (`__ccThermique`
      0 nominal … 3 critical), branché (`__ccBranche` : 1 non · 2 en charge · 3 plein ; « ? » hors de l'app). Lecture seule : rien ne change dans le jeu. */
-  const INTRO_ORDRE=['chauffe-intro','etapes','lier','chauffe','tôles','depart-avance','photos','lit','coup-appui'],INTRO_LIB={},INTRO_VU={};
+  const INTRO_ORDRE=['chauffe-intro','etapes','lier','chauffe','tôles','moteur-vif','depart-avance','photos','lit','coup-appui'],INTRO_LIB={},INTRO_VU={};
   function introLibere(manque,t){const i=manque?INTRO_ORDRE.indexOf(manque):INTRO_ORDRE.length;if(manque)INTRO_VU[manque]=1;
     for(let k=0;k<i;k++)if(INTRO_LIB[INTRO_ORDRE[k]]==null)INTRO_LIB[INTRO_ORDRE[k]]=t;}
   function introDetail(){const L=[]; /* (2026-11-16) en morceaux : « chargement » les prend tant qu'elle tient (voir ligneTient) ; l'état du téléphone part sur « chargement2 » */
     try{const l=INTRO_ORDRE.filter(function(k){return INTRO_VU[k]&&INTRO_LIB[k]!=null;}).map(function(k){return k+' '+(Math.round(INTRO_LIB[k]/100)/10);});L.push('libérés : '+(l.length?l.join(', '):'-'));}catch(x){}
     try{L.push('programmes '+((renderer.info&&renderer.info.programs)?renderer.info.programs.length:'-'));}catch(x){}
     try{L.push('dense '+(DENSE.ok?DENSE.img+' im, '+DENSE.pas+' pas, '+DENSE.toles+' tôles, '+Math.round(DENSE.ms)+' ms':'non'));}catch(x){}
+    try{if(FROID.on)L.unshift('FROID '+Math.round(FROID.msP)+' ms/programme, reste '+(Math.round(FROID.reste/100)/10)+' s au film');}catch(x){}
     return L;}
   function introEtat(){try{const e=window.__ccEco,th=window.__ccThermique,b=window.__ccBranche|0;
       return 'éco '+(e==null?'?':(e|0))+', thermique '+(th==null?'?':(th|0))+', branché '+(b===1?'non':b===2?'en charge':b===3?'plein':'?');}catch(x){return '';}}
@@ -101973,7 +102065,7 @@ const FILMW=(function(){
       window.__ccNote('chargement',ligneTient(['mode '+INTRO_AP+(manque?' · PLAFOND '+Math.round(INTRO_PLAFOND/1000)+' s, manque « '+manque+' »':'')+' · prêt en '+(Math.round(t/100)/10)+' s : lier '+(LIER.msDem|0)+' ms, chauffe '+(CHAUFFE_R.ms|0)+' ms, photos '+((typeof PHQ!=='undefined'&&PHQ.q)?PHQ.q.length:'-')+' restantes, étapes '+(CHARGEMENT.ms.length),touchRetenu?'toucher retenu':''].concat(introDetail())));}catch(x){}
   }
   function introPartir(manque){
-    if(lance||fini||pretIntro)return;pretIntro=true;window.__ccFilmPart=true;introNote(manque); /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
+    if(lance||fini||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */window.__ccFilmPart=true;introNote(manque); /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
     try{ouvrir();}catch(e){} /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
     if(FILM_CH&&FILM_BANQUE){try{if(window.CCSON&&window.CCSON.filmDebut)FC.banque=window.CCSON.filmDebut()?1:0;}catch(e){}} /* (2026-11-15, LE FILM CHARGE LE RESTE) la 2e banque de sons : son fichier est LU ici (l'arrêt d'avant-film, sous le serpent : rien d'autre ne travaille), le film n'aura qu'à relever ses sons, par tranches */
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :
@@ -103260,6 +103352,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
        impossible d'annuler en glissant hors du bouton. `click` est le geste natif : il part au relâcher, et le
        navigateur l'annule tout seul si le doigt a glissé (défilement). Même chose pour la souris. */
     mob.addEventListener('click',mHit);
+    mob.addEventListener('keydown',function(e){if(e.code!=='Enter'||e.repeat||!e.target||!e.target.matches||!e.target.matches('[data-m][role="button"]'))return;e.preventDefault();e.stopPropagation();e.target.click();}); /* (2026-12-10, passe debug Vercel) ENTRÉE SUR LA TOUCHE QUI A LE FOCUS : GARAGE, RÉGLAGES et ⌂ de l'écran de fin (tabindex 0, contour :focus-visible) n'avaient pas d'écouteur clavier, et Entrée remontait jusqu'à la branche de mort de curseurs.js, qui cliquait REJOUER. La touche focalisée reçoit maintenant son propre clic (mHit, même garde de 600 ms) et Entrée ne remonte plus */
     try{bqTap2($t('mDead'),'.pbtn');}catch(e){} /* (2026-12-09, passe debug Vercel) l'écran de fin au deuxième doigt : mort le pouce resté sur le volant (TCTL.fant), REJOUER, CONTINUER, ×2, GARAGE… ne recevaient aucun `click` (iOS n'en fait pas pour un toucher secondaire, voir le ⏸ et la feuille de pause plus haut). bqTap2 (boutique-scene-1.js) en fait un el.click() : mêmes écouteurs, même garde de 600 ms ; un doigt seul garde son clic natif */
   }
   // L'ancien overlay lançait la partie AU MOINDRE CLIC, n'importe où. Avec de vrais écrans, c'est un

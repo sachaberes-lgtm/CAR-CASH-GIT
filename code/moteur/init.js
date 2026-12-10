@@ -432,7 +432,7 @@ function applyDPR(){ try{ const W=innerWidth,H=innerHeight;
      plus fort des deux. Sur l'ordi à l'accueil (VHD, sur-échantillonné : up9 < 1) rien ne change. */
   if(acesPass&&acesPass.uniforms.uSharp){const up9=Math.min(3,devicePixelRatio||1)/Math.max(.01,curDPR),piqN=up9>1.05?Math.min(PIQUE_NAT,(up9-1)*PIQUE_NAT):0;
     acesPass.uniforms.uSharp.value=PIQUE_ON?Math.max(piqN,Math.min(.45,(DPR_CAP-curDPR)/Math.max(.01,DPR_CAP)*1.5)):0;} // (tour 2) sous le plafond, le piqué compense (1,25/1,5 → .25 · 1,0/1,5 → .45)
-  if(slCv.width!==W||slCv.height!==H){slCv.width=W;slCv.height=H;}
+  {const k9=SL_K(),w9=Math.round(W*k9),h9=Math.round(H*k9);if(slCv.width!==w9||slCv.height!==h9||slCv._k!==k9){slCv._k=k9;slCv.width=w9;slCv.height=h9;}} /* (2026-12-10, passe debug Vercel) la toile du vent suit la densité hors ALLEGE (voir SL_K, boost-depart.js) */
   if(juiceCv&&(juiceCv.width!==W||juiceCv.height!==H)){juiceCv.width=W;juiceCv.height=H;} }catch(e){} }
 // PAUSE AUTO : l'appli passe en arrière-plan (onglet caché, app minimisée) → on gèle + on coupe le son
 addEventListener('visibilitychange',function(){ if(document.hidden&&started&&!gameOver&&!paused&&mode!=='boom')togglePause(); /* (2026-10-14, chasse aux bugs) PAS pendant l'EXPLOSION : la pause figeait la boule de feu, coupait le son de mort et rouvrait le panneau PAUSE au retour sur une partie déjà perdue — l'arrière-plan gèle déjà tout (plus d'images, contexte audio suspendu) ; au retour la mort avance comme au ⏸ (boomSkip, plus bas) */

@@ -81,12 +81,12 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
     b.setAttribute('style','position:fixed;inset:0;z-index:99999;background:#07050f;color:#ffd75e;box-sizing:border-box;'+
       'font:8px/1.8 var(--pix);padding:calc(var(--ccT,env(safe-area-inset-top,0px)) + 28px) 24px calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 24px);overflow:auto;-webkit-user-select:text;user-select:text');
     b.innerHTML='<div style="font:14px/1.5 var(--pix);color:#fff;margin-bottom:10px">'+(en?'CASH CAR hit a snag.':'CASH CAR a calé.')+'</div>'+
-      '<div style="font:10px/1.7 var(--pix);color:#c9bdf0;margin-bottom:22px">'+(en?'Tap RESTART: your progress is saved.':'Touche RELANCER : ta progression est sauvegardée.')+'</div>'+
+      '<div style="font:10px/1.7 var(--pix);color:#c9bdf0;margin-bottom:22px">'+(document.documentElement.classList.contains('pcClavier')?(en?'Click RESTART: your progress is saved.':'Clique sur RELANCER : ta progression est sauvegardée.'):(en?'Tap RESTART: your progress is saved.':'Touche RELANCER : ta progression est sauvegardée.')) /* (2026-12-10, passe debug Vercel) l'ORDINATEUR (html.pcClavier) clique */+'</div>'+
       '<button id="ccRelance" style="display:block;width:100%;max-width:360px;min-height:56px;margin:0 0 28px;border:0;font:12px var(--pix);letter-spacing:1px;color:#3a1800;background:linear-gradient(180deg,#ffe78e,#f7ae16);box-shadow:0 5px 0 #9c5200;cursor:pointer">'+(en?'RESTART':'RELANCER')+'</button>'+
       '<div style="color:#ff5e7a;margin-bottom:6px">'+esc(titre)+(detail?'\n'+esc(detail):'')+'</div>'+
       '<div style="color:#6b6290;white-space:pre-wrap">'+esc(diag())+'</div>';
     (document.body||document.documentElement).appendChild(b);
-    try{document.getElementById('ccRelance').addEventListener('click',function(){location.reload();});}catch(_){}
+    try{document.getElementById('ccRelance').addEventListener('click',function(){var R9=window.__ccRates||[],p9=0,fin9=function(){if(p9)return;p9=1;location.reload();};if(!R9.length||typeof fetch!=='function'){fin9();return;}setTimeout(fin9,8000);Promise.all(R9.map(function(u){return fetch(u,{cache:'reload'}).then(function(r){return r.arrayBuffer();}).catch(function(){});})).then(fin9,fin9);});}catch(_){} /* (2026-12-10, passe debug Vercel) RELANCER re-télécharge d'abord en entier (cache:'reload', corps lu) les scripts du site qui n'ont pas été reçus : une 404 gardée « immutable » un an dans le cache HTTP est écrasée au lieu d'être relue ; sans fichier raté, rechargement simple comme avant */
   };
   /* (2026-09-26, passe débogage) CES ÉCOUTEURS GARDENT LE DÉMARRAGE, PAS LA PARTIE. Ils restaient armés toute la session : la moindre
      erreur tardive (hors du try/catch de la boucle) ou une promesse rejetée — `AC.resume()` au retour d'arrière-plan sur iPhone, un
@@ -202,7 +202,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
       return F.apply(this,a);};};
     var oST=ST,oRAF=RAF;
     window.setTimeout=enrobe(oST,'minuteur');window.requestAnimationFrame=enrobe(oRAF,'image');
-    try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){tache('tâche longue',e.startTime,e.duration);});}).observe({entryTypes:['longtask']});}catch(_){}
+    try{if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0)new PerformanceObserver(function(l){l.getEntries().forEach(function(e){tache('tâche longue',e.startTime,e.duration);});}).observe({entryTypes:['longtask']});}catch(_){} /* (2026-12-10, passe debug Vercel) seulement là où « longtask » existe (Chrome, Edge) : Firefox écrivait deux avertissements à chaque lancement (« Ignoring unsupported entryTypes: longtask. », « No valid entryTypes; aborting registration. ») ; Safari ne l'a pas non plus */
     document.addEventListener('visibilitychange',function(){vc=now();});
     /* le pouls du fil principal : un minuteur de 30 ms ; un retard > 100 ms = le fil était pris */
     var pouls=function(){if(fini)return;var n=now();if(n-hbT>100)garde(TIM,{t0:hbT,t1:n});hbT=n;ST(pouls,30);};ST(pouls,30);
@@ -255,7 +255,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
      jusqu'à l'écouteur ci-dessus (et n'a pas de message) ; prise en capture, elle laisse une ligne « chargement » dans la boîte noire. Adresses relatives
      seulement : un script tiers bloqué (la pub) ne note rien. */
   addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='SCRIPT')return;var u=t.getAttribute('src')||'';if(!u||/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u))return;
-    try{window.__ccNote('chargement','fichier non reçu : '+u.split('?')[0]);}catch(_){}},true);
+    try{window.__ccNote('chargement','fichier non reçu : '+u.split('?')[0]);}catch(_){}try{(window.__ccRates=window.__ccRates||[]).push(t.src);}catch(_){}},true); /* (2026-12-10, passe debug Vercel) l'adresse du script raté est gardée pour RELANCER : vercel.json sert aussi les 404 de jeu.*.js, vendor/ et assets/ en « immutable » un an, et un simple rechargement relisait la 404 du cache */
   // LE CHIEN DE GARDE : 8 s sans que la boucle ait tourné une seule fois = ce n'est plus un chargement long.
   // (2026-09-29, audit de sortie) une erreur ISOLÉE dans la boucle (rattrapée, la partie continue) posait l'écran plein — on vérifie qu'elle
   // REVIENT : la boucle la réécrit à chaque image quand elle plante vraiment ; une exception d'une seule image ne revient pas.

@@ -123,7 +123,7 @@ function pcVoile(rendre){
       '#portC.go canvas{animation:pcAvance 1.5s cubic-bezier(.25,.55,.35,1) both}@keyframes pcAvance{from{transform:scale(1)}to{transform:scale(1.16)}}';
     document.head.appendChild(st);}
   cancelAnimationFrame(PCV.raf);clearTimeout(PCV.tS);
-  const k=Math.min(1.5,window.devicePixelRatio||1),w=Math.max(2,Math.round(VP.w*k)),h=Math.max(2,Math.round(VP.h*k));
+  const k=ALLEGE?Math.min(1.5,window.devicePixelRatio||1):Math.min(window.devicePixelRatio||1,Math.max(1.5,curDPR)),w=Math.max(2,Math.round(VP.w*k)),h=Math.max(2,Math.round(VP.h*k)); /* (2026-12-10, passe debug Vercel) L'IMAGE QU'ON TRAVERSE À LA DÉFINITION DE LA 3D : sur l'ordinateur (iframe zoomée de la page-cadre, densité vue ~2 à 3) la copie du portail était réduite à 1,5 pixel par point puis réétirée plein écran (×1,4 à ×2 de flou à chaque changement de map). Hors ALLEGE elle prend la résolution de la toile 3D (curDPR), jamais plus que l'écran. Le téléphone (ALLEGE) : inchangé. */
   if(PCV.cv.width!==w||PCV.cv.height!==h){PCV.cv.width=w;PCV.cv.height=h;PCV.src.width=w;PCV.src.height=h;}
   PCV.fen=true;
   /* (3e tour) PAS DE RENDU EN PLUS : au sol, l'image qu'on traverse est recopiée juste APRÈS le rendu normal de cette image (pcCopie, appelée

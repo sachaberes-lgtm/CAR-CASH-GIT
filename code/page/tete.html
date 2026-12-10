@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CASH CAR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">
+<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png">
 <!-- ================= L'ÉDITION, ET LA COLONNE DE L'ORDI (2026-09-28) =================
      Sacha : « quand on ouvre cette version, la disposition des affichages de la version PC et de la version mobile verticale doit
@@ -65,7 +65,7 @@ const EDITION='mobile';
   var base=window.devicePixelRatio||1,fe=window.frameElement,pd=window.parent.devicePixelRatio||1;
   if(base>pd*1.05)return; /* Chrome : la densité du jeu contient déjà le zoom du cadre */
   window.CC_DPR_CADRE=true; /* (2026-11-06) drapeau : `?vhd15=0` retire le ×1,5 de la vitrine du garage dans le cadre (voir vhdDpr). (2026-11-06, Léo, après comparaison A/B/C : « le rendu B est largement mieux, pour tout le monde ») la vitrine garde son ×1,5 : 1,4 × 1,5 = 2,1 */
-  Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){try{return pd*Math.max(1,fe.getBoundingClientRect().width/Math.max(1,window.innerWidth));}catch(e){return base;}}});}catch(e){}})();
+  Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){try{return /* (2026-12-10, passe debug Vercel) la densité de la page-cadre relue à chaque lecture : figée au chargement, elle restait celle du 1er écran quand la fenêtre passait sur un écran de densité différente */ (window.parent.devicePixelRatio||pd)*Math.max(1,fe.getBoundingClientRect().width/Math.max(1,window.innerWidth));}catch(e){return base;}}});}catch(e){}})();
 if(/[?&]portes=haut\b/.test(location.search))document.documentElement.classList.add('portesHaut'); /* (2026-10-20, Léo : « le mission, le shop, tu remets ça en dessous ») les portes du garage sous le nom (Sacha, 19/10) : seulement avec ?portes=haut */
 if(/[?&]garage=(leo|avant)\b/.test(location.search))document.documentElement.classList.add('garLeo'); /* (2026-10-19, Sacha) LE GARAGE QUI PREND TOUT L'ÉCRAN (la feuille garageHaut) est le défaut ; ?garage=leo (ou =avant) rend le garage d'avant */
 if(/[?&]garjouer=0\b/.test(location.search))document.documentElement.classList.add('sansGarJouer'); /* (2026-10-18) le JOUER de l'inventaire et de la boutique, coupé : voir <style id="jouerGarage"> */
@@ -133,7 +133,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
        (2026-11-16, Sacha : « certains boutons de l'interface ont été mal redimensionnés, notamment l'écran d'accueil » : à 693 × 390 les boutons de l'accueil s'affichaient 47 % plus gros qu'avant) ;
        une très large s'arrête à 1 000 (bandes noires sur les côtés) ; une fenêtre debout donne au jeu 390 px de large et au moins 844 de haut (sa mise en page debout). Le zoom (ou l'échelle, si le navigateur ne propage pas le zoom) l'agrandit à la fenêtre. */
     var pose=function(){if(pose.fait||!document.body)return;pose.fait=1; /* (2026-12-09, passe debug Vercel) LE CADRE POSÉ DÈS LE DÉBUT DU CORPS : appelé par le 1er script du <body> (debut-corps.html), sans attendre la fin des ~1 Mo de document inerte ; les deux téléchargements du HTML ne se suivent plus. DOMContentLoaded reste en filet */
-      var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=/[?&]cadre=scale\b/.test(q)?'scale':'zoom',lw=844,lh=390;
+      var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=(/[?&]cadre=scale\b/.test(q)||!(window.CSS&&CSS.supports&&CSS.supports('zoom','2')))?'scale':'zoom',lw=844,lh=390; /* (2026-12-10, passe debug Vercel) SANS ZOOM CSS (Firefox < 126, dont l'ESR 115 de Windows 7/8.1 et des vieux macOS) : f.style.zoom n'y fait rien, l'iframe garde 844 px et le contrôle au chargement (innerWidth = lw) la croyait agrandie, si bien que le jeu restait en petit dans le coin haut-gauche. Là, l'échelle (transform) d'emblée */
       f.id='colonne';f.setAttribute('aria-label','CASH CAR');f.setAttribute('allow','autoplay; fullscreen; gamepad');
       f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.appendChild(f);document.body.appendChild(tel);
       var cadre=function(){var W=Math.max(1,innerWidth),Hh=Math.max(1,innerHeight),a=W/Hh;
@@ -143,7 +143,8 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
         f.style.width=lw+'px';f.style.height=lh+'px';
         if(MODE==='zoom'){f.style.transform='';f.style.zoom=z.toFixed(4);}else{f.style.zoom='';f.style.transformOrigin='0 0';f.style.transform='scale('+z.toFixed(4)+')';}
         ts.width=(lw*z)+'px';ts.height=(lh*z)+'px';ts.padding='0';ts.borderRadius='0';ts.left=((W-lw*z)/2)+'px';ts.top=((Hh-lh*z)/2)+'px';};
-      cadre();addEventListener('resize',function(){cadre();try{f.contentWindow.dispatchEvent(new Event('resize'));}catch(_){}});
+      var rz=function(){cadre();try{f.contentWindow.dispatchEvent(new Event('resize'));}catch(_){}};cadre();addEventListener('resize',rz);
+      (function suitDpr(){try{var m=matchMedia('(resolution: '+devicePixelRatio+'dppx)'),h=function(){m.removeEventListener('change',h);rz();suitDpr();};m.addEventListener('change',h);}catch(_){}})(); /* (2026-12-10, passe debug Vercel) L'AUTRE ÉCRAN : glisser la fenêtre vers un écran de densité différente ne change pas sa taille CSS, donc aucun resize. La densité est écoutée ici et le jeu reçoit le même resize qu'au redimensionnement (il relit alors devicePixelRatio, palier-appareil.js) */
       f.addEventListener('load',function(){try{var iw=f.contentWindow.innerWidth,ih=f.contentWindow.innerHeight;if(MODE==='zoom'&&(Math.abs(iw-lw)>3||Math.abs(ih-lh)>3)){MODE='scale';cadre();}}catch(_){}});
       window.__tourneLbl=function(){}; /* applyLangDOM le rappelle : plus de boutons ici */
       var donne=function(){try{f.contentWindow.focus();}catch(_){}};
@@ -173,7 +174,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
        cadre dessine l'écran arrondi + l'encoche, par-dessus l'image comme sur le vrai. `?encoche=0` = sans. */
     var en=null;if(ENC){en=document.createElement('div');en.id='encoche';tel.appendChild(en);
       document.documentElement.classList.add('encoche');}
-    var MODE=/[?&]cadre=scale\b/.test(q)?'scale':'zoom'; // voir « LE ZOOM NE PASSE PAS PARTOUT » plus bas
+    var MODE=(/[?&]cadre=scale\b/.test(q)||!(window.CSS&&CSS.supports&&CSS.supports('zoom','2')))?'scale':'zoom'; /* (2026-12-10, passe debug Vercel) sans zoom CSS (Firefox < 126) : l'échelle d'emblée, comme la page-cadre PC */ // voir « LE ZOOM NE PASSE PAS PARTOUT » plus bas
     var TEL_B=en?11:0; // la lunette du 13 Pro ≈ 11 pt de chaque côté de l'écran (sans encoche : l'écran nu, comme avant)
     var cadre=function(){
       // de l'air autour du boîtier ; en bas la place du bouton TOURNER et du numéro de version
@@ -234,7 +235,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
       if(/^(Space|Arrow|Shift|Escape|Enter)/.test(e.code))e.preventDefault();donne();});});
   });
 })();
-</script>
+</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
 <script>
 /* LA RÉGIE ADSENSE (2026-10-15 soir, Sacha : « branche les vraies pubs sur le site web avec Google AdSense (jeux H5) ») — le chargeur de
    l'Ad Placement API de Google (« H5 Games Ads »), côté page ; le côté jeu (adBreak de type reward → la SECONDE CHANCE) est le bloc

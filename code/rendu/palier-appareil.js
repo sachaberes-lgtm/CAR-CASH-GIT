@@ -140,7 +140,7 @@ function texLibere(tex){if(!tex||tex._lib)return tex;tex._lib=1;const av=tex.onU
   tex.onUpdate=function(t){if(av)av(t);t.onUpdate=av||null;if(PAL.b('memToiles',0)||ALLEGE){toileRend(t.image);MEM_TOILES.n++;} /* (2026-11-05, jury RND-03) tout téléphone (ALLEGE), pas seulement les paliers ancien/moyen : un iPhone récent est au palier 0 */};return tex;}
 const MEM_TOILES={n:0};window.dbgToiles=function(){return {palier:PAL.n,actif:PAL.b('memToiles',0)||ALLEGE,rendues:MEM_TOILES.n};}; // (dev) combien de toiles ont été rendues
 function palPuce(gl9){ // (après la création du contexte) la puce graphique, là où le navigateur la dit (Android) : une puce d'entrée de gamme rabat le palier
-  try{const x=gl9.getExtension('WEBGL_debug_renderer_info'),r=x?String(gl9.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):'';PAL.puce=r;posteVu(r);
+  try{const ff9=/Firefox\//.test(navigator.userAgent),x=ff9?null:gl9.getExtension('WEBGL_debug_renderer_info'),r=x?String(gl9.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):ff9?String(gl9.getParameter(gl9.RENDERER)||''):''; /* (2026-12-10, passe debug Vercel) Firefox : RENDERER rend la même puce (assainie), sans l'avertissement de dépréciation à chaque lancement */PAL.puce=r;posteVu(r);
     if(PAL.src==='?palier'||PAL.src==='appris en course'||!IS_MOBILE||FORCE_TEL)return;
     const vieux=/Adreno \(TM\) [1-5]\d\d|Mali-(4|T\d|G5[127]|G3\d|G71|G72)|PowerVR (SGX|Rogue G[6E])|Apple A(7|8|9|10)\b/i.test(r),moyenne=/Adreno \(TM\) 6[0-4]\d|Mali-G(7[6-8]|6[18])/i.test(r);
     const n=vieux?0:moyenne?Math.min(PAL.n,1):PAL.n;if(n<PAL.n){PAL.n=n;PAL.bas=n===0;PAL.moyen=n<=1;PAL.src+=' · '+r.slice(0,40);try{document.documentElement.dataset.palier=String(n);}catch(e){}}}catch(e){}}
@@ -246,17 +246,18 @@ let DPR_CAP=Math.min(devicePixelRatio,ALLEGE?1:1.5),curDPR=Math.min(DPR_CAP,devi
    MESURÉ (Chrome headless, page-cadre de l'ordi, dbgVhdEcran / dbgNette, course sur les nuages) : fenêtre 1920×1080 ×1 → ECRAN 1898×982 pts, 1,9 Mpx : pas 4K, pas Retina, course aux pixels réels (1757×812, 1,43 Mpx) ;
    2560×1440 ×1,5 (le 4K à 150 %, l'ordi de Sacha) → 2538×1342 pts, 7,7 Mpx physiques : 4K, course 2080×961 = 2,0 Mpx et vitrine 2,6 (avec `?ecran4k=0`, l'ancienne mesure : 2631×1216 = 3,2 Mpx, vitrine 4,2) ;
    3840×2160 ×2 → 31,5 Mpx : 4K, 2,0 / 2,6 ; 1920×1080 ×2 et 1920×1350 ×2 (iMac Retina) → RETINA_OK, 3,2 / 4,2 et plancher 1,5 : inchangés. `?ecran4k=0` = l'ancienne mesure, sur la colonne. */
-const ECRAN=(function(){let w=innerWidth,h=innerHeight,d=devicePixelRatio||1,src='fenetre';
+function ecranMesure(){let w=innerWidth,h=innerHeight,d=devicePixelRatio||1,src='fenetre';
   if(window.parent!==window&&!/[?&]ecran4k=0\b/.test(location.search)){try{const p=window.parent;w=p.innerWidth;h=p.innerHeight;d=p.devicePixelRatio||d;src='parent';}catch(e){w=screen.width;h=screen.height;src='screen';}}
-  return {w:w,h:h,d:+d.toFixed(3),src:src,pts:w*h,px:Math.round(w*h*d*d)};})();
-const RETINA_OK=!/[?&]retina=0\b/.test(location.search)&&ECRAN.d>=2&&ECRAN.pts<=2.6e6;
-const PC_4K=!/[?&]4k=0\b/.test(location.search)&&!RETINA_OK&&ECRAN.px>=4.5e6;
-const PC_PX=(function(){const m=/[?&]pcpx=([\d.]+)/.exec(location.search);return m?+m[1]*1e6:PC_4K?2.0e6:3.2e6;})(); /* (2026-10-25, Sacha : « Chrome prend 1 700 Mo de GPU ») budget 4,5 M → 3,2 M : toujours les pixels réels d'un écran 1080p, mais plus la 4K/2 ; `?pcpx=4.5` = avant */
-const VHD_PX_PC=(function(){const m=/[?&]vhdpc=([\d.]+)/.exec(location.search);return m?+m[1]*1e6:PC_4K?2.6e6:4.2e6;})(); /* budget de pixels de la vitrine du menu sur ordinateur (8,3 M avant) ; `?vhdpc=8.3` = avant */
+  return {w:w,h:h,d:+d.toFixed(3),src:src,pts:w*h,px:Math.round(w*h*d*d)};}
+const ECRAN=ecranMesure();
+let RETINA_OK=!/[?&]retina=0\b/.test(location.search)&&ECRAN.d>=2&&ECRAN.pts<=2.6e6;
+let PC_4K=!/[?&]4k=0\b/.test(location.search)&&!RETINA_OK&&ECRAN.px>=4.5e6;
+let PC_PX=(function(){const m=/[?&]pcpx=([\d.]+)/.exec(location.search);return m?+m[1]*1e6:PC_4K?2.0e6:3.2e6;})(); /* (2026-10-25, Sacha : « Chrome prend 1 700 Mo de GPU ») budget 4,5 M → 3,2 M : toujours les pixels réels d'un écran 1080p, mais plus la 4K/2 ; `?pcpx=4.5` = avant */
+let VHD_PX_PC=(function(){const m=/[?&]vhdpc=([\d.]+)/.exec(location.search);return m?+m[1]*1e6:PC_4K?2.6e6:4.2e6;})(); /* budget de pixels de la vitrine du menu sur ordinateur (8,3 M avant) ; `?vhdpc=8.3` = avant */
 /* (2026-11-06, Léo : « le jeu est de mauvaise qualité sur iMac Safari ») LE PLANCHER D'UN ÉCRAN RETINA : sur un iMac (densité 2), le budget de pixels (PC_PX) tombe sous 1,25 dès que la fenêtre dépasse ~1,3 Mpx de points CSS,
    et le plancher le retenait à 1,25 : la 3D était dessinée à 62 % des pixels de l'écran, puis agrandie ×1,6 (floue) pendant que l'interface DOM restait nette. Sur un écran de densité ≥ 2, le plancher monte à 1,5 (le plafond « NETTE »
    des téléphones) ; la résolution adaptative (QL) sait toujours baisser si la machine tire. `?pcmin=1.25` = avant. */
-const PC_MIN=(function(){const m=/[?&]pcmin=([\d.]+)/.exec(location.search);return m?+m[1]:(RETINA_OK?1.5:1.25);})();
+let PC_MIN=(function(){const m=/[?&]pcmin=([\d.]+)/.exec(location.search);return m?+m[1]:(RETINA_OK?1.5:1.25);})();
 PAL.B.imgDprCap=[1.25,1.35,1.25];PAL.B.imgQlDepart=[5,2,1];/* (2026-11-07, passe perf 3, P2 · levier c) téléphone récent : plafond NETTE 1,25 au lieu de 1,5 (−31 % de pixels : 513 000 au lieu de 740 000 sur un 390×844) et la course part au cran 1 de l'échelle QL ; `?img=max` / `?imgsans=c` = comme avant */
 /* (2026-11-14, LE PROFIL) sur un téléphone profilé le plafond est celui du NIVEAU (PRF.n), quel que soit `fast` : BASSE n'est plus « DPR 1 », c'est le niveau BASSE de la classe.
    N1 = le plafond de la NETTE d'aujourd'hui (levier c : 1,25) ; N2 1,5 ; N3 2 ; N4 les pixels réels dans 3,2 Mpx (2 à 3). `prfSuit` rattrape d'abord un réglage changé dans SAVE (les boutons appellent applyQ). */
@@ -346,9 +347,13 @@ window.dbgVp=function(w,h){if(w)VP.w=w;if(h)VP.h=h;return {vp:[VP.w,VP.h],vue:[i
 /* (2026-11-07, chasse PC-N02) LA DENSITÉ QUI CHANGE APRÈS LE CHARGEMENT (ordi) : la page-cadre dispatche un resize dans l'iframe quand son zoom change
    (tete.html, 2026-11-06), mais DPR_CAP n'était lu qu'une fois : fenêtre agrandie, F11 ou autre écran = 3D étirée et floue jusqu'au rechargement. Le téléphone
    garde son plafond (ALLEGE / TEL_NATIF). Anti-rebond de 150 ms : qlReprise réalloue la toile et les cibles. */
+/* (2026-12-10, passe debug Vercel) L'ÉCRAN RELU QUAND LA DENSITÉ CHANGE : ECRAN, RETINA_OK, PC_4K et les budgets étaient figés sur la fenêtre du chargement (fenêtre ouverte petite puis agrandie sur un 4K : budgets 3,2 / 4,2 Mpx au lieu de 2,0 / 2,6). Mêmes règles qu'au chargement ; `?pcpx=`, `?vhdpc=` et `?pcmin=` priment toujours */
+function ecranRelit(){const q=location.search;Object.assign(ECRAN,ecranMesure());
+  RETINA_OK=!/[?&]retina=0\b/.test(q)&&ECRAN.d>=2&&ECRAN.pts<=2.6e6;PC_4K=!/[?&]4k=0\b/.test(q)&&!RETINA_OK&&ECRAN.px>=4.5e6;
+  if(!/[?&]pcpx=[\d.]+/.test(q))PC_PX=PC_4K?2.0e6:3.2e6;if(!/[?&]vhdpc=[\d.]+/.test(q))VHD_PX_PC=PC_4K?2.6e6:4.2e6;if(!/[?&]pcmin=[\d.]+/.test(q))PC_MIN=RETINA_OK?1.5:1.25;}
 let DPR_VU=devicePixelRatio,DPR_VU_T=0;
 addEventListener('resize',function(){if(TEL_NATIF||(ALLEGE&&!POSTE.auto)||Math.abs(devicePixelRatio-DPR_VU)<.01)return;clearTimeout(DPR_VU_T); /* (2026-12-09, passe debug Vercel) l'ordinateur en régime ALLÉGÉ / LÉGER / MINIMUM (POSTE.auto) relit lui aussi sa densité au changement de zoom ; le vrai téléphone et ?tel=1 gardent leur plafond */
-  DPR_VU_T=setTimeout(function(){DPR_VU=devicePixelRatio;try{DPR_CAP=dprPlafond(!!(typeof SAVE!=='undefined'&&SAVE.d&&SAVE.d.q==='fast'));if(typeof VHD!=='undefined'&&VHD.on){VHD.dpr=VHD.max=vhdDpr();VHD.murT=0;}qlReprise();}catch(e){}},150);});
+  DPR_VU_T=setTimeout(function(){DPR_VU=devicePixelRatio;try{ecranRelit();DPR_CAP=dprPlafond(!!(typeof SAVE!=='undefined'&&SAVE.d&&SAVE.d.q==='fast'));if(typeof VHD!=='undefined'&&VHD.on){VHD.dpr=VHD.max=vhdDpr();VHD.murT=0;}qlReprise();}catch(e){}},150);});
 /* ===== LE RESIZE REGROUPÉ (2026-11-07, finition : « des détails plus pro sans vraie différence ») ===== sur l'ordi, tirer le bord de la fenêtre
    lance des dizaines de `resize` par seconde : chacun réallouait les cibles du bloom (composer.setSize) et EFFAÇAIT les toiles 2D en réécrivant leur
    largeur. Désormais UNE retaille par image (rAF), et une toile n'est retaillée que si sa taille change. */
@@ -374,7 +379,7 @@ window.dbgRetaille=function(espion){if(espion&&!RTL.espion){RTL.espion=true; /* 
   if(espion===2){RTL.faites=RTL.sautees=RTL.demandes=RTL.images=RTL.rs=RTL.rp=RTL.cs=RTL.cp=0;}
   return {on:RETAILLE1,faites:RTL.faites,sautees:RTL.sautees,demandes:RTL.demandes,images:RTL.images,rendererSetSize:RTL.rs,rendererSetPixelRatio:RTL.rp,composerSetSize:RTL.cs,composerSetPixelRatio:RTL.cp,taille:[RTL.w,RTL.h]};};
 if(RETAILLE1)addEventListener('resize',retailleDemande);
-else addEventListener('resize',()=>{cancelAnimationFrame(retailleRaf);retailleRaf=requestAnimationFrame(()=>{retailleRaf=0;if(innerWidth<1||innerHeight<1)return;RTL.faites++;RTL.images++; /* (2026-11-05, DEBUG-TOTAL) une fenêtre à 0 px (iframe du cadre cachée, rotation de WebView) : aspect infini, matrice NaN et toiles à 0 jusqu'au resize suivant — on attend une vraie taille */camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();fovFit();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);if(slCv.width!==innerWidth||slCv.height!==innerHeight){slCv.width=innerWidth;slCv.height=innerHeight;}if(juiceCv&&(juiceCv.width!==innerWidth||juiceCv.height!==innerHeight)){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}try{retailleImage();}catch(e){} /* (2026-11-13, LA ROTATION SANS ÉCRAN NOIR) la toile vient d'être effacée par la retaille : une image tout de suite (vrai téléphone seulement) */});});
+else addEventListener('resize',()=>{cancelAnimationFrame(retailleRaf);retailleRaf=requestAnimationFrame(()=>{retailleRaf=0;if(innerWidth<1||innerHeight<1)return;RTL.faites++;RTL.images++; /* (2026-11-05, DEBUG-TOTAL) une fenêtre à 0 px (iframe du cadre cachée, rotation de WebView) : aspect infini, matrice NaN et toiles à 0 jusqu'au resize suivant — on attend une vraie taille */camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();fovFit();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);{const k9=SL_K(),w9=Math.round(innerWidth*k9),h9=Math.round(innerHeight*k9);if(slCv.width!==w9||slCv.height!==h9||slCv._k!==k9){slCv._k=k9;slCv.width=w9;slCv.height=h9;}} /* (2026-12-10, passe debug Vercel) le resize de l'ordinateur (RETAILLE1 faux) remettait la toile du vent en points sans toucher slCv._k : même densité qu'applyDPR (SL_K, boost-depart.js) */if(juiceCv&&(juiceCv.width!==innerWidth||juiceCv.height!==innerHeight)){juiceCv.width=innerWidth;juiceCv.height=innerHeight;}try{retailleImage();}catch(e){} /* (2026-11-13, LA ROTATION SANS ÉCRAN NOIR) la toile vient d'être effacée par la retaille : une image tout de suite (vrai téléphone seulement) */});});
 const hemi=new THREE.HemisphereLight(0xba86b6,0x18162e,0.40);scene.add(hemi); // ambiance VICE CITY NUIT (assombrie) : ciel rose-mauve baissé, sol indigo — la pénombre gagne, les lumières de la caisse vivent (nommée : les BIOMES la pilotent)
 const sun=new THREE.DirectionalLight(0xff6a3c,1.45);sun.position.copy(SUN_DIR).multiplyScalar(3800);scene.add(sun); // BRAISE ROUGE-CORAIL : la lumière rasante peint le bitume en rouge sombre — golden hour devenue red hour
 const fill=new THREE.DirectionalLight(0x4f74e8,.24);fill.position.set(-200,-400,-100);scene.add(fill); // fill BLEU NÉON par en dessous : les ventres de caisse prennent la ville
