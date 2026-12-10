@@ -74,3 +74,5 @@ outils/banc-routes/sorties/*/*.png
 # (le journal, les cerveaux, les rejeux et les trajectoires gardees SONT dans git : voir ml/labo/README.md)
 ml/labo/tampon/
 ml/labo/videos/
+
+.env
