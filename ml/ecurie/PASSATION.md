@@ -1,7 +1,46 @@
-# Passation — l'écurie des bots, le 10/12/2026 à 17 h 34
+# Passation — l'écurie des bots, le 10/12/2026 à 20 h 30
 
-À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (6/12, 0 h 08) est dans l'historique git ; tout ce qui précède
+À lire en premier par la session qui reprend. Une page, tenue à jour. La version d'avant (10/12, 17 h 34) est dans l'historique git ; tout ce qui précède
 le 30/11 à 15 h est dans `passation-archives/PASSATION-du-24-au-30-11.md`. Heures de Paris, lues à l'horloge.
+
+## 0. Depuis le 10/12 au soir : l'usine et le paquet (à lire avant le reste)
+
+Demande de Sacha (10/12) : « livrer un logiciel de machine learning 100 % fini, propre et clé en main, prêt à tourner sans surveillance […]
+Le jeu multijoueur est développé en parallèle sur le Ryzen et lira uniquement un dossier ml/paquet/. » Puis : « qu'est-ce qui permettrait
+d'avoir le meilleur jeu possible ».
+
+- **`ml/paquet/`** : ce que le jeu lit, et rien d'autre. Une fiche par niveau de bot, le pilote prêt à charger, un index, l'historique
+  (`ml/paquet/LISEZ-MOI.md`). Posés par consigne le 10/12 : l'expert `892c70a351e4` et le tout public `a87c5c961f95`. Chaque génome redonne
+  son pilote au bit près (`node ml/usine/usine.js verifier`).
+- **`ml\usine.cmd`** : le seul point d'entrée (`expert`, `public`, `tableau`, `arreter` ; mode d'emploi : `ml/LANCER-ML.md`). L'usine
+  pilote de l'extérieur `expert.js` et `evoluer.js`, **sans les modifier** : cycles de générations, relance après erreur, un verrou par filière.
+- **La promotion** : entre deux cycles, le champion d'une sélection affronte le titulaire du paquet sur des graines réservées à ce banc
+  (expert : épreuve générale, toutes les maps, palier 30, main de robot ; tout public : `ml/bot/noter.js`). Il n'entre que s'il gagne ; tout
+  est écrit dans `ml/paquet/historique/journal.jsonl`. Avant : `ml/bot/verifier.js`, une fois par version du jeu et du bot.
+- **Le plateau** : après 10 générations sans sacre (expert) ou 30 (tout public), une « secousse » de quelques générations (plus d'immigrés,
+  mutations fortes, anciens champions de l'expert qui reviennent par `etat/candidats/`). La diversité est mesurée avant et après. **Ce n'est
+  pas une promesse** : le plafond de l'expert vient surtout du cerveau (§ 5), une secousse ne lui donne pas de règle neuve.
+- **Ce qui a été mesuré le 10/12 sur le Xeon** (bacs à part dans `ml/usine/etat-essai/`, la pépinière tournant à côté ; `node ml/usine/essai.js`) :
+  - le contrat (`verifier.js --regime allege`, 11 min) : 73 contrôles passés, 1 raté, « trop cher par vue » au canyon (6,9 ms pour 6), un
+    budget de temps qui dépend de la charge du PC. **Choix de la session** : ce seul contrôle ne bloque pas les promotions. Pas rejoué sur un PC au repos ;
+  - essai « chaîne » (petite sélection de zéro) : 19 contrôles sur 19 en 37 min : lancement, doublon refusé, arrêt propre en 55 s, reprise
+    sans épreuve rejouée, processus tués puis reprise, secousse (diversité 0,0093 → 0,0221, pas de sacre pendant) ;
+  - essai « duel » (vrais pilotes, grotte, palier 30, 6 graines) : `892c70a351e4` 6 morts en 13,32 min (0,45/min), pilote de départ 6 morts en
+    2,93 min (2,05/min), p = 0,012 → promu ; sens inverse refusé (p = 0,998) sans rejouer une épreuve ;
+  - essai « sacre » : 6 sur 6 : la petite sélection sacre `d807bf02fd31`, l'usine le pose seule dans le paquet d'essai ;
+  - essai « public », la petite sélection des bots (`config-essai.json`) sous l'usine : 6 sur 6 en 27 min : deux cycles, arrêt propre en
+    43 s, reprise, journal gardé dans `sortie.log`, une secousse (diversité 0,0274 → 0,0101 : **elle a baissé**, sur 4 pilotes) ;
+  - essai « public », le duel par `noter.js` (course naturelle, 900 s au plus, 16 graines du coffre du paquet) : le champion du Ryzen
+    `a87c5c961f95` palier moyen 10,5 contre 6,94 pour le témoin c0025, écart +3,56 palier, p = 0,011 → promu au second regard (p = 0,063 au
+    premier, sur 8 graines) ; figures payées 2,94/min contre 2,61, raccourcis 0,45/min contre 0,93 ; sens inverse refusé sans rien rejouer.
+    **Le tout public n'a jamais été essayé sur le vrai état du Ryzen** (ce PC ne l'a pas) : c'est la première chose à regarder là-bas.
+- **Relue par un agent adverse payé sur la clé d'API** (6,79 $ ; `ml/usine/relecture/RELECTURE-2026-12-10.md`, suites données à la fin) :
+  1 défaut bloquant (une fiche abîmée prise pour « aucun titulaire »), 7 sérieux, 14 mineurs ; tous corrigés sauf deux mineurs (M9, M10).
+  Les seuils du duel viennent de sa simulation (64 épreuves par regard, 4 regards, alpha 0,008 : 2,0 % de promotions à tort, 56 % de
+  puissance pour « 20 % de morts en moins »), **pas rejouée par la session**.
+- **Ce qui n'est PAS fait** : la pépinière du Xeon tourne toujours par son ancien lanceur (le garde-fou de la session a refusé son arrêt) :
+  tant que Sacha ne l'a pas passée sous l'usine (§ 4), ni promotion ni secousse pour elle. Sur le Ryzen rien n'est changé. Aucune vraie
+  promotion ni vraie secousse n'a encore eu lieu : seulement dans les bacs d'essai.
 
 ## 1. Le but, dans les mots de Sacha
 
@@ -41,7 +80,8 @@ par la session, pas par Sacha**).
 **En clair : avec une main aux délais humains, des bots qui tiennent les paliers 1 à 6. Rien de 7 à 30. Aucun n'a de preuve qu'il a l'air humain**
 (le juge les reconnaît tous ; mais il « trahit » aussi Léo, un vrai joueur : il sait dire « pas Sacha », pas « pas humain »). Personne n'a de piste
 mesurée pour faire tenir une main humaine au-dessus du palier 6 ; jamais joués : le cerveau du champion avec la main « flèche tenue », le champion
-avec la règle du bot qui sort exprès. Rien n'est livrable au jeu (`profils/`, `paquet/` n'existent pas).
+avec la règle du bot qui sort exprès. Depuis le 10/12 au soir `ml/paquet/` existe (§ 0) et porte deux niveaux : l'expert et un seul bot tout
+public ; il n'y a toujours **rien à livrer entre le palier 10 environ et l'expert**.
 
 **L'expert** (`expert/LISEZ-MOI.md`) : il vit 36 s au palier 30. **Une sélection à part est écrite pour lui** (`ml/ecurie/expert/`) : 16 pilotes à
 main de machine, notés en morts par minute au palier 30 par l'épreuve à palier imposé, sacre sur des graines jamais vues, coffre de 32 graines pour
@@ -131,6 +171,8 @@ humain ; elle ne fabrique qu'un niveau.
 
 ## 3. Ce qui tourne
 
+- **L'usine (§ 0) est prête mais ne tient encore aucune vraie sélection.** `ml\usine.cmd tableau` dit où tout en est. Sur le Xeon, ce PC a
+  déjà retenu ses réglages (`ml/usine/etat/reglages.json`, hors dépôt : la pépinière de la mine, `etat-xeon-mine`, `config-mine.json`, 3 à la fois).
 - **Sur le Xeon : LA PÉPINIÈRE DE LA MINE À MAIN DE ROBOT, lancée à neuf le 1/12 à 13 h 57**, mise en pause le 5/12 de 17 h 44 à 18 h 21 pour
   tourner la vidéo de l'expert, puis de 19 h 39 au 6/12 à 0 h 08 pour celle des huit bots, **relancée le 6/12 à 0 h 08** (génération 27, 3 784
   épreuves, elle a repris où elle en était) ; **elle tourne sans arrêt depuis** (relue le 10/12 à 17 h 34 : génération 56, 0 panne ; les
@@ -162,7 +204,16 @@ humain ; elle ne fabrique qu'un niveau.
 
 ## 4. Ce qui attend Sacha
 
-1. **Lancer l'expert sur le Ryzen** : `expert/LISEZ-MOI.md` § 1. En bref : arrêter la sélection des bots, `git fetch origin`,
+0. **Passer la pépinière du Xeon sous l'usine** (deux commandes, dans le dossier du dépôt ; rien n'est perdu, elle reprend sa génération) :
+   `ml\usine.cmd arreter expert`, attendre « arrete », puis `ml\usine.cmd expert`. Fermer ensuite l'ancienne fenêtre « sélection de
+   l'expert » (elle attend une touche). Pour qu'elle reparte seule après un redémarrage : `ml\usine.cmd tache expert`.
+0 bis. **Passer le Ryzen à l'usine** : les six lignes de `ml/LANCER-ML.md`, « Sur le Ryzen ». Le tout public y stagne depuis la génération
+   179 (génération 301 le 10/12) : l'usine ouvrira une secousse dès son premier cycle.
+0 ter. **Dire où le jeu lit `ml/paquet/`**. S'il lit le dossier de la sélection, rien à faire. S'il lit un autre dossier du Ryzen, lancer
+   l'usine avec `--envoyer` (elle pousse le paquet sur la branche de son dossier après chaque promotion, jamais sur `main`) et le récupérer
+   de l'autre côté. Deux PC qui promeuvent chacun leur niveau ne se gênent pas (un fichier par niveau, le journal se fusionne seul) ; après
+   une fusion : `ml\usine.cmd verifier --reparer`.
+1. **Lancer l'expert sur le Ryzen** (maintenant : `ml\usine.cmd expert --n 5`, la sélection générale ; l'ancien mode d'emploi suit) : `expert/LISEZ-MOI.md` § 1. En bref : arrêter la sélection des bots, `git fetch origin`,
    `git merge --no-edit origin/bots-ecurie`, puis `ml\ecurie\expert\lancer-expert.cmd 10`. S'il l'a lancé avant le frein (commit `fe5490543`) :
    arrêter, refaire la fusion, relancer ; une nouvelle époque s'ouvre, la population est gardée et reçoit le frein, **mais son pilote de départ
    recevrait le frein lui aussi** : mieux vaut alors repartir de zéro en déplaçant `ml\ecurie\expert\etat` (rien de précieux n'y est encore). À lui de choisir : l'expert seul (conseillé) ou les deux
@@ -204,8 +255,9 @@ humain ; elle ne fabrique qu'un niveau.
 4. **Compter la frénésie des bots** par une enveloppe de `decide` dans le lanceur (jamais essayée : première course, le témoin sur 6000000, à
    comparer à palier 5 / 83,1 s / air / 277 pièces / `111f508c32c9` / `3e337747c854` / `fd76c145c7e8`).
 5. **Refaire le juge à 200 tirages** pour le champion du Ryzen, `sans-coups`, `reaction-50`, `reaction-0` (un tirage aujourd'hui).
-6. **Pas d'étude payée de plus.** Il reste 52,79 sur 200 sur la clé (147,21 dépensés, comptés en dollars) : rien de payé le 30/11 après 13 h 11.
-   Un agent payé ne se lance qu'après le oui de Sacha, agent par agent.
+6. **La clé d'API** : 154 dépensés sur 200 (comptés en dollars) après la relecture de l'usine du 10/12 (6,79). Sacha, le 10/12 : « tu peux
+   utiliser les token api il faut les utiliser cette semaine » : ce oui vaut pour cette semaine-là ; ensuite, de nouveau un oui de Sacha
+   avant tout agent payé. Lanceur : `node ml/ecurie/agent-api.js --consigne … --budget …`.
 
 ## 6. Les règles et les pièges
 
@@ -213,6 +265,13 @@ humain ; elle ne fabrique qu'un niveau.
   aucun chemin de dossier d'utilisateur ; « le Xeon » et « le Ryzen ». La clé d'API n'est jamais affichée ni écrite.
 - **Ne jamais commiter `ml/ecurie/expert/etat/` ni `etat-xeon/` sur `bots-ecurie`** (seulement leur `.gitignore`) : l'état du Ryzen vit sur sa
   branche, un état commité ici ferait un conflit à sa prochaine fusion.
+- **L'usine** : ne jamais lancer une sélection par son ancien lanceur ET par l'usine (elle ne la doublera pas, mais elle attendra sans
+  secousse). `ml/usine/etat/` et `ml/usine/etat-essai/` ne se commitent pas. **Rien n'entre dans `ml/paquet/` à la main** : seule l'usine y
+  écrit (`promouvoir`, `mesurer`), et une fiche abîmée bloque tout examen jusqu'à sa réparation. Ne changer `banc.graines` dans
+  `ml/usine/usine.json` qu'en sachant que les courses gardées du titulaire ne serviront plus. Tout fichier haché par l'époque (liste au § 6
+  de `expert/LISEZ-MOI.md`) ou la version de Node qui change : l'usine de l'expert se bloque et le dit (`--nouvelle-epoque` pour accepter).
+- Les essais de l'usine (`node ml/usine/essai.js chaine|sacre|duel|public`) jouent de vraies courses pendant 40 minutes à 1 h 30 chacun :
+  un à la fois si le PC fait déjà tourner une sélection.
 - **Le cerveau des bots ne demande jamais le frein, le drift ni le saut** (sauf l'expert, qui freine depuis le 30/11). C'est vrai aussi des bots à
   main humaine : un joueur ne les voit jamais freiner ni drifter (Léo drifte 16 % du temps au sol). À mettre sur la liste de « l'air humain ».
 - **Le mot « niveau »** : toujours dire lequel (« tient le palier » ou record). Le record sur 20 parties bouge de 4 à 5 niveaux selon le tirage.
@@ -231,6 +290,8 @@ humain ; elle ne fabrique qu'un niveau.
 
 | quoi | où |
 |---|---|
+| l'usine (le point d'entrée du machine learning) | `ml/usine.cmd`, `ml/LANCER-ML.md`, `ml/usine/` (`usine.js`, `banc.js`, `paquet.js`, `commun.js`, `usine.json`, `essai.js`, `relecture/`) |
+| ce que le jeu lit | `ml/paquet/` (`LISEZ-MOI.md`, `index.json`, `expert.json`, `tout-public.json`, `pilotes/`, `historique/`) |
 | le plan et ses étapes | `PLAN.md`, `ETAPES.md` (ligne D corrigée le 30/11) |
 | les deux contrôles du 30/11 | `controles/2026-11-30-controle-surprise.md` (13 h 15), `controles/2026-11-30-controle-du-soir.md` (17 h 36) |
 | l'échelle | `echelle.js`, `echelle.json`, `ECHELLE.md`, `echelle/` (parties et pilote du champion, `juge/`) |

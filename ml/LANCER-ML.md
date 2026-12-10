@@ -91,5 +91,7 @@ Pour que le paquet parte sur GitHub après chaque promotion : ajouter `--envoyer
 | `ml\usine.cmd envoyer` | range `ml/paquet/` dans git et le pousse sur la branche de ce dossier (jamais `main`) |
 | `node ml\usine\essai.js chaine` | l'essai de bout en bout dans un bac à part (une heure) ; `duel` : le banc sur de vrais pilotes |
 
+Ce qui a été essayé et mesuré avant de te le donner (10/12, sur le Xeon) : `ml/ecurie/PASSATION.md`, § 0.
+
 Les réglages (seuils du duel, plateaux, graines réservées) sont dans `ml/usine/usine.json`. L'état de l'usine sur ce PC est dans
 `ml/usine/etat/` (jamais dans git). Le contrat de `ml/paquet/` pour le jeu : `ml/paquet/LISEZ-MOI.md`.
