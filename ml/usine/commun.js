@@ -35,7 +35,7 @@ function journal(nom){const f=path.join(ETAT,nom,'usine.log');
    numeros). Le fichier est cree en exclusif : deux lancements au meme instant, un seul passe. */
 function verrouVivant(f){
   const v=lireJson(f);if(!v||!Cm.vivant(v.pid))return null;
-  const d=Date.parse(v.date||'');if(isFinite(d)&&d<Date.now()-os.uptime()*1000-60000)return null;
+  const d=Date.parse(v.date||v.battement||v.debut||'');if(isFinite(d)&&d<Date.now()-os.uptime()*1000-60000)return null;
   if(process.platform==='win32'){try{if(!/^"node(\.exe)?"/i.test(cp.execFileSync('tasklist',['/FI','PID eq '+v.pid,'/FO','CSV','/NH'],{encoding:'utf8',timeout:15000,windowsHide:true}).trim()))return null;}catch(e){}}
   return v;
 }
@@ -56,6 +56,7 @@ function reglages(){
   return fusion(base,lireJson(path.join(ETAT,'reglages.json'),{}));
 }
 function retenir(nom,choix){const f=path.join(ETAT,'reglages.json'),r=lireJson(f,{});r.filieres=r.filieres||{};r.filieres[nom]=fusion(r.filieres[nom]||{},{selection:choix});ecrireJson(f,r);}
+function retenirFiliere(nom,plus){const f=path.join(ETAT,'reglages.json'),r=lireJson(f,{});r.filieres=r.filieres||{};r.filieres[nom]=fusion(r.filieres[nom]||{},plus);ecrireJson(f,r);}
 function filiere(nom){const R=reglages(),F=R.filieres[nom];if(!F)throw new Error('filiere inconnue « '+nom+' » ; il y a : '+Object.keys(R.filieres).join(', '));return Object.assign({nom},F);}
 
 /* ---------- LES EMPREINTES ---------- */
@@ -92,4 +93,4 @@ function pSignes(ecarts,tirages){
 function diversite(vivants){let s=0,n=0;for(let i=0;i<vivants.length;i++)for(let j=i+1;j<vivants.length;j++){s+=Gn.distance(vivants[i].genome,vivants[j].genome);n++;}return n?r4(s/n):0;}
 
 module.exports={RACINE,ETAT,PAQUET,CONFIG,Cm,Gn,abs,rel,r2,r4,fr,heure,dormir,lireJson,ecrireJson,ecrireTexte,ajouterLigne,lireLignes,journal,
-  verrouVivant,prendreVerrou,rendreVerrou,fusion,reglages,retenir,filiere,sha1,shaFichier,shaJeu,empreinteModele,cleInstrument,pMoins,byar,pSignes,diversite};
+  verrouVivant,prendreVerrou,rendreVerrou,fusion,reglages,retenir,retenirFiliere,filiere,sha1,shaFichier,shaJeu,empreinteModele,cleInstrument,pMoins,byar,pSignes,diversite};

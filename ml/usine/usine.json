@@ -1,0 +1,28 @@
+{
+ "format": "usine-1",
+ "_notes": [
+  "LES REGLAGES DE L'USINE (ml/usine/usine.js, mode d'emploi : ml/LANCER-ML.md). Les chemins partent de la racine du depot.",
+  "selection : ou est la selection que l'usine pilote. etat = son dossier d'etat ; config = sa config (expert : un fichier entier ; public : une config fusionnee par-dessus ml/evolution/config.json, ou null) ; travailleurs = courses a la fois (public : \"auto\" = le nombre mesure pour ce PC) ; cycle = generations jouees avant de rendre la main a l'usine. Ce qu'un PC choisit en ligne de commande (--etat, --config, --n, --cycle) est retenu dans ml/usine/etat/reglages.json, hors depot.",
+  "banc : le duel qui garde ml/paquet/. graines = le COFFRE DU PAQUET, des graines qu'aucune selection ne joue (expert : famille de l'epreuve, 7 000 000 + 43 x i, i a partir de 2 000 000 ; public : courses naturelles, 6 000 000 + 37 x i, i a partir de 192). parRegard graines par regard, regardsMax regards ; promu si p <= alpha et gain suffisant (expert : rapport des morts par minute <= rapportMax ; public : ecart >= gainMin palier, figures + raccourcis par minute >= gardeSpectacle fois ceux du titulaire) ; refuse des que p > pAbandon.",
+  "banc de l'expert : l'epreuve GENERALE (toutes les maps), palier 30, main de robot : c'est ce que le jeu fera jouer a l'expert, quelle que soit la pepiniere ou il a grandi.",
+  "plateau : apres N generations sans sacre (ni secousse), une secousse de 'duree' generations avec les reglages 'config' poses par-dessus ceux de la selection ; expert : 'revenants' anciens champions rentrent comme candidats. Aucune de ces cles n'entre dans l'epoque des selections : une secousse ne remet aucune note a zero."
+ ],
+ "filieres": {
+  "expert": {
+   "genre": "expert",
+   "niveau": "expert",
+   "palierVise": 30,
+   "selection": {"config": "ml/ecurie/expert/config.json", "etat": "ml/ecurie/expert/etat", "travailleurs": 3, "cycle": 1},
+   "banc": {"epreuve": "epreuve.js", "palier": 30, "tmax": 600, "apres": 520, "main": {"decision": 3, "appui": 2},
+    "graines": {"base": 7000000, "pas": 43, "depart": 2000000}, "parRegard": 16, "regardsMax": 3, "alpha": 0.02, "pAbandon": 0.6, "rapportMax": 0.95, "gardeMinutes": 90},
+   "plateau": {"apres": 10, "duree": 3, "config": {"immigres": 2, "immigreGenes": 16, "immigreSigma": 0.45}, "revenants": 2}
+  },
+  "public": {
+   "genre": "public",
+   "niveau": "tout-public",
+   "selection": {"config": null, "etat": "ml/evolution/etat", "travailleurs": "auto", "cycle": 5},
+   "banc": {"regime": "allege", "tmax": 900, "graines": {"depart": 6007104, "pas": 37}, "parRegard": 24, "regardsMax": 3, "alpha": 0.02, "pAbandon": 0.6, "gainMin": 0.5, "gardeSpectacle": 0.8, "gardeMinutes": 600},
+   "plateau": {"apres": 30, "duree": 5, "config": {"immigres": 3, "immigreGenes": 16, "immigreSigma": 0.45}}
+  }
+ }
+}

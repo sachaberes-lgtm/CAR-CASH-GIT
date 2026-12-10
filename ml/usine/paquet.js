@@ -72,7 +72,7 @@ function poser(f,texte,evenement){
   let dejaLa=false;try{dejaLa=Gn.shaPilote(fs.readFileSync(fp,'utf8'))===f.pilote.sha;}catch(e){}
   if(!dejaLa)U.ecrireTexte(fp,texte);
   U.ecrireJson(fFiche(f.niveau),f);                                   /* le point de bascule : un seul renommage */
-  U.ajouterLigne(fJournal,Object.assign({date:f.date,niveau:f.niveau,id:f.id,ancien:ancien?ancien.id:null},evenement||{}));
+  U.ajouterLigne(fJournal,Object.assign({date:f.date,niveau:f.niveau,id:f.id,ancien:ancien&&ancien.id!==f.id?ancien.id:null},evenement||{}));
   refaireIndex();
   return {ancien:ancien?ancien.id:null};
 }
