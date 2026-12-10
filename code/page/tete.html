@@ -65,7 +65,7 @@ const EDITION='mobile';
   var base=window.devicePixelRatio||1,fe=window.frameElement,pd=window.parent.devicePixelRatio||1;
   if(base>pd*1.05)return; /* Chrome : la densité du jeu contient déjà le zoom du cadre */
   window.CC_DPR_CADRE=true; /* (2026-11-06) drapeau : `?vhd15=0` retire le ×1,5 de la vitrine du garage dans le cadre (voir vhdDpr). (2026-11-06, Léo, après comparaison A/B/C : « le rendu B est largement mieux, pour tout le monde ») la vitrine garde son ×1,5 : 1,4 × 1,5 = 2,1 */
-  Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){try{return pd*Math.max(1,fe.getBoundingClientRect().width/Math.max(1,window.innerWidth));}catch(e){return base;}}});}catch(e){}})();
+  Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){try{return /* (2026-12-10, passe debug Vercel) la densité de la page-cadre relue à chaque lecture : figée au chargement, elle restait celle du 1er écran quand la fenêtre passait sur un écran de densité différente */ (window.parent.devicePixelRatio||pd)*Math.max(1,fe.getBoundingClientRect().width/Math.max(1,window.innerWidth));}catch(e){return base;}}});}catch(e){}})();
 if(/[?&]portes=haut\b/.test(location.search))document.documentElement.classList.add('portesHaut'); /* (2026-10-20, Léo : « le mission, le shop, tu remets ça en dessous ») les portes du garage sous le nom (Sacha, 19/10) : seulement avec ?portes=haut */
 if(/[?&]garage=(leo|avant)\b/.test(location.search))document.documentElement.classList.add('garLeo'); /* (2026-10-19, Sacha) LE GARAGE QUI PREND TOUT L'ÉCRAN (la feuille garageHaut) est le défaut ; ?garage=leo (ou =avant) rend le garage d'avant */
 if(/[?&]garjouer=0\b/.test(location.search))document.documentElement.classList.add('sansGarJouer'); /* (2026-10-18) le JOUER de l'inventaire et de la boutique, coupé : voir <style id="jouerGarage"> */
@@ -143,7 +143,8 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
         f.style.width=lw+'px';f.style.height=lh+'px';
         if(MODE==='zoom'){f.style.transform='';f.style.zoom=z.toFixed(4);}else{f.style.zoom='';f.style.transformOrigin='0 0';f.style.transform='scale('+z.toFixed(4)+')';}
         ts.width=(lw*z)+'px';ts.height=(lh*z)+'px';ts.padding='0';ts.borderRadius='0';ts.left=((W-lw*z)/2)+'px';ts.top=((Hh-lh*z)/2)+'px';};
-      cadre();addEventListener('resize',function(){cadre();try{f.contentWindow.dispatchEvent(new Event('resize'));}catch(_){}});
+      var rz=function(){cadre();try{f.contentWindow.dispatchEvent(new Event('resize'));}catch(_){}};cadre();addEventListener('resize',rz);
+      (function suitDpr(){try{var m=matchMedia('(resolution: '+devicePixelRatio+'dppx)'),h=function(){m.removeEventListener('change',h);rz();suitDpr();};m.addEventListener('change',h);}catch(_){}})(); /* (2026-12-10, passe debug Vercel) L'AUTRE ÉCRAN : glisser la fenêtre vers un écran de densité différente ne change pas sa taille CSS, donc aucun resize. La densité est écoutée ici et le jeu reçoit le même resize qu'au redimensionnement (il relit alors devicePixelRatio, palier-appareil.js) */
       f.addEventListener('load',function(){try{var iw=f.contentWindow.innerWidth,ih=f.contentWindow.innerHeight;if(MODE==='zoom'&&(Math.abs(iw-lw)>3||Math.abs(ih-lh)>3)){MODE='scale';cadre();}}catch(_){}});
       window.__tourneLbl=function(){}; /* applyLangDOM le rappelle : plus de boutons ici */
       var donne=function(){try{f.contentWindow.focus();}catch(_){}};

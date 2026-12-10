@@ -299,6 +299,7 @@
     sp.style.touchAction='none';
     sp.addEventListener('pointerdown',function(ev){
       bDown=true;bMove=0;bLx=ev.clientX;bLy=ev.clientY;bLt=performance.now();bVy=0;bVp=0;
+      sonDuGeste(); /* (2026-12-10, passe debug Vercel) le contexte du film parti muet naît ici, dans le geste */
       try{if(SON&&filmMuet&&iAC&&!SON.dr){ /* le film partait muet : ce premier geste libère le son, la suite sonne */
         acReveil(iAC);filmMuet=false;SON.suite();SON.charge(iAC.currentTime+.05,(performance.now()-tLance)/1000-latV,pretT!==null);}}catch(x){}
     },true);
@@ -789,8 +790,14 @@
     try{const pr=O.startRendering();if(pr&&pr.then)pr.then(fin,ko);else O.oncomplete=function(ev){fin(ev.renderedBuffer);};}catch(e){BUM.err=true;}
   }
   let dSon=.2; /* la marge (s) entre le toucher et le départ du son : de quoi construire le son sans que l'image ne saccade (réglée sur la durée mesurée) */
+  function sansGesteSon(){try{return !!(navigator.userActivation&&!navigator.userActivation.hasBeenActive)&&!(navigator.getAutoplayPolicy&&navigator.getAutoplayPolicy('audiocontext')==='allowed');}catch(e){return false;}} /* (2026-12-10, passe debug Vercel) vrai = un AudioContext créé maintenant naîtrait suspendu (personne n'a touché la page) : Chrome écrit alors « The AudioContext was not allowed to start » en jaune dans la console, à la création ET à chaque resume() */
+  function sonDuGeste(){ /* (2026-12-10, passe debug Vercel) DANS le premier geste : le contexte que le film parti muet n'a pas créé (voir son), et le son du film construit dessus (~22 ms mesurés sur l'ordi) ; la suite (suite, charge, casse) ne change pas */
+    if(!filmMuet||SON||iAC||SANS_SON||!SND.sfx||!(VOL.sfx>0))return;
+    try{iAC=new (window.AudioContext||window.webkitAudioContext)();const v9=iAC.createGain();v9.gain.value=(typeof sfxVol==='function'?sfxVol():VOL.sfx);v9.connect(iAC.destination);VOL9=v9;SON=construitSon(iAC,0,v9);latV=0;}catch(e){}
+  }
   function son(geste){
     if(SANS_SON||!SND.sfx||!(VOL.sfx>0))return; /* mute SON ou curseur EFFETS à zéro : l'intro reste muette */
+    if(!geste&&!preAC&&sansGesteSon()){filmMuet=true;return;} /* (2026-12-10, passe debug Vercel) le film part tout seul et personne n'a encore touché la page : aucun contexte audio maintenant (deux avertissements jaunes dans la console PC) ; il naît au premier toucher (sonDuGeste), le film reste muet jusque-là, comme avant */
     try{iAC=preAC||new (window.AudioContext||window.webkitAudioContext)();}catch(e){iAC=null;preAC=null;return;}
     preAC=null;
     try{acReveil(iAC);}catch(e){}
@@ -899,6 +906,7 @@
   }
   let musIntro=false; /* (plus rien ne la lance avant le ciel : voir tapBoule) */
   function passer(){
+    sonDuGeste(); /* (2026-12-10, passe debug Vercel) une touche du clavier (kd) ou un clic est aussi un premier geste : la casse y trouve son contexte */
     if(BOULE){tapBoule();return;}
     if(!lance||fini||casse||passee)return;passee=true;
     try{if(iAC&&iAC.state!=='running')acReveil(iAC);}catch(e){} /* le toucher libère le son (film muet) : la casse sonne */
@@ -1016,7 +1024,8 @@
     }
   }
   function retient(){touchRetenu=true;try{if(preAC&&preAC.state!=='running')acReveil(preAC);}catch(e){}} /* (2026-11-09, debug) le toucher retenu RÉVEILLE le contexte audio DANS le geste : Safari iOS refuse resume() hors d'un geste, et le film lancé plus tard (minuterie) programmait tout son son sur une horloge figée, qui partait d'un bloc au toucher de la boule */
-  function kd(){if(!lance&&!fini){if(INTRO_AP&&!pretIntro){retient();return;}lancer(true);}else if(lance&&performance.now()-tLance>600)passer();}
+  function kd(e){if(e&&(e.ctrlKey||e.metaKey||e.altKey||/^(Control|Shift|Alt|AltGraph|Meta|OS|Escape|CapsLock)$/.test(e.key)))return; /* (2026-12-10, passe debug Vercel) une touche qui n'est pas un geste pour le navigateur (Ctrl, Maj, Alt, Cmd, Échap, et les raccourcis Ctrl+Maj+I / Cmd+Opt+I qui ouvrent les outils de développement) ne lance plus le film ni la casse : la boule explosait MUETTE et Chrome écrivait 91 avertissements « AudioContext was not allowed to start » dans la console de qui ouvrait l'inspecteur */
+    if(!lance&&!fini){if(INTRO_AP&&!pretIntro){retient();return;}lancer(true);}else if(lance&&performance.now()-tLance>600)passer();}
   function pose(e){try{const r=cv.getBoundingClientRect();TOUCH={x:e.clientX-r.left,y:e.clientY-r.top};}catch(x){TOUCH=null;}}
   function remesure(){pciDer=-1e9;if(fini||casse)return;mesure();if(lance){if(PCI_ON&&prepEn===W+'x'+H+'x'+S){PCI_N.prepEvitees++;return;}try{if(ROT_ETALE)prepareEtale();else prepare();}catch(e){}}else if(ROT_ETALE&&prepEn&&prepEn!==W+'x'+H+'x'+S){try{prepareEtale();}catch(e){}}} /* (LE PIVOT PENDANT L'INTRO) étalée sur le téléphone, et refaite aussi AVANT le film */ /* (passe perf PC) un `resize` qui ne change ni la taille ni l'échelle (le zoom du cadre bureau en envoie) ne refait plus tout le film : boule, logo, fracture étaient refaits À L'IDENTIQUE (même règle que `lancer` et `chauffe`) */
 
@@ -1051,7 +1060,7 @@
   });
   function autoLance(){ /* le film part TOUT SEUL : le navigateur dit si le son est permis sans toucher (sinon le film passe muet, la casse sonnera au toucher) */
     if(lance||fini)return;
-    let A=null;if(!SANS_SON&&SND.sfx&&VOL.sfx>0){try{A=(INTRO_AP&&preAC)||crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){A=null;}}
+    let A=null;if(!SANS_SON&&SND.sfx&&VOL.sfx>0&&((INTRO_AP&&preAC)||!sansGesteSon())){try{A=(INTRO_AP&&preAC)||crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){A=null;}}
     if(!A){lancer(false);return;}
     preAC=A;let fait=false;const go=function(){if(fait)return;fait=true;if(lance){if(A!==iAC)try{A.close();}catch(e){}return;}lancer(false);}; /* (24/10, relecture : « le son de l'intro coupé net ») un toucher pendant l'attente de A.resume() (≤ 0,3 s) lance le film SUR A (son() prend preAC) : A n'est fermé que s'il n'a pas servi — avant, le film tapé tôt passait muet */
     try{if(!DEPART_LENT&&(A.state==='running'||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))){go();return;}A.resume().then(go,go);}catch(e){go();} /* (2026-11-05) le navigateur le laisse sonner d'emblée, ou personne n'a encore touché la page (resume() ne répondrait jamais) : on part tout de suite, muet dans ce second cas (son() le voit), le toucher libérera le son */
