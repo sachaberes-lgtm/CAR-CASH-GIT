@@ -1,0 +1,95 @@
+/* ===== L'USINE : LES OUTILS COMMUNS (10/12/2026) =====
+   L'usine pilote de l'exterieur les deux selections qui existent (ml/ecurie/expert/expert.js et ml/evolution/evoluer.js). Elle ne modifie
+   aucun de leurs fichiers : elle les lance, lit leur etat, mesure, et tient a jour ml/paquet/ (ce que le jeu lit).
+   Ici : les chemins, la lecture et l'ecriture sans fichier abime, les verrous, les reglages, et les deux tests statistiques du banc. */
+'use strict';
+const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
+const RACINE=path.resolve(__dirname,'..','..');
+const Cm=require(path.join(RACINE,'ml','evolution','commun')),Gn=require(path.join(RACINE,'ml','evolution','genome'));
+/* Trois variables d'environnement deplacent tout dans un bac a part (les essais de bout en bout) : rien de vrai n'est alors touche. */
+const ETAT=path.resolve(process.env.USINE_ETAT||path.join(__dirname,'etat'));
+const PAQUET=path.resolve(process.env.USINE_PAQUET||path.join(RACINE,'ml','paquet'));
+const CONFIG=path.resolve(process.env.USINE_CONFIG||path.join(__dirname,'usine.json'));
+
+const abs=p=>path.isAbsolute(p)?p:path.join(RACINE,...String(p).split(/[\\/]/));
+const rel=p=>path.relative(RACINE,p).split(path.sep).join('/');
+const r2=x=>x==null||!isFinite(x)?null:Math.round(x*100)/100,r4=x=>x==null||!isFinite(x)?null:Math.round(x*10000)/10000;
+const fr=x=>x==null?'?':String(x).replace('.',',');
+const p2=n=>String(n).padStart(2,'0');
+const heure=d=>{d=d||new Date();return p2(d.getDate())+'/'+p2(d.getMonth()+1)+' '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());};
+const dormir=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- LIRE ET ECRIRE : jamais de fichier a moitie ecrit (un fichier temporaire, puis un renommage) ---------- */
+function lireJson(f,defaut){try{return JSON.parse(fs.readFileSync(f,'utf8'));}catch(e){return defaut===undefined?null:defaut;}}
+function ecrireJson(f,o){fs.mkdirSync(path.dirname(f),{recursive:true});Cm.ecrireAtomique(f,JSON.stringify(o,null,1)+'\n');}
+function ecrireTexte(f,t){fs.mkdirSync(path.dirname(f),{recursive:true});Cm.ecrireAtomiqueOctets(f,Buffer.from(t,'utf8'));}
+function ajouterLigne(f,o){fs.mkdirSync(path.dirname(f),{recursive:true});Cm.ajouterLigne(f,o);}
+/* un journal relu sans jamais lever : une ligne coupee par une panne de courant est ignoree */
+function lireLignes(f){let t;try{t=fs.readFileSync(f,'utf8');}catch(e){return [];}
+  const r=[];for(const s of t.split('\n')){if(!s.trim())continue;try{r.push(JSON.parse(s));}catch(e){}}return r;}
+function journal(nom){const f=path.join(ETAT,nom,'usine.log');
+  return t=>{const l='['+heure()+'] '+t;try{console.log(l);}catch(e){}try{fs.mkdirSync(path.dirname(f),{recursive:true});fs.appendFileSync(f,l+'\n');}catch(e){}};}
+
+/* ---------- LES VERROUS : un seul processus par filiere, quoi qu'il arrive ----------
+   Un verrou est tenu si son pid vit, s'il a ete ecrit depuis le dernier demarrage du PC, et si ce pid est bien un node (Windows recycle les
+   numeros). Le fichier est cree en exclusif : deux lancements au meme instant, un seul passe. */
+function verrouVivant(f){
+  const v=lireJson(f);if(!v||!Cm.vivant(v.pid))return null;
+  const d=Date.parse(v.date||'');if(isFinite(d)&&d<Date.now()-os.uptime()*1000-60000)return null;
+  if(process.platform==='win32'){try{if(!/^"node(\.exe)?"/i.test(cp.execFileSync('tasklist',['/FI','PID eq '+v.pid,'/FO','CSV','/NH'],{encoding:'utf8',timeout:15000,windowsHide:true}).trim()))return null;}catch(e){}}
+  return v;
+}
+function prendreVerrou(f,plus){
+  fs.mkdirSync(path.dirname(f),{recursive:true});
+  for(let essai=0;essai<2;essai++){
+    try{const fd=fs.openSync(f,'wx');fs.writeSync(fd,JSON.stringify(Object.assign({pid:process.pid,date:new Date().toISOString()},plus||{}))+'\n');fs.closeSync(fd);return true;}
+    catch(e){if(e.code!=='EEXIST')throw e;if(verrouVivant(f))return false;try{fs.unlinkSync(f);}catch(x){}}
+  }
+  return false;
+}
+function rendreVerrou(f){const v=lireJson(f);if(v&&v.pid===process.pid){try{fs.unlinkSync(f);}catch(e){}}}
+
+/* ---------- LES REGLAGES : usine.json (dans le depot), puis ce que ce PC a choisi (etat/reglages.json, hors depot) ---------- */
+function fusion(a,b){if(!b||typeof b!=='object'||Array.isArray(b))return b===undefined?a:b;const r=Object.assign({},a&&typeof a==='object'&&!Array.isArray(a)?a:{});for(const k of Object.keys(b))r[k]=fusion(r[k],b[k]);return r;}
+function reglages(){
+  const base=lireJson(CONFIG);if(!base||!base.filieres)throw new Error('usine.json illisible ('+CONFIG+')');
+  return fusion(base,lireJson(path.join(ETAT,'reglages.json'),{}));
+}
+function retenir(nom,choix){const f=path.join(ETAT,'reglages.json'),r=lireJson(f,{});r.filieres=r.filieres||{};r.filieres[nom]=fusion(r.filieres[nom]||{},{selection:choix});ecrireJson(f,r);}
+function filiere(nom){const R=reglages(),F=R.filieres[nom];if(!F)throw new Error('filiere inconnue « '+nom+' » ; il y a : '+Object.keys(R.filieres).join(', '));return Object.assign({nom},F);}
+
+/* ---------- LES EMPREINTES ---------- */
+const sha1=x=>Cm.sha1(x);
+const shaFichier=f=>sha1(fs.readFileSync(f));
+/* le jeu sur le disque : la meme formule que ml/bot/piloter.js et les selections (index.html + figures.js) */
+function shaJeu(){try{const d=path.join(RACINE,'VERSION PRINCIPALE');return sha1(Buffer.concat([fs.readFileSync(path.join(d,'index.html')),fs.readFileSync(path.join(d,'figures.js'))])).slice(0,12);}catch(e){return null;}}
+const empreinteModele=()=>shaFichier(path.join(RACINE,'ml','evolution','modele.js'));
+/* l'instrument : tout ce qui change le resultat d'une course (le jeu, les fichiers du bot que les selections hachent, Node) plus ce que
+   l'appelant ajoute (l'epreuve, le palier, la main...). Deux mesures ne se comparent que sous la meme cle. */
+function cleInstrument(plus){return sha1(JSON.stringify({fichiers:Cm.shaFichiersEpoque(),jeu:shaJeu(),node:process.version,plus:plus||null})).slice(0,12);}
+
+/* ---------- LES DEUX TESTS DU BANC ---------- */
+/* Moins de morts par minute ? Test exact : sachant le total des morts, celles du pretendant suivent une loi binomiale de part tA/(tA+tB)
+   s'il n'est pas meilleur. Rend la probabilite d'en voir aussi peu par hasard. (La meme formule que le sacre de l'expert.) */
+function pMoins(dA,tA,dB,tB){
+  const D=dA+dB;if(D===0||!(tA>0)||!(tB>0))return 1;
+  const q=tA/(tA+tB);let p=0,lc=0;
+  for(let x=0;x<=dA;x++){if(x>0)lc+=Math.log(D-x+1)-Math.log(x);p+=Math.exp(lc+x*Math.log(q)+(D-x)*Math.log(1-q));}
+  return Math.min(1,p);
+}
+/* la fourchette a 95 % d'un rythme (morts par minute), approximation de Byar */
+function byar(d,min){if(!(min>0))return [null,null];const z=1.96,bas=d?d*Math.pow(1-1/(9*d)-z/(3*Math.sqrt(d)),3):0,e=d+1,haut=e*Math.pow(1-1/(9*e)+z/(3*Math.sqrt(e)),3);return [r2(Math.max(0,bas)/min),r2(haut/min)];}
+/* Des ecarts graine par graine (pretendant - titulaire) sont-ils au-dessus de zero ? Test par permutation des signes, a graine fixe : le meme
+   resultat a chaque fois. Rend la probabilite d'une moyenne aussi haute si les deux pilotes se valaient. */
+function pSignes(ecarts,tirages){
+  const n=ecarts.length;if(!n)return 1;const obs=ecarts.reduce((a,b)=>a+b,0);
+  let etat=20261210>>>0,plus=0;const N=tirages||20000;
+  const alea=()=>{etat=(etat+0x6D2B79F5)>>>0;let t=etat;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+  for(let k=0;k<N;k++){let s=0;for(let i=0;i<n;i++)s+=alea()<.5?ecarts[i]:-ecarts[i];if(s>=obs-1e-12)plus++;}
+  return (plus+1)/(N+1);
+}
+/* la diversite d'une population : la distance moyenne entre deux pilotes (genome.js, la meme mesure que le tableau de la selection des bots) */
+function diversite(vivants){let s=0,n=0;for(let i=0;i<vivants.length;i++)for(let j=i+1;j<vivants.length;j++){s+=Gn.distance(vivants[i].genome,vivants[j].genome);n++;}return n?r4(s/n):0;}
+
+module.exports={RACINE,ETAT,PAQUET,CONFIG,Cm,Gn,abs,rel,r2,r4,fr,heure,dormir,lireJson,ecrireJson,ecrireTexte,ajouterLigne,lireLignes,journal,
+  verrouVivant,prendreVerrou,rendreVerrou,fusion,reglages,retenir,filiere,sha1,shaFichier,shaJeu,empreinteModele,cleInstrument,pMoins,byar,pSignes,diversite};

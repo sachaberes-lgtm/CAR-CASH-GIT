@@ -1,0 +1,28 @@
+{
+ "format": "paquet-index-1",
+ "modele": {
+  "fichier": "ml/evolution/modele.js",
+  "sha1": "1e1b7eb2e4b06ea221c2d9b191afc713a5bfad54"
+ },
+ "bots": [
+  {
+   "niveau": "tout-public",
+   "fichier": "tout-public.json",
+   "id": "a87c5c961f95",
+   "palierVise": 10,
+   "main": "humain",
+   "pilote": "pilotes/tout-public-a87c5c961f95.js",
+   "date": "2026-12-10T17:25:41.927Z"
+  },
+  {
+   "niveau": "expert",
+   "fichier": "expert.json",
+   "id": "892c70a351e4",
+   "palierVise": 30,
+   "main": "robot",
+   "pilote": "pilotes/expert-892c70a351e4.js",
+   "date": "2026-12-10T17:25:41.336Z"
+  }
+ ],
+ "ecrit": "2026-12-10T17:25:41.942Z"
+}

@@ -1,0 +1,4 @@
+# L etat de l usine sur ce PC (verrous, journaux, mesures du banc, reglages locaux) : jamais dans le depot.
+etat/
+etat-*/
+*.tmp
