@@ -1965,7 +1965,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px} /* (2026
    la lecture du grand script de ~10 Mo… deux fois (38,6 Mo mesurés, deux tâches longues). Le boîtier, l'iframe et les boutons sont tous
    construits par le <head> (à DOMContentLoaded) : ici le reste du document devient un texte caché, inerte (rien n'est chargé ni exécuté).
    `?cadre=ancien` : la page-cadre d'avant. */
-if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search)){try{if(window.__ccCadrePose)window.__ccCadrePose();}catch(_){}document.write('<plaintext id="ccCadreInerte" hidden style="display:none">');} /* (2026-12-09, passe debug Vercel) le cadre PC est posé AVANT que le reste devienne inerte : l'iframe n'attend plus la fin des ~1 Mo de document */
+if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search)){try{if(window.__ccCadrePose)window.__ccCadrePose();}catch(_){}/* (2026-12-10, passe debug Vercel) le texte inerte (~1 Mo : tout le reste du document) n'a plus de rôle une fois la lecture finie : il est retiré à DOMContentLoaded, au lieu de rester dans le DOM du cadre (et en mémoire) toute la session */document.addEventListener('DOMContentLoaded',function(){var p9=document.getElementById('ccCadreInerte');if(p9)p9.remove();});document.write('<plaintext id="ccCadreInerte" hidden style="display:none">');} /* (2026-12-09, passe debug Vercel) le cadre PC est posé AVANT que le reste devienne inerte : l'iframe n'attend plus la fin des ~1 Mo de document */
 </script>
 <!-- ===== LE VOILE DU DÉPART, EN TÊTE DU CORPS (2026-11-05, Sacha : « des latences sur le serpent de chargement ») =====
      Le serpent (#spCharge) et le voile noir étaient à 625 Ko sur 770 Ko du document, après ~500 Ko de CSS et d'écrans : mesuré au banc (CPU ×4), il n'existait dans la page qu'après
@@ -3033,13 +3033,14 @@ html.misS #gmHead small{line-height:1.6}
    juste au-dessus de la consigne du volant, et s'arrête avant NITRO */
 @media (max-width:360px){
   html #garage.menu #gTop{padding-top:calc(var(--sT) + 92px)}html #garage.menu #gPlayMain .lg{font-size:38px}}
-/* L'ÉTAL (outil de réglage des fruits) : il partage les ids de l'atelier — le strict nécessaire, scopé */
+/* L'ÉTAL (outil de réglage des fruits) : le strict nécessaire, scopé */
+/* (2026-12-10, passe debug Vercel) l'étal (#stall, que plus rien n'ouvre : openStall n'existe plus) portait des DOUBLONS des id de l'atelier (#gTop, #gBottom, #gCard) : ce sont désormais des classes (.stTop, .stBottom, .stCard), le garage garde seul ses id ; display:flex reprend ce que l'étal héritait de #gTop/#gBottom */
 #stall{position:fixed;inset:0;display:none;z-index:60;pointer-events:none;flex-direction:column;justify-content:space-between;font-family:var(--pix);color:var(--tx)}
 #stall.on{display:flex}
-#stall #gTop{flex-direction:row;justify-content:space-between;align-items:center;max-width:none;pointer-events:auto}
+#stall .stTop{display:flex;flex-direction:row;justify-content:space-between;align-items:center;max-width:none;pointer-events:auto}
 #stall .gTitle{font-size:var(--f1);letter-spacing:1px;color:var(--au1)}
-#stall #gBottom{flex-direction:row;align-items:center;max-width:none}
-#stall #gCard{flex:1;display:block;margin:0;padding:14px;background:var(--k2);box-shadow:0 0 0 1px var(--kl)}
+#stall .stBottom{display:flex;flex-direction:row;align-items:center;max-width:none}
+#stall .stCard{flex:1;display:block;margin:0;padding:14px;background:var(--k2);box-shadow:0 0 0 1px var(--kl)}
 #stall #stName{font-size:var(--f3);margin-bottom:10px}
 #stall .stRow{display:flex;justify-content:space-between;font-family:var(--pix);font-size:var(--f1);margin:8px 0 2px}
 #stall .stSlider{width:100%}
@@ -9427,10 +9428,10 @@ html.portesHaut:not(.garLeo):not(.poki) body #garage#garage#garage.on.consoleCac
        l'atelier pour la piste, qui sont deux endroits sans rapport dans la scène. -->
   <div id="gFade" aria-hidden="true"></div>
   <div id="stall">
-    <div id="gTop"><span id="stTitle" class="gTitle">ÉTAL — RÉGLAGE DES FRUITS</span><button id="stClose" class="pbtn pb-cyan pbCarre" aria-label="Fermer"><i class="pxi pxi-croix" aria-hidden="true"></i></button></div>
-    <div id="gBottom">
+    <div class="stTop"><span id="stTitle" class="gTitle">ÉTAL — RÉGLAGE DES FRUITS</span><button id="stClose" class="pbtn pb-cyan pbCarre" aria-label="Fermer"><i class="pxi pxi-croix" aria-hidden="true"></i></button></div>
+    <div class="stBottom">
       <button id="stPrev" class="gNav pbtn pb-cyan pbCarre" aria-label="Fruit précédent"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
-      <div id="gCard">
+      <div class="stCard">
         <div id="stName">POMME</div>
         <div class="stRow"><span>Boost rendu</span><b id="stBoostV">0.50</b></div>
         <input id="stBoost" class="stSlider" type="range" aria-label="Boost rendu" min="0" max="2" step="0.05">
@@ -12887,6 +12888,12 @@ html.pcClavier body.touch #tSteer,html.pcClavier body.touch #tPad{pointer-events
 html.pcClavier body.touch #tSteer #tStick{display:none!important}
 #pcTouches{display:none}
 html.pcClavier #coach .ecScene .main{display:none!important} /* le petit film de l'auto-école : plus de doigt au clavier */
+/* (2026-12-10, passe debug Vercel) LE SURVOL LÀ OÙ IL MANQUAIT : les rayons de la boutique (#gBqCats) et le tiroir d'inventaire (touche I : .ivTab, .ivT) avaient la main de lien mais restaient de marbre sous la souris, quand les cartes et onglets du garage s'éclairent (charte-7-details.css). La barre d'accent du rayon, le survol de .gTab, et la tuile qui monte de 2 px (l'inverse de son :active) ; jamais de filter (il aplatirait le 3D des cartes) */
+@media (hover:hover) and (pointer:fine){
+  html.pcClavier #gBqCats button:not(.on):hover::before{background:var(--bqAcc)}
+  html.pcClavier .ivTab:not(.on):hover{color:var(--tx2);background:rgba(255,255,255,.04)}
+  html.pcClavier .ivT:not(:active):not(.appui):hover{translate:0 -2px}
+}
 html.pcClavier body.touch.play #pcTouches{display:block}
 #pcTouches{position:fixed;inset:0;pointer-events:none;z-index:6;font-family:var(--pix);-webkit-font-smoothing:none}
 /* (2026-12-10, passe debug Vercel) LES RÉGLAGES DU DOIGT : au clavier, VIBRATIONS (aucun vibreur) et MAIN (droitier / gaucher : les commandes au doigt sont effacées) ne réglaient rien de visible */

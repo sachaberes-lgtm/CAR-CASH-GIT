@@ -12,6 +12,12 @@ html.pcClavier body.touch #tSteer,html.pcClavier body.touch #tPad{pointer-events
 html.pcClavier body.touch #tSteer #tStick{display:none!important}
 #pcTouches{display:none}
 html.pcClavier #coach .ecScene .main{display:none!important} /* le petit film de l'auto-école : plus de doigt au clavier */
+/* (2026-12-10, passe debug Vercel) LE SURVOL LÀ OÙ IL MANQUAIT : les rayons de la boutique (#gBqCats) et le tiroir d'inventaire (touche I : .ivTab, .ivT) avaient la main de lien mais restaient de marbre sous la souris, quand les cartes et onglets du garage s'éclairent (charte-7-details.css). La barre d'accent du rayon, le survol de .gTab, et la tuile qui monte de 2 px (l'inverse de son :active) ; jamais de filter (il aplatirait le 3D des cartes) */
+@media (hover:hover) and (pointer:fine){
+  html.pcClavier #gBqCats button:not(.on):hover::before{background:var(--bqAcc)}
+  html.pcClavier .ivTab:not(.on):hover{color:var(--tx2);background:rgba(255,255,255,.04)}
+  html.pcClavier .ivT:not(:active):not(.appui):hover{translate:0 -2px}
+}
 html.pcClavier body.touch.play #pcTouches{display:block}
 #pcTouches{position:fixed;inset:0;pointer-events:none;z-index:6;font-family:var(--pix);-webkit-font-smoothing:none}
 /* (2026-12-10, passe debug Vercel) LES RÉGLAGES DU DOIGT : au clavier, VIBRATIONS (aucun vibreur) et MAIN (droitier / gaucher : les commandes au doigt sont effacées) ne réglaient rien de visible */
