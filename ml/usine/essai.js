@@ -120,32 +120,60 @@ async function duel(){
   ok(!/a jouer/.test(r.out),'aucune epreuve rejouee : tout vient des courses gardees du premier duel');
   ok(H2.some(h=>h.quoi==='refus'&&h.id===D.id),'historique : une ligne « refus » pour '+D.id);
 }
+/* LE SACRE EXPORTE TOUT SEUL : la meme petite selection, mais avec un sacre volontairement facile (tout pretendant qui fait au moins aussi bien
+   sur 3 graines est couronne), pour voir l'usine faire seule, entre deux cycles : champion sacre -> examen -> fiche dans le paquet d'essai,
+   puis sacre suivant -> duel contre ce titulaire -> promotion ou refus, tout ecrit dans l'historique. */
+async function sacreEssai(){
+  const b=bac('sacre'),sel=path.join(b.d,'selection'),X=path.join(b.d,'usine','expert'),pop=()=>lireJson(path.join(sel,'population.json'));
+  const cfg=Object.assign(lireJson(path.join(EXPERT,'config.json')),{population:4,renvois:1,grainesParGeneration:2,tmax:90,apres:40,travailleurs:2,gardeMinutes:20,coffre:{graines:2},
+    sacre:{epreuvesMin:1,graines:3,regardsMax:1,alpha:1,pAbandon:1,rapportMax:10,margeNote:5,repos:0},graines:{base:7000000,pas:43,entrainement:3300000,validation:3400000,coffre:3500000}});
+  fs.writeFileSync(path.join(b.d,'config-expert.json'),JSON.stringify(cfg,null,1));
+  fs.writeFileSync(path.join(b.d,'usine.json'),JSON.stringify({format:'usine-1',filieres:{expert:{genre:'expert',niveau:'expert',palierVise:30,
+    selection:{config:path.join(b.d,'config-expert.json'),etat:sel,travailleurs:2,cycle:1},
+    banc:{epreuve:'epreuve.js',palier:30,tmax:90,apres:40,main:{decision:3,appui:2},graines:{base:7000000,pas:43,depart:2500000},parRegard:3,regardsMax:2,alpha:0.3,pAbandon:0.7,rapportMax:0.95,gardeMinutes:20,travailleurs:2}}}},null,1));
+  dire('TROIS CYCLES d\'une generation, sacre facile : l\'usine doit exporter seule');
+  const t0=Date.now(),r=await usine(b,['expert','--cycles','3']);
+  const P0=pop()||{},duels=lignes(path.join(X,'duels.jsonl')),H=lignes(path.join(b.d,'paquet','historique','journal.jsonl')),fiche=lireJson(path.join(b.d,'paquet','expert.json'));
+  ok(r.code===0&&P0.generation===3,'code '+r.code+' en '+Math.round((Date.now()-t0)/60000)+' min ; generation '+P0.generation+' ; sacres : '+((P0.sacres||[]).map(s=>'gen. '+s.generation+' '+s.id).join(', ')||'aucun'));
+  ok((P0.sacres||[]).length>=1,'au moins un sacre dans la petite selection');
+  ok(!!fiche&&(P0.sacres||[]).some(s=>s.id===fiche.id),'le paquet d\'essai porte un champion sacre par la selection : '+(fiche&&fiche.id)+' (pose le '+(fiche&&fiche.date)+')');
+  dire('     examens : '+(duels.map(d=>d.candidatId+' contre '+(d.titulaireId||'personne')+' -> '+d.decision+(d.p!=null?' (p '+d.p+', rapport '+d.rapport+', '+d.graines+' graines)':' ('+d.graines+' graines, '+JSON.stringify(d.pretendant&&{morts:d.pretendant.morts,minutes:d.pretendant.minutes})+')')).join(' ; ')||'aucun'));
+  dire('     historique du paquet d\'essai : '+(H.map(h=>h.quoi+' '+h.id+(h.ancien?' (a la place de '+h.ancien+')':'')).join(' ; ')||'vide'));
+  ok(H.length>=1&&H.length===duels.filter(d=>/promu|refuse/.test(d.decision)).length,'une ligne d\'historique par examen juge ('+H.length+')');
+  if(fiche){const v=await usine(b,['verifier']);ok(v.code===0,'usine verifier sur le paquet d\'essai : code '+v.code+' — '+v.out.trim().split('\n').pop());
+    ok(fiche.mesures.length>=1&&fiche.mesures.every(m=>typeof m.valeur==='number'&&m.source),'la fiche porte '+fiche.mesures.length+' mesure(s) chiffree(s) et sourcee(s) : '+fiche.mesures.map(m=>m.valeur+' '+m.unite).join(', '));}
+  const journal=fs.readFileSync(path.join(X,'usine.log'),'utf8').split('\n').filter(s=>/EXAMEN|PROMU|refuse :|duel,|banc :|contrat/.test(s)).map(s=>'     '+s.slice(0,260));
+  dire('     le journal de l\'usine :\n'+journal.join('\n'));
+}
 /* LE TOUT PUBLIC : (1) la selection des bots en tout petit (ml/evolution/config-essai.json) pilotee par l'usine : cycles, arret, reprise ;
    (2) le banc par ml/bot/noter.js sur de vrais pilotes : le champion du Ryzen (celui du paquet) contre le temoin c0025, dans les deux sens. */
 async function publicEssai(){
-  const U=require('./commun'),EVO=path.join(RACINE,'ml','evolution');
-  {
+  const U=require('./commun'),EVO=path.join(RACINE,'ml','evolution'),PART=process.argv[3]||'tout';
+  if(PART!=='duel'){
     const b=bac('public-chaine'),sel=path.join(b.d,'selection'),X=path.join(b.d,'usine','public'),pop=()=>lireJson(path.join(sel,'population.json'));
+    /* evoluer.js garde le numero de la generation finie tant que la suivante n'a pas commence (etape « fin ») */
+    const gen=()=>{const p=pop();return p?(p.etape==='fin'?p.generation+1:p.generation):null;};
     fs.writeFileSync(path.join(b.d,'usine.json'),JSON.stringify({format:'usine-1',filieres:{public:{genre:'public',niveau:'tout-public',
       selection:{config:path.join(EVO,'config-essai.json'),etat:sel,travailleurs:2,cycle:1},
       banc:{regime:'allege',tmax:120,graines:{depart:6007104,pas:37},parRegard:3,regardsMax:1,alpha:0.3,pAbandon:0.6,gainMin:0.5,gardeSpectacle:0.8,travailleurs:2},
       plateau:{apres:1,duree:1,config:{immigres:2,immigreGenes:16,immigreSigma:0.45}}}}},null,1));
     dire('1. LA SELECTION DES BOTS EN PETIT, PAR L\'USINE : deux cycles d\'une generation, 2 courses a la fois');
     let t0=Date.now(),r=await usine(b,['public','--cycles','2']);
-    ok(r.code===0&&pop()&&pop().generation>=2,'code '+r.code+' en '+Math.round((Date.now()-t0)/60000)+' min ; generation '+(pop()&&pop().generation)+' ; cycles : '+lignes(path.join(X,'cycles.jsonl')).map(c=>c.de+'->'+c.a+(c.secousse?' (secousse)':'')+' code '+c.code).join(', '));
+    ok(r.code===0&&gen()===2&&lignes(path.join(X,'cycles.jsonl')).length===2,'code '+r.code+' en '+Math.round((Date.now()-t0)/60000)+' min ; '+gen()+' generations finies (attendu 2) ; cycles : '+lignes(path.join(X,'cycles.jsonl')).map(c=>c.de+'->'+c.a+(c.secousse?' (secousse)':'')+' code '+c.code).join(', '));
     if(r.code!==0)dire('     fin du journal : '+(fs.existsSync(path.join(sel,'sortie.log'))?fs.readFileSync(path.join(sel,'sortie.log'),'utf8').trim().split('\n').slice(-4).join(' | ').slice(0,600):r.out.slice(-400)));
     const f=enFond(b,['public']);
     ok(await attendre(()=>fs.existsSync(path.join(sel,'verrou.json'))&&(lireJson(path.join(X,'phase.json'))||{}).phase==='selection',1500),'relancee en fond : la selection joue');
-    await dormir(40000);const g1=pop().generation;t0=Date.now();
+    await dormir(40000);t0=Date.now();
     await usine(b,['arreter','public']);await attendre(()=>f.code!==undefined,60);
     ok(f.code===0&&!fs.existsSync(path.join(X,'verrou.json'))&&!U.verrouVivant(path.join(sel,'verrou.json')),'arret propre en '+Math.round((Date.now()-t0)/1000)+' s : code '+f.code+', verrous rendus');
-    r=await usine(b,['public','--cycles','1']);
-    ok(r.code===0&&pop().generation===g1+1,'reprise : generation '+g1+' -> '+pop().generation+' (attendu '+(g1+1)+'), code '+r.code);
+    const g1=gen();r=await usine(b,['public','--cycles','1']);
+    ok(r.code===0&&gen()===g1+1,'reprise : '+g1+' -> '+gen()+' generations finies (attendu '+(g1+1)+'), code '+r.code);
+    ok(fs.existsSync(path.join(sel,'sortie.log'))&&fs.statSync(path.join(sel,'sortie.log')).size>0,'le journal de la selection est bien garde dans son sortie.log ('+fs.readFileSync(path.join(sel,'sortie.log'),'utf8').split(/\n/).length+' lignes)');
     const sec=lignes(path.join(X,'secousses.jsonl')),suivi=lireJson(path.join(X,'suivi.json'))||{};
     ok(sec.length+(suivi.secousse?1:0)>=1,'secousse(s) : '+sec.map(s=>'generations '+s.debut+' a '+s.finReelle+', diversite '+s.diversiteAvant+' -> '+s.diversiteApres).join(' ; ')+(suivi.secousse?' ; une en cours':''));
     dire('     examens : '+(lignes(path.join(X,'duels.jsonl')).map(d=>d.candidatId+' contre '+(d.titulaireId||'personne')+' -> '+d.decision).join(' ; ')||'aucun (pas de champion sacre dans cette petite selection)'));
   }
-  {
+  if(PART!=='chaine'){
     const B='origin/evolution-ryzen',git=a=>cp.execFileSync('git',a,{cwd:RACINE,encoding:'utf8',maxBuffer:64*1024*1024});
     const popR=JSON.parse(git(['show',B+':ml/evolution/etat/population.json'])),fich=popR.champion.fichier,texteC=git(['show',B+':ml/evolution/'+fich]),C=JSON.parse(git(['show',B+':ml/evolution/'+fich.replace(/\.js$/,'.json')]));
     const cfg=U.Cm.lireConfig(null),gT=U.Gn.genomeTemoin(cfg),texteT=U.Gn.ecrirePilote(gT,{cfg}),T={id:U.Gn.idDe(gT),shaPilote:U.Gn.shaPilote(texteT),genome:gT,generation:0};
@@ -176,9 +204,9 @@ async function publicEssai(){
 }
 (async()=>{
   if(QUOI==='public'){fs.mkdirSync(BAC,{recursive:true});dire('ESSAI « public » — '+new Date().toLocaleString('fr-FR')+' — Node '+process.version);await publicEssai();
-    dire((fautes?'⚠ '+fautes+' CONTROLE(S) RATE(S)':'TOUS LES CONTROLES PASSENT')+' — '+Math.round((Date.now()-t00)/60000)+' min');fs.writeFileSync(path.join(BAC,'RAPPORT-public.txt'),rapport.join('\n')+'\n');process.exit(fautes?1:0);}
+    dire((fautes?'⚠ '+fautes+' CONTROLE(S) RATE(S)':'TOUS LES CONTROLES PASSENT')+' — '+Math.round((Date.now()-t00)/60000)+' min');fs.writeFileSync(path.join(BAC,'RAPPORT-public'+(process.argv[3]?'-'+process.argv[3]:'')+'.txt'),rapport.join('\n')+'\n');process.exit(fautes?1:0);}
   fs.mkdirSync(BAC,{recursive:true});dire('ESSAI « '+QUOI+' » — '+new Date().toLocaleString('fr-FR')+' — Node '+process.version);
-  if(QUOI==='chaine')await chaine();else if(QUOI==='duel')await duel();else{console.log('node ml/usine/essai.js chaine|duel');process.exit(2);}
+  if(QUOI==='chaine')await chaine();else if(QUOI==='duel')await duel();else if(QUOI==='sacre')await sacreEssai();else{console.log('node ml/usine/essai.js chaine|sacre|duel|public');process.exit(2);}
   dire((fautes?'⚠ '+fautes+' CONTROLE(S) RATE(S)':'TOUS LES CONTROLES PASSENT')+' — '+Math.round((Date.now()-t00)/60000)+' min');
   fs.writeFileSync(path.join(BAC,'RAPPORT-'+QUOI+'.txt'),rapport.join('\n')+'\n');process.exit(fautes?1:0);
 })().catch(e=>{dire('ERREUR DE L\'ESSAI : '+(e&&e.stack||e));try{fs.writeFileSync(path.join(BAC,'RAPPORT-'+QUOI+'.txt'),rapport.join('\n')+'\n');}catch(x){}process.exit(1);});

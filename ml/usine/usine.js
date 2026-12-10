@@ -40,7 +40,10 @@ function lireSelection(F){
   const pop=U.lireJson(path.join(etat,'population.json'))||U.lireJson(path.join(etat,'population.json.avant'));
   const S={etat,existe:false,enMarche:!!v,pid:v?v.pid:null};
   if(!pop||!Array.isArray(pop.vivants)||!pop.champion)return S;
-  Object.assign(S,{existe:true,pop,generation:pop.generation,champion:pop.champion.id,depuis:pop.champion.depuis||0,
+  /* evoluer.js garde le numero de la generation qu'il vient de finir tant que la suivante n'a pas commence (etape « fin ») : pour l'usine,
+     « ou on en est » est alors la suivante. Sans cela la toute premiere generation (0 en cours -> 0 finie) passait pour « n'a pas avance ». */
+  const generation=F.genre!=='expert'&&pop.etape==='fin'?pop.generation+1:pop.generation;
+  Object.assign(S,{existe:true,pop,generation,champion:pop.champion.id,depuis:pop.champion.depuis||0,
     epoque:typeof pop.epoque==='string'?pop.epoque:(pop.epoque&&pop.epoque.courses)||null,diversite:U.diversite(pop.vivants),
     nSacres:Array.isArray(pop.sacres)?pop.sacres.length:(pop.nSacres|0)});
   S.stagnation=Math.max(0,S.generation-S.depuis);
@@ -224,8 +227,12 @@ function lancerSelection(F,mode,X){
   if(F.genre==='expert'){args=[path.join(EXPERT,'expert.js'),'lancer','--etat',etat,'--config',mode.config,'--generations',String(mode.K),'--avec-la-selection'];if(typeof N==='number')args.push('--n',String(N));}
   else{args=[path.join(EVO,'evoluer.js'),'--arret-apres',String(mode.K)];if(path.resolve(etat)!==path.join(EVO,'etat'))args.push('--etat',etat);if(mode.config)args.push('--config',mode.config);if(typeof N==='number')args.push('--travailleurs',String(N));}
   return new Promise(fin=>{
-    const t0=Date.now();let err=null;try{fs.mkdirSync(D(F.nom),{recursive:true});err=fs.openSync(X.erreurs,'a');}catch(e){}
-    const p=cp.spawn(process.execPath,args,{cwd:RACINE,stdio:['ignore','ignore',err==null?'ignore':err],windowsHide:true});
+    const t0=Date.now();let err=null,sortie=null;try{fs.mkdirSync(D(F.nom),{recursive:true});err=fs.openSync(X.erreurs,'a');}catch(e){}
+    /* LE JOURNAL DE LA SELECTION. expert.js ecrit lui-meme son sortie.log (sa console ne sert a rien). evoluer.js, lui, ecrit sur sa console :
+       sous lancer.cmd « la console EST sortie.log ». L'usine fait donc comme lancer.cmd : console et erreurs ajoutees a <etat>/sortie.log. */
+    if(F.genre!=='expert'){try{fs.mkdirSync(etat,{recursive:true});sortie=fs.openSync(path.join(etat,'sortie.log'),'a');}catch(e){}}
+    const p=cp.spawn(process.execPath,args,{cwd:RACINE,stdio:['ignore',sortie==null?'ignore':sortie,sortie!=null?sortie:(err==null?'ignore':err)],windowsHide:true});
+    if(sortie!=null){try{fs.closeSync(sortie);}catch(e){}}                      /* l'enfant garde sa propre poignee */
     phase(X,{phase:'selection',pidSelection:p.pid,generations:mode.K,secousse:mode.enSecousse});
     let rendu=false;const rendre=code=>{if(rendu)return;rendu=true;try{if(err!=null)fs.closeSync(err);}catch(e){}fin({code,duree_s:Math.round((Date.now()-t0)/1000)});};
     p.on('error',()=>rendre(-1));p.on('close',code=>rendre(code));
