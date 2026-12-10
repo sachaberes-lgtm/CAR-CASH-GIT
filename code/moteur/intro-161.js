@@ -1071,7 +1071,7 @@
   function pageCalme(){
     if(!CALME_ON||performance.now()-calmeT0>14000)return true;
     if(document.readyState!=='complete'||!chauffeOk)return false;
-    return (window.__imagesJeu|0)>=3&&calmeBons>=(FILM_CH?FILM_CALME:40); /* le jeu a lié ses programmes ET dessiné ses premières images (c'est ça, la chauffe qui gelait l'explosion) */
+    return ((window.__imagesJeu|0)>=3||(FROID.on&&!FROID.fini))&&calmeBons>=(FILM_CH?FILM_CALME:40); /* (2026-12-10, LE FILM LIE LE RESTE) à froid : les premières images du jeu se dessinent SOUS le film, tout lié, avant que la boule soit prête (froidFilmAttend, froidVraie) */ /* le jeu a lié ses programmes ET dessiné ses premières images (c'est ça, la chauffe qui gelait l'explosion) */
   }
   function essaiAuto(n){ /* attendre que le DOM soit prêt, la police du film chargée et la fenêtre visible */
     if(lance||fini)return;
@@ -1089,7 +1089,7 @@
     try{
       if(!chauffeOk)return 'chauffe-intro';
       if(!CHARGEMENT.fini)return 'etapes';
-      if(LIER.dem!==2||(LIER.X&&!(FROID.on&&!FROID.fini)&&!lierPret()))return 'lier'; /* (2026-12-10, LE FILM LIE LE RESTE, vignette-moteur.js) à froid : la 1re image liée suffit, la puce lie le reste pendant le film */
+      if(!(FROID.on&&!FROID.fini)&&(LIER.dem!==2||(LIER.X&&!lierPret())))return 'lier'; /* (2026-12-10, LE FILM LIE LE RESTE, vignette-moteur.js) à froid : la 1re image liée suffit, la puce lie le reste pendant le film */
       if(!(engChaudI>ENGINE_TIERS.length&&(CHAUFFE_R.fait||FROID.lance)))return 'chauffe'; /* à froid : tout LANCÉ (FROID.lance) ; la scène entière passe par la puce au menu */
       if(CHAUFFE_R.ap>=0)return 'tôles';
       if(froidVif())return 'moteur-vif'; /* à froid : le second contexte (liaison synchrone) finit sous le serpent */

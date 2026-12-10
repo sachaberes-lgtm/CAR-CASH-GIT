@@ -467,7 +467,7 @@ function lierInit(){
   renderer.compile=function(s,c){if(LIER.doux||!started||gameOver||LIERC.on)return compileDoux(s,c);return LIER.compile0.call(renderer,s,c);};
   const r0=renderer.render; /* hors course, une scène dessinée attend la liaison de ses programmes neufs sans figer (voir lierScene) — ni en course, ni pour un carré de passe (pas une scène) */
   renderer.render=function(sc,cam){if(started&&!gameOver){if(LIERC.on&&lierGardee(sc))return lierCourseRendu(r0,sc,cam);return r0.call(renderer,sc,cam);}LIERC.enC=false; /* (2026-11-10) en course : le garde (voir LIERC) */
-    if(LIER.dem!==2||!sc||!sc.isScene)return r0.call(renderer,sc,cam);
+    if((LIER.dem!==2&&!froidLanceur())||!sc||!sc.isScene)return r0.call(renderer,sc,cam); /* (2026-12-10) à froid, la chauffe dessine déjà pendant que la 1re image se lie : même garde */
     LIER.cam=cam;let H=null;try{H=lierScene(sc);}catch(e){}try{return FROID.on&&!FROID.fini&&lierGardee(sc)?froidRendu(r0,sc,cam):r0.call(renderer,sc,cam);}finally{lierMenuFin(H);}};} /* (LE FILM LIE LE RESTE) à froid, un programme né DANS le dessin (les matières de profondeur des ombres) est lancé sans être lu : voir froidRendu */ /* hors course, tout renderer.compile est doux (nuages, orbite, fruits…) ; en course, comme avant */
 function compileDoux(s,c){
   lierInit();if(!LIER.X&&!(LIER.T&&started&&!gameOver)){(LIER.compile0||renderer.compile).call(renderer,s,c);return;}
@@ -614,6 +614,7 @@ function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fai
   if(!DENSE.t0)DENSE.t0=now;
   if(now-DENSE.rendu>=DENSE_RENDU){DENSE.rendu=now;return false;} /* une vraie image du menu par seconde (ses tampons, son ciel, ce que la boucle prépare en dessinant) */
   const t0=performance.now();DENSE.img++;
+  if(CHAUFFE_R.t&&now>CHAUFFE_R.t&&LIER.dem!==2&&froidLanceur()){CHAUFFE_R.t=0;LIER.doux=true;try{jadeChauffeNiveau();chauffeRendu();ccConstr('chauffe');}catch(e){console.warn('froid niveau',e);}finally{LIER.doux=false;froidCompte();}} /* (2026-12-10, LE FILM LIE LE RESTE) à froid, la 1re image se lie encore : la passe du niveau neuf (boucle-6-hud.js, une vraie image la faisait) est LANCÉE ici, en doux — le départ d'avance l'attend ; la scène entière repasse par la puce au menu, liée */
   for(let k=0;k<40&&performance.now()-t0<DENSE_MS;k++){
     const a=denseCle();engChauffe();
     if(denseCle()!==a){DENSE.pas++;continue;}
@@ -637,19 +638,23 @@ window.dbgDense=function(){return {ok:DENSE.ok,actif:denseActif(),images:DENSE.i
      la puce lie à côté. Une étape dont le dessin hors écran a sauté des programmes pas encore liés n'est pas rejouée tout de suite : elle entre dans la file des rejeux (`FROID.R`) ;
      la scène entière (`chauffeRendu()`) aussi ;
    · le film part dès que tout est lancé (`FROID.lance` ; les tôles et le début du départ d'avance d'abord, comme avant) : la puce continue de lier PENDANT le film, sans une ligne du jeu
-     (aucune question à la puce pendant le film : la fin de la liaison est ESTIMÉE — `FROID.fin`, la file servie à `FROID.msP` ms par programme, marge de 25 %) ;
+     (2e passe, Sacha : « au moins pour le film, c'est le temps de chargement qui est long ») la chauffe se lance PENDANT que la 1re image se lie (boucle-1.js : denseTick sous lierDemarrage ;
+     la passe du niveau neuf, CHAUFFE_R.t, est lancée dans denseTick) : le film n'attend plus la liaison de la 1re image ;
+   · la boule interroge la puce 5 fois par seconde, sans attente (`froidReste`) ; quand il ne reste que la durée de l'explosion, le jeu dessine ses trois premières images SOUS le film
+     (`froidVraie` ; avant, elles se dessinaient sous le serpent — pageCalme les attendait), puis la boule est prête ;
    · la boule n'accepte le toucher qu'une fois cette estimation passée, à 2,5 s près (l'explosion en dure 4) — plafond inchangé : 20 s de boule ;
    · au menu, la chauffe reprend comme elle le fait déjà après un plafond : les rejeux un par image (`froidRejoue`), puis la scène entière, liés ; le JOUER attend la fin comme avant
      (`departAttend` : CHAUFFE_R.fait ne passe à vrai qu'au bout) ; tant que ce n'est pas fini, un programme né DANS un dessin de la scène (les ombres) est lancé sans être lu (`froidRendu`).
    Mêmes étapes, mêmes objets, mêmes programmes, mêmes dessins hors écran : seul le moment change, et seulement à froid. `?sans=froid` : comme avant. `?froid=1` : forcer (banc). `dbgFroid()`. */
-const FROID={ok:DENSE.ok&&!/[?&]sans=[^&]*froid/.test(location.search),force:/[?&]froid=1\b/.test(location.search),on:false,fini:false,lance:false,msP:0,n0:0,fin:0,finFilm:0,R:[],nR:0,vu:false,tOn:0,tLance:0,tFini:0,reste:0};
-const FROID_MS=45,FROID_T=1200,FROID_MARGE=1.25,FROID_EXPLO=2500;
+const FROID={ok:DENSE.ok&&!/[?&]sans=[^&]*froid/.test(location.search),force:/[?&]froid=1\b/.test(location.search),on:false,fini:false,lance:false,msP:0,n0:0,fin:0,finFilm:0,R:[],nR:0,vu:false,tOn:0,tLance:0,tFini:0,reste:0,vraies:-1,tQ:0,tVraie:0};
+const FROID_MS=45,FROID_T=1200,FROID_EXPLO=2500,FROID_VRAIES=3;
 function froidJuge(finie){ /* (lierDemarrage) pendant que la 1re image se lie : la puce est-elle lente ? `finie` : la 1re image est liée — la durée d'un programme est figée */
   if(!FROID.ok||!LIER.X)return;
-  const d=performance.now()-LIER.t0,n=Math.max(1,LIER.lies);
-  if(!FROID.on&&(FROID.force||(d>=FROID_T&&d/n>=FROID_MS))){FROID.on=true;FROID.tOn=performance.now();}
-  if(FROID.on&&finie){FROID.msP=Math.max(FROID.force?1:FROID_MS,Math.min(400,d/n));FROID.n0=LIER.n;try{if(ENG_VIVE.r)FROID.n0+=(ENG_VIVE.r.info.programs||[]).length;}catch(e){}FROID.fin=performance.now();}}
-function froidLanceur(){return FROID.on&&!FROID.fini&&LIER.dem===2&&denseActif();} /* à froid, sous le serpent : on LANCE sans attendre */
+  if(FROID.lance)return; /* le film est parti : la durée d'un programme est figée */
+  const d=performance.now()-LIER.t0,n=Math.max(1,LIER.n-LIER.att.length); /* lancés moins en attente = liés (la chauffe lancée en plus s'ajoute des deux côtés) */
+  if(!FROID.on&&!finie&&(FROID.force||(d>=FROID_T&&d/n>=FROID_MS))){FROID.on=true;FROID.tOn=performance.now();}
+  if(FROID.on)FROID.msP=Math.max(FROID.force?1:FROID_MS,Math.min(400,d/n));}
+function froidLanceur(){return FROID.on&&!FROID.fini&&denseActif();} /* à froid, sous le serpent : on LANCE sans attendre — (2e passe, Sacha : « au moins pour le film ») ni la liaison de l'étape d'avant, ni celle de la 1re image */
 function froidCompte(){ /* (après chaque étape) la file de la puce : les programmes lancés depuis le dernier passage s'ajoutent au bout */
   let n=LIER.n;try{if(ENG_VIVE.r)n+=(ENG_VIVE.r.info.programs||[]).length;}catch(e){} /* le second contexte passe par la même puce */
   if(n>FROID.n0){const t=performance.now();FROID.fin=Math.max(t,FROID.fin)+(n-FROID.n0)*FROID.msP;FROID.n0=n;}}
@@ -665,14 +670,26 @@ function froidRejoue(){ /* (engChauffe1, après le film, tout lié) une étape d
   try{if(k==='atelier'){if(GAR.root&&!garageOn){let q9=[GAR.root];try{q9=q9.concat(burnPools());}catch(e){}chauffeRendu(q9);}}
     else{CHAUFFE_R.saute=0;chauffeDivers(k);}}catch(e){console.warn('froidRejoue',k,e);}}
 function froidVif(){return FROID.lance&&!CHAUFFE_R.fait&&ENG_VIVE.ok&&!ENG_VIVE.ko&&ENG_VIVE.ch>=0&&performance.now()-FROID.tLance<6000;} /* le second contexte a encore des moteurs à compiler (6 s au plus après « tout lancé ») */
-function froidFilm(){ /* (introPartir) le film part : rend les ms que la puce mettra encore à tout lier (0 : rien à attendre). Dernière question à la puce avant le film */
+function froidReste(){ /* les ms que la puce mettra encore à tout lier : ce qui attend × la durée mesurée d'un programme. Une question à la puce, sans attente (COMPLETION_STATUS) */
+  let n=0,v=0;try{lierPret();n=LIER.att.length;if(ENG_VIVE.r)v=(ENG_VIVE.r.info.programs||[]).length;}catch(e){} /* le second contexte passe par la même file */
+  if(!n)return 0;
+  /* deux lectures, la plus longue gagne : ce que le jeu suit encore (LIER.att), et la file entière servie en série depuis le début (tous les programmes des deux contextes, +10 % pour ceux que le jeu ne suit pas : passes, ciel, ombres — MESURÉ au banc : 158 suivis pour 171 liés) */
+  return Math.max((n+v)*FROID.msP,LIER.t0+((renderer.info.programs||[]).length+v)*1.1*FROID.msP-performance.now());}
+function froidFilm(){ /* (introPartir) le film part : rend les ms de liaison qui restent (pour la note) */
   if(!FROID.on||FROID.fini)return 0;
-  const t=performance.now();let reste=0;
-  try{froidCompte();if(!lierPret())reste=Math.max(FROID.fin-t,0,LIER.att.length*FROID.msP);}catch(e){}
-  FROID.reste=Math.round(reste);FROID.finFilm=reste>0?t+reste*FROID_MARGE+300:0;return FROID.reste;}
-function froidFilmAttend(){return FROID.finFilm>0&&performance.now()<FROID.finFilm-FROID_EXPLO;} /* (la boule) vrai : le toucher n'est pas encore accepté — une horloge, aucune question à la puce */
+  FROID.reste=Math.round(froidReste());FROID.finFilm=performance.now()+FROID.reste;return FROID.reste;}
+function froidFilmAttend(){ /* (la boule, à chaque image du film une fois écrite) vrai : le toucher n'est pas encore accepté. La puce est interrogée 5 fois par seconde ; quand il ne reste que la durée de
+  l'explosion, le jeu dessine FROID_VRAIES vraies images du menu SOUS le film (la 1re image de la scène : ses tampons, ses états de pipeline — avant, elle se dessinait sous le serpent), puis la boule est prête */
+  if(!FROID.on||FROID.fini||!window.__ccFilmPart)return false;
+  if(FROID.vraies<0){const t=performance.now();if(t-FROID.tQ<200)return true;FROID.tQ=t;
+    if(froidReste()>FROID_EXPLO)return true;
+    FROID.vraies=FROID_VRAIES;FROID.tVraie=t;return true;}
+  return FROID.vraies>0&&performance.now()-FROID.tVraie<3000;}
+function froidVraie(){ /* (loop, sous le film) vrai : cette image du jeu se calcule et se dessine quand même, cachée par le film */
+  if(FROID.vraies<=0||!FROID.on||FROID.fini)return false;
+  FROID.vraies--;return true;}
 function froidNote(){try{if(window.__ccNote)window.__ccNote('chargement3','froid : '+Math.round(FROID.msP)+' ms par programme · lancé à '+(Math.round(FROID.tLance/100)/10)+' s · restait '+(Math.round(FROID.reste/100)/10)+' s de liaison au film · '+FROID.nR+' rejeux · fini à '+(Math.round(FROID.tFini/100)/10)+' s · programmes '+((renderer.info.programs||[]).length));}catch(e){}}
-window.dbgFroid=function(){return {ok:FROID.ok,on:FROID.on,fini:FROID.fini,lance:FROID.lance,msParProgramme:Math.round(FROID.msP),file:FROID.R.slice(),rejeux:FROID.nR,resteAuFilm:FROID.reste,tOn:Math.round(FROID.tOn),tLance:Math.round(FROID.tLance),tFini:Math.round(FROID.tFini),enCours:LIER.att.length};};
+window.dbgFroid=function(){return {ok:FROID.ok,on:FROID.on,fini:FROID.fini,lance:FROID.lance,msParProgramme:Math.round(FROID.msP),file:FROID.R.slice(),rejeux:FROID.nR,resteAuFilm:FROID.reste,tOn:Math.round(FROID.tOn),tLance:Math.round(FROID.tLance),tFini:Math.round(FROID.tFini),enCours:LIER.att.length,depart:(function(){try{const c=prebDepCible();return {cible:!!c,volet:!!ecranWipe._on,t:!!CHAUFFE_R.t,enRoute:!!PREB.W,fait:!!PREB.fait,echecs:PREB.echecs,neuf:Math.round(performance.now()-PREB.tNeuf)};}catch(e){return String(e);}})()};};
 function engChauffe1(){
   if(ENG_BB.length){const g=ENG_BB.shift();try{if(!g.userData.bb&&!g.parent)g.userData.bb=new THREE.Box3().setFromObject(g);}catch(e){}chauffeGrace();return;} /* (2026-10-31) la boîte de cadrage d'un moteur gardé, dans SA propre image (voir ENG_BB) */
   if(atelierChauffe()){chauffeGrace();return;} // (chasse aux gels) L'ATELIER D'ABORD : c'est lui que JOUER montre dans la seconde
