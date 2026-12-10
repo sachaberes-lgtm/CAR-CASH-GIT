@@ -22,7 +22,7 @@ Object.assign(I18N,{'FINAL SPIN':'FINAL SPIN','JETON SPIN':'SPIN TOKEN','TIRER':
   'PETIT SAC':'SMALL BAG',"SAC D'ARGENT":'MONEY BAG','GROS SAC':'BIG BAG','SECONDE CHANCE GRATUITE':'FREE SECOND CHANCE','DÉPART BOOSTÉ':'BOOSTED START',
   '+1 JETON':'+1 TOKEN','LOT DE CONSOLATION':'CONSOLATION PRIZE','TIRE LE LEVIER':'PULL THE LEVER','À TA PROCHAINE CHUTE':'ON YOUR NEXT CRASH',
   'TOUS LES POUVOIRS · MOTEUR +1':'ALL POWER-UPS · ENGINE +1','UN TIRAGE DE PLUS':'ONE MORE PULL','GRATUIT':'FREE','À LA PROCHAINE PARTIE':'ON YOUR NEXT RUN',
-  'VOITURE ÉPIQUE':'EPIC CAR','TU REPARS TOUT DE SUITE':'YOU RESPAWN RIGHT NOW','TAPE POUR BLOQUER':'TAP TO LOCK','TAPE ENCORE':'TAP AGAIN','TAPE VITE':'TAP FAST'}); // (2026-10-19) le jackpot donne une caisse
+  'VOITURE ÉPIQUE':'EPIC CAR','TU REPARS TOUT DE SUITE':'YOU RESPAWN RIGHT NOW','TAPE POUR BLOQUER':'TAP TO LOCK','TAPE ENCORE':'TAP AGAIN','TAPE VITE':'TAP FAST','CLIQUE POUR BLOQUER':'CLICK TO LOCK','CLIQUE ENCORE':'CLICK AGAIN','CLIQUE VITE':'CLICK FAST'}); /* (2026-12-10, passe debug Vercel) les trois consignes de l'ORDINATEUR, qui clique (ou Entrée / Espace) au lieu de taper l'écran */ // (2026-10-19) le jackpot donne une caisse
 const SPIN={on:!qDev(/[?&]spin=0\b/), /* (2026-11-05, Opus : HYG-10) ?spin=0 en DEV seulement */pZone:.28,max:3,pose:0,ouvert:false,vu0:0,roule:false,force:null,total:0,el:null,N:20,
   /* LES LOTS — une ligne par lot, l'index = le symbole des rouleaux. p = probabilité par tirage (le reste : la consolation).
      (2026-10-19, Sacha : « seconde chance doit être plus probable ; les sacs d'argent doivent être plus rares mais ils rapportent 50× plus
@@ -322,7 +322,7 @@ function spinAppui(){ // le tirage : un jeton du plateau part dans la fente, le 
   spinPlateau(true);spinLabels();
   spinLance(spinTire());}
 function spinLance(R){SPIN.att=R; /* (2026-12-09, passe debug Vercel) le tirage en attente : versé par spinFilet si la page part pendant les rouleaux */ // les trois rouleaux : l'élan, la course, la pose — positions en SYMBOLES, vitesse en symboles par seconde
-  SPIN.roule=true;SPIN.el.classList.add('roule');SPIN.el.classList.remove('gagne','jackpot');SPIN.gEl.className='spGain attente';SPIN.gEl.innerHTML='<span>'+sansAcc(TR('TAPE POUR BLOQUER'))+'</span>'; /* (2026-11-10, Sacha : « quand on tape ça bloque une roue, en trois taps on a la récompense ») */spinDeverrouille();
+  SPIN.roule=true;SPIN.el.classList.add('roule');SPIN.el.classList.remove('gagne','jackpot');SPIN.gEl.className='spGain attente';SPIN.gEl.innerHTML='<span>'+sansAcc(TR(PC_CLAVIER?'CLIQUE POUR BLOQUER':'TAPE POUR BLOQUER'))+'</span>'; /* (2026-11-10, Sacha : « quand on tape ça bloque une roue, en trois taps on a la récompense ») */spinDeverrouille();
   const V=19,T0=performance.now(),tease=R.s[0]===R.s[1],N=SPIN.N;
   /* la POSE : passé son heure (stop[r]), un rouleau file jusqu'à ce que son symbole soit à 6-7,5 crans (9-11 pour le suspense), puis freine
      (easeOutBack raccordée à la vitesse : f'(0)=4) — jamais avant que son voisin de gauche ne soit posé depuis 0,3 s */
@@ -389,7 +389,7 @@ function spinVerrouille(r,k){
   try{if(!spinCalme()){const A=3+k*2.2,bx=el.querySelector('.spBox');
     bx.animate([{transform:'translate(0,0)'},{transform:'translate('+(-A)+'px,'+(A*.7)+'px) rotate('+(-A*.12)+'deg)'},{transform:'translate('+A*.7+'px,'+(-A*.5)+'px) rotate('+(A*.1)+'deg)'},{transform:'none'}],{duration:260,easing:'ease-out'});}}catch(e){}
   try{if(SONV2)sfx('spin.levier',{vol:-7});else uiClic('');}catch(e){}hap(k>=3?[16,30,22]:12);
-  const g=SPIN.gEl;if(g&&g.classList.contains('attente')){const sp=g.querySelector('span');if(sp)sp.textContent=sansAcc(TR(k===1?'TAPE ENCORE':'TAPE VITE'));}}
+  const g=SPIN.gEl;if(g&&g.classList.contains('attente')){const sp=g.querySelector('span');if(sp)sp.textContent=sansAcc(TR(PC_CLAVIER?(k===1?'CLIQUE ENCORE':'CLIQUE VITE'):(k===1?'TAPE ENCORE':'TAPE VITE')));}}
 function spinDeverrouille(){SPIN.rous.forEach(function(ro){ro.classList.remove('verr');});}
 /* ===== LA MACHINE QUI JOUE (2026-11-11, Sacha : « retravaille l'animation, mieux, plus fun, plus cool ») =====
    spinCalme : « réduire les animations » coupe les secousses, les éclats et les sauts. spinSaute : le symbole de la ligne SAUTE à la pose (gros, puis sa taille).

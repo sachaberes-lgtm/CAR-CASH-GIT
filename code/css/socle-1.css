@@ -82,7 +82,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px} /* (2026
      poursuite en trois frames. On ne les voyait pas. Ici le jus est peint EN 2D, PAR-DESSUS TOUT :
      c'est la lentille qui est repeinte, comme dans une GoPro qu'on éclabousse. Impossible à rater,
      et ça ne coûte rien au moteur 3D. */
-  #juiceCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:1;visibility:hidden} /* idem (juiceScreenTick) — opacité 1 (c'était .92) : c'est la goutte qui dose (v3) */
+  #juiceCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:1;visibility:hidden;image-rendering:pixelated} /* (2026-12-10, passe debug Vercel) la toile du jus est en points CSS : dans la colonne de l'ordi le navigateur l'agrandit ×2 à ×4,5 ; sans `pixelated` cet agrandissement lissait le pixel art (comme #airPie) */ /* idem (juiceScreenTick) — opacité 1 (c'était .92) : c'est la goutte qui dose (v3) */
   /* `#gPlayMain` — SANS BULLE, PLUS GROS, FAIT DE CUBES (2026-09-05 quater, retour du user : « je
      veux pas entouré d'une bulle », puis « plus gros le bouton play et plus de cube qui le
      constitue »). Pas de fond, pas de padding-boîte, pas de `.saveBtn` : juste des lettres

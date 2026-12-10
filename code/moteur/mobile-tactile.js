@@ -1100,19 +1100,19 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
         el.setAttribute('aria-label','×2 '+s9+' '+TR(e.dispo===false?'PAS DE PUB':'PUB'));
         if(el.hidden){el.hidden=false;el.classList.remove('dbOn');void el.offsetWidth;el.classList.add('dbOn');}}
       else if(!el.hidden)el.hidden=true;};
-    const monte=function(v){ // le grand chiffre passe de v à 2 v (0,6 s, ease-out), puis claque ; la ligne COMPTE dit le nouveau solde
+    const monte=function(v,vDep){if(!(vDep>=0))vDep=v; /* (2026-12-09, passe debug Vercel) le grand chiffre part de ce qu'il affichait (RUNX.verse d'avant ce 2e versement : lot de série, prime du permis et missions compris) et monte de v : il finit sur le vrai versé, plus sur 2 × la course */ // le grand chiffre passe de vDep à vDep + v (0,6 s, ease-out), puis claque ; la ligne COMPTE dit le nouveau solde
       const c9=$t('mCash'),t9=$t('mCashTot');
       if(t9&&t9.firstChild&&t9.firstChild.nodeType===3)t9.firstChild.nodeValue=TR('COMPTE')+(LANG==='fr'?' : ':': ')+fmtSolde(bank());
       try{if(SONV2)sfx('piece.serie');else rewardSfx('m3',2);}catch(_){}hap([10,30,10,30,24]);
       if(!c9)return;if(mCntT){clearInterval(mCntT);mCntT=0;}
       const v6=!!(c9.closest&&c9.closest('#mDead.m5'));
-      c9.style.setProperty('--n',(v6?fmtSolde(2*v):fmtC(2*v)).length);
-      if(v6)m6Monte(c9,fmtSolde(2*v));
-      if(REDUCED_MOTION){if(v6)m6Pose(c9,2*v,false);else c9.textContent=fmtC(2*v);return;}
+      c9.style.setProperty('--n',(v6?fmtSolde(vDep+v):fmtC(vDep+v)).length);
+      if(v6)m6Monte(c9,fmtSolde(vDep+v));
+      if(REDUCED_MOTION){if(v6)m6Pose(c9,vDep+v,false);else c9.textContent=fmtC(vDep+v);return;}
       const t0=performance.now(),D=v6?900:600;
-      mCntT=setInterval(function(){const k=Math.min(1,(performance.now()-t0)/D),q=1-Math.pow(1-k,3);if(v6)m6Pose(c9,v*(1+q),k<1);else c9.textContent=fmtC(Math.round(v*(1+q)));
+      mCntT=setInterval(function(){const k=Math.min(1,(performance.now()-t0)/D),q=1-Math.pow(1-k,3);if(v6)m6Pose(c9,vDep+v*q,k<1);else c9.textContent=fmtC(Math.round(vDep+v*q));
         if(k>=1){clearInterval(mCntT);mCntT=0;c9.classList.remove('clac');void c9.offsetWidth;c9.classList.add('clac');if(v6&&m6Ici())try{pixBurst(c9,12);}catch(x){}}},v6?16:28);};
-    const apres=function(vue,v){if(vue)monte(v);maj();};window.__dblApres=apres;
+    const apres=function(vue,v){if(vue)monte(v,Math.max(0,(RUNX.verse||0)-v));maj();};window.__dblApres=apres;
     const sourd=function(){return !!(TCTL.mortT&&performance.now()-TCTL.mortT<600);};
     const go=function(ev){ev.preventDefault();ev.stopPropagation();if(sourd()||el.hidden)return;uiPop(el);hap(8);let r=false;
       try{r=dblJoue(apres);}catch(_){r=false;}uiClic(r?'':'refus'); /* (2026-11-05, finition) UN son par tap : le tap OU le refus, plus les deux dans la même image */ maj();};
