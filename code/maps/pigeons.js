@@ -50,9 +50,11 @@ function spawnPigeonFlock(){
 }
 /* (2026-09-30, revue PISTE) PAS DE PIGEON EN ORBITE NI DANS L'ORAGE : une volée de ramiers passait devant la Terre vue du vide (les deux
    niveaux ESPACE) ou en plein déluge sous les éclairs. Là, pas d'apparition — et la volée d'avant le portail s'efface. */
+/* (2026-12-09, passe debug Vercel) NI DANS LES PROFONDEURS (id 'grotte') : sous terre, pas de ciel — une volée y naissait dans l'air des salles
+   et filait à travers les parois de roche ; comme en orbite, pas d'apparition et la volée d'avant le portail s'efface. */
 const PGBAN={c:undefined,v:false}; // mémo par niveau : le test ne se refait qu'au portail
 function pigeonsInterdits(){const c=LVL.cur;if(c===PGBAN.c)return PGBAN.v;PGBAN.c=c;
-  return PGBAN.v=!!c&&(c.id==='espace'||c.id==='orage'||!!c.orage||/orage|tempete/i.test(String(c.bio&&c.bio[0]||'')));} // (la campagne : le niveau 9 « orage doré », le 15 « orage »)
+  return PGBAN.v=!!c&&(c.id==='espace'||c.id==='grotte'||c.id==='orage'||!!c.orage||/orage|tempete/i.test(String(c.bio&&c.bio[0]||'')));} // (la campagne : le niveau 9 « orage doré », le 15 « orage »)
 function updatePigeons(dt,t){
   pigeonT-=dt;
   const ban9=pigeonsInterdits();

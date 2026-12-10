@@ -476,6 +476,7 @@ function finSonsCoupe(){
   try{window.CCSON.annuleFutur(0);for(let i9=0;i9<FIN_SONS.length;i9++)window.CCSON.stop(FIN_SONS[i9]);}catch(e){}
 }
 function resetGame(){
+  if(started&&!gameOver&&CHANCE.used&&CHANCE.lb!=null&&lbQualifies(CHANCE.lb)){leaders.push({n:SAVE.d.pseudo||'TOI',s:CHANCE.lb});leaders.sort(function(a,b){return b.s-a.s;});if(leaders.length>10)leaders.length=10;saveLeaders();} /* (2026-12-09, passe debug Vercel) une reprise abandonnée sans endGame (RECOMMENCER, bouton reset) rend au Top 10 la ligne de sa 1re fin, retirée par chancePrend : ce score-là est versé */
   try{pilMoment('raz');}catch(e){} /* (2026-11-17, LE PILOTE, M1) la piste que resetGame refait n'est pas un moment de paiement */
   calgRaz(); /* (2026-11-15) la garde du calme repart à zéro avec la partie (cadence.js) */
   try{photoLibere();}catch(e){} /* (2026-11-13, finition · mémoire) les pellicules du studio photo ne restent pas allouées pendant la course */
@@ -656,7 +657,7 @@ function endGame(){
   if(!TUTO.quitte&&!SANDBOX&&!PARK.on)AIP.commit(); // ta manière de jouer entre dans la mémoire des poursuivantes — (2026-09-30) pas une leçon quittée, le bac à sable ni le parc (⚠ QUITTER baisse SANDBOX le temps de cet appel : c'est AIP.tick qui n'y observe rien)
   SAVE.d.best=best;SAVE.flush(); // fin de run : tout part sur le disque, quoi qu'il arrive
   const sc=Math.round(money);
-  const q=lbQualifies(sc);
+  const q=!TUTO.quitte&&lbQualifies(sc); /* (2026-12-09, passe debug Vercel) une leçon quittée n'est pas une partie : ni Top 10 ni 🏆 (comme commitExploits et l'écran de mort) */
   const isTop=q&&(!leaders.length||sc>leaders[0].s);
   ovSub.textContent=TR('GAME OVER');ovSub.style.display='';
   tagline.textContent=TR(pickL(isTop?END_TOP:END_LINES));tagline.style.display=''; // la punchline de fin — même la mort a du style

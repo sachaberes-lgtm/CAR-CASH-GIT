@@ -294,7 +294,8 @@ const ONGLET={id:'',passif:false};
 (function(){if(EN_APP||/[?&]onglets=ancien\b/.test(location.search))return;
   try{ONGLET.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7); /* (2026-12-09, passe debug Vercel) un jeton NEUF à chaque chargement : relu dans sessionStorage, que « Dupliquer l'onglet » recopie, il était le même dans les deux onglets, qui écrivaient alors la même sauvegarde */
     localStorage.setItem('ccOngletActif',ONGLET.id);}catch(e){return;}
-  addEventListener('storage',function(e){if(e.key!=='ccOngletActif'||!e.newValue||e.newValue===ONGLET.id||ONGLET.passif)return;
+  addEventListener('storage',function(e){if(e.key==='ccOngletActif'&&!e.newValue&&ONGLET.passif&&!document.hidden){setTimeout(function(){if(document.hidden||!ONGLET.passif)return;let enC8=false,ac8=null;try{enC8=started&&!gameOver;}catch(x){}try{ac8=localStorage.getItem('ccOngletActif');}catch(x){}if(!enC8&&!ac8)location.reload();},2500);return;} /* (2026-12-10, passe debug Vercel) L'ONGLET ACTIF FERMÉ PENDANT QUE CELUI-CI EST DÉJÀ DEVANT LES YEUX : le passif ne se rechargeait qu'à visibilitychange, jeton absent. Le joueur qui lit le toast ici puis ferme l'autre onglet (ou ferme l'autre et revient ici avant que son pagehide ait retiré le jeton : la suppression arrive après coup d'un autre processus) ne repasse jamais par visibilitychange : la page restait passive, toutes ses parties perdues. La suppression du jeton le dit ; 2,5 s pour laisser un F5 de l'onglet actif reposer le sien */
+  if(e.key!=='ccOngletActif'||!e.newValue||e.newValue===ONGLET.id||ONGLET.passif)return;
     ONGLET.passif=true;try{SAVE.flush=function(){};SAVE.mark=function(){};}catch(x){}
     try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});
   /* (2026-12-09, passe debug Vercel) L'ONGLET PASSIF QUI REVIENT DEVANT LES YEUX : le toast partait pendant qu'il était CACHÉ (l'autre onglet

@@ -19416,9 +19416,11 @@ function spawnPigeonFlock(){
 }
 /* (2026-09-30, revue PISTE) PAS DE PIGEON EN ORBITE NI DANS L'ORAGE : une volée de ramiers passait devant la Terre vue du vide (les deux
    niveaux ESPACE) ou en plein déluge sous les éclairs. Là, pas d'apparition — et la volée d'avant le portail s'efface. */
+/* (2026-12-09, passe debug Vercel) NI DANS LES PROFONDEURS (id 'grotte') : sous terre, pas de ciel — une volée y naissait dans l'air des salles
+   et filait à travers les parois de roche ; comme en orbite, pas d'apparition et la volée d'avant le portail s'efface. */
 const PGBAN={c:undefined,v:false}; // mémo par niveau : le test ne se refait qu'au portail
 function pigeonsInterdits(){const c=LVL.cur;if(c===PGBAN.c)return PGBAN.v;PGBAN.c=c;
-  return PGBAN.v=!!c&&(c.id==='espace'||c.id==='orage'||!!c.orage||/orage|tempete/i.test(String(c.bio&&c.bio[0]||'')));} // (la campagne : le niveau 9 « orage doré », le 15 « orage »)
+  return PGBAN.v=!!c&&(c.id==='espace'||c.id==='grotte'||c.id==='orage'||!!c.orage||/orage|tempete/i.test(String(c.bio&&c.bio[0]||'')));} // (la campagne : le niveau 9 « orage doré », le 15 « orage »)
 function updatePigeons(dt,t){
   pigeonT-=dt;
   const ban9=pigeonsInterdits();
@@ -84283,6 +84285,7 @@ function finSonsCoupe(){
   try{window.CCSON.annuleFutur(0);for(let i9=0;i9<FIN_SONS.length;i9++)window.CCSON.stop(FIN_SONS[i9]);}catch(e){}
 }
 function resetGame(){
+  if(started&&!gameOver&&CHANCE.used&&CHANCE.lb!=null&&lbQualifies(CHANCE.lb)){leaders.push({n:SAVE.d.pseudo||'TOI',s:CHANCE.lb});leaders.sort(function(a,b){return b.s-a.s;});if(leaders.length>10)leaders.length=10;saveLeaders();} /* (2026-12-09, passe debug Vercel) une reprise abandonnée sans endGame (RECOMMENCER, bouton reset) rend au Top 10 la ligne de sa 1re fin, retirée par chancePrend : ce score-là est versé */
   try{pilMoment('raz');}catch(e){} /* (2026-11-17, LE PILOTE, M1) la piste que resetGame refait n'est pas un moment de paiement */
   calgRaz(); /* (2026-11-15) la garde du calme repart à zéro avec la partie (cadence.js) */
   try{photoLibere();}catch(e){} /* (2026-11-13, finition · mémoire) les pellicules du studio photo ne restent pas allouées pendant la course */
@@ -84463,7 +84466,7 @@ function endGame(){
   if(!TUTO.quitte&&!SANDBOX&&!PARK.on)AIP.commit(); // ta manière de jouer entre dans la mémoire des poursuivantes — (2026-09-30) pas une leçon quittée, le bac à sable ni le parc (⚠ QUITTER baisse SANDBOX le temps de cet appel : c'est AIP.tick qui n'y observe rien)
   SAVE.d.best=best;SAVE.flush(); // fin de run : tout part sur le disque, quoi qu'il arrive
   const sc=Math.round(money);
-  const q=lbQualifies(sc);
+  const q=!TUTO.quitte&&lbQualifies(sc); /* (2026-12-09, passe debug Vercel) une leçon quittée n'est pas une partie : ni Top 10 ni 🏆 (comme commitExploits et l'écran de mort) */
   const isTop=q&&(!leaders.length||sc>leaders[0].s);
   ovSub.textContent=TR('GAME OVER');ovSub.style.display='';
   tagline.textContent=TR(pickL(isTop?END_TOP:END_LINES));tagline.style.display=''; // la punchline de fin — même la mort a du style
@@ -93581,7 +93584,8 @@ const ONGLET={id:'',passif:false};
 (function(){if(EN_APP||/[?&]onglets=ancien\b/.test(location.search))return;
   try{ONGLET.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7); /* (2026-12-09, passe debug Vercel) un jeton NEUF à chaque chargement : relu dans sessionStorage, que « Dupliquer l'onglet » recopie, il était le même dans les deux onglets, qui écrivaient alors la même sauvegarde */
     localStorage.setItem('ccOngletActif',ONGLET.id);}catch(e){return;}
-  addEventListener('storage',function(e){if(e.key!=='ccOngletActif'||!e.newValue||e.newValue===ONGLET.id||ONGLET.passif)return;
+  addEventListener('storage',function(e){if(e.key==='ccOngletActif'&&!e.newValue&&ONGLET.passif&&!document.hidden){setTimeout(function(){if(document.hidden||!ONGLET.passif)return;let enC8=false,ac8=null;try{enC8=started&&!gameOver;}catch(x){}try{ac8=localStorage.getItem('ccOngletActif');}catch(x){}if(!enC8&&!ac8)location.reload();},2500);return;} /* (2026-12-10, passe debug Vercel) L'ONGLET ACTIF FERMÉ PENDANT QUE CELUI-CI EST DÉJÀ DEVANT LES YEUX : le passif ne se rechargeait qu'à visibilitychange, jeton absent. Le joueur qui lit le toast ici puis ferme l'autre onglet (ou ferme l'autre et revient ici avant que son pagehide ait retiré le jeton : la suppression arrive après coup d'un autre processus) ne repasse jamais par visibilitychange : la page restait passive, toutes ses parties perdues. La suppression du jeton le dit ; 2,5 s pour laisser un F5 de l'onglet actif reposer le sien */
+  if(e.key!=='ccOngletActif'||!e.newValue||e.newValue===ONGLET.id||ONGLET.passif)return;
     ONGLET.passif=true;try{SAVE.flush=function(){};SAVE.mark=function(){};}catch(x){}
     try{toast(sansAcc(TR('LE JEU EST OUVERT DANS UN AUTRE ONGLET : CETTE PAGE NE SAUVEGARDE PLUS (RECHARGE POUR JOUER ICI)')));}catch(x){}});
   /* (2026-12-09, passe debug Vercel) L'ONGLET PASSIF QUI REVIENT DEVANT LES YEUX : le toast partait pendant qu'il était CACHÉ (l'autre onglet
@@ -94977,7 +94981,7 @@ function garMode(m){
   if(!gEl)return;transUI(700); /* (2026-11-13, transitions-ui) le garage change d'écran : caméra et tiroirs bougent */
   try{uiGarde(320);}catch(e){} // (2026-10-14, chasse aux bugs) changer d'écran de l'atelier (menu ↔ missions ↔ boutique) arme le verrou du double-tap, comme gModeVa : sans volet (HOME des missions, porte MISSIONS de l'accueil), le 2e tap tombait sur l'écran d'arrivée — le JOUER de l'accueil lançait une course
   invFerme(true);invHoldFin();burnFin();gEl.classList.remove('vitrine','deplie','aideInv');const menu=m==='menu'||m==='missions',mis=m==='missions'; // (2026-09-30) MISSIONS = le menu, vu d'en haut, avec la constellation
-  if(menu){if(SHOP.tab!=='voiture'||SHOP.prev)shopTab('voiture');const eq=equippedCar();if(GAR.sw&&!GAR.sw.fait)GAR.sw.to=eq;else if(garageI!==eq)garageShow(eq); /* (2026-12-09, passe debug Vercel) HOME pendant une bascule : elle finissait sur la caisse visée (fermée peut-être) et l'accueil la gardait, son JOUER la lançait par la porte — on la redirige vers TA caisse, ou on y revient si l'échange a déjà eu lieu, comme invOuvre */try{gVueSeule(false);}catch(e){}} // au menu : TA caisse, sans essai — (2026-10-12, passe qualité) et l'ŒIL éteint : Échap depuis la vue seule laissait #garage caché, MISSIONS devenait un ciel sans aucun bouton
+  if(menu){if(SHOP.tab!=='voiture'||SHOP.prev)shopTab('voiture');const eq=equippedCar();if(GAR.sw&&!mis){GAR.sw=null;if(GAR.scan)GAR.scan.visible=false;carGroup.scale.set(1,1,1);} /* (2026-12-10, passe debug Vercel) À L'ACCUEIL (le ciel), la bascule ne finit jamais : garageRender rend chuteRender et sort AVANT l'animation de GAR.sw. HOME dans sa 1re moitié laissait la caisse d'avant au ciel (garageI) jusqu'au JOUER, et GAR.sw vrai pour tout l'accueil (cadence jamais au repos, photos et préchargement de la boutique en attente). On la termine ici, comme garageLaunch ; aux MISSIONS (l'atelier visible) elle continue, redirigée. */if(GAR.sw&&!GAR.sw.fait)GAR.sw.to=eq;else if(garageI!==eq)garageShow(eq); /* (2026-12-09, passe debug Vercel) HOME pendant une bascule : elle finissait sur la caisse visée (fermée peut-être) et l'accueil la gardait, son JOUER la lançait par la porte — on la redirige vers TA caisse, ou on y revient si l'échange a déjà eu lieu, comme invOuvre */try{gVueSeule(false);}catch(e){}} // au menu : TA caisse, sans essai — (2026-10-12, passe qualité) et l'ŒIL éteint : Échap depuis la vue seule laissait #garage caché, MISSIONS devenait un ciel sans aucun bouton
   const deMenu9=gEl.classList.contains('menu')||gEl.classList.contains('missions');
   gEl.classList.toggle('menu',menu);gEl.classList.toggle('missions',mis);garLibre._r=null;
   if(!menu&&deMenu9){try{gVueSeule(false);gGarageReplie();}catch(e){}} // (2026-10-14, Léo) de l'accueil au garage : REPLIÉ (l'inventaire ne s'ouvre plus tout seul)
@@ -103223,19 +103227,19 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
         el.setAttribute('aria-label','×2 '+s9+' '+TR(e.dispo===false?'PAS DE PUB':'PUB'));
         if(el.hidden){el.hidden=false;el.classList.remove('dbOn');void el.offsetWidth;el.classList.add('dbOn');}}
       else if(!el.hidden)el.hidden=true;};
-    const monte=function(v){ // le grand chiffre passe de v à 2 v (0,6 s, ease-out), puis claque ; la ligne COMPTE dit le nouveau solde
+    const monte=function(v,vDep){if(!(vDep>=0))vDep=v; /* (2026-12-09, passe debug Vercel) le grand chiffre part de ce qu'il affichait (RUNX.verse d'avant ce 2e versement : lot de série, prime du permis et missions compris) et monte de v : il finit sur le vrai versé, plus sur 2 × la course */ // le grand chiffre passe de vDep à vDep + v (0,6 s, ease-out), puis claque ; la ligne COMPTE dit le nouveau solde
       const c9=$t('mCash'),t9=$t('mCashTot');
       if(t9&&t9.firstChild&&t9.firstChild.nodeType===3)t9.firstChild.nodeValue=TR('COMPTE')+(LANG==='fr'?' : ':': ')+fmtSolde(bank());
       try{if(SONV2)sfx('piece.serie');else rewardSfx('m3',2);}catch(_){}hap([10,30,10,30,24]);
       if(!c9)return;if(mCntT){clearInterval(mCntT);mCntT=0;}
       const v6=!!(c9.closest&&c9.closest('#mDead.m5'));
-      c9.style.setProperty('--n',(v6?fmtSolde(2*v):fmtC(2*v)).length);
-      if(v6)m6Monte(c9,fmtSolde(2*v));
-      if(REDUCED_MOTION){if(v6)m6Pose(c9,2*v,false);else c9.textContent=fmtC(2*v);return;}
+      c9.style.setProperty('--n',(v6?fmtSolde(vDep+v):fmtC(vDep+v)).length);
+      if(v6)m6Monte(c9,fmtSolde(vDep+v));
+      if(REDUCED_MOTION){if(v6)m6Pose(c9,vDep+v,false);else c9.textContent=fmtC(vDep+v);return;}
       const t0=performance.now(),D=v6?900:600;
-      mCntT=setInterval(function(){const k=Math.min(1,(performance.now()-t0)/D),q=1-Math.pow(1-k,3);if(v6)m6Pose(c9,v*(1+q),k<1);else c9.textContent=fmtC(Math.round(v*(1+q)));
+      mCntT=setInterval(function(){const k=Math.min(1,(performance.now()-t0)/D),q=1-Math.pow(1-k,3);if(v6)m6Pose(c9,vDep+v*q,k<1);else c9.textContent=fmtC(Math.round(vDep+v*q));
         if(k>=1){clearInterval(mCntT);mCntT=0;c9.classList.remove('clac');void c9.offsetWidth;c9.classList.add('clac');if(v6&&m6Ici())try{pixBurst(c9,12);}catch(x){}}},v6?16:28);};
-    const apres=function(vue,v){if(vue)monte(v);maj();};window.__dblApres=apres;
+    const apres=function(vue,v){if(vue)monte(v,Math.max(0,(RUNX.verse||0)-v));maj();};window.__dblApres=apres;
     const sourd=function(){return !!(TCTL.mortT&&performance.now()-TCTL.mortT<600);};
     const go=function(ev){ev.preventDefault();ev.stopPropagation();if(sourd()||el.hidden)return;uiPop(el);hap(8);let r=false;
       try{r=dblJoue(apres);}catch(_){r=false;}uiClic(r?'':'refus'); /* (2026-11-05, finition) UN son par tap : le tap OU le refus, plus les deux dans la même image */ maj();};
