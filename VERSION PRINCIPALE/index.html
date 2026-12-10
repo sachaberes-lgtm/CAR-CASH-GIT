@@ -83597,8 +83597,8 @@ function* newTrack0G(){
   {const id9=niv&&niv.id,av9=ORBFX.prev;ORBFX.prev=id9; // (2026-09-28) L'ORBITE A SES PORTES : tunnel en y entrant, feu en en sortant (portail franchi en course)
    if(started&&!gameOver&&runStats.zones>0&&!PARK.on&&av9&&id9&&av9!==id9)pvAnn(function(){if(id9==='espace')orbWarp();else if(av9==='espace')orbFeu();});} /* (lot portv, 2e tour) pvAnn : à l'ouverture du voile pendant l'étalement */
   pvMq('debut');if(!leger9){const s9=prebGraine(niv);if(s9!=null)sd=s9;}pvMq('graine'); // (2026-10-17) LE PRÉ-BÂTI : au passage du portail, la piste d'en face bâtie d'avance garde SA graine (voir PREB)
-  if(niv&&niv.graine)sd=niv.graine; // (2026-09-27) CAMPAGNE : la même piste, les mêmes pièces, les mêmes nuages à chaque essai
-  if(!leger9){const e9=prebPalier();try{yield* buildTrackG(sd);}finally{if(e9!=null)engTier=e9;} // (LE PRÉ-BÂTI) le décor d'une piste bâtie d'avance se bâtit à son palier (prebPalier)
+  if(niv&&niv.graine)sd=niv.graine;if(MULTI&&MULTI.on)sd=MULTI.graineDePiste(runStats.zones|0); /* (2026-12-10, LE MULTIJOUEUR) la même piste chez tous les joueurs d'une salle : sa graine vient de la salle et de la zone (multi/multi-coeur.js) */// (2026-09-27) CAMPAGNE : la même piste, les mêmes pièces, les mêmes nuages à chaque essai
+  if(!leger9){const e9=prebPalier(),m9=(MULTI&&MULTI.on)?engTier:null;if(m9!=null)engTier=MULTI.palierDePiste(runStats.zones|0); /* (2026-12-10, LE MULTIJOUEUR) …et elle se bâtit au palier de sa zone, pas à celui du joueur (l'échelle d'une piste suit le palier) */try{yield* buildTrackG(sd);}finally{if(m9!=null)engTier=m9;if(e9!=null)engTier=e9;} // (LE PRÉ-BÂTI) le décor d'une piste bâtie d'avance se bâtit à son palier (prebPalier)
   padsInstancier();pvMq('pads');}if(PORTV_ON)yield; /* (lot portv) les yields de la fin de newTrack0G : des pauses possibles pour le passage étalé (d'un trait, rien ne change) */ // (2026-09-27, passe perf iPhone) …et les plaques turbo : 82 appels de dessin → 1
   // LE CIEL : chaque NIVEAU tire le sien dans sa propre liste (voir NIVEAUX). Hors niveaux (parc
   // freestyle), l'ancien CYCLE DU CIEL : une heure du jour au hasard, jamais deux fois la même de
@@ -103977,6 +103977,245 @@ window.dbgTremble=function(o){try{
     steer:r(steer),yawR:r(yawR),psi:r(psi),roll:r(carRoll9*57.2958),pitch:r(pitch9*57.2958),scoup:r(SCOUP.p*57.2958),sus:r(susY*100),drift:r(driftYaw*57.2958),lean:r(camLean*57.2958),phi:r(CAM_ROUTE.phi*57.2958),
     cam:[r(camera.position.x),r(camera.position.y),r(camera.position.z)],car:[r(carGroup.position.x),r(carGroup.position.y),r(carGroup.position.z)],nitro:!!nitroOn,cyaw:(function(){frameAt(s,BTR.F);if(side<0){BTR.F.n.multiplyScalar(-1);BTR.F.b.multiplyScalar(-1);}const d=BTR.v.set(0,0,-1).applyQuaternion(camera.quaternion);return r(Math.atan2(d.dot(BTR.F.b),d.dot(BTR.F.t))*57.2958);})(),kyaw:(function(){const d=BTR.v.set(0,0,1).applyQuaternion(carGroup.quaternion);return r(Math.atan2(d.dot(BTR.F.b),d.dot(BTR.F.t))*57.2958);})(),off:(function(){const o=BTR.v.subVectors(camera.position,carGroup.position);return [r(o.dot(BTR.F.t)),r(o.dot(BTR.F.b)),r(o.dot(BTR.F.n))];})(),vis:loop._vise?[r(loop._vise.dot(BTR.F.t)),r(loop._vise.dot(BTR.F.b)),r(loop._vise.dot(BTR.F.n))]:null,camLat:r(loop._camLat||0),fr:loop._fr|0};
 }catch(e){return {err:String(e)};}};
+/* ===== LE MULTIJOUEUR, LE CŒUR (2026-12-10, Sacha : « un vrai mode multijoueur jouable : vrais joueurs connectés ensemble + bots dans la même course ») =====
+   LE MODE SURVIVANT : tout le monde roule sur LA MÊME ROUTE, le dernier en vie gagne. Le serveur (serveur-multi/serveur.cjs) tient les salles,
+   donne le départ et arbitre ; CHAQUE JOUEUR CALCULE SA PROPRE CAISSE. Ce morceau ne fait que quatre choses :
+     · LA MÊME ROUTE POUR TOUS : la graine de la salle donne, zone par zone, la carte (MULTI.tirage, posé dans SF.tirage), la graine de la piste
+       (graineDePiste, lue par newTrack0G) et le palier moteur auquel elle se bâtit (palierDePiste : l'échelle d'une piste dépend du palier, qui
+       n'est plus le même chez tous après le 1er portail). Le pré-bâti (PREB) et la seconde chance (CHANCE) sont coupés le temps de la course ;
+     · DIRE OÙ L'ON EST : 15 fois par seconde, la pose de la caisse dans le monde (position + quaternion), la zone et la distance parcourue ;
+     · MONTRER LES AUTRES : une caisse simple par adversaire, rejouée 120 ms en retard entre deux états reçus (interpolation) ;
+     · DIRE SA MORT, une fois : `mode==='boom'`, ou une partie finie sans explosion (abandon).
+   Tout est derrière MULTI.on : tant qu'il est faux, rien d'ici ne tourne et le solo ne change pas d'un bit.
+   LE SEUL CROCHET dans le reste du jeu : rendu/traces-pneus.js (newTrack0G : la graine et le palier de la piste).
+   `var` EXPRÈS (pas const) : hissé en tête de la fonction du jeu, il se lit (undefined) depuis un morceau rangé plus haut dans ORDRE.txt.
+   Les écrans (multi-ecrans.js) s'abonnent par MULTI.sur.{salle,depart,elimine,fin,erreur,lien}. Hors ligne (l'enregistreur des bots) :
+   MULTI.planifier(graine,carte) puis MULTI.partir(). Banc : serveur-multi/tests/clients-reels.cjs. window.dbgMulti() rend l'état. */
+var MULTI={
+  on:false,                /* une course multijoueur est en cours : les crochets du jeu répondent */
+  PROTO:1,                 /* la version du protocole : une salle ne mélange pas deux versions */
+  ADRESSE:'',              /* l'adresse du serveur (jalon 6) ; `?serveur=wss://…` la remplace */
+  HZ:15,                   /* les poses envoyées par seconde */
+  RETARD:120,              /* les autres sont montrés ce temps en retard (ms) : toujours entre deux états reçus */
+  EXTRA:250,               /* sans état neuf, on prolonge la trajectoire au plus ce temps (ms)… */
+  PERIME:2000,             /* …et la caisse disparaît après celui-ci */
+  PALIER_PAR_ZONE:3,       /* le palier moteur d'une piste = 3 × sa zone (provisoire : question 10 de la passation DA) */
+  ZONES:24,                /* les zones tirées d'avance */
+  HORS:{banquise:1,dunes:1,crypto:1,vitree:1}, /* les cartes hors du tirage commun (absentes ou différentes selon l'appareil) */
+  lien:null,etatLien:'ferme',url:'',moi:null,salle:null,course:null,classement:null,graine:0,tirage:[],
+  decalage:0,rtt:1e9,autres:{},sur:{},mes:{envoyes:0,etats:0},
+  _file:[],_envoiA:0,_mortDite:false,_retenue:false,_zone:0,_base:0,_sMax:0,_prebOn:null,_chanceOn:null,_ping:null,_essais:0,_reprise:false,_tour:false,_qa:null,_qb:null
+};
+
+/* ----- la route commune ----- */
+MULTI.graineDePiste=function(z){
+  let h=(MULTI.graine^Math.imul((z|0)+1,0x9E3779B1))>>>0;
+  h=Math.imul(h^(h>>>16),0x85EBCA6B)>>>0; h=Math.imul(h^(h>>>13),0xC2B2AE35)>>>0; h=(h^(h>>>16))>>>0;
+  return 1+h%999999998;
+};
+MULTI.palierDePiste=function(z){ return Math.max(0,Math.min(ENGINE_TIERS.length-1,(z|0)*MULTI.PALIER_PAR_ZONE)); };
+MULTI.planifier=function(graine,carte){ /* le plan des zones, le même chez tous : ni le hasard de l'appareil, ni son historique (sfTire) n'y entrent */
+  MULTI.graine=graine>>>0;
+  const r=mulberry32((MULTI.graine^0x51ED270B)>>>0),T=[];
+  const cartes=Object.keys(SF_CARTES).filter(function(k){ return !MULTI.HORS[k]&&SF_CARTES[k]&&SF_CARTES[k].m; }).sort();
+  let prec=null;
+  for(let z=0;z<MULTI.ZONES;z++){
+    let c;
+    if(z===0&&carte&&cartes.indexOf(carte)>=0)c=carte;
+    else{ const choix=cartes.filter(function(k){ return k!==prec; }); c=choix[Math.floor(r()*choix.length)]; }
+    const ms=Object.keys(SF_CARTES[c].m).sort(),te=SF_CARTES[c].teintes;
+    T.push({carte:c,meteo:ms[Math.floor(r()*ms.length)],teinte:te&&te.length?te[Math.floor(r()*te.length)]:null});
+    prec=c;
+  }
+  MULTI.tirage=T; return T;
+};
+MULTI.partir=function(){ /* bâtit la piste de la salle et lance la partie, retenue (en pause) jusqu'à l'heure du départ */
+  if(TUTO.on||PARK.on)return 'ecole';
+  MULTI.on=true; MULTI._mortDite=false; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
+  if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; }
+  PREB.on=false; CHANCE.on=false;
+  SF.force=null; SF.tirage=MULTI.tirage.slice(); SF.der=SF.tirage[0]; SF.prochain=null; SF.neuf=true; SF.pret=true;
+  /* LE MÊME ENCHAÎNEMENT QUE LA FIN DU LÂCHER DU GARAGE (interface/garage-rendu.js : « GAR.go=null … closeGarage … resetGame / start »), sans son
+     animation : la piste se bâtit, LE GARAGE SE FERME, la partie part. MESURÉ (test des vrais clients) : sans closeGarage, la caisse parcourait
+     sa route (s avançait) mais son objet restait posé sur le socle de l'atelier, en (0, 1500, 0) — c'est cette pose-là que les autres recevaient. */
+  const w9=started;
+  GAR.go=null; GAR.sous=null; carGroup.rotation.set(0,0,0);
+  if(!w9){ runStats.zones=0; engTier=0; coinsGot=0; prebDepPrend(rebuildMenuScene); }
+  if(garageOn)closeGarage(w9);
+  if(w9)resetGame(); else{ start(); try{ fireLaunchBoost(); }catch(e){} }
+  MULTI._retenue=true; paused=true;
+  if(!MULTI._tour){ MULTI._tour=true; try{ requestAnimationFrame(MULTI._rAF); }catch(e){} }
+  return null;
+};
+MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevient le solo */
+  if(MULTI._retenue){ MULTI._retenue=false; paused=false; }
+  MULTI.on=false; MULTI._aCharger=false;
+  if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; MULTI._prebOn=null; MULTI._chanceOn=null; }
+  MULTI.viderAutres();
+};
+
+/* ----- l'heure commune et le lien ----- */
+MULTI.heure=function(){ return Date.now()+MULTI.decalage; };
+MULTI.adresse=function(){
+  const q=/[?&]serveur=([^&]+)/.exec(location.search);
+  if(q)return decodeURIComponent(q[1]);
+  return MULTI.ADRESSE||((location.protocol==='https:'?'wss://':'ws://')+(location.hostname||'localhost')+':8787');
+};
+MULTI.etat=function(e){ MULTI.etatLien=e; MULTI.appel('lien',e); };
+MULTI.appel=function(n,a){ const f=MULTI.sur[n]; if(typeof f==='function')try{ f(a); }catch(e){ console.warn('MULTI.sur.'+n,e); } };
+MULTI.dire=function(o){
+  const w=MULTI.lien;
+  if(w&&w.readyState===1)w.send(JSON.stringify(o));
+  else if(o.t!=='etat'&&o.t!=='ping'&&MULTI._file.length<20)MULTI._file.push(o);
+};
+MULTI.pinger=function(){ MULTI.dire({t:'ping',c:Date.now()}); };
+MULTI.connecter=function(url){
+  if(url)MULTI.url=url; else if(!MULTI.url)MULTI.url=MULTI.adresse();
+  if(MULTI.lien&&MULTI.lien.readyState<2)return;
+  let w; try{ w=new WebSocket(MULTI.url); }catch(e){ MULTI.etat('coupe'); return; }
+  MULTI.lien=w; MULTI.etat('ouvre');
+  w.onopen=function(){
+    MULTI.etat('ouvert'); MULTI.rtt=1e9;
+    for(let i=0;i<5;i++)setTimeout(MULTI.pinger,i*150);
+    clearInterval(MULTI._ping); MULTI._ping=setInterval(MULTI.pinger,4000);
+    if(MULTI._reprise&&MULTI.moi)w.send(JSON.stringify({t:'reprendre',code:MULTI.moi.code,jeton:MULTI.moi.jeton}));
+    const f=MULTI._file; MULTI._file=[]; for(const o of f)w.send(JSON.stringify(o));
+  };
+  w.onmessage=function(ev){ let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(m&&typeof m.t==='string')MULTI.recu(m); };
+  w.onerror=function(){};
+  w.onclose=function(){
+    if(MULTI.lien!==w)return;
+    clearInterval(MULTI._ping); MULTI.lien=null; MULTI.etat('coupe');
+    if(MULTI.moi&&MULTI._essais<8){ MULTI._essais++; MULTI._reprise=true; setTimeout(function(){ if(MULTI.moi)MULTI.connecter(); },1500); }
+  };
+};
+MULTI.creer=function(pseudo){ MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
+MULTI.rejoindre=function(code,pseudo){ MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
+MULTI.pret=function(v){ MULTI.dire({t:'pret',v:!!v}); };
+MULTI.bot=function(n){ MULTI.dire({t:'bot',n:n}); };
+MULTI.lancer=function(){ MULTI.dire({t:'lancer'}); };
+MULTI.retour=function(){ MULTI.dire({t:'retour'}); };
+MULTI.quitter=function(){ /* quitte la salle et ferme le lien */
+  MULTI.dire({t:'quitter'}); MULTI.moi=null; MULTI.salle=null; MULTI.course=null; MULTI._reprise=false; MULTI._file=[];
+  if(MULTI.on)MULTI.arreter();
+  const w=MULTI.lien; MULTI.lien=null; clearInterval(MULTI._ping); if(w)try{ w.close(); }catch(e){}
+  MULTI.etatLien='ferme';
+};
+
+/* ----- ce que dit le serveur ----- */
+MULTI.autre=function(id){
+  let A=MULTI.autres[id];
+  if(!A)A=MULTI.autres[id]={id:id,tampon:[],vivant:true,maille:null,pseudo:'',voiture:0,bot:false,aff:null,affT:0,vu:false};
+  return A;
+};
+MULTI.viderAutres=function(){
+  for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.maille){ try{ scene.remove(A.maille); A.maille.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); }catch(e){} } }
+  MULTI.autres={};
+};
+MULTI.recu=function(m){
+  switch(m.t){
+    case 'pong': { const n=Date.now(),r=n-m.c; if(r>=0&&r<=MULTI.rtt*1.25){ MULTI.decalage=m.s+r/2-n; if(r<MULTI.rtt)MULTI.rtt=r; } return; }
+    case 'bienvenue':
+      MULTI.moi={id:m.id,jeton:m.jeton,code:m.salle.code}; MULTI.salle=m.salle; MULTI._reprise=false; MULTI._essais=0;
+      if(m.course&&MULTI.course&&m.course.t0)MULTI.course.t0=m.course.t0; /* revenu après une coupure : l'heure du départ a pu être donnée entre-temps */
+      MULTI.appel('salle',m.salle); return;
+    case 'salle':
+      MULTI.salle=m;
+      for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.voiture=j.voiture; A.bot=j.bot; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant; }
+      MULTI.appel('salle',m); return;
+    case 'depart': {
+      MULTI.course=m; MULTI.viderAutres(); MULTI.planifier(m.graine,m.carte);
+      const refus=MULTI.partir();
+      if(refus){ MULTI.appel('erreur',refus); return; }
+      /* « charge » (ma piste est bâtie) ne part PAS ici : les 1res images après une construction sont lourdes (MESURÉ sans écran : 1,2 s sur nuages,
+         7 s sur canyon). image() le dira quand 8 images de suite seront passées en moins de 100 ms (ou après 10 s) ; le serveur ne donne
+         l'heure du départ (« feu ») que quand tout le monde l'a dit. */
+      MULTI._aCharger=true; MULTI._fluide=0; MULTI._imgA=0; MULTI._chargeA=Date.now();
+      MULTI.appel('depart',m); return;
+    }
+    case 'feu': if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
+    case 'etats':
+      for(const x of m.l){
+        if(MULTI.moi&&x[0]===MULTI.moi.id)continue;
+        const A=MULTI.autre(x[0]),B=A.tampon;
+        if(!B.length||x[1]>B[B.length-1].ts){ B.push({ts:x[1],e:x.slice(2)}); if(B.length>40)B.shift(); MULTI.mes.etats++; }
+      }
+      return;
+    case 'elimine': { const A=MULTI.autres[m.id]; if(A)A.vivant=false; MULTI.appel('elimine',m); return; }
+    case 'fin': MULTI.classement=m.classement; MULTI.arreter(); MULTI.appel('fin',m); return;
+    case 'erreur':
+      /* ma place n'existe plus (revenu trop tard, salle fermée) : on arrête d'envoyer, le jeu redevient le solo, l'écran le dira */
+      if(MULTI.moi&&(m.code==='jeton_refuse'||m.code==='hors_salle'||(MULTI._reprise&&m.code==='salle_inconnue'))){ MULTI.moi=null; MULTI._reprise=false; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu',m.code); return; }
+      MULTI.appel('erreur',m.code); return;
+  }
+};
+
+/* ----- à chaque image d'une course : la retenue du départ, sa mort, sa pose, les autres ----- */
+MULTI.pose=function(){
+  const z=runStats.zones|0,k=function(v,n){ return Math.round(v*n)/n; };
+  if(z!==MULTI._zone){ MULTI._base+=MULTI._sMax; MULTI._sMax=0; MULTI._zone=z; }
+  const sI=(mode==='fall'&&curNear)?lastNearS:s; if(sI>MULTI._sMax)MULTI._sMax=sI;
+  const p=carGroup.position,q=carGroup.quaternion;
+  return [z,k(MULTI._base+MULTI._sMax,10),k(p.x,100),k(p.y,100),k(p.z,100),k(q.x,1000),k(q.y,1000),k(q.z,1000),k(q.w,1000),k(vKmh()/3.6,10),mode==='fall'?1:0];
+};
+MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses cotes et à sa couleur (les vrais modèles : session DA) */
+  const f=CARS[A.voiture]||CARS[0]||{},w=f.w||1.9,h=f.h||.8,l=f.l||4.2;
+  const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:A.bot?0x9aa4b0:(f.color!=null?f.color:0xff6fae)});
+  const corps=new THREE.Mesh(new THREE.BoxGeometry(w,h*.55,l),mat); corps.position.y=h*.45; g.add(corps);
+  const toit=new THREE.Mesh(new THREE.BoxGeometry(w*.8,h*.4,l*.45),mat); toit.position.set(0,h*.9,-l*.05); g.add(toit);
+  g.visible=false; scene.add(g); return g;
+};
+MULTI.montrer=function(t){
+  const T=t-MULTI.RETARD,z=runStats.zones|0;
+  if(!MULTI._qa){ MULTI._qa=new THREE.Quaternion(); MULTI._qb=new THREE.Quaternion(); }
+  for(const id in MULTI.autres){
+    const A=MULTI.autres[id],B=A.tampon;
+    while(B.length>2&&B[1].ts<=T)B.shift();
+    const n=B.length; let vis=A.vivant&&n>0&&T-B[n-1].ts<MULTI.PERIME;
+    if(vis){
+      const a=B[0].e,b=n>1?B[1].e:a; let u=0;
+      if(n>1&&T>B[0].ts){ const d=B[1].ts-B[0].ts; u=d>0?(T-B[0].ts)/d:1; if(u>1)u=1+Math.min(MULTI.EXTRA,T-B[1].ts)/Math.max(1,d); }
+      vis=(u<=1?a[0]:b[0])===z;
+      if(vis){
+        if(!A.maille)try{ A.maille=MULTI.maille(A); }catch(e){ A.maille=null; }
+        const x=a[2]+(b[2]-a[2])*u,y=a[3]+(b[3]-a[3])*u,w=a[4]+(b[4]-a[4])*u;
+        A.aff=[x,y,w]; A.affT=T;
+        if(A.maille){
+          A.maille.position.set(x,y,w);
+          MULTI._qa.set(a[5],a[6],a[7],a[8]); MULTI._qb.set(b[5],b[6],b[7],b[8]);
+          A.maille.quaternion.copy(MULTI._qa).slerp(MULTI._qb,Math.min(1,u)).normalize();
+        }
+      }
+    }
+    A.vu=vis; if(A.maille)A.maille.visible=vis;
+  }
+};
+MULTI.image=function(){
+  if(!MULTI.on)return;
+  const t=MULTI.heure();
+  if(MULTI._aCharger){ const n9=Date.now(); MULTI._fluide=(MULTI._imgA&&n9-MULTI._imgA<100)?MULTI._fluide+1:0; MULTI._imgA=n9;
+    if(MULTI._fluide>=8||n9-MULTI._chargeA>10000){ MULTI._aCharger=false; MULTI.dire({t:'charge'}); } }
+  if(MULTI._retenue){ if(!MULTI.course||(MULTI.course.t0>0&&t>=MULTI.course.t0)){ MULTI._retenue=false; paused=false; } else paused=true; }
+  if(!MULTI._mortDite&&!MULTI._retenue&&started&&(mode==='boom'||gameOver)){
+    MULTI._mortDite=true; MULTI.dire({t:'mort',cause:mode==='boom'?(mortCause||'chute'):'abandon'}); MULTI.appel('mort',mortCause||'');
+  }
+  /* −8 ms : à 30 images/s (téléphone au frais), deux images font 66,7 ms tout juste ; sans cette marge une image sur deux ratait le seuil
+     et la pose ne partait que 10 fois par seconde au lieu de 15 */
+  if(!MULTI._mortDite&&!MULTI._retenue&&t-MULTI._envoiA>=1000/MULTI.HZ-8){
+    MULTI._envoiA=t; MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); MULTI.mes.envoyes++;
+  }
+  MULTI.montrer(t);
+};
+MULTI._rAF=function(){ /* sa propre cadence : la boucle du jeu n'est pas touchée ; elle ne tourne que pendant une course */
+  if(!MULTI.on){ MULTI._tour=false; return; }
+  try{ requestAnimationFrame(MULTI._rAF); }catch(e){ MULTI._tour=false; }
+  try{ MULTI.image(); }catch(e){ console.warn('MULTI.image',e); }
+};
+window.dbgMulti=function(){
+  const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff}; }
+  return {on:MULTI.on,lien:MULTI.etatLien,url:MULTI.url,moi:MULTI.moi,phase:MULTI.salle&&MULTI.salle.phase,graine:MULTI.graine,zone:runStats.zones|0,
+          carte:MULTI.tirage[0]&&MULTI.tirage[0].carte,decalage:Math.round(MULTI.decalage),rtt:MULTI.rtt,retenue:MULTI._retenue,envoyes:MULTI.mes.envoyes,etats:MULTI.mes.etats,autres:a};
+};
 // ============================================================================
 // LE MÊME ⚙ POUR LE DESKTOP (2026-09-05) — « enlève la mini app, déplace tous les boutons du
 // gameplay, par un petit logo réglages qui inclue tous les boutons qu'on vient de supprimer ».

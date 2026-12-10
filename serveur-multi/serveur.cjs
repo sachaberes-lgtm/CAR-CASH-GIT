@@ -4,9 +4,9 @@
    voitures (un paquet groupé toutes les 66 ms) et ARBITRE (qui est en vie, le rang, la fin, les coupures de réseau).
    CE QU'IL NE FAIT PAS : la physique. Chaque joueur calcule sa propre voiture dans son jeu ; le serveur ne juge que ce qu'on lui déclare.
    LE PROTOCOLE (JSON, un objet par message, le type dans `t`) :
-     joueur → serveur : creer{pseudo,voiture} · rejoindre{code,pseudo,voiture} · reprendre{code,jeton} · pret{v} · bot{n:+1|-1} · lancer
-                        etat{ts,e:[piste,s,lat,h,cap,v,vol,dist]} · mort{cause} · retour · quitter · ping{c}
-     serveur → joueur : bienvenue{id,jeton,salle,reprise,course} · salle{code,hote,phase,max,joueurs[]} · depart{graine,carte,t0,ordre[]}
+     joueur → serveur : creer{pseudo,voiture} · rejoindre{code,pseudo,voiture} · reprendre{code,jeton} · pret{v} · bot{n:+1|-1} · lancer · charge (ma piste est bâtie)
+                        etat{ts,e:[piste,dist,x,y,z,qx,qy,qz,qw,v,vol]} · mort{cause} · retour · quitter · ping{c}
+     serveur → joueur : bienvenue{id,jeton,salle,reprise,course} · salle{code,hote,phase,max,joueurs[]} · depart{graine,carte,ordre[]} (bâtissez la piste) · feu{t0} (l'heure du départ, quand tous ont chargé)
                         etats{ts,l:[[id,ts,...e]]} · elimine{id,rang,cause,vivants} · fin{raison,classement[]} · pong{c,s} · erreur{code}
      `choc` est réservé aux collisions arbitrées (jalon 5).
    Les phases d'une salle : attente → decompte → course → fin → (retour) attente.
@@ -21,13 +21,15 @@ const REGLAGES={
   maxVoitures:8,          /* joueurs + bots dans une salle */
   minVoitures:2,          /* en dessous, LANCER est refusé */
   tickMs:66,              /* le relais groupé : 15 paquets par seconde */
-  decompteMs:4000,        /* entre LANCER et le départ */
+  chargeMaxMs:15000,      /* après LANCER : le temps laissé à chacun pour bâtir sa piste ; passé ce délai, on part sans les retardataires */
+  decompteMs:3000,        /* le décompte, une fois que tout le monde a bâti sa piste */
   repriseMs:15000,        /* une coupure de réseau a ce temps pour revenir avant l'élimination */
   coeurMs:5000,           /* battement de cœur : une prise muette deux battements de suite est fermée */
   inactifMs:20000,        /* en course, sans avancer pendant ce temps : éliminé */
   dureeMaxMs:300000,      /* une course qui ne finit pas est tranchée à la distance */
   salleVideMs:60000,      /* une salle sans personne de connecté disparaît */
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
+  proto:1,                /* la version du protocole (MULTI.PROTO côté jeu) : un jeu resté sur une vieille version en cache est refusé (« version ») au lieu de casser une course */
   origines:(process.env.ORIGINES||'').split(',').map(function(s){return s.trim();}).filter(Boolean),
   cartes:null,            /* la liste des cartes tirables (jalon 2) ; null = le jeu choisit d'après la graine */
   silence:false
@@ -79,12 +81,13 @@ function demarrer(options){
   function fermerSalle(S,pourquoi){ clearTimeout(S.minuterie); salles.delete(S.code); dire(S.code,'salle fermée',pourquoi); }
   function bienvenue(ws,S,j,reprise){
     const m={t:'bienvenue',id:j.id,jeton:j.jeton,salle:vue(S),reprise:!!reprise,maintenant:Date.now()};
-    if(S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre};
+    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre};
     envoyer(ws,m);
   }
 
   function creer(ws,m){
     if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
+    if(m.v!==R.proto)return envoyer(ws,{t:'erreur',code:'version'});
     if(salles.size>=R.maxSalles)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
     const code=codeNeuf(); if(!code)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
     const S={code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:Date.now()};
@@ -95,6 +98,7 @@ function demarrer(options){
   }
   function rejoindre(ws,m){
     if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
+    if(m.v!==R.proto)return envoyer(ws,{t:'erreur',code:'version'});
     const S=salles.get(String(m.code||'').toUpperCase().slice(0,4));
     if(!S)return envoyer(ws,{t:'erreur',code:'salle_inconnue'});
     if(S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'en_course'});
@@ -118,17 +122,17 @@ function demarrer(options){
     bienvenue(ws,S,j,true); maj(S);
   }
   function sortir(S,j){ /* le joueur quitte pour de bon */
-    if(S.phase==='course'||S.phase==='decompte'){ if(S.phase==='course')eliminer(S,j,'abandon'); else j.vivant=false; j.connecte=false; j.coupeA=Infinity; }
+    if(S.phase==='course'||S.phase==='decompte'||S.phase==='chargement'){ if(S.phase==='course')eliminer(S,j,'abandon'); else j.vivant=false; j.connecte=false; j.coupeA=Infinity; }
     else S.joueurs.delete(j.id);
     if(j.ws){ j.ws.j=null; j.ws.S=null; j.ws=null; }
     if(!salles.has(S.code))return;
-    choisirHote(S); maj(S);
+    choisirHote(S); maj(S); verifierCharge(S);
   }
   function coupe(ws){ /* la prise s'est fermée sans prévenir : le joueur a repriseMs pour revenir */
     const j=ws.j,S=ws.S; if(!j||!S||j.ws!==ws)return;
     j.ws=null; j.connecte=false; j.coupeA=Date.now();
     dire(S.code,'coupure',j.pseudo);
-    choisirHote(S); maj(S);
+    choisirHote(S); maj(S); verifierCharge(S);
   }
 
   /* ----- la course ----- */
@@ -137,17 +141,33 @@ function demarrer(options){
     if(S.joueurs.size<R.minVoitures)return 'pas_assez';
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
     const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots});
-    S.graine=p.graine; S.carte=p.carte; S.t0=Date.now()+R.decompteMs; S.phase='decompte'; S.nDepart=S.joueurs.size;
+    S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size;
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
     S.joueurs.forEach(function(j){
-      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=S.t0;
+      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot;
       j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,index:ib++}):null;
     });
-    dire(S.code,'départ dans',R.decompteMs,'ms — graine',S.graine,'—',S.nDepart,'voitures dont',nBots,'bots');
-    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre}); maj(S);
+    dire(S.code,'chargement — graine',S.graine,'—',S.nDepart,'voitures dont',nBots,'bots');
+    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:0,ordre:S.ordre}); maj(S);
+    clearTimeout(S.minuterie);
+    S.minuterie=setTimeout(function(){ feu(S); },R.chargeMaxMs);
+    return null;
+  }
+  /* LA BARRIÈRE DE CHARGEMENT : bâtir une piste prend de 1 à plusieurs secondes selon l'appareil. L'heure du départ n'est donc fixée
+     qu'une fois que chaque joueur connecté a dit « charge » (ou après chargeMaxMs) : personne ne part pendant qu'un autre construit. */
+  function verifierCharge(S){
+    if(S.phase!=='chargement')return;
+    let tous=true; S.joueurs.forEach(function(j){ if(!j.bot&&j.connecte&&!j.charge)tous=false; });
+    if(tous)feu(S);
+  }
+  function feu(S){
+    if(S.phase!=='chargement'||!salles.has(S.code))return;
+    S.t0=Date.now()+R.decompteMs; S.phase='decompte';
+    S.joueurs.forEach(function(j){ j.progA=S.t0; });
+    dire(S.code,'départ dans',R.decompteMs,'ms');
+    diffuser(S,{t:'feu',t0:S.t0}); maj(S);
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ if(S.phase==='decompte'){ S.phase='course'; maj(S); } },R.decompteMs);
-    return null;
   }
   function eliminer(S,j,cause){
     if(S.phase!=='course'||!j.vivant)return;
@@ -185,7 +205,7 @@ function demarrer(options){
           if(!j.bot||!j.vivant||!j.pilote)return;
           const r=j.pilote.etat(tc);
           if(r.mort){ eliminer(S,j,r.mort); return; }
-          j.e=r.e; j.ts=t; j.neuf=true; if(r.e[7]>j.prog){ j.prog=r.e[7]; j.progA=t; }
+          j.e=r.e; j.ts=t; j.neuf=true; if(r.e[1]>j.prog){ j.prog=r.e[1]; j.progA=t; }
         });
         if(S.phase!=='course')return;
         const l=[];
@@ -199,7 +219,7 @@ function demarrer(options){
         if(S.phase==='course'&&tc>R.dureeMaxMs)finir(S,'temps');
       }else{
         let change=false;
-        S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs&&S.phase!=='decompte'){ S.joueurs.delete(id); change=true; } });
+        S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs&&S.phase!=='decompte'&&S.phase!=='chargement'){ S.joueurs.delete(id); change=true; } });
         if(change){ choisirHote(S); maj(S); }
       }
       if(humainsConnectes(S)===0){ if(!S.videA)S.videA=t; else if(t-S.videA>R.salleVideMs)fermerSalle(S,'vide'); }
@@ -224,14 +244,15 @@ function demarrer(options){
     }
     if(!j||!S)return envoyer(ws,{t:'erreur',code:'hors_salle'});
     switch(m.t){
-      case 'etat': {
-        if(S.phase!=='course'||!j.vivant||!Array.isArray(m.e)||m.e.length!==8)return;
-        for(let i=0;i<8;i++){ if(typeof m.e[i]!=='number'||!isFinite(m.e[i]))return; }
+      case 'etat': { /* e[0] = le numéro de piste, e[1] = la distance parcourue (m) ; le reste (pose de la caisse) est relayé tel quel */
+        if(S.phase!=='course'||!j.vivant||!Array.isArray(m.e)||m.e.length<2||m.e.length>16)return;
+        for(let i=0;i<m.e.length;i++){ if(typeof m.e[i]!=='number'||!isFinite(m.e[i]))return; }
         j.e=m.e; j.ts=(typeof m.ts==='number'&&isFinite(m.ts))?m.ts:t; j.neuf=true;
-        if(m.e[7]>j.prog){ j.prog=m.e[7]; j.progA=t; }
+        if(m.e[1]>j.prog){ j.prog=m.e[1]; j.progA=t; }
         return;
       }
       case 'mort': return eliminer(S,j,propre(m.cause||'chute'));
+      case 'charge': if(S.phase==='chargement'){ j.charge=true; verifierCharge(S); } return;
       case 'pret': if(S.phase==='attente'){ j.pret=!!m.v; maj(S); } return;
       case 'bot': {
         if(S.hote!==j.id||S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'refuse'});

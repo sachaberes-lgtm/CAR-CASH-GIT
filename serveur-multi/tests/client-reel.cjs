@@ -1,0 +1,105 @@
+/* ===== UN VRAI CLIENT SANS ÉCRAN (jalon 2) : le jeu publié (VERSION PRINCIPALE/index.html) chargé par ml/reel, branché au serveur =====
+   Lancé par clients-reels.cjs (un processus par joueur). Il joue en temps réel, conduit avec les touches du clavier (un pilote simplet qui
+   vise un décalage latéral), et note : l'empreinte de la piste, sa vraie position image par image, la position qu'il AFFICHE pour chaque
+   adversaire, ses morts et celles qu'on lui annonce. Le parent compare le tout.
+   TROIS ARRANGEMENTS propres au jeu sans écran (aucun ne touche au jeu, tous mesurés le 2026-12-10) :
+     · LES NUAGES ne sont pas calculés : dans un navigateur ils partent dans un ouvrier ou par tranches de 8 ms ; ici l'horloge du jeu est
+       virtuelle, la tranche ne finit jamais et gèle le fil ~17 s par piste ;
+     · LE FILM D'INTRO DU STUDIO ne couvre jamais le jeu : dans un navigateur il passe au lancement, avant le menu ; ici la 1re touche le
+       déclenchait et la boucle ne calculait plus rien, pour toujours (caisse figée à 237 m) ;
+     · L'ÉCHAUFFEMENT : dans un navigateur la piste du menu est déjà bâtie quand on clique JOUER ; ici (?sim=1) rien ne l'est, et la toute
+       1re construction paie tout le décor (jusqu'à 20 s). On la fait avant de se dire chargé. */
+'use strict';
+const os=require('os'),path=require('path'),crypto=require('crypto');
+try{ os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
+const WS=require('ws');
+const A=JSON.parse(process.argv[2]);
+const IPS=A.ips||30;                 /* images du jeu par seconde : 30 suffit au test et coûte moitié moins de processeur que 60 */
+const dire=function(o){ try{ process.send(o); }catch(e){} };
+const tCharge=Date.now();
+const {creer}=require(path.join(__dirname,'..','..','ml','reel','jeu-reel.js'));
+const J=creer({silence:true,query:A.allege?'&allege=1':''});
+J.g.sandbox.WebSocket=WS;
+J.ev('COTON_OUV.file.length=0;cotonTranche=function(){};1');
+Object.defineProperty(J.g.sandbox,'__introCouvre',{get:function(){ return false; },set:function(){},configurable:true});
+const M=J.ev('MULTI'),CG=J.ev('carGroup'),boucle=J.ev('loop');
+/* LES CARTES LÉGÈRES SEULEMENT (les mêmes chez tous les clients du test, donc le même tirage) : sans écran, en priorité basse, à 4 processus sur
+   une machine déjà chargée, « grotte » met 53 s à se bâtir, « canyon » et « jade » 8 s (MESURÉ) ; nuages, ville et espace 1,5 à 3,5 s. */
+if(A.cartes)for(const k of Object.keys(J.ev('SF_CARTES')))if(A.cartes.indexOf(k)<0)M.HORS[k]=1;
+const tCh=Date.now(); J.ev('prebDepPrend(rebuildMenuScene);1'); const msChauffe=Date.now()-tCh;
+
+/* le journal des temps du départ (ms depuis la réception de « depart ») */
+let tRecu=0; const jal=[]; const noter=function(quoi){ jal.push(quoi+' '+(Date.now()-tRecu)); };
+let msPartir=0; const partir0=M.partir; M.partir=function(){ tRecu=Date.now(); const r=partir0(); msPartir=Date.now()-tRecu; noter('bâtie'); return r; };
+const dire0=M.dire; M.dire=function(o){ if(o&&o.t==='charge')noter('charge'); return dire0(o); };
+
+function empreinte(){
+  const K=J.g.sandbox.__TRK(),h=crypto.createHash('sha1');
+  h.update(K.NP+'|'+Math.round(K.L*100)+'|');
+  for(let i=0;i<K.NP;i+=5){ const p=K.pts[i]; h.update(Math.round(p.x*100)+','+Math.round(p.y*100)+','+Math.round(p.z*100)+';'); }
+  return {sha:h.digest('hex').slice(0,12),L:Math.round(K.L),NP:K.NP,carte:String(J.ev('LVL.cur?LVL.cur.carte+"/"+LVL.cur.meteo:"?"')),palier:J.ev('engTier')|0,allege:!!J.ev('ALLEGE')};
+}
+
+/* le pilote simplet : garder le décalage latéral visé */
+const tenu={};
+function touche(code,bas){ if(!!tenu[code]===!!bas)return; tenu[code]=bas; J.touche(code,bas); }
+function piloter(){
+  const e=J.etat();
+  if(e.mode!=='drive'||e.gameOver){ touche('ArrowLeft',false); touche('ArrowRight',false); return e; }
+  const c=(e.lat-A.cible)+3*e.psi;
+  touche('ArrowRight',c>.35); touche('ArrowLeft',c<-.35);
+  return e;
+}
+
+/* la course en temps réel */
+const vrai=[],aff={},annonces=[];
+let horloge=null,t0r=0,n=0,mort=null,sAvantDepart=0,libere=null,fen=null,tourA=0,trouMax=0;
+function pas(){
+  const e=piloter(); J.g.clk.t+=1000/IPS; boucle(J.g.clk.t); M.image();
+  const t=M.heure();
+  if(M._retenue){ if(e.s>sAvantDepart)sAvantDepart=e.s; return; }
+  if(!libere){ libere={a:t,t0:M.course.t0}; noter('libéré'); dire({t:'libere',a:t,t0:M.course.t0}); }
+  if(!mort&&(e.mode==='boom'||e.gameOver)){ mort={a:t,cause:String(J.ev('mortCause')||'')}; dire({t:'mort',a:t,cause:mort.cause,apres:Math.round(t-M.course.t0),s:Math.round(e.s)}); }
+  if(!mort)vrai.push([t,CG.position.x,CG.position.y,CG.position.z,M._zone]);
+  for(const id in M.autres){ const X=M.autres[id]; if(X.vu&&X.aff)(aff[id]||(aff[id]=[])).push([X.affT,X.aff[0],X.aff[1],X.aff[2]]); }
+}
+function tour(){
+  const m9=Date.now(); if(tourA&&m9-tourA>400){ if(libere&&m9-tourA>trouMax)trouMax=m9-tourA; noter('gel('+(m9-tourA)+')'); } tourA=m9;
+  const du=(m9-t0r)*IPS/1000; let k=0;
+  while(n<du&&k<3){ n++; k++; try{ pas(); }catch(err){ dire({t:'panne',m:String(err&&err.stack||err).slice(0,400)}); clearInterval(horloge); return; } }
+  if(n<du-IPS/3)n=Math.floor(du);
+}
+
+M.sur.salle=function(m){ dire({t:'salle',code:m.code,id:M.moi&&M.moi.id,n:m.joueurs.length,phase:m.phase,hote:m.hote}); };
+M.sur.depart=function(m){
+  J.ev('last=performance.now()');
+  t0r=Date.now(); n=0; horloge=setInterval(tour,8);
+  dire({t:'depart',msPartir:msPartir,empreinte:empreinte(),graine:m.graine,tuto:!!J.ev('TUTO.on'),pause:!!J.ev('paused')});
+};
+M.sur.feu=function(){ noter('feu'); };
+M.sur.elimine=function(m){ annonces.push({id:m.id,rang:m.rang,cause:m.cause,a:M.heure()}); };
+M.sur.fin=function(m){ dire({t:'fin',classement:m.classement.map(function(x){ return x.id; }).join(','),on:M.on}); };
+M.sur.erreur=function(c){ dire({t:'erreur',code:c}); };
+M.sur.perdu=function(c){ dire({t:'erreur',code:'perdu:'+c}); };
+
+process.on('message',function(c){
+  if(c.c==='creer'){ M.connecter(A.url); M.creer(A.nom); }
+  else if(c.c==='rejoindre'){ M.connecter(A.url); M.rejoindre(c.code,A.nom); }
+  else if(c.c==='pret')M.pret(true);
+  else if(c.c==='lancer')M.lancer();
+  else if(c.c==='saut'){ /* un portail franchi : la piste de la zone suivante, bâtie alors que CE joueur a un palier moteur différent des autres */
+    fen={a:M.heure(),envoyes:M.mes.envoyes,s:Math.round(J.etat().s),pose:M.pose().slice(0,5),cg:[Math.round(CG.position.x),Math.round(CG.position.y),Math.round(CG.position.z)],memeObjet:J.ev('carGroup')===CG,autres:Object.keys(M.autres).map(function(id){ const X=M.autres[id]; return id+':'+(X.vu?'vu':'caché')+':'+(X.aff?X.aff.map(Math.round).join(','):'-')+':tampon'+X.tampon.length; }).join(' ')};  /* fin de la fenêtre de mesure : après, la construction d'un bloc gèle le fil (dans le jeu, le portail l'étale) */
+    if(mort)return dire({t:'saut',mort:true});
+    const t9=Date.now(); J.ev('engTier='+(c.palier|0)); J.ev('window.dbgSaut()');
+    dire({t:'saut',ms:Date.now()-t9,empreinte:empreinte(),palierApres:J.ev('engTier')|0,zone:J.ev('runStats.zones')|0});
+  }
+  else if(c.c==='mourir'){ if(!mort)J.ev("explode('test')"); }
+  else if(c.c==='bilan')dire({t:'bilan',vrai:vrai,aff:aff,annonces:annonces,libere:libere,fen:fen,sAvantDepart:sAvantDepart,decalage:Math.round(M.decalage),rtt:M.rtt,images:n,trouMax:trouMax,jal:jal.join(' · ')});
+  else if(c.c==='fin'){ clearInterval(horloge); process.exit(0); }
+});
+/* On ne se déclare chargé qu'une fois le fil libre (30 tours de minuterie d'affilée sans trou), sinon la connexion attendrait derrière. */
+(function attendreFilLibre(){
+  let suite=0,avant=Date.now();
+  const h=setInterval(function(){ const m=Date.now(); suite=(m-avant<120)?suite+1:0; avant=m;
+    if(suite>=30){ clearInterval(h); dire({t:'charge',ms:Date.now()-tCharge,msChauffe:msChauffe,multi:!!M,tuto:!!J.ev('TUTO.on')}); } },10);
+})();

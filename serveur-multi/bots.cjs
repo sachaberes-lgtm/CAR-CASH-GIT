@@ -1,7 +1,7 @@
 /* ===== LE CHARGEUR DE BOTS DU SERVEUR (2026-12-10, Sacha : « un chargeur simple, facile à remplacer plus tard ») =====
    Le serveur ne connaît les bots que par cette porte :
      plan({graine,carte,nBots})  → {graine,carte} : la route de la course (plus tard : une route pour laquelle des traces existent) ;
-     pilote({graine,carte,index}) → {source, etat(tMs)} : etat rend {e:[piste,s,lat,h,cap,v,vol,dist]} ou {mort:'cause'}.
+     pilote({graine,carte,index}) → {source, etat(tMs)} : etat rend {e:[piste,dist,x,y,z,qx,qy,qz,qw,v,vol]} ou {mort:'cause'}.
    JALON 1 : un pilote FACTICE (tout droit, meurt à une heure tirée de la graine) pour que la salle et le classement se testent de bout en bout.
    JALON 4 : les traces enregistrées (bots/*.json, fabriquées depuis ml/paquet/) prennent sa place, sans toucher au serveur. */
 'use strict';
@@ -20,7 +20,7 @@ function pilote(o){
   return {source:'factice',etat:function(t){
     if(t>=mortA)return {mort:'chute'};
     const s=v*t/1000;
-    return {e:[0,r2(s),r2(1.5*Math.sin(t/900+phase)),0,0,r2(v),0,r2(s)]};
+    return {e:[0,r2(s),r2(1.5*Math.sin(t/900+phase)),0,r2(-s),0,0,0,1,r2(v),0]};
   }};
 }
 

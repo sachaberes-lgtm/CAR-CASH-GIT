@@ -26,7 +26,8 @@ function Client(url,nom){
     const t=Date.now();
     if(m.t==='bienvenue'){ c.id=m.id; c.jeton=m.jeton; c.code=m.salle.code; c.salle=m.salle; c.bienvenue=m; }
     else if(m.t==='salle')c.salle=m;
-    else if(m.t==='depart')c.depart=m;
+    else if(m.t==='depart'){ c.depart=m; c.dire({t:'charge'}); }
+    else if(m.t==='feu')c.feu=m;
     else if(m.t==='etats'){ c.paquets.push(t); for(const x of m.l)if(x[0]!==c.id)c.latences.push(t-x[1]); }
     else if(m.t==='elimine')c.elimines.push(Object.assign({vuA:t},m));
     else if(m.t==='fin')c.fin=m;
@@ -41,7 +42,7 @@ function Client(url,nom){
   c.rouler=function(){ const v=28+Math.random()*6; c.horloge=setInterval(function(){
     if(!c.vivant||c.ws.readyState!==1)return;
     c.dist+=v/HZ; c.envoyes++;
-    c.dire({t:'etat',ts:Date.now(),e:[0,Math.round(c.dist*100)/100,0,0,0,v,0,Math.round(c.dist*100)/100]});
+    c.dire({t:'etat',ts:Date.now(),e:[0,Math.round(c.dist*100)/100,0,0,-Math.round(c.dist*100)/100,0,0,0,1,v,0]});
   },1000/HZ); };
   c.mourir=function(){ c.vivant=false; c.dire({t:'mort',cause:'chute'}); };
   return c;
@@ -56,23 +57,24 @@ function centile(a,p){ if(!a.length)return NaN; const b=a.slice().sort(function(
   await Promise.all(C.map(function(c){ return c.ouvrir(); }));
 
   /* la salle */
-  C[0].dire({t:'creer',pseudo:'c0',voiture:3}); await C[0].attendre('bienvenue',2000);
+  C[9].dire({t:'creer',pseudo:'vieux',voiture:0,v:0}); const eV=await C[9].attendre('erreur',2000); /* un jeu d'une autre version du protocole */
+  C[0].dire({t:'creer',pseudo:'c0',voiture:3,v:1}); await C[0].attendre('bienvenue',2000);
   const code=C[0].code;
-  for(let i=1;i<8;i++){ C[i].dire({t:'rejoindre',code:code,pseudo:'c'+i,voiture:i}); await C[i].attendre('bienvenue',2000); }
-  C[8].dire({t:'rejoindre',code:code,pseudo:'c8'}); await C[8].attendre('erreur',2000);
-  C[9].dire({t:'rejoindre',code:'ZZZZ',pseudo:'c9'}); await C[9].attendre('erreur',2000);
+  for(let i=1;i<8;i++){ C[i].dire({t:'rejoindre',code:code,pseudo:'c'+i,voiture:i,v:1}); await C[i].attendre('bienvenue',2000); }
+  C[8].dire({t:'rejoindre',code:code,pseudo:'c8',v:1}); await C[8].attendre('erreur',2000);
+  C[9].dire({t:'rejoindre',code:'ZZZZ',pseudo:'c9',v:1}); await C[9].attendre('erreur',2000);
   await dormir(150);
   controle('8 joueurs dans la salle '+code,C[7].salle.joueurs.length===8,C[7].salle.joueurs.length+' vus par le dernier entré');
-  controle('9e joueur refusé, code inconnu refusé',C[8].erreurs[0]==='salle_pleine'&&C[9].erreurs[0]==='salle_inconnue',C[8].erreurs[0]+' / '+C[9].erreurs[0]);
+  controle('9e joueur refusé, code inconnu refusé, autre version du protocole refusée',C[8].erreurs[0]==='salle_pleine'&&C[9].erreurs[1]==='salle_inconnue'&&eV.code==='version',C[8].erreurs[0]+' / '+C[9].erreurs[1]+' / '+eV.code);
   C[1].dire({t:'lancer'}); await C[1].attendre('erreur',2000);
   controle('LANCER refusé à un non-hôte',C[1].erreurs[0]==='refuse');
 
   /* le départ */
   for(let i=0;i<8;i++)C[i].dire({t:'pret',v:true});
-  const departs=Promise.all(C.slice(0,8).map(function(c){ return c.attendre('depart',3000); }));
-  C[0].dire({t:'lancer'}); await departs;
-  const d0=C[0].depart;
-  controle('même départ pour les 8',C.slice(0,8).every(function(c){ return c.depart.graine===d0.graine&&c.depart.t0===d0.t0; }),'graine '+d0.graine);
+  const departs=Promise.all(C.slice(0,8).map(function(c){ return c.attendre('depart',3000); })),feux=Promise.all(C.slice(0,8).map(function(c){ return c.attendre('feu',3000); }));
+  const tLance=Date.now(); C[0].dire({t:'lancer'}); await departs; await feux;
+  const d0={graine:C[0].depart.graine,t0:C[0].feu.t0};
+  controle('même départ pour les 8 (graine, puis heure donnée quand tous ont chargé)',C.slice(0,8).every(function(c){ return c.depart.graine===d0.graine&&c.feu.t0===d0.t0; }),'graine '+d0.graine+', feu '+(Date.now()-tLance)+' ms après LANCER');
   await dormir(Math.max(0,d0.t0-Date.now())+80);
   for(let i=0;i<8;i++)C[i].rouler();
   const tCourse=Date.now(), a=function(part){ return dormir(Math.max(0,tCourse+part*DUREE-Date.now())); };

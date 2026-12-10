@@ -108,8 +108,8 @@ function* newTrack0G(){
   {const id9=niv&&niv.id,av9=ORBFX.prev;ORBFX.prev=id9; // (2026-09-28) L'ORBITE A SES PORTES : tunnel en y entrant, feu en en sortant (portail franchi en course)
    if(started&&!gameOver&&runStats.zones>0&&!PARK.on&&av9&&id9&&av9!==id9)pvAnn(function(){if(id9==='espace')orbWarp();else if(av9==='espace')orbFeu();});} /* (lot portv, 2e tour) pvAnn : à l'ouverture du voile pendant l'étalement */
   pvMq('debut');if(!leger9){const s9=prebGraine(niv);if(s9!=null)sd=s9;}pvMq('graine'); // (2026-10-17) LE PRÉ-BÂTI : au passage du portail, la piste d'en face bâtie d'avance garde SA graine (voir PREB)
-  if(niv&&niv.graine)sd=niv.graine; // (2026-09-27) CAMPAGNE : la même piste, les mêmes pièces, les mêmes nuages à chaque essai
-  if(!leger9){const e9=prebPalier();try{yield* buildTrackG(sd);}finally{if(e9!=null)engTier=e9;} // (LE PRÉ-BÂTI) le décor d'une piste bâtie d'avance se bâtit à son palier (prebPalier)
+  if(niv&&niv.graine)sd=niv.graine;if(MULTI&&MULTI.on)sd=MULTI.graineDePiste(runStats.zones|0); /* (2026-12-10, LE MULTIJOUEUR) la même piste chez tous les joueurs d'une salle : sa graine vient de la salle et de la zone (multi/multi-coeur.js) */// (2026-09-27) CAMPAGNE : la même piste, les mêmes pièces, les mêmes nuages à chaque essai
+  if(!leger9){const e9=prebPalier(),m9=(MULTI&&MULTI.on)?engTier:null;if(m9!=null)engTier=MULTI.palierDePiste(runStats.zones|0); /* (2026-12-10, LE MULTIJOUEUR) …et elle se bâtit au palier de sa zone, pas à celui du joueur (l'échelle d'une piste suit le palier) */try{yield* buildTrackG(sd);}finally{if(m9!=null)engTier=m9;if(e9!=null)engTier=e9;} // (LE PRÉ-BÂTI) le décor d'une piste bâtie d'avance se bâtit à son palier (prebPalier)
   padsInstancier();pvMq('pads');}if(PORTV_ON)yield; /* (lot portv) les yields de la fin de newTrack0G : des pauses possibles pour le passage étalé (d'un trait, rien ne change) */ // (2026-09-27, passe perf iPhone) …et les plaques turbo : 82 appels de dessin → 1
   // LE CIEL : chaque NIVEAU tire le sien dans sa propre liste (voir NIVEAUX). Hors niveaux (parc
   // freestyle), l'ancien CYCLE DU CIEL : une heure du jour au hasard, jamais deux fois la même de
