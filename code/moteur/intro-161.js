@@ -961,7 +961,7 @@
     if(!lance){try{attente();}catch(e){}return;}
     try{
       const t=(now-tLance)/1000-latV;
-      if(BOULE){if(pretT===null&&t>=BOULE_PRET_T&&(t>=20||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())))){FC.pret=performance.now(); /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet)SON.pret(iAC.currentTime+.02);}catch(e){}}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
+      if(BOULE){if(pretT===null&&t>=BOULE_PRET_T&&(t>=20||(document.readyState==='complete'&&(!document.fonts||document.fonts.status!=='loading')&&(!window.__ccCharge||window.__ccCharge())&&(!FILM_CH||!filmReste())&&!froidFilmAttend()))){FC.pret=performance.now(); /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ni avant la fin estimée de la liaison */ /* (2026-11-15, LE FILM CHARGE LE RESTE) le toucher n'est accepté que le départ d'avance fini */ /* (2026-11-07, chasse SON-N02) une ressource du load qui traîne (police, image, 3G) laissait la boule tourner sans fin, le toucher ignoré : à 20 s elle est prête quoi qu'il arrive */pretT=t;introLigne('à la boule prête');try{if(SON&&!filmMuet)SON.pret(iAC.currentTime+.02);}catch(e){}}if(PCI_60&&tapT===null&&pciSaute(now))return;rendu(t);if(FILM_CH&&tapT===null&&!FC.fin)filmTranche(now);else if(FILM_CH&&tapT===null&&FC.banque===1)filmBanque(now,performance.now()+FILM_MS);else if(FILM_GAB&&tapT===null&&!FC.gFin)filmGab(now);return;} /* la boule : prête dès que la page est chargée (et après 2,6 s au moins) */
       if(DEMO){const T=PERIODE_DEMO(),idx=Math.floor(Math.max(0,t)/T);if(idx>0)sonDemo(idx,t-idx*T);else sonDemo(0,t);rendu(t);return;}
       if(!ouvert&&t>=TL.noir)crea('ouvrir',ouvrir);
       if(!revele&&!doux&&!passee){ /* le jeu ne dessine rien derrière le film (voir `loop`), SAUF quelques images dans le NOIR COMPLET : ses accrocs du premier dessin (relecture du ciel, compilations) ne se voient pas là, et il reprend à chaud 0,5 s avant la casse */
@@ -1089,9 +1089,10 @@
     try{
       if(!chauffeOk)return 'chauffe-intro';
       if(!CHARGEMENT.fini)return 'etapes';
-      if(LIER.dem!==2||(LIER.X&&!lierPret()))return 'lier';
-      if(!(engChaudI>ENGINE_TIERS.length&&CHAUFFE_R.fait))return 'chauffe';
+      if(LIER.dem!==2||(LIER.X&&!(FROID.on&&!FROID.fini)&&!lierPret()))return 'lier'; /* (2026-12-10, LE FILM LIE LE RESTE, vignette-moteur.js) à froid : la 1re image liée suffit, la puce lie le reste pendant le film */
+      if(!(engChaudI>ENGINE_TIERS.length&&(CHAUFFE_R.fait||FROID.lance)))return 'chauffe'; /* à froid : tout LANCÉ (FROID.lance) ; la scène entière passe par la puce au menu */
       if(CHAUFFE_R.ap>=0)return 'tôles';
+      if(froidVif())return 'moteur-vif'; /* à froid : le second contexte (liaison synchrone) finit sous le serpent */
       if(!FILM_CH&&PREB.on&&PREB.W&&PREB.dep&&!PREB.fait)return 'depart-avance'; /* (2026-11-15, LE FILM CHARGE LE RESTE) en route : le film le finit lui-même, par tranches (filmTranche) ; pas encore commencé : toujours attendu ici (son début est un bloc) */
       if(FILM_CH&&filmPasLong())return 'depart-avance'; /* (2026-11-16, 3e passe) le pas long connu du départ d'avance se fait encore sous le serpent (voir filmPasLong) */
       if(DENSE.ok&&PREB.on&&!PREB.W&&!PREB.fait&&PREB.echecs<3){const c9=prebDepCible();if(c9&&c9.t!==PREB.non)return 'depart-avance';} /* (2026-11-13, LE CHARGEMENT DENSE) les tôles n'attendent plus le départ d'avance : c'est le film qui l'attend (avant, il partait après les tôles, donc après lui) */
@@ -1122,7 +1123,7 @@
     if(!(ms>0))return;
     if(a<FC.repos){FC.sautees++;return;}
     if(!noir&&(a-now>FILM_MS+6||FC.long)){FC.long=0;FC.sautees++;return;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
-    FILM_TR.fin=performance.now()+ms;try{prebTick(now);}catch(x){}finally{FILM_TR.fin=0;}
+    FILM_TR.fin=performance.now()+ms;try{froidFait(function(){prebTick(now);});}catch(x){}finally{FILM_TR.fin=0;}
     const d=performance.now()-a;
     if(d>ms+6&&FC.longs.length<16)FC.longs.push([+tf.toFixed(2),Math.round(d),filmPhase()]); /* (3e passe) les tranches qui débordent : quand, combien, dans quelle phase du départ d'avance (dbgIntro.film().longs) */
     if(noir){FC.nN++;FC.msN+=d;}else{FC.n++;FC.ms+=d;if(d>FC.pire)FC.pire=d;if(d>FILM_MS+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;}
@@ -1138,7 +1139,7 @@
       const a=performance.now();
       if(a<FC.repos||a-now>FILM_MS+6||FC.long){FC.long=0;FC.sautees++;return;}
       const n0=GAB_FOND.n,s9=PAL.B.gabFondMs;PAL.B.gabFondMs=[FILM_MS,FILM_MS,FILM_MS,FILM_MS,FILM_MS,FILM_MS];
-      try{jadeGabFond();}finally{PAL.B.gabFondMs=s9;}
+      try{froidFait(jadeGabFond);}finally{PAL.B.gabFondMs=s9;}
       if(GAB_FOND.n===n0)return; /* refusé (chauffe, volet…) : rien de fait, l'image suivante réessaie */
       const d=performance.now()-a;FC.gN++;FC.gMs+=d;if(d>FC.pire)FC.pire=d;if(d>FILM_MS+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;
       if(JADE.geos||GAB_FOND.fini)FC.gFin=performance.now();
@@ -1174,13 +1175,14 @@
      note l'instant (s depuis l'origine de la page) où elle s'est libérée ; la DERNIÈRE de la liste désigne le chantier suivant. La ligne dit aussi le nombre de programmes
      liés, le chargement dense (images, pas, tôles, ms : DENSE, vignette-moteur.js) et l'état du téléphone : économie d'énergie (`__ccEco`), thermique (`__ccThermique`
      0 nominal … 3 critical), branché (`__ccBranche` : 1 non · 2 en charge · 3 plein ; « ? » hors de l'app). Lecture seule : rien ne change dans le jeu. */
-  const INTRO_ORDRE=['chauffe-intro','etapes','lier','chauffe','tôles','depart-avance','photos','lit','coup-appui'],INTRO_LIB={},INTRO_VU={};
+  const INTRO_ORDRE=['chauffe-intro','etapes','lier','chauffe','tôles','moteur-vif','depart-avance','photos','lit','coup-appui'],INTRO_LIB={},INTRO_VU={};
   function introLibere(manque,t){const i=manque?INTRO_ORDRE.indexOf(manque):INTRO_ORDRE.length;if(manque)INTRO_VU[manque]=1;
     for(let k=0;k<i;k++)if(INTRO_LIB[INTRO_ORDRE[k]]==null)INTRO_LIB[INTRO_ORDRE[k]]=t;}
   function introDetail(){const L=[]; /* (2026-11-16) en morceaux : « chargement » les prend tant qu'elle tient (voir ligneTient) ; l'état du téléphone part sur « chargement2 » */
     try{const l=INTRO_ORDRE.filter(function(k){return INTRO_VU[k]&&INTRO_LIB[k]!=null;}).map(function(k){return k+' '+(Math.round(INTRO_LIB[k]/100)/10);});L.push('libérés : '+(l.length?l.join(', '):'-'));}catch(x){}
     try{L.push('programmes '+((renderer.info&&renderer.info.programs)?renderer.info.programs.length:'-'));}catch(x){}
     try{L.push('dense '+(DENSE.ok?DENSE.img+' im, '+DENSE.pas+' pas, '+DENSE.toles+' tôles, '+Math.round(DENSE.ms)+' ms':'non'));}catch(x){}
+    try{if(FROID.on)L.unshift('FROID '+Math.round(FROID.msP)+' ms/programme, reste '+(Math.round(FROID.reste/100)/10)+' s au film');}catch(x){}
     return L;}
   function introEtat(){try{const e=window.__ccEco,th=window.__ccThermique,b=window.__ccBranche|0;
       return 'éco '+(e==null?'?':(e|0))+', thermique '+(th==null?'?':(th|0))+', branché '+(b===1?'non':b===2?'en charge':b===3?'plein':'?');}catch(x){return '';}}
@@ -1190,7 +1192,7 @@
       window.__ccNote('chargement',ligneTient(['mode '+INTRO_AP+(manque?' · PLAFOND '+Math.round(INTRO_PLAFOND/1000)+' s, manque « '+manque+' »':'')+' · prêt en '+(Math.round(t/100)/10)+' s : lier '+(LIER.msDem|0)+' ms, chauffe '+(CHAUFFE_R.ms|0)+' ms, photos '+((typeof PHQ!=='undefined'&&PHQ.q)?PHQ.q.length:'-')+' restantes, étapes '+(CHARGEMENT.ms.length),touchRetenu?'toucher retenu':''].concat(introDetail())));}catch(x){}
   }
   function introPartir(manque){
-    if(lance||fini||pretIntro)return;pretIntro=true;window.__ccFilmPart=true;introNote(manque); /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
+    if(lance||fini||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */window.__ccFilmPart=true;introNote(manque); /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
     try{ouvrir();}catch(e){} /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
     if(FILM_CH&&FILM_BANQUE){try{if(window.CCSON&&window.CCSON.filmDebut)FC.banque=window.CCSON.filmDebut()?1:0;}catch(e){}} /* (2026-11-15, LE FILM CHARGE LE RESTE) la 2e banque de sons : son fichier est LU ici (l'arrêt d'avant-film, sous le serpent : rien d'autre ne travaille), le film n'aura qu'à relever ses sons, par tranches */
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :
