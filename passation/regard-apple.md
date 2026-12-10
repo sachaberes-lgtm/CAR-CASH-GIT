@@ -108,7 +108,7 @@ Mentions de TOUTES les marques réelles trouvées dans des chaînes affichables 
 | Thèmes matures / suggestifs | **Aucun** (à 4+) ou **Peu fréquent** si on veut être large | « Elle te fait les yeux doux » (l. 17240), « Hollywood a pris la route » : sans image |
 | Horreur / peur | **Aucune** | « TÊTE DE MORT » = un symbole de jackpot de jeu |
 | Alcool, tabac, drogues | **Aucune** | aucune occurrence |
-| Jeux d'argent simulés | **Aucun** | le mot JACKPOT et le décor CASINO (niveau inatteignable) ne sont pas des jeux ; aucun tirage payant ; l'argent du jeu ne s'achète pas |
+| Jeux d'argent simulés | **Aucun** | (2026-12-10, build 135) la machine à sous de fin de course est retirée. L'écran Deuxième Chance verse une reprise et une somme fixe, annoncées avant le geste. L'enseigne CASINO est devenue PODIUM. Aucun tirage, aucun achat de chance, aucun vrai argent |
 | Jeux d'argent réels / concours | **Non / Non** | — |
 | Boîtes à butin (« caisses ») | **Non** | « caisse » = voiture en argot FR, achat DIRECT d'une voiture connue, jamais de tirage aléatoire payant |
 | Contenu sexuel / nudité | **Aucun** | — |

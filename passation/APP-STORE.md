@@ -1,3 +1,7 @@
+# MISE À JOUR — 10/12/2026 : PLUS DE MACHINE À SOUS (build 135)
+
+Apple a refusé 1.1.0 (134) : compte individuel + FINAL SPIN classé « simulated gambling ». L'écran de fin est maintenant **Deuxième Chance** (reprise + 20 000 fixes, annoncés avant le geste). **Jeux d'argent simulés = Aucun.** Détail, fichiers, et comment archiver : `passation/DEUXIEME-CHANCE.md`.
+
 # MISE À JOUR — 07/11 (soir) : LES ACHATS EN VRAI ARGENT ARRIVENT DANS L'APP (branche `boutique-affichage`, locale, rien de poussé)
 - **Ce qui change pour le build à venir** : la boutique en € **revient** dans l'app (38 produits non consommables au 09/11 : 9 caisses + 29 peintures,
   achat par Apple/StoreKit, bouton RESTAURER MES ACHATS). Les anciens passages de ce fichier qui disent « boutique en $ / tout en argent du jeu,
