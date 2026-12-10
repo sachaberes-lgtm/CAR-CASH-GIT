@@ -78,6 +78,9 @@ M.sur.depart=function(m){
 };
 M.sur.feu=function(){ noter('feu'); };
 M.sur.elimine=function(m){ annonces.push({id:m.id,rang:m.rang,cause:m.cause,a:M.heure()}); };
+/* (jalon 5) un choc retenu par le serveur : sa place en travers au choc, puis 0,5 s après (a-t-il été poussé du bon côté ?) */
+const chocs=[];
+M.sur.choc=function(m){ const c={a:M.heure(),avec:M.C.dernier&&M.C.dernier.avec,signe:M.C.dernier&&M.C.dernier.signe,long:M.C.dernier&&M.C.dernier.long,lat0:+J.ev('lat'),lat1:null,v0:+J.ev('vA')}; chocs.push(c); setTimeout(function(){ c.lat1=+J.ev('lat'); },500); };
 M.sur.fin=function(m){ dire({t:'fin',classement:m.classement.map(function(x){ return x.id; }).join(','),on:M.on}); };
 M.sur.erreur=function(c){ dire({t:'erreur',code:c}); };
 M.sur.perdu=function(c){ dire({t:'erreur',code:'perdu:'+c}); };
@@ -87,6 +90,8 @@ process.on('message',function(c){
   else if(c.c==='rejoindre'){ M.connecter(A.url); M.rejoindre(c.code,A.nom); }
   else if(c.c==='pret')M.pret(true);
   else if(c.c==='lancer')M.lancer();
+  else if(c.c==='bot')M.bot(c.n==null?1:c.n);
+  else if(c.c==='cible')A.cible=+c.v||0; /* (jalon 5) changer de ligne en course : pour aller au contact d'un autre */
   else if(c.c==='saut'){ /* un portail franchi : la piste de la zone suivante, bâtie alors que CE joueur a un palier moteur différent des autres */
     fen={a:M.heure(),envoyes:M.mes.envoyes,s:Math.round(J.etat().s),pose:M.pose().slice(0,5),cg:[Math.round(CG.position.x),Math.round(CG.position.y),Math.round(CG.position.z)],memeObjet:J.ev('carGroup')===CG,autres:Object.keys(M.autres).map(function(id){ const X=M.autres[id]; return id+':'+(X.vu?'vu':'caché')+':'+(X.aff?X.aff.map(Math.round).join(','):'-')+':tampon'+X.tampon.length; }).join(' ')};  /* fin de la fenêtre de mesure : après, la construction d'un bloc gèle le fil (dans le jeu, le portail l'étale) */
     if(mort)return dire({t:'saut',mort:true});
@@ -94,7 +99,7 @@ process.on('message',function(c){
     dire({t:'saut',ms:Date.now()-t9,empreinte:empreinte(),palierApres:J.ev('engTier')|0,zone:J.ev('runStats.zones')|0});
   }
   else if(c.c==='mourir'){ if(!mort)J.ev("explode('test')"); }
-  else if(c.c==='bilan')dire({t:'bilan',vrai:vrai,aff:aff,annonces:annonces,libere:libere,fen:fen,sAvantDepart:sAvantDepart,decalage:Math.round(M.decalage),rtt:M.rtt,images:n,trouMax:trouMax,jal:jal.join(' · ')});
+  else if(c.c==='bilan')dire({t:'bilan',chocs:chocs,chocsDits:M.C?M.C.dits:0,chocsOn:M.C?M.C.on:null,lat:+J.ev('lat'),vrai:vrai,aff:aff,annonces:annonces,libere:libere,fen:fen,sAvantDepart:sAvantDepart,decalage:Math.round(M.decalage),rtt:M.rtt,images:n,trouMax:trouMax,jal:jal.join(' · ')});
   else if(c.c==='fin'){ clearInterval(horloge); process.exit(0); }
 });
 /* On ne se déclare chargé qu'une fois le fil libre (30 tours de minuterie d'affilée sans trou), sinon la connexion attendrait derrière. */

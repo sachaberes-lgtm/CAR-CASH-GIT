@@ -1,27 +1,93 @@
-/* ===== LE CHARGEUR DE BOTS DU SERVEUR (2026-12-10, Sacha : « un chargeur simple, facile à remplacer plus tard ») =====
+/* ===== LE CHARGEUR DE BOTS DU SERVEUR (2026-12-10, Sacha : « un chargeur simple, facile à remplacer plus tard » · « enregistré puis direct ») =====
    Le serveur ne connaît les bots que par cette porte :
-     plan({graine,carte,nBots})  → {graine,carte} : la route de la course (plus tard : une route pour laquelle des traces existent) ;
-     pilote({graine,carte,index}) → {source, etat(tMs)} : etat rend {e:[piste,dist,x,y,z,qx,qy,qz,qw,v,vol]} ou {mort:'cause'}.
-   JALON 1 : un pilote FACTICE (tout droit, meurt à une heure tirée de la graine) pour que la salle et le classement se testent de bout en bout.
-   JALON 4 : les traces enregistrées (bots/*.json, fabriquées depuis ml/paquet/) prennent sa place, sans toucher au serveur. */
+     plan({graine,carte,nBots,cartes})   → {graine,carte,source,choix} : la route de la course. Avec des bots, une route POUR LAQUELLE DES TRACES EXISTENT
+                                           (c'est elle qui fixe la graine : une trace ne vaut que sur la piste où elle a été enregistrée) ;
+     pilote({graine,carte,index,plan})   → {source, etat(tMs), fin?, mort?} : etat rend {e:[piste,dist,x,y,z,qx,qy,qz,qw,v,vol]} ou {mort:'cause'} ;
+                                           fin = l'heure (ms) de sa mort quand elle est connue d'avance (une trace), mort = sa cause.
+   LES TRACES : un fichier par route dans serveur-multi/bots/ (ou REGLAGES.bots), écrit par outils/multi/enregistrer-bot.cjs :
+     {format:'route-bots-1', proto, jeu, graine, carte, piste:{sha,L,NP}, bots:[{nom, source, mort, duree, dist, t:[ms…], e:[[11 nombres]…]}]}
+   Un bot = une vraie course du vrai jeu (un pilote de ml/paquet/ aux commandes), rejouée telle quelle : mêmes poses, même mort, à la même seconde.
+   Pour changer les bots : remplacer les fichiers du dossier. Pour passer au direct : rendre ici un pilote dont etat() lit un jeu qui tourne.
+   SANS TRACE pour la route demandée : un pilote FACTICE (tout droit, meurt à une heure tirée de la graine) — la salle et le classement marchent,
+   mais sa caisse ne suit pas la route. */
 'use strict';
+const fs=require('fs'),path=require('path');
+const FORMAT='route-bots-1';
+let DOSSIER=path.join(__dirname,'bots'),ROUTES=null;
 
 function alea(graine){
   let a=graine>>>0;
   return function(){ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
 }
 const r2=function(x){ return Math.round(x*100)/100; };
+const fini=function(a){ return Array.isArray(a)&&a.length>=11&&a.every(function(x){ return typeof x==='number'&&isFinite(x); }); };
 
-function plan(o){ return {graine:o.graine,carte:o.carte||null}; }
+/* ----- le dossier des traces ----- */
+function lire(dossier){
+  const L=[]; let noms=[];
+  try{ noms=fs.readdirSync(dossier).filter(function(n){ return /\.json$/i.test(n); }).sort(); }catch(e){ return L; }
+  for(const n of noms){
+    try{
+      const d=JSON.parse(fs.readFileSync(path.join(dossier,n),'utf8'));
+      if(!d||d.format!==FORMAT||!(d.graine>0)||typeof d.carte!=='string'||!Array.isArray(d.bots))continue;
+      const bots=d.bots.filter(function(b){ return b&&Array.isArray(b.t)&&Array.isArray(b.e)&&b.t.length>=2&&b.t.length===b.e.length&&b.e.every(fini)&&b.duree>0; })
+        .map(function(b){ return {nom:String(b.nom||'bot'),mort:String(b.mort||'chute'),duree:+b.duree,dist:+b.dist||0,t:b.t,e:b.e}; });
+      if(bots.length)L.push({fichier:n,graine:d.graine>>>0,carte:d.carte,proto:d.proto|0,jeu:d.jeu||null,piste:d.piste||null,bots:bots});
+    }catch(e){ /* un fichier illisible n'arrête pas le serveur : il n'est pas proposé */ }
+  }
+  return L;
+}
+function routes(){ if(!ROUTES)ROUTES=lire(DOSSIER); return ROUTES; }
+function dossier(d){ if(d){ DOSSIER=path.resolve(String(d)); ROUTES=null; } return DOSSIER; }
+function recharger(){ ROUTES=null; return routes().length; }
 
-function pilote(o){
+function plan(o){
+  const n=o.nBots|0; let L=n>0?routes():[];
+  if(o.cartes)L=L.filter(function(r){ return o.cartes.indexOf(r.carte)>=0; });
+  if(!L.length)return {graine:o.graine,carte:o.carte||null,source:'hasard',choix:null};
+  /* de préférence une route qui a assez de traces pour tous les bots ; sinon celle qui en a le plus (les bots en trop repartent en décalé) */
+  let P=L.filter(function(r){ return r.bots.length>=n; });
+  if(!P.length){ const m=Math.max.apply(null,L.map(function(r){ return r.bots.length; })); P=L.filter(function(r){ return r.bots.length===m; }); }
+  const r=P[Math.floor(Math.random()*P.length)],choix=r.bots.map(function(_,i){ return i; });
+  for(let i=choix.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)),x=choix[i]; choix[i]=choix[j]; choix[j]=x; } /* pas toujours les mêmes bots */
+  return {graine:r.graine,carte:r.carte,source:'traces',choix:choix};
+}
+
+/* ----- un bot rejoué : la pose de sa trace à l'instant t (interpolée entre deux relevés) ----- */
+function rejoue(B,retard){
+  let k=0; const T=B.t,E=B.e,N=T.length;
+  return {source:'trace',nom:B.nom,fin:B.duree+retard,mort:B.mort,etat:function(t){
+    const u=t-retard;
+    if(u>=B.duree)return {mort:B.mort};
+    if(u<=T[0])return {e:E[0]};
+    if(u>=T[N-1])return {e:E[N-1]};
+    while(k<N-2&&T[k+1]<=u)k++;
+    while(k>0&&T[k]>u)k--;
+    const a=E[k],b=E[k+1],f=(u-T[k])/((T[k+1]-T[k])||1);
+    if(a[0]!==b[0])return {e:f<.5?a:b}; /* un portail entre les deux relevés : deux pistes, on ne mélange pas leurs positions */
+    const m=function(i){ return a[i]+(b[i]-a[i])*f; };
+    /* le quaternion : par le plus court chemin, puis renormé */
+    const s=(a[5]*b[5]+a[6]*b[6]+a[7]*b[7]+a[8]*b[8])<0?-1:1;
+    let qx=a[5]+(s*b[5]-a[5])*f,qy=a[6]+(s*b[6]-a[6])*f,qz=a[7]+(s*b[7]-a[7])*f,qw=a[8]+(s*b[8]-a[8])*f;
+    const n=Math.sqrt(qx*qx+qy*qy+qz*qz+qw*qw)||1;
+    return {e:[a[0],r2(m(1)),r2(m(2)),r2(m(3)),r2(m(4)),Math.round(qx/n*1000)/1000,Math.round(qy/n*1000)/1000,Math.round(qz/n*1000)/1000,Math.round(qw/n*1000)/1000,r2(m(9)),f<.5?a[10]:b[10]]};
+  }};
+}
+function factice(o){
   const r=alea(((o.graine>>>0)^Math.imul((o.index|0)+1,2654435761))>>>0);
   const v=24+10*r(),mortA=20000+70000*r(),phase=6.283*r();
   return {source:'factice',etat:function(t){
     if(t>=mortA)return {mort:'chute'};
-    const s=v*t/1000;
+    const s=v*Math.max(0,t)/1000;
     return {e:[0,r2(s),r2(1.5*Math.sin(t/900+phase)),0,r2(-s),0,0,0,1,r2(v),0]};
   }};
 }
+function pilote(o){
+  const g=o.graine>>>0,R=routes().find(function(r){ return r.graine===g&&r.carte===o.carte; });
+  if(!R)return factice(o);
+  const n=R.bots.length,i=o.index|0,choix=(o.plan&&o.plan.choix&&o.plan.choix.length===n)?o.plan.choix:null;
+  /* plus de bots que de traces : la même trace repart 0,7 s plus tard (même ligne, un peu derrière) */
+  return rejoue(R.bots[choix?choix[i%n]:i%n],Math.floor(i/n)*700);
+}
 
-module.exports={plan:plan,pilote:pilote};
+module.exports={plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT};

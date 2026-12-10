@@ -18,6 +18,8 @@ MULTI.choix=null;
   const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu'];
   /* les causes de mort du jeu (mortCause) et celles du serveur ; une cause inconnue s'affiche telle quelle */
   const CAUSES={chute:'chute',air:'chute',vide:'dans le vide',sol:'au sol',paroi:'paroi',facade:'façade',tour:'tour',pic:'pic',glace:'glace',police:'police',arret:'à l\'arrêt',
+    /* les morts propres aux cartes (les mêmes clés que la table de l'écran de fin du jeu, moteur/mobile-tactile.js) : un bot enregistré peut mourir de toutes */
+    eau:'à l\'eau',lave:'lave',roche:'roche',satellite:'satellite',canyon:'canyon',sable:'sable',oasis:'oasis',obelisque:'obélisque',pyramide:'pyramide',riviere:'rivière',seine:'Seine',arbre:'arbre',poudreuse:'poudreuse',sousbois:'sous-bois',
     deconnexion:'déconnecté',inactif:'inactif',abandon:'abandon',test:'test'};
   const ERREURS={salle_inconnue:'Cette salle n\'existe pas.',salle_pleine:'Cette salle est pleine.',en_course:'La course est déjà partie : attends la suivante.',
     version:'Ta version du jeu est trop ancienne : recharge la page.',pas_assez:'Il faut au moins 2 voitures : invite un ami ou ajoute un bot.',

@@ -31,6 +31,8 @@ const REGLAGES={
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
   jeu:process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE'),  /* le dossier du jeu, servi par le même port (vide : non servi) */
   avecSW:false,
+  finSansHumain:true,     /* tous les humains éliminés : la course s'arrête (les bots restants classés par leur trace) */
+  bots:process.env.BOTS||null,  /* le dossier des traces de bots (vide : serveur-multi/bots) — voir bots.cjs */
   proto:1,                /* la version du protocole (MULTI.PROTO côté jeu) : un jeu resté sur une vieille version en cache est refusé (« version ») au lieu de casser une course */
   origines:(process.env.ORIGINES||'').split(',').map(function(s){return s.trim();}).filter(Boolean),
   cartes:null,            /* la liste des cartes tirables (jalon 2) ; null = le jeu choisit d'après la graine */
@@ -43,6 +45,7 @@ function entier(v,a,b){ v=Math.floor(+v); return v>=a&&v<=b?v:a; }
 
 function demarrer(options){
   const R=Object.assign({},REGLAGES,options||{});
+  if(R.bots)BOTS.dossier(R.bots);
   if(R.jeu){ R.jeu=path.resolve(String(R.jeu)); if(!fs.existsSync(path.join(R.jeu,'index.html')))R.jeu=''; }
   const salles=new Map();
   const stats={recus:0,envoyes:0,refuses:0,depuis:Date.now()};
@@ -57,6 +60,7 @@ function demarrer(options){
   }
   function maj(S){ diffuser(S,vue(S)); }
   function vivants(S){ let n=0; S.joueurs.forEach(function(j){ if(j.vivant)n++; }); return n; }
+  function humainsVivants(S){ let n=0; S.joueurs.forEach(function(j){ if(!j.bot&&j.vivant)n++; }); return n; }
   function humainsConnectes(S){ let n=0; S.joueurs.forEach(function(j){ if(!j.bot&&j.connecte)n++; }); return n; }
 
   /* ----- les salles ----- */
@@ -143,14 +147,14 @@ function demarrer(options){
     S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte)S.joueurs.delete(id); });
     if(S.joueurs.size<R.minVoitures)return 'pas_assez';
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
-    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots});
+    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes});
     S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size;
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot;
-      j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,index:ib++}):null;
+      j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,index:ib++,plan:p}):null;
     });
-    dire(S.code,'chargement — graine',S.graine,'—',S.nDepart,'voitures dont',nBots,'bots');
+    dire(S.code,'chargement — graine',S.graine,'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':''));
     diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:0,ordre:S.ordre}); maj(S);
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ feu(S); },R.chargeMaxMs);
@@ -179,10 +183,13 @@ function demarrer(options){
     dire(S.code,'éliminé',j.pseudo,'('+cause+') rang',j.rang);
     const v=vivants(S);
     if(v===0||(S.nDepart>=2&&v<=1))finir(S,'survivant');
+    /* plus un seul humain en vie : personne ne regarde les bots finir. La course s'arrête ; les bots restants sont classés par l'heure de mort de
+       leur trace (connue d'avance), sinon par la distance. */
+    else if(R.finSansHumain&&humainsVivants(S)===0)finir(S,'bots_seuls');
   }
   function finir(S,raison){
     if(S.phase!=='course')return;
-    Array.from(S.joueurs.values()).filter(function(j){return j.vivant;}).sort(function(a,b){return b.prog-a.prog;}).forEach(function(j,i){ j.rang=i+1; });
+    Array.from(S.joueurs.values()).filter(function(j){return j.vivant;}).sort(function(a,b){ const fa=raison==='bots_seuls'&&a.pilote&&a.pilote.fin,fb=raison==='bots_seuls'&&b.pilote&&b.pilote.fin; return (fa>0&&fb>0&&fa!==fb)?fb-fa:b.prog-a.prog; }).forEach(function(j,i){ j.rang=i+1; });
     S.phase='fin';
     const cl=Array.from(S.joueurs.values()).filter(function(j){return j.rang>0;}).sort(function(a,b){return a.rang-b.rang;})
       .map(function(j){ return {id:j.id,pseudo:j.pseudo,bot:j.bot,rang:j.rang,dist:Math.max(0,Math.round(j.prog)),cause:j.cause}; });
@@ -315,7 +322,11 @@ function demarrer(options){
     ws.on('close',function(){ coupe(ws); });
     ws.on('error',function(){});
   });
-  const horlogeTick=setInterval(tick,R.tickMs);
+  /* LA CADENCE DU RELAIS NE DÉPEND PAS DE L'HORLOGE DE WINDOWS. MESURÉ (tests/charge.cjs, 10/12) : sans programme qui affine l'horloge du système
+     (un navigateur ouvert le fait), un setInterval de 66 ms bat toutes les 78 ms (5 × 15,6) : 12,8 paquets/s au lieu de 15. On bat donc plus
+     souvent et on relaie quand l'heure est venue : la moyenne reste à 1000/tickMs quel que soit le grain de l'horloge. */
+  let tickA=Date.now()+R.tickMs;
+  const horlogeTick=setInterval(function(){ const n=Date.now(); if(n+4<tickA)return; tickA=Math.max(tickA+R.tickMs,n+R.tickMs/2); tick(); },Math.max(4,Math.floor(R.tickMs/5)));
   const horlogeCoeur=setInterval(function(){
     wss.clients.forEach(function(ws){ if(!ws.coeur){ ws.terminate(); return; } ws.coeur=false; try{ws.ping();}catch(e){} });
   },R.coeurMs);
@@ -334,6 +345,16 @@ function demarrer(options){
 
 module.exports={demarrer:demarrer,REGLAGES:REGLAGES};
 if(require.main===module){
-  demarrer().then(function(s){ console.log('CASH CAR multijoueur : à l\'écoute sur le port '+s.port+' (santé : /sante)'+(s.reglages.jeu?' — le jeu : http://localhost:'+s.port+'/':'')); })
+  demarrer().then(function(s){
+    console.log('CASH CAR multijoueur : à l\'écoute sur le port '+s.port+' (santé : /sante)'+(s.reglages.jeu?' — le jeu : http://localhost:'+s.port+'/':''));
+    /* les bots : ce qui est chargé, et si les traces datent d'une autre version du jeu que celle servie (une trace ne vaut que sur SA piste) */
+    const L=BOTS.routes(); let v=null; try{ v=(fs.readFileSync(path.join(s.reglages.jeu,'sw.js'),'utf8').match(/cashcar-v\d+/)||[null])[0]; }catch(e){}
+    if(!L.length)console.log('  bots : aucune trace dans '+BOTS.dossier()+' — ils rouleront tout droit, hors de la route (outils/multi/enregistrer-bot.cjs en fabrique)');
+    else{
+      console.log('  bots : '+L.length+' route(s) enregistrée(s), '+L.reduce(function(n,r){ return n+r.bots.length; },0)+' courses — '+L.map(function(r){ return r.carte+' ('+r.bots.length+')'; }).join(', '));
+      const vieux=L.filter(function(r){ return v&&r.jeu&&r.jeu!==v; });
+      if(vieux.length)console.log('  ⚠ bots : '+vieux.length+' route(s) enregistrée(s) sur '+vieux[0].jeu+', le jeu servi est '+v+' — si les pistes ont changé depuis, les bots sortiront de la route : `node tests/bots-traces.cjs` le dit');
+    }
+  })
     .catch(function(e){ console.error('CASH CAR multijoueur : démarrage impossible —',e.message); process.exit(1); });
 }

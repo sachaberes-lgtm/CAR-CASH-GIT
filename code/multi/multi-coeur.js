@@ -50,12 +50,21 @@ MULTI.planifier=function(graine,carte){ /* le plan des zones, le même chez tous
   }
   MULTI.tirage=T; return T;
 };
-MULTI.partir=function(){ /* bâtit la piste de la salle et lance la partie, retenue (en pause) jusqu'à l'heure du départ */
-  if(TUTO.on||PARK.on)return 'ecole';
+/* LA ROUTE ET LES RÈGLES D'UNE COURSE À PLUSIEURS, posées avant de bâtir la piste : la graine et le plan des zones de la salle (MULTI.planifier),
+   ni départ avancé ni seconde chance. MULTI.arreter() rend le solo. */
+MULTI.poserRoute=function(){
   MULTI.on=true; MULTI._mortDite=false; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
   if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; }
   PREB.on=false; CHANCE.on=false;
   SF.force=null; SF.tirage=MULTI.tirage.slice(); SF.der=SF.tirage[0]; SF.prochain=null; SF.neuf=true; SF.pret=true;
+};
+/* LA ROUTE D'UNE SALLE, SANS SALLE (2026-12-10, l'enregistrement des bots : outils/multi/enregistrer-bot.cjs). Pose exactement la piste et les règles
+   qu'auront les joueurs d'une salle de cette graine, sans lien ni retenue, et rend la main : c'est l'appelant qui lance la partie (resetGame) et
+   qui lit MULTI.pose() image après image. Rien n'est envoyé (MULTI.image ne tourne pas). */
+MULTI.horsLigne=function(graine,carte){ MULTI.planifier(graine,carte); MULTI.poserRoute(); MULTI._mortDite=true; return MULTI.tirage; };
+MULTI.partir=function(){ /* bâtit la piste de la salle et lance la partie, retenue (en pause) jusqu'à l'heure du départ */
+  if(TUTO.on||PARK.on)return 'ecole';
+  MULTI.poserRoute();
   /* LE MÊME ENCHAÎNEMENT QUE LA FIN DU LÂCHER DU GARAGE (interface/garage-rendu.js : « GAR.go=null … closeGarage … resetGame / start »), sans son
      animation : la piste se bâtit, LE GARAGE SE FERME, la partie part. MESURÉ (test des vrais clients) : sans closeGarage, la caisse parcourait
      sa route (s avançait) mais son objet restait posé sur le socle de l'atelier, en (0, 1500, 0) — c'est cette pose-là que les autres recevaient. */
