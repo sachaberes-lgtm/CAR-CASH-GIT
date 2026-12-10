@@ -21,8 +21,15 @@ const dormir=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- LIRE ET ECRIRE : jamais de fichier a moitie ecrit (un fichier temporaire, puis un renommage) ---------- */
 function lireJson(f,defaut){try{return JSON.parse(fs.readFileSync(f,'utf8'));}catch(e){return defaut===undefined?null:defaut;}}
-function ecrireJson(f,o){fs.mkdirSync(path.dirname(f),{recursive:true});Cm.ecrireAtomique(f,JSON.stringify(o,null,1)+'\n');}
-function ecrireTexte(f,t){fs.mkdirSync(path.dirname(f),{recursive:true});Cm.ecrireAtomiqueOctets(f,Buffer.from(t,'utf8'));}
+/* (relecture du 10/12, B1) le contenu est VIDE SUR LE DISQUE (fsync) avant le renommage : sans cela une coupure de courant peut laisser le
+   bon nom sur un fichier vide. Le renommage reessaie quand l'antivirus tient le fichier (commun.js de la selection). */
+function ecrireSur(f,donnees){
+  fs.mkdirSync(path.dirname(f),{recursive:true});const tmp=f+'.'+process.pid+'.tmp',fd=fs.openSync(tmp,'w');
+  try{fs.writeSync(fd,donnees);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  Cm.renommerSur(tmp,f);
+}
+function ecrireJson(f,o){ecrireSur(f,JSON.stringify(o,null,1)+'\n');}
+function ecrireTexte(f,t){ecrireSur(f,Buffer.from(t,'utf8'));}
 function ajouterLigne(f,o){fs.mkdirSync(path.dirname(f),{recursive:true});Cm.ajouterLigne(f,o);}
 /* un journal relu sans jamais lever : une ligne coupee par une panne de courant est ignoree */
 function lireLignes(f){let t;try{t=fs.readFileSync(f,'utf8');}catch(e){return [];}
@@ -39,13 +46,28 @@ function verrouVivant(f){
   if(process.platform==='win32'){try{if(!/^"node(\.exe)?"/i.test(cp.execFileSync('tasklist',['/FI','PID eq '+v.pid,'/FO','CSV','/NH'],{encoding:'utf8',timeout:15000,windowsHide:true}).trim()))return null;}catch(e){}}
   return v;
 }
+/* (relecture du 10/12, S5 : deux processus pouvaient tenir le meme verrou)
+   · le verrou n'est jamais vu vide : il est ecrit a cote, puis LIE sous son nom (le lien echoue si le nom existe : un seul gagnant) ;
+   · le verrou d'un mort ne se reprend qu'a un seul a la fois : un fichier « .reprise » cree en exclusif entoure « verifier qu'il est bien
+     mort, l'effacer, recreer ». Un second lancement au meme instant rend « deja pris » au lieu d'effacer le verrou tout neuf du premier. */
 function prendreVerrou(f,plus){
   fs.mkdirSync(path.dirname(f),{recursive:true});
-  for(let essai=0;essai<2;essai++){
-    try{const fd=fs.openSync(f,'wx');fs.writeSync(fd,JSON.stringify(Object.assign({pid:process.pid,date:new Date().toISOString()},plus||{}))+'\n');fs.closeSync(fd);return true;}
-    catch(e){if(e.code!=='EEXIST')throw e;if(verrouVivant(f))return false;try{fs.unlinkSync(f);}catch(x){}}
-  }
-  return false;
+  const contenu=JSON.stringify(Object.assign({pid:process.pid,date:new Date().toISOString()},plus||{}))+'\n';
+  const creer=()=>{
+    const tmp=f+'.'+process.pid+'.'+Date.now()+'.tmp';fs.writeFileSync(tmp,contenu);
+    try{fs.linkSync(tmp,f);return true;}
+    catch(e){if(e.code==='EEXIST')return false;
+      /* un disque sans liens : creation exclusive directe */
+      try{const fd=fs.openSync(f,'wx');fs.writeSync(fd,contenu);fs.closeSync(fd);return true;}catch(x){if(x.code==='EEXIST')return false;throw x;}}
+    finally{try{fs.unlinkSync(tmp);}catch(e){}}
+  };
+  if(creer())return true;
+  if(verrouVivant(f))return false;
+  const rep=f+'.reprise';
+  try{fs.closeSync(fs.openSync(rep,'wx'));}
+  catch(e){try{if(Date.now()-fs.statSync(rep).mtimeMs>60000)fs.unlinkSync(rep);}catch(x){}return false;}   /* quelqu'un d'autre le reprend (ou un reste de plus d'une minute, retire pour la fois suivante) */
+  try{if(verrouVivant(f))return false;try{fs.unlinkSync(f);}catch(e){}return creer();}
+  finally{try{fs.unlinkSync(rep);}catch(e){}}
 }
 function rendreVerrou(f){const v=lireJson(f);if(v&&v.pid===process.pid){try{fs.unlinkSync(f);}catch(e){}}}
 
@@ -53,7 +75,11 @@ function rendreVerrou(f){const v=lireJson(f);if(v&&v.pid===process.pid){try{fs.u
 function fusion(a,b){if(!b||typeof b!=='object'||Array.isArray(b))return b===undefined?a:b;const r=Object.assign({},a&&typeof a==='object'&&!Array.isArray(a)?a:{});for(const k of Object.keys(b))r[k]=fusion(r[k],b[k]);return r;}
 function reglages(){
   const base=lireJson(CONFIG);if(!base||!base.filieres)throw new Error('usine.json illisible ('+CONFIG+')');
-  return fusion(base,lireJson(path.join(ETAT,'reglages.json'),{}));
+  /* (relecture, M2) des reglages locaux qui existent mais ne se lisent pas : on ne lance RIEN (les ignorer ferait partir l'usine sur une autre
+     selection que celle de ce PC) */
+  const fl=path.join(ETAT,'reglages.json');let local={};
+  if(fs.existsSync(fl)){try{local=JSON.parse(fs.readFileSync(fl,'utf8'));}catch(e){throw new Error('les reglages de ce PC sont illisibles ('+rel(fl)+' : '+e.message+') : les corriger ou supprimer ce fichier, puis relancer avec les options --etat, --config, --n');}}
+  return fusion(base,local);
 }
 function retenir(nom,choix){const f=path.join(ETAT,'reglages.json'),r=lireJson(f,{});r.filieres=r.filieres||{};r.filieres[nom]=fusion(r.filieres[nom]||{},{selection:choix});ecrireJson(f,r);}
 function retenirFiliere(nom,plus){const f=path.join(ETAT,'reglages.json'),r=lireJson(f,{});r.filieres=r.filieres||{};r.filieres[nom]=fusion(r.filieres[nom]||{},plus);ecrireJson(f,r);}

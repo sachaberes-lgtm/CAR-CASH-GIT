@@ -8,7 +8,15 @@ const fs=require('fs'),path=require('path');
 const U=require('./commun'),{Gn,Cm,RACINE,PAQUET}=U;
 const FORMAT='paquet-bot-1';
 const fFiche=n=>path.join(PAQUET,n+'.json'),fIndex=path.join(PAQUET,'index.json'),fJournal=path.join(PAQUET,'historique','journal.jsonl');
-const lire=n=>U.lireJson(fFiche(n));
+/* (relecture du 10/12, B1) UNE FICHE ILLISIBLE N'EST PAS UNE FICHE ABSENTE. lire rend null seulement si le fichier n'existe pas ; une fiche
+   abimee (marqueurs de conflit apres un git merge, coupure de courant) LEVE : personne ne doit la prendre pour « aucun titulaire » et poser
+   un champion sans duel par-dessus. */
+function lire(n){
+  let t;try{t=fs.readFileSync(fFiche(n),'utf8');}catch(e){if(e.code==='ENOENT')return null;throw new Error('ml/paquet/'+n+'.json illisible : '+e.message);}
+  let f;try{f=JSON.parse(t);}catch(e){throw new Error('ml/paquet/'+n+'.json est abime (conflit de fusion git ? coupure de courant ?) : '+e.message+' — le reparer a la main ou reprendre la derniere fiche de ml/paquet/historique/'+n+'/');}
+  if(!f||f.format!==FORMAT||!f.pilote||!f.pilote.sha||!f.pilote.fichier)throw new Error('ml/paquet/'+n+'.json n\'a pas le format '+FORMAT);
+  return f;
+}
 const niveaux=()=>{try{return fs.readdirSync(PAQUET).filter(f=>/\.json$/.test(f)&&f!=='index.json').map(f=>f.replace(/\.json$/,'')).sort();}catch(e){return [];}};
 const textePilote=f=>fs.readFileSync(path.join(PAQUET,...f.pilote.fichier.split('/')),'utf8');
 const cheminPilote=f=>path.join(PAQUET,...f.pilote.fichier.split('/'));
@@ -43,11 +51,15 @@ function texteDepuisFiche(f){
 /* ---------- FABRIQUER UNE FICHE ---------- */
 function fiche(o){
   const sha=Gn.shaPilote(o.texte);
+  /* (relecture, M7) un pilote livre n'est jamais reecrit : si ce nom existe deja avec un AUTRE texte (meme id apres un changement de
+     modele.js), le nouveau prend le debut de son empreinte dans son nom */
+  let nomPilote=o.niveau+'-'+o.id+'.js';
+  try{if(Gn.shaPilote(fs.readFileSync(path.join(PAQUET,'pilotes',nomPilote),'utf8'))!==sha)nomPilote=o.niveau+'-'+o.id+'-'+sha.slice(0,8)+'.js';}catch(e){}
   return {format:FORMAT,niveau:o.niveau,id:o.id,palierVise:o.palierVise,main:o.main,
     genome:o.genome,reglagesExpert:o.reglagesExpert||undefined,
     fabrication:o.fabrication,
     modele:{fichier:'ml/evolution/modele.js',sha1:U.empreinteModele()},
-    pilote:{fichier:'pilotes/'+o.niveau+'-'+o.id+'.js',sha:sha,caracteres:o.texte.length},
+    pilote:{fichier:'pilotes/'+nomPilote,sha:sha,caracteres:o.texte.length},
     jeu:{sha:U.shaJeu()},
     date:new Date().toISOString(),
     mesures:o.mesures||[],origine:o.origine||null,promotion:o.promotion||null};
@@ -55,12 +67,19 @@ function fiche(o){
 
 /* ---------- POSER UNE FICHE DANS LE PAQUET (l'ancienne part dans l'historique, rien n'est jamais efface) ---------- */
 function refaireIndex(){
-  const bots=[];
-  for(const n of niveaux()){const f=lire(n);if(!f||f.format!==FORMAT)continue;
-    bots.push({niveau:f.niveau,fichier:n+'.json',id:f.id,palierVise:f.palierVise,main:f.main.type,pilote:f.pilote.fichier,date:f.date});}
+  const bots=[],vieux=U.lireJson(fIndex),H=historique();
+  for(const n of niveaux()){
+    let f=null;try{f=lire(n);}catch(e){
+      /* une fiche abimee garde sa ligne d'avant dans l'index : le jeu ne perd pas le niveau, et « usine verifier » le signale */
+      const avant=vieux&&Array.isArray(vieux.bots)?vieux.bots.find(b=>b.niveau===n):null;if(avant)bots.push(avant);continue;}
+    if(!f)continue;
+    bots.push({niveau:f.niveau,fichier:n+'.json',id:f.id,palierVise:f.palierVise,main:f.main.type,pilote:f.pilote.fichier,date:f.date});
+    /* (relecture, M6) le journal est ecrit apres la bascule de la fiche : si une coupure est tombee entre les deux, la ligne est rattrapee ici */
+    const der=H.filter(h=>h.niveau===n&&h.quoi!=='refus').pop();
+    if(!der||der.id!==f.id)U.ajouterLigne(fJournal,{date:new Date().toISOString(),niveau:n,id:f.id,ancien:der?der.id:null,quoi:'rattrapage du journal',raison:'cette fiche etait en place sans ligne au journal (coupure pendant une pose, ou fiche posee a la main)'});
+  }
   bots.sort((a,b)=>a.palierVise-b.palierVise||(a.niveau<b.niveau?-1:1));
   const neuf={format:'paquet-index-1',modele:{fichier:'ml/evolution/modele.js',sha1:U.empreinteModele()},bots};
-  const vieux=U.lireJson(fIndex);
   if(!vieux||JSON.stringify(Object.assign({},vieux,{ecrit:undefined}))!==JSON.stringify(neuf))U.ecrireJson(fIndex,Object.assign({},neuf,{ecrit:new Date().toISOString()}));
   return bots;
 }
@@ -106,8 +125,8 @@ function verifier(){
   const {charger}=require(path.join(RACINE,'ml','bot','piloter'));
   const modele=U.empreinteModele();
   for(const n of N){
-    const f=lire(n);
-    if(!f){dire(false,n+'.json illisible');continue;}
+    let f=null;try{f=lire(n);}catch(e){dire(false,e.message);continue;}
+    if(!f){dire(false,n+'.json introuvable');continue;}
     if(f.niveau!==n){dire(false,n+'.json dit niveau « '+f.niveau+' »');continue;}
     let t=null;try{t=textePilote(f);}catch(e){}
     const pb=controlerFiche(f,t);
@@ -120,7 +139,7 @@ function verifier(){
     else{try{dire(Gn.shaPilote(texteDepuisFiche(f))===f.pilote.sha,n+' : le genome redonne ce pilote au bit pres (modele.js '+modele.slice(0,12)+')');}
       catch(e){dire(false,n+' : le genome ne redonne pas le pilote : '+e.message);}}
   }
-  const I=U.lireJson(fIndex),attendu=N.map(n=>{const f=lire(n);return f?n+':'+f.id:n;}).sort().join(',');
+  const I=U.lireJson(fIndex),attendu=N.map(n=>{let f=null;try{f=lire(n);}catch(e){}return f?n+':'+f.id:n;}).sort().join(',');
   const lu=I&&Array.isArray(I.bots)?I.bots.map(b=>b.niveau+':'+b.id).sort().join(','):null;
   dire(lu===attendu,'index.json '+(lu===attendu?'a jour ('+N.length+' niveau(x))':'pas a jour (relancer : usine verifier --reparer)'));
   return {ok,lignes};

@@ -41,7 +41,8 @@ function lireSelection(F){
   const S={etat,existe:false,enMarche:!!v,pid:v?v.pid:null};
   if(!pop||!Array.isArray(pop.vivants)||!pop.champion)return S;
   Object.assign(S,{existe:true,pop,generation:pop.generation,champion:pop.champion.id,depuis:pop.champion.depuis||0,
-    epoque:typeof pop.epoque==='string'?pop.epoque:(pop.epoque&&pop.epoque.courses)||null,diversite:U.diversite(pop.vivants)});
+    epoque:typeof pop.epoque==='string'?pop.epoque:(pop.epoque&&pop.epoque.courses)||null,diversite:U.diversite(pop.vivants),
+    nSacres:Array.isArray(pop.sacres)?pop.sacres.length:(pop.nSacres|0)});
   S.stagnation=Math.max(0,S.generation-S.depuis);
   /* le champion de la selection, s'il a un fichier (le pilote de depart n'en a pas : il n'est pas un pretendant) */
   try{
@@ -87,50 +88,64 @@ function ficheDe(F,S,cand,res,titu){
     origine:{filiere:F.nom,selection:U.rel(S.etat),epoque:S.epoque,generationDuSacre:cand.C.generation!=null?cand.C.generation:S.depuis},
     promotion:Object.assign({quoi:T?'promotion : duel gagne contre '+titu.id:'premiere fiche de ce niveau (aucun titulaire), mesuree au banc'},resumeDuel(res))});
 }
-async function examiner(F,ctx,force){
-  const X=Fx(F.nom),S=lireSelection(F),dire=ctx.dire;
-  if(!S.existe||!S.candidat)return null;
-  const cand=S.candidat,fiche=P.lire(F.niveau);
-  if(fiche&&fiche.pilote.sha===cand.sha)return null;                     /* le champion de la selection est deja le titulaire */
-  const cle=B.cle(F),titu=fiche?{id:fiche.id,sha:fiche.pilote.sha,fichier:P.cheminPilote(fiche)}:null;
-  const deja=U.lireLignes(X.duels).filter(l=>l.candidat===cand.sha&&l.titulaire===(titu?titu.sha:null)&&l.cle===cle);
-  if(!force&&(deja.some(l=>l.decision==='promu'||l.decision==='refuse')||deja.filter(l=>l.decision==='panne').length>=3))return null;   /* deja juge */
-  if(F.genre==='expert'){const bm=F.banc.main,pareil=m=>!!m&&!!bm&&m.decision===bm.decision&&m.appui===bm.appui;
-    if(!pareil(cand.C.main)||(fiche&&!pareil(fiche.main))){if(!ctx.mainDite){ctx.mainDite=true;dire('⚠ examen saute : la main du pretendant ou du titulaire n\'est pas celle du banc ('+JSON.stringify(bm)+')');}return null;}}
-  if(!U.prendreVerrou(X.banc,{filiere:F.nom}))return null;               /* un autre examen de cette filiere est en cours */
+async function examiner(F,ctx,force,o){
+  const X=Fx(F.nom),dire=ctx.dire;
   try{
-    const N=Math.max(1,(+opt('n-banc',0)|0)||F.banc.travailleurs||(typeof F.selection.travailleurs==='number'?F.selection.travailleurs:2));
-    dire('EXAMEN : le champion '+cand.id+' de la selection (generation '+S.generation+')'+(titu?' contre le titulaire '+titu.id:', aucun titulaire')+' pour le niveau « '+F.niveau+' »');
-    phase(X,{phase:'contrat'});
-    const c=await B.contrat({regime:F.banc.regime||'allege',travailleurs:N},ctx);
-    if(!c)return {decision:'interrompu'};
-    if(!c.ok){dire('⚠ pas de promotion : le contrat du bot ne tient pas sur cette version (ml/usine/etat/contrat-sortie.log)');return {decision:'contrat'};}
-    phase(X,{phase:'duel',pretendant:cand.id,titulaire:titu&&titu.id});
-    let res;
-    if(titu)res=await B.duel(F,cand,titu,N,ctx);
-    else{const m=await B.mesure(F,cand,N,ctx);res=m?{decision:'promu',instrument:F.genre==='expert'?'epreuve a palier impose '+F.banc.palier:'ml/bot/noter.js',cle:m.cle,graines:m.graines,premiereGraine:null,regards:1,pretendant:m,titulaire:null,regle:'aucun titulaire : mesure seule'}:{decision:'interrompu'};}
-    if(res.decision==='interrompu'){dire('examen interrompu par un arret : il reprendra, les courses deja jouees sont gardees');return res;}
-    U.ajouterLigne(X.duels,Object.assign({date:new Date().toISOString(),candidat:cand.sha,candidatId:cand.id,titulaire:titu?titu.sha:null,titulaireId:titu?titu.id:null,cle,generation:S.generation},res));
-    if(res.decision==='promu'){
-      const f=ficheDe(F,S,cand,res,titu);
-      P.poser(f,cand.texte,{filiere:F.nom,quoi:'promotion',banc:resumeDuel(res)});
-      dire('★ PROMU dans ml/paquet/'+F.niveau+'.json : '+cand.id+(titu?' a la place de '+titu.id+' (garde dans ml/paquet/historique/)':''));
-      if(F.envoyer&&!process.env.USINE_PAQUET)envoyer(dire);
-    }else if(res.decision==='refuse'){
-      P.noter({niveau:F.niveau,filiere:F.nom,quoi:'refus',id:cand.id,titulaire:titu.id,banc:resumeDuel(res)});
-      dire('refuse : '+cand.id+' ne bat pas le titulaire '+titu.id+' sur le banc ; le paquet ne change pas');
-    }else dire('⚠ examen en panne ('+(res.raison||'?')+') : il sera retente au prochain cycle (3 fois au plus)');
-    return res;
-  }catch(e){dire('⚠ examen : '+(e&&e.message||e));return {decision:'erreur'};}
-  finally{U.rendreVerrou(X.banc);}
+    const S=lireSelection(F);
+    if(!S.existe||!S.candidat)return null;
+    const cand=S.candidat;
+    /* (relecture du 10/12, B1) une fiche abimee n'est PAS « aucun titulaire » : P.lire leve, aucun examen, rien n'est pose */
+    let fiche;try{fiche=P.lire(F.niveau);}catch(e){if(!ctx.ficheDite){ctx.ficheDite=true;dire('⚠ AUCUN EXAMEN : '+e.message);}return null;}
+    if(fiche&&fiche.pilote.sha===cand.sha)return null;                     /* le champion de la selection est deja le titulaire */
+    const cle=B.cle(F),titu=fiche?{id:fiche.id,sha:fiche.pilote.sha,fichier:P.cheminPilote(fiche)}:null;
+    /* deja juge ? (S1) seul un REFUS est definitif : un « promu » qui n'aurait pas ete pose (coupure, erreur) se rejoue, et ne coute rien,
+       ses courses sont gardees ; un promu bien pose est arrete trois lignes plus haut */
+    const deja=U.lireLignes(X.duels).filter(l=>l.candidat===cand.sha&&l.titulaire===(titu?titu.sha:null)&&l.cle===cle);
+    if(!force&&(deja.some(l=>l.decision==='refuse')||deja.filter(l=>l.decision==='panne').length>=3))return null;
+    if(F.genre==='expert'){const bm=F.banc.main,pareil=m=>!!m&&!!bm&&m.decision===bm.decision&&m.appui===bm.appui;
+      if(!pareil(cand.C.main)||(fiche&&!pareil(fiche.main))){if(!ctx.mainDite){ctx.mainDite=true;dire('⚠ examen saute : la main du pretendant ou du titulaire n\'est pas celle du banc ('+JSON.stringify(bm)+')');}return null;}}
+    if(!U.prendreVerrou(X.banc,{filiere:F.nom}))return null;               /* un autre examen de cette filiere est en cours */
+    try{
+      const N=Math.max(1,(o&&o.travailleurs)||(+opt('n-banc',0)|0)||F.banc.travailleurs||(typeof F.selection.travailleurs==='number'?F.selection.travailleurs:2));
+      dire('EXAMEN : le champion '+cand.id+' de la selection (generation '+S.generation+')'+(titu?' contre le titulaire '+titu.id:', aucun titulaire')+' pour le niveau « '+F.niveau+' »');
+      phase(X,{phase:'contrat'});
+      const c=await B.contrat({regime:F.banc.regime||'allege',travailleurs:N},ctx);
+      if(!c)return {decision:'interrompu'};
+      if(!c.ok){if(!c.inacheve)dire('⚠ pas de promotion : le contrat du bot ne tient pas sur cette version (ml/usine/etat/contrat-sortie.log)');return {decision:'contrat'};}
+      phase(X,{phase:'duel',pretendant:cand.id,titulaire:titu&&titu.id});
+      let res;
+      if(titu)res=await B.duel(F,cand,titu,N,ctx);
+      else{const m=await B.mesure(F,cand,N,ctx);res=m?{decision:'promu',instrument:F.genre==='expert'?'epreuve a palier impose '+F.banc.palier:'ml/bot/noter.js',cle:m.cle,graines:m.graines,premiereGraine:null,regards:1,pretendant:m,titulaire:null,regle:'aucun titulaire : mesure seule'}:{decision:'interrompu'};}
+      if(res.decision==='interrompu'){dire('examen interrompu par un arret : il reprendra, les courses deja jouees sont gardees');return res;}
+      const ligne=Object.assign({date:new Date().toISOString(),candidat:cand.sha,candidatId:cand.id,titulaire:titu?titu.sha:null,titulaireId:titu?titu.id:null,cle,generation:S.generation},res);
+      if(res.decision==='promu'){
+        /* le titulaire a-t-il change pendant le duel (une autre usine, une fusion git) ? alors ce duel ne vaut plus : rien n'est pose */
+        let maintenant;try{maintenant=P.lire(F.niveau);}catch(e){dire('⚠ pas de pose : '+e.message);return {decision:'erreur'};}
+        if((maintenant?maintenant.pilote.sha:null)!==(titu?titu.sha:null)){dire('⚠ pas de pose : le titulaire du paquet a change pendant le duel ; l\'examen sera refait contre le nouveau');return {decision:'erreur'};}
+        /* (S1) la fiche est posee D'ABORD, le duel est note ENSUITE : une pose qui rate ne laisse pas un « promu » fantome */
+        P.poser(ficheDe(F,S,cand,res,titu),cand.texte,{filiere:F.nom,quoi:'promotion',banc:resumeDuel(res)});
+        U.ajouterLigne(X.duels,ligne);
+        dire('★ PROMU dans ml/paquet/'+F.niveau+'.json : '+cand.id+(titu?' a la place de '+titu.id+' (garde dans ml/paquet/historique/)':''));
+        if(F.envoyer&&!process.env.USINE_PAQUET)envoyer(dire);
+      }else if(res.decision==='refuse'){
+        U.ajouterLigne(X.duels,ligne);
+        P.noter({niveau:F.niveau,filiere:F.nom,quoi:'refus',id:cand.id,titulaire:titu.id,banc:resumeDuel(res)});
+        dire('refuse : '+cand.id+' ne bat pas le titulaire '+titu.id+' sur le banc ; le paquet ne change pas');
+      }else{U.ajouterLigne(X.duels,ligne);dire('⚠ examen en panne ('+(res.raison||'?')+') : il sera retente au prochain cycle (3 fois au plus)');}
+      return res;
+    }finally{U.rendreVerrou(X.banc);}
+  }catch(e){dire('⚠ examen : '+(e&&e.stack||e));return {decision:'erreur'};}
 }
 
 /* ---------- MESURER LE TITULAIRE : il joue le premier lot du coffre du paquet, et le chiffre entre dans sa fiche ----------
    Utile apres une pose par consigne (aucun duel n'a ete joue), et pour que le prochain pretendant trouve les courses du titulaire deja faites. */
 async function mesurer(F,ctx){
-  const X=Fx(F.nom),fiche=P.lire(F.niveau);if(!fiche){ctx.dire('le paquet n\'a pas de fiche « '+F.niveau+' »');return null;}
+  const X=Fx(F.nom);
   if(!U.prendreVerrou(X.banc,{filiere:F.nom})){ctx.dire('un examen de cette filiere est en cours : reessayer plus tard');return null;}
   try{
+    /* (relecture, M14) la fiche est lue SOUS le verrou du banc, et relue juste avant d'etre reposee */
+    let fiche;try{fiche=P.lire(F.niveau);}catch(e){ctx.dire('⚠ '+e.message);return null;}
+    if(!fiche){ctx.dire('le paquet n\'a pas de fiche « '+F.niveau+' »');return null;}
     const N=Math.max(1,(+opt('n-banc',0)|0)||F.banc.travailleurs||(typeof F.selection.travailleurs==='number'?F.selection.travailleurs:2));
     const c=await B.contrat({regime:F.banc.regime||'allege',travailleurs:N},ctx);if(!c)return null;
     if(!c.ok){ctx.dire('⚠ le contrat du bot ne tient pas : pas de mesure');return null;}
@@ -142,6 +157,8 @@ async function mesurer(F,ctx){
       :[{quoi:'palier moyen atteint en course naturelle (coffre du paquet)',valeur:m.palierMoyen,unite:'palier',courses:m.n,figuresPayeesParMin:m.figuresParMin,raccourcisParMin:m.raccourcisParMin,source,date}];
     if(typeof neuves[0].valeur!=='number'){ctx.dire('⚠ la mesure n\'a pas donne de chiffre ('+JSON.stringify(m)+')');return m;}
     const garde=fiche.mesures.filter(x=>!(x.source===source));
+    {let la=null;try{la=P.lire(F.niveau);}catch(e){}
+      if(!la||la.pilote.sha!==fiche.pilote.sha||la.date!==fiche.date){ctx.dire('⚠ la fiche du paquet a change pendant la mesure : rien n\'est ecrit (relancer : les courses sont gardees)');return null;}}
     P.poser(Object.assign({},fiche,{mesures:garde.concat(neuves)}),P.textePilote(fiche),{date,filiere:F.nom,quoi:'mesure au banc',banc:m});
     ctx.dire('mesure ajoutee a ml/paquet/'+F.niveau+'.json : '+U.fr(neuves[0].valeur)+' '+neuves[0].unite+' ('+(expert?m.n+' epreuves, '+m.morts+' morts en '+U.fr(m.minutes)+' min ; ou il meurt : '+JSON.stringify(m.cartes):m.n+' courses')+')');
     return m;
@@ -164,23 +181,29 @@ function revenants(F,S,n,dire){
 /* le titulaire du paquet entre dans la selection de l'expert s'il n'y est pas (un autre PC a pu le trouver) : meme mecanisme */
 function semer(F,S,dire){
   if(F.genre!=='expert'||!S.existe)return;
-  const fiche=P.lire(F.niveau),cfg=U.lireJson(configSelection(F));
+  let fiche=null;try{fiche=P.lire(F.niveau);}catch(e){return;}
+  const cfg=U.lireJson(configSelection(F));
   if(!fiche||!fiche.fabrication||fiche.fabrication.genre!=='expert'||!cfg||fiche.fabrication.retouches!==P.idRetouches(cfg))return;
   if(S.pop.vivants.some(v=>v.id===fiche.id))return;
   if(deposer(S,'paquet-'+fiche.id,{genome:fiche.genome,x:fiche.reglagesExpert,retouches:fiche.fabrication.retouches}))dire('le titulaire du paquet ('+fiche.id+') entre comme candidat dans la selection');
 }
 function preparerCycle(F,S,dire){
-  const X=Fx(F.nom),PL=F.plateau||null,suivi=U.lireJson(X.suivi,{}),G=S.existe?S.generation:0;
+  const X=Fx(F.nom),PL=F.plateau||null,G=S.existe?S.generation:0;let suivi=U.lireJson(X.suivi,{});
+  /* (relecture, M1) le suivi vaut pour UN dossier d'etat : une autre selection, ou une generation revenue en arriere, et il repart de zero
+     (sinon une secousse ouverte pour une autre selection resterait ouverte tres longtemps) */
+  if(suivi.etat!==F.selection.etat||(suivi.secousse&&G<suivi.secousse.debut)||(suivi.derniere&&G<suivi.derniere.fin)){
+    if(suivi.secousse||suivi.derniere)dire('le suivi des plateaux repart de zero (autre selection, ou generation revenue en arriere)');suivi={etat:F.selection.etat};}
   let K=Math.max(1,F.selection.cycle|0),enSecousse=false,config=configSelection(F);
   if(PL&&S.existe){
     if(suivi.secousse&&G>=suivi.secousse.fin){
-      const l=Object.assign({},suivi.secousse,{finReelle:G,diversiteApres:S.diversite,championApres:S.champion,sacrePendant:S.depuis>=suivi.secousse.debut,dateFin:new Date().toISOString()});
+      /* (M13) « un sacre pendant » se lit au compteur de sacres de la selection, pas a la date du champion (un champion dechu la change aussi) */
+      const l=Object.assign({},suivi.secousse,{finReelle:G,diversiteApres:S.diversite,championApres:S.champion,sacrePendant:S.nSacres>suivi.secousse.sacresAvant,dateFin:new Date().toISOString()});
       U.ajouterLigne(X.secousses,l);suivi.derniere={fin:G};suivi.secousse=null;
       dire('secousse finie (generations '+l.debut+' a '+G+') : diversite '+U.fr(l.diversiteAvant)+' -> '+U.fr(l.diversiteApres)+' ; '+(l.sacrePendant?'un sacre pendant la secousse':'pas de sacre pendant la secousse'));
     }
     const repere=Math.max(S.depuis,suivi.derniere?suivi.derniere.fin:-1e9);
     if(!suivi.secousse&&G-repere>=PL.apres){
-      suivi.secousse={debut:G,fin:G+PL.duree,date:new Date().toISOString(),stagnation:S.stagnation,diversiteAvant:S.diversite,championAvant:S.champion,reglage:PL.config};
+      suivi.secousse={debut:G,fin:G+PL.duree,date:new Date().toISOString(),stagnation:S.stagnation,diversiteAvant:S.diversite,championAvant:S.champion,sacresAvant:S.nSacres,reglage:PL.config};
       dire('PLATEAU : '+S.stagnation+' generations sans sacre (champion '+S.champion+' depuis la generation '+S.depuis+') -> secousse de '+PL.duree+' generation(s) : '+JSON.stringify(PL.config)+' ; diversite avant : '+U.fr(S.diversite));
       if(F.genre==='expert')suivi.secousse.revenants=revenants(F,S,PL.revenants|0,dire);
     }
@@ -218,75 +241,85 @@ function demanderArret(nom){
 }
 async function superviser(nom){
   U.filiere(nom);                                                               /* leve si la filiere n'existe pas */
-  const choix={};
-  if(opt('etat'))choix.etat=U.rel(path.resolve(opt('etat')));
-  if(opt('config'))choix.config=U.rel(path.resolve(opt('config')));
-  if(opt('n'))choix.travailleurs=opt('n')==='auto'?'auto':Math.max(1,+opt('n')|0);
-  if(opt('cycle'))choix.cycle=Math.max(1,+opt('cycle')|0);
-  if(Object.keys(choix).length)U.retenir(nom,choix);
-  if(drapeau('envoyer')||drapeau('sans-envoi'))U.retenirFiliere(nom,{envoyer:drapeau('envoyer')});                            /* ce PC s'en souvient : la prochaine fois, « usine '+nom+' » suffit */
   const X=Fx(nom),dire=U.journal(nom);
   if(drapeau('auto')&&fs.existsSync(X.arrete)){console.log('Arret voulu (usine arreter) : le lancement automatique ne relance rien. Pour reprendre : usine '+nom);process.exit(0);}
   if(!U.prendreVerrou(X.verrou,{filiere:nom})){console.log('La filiere « '+nom+' » tourne deja sur ce PC : rien n\'est lance. (usine tableau pour la suivre, usine arreter '+nom+' pour l\'arreter)');process.exit(2);}
-  try{fs.unlinkSync(X.arrete);}catch(e){}
   const stop=()=>fs.existsSync(X.arrete),ctx={dire,stop};
-  const MAXC=opt('cycles')?Math.max(1,+opt('cycles')|0):Infinity;let cycles=0,erreurs=0,code=0,attenteDite=false;
-  process.on('SIGINT',()=>{try{demanderArret(nom);}catch(e){}});
-  const sortir=c=>{phase(X,{phase:'arret',code:c,voulu:stop()});U.rendreVerrou(X.verrou);process.exit(c);};
+  let cycles=0,erreurs=0,code=0,attenteDite=false,fini=false,blocage=null;
+  const sortir=c=>{phase(X,blocage?{phase:'bloquee',raison:blocage}:{phase:'arret',code:c,voulu:stop()});U.rendreVerrou(X.verrou);process.exit(c);};
   process.on('uncaughtException',e=>{dire('ERREUR de l\'usine : '+(e&&e.stack||e));sortir(1);});
   process.on('unhandledRejection',e=>{dire('ERREUR de l\'usine : '+(e&&e.stack||e));sortir(1);});
-  const attendre=async(ms,tant)=>{const fin=Date.now()+ms;while(Date.now()<fin&&!stop()&&(!tant||tant()))await U.dormir(2000);};
-  {const F=U.filiere(nom);dire('===== usine '+nom+' : selection '+F.selection.etat+(F.selection.config?', config '+F.selection.config:'')+', '+F.selection.travailleurs+' a la fois, cycles de '+F.selection.cycle+' generation(s), '+process.version+' =====');}
-  P.refaireIndex();
-  while(!stop()&&cycles<MAXC){
-    const F=U.filiere(nom),S=lireSelection(F);
-    /* la selection tourne deja (ancien lanceur, ou orpheline d'une usine tuee) : on ne la double pas, on attend, et on examine quand meme */
-    if(S.enMarche){
-      if(!attenteDite){attenteDite=true;dire('la selection tourne deja hors de cette usine (pid '+S.pid+') : je ne la double pas. J\'examine ses champions et j\'attends qu\'elle s\'arrete pour la reprendre (sans secousse d\'ici la).');}
-      phase(X,{phase:'attente',pidSelection:S.pid});
-      const tAttente=Date.now();
-      await examiner(F,ctx);
-      await attendre(10*60000,()=>!!U.verrouVivant(path.join(S.etat,'verrou.json')));
-      /* elle vient de s'arreter par son ancien arreter.cmd (fichier ARRETE neuf) : c'est un arret voulu, l'usine ne la relance pas */
-      if(!stop()&&!U.verrouVivant(path.join(S.etat,'verrou.json'))){let voulu=false;try{voulu=fs.statSync(path.join(S.etat,'ARRETE')).mtimeMs>=tAttente-600000;}catch(e){}
-        if(voulu){dire('la selection a ete arretee par son ancien arreter.cmd : l\'usine s\'arrete aussi (usine '+nom+' pour reprendre)');demanderArret(nom);break;}}
-      continue;
+  try{
+    /* (relecture, M1) les options ne sont retenues qu'UNE FOIS LE VERROU PRIS : tapees pendant que l'usine tourne, elles ne changent rien */
+    const choix={};
+    if(opt('etat'))choix.etat=U.rel(path.resolve(opt('etat')));
+    if(opt('config'))choix.config=U.rel(path.resolve(opt('config')));
+    if(opt('n'))choix.travailleurs=opt('n')==='auto'?'auto':Math.max(1,+opt('n')|0);
+    if(opt('cycle'))choix.cycle=Math.max(1,+opt('cycle')|0);
+    if(Object.keys(choix).length)U.retenir(nom,choix);                          /* ce PC s'en souvient : la prochaine fois, « usine <filiere> » suffit */
+    if(drapeau('envoyer')||drapeau('sans-envoi'))U.retenirFiliere(nom,{envoyer:drapeau('envoyer')});
+    try{fs.unlinkSync(X.arrete);}catch(e){}
+    const MAXC=opt('cycles')?Math.max(1,+opt('cycles')|0):Infinity;
+    /* (S6) --nouvelle-epoque ne vaut que pour le PREMIER lancement de la selection, pas pour les semaines qui suivent */
+    let epoqueAcceptee=drapeau('nouvelle-epoque');
+    process.on('SIGINT',()=>{try{demanderArret(nom);}catch(e){}});
+    /* (M3) stop() est regarde toutes les 2 s ; la condition « tant » (qui interroge Windows) toutes les 30 s seulement */
+    const attendre=async(ms,tant)=>{const fin=Date.now()+ms;let vu=Date.now();while(Date.now()<fin&&!stop()){if(tant&&Date.now()-vu>=30000){vu=Date.now();if(!tant())break;}await U.dormir(2000);}};
+    const finJournal=S=>{try{return fs.readFileSync(path.join(S.etat,'sortie.log'),'utf8').trim().split('\n').pop().slice(0,220);}catch(e){return '?';}};
+    {const F=U.filiere(nom);dire('===== usine '+nom+' : selection '+F.selection.etat+(F.selection.config?', config '+F.selection.config:'')+', '+F.selection.travailleurs+' a la fois, cycles de '+F.selection.cycle+' generation(s), '+process.version+' =====');}
+    P.refaireIndex();
+    while(!stop()&&cycles<MAXC&&!fini){
+      /* (S4) rien ne doit tuer l'usine sans une ligne dans son journal : une erreur dans un tour (usine.json mal ecrit pendant une fusion,
+         fichier tenu par l'antivirus, disque plein) est ecrite, comptee, et le tour est refait 5 minutes plus tard, 20 fois de suite au plus */
+      try{
+        const F=U.filiere(nom),S=lireSelection(F);
+        const arretAncien=depuis=>{try{return fs.statSync(path.join(S.etat,'ARRETE')).mtimeMs>=depuis;}catch(e){return false;}};
+        /* la selection tourne deja (ancien lanceur, ou orpheline d'une usine tuee) : on ne la double pas, on attend, et on examine quand meme */
+        if(S.enMarche){
+          if(!attenteDite){attenteDite=true;dire('la selection tourne deja hors de cette usine (pid '+S.pid+') : je ne la double pas. J\'examine ses champions (une course a la fois) et j\'attends qu\'elle s\'arrete pour la reprendre (sans secousse d\'ici la).');}
+          phase(X,{phase:'attente',pidSelection:S.pid});
+          const tAttente=Date.now();
+          await examiner(F,ctx,false,{travailleurs:1});                          /* (M11) elle occupe deja le processeur */
+          await attendre(10*60000,()=>!!U.verrouVivant(path.join(S.etat,'verrou.json')));
+          /* elle vient de s'arreter par son ancien arreter.cmd (fichier ARRETE neuf) : c'est un arret voulu, l'usine ne la relance pas */
+          if(!stop()&&!U.verrouVivant(path.join(S.etat,'verrou.json'))&&arretAncien(tAttente-600000)){dire('la selection a ete arretee par son ancien arreter.cmd : l\'usine s\'arrete aussi (usine '+nom+' pour reprendre)');demanderArret(nom);}
+          continue;
+        }
+        attenteDite=false;
+        if(F.genre==='expert'&&S.existe&&!epoqueAcceptee){
+          const cfg=U.lireJson(configSelection(F)),e=cfg?epoqueExpert(cfg):null,sj=U.shaJeu(),js=S.pop.jeu_sha;
+          if(!cfg||e!==String(S.epoque).split('-j')[0]||(js&&sj&&js!==sj)){
+            dire('⚠ BLOQUEE : le jeu, un fichier du bot, l\'epreuve, la config ou Node ('+process.version+') a change depuis l\'epoque '+S.epoque+' de cette selection. La relancer ouvrirait une epoque neuve : toutes ses epreuves seraient a rejouer. '+
+              'Si c\'est voulu : usine '+nom+' --nouvelle-epoque. Sinon, remettre les fichiers ou le Node d\'avant.');
+            blocage='nouvelle epoque a confirmer (usine '+nom+' --nouvelle-epoque)';code=2;fini=true;continue;}
+        }
+        await examiner(F,ctx);if(stop())continue;
+        if(S.existe)semer(F,S,dire);
+        const mode=preparerCycle(F,S,dire),G0=S.existe?S.generation:0;
+        dire('cycle : '+mode.K+' generation(s) a partir de la generation '+G0+(mode.enSecousse?' — EN SECOUSSE':'')+(S.existe?' ; champion '+S.champion+', '+S.stagnation+' generation(s) sans sacre, diversite '+U.fr(S.diversite):' ; premiere generation'));
+        const t0cycle=Date.now(),r=await lancerSelection(F,mode,X),S2=lireSelection(F);
+        epoqueAcceptee=false;
+        U.ajouterLigne(X.cycles,{date:new Date().toISOString(),de:G0,a:S2.existe?S2.generation:null,code:r.code,duree_s:r.duree_s,secousse:mode.enSecousse,champion:S2.champion||null,depuis:S2.existe?S2.depuis:null,
+          stagnation:S2.existe?S2.stagnation:null,diversite:S2.existe?S2.diversite:null});
+        /* (M4) l'ancien arreter.cmd utilise pendant le cycle (son fichier ARRETE est neuf) : un arret voulu, que la generation ait avance ou non */
+        if(r.code===0&&!stop()&&arretAncien(t0cycle)){dire('la selection a ete arretee par son ancien arreter.cmd : l\'usine s\'arrete aussi (usine '+nom+' pour reprendre)');demanderArret(nom);continue;}
+        if(r.code===0&&(!S2.existe||S2.generation>G0||stop())){erreurs=0;cycles++;continue;}
+        if(r.code===3){dire('la selection demande une relance : le jeu ou un fichier du bot a change en route');continue;}   /* le tour suivant passe par la garde d'epoque */
+        if(r.code===2&&lireSelection(F).enMarche)continue;                       /* quelqu'un l'a lancee entre-temps : on passe en attente */
+        erreurs++;
+        if(erreurs>=20){dire('⚠ 20 essais rates de suite : j\'abandonne. Lire la fin de '+U.rel(path.join(S.etat,'sortie.log'))+' et '+U.rel(X.erreurs));code=1;fini=true;continue;}
+        /* (S3) le code 2 est souvent passager (boucle.js tourne, une inscription du labo, un verrou en veille) : c'est une erreur ordinaire */
+        if(r.code===0){dire('⚠ la selection a rendu la main sans avancer d\'une generation (essai '+erreurs+' sur 20) : je relance dans 1 minute');await attendre(60000);}
+        else{dire('⚠ '+(r.code===2?'la selection refuse de partir pour l\'instant (code 2)':'la selection s\'est arretee sur une erreur (code '+r.code+')')+', essai '+erreurs+' sur 20 : je relance dans 5 minutes. Sa derniere ligne : « '+finJournal(S)+' »');await attendre(5*60000);}
+      }catch(e){
+        erreurs++;dire('ERREUR dans un tour de l\'usine (essai '+erreurs+' sur 20) : '+(e&&e.stack||e));
+        if(erreurs>=20){code=1;fini=true;}else await attendre(5*60000);
+      }
     }
-    attenteDite=false;
-    if(F.genre==='expert'&&S.existe&&!drapeau('nouvelle-epoque')){
-      const cfg=U.lireJson(configSelection(F)),e=cfg?epoqueExpert(cfg):null,sj=U.shaJeu(),js=S.pop.jeu_sha;
-      if(!cfg||e!==String(S.epoque).split('-j')[0]||(js&&sj&&js!==sj)){
-        dire('⚠ BLOQUEE : le jeu, un fichier du bot, l\'epreuve, la config ou Node ('+process.version+') a change depuis l\'epoque '+S.epoque+' de cette selection. La relancer ouvrirait une epoque neuve : toutes ses epreuves seraient a rejouer. '+
-          'Si c\'est voulu : usine '+nom+' --nouvelle-epoque. Sinon, remettre les fichiers ou le Node d\'avant.');
-        code=2;phase(X,{phase:'bloquee',raison:'nouvelle epoque a confirmer (usine '+nom+' --nouvelle-epoque)'});U.rendreVerrou(X.verrou);process.exit(2);}
-    }
-    await examiner(F,ctx);if(stop())break;
-    if(S.existe)semer(F,S,dire);
-    const mode=preparerCycle(F,S,dire),G0=S.existe?S.generation:0;
-    dire('cycle : '+mode.K+' generation(s) a partir de la generation '+G0+(mode.enSecousse?' — EN SECOUSSE':'')+(S.existe?' ; champion '+S.champion+', '+S.stagnation+' generation(s) sans sacre, diversite '+U.fr(S.diversite):' ; premiere generation'));
-    const t0cycle=Date.now(),r=await lancerSelection(F,mode,X),S2=lireSelection(F);
-    U.ajouterLigne(X.cycles,{date:new Date().toISOString(),de:G0,a:S2.existe?S2.generation:null,code:r.code,duree_s:r.duree_s,secousse:mode.enSecousse,champion:S2.champion||null,depuis:S2.existe?S2.depuis:null,
-      stagnation:S2.existe?S2.stagnation:null,diversite:S2.existe?S2.diversite:null});
-    if(r.code===0&&(!S2.existe||S2.generation>G0||stop())){erreurs=0;cycles++;continue;}
-    if(r.code===0){
-      /* elle a rendu la main sans finir une generation. Si l'ancien arreter.cmd vient d'etre utilise (son fichier ARRETE est neuf), c'est un
-         arret voulu : l'usine s'arrete aussi. Sinon c'est une anomalie : comptee comme une erreur, pour ne jamais relancer sans fin. */
-      let voulu=false;try{voulu=fs.statSync(path.join(S.etat,'ARRETE')).mtimeMs>=t0cycle;}catch(e){}
-      if(voulu){dire('la selection a ete arretee par son ancien arreter.cmd : l\'usine s\'arrete aussi');demanderArret(nom);break;}
-      erreurs++;dire('⚠ la selection a rendu la main sans avancer d\'une generation (essai '+erreurs+' sur 20)');
-      if(erreurs>=20){code=1;break;}
-      await attendre(60000);continue;}
-    if(r.code===3){dire('la selection demande une relance : le jeu ou un fichier du bot a change en route');continue;}
-    if(r.code===2&&lireSelection(F).enMarche)continue;                           /* quelqu'un l'a lancee entre-temps : on passe en attente */
-    erreurs++;
-    if(r.code===2){dire('⚠ la selection refuse de partir (code 2) : lire la fin de '+U.rel(path.join(S.etat,'sortie.log'))+' ; j\'arrete cette filiere');code=2;break;}
-    if(erreurs>=20){dire('⚠ 20 erreurs de suite : j\'abandonne. Lire la fin de '+U.rel(path.join(S.etat,'sortie.log'))+' et '+U.rel(X.erreurs));code=1;break;}
-    dire('⚠ la selection s\'est arretee sur une erreur (code '+r.code+', essai '+erreurs+' sur 20) : je relance dans 5 minutes');
-    await attendre(5*60000);
-  }
-  if(!stop()&&code===0)await examiner(U.filiere(nom),ctx);                      /* le champion du dernier cycle, quand on s'arrete sur --cycles */
-  dire(stop()?'arrete proprement : rien n\'est perdu, « usine '+nom+' » reprendra ou on en etait':code?'arrete sur un probleme (code '+code+')':'fini : '+cycles+' cycle(s) demande(s)');
-  sortir(code);
+    if(!stop()&&code===0)await examiner(U.filiere(nom),ctx);                    /* le champion du dernier cycle, quand on s'arrete sur --cycles */
+    dire(stop()?'arrete proprement : rien n\'est perdu, « usine '+nom+' » reprendra ou on en etait':code?'arrete sur un probleme (code '+code+')'+(blocage?' : '+blocage:''):'fini : '+cycles+' cycle(s) demande(s)');
+    sortir(code);
+  }catch(e){dire('ERREUR de l\'usine : '+(e&&e.stack||e));sortir(1);}
 }
 
 /* ---------- ARRETER ---------- */
@@ -306,7 +339,8 @@ function tableau(){
   const L=[],R=U.reglages();
   L.push('L\'USINE — lu le '+U.heure()+' — Node '+process.version+', jeu '+U.shaJeu());
   L.push('');L.push('LE PAQUET ('+U.rel(P.PAQUET)+') : ce que le jeu lit');
-  for(const n of P.niveaux()){const f=P.lire(n);if(!f){L.push('  ⚠ '+n+'.json illisible');continue;}const m=f.mesures[0];
+  const lireSur=n=>{try{return P.lire(n);}catch(e){return null;}};
+  for(const n of P.niveaux()){let f=null;try{f=P.lire(n);}catch(e){L.push('  ⚠ '+e.message);continue;}if(!f)continue;const m=f.mesures[0];
     L.push('  '+n.padEnd(12)+' '+String(f.id).padEnd(13)+' palier '+String(f.palierVise).padStart(2)+'  main '+f.main.type.padEnd(7)+' pose le '+jour(f.date)+'  '+U.fr(m.valeur)+' '+m.unite+' ('+String(m.quoi).slice(0,70)+')');}
   const V=P.verifier();L.push('  controle : '+(V.ok?'tout est bon':'⚠ des problemes -> usine verifier'));
   const H=P.historique(),promos=H.filter(h=>h.quoi==='promotion'),refus=H.filter(h=>h.quoi==='refus');
@@ -330,7 +364,7 @@ function tableau(){
     if(PL){const repere=Math.max(S.depuis,suivi.derniere?suivi.derniere.fin:-1e9);
       L.push('  plateau : '+(suivi.secousse?'SECOUSSE EN COURS, generations '+suivi.secousse.debut+' a '+suivi.secousse.fin+' (diversite avant : '+U.fr(suivi.secousse.diversiteAvant)+')':'prochaine secousse a la generation '+(repere+PL.apres)+' s\'il n\'y a pas de sacre d\'ici la')+' ; '+sec.length+' secousse(s) finie(s)');
       for(const s of sec.slice(-3))L.push('    generations '+s.debut+' a '+s.finReelle+' : diversite '+U.fr(s.diversiteAvant)+' -> '+U.fr(s.diversiteApres)+' ; '+(s.sacrePendant?'un sacre pendant':'pas de sacre pendant')+(S.depuis>=s.debut?' ; champion actuel sacre depuis (generation '+S.depuis+')':''));}
-    const duels=U.lireLignes(X.duels),d=duels[duels.length-1],fiche=P.lire(F.niveau);
+    const duels=U.lireLignes(X.duels),d=duels[duels.length-1],fiche=lireSur(F.niveau);
     L.push('  examens : '+duels.length+(d?' ; dernier le '+jour(d.date)+' : '+d.candidatId+' contre '+(d.titulaireId||'personne')+' -> '+d.decision.toUpperCase()+(d.p!=null?' (p '+U.fr(d.p)+(d.rapport!=null?', rapport '+U.fr(d.rapport):'')+(d.gain!=null?', ecart '+U.fr(d.gain)+' palier':'')+', '+d.graines+' graines)':''):''));
     if(S.candidat&&fiche&&S.candidat.sha!==fiche.pilote.sha&&!duels.some(l=>l.candidat===S.candidat.sha&&l.titulaire===fiche.pilote.sha&&/promu|refuse/.test(l.decision)))L.push('  a examiner : le champion '+S.candidat.id+' de la selection n\'a pas encore affronte le titulaire '+fiche.id);
     try{const t=fs.readFileSync(path.join(S.etat,'resume.txt'),'utf8').split('\n').filter(s=>/^(LE CHAMPION|  le champion|LES DERNIERES|EPREUVES|Debit|Champion|Meneur|Coffre|Validation|Alertes)/.test(s)).slice(0,7);
@@ -361,7 +395,9 @@ function tache(nom){
 
 /* ---------- ENVOYER LE PAQUET : un commit de ml/paquet/ seul, pousse sur la branche de ce dossier (jamais main) ---------- */
 function envoyer(dire){
-  const git=a=>cp.execFileSync('git',a,{cwd:RACINE,encoding:'utf8',windowsHide:true}).trim();
+  /* (relecture, S7) jamais d'attente sans fin : 2 minutes au plus par commande git, et git ne demande jamais un mot de passe dans une fenetre
+     cachee (GIT_TERMINAL_PROMPT=0). Un envoi rate ne perd rien : le paquet reste sur ce PC et l'envoi sera retente a la promotion suivante. */
+  const git=a=>cp.execFileSync('git',a,{cwd:RACINE,encoding:'utf8',windowsHide:true,timeout:120000,stdio:['ignore','pipe','pipe'],env:Object.assign({},process.env,{GIT_TERMINAL_PROMPT:'0'})}).trim();
   try{
     const branche=git(['rev-parse','--abbrev-ref','HEAD']);
     if(/^(main|master|HEAD)$/.test(branche)){dire('envoi refuse : ce dossier est sur « '+branche+' » ; le paquet ne se pousse que depuis une branche de travail');return false;}
@@ -371,7 +407,10 @@ function envoyer(dire){
       git(['commit','-q','-m','ML paquet : '+(h.quoi||'mise a jour')+' '+(h.id||'')+' ('+(h.niveau||'?')+')'+(h.ancien?' a la place de '+h.ancien:''),'--','ml/paquet']);}
     git(['push','-q','origin','HEAD:'+branche]);
     dire(rien?'paquet deja a jour dans git ; branche '+branche+' poussee':'paquet envoye : commit sur '+branche+', pousse sur origin');return true;
-  }catch(e){dire('⚠ envoi du paquet rate (il reste sur ce PC, rien n\'est perdu) : '+String(e&&(e.stderr||e.message)||e).trim().split('\n').pop());return false;}
+  }catch(e){const t=String(e&&(e.stderr||e.message)||e).trim();
+    dire('⚠ envoi du paquet rate (il reste sur ce PC, rien n\'est perdu) : '+t.split('\n').pop().slice(0,200)+
+      (/rejected|non-fast-forward|fetch first/.test(t)?' — un autre PC a pousse sur cette branche : faire « git pull » a la main dans ce dossier, puis « usine envoyer »':/ETIMEDOUT|timed out/i.test(t)?' — git n\'a pas repondu en 2 minutes (reseau, ou connexion a GitHub a refaire a la main)':''));
+    return false;}
 }
 
 const AIDE=['L\'USINE A SIMULATIONS (mode d\'emploi : ml/LANCER-ML.md)','',
@@ -393,13 +432,14 @@ const AIDE=['L\'USINE A SIMULATIONS (mode d\'emploi : ml/LANCER-ML.md)','',
   if(CMD==='tableau')return tableau();
   if(CMD==='arreter'){const n=ARGV[1]&&!/^--/.test(ARGV[1])?[ARGV[1]]:NOMS();n.forEach(U.filiere);return arreter(n);}
   if(CMD==='promouvoir'){const nom=ARGV[1];if(!nom||/^--/.test(nom)){console.log('usine promouvoir <'+NOMS().join('|')+'>');process.exit(2);}
-    const F=U.filiere(nom),X=Fx(nom),S=lireSelection(F),fiche=P.lire(F.niveau);
+    const F=U.filiere(nom),X=Fx(nom),S=lireSelection(F);let fiche=null;try{fiche=P.lire(F.niveau);}catch(e){console.log('⚠ '+e.message);process.exit(1);}
     if(!S.existe||!S.candidat){console.log('La selection « '+nom+' » n\'a pas de champion sacre a examiner'+(S.erreurCandidat?' ('+S.erreurCandidat+')':'')+'.');return;}
     if(fiche&&fiche.pilote.sha===S.candidat.sha){console.log('Le champion de la selection ('+S.candidat.id+') est deja le titulaire du paquet.');return;}
     process.on('SIGINT',()=>{try{fs.writeFileSync(path.join(D(nom),'ARRET-EXAMEN'),'');}catch(e){}});try{fs.unlinkSync(path.join(D(nom),'ARRET-EXAMEN'));}catch(e){}
     const r=await examiner(F,{dire:U.journal(nom),stop:()=>fs.existsSync(path.join(D(nom),'ARRET-EXAMEN'))},drapeau('force'));
     if(!r)console.log('Rien a faire : ce duel a deja ete juge (--force pour le rejouer ; les courses gardees ne sont pas rejouees), ou un autre examen est en cours.');
     try{fs.unlinkSync(path.join(D(nom),'ARRET-EXAMEN'));}catch(e){}
+    if(!U.verrouVivant(X.verrou))phase(X,{phase:'arret',code:0,voulu:fs.existsSync(X.arrete)});   /* (M12) hors d'une usine en marche, le tableau ne doit pas rester sur « duel » */
     process.exit(r&&/panne|erreur|contrat/.test(r.decision)?1:0);}
   if(CMD==='verifier'){
     if(drapeau('reparer'))P.refaireIndex();

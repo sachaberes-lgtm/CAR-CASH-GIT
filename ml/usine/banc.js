@@ -34,7 +34,10 @@ function lancer(args,o,ctx){
 /* joue des taches N a la fois ; rend false si un arret a ete demande */
 async function parLots(taches,N,une,ctx){
   let i=0,stop=false;
-  await Promise.all(Array.from({length:Math.max(1,N)},async()=>{while(!stop&&i<taches.length){const t=taches[i++];if(ctx.stop&&ctx.stop()){stop=true;break;}if(await une(t)==='arret')stop=true;}}));
+  let erreur=null;
+  await Promise.all(Array.from({length:Math.max(1,N)},async()=>{while(!stop&&i<taches.length){const t=taches[i++];if(ctx.stop&&ctx.stop()){stop=true;break;}
+    try{if(await une(t)==='arret')stop=true;}catch(e){erreur=e;stop=true;}}}));   /* une erreur arrete tous les ouvriers, puis remonte */
+  if(erreur)throw erreur;
   return !stop;
 }
 
@@ -62,15 +65,27 @@ function jugerSortie(out,code){
 async function jouerContrat(regime,o,ctx){
   /* verifier.js reecrit ml/bot/results/verifier.json, un fichier du depot : on le remet tel qu'il etait (une copie du neuf est gardee ici),
      pour que le dossier de travail reste propre et qu'une fusion ne bute jamais dessus */
-  const fRes=path.join(BOT,'results','verifier.json');let avant=null;try{avant=fs.readFileSync(fRes);}catch(e){}
+  const fRes=path.join(BOT,'results','verifier.json'),fAvant=path.join(path.dirname(F_CONTRAT),'contrat-verifier.avant');
+  fs.mkdirSync(path.dirname(F_CONTRAT),{recursive:true});
+  /* (relecture, M5) une usine tuee pendant un contrat a laisse sa copie : le fichier du depot est d'abord remis en place */
+  try{if(fs.existsSync(fAvant)){fs.writeFileSync(fRes,fs.readFileSync(fAvant));fs.unlinkSync(fAvant);}}catch(e){}
+  let avant=null;try{avant=fs.readFileSync(fRes);fs.writeFileSync(fAvant,avant);}catch(e){}
   try{return await jouerContrat2(regime,o,ctx);}
-  finally{try{const neuf=fs.readFileSync(fRes);if(!avant||!neuf.equals(avant)){fs.mkdirSync(path.dirname(F_CONTRAT),{recursive:true});fs.writeFileSync(path.join(path.dirname(F_CONTRAT),'contrat-verifier.json'),neuf);if(avant)fs.writeFileSync(fRes,avant);}}catch(e){}}
+  finally{try{const neuf=fs.readFileSync(fRes);if(!avant||!neuf.equals(avant)){fs.writeFileSync(path.join(path.dirname(F_CONTRAT),'contrat-verifier.json'),neuf);if(avant)fs.writeFileSync(fRes,avant);}}catch(e){}
+    try{fs.unlinkSync(fAvant);}catch(e){}}
 }
 async function jouerContrat2(regime,o,ctx){
   ctx.dire('le contrat : node ml/bot/verifier.js --regime '+regime+' (une dizaine de minutes, une fois par version du jeu et du bot)');
   const r=await lancer([path.join(BOT,'verifier.js'),'--regime',regime,'--coeurs',String(Math.min(2,o.travailleurs||2))],{cwd:BOT,gardeMinutes:120},ctx);
   if(r.arrete)return null;
-  const J=jugerSortie(r.out,r.code),c={cle:cleContrat(regime),ok:J.ok,code:r.code,regime,date:new Date().toISOString(),duree_s:r.mur_s,jeu:U.shaJeu(),node:process.version,
+  const J=jugerSortie(r.out,r.code);
+  /* (relecture, M5) un contrat qui n'a pas ete joue jusqu'au bout (tue par la garde, plante avant son premier controle) n'est pas un verdict :
+     rien n'est range, il sera rejoue au prochain examen */
+  if(r.code<0||(r.code!==0&&!J.rates.length)){
+    U.ecrireTexte(path.join(__dirname,'etat','contrat-sortie.log'),r.out+(r.err?'\n--- stderr ---\n'+r.err:''));
+    ctx.dire('⚠ le contrat n\'a pas ete joue jusqu\'au bout (code '+r.code+') : pas de verdict, il sera rejoue ; le detail est dans ml/usine/etat/contrat-sortie.log');
+    return {ok:false,inacheve:true,code:r.code,passes:J.passes,rates:J.rates,date:new Date().toISOString(),duree_s:r.mur_s};}
+  const c={cle:cleContrat(regime),ok:J.ok,code:r.code,regime,date:new Date().toISOString(),duree_s:r.mur_s,jeu:U.shaJeu(),node:process.version,
     passes:J.passes,rates:J.rates,coutSeul:J.coutSeul};
   U.ecrireJson(F_CONTRAT,c);U.ecrireTexte(path.join(__dirname,'etat','contrat-sortie.log'),r.out+(r.err?'\n--- stderr ---\n'+r.err:''));
   ctx.dire('le contrat '+texteContrat(c)+' ('+Math.round(r.mur_s/60)+' min)');
@@ -107,6 +122,8 @@ async function uneEpreuve(B,pilote,graine,ctx){
   let j=null;try{j=JSON.parse(r.out.trim().split('\n').pop());}catch(e){}
   const base={sha:pilote.sha,graine,date:new Date().toISOString(),mur_s:r.mur_s};
   if(!j||r.code!==0||!j.resultat||!j.resultat.jeu_sha)return Object.assign(base,{panne:true,erreur:('code '+r.code+' '+r.err).slice(-300)});
+  /* (relecture, M8) le jeu a ete reassemble pendant le lot : cette epreuve ne se range pas sous la cle calculee au debut */
+  if(B.jeuDuLot&&j.resultat.jeu_sha!==B.jeuDuLot)return Object.assign(base,{panne:true,erreur:'le jeu a change pendant le lot ('+j.resultat.jeu_sha+' au lieu de '+B.jeuDuLot+')'});
   if(B.carte&&!(j.carteTenue&&j.carteTenue.carte===B.carte&&j.carteTenue.crochet===1))return Object.assign(base,{panne:true,erreur:'la map « '+B.carte+' » n\'est pas tenue'});
   if(B.main&&j.robot!==B.main.decision+','+B.main.appui)return Object.assign(base,{panne:true,erreur:'la main de robot n\'a pas ete posee par l\'epreuve'});
   return Object.assign(base,lecture(j,B));
@@ -119,7 +136,7 @@ function compte(lignes){
 }
 /* joue, pour ces pilotes, les graines qui manquent ; rend {lignes(pilote, graines)} ou null si un arret a ete demande */
 async function mesurerExpert(F,pilotes,graines,N,ctx){
-  const B=F.banc,cle=cleExpert(B),f=path.join(ETAT,'banc',F.nom+'.jsonl'),idx=new Map();
+  const B=Object.assign({},F.banc,{jeuDuLot:U.shaJeu()}),cle=cleExpert(F.banc),f=path.join(ETAT,'banc',F.nom+'.jsonl'),idx=new Map();
   for(const l of U.lireLignes(f))if(l.cle===cle&&!l.panne)idx.set(l.sha+'|'+l.graine,l);
   const taches=[];for(const g of graines)for(const p of pilotes)if(!idx.has(p.sha+'|'+g))taches.push({p,g});
   if(taches.length)ctx.dire('banc : '+taches.length+' epreuve(s) a jouer, '+N+' a la fois ('+(graines.length*pilotes.length-taches.length)+' deja jouee(s))');
