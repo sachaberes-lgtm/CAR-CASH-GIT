@@ -1,21 +1,21 @@
 # Le récit de la sélection naturelle des bots
 
-*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 10/12/2026 à 01 h 00.*
+*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 10/12/2026 à 03 h 00.*
 
 Les mots : le **palier** dit jusqu'où un pilote va dans une course ; l'**écart aux joueurs** dit à quel point il conduit autrement que les vrais joueurs (0 = comme eux) ; la **note F** = palier − 4 × écart décide qui reste. Le **témoin** est le pilote de départ, écrit à la main, jamais modifié. Le **champion** est le meilleur pilote prouvé sur des courses neuves ; au début, c'est le témoin. Le **coffre** : 40 courses qui ne servent jamais à l'entraînement, le seul vrai juge. Le **meneur** est le mieux noté des autres ; il tente parfois un **sacre** (rejouer contre le champion sur des courses neuves). Un **immigré** est une copie très changée du champion, ajoutée pour garder de la variété. Une **nouvelle époque** commence quand le jeu ou le bot change : les notes repartent de zéro et le champion doit se **revalider** face au témoin.
 
 ## Où on en est
 
-1. **294 générations finies** depuis le 28/11/2026 à 00 h 46 (12 jours) ; phase C, 3e époque ; la génération 294 est en cours.
-2. 1 784 pilotes sont nés (dont 20 au départ), 1 758 ont été renvoyés, 26 vivent.
-3. Le champion en titre est **`a87c5c96`**, sacré à la génération 179 (palier 9,96, écart aux joueurs 1,00, note F 11,8, 1428 courses).
-4. Le meneur de la dernière génération (le mieux noté après le champion) est `ce80642a` : palier 11,63, écart aux joueurs 1,10, note F 13,8, 48 courses.
-5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 7,00, écart aux joueurs 0,68, note F 9,4, 2616 courses.
-6. 52 tentatives de sacre, 2 réussies. En moyenne, l'avance du meneur fondait de 1,25 point de note sur les courses neuves : c'est la part de chance qu'il avait eue à l'entraînement.
+1. **295 générations finies** depuis le 28/11/2026 à 00 h 46 (12 jours et 2 h) ; phase C, 3e époque ; la génération 295 est en cours.
+2. 1 790 pilotes sont nés (dont 20 au départ), 1 764 ont été renvoyés, 26 vivent.
+3. Le champion en titre est **`a87c5c96`**, sacré à la génération 179 (palier 9,98, écart aux joueurs 1,00, note F 11,8, 1440 courses).
+4. Le meneur de la dernière génération (le mieux noté après le champion) est `a6a05628` : palier 11,68, écart aux joueurs 1,45, note F 13,6, 48 courses.
+5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 7,00, écart aux joueurs 0,68, note F 9,4, 2628 courses.
+6. 53 tentatives de sacre, 2 réussies. En moyenne, l'avance du meneur fondait de 1,23 point de note sur les courses neuves : c'est la part de chance qu'il avait eue à l'entraînement.
 7. Dernière mesure du coffre (génération 283) : sur les 40 courses qui ne servent jamais à l'entraînement, le champion `a87c5c96` va 2,98 paliers plus loin que le témoin (au-delà du bruit des courses (1,5 palier sur 40 courses)) et ressemble moins aux joueurs (écart +0,38).
 8. **La sélection apprend-elle vraiment ?** 2 champions autres que le témoin ont été mesurés au coffre. Le dernier, `a87c5c96`, y va 2,98 paliers plus loin que le témoin, au-delà du bruit des courses (1,5 palier sur 40 courses). 1 sur 2 vont plus loin que le témoin au-delà du bruit : sur des courses qui n'ont jamais servi à l'entraînement, la sélection a trouvé mieux que le pilote de départ.
-9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,085 (génération 293) (0 = tous pareils).
-10. La machine : 95 972 courses jouées, 0,0 % non mesurées ; 2 arrêts de plus d'une heure entre deux générations.
+9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,079 (génération 294) (0 = tous pareils).
+10. La machine : 96 476 courses jouées, 0,0 % non mesurées ; 2 arrêts de plus d'une heure entre deux générations.
 
 ## Les mutations comptent-elles ?
 
@@ -1721,7 +1721,13 @@ Avant elle, 9 h 02 sans génération (arrêt, veille ou coupure). 6 naissances (
 
 - Greffe : `a2c5b71d` est né du champion `a87c5c96`, copié tel quel, avec bordOn = 1, sortieOn = 1, slalomOn = 1 (le champion les portait déjà, ou cette copie existait déjà : une petite mutation ordinaire en plus).
 
-### Génération 294 — en cours
+### Génération 294 — 10/12/2026 à 02 h 52
 
-6 naissances (1 immigré, 4 mutations, 1 croisement). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `3832e896` (secoursOn = 1). Les courses sont en train de se jouer.
+6 naissances (1 immigré, 4 mutations, 1 croisement). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `3832e896` (secoursOn = 1). 6 renvois : les notes F les plus basses. Le meneur est `a6a05628` : palier 11,68, écart aux joueurs 1,45, note F 13,6, 48 courses. 504 courses jouées en 1 h 57. Validation : le meneur `a6a05628` rejoue contre le champion `a87c5c96` sur des courses neuves, 24 d'abord, puis 12 de plus tant qu'il semble devant, jusqu'à 96. Son avance de note à la fin est de +1,04 ± 0,64 (sur les 24 premières : +2,00) ; elle était de +1,81 à l'entraînement. Il n'est pas sacré : au plafond (7e regard, 96 graines) ; avance de note pas assez nette (il fallait plus de 2,20 fois l'incertitude).
+
+- Greffe : `3832e896` est né du champion `a87c5c96`, copié tel quel, avec secoursOn = 1 (le champion les portait déjà, ou cette copie existait déjà : une petite mutation ordinaire en plus).
+
+### Génération 295 — en cours
+
+6 naissances (1 immigré, 4 mutations, 1 croisement). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `6242de97` (loiFidele = 2). Les courses sont en train de se jouer.
 
