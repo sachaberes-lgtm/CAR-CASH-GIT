@@ -104230,8 +104230,9 @@ MULTI.planifier=function(graine,carte){ /* le plan des zones, le même chez tous
    ni départ avancé ni seconde chance. MULTI.arreter() rend le solo. */
 MULTI.poserRoute=function(){
   MULTI.on=true; MULTI._mortDite=false; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
-  if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; }
+  if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; MULTI._survArme=SURV.armed; }
   PREB.on=false; CHANCE.on=false;
+  SURV.armed=false; /* le « mode Survivant » SOLO du jeu (la meute simulée, interface/menu-logo.js) : désarmé, sinon ses règles (le couperet, « dernier de la meute ») tourneraient en plus de la course à plusieurs */
   SF.force=null; SF.tirage=MULTI.tirage.slice(); SF.der=SF.tirage[0]; SF.prochain=null; SF.neuf=true; SF.pret=true;
 };
 /* LA ROUTE D'UNE SALLE, SANS SALLE (2026-12-10, l'enregistrement des bots : outils/multi/enregistrer-bot.cjs). Pose exactement la piste et les règles
@@ -104256,7 +104257,7 @@ MULTI.partir=function(){ /* bâtit la piste de la salle et lance la partie, rete
 MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevient le solo */
   if(MULTI._retenue){ MULTI._retenue=false; paused=false; }
   MULTI.on=false; MULTI._aCharger=false;
-  if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; MULTI._prebOn=null; MULTI._chanceOn=null; }
+  if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; SURV.armed=!!MULTI._survArme; MULTI._prebOn=null; MULTI._chanceOn=null; }
   MULTI.viderAutres();
 };
 

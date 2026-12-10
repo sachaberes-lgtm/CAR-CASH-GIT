@@ -13,6 +13,7 @@
    Lancer : `node serveur.cjs` (PORT=8787 par défaut ; ORIGINES=liste d'origines permises, vide = toutes). Santé : GET /sante. */
 'use strict';
 const http=require('http'),crypto=require('crypto'),fs=require('fs'),path=require('path');
+const zlib=require('zlib');
 const {WebSocketServer}=require('ws');
 const BOTS=require('./bots.cjs');
 
@@ -34,7 +35,7 @@ const REGLAGES={
   chocs:process.env.CHOCS==='1', /* (jalon 5) les chocs entre voitures : COUPÉS par défaut (les caisses se traversent). CHOCS=1 les allume pour toutes les salles */
   chocReposMs:900,        /* un seul choc par paire pendant ce temps (les deux joueurs signalent le même contact) */
   chocPortee:20,          /* m : au-delà de cet écart entre les deux dernières poses connues, le choc est refusé */
-  finSansHumain:true,     /* tous les humains éliminés : la course s'arrête (les bots restants classés par leur trace) */
+  finSansHumain:true,     /* tous les humains éliminés : la course s'arrête (les bots restants classés devant, à la distance) */
   bots:process.env.BOTS||null,  /* le dossier des traces de bots (vide : serveur-multi/bots) — voir bots.cjs */
   proto:1,                /* la version du protocole (MULTI.PROTO côté jeu) : un jeu resté sur une vieille version en cache est refusé (« version ») au lieu de casser une course */
   origines:(process.env.ORIGINES||'').split(',').map(function(s){return s.trim();}).filter(Boolean),
@@ -186,13 +187,13 @@ function demarrer(options){
     dire(S.code,'éliminé',j.pseudo,'('+cause+') rang',j.rang);
     const v=vivants(S);
     if(v===0||(S.nDepart>=2&&v<=1))finir(S,'survivant');
-    /* plus un seul humain en vie : personne ne regarde les bots finir. La course s'arrête ; les bots restants sont classés par l'heure de mort de
-       leur trace (connue d'avance), sinon par la distance. */
+    /* plus un seul humain en vie : personne ne regarde les bots finir. La course s'arrête ; les bots restants sont classés devant, à la distance
+       (VU À L'ÉCRAN, 10/12 : classés par l'heure de mort de leur enregistrement, le 1er affichait moins de mètres que le 2e). */
     else if(R.finSansHumain&&humainsVivants(S)===0)finir(S,'bots_seuls');
   }
   function finir(S,raison){
     if(S.phase!=='course')return;
-    Array.from(S.joueurs.values()).filter(function(j){return j.vivant;}).sort(function(a,b){ const fa=raison==='bots_seuls'&&a.pilote&&a.pilote.fin,fb=raison==='bots_seuls'&&b.pilote&&b.pilote.fin; return (fa>0&&fb>0&&fa!==fb)?fb-fa:b.prog-a.prog; }).forEach(function(j,i){ j.rang=i+1; });
+    Array.from(S.joueurs.values()).filter(function(j){return j.vivant;}).sort(function(a,b){return b.prog-a.prog;}).forEach(function(j,i){ j.rang=i+1; });
     S.phase='fin';
     const cl=Array.from(S.joueurs.values()).filter(function(j){return j.rang>0;}).sort(function(a,b){return a.rang-b.rang;})
       .map(function(j){ return {id:j.id,pseudo:j.pseudo,bot:j.bot,rang:j.rang,dist:Math.max(0,Math.round(j.prog)),cause:j.cause}; });
@@ -301,6 +302,15 @@ function demarrer(options){
   /* ----- LE JEU SERVI PAR LE MÊME PORT (R.jeu : le dossier VERSION PRINCIPALE) : une seule adresse pour la page et pour la salle, donc un seul
      tunnel, et le jeu trouve son serveur tout seul (MULTI.adresse). sw.js n'est PAS servi : pas de cache de service worker entre deux essais. ----- */
   const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.m4a':'audio/mp4','.mp4':'video/mp4','.webm':'video/webm','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.wasm':'application/wasm','.glb':'model/gltf-binary','.bin':'application/octet-stream','.txt':'text/plain; charset=utf-8'};
+  const COMPRESSIBLE={'.html':1,'.js':1,'.css':1,'.json':1,'.webmanifest':1,'.svg':1,'.txt':1},GZ=new Map();
+  function compresse(fichier,etiq,suite){
+    const g=GZ.get(fichier);
+    if(g&&g.etiq===etiq){ if(g.buf)return suite(g.buf); g.file.push(suite); return; }
+    const e={etiq:etiq,buf:null,file:[suite]}; GZ.set(fichier,e);
+    const rate=function(){ if(GZ.get(fichier)===e)GZ.delete(fichier); const F=e.file; e.file=[]; F.forEach(function(x){ x(null); }); };
+    fs.readFile(fichier,function(err,d){ if(err)return rate();
+      zlib.gzip(d,{level:6},function(err2,z){ if(err2)return rate(); e.buf=z; const F=e.file; e.file=[]; F.forEach(function(x){ x(z); }); }); });
+  }
   function servirJeu(req,res){
     if(!R.jeu||(req.method!=='GET'&&req.method!=='HEAD')){ res.writeHead(404); return res.end(); }
     let chemin; try{ chemin=decodeURIComponent(String(req.url).split('?')[0]); }catch(e){ res.writeHead(400); return res.end(); }
@@ -317,7 +327,19 @@ function demarrer(options){
         tete['Content-Range']='bytes '+a+'-'+b+'/'+st.size; tete['Content-Length']=b-a+1; tete['Accept-Ranges']='bytes';
         res.writeHead(206,tete); if(req.method==='HEAD')return res.end(); return fs.createReadStream(fichier,{start:a,end:b}).pipe(res);
       }
-      tete['Accept-Ranges']='bytes'; res.writeHead(200,tete); if(req.method==='HEAD')return res.end(); fs.createReadStream(fichier).pipe(res);
+      /* (jalon 6, le tunnel) le fichier n'a pas changé depuis la dernière visite : rien n'est renvoyé */
+      const etiq='W/"'+st.size+'-'+Math.round(st.mtimeMs)+'"'; tete['ETag']=etiq;
+      if(req.headers['if-none-match']===etiq){ res.writeHead(304,{'ETag':etiq,'Cache-Control':'no-cache'}); return res.end(); }
+      const entier=function(){ tete['Accept-Ranges']='bytes'; res.writeHead(200,tete); if(req.method==='HEAD')return res.end(); fs.createReadStream(fichier).pipe(res); };
+      /* le texte part compressé (index.html : 13,5 Mo → ~3 Mo), compressé une fois puis gardé en mémoire tant que le fichier ne change pas */
+      if(COMPRESSIBLE[path.extname(fichier).toLowerCase()]&&st.size>1024&&st.size<64*1024*1024&&/\bgzip\b/.test(String(req.headers['accept-encoding']||''))){
+        return compresse(fichier,etiq,function(buf){
+          if(!buf)return entier();
+          tete['Content-Encoding']='gzip'; tete['Vary']='Accept-Encoding'; tete['Content-Length']=buf.length;
+          res.writeHead(200,tete); if(req.method==='HEAD')return res.end(); res.end(buf);
+        });
+      }
+      entier();
     });
   }
 

@@ -29,12 +29,14 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
   controle('avec des bots, plan() rend une route qui a des traces',p.source==='traces'&&!!r0,p.carte+' '+p.graine);
   controle('sans bot, plan() garde la graine tirée',BOTS.plan({graine:777,carte:null,nBots:0}).graine===777);
   const B=r0.bots[0],pil=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:0,plan:{choix:r0.bots.map(function(_,i){ return i; })}});
-  const k=Math.floor(B.t.length/2),e1=pil.etat(B.t[k]).e,em=pil.etat((B.t[k]+B.t[k+1])/2).e;
+  const R0=BOTS.retard(0),k=Math.floor(B.t.length/2),e1=pil.etat(B.t[k]+R0).e,em=pil.etat((B.t[k]+B.t[k+1])/2+R0).e;
   controle('etat(t) redonne le relevé de la trace',!!e1&&e1.every(function(x,i){ return Math.abs(x-B.e[k][i])<.011; }));
   controle('entre deux relevés : entre les deux',!!em&&(B.e[k][0]!==B.e[k+1][0]||(em[1]>=Math.min(B.e[k][1],B.e[k+1][1])-.01&&em[1]<=Math.max(B.e[k][1],B.e[k+1][1])+.01)));
-  controle('la mort à la seconde de la trace, avec sa cause',!pil.etat(B.duree-1).mort&&pil.etat(B.duree).mort===B.mort,(B.duree/1000).toFixed(1)+' s, « '+B.mort+' »');
-  const pil2=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:r0.bots.length,plan:null}),a=pil2.etat(B.t[k]+700).e,b=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:0,plan:null}).etat(B.t[k]).e;
-  controle('plus de bots que de traces : la même trace 0,7 s plus tard',!!a&&!!b&&Math.abs(a[1]-b[1])<.02);
+  controle('la mort à la seconde de la trace, avec sa cause',!pil.etat(B.duree+R0-1).mort&&pil.etat(B.duree+R0).mort===B.mort,(B.duree/1000).toFixed(1)+' s de course, « '+B.mort+' »');
+  const TARD=BOTS.retard(r0.bots.length),pil2=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:r0.bots.length,plan:null}),a=pil2.etat(B.t[k]+TARD).e,b=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:0,plan:null}).etat(B.t[k]+R0).e;
+  controle('plus de bots que de traces : la même course, décalée',!!a&&!!b&&Math.abs(a[1]-b[1])<.02,(TARD/1000).toFixed(2)+' s plus tard');
+  {const p1=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:1,plan:null}),t9=B.t[k];
+   controle('aucun bot ne part au feu, ni deux au même instant',pil.fin-B.duree===BOTS.DECALAGE&&p1.fin-r0.bots[1].duree===2*BOTS.DECALAGE,'le 1er '+BOTS.DECALAGE+' ms après le feu, le 2e '+BOTS.DECALAGE+' ms après lui');}
   controle('une route inconnue : le pilote factice, pas une panne',BOTS.pilote({graine:999999,carte:'nuages',index:0}).source==='factice');
 
   /* ---------- 2. une vraie salle ---------- */
@@ -89,10 +91,10 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
     const justes=morts.every(function(x){ const j=salle.joueurs.get(x.id); return Math.abs((x.a-lib.t0)-j.pilote.fin)<400&&x.cause===j.pilote.mort; });
     controle('un bot qui meurt pendant l\'essai sort à la seconde de sa trace, avec sa cause',justes,morts.length?morts.map(function(x){ const j=salle.joueurs.get(x.id); return 'annoncé à '+((x.a-lib.t0)/1000).toFixed(2)+' s, trace '+(j.pilote.fin/1000).toFixed(2)+' s, « '+x.cause+' »'; }).join(' · '):'aucun bot n\'est mort (rien à comparer)');
     controle('au moins un bot est mort pendant l\'essai',morts.length>=1);
-    /* le classement : le joueur mort, il ne reste que des bots → la course s'arrête ; les bots en vie classés par l'heure de mort de leur trace */
+    /* le classement : le joueur mort, il ne reste que des bots → la course s'arrête ; les bots en vie classés devant, à la distance */
     const ordre=String(fin.classement).split(','),moi=vus.salle&&vus.salle.id;
-    const enVie=Array.from(salle.joueurs.values()).filter(function(j){ return j.bot&&j.vivant; }).sort(function(a,b){ return b.pilote.fin-a.pilote.fin||b.prog-a.prog; }).map(function(j){ return j.id; });
-    controle('plus d\'humain en vie : la course s\'arrête, les bots restants devant, dans l\'ordre de leur trace',ordre.length===NB+1&&enVie.every(function(id,i){ return ordre[i]===id; })&&ordre[enVie.length]===moi,'classement '+ordre.join(' > ')+' · joueur '+moi+' · bots en vie '+enVie.join(','));
+    const enVie=Array.from(salle.joueurs.values()).filter(function(j){ return j.bot&&j.vivant; }).sort(function(a,b){ return b.prog-a.prog; }).map(function(j){ return j.id; });
+    controle('plus d\'humain en vie : la course s\'arrête, les bots restants devant, classés à la distance',ordre.length===NB+1&&enVie.every(function(id,i){ return ordre[i]===id; })&&ordre[enVie.length]===moi,'classement '+ordre.join(' > ')+' · joueur '+moi+' · bots en vie '+enVie.join(','));
     controle('aucune panne dans le client',!vus.panne,vus.panne?String(vus.panne.m||'').slice(0,160):'');
   }catch(e){ ok2=false; console.log('  INTERROMPU : '+e.message+(err?' · '+err.slice(-300):'')); }
   try{ c.send({c:'fin'}); }catch(e){}

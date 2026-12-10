@@ -12,7 +12,7 @@
    mais sa caisse ne suit pas la route. */
 'use strict';
 const fs=require('fs'),path=require('path');
-const FORMAT='route-bots-1';
+const FORMAT='route-bots-1',DECALAGE=350; /* ms entre deux bots au départ */
 let DOSSIER=path.join(__dirname,'bots'),ROUTES=null;
 
 function alea(graine){
@@ -82,12 +82,15 @@ function factice(o){
     return {e:[0,r2(s),r2(1.5*Math.sin(t/900+phase)),0,r2(-s),0,0,0,1,r2(v),0]};
   }};
 }
+function retard(i){ return ((i|0)+1)*DECALAGE; }
 function pilote(o){
   const g=o.graine>>>0,R=routes().find(function(r){ return r.graine===g&&r.carte===o.carte; });
   if(!R)return factice(o);
   const n=R.bots.length,i=o.index|0,choix=(o.plan&&o.plan.choix&&o.plan.choix.length===n)?o.plan.choix:null;
-  /* plus de bots que de traces : la même trace repart 0,7 s plus tard (même ligne, un peu derrière) */
-  return rejoue(R.bots[choix?choix[i%n]:i%n],Math.floor(i/n)*700);
+  /* CHAQUE BOT PART UN PEU APRÈS LE PRÉCÉDENT (0,35 s), LE PREMIER 0,35 s APRÈS LE FEU. VU À L'ÉCRAN (10/12) : au départ tout le monde accélère en
+     ligne droite du même point — les bots roulaient les uns dans les autres, et dans la caisse du joueur. Décalés dans le temps, ils restent
+     exactement sur leur route, à la file. Plus de bots que de traces : la même course resservie est décalée elle aussi (retard()). */
+  return rejoue(R.bots[choix?choix[i%n]:i%n],retard(i));
 }
 
-module.exports={plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT};
+module.exports={plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT,DECALAGE:DECALAGE,retard:retard};

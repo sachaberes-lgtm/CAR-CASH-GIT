@@ -6,7 +6,8 @@ chacun est une vraie course du vrai jeu, jouée par un pilote de `ml/paquet/`, q
 
 - Quand une salle a des bots, le serveur tire **une de ces routes** : c'est le fichier qui fixe la graine, donc la piste.
 - Sans aucun fichier ici, les bots existent quand même (salle, classement) mais roulent tout droit, hors de la route.
-- Plus de bots dans la salle que dans le fichier : la même course repart 0,7 s plus tard.
+- Chaque bot part 0,35 s après le précédent, le premier 0,35 s après le feu (au départ tout le monde accélère en ligne droite du même point : sans cela les caisses roulent les unes dans les autres).
+- Plus de bots dans la salle que dans le fichier : la même course est resservie, décalée elle aussi.
 
 ## Changer les bots
 
