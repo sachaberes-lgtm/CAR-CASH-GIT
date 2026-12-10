@@ -94,7 +94,7 @@ function feteCaisse(i,forceR){
 }
 function feteFin(){clearTimeout(feteT);for(const t of feteTs)clearTimeout(t);feteTs=[];cancelAnimationFrame(feteRaf);feteRaf=0;const o=document.getElementById('feteCaisse');if(o)o.remove();}
 function feteParticules(cv,cfg,col,K){ /* UN canvas, quatre sortes : particules de charge (convergent), étincelles (traînées, additives), confettis, étoiles qui scintillent */
-  const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),g=cv.getContext('2d');if(!g)return;
+  const dpr=Math.min(ALLEGE?2:3,window.devicePixelRatio||1) /* (2026-12-10, passe debug Vercel) LA FÊTE NETTE SUR L'ORDINATEUR : dans la colonne zoomée la densité vaut l'écran × le zoom du cadre (2,27 en 1080p, 3,03 en 1440p, 4,5 en 4K à 150 %) ; plafonnée à 2, la toile des confettis était étirée jusqu'à ×2,27. Hors ALLEGE elle monte jusqu'à 3 ; le téléphone (ALLEGE) garde 2, inchangé */,W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),g=cv.getContext('2d');if(!g)return;
   const cx=W/2,cy=H*.46,M=Math.min(W,H),teintes=[col,'#ffffff','#ffd75e',col,'#ffffff'],P=[],S=[],C=[],E=[];
   let boom=false,t0=performance.now(),dern=t0;
   function boum(){boom=true;

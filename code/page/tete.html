@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CASH CAR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<!-- (2026-12-10, passe debug Vercel) les préchargements des deux polices sont plus bas, posés après la décision du cadre avec celui de three.js : la page-cadre de l'ordi n'en dessine aucune -->
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png">
 <!-- ================= L'ÉDITION, ET LA COLONNE DE L'ORDI (2026-09-28) =================
      Sacha : « quand on ouvre cette version, la disposition des affichages de la version PC et de la version mobile verticale doit
@@ -135,7 +135,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
     var pose=function(){if(pose.fait||!document.body)return;pose.fait=1; /* (2026-12-09, passe debug Vercel) LE CADRE POSÉ DÈS LE DÉBUT DU CORPS : appelé par le 1er script du <body> (debut-corps.html), sans attendre la fin des ~1 Mo de document inerte ; les deux téléchargements du HTML ne se suivent plus. DOMContentLoaded reste en filet */
       var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=(/[?&]cadre=scale\b/.test(q)||!(window.CSS&&CSS.supports&&CSS.supports('zoom','2')))?'scale':'zoom',lw=844,lh=390; /* (2026-12-10, passe debug Vercel) SANS ZOOM CSS (Firefox < 126, dont l'ESR 115 de Windows 7/8.1 et des vieux macOS) : f.style.zoom n'y fait rien, l'iframe garde 844 px et le contrôle au chargement (innerWidth = lw) la croyait agrandie, si bien que le jeu restait en petit dans le coin haut-gauche. Là, l'échelle (transform) d'emblée */
       f.id='colonne';f.setAttribute('aria-label','CASH CAR');f.setAttribute('allow','autoplay; fullscreen; gamepad');
-      f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.appendChild(f);document.body.appendChild(tel);
+      f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.setAttribute('role','main'); /* (2026-12-10, passe debug Vercel) LE REPÈRE PRINCIPAL DE LA PAGE-CADRE : sans lui, Lighthouse marquait « Document does not have a main landmark » (la page ne contient que ce cadre et son iframe) */tel.appendChild(f);document.body.appendChild(tel);
       var cadre=function(){var W=Math.max(1,innerWidth),Hh=Math.max(1,innerHeight),a=W/Hh;
         if(a>=1){lh=390;lw=lh*a;if(lw<844){lw=844;lh=lw/a;}if(lw>1000)lw=1000;}else{lw=390;lh=lw/a;if(lh<844){lh=844;lw=lh*a;}if(lh>1000)lh=1000;}
         lw=Math.round(lw);lh=Math.round(lh);var z=Math.min(W/lw,Hh/lh),ts=tel.style;
@@ -235,7 +235,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
       if(/^(Space|Arrow|Shift|Escape|Enter)/.test(e.code))e.preventDefault();donne();});});
   });
 })();
-</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
+</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) LES DEUX POLICES AUSSI : posées sans condition en tête de page, elles étaient préchargées par la page-cadre de l'ordi, qui ne dessine aucun texte (FontFace « unloaded » dans son document) ; Chrome et Firefox écrivaient deux « preloaded but not used » en console à chaque visite. Le jeu (l'iframe, l'app, le téléphone) les précharge toujours, au même endroit que three.js. */ /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
 <script>
 /* LA RÉGIE ADSENSE (2026-10-15 soir, Sacha : « branche les vraies pubs sur le site web avec Google AdSense (jeux H5) ») — le chargeur de
    l'Ad Placement API de Google (« H5 Games Ads »), côté page ; le côté jeu (adBreak de type reward → la SECONDE CHANCE) est le bloc
