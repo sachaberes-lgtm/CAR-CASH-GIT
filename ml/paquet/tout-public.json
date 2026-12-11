@@ -527,6 +527,16 @@
    "aLire": "sur ces memes graines, ecart de palier moyen : +2.6 +- 0.8 ; mesure par la selection du Ryzen, pas par le banc de l'usine",
    "source": "origin/evolution-ryzen : ml/evolution/champions/g0319-3d2b0f81.json",
    "date": "2026-12-11T15:43:35.658Z"
+  },
+  {
+   "quoi": "palier moyen atteint en course naturelle (coffre du paquet)",
+   "valeur": 11.41,
+   "unite": "palier",
+   "courses": 32,
+   "figuresPayeesParMin": 2.75,
+   "raccourcisParMin": 0.42,
+   "source": "banc de l'usine (ml/usine/banc.js, usine mesurer) : ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet",
+   "date": "2026-12-11T21:24:58.213Z"
   }
  ],
  "origine": {
