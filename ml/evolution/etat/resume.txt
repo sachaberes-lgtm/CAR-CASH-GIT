@@ -1,12 +1,12 @@
-Generation 320, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
-EN MARCHE (pid 14828, signe de vie il y a 15 s, lance le 10/12 10:51)
-Debit : 279 courses/h (gen. 319 : 488 courses dont 448 jouees, 40 du cache, en 1.6 h) ; 10 a la fois (banc du 28/11)
-Champion 81d95bc8ff16 (depuis gen. 319) : F 14.5 +- 0.5, palier 12.6, fig. 0.77/min, racc. 0.48/min (72 courses)
-Meneur   81d95bc8ff16 : F 14.5 +- 0.5, palier 12.6, fig. 0.77/min, racc. 0.48/min (72 courses)
-Temoin   19e3767cc346 (c0025) : F 9.4 +- 0.1, palier 7.0, fig. 0.80/min, racc. 0.79/min (2928 courses)
+Generation 321, phase C, epoque bb3e37855092 (depuis la gen. 76), 12 graines par generation, 26 vivants
+EN MARCHE (pid 14828, signe de vie il y a 13 s, lance le 10/12 10:51)
+Debit : 285 courses/h (gen. 320 : 312 courses dont 312 jouees, 0 du cache, en 66 min) ; 10 a la fois (banc du 28/11)
+Champion 81d95bc8ff16 (depuis gen. 319) : F 14.3 +- 0.5, palier 12.4, fig. 0.75/min, racc. 0.53/min (84 courses)
+Meneur   4cbd93b3c03b : F 15.4 +- 0.6, palier 13.0, fig. 1.00/min, racc. 0.62/min (48 courses)
+Temoin   19e3767cc346 (c0025) : F 9.4 +- 0.1, palier 7.0, fig. 0.80/min, racc. 0.79/min (2940 courses)
 Coffre (11/12 16:52, gen. 319, 40 courses) : champion - temoin = palier +4.05, E +0.77, ecart classique +0.84
 Validation (gen. 319) : 81d95bc8 contre a87c5c96 : SACRE au 3e regard, sur 48 graines (dF +3.01 +- 0.87)
-Gen. 319 : 0 course(s) non mesuree(s) sur 488 (0.0 %), 0 panne(s) de cerveau
+Gen. 320 : 0 course(s) non mesuree(s) sur 312 (0.0 %), 0 panne(s) de cerveau
 Alertes : aucune
 
 Mutations comptent-elles ? pas mesure ici : les journaux de courses depassent 100 Mo (lancer a part : node ml/evolu...
