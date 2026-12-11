@@ -9,6 +9,23 @@ chacun est une vraie course du vrai jeu, jouée par un pilote de `ml/paquet/`, q
 - Chaque bot part 0,35 s après le précédent, le premier 0,35 s après le feu (au départ tout le monde accélère en ligne droite du même point : sans cela les caisses roulent les unes dans les autres).
 - Plus de bots dans la salle que dans le fichier : la même course est resservie, décalée elle aussi.
 
+## Qui roule en ce moment (11/12/2026)
+
+3 routes (nuages `510101`, ville `520202`, espace `530303`) × 6 courses : 3 mains du `tout-public`, 3 de l'`expert`.
+
+| niveau | pilote | d'où il vient | enregistré |
+|---|---|---|---|
+| `tout-public` | `81d95bc8ff16` | champion de l'évolution du Ryzen (gén. 319, palier 12,1 ; sacré contre `a87c5c961f95` sur 48 graines) | 11/12, jeu v1667 |
+| `expert` | `892c70a351e4` | `ml/paquet/` de `bots-ecurie` | 10/12, jeu v1665 (mêmes pistes : le test le vérifie) |
+
+Le pilote du `tout-public` est, au bit près, `ml/evolution/champions/g0319-3d2b0f81.js` de la branche `evolution-ryzen`
+(sha1 `3d2b0f81ee43…`, celui de sa fiche). Ce jour-là `ml/paquet/` portait encore l'ancien champion : l'enregistrement s'est fait
+sur une copie de travail du paquet (son `index.json` pointé sur ce fichier), sans rien modifier dans `bots-ecurie` ni dans l'évolution.
+Dès que le paquet est republié, `--ecurie <arbre bots-ecurie>` suffit.
+
+Avant / après sur ces 3 routes, mêmes mains (9 courses contre 9, 300 s au plus) : l'ancien `a87c5c961f95` tenait 182 s et 22 300 m en
+moyenne, le nouveau 199 s et 25 400 m (5 courses plus longues, 4 plus courtes : l'écart d'une course à l'autre reste grand).
+
 ## Changer les bots
 
 Remplacer ou ajouter des fichiers, puis relancer le serveur. Pour en fabriquer :
