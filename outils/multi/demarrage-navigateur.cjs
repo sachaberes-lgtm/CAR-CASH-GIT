@@ -48,7 +48,7 @@ const UA_TEL='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit
         await p.call('Emulation.setDeviceMetricsOverride',{width:P.w,height:P.h,deviceScaleFactor:P.tel?2:1,mobile:P.tel,screenOrientation:P.tel?{type:P.w>P.h?'landscapePrimary':'portraitPrimary',angle:P.w>P.h?90:0}:undefined});
         if(P.tel){await p.call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await p.call('Emulation.setUserAgentOverride',{userAgent:UA_TEL,platform:'iPhone'});}
         await p.call('Page.addScriptToEvaluateOnNewDocument',{source:"try{if(!localStorage.cashcarSave)localStorage.cashcarSave=JSON.stringify({tuto:1,sfx:false,mus:false,vox:false,facile:0});}catch(e){}"});
-        await p.call('Page.navigate',{url:BASE+'/?dev=1&lecon=non&plaque=0&'+(mode==='public'?'public=1':'survivant=1&classe=E')});
+        await p.call('Page.navigate',{url:BASE+'/?dev=1&lecon=non&plaque=0&'+(mode==='public'?(opt.qpublic!=null?opt.qpublic:'public=1'):'survivant=1&classe=E')});
         if(mode==='public'){
           let e0=null;const tI=Date.now();while(Date.now()-tI<90000){e0=await p.ev(ETAT);if(e0.ecran==='home'&&!e0.intro)break;if(e0.intro&&Date.now()-tI>6000)await clic(p,{x:P.w/2,y:P.h/2},P.tel);await dort(1500);}
           if(!(e0.ecran==='home'&&!e0.intro))throw new Error('le menu : pas en 90 s · '+JSON.stringify(e0));
