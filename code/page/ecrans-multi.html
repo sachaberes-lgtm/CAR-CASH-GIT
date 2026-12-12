@@ -22,23 +22,23 @@
     </div>
     <div class="mDock"><button class="pbtn mBack" id="muChoixRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i>RETOUR</button></div>
   </div>
+  <!-- (2026-12-12 nuit, Sacha : « le premier écran c'est mal foutu avec la flèche qui est au milieu », les règles « ça sert à rien de le marquer aussi gros »,
+       les classes « comme dans Clash of Clans ») L'ENTRÉE : le retour en haut à gauche, le pilote et son blason, les 6 blasons de la progression
+       (ils sont aussi le choix provisoire de la classe : « essai »), les règles en une ligne discrète, puis SALLE PRIVÉE (petit) et JOUER (le lingot). -->
   <div class="muP muFond" id="muEntree">
-    <div class="mHead"><h3>SURVIVANT</h3></div>
-    <div class="mSec">TON PILOTE</div>
-    <label class="mPanel muPilote" style="--fc:var(--neoM)"><span class="muPuits"><i class="pxi pxi-voiture" aria-hidden="true"></i></span>
-      <input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
-      <span class="muCl" data-classe></span></label>
-    <div class="mSec">PARTIE CLASSEE</div>
-    <div class="mPanel muRegles" style="--fc:var(--au2)">
-      <div class="muRg"><span class="muPuits"><i class="pxi pxi-voiture" aria-hidden="true"></i></span><span>8 pilotes de ta classe <b data-classe-txt></b></span></div>
-      <div class="muRg"><span class="muPuits"><i class="muIco muBombe"></i></span><span id="muCoupInfo"></span></div>
-      <div class="muRg"><span class="muPuits"><i class="pxi pxi-trophee" aria-hidden="true"></i></span><span>Le dernier en vie gagne</span></div>
-    </div>
+    <div class="muHaut"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
+      <div class="mHead"><h3>SURVIVANT</h3></div></div>
+    <label class="mPanel muPilote" style="--fc:var(--cl)"><span class="muPilB" id="muPilB"></span>
+      <span class="muPilC"><small>TON PILOTE</small>
+        <input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
+        <span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></span></label>
+    <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai">ESSAI<i> : TOUCHE UN BLASON</i></span></div>
+    <div class="muProg" id="muProg"></div>
+    <div class="muRegle" id="muCoupInfo"></div>
     <div class="muErr" id="muErr1" role="status"></div>
     <div class="muBas">
-      <button class="pbtn wide muPrive" id="muPriveOuvre"><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
-      <div class="muFin2"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
-        <button class="pbtn pb-gold big wide" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button></div>
+      <button class="pbtn muPrive" id="muPriveOuvre"><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
+      <button class="pbtn pb-gold big wide" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button>
     </div>
     <div class="muFeuilleV" id="muFeuille" hidden>
       <div class="modIn muFeuille" role="dialog" aria-label="Salle privée">
@@ -55,8 +55,12 @@
     </div>
   </div>
   <div class="muP muFond" id="muRecherche">
-    <div class="mHead"><h3 id="muRechT">RECHERCHE...</h3></div>
-    <div class="mSec" id="muRechS"></div>
+    <!-- (2026-12-12 nuit, Sacha : « marqué la partie se lance dans tant de secondes alors que les joueurs n'ont pas fini de se connecter, c'est pas logique »)
+         tant que la salle se remplit : « RECHERCHE DE PILOTES… n / 8 » et 8 cases qui s'allument, AUCUN compte à rebours ; pleine : « PARTIE TROUVÉE ! » -->
+    <div class="mHead"><h3 id="muRechT">RECHERCHE DE PILOTES...</h3></div>
+    <div class="mPanel muRechP" style="--fc:var(--cl)"><span class="muRechB" id="muRechB"></span>
+      <span class="muRechC"><b id="muRechN"></b><small id="muRechS"></small></span>
+      <span class="muCases" id="muCases" aria-hidden="true"></span></div>
     <div class="mPanel muListe" id="muPlaces" style="--fc:var(--neoC)"></div>
     <div class="muPrepa" id="muPrepa"><div class="mSec" id="muPrepaT">PREPARATION DE LA COURSE...</div><div class="muRail"><b id="muPrepaB"></b></div></div>
     <div class="muConseil" id="muConseil"><i class="muIco muBombe"></i><span id="muConseilT"></span></div>
@@ -64,7 +68,7 @@
   </div>
   <div class="muP muFond" id="muSalle">
     <div class="mHead"><h3>SALLE PRIVEE</h3></div>
-    <div class="mPanel muCodeP" style="--fc:var(--neoC)"><span class="muCodeL"><small>CODE DE LA SALLE</small><b id="muCodeAff">----</b></span>
+    <div class="mPanel muCodeP" style="--fc:var(--neoC)"><span class="muSalleB" id="muSalleB"></span><span class="muCodeL"><small>CODE DE SALLE</small><b id="muCodeAff">----</b></span>
       <button class="pbtn pbCarre pb-cyan" id="muPartage" aria-label="Partager le code"><i class="pxi pxi-copier" aria-hidden="true"></i></button></div>
     <div class="mSec">LES PILOTES</div>
     <div class="mPanel muListe" id="muJoueurs" style="--fc:var(--neoM)"></div>
