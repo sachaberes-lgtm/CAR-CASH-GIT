@@ -13548,94 +13548,126 @@ body.muEnCourse #plq{display:none!important}
   #multi #muEntree .muBas>.pbtn.big{flex:1;width:auto;min-width:0;min-height:56px}}
 /* ===== LA LIGNE DE DÉPART (2026-12-12, session ESTHÉTIQUE, Sacha : « des plans un peu comme Asphalt » — « les 5 feux rouges sur l'écran » —
    « marqué MAUVAIS DÉPART » — « le délire fête avec les confettis ») : l'habillage de multi/multi-depart.js. Charte : rose #F24AA0 / #FF3EC8,
-   or #FFD75E, bleu nuit #141D3A, une seule police (Press Start 2P). ===== */
+   or #FFD75E, bleu nuit #141D3A, encre #05060F, une seule police (Press Start 2P, var(--pix)).
+   (2026-12-12, passe PIXELS, Sacha : « il y a des trucs qui sont pas en pixels, par exemple les feux rouges, ils sont ronds et ils sont en superposition » —
+   « il y a marqué FIGURE et GAZ en gros, c'est nul ») TOUT ICI EST EN PIXELS : aplats, bords francs, ombres dures sans flou, coins en escalier (clip-path), rien de
+   penché, aucun dégradé, aucun rayon ; les tailles en pixels ENTIERS (--u, le pixel des feux) ; les mouvements par crans (steps). ===== */
 /* le chargement : le logo, la carte, la grille des pilotes */
 #multi #muCharge{gap:10px}
-#multi .mdLogo{font-size:clamp(28px,8vmin,64px);color:#ffd75e;letter-spacing:.08em;text-shadow:4px 4px 0 #f24aa0,0 0 24px rgba(255,62,200,.55);animation:mdPop .5s cubic-bezier(.2,1.6,.4,1) both}
+#multi .mdLogo{font-size:clamp(28px,8vmin,64px);color:#ffd75e;letter-spacing:.08em;text-shadow:4px 4px 0 #f24aa0;animation:mdPop .3s steps(4) both}
 #multi .mdCarteNom{font-size:clamp(11px,2.6vmin,15px);color:#3ee8ff;letter-spacing:.18em;min-height:1em}
-#multi .mdGrille{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;width:min(640px,94vw)}
-#multi .mdGrille li{--c:#ff3ec8;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 0;background:linear-gradient(90deg,rgba(20,29,58,.95),rgba(20,29,58,.6));border-left:6px solid var(--c);
-  transform:skewX(-10deg);font-size:clamp(10px,2.3vmin,13px);text-align:left;animation:mdGlisse .45s cubic-bezier(.2,1.3,.4,1) both;min-width:0}
-#multi .mdGrille li>*{transform:skewX(10deg)}
-#multi .mdGrille b{flex:0 0 30px;text-align:center;color:#ffd75e;font-size:1.25em}
+#multi .mdGrille{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;width:min(640px,94vw)}
+#multi .mdGrille li{--c:#ff3ec8;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 6px;background:#141d3a;box-shadow:inset 6px 0 0 var(--c),0 0 0 2px #05060f;
+  font-size:clamp(10px,2.3vmin,13px);text-align:left;animation:mdGlisse .3s steps(5) both;min-width:0}
+#multi .mdGrille b{flex:0 0 30px;text-align:center;color:#ffd75e;font-size:1.25em;font-weight:normal}
 #multi .mdGrille .mdP{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#multi .mdGrille i{font-style:normal;font-size:.7em;padding:2px 4px;background:rgba(255,255,255,.18);border-radius:3px}
-#multi .mdGrille small{flex:0 1 auto;font-size:.62em;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
-#multi .mdGrille li.mdMoi{background:linear-gradient(90deg,rgba(242,74,160,.55),rgba(20,29,58,.7));outline:2px solid #ffd75e}
+#multi .mdGrille i{font-style:normal;font-size:.7em;padding:2px 4px;background:#2b3570}
+#multi .mdGrille small{flex:0 1 auto;font-size:.62em;color:#aeb7e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
+#multi .mdGrille li.mdMoi{background:#243069;box-shadow:inset 6px 0 0 var(--c),0 0 0 2px #ffd75e}
 @media (max-width:520px){#multi .mdGrille{grid-template-columns:1fr}#multi .mdGrille small{display:none}}
-/* les étiquettes au-dessus des autres */
+/* les étiquettes au-dessus des autres (multi-depart.js les écarte les unes des autres et des feux) */
 #multi #muEtiq{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#multi .mdEtiq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:3px 6px;border:2px solid #ff3ec8;border-radius:4px;background:rgba(20,29,58,.78);
-  font-size:clamp(8px,1.8vmin,11px);letter-spacing:.06em;white-space:nowrap;will-change:transform}
-#multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;border-radius:2px;background:#ffd75e;color:#141d3a}
+#multi .mdEtiq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:3px 5px;border:2px solid #ff3ec8;background:#141d3a;box-shadow:0 2px 0 #05060f;
+  font-size:8px;line-height:1;letter-spacing:.06em;white-space:nowrap;will-change:transform}
+#multi .mdEtiq b{font-weight:normal}
+#multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
+@media (min-width:700px) and (min-height:600px){#multi .mdEtiq{font-size:10px;padding:4px 6px}}
 /* l'habillage du départ */
-#multi #muDepart{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#multi #muDepart{--u:4px;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+@media (min-width:440px) and (min-height:440px){#multi #muDepart{--u:5px}}
+@media (min-width:700px) and (min-height:700px){#multi #muDepart{--u:6px}}
 #multi #muDepart[hidden]{display:none}
-#multi .mdBande{position:absolute;left:0;right:0;height:0;background:#05060f;transition:height .45s cubic-bezier(.3,0,.2,1);z-index:1}
+#multi .mdBande{position:absolute;left:0;right:0;height:0;background:#05060f;transition:height .3s steps(6);z-index:1}
 #multi .mdHaut{top:0}#multi .mdBas{bottom:0}
 #multi #muDepart.cine .mdBande{height:11vh}
 #multi #mdFlash{position:absolute;inset:0;background:#fff;opacity:0;z-index:2}
-#multi #mdFlash.coup{animation:mdFlash .3s ease-out}
-#multi #mdTitre{position:absolute;left:0;right:0;top:calc(11vh + 4vh);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:scale(1.4);transition:opacity .35s,transform .5s cubic-bezier(.2,1.4,.4,1);z-index:3}
-#multi #mdTitre b{font-weight:normal;font-size:clamp(30px,9vmin,78px);color:#ffd75e;letter-spacing:.1em;text-shadow:5px 5px 0 #f24aa0,0 0 30px rgba(255,62,200,.6)}
-#multi #mdTitre span{font-size:clamp(10px,2.4vmin,15px);letter-spacing:.2em;padding:6px 10px;background:#141d3a;border:2px solid #ff3ec8}
-#multi #mdTitre.on{opacity:1;transform:none}
-#multi #mdCarte{--c:#ff3ec8;position:absolute;left:5vw;bottom:calc(11vh + 3vh);display:flex;flex-direction:column;gap:8px;padding:12px 22px 12px 16px;border-left:10px solid var(--c);
-  background:linear-gradient(90deg,rgba(20,29,58,.96),rgba(20,29,58,.55));transform:translateX(-120%) skewX(-12deg);transition:transform .35s cubic-bezier(.2,1.2,.3,1);z-index:3;max-width:80vw}
-#multi #mdCarte.on{transform:translateX(0) skewX(-12deg)}
-#multi #mdCarte b{font-weight:normal;font-size:clamp(18px,5vmin,40px);letter-spacing:.06em;color:#fff;text-shadow:3px 3px 0 var(--c);transform:skewX(12deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#multi #mdCarte span{font-size:clamp(9px,2vmin,13px);color:#ffd75e;letter-spacing:.12em;transform:skewX(12deg)}
-#multi #mdAttente{position:absolute;right:4vw;top:calc(11vh + 2vh);padding:6px 10px;font-size:clamp(9px,1.9vmin,12px);letter-spacing:.1em;background:rgba(20,29,58,.85);border:2px solid #3ee8ff;opacity:0;transition:opacity .3s;z-index:3}
-#multi #mdAttente.on{opacity:1;animation:mdClign 1.1s steps(2) infinite}
-#multi #mdFeux{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8vh);display:flex;gap:clamp(8px,2vmin,16px);padding:clamp(10px,2.2vmin,16px) clamp(14px,3vmin,22px);
-  background:#141d3a;border:3px solid #2b3570;border-radius:14px;box-shadow:0 6px 0 #05060f;transform:translate(-50%,-30px);opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1);z-index:4}
-#multi #muDepart.feux #mdFeux{opacity:1;transform:translate(-50%,0)}
-#multi #mdFeux i{width:clamp(26px,7vmin,54px);height:clamp(26px,7vmin,54px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a2b5c,#221432 70%);box-shadow:inset 0 0 0 3px #0b0e22}
-#multi #mdFeux i.on{background:radial-gradient(circle at 35% 30%,#ffd0d8,#ff2f55 45%,#a3001f);box-shadow:inset 0 0 0 3px #0b0e22,0 0 22px 6px rgba(255,47,85,.75);animation:mdFeu .18s ease-out}
-#multi #mdGo{position:absolute;left:0;right:0;top:17%;text-align:center;font-size:clamp(60px,20vmin,170px);color:#5ee37a;text-shadow:6px 6px 0 #141d3a,0 0 40px rgba(94,227,122,.8);opacity:0;pointer-events:none;z-index:4}
-#multi #mdGo.on{animation:mdGo 1.1s ease-out both}
-#multi #mdMsg{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:clamp(18px,5.5vmin,44px);letter-spacing:.06em;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1);z-index:4;padding:0 4vw}
-#multi #mdMsg.on{opacity:1;transform:none}
+#multi #mdFlash.coup{animation:mdFlash .2s steps(3)}
+#multi #mdTitre{position:absolute;left:0;right:0;top:calc(11vh + 4vh);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity .15s steps(2);z-index:3}
+#multi #mdTitre b{font-weight:normal;font-size:clamp(30px,9vmin,78px);color:#ffd75e;letter-spacing:.1em;text-shadow:5px 5px 0 #f24aa0}
+#multi #mdTitre span{font-size:clamp(10px,2.4vmin,15px);letter-spacing:.2em;padding:6px 10px;background:#141d3a;box-shadow:0 0 0 2px #ff3ec8,0 0 0 4px #05060f}
+#multi #mdTitre.on{opacity:1}
+/* LA CARTE DE PILOTE : droite (elle était penchée), un panneau plein à bords francs, la couleur de la voiture en bande à gauche */
+#multi #mdCarte{--c:#ff3ec8;position:absolute;left:max(4vw,calc(env(safe-area-inset-left,0px) + 12px));bottom:calc(11vh + 3vh);display:flex;flex-direction:column;gap:8px;box-sizing:border-box;
+  padding:12px 16px 12px 24px;background:#141d3a;border:4px solid #05060f;box-shadow:inset 8px 0 0 var(--c),inset 0 4px 0 #2b3570,6px 6px 0 #05060f;
+  transform:translateX(calc(-100% - 8vw));visibility:hidden;transition:transform .24s steps(6),visibility 0s .24s;z-index:3;max-width:82vw}
+#multi #mdCarte.on{transform:none;visibility:visible;transition:transform .24s steps(6),visibility 0s}
+#multi #mdCarte b{font-weight:normal;font-size:clamp(16px,4.6vmin,34px);line-height:1.1;letter-spacing:.06em;color:#fff;text-shadow:3px 3px 0 #05060f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#multi #mdCarte span{font-size:clamp(8px,2vmin,12px);line-height:1.3;color:#ffd75e;letter-spacing:.12em}
+#multi #mdAttente{position:absolute;right:4vw;top:calc(11vh + 2vh);padding:6px 10px;font-size:clamp(8px,1.9vmin,12px);letter-spacing:.1em;background:#141d3a;box-shadow:0 0 0 2px #3ee8ff,0 0 0 4px #05060f;opacity:0;z-index:3}
+#multi #mdAttente.on{opacity:1;animation:mdClign 1.1s steps(1) infinite}
+/* LES CINQ FEUX : des carrés de 6 pixels (--u) dans un boîtier à coins en escalier ; allumé = aplat rouge, un pixel de reflet, une tranche sombre. Ni rond, ni dégradé, ni lueur.
+   Le HUD de course (barres, argent) est effacé jusqu'au GO (plus bas, body.mdAvant) : les feux ne recouvrent plus rien, et rien ne les recouvre. */
+#multi #mdFeux{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:calc(var(--u)*2);padding:calc(var(--u)*2);box-sizing:border-box;
+  background:#141d3a;border:var(--u) solid #05060f;box-shadow:inset 0 var(--u) 0 #2b3570;
+  clip-path:polygon(var(--u) 0,calc(100% - var(--u)) 0,calc(100% - var(--u)) var(--u),100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,var(--u) calc(100% - var(--u)),0 calc(100% - var(--u)),0 var(--u),var(--u) var(--u));
+  transform:translate(-50%,calc(-100% - 24px));visibility:hidden;transition:transform .2s steps(4),visibility 0s .2s;z-index:4}
+#multi #muDepart.feux #mdFeux{transform:translate(-50%,0);visibility:visible;transition:transform .2s steps(4),visibility 0s}
+#multi #mdFeux i{position:relative;flex:none;width:calc(var(--u)*6);height:calc(var(--u)*6);background:#1b2350;box-shadow:inset 0 0 0 var(--u) #05060f,inset 0 calc(var(--u)*-2) 0 #121838}
+#multi #mdFeux i.on{background:#ff2f55;box-shadow:inset 0 0 0 var(--u) #05060f,inset 0 calc(var(--u)*-2) 0 #b3122f;animation:mdFeu .16s steps(2)}
+#multi #mdFeux i.on::before{content:'';position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*2);width:var(--u);height:var(--u);background:#ffc2cc}
+#multi #mdGo{position:absolute;left:0;right:0;top:17%;text-align:center;font-size:clamp(60px,20vmin,170px);color:#5ee37a;text-shadow:6px 6px 0 #141d3a;opacity:0;pointer-events:none;z-index:4}
+#multi #mdGo.on{animation:mdGo 1.1s steps(11) both}
+#multi #mdMsg{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:clamp(18px,5.5vmin,44px);letter-spacing:.06em;opacity:0;z-index:4;padding:0 4vw}
+#multi #mdMsg.on{opacity:1}
 #multi #mdMsg.mauvais{color:#ff4a64;text-shadow:4px 4px 0 #141d3a}
-#multi #mdMsg.mauvais.on{animation:mdTremble .09s linear infinite}
-#multi #mdMsg.parfait{color:#ffd75e;text-shadow:4px 4px 0 #f24aa0,0 0 30px rgba(255,215,94,.9)}
-#multi #mdMsg.parfait.on{animation:mdBrille .5s ease-in-out infinite alternate}
+#multi #mdMsg.mauvais.on{animation:mdTremble .09s steps(2) infinite}
+#multi #mdMsg.parfait{color:#ffd75e;text-shadow:4px 4px 0 #f24aa0}
+#multi #mdMsg.parfait.on{animation:mdBrille .5s steps(2) infinite alternate}
 #multi #mdMsg.fig{color:#3ee8ff;text-shadow:4px 4px 0 #141d3a}
-#multi #mdSous{position:absolute;left:50%;top:calc(50% - clamp(30px,6.5vmin,52px));transform:translateX(-50%);width:max-content;max-width:90vw;padding:6px 10px;text-align:center;font-size:clamp(10px,2.4vmin,15px);letter-spacing:.12em;color:#fff;background:rgba(20,29,58,.88);border:2px solid #ff4a64;opacity:0;transition:opacity .2s;z-index:4}
-#multi #mdSous.on{opacity:.95}
-#multi #mdAide{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(96px,20vmin,140px));text-align:center;font-size:clamp(9px,2vmin,13px);letter-spacing:.1em;color:#ffd75e;
-  text-shadow:2px 2px 0 #141d3a;opacity:0;transition:opacity .25s;z-index:4}
-#multi #mdAide.on{opacity:1;animation:mdClign 1s steps(2) infinite}
-#multi #mdCmd{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2.4vh);display:flex;justify-content:center;gap:14px;opacity:0;transform:translateY(30px);transition:opacity .25s,transform .3s;z-index:5}
-#multi #muDepart.cmd #mdCmd{opacity:1;transform:none}
+#multi #mdSous{position:absolute;left:50%;top:calc(50% - clamp(30px,6.5vmin,52px));transform:translateX(-50%);width:max-content;max-width:90vw;padding:6px 10px;text-align:center;font-size:clamp(8px,2.4vmin,15px);letter-spacing:.12em;color:#fff;background:#141d3a;box-shadow:0 0 0 2px #ff4a64,0 0 0 4px #05060f;opacity:0;z-index:4}
+#multi #mdSous.on{opacity:1}
+/* le rappel (« 4e FEU = DEPART PARFAIT ») : sous le boîtier des feux, là où l'œil est déjà — il ne passe plus sur les voitures ni sur les commandes */
+#multi #mdAide{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px + var(--u)*12 + 8px);transform:translateX(-50%);width:max-content;max-width:94vw;padding:4px 6px;text-align:center;font-size:8px;line-height:1.3;letter-spacing:.08em;color:#ffd75e;
+  background:#141d3a;box-shadow:0 0 0 2px #05060f;visibility:hidden;z-index:4}
+#multi #mdAide.on{visibility:visible;animation:mdClign 1s steps(1) infinite}
+/* LES COMMANDES DU DÉPART.
+   AU CLAVIER (l'ordinateur : html.pcClavier, ou une page sans body.touch) : pas de bouton — un petit rappel des touches en bas, dessiné comme les touches de course
+   (#pcTouches .pckK, css/pc-clavier.css) : [F] FIGURE et, pendant les feux, [↑] GAZ. On peut quand même cliquer dessus. */
+#multi #mdCmd{position:absolute;left:0;right:0;bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 14px);display:flex;justify-content:flex-end;align-items:flex-end;gap:18px;box-sizing:border-box;padding:0 calc(var(--hudD,16px) + 10px);visibility:hidden;z-index:5} /* dans le coin de droite, à la place de la touche NITRO (effacée jusqu'au GO) : rien sur les voitures */
+#multi #muDepart.cmd #mdCmd{visibility:visible}
 #multi #muDepart.cmd #mdCmd button{pointer-events:auto}
-#multi #mdCmd button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:clamp(110px,26vmin,170px);min-height:clamp(58px,13vmin,84px);padding:8px 14px;
-  border:3px solid #fff;border-radius:14px;font:inherit;color:#fff;cursor:pointer;touch-action:none;box-shadow:0 5px 0 #05060f;pointer-events:none}
-#multi #mdCmd span{font-size:clamp(13px,3.2vmin,20px);letter-spacing:.06em}
-#multi #mdCmd small{font-size:clamp(7px,1.5vmin,9px);opacity:.85}
-#multi #mdCmd kbd{position:absolute;top:-10px;right:-10px;font:inherit;font-size:10px;padding:4px 6px;border-radius:6px;background:#ffd75e;color:#141d3a}
-html body.touch #multi #mdCmd kbd{display:none}
-#multi #mdFig{background:linear-gradient(180deg,#3ee8ff,#1b6fd8);border-color:#bff6ff}
-#multi #mdFig em{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:rgba(5,6,15,.5);overflow:hidden}
+#multi #mdCmd button{position:relative;display:flex;align-items:center;gap:7px;margin:0;padding:0 0 7px;border:0;border-radius:0;background:none;font:inherit;color:#fff;cursor:pointer;touch-action:none;pointer-events:none;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#multi #mdCmd span{font-size:8px;line-height:1;letter-spacing:1px;white-space:nowrap;text-shadow:0 1px 0 #17132b,1px 0 0 #17132b,-1px 0 0 #17132b,0 -1px 0 #17132b}
+#multi #mdCmd small{display:none}
+#multi #mdCmd kbd{order:-1;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:26px;height:24px;padding:0 6px;font:inherit;font-size:10px;line-height:1;color:#17132b;
+  background:#efeafb;border:2px solid #17132b;box-shadow:0 4px 0 #17132b}
+#multi #mdFig em{position:absolute;left:0;right:0;bottom:0;height:3px;background:#05060f;overflow:hidden}
 #multi #mdFig em i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd75e}
-#multi #mdGaz{background:linear-gradient(180deg,#ff6fbf,#c41e7d);border-color:#ffd0ea;display:none}
-#multi #muDepart.feux #mdGaz{display:flex}
-#multi #mdGaz.tenu{background:linear-gradient(180deg,#ffd75e,#e08a00);border-color:#fff3c4;transform:translateY(4px);box-shadow:0 1px 0 #05060f}
-#multi #mdCmd button:disabled{opacity:.38;cursor:default;filter:grayscale(.6)}
-#multi #mdCmd button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #05060f}
+#multi #mdCmd #mdGaz{display:none}
+#multi #muDepart.feux #mdCmd #mdGaz{display:flex}
+#multi #mdGaz.tenu kbd,#multi #mdCmd button:active:not(:disabled) kbd{transform:translateY(3px);box-shadow:0 1px 0 #17132b;background:#ffd75e}
+#multi #mdCmd button:disabled{opacity:.4;cursor:default}
+/* AU DOIGT (body.touch hors version PC, la détection du jeu : moteur/mobile-tactile.js) : deux touches carrées à la taille des commandes de course, dans les COINS du bas
+   (FIGURE à gauche, GAZ à droite, à la place du pouce NITRO, effacé jusqu'au GO) : les voitures restent visibles au milieu. Gaucher : inversées, comme le pouce. */
+html:not(.pcClavier) body.touch #multi #mdCmd{justify-content:space-between;padding:0 calc(var(--hudD,16px) + 8px);bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px)}
+html:not(.pcClavier) body.touch.gaucher #multi #mdCmd{flex-direction:row-reverse}
+html:not(.pcClavier) body.touch #multi #mdCmd button{--f:#00b8d9;--fo:#007d99;--fl:#7df3ff;flex-direction:column;justify-content:center;gap:6px;box-sizing:border-box;width:88px;height:88px;padding:0 0 8px;
+  background:var(--f);border:4px solid #05060f;box-shadow:inset 0 4px 0 var(--fl),inset 0 -8px 0 var(--fo);
+  clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px)}
+@media (max-height:420px){html:not(.pcClavier) body.touch #multi #mdCmd button{width:72px;height:72px}}
+html:not(.pcClavier) body.touch #multi #mdCmd span{font-size:10px;text-shadow:0 2px 0 #05060f}
+html:not(.pcClavier) body.touch #multi #mdCmd small{display:block;font-size:6px;line-height:1;letter-spacing:0;white-space:nowrap;color:#05060f}
+html:not(.pcClavier) body.touch #multi #mdCmd kbd{display:none}
+html:not(.pcClavier) body.touch #multi #mdFig em{left:10px;right:10px;bottom:10px;height:4px}
+html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz{--f:#ff8a24;--fo:#c2520a;--fl:#ffc27a}
+html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu,html:not(.pcClavier) body.touch #multi #mdCmd button:active:not(:disabled){box-shadow:inset 0 6px 0 var(--fo),inset 0 -2px 0 var(--fo);padding-top:6px}
+html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a00;--fl:#fff3c4}
 #multi #mdPluie{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}
 #multi .mdBillet{position:absolute;top:0;width:30px;height:16px;background:var(--neoV,#5ee37a);box-shadow:inset 0 0 0 2px var(--cashO,#7dff9b),inset 0 0 0 4px var(--cash,#05240f)}
-/* pendant les plans de la présentation : le HUD et les commandes tactiles laissent l'image ; avant le GO, les commandes tactiles du jeu sont remplacées par GAZ et FIGURE */
+/* pendant les plans de la présentation : le HUD et les commandes tactiles laissent l'image ; avant le GO, le HUD de course s'efface (les feux prennent le haut de l'écran) et
+   les commandes tactiles du jeu sont remplacées par GAZ et FIGURE */
 body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} /* rien ici ne touche le solo : ces classes ne sont posées que par multi-depart.js */
-body.mdAvant #touchCtl{opacity:0;pointer-events:none}
-@keyframes mdPop{from{opacity:0;transform:scale(.4)}}
-@keyframes mdGlisse{from{opacity:0;transform:translateX(-40px) skewX(-10deg)}}
-@keyframes mdFlash{from{opacity:.85}to{opacity:0}}
-@keyframes mdClign{50%{opacity:.35}}
-@keyframes mdFeu{from{transform:scale(1.35)}}
-@keyframes mdGo{0%{opacity:0;transform:scale(2.6)}15%{opacity:1;transform:scale(.92)}25%{transform:scale(1.05)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+body.mdAvant #hud{opacity:0;pointer-events:none}
+body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
+@keyframes mdPop{from{opacity:0;transform:scale(.5)}}
+@keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}
+@keyframes mdFlash{from{opacity:.6}to{opacity:0}}
+@keyframes mdClign{50%{opacity:.4}}
+@keyframes mdFeu{from{background:#fff}}
+@keyframes mdGo{0%{opacity:0;transform:scale(2)}18%{opacity:1;transform:scale(1)}72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 @keyframes mdTremble{0%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}100%{transform:translate(-3px,1px)}}
-@keyframes mdBrille{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+@keyframes mdBrille{from{color:#ffd75e}to{color:#fff6c9}}
 @media (prefers-reduced-motion:reduce){#multi #mdMsg.mauvais.on,#multi #mdMsg.parfait.on,#multi #mdAttente.on,#multi #mdAide.on{animation:none}}
 /* GO! n'existe que par son animation : sans mouvement (règle plus haut, #multi *), il reste lisible le temps de sa classe */
 @media (prefers-reduced-motion:reduce){#multi #mdGo.on{opacity:1}}
@@ -105574,7 +105606,11 @@ window.dbgBanc=function(){ return {id:SP.id,lien:SP.ws?SP.ws.readyState:-1,t0:SP
    multi-ecrans.js (chargement, présentation, noms des bots) ; serveur-multi/serveur.cjs (decompteMs : 7 s, le temps des cinq feux).
    LES CAISSES DES AUTRES (MULTI.maille, remplacée ici) : une silhouette basse à la couleur et aux cotes de leur voiture (le vrai modèle reste à faire).
    Les bots enregistrés partent tous du même point : on les montre sur leur case, puis ils glissent vers leur trace en 2,5 s après leur départ.
-   window.dbgDepart() : l'état ; dbgDepart('route') : la forme des 250 premiers mètres (cap et dénivelé). */
+   window.dbgDepart() : l'état ; dbgDepart('route') : la forme des 250 premiers mètres (cap et dénivelé) ; dbgDepart('air') : brume, exposition, bloom, ciel, nuages, lumières ;
+   dbgDepartSans() : la liste des pièces du décor, dbgDepartSans('1',true) en cache une, dbgDepartSans('decor',true) tout, dbgDepartSans('eclat',k) règle leur valeur (D.ECLAT).
+   (2026-12-12, passe PIXELS, Sacha : « pas en pixels… les feux rouges, ils sont ronds et ils sont en superposition » — « FIGURE et GAZ en gros, c'est nul » — « du violet dans
+   les nuages au début ») : feux carrés (portique et HUD, un seul jeu à l'écran à la fois), fumée carrée, ballons à facettes, toiles nettes, étiquettes qui ne se chevauchent
+   plus, le décor sous le seuil du bloom (D.ECLAT : c'était le violet), le HUD de course effacé jusqu'au GO ; l'habillage est à la fin de css/multi.css. */
 MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
@@ -105719,7 +105755,7 @@ MULTI.D=(function(){
   };
 
   /* ----- LE DÉCOR : un module posé en tête de piste, le même pour toutes les cartes ----- */
-  const toile=function(w,h,dessin){ const c=document.createElement('canvas'); c.width=w; c.height=h; dessin(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; };
+  const toile=function(w,h,dessin){ const c=document.createElement('canvas'); c.width=w; c.height=h; dessin(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.anisotropy=4; t.magFilter=THREE.NearestFilter; /* de près : des pixels nets, pas un texte lissé */ return t; };
   const banniere=function(texte,fond,encre){ return toile(1024,192,function(x,w,h){ x.fillStyle=fond; x.fillRect(0,0,w,h); x.fillStyle='#ffd75e'; x.fillRect(0,0,w,10); x.fillRect(0,h-10,w,10);
     x.font='82px "Press Start 2P", monospace'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#141d3a'; x.fillText(texte,w/2+7,h/2+12); x.fillStyle=encre; x.fillText(texte,w/2,h/2+5); }); };
   const lisse=function(c){ return new THREE.MeshBasicMaterial({color:c}); };
@@ -105763,13 +105799,16 @@ MULTI.D=(function(){
     for(const sg of [1,-1]){ const p=new THREE.Mesh(pan,new THREE.MeshBasicMaterial({map:tex})); p.position.set(0,12.6,sg*.6); if(sg<0)p.rotation.y=Math.PI; g.add(p); }
     /* LES CINQ FEUX, sous la poutre, tournés vers la grille (derrière la ligne : −z) */
     boite(12.4,2.5,.8,mat(0x141d3a),0,9.4,0,g);
-    const disque=new THREE.CircleGeometry(.85,24); D.feux=[]; D.halos=[];
-    for(let i=0;i<5;i++){
-      const f=new THREE.Mesh(disque,lisse(0x33204a)); f.position.set((2-i)*2.35,9.4,-.42); /* (2-i) : le 1er feu à GAUCHE vu de la grille (l'axe x du repère pointe à gauche de l'écran) */ f.rotation.y=Math.PI; g.add(f); D.feux.push(f);
-      const h=new THREE.Sprite(new THREE.SpriteMaterial({map:halo(),color:0xff2f55,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); h.scale.set(3.2,3.2,1); h.position.set((2-i)*2.35,9.4,-.9); g.add(h); D.halos.push(h);
+    /* (2026-12-12, Sacha : « les feux rouges, ils sont ronds et ils sont en superposition ») des feux en PIXELS : un carré dans son cadre d'encre, un reflet carré quand il
+       s'allume — ni disque, ni halo flou (le halo additif passait en plus dans le bloom). Éteints : bleu nuit (ils étaient violets). */
+    const carre=new THREE.PlaneGeometry(1.5,1.5), cadre=new THREE.PlaneGeometry(1.94,1.94), reflet=new THREE.PlaneGeometry(.36,.36), encre=lisse(0x05060f), clair=lisse(0xffc2cc), fg=new THREE.Group(); D.feux=[]; D.halos=[]; D.feuxG=fg; g.add(fg);
+    for(let i=0;i<5;i++){ const xx=(2-i)*2.35; /* (2-i) : le 1er feu à GAUCHE vu de la grille (l'axe x du repère pointe à gauche de l'écran) */
+      const k=new THREE.Mesh(cadre,encre); k.position.set(xx,9.4,-.41); k.rotation.y=Math.PI; fg.add(k);
+      const f=new THREE.Mesh(carre,lisse(D.FEU_0)); f.position.set(xx,9.4,-.43); f.rotation.y=Math.PI; fg.add(f); D.feux.push(f);
+      const h=new THREE.Mesh(reflet,clair); h.position.set(xx+.39,9.79,-.45); h.rotation.y=Math.PI; h.visible=false; fg.add(h); D.halos.push(h);
     }
     /* les ballons aux piliers */
-    const cols=[0xff3ec8,0xffd75e,D.accent], nbB=allege()?7:11, bal=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,9),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x331a2a}),2*nbB), cc=new THREE.Color();
+    const cols=[0xff3ec8,0xffd75e,D.accent], nbB=allege()?7:11, bal=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x331a2a,flatShading:true}),2*nbB), cc=new THREE.Color();
     let r=hache('ballons'+MULTI.graine),ib=0; const rnd=function(){ r=Math.imul(r^(r>>>15),2246822519)>>>0; r=(r^(r>>>13))>>>0; return (r%10000)/10000; };
     for(const sg of [-1,1])for(let k=0;k<nbB;k++){ o.position.set(sg*(R+1.2)+(rnd()-.5)*3.4,13.6+rnd()*3.6,(rnd()-.5)*3); o.rotation.set(0,0,0); o.scale.set(.85,1.05,.85); o.updateMatrix(); bal.setMatrixAt(ib,o.matrix); bal.setColorAt(ib,cc.setHex(cols[k%3])); ib++; }
     g.add(bal); par.add(g);
@@ -105800,7 +105839,7 @@ MULTI.D=(function(){
   };
   const dirigeables=function(par){
     const pub=banniere('CASH CAR','#141d3a','#ffd75e'), L=allege()?[{x:-95,y:52,z:260}]:[{x:-95,y:52,z:260},{x:120,y:70,z:380}];
-    for(const d of L){ const z=new THREE.Group(); const c=new THREE.Mesh(new THREE.SphereGeometry(10,20,14),mat(0xf24aa0,{emissive:0x441030})); c.scale.set(1,1,2.6); z.add(c);
+    for(const d of L){ const z=new THREE.Group(); const c=new THREE.Mesh(new THREE.SphereGeometry(10,12,8),mat(0xf24aa0,{emissive:0x441030,flatShading:true})); c.scale.set(1,1,2.6); z.add(c);
       const p=new THREE.Mesh(new THREE.PlaneGeometry(30,5.6),new THREE.MeshBasicMaterial({map:pub,side:THREE.DoubleSide})); p.rotation.y=Math.PI/2; p.position.x=10.4; z.add(p);
       z.position.set(d.x,d.y,d.z); par.add(z); }
   };
@@ -105826,22 +105865,29 @@ MULTI.D=(function(){
   /* LA FUMÉE (la mienne : celle du jeu est figée tant que la partie est en pause) */
   const FUM=[];
   const fumeeCree=function(par){ FUM.length=0; const n=allege()?18:30;
-    for(let i=0;i<n;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:halo(),color:0xc8b8e8,transparent:true,opacity:0,depthWrite:false})); s.visible=false; par.add(s); FUM.push({s:s,v:V(),vie:0,t0:1,tail:1}); } };
+    for(let i=0;i<n;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({color:0xe6eaf0,transparent:true,opacity:0,depthWrite:false})); /* (12/12) des bouffées CARRÉES, gris clair : la tache floue lavande n'était pas dans le style du jeu */ s.visible=false; par.add(s); FUM.push({s:s,v:V(),vie:0,t0:1,tail:1}); } };
   let fumI=0;
   const fumer=function(pos,q,dense){ /* deux bouffées aux roues arrière de la caisse (pos, q) */
     for(const sg of [-1,1]){ const f=FUM[fumI++%FUM.length]; if(!f)return;
       v1.set(sg*1.05,.35,-1.7).applyQuaternion(q).add(pos); f.s.position.copy(v1);
       f.v.set(sg*(.8+Math.random()*1.4),.6+Math.random()*1.1,-(1.2+Math.random()*2)).applyQuaternion(q);
-      f.vie=f.t0=(dense?1.1:.7)+Math.random()*.4; f.tail=dense?1.4:.9; f.s.visible=true; f.s.material.color.setHex(dense?0xb8a8d8:0xd9d0ff); f.dense=dense; }
+      f.vie=f.t0=(dense?1.1:.7)+Math.random()*.4; f.tail=dense?.8:.5; f.s.visible=true; f.s.material.color.setHex(dense?0xc4cad4:0xeef1f5); f.dense=dense; }
   };
   const fumeeTick=function(dt){ for(const f of FUM){ if(f.vie<=0){ if(f.s.visible)f.s.visible=false; continue; } f.vie-=dt; const u=1-f.vie/f.t0;
     f.s.position.addScaledVector(f.v,dt); f.v.multiplyScalar(Math.exp(-dt*1.5)); const t=f.tail*(1+u*2.6); f.s.scale.set(t,t,1); f.s.material.opacity=Math.max(0,(1-u)*(f.dense?.62:.42)); } };
 
+  D.FEU_0=0x1b2350; D.FEU_1=0xff2f55;
+  /* (2026-12-12, Sacha : « il y a du violet dans les nuages au début ») MESURÉ sur la carte nuages, décor affiché / caché à caméra égale : les matières du décor sont sans
+     éclairage (MeshBasicMaterial) et à pleine valeur — le damier blanc, les drapeaux, les néons roses et bleus, les confettis dépassaient le seuil du bloom, qui
+     étalait un voile rose-bleu (violet) sur tout le ciel et les nuages jusqu'au départ. Leur valeur est ramenée sous le seuil, une fois, à la construction. */
+  D.ECLAT=.66;
+  D.eclat=function(g,k){ const vus=[]; g.traverse(function(o){ const m=o.material; if(!m||!m.isMeshBasicMaterial||vus.indexOf(m)>=0)return; vus.push(m); if(!m.userData.c0)m.userData.c0=m.color.clone(); m.color.copy(m.userData.c0).multiplyScalar(k); }); return vus.length; };
   D.batir=function(){
     const R=typeof ROAD_HALF!=='undefined'?ROAD_HALF:28;
     const g=new THREE.Group(); g.name='ligneDepart';
     const rep=new THREE.Group(); rep.position.copy(LG.p); v1.crossVectors(LG.n,LG.t).normalize(); m4.makeBasis(v1,LG.n,LG.t); rep.quaternion.setFromRotationMatrix(m4); g.add(rep); D.repere=rep;
     g.add(sol(R)); portique(R,rep); g.add(fete(R)); dirigeables(rep); D.conf=confettis(R,rep); fumeeCree(g);
+    D.eclat(g,D.ECLAT);
     return g;
   };
 
@@ -105976,7 +106022,7 @@ MULTI.D=(function(){
 
     /* --- l'air de la carte : la brume, le contre-jour et l'œil qui s'adapte (maps/nuages-vitrail.js, updateClouds) ne se calculent que dans la
        simulation, figée jusqu'au GO : sans ça, la grille gardait la lumière du MENU, puis basculait d'un coup au départ (MESURÉ, ville d'orage) --- */
-    if(avant)try{ updateClouds(dt,tS!=null?tS:now/1000); }catch(e){}
+    if(avant&&!D.dbgSansAir)try{ updateClouds(dt,tS!=null?tS:now/1000); }catch(e){}
     /* --- la caméra, avant le départ --- */
     let cine=false;
     if(avant&&D.prete){
@@ -106036,7 +106082,9 @@ MULTI.D=(function(){
 
     /* --- le décor : feux, drapeaux, confettis, fumée --- */
     if(D.decor){
-      D.feux.forEach(function(m,i){ const on=i<f.n; m.material.color.setHex(on?0xff2f55:0x33204a); D.halos[i].material.opacity=on?.75:0; });
+      D.feux.forEach(function(m,i){ const on=i<f.n; m.material.color.setHex(on?D.FEU_1:D.FEU_0); D.halos[i].visible=on; });
+      /* UN SEUL jeu de feux à l'écran : pendant le décompte, ceux du HUD (#mdFeux) ; ceux du portique, que la caméra de départ cadre juste derrière eux, s'effacent (ils restent pour les plans de la présentation et après le GO) */
+      if(D.feuxG)D.feuxG.visible=!(avant&&t0&&h>=f.L1-700);
       const tw=now/1000; D.drapeaux.forEach(function(m){ q1.setFromAxisAngle(ax.set(0,1,0),Math.sin(tw*3+m.userData.k*1.7)*.3*m.userData.sg); m.quaternion.copy(m.userData.q0).multiply(q1); });
       if(D.conf)animConfettis(D.conf,tw-(D.tP0||now)/1000,D.lache?(now-D.confT0)/1000:-1);
       fumeeTick(dt);
@@ -106048,28 +106096,46 @@ MULTI.D=(function(){
 
   /* ----- les étiquettes au-dessus des autres : pseudo à leur couleur, BOT en petit ----- */
   D.etiq={};
+  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0;
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
     const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
+    EQ.length=0;
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; let e=D.etiq[id];
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
-      const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; }
+      const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; e._w=0; }
       const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false);
       if(vu){ v3.set(0,2.7,0).applyQuaternion(M.quaternion).add(M.position); const loin=camera.position.distanceTo(v3); v3.project(camera);
         vu=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1&&loin<140;
-        if(vu){ e.style.transform='translate('+((v3.x+1)/2*W).toFixed(1)+'px,'+((1-v3.y)/2*H).toFixed(1)+'px) translate(-50%,-100%)'; e.style.opacity=loin>90?((140-loin)/50).toFixed(2):'1';
+        if(vu){ e._x=(v3.x+1)/2*W; e._y=(1-v3.y)/2*H; e._d=loin; EQ.push(e);
           const c=hex(M.userData.couleur||0xff3ec8); if(e._c!==c){ e._c=c; e.style.borderColor=c; } } }
-      if(e._v!==vu){ e._v=vu; e.style.display=vu?'':'none'; } }
+      if(!vu&&e._v!==false){ e._v=false; e.style.display='none'; } }
+    /* (2026-12-12, Sacha : « en superposition ») de la plus proche à la plus lointaine : une étiquette qui en toucherait une autre, ou les feux du départ, monte d'un cran,
+       puis de deux ; sans place, elle s'efface (sur la grille, les huit noms se chevauchaient en tas) */
+    EQ.sort(function(a,b){ return a._d-b._d; }); POSES.length=0;
+    const R=el('muDepart'), fx=!!(R&&!R.hidden&&R.classList.contains('feux'));
+    if(fx){ const n=performance.now(); if(!feuxR||n-feuxRA>400){ feuxR=el('mdFeux').getBoundingClientRect(); feuxRA=n; } }
+    for(let q=0;q<EQ.length;q++){ const e=EQ[q];
+      if(!e._w){ if(e._v!==true){ e.style.display=''; e._v=true; } e._w=e.offsetWidth||80; e._h=e.offsetHeight||18; }
+      let ok=false,y=e._y;
+      for(let k=0;k<3&&!ok;k++){ const x0=e._x-e._w/2-3,x1=e._x+e._w/2+3,y0=y-e._h-2,y1=y+1; ok=true;
+        if(fx&&x1>feuxR.left&&x0<feuxR.right&&y1>feuxR.top&&y0<feuxR.bottom+18)ok=false;
+        for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
+        if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
+      if(ok){ e.style.transform='translate('+Math.round(e._x)+'px,'+Math.round(y)+'px) translate(-50%,-100%)'; e.style.opacity=e._d>90?((140-e._d)/50).toFixed(2):'1'; }
+      if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
   };
 
   /* ----- le HUD du départ (page/ecrans-multi.html : #muDepart) ----- */
+  /* au doigt ou au clavier : la même règle que le reste du jeu (body.touch, sauf la vraie version PC html.pcClavier ; voir tutoTouche, interface/auto-ecole.js) */
+  const tactile=function(){ return document.body.classList.contains('touch')&&!(typeof PC_CLAVIER!=='undefined'&&PC_CLAVIER); };
   D.message=function(t,cl,ms){ D.msg=t; D.msgCl=cl; D.msgA=performance.now(); D.msgMs=ms; const m=el('mdMsg'); if(!m)return; m.textContent=t; m.className=cl+(t?' on':''); };
   D.sous=function(t,ms){ const m=el('mdSous'); if(!m)return; m.textContent=t; m.classList.toggle('on',!!t); D.sousA=performance.now(); D.sousMs=ms; };
   D.dom=function(on){
     const R=el('muDepart'); if(!R)return; R.hidden=!on;
     if(!on)document.body.classList.remove('mdAvant');
     if(on){ D.message('','',0); D.sous('',0); el('mdGo').classList.remove('on'); el('mdCarte').classList.remove('on');
-      el('mdAide').textContent=(typeof TCTL!=='undefined'&&TCTL.on)||('ontouchstart' in window)?'GAZ AU 4e FEU : DEPART PARFAIT':'↑ AU 4e FEU : DEPART PARFAIT';
+      el('mdAide').textContent=tactile()?'GAZ AU 4e FEU = DEPART PARFAIT':'4e FEU = DEPART PARFAIT';
       el('mdFeux').querySelectorAll('i').forEach(function(i){ i.classList.remove('on'); }); R._n=-1; }
   };
   D.hud=function(h,t0,f,now,avant,cine){
@@ -106119,7 +106185,7 @@ MULTI.D=(function(){
 
   /* ----- le ménage ----- */
   D.nettoyer=function(garderEtiq){
-    if(D.decor){ try{ scene.remove(D.decor); D.decor.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material){ if(o.material.map)o.material.map.dispose(); o.material.dispose(); } }); }catch(e){} D.decor=null; D.repere=null; D.conf=null; D.feux=[]; D.halos=[]; D.drapeaux=[]; FUM.length=0; }
+    if(D.decor){ try{ scene.remove(D.decor); D.decor.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material){ if(o.material.map)o.material.map.dispose(); o.material.dispose(); } }); }catch(e){} D.decor=null; D.repere=null; D.conf=null; D.feuxG=null; D.feux=[]; D.halos=[]; D.drapeaux=[]; FUM.length=0; }
     if(!garderEtiq){ const b=el('muEtiq'); if(b)b.textContent=''; D.etiq={}; }
   };
   D.fin=function(){
@@ -106149,12 +106215,22 @@ MULTI.D=(function(){
       for(let k=0;k<=250;k+=25){ frameAt(k,F1); v1.copy(F1.t).addScaledVector(n0,-F1.t.dot(n0)).normalize(); v2.copy(t0).addScaledVector(n0,-t0.dot(n0)).normalize();
         r.push({s:k,cap:+(Math.acos(Math.min(1,v1.dot(v2)))*57.3).toFixed(1),pente:+(Math.asin(Math.max(-1,Math.min(1,F1.t.dot(n0))))*57.3).toFixed(1),dh:+(v3.subVectors(F1.p,p0).dot(n0)).toFixed(1)}); } }catch(e){ return String(e); }
       return {carte:MULTI.tirage&&MULTI.tirage[0]&&MULTI.tirage[0].carte,route:r}; }
+    if(q==='air'){ /* l'air de l'image (les captures avant / après le GO) : brume, exposition, bloom, ciel, lumières */
+      const r={fog:[Math.round(scene.fog.near),Math.round(scene.fog.far),scene.fog.color.getHexString()],fond:scene.background&&scene.background.isColor?scene.background.getHexString():null,ciel:{},lum:[]};
+      try{ r.expo=+acesPass.uniforms.uExposure.value.toFixed(3); r.bloom=+bloomPass.strength.toFixed(3); }catch(e){}
+      const dit=function(v){ return v==null?undefined:v.isColor?v.getHexString():typeof v==='number'?+v.toFixed(3):v.toArray?v.toArray().map(function(x){ return +(+x).toFixed(3); }).join(' '):undefined; };
+      try{ for(const k in skyU)r.ciel[k]=dit(skyU[k].value); }catch(e){}
+      r.nuages={}; try{ for(const k in N8_U)r.nuages[k]=dit(N8_U[k].value); for(const k in GFX_U)r.nuages['g.'+k]=dit(GFX_U[k].value); r.nuages.opa=+CLOUD_MAT.opacity.toFixed(2); }catch(e){}
+      scene.traverse(function(o){ if(o.isLight)r.lum.push(o.type.slice(0,4)+' '+o.color.getHexString()+' '+(+o.intensity).toFixed(2)+(o.groundColor?' '+o.groundColor.getHexString():'')); });
+      return r; }
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
       decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length};
   };
   window.dbgDepartFige=function(t){ D.figeT=(t==null?null:+t); return D.figeT; }; /* fige la présentation à t secondes (les captures) ; sans argument : la relâche */
+  window.dbgDepartSans=function(q,on){ if(q==='air'){ D.dbgSansAir=!!on; return q; } if(q==='eclat')return D.decor?D.eclat(D.decor,+on):null; if(!D.decor)return null; if(q==null){ const r=[]; D.decor.children.forEach(function(c,i){ r.push(i+':'+c.type+(c.name?' '+c.name:'')+' v'+(+c.visible)); if(c===D.repere)c.children.forEach(function(k,j){ r.push(' '+i+'.'+j+':'+k.type+' v'+(+k.visible)); }); }); return r; }
+    if(q==='decor'){ D.decor.visible=!on; return q; } const ij=String(q).split('.'); let o=D.decor.children[+ij[0]]; if(ij.length>1&&o)o=o.children[+ij[1]]; if(o)o.visible=!on; return o?o.type:null; };
   window.dbgDepartGaz=function(){ D.gaz(); return D.dep; };
   window.dbgDepartFigure=function(){ D.figure(); return D.figs.length; };
   return D;

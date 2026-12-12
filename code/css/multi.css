@@ -314,94 +314,126 @@ body.muEnCourse #plq{display:none!important}
   #multi #muEntree .muBas>.pbtn.big{flex:1;width:auto;min-width:0;min-height:56px}}
 /* ===== LA LIGNE DE DÉPART (2026-12-12, session ESTHÉTIQUE, Sacha : « des plans un peu comme Asphalt » — « les 5 feux rouges sur l'écran » —
    « marqué MAUVAIS DÉPART » — « le délire fête avec les confettis ») : l'habillage de multi/multi-depart.js. Charte : rose #F24AA0 / #FF3EC8,
-   or #FFD75E, bleu nuit #141D3A, une seule police (Press Start 2P). ===== */
+   or #FFD75E, bleu nuit #141D3A, encre #05060F, une seule police (Press Start 2P, var(--pix)).
+   (2026-12-12, passe PIXELS, Sacha : « il y a des trucs qui sont pas en pixels, par exemple les feux rouges, ils sont ronds et ils sont en superposition » —
+   « il y a marqué FIGURE et GAZ en gros, c'est nul ») TOUT ICI EST EN PIXELS : aplats, bords francs, ombres dures sans flou, coins en escalier (clip-path), rien de
+   penché, aucun dégradé, aucun rayon ; les tailles en pixels ENTIERS (--u, le pixel des feux) ; les mouvements par crans (steps). ===== */
 /* le chargement : le logo, la carte, la grille des pilotes */
 #multi #muCharge{gap:10px}
-#multi .mdLogo{font-size:clamp(28px,8vmin,64px);color:#ffd75e;letter-spacing:.08em;text-shadow:4px 4px 0 #f24aa0,0 0 24px rgba(255,62,200,.55);animation:mdPop .5s cubic-bezier(.2,1.6,.4,1) both}
+#multi .mdLogo{font-size:clamp(28px,8vmin,64px);color:#ffd75e;letter-spacing:.08em;text-shadow:4px 4px 0 #f24aa0;animation:mdPop .3s steps(4) both}
 #multi .mdCarteNom{font-size:clamp(11px,2.6vmin,15px);color:#3ee8ff;letter-spacing:.18em;min-height:1em}
-#multi .mdGrille{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;width:min(640px,94vw)}
-#multi .mdGrille li{--c:#ff3ec8;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 0;background:linear-gradient(90deg,rgba(20,29,58,.95),rgba(20,29,58,.6));border-left:6px solid var(--c);
-  transform:skewX(-10deg);font-size:clamp(10px,2.3vmin,13px);text-align:left;animation:mdGlisse .45s cubic-bezier(.2,1.3,.4,1) both;min-width:0}
-#multi .mdGrille li>*{transform:skewX(10deg)}
-#multi .mdGrille b{flex:0 0 30px;text-align:center;color:#ffd75e;font-size:1.25em}
+#multi .mdGrille{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;width:min(640px,94vw)}
+#multi .mdGrille li{--c:#ff3ec8;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 6px;background:#141d3a;box-shadow:inset 6px 0 0 var(--c),0 0 0 2px #05060f;
+  font-size:clamp(10px,2.3vmin,13px);text-align:left;animation:mdGlisse .3s steps(5) both;min-width:0}
+#multi .mdGrille b{flex:0 0 30px;text-align:center;color:#ffd75e;font-size:1.25em;font-weight:normal}
 #multi .mdGrille .mdP{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#multi .mdGrille i{font-style:normal;font-size:.7em;padding:2px 4px;background:rgba(255,255,255,.18);border-radius:3px}
-#multi .mdGrille small{flex:0 1 auto;font-size:.62em;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
-#multi .mdGrille li.mdMoi{background:linear-gradient(90deg,rgba(242,74,160,.55),rgba(20,29,58,.7));outline:2px solid #ffd75e}
+#multi .mdGrille i{font-style:normal;font-size:.7em;padding:2px 4px;background:#2b3570}
+#multi .mdGrille small{flex:0 1 auto;font-size:.62em;color:#aeb7e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
+#multi .mdGrille li.mdMoi{background:#243069;box-shadow:inset 6px 0 0 var(--c),0 0 0 2px #ffd75e}
 @media (max-width:520px){#multi .mdGrille{grid-template-columns:1fr}#multi .mdGrille small{display:none}}
-/* les étiquettes au-dessus des autres */
+/* les étiquettes au-dessus des autres (multi-depart.js les écarte les unes des autres et des feux) */
 #multi #muEtiq{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#multi .mdEtiq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:3px 6px;border:2px solid #ff3ec8;border-radius:4px;background:rgba(20,29,58,.78);
-  font-size:clamp(8px,1.8vmin,11px);letter-spacing:.06em;white-space:nowrap;will-change:transform}
-#multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;border-radius:2px;background:#ffd75e;color:#141d3a}
+#multi .mdEtiq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:3px 5px;border:2px solid #ff3ec8;background:#141d3a;box-shadow:0 2px 0 #05060f;
+  font-size:8px;line-height:1;letter-spacing:.06em;white-space:nowrap;will-change:transform}
+#multi .mdEtiq b{font-weight:normal}
+#multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
+@media (min-width:700px) and (min-height:600px){#multi .mdEtiq{font-size:10px;padding:4px 6px}}
 /* l'habillage du départ */
-#multi #muDepart{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#multi #muDepart{--u:4px;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+@media (min-width:440px) and (min-height:440px){#multi #muDepart{--u:5px}}
+@media (min-width:700px) and (min-height:700px){#multi #muDepart{--u:6px}}
 #multi #muDepart[hidden]{display:none}
-#multi .mdBande{position:absolute;left:0;right:0;height:0;background:#05060f;transition:height .45s cubic-bezier(.3,0,.2,1);z-index:1}
+#multi .mdBande{position:absolute;left:0;right:0;height:0;background:#05060f;transition:height .3s steps(6);z-index:1}
 #multi .mdHaut{top:0}#multi .mdBas{bottom:0}
 #multi #muDepart.cine .mdBande{height:11vh}
 #multi #mdFlash{position:absolute;inset:0;background:#fff;opacity:0;z-index:2}
-#multi #mdFlash.coup{animation:mdFlash .3s ease-out}
-#multi #mdTitre{position:absolute;left:0;right:0;top:calc(11vh + 4vh);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:scale(1.4);transition:opacity .35s,transform .5s cubic-bezier(.2,1.4,.4,1);z-index:3}
-#multi #mdTitre b{font-weight:normal;font-size:clamp(30px,9vmin,78px);color:#ffd75e;letter-spacing:.1em;text-shadow:5px 5px 0 #f24aa0,0 0 30px rgba(255,62,200,.6)}
-#multi #mdTitre span{font-size:clamp(10px,2.4vmin,15px);letter-spacing:.2em;padding:6px 10px;background:#141d3a;border:2px solid #ff3ec8}
-#multi #mdTitre.on{opacity:1;transform:none}
-#multi #mdCarte{--c:#ff3ec8;position:absolute;left:5vw;bottom:calc(11vh + 3vh);display:flex;flex-direction:column;gap:8px;padding:12px 22px 12px 16px;border-left:10px solid var(--c);
-  background:linear-gradient(90deg,rgba(20,29,58,.96),rgba(20,29,58,.55));transform:translateX(-120%) skewX(-12deg);transition:transform .35s cubic-bezier(.2,1.2,.3,1);z-index:3;max-width:80vw}
-#multi #mdCarte.on{transform:translateX(0) skewX(-12deg)}
-#multi #mdCarte b{font-weight:normal;font-size:clamp(18px,5vmin,40px);letter-spacing:.06em;color:#fff;text-shadow:3px 3px 0 var(--c);transform:skewX(12deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#multi #mdCarte span{font-size:clamp(9px,2vmin,13px);color:#ffd75e;letter-spacing:.12em;transform:skewX(12deg)}
-#multi #mdAttente{position:absolute;right:4vw;top:calc(11vh + 2vh);padding:6px 10px;font-size:clamp(9px,1.9vmin,12px);letter-spacing:.1em;background:rgba(20,29,58,.85);border:2px solid #3ee8ff;opacity:0;transition:opacity .3s;z-index:3}
-#multi #mdAttente.on{opacity:1;animation:mdClign 1.1s steps(2) infinite}
-#multi #mdFeux{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8vh);display:flex;gap:clamp(8px,2vmin,16px);padding:clamp(10px,2.2vmin,16px) clamp(14px,3vmin,22px);
-  background:#141d3a;border:3px solid #2b3570;border-radius:14px;box-shadow:0 6px 0 #05060f;transform:translate(-50%,-30px);opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1);z-index:4}
-#multi #muDepart.feux #mdFeux{opacity:1;transform:translate(-50%,0)}
-#multi #mdFeux i{width:clamp(26px,7vmin,54px);height:clamp(26px,7vmin,54px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a2b5c,#221432 70%);box-shadow:inset 0 0 0 3px #0b0e22}
-#multi #mdFeux i.on{background:radial-gradient(circle at 35% 30%,#ffd0d8,#ff2f55 45%,#a3001f);box-shadow:inset 0 0 0 3px #0b0e22,0 0 22px 6px rgba(255,47,85,.75);animation:mdFeu .18s ease-out}
-#multi #mdGo{position:absolute;left:0;right:0;top:17%;text-align:center;font-size:clamp(60px,20vmin,170px);color:#5ee37a;text-shadow:6px 6px 0 #141d3a,0 0 40px rgba(94,227,122,.8);opacity:0;pointer-events:none;z-index:4}
-#multi #mdGo.on{animation:mdGo 1.1s ease-out both}
-#multi #mdMsg{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:clamp(18px,5.5vmin,44px);letter-spacing:.06em;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1);z-index:4;padding:0 4vw}
-#multi #mdMsg.on{opacity:1;transform:none}
+#multi #mdFlash.coup{animation:mdFlash .2s steps(3)}
+#multi #mdTitre{position:absolute;left:0;right:0;top:calc(11vh + 4vh);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity .15s steps(2);z-index:3}
+#multi #mdTitre b{font-weight:normal;font-size:clamp(30px,9vmin,78px);color:#ffd75e;letter-spacing:.1em;text-shadow:5px 5px 0 #f24aa0}
+#multi #mdTitre span{font-size:clamp(10px,2.4vmin,15px);letter-spacing:.2em;padding:6px 10px;background:#141d3a;box-shadow:0 0 0 2px #ff3ec8,0 0 0 4px #05060f}
+#multi #mdTitre.on{opacity:1}
+/* LA CARTE DE PILOTE : droite (elle était penchée), un panneau plein à bords francs, la couleur de la voiture en bande à gauche */
+#multi #mdCarte{--c:#ff3ec8;position:absolute;left:max(4vw,calc(env(safe-area-inset-left,0px) + 12px));bottom:calc(11vh + 3vh);display:flex;flex-direction:column;gap:8px;box-sizing:border-box;
+  padding:12px 16px 12px 24px;background:#141d3a;border:4px solid #05060f;box-shadow:inset 8px 0 0 var(--c),inset 0 4px 0 #2b3570,6px 6px 0 #05060f;
+  transform:translateX(calc(-100% - 8vw));visibility:hidden;transition:transform .24s steps(6),visibility 0s .24s;z-index:3;max-width:82vw}
+#multi #mdCarte.on{transform:none;visibility:visible;transition:transform .24s steps(6),visibility 0s}
+#multi #mdCarte b{font-weight:normal;font-size:clamp(16px,4.6vmin,34px);line-height:1.1;letter-spacing:.06em;color:#fff;text-shadow:3px 3px 0 #05060f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#multi #mdCarte span{font-size:clamp(8px,2vmin,12px);line-height:1.3;color:#ffd75e;letter-spacing:.12em}
+#multi #mdAttente{position:absolute;right:4vw;top:calc(11vh + 2vh);padding:6px 10px;font-size:clamp(8px,1.9vmin,12px);letter-spacing:.1em;background:#141d3a;box-shadow:0 0 0 2px #3ee8ff,0 0 0 4px #05060f;opacity:0;z-index:3}
+#multi #mdAttente.on{opacity:1;animation:mdClign 1.1s steps(1) infinite}
+/* LES CINQ FEUX : des carrés de 6 pixels (--u) dans un boîtier à coins en escalier ; allumé = aplat rouge, un pixel de reflet, une tranche sombre. Ni rond, ni dégradé, ni lueur.
+   Le HUD de course (barres, argent) est effacé jusqu'au GO (plus bas, body.mdAvant) : les feux ne recouvrent plus rien, et rien ne les recouvre. */
+#multi #mdFeux{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:calc(var(--u)*2);padding:calc(var(--u)*2);box-sizing:border-box;
+  background:#141d3a;border:var(--u) solid #05060f;box-shadow:inset 0 var(--u) 0 #2b3570;
+  clip-path:polygon(var(--u) 0,calc(100% - var(--u)) 0,calc(100% - var(--u)) var(--u),100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,var(--u) calc(100% - var(--u)),0 calc(100% - var(--u)),0 var(--u),var(--u) var(--u));
+  transform:translate(-50%,calc(-100% - 24px));visibility:hidden;transition:transform .2s steps(4),visibility 0s .2s;z-index:4}
+#multi #muDepart.feux #mdFeux{transform:translate(-50%,0);visibility:visible;transition:transform .2s steps(4),visibility 0s}
+#multi #mdFeux i{position:relative;flex:none;width:calc(var(--u)*6);height:calc(var(--u)*6);background:#1b2350;box-shadow:inset 0 0 0 var(--u) #05060f,inset 0 calc(var(--u)*-2) 0 #121838}
+#multi #mdFeux i.on{background:#ff2f55;box-shadow:inset 0 0 0 var(--u) #05060f,inset 0 calc(var(--u)*-2) 0 #b3122f;animation:mdFeu .16s steps(2)}
+#multi #mdFeux i.on::before{content:'';position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*2);width:var(--u);height:var(--u);background:#ffc2cc}
+#multi #mdGo{position:absolute;left:0;right:0;top:17%;text-align:center;font-size:clamp(60px,20vmin,170px);color:#5ee37a;text-shadow:6px 6px 0 #141d3a;opacity:0;pointer-events:none;z-index:4}
+#multi #mdGo.on{animation:mdGo 1.1s steps(11) both}
+#multi #mdMsg{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:clamp(18px,5.5vmin,44px);letter-spacing:.06em;opacity:0;z-index:4;padding:0 4vw}
+#multi #mdMsg.on{opacity:1}
 #multi #mdMsg.mauvais{color:#ff4a64;text-shadow:4px 4px 0 #141d3a}
-#multi #mdMsg.mauvais.on{animation:mdTremble .09s linear infinite}
-#multi #mdMsg.parfait{color:#ffd75e;text-shadow:4px 4px 0 #f24aa0,0 0 30px rgba(255,215,94,.9)}
-#multi #mdMsg.parfait.on{animation:mdBrille .5s ease-in-out infinite alternate}
+#multi #mdMsg.mauvais.on{animation:mdTremble .09s steps(2) infinite}
+#multi #mdMsg.parfait{color:#ffd75e;text-shadow:4px 4px 0 #f24aa0}
+#multi #mdMsg.parfait.on{animation:mdBrille .5s steps(2) infinite alternate}
 #multi #mdMsg.fig{color:#3ee8ff;text-shadow:4px 4px 0 #141d3a}
-#multi #mdSous{position:absolute;left:50%;top:calc(50% - clamp(30px,6.5vmin,52px));transform:translateX(-50%);width:max-content;max-width:90vw;padding:6px 10px;text-align:center;font-size:clamp(10px,2.4vmin,15px);letter-spacing:.12em;color:#fff;background:rgba(20,29,58,.88);border:2px solid #ff4a64;opacity:0;transition:opacity .2s;z-index:4}
-#multi #mdSous.on{opacity:.95}
-#multi #mdAide{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(96px,20vmin,140px));text-align:center;font-size:clamp(9px,2vmin,13px);letter-spacing:.1em;color:#ffd75e;
-  text-shadow:2px 2px 0 #141d3a;opacity:0;transition:opacity .25s;z-index:4}
-#multi #mdAide.on{opacity:1;animation:mdClign 1s steps(2) infinite}
-#multi #mdCmd{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2.4vh);display:flex;justify-content:center;gap:14px;opacity:0;transform:translateY(30px);transition:opacity .25s,transform .3s;z-index:5}
-#multi #muDepart.cmd #mdCmd{opacity:1;transform:none}
+#multi #mdSous{position:absolute;left:50%;top:calc(50% - clamp(30px,6.5vmin,52px));transform:translateX(-50%);width:max-content;max-width:90vw;padding:6px 10px;text-align:center;font-size:clamp(8px,2.4vmin,15px);letter-spacing:.12em;color:#fff;background:#141d3a;box-shadow:0 0 0 2px #ff4a64,0 0 0 4px #05060f;opacity:0;z-index:4}
+#multi #mdSous.on{opacity:1}
+/* le rappel (« 4e FEU = DEPART PARFAIT ») : sous le boîtier des feux, là où l'œil est déjà — il ne passe plus sur les voitures ni sur les commandes */
+#multi #mdAide{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px + var(--u)*12 + 8px);transform:translateX(-50%);width:max-content;max-width:94vw;padding:4px 6px;text-align:center;font-size:8px;line-height:1.3;letter-spacing:.08em;color:#ffd75e;
+  background:#141d3a;box-shadow:0 0 0 2px #05060f;visibility:hidden;z-index:4}
+#multi #mdAide.on{visibility:visible;animation:mdClign 1s steps(1) infinite}
+/* LES COMMANDES DU DÉPART.
+   AU CLAVIER (l'ordinateur : html.pcClavier, ou une page sans body.touch) : pas de bouton — un petit rappel des touches en bas, dessiné comme les touches de course
+   (#pcTouches .pckK, css/pc-clavier.css) : [F] FIGURE et, pendant les feux, [↑] GAZ. On peut quand même cliquer dessus. */
+#multi #mdCmd{position:absolute;left:0;right:0;bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 14px);display:flex;justify-content:flex-end;align-items:flex-end;gap:18px;box-sizing:border-box;padding:0 calc(var(--hudD,16px) + 10px);visibility:hidden;z-index:5} /* dans le coin de droite, à la place de la touche NITRO (effacée jusqu'au GO) : rien sur les voitures */
+#multi #muDepart.cmd #mdCmd{visibility:visible}
 #multi #muDepart.cmd #mdCmd button{pointer-events:auto}
-#multi #mdCmd button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:clamp(110px,26vmin,170px);min-height:clamp(58px,13vmin,84px);padding:8px 14px;
-  border:3px solid #fff;border-radius:14px;font:inherit;color:#fff;cursor:pointer;touch-action:none;box-shadow:0 5px 0 #05060f;pointer-events:none}
-#multi #mdCmd span{font-size:clamp(13px,3.2vmin,20px);letter-spacing:.06em}
-#multi #mdCmd small{font-size:clamp(7px,1.5vmin,9px);opacity:.85}
-#multi #mdCmd kbd{position:absolute;top:-10px;right:-10px;font:inherit;font-size:10px;padding:4px 6px;border-radius:6px;background:#ffd75e;color:#141d3a}
-html body.touch #multi #mdCmd kbd{display:none}
-#multi #mdFig{background:linear-gradient(180deg,#3ee8ff,#1b6fd8);border-color:#bff6ff}
-#multi #mdFig em{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:rgba(5,6,15,.5);overflow:hidden}
+#multi #mdCmd button{position:relative;display:flex;align-items:center;gap:7px;margin:0;padding:0 0 7px;border:0;border-radius:0;background:none;font:inherit;color:#fff;cursor:pointer;touch-action:none;pointer-events:none;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#multi #mdCmd span{font-size:8px;line-height:1;letter-spacing:1px;white-space:nowrap;text-shadow:0 1px 0 #17132b,1px 0 0 #17132b,-1px 0 0 #17132b,0 -1px 0 #17132b}
+#multi #mdCmd small{display:none}
+#multi #mdCmd kbd{order:-1;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:26px;height:24px;padding:0 6px;font:inherit;font-size:10px;line-height:1;color:#17132b;
+  background:#efeafb;border:2px solid #17132b;box-shadow:0 4px 0 #17132b}
+#multi #mdFig em{position:absolute;left:0;right:0;bottom:0;height:3px;background:#05060f;overflow:hidden}
 #multi #mdFig em i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd75e}
-#multi #mdGaz{background:linear-gradient(180deg,#ff6fbf,#c41e7d);border-color:#ffd0ea;display:none}
-#multi #muDepart.feux #mdGaz{display:flex}
-#multi #mdGaz.tenu{background:linear-gradient(180deg,#ffd75e,#e08a00);border-color:#fff3c4;transform:translateY(4px);box-shadow:0 1px 0 #05060f}
-#multi #mdCmd button:disabled{opacity:.38;cursor:default;filter:grayscale(.6)}
-#multi #mdCmd button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #05060f}
+#multi #mdCmd #mdGaz{display:none}
+#multi #muDepart.feux #mdCmd #mdGaz{display:flex}
+#multi #mdGaz.tenu kbd,#multi #mdCmd button:active:not(:disabled) kbd{transform:translateY(3px);box-shadow:0 1px 0 #17132b;background:#ffd75e}
+#multi #mdCmd button:disabled{opacity:.4;cursor:default}
+/* AU DOIGT (body.touch hors version PC, la détection du jeu : moteur/mobile-tactile.js) : deux touches carrées à la taille des commandes de course, dans les COINS du bas
+   (FIGURE à gauche, GAZ à droite, à la place du pouce NITRO, effacé jusqu'au GO) : les voitures restent visibles au milieu. Gaucher : inversées, comme le pouce. */
+html:not(.pcClavier) body.touch #multi #mdCmd{justify-content:space-between;padding:0 calc(var(--hudD,16px) + 8px);bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px)}
+html:not(.pcClavier) body.touch.gaucher #multi #mdCmd{flex-direction:row-reverse}
+html:not(.pcClavier) body.touch #multi #mdCmd button{--f:#00b8d9;--fo:#007d99;--fl:#7df3ff;flex-direction:column;justify-content:center;gap:6px;box-sizing:border-box;width:88px;height:88px;padding:0 0 8px;
+  background:var(--f);border:4px solid #05060f;box-shadow:inset 0 4px 0 var(--fl),inset 0 -8px 0 var(--fo);
+  clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px)}
+@media (max-height:420px){html:not(.pcClavier) body.touch #multi #mdCmd button{width:72px;height:72px}}
+html:not(.pcClavier) body.touch #multi #mdCmd span{font-size:10px;text-shadow:0 2px 0 #05060f}
+html:not(.pcClavier) body.touch #multi #mdCmd small{display:block;font-size:6px;line-height:1;letter-spacing:0;white-space:nowrap;color:#05060f}
+html:not(.pcClavier) body.touch #multi #mdCmd kbd{display:none}
+html:not(.pcClavier) body.touch #multi #mdFig em{left:10px;right:10px;bottom:10px;height:4px}
+html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz{--f:#ff8a24;--fo:#c2520a;--fl:#ffc27a}
+html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu,html:not(.pcClavier) body.touch #multi #mdCmd button:active:not(:disabled){box-shadow:inset 0 6px 0 var(--fo),inset 0 -2px 0 var(--fo);padding-top:6px}
+html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a00;--fl:#fff3c4}
 #multi #mdPluie{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}
 #multi .mdBillet{position:absolute;top:0;width:30px;height:16px;background:var(--neoV,#5ee37a);box-shadow:inset 0 0 0 2px var(--cashO,#7dff9b),inset 0 0 0 4px var(--cash,#05240f)}
-/* pendant les plans de la présentation : le HUD et les commandes tactiles laissent l'image ; avant le GO, les commandes tactiles du jeu sont remplacées par GAZ et FIGURE */
+/* pendant les plans de la présentation : le HUD et les commandes tactiles laissent l'image ; avant le GO, le HUD de course s'efface (les feux prennent le haut de l'écran) et
+   les commandes tactiles du jeu sont remplacées par GAZ et FIGURE */
 body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} /* rien ici ne touche le solo : ces classes ne sont posées que par multi-depart.js */
-body.mdAvant #touchCtl{opacity:0;pointer-events:none}
-@keyframes mdPop{from{opacity:0;transform:scale(.4)}}
-@keyframes mdGlisse{from{opacity:0;transform:translateX(-40px) skewX(-10deg)}}
-@keyframes mdFlash{from{opacity:.85}to{opacity:0}}
-@keyframes mdClign{50%{opacity:.35}}
-@keyframes mdFeu{from{transform:scale(1.35)}}
-@keyframes mdGo{0%{opacity:0;transform:scale(2.6)}15%{opacity:1;transform:scale(.92)}25%{transform:scale(1.05)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+body.mdAvant #hud{opacity:0;pointer-events:none}
+body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
+@keyframes mdPop{from{opacity:0;transform:scale(.5)}}
+@keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}
+@keyframes mdFlash{from{opacity:.6}to{opacity:0}}
+@keyframes mdClign{50%{opacity:.4}}
+@keyframes mdFeu{from{background:#fff}}
+@keyframes mdGo{0%{opacity:0;transform:scale(2)}18%{opacity:1;transform:scale(1)}72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 @keyframes mdTremble{0%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}100%{transform:translate(-3px,1px)}}
-@keyframes mdBrille{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+@keyframes mdBrille{from{color:#ffd75e}to{color:#fff6c9}}
 @media (prefers-reduced-motion:reduce){#multi #mdMsg.mauvais.on,#multi #mdMsg.parfait.on,#multi #mdAttente.on,#multi #mdAide.on{animation:none}}
 /* GO! n'existe que par son animation : sans mouvement (règle plus haut, #multi *), il reste lisible le temps de sa classe */
 @media (prefers-reduced-motion:reduce){#multi #mdGo.on{opacity:1}}
