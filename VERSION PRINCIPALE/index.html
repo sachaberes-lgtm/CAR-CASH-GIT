@@ -104539,6 +104539,11 @@ MULTI.veille=function(){
 };
 MULTI.creer=function(pseudo,classe){ /* classe : E à S (2026-12-12, le couperet par classe ; la session RÉCOMPENSES la donnera) — `?classe=S` pour essayer */
   const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:(MULTI.classeEssai||classe)}); };
+/* ===== LA PARTIE PUBLIQUE (2026-12-12, serveur : « chercher » / « annuler », voir serveur-multi/LISEZ-MOI.md) =====
+   MULTI.chercher(pseudo,classe) : le serveur range le joueur dans une salle publique de sa classe (bienvenue puis salle{publique:true,departDans}) ; elle part seule
+   à 8 humains ou 20 s après le premier arrivé, complétée par des bots. Ni bot+ ni lancer dans une salle publique. MULTI.annuler() rend la place (réponse « annule »). */
+MULTI.chercher=function(pseudo,classe){ const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:(classe||MULTI.classeEssai||'E')}); };
+MULTI.annuler=function(){ MULTI.dire({t:'annuler'}); };
 /* ===== LE CHOIX PROVISOIRE DE LA CLASSE (2026-12-12, Sacha : « rajoute un bouton provisoire au début pour pouvoir choisir le niveau de classe des bots E, D, C… ») =====
    Une barre posée en haut de l'écran d'entrée du SURVIVANT (#muEntree ouvert) : E D C B A S. La classe choisie part avec CRÉER UNE SALLE (les bots prennent la classe
    de la salle, serveur) et reste d'une fois sur l'autre. PROVISOIRE : à retirer quand l'écran des classes existe (`?classechoix=0` la cache). */
@@ -104617,6 +104622,7 @@ MULTI.recu=function(m){
       if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m); setTimeout(bati9,80); } else bati9();
       return;
     }
+    case 'annule': MULTI.moi=null; MULTI.salle=null; MULTI.appel('annule',m); return; /* (12/12) la recherche d'une partie publique est rendue : MULTI.sur.annule */
     case 'feu': if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
     case 'etats':
       for(const x of m.l){
