@@ -9,9 +9,9 @@ Sacha veut **des bots battables adaptés au palier du joueur**, rangés en six c
 (« le mode expert c'était juste pour la science »). Les tranches sont les siennes : E 0-5, D 5-10, C 10-15, B 15-20, A 20-25, S 25-30.
 L'unité est le **palier moyen** qu'un bot atteint sur les mêmes 32 courses naturelles (départ au palier 1).
 
-## Où on en est (branche `bots-ecurie`, commit `7c819ceba`)
+## Où on en est (branche `bots-ecurie`, le 12/12 à 20 h)
 
-16 bots mesurés, tous à main humaine. La liste qui fait foi : `ml/paquet/echelle/classes.json`.
+17 bots mesurés, tous à main humaine. La liste qui fait foi : `ml/paquet/echelle/classes.json`.
 
 | Classe | Bots | Palier moyen |
 |---|---|---|
@@ -20,10 +20,10 @@ L'unité est le **palier moyen** qu'un bot atteint sur les mêmes 32 courses nat
 | C | `confirme`, `tout-public`, `solide` | 10,19 · 11,41 · 13,94 |
 | B | `habile`, `rapide` | 16,22 · 18,59 |
 | A | `tenace`, `affute`, `chevronne`, `avance`, `aguerri` | 21,63 · 21,75 · 23,75 · 23,81 · 24,16 |
-| S | `virtuose` | 28,47 |
+| S | `redoutable`, `virtuose` | 25,06 · 28,47 |
 
-Un deuxième bot de classe S (`public-m17`, visé vers 26) était en mesure sur le Xeon à l'écriture de cette note : regarder
-`classes.json` et le Journal avant de le refaire.
+`redoutable` (25,06) n'est en classe S que de 0,06 palier : une autre série de courses pourrait le mettre en A.
+**L'usine de l'expert tourne de nouveau sur le Xeon depuis 19 h 27** (Sacha : « Oui, relance l'expert ») : le Xeon ne fait plus de mesures de bots.
 
 **Comment ces bots sont faits.** Le niveau d'un bot tient autant à sa main qu'à son cerveau. De `solide` à `virtuose` (sauf `avance`,
 le cerveau de l'expert), c'est **le cerveau du tout public `81d95bc8ff16`** avec une main plus ou moins vive :
@@ -39,6 +39,7 @@ le cerveau de l'expert), c'est **le cerveau du tout public `81d95bc8ff16`** avec
 | `m42` | `affute` | 21,75 |
 | `m35` | `aguerri` | 24,16 |
 | `m25` | `chevronne` | 23,75 |
+| `m17` | `redoutable` | 25,06 |
 | `m10` | (sonde 8 courses : 28,9) | — |
 | `machine` | `virtuose` | 28,47 |
 
@@ -101,8 +102,9 @@ a fini à 16,22.
 
 1. **Prendre toutes les mesures de l'échelle**, pour que le Xeon retourne à l'expert (l'usine et l'étude « morts en ville » sont en
    pause depuis 15 h le 12/12, sur ordre de Sacha, pour laisser le PC aux mesures).
-2. **Un deuxième bot en S** si `public-m17` n'y est pas : essayer `m15`, `m20`. Dans l'essai en boucle fermée, les joueurs de palier 26
-   à 30 n'ont que 42 à 45 % de bots devant eux au lieu de 50 %.
+2. **Le haut de l'échelle.** Dans l'essai en boucle fermée, les joueurs de palier 26 à 30 n'ont que 42 à 45 % de bots devant eux au
+   lieu de 50 %, et l'ajout de `redoutable` n'a rien changé à ce chiffre : la cause est à chercher dans l'essai ou dans l'estimation du
+   niveau (`choisir.js`), pas seulement dans le nombre de bots. Un bot vers 26-27 (`m12`, `m14`) comblerait l'écart 25,06 → 28,47.
 3. **Suivre le tout public.** Les bots fabriqués sont figés sur le cerveau `81d95bc8ff16`. Quand l'usine promeut un meilleur tout
    public (`ml/paquet/index.json`), il faut refabriquer les neuf mains depuis le nouveau pilote et tout remesurer : c'est le gros
    travail récurrent, et rien ne le fait tout seul aujourd'hui. Un outil qui le fait en une commande serait le bon premier chantier.
@@ -116,7 +118,7 @@ a fini à 16,22.
 - N'écrire que dans `ml/paquet/echelle/`, `ml/ecurie/echelle/`, `ml/usine/etat/` (hors git) et, pour un outil neuf, `ml/usine/`.
 - **Ne jamais toucher** : `projection.js`, `ml/evolution/modele.js`, `ml/bot/yeux.js`, `doigts.js`, `piloter.js`,
   `ml/ecurie/expert/` (l'époque `227704033e5e` de la sélection de l'expert en dépend), ni `ml/bot/noter.js` (l'instrument de mesure :
-  le changer périme les 16 mesures).
+  le changer périme les 17 mesures).
 - Ces outils n'ont **jamais tourné sur macOS**. Si une commande casse sur un chemin ou une habitude de Windows, le dire au Journal et
   corriger dans `ml/usine/` seulement, sans contourner dans les fichiers ci-dessus.
 - **Aucune main de robot** dans un bot proposé. Le barreau `expert` reste dans `echelle.json` pour mémoire, sans classe.
