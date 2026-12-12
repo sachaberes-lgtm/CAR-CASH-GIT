@@ -104775,6 +104775,8 @@ MULTI.D=(function(){
   D.nom=function(id,repli){ return D.noms[id]||repli||'?'; };
   const VOIT_BOTS=[];
   D.voitureBot=function(id){
+    /* (12/12) quand le serveur donne une CLASSE au bot (multijoueur v1671), sa voiture est A.voiture : on la garde (même caisse que sa couleur et sa traînée) */
+    { const A=MULTI.autres&&MULTI.autres[id]; if(A&&A.classe&&A.voiture!=null&&CARS[A.voiture])return A.voiture; }
     if(!VOIT_BOTS.length){ for(let i=1;i<Math.min(CARS.length,48);i++){ const c=CARS[i]; if(c&&!c.retire&&carFicheOk(c))VOIT_BOTS.push(i); } if(!VOIT_BOTS.length)VOIT_BOTS.push(0); }
     return VOIT_BOTS[hache(id+'/v')%VOIT_BOTS.length];
   };
@@ -104980,7 +104982,7 @@ MULTI.D=(function(){
     /* les autres : leur caisse, posée sur leur case ; les bots partent de leur trace (le même point pour tous), décalés (D.GLISSE) */
     let ib=0;
     ordre.forEach(function(id){ if(id===moi)return; const j=S&&S.joueurs?S.joueurs.find(function(x){ return x.id===id; }):null, A=MULTI.autre(id);
-      if(j){ A.pseudo=j.pseudo; A.voiture=j.voiture; A.bot=j.bot; }
+      if(j){ A.pseudo=j.pseudo; A.bot=j.bot; if(!(A.bot&&A.classe))A.voiture=j.voiture; } /* un bot à classe garde la voiture choisie par multi-coeur */
       if(!A.maille)try{ A.maille=MULTI.maille(A); }catch(e){ A.maille=null; }
       const G={id:id,bot:!!A.bot,ib:A.bot?ib++:0,p:V(),q:new THREE.Quaternion(),off:null,mis:V(),apres:null,fini:false,fig:null};
       const o={position:G.p,quaternion:G.q}; poser(o,D.S_CAR,D.places[id]); D.grille[id]=G; });
