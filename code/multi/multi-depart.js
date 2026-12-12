@@ -483,7 +483,7 @@ MULTI.D=(function(){
       D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
     }
     D._imgA=now;
-    if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu; SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
+    if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu||D.nBon; /* (12/12 nuit) la chauffe est lancée dès l'appui au 3e feu, doigt tenu ou non : pour les sons (crans, turbine) elle compte comme tenue */ SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
     if(!avant&&!D.lache)D.lacher(h,t0);
     /* (2026-12-12, Sacha : « il y a marqué faux départ alors qu'il y a pas de faux départ ») tenir le gaz depuis avant les feux ne compte plus comme un appui au 1er feu
        (c'était un MAUVAIS DÉPART d'office pour qui garde le doigt sur la touche) : seul un NOUVEL appui décide ; gaz tenu sans rien d'autre = départ normal. */
