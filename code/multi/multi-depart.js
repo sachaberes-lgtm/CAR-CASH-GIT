@@ -34,7 +34,7 @@ MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
     noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,
-    S_CAR:17,S_LIGNE:22.2,PAS:6.2,RANG:9,/* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:6500/* (12/12) 2,5 s → 6,5 s : les bots rejoignent tous la même trajectoire enregistrée ; en 2,5 s ils se ruaient en tas au même point juste après le départ */};
+    S_CAR:23,S_LIGNE:28.2,PAS:6.2,RANG:9,CRAN:1.6,/* (12/12 soir, Sacha : « les voitures au départ rangées en décalé, comme dans Mario ») dans une rangée, chaque place recule de CRAN mètres par rapport à sa voisine de gauche : un escalier, la pole devant à gauche. S_CAR et S_LIGNE avancés de 6 m pour loger l'escalier. *//* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:6500/* (12/12) 2,5 s → 6,5 s : les bots rejoignent tous la même trajectoire enregistrée ; en 2,5 s ils se ruaient en tas au même point juste après le départ */};
   const V=function(){ return new THREE.Vector3(); };
   const F1={p:V(),t:V(),n:V(),b:V()};
   const LG={p:V(),t:V(),n:V(),b:V()};   /* le repère de la ligne : p sur l'axe, t vers l'avant, n en haut, b à gauche */
@@ -182,7 +182,7 @@ MULTI.D=(function(){
   const boite=function(w,h,l,m,x,y,z,par){ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m); o.position.set(x,y,z); par.add(o); return o; };
   /* LA PEINTURE AU SOL : une bande qui épouse la route (un sommet tous les 2 m), une toile de 12 px par mètre : damier, cases aux couleurs, chevrons, SURVIVANT */
   const sol=function(R){
-    const s0=D.S_CAR-D.RANG-7,s1=D.S_LIGNE+46,PX=12,W=2*R*PX,H=Math.round((s1-s0)*PX),acc=hex(D.accent);
+    const s0=D.S_CAR-D.RANG-7-3*D.CRAN,s1=D.S_LIGNE+46,PX=12,W=2*R*PX,H=Math.round((s1-s0)*PX),acc=hex(D.accent);
     const y=function(sv){ return (s1-sv)*PX; }, x=function(g){ return (R-g)*PX; };
     const tex=toile(W,H,function(c){
       const ca=1.4*PX,yl=y(D.S_LIGNE); for(let j=0;j<3;j++)for(let i=0;i<W/ca;i++){ c.fillStyle=(i+j)%2?'#141d3a':'#ffffff'; c.fillRect(i*ca,yl-ca*1.5+j*ca,ca,ca); }
@@ -322,7 +322,7 @@ MULTI.D=(function(){
     /* (2026-12-12, Sacha : « la piste de départ est mal gérée » → « oui, 2 rangées ») une seule rangée de 8 prenait toute la largeur : les places 1 et 8 partaient au bord du vide.
        Maintenant 4 de front au plus (±3,1 et ±9,3 m), la 2e rangée 9 m derrière ; D.rangs[id] = 0 devant, 1 derrière. */
     D.rangs={}; const parR=D.n>4?Math.ceil(D.n/2):D.n;
-    ordre.forEach(function(id,j){ const rg=j<parR?0:1,k=rg?j-parR:j,nb=rg?D.n-parR:parR; D.rangs[id]=rg; D.places[id]=((nb-1)/2-k)*D.PAS; });  /* lat > 0 = à gauche : le premier de la salle à gauche */
+    ordre.forEach(function(id,j){ const rg=j<parR?0:1,k=rg?j-parR:j,nb=rg?D.n-parR:parR; D.rangs[id]=rg+k*D.CRAN/D.RANG; /* la rangée, plus le cran de l'escalier (en fraction de rangée : tout le reste multiplie par D.RANG) */ D.places[id]=((nb-1)/2-k)*D.PAS; });  /* lat > 0 = à gauche : le premier de la salle à gauche */
     D.moiLat=D.places[moi]!=null?D.places[moi]:0; D.moiS=D.S_CAR-(D.rangs[moi]||0)*D.RANG;
     D.accent=accentDe(); D.ext=.5+(hache('feux'+MULTI.graine)%1000)/1000*.9;
     frameAt(D.S_LIGNE,F1); copieRep(F1,LG); frameAt(D.S_CAR,F1); copieRep(F1,CA);
@@ -399,7 +399,7 @@ MULTI.D=(function(){
   const chasse=function(L){ /* derrière moi, un peu plus bas et plus loin que la caméra de course : le portique et ses feux tiennent dans l'image */
     const ga=D.moiLat, z0=zDe(MULTI.moi&&MULTI.moi.id);
     /* (12/12) en 1re rangée avec une 2e derrière : la caméra passe DEVANT la 2e rangée (à 15 m elle était derrière elle : ses voitures bouchaient l'image et le bouton FIGURE) */
-    const pres=D.n>4&&!((D.rangs&&D.rangs[MULTI.moi&&MULTI.moi.id])||0);
+    const pres=D.n>4&&((D.rangs&&D.rangs[MULTI.moi&&MULTI.moi.id])||0)<1; /* la 1re rangée (crans de l'escalier compris) */
     return {p:[ga,pres?2.7:(L?3.6:3.4),z0-(pres?6.3:(L?14:15.5))],v:[ga*.6,pres?4.4:(L?5.2:6.2),z0+16],r:0};
   };
 

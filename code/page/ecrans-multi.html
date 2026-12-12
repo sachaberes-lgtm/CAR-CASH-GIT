@@ -30,8 +30,10 @@
       <div class="mHead"><h3>SURVIVANT</h3></div></div>
     <label class="mPanel muPilote" style="--fc:var(--cl)"><span class="muPilB" id="muPilB"></span>
       <span class="muPilC"><small>TON PILOTE</small>
-        <input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
-        <span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></span></label>
+        <input id="muPseudo" type="text" maxlength="9" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
+        <span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></span>
+      <!-- (12/12, Sacha : « la zone de texte prend la moitié de l'écran, et on voit le rendu sur la plaque de l'autre moitié ») ton pseudo EST ta plaque : 9 signes, peinte en direct (plqApercu) -->
+      <span class="muPilP"><small>TA PLAQUE</small><canvas id="muPlq" width="512" height="128" aria-hidden="true"></canvas></span></label>
     <!-- la jauge de classe du VRAI pilote (multi-ecrans.js : E.jaugeFixe) -->
     <div class="muJg" id="muJgE"></div>
     <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai">ESSAI<i> : TOUCHE UN BLASON</i></span></div>

@@ -166,7 +166,9 @@ function plqTex(){if(PLQ.tex)return PLQ.tex;
   const cv=document.createElement('canvas');cv.width=512;cv.height=128;PLQ.cv=cv;PLQ.ctx=cv.getContext('2d');
   const t=new THREE.CanvasTexture(cv);try{t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}catch(e){t.anisotropy=4;}PLQ.tex=t;
   plqRepeint();try{apresPolice(plqRepeint);}catch(e){}return t;}
-function plqRepeint(){if(!PLQ.ctx)return;const e=plqEtat();plqPeint(PLQ.ctx,512,128,plqModOk(e.m),String(e.x||'').trim(),'#101014');if(PLQ.tex)PLQ.tex.needsUpdate=true;}
+function plqRepeint(){if(!PLQ.ctx)return;const e=plqEtat();let tx=String(e.x||'').trim();
+  try{if(MULTI.on&&MULTI.plaque)tx=MULTI.plaque;}catch(_){} /* (12/12) en course à plusieurs, la plaque porte le PSEUDO du pilote (multi-ecrans.js) ; le try : au premier buildCar, MULTI n'existe pas encore */
+  plqPeint(PLQ.ctx,512,128,plqModOk(e.m),tx,'#101014');if(PLQ.tex)PLQ.tex.needsUpdate=true;}
 function plqMats(){if(PLQ.matF)return;plqTex();
   PLQ.matF=new THREE.MeshBasicMaterial({map:PLQ.tex,color:0xd9d9d9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});PLQ.matF.userData.plq=1; /* (2026-11-03, Sacha : « la plaque est buggée ») de dos, la face (à +24 mm) et le cadre noir (front à +21 mm) se disputaient les mêmes pixels (z-fighting) : une plaque sombre et striée, illisible. La face passe devant (polygonOffset) et le cadre recule. */ // la face : elle ne prend pas la lumière, comme une plaque éclairée par sa lampe (lisible de nuit)
   PLQ.matC=new THREE.MeshPhongMaterial({color:0x101014,shininess:70,specular:0x4a4a4a,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});PLQ.matC.userData.plq=1;} // le cadre (le programme des plastiques noirs : rien de neuf à compiler)

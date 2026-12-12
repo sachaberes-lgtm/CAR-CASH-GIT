@@ -272,15 +272,39 @@ P.pare=function(m){ /* un autre a usé son ananas */
 };
 /* LE FRUIT QUE J'AI PRIS (le serveur me l'a donné) : la prise se fait comme celle d'un fruit-pouvoir du solo (pwrPrend) — l'éclat aux couleurs du fruit, la gerbe,
    la secousse, le son ; le nom ne s'écrit qu'à l'ordinateur (showMsg / trickMsg, comme le solo) */
+/* (12/12 soir, Sacha : « les pouvoirs, quand on ramasse des fruits, doivent être affichés plus clairement ») LA CARTE DU POUVOIR : au centre haut de l'écran,
+   l'icône pixel du fruit, son nom et CE QU'IL FAIT en quelques mots — à l'ordinateur comme au téléphone (avant : le nom seul, et seulement à l'ordinateur).
+   genre 'mien' (je l'ai pris, aux couleurs du fruit), 'subi' (on me l'a fait : rouge, avec le pseudo de celui qui l'a lancé), 'pare' (mon ananas a encaissé). */
+P.EFFET={grenade:'TU REPOUSSES LES VOITURES AUTOUR',ananas:'BOUCLIER : LE PROCHAIN COUP EST PARÉ',pasteque:'FLAQUE GLISSANTE DERRIÈRE TOI',mure:'ÉCRAN TACHÉ CHEZ LES AUTRES',durian:'TOUS LES AUTRES RALENTISSENT'};
+P.SUBI={grenade:'T\'A REPOUSSÉ',pasteque:'TU GLISSES SUR SA FLAQUE',mure:'A TACHÉ TON ÉCRAN',durian:'T\'A RALENTI'};
+P.annonce=function(k,genre,de){
+  try{
+    if(HUD_CALME.on)return; const d=FR[k]||(genre==='pare'?FR.ananas:null); if(!d)return; /* 'pare' : aussi un CHOC encaissé (k = 'choc') */
+    let n=P._ann; if(!n){ n=P._ann=document.createElement('div'); n.id='mpAnn'; n.setAttribute('aria-live','polite'); n.innerHTML='<i></i><span><b></b><em></em></span>'; document.body.appendChild(n); }
+    const A=de!=null?MULTI.autres[de]:null,qui=A&&A.pseudo?String(A.pseudo):'';
+    let titre=TR(d.n),ligne='';
+    if(genre==='mien')ligne=TR(P.EFFET[k]);
+    else if(genre==='pare'){ titre=TR('ANANAS'); ligne=TR('COUP PARÉ !'); }
+    else{ titre=qui||TR(d.n); ligne=TR(P.SUBI[k]||'')+(qui?' · '+TR(d.n):''); }
+    n.className=genre; n.style.setProperty('--mpc',genre==='subi'?'#ff4a5a':genre==='pare'?FR.ananas.col:d.col);
+    n.firstChild.style.setProperty('--mpi','var(--pxi-'+(genre==='pare'?'mpfAnanas':d.px)+')');
+    n.querySelector('b').textContent=titre.toUpperCase(); n.querySelector('em').textContent=ligne.toUpperCase();
+    n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
+    clearTimeout(P._annT); P._annT=setTimeout(function(){ n.classList.remove('on'); },2600);
+    P.mes.annonces=(P.mes.annonces|0)+1; P._annDit=[k,genre,titre,ligne];
+  }catch(e){}
+};
 P.mien=function(k){
   const d=FR[k],cal9=HUD_CALME.on; /* au HUD calme, la prise se fait sans rien montrer (comme pwrPrend) */
-  if(!cal9)try{ showMsg(TR(d.n),d.col); trickMsg(TR(d.n),2); }catch(e){}
+  P.annonce(k,'mien');
   try{ if(!SONV2)boostSnd(); pwrPrisSnd('mpf.'+k); }catch(e){}
   if(!cal9){ shake=Math.max(shake,.35); try{ flashEcran(d.fx); }catch(e){} }
   hap([14,40,24]);
   if(!cal9)try{ if(!pnetCoupe('mpf.gerbe'))sparkBurst(k==='mure'||k==='grenade'?sparkPink:sparkGold,carGroup.position,14,9); }catch(e){}
   if(k==='ananas')P.bouclier=P.K.BOUCLIER_T;
 };
+Object.assign(I18N,{'TU REPOUSSES LES VOITURES AUTOUR':'YOU PUSH NEARBY CARS AWAY','BOUCLIER : LE PROCHAIN COUP EST PARÉ':'SHIELD: NEXT HIT IS BLOCKED','FLAQUE GLISSANTE DERRIÈRE TOI':'SLIPPERY PUDDLE BEHIND YOU','ÉCRAN TACHÉ CHEZ LES AUTRES':'RIVALS\' SCREENS ARE STAINED','TOUS LES AUTRES RALENTISSENT':'EVERYONE ELSE SLOWS DOWN',
+  'T\'A REPOUSSÉ':'PUSHED YOU','TU GLISSES SUR SA FLAQUE':'YOU SLIP ON THEIR PUDDLE','A TACHÉ TON ÉCRAN':'STAINED YOUR SCREEN','T\'A RALENTI':'SLOWED YOU DOWN','COUP PARÉ !':'HIT BLOCKED!'});
 Object.assign(I18N,{"GRENADE":"POMEGRANATE","ANANAS":"PINEAPPLE","PASTÈQUE":"WATERMELON","MÛRE":"BLACKBERRY","DURIAN":"DURIAN"});
 /* L'ANANAS ENCAISSE : vrai si le coup est paré (et l'ananas usé) */
 P.encaisse=function(quoi){
@@ -288,6 +312,7 @@ P.encaisse=function(quoi){
   P.bouclier=0; P.mes.pares++;
   MULTI.dire({t:'pare',k:quoi});
   try{ sparkBurst(sparkGold,carGroup.position,22,14); flashEcran('rgba(255,210,58,.55)'); }catch(e){} shake=Math.max(shake,.25); hap([10,30,10]);
+  P.annonce(quoi,'pare');
   P.eclats(carGroup.position);
   return true;
 };
@@ -295,7 +320,7 @@ P.encaisse=function(quoi){
 P.subir=function(k,de,d){
   if(!P.vivant())return;
   if(P.encaisse(k))return;
-  P.mes.coups++;
+  P.mes.coups++; P.annonce(k,'subi',de);
   if(k==='grenade'){
     let cote=0; const A=MULTI.autres[de];
     if(A&&A.aff){ frameAt(s,FS); const sg=side<0?-1:1,cp=carGroup.position; cote=((A.aff[0]-cp.x)*FS.b.x+(A.aff[1]-cp.y)*FS.b.y+(A.aff[2]-cp.z)*FS.b.z)*sg; }
@@ -347,7 +372,7 @@ P.flaque=function(m){
   const b=new THREE.Mesh(oilGeo,rm); b.scale.set(r9*1.5,r9*1.12,1); b.quaternion.copy(q); b.position.copy(FS.p).addScaledVector(FS.b,l9).addScaledVector(FS.n,face>0?.04:-THICK-.04);
   scene.add(a); scene.add(b);
   const o={s:s9,lat:l9,r:r9,face:face,ms:[a,b],eau:true,mpf:true,face0:face,t:P.K.FLAQUE_T,z:z,mats:[jm,rm],id:String(m.id||''),vus:{}};
-  OILS.push(o); P.flaques.push(o);
+  o.de=m.de; OILS.push(o); P.flaques.push(o);
 };
 P.sansFlaque=function(o){ const i=OILS.indexOf(o); if(i>=0)OILS.splice(i,1); for(const m of o.ms)scene.remove(m); for(const m of o.mats)m.dispose(); o.t=0; };
 
@@ -447,7 +472,7 @@ P.image=function(){
     const al=Math.min(1,o.t); o.mats[0].opacity=.92*al; o.mats[1].opacity=.42*al;
     if(P.bouclier>0){ o.face=0;
       if(mode==='drive'&&o.face0===side&&Math.abs(s-o.s)<o.r+2&&Math.abs(lat-side*o.lat)<o.r+.6&&P.encaisse('pasteque')){ P.sansFlaque(o); P.flaques.splice(i,1); } }
-    else o.face=o.face0; }
+    else{ o.face=o.face0; if(!o.dit&&mode==='drive'&&o.face0===side&&Math.abs(s-o.s)<o.r+1&&Math.abs(lat-side*o.lat)<o.r+.3&&P.vivant()){ o.dit=1; P.annonce('pasteque','subi',o.de!==P.moi()?o.de:null); } } }
   /* les ondes */
   for(let i=P.ondes.length-1;i>=0;i--){ const o=P.ondes[i]; o.t+=dt; o.m.uniforms.uA.value=Math.min(1,o.t/.6);
     if(o.t>.6){ scene.remove(o.g); o.m.dispose(); P.ondes.splice(i,1); } }
@@ -496,7 +521,7 @@ P.preparer=function(){
 
 /* ----- une course neuve, une course finie ----- */
 P.remise=function(){
-  P.preparer();
+  P.preparer(); try{ if(P._ann)P._ann.classList.remove('on'); }catch(e){}
   for(const o of P.flaques)P.sansFlaque(o); P.flaques.length=0;
   for(const o of P.ondes){ scene.remove(o.g); o.m.dispose(); } P.ondes.length=0;
   aurasVider();
@@ -529,6 +554,7 @@ MULTI.recu=function(m){
 MULTI.image=function(){ image0(); try{ P.image(); }catch(e){ console.warn('MULTI.P.image',e); } };
 MULTI.arreter=function(){ try{ P.vider(); }catch(e){} return arret0.apply(this,arguments); };
 
+window.dbgAnnonce=function(k,genre,de){ P.preparer(); P.annonce(k||'grenade',genre||'mien',de); return P._annDit; }; /* banc : la carte du pouvoir sans courir */
 window.dbgPouvoirs=function(){
   const a={}; for(const id in P.autres){ const A=P.autres[id]; a[id]={bouclier:+A.bouclier.toFixed(1),lent:+A.lent.toFixed(1),tache:+A.tache.toFixed(1)}; }
   let devant=0,f=0; for(const p of pickups)if(p.mpf&&p.face===1&&!p.taken){ f++; if(p.s>s&&p.s<s+600)devant++; }

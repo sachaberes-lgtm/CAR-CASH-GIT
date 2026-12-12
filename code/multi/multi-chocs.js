@@ -54,6 +54,7 @@ const C=MULTI.C={
   SOLIDE:!/[?&]solide=0\b/.test(location.search),
   S_LONG:4.0,S_LARG:1.75,   /* m : la boîte pleine entre deux centres de caisse (un peu sous la boîte de contact) */
   S_VIT:9,                  /* m/s : la vitesse d'écartement en travers, à chevauchement complet */
+  S_VIT_MAX:24,             /* m/s : le mur de côté ressort la caisse à cette vitesse au plus (12/12 soir) */
   S_DEPART:1200,            /* ms : pas de corps solide pendant ce temps après le feu (les caisses quittent la grille) */
   solides:0,                /* images où ma caisse a été écartée ou retenue (banc) */
   PROTEGE_DEPART:3000,      /* ms : aucun choc pendant ce temps après le départ */
@@ -128,10 +129,15 @@ C.contacts=function(){
       const dt9=Math.min(.05,Math.max(.001,(t-(C._solA||t-16))/1000));
       /* de côté : je m'écarte de lui (dans l'axe exact : du côté où je braque, sinon vers le milieu de la route) */
       const dir=at>.08?(tr>0?-1:1):(Math.abs(psi)>.02?Math.sign(psi):(lat>0?-1:1)),pen=1-at/C.S_LARG,bord=Math.max(2,ROAD_HALF-1.2);
-      const l1=lat+dir*C.S_VIT*(.35+.65*pen)*dt9;
+      /* (12/12 soir, « toujours des problèmes de collision ») un vrai MUR de côté : on ressort de toute la pénétration, au plus S_VIT_MAX par seconde
+         (avant : une poussée douce, qu'un coup de volant suffisait à vaincre — on traversait encore en forçant) */
+      const l1=lat+dir*Math.min(C.S_LARG-at,Math.max(C.S_VIT*(.35+.65*pen),C.S_VIT_MAX)*dt9);
       if(Math.abs(l1)<=bord||Math.abs(l1)<Math.abs(lat))lat=l1;
       /* en long : il est devant moi et je vais plus vite, je bute sur son pare-chocs tant que je suis dans sa largeur */
-      if(lg>0&&at<C.S_LARG*.8){ const k9=Math.max(1e-3,SPD*vitMult()),vL=(e[9]||0)/k9; if(vA>vL&&vL>0)vA=Math.max(vL*.98,vA-(vA-vL)*Math.min(1,dt9*14)); }
+      { const k9=Math.max(1e-3,SPD*vitMult()),vL=(e[9]||0)/k9;
+        if(lg>0&&at<C.S_LARG*.8){ if(vA>vL&&vL>0)vA=vL*.98; } /* tout de suite à sa vitesse (avant : en 70 ms, le temps d'entrer de 2 m dans sa caisse) */
+        /* il est DERRIÈRE moi, dans ma largeur, et va plus vite (un bot ne freine pas) : il me pousse — je prends sa vitesse au lieu qu'il me traverse */
+        else if(lg<0&&at<C.S_LARG*.8&&vL>vA&&vL>0)vA+=(Math.min(vL,vA*1.35+2/k9)-vA)*Math.min(1,dt9*12); }
       C.solides++; C._solide=t;
     }
     let lgC=null,trC=tr;

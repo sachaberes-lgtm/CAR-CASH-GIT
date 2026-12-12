@@ -63,6 +63,7 @@ MULTI.planifier=function(graine,carte,palier){ /* le plan des zones, le même ch
    ni départ avancé ni seconde chance. MULTI.arreter() rend le solo. */
 MULTI.poserRoute=function(){
   MULTI.on=true; MULTI._mortDite=false; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
+  try{ plqRepeint(); }catch(e){} /* la plaque au pseudo (MULTI.plaque) */
   if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; MULTI._survArme=SURV.armed; }
   PREB.on=false; CHANCE.on=false;
   SURV.armed=false; /* le « mode Survivant » SOLO du jeu (la meute simulée, interface/menu-logo.js) : désarmé, sinon ses règles (le couperet, « dernier de la meute ») tourneraient en plus de la course à plusieurs */
@@ -102,6 +103,7 @@ MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevien
   if(MULTI._gazAvant!=null){ AUTO_GAS=MULTI._gazAvant; MULTI._gazAvant=null; }
   MULTI.spectFin();
   MULTI.on=false; MULTI._aCharger=false;
+  try{ plqRepeint(); }catch(e){} /* la plaque du solo revient */
   if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; SURV.armed=!!MULTI._survArme; MULTI._prebOn=null; MULTI._chanceOn=null; }
   MULTI.viderAutres();
 };
@@ -311,6 +313,7 @@ MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses
 MULTI.PRESENT=!/[?&]present=0/.test(location.search);
 MULTI.PROLONGE=300;        /* ms : au plus ce temps de trajectoire prolongée au-delà du dernier état reçu */
 MULTI.LISSE=60;            /* ms : l'écart entre deux trajectoires successives fond à ce rythme (exponentielle). Rejoué hors ligne le 12/12 (60, 110, 200) : 60 garde la caisse fluide et perd le moins de justesse */
+MULTI.ECART_MAX=/[?&]ecartbots=0\b/.test(location.search)?0:2.3; /* m : de combien un bot s'écarte au plus de sa ligne enregistrée pour ne pas rouler dans un autre (0 : coupé, ?ecartbots=0) */
 MULTI.LISSE_ROT=60;        /* ms : l'orientation montrée rejoint celle visée à ce rythme */
 MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre */
 MULTI.VMAX=250;            /* m/s : une « vitesse » plus grande entre deux états est un saut (portail, réapparition), pas un mouvement */
@@ -346,7 +349,24 @@ MULTI.montrer=function(t){
       const dtI=A.dispT?Math.max(0,Math.min(.25,(t-A.dispT)/1000)):0,f=Math.exp(-dtI*1000/MULTI.LISSE);
       A.err[0]*=f; A.err[1]*=f; A.err[2]*=f;
       const R=A.traj,h=MULTI.prolonge(R,t);
-      const x=R.x+R.vx*h+A.err[0],y=R.y+R.vy*h+A.err[1],w=R.z+R.vz*h+A.err[2];
+      let x=R.x+R.vx*h+A.err[0],y=R.y+R.vy*h+A.err[1],w=R.z+R.vz*h+A.err[2];
+      /* (12/12 soir, Sacha : « toujours des problèmes de collision ») LES BOTS NE SE ROULENT PLUS DESSUS. Un bot rejoue une course enregistrée SEUL : deux bots
+         sur la même ligne passaient l'un à travers l'autre. À l'affichage, un bot au sol qui chevauche une voiture déjà posée à cette image s'écarte de côté
+         (au plus ECART_MAX, en douceur), puis revient sur sa ligne. Les chocs se jugent sur cette place montrée (A.aff) : ce qu'on voit reste ce qui touche. */
+      if(A.bot&&MULTI.ECART_MAX>0){
+        let but=0;
+        if(!e[10]){
+          if(!MULTI._ev){ MULTI._ev={r:new THREE.Vector3(),f:new THREE.Vector3(),q:new THREE.Quaternion()}; }
+          const V9=MULTI._ev; V9.q.set(R.qb[0],R.qb[1],R.qb[2],R.qb[3]); V9.r.set(1,0,0).applyQuaternion(V9.q); V9.f.set(0,0,1).applyQuaternion(V9.q);
+          for(const id2 in MULTI.autres){ const X=MULTI.autres[id2]; if(X===A||X.poseT!==t||!X.aff)continue;
+            const dx=x-X.aff[0],dy=y-X.aff[1],dz=w-X.aff[2],lg=dx*V9.f.x+dy*V9.f.y+dz*V9.f.z,tr=dx*V9.r.x+dy*V9.r.y+dz*V9.r.z;
+            if(Math.abs(lg)<4.4&&Math.abs(tr)<2.1&&dx*dx+dy*dy+dz*dz<36){ const sg=Math.abs(tr)>.1?Math.sign(tr):((A.alea>>>0)&1?1:-1); but+=sg*(2.1-Math.abs(tr)); } }
+          but=Math.max(-MULTI.ECART_MAX,Math.min(MULTI.ECART_MAX,but));
+          A.ec=(A.ec||0)+(but-(A.ec||0))*Math.min(1,dtI*(but?5:1.6));
+          if(Math.abs(A.ec)>.01){ x+=V9.r.x*A.ec; y+=V9.r.y*A.ec; w+=V9.r.z*A.ec; }
+        }else A.ec=(A.ec||0)*Math.exp(-dtI*3);
+      }
+      A.poseT=t;
       A.aff=[x,y,w]; A.affT=t; A.disp=true; A.dispT=t;
       if(!A.maille)try{ A.maille=MULTI.maille(A); }catch(e){ A.maille=null; }
       if(A.maille){

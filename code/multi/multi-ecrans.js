@@ -59,7 +59,11 @@ MULTI.choix=null;
   };
   const mmss=function(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
   /* TOUT ce qui dépend de la classe sur l'écran d'entrée, redessiné d'un coup : le blason du pilote, « CLASSE x », ses points, la progression, le couperet */
+  /* (12/12, Sacha) LA PLAQUE DU PILOTE : le pseudo tel qu'il sera peint sur la caisse (plqNet : 9 signes, ce que la police sait dessiner), sur la plaque de son pays */
+  E.plaqueTxt=function(){ let p=''; try{ p=plqNet(el('muPseudo').value); }catch(e){} return p||'JOUEUR'; };
+  E.plaque=function(){ try{ plqApercu(el('muPlq'),plqModOk(plqEtat().m),E.plaqueTxt()); }catch(e){} };
   E.poseClasse=function(){
+    E.plaque(); try{ apresPolice(E.plaque); }catch(e){}
     const c=E.classe(),cp=COUPERET[c],k=ORD_CLASSE.indexOf(c),fige=E.classeFigee(),vraie=E.classeVraie();
     el('muEntree').style.setProperty('--cl',COUL_CLASSE[c]);
     el('muPilB').innerHTML=blason(c,4);
@@ -245,6 +249,7 @@ MULTI.choix=null;
   /* ----- LE SURVIVANT : pseudo, partie classée, salle privée ----- */
   E.pseudo=function(){
     const p=String(el('muPseudo').value||'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase()||'JOUEUR';
+    MULTI.plaque=E.plaqueTxt(); try{ plqRepeint(); }catch(e){} /* la plaque de la caisse porte le pseudo pendant la course à plusieurs (plaque.js : plqRepeint) */
     try{ localStorage.setItem('cashcarMultiPseudo',p); }catch(e){}
     return p;
   };
@@ -635,6 +640,7 @@ MULTI.choix=null;
   champ.addEventListener('focus',E.code4); champ.addEventListener('blur',E.code4);
   /* un panneau ouvert garde pour lui les gestes et les touches : dessous, le menu et le jeu n'entendent rien (sinon Entrée relançait un solo) */
   for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchmove','touchend','wheel','dblclick','contextmenu'])R.addEventListener(t,function(e){ e.stopPropagation(); },{passive:true});
+  try{ el('muPseudo').addEventListener('input',E.plaque); }catch(e){}
   for(const t of ['keydown','keyup','keypress'])window.addEventListener(t,function(e){
     if(!E.ouvert)return;
     e.stopImmediatePropagation();

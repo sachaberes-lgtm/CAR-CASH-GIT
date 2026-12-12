@@ -13300,7 +13300,23 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 #multi .muHaut>.mHead{flex:1;min-width:0;width:auto;margin:10px 0 20px}
 #multi .muPilote{display:flex;align-items:center;gap:18px;padding:14px 16px 14px 22px;cursor:text}
 #multi .muPilB{flex:none;line-height:0}
-#multi .muPilC{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+/* (12/12 soir) LA CARTE DU POUVOIR (multi-pouvoirs.js : P.annonce) : hors de #multi, posée sur le jeu, au centre haut, sous les jauges */
+#mpAnn{position:fixed;left:50%;top:max(84px,17vh);z-index:60;display:flex;align-items:center;gap:14px;padding:10px 18px 10px 12px;max-width:min(92vw,620px);box-sizing:border-box;pointer-events:none;
+  font-family:var(--pix);color:#fff;background:rgba(12,10,26,.88);box-shadow:0 0 0 2px var(--mpc),0 0 0 4px rgba(0,0,0,.55),0 6px 0 rgba(0,0,0,.4);opacity:0;transform:translate(-50%,-14px) scale(.9);visibility:hidden}
+#mpAnn.on{visibility:visible;animation:mpAnn 2.6s steps(40) both}
+#mpAnn>i{flex:none;width:36px;height:36px;background:var(--mpc);-webkit-mask:var(--mpi) center/contain no-repeat;mask:var(--mpi) center/contain no-repeat;image-rendering:pixelated}
+#mpAnn>span{display:flex;flex-direction:column;gap:7px;min-width:0}
+#mpAnn b{font-weight:400;font-size:15px;letter-spacing:2px;color:var(--mpc);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+#mpAnn em{font-style:normal;font-size:9px;letter-spacing:1px;line-height:1.5;color:#e9e6ff}
+#mpAnn.subi{animation-name:mpAnn,mpAnnSec}
+@keyframes mpAnn{0%{opacity:0;transform:translate(-50%,-14px) scale(.9)}6%{opacity:1;transform:translate(-50%,0) scale(1.08)}12%{transform:translate(-50%,0) scale(1)}86%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-8px) scale(1)}}
+@keyframes mpAnnSec{0%,12%,100%{margin-left:0}3%{margin-left:-6px}6%{margin-left:6px}9%{margin-left:-3px}}
+@media (max-width:560px),(max-height:440px){#mpAnn{top:max(64px,15vh);gap:10px;padding:8px 12px 8px 9px}#mpAnn>i{width:27px;height:27px}#mpAnn b{font-size:11px}#mpAnn em{font-size:7px}}
+#multi .muPilC{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}
+/* (12/12) la moitié droite : la plaque du pilote, peinte pendant qu'il tape */
+#multi .muPilP{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+#multi .muPilP>small{align-self:flex-start;font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
+#multi #muPlq{display:block;width:100%;max-width:340px;height:auto;aspect-ratio:4/1;image-rendering:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
 #multi .muPilC>small{font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
 #multi #muPseudo{box-sizing:border-box;width:100%;min-width:0;height:44px;padding:0 12px;border:0;border-radius:0;outline:0;font-family:var(--pix);font-size:var(--f4);letter-spacing:2px;
   text-transform:uppercase;color:var(--au1);caret-color:var(--au1);background:var(--k0);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--kl2);
@@ -13585,6 +13601,8 @@ body.muEnCourse #plq{display:none!important}
   #multi .muPilB .muBl{--bt:3!important}
   #multi .muPilC{gap:7px}
   #multi #muPseudo{height:38px}
+  #multi #muPlq{max-width:230px}
+  #multi .muPilP{gap:4px}
   #multi #muEntree>.muProgT{margin-top:10px;margin-bottom:6px}
   #multi .muCran .muBl{--bt:2!important}
   #multi .muCran.muSel .muBl{--bt:3!important}
@@ -13768,8 +13786,10 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
       <div class="mHead"><h3>SURVIVANT</h3></div></div>
     <label class="mPanel muPilote" style="--fc:var(--cl)"><span class="muPilB" id="muPilB"></span>
       <span class="muPilC"><small>TON PILOTE</small>
-        <input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
-        <span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></span></label>
+        <input id="muPseudo" type="text" maxlength="9" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
+        <span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></span>
+      <!-- (12/12, Sacha : « la zone de texte prend la moitié de l'écran, et on voit le rendu sur la plaque de l'autre moitié ») ton pseudo EST ta plaque : 9 signes, peinte en direct (plqApercu) -->
+      <span class="muPilP"><small>TA PLAQUE</small><canvas id="muPlq" width="512" height="128" aria-hidden="true"></canvas></span></label>
     <!-- la jauge de classe du VRAI pilote (multi-ecrans.js : E.jaugeFixe) -->
     <div class="muJg" id="muJgE"></div>
     <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai">ESSAI<i> : TOUCHE UN BLASON</i></span></div>
@@ -60653,7 +60673,9 @@ function plqTex(){if(PLQ.tex)return PLQ.tex;
   const cv=document.createElement('canvas');cv.width=512;cv.height=128;PLQ.cv=cv;PLQ.ctx=cv.getContext('2d');
   const t=new THREE.CanvasTexture(cv);try{t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}catch(e){t.anisotropy=4;}PLQ.tex=t;
   plqRepeint();try{apresPolice(plqRepeint);}catch(e){}return t;}
-function plqRepeint(){if(!PLQ.ctx)return;const e=plqEtat();plqPeint(PLQ.ctx,512,128,plqModOk(e.m),String(e.x||'').trim(),'#101014');if(PLQ.tex)PLQ.tex.needsUpdate=true;}
+function plqRepeint(){if(!PLQ.ctx)return;const e=plqEtat();let tx=String(e.x||'').trim();
+  try{if(MULTI.on&&MULTI.plaque)tx=MULTI.plaque;}catch(_){} /* (12/12) en course à plusieurs, la plaque porte le PSEUDO du pilote (multi-ecrans.js) ; le try : au premier buildCar, MULTI n'existe pas encore */
+  plqPeint(PLQ.ctx,512,128,plqModOk(e.m),tx,'#101014');if(PLQ.tex)PLQ.tex.needsUpdate=true;}
 function plqMats(){if(PLQ.matF)return;plqTex();
   PLQ.matF=new THREE.MeshBasicMaterial({map:PLQ.tex,color:0xd9d9d9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});PLQ.matF.userData.plq=1; /* (2026-11-03, Sacha : « la plaque est buggée ») de dos, la face (à +24 mm) et le cadre noir (front à +21 mm) se disputaient les mêmes pixels (z-fighting) : une plaque sombre et striée, illisible. La face passe devant (polygonOffset) et le cadre recule. */ // la face : elle ne prend pas la lumière, comme une plaque éclairée par sa lampe (lisible de nuit)
   PLQ.matC=new THREE.MeshPhongMaterial({color:0x101014,shininess:70,specular:0x4a4a4a,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});PLQ.matC.userData.plq=1;} // le cadre (le programme des plastiques noirs : rien de neuf à compiler)
@@ -104832,6 +104854,7 @@ MULTI.planifier=function(graine,carte,palier){ /* le plan des zones, le même ch
    ni départ avancé ni seconde chance. MULTI.arreter() rend le solo. */
 MULTI.poserRoute=function(){
   MULTI.on=true; MULTI._mortDite=false; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
+  try{ plqRepeint(); }catch(e){} /* la plaque au pseudo (MULTI.plaque) */
   if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; MULTI._survArme=SURV.armed; }
   PREB.on=false; CHANCE.on=false;
   SURV.armed=false; /* le « mode Survivant » SOLO du jeu (la meute simulée, interface/menu-logo.js) : désarmé, sinon ses règles (le couperet, « dernier de la meute ») tourneraient en plus de la course à plusieurs */
@@ -104871,6 +104894,7 @@ MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevien
   if(MULTI._gazAvant!=null){ AUTO_GAS=MULTI._gazAvant; MULTI._gazAvant=null; }
   MULTI.spectFin();
   MULTI.on=false; MULTI._aCharger=false;
+  try{ plqRepeint(); }catch(e){} /* la plaque du solo revient */
   if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; SURV.armed=!!MULTI._survArme; MULTI._prebOn=null; MULTI._chanceOn=null; }
   MULTI.viderAutres();
 };
@@ -105080,6 +105104,7 @@ MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses
 MULTI.PRESENT=!/[?&]present=0/.test(location.search);
 MULTI.PROLONGE=300;        /* ms : au plus ce temps de trajectoire prolongée au-delà du dernier état reçu */
 MULTI.LISSE=60;            /* ms : l'écart entre deux trajectoires successives fond à ce rythme (exponentielle). Rejoué hors ligne le 12/12 (60, 110, 200) : 60 garde la caisse fluide et perd le moins de justesse */
+MULTI.ECART_MAX=/[?&]ecartbots=0\b/.test(location.search)?0:2.3; /* m : de combien un bot s'écarte au plus de sa ligne enregistrée pour ne pas rouler dans un autre (0 : coupé, ?ecartbots=0) */
 MULTI.LISSE_ROT=60;        /* ms : l'orientation montrée rejoint celle visée à ce rythme */
 MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre */
 MULTI.VMAX=250;            /* m/s : une « vitesse » plus grande entre deux états est un saut (portail, réapparition), pas un mouvement */
@@ -105115,7 +105140,24 @@ MULTI.montrer=function(t){
       const dtI=A.dispT?Math.max(0,Math.min(.25,(t-A.dispT)/1000)):0,f=Math.exp(-dtI*1000/MULTI.LISSE);
       A.err[0]*=f; A.err[1]*=f; A.err[2]*=f;
       const R=A.traj,h=MULTI.prolonge(R,t);
-      const x=R.x+R.vx*h+A.err[0],y=R.y+R.vy*h+A.err[1],w=R.z+R.vz*h+A.err[2];
+      let x=R.x+R.vx*h+A.err[0],y=R.y+R.vy*h+A.err[1],w=R.z+R.vz*h+A.err[2];
+      /* (12/12 soir, Sacha : « toujours des problèmes de collision ») LES BOTS NE SE ROULENT PLUS DESSUS. Un bot rejoue une course enregistrée SEUL : deux bots
+         sur la même ligne passaient l'un à travers l'autre. À l'affichage, un bot au sol qui chevauche une voiture déjà posée à cette image s'écarte de côté
+         (au plus ECART_MAX, en douceur), puis revient sur sa ligne. Les chocs se jugent sur cette place montrée (A.aff) : ce qu'on voit reste ce qui touche. */
+      if(A.bot&&MULTI.ECART_MAX>0){
+        let but=0;
+        if(!e[10]){
+          if(!MULTI._ev){ MULTI._ev={r:new THREE.Vector3(),f:new THREE.Vector3(),q:new THREE.Quaternion()}; }
+          const V9=MULTI._ev; V9.q.set(R.qb[0],R.qb[1],R.qb[2],R.qb[3]); V9.r.set(1,0,0).applyQuaternion(V9.q); V9.f.set(0,0,1).applyQuaternion(V9.q);
+          for(const id2 in MULTI.autres){ const X=MULTI.autres[id2]; if(X===A||X.poseT!==t||!X.aff)continue;
+            const dx=x-X.aff[0],dy=y-X.aff[1],dz=w-X.aff[2],lg=dx*V9.f.x+dy*V9.f.y+dz*V9.f.z,tr=dx*V9.r.x+dy*V9.r.y+dz*V9.r.z;
+            if(Math.abs(lg)<4.4&&Math.abs(tr)<2.1&&dx*dx+dy*dy+dz*dz<36){ const sg=Math.abs(tr)>.1?Math.sign(tr):((A.alea>>>0)&1?1:-1); but+=sg*(2.1-Math.abs(tr)); } }
+          but=Math.max(-MULTI.ECART_MAX,Math.min(MULTI.ECART_MAX,but));
+          A.ec=(A.ec||0)+(but-(A.ec||0))*Math.min(1,dtI*(but?5:1.6));
+          if(Math.abs(A.ec)>.01){ x+=V9.r.x*A.ec; y+=V9.r.y*A.ec; w+=V9.r.z*A.ec; }
+        }else A.ec=(A.ec||0)*Math.exp(-dtI*3);
+      }
+      A.poseT=t;
       A.aff=[x,y,w]; A.affT=t; A.disp=true; A.dispT=t;
       if(!A.maille)try{ A.maille=MULTI.maille(A); }catch(e){ A.maille=null; }
       if(A.maille){
@@ -105304,6 +105346,7 @@ const C=MULTI.C={
   SOLIDE:!/[?&]solide=0\b/.test(location.search),
   S_LONG:4.0,S_LARG:1.75,   /* m : la boîte pleine entre deux centres de caisse (un peu sous la boîte de contact) */
   S_VIT:9,                  /* m/s : la vitesse d'écartement en travers, à chevauchement complet */
+  S_VIT_MAX:24,             /* m/s : le mur de côté ressort la caisse à cette vitesse au plus (12/12 soir) */
   S_DEPART:1200,            /* ms : pas de corps solide pendant ce temps après le feu (les caisses quittent la grille) */
   solides:0,                /* images où ma caisse a été écartée ou retenue (banc) */
   PROTEGE_DEPART:3000,      /* ms : aucun choc pendant ce temps après le départ */
@@ -105378,10 +105421,15 @@ C.contacts=function(){
       const dt9=Math.min(.05,Math.max(.001,(t-(C._solA||t-16))/1000));
       /* de côté : je m'écarte de lui (dans l'axe exact : du côté où je braque, sinon vers le milieu de la route) */
       const dir=at>.08?(tr>0?-1:1):(Math.abs(psi)>.02?Math.sign(psi):(lat>0?-1:1)),pen=1-at/C.S_LARG,bord=Math.max(2,ROAD_HALF-1.2);
-      const l1=lat+dir*C.S_VIT*(.35+.65*pen)*dt9;
+      /* (12/12 soir, « toujours des problèmes de collision ») un vrai MUR de côté : on ressort de toute la pénétration, au plus S_VIT_MAX par seconde
+         (avant : une poussée douce, qu'un coup de volant suffisait à vaincre — on traversait encore en forçant) */
+      const l1=lat+dir*Math.min(C.S_LARG-at,Math.max(C.S_VIT*(.35+.65*pen),C.S_VIT_MAX)*dt9);
       if(Math.abs(l1)<=bord||Math.abs(l1)<Math.abs(lat))lat=l1;
       /* en long : il est devant moi et je vais plus vite, je bute sur son pare-chocs tant que je suis dans sa largeur */
-      if(lg>0&&at<C.S_LARG*.8){ const k9=Math.max(1e-3,SPD*vitMult()),vL=(e[9]||0)/k9; if(vA>vL&&vL>0)vA=Math.max(vL*.98,vA-(vA-vL)*Math.min(1,dt9*14)); }
+      { const k9=Math.max(1e-3,SPD*vitMult()),vL=(e[9]||0)/k9;
+        if(lg>0&&at<C.S_LARG*.8){ if(vA>vL&&vL>0)vA=vL*.98; } /* tout de suite à sa vitesse (avant : en 70 ms, le temps d'entrer de 2 m dans sa caisse) */
+        /* il est DERRIÈRE moi, dans ma largeur, et va plus vite (un bot ne freine pas) : il me pousse — je prends sa vitesse au lieu qu'il me traverse */
+        else if(lg<0&&at<C.S_LARG*.8&&vL>vA&&vL>0)vA+=(Math.min(vL,vA*1.35+2/k9)-vA)*Math.min(1,dt9*12); }
       C.solides++; C._solide=t;
     }
     let lgC=null,trC=tr;
@@ -105692,7 +105740,7 @@ MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
     noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,
-    S_CAR:17,S_LIGNE:22.2,PAS:6.2,RANG:9,/* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:6500/* (12/12) 2,5 s → 6,5 s : les bots rejoignent tous la même trajectoire enregistrée ; en 2,5 s ils se ruaient en tas au même point juste après le départ */};
+    S_CAR:23,S_LIGNE:28.2,PAS:6.2,RANG:9,CRAN:1.6,/* (12/12 soir, Sacha : « les voitures au départ rangées en décalé, comme dans Mario ») dans une rangée, chaque place recule de CRAN mètres par rapport à sa voisine de gauche : un escalier, la pole devant à gauche. S_CAR et S_LIGNE avancés de 6 m pour loger l'escalier. *//* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:6500/* (12/12) 2,5 s → 6,5 s : les bots rejoignent tous la même trajectoire enregistrée ; en 2,5 s ils se ruaient en tas au même point juste après le départ */};
   const V=function(){ return new THREE.Vector3(); };
   const F1={p:V(),t:V(),n:V(),b:V()};
   const LG={p:V(),t:V(),n:V(),b:V()};   /* le repère de la ligne : p sur l'axe, t vers l'avant, n en haut, b à gauche */
@@ -105840,7 +105888,7 @@ MULTI.D=(function(){
   const boite=function(w,h,l,m,x,y,z,par){ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m); o.position.set(x,y,z); par.add(o); return o; };
   /* LA PEINTURE AU SOL : une bande qui épouse la route (un sommet tous les 2 m), une toile de 12 px par mètre : damier, cases aux couleurs, chevrons, SURVIVANT */
   const sol=function(R){
-    const s0=D.S_CAR-D.RANG-7,s1=D.S_LIGNE+46,PX=12,W=2*R*PX,H=Math.round((s1-s0)*PX),acc=hex(D.accent);
+    const s0=D.S_CAR-D.RANG-7-3*D.CRAN,s1=D.S_LIGNE+46,PX=12,W=2*R*PX,H=Math.round((s1-s0)*PX),acc=hex(D.accent);
     const y=function(sv){ return (s1-sv)*PX; }, x=function(g){ return (R-g)*PX; };
     const tex=toile(W,H,function(c){
       const ca=1.4*PX,yl=y(D.S_LIGNE); for(let j=0;j<3;j++)for(let i=0;i<W/ca;i++){ c.fillStyle=(i+j)%2?'#141d3a':'#ffffff'; c.fillRect(i*ca,yl-ca*1.5+j*ca,ca,ca); }
@@ -105980,7 +106028,7 @@ MULTI.D=(function(){
     /* (2026-12-12, Sacha : « la piste de départ est mal gérée » → « oui, 2 rangées ») une seule rangée de 8 prenait toute la largeur : les places 1 et 8 partaient au bord du vide.
        Maintenant 4 de front au plus (±3,1 et ±9,3 m), la 2e rangée 9 m derrière ; D.rangs[id] = 0 devant, 1 derrière. */
     D.rangs={}; const parR=D.n>4?Math.ceil(D.n/2):D.n;
-    ordre.forEach(function(id,j){ const rg=j<parR?0:1,k=rg?j-parR:j,nb=rg?D.n-parR:parR; D.rangs[id]=rg; D.places[id]=((nb-1)/2-k)*D.PAS; });  /* lat > 0 = à gauche : le premier de la salle à gauche */
+    ordre.forEach(function(id,j){ const rg=j<parR?0:1,k=rg?j-parR:j,nb=rg?D.n-parR:parR; D.rangs[id]=rg+k*D.CRAN/D.RANG; /* la rangée, plus le cran de l'escalier (en fraction de rangée : tout le reste multiplie par D.RANG) */ D.places[id]=((nb-1)/2-k)*D.PAS; });  /* lat > 0 = à gauche : le premier de la salle à gauche */
     D.moiLat=D.places[moi]!=null?D.places[moi]:0; D.moiS=D.S_CAR-(D.rangs[moi]||0)*D.RANG;
     D.accent=accentDe(); D.ext=.5+(hache('feux'+MULTI.graine)%1000)/1000*.9;
     frameAt(D.S_LIGNE,F1); copieRep(F1,LG); frameAt(D.S_CAR,F1); copieRep(F1,CA);
@@ -106057,7 +106105,7 @@ MULTI.D=(function(){
   const chasse=function(L){ /* derrière moi, un peu plus bas et plus loin que la caméra de course : le portique et ses feux tiennent dans l'image */
     const ga=D.moiLat, z0=zDe(MULTI.moi&&MULTI.moi.id);
     /* (12/12) en 1re rangée avec une 2e derrière : la caméra passe DEVANT la 2e rangée (à 15 m elle était derrière elle : ses voitures bouchaient l'image et le bouton FIGURE) */
-    const pres=D.n>4&&!((D.rangs&&D.rangs[MULTI.moi&&MULTI.moi.id])||0);
+    const pres=D.n>4&&((D.rangs&&D.rangs[MULTI.moi&&MULTI.moi.id])||0)<1; /* la 1re rangée (crans de l'escalier compris) */
     return {p:[ga,pres?2.7:(L?3.6:3.4),z0-(pres?6.3:(L?14:15.5))],v:[ga*.6,pres?4.4:(L?5.2:6.2),z0+16],r:0};
   };
 
@@ -106763,15 +106811,39 @@ P.pare=function(m){ /* un autre a usé son ananas */
 };
 /* LE FRUIT QUE J'AI PRIS (le serveur me l'a donné) : la prise se fait comme celle d'un fruit-pouvoir du solo (pwrPrend) — l'éclat aux couleurs du fruit, la gerbe,
    la secousse, le son ; le nom ne s'écrit qu'à l'ordinateur (showMsg / trickMsg, comme le solo) */
+/* (12/12 soir, Sacha : « les pouvoirs, quand on ramasse des fruits, doivent être affichés plus clairement ») LA CARTE DU POUVOIR : au centre haut de l'écran,
+   l'icône pixel du fruit, son nom et CE QU'IL FAIT en quelques mots — à l'ordinateur comme au téléphone (avant : le nom seul, et seulement à l'ordinateur).
+   genre 'mien' (je l'ai pris, aux couleurs du fruit), 'subi' (on me l'a fait : rouge, avec le pseudo de celui qui l'a lancé), 'pare' (mon ananas a encaissé). */
+P.EFFET={grenade:'TU REPOUSSES LES VOITURES AUTOUR',ananas:'BOUCLIER : LE PROCHAIN COUP EST PARÉ',pasteque:'FLAQUE GLISSANTE DERRIÈRE TOI',mure:'ÉCRAN TACHÉ CHEZ LES AUTRES',durian:'TOUS LES AUTRES RALENTISSENT'};
+P.SUBI={grenade:'T\'A REPOUSSÉ',pasteque:'TU GLISSES SUR SA FLAQUE',mure:'A TACHÉ TON ÉCRAN',durian:'T\'A RALENTI'};
+P.annonce=function(k,genre,de){
+  try{
+    if(HUD_CALME.on)return; const d=FR[k]||(genre==='pare'?FR.ananas:null); if(!d)return; /* 'pare' : aussi un CHOC encaissé (k = 'choc') */
+    let n=P._ann; if(!n){ n=P._ann=document.createElement('div'); n.id='mpAnn'; n.setAttribute('aria-live','polite'); n.innerHTML='<i></i><span><b></b><em></em></span>'; document.body.appendChild(n); }
+    const A=de!=null?MULTI.autres[de]:null,qui=A&&A.pseudo?String(A.pseudo):'';
+    let titre=TR(d.n),ligne='';
+    if(genre==='mien')ligne=TR(P.EFFET[k]);
+    else if(genre==='pare'){ titre=TR('ANANAS'); ligne=TR('COUP PARÉ !'); }
+    else{ titre=qui||TR(d.n); ligne=TR(P.SUBI[k]||'')+(qui?' · '+TR(d.n):''); }
+    n.className=genre; n.style.setProperty('--mpc',genre==='subi'?'#ff4a5a':genre==='pare'?FR.ananas.col:d.col);
+    n.firstChild.style.setProperty('--mpi','var(--pxi-'+(genre==='pare'?'mpfAnanas':d.px)+')');
+    n.querySelector('b').textContent=titre.toUpperCase(); n.querySelector('em').textContent=ligne.toUpperCase();
+    n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
+    clearTimeout(P._annT); P._annT=setTimeout(function(){ n.classList.remove('on'); },2600);
+    P.mes.annonces=(P.mes.annonces|0)+1; P._annDit=[k,genre,titre,ligne];
+  }catch(e){}
+};
 P.mien=function(k){
   const d=FR[k],cal9=HUD_CALME.on; /* au HUD calme, la prise se fait sans rien montrer (comme pwrPrend) */
-  if(!cal9)try{ showMsg(TR(d.n),d.col); trickMsg(TR(d.n),2); }catch(e){}
+  P.annonce(k,'mien');
   try{ if(!SONV2)boostSnd(); pwrPrisSnd('mpf.'+k); }catch(e){}
   if(!cal9){ shake=Math.max(shake,.35); try{ flashEcran(d.fx); }catch(e){} }
   hap([14,40,24]);
   if(!cal9)try{ if(!pnetCoupe('mpf.gerbe'))sparkBurst(k==='mure'||k==='grenade'?sparkPink:sparkGold,carGroup.position,14,9); }catch(e){}
   if(k==='ananas')P.bouclier=P.K.BOUCLIER_T;
 };
+Object.assign(I18N,{'TU REPOUSSES LES VOITURES AUTOUR':'YOU PUSH NEARBY CARS AWAY','BOUCLIER : LE PROCHAIN COUP EST PARÉ':'SHIELD: NEXT HIT IS BLOCKED','FLAQUE GLISSANTE DERRIÈRE TOI':'SLIPPERY PUDDLE BEHIND YOU','ÉCRAN TACHÉ CHEZ LES AUTRES':'RIVALS\' SCREENS ARE STAINED','TOUS LES AUTRES RALENTISSENT':'EVERYONE ELSE SLOWS DOWN',
+  'T\'A REPOUSSÉ':'PUSHED YOU','TU GLISSES SUR SA FLAQUE':'YOU SLIP ON THEIR PUDDLE','A TACHÉ TON ÉCRAN':'STAINED YOUR SCREEN','T\'A RALENTI':'SLOWED YOU DOWN','COUP PARÉ !':'HIT BLOCKED!'});
 Object.assign(I18N,{"GRENADE":"POMEGRANATE","ANANAS":"PINEAPPLE","PASTÈQUE":"WATERMELON","MÛRE":"BLACKBERRY","DURIAN":"DURIAN"});
 /* L'ANANAS ENCAISSE : vrai si le coup est paré (et l'ananas usé) */
 P.encaisse=function(quoi){
@@ -106779,6 +106851,7 @@ P.encaisse=function(quoi){
   P.bouclier=0; P.mes.pares++;
   MULTI.dire({t:'pare',k:quoi});
   try{ sparkBurst(sparkGold,carGroup.position,22,14); flashEcran('rgba(255,210,58,.55)'); }catch(e){} shake=Math.max(shake,.25); hap([10,30,10]);
+  P.annonce(quoi,'pare');
   P.eclats(carGroup.position);
   return true;
 };
@@ -106786,7 +106859,7 @@ P.encaisse=function(quoi){
 P.subir=function(k,de,d){
   if(!P.vivant())return;
   if(P.encaisse(k))return;
-  P.mes.coups++;
+  P.mes.coups++; P.annonce(k,'subi',de);
   if(k==='grenade'){
     let cote=0; const A=MULTI.autres[de];
     if(A&&A.aff){ frameAt(s,FS); const sg=side<0?-1:1,cp=carGroup.position; cote=((A.aff[0]-cp.x)*FS.b.x+(A.aff[1]-cp.y)*FS.b.y+(A.aff[2]-cp.z)*FS.b.z)*sg; }
@@ -106838,7 +106911,7 @@ P.flaque=function(m){
   const b=new THREE.Mesh(oilGeo,rm); b.scale.set(r9*1.5,r9*1.12,1); b.quaternion.copy(q); b.position.copy(FS.p).addScaledVector(FS.b,l9).addScaledVector(FS.n,face>0?.04:-THICK-.04);
   scene.add(a); scene.add(b);
   const o={s:s9,lat:l9,r:r9,face:face,ms:[a,b],eau:true,mpf:true,face0:face,t:P.K.FLAQUE_T,z:z,mats:[jm,rm],id:String(m.id||''),vus:{}};
-  OILS.push(o); P.flaques.push(o);
+  o.de=m.de; OILS.push(o); P.flaques.push(o);
 };
 P.sansFlaque=function(o){ const i=OILS.indexOf(o); if(i>=0)OILS.splice(i,1); for(const m of o.ms)scene.remove(m); for(const m of o.mats)m.dispose(); o.t=0; };
 
@@ -106938,7 +107011,7 @@ P.image=function(){
     const al=Math.min(1,o.t); o.mats[0].opacity=.92*al; o.mats[1].opacity=.42*al;
     if(P.bouclier>0){ o.face=0;
       if(mode==='drive'&&o.face0===side&&Math.abs(s-o.s)<o.r+2&&Math.abs(lat-side*o.lat)<o.r+.6&&P.encaisse('pasteque')){ P.sansFlaque(o); P.flaques.splice(i,1); } }
-    else o.face=o.face0; }
+    else{ o.face=o.face0; if(!o.dit&&mode==='drive'&&o.face0===side&&Math.abs(s-o.s)<o.r+1&&Math.abs(lat-side*o.lat)<o.r+.3&&P.vivant()){ o.dit=1; P.annonce('pasteque','subi',o.de!==P.moi()?o.de:null); } } }
   /* les ondes */
   for(let i=P.ondes.length-1;i>=0;i--){ const o=P.ondes[i]; o.t+=dt; o.m.uniforms.uA.value=Math.min(1,o.t/.6);
     if(o.t>.6){ scene.remove(o.g); o.m.dispose(); P.ondes.splice(i,1); } }
@@ -106987,7 +107060,7 @@ P.preparer=function(){
 
 /* ----- une course neuve, une course finie ----- */
 P.remise=function(){
-  P.preparer();
+  P.preparer(); try{ if(P._ann)P._ann.classList.remove('on'); }catch(e){}
   for(const o of P.flaques)P.sansFlaque(o); P.flaques.length=0;
   for(const o of P.ondes){ scene.remove(o.g); o.m.dispose(); } P.ondes.length=0;
   aurasVider();
@@ -107020,6 +107093,7 @@ MULTI.recu=function(m){
 MULTI.image=function(){ image0(); try{ P.image(); }catch(e){ console.warn('MULTI.P.image',e); } };
 MULTI.arreter=function(){ try{ P.vider(); }catch(e){} return arret0.apply(this,arguments); };
 
+window.dbgAnnonce=function(k,genre,de){ P.preparer(); P.annonce(k||'grenade',genre||'mien',de); return P._annDit; }; /* banc : la carte du pouvoir sans courir */
 window.dbgPouvoirs=function(){
   const a={}; for(const id in P.autres){ const A=P.autres[id]; a[id]={bouclier:+A.bouclier.toFixed(1),lent:+A.lent.toFixed(1),tache:+A.tache.toFixed(1)}; }
   let devant=0,f=0; for(const p of pickups)if(p.mpf&&p.face===1&&!p.taken){ f++; if(p.s>s&&p.s<s+600)devant++; }
@@ -107108,7 +107182,11 @@ MULTI.choix=null;
   };
   const mmss=function(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
   /* TOUT ce qui dépend de la classe sur l'écran d'entrée, redessiné d'un coup : le blason du pilote, « CLASSE x », ses points, la progression, le couperet */
+  /* (12/12, Sacha) LA PLAQUE DU PILOTE : le pseudo tel qu'il sera peint sur la caisse (plqNet : 9 signes, ce que la police sait dessiner), sur la plaque de son pays */
+  E.plaqueTxt=function(){ let p=''; try{ p=plqNet(el('muPseudo').value); }catch(e){} return p||'JOUEUR'; };
+  E.plaque=function(){ try{ plqApercu(el('muPlq'),plqModOk(plqEtat().m),E.plaqueTxt()); }catch(e){} };
   E.poseClasse=function(){
+    E.plaque(); try{ apresPolice(E.plaque); }catch(e){}
     const c=E.classe(),cp=COUPERET[c],k=ORD_CLASSE.indexOf(c),fige=E.classeFigee(),vraie=E.classeVraie();
     el('muEntree').style.setProperty('--cl',COUL_CLASSE[c]);
     el('muPilB').innerHTML=blason(c,4);
@@ -107294,6 +107372,7 @@ MULTI.choix=null;
   /* ----- LE SURVIVANT : pseudo, partie classée, salle privée ----- */
   E.pseudo=function(){
     const p=String(el('muPseudo').value||'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase()||'JOUEUR';
+    MULTI.plaque=E.plaqueTxt(); try{ plqRepeint(); }catch(e){} /* la plaque de la caisse porte le pseudo pendant la course à plusieurs (plaque.js : plqRepeint) */
     try{ localStorage.setItem('cashcarMultiPseudo',p); }catch(e){}
     return p;
   };
@@ -107684,6 +107763,7 @@ MULTI.choix=null;
   champ.addEventListener('focus',E.code4); champ.addEventListener('blur',E.code4);
   /* un panneau ouvert garde pour lui les gestes et les touches : dessous, le menu et le jeu n'entendent rien (sinon Entrée relançait un solo) */
   for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchmove','touchend','wheel','dblclick','contextmenu'])R.addEventListener(t,function(e){ e.stopPropagation(); },{passive:true});
+  try{ el('muPseudo').addEventListener('input',E.plaque); }catch(e){}
   for(const t of ['keydown','keyup','keypress'])window.addEventListener(t,function(e){
     if(!E.ouvert)return;
     e.stopImmediatePropagation();
