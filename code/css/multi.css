@@ -301,6 +301,10 @@ body.touch #multi .muTouche{display:none}
 #multi .muLig .muR{width:14px;text-align:right}
 #multi .muLig .muC{width:4px;height:11px;background:var(--c)}
 #multi .muLig .muN{max-width:140px;overflow:hidden;white-space:nowrap}
+#multi .muLig .muN{min-width:104px}
+#multi .muLig .muM{margin-left:auto;padding-left:6px;min-width:52px;text-align:right;font-size:9px;color:#9fe8ff;white-space:nowrap;font-variant-numeric:tabular-nums} /* (12/12 nuit, Sacha) le compteur de mètres à côté du pseudo */
+#multi .muLig.muMoi .muM{color:#fff}
+#multi .muLig.muDer .muM{color:#ff8a9c}
 #multi .muLig.muMoi{background:rgba(255,62,200,.34);box-shadow:inset 0 0 0 1px var(--neoM,#ff3ec8)}
 #multi .muLig.muDer{animation:muTic2 1s steps(1) infinite}
 @keyframes muTic2{50%{opacity:.45}}

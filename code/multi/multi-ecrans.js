@@ -454,12 +454,16 @@ MULTI.choix=null;
       E.hudCle=cle;
       let h='';
       l.forEach(function(x,i){ const c=E.couleur(x.id),d=x.id===der&&dg,m=x.id===moi;
-        h+='<div class="muLig'+(m?' muMoi':'')+(d?' muDer':'')+'" style="--c:'+c+'"><span class="muR">'+ecp(String(i+1),'#ffd75e')+'</span><span class="muC"></span><span class="muN">'+ecp(E.nom(x.id),d?'#ff4a64':m?'#ff3ec8':'#fff')+'</span>'+
+        h+='<div class="muLig'+(m?' muMoi':'')+(d?' muDer':'')+'" style="--c:'+c+'"><span class="muR">'+ecp(String(i+1),'#ffd75e')+'</span><span class="muC"></span><span class="muN">'+ecp(E.nom(x.id),d?'#ff4a64':m?'#ff3ec8':'#fff')+'</span><span class="muM" data-m="'+esc(x.id)+'"></span>'+
           (x.id===der?pix('bombe',dg?'#ff4a64':'#ffd75e',2):'')+'</div>'; });
       recents.forEach(function(s){
         h+='<div class="muLig muSort" style="--c:'+E.couleur(s.id)+';animation-delay:-'+((n-s.t)/1000).toFixed(2)+'s"><span class="muR"></span><span class="muC"></span><span class="muN">'+ecp(E.nom(s.id),'#8a7fb8')+'</span></div>'; });
       el('muLignes').innerHTML=h;
     }
+    /* (12/12 nuit, Sacha : « rajoute un compteur de mètres à côté des pseudos des joueurs ») la distance de chacun, réécrite à chaque passage (4 fois par seconde)
+       sans rebâtir la colonne : seules les lignes changent de place quand l'ordre change */
+    const dm={}; l.forEach(function(x){ dm[x.id]=x.d; });
+    el('muLignes').querySelectorAll('.muM').forEach(function(s){ const v=dm[s.dataset.m]; const t=v==null?'':Math.max(0,Math.round(v))+' M'; if(s.textContent!==t)s.textContent=t; });
     /* toi en dernier, le couperet proche : le bord de l'écran bat en rouge */
     el('muVign').classList.toggle('on',moiDer&&dg);
     if(moiDer&&dg)E.annonce('TU ES DERNIER !',1200);
