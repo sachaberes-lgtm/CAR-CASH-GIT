@@ -216,4 +216,4 @@ async function mesure(F,pilote,N,ctx){
   if(F.genre==='expert'){const G=grainesExpert(F.banc,0,F.banc.parRegard),M=await mesurerExpert(F,[pilote],G,N,ctx);return M?Object.assign({graines:G.length,cle:M.cle},compte(M.de(pilote,G))):null;}
   const r=await noterLot(F,pilote,0,N,ctx);return r&&r.courses?Object.assign({graines:F.banc.parRegard,cle:r.cle},comptePublic(r.courses)):null;
 }
-module.exports={contrat,contratConnu,jugerSortie,texteContrat,cle,duel,mesure,compte,comptePublic,lecture,grainesExpert,F_CONTRAT};
+module.exports={lancer,contrat,contratConnu,jugerSortie,texteContrat,cle,duel,mesure,compte,comptePublic,lecture,grainesExpert,F_CONTRAT};

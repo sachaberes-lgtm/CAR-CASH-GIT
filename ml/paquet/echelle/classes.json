@@ -1,0 +1,112 @@
+{
+ "format": "paquet-classes-1",
+ "_notes": [
+  "Fait par ml/usine/echelle.js (ne pas ecrire a la main) : l'echelle a plat. « pilote » est un fichier de ml/paquet. Mode d'emploi : ml/paquet/LISEZ-MOI.md."
+ ],
+ "classes": {
+  "E": [],
+  "D": [
+   "debutant",
+   "apprenti"
+  ],
+  "C": [
+   "amateur"
+  ],
+  "B": [
+   "confirme",
+   "tout-public"
+  ],
+  "A": [],
+  "S": [
+   "expert"
+  ]
+ },
+ "bots": [
+  {
+   "niveau": "debutant",
+   "classe": "D",
+   "rang": 1,
+   "id": "5496b5626f1d",
+   "palierVise": 5,
+   "palierMoyen": 4.84,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/debutant-5496b562.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "apprenti",
+   "classe": "D",
+   "rang": 2,
+   "id": "6d76492dc893",
+   "palierVise": 7,
+   "palierMoyen": 6.78,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/apprenti-6d76492d.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "amateur",
+   "classe": "C",
+   "rang": 3,
+   "id": "cf8ab8961b2c",
+   "palierVise": 9,
+   "palierMoyen": 8.59,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/amateur-cf8ab896.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "confirme",
+   "classe": "B",
+   "rang": 4,
+   "id": "b023a4927394",
+   "palierVise": 10,
+   "palierMoyen": 10.19,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/confirme-b023a492.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "tout-public",
+   "classe": "B",
+   "rang": 5,
+   "id": "81d95bc8ff16",
+   "palierVise": 11,
+   "palierMoyen": 11.41,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "pilotes/tout-public-81d95bc8ff16.js",
+   "suit": "tout-public",
+   "aJour": true
+  },
+  {
+   "niveau": "expert",
+   "classe": "S",
+   "rang": 7,
+   "id": "892c70a351e4",
+   "palierVise": 30,
+   "palierMoyen": 30,
+   "main": "robot",
+   "decision": 3,
+   "appui": 2,
+   "pilote": "pilotes/expert-892c70a351e4.js",
+   "suit": "expert",
+   "suppose": true,
+   "aJour": true
+  }
+ ],
+ "ecrit": "2026-12-12T11:38:10.120Z"
+}

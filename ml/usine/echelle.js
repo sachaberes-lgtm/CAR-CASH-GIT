@@ -26,6 +26,8 @@ const lire=()=>{const e=U.lireJson(FE);if(!e||e.format!==FORMAT||!Array.isArray(
 const index=()=>U.lireJson(path.join(PAQUET,'index.json'))||{bots:[]};
 const mainDe=b=>b.main&&b.main.type==='robot'?b.main:{type:'humain',decision:6,appui:4};
 const marque=m=>m.type==='robot'?'robot'+m.decision+'x'+m.appui:'humain';
+/* (12/12) les six classes du multijoueur, de la plus faible a la plus forte : chaque barreau en porte une ("classe") */
+const CLASSES=['E','D','C','B','A','S'],FC=path.join(DE,'classes.json');
 /* le pilote d'un barreau : {id, rel (dans ml/paquet), fichier, texte} ; LEVE s'il manque */
 function pilote(b,I){
   let rel=b.pilote,id=b.id;
@@ -79,7 +81,28 @@ function mesurer(){
     else console.log('  ⚠ '+b.nom+' : pas de mesure (relancer sans --sans-jouer)');
   }
   if(change){E.barreaux.sort((a,b)=>a.rang-b.rang);E.instrument=Object.assign({cle:k,jeu:U.shaJeu()},I);E.ecrit=new Date().toISOString();U.ecrireJson(FE,E);console.log('ml/paquet/echelle/echelle.json ecrit.');}
+  if(ecrireClasses(E,X))console.log('ml/paquet/echelle/classes.json ecrit.');
   return E;
+}
+/* ---------- LES CLASSES (ml/paquet/echelle/classes.json) : l'echelle a plat, pour le jeu et pour l'enregistreur du multijoueur ----------
+   Une ligne par barreau MESURE, avec les memes champs qu'une ligne de index.json (niveau, id, palierVise, main, pilote) plus sa classe.
+   Les barreaux « paquet » y sont resolus : le fichier du pilote est celui du titulaire du moment. Refait a chaque `mesurer`. */
+function classes(E,X){
+  const bots=[];
+  for(const b of E.barreaux.slice().sort((a,c)=>a.rang-c.rang)){
+    const m=b.mesure;if(!m||!Array.isArray(m.paliers)||!m.paliers.length)continue;
+    let P;try{P=pilote(b,X);}catch(e){continue;}
+    const main=mainDe(b);
+    bots.push({niveau:b.nom,classe:b.classe||null,rang:b.rang,id:P.id,palierVise:Math.max(1,Math.min(30,Math.round(m.palierMoyen))),palierMoyen:m.palierMoyen,
+      main:main.type,decision:main.decision,appui:main.appui,pilote:P.rel,suit:b.paquet||null,suppose:m.suppose?true:undefined,aJour:m.sha===P.sha&&m.main===marque(main)});
+  }
+  const par={};for(const c of CLASSES)par[c]=bots.filter(b=>b.classe===c).map(b=>b.niveau);
+  return {format:'paquet-classes-1',_notes:['Fait par ml/usine/echelle.js (ne pas ecrire a la main) : l\'echelle a plat. « pilote » est un fichier de ml/paquet. Mode d\'emploi : ml/paquet/LISEZ-MOI.md.'],classes:par,bots};
+}
+function ecrireClasses(E,X){
+  const neuf=classes(E,X),vieux=U.lireJson(FC);
+  if(vieux&&JSON.stringify(Object.assign({},vieux,{ecrit:undefined}))===JSON.stringify(neuf))return false;
+  U.ecrireJson(FC,Object.assign({},neuf,{ecrit:new Date().toISOString()}));return true;
 }
 /* rend {ok, lignes} ; appele aussi par `usine verifier` */
 function verifier(){
@@ -88,6 +111,8 @@ function verifier(){
   const X=index(),I=instrument(),k=cle(I),{charger}=require(path.join(BOT,'piloter'));
   const rangs=E.barreaux.map(b=>b.rang),noms=E.barreaux.map(b=>b.nom);
   dire(new Set(rangs).size===rangs.length&&new Set(noms).size===noms.length&&rangs.every(Number.isInteger),'echelle : '+E.barreaux.length+' barreaux, rangs et noms distincts');
+  dire(E.barreaux.every(b=>CLASSES.indexOf(b.classe)>=0),'echelle : chaque barreau a sa classe ('+CLASSES.join(', ')+')');
+  {const T=E.barreaux.slice().sort((a,c)=>a.rang-c.rang).map(b=>CLASSES.indexOf(b.classe));dire(T.every((c,i)=>i===0||c>=T[i-1]),'echelle : les classes montent avec les rangs');}
   let avant=-Infinity;
   for(const b of E.barreaux.slice().sort((a,c)=>a.rang-c.rang)){
     let P;try{P=pilote(b,X);}catch(e){dire(false,'barreau '+b.rang+' « '+b.nom+' » : '+e.message);continue;}
@@ -101,6 +126,9 @@ function verifier(){
     if(aJour&&!m.suppose&&(m.jeu!==U.shaJeu()||m.instrument!==k))lignes.push('  note « '+b.nom+' » : mesure sur un autre jeu ou un autre instrument ('+m.jeu+') ; `usine echelle mesurer` la refait');
     if(m.palierMoyen<avant)lignes.push('  note « '+b.nom+' » : palier moyen sous celui du barreau d\'en dessous (l\'ordre des rangs est a revoir)');avant=m.palierMoyen;
   }
+  {const vieux=U.lireJson(FC),neuf=classes(E,X);
+    if(vieux&&JSON.stringify(Object.assign({},vieux,{ecrit:undefined}))===JSON.stringify(neuf))dire(true,'classes.json a jour ('+neuf.bots.length+' bots, classes '+CLASSES.filter(c=>neuf.classes[c].length).join(' ')+')');
+    else lignes.push('  note classes.json n\'est pas a jour (un titulaire a change ?) : `usine echelle mesurer` le refait ; les fichiers qu\'il nomme existent toujours');}
   try{const Ch=require(path.join(PAQUET,'choisir.js'));let e=Ch.etatNeuf();const c=Ch.choisir(E,X,e,7);e=Ch.apresCourse(e,{palier:9,place:2,bots:7});
     dire(c.length===7&&c.every(x=>x.pilote&&fs.existsSync(path.join(PAQUET,...x.pilote.split('/')))),'choisir.js : 7 bots pour un joueur neuf ('+c.map(x=>x.nom).sort().join(', ')+'), chaque pilote existe');}
   catch(e){dire(false,'choisir.js : '+e.message);}
@@ -109,17 +137,19 @@ function verifier(){
 function tableau(){
   const E=lire(),X=index(),L=['L\'ECHELLE DES BOTS (ml/paquet/echelle/echelle.json, ecrite le '+String(E.ecrit||'?').slice(0,16).replace('T',' ')+') : le palier ou chaque barreau meurt, memes '+((E.instrument&&E.instrument.graines)||'?')+' courses pour tous'];
   for(const b of E.barreaux.slice().sort((a,c)=>a.rang-c.rang)){let id='?';try{id=pilote(b,X).id;}catch(e){}const m=b.mesure||{};
-    L.push('  '+String(b.rang).padStart(2)+' '+b.nom.padEnd(13)+' '+String(id).padEnd(13)+' main '+marque(mainDe(b)).padEnd(9)+(m.palierMoyen==null?' PAS ENCORE MESURE (le jeu ne le propose pas)':' palier moyen '+String(U.fr(m.palierMoyen)).padStart(5)+
+    L.push('  '+String(b.rang).padStart(2)+' '+String(b.classe||'?')+' '+b.nom.padEnd(13)+' '+String(id).padEnd(13)+' main '+marque(mainDe(b)).padEnd(9)+(m.palierMoyen==null?' PAS ENCORE MESURE (le jeu ne le propose pas)':' palier moyen '+String(U.fr(m.palierMoyen)).padStart(5)+
       (m.suppose?'  (SUPPOSE, pas mesure)':'  median '+String(m.palierMedian).padStart(2)+' ('+m.q1+' a '+m.q3+'), vie '+String(Math.round(m.vieMoyenne_s)).padStart(3)+' s'))+'  — '+(b.dit||''));}
   return L;
 }
-module.exports={FORMAT,lire,verifier,mesurer,tableau,pilote};
+module.exports={FORMAT,CLASSES,lire,verifier,mesurer,tableau,pilote,classes,ecrireClasses};
 if(require.main===module){
   const C=A[0]&&!/^--/.test(A[0])?A[0]:'tableau';
   try{
     if(C==='tableau')console.log(tableau().join('\n'));
     else if(C==='verifier'){const v=verifier();console.log(v.lignes.join('\n'));console.log(v.ok?'tout est bon':'IL Y A UN PROBLEME');process.exit(v.ok?0:1);}
     else if(C==='mesurer'){mesurer();console.log(tableau().join('\n'));}
-    else{console.log('commande inconnue « '+C+' » : tableau, verifier ou mesurer');process.exit(2);}
+    else if(C==='classes'){const E=lire(),X=index();if(ecrireClasses(E,X))console.log('ml/paquet/echelle/classes.json ecrit.');const K=classes(E,X);
+      for(const c of CLASSES)console.log('  classe '+c+' : '+(K.bots.filter(b=>b.classe===c).map(b=>b.niveau+' (palier '+U.fr(b.palierMoyen)+(b.suppose?' suppose':'')+', main '+b.main+', ml/paquet/'+b.pilote+')').join(' ; ')||'aucun barreau mesure'));}
+    else{console.log('commande inconnue « '+C+' » : tableau, verifier, mesurer ou classes');process.exit(2);}
   }catch(e){console.log('⚠ '+e.message);process.exit(1);}
 }

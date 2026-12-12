@@ -8,6 +8,7 @@
   {
    "rang": 1,
    "nom": "debutant",
+   "classe": "D",
    "dit": "le cerveau du bot officiel avec une main plus lente qu'un joueur (reaction x 1,5)",
    "source": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
    "main": {
@@ -73,6 +74,7 @@
   {
    "rang": 2,
    "nom": "apprenti",
+   "classe": "D",
    "dit": "le bot officiel d'avant la selection (c0025), main humaine",
    "source": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
    "main": {
@@ -138,6 +140,7 @@
   {
    "rang": 3,
    "nom": "amateur",
+   "classe": "C",
    "dit": "un ancien champion de la selection du Ryzen (f2eca54ee99c), main humaine",
    "source": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
    "main": {
@@ -203,6 +206,7 @@
   {
    "rang": 4,
    "nom": "confirme",
+   "classe": "B",
    "dit": "le tout public d'avant (a87c5c961f95, generation 179 du Ryzen), main humaine",
    "source": "ml/paquet/pilotes/tout-public-a87c5c961f95.js",
    "main": {
@@ -268,6 +272,7 @@
   {
    "rang": 5,
    "nom": "tout-public",
+   "classe": "B",
    "dit": "le titulaire tout public du paquet : il change quand l'usine en promeut un meilleur",
    "paquet": "tout-public",
    "main": {
@@ -330,6 +335,7 @@
   {
    "rang": 6,
    "nom": "avance",
+   "classe": "A",
    "dit": "le cerveau de l'expert du paquet, bride par une main aux limites humaines",
    "paquet": "expert",
    "main": {
@@ -341,6 +347,7 @@
   {
    "rang": 7,
    "nom": "expert",
+   "classe": "S",
    "dit": "l'expert du paquet avec sa main de robot : il change quand l'usine en promeut un meilleur",
    "paquet": "expert",
    "main": {

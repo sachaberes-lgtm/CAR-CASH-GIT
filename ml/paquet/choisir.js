@@ -10,7 +10,7 @@
      let etat = CashCarBots.etatNeuf();                                  // a garder avec la sauvegarde du joueur (un petit objet JSON)
      const bots = CashCarBots.choisir(echelle, index, etat, 7);          // avant la course : 7 bots autour de son niveau
      etat = CashCarBots.apresCourse(etat, {palier: 9, place: 3, bots: 7}); // apres : son palier, sa place (1 = premier), le nombre de bots
-   `choisir` rend, pour chaque bot : {rang, nom, id, pilote (fichier dans ml/paquet), main {type, decision, appui}, chance (de finir devant
+   `choisir` rend, pour chaque bot : {rang, nom, classe (E, D, C, B, A ou S), id, pilote (fichier dans ml/paquet), main {type, decision, appui}, chance (de finir devant
    le joueur), palierMoyen}. Charger le pilote et poser la main : ml/paquet/LISEZ-MOI.md.
 
    COMMENT IL CHOISIT : le niveau du joueur = la moyenne de ses 8 derniers paliers (tiree vers 5 tant qu'il a peu joue), plus un decalage qui
@@ -70,7 +70,13 @@ function choisir(echelle,index,etat,n,o){
   var r=alea(o.graine==null?Math.round(L*1000)+n:o.graine);
   for(var j=choix.length-1;j>0;j--){var q=Math.floor(r()*(j+1)),t=choix[j];choix[j]=choix[q];choix[q]=t;}
   return choix.map(function(k){var b=B[k],R=resoudre(b,index);
-    return {rang:b.rang,nom:b.nom,id:R.id,pilote:R.pilote,main:R.main,chance:Math.round(P[k]*100)/100,palierMoyen:b.mesure.palierMoyen,aJour:R.aJour};});
+    return {rang:b.rang,nom:b.nom,classe:b.classe||null,id:R.id,pilote:R.pilote,main:R.main,chance:Math.round(P[k]*100)/100,palierMoyen:b.mesure.palierMoyen,aJour:R.aJour};});
+}
+/* les barreaux mesures, ranges par classe (E la plus faible, puis D, C, B, A, S) : {E:[{rang,nom,classe,id,pilote,main,palierMoyen,aJour}], …} */
+function parClasse(echelle,index){
+  var R={};
+  barreaux(echelle).forEach(function(b){var r=resoudre(b,index),c=b.classe||'?';(R[c]=R[c]||[]).push({rang:b.rang,nom:b.nom,classe:b.classe||null,id:r.id,pilote:r.pilote,main:r.main,palierMoyen:b.mesure.palierMoyen,aJour:r.aJour});});
+  return R;
 }
 /* apres une course. r : {palier (celui du joueur a sa mort), place (1 = premier), bots (combien de bots dans la course), difficulte ou cible} */
 function apresCourse(etat,r){
@@ -84,5 +90,5 @@ function apresCourse(etat,r){
   }
   return e;
 }
-return {VERSION:1,REGLAGES:REGLAGES,etatNeuf:etatNeuf,niveauJoueur:niveauJoueur,barreaux:barreaux,chance:chance,resoudre:resoudre,choisir:choisir,apresCourse:apresCourse};
+return {VERSION:2,REGLAGES:REGLAGES,etatNeuf:etatNeuf,niveauJoueur:niveauJoueur,barreaux:barreaux,chance:chance,resoudre:resoudre,choisir:choisir,parClasse:parClasse,apresCourse:apresCourse};
 });

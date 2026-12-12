@@ -95,6 +95,17 @@ function ficheDe(F,S,cand,res,titu){
       :{filiere:F.nom,selection:U.rel(S.etat),epoque:S.epoque,generationDuSacre:cand.C.generation!=null?cand.C.generation:S.depuis},
     promotion:Object.assign({quoi:T?'promotion : duel gagne contre '+titu.id:'premiere fiche de ce niveau (aucun titulaire), mesuree au banc'},resumeDuel(res))});
 }
+/* ===== (12/12) APRES UNE PROMOTION, L'ECHELLE DES NIVEAUX SE REMESURE TOUTE SEULE =====
+   Le jeu choisit ses bots d'apres ml/paquet/echelle/echelle.json. Les barreaux « paquet » suivent le titulaire, mais leur mesure date de
+   l'ancien : on rejoue donc ceux qui ont change (ml/usine/echelle.js mesurer : noter.js, 32 courses ; le barreau a main de robot reste
+   « suppose »). Un arret demande l'interrompt ; `ml\usine.cmd echelle mesurer` le reprend. "echelle": false dans la filiere (usine.json)
+   pour ne pas le faire. Jamais dans un bac d'essai (USINE_PAQUET). */
+async function remesurerEchelle(F,N,ctx){
+  if(F.echelle===false||process.env.USINE_PAQUET||!fs.existsSync(path.join(P.PAQUET,'echelle','echelle.json')))return;
+  ctx.dire('l\'echelle des niveaux : remesure des barreaux qui suivent « '+F.niveau+' » (jusqu\'a une heure ou deux)…');
+  const r=await B.lancer([path.join(__dirname,'echelle.js'),'mesurer','--n',String(N)],{gardeMinutes:360},ctx);
+  ctx.dire(r.arrete?'l\'echelle des niveaux : remesure interrompue par l\'arret ; `ml\\usine.cmd echelle mesurer` la reprendra':r.code===0?'l\'echelle des niveaux est a jour':'⚠ l\'echelle des niveaux n\'a pas pu etre remesuree (code '+r.code+') : `ml\\usine.cmd echelle mesurer` a la main');
+}
 async function examiner(F,ctx,force,o){
   const X=Fx(F.nom),dire=ctx.dire;
   try{
@@ -132,6 +143,7 @@ async function examiner(F,ctx,force,o){
         P.poser(ficheDe(F,S,cand,res,titu),cand.texte,{filiere:F.nom,quoi:'promotion',banc:resumeDuel(res)});
         U.ajouterLigne(X.duels,ligne);
         dire('★ PROMU dans ml/paquet/'+F.niveau+'.json : '+cand.id+(titu?' a la place de '+titu.id+' (garde dans ml/paquet/historique/)':''));
+        await remesurerEchelle(F,N,ctx);
         if(F.envoyer&&!process.env.USINE_PAQUET)envoyer(dire);
       }else if(res.decision==='refuse'){
         U.ajouterLigne(X.duels,ligne);
