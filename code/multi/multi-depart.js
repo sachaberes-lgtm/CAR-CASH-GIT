@@ -565,7 +565,7 @@ MULTI.D=(function(){
 
   /* ----- les étiquettes au-dessus des autres : pseudo à leur couleur, BOT en petit ----- */
   D.etiq={};
-  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0;
+  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0,colR=null,colRA=-1e9;
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
     const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
@@ -586,11 +586,15 @@ MULTI.D=(function(){
     EQ.sort(function(a,b){ return a._d-b._d; }); POSES.length=0;
     const R=el('muDepart'), fx=!!(R&&!R.hidden&&R.classList.contains('feux'));
     if(fx){ const n=performance.now(); if(!feuxR||n-feuxRA>400){ feuxR=el('mdFeux').getBoundingClientRect(); feuxRA=n; } }
+    /* (2026-12-12 nuit, vu au contrôle téléphone : « EVAN_35 134 M » posé sur la ligne 6 de la colonne, les mètres du classement cachés) la colonne de course
+       (#muCourse, en haut à gauche) est un obstacle comme les feux : l'étiquette monte, et sans place s'efface. Relue 2,5 fois par seconde. */
+    { const n=performance.now(); if(n-colRA>400){ colRA=n; const C=el('muCourse'); const r=C&&C.offsetParent!==null?C.getBoundingClientRect():null; colR=r&&r.width>0&&r.height>0?r:null; } }
     for(let q=0;q<EQ.length;q++){ const e=EQ[q];
       if(!e._w){ if(e._v!==true){ e.style.display=''; e._v=true; } e._w=e.offsetWidth||80; e._h=e.offsetHeight||18; }
       let ok=false,y=e._y;
       for(let k=0;k<3&&!ok;k++){ const x0=e._x-e._w/2-3,x1=e._x+e._w/2+3,y0=y-e._h-2,y1=y+1; ok=true;
         if(fx&&x1>feuxR.left&&x0<feuxR.right&&y1>feuxR.top&&y0<feuxR.bottom+18)ok=false;
+        if(ok&&colR&&x1>colR.left&&x0<colR.right+4&&y1>colR.top&&y0<colR.bottom+4)ok=false;
         for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
       if(ok){ e.style.transform='translate('+Math.round(e._x)+'px,'+Math.round(y)+'px) translate(-50%,-100%)'; e.style.opacity=e._d>90?((140-e._d)/50).toFixed(2):'1'; }

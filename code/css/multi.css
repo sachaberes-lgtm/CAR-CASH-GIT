@@ -268,7 +268,7 @@ body.touch #multi .muTouche{display:none}
 
 /* ---------- LE SPECTATEUR : la course derrière, les touches en bas ---------- */
 #multi #muSpect{justify-content:flex-end;background:linear-gradient(180deg,transparent 55%,rgba(7,5,15,.7))}
-#multi .muOeil{position:absolute;left:50%;top:calc(var(--sT,0px) + 18px);transform:translateX(-50%);gap:8px;height:28px;color:var(--neoC);background:#04222a;box-shadow:0 0 0 1px var(--cyanS)}
+#multi .muOeil{position:absolute;left:50%;top:var(--muY,calc(var(--sT,0px) + 18px)); /* (12/12 nuit, vu à l'ordi : posée à 18 px, elle couvrait la jauge de nitro) sous les jauges, à la hauteur de la colonne */transform:translateX(-50%);gap:8px;height:28px;color:var(--neoC);background:#04222a;box-shadow:0 0 0 1px var(--cyanS)}
 #multi .muOeil .pxi{--pxs:1;color:var(--neoC)}
 #multi .muSpectB{display:flex;flex-direction:column;gap:16px}
 #multi .muSuivi{display:flex;align-items:stretch;gap:12px}
@@ -429,7 +429,7 @@ body.muEnCourse #plq{display:none!important}
 #multi .mdGrille b{flex:0 0 30px;text-align:center;color:#ffd75e;font-size:1.25em;font-weight:normal}
 #multi .mdGrille .mdP{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #multi .mdGrille i{font-style:normal;font-size:.7em;padding:2px 4px;background:#2b3570}
-#multi .mdGrille small{flex:0 1 auto;font-size:.62em;color:#aeb7e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
+#multi .mdGrille small{flex:0 1 auto;font-size:max(8px,.62em);color:#aeb7e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%} /* (12/12 nuit) 8 px au moins ; à 42 % le nom de la caisse était coupé à l'ordinateur */
 #multi .mdGrille li.mdMoi{background:#243069;box-shadow:inset 6px 0 0 var(--c),0 0 0 2px #ffd75e}
 @media (max-width:520px){#multi .mdGrille{grid-template-columns:1fr}#multi .mdGrille small{display:none}}
 /* les étiquettes au-dessus des autres (multi-depart.js les écarte les unes des autres et des feux) */
@@ -555,6 +555,8 @@ html[data-reduced-motion="1"] #multi #mdGo.on{opacity:1}
   /* SPECTATEUR : l'étiquette quitte le milieu du haut (elle tombait sur la jauge de nitro et sur l'argent) pour le bord droit, sous la touche pause, à la hauteur de la colonne */
   #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 14px);transform:none;top:var(--muY,calc(var(--sT,0px) + 112px))}
 }
+/* (12/12 nuit, vu au contrôle à 375 px de large) l'étiquette SPECTATEUR touchait la tête de la colonne de 6 px : plus serrée, et collée au bord */
+@media (max-width:400px){#multi .muOeil{right:calc(var(--sR,0px) + 8px);gap:5px;padding:0 7px;letter-spacing:0}}
 /* FIGURE / GAZ au doigt : « -25% NITRO » passe de 6 à 8 px, sur deux lignes ; couché, la touche fait 80 px (à 72, FIGURE dépassait de son cadre) */
 html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.25;letter-spacing:0;white-space:normal;width:min-content;text-align:center}
 @media (max-height:420px){html:not(.pcClavier) body.touch #multi #mdCmd button{width:80px;height:80px;gap:5px}}
@@ -566,8 +568,8 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 }
 /* LA CARTE DU POUVOIR et LA COLONNE : multi-ecrans.js (E.calerCarte) mesure le bord droit et le bas de la colonne (--muColD, --muColB, posés sur <html> : la carte vit hors de #multi).
    Couché : la carte se centre dans ce qui reste À DROITE de la colonne. Debout : elle passe DESSOUS. Elle était écrite sous la colonne, illisible à moitié.
-   (Sous 440 px de haut seulement : le cadre 844 x 475 de l'ordinateur a le même chevauchement sur les cartes longues, mais il ne devait pas changer ici.) */
-@media (orientation:landscape) and (max-height:440px){
+   (12/12 nuit, vu à l'ordinateur : « ANANAS » couvrait les mètres de la colonne) à l'ordinateur aussi, pas seulement sous 440 px de haut. */
+@media (orientation:landscape){
   body.muEnCourse #mpAnn{left:calc((var(--muColD,calc(env(safe-area-inset-left,0px) + 236px)) + 100vw - env(safe-area-inset-right,0px))/2);
     max-width:calc(100vw - env(safe-area-inset-right,0px) - 20px - var(--muColD,calc(env(safe-area-inset-left,0px) + 236px)))}
 }
