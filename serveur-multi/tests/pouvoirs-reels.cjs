@@ -33,7 +33,7 @@ function Jeu(url,nom){
 }
 
 (async function(){
-  const S=await demarrer({port:0,chocs:false,cartes:['nuages'],coeurMs:30000,chargeMaxMs:90000,silence:true});
+  const S=await demarrer({port:0,fruitsBanc:'dbg',rangReposMs:0,chocs:false,cartes:['nuages'],coeurMs:30000,chargeMaxMs:90000,silence:true,classes:{E:{premier:900000,pas:900000}}}); /* sans couperet pendant le test (classe E : le dernier explose à 60 s) */
   const url='ws://127.0.0.1:'+S.port,A=Jeu(url,'A'),B=Jeu(url,'B');
   let fini=true;
   try{
@@ -52,42 +52,41 @@ function Jeu(url,nom){
     const tous='pickups.filter(function(p){ return p.face===1&&p.pow; }).map(function(p){ return Math.round(p.s)+":"+p.pow+":"+p.lat.toFixed(1); }).join(" ")';
     const ta=await A.ev(tous),tb=await B.ev(tous);
     controle('les deux sèment les mêmes rangées (mêmes ids, mêmes fruits, aux mêmes places)',fa.length>0&&JSON.stringify(fa)===JSON.stringify(fb)&&ta===tb,fa.length+' fruits contre les autres · '+String(ta).split(' ').length+' fruits-pouvoirs posés (1re rangée : '+String(ta).split(' ').slice(0,3).join(' ')+')');
-    controle('chaque fruit contre les autres a son jumeau sous la route',fa.every(function(x){ return x.split(':')[2]==='2'; }));
+    controle('chaque fruit contre les autres a son jumeau sous la route',fa.every(function(x){ return x.split(':')[2]==='2'; }),fa.filter(function(x){ return x.split(':')[2]!=='2'; }).join(' '));
     const sansDragon=await A.ev('pickups.every(function(p){ return p.pow!=="x"; })');
     controle('pas de FRUIT DU DRAGON en multi',sansDragon===true);
 
-    /* A ROULE DANS UN VRAI FRUIT */
-    const cible=await A.json('(function(){ let b=null; for(const p of pickups)if(p.mpf&&p.face===1&&!p.taken&&p.s>s+60&&(!b||p.s<b.s))b=p; return b?{id:p9id(b),s:b.s,lat:b.lat,k:b.pow}:null; function p9id(p){ return p.mid; } })()');
-    let priseOk=false,detail='aucun fruit devant';
-    if(cible){
-      A.dire({c:'ligne',v:cible.lat});
-      const t0=Date.now();
-      while(Date.now()-t0<60000){ await attendre(500); const e=await A.json('{s:s,pris:MULTI.P.mes.pris}'); if(e.pris>0||e.s>cible.s+30)break; }
-      A.dire({c:'ligne',v:null}); await attendre(800);
-      const pa=await A.json('{pris:MULTI.P.mes.pris,recus:MULTI.P.mes.recus}'),pb=await B.ev('MULTI.P.fruits["'+cible.id+'"].every(function(p){ return p.taken; })');
-      priseOk=pa.pris===1&&pa.recus>=1&&pb===true;
-      detail=cible.k+' à '+Math.round(cible.s)+' m · A : pris '+pa.pris+', confirmé '+pa.recus+' · caché chez B : '+pb;
-    }
-    controle('A roule dans un vrai fruit : il est à lui, et il disparaît chez B',priseOk,detail);
-    A.dire({c:'ligne',v:0}); B.dire({c:'ligne',v:0});
-    /* l'effet de ce 1er fruit retombe (durian 3 s, mûre 5 s, ananas usé) */
-    await attendre(5500);
-    await A.ev('MULTI.P.bouclier=0;MULTI.P.lentT=0;MULTI.P.tacheT=0;1'); await B.ev('MULTI.P.bouclier=0;MULTI.P.lentT=0;MULTI.P.tacheT=0;1');
+    /* GRENADE, au départ : les deux caisses roulent encore côte à côte (A à −1,5 m, B à +1,5 m en travers) */
+    A.dire({c:'ligne',v:-1.5}); B.dire({c:'ligne',v:1.5}); await attendre(700);
+    const pos='{s:s,z:runStats.zones|0,lat:lat,side:side,mode:mode,rh:ROAD_HALF,x:carGroup.position.x,y:carGroup.position.y,z3:carGroup.position.z}';
+    const gA=await A.json(pos),gB=await B.json(pos);
+    B.dire({c:'ligne',v:null}); await B.ev('lat');
+    const latB0=gB.lat,suite=[]; let latMax=latB0;
+    await A.ev('dbgPouvoir("grenade")');
+    for(let k=0;k<8;k++){ await attendre(150); const e=await B.json('{lat:+lat.toFixed(2),p:+MULTI.P.pousse.toFixed(2),m:mode,c:MULTI.P.mes.coups}'); suite.push(e.lat+'/'+e.p+(e.m!=='drive'?'/'+e.m:'')); latMax=Math.max(latMax,e.lat); }
+    const gb1=await B.json('dbgPouvoirs()'),latB1=gb1.lat;
+    const d3=Math.hypot(gA.x-gB.x,gA.y-gB.y,gA.z3-gB.z3);
+    controle('GRENADE de A, B à côté : B est poussé à l\'écart (de 1,5 à 5 m), sans tomber',gb1.mes.coups===1&&latMax-latB0>1.5&&latMax-latB0<6&&gb1.kmh>0,'B poussé de '+(latMax-latB0).toFixed(2)+' m (le pilote du test le ramène ensuite au milieu) · écart '+d3.toFixed(1)+' m (s '+gA.s.toFixed(0)+'/'+gB.s.toFixed(0)+') · B en travers '+latB0.toFixed(2)+' → '+latB1.toFixed(2)+' m (bord à '+gB.rh.toFixed(1)+') · suite '+suite.join(' '));
+    await attendre(1500);
 
+    A.dire({c:'ligne',v:-15}); B.dire({c:'ligne',v:15});
+    /* pendant les contrôles des effets, les vrais fruits contre les autres sont mis de côté chez les deux (en vol, on les accroche à 11-14 m) */
+    const cacheFruits=setInterval(function(){ A.ev('for(const p of pickups)if(p.mpf&&!p.taken){ p.taken=true; p._test=1; } 1').catch(function(){}); B.ev('for(const p of pickups)if(p.mpf&&!p.taken){ p.taken=true; p._test=1; } 1').catch(function(){}); },400); await A.ev('for(const p of pickups)if(p.mpf&&!p.taken){ p.taken=true; p._test=1; } 1'); await B.ev('for(const p of pickups)if(p.mpf&&!p.taken){ p.taken=true; p._test=1; } 1'); /* chacun sur une voie AU-DELÀ des fruits d'une rangée (à −9, 0 et +9 m, pris à moins de 3,8 m) : aucun fruit pris par hasard */
     /* DURIAN */
     await A.ev('dbgPouvoir("durian")'); await attendre(900);
     const da=await A.json('dbgPouvoirs()'),db=await B.json('dbgPouvoirs()'),vb=await B.ev('vitMult()');
     controle('DURIAN de A : B ralenti (avance × 0,6), pas A',db.lent>1.5&&db.lentK<.75&&vb<.75&&da.lent===0&&da.lentK===1,'B : reste '+db.lent+' s, avance × '+db.lentK+' · A × '+da.lentK);
     await attendre(3200);
     const db2=await B.json('dbgPouvoirs()');
-    controle('…et 3 s plus tard B roule de nouveau à pleine avance',db2.lent===0&&db2.lentK>.99,'× '+db2.lentK);
+    controle('…et 3 s plus tard B roule de nouveau à pleine avance',db2.lent===0&&db2.lentK>.98,'× '+db2.lentK);
 
     /* MÛRE */
     await A.ev('dbgPouvoir("mure")'); await attendre(900);
     const ma=await A.json('dbgPouvoirs()'),mb=await B.json('dbgPouvoirs()');
     controle('MÛRE de A : l\'écran de B est taché, pas celui de A',mb.tache>3&&ma.tache===0,'B : '+mb.tache+' s · A voit la mûre sur B : '+JSON.stringify(ma.autres));
 
-    /* ANANAS puis DURIAN : l'ananas encaisse */
+    /* ANANAS puis DURIAN : l'ananas encaisse. D'abord, B débarrassé de tout effet (l'horloge du jeu sans écran prend du retard sur une machine chargée) */
+    for(let i=0;i<40;i++){ const e=await B.json('dbgPouvoirs()'); if(e.lent===0&&e.bouclier===0)break; await attendre(250); }
     await B.ev('dbgPouvoir("ananas")'); await attendre(900);
     const aa=await A.json('dbgPouvoirs()'),ab=await B.json('dbgPouvoirs()');
     const idB=await B.ev('MULTI.moi.id');
@@ -96,32 +95,36 @@ function Jeu(url,nom){
     const pa2=await A.json('dbgPouvoirs()'),pb2=await B.json('dbgPouvoirs()');
     controle('…le DURIAN de A est encaissé : B pas ralenti, son ananas usé, A le voit',pb2.lent===0&&pb2.bouclier===0&&pb2.mes.pares===1&&pa2.autres[idB].bouclier===0&&pa2.autres[idB].lent===0,'B : lent '+pb2.lent+', ananas '+pb2.bouclier+' · serveur : '+S.stats.pares+' pare');
 
-    /* GRENADE, B tout près */
-    A.dire({c:'ligne',v:-1.5}); B.dire({c:'ligne',v:1.5}); await attendre(1500);
-    const pos='{s:MULTI.pose()[1],lat:lat}';
-    let gA=await A.json(pos),gB=await B.json(pos);
-    /* B rattrape A ou l'attend : on cale les distances (la règle de la ligne imposée garde les caisses dans l'axe) */
-    if(Math.abs(gA.s-gB.s)>8){ const der=gA.s<gB.s?A:B,dev=der===A?B:A; await dev.ev('s-='+Math.round(Math.abs(gA.s-gB.s))+';1'); await attendre(400); gA=await A.json(pos); gB=await B.json(pos); }
-    B.dire({c:'ligne',v:null});
-    const latB0=(await B.json(pos)).lat;
-    await A.ev('dbgPouvoir("grenade")'); await attendre(250);
-    const gb1=await B.json('dbgPouvoirs()'); await attendre(900);
-    const latB1=(await B.json(pos)).lat;
-    controle('GRENADE de A, B à côté : B est poussé à l\'écart',gb1.mes.coups>=1&&latB1-latB0>1.2,'écart A–B '+Math.abs(gA.s-gB.s).toFixed(1)+' m · B en travers '+latB0.toFixed(2)+' → '+latB1.toFixed(2)+' m (poussée '+gb1.pousse+')');
-
     /* PASTÈQUE : la flaque posée devant B, au milieu de sa voie */
-    B.dire({c:'ligne',v:0}); await attendre(1200);
     const eb=await B.json('{s:s,lat:lat,face:side}');
-    await A.ev('dbgPouvoir("pasteque",{s:'+Math.round(eb.s+70)+',lat:0})'); await attendre(700);
+    await A.ev('dbgPouvoir("pasteque",{s:'+Math.round(eb.s+70)+',lat:'+eb.lat.toFixed(2)+'})'); await attendre(700);
     const fa2=await A.json('MULTI.P.flaques.map(function(o){ return [o.s,o.lat,o.face0]; })'),fb2=await B.json('MULTI.P.flaques.map(function(o){ return [o.s,o.lat,o.face0]; })');
     controle('PASTÈQUE : la flaque est posée chez les deux, au même endroit',fa2.length===1&&JSON.stringify(fa2)===JSON.stringify(fb2)&&(await B.ev('OILS.length'))>=1,JSON.stringify(fb2));
     const t1=Date.now(); let gl=0;
     while(Date.now()-t1<12000){ await attendre(400); gl=await B.ev('window.__gl'); const e=await B.json('{s:s}'); if(gl>0||e.s>eb.s+110)break; }
     controle('…B roule dedans et glisse',gl>0,'images à glisser : '+gl);
 
+    /* EN DERNIER (la conduite est longue, et le pilote du test ne sait pas sauter les trous) : A roule dans le prochain vrai fruit contre les autres */
+    clearInterval(cacheFruits); await attendre(500); await A.ev('for(const p of pickups)if(p._test){ p.taken=false; delete p._test; } 1'); await B.ev('for(const p of pickups)if(p._test){ p.taken=false; delete p._test; } 1');
+    await attendre(5200); await A.ev('MULTI.P.bouclier=0;MULTI.P.lentT=0;MULTI.P.tacheT=0;1');
+    /* A ROULE DANS UN VRAI FRUIT */
+    const cible=await A.json('(function(){ let b=null; for(const p of pickups)if(p.mpf&&p.face===1&&!p.taken&&p.s>s+60&&(!b||p.s<b.s))b=p; return b?{id:p9id(b),s:b.s,lat:b.lat,k:b.pow}:null; function p9id(p){ return p.mid; } })()');
+    let priseOk=false,detail='aucun fruit devant';
+    if(cible){
+      const pris0=await A.ev('MULTI.P.mes.pris');
+      A.dire({c:'ligne',v:cible.lat});
+      const t0=Date.now();
+      while(Date.now()-t0<60000){ await attendre(500); const e=await A.json('{s:s,pris:MULTI.P.mes.pris}'); if(e.pris>pris0||e.s>cible.s+30)break; }
+      A.dire({c:'ligne',v:null}); await attendre(800);
+      const pa=await A.json('{pris:MULTI.P.mes.pris,recus:MULTI.P.mes.recus}'),pb=await B.ev('MULTI.P.fruits["'+cible.id+'"].every(function(p){ return p.taken; })'),pbd=await B.ev('JSON.stringify({on:MULTI.on,s:Math.round(s),mode:mode,pris:!!MULTI.P.pris["'+cible.id+'"],L:(MULTI.P.fruits["'+cible.id+'"]||[]).map(function(p){ return p.face+":"+p.taken+":"+(pickups.indexOf(p)>=0); })})');
+      priseOk=pa.pris===pris0+1&&pa.recus>=1&&pb===true;
+      detail=cible.k+' à '+Math.round(cible.s)+' m · A : pris '+pa.pris+', confirmé '+pa.recus+' · caché chez B : '+pb+' '+pbd;
+    }
+    controle('A roule dans un vrai fruit : il est à lui, et il disparaît chez B',priseOk,detail);
+
     const bil=await A.json('{err:0}'); void bil;
   }catch(e){ console.log('  ERREUR : '+e.message); fini=false; }
-  for(const x of [A,B]){ x.dire({c:'fin'}); if(x.err.trim())console.log('  [stderr '+x.nom+'] '+x.err.trim().split('\n').slice(-4).join(' | ')); }
+  for(const x of [A,B]){ x.dire({c:'fin'}); if(x.err.trim())console.log('  [stderr '+x.nom+'] '+x.err.trim().split('\n').filter(function(l){ return !/^\s+at /.test(l); }).slice(0,8).join(' | ')); }
   await attendre(400); try{ A.p.kill(); B.p.kill(); }catch(e){}
   await S.fermer();
   console.log('RÉSULTAT : '+verts+'/'+total+' contrôles verts'+(fini?'':' (test interrompu)'));

@@ -226,7 +226,7 @@ P.semer=function(ss){
       if(face<0&&m.userData.fruit)MS.makeBasis(VB.copy(FS.b).negate(),VN.copy(FS.n).negate(),FS.t); else MS.makeBasis(FS.b,FS.n,FS.t);
       m.quaternion.setFromRotationMatrix(MS); m.updateMatrix(); m.matrixAutoUpdate=false; scene.add(m);
       const pk={s:ss,lat:lt,face:face,nitro:false,pow:k,mesh:m,taken:false,ax:FS.n.clone().multiplyScalar(face)};
-      if(mp){ pk.mpf=true; pk.mid=id; (P.fruits[id]||(P.fruits[id]=[])).push(pk); }
+      if(mp){ pk.mpf=true; pk.mid=id; let L9=P.fruits[id]; if(!L9||(face>0&&pickups.indexOf(L9[0])<0))L9=P.fruits[id]=[]; /* une piste rebâtie (le départ) : la liste d'avant est périmée */ L9.push(pk); }
       pickups.push(pk);
     }
     P.mes.semes++;
@@ -238,11 +238,11 @@ P.cacher=function(id){ P.pris[id]=1; const L=P.fruits[id]; if(!L)return; for(con
 P.prend=function(p){ /* (ramassage) ma caisse touche un fruit contre les autres : il disparaît chez moi, je le réclame */
   P.cacher(p.mid); P.mes.pris++;
   try{ if(!pnetCoupe('mpf.gerbe'))sparkBurst(sparkGold,p.mesh.position,8,8); }catch(e){} hap(10);
-  P.reclamer(p.mid,p.pow,s,lat);
+  P.reclamer(p.mid,p.pow,p.s,p.lat,p.face); /* la place du fruit lui-même (en vol, s et side ne suivent pas la caisse) */
 };
-P.reclamer=function(id,k,s9,l9){
+P.reclamer=function(id,k,s9,l9,f9){ /* l9 : en travers, déjà dans le repère de la face f9 (comme p.lat d'un fruit : side*lat) */
   const o={t:'fruit',id:id,k:k};
-  if(k==='pasteque'){ o.z=runStats.zones|0; o.s=Math.round((s9-P.K.FLAQUE_RECUL)*10)/10; o.lat=Math.round(side*l9*100)/100; o.face=side<0?-1:1; }
+  if(k==='pasteque'){ o.z=runStats.zones|0; o.s=Math.round((s9-P.K.FLAQUE_RECUL)*10)/10; o.lat=Math.round(l9*100)/100; o.face=f9<0?-1:1; }
   MULTI.dire(o);
 };
 
@@ -257,7 +257,7 @@ P.recu=function(m){
   const moi=P.moi(),k=m.k,de=m.de,C=Array.isArray(m.cibles)?m.cibles:[];
   if(de===moi)P.mien(k);
   if(k==='ananas'){ if(de!==moi)P.autre(de).bouclier=P.K.BOUCLIER_T; }
-  else if(k==='grenade'){ P.onde(de); for(const c of C){ const id=Array.isArray(c)?c[0]:c; if(id===moi)P.subir('grenade',de,Array.isArray(c)?+c[1]||0:0); else P.vu(id,'grenade'); } }
+  else if(k==='grenade'){ P.onde(de); for(const c of C){ const id=Array.isArray(c)?c[0]:c; if(id===moi)P.subir('grenade',de,Array.isArray(c)?+c[1]||0:0); else{ P.vu(id,'grenade'); const X=MULTI.autres[id]; if(X&&X.bot)P.tombe(id,de); } } }
   else if(k==='pasteque')P.flaque(m);
   else if(k==='mure'||k==='durian'){ for(const c of C){ const id=Array.isArray(c)?c[0]:c; if(id===moi)P.subir(k,de,0); else if(k==='mure')P.autre(id).tache=P.K.MURE_T; else P.autre(id).lent=P.K.DURIAN_T; } }
   MULTI.appel('pouvoir',m);
@@ -343,10 +343,43 @@ P.flaque=function(m){
   for(let i=0;i<6;i++){ const k=new THREE.Mesh(J.pg,J.k); k.scale.set(.07,.11,1); k.position.set(Math.cos(i*1.7)*.55,Math.sin(i*2.3)*.6,.01); k.rotation.z=i; a.add(k); }
   const b=new THREE.Mesh(oilGeo,rm); b.scale.set(r9*1.5,r9*1.12,1); b.quaternion.copy(q); b.position.copy(FS.p).addScaledVector(FS.b,l9).addScaledVector(FS.n,face>0?.04:-THICK-.04);
   scene.add(a); scene.add(b);
-  const o={s:s9,lat:l9,r:r9,face:face,ms:[a,b],eau:true,mpf:true,face0:face,t:P.K.FLAQUE_T,z:z,mats:[jm,rm]};
+  const o={s:s9,lat:l9,r:r9,face:face,ms:[a,b],eau:true,mpf:true,face0:face,t:P.K.FLAQUE_T,z:z,mats:[jm,rm],id:String(m.id||''),vus:{}};
   OILS.push(o); P.flaques.push(o);
 };
 P.sansFlaque=function(o){ const i=OILS.indexOf(o); if(i>=0)OILS.splice(i,1); for(const m of o.ms)scene.remove(m); for(const m of o.mats)m.dispose(); o.t=0; };
+
+/* UN BOT QUI TOMBE (2026-12-12, choix de la session des règles, note 21 : « une grenade ou une flaque qui touche un bot le fait tomber, éliminé "chute",
+   comme un joueur » — sa course est enregistrée, il ne peut pas être seulement poussé). Sa forme part de côté, à l'écart de celui qui a fait éclater
+   la grenade (ou de travers dans la flaque), en tournant, puis plonge ; le serveur l'élimine ~0,9 s plus tard et le cœur la cache. Posé après
+   MULTI.montrer, qui replace la forme à chaque image. */
+P.tombes={};
+P.tombe=function(id,de,sens){
+  if(P.tombes[id])return; const X=MULTI.autres[id]; if(!X||!X.maille)return;
+  const c=de!=null?P.caisseDe(de):null,p=X.maille.position,dir=new THREE.Vector3();
+  if(sens)dir.copy(sens); else if(c)dir.set(p.x-c.position.x,0,p.z-c.position.z); if(dir.lengthSq()<.01)dir.set(1,0,0);
+  dir.normalize(); P.tombes[id]={t:0,dir:dir,q0:X.maille.quaternion.clone(),rot:(P.h(String(id).length,P.mes.recus,7)<.5?-1:1)};
+  try{ if(!pnetCoupe('mpf.gerbe'))sparkBurst(sparkPink,p,12,10); }catch(e){}
+};
+const tombesImage=function(dt){
+  for(const id in P.tombes){ const T=P.tombes[id],X=MULTI.autres[id];
+    T.t+=dt; if(!X||!X.maille||T.t>3){ delete P.tombes[id]; continue; }
+    const u=T.t,lat9=5*(1-Math.exp(-3*u)),bas=u>.3?6*(u-.3)*(u-.3):0;
+    X.maille.position.addScaledVector(T.dir,lat9); X.maille.position.y-=bas;
+    X.maille.quaternion.copy(T.q0); X.maille.rotateZ(T.rot*Math.min(1.4,u*2.2)); X.maille.rotateY(T.rot*u*1.5); } /* des angles comptés depuis le début : rien ne s'accumule d'une image à l'autre */
+};
+/* une flaque : un bot (sa forme à l'écran, au présent) qui roule dedans — je le dis au serveur, qui le fait tomber (une fois : le 1er qui le voit) */
+const flaquesBots=function(){
+  for(const o of P.flaques){ const c=o.ms[0].position;
+    for(const id in MULTI.autres){ const X=MULTI.autres[id];
+      if(!X.bot||!X.vivant||o.vus[id]||P.tombes[id]||!X.maille||!X.maille.visible||!X.tampon.length||X.tampon[X.tampon.length-1].e[0]!==o.z)continue;
+      const q=X.maille.position,dx=q.x-c.x,dy=q.y-c.y,dz=q.z-c.z;
+      if(dx*dx+dy*dy+dz*dz<(o.r+1.2)*(o.r+1.2)){ o.vus[id]=1; MULTI.dire({t:'glisse',id:id,f:o.id}); } } }
+};
+P.chute=function(m){ /* le serveur : ce bot est entré dans une flaque */
+  if(!MULTI.on)return; const X=MULTI.autres[m.id]; if(!X)return;
+  let sens=null; const o9=P.flaques.find(function(o){ return o.id===m.f; }); if(X.maille){ frameAt(Math.max(0,o9?o9.s:s),FS); sens=FS.b.clone().multiplyScalar(P.h(String(m.id).length,P.mes.recus,3)<.5?-1:1); }
+  P.tombe(m.id,null,sens); MULTI.appel('chute',m);
+};
 
 /* LA MÛRE SUR L'ÉCRAN : une toile de ~100 px de large agrandie en gros pixels — des taches violettes cernées d'encre qui coulent */
 let TC=null,TX=null,TACHES=[];
@@ -402,7 +435,7 @@ P.image=function(){
   /* mes états */
   if(P.bouclier>0){ P.bouclier=Math.max(0,P.bouclier-d9); if(!vit)P.bouclier=0; }
   if(P.lentT>0){ P.lentT=Math.max(0,P.lentT-d9); if(!vit)P.lentT=0; }
-  P.lentE+=((P.lentT>0?1:0)-P.lentE)*Math.min(1,d9*(P.lentT>0?8:3));
+  P.lentE+=((P.lentT>0?1:0)-P.lentE)*Math.min(1,d9*(P.lentT>0?8:5));
   if(P.tacheT>0){ P.tacheT=Math.max(0,P.tacheT-d9); if(!vit)P.tacheT=0; }
   if(P.pousse){ if(mode==='drive'&&marche&&!gameOver)lat+=P.pousse*d9; P.pousse*=Math.exp(-d9*P.K.ONDE_AMORTI); if(Math.abs(P.pousse)<.05)P.pousse=0; }
   /* les flaques : leur vie, et l'ananas qui en garde (cachée au test du jeu tant qu'il me garde : c'est lui qui l'encaisse) */
@@ -415,6 +448,8 @@ P.image=function(){
   /* les ondes */
   for(let i=P.ondes.length-1;i>=0;i--){ const o=P.ondes[i]; o.t+=dt; o.m.uniforms.uA.value=Math.min(1,o.t/.6);
     if(o.t>.6){ scene.remove(o.g); o.m.dispose(); P.ondes.splice(i,1); } }
+  /* les bots qui tombent, et ceux qui entrent dans une flaque */
+  try{ tombesImage(dt); if(marche)flaquesBots(); }catch(e){}
   /* les états des autres */
   for(const id in P.autres){ const A=P.autres[id],X=MULTI.autres[id];
     if(X&&!X.vivant){ A.bouclier=A.lent=A.tache=0; }
@@ -462,7 +497,7 @@ P.remise=function(){
   for(const o of P.flaques)P.sansFlaque(o); P.flaques.length=0;
   for(const o of P.ondes){ scene.remove(o.g); o.m.dispose(); } P.ondes.length=0;
   aurasVider();
-  P.fruits={}; P.pris={}; P.autres={}; P.bouclier=0; P.lentT=0; P.lentE=0; P.tacheT=0; P.pousse=0; TACHES=[];
+  P.fruits={}; P.pris={}; P.autres={}; P.tombes={}; P.bouclier=0; P.lentT=0; P.lentE=0; P.tacheT=0; P.pousse=0; TACHES=[];
   for(const k in P.mes)P.mes[k]=0;
   tacheDessin(0); bords();
 };
@@ -472,7 +507,7 @@ P.vider=function(){ P.bouclier=0; P.lentT=0; P.lentE=0; P.tacheT=0; P.pousse=0; 
 if(MULTI.C&&typeof MULTI.C.recu==='function'){
   const choc0=MULTI.C.recu;
   MULTI.C.recu=function(m){
-    const moi=P.moi(),touche=MULTI.C.on&&(m.a===moi||m.b===moi)&&P.bouclier>0&&P.vivant();
+    const moi=P.moi(),touche=MULTI.C.on&&(m.a===moi||m.b===moi)&&P.bouclier>0&&P.vivant()&&mode==='drive'; /* en l'air, le choc ne fait rien : l'ananas reste */
     if(!touche)return choc0(m);
     const p0=MULTI.C.pousse,v0=vA,h0=hopY,hv0=hopV,ps0=psi,sl0=slipT,fr0=FREIN_L; const r=choc0(m); /* le choc joue en entier (compteurs, paire, l'écran des chocs)… */
     MULTI.C.pousse=p0; vA=v0; hopY=h0; hopV=hv0; psi=ps0; slipT=sl0; FREIN_L=fr0; P.encaisse('choc'); return r; /* …puis ma caisse est remise comme avant : poussée, élan, saut, cap, glisse, frein étalé */
@@ -484,6 +519,7 @@ const recu0=MULTI.recu,image0=MULTI.image,arret0=MULTI.arreter;
 MULTI.recu=function(m){
   if(m.t==='pouvoir'){ try{ P.recu(m); }catch(e){ console.warn('MULTI.P.recu',e); } return; }
   if(m.t==='pare'){ try{ P.pare(m); }catch(e){ console.warn('MULTI.P.pare',e); } return; }
+  if(m.t==='chute'){ try{ P.chute(m); }catch(e){ console.warn('MULTI.P.chute',e); } return; }
   if(m.t==='depart')try{ P.remise(); }catch(e){ console.warn('MULTI.P.remise',e); }
   return recu0(m);
 };
@@ -501,7 +537,7 @@ window.dbgPouvoir=function(k,o){
   if(!FR[k]||!MULTI.on)return false; o=o||{};
   const id='dbg.'+(P.moi()||'x')+'.'+(++P._dbg);
   if(k==='pasteque'&&o.s!=null){ MULTI.dire({t:'fruit',id:id,k:k,z:runStats.zones|0,s:+o.s,lat:+(o.lat||0),face:side<0?-1:1}); return id; }
-  P.reclamer(id,k,s,lat); return id;
+  P.reclamer(id,k,s,side*lat,side); return id;
 };
 /* (banc) la photo d'un fruit contre les autres, en situation (comme dbgPwrPhoto) */
 window.dbgMpfPhoto=function(k,t,dist,haut){

@@ -26,10 +26,11 @@ if(process.argv[2]==='--enfant'){
   const posee='(function(){ let h=0,n=0; const m=function(v){ h=(Math.imul(h^Math.round(v*100),16777619)+n++)|0; }; for(const p of pickups){ m(p.s); m(p.lat||0); m(p.face||0); m(p.taken?1:0); m(p.pow?p.pow.charCodeAt(0):p.nitro?1:p.spin?2:3); } for(const o of OILS){ m(o.s); m(o.lat); } return [pickups.length,OILS.length,h]; })()';
   let q=0;
   for(let i=0;i<A.images;i++){
-    /* les touches : gaz tenu, un virage lent qui va et vient, la nitro par moments, un saut de temps en temps */
-    const ph=Math.floor(i/90)%4;
+    /* les touches : gaz tenu ; on vise une place en travers qui va et vient (±7 m) avec les flèches, comme le pilote des tests multi (client-reel.cjs) ;
+       la nitro par moments, un saut de temps en temps. Les touches suivent l'état : si les deux versions divergent, la comparaison le voit */
+    const e0=J.etat(),c9=(e0.lat-7*Math.sin(i/240))+3*e0.psi;
     J.touche('ArrowUp',true);
-    J.touche('ArrowLeft',ph===1); J.touche('ArrowRight',ph===3);
+    J.touche('ArrowLeft',c9<-.35); J.touche('ArrowRight',c9>.35);
     J.touche('ShiftLeft',(i%300)>220);
     J.touche('Space',(i%420)>400);
     J.image();

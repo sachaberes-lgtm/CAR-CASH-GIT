@@ -535,7 +535,7 @@ function* spawnPickupsG(rnd){ /* (lot portv) en tranches : rend la main à l'éc
     if(prem9){kind='m';prem9=false;lt*=.2;} // le 1er AIMANT d'un débutant est posé PRÈS DE L'AXE : il le prend sans le chercher
     if(PWR_LIGNE)continue; // (2026-10-20) les fruits-pouvoirs ne sont plus semés au hasard : ils tombent AU BOUT D'UNE LONGUE FILE de fruits (ligneTick) — tirages ci-dessus consommés, le flux seedé ne bouge pas
     if(LVL.cur&&LVL.cur.piste==='tuto')continue; // (2026-09-29, audit) PAS DE CRISTAUX À L'ÉCOLE : « AURA ×2 — CHAQUE FIGURE COMPTE DOUBLE » tombait en pleine consigne TOURNE (tirages consommés au-dessus : le flux ne bouge pas)
-    if(MULTI.on&&MULTI.P){MULTI.P.semer(ss);continue;} /* (2026-12-12, LE MULTIJOUEUR) à la place de ce fruit, une RANGÉE de 3 fruits-pouvoirs, la même chez tous (multi/multi-pouvoirs.js) — tirages ci-dessus consommés : le flux seedé ne bouge pas */
+    if(MULTI&&MULTI.on&&MULTI.P){MULTI.P.semer(ss);continue;} /* (2026-12-12, LE MULTIJOUEUR) à la place de ce fruit, une RANGÉE de 3 fruits-pouvoirs, la même chez tous (multi/multi-pouvoirs.js) — tirages ci-dessus consommés : le flux seedé ne bouge pas */
     frameAt(ss,F);
     mat4b.makeBasis(F.b,F.n,F.t);
     for(const face of [1,-1]){
