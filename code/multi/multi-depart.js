@@ -8,7 +8,7 @@
    La maquette validée : maquettes/survivant/ligne-de-depart.html. Tout est derrière MULTI.on : le solo ne passe jamais ici.
    LE DÉROULÉ, chez chaque joueur :
      · LE CHARGEMENT (D.charge, depuis MULTI.sur.chargement) : l'écran SURVIVANT, la carte et la grille des pilotes, pendant que la piste se bâtit ;
-     · LA GRILLE (D.prepare, juste après la construction) : chacun à SA place en travers de la route (l'ordre de la salle, 7 m d'écart), le décor
+     · LA GRILLE (D.prepare, juste après la construction) : chacun à SA place en travers de la route (l'ordre de la salle, 6,2 m d'écart : 3,4 m de marge au bord), le décor
        posé en tête de piste (portique à cinq feux, peinture au sol, drapeaux, guirlandes, ballons, dirigeables), à l'accent de la carte ;
      · LA PRÉSENTATION (dès que l'image redevient fluide, pendant qu'on attend les autres) : tout le monde aligné, un rival puis un autre en gros plan
        avec leur carte de pilote, le long des pare-chocs, le drone, toi de face puis de dos — bandes de cinéma, coupes franches ; elle boucle tant que
@@ -30,7 +30,7 @@ MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
     noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,
-    S_CAR:8,S_LIGNE:13.2,PAS:7,COUT:.25,DEC:350,GLISSE:2500};
+    S_CAR:8,S_LIGNE:13.2,PAS:6.2,COUT:.25,DEC:350,GLISSE:2500};
   const V=function(){ return new THREE.Vector3(); };
   const F1={p:V(),t:V(),n:V(),b:V()};
   const LG={p:V(),t:V(),n:V(),b:V()};   /* le repère de la ligne : p sur l'axe, t vers l'avant, n en haut, b à gauche */
@@ -146,7 +146,7 @@ MULTI.D=(function(){
         const v=moi?equippedCar():(A&&A.bot?D.voitureBot(id):(A?A.voiture:0)), cc=hex(((CARS[v]||CARS[0]||{}).color)!=null?(CARS[v]||CARS[0]).color:0xff3ec8);
         const cx=x(g),cy=y(D.S_CAR),l=5.6*PX,h=7.2*PX;
         c.strokeStyle=cc; c.lineWidth=6; c.strokeRect(cx-l/2,cy-h/2,l,h); c.globalAlpha=.2; c.fillStyle=cc; c.fillRect(cx-l/2,cy-h/2,l,h); c.globalAlpha=1;
-        c.save(); c.translate(cx,cy+h/2+1.8*PX); c.rotate(Math.PI); c.fillStyle='#fff'; c.font='28px "Press Start 2P", monospace'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(i+1),0,0); c.restore();
+        c.save(); c.translate(cx,cy+h/2+1.8*PX); c.fillStyle='#fff'; c.font='28px "Press Start 2P", monospace'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(i+1),0,0); c.restore();
         c.fillStyle=cc; c.fillRect(cx-l/2,cy+h/2+3.2*PX,l,.8*PX); });
       const ch=['#ff3ec8','#ffd75e',acc];
       for(let k=0;k<3;k++){ c.fillStyle=ch[k]; const yy=y(D.S_LIGNE+7+k*4), n=Math.max(4,Math.round(2*R/7));
@@ -365,7 +365,7 @@ MULTI.D=(function(){
   };
 
   /* ----- À CHAQUE IMAGE (moteur/boucle-6-hud.js, en pause comme en course, juste avant le rendu) ----- */
-  D.image=function(dt){
+  D.image=function(dt,tS){
     if(!D.actif)return;
     if(!MULTI.on){ D.fin(); return; }
     dt=Math.min(.05,dt||.016);
@@ -376,6 +376,9 @@ MULTI.D=(function(){
     if(avant&&D.prete&&t0&&!D.appui&&h>=f.L1&&gazTenu())D.gaz(); /* tenir le gaz quand le 1er feu s'allume = appuyer à ce moment-là */
     const tA=D.figeT!=null?D.figeT:(now-(D.tP0||now))/1000;
 
+    /* --- l'air de la carte : la brume, le contre-jour et l'œil qui s'adapte (maps/nuages-vitrail.js, updateClouds) ne se calculent que dans la
+       simulation, figée jusqu'au GO : sans ça, la grille gardait la lumière du MENU, puis basculait d'un coup au départ (MESURÉ, ville d'orage) --- */
+    if(avant)try{ updateClouds(dt,tS!=null?tS:now/1000); }catch(e){}
     /* --- la caméra, avant le départ --- */
     let cine=false;
     if(avant&&D.prete){

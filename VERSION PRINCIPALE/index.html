@@ -13281,6 +13281,8 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 #multi #muFil.on{opacity:1}
 /* en course à plusieurs, RECOMMENCER ramènerait au départ sans éliminer : la feuille de pause ne le propose plus (multi-ecrans.js pose la classe) */
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
+/* (2026-12-12, session ESTHÉTIQUE, MESURÉ) le choix de la PLAQUE (voitures/plaque.js, plqGuette) s'ouvre sur l'accueil resté DERRIÈRE la salle du Survivant, puis recouvrait toute la course : caché tant qu'on court à plusieurs (il revient après) */
+body.muEnCourse #plq{display:none!important}
 @media (prefers-reduced-motion:reduce){#multi #muFil{transition:none}}
 /* ===== LA LIGNE DE DÉPART (2026-12-12, session ESTHÉTIQUE, Sacha : « des plans un peu comme Asphalt » — « les 5 feux rouges sur l'écran » —
    « marqué MAUVAIS DÉPART » — « le délire fête avec les confettis ») : l'habillage de multi/multi-depart.js. Charte : rose #F24AA0 / #FF3EC8,
@@ -13328,16 +13330,16 @@ body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 #multi #muDepart.feux #mdFeux{opacity:1;transform:translate(-50%,0)}
 #multi #mdFeux i{width:clamp(26px,7vmin,54px);height:clamp(26px,7vmin,54px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a2b5c,#221432 70%);box-shadow:inset 0 0 0 3px #0b0e22}
 #multi #mdFeux i.on{background:radial-gradient(circle at 35% 30%,#ffd0d8,#ff2f55 45%,#a3001f);box-shadow:inset 0 0 0 3px #0b0e22,0 0 22px 6px rgba(255,47,85,.75);animation:mdFeu .18s ease-out}
-#multi #mdGo{position:absolute;left:0;right:0;top:32%;text-align:center;font-size:clamp(60px,20vmin,170px);color:#5ee37a;text-shadow:6px 6px 0 #141d3a,0 0 40px rgba(94,227,122,.8);opacity:0;pointer-events:none;z-index:4}
+#multi #mdGo{position:absolute;left:0;right:0;top:17%;text-align:center;font-size:clamp(60px,20vmin,170px);color:#5ee37a;text-shadow:6px 6px 0 #141d3a,0 0 40px rgba(94,227,122,.8);opacity:0;pointer-events:none;z-index:4}
 #multi #mdGo.on{animation:mdGo 1.1s ease-out both}
-#multi #mdMsg{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:clamp(18px,5.5vmin,44px);letter-spacing:.06em;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1);z-index:4;padding:0 4vw}
+#multi #mdMsg{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:clamp(18px,5.5vmin,44px);letter-spacing:.06em;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1);z-index:4;padding:0 4vw}
 #multi #mdMsg.on{opacity:1;transform:none}
 #multi #mdMsg.mauvais{color:#ff4a64;text-shadow:4px 4px 0 #141d3a}
 #multi #mdMsg.mauvais.on{animation:mdTremble .09s linear infinite}
 #multi #mdMsg.parfait{color:#ffd75e;text-shadow:4px 4px 0 #f24aa0,0 0 30px rgba(255,215,94,.9)}
 #multi #mdMsg.parfait.on{animation:mdBrille .5s ease-in-out infinite alternate}
 #multi #mdMsg.fig{color:#3ee8ff;text-shadow:4px 4px 0 #141d3a}
-#multi #mdSous{position:absolute;left:0;right:0;top:calc(44% + clamp(30px,8vmin,64px));text-align:center;font-size:clamp(10px,2.4vmin,15px);letter-spacing:.12em;color:#fff;opacity:0;transition:opacity .2s;z-index:4}
+#multi #mdSous{position:absolute;left:0;right:0;top:calc(50% + clamp(30px,8vmin,64px));text-align:center;font-size:clamp(10px,2.4vmin,15px);letter-spacing:.12em;color:#fff;opacity:0;transition:opacity .2s;z-index:4}
 #multi #mdSous.on{opacity:.95}
 #multi #mdAide{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(96px,20vmin,140px));text-align:center;font-size:clamp(9px,2vmin,13px);letter-spacing:.1em;color:#ffd75e;
   text-shadow:2px 2px 0 #141d3a;opacity:0;transition:opacity .25s;z-index:4}
@@ -100211,7 +100213,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
     }}catch(e2){console.error('loop secours',e2);}}
     /* (2026-11-08, GP-11) la PAUSE ne laisse pas la caisse éteinte : le clignotement du bouclier de la seconde chance (chanceTick, dans la porte de simulation) se figeait sur une image sans caisse */
     if(paused&&started&&!gameOver&&mode!=='boom'&&CHANCE.inv>0&&!RESU.actif&&!carGroup.visible)carGroup.visible=true;
-    if(MULTI.on&&MULTI.D&&MULTI.D.actif)try{MULTI.D.image(dt);}catch(e){loopWarnN('multi depart',e);} /* (2026-12-12, LE MULTIJOUEUR) LA LIGNE DE DÉPART (multi/multi-depart.js) : la grille, les plans, les feux, en pause comme en course */
+    if(MULTI.on&&MULTI.D&&MULTI.D.actif)try{MULTI.D.image(dt,t);}catch(e){loopWarnN('multi depart',e);} /* (2026-12-12, LE MULTIJOUEUR) LA LIGNE DE DÉPART (multi/multi-depart.js) : la grille, les plans, les feux, en pause comme en course */
   if(MG.on)mgSt('b6 vitrine, garage, chat');// ciel : dôme, soleil « 1.61 », lueur d'horizon et rayons crépusculaires suivent la caméra
   try{vhdBascule((!garageOn||(!!gEl&&!gEl.classList.contains('quiet')&&!GAR.go))&&(!started||(gameOver&&!!PAL.b('vhdMort',1)&&!PCM_ON)||MENUV.retour)&&!(typeof stallOn!=='undefined'&&stallOn));}catch(e){loopWarnN('vitrine HD',e);} // (2026-09-28) l'ACCUEIL en haute définition — tant que la vitrine tourne (voir VHD) — (2026-10-10, Léo : « assure-toi que la voiture soit de bonne qualité dans le menu ciel et tout ») depuis le 30/09 l'accueil EST le garage (mode menu, le ciel) : `!garageOn` éteignait la HD sur tout l'accueil et le garage — mesuré : DPR 1, ombre 1024, aniso 4, la qualité de course. Allumée désormais au menu et à l'atelier, hors course (ni le garage « quiet » du départ rapide, ni l'envol GAR.go)
   if(garageOn)try{garageRender(dt);}catch(e){loopWarnN('garage',e);}
@@ -104713,7 +104715,7 @@ window.dbgChocs=function(){ return {on:C.on,dits:C.dits,recus:C.recus,pousse:Mat
    La maquette validée : maquettes/survivant/ligne-de-depart.html. Tout est derrière MULTI.on : le solo ne passe jamais ici.
    LE DÉROULÉ, chez chaque joueur :
      · LE CHARGEMENT (D.charge, depuis MULTI.sur.chargement) : l'écran SURVIVANT, la carte et la grille des pilotes, pendant que la piste se bâtit ;
-     · LA GRILLE (D.prepare, juste après la construction) : chacun à SA place en travers de la route (l'ordre de la salle, 7 m d'écart), le décor
+     · LA GRILLE (D.prepare, juste après la construction) : chacun à SA place en travers de la route (l'ordre de la salle, 6,2 m d'écart : 3,4 m de marge au bord), le décor
        posé en tête de piste (portique à cinq feux, peinture au sol, drapeaux, guirlandes, ballons, dirigeables), à l'accent de la carte ;
      · LA PRÉSENTATION (dès que l'image redevient fluide, pendant qu'on attend les autres) : tout le monde aligné, un rival puis un autre en gros plan
        avec leur carte de pilote, le long des pare-chocs, le drone, toi de face puis de dos — bandes de cinéma, coupes franches ; elle boucle tant que
@@ -104735,7 +104737,7 @@ MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
     noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,
-    S_CAR:8,S_LIGNE:13.2,PAS:7,COUT:.25,DEC:350,GLISSE:2500};
+    S_CAR:8,S_LIGNE:13.2,PAS:6.2,COUT:.25,DEC:350,GLISSE:2500};
   const V=function(){ return new THREE.Vector3(); };
   const F1={p:V(),t:V(),n:V(),b:V()};
   const LG={p:V(),t:V(),n:V(),b:V()};   /* le repère de la ligne : p sur l'axe, t vers l'avant, n en haut, b à gauche */
@@ -104851,7 +104853,7 @@ MULTI.D=(function(){
         const v=moi?equippedCar():(A&&A.bot?D.voitureBot(id):(A?A.voiture:0)), cc=hex(((CARS[v]||CARS[0]||{}).color)!=null?(CARS[v]||CARS[0]).color:0xff3ec8);
         const cx=x(g),cy=y(D.S_CAR),l=5.6*PX,h=7.2*PX;
         c.strokeStyle=cc; c.lineWidth=6; c.strokeRect(cx-l/2,cy-h/2,l,h); c.globalAlpha=.2; c.fillStyle=cc; c.fillRect(cx-l/2,cy-h/2,l,h); c.globalAlpha=1;
-        c.save(); c.translate(cx,cy+h/2+1.8*PX); c.rotate(Math.PI); c.fillStyle='#fff'; c.font='28px "Press Start 2P", monospace'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(i+1),0,0); c.restore();
+        c.save(); c.translate(cx,cy+h/2+1.8*PX); c.fillStyle='#fff'; c.font='28px "Press Start 2P", monospace'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(i+1),0,0); c.restore();
         c.fillStyle=cc; c.fillRect(cx-l/2,cy+h/2+3.2*PX,l,.8*PX); });
       const ch=['#ff3ec8','#ffd75e',acc];
       for(let k=0;k<3;k++){ c.fillStyle=ch[k]; const yy=y(D.S_LIGNE+7+k*4), n=Math.max(4,Math.round(2*R/7));
@@ -105070,7 +105072,7 @@ MULTI.D=(function(){
   };
 
   /* ----- À CHAQUE IMAGE (moteur/boucle-6-hud.js, en pause comme en course, juste avant le rendu) ----- */
-  D.image=function(dt){
+  D.image=function(dt,tS){
     if(!D.actif)return;
     if(!MULTI.on){ D.fin(); return; }
     dt=Math.min(.05,dt||.016);
@@ -105081,6 +105083,9 @@ MULTI.D=(function(){
     if(avant&&D.prete&&t0&&!D.appui&&h>=f.L1&&gazTenu())D.gaz(); /* tenir le gaz quand le 1er feu s'allume = appuyer à ce moment-là */
     const tA=D.figeT!=null?D.figeT:(now-(D.tP0||now))/1000;
 
+    /* --- l'air de la carte : la brume, le contre-jour et l'œil qui s'adapte (maps/nuages-vitrail.js, updateClouds) ne se calculent que dans la
+       simulation, figée jusqu'au GO : sans ça, la grille gardait la lumière du MENU, puis basculait d'un coup au départ (MESURÉ, ville d'orage) --- */
+    if(avant)try{ updateClouds(dt,tS!=null?tS:now/1000); }catch(e){}
     /* --- la caméra, avant le départ --- */
     let cine=false;
     if(avant&&D.prete){
