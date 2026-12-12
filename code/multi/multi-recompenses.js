@@ -25,6 +25,15 @@ PILOTE.etat=function(){
   if(!p||typeof p!=='object')p=SAVE.d.pilote={c:0,p:0,max:0,n:0,v:0,pod:0};
   return p;
 };
+/* ===== SALLE PRIVÉE ET PLAFOND DES PIÈCES (2026-12-12, session RÈGLES, choix provisoires notés dans la note 21 ; Sacha : « rends tout parfait toi-même, je verrai après ») =====
+   · UNE SALLE PRIVÉE (créée ou rejointe par un code, entre amis) ne verse que les PIÈCES ramassées : ni prime, ni points de pilote. Sinon une salle
+     de bots faibles serait une prime facile. Est PUBLIQUE la salle que le serveur marque `publique:true` (le futur matchmaking par classe) ;
+     aujourd'hui toutes les salles sont privées. `?publique=1` en DEV la rend publique pour l'essai.
+   · LES PIÈCES D'UNE COURSE SURVIVANT sont plafonnées à la prime du 2e de la classe du pilote (E 20 000 € … S 200 000 €) : une longue course (S : 20 min)
+     ne doit pas valoir plus qu'un podium. Classe et salle sont lues au départ (runxReset : RUNX.prive, RUNX.plafond) : une montée de classe jugée
+     pendant la course (à ma mort) ne relève pas le plafond de cette course-là. */
+PILOTE.publique=function(){ return !!(MULTI.salle&&MULTI.salle.publique===true)||(DEV&&/[?&]publique=1\b/.test(location.search)); };
+PILOTE.plafond=function(c){ return PILOTE.PRIME[Math.max(0,Math.min(5,c|0))][1]; };
 PILOTE.nom=function(c){ return PILOTE.CLASSES[Math.max(0,Math.min(5,c|0))]; };
 PILOTE.points=function(c,rang,n){
   const L=PILOTE.POINTS[Math.max(0,Math.min(5,c|0))];
@@ -36,6 +45,9 @@ PILOTE.prime=function(c,rang,n){ return (rang>=1&&rang<=3&&rang<Math.max(2,n|0))
 /* LA COURSE EST JUGÉE : ma place (définitive) sur n voitures. Une seule fois par course (MULTI.course._jugee). */
 PILOTE.juger=function(rang,n){
   const crs=MULTI.course; if(!crs||crs._jugee||!(rang>=1))return null; crs._jugee=true;
+  if(RUNX.prive){ const P0=PILOTE.etat(); /* SALLE PRIVÉE : les pièces seulement, le niveau de pilote ne bouge pas */
+    PILOTE.dernier={rang:rang,n:n,prime:0,d:0,c0:P0.c|0,p0:P0.p|0,c:P0.c|0,p:P0.p|0,saut:0,neuves:[],prive:true,plafond:RUNX.plafond,t:Date.now()};
+    MULTI.appel('recompense',PILOTE.dernier); return PILOTE.dernier; }
   const P=PILOTE.etat(),c0=P.c|0,p0=P.p|0,prime=PILOTE.prime(c0,rang,n),d=PILOTE.points(c0,rang,n);
   let c=c0,p=p0+d,saut=0;
   if(p>=PILOTE.MONTEE&&c<5){ c++; p=PILOTE.ARRIVEE+(p-PILOTE.MONTEE); saut=1; }
@@ -45,7 +57,7 @@ PILOTE.juger=function(rang,n){
   P.c=c; P.p=p; P.max=Math.max(P.max|0,c); P.n=(P.n|0)+1; if(rang===1)P.v=(P.v|0)+1; if(rang<=3)P.pod=(P.pod|0)+1;
   if(prime>0){ SAVE.d.bank=Math.min(1e30,bank()+prime); try{ gagneAjoute(prime); bankMaxMaj(); }catch(e){} }
   let neuves=[]; try{ neuves=carScan(); }catch(e){} /* une classe neuve peut ouvrir une voiture-trophée */
-  PILOTE.dernier={rang:rang,n:n,prime:prime,d:d,c0:c0,p0:p0,c:c,p:p,saut:saut,neuves:neuves,t:Date.now()}; /* les pièces : l'écran de fin les lit après la fin de partie (commitExploits._vire), qui peut tomber après ce jugement */
+  PILOTE.dernier={rang:rang,n:n,prime:prime,d:d,c0:c0,p0:p0,c:c,p:p,saut:saut,neuves:neuves,prive:false,plafond:RUNX.plafond,t:Date.now()}; /* les pièces : l'écran de fin les lit après la fin de partie (commitExploits._vire), qui peut tomber après ce jugement */
   SAVE.flush();
   MULTI.appel('recompense',PILOTE.dernier);
   return PILOTE.dernier;
@@ -65,5 +77,6 @@ PILOTE.juger=function(rang,n){
 window.dbgPilote=function(o){
   const P=PILOTE.etat();
   if(o&&typeof o==='object'){ if(o.c!=null)P.c=Math.max(0,Math.min(5,o.c|0)); if(o.p!=null)P.p=Math.max(0,o.p|0); P.max=Math.max(P.max|0,P.c); SAVE.flush(); }
-  return {classe:PILOTE.nom(P.c),points:P.p,max:PILOTE.nom(P.max),courses:P.n|0,victoires:P.v|0,podiums:P.pod|0,dernier:PILOTE.dernier};
+  if(DEV&&o&&o.argent>0&&RUNX.multi&&started&&!gameOver)money=START_CASH+(+o.argent); /* banc : une course Survivant riche, pour voir le plafond */
+  return {classe:PILOTE.nom(P.c),points:P.p,max:PILOTE.nom(P.max),courses:P.n|0,victoires:P.v|0,podiums:P.pod|0,prive:!!RUNX.prive,plafond:RUNX.plafond,dernier:PILOTE.dernier,vire:commitExploits._vire,brut:commitExploits._brut};
 };
