@@ -27,6 +27,7 @@ function flowReste(){
 }
 function flowTick(dt){
   if(!started||gameOver)return;
+  if(flowMultiOff()){if(FLOW.v||FLOW.lv){FLOW.v=0;FLOW.lv=0;FLOW.idle=0;FLOW.aff=-1;}FREN.arme=false;return;} /* (12/12 nuit, Sacha) pas de flow en multi : la jauge reste à zéro (gameplay/frenesie.js : flowMultiOff) */
   FLOW.vit=flowVitN();
   const air=mode==='fall',nit=FLOW.nit=nitroOn&&mode!=='boom';
   // EN VOL, LE RÉPIT NE S'ÉCOULE PAS : le vide retient le flow (c'est lui qui le fait vivre). (v3, Sacha : « tant que le nitro est

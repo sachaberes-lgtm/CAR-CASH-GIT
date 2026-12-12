@@ -437,6 +437,12 @@ body.muEnCourse #plq{display:none!important}
 #multi .mdEtiq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:3px 5px;border:2px solid #ff3ec8;background:#141d3a;box-shadow:0 2px 0 #05060f;
   font-size:8px;line-height:1;letter-spacing:.06em;white-space:nowrap;will-change:transform}
 #multi .mdEtiq b{font-weight:normal}
+/* (2026-12-12 nuit, Sacha : « supprime la barre de flow et tout le système de flow en multi ») la barre et ses étiquettes disparaissent en course à plusieurs
+   (le flow y est coupé : gameplay/frenesie.js, flowMultiOff) ; la colonne de course remonte d'elle-même (multi-ecrans.js : E.calerHud ignore ce qui est caché) */
+body.muEnCourse #flowHud{display:none!important}
+/* (2026-12-12 nuit, Sacha) le point à la couleur de la caisse au-dessus des autres, à toute distance (multi-depart.js : D.etiquettes) ; un liseré sombre pour le lire sur le ciel clair */
+#multi .mdPt{position:absolute;left:0;top:0;width:8px;height:8px;margin-top:-2px;box-shadow:0 0 0 2px #05060f;will-change:transform;pointer-events:none}
+#multi .mdPt.mdLoin{width:6px;height:6px}
 #multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} /* (2026-12-12) le compteur de mètres, en petit à côté du pseudo */
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
 @media (min-width:700px) and (min-height:600px){#multi .mdEtiq{font-size:10px;padding:4px 6px}}
@@ -553,7 +559,7 @@ html[data-reduced-motion="1"] #multi #mdGo.on{opacity:1}
   #mpAnn em{font-size:8px}
   #multi .mdGrille small{font-size:max(8px,.62em);max-width:58%}
   /* SPECTATEUR : l'étiquette quitte le milieu du haut (elle tombait sur la jauge de nitro et sur l'argent) pour le bord droit, sous la touche pause, à la hauteur de la colonne */
-  #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 14px);transform:none;top:var(--muY,calc(var(--sT,0px) + 112px))}
+  #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 14px);transform:none;top:max(var(--muY,0px),calc(var(--sT,0px) + 112px))} /* (12/12 nuit) sans la barre de flow, la colonne remonte : l'étiquette ne la suit pas plus haut que 112 px (elle touchait l'argent et la pause) */
 }
 /* (12/12 nuit, vu au contrôle à 375 px de large) l'étiquette SPECTATEUR touchait la tête de la colonne de 6 px : plus serrée, et collée au bord */
 @media (max-width:400px){#multi .muOeil{right:calc(var(--sR,0px) + 8px);gap:5px;padding:0 7px;letter-spacing:0}}

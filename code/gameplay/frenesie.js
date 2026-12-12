@@ -10,8 +10,11 @@ function flowLvDe(v){const b=Math.min(4,Math.floor(v/25));return (FLOW.lv===4&&v
 function flowMult(){return ECO3.flow[FLOW.lv]||1;}          // ×1 · ×1,3 · ×1,5 · ×1,8 · ×3 sur l'argent (vague 3 : c'était +0,5 par palier, jusqu'à ×3 · 2026-09-29 : la FRÉNÉSIE ×2 → ×3 — voir ECO3)
 /* flowAdd(q, famille) — `q` est la valeur BRUTE du geste ; la famille ('route' · 'style' · 'risque', style par défaut) et le
    barème FLOW2 disent ce qu'il vaut VRAIMENT ici, à cette vitesse. */
+/* (2026-12-12 nuit, Sacha : « supprime la barre de flow et tout le système de flow en multi ») en course à plusieurs, aucun geste ne remplit le flow :
+   pas de palier, pas de multiplicateur d'argent, pas de frénésie. La barre est cachée (css/multi.css), flowTick le tient à zéro (gameplay/frole-contrats.js). */
+function flowMultiOff(){return typeof MULTI!=='undefined'&&!!MULTI.on;}
 function flowAdd(q,fam,trait){
-  if(!(q>0)||!started||gameOver||PARK.on)return;
+  if(!(q>0)||!started||gameOver||PARK.on||flowMultiOff())return;
   fam=fam||'style';
   const t9=trait||(fam!=='route'?'n':null); // (v5) chaque geste a un AUTEUR : le style et le risque sont NARCISSE sauf trait désigné ; la route seule n'en a pas
   if(FLOW.lv===4&&t9){frenTrait(t9,fam==='risque'?1:(FLOW2.part[fam]||0)*Math.min(1,q/6));flowTag(t9,1);} // (v5) en frénésie le style nourrit aussi, au tiers
@@ -102,6 +105,7 @@ function frenArme(){
    n'aurait vécu que le temps de se faire recouvrir. */
 function flowAddDecl(q,fam,trait){FREN.coup=true;try{flowAdd(q,fam,trait);}finally{FREN.coup=false;}}
 function frenDeclenche(){
+  if(flowMultiOff()){FREN.arme=false;return;} /* (12/12 nuit) pas de frénésie en multi */
   FREN.arme=false;FLOW.v=100;FLOW.lv=4;FLOW.idle=0;FLOW.aff=-1;
   frenDebut(); // (v3) le chrono part — et l'annonce dit ce qu'il y a à BATTRE (le record de tenue), sinon ce que ça paie
   const rc9=(SAVE.d.frenRec||0)>=5?SAVE.d.frenRec:0;
