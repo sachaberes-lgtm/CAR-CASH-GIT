@@ -11,7 +11,8 @@
      const bots = CashCarBots.choisir(echelle, index, etat, 7);          // avant la course : 7 bots autour de son niveau
      etat = CashCarBots.apresCourse(etat, {palier: 9, place: 3, bots: 7}); // apres : son palier, sa place (1 = premier), le nombre de bots
    `choisir` rend, pour chaque bot : {rang, nom, classe (E, D, C, B, A ou S), id, pilote (fichier dans ml/paquet), main {type, decision, appui}, chance (de finir devant
-   le joueur), palierMoyen}. Charger le pilote et poser la main : ml/paquet/LISEZ-MOI.md.
+   le joueur), palierMoyen, variante}. Charger le pilote et poser la main : ml/paquet/LISEZ-MOI.md. Le meme barreau peut revenir plusieurs fois :
+   `variante` (0, 1, 2…) les distingue, pour donner a chacun une autre graine de main (ou une autre course enregistree).
 
    COMMENT IL CHOISIT : le niveau du joueur = la moyenne de ses 8 derniers paliers (tiree vers 5 tant qu'il a peu joue), plus un decalage qui
    monte d'un demi-palier quand il finit trop souvent devant les bots et descend quand il finit trop souvent derriere. Pour chaque barreau,
@@ -69,8 +70,9 @@ function choisir(echelle,index,etat,n,o){
   }
   var r=alea(o.graine==null?Math.round(L*1000)+n:o.graine);
   for(var j=choix.length-1;j>0;j--){var q=Math.floor(r()*(j+1)),t=choix[j];choix[j]=choix[q];choix[q]=t;}
-  return choix.map(function(k){var b=B[k],R=resoudre(b,index);
-    return {rang:b.rang,nom:b.nom,classe:b.classe||null,id:R.id,pilote:R.pilote,main:R.main,chance:Math.round(P[k]*100)/100,palierMoyen:b.mesure.palierMoyen,aJour:R.aJour};});
+  var vus={};
+  return choix.map(function(k){var b=B[k],R=resoudre(b,index);vus[b.nom]=(vus[b.nom]||0)+1;
+    return {rang:b.rang,nom:b.nom,classe:b.classe||null,id:R.id,pilote:R.pilote,main:R.main,chance:Math.round(P[k]*100)/100,palierMoyen:b.mesure.palierMoyen,aJour:R.aJour,variante:vus[b.nom]-1};});
 }
 /* les barreaux mesures, ranges par classe (E la plus faible, puis D, C, B, A, S) : {E:[{rang,nom,classe,id,pilote,main,palierMoyen,aJour}], …} */
 function parClasse(echelle,index){
