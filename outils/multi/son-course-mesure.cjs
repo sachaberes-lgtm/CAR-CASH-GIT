@@ -22,7 +22,7 @@ function DANS_LA_PAGE(){
     const attend=ms=>new Promise(r=>setTimeout(r,ms));
     for(let i=0;i<900;i++){const e=CCSON.etat();if(e.total>0&&e.decodes>=e.total)break;await attend(100);}
     const banque=CCSON.etat();
-    const SR=48000,FIN=96,oac=new OfflineAudioContext(4,SR*FIN,SR);
+    const SR=48000,FIN=108,oac=new OfflineAudioContext(4,SR*FIN,SR);
     AC=oac;MASTER=oac.createGain();
     /* le bus du jeu (mix doux) */
     const epaule=function(g,kn){const n=4097,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1,a=Math.abs(x)*g;c[i]=(x<0?-1:1)*(a<=kn?a:kn+(1-kn)*Math.tanh((a-kn)/(1-kn)));}return c;};
@@ -92,11 +92,31 @@ function DANS_LA_PAGE(){
     /* ----- tout à la fois, puis « stop » ----- */
     passe(0,91,93.5,4,4,3,90,true);son(91.2,'frotte',{k:1,pan:-.7});son(91.6,'choc',{genre:'epaule',role:'cote',intensite:1,pan:-.7});
     son(92.5,'stop');fen('stop en plein son (le fondu)',92.5,92.75);sil('après stop',92.8,95.5);photo(93.2,'après stop');
+    /* ----- LA VRAIE BOUCLE (MULTI.image, comme dans le jeu) : des caisses simulées autour de moi, le choix des trois voix, le frottement, la nitro refusée,
+       le couperet, puis les événements du jeu par MULTI.appel et MULTI.recu avec leurs vraies charges ----- */
+    const AU=MULTI.autres,car=(x,z,v,nit,dist)=>({vivant:true,vu:true,aff:[x,0,z],tampon:[{e:[0,dist,x,0,z,0,0,0,1,v,0,nit]}]});
+    const B0=97;let boucle=false;
+    E.push({t:B0,f:()=>{AU.a=car(3,-30,75,0,300);AU.b=car(-3,6,80,0,320);AU.c=car(0,25,60,0,400);AU.d=car(5,40,60,0,500);AU.e=car(0,200,60,0,900);MULTI.moi={id:'j1'};boucle=true;}});
+    fen('la vraie boucle : trois voix',B0+1,B0+1.9);photo(B0+1.5,'boucle : trois voix');
+    E.push({t:B0+1.5,f:()=>{AU.b.tampon[0].e[11]=2;}});photo(B0+1.9,'boucle : nitro');
+    fen('la vraie boucle : frottement',B0+2.2,B0+2.9);photo(B0+2.6,'boucle : frottement');
+    E.push({t:B0+3.5,f:()=>{MULTI.nitroBloque=true;keys.Space=true;}});E.push({t:B0+3.7,f:()=>{keys.Space=false;MULTI.nitroBloque=false;}});fen('la vraie boucle : nitro refusée',B0+3.5,B0+3.95);
+    fen('la vraie boucle : couperet (je suis dernier)',B0+4,B0+6.9);
+    E.push({t:B0+6,f:()=>{for(const k in AU)AU[k].vu=false;}});photo(B0+6.3,'boucle : plus personne en vue');photo(B0+8.4,'boucle : voix rendues');
+    E.push({t:B0+7,f:()=>{AU.a.aff=[2,0,1];MULTI.appel('choc',{genre:'epaule',role:'cote',intensite:.6,point:[1,0,.5]});}});fen('événement : choc à droite (MULTI.appel)',B0+7,B0+7.4,'D');
+    E.push({t:B0+7.5,f:()=>{AU.a.aff=[-4,0,6];MULTI.recu({t:'elimine',id:'a',ejecte:{par:'j1'},cause:'chute',vivants:3});MULTI.appel('elimine',{id:'a',ejecte:{par:'j1'},cause:'chute',vivants:3});}});fen('événement : éjection par moi + le compteur (MULTI.recu, MULTI.appel)',B0+7.5,B0+8.3);
+    E.push({t:B0+8.5,f:()=>{MULTI.appel('elimine',{id:'j1',rang:3,cause:'chute',vivants:2});}});
+    E.push({t:B0+9.3,f:()=>{MULTI.appel('fin',{classement:[{id:'j1',rang:3},{id:'b',rang:1}]});boucle=false;}});fen('événement : fin, podium (MULTI.appel)',B0+9.3,B0+10.2);
+    son(B0+10.3,'stop');sil('après la vraie boucle',B0+10.6,B0+10.95);photo(B0+10.8,'après la boucle');
     E.sort((a,b)=>a.t-b.t);
     let iE=0,coupsMax=0,erreurs=0,dernErr='';const DT=1/60,o9={i:0,d:0,pan:0,v:0,nitro:false,vr:0};
     const image=function(i){const t=i*DT;
       try{
         while(iE<E.length&&E[iE].t<=t+1e-6){E[iE].f();iE++;}
+        if(boucle){ /* une image du jeu : l'heure de la course, la caisse « a » qui me double par la droite, le contact de 2 à 3 s, le couperet de 4 à 7 s */
+          const u=t-B0;window.__h=1e6+t*1000;AU.a.aff[2]=-30+u*11.7;window.__coup=u>=4&&u<7?7-u:null;if(u>=2&&u<3)MULTI.C._solide=window.__h;
+          MULTI.image();
+        }
         if(t<92.5)for(const P of PASSES){
           if(t<P.a||t>P.b+DT*1.5)continue;
           if(t>P.b){o9.i=P.i;o9.d=999;window.dbgMultiSon('rival',o9);continue;}
@@ -130,7 +150,10 @@ function DANS_LA_PAGE(){
   };
 }
 const PAGE='<!doctype html><meta charset="utf-8"><title>banc : sons de la course</title>\n'+
-  '<script>var MULTI={on:true,D:{actif:true},sur:{},autres:{},appel:function(n,a){var f=MULTI.sur[n];if(typeof f==="function")f(a);}},AC=null,MASTER=null,SND={sfx:true},SONV2=true;function sfxOk(){return true;}function sfx(id,o){return window.CCSON.play(id,o);}</script>\n'+
+  '<script>var MULTI={on:true,D:{actif:true},sur:{},autres:{},appel:function(n,a){var f=MULTI.sur[n];if(typeof f==="function")f(a);}},AC=null,MASTER=null,SND={sfx:true},SONV2=true;function sfxOk(){return true;}function sfx(id,o){return window.CCSON.play(id,o);}\n'+
+  /* ce que la vraie boucle lit dans le jeu : ma caisse à l'origine, la caméra derrière (x = la droite, z = l'avant), l'heure et l'état de la course */
+  'var started=true,gameOver=false,mode="drive",paused=false,keys={},carGroup={position:{x:0,y:0,z:0}},camera={position:{x:0,y:3,z:-8},matrixWorld:{elements:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}};function vKmh(){return 250;}\n'+
+  'MULTI.image=function(){};MULTI.recu=function(){};MULTI.arreter=function(){};MULTI.heure=function(){return window.__h||0;};MULTI.course={t0:1};MULTI.C={on:true,_solide:0};MULTI.E={coupS:function(){return window.__coup;}};MULTI._base=0;MULTI._sMax=100;</script>\n'+
   '<script src="/VERSION%20PRINCIPALE/sons-banque.js"></script>\n<script src="/VERSION%20PRINCIPALE/sfx.js"></script>\n<script src="/code/multi/multi-depart-sons.js"></script>\n<script src="/code/multi/multi-sons.js"></script>\n'+
   '<script>('+DANS_LA_PAGE.toString()+')();</script>\n';
 const TYPES={'.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.json':'application/json'};
@@ -162,7 +185,7 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
     if(r.exceptionDetails)throw new Error('banc : '+String((r.exceptionDetails.exception&&r.exceptionDetails.exception.description)||r.exceptionDetails.text).slice(0,400));
     const R=r.result.value;if(opt.json)fs.writeFileSync(opt.json,JSON.stringify(R,null,1));
     const col=(s,w)=>{s=String(s);return s.length>=w?s:s+' '.repeat(w-s.length);};
-    console.log('banque décodée : '+R.banque.decodes+'/'+R.banque.total+' · rendu de 96 s en '+R.msRendu+' ms · '+R.images+' images · erreurs levées : '+R.erreurs+(R.dernErr?' ('+R.dernErr+')':''));
+    console.log('banque décodée : '+R.banque.decodes+'/'+R.banque.total+' · rendu de 108 s en '+R.msRendu+' ms · '+R.images+' images · erreurs levées : '+R.erreurs+(R.dernErr?' ('+R.dernErr+')':''));
     console.log(col('fenêtre',52)+col('durée',8)+col('crête',9)+col('crête bus',11)+col('K 200 ms',10)+col('G − D',8)+'centre');
     for(const f of R.fenetres)console.log(col(f.nom,52)+col(f.dureeS+' s',8)+col(f.creteAvant,9)+col(f.creteApres,11)+col(f.lufs200,10)+col(f.gd+' dB',8)+f.centreHz+' Hz');
     const F=nom=>R.fenetres.find(f=>f.nom.indexOf(nom)===0)||{lufs200:-200,centreHz:0,gd:0,creteAvant:-200};
@@ -186,6 +209,16 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
     dit(p3&&p3.e.rivaux.filter(Boolean).length===3,'trois voix au plus, toutes prises quand trois caisses sont là');
     dit(pR&&pR.e.rivaux.every(v=>!v)&&pR.e.frotte===null,'les voix et le frottement sont rendus quand plus rien ne les demande');
     dit(pS&&!pS.e.sortie&&pS.e.coups===0,'après stop : plus de sortie, plus rien de bâti');
+    const ph=n=>R.photos.find(p=>p.nom===n),ids=p=>p?p.e.rivaux.filter(Boolean).map(v=>v.id).sort().join(' '):'';
+    dit(ids(ph('boucle : trois voix'))==='a b c','la vraie boucle : les trois plus proches ont une voix (a, b, c ; pas d ni e)',ids(ph('boucle : trois voix')));
+    dit(ph('boucle : nitro')&&ph('boucle : nitro').e.rivaux.some(v=>v&&v.id==='b'&&v.nitro>0),'la vraie boucle : la nitro d une adverse s entend');
+    dit(ph('boucle : frottement')&&ph('boucle : frottement').e.frotte>0,'la vraie boucle : le frottement tient pendant le contact',ph('boucle : frottement')&&ph('boucle : frottement').e.frotte);
+    dit(ph('boucle : voix rendues')&&ph('boucle : voix rendues').e.rivaux.every(v=>!v),'la vraie boucle : les voix sont rendues 2 s après que plus personne n est en vue');
+    const rc=R.fin.recus;
+    dit(rc.frotte>=1&&rc.refus>=1&&rc.couperet===3,'la vraie boucle : frottement, nitro refusée et les 3 coups du couperet sont vus','frotte '+rc.frotte+' · refus '+rc.refus+' · couperet '+rc.couperet);
+    dit(rc.choc>=1&&rc.ejecte>=1&&rc.elimineAutre>=1&&rc.elimineMoi>=1&&rc.fin>=1,'les événements du jeu (MULTI.appel, MULTI.recu) sont vus','choc '+rc.choc+' · ejecte '+rc.ejecte+' · elimineAutre '+rc.elimineAutre+' · elimineMoi '+rc.elimineMoi+' · fin '+rc.fin);
+    dit(R.fin.erreurs===0,'aucune erreur avalée par le morceau',R.fin.erreur);
+    dit(ph('après la boucle')&&!ph('après la boucle').e.sortie,'après la vraie boucle : tout est rendu');
     console.log('--- coups simultanés au plus : '+R.coupsMax+' · reçus : '+JSON.stringify(R.fin.recus));
     for(const p of R.photos)console.log('  état à '+p.t+' s ('+p.nom+') : sortie '+p.e.sortie+' · coups '+p.e.coups+' · frottement '+p.e.frotte+' · rivaux '+JSON.stringify(p.e.rivaux));
     }

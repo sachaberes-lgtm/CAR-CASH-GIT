@@ -113,6 +113,7 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
       dit(c.images>30,'les sons de la course sont accrochés à chaque image (MULTI.image)',c.images+' images');
       dit(!!c.recus.recherche&&!!c.recus.lancement,'la recherche et le lancement sont vus');
       dit(!c.sortie&&c.coups===0&&!c.rivaux.some(Boolean)&&c.frotte===null,'son coupé : la course n a rien bâti non plus');
+      dit(c.erreurs===0,'aucune erreur avalée par les sons de la course',c.erreur||'');
       if(opt.course){dit(!!(c.recus.elimineAutre||c.recus.elimineMoi),'des éliminations sont vues pendant la course',(c.recus.elimineAutre|0)+' autres, '+(c.recus.elimineMoi|0)+' moi');
         if(c.recus.elimineMoi)dit(!!c.recus.mort,'ma mort est vue avant mon élimination');}}
     const er=fautes.filter(x=>!/sw\.js|ServiceWorker|service worker|fetching the script|favicon/i.test(x));
