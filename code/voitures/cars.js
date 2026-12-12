@@ -287,7 +287,7 @@ const CARS=[
  /* · */
  /* · */
  /* · */
- {name:"L'INDESTRUCTIBLE",shape:'indestructible',color:0xff5e0c,accent:0x141518,maxKmh:372,accel:48,turn:3.15,h:1.21,w:1.93,l:4.52,spoiler:0,rar:'epique',classe:'B', // 95 — CLASSE B : la GT à six en ligne de 1993, orange bonbon, kit de drag (parachute, roulettes anti-cabrage) (classe-b-indestructible.js)
+ {name:"L'INDESTRUCTIBLE",shape:'indestructible',color:0xff5e0c,accent:0x141518,maxKmh:372,accel:48,turn:3.15,h:1.21,w:1.93,l:4.52,spoiler:0,rar:'epique',classe:'B', // 95 — CLASSE B : la GT à six en ligne de 1993, orange bonbon, kit de drag (compresseur, parachute) (classe-b-indestructible.js)
   fx:{jet:0xff6a1a,core:0xffe2b0,trail:[1.55,.60,.15],light:0xff7020},
   desc:'Six cylindres en ligne, mille chevaux en réserve et un parachute dans le coffre. On peut tout lui demander, elle ne casse jamais.'},
  /* · */

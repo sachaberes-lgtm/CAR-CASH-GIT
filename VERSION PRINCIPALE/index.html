@@ -40195,7 +40195,7 @@ const CARS=[
  /* · */
  /* · */
  /* · */
- {name:"L'INDESTRUCTIBLE",shape:'indestructible',color:0xff5e0c,accent:0x141518,maxKmh:372,accel:48,turn:3.15,h:1.21,w:1.93,l:4.52,spoiler:0,rar:'epique',classe:'B', // 95 — CLASSE B : la GT à six en ligne de 1993, orange bonbon, kit de drag (parachute, roulettes anti-cabrage) (classe-b-indestructible.js)
+ {name:"L'INDESTRUCTIBLE",shape:'indestructible',color:0xff5e0c,accent:0x141518,maxKmh:372,accel:48,turn:3.15,h:1.21,w:1.93,l:4.52,spoiler:0,rar:'epique',classe:'B', // 95 — CLASSE B : la GT à six en ligne de 1993, orange bonbon, kit de drag (compresseur, parachute) (classe-b-indestructible.js)
   fx:{jet:0xff6a1a,core:0xffe2b0,trail:[1.55,.60,.15],light:0xff7020},
   desc:'Six cylindres en ligne, mille chevaux en réserve et un parachute dans le coffre. On peut tout lui demander, elle ne casse jamais.'},
  /* · */
@@ -59815,7 +59815,7 @@ SHAPES.gamine=function(K){
   /* (6e passe, Sacha : « inspiration Cars […] des ailerons énormes, des pots d'échappement stylés […] pousse ça plus loin ») LA PETITE QUI CRÂNE : un aileron
      TROP GRAND pour elle, perché sur deux hautes pattes chromées plantées dans le hayon, plus large que la caisse, ses grandes joues et son volet rouges ;
      le canon géant au feu rose, LE NÉON ROSE, les branches roses des jantes */
-  JDM.aileron(P,{z:-1.98,y:yC(-1.36)+.40,l:1.66,c:.38,inc:.12,ep:.045,kP:'k',kV:'H',kJ:'H',kM:'c',lp:.04,volet:1,joue:[.22,.14],pieds:[.36],base:[yC(-1.78)-.02,-1.78]});
+  JDM.aileron(P,{z:-2.10,y:yC(-1.36)+.40,l:1.66,c:.38,inc:.12,ep:.045,kP:'k',kV:'H',kJ:'H',kM:'c',lp:.04,volet:1,joue:[.22,.14],pieds:[.36],base:[yC(-2.03)-.02,-2.03]});   /* (7e passe) les pattes plantées dans la tôle derrière la vitre du hayon, pas dans la vitre */
   JDM.neon(K,P,'N',{x:xW(0)+.012,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0xff3ea0,w:2.2,l:4.4});
   JDM.cases(P);K.commit(P);
   return {hl:hl,tl:tl,wx:.76,wzF:ZF,wzR:-ZR,
@@ -59996,7 +59996,7 @@ Object.assign(I18N,{'LA ROTATIVE':'THE ROTARY','Pas de pistons, juste un triangl
    de grandes roues sous une caisse large et basse (JDM.tasse), l'arche qui suit le pneu, les cases à plat, les phares en MÈCHE ; les bas de
    caisse couleur caisse.
    (2026-12-12, 5e passe, Sacha : « elles se ressemblent toutes trop […] rajoute des jantes, des espacements, des ailerons différents […] on dirait pas qu'on
-   débloque des nouvelles voitures ») chacune sa discipline. LE DRAG : petites roues fines devant, gros pneus derrière sous de grosses hanches, jantes pleines percées, la grande prise du capot, le parachute rouge sur la malle, les roulettes anti-cabrage, plus de grand aileron (une queue de canard). */
+   débloque des nouvelles voitures ») chacune sa discipline. LE DRAG : petites roues fines devant, gros pneus derrière sous de grosses hanches, jantes pleines percées, la grande prise du capot, le parachute rouge sur la malle, plus de grand aileron (une queue de canard). */
 SHAPES.indestructible=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.37,RF=.31,RR=.39,J=.03,SB=.20,ZF=1.24,ZR=-1.31,ZN=2.26,ZT=-2.26,Y=JDM.tasse(R,J,.88);   /* (5e passe) LE DRAG : petites roues devant (RF), gros pneus derrière (RR) */
   const P=K.kit({p:{g:'p',c:0xff5e0c},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
@@ -60041,7 +60041,7 @@ SHAPES.indestructible=function(K){
   CoF.fin();CoR.fin();
   // ===== LE KIT DU DRAG (5e passe, Sacha : « elles se ressemblent toutes trop […] rajoute des jantes, des espacements, des ailerons différents ») =====
   // la seule des six SANS grand aileron : elle ne tourne pas, elle va tout droit. Petites roues fines devant, gros pneus lisses derrière,
-  // la grande prise du capot, le parachute sur la malle, les roulettes anti-cabrage qui dépassent derrière.
+  // la grande prise du capot, le parachute sur la malle. (7e passe, Sacha : « enlève les roulettes à l'arrière ») plus de roulettes anti-cabrage.
   P.prism('k',[[ZN+.06,.15],[1.98,.15],[1.98,.19],[ZN-.02,.24],[ZN+.06,.19]],1.50,0);                                    // la lame, courte
   /* (6e passe, Sacha : « inspiration Cars […] exubérants […] pousse ça plus loin ») LE COMPRESSEUR qui traverse le capot : le carter chromé et ses nervures, la
      poulie devant, la grande bouche à papillons noire au-dessus, son couvercle chromé — et de chaque aile avant sortent QUATRE COLLECTEURS courts, tournés
@@ -60056,10 +60056,7 @@ SHAPES.indestructible=function(K){
         g.translate(b[0]+d.x*t,b[1]+d.y*t,b[2]+d.z*t);P.put(k,g,0,0,0);}}});
   P.sym(sd=>{
     P.box('p',.07,.09,1.10,sd*(xW(-.05)+.005),SB+.04,-.05);                                                                 // les bas de caisse
-    // LES ROULETTES ANTI-CABRAGE : deux longerons gris du bouclier vers l'arrière, une petite roue au bout
-    P.box('C',.04,.04,.66,sd*.42,.25,ZT-.27,-.16);P.cyl('k',.065,.05,10,sd*.42,.075,ZT-.56,'x');P.cyl('C',.03,.06,8,sd*.42,.075,ZT-.56,'x');
   });
-  P.box('C',.88,.035,.035,0,.20,ZT-.50);                                                                                   // leur traverse
   P.box('k',1.52,.15,.26,0,.26,ZT+.10);                                                                                    // le diffuseur
   JDM.neon(K,P,'N',{x:xW(-.05)+.045,y:SB+.01,z0:ZR+RR+.14,z1:ZF-RF-.14,c:0x5cff4a,w:2.4,l:4.8});                         // LE NÉON VERT
   // LE PARACHUTE : son sac rouge sanglé au bout de la malle, sa poignée chromée
@@ -60140,7 +60137,7 @@ SHAPES.foudre=function(K){
     P.box('p',.07,.09,1.10,sd*(xW(0)+.01),SB+.04,0);                                                                       // les bas de caisse…
     P.box('K',.16,.015,.14,sd*(xW(-.62)+.07),SB+.10,-.62,.20,0,sd*.18);                                                    // …et leurs ailettes
   });
-  P.box('K',1.56,.14,.28,0,.26,ZT+.10);for(const x of [-.60,-.30,0,.30,.60])P.box('K',.02,.17,.36,x,.225,ZT+.03);        // LE DIFFUSEUR à cinq ailettes
+  P.box('K',1.56,.14,.28,0,.26,ZT+.10);for(const x of [-.60,-.30,0,.30,.60])P.box('K',.02,.12,.24,x,.25,ZT+.07);   /* (7e passe) ses ailettes plus courtes : elles pendaient en dents */        // LE DIFFUSEUR à cinq ailettes
   // (5e passe, Sacha : « des ailerons différents ») L'AILERON DE TIME ATTACK, LE PLUS HAUT DES SIX : perché bien au-dessus du toit, plus large que la caisse,
   // en porte-à-faux derrière la poupe, deux plans, de GRANDES joues carrées — et sur le toit, la rangée de générateurs de tourbillons
   JDM.aileron(P,{z:-2.22,y:Y(1.66),l:1.92,c:.42,inc:.10,ep:.04,kP:'K',kV:'K',kJ:'K',kM:'k',volet:1,joue:[.22,.16],cygne:1,lp:.04,pieds:[.42],base:[yC(-1.90)-.01,-1.90]});
@@ -60229,7 +60226,7 @@ SHAPES.symphonie=function(K){
   P.prism('p',[[-.30,yC(-.30)-.01],[-.79,yC(-.79)-.01],[-1.524,yC(-1.524)-.01],[-1.80,yC(-1.80)-.01],[-1.80,yC(-1.80)+.16],[-.70,yC(-.70)+.05]],.04,0);
   // (5e passe, Sacha : « elles se ressemblent toutes trop ») LE PROTOTYPE DU MANS : LA PRISE D'AIR DE TOIT, couleur caisse, sa bouche noire — le requin en sort
   P.prism('p',[[.12,yC(.12)-.01],[-.52,yC(-.52)-.01],[-.52,yC(-.52)+.13],[.06,yC(.06)+.075]],.30,0);P.box('K',.24,.05,.02,0,yC(.06)+.045,.067);
-  P.box('K',1.62,.17,.30,0,.24,ZT+.12);for(const x of [-.66,-.40,.40,.66])P.box('K',.02,.20,.40,x,.19,ZT+.04);           // LE GRAND DIFFUSEUR
+  P.box('K',1.62,.17,.30,0,.24,ZT+.12);for(const x of [-.66,-.40,.40,.66])P.box('K',.02,.13,.26,x,.225,ZT+.09);   /* (7e passe) ses ailettes plus courtes : elles pendaient en dents */           // LE GRAND DIFFUSEUR
   // L'AILERON DU MANS : pas de pattes — DEUX GRANDES DÉRIVES couleur caisse plantées sur les hanches, qui filent derrière la poupe, et le plan carbone à deux
   // étages tendu ENTRE elles, son volet rose ; les bouts des dérives en or
   const yW=Y(1.30);

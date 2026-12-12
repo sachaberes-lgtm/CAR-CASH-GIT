@@ -64,7 +64,7 @@ SHAPES.foudre=function(K){
     P.box('p',.07,.09,1.10,sd*(xW(0)+.01),SB+.04,0);                                                                       // les bas de caisse…
     P.box('K',.16,.015,.14,sd*(xW(-.62)+.07),SB+.10,-.62,.20,0,sd*.18);                                                    // …et leurs ailettes
   });
-  P.box('K',1.56,.14,.28,0,.26,ZT+.10);for(const x of [-.60,-.30,0,.30,.60])P.box('K',.02,.17,.36,x,.225,ZT+.03);        // LE DIFFUSEUR à cinq ailettes
+  P.box('K',1.56,.14,.28,0,.26,ZT+.10);for(const x of [-.60,-.30,0,.30,.60])P.box('K',.02,.12,.24,x,.25,ZT+.07);   /* (7e passe) ses ailettes plus courtes : elles pendaient en dents */        // LE DIFFUSEUR à cinq ailettes
   // (5e passe, Sacha : « des ailerons différents ») L'AILERON DE TIME ATTACK, LE PLUS HAUT DES SIX : perché bien au-dessus du toit, plus large que la caisse,
   // en porte-à-faux derrière la poupe, deux plans, de GRANDES joues carrées — et sur le toit, la rangée de générateurs de tourbillons
   JDM.aileron(P,{z:-2.22,y:Y(1.66),l:1.92,c:.42,inc:.10,ep:.04,kP:'K',kV:'K',kJ:'K',kM:'k',volet:1,joue:[.22,.16],cygne:1,lp:.04,pieds:[.42],base:[yC(-1.90)-.01,-1.90]});

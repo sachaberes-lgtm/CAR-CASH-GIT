@@ -69,7 +69,7 @@ SHAPES.symphonie=function(K){
   P.prism('p',[[-.30,yC(-.30)-.01],[-.79,yC(-.79)-.01],[-1.524,yC(-1.524)-.01],[-1.80,yC(-1.80)-.01],[-1.80,yC(-1.80)+.16],[-.70,yC(-.70)+.05]],.04,0);
   // (5e passe, Sacha : « elles se ressemblent toutes trop ») LE PROTOTYPE DU MANS : LA PRISE D'AIR DE TOIT, couleur caisse, sa bouche noire — le requin en sort
   P.prism('p',[[.12,yC(.12)-.01],[-.52,yC(-.52)-.01],[-.52,yC(-.52)+.13],[.06,yC(.06)+.075]],.30,0);P.box('K',.24,.05,.02,0,yC(.06)+.045,.067);
-  P.box('K',1.62,.17,.30,0,.24,ZT+.12);for(const x of [-.66,-.40,.40,.66])P.box('K',.02,.20,.40,x,.19,ZT+.04);           // LE GRAND DIFFUSEUR
+  P.box('K',1.62,.17,.30,0,.24,ZT+.12);for(const x of [-.66,-.40,.40,.66])P.box('K',.02,.13,.26,x,.225,ZT+.09);   /* (7e passe) ses ailettes plus courtes : elles pendaient en dents */           // LE GRAND DIFFUSEUR
   // L'AILERON DU MANS : pas de pattes — DEUX GRANDES DÉRIVES couleur caisse plantées sur les hanches, qui filent derrière la poupe, et le plan carbone à deux
   // étages tendu ENTRE elles, son volet rose ; les bouts des dérives en or
   const yW=Y(1.30);

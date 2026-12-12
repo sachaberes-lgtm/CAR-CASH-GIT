@@ -11,7 +11,7 @@
    de grandes roues sous une caisse large et basse (JDM.tasse), l'arche qui suit le pneu, les cases à plat, les phares en MÈCHE ; les bas de
    caisse couleur caisse.
    (2026-12-12, 5e passe, Sacha : « elles se ressemblent toutes trop […] rajoute des jantes, des espacements, des ailerons différents […] on dirait pas qu'on
-   débloque des nouvelles voitures ») chacune sa discipline. LE DRAG : petites roues fines devant, gros pneus derrière sous de grosses hanches, jantes pleines percées, la grande prise du capot, le parachute rouge sur la malle, les roulettes anti-cabrage, plus de grand aileron (une queue de canard). */
+   débloque des nouvelles voitures ») chacune sa discipline. LE DRAG : petites roues fines devant, gros pneus derrière sous de grosses hanches, jantes pleines percées, la grande prise du capot, le parachute rouge sur la malle, plus de grand aileron (une queue de canard). */
 SHAPES.indestructible=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.37,RF=.31,RR=.39,J=.03,SB=.20,ZF=1.24,ZR=-1.31,ZN=2.26,ZT=-2.26,Y=JDM.tasse(R,J,.88);   /* (5e passe) LE DRAG : petites roues devant (RF), gros pneus derrière (RR) */
   const P=K.kit({p:{g:'p',c:0xff5e0c},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
@@ -56,7 +56,7 @@ SHAPES.indestructible=function(K){
   CoF.fin();CoR.fin();
   // ===== LE KIT DU DRAG (5e passe, Sacha : « elles se ressemblent toutes trop […] rajoute des jantes, des espacements, des ailerons différents ») =====
   // la seule des six SANS grand aileron : elle ne tourne pas, elle va tout droit. Petites roues fines devant, gros pneus lisses derrière,
-  // la grande prise du capot, le parachute sur la malle, les roulettes anti-cabrage qui dépassent derrière.
+  // la grande prise du capot, le parachute sur la malle. (7e passe, Sacha : « enlève les roulettes à l'arrière ») plus de roulettes anti-cabrage.
   P.prism('k',[[ZN+.06,.15],[1.98,.15],[1.98,.19],[ZN-.02,.24],[ZN+.06,.19]],1.50,0);                                    // la lame, courte
   /* (6e passe, Sacha : « inspiration Cars […] exubérants […] pousse ça plus loin ») LE COMPRESSEUR qui traverse le capot : le carter chromé et ses nervures, la
      poulie devant, la grande bouche à papillons noire au-dessus, son couvercle chromé — et de chaque aile avant sortent QUATRE COLLECTEURS courts, tournés
@@ -71,10 +71,7 @@ SHAPES.indestructible=function(K){
         g.translate(b[0]+d.x*t,b[1]+d.y*t,b[2]+d.z*t);P.put(k,g,0,0,0);}}});
   P.sym(sd=>{
     P.box('p',.07,.09,1.10,sd*(xW(-.05)+.005),SB+.04,-.05);                                                                 // les bas de caisse
-    // LES ROULETTES ANTI-CABRAGE : deux longerons gris du bouclier vers l'arrière, une petite roue au bout
-    P.box('C',.04,.04,.66,sd*.42,.25,ZT-.27,-.16);P.cyl('k',.065,.05,10,sd*.42,.075,ZT-.56,'x');P.cyl('C',.03,.06,8,sd*.42,.075,ZT-.56,'x');
   });
-  P.box('C',.88,.035,.035,0,.20,ZT-.50);                                                                                   // leur traverse
   P.box('k',1.52,.15,.26,0,.26,ZT+.10);                                                                                    // le diffuseur
   JDM.neon(K,P,'N',{x:xW(-.05)+.045,y:SB+.01,z0:ZR+RR+.14,z1:ZF-RF-.14,c:0x5cff4a,w:2.4,l:4.8});                         // LE NÉON VERT
   // LE PARACHUTE : son sac rouge sanglé au bout de la malle, sa poignée chromée

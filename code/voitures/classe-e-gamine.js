@@ -60,7 +60,7 @@ SHAPES.gamine=function(K){
   /* (6e passe, Sacha : « inspiration Cars […] des ailerons énormes, des pots d'échappement stylés […] pousse ça plus loin ») LA PETITE QUI CRÂNE : un aileron
      TROP GRAND pour elle, perché sur deux hautes pattes chromées plantées dans le hayon, plus large que la caisse, ses grandes joues et son volet rouges ;
      le canon géant au feu rose, LE NÉON ROSE, les branches roses des jantes */
-  JDM.aileron(P,{z:-1.98,y:yC(-1.36)+.40,l:1.66,c:.38,inc:.12,ep:.045,kP:'k',kV:'H',kJ:'H',kM:'c',lp:.04,volet:1,joue:[.22,.14],pieds:[.36],base:[yC(-1.78)-.02,-1.78]});
+  JDM.aileron(P,{z:-2.10,y:yC(-1.36)+.40,l:1.66,c:.38,inc:.12,ep:.045,kP:'k',kV:'H',kJ:'H',kM:'c',lp:.04,volet:1,joue:[.22,.14],pieds:[.36],base:[yC(-2.03)-.02,-2.03]});   /* (7e passe) les pattes plantées dans la tôle derrière la vitre du hayon, pas dans la vitre */
   JDM.neon(K,P,'N',{x:xW(0)+.012,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0xff3ea0,w:2.2,l:4.4});
   JDM.cases(P);K.commit(P);
   return {hl:hl,tl:tl,wx:.76,wzF:ZF,wzR:-ZR,

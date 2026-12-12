@@ -217,7 +217,7 @@ voitures/classes-atelier.js          # LES SIX JAPONAISES DU MULTIJOUEUR : l'ate
 voitures/classe-e-gamine.js          # LA GAMINE (classe E) : la citadine trois portes blanche, capot carbone, bande rouge, aileron de toit levé
 voitures/classe-d-speciale.js        # LA SPÉCIALE (classe D) : la berline de rallye rouge, rampe de projecteurs, bavettes, aileron à deux étages
 voitures/classe-c-rotative.js        # LA ROTATIVE (classe C) : le coupé rotatif jaune en street drift : pots en bambou, élargisseurs rivetés, jantes à grand bol
-voitures/classe-b-indestructible.js  # L'INDESTRUCTIBLE (classe B) : la GT orange en drag : petites roues devant, gros pneus, parachute, roulettes anti-cabrage
+voitures/classe-b-indestructible.js  # L'INDESTRUCTIBLE (classe B) : la GT orange en drag : petites roues devant, gros pneus, compresseur, parachute
 voitures/classe-a-foudre.js          # LA FOUDRE BLEUE (classe A) : la GT bleue en time attack : l'aileron le plus haut, capot carbone, lame géante
 voitures/classe-s-symphonie.js       # LA SYMPHONIE (classe S) : la supercar rose, noire et or en prototype du Mans : jantes à turbine, prise de toit, aileron entre deux dérives — la seule mythique
 voitures/buildcar.js                 # buildCar : construire une voiture
