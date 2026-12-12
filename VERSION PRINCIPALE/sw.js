@@ -11,7 +11,7 @@
    Sacha : « vider l'historique de sw.js » — 272 Ko de notes que chaque joueur retéléchargeait à chaque version). ICI, UNE SEULE
    LIGNE : à chaque version on REMPLACE la ligne `const CACHE` ci-dessous (numéro +1, une note courte), sans garder l'ancienne en
    commentaire ; le détail d'une version va dans sa section du journal. */
-const CACHE = 'cashcar-v1671'; /* v1669 (2026-12-12) : le multijoueur (branche multijoueur) avec les audits PC de main v1663 à v1667 (clavier sur ordinateur, fenêtres, Firefox/Brave). */
+const CACHE = 'cashcar-v1672'; /* v1672 (2026-12-12) : survivant-da (couperet par classe, accélération auto, ABANDONNER, spectateur) avec multijoueur v1671. v1671 (2026-12-12) : multijoueur, les bots ont l'air de vrais joueurs (pseudo, classe E à S, voiture et couleur de leur classe, plus d'étiquette BOT). */
 
 self.addEventListener('install', e => {
   self.skipWaiting();

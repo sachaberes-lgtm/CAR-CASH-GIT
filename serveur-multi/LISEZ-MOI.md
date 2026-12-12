@@ -11,6 +11,27 @@ JOUER → SURVIVANT → créer une salle → ajouter des bots → LANCER. Sur or
 Deux onglets du même navigateur ne peuvent pas jouer ensemble (le jeu n'accepte qu'un onglet actif) : prendre deux
 navigateurs, ou un téléphone.
 
+## La page d'essai (12/12) : un bouton par palier
+Double-clic sur `LANCER-ESSAI.cmd` : le serveur démarre s'il ne tourne pas et http://localhost:8787/essai s'ouvre.
+- Un bouton **PALIER N** par palier qui a des bots enregistrés. Il ouvre le jeu ; un clic sur l'intro, puis tout se fait seul : salle, 7 bots, course.
+- Derrière le bouton : `/?dev=1&lecon=non&plaque=0&essai=1&palier=N&carte=nuages&bots=7`. `?palier=` et `?carte=` marchent aussi sans `essai` (parcours à la main).
+- `/routes` rend la liste des routes de bots (JSON) ; le dossier `bots/` y est relu à chaque visite.
+
+### Le palier de la salle
+L'hôte lance avec un palier de départ (1 à 30, 1 par défaut). Le serveur le donne à tous dans `depart` ; chez chacun la piste se bâtit à ce palier
+(puis +3 par zone) et la voiture part avec le moteur de ce palier. Une trace de bot ne vaut que sur SA piste : il faut donc une route enregistrée
+par palier (`bots/nuages-510101-p2.json`…). Sans route pour le palier demandé, les bots sont factices (ils ne suivent pas la route).
+```
+node outils/multi/enregistrer-bot.cjs --ecurie <arbre bots-ecurie> --carte nuages --graine 510101 --palier 2 --variantes 4 --tmax 240
+node serveur-multi/tests/bots-traces.cjs --carte nuages --palier 2 --bots 7
+```
+Quand le Xeon livrera un pilote par palier dans `ml/paquet/`, `--pilote <niveau>` choisit lequel enregistrer à chaque palier : rien d'autre ne change.
+
+### La version Vercel de la branche
+`vercel.json` autorise le déploiement de la branche `multijoueur` (un aperçu Vercel, pas le site public). Vercel ne tient pas de salles :
+depuis une page `*.vercel.app`, le jeu parle au serveur de CE PC (`ws://localhost:8787`, donc `LANCER-SERVEUR.cmd` ouvert). D'un autre appareil :
+ajouter `?serveur=wss://…` (l'adresse du tunnel). L'adresse fixe du lancement ira dans `MULTI.ADRESSE` (`code/multi/multi-coeur.js`).
+
 ## Jouer à plusieurs par Internet (répétition)
 
 **Un double-clic : `LANCER-REPETITION.cmd`.** Il démarre le serveur dans sa fenêtre (s'il ne tourne pas déjà), ouvre un tunnel rapide

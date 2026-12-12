@@ -15,6 +15,7 @@ MULTI.choix=null;
   const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false};
   const el=function(id){ return document.getElementById(id); };
   const texte=function(n,s){ n.textContent=s; };
+  E.botsDits=/[?&]botsdits=1\b/.test(location.search);
   const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu','muAband','muSpect'];
   /* les causes de mort du jeu (mortCause) et celles du serveur ; une cause inconnue s'affiche telle quelle */
   const CAUSES={chute:'chute',air:'chute',vide:'dans le vide',sol:'au sol',paroi:'paroi',facade:'façade',tour:'tour',pic:'pic',glace:'glace',police:'police',arret:'à l\'arrêt',
@@ -77,14 +78,15 @@ MULTI.choix=null;
       const li=document.createElement('li'); if(j.id===moi)li.className='muMoi';
       E.cellule(li,'muN',(i+1)+'.'); E.cellule(li,'muNom',j.pseudo+(j.id===moi?' (toi)':''));
       if(j.id===m.hote)E.cellule(li,'muTag muOrT','HOTE');
-      if(j.bot)E.cellule(li,'muTag','BOT'); else E.cellule(li,'muTag'+(j.pret?' muOk':''),j.pret?'PRET':'…');
+      /* (12/12, Sacha : « il faut que ça ait l'air d'être des vrais joueurs ») un bot s'affiche comme un joueur prêt ; `?botsdits=1` rend l'étiquette BOT */
+      if(j.bot&&E.botsDits)E.cellule(li,'muTag','BOT'); else E.cellule(li,'muTag'+((j.pret||j.bot)?' muOk':''),(j.pret||j.bot)?'PRET':'…');
       L.appendChild(li);
     });
     el('muHote').style.display=hote?'':'none'; el('muLancer').style.display=hote?'':'none';
     el('muLancer').disabled=m.joueurs.length<2;
     el('muBotPlus').disabled=m.joueurs.length>=m.max; el('muBotMoins').disabled=!m.joueurs.some(function(j){ return j.bot; });
     el('muPret').classList.toggle('muActif',!!(j0&&j0.pret)); texte(el('muPret'),j0&&j0.pret?'PRET (ANNULER)':'JE SUIS PRET');
-    texte(el('muInfo'),m.joueurs.length+' / '+m.max+' voitures · '+(hote?'donne ce code à tes amis, ajoute des bots, puis lance la course.':'c\'est l\'hôte qui lance la course.'));
+    texte(el('muInfo'),m.joueurs.length+' / '+m.max+' voitures · '+(hote&&MULTI.palierSalle>1?'palier '+MULTI.palierSalle+' · ':'')+(hote?'donne ce code à tes amis, ajoute des bots, puis lance la course.':'c\'est l\'hôte qui lance la course.'));
   };
 
   /* ----- la course ----- */
@@ -107,7 +109,7 @@ MULTI.choix=null;
   E.ligne=function(L,c,moi,vainqueur){
     const li=document.createElement('li'); if(c.id===moi)li.className='muMoi';
     E.cellule(li,'muN',c.rang+'.'); E.cellule(li,'muNom',c.pseudo||E.nom(c.id));
-    if(c.bot)E.cellule(li,'muTag','BOT');
+    if(c.bot&&E.botsDits)E.cellule(li,'muTag','BOT');
     if(c.dist!=null)E.cellule(li,'muTag',c.dist+' m');
     if(vainqueur)E.cellule(li,'muTag muOrT','SURVIVANT'); else if(c.cause)E.cellule(li,'muTag',CAUSES[c.cause]||c.cause);
     L.appendChild(li);
@@ -184,6 +186,35 @@ MULTI.choix=null;
     texte(el('muSpectNom'),i<0?'SPECTATEUR':'TU REGARDES '+(l[i].pseudo||E.nom(l[i].id))+' ('+E.rang(i+1)+')');
   };
   E.spectPas=function(s){ MULTI.spectSuivre(s); E.spectTexte(); };
+  /* ===== L'ESSAI EN UN CLIC (2026-12-12, Sacha : « une page avec un bouton pour voir palier 1, palier 2, palier 3 et voir comment ça se lance à chaque fois ») =====
+     `?palier=N` (1 à 30) et `?carte=nuages` règlent ce que l'hôte demande en lançant. Avec `?essai=1` (les liens de la page d'essai du serveur, /essai) :
+     dès que l'accueil est là (l'intro passée), le jeu crée une salle au pseudo ESSAI, y met `?bots=` bots (7 par défaut : la salle pleine) et lance. */
+  (function(){
+    const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
+    const p=+q('palier'); if(p>=1)MULTI.palierSalle=Math.min(ENGINE_TIERS.length,Math.floor(p));
+    const c=q('carte'); if(c&&/^[a-z]{2,20}$/.test(c))MULTI.carteSalle=c;
+    if(!q('essai'))return;
+    const nb=q('bots')==null?7:Math.max(0,Math.min(7,+q('bots')|0));
+    const X=E.essai={bots:nb,entre:false,lance:false};
+    const guet=setInterval(function(){
+      if(X.entre){ clearInterval(guet); return; }
+      /* (window.__intro : 'attente' puis 'joue' pendant l'intro, null une fois le menu ouvert — moteur/intro-161.js. L'accueil compte comme l'atelier : garageOn n'est pas un obstacle.) */
+      X.bloque=(window.__intro!=null||window.__introCouvre===true)?'intro':E.ouvert?'panneau '+E.ouvert:MULTI.on?'course':started?'partie':(TUTO.on||PARK.on||!SAVE.d.tuto)?'ecole':(PLQ&&PLQ.on)?'plaque':(BIENV&&BIENV.on)?'bienvenue':'';
+      if(X.bloque)return;
+      if(!X.vuA){ X.vuA=Date.now(); return; } if(Date.now()-X.vuA<1500)return; /* le temps que le menu se pose */
+      X.entre=true; clearInterval(guet);
+      el('muPseudo').value='ESSAI'; texte(el('muErr1'),''); E.montre('muEntree'); E.entrer(null);
+    },400);
+    const salle0=MULTI.sur.salle;
+    MULTI.sur.salle=function(m){
+      salle0(m);
+      if(X.entre&&!X.lance&&m.phase==='attente'&&MULTI.moi&&m.hote===MULTI.moi.id){
+        X.lance=true;
+        for(let i=0;i<X.bots;i++)MULTI.bot(1);
+        setTimeout(function(){ if(MULTI.moi&&!MULTI.on)MULTI.lancer(); },700);
+      }
+    };
+  })();
 
   /* ----- les boutons (un seul écouteur) ----- */
   const ACTIONS={
