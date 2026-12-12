@@ -105240,7 +105240,7 @@ MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
     noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,
-    S_CAR:17,S_LIGNE:22.2,PAS:6.2,RANG:9,/* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:2500};
+    S_CAR:17,S_LIGNE:22.2,PAS:6.2,RANG:9,/* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:6500/* (12/12) 2,5 s → 6,5 s : les bots rejoignent tous la même trajectoire enregistrée ; en 2,5 s ils se ruaient en tas au même point juste après le départ */};
   const V=function(){ return new THREE.Vector3(); };
   const F1={p:V(),t:V(),n:V(),b:V()};
   const LG={p:V(),t:V(),n:V(),b:V()};   /* le repère de la ligne : p sur l'axe, t vers l'avant, n en haut, b à gauche */
@@ -105594,7 +105594,9 @@ MULTI.D=(function(){
   };
   const chasse=function(L){ /* derrière moi, un peu plus bas et plus loin que la caméra de course : le portique et ses feux tiennent dans l'image */
     const ga=D.moiLat, z0=zDe(MULTI.moi&&MULTI.moi.id);
-    return {p:[ga,L?3.6:3.4,z0-(L?14:15.5)],v:[ga*.6,L?5.2:6.2,z0+16],r:0};
+    /* (12/12) en 1re rangée avec une 2e derrière : la caméra passe DEVANT la 2e rangée (à 15 m elle était derrière elle : ses voitures bouchaient l'image et le bouton FIGURE) */
+    const pres=D.n>4&&!((D.rangs&&D.rangs[MULTI.moi&&MULTI.moi.id])||0);
+    return {p:[ga,pres?2.7:(L?3.6:3.4),z0-(pres?6.3:(L?14:15.5))],v:[ga*.6,pres?4.4:(L?5.2:6.2),z0+16],r:0};
   };
 
   /* ----- LE LÂCHER (t0) ----- */
