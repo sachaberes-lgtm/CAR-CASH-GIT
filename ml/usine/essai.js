@@ -6,6 +6,9 @@
                                         coupure brutale (processus tues), reprise, secousse de plateau
      node ml/usine/essai.js duel        le banc sur de vrais pilotes de la pepiniere du Xeon : le champion 892c70a351e4 contre le pilote de depart,
                                         dans la grotte ; un sens doit donner PROMU, l'autre REFUSE, sans rejouer une seule epreuve
+     node ml/usine/essai.js plateau     (11/12) la strategie anti-plateau dans le vrai jeu : la meme petite selection, ou personne ne peut etre sacre,
+                                        doit monter ses trois crans en six cycles (mutation adaptative, injection de diversite, redemarrage
+                                        partiel), avec un arret et une reprise au milieu, sans nouvelle epoque et sans perdre son champion
    Chaque controle ecrit une ligne « ok » ou « ⚠ » avec ses chiffres ; le rapport est dans ml/usine/etat-essai/RAPPORT-<essai>.txt. Code 0 si tout est ok. */
 'use strict';
 const fs=require('fs'),path=require('path'),cp=require('child_process');
@@ -202,11 +205,68 @@ async function publicEssai(){
     ok(!/noter\.js, \d+ graines/.test(r.out),'aucune course rejouee : tout vient des notes gardees du premier duel');
   }
 }
+/* LA STRATEGIE ANTI-PLATEAU (11/12, ml/usine/plateau.js) dans le vrai jeu. La petite selection ne peut sacrer personne (il faudrait 99 epreuves
+   pour pretendre) : elle stagne des sa premiere generation. Le plateau est regle au plus court (episode d'une generation, une generation de
+   repos) : cycle 2 = cran 1, cycle 4 = cran 2, cycle 6 = cran 3. Un autre niveau est pose dans le paquet d'essai (une copie de la fiche du tout
+   public) pour que le migrant existe. L'usine est arretee apres le cycle 4 et relancee : rien ne doit etre fait deux fois. */
+async function plateauEssai(){
+  const b=bac('plateau'),sel=path.join(b.d,'selection'),X=path.join(b.d,'usine','expert'),pop=()=>lireJson(path.join(sel,'population.json'));
+  const base=Object.assign(lireJson(path.join(EXPERT,'config.json')),{population:4,renvois:1,grainesParGeneration:2,tmax:90,apres:40,travailleurs:2,gardeMinutes:20,coffre:{graines:2},
+    sacre:{epreuvesMin:99,graines:2,regardsMax:1,alpha:0.5,pAbandon:1,rapportMax:0.95,margeNote:1,repos:0},graines:{base:7000000,pas:43,entrainement:3600000,validation:3700000,coffre:3800000}});
+  const fc=path.join(b.d,'config-expert.json'),texteCfg=JSON.stringify(base,null,1);fs.writeFileSync(fc,texteCfg);
+  fs.writeFileSync(path.join(b.d,'usine.json'),JSON.stringify({format:'usine-1',filieres:{expert:{genre:'expert',niveau:'expert',palierVise:30,
+    selection:{config:fc,etat:sel,travailleurs:2,cycle:3},
+    banc:{epreuve:'epreuve.js',palier:30,tmax:90,apres:40,main:{decision:3,appui:2},graines:{base:7000000,pas:43,depart:2500000},parRegard:3,regardsMax:2,alpha:0.2,pAbandon:0.6,rapportMax:0.95,gardeMinutes:20,travailleurs:2},
+    plateau:{strategie:'paliers',apres:1,duree:1,repos:1,pas:{depart:1.5,croissance:1.5,max:3,tolerance:0.6,cohorteMin:1},injection:{revenants:1,centroide:1,explorateurs:1,migrants:1,elite:3,epreuvesMin:2},redemarrage:{part:0.5}}}}},null,1));
+  /* un autre niveau dans le paquet d'essai : la fiche du tout public du vrai paquet, copiee (le vrai paquet est seulement lu) */
+  {const vrai=path.join(RACINE,'ml','paquet'),f=lireJson(path.join(vrai,'tout-public.json'));
+    if(f&&f.pilote&&f.pilote.fichier){fs.mkdirSync(path.join(b.d,'paquet','pilotes'),{recursive:true});fs.copyFileSync(path.join(vrai,'tout-public.json'),path.join(b.d,'paquet','tout-public.json'));
+      fs.copyFileSync(path.join(vrai,f.pilote.fichier),path.join(b.d,'paquet',f.pilote.fichier));dire('     (paquet d\'essai : le tout public '+f.id+' y est copie, pour le migrant)');}
+    else dire('     (pas de fiche tout public dans le vrai paquet : l\'essai se fera sans migrant)');}
+  const gens=()=>lignes(path.join(sel,'generations.jsonl')),L=g=>gens().filter(l=>l.generation===g).pop()||{},suivi=()=>lireJson(path.join(X,'suivi.json'))||{};
+  const sec=()=>lignes(path.join(X,'secousses.jsonl')),cand=()=>fs.existsSync(path.join(sel,'candidats'))?fs.readdirSync(path.join(sel,'candidats')):[];
+  const journal=re=>fs.readFileSync(path.join(X,'usine.log'),'utf8').split('\n').filter(s=>re.test(s)).map(s=>'       '+s.slice(0,330)).join('\n');
+  dire('1. QUATRE CYCLES : generation 0, puis cran 1 (mutation adaptative), une generation calme, puis cran 2 (injection de diversite)');
+  let t0=Date.now(),r=await usine(b,['expert','--cycles','4']);
+  ok(r.code===0&&pop()&&pop().generation===4,'code '+r.code+' en '+Math.round((Date.now()-t0)/60000)+' min ; generation '+(pop()&&pop().generation)+' (attendu 4 : le cycle de 3 generations demande a ete raccourci a 1 par la strategie)');
+  const ch0=L(0).champion&&L(0).champion.id,s1=sec(),e2=suivi().secousse||{},inj=e2.injectes||[],C1=cand();
+  ok(s1.length===1&&s1[0].cran===1&&s1[0].debut===1&&s1[0].finReelle===2&&s1[0].pas===1.5,'cran 1 : un episode ferme, generations '+(s1[0]&&s1[0].debut)+' a '+(s1[0]&&s1[0].finReelle)+', pas x'+(s1[0]&&s1[0].pas)+', diversite '+(s1[0]&&s1[0].diversiteAvant)+' -> '+(s1[0]&&s1[0].diversiteApres));
+  ok(/"sigmaMutation":0\.225/.test(journal(/config de l'episode \(cran 1/)),'cran 1 : la config de l\'episode porte les pas agrandis\n'+journal(/config de l'episode \(cran 1/));
+  ok(e2.cran===2&&e2.debut===3&&inj.length>=2,'cran 2 : episode ouvert a la generation 3, pas x'+e2.pas+' ('+e2.raisonDuPas+') ; '+inj.length+' pilote(s) injecte(s) : '+inj.map(c=>c.type+' '+c.id).join(', '));
+  ok(inj.some(c=>c.type==='centre')&&inj.some(c=>c.type==='explorateur'),'cran 2 : un centre de l\'elite et un explorateur au moins'+(inj.some(c=>c.type==='migrant')?', et un migrant ('+inj.find(c=>c.type==='migrant').source+')':' (pas de migrant)'));
+  ok(C1.length===inj.length&&C1.every(f=>/\.json\.pris$/.test(f)),'la selection a PRIS chaque candidat depose ('+C1.join(', ')+')');
+  const p3=(L(3).population||[]).map(x=>x.id);
+  ok(inj.every(c=>p3.includes(c.id))&&p3.length===4+inj.length,'generation 3 : les '+inj.length+' pilotes injectes ont joue avec les 4 autres ('+p3.length+' pilotes notes)');
+  ok((L(3).renvoyes||[]).length===1+inj.length&&pop().vivants.length===4,'generation 3 : '+(L(3).renvoyes||[]).length+' renvois (1 + '+inj.length+' injectes) : la population revient a '+pop().vivants.length+' pilotes ; injectes encore la : '+(inj.filter(c=>pop().vivants.some(v=>v.id===c.id)).map(c=>c.type).join(', ')||'aucun'));
+  ok(fs.readFileSync(fc,'utf8')===texteCfg,'la config de la selection n\'a pas ete touchee (l\'episode vit dans usine/expert/config-secousse.json)');
+  dire('2. ARRET, REPRISE : deux cycles de plus, une generation calme puis cran 3 (redemarrage partiel)');
+  t0=Date.now();r=await usine(b,['expert','--cycles','2']);
+  ok(r.code===0&&pop().generation===6,'code '+r.code+' en '+Math.round((Date.now()-t0)/60000)+' min ; generation '+pop().generation+' (attendu 6)');
+  const s2=sec(),e3=suivi().secousse||{},inj3=e3.injectes||[],l5=L(5);
+  ok(s2.length===2&&s2[1].cran===2&&s2[1].debut===3&&s2[1].finReelle===4&&s2.filter(x=>x.debut===1).length===1,'apres la reprise : deux episodes fermes, aucun en double (cran '+s2.map(x=>x.cran).join(', ')+') ; cran 2 : diversite '+(s2[1]&&s2[1].diversiteAvant)+' -> '+(s2[1]&&s2[1].diversiteApres));
+  ok(e3.cran===3&&e3.debut===5,'cran 3 : episode ouvert a la generation 5, pas x'+e3.pas+' ('+e3.raisonDuPas+')');
+  ok(/REDEMARRAGE PARTIEL/.test(journal(/config de l'episode \(cran 3/))&&/"renvois":2/.test(journal(/config de l'episode \(cran 3/)),'cran 3 : la config de cette generation demande 2 renvois sur 4 (au lieu de 1)\n'+journal(/config de l'episode \(cran 3/));
+  ok((l5.renvoyes||[]).length===2+inj3.length&&(l5.nes||[]).length===2&&pop().vivants.length===4,'generation 5 : '+(l5.renvoyes||[]).length+' renvois (2 du redemarrage + '+inj3.length+' injectes), '+(l5.nes||[]).length+' naissances ('+(l5.nes||[]).map(x=>x.origine).join(', ')+') ; population : '+pop().vivants.length);
+  ok(!inj3.some(c=>c.type==='migrant'),'cran 3 : le migrant deja venu au cran 2 n\'est pas depose une seconde fois ('+(inj3.map(c=>c.type).join(', ')||'aucun injecte')+')');
+  ok(!!ch0&&pop().champion.id===ch0&&pop().vivants.some(v=>v.id===ch0),'le champion ('+ch0+') est toujours le champion et toujours dans la population');
+  {const C=lignes(path.join(sel,'courses.jsonl')).filter(l=>!l.ILLISIBLE),ep=new Set(C.map(l=>l.epoque)),vus=new Set();let doubles=0;for(const l of C){if(l.panne)continue;const k=l.sha+'|'+l.graine;if(vus.has(k))doubles++;vus.add(k);}
+    ok(ep.size===1&&doubles===0,'une seule epoque du debut a la fin ('+[...ep].join(', ')+') : aucune note remise a zero ; '+C.length+' epreuves, aucune jouee deux fois');}
+  const cy=lignes(path.join(X,'cycles.jsonl'));
+  ok(cy.length===6&&cy.map(c=>c.secousse?1:0).join('')==='010101'&&cy.every(c=>c.a===c.de+1),'six cycles d\'une generation ; en episode : '+cy.map(c=>c.de+(c.secousse?'*':'')).join(' '));
+  const bil=lignes(path.join(X,'bilans.jsonl'));
+  ok(bil.length>=1&&bil[0].debut===1,'bilan(s) d\'episode : '+bil.map(x=>'generations '+x.debut+' a '+x.fin+' (cran '+x.cran+') : '+x.nouveauNes.passes+' nouveau-ne(s) sur '+x.nouveauNes.nes+' ont passe leur premier renvoi (reference : '+x.reference.passes+' sur '+x.reference.nes+')').join(' ; '));
+  r=await usine(b,['plateau','expert']);ok(r.code===0&&/LA STRATEGIE ANTI-PLATEAU/.test(r.out)&&/cran 3/.test(r.out),'« usine plateau expert » ecrit le diagnostic (code '+r.code+')');
+  dire(r.out.split('\n').filter(s=>s.trim()).map(s=>'     '+s.slice(0,300)).join('\n'));
+  r=await usine(b,['tableau']);ok(/cran 3/.test(r.out),'le tableau dit ou en est la strategie');dire('LE TABLEAU A LA FIN :\n'+r.out);
+  dire('     le journal de l\'usine (plateau) :\n'+journal(/PLATEAU|episode|injection|bilan/));
+}
 (async()=>{
+  if(QUOI==='plateau'){fs.mkdirSync(BAC,{recursive:true});dire('ESSAI « plateau » — '+new Date().toLocaleString('fr-FR')+' — Node '+process.version);await plateauEssai();
+    dire((fautes?'⚠ '+fautes+' CONTROLE(S) RATE(S)':'TOUS LES CONTROLES PASSENT')+' — '+Math.round((Date.now()-t00)/60000)+' min');fs.writeFileSync(path.join(BAC,'RAPPORT-plateau.txt'),rapport.join('\n')+'\n');process.exit(fautes?1:0);}
   if(QUOI==='public'){fs.mkdirSync(BAC,{recursive:true});dire('ESSAI « public » — '+new Date().toLocaleString('fr-FR')+' — Node '+process.version);await publicEssai();
     dire((fautes?'⚠ '+fautes+' CONTROLE(S) RATE(S)':'TOUS LES CONTROLES PASSENT')+' — '+Math.round((Date.now()-t00)/60000)+' min');fs.writeFileSync(path.join(BAC,'RAPPORT-public'+(process.argv[3]?'-'+process.argv[3]:'')+'.txt'),rapport.join('\n')+'\n');process.exit(fautes?1:0);}
   fs.mkdirSync(BAC,{recursive:true});dire('ESSAI « '+QUOI+' » — '+new Date().toLocaleString('fr-FR')+' — Node '+process.version);
-  if(QUOI==='chaine')await chaine();else if(QUOI==='duel')await duel();else if(QUOI==='sacre')await sacreEssai();else{console.log('node ml/usine/essai.js chaine|sacre|duel|public');process.exit(2);}
+  if(QUOI==='chaine')await chaine();else if(QUOI==='duel')await duel();else if(QUOI==='sacre')await sacreEssai();else{console.log('node ml/usine/essai.js chaine|sacre|duel|public|plateau');process.exit(2);}
   dire((fautes?'⚠ '+fautes+' CONTROLE(S) RATE(S)':'TOUS LES CONTROLES PASSENT')+' — '+Math.round((Date.now()-t00)/60000)+' min');
   fs.writeFileSync(path.join(BAC,'RAPPORT-'+QUOI+'.txt'),rapport.join('\n')+'\n');process.exit(fautes?1:0);
 })().catch(e=>{dire('ERREUR DE L\'ESSAI : '+(e&&e.stack||e));try{fs.writeFileSync(path.join(BAC,'RAPPORT-'+QUOI+'.txt'),rapport.join('\n')+'\n');}catch(x){}process.exit(1);});

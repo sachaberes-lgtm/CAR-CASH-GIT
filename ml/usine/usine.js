@@ -6,6 +6,7 @@
      usine tableau    ou tout en est : le paquet, les filieres, les duels, les plateaux
      usine arreter    arrete proprement (tout, ou : usine arreter expert)
      usine promouvoir <filiere>   refait tout de suite l'examen du champion contre le paquet
+     usine plateau <filiere>      le diagnostic chiffre d'une selection qui stagne (rien n'est joue)
      usine mesurer <filiere>      le titulaire joue le premier lot du coffre du paquet ; le chiffre entre dans sa fiche
      usine verifier   controle ml/paquet/ (--contrat : joue aussi ml/bot/verifier.js)
      usine tache <filiere>        pose le lancement automatique au demarrage de Windows (--retirer pour l'enlever)
@@ -14,8 +15,9 @@
    CE QUE FAIT UNE FILIERE, EN BOUCLE, SANS PERSONNE :
      1. L'EXAMEN : si la selection a un champion que le paquet n'a pas, il affronte le titulaire sur le banc (ml/usine/banc.js). Il n'entre
         dans ml/paquet/ que s'il gagne. Gagne ou perdu, c'est ecrit dans ml/paquet/historique/journal.jsonl.
-     2. LE PLATEAU : trop de generations sans sacre -> une SECOUSSE de quelques generations (plus d'immigres, des mutations plus fortes, et pour
-        l'expert d'anciens champions qui reviennent). La diversite de la population est mesuree avant et apres (etat/<filiere>/secousses.jsonl).
+     2. LE PLATEAU : trop de generations sans sacre -> la STRATEGIE EN TROIS CRANS de ml/usine/plateau.js (11/12) : des episodes de quelques
+        generations, d'abord la mutation adaptative, puis l'injection de diversite, puis le redemarrage partiel. Chaque episode est mesure
+        (etat/<filiere>/secousses.jsonl et bilans.jsonl). L'ancienne secousse du 10/12 reste la regle d'un plateau sans "strategie": "paliers".
      3. UN CYCLE : la selection (expert.js ou evoluer.js, jamais modifiees) joue quelques generations puis rend la main.
    Une erreur : relance 5 minutes plus tard, 20 fois de suite au plus. Un arret, une coupure, un redemarrage : la selection reprend ou elle en
    etait (c'est elle qui tient son etat), l'usine reprend son examen et sa secousse (etat/<filiere>/suivi.json).
@@ -23,13 +25,14 @@
    (lancer-expert.cmd, lancer.cmd), l'usine ne la double pas : elle attend et continue d'examiner ses champions. */
 'use strict';
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const U=require('./commun'),P=require('./paquet'),B=require('./banc'),{RACINE,ETAT,Gn,Cm}=U;
+const U=require('./commun'),P=require('./paquet'),B=require('./banc'),Pl=require('./plateau'),{RACINE,ETAT,Gn,Cm}=U;
 const ARGV=process.argv.slice(2),CMD=ARGV[0]&&!/^--/.test(ARGV[0])?ARGV[0]:'aide';
 const opt=(k,d)=>{const i=ARGV.indexOf('--'+k);return i>=0&&ARGV[i+1]!==undefined&&!/^--/.test(ARGV[i+1])?ARGV[i+1]:d;},drapeau=k=>ARGV.indexOf('--'+k)>=0;
 const EVO=path.join(RACINE,'ml','evolution'),EXPERT=path.join(RACINE,'ml','ecurie','expert');
 const D=nom=>path.join(ETAT,nom);
 const Fx=nom=>({verrou:path.join(D(nom),'verrou.json'),banc:path.join(D(nom),'banc.verrou.json'),arrete:path.join(D(nom),'ARRETE'),suivi:path.join(D(nom),'suivi.json'),phase:path.join(D(nom),'phase.json'),
-  cycles:path.join(D(nom),'cycles.jsonl'),secousses:path.join(D(nom),'secousses.jsonl'),duels:path.join(D(nom),'duels.jsonl'),secousse:path.join(D(nom),'config-secousse.json'),erreurs:path.join(D(nom),'selection-erreurs.log')});
+  cycles:path.join(D(nom),'cycles.jsonl'),secousses:path.join(D(nom),'secousses.jsonl'),duels:path.join(D(nom),'duels.jsonl'),secousse:path.join(D(nom),'config-secousse.json'),erreurs:path.join(D(nom),'selection-erreurs.log'),
+  bilans:path.join(D(nom),'bilans.jsonl'),presentes:path.join(D(nom),'presentes')});
 const NOMS=()=>Object.keys(U.reglages().filieres);
 const jour=d=>{const x=new Date(d);return isFinite(x)?U.heure(x).slice(0,11):'?';};
 const configSelection=F=>F.selection.config?U.abs(F.selection.config):(F.genre==='expert'?path.join(EXPERT,'config.json'):null);
@@ -88,15 +91,15 @@ function ficheDe(F,S,cand,res,titu){
     if(!palierVise)palierVise=Math.max(1,Math.min(30,Math.round(A.palierMoyen||1)));
   }
   return P.fiche({niveau:F.niveau,id:cand.id,palierVise,texte:cand.texte,genome:cand.C.genome,reglagesExpert:cand.C.x,main,fabrication,mesures,
-    origine:{filiere:F.nom,selection:U.rel(S.etat),epoque:S.epoque,generationDuSacre:cand.C.generation!=null?cand.C.generation:S.depuis},
+    origine:cand.presente?{filiere:F.nom,selection:'pilote presente a la main (usine promouvoir --candidat) : '+cand.presente,epoque:null,generationDuSacre:null}
+      :{filiere:F.nom,selection:U.rel(S.etat),epoque:S.epoque,generationDuSacre:cand.C.generation!=null?cand.C.generation:S.depuis},
     promotion:Object.assign({quoi:T?'promotion : duel gagne contre '+titu.id:'premiere fiche de ce niveau (aucun titulaire), mesuree au banc'},resumeDuel(res))});
 }
 async function examiner(F,ctx,force,o){
   const X=Fx(F.nom),dire=ctx.dire;
   try{
-    const S=lireSelection(F);
-    if(!S.existe||!S.candidat)return null;
-    const cand=S.candidat;
+    const S=lireSelection(F),cand=(o&&o.candidat)||S.candidat;
+    if(!cand||(!S.existe&&!cand.presente))return null;
     /* (relecture du 10/12, B1) une fiche abimee n'est PAS « aucun titulaire » : P.lire leve, aucun examen, rien n'est pose */
     let fiche;try{fiche=P.lire(F.niveau);}catch(e){if(!ctx.ficheDite){ctx.ficheDite=true;dire('⚠ AUCUN EXAMEN : '+e.message);}return null;}
     if(fiche&&fiche.pilote.sha===cand.sha)return null;                     /* le champion de la selection est deja le titulaire */
@@ -110,7 +113,7 @@ async function examiner(F,ctx,force,o){
     if(!U.prendreVerrou(X.banc,{filiere:F.nom}))return null;               /* un autre examen de cette filiere est en cours */
     try{
       const N=Math.max(1,(o&&o.travailleurs)||(+opt('n-banc',0)|0)||F.banc.travailleurs||(typeof F.selection.travailleurs==='number'?F.selection.travailleurs:2));
-      dire('EXAMEN : le champion '+cand.id+' de la selection (generation '+S.generation+')'+(titu?' contre le titulaire '+titu.id:', aucun titulaire')+' pour le niveau « '+F.niveau+' »');
+      dire('EXAMEN : '+(cand.presente?'le pilote '+cand.id+' presente a la main ('+cand.presente+')':'le champion '+cand.id+' de la selection (generation '+S.generation+')')+(titu?' contre le titulaire '+titu.id:', aucun titulaire')+' pour le niveau « '+F.niveau+' »');
       phase(X,{phase:'contrat'});
       const c=await B.contrat({regime:F.banc.regime||'allege',travailleurs:N},ctx);
       if(!c)return {decision:'interrompu'};
@@ -138,6 +141,22 @@ async function examiner(F,ctx,force,o){
       return res;
     }finally{U.rendreVerrou(X.banc);}
   }catch(e){dire('⚠ examen : '+(e&&e.stack||e));return {decision:'erreur'};}
+}
+
+/* UN PILOTE PRESENTE A LA MAIN (usine promouvoir <filiere> --candidat fichier.json) : un genome {v, A, WV, WS} (expert : avec ses reglages "x"), ou
+   un fichier de champions/ d'une selection. Il passe LE MEME duel que le champion d'une selection ; son texte est fabrique ici comme la
+   selection le ferait (meme identifiant, meme empreinte). Rien n'entre dans le paquet sans ce duel. */
+function candidatPresente(F,fichier){
+  const src=path.resolve(fichier),j0=U.lireJson(src);if(!j0)throw new Error('candidat illisible : '+fichier);
+  const j=j0.genome||j0;if(!j||!j.A||!j.WV||!j.WS)throw new Error('ce fichier ne porte pas un genome {v, A, WV, WS} : '+fichier);
+  const X=Fx(F.nom),copie=()=>Gn.migrer({v:j.v,A:Object.assign({},j.A),WV:Array.from(j.WV),WS:Array.from(j.WS)});let texte,C;
+  if(F.genre==='expert'){
+    const cfg=U.lireJson(configSelection(F));if(!cfg)throw new Error('config de la selection illisible : '+configSelection(F));
+    const GX=cfg.genesExpert||[],g=Gn.reparer(copie(),Object.assign({},Cm.lireConfig(null),{temoin:'c0025'},cfg.mutation||{})),x=Pl.xRange(j0.x||j.x,GX);
+    texte=P.texteExpert(g,x,cfg);C={id:Pl.idExpert(g,x,GX),sha:Gn.shaPilote(texte),generation:null,genome:g,x,main:cfg.main||null,retouches:P.idRetouches(cfg)};
+  }else{const g=Gn.reparer(copie(),Cm.lireConfig(null));texte=P.textePublic(g);C={id:Gn.idDe(g),shaPilote:Gn.shaPilote(texte),generation:null,genome:g};}
+  const sha=Gn.shaPilote(texte),f=path.join(X.presentes,sha.slice(0,12)+'.js');U.ecrireTexte(f,texte);
+  return {id:C.id,sha,fichier:f,texte,C,presente:U.rel(src)};
 }
 
 /* ---------- MESURER LE TITULAIRE : il joue le premier lot du coffre du paquet, et le chiffre entre dans sa fiche ----------
@@ -190,8 +209,45 @@ function semer(F,S,dire){
   if(S.pop.vivants.some(v=>v.id===fiche.id))return;
   if(deposer(S,'paquet-'+fiche.id,{genome:fiche.genome,x:fiche.reglagesExpert,retouches:fiche.fabrication.retouches}))dire('le titulaire du paquet ('+fiche.id+') entre comme candidat dans la selection');
 }
+/* LA STRATEGIE EN TROIS CRANS (11/12, ml/usine/plateau.js) : mutation adaptative, injection de diversite, redemarrage partiel. La decision est
+   prise par Pl.decider (pure) ; ici, seulement les ecritures, dans un ordre qui supporte une coupure a n'importe quel endroit : les candidats
+   portent un nom fixe (rien n'est depose deux fois), une ligne de journal n'est pas ecrite deux fois, le suivi est ecrit en dernier. */
+function preparerPaliers(F,S,dire,X,PL){
+  let K=Math.max(1,F.selection.cycle|0),config=configSelection(F);
+  if(!S.existe)return {K:Math.min(K,PL.apres),enSecousse:false,config};       /* une selection toute neuve : jamais plus loin que son premier plateau possible */
+  const G=S.generation,H=Pl.histoire(S);
+  const d=Pl.decider(PL,U.lireJson(X.suivi,{}),{etat:F.selection.etat,generation:G,depuis:S.depuis,nSacres:S.nSacres,stagnation:S.stagnation,diversite:S.diversite,champion:S.champion,cycle:K},H);
+  for(const t of d.dit)dire(t);
+  const s=d.suivi,e=d.episode;
+  if(e){
+    const f=X.secousse;let reglage;
+    if(F.genre==='expert'){const base=U.lireJson(config);if(!base)throw new Error('config de la selection illisible : '+config);
+      reglage=Pl.reglageEpisode(F,base,e,PL,G);U.ecrireJson(f,Object.assign({},base,reglage));
+      /* L'INJECTION : a la premiere generation d'un episode de cran 2 ou 3, des pilotes venus d'ailleurs entrent comme candidats */
+      if(e.cran>=2&&G===e.debut){
+        const C=Pl.fabriquer(F,S,base,e,PL,H,s.revenus||[]),vus=new Set((e.injectes||(e.injectes=[])).map(c=>c.id)),neufs=[];
+        for(const c of C){const pose=deposer(S,c.nom,c.contenu);
+          if(!vus.has(c.id)){vus.add(c.id);e.injectes.push({id:c.id,type:c.type,source:c.source||undefined});}
+          if(pose)neufs.push(c);
+          if(c.type==='revenant')s.revenus=(s.revenus||[]).concat(c.id);if(c.type==='migrant')s.revenus=(s.revenus||[]).concat('migrant:'+c.source);}
+        s.revenus=Array.from(new Set(s.revenus||[]));
+        if(neufs.length)dire('injection de diversite : '+neufs.length+' pilote(s) entrent comme candidats ('+neufs.map(c=>c.type+' '+c.id+(c.source?' (genome de '+c.source+')':'')).join(', ')+')');
+      }
+    }else{reglage=Pl.reglageEpisode(F,Cm.lireConfig(config||null),e,PL,G);U.ecrireJson(f,U.fusion(config?U.lireJson(config,{}):{format:'evolution-config-1'},reglage));}
+    if(JSON.stringify(e.reglage)!==JSON.stringify(reglage)){e.reglage=reglage;
+      dire('config de l\'episode (cran '+e.cran+', pas x'+U.fr(e.pas)+(reglage.renvois!=null?', REDEMARRAGE PARTIEL de cette generation':'')+') : '+JSON.stringify(reglage));}
+    config=f;
+  }
+  const deja=(f,l)=>U.lireLignes(f).some(x=>x.debut===l.debut&&x.fin===l.fin&&x.finReelle===l.finReelle);
+  for(const l of d.fermes)if(!deja(X.secousses,l))U.ajouterLigne(X.secousses,l);
+  for(const l of d.bilans)if(!deja(X.bilans,l))U.ajouterLigne(X.bilans,l);
+  U.ecrireJson(X.suivi,s);
+  return {K:d.K,enSecousse:!!e,config,cran:e?e.cran:0,pas:e?e.pas:1};
+}
 function preparerCycle(F,S,dire){
-  const X=Fx(F.nom),PL=F.plateau||null,G=S.existe?S.generation:0;let suivi=U.lireJson(X.suivi,{});
+  const X=Fx(F.nom),PL=F.plateau||null,G=S.existe?S.generation:0;
+  {const R=Pl.reglages(PL);if(R&&R.strategie==='paliers')return preparerPaliers(F,S,dire,X,R);}
+  let suivi=U.lireJson(X.suivi,{});
   /* (relecture, M1) le suivi vaut pour UN dossier d'etat : une autre selection, ou une generation revenue en arriere, et il repart de zero
      (sinon une secousse ouverte pour une autre selection resterait ouverte tres longtemps) */
   if(suivi.etat!==F.selection.etat||(suivi.secousse&&G<suivi.secousse.debut)||(suivi.derniere&&G<suivi.derniere.fin)){
@@ -303,7 +359,7 @@ async function superviser(nom){
         await examiner(F,ctx);if(stop())continue;
         if(S.existe)semer(F,S,dire);
         const mode=preparerCycle(F,S,dire),G0=S.existe?S.generation:0;
-        dire('cycle : '+mode.K+' generation(s) a partir de la generation '+G0+(mode.enSecousse?' — EN SECOUSSE':'')+(S.existe?' ; champion '+S.champion+', '+S.stagnation+' generation(s) sans sacre, diversite '+U.fr(S.diversite):' ; premiere generation'));
+        dire('cycle : '+mode.K+' generation(s) a partir de la generation '+G0+(mode.enSecousse?(mode.cran?' — EPISODE DE PLATEAU, cran '+mode.cran+', pas x'+U.fr(mode.pas):' — EN SECOUSSE'):'')+(S.existe?' ; champion '+S.champion+', '+S.stagnation+' generation(s) sans sacre, diversite '+U.fr(S.diversite):' ; premiere generation'));
         const t0cycle=Date.now(),r=await lancerSelection(F,mode,X),S2=lireSelection(F);
         epoqueAcceptee=false;
         U.ajouterLigne(X.cycles,{date:new Date().toISOString(),de:G0,a:S2.existe?S2.generation:null,code:r.code,duree_s:r.duree_s,secousse:mode.enSecousse,champion:S2.champion||null,depuis:S2.existe?S2.depuis:null,
@@ -357,7 +413,7 @@ function tableau(){
   for(const nom of Object.keys(R.filieres)){
     const F=Object.assign({nom},R.filieres[nom]),X=Fx(nom),S=lireSelection(F),v=U.verrouVivant(X.verrou),ph=U.lireJson(X.phase,{}),suivi=U.lireJson(X.suivi,{});
     let etat;
-    if(v)etat='EN MARCHE (usine pid '+v.pid+', lancee le '+jour(v.date)+') — '+({selection:'la selection joue'+(ph.secousse?' (EN SECOUSSE)':''),duel:'duel au banc : '+ph.pretendant+' contre '+ph.titulaire,contrat:'controle du contrat (verifier.js)',attente:'attend la selection lancee hors de l\'usine'}[ph.phase]||ph.phase||'?');
+    if(v)etat='EN MARCHE (usine pid '+v.pid+', lancee le '+jour(v.date)+') — '+({selection:'la selection joue'+(ph.secousse?' (EPISODE DE PLATEAU)':''),duel:'duel au banc : '+ph.pretendant+' contre '+ph.titulaire,contrat:'controle du contrat (verifier.js)',attente:'attend la selection lancee hors de l\'usine'}[ph.phase]||ph.phase||'?');
     else if(S.enMarche)etat='la selection tourne HORS de l\'usine (pid '+S.pid+', ancien lanceur) : ni promotion ni secousse tant que « usine '+nom+' » n\'est pas lancee';
     else if(ph.phase==='bloquee')etat='⚠ BLOQUEE : '+ph.raison;
     else if(fs.existsSync(X.arrete))etat='A L\'ARRET (voulu). Pour reprendre : usine '+nom;
@@ -367,8 +423,17 @@ function tableau(){
     L.push('  selection : '+F.selection.etat+(F.selection.config?', config '+F.selection.config:'')+', '+F.selection.travailleurs+' a la fois, cycles de '+F.selection.cycle+' generation(s)');
     if(!S.existe){L.push('  jamais lancee ici (aucun etat lisible)');continue;}
     L.push('  generation '+S.generation+' ; champion '+S.champion+' depuis la generation '+S.depuis+' ('+S.stagnation+' sans sacre) ; '+S.pop.vivants.length+' pilotes, diversite '+U.fr(S.diversite));
-    const PL=F.plateau,sec=U.lireLignes(X.secousses);
-    if(PL){const repere=Math.max(S.depuis,suivi.derniere?suivi.derniere.fin:-1e9);
+    const PL=Pl.reglages(F.plateau),sec=U.lireLignes(X.secousses);
+    if(PL&&PL.strategie==='paliers'){
+      const cran=suivi.cran|0,prochain=(cran===0?S.depuis+PL.apres:Math.max(S.depuis,suivi.derniere?suivi.derniere.fin:-1e9)+PL.repos),e=suivi.secousse;
+      L.push('  plateau : strategie en trois crans (mutation adaptative, injection de diversite, redemarrage partiel) — cran '+cran+', pas x'+U.fr(suivi.pas||1)+' ; '+
+        (e?'EPISODE EN COURS, generations '+e.debut+' a '+e.fin+' (cran '+e.cran+' : '+Pl.NOMS_CRANS[e.cran]+' ; diversite avant : '+U.fr(e.diversiteAvant)+(e.injectes&&e.injectes.length?' ; '+e.injectes.length+' pilote(s) injecte(s)':'')+')'
+          :prochain<=S.generation?'LE PLATEAU EST ATTEINT : un episode de cran '+Math.min(3,cran+1)+' s\'ouvrira au prochain cycle de l\'usine sur cette selection'
+          :'prochain episode a la generation '+prochain+' s\'il n\'y a pas de sacre d\'ici la')+' ; '+sec.length+' episode(s) fini(s)');
+      for(const s of sec.slice(-3))L.push('    generations '+s.debut+' a '+s.finReelle+(s.cran?' (cran '+s.cran+', pas x'+U.fr(s.pas)+')':'')+' : diversite '+U.fr(s.diversiteAvant)+' -> '+U.fr(s.diversiteApres)+' ; '+(s.sacrePendant?'un sacre pendant':'pas de sacre pendant')+(S.depuis>=s.debut?' ; champion actuel sacre depuis (generation '+S.depuis+')':''));
+      for(const b of U.lireLignes(X.bilans).slice(-2))L.push('    bilan des generations '+b.debut+' a '+b.fin+' : '+b.nouveauNes.passes+' nouveau-ne(s) sur '+b.nouveauNes.nes+' ont passe leur premier renvoi (d\'habitude '+b.reference.passes+' sur '+b.reference.nes+') ; '+
+        b.injectes.filter(c=>c.enVie).length+' injecte(s) sur '+b.injectes.length+' encore la'+(b.sacreDepuis?' ; un sacre depuis':''));
+    }else if(PL){const repere=Math.max(S.depuis,suivi.derniere?suivi.derniere.fin:-1e9);
       L.push('  plateau : '+(suivi.secousse?'SECOUSSE EN COURS, generations '+suivi.secousse.debut+' a '+suivi.secousse.fin+' (diversite avant : '+U.fr(suivi.secousse.diversiteAvant)+')':'prochaine secousse a la generation '+(repere+PL.apres)+' s\'il n\'y a pas de sacre d\'ici la')+' ; '+sec.length+' secousse(s) finie(s)');
       for(const s of sec.slice(-3))L.push('    generations '+s.debut+' a '+s.finReelle+' : diversite '+U.fr(s.diversiteAvant)+' -> '+U.fr(s.diversiteApres)+' ; '+(s.sacrePendant?'un sacre pendant':'pas de sacre pendant')+(S.depuis>=s.debut?' ; champion actuel sacre depuis (generation '+S.depuis+')':''));}
     const duels=U.lireLignes(X.duels),d=duels[duels.length-1],fiche=lireSur(F.niveau);
@@ -425,7 +490,8 @@ const AIDE=['L\'USINE A SIMULATIONS (mode d\'emploi : ml/LANCER-ML.md)','',
   '  usine public              lance ou reprend l\'entrainement des bots tout public',
   '  usine tableau             ou tout en est',
   '  usine arreter [filiere]   arrete proprement (tout, ou une seule filiere)',
-  '  usine promouvoir <filiere> [--force]   examine tout de suite le champion contre le paquet',
+  '  usine promouvoir <filiere> [--force]   examine tout de suite le champion contre le paquet (--candidat fichier.json : un pilote presente a la main)',
+  '  usine plateau <filiere>   le diagnostic chiffre d\'une selection qui stagne, et ce que la strategie anti-plateau ferait maintenant',
   '  usine mesurer <filiere>   fait jouer au titulaire du paquet le premier lot du coffre et ajoute le chiffre a sa fiche',
   '  usine verifier [--contrat] [--reparer] controle ml/paquet/ (--contrat : joue aussi ml/bot/verifier.js, une dizaine de minutes)',
   '  usine tache <filiere> [--retirer]      le lancement automatique au demarrage de Windows',
@@ -440,10 +506,11 @@ const AIDE=['L\'USINE A SIMULATIONS (mode d\'emploi : ml/LANCER-ML.md)','',
   if(CMD==='arreter'){const n=ARGV[1]&&!/^--/.test(ARGV[1])?[ARGV[1]]:NOMS();n.forEach(U.filiere);return arreter(n);}
   if(CMD==='promouvoir'){const nom=ARGV[1];if(!nom||/^--/.test(nom)){console.log('usine promouvoir <'+NOMS().join('|')+'>');process.exit(2);}
     const F=U.filiere(nom),X=Fx(nom),S=lireSelection(F);let fiche=null;try{fiche=P.lire(F.niveau);}catch(e){console.log('⚠ '+e.message);process.exit(1);}
-    if(!S.existe||!S.candidat){console.log('La selection « '+nom+' » n\'a pas de champion sacre a examiner'+(S.erreurCandidat?' ('+S.erreurCandidat+')':'')+'.');return;}
-    if(fiche&&fiche.pilote.sha===S.candidat.sha){console.log('Le champion de la selection ('+S.candidat.id+') est deja le titulaire du paquet.');return;}
+    const presente=opt('candidat')?candidatPresente(F,opt('candidat')):null,aExaminer=presente||S.candidat;
+    if(!presente&&(!S.existe||!S.candidat)){console.log('La selection « '+nom+' » n\'a pas de champion sacre a examiner'+(S.erreurCandidat?' ('+S.erreurCandidat+')':'')+'. (Pour presenter un pilote a la main : --candidat fichier.json)');return;}
+    if(fiche&&fiche.pilote.sha===aExaminer.sha){console.log((presente?'Ce pilote':'Le champion de la selection')+' ('+aExaminer.id+') est deja le titulaire du paquet.');return;}
     process.on('SIGINT',()=>{try{fs.writeFileSync(path.join(D(nom),'ARRET-EXAMEN'),'');}catch(e){}});try{fs.unlinkSync(path.join(D(nom),'ARRET-EXAMEN'));}catch(e){}
-    const r=await examiner(F,{dire:U.journal(nom),stop:()=>fs.existsSync(path.join(D(nom),'ARRET-EXAMEN'))},drapeau('force'));
+    const r=await examiner(F,{dire:U.journal(nom),stop:()=>fs.existsSync(path.join(D(nom),'ARRET-EXAMEN'))},drapeau('force'),presente?{candidat:presente}:undefined);
     if(!r)console.log('Rien a faire : ce duel a deja ete juge (--force pour le rejouer ; les courses gardees ne sont pas rejouees), ou un autre examen est en cours.');
     try{fs.unlinkSync(path.join(D(nom),'ARRET-EXAMEN'));}catch(e){}
     if(!U.verrouVivant(X.verrou))phase(X,{phase:'arret',code:0,voulu:fs.existsSync(X.arrete)});   /* (M12) hors d'une usine en marche, le tableau ne doit pas rester sur « duel » */
@@ -458,6 +525,10 @@ const AIDE=['L\'USINE A SIMULATIONS (mode d\'emploi : ml/LANCER-ML.md)','',
     const f=path.join(D(nom),'ARRET-EXAMEN');process.on('SIGINT',()=>{try{fs.writeFileSync(f,'');}catch(e){}});try{fs.unlinkSync(f);}catch(e){}
     const m=await mesurer(U.filiere(nom),{dire:U.journal(nom),stop:()=>fs.existsSync(f)});try{fs.unlinkSync(f);}catch(e){}process.exit(m?0:1);}
   if(CMD==='envoyer'){process.exit(envoyer(x=>console.log(x))?0:1);}
+  if(CMD==='plateau'){const nom=ARGV[1];if(!nom||/^--/.test(nom)){console.log('usine plateau <'+NOMS().join('|')+'>');process.exit(2);}
+    const F=U.filiere(nom),t=Pl.diagnostic(F,lireSelection(F),Pl.reglages(F.plateau),U.lireJson(Fx(nom).suivi,{})).join('\n')+'\n';
+    try{U.ecrireTexte(path.join(D(nom),'plateau.txt'),t);}catch(e){}
+    process.stdout.write(t);return;}
   if(CMD==='tache'){if(!ARGV[1]||/^--/.test(ARGV[1])){console.log('usine tache <'+NOMS().join('|')+'> [--retirer]');process.exit(2);}return tache(ARGV[1]);}
   if(CMD!=='aide'&&NOMS().indexOf(CMD)>=0)return superviser(CMD);
   console.log(AIDE+(CMD==='aide'?'':'\n\ncommande inconnue « '+CMD+' »'));process.exit(CMD==='aide'?0:2);

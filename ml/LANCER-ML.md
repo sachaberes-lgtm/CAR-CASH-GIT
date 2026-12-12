@@ -23,6 +23,17 @@ ml\usine.cmd expert --etat ml\ecurie\expert\etat-xeon-mine --config ml\ecurie\ex
 
 Les fois suivantes : `ml\usine.cmd expert`.
 
+**Le 11/12, la pépinière de la mine tourne encore par son ancien lanceur** (le tableau dit « la selection tourne HORS de l'usine »). Tant
+que c'est le cas, l'usine ne la sort pas de son plateau et ne promeut rien. Pour la lui confier (rien n'est perdu, la génération en cours
+reprend) :
+
+```
+ml\usine.cmd arreter expert
+ml\usine.cmd expert
+```
+
+La première commande rend la main quand les épreuves en cours sont finies (quelques minutes) ; `ml\usine.cmd tableau` dit quand c'est fait.
+
 ## Sur le Ryzen : les bots tout public (et l'expert si tu veux)
 
 Dans le dossier de la sélection (`CASH-CAR-evolution`), une seule fois pour passer à l'usine :
@@ -60,9 +71,20 @@ tout seul : il faut relancer à la main.
    et au moins 5 % de morts en moins pour l'expert, un demi-palier de plus pour le tout public). Gagné ou perdu, c'est écrit dans
    `ml/paquet/historique/journal.jsonl`, et l'ancienne fiche est gardée. Un duel de l'expert, c'est 64 épreuves par regard et 4 regards
    au plus : plusieurs heures pendant lesquelles la sélection attend. Un sacre est rare (4 en 56 générations sur le Xeon).
-3. **Elle secoue une sélection qui stagne** : après 10 générations sans sacre (expert) ou 30 (tout public), quelques générations avec plus
-   d'immigrés et des mutations plus fortes ; pour l'expert, d'anciens champions reviennent. Le tableau donne la diversité de la population
-   avant et après, et dit si un sacre a suivi.
+3. **Elle sort une sélection de son plateau, en trois crans** (11/12). Après 10 générations sans sacre (expert) ou 30 (tout public), un
+   *épisode* de 3 générations (5 pour le tout public) s'ouvre. S'il n'y a toujours pas de sacre, un nouvel épisode s'ouvre 5 générations
+   plus tard (15 pour le tout public), un cran plus haut :
+   - **cran 1, la mutation adaptative** : les naissances font de plus grands pas (1,5 fois plus de gènes changés, 1,5 fois plus loin).
+     Si ces nouveau-nés passent leur premier renvoi à peu près aussi souvent que d'habitude, le pas grandit encore à l'épisode suivant
+     (jusqu'à 3 fois) ; s'ils sont renvoyés en masse, il rapetisse ;
+   - **cran 2, l'injection de diversité** (expert) : en plus, des pilotes venus d'ailleurs entrent dans la population : deux anciens
+     champions, le « centre de l'élite » (la moyenne des meilleurs pilotes), deux explorateurs (le champion poussé loin) et un migrant
+     (le génome du tout public du paquet, avec les réglages d'expert du champion) ;
+   - **cran 3, le redémarrage partiel** : en plus, pendant une génération, la moitié la moins bien notée de la population est renvoyée
+     et remplacée. Le champion et les mieux notés restent.
+
+   Un sacre remet tout à zéro. Aucune note n'est remise à zéro par un épisode et le champion ne quitte jamais la population. Le tableau
+   dit le cran, le pas, la diversité avant et après chaque épisode, et ce que sont devenus les nouveau-nés et les pilotes injectés.
 4. **Elle vérifie l'instrument** : `ml/bot/verifier.js` passe une fois par version du jeu et du bot avant toute promotion. Un seul de ses
    contrôles ne bloque pas : le budget de temps des yeux (« trop cher par vue »), qui dépend de la charge du PC et pas du bot.
 
@@ -87,9 +109,12 @@ Pour que le paquet parte sur GitHub après chaque promotion : ajouter `--envoyer
 |---|---|
 | `ml\usine.cmd verifier` | contrôle `ml/paquet/` (avec `--contrat` : joue aussi `ml/bot/verifier.js`, une dizaine de minutes) |
 | `ml\usine.cmd promouvoir expert` | refait tout de suite l'examen du champion contre le paquet |
+| `ml\usine.cmd promouvoir expert --candidat fichier.json` | présente au même duel un pilote choisi à la main (un génome, ou un fichier de `champions\`) |
+| `ml\usine.cmd plateau expert` | le diagnostic chiffré d'une sélection qui stagne, sans rien jouer (voir plus bas) |
 | `ml\usine.cmd mesurer expert` | fait jouer au titulaire le premier lot du coffre et ajoute le chiffre à sa fiche |
 | `ml\usine.cmd envoyer` | range `ml/paquet/` dans git et le pousse sur la branche de ce dossier (jamais `main`) |
-| `node ml\usine\essai.js chaine` | l'essai de bout en bout dans un bac à part (une heure) ; `duel` : le banc sur de vrais pilotes |
+| `node ml\usine\essai.js chaine` | l'essai de bout en bout dans un bac à part (une heure) ; `duel` : le banc sur de vrais pilotes ; `plateau` : les trois crans dans le vrai jeu |
+| `node ml\usine\tests\plateau.test.js` | les 53 contrôles de la stratégie anti-plateau, sans course (quelques secondes) |
 
 Ce qui a été essayé et mesuré avant de te le donner (10/12, sur le Xeon) : `ml/ecurie/PASSATION.md`, § 0.
 
