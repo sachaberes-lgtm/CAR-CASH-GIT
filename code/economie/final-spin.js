@@ -18,7 +18,7 @@
    · INCHANGÉ depuis la v1 : les jetons rares sur la route (spinPose / spinPrend / mkJeton), gardés dans `SAVE.d.spinJ`, la machine qui
      s'ouvre sur l'écran de fin après l'offre de seconde chance (`chanceAttend()`), `?spin=0`, `dbgSpin(n,lot)` (lot = un id de SPIN.lots,
      'rien', ou les anciens 'jackpot'/'brelan'/'paire'), `dbgJeton(d)`. */
-Object.assign(I18N,{'FINAL SPIN':'FINAL SPIN','JETON SPIN':'SPIN TOKEN','TIRER':'PULL','CONTINUER':'CONTINUE','JACKPOT !':'JACKPOT!',
+Object.assign(I18N,{'AJOUTÉE À TON GARAGE':'ADDED TO YOUR GARAGE','FINAL SPIN':'FINAL SPIN','JETON SPIN':'SPIN TOKEN','TIRER':'PULL','CONTINUER':'CONTINUE','JACKPOT !':'JACKPOT!',
   'PETIT SAC':'SMALL BAG',"SAC D'ARGENT":'MONEY BAG','GROS SAC':'BIG BAG','SECONDE CHANCE GRATUITE':'FREE SECOND CHANCE','DÉPART BOOSTÉ':'BOOSTED START',
   '+1 JETON':'+1 TOKEN','LOT DE CONSOLATION':'CONSOLATION PRIZE','TIRE LE LEVIER':'PULL THE LEVER','À TA PROCHAINE CHUTE':'ON YOUR NEXT CRASH',
   'TOUS LES POUVOIRS · MOTEUR +1':'ALL POWER-UPS · ENGINE +1','UN TIRAGE DE PLUS':'ONE MORE PULL','GRATUIT':'FREE','À LA PROCHAINE PARTIE':'ON YOUR NEXT RUN',
@@ -260,7 +260,7 @@ function spinDom(){ // LA MACHINE, fabriquée une fois (au premier tirage de la 
   el.addEventListener('pointerdown',function(e){if(!SPIN.roule)return;e.stopPropagation();spinTap();},true); // pendant la course : un toucher n'importe où sur la machine bloque un rouleau
   // LE LEVIER AU DOIGT : il suit le pouce (résistance qui monte), cliquette au cran, part au lâcher passé 55 % ; un simple toucher le tire d'un coup
   const lv=SPIN.lev,LV=SPIN.lv;
-  lv.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();if(SPIN.roule||LV.anim||(SAVE.d.spinJ|0)<=0)return;
+  lv.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();if(SPIN.roule||LV.anim||spinBloque()||(SAVE.d.spinJ|0)<=0)return;
     LV.drag=true;LV.y0=e.clientY;LV.dy=0;LV.cran=false;LV.cq=0;try{lv.setPointerCapture(e.pointerId);}catch(_){}});
   lv.addEventListener('pointermove',function(e){if(!LV.drag)return;LV.dy=e.clientY-LV.y0;const d=Math.max(0,LV.dy)/(SPIN.H*2.3);
     const th=1-Math.exp(-d*2.2);levierPose(th);{const q9=Math.floor(th/.14);if(q9>(LV.cq|0)){LV.cq=q9;try{if(SONV2)sfx('spin.cliquet',{vol:-2+q9});}catch(_){}}else if(q9<(LV.cq|0))LV.cq=q9;} /* (2026-10-15 soir) un cran de cliquet à chaque palier de la course */if(th>.55&&!LV.cran){LV.cran=true;hap(6);try{if(SONV2)sfx('spin.cran',{vol:-4});}catch(_){}}});
@@ -276,7 +276,7 @@ function levierRessort(){ // le retour en RESSORT (amorti, un léger dépassemen
   (function pas(now){const dt=Math.min(.033,(now-prev)/1000);prev=now;v+=(-170*x-13*v)*dt;x+=v*dt;levierPose(x);
     if((Math.abs(x)>.003||Math.abs(v)>.02)&&SPIN.ouvert)requestAnimationFrame(pas);else{levierPose(0);LV.anim=0;}})(prev);}
 function spinTirer(dejaBas){ // le levier part (geste ou bouton) : il finit sa course en ~0,12 s, le tirage démarre, il revient en ressort
-  if(SPIN.roule||SPIN.lv.anim)return;
+  if(spinBloque()||SPIN.roule||SPIN.lv.anim)return;
   if((SAVE.d.spinJ|0)<=0){uiClic('');hap(8);spinFerme();return;}
   try{SPIN.btn.classList.add('appui');setTimeout(function(){SPIN.btn.classList.remove('appui');},140);}catch(e){}
   const LV=SPIN.lv,t0=performance.now(),th0=dejaBas?LV.th:0,D=dejaBas?90:170;LV.anim=1;
@@ -311,7 +311,7 @@ function spinOuvre(){
   SPIN.H=spinH();SPIN.el.style.setProperty('--spPx',(SPIN.H*.82).toFixed(0)+'px');spinPeint();
   requestAnimationFrame(function(){SPIN.el.classList.add('vu');});
   try{if(SONV2&&!sfx('spin.ouvre'))sfx('ui.banniere');}catch(e){}hap(12);} /* (2026-10-15 soir, Sacha : « rajouter des sons pour la machine à sous ») elle S'ALLUME : relais, néon, ampoules en chenillard */
-function spinFerme(){if(!SPIN.el)return;if(SPIN.coeurT){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,0);} /* (2026-11-11) un cœur gagné attend : fermer la machine le sert tout de suite */if(SPIN.ouvert){spinSonsStop();try{if(SONV2)sfx('spin.ferme');}catch(e){}}SPIN.ouvert=false;SPIN.roule=false;SPIN.vu0=0;SPIN.el.classList.remove('vu','roule','gagne','jackpot','tease');
+function spinFerme(){if(!SPIN.el)return;if(SPIN.coeurT){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,0);} /* (2026-11-11) un cœur gagné attend : fermer la machine le sert tout de suite */if(SPIN.ouvert){spinSonsStop();try{if(SONV2)sfx('spin.ferme');}catch(e){}}SPIN.ouvert=false;SPIN.roule=false;SPIN.vu0=0;spinSeptFerme();spinDegele();SPIN.el.classList.remove('vu','roule','gagne','jackpot','tease');
   setTimeout(function(){if(!SPIN.ouvert)SPIN.el.classList.remove('on');},420);try{window.__mFill();}catch(e){}} /* (2026-10-18, débogage) mFill vit dans le bloc des menus : on passe par sa porte (le COMPTE de l'écran de fin restait d'avant les gains) */
 function spinAppui(){ // le tirage : un jeton du plateau part dans la fente, le levier a claqué, les rouleaux partent
   if(SPIN.roule)return;
@@ -446,9 +446,9 @@ function spinPaye(R){ // le gain : donné TOUT DE SUITE, puis l'écran de la mac
   if(R.i>=0){SPIN.el.classList.add('gagne');if(jack)SPIN.el.classList.add('jackpot');
     setTimeout(function(){if(SPIN.el)SPIN.el.classList.remove('gagne','jackpot');},jack?3200:1600);}
   try{if(SONV2){if(jack)sfx('spin.jackpot');else if(R.i<0&&R.s[0]===R.s[1]){sfx('spin.presque');sfx('spin.gain',{var:0,vol:-11,t:.75});}else sfx('spin.gain',{var:gros?1:0,vol:R.i<0?-6:0});}}catch(e){} /* (session SON) les gains de la machine — (2026-10-15 soir) deux pareils et le 3e à côté : le PRESQUE, puis la consolation tout bas */
-  if(jack){hap([30,60,40,80,60,120,90]);spinFlash(3);spinPluie(46);spinExplose(40);}
-  else if(gros){hap([20,40,30]);spinExplose(16);}
-  else if(R.i>=0)hap(14);
+  if(jack){hap([30,60,40,80,60,120,90]);spinSept(R);}
+  else if(gros){hap([20,40,30]);spinExplose(16);spinGele(1600);}
+  else if(R.i>=0){hap(14);spinGele(1100);}
   spinLabels();try{window.__mFill();}catch(e){}SPIN.roule=false;
   if(coeurDirect){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,1500);}}
 /* ===== LE CŒUR REPART TOUT DE SUITE (2026-11-11, Sacha : « ça fait 15 fois je dis quand tu gagnes un cœur à la roulette tu peux ressusciter direct ») =====
@@ -460,6 +460,37 @@ function spinCoeurVa(){clearTimeout(SPIN.coeurT);SPIN.coeurT=0;
   if(!chanceCoeurOk())return;
   if(ecranWipe._on||PUBR.on||M2REV.on||SPIN.roule){SPIN.coeurT=setTimeout(spinCoeurVa,150);return;}
   if(SPIN.ouvert)spinFerme();chanceCoeur();}
+/* ===== LA RÉCOMPENSE NE SE SAUTE PLUS (2026-12-12, Sacha : « faut pas que en spammant tu puisses sauter la récompense… une vraie animation
+   quand tu gagnes le 7 ») =====
+   spinGele(ms) : pendant ms, ni TIRER, ni CONTINUER, ni levier, ni clavier (un brelan : 1,1 ou 1,6 s ; la consolation, rien).
+   LE 7 a sa scène plein écran (spinSept) : les trois 7 qui tombent, JACKPOT, la caisse gagnée. Elle ne se ferme que par SON bouton, qui
+   n'arrive qu'au bout de 3,2 s. Le lot est déjà versé (spinDonne) : la scène ne fait que le montrer. */
+function spinBloque(){return !!SPIN.sept||performance.now()<(SPIN.gele||0);}
+function spinGele(ms){SPIN.gele=performance.now()+ms;clearTimeout(SPIN.geleT);SPIN.el.classList.add('gele');SPIN.geleT=setTimeout(spinDegele,ms);}
+function spinDegele(){clearTimeout(SPIN.geleT);SPIN.gele=0;if(SPIN.el&&!SPIN.sept)SPIN.el.classList.remove('gele');}
+function spinSept(R){
+  const S=SPIN.sept={pret:false,t:[],el:null},calme=spinCalme(),V=R.car>=0;SPIN.el.classList.add('gele');
+  const apres=function(ms,f){S.t.push(setTimeout(function(){if(SPIN.sept===S&&SPIN.ouvert)try{f();}catch(e){console.warn('scène du 7',e);}},ms));};
+  apres(calme?0:700,function(){ /* 0,7 s : le temps de voir les trois 7 alignés sur la machine */
+    const o=S.el=document.createElement('div');o.className='spSept';
+    o.innerHTML='<i class="spRayons" aria-hidden="true"></i><div class="spSeptCol">'
+      +'<div class="spTrois">'+spinIco(R.i)+spinIco(R.i)+spinIco(R.i)+'</div>'
+      +'<b class="spSTitre">'+sansAcc(TR('JACKPOT !'))+'</b>'
+      +(V?'<div class="spSPh">'+spinIco(R.i)+'</div><b class="spSNom">'+sansAcc(TR(CARS[R.car].name))+'</b><small class="spSSous">'+sansAcc(TR('VOITURE ÉPIQUE'))+'</small><small class="spSSous">'+sansAcc(TR('AJOUTÉE À TON GARAGE'))+'</small>'
+         :'<b class="spSCash">+'+fmtC(R.cash|0)+'</b>')
+      +'<div class="pbtn pb-gold big wide spSOk" role="button" tabindex="0">'+sansAcc(TR('CONTINUER'))+'</div></div>';
+    const P=SPIN.el.querySelector('.spPluie');o.insertBefore(P,o.querySelector('.spSeptCol')); /* les billets tombent DERRIÈRE la caisse */
+    o.querySelector('.spSOk').addEventListener('click',function(e){e.stopPropagation();if(S.pret)spinSeptFerme();});
+    SPIN.el.appendChild(o);SPIN.el.classList.add('sept');
+    if(!calme){for(let k=0;k<3;k++)apres(150+k*180,function(){hap(18);try{if(SONV2)sfx('spin.arret',{st:[0,4,7][k]});}catch(e){}});
+      apres(750,function(){spinFlash(3);hap([30,50,60]);});
+      apres(1150,function(){spinExplose(40);spinPluie(46);});
+      apres(2600,function(){spinPluie(24);});}
+    if(V)apres(200,function(){carPhoto(R.car,function(u){const ph=o.querySelector('.spSPh');if(!u||!ph||SPIN.sept!==S)return;const im=document.createElement('img');im.alt='';im.src=u;ph.textContent='';ph.appendChild(im);});});
+    apres(calme?1500:3200,function(){S.pret=true;o.classList.add('pret');});});}
+function spinSeptFerme(){const S=SPIN.sept;if(!S)return;SPIN.sept=null;S.t.forEach(clearTimeout);
+  const o=S.el;if(o){const P=o.querySelector('.spPluie');if(P){P.textContent='';SPIN.el.insertBefore(P,SPIN.el.querySelector('.spBox'));}o.remove();}
+  SPIN.el.classList.remove('sept','gele');if(SPIN.ouvert)spinGele(500); /* le 2e tap d'un double tap ne relance pas la machine */}
 function spinFlash(n){ // les éclats du jackpot : 3 PAR SECONDE AU PLUS (règle des flashs), de l'or pâle, jamais du blanc plein
   const fl=SPIN.el.querySelector('.spFlash');for(let i=0;i<n;i++)setTimeout(function(){try{fl.animate([{opacity:0},{opacity:.55},{opacity:0}],{duration:260,easing:'ease-out'});}catch(e){}},i*340);}
 function spinPluie(n){ // la pluie de billets : des liasses qui tombent sur tout l'écran en se balançant
@@ -467,7 +498,7 @@ function spinPluie(n){ // la pluie de billets : des liasses qui tombent sur tout
   for(let i=0;i<n;i++){const d=document.createElement('i');d.className='spBillet';d.style.left=(Math.random()*W).toFixed(0)+'px';P.appendChild(d);
     const dx=(Math.random()*2-1)*60,r0=Math.random()*360,du=1600+Math.random()*1300;
     try{d.animate([{transform:'translate(-50%,-40px) rotate('+r0.toFixed(0)+'deg)',opacity:1},{transform:'translate(calc(-50% + '+(dx*.5).toFixed(0)+'px),'+(Hh*.5).toFixed(0)+'px) rotate('+(r0+180).toFixed(0)+'deg)',opacity:1,offset:.5},
-      {transform:'translate(calc(-50% + '+dx.toFixed(0)+'px),'+(Hh+40).toFixed(0)+'px) rotate('+(r0+360).toFixed(0)+'deg)',opacity:.9}],{duration:du,delay:Math.random()*900,easing:'linear'}).onfinish=function(){d.remove();};}catch(e){d.remove();}}}
+      {transform:'translate(calc(-50% + '+dx.toFixed(0)+'px),'+(Hh+40).toFixed(0)+'px) rotate('+(r0+360).toFixed(0)+'deg)',opacity:.9}],{duration:du,delay:Math.random()*900,easing:'linear',fill:'backwards'/* sinon les billets en attente restaient collés en haut de l'écran */}).onfinish=function(){d.remove();};}catch(e){d.remove();}}}
 function spinExplose(n){ // les pièces qui jaillissent de la machine
   const el=SPIN.el,m=el.querySelector('.spVitre').getBoundingClientRect(),cx=m.left+m.width/2,cy=m.top+m.height/2;
   for(let i=0;i<n;i++){const d=document.createElement('i');d.className='spIco spS5 spPart';d.style.left=cx+'px';d.style.top=cy+'px';el.appendChild(d);
@@ -496,7 +527,7 @@ setInterval(function(){try{ // le guetteur : la machine après l'écran de fin (
   if(!ok){SPIN.vu0=0;return;}
   if(!SPIN.vu0)SPIN.vu0=performance.now();else if(performance.now()-SPIN.vu0>1100)spinOuvre();
 }catch(e){}},200);
-addEventListener('keydown',function(e){if(!SPIN.ouvert)return;if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat){if(SPIN.roule)spinTap();else spinTirer(false);}}},true); // au clavier : la machine prend la main
+addEventListener('keydown',function(e){if(!SPIN.ouvert)return;if(spinBloque()){e.preventDefault();e.stopPropagation();if((e.code==='Enter'||e.code==='Space')&&!e.repeat&&SPIN.sept&&SPIN.sept.pret)spinSeptFerme();return;}if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat){if(SPIN.roule)spinTap();else spinTirer(false);}}},true); // au clavier : la machine prend la main
 window.dbgJeton=function(d){ /* (banc) un jeton posé d mètres devant la caisse, sur sa face — pour le voir et le prendre */
   const ss=s+(d||70),lt=0;frameAt(ss,F);mat4b.makeBasis(F.b,F.n,F.t);
   for(const face of [1,-1]){const m=mkJeton(face);m.position.copy(F.p).addScaledVector(F.b,lt).addScaledVector(F.n,face>0?2.6:-(THICK+2.6));
