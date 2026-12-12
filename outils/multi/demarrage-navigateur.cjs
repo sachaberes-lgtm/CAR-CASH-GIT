@@ -1,6 +1,6 @@
 /* Contrôle avant de pousser sur main : le jeu démarre sans erreur et la partie se lance (menu → JOUER → course),
    à l'ordinateur (cadre), au téléphone couché et debout — en vue publique (?public=1 : pas de choix) puis en SURVIVANT (?survivant=1).
-   Vrai Chrome sans écran, son coupé (--mute-audio), piloté par CDP.  node outils/multi/demarrage-navigateur.cjs [--base=http://localhost:8787] [--modes=public,survivant]   (le serveur de salles doit tourner : serveur-multi/LANCER-SERVEUR.cmd) */
+   Vrai Chrome sans écran, son coupé (--mute-audio), piloté par CDP.  node outils/multi/demarrage-navigateur.cjs [--base=http://localhost:8787] [--modes=public,survivant] [--qsurvivant=survivant=1&serveur=wss://…] [--resout=nom=adresse : forcer la route publique d'un nom]   (le serveur de salles doit tourner : serveur-multi/LANCER-SERVEUR.cmd) */
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const CHROME=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const opt={};for(const a of process.argv.slice(2)){const m=/^--([a-zA-Z0-9]+)=(.*)$/.exec(a);if(m)opt[m[1]]=m[2];}
@@ -11,7 +11,7 @@ const putJson=u=>new Promise((ok,ko)=>{const r=http.request(u,{method:'PUT'},r=>
 let chrome=null;
 async function lanceChrome(){const udd=path.join(os.tmpdir(),'cc-demarrage-fusion-'+Date.now());fs.mkdirSync(udd,{recursive:true});
   chrome=spawn(CHROME,['--headless=new','--remote-debugging-port='+CDP,'--user-data-dir='+udd,'--no-first-run','--no-default-browser-check','--window-size=1280,720',
-    '--mute-audio','--use-angle=d3d11','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--hide-scrollbars','about:blank'],{stdio:'ignore'});
+    '--mute-audio','--use-angle=d3d11','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--hide-scrollbars'].concat(opt.resout?['--host-resolver-rules=MAP '+opt.resout.replace('=',' ')]:[]).concat(['about:blank']),{stdio:'ignore'});
   for(let i=0;i<150;i++){try{await getJson('http://127.0.0.1:'+CDP+'/json/version');return;}catch(e){await dort(200);}}throw new Error('Chrome ne répond pas');}
 function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID',String(chrome.pid)],{stdio:'ignore'});}catch(e){}chrome=null;}
 class Page{constructor(ws){this.ws=ws;this.n=0;this.att={};this.err=[];
@@ -48,7 +48,7 @@ const UA_TEL='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit
         await p.call('Emulation.setDeviceMetricsOverride',{width:P.w,height:P.h,deviceScaleFactor:P.tel?2:1,mobile:P.tel,screenOrientation:P.tel?{type:P.w>P.h?'landscapePrimary':'portraitPrimary',angle:P.w>P.h?90:0}:undefined});
         if(P.tel){await p.call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await p.call('Emulation.setUserAgentOverride',{userAgent:UA_TEL,platform:'iPhone'});}
         await p.call('Page.addScriptToEvaluateOnNewDocument',{source:"try{if(!localStorage.cashcarSave)localStorage.cashcarSave=JSON.stringify({tuto:1,sfx:false,mus:false,vox:false,facile:0});}catch(e){}"});
-        await p.call('Page.navigate',{url:BASE+'/?dev=1&lecon=non&plaque=0&'+(mode==='public'?(opt.qpublic!=null?opt.qpublic:'public=1'):'survivant=1&classe=E')});
+        await p.call('Page.navigate',{url:BASE+'/?dev=1&lecon=non&plaque=0&'+(mode==='public'?(opt.qpublic!=null?opt.qpublic:'public=1'):(opt.qsurvivant!=null?opt.qsurvivant:'survivant=1&classe=E'))});
         if(mode==='public'){
           let e0=null;const tI=Date.now();while(Date.now()-tI<90000){e0=await p.ev(ETAT);if(e0.ecran==='home'&&!e0.intro)break;if(e0.intro&&Date.now()-tI>6000)await clic(p,{x:P.w/2,y:P.h/2},P.tel);await dort(1500);}
           if(!(e0.ecran==='home'&&!e0.intro))throw new Error('le menu : pas en 90 s · '+JSON.stringify(e0));
