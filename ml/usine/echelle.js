@@ -93,7 +93,8 @@ function verifier(){
     if(!b.paquet)dire(b.sha===P.sha,'barreau '+b.rang+' « '+b.nom+' » : pilote '+P.rel+(b.sha===P.sha?' a la bonne empreinte':' N\'A PLUS l\'empreinte de l\'echelle'));
     try{charger(P.id+'.js',{source:P.texte});}catch(e){dire(false,'barreau « '+b.nom+' » : le pilote ne se charge pas : '+e.message);continue;}
     const m=b.mesure,main=mainDe(b);
-    if(!m||!Array.isArray(m.paliers)||!m.paliers.length){dire(false,'barreau « '+b.nom+' » : pas de mesure (usine echelle mesurer)');continue;}
+    /* un barreau pas encore mesure n'est pas une panne : choisir.js ne le propose pas, c'est tout */
+    if(!m||!Array.isArray(m.paliers)||!m.paliers.length){lignes.push('  note barreau '+b.rang+' « '+b.nom+' » : pas encore mesure, le jeu ne le propose pas (usine echelle mesurer)');continue;}
     const aJour=m.sha===P.sha&&m.main===marque(main);
     dire(aJour,'barreau '+b.rang+' « '+b.nom+' » ('+(b.paquet?'paquet '+b.paquet+' ':'')+P.id+', main '+marque(main)+') : palier moyen '+U.fr(m.palierMoyen)+(m.suppose?' SUPPOSE (pas mesure en course naturelle)':', '+m.courses+' courses')+(aJour?'':' — MESURE PERIMEE : le pilote a change (usine echelle mesurer)'));
     if(aJour&&!m.suppose&&(m.jeu!==U.shaJeu()||m.instrument!==k))lignes.push('  note « '+b.nom+' » : mesure sur un autre jeu ou un autre instrument ('+m.jeu+') ; `usine echelle mesurer` la refait');
@@ -107,8 +108,8 @@ function verifier(){
 function tableau(){
   const E=lire(),X=index(),L=['L\'ECHELLE DES BOTS (ml/paquet/echelle/echelle.json, ecrite le '+String(E.ecrit||'?').slice(0,16).replace('T',' ')+') : le palier ou chaque barreau meurt, memes '+((E.instrument&&E.instrument.graines)||'?')+' courses pour tous'];
   for(const b of E.barreaux.slice().sort((a,c)=>a.rang-c.rang)){let id='?';try{id=pilote(b,X).id;}catch(e){}const m=b.mesure||{};
-    L.push('  '+String(b.rang).padStart(2)+' '+b.nom.padEnd(13)+' '+String(id).padEnd(13)+' main '+marque(mainDe(b)).padEnd(9)+' palier moyen '+String(m.palierMoyen==null?'?':U.fr(m.palierMoyen)).padStart(5)+
-      (m.suppose?'  (SUPPOSE, pas mesure)':'  median '+String(m.palierMedian==null?'?':m.palierMedian).padStart(2)+' ('+m.q1+' a '+m.q3+'), vie '+String(m.vieMoyenne_s==null?'?':Math.round(m.vieMoyenne_s)).padStart(3)+' s')+'  — '+(b.dit||''));}
+    L.push('  '+String(b.rang).padStart(2)+' '+b.nom.padEnd(13)+' '+String(id).padEnd(13)+' main '+marque(mainDe(b)).padEnd(9)+(m.palierMoyen==null?' PAS ENCORE MESURE (le jeu ne le propose pas)':' palier moyen '+String(U.fr(m.palierMoyen)).padStart(5)+
+      (m.suppose?'  (SUPPOSE, pas mesure)':'  median '+String(m.palierMedian).padStart(2)+' ('+m.q1+' a '+m.q3+'), vie '+String(Math.round(m.vieMoyenne_s)).padStart(3)+' s'))+'  — '+(b.dit||''));}
   return L;
 }
 module.exports={FORMAT,lire,verifier,mesurer,tableau,pilote};

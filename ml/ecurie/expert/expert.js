@@ -45,6 +45,7 @@ const CFG=JSON.parse(fs.readFileSync(CONFIG,'utf8'));
   for(const [k,m] of [['epreuvesMin',1],['graines',1],['regardsMax',1],['alpha',0],['pAbandon',0],['rapportMax',0],['margeNote',0],['repos',0]])nb(CFG.sacre,k,m);
   if(CFG.sacre.dossier)nb(CFG.sacre.dossier,'minutes',0);
   if(CFG.veterans){nb(CFG.veterans,'epreuves',1);nb(CFG.veterans,'graines',0);}
+  if(CFG.centres!=null){nb(CFG,'centres',0);if(CFG.centreElite!=null)nb(CFG,'centreElite',3);}
   if(CFG.simulation&&!/epreuve-simulee\.js$/.test(String(CFG.epreuve)))throw new Error('config.json : "simulation" demande "epreuve": "epreuve-simulee.js"');
   nb(CFG.coffre,'graines',1);for(const k of ['base','pas','entrainement','validation','coffre'])nb(CFG.graines,k,0);
   for(const k of ['genesMin','genesMax','sigma'])nb(CFG.generation0,k,0);
@@ -456,6 +457,22 @@ async function sacre(pop,idx,N,notes){
 }
 
 /* ---------- LES NAISSANCES ---------- */
+/* (12/12) LE CENTRE (config "centres" : combien par generation ; "centreElite" : sur combien de pilotes, 8 par defaut) : un nouveau-ne qui est la
+   MOYENNE des mieux notes, reglage par reglage (les drapeaux et les choix : la valeur la plus frequente ; les deux petits reseaux : poids par
+   poids ; les reglages d'expert : la moyenne de ceux qui ont la regle allumee, si c'est la majorite).
+   Pourquoi : quand les gains a prendre sont petits (3 a 5 % par reglage), aucune note sur 8 epreuves ne distingue un bon pilote d'un chanceux ;
+   la selection garde quand meme un peu plus souvent les bons reglages. Leur moyenne additionne ces petits avantages et gomme le hasard de
+   chacun. Mesure au banc d'essai de la selection (banc-selection.js, variante « centre ») : voir LISEZ-MOI.md, « Le rythme de la selection ». */
+function centreDe(E){
+  const g=copier(E[0].genome),n=E.length,moy=V=>V.reduce((a,c)=>a+c,0)/V.length;
+  for(const b of Gn.BORNES){if(b.fige)continue;const V=E.map(v=>v.genome.A[b.cle]);if(!V.every(v=>typeof v==='number'&&isFinite(v)))continue;
+    if(b.type==='reel')g.A[b.cle]=moy(V);else if(b.type==='entier')g.A[b.cle]=Math.round(moy(V));
+    else{const C=new Map();for(const v of V)C.set(v,(C.get(v)||0)+1);let m=V[0];for(const [v,k] of C)if(k>C.get(m))m=v;g.A[b.cle]=m;}}
+  for(const t of ['WV','WS'])for(let i=0;i<g[t].length;i++){let s=0;for(const v of E)s+=v.genome[t][i];g[t][i]=s/n;}
+  Gn.reparer(g,CFGG);
+  const x={};for(const b of GX){const V=E.map(v=>xRepare(v.x)[b.cle]),al=b.eteint!=null?V.filter(v=>v!==b.eteint):V;x[b.cle]=b.eteint!=null&&al.length*2<=n?b.eteint:moy(al);}
+  return {genome:g,x:xRepare(x)};
+}
 function renouveler(pop,notes){
   const rng=Gr.mulberry32(pop.rng),G=pop.generation,par=notes.par;
   const ordre=pop.vivants.filter(v=>v.id!==pop.champion.id).sort((a,b)=>cmp(par[b.id].note,par[a.id].note));   /* le pire d'abord */
@@ -464,10 +481,15 @@ function renouveler(pop,notes){
   const gardes=pop.vivants.filter(v=>!dehors.has(v.id)),vus=new Set(gardes.map(v=>v.id)),ch=vivant(pop,pop.champion.id),nes=[];
   const tournoi=()=>{let m=null;for(let i=0;i<CFG.tournoi;i++){const v=gardes[rng.entier(gardes.length)];if(!m||par[v.id].note<par[m.id].note)m=v;}return m;};
   const aNaitre=Math.max(0,CFG.population-gardes.length);
+  /* les centres : la moyenne des `centreElite` mieux notes parmi ceux qui restent (le premier tel quel, les suivants avec une mutation ordinaire) */
+  const NC=CFG.centres|0,elite=NC?gardes.filter(v=>par[v.id]&&par[v.id].n>0&&!v.sansRetouches).sort((a,b)=>cmp(par[a.id].note,par[b.id].note)).slice(0,CFG.centreElite||8):[];
   for(let i=0;i<aNaitre;i++){
     let g,x,parents,origine,essais=0;
     do{
       if(i<CFG.immigres){g=Gn.muter(ch.genome,rng,{phase:phaseDe(G),cfg:CFGG,genes:CFG.immigreGenes,sigma:CFG.immigreSigma}).genome;x=muterX(ch.x,rng);parents=[ch.id];origine='immigre';}
+      else if(essais===0&&i<CFG.immigres+NC&&elite.length>=3){const c=centreDe(elite);g=c.genome;x=c.x;
+        if(i>CFG.immigres){g=Gn.muter(g,rng,{phase:phaseDe(G),cfg:CFGG}).genome;x=muterX(x,rng);}
+        parents=elite.map(v=>v.id);origine='centre';}
       else{const p1=tournoi();
         if(rng.suivant()<CFG.pCroisement){let p2=tournoi();for(let e=0;e<5&&p2.id===p1.id;e++)p2=tournoi();
           g=Gn.muter(Gn.croiser(p1.genome,p2.genome,rng),rng,{phase:phaseDe(G),cfg:CFGG}).genome;x=muterX(croiserX(p1.x,p2.x,rng),rng);parents=[p1.id,p2.id];origine='croisement';}

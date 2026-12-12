@@ -15,24 +15,17 @@ coupure de courant ou un redémarrage, la même commande reprend où on en étai
 
 ## Sur le Xeon (4 cœurs) : l'expert
 
-La première fois, pour lui dire où est la pépinière de la mine (il s'en souvient ensuite) :
+**Depuis le 12/12, l'expert s'entraîne sur toutes les maps, sous l'usine** (sélection générale : `ml\ecurie\expert\etat`, `config.json`).
+Pour le lancer ou le reprendre : `ml\usine.cmd expert`. Le Xeon fait jouer **6 épreuves à la fois** (mesuré le 12/12 : +33 % d'épreuves par
+heure par rapport à 3 ; les résultats sont les mêmes au mètre près). Pour changer ce nombre : `ml\usine.cmd expert --n 6` (il s'en souvient).
 
-```
-ml\usine.cmd expert --etat ml\ecurie\expert\etat-xeon-mine --config ml\ecurie\expert\config-mine.json --n 3
-```
+La pépinière de la mine (grotte seule) est à l'arrêt, gardée entière dans `ml\ecurie\expert\etat-xeon-mine`. Pour y revenir :
+`ml\usine.cmd arreter expert`, puis `ml\usine.cmd expert --etat ml\ecurie\expert\etat-xeon-mine --config ml\ecurie\expert\config-mine.json`.
 
-Les fois suivantes : `ml\usine.cmd expert`.
-
-**Le 11/12, la pépinière de la mine tourne encore par son ancien lanceur** (le tableau dit « la selection tourne HORS de l'usine »). Tant
-que c'est le cas, l'usine ne la sort pas de son plateau et ne promeut rien. Pour la lui confier (rien n'est perdu, la génération en cours
-reprend) :
-
-```
-ml\usine.cmd arreter expert
-ml\usine.cmd expert
-```
-
-La première commande rend la main quand les épreuves en cours sont finies (quelques minutes) ; `ml\usine.cmd tableau` dit quand c'est fait.
+**La boucle de sélection a changé le 12/12** (sacre « au dossier », vétérans, 20 pilotes et 8 naissances par génération) : deux fois plus de
+progrès à calcul égal au banc d'essai, quatre fois moins de faux champions. Les chiffres et les limites : `ml/ecurie/expert/LISEZ-MOI.md`,
+« Le rythme de la sélection ». Tout est dans `ml/ecurie/expert/config.json` ; une usine en marche prend les changements de ce fichier et de
+`expert.js` à la génération suivante, sans arrêt.
 
 ## Sur le Ryzen : les bots tout public (et l'expert si tu veux)
 
@@ -90,6 +83,18 @@ tout seul : il faut relancer à la main.
 
 Pour que le paquet parte sur GitHub après chaque promotion : ajouter `--envoyer` une fois (`ml\usine.cmd public --envoyer`). À la main :
 `ml\usine.cmd envoyer`. Il ne pousse jamais sur `main`.
+
+## Des bots au niveau du joueur (12/12)
+
+Le jeu ne choisit pas ses bots au hasard : `ml/paquet/echelle/echelle.json` les range du plus faible au plus fort (chaque barreau est mesuré
+sur les mêmes 32 courses), et `ml/paquet/choisir.js` rend les bots à mettre face à un joueur d'après les paliers qu'il atteint. Mode d'emploi
+pour le jeu : `ml/paquet/LISEZ-MOI.md`, « Des bots au niveau du joueur ».
+
+- `ml\usine.cmd echelle` : voir l'échelle.
+- **Quand un bot du paquet est remplacé par un meilleur** (une promotion), le jeu n'a rien à changer : les barreaux `tout-public`, `avance`
+  et `expert` suivent le titulaire. Il reste à remesurer : `ml\usine.cmd echelle mesurer` (10 à 60 min par barreau qui a changé ; à lancer
+  quand la sélection est à l'arrêt ou en acceptant qu'elle ralentisse), puis `ml\usine.cmd envoyer`.
+- Le barreau `expert` (main de robot) n'est joué en course naturelle qu'avec `ml\usine.cmd echelle mesurer --avec-robot` (jusqu'à 3 h).
 
 ## Si le tableau dit…
 

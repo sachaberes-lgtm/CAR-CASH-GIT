@@ -28,7 +28,9 @@ const VARIANTES={
   avant:{dit:'la boucle d\'avant le 12/12 (sacre en paire, 3 regards, alpha 0,05 ; tous jouent 8 graines ; 3 a la fois)',neff:3,cfg:{population:16,renvois:4,sacre:SACRE_AVANT,veterans:null}},
   dossier:{dit:'le sacre au dossier (6 regards, alpha 0,015), 6 a la fois',neff:4,cfg:{population:16,renvois:4,sacre:SACRE_DOSSIER,veterans:null}},
   veterans:{dit:'le sacre au dossier + les veterans (48 epreuves) ne jouent que 2 graines, 6 a la fois',neff:4,cfg:{population:16,renvois:4,sacre:SACRE_DOSSIER,veterans:{epreuves:48,graines:2}}},
-  large:{dit:'comme « veterans », avec 20 pilotes et 8 naissances par generation',neff:4,cfg:{population:20,renvois:8,sacre:SACRE_DOSSIER,veterans:{epreuves:48,graines:2}}}
+  large:{dit:'comme « veterans », avec 20 pilotes et 8 naissances par generation',neff:4,cfg:{population:20,renvois:8,sacre:SACRE_DOSSIER,veterans:{epreuves:48,graines:2}}},
+  centre:{dit:'comme « large », et 2 des 8 naissances sont le centre (la moyenne) des 8 mieux notes',neff:4,cfg:{population:20,renvois:8,sacre:SACRE_DOSSIER,veterans:{epreuves:48,graines:2},centres:2,centreElite:8}},
+  centreSeul:{dit:'la boucle d\'avant (16 pilotes, 4 naissances, sacre en paire) + 1 centre par generation, 3 a la fois',neff:3,cfg:{population:16,renvois:4,sacre:SACRE_AVANT,veterans:null,centres:1,centreElite:8}}
 };
 const COUT=l=>35+1.15*(l.expo_s||0);
 const lire=f=>{try{return fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(s=>{try{return JSON.parse(s);}catch(e){return null;}}).filter(Boolean);}catch(e){return [];}};

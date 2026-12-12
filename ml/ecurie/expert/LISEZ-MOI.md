@@ -2,6 +2,63 @@
 
 Écrit pour quelqu'un qui ne lit pas le code. Branche `bots-ecurie`. Rien ne change dans le jeu.
 
+## Le rythme de la sélection (12/12/2026) : ce qui a changé dans la boucle, et ce que ça vaut
+
+**Ce qui a été mesuré avant de toucher à quoi que ce soit** (pépinière de la mine, 8 975 épreuves, 740 h de calcul) :
+
+- seulement **37 %** du temps de calcul est du temps passé au palier 30 (le reste : charger le jeu, bâtir la route, rejoindre le portail) ;
+- les sacres prennent **32 %** du calcul, dont la moitié à faire rejouer le champion, dont on connaît déjà le rythme par des centaines d'épreuves ;
+- **41 %** du temps d'entraînement sert à rejouer des pilotes qui ont déjà 40 épreuves ou plus ; **24 %** seulement aux nouveau-nés ;
+- le Xeon a 4 cœurs et 8 fils, la sélection en occupait 3 (`projection.js` ne consomme presque rien) ;
+- la règle du sacre de `config.json` (16 graines, 3 regards, alpha 0,05) **sacre 8 % des prétendants qui ne valent pas mieux que le champion**
+  (`puissance-sacre.js`, 20 000 duels tirés), et chaque sacre déclenche le long examen de l'usine contre le paquet.
+
+**Ce qui a changé** (tout est une clé de `config.json`, aucune n'entre dans l'époque : aucune épreuve déjà jouée n'est perdue) :
+
+| changement | clé | avant | maintenant |
+|---|---|---|---|
+| le sacre « au dossier » : le prétendant joue seul, il est comparé à tout ce que le champion a joué depuis son sacre (jamais choisi) | `sacre.dossier` | le champion rejoue chaque graine | `{"minutes": 200}` (en dessous, il rejoue encore) |
+| plus de regards, seuil plus sévère | `sacre.regardsMax`, `sacre.alpha` | 3 ; 0,05 | 6 ; 0,015 |
+| les vétérans (48 épreuves ou plus) ne jouent que 2 des 8 graines de la génération ; le champion joue toujours tout | `veterans` | tous jouent 8 graines | `{"epreuves": 48, "graines": 2}` |
+| une population plus large, deux fois plus de naissances | `population`, `renvois` | 16 ; 4 | 20 ; 8 |
+| 6 épreuves à la fois sur le Xeon (réglage du PC, `ml\usine.cmd expert --n 6`) | usine | 3 | 6 |
+
+**Ce que ça vaut, mesuré :**
+
+1. *6 à la fois* : 6 épreuves connues rejouées à côté de l'usine (donc 6 en parallèle) : même mort au même mètre que seules, chacune 1,5 fois
+   plus lente → **+33 % d'épreuves par heure**.
+2. *La règle du sacre, par tirage* (`node ml/ecurie/expert/puissance-sacre.js`, 20 000 duels par case) :
+
+   | le prétendant… | avant : sacré | maintenant : sacré | épreuves par tentative (avant → maintenant) |
+   |---|---|---|---|
+   | meurt 10 % plus | 3,9 % | 0,7 % | 53 → 34 |
+   | est égal au champion (fausse alerte) | **8,0 %** | **3,2 %** | 59 → 45 |
+   | meurt 10 % moins | 16,7 % | 11,3 % | 65 → 57 |
+   | meurt 20 % moins | 30,8 % | 33,0 % | 68 → 61 |
+   | meurt 30 % moins | 53,5 % | 66,2 % | 66 → 53 |
+   | meurt 50 % moins | 93,2 % | 98,9 % | 51 → 25 |
+
+   Autrement dit : 2,5 fois moins de faux champions, les vrais progrès de 20 % et plus sont vus au moins aussi souvent, pour moins cher.
+   Elle ne voit toujours pas un progrès de 10 % : aucune règle ne le peut à ce prix (il faut environ 700 morts).
+3. *La boucle entière, à budget de calcul égal* (`node ml/ecurie/expert/banc-selection.js` : la vraie boucle de `expert.js` sur une épreuve
+   simulée où le vrai rythme de chaque pilote est connu ; 10 jours de Xeon par course, 4 tirages par case) :
+
+   | | monde « riche » (beaucoup de petits gains) : vrai rythme du champion après 10 jours, parti de 0,41 | monde « pauvre » (plus rien à prendre) | faux sacres (prétendant égal) | pilotes nés |
+   |---|---|---|---|---|
+   | la boucle d'avant | 0,371 (−9,5 %) | 0,411 | 18 sur 159 et 19 sur 223 | 294 |
+   | **la boucle de maintenant** (« large ») | **0,332 (−19 %)** | 0,413 | 6 sur 230 et 6 sur 338 | 780 |
+
+   Deux fois plus de progrès dans le monde où il y a à gagner, aucun recul dans celui où il n'y a rien, quatre fois moins de faux sacres.
+
+**Ce qui a été essayé et n'est PAS allumé** : le sacre au dossier seul (0,367 : pas mieux qu'avant, seulement moins de faux sacres) ; les
+vétérans sans élargir la population (0,393 : moins bien) ; une naissance « centre », la moyenne des 8 mieux notés (clé `centres`, variantes
+`centre` et `centreSeul` du banc : 0,354 et 0,374, pas mieux que « large »). Le code du centre reste, éteint.
+
+**Les limites, dites** : le banc d'essai compare des boucles dans un monde simulé ; il ne dit pas combien de petits gains restent dans le vrai
+jeu. D'une course à l'autre l'écart est grand (0,296 à 0,37 pour « large ») : 4 tirages disent le sens, pas le chiffre exact. Et le banc montre
+aussi le vrai frein : quand chaque gain vaut 3 à 5 %, la meilleure boucle ne prend que 19 % en dix jours. Pour aller plus vite que ça, il faut
+des gains plus gros : une règle de plus dans le cerveau, là où l'expert meurt (ville et grotte d'abord).
+
 ## En une minute
 
 1. **Le but, dans les mots de Sacha** : l'expert, « meme au palier 30 a vitesse max il doit etre tellement bon qu'il ne meurt pas ou tres
