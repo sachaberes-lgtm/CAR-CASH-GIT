@@ -520,4 +520,150 @@ body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
 /* GO! n'existe que par son animation : sans mouvement (règle plus haut, #multi *), il reste lisible le temps de sa classe */
 @media (prefers-reduced-motion:reduce){#multi #mdGo.on{opacity:1}}
 html[data-reduced-motion="1"] #multi #mdGo.on{opacity:1}
+/* ===== LE TÉLÉPHONE, DEBOUT ET COUCHÉ (2026-12-12, session TÉLÉPHONE, Sacha : « tu adaptes la version au téléphone, mode vertical horizontal ») =====
+   MESURÉ dans un vrai Chrome sans écran (outils/multi/telephone-mesures.cjs) à 844 x 390 et 667 x 375 couché, 390 x 844 et 375 x 667 debout, encoches simulées.
+   Ce qui clochait : JOUER coupé de 2 px et l'entrée qui défilait (couché) ; le pseudo dans une case de 100 px et une plaque de timbre-poste (debout) ; la recherche
+   qui défilait de 37 à 114 px ; le classement de 27 à 141 px (REJOUER hors de l'écran) ; la carte du pouvoir SOUS la colonne de course ; la carte du pilote SOUS la
+   touche FIGURE au départ ; le spectateur au milieu de l'image, sur la colonne et sur la jauge de nitro ; des textes de 6 et 7 px ; des blasons de 42 px sous le doigt.
+   Tout est gardé par la taille de l'écran (l'ordinateur, 1280 x 720, ne voit rien de ceci) ; rien ici ne retire d'image : ce n'est que de la mise en page. */
+/* ---------- ce qu'on touche fait 44 px au moins ; ce qu'on lit, 8 px au moins ---------- */
+@media (max-width:560px),(orientation:landscape) and (max-height:440px){
+  #multi .muCran{min-width:44px;min-height:44px}
+  #mpAnn em{font-size:8px}
+  #multi .mdGrille small{font-size:max(8px,.62em);max-width:58%}
+  /* SPECTATEUR : l'étiquette quitte le milieu du haut (elle tombait sur la jauge de nitro et sur l'argent) pour le bord droit, sous la touche pause, à la hauteur de la colonne */
+  #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 14px);transform:none;top:var(--muY,calc(var(--sT,0px) + 112px))}
+}
+/* FIGURE / GAZ au doigt : « -25% NITRO » passe de 6 à 8 px, sur deux lignes ; couché, la touche fait 80 px (à 72, FIGURE dépassait de son cadre) */
+html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.25;letter-spacing:0;white-space:normal;width:min-content;text-align:center}
+@media (max-height:420px){html:not(.pcClavier) body.touch #multi #mdCmd button{width:80px;height:80px;gap:5px}}
+/* LA CARTE DU PILOTE (les plans de présentation) ne passe plus sous FIGURE : debout elle monte au-dessus de la touche, couché elle se range à sa droite */
+@media (orientation:portrait){html:not(.pcClavier) body.touch #multi #mdCarte{bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px + 88px + 14px)}}
+@media (orientation:landscape){
+  html:not(.pcClavier) body.touch #multi #mdCarte{left:calc(var(--hudD,16px) + 8px + 88px + 16px);max-width:calc(100vw - var(--hudD,16px)*2 - 230px)}
+  html:not(.pcClavier) body.touch.gaucher #multi #mdCarte{left:max(4vw,calc(env(safe-area-inset-left,0px) + 12px))}
+}
+/* LA CARTE DU POUVOIR et LA COLONNE : multi-ecrans.js (E.calerCarte) mesure le bord droit et le bas de la colonne (--muColD, --muColB, posés sur <html> : la carte vit hors de #multi).
+   Couché : la carte se centre dans ce qui reste À DROITE de la colonne. Debout : elle passe DESSOUS. Elle était écrite sous la colonne, illisible à moitié.
+   (Sous 440 px de haut seulement : le cadre 844 x 475 de l'ordinateur a le même chevauchement sur les cartes longues, mais il ne devait pas changer ici.) */
+@media (orientation:landscape) and (max-height:440px){
+  body.muEnCourse #mpAnn{left:calc((var(--muColD,calc(env(safe-area-inset-left,0px) + 236px)) + 100vw - env(safe-area-inset-right,0px))/2);
+    max-width:calc(100vw - env(safe-area-inset-right,0px) - 20px - var(--muColD,calc(env(safe-area-inset-left,0px) + 236px)))}
+}
+@media (orientation:portrait) and (max-width:560px){
+  body.muEnCourse #mpAnn{top:calc(var(--muColB,312px) + 10px);max-width:calc(100vw - 28px)}
+}
+/* ---------- DEBOUT ---------- */
+@media (orientation:portrait) and (max-width:560px){
+  /* l'entrée : le pseudo prend toute la largeur à côté du blason, la plaque passe dessous, en grand (elle faisait 97 px de large) */
+  #multi .muPilote{flex-wrap:wrap;gap:12px 14px;padding:14px 14px 14px 18px}
+  #multi .muPilP{flex:0 0 100%;flex-direction:row;align-items:center;gap:12px}
+  #multi .muPilP>small{align-self:center;flex:none}
+  #multi #muPlq{flex:1 1 0;min-width:0;max-width:236px;margin-left:auto}
+  /* JOUER (le choix) : « SURVIVANT » était coupé par le bord de son panneau à 375 px ; l'étiquette EN LIGNE tombait sur le drapeau — le pictogramme descend, l'étiquette reste en haut */
+  #multi .muMode .mmT{font-size:min(var(--f5),3.9vw)}
+  #multi .muModeI{min-height:128px;place-items:end center;padding-bottom:16px;box-sizing:border-box}
+  /* les titres tiennent sur une ligne */
+  #multi .muOver{font-size:min(var(--f7),5.4vw)}
+  #multi #muRechT{font-size:min(var(--f6),4.1vw)}
+  /* le spectateur : un pseudo de 9 signes et sa place (« WWWWWWWWW · 3e ») finissaient en « … » */
+  #multi .muQui b{font-size:min(var(--f4),3.3vw)}
+  /* les listes de huit pilotes (recherche, classement) : leurs lignes rendent de la hauteur quand l'écran en manque (de 46 à 32 px, de 50 à 36 px) au lieu de faire défiler la page */
+  /* (la liste est une grille dont les rangées vont de --lm à leur taille d'origine ; son plancher = le nombre de lignes x --lm, compté par :has — sans :has, 8 lignes) */
+  #multi #muRecherche>.muListe,#multi #muFin>.muListe{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;flex:0 1 auto;min-height:calc(var(--n,8)*var(--lm) + 4px)}
+  #multi #muRecherche>.muListe{--lm:32px;grid-auto-rows:minmax(var(--lm),46px)}
+  #multi #muFin>.muListe{--lm:36px;grid-auto-rows:minmax(var(--lm),50px)}
+  #multi .muListe:has(>:nth-child(1)){--n:1}
+  #multi .muListe:has(>:nth-child(2)){--n:2}
+  #multi .muListe:has(>:nth-child(3)){--n:3}
+  #multi .muListe:has(>:nth-child(4)){--n:4}
+  #multi .muListe:has(>:nth-child(5)){--n:5}
+  #multi .muListe:has(>:nth-child(6)){--n:6}
+  #multi .muListe:has(>:nth-child(7)){--n:7}
+  #multi .muListe:has(>:nth-child(8)){--n:8}
+  #multi #muRecherche .muLg,#multi #muFin .muLg{min-height:0}
+  #multi .muN2{gap:5px}
+  /* le classement : « DANS LE VIDE · 1240 M » finissait en « … » à 375 px — la ligne se serre un peu, la cause et la distance se lisent en entier */
+  #multi .muLg2{gap:8px;padding-left:14px;padding-right:10px}
+  #multi .muLg2 .muNo{width:26px}
+  #multi .muN2 small{letter-spacing:0}
+}
+/* debout, peu de hauteur (375 x 667, 360 x 640) : les marges fondent */
+@media (orientation:portrait) and (max-width:560px) and (max-height:720px){
+  #multi .muP{padding-top:calc(var(--sT,0px) + 10px);padding-bottom:calc(var(--sB,0px) + 12px)}
+  /* le RETOUR du bas (.mDock, la charte) déborde de 18 px dans la marge du bas de son écran : avec une marge plus courte, l'écran défilait de la différence */
+  #multi .mDock{margin-bottom:-12px;padding-bottom:10px}
+  #multi .mHead{margin:2px 0 14px;gap:10px}
+  #multi #muRecherche>.mHead{margin-bottom:12px}
+  #multi .muRechP{padding-top:8px;padding-bottom:8px}
+  #multi .muRechB .muBl{--bt:2!important}
+  #multi #muRecherche>.muListe{margin-top:10px}
+  #multi #muRecherche>.muPrepa>.mSec{margin-top:10px}
+  #multi .muConseil{margin-top:10px;padding-top:9px;padding-bottom:8px;line-height:1.6}
+  #multi .muOver{margin-top:6px}
+  #multi .muCause{margin-top:8px}
+  #multi #muJgFin{margin-top:10px;padding-top:8px;padding-bottom:10px}
+  #multi #muFin>.mSec{margin-top:12px}
+  #multi .muBas{padding-top:14px}
+  #multi #muEntree .muBas{padding-top:12px}
+  #multi #muEntree>.muProgT{margin-top:14px}
+  #multi .muRegle{margin-top:8px;line-height:1.8}
+  #multi .muPilB .muBl{--bt:3!important}
+  #multi .muFin2>.pbCarre,#multi .muFin2>.pbtn.big{min-height:60px}
+  #multi #muEntree .muBas>.pbtn.big{min-height:64px}
+}
+/* couché et étroit (667 x 375, 640 x 360) : les marges de côté fondent, les listes à deux colonnes respirent */
+@media (orientation:landscape) and (max-height:440px) and (max-width:700px){
+  #multi .muP{padding-left:max(calc(var(--sL,0px) + 28px),calc(50% - 320px));padding-right:max(calc(var(--sR,0px) + 28px),calc(50% - 320px))}
+}
+/* ---------- COUCHÉ (sous 440 px de haut : un vrai téléphone, pas le cadre de l'ordinateur) ---------- */
+@media (orientation:landscape) and (max-height:440px){
+  /* la marge du bas : 6 px au-dessus de la barre du téléphone, 12 px au moins (sans barre, la lèvre de JOUER / REJOUER touchait le bord) */
+  #multi .muP{--bas:max(6px,calc(12px - var(--sB,0px)));padding-top:calc(var(--sT,0px) + 6px);padding-bottom:calc(var(--sB,0px) + var(--bas))}
+  /* le RETOUR du bas (.mDock, la charte) déborde de 18 px dans la marge du bas de son écran et compte une 2e fois la barre du téléphone : l'écran défilait de 8 à 12 px pour rien */
+  #multi .mDock{margin-bottom:calc(-1*var(--bas));padding-top:10px;padding-bottom:8px}
+  /* l'entrée : JOUER était coupé de 2 px au-dessus de la barre du téléphone ; le champ du pseudo reprend ses 44 px (il en faisait 34) */
+  #multi #muPseudo{height:44px}
+  #multi .muPilC{gap:3px}
+  #multi #muEntree>.muPilote{padding-top:3px;padding-bottom:3px}
+  #multi #muEntree>.muProg{margin-top:4px;padding-bottom:8px}
+  #multi #muEntree .muBas{padding-top:4px}
+  #multi #muEntree .muBas>.pbtn.big{min-height:50px}
+  /* la recherche : elle défilait de 37 px, et de 90 une fois la partie trouvée */
+  #multi #muRecherche>.mHead{margin:0 0 8px;gap:8px}
+  #multi #muRechT{font-size:var(--f5)}
+  #multi .muRechP{padding-top:6px;padding-bottom:6px}
+  #multi .muRechB .muBl{--bt:2!important}
+  #multi .muRechC{gap:6px}
+  #multi .muRechC>b{font-size:var(--f6)}
+  #multi #muRecherche>.muListe{margin-top:8px}
+  #multi #muRecherche .muLg{min-height:30px}
+  #multi #muRecherche>.muPrepa>.mSec{margin-top:8px}
+  #multi .muConseil{margin-top:8px;padding-top:7px;padding-bottom:6px;line-height:1.6}
+  #multi #muRecherche .mBack{min-height:46px}
+  /* le classement : REJOUER sortait de 17 px par le bas */
+  #multi .muOver{margin-top:0;font-size:var(--f5)}
+  #multi .muCause{margin-top:5px}
+  #multi #muJgFin{margin-top:6px;padding-top:6px;padding-bottom:8px}
+  #multi #muJgFin .muJgM{gap:10px}
+  #multi #muFin>.muListe{margin-top:8px}
+  #multi #muFin .muLg{min-height:32px}
+  #multi .muN2{gap:4px}
+  /* (à 667 px de large la 2e colonne du classement sortait de 26 px par la droite : les colonnes ne s'élargissent plus avec leur texte, la ligne se serre) */
+  #multi .muListe{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #multi .muLg2{gap:8px;padding-left:14px;padding-right:8px}
+  #multi .muLg2 .muNo{width:26px}
+  #multi .muLg2 .muCar{width:34px}
+  #multi .muN2 small{letter-spacing:0}
+  #multi #muFin .muBas{padding-top:8px}
+  #multi .muFin2>.pbCarre,#multi .muFin2>.pbtn.big{min-height:48px}
+  /* le spectateur : tout sur UNE ligne en bas (◀ qui je regarde ▶ QUITTER), ma place au-dessus — il couvrait le milieu de l'image et le bas de la colonne */
+  #multi #muSpect{background:linear-gradient(180deg,transparent 72%,rgba(7,5,15,.7))}
+  #multi .muSpectB{flex-flow:row wrap;align-items:stretch;gap:6px 12px}
+  #multi .muSpectS{order:-1;flex:0 0 100%}
+  #multi .muSuivi{flex:1 1 0;min-width:0}
+  #multi .muSuivi>.pbCarre{width:52px;min-width:52px;min-height:50px}
+  #multi .muQui{padding:5px 12px;gap:6px}
+  #multi #muSpectQuit{flex:none;width:auto;min-width:0;min-height:50px;padding-left:18px;padding-right:18px}
+}
 </style>
