@@ -13431,6 +13431,16 @@ html.bqA body #garage #gBq #gBqPan.bqaB .bqRail .bcK.bcA .bcN.deux{white-space:n
 #multi .muCran:focus-visible{outline:2px solid var(--cl,#fff);outline-offset:2px}
 #multi .muCran.muSel::after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-6px;width:12px;height:8px;background:var(--cl,#fff);
   clip-path:polygon(4px 0,8px 0,8px 4px,12px 4px,12px 8px,0 8px,0 4px,4px 4px)}
+/* (12/12, Sacha) la fiche de la classe touchée : 1er prix et durée de la course */
+#multi .muCran.muVue .muBl{filter:none}
+#multi .muCran.muVue{outline:2px dashed var(--cl,#fff);outline-offset:3px}
+#multi .muFiche{display:flex;justify-content:center;gap:10px;margin:14px 0 0}
+#multi .muFiche:empty{display:none}
+#multi .muFi{flex:1 1 0;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border:2px solid var(--cl,#fff);background:rgba(0,0,0,.28);text-align:center}
+#multi .muFi small{font-size:var(--f0);letter-spacing:1px;color:var(--tx3)}
+#multi .muFi b{font-size:var(--f2);letter-spacing:1px;color:#fff}
+#multi .muFi b.muFiOr{color:#ffd75e}
+#multi .muFi i{font-style:normal;font-size:var(--f0);color:var(--tx3)}
 #multi .muRegle{margin:16px 0 0;font-size:var(--f0);line-height:2.1;letter-spacing:1px;text-align:center;color:var(--tx3)}
 #multi .muRegle em{font-style:normal;color:var(--tx2)}
 #multi #muEntree .muBas{gap:16px;padding-top:18px}
@@ -14006,8 +14016,10 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
       <span class="muPilP"><small>TA PLAQUE</small><canvas id="muPlq" width="512" height="128" aria-hidden="true"></canvas></span></label>
     <!-- la jauge de classe du VRAI pilote (multi-ecrans.js : E.jaugeFixe) -->
     <div class="muJg" id="muJgE"></div>
-    <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai">ESSAI<i> : TOUCHE UN BLASON</i></span></div>
+    <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai"><i>TOUCHE UNE LETTRE</i></span></div>
     <div class="muProg" id="muProg"></div>
+    <!-- (12/12, Sacha) la classe touchée : ce que rapporte la 1re place et combien dure la course (multi-ecrans.js : E.poseClasse) -->
+    <div class="muFiche" id="muFiche" aria-live="polite"></div>
     <div class="muRegle" id="muCoupInfo"></div>
     <div class="muErr" id="muErr1" role="status"></div>
     <div class="muBas">
@@ -105361,12 +105373,12 @@ MULTI.veille=function(){
   if(n-MULTI._recuA>(MULTI.on?MULTI.MUET:MULTI.MUET_SALLE)){ MULTI.mes.muets=(MULTI.mes.muets|0)+1; try{ w.close(); }catch(e){} MULTI.perteLien(w,50); }
 };
 MULTI.creer=function(pseudo,classe){ /* classe : E à S (2026-12-12, le couperet par classe ; la session RÉCOMPENSES la donnera) — `?classe=S` pour essayer */
-  const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:(MULTI.classeEssai||classe)}); };
+  const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:classe}); };
 /* ===== LA PARTIE PUBLIQUE (2026-12-12, serveur : « chercher » / « annuler », voir serveur-multi/LISEZ-MOI.md) =====
    MULTI.chercher(pseudo,classe) : le serveur range le joueur dans une salle publique de sa classe (bienvenue puis salle{publique:true,departDans}) ; elle part seule
    à 8 humains ou 20 s après le premier arrivé, complétée par des bots. Ni bot+ ni lancer dans une salle publique. MULTI.annuler() rend la place (réponse « annule »). */
 MULTI.chercher=function(pseudo,classe){ const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); /* (12/12) montee : je suis dans mes 25 derniers points (PILOTE.zone, multi-recompenses.js) et je joue MA classe (pas un essai d'une autre) : le serveur me met dans la classe du dessus, contre ses plus faibles */
-  const cl9=q9?q9[1]:(classe||MULTI.classeEssai||'E'); let mt9=false; try{ mt9=!q9&&PILOTE.zone()&&PILOTE.nom(PILOTE.etat().c)===cl9; }catch(e){}
+  const cl9=q9?q9[1]:(classe||'E'); let mt9=false; try{ mt9=!q9&&PILOTE.zone()&&PILOTE.nom(PILOTE.etat().c)===cl9; }catch(e){}
   MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:cl9,montee:mt9}); };
 MULTI.annuler=function(){ MULTI.dire({t:'annuler'}); };
 /* ===== LE CHOIX PROVISOIRE DE LA CLASSE (2026-12-12, Sacha : « rajoute un bouton provisoire au début pour pouvoir choisir le niveau de classe des bots E, D, C… ») =====
@@ -105374,7 +105386,9 @@ MULTI.annuler=function(){ MULTI.dire({t:'annuler'}); };
    Le choix se fait sur l'écran d'entrée du SURVIVANT, en touchant un des 6 BLASONS de la progression (multi-ecrans.js : E.choisirClasse, qui écrit
    MULTI.classeEssai et `localStorage.cashcarMultiClasseEssai` puis redessine tout). La classe choisie part avec JOUER (MULTI.chercher) et CRÉER UNE SALLE
    (MULTI.creer), et reste d'une fois sur l'autre. PROVISOIRE : `?classechoix=0` rend la classe du pilote et fige les blasons. */
-MULTI.classeEssai=(function(){ try{ const c=localStorage.getItem('cashcarMultiClasseEssai'); return /^[EDCBAS]$/.test(c||'')?c:''; }catch(e){ return ''; } })();
+/* (12/12 nuit, Sacha : « on doit pas pouvoir choisir sa classe, ça doit être un rang qu'on gagne ») LE CHOIX PROVISOIRE EST RETIRÉ : la classe est celle du pilote ;
+   toucher un blason n'en montre que la fiche. L'ancien choix gardé en mémoire est effacé. */
+try{ localStorage.removeItem('cashcarMultiClasseEssai'); }catch(e){}
 MULTI.rejoindre=function(code,pseudo){ MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
 MULTI.pret=function(v){ MULTI.dire({t:'pret',v:!!v}); };
 MULTI.bot=function(n){ MULTI.dire({t:'bot',n:n}); };
@@ -106127,7 +106141,7 @@ window.dbgBanc=function(){ return {id:SP.id,lien:SP.ws?SP.ws.readyState:-1,t0:SP
 MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
-    noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,chauffe:0,nTenu:false,nBon:false,nDn:0,nUp:0,CHAUFFE_S:2.2,
+    noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,chauffe:0,nTenu:false,nTenuH:0,nBon:false,nDn:0,nUp:0,CHAUFFE_S:2.2,
     S_CAR:23,S_LIGNE:28.2,PAS:6.2,RANG:9,CRAN:1.6,/* (12/12 soir, Sacha : « les voitures au départ rangées en décalé, comme dans Mario ») dans une rangée, chaque place recule de CRAN mètres par rapport à sa voisine de gauche : un escalier, la pole devant à gauche. S_CAR et S_LIGNE avancés de 6 m pour loger l'escalier. *//* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:6500/* (12/12) 2,5 s → 6,5 s : les bots rejoignent tous la même trajectoire enregistrée ; en 2,5 s ils se ruaient en tas au même point juste après le départ */};
   const V=function(){ return new THREE.Vector3(); };
   const F1={p:V(),t:V(),n:V(),b:V()};
@@ -106290,8 +106304,7 @@ MULTI.D=(function(){
       const ch=['#ff3ec8','#ffd75e',acc];
       for(let k=0;k<3;k++){ c.fillStyle=ch[k]; const yy=y(D.S_LIGNE+7+k*4), n=Math.max(4,Math.round(2*R/7));
         for(let i=0;i<n;i++){ const cx=(i+.5)*W/n; c.beginPath(); c.moveTo(cx,yy-1.6*PX); c.lineTo(cx+2.2*PX,yy+.6*PX); c.lineTo(cx+2.2*PX,yy+1.9*PX); c.lineTo(cx,yy-.3*PX); c.lineTo(cx-2.2*PX,yy+1.9*PX); c.lineTo(cx-2.2*PX,yy+.6*PX); c.fill(); } }
-      c.save(); c.translate(W/2,y(D.S_LIGNE+30)); c.scale(1,3.1); c.font=Math.round(W/12)+'px "Press Start 2P", monospace'; c.textAlign='center'; c.textBaseline='middle';
-      c.fillStyle='#ff3ec8'; c.fillText('SURVIVANT',5,4); c.fillStyle='#ffd75e'; c.fillText('SURVIVANT',0,0); c.restore();
+      /* (12/12 nuit, Sacha : « enlève le survivant écrit sur la route ») le grand SURVIVANT peint après les chevrons est retiré ; la bannière du portique reste */
     });
     const pos=[],uv=[],idx=[]; let k=0;
     for(let sv=s0;sv<=s1+.01;sv+=2,k++){ frameAt(Math.min(sv,s1),F1);
@@ -106408,6 +106421,7 @@ MULTI.D=(function(){
   D.prepare=function(){
     if(!MULTI.on||!MULTI.course)return;
     D.nettoyer();
+    try{ plaInit(); }catch(e){} /* (12/12 nuit) la pluie d'argent du GO (D.pluieBillets) bâtie pendant la grille : ses textures et ses shaders ne se paient pas au GO */
     const ordre=(MULTI.course.ordre||[]).slice(0,8), moi=MULTI.moi&&MULTI.moi.id, S=MULTI.salle;
     if(S&&S.joueurs)D.nommer(S.joueurs);
     D.actif=true; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
@@ -106463,7 +106477,12 @@ MULTI.D=(function(){
        · un appui à partir du 3e feu, TENU : le moteur CHAUFFE (D.chauffe, 0 → 1 en CHAUFFE_S s ; lâché, il retombe en 0,5 s). Au GO : chauffe ≥ 0,9 = DÉPART PARFAIT
          (il faut avoir appuyé dans la demi-seconde qui suit le 3e feu, parfois un peu plus : le délai du GO sort de la graine), ≥ 0,2 = BON DÉPART (un élan à sa
          mesure), sinon départ normal.
-     Tenir la touche depuis avant les feux ne compte pas (ni faux départ, ni chauffe) : seul un NOUVEL appui décide.
+     (2026-12-12 nuit, 2e passe, Sacha : « faux départ et boost de départ toujours buggés ») TROIS CORRECTIONS :
+       · L'ÉLAN OFFERT du solo (startBoostT : 3 s de poussée de nitro pour tout le monde, gameplay/boost-depart.js) noyait tout : qui n'appuyait pas partait aussi
+         fort que le départ parfait, et le faux départ le touchait après 1 s. À plusieurs il se MÉRITE : parfait = 3 s + le coup de reins, bon = sa part
+         (3 s × la chauffe), normal = rien, faux départ = rien (et la nitro bloquée) ;
+       · un appui au 3e feu SUFFIT : la chauffe est lancée jusqu'au GO, doigt tenu ou non (avant, lâcher la faisait retomber : un simple appui ne donnait rien) ;
+       · NITRO tenue depuis avant les feux et toujours tenue 0,3 s après le 1er feu = FAUX DÉPART aussi (avant : rien du tout, ni faux départ ni chauffe).
      LE SON (multi-depart-sons.js, s'il est là) : D.son(evenement,x) et D.sonImage(dt,{chauffe,tenu,avant}) — 'presentation', 'plan', 'figure', 'feu' 1..5, 'faux',
      'go' ('parfait' | 'bon' | 'normal' | 'mauvais'), 'etourdiFin', 'fin'. */
   const son=function(ev,x){ if(D.son)try{ D.son(ev,x); }catch(e){} };
@@ -106471,9 +106490,9 @@ MULTI.D=(function(){
   D.nitro=function(bas){
     if(!D.actif||D.lache)return;
     const now=performance.now();
-    if(!bas){ D.nTenu=false; D.nBon=false; D.nUp=now; return; }
+    if(!bas){ D.nTenu=false; D.nUp=now; return; }
     if(D.nTenu)return;
-    D.nTenu=true; D.nBon=false;
+    D.nTenu=true; D.nTenuH=MULTI.heure();
     if(!D.prete)return;
     const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, f=feux(h,t0);
     if(t0&&h>=t0)return;
@@ -106482,9 +106501,10 @@ MULTI.D=(function(){
       if(deux){ D.nDn=0; D.figure(); } else D.nDn=now;
       return; }
     if(D.dep==='mauvais')return;
-    if(f.n<3){ D.dep='mauvais'; D.appui=h; D.chauffe=0; D.message('FAUX DEPART','mauvais',0); son('faux'); try{ hap([20,30,20]); }catch(e){} return; }
-    D.nBon=true; if(!D.appui){ D.appui=h; try{ hap(8); }catch(e){} }
+    if(f.n<3){ D.faux(h); return; }
+    if(!D.nBon){ D.nBon=true; D.appui=h; D.sous('LE MOTEUR CHAUFFE',0); try{ hap(8); }catch(e){} }
   };
+  D.faux=function(h){ D.dep='mauvais'; D.appui=h; D.chauffe=0; D.nBon=false; D.message('FAUX DEPART','mauvais',0); D.sous('',0); son('faux'); try{ hap([20,30,20]); }catch(e){} };
   D.gaz=function(){ D.nitro(true); };
 
   /* ----- LES PLANS : (gauche, haut, avant) dans le repère de la ligne ; la grille est 5,2 m derrière elle ----- */
@@ -106524,7 +106544,8 @@ MULTI.D=(function(){
   D.lacher=function(h,t0){
     D.lache=true; const k=D.dep==='mauvais'?0:borne(D.chauffe);
     if(D.dep!=='mauvais')D.dep=k>=.9?'parfait':k>=.2?'bon':'normal';
-    D.chauffe=0; D.nBon=false;
+    D.chauffe=0; D.nBon=false; if(D.dep!=='mauvais')D.sous('',0);
+    startBoostT=D.dep==='parfait'?3:D.dep==='bon'?3*k:0; /* l'élan du départ se mérite (voir D.nitro) */
     D.fig=null; D.confT0=performance.now(); D.goA=performance.now();
     try{ carBody.rotation.set(0,0,0); carBody.position.x=0; }catch(e){}
     if(D.dep==='parfait'){
@@ -106543,7 +106564,7 @@ MULTI.D=(function(){
       try{ fovPunch=Math.max(fovPunch,26*k); }catch(e){} try{ shake=Math.max(shake,.3*k); }catch(e){} try{ hap([20,30,30]); }catch(e){}
       D.message('BON DEPART','parfait',1400);
     }else if(D.dep==='mauvais'){
-      D.sStun=s; D.sb0=startBoostT||3; startBoostT=0; vA=0; D.stunFin=t0+1000; D.blocFin=t0+2000; MULTI.nitroBloque=true;
+      D.sStun=s; D.sb0=0; startBoostT=0; vA=0; D.stunFin=t0+1000; D.blocFin=t0+2000; MULTI.nitroBloque=true;
       D.message('FAUX DEPART','mauvais',2000);
     }else{
       try{ DMT.cabT=.38; DMT.cabA=.07; }catch(e){}
@@ -106565,7 +106586,8 @@ MULTI.D=(function(){
     if(avant){
       if(f.n!==D._feuN){ D._feuN=f.n; if(f.n>0)son('feu',f.n); }
       const dR=D._imgA?Math.min(.25,(now-D._imgA)/1000):0;
-      D.chauffe=borne(D.chauffe+(D.nBon&&D.nTenu&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
+      if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=1&&f.n<3&&D.nTenuH<f.L1&&h>=f.L1+300)D.faux(h); /* tenue depuis avant les feux */
+      D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
     }
     D._imgA=now;
     if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu; SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
@@ -106691,7 +106713,7 @@ MULTI.D=(function(){
     const R=el('muDepart'); if(!R)return; R.hidden=!on;
     if(!on)document.body.classList.remove('mdAvant');
     if(on){ D.message('','',0); D.sous('',0); el('mdGo').classList.remove('on'); el('mdCarte').classList.remove('on');
-      el('mdAide').textContent=tactile()?'TIENS NITRO DES LE 3e FEU = BOOST':'ESPACE TENU DES LE 3e FEU = BOOST';
+      el('mdAide').textContent=tactile()?'NITRO AU 3e FEU = BOOST':'ESPACE AU 3e FEU = BOOST';
       el('mdFeux').querySelectorAll('i').forEach(function(i){ i.classList.remove('on'); }); R._n=-1; }
   };
   D.hud=function(h,t0,f,now,avant,cine){
@@ -106731,8 +106753,11 @@ MULTI.D=(function(){
   };
   const E9pseudo=function(){ try{ return (MULTI.E&&MULTI.E.moi&&MULTI.E.moi()||{}).pseudo||''; }catch(e){ return ''; } };
 
-  /* LA PLUIE DE BILLETS (celle du jackpot de la machine à sous, economie/final-spin.js : spinPluie) au GO */
+  /* LA PLUIE DE BILLETS AU GO. (12/12 nuit, Sacha : « les confettis des billets sont nuls, reprends le design de la pluie d'argent de Léo ») : c'est maintenant
+     LA PLUIE D'ARGENT v2 de Léo (maps/pluie-argent.js : PLA) — les vrais billets dessinés de la série, le billet ₿ et les pièces, qui tombent en feuille morte
+     autour de la caméra pendant `s` secondes. Les rectangles verts en CSS ne servent plus qu'en secours, si la pluie 3D n'a pas pu partir. */
   D.pluieBillets=function(n){
+    try{ plaSurge(allege()?2.6:3.6); return; }catch(e){}
     const P=el('mdPluie'); if(!P)return; const W=innerWidth,Hh=innerHeight;
     for(let i=0;i<n;i++){ const d=document.createElement('i'); d.className='mdBillet'; d.style.left=(Math.random()*W).toFixed(0)+'px'; P.appendChild(d);
       const dx=(Math.random()*2-1)*60,r0=Math.random()*360,du=1600+Math.random()*1300;
@@ -106781,7 +106806,7 @@ MULTI.D=(function(){
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
-      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu};
+      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,elan:+(+startBoostT).toFixed(2)};
   };
   window.dbgDepartFige=function(t){ D.figeT=(t==null?null:+t); return D.figeT; }; /* fige la présentation à t secondes (les captures) ; sans argument : la relâche */
   window.dbgDepartSans=function(q,on){ if(q==='air'){ D.dbgSansAir=!!on; return q; } if(q==='eclat')return D.decor?D.eclat(D.decor,+on):null; if(!D.decor)return null; if(q==null){ const r=[]; D.decor.children.forEach(function(c,i){ r.push(i+':'+c.type+(c.name?' '+c.name:'')+' v'+(+c.visible)); if(c===D.repere)c.children.forEach(function(k,j){ r.push(' '+i+'.'+j+':'+k.type+' v'+(+k.visible)); }); }); return r; }
@@ -107621,12 +107646,11 @@ MULTI.choix=null;
   const COUPERET={E:[60,30],D:[60,35],C:[60,40],B:[90,45],A:[120,80],S:[300,150]};
   /* le blason d'une classe (multi-classes.js, chargé après ce morceau : lu à l'appel) */
   const blason=function(c,t){ try{ return MULTI.blason(c,t); }catch(e){ return ''; } };
-  /* la classe du joueur, comme multi-coeur.js la choisit : `?classe=`, puis le choix provisoire (MULTI.classeEssai), puis celle du pilote (multi-recompenses.js : PILOTE) */
+  /* la classe du joueur : `?classe=` (les essais), sinon celle du pilote (multi-recompenses.js : PILOTE). (12/12 nuit, Sacha : « on doit pas pouvoir choisir sa classe,
+     ça doit être un rang qu'on gagne ») plus de choix provisoire : la classe se gagne en course, rien d'autre ne la change */
   E.classeVraie=function(){ try{ const p=PILOTE.nom(PILOTE.etat().c); if(COUL_CLASSE[p])return p; }catch(e){} return 'E'; };
-  E.classeFigee=function(){ const c=q('classe'); return !!(c&&COUL_CLASSE[c])||/[?&]classechoix=0\b/.test(location.search); }; /* l'adresse impose la classe, ou cache le choix provisoire */
   E.classe=function(){
     const c=q('classe'); if(c&&COUL_CLASSE[c])return c;
-    if(COUL_CLASSE[MULTI.classeEssai]&&!/[?&]classechoix=0\b/.test(location.search))return MULTI.classeEssai;
     return E.classeVraie();
   };
   /* la classe d'un pilote de la salle : la sienne si le serveur la donne, sinon celle de la salle */
@@ -107642,24 +107666,31 @@ MULTI.choix=null;
   E.plaque=function(){ try{ plqApercu(el('muPlq'),plqModOk(plqEtat().m),E.plaqueTxt()); }catch(e){} };
   E.poseClasse=function(){
     E.plaque(); try{ apresPolice(E.plaque); }catch(e){}
-    const c=E.classe(),cp=COUPERET[c],k=ORD_CLASSE.indexOf(c),fige=E.classeFigee(),vraie=E.classeVraie();
+    const c=E.classe(),cp=COUPERET[c],k=ORD_CLASSE.indexOf(c);
     el('muEntree').style.setProperty('--cl',COUL_CLASSE[c]);
     el('muPilB').innerHTML=blason(c,4);
     R.querySelectorAll('[data-classe-txt]').forEach(function(n){ n.textContent='CLASSE '+c; });
-    texte(el('muPts'),vraie!==c?'ESSAI':'');
+    texte(el('muPts'),'');
     E.jaugeFixe();
     el('muPriveOuvre').hidden=!E.priveVu;
     el('muProg').innerHTML=ORD_CLASSE.map(function(x,i){
-      return '<button type="button" class="muCran'+(i===k?' muSel':i<k?' muPasse':' muEteint')+'" data-cl="'+x+'"'+(fige?' disabled':'')+' aria-label="Classe '+x+'" aria-pressed="'+(i===k)+'">'+blason(x,i===k?3:2)+'</button>';
+      return '<button type="button" class="muCran'+(i===k?' muSel':i<k?' muPasse':' muEteint')+'" data-cl="'+x+'" aria-label="Classe '+x+' : ses gains et sa durée" aria-pressed="false">'+blason(x,i===k?3:2)+'</button>';
     }).join('');
-    el('muEssai').hidden=fige;
-    el('muCoupInfo').innerHTML='8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS';
+    E.voirClasse(c);
   };
-  /* LE CHOIX PROVISOIRE (Sacha : « ça marche pas pour moi ») : toucher un blason de la progression = cette classe, tout de suite, à l'écran et pour le serveur */
-  E.choisirClasse=function(c){
-    if(!COUL_CLASSE[c]||E.classeFigee())return;
-    MULTI.classeEssai=c; try{ localStorage.setItem('cashcarMultiClasseEssai',c); }catch(e){}
-    E.poseClasse();
+  /* (12/12 nuit, Sacha) TOUCHER UNE LETTRE = LIRE SA FICHE, jamais la choisir : la classe vue est cerclée, la sienne garde le repère dessous */
+  E.voirClasse=function(c){
+    if(!COUL_CLASSE[c])return;
+    const k=ORD_CLASSE.indexOf(c),cp=COUPERET[c];
+    R.querySelectorAll('#muProg .muCran').forEach(function(b){ const v=b.dataset.cl===c; b.classList.toggle('muVue',v); b.setAttribute('aria-pressed',String(v)); });
+    el('muFiche').style.setProperty('--cl',COUL_CLASSE[c]);
+    /* (12/12, Sacha : « quand on clique sur les classes avec les lettres, on doit voir combien on gagne pour chaque premier prix et la durée des courses »)
+       LA FICHE DE LA CLASSE touchée : la prime du 1er (PILOTE.PRIME) et la durée la plus longue d'une course à 8 (premier + 6 × pas : 7 explosions au plus) */
+    try{ const pr=PILOTE.PRIME[k][0],ds=cp[0]+6*cp[1],mn=Math.floor(ds/60),sc=ds%60;
+      el('muFiche').innerHTML='<span class="muFi"><small>1ER PRIX · CLASSE '+c+'</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
+        '<span class="muFi"><small>DUREE DE LA COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>AU PLUS</i></span>';
+    }catch(e){ el('muFiche').innerHTML=''; }
+    el('muCoupInfo').innerHTML='8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS';
   };
 
   /* ===== LA JAUGE DE CLASSE (2026-12-12 nuit, Sacha : « à chaque partie, il faut qu'il y ait la jauge qui avance ou qui recule de manière stylée, avec du vert ou du
@@ -108249,7 +108280,7 @@ MULTI.choix=null;
     const t=e.target,b=t&&t.closest?t.closest('button'):null;
     e.stopPropagation();
     if(t&&t.id==='muFeuille'){ E.feuille(false); return; } /* un toucher hors de la feuille la referme */
-    const k=t&&t.closest?t.closest('[data-cl]'):null; if(k&&k.tagName==='BUTTON'){ if(!k.disabled)E.choisirClasse(k.dataset.cl); return; } /* un blason de la progression : le choix provisoire de la classe */
+    const k=t&&t.closest?t.closest('[data-cl]'):null; if(k&&k.tagName==='BUTTON'){ E.voirClasse(k.dataset.cl); return; } /* un blason de la progression : sa fiche (gains, durée), la classe ne change pas */
     if(b&&!b.disabled&&!b.classList.contains('off')&&ACTIONS[b.id])ACTIONS[b.id]();
   });
   /* en course à plusieurs, RECOMMENCER (feuille de pause) ramènerait la voiture au départ sans l'éliminer : masqué par le style, et refusé ici au cas où */

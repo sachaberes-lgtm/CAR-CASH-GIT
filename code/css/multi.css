@@ -146,6 +146,16 @@
 #multi .muCran:focus-visible{outline:2px solid var(--cl,#fff);outline-offset:2px}
 #multi .muCran.muSel::after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-6px;width:12px;height:8px;background:var(--cl,#fff);
   clip-path:polygon(4px 0,8px 0,8px 4px,12px 4px,12px 8px,0 8px,0 4px,4px 4px)}
+/* (12/12, Sacha) la fiche de la classe touchée : 1er prix et durée de la course */
+#multi .muCran.muVue .muBl{filter:none}
+#multi .muCran.muVue{outline:2px dashed var(--cl,#fff);outline-offset:3px}
+#multi .muFiche{display:flex;justify-content:center;gap:10px;margin:14px 0 0}
+#multi .muFiche:empty{display:none}
+#multi .muFi{flex:1 1 0;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border:2px solid var(--cl,#fff);background:rgba(0,0,0,.28);text-align:center}
+#multi .muFi small{font-size:var(--f0);letter-spacing:1px;color:var(--tx3)}
+#multi .muFi b{font-size:var(--f2);letter-spacing:1px;color:#fff}
+#multi .muFi b.muFiOr{color:#ffd75e}
+#multi .muFi i{font-style:normal;font-size:var(--f0);color:var(--tx3)}
 #multi .muRegle{margin:16px 0 0;font-size:var(--f0);line-height:2.1;letter-spacing:1px;text-align:center;color:var(--tx3)}
 #multi .muRegle em{font-style:normal;color:var(--tx2)}
 #multi #muEntree .muBas{gap:16px;padding-top:18px}

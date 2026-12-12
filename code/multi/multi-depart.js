@@ -34,7 +34,7 @@
 MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
-    noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,chauffe:0,nTenu:false,nBon:false,nDn:0,nUp:0,CHAUFFE_S:2.2,
+    noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,chauffe:0,nTenu:false,nTenuH:0,nBon:false,nDn:0,nUp:0,CHAUFFE_S:2.2,
     S_CAR:23,S_LIGNE:28.2,PAS:6.2,RANG:9,CRAN:1.6,/* (12/12 soir, Sacha : « les voitures au départ rangées en décalé, comme dans Mario ») dans une rangée, chaque place recule de CRAN mètres par rapport à sa voisine de gauche : un escalier, la pole devant à gauche. S_CAR et S_LIGNE avancés de 6 m pour loger l'escalier. *//* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:6500/* (12/12) 2,5 s → 6,5 s : les bots rejoignent tous la même trajectoire enregistrée ; en 2,5 s ils se ruaient en tas au même point juste après le départ */};
   const V=function(){ return new THREE.Vector3(); };
   const F1={p:V(),t:V(),n:V(),b:V()};
@@ -197,8 +197,7 @@ MULTI.D=(function(){
       const ch=['#ff3ec8','#ffd75e',acc];
       for(let k=0;k<3;k++){ c.fillStyle=ch[k]; const yy=y(D.S_LIGNE+7+k*4), n=Math.max(4,Math.round(2*R/7));
         for(let i=0;i<n;i++){ const cx=(i+.5)*W/n; c.beginPath(); c.moveTo(cx,yy-1.6*PX); c.lineTo(cx+2.2*PX,yy+.6*PX); c.lineTo(cx+2.2*PX,yy+1.9*PX); c.lineTo(cx,yy-.3*PX); c.lineTo(cx-2.2*PX,yy+1.9*PX); c.lineTo(cx-2.2*PX,yy+.6*PX); c.fill(); } }
-      c.save(); c.translate(W/2,y(D.S_LIGNE+30)); c.scale(1,3.1); c.font=Math.round(W/12)+'px "Press Start 2P", monospace'; c.textAlign='center'; c.textBaseline='middle';
-      c.fillStyle='#ff3ec8'; c.fillText('SURVIVANT',5,4); c.fillStyle='#ffd75e'; c.fillText('SURVIVANT',0,0); c.restore();
+      /* (12/12 nuit, Sacha : « enlève le survivant écrit sur la route ») le grand SURVIVANT peint après les chevrons est retiré ; la bannière du portique reste */
     });
     const pos=[],uv=[],idx=[]; let k=0;
     for(let sv=s0;sv<=s1+.01;sv+=2,k++){ frameAt(Math.min(sv,s1),F1);
@@ -315,6 +314,7 @@ MULTI.D=(function(){
   D.prepare=function(){
     if(!MULTI.on||!MULTI.course)return;
     D.nettoyer();
+    try{ plaInit(); }catch(e){} /* (12/12 nuit) la pluie d'argent du GO (D.pluieBillets) bâtie pendant la grille : ses textures et ses shaders ne se paient pas au GO */
     const ordre=(MULTI.course.ordre||[]).slice(0,8), moi=MULTI.moi&&MULTI.moi.id, S=MULTI.salle;
     if(S&&S.joueurs)D.nommer(S.joueurs);
     D.actif=true; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
@@ -370,7 +370,12 @@ MULTI.D=(function(){
        · un appui à partir du 3e feu, TENU : le moteur CHAUFFE (D.chauffe, 0 → 1 en CHAUFFE_S s ; lâché, il retombe en 0,5 s). Au GO : chauffe ≥ 0,9 = DÉPART PARFAIT
          (il faut avoir appuyé dans la demi-seconde qui suit le 3e feu, parfois un peu plus : le délai du GO sort de la graine), ≥ 0,2 = BON DÉPART (un élan à sa
          mesure), sinon départ normal.
-     Tenir la touche depuis avant les feux ne compte pas (ni faux départ, ni chauffe) : seul un NOUVEL appui décide.
+     (2026-12-12 nuit, 2e passe, Sacha : « faux départ et boost de départ toujours buggés ») TROIS CORRECTIONS :
+       · L'ÉLAN OFFERT du solo (startBoostT : 3 s de poussée de nitro pour tout le monde, gameplay/boost-depart.js) noyait tout : qui n'appuyait pas partait aussi
+         fort que le départ parfait, et le faux départ le touchait après 1 s. À plusieurs il se MÉRITE : parfait = 3 s + le coup de reins, bon = sa part
+         (3 s × la chauffe), normal = rien, faux départ = rien (et la nitro bloquée) ;
+       · un appui au 3e feu SUFFIT : la chauffe est lancée jusqu'au GO, doigt tenu ou non (avant, lâcher la faisait retomber : un simple appui ne donnait rien) ;
+       · NITRO tenue depuis avant les feux et toujours tenue 0,3 s après le 1er feu = FAUX DÉPART aussi (avant : rien du tout, ni faux départ ni chauffe).
      LE SON (multi-depart-sons.js, s'il est là) : D.son(evenement,x) et D.sonImage(dt,{chauffe,tenu,avant}) — 'presentation', 'plan', 'figure', 'feu' 1..5, 'faux',
      'go' ('parfait' | 'bon' | 'normal' | 'mauvais'), 'etourdiFin', 'fin'. */
   const son=function(ev,x){ if(D.son)try{ D.son(ev,x); }catch(e){} };
@@ -378,9 +383,9 @@ MULTI.D=(function(){
   D.nitro=function(bas){
     if(!D.actif||D.lache)return;
     const now=performance.now();
-    if(!bas){ D.nTenu=false; D.nBon=false; D.nUp=now; return; }
+    if(!bas){ D.nTenu=false; D.nUp=now; return; }
     if(D.nTenu)return;
-    D.nTenu=true; D.nBon=false;
+    D.nTenu=true; D.nTenuH=MULTI.heure();
     if(!D.prete)return;
     const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, f=feux(h,t0);
     if(t0&&h>=t0)return;
@@ -389,9 +394,10 @@ MULTI.D=(function(){
       if(deux){ D.nDn=0; D.figure(); } else D.nDn=now;
       return; }
     if(D.dep==='mauvais')return;
-    if(f.n<3){ D.dep='mauvais'; D.appui=h; D.chauffe=0; D.message('FAUX DEPART','mauvais',0); son('faux'); try{ hap([20,30,20]); }catch(e){} return; }
-    D.nBon=true; if(!D.appui){ D.appui=h; try{ hap(8); }catch(e){} }
+    if(f.n<3){ D.faux(h); return; }
+    if(!D.nBon){ D.nBon=true; D.appui=h; D.sous('LE MOTEUR CHAUFFE',0); try{ hap(8); }catch(e){} }
   };
+  D.faux=function(h){ D.dep='mauvais'; D.appui=h; D.chauffe=0; D.nBon=false; D.message('FAUX DEPART','mauvais',0); D.sous('',0); son('faux'); try{ hap([20,30,20]); }catch(e){} };
   D.gaz=function(){ D.nitro(true); };
 
   /* ----- LES PLANS : (gauche, haut, avant) dans le repère de la ligne ; la grille est 5,2 m derrière elle ----- */
@@ -431,7 +437,8 @@ MULTI.D=(function(){
   D.lacher=function(h,t0){
     D.lache=true; const k=D.dep==='mauvais'?0:borne(D.chauffe);
     if(D.dep!=='mauvais')D.dep=k>=.9?'parfait':k>=.2?'bon':'normal';
-    D.chauffe=0; D.nBon=false;
+    D.chauffe=0; D.nBon=false; if(D.dep!=='mauvais')D.sous('',0);
+    startBoostT=D.dep==='parfait'?3:D.dep==='bon'?3*k:0; /* l'élan du départ se mérite (voir D.nitro) */
     D.fig=null; D.confT0=performance.now(); D.goA=performance.now();
     try{ carBody.rotation.set(0,0,0); carBody.position.x=0; }catch(e){}
     if(D.dep==='parfait'){
@@ -450,7 +457,7 @@ MULTI.D=(function(){
       try{ fovPunch=Math.max(fovPunch,26*k); }catch(e){} try{ shake=Math.max(shake,.3*k); }catch(e){} try{ hap([20,30,30]); }catch(e){}
       D.message('BON DEPART','parfait',1400);
     }else if(D.dep==='mauvais'){
-      D.sStun=s; D.sb0=startBoostT||3; startBoostT=0; vA=0; D.stunFin=t0+1000; D.blocFin=t0+2000; MULTI.nitroBloque=true;
+      D.sStun=s; D.sb0=0; startBoostT=0; vA=0; D.stunFin=t0+1000; D.blocFin=t0+2000; MULTI.nitroBloque=true;
       D.message('FAUX DEPART','mauvais',2000);
     }else{
       try{ DMT.cabT=.38; DMT.cabA=.07; }catch(e){}
@@ -472,7 +479,8 @@ MULTI.D=(function(){
     if(avant){
       if(f.n!==D._feuN){ D._feuN=f.n; if(f.n>0)son('feu',f.n); }
       const dR=D._imgA?Math.min(.25,(now-D._imgA)/1000):0;
-      D.chauffe=borne(D.chauffe+(D.nBon&&D.nTenu&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
+      if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=1&&f.n<3&&D.nTenuH<f.L1&&h>=f.L1+300)D.faux(h); /* tenue depuis avant les feux */
+      D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
     }
     D._imgA=now;
     if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu; SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
@@ -598,7 +606,7 @@ MULTI.D=(function(){
     const R=el('muDepart'); if(!R)return; R.hidden=!on;
     if(!on)document.body.classList.remove('mdAvant');
     if(on){ D.message('','',0); D.sous('',0); el('mdGo').classList.remove('on'); el('mdCarte').classList.remove('on');
-      el('mdAide').textContent=tactile()?'TIENS NITRO DES LE 3e FEU = BOOST':'ESPACE TENU DES LE 3e FEU = BOOST';
+      el('mdAide').textContent=tactile()?'NITRO AU 3e FEU = BOOST':'ESPACE AU 3e FEU = BOOST';
       el('mdFeux').querySelectorAll('i').forEach(function(i){ i.classList.remove('on'); }); R._n=-1; }
   };
   D.hud=function(h,t0,f,now,avant,cine){
@@ -638,8 +646,11 @@ MULTI.D=(function(){
   };
   const E9pseudo=function(){ try{ return (MULTI.E&&MULTI.E.moi&&MULTI.E.moi()||{}).pseudo||''; }catch(e){ return ''; } };
 
-  /* LA PLUIE DE BILLETS (celle du jackpot de la machine à sous, economie/final-spin.js : spinPluie) au GO */
+  /* LA PLUIE DE BILLETS AU GO. (12/12 nuit, Sacha : « les confettis des billets sont nuls, reprends le design de la pluie d'argent de Léo ») : c'est maintenant
+     LA PLUIE D'ARGENT v2 de Léo (maps/pluie-argent.js : PLA) — les vrais billets dessinés de la série, le billet ₿ et les pièces, qui tombent en feuille morte
+     autour de la caméra pendant `s` secondes. Les rectangles verts en CSS ne servent plus qu'en secours, si la pluie 3D n'a pas pu partir. */
   D.pluieBillets=function(n){
+    try{ plaSurge(allege()?2.6:3.6); return; }catch(e){}
     const P=el('mdPluie'); if(!P)return; const W=innerWidth,Hh=innerHeight;
     for(let i=0;i<n;i++){ const d=document.createElement('i'); d.className='mdBillet'; d.style.left=(Math.random()*W).toFixed(0)+'px'; P.appendChild(d);
       const dx=(Math.random()*2-1)*60,r0=Math.random()*360,du=1600+Math.random()*1300;
@@ -688,7 +699,7 @@ MULTI.D=(function(){
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
-      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu};
+      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,elan:+(+startBoostT).toFixed(2)};
   };
   window.dbgDepartFige=function(t){ D.figeT=(t==null?null:+t); return D.figeT; }; /* fige la présentation à t secondes (les captures) ; sans argument : la relâche */
   window.dbgDepartSans=function(q,on){ if(q==='air'){ D.dbgSansAir=!!on; return q; } if(q==='eclat')return D.decor?D.eclat(D.decor,+on):null; if(!D.decor)return null; if(q==null){ const r=[]; D.decor.children.forEach(function(c,i){ r.push(i+':'+c.type+(c.name?' '+c.name:'')+' v'+(+c.visible)); if(c===D.repere)c.children.forEach(function(k,j){ r.push(' '+i+'.'+j+':'+k.type+' v'+(+k.visible)); }); }); return r; }

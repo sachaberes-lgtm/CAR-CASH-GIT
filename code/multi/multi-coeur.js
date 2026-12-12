@@ -188,12 +188,12 @@ MULTI.veille=function(){
   if(n-MULTI._recuA>(MULTI.on?MULTI.MUET:MULTI.MUET_SALLE)){ MULTI.mes.muets=(MULTI.mes.muets|0)+1; try{ w.close(); }catch(e){} MULTI.perteLien(w,50); }
 };
 MULTI.creer=function(pseudo,classe){ /* classe : E à S (2026-12-12, le couperet par classe ; la session RÉCOMPENSES la donnera) — `?classe=S` pour essayer */
-  const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:(MULTI.classeEssai||classe)}); };
+  const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:classe}); };
 /* ===== LA PARTIE PUBLIQUE (2026-12-12, serveur : « chercher » / « annuler », voir serveur-multi/LISEZ-MOI.md) =====
    MULTI.chercher(pseudo,classe) : le serveur range le joueur dans une salle publique de sa classe (bienvenue puis salle{publique:true,departDans}) ; elle part seule
    à 8 humains ou 20 s après le premier arrivé, complétée par des bots. Ni bot+ ni lancer dans une salle publique. MULTI.annuler() rend la place (réponse « annule »). */
 MULTI.chercher=function(pseudo,classe){ const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); /* (12/12) montee : je suis dans mes 25 derniers points (PILOTE.zone, multi-recompenses.js) et je joue MA classe (pas un essai d'une autre) : le serveur me met dans la classe du dessus, contre ses plus faibles */
-  const cl9=q9?q9[1]:(classe||MULTI.classeEssai||'E'); let mt9=false; try{ mt9=!q9&&PILOTE.zone()&&PILOTE.nom(PILOTE.etat().c)===cl9; }catch(e){}
+  const cl9=q9?q9[1]:(classe||'E'); let mt9=false; try{ mt9=!q9&&PILOTE.zone()&&PILOTE.nom(PILOTE.etat().c)===cl9; }catch(e){}
   MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:cl9,montee:mt9}); };
 MULTI.annuler=function(){ MULTI.dire({t:'annuler'}); };
 /* ===== LE CHOIX PROVISOIRE DE LA CLASSE (2026-12-12, Sacha : « rajoute un bouton provisoire au début pour pouvoir choisir le niveau de classe des bots E, D, C… ») =====
@@ -201,7 +201,9 @@ MULTI.annuler=function(){ MULTI.dire({t:'annuler'}); };
    Le choix se fait sur l'écran d'entrée du SURVIVANT, en touchant un des 6 BLASONS de la progression (multi-ecrans.js : E.choisirClasse, qui écrit
    MULTI.classeEssai et `localStorage.cashcarMultiClasseEssai` puis redessine tout). La classe choisie part avec JOUER (MULTI.chercher) et CRÉER UNE SALLE
    (MULTI.creer), et reste d'une fois sur l'autre. PROVISOIRE : `?classechoix=0` rend la classe du pilote et fige les blasons. */
-MULTI.classeEssai=(function(){ try{ const c=localStorage.getItem('cashcarMultiClasseEssai'); return /^[EDCBAS]$/.test(c||'')?c:''; }catch(e){ return ''; } })();
+/* (12/12 nuit, Sacha : « on doit pas pouvoir choisir sa classe, ça doit être un rang qu'on gagne ») LE CHOIX PROVISOIRE EST RETIRÉ : la classe est celle du pilote ;
+   toucher un blason n'en montre que la fiche. L'ancien choix gardé en mémoire est effacé. */
+try{ localStorage.removeItem('cashcarMultiClasseEssai'); }catch(e){}
 MULTI.rejoindre=function(code,pseudo){ MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
 MULTI.pret=function(v){ MULTI.dire({t:'pret',v:!!v}); };
 MULTI.bot=function(n){ MULTI.dire({t:'bot',n:n}); };

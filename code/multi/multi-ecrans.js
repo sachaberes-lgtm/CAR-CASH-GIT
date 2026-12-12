@@ -43,12 +43,11 @@ MULTI.choix=null;
   const COUPERET={E:[60,30],D:[60,35],C:[60,40],B:[90,45],A:[120,80],S:[300,150]};
   /* le blason d'une classe (multi-classes.js, chargé après ce morceau : lu à l'appel) */
   const blason=function(c,t){ try{ return MULTI.blason(c,t); }catch(e){ return ''; } };
-  /* la classe du joueur, comme multi-coeur.js la choisit : `?classe=`, puis le choix provisoire (MULTI.classeEssai), puis celle du pilote (multi-recompenses.js : PILOTE) */
+  /* la classe du joueur : `?classe=` (les essais), sinon celle du pilote (multi-recompenses.js : PILOTE). (12/12 nuit, Sacha : « on doit pas pouvoir choisir sa classe,
+     ça doit être un rang qu'on gagne ») plus de choix provisoire : la classe se gagne en course, rien d'autre ne la change */
   E.classeVraie=function(){ try{ const p=PILOTE.nom(PILOTE.etat().c); if(COUL_CLASSE[p])return p; }catch(e){} return 'E'; };
-  E.classeFigee=function(){ const c=q('classe'); return !!(c&&COUL_CLASSE[c])||/[?&]classechoix=0\b/.test(location.search); }; /* l'adresse impose la classe, ou cache le choix provisoire */
   E.classe=function(){
     const c=q('classe'); if(c&&COUL_CLASSE[c])return c;
-    if(COUL_CLASSE[MULTI.classeEssai]&&!/[?&]classechoix=0\b/.test(location.search))return MULTI.classeEssai;
     return E.classeVraie();
   };
   /* la classe d'un pilote de la salle : la sienne si le serveur la donne, sinon celle de la salle */
@@ -64,24 +63,31 @@ MULTI.choix=null;
   E.plaque=function(){ try{ plqApercu(el('muPlq'),plqModOk(plqEtat().m),E.plaqueTxt()); }catch(e){} };
   E.poseClasse=function(){
     E.plaque(); try{ apresPolice(E.plaque); }catch(e){}
-    const c=E.classe(),cp=COUPERET[c],k=ORD_CLASSE.indexOf(c),fige=E.classeFigee(),vraie=E.classeVraie();
+    const c=E.classe(),cp=COUPERET[c],k=ORD_CLASSE.indexOf(c);
     el('muEntree').style.setProperty('--cl',COUL_CLASSE[c]);
     el('muPilB').innerHTML=blason(c,4);
     R.querySelectorAll('[data-classe-txt]').forEach(function(n){ n.textContent='CLASSE '+c; });
-    texte(el('muPts'),vraie!==c?'ESSAI':'');
+    texte(el('muPts'),'');
     E.jaugeFixe();
     el('muPriveOuvre').hidden=!E.priveVu;
     el('muProg').innerHTML=ORD_CLASSE.map(function(x,i){
-      return '<button type="button" class="muCran'+(i===k?' muSel':i<k?' muPasse':' muEteint')+'" data-cl="'+x+'"'+(fige?' disabled':'')+' aria-label="Classe '+x+'" aria-pressed="'+(i===k)+'">'+blason(x,i===k?3:2)+'</button>';
+      return '<button type="button" class="muCran'+(i===k?' muSel':i<k?' muPasse':' muEteint')+'" data-cl="'+x+'" aria-label="Classe '+x+' : ses gains et sa durée" aria-pressed="false">'+blason(x,i===k?3:2)+'</button>';
     }).join('');
-    el('muEssai').hidden=fige;
-    el('muCoupInfo').innerHTML='8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS';
+    E.voirClasse(c);
   };
-  /* LE CHOIX PROVISOIRE (Sacha : « ça marche pas pour moi ») : toucher un blason de la progression = cette classe, tout de suite, à l'écran et pour le serveur */
-  E.choisirClasse=function(c){
-    if(!COUL_CLASSE[c]||E.classeFigee())return;
-    MULTI.classeEssai=c; try{ localStorage.setItem('cashcarMultiClasseEssai',c); }catch(e){}
-    E.poseClasse();
+  /* (12/12 nuit, Sacha) TOUCHER UNE LETTRE = LIRE SA FICHE, jamais la choisir : la classe vue est cerclée, la sienne garde le repère dessous */
+  E.voirClasse=function(c){
+    if(!COUL_CLASSE[c])return;
+    const k=ORD_CLASSE.indexOf(c),cp=COUPERET[c];
+    R.querySelectorAll('#muProg .muCran').forEach(function(b){ const v=b.dataset.cl===c; b.classList.toggle('muVue',v); b.setAttribute('aria-pressed',String(v)); });
+    el('muFiche').style.setProperty('--cl',COUL_CLASSE[c]);
+    /* (12/12, Sacha : « quand on clique sur les classes avec les lettres, on doit voir combien on gagne pour chaque premier prix et la durée des courses »)
+       LA FICHE DE LA CLASSE touchée : la prime du 1er (PILOTE.PRIME) et la durée la plus longue d'une course à 8 (premier + 6 × pas : 7 explosions au plus) */
+    try{ const pr=PILOTE.PRIME[k][0],ds=cp[0]+6*cp[1],mn=Math.floor(ds/60),sc=ds%60;
+      el('muFiche').innerHTML='<span class="muFi"><small>1ER PRIX · CLASSE '+c+'</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
+        '<span class="muFi"><small>DUREE DE LA COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>AU PLUS</i></span>';
+    }catch(e){ el('muFiche').innerHTML=''; }
+    el('muCoupInfo').innerHTML='8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS';
   };
 
   /* ===== LA JAUGE DE CLASSE (2026-12-12 nuit, Sacha : « à chaque partie, il faut qu'il y ait la jauge qui avance ou qui recule de manière stylée, avec du vert ou du
@@ -671,7 +677,7 @@ MULTI.choix=null;
     const t=e.target,b=t&&t.closest?t.closest('button'):null;
     e.stopPropagation();
     if(t&&t.id==='muFeuille'){ E.feuille(false); return; } /* un toucher hors de la feuille la referme */
-    const k=t&&t.closest?t.closest('[data-cl]'):null; if(k&&k.tagName==='BUTTON'){ if(!k.disabled)E.choisirClasse(k.dataset.cl); return; } /* un blason de la progression : le choix provisoire de la classe */
+    const k=t&&t.closest?t.closest('[data-cl]'):null; if(k&&k.tagName==='BUTTON'){ E.voirClasse(k.dataset.cl); return; } /* un blason de la progression : sa fiche (gains, durée), la classe ne change pas */
     if(b&&!b.disabled&&!b.classList.contains('off')&&ACTIONS[b.id])ACTIONS[b.id]();
   });
   /* en course à plusieurs, RECOMMENCER (feuille de pause) ramènerait la voiture au départ sans l'éliminer : masqué par le style, et refusé ici au cas où */
