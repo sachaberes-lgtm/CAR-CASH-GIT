@@ -33,7 +33,7 @@
   const D=MULTI.D;
   /* LES NIVEAUX (gains à l'entrée de MASTER), réglés au banc contre les sons de la banque */
   const N={ral:.018,plein:.075,air:.005,siffle:.06,cale:.045,fumee:.012,reveil:.045,planT:.045,planC:.1,feuT:.055,feuC:.11,pschitt:.07,
-    faux:.085,rate:.06,go:.09,clac:.09,detone:.2,detoneB:.12,souffle:.11,toux:.11,vroum:.1,reprise:.08,bip:.1};
+    faux:.085,rate:.06,go:.09,clac:.09,detone:.16,detoneB:.1,souffle:.11,toux:.11,vroum:.1,reprise:.08,bip:.1};
   const F_RAL=52,R_MAX=3.9,F_BIP=493.9,/* la fondamentale de ui.bip (si4), mesurée au banc */SEUILS=[0,.25,.5,.75,.985],ST_FEU=[0,0,0,5,7,10],ST_CRAN=[0,2,4,7,12];
   const S={ac:null,dest:null,out:null,V:null,ouvert:false,vifs:[],poign:[],bruit:null,onde:null,amb:false,cale:false,parti:false,feu:0,cran:0,force:false,garde:0,dbgI:0,dbgE:null,
     recus:{},journal:[],t0:0,images:0,chauffe:0,chMax:0,tenu:false,avant:true,derA:0,goA:0,reprise:0,reveilA:0,planA:-9,muet:0,k:0};
@@ -234,7 +234,7 @@
       if(enBanque('ui.bip'))banque('ui.bip',{st:12,vol:q==='mauvais'?0:4,force:true});
       accord(t,12,.42,q==='mauvais'?N.go*.55:N.go);
       if(q==='parfait'){
-        banque('fig.explose',{var:1,vol:-4}); banque('turbo.ultra',{t:.03});
+        banque('fig.explose',{var:1,vol:-5}); banque('turbo.ultra',{t:.03,vol:-1});
         ton(t,'sine',170,34,.75,N.detone,.004,0); souffle(t,.22,N.detoneB,'lowpass',2600,300,.7,.003); souffle(t+.04,1.5,N.souffle,'bandpass',420,2600,.9,.25);
       }else if(q==='bon'){
         banque('turbo.super',{t:.03,vol:-2});

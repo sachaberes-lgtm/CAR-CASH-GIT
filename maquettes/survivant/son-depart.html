@@ -135,8 +135,12 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
   const dit=function(a,b){ el('dit').innerHTML=a+(b?'<small>'+b+'</small>':''); };
   const note=function(s){ const j=el('journal'); j.textContent+=new Date().toLocaleTimeString()+'  '+s+'\n'; j.scrollTop=j.scrollHeight; };
   const alerte=function(s){ const a=el('alerte'); a.style.display='block'; a.textContent=s; };
-  if(typeof D.son!=='function'){ alerte('Le fichier des sons du jeu ne s\'est pas chargé (code/multi/multi-depart-sons.js). La page doit rester à sa place dans le dépôt : maquettes/survivant/.'); }
-  if(!window.CCSON||!window.CCSON_BANQUE){ alerte('La banque de sons du jeu ne s\'est pas chargée (VERSION PRINCIPALE/sons-banque.js, sfx.js). Les bips des feux et les boosts seront remplacés par des sons de secours.'); }
+  /* (l'aperçu de l'app Claude affiche la page sans ses fichiers voisins : rien ne peut sonner là) */
+  if(typeof D.son!=='function'||typeof D.sonImage!=='function'){ alerte(/^(file|https?):$/.test(location.protocol)
+      ?'Le fichier des sons du jeu ne s\'est pas chargé (code/multi/multi-depart-sons.js). La page doit rester à sa place dans le dépôt : maquettes/survivant/.'
+      :'Ici, c\'est un aperçu : les sons du jeu ne peuvent pas s\'y charger. Ouvre le fichier dans Chrome (double-clic sur maquettes/survivant/son-depart.html dans l\'explorateur de fichiers).');
+    D.son=D.son||function(){}; D.sonImage=D.sonImage||function(){}; }
+  else if(!window.CCSON||!window.CCSON_BANQUE){ alerte('La banque de sons du jeu ne s\'est pas chargée (VERSION PRINCIPALE/sons-banque.js, sfx.js). Les bips des feux et les boosts seront remplacés par des sons de secours.'); }
   /* les sons de la banque dont le départ se sert : décodés dès l'ouverture de la page (dans le jeu : à la présentation) */
   try{ CCSON.charge(); CCSON.chauffe(['ui.bip','drift.charge','nitro.sec','turbo.ultra','turbo.super','fig.explose','fig.toupie','fig.tonneau','fig.salto','pose.nette'],true); }catch(x){}
 

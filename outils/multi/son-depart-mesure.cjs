@@ -5,7 +5,8 @@
    (au-dessus de −60 dBFS), la crête avant et après le bus, le niveau (pondération K, fenêtre de 200 ms, comme la banque), et le silence après 'fin'.
    node outils/multi/son-depart-mesure.cjs [--cdp=9800] [--port=9810] [--json=fichier]      Sort 0 si tout est dans les clous, 1 sinon.
    --page=1 : contrôle AUSSI la page d'écoute (maquettes/survivant/son-depart.html) dans ce Chrome muet : un vrai clic sur DÉPART PARFAIT puis sur
-   FAUX DÉPART, le niveau à la sortie du morceau relevé toutes les 100 ms, les événements partis, aucune exception. --page=seul : la page seulement. */
+   FAUX DÉPART, le niveau à la sortie du morceau relevé toutes les 100 ms, les événements partis, aucune exception. --page=seul : la page seulement ;
+   --fichier=1 : la page ouverte comme d'un double-clic (file://), pas par le petit serveur du banc. */
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const CHROME=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const opt={};for(const a of process.argv.slice(2)){const m=/^--([a-zA-Z0-9]+)=(.*)$/.exec(a);if(m)opt[m[1]]=m[2];}
@@ -154,7 +155,7 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
         await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:pt.x,y:pt.y});await call('Input.dispatchMouseEvent',{type:'mousePressed',x:pt.x,y:pt.y,button:'left',clickCount:1});await dort(40);await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:pt.x,y:pt.y,button:'left',clickCount:1});};
       fautes.length=0;
       await call('Emulation.setDeviceMetricsOverride',{width:1100,height:900,deviceScaleFactor:1,mobile:false});
-      await call('Page.navigate',{url:'http://127.0.0.1:'+PORT+'/maquettes/survivant/son-depart.html'});
+      await call('Page.navigate',{url:opt.fichier?'file:///'+RACINE.replace(/\\/g,'/').replace(/ /g,'%20')+'/maquettes/survivant/son-depart.html':'http://127.0.0.1:'+PORT+'/maquettes/survivant/son-depart.html'}); /* --fichier=1 : ouverte comme d'un double-clic (file://) */
       for(let i=0;;i++){if(await ev("typeof window.dbgDepartSon==='function'&&!!window.CCSON&&document.readyState==='complete'"))break;if(i>100)throw new Error('la page d écoute ne se charge pas');await dort(200);}
       await dort(1500);
       const alerte=await ev("getComputedStyle(document.getElementById('alerte')).display!=='none'?document.getElementById('alerte').textContent:''");
