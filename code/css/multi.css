@@ -149,13 +149,18 @@
 /* (12/12, Sacha) la fiche de la classe touchée : 1er prix et durée de la course */
 #multi .muCran.muVue .muBl{filter:none}
 #multi .muCran.muVue{outline:2px dashed var(--cl,#fff);outline-offset:3px}
-#multi .muFiche{display:flex;justify-content:center;gap:10px;margin:14px 0 0}
+#multi .muFiche{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px auto 0;padding:6px 12px;max-width:100%;width:max-content;border:2px solid var(--cl,#fff);background:rgba(0,0,0,.28)}
 #multi .muFiche:empty{display:none}
-#multi .muFi{flex:1 1 0;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border:2px solid var(--cl,#fff);background:rgba(0,0,0,.28);text-align:center}
+#multi .muFi{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 #multi .muFi small{font-size:var(--f0);letter-spacing:1px;color:var(--tx3)}
-#multi .muFi b{font-size:var(--f2);letter-spacing:1px;color:#fff}
+#multi .muFi b{font-size:var(--f1);letter-spacing:1px;color:#fff}
 #multi .muFi b.muFiOr{color:#ffd75e}
 #multi .muFi i{font-style:normal;font-size:var(--f0);color:var(--tx3)}
+#multi .muFiCp{display:none} /* le rythme du couperet est déjà dans la ligne de règle… */
+@media (orientation:landscape) and (max-height:540px){
+  #multi .muFiche{margin-top:6px;padding:4px 10px}
+  #multi .muFiCp{display:flex} /* …sauf couché, peu de hauteur : la fiche prend la place de la ligne de règle, et JOUER reste entier */
+  #multi #muCoupInfo{display:none}}
 #multi .muRegle{margin:16px 0 0;font-size:var(--f0);line-height:2.1;letter-spacing:1px;text-align:center;color:var(--tx3)}
 #multi .muRegle em{font-style:normal;color:var(--tx2)}
 #multi #muEntree .muBas{gap:16px;padding-top:18px}

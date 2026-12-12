@@ -84,8 +84,10 @@ MULTI.choix=null;
     /* (12/12, Sacha : « quand on clique sur les classes avec les lettres, on doit voir combien on gagne pour chaque premier prix et la durée des courses »)
        LA FICHE DE LA CLASSE touchée : la prime du 1er (PILOTE.PRIME) et la durée la plus longue d'une course à 8 (premier + 6 × pas : 7 explosions au plus) */
     try{ const pr=PILOTE.PRIME[k][0],ds=cp[0]+6*cp[1],mn=Math.floor(ds/60),sc=ds%60;
-      el('muFiche').innerHTML='<span class="muFi"><small>1ER PRIX · CLASSE '+c+'</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
-        '<span class="muFi"><small>DUREE DE LA COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>AU PLUS</i></span>';
+      /* (12/12 nuit, vu au contrôle d'avant fusion : la fiche en deux cartes poussait JOUER hors de l'écran couché) UNE SEULE BARRE, sur une ligne */
+      el('muFiche').innerHTML='<span class="muFi"><small>1ER PRIX '+c+'</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
+        '<span class="muFi"><small>COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>MAX</i></span>'+
+        '<span class="muFi muFiCp"><small>EXPLOSION /</small><b>'+mmss(cp[1])+'</b></span>';
     }catch(e){ el('muFiche').innerHTML=''; }
     el('muCoupInfo').innerHTML='8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS';
   };

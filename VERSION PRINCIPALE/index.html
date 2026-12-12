@@ -13434,13 +13434,18 @@ html.bqA body #garage #gBq #gBqPan.bqaB .bqRail .bcK.bcA .bcN.deux{white-space:n
 /* (12/12, Sacha) la fiche de la classe touchée : 1er prix et durée de la course */
 #multi .muCran.muVue .muBl{filter:none}
 #multi .muCran.muVue{outline:2px dashed var(--cl,#fff);outline-offset:3px}
-#multi .muFiche{display:flex;justify-content:center;gap:10px;margin:14px 0 0}
+#multi .muFiche{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px auto 0;padding:6px 12px;max-width:100%;width:max-content;border:2px solid var(--cl,#fff);background:rgba(0,0,0,.28)}
 #multi .muFiche:empty{display:none}
-#multi .muFi{flex:1 1 0;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border:2px solid var(--cl,#fff);background:rgba(0,0,0,.28);text-align:center}
+#multi .muFi{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 #multi .muFi small{font-size:var(--f0);letter-spacing:1px;color:var(--tx3)}
-#multi .muFi b{font-size:var(--f2);letter-spacing:1px;color:#fff}
+#multi .muFi b{font-size:var(--f1);letter-spacing:1px;color:#fff}
 #multi .muFi b.muFiOr{color:#ffd75e}
 #multi .muFi i{font-style:normal;font-size:var(--f0);color:var(--tx3)}
+#multi .muFiCp{display:none} /* le rythme du couperet est déjà dans la ligne de règle… */
+@media (orientation:landscape) and (max-height:540px){
+  #multi .muFiche{margin-top:6px;padding:4px 10px}
+  #multi .muFiCp{display:flex} /* …sauf couché, peu de hauteur : la fiche prend la place de la ligne de règle, et JOUER reste entier */
+  #multi #muCoupInfo{display:none}}
 #multi .muRegle{margin:16px 0 0;font-size:var(--f0);line-height:2.1;letter-spacing:1px;text-align:center;color:var(--tx3)}
 #multi .muRegle em{font-style:normal;color:var(--tx2)}
 #multi #muEntree .muBas{gap:16px;padding-top:18px}
@@ -106719,7 +106724,7 @@ MULTI.D=(function(){
 
   /* ----- les étiquettes au-dessus des autres : pseudo à leur couleur, BOT en petit ----- */
   D.etiq={};
-  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0;
+  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0,colR=null,colRA=-1e9;
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
     const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
@@ -106740,11 +106745,15 @@ MULTI.D=(function(){
     EQ.sort(function(a,b){ return a._d-b._d; }); POSES.length=0;
     const R=el('muDepart'), fx=!!(R&&!R.hidden&&R.classList.contains('feux'));
     if(fx){ const n=performance.now(); if(!feuxR||n-feuxRA>400){ feuxR=el('mdFeux').getBoundingClientRect(); feuxRA=n; } }
+    /* (2026-12-12 nuit, vu au contrôle téléphone : « EVAN_35 134 M » posé sur la ligne 6 de la colonne, les mètres du classement cachés) la colonne de course
+       (#muCourse, en haut à gauche) est un obstacle comme les feux : l'étiquette monte, et sans place s'efface. Relue 2,5 fois par seconde. */
+    { const n=performance.now(); if(n-colRA>400){ colRA=n; const C=el('muCourse'); const r=C&&C.offsetParent!==null?C.getBoundingClientRect():null; colR=r&&r.width>0&&r.height>0?r:null; } }
     for(let q=0;q<EQ.length;q++){ const e=EQ[q];
       if(!e._w){ if(e._v!==true){ e.style.display=''; e._v=true; } e._w=e.offsetWidth||80; e._h=e.offsetHeight||18; }
       let ok=false,y=e._y;
       for(let k=0;k<3&&!ok;k++){ const x0=e._x-e._w/2-3,x1=e._x+e._w/2+3,y0=y-e._h-2,y1=y+1; ok=true;
         if(fx&&x1>feuxR.left&&x0<feuxR.right&&y1>feuxR.top&&y0<feuxR.bottom+18)ok=false;
+        if(ok&&colR&&x1>colR.left&&x0<colR.right+4&&y1>colR.top&&y0<colR.bottom+4)ok=false;
         for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
       if(ok){ e.style.transform='translate('+Math.round(e._x)+'px,'+Math.round(y)+'px) translate(-50%,-100%)'; e.style.opacity=e._d>90?((140-e._d)/50).toFixed(2):'1'; }
@@ -107734,8 +107743,10 @@ MULTI.choix=null;
     /* (12/12, Sacha : « quand on clique sur les classes avec les lettres, on doit voir combien on gagne pour chaque premier prix et la durée des courses »)
        LA FICHE DE LA CLASSE touchée : la prime du 1er (PILOTE.PRIME) et la durée la plus longue d'une course à 8 (premier + 6 × pas : 7 explosions au plus) */
     try{ const pr=PILOTE.PRIME[k][0],ds=cp[0]+6*cp[1],mn=Math.floor(ds/60),sc=ds%60;
-      el('muFiche').innerHTML='<span class="muFi"><small>1ER PRIX · CLASSE '+c+'</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
-        '<span class="muFi"><small>DUREE DE LA COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>AU PLUS</i></span>';
+      /* (12/12 nuit, vu au contrôle d'avant fusion : la fiche en deux cartes poussait JOUER hors de l'écran couché) UNE SEULE BARRE, sur une ligne */
+      el('muFiche').innerHTML='<span class="muFi"><small>1ER PRIX '+c+'</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
+        '<span class="muFi"><small>COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>MAX</i></span>'+
+        '<span class="muFi muFiCp"><small>EXPLOSION /</small><b>'+mmss(cp[1])+'</b></span>';
     }catch(e){ el('muFiche').innerHTML=''; }
     el('muCoupInfo').innerHTML='8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS';
   };
