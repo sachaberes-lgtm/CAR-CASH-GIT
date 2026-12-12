@@ -3,8 +3,8 @@
    « enlève les pouvoirs en mode multi, on laisse que des fruits qui donnent du nitro ») =====
    3 vrais jeux sans écran (VERSION PRINCIPALE/index.html) dans une salle, une course. Contrôlé :
      · C fait un double tap sur NITRO avant les feux : une figure (un appui seul n'en fait pas) ;
-     · A appuie au 1er feu : FAUX DÉPART, il reste sur place 1 s après le GO, la nitro bloquée ;
-     · B appuie au 3e feu et tient (par la touche du jeu, veqDoigt) : le moteur chauffe, DÉPART PARFAIT, il part avec de l'élan ;
+     · A tient NITRO depuis la présentation : FAUX DÉPART au 1er feu, il reste sur place 1 s après le GO, la nitro bloquée, et repart SANS élan ;
+     · B appuie au 3e feu et relâche aussitôt (par la touche du jeu, veqDoigt) : le moteur chauffe quand même, DÉPART PARFAIT, 3 s d'élan ;
      · C appuie au 5e feu : la chauffe n'est pas finie, BON DÉPART ;
      · les pouvoirs sont éteints : aucun fruit-pouvoir sur la route, des fruits de nitro à leur place, autant chez tous.
      node tests/depart-nitro.cjs        (priorité basse ; sort avec 0 si tout est vert) */
@@ -30,7 +30,7 @@ function Jeu(url,nom){
   c.json=async function(x){ const v=await c.ev('JSON.stringify('+x+')'); try{ return JSON.parse(v); }catch(e){ throw new Error(nom+' : '+v); } };
   return c;
 }
-const ETAT='(function(){ const d=dbgDepart(); return {prete:d.prete,lache:d.lache,dep:d.dep,feux:d.feux,avantGo:d.avantGo,chauffe:d.chauffe,tenu:d.tenu,figures:d.figures,etourdi:d.etourdi,bloque:d.bloque,s:d.s,vA:d.vA}; })()';
+const ETAT='(function(){ const d=dbgDepart(); return {prete:d.prete,lache:d.lache,dep:d.dep,feux:d.feux,avantGo:d.avantGo,chauffe:d.chauffe,tenu:d.tenu,elan:d.elan,figures:d.figures,etourdi:d.etourdi,bloque:d.bloque,s:d.s,vA:d.vA}; })()';
 
 (async function(){
   const S=await demarrer({port:0,chocs:false,cartes:['nuages'],coeurMs:30000,chargeMaxMs:90000,silence:true,classes:{E:{premier:900000,pas:900000}}});
@@ -51,13 +51,15 @@ const ETAT='(function(){ const d=dbgDepart(); return {prete:d.prete,lache:d.lach
     const eC=await C.json(ETAT);
     controle('avant les feux : un appui seul ne fait rien, un double tap fait une figure',f1===0&&eC.figures===1&&eC.dep==='', 'après un appui : '+f1+' figure · après un double tap : '+eC.figures+' · départ « '+eC.dep+' »');
 
-    /* les feux : A au 1er, B au 3e (par la touche du jeu), C au 5e */
-    const fait={}; let chB=0,chC=0,avantB=null,avantC=null,eA1=null,nB3=null;
+    /* A tient NITRO dès maintenant, bien avant les feux */
+    await A.ev('(MULTI.D.nitro(true),1)');
+    /* les feux : A tient toujours, B au 3e (par la touche du jeu, un simple appui), C au 5e */
+    const fait={}; let eA0=null,chB=0,chC=0,avantB=null,avantC=null,eA1=null,nB3=null;
     for(let i=0;i<1500;i++){
       const [a,b,c]=await Promise.all(TOUS.map(function(x){ return x.json(ETAT); }));
       if(a.lache&&b.lache&&c.lache)break;
-      if(!fait.A&&a.feux>=1&&!a.lache){ fait.A=a.feux; await A.ev('(MULTI.D.nitro(true),1)'); eA1=await A.json(ETAT); }
-      if(!fait.B&&b.feux>=3&&!b.lache){ fait.B=b.feux; avantB=b.avantGo; await B.ev('(veqDoigt(true),1)'); nB3=await B.json(ETAT); }
+      if(!fait.A&&a.feux>=1&&!a.lache){ fait.A=a.feux; eA0=a; await attendre(450); eA1=await A.json(ETAT); }
+      if(!fait.B&&b.feux>=3&&!b.lache){ fait.B=b.feux; avantB=b.avantGo; await B.ev('(veqDoigt(true),veqDoigt(false),1)'); nB3=await B.json(ETAT); }
       if(!fait.C&&c.feux>=5&&!c.lache){ fait.C=c.feux; avantC=c.avantGo; await C.ev('(MULTI.D.nitro(true),1)'); }
       chB=Math.max(chB,b.chauffe||0); chC=Math.max(chC,c.chauffe||0);
       await attendre(60);
@@ -65,14 +67,16 @@ const ETAT='(function(){ const d=dbgDepart(); return {prete:d.prete,lache:d.lach
     await Promise.all(TOUS.map(function(x){ return x.quand('libere',60000); }));
     await attendre(250);
     const [a1,b1,c1]=await Promise.all(TOUS.map(function(x){ return x.json(ETAT); }));
-    controle('A appuie au 1er feu : FAUX DÉPART déclaré tout de suite',fait.A>=1&&fait.A<3&&eA1&&eA1.dep==='mauvais','appui au feu '+fait.A+' · départ « '+(eA1&&eA1.dep)+' »');
+    controle('A tient NITRO depuis avant les feux : FAUX DÉPART au 1er feu',fait.A>=1&&fait.A<3&&eA1&&eA1.dep==='mauvais','au feu '+fait.A+' · départ « '+(eA1&&eA1.dep)+' »');
     controle('A reste sur place après le GO, étourdi, la nitro bloquée',a1.dep==='mauvais'&&a1.etourdi&&a1.bloque&&Math.abs(a1.vA)<1,'étourdi '+a1.etourdi+' · bloquée '+a1.bloque+' · vitesse '+a1.vA);
-    controle('B appuie au 3e feu par la touche NITRO du jeu, et tient : le moteur chauffe',fait.B===3&&nB3&&nB3.tenu&&chB>.5,'appui au feu '+fait.B+' ('+avantB+' ms avant le GO) · tenu '+(nB3&&nB3.tenu)+' · chauffe vue jusqu\'à '+chB);
-    controle('B : DÉPART PARFAIT, il part avec de l\'élan',b1.dep==='parfait'&&b1.vA>a1.vA+10,'départ « '+b1.dep+' » · vitesse '+b1.vA+' (A : '+a1.vA+')');
-    controle('C appuie au 5e feu : la chauffe n\'est pas finie, BON DÉPART',fait.C===5&&c1.dep==='bon'&&chC<.9,'appui au feu '+fait.C+' ('+avantC+' ms avant le GO) · départ « '+c1.dep+' » · chauffe vue jusqu\'à '+chC);
+    controle('B appuie au 3e feu par la touche NITRO du jeu, puis relâche : le moteur chauffe quand même',fait.B===3&&nB3&&!nB3.tenu&&chB>.5,'appui au feu '+fait.B+' ('+avantB+' ms avant le GO) · tenu '+(nB3&&nB3.tenu)+' · chauffe vue jusqu\'à '+chB);
+    controle('B : DÉPART PARFAIT, 3 s d\'élan',b1.dep==='parfait'&&b1.vA>a1.vA+10&&b1.elan>2.3,'départ « '+b1.dep+' » · vitesse '+b1.vA+' (A : '+a1.vA+') · élan '+b1.elan+' s');
+    controle('C appuie au 5e feu : la chauffe n\'est pas finie, BON DÉPART, un élan plus court',fait.C===5&&c1.dep==='bon'&&chC<.9&&c1.elan>0&&c1.elan<b1.elan-.5,'appui au feu '+fait.C+' ('+avantC+' ms avant le GO) · départ « '+c1.dep+' » · chauffe '+chC+' · élan '+c1.elan+' s');
     await attendre(1500);
     const a2=await A.json(ETAT);
-    controle('A repart après 1 s d\'étourdissement',!a2.etourdi&&a2.s>a1.s+1,'étourdi '+a2.etourdi+' · '+a1.s+' m → '+a2.s+' m');
+    const [b2,c2]=await Promise.all([B.json(ETAT),C.json(ETAT)]);
+    controle('A repart après 1 s d\'étourdissement, SANS élan',!a2.etourdi&&a2.s>a1.s+1&&a2.elan===0,'étourdi '+a2.etourdi+' · '+a1.s+' m → '+a2.s+' m · élan '+a2.elan+' s');
+    controle('1,75 s après le GO : B (parfait) est devant C (bon), lui-même devant A (faux départ)',b2.s-b1.s>c2.s-c1.s+3&&c2.s-c1.s>a2.s-a1.s+3,'avance depuis le GO : B '+(b2.s-b1.s).toFixed(1)+' m · C '+(c2.s-c1.s).toFixed(1)+' m · A '+(a2.s-a1.s).toFixed(1)+' m');
 
     /* les pouvoirs éteints */
     const FR='{actifs:MULTI.P.actifs(),pouvoirs:pickups.filter(function(p){ return p.pow; }).length,nitro:MULTI.P.mes.nitro||0,semes:MULTI.P.mes.semes,fruits:pickups.filter(function(p){ return p.nitro&&p.face===1; }).length}';
