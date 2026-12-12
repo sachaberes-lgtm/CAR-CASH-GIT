@@ -105246,6 +105246,8 @@ MULTI.D=(function(){
 
   /* ----- LES NOMS DES BOTS : de vrais pseudos, une petite étiquette BOT (passation H1/H6). Le serveur les appelle tous « BOT » et leur donne la
      voiture 0 : on les habille ici, de la même façon chez tous (dans l'ordre de la salle, à partir de leur identifiant) ----- */
+  /* (2026-12-12, Sacha : les bots doivent avoir l'air de vrais joueurs) l'étiquette BOT ne se montre qu'avec ?botsdits=1 */
+  const BOTS_DITS=/[?&]botsdits=1\b/.test(location.search);
   const NOMS_BOTS=['RAZOR','LUNA','MAKO','VEGA','ORION','BLITZ','JINX','RUBIS','SAPHIR','TURBO','COMETE','NEON','ZEPHYR','KRAFT','PIXEL','NOVA'];
   D.nommer=function(liste){
     const pris={}; D.noms={};
@@ -105310,7 +105312,7 @@ MULTI.D=(function(){
       const li=document.createElement('li'); if(id===moi)li.className='mdMoi'; li.style.setProperty('--c',hex(c!=null?c:0xff3ec8)); li.style.animationDelay=(i*.06)+'s';
       const n=document.createElement('b'); n.textContent=String(i+1); li.appendChild(n);
       const p=document.createElement('span'); p.className='mdP'; p.textContent=j.bot?D.nom(id):j.pseudo; li.appendChild(p);
-      if(j.bot){ const t=document.createElement('i'); t.textContent='BOT'; li.appendChild(t); }
+      if(j.bot&&BOTS_DITS){ const t=document.createElement('i'); t.textContent='BOT'; li.appendChild(t); }
       const vv=document.createElement('small'); vv.textContent=nomVoiture(v); li.appendChild(vv);
       L.appendChild(li);
     });
@@ -105641,8 +105643,8 @@ MULTI.D=(function(){
     const box=el('muEtiq'); if(!box)return;
     const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; let e=D.etiq[id];
-      if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); if(A.bot){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
-      const nom=A.bot?D.nom(id,'BOT'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; }
+      if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
+      const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; }
       const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false);
       if(vu){ v3.set(0,2.7,0).applyQuaternion(M.quaternion).add(M.position); const loin=camera.position.distanceTo(v3); v3.project(camera);
         vu=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1&&loin<140;
@@ -105669,8 +105671,8 @@ MULTI.D=(function(){
     const P=cine&&D.plan, carteI=P&&P.p.carte!=null?P.p.carte:-1, C=el('mdCarte');
     if(carteI>=0&&P.u>.06&&P.u<.9){ const id=carteI===2?(MULTI.moi&&MULTI.moi.id):D.rivaux[carteI];
       if(C._id!==id){ C._id=id; const A=MULTI.autres[id], moi=carteI===2, v=moi?equippedCar():(A&&A.bot?D.voitureBot(id):(A?A.voiture:0));
-        C.querySelector('b').textContent=moi?(E9pseudo()||'TOI'):(A&&A.bot?D.nom(id,'BOT'):((A&&A.pseudo)||'?'));
-        C.querySelector('span').textContent=nomVoiture(v)+(moi?' · PLACE '+(((MULTI.course.ordre||[]).indexOf(id))+1):'')+(A&&A.bot?' · BOT':'');
+        C.querySelector('b').textContent=moi?(E9pseudo()||'TOI'):(A&&A.bot?D.nom(id,A.pseudo||'?'):((A&&A.pseudo)||'?'));
+        C.querySelector('span').textContent=nomVoiture(v)+(moi?' · PLACE '+(((MULTI.course.ordre||[]).indexOf(id))+1):'')+(A&&A.bot&&BOTS_DITS?' · BOT':'');
         C.style.setProperty('--c',hex(((CARS[v]||CARS[0]||{}).color)!=null?(CARS[v]||CARS[0]).color:0xff3ec8)); }
       C.classList.add('on'); }
     else{ C.classList.remove('on'); C._id=null; }
