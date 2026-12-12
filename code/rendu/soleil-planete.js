@@ -584,7 +584,7 @@ const POSTE=(function(){
     if(g){const ff9=/Firefox\//.test(navigator.userAgent),x=ff9?null:g.getExtension('WEBGL_debug_renderer_info');puce=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):ff9?String(g.getParameter(g.RENDERER)||''):''; /* (2026-12-10, passe debug Vercel) Firefox : RENDERER rend la même puce, sans l'avertissement « WEBGL_debug_renderer_info is deprecated in Firefox » */const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}}catch(e){}}
   P.puce=puce;
   P.logiciel=/SwiftShader|llvmpipe|softpipe|Software|Basic Render|WARP/i.test(puce);
-  P.faible=/Intel[^,]*\b(HD|UHD) Graphics|\bGMA \d|Mali-|Adreno|PowerVR|VideoCore|Radeon\(?T?M?\)? (HD|R[2-5]) |GeForce (GT|GTS)? ?[2-7]\d\d\b/i.test(puce);
+  P.faible=/Intel[^,]*\b(HD|UHD) Graphics|\bGMA \d|Mali-|Adreno|PowerVR|VideoCore|Radeon\(?T?M?\)? (HD|R[2-5]) |GeForce (GT|GTS)? ?[2-7]\d\d\b/i.test(puce)&&!(/, or similar$/.test(puce)&&/Intel\(R\) HD Graphics(?! \d)|Radeon HD 3200 Graphics/.test(puce)); /* (2026-12-10, passe debug Vercel) FIREFOX ASSAINIT LA PUCE (nom suivi de « , or similar ») : une Intel sans numéro après « Graphics » (Iris Xe, Iris Plus d'Ice Lake, mais aussi les vieilles HD 2000-4600) y devient « Intel(R) HD Graphics », et une AMD sans numéro (« AMD Radeon(TM) Graphics » des Ryzen) « Radeon HD 3200 Graphics ». Ces portables partaient ALLÉGÉ sous Firefox et au MAX sous Chrome : ces deux classes ambiguës laissent décider le banc du processeur et le juge de course */
   /* le petit banc du processeur (le même que PAL : ~4-5 ms sur un ordi récent), UNE fois par poste */
   const banc=function(){try{const N=4096,x=new Float32Array(N),y=new Float32Array(N);let m=1e9;
       const T9=performance.now(); /* (2026-12-09, passe debug Vercel) le meilleur des tours joués pendant 60 ms (4 au moins, 24 au plus) : 4 tours fixes mesuraient surtout l'attente du compilateur optimisant au tout début du script, et un PC puissant pouvait partir ALLÉGÉ ou LÉGER pour de bon */
@@ -603,7 +603,7 @@ const POSTE=(function(){
     let r=3,pq=[];
     if(P.faible){r=2;pq.push('puce intégrée');}
     if(P.coeurs&&P.coeurs<=2){r=Math.min(r,1);pq.push(P.coeurs+' cœurs');}
-    else if(P.coeurs&&P.coeurs<=4&&P.mem&&P.mem<=4){r=Math.min(r,2);pq.push(P.coeurs+' cœurs, '+P.mem+' Go');}
+    else if(P.coeurs&&P.coeurs<=4&&P.mem&&P.mem<=4&&!navigator.brave){r=Math.min(r,2);pq.push(P.coeurs+' cœurs, '+P.mem+' Go');} /* (2026-12-10, passe debug Vercel) BRAVE (boucliers par défaut) tire au hasard, à chaque session, les cœurs entre 4 et le vrai nombre et la mémoire entre 4 Go et la vraie : un PC de 8 cœurs et 8 Go tombait sur « 4 cœurs, 4 Go » une session sur dix et partait ALLÉGÉ. Sous Brave, le banc du processeur et la puce décident seuls */
     if(P.banc!=null&&P.banc>=POSTE_BANC[1]){r=Math.min(r,1);pq.push('banc '+P.banc+' ms');}
     else if(P.banc!=null&&P.banc>=POSTE_BANC[0]){r=Math.min(r,2);pq.push('banc '+P.banc+' ms');}
     P.r=r;P.src=pq.length?pq.join(' · '):'poste récent';

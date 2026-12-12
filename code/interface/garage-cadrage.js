@@ -217,6 +217,7 @@ for(const b9 of document.querySelectorAll('#gOutils [data-go],#gShopBas'))b9.add
   e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on)return;uiPop(b9);uiClic('menu');
   const vers=b9.getAttribute('data-go');window.__setGar=vers==='set'; /* (2026-10-19, Sacha) le ⚙ du garage (voir <style id="garageHaut">) : le ◀ des RÉGLAGES rouvre le garage (le routeur de la coque) */
   ecranWipe(function(){window.__mRetour=vers;closeGarage();});});
+for(const b9 of document.querySelectorAll('#gOutils [data-go]'))b9.addEventListener('keydown',function(e){if(e.code!=='Enter'&&e.code!=='Space')return;e.preventDefault();e.stopPropagation();if(!e.repeat)b9.click();}); /* (2026-12-10, passe debug Vercel) le ⚙ RÉGLAGES et la BOUTIQUE du haut (div tabindex 0) n'avaient pas d'écouteur clavier : Entrée sur eux remontait au garage et lançait JOUER */
 /* LE ⚙ ET L'ŒIL À CÔTÉ DU TROPHÉE (2026-10-19, voir <style id="garageHaut">) : plqGarage recale le trophée en miroir du compte ; on lit sa place
    (4 Hz, garage ouvert) et on la donne au CSS — --ghTx : du bord droit de l'écran au bord GAUCHE du trophée (le ⚙ ajoute lui-même ses 8 px : (2026-11-05, finition) il y avait un « +8 » de trop ici — 16 px entre le trophée et le ⚙, 8 entre le ⚙ et l'œil), --ghTy : son
    milieu. Jamais vu : les valeurs par défaut de la feuille. Écrit seulement si ça change. */

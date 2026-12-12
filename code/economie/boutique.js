@@ -7,7 +7,7 @@
    promesse tenue quand Apple a encaissé, et alors seulement `shopDonne(i)` pose la caisse. Tant qu'elle n'est pas branchée, ACHETER
    le DIT dans la fenêtre (« BIENTÔT DISPONIBLE ») et ne donne jamais rien. Déjà à toi : ÉQUIPER (l'atelier s'ouvre sur elle). */
 Object.assign(I18N,{"ÉQUIPER":"EQUIP",
-  "Elle t'attend à l'atelier.":"It's waiting for you in the garage.","Les achats ouvriront à la sortie sur l'App Store.":"Purchases open when the game launches on the App Store.","INDISPONIBLE":"UNAVAILABLE","L'achat est indisponible pour le moment.":"Buying is unavailable right now."});
+  "Elle t'attend à l'atelier.":"It's waiting for you in the garage.","Les achats ouvriront à la sortie sur l'App Store.":"Purchases open when the game launches on the App Store.","INDISPONIBLE":"UNAVAILABLE","L'achat est indisponible pour le moment.":"Buying is unavailable right now.","Pas d'achat en vrai argent sur le site.":"No real-money purchases on the website."}); /* (2026-12-10, passe debug Vercel) la phrase du SITE quand ACHETER est refusé dans la fenêtre d'achat d'une caisse en euros : il n'y a pas de pont StoreKit ici, l'achat n'aboutira jamais */
 const SPOP={el:null,src:null,i:-1,t:0};
 function shopPaye(cle){return achatsPaye(cle);} /* (2026-11-07, achats App Store) `cle` = l'index d'une caisse OU 'peinture:<id>' ; LA porte de StoreKit, branchée dans achats-store.js sur window.ccAchat : la promesse n'est tenue QUE quand Apple a encaissé (sans l'app : rejet 'storekit') — jamais avant */
 function shopDonne(i,calme){ // la caisse payée en vrai argent : posée dans `owned`, sans toucher à la banque du jeu ; `calme` (synchro, RESTAURER) : sans la fête
@@ -49,7 +49,7 @@ function shopPopEl(){
       if(window.ccAchat)b.classList.remove('off'); /* dans l'app un échec se retente */
       el.classList.add('refus');uiClic('refus');hap([10,40,10]);
       const s=b.querySelector('span');if(s)s.textContent=sansAcc(TR('INDISPONIBLE'));
-      const n=el.querySelector('.spNote');if(n)n.textContent=TR("L'achat est indisponible pour le moment.");
+      const n=el.querySelector('.spNote');if(n)n.textContent=TR((window.ccAchat||EN_APP)?"L'achat est indisponible pour le moment.":"Pas d'achat en vrai argent sur le site."); /* (2026-12-10, passe debug Vercel) SUR LE SITE (ni window.ccAchat ni l'app), « pour le moment » faisait croire qu'un nouvel essai paierait : le visiteur sait maintenant qu'aucun achat en euros ne se fait ici ; dans l'app, la phrase d'avant reste */
     });
   });
   // Échap : c'est la fenêtre qui se ferme — pas l'écran de la boutique (écouteur en CAPTURE, avant celui de la coque)

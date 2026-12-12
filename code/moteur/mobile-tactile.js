@@ -27,7 +27,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
   /* ===== MODE GAUCHER (2026-10-28, Léo : « une fonction gaucher pour les gauchers en jeu ») ===== le volant passe à DROITE, la NITRO et les flèches à
      GAUCHE (CSS `body.gaucher`). Le stick garde SA mécanique à l'identique : les x du pouce sont MIROITÉS dans le rectangle du volant (`sL+sR-x`) et le
      braquage lu est renversé — la place au bord, l'arc du pouce, le drift se retrouvent côté droit, comme une image dans un miroir. */
-  let GAU=!!SAVE.d.gaucher; document.body.classList.toggle('gaucher',GAU);
+  let GAU=!!SAVE.d.gaucher&&!PC_CLAVIER; /* (2026-12-10, passe debug Vercel) au clavier, la ligne MAIN est masquée : un GAUCHER gardé dans la sauvegarde ne déplace plus le fil ni les missions */ document.body.classList.toggle('gaucher',GAU);
   const nl=$t('nitroLbl'); if(nl)nl.textContent='NITRO';
   // ⚠ on écrit AUSSI dataset.fr : c'est lui que relit applyLangDOM à chaque bascule de langue —
   // sans ça, changer de langue faisait revenir « molette » sur un écran qui n'en a pas.
@@ -387,7 +387,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
        ensuite, chacune de ses deux étapes dans son filet (une panne s'écrit dans la boîte noire, genre « pause »). */
     if(o&&started&&!gameOver&&!paused)togglePause();
     try{if(o)feuilleOuvre(pan,'open');else feuilleFerme(pan,'open');}catch(x){try{window.__ccNote&&window.__ccNote('pause','feuille : '+(x&&x.message));}catch(y){}} // la pause MONTE du bas et y redescend
-    if(o){ try{panSync();}catch(x){try{window.__ccNote&&window.__ccNote('pause','panSync : '+(x&&x.message));}catch(y){}} }
+    if(o){ try{panSync();}catch(x){try{window.__ccNote&&window.__ccNote('pause','panSync : '+(x&&x.message));}catch(y){}} if(PC_CLAVIER)try{const r9=pan.querySelector('.tp.go');if(r9)r9.focus({preventScroll:true});}catch(x){} /* (2026-12-10, passe debug Vercel) au clavier, la pause s'ouvre le focus posé sur REPRENDRE : Entrée reprend, Maj+Tab remonte vers RÉGLAGES, QUITTER, RECOMMENCER */ }
     else if(started&&!gameOver&&paused){ if(compte)repriseCompte(); else togglePause(); } }
   /* LA REPRISE EN 3-2-1 (2026-09-26, audit UX) : REPRENDRE est en BAS de l'écran — le pouce le quittait que la caisse repartait déjà
      à pleine vitesse (le ralenti de reprise est coupé par la règle « aucun ralenti »). Trois temps de 0,3 s, jeu GELÉ : ce n'est
@@ -500,7 +500,9 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
       if(!e.touches.length)return; /* dernier doigt levé : le click suit, c'est lui qui agit */
       if(Math.hypot(t.clientX-panX,t.clientY-panY)>=12||!(e.target&&e.target.closest&&e.target.closest('.tp')))return; /* hors d'un bouton : rien n'est retenu ni bloqué */
       panTt=performance.now(); panTapHandler(e); },{passive:false});
-    pan.addEventListener('click',function(e){ if(performance.now()-panTt<700){e.stopPropagation();return;} panTapHandler(e); }); }
+    pan.addEventListener('click',function(e){ if(performance.now()-panTt<700){e.stopPropagation();return;} panTapHandler(e); });
+    if(PC_CLAVIER){pan.querySelectorAll('.tp').forEach(function(t){t.tabIndex=0;t.setAttribute('role','button');});
+      pan.addEventListener('keydown',function(e){if(e.code!=='Enter'||e.repeat||!pan.classList.contains('open')||pan.classList.contains('sortant')||window.__setPause||document.querySelector('#modale.on'))return;const t=e.target&&e.target.closest&&e.target.closest('.tp');if(!t)return;e.preventDefault();e.stopPropagation();t.click();});} /* (2026-12-10, passe debug Vercel) LA PAUSE AU CLAVIER : les lignes .tp n'avaient ni tabindex ni écouteur clavier, si bien que RECOMMENCER, QUITTER, SON, MUSIQUE, IMAGE et RÉGLAGES ne s'atteignaient qu'à la souris. Sur l'ordinateur à clavier seulement, Tab les parcourt et Entrée (une fois, feuille ouverte, ni fenêtre ni réglages complets par-dessus) les presse par le même chemin que le clic. Le tactile ne change pas */ }
   /* ===== L'INCLINAISON (2026-10-27, Léo : « c'est trop dur de jouer en maintenant, le rond donne envie de maintenir ») =====
      Le téléphone se penche comme un volant, sur toutes les poses : droit, couché, retourné. On lit la DIRECTION DU BAS dans le repère de l'écran
      (deviceorientation → vecteur pesanteur, donc ni angle d'Euler ni signe propre à un système) : l'angle de ce vecteur est le volant, qu'on
@@ -1135,6 +1137,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
        navigateur l'annule tout seul si le doigt a glissé (défilement). Même chose pour la souris. */
     mob.addEventListener('click',mHit);
     mob.addEventListener('keydown',function(e){if(e.code!=='Enter'||e.repeat||!e.target||!e.target.matches||!e.target.matches('[data-m][role="button"]'))return;e.preventDefault();e.stopPropagation();e.target.click();}); /* (2026-12-10, passe debug Vercel) ENTRÉE SUR LA TOUCHE QUI A LE FOCUS : GARAGE, RÉGLAGES et ⌂ de l'écran de fin (tabindex 0, contour :focus-visible) n'avaient pas d'écouteur clavier, et Entrée remontait jusqu'à la branche de mort de curseurs.js, qui cliquait REJOUER. La touche focalisée reçoit maintenant son propre clic (mHit, même garde de 600 ms) et Entrée ne remonte plus */
+    if(PC_CLAVIER)mob.querySelectorAll('.mLigne[data-m],[data-m][role="button"]:not([tabindex])').forEach(function(x){x.tabIndex=0;x.setAttribute('role','button');}); /* (2026-12-10, passe debug Vercel) LES LIGNES DES RÉGLAGES AU CLAVIER : LANGUE, IMAGE, SON, MUSIQUE, sauvegarde, AUTO-ÉCOLE, EFFACER… n'avaient ni tabindex ni role : Tab ne s'y posait pas et l'écouteur ci-dessus ne les voyait pas. Sur l'ordinateur à clavier, elles entrent dans l'ordre de Tab et Entrée passe par leur clic (mHit) ; le tactile ne change pas */
     try{bqTap2($t('mDead'),'.pbtn');}catch(e){} /* (2026-12-09, passe debug Vercel) l'écran de fin au deuxième doigt : mort le pouce resté sur le volant (TCTL.fant), REJOUER, CONTINUER, ×2, GARAGE… ne recevaient aucun `click` (iOS n'en fait pas pour un toucher secondaire, voir le ⏸ et la feuille de pause plus haut). bqTap2 (boutique-scene-1.js) en fait un el.click() : mêmes écouteurs, même garde de 600 ms ; un doigt seul garde son clic natif */
   }
   // L'ancien overlay lançait la partie AU MOINDRE CLIC, n'importe où. Avec de vrais écrans, c'est un
