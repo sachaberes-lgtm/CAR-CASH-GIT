@@ -15,7 +15,8 @@
   ],
   "C": [
    "confirme",
-   "tout-public"
+   "tout-public",
+   "solide"
   ],
   "B": [
    "habile",
@@ -23,7 +24,8 @@
   ],
   "A": [
    "chevronne",
-   "avance"
+   "avance",
+   "aguerri"
   ],
   "S": [
    "virtuose"
@@ -129,9 +131,23 @@
    "aJour": true
   },
   {
+   "niveau": "solide",
+   "classe": "C",
+   "rang": 8,
+   "id": "d79c75c04d7f",
+   "palierVise": 14,
+   "palierMoyen": 13.94,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/solide-d79c75c0.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
    "niveau": "habile",
    "classe": "B",
-   "rang": 8,
+   "rang": 9,
    "id": "50079f5b6051",
    "palierVise": 16,
    "palierMoyen": 16.22,
@@ -145,7 +161,7 @@
   {
    "niveau": "rapide",
    "classe": "B",
-   "rang": 9,
+   "rang": 10,
    "id": "077d1d427368",
    "palierVise": 19,
    "palierMoyen": 18.59,
@@ -159,7 +175,7 @@
   {
    "niveau": "chevronne",
    "classe": "A",
-   "rang": 10,
+   "rang": 11,
    "id": "cc54f9ac25fc",
    "palierVise": 24,
    "palierMoyen": 23.75,
@@ -173,7 +189,7 @@
   {
    "niveau": "avance",
    "classe": "A",
-   "rang": 11,
+   "rang": 12,
    "id": "892c70a351e4",
    "palierVise": 24,
    "palierMoyen": 23.81,
@@ -185,9 +201,23 @@
    "aJour": true
   },
   {
+   "niveau": "aguerri",
+   "classe": "A",
+   "rang": 13,
+   "id": "0f42028b2e7d",
+   "palierVise": 24,
+   "palierMoyen": 24.16,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/aguerri-0f42028b.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
    "niveau": "virtuose",
    "classe": "S",
-   "rang": 12,
+   "rang": 14,
    "id": "2d912712f11f",
    "palierVise": 28,
    "palierMoyen": 28.47,
@@ -199,5 +229,5 @@
    "aJour": true
   }
  ],
- "ecrit": "2026-12-12T17:27:08.535Z"
+ "ecrit": "2026-12-12T17:33:15.015Z"
 }
