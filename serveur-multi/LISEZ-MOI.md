@@ -68,6 +68,7 @@ node tests/charge.cjs --duree 20     8 faux clients : salles, coupures, reprise,
 node tests/clients-reels.cjs         4 vrais jeux sans écran : même piste pour tous, écart affiché ↔ vrai
 node tests/bots-traces.cjs           1 vrai jeu + des bots rejoués : sur la route, morts à l'heure, classement
 node tests/chocs.cjs                 l'arbitrage des chocs (faux clients)
+node tests/couperet.cjs              le couperet par classe : le moins loin explose à l'heure, classe de la salle, table des durées
 node tests/chocs-reels.cjs           2 vrais jeux qui se touchent (sensible à la charge du PC : à relancer seul s'il rate)
 node tests/lien-muet.cjs             1 vrai jeu dont le lien devient muet en pleine course : il le refait seul (--sans : le témoin, qui doit rater)
 node tests/tunnel.cjs --adresse https://….trycloudflare.com [--duree 300]
