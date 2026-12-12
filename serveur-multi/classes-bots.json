@@ -1,0 +1,17 @@
+{
+ "_notes": [
+  "La classe (E à S) des courses enregistrées, par NOM de pilote (le début du nom du bot dans serveur-multi/bots/*.json). Lu par bots.cjs au chargement : changer une ligne ici reclasse les courses sans rien réenregistrer.",
+  "12/12 : d'après ml/paquet/echelle/classes.json du Xeon (02ee04c15), sauf tout-public mis en B (la classe B du Xeon est vide pour l'instant) et expert = A tant que la main de robot (classe S) n'est pas enregistrée."
+ ],
+ "classes": {
+  "premiers-pas": "E",
+  "debutant": "E",
+  "apprenti": "D",
+  "amateur": "D",
+  "confirme": "C",
+  "tout-public": "B",
+  "avance": "A",
+  "expert": "A",
+  "expert-robot": "S"
+ }
+}

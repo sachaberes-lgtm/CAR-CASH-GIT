@@ -26,9 +26,14 @@ const fini=function(a){ return Array.isArray(a)&&a.length>=11&&a.every(function(
 /* (12/12, LES BOTS PAR CLASSE — paquet du Xeon, ml/paquet/echelle/classes.json) la classe d'une course : celle écrite par l'enregistreur (--classe), sinon devinée
    au nom du pilote (les courses d'avant : tout-public = B, expert sans main de robot = A). null : une course sans classe, bonne pour toutes. */
 const CLASSES='EDCBAS';
+/* (12/12) LA TABLE serveur-multi/classes-bots.json passe d'abord : le Xeon redistribue ses pilotes entre les classes à mesure qu'il les mesure ; on reclasse là, sans réenregistrer */
+let TABLE=null;
+function table(){ if(!TABLE){ TABLE={}; try{ const d=JSON.parse(fs.readFileSync(path.join(__dirname,'classes-bots.json'),'utf8')); for(const k in d.classes)if(CLASSES.indexOf(d.classes[k])>=0)TABLE[k]=d.classes[k]; }catch(e){} } return TABLE; }
 function classeDe(b){
+  const n=String(b.nom||''),T=table(); let mk='';
+  for(const k in T)if(n.indexOf(k)===0&&k.length>mk.length)mk=k;
+  if(mk)return T[mk];
   if(typeof b.classe==='string'&&b.classe.length===1&&CLASSES.indexOf(b.classe)>=0)return b.classe;
-  const n=String(b.nom||'');
   if(/^(debutant|apprenti)/.test(n))return 'D'; if(/^amateur/.test(n))return 'C'; if(/^(confirme|tout-public)/.test(n))return 'B'; if(/^(avance|expert)/.test(n))return 'A';
   return null;
 }
@@ -57,7 +62,7 @@ function lire(dossier){
 }
 function routes(){ if(!ROUTES)ROUTES=lire(DOSSIER); return ROUTES; }
 function dossier(d){ if(d){ DOSSIER=path.resolve(String(d)); ROUTES=null; } return DOSSIER; }
-function recharger(){ ROUTES=null; return routes().length; }
+function recharger(){ ROUTES=null; TABLE=null; return routes().length; }
 
 function plan(o){
   const n=o.nBots|0; let L=n>0?routes():[];
