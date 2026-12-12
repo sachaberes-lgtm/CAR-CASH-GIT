@@ -18,6 +18,8 @@ var PILOTE={
   /* les points de pilote, de la 1re à la 8e place : plus la classe est haute, moins on gagne et plus on perd */
   POINTS:[[30,22,16,10,6,3,0,-2],[28,20,14,8,2,-4,-8,-12],[26,18,12,5,-2,-8,-12,-16],[24,16,9,2,-5,-11,-16,-20],[22,14,6,-2,-9,-14,-19,-24],[20,11,3,-5,-12,-18,-24,-30]],
   MONTEE:100,ARRIVEE:20,CHUTE:60,PLAFOND_S:1e6,
+  ZONE:75,                 /* (12/12, Sacha) à partir de ces points : LA ZONE DE MONTÉE, on joue contre les plus faibles de la classe du dessus */
+  BOUCLIER:3,              /* (12/12, Sacha : « oui, avec un bouclier ») courses protégées après une montée : on ne peut pas redescendre pendant ce temps (SAVE.d.pilote.b) */
   dernier:null             /* ce que la dernière course a donné (l'écran de fin le lit) */
 };
 PILOTE.etat=function(){
@@ -34,6 +36,7 @@ PILOTE.etat=function(){
      pendant la course (à ma mort) ne relève pas le plafond de cette course-là. */
 PILOTE.publique=function(){ return !!(MULTI.salle&&MULTI.salle.publique===true)||(DEV&&/[?&]publique=1\b/.test(location.search)); };
 PILOTE.plafond=function(c){ return PILOTE.PRIME[Math.max(0,Math.min(5,c|0))][1]; };
+PILOTE.zone=function(){ const P=PILOTE.etat(); return (P.c|0)<5&&(P.p|0)>=PILOTE.ZONE; };
 PILOTE.nom=function(c){ return PILOTE.CLASSES[Math.max(0,Math.min(5,c|0))]; };
 PILOTE.points=function(c,rang,n){
   const L=PILOTE.POINTS[Math.max(0,Math.min(5,c|0))];
@@ -49,15 +52,17 @@ PILOTE.juger=function(rang,n){
     PILOTE.dernier={rang:rang,n:n,prime:0,d:0,c0:P0.c|0,p0:P0.p|0,c:P0.c|0,p:P0.p|0,saut:0,neuves:[],prive:true,plafond:RUNX.plafond,t:Date.now()};
     MULTI.appel('recompense',PILOTE.dernier); return PILOTE.dernier; }
   const P=PILOTE.etat(),c0=P.c|0,p0=P.p|0,prime=PILOTE.prime(c0,rang,n),d=PILOTE.points(c0,rang,n);
-  let c=c0,p=p0+d,saut=0;
-  if(p>=PILOTE.MONTEE&&c<5){ c++; p=PILOTE.ARRIVEE+(p-PILOTE.MONTEE); saut=1; }
+  let c=c0,p=p0+d,saut=0,protege=false; const b0=P.b|0;
+  if(b0>0)P.b=b0-1; /* une course protégée de moins */
+  if(p>=PILOTE.MONTEE&&c<5){ c++; p=PILOTE.ARRIVEE+(p-PILOTE.MONTEE); saut=1; P.b=PILOTE.BOUCLIER; }
+  else if(p<0&&c>0&&p0<=0&&b0>0){ p=0; protege=true; } /* le bouclier a tenu : pas de descente */
   else if(p<0&&c>0&&p0<=0){ c--; p=PILOTE.CHUTE; saut=-1; }
   else if(p<0)p=0;
   if(c===5)p=Math.min(PILOTE.PLAFOND_S,p); else p=Math.min(PILOTE.MONTEE-1,p);
   P.c=c; P.p=p; P.max=Math.max(P.max|0,c); P.n=(P.n|0)+1; if(rang===1)P.v=(P.v|0)+1; if(rang<=3)P.pod=(P.pod|0)+1;
   if(prime>0){ SAVE.d.bank=Math.min(1e30,bank()+prime); try{ gagneAjoute(prime); bankMaxMaj(); }catch(e){} }
   let neuves=[]; try{ neuves=carScan(); }catch(e){} /* une classe neuve peut ouvrir une voiture-trophée */
-  PILOTE.dernier={rang:rang,n:n,prime:prime,d:d,c0:c0,p0:p0,c:c,p:p,saut:saut,neuves:neuves,prive:false,plafond:RUNX.plafond,t:Date.now()}; /* les pièces : l'écran de fin les lit après la fin de partie (commitExploits._vire), qui peut tomber après ce jugement */
+  PILOTE.dernier={rang:rang,n:n,prime:prime,d:d,c0:c0,p0:p0,c:c,p:p,saut:saut,bouclier:P.b|0,protege:protege,zone0:c0<5&&p0>=PILOTE.ZONE,zone:c<5&&p>=PILOTE.ZONE,neuves:neuves,prive:false,plafond:RUNX.plafond,t:Date.now()}; /* les pièces : l'écran de fin les lit après la fin de partie (commitExploits._vire), qui peut tomber après ce jugement */
   SAVE.flush();
   MULTI.appel('recompense',PILOTE.dernier);
   return PILOTE.dernier;
@@ -76,7 +81,7 @@ PILOTE.juger=function(rang,n){
 })();
 window.dbgPilote=function(o){
   const P=PILOTE.etat();
-  if(o&&typeof o==='object'){ if(o.c!=null)P.c=Math.max(0,Math.min(5,o.c|0)); if(o.p!=null)P.p=Math.max(0,o.p|0); P.max=Math.max(P.max|0,P.c); SAVE.flush(); }
+  if(o&&typeof o==='object'){ if(o.c!=null)P.c=Math.max(0,Math.min(5,o.c|0)); if(o.p!=null)P.p=Math.max(0,o.p|0); if(o.b!=null)P.b=Math.max(0,o.b|0); P.max=Math.max(P.max|0,P.c); SAVE.flush(); }
   if(DEV&&o&&o.argent>0&&RUNX.multi&&started&&!gameOver)money=START_CASH+(+o.argent); /* banc : une course Survivant riche, pour voir le plafond */
-  return {classe:PILOTE.nom(P.c),points:P.p,max:PILOTE.nom(P.max),courses:P.n|0,victoires:P.v|0,podiums:P.pod|0,prive:!!RUNX.prive,plafond:RUNX.plafond,dernier:PILOTE.dernier,vire:commitExploits._vire,brut:commitExploits._brut};
+  return {classe:PILOTE.nom(P.c),points:P.p,bouclier:P.b|0,zone:PILOTE.zone(),max:PILOTE.nom(P.max),courses:P.n|0,victoires:P.v|0,podiums:P.pod|0,prive:!!RUNX.prive,plafond:RUNX.plafond,dernier:PILOTE.dernier,vire:commitExploits._vire,brut:commitExploits._brut};
 };

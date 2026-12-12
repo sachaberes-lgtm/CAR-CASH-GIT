@@ -185,7 +185,9 @@ MULTI.creer=function(pseudo,classe){ /* classe : E à S (2026-12-12, le couperet
 /* ===== LA PARTIE PUBLIQUE (2026-12-12, serveur : « chercher » / « annuler », voir serveur-multi/LISEZ-MOI.md) =====
    MULTI.chercher(pseudo,classe) : le serveur range le joueur dans une salle publique de sa classe (bienvenue puis salle{publique:true,departDans}) ; elle part seule
    à 8 humains ou 20 s après le premier arrivé, complétée par des bots. Ni bot+ ni lancer dans une salle publique. MULTI.annuler() rend la place (réponse « annule »). */
-MULTI.chercher=function(pseudo,classe){ const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:(classe||MULTI.classeEssai||'E')}); };
+MULTI.chercher=function(pseudo,classe){ const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); /* (12/12) montee : je suis dans mes 25 derniers points (PILOTE.zone, multi-recompenses.js) et je joue MA classe (pas un essai d'une autre) : le serveur me met dans la classe du dessus, contre ses plus faibles */
+  const cl9=q9?q9[1]:(classe||MULTI.classeEssai||'E'); let mt9=false; try{ mt9=!q9&&PILOTE.zone()&&PILOTE.nom(PILOTE.etat().c)===cl9; }catch(e){}
+  MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:cl9,montee:mt9}); };
 MULTI.annuler=function(){ MULTI.dire({t:'annuler'}); };
 /* ===== LE CHOIX PROVISOIRE DE LA CLASSE (2026-12-12, Sacha : « rajoute un bouton provisoire au début pour pouvoir choisir le niveau de classe des bots E, D, C… ») =====
    (2026-12-12 nuit, Sacha : « ça marche pas pour moi ») LA BARRE #muClasseEssai N'EXISTE PLUS : elle passait sur le titre et l'écran ne suivait pas le clic.

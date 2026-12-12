@@ -32,7 +32,7 @@ const bots=function(m){ return m.joueurs.filter(function(j){ return j.bot; }); }
 (async function(){
   const vide=path.join(os.tmpdir(),'cashcar-bots-vide-'+process.pid); fs.mkdirSync(vide,{recursive:true});
   const ATTENTE=2500;
-  const S=await demarrer({port:0,bots:vide,decompteMs:300,repriseMs:600,publiqueAttenteMs:ATTENTE,silence:true});
+  const S=await demarrer({port:0,bots:vide,decompteMs:300,repriseMs:600,publiqueAttenteMs:ATTENTE,publiqueAttenteAlea:0,silence:true});
   const url='ws://127.0.0.1:'+S.port;
   console.log('PARTIES PUBLIQUES — départ automatique après '+ATTENTE+' ms (port '+S.port+')');
   const a=await Client(url,'a').ouvrir(),b=await Client(url,'b').ouvrir(),c=await Client(url,'c').ouvrir(),d=await Client(url,'d').ouvrir();
@@ -91,7 +91,7 @@ const bots=function(m){ return m.joueurs.filter(function(j){ return j.bot; }); }
   for(const x of [a,b2,c,p])x.ws.close(); await S.fermer();
 
   /* 8 humains : départ tout de suite, sans bot ; le 9e ailleurs */
-  const S2=await demarrer({port:0,bots:vide,decompteMs:300,publiqueAttenteMs:60000,silence:true}),url2='ws://127.0.0.1:'+S2.port,H=[];
+  const S2=await demarrer({port:0,bots:vide,decompteMs:300,publiqueAttenteMs:60000,publiqueAttenteAlea:0,silence:true}),url2='ws://127.0.0.1:'+S2.port,H=[];
   for(let i=0;i<9;i++)H.push(await Client(url2,'h'+i).ouvrir());
   const t8=Date.now(),dep=H[0].attendre('depart',3000); H[0].dire({t:'chercher',pseudo:'h0',voiture:0,classe:'D',v:1});
   for(let i=1;i<8;i++)await H[i].chercher('D');
@@ -102,7 +102,7 @@ const bots=function(m){ return m.joueurs.filter(function(j){ return j.bot; }); }
   for(const x of H)x.ws.close(); await S2.fermer();
 
   /* un humain prend la place d'un bot (2 voitures par salle : le 1er bot remplit la salle) */
-  const S3=await demarrer({port:0,bots:vide,decompteMs:300,publiqueAttenteMs:4000,maxVoitures:2,silence:true}),url3='ws://127.0.0.1:'+S3.port;
+  const S3=await demarrer({port:0,bots:vide,decompteMs:300,publiqueAttenteMs:4000,publiqueAttenteAlea:0,maxVoitures:2,silence:true}),url3='ws://127.0.0.1:'+S3.port;
   const u=await Client(url3,'u').ouvrir(),w=await Client(url3,'w').ouvrir();
   await u.chercher('E'); await u.attendre('salle',2000,function(m){ return bots(m).length===1; }).catch(function(){});
   const du=u.attendre('depart',2000); await w.chercher('E'); await du.catch(function(){});
@@ -113,7 +113,7 @@ const bots=function(m){ return m.joueurs.filter(function(j){ return j.bot; }); }
   const dossier=path.join(os.tmpdir(),'cashcar-bots-publiques-'+process.pid); fs.mkdirSync(dossier,{recursive:true});
   const trace=function(i){ const dist=100*(i+1); return {nom:'t'+dist,source:'test',mort:'chute',duree:60000,dist:dist,t:[0,60000],e:[[0,0,0,0,0,0,0,0,1,0,0],[0,dist,0,0,-dist,0,0,0,1,30,0]]}; };
   fs.writeFileSync(path.join(dossier,'essai-p1.json'),JSON.stringify({format:'route-bots-1',proto:1,jeu:'test',graine:424242,carte:'nuages',palier:1,bots:[3,0,6,1,5,2,4,8,7].map(trace)}));
-  const S4=await demarrer({port:0,bots:dossier,decompteMs:300,publiqueAttenteMs:700,silence:true}),url4='ws://127.0.0.1:'+S4.port;
+  const S4=await demarrer({port:0,bots:dossier,decompteMs:300,publiqueAttenteMs:700,publiqueAttenteAlea:0,silence:true}),url4='ws://127.0.0.1:'+S4.port;
   const z=await Client(url4,'z').ouvrir(); await z.chercher('A'); await z.attendre('depart',3000).catch(function(){});
   const R4=S4.salles.get(z.salle.code),L=R4?Array.from(R4.joueurs.values()).filter(function(j){ return j.bot; }).sort(function(x,y){ return x.niveau-y.niveau; }).map(function(j){ return +String(j.pilote.nom).slice(1); }):[];
   controle('la route enregistrée est prise (sa graine, sa carte)',!!z.depart&&z.depart.graine===424242&&z.depart.carte==='nuages'&&z.depart.palier===1);

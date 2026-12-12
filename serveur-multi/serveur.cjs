@@ -50,7 +50,11 @@ const REGLAGES={
   classeDefaut:'E',
   salleVideMs:60000,      /* une salle sans personne de connecté disparaît */
   /* ===== LES PARTIES PUBLIQUES (2026-12-12, session PUBLIQUES : « partie rapide » par classe, sans hôte — voir le protocole en tête) ===== */
-  publiqueAttenteMs:20000,   /* une salle publique part ce temps après son premier arrivé (ou tout de suite à 8 humains) */
+  publiqueAttenteMs:11000,   /* (12/12, Sacha : « un truc réaliste qui donne l'illusion d'un vrai mode multi ») 20 s → 11 s, et jamais la même attente : */
+  publiqueAttenteAlea:.45,   /* …l'attente d'une salle est tirée à ± cette part (6 à 16 s) ; 0 : attente fixe (les tests) */
+  publiquePleineMs:1600,     /* une salle pleine (humains + bots) part ce temps après sa dernière arrivée : « PARTIE TROUVÉE » */
+  publiqueZoneHaute:true,    /* (12/12, Sacha) un pilote dans ses 25 derniers points (chercher{montee:true}) joue dans la classe du dessus, contre ses plus faibles */
+  _publiqueAttenteMsAvant:20000,   /* une salle publique part ce temps après son premier arrivé (ou tout de suite à 8 humains) */
   publiqueBotsUnParUn:true,  /* les bots arrivent un par un pendant l'attente (l'écran de recherche les montre arriver) ; false : tous au moment du départ */
   publiquePalier:1,          /* le palier de départ d'une partie publique */
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
@@ -199,14 +203,18 @@ function demarrer(options){
   function chercher(ws,m){
     if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
     if(m.v!==R.proto)return envoyer(ws,{t:'erreur',code:'version'});
-    const classe=R.classes[m.classe]?m.classe:R.classeDefaut,t=Date.now();
+    const classe0=R.classes[m.classe]?m.classe:R.classeDefaut,t=Date.now(),ECH='EDCBAS';
+    /* LA ZONE DE MONTÉE (12/12, Sacha : « dans les dernières parties de la classe E, tu dois être mis avec des joueurs nuls de la classe D ») */
+    const montant=!!(R.publiqueZoneHaute&&m.montee===true&&ECH.indexOf(classe0)>=0&&ECH.indexOf(classe0)<5&&R.classes[ECH[ECH.indexOf(classe0)+1]]);
+    const classe=montant?ECH[ECH.indexOf(classe0)+1]:classe0;
     let S=null; salles.forEach(function(x){ if(!S&&x.publique&&x.phase==='attente'&&x.classe===classe&&humains(x)<R.maxVoitures)S=x; });
     const neuve=!S;
     if(!S){
       if(salles.size>=R.maxSalles)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
       const code=codeNeuf(); if(!code)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
       S={classe:classe,publique:true,code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:t,
-         departA:t+R.publiqueAttenteMs,botA:t+R.publiqueAttenteMs*(.08+.12*Math.random())};
+         departA:0,botA:0,faible:montant}; /* faible : ouverte par un montant, ses bots sont les plus faibles de la classe */
+      const att=R.publiqueAttenteMs*(1+(R.publiqueAttenteAlea||0)*(Math.random()*2-1)); S.departA=t+att; S.botA=t+att*(.08+.14*Math.random());
       salles.set(code,S);
     }else if(S.joueurs.size>=R.maxVoitures){ let dernier=null; S.joueurs.forEach(function(x){ if(x.bot)dernier=x; }); if(dernier)S.joueurs.delete(dernier.id); } /* un humain prend la place d'un bot */
     const j=nouveauJoueur(S,ws,m,false);
@@ -218,8 +226,12 @@ function demarrer(options){
   function publiqueBat(S,t){
     if(humainsConnectes(S)>=R.maxVoitures||t>=S.departA)return publiqueLance(S);
     if(R.publiqueBotsUnParUn&&t>=S.botA&&S.joueurs.size<R.maxVoitures){
-      nouveauJoueur(S,null,{},true); nommerBots(S);
-      S.botA=t+(S.departA-t)/(R.maxVoitures-S.joueurs.size+1)*(.4+1.2*Math.random()); maj(S);
+      nouveauJoueur(S,null,{},true);
+      if(R.publiqueAttenteAlea>0&&S.joueurs.size<R.maxVoitures&&Math.random()<.22)nouveauJoueur(S,null,{},true); /* parfois deux d'un coup, comme de vrais joueurs */
+      nommerBots(S);
+      S.botA=t+(S.departA-t)/(R.maxVoitures-S.joueurs.size+1)*(.3+1.4*Math.random()); maj(S);
+      /* pleine : elle part peu après sa dernière arrivée, sans attendre l'heure dite */
+      if(S.joueurs.size>=R.maxVoitures&&R.publiqueAttenteAlea>0)S.departA=Math.min(S.departA,t+R.publiquePleineMs);
     }
   }
   function publiqueLance(S){
@@ -279,7 +291,7 @@ function demarrer(options){
     S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte)S.joueurs.delete(id); });
     if(S.joueurs.size<R.minVoitures)return 'pas_assez';
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
-    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue,classe:S.classe}); /* (12/12) classe : les courses enregistrées de la classe de la salle */
+    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue,classe:S.classe,faible:!!S.faible}); /* (12/12) classe : les courses enregistrées de la classe de la salle */
     S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now();
     const K=R.classes[S.classe]||R.classes[R.classeDefaut]; S.coup={premier:K.premier,pas:K.pas,n:0};
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;

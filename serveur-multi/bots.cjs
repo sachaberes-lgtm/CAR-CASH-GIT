@@ -78,7 +78,14 @@ function plan(o){
   for(let i=choix.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)),x=choix[i]; choix[i]=choix[j]; choix[j]=x; } /* pas toujours les mêmes bots */
   /* ordre : les courses de la route, de la plus courte à la plus longue — le serveur donne les meilleures aux bots de plus haut NIVEAU (pseudos.cjs ;
      12/12 : plus à une classe tirée au hasard, tous les bots ont la classe de la salle) */
-  const ordre=(cl?deClasse(r,cl):r.bots.map(function(_,i){ return i; })).sort(function(a,b){ return r.bots[a].dist-r.bots[b].dist; });
+  let ordre=(cl?deClasse(r,cl):r.bots.map(function(_,i){ return i; })).sort(function(a,b){ return r.bots[a].dist-r.bots[b].dist; });
+  /* (12/12, LA ZONE DE MONTÉE) o.faible : la moitié la plus faible de la classe, complétée par les meilleures courses de la classe d'en dessous */
+  if(cl&&o.faible&&ordre.length>1){
+    ordre=ordre.slice(0,Math.ceil(ordre.length/2));
+    const k=CLASSES.indexOf(cl);
+    if(k>0&&ordre.length<n){ const bas=r.bots.map(function(_,i){ return i; }).filter(function(i){ return r.bots[i].classe===CLASSES[k-1]; }).sort(function(a,b){ return r.bots[b].dist-r.bots[a].dist; }).slice(0,n-ordre.length);
+      ordre=ordre.concat(bas).sort(function(a,b){ return r.bots[a].dist-r.bots[b].dist; }); }
+  }
   return {graine:r.graine,carte:r.carte,palier:pal,source:'traces',choix:choix,ordre:ordre,classe:cl,classes:ordre.map(function(i){ return r.bots[i].classe; })};
 }
 
