@@ -107769,10 +107769,13 @@ MULTI.choix=null;
     if(q('serveur')||q('survivant')||q('essai'))return true;
     if(!MULTI.pagePublique())return true; /* la page vient du serveur de salles lui-même (ce PC, un tunnel) */
     if(!MULTI.ADRESSE)return false;
-    if(Date.now()-E.sonde.a>60000)E.sonder();
+    if(Date.now()-E.sonde.a>(E.sonde.ok?60000:12000))E.sonder();
     return E.sonde.ok;
   };
-  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,2500); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started)E.sonder(); },60000); }
+  /* (2026-12-12 soir) chez un hébergeur gratuit le serveur S'ENDORT après 15 minutes sans visite et met une minute à se réveiller : la 1re demande le réveille ;
+     tant qu'il ne répond pas on redemande toutes les 12 s (le choix apparaît dès qu'il est debout), ensuite une fois par minute (ce qui le tient éveillé
+     tant qu'un joueur est au menu) */
+  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,2500); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started&&Date.now()-E.sonde.a>(E.sonde.ok?55000:11000))E.sonder(); },4000); }
   window.dbgSonde=function(){ return {public:MULTI.pagePublique(),adresse:MULTI.ADRESSE,ok:E.sonde.ok,age:E.sonde.a?Date.now()-E.sonde.a:null,n:E.sonde.n,propose:E.propose()}; };
   MULTI.choix=function(suite){
     if(E.solo){ E.solo=false; return false; }

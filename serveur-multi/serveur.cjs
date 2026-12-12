@@ -57,7 +57,9 @@ const REGLAGES={
   publiqueBotsUnParUn:true,  /* les bots arrivent un par un pendant l'attente (l'écran de recherche les montre arriver) ; false : tous au moment du départ */
   publiquePalier:1,          /* le palier de départ d'une partie publique */
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
-  jeu:process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE'),  /* le dossier du jeu, servi par le même port (vide : non servi) */
+  /* le dossier du jeu, servi par le même port (vide : non servi). (2026-12-12 soir) SANS_JEU=1 : chez l'hébergeur (render.yaml) le serveur ne tient que les salles,
+     le jeu vient de Vercel */
+  jeu:process.env.SANS_JEU==='1'?'':(process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE')),
   avecSW:false,
   chocs:process.env.CHOCS!=='0', /* (jalon 5) les chocs entre voitures. (2026-12-12, session des chocs) ALLUMÉS par défaut ; CHOCS=0 les coupe (les caisses se traversent) */
   chocReposMs:900,        /* un seul choc par paire pendant ce temps (les deux joueurs signalent le même contact) */
