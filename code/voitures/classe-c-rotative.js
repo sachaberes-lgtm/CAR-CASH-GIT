@@ -15,7 +15,7 @@
 SHAPES.rotative=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.35,J=.04,SB=.19,ZF=1.18,ZR=-1.245,ZN=2.14,ZT=-2.14,Y=JDM.tasse(R,J,.90);
   const P=K.kit({p:{g:'p',c:0xf7bd14},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
-    g:{g:'g',c:0x1c2733},r:{g:'m',c:0xd8202c},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    g:{g:'g',c:0x1c2733},r:{g:'m',c:0xd8202c},N:{g:'l',c:0xa64dff},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   const ar=JDM.arche(R,J,SB),zs=JDM.stations([ZT,-2.08,-1.98,-.30,.15,.50,1.98,2.07,ZN],ZF,R,ZR,R);
   // le dessus (au milieu) : la poupe courte, la lunette bombée, la double bosse du toit, le pare-brise, le capot bas qui plonge vers le nez pointu
   const yC=z=>Y(L([[ZT,.92],[-2.08,.97],[-1.98,.99],[-1.705,1.00],[-1.455,1.03],[-1.035,1.15],[-.785,1.19],[-.30,1.215],[.15,1.20],[.50,1.07],[.97,.845],[1.39,.79],[1.64,.74],[1.98,.63],[2.07,.57],[ZN,.48]],z)),
@@ -66,15 +66,17 @@ SHAPES.rotative=function(K){
   P.box('r',.05,.10,.10,-.30,.20,ZN+.10);                                                                                  // le crochet de remorquage rouge
   P.prism('p',[[-1.92,yC(-1.92)-.03],[-2.18,yC(ZT)-.03],[-2.20,yC(ZT)+.075],[-1.90,yC(-1.90)+.02]],1.20,0);               // LA QUEUE DE CANARD
   P.box('k',1.36,.10,.18,0,.25,ZT+.07);                                                                                      // le diffuseur
-  /* (5e passe, Sacha : « elles se ressemblent toutes trop […] des jantes, des espacements, des ailerons différents ») PAS d'aileron : LES POTS EN BAMBOU,
-     deux tubes chromés qui sortent des coins du bouclier et montent vers le ciel, plus haut que le toit, le bout noir — la seule des six */
-  P.sym(sd=>{const d=new THREE.Vector3(sd*.14,.84,-.52).normalize(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d),l=1.06,b=[sd*.70,.36,ZT+.12];
-    for(const [k,r,l9,t] of [['c',.048,l,l/2],['K',.052,.08,l-.02]]){const g=new THREE.CylinderGeometry(r,r,l9,8);g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
-      g.translate(b[0]+d.x*t,b[1]+d.y*t,b[2]+d.z*t);P.put(k,g,0,0,0);}});
+  /* (5e passe) PAS d'aileron. (6e passe, Sacha : « inspiration Cars […] des pots d'échappement stylés […] pousse ça plus loin ») LES QUATRE POTS EN BAMBOU
+     sont maintenant ses VRAIS pots (ECH_POTS.rotative, plus bas) : ils montent des coins du bouclier plus haut que le toit, et LA FLAMME DU NITRO sort
+     de leur bout. Ici : leurs colliers au pied, et LE NÉON VIOLET. */
+  P.sym(sd=>{for(const x of [.70,.82])P.box('k',.11,.07,.10,sd*x,.44,ZT+.03);});
+  JDM.neon(K,P,'N',{x:xW(0)+.02,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0xa64dff,w:2.3,l:4.6});
   JDM.cases(P);K.commit(P);
   return {hl:[.53,yP+.055,zP+.08],tl:tl,wx:.87,wzF:ZF,wzR:-ZR,
           lpw:{R:R,w:.31,style:'rayons',n:8,jante:0xe9ecf0,accent:0x17181c,creux:.10,ecrous:4}};   /* (5e passe) LES JANTES À GRAND BOL : la lèvre polie, huit branches noires au fond, sorties de 6 cm par les cales */
 };
-ECH_POTS.rotative={p:[{t:'rond',r:.05,k:'c',dbl:1,k2:'C',len:.24,pts:[[.46,.37,-2.17],[-.46,.37,-2.17]]}]};
+/* (6e passe) LES QUATRE POTS EN BAMBOU : quatre longs tubes chromés, la bouche tournée vers le ciel et l'arrière (rx), un manchon de titane brûlé au bout, le
+   feu au fond ; `enc:0` : ils sortent à l'air libre, rien à percer. Chaque bouche est une tuyère : le nitro crache par les quatre. */
+ECH_POTS.rotative={enc:0,p:[{t:'rond',r:.052,ev:1.15,k:'c',bout:'x',lueur:'g',len:1.00,rx:.95,pts:[[.86,1.24,-2.74,{ry:-.30}],[-.86,1.24,-2.74,{ry:.30}],[1.00,1.12,-2.66,{ry:-.36,len:.90}],[-1.00,1.12,-2.66,{ry:.36,len:.90}]]}]};
 Object.assign(I18N,{'LA ROTATIVE':'THE ROTARY','Pas de pistons, juste un triangle qui tourne à neuf mille tours. Jaune, basse, et elle ne demande jamais pardon.':'No pistons, just a triangle spinning at nine thousand rpm. Yellow, low, and she never says sorry.'});
 // >>> fin SHAPES.rotative (LA ROTATIVE)

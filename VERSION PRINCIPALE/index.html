@@ -59713,6 +59713,20 @@ const JDM={
   canard(P,k,sd,x,y,z,l,c){P.box(k,l,.016,c||.15,sd*(x+l/2-.03),y,z,.24,sd*.18,sd*.16);},
   /* UNE BAVETTE de rallye, derrière la roue */
   bavette(P,k,sd,x,z,l){P.box(k,l||.22,.27,.02,sd*x,.20,z,.10,0,0);},
+  /* LE NÉON SOUS CAISSE (2026-12-12, 6e passe, Sacha : « inspiration Cars […] des trucs vraiment exacerbants et exubérants […] pousse ça plus loin ») :
+     une mèche de lumière le long de chaque bas de caisse (clé `k` du kit, une lumière 'l' de la couleur du néon — jamais rouge : CAR_FEUX la prendrait
+     pour un feu) et LA FLAQUE au sol, un plan additif qui épouse le bitume (`sol` : il ne penche pas avec la caisse, comme les faisceaux des phares).
+     o = {x : le flanc · y : la hauteur de la mèche · z0, z1 : de l'arrière à l'avant · c : la couleur · w, l : la flaque · op : son intensité} */
+  neon(K,P,k,o){
+    P.sym(sd=>P.box(k,.03,.034,o.z1-o.z0,sd*o.x,o.y,(o.z0+o.z1)/2));
+    if(!JDM.neonTx){const cv=document.createElement('canvas');cv.width=64;cv.height=128;const g=cv.getContext('2d'),im=g.createImageData(64,128);
+      for(let j=0;j<128;j++)for(let i=0;i<64;i++){const u=Math.abs(i-31.5)/32,v=Math.abs(j-63.5)/64,d=Math.max(0,1-Math.pow(Math.pow(u,4)+Math.pow(v,4),.25)),a=Math.pow(d,1.6);
+        const q=(j*64+i)*4;im.data[q]=im.data[q+1]=im.data[q+2]=255;im.data[q+3]=Math.round(255*a);}
+      g.putImageData(im,0,0);JDM.neonTx=new THREE.CanvasTexture(cv);}   /* (la texture est partagée ; la matière, une par caisse : buildCar libère les matières de la caisse d'avant) */
+    const M=new THREE.MeshBasicMaterial({map:JDM.neonTx,color:o.c,transparent:true,opacity:o.op||.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(o.w,o.l),M);m.rotation.x=-Math.PI/2;m.position.set(0,.064,(o.z0+o.z1)/2);
+    m.userData.noShadow=true;m.userData.sol=1;m.renderOrder=2;K.add(m);
+  },
   /* UN PROJECTEUR rond (la rampe de rallye) : le boîtier, la glace allumée devant */
   projecteur(P,x,y,z,r,kL){P.cyl('k',r+.014,.07,10,x,y,z,'z');P.cyl(kL||'W',r,.012,10,x,y,z+.036,'z');},
 };
@@ -59754,7 +59768,7 @@ window.dbgLigue=function(l){if(l!=null)ligueAtteinte(l);const r=(SAVE.d.ex&&SAVE
 SHAPES.gamine=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.36,J=.03,SB=.23,ZF=1.25,ZR=-1.37,ZN=2.09,ZT=-2.09,Y=JDM.tasse(R,J,.82);
   const P=K.kit({p:{g:'p',c:0xf1efe6},k:{g:'m',c:0x16171a},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},H:{g:'k',c:0xd01e2a},
-    g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    g:{g:'g',c:0x1c2733},N:{g:'l',c:0xff3ea0},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   const ar=JDM.arche(R,J,SB),zs=JDM.stations([ZT,-2.04,-1.99,-1.40,-.40,.30,1.92,2.02,ZN],ZF,R,ZR,R);
   // le dessus : le hayon presque droit, le long toit plat, le pare-brise, le capot court qui plonge (tassé : la caisse assise sur ses grandes roues)
   const yC=z=>Y(L([[ZT,.88],[-2.04,.94],[-1.99,.975],[-1.40,1.29],[-.40,1.315],[.30,1.28],[.80,.925],[1.064,.90],[1.70,.85],[1.92,.785],[2.02,.71],[ZN,.56]],z)),
@@ -59798,13 +59812,17 @@ SHAPES.gamine=function(K){
   P.box('H',.05,.11,.07,-.52,.31,ZN+.03);                                                                                      // LE CROCHET DE REMORQUAGE rouge
   P.box('k',1.30,.08,.16,0,.26,ZT+.05);                                                                                        // le diffuseur
   P.prism('p',[[-1.30,yC(-1.30)-.03],[-1.30,yC(-1.30)+.04],[-1.50,yC(-1.30)+.025],[-1.54,yC(-1.54)-.03]],1.04,0);               // le bout du toit
-  JDM.aileron(P,{z:-1.66,y:yC(-1.36)+.16,l:1.24,c:.32,inc:.10,ep:.045,kP:'k',joue:[.07,.10],pieds:[.36],base:[yC(-1.36)-.02,-1.36]});  // L'AILERON DE TOIT, levé
+  /* (6e passe, Sacha : « inspiration Cars […] des ailerons énormes, des pots d'échappement stylés […] pousse ça plus loin ») LA PETITE QUI CRÂNE : un aileron
+     TROP GRAND pour elle, perché sur deux hautes pattes chromées plantées dans le hayon, plus large que la caisse, ses grandes joues et son volet rouges ;
+     le canon géant au feu rose, LE NÉON ROSE, les branches roses des jantes */
+  JDM.aileron(P,{z:-1.98,y:yC(-1.36)+.40,l:1.66,c:.38,inc:.12,ep:.045,kP:'k',kV:'H',kJ:'H',kM:'c',lp:.04,volet:1,joue:[.22,.14],pieds:[.36],base:[yC(-1.78)-.02,-1.78]});
+  JDM.neon(K,P,'N',{x:xW(0)+.012,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0xff3ea0,w:2.2,l:4.4});
   JDM.cases(P);K.commit(P);
   return {hl:hl,tl:tl,wx:.76,wzF:ZF,wzR:-ZR,
-          lpw:{R:R,w:.30,style:'rayons',n:5,jante:0xc9ced6,accent:0xc9ced6,branches:1}};
+          lpw:{R:R,w:.30,style:'rayons',n:5,jante:0xe9ecf0,accent:0xff3ea0,branches:1}};
 };
 // UN SEUL POT, LE GROS CANON, à droite, dans le bas noir du bouclier (pas dessous : il pendait)
-ECH_POTS.gamine={p:[{t:'rond',r:.056,k:'c',dbl:1,k2:'C',len:.24,pts:[[-.46,.365,-2.11]]}]};
+ECH_POTS.gamine={p:[{t:'rond',r:.095,ev:1.3,k:'c',dbl:1,k2:'C',lueur:'P',len:.30,pts:[[-.44,.335,-2.11]]}]};   /* (6e passe) LE CANON GÉANT en trompette, le feu rose au fond */
 Object.assign(I18N,{'LA GAMINE':'THE KID','Petite, blanche, nerveuse : elle hurle dans les tours et ne lâche rien. Toutes les grandes ont commencé comme elle.':'Small, white, wired: she screams up the revs and never lets go. Every great one started out like her.'});
 // >>> fin SHAPES.gamine (LA GAMINE)
 // <<< SHAPES.speciale (LA SPÉCIALE, classe D) — début >>>
@@ -59867,14 +59885,20 @@ SHAPES.speciale=function(K){
   P.prism('p',[[.24,yC(.24)-.012],[-.36,yC(-.36)-.012],[-.36,yC(-.36)+.025],[.16,yC(.16)+.075],[.24,yC(.24)+.07]],.36,0);
   P.box('k',.30,.05,.02,0,yC(.24)+.04,.245);
   // L'AILERON À DEUX ÉTAGES : le grand plan sur ses pieds, le petit plan dessous, les joues
-  const yA=Y(1.32);
+  /* (6e passe, Sacha : « inspiration Cars […] exubérants […] pousse ça plus loin ») LA BÊTE DE SPÉCIALE DE NUIT : une seconde rampe de quatre projecteurs SUR LE
+     TOIT (huit feux en tout), l'aileron à deux étages monté plus haut, LE NÉON AMBRE, le pot en porte-voix au feu orange */
+  const zB=.36,yB=yC(.24)+.10;
+  P.box('k',1.12,.06,.08,0,yB,zB);for(const x of [-.40,.40])P.box('k',.04,yB-yC(.12)+.02,.04,x,(yB+yC(.12))/2,.12,-.5);
+  for(const x of [-.42,-.14,.14,.42])JDM.projecteur(P,x,yB+.035,zB+.04,.062);
+  JDM.neon(K,P,'O',{x:xW(0)+.012,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0xffa21a,w:2.3,l:4.6});
+  const yA=Y(1.44);
   JDM.aileron(P,{z:-1.98,y:yA,l:1.62,c:.32,inc:.08,kP:'p',kJ:'p',joue:[.20,.07],pieds:[.52],base:[yC(-1.86)-.02,-1.86]});
-  P.box('p',1.62,.03,.22,0,yA-.17,-1.96,.05);
+  P.box('p',1.62,.03,.22,0,yA-.20,-1.96,.05);P.box('S',1.62,.02,.05,0,yA+.045,-2.12,.5);
   JDM.cases(P);K.commit(P);
   return {hl:hl,tl:tl,wx:.785,wzF:ZF,wzR:-ZR,
           lpw:{R:R,w:.29,style:'rayons',n:5,jante:0xf1f1ee,accent:0xf1f1ee,branches:1}};
 };
-ECH_POTS.speciale={p:[{t:'rond',r:.058,k:'c',dbl:1,k2:'C',len:.24,pts:[[-.50,.385,-2.20]]}]};
+ECH_POTS.speciale={p:[{t:'rond',r:.06,ev:1.6,k:'c',dbl:1,k2:'C',lueur:'g',len:.30,pts:[[-.50,.385,-2.20]]}]};   /* (6e passe) LE PORTE-VOIX, le feu orange au fond */
 Object.assign(I18N,{'LA SPÉCIALE':'THE SPECIAL STAGE','Quatre portes, quatre roues motrices et un aileron de spéciale. Elle sort de la boue et elle veut la route.':'Four doors, four-wheel drive and a rally wing. She came out of the mud and she wants the road.'});
 // >>> fin SHAPES.speciale (LA SPÉCIALE)
 // <<< SHAPES.rotative (LA ROTATIVE, classe C) — début >>>
@@ -59894,7 +59918,7 @@ Object.assign(I18N,{'LA SPÉCIALE':'THE SPECIAL STAGE','Quatre portes, quatre ro
 SHAPES.rotative=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.35,J=.04,SB=.19,ZF=1.18,ZR=-1.245,ZN=2.14,ZT=-2.14,Y=JDM.tasse(R,J,.90);
   const P=K.kit({p:{g:'p',c:0xf7bd14},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
-    g:{g:'g',c:0x1c2733},r:{g:'m',c:0xd8202c},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    g:{g:'g',c:0x1c2733},r:{g:'m',c:0xd8202c},N:{g:'l',c:0xa64dff},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   const ar=JDM.arche(R,J,SB),zs=JDM.stations([ZT,-2.08,-1.98,-.30,.15,.50,1.98,2.07,ZN],ZF,R,ZR,R);
   // le dessus (au milieu) : la poupe courte, la lunette bombée, la double bosse du toit, le pare-brise, le capot bas qui plonge vers le nez pointu
   const yC=z=>Y(L([[ZT,.92],[-2.08,.97],[-1.98,.99],[-1.705,1.00],[-1.455,1.03],[-1.035,1.15],[-.785,1.19],[-.30,1.215],[.15,1.20],[.50,1.07],[.97,.845],[1.39,.79],[1.64,.74],[1.98,.63],[2.07,.57],[ZN,.48]],z)),
@@ -59945,16 +59969,18 @@ SHAPES.rotative=function(K){
   P.box('r',.05,.10,.10,-.30,.20,ZN+.10);                                                                                  // le crochet de remorquage rouge
   P.prism('p',[[-1.92,yC(-1.92)-.03],[-2.18,yC(ZT)-.03],[-2.20,yC(ZT)+.075],[-1.90,yC(-1.90)+.02]],1.20,0);               // LA QUEUE DE CANARD
   P.box('k',1.36,.10,.18,0,.25,ZT+.07);                                                                                      // le diffuseur
-  /* (5e passe, Sacha : « elles se ressemblent toutes trop […] des jantes, des espacements, des ailerons différents ») PAS d'aileron : LES POTS EN BAMBOU,
-     deux tubes chromés qui sortent des coins du bouclier et montent vers le ciel, plus haut que le toit, le bout noir — la seule des six */
-  P.sym(sd=>{const d=new THREE.Vector3(sd*.14,.84,-.52).normalize(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d),l=1.06,b=[sd*.70,.36,ZT+.12];
-    for(const [k,r,l9,t] of [['c',.048,l,l/2],['K',.052,.08,l-.02]]){const g=new THREE.CylinderGeometry(r,r,l9,8);g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
-      g.translate(b[0]+d.x*t,b[1]+d.y*t,b[2]+d.z*t);P.put(k,g,0,0,0);}});
+  /* (5e passe) PAS d'aileron. (6e passe, Sacha : « inspiration Cars […] des pots d'échappement stylés […] pousse ça plus loin ») LES QUATRE POTS EN BAMBOU
+     sont maintenant ses VRAIS pots (ECH_POTS.rotative, plus bas) : ils montent des coins du bouclier plus haut que le toit, et LA FLAMME DU NITRO sort
+     de leur bout. Ici : leurs colliers au pied, et LE NÉON VIOLET. */
+  P.sym(sd=>{for(const x of [.70,.82])P.box('k',.11,.07,.10,sd*x,.44,ZT+.03);});
+  JDM.neon(K,P,'N',{x:xW(0)+.02,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0xa64dff,w:2.3,l:4.6});
   JDM.cases(P);K.commit(P);
   return {hl:[.53,yP+.055,zP+.08],tl:tl,wx:.87,wzF:ZF,wzR:-ZR,
           lpw:{R:R,w:.31,style:'rayons',n:8,jante:0xe9ecf0,accent:0x17181c,creux:.10,ecrous:4}};   /* (5e passe) LES JANTES À GRAND BOL : la lèvre polie, huit branches noires au fond, sorties de 6 cm par les cales */
 };
-ECH_POTS.rotative={p:[{t:'rond',r:.05,k:'c',dbl:1,k2:'C',len:.24,pts:[[.46,.37,-2.17],[-.46,.37,-2.17]]}]};
+/* (6e passe) LES QUATRE POTS EN BAMBOU : quatre longs tubes chromés, la bouche tournée vers le ciel et l'arrière (rx), un manchon de titane brûlé au bout, le
+   feu au fond ; `enc:0` : ils sortent à l'air libre, rien à percer. Chaque bouche est une tuyère : le nitro crache par les quatre. */
+ECH_POTS.rotative={enc:0,p:[{t:'rond',r:.052,ev:1.15,k:'c',bout:'x',lueur:'g',len:1.00,rx:.95,pts:[[.86,1.24,-2.74,{ry:-.30}],[-.86,1.24,-2.74,{ry:.30}],[1.00,1.12,-2.66,{ry:-.36,len:.90}],[-1.00,1.12,-2.66,{ry:.36,len:.90}]]}]};
 Object.assign(I18N,{'LA ROTATIVE':'THE ROTARY','Pas de pistons, juste un triangle qui tourne à neuf mille tours. Jaune, basse, et elle ne demande jamais pardon.':'No pistons, just a triangle spinning at nine thousand rpm. Yellow, low, and she never says sorry.'});
 // >>> fin SHAPES.rotative (LA ROTATIVE)
 // <<< SHAPES.indestructible (L'INDESTRUCTIBLE, classe B) — début >>>
@@ -59974,7 +60000,7 @@ Object.assign(I18N,{'LA ROTATIVE':'THE ROTARY','Pas de pistons, juste un triangl
 SHAPES.indestructible=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.37,RF=.31,RR=.39,J=.03,SB=.20,ZF=1.24,ZR=-1.31,ZN=2.26,ZT=-2.26,Y=JDM.tasse(R,J,.88);   /* (5e passe) LE DRAG : petites roues devant (RF), gros pneus derrière (RR) */
   const P=K.kit({p:{g:'p',c:0xff5e0c},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
-    g:{g:'g',c:0x1c2733},r:{g:'m',c:0xd8202c},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    g:{g:'g',c:0x1c2733},r:{g:'m',c:0xd8202c},N:{g:'l',c:0x5cff4a},x:{g:'c',c:0xc89a52},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   // LES AILES : à peine gonflées devant, GROSSES HANCHES derrière (les pneus de drag) — la caisse s'élargit au-dessus de chaque roue et revient à sa largeur à R+.35 du moyeu
   const gonfle=z=>{let f=0;for(const [W,G,r] of [[ZF,.02,RF],[ZR,.10,RR]])f=Math.max(f,G*U.cl(1-(Math.abs(z-W)-r*.60)/(r*.40+.35),0,1));return f;};
   const arF=JDM.arche(RF,J,SB),arR=JDM.arche(RR,J,SB),zs=JDM.stations([ZT,-2.20,-2.10,-.55,.25,2.06,2.17,ZN,ZF-RF-.35,ZF+RF+.35,ZR-RR-.35],ZF,RF,ZR,RR);
@@ -60017,9 +60043,17 @@ SHAPES.indestructible=function(K){
   // la seule des six SANS grand aileron : elle ne tourne pas, elle va tout droit. Petites roues fines devant, gros pneus lisses derrière,
   // la grande prise du capot, le parachute sur la malle, les roulettes anti-cabrage qui dépassent derrière.
   P.prism('k',[[ZN+.06,.15],[1.98,.15],[1.98,.19],[ZN-.02,.24],[ZN+.06,.19]],1.50,0);                                    // la lame, courte
-  // LA GRANDE PRISE DU CAPOT : un bloc couleur caisse qui sort du capot, sa bouche noire tournée vers l'avant, son couvercle chromé
-  P.prism('p',[[1.86,yC(1.86)-.02],[1.16,yC(1.16)-.02],[1.16,yC(1.16)+.20],[1.76,yC(1.76)+.19]],.46,0);
-  P.box('K',.38,.13,.03,0,yC(1.76)+.10,1.765);P.box('c',.48,.025,.62,0,yC(1.46)+.20,1.46,-.03);
+  /* (6e passe, Sacha : « inspiration Cars […] exubérants […] pousse ça plus loin ») LE COMPRESSEUR qui traverse le capot : le carter chromé et ses nervures, la
+     poulie devant, la grande bouche à papillons noire au-dessus, son couvercle chromé — et de chaque aile avant sortent QUATRE COLLECTEURS courts, tournés
+     vers le ciel (« zoomies »), le bout brûlé */
+  const yH=yC(1.48);
+  P.box('c',.40,.17,.54,0,yH+.05,1.48);for(let i=0;i<5;i++)P.box('C',.42,.018,.025,0,yH+.06,1.27+i*.105);
+  P.cyl('k',.08,.05,10,0,yH+.06,1.77,'z');P.cyl('C',.045,.06,8,0,yH+.06,1.78,'z');
+  P.box('K',.42,.22,.34,0,yH+.24,1.50);P.box('c',.46,.024,.38,0,yH+.36,1.50);P.box('k',.34,.12,.02,0,yH+.24,1.675);P.box('C',.02,.10,.02,0,yH+.24,1.69);
+  P.sym(sd=>{const d=new THREE.Vector3(sd*.55,.66,-.52).normalize(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d),Mq=new THREE.Matrix4().makeRotationFromQuaternion(q);
+    for(let i=0;i<4;i++){const z=1.22+i*.13,b=[sd*.64,yF(z)-.05,z];
+      for(const [k,r,l9,t] of [['c',.032,.30,.15],['x',.036,.05,.28]]){const g=new THREE.CylinderGeometry(r,r,l9,8);g.applyMatrix4(Mq);
+        g.translate(b[0]+d.x*t,b[1]+d.y*t,b[2]+d.z*t);P.put(k,g,0,0,0);}}});
   P.sym(sd=>{
     P.box('p',.07,.09,1.10,sd*(xW(-.05)+.005),SB+.04,-.05);                                                                 // les bas de caisse
     // LES ROULETTES ANTI-CABRAGE : deux longerons gris du bouclier vers l'arrière, une petite roue au bout
@@ -60027,6 +60061,7 @@ SHAPES.indestructible=function(K){
   });
   P.box('C',.88,.035,.035,0,.20,ZT-.50);                                                                                   // leur traverse
   P.box('k',1.52,.15,.26,0,.26,ZT+.10);                                                                                    // le diffuseur
+  JDM.neon(K,P,'N',{x:xW(-.05)+.045,y:SB+.01,z0:ZR+RR+.14,z1:ZF-RF-.14,c:0x5cff4a,w:2.4,l:4.8});                         // LE NÉON VERT
   // LE PARACHUTE : son sac rouge sanglé au bout de la malle, sa poignée chromée
   P.box('r',.40,.15,.24,0,yC(-2.12)+.06,-2.12);P.box('k',.42,.03,.26,0,yC(-2.12)+.10,-2.12);P.box('c',.05,.06,.04,0,yC(-2.12)+.10,-2.25);
   // LA QUEUE DE CANARD : une lèvre couleur caisse au bord de la malle, rien de plus
@@ -60036,7 +60071,7 @@ SHAPES.indestructible=function(K){
   return {hl:hl,tl:tl,wx:.845,wxF:.77,wRF:RF/RR,wzF:ZF,wzR:-ZR,
           lpw:{R:RR,w:.36,style:'cadran',jante:0xd6dae0}};   /* LES JANTES PLEINES PERCÉES de drag ; la roue avant = la même, à l'échelle RF/RR (et plus fine) */
 };
-ECH_POTS.indestructible={p:[{t:'rond',r:.068,k:'h',dbl:1,k2:'C',len:.26,pts:[[-.36,.40,-2.29]]}]};
+ECH_POTS.indestructible={p:[{t:'rond',r:.07,ev:1.3,k:'h',dbl:1,k2:'C',lueur:'V',len:.26,pts:[[-.36,.40,-2.29],[.36,.40,-2.29]]}]};   /* (6e passe) DEUX gros pots en trompette, le feu vert au fond */
 Object.assign(I18N,{"L'INDESTRUCTIBLE":'THE UNBREAKABLE','Six cylindres en ligne, mille chevaux en réserve et un parachute dans le coffre. On peut tout lui demander, elle ne casse jamais.':'Straight six, a thousand horsepower in reserve and a parachute in the trunk. Ask her anything, she never breaks.'});
 // >>> fin SHAPES.indestructible (L'INDESTRUCTIBLE)
 // <<< SHAPES.foudre (LA FOUDRE BLEUE, classe A) — début >>>
@@ -60056,7 +60091,7 @@ Object.assign(I18N,{"L'INDESTRUCTIBLE":'THE UNBREAKABLE','Six cylindres en ligne
 SHAPES.foudre=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.37,J=.035,SB=.20,ZF=1.33,ZR=-1.335,ZN=2.30,ZT=-2.30,G=.09,Y=JDM.tasse(R,J,.84);
   const P=K.kit({p:{g:'k',c:0x1d58c8},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},x:{g:'g',c:0x16181d},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
-    i:{g:'k',c:0x4c5159},g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    i:{g:'k',c:0x4c5159},g:{g:'g',c:0x1c2733},N:{g:'l',c:0x2ee6ff},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   const gonfle=z=>{let f=0;for(const W of [ZF,ZR])f=Math.max(f,U.cl(1-(Math.abs(z-W)-R*.60)/(R*.40+.30),0,1));return G*f;};
   const ar=JDM.arche(R,J,SB),zs=JDM.stations([ZT,-2.24,-2.16,-.72,.30,2.12,2.22,ZN,ZF-R-.30,ZF+R+.30,ZR-R-.30,ZR+R+.30],ZF,R,ZR,R);
   // le dessus : la malle haute et plate, la lunette, le toit, le pare-brise, le long capot plat, le nez carré
@@ -60109,13 +60144,18 @@ SHAPES.foudre=function(K){
   // (5e passe, Sacha : « des ailerons différents ») L'AILERON DE TIME ATTACK, LE PLUS HAUT DES SIX : perché bien au-dessus du toit, plus large que la caisse,
   // en porte-à-faux derrière la poupe, deux plans, de GRANDES joues carrées — et sur le toit, la rangée de générateurs de tourbillons
   JDM.aileron(P,{z:-2.22,y:Y(1.66),l:1.92,c:.42,inc:.10,ep:.04,kP:'K',kV:'K',kJ:'K',kM:'k',volet:1,joue:[.22,.16],cygne:1,lp:.04,pieds:[.42],base:[yC(-1.90)-.01,-1.90]});
+  /* (6e passe, Sacha : « inspiration Cars […] des ailerons énormes […] pousse ça plus loin ») LA FOUDRE : une DÉRIVE carbone qui monte du toit jusqu'au plan de
+     l'aileron et le tient par le milieu, l'éclair des deux dérives latérales sur les joues, LE NÉON CYAN, la turbine d'échappement */
+  P.prism('K',[[-.95,yC(-.95)-.01],[-1.56,yC(-1.56)-.01],[-2.12,Y(1.66)-.02],[-2.30,Y(1.66)-.02],[-1.95,Y(1.52)],[-.95,yC(-.95)+.05]],.03,0);
+  P.sym(sd=>{for(const [y0,y1,z0,z1] of [[Y(1.66)+.10,Y(1.66)-.02,-2.02,-2.18],[Y(1.66)-.02,Y(1.66)-.16,-2.16,-2.36]])P.box('N',.012,Math.hypot(y0-y1,z0-z1)+.02,.035,sd*.975,(y0+y1)/2,(z0+z1)/2,Math.atan2(z1-z0,y0-y1));});
+  JDM.neon(K,P,'N',{x:xW(0)+.025,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0x2ee6ff,w:2.3,l:4.9});
   for(let i=-3;i<=3;i++)P.prism('K',[[-.66,yC(-.66)-.01],[-.84,yC(-.84)-.01],[-.84,yC(-.84)+.06]],.014,i*.13);
   JDM.cases(P);K.commit(P);
   JDM.vernis(K,['k'],.28,60);   /* LE MÉTALLISÉ : le reflet prend la couleur de la laque */
   return {hl:hl,tl:tl,wx:.83,wzF:ZF,wzR:-ZR,
           lpw:{R:R,w:.32,style:'rayons',n:6,jante:0xb0843a,accent:0xb0843a,creux:.07,ecrous:5}}   /* (5e passe) six branches bronze, creusées de 7 cm, sorties par les cales */;
 };
-ECH_POTS.foudre={p:[{t:'rond',r:.074,k:'h',dbl:1,k2:'C',len:.28,pts:[[-.45,.40,-2.33]]}]};
+ECH_POTS.foudre={p:[{t:'turbine',r:.10,n:10,k:'C',kp:'b',aubes:4,lueur:'G',pts:[[-.42,.40,-2.33],[.42,.40,-2.33]]}]};   /* (6e passe) DEUX TURBINES, le cœur cyan */
 Object.assign(I18N,{'LA FOUDRE BLEUE':'THE BLUE LIGHTNING','Quatre roues motrices, quatre feux ronds, et la nuit lui appartient. Quand elle passe, tout le parking se retourne.':'All-wheel drive, four round taillights, and the night is hers. When she rolls by, the whole car park turns around.'});
 // >>> fin SHAPES.foudre (LA FOUDRE BLEUE)
 // <<< SHAPES.symphonie (LA SYMPHONIE, classe S) — début >>>
@@ -60135,7 +60175,7 @@ Object.assign(I18N,{'LA FOUDRE BLEUE':'THE BLUE LIGHTNING','Quatre roues motrice
 SHAPES.symphonie=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.39,J=.04,SB=.17,ZF=1.315,ZR=-1.29,ZN=2.25,ZT=-2.25,G=.065,Y=JDM.tasse(R,J,.92);
   const P=K.kit({p:{g:'n',c:0xb0145f},k:{g:'m',c:0x121316},K:{g:'g',c:0x0a0b0e},o:{g:'o',c:0xe0b04a},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
-    g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    g:{g:'g',c:0x1c2733},Y:{g:'l',c:0xffc84a},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   // LES AILES GONFLÉES (comme L'INDESTRUCTIBLE et LA FOUDRE) : la caisse s'élargit de G au-dessus de chaque roue, et revient à sa largeur à .64 du moyeu
   const gonfle=z=>{let f=0;for(const W of [ZF,ZR])f=Math.max(f,U.cl(1-(Math.abs(z-W)-R*.60)/(R*.40+.25),0,1));return G*f;};
   const ar=JDM.arche(R,J,SB),zs=JDM.stations([ZT,-2.18,-2.08,-.55,-.40,-.05,.35,.70,2.02,2.15,ZN,ZF-.64,ZF+.64,ZR-.64],ZF,R,ZR,R);
@@ -60196,12 +60236,20 @@ SHAPES.symphonie=function(K){
   P.sym(sd=>{P.prism('p',[[-1.30,yS(-1.30)-.03],[-2.20,yS(-2.20)-.03],[-2.44,yW+.06],[-2.02,yW+.10],[-1.66,yS(-1.66)+.12]],.035,sd*.80);
     P.prism('o',[[-2.44,yW+.06],[-2.40,yW-.05],[-2.10,yW+.06],[-2.02,yW+.10]],.04,sd*.80);});
   JDM.aileron(P,{z:-2.24,y:yW,l:1.56,c:.40,inc:.10,ep:.04,kP:'K',kV:'p',volet:1,pieds:[],base:[0,0]});
+  /* (6e passe, Sacha : « inspiration Cars […] exubérants […] plus artistique ») LA REINE : un second plan d'or tendu plus haut entre les dérives (elles montent pour
+     le tenir), le bord d'attaque des dérives en mèche d'or, LE NÉON D'OR, et les trois TUYÈRES d'or de la poupe (ECH_POTS.symphonie) */
+  P.sym(sd=>P.prism('p',[[-2.02,yW+.09],[-2.44,yW+.05],[-2.40,yW+.30],[-2.18,yW+.30]],.035,sd*.80));
+  P.box('o',1.56,.035,.20,0,yW+.27,-2.30,.12);
+  P.sym(sd=>{const E=[[-1.30,yS(-1.30)-.03],[-1.66,yS(-1.66)+.12],[-2.02,yW+.10],[-2.18,yW+.30]];          /* l'arête du dessus des dérives, tronçon par tronçon */
+    for(let i=0;i<3;i++){const a=E[i],b=E[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      P.box('Y',.042,.02,l+.02,sd*.80,(a[1]+b[1])/2+.004,(a[0]+b[0])/2,Math.atan2(b[1]-a[1],a[0]-b[0]));}});
+  JDM.neon(K,P,'Y',{x:xW(.10)+.04,y:SB+.02,z0:ZR+R+.14,z1:ZF-R-.14,c:0xffc84a,w:2.4,l:4.9});
   JDM.cases(P);K.commit(P);
   JDM.vernis(K,['n'],.28,60);   /* LA NACRE ROSE vernie */
   return {hl:hl,tl:tl,wx:.845,wxF:.83,wzF:ZF,wzR:-ZR,
           lpw:{R:R,w:.31,style:'plis',n:7,jante:0xe2b04a,accent:0x17181c}};   /* (5e passe) LES JANTES À TURBINE des prototypes : sept pales or et noir */
 };
-ECH_POTS.symphonie={p:[{t:'rond',r:.055,n:6,rz:Math.PI/6,k:'o',dbl:1,k2:'C',len:.24,pts:[[0,.60,-2.28],[.12,.46,-2.28],[-.12,.46,-2.28]]}]};
+ECH_POTS.symphonie={p:[{t:'cloche',r:.085,n:12,k:'x',kb:'o',lueur:'Y',pts:[[0,.62,-2.30],[.17,.47,-2.30],[-.17,.47,-2.30]]}]};   /* (6e passe) TROIS TUYÈRES d'or, le cœur doré */
 Object.assign(I18N,{'LA SYMPHONIE':'THE SYMPHONY','Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.':'Five hundred made, a V10 tuned like an orchestra. Pink, black and gold: the only mythic one, and you have to earn her.'});
 // >>> fin SHAPES.symphonie (LA SYMPHONIE)
 // (2026-10-20) UNE FICHE SANS COTES NE SE CONSTRUIT PAS. Les caisses retirées sont réduites à `{retire:1,name}` (voir cars.js) : montées

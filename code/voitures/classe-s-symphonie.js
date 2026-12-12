@@ -15,7 +15,7 @@
 SHAPES.symphonie=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.39,J=.04,SB=.17,ZF=1.315,ZR=-1.29,ZN=2.25,ZT=-2.25,G=.065,Y=JDM.tasse(R,J,.92);
   const P=K.kit({p:{g:'n',c:0xb0145f},k:{g:'m',c:0x121316},K:{g:'g',c:0x0a0b0e},o:{g:'o',c:0xe0b04a},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
-    g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    g:{g:'g',c:0x1c2733},Y:{g:'l',c:0xffc84a},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   // LES AILES GONFLÉES (comme L'INDESTRUCTIBLE et LA FOUDRE) : la caisse s'élargit de G au-dessus de chaque roue, et revient à sa largeur à .64 du moyeu
   const gonfle=z=>{let f=0;for(const W of [ZF,ZR])f=Math.max(f,U.cl(1-(Math.abs(z-W)-R*.60)/(R*.40+.25),0,1));return G*f;};
   const ar=JDM.arche(R,J,SB),zs=JDM.stations([ZT,-2.18,-2.08,-.55,-.40,-.05,.35,.70,2.02,2.15,ZN,ZF-.64,ZF+.64,ZR-.64],ZF,R,ZR,R);
@@ -76,11 +76,19 @@ SHAPES.symphonie=function(K){
   P.sym(sd=>{P.prism('p',[[-1.30,yS(-1.30)-.03],[-2.20,yS(-2.20)-.03],[-2.44,yW+.06],[-2.02,yW+.10],[-1.66,yS(-1.66)+.12]],.035,sd*.80);
     P.prism('o',[[-2.44,yW+.06],[-2.40,yW-.05],[-2.10,yW+.06],[-2.02,yW+.10]],.04,sd*.80);});
   JDM.aileron(P,{z:-2.24,y:yW,l:1.56,c:.40,inc:.10,ep:.04,kP:'K',kV:'p',volet:1,pieds:[],base:[0,0]});
+  /* (6e passe, Sacha : « inspiration Cars […] exubérants […] plus artistique ») LA REINE : un second plan d'or tendu plus haut entre les dérives (elles montent pour
+     le tenir), le bord d'attaque des dérives en mèche d'or, LE NÉON D'OR, et les trois TUYÈRES d'or de la poupe (ECH_POTS.symphonie) */
+  P.sym(sd=>P.prism('p',[[-2.02,yW+.09],[-2.44,yW+.05],[-2.40,yW+.30],[-2.18,yW+.30]],.035,sd*.80));
+  P.box('o',1.56,.035,.20,0,yW+.27,-2.30,.12);
+  P.sym(sd=>{const E=[[-1.30,yS(-1.30)-.03],[-1.66,yS(-1.66)+.12],[-2.02,yW+.10],[-2.18,yW+.30]];          /* l'arête du dessus des dérives, tronçon par tronçon */
+    for(let i=0;i<3;i++){const a=E[i],b=E[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      P.box('Y',.042,.02,l+.02,sd*.80,(a[1]+b[1])/2+.004,(a[0]+b[0])/2,Math.atan2(b[1]-a[1],a[0]-b[0]));}});
+  JDM.neon(K,P,'Y',{x:xW(.10)+.04,y:SB+.02,z0:ZR+R+.14,z1:ZF-R-.14,c:0xffc84a,w:2.4,l:4.9});
   JDM.cases(P);K.commit(P);
   JDM.vernis(K,['n'],.28,60);   /* LA NACRE ROSE vernie */
   return {hl:hl,tl:tl,wx:.845,wxF:.83,wzF:ZF,wzR:-ZR,
           lpw:{R:R,w:.31,style:'plis',n:7,jante:0xe2b04a,accent:0x17181c}};   /* (5e passe) LES JANTES À TURBINE des prototypes : sept pales or et noir */
 };
-ECH_POTS.symphonie={p:[{t:'rond',r:.055,n:6,rz:Math.PI/6,k:'o',dbl:1,k2:'C',len:.24,pts:[[0,.60,-2.28],[.12,.46,-2.28],[-.12,.46,-2.28]]}]};
+ECH_POTS.symphonie={p:[{t:'cloche',r:.085,n:12,k:'x',kb:'o',lueur:'Y',pts:[[0,.62,-2.30],[.17,.47,-2.30],[-.17,.47,-2.30]]}]};   /* (6e passe) TROIS TUYÈRES d'or, le cœur doré */
 Object.assign(I18N,{'LA SYMPHONIE':'THE SYMPHONY','Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.':'Five hundred made, a V10 tuned like an orchestra. Pink, black and gold: the only mythic one, and you have to earn her.'});
 // >>> fin SHAPES.symphonie (LA SYMPHONIE)

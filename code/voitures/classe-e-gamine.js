@@ -13,7 +13,7 @@
 SHAPES.gamine=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.36,J=.03,SB=.23,ZF=1.25,ZR=-1.37,ZN=2.09,ZT=-2.09,Y=JDM.tasse(R,J,.82);
   const P=K.kit({p:{g:'p',c:0xf1efe6},k:{g:'m',c:0x16171a},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},H:{g:'k',c:0xd01e2a},
-    g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    g:{g:'g',c:0x1c2733},N:{g:'l',c:0xff3ea0},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   const ar=JDM.arche(R,J,SB),zs=JDM.stations([ZT,-2.04,-1.99,-1.40,-.40,.30,1.92,2.02,ZN],ZF,R,ZR,R);
   // le dessus : le hayon presque droit, le long toit plat, le pare-brise, le capot court qui plonge (tassé : la caisse assise sur ses grandes roues)
   const yC=z=>Y(L([[ZT,.88],[-2.04,.94],[-1.99,.975],[-1.40,1.29],[-.40,1.315],[.30,1.28],[.80,.925],[1.064,.90],[1.70,.85],[1.92,.785],[2.02,.71],[ZN,.56]],z)),
@@ -57,12 +57,16 @@ SHAPES.gamine=function(K){
   P.box('H',.05,.11,.07,-.52,.31,ZN+.03);                                                                                      // LE CROCHET DE REMORQUAGE rouge
   P.box('k',1.30,.08,.16,0,.26,ZT+.05);                                                                                        // le diffuseur
   P.prism('p',[[-1.30,yC(-1.30)-.03],[-1.30,yC(-1.30)+.04],[-1.50,yC(-1.30)+.025],[-1.54,yC(-1.54)-.03]],1.04,0);               // le bout du toit
-  JDM.aileron(P,{z:-1.66,y:yC(-1.36)+.16,l:1.24,c:.32,inc:.10,ep:.045,kP:'k',joue:[.07,.10],pieds:[.36],base:[yC(-1.36)-.02,-1.36]});  // L'AILERON DE TOIT, levé
+  /* (6e passe, Sacha : « inspiration Cars […] des ailerons énormes, des pots d'échappement stylés […] pousse ça plus loin ») LA PETITE QUI CRÂNE : un aileron
+     TROP GRAND pour elle, perché sur deux hautes pattes chromées plantées dans le hayon, plus large que la caisse, ses grandes joues et son volet rouges ;
+     le canon géant au feu rose, LE NÉON ROSE, les branches roses des jantes */
+  JDM.aileron(P,{z:-1.98,y:yC(-1.36)+.40,l:1.66,c:.38,inc:.12,ep:.045,kP:'k',kV:'H',kJ:'H',kM:'c',lp:.04,volet:1,joue:[.22,.14],pieds:[.36],base:[yC(-1.78)-.02,-1.78]});
+  JDM.neon(K,P,'N',{x:xW(0)+.012,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0xff3ea0,w:2.2,l:4.4});
   JDM.cases(P);K.commit(P);
   return {hl:hl,tl:tl,wx:.76,wzF:ZF,wzR:-ZR,
-          lpw:{R:R,w:.30,style:'rayons',n:5,jante:0xc9ced6,accent:0xc9ced6,branches:1}};
+          lpw:{R:R,w:.30,style:'rayons',n:5,jante:0xe9ecf0,accent:0xff3ea0,branches:1}};
 };
 // UN SEUL POT, LE GROS CANON, à droite, dans le bas noir du bouclier (pas dessous : il pendait)
-ECH_POTS.gamine={p:[{t:'rond',r:.056,k:'c',dbl:1,k2:'C',len:.24,pts:[[-.46,.365,-2.11]]}]};
+ECH_POTS.gamine={p:[{t:'rond',r:.095,ev:1.3,k:'c',dbl:1,k2:'C',lueur:'P',len:.30,pts:[[-.44,.335,-2.11]]}]};   /* (6e passe) LE CANON GÉANT en trompette, le feu rose au fond */
 Object.assign(I18N,{'LA GAMINE':'THE KID','Petite, blanche, nerveuse : elle hurle dans les tours et ne lâche rien. Toutes les grandes ont commencé comme elle.':'Small, white, wired: she screams up the revs and never lets go. Every great one started out like her.'});
 // >>> fin SHAPES.gamine (LA GAMINE)

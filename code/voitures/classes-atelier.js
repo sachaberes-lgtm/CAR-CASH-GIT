@@ -165,6 +165,20 @@ const JDM={
   canard(P,k,sd,x,y,z,l,c){P.box(k,l,.016,c||.15,sd*(x+l/2-.03),y,z,.24,sd*.18,sd*.16);},
   /* UNE BAVETTE de rallye, derrière la roue */
   bavette(P,k,sd,x,z,l){P.box(k,l||.22,.27,.02,sd*x,.20,z,.10,0,0);},
+  /* LE NÉON SOUS CAISSE (2026-12-12, 6e passe, Sacha : « inspiration Cars […] des trucs vraiment exacerbants et exubérants […] pousse ça plus loin ») :
+     une mèche de lumière le long de chaque bas de caisse (clé `k` du kit, une lumière 'l' de la couleur du néon — jamais rouge : CAR_FEUX la prendrait
+     pour un feu) et LA FLAQUE au sol, un plan additif qui épouse le bitume (`sol` : il ne penche pas avec la caisse, comme les faisceaux des phares).
+     o = {x : le flanc · y : la hauteur de la mèche · z0, z1 : de l'arrière à l'avant · c : la couleur · w, l : la flaque · op : son intensité} */
+  neon(K,P,k,o){
+    P.sym(sd=>P.box(k,.03,.034,o.z1-o.z0,sd*o.x,o.y,(o.z0+o.z1)/2));
+    if(!JDM.neonTx){const cv=document.createElement('canvas');cv.width=64;cv.height=128;const g=cv.getContext('2d'),im=g.createImageData(64,128);
+      for(let j=0;j<128;j++)for(let i=0;i<64;i++){const u=Math.abs(i-31.5)/32,v=Math.abs(j-63.5)/64,d=Math.max(0,1-Math.pow(Math.pow(u,4)+Math.pow(v,4),.25)),a=Math.pow(d,1.6);
+        const q=(j*64+i)*4;im.data[q]=im.data[q+1]=im.data[q+2]=255;im.data[q+3]=Math.round(255*a);}
+      g.putImageData(im,0,0);JDM.neonTx=new THREE.CanvasTexture(cv);}   /* (la texture est partagée ; la matière, une par caisse : buildCar libère les matières de la caisse d'avant) */
+    const M=new THREE.MeshBasicMaterial({map:JDM.neonTx,color:o.c,transparent:true,opacity:o.op||.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(o.w,o.l),M);m.rotation.x=-Math.PI/2;m.position.set(0,.064,(o.z0+o.z1)/2);
+    m.userData.noShadow=true;m.userData.sol=1;m.renderOrder=2;K.add(m);
+  },
   /* UN PROJECTEUR rond (la rampe de rallye) : le boîtier, la glace allumée devant */
   projecteur(P,x,y,z,r,kL){P.cyl('k',r+.014,.07,10,x,y,z,'z');P.cyl(kL||'W',r,.012,10,x,y,z+.036,'z');},
 };

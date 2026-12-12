@@ -15,7 +15,7 @@
 SHAPES.indestructible=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.37,RF=.31,RR=.39,J=.03,SB=.20,ZF=1.24,ZR=-1.31,ZN=2.26,ZT=-2.26,Y=JDM.tasse(R,J,.88);   /* (5e passe) LE DRAG : petites roues devant (RF), gros pneus derrière (RR) */
   const P=K.kit({p:{g:'p',c:0xff5e0c},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
-    g:{g:'g',c:0x1c2733},r:{g:'m',c:0xd8202c},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    g:{g:'g',c:0x1c2733},r:{g:'m',c:0xd8202c},N:{g:'l',c:0x5cff4a},x:{g:'c',c:0xc89a52},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   // LES AILES : à peine gonflées devant, GROSSES HANCHES derrière (les pneus de drag) — la caisse s'élargit au-dessus de chaque roue et revient à sa largeur à R+.35 du moyeu
   const gonfle=z=>{let f=0;for(const [W,G,r] of [[ZF,.02,RF],[ZR,.10,RR]])f=Math.max(f,G*U.cl(1-(Math.abs(z-W)-r*.60)/(r*.40+.35),0,1));return f;};
   const arF=JDM.arche(RF,J,SB),arR=JDM.arche(RR,J,SB),zs=JDM.stations([ZT,-2.20,-2.10,-.55,.25,2.06,2.17,ZN,ZF-RF-.35,ZF+RF+.35,ZR-RR-.35],ZF,RF,ZR,RR);
@@ -58,9 +58,17 @@ SHAPES.indestructible=function(K){
   // la seule des six SANS grand aileron : elle ne tourne pas, elle va tout droit. Petites roues fines devant, gros pneus lisses derrière,
   // la grande prise du capot, le parachute sur la malle, les roulettes anti-cabrage qui dépassent derrière.
   P.prism('k',[[ZN+.06,.15],[1.98,.15],[1.98,.19],[ZN-.02,.24],[ZN+.06,.19]],1.50,0);                                    // la lame, courte
-  // LA GRANDE PRISE DU CAPOT : un bloc couleur caisse qui sort du capot, sa bouche noire tournée vers l'avant, son couvercle chromé
-  P.prism('p',[[1.86,yC(1.86)-.02],[1.16,yC(1.16)-.02],[1.16,yC(1.16)+.20],[1.76,yC(1.76)+.19]],.46,0);
-  P.box('K',.38,.13,.03,0,yC(1.76)+.10,1.765);P.box('c',.48,.025,.62,0,yC(1.46)+.20,1.46,-.03);
+  /* (6e passe, Sacha : « inspiration Cars […] exubérants […] pousse ça plus loin ») LE COMPRESSEUR qui traverse le capot : le carter chromé et ses nervures, la
+     poulie devant, la grande bouche à papillons noire au-dessus, son couvercle chromé — et de chaque aile avant sortent QUATRE COLLECTEURS courts, tournés
+     vers le ciel (« zoomies »), le bout brûlé */
+  const yH=yC(1.48);
+  P.box('c',.40,.17,.54,0,yH+.05,1.48);for(let i=0;i<5;i++)P.box('C',.42,.018,.025,0,yH+.06,1.27+i*.105);
+  P.cyl('k',.08,.05,10,0,yH+.06,1.77,'z');P.cyl('C',.045,.06,8,0,yH+.06,1.78,'z');
+  P.box('K',.42,.22,.34,0,yH+.24,1.50);P.box('c',.46,.024,.38,0,yH+.36,1.50);P.box('k',.34,.12,.02,0,yH+.24,1.675);P.box('C',.02,.10,.02,0,yH+.24,1.69);
+  P.sym(sd=>{const d=new THREE.Vector3(sd*.55,.66,-.52).normalize(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d),Mq=new THREE.Matrix4().makeRotationFromQuaternion(q);
+    for(let i=0;i<4;i++){const z=1.22+i*.13,b=[sd*.64,yF(z)-.05,z];
+      for(const [k,r,l9,t] of [['c',.032,.30,.15],['x',.036,.05,.28]]){const g=new THREE.CylinderGeometry(r,r,l9,8);g.applyMatrix4(Mq);
+        g.translate(b[0]+d.x*t,b[1]+d.y*t,b[2]+d.z*t);P.put(k,g,0,0,0);}}});
   P.sym(sd=>{
     P.box('p',.07,.09,1.10,sd*(xW(-.05)+.005),SB+.04,-.05);                                                                 // les bas de caisse
     // LES ROULETTES ANTI-CABRAGE : deux longerons gris du bouclier vers l'arrière, une petite roue au bout
@@ -68,6 +76,7 @@ SHAPES.indestructible=function(K){
   });
   P.box('C',.88,.035,.035,0,.20,ZT-.50);                                                                                   // leur traverse
   P.box('k',1.52,.15,.26,0,.26,ZT+.10);                                                                                    // le diffuseur
+  JDM.neon(K,P,'N',{x:xW(-.05)+.045,y:SB+.01,z0:ZR+RR+.14,z1:ZF-RF-.14,c:0x5cff4a,w:2.4,l:4.8});                         // LE NÉON VERT
   // LE PARACHUTE : son sac rouge sanglé au bout de la malle, sa poignée chromée
   P.box('r',.40,.15,.24,0,yC(-2.12)+.06,-2.12);P.box('k',.42,.03,.26,0,yC(-2.12)+.10,-2.12);P.box('c',.05,.06,.04,0,yC(-2.12)+.10,-2.25);
   // LA QUEUE DE CANARD : une lèvre couleur caisse au bord de la malle, rien de plus
@@ -77,6 +86,6 @@ SHAPES.indestructible=function(K){
   return {hl:hl,tl:tl,wx:.845,wxF:.77,wRF:RF/RR,wzF:ZF,wzR:-ZR,
           lpw:{R:RR,w:.36,style:'cadran',jante:0xd6dae0}};   /* LES JANTES PLEINES PERCÉES de drag ; la roue avant = la même, à l'échelle RF/RR (et plus fine) */
 };
-ECH_POTS.indestructible={p:[{t:'rond',r:.068,k:'h',dbl:1,k2:'C',len:.26,pts:[[-.36,.40,-2.29]]}]};
+ECH_POTS.indestructible={p:[{t:'rond',r:.07,ev:1.3,k:'h',dbl:1,k2:'C',lueur:'V',len:.26,pts:[[-.36,.40,-2.29],[.36,.40,-2.29]]}]};   /* (6e passe) DEUX gros pots en trompette, le feu vert au fond */
 Object.assign(I18N,{"L'INDESTRUCTIBLE":'THE UNBREAKABLE','Six cylindres en ligne, mille chevaux en réserve et un parachute dans le coffre. On peut tout lui demander, elle ne casse jamais.':'Straight six, a thousand horsepower in reserve and a parachute in the trunk. Ask her anything, she never breaks.'});
 // >>> fin SHAPES.indestructible (L'INDESTRUCTIBLE)

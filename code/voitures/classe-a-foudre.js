@@ -15,7 +15,7 @@
 SHAPES.foudre=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.37,J=.035,SB=.20,ZF=1.33,ZR=-1.335,ZN=2.30,ZT=-2.30,G=.09,Y=JDM.tasse(R,J,.84);
   const P=K.kit({p:{g:'k',c:0x1d58c8},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},x:{g:'g',c:0x16181d},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
-    i:{g:'k',c:0x4c5159},g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    i:{g:'k',c:0x4c5159},g:{g:'g',c:0x1c2733},N:{g:'l',c:0x2ee6ff},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   const gonfle=z=>{let f=0;for(const W of [ZF,ZR])f=Math.max(f,U.cl(1-(Math.abs(z-W)-R*.60)/(R*.40+.30),0,1));return G*f;};
   const ar=JDM.arche(R,J,SB),zs=JDM.stations([ZT,-2.24,-2.16,-.72,.30,2.12,2.22,ZN,ZF-R-.30,ZF+R+.30,ZR-R-.30,ZR+R+.30],ZF,R,ZR,R);
   // le dessus : la malle haute et plate, la lunette, le toit, le pare-brise, le long capot plat, le nez carré
@@ -68,12 +68,17 @@ SHAPES.foudre=function(K){
   // (5e passe, Sacha : « des ailerons différents ») L'AILERON DE TIME ATTACK, LE PLUS HAUT DES SIX : perché bien au-dessus du toit, plus large que la caisse,
   // en porte-à-faux derrière la poupe, deux plans, de GRANDES joues carrées — et sur le toit, la rangée de générateurs de tourbillons
   JDM.aileron(P,{z:-2.22,y:Y(1.66),l:1.92,c:.42,inc:.10,ep:.04,kP:'K',kV:'K',kJ:'K',kM:'k',volet:1,joue:[.22,.16],cygne:1,lp:.04,pieds:[.42],base:[yC(-1.90)-.01,-1.90]});
+  /* (6e passe, Sacha : « inspiration Cars […] des ailerons énormes […] pousse ça plus loin ») LA FOUDRE : une DÉRIVE carbone qui monte du toit jusqu'au plan de
+     l'aileron et le tient par le milieu, l'éclair des deux dérives latérales sur les joues, LE NÉON CYAN, la turbine d'échappement */
+  P.prism('K',[[-.95,yC(-.95)-.01],[-1.56,yC(-1.56)-.01],[-2.12,Y(1.66)-.02],[-2.30,Y(1.66)-.02],[-1.95,Y(1.52)],[-.95,yC(-.95)+.05]],.03,0);
+  P.sym(sd=>{for(const [y0,y1,z0,z1] of [[Y(1.66)+.10,Y(1.66)-.02,-2.02,-2.18],[Y(1.66)-.02,Y(1.66)-.16,-2.16,-2.36]])P.box('N',.012,Math.hypot(y0-y1,z0-z1)+.02,.035,sd*.975,(y0+y1)/2,(z0+z1)/2,Math.atan2(z1-z0,y0-y1));});
+  JDM.neon(K,P,'N',{x:xW(0)+.025,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0x2ee6ff,w:2.3,l:4.9});
   for(let i=-3;i<=3;i++)P.prism('K',[[-.66,yC(-.66)-.01],[-.84,yC(-.84)-.01],[-.84,yC(-.84)+.06]],.014,i*.13);
   JDM.cases(P);K.commit(P);
   JDM.vernis(K,['k'],.28,60);   /* LE MÉTALLISÉ : le reflet prend la couleur de la laque */
   return {hl:hl,tl:tl,wx:.83,wzF:ZF,wzR:-ZR,
           lpw:{R:R,w:.32,style:'rayons',n:6,jante:0xb0843a,accent:0xb0843a,creux:.07,ecrous:5}}   /* (5e passe) six branches bronze, creusées de 7 cm, sorties par les cales */;
 };
-ECH_POTS.foudre={p:[{t:'rond',r:.074,k:'h',dbl:1,k2:'C',len:.28,pts:[[-.45,.40,-2.33]]}]};
+ECH_POTS.foudre={p:[{t:'turbine',r:.10,n:10,k:'C',kp:'b',aubes:4,lueur:'G',pts:[[-.42,.40,-2.33],[.42,.40,-2.33]]}]};   /* (6e passe) DEUX TURBINES, le cœur cyan */
 Object.assign(I18N,{'LA FOUDRE BLEUE':'THE BLUE LIGHTNING','Quatre roues motrices, quatre feux ronds, et la nuit lui appartient. Quand elle passe, tout le parking se retourne.':'All-wheel drive, four round taillights, and the night is hers. When she rolls by, the whole car park turns around.'});
 // >>> fin SHAPES.foudre (LA FOUDRE BLEUE)

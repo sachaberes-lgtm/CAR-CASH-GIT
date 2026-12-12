@@ -58,13 +58,19 @@ SHAPES.speciale=function(K){
   P.prism('p',[[.24,yC(.24)-.012],[-.36,yC(-.36)-.012],[-.36,yC(-.36)+.025],[.16,yC(.16)+.075],[.24,yC(.24)+.07]],.36,0);
   P.box('k',.30,.05,.02,0,yC(.24)+.04,.245);
   // L'AILERON À DEUX ÉTAGES : le grand plan sur ses pieds, le petit plan dessous, les joues
-  const yA=Y(1.32);
+  /* (6e passe, Sacha : « inspiration Cars […] exubérants […] pousse ça plus loin ») LA BÊTE DE SPÉCIALE DE NUIT : une seconde rampe de quatre projecteurs SUR LE
+     TOIT (huit feux en tout), l'aileron à deux étages monté plus haut, LE NÉON AMBRE, le pot en porte-voix au feu orange */
+  const zB=.36,yB=yC(.24)+.10;
+  P.box('k',1.12,.06,.08,0,yB,zB);for(const x of [-.40,.40])P.box('k',.04,yB-yC(.12)+.02,.04,x,(yB+yC(.12))/2,.12,-.5);
+  for(const x of [-.42,-.14,.14,.42])JDM.projecteur(P,x,yB+.035,zB+.04,.062);
+  JDM.neon(K,P,'O',{x:xW(0)+.012,y:SB+.01,z0:ZR+R+.14,z1:ZF-R-.14,c:0xffa21a,w:2.3,l:4.6});
+  const yA=Y(1.44);
   JDM.aileron(P,{z:-1.98,y:yA,l:1.62,c:.32,inc:.08,kP:'p',kJ:'p',joue:[.20,.07],pieds:[.52],base:[yC(-1.86)-.02,-1.86]});
-  P.box('p',1.62,.03,.22,0,yA-.17,-1.96,.05);
+  P.box('p',1.62,.03,.22,0,yA-.20,-1.96,.05);P.box('S',1.62,.02,.05,0,yA+.045,-2.12,.5);
   JDM.cases(P);K.commit(P);
   return {hl:hl,tl:tl,wx:.785,wzF:ZF,wzR:-ZR,
           lpw:{R:R,w:.29,style:'rayons',n:5,jante:0xf1f1ee,accent:0xf1f1ee,branches:1}};
 };
-ECH_POTS.speciale={p:[{t:'rond',r:.058,k:'c',dbl:1,k2:'C',len:.24,pts:[[-.50,.385,-2.20]]}]};
+ECH_POTS.speciale={p:[{t:'rond',r:.06,ev:1.6,k:'c',dbl:1,k2:'C',lueur:'g',len:.30,pts:[[-.50,.385,-2.20]]}]};   /* (6e passe) LE PORTE-VOIX, le feu orange au fond */
 Object.assign(I18N,{'LA SPÉCIALE':'THE SPECIAL STAGE','Quatre portes, quatre roues motrices et un aileron de spéciale. Elle sort de la boue et elle veut la route.':'Four doors, four-wheel drive and a rally wing. She came out of the mud and she wants the road.'});
 // >>> fin SHAPES.speciale (LA SPÉCIALE)
