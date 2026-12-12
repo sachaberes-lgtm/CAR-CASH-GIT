@@ -74,6 +74,11 @@ pas du nombre de courses jouées en même temps (vérifié sur la graine 6007215
 |---|---|---|---|
 | `m20` | (pas inscrit) | 24,28 | classe A, doublon d'`aguerri` (24,16) ; mesure gardée hors dépôt (`ml/usine/etat/niveaux/public-m20.json`) |
 | `m15` | `intraitable` | 26,06 | classe S, entre `redoutable` (25,06, Xeon) et `virtuose` (28,47, Xeon) |
+| `m12` | (pas inscrit) | 25,53 | classe S, à moins d'un demi-palier de `redoutable` et d'`intraitable` : doublon ; mesure gardée hors dépôt (`public-m12.json`) |
+
+De `m20` à `m12`, les quatre mesures (24,28 · 25,06 · 26,06 · 25,53) tiennent dans la marge d'une mesure de 32 courses (± 1 palier) :
+raccourcir encore un peu la réaction ne monte plus le bot. Le trou qui reste est entre 26,06 et 28,47 ; la sonde `m10` du Xeon (8 courses)
+donnait 28,9. Pas essayé : `m8`, `m5`.
 
 L'essai en boucle fermée (`essai-niveaux.js`) après l'ajout d'`intraitable` : 46 % de bots devant le joueur au palier 26 (45 % avant),
 **42 % au palier 30, inchangé**. Ajouter des bots en haut ne suffit donc pas. Ce que l'essai montre : un joueur « de palier 30 » est
