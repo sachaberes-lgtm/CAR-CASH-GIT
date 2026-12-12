@@ -673,7 +673,7 @@ function shopShow(cat,i){
   SHOP.i[cat]=i;SHOP.prev={cat:cat,i:i};
   if(GAR_TAB_ANG[cat]!=null)garTourneVers(GAR_TAB_ANG[cat]); // (2026-10-24, Léo : « quand on sélectionne, ça ne tourne pas vers l'autre ») CHAQUE objet touché ramène la caisse face à ce qu'il habille — l'onglet seul le faisait, puis le plateau la laissait dériver
   if(cat==='figure'&&garageOn)try{garFigEssai(L[i].id);}catch(e){} // (2026-10-14) la caisse FAIT la figure qu'on regarde
-  const eqC=equippedCar();garageI=eqC;buildCar(CARS[eqC]);
+  const eqC=equippedCar();garageI=eqC;if(!carDejaBatie(CARS[eqC]))buildCar(CARS[eqC]); /* (2026-12-12) LA CAISSE GARDÉE (buildcar.js) : la même caisse, portant la même chose, n'est pas rebâtie à chaque rayon touché */
   const d=L[i],a=shopOwned(cat,d.id),eq=shopEqD(cat)===d,Lg=LANG==='en'?1:0;
   gNomEntre(TR(d.n));
   gLvlEl.textContent=(i+1)+' / '+L.length;gSpdEl.textContent='';

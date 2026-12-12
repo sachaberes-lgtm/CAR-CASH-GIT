@@ -59847,7 +59847,18 @@ function buildCar(spec){
   caisseSoude();{const pd9=cosmSur('peinture');if(pd9&&pd9.mot)try{motTouffes(carBody,pd9.mot);}catch(e){console.warn('touffes',e);}} /* (2026-11-01) les touffes de la MOUSSE : du relief sur la tôle, posé APRÈS la soudure (elle fond les pièces de la caisse) */ // (2026-09-27, passe perf iPhone) ce qui ne bouge jamais est soudé par matière — voir « LA CAISSE EN UN MINIMUM DE DESSINS »
   try{feuxLed(spec,hlM,tlM);}catch(e){console.warn('feux',e);} // (2026-10-20) l'étude des feux en LED, `?feux=1|2` (voir FEUXL) — sans paramètre, rien ne change
   try{MOBA_ombreBatit();}catch(e){console.warn('moba ombre',e);} /* (2026-11-07, passe perf 3, P3) l'ombre de la caisse en un minimum de dessins (mandataires d'ombre, repris de la branche mobile-perf) : voir moba-ombre.js — `?moba_ombre=0` = avant */
+  try{buildCar._sig=carSig(spec);}catch(e){buildCar._sig=null;} /* (2026-12-12) voir LA CAISSE GARDÉE, juste dessous */
 }
+/* ===== LA CAISSE GARDÉE (2026-12-12, optimisation finale — Sacha : « quand tu ouvres les ailes et les figures, il y a toujours des freezes ») =====
+   MESURÉ (390 × 844) : toucher un rayon de la boutique (PEINTURES, AILES, FIGURES) appelait shopShow, qui REBÂTIT la caisse du plateau à chaque fois — 261 géométries
+   jetées, 721 tampons refaits, 30 calculs de normales, 20 à 37 ms d'un bloc DANS le toucher sur un ordinateur (bien plus sur un téléphone chaud ou en économie
+   d'énergie) — alors que la caisse est la même : même fiche, même peinture, même aile, même traînée. buildCar note donc CE QU'IL VIENT DE BÂTIR (carSig : la fiche,
+   ce que la caisse porte — essai compris, par cosm —, le vernis du studio, l'état de la partie) ; shopShow ne rebâtit que si cela a changé. Une pastille, une aile ou
+   une traînée ESSAYÉE change la signature : elle se pose comme avant. `?sans=caissegardee` = rebâtir à chaque fois, comme avant. */
+const CAISSE_GARDEE=!/[?&]sans=[^&]*caissegardee/.test(location.search);
+function carSig(spec){const id=function(c){const d=cosmSur(c);return d?d.id:'-';};
+  return [spec&&spec.name,id('peinture'),id('trainee'),id('aile'),FSTU.on?1:0,FSTU.garage?1:0,started?1:0,gameOver?1:0].join('|');}
+function carDejaBatie(spec){if(!CAISSE_GARDEE||!buildCar._sig||!carBody||carBody.parent!==carGroup||!carFicheOk(spec))return false;try{return buildCar._sig===carSig(spec);}catch(e){return false;}}
 /* <<<FIN VOITURES>>> */
 /* ================= LA PLAQUE D'IMMATRICULATION (2026-10-17, Sacha : « rajoute une plaque d'immatriculation personnalisable au début du
    jeu, fais plusieurs templates, le joueur peut écrire ce qu'il veut sur la plaque, puis elle doit être intégrée à toutes les voitures ») ======
@@ -88306,7 +88317,7 @@ function shopShow(cat,i){
   SHOP.i[cat]=i;SHOP.prev={cat:cat,i:i};
   if(GAR_TAB_ANG[cat]!=null)garTourneVers(GAR_TAB_ANG[cat]); // (2026-10-24, Léo : « quand on sélectionne, ça ne tourne pas vers l'autre ») CHAQUE objet touché ramène la caisse face à ce qu'il habille — l'onglet seul le faisait, puis le plateau la laissait dériver
   if(cat==='figure'&&garageOn)try{garFigEssai(L[i].id);}catch(e){} // (2026-10-14) la caisse FAIT la figure qu'on regarde
-  const eqC=equippedCar();garageI=eqC;buildCar(CARS[eqC]);
+  const eqC=equippedCar();garageI=eqC;if(!carDejaBatie(CARS[eqC]))buildCar(CARS[eqC]); /* (2026-12-12) LA CAISSE GARDÉE (buildcar.js) : la même caisse, portant la même chose, n'est pas rebâtie à chaque rayon touché */
   const d=L[i],a=shopOwned(cat,d.id),eq=shopEqD(cat)===d,Lg=LANG==='en'?1:0;
   gNomEntre(TR(d.n));
   gLvlEl.textContent=(i+1)+' / '+L.length;gSpdEl.textContent='';
