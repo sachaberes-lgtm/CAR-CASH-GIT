@@ -392,7 +392,8 @@ MULTI.image=function(){
    · En course à plusieurs, rien ne s'arrête pour un joueur : le ⏸, Échap et P ouvrent « ABANDONNER ? » (multi-ecrans.js) au lieu de la feuille PAUSE.
      La pause automatique (application cachée, son interrompu) reste : l'image est de toute façon figée, le serveur juge l'absence.
    · ÉLIMINÉ, ON REGARDE LA COURSE : la caméra se pose derrière le premier (le vivant le plus loin) ; ◀ ▶ passent aux autres. On ne voit une voiture
-     que sur la piste qu'on a bâtie (A.vu) : quand la suivie la quitte, l'écran garde l'image et le classement en direct. */
+     que sur la piste qu'on a bâtie (A.vu) : quand la suivie la quitte, la caméra passe au plus avancé de ceux qu'on voit encore ; s'il n'y en a plus,
+     l'écran garde l'image et le classement en direct. */
 MULTI.pauseRefusee=function(){
   if(!MULTI.on||!started||gameOver||mode==='boom'||MULTI._retenue||!MULTI.sur.abandon)return false;
   MULTI.appel('abandon'); return true;
@@ -416,13 +417,18 @@ MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une
   const S=MULTI.spect; if(!S||!gameOver)return false;
   let A=S.id?MULTI.autres[S.id]:null;
   if(!A||!A.vivant)A=MULTI.spectSuivre(0);
-  if(!A||!A.maille||!A.vu)return true; /* la suivie est hors de notre piste : on garde l'image */
+  if(!A||!A.maille||!A.vu){ /* la suivie est hors de notre piste (le premier file plus loin que ce qu'on a bâti) : le plus avancé de ceux qu'on voit encore */
+    const V9=MULTI.suivables().find(function(X){ return X.vu&&X.maille; });
+    if(!V9)return true; /* personne en vue : on garde l'image */
+    S.id=V9.id; S.snap=true; A=V9;
+  }
   if(!MULTI._sv){ MULTI._sv={d:new THREE.Vector3(),c:new THREE.Vector3(),v:new THREE.Vector3()}; }
   const V=MULTI._sv,p=A.maille.position;
   V.d.set(0,0,1).applyQuaternion(A.maille.quaternion); V.d.y=0; if(V.d.lengthSq()<1e-4)V.d.set(0,0,1); V.d.normalize(); /* l'arrière de la voiture, à plat */
   V.c.copy(p).addScaledVector(V.d,11).y+=4.2;
   if(S.snap||camera.position.distanceTo(V.c)>80){ camera.position.copy(V.c); S.snap=false; }
   else camera.position.lerp(V.c,Math.min(1,(dt||.016)*6));
+  { const d9=camera.position.distanceTo(p); if(d9<9){ camera.position.sub(p).multiplyScalar(9/Math.max(.01,d9)).add(p); } } /* jamais plus près que 9 m : la caisse ne se cache pas sous la caméra (MULTI.PRES) */
   V.v.copy(p).addScaledVector(V.d,-8).y+=1.2;
   camera.up.set(0,1,0); camera.lookAt(V.v);
   return true;

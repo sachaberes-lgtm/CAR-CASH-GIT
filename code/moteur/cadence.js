@@ -418,7 +418,7 @@ function hcSaute(now){ // en tête de loop (après cadSaute, qui tient CAD.ecran
   if(!gameOver)HC.goT=now;
   if(!paused)HC.pT=now;
   const cv9=couvTick(now);veilleTick(now); /* (2026-11-15, qualité · menus froids) LA SCÈNE COUVERTE et LA VEILLE DES BOUCLES — voir plus bas */
-  const froid=HC_FROID&&started&&!garageOn&&!document.hidden&&(paused?1:(gameOver&&now-HC.goT>3500)?2:0);
+  const froid=HC_FROID&&started&&!garageOn&&!document.hidden&&(paused?1:(gameOver&&now-HC.goT>3500&&!(MULTI.on&&MULTI.spect))?2:0); /* (2026-12-12) le spectateur du multijoueur regarde une course : pas l'écran de mort au frais */
   /* (2026-11-13, finition · la pause plus froide) la feuille de pause ouverte depuis 2 s, sans geste ni transition depuis 2 s : la scène figée derrière elle se redessine à 2 i/s au lieu de 10.
      Un doigt (réglages, REPRENDRE) ou un pivot (retailleImage force une image) rendent les 10 i/s aussitôt ; le 3-2-1 de la reprise (feuille fermée) n'est pas touché. `?sans=pausefroide` = 10 i/s comme avant. */
   if(froid===1){HC.per=(cv9||PAUSE_FROIDE&&now-HC.pT>2000&&now-HC.gT>2000&&!hcGeste(now)&&document.body.classList.contains('hTp'))?500:100;if(HC.on&&now-HC.der<HC.per-CAD.tol)return true;HC.on=true;HC.der=now;return false;}

@@ -120,6 +120,20 @@ process.on('message',function(c){
     dire({t:'saut',ms:Date.now()-t9,empreinte:empreinte(),palierApres:J.ev('engTier')|0,zone:J.ev('runStats.zones')|0});
   }
   else if(c.c==='mourir'){ if(!mort)J.ev("explode('test')"); }
+  /* (2026-12-12, les règles de course) l'accélération auto, la pause refusée, ABANDONNER, le spectateur */
+  else if(c.c==='regles'){ let dit=false; const ab0=M.sur.abandon; M.sur.abandon=function(){ dit=true; };
+    const refusee=M.pauseRefusee(); M.sur.abandon=ab0;
+    dire({t:'regles',gaz:!!J.ev('AUTO_GAS'),refusee:refusee,dit:dit,paused:!!J.ev('paused'),on:!!M.on,classe:M.course&&M.course.classe,couperet:M.course&&M.course.couperet}); }
+  else if(c.c==='abandon'){ M.solder(); dire({t:'abandon',gameOver:!!J.ev('gameOver')}); }
+  else if(c.c==='spect'){
+    if(!M._camN){ const f0=M.camSpect; M._camN=0; M._camD=[]; M.camSpect=function(dt){ const r=f0(dt); if(r){ M._camN++; const S9=M.spect,X9=S9&&S9.id?M.autres[S9.id]:null; if(X9&&X9.vu&&X9.maille)M._camD.push(J.ev('camera').position.distanceTo(X9.maille.position)); } return r; }; }
+    const n0=n,c0=M._camN,i0=+J.ev('window.__imagesJeu|0');
+    try{ J.ev("overlay.style.display='none'"); M.spectDebut(); } /* comme l'écran spectateur (multi-ecrans.js, E.spectateur) */catch(e){ return dire({t:'spect',erreur:String(e&&e.stack||e).slice(0,300)}); }
+    const t9=Date.now(); (function attendreVu(){ if(M._camD.length<3&&Date.now()-t9<10000)return setTimeout(attendreVu,200); /* le fil gèle parfois après la mort (sans écran) : on attend 3 images dessinées avec la suivie en vue */
+    try{ const S=M.spect,X=S&&S.id?M.autres[S.id]:null,cam=J.ev('camera').position,p=X&&X.maille?X.maille.position:null;
+      dire({t:'spect',id:S&&S.id,vu:!!(X&&X.vu),cam:[cam.x,cam.y,cam.z],cible:p?[p.x,p.y,p.z]:null,dist:p?cam.distanceTo(p):null,direct:(function(){ const a=+J.ev('window.__imagesJeu|0'),b=n; let p=0; for(let i=0;i<5;i++){ J.g.clk.t+=33; boucle(J.g.clk.t); p++; } return {images:+J.ev('window.__imagesJeu|0')-a,appels:p,memeLoop:J.ev('loop')===boucle}; })(),images:M._camN-c0,on:!!M.on,dessins:+J.ev('window.__imagesJeu|0')-i0,pas:n-n0,distRendu:M._camD.slice(-5),suivables:M.suivables().map(function(A){ return A.id; })}); }catch(e){ dire({t:'spect',erreur:String(e&&e.stack||e).slice(0,300)}); } })(); }
+  else if(c.c==='cadence'){ const i0=+J.ev('window.__imagesJeu|0'),n1=n; setTimeout(function(){ dire({t:'cadence',images:+J.ev('window.__imagesJeu|0')-i0,pas:n-n1}); },1500); } /* les images dessinées pour les pas du jeu, en course */
+  else if(c.c==='apres')dire({t:'apres',gaz:!!J.ev('AUTO_GAS'),on:!!M.on,spect:M.spect});
   else if(c.c==='bilan')dire({t:'bilan',chocs:chocs,chocsDits:M.C?M.C.dits:0,chocsOn:M.C?M.C.on:null,lat:+J.ev('lat'),vrai:vrai,aff:aff,recus:recus,annonces:annonces,libere:libere,fen:fen,sAvantDepart:sAvantDepart,decalage:Math.round(M.decalage),rtt:M.rtt,images:n,trouMax:trouMax,jal:jal.join(' · '),muets:M.mes.muets|0,lien:M.etatLien,enSalle:!!M.moi});
   else if(c.c==='fin'){ clearInterval(horloge); process.exit(0); }
 });
