@@ -1,7 +1,7 @@
 /* LE BANC DES SONS DE LA LIGNE DE DÉPART (2026-12-12) : code/multi/multi-depart-sons.js rendu HORS LIGNE (OfflineAudioContext : aucun son ne sort),
    dans un vrai Chrome sans écran (--mute-audio), avec le vrai lecteur (sfx.js) et la vraie banque (sons-banque.js), à travers une copie du bus du jeu
-   (creux de l'oreille, compresseur, épaule, limiteur : graphe-audio.js, initAudio). Un seul rendu de 72 s : des sons de la banque pour repère, puis
-   chaque événement du contrat, la chauffe pilotée image par image (60 i/s), et des 'fin' — on mesure pour chaque fenêtre : le début et la durée
+   (creux de l'oreille, compresseur, épaule, limiteur : graphe-audio.js, initAudio). Un seul rendu de 73,5 s : des sons de la banque pour repère, puis
+   chaque événement du contrat, la chauffe pilotée image par image (60 i/s ; 0 → 1 en 2,2 s tenue, retombe en 0,5 s, comme multi-depart.js), et des 'fin' — on mesure pour chaque fenêtre : le début et la durée
    (au-dessus de −60 dBFS), la crête avant et après le bus, le niveau (pondération K, fenêtre de 200 ms, comme la banque), et le silence après 'fin'.
    node outils/multi/son-depart-mesure.cjs [--cdp=9800] [--port=9810] [--json=fichier]      Sort 0 si tout est dans les clous, 1 sinon.
    --page=1 : contrôle AUSSI la page d'écoute (maquettes/survivant/son-depart.html) dans ce Chrome muet : un vrai clic sur DÉPART PARFAIT puis sur
@@ -21,7 +21,7 @@ function DANS_LA_PAGE(){
     const attend=ms=>new Promise(r=>setTimeout(r,ms));
     for(let i=0;i<900;i++){const e=CCSON.etat();if(e.total>0&&e.decodes>=e.total)break;await attend(100);}
     const banque=CCSON.etat();
-    const SR=48000,FIN=72,oac=new OfflineAudioContext(2,SR*FIN,SR);
+    const SR=48000,FIN=73.5,oac=new OfflineAudioContext(2,SR*FIN,SR);
     AC=oac;MASTER=oac.createGain();
     /* le bus du jeu (mix doux) */
     const epaule=function(g,kn){const n=4097,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1,a=Math.abs(x)*g;c[i]=(x<0?-1:1)*(a<=kn?a:kn+(1-kn)*Math.tanh((a-kn)/(1-kn)));}return c;};
@@ -51,16 +51,16 @@ function DANS_LA_PAGE(){
     ev(37.5,'go','normal');APRES.push([37.5,40]);fen('go normal',37.5,39.9);ev(40,'fin');sil('après fin (go normal)',40.3,40.9);
     /* le départ entier : présentation, feux, NITRO tenue au 3e feu, GO parfait */
     ev(41,'presentation');for(let i=1;i<=5;i++)ev(42+i-1,'feu',i);TENU.push([44.05,46.9]);
-    fen('chauffe qui monte (0 → 1, avec feux 3 et 4)',44.05,45.55);fen('chauffe à fond, au rupteur (avec feu 5)',45.6,46.85);photo(46.5,'chauffe à fond');
+    fen('chauffe qui monte (0 → 1, avec feux 3 à 5)',44.05,46.25);fen('chauffe à fond, au rupteur',46.3,46.85);photo(46.6,'chauffe à fond');
     ev(46.9,'go','parfait');APRES.push([46.9,49.6]);fen('go parfait',46.9,49.5);photo(47.6,'0,7 s après le go');ev(49.5,'fin');sil('après fin (go parfait)',49.8,50.6);photo(50.2,'après fin 2');
     ev(51,'go','bon');APRES.push([51,53.7]);fen('go bon',51,53.5);ev(53.6,'fin');
     /* le faux départ */
     ev(54,'presentation');ev(55,'feu',1);ev(55.4,'faux');fen('faux (avec l ambiance)',55.4,56);fen('moteur étouffé (tenu)',57.2,57.95);photo(57.5,'étouffé');
     for(let i=2;i<=5;i++)ev(56+i-2,'feu',i);ev(59.9,'go','mauvais');APRES.push([59.9,62.6]);fen('go mauvais',59.9,60.9);ev(60.9,'etourdiFin');fen('etourdiFin',60.9,62.4);ev(62.5,'fin');sil('après fin (faux départ)',62.8,63.5);
     /* la chauffe seule (ni ambiance ni feux) : montée, plein, relâchée */
-    ev(63.9,'banc');TENU.push([64,66.5]);fen('chauffe seule qui monte',64,65.5);fen('chauffe seule à fond',65.6,66.45);fen('chauffe relâchée (retombe)',66.5,67.2);photo(66.2,'chauffe seule à fond');sil('chauffe retombée (voix rendue)',67.9,68);photo(67.95,'voix rendue');
+    ev(63.9,'banc');TENU.push([64,67]);fen('chauffe seule qui monte',64,66.2);fen('chauffe seule à fond',66.3,66.95);fen('chauffe relâchée (retombe)',67,67.7);photo(66.7,'chauffe seule à fond');sil('chauffe retombée (voix rendue)',68.4,68.9);photo(68.6,'voix rendue');
     /* fin en pleine chauffe */
-    ev(68,'presentation');TENU.push([68.2,71]);ev(70.2,'fin');fen('fin en pleine chauffe (le fondu)',70.2,70.45);sil('après fin (pleine chauffe)',70.45,71.8);photo(70.6,'après fin 3');
+    ev(69,'presentation');TENU.push([69.2,72.5]);ev(71.7,'fin');fen('fin en pleine chauffe (le fondu)',71.7,71.95);sil('après fin (pleine chauffe)',71.95,73.3);photo(72.1,'après fin 3');
     E.sort((a,b)=>a.t-b.t);
     const dans=(L,t)=>{for(const x of L)if(t>=x[0]&&t<x[1])return true;return false;};
     const e={chauffe:0,tenu:false,avant:true};let iE=0,coupsMax=0,voixImages=0;const DT=1/60;
@@ -68,8 +68,8 @@ function DANS_LA_PAGE(){
     const image=function(i){const t=i*DT;
       try{
         while(iE<E.length&&E[iE].t<=t+1e-6){E[iE].f();iE++;}
-        e.tenu=dans(TENU,t)&&t<70.2;e.avant=!dans(APRES,t);
-        if(!e.avant)e.chauffe=0;else e.chauffe=Math.max(0,Math.min(1,e.chauffe+(e.tenu?DT/1.5:-DT/.5)));
+        e.tenu=dans(TENU,t)&&t<71.7;e.avant=!dans(APRES,t);
+        if(!e.avant)e.chauffe=0;else e.chauffe=Math.max(0,Math.min(1,e.chauffe+(e.tenu?DT/2.2:-DT/.5)));
         D.sonImage(DT,e);
         const s=window.dbgDepartSon();if(s.coups>coupsMax)coupsMax=s.coups;if(s.voix)voixImages++;
       }catch(x){erreurs++;}
@@ -132,7 +132,7 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
     if(r.exceptionDetails)throw new Error('banc : '+String((r.exceptionDetails.exception&&r.exceptionDetails.exception.description)||r.exceptionDetails.text).slice(0,400));
     const R=r.result.value;if(opt.json)fs.writeFileSync(opt.json,JSON.stringify(R,null,1));
     const col=(s,w)=>{s=String(s);return s.length>=w?s:s+' '.repeat(w-s.length);};
-    console.log('banque décodée : '+R.banque.decodes+'/'+R.banque.total+' · rendu de 72 s en '+R.msRendu+' ms · '+R.images+' images · erreurs levées : '+R.erreurs+' · bip du jeu : '+R.bipHz+' Hz · raies : '+R.raiesBip.join(', '));
+    console.log('banque décodée : '+R.banque.decodes+'/'+R.banque.total+' · rendu de 73,5 s en '+R.msRendu+' ms · '+R.images+' images · erreurs levées : '+R.erreurs+' · bip du jeu : '+R.bipHz+' Hz · raies : '+R.raiesBip.join(', '));
     console.log(col('fenêtre',46)+col('début',8)+col('durée',8)+col('crête',9)+col('crête bus',11)+col('K 200 ms',10)+'K moyen');
     for(const f of R.fenetres)console.log(col(f.nom,46)+col(f.debutMs==null?'—':f.debutMs+' ms',8)+col(f.dureeS+' s',8)+col(f.creteAvant,9)+col(f.creteApres,11)+col(f.lufs200,10)+f.lufs);
     console.log('--- silences (crête avant le bus, dBFS)');

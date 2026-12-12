@@ -2,8 +2,11 @@
    faux dans la sauvegarde : rien ne sort, rien n'est même bâti). On ne juge donc pas le son, mais le CONTRAT : chaque événement de MULTI.D.son
    arrive-t-il, et à la bonne heure ? (le journal de window.dbgDepartSon(), multi/multi-depart-sons.js). Attendu : presentation, des plans, les feux 1 à 5
    à une seconde d'écart, go, fin 2,6 s après ; sonImage appelée à chaque image.
+   --nitro=N appuie sur NITRO au feu N et la tient jusqu'au GO (par window.dbgDepartNitro, le crochet du départ) : N = 1 ou 2 → on attend 'faux', un GO
+   'mauvais' et 'etourdiFin' 1 s après le GO ; N = 3 → la chauffe a le temps de monter, GO 'parfait' ; N = 5 → GO 'bon'. --figure=1 fait un double tap
+   avant les feux : on attend 'figure'.
    Il faut un serveur de salles qui sert aussi le jeu :  PORT=8789 node serveur-multi/serveur.cjs
-   node outils/multi/son-depart-en-jeu.cjs [--base=http://localhost:8789] [--cdp=9800] [--q=survivant=1&classe=E] [--nitro=3 : tenir NITRO (Maj) à partir de ce feu]
+   node outils/multi/son-depart-en-jeu.cjs [--base=http://localhost:8789] [--cdp=9800] [--q=survivant=1&classe=E] [--nitro=3] [--figure=1]
    Sort 0 si le contrat est tenu. */
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const CHROME=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -45,13 +48,17 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
     await dort(800);pt=await ev(centre);
     await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pt.x,y:pt.y}]});await dort(60);await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     /* on suit le départ : l'état toutes les 150 ms, jusqu'à 6 s après le GO (ou 90 s) */
-    const LIT="(function(){const w="+W+";let s=null,d=null,m=null;try{s=w.dbgDepartSon();}catch(e){}try{d=w.dbgDepart&&w.dbgDepart();}catch(e){}try{m=w.dbgMulti&&w.dbgMulti();}catch(e){}return {s:s,phase:m&&m.phase,on:m&&m.on,actif:d&&(d.actif!=null?d.actif:null),t:Math.round(w.performance.now())};})()";
-    let der=null,goT=0,tenu=false,sonVu=false,courseT=0;const t0=Date.now();
+    const LIT="(function(){const w="+W+";let s=null,d=null,m=null;try{s=w.dbgDepartSon();}catch(e){}try{d=w.dbgDepart&&w.dbgDepart();}catch(e){}try{m=w.dbgMulti&&w.dbgMulti();}catch(e){}return {s:s,prete:!!(d&&d.prete),dep:d&&d.dep,phase:m&&m.phase,on:m&&m.on,actif:d&&(d.actif!=null?d.actif:null),t:Math.round(w.performance.now())};})()";
+    let figA=0,der=null,goT=0,tenu=false,lacheT=0,sonVu=false,courseT=0,figT=0;const t0=Date.now();
+    const nitro=b=>ev("(function(){const w="+W+";return typeof w.dbgDepartNitro==='function'?w.dbgDepartNitro("+(b?'':'false')+"):null;})()");
     while(Date.now()-t0<90000){
       der=await ev(LIT);const R=der.s&&der.s.recus||{};
       if(der.s&&(der.s.sortie||der.s.voix||der.s.coups))sonVu=true;
-      if(opt.nitro&&!tenu&&(R.feu|0)>=+opt.nitro&&!R.go){tenu=true;await call('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16});}
-      if(R.go&&!goT){goT=Date.now();if(tenu)await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16});}
+      if(opt.figure&&!figT&&R.presentation&&!R.feu&&der.prete){ /* le double tap : deux appuis brefs, 1,5 s après le début de la présentation */
+        if(!der._p0)der._p0=1;if(!figT&&(figA=figA||Date.now())&&Date.now()-figA>1500){figT=Date.now();await nitro(true);await dort(70);await nitro(false);await dort(90);await nitro(true);await dort(70);await nitro(false);}}
+      if(opt.nitro&&!tenu&&(R.feu|0)>=+opt.nitro&&!R.go){tenu=true;const q=await nitro(true);if(q===null)throw new Error('window.dbgDepartNitro absent : ce jeu n a pas le départ à la nitro');}
+      if(R.go&&!goT)goT=Date.now();
+      if(tenu&&goT&&!lacheT&&Date.now()-goT>400){lacheT=Date.now();await nitro(false);}
       if(goT&&Date.now()-goT>6000)break;
       if(der.phase==='course'&&!courseT)courseT=Date.now();
       if(!goT&&(der.phase==='fin'||(courseT&&Date.now()-courseT>30000)))break; /* la course est partie sans aucun 'go' : inutile d'attendre */
@@ -70,7 +77,11 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
     dit(!!go,'go reçu',go?go.x+', '+(feux.length?(go.t-feux[feux.length-1].t)+' ms après le 5e feu':''):'');
     dit(!!(go&&fin&&fin.t>go.t),'fin reçue après le go',go&&fin?(fin.t-go.t)+' ms après':'');
     dit(s.images>60,'sonImage appelée à chaque image',s.images+' appels');
-    if(opt.nitro)dit(s.chauffeMax>.3,'la chauffe est montée (NITRO tenue au feu '+opt.nitro+')','max '+s.chauffeMax);
+    if(opt.figure)dit(J.some(j=>j.ev==='figure'),'figure reçue (double tap avant les feux)',J.filter(j=>j.ev==='figure').map(j=>j.x).join(' '));
+    if(opt.nitro){const N=+opt.nitro,faux=J.find(j=>j.ev==='faux'),et=J.find(j=>j.ev==='etourdiFin');
+      if(N<3){dit(!!faux,'faux reçu (NITRO au feu '+N+')',faux&&feux[N-1]?(faux.t-feux[N-1].t)+' ms après ce feu':'');dit(!!go&&go.x==='mauvais','le GO est « mauvais »',go?go.x:'');
+        dit(!!(et&&go&&Math.abs(et.t-go.t-1000)<=250),'etourdiFin 1 s après le GO (± 250 ms)',et&&go?(et.t-go.t)+' ms':'pas reçu');dit(s.chauffeMax<.05,'pas de chauffe après un faux départ','max '+s.chauffeMax);}
+      else{const att=N===3?'parfait':N>=5?'bon':null;dit(s.chauffeMax>(N===3?.9:.2),'la chauffe est montée (NITRO tenue au feu '+N+')','max '+s.chauffeMax);if(att)dit(!!go&&go.x===att,'le GO est « '+att+' »',go?go.x:'');dit(!J.some(j=>j.ev==='faux'),'pas de faux départ');}}
     dit(!sonVu&&!s.sortie&&!s.voix,'son coupé : rien n a été bâti (aucune sortie, aucune voix)');
     const er=fautes.filter(x=>!/sw\.js|ServiceWorker|service worker|fetching the script|favicon/i.test(x));
     dit(er.length===0,'aucune exception dans la page',er.slice(0,3).join(' ‖ '));

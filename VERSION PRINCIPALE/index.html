@@ -106618,8 +106618,9 @@ MULTI.D=(function(){
          'fin'              on quitte la ligne de départ : tout s'éteint en fondu (20 ms), tout est arrêté et débranché.
      · MULTI.D.sonImage(dt,e) : à chaque image, e={chauffe:0..1, tenu, avant}. LA CHAUFFE est LA voix qui tourne (9 nœuds, bâtie une fois) : un moteur
        (une onde périodique, un filtre, un gain haché par un oscillateur lent) dont le régime, la brillance et le niveau suivent `chauffe`, et un
-       sifflement de turbine (bruit en boucle dans un filtre étroit) qui monte avec elle ; à fond, le rupteur (le gain haché à 17 Hz). Quatre crans
-       (25, 50, 75, 100 %) claquent en montant (banque, drift.charge : le son de charge que le joueur connaît du drift). Rien n'est alloué par image :
+       sifflement de turbine (bruit en boucle dans un filtre étroit) qui monte avec elle ; à partir de 0,9 (le départ PARFAIT est acquis), le rupteur (le gain
+       haché à 17 Hz). Quatre crans (0,2 : le BON départ est acquis ; 0,45 ; 0,7 ; 0,9 : le PARFAIT) claquent en montant (banque, drift.charge : le son de
+       charge que le joueur connaît du drift), seulement si NITRO est tenue. Rien n'est alloué par image :
        huit consignes au plus, envoyées seulement quand la valeur change.
    Tout passe par le contexte et la sortie du jeu (AC, MASTER : curseur EFFETS, compresseur, limiteur) ; les sons de la banque par sfx(). Le bouton SON
    (SND.sfx) coupe tout, comme les autres effets. En solo (MULTI.on faux) : rien. La partie est en pause jusqu'au GO : si le contexte dort (onglet
@@ -106635,7 +106636,7 @@ MULTI.D=(function(){
   /* LES NIVEAUX (gains à l'entrée de MASTER), réglés au banc contre les sons de la banque */
   const N={ral:.018,plein:.075,air:.005,siffle:.06,cale:.045,fumee:.012,reveil:.045,planT:.045,planC:.1,feuT:.055,feuC:.11,pschitt:.07,
     faux:.085,rate:.06,go:.09,clac:.09,detone:.16,detoneB:.1,souffle:.11,toux:.11,vroum:.1,reprise:.08,bip:.1};
-  const F_RAL=52,R_MAX=3.9,F_BIP=493.9,/* la fondamentale de ui.bip (si4), mesurée au banc */SEUILS=[0,.25,.5,.75,.985],ST_FEU=[0,0,0,5,7,10],ST_CRAN=[0,2,4,7,12];
+  const F_RAL=52,R_MAX=3.9,F_BIP=493.9,/* la fondamentale de ui.bip (si4), mesurée au banc */SEUILS=[0,.2,.45,.7,.9],/* les crans de la chauffe : le 1er = le BON départ est acquis (0,2), le 4e = le PARFAIT (0,9), les seuils de multi-depart.js */RUPTEUR=.9,ST_FEU=[0,0,0,5,7,10],ST_CRAN=[0,2,4,7,12];
   const S={ac:null,dest:null,out:null,V:null,ouvert:false,vifs:[],poign:[],bruit:null,onde:null,amb:false,cale:false,parti:false,feu:0,cran:0,force:false,garde:0,dbgI:0,dbgE:null,
     recus:{},journal:[],t0:0,images:0,chauffe:0,chMax:0,tenu:false,avant:true,derA:0,goA:0,reprise:0,reveilA:0,planA:-9,muet:0,k:0};
   const borne=function(v){ return v<0?0:v>1?1:v; };
@@ -106774,7 +106775,7 @@ MULTI.D=(function(){
       let f=F_RAL,fc=420,q=1,a=0,fl=6.5,pl=0,nf=600,nq=.8,ng=0;
       if(S.cale){ f=31; fc=520; a=N.cale; fl=8.5; pl=.92; nf=480; nq=.7; ng=N.fumee; } /* étouffé : grave, haché, dans la fumée */
       else if(avant){
-        const r=borne(S.chauffe), amb=S.amb?N.ral:0, rup=r>.955;
+        const r=borne(S.chauffe), amb=S.amb?N.ral:0, rup=r>=RUPTEUR;
         f=F_RAL*Math.pow(R_MAX,r); fc=420+2700*Math.pow(r,1.3); q=1+1.6*r;
         a=amb+(N.plein-amb)*Math.pow(r,.8);
         fl=rup?17:6.5+.6*S.feu+9*r; pl=rup?.6:.32-.2*Math.min(1,r*3);

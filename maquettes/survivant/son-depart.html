@@ -8,8 +8,8 @@
      Elle charge LE MÊME code que le jeu : code/multi/multi-depart-sons.js (les sons du départ), VERSION PRINCIPALE/sfx.js (le lecteur) et
      sons-banque.js (la banque). Rien n'est copié ici : seuls le bus de sortie (une copie du bus du jeu : compresseur, limiteur) et le petit
      déroulé des boutons sont à la page. À ouvrir d'un double-clic (ou depuis un serveur posé à la racine du dépôt).
-     Les règles du bouton « JOUE-LE TOI-MÊME » (avant le 3e feu = faux départ ; chauffe au GO : 95 % parfait, 40 % bon) sont celles de la page,
-     pour l'écoute : les vraies sont dans le jeu (code/multi/multi-depart.js). -->
+     Les règles du bouton « JOUE-LE TOI-MÊME » (avant le 3e feu = faux départ ; la chauffe monte en 2,2 s et retombe en 0,5 s ;
+     au GO : 90 % = parfait, 20 % = bon) reprennent celles du jeu (code/multi/multi-depart.js), qui font foi. -->
 <style>
 @font-face{font-family:'PS2P';src:url('../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2') format('woff2');font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -57,7 +57,7 @@ kbd{font:400 9px 'PS2P',monospace;background:#05060f;border:2px solid #3b347a;pa
     <div id="feux"><i></i><i></i><i></i><i></i><i></i></div>
     <div id="dit">PRÊT<small>Choisis un départ ci-dessous.</small></div>
     <div id="jaugeL">CHAUFFE</div>
-    <div id="jauge"><b></b><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div>
+    <div id="jauge"><b></b><u style="left:20%"></u><u style="left:45%"></u><u style="left:70%"></u><u style="left:90%"></u></div>
   </div>
 
   <h2>1 · TOUT LE DÉPART, AU BON RYTHME</h2>
@@ -79,7 +79,7 @@ kbd{font:400 9px 'PS2P',monospace;background:#05060f;border:2px solid #3b347a;pa
   </div>
 
   <h2>3 · LA CHAUFFE DU MOTEUR</h2>
-  <p class="note">Le son important : on doit entendre que ça charge. Glisse le curseur (0 = ralenti, 100 = à fond, au rupteur). Les 4 crans claquent en montant.</p>
+  <p class="note">Le son important : on doit entendre que ça charge. Glisse le curseur (0 = ralenti, 100 = à fond). Les 4 crans claquent en montant : à 20 % le bon départ est acquis, à 90 % le départ parfait (le moteur tape alors au rupteur).</p>
   <div class="rang">
     <label>chauffe <input type="range" id="curseur" min="0" max="100" value="0"> <span id="curseurV">0 %</span></label>
   </div>
@@ -188,7 +188,7 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
     else if(mode==='bon'){ P.autoA=T_FEU1+4.1; P.autoB=T_GO; }
     else if(mode==='faux'){ P.autoA=T_FEU1+.55; P.autoB=T_FEU1+1.2; }
     a(T_GO,function(){
-      const q=P.faux?'mauvais':e.chauffe>=.95?'parfait':e.chauffe>=.4?'bon':'normal';
+      const q=P.faux?'mauvais':e.chauffe>=.9?'parfait':e.chauffe>=.2?'bon':'normal';
       ev('go',q);
       if(q==='mauvais')setTimeout(function(){ if(P.seq===S)ev('etourdiFin'); },1000);
       setTimeout(function(){ if(P.seq===S){ ev('fin'); P.seq=null; dit('PRÊT','Choisis un départ ci-dessous.'); } },2600);
@@ -197,7 +197,7 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
   };
   const figure=function(){ ev('figure',P.tour++%3); };
 
-  /* ----- à chaque image : la chauffe (0 → 1 en 1,5 s tenue, retombe en 0,5 s), comme le jeu la donnera à MULTI.D.sonImage ----- */
+  /* ----- à chaque image : la chauffe (0 → 1 en 2,2 s tenue, retombe en 0,5 s), comme le jeu la donnera à MULTI.D.sonImage ----- */
   let avantT=performance.now();
   const image=function(){
     const n=performance.now(), dt=Math.min(.05,(n-avantT)/1000); avantT=n;
@@ -212,12 +212,12 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
     if(P.curseur){ e.tenu=true; e.chauffe=el('curseur').value/100; }
     else{
       e.tenu=tenu&&!P.faux&&e.avant&&(!P.seq||P.feu>=3);
-      e.chauffe=Math.max(0,Math.min(1,e.chauffe+(e.tenu?dt/1.5:-dt/.5)));
+      e.chauffe=Math.max(0,Math.min(1,e.chauffe+(e.tenu?dt/2.2:-dt/.5)));
       if(P.faux)e.chauffe=0;
       el('curseur').value=Math.round(e.chauffe*100);
     }
     el('curseurV').textContent=Math.round(e.chauffe*100)+' %';
-    barre.style.width=(e.chauffe*100)+'%'; barre.classList.toggle('plein',e.chauffe>=.985);
+    barre.style.width=(e.chauffe*100)+'%'; barre.classList.toggle('plein',e.chauffe>=.9);
     try{ D.sonImage(dt,e); }catch(x){}
     requestAnimationFrame(image);
   };
