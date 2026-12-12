@@ -7743,7 +7743,37 @@ html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:1/3}
    et de la taille de « .pbtn.big » taillés pour TIRER (5 lettres) : moins d'espacement ici, et encore un cran plus petit sans jeton (.fin). */
 #spinM .spTire{width:min(100%,340px);min-height:58px;justify-content:center;font-size:var(--f5);letter-spacing:1px}
 #spinM .spTire.fin{font-size:var(--f4);letter-spacing:0}
-#spinM.roule .spTire{opacity:.45;pointer-events:none}
+#spinM.roule .spTire,#spinM.gele .spTire{opacity:.45;pointer-events:none}
+#spinM.gele .spLevier{pointer-events:none}
+/* LE 7 (2026-12-12) : sa scène plein écran — encre, ivoire et or (Sacha : ni rose ni bleu, pas d'aplats) ; le violet du nom est celui de la famille ÉPIQUE */
+#spinM .spSept{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;
+  padding:calc(var(--sT) + 8px) calc(var(--sR) + 12px) calc(var(--sB) + 8px) calc(var(--sL) + 12px);
+  background:radial-gradient(75% 60% at 50% 48%,#3a2a10 0%,#171008 55%,#07050a 100%);animation:spSeptNoir .25s ease-out both}
+#spinM .spRayons{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,228,150,.2) 0deg 7deg,transparent 7deg 20deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0,transparent 45%);mask-image:radial-gradient(circle,#000 0,transparent 45%);animation:spSeptTourne 26s linear infinite}
+#spinM .spSeptCol{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.5vh,16px);width:min(100%,520px);max-height:100%;text-align:center;line-height:1.3}
+#spinM .spTrois{display:flex;gap:clamp(8px,2.4vmin,20px)}
+#spinM .spTrois .spIco{display:block;width:clamp(40px,12vmin,88px);height:clamp(40px,12vmin,88px);background-size:contain;background-repeat:no-repeat;image-rendering:pixelated;animation:spSeptChute .42s cubic-bezier(.2,1.5,.4,1) .15s both}
+#spinM .spTrois .spIco:nth-child(2){animation-delay:.33s}
+#spinM .spTrois .spIco:nth-child(3){animation-delay:.51s}
+#spinM .spSTitre{font-weight:400;font-size:clamp(30px,10vmin,62px);color:var(--au1);text-shadow:0 4px 0 var(--auE),0 0 26px var(--auG);animation:spSeptTitre .5s cubic-bezier(.2,1.6,.4,1) .75s both}
+#spinM .spSPh{display:flex;align-items:center;justify-content:center;width:min(100%,440px);height:clamp(90px,31vh,270px);animation:spSeptCaisse .7s cubic-bezier(.2,1.4,.4,1) 1.15s both}
+#spinM .spSPh img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px rgba(255,228,150,.55))}
+#spinM .spSPh .spIco{width:clamp(64px,18vmin,130px);height:clamp(64px,18vmin,130px);background-size:contain;background-repeat:no-repeat;image-rendering:pixelated}
+#spinM .spSNom{font-weight:400;font-size:var(--f6);color:#c77dff;text-shadow:0 2px 0 #3a1260,0 0 14px rgba(199,125,255,.6);animation:spMonte .4s ease-out 1.6s both}
+#spinM .spSSous{font-size:var(--f1);color:var(--tx);letter-spacing:1px;animation:spMonte .4s ease-out 1.85s both}
+#spinM .spSCash{font-weight:400;font-size:var(--f9);color:var(--cash);text-shadow:0 3px 0 var(--cashO);animation:spSeptTitre .5s ease-out 1.15s both}
+#spinM .spSOk{width:min(100%,340px);min-height:54px;flex:none;justify-content:center;font-size:var(--f4);margin-top:clamp(2px,1vh,10px);visibility:hidden;opacity:0;transition:opacity .3s}
+#spinM .spSept.pret .spSOk{visibility:visible;opacity:1}
+#spinM.sept .spFlash{z-index:12}
+#spinM.sept .spPart{z-index:11}
+@keyframes spSeptNoir{from{opacity:0}}
+@keyframes spSeptTourne{to{transform:rotate(360deg)}}
+@keyframes spSeptChute{from{transform:translateY(-60vh) scale(1.8);opacity:0}60%{opacity:1}}
+@keyframes spSeptTitre{from{transform:scale(2.6);opacity:0}}
+@keyframes spSeptCaisse{from{transform:translateY(40px) scale(.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){#spinM .spSept,#spinM .spSept *{animation:none!important}}
 /* LE JACKPOT : les éclats (3 par seconde au plus, voir spinFlash), la pluie de billets, les pièces */
 #spinM .spFlash{position:absolute;inset:0;background:var(--au0);opacity:0;pointer-events:none;z-index:7}
 #spinM .spPluie{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
@@ -40393,7 +40423,7 @@ Object.assign(I18N,{'VIRAGE A FOND':'FULL THROTTLE TURN','RATTRAPE':'CAUGHT','RA
 Object.assign(I18N,{'FRÔLÉ':'CLOSE CALL','RÉCOLTE':'COIN RUSH','RAFALE':'FRUIT RUSH','VIRAGE SERRÉ':'TIGHT TURN','MÉTÉORE':'METEOR',
   'AU CHEVEU':'BY A HAIR','ARRACHÉE':'CLUTCH','EN FEU !!':'ON FIRE!!','DEMENT !!!':'INSANE!!!','ÇA CHAUFFE !':'HEATING UP!',
   'IL PLEUT DES BILLETS':'IT\'S RAINING CASH','NITRO ILLIMITEE':'UNLIMITED NITRO','6 S A FOND':'6 S FLAT OUT','AIRTIME INFINI':'INFINITE AIRTIME',
-  '10 S DE VOL':'10 S OF FLIGHT','VITESSE ×2':'SPEED ×2','⚡ VITESSE ×2 — 6 s !':'⚡ SPEED ×2 — 6 s!',' MAINTENANT !':'!','TOI':'YOU','EN TÊTE':'LEADING',
+  '10 S DE VOL':'10 S OF FLIGHT','VITESSE +25%':'SPEED +25%',' MAINTENANT !':'!','TOI':'YOU','EN TÊTE':'LEADING',
   'PLUS VITE !':'FASTER!','RISQUE + VITESSE':'RISK + SPEED','🛝 PARC FREESTYLE AU PROCHAIN DÉPART':'🛝 FREESTYLE PARK ON NEXT START',
   'RETOUR À LA COURSE':'BACK TO RACING','L\'AUTO-ÉCOLE T\'ATTEND AU PROCHAIN JOUER':'DRIVING SCHOOL AWAITS ON YOUR NEXT RUN',
   'POSÉ LOURD — AÏE… ':'HEAVY LANDING — OUCH… ','PARFAIT (BOOST ×2) ! ':'PERFECT (BOOST ×2)! ','🐬 LE DAUPHIN !':'🐬 THE DOLPHIN!',
@@ -40404,7 +40434,7 @@ Object.assign(I18N,{"MISSIONS SECRÈTES":"SECRET MISSIONS","COMMUNES":"COMMONS",
 Object.assign(I18N,{"PIÈCE":"COIN","RETOUR":"BACK","EN BOUTIQUE":"IN THE SHOP","VERROUILLÉE":"LOCKED","ÉQUIPÉE":"EQUIPPED","IL MANQUE":"SHORT BY","LES LEGENDAIRES":"LEGENDARIES","DÉFI":"CHALLENGE","MISSION":"MISSION","FAITES":"DONE"});
 // (2026-09-28, pouvoirs v2) les six pouvoirs, leurs durées, le cumul, le bouclier qui sauve
 Object.assign(I18N,{'NITRO INFINIE — 9 s À FOND !':'INFINITE NITRO — 9 s FLAT OUT!','🪂 AIRTIME INFINI — 14 s DE VOL !':'🪂 INFINITE AIRTIME — 14 s OF FLIGHT!',
-  '⚡ VITESSE ×2 — 8 s !':'⚡ SPEED ×2 — 8 s!','9 S A FOND':'9 S FLAT OUT','14 S DE VOL':'14 S OF FLIGHT','8 S':'8 S',
+  '⚡ VITESSE +25% — 8 s !':'⚡ SPEED +25% — 8 s!','9 S A FOND':'9 S FLAT OUT','14 S DE VOL':'14 S OF FLIGHT','8 S':'8 S',
   'AIMANT':'MAGNET','BOUCLIER':'SHIELD','AURA ×2':'AURA ×2','NITRO MAX':'NITRO MAX','AIR MAX':'AIR MAX',
   'AIMANT — 12 s : TOUT L\'OR VIENT À TOI !':'MAGNET — 12 s: ALL THE GOLD COMES TO YOU!','L\'OR VIENT A TOI':'THE GOLD COMES TO YOU',
   'BOUCLIER — 20 s : UNE CHUTE PARDONNÉE !':'SHIELD — 20 s: ONE FALL FORGIVEN!','UNE CHUTE PARDONNEE':'ONE FALL FORGIVEN',
@@ -69785,10 +69815,10 @@ const pwrGeo=new THREE.IcosahedronGeometry(1.9,1),pwrCoreGeo=new THREE.Octahedro
    · (2026-09-29, Sacha : « supprime le pouvoir bouclier ») LE BOUCLIER EST RETIRÉ — il y avait six pouvoirs, il en reste CINQ. Plus de
      chute pardonnée par un cristal (plus aucun filet), plus de plots qui
      « DÉMOLI », plus d'huile neutralisée. Ses poids de tirage sont rendus aux autres (pwrPoids) ; le 1er cristal du débutant est un AIMANT. */
-const PWR_DEFS={ // n = nitro infinie · a = airtime infini · v = vitesse ×2 · m = aimant · x = aura ×2 (b = bouclier : retiré le 29/09)
+const PWR_DEFS={ // n = nitro infinie · a = airtime infini · v = vitesse +25% · m = aimant · x = aura ×2 (b = bouclier : retiré le 29/09)
   n:{col:0xffb040,core:0xfff2c8,ico:'',px:'flamme',plq:'NITRO MAX',sp:'or',msg:'NITRO INFINIE — 9 s À FOND !',hud:'NITRO ∞',tint:'#ffb040',t:9,gros:'NITRO ILLIMITEE',sous:'9 S A FOND',c2:'#ff7a24',fx:'rgba(255,176,64,.85)',fx2:'rgba(255,122,36,.35)'},
   a:{col:0x5ee6ff,core:0xe8fcff,ico:'🪂',px:'aile',plq:'AIR MAX',sp:'bleu',msg:'🪂 AIRTIME INFINI — 14 s DE VOL !',hud:'AIR ∞',tint:'#5ee6ff',t:14,gros:'AIRTIME INFINI',sous:'14 S DE VOL',c2:'#1fa2e0',fx:'rgba(94,230,255,.8)',fx2:'rgba(30,150,230,.3)'},
-  v:{col:0xff3ec8,core:0xffd6f2,ico:'⚡',px:'eclair',plq:'VITESSE ×2',sp:'rose',msg:'⚡ VITESSE ×2 — 8 s !',hud:'VITESSE ×2',tint:'#ff3ec8',t:8,gros:'VITESSE ×2',sous:'8 S',c2:'#ff2e8a',fx:'rgba(255,62,200,.85)',fx2:'rgba(255,46,138,.35)'},
+  v:{col:0xff3ec8,core:0xffd6f2,ico:'⚡',px:'eclair',plq:'VITESSE +25%',sp:'rose',msg:'⚡ VITESSE +25% — 8 s !',hud:'VITESSE +25%',tint:'#ff3ec8',t:8,gros:'VITESSE +25%',sous:'8 S',c2:'#ff2e8a',fx:'rgba(255,62,200,.85)',fx2:'rgba(255,46,138,.35)'},
   m:{col:0x3fe06a,core:0xe6ffec,ico:'',px:'aimant',plq:'AIMANT',sp:'or',msg:'AIMANT — 12 s : TOUT L\'OR VIENT À TOI !',hud:'AIMANT',tint:'#5ee37a',t:12,gros:'AIMANT',sous:'L\'OR VIENT A TOI',c2:'#1fae4a',fx:'rgba(94,227,122,.55)',fx2:'rgba(31,174,74,.2)'} /* (2026-09-29, critique DA : le bord d'écran vert faisait un voile sarcelle fort, surtout en ville de nuit — adouci) */,
   x:{col:0xffc93a,core:0xfff6d8,ico:'',px:'etoile',plq:'AURA ×2',sp:'or',msg:'AURA ×2 — 12 s : TOUTE L\'AURA COMPTE DOUBLE !',hud:'AURA ×2',tint:'#ffd75e',t:12,gros:'AURA ×2',sous:'TOUTE L\'AURA COMPTE DOUBLE',c2:'#ffb000',fx:'rgba(255,215,94,.85)',fx2:'rgba(255,176,0,.35)'}}; // (x en OR : la NITRO MAX passe au violet côté session UHD)
 /* (2026-09-28, Sacha : « nitro infini doit être VIOLET — les flammes, la traînée, la barre de nitro ») LA NITRO INFINIE A SA COULEUR : l'or-feu
@@ -70170,7 +70200,7 @@ function dragonDecor(dt){
 {const st=document.createElement('style');st.textContent='#auraV2.hyp #avVal{animation:drgHue 1.8s linear infinite}@keyframes drgHue{0%{filter:hue-rotate(0deg) drop-shadow(0 0 6px #e0157a)}50%{filter:hue-rotate(90deg) drop-shadow(0 0 9px #7ad040)}100%{filter:hue-rotate(0deg) drop-shadow(0 0 6px #e0157a)}}';document.head.appendChild(st);}
 
 /* ===== LE CITRON : VITESSE ×2 ÉLECTRIQUE (2026-10-20, Léo) =====
-   Effet de jeu « comme avant » (8 s, l'avance ×2, voir `pwrSpdT`). Visuel : de PETITS ÉCLAIRS vifs qui zappent la carrosserie (rubans brisés toujours de face,
+   Effet de jeu « comme avant » (8 s, l'avance +25%, voir `pwrSpdT`). Visuel : de PETITS ÉCLAIRS vifs qui zappent la carrosserie (rubans brisés toujours de face,
    calculés dans le vertex shader, repris au hasard 14 fois par seconde — un éclair qui claque, pas qui flotte) + une ONDE DE CHOC (anneau qui s'élargit
    depuis la caisse) toutes les ~0,55 s + le COMPTEUR km/h qui devient électrique (jaune-cyan, il tremble). Un seul objet partagé, créé au 1er citron. */
 const ZAP_NB=9,ZAP_NS=7;
@@ -70215,7 +70245,7 @@ function zapTick(dt){
   // le compteur km/h électrique
   const e=ZAP.el||(ZAP.el=document.getElementById('speedo'));if(e&&ZAP._h!==on){ZAP._h=on;e.classList.toggle('elec',on);}
 }
-Object.assign(PWR_DEFS.v,{col:0x7af0ff,core:0xfffbc8,tint:'#7af0ff',c2:'#ffe83a',fx:'rgba(122,240,255,.8)',fx2:'rgba(255,232,58,.35)',msg:'⚡ CITRON — VITESSE ×2 — 8 s !'});
+Object.assign(PWR_DEFS.v,{col:0x7af0ff,core:0xfffbc8,tint:'#7af0ff',c2:'#ffe83a',fx:'rgba(122,240,255,.8)',fx2:'rgba(255,232,58,.35)',msg:'⚡ CITRON — VITESSE +25% — 8 s !'});
 {const f9=function(c){return c.replace(/,([.\d]+)\)$/,function(m,a){return ','+(+a*PWR_BORD_K).toFixed(3)+')';});};PWR_DEFS.v.bd=f9(PWR_DEFS.v.fx);PWR_DEFS.v.bd2=f9(PWR_DEFS.v.fx2);}
 {const st=document.createElement('style');st.textContent='#speedo.elec #speedVal,#speedo.elec #speedUnit{color:#7af0ff!important;text-shadow:0 0 6px #5ee6ff,0 0 2px #fff;animation:elecJit .1s steps(2) infinite}@keyframes elecJit{0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(-1px,1px)}}';document.head.appendChild(st);}
 
@@ -70271,7 +70301,7 @@ function raisinHud(double,fr2){ // la 2e barre sous le chrono de vol
   if(double){const q=fr2.toFixed(2);if(raisinHud._q!==q){raisinHud._q=q;el.style.setProperty('--a2',q);}}
 }
 Object.assign(PWR_DEFS.a,{col:0xffffff,core:0xfff4e8,tint:'#ffd6f0',c2:'#d070d0',fx:'rgba(255,214,240,.8)',fx2:'rgba(208,112,208,.3)',msg:'🍇 RAISIN — AIRTIME ×2 : DEUX JAUGES !',sous:'AIRTIME ×2, 2 JAUGES'});
-Object.assign(I18N,{'PIMENT — NITRO INFINIE 7 s À FOND !':'CHILI — INFINITE NITRO 7 s FLAT OUT!','POMME DORÉE — LES PIÈCES VIENNENT À TOI !':'GOLDEN APPLE — THE COINS COME TO YOU!','FRUIT DU DRAGON — AURA ×2 · ×3 SI TU ENCHAÎNES !':'DRAGON FRUIT — AURA ×2 · ×3 IF YOU CHAIN!','⚡ CITRON — VITESSE ×2 — 8 s !':'⚡ LEMON — SPEED ×2 — 8 s!','🍇 RAISIN — AIRTIME ×2 : DEUX JAUGES !':'🍇 GRAPES — AIRTIME ×2: TWO GAUGES!'}); /* (24/10) les messages des fruits-pouvoirs en anglais (showMsg les passe par TR) */
+Object.assign(I18N,{'PIMENT — NITRO INFINIE 7 s À FOND !':'CHILI — INFINITE NITRO 7 s FLAT OUT!','POMME DORÉE — LES PIÈCES VIENNENT À TOI !':'GOLDEN APPLE — THE COINS COME TO YOU!','FRUIT DU DRAGON — AURA ×2 · ×3 SI TU ENCHAÎNES !':'DRAGON FRUIT — AURA ×2 · ×3 IF YOU CHAIN!','⚡ CITRON — VITESSE +25% — 8 s !':'⚡ LEMON — SPEED +25% — 8 s!','🍇 RAISIN — AIRTIME ×2 : DEUX JAUGES !':'🍇 GRAPES — AIRTIME ×2: TWO GAUGES!'}); /* (24/10) les messages des fruits-pouvoirs en anglais (showMsg les passe par TR) */
 {const f9=function(c){return c.replace(/,([.\d]+)\)$/,function(m,a){return ','+(+a*PWR_BORD_K).toFixed(3)+')';});};PWR_DEFS.a.bd=f9(PWR_DEFS.a.fx);PWR_DEFS.a.bd2=f9(PWR_DEFS.a.fx2);}
 /* banc (dev) : `dbgRaisin()` l'état de la double jauge ; `dbgRaisin('vide')` vide la jauge en cours (pour voir les ailes exploser / la 2e jauge démarrer). */
 window.dbgRaisin=function(k){if(k==='vide')fallTR=airMax()+.05;return {stage:RAI.stage,fallTR:+fallTR.toFixed(2),airMax:airMax(),pwrAirT:+pwrAirT.toFixed(2),mode:mode,ailes:!!(RAI.wings&&RAI.wings.visible)};};
@@ -70461,7 +70491,7 @@ FRUIT_PAL.go1={g:'f',c:0xc89012};FRUIT_PAL.go2={g:'f',c:0xf0bc30};FRUIT_PAL.go3=
    · INCHANGÉ depuis la v1 : les jetons rares sur la route (spinPose / spinPrend / mkJeton), gardés dans `SAVE.d.spinJ`, la machine qui
      s'ouvre sur l'écran de fin après l'offre de seconde chance (`chanceAttend()`), `?spin=0`, `dbgSpin(n,lot)` (lot = un id de SPIN.lots,
      'rien', ou les anciens 'jackpot'/'brelan'/'paire'), `dbgJeton(d)`. */
-Object.assign(I18N,{'FINAL SPIN':'FINAL SPIN','JETON SPIN':'SPIN TOKEN','TIRER':'PULL','CONTINUER':'CONTINUE','JACKPOT !':'JACKPOT!',
+Object.assign(I18N,{'AJOUTÉE À TON GARAGE':'ADDED TO YOUR GARAGE','FINAL SPIN':'FINAL SPIN','JETON SPIN':'SPIN TOKEN','TIRER':'PULL','CONTINUER':'CONTINUE','JACKPOT !':'JACKPOT!',
   'PETIT SAC':'SMALL BAG',"SAC D'ARGENT":'MONEY BAG','GROS SAC':'BIG BAG','SECONDE CHANCE GRATUITE':'FREE SECOND CHANCE','DÉPART BOOSTÉ':'BOOSTED START',
   '+1 JETON':'+1 TOKEN','LOT DE CONSOLATION':'CONSOLATION PRIZE','TIRE LE LEVIER':'PULL THE LEVER','À TA PROCHAINE CHUTE':'ON YOUR NEXT CRASH',
   'TOUS LES POUVOIRS · MOTEUR +1':'ALL POWER-UPS · ENGINE +1','UN TIRAGE DE PLUS':'ONE MORE PULL','GRATUIT':'FREE','À LA PROCHAINE PARTIE':'ON YOUR NEXT RUN',
@@ -70703,7 +70733,7 @@ function spinDom(){ // LA MACHINE, fabriquée une fois (au premier tirage de la 
   el.addEventListener('pointerdown',function(e){if(!SPIN.roule)return;e.stopPropagation();spinTap();},true); // pendant la course : un toucher n'importe où sur la machine bloque un rouleau
   // LE LEVIER AU DOIGT : il suit le pouce (résistance qui monte), cliquette au cran, part au lâcher passé 55 % ; un simple toucher le tire d'un coup
   const lv=SPIN.lev,LV=SPIN.lv;
-  lv.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();if(SPIN.roule||LV.anim||(SAVE.d.spinJ|0)<=0)return;
+  lv.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();if(SPIN.roule||LV.anim||spinBloque()||(SAVE.d.spinJ|0)<=0)return;
     LV.drag=true;LV.y0=e.clientY;LV.dy=0;LV.cran=false;LV.cq=0;try{lv.setPointerCapture(e.pointerId);}catch(_){}});
   lv.addEventListener('pointermove',function(e){if(!LV.drag)return;LV.dy=e.clientY-LV.y0;const d=Math.max(0,LV.dy)/(SPIN.H*2.3);
     const th=1-Math.exp(-d*2.2);levierPose(th);{const q9=Math.floor(th/.14);if(q9>(LV.cq|0)){LV.cq=q9;try{if(SONV2)sfx('spin.cliquet',{vol:-2+q9});}catch(_){}}else if(q9<(LV.cq|0))LV.cq=q9;} /* (2026-10-15 soir) un cran de cliquet à chaque palier de la course */if(th>.55&&!LV.cran){LV.cran=true;hap(6);try{if(SONV2)sfx('spin.cran',{vol:-4});}catch(_){}}});
@@ -70719,7 +70749,7 @@ function levierRessort(){ // le retour en RESSORT (amorti, un léger dépassemen
   (function pas(now){const dt=Math.min(.033,(now-prev)/1000);prev=now;v+=(-170*x-13*v)*dt;x+=v*dt;levierPose(x);
     if((Math.abs(x)>.003||Math.abs(v)>.02)&&SPIN.ouvert)requestAnimationFrame(pas);else{levierPose(0);LV.anim=0;}})(prev);}
 function spinTirer(dejaBas){ // le levier part (geste ou bouton) : il finit sa course en ~0,12 s, le tirage démarre, il revient en ressort
-  if(SPIN.roule||SPIN.lv.anim)return;
+  if(spinBloque()||SPIN.roule||SPIN.lv.anim)return;
   if((SAVE.d.spinJ|0)<=0){uiClic('');hap(8);spinFerme();return;}
   try{SPIN.btn.classList.add('appui');setTimeout(function(){SPIN.btn.classList.remove('appui');},140);}catch(e){}
   const LV=SPIN.lv,t0=performance.now(),th0=dejaBas?LV.th:0,D=dejaBas?90:170;LV.anim=1;
@@ -70754,7 +70784,7 @@ function spinOuvre(){
   SPIN.H=spinH();SPIN.el.style.setProperty('--spPx',(SPIN.H*.82).toFixed(0)+'px');spinPeint();
   requestAnimationFrame(function(){SPIN.el.classList.add('vu');});
   try{if(SONV2&&!sfx('spin.ouvre'))sfx('ui.banniere');}catch(e){}hap(12);} /* (2026-10-15 soir, Sacha : « rajouter des sons pour la machine à sous ») elle S'ALLUME : relais, néon, ampoules en chenillard */
-function spinFerme(){if(!SPIN.el)return;if(SPIN.coeurT){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,0);} /* (2026-11-11) un cœur gagné attend : fermer la machine le sert tout de suite */if(SPIN.ouvert){spinSonsStop();try{if(SONV2)sfx('spin.ferme');}catch(e){}}SPIN.ouvert=false;SPIN.roule=false;SPIN.vu0=0;SPIN.el.classList.remove('vu','roule','gagne','jackpot','tease');
+function spinFerme(){if(!SPIN.el)return;if(SPIN.coeurT){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,0);} /* (2026-11-11) un cœur gagné attend : fermer la machine le sert tout de suite */if(SPIN.ouvert){spinSonsStop();try{if(SONV2)sfx('spin.ferme');}catch(e){}}SPIN.ouvert=false;SPIN.roule=false;SPIN.vu0=0;spinSeptFerme();spinDegele();SPIN.el.classList.remove('vu','roule','gagne','jackpot','tease');
   setTimeout(function(){if(!SPIN.ouvert)SPIN.el.classList.remove('on');},420);try{window.__mFill();}catch(e){}} /* (2026-10-18, débogage) mFill vit dans le bloc des menus : on passe par sa porte (le COMPTE de l'écran de fin restait d'avant les gains) */
 function spinAppui(){ // le tirage : un jeton du plateau part dans la fente, le levier a claqué, les rouleaux partent
   if(SPIN.roule)return;
@@ -70889,9 +70919,9 @@ function spinPaye(R){ // le gain : donné TOUT DE SUITE, puis l'écran de la mac
   if(R.i>=0){SPIN.el.classList.add('gagne');if(jack)SPIN.el.classList.add('jackpot');
     setTimeout(function(){if(SPIN.el)SPIN.el.classList.remove('gagne','jackpot');},jack?3200:1600);}
   try{if(SONV2){if(jack)sfx('spin.jackpot');else if(R.i<0&&R.s[0]===R.s[1]){sfx('spin.presque');sfx('spin.gain',{var:0,vol:-11,t:.75});}else sfx('spin.gain',{var:gros?1:0,vol:R.i<0?-6:0});}}catch(e){} /* (session SON) les gains de la machine — (2026-10-15 soir) deux pareils et le 3e à côté : le PRESQUE, puis la consolation tout bas */
-  if(jack){hap([30,60,40,80,60,120,90]);spinFlash(3);spinPluie(46);spinExplose(40);}
-  else if(gros){hap([20,40,30]);spinExplose(16);}
-  else if(R.i>=0)hap(14);
+  if(jack){hap([30,60,40,80,60,120,90]);spinSept(R);}
+  else if(gros){hap([20,40,30]);spinExplose(16);spinGele(1600);}
+  else if(R.i>=0){hap(14);spinGele(1100);}
   spinLabels();try{window.__mFill();}catch(e){}SPIN.roule=false;
   if(coeurDirect){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,1500);}}
 /* ===== LE CŒUR REPART TOUT DE SUITE (2026-11-11, Sacha : « ça fait 15 fois je dis quand tu gagnes un cœur à la roulette tu peux ressusciter direct ») =====
@@ -70903,6 +70933,37 @@ function spinCoeurVa(){clearTimeout(SPIN.coeurT);SPIN.coeurT=0;
   if(!chanceCoeurOk())return;
   if(ecranWipe._on||PUBR.on||M2REV.on||SPIN.roule){SPIN.coeurT=setTimeout(spinCoeurVa,150);return;}
   if(SPIN.ouvert)spinFerme();chanceCoeur();}
+/* ===== LA RÉCOMPENSE NE SE SAUTE PLUS (2026-12-12, Sacha : « faut pas que en spammant tu puisses sauter la récompense… une vraie animation
+   quand tu gagnes le 7 ») =====
+   spinGele(ms) : pendant ms, ni TIRER, ni CONTINUER, ni levier, ni clavier (un brelan : 1,1 ou 1,6 s ; la consolation, rien).
+   LE 7 a sa scène plein écran (spinSept) : les trois 7 qui tombent, JACKPOT, la caisse gagnée. Elle ne se ferme que par SON bouton, qui
+   n'arrive qu'au bout de 3,2 s. Le lot est déjà versé (spinDonne) : la scène ne fait que le montrer. */
+function spinBloque(){return !!SPIN.sept||performance.now()<(SPIN.gele||0);}
+function spinGele(ms){SPIN.gele=performance.now()+ms;clearTimeout(SPIN.geleT);SPIN.el.classList.add('gele');SPIN.geleT=setTimeout(spinDegele,ms);}
+function spinDegele(){clearTimeout(SPIN.geleT);SPIN.gele=0;if(SPIN.el&&!SPIN.sept)SPIN.el.classList.remove('gele');}
+function spinSept(R){
+  const S=SPIN.sept={pret:false,t:[],el:null},calme=spinCalme(),V=R.car>=0;SPIN.el.classList.add('gele');
+  const apres=function(ms,f){S.t.push(setTimeout(function(){if(SPIN.sept===S&&SPIN.ouvert)try{f();}catch(e){console.warn('scène du 7',e);}},ms));};
+  apres(calme?0:700,function(){ /* 0,7 s : le temps de voir les trois 7 alignés sur la machine */
+    const o=S.el=document.createElement('div');o.className='spSept';
+    o.innerHTML='<i class="spRayons" aria-hidden="true"></i><div class="spSeptCol">'
+      +'<div class="spTrois">'+spinIco(R.i)+spinIco(R.i)+spinIco(R.i)+'</div>'
+      +'<b class="spSTitre">'+sansAcc(TR('JACKPOT !'))+'</b>'
+      +(V?'<div class="spSPh">'+spinIco(R.i)+'</div><b class="spSNom">'+sansAcc(TR(CARS[R.car].name))+'</b><small class="spSSous">'+sansAcc(TR('VOITURE ÉPIQUE'))+'</small><small class="spSSous">'+sansAcc(TR('AJOUTÉE À TON GARAGE'))+'</small>'
+         :'<b class="spSCash">+'+fmtC(R.cash|0)+'</b>')
+      +'<div class="pbtn pb-gold big wide spSOk" role="button" tabindex="0">'+sansAcc(TR('CONTINUER'))+'</div></div>';
+    const P=SPIN.el.querySelector('.spPluie');o.insertBefore(P,o.querySelector('.spSeptCol')); /* les billets tombent DERRIÈRE la caisse */
+    o.querySelector('.spSOk').addEventListener('click',function(e){e.stopPropagation();if(S.pret)spinSeptFerme();});
+    SPIN.el.appendChild(o);SPIN.el.classList.add('sept');
+    if(!calme){for(let k=0;k<3;k++)apres(150+k*180,function(){hap(18);try{if(SONV2)sfx('spin.arret',{st:[0,4,7][k]});}catch(e){}});
+      apres(750,function(){spinFlash(3);hap([30,50,60]);});
+      apres(1150,function(){spinExplose(40);spinPluie(46);});
+      apres(2600,function(){spinPluie(24);});}
+    if(V)apres(200,function(){carPhoto(R.car,function(u){const ph=o.querySelector('.spSPh');if(!u||!ph||SPIN.sept!==S)return;const im=document.createElement('img');im.alt='';im.src=u;ph.textContent='';ph.appendChild(im);});});
+    apres(calme?1500:3200,function(){S.pret=true;o.classList.add('pret');});});}
+function spinSeptFerme(){const S=SPIN.sept;if(!S)return;SPIN.sept=null;S.t.forEach(clearTimeout);
+  const o=S.el;if(o){const P=o.querySelector('.spPluie');if(P){P.textContent='';SPIN.el.insertBefore(P,SPIN.el.querySelector('.spBox'));}o.remove();}
+  SPIN.el.classList.remove('sept','gele');if(SPIN.ouvert)spinGele(500); /* le 2e tap d'un double tap ne relance pas la machine */}
 function spinFlash(n){ // les éclats du jackpot : 3 PAR SECONDE AU PLUS (règle des flashs), de l'or pâle, jamais du blanc plein
   const fl=SPIN.el.querySelector('.spFlash');for(let i=0;i<n;i++)setTimeout(function(){try{fl.animate([{opacity:0},{opacity:.55},{opacity:0}],{duration:260,easing:'ease-out'});}catch(e){}},i*340);}
 function spinPluie(n){ // la pluie de billets : des liasses qui tombent sur tout l'écran en se balançant
@@ -70910,7 +70971,7 @@ function spinPluie(n){ // la pluie de billets : des liasses qui tombent sur tout
   for(let i=0;i<n;i++){const d=document.createElement('i');d.className='spBillet';d.style.left=(Math.random()*W).toFixed(0)+'px';P.appendChild(d);
     const dx=(Math.random()*2-1)*60,r0=Math.random()*360,du=1600+Math.random()*1300;
     try{d.animate([{transform:'translate(-50%,-40px) rotate('+r0.toFixed(0)+'deg)',opacity:1},{transform:'translate(calc(-50% + '+(dx*.5).toFixed(0)+'px),'+(Hh*.5).toFixed(0)+'px) rotate('+(r0+180).toFixed(0)+'deg)',opacity:1,offset:.5},
-      {transform:'translate(calc(-50% + '+dx.toFixed(0)+'px),'+(Hh+40).toFixed(0)+'px) rotate('+(r0+360).toFixed(0)+'deg)',opacity:.9}],{duration:du,delay:Math.random()*900,easing:'linear'}).onfinish=function(){d.remove();};}catch(e){d.remove();}}}
+      {transform:'translate(calc(-50% + '+dx.toFixed(0)+'px),'+(Hh+40).toFixed(0)+'px) rotate('+(r0+360).toFixed(0)+'deg)',opacity:.9}],{duration:du,delay:Math.random()*900,easing:'linear',fill:'backwards'/* sinon les billets en attente restaient collés en haut de l'écran */}).onfinish=function(){d.remove();};}catch(e){d.remove();}}}
 function spinExplose(n){ // les pièces qui jaillissent de la machine
   const el=SPIN.el,m=el.querySelector('.spVitre').getBoundingClientRect(),cx=m.left+m.width/2,cy=m.top+m.height/2;
   for(let i=0;i<n;i++){const d=document.createElement('i');d.className='spIco spS5 spPart';d.style.left=cx+'px';d.style.top=cy+'px';el.appendChild(d);
@@ -70939,7 +71000,7 @@ setInterval(function(){try{ // le guetteur : la machine après l'écran de fin (
   if(!ok){SPIN.vu0=0;return;}
   if(!SPIN.vu0)SPIN.vu0=performance.now();else if(performance.now()-SPIN.vu0>1100)spinOuvre();
 }catch(e){}},200);
-addEventListener('keydown',function(e){if(!SPIN.ouvert)return;if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat){if(SPIN.roule)spinTap();else spinTirer(false);}}},true); // au clavier : la machine prend la main
+addEventListener('keydown',function(e){if(!SPIN.ouvert)return;if(spinBloque()){e.preventDefault();e.stopPropagation();if((e.code==='Enter'||e.code==='Space')&&!e.repeat&&SPIN.sept&&SPIN.sept.pret)spinSeptFerme();return;}if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat){if(SPIN.roule)spinTap();else spinTirer(false);}}},true); // au clavier : la machine prend la main
 window.dbgJeton=function(d){ /* (banc) un jeton posé d mètres devant la caisse, sur sa face — pour le voir et le prendre */
   const ss=s+(d||70),lt=0;frameAt(ss,F);mat4b.makeBasis(F.b,F.n,F.t);
   for(const face of [1,-1]){const m=mkJeton(face);m.position.copy(F.p).addScaledVector(F.b,lt).addScaledVector(F.n,face>0?2.6:-(THICK+2.6));
@@ -77963,6 +78024,40 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;try{document.quer
    volcan 4, inchangés. `?grav=1.3` = la veille. */
 const GRAV_K=(function(){try{const v=parseFloat(new URLSearchParams(location.search).get('grav'));return v>0&&v<4?v:1.45;}catch(e){return 1.45;}})();
 const GRAV=9.8*.55,FALL_G=33*GRAV_K,AXIS_Y=new THREE.Vector3(0,1,0),AIR_MAX=6;
+/* ===== L'AIDE DISCRÈTE (2026-12-12, session GAMEPLAY ENFANTS — Sacha : « le jeu est trop difficile à jouer pour les enfants […] ils n'arrivent
+   pas à le jouer […] sur mobile surtout […] plein de petites techniques pour améliorer le gameplay sans changer des trucs genre la génération
+   de la route » ; puis, idée par idée : « virage suivi, c'est bien · cap qui revient, c'est bien · volant plus doux, léger · rail invisible, c'est
+   pas bien, ça bloque quand tu veux sauter · roule ou crève, ok tu enlèves · vol plus long, non, on laisse 6 secondes · retour vers la route en
+   vol, c'est bien · manche moins sensible en vol, non · pose plus large, pose de travers pardonnée, oui · une ou deux vies en plus, non · il
+   faut que tous ces trucs soient très discrets et que ça nuise pas le gameplay d'un mec fort ; faut qu'ils aident vraiment, mais discrètement » ;
+   puis, devant la 1re version (un niveau d'aide par joueur, v1668) : « non, tout le monde doit avoir les mêmes aides ») =====
+   LES MÊMES AIDES POUR TOUT LE MONDE, TOUT LE TEMPS : cinq nombres fixes, aucun niveau par joueur, rien dans la sauvegarde, rien à l'écran.
+     1. VIRAGES — la caisse suit `VIR` de chaque virage de la route (dans les deux `psi-=…` de la conduite). Le reste est au pouce : lâchée dans
+        un virage, elle sort toujours (ce n'est pas l'« aimant » de la conduite v2, qui en suivait 78 % et se recentrait).
+     2. CAP — pouce lâché, le nez revient doucement dans l'axe de la route (`aideCap`, `CAP` par seconde).
+     3. VOLANT UN PEU PLUS DOUX — le plein pouce braque `LACET` de moins.
+     4. EN L'AIR, POUCE LÂCHÉ — la caisse revient d'elle-même vers la route survolée (`aideVol`, le calcul du pilote du banc, au poids `VOL`).
+        Le pouce garde la main : à mi-course il ne reste rien de l'aide.
+     5. LA POSE — `BORD` m de plus de chaque côté (la caisse est ramenée dans la largeur), pose de travers pardonnée de `POSE` ° de plus.
+   Et « ROULE OU CRÈVE » est retiré pour tous (boucle-2) : s'arrêter n'explose plus.
+   REFUSÉS par Sacha (ne pas les remettre) : le rail au bord (il bloque le saut par le côté), la jauge de vol allongée (6 s), le manche haut/bas
+   adouci en vol, les vies, et toute aide qui diffère d'un joueur à l'autre.
+   Banc : `outils/banc-aide/aide.mjs` ; `dbgAide()` (les nombres et l'état), `dbgAide({VIR:.5})` (essayer un autre dosage, jusqu'au rechargement). */
+const AIDE={VIR:.35,CAP:.7,LACET:.1,VOL:.4,BORD:2.5,POSE:15,l0:null};
+function aideCap(dt,drifte,m){if(!drifte&&Math.abs(steer)<.1)psi*=Math.exp(-dt*AIDE.CAP*m);} /* m = spdMult : en autant de MÈTRES qu'à ×1 */
+/* EN VOL, POUCE LÂCHÉ : le volant revient vers l'axe de la route survolée (l'écart latéral du radar de tryLand et sa dérive — le calcul du pilote de
+   mesure `dbgAutoVol`). Au-dessus du milieu de la route : rien. */
+function aideVol(t,dt){
+  if(!curNear){AIDE.l0=null;return t;}
+  const dl=AIDE.l0==null?0:THREE.MathUtils.clamp((curLatOff-AIDE.l0)/Math.max(dt,1e-3),-60,60);AIDE.l0=curLatOff;
+  if(Math.abs(curLatOff)<ROAD_HALF*.35&&Math.abs(dl)<6)return t;
+  const a=THREE.MathUtils.clamp((-curLatOff*1.2-dl)/Math.max(20,fallVel.length())*4,-1,1),libre=1-Math.min(1,Math.abs(t)/.5);
+  return THREE.MathUtils.clamp(t+a*AIDE.VOL*libre,-1,1);
+}
+window.dbgAide=function(o){
+  if(o&&typeof o==='object')for(const n9 of ['VIR','CAP','LACET','VOL','BORD','POSE'])if(o[n9]!=null&&isFinite(+o[n9]))AIDE[n9]=+o[n9];
+  return {VIR:AIDE.VIR,CAP:AIDE.CAP,LACET:AIDE.LACET,VOL:AIDE.VOL,BORD:AIDE.BORD,POSE:AIDE.POSE,airMax:+airMax().toFixed(2),t:+(RUNX.t||0).toFixed(1),
+    etat:mode,gameOver:!!gameOver,kmh:Math.round(Math.abs(vA)*3.6*SPD),lat:+lat.toFixed(2),psi:+psi.toFixed(3),demiRoute:+ROAD_HALF.toFixed(1)};};
 /* LA GRAVITÉ DE L'ORBITE (2026-09-28, portée de la lignée car-crash) — l'orbite était un décor : mêmes sauts, même jauge qu'aux nuages.
    En ESPACE (niveau EN ORBITE et toute la carrière ESPACE) la gravité est DIVISÉE PAR DEUX : `gK()` est lu par TOUS les intégrateurs
    de chute (joueur, vol plané à la nitro, viseur, meute, dos d'âne, plots qui valsent) ; la jauge d'airtime passe de 6 à 10,2 s
@@ -79776,7 +79871,8 @@ const M2DISPO=!/[?&]sans=([^&]*,)?missionsvides(,|&|$)/.test(location.search);
    `M2_CARTES` = ses sources (même forme que DEF_SOURCES, economie/boutique-vitrine.js). Elle quitte la liste, le compte, le pass et l'écran de mort, comme une mission dont la
    récompense n'est plus au garage ; une mission DÉJÀ réussie reste (sa récompense attend d'être prise). La map revient au tirage : la mission revient. ?sans=defispossibles = avant.
    (M2_CARTES est déclarée dans missions/table.js, à côté de M2K, avant l'appel de m2Etat du démarrage : voir là) */
-function m2Jouable(m){const S=m&&M2_CARTES[m.id];if(!S||sourceJouable(S))return true;try{const s=SAVE.d&&SAVE.d.m2;if(s&&Array.isArray(s.ok)&&s.ok.indexOf(m.id)>=0)return true;}catch(e){}return false;}
+function m2Jouable(m){const S=m&&M2_CARTES[m.id],H9=m&&m.id==='arret'; /* (2026-12-12, L'AIDE DISCRÈTE) ROULE OU CRÈVE est retiré : la secrète « reste à l'arrêt jusqu'à exploser » ne peut plus se faire — cachée, sauf pour qui l'a déjà réussie */
+  if(!H9&&(!S||sourceJouable(S)))return true;try{const s=SAVE.d&&SAVE.d.m2;if(s&&Array.isArray(s.ok)&&s.ok.indexOf(m.id)>=0)return true;}catch(e){}return false;}
 function m2Dispo(m){if(!M2DISPO)return true;const r=(m&&m.r)||{};if(r.vide)return false;if(!m2Jouable(m))return false;if(r.car){const i=m2CarIdx(r.car);return i>=0&&!carRetiree(i);}
   if(r.cat)return !!(COSM[r.cat]||[]).find(function(x){return x.id===r.id;});return true;}
 function m2Pret(id){const s=m2Etat(),m=m2Def(id);if(!m||s.ok.indexOf(id)<0||s.pr.indexOf(id)>=0)return false;const r=m.r||{};
@@ -82732,8 +82828,8 @@ function orbFxTick(dt){
 }
 /* LE PLAFOND DE VITESSE COMMUN (2026-09-29, nuit — trouvé par DEBUGGING, mesuré) : ×2,6 est la vitesse d'avance la plus haute qui reste pilotable
    (mesuré : au-delà de ×4,6 la caisse décolle à chaque relief et meurt « TROP LONGTEMPS EN L'AIR »). C'est le plafond de TOUT ce qui multiplie
-   l'avance (VITESSE ×2 aujourd'hui). Un seul endroit : la boucle (spdMult) et la LIGNE PARFAITE (ligneTick) lisent vitMult(). */
-function vitMult(){return Math.min(2.6,1+pwrSpdK);} /* (2026-10-17) pwrSpdK : le ×2 de VITESSE monte et retombe en ~0,4 s (voir pwrSpdK) */
+   l'avance (VITESSE +25% aujourd'hui). Un seul endroit : la boucle (spdMult) et la LIGNE PARFAITE (ligneTick) lisent vitMult(). */
+function vitMult(){return Math.min(2.6,1+.25*pwrSpdK);} /* (2026-12-12, Sacha : « 25% de vitesse en plus, pas x2 ») pwrSpdK : le +25% de VITESSE monte et retombe en ~0,4 s (voir pwrSpdK) */
 function portailPasse(){
   if((BALADE||JADE_JEU)&&LVL.cur&&LVL.cur.id==='jade'&&JADE.root){jadeFinale();return;} // (v14) la balade de jade a une FIN : l'arrivée, puis le départ
   const sP=survPortS(); // (2026-09-30) ce que la course du Survivant avance au passage (en vol : voir survPortS)
@@ -83506,7 +83602,7 @@ function tryLand(dt){
   }
   if(!sideL)return false;
   const hS9=sideL>0?0:-THICK,dh9=prevH-hOff,f9=Math.abs(dh9)>1e-4?THREE.MathUtils.clamp((prevH-hS9)/dh9,0,1):1,latX9=levre9?levre9*(ROAD_HALF-.05):prevL+(latOff-prevL)*f9; /* (la LÈVRE : posée au bord, roues intérieures sur le bitume) */
-  if(Math.abs(latX9)>=ROAD_HALF+(sideL>0?bkCgBord():0))return false; /* (2026-10-18, GLACIER) on se pose aussi dans la congère */
+  if(Math.abs(latX9)>=ROAD_HALF+(sideL>0?bkCgBord():0)+AIDE.BORD)return false; /* (2026-12-12, L'AIDE DISCRÈTE) quelques mètres de marge : la caisse est ramenée dans la largeur juste dessous */ /* (2026-10-18, GLACIER) on se pose aussi dans la congère */
   s=THREE.MathUtils.clamp(bestI/(NP-1)*L+THREE.MathUtils.clamp(dTmp.dot(T[bestI]),-2,2),0,L-1);
   side=sideL;{const lm9=ROAD_HALF-.02+(sideL>0?bkCgBord():0);lat=THREE.MathUtils.clamp(latX9,-lm9,lm9)*sideL;}
   // RÉCEPTION EN GLISSE : la caisse se pose de travers et rattrape — petit drift au lieu d'un psi=0 sec
@@ -83526,7 +83622,7 @@ function tryLand(dt){
      la route. 0° = axé, 90° = en crabe, 180° = à contresens. Au-delà de FLOW2.pose.angle : pose RATÉE — pas de PARFAIT possible, et le
      flow (frénésie comprise) tombe à zéro une fois la pose jugée. Une chute presque verticale (< vMin à plat) n'a pas de cap : jamais ratée. */
   const vT8=fallVel.dot(T[bestI]),vL8=fallVel.dot(B[bestI]),poseAng=Math.hypot(vT8,vL8)>FLOW2.pose.vMin?Math.atan2(Math.abs(vL8),vT8)*57.3:0;
-  const poseRatee=(!PARK.on&&poseAng>FLOW2.pose.angle)||VEQ.rate; /* (2026-10-14) posée en plein SALTO / TOUPIE : ratée */ FLOW.poseA=Math.round(poseAng); // (banc) le dernier angle de pose — (2026-10-14, revue des idées de Léo) il était collé au commentaire d'avant, donc avalé : jamais écrit
+  const poseRatee=(!PARK.on&&poseAng>FLOW2.pose.angle+AIDE.POSE)||VEQ.rate; /* (2026-10-14) posée en plein SALTO / TOUPIE : ratée */ FLOW.poseA=Math.round(poseAng); // (banc) le dernier angle de pose — (2026-10-14, revue des idées de Léo) il était collé au commentaire d'avant, donc avalé : jamais écrit
   if(DMT.on&&!PARK.on&&poseAng>90)dmtArme(bestI,sideL); // (LE DEMI-TOUR) posée à contresens : la caisse glisse, pivote d'un coup de frein à main et repart — au lieu de filer vers le bord (voir DMT)
   const figN9=FX2.nitL|0;{const nf9=nitroR,g9=figNitRend(!poseRatee);if(SONV2&&g9>.01&&nf9<=nPose9+.01)sfx('nitro.plein',{t:.2});} /* (POSER UNE FIGURE RAPPORTE) le compte = les figures LANCÉES du vol ; le « plein » sonne aussi quand tout part dans la réserve bleue */ // (2026-10-17, LA FIGURE SE PAIE — loi 6) chaque figure plantée rend 30 % à la pose RÉUSSIE ; de travers, à contresens ou en plein tour : perdu — le « plein » sonne une fois, avec celui de la pose
   const bigness=Math.max(0,fallT*gK()-.8); // ×gK : en orbite un même saut dure 2× plus — il ne doit pas coûter 2× plus de vitesse à la pose
@@ -98639,6 +98735,7 @@ function loop(now){
       :TCTL.incl&&TCTL.play?THREE.MathUtils.clamp(TCTL.inclV+(lf?1:0)-(rt?1:0),-1,1) // (2026-10-27) INCLINAISON : le téléphone penché fait le volant, le pouce n'a plus à tenir le rond
       :TCTL.pad?padRampe(dt,(lf?1:0)-(rt?1:0)) // (2026-10-28) FLÈCHES TACTILES : un appui court = une correction fine, un appui tenu = le plein braquage (voir padRampe)
       :TCTL.act?TCTL.st:(lf?1:0)-(rt?1:0); // VOLANT TACTILE : le pouce prend la main sur le tout-ou-rien (même lissage derrière)
+    if(mode==='fall'&&!DBG_AUTO.on)target=aideVol(target,dt); /* (2026-12-12, L'AIDE DISCRÈTE) en vol, pouce lâché, la caisse revient au-dessus de la route */
     if(DBG_AUTO.on&&DBG_AUTO.doigt&&mode==='drive')target=btrDoigt(target); /* (2026-11-16, banc du tremblement) le pilote de mesure passe par un POUCE simulé : voir moteur/banc-tremble.js */
     if(lf||rt)TCTL.doigt=false; // (2026-10-14, sensations) une flèche du clavier reprend la main : son lissage à elle (le dernier qui a tenu le volant décide)
     steer+=(target-steer)*(1-Math.exp(-dt*(TCTL.doigt&&!TCTL.incl?VOL_LIS_D*(.5+.5*Math.min(1,Math.abs(target-steer)/.4)):TCTL.doigt?VOL_LIS_D:VOL_LIS))); /* (2026-10-28, Léo : « pas très smooth ») AU POUCE le lissage est ADAPTATIF : un petit écart se referme doucement (τ 60 ms : pas de grain, la ligne tient), un grand écart (coup de pouce, contre-braquage) garde les 30 ms du 14/10 — la vivacité d'un slide reste, le tremblement du verre s'efface */ /* (2026-10-14) τ 30 ms au pouce, 47 ms au clavier (voir VOL_LIS_D) · (2026-10-09) exponentielle EXACTE : à 60 i/s c'est l'ancien ×0,3 au millième ; à 30 i/s (l'iPhone bridé) le volant braquait plus sec que sur PC (τ 36 ms au lieu de 47) */
@@ -98649,17 +98746,7 @@ function loop(now){
 if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2 — voir moteur/mouchard-gels.js */
     if(mode==='drive'){
       landMark.visible=false;LM.a=0; // (au sol : le prochain vol repart d'un viseur éteint)
-      // ANTI-IDLE : la musique n'avance pas sans toi — reste quasi à l'arrêt trop longtemps et la caisse explose
-      const idleKmh=Math.abs(vA)*3.6*SPD;
-      if(!introD&&!PARK.on&&!BALADE&&graceT<=0&&idleKmh<22){
-        idleT+=dt;
-        if(idleT>1.6){
-          showMsg(TR('⚠ ROULE OU CRÈVE — ')+decFr(Math.max(0,6-idleT),1)+' s','#ff4d4d'); // compte à rebours vivant
-          loop._tickT=(loop._tickT||0)-dt; // TIC d'amorce qui S'ACCÉLÈRE vers le boom
-          if(loop._tickT<=0){loop._tickT=Math.max(.10,(6-idleT)*.22);if(SONV2)sfx('arret.tic',{st:6-idleT<1?7:0,vol:6-idleT<1?2:0});else{chimeNote(660+ (6-idleT<1?900:0),0,.05,.22);subBoom(.05);}}
-        }
-        if(idleT>=6){idleT=0;explode('arret');}
-      }else{idleT=Math.max(0,idleT-dt*2.5);loop._tickT=0;}
+      idleT=0;loop._tickT=0; /* (2026-12-12, L'AIDE DISCRÈTE — Sacha : « roule ou crève, ok, tu enlèves ») l'ANTI-IDLE est retiré pour tous : rester à l'arrêt n'explose plus (c'était : sous 22 km/h pendant 6 s → compte à rebours « ROULE OU CRÈVE », puis explode('arret')) */
       frameAt(s,F);
       if(side<0){F.n.multiplyScalar(-1);F.b.multiplyScalar(-1);}
       // cap MONDE : la route tourne sous la voiture
@@ -98676,7 +98763,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
         // rails — le vrillage du ruban y fabrique un « virage » qui n'en est pas un (mesuré : 8 % des loopings infaisables pouce à fond,
         // 1 % hors de ces parties). Sur la route (dalle < 60°), l'aide reste à ZÉRO.
         const nyR9=side<0?-F.n.y:F.n.y,rails9=TORD.on?0:THREE.MathUtils.clamp((.5-nyR9)/.3,0,1); /* (2026-10-15) sur la route SANS HAUT NI BAS la dalle couchée n'est pas un looping : ses virages sont de vrais virages (pisteTord), le pouce les prend */
-        psi=THREE.MathUtils.clamp(psi-dyaw*(1-Math.max(ASSIST_VIRAGE,rails9,0)),-1.4,1.4);routeLacet=dt>0?dyaw/dt:0; // (le pilote de mesure s'en sert pour anticiper)
+        psi=THREE.MathUtils.clamp(psi-dyaw*(1-Math.max(ASSIST_VIRAGE,rails9,AIDE.VIR)),-1.4,1.4);routeLacet=dt>0?dyaw/dt:0; // (le pilote de mesure s'en sert pour anticiper)
       }
       prevTv.copy(F.t);prevTvalid=true;
       // MOMENTUM : tenir la ligne droite fait monter la puissance en exponentiel
@@ -98731,8 +98818,8 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          ×2,6 (1 700 km/h), 0,36 → 0,01 sortie/km. Les EFFETS (power-slide, roulis, fumée, traces, VIRAGE SERRÉ) lisent le lacet de BASE
          `yawR/spdMult` : mêmes images et mêmes paiements qu'à ×1 dans le même virage (sinon, à ×2,6, la caisse restait en travers en
          permanence et VIRAGE SERRÉ sonnait dans des courbes molles). Rien ne tourne tout seul : pouce lâché, yawR retombe à 0 comme avant. */
-      const spdMult=vitMult(); // (NITROOO) ×1,10/s tenue, et avec VITESSE ×2 : PLAFOND COMMUN ×2,6 (voir vitMult) — SPEED UP : le sol défile DEUX FOIS plus vite (2026-09-26, user : « le power-up vitesse doit faire ×2 »), sans casser la physique
-      {const rT=steer*lacetMax(vA)*spdMult*(drifte?1.15:1)*THREE.MathUtils.clamp(vA/8,-1,1)*(slipT>0?.18:BKV.sur?BK_VG.grip:1); // flaque : la direction ne mord presque plus · (2026-10-15) verglas du glacier : elle mord à moitié
+      const spdMult=vitMult(); // (NITROOO) ×1,10/s tenue, et avec VITESSE ×2 : PLAFOND COMMUN ×2,6 (voir vitMult) — SPEED UP : le sol défile 25% plus vite (2026-12-12, Sacha ; ×2 avant), sans casser la physique
+      {const rT=steer*lacetMax(vA)*(1-AIDE.LACET)*spdMult*(drifte?1.15:1)*THREE.MathUtils.clamp(vA/8,-1,1)*(slipT>0?.18:BKV.sur?BK_VG.grip:1); // flaque : la direction ne mord presque plus · (2026-10-15) verglas du glacier : elle mord à moitié
        yawR+=(rT-yawR)*(1-Math.exp(-dt*spdMult/VOL_TAU));
        const b0=slipB,bT=drifte?Math.sign(steer)*(DRIFT2?.47:.42)*Math.min(1,Math.abs(steer)):0;
        if(DRIFT2){ /* (2026-11-01, LE DRIFT SE COMPREND) LE COUP DE REINS : la glisse est un RESSORT (ω 9, amortissement .5 en entrée — elle dépasse de ~15 % puis
@@ -98740,6 +98827,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          const z9=drifte?.5:.9,w9=9,n9=Math.max(1,Math.ceil(dt*30-.2)),d9=dt/n9; /* (2026-11-10, debug gameplay PG-03) des SOUS-PAS au lieu d'une borne à 1/30 : sous 30 i/s le temps au-delà était PERDU (le drift décrochait à 67 % de la vitesse du jeu à 20 i/s, 1 image ratée sur un téléphone calé à 30 = 50 ms dont 17 perdues). À 30 et 60 i/s : un seul pas, comme avant. */for(let i9=0;i9<n9;i9++){slipV+=(w9*w9*(bT-slipB)-2*z9*w9*slipV)*d9;slipB+=slipV*d9;}if(!drifte&&Math.abs(slipB)<.002&&Math.abs(slipV)<.02){slipB=0;slipV=0;}}
        else slipB+=(bT-slipB)*(1-Math.exp(-dt*(drifte?4:6)));
        psi+=yawR*dt+(slipB-b0); // le nez = la trajectoire + la glisse
+       aideCap(dt,drifte,spdMult); /* (2026-12-12, L'AIDE DISCRÈTE) pouce lâché : le cap revient doucement dans l'axe de la route */
        if(MURC.psiK>0){MURC.psiK=Math.max(0,MURC.psiK-dt/.06);psi+=(MURC.psiR-psi)*(1-Math.exp(-dt*50));} // (2026-10-17) LE COUP D'ÉPAULE : le renvoi de la paroi en ~50 ms (voir murCote)
        if(BKV.sur)BKV.gl=THREE.MathUtils.clamp(BKV.gl+yawR*dt,-BK_VG.glMax,BK_VG.glMax); // (2026-10-15 soir) SUR LE VERGLAS le pouce tourne le NEZ, la trajectoire ne suit qu'en BK_VG.tau s (voir banqVerglas) : la caisse GLISSE
        const aB9=Math.abs(yawR/spdMult*vA)*SPD; // (HAUTE VITESSE) la charge latérale de BASE : celle qu'aurait le même virage à ×1
@@ -98782,7 +98870,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          dès que la caisse a avancé ; celui d'en haut ne rattrape plus que les sauts de `s` faits ailleurs (portail, replacement). `?sans=capimage` = avant. */
       if(CAP_IMAGE&&mode==='drive'&&prevTvalid){frameAt(s,CAPF);if(side<0)CAPF.n.multiplyScalar(-1);
         CAPF.b.crossVectors(prevTv,CAPF.t);const dy9=Math.atan2(CAPF.b.dot(CAPF.n),prevTv.dot(CAPF.t)),ny9=side<0?-CAPF.n.y:CAPF.n.y,r9=TORD.on?0:THREE.MathUtils.clamp((.5-ny9)/.3,0,1);
-        psi=THREE.MathUtils.clamp(psi-dy9*(1-Math.max(ASSIST_VIRAGE,r9,0)),-1.4,1.4);routeLacet+=dt>0?dy9/dt:0;prevTv.copy(CAPF.t);}
+        psi=THREE.MathUtils.clamp(psi-dy9*(1-Math.max(ASSIST_VIRAGE,r9,AIDE.VIR)),-1.4,1.4);routeLacet+=dt>0?dy9/dt:0;prevTv.copy(CAPF.t);}
       const vF=vA;
       boost=Math.max(0,boost-dt);
       speedKmh=Math.abs(vF)*3.6*SPD*spdMult;
@@ -99425,11 +99513,11 @@ if(MG.on)mgTs(3); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 3
         if(bi>=0){
           dTmp.subVectors(tmp2,pts[bi]);
           const h2=dTmp.dot(Nn[bi]),l2=dTmp.dot(B[bi]);
-          if(Math.abs(l2)<ROAD_HALF&&h2>-THICK-1&&h2<3){
+          if(Math.abs(l2)<ROAD_HALF+AIDE.BORD&&h2>-THICK-1&&h2<3){ /* (2026-12-12, L'AIDE DISCRÈTE) le viseur s'allume aussi sur la marge de pose */
             /* (2026-10-20) DESSUS OU DESSOUS : le côté d'où l'on ARRIVE (le pas d'avant, dans le repère de CETTE dalle), comme tryLand (prevH > −1,2 →
                dessus). Avant, le seul signe de h2 décidait : un pas tombé à mi-épaisseur posait l'anneau SOUS la route alors que la caisse allait se poser dessus. */
             const hP9=lmP.sub(pts[bi]).dot(Nn[bi]),dessus9=hP9>-1.2?true:hP9<-THICK+1.2?false:h2>-1.3;
-            landMark.position.copy(pts[bi]).addScaledVector(B[bi],l2).addScaledVector(Nn[bi],dessus9?.3:-THICK-.3);
+            landMark.position.copy(pts[bi]).addScaledVector(B[bi],Math.abs(l2)>ROAD_HALF-1?THREE.MathUtils.clamp(l2,1-ROAD_HALF,ROAD_HALF-1):l2).addScaledVector(Nn[bi],dessus9?.3:-THICK-.3);
             landMark.quaternion.setFromRotationMatrix(mat4.makeBasis(T[bi],B[bi],Nn[bi]));
             LM.vu=true;CAMV.eta=(st2+1)*.12;CAM_VIE.pn.copy(Nn[bi]);if(!dessus9)CAM_VIE.pn.negate();CAM_VIE.pOk=true; // (CAMÉRA VIVANTE) la normale de la face où l'on va se poser
             const impP=Math.abs(tmp3.dot(Nn[bi])); // impact PRÉDIT — même unité que le verdict d'atterrissage
