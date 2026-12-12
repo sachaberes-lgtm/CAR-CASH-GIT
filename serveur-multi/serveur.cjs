@@ -27,7 +27,7 @@ const REGLAGES={
   minVoitures:2,          /* en dessous, LANCER est refusé */
   tickMs:66,              /* le relais groupé : 15 paquets par seconde */
   chargeMaxMs:15000,      /* après LANCER : le temps laissé à chacun pour bâtir sa piste ; passé ce délai, on part sans les retardataires */
-  decompteMs:3000,        /* le décompte, une fois que tout le monde a bâti sa piste */
+  decompteMs:12000,       /* le décompte, une fois que tout le monde a bâti sa piste — (2026-12-12, session ESTHÉTIQUE) 12 s : la présentation de la grille (plans façon Asphalt) puis les CINQ FEUX (code/multi/multi-depart.js) ; était 3000 */
   repriseMs:15000,        /* une coupure de réseau a ce temps pour revenir avant l'élimination */
   coeurMs:5000,           /* battement de cœur : une prise muette deux battements de suite est fermée */
   inactifMs:20000,        /* en course, sans avancer pendant ce temps : éliminé */

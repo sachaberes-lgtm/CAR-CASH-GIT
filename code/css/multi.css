@@ -47,9 +47,102 @@
 #multi #muFil.on{opacity:1}
 /* en course à plusieurs, RECOMMENCER ramènerait au départ sans éliminer : la feuille de pause ne le propose plus (multi-ecrans.js pose la classe) */
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
+/* (2026-12-12, session ESTHÉTIQUE, MESURÉ) le choix de la PLAQUE (voitures/plaque.js, plqGuette) s'ouvre sur l'accueil resté DERRIÈRE la salle du Survivant, puis recouvrait toute la course : caché tant qu'on court à plusieurs (il revient après) */
+body.muEnCourse #plq{display:none!important}
 @media (prefers-reduced-motion:reduce){#multi #muFil{transition:none}}
 /* (2026-12-12) LE SPECTATEUR : la course se voit derrière, les boutons en bas ; « ABANDONNER ? » laisse voir la course qui continue */
 #multi #muSpect{background:linear-gradient(transparent 55%,rgba(8,10,24,.75));justify-content:flex-end;padding-bottom:5vh}
 #multi #muSpect .muRang{display:flex;gap:12px}
 #multi #muSpect .muRang .muB{min-width:64px}
+/* ===== LA LIGNE DE DÉPART (2026-12-12, session ESTHÉTIQUE, Sacha : « des plans un peu comme Asphalt » — « les 5 feux rouges sur l'écran » —
+   « marqué MAUVAIS DÉPART » — « le délire fête avec les confettis ») : l'habillage de multi/multi-depart.js. Charte : rose #F24AA0 / #FF3EC8,
+   or #FFD75E, bleu nuit #141D3A, une seule police (Press Start 2P). ===== */
+/* le chargement : le logo, la carte, la grille des pilotes */
+#multi #muCharge{gap:10px}
+#multi .mdLogo{font-size:clamp(28px,8vmin,64px);color:#ffd75e;letter-spacing:.08em;text-shadow:4px 4px 0 #f24aa0,0 0 24px rgba(255,62,200,.55);animation:mdPop .5s cubic-bezier(.2,1.6,.4,1) both}
+#multi .mdCarteNom{font-size:clamp(11px,2.6vmin,15px);color:#3ee8ff;letter-spacing:.18em;min-height:1em}
+#multi .mdGrille{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;width:min(640px,94vw)}
+#multi .mdGrille li{--c:#ff3ec8;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 0;background:linear-gradient(90deg,rgba(20,29,58,.95),rgba(20,29,58,.6));border-left:6px solid var(--c);
+  transform:skewX(-10deg);font-size:clamp(10px,2.3vmin,13px);text-align:left;animation:mdGlisse .45s cubic-bezier(.2,1.3,.4,1) both;min-width:0}
+#multi .mdGrille li>*{transform:skewX(10deg)}
+#multi .mdGrille b{flex:0 0 30px;text-align:center;color:#ffd75e;font-size:1.25em}
+#multi .mdGrille .mdP{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#multi .mdGrille i{font-style:normal;font-size:.7em;padding:2px 4px;background:rgba(255,255,255,.18);border-radius:3px}
+#multi .mdGrille small{flex:0 1 auto;font-size:.62em;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
+#multi .mdGrille li.mdMoi{background:linear-gradient(90deg,rgba(242,74,160,.55),rgba(20,29,58,.7));outline:2px solid #ffd75e}
+@media (max-width:520px){#multi .mdGrille{grid-template-columns:1fr}#multi .mdGrille small{display:none}}
+/* les étiquettes au-dessus des autres */
+#multi #muEtiq{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#multi .mdEtiq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:3px 6px;border:2px solid #ff3ec8;border-radius:4px;background:rgba(20,29,58,.78);
+  font-size:clamp(8px,1.8vmin,11px);letter-spacing:.06em;white-space:nowrap;will-change:transform}
+#multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;border-radius:2px;background:#ffd75e;color:#141d3a}
+/* l'habillage du départ */
+#multi #muDepart{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#multi #muDepart[hidden]{display:none}
+#multi .mdBande{position:absolute;left:0;right:0;height:0;background:#05060f;transition:height .45s cubic-bezier(.3,0,.2,1);z-index:1}
+#multi .mdHaut{top:0}#multi .mdBas{bottom:0}
+#multi #muDepart.cine .mdBande{height:11vh}
+#multi #mdFlash{position:absolute;inset:0;background:#fff;opacity:0;z-index:2}
+#multi #mdFlash.coup{animation:mdFlash .3s ease-out}
+#multi #mdTitre{position:absolute;left:0;right:0;top:calc(11vh + 4vh);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:scale(1.4);transition:opacity .35s,transform .5s cubic-bezier(.2,1.4,.4,1);z-index:3}
+#multi #mdTitre b{font-weight:normal;font-size:clamp(30px,9vmin,78px);color:#ffd75e;letter-spacing:.1em;text-shadow:5px 5px 0 #f24aa0,0 0 30px rgba(255,62,200,.6)}
+#multi #mdTitre span{font-size:clamp(10px,2.4vmin,15px);letter-spacing:.2em;padding:6px 10px;background:#141d3a;border:2px solid #ff3ec8}
+#multi #mdTitre.on{opacity:1;transform:none}
+#multi #mdCarte{--c:#ff3ec8;position:absolute;left:5vw;bottom:calc(11vh + 3vh);display:flex;flex-direction:column;gap:8px;padding:12px 22px 12px 16px;border-left:10px solid var(--c);
+  background:linear-gradient(90deg,rgba(20,29,58,.96),rgba(20,29,58,.55));transform:translateX(-120%) skewX(-12deg);transition:transform .35s cubic-bezier(.2,1.2,.3,1);z-index:3;max-width:80vw}
+#multi #mdCarte.on{transform:translateX(0) skewX(-12deg)}
+#multi #mdCarte b{font-weight:normal;font-size:clamp(18px,5vmin,40px);letter-spacing:.06em;color:#fff;text-shadow:3px 3px 0 var(--c);transform:skewX(12deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#multi #mdCarte span{font-size:clamp(9px,2vmin,13px);color:#ffd75e;letter-spacing:.12em;transform:skewX(12deg)}
+#multi #mdAttente{position:absolute;right:4vw;top:calc(11vh + 2vh);padding:6px 10px;font-size:clamp(9px,1.9vmin,12px);letter-spacing:.1em;background:rgba(20,29,58,.85);border:2px solid #3ee8ff;opacity:0;transition:opacity .3s;z-index:3}
+#multi #mdAttente.on{opacity:1;animation:mdClign 1.1s steps(2) infinite}
+#multi #mdFeux{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8vh);display:flex;gap:clamp(8px,2vmin,16px);padding:clamp(10px,2.2vmin,16px) clamp(14px,3vmin,22px);
+  background:#141d3a;border:3px solid #2b3570;border-radius:14px;box-shadow:0 6px 0 #05060f;transform:translate(-50%,-30px);opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1);z-index:4}
+#multi #muDepart.feux #mdFeux{opacity:1;transform:translate(-50%,0)}
+#multi #mdFeux i{width:clamp(26px,7vmin,54px);height:clamp(26px,7vmin,54px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a2b5c,#221432 70%);box-shadow:inset 0 0 0 3px #0b0e22}
+#multi #mdFeux i.on{background:radial-gradient(circle at 35% 30%,#ffd0d8,#ff2f55 45%,#a3001f);box-shadow:inset 0 0 0 3px #0b0e22,0 0 22px 6px rgba(255,47,85,.75);animation:mdFeu .18s ease-out}
+#multi #mdGo{position:absolute;left:0;right:0;top:17%;text-align:center;font-size:clamp(60px,20vmin,170px);color:#5ee37a;text-shadow:6px 6px 0 #141d3a,0 0 40px rgba(94,227,122,.8);opacity:0;pointer-events:none;z-index:4}
+#multi #mdGo.on{animation:mdGo 1.1s ease-out both}
+#multi #mdMsg{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:clamp(18px,5.5vmin,44px);letter-spacing:.06em;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1);z-index:4;padding:0 4vw}
+#multi #mdMsg.on{opacity:1;transform:none}
+#multi #mdMsg.mauvais{color:#ff4a64;text-shadow:4px 4px 0 #141d3a}
+#multi #mdMsg.mauvais.on{animation:mdTremble .09s linear infinite}
+#multi #mdMsg.parfait{color:#ffd75e;text-shadow:4px 4px 0 #f24aa0,0 0 30px rgba(255,215,94,.9)}
+#multi #mdMsg.parfait.on{animation:mdBrille .5s ease-in-out infinite alternate}
+#multi #mdMsg.fig{color:#3ee8ff;text-shadow:4px 4px 0 #141d3a}
+#multi #mdSous{position:absolute;left:50%;top:calc(50% - clamp(30px,6.5vmin,52px));transform:translateX(-50%);width:max-content;max-width:90vw;padding:6px 10px;text-align:center;font-size:clamp(10px,2.4vmin,15px);letter-spacing:.12em;color:#fff;background:rgba(20,29,58,.88);border:2px solid #ff4a64;opacity:0;transition:opacity .2s;z-index:4}
+#multi #mdSous.on{opacity:.95}
+#multi #mdAide{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(96px,20vmin,140px));text-align:center;font-size:clamp(9px,2vmin,13px);letter-spacing:.1em;color:#ffd75e;
+  text-shadow:2px 2px 0 #141d3a;opacity:0;transition:opacity .25s;z-index:4}
+#multi #mdAide.on{opacity:1;animation:mdClign 1s steps(2) infinite}
+#multi #mdCmd{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 2.4vh);display:flex;justify-content:center;gap:14px;opacity:0;transform:translateY(30px);transition:opacity .25s,transform .3s;z-index:5}
+#multi #muDepart.cmd #mdCmd{opacity:1;transform:none}
+#multi #muDepart.cmd #mdCmd button{pointer-events:auto}
+#multi #mdCmd button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:clamp(110px,26vmin,170px);min-height:clamp(58px,13vmin,84px);padding:8px 14px;
+  border:3px solid #fff;border-radius:14px;font:inherit;color:#fff;cursor:pointer;touch-action:none;box-shadow:0 5px 0 #05060f;pointer-events:none}
+#multi #mdCmd span{font-size:clamp(13px,3.2vmin,20px);letter-spacing:.06em}
+#multi #mdCmd small{font-size:clamp(7px,1.5vmin,9px);opacity:.85}
+#multi #mdCmd kbd{position:absolute;top:-10px;right:-10px;font:inherit;font-size:10px;padding:4px 6px;border-radius:6px;background:#ffd75e;color:#141d3a}
+html body.touch #multi #mdCmd kbd{display:none}
+#multi #mdFig{background:linear-gradient(180deg,#3ee8ff,#1b6fd8);border-color:#bff6ff}
+#multi #mdFig em{position:absolute;left:10px;right:10px;bottom:5px;height:4px;border-radius:2px;background:rgba(5,6,15,.5);overflow:hidden}
+#multi #mdFig em i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd75e}
+#multi #mdGaz{background:linear-gradient(180deg,#ff6fbf,#c41e7d);border-color:#ffd0ea;display:none}
+#multi #muDepart.feux #mdGaz{display:flex}
+#multi #mdGaz.tenu{background:linear-gradient(180deg,#ffd75e,#e08a00);border-color:#fff3c4;transform:translateY(4px);box-shadow:0 1px 0 #05060f}
+#multi #mdCmd button:disabled{opacity:.38;cursor:default;filter:grayscale(.6)}
+#multi #mdCmd button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #05060f}
+#multi #mdPluie{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}
+#multi .mdBillet{position:absolute;top:0;width:30px;height:16px;background:var(--neoV,#5ee37a);box-shadow:inset 0 0 0 2px var(--cashO,#7dff9b),inset 0 0 0 4px var(--cash,#05240f)}
+/* pendant les plans de la présentation : le HUD et les commandes tactiles laissent l'image ; avant le GO, les commandes tactiles du jeu sont remplacées par GAZ et FIGURE */
+body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} /* rien ici ne touche le solo : ces classes ne sont posées que par multi-depart.js */
+body.mdAvant #touchCtl{opacity:0;pointer-events:none}
+@keyframes mdPop{from{opacity:0;transform:scale(.4)}}
+@keyframes mdGlisse{from{opacity:0;transform:translateX(-40px) skewX(-10deg)}}
+@keyframes mdFlash{from{opacity:.85}to{opacity:0}}
+@keyframes mdClign{50%{opacity:.35}}
+@keyframes mdFeu{from{transform:scale(1.35)}}
+@keyframes mdGo{0%{opacity:0;transform:scale(2.6)}15%{opacity:1;transform:scale(.92)}25%{transform:scale(1.05)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes mdTremble{0%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}100%{transform:translate(-3px,1px)}}
+@keyframes mdBrille{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+@media (prefers-reduced-motion:reduce){#multi #mdMsg.mauvais.on,#multi #mdMsg.parfait.on,#multi #mdAttente.on,#multi #mdAide.on{animation:none}}
 </style>

@@ -31,6 +31,9 @@
     <button class="muB muGris" id="muQuitter">QUITTER LA SALLE</button>
   </div>
   <div class="muP muVoile" id="muCharge">
+    <div class="mdLogo">SURVIVANT</div>
+    <div class="mdCarteNom" id="muChargeCarte"></div>
+    <ol class="mdGrille" id="muGrille"></ol>
     <div class="muT" id="muChargeT">CONSTRUCTION DE LA PISTE…</div>
     <div class="muGros" id="muCompte"></div>
   </div>
@@ -59,4 +62,23 @@
     <button class="muB" id="muPerduOk">OK</button>
   </div>
   <div id="muCourse"><span id="muVie"></span><span id="muFil"></span></div>
+  <!-- (2026-12-12, session ESTHÉTIQUE) LA LIGNE DE DÉPART (multi/multi-depart.js) : les étiquettes des autres, puis l'habillage du départ -->
+  <div id="muEtiq" aria-hidden="true"></div>
+  <div id="muDepart" hidden>
+    <div class="mdBande mdHaut"></div><div class="mdBande mdBas"></div>
+    <div id="mdFlash"></div>
+    <div id="mdTitre"><b>SURVIVANT</b><span>LE DERNIER EN VIE GAGNE</span></div>
+    <div id="mdCarte"><b></b><span></span></div>
+    <div id="mdAttente">EN ATTENTE DES AUTRES…</div>
+    <div id="mdFeux"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="mdGo">GO!</div>
+    <div id="mdMsg" role="status"></div>
+    <div id="mdSous"></div>
+    <div id="mdAide"></div>
+    <div id="mdCmd">
+      <button id="mdFig" type="button"><span>FIGURE</span><small>-25% NITRO</small><kbd>F</kbd><em><i id="mdNitroI"></i></em></button>
+      <button id="mdGaz" type="button"><span>GAZ</span><kbd>↑</kbd></button>
+    </div>
+    <div id="mdPluie"></div>
+  </div>
 </div>
