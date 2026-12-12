@@ -54,6 +54,18 @@
       "port": 8841
     },
     {
+      "name": "maquettes-survivant",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "http-server",
+        ".",
+        "-p",
+        "8852",
+        "-c-1"
+      ],
+      "port": 8852
+    },
+    {
       "name": "cashcar-multi",
       "runtimeExecutable": "node",
       "runtimeArgs": [
