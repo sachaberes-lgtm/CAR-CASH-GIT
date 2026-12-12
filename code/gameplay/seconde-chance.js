@@ -476,7 +476,6 @@ function finSonsCoupe(){
   try{window.CCSON.annuleFutur(0);for(let i9=0;i9<FIN_SONS.length;i9++)window.CCSON.stop(FIN_SONS[i9]);}catch(e){}
 }
 function resetGame(){
-  aideDepart(); /* (2026-12-12, L'AIDE DISCRÈTE) le niveau d'aide de la partie neuve */
   if(started&&!gameOver&&CHANCE.used&&CHANCE.lb!=null&&lbQualifies(CHANCE.lb)){leaders.push({n:SAVE.d.pseudo||'TOI',s:CHANCE.lb});leaders.sort(function(a,b){return b.s-a.s;});if(leaders.length>10)leaders.length=10;saveLeaders();} /* (2026-12-09, passe debug Vercel) une reprise abandonnée sans endGame (RECOMMENCER, bouton reset) rend au Top 10 la ligne de sa 1re fin, retirée par chancePrend : ce score-là est versé */
   try{pilMoment('raz');}catch(e){} /* (2026-11-17, LE PILOTE, M1) la piste que resetGame refait n'est pas un moment de paiement */
   calgRaz(); /* (2026-11-15) la garde du calme repart à zéro avec la partie (cadence.js) */
@@ -630,7 +629,6 @@ function endGame(){
   try{if(window.CCSON)window.CCSON.finCourse();}catch(e){} /* (2026-11-07, Perf 3 P1) la course est un paquet de sons : rendus 4 s après la mort (voir sfx.js, LA COURSE EST UN PAQUET) */
   try{mortsVerse();}catch(e){} // (2026-09-30) le temps du dernier niveau rejoint la sauvegarde (flush plus bas)
   if(FLOW.lv===4)frenFin(true); // (v3) une frénésie encore en cours (QUITTER, fin de campagne) compte pour l'écran de fin et le record
-  try{aideFin();}catch(e){} /* (2026-12-12, L'AIDE DISCRÈTE) le niveau d'aide de la prochaine partie se règle sur celle-ci */
   if(mode!=='boom')mortCause=''; // (2026-09-26) QUITTER n'est pas une mort : pas la cause de la partie d'avant
   try{campStop();}catch(e){} // (2026-09-27) éclairs, caisse-nuage, plaque : rien ne reste figé derrière l'écran de fin
   try{rainbowCoupe();nfeuCoupe();}catch(e){} // (2026-10-07) l'arc-en-ciel de pixels brûle encore pendant l'explosion : la boucle s'arrête ici, il ne doit pas rester figé
@@ -704,7 +702,6 @@ function start(){
   SF.neuf=false; // (2026-10-13) la 1re partie roule sur la piste bâtie sous le voile du JOUER : son tirage est consommé
   loop._rebuildT=performance.now();loop._rebuildD=5000; // (tour 2) le départ hache (1ers shaders Metal, 1res textures) : pas une lenteur — 5 s de grâce
   runxReset(); // les compteurs de CONTRAT partent de zéro dès la 1re partie de la session
-  aideDepart(); /* (2026-12-12, L'AIDE DISCRÈTE) la 1re partie de la session passe par start(), pas par resetGame() */
   AIP.resetRun(); // (2026-09-30) …et ceux du Drivatar : seul resetGame() les remettait à zéro
   // la caisse ÉQUIPÉE dès la première partie de la session (le rejeu le faisait déjà)
   {const e9=equippedCar();if(level!==e9){level=e9;buildCar(CARS[e9]);}levelCash=0;}

@@ -5,6 +5,18 @@
 
 
 
+## LES MÊMES AIDES POUR TOUS (2026-12-12, v1669, session GAMEPLAY ENFANTS — Sacha, devant la v1668 : « il y a joueurs sans aide et joueurs avec aide ? Non, tout le monde doit avoir les mêmes aides »)
+- **Cette section remplace la v1668 ci-dessous** : plus de niveau d'aide par joueur, plus de réglage automatique, plus rien dans la sauvegarde (`SAVE.d.aide` n'est plus lu ni écrit).
+  `code/gameplay/aide-discrete.js` (renommé depuis `aide-adaptee.js`) = cinq nombres FIXES, les mêmes pour tous, tout le temps, dans tous les modes :
+  virages suivis à 35 % (`VIR`) · cap qui revient pouce lâché (`CAP` 0,7/s) · volant 10 % plus doux (`LACET`) · retour vers la route en vol, pouce lâché (`VOL` 0,4) ·
+  pose 2,5 m plus large (`BORD`) et 15° de travers pardonnés (`POSE`). Dosage posé par Claude, À VALIDER au pouce par Sacha (`dbgAide({VIR:.5})` l'essaie sans recharger).
+- **ROULE OU CRÈVE est retiré pour tous** (`moteur/boucle-2-conduite.js`) : rester à l'arrêt n'explose plus. Sa mission secrète (`arret`, 5 000 $) ne peut plus se faire :
+  `m2Jouable` la cache, sauf pour qui l'a déjà réussie. ⚠ Une mission « au temps » peut maintenant se passer à l'arrêt : à surveiller.
+- Toujours REFUSÉS par Sacha : rail au bord, vol allongé, manche adouci en vol, vies — et maintenant toute aide qui diffère d'un joueur à l'autre.
+- **Mesuré** (`outils/banc-aide/dose.mjs`, mains libres, nuages midi, UNE partie par dosage, route différente à chaque fois) : la caisse quitte la route à 5,25 s sans aide,
+  12,5 s au dosage livré (0,35), 9 s à 0,5, 15,5 s à 0,65. Pouce collé à gauche : elle sort à la même seconde avec ou sans aide (pas de rail). Frein tenu 14 s : pas
+  d'explosion, mais la caisse n'est restée lente que 0,5 s — la fin de ROULE OU CRÈVE n'est donc pas prouvée par ce banc. Pas mesuré : un vrai téléphone, un vrai enfant.
+
 ## L'AIDE DISCRÈTE (2026-12-12, v1668, session GAMEPLAY ENFANTS — Sacha : « le jeu est trop difficile à jouer pour les enfants […] plein de petites techniques pour améliorer le gameplay sans changer la génération de la route » · « il faut que tous ces trucs soient très discrets et que ça nuise pas le gameplay d'un mec fort »)
 - **Une exception à « zéro assistance » (conduite v6), décidée par Sacha, idée par idée.** Tout est dans `code/gameplay/aide-adaptee.js` et passe par `aideK()` :
   un niveau d'aide 0-1 gardé dans `SAVE.d.aide`, réglé SEUL à chaque fin de partie (moins de 20 s : +0,5 · moins de 40 s : +0,3 · 2e partie courte d'affilée : +0,2 ·

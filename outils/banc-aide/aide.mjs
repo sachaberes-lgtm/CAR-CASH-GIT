@@ -1,10 +1,11 @@
-// LE BANC DE L'AIDE DISCRÈTE (2026-12-12, session GAMEPLAY ENFANTS) — code/gameplay/aide-adaptee.js.
+// LE BANC DE L'AIDE DISCRÈTE (2026-12-12, session GAMEPLAY ENFANTS) — code/gameplay/aide-discrete.js. Les mêmes aides pour tous : on compare le jeu
+// tel qu'il est (« avec ») au même jeu, aides mises à zéro par dbgAide (« sans »).
 // Chrome sans fenêtre et MUET (outils/banc-caisses/cdp.mjs), 844×390, ?colonne=0 (sans cadre). Servir d'abord le jeu sur un port à soi :
 //   cd "VERSION PRINCIPALE" && python3 -m http.server 9391 --bind 127.0.0.1
-//   node outils/banc-aide/aide.mjs [mains|colle|regle|tout] [--port 9391] [--s 40]
-// mains    : 40 s SANS toucher à rien, à k = 0 (le jeu d'avant : la caisse sort et explose) puis à k = 1 (elle doit tenir la route bien plus longtemps).
-// colle    : k = 0 puis k = 1, la flèche GAUCHE tenue (le pouce collé d'un côté) : PAS de rail, la caisse sort dans les deux cas — on lit seulement le temps tenu.
-// regle    : sauvegarde qui a déjà roulé (k = 0) : deux morts rapides → le niveau monte ; puis une longue partie (150 s) → il redescend.
+//   node outils/banc-aide/aide.mjs [mains|colle|arret|tout] [--port 9391] [--s 40]
+// mains : 40 s SANS toucher à rien, sans puis avec les aides : le temps tenu avant de sortir et d'exploser.
+// colle : la flèche GAUCHE tenue (le pouce collé d'un côté) : PAS de rail, la caisse doit sortir dans les deux cas.
+// arret : le frein tenu 10 s : plus de ROULE OU CRÈVE, la caisse ne doit pas exploser.
 // Une ligne JSON par mesure. Un banc à la fois, court : la machine est aussi celle de Sacha.
 import { lance, prepare, charge, passeSplash, sleep } from '../banc-caisses/cdp.mjs';
 import path from 'node:path';
@@ -41,46 +42,39 @@ async function roule(c, sec) {
     if (e.gameOver || e.etat === 'boom') { mort = +(t + .5).toFixed(1); break; }
   }
   const a = JSON.parse(await c.ev('JSON.stringify(dbgAide())'));
-  return { mortA: mort, vols, k: a.kJeu, airMax: a.airMax, lat: a.lat, demiRoute: a.demiRoute, etat: a.etat };
+  return { mortA: mort, vols, VIR: a.VIR, airMax: a.airMax, lat: a.lat, demiRoute: a.demiRoute, etat: a.etat };
 }
 async function finAttendue(c) { for (let i = 0; i < 40; i++) { if (await c.ev('dbgState().gameOver')) return true; await sleep(300); } return false; }
 const BASE = { ex: { runs: 5 }, best: 1000 }; // une sauvegarde qui a déjà roulé
 
+const ZERO = "dbgAide({VIR:0,CAP:0,LACET:0,VOL:0,BORD:0,POSE:0}),1";
 async function mains() {
-  for (const k of [0, 1]) {
-    const c = await ouvre(Object.assign({}, BASE, { aide: k }));
-    try { await depart(c); dit(Object.assign({ essai: 'mains libres', kPose: k }, await roule(c, SEC), { erreurs: c.erreurs.slice(0, 3) })); } finally { await c.fin(); }
+  for (const m of ['sans', 'avec']) {
+    const c = await ouvre(BASE);
+    try { if (m === 'sans') await c.ev(ZERO); await depart(c); dit(Object.assign({ essai: 'mains libres', aides: m }, await roule(c, SEC), { erreurs: c.erreurs.slice(0, 3) })); } finally { await c.fin(); }
   }
 }
 async function colle() {
-  for (const k of [0, 1]) {
-    const c = await ouvre(Object.assign({}, BASE, { aide: k }));
+  for (const m of ['sans', 'avec']) {
+    const c = await ouvre(BASE);
     try {
-      await depart(c);
+      if (m === 'sans') await c.ev(ZERO); await depart(c);
       await c.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
-      dit(Object.assign({ essai: 'flèche gauche tenue', kPose: k }, await roule(c, Math.min(SEC, 25)), { erreurs: c.erreurs.slice(0, 3) }));
+      dit(Object.assign({ essai: 'flèche gauche tenue', aides: m }, await roule(c, Math.min(SEC, 25)), { erreurs: c.erreurs.slice(0, 3) }));
     } finally { await c.fin(); }
   }
 }
-async function regle() {
-  const c = await ouvre(Object.assign({}, BASE, { aide: 0 }));
+async function arret() {
+  const c = await ouvre(BASE);
   try {
-    for (let i = 1; i <= 2; i++) { // deux morts rapides
-      await depart(c); await roule(c, 4);
-      let n = 0; while (!(await c.ev('dbgState().gameOver')) && n++ < 6) { await c.ev("dbgAide('mort'),1"); await finAttendue(c); }
-      const a = JSON.parse(await c.ev('JSON.stringify(dbgAide())'));
-      dit({ essai: 'mort rapide ' + i, sauve: a.sauve, serie: a.serie, t: a.t });
-      await sleep(1500);
-    }
-    // une longue partie propre : le chrono de la partie est posé à 150 s (dbgChance), puis la mort
-    await depart(c); await roule(c, 3);
-    const avant = JSON.parse(await c.ev('JSON.stringify(dbgAide())'));
-    await c.ev("dbgChance('t',150),1");
-    await c.ev("dbgAide('mort'),1"); await finAttendue(c);
-    const a = JSON.parse(await c.ev('JSON.stringify(dbgAide())'));
-    dit({ essai: 'longue partie', kAvant: avant.kJeu, sauve: a.sauve, t: a.t, erreurs: c.erreurs.slice(0, 3) });
+    await depart(c);
+    await c.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
+    let lent = 0, mort = null;
+    for (let t = 0; t < 14; t += .5) { await sleep(500); const e = JSON.parse(await c.ev('JSON.stringify((function(){var s=dbgAide();return {m:s.etat,go:s.gameOver,v:s.kmh};})())'));
+      if (e.v != null && Math.abs(e.v) < 22) lent += .5; if (e.go || e.m === 'boom') { mort = t + .5; break; } }
+    dit({ essai: 'frein tenu 14 s', mortA: mort, secondesLentes: lent, etat: JSON.parse(await c.ev('JSON.stringify(dbgAide())')).etat, erreurs: c.erreurs.slice(0, 3) });
   } finally { await c.fin(); }
 }
-const T = { mains, colle, regle };
+const T = { mains, colle, arret };
 for (const k of quoi === 'tout' ? Object.keys(T) : [quoi]) { try { await T[k](); } catch (e) { dit({ essai: k, echec: String(e && e.message || e).slice(0, 300) }); } }
 process.exit(0);
