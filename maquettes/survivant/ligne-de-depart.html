@@ -110,9 +110,9 @@ body.large #feux i{width:34px;height:34px}
 const T3=THREE, $=function(s){ return document.querySelector(s); };
 const O={carte:'ville',depart:'jouer',ecran:'tel'};
 const DEMI=28;                 /* la route du solo : ROAD_HALF = 14 × 2 → 56 m, les 8 tiennent de front */
-const DROITE=100;              /* Sacha : « au moins 50 mètres, 100 mètres on va dire » */
-const L_FEU=[9.6,10.6,11.6,12.6,13.6], T_GO=14.4, T_FIN=27; /* les feux un par seconde ; dans le jeu, l'extinction aura un petit délai au hasard */
-const T_COURSE=8.2;            /* fin de la présentation : le HUD revient */
+const DROITE=150;              /* Sacha : « au moins 150 mètres » (le virage venait trop tôt à 100 m) */
+const L_FEU=[10.6,11.6,12.6,13.6,14.6], T_GO=15.4, T_FIN=28; /* les feux un par seconde ; dans le jeu, l'extinction aura un petit délai au hasard */
+const T_COURSE=9.2;            /* fin de la présentation : le HUD revient */
 /* LA CARTE : la même ligne, un seul accent qui change (charte : rose + or + bleu nuit partout, un accent par map) */
 const CARTES={
   nuages:{haut:0x1f6fe0,mi:0x6fc3ff,bas:0xffcfa8,brume:0xa9d4f6,hemiC:0x9fd0ff,hemiS:0x6a4a8a,soleil:0xffe2b0,force:.95,route:0x2b3a68,neon:.55,accent:0x5ea8ff,fond:'nuages',nuage:0xffffff,loin:760,nom:'NUAGES · JOUR'},
@@ -289,12 +289,12 @@ function fete(){
   /* les banderoles sur mâts, le long des deux bords */
   const tissu=cols.map(function(c){ const hx=hex(c), encre=c===0xffffff?'rgba(242,74,160,.9)':'rgba(255,255,255,.85)'; return new T3.MeshBasicMaterial({side:T3.DoubleSide,map:toile(64,192,function(x){ x.fillStyle=hx; x.beginPath(); x.moveTo(0,0); x.lineTo(64,0); x.lineTo(64,192); x.lineTo(32,160); x.lineTo(0,192); x.fill(); x.fillStyle=encre; for(let k=0;k<3;k++){ x.beginPath(); x.moveTo(8,60+k*34); x.lineTo(32,38+k*34); x.lineTo(56,60+k*34); x.lineTo(32,50+k*34); x.fill(); } }),transparent:true}); });
   monde.drapeaux=[]; const mats=mat(0xc9cfff);
-  let i=0; for(let z=30;z>-DROITE;z-=14){ for(const s of [-1,1]){ boite(.22,8.4,.22,mats,s*(DEMI+.9),4.2,z,g);
+  let i=0; for(let z=30;z>-DROITE;z-=16){ for(const s of [-1,1]){ boite(.22,8.4,.22,mats,s*(DEMI+.9),4.2,z,g);
       const f=new T3.Mesh(new T3.PlaneGeometry(1.9,5.4),tissu[(i+(s>0?2:0))%4]); f.position.set(s*(DEMI+.9)-s*1.05,5.4,z); g.add(f); monde.drapeaux.push(f); } i++; }
   /* les guirlandes de fanions en travers */
   const tri=new T3.BufferGeometry(); tri.setAttribute('position',new T3.Float32BufferAttribute([-.55,0,0,.55,0,0,0,-1.15,0],3)); tri.computeVertexNormals();
   const coul=cols.map(function(c){ return new T3.MeshBasicMaterial({color:c,side:T3.DoubleSide}); });
-  for(const z of [18,-24,-56,-92]){ for(let k=0;k<=34;k++){ const u=k/34, x=lerp(-DEMI-1,DEMI+1,u), y=9.4-Math.sin(u*Math.PI)*1.9; const f=new T3.Mesh(tri,coul[k%4]); f.position.set(x,y,z); g.add(f); } }
+  for(const z of [18,-24,-60,-100,-140]){ for(let k=0;k<=34;k++){ const u=k/34, x=lerp(-DEMI-1,DEMI+1,u), y=9.4-Math.sin(u*Math.PI)*1.9; const f=new T3.Mesh(tri,coul[k%4]); f.position.set(x,y,z); g.add(f); } }
   /* des grappes de ballons aux piliers et deux dirigeables au loin */
   const bal=new T3.SphereGeometry(1,14,10); graine=31;
   for(const s of [-1,1])for(let k=0;k<11;k++){ const b=new T3.Mesh(bal,mat(cols[k%3],{emissive:new T3.Color(cols[k%3]).multiplyScalar(.3)})); b.position.set(s*(DEMI+1.2)+(hasard()-.5)*3.4,13.6+hasard()*3.6,(hasard()-.5)*3); b.scale.set(.85,1.05,.85); g.add(b); }
@@ -360,7 +360,7 @@ function feuxAllumes(t){ if(t>=T_GO)return 0; let n=0; for(const f of L_FEU)if(t
 
 /* ----- les figures et la nitro ----- */
 const FIGURES=['TOUPIE','TONNEAU','SALTO'];
-const BOTS_FIG=[{i:4,t:4.35,k:1},{i:0,t:5.9,k:2},{i:2,t:10.2,k:0},{i:6,t:12.1,k:1}];
+const BOTS_FIG=[{i:4,t:4.0,k:1},{i:0,t:5.35,k:2},{i:2,t:11.2,k:0},{i:6,t:13.1,k:1}];
 function figsDe(i){ return BOTS_FIG.filter(function(f){ return f.i===i; }).concat(etat.figs.filter(function(f){ return f.i===i; })); }
 function nitroDe(i,t){ return Math.max(0,1-.25*figsDe(i).filter(function(f){ return f.t<=t; }).length); }
 function figure(){
@@ -396,20 +396,22 @@ function chemin(s,lat){
 
 /* ----- la caméra : les plans façon Asphalt ----- */
 const PLANS=[
-  {t0:0,  t1:2.4, cam:function(u,L){ return mel(L?{p:[0,24,52],v:[0,4,-24]}:{p:[0,36,74],v:[0,4,-24]}, L?{p:[0,19,42],v:[0,3,-24]}:{p:[0,29,61],v:[0,3,-24]}, u); }},           /* 1. tout le monde aligné */
-  {t0:2.4,t1:4.0, cam:function(u,L){ const x=lerp(-31,19,u); return {p:[x,.72,-1.4],v:[x+7,.95,5.2],roll:.08}; }},                                                            /* 2. au ras du sol, le long des pare-chocs */
-  {t0:4.0,t1:5.5, carte:4, cam:function(u,L){ const x=3.5; return mel({p:[x-4.8,.5,-1.8],v:[x,1.1,5.2],roll:-.05},{p:[x-3.5,.7,-.5],v:[x,1.0,5.2],roll:-.02},u); }},          /* 3. gros plan sur un rival */
-  {t0:5.5,t1:6.9, cam:function(u,L){ const a=lerp(-.95,-.3,u), R=L?30:37; return {p:[Math.sin(a)*R,lerp(22,15,u),Math.cos(a)*R+4],v:[0,7.5,1]}; }},                         /* 4. le drone autour du portique */
-  {t0:6.9,t1:8.2, carte:3, cam:function(u,L){ const x=-3.5; return mel({p:[x+1.9,.5,12.8],v:[x-.4,1.5,-40]},{p:[x+1.1,.68,10.7],v:[x-.2,1.5,-40]},u); }}                     /* 5. derrière TOI, au ras des pots */
+  {t0:0,  t1:2.2, cam:function(u,L){ return mel(L?{p:[0,24,52],v:[0,4,-24]}:{p:[0,36,74],v:[0,4,-24]}, L?{p:[0,19,42],v:[0,3,-24]}:{p:[0,29,61],v:[0,3,-24]}, u); }},          /* 1. tout le monde aligné */
+  {t0:2.2,t1:3.6, carte:0, cam:function(u,L){ const x=-24.5; return mel({p:[x+5.5,.45,-.8],v:[x,1.0,4.6],roll:.1},{p:[x+3.2,.9,-2.6],v:[x,.9,4.4],roll:.03},u); }},       /* 2. ASPHALT : un rival, travelling qui tourne autour du nez */
+  {t0:3.6,t1:5.0, carte:4, cam:function(u,L){ const x=3.5; return mel({p:[x-4.8,.5,-1.8],v:[x,1.1,5.2],roll:-.05},{p:[x-3.5,.7,-.5],v:[x,1.0,5.2],roll:-.02},u); }},         /* 3. ASPHALT : un autre rival, qui frime */
+  {t0:5.0,t1:6.0, cam:function(u,L){ const x=lerp(-31,19,u); return {p:[x,.72,-1.4],v:[x+7,.95,5.2],roll:.08}; }},                                                           /* 4. au ras du sol, le long des pare-chocs */
+  {t0:6.0,t1:7.0, cam:function(u,L){ const a=lerp(-.95,-.3,u), R=L?30:37; return {p:[Math.sin(a)*R,lerp(22,15,u),Math.cos(a)*R+4],v:[0,7.5,1]}; }},                        /* 5. le drone autour du portique */
+  {t0:7.0,t1:8.4, carte:3, cam:function(u,L){ const x=-3.5; return mel({p:[x,.55,-3.2],v:[x,.8,5.2],roll:0},{p:[x+1.4,.75,-1.4],v:[x,.95,5.2],roll:-.06},u); }},          /* 6. ASPHALT : TOI, de face, les phares, on s'approche */
+  {t0:8.4,t1:9.2, cam:function(u,L){ const x=-3.5; return mel({p:[x+1.9,.5,12.8],v:[x-.4,1.5,-40]},{p:[x+1.1,.68,10.7],v:[x-.2,1.5,-40]},u); }}                             /* 7. derrière TOI, au ras des pots */
 ];
-const COUPES=[2.4,4.0,5.5,6.9];
+const COUPES=[2.2,3.6,5.0,6.0,7.0,8.4];
 function chasse(L){ /* avant le GO, plus bas et plus loin : le portique et ses feux tiennent dans l'image (sur téléphone il bouchait tout) */
   const pre=1-borne((etat.t-T_GO)/1.3), recul=lerp(L?13:12.5,L?14:16,pre), haut=lerp(L?4.8:5.6,L?3.6:3.2,pre), vise=lerp(L?4.1:3.6,L?5.2:6.4,pre);
   const derriere=chemin(monde.sMoi-recul,monde.latMoi), devant=chemin(monde.sMoi+16,monde.latMoi*.15);
   return {p:[derriere.x,haut,derriere.z],v:[devant.x,vise,devant.z],roll:0}; }
 function poseCam(t,L){
-  if(t>=9.4)return chasse(L);
-  if(t>=8.2)return mel(PLANS[4].cam(1,L),chasse(L),(t-8.2)/1.2);
+  if(t>=10.2)return chasse(L);
+  if(t>=9.2)return mel(PLANS[6].cam(1,L),chasse(L),(t-9.2)/1.0);
   for(const p of PLANS)if(t<p.t1)return p.cam(borne((t-p.t0)/(p.t1-p.t0)),L);
   return chasse(L);
 }
@@ -508,7 +510,7 @@ function hud(t,tau,L,H){
   /* les étiquettes : pseudo dans sa couleur, BOT en petit */
   monde.autos.forEach(function(a,i){
     const e=monde.etiq[i]; v3.set(a.g.position.x,2.7+a.caisse.position.y,a.g.position.z); const loin=camera.position.distanceTo(v3); v3.project(camera);
-    const vu=t>=8.6&&v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1&&loin<(tau<0?48:110)&&!(i===MOI&&tau>=0);
+    const vu=t>=9.6&&v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1&&loin<(tau<0?48:110)&&!(i===MOI&&tau>=0);
     e.style.display=vu?'':'none'; if(vu){ e.style.left=((v3.x+1)/2*L)+'px'; e.style.top=((1-v3.y)/2*H)+'px'; }
   });
 }
