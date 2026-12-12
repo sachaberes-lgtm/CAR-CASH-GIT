@@ -10,12 +10,15 @@
                         etats{ts,l:[[id,ts,...e]]} · elimine{id,rang,cause,vivants} · fin{raison,classement[]} · pong{c,s} · erreur{code}
      `choc` est réservé aux collisions arbitrées (jalon 5).
    Les phases d'une salle : attente → decompte → course → fin → (retour) attente.
-   Lancer : `node serveur.cjs` (PORT=8787 par défaut ; ORIGINES=liste d'origines permises, vide = toutes). Santé : GET /sante. */
+   Lancer : `node serveur.cjs` (PORT=8787 par défaut ; ORIGINES=liste d'origines permises, vide = toutes). Santé : GET /sante.
+   LE JOURNAL DE RÉPÉTITION (jalon 6) : à la fin de chaque course, ce que le serveur a MESURÉ de chaque joueur (cadence de ses poses, trous, retard,
+   aller-retour, coupures, temps de construction de sa piste) est dit dans la console et écrit dans journal/AAAA-MM-JJ.jsonl ; `node bilan.cjs` le relit. */
 'use strict';
 const http=require('http'),crypto=require('crypto'),fs=require('fs'),path=require('path');
 const zlib=require('zlib');
 const {WebSocketServer}=require('ws');
 const BOTS=require('./bots.cjs');
+const BILAN=require('./bilan.cjs');
 
 const REGLAGES={
   port:process.env.PORT!=null?+process.env.PORT:8787,
@@ -37,6 +40,8 @@ const REGLAGES={
   chocPortee:20,          /* m : au-delà de cet écart entre les deux dernières poses connues, le choc est refusé */
   finSansHumain:true,     /* tous les humains éliminés : la course s'arrête (les bots restants classés devant, à la distance) */
   bots:process.env.BOTS||null,  /* le dossier des traces de bots (vide : serveur-multi/bots) — voir bots.cjs */
+  journal:null,           /* (jalon 6) le dossier du journal de répétition (null : rien n'est écrit). Lancé à la main, le serveur écrit dans serveur-multi/journal (JOURNAL=0 l'en empêche) */
+  mesureMs:1000,          /* (jalon 6) un aller-retour mesuré par joueur à ce rythme (un « ping » de la prise, auquel le navigateur répond tout seul) */
   proto:1,                /* la version du protocole (MULTI.PROTO côté jeu) : un jeu resté sur une vieille version en cache est refusé (« version ») au lieu de casser une course */
   origines:(process.env.ORIGINES||'').split(',').map(function(s){return s.trim();}).filter(Boolean),
   cartes:null,            /* la liste des cartes tirables (jalon 2) ; null = le jeu choisit d'après la graine */
@@ -53,7 +58,30 @@ function demarrer(options){
   if(R.jeu){ R.jeu=path.resolve(String(R.jeu)); if(!fs.existsSync(path.join(R.jeu,'index.html')))R.jeu=''; }
   const salles=new Map();
   const stats={recus:0,envoyes:0,refuses:0,chocs:0,chocsRefuses:0,depuis:Date.now()};
-  const dire=R.silence?function(){}:function(){ console.log.apply(console,[new Date().toISOString().slice(11,19)].concat([].slice.call(arguments))); };
+  const dire=R.silence?function(){}:function(){ console.log.apply(console,[new Date().toTimeString().slice(0,8)].concat([].slice.call(arguments))); };
+
+  /* ----- LE JOURNAL DE RÉPÉTITION (jalon 6, 2026-12-11, Sacha : « une répétition avec un téléphone et un PC dans la même course, avec une checklist de test ») -----
+     Tout est mesuré ICI, côté serveur : rien n'est demandé au jeu, donc à aucun téléphone. Par joueur et par course : ses poses reçues (cadence, plus long trou),
+     leur retard à l'arrivée (l'heure de la pose, que le jeu cale sur l'horloge du serveur, contre l'heure de réception), l'aller-retour de sa prise, ses coupures,
+     le temps mis à bâtir sa piste. Ni adresse IP ni rien de personnel : l'appareil se résume à « téléphone iPhone Safari ». bilan.cjs relit et juge. */
+  const JOURNAL=R.journal?path.resolve(String(R.journal)):null;
+  function noter(o){
+    if(!JOURNAL)return;
+    try{
+      const d=new Date(),p2=function(x){ return String(x).padStart(2,'0'); };
+      fs.mkdirSync(JOURNAL,{recursive:true});
+      fs.appendFileSync(path.join(JOURNAL,d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.jsonl'),JSON.stringify(Object.assign({a:d.toISOString()},o))+'\n');
+    }catch(e){ /* un disque plein ou un dossier interdit n'arrête pas une course */ }
+  }
+  function mesuresNeuves(ws){ return {appareil:BILAN.appareil(ws&&ws.ua),voie:(ws&&ws.voie)||'?',rtt:[],c:null}; }
+  function mesuresCourse(){ return {poses:0,premA:0,derA:0,trouMax:0,trous:0,ret:[],chargeMs:null,coupures:0,reprises:0}; }
+  function bilanJoueur(S,j){
+    const M=j.mes,c=M&&M.c; if(!c)return null;
+    const roule=c.derA-c.premA;
+    return {quoi:'joueur',salle:S.code,course:S.nCourse,pseudo:j.pseudo,id:j.id,appareil:M.appareil,voie:M.voie,rang:j.rang,cause:j.cause,dist:Math.max(0,Math.round(j.prog)),
+      rouleS:Math.round(roule/100)/10,poses:c.poses,posesParS:roule>0?Math.round((c.poses-1)/(roule/1000)*10)/10:0,trouMaxMs:c.trouMax,trous:c.trous,
+      retard:BILAN.centiles(c.ret),allerRetour:BILAN.centiles(M.rtt),chargeMs:c.chargeMs,coupures:c.coupures,reprises:c.reprises};
+  }
 
   /* ----- envoyer ----- */
   function envoyer(ws,o){ if(ws&&ws.readyState===1){ ws.send(JSON.stringify(o)); stats.envoyes++; } }
@@ -78,7 +106,8 @@ function demarrer(options){
   function nouveauJoueur(S,ws,m,bot){
     const id=(bot?'b':'j')+(++S.seq);
     const j={id:id,pseudo:bot?'BOT':propre(m.pseudo),voiture:bot?0:entier(m.voiture,0,999),pret:!!bot,bot:!!bot,vivant:true,connecte:true,
-             ws:bot?null:ws,jeton:bot?null:crypto.randomBytes(12).toString('hex'),e:null,ts:0,neuf:false,prog:0,progA:0,rang:0,cause:null,coupeA:0,pilote:null};
+             ws:bot?null:ws,jeton:bot?null:crypto.randomBytes(12).toString('hex'),e:null,ts:0,neuf:false,prog:0,progA:0,rang:0,cause:null,coupeA:0,pilote:null,
+             mes:bot?null:mesuresNeuves(ws)};
     S.joueurs.set(id,j);
     if(!bot){ ws.j=j; ws.S=S; }
     return j;
@@ -104,7 +133,7 @@ function demarrer(options){
     const S={code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:Date.now()};
     salles.set(code,S);
     const j=nouveauJoueur(S,ws,m,false); S.hote=j.id;
-    dire(code,'salle créée par',j.pseudo);
+    dire(code,'salle créée par',j.pseudo,'('+j.mes.appareil+', '+j.mes.voie+')'); noter({quoi:'entre',salle:code,pseudo:j.pseudo,appareil:j.mes.appareil,voie:j.mes.voie,hote:true});
     bienvenue(ws,S,j,false);
   }
   function rejoindre(ws,m){
@@ -116,7 +145,7 @@ function demarrer(options){
     if(S.joueurs.size>=R.maxVoitures)return envoyer(ws,{t:'erreur',code:'salle_pleine'});
     const j=nouveauJoueur(S,ws,m,false);
     choisirHote(S);
-    dire(S.code,'entre',j.pseudo,'('+S.joueurs.size+')');
+    dire(S.code,'entre',j.pseudo,'('+S.joueurs.size+' · '+j.mes.appareil+', '+j.mes.voie+')'); noter({quoi:'entre',salle:S.code,pseudo:j.pseudo,appareil:j.mes.appareil,voie:j.mes.voie});
     bienvenue(ws,S,j,false); maj(S);
   }
   function reprendre(ws,m){
@@ -127,9 +156,11 @@ function demarrer(options){
     S.joueurs.forEach(function(x){ if(!x.bot&&x.jeton&&x.jeton===jeton)j=x; });
     if(!j)return envoyer(ws,{t:'erreur',code:'jeton_refuse'});
     if(j.ws&&j.ws!==ws){ const vieux=j.ws; vieux.j=null; vieux.S=null; try{vieux.close(4000,'remplace');}catch(e){} }
+    const absent=j.coupeA>0&&isFinite(j.coupeA)?Date.now()-j.coupeA:null;
     j.ws=ws; j.connecte=true; j.coupeA=0; ws.j=j; ws.S=S;
+    if(j.mes){ j.mes.voie=ws.voie||j.mes.voie; if(j.mes.c)j.mes.c.reprises++; }
     choisirHote(S);
-    dire(S.code,'revient',j.pseudo);
+    dire(S.code,'revient',j.pseudo,absent!=null?'après '+absent+' ms':''); noter({quoi:'reprise',salle:S.code,pseudo:j.pseudo,phase:S.phase,apresMs:absent});
     bienvenue(ws,S,j,true); maj(S);
   }
   function sortir(S,j){ /* le joueur quitte pour de bon */
@@ -142,7 +173,8 @@ function demarrer(options){
   function coupe(ws){ /* la prise s'est fermée sans prévenir : le joueur a repriseMs pour revenir */
     const j=ws.j,S=ws.S; if(!j||!S||j.ws!==ws)return;
     j.ws=null; j.connecte=false; j.coupeA=Date.now();
-    dire(S.code,'coupure',j.pseudo);
+    if(j.mes&&j.mes.c)j.mes.c.coupures++;
+    dire(S.code,'coupure',j.pseudo); noter({quoi:'coupure',salle:S.code,pseudo:j.pseudo,phase:S.phase});
     choisirHote(S); maj(S); verifierCharge(S);
   }
 
@@ -152,11 +184,12 @@ function demarrer(options){
     if(S.joueurs.size<R.minVoitures)return 'pas_assez';
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
     const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes});
-    S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={};
+    S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now();
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot;
       j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,index:ib++,plan:p}):null;
+      if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
     dire(S.code,'chargement — graine',S.graine,'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':''));
     diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:0,ordre:S.ordre,chocs:!!R.chocs}); maj(S);
@@ -199,6 +232,11 @@ function demarrer(options){
       .map(function(j){ return {id:j.id,pseudo:j.pseudo,bot:j.bot,rang:j.rang,dist:Math.max(0,Math.round(j.prog)),cause:j.cause}; });
     dire(S.code,'fin ('+raison+') :',cl.map(function(c){return c.rang+'.'+c.pseudo;}).join(' '));
     diffuser(S,{t:'fin',raison:raison,classement:cl}); maj(S);
+    /* (jalon 6) le journal de répétition : la course, puis ce que le serveur a mesuré de chaque joueur */
+    let nb=0; S.joueurs.forEach(function(j){ if(j.bot)nb++; });
+    noter({quoi:'course',salle:S.code,course:S.nCourse,graine:S.graine,carte:S.carte,raison:raison,dureeS:Math.round((Date.now()-S.t0)/100)/10,voitures:S.joueurs.size,bots:nb,chocs:!!R.chocs,
+      classement:cl.map(function(c){ return c.rang+'.'+c.pseudo; }).join(' ')});
+    S.joueurs.forEach(function(j){ const o=j.bot?null:bilanJoueur(S,j); if(!o)return; noter(o); dire(S.code,'  mesuré —',BILAN.ligne(o)); j.mes.c=null; });
   }
   function retour(S){
     S.phase='attente'; clearTimeout(S.minuterie);
@@ -263,6 +301,9 @@ function demarrer(options){
         for(let i=0;i<m.e.length;i++){ if(typeof m.e[i]!=='number'||!isFinite(m.e[i]))return; }
         j.e=m.e; j.ts=(typeof m.ts==='number'&&isFinite(m.ts))?m.ts:t; j.neuf=true;
         if(m.e[1]>j.prog){ j.prog=m.e[1]; j.progA=t; }
+        { const c=j.mes&&j.mes.c; /* (jalon 6) la cadence, les trous et le retard de ses poses */
+          if(c){ if(c.derA){ const d=t-c.derA; if(d>c.trouMax)c.trouMax=d; if(d>500)c.trous++; } else c.premA=t;
+            c.derA=t; c.poses++; if(typeof m.ts==='number'&&isFinite(m.ts)&&c.ret.length<6000)c.ret.push(t-m.ts); } }
         return;
       }
       case 'choc': { /* (jalon 5) un joueur dit avoir touché `avec`. Retenu si : les chocs sont allumés, les deux roulent encore, même piste, proches, et pas
@@ -281,7 +322,7 @@ function demarrer(options){
         return;
       }
       case 'mort': return eliminer(S,j,propre(m.cause||'chute'));
-      case 'charge': if(S.phase==='chargement'){ j.charge=true; verifierCharge(S); } return;
+      case 'charge': if(S.phase==='chargement'){ j.charge=true; if(j.mes&&j.mes.c&&j.mes.c.chargeMs==null)j.mes.c.chargeMs=t-S.lanceA; verifierCharge(S); } return;
       case 'pret': if(S.phase==='attente'){ j.pret=!!m.v; maj(S); } return;
       case 'bot': {
         if(S.hote!==j.id||S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'refuse'});
@@ -328,8 +369,12 @@ function demarrer(options){
         res.writeHead(206,tete); if(req.method==='HEAD')return res.end(); return fs.createReadStream(fichier,{start:a,end:b}).pipe(res);
       }
       /* (jalon 6, le tunnel) le fichier n'a pas changé depuis la dernière visite : rien n'est renvoyé */
-      const etiq='W/"'+st.size+'-'+Math.round(st.mtimeMs)+'"'; tete['ETag']=etiq;
-      if(req.headers['if-none-match']===etiq){ res.writeHead(304,{'ETag':etiq,'Cache-Control':'no-cache'}); return res.end(); }
+      /* MESURÉ PAR LE TUNNEL (11/12) : Cloudflare recompresse les pages HTML au passage et leur RETIRE l'étiquette ETag (il la garde aux autres fichiers) —
+         index.html (4,9 Mo, 13 s par le tunnel) repartait donc en entier à chaque visite. La date du fichier, elle, passe : c'est elle qui sert quand
+         le navigateur n'a pas d'étiquette à présenter. */
+      const etiq='W/"'+st.size+'-'+Math.round(st.mtimeMs)+'"',modif=Math.floor(st.mtimeMs/1000)*1000; tete['ETag']=etiq; tete['Last-Modified']=new Date(modif).toUTCString();
+      const inm=req.headers['if-none-match'],ims=Date.parse(req.headers['if-modified-since']||'');
+      if(inm?inm===etiq:(ims>=modif)){ res.writeHead(304,{'ETag':etiq,'Last-Modified':tete['Last-Modified'],'Cache-Control':'no-cache'}); return res.end(); }
       const entier=function(){ tete['Accept-Ranges']='bytes'; res.writeHead(200,tete); if(req.method==='HEAD')return res.end(); fs.createReadStream(fichier).pipe(res); };
       /* le texte part compressé (index.html : 13,5 Mo → ~3 Mo), compressé une fois puis gardé en mémoire tant que le fichier ne change pas */
       if(COMPRESSIBLE[path.extname(fichier).toLowerCase()]&&st.size>1024&&st.size<64*1024*1024&&/\bgzip\b/.test(String(req.headers['accept-encoding']||''))){
@@ -357,7 +402,9 @@ function demarrer(options){
     if(R.origines.length&&R.origines.indexOf(req.headers.origin)<0){ ws.close(1008,'origine'); return; }
     if(wss.clients.size>R.maxPrises){ ws.close(1013,'plein'); return; }
     ws.j=null; ws.S=null; ws.coeur=true; ws.fenetreA=Date.now(); ws.fenetreN=0;
-    ws.on('pong',function(){ ws.coeur=true; });
+    ws.ua=String(req.headers['user-agent']||'').slice(0,300); ws.voie=req.headers['cf-ray']?'tunnel':'direct'; /* (jalon 6) pour le journal : quel appareil, par quel chemin */
+    /* la réponse à un ping de mesure porte l'heure de son envoi : l'aller-retour de CE joueur (le battement de cœur, lui, part sans rien) */
+    ws.on('pong',function(d){ ws.coeur=true; const a=d&&d.length?+d.toString():0; if(a>0&&ws.j&&ws.j.mes){ const r=Date.now()-a,L=ws.j.mes.rtt; if(r>=0&&r<60000){ L.push(r); if(L.length>4000)L.shift(); } } });
     ws.on('message',function(d,binaire){ if(!binaire)try{ recu(ws,d.toString()); }catch(e){ dire('ERREUR',e&&e.stack||e); } });
     ws.on('close',function(){ coupe(ws); });
     ws.on('error',function(){});
@@ -371,8 +418,10 @@ function demarrer(options){
     wss.clients.forEach(function(ws){ if(!ws.coeur){ ws.terminate(); return; } ws.coeur=false; try{ws.ping();}catch(e){} });
   },R.coeurMs);
 
+  const horlogeMesure=R.mesureMs>0?setInterval(function(){ const n=String(Date.now()); wss.clients.forEach(function(ws){ if(ws.j&&ws.readyState===1)try{ ws.ping(n); }catch(e){} }); },R.mesureMs):null;
+
   function fermer(){
-    clearInterval(horlogeTick); clearInterval(horlogeCoeur);
+    clearInterval(horlogeTick); clearInterval(horlogeCoeur); clearInterval(horlogeMesure);
     salles.forEach(function(S){ clearTimeout(S.minuterie); }); salles.clear();
     wss.clients.forEach(function(ws){ try{ws.terminate();}catch(e){} });
     return new Promise(function(ok){ wss.close(function(){ serveur.close(function(){ ok(); }); }); });
@@ -385,9 +434,10 @@ function demarrer(options){
 
 module.exports={demarrer:demarrer,REGLAGES:REGLAGES};
 if(require.main===module){
-  demarrer().then(function(s){
+  demarrer({journal:process.env.JOURNAL==='0'?null:(process.env.JOURNAL||path.join(__dirname,'journal'))}).then(function(s){
     console.log('CASH CAR multijoueur : à l\'écoute sur le port '+s.port+' (santé : /sante)'+(s.reglages.jeu?' — le jeu : http://localhost:'+s.port+'/':''));
     /* les bots : ce qui est chargé, et si les traces datent d'une autre version du jeu que celle servie (une trace ne vaut que sur SA piste) */
+    if(s.reglages.journal)console.log('  journal de répétition : '+s.reglages.journal+' (relu par « node bilan.cjs »)');
     const L=BOTS.routes(); let v=null; try{ v=(fs.readFileSync(path.join(s.reglages.jeu,'sw.js'),'utf8').match(/cashcar-v\d+/)||[null])[0]; }catch(e){}
     if(!L.length)console.log('  bots : aucune trace dans '+BOTS.dossier()+' — ils rouleront tout droit, hors de la route (outils/multi/enregistrer-bot.cjs en fabrique)');
     else{

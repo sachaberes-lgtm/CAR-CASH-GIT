@@ -104201,7 +104201,10 @@ var MULTI={
   HORS:{banquise:1,dunes:1,crypto:1,vitree:1}, /* les cartes hors du tirage commun (absentes ou différentes selon l'appareil) */
   lien:null,etatLien:'ferme',url:'',moi:null,salle:null,course:null,classement:null,graine:0,tirage:[],
   decalage:0,rtt:1e9,autres:{},sur:{},mes:{envoyes:0,etats:0},
-  _file:[],_envoiA:0,_mortDite:false,_retenue:false,_zone:0,_base:0,_sMax:0,_prebOn:null,_chanceOn:null,_ping:null,_essais:0,_reprise:false,_tour:false,_qa:null,_qb:null
+  _file:[],_envoiA:0,_mortDite:false,_retenue:false,_zone:0,_base:0,_sMax:0,_prebOn:null,_chanceOn:null,_ping:null,_essais:0,_reprise:false,_tour:false,_qa:null,_qb:null,
+  _recuA:0,_veilleA:0,_veilleN:0,_ouvN:0,
+  MUET:3500,               /* en course, un lien ouvert qui ne dit plus rien pendant ce temps (ms) est refait ; hors course : MUET_SALLE */
+  MUET_SALLE:9500,OUVRE:5000 /* OUVRE : une prise qui ne s'ouvre pas en ce temps (ms) est abandonnée et retentée */
 };
 
 /* ----- la route commune ----- */
@@ -104282,22 +104285,43 @@ MULTI.connecter=function(url){
   if(MULTI.lien&&MULTI.lien.readyState<2)return;
   let w; try{ w=new WebSocket(MULTI.url); }catch(e){ MULTI.etat('coupe'); return; }
   MULTI.lien=w; MULTI.etat('ouvre');
+  /* une prise qui ne s'ouvre pas (le tunnel en train de se refaire, un réseau qui avale la demande) n'attend pas la patience du navigateur (jusqu'à une minute) */
+  setTimeout(function(){ if(MULTI.lien===w&&w.readyState===0){ try{ w.close(); }catch(e){} MULTI.perteLien(w,50); } },MULTI.OUVRE);
   w.onopen=function(){
-    MULTI.etat('ouvert'); MULTI.rtt=1e9;
+    MULTI.etat('ouvert'); MULTI.rtt=1e9; MULTI._ouvN=0;
     for(let i=0;i<5;i++)setTimeout(MULTI.pinger,i*150);
-    clearInterval(MULTI._ping); MULTI._ping=setInterval(MULTI.pinger,4000);
+    MULTI._recuA=MULTI._veilleA=Date.now(); MULTI._veilleN=0;
+    clearInterval(MULTI._ping); MULTI._ping=setInterval(MULTI.veille,1000);
     if(MULTI._reprise&&MULTI.moi)w.send(JSON.stringify({t:'reprendre',code:MULTI.moi.code,jeton:MULTI.moi.jeton}));
     const f=MULTI._file; MULTI._file=[]; for(const o of f)w.send(JSON.stringify(o));
   };
-  w.onmessage=function(ev){ let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(m&&typeof m.t==='string')MULTI.recu(m); };
+  w.onmessage=function(ev){ MULTI._recuA=Date.now(); let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(m&&typeof m.t==='string')MULTI.recu(m); };
   w.onerror=function(){};
-  w.onclose=function(){
-    if(MULTI.lien!==w)return;
-    clearInterval(MULTI._ping); MULTI.lien=null; MULTI.etat('coupe');
-    if(MULTI.moi&&MULTI._essais<8){ MULTI._essais++; MULTI._reprise=true; setTimeout(function(){ if(MULTI.moi)MULTI.connecter(); },1500); }
-    /* 8 essais (12 s) sans retrouver le serveur : la place est perdue, on le DIT (sans ça la salle restait figée à l'écran, sans un mot) */
-    else if(MULTI.moi){ MULTI.moi=null; MULTI._reprise=false; MULTI._essais=0; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu','injoignable'); }
-  };
+  w.onclose=function(){ MULTI.perteLien(w,1500); };
+};
+/* LE LIEN w EST PERDU (fermé, muet, ou jamais ouvert) : on le lâche et on retente après `delai` ms, en reprenant sa place (« reprendre », 15 s côté serveur). */
+MULTI.perteLien=function(w,delai){
+  if(MULTI.lien!==w)return;
+  clearInterval(MULTI._ping); MULTI.lien=null; MULTI.etat('coupe');
+  if(MULTI.moi&&MULTI._essais<8){ MULTI._essais++; MULTI._reprise=true; setTimeout(function(){ if(MULTI.moi&&!MULTI.lien)MULTI.connecter(); },delai); }
+  /* 8 essais (12 s) sans retrouver le serveur : la place est perdue, on le DIT (sans ça la salle restait figée à l'écran, sans un mot) */
+  else if(MULTI.moi){ MULTI.moi=null; MULTI._reprise=false; MULTI._essais=0; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu','injoignable'); }
+  /* pas encore de place (CRÉER ou REJOINDRE attend dans la file) : une 2e tentative, une seule, avant que l'écran ne dise « injoignable » */
+  else if(MULTI._file.length&&MULTI._ouvN<1){ MULTI._ouvN++; setTimeout(function(){ if(!MULTI.lien&&MULTI._file.length)MULTI.connecter(); },delai); }
+};
+/* ===== LE LIEN MUET (jalon 6, 2026-12-11) =====
+   VU PAR LE TUNNEL (11/12, 22h18) : le tunnel a perdu sa connexion une seconde (« no recent network activity ») ; il s'est refait tout seul, mais les prises des
+   joueurs, elles, sont restées « ouvertes » sans plus rien recevoir. Le jeu attendait une fermeture qui ne venait pas : caisses figées à l'écran, puis éliminé
+   « déconnecté » au bout des 15 s du serveur, sans avoir rien tenté. Un téléphone qui change d'antenne ou sort de veille fait la même chose.
+   LA VEILLE, chaque seconde tant que le lien est ouvert : un ping (toutes les secondes en course, toutes les 4 s en salle ; le serveur répond à chacun), et si
+   RIEN n'est arrivé depuis MUET ms en course (MUET_SALLE en salle), la prise est lâchée et refaite tout de suite, avec la reprise de sa place.
+   Une veille elle-même en retard (le fil était gelé : une piste qui se bâtit, l'écran verrouillé) ne juge pas : les messages en attente passent d'abord. */
+MULTI.veille=function(){
+  const w=MULTI.lien,n=Date.now(); if(!w||w.readyState!==1)return;
+  const tard=n-MULTI._veilleA>2500; MULTI._veilleA=n; MULTI._veilleN++;
+  if(MULTI.on||MULTI._veilleN%4===0)MULTI.pinger();
+  if(tard||!MULTI.moi)return;
+  if(n-MULTI._recuA>(MULTI.on?MULTI.MUET:MULTI.MUET_SALLE)){ MULTI.mes.muets=(MULTI.mes.muets|0)+1; try{ w.close(); }catch(e){} MULTI.perteLien(w,50); }
 };
 MULTI.creer=function(pseudo){ MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
 MULTI.rejoindre=function(code,pseudo){ MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
@@ -104314,7 +104338,7 @@ MULTI.solder=function(){
   try{ MULTI._mortDite=true; MULTI._retenue=false; paused=false; endGame(); }catch(e){ console.warn('MULTI solder',e); }
 };
 MULTI.quitter=function(){ /* quitte la salle et ferme le lien */
-  MULTI.dire({t:'quitter'}); MULTI.moi=null; MULTI.salle=null; MULTI.course=null; MULTI._reprise=false; MULTI._file=[];
+  MULTI.dire({t:'quitter'}); MULTI.moi=null; MULTI.salle=null; MULTI.course=null; MULTI._reprise=false; MULTI._file=[]; MULTI._ouvN=0;
   if(MULTI.on)MULTI.arreter();
   const w=MULTI.lien; MULTI.lien=null; clearInterval(MULTI._ping); if(w)try{ w.close(); }catch(e){}
   MULTI.etatLien='ferme';
@@ -104447,7 +104471,7 @@ MULTI._rAF=function(){ /* sa propre cadence : la boucle du jeu n'est pas touché
 window.dbgMulti=function(){
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff}; }
   return {on:MULTI.on,lien:MULTI.etatLien,url:MULTI.url,moi:MULTI.moi,phase:MULTI.salle&&MULTI.salle.phase,graine:MULTI.graine,zone:runStats.zones|0,
-          carte:MULTI.tirage[0]&&MULTI.tirage[0].carte,decalage:Math.round(MULTI.decalage),rtt:MULTI.rtt,retenue:MULTI._retenue,envoyes:MULTI.mes.envoyes,etats:MULTI.mes.etats,autres:a,
+          carte:MULTI.tirage[0]&&MULTI.tirage[0].carte,decalage:Math.round(MULTI.decalage),rtt:MULTI.rtt,retenue:MULTI._retenue,envoyes:MULTI.mes.envoyes,etats:MULTI.mes.etats,muets:MULTI.mes.muets|0,autres:a,
           jeu:{parti:started,fini:gameOver,pause:paused,mode:mode,kmh:Math.round(vKmh()),pose:(started?MULTI.pose().slice(0,5).map(function(x){ return Math.round(x*10)/10; }):null)}};
 };
 /* ===== LE MULTIJOUEUR, LES CHOCS ENTRE VOITURES (2026-12-10, jalon 5 — Sacha : « vraies collisions ») — COUPÉS PAR DÉFAUT =====

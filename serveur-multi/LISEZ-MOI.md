@@ -13,10 +13,31 @@ navigateurs, ou un téléphone.
 
 ## Jouer à plusieurs par Internet (répétition)
 
-1. `LANCER-SERVEUR.cmd` (laisser la fenêtre ouverte).
-2. `LANCER-TUNNEL.cmd` : il affiche une adresse `https://….trycloudflare.com`. C'est l'adresse du jeu pour tout le monde
-   (ordinateur, téléphone en 4G). Aucun compte. Il faut `cloudflared` : `winget install --id Cloudflare.cloudflared`.
-3. Limites du tunnel rapide : l'adresse **change à chaque lancement** et Cloudflare ne le garantit pas (prévu pour les essais).
+**Un double-clic : `LANCER-REPETITION.cmd`.** Il démarre le serveur dans sa fenêtre (s'il ne tourne pas déjà), ouvre un tunnel rapide
+Cloudflare (aucun compte) et annonce l'adresse `https://….trycloudflare.com/?dev=1&lecon=non` : dans la fenêtre, dans le presse-papiers,
+dans `journal/ADRESSE.txt` et en **QR code** dans le navigateur (à viser avec le téléphone). **La checklist de la répétition : `REPETITION.md`.**
+
+- `cloudflared` : cherché dans le PATH puis dans `%LOCALAPPDATA%\Programs\cloudflared\cloudflared.exe`. Sur le Ryzen il est installé là
+  (version 2026.12.0, l'exécutable officiel signé « Cloudflare, Inc. », sans droits d'administrateur). Ailleurs : le lanceur dit quoi télécharger.
+- `?dev=1&lecon=non` : chaque tunnel est une adresse neuve, donc une sauvegarde vide, et le 1er JOUER d'une sauvegarde vide est l'auto-école.
+- Limites du tunnel rapide : l'adresse **change à chaque lancement**, s'éteint quand la fenêtre se ferme, et Cloudflare ne garantit pas ce
+  service (prévu pour les essais). Tout le jeu (5 Mo) vient alors de ce PC : le 1er chargement est long.
+- `LANCER-SERVEUR.cmd` + `LANCER-TUNNEL.cmd` font la même chose en deux fenêtres. `--sans-page` n'ouvre pas le QR code.
+- Le tunnel attend que l'adresse existe dans le DNS avant de la demander : la demander trop tôt fait retenir « nom inexistant » à la box,
+  et ce PC ne trouve plus le jeu pendant une à deux minutes (constaté le 11/12). En secours sur ce PC : `http://localhost:8787/?dev=1&lecon=non`.
+
+### Ce que le serveur mesure (le journal de répétition)
+
+À la fin de chaque course le serveur écrit dans `journal/AAAA-MM-JJ.jsonl` (hors du dépôt) ce qu'il a mesuré pour chaque joueur : positions
+reçues par seconde, plus long silence, retard des positions, aller-retour (un ping par seconde), temps de construction de la piste, coupures
+et reprises, appareil (`téléphone iPhone Safari`…) et chemin (`tunnel` ou `direct`). `BILAN-REPETITION.cmd` (`node bilan.cjs [date] [--tout]`)
+relit ce journal et juge chaque mesure ; ses seuils viennent des constantes du jeu (`SEUILS`, en tête de `bilan.cjs`).
+
+### Le lien qui se tait
+
+Un tunnel peut perdre sa connexion une seconde sans fermer les prises des joueurs : elles restent « ouvertes » et muettes. Le jeu **veille son
+lien** (`MULTI.veille`, `code/multi/multi-coeur.js`) : 3,5 s sans rien recevoir en course (9,5 s en salle), ou une prise qui ne s'ouvre pas en
+5 s, et il en rouvre une et reprend sa place (le serveur garde la place 15 s). `tests/lien-muet.cjs` rejoue la panne.
 
 ## Pour le lancement public (à décider)
 
@@ -35,6 +56,7 @@ navigateurs, ou un téléphone.
 | `BOTS` | le dossier des courses de bots (`serveur-multi/bots`, voir son LISEZ-MOI) |
 | `JEU` | le dossier du jeu servi (`VERSION PRINCIPALE`) |
 | `ORIGINES` | les sites autorisés à se connecter, séparés par des virgules (vide : tous) |
+| `JOURNAL` | le dossier du journal de répétition (`serveur-multi/journal`) ; `JOURNAL=0` : aucun journal |
 
 Le reste (8 voitures par salle, reprise de 15 s après une coupure, course tranchée à 5 min…) est dans `REGLAGES`,
 en tête de `serveur.cjs`. `http://localhost:8787/sante` dit si le serveur tourne et combien de salles sont ouvertes.
@@ -46,5 +68,9 @@ node tests/charge.cjs --duree 20     8 faux clients : salles, coupures, reprise,
 node tests/clients-reels.cjs         4 vrais jeux sans écran : même piste pour tous, écart affiché ↔ vrai
 node tests/bots-traces.cjs           1 vrai jeu + des bots rejoués : sur la route, morts à l'heure, classement
 node tests/chocs.cjs                 l'arbitrage des chocs (faux clients)
-node tests/chocs-reels.cjs           2 vrais jeux qui se touchent
+node tests/chocs-reels.cjs           2 vrais jeux qui se touchent (sensible à la charge du PC : à relancer seul s'il rate)
+node tests/lien-muet.cjs             1 vrai jeu dont le lien devient muet en pleine course : il le refait seul (--sans : le témoin, qui doit rater)
+node tests/tunnel.cjs --adresse https://….trycloudflare.com [--duree 300]
+                                     par l'adresse publique : page entière et identique, cache, salle, cadence, latence, coupures
+node tests/qr.cjs                    le QR code de l'adresse, relu par un vrai lecteur (demande `npm install --no-save jsqr`)
 ```

@@ -23,6 +23,7 @@ J.g.sandbox.WebSocket=WS;
 J.ev('COTON_OUV.file.length=0;cotonTranche=function(){};1');
 Object.defineProperty(J.g.sandbox,'__introCouvre',{get:function(){ return false; },set:function(){},configurable:true});
 const M=J.ev('MULTI'),CG=J.ev('carGroup'),boucle=J.ev('loop');
+if(A.sansVeille)M.veille=function(){}; /* (jalon 6) le témoin de lien-muet.cjs : le jeu d'avant, sans la veille du lien */
 /* LES CARTES LÉGÈRES SEULEMENT (les mêmes chez tous les clients du test, donc le même tirage) : sans écran, en priorité basse, à 4 processus sur
    une machine déjà chargée, « grotte » met 53 s à se bâtir, « canyon » et « jade » 8 s (MESURÉ) ; nuages, ville et espace 1,5 à 3,5 s. */
 if(A.cartes)for(const k of Object.keys(J.ev('SF_CARTES')))if(A.cartes.indexOf(k)<0)M.HORS[k]=1;
@@ -102,7 +103,7 @@ process.on('message',function(c){
     dire({t:'saut',ms:Date.now()-t9,empreinte:empreinte(),palierApres:J.ev('engTier')|0,zone:J.ev('runStats.zones')|0});
   }
   else if(c.c==='mourir'){ if(!mort)J.ev("explode('test')"); }
-  else if(c.c==='bilan')dire({t:'bilan',chocs:chocs,chocsDits:M.C?M.C.dits:0,chocsOn:M.C?M.C.on:null,lat:+J.ev('lat'),vrai:vrai,aff:aff,annonces:annonces,libere:libere,fen:fen,sAvantDepart:sAvantDepart,decalage:Math.round(M.decalage),rtt:M.rtt,images:n,trouMax:trouMax,jal:jal.join(' · ')});
+  else if(c.c==='bilan')dire({t:'bilan',chocs:chocs,chocsDits:M.C?M.C.dits:0,chocsOn:M.C?M.C.on:null,lat:+J.ev('lat'),vrai:vrai,aff:aff,annonces:annonces,libere:libere,fen:fen,sAvantDepart:sAvantDepart,decalage:Math.round(M.decalage),rtt:M.rtt,images:n,trouMax:trouMax,jal:jal.join(' · '),muets:M.mes.muets|0,lien:M.etatLien,enSalle:!!M.moi});
   else if(c.c==='fin'){ clearInterval(horloge); process.exit(0); }
 });
 /* On ne se déclare chargé qu'une fois le fil libre (30 tours de minuterie d'affilée sans trou), sinon la connexion attendrait derrière. */

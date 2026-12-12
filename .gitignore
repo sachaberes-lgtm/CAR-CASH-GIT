@@ -69,3 +69,6 @@ AUTRE VERSION/
 outils/banc-routes/sorties/*/*.json
 outils/banc-routes/sorties/*/*.png
 !outils/banc-routes/sorties/*/garde-*.png
+
+# --- Multijoueur : le journal de repetition (mesures par course, adresse du tunnel) : des donnees locales ---
+serveur-multi/journal/
