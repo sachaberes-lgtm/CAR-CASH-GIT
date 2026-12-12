@@ -188,10 +188,12 @@ function raccourci(v,sortir,kGain){   /* kGain : exp(0,5 x la 3e sortie de la te
     /* RETOUCHE « pas de raccourci vers le decor » (12/12/2026, etude morts-en-ville). Sur une map a decor, les yeux lancent depuis le bord de ce
        cote plusieurs rayons (rien, plane, vers la route, viser, viser avec reacteur). Le pilote s'engageait des qu'UN rayon promettait une pose,
        meme quand tous les autres annoncaient une tour a 0,2 s : au palier 30 la caisse sort a 520 m/s, la tour est a 40 m du bord, et la main
-       n'a pas le temps de jouer la loi du rayon qui sauvait (MESURE : voir l'etude). Desormais une sortie VOULUE n'est pas prise du cote ou un
-       rayon annonce un choc contre le decor a moins de tourT secondes du decollage. tourT = 0 : regle eteinte. La sortie de sous la dalle
-       (sortir), que le pilote ne discute pas, n'est pas touchee ; un raccourci deja engage non plus (tientEncore). */
-    if(1.5>0&&DECOR[v.carte]&&!sortir&&X.rayons.some(r=>r&&r.issue==='choc'&&(+r.t||0)<1.5))continue;
+       n'a pas le temps de jouer la loi du rayon qui sauvait. MESURE (14 morts en ville du banc du paquet rejouees) : 13 ont pour racine une
+       sortie voulue, et le choc le plus proche annonce a l'engagement etait a 0,12 a 0,38 s pour 12 d'entre elles, 0,88 s pour la 13e.
+       Desormais une sortie VOULUE n'est pas prise du cote ou un rayon annonce un choc contre le decor a moins de tourT secondes du decollage :
+       ni le raccourci, ni le portail vise en vol, ni la sortie de sous la dalle (sortir). tourT = 0 : regle eteinte. Un raccourci deja
+       engage n'est pas touche (tientEncore). */
+    if(1.5>0&&DECOR[v.carte]&&X.rayons.some(r=>r&&r.issue==='choc'&&(+r.t||0)<1.5))continue;
     for(const r of X.rayons){
       /* LE PORTAIL EN VOL : un rayon de cette sortie le traverse en moins de raccTmax secondes — c'est la plus belle fin de piste */
       if(r&&r.issue==='portail'&&R.portailVol>0&&!sortir&&(+r.t||0)<=R.raccTmax){const s8=400-25*(+r.t||0)-(/plane/i.test(r.m)?20:0);

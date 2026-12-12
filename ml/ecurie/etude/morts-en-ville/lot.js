@@ -38,6 +38,12 @@ function lecture(j,carte){
   {const parCarte={};const Rt=(j.routes||[]).filter(r=>E&&r.t>=E.t);for(let i=0;i<Rt.length;i++){const fin=i+1<Rt.length?Rt[i+1].t:j.tFin;parCarte[Rt[i].carte]=r1((parCarte[Rt[i].carte]||0)+Math.max(0,fin-Rt[i].t));}o.parCarte=parCarte;}
   o.expo_s=r2(o.expo_s);return o;
 }
+/* LE SOCLE : l'empreinte de tout ce qui change une epreuve hors du pilote (le jeu et les fichiers du bot que hache ml/evolution/commun.js, l'epreuve,
+   genome.js, la version de Node), comme l'epoque de expert.js sans les retouches. Notee a chaque epreuve : deux bras ne se comparent que sur le meme socle
+   (le dossier est partage avec d'autres sessions : si l'une change un de ces fichiers en route, cela se voit ici). */
+const Cm=require(path.join(RACINE,'ml','evolution','commun')),crypto=require('crypto');
+const sha1=x=>crypto.createHash('sha1').update(x).digest('hex');
+const socle=ep=>{try{return sha1(JSON.stringify({fichiers:Cm.shaFichiersEpoque(),epreuve:sha1(fs.readFileSync(path.join(EXPERT,ep))),genome:sha1(fs.readFileSync(path.join(RACINE,'ml','evolution','genome.js'))),node:process.version})).slice(0,12);}catch(e){return 'illisible';}};
 const faites=new Set(lignes(SORTIE).map(l=>l.cle)),file=lignes(TACHES).filter(t=>!faites.has(t.cle));
 fs.mkdirSync(BRUT,{recursive:true});fs.mkdirSync(path.dirname(path.resolve(SORTIE)),{recursive:true});
 process.stderr.write('lot : '+file.length+' epreuve(s) a jouer, '+faites.size+' deja faite(s), '+N+' a la fois\n');
@@ -52,6 +58,7 @@ function suivante(){
   const script=T.trace?path.join(__dirname,'rejouer.js'):path.join(EXPERT,T.epreuve||'epreuve.js');
   const args=[script,'--graine',String(T.graine),'--palier',String(CFG.palier),'--pilote',T.pilote,'--tmax',String(CFG.tmax),'--apres',String(CFG.apres),'--robot',CFG.main]
     .concat(T.carte?['--carte',T.carte]:[]).concat(T.trace?['--trace',T.trace,'--epreuve',T.epreuve||'epreuve.js']:[]);
+  const socle0=socle(T.epreuve||'epreuve.js');
   const t0=Date.now(),c=spawn(process.execPath,args,{cwd:RACINE,stdio:['ignore','pipe','pipe'],windowsHide:true});
   try{os.setPriority(c.pid,os.constants.priority.PRIORITY_BELOW_NORMAL);}catch(e){}
   enCours++;let out='',err='';c.stdout.on('data',d=>{out+=d;});c.stderr.on('data',d=>{err=(err+d).slice(-2000);});
@@ -60,7 +67,7 @@ function suivante(){
     let j=null;try{j=JSON.parse(out.trim().split('\n').pop());}catch(e){}
     let l;
     if(!j||code!==0||!j.resultat){l={cle:T.cle,bras:T.bras,graine:T.graine,panne:true,compte:false,code:code,erreur:err.slice(-300)};}
-    else{fs.writeFileSync(brut,JSON.stringify(j)+'\n');l=Object.assign({cle:T.cle,bras:T.bras,graine:T.graine,sha:j.shaPilote,mur_s:Math.round((Date.now()-t0)/1000)},lecture(j,T.carte));
+    else{fs.writeFileSync(brut,JSON.stringify(j)+'\n');l=Object.assign({cle:T.cle,bras:T.bras,graine:T.graine,sha:j.shaPilote,socle:socle0,mur_s:Math.round((Date.now()-t0)/1000)},lecture(j,T.carte));
       if(T.carte&&j.carteTenue)l.carteTenue=j.carteTenue.crochet===undefined?j.carteTenue:j.carteTenue.crochet;}
     if(!l.panne)fs.appendFileSync(SORTIE,JSON.stringify(l)+'\n');   /* une panne n'est pas ecrite : elle sera rejouee au lancement suivant */
     process.stderr.write('['+fini+'/'+total+'] '+T.cle+' : '+(l.panne?'PANNE (code '+code+') '+String(l.erreur||'').replace(/\s+/g,' ').slice(-160):(l.morte?'morte '+l.carte+'/'+l.cause:'en vie')+', '+l.expo_s+' s au palier, '+l.mur_s+' s de mur'+(l.compte?'':' [ne compte pas : '+l.raisons.join(' ; ')+']'))+'\n');
