@@ -34,7 +34,7 @@ function auraNext(){ // ce qu'il reste pour le rang suivant (null au sommet)
 function bank(){return SAVE.d.bank||0;}
 function carStat(k){
   if(k==='cash')return SAVE.d.best||0;
-  if(k==='classe')return (SAVE.d.pilote&&SAVE.d.pilote.max)|0; /* (2026-12-12) la plus haute classe de pilote atteinte au Survivant (0 = E … 5 = S) : les voitures-trophées */
+  if(k==='classe')return (SAVE.d.ex&&SAVE.d.ex.classe)|0; /* (2026-12-12, fusion des japonaises sur main) LA LIGUE : 1 = E … 6 = S, 0 = jamais couru à plusieurs. Elle suit la plus haute classe de pilote (SAVE.d.pilote.max, 0 = E … 5 = S) : multi/multi-ligue.js la pose au feu et après chaque course jugée. Les voitures-trophées des classes (CAR_UNLOCK k:'classe') sont les six japonaises */
   if(k==='bank')return bank();
   if(k==='aura')return auraRank();          // ⚠ un RANG, pas l'aura brute : les seuils restent lisibles
   if(k==='carnet')return (SAVE.d.mis&&SAVE.d.mis.n)|0; // carnets de contrats REMPLIS

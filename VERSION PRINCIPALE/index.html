@@ -64608,7 +64608,7 @@ function auraNext(){ // ce qu'il reste pour le rang suivant (null au sommet)
 function bank(){return SAVE.d.bank||0;}
 function carStat(k){
   if(k==='cash')return SAVE.d.best||0;
-  if(k==='classe')return (SAVE.d.pilote&&SAVE.d.pilote.max)|0; /* (2026-12-12) la plus haute classe de pilote atteinte au Survivant (0 = E … 5 = S) : les voitures-trophées */
+  if(k==='classe')return (SAVE.d.ex&&SAVE.d.ex.classe)|0; /* (2026-12-12, fusion des japonaises sur main) LA LIGUE : 1 = E … 6 = S, 0 = jamais couru à plusieurs. Elle suit la plus haute classe de pilote (SAVE.d.pilote.max, 0 = E … 5 = S) : multi/multi-ligue.js la pose au feu et après chaque course jugée. Les voitures-trophées des classes (CAR_UNLOCK k:'classe') sont les six japonaises */
   if(k==='bank')return bank();
   if(k==='aura')return auraRank();          // ⚠ un RANG, pas l'aura brute : les seuils restent lisibles
   if(k==='carnet')return (SAVE.d.mis&&SAVE.d.mis.n)|0; // carnets de contrats REMPLIS
@@ -68442,7 +68442,6 @@ function carUnlockText(i){ // ce qu'il reste à faire, en une ligne — affiché
     case 'chain': return [ 'UNE CHAÎNE DE ','A CHAIN OF '][L]+v+[ ' FIGURES  (record : ',' TRICKS  (best: '][L]+cur+')';
     case 'kmh':   return [ 'ATTEINDRE ','REACH '][L]+v+[ ' KM/H  (record : ',' KM/H  (best: '][L]+cur+')';
     case 'surv':  return [ 'GAGNER UNE PARTIE EN MODE SURVIVANT','WIN A RUN IN SURVIVOR MODE'][L];
-    case 'classe':return [ 'ATTEINDRE LA CLASSE '+PILOTE.nom(v)+' EN SURVIVANT','REACH CLASS '+PILOTE.nom(v)+' IN SURVIVOR'][L]; // (2026-12-12) les voitures-trophées des classes (multi/multi-recompenses.js)
     case 'prem':  return [ 'CAISSE PREMIUM — offerte pour l\'instant','PREMIUM CAR — free for now'][L];
     case 'bientot':return [ 'INTROUVABLE','NOT AVAILABLE'][L]; // (2026-10-06) COMÈTE : le défi reste à écrire (police pixel : pas de capitale accentuée)
     case 'pubs':  return [ 'REGARDE '+v+' PUBS  ('+Math.min(cur,v)+' / '+v+')','WATCH '+v+' ADS  ('+Math.min(cur,v)+' / '+v+')'][L]; // (2026-10-06) L'ÉTERNELLE
@@ -109353,8 +109352,8 @@ MULTI.blason=function(c,t){ c=MULTI.CL_COUL[c]?c:'E'; return '<i class="muBl muB
        qui correspond à sa place). PILOTE.MONTEE points → la classe du dessus, où l'on arrive avec PILOTE.ARRIVEE points. À 0 point, une course qui en
        fait perdre fait descendre, avec PILOTE.CHUTE points dans la classe d'en dessous (atteindre 0 protège donc d'une chute immédiate). En S, les points
        continuent de monter : ce sera le classement.
-     · `SAVE.d.pilote` = {c : la classe (0 = E … 5 = S), p : les points, max : la plus haute classe jamais atteinte (elle débloque les voitures-trophées,
-       carStat('classe')), n : courses, v : victoires, pod : podiums}.
+     · `SAVE.d.pilote` = {c : la classe (0 = E … 5 = S), p : les points, max : la plus haute classe jamais atteinte (elle fait la LIGUE qui débloque les six
+       japonaises : multi/multi-ligue.js, carStat('classe')), n : courses, v : victoires, pod : podiums}.
    Une course Survivant ne compte NI pour le record d'argent du solo, NI pour son Top 10, NI pour le record d'aura (RUNX.multi, posé par runxReset).
    Elle compte pour les missions, les exploits, l'aura totale et le ×2 du jour, comme une partie solo.
    Tout passe par les rappels MULTI.sur.elimine et MULTI.sur.fin (enveloppés ici, après multi-ecrans.js) : rien ne tourne hors d'une course à plusieurs.
