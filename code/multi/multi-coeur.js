@@ -246,7 +246,70 @@ MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses
   const toit=new THREE.Mesh(new THREE.BoxGeometry(w*.8,h*.4,l*.45),mat); toit.position.set(0,h*.9,-l*.05); g.add(toit);
   g.visible=false; scene.add(g); return g;
 };
+/* ===== LES AUTRES AU PRÉSENT (2026-12-12, session des chocs — passation DA, M22 : « les afficher à leur place du moment avant de livrer les chocs ») =====
+   AVANT : chaque adversaire était montré 120 ms en retard, entre deux états reçus (MULTI.montrerPasse, plus bas). Fluide et exact… pour le passé : à 200 km/h
+   il était dessiné 7 m derrière sa vraie place, et dans un coup d'épaule il semblait en arrière du contact.
+   MAINTENANT : on prolonge sa trajectoire depuis son DERNIER état reçu jusqu'à l'heure commune de l'image (sa vitesse = l'écart entre ses deux derniers
+   états), et quand un état neuf arrive, l'écart entre l'ancienne trajectoire et la nouvelle n'est pas sauté : il fond en LISSE ms (on ne voit pas de
+   téléportation). Un écart de plus de SAUT m (portail, chute, réapparition) n'est pas lissé. Sans état neuf, on prolonge PROLONGE ms au plus, puis la caisse
+   s'arrête au bout de sa trajectoire. `?present=0` rend l'affichage d'avant (pour comparer). Mesuré par tests/clients-reels.cjs (« M22 »). */
+MULTI.PRESENT=!/[?&]present=0/.test(location.search);
+MULTI.PROLONGE=300;        /* ms : au plus ce temps de trajectoire prolongée au-delà du dernier état reçu */
+MULTI.LISSE=60;            /* ms : l'écart entre deux trajectoires successives fond à ce rythme (exponentielle). Rejoué hors ligne le 12/12 (60, 110, 200) : 60 garde la caisse fluide et perd le moins de justesse */
+MULTI.LISSE_ROT=60;        /* ms : l'orientation montrée rejoint celle visée à ce rythme */
+MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre */
+MULTI.VMAX=250;            /* m/s : une « vitesse » plus grande entre deux états est un saut (portail, réapparition), pas un mouvement */
 MULTI.montrer=function(t){
+  if(!MULTI.PRESENT)return MULTI.montrerPasse(t);
+  const z=runStats.zones|0;
+  if(!MULTI._qa){ MULTI._qa=new THREE.Quaternion(); MULTI._qb=new THREE.Quaternion(); }
+  for(const id in MULTI.autres){
+    const A=MULTI.autres[id],B=A.tampon;
+    while(B.length>3)B.shift();
+    const n=B.length,L=n?B[n-1]:null;
+    let vis=A.vivant&&n>0&&t-L.ts<MULTI.PERIME&&L.e[0]===z;
+    if(vis){
+      const e=L.e;
+      /* LA TRAJECTOIRE : refaite à chaque état reçu (sa position, sa vitesse entre ses deux derniers états, sa rotation entre ces deux états) */
+      if(A.trajTs!==L.ts){
+        const P=n>1?B[n-2]:null,d=P?(L.ts-P.ts)/1000:0;
+        let vx=0,vy=0,vz=0,k=0;
+        if(P&&P.e[0]===e[0]&&d>.02&&d<.4){
+          vx=(e[2]-P.e[2])/d; vy=(e[3]-P.e[3])/d; vz=(e[4]-P.e[4])/d;
+          if(vx*vx+vy*vy+vz*vz>MULTI.VMAX*MULTI.VMAX){ vx=vy=vz=0; } else k=1/d;
+        }
+        const nv={ts:L.ts,x:e[2],y:e[3],z:e[4],vx:vx,vy:vy,vz:vz,qa:P?[P.e[5],P.e[6],P.e[7],P.e[8]]:null,qb:[e[5],e[6],e[7],e[8]],k:k};
+        /* la continuité : là où l'ancienne trajectoire (et son écart pas encore fondu) mettait la caisse À CETTE IMAGE, la nouvelle la met aussi */
+        if(A.traj&&A.disp){
+          const h0=MULTI.prolonge(A.traj,t),h1=MULTI.prolonge(nv,t);
+          const ex=A.traj.x+A.traj.vx*h0+A.err[0]-(nv.x+nv.vx*h1),ey=A.traj.y+A.traj.vy*h0+A.err[1]-(nv.y+nv.vy*h1),ez=A.traj.z+A.traj.vz*h0+A.err[2]-(nv.z+nv.vz*h1);
+          if(ex*ex+ey*ey+ez*ez<MULTI.SAUT*MULTI.SAUT){ A.err[0]=ex; A.err[1]=ey; A.err[2]=ez; } else{ A.err[0]=A.err[1]=A.err[2]=0; A.qOk=false; }
+        }else{ A.err=[0,0,0]; A.qOk=false; }
+        A.traj=nv; A.trajTs=L.ts;
+      }
+      /* l'écart fond */
+      const dtI=A.dispT?Math.max(0,Math.min(.25,(t-A.dispT)/1000)):0,f=Math.exp(-dtI*1000/MULTI.LISSE);
+      A.err[0]*=f; A.err[1]*=f; A.err[2]*=f;
+      const R=A.traj,h=MULTI.prolonge(R,t);
+      const x=R.x+R.vx*h+A.err[0],y=R.y+R.vy*h+A.err[1],w=R.z+R.vz*h+A.err[2];
+      A.aff=[x,y,w]; A.affT=t; A.disp=true; A.dispT=t;
+      if(!A.maille)try{ A.maille=MULTI.maille(A); }catch(e){ A.maille=null; }
+      if(A.maille){
+        A.maille.position.set(x,y,w);
+        /* l'orientation visée : la dernière reçue, tournée encore du même pas (au plus 150 ms de plus), puis rejointe en douceur */
+        MULTI._qb.set(R.qb[0],R.qb[1],R.qb[2],R.qb[3]);
+        if(R.qa&&R.k){ MULTI._qa.set(R.qa[0],R.qa[1],R.qa[2],R.qa[3]); MULTI._qa.slerp(MULTI._qb,1+Math.min(.15,h)*R.k); MULTI._qb.copy(MULTI._qa).normalize(); }
+        if(!A.qOk){ A.maille.quaternion.copy(MULTI._qb); A.qOk=true; }
+        else A.maille.quaternion.slerp(MULTI._qb,1-Math.exp(-dtI*1000/MULTI.LISSE_ROT)).normalize();
+      }
+    }else{ A.disp=false; A.dispT=0; A.traj=null; A.trajTs=null; }
+    A.vu=vis; if(A.maille)A.maille.visible=vis;
+  }
+};
+/* le temps (s) de trajectoire prolongée à l'heure t : depuis l'état R, borné à PROLONGE (une heure un peu plus vieille que l'état, à cause du calage des horloges, recule un peu) */
+MULTI.prolonge=function(R,t){ return Math.max(-.066,Math.min(MULTI.PROLONGE,t-R.ts)/1000); };
+/* L'AFFICHAGE D'AVANT (jusqu'au 12/12) : 120 ms en retard, entre deux états reçus. Gardé pour `?present=0` (comparer) */
+MULTI.montrerPasse=function(t){
   const T=t-MULTI.RETARD,z=runStats.zones|0;
   if(!MULTI._qa){ MULTI._qa=new THREE.Quaternion(); MULTI._qb=new THREE.Quaternion(); }
   for(const id in MULTI.autres){

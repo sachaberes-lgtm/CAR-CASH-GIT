@@ -104447,7 +104447,70 @@ MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses
   const toit=new THREE.Mesh(new THREE.BoxGeometry(w*.8,h*.4,l*.45),mat); toit.position.set(0,h*.9,-l*.05); g.add(toit);
   g.visible=false; scene.add(g); return g;
 };
+/* ===== LES AUTRES AU PRÉSENT (2026-12-12, session des chocs — passation DA, M22 : « les afficher à leur place du moment avant de livrer les chocs ») =====
+   AVANT : chaque adversaire était montré 120 ms en retard, entre deux états reçus (MULTI.montrerPasse, plus bas). Fluide et exact… pour le passé : à 200 km/h
+   il était dessiné 7 m derrière sa vraie place, et dans un coup d'épaule il semblait en arrière du contact.
+   MAINTENANT : on prolonge sa trajectoire depuis son DERNIER état reçu jusqu'à l'heure commune de l'image (sa vitesse = l'écart entre ses deux derniers
+   états), et quand un état neuf arrive, l'écart entre l'ancienne trajectoire et la nouvelle n'est pas sauté : il fond en LISSE ms (on ne voit pas de
+   téléportation). Un écart de plus de SAUT m (portail, chute, réapparition) n'est pas lissé. Sans état neuf, on prolonge PROLONGE ms au plus, puis la caisse
+   s'arrête au bout de sa trajectoire. `?present=0` rend l'affichage d'avant (pour comparer). Mesuré par tests/clients-reels.cjs (« M22 »). */
+MULTI.PRESENT=!/[?&]present=0/.test(location.search);
+MULTI.PROLONGE=300;        /* ms : au plus ce temps de trajectoire prolongée au-delà du dernier état reçu */
+MULTI.LISSE=60;            /* ms : l'écart entre deux trajectoires successives fond à ce rythme (exponentielle). Rejoué hors ligne le 12/12 (60, 110, 200) : 60 garde la caisse fluide et perd le moins de justesse */
+MULTI.LISSE_ROT=60;        /* ms : l'orientation montrée rejoint celle visée à ce rythme */
+MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre */
+MULTI.VMAX=250;            /* m/s : une « vitesse » plus grande entre deux états est un saut (portail, réapparition), pas un mouvement */
 MULTI.montrer=function(t){
+  if(!MULTI.PRESENT)return MULTI.montrerPasse(t);
+  const z=runStats.zones|0;
+  if(!MULTI._qa){ MULTI._qa=new THREE.Quaternion(); MULTI._qb=new THREE.Quaternion(); }
+  for(const id in MULTI.autres){
+    const A=MULTI.autres[id],B=A.tampon;
+    while(B.length>3)B.shift();
+    const n=B.length,L=n?B[n-1]:null;
+    let vis=A.vivant&&n>0&&t-L.ts<MULTI.PERIME&&L.e[0]===z;
+    if(vis){
+      const e=L.e;
+      /* LA TRAJECTOIRE : refaite à chaque état reçu (sa position, sa vitesse entre ses deux derniers états, sa rotation entre ces deux états) */
+      if(A.trajTs!==L.ts){
+        const P=n>1?B[n-2]:null,d=P?(L.ts-P.ts)/1000:0;
+        let vx=0,vy=0,vz=0,k=0;
+        if(P&&P.e[0]===e[0]&&d>.02&&d<.4){
+          vx=(e[2]-P.e[2])/d; vy=(e[3]-P.e[3])/d; vz=(e[4]-P.e[4])/d;
+          if(vx*vx+vy*vy+vz*vz>MULTI.VMAX*MULTI.VMAX){ vx=vy=vz=0; } else k=1/d;
+        }
+        const nv={ts:L.ts,x:e[2],y:e[3],z:e[4],vx:vx,vy:vy,vz:vz,qa:P?[P.e[5],P.e[6],P.e[7],P.e[8]]:null,qb:[e[5],e[6],e[7],e[8]],k:k};
+        /* la continuité : là où l'ancienne trajectoire (et son écart pas encore fondu) mettait la caisse À CETTE IMAGE, la nouvelle la met aussi */
+        if(A.traj&&A.disp){
+          const h0=MULTI.prolonge(A.traj,t),h1=MULTI.prolonge(nv,t);
+          const ex=A.traj.x+A.traj.vx*h0+A.err[0]-(nv.x+nv.vx*h1),ey=A.traj.y+A.traj.vy*h0+A.err[1]-(nv.y+nv.vy*h1),ez=A.traj.z+A.traj.vz*h0+A.err[2]-(nv.z+nv.vz*h1);
+          if(ex*ex+ey*ey+ez*ez<MULTI.SAUT*MULTI.SAUT){ A.err[0]=ex; A.err[1]=ey; A.err[2]=ez; } else{ A.err[0]=A.err[1]=A.err[2]=0; A.qOk=false; }
+        }else{ A.err=[0,0,0]; A.qOk=false; }
+        A.traj=nv; A.trajTs=L.ts;
+      }
+      /* l'écart fond */
+      const dtI=A.dispT?Math.max(0,Math.min(.25,(t-A.dispT)/1000)):0,f=Math.exp(-dtI*1000/MULTI.LISSE);
+      A.err[0]*=f; A.err[1]*=f; A.err[2]*=f;
+      const R=A.traj,h=MULTI.prolonge(R,t);
+      const x=R.x+R.vx*h+A.err[0],y=R.y+R.vy*h+A.err[1],w=R.z+R.vz*h+A.err[2];
+      A.aff=[x,y,w]; A.affT=t; A.disp=true; A.dispT=t;
+      if(!A.maille)try{ A.maille=MULTI.maille(A); }catch(e){ A.maille=null; }
+      if(A.maille){
+        A.maille.position.set(x,y,w);
+        /* l'orientation visée : la dernière reçue, tournée encore du même pas (au plus 150 ms de plus), puis rejointe en douceur */
+        MULTI._qb.set(R.qb[0],R.qb[1],R.qb[2],R.qb[3]);
+        if(R.qa&&R.k){ MULTI._qa.set(R.qa[0],R.qa[1],R.qa[2],R.qa[3]); MULTI._qa.slerp(MULTI._qb,1+Math.min(.15,h)*R.k); MULTI._qb.copy(MULTI._qa).normalize(); }
+        if(!A.qOk){ A.maille.quaternion.copy(MULTI._qb); A.qOk=true; }
+        else A.maille.quaternion.slerp(MULTI._qb,1-Math.exp(-dtI*1000/MULTI.LISSE_ROT)).normalize();
+      }
+    }else{ A.disp=false; A.dispT=0; A.traj=null; A.trajTs=null; }
+    A.vu=vis; if(A.maille)A.maille.visible=vis;
+  }
+};
+/* le temps (s) de trajectoire prolongée à l'heure t : depuis l'état R, borné à PROLONGE (une heure un peu plus vieille que l'état, à cause du calage des horloges, recule un peu) */
+MULTI.prolonge=function(R,t){ return Math.max(-.066,Math.min(MULTI.PROLONGE,t-R.ts)/1000); };
+/* L'AFFICHAGE D'AVANT (jusqu'au 12/12) : 120 ms en retard, entre deux états reçus. Gardé pour `?present=0` (comparer) */
+MULTI.montrerPasse=function(t){
   const T=t-MULTI.RETARD,z=runStats.zones|0;
   if(!MULTI._qa){ MULTI._qa=new THREE.Quaternion(); MULTI._qb=new THREE.Quaternion(); }
   for(const id in MULTI.autres){
@@ -104510,20 +104573,29 @@ window.dbgMulti=function(){
    derrière perd de la vitesse, celle de devant en prend un peu. Un bot rejoué ne dévie pas (sa course est enregistrée) : seul le joueur est poussé.
    UNE PAIRE NE SE TOUCHE QU'APRÈS S'ÊTRE ÉCARTÉE : au départ tout le monde est au même endroit, et après un choc on ne re-choque pas sur place.
 
-   Ce qui reste à décider avec Léo (passation DA) : la force, le son, l'image du choc ; le départ en grille ; montrer les autres « au présent »
-   (aujourd'hui on les VOIT un peu en arrière de l'endroit où le choc est jugé). window.dbgChocs() rend l'état. */
+   (2026-12-12) LES AUTRES SONT MONTRÉS AU PRÉSENT (M22, MULTI.montrer) : le contact est jugé sur ce que le joueur voit (C.contacts). Règles posées le
+   12/12, à valider par Sacha au banc (`?banc=chocs`, multi-banc.js) : force moyenne (FORCE), la plus rapide gagne (GAGNE), 3 s sans choc au départ et 1 s
+   après chaque choc (PROTEGE_DEPART, PROTEGE ; le serveur fait les mêmes). L'IMAGE du choc est à la session esthétique : MULTI.sur.choc(MULTI.C.dernier).
+   window.dbgChocs() rend l'état. */
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
 const C=MULTI.C={
-  on:false,                 /* cette course a des chocs (dit par le serveur au départ) */
+  on:false,                 /* cette course a des chocs (dit par le serveur au départ ; allumés par défaut depuis le 12/12) */
   LONG:4.2,LARG:1.9,HAUT:1.6, /* la boîte de contact entre deux centres de caisse (m) : en long, en travers, en hauteur */
   MARGE:1,                  /* écartées = hors de la boîte agrandie d'autant (m) */
-  POUSSE:5,                 /* la vitesse de travers donnée par un choc (m/s)… */
-  AMORTI:5,                 /* …qui s'éteint à ce rythme (1/s) : ~1 m de travers en tout */
+  /* LA SENSATION (2026-12-12, session des chocs — à faire valider par Sacha au banc, `?banc=chocs`) */
+  FORCE:2.5,                /* m : le déport en travers d'un choc égal (« moyenne » : on peut sortir quelqu'un qui roule au bord ; 1 m jusqu'au 12/12)… */
+  AMORTI:5,                 /* …donné en une demi-seconde : la vitesse de travers s'éteint à ce rythme (1/s) */
+  GAGNE:1,                  /* LA PLUS RAPIDE GAGNE : 1 oui (la plus rapide est moins poussée, l'autre plus), 0 non (poussée égale) */
+  DV:25,                    /* m/s (90 km/h) d'écart de vitesse pour l'avantage complet : la plus rapide ×0,4, la plus lente ×1,6 */
   FREIN:.88,ELAN:1.03,      /* la vitesse de celle de derrière, de celle de devant */
-  hist:[],paires:{},pousse:0,dits:0,recus:0,dernier:null,_imgA:0,F:null
+  PROTEGE_DEPART:3000,      /* ms : aucun choc pendant ce temps après le départ */
+  PROTEGE:1000,             /* ms : après un choc, on ne peut plus être choqué pendant ce temps (le serveur fait la même règle) */
+  hist:[],paires:{},pousse:0,dits:0,recus:0,dernier:null,dernierA:0,_imgA:0,F:null
 };
-C.remise=function(on){ C.on=!!on; C.hist.length=0; C.paires={}; C.pousse=0; C.dits=0; C.recus=0; C.dernier=null; };
+C.remise=function(on){ C.on=!!on; C.hist.length=0; C.paires={}; C.pousse=0; C.dits=0; C.recus=0; C.dernier=null; C.dernierA=0; };
+/* protégé (pas de choc à juger) : avant la fin de la protection du départ, ou juste après un choc */
+C.protege=function(t){ const t0=MULTI.course&&MULTI.course.t0; return !t0||t<t0+C.PROTEGE_DEPART||t-C.dernierA<C.PROTEGE; };
 C.paire=function(id){ return C.paires[id]||(C.paires[id]={libre:false,ditA:0}); };
 
 /* à chaque image d'une course : la poussée en cours, puis la recherche d'un contact */
@@ -104535,6 +104607,7 @@ C.image=function(){
     C.pousse*=Math.exp(-dt*C.AMORTI); if(Math.abs(C.pousse)<.05)C.pousse=0;
   }
   if(MULTI._retenue||MULTI._mortDite||paused)return;
+  if(MULTI.PRESENT)return C.contacts();
   const t=MULTI.heure(),H=C.hist,z=runStats.zones|0;
   H.push({t:t,s:s,lat:lat,sol:mode==='drive',z:z,cote:side<0?-1:1});
   while(H.length>2&&H[1].t<t-600)H.shift();
@@ -104554,6 +104627,54 @@ C.image=function(){
     const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
     const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr);
     if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE){ P.libre=true; continue; }
+    if(!C.protege(t)&&P.libre&&al<C.LONG&&at<C.LARG&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
+      P.ditA=t; C.dits++;
+      MULTI.dire({t:'choc',avec:id,cote:tr>=0?1:-1,long:Math.round(lg*10)/10});
+    }
+  }
+};
+
+/* LE CONTACT JUGÉ SUR CE QUE LE JOUEUR VOIT (2026-12-12, M22) : les autres sont montrés à leur place du moment (MULTI.montrer) ; on compare donc MA caisse
+   de maintenant à LEUR caisse montrée maintenant. Ce que l'on voit se toucher, se touche. Chacun juge chez soi (l'autre voit la même scène, à l'erreur de
+   prolongement près, mesurée sous le mètre) et le serveur ne garde qu'un choc par paire. */
+C.contacts=function(){
+  if(mode!=='drive')return;
+  const t=MULTI.heure(),z=runStats.zones|0,prot=C.protege(t);
+  if(!C.F)C.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
+  const F=C.F; frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
+  const p=carGroup.position;
+  for(const id in MULTI.autres){
+    const A=MULTI.autres[id],B=A.tampon;
+    if(!A.vivant||!A.vu||!A.aff||Math.abs(A.affT-t)>60||!B.length)continue;
+    const e=B[B.length-1].e; if(e[0]!==z||e[10])continue; /* une autre piste, ou en l'air */
+    const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
+    const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
+    const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr);
+    if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE){ P.libre=true; continue; }
+    if(!prot&&P.libre&&al<C.LONG&&at<C.LARG&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
+      P.ditA=t; C.dits++;
+      MULTI.dire({t:'choc',avec:id,cote:tr>=0?1:-1,long:Math.round(lg*10)/10});
+    }
+  }
+};
+
+/* LE CONTACT JUGÉ SUR CE QUE LE JOUEUR VOIT (2026-12-12, M22) : les autres sont montrés à leur place du moment (MULTI.montrer) ; on compare donc MA caisse
+   de maintenant à LEUR caisse montrée maintenant. Ce que l'on voit se toucher, se touche. Chacun juge chez soi (l'autre voit la même scène, à l'erreur de
+   prolongement près, mesurée sous le mètre) et le serveur ne garde qu'un choc par paire. */
+C.contacts=function(){
+  if(mode!=='drive')return;
+  const t=MULTI.heure(),z=runStats.zones|0;
+  if(!C.F)C.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
+  const F=C.F; frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
+  const p=carGroup.position;
+  for(const id in MULTI.autres){
+    const A=MULTI.autres[id],B=A.tampon;
+    if(!A.vivant||!A.vu||!A.aff||Math.abs(A.affT-t)>60||!B.length)continue;
+    const e=B[B.length-1].e; if(e[0]!==z||e[10])continue; /* une autre piste, ou en l'air */
+    const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
+    const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
+    const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr);
+    if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE){ P.libre=true; continue; }
     if(P.libre&&al<C.LONG&&at<C.LARG&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
       P.ditA=t; C.dits++;
       MULTI.dire({t:'choc',avec:id,cote:tr>=0?1:-1,long:Math.round(lg*10)/10});
@@ -104569,13 +104690,20 @@ C.recu=function(m){
   else if(m.b===moi){ autre=m.a; signe=m.cote; lg=-m.long; }
   else return;
   C.paire(autre).libre=false; C.recus++;
-  C.dernier={avec:autre,signe:signe,long:lg,a:MULTI.heure()};
+  /* LA PLUS RAPIDE GAGNE : chacun compare sa vitesse (celle du compteur) à celle que l'autre a dite dans son dernier état ; les deux font le même calcul */
+  const A=MULTI.autres[autre],eA=A&&A.tampon.length?A.tampon[A.tampon.length-1].e:null;
+  const vMoi=vKmh()/3.6,vAutre=eA?eA[9]:vMoi;
+  const part=C.GAGNE?1+.6*Math.max(-1,Math.min(1,(vAutre-vMoi)/C.DV)):1,force=C.FORCE*part;
+  const t=MULTI.heure(); C.dernierA=t;
+  const point=A&&A.aff?[(A.aff[0]+carGroup.position.x)/2,(A.aff[1]+carGroup.position.y)/2,(A.aff[2]+carGroup.position.z)/2]:[carGroup.position.x,carGroup.position.y,carGroup.position.z];
+  C.dernier={avec:autre,signe:signe,long:lg,force:Math.round(force*100)/100,point:point,bot:!!(A&&A.bot),a:t};
   if(mode==='drive'&&!gameOver&&!MULTI._mortDite){
-    C.pousse=Math.max(-2*C.POUSSE,Math.min(2*C.POUSSE,C.pousse+signe*C.POUSSE));
+    const P0=force*C.AMORTI; /* déport total = vitesse de travers ÷ amorti */
+    C.pousse=Math.max(-2*P0,Math.min(2*P0,C.pousse+signe*P0));
     if(lg>1.5)vA*=C.FREIN; else if(lg<-1.5)vA*=C.ELAN; /* l'autre est devant moi : je tape, je perds de la vitesse */
     try{ hap(30); }catch(e){}
   }
-  MULTI.appel('choc',m);
+  MULTI.appel('choc',C.dernier);
 };
 
 /* branché sur le cœur sans le modifier : les messages et l'image passent d'abord par ici */
@@ -104587,6 +104715,113 @@ MULTI.recu=function(m){
 };
 MULTI.image=function(){ image0(); try{ C.image(); }catch(e){ console.warn('MULTI.C.image',e); } };
 window.dbgChocs=function(){ return {on:C.on,dits:C.dits,recus:C.recus,pousse:Math.round(C.pousse*100)/100,dernier:C.dernier,lat:Math.round(lat*100)/100}; };
+})();
+/* ===== LE BANC DES CHOCS (2026-12-12, session des chocs — passation DA, questions 19 à 22 : « fais d'abord un banc à deux voitures pour sentir la force ») =====
+   `?banc=chocs` SEULEMENT (sans ce paramètre, ce morceau ne fait rien : ni le solo ni le multijoueur ne changent). Lancer : serveur-multi/BANC-CHOCS.cmd.
+   Dans une salle SURVIVANT, cette page fait entrer un 2e joueur, LE SPARRING : une vraie prise vers le vrai serveur, tenue par cette page. Il roule sur la même
+   piste, à ta hauteur, et vient te mettre des coups d'épaule (de côté, et de temps en temps par derrière). Il est montré comme un adversaire réel (prolongé,
+   lissé), les chocs passent par l'arbitrage du serveur, et lui aussi est poussé : on peut le jeter dans le vide.
+   LE PANNEAU (en haut à gauche) règle en direct : la FORCE (douce 1 m · moyenne 2,5 m · forte 5 m), QUI GAGNE (la plus rapide · égalité), le RÉSEAU simulé
+   (0 · 70 · 140 ms entre le sparring et toi : 141 ms = la médiane mesurée par le tunnel le 12/12), le SPARRING (attaque · passif : il reste à côté, à toi
+   d'aller le pousser), et L'AFFICHAGE des autres (au présent · 120 ms en retard, l'ancien) pour voir ce que M22 a changé. */
+(function(){
+if(!/[?&]banc=chocs/.test(location.search)||typeof MULTI!=='object'||!MULTI||!MULTI.C)return;
+const C=MULTI.C;
+const SP=MULTI.banc={ws:null,id:null,t0:0,mort:false,s:0,ds:0,lat:0,pousse:0,v:0,envoiA:0,LAT:0,attaque:true,cycle:0,chocs:0,F:null,q:null,m4:null};
+const heure=function(){ return MULTI.heure(); };
+SP.dire=function(o){ const w=SP.ws; if(!w)return; const x=JSON.stringify(o); const f=function(){ if(w.readyState===1)w.send(x); }; if(SP.LAT>0)setTimeout(f,SP.LAT); else f(); };
+SP.ouvrir=function(code){
+  if(SP.ws)return;
+  const w=new WebSocket(MULTI.url||MULTI.adresse()); SP.ws=w;
+  w.onopen=function(){ w.send(JSON.stringify({t:'rejoindre',code:code,pseudo:'SPARRING',voiture:0,v:MULTI.PROTO})); };
+  w.onmessage=function(ev){ let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(SP.LAT>0)setTimeout(function(){ SP.recu(m); },SP.LAT); else SP.recu(m); };
+  w.onclose=function(){ if(SP.ws===w){ SP.ws=null; SP.id=null; } };
+};
+SP.fermer=function(){ const w=SP.ws; SP.ws=null; SP.id=null; if(w)try{ w.send(JSON.stringify({t:'quitter'})); w.close(); }catch(e){} };
+SP.recu=function(m){
+  if(m.t==='bienvenue'){ SP.id=m.id; SP.dire({t:'pret',v:true}); }
+  else if(m.t==='salle'&&m.phase==='attente'){ const j=m.joueurs.find(function(x){ return x.id===SP.id; }); if(j&&!j.pret)SP.dire({t:'pret',v:true}); } /* revenu en salle après une course : de nouveau prêt */
+  else if(m.t==='depart'){ SP.t0=0; SP.mort=false; SP.ds=0; SP.lat=0; SP.pousse=0; SP.cycle=0; SP.chocs=0; SP.dire({t:'charge'}); }
+  else if(m.t==='feu')SP.t0=m.t0;
+  else if(m.t==='choc'&&SP.id){
+    /* le sparring est poussé à son tour, avec la même règle que le joueur (multi-chocs.js, C.recu) */
+    let signe; if(m.a===SP.id)signe=-m.cote; else if(m.b===SP.id)signe=m.cote; else return;
+    const vMoi=vKmh()/3.6,part=C.GAGNE?1+.6*Math.max(-1,Math.min(1,(vMoi-SP.v)/C.DV)):1;
+    SP.pousse+=signe*C.FORCE*part*C.AMORTI; SP.chocs++; SP.pause=heure()+900;
+  }
+};
+/* la place du sparring à chaque image : à ta hauteur (ds), à une place en travers visée, plus la poussée reçue */
+SP.image=function(){
+  const n=performance.now(),dt=Math.min(.05,Math.max(0,(n-(SP._imgA||n))/1000)); SP._imgA=n;
+  if(!MULTI.on||!SP.id||!SP.t0||SP.mort)return;
+  const t=heure(); if(t<SP.t0||MULTI._retenue)return;
+  const tc=(t-SP.t0)/1000,RH=ROAD_HALF;
+  let cible,dsC=0;
+  if(SP.attaque){
+    /* un cycle de 7 s : 3 s à côté, 1,2 s de coup d'épaule, puis il s'écarte ; un cycle sur trois, il arrive PAR DERRIÈRE dans ta ligne */
+    const k=Math.floor(tc/7),u=tc-k*7,cote=(k%2)?-1:1,derriere=k%3===2;
+    if(derriere){ cible=lat; dsC=u<1?-16:Math.min(4,-16+(u-1)*7); if(u>4.5)cible=lat+cote*5; }
+    else{ cible=lat+cote*(u>=3&&u<4.2?0.6:4.5); dsC=0; }
+  }else{ cible=Math.max(-RH+2,Math.min(RH-2,lat+3.2)); dsC=0; }
+  if(SP.pause&&t<SP.pause)cible=SP.lat; /* juste après un choc, il se laisse pousser */
+  const vLat=8,ddS=Math.max(-8,Math.min(8,(dsC-SP.ds)*2));
+  SP.ds+=ddS*dt;
+  SP.lat+=Math.max(-vLat*dt,Math.min(vLat*dt,cible-SP.lat))+SP.pousse*dt;
+  SP.pousse*=Math.exp(-dt*C.AMORTI); if(Math.abs(SP.pousse)<.05)SP.pousse=0;
+  if(SP.pousse===0&&Math.abs(SP.lat)>RH-1&&Math.abs(cible)<Math.abs(SP.lat))SP.lat=Math.sign(SP.lat)*(RH-1); /* il ne sort pas tout seul de la route */
+  SP.v=vKmh()/3.6+ddS;
+  if(Math.abs(SP.lat)>RH+1){ SP.mort=true; SP.dire({t:'mort',cause:'dans le vide'}); SP.note='LE SPARRING EST TOMBÉ DANS LE VIDE'; return; }
+  if(t-SP.envoiA<1000/MULTI.HZ-8)return;
+  SP.envoiA=t;
+  if(!SP.F){ SP.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()}; SP.q=new THREE.Quaternion(); SP.m4=new THREE.Matrix4(); SP.x=new THREE.Vector3(); }
+  const F=SP.F,sS=s+SP.ds; frameAt(sS,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
+  const p=SP.x.copy(F.p).addScaledVector(F.b,SP.lat).addScaledVector(F.n,side<0?THICK:0);
+  SP.m4.makeBasis(new THREE.Vector3().crossVectors(F.n,F.t).normalize(),F.n,F.t); SP.q.setFromRotationMatrix(SP.m4);
+  const k=function(v,d){ return Math.round(v*d)/d; },z=runStats.zones|0;
+  SP.dire({t:'etat',ts:Math.round(t),e:[z,k(MULTI._base+Math.max(0,sS),10),k(p.x,100),k(p.y,100),k(p.z,100),k(SP.q.x,1000),k(SP.q.y,1000),k(SP.q.z,1000),k(SP.q.w,1000),k(SP.v,10),0]});
+};
+
+/* LE PANNEAU */
+const R={force:[['DOUCE',1],['MOYENNE',2.5],['FORTE',5]],gagne:[['LA PLUS RAPIDE',1],['ÉGALITÉ',0]],reseau:[['0 ms',0],['70 ms',70],['140 ms',140]],
+         sparring:[['ATTAQUE',true],['PASSIF',false]],affichage:[['AU PRÉSENT',true],['120 ms EN RETARD',false]]};
+const lire={force:function(){ return C.FORCE; },gagne:function(){ return C.GAGNE; },reseau:function(){ return SP.LAT; },sparring:function(){ return SP.attaque; },affichage:function(){ return MULTI.PRESENT; }};
+const poser={force:function(v){ C.FORCE=v; },gagne:function(v){ C.GAGNE=v; },reseau:function(v){ SP.LAT=v; },sparring:function(v){ SP.attaque=v; },affichage:function(v){ MULTI.PRESENT=v; }};
+let P=null,Pinfo=null;
+SP.panneau=function(){
+  if(P)return;
+  P=document.createElement('div'); P.id='bancChocs';
+  P.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;background:rgba(10,4,24,.82);color:#fff;font:12px/1.35 monospace;padding:8px 10px;border-radius:8px;max-width:330px;pointer-events:auto';
+  let h='<b>BANC DES CHOCS</b><br>';
+  for(const k in R){ h+='<div style="margin-top:4px">'+k.toUpperCase()+' : '; R[k].forEach(function(o,i){ h+='<button data-k="'+k+'" data-i="'+i+'" style="font:11px monospace;margin:1px;padding:2px 5px;border-radius:4px;border:1px solid #888;cursor:pointer">'+o[0]+'</button>'; }); h+='</div>'; }
+  h+='<div id="bancInfo" style="margin-top:6px;color:#ffd84a"></div>';
+  P.innerHTML=h; document.body.appendChild(P); Pinfo=P.querySelector('#bancInfo');
+  P.addEventListener('pointerdown',function(ev){ ev.stopPropagation(); });
+  P.addEventListener('click',function(ev){ const b=ev.target.closest('button'); if(!b)return; ev.stopPropagation(); poser[b.dataset.k](R[b.dataset.k][+b.dataset.i][1]); SP.maj(); b.blur(); });
+  SP.maj();
+};
+SP.maj=function(){
+  if(!P)return;
+  P.querySelectorAll('button').forEach(function(b){ const on=R[b.dataset.k][+b.dataset.i][1]===lire[b.dataset.k](); b.style.background=on?'#ffd84a':'#222'; b.style.color=on?'#000':'#ddd'; });
+  const d=C.dernier;
+  if(Pinfo)Pinfo.innerHTML=(SP.id?'sparring : '+(SP.mort?'éliminé':'en piste'):'sparring : en attente d\'une salle')+' · chocs subis '+C.recus+' · donnés au sparring '+SP.chocs+
+    (function(){ const A=SP.id&&MULTI.autres[SP.id]; if(!A||!A.aff)return ''; const p=carGroup.position; return '<br>vu '+(A.vu?'oui':'non')+' · à '+Math.hypot(A.aff[0]-p.x,A.aff[1]-p.y,A.aff[2]-p.z).toFixed(1)+' m de toi'; })()+
+    (d?'<br>dernier : poussé de '+d.force.toFixed(1)+' m '+(d.signe>0?'à droite':'à gauche')+(d.long>1.5?', tu as tapé par derrière (−12 %)':d.long<-1.5?', tapé par derrière (+3 %)':''):'')+(SP.note?'<br>'+SP.note:'');
+};
+
+/* branché sur le cœur et les chocs sans les modifier */
+const recu0=MULTI.recu,image0=MULTI.image,quitter0=MULTI.quitter;
+MULTI.recu=function(m){
+  const r=recu0(m);
+  try{
+    /* je suis l'hôte d'une salle en attente : le sparring entre */
+    if((m.t==='bienvenue'||m.t==='salle')&&MULTI.moi&&MULTI.salle&&MULTI.salle.phase==='attente'&&MULTI.salle.hote===MULTI.moi.id&&!SP.ws)SP.ouvrir(MULTI.salle.code);
+    if(m.t==='depart'){ SP.note=''; SP.panneau(); }
+  }catch(e){ console.warn('banc',e); }
+  return r;
+};
+MULTI.image=function(){ image0(); try{ SP.image(); if(P&&(SP._majA=(SP._majA|0)+1)%15===0)SP.maj(); }catch(e){ console.warn('banc image',e); } };
+MULTI.quitter=function(){ SP.fermer(); return quitter0.apply(this,arguments); };
+window.dbgBanc=function(){ return {id:SP.id,lien:SP.ws?SP.ws.readyState:-1,t0:SP.t0,ds:Math.round(SP.ds*10)/10,lat:Math.round(SP.lat*10)/10,pousse:Math.round(SP.pousse*10)/10,mort:SP.mort,chocs:SP.chocs,LAT:SP.LAT,force:C.FORCE,gagne:C.GAGNE,present:MULTI.PRESENT}; };
 })();
 /* ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent. Le mode solo il est à gauche, le mode survivant il est à droite ») =====
    LE SQUELETTE, sans direction artistique (autre session) : le parcours complet, branché sur multi-coeur.js par ses rappels MULTI.sur.*.

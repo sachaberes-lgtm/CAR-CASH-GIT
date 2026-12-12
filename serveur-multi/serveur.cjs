@@ -35,8 +35,10 @@ const REGLAGES={
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
   jeu:process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE'),  /* le dossier du jeu, servi par le même port (vide : non servi) */
   avecSW:false,
-  chocs:process.env.CHOCS==='1', /* (jalon 5) les chocs entre voitures : COUPÉS par défaut (les caisses se traversent). CHOCS=1 les allume pour toutes les salles */
+  chocs:process.env.CHOCS!=='0', /* (jalon 5) les chocs entre voitures. (2026-12-12, session des chocs) ALLUMÉS par défaut ; CHOCS=0 les coupe (les caisses se traversent) */
   chocReposMs:900,        /* un seul choc par paire pendant ce temps (les deux joueurs signalent le même contact) */
+  chocDepartMs:3000,      /* (2026-12-12) aucun choc pendant ce temps après le départ (MULTI.C.PROTEGE_DEPART côté jeu) */
+  chocProtegeMs:1000,     /* (2026-12-12) une voiture qui vient d'être choquée ne l'est plus pendant ce temps, par personne (MULTI.C.PROTEGE) */
   chocPortee:20,          /* m : au-delà de cet écart entre les deux dernières poses connues, le choc est refusé */
   finSansHumain:true,     /* tous les humains éliminés : la course s'arrête (les bots restants classés devant, à la distance) */
   bots:process.env.BOTS||null,  /* le dossier des traces de bots (vide : serveur-multi/bots) — voir bots.cjs */
@@ -187,7 +189,7 @@ function demarrer(options){
     S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now();
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
     S.joueurs.forEach(function(j){
-      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot;
+      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0;
       j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,index:ib++,plan:p}):null;
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
@@ -316,7 +318,9 @@ function demarrer(options){
         if(j.e[0]!==k.e[0]||dx*dx+dy*dy+dz*dz>R.chocPortee*R.chocPortee){ stats.chocsRefuses++; return; }
         const cle=j.id<k.id?j.id+'|'+k.id:k.id+'|'+j.id;
         if(S.chocs[cle]&&t-S.chocs[cle]<R.chocReposMs){ stats.chocsRefuses++; return; }
-        S.chocs[cle]=t; stats.chocs++;
+        /* (2026-12-12) les protections : le départ, et une voiture qui vient d'être choquée (par n'importe qui) */
+        if(t<S.t0+R.chocDepartMs||t-(j.chocA||0)<R.chocProtegeMs||t-(k.chocA||0)<R.chocProtegeMs){ stats.chocsRefuses++; return; }
+        S.chocs[cle]=t; j.chocA=t; k.chocA=t; stats.chocs++;
         const c={t:'choc',a:j.id,b:k.id,cote:m.cote<0?-1:1,long:Math.max(-9,Math.min(9,+m.long||0))};
         envoyer(j.ws,c); if(!k.bot)envoyer(k.ws,c);
         return;
