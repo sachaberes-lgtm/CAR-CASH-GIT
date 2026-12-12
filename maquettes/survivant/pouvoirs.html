@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette — SURVIVANT, les fruits-pouvoirs</title>
+<!-- MAQUETTE (2026-12-12, session POUVOIRS du mode SURVIVANT) : three.js simplifié, AUCUN son, rien du jeu n'est chargé à part three et la police.
+     Ouvrir ce fichier (double-clic) ou le servir depuis la racine du dépôt.
+     Les cinq fruits validés par Sacha (12/12) : GRENADE (onde), ANANAS (bouclier), PASTÈQUE (flaque derrière), MÛRE (tache l'écran de tous les autres 5 s),
+     DURIAN (ralentit tous les autres 3 s). Aucun bouton en plus : le pouvoir part tout seul quand on prend le fruit.
+     Crochets : maq.donner('grenade'|'ananas'|'pasteque'|'mure'|'durian'), maq.adverse(kind), maq.vitrine(true|false), maq.etat(). -->
+<style>
+@font-face{font-family:'PS2P';src:url('../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2') format('woff2');font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0c0a1c;color:#eef;font:14px/1.45 system-ui,'Segoe UI',sans-serif}
+body{display:flex;gap:22px;align-items:center;justify-content:center;padding:14px;overflow:hidden}
+#tel{position:relative;flex:none;border-radius:30px;overflow:hidden;border:6px solid #1c1840;box-shadow:0 0 0 2px #3b347a,0 20px 60px #0009;background:#000;touch-action:none}
+#cv,#tache{display:block;position:absolute;inset:0;width:100%;height:100%}
+#tache{pointer-events:none}
+#hud{position:absolute;inset:0;pointer-events:none;font-family:'PS2P',monospace;text-shadow:0 2px 0 #141d3a}
+#gros{position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0;transition:opacity .25s}
+#gros b{display:block;font-size:24px;font-weight:400}
+#gros span{display:block;margin-top:10px;font-size:9px;color:#fff}
+#fil{position:absolute;top:14px;left:12px;right:12px;font-size:8px;line-height:1.9;color:#fff}
+#fil div{transition:opacity .4s}
+#etat{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:9px;color:#fff}
+#bord{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
+#cote{width:330px;max-height:100%;overflow:auto}
+#cote h1{font:400 13px 'PS2P',monospace;color:#ffd75e;margin-bottom:12px;line-height:1.6}
+#cote h2{font-size:12px;color:#9a93d8;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+#cote ul{margin-left:16px}
+#cote li{margin:2px 0}
+.rang{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 12px system-ui;background:#231e52;color:#fff;border:1px solid #4a42a0;border-radius:8px;padding:7px 9px;cursor:pointer}
+button:hover{background:#322a72}
+button.on{background:#ffd75e;color:#1a1640}
+.p{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div id="tel">
+  <canvas id="cv"></canvas>
+  <canvas id="tache"></canvas>
+  <div id="bord"></div>
+  <div id="hud">
+    <div id="fil"></div>
+    <div id="gros"><b></b><span></span></div>
+    <div id="etat"></div>
+  </div>
+</div>
+<div id="cote">
+  <h1>SURVIVANT<br>LES FRUITS-POUVOIRS</h1>
+  <ul>
+    <li>Gaz automatique. ← → ou un doigt à gauche / à droite.</li>
+    <li>Le fruit part tout seul quand on le prend.</li>
+    <li>Le premier qui prend un fruit l'a : il disparaît pour tous.</li>
+    <li>Les adversaires prennent aussi des fruits.</li>
+  </ul>
+  <h2>Me donner un fruit</h2>
+  <div class="rang" id="moi"></div>
+  <h2>Un adversaire prend</h2>
+  <div class="rang" id="eux"></div>
+  <h2>Voir</h2>
+  <div class="rang">
+    <button id="bVit">Vitrine des fruits</button>
+    <button id="bPause">Pause</button>
+    <button id="bRe">Recommencer</button>
+  </div>
+  <h2>Les 5 fruits</h2>
+  <ul id="liste"></ul>
+</div>
+
+<script src="../../VERSION%20PRINCIPALE/vendor/three.min.js"></script>
+<script>
+'use strict';
+const T3=THREE,$=function(s){return document.querySelector(s);};
+
+/* ===== LES CINQ FRUITS (2026-12-12, Sacha : « que des fruits », « pas de contrôle en plus ») ===== */
+const FR={
+  grenade: {nom:'GRENADE', sous:'ONDE DE CHOC',              col:'#ff3a55',txt:'Repousse les voitures autour de toi (12 m).'},
+  ananas:  {nom:'ANANAS',  sous:'BOUCLIER : 1 COUP',         col:'#ffd23a',txt:'Bloque un coup ou un pouvoir, n\'importe lequel.'},
+  pasteque:{nom:'PASTEQUE',sous:'FLAQUE DERRIERE TOI',       col:'#4fe07a',txt:'Qui roule dans la flaque glisse.'},
+  mure:    {nom:'MURE',    sous:'TOUS LES AUTRES : 5 S TACHES',col:'#b04cff',txt:'Tache l\'écran de tous les autres, 5 s.'},
+  durian:  {nom:'DURIAN',  sous:'TOUS LES AUTRES : RALENTIS 3 S',col:'#b8e03a',txt:'Ralentit tous les autres, 3 s.'}
+};
+const KINDS=Object.keys(FR);
+/* les réglages, un seul endroit */
+const K={
+  W:32,                 /* largeur de la route (m), sans mur : le bord, c'est le vide */
+  V:58,                 /* vitesse de croisière (m/s, ~210 km/h) */
+  ONDE_R:12,ONDE_F:15,  /* portée de la grenade (m), poussée en travers (m/s) au contact */
+  BOUCLIER_T:15,        /* l'ananas s'use au bout de 15 s s'il n'a rien bloqué */
+  FLAQUE_R:3.4,FLAQUE_T:10,GLISSE_T:.9,
+  MURE_T:5,DURIAN_T:3,DURIAN_V:.6,
+  ECART:75              /* un fruit tous les 75 m */
+};
+
+/* ----- outils ----- */
+let graine=11; const hasard=function(){ graine=(graine*48271)%2147483647; return graine/2147483647; };
+const borne=function(v,a,b){ return v<a?a:v>b?b:v; };
+function toile(w,h,f){ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); const t=new T3.CanvasTexture(c); t.anisotropy=4; return t; }
+const halo=toile(128,128,function(x){ const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.4,'rgba(255,255,255,.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,128,128); });
+const facette=function(c,extra){ return new T3.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.55,metalness:.05},extra||{})); };
+/* une teinte par facette, à peine variée : l'allure « pixel » des fruits du jeu */
+function nuancer(geo,c1,c2,f){
+  geo=geo.index?geo.toNonIndexed():geo; const p=geo.attributes.position,n=p.count,col=new Float32Array(n*3),a=new T3.Color(c1),b=new T3.Color(c2),k=new T3.Color(),v=new T3.Vector3();
+  for(let i=0;i<n;i+=3){ v.fromBufferAttribute(p,i); const u=f?f(v,i/3):hasard(); k.copy(a).lerp(b,u); for(let j=0;j<3;j++){ col[(i+j)*3]=k.r; col[(i+j)*3+1]=k.g; col[(i+j)*3+2]=k.b; } }
+  geo.setAttribute('color',new T3.BufferAttribute(col,3)); geo.computeVertexNormals(); return geo;
+}
+const teinte=function(extra){ return new T3.MeshStandardMaterial(Object.assign({vertexColors:true,flatShading:true,roughness:.5,metalness:.05},extra||{})); };
+
+/* ===== LE DESSIN DES FRUITS (rayon ~1 m ; posés sur la route à ×1,5) ===== */
+function fGrenade(){
+  const g=new T3.Group();
+  const corps=new T3.Mesh(nuancer(new T3.IcosahedronGeometry(1,1),0x9a0e22,0xd0243a),teinte({roughness:.35}));
+  corps.scale.set(1,.92,1); g.add(corps);
+  /* la couronne : six dents qui s'ouvrent */
+  const cou=new T3.Mesh(new T3.CylinderGeometry(.2,.26,.22,6),facette(0x6e0c1a)); cou.position.y=.95; g.add(cou);
+  for(let i=0;i<6;i++){ const a=i/6*Math.PI*2,d=new T3.Mesh(new T3.ConeGeometry(.09,.38,4),facette(0x7a1020));
+    d.position.set(Math.cos(a)*.17,1.17,Math.sin(a)*.17); d.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5); g.add(d); }
+  /* la fente : des grains de rubis qui brillent */
+  const gm=new T3.MeshStandardMaterial({color:0xff3a5c,emissive:0xb0102a,emissiveIntensity:.8,roughness:.15,flatShading:true});
+  for(let i=0;i<9;i++){ const s=new T3.Mesh(new T3.OctahedronGeometry(.11,0),gm),a=-.5+(i%3)*.32,y=-.25+Math.floor(i/3)*.27;
+    s.position.set(Math.sin(a)*.93,y,Math.cos(a)*.93); g.add(s); }
+  return g;
+}
+function fAnanas(){
+  const g=new T3.Group(),pts=[];
+  for(let i=0;i<=8;i++){ const u=i/8,y=-1.05+u*2.0; pts.push(new T3.Vector2(Math.max(.02,Math.sin(Math.PI*u)*.78*(1-.12*u)),y)); }
+  const geo=nuancer(new T3.LatheGeometry(pts,8),0x9a5a10,0xffc83a,function(v,f){ return ((f>>1)+Math.floor((v.y+2)*3))%2?.95:.2; });
+  g.add(new T3.Mesh(geo,teinte({roughness:.6})));
+  for(let i=0;i<9;i++){ const a=i/9*Math.PI*2,h=.9+(i%3)*.25,l=new T3.Mesh(new T3.ConeGeometry(.12,h,3),facette(i%2?0x2f8a2a:0x1f6a1e));
+    const o=i<3?.15:.45; l.position.set(Math.cos(a)*.12,.95+h*.42,Math.sin(a)*.12); l.rotation.set(Math.sin(a)*o,0,-Math.cos(a)*o); g.add(l); }
+  return g;
+}
+function fPasteque(){
+  /* une tranche en demi-lune, la chair en haut, l'écorce verte en bas */
+  const g=new T3.Group(),R=1.25,E=.5;
+  const arc=function(r0,r1){ const s=new T3.Shape(); s.absarc(0,0,r1,Math.PI,2*Math.PI,false); if(r0>0)s.absarc(0,0,r0,2*Math.PI,Math.PI,true); else s.lineTo(-r1,0); return s; };
+  const ex=function(sh,c){ const m=new T3.Mesh(new T3.ExtrudeGeometry(sh,{depth:E,bevelEnabled:false,curveSegments:10}),facette(c)); m.position.z=-E/2; return m; };
+  g.add(ex(arc(0,R-.2),0xe8283c)); g.add(ex(arc(R-.2,R-.12),0xf2f0d8)); g.add(ex(arc(R-.12,R),0x1f7a2a));
+  const pm=facette(0x140808);
+  for(let i=0;i<7;i++){ const a=Math.PI*(1.15+i*.1),r=.45+(i%2)*.3;
+    for(const z of [E/2+.01,-E/2-.01]){ const p=new T3.Mesh(new T3.SphereGeometry(.06,4,3),pm); p.scale.set(.7,1.3,.3); p.position.set(Math.cos(a)*r,Math.sin(a)*r,z); g.add(p); } }
+  g.position.y=.35; const h=new T3.Group(); h.add(g); return h;
+}
+function fMure(){
+  const g=new T3.Group(),m=teinte({roughness:.18,metalness:.15}),N=26;
+  for(let i=0;i<N;i++){ const y=1-(i+.5)/N*2,r=Math.sqrt(1-y*y),a=i*2.39996;
+    const b=new T3.Mesh(nuancer(new T3.IcosahedronGeometry(.3,1),0x1e0630,0x6a24a0),m);
+    b.position.set(Math.cos(a)*r*.72,y*.9,Math.sin(a)*r*.72); g.add(b); }
+  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2,s=new T3.Mesh(new T3.ConeGeometry(.08,.42,3),facette(0x3c8a2c));
+    s.position.set(Math.cos(a)*.18,1.05,Math.sin(a)*.18); s.rotation.set(Math.sin(a)*1.2,0,-Math.cos(a)*1.2); g.add(s); }
+  const q=new T3.Mesh(new T3.CylinderGeometry(.04,.05,.35,4),facette(0x4a3a18)); q.position.y=1.22; g.add(q);
+  return g;
+}
+function fDurian(){
+  const g=new T3.Group(),base=new T3.IcosahedronGeometry(1,1);
+  const c=new T3.Mesh(nuancer(base.clone(),0x6a7a1a,0x9aae2e),teinte({roughness:.7})); c.scale.set(1,1.15,1); g.add(c);
+  /* les épines, une par sommet */
+  const pos=base.attributes.position,vu={},sm=facette(0x5a6614),up=new T3.Vector3(0,1,0),v=new T3.Vector3();
+  for(let i=0;i<pos.count;i++){ v.fromBufferAttribute(pos,i); const k=v.x.toFixed(2)+','+v.y.toFixed(2)+','+v.z.toFixed(2); if(vu[k])continue; vu[k]=1;
+    const s=new T3.Mesh(new T3.ConeGeometry(.15,.42,4),sm); const n=v.clone().normalize(); s.position.set(v.x*.98,v.y*1.13,v.z*.98); s.quaternion.setFromUnitVectors(up,n); g.add(s); }
+  const q=new T3.Mesh(new T3.CylinderGeometry(.07,.11,.4,5),facette(0x5a3a14)); q.position.y=1.35; g.add(q);
+  return g;
+}
+const DESSIN={grenade:fGrenade,ananas:fAnanas,pasteque:fPasteque,mure:fMure,durian:fDurian};
+
+/* un fruit sur la route : le fruit qui tourne et flotte, un anneau et un halo à sa couleur */
+function fruitRoute(kind){
+  const g=new T3.Group(),c=new T3.Color(FR[kind].col);
+  const f=DESSIN[kind](); f.scale.setScalar(1.5); f.position.y=2.4; g.add(f); g.userData.f=f;
+  const an=new T3.Mesh(new T3.RingGeometry(1.9,2.3,24),new T3.MeshBasicMaterial({color:c,transparent:true,opacity:.75,side:T3.DoubleSide,blending:T3.AdditiveBlending,depthWrite:false}));
+  an.rotation.x=-Math.PI/2; an.position.y=.06; g.add(an); g.userData.an=an;
+  const h=new T3.Sprite(new T3.SpriteMaterial({map:halo,color:c,transparent:true,opacity:.6,blending:T3.AdditiveBlending,depthWrite:false})); h.scale.setScalar(6.5); h.position.y=2.4; g.add(h);
+  return g;
+}
+
+/* ===== LA SCÈNE ===== */
+const rendu=new T3.WebGLRenderer({canvas:$('#cv'),antialias:true});
+rendu.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+const scene=new T3.Scene(),camera=new T3.PerspectiveCamera(68,1,.3,3000);
+scene.fog=new T3.Fog(0xbfd8ff,160,620);
+(function ciel(){
+  const m=new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,
+    vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 a=vec3(.20,.42,.95),b=vec3(.75,.85,1.),c=vec3(1.,.86,.78);vec3 k=h<0.?mix(c,b,smoothstep(-.4,0.,h)):mix(b,a,smoothstep(0.,.55,h));gl_FragColor=vec4(k,1.);}'});
+  const s=new T3.Mesh(new T3.SphereGeometry(2000,32,16),m); s.userData.suit=true; scene.add(s); scene.userData.ciel=s;
+})();
+scene.add(new T3.HemisphereLight(0xdfeaff,0x6a5a7a,.9));
+const soleil=new T3.DirectionalLight(0xfff2dd,1.1); soleil.position.set(30,60,20); scene.add(soleil); scene.add(soleil.target);
+
+/* la route : un ruban sans mur, peint dans une toile qui défile */
+const peint=toile(256,256,function(x,w,h){ x.fillStyle='#3a3552'; x.fillRect(0,0,w,h);
+  for(let i=0;i<500;i++){ x.fillStyle='rgba(255,255,255,'+(Math.random()*.05)+')'; x.fillRect(Math.random()*w,Math.random()*h,2,2); }
+  x.fillStyle='#ffd75e'; x.fillRect(0,0,10,h); x.fillRect(w-10,0,10,h);
+  x.fillStyle='#ffffffaa'; for(const c of [.25,.5,.75])x.fillRect(w*c-3,0,6,h*.45); });
+peint.wrapS=peint.wrapT=T3.RepeatWrapping; peint.repeat.set(1,900/24);
+const route=new T3.Mesh(new T3.PlaneGeometry(K.W,900),new T3.MeshLambertMaterial({map:peint})); route.rotation.x=-Math.PI/2; scene.add(route);
+const tranche=new T3.Mesh(new T3.BoxGeometry(K.W,1.6,900),new T3.MeshLambertMaterial({color:0x2a2440})); scene.add(tranche);
+const bords=[]; for(const sg of [-1,1]){ const b=new T3.Mesh(new T3.BoxGeometry(.35,.25,900),new T3.MeshBasicMaterial({color:0xffe08a})); b.position.x=sg*K.W/2; scene.add(b); bords.push(b); }
+/* des nuages pour la vitesse */
+const nuages=[]; (function(){ const m=new T3.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.92});
+  for(let i=0;i<46;i++){ const g=new T3.Group(),n=2+Math.floor(hasard()*3); for(let j=0;j<n;j++){ const b=new T3.Mesh(new T3.BoxGeometry(14+hasard()*20,5+hasard()*6,10+hasard()*12),m); b.position.set(j*10-n*5,hasard()*4,hasard()*8); g.add(b); }
+    g.userData.x=(hasard()<.5?-1:1)*(40+hasard()*160); g.userData.y=-70+hasard()*110; g.userData.z=hasard()*800; scene.add(g); nuages.push(g); } })();
+
+/* les voitures : une caisse simple, une cabine, un aileron */
+function voiture(c){
+  const g=new T3.Group(),corps=new T3.Group(); g.add(corps);
+  const m=facette(c,{roughness:.35,metalness:.3});
+  const b=new T3.Mesh(new T3.BoxGeometry(2,.7,4.2),m); b.position.y=.6; corps.add(b);
+  const h=new T3.Mesh(new T3.BoxGeometry(1.6,.55,1.9),facette(0x16142a,{roughness:.15})); h.position.set(0,1.2,.2); corps.add(h);
+  const a=new T3.Mesh(new T3.BoxGeometry(2.1,.12,.5),m); a.position.set(0,1.25,1.85); corps.add(a);
+  for(const x of [-1,1])for(const z of [-1.4,1.4]){ const r=new T3.Mesh(new T3.CylinderGeometry(.42,.42,.35,10),facette(0x111111)); r.rotation.z=Math.PI/2; r.position.set(x*1.02,.42,z); corps.add(r); }
+  const f=new T3.Sprite(new T3.SpriteMaterial({map:halo,color:0xff5040,transparent:true,opacity:.7,blending:T3.AdditiveBlending,depthWrite:false})); f.scale.set(2.6,1.2,1); f.position.set(0,.7,2.2); corps.add(f);
+  g.userData.corps=corps; scene.add(g); return g;
+}
+/* l'ananas autour d'une voiture : une coque d'écailles dorées qui tourne */
+function coque(){
+  const g=new T3.Group(),geo=new T3.IcosahedronGeometry(3.1,1);
+  g.add(new T3.Mesh(geo,new T3.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.16,depthWrite:false,blending:T3.AdditiveBlending})));
+  g.add(new T3.LineSegments(new T3.EdgesGeometry(geo),new T3.LineBasicMaterial({color:0xffe27a,transparent:true,opacity:.85})));
+  g.scale.set(1,.62,1.25); g.position.y=1; g.visible=false; return g;
+}
+/* le nuage du durian au-dessus d'une voiture : des carrés verts qui montent */
+function puanteur(){
+  const n=40,geo=new T3.BufferGeometry(),p=new Float32Array(n*3),s=[];
+  for(let i=0;i<n;i++){ s.push([hasard()*6.28,hasard(),hasard()]); }
+  geo.setAttribute('position',new T3.BufferAttribute(p,3));
+  const o=new T3.Points(geo,new T3.PointsMaterial({color:0xb8e03a,size:.55,transparent:true,opacity:.8,depthWrite:false}));
+  o.userData.s=s; o.visible=false; return o;
+}
+/* la mûre vue sur un adversaire : une tache violette au-dessus de lui */
+const tacheTex=toile(128,128,function(x){ x.fillStyle='#8a2ad8'; x.beginPath(); for(let i=0;i<14;i++){ const a=i/14*6.28,r=i%2?34:52; x.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r); } x.fill(); x.fillStyle='#c070ff'; x.beginPath(); x.arc(52,52,14,0,6.28); x.fill(); });
+
+const COUL=[0x2f7cff,0xff4a7a,0xffa020,0x2ad0b0,0xb060ff];
+const NOMS=['TOI','ROXANE','BOT 2','KILIAN','BOT 4'];
+let autos=[],fruits=[],flaques=[],ondes=[],eclats=[],t=0,pause=false,vitrine=false,prochain=0,tacheT=0;
+
+function remise(){
+  autos.forEach(function(a){ scene.remove(a.g); }); fruits.forEach(function(f){ scene.remove(f.g); }); flaques.forEach(function(f){ scene.remove(f.m); }); ondes.forEach(function(o){ scene.remove(o.m); });
+  autos=[]; fruits=[]; flaques=[]; ondes=[]; graine=11; prochain=120; tacheT=0;
+  for(let i=0;i<5;i++){
+    const g=voiture(COUL[i]),c=coque(),p=puanteur(),mt=new T3.Sprite(new T3.SpriteMaterial({map:tacheTex,transparent:true,depthWrite:false}));
+    g.add(c); g.add(p); mt.scale.setScalar(2.4); mt.position.y=3.6; mt.visible=false; g.add(mt);
+    autos.push({i:i,moi:i===0,nom:NOMS[i],g:g,coque:c,pue:p,mt:mt,s:i===0?0:8+i*9*(i%2?1:-1)+20,x:[0,-8,7,-3,10][i],vx:0,v:K.V,
+      bouclier:0,lentT:0,glisseT:0,mureT:0,chute:0,cible:0,cibleT:0,vise:1+hasard()*.06-.03});
+  }
+}
+
+/* ===== LES POUVOIRS ===== */
+function proteger(a,quoi){ /* l'ananas encaisse : un seul coup, n'importe lequel */
+  if(a.bouclier<=0)return false;
+  a.bouclier=0; eclat(a,0xffd23a,26); if(a.moi)annonce('BLOQUE !','L\'ANANAS A ENCAISSE '+quoi,FR.ananas.col); else dire(a.nom+' : l\'ananas bloque '+quoi);
+  return true;
+}
+function lancer(a,kind){
+  const nom=FR[kind].nom;
+  if(a.moi)annonce(nom,FR[kind].sous,FR[kind].col); else dire('<span style="color:'+FR[kind].col+'">'+a.nom+' prend '+nom+'</span>');
+  if(kind==='ananas'){ a.bouclier=K.BOUCLIER_T; }
+  else if(kind==='grenade'){
+    onde(a);
+    autos.forEach(function(b){ if(b===a||b.chute)return; const dx=b.x-a.x,ds=b.s-a.s,d=Math.hypot(dx,ds); if(d>K.ONDE_R)return;
+      if(proteger(b,'LA GRENADE'))return;
+      b.vx+=(dx>=0?1:-1)*K.ONDE_F*(1-d/K.ONDE_R*.5); b.v*=.92; eclat(b,0xff3a55,14);
+      if(b.moi)annonce('GRENADE !','REPOUSSE PAR '+a.nom,FR.grenade.col); });
+  }
+  else if(kind==='pasteque'){
+    const m=new T3.Mesh(new T3.CircleGeometry(K.FLAQUE_R,18),new T3.MeshBasicMaterial({color:0xff2a44,transparent:true,opacity:.85,depthWrite:false}));
+    m.rotation.x=-Math.PI/2; scene.add(m);
+    const pep=new T3.Mesh(new T3.CircleGeometry(K.FLAQUE_R*.62,14),new T3.MeshBasicMaterial({color:0xff7a88,transparent:true,opacity:.7,depthWrite:false})); pep.position.z=.02; m.add(pep);
+    for(let i=0;i<6;i++){ const g=new T3.Mesh(new T3.CircleGeometry(.18,5),new T3.MeshBasicMaterial({color:0x1a0808})); g.position.set(Math.cos(i)*1.6,Math.sin(i*2.3)*1.7,.04); m.add(g); }
+    flaques.push({m:m,x:a.x,s:a.s-7,t:K.FLAQUE_T,de:a,vus:{}});
+  }
+  else if(kind==='mure'){
+    autos.forEach(function(b){ if(b===a||b.chute)return; if(proteger(b,'LA MURE'))return; b.mureT=K.MURE_T; if(b.moi)tacher(); });
+  }
+  else if(kind==='durian'){
+    autos.forEach(function(b){ if(b===a||b.chute)return; if(proteger(b,'LE DURIAN'))return; b.lentT=K.DURIAN_T; if(b.moi)annonce('DURIAN !','RALENTI 3 S',FR.durian.col); });
+  }
+}
+function onde(a){
+  const m=new T3.Mesh(new T3.RingGeometry(.8,1.4,40),new T3.MeshBasicMaterial({color:0xff3a55,transparent:true,opacity:.9,side:T3.DoubleSide,blending:T3.AdditiveBlending,depthWrite:false}));
+  m.rotation.x=-Math.PI/2; scene.add(m); ondes.push({m:m,x:a.x,s:a.s,t:0}); eclat(a,0xff3a55,30);
+}
+const eclatGeo=new T3.BoxGeometry(.3,.3,.3);
+function eclat(a,c,n){ const m=new T3.MeshBasicMaterial({color:c});
+  for(let i=0;i<n;i++){ const o=new T3.Mesh(eclatGeo,m); o.position.set(a.x,1.2,-a.s); scene.add(o);
+    eclats.push({o:o,v:new T3.Vector3((hasard()-.5)*22,4+hasard()*10,(hasard()-.5)*22-a.v*.9),t:.7+hasard()*.4}); } }
+
+/* ===== LA MÛRE SUR MON ÉCRAN : des taches violettes qui coulent, 5 s ===== */
+const tc=$('#tache'),tx=tc.getContext('2d'); let taches=[];
+function tacher(){ taches=[]; tacheT=K.MURE_T; for(let i=0;i<9;i++)taches.push({x:.1+hasard()*.8,y:.12+hasard()*.6,r:.09+hasard()*.12,c:hasard(),g:0,v:.012+hasard()*.03}); annonce('MURE !','ECRAN TACHE 5 S',FR.mure.col); }
+function dessinerTaches(dt){
+  const w=tc.width,h=tc.height; tx.clearRect(0,0,w,h); if(tacheT<=0)return; tacheT-=dt;
+  tx.globalAlpha=Math.min(1,tacheT/.8)*.94;
+  taches.forEach(function(q){ q.g+=q.v*dt; const X=q.x*w,Y=q.y*h,R=q.r*w;
+    tx.fillStyle='#3a0a5c'; tx.beginPath(); for(let i=0;i<=20;i++){ const a=i/20*6.283,r=R*(.82+.25*Math.sin(a*5+q.c*9)); tx.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r); } tx.fill();
+    for(let j=0;j<3;j++){ const dx=(j-1)*R*.5,L=R*(.6+j*.3)+q.g*h; tx.fillRect(X+dx-R*.09,Y,R*.18,L); tx.beginPath(); tx.arc(X+dx,Y+L,R*.13,0,6.283); tx.fill(); }
+    tx.fillStyle='#7a2ab8'; tx.beginPath(); tx.arc(X-R*.25,Y-R*.25,R*.32,0,6.283); tx.fill();
+    tx.fillStyle='#c890ff'; tx.beginPath(); tx.arc(X-R*.35,Y-R*.35,R*.1,0,6.283); tx.fill(); });
+  tx.globalAlpha=1;
+}
+
+/* ===== LE HUD ===== */
+let grosT=0;
+function annonce(a,b,c){ const g=$('#gros'); g.querySelector('b').textContent=a; g.querySelector('b').style.color=c; g.querySelector('b').style.textShadow='0 4px 0 #141d3a, 0 0 18px '+c; g.querySelector('span').textContent=b; g.style.opacity=1; grosT=1.6; }
+function dire(h){ const f=$('#fil'),d=document.createElement('div'); d.innerHTML=h; f.prepend(d); while(f.children.length>4)f.lastChild.remove(); setTimeout(function(){ d.style.opacity=0; },3200); setTimeout(function(){ d.remove(); },3700); }
+
+/* ===== LA CONDUITE ===== */
+const touches={g:0,d:0}; let doigt=0;
+addEventListener('keydown',function(e){ if(e.key==='ArrowLeft'||e.key==='a'||e.key==='q')touches.g=1; if(e.key==='ArrowRight'||e.key==='d')touches.d=1; });
+addEventListener('keyup',function(e){ if(e.key==='ArrowLeft'||e.key==='a'||e.key==='q')touches.g=0; if(e.key==='ArrowRight'||e.key==='d')touches.d=0; });
+const tel=$('#tel');
+tel.addEventListener('pointerdown',function(e){ const r=tel.getBoundingClientRect(); doigt=e.clientX<r.left+r.width/2?-1:1; tel.setPointerCapture(e.pointerId); });
+tel.addEventListener('pointerup',function(){ doigt=0; }); tel.addEventListener('pointercancel',function(){ doigt=0; });
+
+function bouger(a,dt){
+  if(a.chute){ a.chute+=dt; a.g.position.y-=(a.chute*a.chute)*30*dt; a.g.rotation.z+=dt*3*(a.x>0?-1:1);
+    if(a.chute>1.6){ a.chute=0; a.x=0; a.vx=0; a.g.position.y=0; a.g.rotation.set(0,0,0); if(!a.moi)a.s=autos[0].s+(hasard()-.5)*40; } return; }
+  let dir=0;
+  if(a.moi)dir=(touches.d-touches.g)||doigt;
+  else{ /* les adversaires de la maquette : une voie visée, changée de temps en temps ; aveuglés par la mûre, ils zigzaguent */
+    a.cibleT-=dt; if(a.cibleT<=0){ a.cible=(hasard()-.5)*(K.W-8); a.cibleT=1.5+hasard()*2.5;
+      const f=fruits.find(function(f){ return !f.pris&&f.s>a.s+20&&f.s<a.s+110; }); if(f&&hasard()<.6)a.cible=f.x; }
+    let c=a.cible; if(a.mureT>0)c+=Math.sin(t*3+a.i)*7;
+    dir=borne((c-a.x)*.35,-1,1); }
+  if(a.glisseT>0){ a.glisseT-=dt; dir=0; a.g.userData.corps.rotation.y=Math.sin(a.glisseT*18)*.6*(a.glisseT/K.GLISSE_T); } else a.g.userData.corps.rotation.y=dir*-.12;
+  a.x+=(dir*15+a.vx)*dt; a.vx*=Math.exp(-dt*3.2);
+  let vc=K.V*(a.moi?1:a.vise); if(!a.moi){ const e=a.s-autos[0].s; if(e>70)vc*=.93; else if(e<-45)vc*=1.08; }
+  if(a.lentT>0){ a.lentT-=dt; vc*=K.DURIAN_V; }
+  a.v+=(vc-a.v)*Math.min(1,dt*2.2); a.s+=a.v*dt;
+  a.mureT=Math.max(0,a.mureT-dt);
+  if(a.bouclier>0){ a.bouclier-=dt; if(a.bouclier<=0&&a.moi)dire('L\'ananas s\'est use'); }
+  a.g.userData.corps.rotation.z=borne(-a.vx*.03,-.4,.4);
+  if(Math.abs(a.x)>K.W/2+.6){ a.chute=.001; if(a.moi)annonce('DANS LE VIDE','LA MAQUETTE TE REMET SUR LA ROUTE','#ff5a5a'); else dire(a.nom+' est tombe dans le vide'); }
+  a.g.position.x=a.x; a.g.position.z=-a.s;
+  /* ce qui se voit sur la voiture */
+  a.coque.visible=a.bouclier>0; if(a.coque.visible){ a.coque.rotation.y+=dt*1.4; a.coque.children[1].material.opacity=a.bouclier<3?(Math.sin(t*20)>0?.9:.2):.85; }
+  a.pue.visible=a.lentT>0&&!a.moi; /* sur moi : le bord vert de l'écran suffit (le nuage cachait la route) */ if(a.pue.visible){ const p=a.pue.geometry.attributes.position.array; a.pue.userData.s.forEach(function(s,i){ const u=(t*.8+s[1])%1; p[i*3]=Math.cos(s[0]+t)*(1+u*1.4); p[i*3+1]=1+u*4; p[i*3+2]=Math.sin(s[0]+t)*(1.5+u*1.4); }); a.pue.geometry.attributes.position.needsUpdate=true; }
+  a.mt.visible=!a.moi&&a.mureT>0; if(a.mt.visible)a.mt.material.rotation=Math.sin(t*4)*.3;
+}
+
+function image(dt){
+  t+=dt; const moi=autos[0];
+  autos.forEach(function(a){ bouger(a,dt); });
+  /* les fruits : un tous les 75 m, posés par la graine ; le premier qui passe dessus l'a */
+  while(prochain<moi.s+520){ const k=KINDS[Math.floor(hasard()*KINDS.length)],g=fruitRoute(k),x=(hasard()-.5)*(K.W-6); g.position.set(x,0,-prochain); scene.add(g); fruits.push({kind:k,g:g,x:x,s:prochain,pris:false}); prochain+=K.ECART; }
+  fruits.forEach(function(f){ if(f.pris)return; f.g.userData.f.rotation.y+=dt*1.6; f.g.userData.f.position.y=2.4+Math.sin(t*2.5+f.s)*.3; f.g.userData.an.rotation.z+=dt;
+    for(const a of autos){ if(a.chute)continue; if(Math.abs(a.s-f.s)<2.6&&Math.abs(a.x-f.x)<2.8){ f.pris=true; f.g.visible=false; lancer(a,f.kind); break; } } });
+  fruits=fruits.filter(function(f){ if(f.pris||f.s<moi.s-40){ scene.remove(f.g); return false; } return true; });
+  /* les flaques de pastèque */
+  flaques.forEach(function(q){ q.t-=dt; q.m.position.set(q.x,.05,-q.s); q.m.material.opacity=Math.min(.85,q.t);
+    autos.forEach(function(a){ if(a.chute||q.vus[a.i])return; if(Math.abs(a.s-q.s)<K.FLAQUE_R&&Math.abs(a.x-q.x)<K.FLAQUE_R+1){ q.vus[a.i]=1; if(a===q.de&&q.t>K.FLAQUE_T-1)return;
+      if(proteger(a,'LA FLAQUE'))return; a.glisseT=K.GLISSE_T; a.vx+=(hasard()<.5?-1:1)*9; a.v*=.85; if(a.moi)annonce('PASTEQUE !','CA GLISSE',FR.pasteque.col); else dire(a.nom+' glisse sur la flaque'); } }); });
+  flaques=flaques.filter(function(q){ if(q.t<=0||q.s<moi.s-60){ scene.remove(q.m); return false; } return true; });
+  ondes.forEach(function(o){ o.t+=dt; const r=1+o.t/.35*K.ONDE_R; o.m.scale.setScalar(r); o.m.position.set(o.x,.3,-o.s); o.m.material.opacity=Math.max(0,.9-o.t*2); });
+  ondes=ondes.filter(function(o){ if(o.t>.5){ scene.remove(o.m); return false; } return true; });
+  eclats.forEach(function(e){ e.t-=dt; e.v.y-=30*dt; e.o.position.addScaledVector(e.v,dt); e.o.rotation.x+=dt*8; });
+  eclats=eclats.filter(function(e){ if(e.t<=0){ scene.remove(e.o); return false; } return true; });
+  /* la route suit */
+  const z=-moi.s; route.position.z=z-380; tranche.position.set(0,-.82,z-380); bords.forEach(function(b){ b.position.z=z-380; });
+  peint.offset.y=(moi.s/24)%1;
+  nuages.forEach(function(n){ let dz=n.userData.z-moi.s*.85; dz=((dz%800)+800)%800; n.position.set(n.userData.x,n.userData.y,z+60-dz); });
+  scene.userData.ciel.position.set(0,0,z);
+  /* la caméra derrière moi */
+  camera.position.set(moi.x*.7,6.2,z+12); camera.lookAt(moi.x*.85,1.2,z-22);
+  /* le HUD */
+  if(grosT>0){ grosT-=dt; if(grosT<=0)$('#gros').style.opacity=0; }
+  const bd=$('#bord'); if(moi.lentT>0){ bd.style.opacity=1; bd.style.boxShadow='inset 0 0 90px 30px rgba(170,220,40,.55)'; } else if(moi.bouclier>0){ bd.style.opacity=1; bd.style.boxShadow='inset 0 0 60px 12px rgba(255,210,58,.35)'; } else bd.style.opacity=0;
+  const kmh=Math.round(moi.v*3.6),et=[];
+  if(moi.bouclier>0)et.push('<span style="color:#ffd23a">ANANAS '+Math.ceil(moi.bouclier)+' S</span>');
+  if(moi.lentT>0)et.push('<span style="color:#b8e03a">LENT '+Math.ceil(moi.lentT)+' S</span>');
+  $('#etat').innerHTML=kmh+' KM/H'+(et.length?'  ·  '+et.join('  ·  '):'');
+}
+
+/* ===== LA VITRINE : les cinq fruits côte à côte, qui tournent ===== */
+const vScene=new T3.Scene(),vCam=new T3.PerspectiveCamera(40,1,.1,200),vFruits=[];
+vScene.background=new T3.Color(0x1a1640);
+vScene.add(new T3.HemisphereLight(0xffffff,0x40306a,1)); const vs=new T3.DirectionalLight(0xffffff,1.1); vs.position.set(3,6,8); vScene.add(vs);
+KINDS.forEach(function(k,i){ const f=DESSIN[k](),y=7-i*3.5; f.position.set(0,y,0); vScene.add(f); vFruits.push(f);
+  const h=new T3.Sprite(new T3.SpriteMaterial({map:halo,color:new T3.Color(FR[k].col),transparent:true,opacity:.45,blending:T3.AdditiveBlending,depthWrite:false})); h.scale.setScalar(4.2); h.position.set(0,y,-1.5); vScene.add(h); });
+vCam.position.set(2.2,0,25); vCam.lookAt(2.2,0,0);
+const vNoms=document.createElement('div'); vNoms.style.cssText='position:absolute;inset:0;pointer-events:none;font-family:PS2P,monospace;display:none';
+KINDS.forEach(function(k,i){ const d=document.createElement('div'); d.style.cssText='position:absolute;right:16px;font-size:10px;text-align:right;line-height:1.7;color:'+FR[k].col; d.innerHTML=FR[k].nom+'<br><span style="color:#fff;font-size:7px">'+FR[k].sous+'</span>'; vNoms.appendChild(d); });
+tel.appendChild(vNoms);
+
+/* ===== LA TAILLE DU TÉLÉPHONE ===== */
+function taille(){ const H=Math.min(innerHeight-28,844),W=Math.round(H*390/844); tel.style.width=W+'px'; tel.style.height=H+'px';
+  rendu.setSize(W-12,H-12,false); camera.aspect=(W-12)/(H-12); camera.updateProjectionMatrix(); vCam.aspect=camera.aspect; vCam.updateProjectionMatrix();
+  tc.width=W-12; tc.height=H-12; }
+addEventListener('resize',taille);
+
+/* ===== LE PANNEAU ===== */
+KINDS.forEach(function(k){
+  const b1=document.createElement('button'); b1.innerHTML='<span class="p" style="background:'+FR[k].col+'"></span>'+FR[k].nom; b1.onclick=function(){ maq.donner(k); }; $('#moi').appendChild(b1);
+  const b2=document.createElement('button'); b2.innerHTML='<span class="p" style="background:'+FR[k].col+'"></span>'+FR[k].nom; b2.onclick=function(){ maq.adverse(k); }; $('#eux').appendChild(b2);
+  const li=document.createElement('li'); li.innerHTML='<b style="color:'+FR[k].col+'">'+FR[k].nom+'</b> : '+FR[k].txt; $('#liste').appendChild(li);
+});
+$('#bVit').onclick=function(){ maq.vitrine(!vitrine); };
+$('#bPause').onclick=function(){ pause=!pause; this.classList.toggle('on',pause); };
+$('#bRe').onclick=function(){ remise(); };
+
+window.maq={
+  donner:function(k){ if(FR[k]&&!autos[0].chute)lancer(autos[0],k); },
+  adverse:function(k){ /* l'adversaire le plus proche de moi prend ce fruit */
+    const moi=autos[0]; let b=null,d=1e9; autos.forEach(function(a){ if(a.moi||a.chute)return; const e=Math.hypot(a.x-moi.x,a.s-moi.s); if(e<d){ d=e; b=a; } });
+    if(b&&FR[k]){ if(k==='grenade'){ b.s=moi.s+4; b.x=moi.x+(moi.x>0?-5:5); } if(k==='pasteque'){ b.s=moi.s+30; b.x=moi.x; } lancer(b,k); } },
+  vitrine:function(on){ vitrine=!!on; $('#bVit').classList.toggle('on',vitrine); vNoms.style.display=vitrine?'block':'none'; $('#hud').style.display=vitrine?'none':''; },
+  etat:function(){ return autos.map(function(a){ return {nom:a.nom,x:+a.x.toFixed(1),s:Math.round(a.s),kmh:Math.round(a.v*3.6),bouclier:+a.bouclier.toFixed(1),lent:+a.lentT.toFixed(1),glisse:+a.glisseT.toFixed(2),mure:+a.mureT.toFixed(1),chute:!!a.chute}; }); }
+};
+
+remise(); taille();
+let avant=performance.now();
+(function boucle(){
+  requestAnimationFrame(boucle);
+  const n=performance.now(),dt=Math.min(.05,(n-avant)/1000); avant=n;
+  if(vitrine){ const v9=new T3.Vector3(); vFruits.forEach(function(f,i){ f.rotation.y+=dt*.9; f.rotation.x=Math.sin(n/1000+i)*.15; v9.copy(f.position).project(vCam); vNoms.children[i].style.top=((1-v9.y)/2*100-3)+'%'; }); tx.clearRect(0,0,tc.width,tc.height); rendu.render(vScene,vCam); return; }
+  if(!pause)image(dt);
+  dessinerTaches(pause?0:dt);
+  rendu.render(scene,camera);
+})();
+</script>
+</body>
+</html>
