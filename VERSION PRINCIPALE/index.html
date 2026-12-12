@@ -104538,7 +104538,27 @@ MULTI.veille=function(){
   if(n-MULTI._recuA>(MULTI.on?MULTI.MUET:MULTI.MUET_SALLE)){ MULTI.mes.muets=(MULTI.mes.muets|0)+1; try{ w.close(); }catch(e){} MULTI.perteLien(w,50); }
 };
 MULTI.creer=function(pseudo,classe){ /* classe : E à S (2026-12-12, le couperet par classe ; la session RÉCOMPENSES la donnera) — `?classe=S` pour essayer */
-  const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:classe}); };
+  const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:(MULTI.classeEssai||classe)}); };
+/* ===== LE CHOIX PROVISOIRE DE LA CLASSE (2026-12-12, Sacha : « rajoute un bouton provisoire au début pour pouvoir choisir le niveau de classe des bots E, D, C… ») =====
+   Une barre posée en haut de l'écran d'entrée du SURVIVANT (#muEntree ouvert) : E D C B A S. La classe choisie part avec CRÉER UNE SALLE (les bots prennent la classe
+   de la salle, serveur) et reste d'une fois sur l'autre. PROVISOIRE : à retirer quand l'écran des classes existe (`?classechoix=0` la cache). */
+MULTI.classeEssai=(function(){ try{ const c=localStorage.getItem('cashcarMultiClasseEssai'); return /^[EDCBAS]$/.test(c||'')?c:''; }catch(e){ return ''; } })();
+if(!/[?&]classechoix=0\b/.test(location.search))(function(){
+  let B=null;
+  const peint=function(){ if(!B)return; for(const b of B.querySelectorAll('button'))b.style.cssText='font:inherit;font-size:13px;width:34px;height:30px;border-radius:6px;cursor:pointer;border:2px solid '+(b.dataset.c===(MULTI.classeEssai||'E')?'#ffd23f':'rgba(255,255,255,.35)')+';background:'+(b.dataset.c===(MULTI.classeEssai||'E')?'#ffd23f':'rgba(8,10,24,.8)')+';color:'+(b.dataset.c===(MULTI.classeEssai||'E')?'#15182c':'#fff'); };
+  setInterval(function(){
+    const E9=document.getElementById('muEntree'),ouvert=!!(E9&&E9.classList.contains('on'));
+    if(ouvert&&!B){
+      B=document.createElement('div'); B.id='muClasseEssai';
+      B.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:rgba(8,10,24,.85);border:1px dashed rgba(255,255,255,.4);color:#fff;font-family:inherit;font-size:11px;letter-spacing:.08em';
+      const s=document.createElement('span'); s.style.whiteSpace='nowrap'; s.textContent='CLASSE (PROVISOIRE)'; B.appendChild(s);
+      for(const c of ['E','D','C','B','A','S']){ const b=document.createElement('button'); b.type='button'; b.dataset.c=c; b.textContent=c; B.appendChild(b); }
+      B.addEventListener('click',function(e){ const b=e.target&&e.target.closest?e.target.closest('button'):null; if(!b)return; e.stopPropagation(); MULTI.classeEssai=b.dataset.c; try{ localStorage.setItem('cashcarMultiClasseEssai',b.dataset.c); }catch(e2){} peint(); });
+      (E9.parentNode||document.body).appendChild(B); peint();
+    }
+    if(B)B.style.display=ouvert?'flex':'none';
+  },300);
+})();
 MULTI.rejoindre=function(code,pseudo){ MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
 MULTI.pret=function(v){ MULTI.dire({t:'pret',v:!!v}); };
 MULTI.bot=function(n){ MULTI.dire({t:'bot',n:n}); };
