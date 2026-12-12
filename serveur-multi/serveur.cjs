@@ -54,7 +54,6 @@ const REGLAGES={
   publiqueAttenteAlea:.45,   /* …l'attente d'une salle est tirée à ± cette part (6 à 16 s) ; 0 : attente fixe (les tests) */
   publiquePleineMs:1600,     /* une salle pleine (humains + bots) part ce temps après sa dernière arrivée : « PARTIE TROUVÉE » */
   publiqueZoneHaute:true,    /* (12/12, Sacha) un pilote dans ses 25 derniers points (chercher{montee:true}) joue dans la classe du dessus, contre ses plus faibles */
-  _publiqueAttenteMsAvant:20000,   /* une salle publique part ce temps après son premier arrivé (ou tout de suite à 8 humains) */
   publiqueBotsUnParUn:true,  /* les bots arrivent un par un pendant l'attente (l'écran de recherche les montre arriver) ; false : tous au moment du départ */
   publiquePalier:1,          /* le palier de départ d'une partie publique */
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
