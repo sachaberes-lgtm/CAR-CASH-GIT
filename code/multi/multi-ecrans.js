@@ -29,7 +29,7 @@ MULTI.choix=null;
 
   /* ----- un seul panneau à la fois ; la pastille de course quand on roule ----- */
   E.rafraichir=function(){
-    el('muCourse').classList.toggle('on',!!(MULTI.on&&E.parti&&(!E.ouvert||E.ouvert==='muSpect'))); /* la colonne reste à gauche quand on regarde la course */
+    el('muCourse').classList.toggle('on',!!(MULTI.on&&E.parti&&((!E.ouvert&&!E.mort&&!gameOver&&mode!=='boom')||E.ouvert==='muSpect'))); /* la colonne reste à gauche quand on regarde la course ; mort et pas encore spectateur, elle ne passe pas sur l'écran de mort du solo */
     if(!MULTI.on||E.ouvert)R.classList.remove('muPeril');
     document.body.classList.toggle('muCouvre',!!(E.ouvert&&el(E.ouvert).classList.contains('muNuit'))); /* css/multi.css : l'accueil ne transparaît pas sous un panneau de nuit */
     R.hidden=!(E.ouvert||MULTI.on);
@@ -145,6 +145,7 @@ MULTI.choix=null;
   };
   /* (12/12, session ÉCRANS) ELIMINE en belles lettres au moment où JE sors : la place en or, la cause en petit ; il s'efface seul (le spectateur ou le classement prend la suite) */
   E.verdict=function(m){
+    if(gameOver)return; /* l'écran PERDU du solo est déjà là (le serveur a confirmé tard, VU après un abandon) : on n'écrit pas par-dessus */
     const V=el('muVerdict'),c=m.cause==='couperet'?'LE COUPERET T\'A EU':m.cause?E.maj(CAUSES[m.cause]||m.cause):'';
     texte(V.children[0],'ELIMINE'); texte(V.children[1],m.rang?E.rang(m.rang):''); texte(V.children[2],c);
     V.classList.remove('on'); void V.offsetWidth; V.classList.add('on'); E.verdictA=Date.now();
@@ -200,7 +201,7 @@ MULTI.choix=null;
     const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; }),L=el('muClassement');
     texte(el('muFinT'),mien&&mien.rang===1?'VICTOIRE !':'COURSE TERMINEE'); el('muFin').dataset.e=mien&&mien.rang===1?'victoire':'fin';
     /* (12/12, session ÉCRANS) la course finie à l'instant où je sors (plus d'humain en vie) : ELIMINE a le temps de claquer, le classement fond dessous 1,7 s après (css : .muTard) */
-    const tard=!!(E.verdictA&&Date.now()-E.verdictA<1700); el('muFin').classList.toggle('muTard',tard); if(!tard)el('muVerdict').classList.remove('on');
+    const tard=!!(E.verdictA&&Date.now()-E.verdictA<1700&&el('muVerdict').classList.contains('on')); el('muFin').classList.toggle('muTard',tard); if(!tard)el('muVerdict').classList.remove('on');
     texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
     L.textContent=''; cl.forEach(function(c){ E.ligne(L,c,moi,c.rang===1); });
     E.boutonRejouer(); E.montre('muFin');
@@ -222,7 +223,7 @@ MULTI.choix=null;
   /* ----- (2026-12-12) ÉLIMINÉ, ON REGARDE LA COURSE (multi-coeur.js : MULTI.camSpect) ----- */
   E.spectateur=function(n){
     if(!MULTI.on||!E.mort)return;
-    if(!gameOver){ if((n|0)<12)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
+    if(!gameOver){ if((n|0)<75)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord (12/12, VU : après un abandon, la SERIE DE CONNEXION du solo retarde la fin de partie de plus de 5 s et on restait sans spectateur : on patiente 30 s) */
     if(!MULTI.suivables().length){ E.attenteFin(); return; }
     E.overlayAvant=overlay.style.display; overlay.style.display='none'; /* l'écran de mort du solo se range : on voit la course */
     MULTI.spectDebut(); E.spectTexte(); E.montre('muSpect');

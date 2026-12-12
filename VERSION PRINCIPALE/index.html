@@ -13269,7 +13269,7 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 /* ----- les panneaux : la nuit laquée (bleu nuit, lueur rose en haut, cyan en bas), ou un voile léger quand la course continue derrière ----- */
 #multi .muP{display:none;position:absolute;inset:0;pointer-events:auto;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;
   padding:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 16px) calc(env(safe-area-inset-left,0px) + 16px);
-  text-align:center;overflow:auto;touch-action:manipulation}
+  text-align:center;overflow:auto;touch-action:manipulation;z-index:10} /* au-dessus des étiquettes des autres et de l'habillage du départ */
 #multi .muP.on{display:flex;animation:muFondu .22s ease-out both}
 /* (12/12) presque opaque : dessous il y a l'accueil, ou l'écran PERDU du solo après une course, ou la piste qui se bâtit — on lisait au travers */
 #multi .muNuit{background:radial-gradient(95% 60% at 88% -12%,rgba(255,62,200,.28),transparent 62%),radial-gradient(85% 55% at 6% 112%,rgba(0,234,255,.19),transparent 62%),
@@ -13299,7 +13299,7 @@ body.muCouvre #mHome{opacity:0!important;transition:none!important}
   background:radial-gradient(120% 95% at 16% -12%,rgba(255,255,255,.7) 0,rgba(255,255,255,.2) 36%,transparent 57%),
     linear-gradient(112deg,transparent 0 41%,rgba(255,255,255,.4) 42% 47%,transparent 48% 54%,rgba(255,255,255,.2) 55% 58%,transparent 59%),
     linear-gradient(180deg,#ffe78e 0%,#ffd044 40%,#f7ae16 75%,#e08a00 100%)}
-#multi .muB.muRouge{--nc:var(--muR)}
+#multi .muB.muRouge{--nc:var(--muR);color:#ffc2cb;box-shadow:inset 0 0 0 1.5px rgba(255,120,140,.8),inset 0 2px 2px rgba(255,255,255,.4),inset 0 -12px 16px -9px rgba(255,74,100,.75),0 0 16px rgba(255,74,100,.45),0 0 0 1px rgba(5,3,14,.6),0 7px 16px -6px rgba(10,6,20,.55)}
 #multi .muB.muGris{--lk:.5;--nc:#564a8e;min-width:min(200px,60vw);min-height:40px;font-size:8px;border-radius:15px;color:var(--muT2)}
 #multi .muB.muGris::after{display:none}
 #multi .muB.muPetit{min-width:0;flex:1 1 0;min-height:44px;font-size:9px;--nc:var(--muM)}
@@ -13418,7 +13418,7 @@ body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 body.muEnCourse #plq{display:none!important}
 
 /* ----- 5. ÉLIMINÉ : de belles lettres, pas de plaque — il claque et grésille comme une enseigne qui s'allume, la place en or, la cause en petit ----- */
-#multi #muVerdict{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding-top:14vh;pointer-events:none;text-align:center;background:radial-gradient(closest-side at 50% 57%,rgba(20,8,30,.72),transparent)} /* un peu sous le milieu : le solo écrit CHAINE PERDUE au centre */
+#multi #muVerdict{display:none;position:absolute;inset:0;z-index:11;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding-top:14vh;pointer-events:none;text-align:center;background:radial-gradient(closest-side at 50% 57%,rgba(20,8,30,.72),transparent)} /* un peu sous le milieu : le solo écrit CHAINE PERDUE au centre */
 #multi #muVerdict.on{display:flex}
 #multi #muVerdict b{--tc:var(--muM);font-size:clamp(30px,10vmin,56px);letter-spacing:.04em;animation:muClaque 2.7s var(--muEase) both}
 #multi #muVerdict i{font-size:clamp(20px,6.5vmin,34px);animation:muClaque2 .5s .35s cubic-bezier(.2,1.6,.4,1) both}
@@ -13448,12 +13448,12 @@ body.muEnCourse #plq{display:none!important}
 #multi .muVivant::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--muR);box-shadow:0 0 6px var(--muR);animation:muBat 1s ease-in-out infinite}
 /* LE SPECTATEUR : la course se voit derrière, tout est en bas ; la colonne du HUD reste à gauche (on retrouve ses repères) */
 #multi #muSpect{background:linear-gradient(transparent 52%,rgba(7,5,15,.78));justify-content:flex-end;gap:10px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px);overflow:hidden}
-#multi .muOeil{--tc:var(--muC);position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 14px);text-align:center;font-size:8px;letter-spacing:.22em;pointer-events:none}
+#multi .muOeil{--tc:var(--muC);flex:none;font-size:8px;letter-spacing:.22em;pointer-events:none} /* en bas avec le reste : en haut, il passait sur la barre de nitro */
 #multi .muSuivi{flex:none;display:flex;align-items:center;gap:10px;width:min(520px,100%)}
 #multi .muQui{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 12px 10px;border-radius:16px;--nc:var(--muC)}
 #multi .muQui small{font-size:6px;letter-spacing:.16em;color:var(--muT2);text-shadow:none}
 #multi .muQui small.muSans{display:none}
-#multi .muQui .muT{--tc:var(--muC);font-size:clamp(11px,3.2vmin,15px);max-width:100%;white-space:nowrap}
+#multi .muQui .muT{--tc:var(--muC);font-size:clamp(10px,2.7vmin,15px);white-space:nowrap} /* 12 lettres + « · 1er » tiennent sur un téléphone de 375 */
 #multi #muSpectS b{font-weight:400;color:var(--muO)}
 
 /* ----- en paysage (l'ordinateur, ou le téléphone couché) : tout tient sur une hauteur courte, côte à côte ----- */
@@ -106589,7 +106589,7 @@ MULTI.choix=null;
 
   /* ----- un seul panneau à la fois ; la pastille de course quand on roule ----- */
   E.rafraichir=function(){
-    el('muCourse').classList.toggle('on',!!(MULTI.on&&E.parti&&(!E.ouvert||E.ouvert==='muSpect'))); /* la colonne reste à gauche quand on regarde la course */
+    el('muCourse').classList.toggle('on',!!(MULTI.on&&E.parti&&((!E.ouvert&&!E.mort&&!gameOver&&mode!=='boom')||E.ouvert==='muSpect'))); /* la colonne reste à gauche quand on regarde la course ; mort et pas encore spectateur, elle ne passe pas sur l'écran de mort du solo */
     if(!MULTI.on||E.ouvert)R.classList.remove('muPeril');
     document.body.classList.toggle('muCouvre',!!(E.ouvert&&el(E.ouvert).classList.contains('muNuit'))); /* css/multi.css : l'accueil ne transparaît pas sous un panneau de nuit */
     R.hidden=!(E.ouvert||MULTI.on);
@@ -106705,6 +106705,7 @@ MULTI.choix=null;
   };
   /* (12/12, session ÉCRANS) ELIMINE en belles lettres au moment où JE sors : la place en or, la cause en petit ; il s'efface seul (le spectateur ou le classement prend la suite) */
   E.verdict=function(m){
+    if(gameOver)return; /* l'écran PERDU du solo est déjà là (le serveur a confirmé tard, VU après un abandon) : on n'écrit pas par-dessus */
     const V=el('muVerdict'),c=m.cause==='couperet'?'LE COUPERET T\'A EU':m.cause?E.maj(CAUSES[m.cause]||m.cause):'';
     texte(V.children[0],'ELIMINE'); texte(V.children[1],m.rang?E.rang(m.rang):''); texte(V.children[2],c);
     V.classList.remove('on'); void V.offsetWidth; V.classList.add('on'); E.verdictA=Date.now();
@@ -106760,7 +106761,7 @@ MULTI.choix=null;
     const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; }),L=el('muClassement');
     texte(el('muFinT'),mien&&mien.rang===1?'VICTOIRE !':'COURSE TERMINEE'); el('muFin').dataset.e=mien&&mien.rang===1?'victoire':'fin';
     /* (12/12, session ÉCRANS) la course finie à l'instant où je sors (plus d'humain en vie) : ELIMINE a le temps de claquer, le classement fond dessous 1,7 s après (css : .muTard) */
-    const tard=!!(E.verdictA&&Date.now()-E.verdictA<1700); el('muFin').classList.toggle('muTard',tard); if(!tard)el('muVerdict').classList.remove('on');
+    const tard=!!(E.verdictA&&Date.now()-E.verdictA<1700&&el('muVerdict').classList.contains('on')); el('muFin').classList.toggle('muTard',tard); if(!tard)el('muVerdict').classList.remove('on');
     texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
     L.textContent=''; cl.forEach(function(c){ E.ligne(L,c,moi,c.rang===1); });
     E.boutonRejouer(); E.montre('muFin');
@@ -106782,7 +106783,7 @@ MULTI.choix=null;
   /* ----- (2026-12-12) ÉLIMINÉ, ON REGARDE LA COURSE (multi-coeur.js : MULTI.camSpect) ----- */
   E.spectateur=function(n){
     if(!MULTI.on||!E.mort)return;
-    if(!gameOver){ if((n|0)<12)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
+    if(!gameOver){ if((n|0)<75)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord (12/12, VU : après un abandon, la SERIE DE CONNEXION du solo retarde la fin de partie de plus de 5 s et on restait sans spectateur : on patiente 30 s) */
     if(!MULTI.suivables().length){ E.attenteFin(); return; }
     E.overlayAvant=overlay.style.display; overlay.style.display='none'; /* l'écran de mort du solo se range : on voit la course */
     MULTI.spectDebut(); E.spectTexte(); E.montre('muSpect');
