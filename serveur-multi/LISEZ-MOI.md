@@ -126,6 +126,11 @@ Tout est prêt dans le dépôt : `render.yaml` à la racine dit à Render d'inst
 Francfort, `SANS_JEU=1` : il ne tient que les salles, le jeu reste chez Vercel). Il suit la branche **`serveur-public`** : le serveur ne redémarre
 (et ne coupe les courses) que quand on pousse exprès sur cette branche, et seulement si `serveur-multi/` a changé.
 
+**FAIT le 12/12 au soir** : le serveur tourne à `https://cashcar-survivant.onrender.com` (`/sante` répond), `ORIGINES` y est réglée (page Vercel et app :
+une page ouverte depuis ce PC, `localhost`, est donc refusée, c'est voulu), et `MULTI.ADRESSE` pointe dessus depuis la v1707 (branche `mode-survivant`).
+Mesuré d'ici : 54 ms de médiane, p90 100 ms, aucun message perdu en 30 s ; 3 courses jouées depuis la page Vercel, 9/9.
+Il reste : publier le jeu sur `main` (feu vert de Sacha), puis un essai sur un vrai téléphone. Les étapes, pour mémoire :
+
 1. **Sacha, une fois** : créer un compte sur render.com (« Sign in with GitHub »), puis New > Blueprint, choisir le dépôt `CAR-CASH-GIT`, la branche
    `serveur-public`, et valider. Render donne une adresse du genre `https://cashcar-survivant.onrender.com`.
 2. Vérifier : `https://<adresse>/sante` répond `{"ok":true,…}`. Un essai sans rien publier :
