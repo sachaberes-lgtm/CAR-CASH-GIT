@@ -1,60 +1,257 @@
 <style id="multi-css">
-/* ===== LE MULTIJOUEUR, LE STYLE DU SQUELETTE (2026-12-10) : lisible et utilisable, rien de plus — la direction artistique viendra d'une autre session.
-   Tout est sous #multi : rien ici ne touche un autre écran du jeu. */
-#multi{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:var(--pix,ui-monospace,monospace);color:#fff;-webkit-user-select:none;user-select:none}
+/* ===== LE MULTIJOUEUR, LE STYLE (2026-12-10 le squelette ; 2026-12-12 soir, Sacha : « il y a aucun bord arrondi dans tout le jeu, il faut que ça s'inspire
+   de la DA du jeu », « tout doit être en pixel », « faut qu'on ait l'impression qu'on est dans le même jeu que les autres écrans ») =====
+   Tout est sous #multi : rien ici ne touche un autre écran du jeu (sauf, en course à plusieurs, l'aura cachée et RECOMMENCER retiré : body.muEnCourse).
+   LES PIÈCES SONT CELLES DU JEU (css/charte-1-touches.css, charte-2-ecrans.css), posées telles quelles dans la page :
+     · .pbtn — la touche (penchée en paysage, droite debout : pause-v2.css met --sk à 0 en portrait) ; .pb-gold = LE LINGOT, un seul par écran ; .pb-red ; .off ;
+     · .mMode / .mPanel / .modIn — ce qu'on lit : laque, coins coupés, filet, la bande de sa couleur à gauche (--fc) ;
+     · .mHead (le titre, la livrée dessous), .mSec (titre de section), .mDock .mBack (le RETOUR du bas), .mmS (l'étiquette), .pxi (les icônes pixel).
+   Ce fichier ne fait que la MISE EN PAGE de ces pièces, plus ce qui n'existe pas ailleurs : le code à 4 cases, les lignes de pilotes, le HUD de course.
+   Aucun arrondi : des pixels. */
+#multi{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:var(--pix,ui-monospace,monospace);color:var(--tx,#fff);-webkit-user-select:none;user-select:none;-webkit-font-smoothing:none}
 #multi[hidden]{display:none}
-#multi .muP{display:none;position:absolute;inset:0;pointer-events:auto;background:rgba(8,10,24,.9);flex-direction:column;align-items:center;justify-content:safe center;gap:12px;
-  padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;overflow:auto;touch-action:manipulation}
+#multi button{-webkit-tap-highlight-color:transparent}
+#multi button.mMode{border:0;font:inherit;color:inherit}
+#multi svg{shape-rendering:crispEdges;image-rendering:pixelated}
+/* un écran = la colonne d'un écran du menu (.mscr), centrée sur 480 px au plus */
+#multi .muP{display:none;position:absolute;inset:0;pointer-events:auto;flex-direction:column;align-items:stretch;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;touch-action:manipulation;
+  --gut:18px;
+  padding:calc(var(--sT,0px) + 16px) max(calc(var(--sR,0px) + var(--gut)),calc(50% - 240px)) calc(var(--sB,0px) + 18px) max(calc(var(--sL,0px) + var(--gut)),calc(50% - 240px))}
 #multi .muP.on{display:flex}
-#multi #muFin{background:rgba(8,10,24,.975)} /* (12/12) le classement cache l'écran PERDU du solo, qu'on lisait au travers */
-#multi .muVoile{background:rgba(8,10,24,.5)}
-#multi .muT{font-size:clamp(20px,5vmin,34px);letter-spacing:.06em}
-#multi .muT b{color:#ffd23f;letter-spacing:.2em;-webkit-user-select:text;user-select:text}
-#multi .muS{font-size:clamp(12px,2.6vmin,16px);opacity:.8;max-width:520px;line-height:1.4}
-#multi .muGros{font-size:clamp(60px,22vmin,160px);line-height:1;color:#ffd23f}
-#multi .muDuo{display:flex;gap:14px;width:min(680px,100%);justify-content:center}
-#multi .muTuile{flex:1 1 0;min-height:clamp(130px,34vmin,220px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;
-  border:3px solid #fff;border-radius:14px;background:#1c2140;color:#fff;font:inherit;cursor:pointer}
-#multi .muTuile b{font-size:clamp(20px,5.4vmin,34px);letter-spacing:.06em}
-#multi .muTuile span{font-size:clamp(11px,2.4vmin,14px);opacity:.85;line-height:1.35}
-#multi .muB{min-width:min(320px,86vw);min-height:50px;padding:10px 18px;border:3px solid #fff;border-radius:12px;background:#1c2140;color:#fff;font:inherit;
-  font-size:clamp(14px,3.2vmin,18px);letter-spacing:.05em;cursor:pointer}
-#multi .muOr{background:#ffd23f;color:#15182c;border-color:#ffd23f}
-#multi .muGris{border-color:rgba(255,255,255,.35);background:transparent;opacity:.85}
-#multi .muPetit{min-width:0;flex:1 1 0}
-#multi .muB:disabled{opacity:.4;cursor:default}
-#multi .muB.muActif{background:#35d07f;border-color:#35d07f;color:#08210f}
-#multi .muB:active:not(:disabled),#multi .muTuile:active{transform:translateY(2px)}
-#multi .muB:focus-visible,#multi .muTuile:focus-visible,#multi input:focus-visible{outline:3px solid #6fd3ff;outline-offset:3px}
-#multi .muRang{display:flex;gap:10px;width:min(320px,86vw)}
-#multi .muL{display:flex;flex-direction:column;gap:6px;font-size:clamp(11px,2.4vmin,14px);opacity:.95;width:min(320px,86vw)}
-#multi input{min-height:50px;padding:8px 12px;border:3px solid rgba(255,255,255,.6);border-radius:12px;background:#0d1024;color:#fff;font:inherit;font-size:20px;text-align:center;
-  letter-spacing:.12em;text-transform:uppercase;-webkit-user-select:text;user-select:text}
-#multi .muOu{opacity:.6;font-size:13px}
-#multi .muErr{min-height:20px;font-size:clamp(12px,2.6vmin,15px);color:#ff8a8a;max-width:520px}
-#multi .muListe{list-style:none;margin:0;padding:0;width:min(600px,94vw);display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto}
-#multi .muListe li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-size:clamp(13px,3vmin,17px);text-align:left}
-#multi .muListe li.muMoi{background:rgba(255,210,63,.18);outline:2px solid rgba(255,210,63,.6)}
-#multi .muListe li.muSorti{opacity:.55}
-#multi .muListe .muN{flex:0 0 26px;opacity:.7;text-align:right}
-#multi .muListe .muNom{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#multi .muListe .muTag{flex:0 0 auto;font-size:.68em;padding:3px 6px;white-space:nowrap;border-radius:6px;background:rgba(255,255,255,.14);letter-spacing:.05em}
-#multi .muListe .muTag.muOk{background:#35d07f;color:#08210f}
-#multi .muListe .muTag.muOrT{background:#ffd23f;color:#15182c}
-#multi #muCourse{display:none;position:absolute;top:calc(env(safe-area-inset-top,0px) + clamp(50px,9vh,72px));/* (12/12) SOUS les jauges : en haut, il passait par-dessus la barre de nitro */left:50%;transform:translateX(-50%);flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#multi .muFond{background:var(--fondEcran,#0c0919)}
+#multi .muVoile{background:rgba(7,5,15,.62);justify-content:flex-end}
+#multi .muNoir{background:rgba(7,5,15,.55);justify-content:center;align-items:center}
+#multi .mDock{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+#multi .mSec:empty{display:none}
+#multi .muErr{margin:12px 0 0;font-size:var(--f1);line-height:1.7;color:var(--neoR)}
+#multi .muErr:empty{display:none}
+#multi .muIco{display:inline-flex;flex:none;font-style:normal;line-height:0}
+/* le PUITS d'une icône (la case sombre des lignes de RÉGLAGES) */
+#multi .muPuits{flex:none;display:grid;place-items:center;width:34px;height:34px;background:linear-gradient(180deg,#221c40,#151129);
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);box-shadow:inset 0 0 0 1px var(--fil),inset 0 1px 0 rgba(255,255,255,.1)}
+#multi .muPuits .pxi{--pxs:2;color:var(--neoC)}
+/* le bas des écrans : ce qu'on touche descend sous le pouce (charte règle 4) */
+#multi .muBas{display:flex;flex-direction:column;gap:20px;margin-top:auto;padding-top:24px}
+#multi .muFin2{display:flex;align-items:stretch;gap:14px}
+#multi .muFin2>.pbCarre{width:64px;min-width:64px;min-height:74px}
+#multi .muFin2>.pbtn.wide{flex:1;width:auto;min-width:0}
+/* la classe, en attendant l'hexagone pixel : une case de la couleur de la classe */
+#multi .muCl{--cl:#8a93b8;flex:none;display:grid;place-items:center;width:40px;height:40px;font-size:var(--f5);color:#0c0919;background:var(--cl);
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+
+/* ---------- 1. JOUER : SOLO à gauche, SURVIVANT à droite — deux panneaux, chacun son pictogramme ---------- */
+#multi .muDuo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:auto}
+#multi .muMode{position:relative;margin:0;gap:12px;padding:12px 12px 16px 15px;min-width:0}
+#multi .muMode .mmT{font-size:var(--f5)}
+#multi .muMode .mmT>span:first-child{color:var(--mc)}
+#multi .muModeI{display:grid;place-items:center;min-height:110px;line-height:0;background:linear-gradient(180deg,#221c40,#151129);
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);box-shadow:inset 0 0 0 1px var(--fil)}
+#multi .muModeI .pxi{--pxs:6;color:var(--mc)}
+#multi .muModeI svg{width:100%;height:auto}
+#multi .muMode .mmD{font-size:var(--f0);line-height:1.9}
+#multi .muEnLigne{position:absolute;top:18px;right:18px;z-index:1;gap:7px;height:24px;min-width:0}
+#multi .muEnLigne::before{content:'';width:6px;height:6px;background:var(--neoV);box-shadow:0 0 6px var(--neoV);animation:muClin 1.2s steps(1) infinite}
+@keyframes muClin{50%{opacity:.2}}
+
+/* ---------- 2. LE SURVIVANT : le pilote, la partie classée (ce qu'on lit), puis SALLE PRIVÉE et JOUER (ce qu'on touche) ---------- */
+#multi .muPilote{display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;cursor:text}
+#multi #muPseudo{box-sizing:border-box;flex:1;min-width:0;height:48px;padding:0 12px;border:0;border-radius:0;outline:0;font-family:var(--pix);font-size:var(--f4);letter-spacing:3px;
+  text-transform:uppercase;color:var(--au1);caret-color:var(--au1);background:var(--k0);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--kl2);transform:skewX(var(--sk));
+  -webkit-user-select:text;user-select:text}
+#multi #muPseudo:focus{box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--au2),0 0 18px var(--auG)}
+#multi #muPseudo::placeholder{color:var(--tx3);opacity:.6}
+#multi .muRegles{padding:2px 0}
+#multi .muRg{display:flex;align-items:center;gap:14px;min-height:54px;padding:6px 14px 6px 18px;box-sizing:border-box;font-size:var(--f1);line-height:1.7;color:var(--tx);
+  border-top:1px solid rgba(255,255,255,.055)}
+#multi .muRg:first-child{border-top:0}
+#multi .muRg b,#multi .muRg em{font-weight:400;font-style:normal;color:var(--au1)}
+
+/* la feuille SALLE PRIVÉE : la fenêtre du jeu (#modale), qui monte du bas */
+#multi .muFeuilleV{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;background:rgba(7,5,15,.66);
+  padding:calc(var(--sT,0px) + 24px) calc(var(--sR,0px) + 12px) calc(var(--sB,0px) + 12px) calc(var(--sL,0px) + 12px)}
+#multi .muFeuilleV[hidden]{display:none}
+#multi .muFeuille{--fm:var(--neoM);box-shadow:inset 0 0 0 1px var(--fil),var(--levre),inset 0 3px 0 var(--fm),inset 0 70px 60px -60px color-mix(in srgb,var(--fm) 35%,transparent)}
+#multi .muModT{margin:0;font-family:var(--pix);font-weight:400;font-size:var(--f5);line-height:1.5;letter-spacing:1px;color:#fff;transform:skewX(var(--sk));
+  text-shadow:0 2px 0 var(--txO),0 0 14px color-mix(in srgb,var(--fm) 60%,transparent)}
+#multi .muFeuille .mSec{margin:10px 0 0}
+#multi .muFeuille .modB{gap:16px}
+#multi .muCode4{position:relative;display:flex;gap:12px;justify-content:center;cursor:text}
+#multi .muCode4 span{width:58px;height:62px;display:grid;place-items:center;font-size:var(--f7);color:var(--au1);background:var(--k0);transform:skewX(var(--sk));
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--kl2)}
+#multi .muCode4 span:empty::before{content:'_';color:var(--kl2)}
+#multi .muCode4 span.muCur{box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--au2),0 0 18px var(--auG)}
+#multi #muCode{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;color:transparent;background:transparent;caret-color:transparent;-webkit-user-select:text;user-select:text}
+
+/* ---------- LES LISTES DE PILOTES (recherche, salle, classement) : les lignes d'un panneau ---------- */
+#multi .muListe{padding:2px 0}
+#multi .muLg{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 14px 4px 18px;box-sizing:border-box;font-size:var(--f1);line-height:1.3;color:var(--tx);
+  border-top:1px solid rgba(255,255,255,.055)}
+#multi .muLg:first-child{border-top:0}
+#multi .muLg .muNo{flex:none;width:26px;font-size:var(--f0);color:var(--tx3)}
+#multi .muLg .muCar{flex:none;width:42px;line-height:0}
+#multi .muLg .muCar svg{width:100%}
+#multi .muLg .muN{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#multi .muLg .muCl{width:24px;height:24px;font-size:var(--f0)}
+#multi .muLg.muMoi{background:linear-gradient(90deg,rgba(255,62,200,.18),transparent 75%)}
+#multi .muLg.muMoi .muN{color:var(--neoM)}
+#multi .muLg.muVide{color:var(--tx3)}
+#multi .muLg.muVide i{font-style:normal;font-size:var(--f0);letter-spacing:2px;animation:muClin 1.4s steps(1) infinite}
+#multi .muLg.muArrive{animation:muArrive .6s steps(4)}
+@keyframes muArrive{0%{background:rgba(0,234,255,.35)}100%{background:transparent}}
+#multi .muLg .muD{flex:none;font-size:var(--f0);color:var(--tx3)}
+#multi .muEtat{flex:none;display:flex;align-items:center;height:22px;padding:0 8px;font-size:var(--f0);letter-spacing:1px;transform:skewX(var(--sk));
+  color:var(--tx3);background:var(--k0);box-shadow:0 0 0 1px var(--kl)}
+#multi .muEtat.muOk{color:var(--neoV);background:#062414;box-shadow:0 0 0 1px var(--cashS)}
+
+/* LA RECHERCHE */
+#multi #muRechT{color:var(--tc,#fff)}
+#multi #muRechS b{font-weight:400;color:var(--tx)}
+#multi .muPrepa{display:none;flex-direction:column}
+#multi .muRail{height:10px;background:var(--k0);box-shadow:0 0 0 1px var(--kl);transform:skewX(var(--sk))}
+#multi .muRail b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--neoC) 0 8px,var(--cyanS) 8px 10px);transition:width .6s steps(6)}
+#multi .muConseil{display:none;align-items:center;gap:14px;margin:18px 0 0;padding:14px 18px 13px 16px;font-size:var(--f1);line-height:1.8;color:var(--tx);
+  background:var(--tresse),var(--laqueP);box-shadow:inset 0 0 0 1px var(--fil),var(--levre),inset 3px 0 0 var(--au2);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+#multi .muConseil b{font-weight:400;color:var(--au1)}
+#multi #muRecherche.muTrouve .muPrepa,#multi #muRecherche.muTrouve .muConseil{display:flex}
+#multi #muRecherche.muTrouve .mDock{display:none}
+
+/* LA SALLE PRIVÉE */
+#multi .muCodeP{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 14px 14px 18px}
+#multi .muCodeL small{display:block;font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
+#multi .muCodeL b{display:block;margin-top:10px;font-weight:400;font-size:var(--f7);letter-spacing:8px;color:var(--neoC);text-shadow:0 3px 0 #04323a,0 0 16px rgba(0,234,255,.55);
+  -webkit-user-select:text;user-select:text}
+#multi .muInfo{margin:12px 0 0}
+#multi .muInfo:empty{display:none}
+#multi #muPret.muActif{--nc:var(--neoV);color:var(--neoV)}
+
+/* ---------- LE DÉCOMPTE ---------- */
+#multi .muChT{width:auto;justify-content:center;margin:0;font-size:var(--f2);color:var(--tx2)}
+#multi .muChT::after{display:none}
+#multi .muGros{margin-top:18px;font-size:clamp(90px,30vmin,190px);line-height:1;color:#fff;transform:skewX(var(--sk));text-shadow:0 8px 0 #2c0a33,0 0 44px rgba(255,62,200,.6)}
+#multi .muGros:empty{display:none}
+
+/* ---------- LA FIN : le verdict d'une ligne (comme l'écran de mort), le classement, MAISON | REJOUER ---------- */
+#multi .muOver{margin:24px 0 0;font-size:var(--f7);line-height:1.25;letter-spacing:2px;text-align:center;color:var(--tc,#fff);transform:skewX(var(--sk));text-shadow:0 4px 0 #1a0510,0 0 26px currentColor}
+#multi .muCause{margin:14px 0 0;font-size:var(--f0);letter-spacing:2px;line-height:1.8;text-align:center;color:var(--tx2)}
+#multi .muCause:empty{display:none}
+#multi #muFin>.mSec{margin-top:26px}
+
+/* ---------- ABANDONNER ? et CONNEXION PERDUE : la fenêtre du jeu ---------- */
+#multi .muVoile>.modIn{margin:0 auto}
+#multi .muVivant{display:flex;align-items:center;gap:10px;font-size:var(--f0);letter-spacing:2px;color:var(--frenC)}
+#multi .muVivant::before{content:'';width:8px;height:8px;background:var(--neoR);animation:muClin 1s steps(1) infinite}
+#multi .muTouche{font-size:var(--f0);letter-spacing:1px;color:var(--tx3);text-align:center}
+body.touch #multi .muTouche{display:none}
+
+/* ---------- LE SPECTATEUR : la course derrière, les touches en bas ---------- */
+#multi #muSpect{justify-content:flex-end;background:linear-gradient(180deg,transparent 55%,rgba(7,5,15,.7))}
+#multi .muOeil{position:absolute;left:50%;top:calc(var(--sT,0px) + 18px);transform:translateX(-50%);gap:8px;height:28px;color:var(--neoC);background:#04222a;box-shadow:0 0 0 1px var(--cyanS)}
+#multi .muOeil .pxi{--pxs:1;color:var(--neoC)}
+#multi .muSpectB{display:flex;flex-direction:column;gap:16px}
+#multi .muSuivi{display:flex;align-items:stretch;gap:12px}
+#multi .muSuivi>.pbCarre{width:56px;min-width:56px;min-height:66px}
+#multi .muQui{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 12px}
+#multi .muQui small{font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
+#multi .muQui b{max-width:100%;font-weight:400;font-size:var(--f4);color:var(--tc,var(--neoC));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#multi .muSpectS{text-align:center}
+#multi .muLoin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(7,5,15,.45);pointer-events:none}
+#multi .muLoin[hidden]{display:none}
+#multi .muLoin .muEcp{font-size:var(--f1)}
+
+/* ---------- LES LETTRES DU HUD (hud-maitrise.css § 15) : quatre bandes cernées d'encre (grands) ou deux tons (petits) ; --tc = la couleur ---------- */
+#multi .muEcr{--tc:#fff;display:inline-block;line-height:1.15;color:transparent;-webkit-background-clip:text;background-clip:text;background-size:100% 1.15em;text-shadow:none;
+  background-image:linear-gradient(180deg,#fff 0 12%,color-mix(in srgb,var(--tc) 42%,#fff) 12% 40%,var(--tc) 40% 76%,color-mix(in srgb,var(--tc) 66%,var(--encre,#190d35)) 76%);
+  filter:var(--contourH) drop-shadow(0 0 14px color-mix(in srgb,var(--tc) 55%,transparent))}
+#multi .muEcp{--tc:#fff;display:inline-block;line-height:1.25;color:transparent;-webkit-background-clip:text;background-clip:text;background-size:100% 1.25em;text-shadow:none;
+  background-image:linear-gradient(180deg,color-mix(in srgb,var(--tc) 40%,#fff) 0 50%,var(--tc) 50%);filter:var(--contourP)}
+
+/* ---------- LA COURSE : une colonne à gauche, sous les barres du solo, là où était l'aura ---------- */
+#multi #muCourse{display:none;position:absolute;z-index:1;flex-direction:column;gap:5px;pointer-events:none;
+  left:var(--hudG,calc(env(safe-area-inset-left,0px) + 14px));top:calc(var(--hudH,env(safe-area-inset-top,0px)) + 128px)}
 #multi #muCourse.on{display:flex}
-#multi #muVie{white-space:nowrap;padding:5px 12px;border-radius:999px;background:rgba(8,10,24,.72);font-size:clamp(12px,3vmin,16px);letter-spacing:.08em}
-#multi #muFil{padding:4px 10px;border-radius:8px;background:rgba(255,80,80,.85);font-size:clamp(11px,2.6vmin,14px);opacity:0;transition:opacity .25s}
-#multi #muFil.on{opacity:1}
-/* en course à plusieurs, RECOMMENCER ramènerait au départ sans éliminer : la feuille de pause ne le propose plus (multi-ecrans.js pose la classe) */
+html body.touch #multi #muCourse{zoom:var(--hudK,.8);top:calc(var(--hudH) + 96px);
+  --hudH:calc((var(--ccT,env(safe-area-inset-top,0px)) + var(--hudY0,96px) * (1 - var(--hudK,.8))) / var(--hudK,.8));
+  --hudG:calc((var(--ccL,env(safe-area-inset-left,0px)) + 14px) / var(--hudK,.8))}
+#multi .muTete{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#multi .muTete #muCoup{font-size:15px}
+#multi .muTete #muCoup:empty{display:none}
+#multi .muTete #muVie{font-size:8px}
+#multi .muTete.muDanger #muCoup{animation:muTic 1s steps(1) infinite}
+@keyframes muTic{50%{filter:var(--contourH) drop-shadow(0 0 22px #ff4a64) brightness(1.5)}}
+#multi .muLig{position:relative;display:flex;align-items:center;gap:6px;font-size:8px;line-height:1}
+#multi .muLig .muR{width:14px;text-align:right}
+#multi .muLig .muC{width:4px;height:9px;background:var(--c);box-shadow:0 0 0 1px var(--encre,#190d35)}
+#multi .muLig.muMoi::before{content:'';position:absolute;left:-11px;top:50%;margin-top:-4px;border:4px solid transparent;border-left:5px solid var(--neoM,#ff3ec8)}
+#multi .muLig.muDer{animation:muTic2 1s steps(1) infinite}
+@keyframes muTic2{50%{opacity:.45}}
+#multi .muLig.muSort{animation:muSort 2.5s steps(10) forwards}
+@keyframes muSort{0%,40%{opacity:1;transform:none}100%{opacity:.2;transform:translateX(-14px)}}
+#multi .muLig.muSort .muN{text-decoration:line-through;text-decoration-color:#ff4a64;text-decoration-thickness:2px}
+#multi .muFil{margin-top:6px;font-size:8px;line-height:1.7;opacity:0;transition:opacity .25s}
+#multi .muFil.on{opacity:1}
+#multi #muVign{display:none;position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 10px rgba(255,40,70,.5);animation:muPouls 1s steps(2) infinite}
+#multi #muVign.on{display:block}
+@keyframes muPouls{50%{box-shadow:inset 0 0 40px 2px rgba(255,40,70,.25)}}
+/* en course à plusieurs : la colonne prend la place de l'aura ; RECOMMENCER ramènerait au départ sans éliminer (multi-ecrans.js pose la classe) */
+body.muEnCourse #auraV2{visibility:hidden!important}
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
+
+/* ---------- ÉLIMINÉ : les lettres du HUD, en rouge, pas de plaque ---------- */
+#multi #muVerdict{display:none;position:absolute;inset:0;z-index:3;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(20,8,30,.55),transparent)}
+#multi #muVerdict.on{display:flex}
+#multi .muGrosV{font-size:clamp(36px,9vmin,64px);animation:muClaque 2.7s steps(30) both}
+#multi .muPlace{font-size:clamp(24px,5.5vmin,36px);animation:muClaque2 .5s .35s steps(5) both}
+#multi .muPlace:empty{display:none}
+#multi #muVCause{font-size:8px;animation:muMonte .4s .7s steps(4) both}
+@keyframes muClaque{0%{opacity:0;transform:scale(1.8)}7%{opacity:1;transform:scale(.95)}11%{transform:scale(1)}13%{opacity:.25}16%{opacity:1}19%{opacity:.45}22%,100%{opacity:1;transform:scale(1)}}
+@keyframes muClaque2{from{opacity:0;transform:scale(1.6)}}
+@keyframes muMonte{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- L'ORDINATEUR : la même colonne, un peu plus large ---------- */
+@media (min-width:900px) and (min-height:560px){
+  #multi .muP{padding-left:max(48px,calc(50% - 290px));padding-right:max(48px,calc(50% - 290px));padding-top:34px}
+  #multi .muTete #muCoup{font-size:20px}
+  #multi .muTete #muVie{font-size:9px}
+  #multi .muLig{font-size:9px;gap:8px}
+  #multi .muFil{font-size:9px}
+  #multi #muVCause{font-size:10px}
+}
+/* ---------- LE TÉLÉPHONE COUCHÉ : peu de hauteur — la colonne s'élargit, les marges fondent ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  #multi .muP{padding-top:calc(var(--sT,0px) + 10px);padding-bottom:calc(var(--sB,0px) + 10px);padding-left:max(calc(var(--sL,0px) + 40px),calc(50% - 320px));padding-right:max(calc(var(--sR,0px) + 40px),calc(50% - 320px))}
+  #multi .mHead{margin:2px 0 12px}
+  #multi .muDuo{margin-top:0}
+  #multi .muModeI{min-height:70px}
+  #multi .muRg{min-height:40px}
+  #multi .muLg{min-height:34px}
+  #multi .muListe{display:grid;grid-template-columns:1fr 1fr}
+  #multi .muListe>.muLg:nth-child(2){border-top:0}
+  #multi .muBas{padding-top:12px;gap:12px}
+  #multi .muFin2>.pbCarre,#multi .muFin2>.pbtn.big{min-height:56px}
+  #multi .muOver{margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){#multi *{animation:none!important;transition:none!important}}
+html[data-reduced-motion="1"] #multi *{animation:none!important;transition:none!important}
 /* (2026-12-12, session ESTHÉTIQUE, MESURÉ) le choix de la PLAQUE (voitures/plaque.js, plqGuette) s'ouvre sur l'accueil resté DERRIÈRE la salle du Survivant, puis recouvrait toute la course : caché tant qu'on court à plusieurs (il revient après) */
 body.muEnCourse #plq{display:none!important}
-@media (prefers-reduced-motion:reduce){#multi #muFil{transition:none}}
-/* (2026-12-12) LE SPECTATEUR : la course se voit derrière, les boutons en bas ; « ABANDONNER ? » laisse voir la course qui continue */
-#multi #muSpect{background:linear-gradient(transparent 55%,rgba(8,10,24,.75));justify-content:flex-end;padding-bottom:5vh}
-#multi #muSpect .muRang{display:flex;gap:12px}
-#multi #muSpect .muRang .muB{min-width:64px}
+/* (2026-12-12, session ÉCRANS) un panneau ouvert passe AU-DESSUS des étiquettes des autres voitures et de l'habillage du départ (#muEtiq, #muDepart, plus bas dans la page) */
+#multi .muP{z-index:5}
+/* le chargement d'une salle privée : la carte et la grille des pilotes (multi-depart.js : D.charge) sous le titre */
+#multi #muCharge .mdGrille{align-self:center;width:100%;max-width:640px;margin:14px 0 0}
+#multi #muCharge .mdCarteNom{margin-top:10px;text-align:center}
+/* la barre provisoire des classes (multi-coeur.js, #muClasseEssai, voulue par Sacha) est posée en haut de l'écran : le titre lui laisse la place */
+#multi #muEntree{padding-top:calc(var(--sT,0px) + 56px)}
+/* sur un téléphone elle dépassait l'écran (la classe S hors champ) : elle tient dans la largeur, son libellé raccourci */
+#multi #muClasseEssai{box-sizing:border-box;max-width:calc(100vw - 12px)}
+@media (max-width:560px){#multi #muClasseEssai>span{display:none}#multi #muClasseEssai::before{content:'CLASSE';white-space:nowrap}}
+/* téléphone couché : peu de hauteur, JOUER doit rester à l'écran — la barre se range en haut à droite, à côté du titre, et l'écran reprend sa marge */
+@media (orientation:landscape) and (max-height:540px){#multi #muEntree{padding-top:calc(var(--sT,0px) + 10px)}
+  #multi #muClasseEssai{left:auto!important;right:calc(var(--sR,0px) + 10px);transform:none!important}
+  /* SALLE PRIVÉE passe à gauche de JOUER, sur la même ligne : sinon JOUER sortait par le bas (mesuré à 844x475 : 42 px de trop) */
+  #multi #muEntree .muBas{flex-direction:row;align-items:stretch}
+  #multi #muEntree .muBas>.muPrive{width:auto;flex:none;min-width:0}
+  #multi #muEntree .muBas>.muFin2{flex:1;min-width:0}}
 /* ===== LA LIGNE DE DÉPART (2026-12-12, session ESTHÉTIQUE, Sacha : « des plans un peu comme Asphalt » — « les 5 feux rouges sur l'écran » —
    « marqué MAUVAIS DÉPART » — « le délire fête avec les confettis ») : l'habillage de multi/multi-depart.js. Charte : rose #F24AA0 / #FF3EC8,
    or #FFD75E, bleu nuit #141D3A, une seule police (Press Start 2P). ===== */
@@ -146,4 +343,7 @@ body.mdAvant #touchCtl{opacity:0;pointer-events:none}
 @keyframes mdTremble{0%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}100%{transform:translate(-3px,1px)}}
 @keyframes mdBrille{from{filter:brightness(1)}to{filter:brightness(1.45)}}
 @media (prefers-reduced-motion:reduce){#multi #mdMsg.mauvais.on,#multi #mdMsg.parfait.on,#multi #mdAttente.on,#multi #mdAide.on{animation:none}}
+/* GO! n'existe que par son animation : sans mouvement (règle plus haut, #multi *), il reste lisible le temps de sa classe */
+@media (prefers-reduced-motion:reduce){#multi #mdGo.on{opacity:1}}
+html[data-reduced-motion="1"] #multi #mdGo.on{opacity:1}
 </style>

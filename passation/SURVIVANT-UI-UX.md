@@ -15,7 +15,12 @@ La maquette : `maquettes/survivant/ui-ux.html` (double-clic, sans son, la police
 - **Maquette v1** : refusée par Sacha (trop de boutons penchés, HUD trop gros au milieu, ÉLIMINÉ en bouton rose).
 - **Maquette v2** (commit `bbf1f071a`) : refaite d'après ses retours. Sacha a dit « après tu codes », donc on code directement à partir d'elle.
   Elle n'a pas encore été montrée à Sacha.
-- **Code : rien n'est commencé.** `code/page/ecrans-multi.html`, `code/css/multi.css`, `code/multi/multi-ecrans.js` sont encore le squelette.
+- **Code : FAIT le 12/12 sur le Mac (v1674)**, d'après la maquette v2 — `code/page/ecrans-multi.html`, `code/css/multi.css`, `code/multi/multi-ecrans.js` :
+  tuiles en verre (`.muVerre`), JOUER doré, partie classée = recherche d'une partie (bots ajoutés un par un, puis PARTIE TROUVÉE / préparation / décompte),
+  salle privée en feuille (code à 4 cases ; LANCER remplit les places vides), HUD en colonne à gauche à la place de l'aura (aura cachée en course),
+  ÉLIMINÉ en belles lettres (`#muVerdict`), ABANDONNER / spectateur / fin / connexion perdue en verre. Crochet : `dbgMultiEcran('muRecherche'|'verdict'|…)`.
+  Vérifié dans le navigateur (téléphone debout et couché, ordinateur) : recherche → course à 8, salle privée → LANCER → course, écran de fin.
+  PAS vérifié : la course qui roule vraiment (volet navigateur caché, la 3D ne tournait pas) — à essayer sur iPhone.
 
 ## Les retours de Sacha (12/12, à respecter)
 1. Rien de penché (parallélogrammes = « nul », Léo les trouvait déjà « trop Claude »). Prendre les **tuiles en verre arrondies** de l'accueil
@@ -31,7 +36,7 @@ La maquette : `maquettes/survivant/ui-ux.html` (double-clic, sans son, la police
 6. ABANDONNER ? : plaque de verre, boutons droits (CONTINUER or, ABANDONNER rouge).
 7. Spectateur, fin, connexion perdue : validés (juste passer au verre, pas de penché).
 
-## Plan du code (à faire)
+## Plan du code (fait le 12/12, gardé pour mémoire)
 - **Écrans** (`ecrans-multi.html`, `multi.css`) : refaire les panneaux comme la maquette v2. Une classe `.muVerre` sous `#multi` qui recopie la recette
   `tuilesVerre` (elle est limitée à `#mHome.acc2`, donc à recopier, pas à réutiliser). `.lg.gold` est global : réutilisable tel quel.
   ⚠ Piège vu en maquette : un texte découpé dans son fond (`background-clip:text`) ne doit hériter d'**aucun** `text-shadow` (la tuile en pose un) → `text-shadow:none`.

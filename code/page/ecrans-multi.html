@@ -1,67 +1,127 @@
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
-     LE SQUELETTE : des écrans qui MARCHENT, sans direction artistique (elle se fait dans une autre session, avec Léo). Un seul calque, #multi, au-dessus de tout ;
-     un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css. -->
+     Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css.
+     (2026-12-12 soir, Sacha : « il y a aucun bord arrondi dans tout le jeu, il faut que ça s'inspire de la DA du jeu », « faut qu'on ait l'impression qu'on est
+     dans le même jeu que les autres écrans ») LES PIÈCES DU JEU, PAS D'AUTRES : la touche .pbtn (pb-gold = le lingot, UN par écran ; pb-red ; .off), le panneau
+     .mMode / .mPanel à coins coupés, le titre .mHead (la livrée dessous), les titres de section .mSec, le RETOUR du bas (.mDock .mBack), les icônes .pxi — celles
+     de RÉGLAGES, MODES, l'écran de mort (css/charte-1-touches.css, charte-2-ecrans.css). Le HUD de course et ÉLIMINÉ gardent l'écriture du HUD (hud-maitrise.css). -->
 <div id="multi" hidden>
-  <div class="muP" id="muChoix">
-    <div class="muT">CHOISIS TON MODE</div>
+  <div class="muP muFond" id="muChoix">
+    <div class="mHead"><h3>JOUER</h3></div>
     <div class="muDuo">
-      <button class="muTuile" id="muSolo" aria-label="Solo : ta route, ton record"><b>SOLO</b><span>Ta route, ton record.</span></button>
-      <button class="muTuile muOr" id="muSurv" aria-label="Survivant : tous sur la même route, le dernier en vie gagne"><b>SURVIVANT</b><span>Tous sur la même route. Le dernier en vie gagne.</span></button>
+      <button class="mMode muMode" id="muSolo" style="--mc:var(--neoC)" aria-label="Solo : ta route, ton record">
+        <span class="muModeI"><i class="pxi pxi-voiture" aria-hidden="true"></i></span>
+        <span class="mmT"><span>SOLO</span></span>
+        <span class="mmD">Ta route, ton argent, ton record.</span>
+      </button>
+      <button class="mMode muMode" id="muSurv" style="--mc:var(--neoM)" aria-label="Survivant : 8 pilotes, une route, le dernier en vie gagne">
+        <span class="mmS muEnLigne">EN LIGNE</span>
+        <span class="muModeI"><i class="pxi pxi-drapeau" aria-hidden="true"></i></span>
+        <span class="mmT"><span>SURVIVANT</span></span>
+        <span class="mmD">8 pilotes, une route. Le dernier en vie gagne.</span>
+      </button>
     </div>
-    <button class="muB muGris" id="muChoixRetour">RETOUR</button>
+    <div class="mDock"><button class="pbtn mBack" id="muChoixRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i>RETOUR</button></div>
   </div>
-  <div class="muP" id="muEntree">
-    <div class="muT">SURVIVANT</div>
-    <label class="muL">TON PSEUDO<input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
-    <button class="muB muOr" id="muCreer">CREER UNE SALLE</button>
-    <div class="muOu">ou</div>
-    <label class="muL">LE CODE D'UN AMI<input id="muCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" enterkeyhint="go"></label>
-    <button class="muB" id="muRejoindre">REJOINDRE</button>
+  <div class="muP muFond" id="muEntree">
+    <div class="mHead"><h3>SURVIVANT</h3></div>
+    <div class="mSec">TON PILOTE</div>
+    <label class="mPanel muPilote" style="--fc:var(--neoM)"><span class="muPuits"><i class="pxi pxi-voiture" aria-hidden="true"></i></span>
+      <input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
+      <span class="muCl" data-classe></span></label>
+    <div class="mSec">PARTIE CLASSEE</div>
+    <div class="mPanel muRegles" style="--fc:var(--au2)">
+      <div class="muRg"><span class="muPuits"><i class="pxi pxi-voiture" aria-hidden="true"></i></span><span>8 pilotes de ta classe <b data-classe-txt></b></span></div>
+      <div class="muRg"><span class="muPuits"><i class="muIco muBombe"></i></span><span id="muCoupInfo"></span></div>
+      <div class="muRg"><span class="muPuits"><i class="pxi pxi-trophee" aria-hidden="true"></i></span><span>Le dernier en vie gagne</span></div>
+    </div>
     <div class="muErr" id="muErr1" role="status"></div>
-    <button class="muB muGris" id="muEntreeRetour">RETOUR</button>
+    <div class="muBas">
+      <button class="pbtn wide muPrive" id="muPriveOuvre"><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
+      <div class="muFin2"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
+        <button class="pbtn pb-gold big wide" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button></div>
+    </div>
+    <div class="muFeuilleV" id="muFeuille" hidden>
+      <div class="modIn muFeuille" role="dialog" aria-label="Salle privée">
+        <h4 class="muModT">SALLE PRIVEE</h4>
+        <div class="mmD">Pour jouer avec tes amis : crée une salle et donne-leur le code.</div>
+        <button class="pbtn pb-cyan wide" id="muCreer"><i class="pxi pxi-drapeau" aria-hidden="true"></i>CREER UNE SALLE</button>
+        <div class="mSec">OU REJOINS UN AMI</div>
+        <label class="muCode4"><input id="muCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Le code d'un ami (4 lettres)">
+          <span></span><span></span><span></span><span></span></label>
+        <div class="muErr" id="muErrF" role="status"></div>
+        <div class="modB"><button class="pbtn wide off" id="muRejoindre">REJOINDRE</button>
+          <button class="pbtn wide" id="muFeuilleX"><i class="pxi pxi-gauche" aria-hidden="true"></i>ANNULER</button></div>
+      </div>
+    </div>
   </div>
-  <div class="muP" id="muSalle">
-    <div class="muT">SALLE <b id="muCodeAff">----</b></div>
-    <div class="muS" id="muInfo"></div>
-    <ol class="muListe" id="muJoueurs"></ol>
-    <div class="muRang" id="muHote"><button class="muB muPetit" id="muBotMoins">− BOT</button><button class="muB muPetit" id="muBotPlus">+ BOT</button></div>
-    <button class="muB" id="muPret">JE SUIS PRET</button>
-    <button class="muB muOr" id="muLancer">LANCER LA COURSE</button>
+  <div class="muP muFond" id="muRecherche">
+    <div class="mHead"><h3 id="muRechT">RECHERCHE...</h3></div>
+    <div class="mSec" id="muRechS"></div>
+    <div class="mPanel muListe" id="muPlaces" style="--fc:var(--neoC)"></div>
+    <div class="muPrepa" id="muPrepa"><div class="mSec" id="muPrepaT">PREPARATION DE LA COURSE...</div><div class="muRail"><b id="muPrepaB"></b></div></div>
+    <div class="muConseil" id="muConseil"><i class="muIco muBombe"></i><span id="muConseilT"></span></div>
+    <div class="mDock"><button class="pbtn mBack" id="muAnnuler"><i class="pxi pxi-gauche" aria-hidden="true"></i>ANNULER</button></div>
+  </div>
+  <div class="muP muFond" id="muSalle">
+    <div class="mHead"><h3>SALLE PRIVEE</h3></div>
+    <div class="mPanel muCodeP" style="--fc:var(--neoC)"><span class="muCodeL"><small>CODE DE LA SALLE</small><b id="muCodeAff">----</b></span>
+      <button class="pbtn pbCarre pb-cyan" id="muPartage" aria-label="Partager le code"><i class="pxi pxi-copier" aria-hidden="true"></i></button></div>
+    <div class="mSec">LES PILOTES</div>
+    <div class="mPanel muListe" id="muJoueurs" style="--fc:var(--neoM)"></div>
+    <div class="mmD muInfo" id="muInfo"></div>
     <div class="muErr" id="muErr2" role="status"></div>
-    <button class="muB muGris" id="muQuitter">QUITTER LA SALLE</button>
+    <div class="muBas"><div class="muFin2"><button class="pbtn pbCarre" id="muQuitter" aria-label="Quitter la salle"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
+      <button class="pbtn big wide" id="muPret">JE SUIS PRET</button>
+      <button class="pbtn pb-gold big wide" id="muLancer">LANCER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button></div></div>
   </div>
-  <div class="muP muVoile" id="muCharge">
-    <div class="mdLogo">SURVIVANT</div>
+  <div class="muP muNoir" id="muCharge">
+    <div class="mSec muChT" id="muChargeT">CONSTRUCTION DE LA PISTE...</div>
     <div class="mdCarteNom" id="muChargeCarte"></div>
     <ol class="mdGrille" id="muGrille"></ol>
-    <div class="muT" id="muChargeT">CONSTRUCTION DE LA PISTE…</div>
     <div class="muGros" id="muCompte"></div>
   </div>
-  <div class="muP" id="muFin">
-    <div class="muT" id="muFinT">COURSE TERMINEE</div>
-    <div class="muS" id="muFinS"></div>
-    <ol class="muListe" id="muClassement"></ol>
-    <button class="muB muOr" id="muRejouer">REJOUER</button>
-    <button class="muB muGris" id="muMenu">MENU</button>
+  <div class="muP muFond" id="muFin">
+    <div class="muOver" id="muFinT">COURSE TERMINEE</div>
+    <div class="muCause" id="muFinS"></div>
+    <div class="mSec">CLASSEMENT</div>
+    <div class="mPanel muListe" id="muClassement" style="--fc:var(--au2)"></div>
+    <div class="muBas"><div class="muFin2"><button class="pbtn pbCarre" id="muMenu" aria-label="Accueil"><i class="pxi pxi-maison" aria-hidden="true"></i></button>
+      <button class="pbtn pb-gold big wide" id="muRejouer">REJOUER</button></div></div>
   </div>
   <div class="muP muVoile" id="muAband">
-    <div class="muT">ABANDONNER ?</div>
-    <div class="muS">La course continue sans toi : tu seras éliminé.</div>
-    <button class="muB" id="muAbandOui">ABANDONNER</button>
-    <button class="muB muOr" id="muAbandNon">CONTINUER</button>
+    <div class="modIn muFeuille" style="--fm:var(--neoR)">
+      <h4 class="muModT">ABANDONNER ?</h4>
+      <div class="muVivant">LA COURSE CONTINUE</div>
+      <div class="mmD">Ta voiture roule toute seule pendant que tu choisis. Si tu abandonnes, tu es éliminé tout de suite.</div>
+      <div class="modB"><button class="pbtn pb-gold wide" id="muAbandNon">CONTINUER</button>
+        <button class="pbtn pb-red wide" id="muAbandOui">ABANDONNER</button></div>
+      <div class="muTouche">ECHAP = CONTINUER</div>
+    </div>
   </div>
   <div class="muP muSpect" id="muSpect">
-    <div class="muS" id="muSpectS"></div>
-    <div class="muT" id="muSpectNom"></div>
-    <div class="muRang"><button class="muB" id="muSpectG">&lt;</button><button class="muB" id="muSpectD">&gt;</button></div>
-    <button class="muB muGris" id="muSpectQuit">QUITTER</button>
+    <div class="mmS muOeil"><i class="pxi pxi-oeil" aria-hidden="true"></i>SPECTATEUR</div>
+    <div class="muLoin" id="muLoin" hidden></div>
+    <div class="muSpectB">
+      <div class="muSuivi">
+        <button class="pbtn pbCarre" id="muSpectG" aria-label="Pilote précédent"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
+        <div class="mPanel muQui" style="--fc:var(--neoC)"><small>TU REGARDES</small><b id="muSpectNom"></b></div>
+        <button class="pbtn pbCarre" id="muSpectD" aria-label="Pilote suivant"><i class="pxi pxi-droite" aria-hidden="true"></i></button>
+      </div>
+      <div class="mmD muSpectS" id="muSpectS"></div>
+      <button class="pbtn wide" id="muSpectQuit"><i class="pxi pxi-quitter" aria-hidden="true"></i>QUITTER</button>
+    </div>
   </div>
-  <div class="muP" id="muPerdu">
-    <div class="muT">CONNEXION PERDUE</div>
-    <div class="muS" id="muPerduS"></div>
-    <button class="muB" id="muPerduOk">OK</button>
+  <div class="muP muVoile" id="muPerdu">
+    <div class="modIn muFeuille">
+      <h4 class="muModT">CONNEXION PERDUE</h4>
+      <div class="mmD" id="muPerduS"></div>
+      <div class="modB"><button class="pbtn pb-gold wide" id="muPerduOk">OK</button></div>
+    </div>
   </div>
-  <div id="muCourse"><span id="muVie"></span><span id="muFil"></span></div>
+  <div id="muCourse"><div class="muTete" id="muTete"><i class="muIco muBombe"></i><span class="muEcr" id="muCoup"></span><span class="muEcp" id="muVie"></span></div>
+    <div id="muLignes"></div><div class="muFil" id="muFil"><span class="muEcp"></span></div></div>
+  <div id="muVign"></div>
+  <div id="muVerdict"><span class="muEcr muGrosV" style="--tc:#ff4a64">ELIMINE</span><span class="muEcr muPlace" id="muVPlace" style="--tc:#ffd75e"></span><span class="muEcp" id="muVCause" style="--tc:#c9bdf0"></span></div>
   <!-- (2026-12-12, session ESTHÉTIQUE) LA LIGNE DE DÉPART (multi/multi-depart.js) : les étiquettes des autres, puis l'habillage du départ -->
   <div id="muEtiq" aria-hidden="true"></div>
   <div id="muDepart" hidden>

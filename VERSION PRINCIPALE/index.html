@@ -13233,62 +13233,259 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
   </div></div>
 </div>
 <style id="multi-css">
-/* ===== LE MULTIJOUEUR, LE STYLE DU SQUELETTE (2026-12-10) : lisible et utilisable, rien de plus — la direction artistique viendra d'une autre session.
-   Tout est sous #multi : rien ici ne touche un autre écran du jeu. */
-#multi{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:var(--pix,ui-monospace,monospace);color:#fff;-webkit-user-select:none;user-select:none}
+/* ===== LE MULTIJOUEUR, LE STYLE (2026-12-10 le squelette ; 2026-12-12 soir, Sacha : « il y a aucun bord arrondi dans tout le jeu, il faut que ça s'inspire
+   de la DA du jeu », « tout doit être en pixel », « faut qu'on ait l'impression qu'on est dans le même jeu que les autres écrans ») =====
+   Tout est sous #multi : rien ici ne touche un autre écran du jeu (sauf, en course à plusieurs, l'aura cachée et RECOMMENCER retiré : body.muEnCourse).
+   LES PIÈCES SONT CELLES DU JEU (css/charte-1-touches.css, charte-2-ecrans.css), posées telles quelles dans la page :
+     · .pbtn — la touche (penchée en paysage, droite debout : pause-v2.css met --sk à 0 en portrait) ; .pb-gold = LE LINGOT, un seul par écran ; .pb-red ; .off ;
+     · .mMode / .mPanel / .modIn — ce qu'on lit : laque, coins coupés, filet, la bande de sa couleur à gauche (--fc) ;
+     · .mHead (le titre, la livrée dessous), .mSec (titre de section), .mDock .mBack (le RETOUR du bas), .mmS (l'étiquette), .pxi (les icônes pixel).
+   Ce fichier ne fait que la MISE EN PAGE de ces pièces, plus ce qui n'existe pas ailleurs : le code à 4 cases, les lignes de pilotes, le HUD de course.
+   Aucun arrondi : des pixels. */
+#multi{position:fixed;inset:0;z-index:2147483000;pointer-events:none;font-family:var(--pix,ui-monospace,monospace);color:var(--tx,#fff);-webkit-user-select:none;user-select:none;-webkit-font-smoothing:none}
 #multi[hidden]{display:none}
-#multi .muP{display:none;position:absolute;inset:0;pointer-events:auto;background:rgba(8,10,24,.9);flex-direction:column;align-items:center;justify-content:safe center;gap:12px;
-  padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;overflow:auto;touch-action:manipulation}
+#multi button{-webkit-tap-highlight-color:transparent}
+#multi button.mMode{border:0;font:inherit;color:inherit}
+#multi svg{shape-rendering:crispEdges;image-rendering:pixelated}
+/* un écran = la colonne d'un écran du menu (.mscr), centrée sur 480 px au plus */
+#multi .muP{display:none;position:absolute;inset:0;pointer-events:auto;flex-direction:column;align-items:stretch;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;touch-action:manipulation;
+  --gut:18px;
+  padding:calc(var(--sT,0px) + 16px) max(calc(var(--sR,0px) + var(--gut)),calc(50% - 240px)) calc(var(--sB,0px) + 18px) max(calc(var(--sL,0px) + var(--gut)),calc(50% - 240px))}
 #multi .muP.on{display:flex}
-#multi #muFin{background:rgba(8,10,24,.975)} /* (12/12) le classement cache l'écran PERDU du solo, qu'on lisait au travers */
-#multi .muVoile{background:rgba(8,10,24,.5)}
-#multi .muT{font-size:clamp(20px,5vmin,34px);letter-spacing:.06em}
-#multi .muT b{color:#ffd23f;letter-spacing:.2em;-webkit-user-select:text;user-select:text}
-#multi .muS{font-size:clamp(12px,2.6vmin,16px);opacity:.8;max-width:520px;line-height:1.4}
-#multi .muGros{font-size:clamp(60px,22vmin,160px);line-height:1;color:#ffd23f}
-#multi .muDuo{display:flex;gap:14px;width:min(680px,100%);justify-content:center}
-#multi .muTuile{flex:1 1 0;min-height:clamp(130px,34vmin,220px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;
-  border:3px solid #fff;border-radius:14px;background:#1c2140;color:#fff;font:inherit;cursor:pointer}
-#multi .muTuile b{font-size:clamp(20px,5.4vmin,34px);letter-spacing:.06em}
-#multi .muTuile span{font-size:clamp(11px,2.4vmin,14px);opacity:.85;line-height:1.35}
-#multi .muB{min-width:min(320px,86vw);min-height:50px;padding:10px 18px;border:3px solid #fff;border-radius:12px;background:#1c2140;color:#fff;font:inherit;
-  font-size:clamp(14px,3.2vmin,18px);letter-spacing:.05em;cursor:pointer}
-#multi .muOr{background:#ffd23f;color:#15182c;border-color:#ffd23f}
-#multi .muGris{border-color:rgba(255,255,255,.35);background:transparent;opacity:.85}
-#multi .muPetit{min-width:0;flex:1 1 0}
-#multi .muB:disabled{opacity:.4;cursor:default}
-#multi .muB.muActif{background:#35d07f;border-color:#35d07f;color:#08210f}
-#multi .muB:active:not(:disabled),#multi .muTuile:active{transform:translateY(2px)}
-#multi .muB:focus-visible,#multi .muTuile:focus-visible,#multi input:focus-visible{outline:3px solid #6fd3ff;outline-offset:3px}
-#multi .muRang{display:flex;gap:10px;width:min(320px,86vw)}
-#multi .muL{display:flex;flex-direction:column;gap:6px;font-size:clamp(11px,2.4vmin,14px);opacity:.95;width:min(320px,86vw)}
-#multi input{min-height:50px;padding:8px 12px;border:3px solid rgba(255,255,255,.6);border-radius:12px;background:#0d1024;color:#fff;font:inherit;font-size:20px;text-align:center;
-  letter-spacing:.12em;text-transform:uppercase;-webkit-user-select:text;user-select:text}
-#multi .muOu{opacity:.6;font-size:13px}
-#multi .muErr{min-height:20px;font-size:clamp(12px,2.6vmin,15px);color:#ff8a8a;max-width:520px}
-#multi .muListe{list-style:none;margin:0;padding:0;width:min(600px,94vw);display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto}
-#multi .muListe li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-size:clamp(13px,3vmin,17px);text-align:left}
-#multi .muListe li.muMoi{background:rgba(255,210,63,.18);outline:2px solid rgba(255,210,63,.6)}
-#multi .muListe li.muSorti{opacity:.55}
-#multi .muListe .muN{flex:0 0 26px;opacity:.7;text-align:right}
-#multi .muListe .muNom{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#multi .muListe .muTag{flex:0 0 auto;font-size:.68em;padding:3px 6px;white-space:nowrap;border-radius:6px;background:rgba(255,255,255,.14);letter-spacing:.05em}
-#multi .muListe .muTag.muOk{background:#35d07f;color:#08210f}
-#multi .muListe .muTag.muOrT{background:#ffd23f;color:#15182c}
-#multi #muCourse{display:none;position:absolute;top:calc(env(safe-area-inset-top,0px) + clamp(50px,9vh,72px));/* (12/12) SOUS les jauges : en haut, il passait par-dessus la barre de nitro */left:50%;transform:translateX(-50%);flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#multi .muFond{background:var(--fondEcran,#0c0919)}
+#multi .muVoile{background:rgba(7,5,15,.62);justify-content:flex-end}
+#multi .muNoir{background:rgba(7,5,15,.55);justify-content:center;align-items:center}
+#multi .mDock{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+#multi .mSec:empty{display:none}
+#multi .muErr{margin:12px 0 0;font-size:var(--f1);line-height:1.7;color:var(--neoR)}
+#multi .muErr:empty{display:none}
+#multi .muIco{display:inline-flex;flex:none;font-style:normal;line-height:0}
+/* le PUITS d'une icône (la case sombre des lignes de RÉGLAGES) */
+#multi .muPuits{flex:none;display:grid;place-items:center;width:34px;height:34px;background:linear-gradient(180deg,#221c40,#151129);
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);box-shadow:inset 0 0 0 1px var(--fil),inset 0 1px 0 rgba(255,255,255,.1)}
+#multi .muPuits .pxi{--pxs:2;color:var(--neoC)}
+/* le bas des écrans : ce qu'on touche descend sous le pouce (charte règle 4) */
+#multi .muBas{display:flex;flex-direction:column;gap:20px;margin-top:auto;padding-top:24px}
+#multi .muFin2{display:flex;align-items:stretch;gap:14px}
+#multi .muFin2>.pbCarre{width:64px;min-width:64px;min-height:74px}
+#multi .muFin2>.pbtn.wide{flex:1;width:auto;min-width:0}
+/* la classe, en attendant l'hexagone pixel : une case de la couleur de la classe */
+#multi .muCl{--cl:#8a93b8;flex:none;display:grid;place-items:center;width:40px;height:40px;font-size:var(--f5);color:#0c0919;background:var(--cl);
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+
+/* ---------- 1. JOUER : SOLO à gauche, SURVIVANT à droite — deux panneaux, chacun son pictogramme ---------- */
+#multi .muDuo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:auto}
+#multi .muMode{position:relative;margin:0;gap:12px;padding:12px 12px 16px 15px;min-width:0}
+#multi .muMode .mmT{font-size:var(--f5)}
+#multi .muMode .mmT>span:first-child{color:var(--mc)}
+#multi .muModeI{display:grid;place-items:center;min-height:110px;line-height:0;background:linear-gradient(180deg,#221c40,#151129);
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);box-shadow:inset 0 0 0 1px var(--fil)}
+#multi .muModeI .pxi{--pxs:6;color:var(--mc)}
+#multi .muModeI svg{width:100%;height:auto}
+#multi .muMode .mmD{font-size:var(--f0);line-height:1.9}
+#multi .muEnLigne{position:absolute;top:18px;right:18px;z-index:1;gap:7px;height:24px;min-width:0}
+#multi .muEnLigne::before{content:'';width:6px;height:6px;background:var(--neoV);box-shadow:0 0 6px var(--neoV);animation:muClin 1.2s steps(1) infinite}
+@keyframes muClin{50%{opacity:.2}}
+
+/* ---------- 2. LE SURVIVANT : le pilote, la partie classée (ce qu'on lit), puis SALLE PRIVÉE et JOUER (ce qu'on touche) ---------- */
+#multi .muPilote{display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;cursor:text}
+#multi #muPseudo{box-sizing:border-box;flex:1;min-width:0;height:48px;padding:0 12px;border:0;border-radius:0;outline:0;font-family:var(--pix);font-size:var(--f4);letter-spacing:3px;
+  text-transform:uppercase;color:var(--au1);caret-color:var(--au1);background:var(--k0);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--kl2);transform:skewX(var(--sk));
+  -webkit-user-select:text;user-select:text}
+#multi #muPseudo:focus{box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--au2),0 0 18px var(--auG)}
+#multi #muPseudo::placeholder{color:var(--tx3);opacity:.6}
+#multi .muRegles{padding:2px 0}
+#multi .muRg{display:flex;align-items:center;gap:14px;min-height:54px;padding:6px 14px 6px 18px;box-sizing:border-box;font-size:var(--f1);line-height:1.7;color:var(--tx);
+  border-top:1px solid rgba(255,255,255,.055)}
+#multi .muRg:first-child{border-top:0}
+#multi .muRg b,#multi .muRg em{font-weight:400;font-style:normal;color:var(--au1)}
+
+/* la feuille SALLE PRIVÉE : la fenêtre du jeu (#modale), qui monte du bas */
+#multi .muFeuilleV{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;background:rgba(7,5,15,.66);
+  padding:calc(var(--sT,0px) + 24px) calc(var(--sR,0px) + 12px) calc(var(--sB,0px) + 12px) calc(var(--sL,0px) + 12px)}
+#multi .muFeuilleV[hidden]{display:none}
+#multi .muFeuille{--fm:var(--neoM);box-shadow:inset 0 0 0 1px var(--fil),var(--levre),inset 0 3px 0 var(--fm),inset 0 70px 60px -60px color-mix(in srgb,var(--fm) 35%,transparent)}
+#multi .muModT{margin:0;font-family:var(--pix);font-weight:400;font-size:var(--f5);line-height:1.5;letter-spacing:1px;color:#fff;transform:skewX(var(--sk));
+  text-shadow:0 2px 0 var(--txO),0 0 14px color-mix(in srgb,var(--fm) 60%,transparent)}
+#multi .muFeuille .mSec{margin:10px 0 0}
+#multi .muFeuille .modB{gap:16px}
+#multi .muCode4{position:relative;display:flex;gap:12px;justify-content:center;cursor:text}
+#multi .muCode4 span{width:58px;height:62px;display:grid;place-items:center;font-size:var(--f7);color:var(--au1);background:var(--k0);transform:skewX(var(--sk));
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--kl2)}
+#multi .muCode4 span:empty::before{content:'_';color:var(--kl2)}
+#multi .muCode4 span.muCur{box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--au2),0 0 18px var(--auG)}
+#multi #muCode{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;color:transparent;background:transparent;caret-color:transparent;-webkit-user-select:text;user-select:text}
+
+/* ---------- LES LISTES DE PILOTES (recherche, salle, classement) : les lignes d'un panneau ---------- */
+#multi .muListe{padding:2px 0}
+#multi .muLg{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 14px 4px 18px;box-sizing:border-box;font-size:var(--f1);line-height:1.3;color:var(--tx);
+  border-top:1px solid rgba(255,255,255,.055)}
+#multi .muLg:first-child{border-top:0}
+#multi .muLg .muNo{flex:none;width:26px;font-size:var(--f0);color:var(--tx3)}
+#multi .muLg .muCar{flex:none;width:42px;line-height:0}
+#multi .muLg .muCar svg{width:100%}
+#multi .muLg .muN{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#multi .muLg .muCl{width:24px;height:24px;font-size:var(--f0)}
+#multi .muLg.muMoi{background:linear-gradient(90deg,rgba(255,62,200,.18),transparent 75%)}
+#multi .muLg.muMoi .muN{color:var(--neoM)}
+#multi .muLg.muVide{color:var(--tx3)}
+#multi .muLg.muVide i{font-style:normal;font-size:var(--f0);letter-spacing:2px;animation:muClin 1.4s steps(1) infinite}
+#multi .muLg.muArrive{animation:muArrive .6s steps(4)}
+@keyframes muArrive{0%{background:rgba(0,234,255,.35)}100%{background:transparent}}
+#multi .muLg .muD{flex:none;font-size:var(--f0);color:var(--tx3)}
+#multi .muEtat{flex:none;display:flex;align-items:center;height:22px;padding:0 8px;font-size:var(--f0);letter-spacing:1px;transform:skewX(var(--sk));
+  color:var(--tx3);background:var(--k0);box-shadow:0 0 0 1px var(--kl)}
+#multi .muEtat.muOk{color:var(--neoV);background:#062414;box-shadow:0 0 0 1px var(--cashS)}
+
+/* LA RECHERCHE */
+#multi #muRechT{color:var(--tc,#fff)}
+#multi #muRechS b{font-weight:400;color:var(--tx)}
+#multi .muPrepa{display:none;flex-direction:column}
+#multi .muRail{height:10px;background:var(--k0);box-shadow:0 0 0 1px var(--kl);transform:skewX(var(--sk))}
+#multi .muRail b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--neoC) 0 8px,var(--cyanS) 8px 10px);transition:width .6s steps(6)}
+#multi .muConseil{display:none;align-items:center;gap:14px;margin:18px 0 0;padding:14px 18px 13px 16px;font-size:var(--f1);line-height:1.8;color:var(--tx);
+  background:var(--tresse),var(--laqueP);box-shadow:inset 0 0 0 1px var(--fil),var(--levre),inset 3px 0 0 var(--au2);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+#multi .muConseil b{font-weight:400;color:var(--au1)}
+#multi #muRecherche.muTrouve .muPrepa,#multi #muRecherche.muTrouve .muConseil{display:flex}
+#multi #muRecherche.muTrouve .mDock{display:none}
+
+/* LA SALLE PRIVÉE */
+#multi .muCodeP{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 14px 14px 18px}
+#multi .muCodeL small{display:block;font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
+#multi .muCodeL b{display:block;margin-top:10px;font-weight:400;font-size:var(--f7);letter-spacing:8px;color:var(--neoC);text-shadow:0 3px 0 #04323a,0 0 16px rgba(0,234,255,.55);
+  -webkit-user-select:text;user-select:text}
+#multi .muInfo{margin:12px 0 0}
+#multi .muInfo:empty{display:none}
+#multi #muPret.muActif{--nc:var(--neoV);color:var(--neoV)}
+
+/* ---------- LE DÉCOMPTE ---------- */
+#multi .muChT{width:auto;justify-content:center;margin:0;font-size:var(--f2);color:var(--tx2)}
+#multi .muChT::after{display:none}
+#multi .muGros{margin-top:18px;font-size:clamp(90px,30vmin,190px);line-height:1;color:#fff;transform:skewX(var(--sk));text-shadow:0 8px 0 #2c0a33,0 0 44px rgba(255,62,200,.6)}
+#multi .muGros:empty{display:none}
+
+/* ---------- LA FIN : le verdict d'une ligne (comme l'écran de mort), le classement, MAISON | REJOUER ---------- */
+#multi .muOver{margin:24px 0 0;font-size:var(--f7);line-height:1.25;letter-spacing:2px;text-align:center;color:var(--tc,#fff);transform:skewX(var(--sk));text-shadow:0 4px 0 #1a0510,0 0 26px currentColor}
+#multi .muCause{margin:14px 0 0;font-size:var(--f0);letter-spacing:2px;line-height:1.8;text-align:center;color:var(--tx2)}
+#multi .muCause:empty{display:none}
+#multi #muFin>.mSec{margin-top:26px}
+
+/* ---------- ABANDONNER ? et CONNEXION PERDUE : la fenêtre du jeu ---------- */
+#multi .muVoile>.modIn{margin:0 auto}
+#multi .muVivant{display:flex;align-items:center;gap:10px;font-size:var(--f0);letter-spacing:2px;color:var(--frenC)}
+#multi .muVivant::before{content:'';width:8px;height:8px;background:var(--neoR);animation:muClin 1s steps(1) infinite}
+#multi .muTouche{font-size:var(--f0);letter-spacing:1px;color:var(--tx3);text-align:center}
+body.touch #multi .muTouche{display:none}
+
+/* ---------- LE SPECTATEUR : la course derrière, les touches en bas ---------- */
+#multi #muSpect{justify-content:flex-end;background:linear-gradient(180deg,transparent 55%,rgba(7,5,15,.7))}
+#multi .muOeil{position:absolute;left:50%;top:calc(var(--sT,0px) + 18px);transform:translateX(-50%);gap:8px;height:28px;color:var(--neoC);background:#04222a;box-shadow:0 0 0 1px var(--cyanS)}
+#multi .muOeil .pxi{--pxs:1;color:var(--neoC)}
+#multi .muSpectB{display:flex;flex-direction:column;gap:16px}
+#multi .muSuivi{display:flex;align-items:stretch;gap:12px}
+#multi .muSuivi>.pbCarre{width:56px;min-width:56px;min-height:66px}
+#multi .muQui{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 12px}
+#multi .muQui small{font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
+#multi .muQui b{max-width:100%;font-weight:400;font-size:var(--f4);color:var(--tc,var(--neoC));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#multi .muSpectS{text-align:center}
+#multi .muLoin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(7,5,15,.45);pointer-events:none}
+#multi .muLoin[hidden]{display:none}
+#multi .muLoin .muEcp{font-size:var(--f1)}
+
+/* ---------- LES LETTRES DU HUD (hud-maitrise.css § 15) : quatre bandes cernées d'encre (grands) ou deux tons (petits) ; --tc = la couleur ---------- */
+#multi .muEcr{--tc:#fff;display:inline-block;line-height:1.15;color:transparent;-webkit-background-clip:text;background-clip:text;background-size:100% 1.15em;text-shadow:none;
+  background-image:linear-gradient(180deg,#fff 0 12%,color-mix(in srgb,var(--tc) 42%,#fff) 12% 40%,var(--tc) 40% 76%,color-mix(in srgb,var(--tc) 66%,var(--encre,#190d35)) 76%);
+  filter:var(--contourH) drop-shadow(0 0 14px color-mix(in srgb,var(--tc) 55%,transparent))}
+#multi .muEcp{--tc:#fff;display:inline-block;line-height:1.25;color:transparent;-webkit-background-clip:text;background-clip:text;background-size:100% 1.25em;text-shadow:none;
+  background-image:linear-gradient(180deg,color-mix(in srgb,var(--tc) 40%,#fff) 0 50%,var(--tc) 50%);filter:var(--contourP)}
+
+/* ---------- LA COURSE : une colonne à gauche, sous les barres du solo, là où était l'aura ---------- */
+#multi #muCourse{display:none;position:absolute;z-index:1;flex-direction:column;gap:5px;pointer-events:none;
+  left:var(--hudG,calc(env(safe-area-inset-left,0px) + 14px));top:calc(var(--hudH,env(safe-area-inset-top,0px)) + 128px)}
 #multi #muCourse.on{display:flex}
-#multi #muVie{white-space:nowrap;padding:5px 12px;border-radius:999px;background:rgba(8,10,24,.72);font-size:clamp(12px,3vmin,16px);letter-spacing:.08em}
-#multi #muFil{padding:4px 10px;border-radius:8px;background:rgba(255,80,80,.85);font-size:clamp(11px,2.6vmin,14px);opacity:0;transition:opacity .25s}
-#multi #muFil.on{opacity:1}
-/* en course à plusieurs, RECOMMENCER ramènerait au départ sans éliminer : la feuille de pause ne le propose plus (multi-ecrans.js pose la classe) */
+html body.touch #multi #muCourse{zoom:var(--hudK,.8);top:calc(var(--hudH) + 96px);
+  --hudH:calc((var(--ccT,env(safe-area-inset-top,0px)) + var(--hudY0,96px) * (1 - var(--hudK,.8))) / var(--hudK,.8));
+  --hudG:calc((var(--ccL,env(safe-area-inset-left,0px)) + 14px) / var(--hudK,.8))}
+#multi .muTete{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#multi .muTete #muCoup{font-size:15px}
+#multi .muTete #muCoup:empty{display:none}
+#multi .muTete #muVie{font-size:8px}
+#multi .muTete.muDanger #muCoup{animation:muTic 1s steps(1) infinite}
+@keyframes muTic{50%{filter:var(--contourH) drop-shadow(0 0 22px #ff4a64) brightness(1.5)}}
+#multi .muLig{position:relative;display:flex;align-items:center;gap:6px;font-size:8px;line-height:1}
+#multi .muLig .muR{width:14px;text-align:right}
+#multi .muLig .muC{width:4px;height:9px;background:var(--c);box-shadow:0 0 0 1px var(--encre,#190d35)}
+#multi .muLig.muMoi::before{content:'';position:absolute;left:-11px;top:50%;margin-top:-4px;border:4px solid transparent;border-left:5px solid var(--neoM,#ff3ec8)}
+#multi .muLig.muDer{animation:muTic2 1s steps(1) infinite}
+@keyframes muTic2{50%{opacity:.45}}
+#multi .muLig.muSort{animation:muSort 2.5s steps(10) forwards}
+@keyframes muSort{0%,40%{opacity:1;transform:none}100%{opacity:.2;transform:translateX(-14px)}}
+#multi .muLig.muSort .muN{text-decoration:line-through;text-decoration-color:#ff4a64;text-decoration-thickness:2px}
+#multi .muFil{margin-top:6px;font-size:8px;line-height:1.7;opacity:0;transition:opacity .25s}
+#multi .muFil.on{opacity:1}
+#multi #muVign{display:none;position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 10px rgba(255,40,70,.5);animation:muPouls 1s steps(2) infinite}
+#multi #muVign.on{display:block}
+@keyframes muPouls{50%{box-shadow:inset 0 0 40px 2px rgba(255,40,70,.25)}}
+/* en course à plusieurs : la colonne prend la place de l'aura ; RECOMMENCER ramènerait au départ sans éliminer (multi-ecrans.js pose la classe) */
+body.muEnCourse #auraV2{visibility:hidden!important}
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
+
+/* ---------- ÉLIMINÉ : les lettres du HUD, en rouge, pas de plaque ---------- */
+#multi #muVerdict{display:none;position:absolute;inset:0;z-index:3;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(20,8,30,.55),transparent)}
+#multi #muVerdict.on{display:flex}
+#multi .muGrosV{font-size:clamp(36px,9vmin,64px);animation:muClaque 2.7s steps(30) both}
+#multi .muPlace{font-size:clamp(24px,5.5vmin,36px);animation:muClaque2 .5s .35s steps(5) both}
+#multi .muPlace:empty{display:none}
+#multi #muVCause{font-size:8px;animation:muMonte .4s .7s steps(4) both}
+@keyframes muClaque{0%{opacity:0;transform:scale(1.8)}7%{opacity:1;transform:scale(.95)}11%{transform:scale(1)}13%{opacity:.25}16%{opacity:1}19%{opacity:.45}22%,100%{opacity:1;transform:scale(1)}}
+@keyframes muClaque2{from{opacity:0;transform:scale(1.6)}}
+@keyframes muMonte{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- L'ORDINATEUR : la même colonne, un peu plus large ---------- */
+@media (min-width:900px) and (min-height:560px){
+  #multi .muP{padding-left:max(48px,calc(50% - 290px));padding-right:max(48px,calc(50% - 290px));padding-top:34px}
+  #multi .muTete #muCoup{font-size:20px}
+  #multi .muTete #muVie{font-size:9px}
+  #multi .muLig{font-size:9px;gap:8px}
+  #multi .muFil{font-size:9px}
+  #multi #muVCause{font-size:10px}
+}
+/* ---------- LE TÉLÉPHONE COUCHÉ : peu de hauteur — la colonne s'élargit, les marges fondent ---------- */
+@media (orientation:landscape) and (max-height:540px){
+  #multi .muP{padding-top:calc(var(--sT,0px) + 10px);padding-bottom:calc(var(--sB,0px) + 10px);padding-left:max(calc(var(--sL,0px) + 40px),calc(50% - 320px));padding-right:max(calc(var(--sR,0px) + 40px),calc(50% - 320px))}
+  #multi .mHead{margin:2px 0 12px}
+  #multi .muDuo{margin-top:0}
+  #multi .muModeI{min-height:70px}
+  #multi .muRg{min-height:40px}
+  #multi .muLg{min-height:34px}
+  #multi .muListe{display:grid;grid-template-columns:1fr 1fr}
+  #multi .muListe>.muLg:nth-child(2){border-top:0}
+  #multi .muBas{padding-top:12px;gap:12px}
+  #multi .muFin2>.pbCarre,#multi .muFin2>.pbtn.big{min-height:56px}
+  #multi .muOver{margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){#multi *{animation:none!important;transition:none!important}}
+html[data-reduced-motion="1"] #multi *{animation:none!important;transition:none!important}
 /* (2026-12-12, session ESTHÉTIQUE, MESURÉ) le choix de la PLAQUE (voitures/plaque.js, plqGuette) s'ouvre sur l'accueil resté DERRIÈRE la salle du Survivant, puis recouvrait toute la course : caché tant qu'on court à plusieurs (il revient après) */
 body.muEnCourse #plq{display:none!important}
-@media (prefers-reduced-motion:reduce){#multi #muFil{transition:none}}
-/* (2026-12-12) LE SPECTATEUR : la course se voit derrière, les boutons en bas ; « ABANDONNER ? » laisse voir la course qui continue */
-#multi #muSpect{background:linear-gradient(transparent 55%,rgba(8,10,24,.75));justify-content:flex-end;padding-bottom:5vh}
-#multi #muSpect .muRang{display:flex;gap:12px}
-#multi #muSpect .muRang .muB{min-width:64px}
+/* (2026-12-12, session ÉCRANS) un panneau ouvert passe AU-DESSUS des étiquettes des autres voitures et de l'habillage du départ (#muEtiq, #muDepart, plus bas dans la page) */
+#multi .muP{z-index:5}
+/* le chargement d'une salle privée : la carte et la grille des pilotes (multi-depart.js : D.charge) sous le titre */
+#multi #muCharge .mdGrille{align-self:center;width:100%;max-width:640px;margin:14px 0 0}
+#multi #muCharge .mdCarteNom{margin-top:10px;text-align:center}
+/* la barre provisoire des classes (multi-coeur.js, #muClasseEssai, voulue par Sacha) est posée en haut de l'écran : le titre lui laisse la place */
+#multi #muEntree{padding-top:calc(var(--sT,0px) + 56px)}
+/* sur un téléphone elle dépassait l'écran (la classe S hors champ) : elle tient dans la largeur, son libellé raccourci */
+#multi #muClasseEssai{box-sizing:border-box;max-width:calc(100vw - 12px)}
+@media (max-width:560px){#multi #muClasseEssai>span{display:none}#multi #muClasseEssai::before{content:'CLASSE';white-space:nowrap}}
+/* téléphone couché : peu de hauteur, JOUER doit rester à l'écran — la barre se range en haut à droite, à côté du titre, et l'écran reprend sa marge */
+@media (orientation:landscape) and (max-height:540px){#multi #muEntree{padding-top:calc(var(--sT,0px) + 10px)}
+  #multi #muClasseEssai{left:auto!important;right:calc(var(--sR,0px) + 10px);transform:none!important}
+  /* SALLE PRIVÉE passe à gauche de JOUER, sur la même ligne : sinon JOUER sortait par le bas (mesuré à 844x475 : 42 px de trop) */
+  #multi #muEntree .muBas{flex-direction:row;align-items:stretch}
+  #multi #muEntree .muBas>.muPrive{width:auto;flex:none;min-width:0}
+  #multi #muEntree .muBas>.muFin2{flex:1;min-width:0}}
 /* ===== LA LIGNE DE DÉPART (2026-12-12, session ESTHÉTIQUE, Sacha : « des plans un peu comme Asphalt » — « les 5 feux rouges sur l'écran » —
    « marqué MAUVAIS DÉPART » — « le délire fête avec les confettis ») : l'habillage de multi/multi-depart.js. Charte : rose #F24AA0 / #FF3EC8,
    or #FFD75E, bleu nuit #141D3A, une seule police (Press Start 2P). ===== */
@@ -13380,6 +13577,9 @@ body.mdAvant #touchCtl{opacity:0;pointer-events:none}
 @keyframes mdTremble{0%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}100%{transform:translate(-3px,1px)}}
 @keyframes mdBrille{from{filter:brightness(1)}to{filter:brightness(1.45)}}
 @media (prefers-reduced-motion:reduce){#multi #mdMsg.mauvais.on,#multi #mdMsg.parfait.on,#multi #mdAttente.on,#multi #mdAide.on{animation:none}}
+/* GO! n'existe que par son animation : sans mouvement (règle plus haut, #multi *), il reste lisible le temps de sa classe */
+@media (prefers-reduced-motion:reduce){#multi #mdGo.on{opacity:1}}
+html[data-reduced-motion="1"] #multi #mdGo.on{opacity:1}
 </style>
 <style id="multi-pouvoirs-css">
 /* ===== LE MULTIJOUEUR, LES FRUITS-POUVOIRS (2026-12-12, Sacha : « que des fruits », « cohérent avec la DA du reste du jeu ») =====
@@ -13396,69 +13596,129 @@ html body.hudCalme #mpfBord{opacity:0!important}
 html[data-reduced-motion="1"] #mpfBord{animation:none}
 </style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
-     LE SQUELETTE : des écrans qui MARCHENT, sans direction artistique (elle se fait dans une autre session, avec Léo). Un seul calque, #multi, au-dessus de tout ;
-     un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css. -->
+     Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css.
+     (2026-12-12 soir, Sacha : « il y a aucun bord arrondi dans tout le jeu, il faut que ça s'inspire de la DA du jeu », « faut qu'on ait l'impression qu'on est
+     dans le même jeu que les autres écrans ») LES PIÈCES DU JEU, PAS D'AUTRES : la touche .pbtn (pb-gold = le lingot, UN par écran ; pb-red ; .off), le panneau
+     .mMode / .mPanel à coins coupés, le titre .mHead (la livrée dessous), les titres de section .mSec, le RETOUR du bas (.mDock .mBack), les icônes .pxi — celles
+     de RÉGLAGES, MODES, l'écran de mort (css/charte-1-touches.css, charte-2-ecrans.css). Le HUD de course et ÉLIMINÉ gardent l'écriture du HUD (hud-maitrise.css). -->
 <div id="multi" hidden>
-  <div class="muP" id="muChoix">
-    <div class="muT">CHOISIS TON MODE</div>
+  <div class="muP muFond" id="muChoix">
+    <div class="mHead"><h3>JOUER</h3></div>
     <div class="muDuo">
-      <button class="muTuile" id="muSolo" aria-label="Solo : ta route, ton record"><b>SOLO</b><span>Ta route, ton record.</span></button>
-      <button class="muTuile muOr" id="muSurv" aria-label="Survivant : tous sur la même route, le dernier en vie gagne"><b>SURVIVANT</b><span>Tous sur la même route. Le dernier en vie gagne.</span></button>
+      <button class="mMode muMode" id="muSolo" style="--mc:var(--neoC)" aria-label="Solo : ta route, ton record">
+        <span class="muModeI"><i class="pxi pxi-voiture" aria-hidden="true"></i></span>
+        <span class="mmT"><span>SOLO</span></span>
+        <span class="mmD">Ta route, ton argent, ton record.</span>
+      </button>
+      <button class="mMode muMode" id="muSurv" style="--mc:var(--neoM)" aria-label="Survivant : 8 pilotes, une route, le dernier en vie gagne">
+        <span class="mmS muEnLigne">EN LIGNE</span>
+        <span class="muModeI"><i class="pxi pxi-drapeau" aria-hidden="true"></i></span>
+        <span class="mmT"><span>SURVIVANT</span></span>
+        <span class="mmD">8 pilotes, une route. Le dernier en vie gagne.</span>
+      </button>
     </div>
-    <button class="muB muGris" id="muChoixRetour">RETOUR</button>
+    <div class="mDock"><button class="pbtn mBack" id="muChoixRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i>RETOUR</button></div>
   </div>
-  <div class="muP" id="muEntree">
-    <div class="muT">SURVIVANT</div>
-    <label class="muL">TON PSEUDO<input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
-    <button class="muB muOr" id="muCreer">CREER UNE SALLE</button>
-    <div class="muOu">ou</div>
-    <label class="muL">LE CODE D'UN AMI<input id="muCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" enterkeyhint="go"></label>
-    <button class="muB" id="muRejoindre">REJOINDRE</button>
+  <div class="muP muFond" id="muEntree">
+    <div class="mHead"><h3>SURVIVANT</h3></div>
+    <div class="mSec">TON PILOTE</div>
+    <label class="mPanel muPilote" style="--fc:var(--neoM)"><span class="muPuits"><i class="pxi pxi-voiture" aria-hidden="true"></i></span>
+      <input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
+      <span class="muCl" data-classe></span></label>
+    <div class="mSec">PARTIE CLASSEE</div>
+    <div class="mPanel muRegles" style="--fc:var(--au2)">
+      <div class="muRg"><span class="muPuits"><i class="pxi pxi-voiture" aria-hidden="true"></i></span><span>8 pilotes de ta classe <b data-classe-txt></b></span></div>
+      <div class="muRg"><span class="muPuits"><i class="muIco muBombe"></i></span><span id="muCoupInfo"></span></div>
+      <div class="muRg"><span class="muPuits"><i class="pxi pxi-trophee" aria-hidden="true"></i></span><span>Le dernier en vie gagne</span></div>
+    </div>
     <div class="muErr" id="muErr1" role="status"></div>
-    <button class="muB muGris" id="muEntreeRetour">RETOUR</button>
+    <div class="muBas">
+      <button class="pbtn wide muPrive" id="muPriveOuvre"><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
+      <div class="muFin2"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
+        <button class="pbtn pb-gold big wide" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button></div>
+    </div>
+    <div class="muFeuilleV" id="muFeuille" hidden>
+      <div class="modIn muFeuille" role="dialog" aria-label="Salle privée">
+        <h4 class="muModT">SALLE PRIVEE</h4>
+        <div class="mmD">Pour jouer avec tes amis : crée une salle et donne-leur le code.</div>
+        <button class="pbtn pb-cyan wide" id="muCreer"><i class="pxi pxi-drapeau" aria-hidden="true"></i>CREER UNE SALLE</button>
+        <div class="mSec">OU REJOINS UN AMI</div>
+        <label class="muCode4"><input id="muCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Le code d'un ami (4 lettres)">
+          <span></span><span></span><span></span><span></span></label>
+        <div class="muErr" id="muErrF" role="status"></div>
+        <div class="modB"><button class="pbtn wide off" id="muRejoindre">REJOINDRE</button>
+          <button class="pbtn wide" id="muFeuilleX"><i class="pxi pxi-gauche" aria-hidden="true"></i>ANNULER</button></div>
+      </div>
+    </div>
   </div>
-  <div class="muP" id="muSalle">
-    <div class="muT">SALLE <b id="muCodeAff">----</b></div>
-    <div class="muS" id="muInfo"></div>
-    <ol class="muListe" id="muJoueurs"></ol>
-    <div class="muRang" id="muHote"><button class="muB muPetit" id="muBotMoins">− BOT</button><button class="muB muPetit" id="muBotPlus">+ BOT</button></div>
-    <button class="muB" id="muPret">JE SUIS PRET</button>
-    <button class="muB muOr" id="muLancer">LANCER LA COURSE</button>
+  <div class="muP muFond" id="muRecherche">
+    <div class="mHead"><h3 id="muRechT">RECHERCHE...</h3></div>
+    <div class="mSec" id="muRechS"></div>
+    <div class="mPanel muListe" id="muPlaces" style="--fc:var(--neoC)"></div>
+    <div class="muPrepa" id="muPrepa"><div class="mSec" id="muPrepaT">PREPARATION DE LA COURSE...</div><div class="muRail"><b id="muPrepaB"></b></div></div>
+    <div class="muConseil" id="muConseil"><i class="muIco muBombe"></i><span id="muConseilT"></span></div>
+    <div class="mDock"><button class="pbtn mBack" id="muAnnuler"><i class="pxi pxi-gauche" aria-hidden="true"></i>ANNULER</button></div>
+  </div>
+  <div class="muP muFond" id="muSalle">
+    <div class="mHead"><h3>SALLE PRIVEE</h3></div>
+    <div class="mPanel muCodeP" style="--fc:var(--neoC)"><span class="muCodeL"><small>CODE DE LA SALLE</small><b id="muCodeAff">----</b></span>
+      <button class="pbtn pbCarre pb-cyan" id="muPartage" aria-label="Partager le code"><i class="pxi pxi-copier" aria-hidden="true"></i></button></div>
+    <div class="mSec">LES PILOTES</div>
+    <div class="mPanel muListe" id="muJoueurs" style="--fc:var(--neoM)"></div>
+    <div class="mmD muInfo" id="muInfo"></div>
     <div class="muErr" id="muErr2" role="status"></div>
-    <button class="muB muGris" id="muQuitter">QUITTER LA SALLE</button>
+    <div class="muBas"><div class="muFin2"><button class="pbtn pbCarre" id="muQuitter" aria-label="Quitter la salle"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
+      <button class="pbtn big wide" id="muPret">JE SUIS PRET</button>
+      <button class="pbtn pb-gold big wide" id="muLancer">LANCER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button></div></div>
   </div>
-  <div class="muP muVoile" id="muCharge">
-    <div class="mdLogo">SURVIVANT</div>
+  <div class="muP muNoir" id="muCharge">
+    <div class="mSec muChT" id="muChargeT">CONSTRUCTION DE LA PISTE...</div>
     <div class="mdCarteNom" id="muChargeCarte"></div>
     <ol class="mdGrille" id="muGrille"></ol>
-    <div class="muT" id="muChargeT">CONSTRUCTION DE LA PISTE…</div>
     <div class="muGros" id="muCompte"></div>
   </div>
-  <div class="muP" id="muFin">
-    <div class="muT" id="muFinT">COURSE TERMINEE</div>
-    <div class="muS" id="muFinS"></div>
-    <ol class="muListe" id="muClassement"></ol>
-    <button class="muB muOr" id="muRejouer">REJOUER</button>
-    <button class="muB muGris" id="muMenu">MENU</button>
+  <div class="muP muFond" id="muFin">
+    <div class="muOver" id="muFinT">COURSE TERMINEE</div>
+    <div class="muCause" id="muFinS"></div>
+    <div class="mSec">CLASSEMENT</div>
+    <div class="mPanel muListe" id="muClassement" style="--fc:var(--au2)"></div>
+    <div class="muBas"><div class="muFin2"><button class="pbtn pbCarre" id="muMenu" aria-label="Accueil"><i class="pxi pxi-maison" aria-hidden="true"></i></button>
+      <button class="pbtn pb-gold big wide" id="muRejouer">REJOUER</button></div></div>
   </div>
   <div class="muP muVoile" id="muAband">
-    <div class="muT">ABANDONNER ?</div>
-    <div class="muS">La course continue sans toi : tu seras éliminé.</div>
-    <button class="muB" id="muAbandOui">ABANDONNER</button>
-    <button class="muB muOr" id="muAbandNon">CONTINUER</button>
+    <div class="modIn muFeuille" style="--fm:var(--neoR)">
+      <h4 class="muModT">ABANDONNER ?</h4>
+      <div class="muVivant">LA COURSE CONTINUE</div>
+      <div class="mmD">Ta voiture roule toute seule pendant que tu choisis. Si tu abandonnes, tu es éliminé tout de suite.</div>
+      <div class="modB"><button class="pbtn pb-gold wide" id="muAbandNon">CONTINUER</button>
+        <button class="pbtn pb-red wide" id="muAbandOui">ABANDONNER</button></div>
+      <div class="muTouche">ECHAP = CONTINUER</div>
+    </div>
   </div>
   <div class="muP muSpect" id="muSpect">
-    <div class="muS" id="muSpectS"></div>
-    <div class="muT" id="muSpectNom"></div>
-    <div class="muRang"><button class="muB" id="muSpectG">&lt;</button><button class="muB" id="muSpectD">&gt;</button></div>
-    <button class="muB muGris" id="muSpectQuit">QUITTER</button>
+    <div class="mmS muOeil"><i class="pxi pxi-oeil" aria-hidden="true"></i>SPECTATEUR</div>
+    <div class="muLoin" id="muLoin" hidden></div>
+    <div class="muSpectB">
+      <div class="muSuivi">
+        <button class="pbtn pbCarre" id="muSpectG" aria-label="Pilote précédent"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
+        <div class="mPanel muQui" style="--fc:var(--neoC)"><small>TU REGARDES</small><b id="muSpectNom"></b></div>
+        <button class="pbtn pbCarre" id="muSpectD" aria-label="Pilote suivant"><i class="pxi pxi-droite" aria-hidden="true"></i></button>
+      </div>
+      <div class="mmD muSpectS" id="muSpectS"></div>
+      <button class="pbtn wide" id="muSpectQuit"><i class="pxi pxi-quitter" aria-hidden="true"></i>QUITTER</button>
+    </div>
   </div>
-  <div class="muP" id="muPerdu">
-    <div class="muT">CONNEXION PERDUE</div>
-    <div class="muS" id="muPerduS"></div>
-    <button class="muB" id="muPerduOk">OK</button>
+  <div class="muP muVoile" id="muPerdu">
+    <div class="modIn muFeuille">
+      <h4 class="muModT">CONNEXION PERDUE</h4>
+      <div class="mmD" id="muPerduS"></div>
+      <div class="modB"><button class="pbtn pb-gold wide" id="muPerduOk">OK</button></div>
+    </div>
   </div>
-  <div id="muCourse"><span id="muVie"></span><span id="muFil"></span></div>
+  <div id="muCourse"><div class="muTete" id="muTete"><i class="muIco muBombe"></i><span class="muEcr" id="muCoup"></span><span class="muEcp" id="muVie"></span></div>
+    <div id="muLignes"></div><div class="muFil" id="muFil"><span class="muEcp"></span></div></div>
+  <div id="muVign"></div>
+  <div id="muVerdict"><span class="muEcr muGrosV" style="--tc:#ff4a64">ELIMINE</span><span class="muEcr muPlace" id="muVPlace" style="--tc:#ffd75e"></span><span class="muEcp" id="muVCause" style="--tc:#c9bdf0"></span></div>
   <!-- (2026-12-12, session ESTHÉTIQUE) LA LIGNE DE DÉPART (multi/multi-depart.js) : les étiquettes des autres, puis l'habillage du départ -->
   <div id="muEtiq" aria-hidden="true"></div>
   <div id="muDepart" hidden>
@@ -106558,43 +106818,125 @@ window.dbgMpfPhoto=function(k,t,dist,haut){
 };
 })();
 /* ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent. Le mode solo il est à gauche, le mode survivant il est à droite ») =====
-   LE SQUELETTE, sans direction artistique (autre session) : le parcours complet, branché sur multi-coeur.js par ses rappels MULTI.sur.*.
-     JOUER → CHOISIS TON MODE (SOLO à gauche · SURVIVANT à droite) → pseudo, CRÉER UNE SALLE ou REJOINDRE (code à 4 lettres)
-           → LA SALLE (code, voitures, bots, PRÊT, LANCER pour l'hôte) → construction de la piste, décompte → LA COURSE (« EN VIE 5 / 8 »)
-           → éliminé : on attend la fin · LA FIN (classement, REJOUER pour l'hôte, MENU).
+   Le parcours complet, branché sur multi-coeur.js par ses rappels MULTI.sur.*.
+   (2026-12-12, session UI / UX, maquette v2 : maquettes/survivant/ui-ux.html — Sacha : « après tu codes ») LE PARCOURS :
+     JOUER → JOUER (SOLO à gauche · SURVIVANT à droite) → LE SURVIVANT : la carte du pilote (pseudo), la PARTIE CLASSÉE en grand, SALLE PRIVÉE en petit
+       · PARTIE CLASSÉE (le mode de base) → « RECHERCHE D'UNE PARTIE » : la salle PUBLIQUE du serveur (MULTI.chercher, 12/12 : les pilotes de la classe
+         arrivent un par un, humains ou bots, le départ est automatique) → « PARTIE TROUVÉE ! », la préparation de la course → LA COURSE
+       · SALLE PRIVÉE (une feuille : CRÉER, ou le code d'un ami à 4 cases) → la salle (code, places, PRÊT, LANCER pour l'hôte : les places vides se
+         remplissent de pilotes de la classe ; plus de « + BOT » visible)
+     LA COURSE : une colonne à gauche (#muCourse) — le couperet, « n / 8 EN VIE », le classement en direct, les éliminations barrées
+     → ÉLIMINÉ (#muVerdict, de belles lettres) → spectateur → LA FIN (classement, REJOUER : une nouvelle recherche en classée, l'hôte relance en salle).
+   Aucun « BOT » nulle part (Sacha, 12/12 : « il faut que ça ait l'air d'être des vrais joueurs ») ; `?botsdits=1` rend l'étiquette.
    La page : page/ecrans-multi.html (#multi). Le style : css/multi.css. `?multi=0` : comme si ce morceau n'existait pas.
    LES TROIS CROCHETS dans le reste du jeu, une ligne chacun, tous sur un JOUER : interface/menu-logo.js (#playBtn, ordinateur),
    moteur/mobile-tactile.js (le JOUER du téléphone), interface/garage-cadrage.js (garJouer, le JOUER de l'atelier). Chacun demande
    `MULTI.choix(suite)` : vrai = l'écran du choix a pris la main, et SOLO rappellera `suite` (le départ d'origine, inchangé).
-   Un joueur qui n'a pas fait l'auto-école ne voit pas le choix : son JOUER reste celui d'avant. */
+   Un joueur qui n'a pas fait l'auto-école ne voit pas le choix : son JOUER reste celui d'avant.
+   Crochets de test : window.dbgMultiEcran('muRecherche'|…) ouvre un panneau ; `?classe=E..S` la classe du joueur (en attendant la session RÉCOMPENSES). */
 MULTI.choix=null;
 (function(){
   const R=document.getElementById('multi');
   if(!R||/[?&]multi=0/.test(location.search))return;
-  const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false};
+  const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false,
+    classee:false,rech:null,lancerPlein:false,verdictA:0,hudCle:'',fil:null};
   const el=function(id){ return document.getElementById(id); };
   const texte=function(n,s){ n.textContent=s; };
+  const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
   E.botsDits=/[?&]botsdits=1\b/.test(location.search);
-  const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu','muAband','muSpect'];
+  const PANNEAUX=['muChoix','muEntree','muRecherche','muSalle','muCharge','muFin','muPerdu','muAband','muSpect'];
   /* les causes de mort du jeu (mortCause) et celles du serveur ; une cause inconnue s'affiche telle quelle */
   const CAUSES={chute:'chute',air:'chute',vide:'dans le vide',sol:'au sol',paroi:'paroi',facade:'façade',tour:'tour',pic:'pic',glace:'glace',police:'police',arret:'à l\'arrêt',
     /* les morts propres aux cartes (les mêmes clés que la table de l'écran de fin du jeu, moteur/mobile-tactile.js) : un bot enregistré peut mourir de toutes */
     eau:'à l\'eau',lave:'lave',roche:'roche',satellite:'satellite',canyon:'canyon',sable:'sable',oasis:'oasis',obelisque:'obélisque',pyramide:'pyramide',riviere:'rivière',seine:'Seine',arbre:'arbre',poudreuse:'poudreuse',sousbois:'sous-bois',
-    couperet:'couperet',deconnexion:'déconnecté',inactif:'inactif',abandon:'abandon',test:'test'};
+    couperet:'explosé',deconnexion:'déconnecté',inactif:'inactif',abandon:'abandon',test:'test'};
   const ERREURS={salle_inconnue:'Cette salle n\'existe pas.',salle_pleine:'Cette salle est pleine.',en_course:'La course est déjà partie : attends la suivante.',
-    version:'Ta version du jeu est trop ancienne : recharge la page.',pas_assez:'Il faut au moins 2 voitures : invite un ami ou ajoute un bot.',
+    version:'Ta version du jeu est trop ancienne : recharge la page.',pas_assez:'Il faut au moins 2 voitures.',
     refuse:'Seul l\'hôte peut faire ça.',serveur_plein:'Le serveur est plein. Réessaie dans un instant.',ecole:'Termine l\'auto-école avant de jouer en ligne.',deja_en_salle:'Tu es déjà dans une salle.'};
 
-  /* ----- un seul panneau à la fois ; la pastille de course quand on roule ----- */
-  E.rafraichir=function(){
-    el('muCourse').classList.toggle('on',!!(MULTI.on&&E.parti&&!E.ouvert));
-    R.hidden=!(E.ouvert||MULTI.on);
-    document.body.classList.toggle('muEnCourse',!!MULTI.on); /* css/multi.css : en course à plusieurs, la pause ne propose plus RECOMMENCER */
+  /* ----- LES CLASSES (les couleurs de la maquette RÉCOMPENSES ; le couperet = la table du serveur, serveur-multi/serveur.cjs R.classes, en secondes) ----- */
+  const COUL_CLASSE={E:'#8a93b8',D:'#5ee37a',C:'#00eaff',B:'#b58cff',A:'#ff3ec8',S:'#ffd75e'};
+  const COUPERET={E:[60,30],D:[60,35],C:[60,40],B:[90,45],A:[120,80],S:[300,150]};
+  /* la classe du joueur, comme multi-coeur.js la choisit : `?classe=`, puis la barre provisoire (MULTI.classeEssai), puis celle du pilote (multi-recompenses.js : PILOTE) */
+  E.classe=function(){
+    const c=q('classe'); if(c&&COUL_CLASSE[c])return c;
+    if(COUL_CLASSE[MULTI.classeEssai])return MULTI.classeEssai;
+    try{ const p=PILOTE.nom(PILOTE.etat().c); if(COUL_CLASSE[p])return p; }catch(e){}
+    return 'E';
   };
-  E.montre=function(id){ E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id); E.rafraichir(); };
+  const mmss=function(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+  E.poseClasse=function(){
+    const c=E.classe(),cp=COUPERET[c];
+    R.querySelectorAll('[data-classe]').forEach(function(n){ n.textContent=c; n.style.setProperty('--cl',COUL_CLASSE[c]); });
+    R.querySelectorAll('[data-classe-txt]').forEach(function(n){ n.textContent='CLASSE '+c; });
+    el('muCoupInfo').innerHTML='Le dernier explose toutes les <em>'+mmss(cp[1])+'</em>';
+  };
+
+  /* ----- LES PILOTES : une couleur chacun (moi en rose), dans l'ordre d'arrivée de la salle ----- */
+  const COULEURS=['#00eaff','#ffd75e','#5ee37a','#ff8d2e','#b58cff','#ff4a64','#4a68f0','#f4f0ff'];
+  E.couleur=function(id){
+    const moi=MULTI.moi&&MULTI.moi.id; if(id===moi)return '#ff3ec8';
+    const m=E.salle; let k=0;
+    if(m)for(const j of m.joueurs){ if(j.id===moi)continue; if(j.id===id)return COULEURS[k%COULEURS.length]; k++; }
+    return '#ffffff';
+  };
+  const esc=function(s){ return String(s).replace(/[&<>"']/g,function(c){ return '&#'+c.charCodeAt(0)+';'; }); };
+  const ecp=function(t,c){ return '<span class="muEcp" style="--tc:'+c+'">'+esc(t)+'</span>'; };
+
+  /* ----- LES ICÔNES PIXEL et les petits dessins (les mêmes que la maquette) ----- */
+  const ICO={bombe:['...11','..1..','.111.','11111','11111','.111.'],G:['..1','.11','111','.11','..1'],D:['1..','11.','111','11.','1..'],
+    PartageI:['..1..','.111.','1.1.1','..1..','1...1','11111'],Dos:['..1..','.1...','11111','.1...','..1..'],Cle:['.11.','1..1','.11.','..1.','..11','..1.','..11'],
+    couronne:['1.1.1','11111','11111']};
+  ICO.Bombe=ICO.bombe;
+  const pix=function(nom,c,t){
+    const g=ICO[nom],h=g.length,w=g[0].length; t=t||3; let r='';
+    g.forEach(function(l,y){ for(let x=0;x<w;x++)if(l[x]==='1')r+='<rect x="'+x+'" y="'+y+'" width="1.02" height="1.02"/>'; });
+    return '<svg width="'+w*t+'" height="'+h*t+'" viewBox="0 0 '+w+' '+h+'" fill="'+(c||'currentColor')+'" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
+  };
+  const profil=function(c){
+    return '<svg viewBox="0 0 64 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="10" width="56" height="8" fill="'+c+'"/><rect x="16" y="4" width="26" height="7" fill="'+c+'"/>'+
+      '<rect x="20" y="6" width="9" height="5" fill="#141d3a"/><rect x="31" y="6" width="9" height="5" fill="#141d3a"/><rect x="4" y="10" width="56" height="2" fill="#fff" opacity=".35"/>'+
+      '<rect x="56" y="12" width="4" height="3" fill="#ffd75e"/><rect x="4" y="12" width="3" height="3" fill="#ff4a64"/>'+
+      '<rect x="10" y="16" width="10" height="8" fill="#07050f"/><rect x="44" y="16" width="10" height="8" fill="#07050f"/></svg>';
+  };
+  const dos=function(x,y,s,c){
+    const w=120*s,h=56*s,X=x-w/2,Y=y-h,r=function(a,b,cc,d,f,o){ return '<rect x="'+a+'" y="'+b+'" width="'+cc+'" height="'+d+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>'; };
+    return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+w*.6+'" ry="'+h*.14+'" fill="#000" opacity=".35"/>'+
+      r(X+w*.04,Y+h*.62,w*.2,h*.38,'#07050f')+r(X+w*.76,Y+h*.62,w*.2,h*.38,'#07050f')+r(X,Y+h*.34,w,h*.44,c)+r(X+w*.18,Y,w*.64,h*.38,c)+
+      r(X+w*.24,Y+h*.07,w*.52,h*.25,'#141d3a')+r(X+w*.05,Y+h*.46,w*.2,h*.1,'#ff4a64')+r(X+w*.75,Y+h*.46,w*.2,h*.1,'#ff4a64')+r(X,Y+h*.34,w,h*.05,'#fff','.35');
+  };
+  const routeSvg=function(bord,cars){
+    return '<svg viewBox="0 0 120 120" aria-hidden="true"><polygon points="56,20 64,20 110,120 10,120" fill="#22305c"/><line x1="60" y1="20" x2="60" y2="120" stroke="#ffd75e" stroke-width="2" stroke-dasharray="6 6"/>'+
+      '<polyline points="56,20 10,120" stroke="'+bord+'" stroke-width="2" fill="none"/><polyline points="64,20 110,120" stroke="'+bord+'" stroke-width="2" fill="none"/>'+cars+'</svg>';
+  };
+  (function(){
+    let cars=''; [[-.5,.12,'#00eaff'],[.45,.25,'#ffd75e'],[-.4,.45,'#5ee37a'],[.35,.66,'#ff8d2e'],[0,.88,'#ff3ec8']].forEach(function(a){ const y=24+94*a[1],d=4+46*a[1]; cars+=dos(60+a[0]*d,y,.06+.36*a[1],a[2]); });
+    R.querySelectorAll('i.muIco').forEach(function(n){
+      const k=['Bombe','G','D','PartageI','Dos','Cle'].find(function(x){ return n.classList.contains('mu'+x); });
+      if(k)n.innerHTML=pix(k,k==='Bombe'?'#ffd75e':'#fff',k==='Bombe'?3:(k==='Cle'||k==='PartageI')?2:3);
+    });
+  })();
+
+  /* ----- un seul panneau à la fois ; la colonne de course quand on roule ----- */
+  E.rafraichir=function(){
+    const roule=!!(MULTI.on&&E.parti);
+    el('muCourse').classList.toggle('on',roule&&((!E.ouvert&&!E.mort&&!gameOver&&mode!=='boom')||E.ouvert==='muSpect')); /* pas par-dessus l'écran de mort du solo */
+    if(!roule)el('muVign').classList.remove('on');
+    R.hidden=!(E.ouvert||MULTI.on||el('muVerdict').classList.contains('on'));
+    document.body.classList.toggle('muEnCourse',!!MULTI.on); /* css/multi.css : en course à plusieurs, la pause ne propose plus RECOMMENCER, l'aura laisse sa place */
+  };
+  E.montre=function(id){
+    E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id);
+    if(id!=='muEntree')E.feuille(false);
+    if(id&&id!=='muCharge')E.verdict(null);
+    if(id!=='muRecherche')E.rechStop();
+    E.rafraichir();
+  };
   E.moi=function(){ const id=MULTI.moi&&MULTI.moi.id,m=E.salle; return (id&&m&&m.joueurs.find(function(j){ return j.id===id; }))||null; };
-  E.nom=function(id){ const m=E.salle,j=m&&m.joueurs.find(function(x){ return x.id===id; }); return j?(j.bot&&MULTI.D?MULTI.D.nom(id,j.pseudo):j.pseudo):'?'; }; /* (2026-12-12) un bot porte un vrai pseudo (multi-depart.js : D.nommer), BOT en étiquette */
-  E.cellule=function(li,cls,t){ const s=document.createElement('span'); s.className=cls; s.textContent=t; li.appendChild(s); return s; };
+  E.nom=function(id){ const m=E.salle,j=m&&m.joueurs.find(function(x){ return x.id===id; }); if(j)return E.pn(j); const A=MULTI.autres[id]; return (A&&A.pseudo)||'?'; };
+  /* (2026-12-12) un bot porte un vrai pseudo (multi-depart.js : D.nommer / D.nom), jamais « BOT » */
+  E.pn=function(j){ return j.bot&&MULTI.D?MULTI.D.nom(j.id,j.pseudo):j.pseudo; };
+  E.nomme=function(m){ try{ if(MULTI.D&&m&&m.joueurs)MULTI.D.nommer(m.joueurs); }catch(e){} };
   E.rang=function(n){ return n+(n===1?'er':'e'); };
   /* le retour à l'accueil n'existe qu'une fois la partie soldée ; pendant l'explosion (elle dure ~2 s) on attend qu'elle le soit */
   E.versMenu=function(n){
@@ -106603,7 +106945,7 @@ MULTI.choix=null;
     if(gameOver&&!ecranWipe._on){ try{ ecranWipe(function(){ try{ accueilRetour(); }catch(e){ console.warn('MULTI menu',e); } try{ if(window.__mGo)window.__mGo('home'); }catch(e){} }); }catch(e){ console.warn('MULTI menu',e); } }
     else if((gameOver||mode==='boom')&&(n|0)<12)setTimeout(function(){ E.versMenu((n|0)+1); },400);
   };
-  E.sortir=function(){ E.spectStop(); clearInterval(E.minuterie); MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.montre(null); E.versMenu(); };
+  E.sortir=function(){ E.spectStop(); clearInterval(E.minuterie); E.rechStop(); E.classee=false; MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.verdict(null); E.montre(null); E.versMenu(); };
 
   /* ----- JOUER : le choix du mode ----- */
   MULTI.choix=function(suite){
@@ -106612,117 +106954,274 @@ MULTI.choix=null;
     /* une partie finie dont on n'est pas revenu à l'accueil (`started` sans `MENUV.retour`) : on repasse par l'atelier pour REJOUER — on ne redemande pas
        le mode à chaque relance, le choix se fait depuis l'accueil */
     if(MULTI.on||(started&&!MENUV.retour)||TUTO.on||PARK.on||!SAVE.d.tuto)return false;
-    E.suite=suite; E.montre('muChoix'); return true;
+    E.suite=suite; E.poseClasse(); E.montre('muChoix'); return true;
   };
 
-  /* ----- l'entrée : pseudo, créer ou rejoindre ----- */
+  /* ----- LE SURVIVANT : pseudo, partie classée, salle privée ----- */
   E.pseudo=function(){
     const p=String(el('muPseudo').value||'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase()||'JOUEUR';
     try{ localStorage.setItem('cashcarMultiPseudo',p); }catch(e){}
     return p;
   };
+  E.errZone=function(){ return !el('muFeuille').hidden?el('muErrF'):el('muErr1'); };
+  /* entrer dans une salle : `code` = rejoindre celle d'un ami ; sinon en créer une (classée ou privée, selon E.classee) */
   E.entrer=function(code){
-    const p=E.pseudo();
-    texte(el('muErr1'),'Connexion…'); E.attente=true;
+    const p=E.pseudo(),z=E.errZone();
+    texte(z,'Connexion...'); E.attente=true;
     if('ontouchstart' in window){ try{ goImmersive(); }catch(e){} }
-    clearTimeout(E.delai); E.delai=setTimeout(function(){ if(E.attente&&!MULTI.moi){ E.attente=false; MULTI.quitter(); texte(el('muErr1'),'Serveur injoignable. Vérifie ta connexion et réessaie.'); } },7000);
-    if(code)MULTI.rejoindre(code,p); else MULTI.creer(p,PILOTE.nom(PILOTE.etat().c)); /* (12/12, RÉCOMPENSES) la salle prend la classe de son hôte : son couperet en dépend */
+    clearTimeout(E.delai); E.delai=setTimeout(function(){
+      if(E.attente&&!MULTI.moi){ E.attente=false; MULTI.quitter(); const t='Serveur injoignable. Vérifie ta connexion et réessaie.';
+        if(E.ouvert==='muRecherche'){ E.classee=false; E.montre('muEntree'); } texte(E.errZone(),t); }
+    },7000);
+    if(MULTI.moi)MULTI.quitter(); /* jamais deux salles à la fois (le serveur répondrait deja_en_salle) */
+    if(code)MULTI.rejoindre(code,p); else if(E.classee)MULTI.chercher(p,E.classe()); else MULTI.creer(p,E.classe()); /* la salle prend la classe de son hôte : son couperet en dépend */
+  };
+  E.feuille=function(v){
+    const f=el('muFeuille'); if(f.hidden===!v)return; f.hidden=!v;
+    if(v){ texte(el('muErrF'),''); el('muCode').value=''; E.code4(); }
+  };
+  E.code4=function(){
+    const v=el('muCode').value,s=el('muFeuille').querySelectorAll('.muCode4 span');
+    s.forEach(function(n,i){ n.textContent=v[i]||''; n.classList.toggle('muCur',i===Math.min(v.length,3)&&document.activeElement===el('muCode')); });
+    el('muRejoindre').classList.toggle('off',v.length!==4);
   };
 
-  /* ----- la salle ----- */
+  /* ----- LA RECHERCHE D'UNE PARTIE (classée) : la salle PUBLIQUE de la classe (serveur-multi/LISEZ-MOI.md). Le serveur renvoie `salle` à chaque arrivée
+     (humain ou bot) avec `departDans` ; le départ est automatique. Ni + BOT ni LANCER ni code ici : le serveur les refuse. ----- */
+  E.jouerClasse=function(){
+    E.classee=true; E.lancerPlein=false; E.salle=null;
+    E.rech={t0:Date.now(),vus:{},trouve:false,chronoT:0,prepaT:0,prepa:0,dep:0};
+    texte(el('muErr1'),''); E.poseClasse(); E.dessineRecherche(); E.montre('muRecherche');
+    E.rech.chronoT=setInterval(E.rechChrono,250); E.rechChrono();
+    E.entrer(null);
+  };
+  E.rechStop=function(){
+    const X=E.rech; if(!X)return;
+    clearInterval(X.chronoT); clearInterval(X.prepaT); E.rech=null;
+  };
+  E.rechChrono=function(){
+    const X=E.rech; if(!X||X.trouve)return;
+    const c=(E.salle&&E.salle.classe)||E.classe();
+    el('muRechS').innerHTML='CLASSE '+c+(X.dep?' · DEPART DANS <b>'+mmss((X.dep-Date.now())/1000)+'</b>':' · <b>'+mmss((Date.now()-X.t0)/1000)+'</b>');
+  };
+  E.dessineRecherche=function(){
+    const X=E.rech,m=E.salle,moi=MULTI.moi&&MULTI.moi.id,max=(m&&m.max)||8,L=el('muPlaces'),J=m?m.joueurs:[],cl=(m&&m.classe)||E.classe();
+    E.nomme(m);
+    el('muRecherche').classList.toggle('muTrouve',!!(X&&X.trouve));
+    let h='';
+    for(let i=0;i<max;i++){
+      const j=J[i];
+      if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>EN ATTENTE...</i></div>'; continue; }
+      const c=E.couleur(j.id),neuf=X&&!X.vus[j.id]; if(X)X.vus[j.id]=1;
+      h+='<div class="muLg'+(j.id===moi?' muMoi':'')+(neuf?' muArrive':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+        '<span class="muCl" style="--cl:'+COUL_CLASSE[COUL_CLASSE[j.classe]?j.classe:cl]+'">'+(COUL_CLASSE[j.classe]?j.classe:cl)+'</span></div>';
+    }
+    L.innerHTML=h;
+    if(X&&X.trouve){
+      el('muRechT').style.setProperty('--tc','#5ee37a'); texte(el('muRechT'),'PARTIE TROUVEE !');
+      texte(el('muRechS'),'CLASSE '+cl+' · '+J.length+' PILOTES');
+    }else{ el('muRechT').style.setProperty('--tc','#fff'); texte(el('muRechT'),'RECHERCHE D\'UNE PARTIE'); }
+  };
+  /* la salle publique a changé (une arrivée, un départ) : l'heure du départ automatique, la liste ; pleine = « PARTIE TROUVÉE ! » */
+  E.rechSuite=function(){
+    const X=E.rech,m=E.salle; if(!X||!m)return;
+    X.dep=(m.phase==='attente'&&m.departDans!=null)?Date.now()+Math.max(0,+m.departDans||0):0;
+    if(!X.trouve&&m.joueurs.length>=m.max){ X.trouve=true; E.conseil(); }
+    E.dessineRecherche(); E.rechChrono();
+  };
+  E.conseil=function(){
+    const cp=COUPERET[E.classe()],L=[
+      '<b>LE COUPERET</b> · toutes les '+mmss(cp[1])+', le dernier explose. Ne traîne jamais en queue !',
+      '<b>LE BÉLIER</b> · nitro tenue, fonce dans un pilote pour le pousser hors de la route.',
+      '<b>LES RACCOURCIS</b> · couper dans le vide fait gagner des places… si tu te poses.'];
+    el('muConseilT').innerHTML=L[Math.floor(Math.random()*L.length)];
+  };
+  E.prepa=function(v,t){
+    const X=E.rech; if(t)texte(el('muPrepaT'),t);
+    el('muPrepaB').style.width=Math.round(v*100)+'%';
+    if(X){ X.prepa=v; }
+  };
+
+  /* ----- LA SALLE PRIVÉE ----- */
   E.dessineSalle=function(){
     const m=E.salle,moi=MULTI.moi&&MULTI.moi.id,L=el('muJoueurs'),hote=m.hote===moi,j0=E.moi();
-    texte(el('muCodeAff'),m.code); L.textContent=''; try{ if(MULTI.D)MULTI.D.nommer(m.joueurs); }catch(e){}
-    m.joueurs.forEach(function(j,i){
-      const li=document.createElement('li'); if(j.id===moi)li.className='muMoi';
-      E.cellule(li,'muN',(i+1)+'.'); E.cellule(li,'muNom',(j.bot?E.nom(j.id):j.pseudo)+(j.id===moi?' (toi)':''));
-      if(j.id===m.hote)E.cellule(li,'muTag muOrT','HOTE');
-      /* (12/12, Sacha : « il faut que ça ait l'air d'être des vrais joueurs ») un bot s'affiche comme un joueur prêt ; `?botsdits=1` rend l'étiquette BOT */
-      if(j.bot&&E.botsDits)E.cellule(li,'muTag','BOT'); else E.cellule(li,'muTag'+((j.pret||j.bot)?' muOk':''),(j.pret||j.bot)?'PRET':'…');
-      L.appendChild(li);
-    });
-    el('muHote').style.display=hote?'':'none'; el('muLancer').style.display=hote?'':'none';
-    el('muLancer').disabled=m.joueurs.length<2;
-    el('muBotPlus').disabled=m.joueurs.length>=m.max; el('muBotMoins').disabled=!m.joueurs.some(function(j){ return j.bot; });
+    texte(el('muCodeAff'),m.code); E.nomme(m);
+    let h='';
+    for(let i=0;i<m.max;i++){
+      const j=m.joueurs[i];
+      if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>PLACE LIBRE</i></div>'; continue; }
+      const c=E.couleur(j.id),pret=j.pret||j.bot||j.id===m.hote;
+      h+='<div class="muLg'+(j.id===moi?' muMoi':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+        (j.id===m.hote?pix('couronne','#ffd75e',2):'')+'<span class="muEtat'+(pret?' muOk':'')+'">'+(pret?'PRET':'...')+'</span></div>';
+    }
+    L.innerHTML=h;
+    el('muPret').style.display=hote?'none':''; el('muLancer').style.display=hote?'':'none';
+    el('muLancer').classList.toggle('off',!!E.lancerPlein);
     el('muPret').classList.toggle('muActif',!!(j0&&j0.pret)); texte(el('muPret'),j0&&j0.pret?'PRET (ANNULER)':'JE SUIS PRET');
-    texte(el('muInfo'),m.joueurs.length+' / '+m.max+' voitures · '+(hote&&MULTI.palierSalle>1?'palier '+MULTI.palierSalle+' · ':'')+(hote?'donne ce code à tes amis, ajoute des bots, puis lance la course.':'c\'est l\'hôte qui lance la course.'));
+    texte(el('muInfo'),hote?(m.joueurs.length<m.max?'Les places vides se rempliront de pilotes de ta classe.':''):('C\'est '+E.nom(m.hote)+' qui lance la course.'));
+  };
+  /* LANCER : les places vides se remplissent de pilotes de la classe, puis la course part (le serveur ajoute un pilote par demande) */
+  E.lancerSalle=function(){
+    const m=E.salle; if(!m||E.lancerPlein)return;
+    const manque=m.max-m.joueurs.length;
+    if(manque<=0){ MULTI.lancer(); return; }
+    E.lancerPlein=true; for(let i=0;i<manque;i++)MULTI.bot(1);
+    E.dessineSalle();
+    clearTimeout(E.lancerT); E.lancerT=setTimeout(function(){ if(E.lancerPlein&&MULTI.moi&&!MULTI.on){ E.lancerPlein=false; MULTI.lancer(); } },2500);
+  };
+  E.partage=function(){
+    const m=E.salle; if(!m)return;
+    const t='Viens jouer à CASH CAR avec moi : salle '+m.code;
+    try{ if(navigator.share){ navigator.share({text:t}).catch(function(){}); return; } }catch(e){}
+    try{ navigator.clipboard.writeText(m.code).then(function(){ texte(el('muInfo'),'Code copié !'); },function(){}); }catch(e){}
   };
 
-  /* ----- la course ----- */
-  /* (2026-12-12) LE COUPERET de la classe : le compte à rebours de la prochaine explosion, à côté de « en vie » */
-  E.couperet=function(){
-    const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0||E.vivants<2)return '';
-    const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return '';
-    const k=tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1, r=Math.max(0,Math.ceil((c.premier+k*c.pas-tc)/1000));
-    return ' · COUPERET '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
+  /* ----- LA COURSE ----- */
+  /* (2026-12-12) LE COUPERET de la classe : les secondes avant la prochaine explosion (null : pas de couperet, ou la course n'est pas partie) */
+  E.coupS=function(){
+    const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0||E.vivants<2)return null;
+    const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return null;
+    const k=tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1;
+    return Math.max(0,(c.premier+k*c.pas-tc)/1000);
   };
-  E.vie=function(){ texte(el('muVie'),'EN VIE '+E.vivants+' / '+E.total+E.couperet()); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
+  /* LA COLONNE : le couperet, qui est en vie, dans l'ordre (le dernier porte la bombe), les éliminations qui glissent */
+  E.hud=function(){
+    if(!(MULTI.on&&E.parti))return;
+    const moi=MULTI.moi&&MULTI.moi.id,l=[];
+    for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vivant)l.push({id:id,d:MULTI.distDe(A)}); }
+    if(!E.mort&&moi)l.push({id:moi,d:(MULTI._base||0)+(MULTI._sMax||0)});
+    l.sort(function(a,b){ return b.d-a.d; });
+    const r=E.coupS(),dg=r!=null&&r<10,der=l.length>1?l[l.length-1].id:null,moiDer=der===moi&&!E.mort;
+    el('muTete').classList.toggle('muDanger',dg);
+    const C=el('muCoup'); C.style.setProperty('--tc',dg?'#ff4a64':'#ffd75e'); texte(C,r==null?'':mmss(r));
+    el('muTete').querySelector('.muIco').style.display=r==null?'none':'';
+    el('muVie').style.setProperty('--tc','#c9bdf0'); texte(el('muVie'),E.vivants+' / '+E.total+' EN VIE');
+    const n=Date.now(),recents=E.sortis.filter(function(s){ return n-s.t<6000; }).slice(-3);
+    const cle=l.map(function(x){ return x.id; }).join(',')+'|'+der+'|'+dg+'|'+recents.map(function(s){ return s.id; }).join(',');
+    if(cle!==E.hudCle){
+      E.hudCle=cle;
+      let h='';
+      l.forEach(function(x,i){ const c=E.couleur(x.id),d=x.id===der&&dg,m=x.id===moi;
+        h+='<div class="muLig'+(m?' muMoi':'')+(d?' muDer':'')+'" style="--c:'+c+'"><span class="muR">'+ecp(String(i+1),'#ffd75e')+'</span><span class="muC"></span><span class="muN">'+ecp(E.nom(x.id),d?'#ff4a64':m?'#ff3ec8':'#fff')+'</span>'+
+          (x.id===der?pix('bombe',dg?'#ff4a64':'#ffd75e',2):'')+'</div>'; });
+      recents.forEach(function(s){
+        h+='<div class="muLig muSort" style="--c:'+E.couleur(s.id)+';animation-delay:-'+((n-s.t)/1000).toFixed(2)+'s"><span class="muR"></span><span class="muC"></span><span class="muN">'+ecp(E.nom(s.id),'#8a7fb8')+'</span></div>'; });
+      el('muLignes').innerHTML=h;
+    }
+    /* toi en dernier, le couperet proche : le bord de l'écran bat en rouge */
+    el('muVign').classList.toggle('on',moiDer&&dg);
+    if(moiDer&&dg)E.annonce('TU ES DERNIER !',1200);
+  };
+  E.vie=function(){ E.hud(); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
   E.decompte=function(){
     const r=(MULTI.on&&MULTI.course&&MULTI.course.t0)?MULTI.course.t0-MULTI.heure():0;
-    if(r<=0){ clearInterval(E.minuterie); E.parti=true; if(E.ouvert==='muCharge')E.montre(null); E.vie(); E.minuterie=setInterval(function(){ if(MULTI.on)E.vie(); else clearInterval(E.minuterie); },250); return; }
+    if(r<=0){ clearInterval(E.minuterie); E.parti=true; E.hudCle=''; if(E.ouvert==='muCharge')E.montre(null); E.vie(); E.minuterie=setInterval(function(){ if(MULTI.on)E.vie(); else clearInterval(E.minuterie); },250); return; }
     texte(el('muCompte'),String(Math.ceil(r/1000)));
   };
-  E.annonce=function(t){ const f=el('muFil'); texte(f,t); f.classList.add('on'); clearTimeout(E.filT); E.filT=setTimeout(function(){ f.classList.remove('on'); },2500); };
+  E.annonce=function(t,ms){ const f=el('muFil'),s=f.firstChild; s.style.setProperty('--tc','#ff8a9c'); texte(s,t); f.classList.add('on'); clearTimeout(E.filT); E.filT=setTimeout(function(){ f.classList.remove('on'); },ms||2500); };
+
+  /* ----- ÉLIMINÉ : de belles lettres, ta place en or, la cause en petit ----- */
+  E.verdict=function(m){
+    const V=el('muVerdict');
+    if(!m){ V.classList.remove('on'); return; }
+    const c=m.cause;
+    texte(el('muVPlace'),m.rang?E.rang(m.rang):'');
+    texte(el('muVCause'),c==='couperet'?'LE COUPERET T\'A EU':(c==='vide'||c==='chute'||c==='air')?'DANS LE VIDE':c==='abandon'?'ABANDON':String(CAUSES[c]||c||'').toUpperCase());
+    V.classList.remove('on'); void V.offsetWidth; V.classList.add('on'); /* l'animation repart */
+    E.verdictA=Date.now(); E.rafraichir();
+  };
 
   /* ----- la fin : en attente (éliminé, la course continue) puis le classement ----- */
-  E.ligne=function(L,c,moi,vainqueur){
-    const li=document.createElement('li'); if(c.id===moi)li.className='muMoi';
-    E.cellule(li,'muN',c.rang+'.'); E.cellule(li,'muNom',c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id)));
-    if(c.bot&&E.botsDits)E.cellule(li,'muTag','BOT');
-    if(c.dist!=null)E.cellule(li,'muTag',c.dist+' m');
-    if(vainqueur)E.cellule(li,'muTag muOrT','SURVIVANT'); else if(c.cause)E.cellule(li,'muTag',CAUSES[c.cause]||c.cause);
-    L.appendChild(li);
+  E.ligne=function(c,moi,vainqueur){
+    const p=c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id)),ca=vainqueur?'SURVIVANT':(CAUSES[c.cause]||c.cause||'');
+    return '<div class="muLg'+(c.id===moi?' muMoi':'')+'"><span class="muNo">'+E.rang(c.rang)+'</span><span class="muCar">'+profil(E.couleur(c.id))+'</span><span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+      (c.dist!=null&&!vainqueur?'<span class="muD">'+c.dist+' m</span>':'')+(ca?'<span class="muEtat'+(vainqueur?' muOk':'')+'">'+esc(ca.toUpperCase())+'</span>':'')+'</div>';
   };
   E.boutonRejouer=function(){
-    const b=el('muRejouer'),hote=!!(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id);
-    b.style.display=MULTI.on?'none':''; b.disabled=!hote; texte(b,hote?'REJOUER':'L\'HOTE RELANCE…');
+    const b=el('muRejouer'),hote=!!(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id),ok=E.classee||hote;
+    b.style.display=MULTI.on?'none':''; b.classList.toggle('off',!ok); b.classList.toggle('pb-gold',ok); texte(b,ok?'REJOUER':E.nom(E.salle&&E.salle.hote)+' RELANCE...');
   };
+  E.titreFin=function(t,c){ const T=el('muFinT'); T.style.setProperty('--tc',c||'#fff'); texte(T,t); };
   E.attenteFin=function(){
-    const moi=MULTI.moi&&MULTI.moi.id,L=el('muClassement'),mien=E.sortis.find(function(s){ return s.id===moi; });
-    texte(el('muFinT'),'ELIMINE');
+    const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; });
+    E.titreFin('ELIMINE','#ff4a64');
     texte(el('muFinS'),(mien?'Tu finis '+E.rang(mien.rang)+' sur '+E.total+'. ':'')+'La course continue : '+E.vivants+' en vie.');
-    L.textContent=''; E.sortis.slice().sort(function(a,b){ return a.rang-b.rang; }).forEach(function(s){ E.ligne(L,s,moi,false); });
+    el('muClassement').innerHTML=E.sortis.slice().sort(function(a,b){ return a.rang-b.rang; }).map(function(s){ return E.ligne(s,moi,false); }).join('');
     E.boutonRejouer(); E.montre('muFin');
   };
+  /* le verdict se joue en entier avant qu'un écran le recouvre */
+  E.apresVerdict=function(f){ const w=E.verdictA?Math.max(0,E.verdictA+1800-Date.now()):0; if(w)setTimeout(f,w); else f(); };
 
   /* ----- ce que dit le cœur ----- */
   MULTI.sur.salle=function(m){
     E.salle=m; E.attente=false; clearTimeout(E.delai);
-    if(m.phase==='attente'&&!MULTI.on){ if(E.ouvert!=='muSalle')texte(el('muErr2'),''); E.dessineSalle(); E.montre('muSalle'); }
+    if(m.phase==='attente'&&!MULTI.on){
+      if(E.classee||m.publique){ /* une salle publique ne montre jamais l'écran de la salle privée */
+        if(E.ouvert==='muRecherche')E.rechSuite();
+        else if(E.ouvert==='muFin')E.boutonRejouer();
+        return;
+      }
+      if(E.ouvert!=='muSalle'){ texte(el('muErr2'),''); E.lancerPlein=false; }
+      if(E.lancerPlein&&m.joueurs.length>=m.max&&MULTI.moi&&m.hote===MULTI.moi.id){ E.lancerPlein=false; clearTimeout(E.lancerT); MULTI.lancer(); }
+      E.dessineSalle(); E.montre('muSalle');
+    }
     else if(E.ouvert==='muFin'&&!MULTI.on)E.boutonRejouer();
   };
   MULTI.sur.chargement=function(m){
-    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total;
-    texte(el('muChargeT'),'CONSTRUCTION DE LA PISTE…'); texte(el('muCompte'),''); E.montre('muCharge');
-    try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes sur l'écran de chargement (multi-depart.js) */
+    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.lancerPlein=false; E.verdictA=0;
+    texte(el('muCompte'),'');
+    try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes de l'écran de chargement, les noms des bots (multi-depart.js) */
+    if(E.classee&&E.rech){
+      /* la partie trouvée : la piste se bâtit sous « PRÉPARATION DE LA COURSE » (l'image peut geler quelques secondes, la barre reprend après) */
+      const X=E.rech; X.trouve=true; X.dep=0; E.dessineRecherche(); if(!el('muConseilT').innerHTML)E.conseil();
+      E.prepa(.12,'PREPARATION DE LA COURSE...');
+      clearInterval(X.prepaT); X.prepaT=setInterval(function(){ if(E.rech!==X)return; E.prepa(Math.min(.9,X.prepa+.06)); },300);
+      return;
+    }
+    texte(el('muChargeT'),'CONSTRUCTION DE LA PISTE...'); E.montre('muCharge');
   };
-  MULTI.sur.depart=function(){ texte(el('muChargeT'),'EN ATTENTE DES AUTRES…'); E.rafraichir(); };
-  MULTI.sur.presente=function(){ if(E.ouvert==='muCharge')E.montre(null); }; /* (2026-12-12) ma piste tourne : la présentation de la grille prend l'écran (multi-depart.js) */
-  MULTI.sur.feu=function(){ texte(el('muChargeT'),'DEPART DANS'); clearInterval(E.minuterie); E.minuterie=setInterval(E.decompte,100); E.decompte(); };
+  MULTI.sur.depart=function(){
+    if(E.ouvert==='muRecherche'){ E.prepa(.96,'EN ATTENTE DES AUTRES PILOTES...'); return; }
+    texte(el('muChargeT'),'EN ATTENTE DES AUTRES...'); E.rafraichir();
+  };
+  MULTI.sur.presente=function(){ if(E.ouvert==='muCharge'||E.ouvert==='muRecherche')E.montre(null); }; /* (2026-12-12) ma piste tourne : la présentation de la grille prend l'écran (multi-depart.js) */
+  /* (12/12) la recherche d'une partie publique est rendue (MULTI.annuler) : retour à l'écran du SURVIVANT */
+  MULTI.sur.annule=function(){ E.attente=false; clearTimeout(E.delai); E.salle=null; if(E.ouvert==='muRecherche'){ E.classee=false; E.montre('muEntree'); } };
+  MULTI.sur.feu=function(){
+    if(E.ouvert==='muRecherche'){ E.prepa(1); E.montre('muCharge'); }
+    texte(el('muChargeT'),'DEPART DANS'); clearInterval(E.minuterie); E.minuterie=setInterval(E.decompte,100); E.decompte();
+  };
   MULTI.sur.elimine=function(m){
     const moi=MULTI.moi&&MULTI.moi.id;
-    E.vivants=m.vivants; E.sortis.push({id:m.id,rang:m.rang,cause:m.cause});
-    if(m.id===moi){ E.mort=true; if(E.ouvert==='muAband')E.montre(null); setTimeout(function(){ if(MULTI.on&&E.mort)E.spectateur(0); },1500); }
-    else{ E.annonce(E.nom(m.id)+' éliminé'); if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin(); }
+    E.vivants=m.vivants; E.sortis.push({id:m.id,rang:m.rang,cause:m.cause,t:Date.now()});
+    if(m.id===moi){
+      E.mort=true; if(E.ouvert==='muAband')E.montre(null);
+      el('muVign').classList.remove('on'); E.verdict(m);
+      setTimeout(function(){ if(MULTI.on&&E.mort)E.spectateur(0); },1500);
+    }
+    else{ E.annonce(E.nom(m.id)+(m.cause==='couperet'?' EXPLOSE':' ELIMINE')); if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin(); }
     E.vie();
   };
   MULTI.sur.fin=function(m){
-    clearInterval(E.minuterie); E.spectStop();
-    const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; }),L=el('muClassement');
-    texte(el('muFinT'),mien&&mien.rang===1?'VICTOIRE !':'COURSE TERMINEE');
-    texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
-    L.textContent=''; cl.forEach(function(c){ E.ligne(L,c,moi,c.rang===1); });
-    E.boutonRejouer(); E.montre('muFin');
+    clearInterval(E.minuterie); E.spectStop(); el('muVign').classList.remove('on');
+    E.apresVerdict(function(){
+      const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
+      if(mien&&mien.rang===1)E.titreFin('VICTOIRE !','#ffd75e'); else E.titreFin('COURSE TERMINEE','#fff');
+      texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
+      el('muClassement').innerHTML=cl.map(function(c){ return E.ligne(c,moi,c.rang===1); }).join('');
+      E.boutonRejouer(); E.montre('muFin');
+    });
   };
   MULTI.sur.erreur=function(c){
     const t=ERREURS[c]||('Erreur : '+c);
     E.attente=false; clearTimeout(E.delai);
-    if(E.ouvert==='muSalle')texte(el('muErr2'),t);
-    else{ texte(el('muErr1'),t); if(E.ouvert==='muCharge'){ clearInterval(E.minuterie); E.montre('muEntree'); } }
+    if(E.ouvert==='muSalle'){ E.lancerPlein=false; texte(el('muErr2'),t); if(E.salle)E.dessineSalle(); return; }
+    if(E.ouvert==='muRecherche'||E.ouvert==='muCharge'){ clearInterval(E.minuterie); E.classee=false; MULTI.quitter(); E.montre('muEntree'); }
+    texte(E.errZone(),t);
   };
   MULTI.sur.perdu=function(){
-    clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null;
-    texte(el('muPerduS'),(started&&!gameOver)?'La salle n\'est plus joignable. Ta partie continue en solo.':'La salle n\'est plus joignable.');
+    clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null; E.classee=false;
+    texte(el('muPerduS'),(started&&!gameOver)?'Le serveur ne répond plus. Ta partie continue en solo.':'Le serveur ne répond plus.');
     E.montre('muPerdu');
   };
 
@@ -106731,8 +107230,8 @@ MULTI.choix=null;
   /* ----- (2026-12-12) ÉLIMINÉ, ON REGARDE LA COURSE (multi-coeur.js : MULTI.camSpect) ----- */
   E.spectateur=function(n){
     if(!MULTI.on||!E.mort)return;
-    if(!gameOver){ if((n|0)<12)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
-    if(!MULTI.suivables().length){ E.attenteFin(); return; }
+    if(!gameOver){ if((n|0)<75)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
+    if(!MULTI.suivables().length){ E.apresVerdict(E.attenteFin); return; }
     E.overlayAvant=overlay.style.display; overlay.style.display='none'; /* l'écran de mort du solo se range : on voit la course */
     MULTI.spectDebut(); E.spectTexte(); E.montre('muSpect');
   };
@@ -106742,16 +107241,18 @@ MULTI.choix=null;
   };
   E.spectTexte=function(){
     const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; }),l=MULTI.suivables();
-    const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1;
-    texte(el('muSpectS'),(mien?'Tu finis '+E.rang(mien.rang)+'. ':'')+'EN VIE '+E.vivants+' / '+E.total+E.couperet());
-    texte(el('muSpectNom'),i<0?'SPECTATEUR':'TU REGARDES '+(l[i].pseudo||E.nom(l[i].id))+' ('+E.rang(i+1)+')');
+    const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1,A=i<0?null:l[i];
+    el('muSpectS').innerHTML=mien?'TA PLACE : <span style="color:#ffd75e">'+E.rang(mien.rang)+'</span> SUR '+E.total:'EN VIE : '+E.vivants+' / '+E.total;
+    const N=el('muSpectNom'); N.style.setProperty('--tc',A?E.couleur(A.id):'#00eaff'); texte(N,A?E.nom(A.id)+' · '+E.rang(i+1):'...');
+    const loin=!!(A&&!A.vu),Lo=el('muLoin');
+    if(Lo.hidden===loin){ Lo.hidden=!loin; if(loin)Lo.innerHTML=ecp(E.nom(A.id)+' EST TROP LOIN DEVANT','#fff')+ecp('LA COURSE CONTINUE','#c9bdf0'); }
   };
-  E.spectPas=function(s){ MULTI.spectSuivre(s); E.spectTexte(); };
+  E.spectPas=function(s){ MULTI.spectSuivre(s); el('muLoin').hidden=true; E.spectTexte(); };
+
   /* ===== L'ESSAI EN UN CLIC (2026-12-12, Sacha : « une page avec un bouton pour voir palier 1, palier 2, palier 3 et voir comment ça se lance à chaque fois ») =====
      `?palier=N` (1 à 30) et `?carte=nuages` règlent ce que l'hôte demande en lançant. Avec `?essai=1` (les liens de la page d'essai du serveur, /essai) :
      dès que l'accueil est là (l'intro passée), le jeu crée une salle au pseudo ESSAI, y met `?bots=` bots (7 par défaut : la salle pleine) et lance. */
   (function(){
-    const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
     const p=+q('palier'); if(p>=1)MULTI.palierSalle=Math.min(ENGINE_TIERS.length,Math.floor(p));
     const c=q('carte'); if(c&&/^[a-z]{2,20}$/.test(c))MULTI.carteSalle=c;
     /* ===== L'ENTRÉE DIRECTE (2026-12-12, Sacha : « on arrive directement sur le mode survivant, j'ai la flemme de passer par le tutoriel ») =====
@@ -106775,7 +107276,7 @@ MULTI.choix=null;
       if(X.bloque)return;
       if(!X.vuA){ X.vuA=Date.now(); return; } if(Date.now()-X.vuA<1500)return; /* le temps que le menu se pose */
       X.entre=true; clearInterval(guet);
-      el('muPseudo').value='ESSAI'; texte(el('muErr1'),''); E.montre('muEntree'); E.entrer(null);
+      el('muPseudo').value='ESSAI'; texte(el('muErr1'),''); E.classee=false; E.poseClasse(); E.montre('muEntree'); E.entrer(null);
     },400);
     const salle0=MULTI.sur.salle;
     MULTI.sur.salle=function(m){
@@ -106791,17 +107292,23 @@ MULTI.choix=null;
   /* ----- les boutons (un seul écouteur) ----- */
   const ACTIONS={
     muSolo:function(){ const f=E.suite; E.suite=null; E.montre(null); E.solo=true; try{ if(f)f(); }finally{ E.solo=false; } },
-    muSurv:function(){ let p=''; try{ p=localStorage.getItem('cashcarMultiPseudo')||''; }catch(e){} if(!el('muPseudo').value)el('muPseudo').value=p; texte(el('muErr1'),''); E.montre('muEntree'); },
+    muSurv:function(){ let p=''; try{ p=localStorage.getItem('cashcarMultiPseudo')||''; }catch(e){} if(!el('muPseudo').value)el('muPseudo').value=p; texte(el('muErr1'),''); E.poseClasse(); E.montre('muEntree'); },
     muChoixRetour:function(){ E.suite=null; E.montre(null); },
-    muEntreeRetour:function(){ E.attente=false; clearTimeout(E.delai); MULTI.quitter(); E.montre('muChoix'); },
-    muCreer:function(){ E.entrer(null); },
-    muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErr1'),'Le code fait 4 lettres.'); return; } E.entrer(c); },
-    muBotPlus:function(){ MULTI.bot(1); },
-    muBotMoins:function(){ MULTI.bot(-1); },
+    muEntreeRetour:function(){ E.attente=false; clearTimeout(E.delai); E.classee=false; MULTI.quitter(); E.montre('muChoix'); },
+    muJouerClasse:function(){ E.jouerClasse(); },
+    muPriveOuvre:function(){ E.feuille(true); },
+    muFeuilleX:function(){ E.feuille(false); },
+    muAnnuler:function(){ E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
+    muCreer:function(){ E.classee=false; E.entrer(null); },
+    muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErrF'),'Le code fait 4 lettres.'); return; } E.classee=false; E.entrer(c); },
+    muPartage:function(){ E.partage(); },
     muPret:function(){ const j=E.moi(); MULTI.pret(!(j&&j.pret)); },
-    muLancer:function(){ texte(el('muErr2'),''); MULTI.lancer(); },
+    muLancer:function(){ texte(el('muErr2'),''); E.lancerSalle(); },
     muQuitter:function(){ E.sortir(); },
-    muRejouer:function(){ MULTI.retour(); },
+    muRejouer:function(){
+      if(E.classee){ /* une nouvelle recherche, comme dans un vrai jeu en ligne */ MULTI.quitter(); E.salle=null; E.jouerClasse(); return; }
+      if(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id)MULTI.retour();
+    },
     muMenu:function(){ E.sortir(); },
     muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); },
     muAbandNon:function(){ E.montre(null); },
@@ -106810,14 +107317,18 @@ MULTI.choix=null;
     muSpectD:function(){ E.spectPas(1); },
     muSpectQuit:function(){ E.spectStop(); E.sortir(); }
   };
+  R.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.target.closest('#muClasseEssai'))setTimeout(E.poseClasse,0); },true); /* la barre provisoire des classes (multi-coeur.js) : l'écran suit le choix */
   R.addEventListener('click',function(e){
-    const b=e.target&&e.target.closest?e.target.closest('button'):null;
+    const t=e.target,b=t&&t.closest?t.closest('button'):null;
     e.stopPropagation();
-    if(b&&!b.disabled&&ACTIONS[b.id])ACTIONS[b.id]();
+    if(t&&t.id==='muFeuille'){ E.feuille(false); return; } /* un toucher hors de la feuille la referme */
+    if(b&&!b.disabled&&!b.classList.contains('off')&&ACTIONS[b.id])ACTIONS[b.id]();
   });
   /* en course à plusieurs, RECOMMENCER (feuille de pause) ramènerait la voiture au départ sans l'éliminer : masqué par le style, et refusé ici au cas où */
   document.addEventListener('click',function(e){ if(MULTI.on&&e.target&&e.target.closest&&e.target.closest('#tPanel [data-a="reset"]')){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
-  el('muCode').addEventListener('input',function(){ this.value=String(this.value).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4); });
+  const champ=el('muCode');
+  champ.addEventListener('input',function(){ this.value=String(this.value).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4); texte(el('muErrF'),''); E.code4(); });
+  champ.addEventListener('focus',E.code4); champ.addEventListener('blur',E.code4);
   /* un panneau ouvert garde pour lui les gestes et les touches : dessous, le menu et le jeu n'entendent rien (sinon Entrée relançait un solo) */
   for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchmove','touchend','wheel','dblclick','contextmenu'])R.addEventListener(t,function(e){ e.stopPropagation(); },{passive:true});
   for(const t of ['keydown','keyup','keypress'])window.addEventListener(t,function(e){
@@ -106827,9 +107338,19 @@ MULTI.choix=null;
     const id=e.target&&e.target.id;
     if(e.key==='Enter'&&id==='muCode'){ e.preventDefault(); ACTIONS.muRejoindre(); }
     else if(e.key==='Enter'&&id==='muPseudo'){ e.preventDefault(); e.target.blur(); }
-    else if(e.key==='Escape'){ if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon(); }
+    else if(e.key==='Escape'){
+      if(!el('muFeuille').hidden)E.feuille(false);
+      else if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour();
+      else if(E.ouvert==='muRecherche')ACTIONS.muAnnuler(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon();
+    }
     else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
   },true);
+  /* le crochet de test : ouvrir un panneau tel quel (sans serveur) pour le regarder */
+  window.dbgMultiEcran=function(id){
+    E.poseClasse();
+    if(id==='verdict'){ E.montre(null); E.verdict({rang:5,cause:'couperet'}); return 'verdict'; } /* ÉLIMINÉ, 5e, le couperet */
+    E.montre(id||null); return E.ouvert;
+  };
 })();
 /* ===== LE MULTIJOUEUR, LES RÉCOMPENSES (2026-12-12, Sacha : « un système de classes, des pilotes de rang E, D, C, B, A, S […] l'argent que tu gagnes doit être beaucoup plus important et, en fonction de ta classe, ça doit monter […] si tu perds, ça baisse un peu ton niveau de pilote, si tu gagnes, ça gagne un peu ») =====
    Ce qu'une course SURVIVANT rapporte, en plus de ses pièces (versées par la fin de partie du jeu, comme en solo, ×2 du jour compris) :

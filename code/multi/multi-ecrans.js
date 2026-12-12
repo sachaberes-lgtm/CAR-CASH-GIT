@@ -1,41 +1,123 @@
 /* ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent. Le mode solo il est à gauche, le mode survivant il est à droite ») =====
-   LE SQUELETTE, sans direction artistique (autre session) : le parcours complet, branché sur multi-coeur.js par ses rappels MULTI.sur.*.
-     JOUER → CHOISIS TON MODE (SOLO à gauche · SURVIVANT à droite) → pseudo, CRÉER UNE SALLE ou REJOINDRE (code à 4 lettres)
-           → LA SALLE (code, voitures, bots, PRÊT, LANCER pour l'hôte) → construction de la piste, décompte → LA COURSE (« EN VIE 5 / 8 »)
-           → éliminé : on attend la fin · LA FIN (classement, REJOUER pour l'hôte, MENU).
+   Le parcours complet, branché sur multi-coeur.js par ses rappels MULTI.sur.*.
+   (2026-12-12, session UI / UX, maquette v2 : maquettes/survivant/ui-ux.html — Sacha : « après tu codes ») LE PARCOURS :
+     JOUER → JOUER (SOLO à gauche · SURVIVANT à droite) → LE SURVIVANT : la carte du pilote (pseudo), la PARTIE CLASSÉE en grand, SALLE PRIVÉE en petit
+       · PARTIE CLASSÉE (le mode de base) → « RECHERCHE D'UNE PARTIE » : la salle PUBLIQUE du serveur (MULTI.chercher, 12/12 : les pilotes de la classe
+         arrivent un par un, humains ou bots, le départ est automatique) → « PARTIE TROUVÉE ! », la préparation de la course → LA COURSE
+       · SALLE PRIVÉE (une feuille : CRÉER, ou le code d'un ami à 4 cases) → la salle (code, places, PRÊT, LANCER pour l'hôte : les places vides se
+         remplissent de pilotes de la classe ; plus de « + BOT » visible)
+     LA COURSE : une colonne à gauche (#muCourse) — le couperet, « n / 8 EN VIE », le classement en direct, les éliminations barrées
+     → ÉLIMINÉ (#muVerdict, de belles lettres) → spectateur → LA FIN (classement, REJOUER : une nouvelle recherche en classée, l'hôte relance en salle).
+   Aucun « BOT » nulle part (Sacha, 12/12 : « il faut que ça ait l'air d'être des vrais joueurs ») ; `?botsdits=1` rend l'étiquette.
    La page : page/ecrans-multi.html (#multi). Le style : css/multi.css. `?multi=0` : comme si ce morceau n'existait pas.
    LES TROIS CROCHETS dans le reste du jeu, une ligne chacun, tous sur un JOUER : interface/menu-logo.js (#playBtn, ordinateur),
    moteur/mobile-tactile.js (le JOUER du téléphone), interface/garage-cadrage.js (garJouer, le JOUER de l'atelier). Chacun demande
    `MULTI.choix(suite)` : vrai = l'écran du choix a pris la main, et SOLO rappellera `suite` (le départ d'origine, inchangé).
-   Un joueur qui n'a pas fait l'auto-école ne voit pas le choix : son JOUER reste celui d'avant. */
+   Un joueur qui n'a pas fait l'auto-école ne voit pas le choix : son JOUER reste celui d'avant.
+   Crochets de test : window.dbgMultiEcran('muRecherche'|…) ouvre un panneau ; `?classe=E..S` la classe du joueur (en attendant la session RÉCOMPENSES). */
 MULTI.choix=null;
 (function(){
   const R=document.getElementById('multi');
   if(!R||/[?&]multi=0/.test(location.search))return;
-  const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false};
+  const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false,
+    classee:false,rech:null,lancerPlein:false,verdictA:0,hudCle:'',fil:null};
   const el=function(id){ return document.getElementById(id); };
   const texte=function(n,s){ n.textContent=s; };
+  const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
   E.botsDits=/[?&]botsdits=1\b/.test(location.search);
-  const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu','muAband','muSpect'];
+  const PANNEAUX=['muChoix','muEntree','muRecherche','muSalle','muCharge','muFin','muPerdu','muAband','muSpect'];
   /* les causes de mort du jeu (mortCause) et celles du serveur ; une cause inconnue s'affiche telle quelle */
   const CAUSES={chute:'chute',air:'chute',vide:'dans le vide',sol:'au sol',paroi:'paroi',facade:'façade',tour:'tour',pic:'pic',glace:'glace',police:'police',arret:'à l\'arrêt',
     /* les morts propres aux cartes (les mêmes clés que la table de l'écran de fin du jeu, moteur/mobile-tactile.js) : un bot enregistré peut mourir de toutes */
     eau:'à l\'eau',lave:'lave',roche:'roche',satellite:'satellite',canyon:'canyon',sable:'sable',oasis:'oasis',obelisque:'obélisque',pyramide:'pyramide',riviere:'rivière',seine:'Seine',arbre:'arbre',poudreuse:'poudreuse',sousbois:'sous-bois',
-    couperet:'couperet',deconnexion:'déconnecté',inactif:'inactif',abandon:'abandon',test:'test'};
+    couperet:'explosé',deconnexion:'déconnecté',inactif:'inactif',abandon:'abandon',test:'test'};
   const ERREURS={salle_inconnue:'Cette salle n\'existe pas.',salle_pleine:'Cette salle est pleine.',en_course:'La course est déjà partie : attends la suivante.',
-    version:'Ta version du jeu est trop ancienne : recharge la page.',pas_assez:'Il faut au moins 2 voitures : invite un ami ou ajoute un bot.',
+    version:'Ta version du jeu est trop ancienne : recharge la page.',pas_assez:'Il faut au moins 2 voitures.',
     refuse:'Seul l\'hôte peut faire ça.',serveur_plein:'Le serveur est plein. Réessaie dans un instant.',ecole:'Termine l\'auto-école avant de jouer en ligne.',deja_en_salle:'Tu es déjà dans une salle.'};
 
-  /* ----- un seul panneau à la fois ; la pastille de course quand on roule ----- */
-  E.rafraichir=function(){
-    el('muCourse').classList.toggle('on',!!(MULTI.on&&E.parti&&!E.ouvert));
-    R.hidden=!(E.ouvert||MULTI.on);
-    document.body.classList.toggle('muEnCourse',!!MULTI.on); /* css/multi.css : en course à plusieurs, la pause ne propose plus RECOMMENCER */
+  /* ----- LES CLASSES (les couleurs de la maquette RÉCOMPENSES ; le couperet = la table du serveur, serveur-multi/serveur.cjs R.classes, en secondes) ----- */
+  const COUL_CLASSE={E:'#8a93b8',D:'#5ee37a',C:'#00eaff',B:'#b58cff',A:'#ff3ec8',S:'#ffd75e'};
+  const COUPERET={E:[60,30],D:[60,35],C:[60,40],B:[90,45],A:[120,80],S:[300,150]};
+  /* la classe du joueur, comme multi-coeur.js la choisit : `?classe=`, puis la barre provisoire (MULTI.classeEssai), puis celle du pilote (multi-recompenses.js : PILOTE) */
+  E.classe=function(){
+    const c=q('classe'); if(c&&COUL_CLASSE[c])return c;
+    if(COUL_CLASSE[MULTI.classeEssai])return MULTI.classeEssai;
+    try{ const p=PILOTE.nom(PILOTE.etat().c); if(COUL_CLASSE[p])return p; }catch(e){}
+    return 'E';
   };
-  E.montre=function(id){ E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id); E.rafraichir(); };
+  const mmss=function(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+  E.poseClasse=function(){
+    const c=E.classe(),cp=COUPERET[c];
+    R.querySelectorAll('[data-classe]').forEach(function(n){ n.textContent=c; n.style.setProperty('--cl',COUL_CLASSE[c]); });
+    R.querySelectorAll('[data-classe-txt]').forEach(function(n){ n.textContent='CLASSE '+c; });
+    el('muCoupInfo').innerHTML='Le dernier explose toutes les <em>'+mmss(cp[1])+'</em>';
+  };
+
+  /* ----- LES PILOTES : une couleur chacun (moi en rose), dans l'ordre d'arrivée de la salle ----- */
+  const COULEURS=['#00eaff','#ffd75e','#5ee37a','#ff8d2e','#b58cff','#ff4a64','#4a68f0','#f4f0ff'];
+  E.couleur=function(id){
+    const moi=MULTI.moi&&MULTI.moi.id; if(id===moi)return '#ff3ec8';
+    const m=E.salle; let k=0;
+    if(m)for(const j of m.joueurs){ if(j.id===moi)continue; if(j.id===id)return COULEURS[k%COULEURS.length]; k++; }
+    return '#ffffff';
+  };
+  const esc=function(s){ return String(s).replace(/[&<>"']/g,function(c){ return '&#'+c.charCodeAt(0)+';'; }); };
+  const ecp=function(t,c){ return '<span class="muEcp" style="--tc:'+c+'">'+esc(t)+'</span>'; };
+
+  /* ----- LES ICÔNES PIXEL et les petits dessins (les mêmes que la maquette) ----- */
+  const ICO={bombe:['...11','..1..','.111.','11111','11111','.111.'],G:['..1','.11','111','.11','..1'],D:['1..','11.','111','11.','1..'],
+    PartageI:['..1..','.111.','1.1.1','..1..','1...1','11111'],Dos:['..1..','.1...','11111','.1...','..1..'],Cle:['.11.','1..1','.11.','..1.','..11','..1.','..11'],
+    couronne:['1.1.1','11111','11111']};
+  ICO.Bombe=ICO.bombe;
+  const pix=function(nom,c,t){
+    const g=ICO[nom],h=g.length,w=g[0].length; t=t||3; let r='';
+    g.forEach(function(l,y){ for(let x=0;x<w;x++)if(l[x]==='1')r+='<rect x="'+x+'" y="'+y+'" width="1.02" height="1.02"/>'; });
+    return '<svg width="'+w*t+'" height="'+h*t+'" viewBox="0 0 '+w+' '+h+'" fill="'+(c||'currentColor')+'" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
+  };
+  const profil=function(c){
+    return '<svg viewBox="0 0 64 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="10" width="56" height="8" fill="'+c+'"/><rect x="16" y="4" width="26" height="7" fill="'+c+'"/>'+
+      '<rect x="20" y="6" width="9" height="5" fill="#141d3a"/><rect x="31" y="6" width="9" height="5" fill="#141d3a"/><rect x="4" y="10" width="56" height="2" fill="#fff" opacity=".35"/>'+
+      '<rect x="56" y="12" width="4" height="3" fill="#ffd75e"/><rect x="4" y="12" width="3" height="3" fill="#ff4a64"/>'+
+      '<rect x="10" y="16" width="10" height="8" fill="#07050f"/><rect x="44" y="16" width="10" height="8" fill="#07050f"/></svg>';
+  };
+  const dos=function(x,y,s,c){
+    const w=120*s,h=56*s,X=x-w/2,Y=y-h,r=function(a,b,cc,d,f,o){ return '<rect x="'+a+'" y="'+b+'" width="'+cc+'" height="'+d+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>'; };
+    return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+w*.6+'" ry="'+h*.14+'" fill="#000" opacity=".35"/>'+
+      r(X+w*.04,Y+h*.62,w*.2,h*.38,'#07050f')+r(X+w*.76,Y+h*.62,w*.2,h*.38,'#07050f')+r(X,Y+h*.34,w,h*.44,c)+r(X+w*.18,Y,w*.64,h*.38,c)+
+      r(X+w*.24,Y+h*.07,w*.52,h*.25,'#141d3a')+r(X+w*.05,Y+h*.46,w*.2,h*.1,'#ff4a64')+r(X+w*.75,Y+h*.46,w*.2,h*.1,'#ff4a64')+r(X,Y+h*.34,w,h*.05,'#fff','.35');
+  };
+  const routeSvg=function(bord,cars){
+    return '<svg viewBox="0 0 120 120" aria-hidden="true"><polygon points="56,20 64,20 110,120 10,120" fill="#22305c"/><line x1="60" y1="20" x2="60" y2="120" stroke="#ffd75e" stroke-width="2" stroke-dasharray="6 6"/>'+
+      '<polyline points="56,20 10,120" stroke="'+bord+'" stroke-width="2" fill="none"/><polyline points="64,20 110,120" stroke="'+bord+'" stroke-width="2" fill="none"/>'+cars+'</svg>';
+  };
+  (function(){
+    let cars=''; [[-.5,.12,'#00eaff'],[.45,.25,'#ffd75e'],[-.4,.45,'#5ee37a'],[.35,.66,'#ff8d2e'],[0,.88,'#ff3ec8']].forEach(function(a){ const y=24+94*a[1],d=4+46*a[1]; cars+=dos(60+a[0]*d,y,.06+.36*a[1],a[2]); });
+    R.querySelectorAll('i.muIco').forEach(function(n){
+      const k=['Bombe','G','D','PartageI','Dos','Cle'].find(function(x){ return n.classList.contains('mu'+x); });
+      if(k)n.innerHTML=pix(k,k==='Bombe'?'#ffd75e':'#fff',k==='Bombe'?3:(k==='Cle'||k==='PartageI')?2:3);
+    });
+  })();
+
+  /* ----- un seul panneau à la fois ; la colonne de course quand on roule ----- */
+  E.rafraichir=function(){
+    const roule=!!(MULTI.on&&E.parti);
+    el('muCourse').classList.toggle('on',roule&&((!E.ouvert&&!E.mort&&!gameOver&&mode!=='boom')||E.ouvert==='muSpect')); /* pas par-dessus l'écran de mort du solo */
+    if(!roule)el('muVign').classList.remove('on');
+    R.hidden=!(E.ouvert||MULTI.on||el('muVerdict').classList.contains('on'));
+    document.body.classList.toggle('muEnCourse',!!MULTI.on); /* css/multi.css : en course à plusieurs, la pause ne propose plus RECOMMENCER, l'aura laisse sa place */
+  };
+  E.montre=function(id){
+    E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id);
+    if(id!=='muEntree')E.feuille(false);
+    if(id&&id!=='muCharge')E.verdict(null);
+    if(id!=='muRecherche')E.rechStop();
+    E.rafraichir();
+  };
   E.moi=function(){ const id=MULTI.moi&&MULTI.moi.id,m=E.salle; return (id&&m&&m.joueurs.find(function(j){ return j.id===id; }))||null; };
-  E.nom=function(id){ const m=E.salle,j=m&&m.joueurs.find(function(x){ return x.id===id; }); return j?(j.bot&&MULTI.D?MULTI.D.nom(id,j.pseudo):j.pseudo):'?'; }; /* (2026-12-12) un bot porte un vrai pseudo (multi-depart.js : D.nommer), BOT en étiquette */
-  E.cellule=function(li,cls,t){ const s=document.createElement('span'); s.className=cls; s.textContent=t; li.appendChild(s); return s; };
+  E.nom=function(id){ const m=E.salle,j=m&&m.joueurs.find(function(x){ return x.id===id; }); if(j)return E.pn(j); const A=MULTI.autres[id]; return (A&&A.pseudo)||'?'; };
+  /* (2026-12-12) un bot porte un vrai pseudo (multi-depart.js : D.nommer / D.nom), jamais « BOT » */
+  E.pn=function(j){ return j.bot&&MULTI.D?MULTI.D.nom(j.id,j.pseudo):j.pseudo; };
+  E.nomme=function(m){ try{ if(MULTI.D&&m&&m.joueurs)MULTI.D.nommer(m.joueurs); }catch(e){} };
   E.rang=function(n){ return n+(n===1?'er':'e'); };
   /* le retour à l'accueil n'existe qu'une fois la partie soldée ; pendant l'explosion (elle dure ~2 s) on attend qu'elle le soit */
   E.versMenu=function(n){
@@ -44,7 +126,7 @@ MULTI.choix=null;
     if(gameOver&&!ecranWipe._on){ try{ ecranWipe(function(){ try{ accueilRetour(); }catch(e){ console.warn('MULTI menu',e); } try{ if(window.__mGo)window.__mGo('home'); }catch(e){} }); }catch(e){ console.warn('MULTI menu',e); } }
     else if((gameOver||mode==='boom')&&(n|0)<12)setTimeout(function(){ E.versMenu((n|0)+1); },400);
   };
-  E.sortir=function(){ E.spectStop(); clearInterval(E.minuterie); MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.montre(null); E.versMenu(); };
+  E.sortir=function(){ E.spectStop(); clearInterval(E.minuterie); E.rechStop(); E.classee=false; MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.verdict(null); E.montre(null); E.versMenu(); };
 
   /* ----- JOUER : le choix du mode ----- */
   MULTI.choix=function(suite){
@@ -53,117 +135,274 @@ MULTI.choix=null;
     /* une partie finie dont on n'est pas revenu à l'accueil (`started` sans `MENUV.retour`) : on repasse par l'atelier pour REJOUER — on ne redemande pas
        le mode à chaque relance, le choix se fait depuis l'accueil */
     if(MULTI.on||(started&&!MENUV.retour)||TUTO.on||PARK.on||!SAVE.d.tuto)return false;
-    E.suite=suite; E.montre('muChoix'); return true;
+    E.suite=suite; E.poseClasse(); E.montre('muChoix'); return true;
   };
 
-  /* ----- l'entrée : pseudo, créer ou rejoindre ----- */
+  /* ----- LE SURVIVANT : pseudo, partie classée, salle privée ----- */
   E.pseudo=function(){
     const p=String(el('muPseudo').value||'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase()||'JOUEUR';
     try{ localStorage.setItem('cashcarMultiPseudo',p); }catch(e){}
     return p;
   };
+  E.errZone=function(){ return !el('muFeuille').hidden?el('muErrF'):el('muErr1'); };
+  /* entrer dans une salle : `code` = rejoindre celle d'un ami ; sinon en créer une (classée ou privée, selon E.classee) */
   E.entrer=function(code){
-    const p=E.pseudo();
-    texte(el('muErr1'),'Connexion…'); E.attente=true;
+    const p=E.pseudo(),z=E.errZone();
+    texte(z,'Connexion...'); E.attente=true;
     if('ontouchstart' in window){ try{ goImmersive(); }catch(e){} }
-    clearTimeout(E.delai); E.delai=setTimeout(function(){ if(E.attente&&!MULTI.moi){ E.attente=false; MULTI.quitter(); texte(el('muErr1'),'Serveur injoignable. Vérifie ta connexion et réessaie.'); } },7000);
-    if(code)MULTI.rejoindre(code,p); else MULTI.creer(p,PILOTE.nom(PILOTE.etat().c)); /* (12/12, RÉCOMPENSES) la salle prend la classe de son hôte : son couperet en dépend */
+    clearTimeout(E.delai); E.delai=setTimeout(function(){
+      if(E.attente&&!MULTI.moi){ E.attente=false; MULTI.quitter(); const t='Serveur injoignable. Vérifie ta connexion et réessaie.';
+        if(E.ouvert==='muRecherche'){ E.classee=false; E.montre('muEntree'); } texte(E.errZone(),t); }
+    },7000);
+    if(MULTI.moi)MULTI.quitter(); /* jamais deux salles à la fois (le serveur répondrait deja_en_salle) */
+    if(code)MULTI.rejoindre(code,p); else if(E.classee)MULTI.chercher(p,E.classe()); else MULTI.creer(p,E.classe()); /* la salle prend la classe de son hôte : son couperet en dépend */
+  };
+  E.feuille=function(v){
+    const f=el('muFeuille'); if(f.hidden===!v)return; f.hidden=!v;
+    if(v){ texte(el('muErrF'),''); el('muCode').value=''; E.code4(); }
+  };
+  E.code4=function(){
+    const v=el('muCode').value,s=el('muFeuille').querySelectorAll('.muCode4 span');
+    s.forEach(function(n,i){ n.textContent=v[i]||''; n.classList.toggle('muCur',i===Math.min(v.length,3)&&document.activeElement===el('muCode')); });
+    el('muRejoindre').classList.toggle('off',v.length!==4);
   };
 
-  /* ----- la salle ----- */
+  /* ----- LA RECHERCHE D'UNE PARTIE (classée) : la salle PUBLIQUE de la classe (serveur-multi/LISEZ-MOI.md). Le serveur renvoie `salle` à chaque arrivée
+     (humain ou bot) avec `departDans` ; le départ est automatique. Ni + BOT ni LANCER ni code ici : le serveur les refuse. ----- */
+  E.jouerClasse=function(){
+    E.classee=true; E.lancerPlein=false; E.salle=null;
+    E.rech={t0:Date.now(),vus:{},trouve:false,chronoT:0,prepaT:0,prepa:0,dep:0};
+    texte(el('muErr1'),''); E.poseClasse(); E.dessineRecherche(); E.montre('muRecherche');
+    E.rech.chronoT=setInterval(E.rechChrono,250); E.rechChrono();
+    E.entrer(null);
+  };
+  E.rechStop=function(){
+    const X=E.rech; if(!X)return;
+    clearInterval(X.chronoT); clearInterval(X.prepaT); E.rech=null;
+  };
+  E.rechChrono=function(){
+    const X=E.rech; if(!X||X.trouve)return;
+    const c=(E.salle&&E.salle.classe)||E.classe();
+    el('muRechS').innerHTML='CLASSE '+c+(X.dep?' · DEPART DANS <b>'+mmss((X.dep-Date.now())/1000)+'</b>':' · <b>'+mmss((Date.now()-X.t0)/1000)+'</b>');
+  };
+  E.dessineRecherche=function(){
+    const X=E.rech,m=E.salle,moi=MULTI.moi&&MULTI.moi.id,max=(m&&m.max)||8,L=el('muPlaces'),J=m?m.joueurs:[],cl=(m&&m.classe)||E.classe();
+    E.nomme(m);
+    el('muRecherche').classList.toggle('muTrouve',!!(X&&X.trouve));
+    let h='';
+    for(let i=0;i<max;i++){
+      const j=J[i];
+      if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>EN ATTENTE...</i></div>'; continue; }
+      const c=E.couleur(j.id),neuf=X&&!X.vus[j.id]; if(X)X.vus[j.id]=1;
+      h+='<div class="muLg'+(j.id===moi?' muMoi':'')+(neuf?' muArrive':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+        '<span class="muCl" style="--cl:'+COUL_CLASSE[COUL_CLASSE[j.classe]?j.classe:cl]+'">'+(COUL_CLASSE[j.classe]?j.classe:cl)+'</span></div>';
+    }
+    L.innerHTML=h;
+    if(X&&X.trouve){
+      el('muRechT').style.setProperty('--tc','#5ee37a'); texte(el('muRechT'),'PARTIE TROUVEE !');
+      texte(el('muRechS'),'CLASSE '+cl+' · '+J.length+' PILOTES');
+    }else{ el('muRechT').style.setProperty('--tc','#fff'); texte(el('muRechT'),'RECHERCHE D\'UNE PARTIE'); }
+  };
+  /* la salle publique a changé (une arrivée, un départ) : l'heure du départ automatique, la liste ; pleine = « PARTIE TROUVÉE ! » */
+  E.rechSuite=function(){
+    const X=E.rech,m=E.salle; if(!X||!m)return;
+    X.dep=(m.phase==='attente'&&m.departDans!=null)?Date.now()+Math.max(0,+m.departDans||0):0;
+    if(!X.trouve&&m.joueurs.length>=m.max){ X.trouve=true; E.conseil(); }
+    E.dessineRecherche(); E.rechChrono();
+  };
+  E.conseil=function(){
+    const cp=COUPERET[E.classe()],L=[
+      '<b>LE COUPERET</b> · toutes les '+mmss(cp[1])+', le dernier explose. Ne traîne jamais en queue !',
+      '<b>LE BÉLIER</b> · nitro tenue, fonce dans un pilote pour le pousser hors de la route.',
+      '<b>LES RACCOURCIS</b> · couper dans le vide fait gagner des places… si tu te poses.'];
+    el('muConseilT').innerHTML=L[Math.floor(Math.random()*L.length)];
+  };
+  E.prepa=function(v,t){
+    const X=E.rech; if(t)texte(el('muPrepaT'),t);
+    el('muPrepaB').style.width=Math.round(v*100)+'%';
+    if(X){ X.prepa=v; }
+  };
+
+  /* ----- LA SALLE PRIVÉE ----- */
   E.dessineSalle=function(){
     const m=E.salle,moi=MULTI.moi&&MULTI.moi.id,L=el('muJoueurs'),hote=m.hote===moi,j0=E.moi();
-    texte(el('muCodeAff'),m.code); L.textContent=''; try{ if(MULTI.D)MULTI.D.nommer(m.joueurs); }catch(e){}
-    m.joueurs.forEach(function(j,i){
-      const li=document.createElement('li'); if(j.id===moi)li.className='muMoi';
-      E.cellule(li,'muN',(i+1)+'.'); E.cellule(li,'muNom',(j.bot?E.nom(j.id):j.pseudo)+(j.id===moi?' (toi)':''));
-      if(j.id===m.hote)E.cellule(li,'muTag muOrT','HOTE');
-      /* (12/12, Sacha : « il faut que ça ait l'air d'être des vrais joueurs ») un bot s'affiche comme un joueur prêt ; `?botsdits=1` rend l'étiquette BOT */
-      if(j.bot&&E.botsDits)E.cellule(li,'muTag','BOT'); else E.cellule(li,'muTag'+((j.pret||j.bot)?' muOk':''),(j.pret||j.bot)?'PRET':'…');
-      L.appendChild(li);
-    });
-    el('muHote').style.display=hote?'':'none'; el('muLancer').style.display=hote?'':'none';
-    el('muLancer').disabled=m.joueurs.length<2;
-    el('muBotPlus').disabled=m.joueurs.length>=m.max; el('muBotMoins').disabled=!m.joueurs.some(function(j){ return j.bot; });
+    texte(el('muCodeAff'),m.code); E.nomme(m);
+    let h='';
+    for(let i=0;i<m.max;i++){
+      const j=m.joueurs[i];
+      if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>PLACE LIBRE</i></div>'; continue; }
+      const c=E.couleur(j.id),pret=j.pret||j.bot||j.id===m.hote;
+      h+='<div class="muLg'+(j.id===moi?' muMoi':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+        (j.id===m.hote?pix('couronne','#ffd75e',2):'')+'<span class="muEtat'+(pret?' muOk':'')+'">'+(pret?'PRET':'...')+'</span></div>';
+    }
+    L.innerHTML=h;
+    el('muPret').style.display=hote?'none':''; el('muLancer').style.display=hote?'':'none';
+    el('muLancer').classList.toggle('off',!!E.lancerPlein);
     el('muPret').classList.toggle('muActif',!!(j0&&j0.pret)); texte(el('muPret'),j0&&j0.pret?'PRET (ANNULER)':'JE SUIS PRET');
-    texte(el('muInfo'),m.joueurs.length+' / '+m.max+' voitures · '+(hote&&MULTI.palierSalle>1?'palier '+MULTI.palierSalle+' · ':'')+(hote?'donne ce code à tes amis, ajoute des bots, puis lance la course.':'c\'est l\'hôte qui lance la course.'));
+    texte(el('muInfo'),hote?(m.joueurs.length<m.max?'Les places vides se rempliront de pilotes de ta classe.':''):('C\'est '+E.nom(m.hote)+' qui lance la course.'));
+  };
+  /* LANCER : les places vides se remplissent de pilotes de la classe, puis la course part (le serveur ajoute un pilote par demande) */
+  E.lancerSalle=function(){
+    const m=E.salle; if(!m||E.lancerPlein)return;
+    const manque=m.max-m.joueurs.length;
+    if(manque<=0){ MULTI.lancer(); return; }
+    E.lancerPlein=true; for(let i=0;i<manque;i++)MULTI.bot(1);
+    E.dessineSalle();
+    clearTimeout(E.lancerT); E.lancerT=setTimeout(function(){ if(E.lancerPlein&&MULTI.moi&&!MULTI.on){ E.lancerPlein=false; MULTI.lancer(); } },2500);
+  };
+  E.partage=function(){
+    const m=E.salle; if(!m)return;
+    const t='Viens jouer à CASH CAR avec moi : salle '+m.code;
+    try{ if(navigator.share){ navigator.share({text:t}).catch(function(){}); return; } }catch(e){}
+    try{ navigator.clipboard.writeText(m.code).then(function(){ texte(el('muInfo'),'Code copié !'); },function(){}); }catch(e){}
   };
 
-  /* ----- la course ----- */
-  /* (2026-12-12) LE COUPERET de la classe : le compte à rebours de la prochaine explosion, à côté de « en vie » */
-  E.couperet=function(){
-    const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0||E.vivants<2)return '';
-    const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return '';
-    const k=tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1, r=Math.max(0,Math.ceil((c.premier+k*c.pas-tc)/1000));
-    return ' · COUPERET '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
+  /* ----- LA COURSE ----- */
+  /* (2026-12-12) LE COUPERET de la classe : les secondes avant la prochaine explosion (null : pas de couperet, ou la course n'est pas partie) */
+  E.coupS=function(){
+    const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0||E.vivants<2)return null;
+    const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return null;
+    const k=tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1;
+    return Math.max(0,(c.premier+k*c.pas-tc)/1000);
   };
-  E.vie=function(){ texte(el('muVie'),'EN VIE '+E.vivants+' / '+E.total+E.couperet()); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
+  /* LA COLONNE : le couperet, qui est en vie, dans l'ordre (le dernier porte la bombe), les éliminations qui glissent */
+  E.hud=function(){
+    if(!(MULTI.on&&E.parti))return;
+    const moi=MULTI.moi&&MULTI.moi.id,l=[];
+    for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vivant)l.push({id:id,d:MULTI.distDe(A)}); }
+    if(!E.mort&&moi)l.push({id:moi,d:(MULTI._base||0)+(MULTI._sMax||0)});
+    l.sort(function(a,b){ return b.d-a.d; });
+    const r=E.coupS(),dg=r!=null&&r<10,der=l.length>1?l[l.length-1].id:null,moiDer=der===moi&&!E.mort;
+    el('muTete').classList.toggle('muDanger',dg);
+    const C=el('muCoup'); C.style.setProperty('--tc',dg?'#ff4a64':'#ffd75e'); texte(C,r==null?'':mmss(r));
+    el('muTete').querySelector('.muIco').style.display=r==null?'none':'';
+    el('muVie').style.setProperty('--tc','#c9bdf0'); texte(el('muVie'),E.vivants+' / '+E.total+' EN VIE');
+    const n=Date.now(),recents=E.sortis.filter(function(s){ return n-s.t<6000; }).slice(-3);
+    const cle=l.map(function(x){ return x.id; }).join(',')+'|'+der+'|'+dg+'|'+recents.map(function(s){ return s.id; }).join(',');
+    if(cle!==E.hudCle){
+      E.hudCle=cle;
+      let h='';
+      l.forEach(function(x,i){ const c=E.couleur(x.id),d=x.id===der&&dg,m=x.id===moi;
+        h+='<div class="muLig'+(m?' muMoi':'')+(d?' muDer':'')+'" style="--c:'+c+'"><span class="muR">'+ecp(String(i+1),'#ffd75e')+'</span><span class="muC"></span><span class="muN">'+ecp(E.nom(x.id),d?'#ff4a64':m?'#ff3ec8':'#fff')+'</span>'+
+          (x.id===der?pix('bombe',dg?'#ff4a64':'#ffd75e',2):'')+'</div>'; });
+      recents.forEach(function(s){
+        h+='<div class="muLig muSort" style="--c:'+E.couleur(s.id)+';animation-delay:-'+((n-s.t)/1000).toFixed(2)+'s"><span class="muR"></span><span class="muC"></span><span class="muN">'+ecp(E.nom(s.id),'#8a7fb8')+'</span></div>'; });
+      el('muLignes').innerHTML=h;
+    }
+    /* toi en dernier, le couperet proche : le bord de l'écran bat en rouge */
+    el('muVign').classList.toggle('on',moiDer&&dg);
+    if(moiDer&&dg)E.annonce('TU ES DERNIER !',1200);
+  };
+  E.vie=function(){ E.hud(); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
   E.decompte=function(){
     const r=(MULTI.on&&MULTI.course&&MULTI.course.t0)?MULTI.course.t0-MULTI.heure():0;
-    if(r<=0){ clearInterval(E.minuterie); E.parti=true; if(E.ouvert==='muCharge')E.montre(null); E.vie(); E.minuterie=setInterval(function(){ if(MULTI.on)E.vie(); else clearInterval(E.minuterie); },250); return; }
+    if(r<=0){ clearInterval(E.minuterie); E.parti=true; E.hudCle=''; if(E.ouvert==='muCharge')E.montre(null); E.vie(); E.minuterie=setInterval(function(){ if(MULTI.on)E.vie(); else clearInterval(E.minuterie); },250); return; }
     texte(el('muCompte'),String(Math.ceil(r/1000)));
   };
-  E.annonce=function(t){ const f=el('muFil'); texte(f,t); f.classList.add('on'); clearTimeout(E.filT); E.filT=setTimeout(function(){ f.classList.remove('on'); },2500); };
+  E.annonce=function(t,ms){ const f=el('muFil'),s=f.firstChild; s.style.setProperty('--tc','#ff8a9c'); texte(s,t); f.classList.add('on'); clearTimeout(E.filT); E.filT=setTimeout(function(){ f.classList.remove('on'); },ms||2500); };
+
+  /* ----- ÉLIMINÉ : de belles lettres, ta place en or, la cause en petit ----- */
+  E.verdict=function(m){
+    const V=el('muVerdict');
+    if(!m){ V.classList.remove('on'); return; }
+    const c=m.cause;
+    texte(el('muVPlace'),m.rang?E.rang(m.rang):'');
+    texte(el('muVCause'),c==='couperet'?'LE COUPERET T\'A EU':(c==='vide'||c==='chute'||c==='air')?'DANS LE VIDE':c==='abandon'?'ABANDON':String(CAUSES[c]||c||'').toUpperCase());
+    V.classList.remove('on'); void V.offsetWidth; V.classList.add('on'); /* l'animation repart */
+    E.verdictA=Date.now(); E.rafraichir();
+  };
 
   /* ----- la fin : en attente (éliminé, la course continue) puis le classement ----- */
-  E.ligne=function(L,c,moi,vainqueur){
-    const li=document.createElement('li'); if(c.id===moi)li.className='muMoi';
-    E.cellule(li,'muN',c.rang+'.'); E.cellule(li,'muNom',c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id)));
-    if(c.bot&&E.botsDits)E.cellule(li,'muTag','BOT');
-    if(c.dist!=null)E.cellule(li,'muTag',c.dist+' m');
-    if(vainqueur)E.cellule(li,'muTag muOrT','SURVIVANT'); else if(c.cause)E.cellule(li,'muTag',CAUSES[c.cause]||c.cause);
-    L.appendChild(li);
+  E.ligne=function(c,moi,vainqueur){
+    const p=c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id)),ca=vainqueur?'SURVIVANT':(CAUSES[c.cause]||c.cause||'');
+    return '<div class="muLg'+(c.id===moi?' muMoi':'')+'"><span class="muNo">'+E.rang(c.rang)+'</span><span class="muCar">'+profil(E.couleur(c.id))+'</span><span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+      (c.dist!=null&&!vainqueur?'<span class="muD">'+c.dist+' m</span>':'')+(ca?'<span class="muEtat'+(vainqueur?' muOk':'')+'">'+esc(ca.toUpperCase())+'</span>':'')+'</div>';
   };
   E.boutonRejouer=function(){
-    const b=el('muRejouer'),hote=!!(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id);
-    b.style.display=MULTI.on?'none':''; b.disabled=!hote; texte(b,hote?'REJOUER':'L\'HOTE RELANCE…');
+    const b=el('muRejouer'),hote=!!(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id),ok=E.classee||hote;
+    b.style.display=MULTI.on?'none':''; b.classList.toggle('off',!ok); b.classList.toggle('pb-gold',ok); texte(b,ok?'REJOUER':E.nom(E.salle&&E.salle.hote)+' RELANCE...');
   };
+  E.titreFin=function(t,c){ const T=el('muFinT'); T.style.setProperty('--tc',c||'#fff'); texte(T,t); };
   E.attenteFin=function(){
-    const moi=MULTI.moi&&MULTI.moi.id,L=el('muClassement'),mien=E.sortis.find(function(s){ return s.id===moi; });
-    texte(el('muFinT'),'ELIMINE');
+    const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; });
+    E.titreFin('ELIMINE','#ff4a64');
     texte(el('muFinS'),(mien?'Tu finis '+E.rang(mien.rang)+' sur '+E.total+'. ':'')+'La course continue : '+E.vivants+' en vie.');
-    L.textContent=''; E.sortis.slice().sort(function(a,b){ return a.rang-b.rang; }).forEach(function(s){ E.ligne(L,s,moi,false); });
+    el('muClassement').innerHTML=E.sortis.slice().sort(function(a,b){ return a.rang-b.rang; }).map(function(s){ return E.ligne(s,moi,false); }).join('');
     E.boutonRejouer(); E.montre('muFin');
   };
+  /* le verdict se joue en entier avant qu'un écran le recouvre */
+  E.apresVerdict=function(f){ const w=E.verdictA?Math.max(0,E.verdictA+1800-Date.now()):0; if(w)setTimeout(f,w); else f(); };
 
   /* ----- ce que dit le cœur ----- */
   MULTI.sur.salle=function(m){
     E.salle=m; E.attente=false; clearTimeout(E.delai);
-    if(m.phase==='attente'&&!MULTI.on){ if(E.ouvert!=='muSalle')texte(el('muErr2'),''); E.dessineSalle(); E.montre('muSalle'); }
+    if(m.phase==='attente'&&!MULTI.on){
+      if(E.classee||m.publique){ /* une salle publique ne montre jamais l'écran de la salle privée */
+        if(E.ouvert==='muRecherche')E.rechSuite();
+        else if(E.ouvert==='muFin')E.boutonRejouer();
+        return;
+      }
+      if(E.ouvert!=='muSalle'){ texte(el('muErr2'),''); E.lancerPlein=false; }
+      if(E.lancerPlein&&m.joueurs.length>=m.max&&MULTI.moi&&m.hote===MULTI.moi.id){ E.lancerPlein=false; clearTimeout(E.lancerT); MULTI.lancer(); }
+      E.dessineSalle(); E.montre('muSalle');
+    }
     else if(E.ouvert==='muFin'&&!MULTI.on)E.boutonRejouer();
   };
   MULTI.sur.chargement=function(m){
-    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total;
-    texte(el('muChargeT'),'CONSTRUCTION DE LA PISTE…'); texte(el('muCompte'),''); E.montre('muCharge');
-    try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes sur l'écran de chargement (multi-depart.js) */
+    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.lancerPlein=false; E.verdictA=0;
+    texte(el('muCompte'),'');
+    try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes de l'écran de chargement, les noms des bots (multi-depart.js) */
+    if(E.classee&&E.rech){
+      /* la partie trouvée : la piste se bâtit sous « PRÉPARATION DE LA COURSE » (l'image peut geler quelques secondes, la barre reprend après) */
+      const X=E.rech; X.trouve=true; X.dep=0; E.dessineRecherche(); if(!el('muConseilT').innerHTML)E.conseil();
+      E.prepa(.12,'PREPARATION DE LA COURSE...');
+      clearInterval(X.prepaT); X.prepaT=setInterval(function(){ if(E.rech!==X)return; E.prepa(Math.min(.9,X.prepa+.06)); },300);
+      return;
+    }
+    texte(el('muChargeT'),'CONSTRUCTION DE LA PISTE...'); E.montre('muCharge');
   };
-  MULTI.sur.depart=function(){ texte(el('muChargeT'),'EN ATTENTE DES AUTRES…'); E.rafraichir(); };
-  MULTI.sur.presente=function(){ if(E.ouvert==='muCharge')E.montre(null); }; /* (2026-12-12) ma piste tourne : la présentation de la grille prend l'écran (multi-depart.js) */
-  MULTI.sur.feu=function(){ texte(el('muChargeT'),'DEPART DANS'); clearInterval(E.minuterie); E.minuterie=setInterval(E.decompte,100); E.decompte(); };
+  MULTI.sur.depart=function(){
+    if(E.ouvert==='muRecherche'){ E.prepa(.96,'EN ATTENTE DES AUTRES PILOTES...'); return; }
+    texte(el('muChargeT'),'EN ATTENTE DES AUTRES...'); E.rafraichir();
+  };
+  MULTI.sur.presente=function(){ if(E.ouvert==='muCharge'||E.ouvert==='muRecherche')E.montre(null); }; /* (2026-12-12) ma piste tourne : la présentation de la grille prend l'écran (multi-depart.js) */
+  /* (12/12) la recherche d'une partie publique est rendue (MULTI.annuler) : retour à l'écran du SURVIVANT */
+  MULTI.sur.annule=function(){ E.attente=false; clearTimeout(E.delai); E.salle=null; if(E.ouvert==='muRecherche'){ E.classee=false; E.montre('muEntree'); } };
+  MULTI.sur.feu=function(){
+    if(E.ouvert==='muRecherche'){ E.prepa(1); E.montre('muCharge'); }
+    texte(el('muChargeT'),'DEPART DANS'); clearInterval(E.minuterie); E.minuterie=setInterval(E.decompte,100); E.decompte();
+  };
   MULTI.sur.elimine=function(m){
     const moi=MULTI.moi&&MULTI.moi.id;
-    E.vivants=m.vivants; E.sortis.push({id:m.id,rang:m.rang,cause:m.cause});
-    if(m.id===moi){ E.mort=true; if(E.ouvert==='muAband')E.montre(null); setTimeout(function(){ if(MULTI.on&&E.mort)E.spectateur(0); },1500); }
-    else{ E.annonce(E.nom(m.id)+' éliminé'); if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin(); }
+    E.vivants=m.vivants; E.sortis.push({id:m.id,rang:m.rang,cause:m.cause,t:Date.now()});
+    if(m.id===moi){
+      E.mort=true; if(E.ouvert==='muAband')E.montre(null);
+      el('muVign').classList.remove('on'); E.verdict(m);
+      setTimeout(function(){ if(MULTI.on&&E.mort)E.spectateur(0); },1500);
+    }
+    else{ E.annonce(E.nom(m.id)+(m.cause==='couperet'?' EXPLOSE':' ELIMINE')); if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin(); }
     E.vie();
   };
   MULTI.sur.fin=function(m){
-    clearInterval(E.minuterie); E.spectStop();
-    const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; }),L=el('muClassement');
-    texte(el('muFinT'),mien&&mien.rang===1?'VICTOIRE !':'COURSE TERMINEE');
-    texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
-    L.textContent=''; cl.forEach(function(c){ E.ligne(L,c,moi,c.rang===1); });
-    E.boutonRejouer(); E.montre('muFin');
+    clearInterval(E.minuterie); E.spectStop(); el('muVign').classList.remove('on');
+    E.apresVerdict(function(){
+      const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
+      if(mien&&mien.rang===1)E.titreFin('VICTOIRE !','#ffd75e'); else E.titreFin('COURSE TERMINEE','#fff');
+      texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
+      el('muClassement').innerHTML=cl.map(function(c){ return E.ligne(c,moi,c.rang===1); }).join('');
+      E.boutonRejouer(); E.montre('muFin');
+    });
   };
   MULTI.sur.erreur=function(c){
     const t=ERREURS[c]||('Erreur : '+c);
     E.attente=false; clearTimeout(E.delai);
-    if(E.ouvert==='muSalle')texte(el('muErr2'),t);
-    else{ texte(el('muErr1'),t); if(E.ouvert==='muCharge'){ clearInterval(E.minuterie); E.montre('muEntree'); } }
+    if(E.ouvert==='muSalle'){ E.lancerPlein=false; texte(el('muErr2'),t); if(E.salle)E.dessineSalle(); return; }
+    if(E.ouvert==='muRecherche'||E.ouvert==='muCharge'){ clearInterval(E.minuterie); E.classee=false; MULTI.quitter(); E.montre('muEntree'); }
+    texte(E.errZone(),t);
   };
   MULTI.sur.perdu=function(){
-    clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null;
-    texte(el('muPerduS'),(started&&!gameOver)?'La salle n\'est plus joignable. Ta partie continue en solo.':'La salle n\'est plus joignable.');
+    clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null; E.classee=false;
+    texte(el('muPerduS'),(started&&!gameOver)?'Le serveur ne répond plus. Ta partie continue en solo.':'Le serveur ne répond plus.');
     E.montre('muPerdu');
   };
 
@@ -172,8 +411,8 @@ MULTI.choix=null;
   /* ----- (2026-12-12) ÉLIMINÉ, ON REGARDE LA COURSE (multi-coeur.js : MULTI.camSpect) ----- */
   E.spectateur=function(n){
     if(!MULTI.on||!E.mort)return;
-    if(!gameOver){ if((n|0)<12)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
-    if(!MULTI.suivables().length){ E.attenteFin(); return; }
+    if(!gameOver){ if((n|0)<75)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
+    if(!MULTI.suivables().length){ E.apresVerdict(E.attenteFin); return; }
     E.overlayAvant=overlay.style.display; overlay.style.display='none'; /* l'écran de mort du solo se range : on voit la course */
     MULTI.spectDebut(); E.spectTexte(); E.montre('muSpect');
   };
@@ -183,16 +422,18 @@ MULTI.choix=null;
   };
   E.spectTexte=function(){
     const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; }),l=MULTI.suivables();
-    const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1;
-    texte(el('muSpectS'),(mien?'Tu finis '+E.rang(mien.rang)+'. ':'')+'EN VIE '+E.vivants+' / '+E.total+E.couperet());
-    texte(el('muSpectNom'),i<0?'SPECTATEUR':'TU REGARDES '+(l[i].pseudo||E.nom(l[i].id))+' ('+E.rang(i+1)+')');
+    const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1,A=i<0?null:l[i];
+    el('muSpectS').innerHTML=mien?'TA PLACE : <span style="color:#ffd75e">'+E.rang(mien.rang)+'</span> SUR '+E.total:'EN VIE : '+E.vivants+' / '+E.total;
+    const N=el('muSpectNom'); N.style.setProperty('--tc',A?E.couleur(A.id):'#00eaff'); texte(N,A?E.nom(A.id)+' · '+E.rang(i+1):'...');
+    const loin=!!(A&&!A.vu),Lo=el('muLoin');
+    if(Lo.hidden===loin){ Lo.hidden=!loin; if(loin)Lo.innerHTML=ecp(E.nom(A.id)+' EST TROP LOIN DEVANT','#fff')+ecp('LA COURSE CONTINUE','#c9bdf0'); }
   };
-  E.spectPas=function(s){ MULTI.spectSuivre(s); E.spectTexte(); };
+  E.spectPas=function(s){ MULTI.spectSuivre(s); el('muLoin').hidden=true; E.spectTexte(); };
+
   /* ===== L'ESSAI EN UN CLIC (2026-12-12, Sacha : « une page avec un bouton pour voir palier 1, palier 2, palier 3 et voir comment ça se lance à chaque fois ») =====
      `?palier=N` (1 à 30) et `?carte=nuages` règlent ce que l'hôte demande en lançant. Avec `?essai=1` (les liens de la page d'essai du serveur, /essai) :
      dès que l'accueil est là (l'intro passée), le jeu crée une salle au pseudo ESSAI, y met `?bots=` bots (7 par défaut : la salle pleine) et lance. */
   (function(){
-    const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
     const p=+q('palier'); if(p>=1)MULTI.palierSalle=Math.min(ENGINE_TIERS.length,Math.floor(p));
     const c=q('carte'); if(c&&/^[a-z]{2,20}$/.test(c))MULTI.carteSalle=c;
     /* ===== L'ENTRÉE DIRECTE (2026-12-12, Sacha : « on arrive directement sur le mode survivant, j'ai la flemme de passer par le tutoriel ») =====
@@ -216,7 +457,7 @@ MULTI.choix=null;
       if(X.bloque)return;
       if(!X.vuA){ X.vuA=Date.now(); return; } if(Date.now()-X.vuA<1500)return; /* le temps que le menu se pose */
       X.entre=true; clearInterval(guet);
-      el('muPseudo').value='ESSAI'; texte(el('muErr1'),''); E.montre('muEntree'); E.entrer(null);
+      el('muPseudo').value='ESSAI'; texte(el('muErr1'),''); E.classee=false; E.poseClasse(); E.montre('muEntree'); E.entrer(null);
     },400);
     const salle0=MULTI.sur.salle;
     MULTI.sur.salle=function(m){
@@ -232,17 +473,23 @@ MULTI.choix=null;
   /* ----- les boutons (un seul écouteur) ----- */
   const ACTIONS={
     muSolo:function(){ const f=E.suite; E.suite=null; E.montre(null); E.solo=true; try{ if(f)f(); }finally{ E.solo=false; } },
-    muSurv:function(){ let p=''; try{ p=localStorage.getItem('cashcarMultiPseudo')||''; }catch(e){} if(!el('muPseudo').value)el('muPseudo').value=p; texte(el('muErr1'),''); E.montre('muEntree'); },
+    muSurv:function(){ let p=''; try{ p=localStorage.getItem('cashcarMultiPseudo')||''; }catch(e){} if(!el('muPseudo').value)el('muPseudo').value=p; texte(el('muErr1'),''); E.poseClasse(); E.montre('muEntree'); },
     muChoixRetour:function(){ E.suite=null; E.montre(null); },
-    muEntreeRetour:function(){ E.attente=false; clearTimeout(E.delai); MULTI.quitter(); E.montre('muChoix'); },
-    muCreer:function(){ E.entrer(null); },
-    muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErr1'),'Le code fait 4 lettres.'); return; } E.entrer(c); },
-    muBotPlus:function(){ MULTI.bot(1); },
-    muBotMoins:function(){ MULTI.bot(-1); },
+    muEntreeRetour:function(){ E.attente=false; clearTimeout(E.delai); E.classee=false; MULTI.quitter(); E.montre('muChoix'); },
+    muJouerClasse:function(){ E.jouerClasse(); },
+    muPriveOuvre:function(){ E.feuille(true); },
+    muFeuilleX:function(){ E.feuille(false); },
+    muAnnuler:function(){ E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
+    muCreer:function(){ E.classee=false; E.entrer(null); },
+    muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErrF'),'Le code fait 4 lettres.'); return; } E.classee=false; E.entrer(c); },
+    muPartage:function(){ E.partage(); },
     muPret:function(){ const j=E.moi(); MULTI.pret(!(j&&j.pret)); },
-    muLancer:function(){ texte(el('muErr2'),''); MULTI.lancer(); },
+    muLancer:function(){ texte(el('muErr2'),''); E.lancerSalle(); },
     muQuitter:function(){ E.sortir(); },
-    muRejouer:function(){ MULTI.retour(); },
+    muRejouer:function(){
+      if(E.classee){ /* une nouvelle recherche, comme dans un vrai jeu en ligne */ MULTI.quitter(); E.salle=null; E.jouerClasse(); return; }
+      if(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id)MULTI.retour();
+    },
     muMenu:function(){ E.sortir(); },
     muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); },
     muAbandNon:function(){ E.montre(null); },
@@ -251,14 +498,18 @@ MULTI.choix=null;
     muSpectD:function(){ E.spectPas(1); },
     muSpectQuit:function(){ E.spectStop(); E.sortir(); }
   };
+  R.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.target.closest('#muClasseEssai'))setTimeout(E.poseClasse,0); },true); /* la barre provisoire des classes (multi-coeur.js) : l'écran suit le choix */
   R.addEventListener('click',function(e){
-    const b=e.target&&e.target.closest?e.target.closest('button'):null;
+    const t=e.target,b=t&&t.closest?t.closest('button'):null;
     e.stopPropagation();
-    if(b&&!b.disabled&&ACTIONS[b.id])ACTIONS[b.id]();
+    if(t&&t.id==='muFeuille'){ E.feuille(false); return; } /* un toucher hors de la feuille la referme */
+    if(b&&!b.disabled&&!b.classList.contains('off')&&ACTIONS[b.id])ACTIONS[b.id]();
   });
   /* en course à plusieurs, RECOMMENCER (feuille de pause) ramènerait la voiture au départ sans l'éliminer : masqué par le style, et refusé ici au cas où */
   document.addEventListener('click',function(e){ if(MULTI.on&&e.target&&e.target.closest&&e.target.closest('#tPanel [data-a="reset"]')){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
-  el('muCode').addEventListener('input',function(){ this.value=String(this.value).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4); });
+  const champ=el('muCode');
+  champ.addEventListener('input',function(){ this.value=String(this.value).toUpperCase().replace(/[^A-Z]/g,'').slice(0,4); texte(el('muErrF'),''); E.code4(); });
+  champ.addEventListener('focus',E.code4); champ.addEventListener('blur',E.code4);
   /* un panneau ouvert garde pour lui les gestes et les touches : dessous, le menu et le jeu n'entendent rien (sinon Entrée relançait un solo) */
   for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchmove','touchend','wheel','dblclick','contextmenu'])R.addEventListener(t,function(e){ e.stopPropagation(); },{passive:true});
   for(const t of ['keydown','keyup','keypress'])window.addEventListener(t,function(e){
@@ -268,7 +519,17 @@ MULTI.choix=null;
     const id=e.target&&e.target.id;
     if(e.key==='Enter'&&id==='muCode'){ e.preventDefault(); ACTIONS.muRejoindre(); }
     else if(e.key==='Enter'&&id==='muPseudo'){ e.preventDefault(); e.target.blur(); }
-    else if(e.key==='Escape'){ if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon(); }
+    else if(e.key==='Escape'){
+      if(!el('muFeuille').hidden)E.feuille(false);
+      else if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour();
+      else if(E.ouvert==='muRecherche')ACTIONS.muAnnuler(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon();
+    }
     else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
   },true);
+  /* le crochet de test : ouvrir un panneau tel quel (sans serveur) pour le regarder */
+  window.dbgMultiEcran=function(id){
+    E.poseClasse();
+    if(id==='verdict'){ E.montre(null); E.verdict({rang:5,cause:'couperet'}); return 'verdict'; } /* ÉLIMINÉ, 5e, le couperet */
+    E.montre(id||null); return E.ouvert;
+  };
 })();
