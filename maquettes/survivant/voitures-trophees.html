@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette — SURVIVANT, les 5 voitures-trophées des classes</title>
+<!-- MAQUETTE (2026-12-12, session VOITURES-TROPHÉES du mode SURVIVANT) : three.js simplifié, AUCUN son, rien du jeu n'est chargé à part three et la police.
+     Ouvrir ce fichier (double-clic) ou le servir depuis la racine du dépôt. Crochets : maq.voir(i) (0 = D … 4 = S, -1 = les cinq), maq.opt({...}). -->
+<style>
+@font-face{font-family:'PS2P';src:url('../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2') format('woff2');font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0c0a1c;color:#eef;font:14px/1.45 system-ui,'Segoe UI',sans-serif}
+body{display:flex;gap:22px;align-items:center;justify-content:center;padding:14px;overflow:hidden}
+#tel{position:relative;flex:none;border-radius:30px;overflow:hidden;border:6px solid #1c1840;box-shadow:0 0 0 2px #3b347a,0 20px 60px #0009;background:#000}
+body.large #tel{border-radius:12px}
+#cv{display:block;cursor:pointer}
+#hud{position:absolute;inset:0;pointer-events:none;font-family:'PS2P',monospace;text-shadow:0 2px 0 #141d3a}
+#titre{position:absolute;left:0;right:0;top:16px;text-align:center}
+#titre b{display:block;font-size:15px;color:#ffd75e;font-weight:400;text-shadow:0 3px 0 #f24aa0}
+#titre span{display:block;margin-top:8px;font-size:7px;color:#cfd6ff}
+#etiq div{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-size:8px;text-align:center}
+#etiq div em{display:block;font-style:normal;font-size:16px;margin-bottom:5px}
+#carte{position:absolute;left:12px;right:12px;bottom:14px;background:#141d3ae6;border:2px solid #ffd75e;border-radius:14px;padding:11px 12px;font-size:8px;line-height:1.7;display:none}
+#carte b{font-weight:400;font-size:11px;display:block;margin-bottom:6px}
+#carte i{font-style:normal;display:block;color:#aab4d8;font-family:system-ui,'Segoe UI',sans-serif;font-size:12px;line-height:1.35;margin:6px 0}
+#carte .cad{display:inline-block;margin-top:2px;padding:5px 7px;border-radius:7px;background:#0c0a1c;border:2px solid #ff3ec8;color:#fff}
+#carte .leg{color:#ffd75e}
+#panneau{width:340px;flex:none;max-height:100%;overflow:auto;padding-right:4px}
+#panneau h1{font:13px/1.6 'PS2P',monospace;color:#ffd75e;margin-bottom:6px;font-weight:400}
+#panneau p{color:#aab4d8;margin-bottom:12px}
+#panneau table{border-collapse:collapse;width:100%;margin-bottom:12px;font-size:12px}
+#panneau td{padding:4px 5px;border-bottom:1px solid #2a2456;vertical-align:top}
+#panneau td:first-child{font:10px 'PS2P',monospace;width:22px}
+.groupe{margin-bottom:11px}
+.groupe label{display:block;font:8px 'PS2P',monospace;color:#8f98c4;margin-bottom:6px}
+.choix{display:flex;gap:6px;flex-wrap:wrap}
+.choix button{border:2px solid #3b347a;background:#161233;color:#dfe4ff;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit}
+.choix button.on{border-color:#ff3ec8;background:#3a1550;color:#fff}
+@media (max-width:760px){body{flex-direction:column;overflow:auto;justify-content:flex-start}#panneau{width:100%;max-width:420px;max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<div id="tel">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <div id="titre"><b>LES TROPHEES</b><span>UNE VOITURE LEGENDAIRE PAR CLASSE</span></div>
+    <div id="etiq"></div>
+    <div id="carte"></div>
+  </div>
+</div>
+<div id="panneau">
+  <h1>VOITURES-TROPHEES</h1>
+  <p>Maquette pour choisir. Rien n'est encore codé dans le jeu. Sans son. Touche une voiture pour la voir de près, touche le vide pour revenir aux cinq.</p>
+  <table>
+    <tr><td style="color:#d98a4e">D</td><td><b>LA COGNEUSE</b> — la muscle car blindée. Bronze et noir. Flammes à l'échappement.</td></tr>
+    <tr><td style="color:#cfd6e2">C</td><td><b>LA FLECHE D'ARGENT</b> — la GT de course des années 60. Argent, bandes bleues. Traînée argent.</td></tr>
+    <tr><td style="color:#ffd75e">B</td><td><b>LE FAUCON D'OR</b> — le prototype des 24 heures. Or et noir, dérive et grand aileron. Pluie d'étincelles d'or.</td></tr>
+    <tr><td style="color:#b47cff">A</td><td><b>L'ECLAIR POURPRE</b> — l'hypercar. Pourpre et chrome, lignes de LED. Éclairs autour d'elle.</td></tr>
+    <tr><td style="color:#fff">S</td><td><b>L'IMMORTELLE</b> — la voiture qui n'existe pas encore. Nacre changeante et or, roues de lumière, une couronne qui flotte au-dessus.</td></tr>
+  </table>
+  <div class="groupe"><label>VOIR</label><div class="choix" data-o="vue"><button data-v="-1" class="on">Les cinq</button><button data-v="0">D</button><button data-v="1">C</button><button data-v="2">B</button><button data-v="3">A</button><button data-v="4">S</button></div></div>
+  <div class="groupe"><label>LES EFFETS SPECIAUX</label><div class="choix" data-o="effets"><button data-v="oui" class="on">Avec</button><button data-v="non">Sans</button></div></div>
+  <div class="groupe"><label>LA LETTRE DE LA CLASSE SUR LE CAPOT</label><div class="choix" data-o="lettre"><button data-v="oui" class="on">Avec</button><button data-v="non">Sans</button></div></div>
+  <div class="groupe"><label>COMME AU GARAGE</label><div class="choix" data-o="cadenas"><button data-v="non" class="on">Gagnées</button><button data-v="oui">Cadenas</button></div></div>
+  <div class="groupe"><label>ECRAN</label><div class="choix" data-o="ecran"><button data-v="tel" class="on">Téléphone</button><button data-v="large">Ordinateur</button></div></div>
+  <p>Dans le jeu, une voiture ne change pas la vitesse : la vitesse vient du moteur de la partie. Les trophées ne donnent donc aucun avantage en course, seulement du style.</p>
+</div>
+
+<script src="../../VERSION%20PRINCIPALE/vendor/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const T3=THREE, $=function(s){ return document.querySelector(s); };
+const O={vue:'-1',effets:'oui',lettre:'oui',cadenas:'non',ecran:'tel'};
+
+/* ----- outils ----- */
+const lerp=function(a,b,u){ return a+(b-a)*u; };
+const borne=function(v){ return v<0?0:v>1?1:v; };
+const doux=function(u){ u=borne(u); return u*u*(3-2*u); };
+let graine=11; const hasard=function(){ graine=(graine*48271)%2147483647; return graine/2147483647; };
+function toile(w,h,dessin){ const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); dessin(x,w,h); const t=new T3.CanvasTexture(c); t.anisotropy=4; return t; }
+const halo=toile(128,128,function(x){ const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.45,'rgba(255,255,255,.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,128,128); });
+/* les matières, toutes à facettes (le style « poli » du jeu : peu de faces, des arêtes nettes) */
+const laque=function(c,m,r){ return new T3.MeshStandardMaterial({color:c,metalness:m==null?.35:m,roughness:r==null?.35:r,flatShading:true}); };
+const brillant=function(c,f){ return new T3.MeshBasicMaterial({color:new T3.Color(c).multiplyScalar(f||1)}); };
+const VITRE=new T3.MeshStandardMaterial({color:0x10151f,metalness:.6,roughness:.12,flatShading:true});
+const MAT_NOIR=laque(0x15161b,.1,.8), CHROME=laque(0xeef1f6,.45,.2), PNEU=laque(0x111114,0,.9), JANTE=laque(0x9aa0a8,.8,.3);
+const ROUGE=brillant(0xff2236,1.2), BLANC=brillant(0xf4f8ff,1.2);
+
+function boite(m,w,h,l,x,y,z,parent){ const o=new T3.Mesh(new T3.BoxGeometry(w,h,l),m); o.position.set(x,y,z); if(parent)parent.add(o); return o; }
+function pose(o,x,y,z,parent,rx,ry,rz){ o.position.set(x,y,z); if(rx)o.rotation.x=rx; if(ry)o.rotation.y=ry; if(rz)o.rotation.z=rz; if(parent)parent.add(o); return o; }
+/* UNE COQUE : un profil de côté (z vers l'avant, y en haut) extrudé sur la largeur, chanfreiné, puis PINCÉ en plan
+   (pince(z,y) = l'échelle de la largeur à cet endroit) — c'est l'atelier du jeu en très simplifié */
+function coque(profil,largeur,m,pince,biseau){
+  const s=new T3.Shape(); profil.forEach(function(p,i){ if(i)s.lineTo(p[0],p[1]); else s.moveTo(p[0],p[1]); });
+  const b=biseau==null?.05:biseau;
+  const g=new T3.ExtrudeGeometry(s,{depth:largeur-2*b,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:1,curveSegments:4});
+  g.translate(0,0,-(largeur-2*b)/2); g.rotateY(-Math.PI/2);
+  if(pince){ const a=g.attributes.position; for(let i=0;i<a.count;i++){ a.setX(i,a.getX(i)*pince(a.getZ(i),a.getY(i))); } g.computeVertexNormals(); }
+  return new T3.Mesh(g,m);
+}
+function roue(r,larg,m){ const g=new T3.Group();
+  const p=new T3.Mesh(new T3.CylinderGeometry(r,r,larg,10),PNEU); p.rotation.z=Math.PI/2; g.add(p);
+  const j=new T3.Mesh(new T3.CylinderGeometry(r*.62,r*.62,larg+.02,8),m||JANTE); j.rotation.z=Math.PI/2; g.add(j);
+  return g; }
+function quatreRoues(v,zF,zR,x,rF,rR,lF,lR,mJ){ [[zF,rF,lF||.26],[zR,rR,lR||.30]].forEach(function(e){ [-1,1].forEach(function(sd){ pose(roue(e[1],e[2],mJ),sd*x,e[1],e[0],v); }); }); }
+/* la lettre de la classe, peinte (une décalcomanie posée à plat sur le capot) */
+function decal(lettre,coul,taille){
+  const t=toile(128,128,function(x){ x.font='96px PS2P, monospace'; x.textAlign='center'; x.textBaseline='middle';
+    x.lineWidth=14; x.strokeStyle='rgba(12,10,28,.85)'; x.strokeText(lettre,66,70); x.fillStyle=coul; x.fillText(lettre,66,70); });
+  const m=new T3.Mesh(new T3.PlaneGeometry(taille,taille),new T3.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));
+  m.rotation.x=-Math.PI/2; m.userData.lettre=true; return m; }
+
+/* ===== LES CINQ ===== */
+const CLASSES=[
+ {l:'D',nom:'LA COGNEUSE',      coul:'#d98a4e',desc:'Bronze, blindée, un pare-buffle en guise de sourire. Elle ne double pas : elle pousse.'},
+ {l:'C',nom:'LA FLECHE D\'ARGENT',coul:'#cfd6e2',desc:'Basse, ronde, deux bandes bleues : la GT qui gagnait les courses de 24 heures avant que tu sois né.'},
+ {l:'B',nom:'LE FAUCON D\'OR',   coul:'#ffd75e',desc:'Un prototype d\'endurance plaqué or. La dérive dans le dos, l\'aileron plus large que la route.'},
+ {l:'A',nom:'L\'ECLAIR POURPRE', coul:'#b47cff',desc:'Pourpre et chrome, 1 500 chevaux et des LED partout. L\'orage la suit.'},
+ {l:'S',nom:'L\'IMMORTELLE',     coul:'#ffffff',desc:'La voiture que personne n\'a encore construite. Elle ne touche presque pas la route, et la couronne la suit.'}
+];
+
+function cogneuse(){ /* D — muscle car blindée, bronze et noir */
+  const v=new T3.Group(), P=laque(0xc8783a,.3,.42), Pf=laque(0x6e3a18,.5,.5);
+  v.add(coque([[-2.45,.32],[2.45,.32],[2.47,.86],[2.1,.98],[-2.25,1.02],[-2.45,.96]],2.0,P,function(z){ return z>1.9?.96:1; }));
+  /* le toit tronqué, les vitres en meurtrières */
+  v.add(coque([[-1.55,1.0],[.45,1.0],[-.15,1.40],[-1.35,1.42]],1.62,VITRE,null,.03));
+  boite(P,1.5,.06,1.15,0,1.44,-.75,v);
+  /* l'écope du capot, le compresseur qui dépasse */
+  boite(MAT_NOIR,.62,.16,1.0,0,1.07,1.25,v); boite(CHROME,.5,.08,.25,0,1.18,1.55,v);
+  [-1,1].forEach(function(sd){
+    /* les plaques de blindage rivetées sur les flancs */
+    boite(Pf,.05,.34,3.1,sd*1.02,.62,-.05,v);
+    for(let i=0;i<7;i++)boite(CHROME,.03,.04,.04,sd*1.05,.74,-1.45+i*.47,v);
+    /* les pots latéraux */
+    const pot=new T3.Mesh(new T3.CylinderGeometry(.07,.07,1.7,8),CHROME); pot.rotation.x=Math.PI/2; pose(pot,sd*1.07,.38,-.35,v);
+    /* les phares ronds dans la calandre, les feux rouges */
+    const ph=new T3.Mesh(new T3.CylinderGeometry(.13,.13,.05,10),BLANC); ph.rotation.x=Math.PI/2; pose(ph,sd*.72,.72,2.48,v);
+    boite(ROUGE,.45,.12,.04,sd*.62,.82,-2.47,v);
+  });
+  /* LE PARE-BUFFLE : trois barres et deux montants */
+  boite(MAT_NOIR,1.9,.08,.08,0,.42,2.72,v); boite(MAT_NOIR,1.7,.08,.08,0,.66,2.72,v); boite(MAT_NOIR,1.2,.08,.08,0,.88,2.66,v);
+  [-.55,.55].forEach(function(x){ boite(MAT_NOIR,.09,.6,.09,x,.62,2.70,v); });
+  boite(MAT_NOIR,1.5,.3,.04,0,.6,2.475,v);
+  quatreRoues(v,1.55,-1.55,.98,.38,.44,.3,.42);
+  v.userData={lettre:decal('D','#ffb072',.75),lettreY:1.16,lettreZ:1.85,pots:[[-.55,.45,-2.5],[.55,.45,-2.5]],l:5.0,coul:0xff8a3a};
+  /* les deux sorties arrière (les flammes en sortent) */
+  [-.55,.55].forEach(function(x){ const t=new T3.Mesh(new T3.CylinderGeometry(.08,.09,.2,8),CHROME); t.rotation.x=Math.PI/2; pose(t,x,.42,-2.48,v); });
+  return v; }
+
+function fleche(){ /* C — la GT des années 60, argent et bandes bleues */
+  const v=new T3.Group(), P=laque(0xd4dae4,.35,.28), B=laque(0x1d55ff,.4,.3);
+  const pince=function(z,y){ return (z>1.4?lerp(1,.86,(z-1.4)/.8):1)*(y>.72?.93:1); };
+  const prof=[[-2.15,.24],[2.18,.24],[2.22,.48],[1.7,.68],[.55,.78],[-1.55,.86],[-2.15,.78]];
+  v.add(coque(prof,1.8,P,pince));
+  /* les deux bandes bleues : la même coque, étroite, un cheveu plus haute */
+  [-.17,.17].forEach(function(x){ const s=coque(prof.map(function(p){ return [p[0]*1.003,p[1]+.045]; }),.16,B,null,.01); s.position.x=x; v.add(s); });
+  v.add(coque([[.55,.78],[-.15,1.06],[-1.05,1.05],[-1.6,.86]],1.32,VITRE,function(z,y){ return y>1?.82:1; },.04));
+  boite(B,.14,.02,.95,-.17,1.12,-.55,v); boite(B,.14,.02,.95,.17,1.12,-.55,v);
+  [-1,1].forEach(function(sd){
+    /* les phares sous bulle, la bouche ovale, les feux ronds */
+    const ph=new T3.Mesh(new T3.SphereGeometry(.14,8,6),BLANC); ph.scale.set(1,.7,1.2); pose(ph,sd*.66,.58,1.95,v);
+    const f=new T3.Mesh(new T3.CylinderGeometry(.09,.09,.04,10),ROUGE); f.rotation.x=Math.PI/2; pose(f,sd*.6,.62,-2.17,v);
+    /* le rond de course sur la portière, et sa lettre */
+    const rond=new T3.Mesh(new T3.CircleGeometry(.24,16),new T3.MeshBasicMaterial({color:0xf4f4f4})); rond.rotation.y=sd*Math.PI/2; pose(rond,sd*.93,.55,.05,v);
+    /* les rétros ronds */
+    boite(CHROME,.1,.08,.08,sd*.78,.86,.35,v);
+  });
+  boite(MAT_NOIR,.8,.14,.05,0,.38,2.2,v);
+  const pots=[[-.32,.3,-2.18],[.32,.3,-2.18]]; pots.forEach(function(p){ const t=new T3.Mesh(new T3.CylinderGeometry(.06,.06,.18,8),CHROME); t.rotation.x=Math.PI/2; pose(t,p[0],p[1],p[2],v); });
+  quatreRoues(v,1.35,-1.3,.86,.33,.35,.24,.3,CHROME);
+  v.userData={lettre:decal('C','#2f6bff',.62),lettreY:.84,lettreZ:1.35,pots:pots,l:4.4,coul:0xdfe8ff};
+  return v; }
+
+function faucon(){ /* B — le prototype d'endurance, or et noir */
+  const v=new T3.Group(), P=laque(0xffc23a,.4,.28), N=laque(0x101114,.4,.4);
+  const pince=function(z){ return z>1.6?lerp(1,.9,(z-1.6)/.75):1; };
+  v.add(coque([[-2.32,.2],[2.36,.2],[2.36,.36],[1.9,.52],[.9,.62],[-2.32,.68]],1.95,P,pince));
+  /* les ailes bombées au-dessus des roues */
+  [[1.45,.34],[-1.4,.36]].forEach(function(e){ [-1,1].forEach(function(sd){ const a=new T3.Mesh(new T3.CylinderGeometry(.46,.46,.48,9),P); a.rotation.z=Math.PI/2; pose(a,sd*.73,e[1]-.04,e[0],v); }); });
+  /* le cockpit en bulle, étroit, centré */
+  v.add(coque([[.7,.6],[.05,1.0],[-1.05,.99],[-1.65,.66]],.98,VITRE,function(z,y){ return y>.9?.8:1; },.05));
+  boite(N,1.0,.04,.5,0,.63,.95,v);
+  /* LA DÉRIVE dans le dos, de la bulle à l'aileron */
+  v.add(coque([[-1.0,.98],[-2.2,1.12],[-2.3,.66],[-1.6,.66]],.05,N,null,0));
+  /* LE GRAND AILERON et ses deux plaques */
+  boite(N,1.95,.05,.42,0,1.12,-2.12,v); boite(P,1.95,.03,.12,0,1.16,-2.3,v);
+  [-1,1].forEach(function(sd){ boite(N,.04,.42,.62,sd*.98,.98,-2.1,v); boite(N,.05,.4,.05,sd*.3,.86,-2.05,v);
+    /* les phares en lames, les feux */
+    boite(BLANC,.42,.05,.05,sd*.6,.46,2.26,v); boite(ROUGE,.3,.06,.04,sd*.8,.64,-2.33,v); });
+  /* le numéro sur le nez et les flancs : rond noir */
+  boite(N,2.0,.06,.5,0,.24,2.2,v);
+  const pots=[[0,.42,-2.34]]; const t=new T3.Mesh(new T3.CylinderGeometry(.09,.09,.16,8),CHROME); t.rotation.x=Math.PI/2; pose(t,0,.42,-2.34,v);
+  quatreRoues(v,1.45,-1.4,.82,.34,.36,.3,.34,N);
+  v.userData={lettre:decal('B','#141518',.6),lettreY:.62,lettreZ:1.55,pots:pots,l:4.7,coul:0xffd040};
+  return v; }
+
+function eclair(){ /* A — l'hypercar, pourpre et chrome */
+  const v=new T3.Group(), P=laque(0x7a22dc,.35,.3), Pn=laque(0x1a0b2e,.5,.35);
+  const pince=function(z,y){ return (z>1.5?lerp(1,.88,(z-1.5)/.8):1)*(y>.8?.94:1); };
+  v.add(coque([[-2.28,.24],[2.3,.24],[2.32,.5],[1.4,.74],[.6,.8],[-1.45,.9],[-2.28,.84]],2.05,P,pince));
+  /* la partie basse sombre : l'hypercar bicolore */
+  v.add(coque([[-2.3,.22],[2.34,.22],[2.36,.44],[-2.3,.5]],2.08,Pn,pince,.03));
+  v.add(coque([[.6,.8],[-.2,1.18],[-1.15,1.14],[-1.7,.9]],1.42,VITRE,function(z,y){ return y>1.1?.85:1; },.04));
+  [-1,1].forEach(function(sd){
+    /* la LIGNE EN C, en chrome, qui fait le tour de la portière */
+    const c=new T3.Mesh(new T3.TorusGeometry(.62,.035,5,18,Math.PI*1.25),CHROME); c.rotation.y=sd*Math.PI/2; c.rotation.x=0; pose(c,sd*1.035,.62,-.2,v); c.rotateZ(Math.PI*.38);
+    /* les LED en quatre traits devant, la barre derrière */
+    for(let i=0;i<4;i++)boite(BLANC,.24,.025,.03,sd*.66,.52+i*.045,2.3,v);
+    boite(CHROME,.08,.07,.18,sd*1.0,.92,.45,v);
+  });
+  /* la calandre en fer à cheval, le diffuseur */
+  const fer=new T3.Mesh(new T3.TorusGeometry(.2,.035,5,14,Math.PI*1.4),CHROME); fer.rotation.z=-Math.PI*.2; fer.rotation.y=0; pose(fer,0,.46,2.34,v); fer.rotateZ(-Math.PI*.5);
+  boite(MAT_NOIR,.3,.3,.03,0,.42,2.33,v);
+  boite(ROUGE,1.7,.04,.04,0,.74,-2.3,v);
+  boite(MAT_NOIR,1.6,.2,.3,0,.28,-2.2,v);
+  for(let i=0;i<4;i++)boite(Pn,.02,.18,.32,-.5+i*.33,.28,-2.2,v);
+  /* l'aileron actif, plat, posé sur la malle */
+  boite(Pn,1.5,.04,.3,0,.98,-1.95,v);
+  const pots=[[-.14,.46,-2.3],[.14,.46,-2.3]]; pots.forEach(function(p){ const t=new T3.Mesh(new T3.CylinderGeometry(.07,.07,.16,6),CHROME); t.rotation.x=Math.PI/2; pose(t,p[0],p[1],p[2],v); });
+  quatreRoues(v,1.42,-1.42,.92,.36,.38,.28,.34,CHROME);
+  v.userData={lettre:decal('A','#e2ccff',.6),lettreY:.81,lettreZ:1.3,pots:pots,l:4.6,coul:0xb070ff};
+  return v; }
+
+let NACRE=null;
+function immortelle(){ /* S — la voiture qui n'existe pas : nacre changeante, or, roues de lumière, couronne */
+  const v=new T3.Group();
+  NACRE=laque(0xf4f0ff,.2,.22); const OR=laque(0xffc93a,.45,.25);
+  /* la goutte : un profil en courbe, peu de points, les roues cachées sous la jupe */
+  const prof=[]; for(let i=0;i<=12;i++){ const u=i/12, z=lerp(2.45,-2.4,u); prof.push([z,.3+.62*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.9)]); }
+  prof.push([-2.4,.18]); prof.push([2.45,.18]);
+  v.add(coque(prof,2.0,NACRE,function(z,y){ return (z>1.4?lerp(1,.72,(z-1.4)/1.05):z<-1.8?lerp(1,.86,(-1.8-z)/.6):1)*(y>.75?lerp(1,.75,(y-.75)/.2):1); },.06));
+  /* la verrière d'un seul tenant, teintée or */
+  const verr=new T3.Mesh(new T3.SphereGeometry(1,10,6,0,Math.PI*2,0,Math.PI/2),new T3.MeshStandardMaterial({color:0x3a2a08,metalness:.9,roughness:.08,flatShading:true}));
+  verr.scale.set(.62,.42,1.5); pose(verr,0,.84,-.15,v);
+  /* le liseré d'or du bas de caisse, la barre de lumière devant et derrière */
+  [-1,1].forEach(function(sd){ boite(OR,.04,.05,4.3,sd*1.0,.34,0,v); });
+  boite(BLANC,1.4,.04,.04,0,.5,2.42,v); boite(ROUGE,1.5,.05,.04,0,.6,-2.41,v);
+  /* LES ROUES DE LUMIÈRE : des anneaux qui dépassent sous la jupe */
+  v.userData.anneaux=[];
+  [1.55,-1.5].forEach(function(z){ [-1,1].forEach(function(sd){ const a=new T3.Mesh(new T3.TorusGeometry(.33,.06,6,16),brillant(0x9ff6ff,1.1)); a.rotation.y=Math.PI/2; pose(a,sd*.86,.36,z,v); v.userData.anneaux.push(a);
+    const d=new T3.Mesh(new T3.CircleGeometry(.3,12),new T3.MeshBasicMaterial({color:0x0d0e18})); d.rotation.y=sd*Math.PI/2; pose(d,sd*.85,.36,z,v); }); });
+  /* LA COURONNE qui flotte au-dessus */
+  const cour=new T3.Group();
+  const anneau=new T3.Mesh(new T3.CylinderGeometry(.34,.3,.16,10,1,true),OR); anneau.material=OR.clone(); anneau.material.side=T3.DoubleSide; cour.add(anneau);
+  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2, p=new T3.Mesh(new T3.ConeGeometry(.07,.24,4),OR); pose(p,Math.cos(a)*.32,.19,Math.sin(a)*.32,cour);
+    const g=new T3.Mesh(new T3.OctahedronGeometry(.05),brillant([0xff3ec8,0x3ee8ff,0x4fe0a8,0xffd75e,0x9b6bff][i],1)); pose(g,Math.cos(a)*.33,.0,Math.sin(a)*.33,cour); }
+  pose(cour,0,1.75,-.1,v); v.userData.couronne=cour;
+  v.userData.lettre=decal('S','#ffd75e',.62); v.userData.lettreY=.87; v.userData.lettreZ=1.55;
+  v.userData.pots=[[0,.5,-2.45]]; v.userData.l=4.9; v.userData.coul=0xffffff;
+  return v; }
+
+/* ===== LA SCÈNE : le hall des trophées, cinq socles qui montent ===== */
+const rendu=new T3.WebGLRenderer({canvas:$('#cv'),antialias:true});
+rendu.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+rendu.outputEncoding=T3.sRGBEncoding;
+const scene=new T3.Scene(); scene.background=new T3.Color(0x0c0a1c); scene.fog=new T3.Fog(0x0c0a1c,30,70);
+const camera=new T3.PerspectiveCamera(42,1,.2,400);
+scene.add(new T3.HemisphereLight(0xb9b4ff,0x2a0f4a,.9));
+const soleil=new T3.DirectionalLight(0xffe2c4,1.1); soleil.position.set(6,12,10); scene.add(soleil);
+const contre=new T3.DirectionalLight(0xff3ec8,.7); contre.position.set(-8,5,-10); scene.add(contre);
+/* le sol : un damier sombre, des néons */
+const sol=new T3.Mesh(new T3.PlaneGeometry(120,120),new T3.MeshStandardMaterial({color:0x151236,roughness:.6,metalness:.2,
+  map:toile(512,512,function(x,w){ x.fillStyle='#151236'; x.fillRect(0,0,w,w); x.strokeStyle='#2b2470'; x.lineWidth=3; for(let i=0;i<=w;i+=32){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,w); x.stroke(); x.beginPath(); x.moveTo(0,i); x.lineTo(w,i); x.stroke(); } })}));
+sol.material.map.wrapS=sol.material.map.wrapT=T3.RepeatWrapping; sol.material.map.repeat.set(8,8);
+sol.rotation.x=-Math.PI/2; scene.add(sol);
+
+const FABRIQUES=[cogneuse,fleche,faucon,eclair,immortelle];
+const HAUT=[.35,.6,.85,1.1,1.45];        /* les socles montent avec la classe */
+const POS=[[-10.4,2.2],[-5.3,-.4],[0,-1.6],[5.3,-.4],[10.4,2.2]];
+const POS_TEL=[[-2.4,9],[2.6,3],[-2.6,-3.4],[2.6,-9.8],[0,-16.8]];   /* sur téléphone : un escalier qui monte vers le fond, D devant, S tout en haut */
+const tr=[];                              /* un trophée = son socle, son plateau qui tourne, sa voiture, ses effets */
+FABRIQUES.forEach(function(f,i){
+  const K=CLASSES[i], col=new T3.Color(K.coul);
+  const socle=new T3.Group(); socle.position.set(POS[i][0],0,POS[i][1]); socle.rotation.y=-POS[i][0]*.045; scene.add(socle);
+  const s=new T3.Mesh(new T3.CylinderGeometry(3.0,3.2,HAUT[i],8),laque(0x1c1840,.4,.5)); s.position.y=HAUT[i]/2; socle.add(s);
+  const bord=new T3.Mesh(new T3.TorusGeometry(3.02,.05,4,8),brillant(col,1)); bord.rotation.x=Math.PI/2; bord.rotation.z=Math.PI/8; bord.position.y=HAUT[i]; socle.add(bord);
+  /* la lettre de la classe sur le devant du socle */
+  const lt=new T3.Mesh(new T3.PlaneGeometry(.9,.9),new T3.MeshBasicMaterial({transparent:true,map:toile(128,128,function(x){ x.font='100px PS2P, monospace'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle=K.coul; x.fillText(K.l,66,70); })}));
+  lt.position.set(0,Math.max(.32,HAUT[i]*.55),3.02); lt.scale.setScalar(Math.min(1,HAUT[i]*1.6)); socle.add(lt);
+  const flaque=new T3.Mesh(new T3.PlaneGeometry(9,9),new T3.MeshBasicMaterial({map:halo,color:col,transparent:true,opacity:.35,depthWrite:false,blending:T3.AdditiveBlending})); flaque.rotation.x=-Math.PI/2; flaque.position.y=.02; socle.add(flaque);
+  const plateau=new T3.Group(); plateau.position.y=HAUT[i]; socle.add(plateau);
+  const v=f(); plateau.add(v);
+  const d=v.userData.lettre; scene.updateMatrixWorld(true);
+  { /* le rayon part au-dessus du capot, dans le repère de la voiture, et la lettre se pose sur la vraie surface */
+    const o=v.localToWorld(new T3.Vector3(0,9,v.userData.lettreZ)), dir=new T3.Vector3(0,-1,0).transformDirection(v.matrixWorld);
+    const hs=new T3.Raycaster(o,dir).intersectObject(v,true);
+    if(hs.length){ const h=hs[0], p=v.worldToLocal(h.point.clone()), n=h.face.normal.clone().transformDirection(h.object.matrixWorld).transformDirection(new T3.Matrix4().copy(v.matrixWorld).invert());
+      d.position.set(0,p.y+.012,v.userData.lettreZ); d.quaternion.setFromUnitVectors(new T3.Vector3(0,0,1),n); }
+    else d.position.set(0,v.userData.lettreY,v.userData.lettreZ); }
+  v.add(d);
+  /* l'ombre douce sous la voiture */
+  const om=new T3.Mesh(new T3.PlaneGeometry(2.6,5.4),new T3.MeshBasicMaterial({map:halo,color:0x000000,transparent:true,opacity:.7,depthWrite:false})); om.rotation.x=-Math.PI/2; om.position.y=.015; plateau.add(om);
+  /* la silhouette noire du cadenas (même voiture, matière unie) */
+  const sil=v.clone(true); sil.traverse(function(o){ if(o.isMesh){ o.material=o.userData.lettre?new T3.MeshBasicMaterial({visible:false}):new T3.MeshBasicMaterial({color:0x07060f}); } }); sil.visible=false; plateau.add(sil);
+  tr.push({i:i,socle:socle,plateau:plateau,v:v,sil:sil,fx:new T3.Group(),parts:[],t0:hasard()*10});
+  plateau.add(tr[i].fx);
+});
+
+/* ===== LES EFFETS SPÉCIAUX, du plus sage (D) au plus fou (S) ===== */
+const spr=function(c,s,op){ const m=new T3.Sprite(new T3.SpriteMaterial({map:halo,color:c,transparent:true,opacity:op==null?1:op,depthWrite:false,blending:T3.AdditiveBlending})); m.scale.setScalar(s); return m; };
+(function(){
+  /* D : des flammes orange qui crachent des deux pots, par à-coups */
+  const a=tr[0]; a.v.userData.pots.forEach(function(p){ for(let k=0;k<5;k++){ const s=spr(k<2?0xfff0b0:0xff6a14,.5); s.userData={p:p,k:k}; a.fx.add(s); a.parts.push(s); } });
+  /* C : une traînée argent, des points qui filent derrière */
+  const b=tr[1]; for(let k=0;k<26;k++){ const s=spr(0xe8f0ff,.22,.8); s.userData={k:k,x:(k%2?-.32:.32)}; b.fx.add(s); b.parts.push(s); }
+  /* B : une pluie d'étincelles d'or qui tombe autour */
+  const c=tr[2]; for(let k=0;k<40;k++){ const s=spr(0xffd040,.14); s.userData={x:(hasard()-.5)*3.2,z:(hasard()-.5)*5,v:.6+hasard()*.8,ph:hasard()}; c.fx.add(s); c.parts.push(s); }
+  /* A : des éclairs pourpres qui claquent autour de la caisse */
+  const d=tr[3]; for(let k=0;k<4;k++){ const g=new T3.BufferGeometry(); g.setAttribute('position',new T3.Float32BufferAttribute(new Array(8*3).fill(0),3));
+    const l=new T3.Line(g,new T3.LineBasicMaterial({color:0xe0b8ff,transparent:true,blending:T3.AdditiveBlending})); l.userData={k:k}; d.fx.add(l); d.parts.push(l); }
+  /* S : le halo au sol, la traînée nacrée aux couleurs du jeu */
+  const e=tr[4]; const h=new T3.Mesh(new T3.RingGeometry(2.2,2.6,32),new T3.MeshBasicMaterial({color:0xffd75e,transparent:true,opacity:.6,side:T3.DoubleSide,blending:T3.AdditiveBlending,depthWrite:false})); h.rotation.x=-Math.PI/2; h.position.y=.04; e.fx.add(h); e.halo=h;
+  const PAL=[0xff3ec8,0x3ee8ff,0xffd75e,0x4fe0a8,0x9b6bff];
+  for(let k=0;k<30;k++){ const s=spr(PAL[k%5],.3,.9); s.userData={k:k}; e.fx.add(s); e.parts.push(s); }
+})();
+
+function effets(t){
+  const on=O.effets==='oui'&&O.cadenas!=='oui';
+  tr.forEach(function(a){ a.fx.visible=on; });
+  if(on===false){ tr[4].v.userData.couronne.visible=O.cadenas!=='oui'; return; }
+  /* D */
+  tr[0].parts.forEach(function(s){ const p=s.userData.p, k=s.userData.k, coup=Math.pow(Math.max(0,Math.sin(t*5+p[0]*3)),3);
+    s.position.set(p[0],p[1],p[2]-.15-k*.18*coup); s.scale.setScalar((.55-k*.07)*(.25+coup)); s.material.opacity=.25+.75*coup; });
+  /* C */
+  tr[1].parts.forEach(function(s){ const u=((t*1.2+s.userData.k/26)%1); s.position.set(s.userData.x*(1-u*.4),.32+u*.08,-2.2-u*4.5); s.material.opacity=(1-u)*.85; s.scale.setScalar(.28*(1-u*.6)); });
+  /* B */
+  tr[2].parts.forEach(function(s){ const d=s.userData, u=((t*d.v*.5+d.ph)%1); s.position.set(d.x,2.6-u*2.6,d.z); s.material.opacity=Math.sin(u*Math.PI); });
+  /* A : chaque éclair se redessine toutes les ~0,12 s, puis s'éteint */
+  tr[3].parts.forEach(function(l){ const k=l.userData.k, cyc=Math.floor(t*8+k*1.7), vis=(cyc*7+k*3)%5<2;
+    l.visible=vis; if(!vis)return; graine=cyc*97+k*13+1;
+    const a=l.geometry.attributes.position, sd=k%2?1:-1, z0=(hasard()-.5)*3.6;
+    for(let j=0;j<8;j++){ a.setXYZ(j,sd*(1.15+hasard()*.35),.3+j*.17+hasard()*.1,z0+(hasard()-.5)*.6+j*.05); }
+    a.needsUpdate=true; });
+  /* S */
+  const e=tr[4]; e.halo.material.opacity=.35+.25*Math.sin(t*2); e.halo.scale.setScalar(1+.05*Math.sin(t*2));
+  e.parts.forEach(function(s){ const k=s.userData.k, u=((t*.9+k/30)%1), sd=k%2?1:-1; s.position.set(sd*(.86+Math.sin(t*3+k)*.05),.36+u*.25,-1.6-u*5); s.material.opacity=(1-u)*.9; s.scale.setScalar(.35*(1-u*.5)); });
+}
+
+/* ===== LA CAMÉRA : les cinq ensemble, ou une seule de près ===== */
+let focus=-1, cam={x:0,y:5.5,z:21,cx:0,cy:1.6,cz:0}, cible=null;
+function camCible(t){
+  /* le recul se calcule sur la largeur de l'écran : les cinq socles (28 m de large) tiennent toujours dans le cadre */
+  const tv=Math.tan(camera.fov*Math.PI/360), th=tv*camera.aspect;
+  if(focus<0&&O.ecran!=='large')return {x:Math.sin(t*.07)*1.5,y:10.5,z:22,cx:0,cy:-.5,cz:-3.5};
+  if(focus<0){ const r=Math.max(15.5/th,7/tv)+2; return {x:Math.sin(t*.07)*2.5,y:3.2+r*.2,z:r,cx:0,cy:1.2,cz:0}; }
+  const a=tr[focus], p=new T3.Vector3(); a.plateau.getWorldPosition(p);
+  const r=O.ecran==='large'?Math.max(4.4/th,3.4/tv)+1.5:3.1/th+1;
+  return {x:p.x+r*.25,y:p.y+r*.32,z:p.z+r*.92,cx:p.x,cy:p.y+.1-(O.ecran==='large'?0:.9),cz:p.z}; }
+function voir(i){ focus=i; O.vue=String(i); document.querySelectorAll('[data-o="vue"] button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===O.vue); }); carte(); }
+
+function carte(){
+  const c=$('#carte');
+  if(focus<0){ c.style.display='none'; return; }
+  const K=CLASSES[focus];
+  c.style.display='block'; c.style.borderColor=K.coul;
+  c.innerHTML='<b style="color:'+K.coul+'">'+K.nom+'</b><span class="leg">LEGENDAIRE · TROPHEE DE LA CLASSE '+K.l+'</span><i>'+K.desc+'</i>'+
+    (O.cadenas==='oui'?'<span class="cad">ATTEINDRE LA CLASSE '+K.l+'</span>':'<span class="cad" style="border-color:#4fe0a8;color:#4fe0a8">A TOI POUR TOUJOURS</span>');
+}
+
+/* ===== LES ÉTIQUETTES au-dessus des socles ===== */
+const etiqs=tr.map(function(a){ const d=document.createElement('div'); d.innerHTML='<em style="color:'+CLASSES[a.i].coul+'">'+CLASSES[a.i].l+'</em>'+CLASSES[a.i].nom; $('#etiq').appendChild(d); return d; });
+
+/* ===== LE TAILLAGE (téléphone ou ordinateur) ===== */
+function taille(){
+  const large=O.ecran==='large'; document.body.classList.toggle('large',large);
+  const H=Math.min(window.innerHeight-28,large?620:780), W=large?Math.min(window.innerWidth-400,Math.round(H*16/9)):Math.round(H*9/19.5);
+  $('#tel').style.width=W+'px'; $('#tel').style.height=H+'px';
+  rendu.setSize(W,H,false); $('#cv').style.width=W+'px'; $('#cv').style.height=H+'px';
+  camera.aspect=W/H; camera.fov=large?36:52; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',taille);
+
+/* ===== LE PANNEAU ===== */
+function opt(o){ Object.assign(O,o);
+  document.querySelectorAll('.choix').forEach(function(g){ g.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',String(O[g.dataset.o])===b.dataset.v); }); });
+  if(o.vue!=null)focus=+O.vue;
+  tr.forEach(function(a){ a.v.visible=O.cadenas!=='oui'; a.sil.visible=O.cadenas==='oui'; a.v.userData.lettre.visible=O.lettre==='oui'; });
+  if(o.ecran)taille(); placer(); carte(); }
+function placer(){ const L=O.ecran==='large'?POS:POS_TEL; tr.forEach(function(a,i){ a.socle.position.set(L[i][0],0,L[i][1]); a.socle.rotation.y=O.ecran==='large'?-L[i][0]*.045:-L[i][0]*.12; }); }
+document.querySelectorAll('.choix').forEach(function(g){ g.addEventListener('click',function(e){ const b=e.target.closest('button'); if(!b)return; const o={}; o[g.dataset.o]=b.dataset.v; opt(o); }); });
+/* toucher une voiture = la voir de près ; toucher le vide = les cinq */
+const ray=new T3.Raycaster();
+$('#cv').addEventListener('click',function(e){ const r=e.target.getBoundingClientRect(); ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
+  let hit=-1; tr.forEach(function(a){ if(hit<0&&ray.intersectObject(a.socle,true).length)hit=a.i; }); voir(hit===focus?-1:hit); });
+
+/* ===== LA BOUCLE ===== */
+let t=0, avant=performance.now();
+const tmp=new T3.Vector3(), col=new T3.Color();
+function boucle(){
+  const now=performance.now(), dt=Math.min(.05,(now-avant)/1000); avant=now; t+=dt;
+  tr.forEach(function(a,i){ a.plateau.rotation.y=(focus===i?.35:.5)*t+a.t0; });
+  /* la nacre de L'IMMORTELLE change de reflet en tournant */
+  if(NACRE){ col.setHSL((t*.06)%1,.55,.86); NACRE.color.copy(col); NACRE.emissive=NACRE.emissive||new T3.Color(); NACRE.emissive.setHSL((t*.06+.5)%1,.6,.08); }
+  const S=tr[4].v.userData; S.couronne.position.y=1.75+Math.sin(t*1.6)*.12; S.couronne.rotation.y=t*.8; S.anneaux.forEach(function(a,k){ a.material.color.setHSL((t*.3+k*.25)%1,.9,.7); });
+  effets(t);
+  const c=camCible(t), k=1-Math.pow(.02,dt);
+  ['x','y','z','cx','cy','cz'].forEach(function(n){ cam[n]=lerp(cam[n],c[n],k); });
+  camera.position.set(cam.x,cam.y,cam.z); camera.lookAt(cam.cx,cam.cy,cam.cz);
+  /* les étiquettes : seulement sur la vue des cinq */
+  const W=rendu.domElement.clientWidth, H=rendu.domElement.clientHeight;
+  tr.forEach(function(a,i){ const d=etiqs[i]; if(focus>=0){ d.style.display='none'; return; }
+    a.socle.getWorldPosition(tmp); tmp.y=HAUT[i]+(i===4?2.6:2.0); tmp.project(camera);
+    d.style.display=tmp.z<1?'block':'none'; d.style.left=((tmp.x+1)/2*W)+'px'; d.style.top=((1-tmp.y)/2*H-36)+'px';
+    d.style.fontSize=(O.ecran==='large'?8:6)+'px'; });
+  rendu.render(scene,camera);
+  requestAnimationFrame(boucle);
+}
+taille(); opt({}); boucle();
+window.maq={voir:voir,opt:opt,O:O};
+})();
+</script>
+</body>
+</html>

@@ -15,7 +15,8 @@ MULTI.choix=null;
   const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false};
   const el=function(id){ return document.getElementById(id); };
   const texte=function(n,s){ n.textContent=s; };
-  const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu'];
+  E.botsDits=/[?&]botsdits=1\b/.test(location.search);
+  const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu','muAband','muSpect'];
   /* les causes de mort du jeu (mortCause) et celles du serveur ; une cause inconnue s'affiche telle quelle */
   const CAUSES={chute:'chute',air:'chute',vide:'dans le vide',sol:'au sol',paroi:'paroi',facade:'façade',tour:'tour',pic:'pic',glace:'glace',police:'police',arret:'à l\'arrêt',
     /* les morts propres aux cartes (les mêmes clés que la table de l'écran de fin du jeu, moteur/mobile-tactile.js) : un bot enregistré peut mourir de toutes */
@@ -43,7 +44,7 @@ MULTI.choix=null;
     if(gameOver&&!ecranWipe._on){ try{ ecranWipe(function(){ try{ accueilRetour(); }catch(e){ console.warn('MULTI menu',e); } try{ if(window.__mGo)window.__mGo('home'); }catch(e){} }); }catch(e){ console.warn('MULTI menu',e); } }
     else if((gameOver||mode==='boom')&&(n|0)<12)setTimeout(function(){ E.versMenu((n|0)+1); },400);
   };
-  E.sortir=function(){ clearInterval(E.minuterie); MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.montre(null); E.versMenu(); };
+  E.sortir=function(){ E.spectStop(); clearInterval(E.minuterie); MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.montre(null); E.versMenu(); };
 
   /* ----- JOUER : le choix du mode ----- */
   MULTI.choix=function(suite){
@@ -77,14 +78,15 @@ MULTI.choix=null;
       const li=document.createElement('li'); if(j.id===moi)li.className='muMoi';
       E.cellule(li,'muN',(i+1)+'.'); E.cellule(li,'muNom',j.pseudo+(j.id===moi?' (toi)':''));
       if(j.id===m.hote)E.cellule(li,'muTag muOrT','HOTE');
-      if(j.bot)E.cellule(li,'muTag','BOT'); else E.cellule(li,'muTag'+(j.pret?' muOk':''),j.pret?'PRET':'…');
+      /* (12/12, Sacha : « il faut que ça ait l'air d'être des vrais joueurs ») un bot s'affiche comme un joueur prêt ; `?botsdits=1` rend l'étiquette BOT */
+      if(j.bot&&E.botsDits)E.cellule(li,'muTag','BOT'); else E.cellule(li,'muTag'+((j.pret||j.bot)?' muOk':''),(j.pret||j.bot)?'PRET':'…');
       L.appendChild(li);
     });
     el('muHote').style.display=hote?'':'none'; el('muLancer').style.display=hote?'':'none';
     el('muLancer').disabled=m.joueurs.length<2;
     el('muBotPlus').disabled=m.joueurs.length>=m.max; el('muBotMoins').disabled=!m.joueurs.some(function(j){ return j.bot; });
     el('muPret').classList.toggle('muActif',!!(j0&&j0.pret)); texte(el('muPret'),j0&&j0.pret?'PRET (ANNULER)':'JE SUIS PRET');
-    texte(el('muInfo'),m.joueurs.length+' / '+m.max+' voitures · '+(hote?'donne ce code à tes amis, ajoute des bots, puis lance la course.':'c\'est l\'hôte qui lance la course.'));
+    texte(el('muInfo'),m.joueurs.length+' / '+m.max+' voitures · '+(hote&&MULTI.palierSalle>1?'palier '+MULTI.palierSalle+' · ':'')+(hote?'donne ce code à tes amis, ajoute des bots, puis lance la course.':'c\'est l\'hôte qui lance la course.'));
   };
 
   /* ----- la course ----- */
@@ -95,7 +97,7 @@ MULTI.choix=null;
     const k=tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1, r=Math.max(0,Math.ceil((c.premier+k*c.pas-tc)/1000));
     return ' · COUPERET '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
   };
-  E.vie=function(){ texte(el('muVie'),'EN VIE '+E.vivants+' / '+E.total+E.couperet()); E.rafraichir(); };
+  E.vie=function(){ texte(el('muVie'),'EN VIE '+E.vivants+' / '+E.total+E.couperet()); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
   E.decompte=function(){
     const r=(MULTI.on&&MULTI.course&&MULTI.course.t0)?MULTI.course.t0-MULTI.heure():0;
     if(r<=0){ clearInterval(E.minuterie); E.parti=true; if(E.ouvert==='muCharge')E.montre(null); E.vie(); E.minuterie=setInterval(function(){ if(MULTI.on)E.vie(); else clearInterval(E.minuterie); },250); return; }
@@ -107,7 +109,7 @@ MULTI.choix=null;
   E.ligne=function(L,c,moi,vainqueur){
     const li=document.createElement('li'); if(c.id===moi)li.className='muMoi';
     E.cellule(li,'muN',c.rang+'.'); E.cellule(li,'muNom',c.pseudo||E.nom(c.id));
-    if(c.bot)E.cellule(li,'muTag','BOT');
+    if(c.bot&&E.botsDits)E.cellule(li,'muTag','BOT');
     if(c.dist!=null)E.cellule(li,'muTag',c.dist+' m');
     if(vainqueur)E.cellule(li,'muTag muOrT','SURVIVANT'); else if(c.cause)E.cellule(li,'muTag',CAUSES[c.cause]||c.cause);
     L.appendChild(li);
@@ -139,12 +141,12 @@ MULTI.choix=null;
   MULTI.sur.elimine=function(m){
     const moi=MULTI.moi&&MULTI.moi.id;
     E.vivants=m.vivants; E.sortis.push({id:m.id,rang:m.rang,cause:m.cause});
-    if(m.id===moi){ E.mort=true; setTimeout(function(){ if(MULTI.on&&E.mort)E.attenteFin(); },1500); }
+    if(m.id===moi){ E.mort=true; if(E.ouvert==='muAband')E.montre(null); setTimeout(function(){ if(MULTI.on&&E.mort)E.spectateur(0); },1500); }
     else{ E.annonce(E.nom(m.id)+' éliminé'); if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin(); }
     E.vie();
   };
   MULTI.sur.fin=function(m){
-    clearInterval(E.minuterie);
+    clearInterval(E.minuterie); E.spectStop();
     const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; }),L=el('muClassement');
     texte(el('muFinT'),mien&&mien.rang===1?'VICTOIRE !':'COURSE TERMINEE');
     texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
@@ -163,6 +165,57 @@ MULTI.choix=null;
     E.montre('muPerdu');
   };
 
+  /* ----- (2026-12-12) PAS DE PAUSE : « ABANDONNER ? », la course continue derrière ----- */
+  MULTI.sur.abandon=function(){ if(!E.ouvert&&!E.mort)E.montre('muAband'); };
+  /* ----- (2026-12-12) ÉLIMINÉ, ON REGARDE LA COURSE (multi-coeur.js : MULTI.camSpect) ----- */
+  E.spectateur=function(n){
+    if(!MULTI.on||!E.mort)return;
+    if(!gameOver){ if((n|0)<12)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
+    if(!MULTI.suivables().length){ E.attenteFin(); return; }
+    E.overlayAvant=overlay.style.display; overlay.style.display='none'; /* l'écran de mort du solo se range : on voit la course */
+    MULTI.spectDebut(); E.spectTexte(); E.montre('muSpect');
+  };
+  E.spectStop=function(){
+    if(!MULTI.spect&&E.overlayAvant==null)return;
+    MULTI.spectFin(); if(E.overlayAvant!=null){ overlay.style.display=E.overlayAvant||'flex'; E.overlayAvant=null; }
+  };
+  E.spectTexte=function(){
+    const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; }),l=MULTI.suivables();
+    const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1;
+    texte(el('muSpectS'),(mien?'Tu finis '+E.rang(mien.rang)+'. ':'')+'EN VIE '+E.vivants+' / '+E.total+E.couperet());
+    texte(el('muSpectNom'),i<0?'SPECTATEUR':'TU REGARDES '+(l[i].pseudo||E.nom(l[i].id))+' ('+E.rang(i+1)+')');
+  };
+  E.spectPas=function(s){ MULTI.spectSuivre(s); E.spectTexte(); };
+  /* ===== L'ESSAI EN UN CLIC (2026-12-12, Sacha : « une page avec un bouton pour voir palier 1, palier 2, palier 3 et voir comment ça se lance à chaque fois ») =====
+     `?palier=N` (1 à 30) et `?carte=nuages` règlent ce que l'hôte demande en lançant. Avec `?essai=1` (les liens de la page d'essai du serveur, /essai) :
+     dès que l'accueil est là (l'intro passée), le jeu crée une salle au pseudo ESSAI, y met `?bots=` bots (7 par défaut : la salle pleine) et lance. */
+  (function(){
+    const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
+    const p=+q('palier'); if(p>=1)MULTI.palierSalle=Math.min(ENGINE_TIERS.length,Math.floor(p));
+    const c=q('carte'); if(c&&/^[a-z]{2,20}$/.test(c))MULTI.carteSalle=c;
+    if(!q('essai'))return;
+    const nb=q('bots')==null?7:Math.max(0,Math.min(7,+q('bots')|0));
+    const X=E.essai={bots:nb,entre:false,lance:false};
+    const guet=setInterval(function(){
+      if(X.entre){ clearInterval(guet); return; }
+      /* (window.__intro : 'attente' puis 'joue' pendant l'intro, null une fois le menu ouvert — moteur/intro-161.js. L'accueil compte comme l'atelier : garageOn n'est pas un obstacle.) */
+      X.bloque=(window.__intro!=null||window.__introCouvre===true)?'intro':E.ouvert?'panneau '+E.ouvert:MULTI.on?'course':started?'partie':(TUTO.on||PARK.on||!SAVE.d.tuto)?'ecole':(PLQ&&PLQ.on)?'plaque':(BIENV&&BIENV.on)?'bienvenue':'';
+      if(X.bloque)return;
+      if(!X.vuA){ X.vuA=Date.now(); return; } if(Date.now()-X.vuA<1500)return; /* le temps que le menu se pose */
+      X.entre=true; clearInterval(guet);
+      el('muPseudo').value='ESSAI'; texte(el('muErr1'),''); E.montre('muEntree'); E.entrer(null);
+    },400);
+    const salle0=MULTI.sur.salle;
+    MULTI.sur.salle=function(m){
+      salle0(m);
+      if(X.entre&&!X.lance&&m.phase==='attente'&&MULTI.moi&&m.hote===MULTI.moi.id){
+        X.lance=true;
+        for(let i=0;i<X.bots;i++)MULTI.bot(1);
+        setTimeout(function(){ if(MULTI.moi&&!MULTI.on)MULTI.lancer(); },700);
+      }
+    };
+  })();
+
   /* ----- les boutons (un seul écouteur) ----- */
   const ACTIONS={
     muSolo:function(){ const f=E.suite; E.suite=null; E.montre(null); E.solo=true; try{ if(f)f(); }finally{ E.solo=false; } },
@@ -178,7 +231,12 @@ MULTI.choix=null;
     muQuitter:function(){ E.sortir(); },
     muRejouer:function(){ MULTI.retour(); },
     muMenu:function(){ E.sortir(); },
-    muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); }
+    muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); },
+    muAbandNon:function(){ E.montre(null); },
+    muAbandOui:function(){ E.montre(null); MULTI.solder(); },
+    muSpectG:function(){ E.spectPas(-1); },
+    muSpectD:function(){ E.spectPas(1); },
+    muSpectQuit:function(){ E.spectStop(); E.sortir(); }
   };
   R.addEventListener('click',function(e){
     const b=e.target&&e.target.closest?e.target.closest('button'):null;
@@ -197,6 +255,7 @@ MULTI.choix=null;
     const id=e.target&&e.target.id;
     if(e.key==='Enter'&&id==='muCode'){ e.preventDefault(); ACTIONS.muRejoindre(); }
     else if(e.key==='Enter'&&id==='muPseudo'){ e.preventDefault(); e.target.blur(); }
-    else if(e.key==='Escape'){ if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour(); }
+    else if(e.key==='Escape'){ if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon(); }
+    else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
   },true);
 })();

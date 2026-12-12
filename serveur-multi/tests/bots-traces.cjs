@@ -5,12 +5,12 @@
         · sa piste est-elle CELLE de l'enregistrement (empreinte du fichier = empreinte bâtie par le client) ? C'est ce qui met les bots sur la route ;
         · l'écart entre la caisse du bot qu'il AFFICHE et la trace, au même instant ;
         · les bots sortent-ils à la seconde de leur trace, avec sa cause ; le classement dit-il la même chose.
-     node tests/bots-traces.cjs [--bots 3] [--vie 25] [--carte nuages] [--dossier bots]      (priorité basse ; sort avec 0 si tout est vert) */
+     node tests/bots-traces.cjs [--bots 3] [--vie 25] [--carte nuages] [--palier 1] [--dossier bots]      (priorité basse ; sort avec 0 si tout est vert) */
 'use strict';
 const path=require('path'),os=require('os'),{fork}=require('child_process');
 const BOTS=require('../bots.cjs'),{demarrer}=require('../serveur.cjs');
 const arg=function(n,d){ const i=process.argv.indexOf('--'+n); return i>0?process.argv[i+1]:d; };
-const CARTE=arg('carte',null),NB=Math.max(1,+arg('bots',3)|0),VIE=Math.max(8,+arg('vie',25)|0),DOSSIER=path.resolve(__dirname,'..',arg('dossier','bots'));
+const PALIER=Math.max(1,+arg('palier',1)|0),CARTE=arg('carte',null),NB=Math.max(1,+arg('bots',3)|0),VIE=Math.max(8,+arg('vie',25)|0),DOSSIER=path.resolve(__dirname,'..',arg('dossier','bots'));
 try{ os.setPriority(process.pid,os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
 let verts=0,total=0;
 const controle=function(nom,ok,detail){ total++; if(ok)verts++; console.log('  '+(ok?'OK  ':'RATÉ')+' '+nom+(detail?' — '+detail:'')); };
@@ -24,18 +24,18 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
   console.log('LE CHARGEUR : '+R.length+' route(s) dans '+path.relative(process.cwd(),DOSSIER)+' — '+R.map(function(r){ return r.carte+' '+r.graine+' ('+r.bots.length+' bots, '+r.bots.map(function(b){ return Math.round(b.duree/1000)+' s'; }).join(' ')+')'; }).join(' · '));
   controle('des routes enregistrées existent',R.length>0);
   if(!R.length){ console.log('RÉSULTAT : '+verts+'/'+total+' contrôles verts'); process.exit(1); }
-  const p=BOTS.plan({graine:1,carte:null,nBots:NB,cartes:CARTE?[CARTE]:null});
-  const r0=R.find(function(r){ return r.graine===p.graine&&r.carte===p.carte; });
+  const p=BOTS.plan({graine:1,carte:null,nBots:NB,cartes:CARTE?[CARTE]:null,palier:PALIER});
+  const r0=R.find(function(r){ return r.graine===p.graine&&r.carte===p.carte&&r.palier===PALIER; });
   controle('avec des bots, plan() rend une route qui a des traces',p.source==='traces'&&!!r0,p.carte+' '+p.graine);
   controle('sans bot, plan() garde la graine tirée',BOTS.plan({graine:777,carte:null,nBots:0}).graine===777);
-  const B=r0.bots[0],pil=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:0,plan:{choix:r0.bots.map(function(_,i){ return i; })}});
+  const B=r0.bots[0],pil=BOTS.pilote({graine:r0.graine,carte:r0.carte,palier:PALIER,index:0,plan:{choix:r0.bots.map(function(_,i){ return i; })}});
   const R0=BOTS.retard(0),k=Math.floor(B.t.length/2),e1=pil.etat(B.t[k]+R0).e,em=pil.etat((B.t[k]+B.t[k+1])/2+R0).e;
   controle('etat(t) redonne le relevé de la trace',!!e1&&e1.every(function(x,i){ return Math.abs(x-B.e[k][i])<.011; }));
   controle('entre deux relevés : entre les deux',!!em&&(B.e[k][0]!==B.e[k+1][0]||(em[1]>=Math.min(B.e[k][1],B.e[k+1][1])-.01&&em[1]<=Math.max(B.e[k][1],B.e[k+1][1])+.01)));
   controle('la mort à la seconde de la trace, avec sa cause',!pil.etat(B.duree+R0-1).mort&&pil.etat(B.duree+R0).mort===B.mort,(B.duree/1000).toFixed(1)+' s de course, « '+B.mort+' »');
-  const TARD=BOTS.retard(r0.bots.length),pil2=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:r0.bots.length,plan:null}),a=pil2.etat(B.t[k]+TARD).e,b=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:0,plan:null}).etat(B.t[k]+R0).e;
+  const TARD=BOTS.retard(r0.bots.length),pil2=BOTS.pilote({graine:r0.graine,carte:r0.carte,palier:PALIER,index:r0.bots.length,plan:null}),a=pil2.etat(B.t[k]+TARD).e,b=BOTS.pilote({graine:r0.graine,carte:r0.carte,palier:PALIER,index:0,plan:null}).etat(B.t[k]+R0).e;
   controle('plus de bots que de traces : la même course, décalée',!!a&&!!b&&Math.abs(a[1]-b[1])<.02,(TARD/1000).toFixed(2)+' s plus tard');
-  {const p1=BOTS.pilote({graine:r0.graine,carte:r0.carte,index:1,plan:null}),t9=B.t[k];
+  {const p1=BOTS.pilote({graine:r0.graine,carte:r0.carte,palier:PALIER,index:1,plan:null}),t9=B.t[k];
    controle('aucun bot ne part au feu, ni deux au même instant',pil.fin-B.duree===BOTS.DECALAGE&&p1.fin-r0.bots[1].duree===2*BOTS.DECALAGE,'le 1er '+BOTS.DECALAGE+' ms après le feu, le 2e '+BOTS.DECALAGE+' ms après lui');}
   controle('une route inconnue : le pilote factice, pas une panne',BOTS.pilote({graine:999999,carte:'nuages',index:0}).source==='factice');
 
@@ -49,7 +49,7 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
    fs.writeFileSync(path.join(COPIE,r0.fichier),JSON.stringify(d));}
   BOTS.dossier(COPIE);
   const S=await demarrer({port:0,bots:COPIE,coeurMs:30000,chargeMaxMs:90000,silence:true});
-  const c=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:'ws://127.0.0.1:'+S.port,nom:'TEMOIN',ips:30,cible:0})],{stdio:['ignore','ignore','pipe','ipc']});
+  const c=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:'ws://127.0.0.1:'+S.port,nom:'TEMOIN',ips:30,cible:0,palier:PALIER})],{stdio:['ignore','ignore','pipe','ipc']});
   try{ os.setPriority(c.pid,os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
   let err=''; c.stderr.on('data',function(d){ err+=d; });
   const vus={},attente={};

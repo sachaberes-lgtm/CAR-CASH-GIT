@@ -20,12 +20,25 @@ const tCharge=Date.now();
 const {creer}=require(path.join(__dirname,'..','..','ml','reel','jeu-reel.js'));
 const J=creer({silence:true,query:A.allege?'&allege=1':''});
 J.g.sandbox.WebSocket=WS;
+/* (2026-12-12, M22) UN RÉSEAU LENT SIMULÉ : `latence` ms dans chaque sens (ce que le jeu envoie part en retard, ce qu'il reçoit arrive en retard), pour mesurer
+   l'affichage des autres dans les conditions du tunnel (141 ms d'un joueur à l'autre, mesuré le 12/12) et pas seulement sur ce PC */
+if(A.latence>0){
+  const LAT=+A.latence;
+  J.g.sandbox.WebSocket=function(url){
+    const w=new WS(url),send0=w.send.bind(w); let h=null;
+    w.send=function(d){ setTimeout(function(){ if(w.readyState===1)send0(d); },LAT); };
+    Object.defineProperty(w,'onmessage',{configurable:true,get:function(){ return h; },set:function(f){ h=f; }});
+    w.on('message',function(d,bin){ const x=bin?d:d.toString(); setTimeout(function(){ if(h)h({data:x}); },LAT); });
+    return w;
+  };
+}
 J.ev('COTON_OUV.file.length=0;cotonTranche=function(){};1');
 Object.defineProperty(J.g.sandbox,'__introCouvre',{get:function(){ return false; },set:function(){},configurable:true});
 const M=J.ev('MULTI'),CG=J.ev('carGroup'),boucle=J.ev('loop');
 if(A.sansVeille)M.veille=function(){}; /* (jalon 6) le témoin de lien-muet.cjs : le jeu d'avant, sans la veille du lien */
 /* LES CARTES LÉGÈRES SEULEMENT (les mêmes chez tous les clients du test, donc le même tirage) : sans écran, en priorité basse, à 4 processus sur
    une machine déjà chargée, « grotte » met 53 s à se bâtir, « canyon » et « jade » 8 s (MESURÉ) ; nuages, ville et espace 1,5 à 3,5 s. */
+if(A.palier)M.palierSalle=A.palier|0; /* (12/12) le palier que cet hôte demande en lançant */
 if(A.cartes)for(const k of Object.keys(J.ev('SF_CARTES')))if(A.cartes.indexOf(k)<0)M.HORS[k]=1;
 const tCh=Date.now(); J.ev('prebDepPrend(rebuildMenuScene);1'); const msChauffe=Date.now()-tCh;
 
@@ -56,7 +69,9 @@ function piloter(){
 }
 
 /* la course en temps réel */
-const vrai=[],aff={},annonces=[];
+const vrai=[],aff={},annonces=[],recus={};
+/* (M22) les états reçus des autres, avec leur heure d'arrivée : pour rejouer hors ligne d'autres façons de les montrer (clients-reels.cjs --sortie) */
+{ const recu0=M.recu; M.recu=function(m){ if(m&&m.t==='etats'){ const a=M.heure(); for(const x of m.l)(recus[x[0]]||(recus[x[0]]=[])).push([a,x[1],x[4],x[5],x[6],x[2]]); } return recu0(m); }; }
 let horloge=null,t0r=0,n=0,mort=null,sAvantDepart=0,libere=null,fen=null,tourA=0,trouMax=0;
 function pas(){
   const e=piloter(); J.g.clk.t+=1000/IPS; boucle(J.g.clk.t); M.image();
@@ -65,7 +80,9 @@ function pas(){
   if(!libere){ libere={a:t,t0:M.course.t0}; noter('libéré'); dire({t:'libere',a:t,t0:M.course.t0}); }
   if(!mort&&(e.mode==='boom'||e.gameOver)){ mort={a:t,cause:String(J.ev('mortCause')||'')}; dire({t:'mort',a:t,cause:mort.cause,apres:Math.round(t-M.course.t0),s:Math.round(e.s)}); }
   if(!mort)vrai.push([t,CG.position.x,CG.position.y,CG.position.z,M._zone]);
-  for(const id in M.autres){ const X=M.autres[id]; if(X.vu&&X.aff)(aff[id]||(aff[id]=[])).push([X.affT,X.aff[0],X.aff[1],X.aff[2]]); }
+  /* [l'instant que la caisse montrée représente, x, y, z, l'instant où elle est montrée] : la mesure M22 compare la caisse montrée à la vraie place de l'autre
+     À L'INSTANT OÙ ON LA VOIT (le 5e nombre), pas seulement à l'instant qu'elle représente */
+  for(const id in M.autres){ const X=M.autres[id]; if(X.vu&&X.aff)(aff[id]||(aff[id]=[])).push([X.affT,X.aff[0],X.aff[1],X.aff[2],t]); }
 }
 function tour(){
   const m9=Date.now(); if(tourA&&m9-tourA>400){ if(libere&&m9-tourA>trouMax)trouMax=m9-tourA; noter('gel('+(m9-tourA)+')'); } tourA=m9;
@@ -104,7 +121,7 @@ process.on('message',function(c){
     dire({t:'saut',ms:Date.now()-t9,empreinte:empreinte(),palierApres:J.ev('engTier')|0,zone:J.ev('runStats.zones')|0});
   }
   else if(c.c==='mourir'){ if(!mort)J.ev("explode('test')"); }
-  else if(c.c==='bilan')dire({t:'bilan',chocs:chocs,chocsDits:M.C?M.C.dits:0,chocsOn:M.C?M.C.on:null,lat:+J.ev('lat'),vrai:vrai,aff:aff,annonces:annonces,libere:libere,fen:fen,sAvantDepart:sAvantDepart,decalage:Math.round(M.decalage),rtt:M.rtt,images:n,trouMax:trouMax,jal:jal.join(' · '),muets:M.mes.muets|0,lien:M.etatLien,enSalle:!!M.moi});
+  else if(c.c==='bilan')dire({t:'bilan',chocs:chocs,chocsDits:M.C?M.C.dits:0,chocsOn:M.C?M.C.on:null,lat:+J.ev('lat'),vrai:vrai,aff:aff,recus:recus,annonces:annonces,libere:libere,fen:fen,sAvantDepart:sAvantDepart,decalage:Math.round(M.decalage),rtt:M.rtt,images:n,trouMax:trouMax,jal:jal.join(' · '),muets:M.mes.muets|0,lien:M.etatLien,enSalle:!!M.moi});
   else if(c.c==='fin'){ clearInterval(horloge); process.exit(0); }
 });
 /* On ne se déclare chargé qu'une fois le fil libre (30 tours de minuterie d'affilée sans trou), sinon la connexion attendrait derrière. */

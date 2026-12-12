@@ -48,4 +48,8 @@
 /* en course à plusieurs, RECOMMENCER ramènerait au départ sans éliminer : la feuille de pause ne le propose plus (multi-ecrans.js pose la classe) */
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 @media (prefers-reduced-motion:reduce){#multi #muFil{transition:none}}
+/* (2026-12-12) LE SPECTATEUR : la course se voit derrière, les boutons en bas ; « ABANDONNER ? » laisse voir la course qui continue */
+#multi #muSpect{background:linear-gradient(transparent 55%,rgba(8,10,24,.75));justify-content:flex-end;padding-bottom:5vh}
+#multi #muSpect .muRang{display:flex;gap:12px}
+#multi #muSpect .muRang .muB{min-width:64px}
 </style>

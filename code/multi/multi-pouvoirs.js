@@ -474,8 +474,8 @@ if(MULTI.C&&typeof MULTI.C.recu==='function'){
   MULTI.C.recu=function(m){
     const moi=P.moi(),touche=MULTI.C.on&&(m.a===moi||m.b===moi)&&P.bouclier>0&&P.vivant();
     if(!touche)return choc0(m);
-    const p0=MULTI.C.pousse,v0=vA,h0=hopY,hv0=hopV; const r=choc0(m);
-    MULTI.C.pousse=p0; vA=v0; hopY=h0; hopV=hv0; P.encaisse('choc'); return r;
+    const p0=MULTI.C.pousse,v0=vA,h0=hopY,hv0=hopV,ps0=psi,sl0=slipT,fr0=FREIN_L; const r=choc0(m); /* le choc joue en entier (compteurs, paire, l'écran des chocs)… */
+    MULTI.C.pousse=p0; vA=v0; hopY=h0; hopV=hv0; psi=ps0; slipT=sl0; FREIN_L=fr0; P.encaisse('choc'); return r; /* …puis ma caisse est remise comme avant : poussée, élan, saut, cap, glisse, frein étalé */
   };
 }
 

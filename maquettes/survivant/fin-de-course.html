@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquette — SURVIVANT, la fin de course (podium et gains)</title>
+<!-- MAQUETTE (2026-12-12, session RÉCOMPENSES du mode SURVIVANT) : three.js simplifié, AUCUN son, rien du jeu n'est chargé à part three et la police.
+     Ouvrir ce fichier (double-clic) ou le servir depuis la racine du dépôt. Les chiffres (primes, points de pilote) sont dans REGLES, tout en haut du script.
+     Crochets : maq.jouer(), maq.opt({place,joueurs,classe,points,jour}). -->
+<style>
+@font-face{font-family:'PS2P';src:url('../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2') format('woff2');font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0c0a1c;color:#eef;font:14px/1.45 system-ui,'Segoe UI',sans-serif}
+body{display:flex;gap:22px;align-items:center;justify-content:center;padding:14px;overflow:hidden}
+#tel{position:relative;flex:none;width:390px;height:844px;max-height:calc(100vh - 28px);border-radius:30px;overflow:hidden;border:6px solid #1c1840;box-shadow:0 0 0 2px #3b347a,0 20px 60px #0009;background:#000}
+#cv{display:block;width:100%;height:100%}
+#hud{position:absolute;inset:0;pointer-events:none;font-family:'PS2P',monospace;text-shadow:0 2px 0 #141d3a}
+/* le titre */
+#titre{position:absolute;left:0;right:0;top:3.5%;text-align:center;opacity:0;transform:scale(1.8);transition:opacity .25s,transform .45s cubic-bezier(.2,1.6,.4,1)}
+#titre.on{opacity:1;transform:scale(1)}
+#titre b{display:block;font-size:30px;font-weight:400;color:#ffd75e;text-shadow:0 4px 0 #f24aa0,0 0 24px #ffd75e66}
+#titre span{display:block;margin-top:11px;font-size:10px;color:#fff}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#flash.on{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+/* les étiquettes au-dessus des voitures du podium */
+#etiq div{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:8px;padding:5px 7px;border-radius:7px;background:#141d3add;border:2px solid;opacity:0;transition:opacity .4s}
+#etiq div.on{opacity:1}
+#etiq div.moi{background:#ff3ec8;border-color:#fff;color:#fff}
+/* le reste du classement, sous le podium */
+#reste{position:absolute;left:18px;right:18px;top:41.5%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;opacity:0;transition:opacity .5s}
+#reste.on{opacity:1}
+#reste span{font-size:7px;padding:5px 7px;border-radius:6px;background:#141d3acc;border:1px solid #3b347a;color:#aab4d8}
+#reste span.moi{border-color:#ff3ec8;color:#fff}
+/* LA FEUILLE DES GAINS : elle monte sous le podium */
+#gains{position:absolute;left:0;right:0;bottom:0;height:53%;padding:18px 18px 16px;border-radius:26px 26px 0 0;background:linear-gradient(#1a1538f2,#0d0a20f7);
+  box-shadow:0 -2px 0 #ff3ec8,0 -16px 40px #0008;transform:translateY(105%);transition:transform .55s cubic-bezier(.2,1.2,.35,1);pointer-events:auto;display:flex;flex-direction:column;gap:10px}
+#gains.on{transform:none}
+.ligne{display:flex;justify-content:space-between;align-items:baseline;font-size:9px;opacity:0;transform:translateX(-18px);transition:opacity .3s,transform .3s}
+.ligne.on{opacity:1;transform:none}
+.ligne em{font-style:normal;color:#aab4d8;font-size:7px;margin-left:6px}
+.ligne b{font-weight:400;color:#7dff9b}
+.ligne.prime b{color:#ffd75e;font-size:12px}
+.ligne.prime.zero b{color:#5d6690;font-size:9px}
+#total{margin-top:2px;padding:10px 12px;border-radius:12px;background:#05240f;box-shadow:0 0 0 2px #23b853,0 0 18px #5ee37a44;display:flex;justify-content:space-between;align-items:center;opacity:0;transition:opacity .3s}
+#total.on{opacity:1}
+#total span{font-size:8px;color:#a7f0bd}
+#total b{font-weight:400;font-size:17px;color:#7dff9b;transform:skewX(-11deg)}
+/* le niveau de pilote */
+#pilote{display:flex;gap:12px;align-items:center;padding:8px 0 0;opacity:0;transition:opacity .3s}
+#pilote.on{opacity:1}
+#badge{flex:none;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:28px;color:#fff;background:var(--cl,#8a93b8);box-shadow:inset 0 -5px 0 #0005,0 0 0 2px #fff3,0 0 20px var(--cl,#8a93b8);transition:transform .3s}
+#badge.saute{animation:saute .7s}
+@keyframes saute{0%{transform:scale(1)}30%{transform:scale(1.45) rotate(-8deg)}60%{transform:scale(.9) rotate(4deg)}100%{transform:scale(1)}}
+#piloteD{flex:1;min-width:0}
+#piloteT{display:flex;justify-content:space-between;font-size:7px;color:#aab4d8;margin-bottom:7px}
+#piloteT b{font-weight:400;color:#fff}
+#barre{position:relative;height:16px;border-radius:8px;background:#141d3a;box-shadow:inset 0 0 0 2px #3b347a;overflow:hidden}
+#barre i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--cl,#8a93b8),#fff);width:0}
+#barre u{position:absolute;top:0;bottom:0;background:#ff4a64;opacity:.75;width:0}
+#delta{margin-top:7px;font-size:9px;text-align:right;min-height:12px}
+#delta.plus{color:#5ee37a}#delta.moins{color:#ff4a64}
+/* la bannière de promotion */
+#promo{position:absolute;left:14px;right:14px;top:22%;padding:16px 12px;border-radius:16px;text-align:center;background:#141d3af2;border:3px solid var(--cl,#ffd75e);box-shadow:0 0 40px var(--cl,#ffd75e);
+  font-size:9px;opacity:0;transform:scale(.4);transition:opacity .25s,transform .45s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+#promo.on{opacity:1;transform:scale(1)}
+#promo b{display:block;font-weight:400;font-size:19px;margin:10px 0;color:var(--cl,#ffd75e)}
+#promo small{display:block;font-size:7px;color:#ffd75e;margin-top:8px}
+/* les boutons, comme l'écran de mort du solo : MAISON | REJOUER */
+#boutons{margin-top:auto;display:flex;gap:10px;opacity:0;transition:opacity .3s}
+#boutons.on{opacity:1}
+#boutons div{height:52px;border-radius:12px;display:grid;place-items:center;font-size:11px}
+#maison{width:52px;background:#2a2452;box-shadow:inset 0 -4px 0 #0006}
+#rejouer{flex:1;background:linear-gradient(#fff0a0,#ffd75e 40%,#b87400);color:#4a2200;box-shadow:inset 0 -5px 0 #7a4400;transform:skewX(-11deg)}
+/* le panneau de réglage de la maquette */
+#panneau{width:340px;flex:none;max-height:100%;overflow:auto;padding-right:4px}
+#panneau h1{font:13px/1.6 'PS2P',monospace;color:#ffd75e;margin-bottom:6px;font-weight:400}
+#panneau p{color:#aab4d8;margin-bottom:12px;font-size:13px}
+.groupe{margin-bottom:12px}
+.groupe label{display:block;font-size:12px;color:#ffd75e;margin-bottom:5px}
+.choix{display:flex;flex-wrap:wrap;gap:5px}
+.choix button,#rejoue{background:#1c1840;color:#eef;border:1px solid #3b347a;border-radius:8px;padding:6px 10px;cursor:pointer;font:12px system-ui}
+.choix button.on{background:#ff3ec8;border-color:#fff}
+#rejoue{background:#ffd75e;color:#4a2200;font-weight:700;width:100%;padding:10px}
+table{border-collapse:collapse;font-size:11px;width:100%;margin-top:6px}
+td,th{border:1px solid #3b347a;padding:3px 4px;text-align:right}
+th{color:#ffd75e;font-weight:400}
+td:first-child,th:first-child{text-align:center}
+</style>
+</head>
+<body>
+<div id="tel">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <div id="titre"><b id="titreB">VICTOIRE !</b><span id="titreS">1ER SUR 8</span></div>
+    <div id="flash"></div><div id="etiq"></div>
+    <div id="reste"></div>
+    <div id="promo"><span id="promoH">PROMOTION !</span><b id="promoB">CLASSE D</b><span id="promoS">Nouvelles salles, primes plus grosses</span><small id="promoV">+ UNE VOITURE LEGENDAIRE AU GARAGE</small></div>
+    <div id="gains">
+      <div class="ligne" id="lPieces"><span>PIECES RAMASSEES<em id="lPiecesE"></em></span><b id="lPiecesB">+€ 0</b></div>
+      <div class="ligne prime" id="lPrime"><span>PRIME DE PODIUM<em id="lPrimeE"></em></span><b id="lPrimeB">+€ 0</b></div>
+      <div id="total"><span>VERSES AU COMPTE</span><b id="totalB">€ 0</b></div>
+      <div id="pilote">
+        <div id="badge">E</div>
+        <div id="piloteD">
+          <div id="piloteT"><span>NIVEAU DE PILOTE</span><b id="pilotePts">0 / 100</b></div>
+          <div id="barre"><u id="barreU"></u><i id="barreI"></i></div>
+          <div id="delta"></div>
+        </div>
+      </div>
+      <div id="boutons"><div id="maison">⌂</div><div id="rejouer">REJOUER</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="panneau">
+  <h1>FIN DE COURSE<br>SURVIVANT</h1>
+  <p>Le podium 3D, puis la feuille des gains : les pièces ramassées, la prime de podium, le total versé au compte, et le niveau de pilote qui monte ou descend. Aucun son.</p>
+  <div class="groupe"><label>Ta place</label><div class="choix" id="cPlace"></div></div>
+  <div class="groupe"><label>Voitures dans la course</label><div class="choix" id="cJoueurs"></div></div>
+  <div class="groupe"><label>Ta classe</label><div class="choix" id="cClasse"></div></div>
+  <div class="groupe"><label>Ton niveau de pilote avant la course</label><div class="choix" id="cPoints"></div></div>
+  <div class="groupe"><label>1re partie du jour (×2 sur les pièces)</label><div class="choix" id="cJour"></div></div>
+  <div class="groupe"><button id="rejoue">REJOUER L'ANIMATION</button></div>
+  <div class="groupe"><label>Les primes (proposition)</label><table id="tPrimes"></table></div>
+  <div class="groupe"><label>Points de pilote (course à 8)</label><table id="tPoints"></table></div>
+</div>
+
+<script src="../../VERSION%20PRINCIPALE/vendor/three.min.js"></script>
+<script>
+'use strict';
+/* ===== LES RÈGLES PROPOSÉES (à valider par Sacha) ===== */
+const REGLES={
+  CLASSES:['E','D','C','B','A','S'],
+  COULEURS:{E:'#8a93b8',D:'#5ee37a',C:'#00eaff',B:'#b58cff',A:'#ff3ec8',S:'#ffd75e'},
+  /* la prime de podium, en € : [1er, 2e, 3e] par classe */
+  PRIME:{E:[50000,20000,10000],D:[80000,32000,16000],C:[125000,50000,25000],B:[200000,80000,40000],A:[320000,130000,65000],S:[500000,200000,100000]},
+  /* les points de pilote gagnés ou perdus, de la 1re à la 8e place (course à 8) */
+  POINTS:{E:[30,22,16,10,6,3,0,-2],D:[28,20,14,8,2,-4,-8,-12],C:[26,18,12,5,-2,-8,-12,-16],B:[24,16,9,2,-5,-11,-16,-20],A:[22,14,6,-2,-9,-14,-19,-24],S:[20,11,3,-5,-12,-18,-24,-30]},
+  MONTEE:100,          /* 100 points : on monte de classe… */
+  ARRIVEE:20,          /* …et on arrive dans la nouvelle avec 20 points */
+  CHUTE:60             /* à 0 point, une course perdue fait redescendre, avec 60 points dans la classe d'en dessous */
+};
+/* les points d'une place dans une course à n voitures : la colonne de la course à 8 qui lui correspond */
+function points(classe,rang,n){ const L=REGLES.POINTS[classe]; if(n<=1)return L[0]; return L[Math.round((rang-1)*7/(n-1))]; }
+function prime(classe,rang,n){ return (rang<=3&&rang<Math.max(2,n))?REGLES.PRIME[classe][rang-1]:0; } /* jamais le dernier */
+
+/* ===== LA MAQUETTE ===== */
+/* les pièces d'une course par classe (illustration). MESURE (12/12, bots du multi sur la route d'une salle, sans le ×2 du jour) : le bot « tout public » 1 000 à 13 500 € (médiane ~3 700, 70 à 210 s), l'« expert » 20 000 € à 185 s et 200 000 € à 250 s : les gains montent très vite avec la durée */
+const PIECES=[3500,7000,15000,35000,80000,200000];
+const O={place:2,joueurs:8,classe:'E',points:85,jour:false};
+const PSEUDOS=['TOI','KEVINDU93','NOVA','LILOU_77','MAXRACER','ZORGLUB','PIXELLE','TURBOJO'];
+const TEINTES=[0xff3ec8,0x00eaff,0xffd75e,0x5ee37a,0xff7a2a,0xb58cff,0xff4a64,0xeef2ff];
+const $=function(id){ return document.getElementById(id); };
+const fmtE=function(v){ return '€ '+Math.round(v).toLocaleString('fr-FR').replace(/[  ]/g,' '); };
+
+/* la scène */
+const cv=$('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(2,devicePixelRatio));
+const S=new THREE.Scene(); S.background=new THREE.Color(0x120d2c); S.fog=new THREE.Fog(0x120d2c,30,70);
+const C=new THREE.PerspectiveCamera(55,1,.1,200);
+S.add(new THREE.HemisphereLight(0xbfd4ff,0x2a1840,1.0));
+const sol9=new THREE.DirectionalLight(0xffffff,1.1); sol9.position.set(6,12,8); S.add(sol9);
+const spot=new THREE.PointLight(0xff3ec8,1.4,30); spot.position.set(0,7,4); S.add(spot);
+/* le sol : un disque de route sombre avec un liseré */
+const sol=new THREE.Mesh(new THREE.CylinderGeometry(14,14,.4,48),new THREE.MeshLambertMaterial({color:0x1e1a3a})); sol.position.y=-.2; S.add(sol);
+const lis=new THREE.Mesh(new THREE.TorusGeometry(14,.12,6,64),new THREE.MeshBasicMaterial({color:0xff3ec8})); lis.rotation.x=Math.PI/2; S.add(lis);
+
+/* LE PODIUM : trois gros blocs qui SORTENT DU SOL, chacun avec sa voiture posée dessus (le 1er au milieu, le plus haut) */
+const BLOCS=[{rang:3,x:2.8,h:1.2,c:0xd98a4a},{rang:2,x:-2.8,h:1.8,c:0xcfd8ee},{rang:1,x:0,h:2.6,c:0xffd75e}];
+const podium=new THREE.Group(); S.add(podium);
+function chiffre(n,col){ /* le numéro peint sur la face du bloc */
+  const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
+  g.fillStyle='#'+col.toString(16).padStart(6,'0'); g.fillRect(0,0,128,128);
+  g.fillStyle='rgba(0,0,0,.28)'; g.font='bold 92px system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(String(n),64,70);
+  const t=new THREE.CanvasTexture(c); return new THREE.MeshLambertMaterial({map:t});
+}
+/* une voiture simple : caisse, habitacle, quatre roues */
+function voiture(col){
+  const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:col}),noir=new THREE.MeshLambertMaterial({color:0x111111}),vitre=new THREE.MeshLambertMaterial({color:0x26305a});
+  const c=new THREE.Mesh(new THREE.BoxGeometry(1.7,.55,2.7),mat); c.position.y=.55; g.add(c);
+  const h=new THREE.Mesh(new THREE.BoxGeometry(1.4,.45,1.3),vitre); h.position.set(0,1.02,-.15); g.add(h);
+  for(const sx of [-1,1])for(const sz of [-1,1]){ const r=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.3,14),noir); r.rotation.z=Math.PI/2; r.position.set(sx*.86,.33,sz*.88); g.add(r); }
+  return g;
+}
+/* chaque marche : un pied (bloc + voiture) qui monte, une onde de poussière au sol, un éclat de lumière */
+for(const b of BLOCS){
+  const m=new THREE.MeshLambertMaterial({color:b.c});
+  b.pied=new THREE.Group(); b.pied.position.set(b.x,-b.h-.4,0); podium.add(b.pied);
+  const bloc=new THREE.Mesh(new THREE.BoxGeometry(2.6,b.h,2.6),[m,m,m,m,chiffre(b.rang,b.c),m]); bloc.position.y=b.h/2; b.pied.add(bloc);
+  b.onde=new THREE.Mesh(new THREE.RingGeometry(1.5,1.9,40),new THREE.MeshBasicMaterial({color:b.c,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+  b.onde.rotation.x=-Math.PI/2; b.onde.position.set(b.x,.02,0); S.add(b.onde);
+  b.eclat=new THREE.PointLight(b.c,0,12); b.eclat.position.set(b.x,b.h+2,2.5); S.add(b.eclat);
+  b.debris=[]; for(let i=0;i<14;i++){ const d=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.16),new THREE.MeshLambertMaterial({color:i%2?0x2a2452:b.c})); d.visible=false; S.add(d); b.debris.push({m:d,v:new THREE.Vector3()}); }
+}
+let autos=[];
+/* les confettis (comme la pluie de billets du jeu : des rectangles qui tournent) */
+const CONF=[],confGeo=new THREE.PlaneGeometry(.18,.1);
+for(let i=0;i<180;i++){ const m=new THREE.Mesh(confGeo,new THREE.MeshBasicMaterial({color:TEINTES[i%TEINTES.length],side:THREE.DoubleSide})); m.visible=false; S.add(m); CONF.push({m:m,v:new THREE.Vector3(),w:new THREE.Vector3()}); }
+function confettis(){ for(const f of CONF){ f.m.visible=true; f.m.position.set((Math.random()-.5)*10,7+Math.random()*7,(Math.random()-.5)*6); f.v.set((Math.random()-.5)*1.2,-1.6-Math.random()*1.4,(Math.random()-.5)*1.2); f.w.set(Math.random()*6,Math.random()*6,Math.random()*6); } }
+
+/* ===== LA MISE EN SCÈNE (Sacha : « la caméra doit zoomer sur chaque voiture, le carré du podium sort du sol vers le haut, avec des effets de caméra bien stylés ») =====
+   Un plan par marche, du 3e au 1er : la caméra arrive en glissant, le bloc jaillit du sol (rebond, onde, débris, éclat, secousse), le nom s'affiche.
+   Le 3e : plan bas en travelling, caméra penchée. Le 2e : coup de fouet de l'autre côté, penchée dans l'autre sens. Le 1er : la caméra part du ras
+   du sol et MONTE AVEC LE BLOC (grue), effet vertigo (l'angle se resserre pendant qu'elle avance), puis le flash et les confettis. Enfin le plan large. */
+let PLANS=[],SORTIES=[],FIN_PLANS=0,secousse=0;
+function plans(){
+  const P=[],So=[]; let t=.15;
+  const b3=BLOCS[0],b2=BLOCS[1],b1=BLOCS[2],avec3=O.joueurs>=3;
+  if(avec3){ P.push({t0:t,d:1.6,de:[b3.x+5.6,.9,8.6],a:[b3.x+3.2,2.5,7.4],vDe:[b3.x,.5,0],vA:[b3.x,1.3,0],f0:62,f1:52,r0:.10,r1:.05}); So.push({b:b3,t:t+.35,d:.55}); t+=1.6; }
+  P.push({t0:t,d:1.6,de:[b2.x-5.9,.8,8.4],a:[b2.x-3.4,3.1,7.5],vDe:[b2.x,.8,0],vA:[b2.x,1.7,0],f0:64,f1:52,r0:-.12,r1:-.05}); So.push({b:b2,t:t+.3,d:.6}); t+=1.6;
+  P.push({t0:t,d:2.3,de:[0,.5,8.2],a:[1.3,4.8,9.6],vDe:[0,1.1,0],vA:[0,2.9,0],f0:74,f1:50,r0:0,r1:.04}); So.push({b:b1,t:t+.35,d:.85,roi:true}); t+=2.3;
+  P.push({t0:t,d:1.3,de:null,a:'large',f0:46,f1:55,r0:.04,r1:0}); FIN_PLANS=t+1.3;
+  PLANS=P; SORTIES=So;
+}
+const lisse=function(u){ return u<0?0:u>1?1:u*u*(3-2*u); };
+const rebond=function(u){ if(u<=0)return 0; if(u>=1)return 1; const c=1.9; return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2); }; /* sort, dépasse, se pose */
+function vueLarge(t){ const ang=Math.sin(t*.25)*.3,d=19; return {p:[Math.sin(ang)*d,5.5,Math.cos(ang)*d],v:[0,-2.5,0]}; }
+function poseCamera(t){
+  let P=null; for(const x of PLANS)if(t>=x.t0)P=x;
+  if(!P||t>=FIN_PLANS){ const L=vueLarge(t); C.position.set(L.p[0],L.p[1],L.p[2]); C.up.set(0,1,0); C.lookAt(L.v[0],L.v[1],L.v[2]); if(C.fov!==55){ C.fov=55; C.updateProjectionMatrix(); } return; }
+  const u=lisse((t-P.t0)/P.d),mix=function(a,b){ return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]; };
+  let p,v;
+  if(P.a==='large'){ /* du dernier gros plan au plan large */ const L=vueLarge(t),Q=PLANS[PLANS.length-2]; p=mix(Q.a,L.p); v=mix(Q.vA,L.v); }
+  else{ p=mix(P.de,P.a); v=mix(P.vDe,P.vA); }
+  const k=secousse*secousse; p[0]+=(Math.random()-.5)*k*.5; p[1]+=(Math.random()-.5)*k*.5;
+  const r=P.r0+(P.r1-P.r0)*u; C.position.set(p[0],p[1],p[2]); C.up.set(Math.sin(r),Math.cos(r),0); C.lookAt(v[0],v[1],v[2]);
+  C.fov=P.f0+(P.f1-P.f0)*u; C.updateProjectionMatrix();
+}
+function sortie(So,t){ /* le bloc So.b à l'instant t */
+  const b=So.b,u=(t-So.t)/So.d;
+  b.pied.position.y=-b.h-.4+(b.h+.4)*rebond(u);
+  if(u>=.55&&!So.boum){ So.boum=true; secousse=So.roi?1:.7; b.eclat.intensity=So.roi?9:5;
+    for(const d of b.debris){ d.m.visible=true; d.m.position.set(b.x+(Math.random()-.5)*2.6,.1,(Math.random()-.5)*2.6); d.v.set((Math.random()-.5)*5,3+Math.random()*4,(Math.random()-.5)*5); }
+    const e=document.querySelector('#etiq div[data-rang="'+b.rang+'"]'); if(e)e.classList.add('on');
+    if(So.roi){ confettis(); flash(); } }
+  if(So.boum){ const w=Math.min(1,(t-So.t-So.d*.55)/.7); b.onde.scale.setScalar(1+w*2.2); b.onde.material.opacity=.8*(1-w); }
+}
+function flash(){ const f=$('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+
+/* ===== LE DÉROULÉ ===== */
+let t0=0,etat=null,minuteurs=[];
+function apres(ms,f){ minuteurs.push(setTimeout(f,ms)); }
+function classement(){ /* la place du joueur, les autres autour (personne n'est marqué BOT) */
+  const L=[]; let k=1;
+  for(let r=1;r<=O.joueurs;r++){ if(r===O.place)L.push({rang:r,nom:'TOI',col:TEINTES[0],moi:true}); else{ L.push({rang:r,nom:PSEUDOS[k],col:TEINTES[k%TEINTES.length],moi:false}); k++; } }
+  return L;
+}
+function calcul(){
+  const ci=REGLES.CLASSES.indexOf(O.classe),pieces=Math.round((O.jour?2:1)*PIECES[ci]*(1.2-.1*O.place)),pr=prime(O.classe,O.place,O.joueurs);
+  const d=points(O.classe,O.place,O.joueurs);
+  let classe=O.classe,pts=O.points+d,promo=null;
+  if(pts>=REGLES.MONTEE&&ci<5){ classe=REGLES.CLASSES[ci+1]; promo='monte'; pts=REGLES.ARRIVEE+(pts-REGLES.MONTEE); }
+  else if(pts>=REGLES.MONTEE){ /* en S, les points continuent : c'est le futur classement */ }
+  else if(pts<0&&ci>0&&O.points<=0){ classe=REGLES.CLASSES[ci-1]; promo='descend'; pts=REGLES.CHUTE; }
+  else if(pts<0)pts=0;
+  return {pieces,pr,d,classe,pts,promo};
+}
+function viderEtat(){
+  for(const m of minuteurs)clearTimeout(m); minuteurs=[];
+  for(const a of autos)a.parent.remove(a); autos=[];
+  for(const f of CONF)f.m.visible=false;
+  for(const b of BLOCS){ b.pied.position.y=-b.h-.4; b.pied.visible=true; b.onde.material.opacity=0; b.eclat.intensity=0; for(const d of b.debris)d.m.visible=false; }
+  for(const id of ['titre','reste','gains','total','pilote','boutons','promo'])$(id).classList.remove('on');
+  for(const id of ['lPieces','lPrime'])$(id).classList.remove('on');
+  $('etiq').innerHTML=''; $('delta').textContent=''; $('delta').className=''; secousse=0;
+}
+function jouer(){
+  viderEtat();
+  const L=classement(),K=calcul(); etat={L,K};
+  plans();
+  const etiq=$('etiq');
+  for(const b of BLOCS){
+    const c=L.find(function(x){ return x.rang===b.rang; });
+    if(!c){ b.pied.visible=false; continue; }
+    const a=voiture(c.col); a.position.y=b.h; a.rotation.y=b.rang===1?0:(b.x<0?.35:-.35); a.userData={rang:b.rang,b:b};
+    b.pied.add(a); autos.push(a);
+    const d=document.createElement('div'); d.textContent=c.nom; d.style.borderColor='#'+c.col.toString(16).padStart(6,'0'); if(c.moi)d.className='moi'; d.dataset.rang=b.rang; etiq.appendChild(d);
+  }
+  const reste=$('reste'); reste.innerHTML='';
+  for(const c of L)if(c.rang>3){ const s=document.createElement('span'); s.textContent=c.rang+'E '+c.nom; if(c.moi)s.className='moi'; reste.appendChild(s); }
+  $('titreB').textContent=O.place===1?'VICTOIRE !':O.place<=3?'PODIUM !':'COURSE TERMINEE';
+  $('titreS').textContent=(O.place===1?'1ER':O.place+'E')+' SUR '+O.joueurs;
+  t0=performance.now();
+  const T=Math.round(FIN_PLANS*1000);
+  apres(T-300,function(){ $('titre').classList.add('on'); $('reste').classList.add('on'); });
+  /* la feuille des gains */
+  apres(T+700,function(){ $('gains').classList.add('on'); });
+  apres(T+1200,function(){ $('lPiecesE').textContent=O.jour?'×2 DU JOUR':''; $('lPieces').classList.add('on'); compte($('lPiecesB'),K.pieces,'+',500); });
+  apres(T+1700,function(){ const z=K.pr<=0; $('lPrime').classList.toggle('zero',z); $('lPrimeE').textContent=z?'':'CLASSE '+O.classe; $('lPrimeB').textContent=z?'— (PODIUM SEULEMENT)':'+€ 0'; $('lPrime').classList.add('on'); if(!z)compte($('lPrimeB'),K.pr,'+',700); });
+  apres(T+2500,function(){ $('total').classList.add('on'); compte($('totalB'),K.pieces+K.pr,'',800); });
+  apres(T+3400,function(){ niveau(K); });
+}
+function compte(el,v,pre,ms){ const a=performance.now(); (function f(){ const u=Math.min(1,(performance.now()-a)/ms),e=1-Math.pow(1-u,3); el.textContent=(pre?pre:'')+fmtE(v*e); if(u<1)requestAnimationFrame(f); })(); }
+function poseBarre(classe,pts,perte){
+  const col=REGLES.COULEURS[classe];
+  $('pilote').style.setProperty('--cl',col); $('badge').style.setProperty('--cl',col); $('badge').textContent=classe;
+  $('barreI').style.width=Math.min(100,pts)+'%'; $('pilotePts').textContent=(classe==='S'?pts:Math.min(100,pts))+(classe==='S'?' PTS':' / 100');
+  $('barreU').style.left=Math.min(100,pts)+'%'; $('barreU').style.width=(perte||0)+'%';
+}
+function niveau(K){
+  $('pilote').classList.add('on');
+  poseBarre(O.classe,O.points);
+  const d=K.d,del=$('delta');
+  del.textContent=(d>0?'+':'')+d+' POINTS'+(d===0?'':''); del.className=d>0?'plus':d<0?'moins':'';
+  /* la barre glisse vers sa nouvelle valeur (dans la classe de départ) */
+  const cible=Math.max(0,O.points+d),a=performance.now();
+  (function f(){
+    const u=Math.min(1,(performance.now()-a)/900),e=1-Math.pow(1-u,3),v=O.points+(cible-O.points)*e;
+    $('barreI').style.width=Math.min(100,v)+'%'; $('pilotePts').textContent=Math.round(Math.min(O.classe==='S'?1e9:100,v))+(O.classe==='S'?' PTS':' / 100');
+    if(d<0){ $('barreU').style.left=Math.min(100,v)+'%'; $('barreU').style.width=Math.max(0,(O.points-v))+'%'; }
+    if(u<1)requestAnimationFrame(f); else apresBarre(K);
+  })();
+}
+function apresBarre(K){
+  if(K.promo){
+    const col=REGLES.COULEURS[K.classe],p=$('promo');
+    p.style.setProperty('--cl',col);
+    $('promoH').textContent=K.promo==='monte'?'PROMOTION !':'RETROGRADE';
+    $('promoB').textContent='CLASSE '+K.classe;
+    $('promoS').textContent=K.promo==='monte'?'Nouvelles salles, primes plus grosses':'Reviens plus fort : '+REGLES.CHUTE+' points pour remonter';
+    $('promoV').style.display=K.promo==='monte'?'':'none';
+    apres(250,function(){ p.classList.add('on'); $('badge').classList.remove('saute'); void $('badge').offsetWidth; $('badge').classList.add('saute'); poseBarre(K.classe,K.pts); if(K.promo==='monte')confettis(); });
+    apres(2700,function(){ p.classList.remove('on'); $('boutons').classList.add('on'); });
+  } else apres(250,function(){ $('boutons').classList.add('on'); });
+}
+
+/* ===== L'IMAGE ===== */
+function taille(){ const t=$('tel'),w=t.clientWidth,h=t.clientHeight; R.setSize(w,h,false); C.aspect=w/h; C.updateProjectionMatrix(); }
+addEventListener('resize',taille); taille();
+const v3=new THREE.Vector3();
+let avant=0;
+function image(now){
+  requestAnimationFrame(image);
+  const t=(now-t0)/1000,dt=Math.min(.05,(now-(avant||now))/1000); avant=now;
+  for(const So of SORTIES)sortie(So,t);
+  secousse=Math.max(0,secousse-dt*2.6);
+  poseCamera(t);
+  for(const b of BLOCS){ b.eclat.intensity=Math.max(0,b.eclat.intensity-dt*9);
+    for(const d of b.debris){ if(!d.m.visible)continue; d.v.y-=14*dt; d.m.position.addScaledVector(d.v,dt); d.m.rotation.x+=dt*7; d.m.rotation.z+=dt*5; if(d.m.position.y<-.3)d.m.visible=false; } }
+  /* la voiture du 1er tourne sur elle-même une fois posée */
+  for(const a of autos)if(a.userData.rang===1){ const So=SORTIES.find(function(x){ return x.roi; }); const w=So?t-So.t-So.d:-1; a.rotation.y=w>0?(w<1.1?lisse(w/1.1)*Math.PI*2:Math.sin((w-1.1)*.9)*.25):0; }
+  for(const f of CONF){ if(!f.m.visible)continue; f.m.position.addScaledVector(f.v,dt); f.m.rotation.x+=f.w.x*dt; f.m.rotation.y+=f.w.y*dt; if(f.m.position.y<-.5)f.m.visible=false; }
+  spot.intensity=1.2+Math.sin(t*3)*.3;
+  R.render(S,C);
+  /* les étiquettes suivent les voitures */
+  const W=cv.clientWidth,H=cv.clientHeight;
+  for(const d of $('etiq').children){ const a=autos.find(function(x){ return x.userData.rang===+d.dataset.rang; }); if(!a)continue; a.getWorldPosition(v3); v3.y+=1.8; v3.project(C); d.style.left=((v3.x+1)/2*W)+'px'; d.style.top=((1-v3.y)/2*H)+'px'; d.style.visibility=v3.z<1?'':'hidden'; }
+}
+requestAnimationFrame(image);
+
+/* ===== LE PANNEAU ===== */
+function boutons(id,vals,cle,lib){
+  const b=$(id); b.innerHTML='';
+  for(const v of vals){ const x=document.createElement('button'); x.textContent=lib?lib(v):v; x.className=O[cle]===v?'on':''; x.onclick=function(){ O[cle]=v; if(cle==='joueurs'&&O.place>v)O.place=v; panneau(); jouer(); }; b.appendChild(x); }
+}
+function panneau(){
+  boutons('cPlace',[1,2,3,4,5,6,7,8].filter(function(n){ return n<=O.joueurs; }),'place',function(n){ return n===1?'1er':n+'e'; });
+  boutons('cJoueurs',[2,3,4,5,6,7,8],'joueurs');
+  boutons('cClasse',REGLES.CLASSES,'classe');
+  boutons('cPoints',[0,10,50,85,95],'points',function(n){ return n+' pts'; });
+  boutons('cJour',[false,true],'jour',function(v){ return v?'oui':'non'; });
+  let h='<tr><th></th><th>1er</th><th>2e</th><th>3e</th></tr>';
+  for(const c of REGLES.CLASSES)h+='<tr><td>'+c+'</td>'+REGLES.PRIME[c].map(function(v){ return '<td>'+(v/1000)+' k</td>'; }).join('')+'</tr>';
+  $('tPrimes').innerHTML=h;
+  h='<tr><th></th>'+[1,2,3,4,5,6,7,8].map(function(n){ return '<th>'+n+'</th>'; }).join('')+'</tr>';
+  for(const c of REGLES.CLASSES)h+='<tr><td>'+c+'</td>'+REGLES.POINTS[c].map(function(v){ return '<td style="color:'+(v>0?'#5ee37a':v<0?'#ff4a64':'#aab4d8')+'">'+(v>0?'+':'')+v+'</td>'; }).join('')+'</tr>';
+  $('tPoints').innerHTML=h;
+}
+$('rejoue').onclick=jouer;
+window.maq={jouer:jouer,opt:function(o){ Object.assign(O,o||{}); panneau(); jouer(); },regles:REGLES,points:points,prime:prime};
+panneau(); jouer();
+</script>
+</body>
+</html>

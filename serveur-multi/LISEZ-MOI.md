@@ -11,6 +11,27 @@ JOUER → SURVIVANT → créer une salle → ajouter des bots → LANCER. Sur or
 Deux onglets du même navigateur ne peuvent pas jouer ensemble (le jeu n'accepte qu'un onglet actif) : prendre deux
 navigateurs, ou un téléphone.
 
+## La page d'essai (12/12) : un bouton par palier
+Double-clic sur `LANCER-ESSAI.cmd` : le serveur démarre s'il ne tourne pas et http://localhost:8787/essai s'ouvre.
+- Un bouton **PALIER N** par palier qui a des bots enregistrés. Il ouvre le jeu ; un clic sur l'intro, puis tout se fait seul : salle, 7 bots, course.
+- Derrière le bouton : `/?dev=1&lecon=non&plaque=0&essai=1&palier=N&carte=nuages&bots=7`. `?palier=` et `?carte=` marchent aussi sans `essai` (parcours à la main).
+- `/routes` rend la liste des routes de bots (JSON) ; le dossier `bots/` y est relu à chaque visite.
+
+### Le palier de la salle
+L'hôte lance avec un palier de départ (1 à 30, 1 par défaut). Le serveur le donne à tous dans `depart` ; chez chacun la piste se bâtit à ce palier
+(puis +3 par zone) et la voiture part avec le moteur de ce palier. Une trace de bot ne vaut que sur SA piste : il faut donc une route enregistrée
+par palier (`bots/nuages-510101-p2.json`…). Sans route pour le palier demandé, les bots sont factices (ils ne suivent pas la route).
+```
+node outils/multi/enregistrer-bot.cjs --ecurie <arbre bots-ecurie> --carte nuages --graine 510101 --palier 2 --variantes 4 --tmax 240
+node serveur-multi/tests/bots-traces.cjs --carte nuages --palier 2 --bots 7
+```
+Quand le Xeon livrera un pilote par palier dans `ml/paquet/`, `--pilote <niveau>` choisit lequel enregistrer à chaque palier : rien d'autre ne change.
+
+### La version Vercel de la branche
+`vercel.json` autorise le déploiement de la branche `multijoueur` (un aperçu Vercel, pas le site public). Vercel ne tient pas de salles :
+depuis une page `*.vercel.app`, le jeu parle au serveur de CE PC (`ws://localhost:8787`, donc `LANCER-SERVEUR.cmd` ouvert). D'un autre appareil :
+ajouter `?serveur=wss://…` (l'adresse du tunnel). L'adresse fixe du lancement ira dans `MULTI.ADRESSE` (`code/multi/multi-coeur.js`).
+
 ## Jouer à plusieurs par Internet (répétition)
 
 **Un double-clic : `LANCER-REPETITION.cmd`.** Il démarre le serveur dans sa fenêtre (s'il ne tourne pas déjà), ouvre un tunnel rapide
@@ -52,7 +73,7 @@ lien** (`MULTI.veille`, `code/multi/multi-coeur.js`) : 3,5 s sans rien recevoir 
 | Variable | Effet |
 |---|---|
 | `PORT` | le port (8787) |
-| `CHOCS=1` | allume les chocs entre voitures pour toutes les salles (coupés par défaut) |
+| `CHOCS=0` | coupe les chocs entre voitures (allumés par défaut depuis le 12/12 : coups d'épaule, auto-tamponneuse, coup de bélier) |
 | `BOTS` | le dossier des courses de bots (`serveur-multi/bots`, voir son LISEZ-MOI) |
 | `JEU` | le dossier du jeu servi (`VERSION PRINCIPALE`) |
 | `ORIGINES` | les sites autorisés à se connecter, séparés par des virgules (vide : tous) |
@@ -65,9 +86,10 @@ en tête de `serveur.cjs`. `http://localhost:8787/sante` dit si le serveur tourn
 
 ```
 node tests/charge.cjs --duree 20     8 faux clients : salles, coupures, reprise, cadence et latence du relais
-node tests/clients-reels.cjs         4 vrais jeux sans écran : même piste pour tous, écart affiché ↔ vrai
+node tests/clients-reels.cjs         4 vrais jeux sans écran : même piste pour tous, écart affiché ↔ vrai AU PRÉSENT (M22)
+                                     [--latence 70] réseau simulé (ms, chaque sens) · [--sortie f.json] les mesures brutes
 node tests/bots-traces.cjs           1 vrai jeu + des bots rejoués : sur la route, morts à l'heure, classement
-node tests/chocs.cjs                 l'arbitrage des chocs (faux clients)
+node tests/chocs.cjs                 l'arbitrage des chocs (faux clients) : protections 3 s / 1 s, coup de bélier, CHOCS=0
 node tests/couperet.cjs              le couperet par classe : le moins loin explose à l'heure, classe de la salle, table des durées
 node tests/chocs-reels.cjs           2 vrais jeux qui se touchent (sensible à la charge du PC : à relancer seul s'il rate)
 node tests/lien-muet.cjs             1 vrai jeu dont le lien devient muet en pleine course : il le refait seul (--sans : le témoin, qui doit rater)
@@ -78,3 +100,7 @@ node tests/tunnel.cjs --adresse https://….trycloudflare.com [--duree 300]
                                      par l'adresse publique : page entière et identique, cache, salle, cadence, latence, coupures
 node tests/qr.cjs                    le QR code de l'adresse, relu par un vrai lecteur (demande `npm install --no-save jsqr`)
 ```
+
+## Le banc des chocs (12/12)
+`BANC-CHOCS.cmd` (double-clic) : serveur sur le port 8790 et le jeu ouvert en `?banc=chocs`. Crée une salle SURVIVANT : un 2e joueur, le SPARRING, entre tout seul.
+Le panneau en haut à gauche règle en direct la force, qui gagne, le réseau simulé, le sparring (ATTAQUE : coups d'épaule et une charge nitro par derrière ; CIBLE : il roule devant, tiens la nitro 1 s et rentre-lui dedans) et l'affichage des autres (au présent ou l'ancien, 120 ms en retard). Le journal montre chaque choc (genre, rôle, écart de vitesse, ta nitro).
