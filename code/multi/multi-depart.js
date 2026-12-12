@@ -25,7 +25,11 @@
    multi-ecrans.js (chargement, présentation, noms des bots) ; serveur-multi/serveur.cjs (decompteMs : 7 s, le temps des cinq feux).
    LES CAISSES DES AUTRES (MULTI.maille, remplacée ici) : une silhouette basse à la couleur et aux cotes de leur voiture (le vrai modèle reste à faire).
    Les bots enregistrés partent tous du même point : on les montre sur leur case, puis ils glissent vers leur trace en 2,5 s après leur départ.
-   window.dbgDepart() : l'état ; dbgDepart('route') : la forme des 250 premiers mètres (cap et dénivelé). */
+   window.dbgDepart() : l'état ; dbgDepart('route') : la forme des 250 premiers mètres (cap et dénivelé) ; dbgDepart('air') : brume, exposition, bloom, ciel, nuages, lumières ;
+   dbgDepartSans() : la liste des pièces du décor, dbgDepartSans('1',true) en cache une, dbgDepartSans('decor',true) tout, dbgDepartSans('eclat',k) règle leur valeur (D.ECLAT).
+   (2026-12-12, passe PIXELS, Sacha : « pas en pixels… les feux rouges, ils sont ronds et ils sont en superposition » — « FIGURE et GAZ en gros, c'est nul » — « du violet dans
+   les nuages au début ») : feux carrés (portique et HUD, un seul jeu à l'écran à la fois), fumée carrée, ballons à facettes, toiles nettes, étiquettes qui ne se chevauchent
+   plus, le décor sous le seuil du bloom (D.ECLAT : c'était le violet), le HUD de course effacé jusqu'au GO ; l'habillage est à la fin de css/multi.css. */
 MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
@@ -170,7 +174,7 @@ MULTI.D=(function(){
   };
 
   /* ----- LE DÉCOR : un module posé en tête de piste, le même pour toutes les cartes ----- */
-  const toile=function(w,h,dessin){ const c=document.createElement('canvas'); c.width=w; c.height=h; dessin(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; };
+  const toile=function(w,h,dessin){ const c=document.createElement('canvas'); c.width=w; c.height=h; dessin(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.anisotropy=4; t.magFilter=THREE.NearestFilter; /* de près : des pixels nets, pas un texte lissé */ return t; };
   const banniere=function(texte,fond,encre){ return toile(1024,192,function(x,w,h){ x.fillStyle=fond; x.fillRect(0,0,w,h); x.fillStyle='#ffd75e'; x.fillRect(0,0,w,10); x.fillRect(0,h-10,w,10);
     x.font='82px "Press Start 2P", monospace'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#141d3a'; x.fillText(texte,w/2+7,h/2+12); x.fillStyle=encre; x.fillText(texte,w/2,h/2+5); }); };
   const lisse=function(c){ return new THREE.MeshBasicMaterial({color:c}); };
@@ -214,13 +218,16 @@ MULTI.D=(function(){
     for(const sg of [1,-1]){ const p=new THREE.Mesh(pan,new THREE.MeshBasicMaterial({map:tex})); p.position.set(0,12.6,sg*.6); if(sg<0)p.rotation.y=Math.PI; g.add(p); }
     /* LES CINQ FEUX, sous la poutre, tournés vers la grille (derrière la ligne : −z) */
     boite(12.4,2.5,.8,mat(0x141d3a),0,9.4,0,g);
-    const disque=new THREE.CircleGeometry(.85,24); D.feux=[]; D.halos=[];
-    for(let i=0;i<5;i++){
-      const f=new THREE.Mesh(disque,lisse(0x33204a)); f.position.set((2-i)*2.35,9.4,-.42); /* (2-i) : le 1er feu à GAUCHE vu de la grille (l'axe x du repère pointe à gauche de l'écran) */ f.rotation.y=Math.PI; g.add(f); D.feux.push(f);
-      const h=new THREE.Sprite(new THREE.SpriteMaterial({map:halo(),color:0xff2f55,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); h.scale.set(3.2,3.2,1); h.position.set((2-i)*2.35,9.4,-.9); g.add(h); D.halos.push(h);
+    /* (2026-12-12, Sacha : « les feux rouges, ils sont ronds et ils sont en superposition ») des feux en PIXELS : un carré dans son cadre d'encre, un reflet carré quand il
+       s'allume — ni disque, ni halo flou (le halo additif passait en plus dans le bloom). Éteints : bleu nuit (ils étaient violets). */
+    const carre=new THREE.PlaneGeometry(1.5,1.5), cadre=new THREE.PlaneGeometry(1.94,1.94), reflet=new THREE.PlaneGeometry(.36,.36), encre=lisse(0x05060f), clair=lisse(0xffc2cc), fg=new THREE.Group(); D.feux=[]; D.halos=[]; D.feuxG=fg; g.add(fg);
+    for(let i=0;i<5;i++){ const xx=(2-i)*2.35; /* (2-i) : le 1er feu à GAUCHE vu de la grille (l'axe x du repère pointe à gauche de l'écran) */
+      const k=new THREE.Mesh(cadre,encre); k.position.set(xx,9.4,-.41); k.rotation.y=Math.PI; fg.add(k);
+      const f=new THREE.Mesh(carre,lisse(D.FEU_0)); f.position.set(xx,9.4,-.43); f.rotation.y=Math.PI; fg.add(f); D.feux.push(f);
+      const h=new THREE.Mesh(reflet,clair); h.position.set(xx+.39,9.79,-.45); h.rotation.y=Math.PI; h.visible=false; fg.add(h); D.halos.push(h);
     }
     /* les ballons aux piliers */
-    const cols=[0xff3ec8,0xffd75e,D.accent], nbB=allege()?7:11, bal=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,9),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x331a2a}),2*nbB), cc=new THREE.Color();
+    const cols=[0xff3ec8,0xffd75e,D.accent], nbB=allege()?7:11, bal=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x331a2a,flatShading:true}),2*nbB), cc=new THREE.Color();
     let r=hache('ballons'+MULTI.graine),ib=0; const rnd=function(){ r=Math.imul(r^(r>>>15),2246822519)>>>0; r=(r^(r>>>13))>>>0; return (r%10000)/10000; };
     for(const sg of [-1,1])for(let k=0;k<nbB;k++){ o.position.set(sg*(R+1.2)+(rnd()-.5)*3.4,13.6+rnd()*3.6,(rnd()-.5)*3); o.rotation.set(0,0,0); o.scale.set(.85,1.05,.85); o.updateMatrix(); bal.setMatrixAt(ib,o.matrix); bal.setColorAt(ib,cc.setHex(cols[k%3])); ib++; }
     g.add(bal); par.add(g);
@@ -251,7 +258,7 @@ MULTI.D=(function(){
   };
   const dirigeables=function(par){
     const pub=banniere('CASH CAR','#141d3a','#ffd75e'), L=allege()?[{x:-95,y:52,z:260}]:[{x:-95,y:52,z:260},{x:120,y:70,z:380}];
-    for(const d of L){ const z=new THREE.Group(); const c=new THREE.Mesh(new THREE.SphereGeometry(10,20,14),mat(0xf24aa0,{emissive:0x441030})); c.scale.set(1,1,2.6); z.add(c);
+    for(const d of L){ const z=new THREE.Group(); const c=new THREE.Mesh(new THREE.SphereGeometry(10,12,8),mat(0xf24aa0,{emissive:0x441030,flatShading:true})); c.scale.set(1,1,2.6); z.add(c);
       const p=new THREE.Mesh(new THREE.PlaneGeometry(30,5.6),new THREE.MeshBasicMaterial({map:pub,side:THREE.DoubleSide})); p.rotation.y=Math.PI/2; p.position.x=10.4; z.add(p);
       z.position.set(d.x,d.y,d.z); par.add(z); }
   };
@@ -277,22 +284,29 @@ MULTI.D=(function(){
   /* LA FUMÉE (la mienne : celle du jeu est figée tant que la partie est en pause) */
   const FUM=[];
   const fumeeCree=function(par){ FUM.length=0; const n=allege()?18:30;
-    for(let i=0;i<n;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:halo(),color:0xc8b8e8,transparent:true,opacity:0,depthWrite:false})); s.visible=false; par.add(s); FUM.push({s:s,v:V(),vie:0,t0:1,tail:1}); } };
+    for(let i=0;i<n;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({color:0xe6eaf0,transparent:true,opacity:0,depthWrite:false})); /* (12/12) des bouffées CARRÉES, gris clair : la tache floue lavande n'était pas dans le style du jeu */ s.visible=false; par.add(s); FUM.push({s:s,v:V(),vie:0,t0:1,tail:1}); } };
   let fumI=0;
   const fumer=function(pos,q,dense){ /* deux bouffées aux roues arrière de la caisse (pos, q) */
     for(const sg of [-1,1]){ const f=FUM[fumI++%FUM.length]; if(!f)return;
       v1.set(sg*1.05,.35,-1.7).applyQuaternion(q).add(pos); f.s.position.copy(v1);
       f.v.set(sg*(.8+Math.random()*1.4),.6+Math.random()*1.1,-(1.2+Math.random()*2)).applyQuaternion(q);
-      f.vie=f.t0=(dense?1.1:.7)+Math.random()*.4; f.tail=dense?1.4:.9; f.s.visible=true; f.s.material.color.setHex(dense?0xb8a8d8:0xd9d0ff); f.dense=dense; }
+      f.vie=f.t0=(dense?1.1:.7)+Math.random()*.4; f.tail=dense?.8:.5; f.s.visible=true; f.s.material.color.setHex(dense?0xc4cad4:0xeef1f5); f.dense=dense; }
   };
   const fumeeTick=function(dt){ for(const f of FUM){ if(f.vie<=0){ if(f.s.visible)f.s.visible=false; continue; } f.vie-=dt; const u=1-f.vie/f.t0;
     f.s.position.addScaledVector(f.v,dt); f.v.multiplyScalar(Math.exp(-dt*1.5)); const t=f.tail*(1+u*2.6); f.s.scale.set(t,t,1); f.s.material.opacity=Math.max(0,(1-u)*(f.dense?.62:.42)); } };
 
+  D.FEU_0=0x1b2350; D.FEU_1=0xff2f55;
+  /* (2026-12-12, Sacha : « il y a du violet dans les nuages au début ») MESURÉ sur la carte nuages, décor affiché / caché à caméra égale : les matières du décor sont sans
+     éclairage (MeshBasicMaterial) et à pleine valeur — le damier blanc, les drapeaux, les néons roses et bleus, les confettis dépassaient le seuil du bloom, qui
+     étalait un voile rose-bleu (violet) sur tout le ciel et les nuages jusqu'au départ. Leur valeur est ramenée sous le seuil, une fois, à la construction. */
+  D.ECLAT=.66;
+  D.eclat=function(g,k){ const vus=[]; g.traverse(function(o){ const m=o.material; if(!m||!m.isMeshBasicMaterial||vus.indexOf(m)>=0)return; vus.push(m); if(!m.userData.c0)m.userData.c0=m.color.clone(); m.color.copy(m.userData.c0).multiplyScalar(k); }); return vus.length; };
   D.batir=function(){
     const R=typeof ROAD_HALF!=='undefined'?ROAD_HALF:28;
     const g=new THREE.Group(); g.name='ligneDepart';
     const rep=new THREE.Group(); rep.position.copy(LG.p); v1.crossVectors(LG.n,LG.t).normalize(); m4.makeBasis(v1,LG.n,LG.t); rep.quaternion.setFromRotationMatrix(m4); g.add(rep); D.repere=rep;
     g.add(sol(R)); portique(R,rep); g.add(fete(R)); dirigeables(rep); D.conf=confettis(R,rep); fumeeCree(g);
+    D.eclat(g,D.ECLAT);
     return g;
   };
 
@@ -427,7 +441,7 @@ MULTI.D=(function(){
 
     /* --- l'air de la carte : la brume, le contre-jour et l'œil qui s'adapte (maps/nuages-vitrail.js, updateClouds) ne se calculent que dans la
        simulation, figée jusqu'au GO : sans ça, la grille gardait la lumière du MENU, puis basculait d'un coup au départ (MESURÉ, ville d'orage) --- */
-    if(avant)try{ updateClouds(dt,tS!=null?tS:now/1000); }catch(e){}
+    if(avant&&!D.dbgSansAir)try{ updateClouds(dt,tS!=null?tS:now/1000); }catch(e){}
     /* --- la caméra, avant le départ --- */
     let cine=false;
     if(avant&&D.prete){
@@ -487,7 +501,9 @@ MULTI.D=(function(){
 
     /* --- le décor : feux, drapeaux, confettis, fumée --- */
     if(D.decor){
-      D.feux.forEach(function(m,i){ const on=i<f.n; m.material.color.setHex(on?0xff2f55:0x33204a); D.halos[i].material.opacity=on?.75:0; });
+      D.feux.forEach(function(m,i){ const on=i<f.n; m.material.color.setHex(on?D.FEU_1:D.FEU_0); D.halos[i].visible=on; });
+      /* UN SEUL jeu de feux à l'écran : pendant le décompte, ceux du HUD (#mdFeux) ; ceux du portique, que la caméra de départ cadre juste derrière eux, s'effacent (ils restent pour les plans de la présentation et après le GO) */
+      if(D.feuxG)D.feuxG.visible=!(avant&&t0&&h>=f.L1-700);
       const tw=now/1000; D.drapeaux.forEach(function(m){ q1.setFromAxisAngle(ax.set(0,1,0),Math.sin(tw*3+m.userData.k*1.7)*.3*m.userData.sg); m.quaternion.copy(m.userData.q0).multiply(q1); });
       if(D.conf)animConfettis(D.conf,tw-(D.tP0||now)/1000,D.lache?(now-D.confT0)/1000:-1);
       fumeeTick(dt);
@@ -499,28 +515,46 @@ MULTI.D=(function(){
 
   /* ----- les étiquettes au-dessus des autres : pseudo à leur couleur, BOT en petit ----- */
   D.etiq={};
+  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0;
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
     const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
+    EQ.length=0;
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; let e=D.etiq[id];
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
-      const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; }
+      const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; e._w=0; }
       const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false);
       if(vu){ v3.set(0,2.7,0).applyQuaternion(M.quaternion).add(M.position); const loin=camera.position.distanceTo(v3); v3.project(camera);
         vu=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1&&loin<140;
-        if(vu){ e.style.transform='translate('+((v3.x+1)/2*W).toFixed(1)+'px,'+((1-v3.y)/2*H).toFixed(1)+'px) translate(-50%,-100%)'; e.style.opacity=loin>90?((140-loin)/50).toFixed(2):'1';
+        if(vu){ e._x=(v3.x+1)/2*W; e._y=(1-v3.y)/2*H; e._d=loin; EQ.push(e);
           const c=hex(M.userData.couleur||0xff3ec8); if(e._c!==c){ e._c=c; e.style.borderColor=c; } } }
-      if(e._v!==vu){ e._v=vu; e.style.display=vu?'':'none'; } }
+      if(!vu&&e._v!==false){ e._v=false; e.style.display='none'; } }
+    /* (2026-12-12, Sacha : « en superposition ») de la plus proche à la plus lointaine : une étiquette qui en toucherait une autre, ou les feux du départ, monte d'un cran,
+       puis de deux ; sans place, elle s'efface (sur la grille, les huit noms se chevauchaient en tas) */
+    EQ.sort(function(a,b){ return a._d-b._d; }); POSES.length=0;
+    const R=el('muDepart'), fx=!!(R&&!R.hidden&&R.classList.contains('feux'));
+    if(fx){ const n=performance.now(); if(!feuxR||n-feuxRA>400){ feuxR=el('mdFeux').getBoundingClientRect(); feuxRA=n; } }
+    for(let q=0;q<EQ.length;q++){ const e=EQ[q];
+      if(!e._w){ if(e._v!==true){ e.style.display=''; e._v=true; } e._w=e.offsetWidth||80; e._h=e.offsetHeight||18; }
+      let ok=false,y=e._y;
+      for(let k=0;k<3&&!ok;k++){ const x0=e._x-e._w/2-3,x1=e._x+e._w/2+3,y0=y-e._h-2,y1=y+1; ok=true;
+        if(fx&&x1>feuxR.left&&x0<feuxR.right&&y1>feuxR.top&&y0<feuxR.bottom+18)ok=false;
+        for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
+        if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
+      if(ok){ e.style.transform='translate('+Math.round(e._x)+'px,'+Math.round(y)+'px) translate(-50%,-100%)'; e.style.opacity=e._d>90?((140-e._d)/50).toFixed(2):'1'; }
+      if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
   };
 
   /* ----- le HUD du départ (page/ecrans-multi.html : #muDepart) ----- */
+  /* au doigt ou au clavier : la même règle que le reste du jeu (body.touch, sauf la vraie version PC html.pcClavier ; voir tutoTouche, interface/auto-ecole.js) */
+  const tactile=function(){ return document.body.classList.contains('touch')&&!(typeof PC_CLAVIER!=='undefined'&&PC_CLAVIER); };
   D.message=function(t,cl,ms){ D.msg=t; D.msgCl=cl; D.msgA=performance.now(); D.msgMs=ms; const m=el('mdMsg'); if(!m)return; m.textContent=t; m.className=cl+(t?' on':''); };
   D.sous=function(t,ms){ const m=el('mdSous'); if(!m)return; m.textContent=t; m.classList.toggle('on',!!t); D.sousA=performance.now(); D.sousMs=ms; };
   D.dom=function(on){
     const R=el('muDepart'); if(!R)return; R.hidden=!on;
     if(!on)document.body.classList.remove('mdAvant');
     if(on){ D.message('','',0); D.sous('',0); el('mdGo').classList.remove('on'); el('mdCarte').classList.remove('on');
-      el('mdAide').textContent=(typeof TCTL!=='undefined'&&TCTL.on)||('ontouchstart' in window)?'GAZ AU 4e FEU : DEPART PARFAIT':'↑ AU 4e FEU : DEPART PARFAIT';
+      el('mdAide').textContent=tactile()?'GAZ AU 4e FEU = DEPART PARFAIT':'4e FEU = DEPART PARFAIT';
       el('mdFeux').querySelectorAll('i').forEach(function(i){ i.classList.remove('on'); }); R._n=-1; }
   };
   D.hud=function(h,t0,f,now,avant,cine){
@@ -570,7 +604,7 @@ MULTI.D=(function(){
 
   /* ----- le ménage ----- */
   D.nettoyer=function(garderEtiq){
-    if(D.decor){ try{ scene.remove(D.decor); D.decor.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material){ if(o.material.map)o.material.map.dispose(); o.material.dispose(); } }); }catch(e){} D.decor=null; D.repere=null; D.conf=null; D.feux=[]; D.halos=[]; D.drapeaux=[]; FUM.length=0; }
+    if(D.decor){ try{ scene.remove(D.decor); D.decor.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material){ if(o.material.map)o.material.map.dispose(); o.material.dispose(); } }); }catch(e){} D.decor=null; D.repere=null; D.conf=null; D.feuxG=null; D.feux=[]; D.halos=[]; D.drapeaux=[]; FUM.length=0; }
     if(!garderEtiq){ const b=el('muEtiq'); if(b)b.textContent=''; D.etiq={}; }
   };
   D.fin=function(){
@@ -600,12 +634,22 @@ MULTI.D=(function(){
       for(let k=0;k<=250;k+=25){ frameAt(k,F1); v1.copy(F1.t).addScaledVector(n0,-F1.t.dot(n0)).normalize(); v2.copy(t0).addScaledVector(n0,-t0.dot(n0)).normalize();
         r.push({s:k,cap:+(Math.acos(Math.min(1,v1.dot(v2)))*57.3).toFixed(1),pente:+(Math.asin(Math.max(-1,Math.min(1,F1.t.dot(n0))))*57.3).toFixed(1),dh:+(v3.subVectors(F1.p,p0).dot(n0)).toFixed(1)}); } }catch(e){ return String(e); }
       return {carte:MULTI.tirage&&MULTI.tirage[0]&&MULTI.tirage[0].carte,route:r}; }
+    if(q==='air'){ /* l'air de l'image (les captures avant / après le GO) : brume, exposition, bloom, ciel, lumières */
+      const r={fog:[Math.round(scene.fog.near),Math.round(scene.fog.far),scene.fog.color.getHexString()],fond:scene.background&&scene.background.isColor?scene.background.getHexString():null,ciel:{},lum:[]};
+      try{ r.expo=+acesPass.uniforms.uExposure.value.toFixed(3); r.bloom=+bloomPass.strength.toFixed(3); }catch(e){}
+      const dit=function(v){ return v==null?undefined:v.isColor?v.getHexString():typeof v==='number'?+v.toFixed(3):v.toArray?v.toArray().map(function(x){ return +(+x).toFixed(3); }).join(' '):undefined; };
+      try{ for(const k in skyU)r.ciel[k]=dit(skyU[k].value); }catch(e){}
+      r.nuages={}; try{ for(const k in N8_U)r.nuages[k]=dit(N8_U[k].value); for(const k in GFX_U)r.nuages['g.'+k]=dit(GFX_U[k].value); r.nuages.opa=+CLOUD_MAT.opacity.toFixed(2); }catch(e){}
+      scene.traverse(function(o){ if(o.isLight)r.lum.push(o.type.slice(0,4)+' '+o.color.getHexString()+' '+(+o.intensity).toFixed(2)+(o.groundColor?' '+o.groundColor.getHexString():'')); });
+      return r; }
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
       decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length};
   };
   window.dbgDepartFige=function(t){ D.figeT=(t==null?null:+t); return D.figeT; }; /* fige la présentation à t secondes (les captures) ; sans argument : la relâche */
+  window.dbgDepartSans=function(q,on){ if(q==='air'){ D.dbgSansAir=!!on; return q; } if(q==='eclat')return D.decor?D.eclat(D.decor,+on):null; if(!D.decor)return null; if(q==null){ const r=[]; D.decor.children.forEach(function(c,i){ r.push(i+':'+c.type+(c.name?' '+c.name:'')+' v'+(+c.visible)); if(c===D.repere)c.children.forEach(function(k,j){ r.push(' '+i+'.'+j+':'+k.type+' v'+(+k.visible)); }); }); return r; }
+    if(q==='decor'){ D.decor.visible=!on; return q; } const ij=String(q).split('.'); let o=D.decor.children[+ij[0]]; if(ij.length>1&&o)o=o.children[+ij[1]]; if(o)o.visible=!on; return o?o.type:null; };
   window.dbgDepartGaz=function(){ D.gaz(); return D.dep; };
   window.dbgDepartFigure=function(){ D.figure(); return D.figs.length; };
   return D;
