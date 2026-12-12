@@ -52,10 +52,49 @@ const source = fs.readFileSync(path.join(P, fiche.pilote.fichier), 'utf8');
   `--robot`, lignes 50 à 56). Sans cela l'expert joue avec une main humaine et meurt environ trois fois plus.
 - Lire une fiche est toujours sûr : elle est remplacée d'un seul coup, jamais à moitié écrite.
 
+## Des bots au niveau du joueur (12/12)
+
+Deux fichiers de plus, faits pour le jeu :
+
+| fichier | rôle |
+|---|---|
+| `echelle/echelle.json` | **l'échelle** : les bots rangés du plus faible au plus fort (`barreaux`), chacun avec sa mesure : le palier où il meurt sur les mêmes 32 courses naturelles (`mesure.paliers`, `palierMoyen`) |
+| `echelle/pilotes/<nom>-<sha8>.js` | les pilotes des barreaux qui ne sont pas des titulaires du paquet (jamais réécrits) |
+| `choisir.js` | **le choix** : quels bots mettre face à ce joueur. Un seul fichier, sans dépendance, pour Node (`require`) et pour le navigateur (`<script>` : il pose `CashCarBots`) |
+
+L'unité de tout le système est **le palier atteint** : celui que le jeu connaît déjà pour le joueur à la fin de chaque partie.
+
+```js
+const Bots  = require('ml/paquet/choisir.js');                       // navigateur : window.CashCarBots
+const echelle = JSON.parse(lire('ml/paquet/echelle/echelle.json'));
+const index   = JSON.parse(lire('ml/paquet/index.json'));
+
+let etat = Bots.etatNeuf();                       // à garder avec la sauvegarde du joueur (un petit objet JSON)
+const bots = Bots.choisir(echelle, index, etat, 7);                  // avant la course : 7 bots autour de son niveau
+//   -> [{ rang, nom, id, pilote: 'pilotes/…js', main: {type, decision, appui}, chance, palierMoyen }, …]
+etat = Bots.apresCourse(etat, { palier: 9, place: 3, bots: 7 });     // après : son palier, sa place (1 = premier), le nombre de bots
+```
+
+- **Charger un bot choisi** : `pilote` est un fichier de ce dossier (le lire comme plus haut) ; `main.type === 'robot'` demande de poser la
+  main de robot, `'humain'` de ne rien faire. Le barreau `avance` est le cerveau de l'expert **sans** sa main de robot : c'est voulu.
+- **Le niveau du joueur** : la moyenne de ses 8 derniers paliers (un joueur neuf est placé au palier 5), plus un décalage qui monte d'un
+  demi-palier quand il finit trop souvent devant les bots et descend quand il finit trop souvent derrière (± 4 paliers au plus).
+- **Le choix** : les bots sont étalés autour de lui, du bot qu'il bat presque toujours à celui qui le bat presque toujours ; en moyenne un
+  bot sur deux va plus loin que lui. Options : `{difficulte: 'facile' | 'normal' | 'difficile'}`, `{sansRobot: true}`, `{graine}` (même
+  joueur et même graine = mêmes bots).
+- **Bots enregistrés (multijoueur)** : enregistrer une trace par barreau et par route, puis prendre les traces des barreaux que `choisir` rend.
+- **Quand les bots progressent, rien à changer dans le jeu.** Les barreaux `tout-public`, `avance` et `expert` disent `"paquet": "<niveau>"` :
+  ils suivent le titulaire du paquet. Après une promotion, `ml\usine.cmd echelle mesurer` remesure ce qui a changé (10 à 60 min par
+  barreau) ; d'ici là `usine verifier` dit « mesure périmée » et le jeu continue avec l'ancienne mesure.
+- **Ajouter un barreau** : une entrée `{rang, nom, dit, source, main}` dans `echelle.json` (`source` = un pilote du dépôt), puis `mesurer`.
+- `ml\usine.cmd echelle` affiche l'échelle. Limites dites : le barreau `expert` (main de robot) n'est pas joué en course naturelle par défaut
+  (jusqu'à 3 h : `mesurer --avec-robot`) ; tant qu'il ne l'est pas, il est **posé** au palier 30 et marqué `suppose`.
+
 ## Vérifier
 
 ```
 node ml/usine/usine.js verifier
 ```
 
-Il contrôle chaque fiche, l'empreinte de chaque pilote, que le pilote se charge, et que le génome redonne bien ce pilote.
+Il contrôle chaque fiche, l'empreinte de chaque pilote, que le pilote se charge, et que le génome redonne bien ce pilote ; puis l'échelle :
+les pilotes des barreaux, leurs mesures (à jour ou périmées) et `choisir.js`. Les contrôles sans course : `node ml/usine/tests/echelle.test.js`.

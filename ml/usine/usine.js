@@ -518,6 +518,8 @@ const AIDE=['L\'USINE A SIMULATIONS (mode d\'emploi : ml/LANCER-ML.md)','',
   if(CMD==='verifier'){
     if(drapeau('reparer'))P.refaireIndex();
     const V=P.verifier();console.log('LE PAQUET ('+U.rel(P.PAQUET)+') :\n'+V.lignes.join('\n')+'\n'+(V.ok?'tout est bon':'⚠ DES PROBLEMES'));let ok=V.ok;
+    /* (12/12) l'echelle des niveaux (ml/paquet/echelle), quand elle existe : ses pilotes, ses mesures, choisir.js */
+    if(fs.existsSync(path.join(P.PAQUET,'echelle','echelle.json'))){const E=require('./echelle').verifier();console.log('L\'ECHELLE DES NIVEAUX ('+U.rel(path.join(P.PAQUET,'echelle'))+') :\n'+E.lignes.join('\n')+'\n'+(E.ok?'tout est bon':'⚠ DES PROBLEMES'));ok=ok&&E.ok;}
     if(drapeau('contrat')){const c=await B.contrat({regime:opt('regime','allege'),refaire:drapeau('force'),travailleurs:2},{dire:t=>console.log(t),stop:()=>false});
       if(c)console.log('LE CONTRAT : '+(c.ok?'':'⚠ ')+B.texteContrat(c)+' (joue le '+jour(c.date)+', '+Math.round(c.duree_s/60)+' min)');ok=ok&&!!(c&&c.ok);}
     process.exit(ok?0:1);}
@@ -525,6 +527,8 @@ const AIDE=['L\'USINE A SIMULATIONS (mode d\'emploi : ml/LANCER-ML.md)','',
     const f=path.join(D(nom),'ARRET-EXAMEN');process.on('SIGINT',()=>{try{fs.writeFileSync(f,'');}catch(e){}});try{fs.unlinkSync(f);}catch(e){}
     const m=await mesurer(U.filiere(nom),{dire:U.journal(nom),stop:()=>fs.existsSync(f)});try{fs.unlinkSync(f);}catch(e){}process.exit(m?0:1);}
   if(CMD==='envoyer'){process.exit(envoyer(x=>console.log(x))?0:1);}
+  /* (12/12) usine echelle [tableau|verifier|mesurer ...] : l'echelle des niveaux de bots (ml/usine/echelle.js) */
+  if(CMD==='echelle'){const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'echelle.js')].concat(ARGV.slice(1)),{stdio:'inherit'});process.exit(r.status==null?1:r.status);}
   if(CMD==='plateau'){const nom=ARGV[1];if(!nom||/^--/.test(nom)){console.log('usine plateau <'+NOMS().join('|')+'>');process.exit(2);}
     const F=U.filiere(nom),t=Pl.diagnostic(F,lireSelection(F),Pl.reglages(F.plateau),U.lireJson(Fx(nom).suivi,{})).join('\n')+'\n';
     try{U.ecrireTexte(path.join(D(nom),'plateau.txt'),t);}catch(e){}

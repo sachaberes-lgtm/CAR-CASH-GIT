@@ -1,0 +1,16 @@
+{
+ "format": "paquet-echelle-1",
+ "_notes": [
+  "L'ECHELLE DES NIVEAUX DE BOTS (12/12/2026). Mode d'emploi : ml/paquet/LISEZ-MOI.md, « Des bots au niveau du joueur ». Le jeu la lit avec ml/paquet/choisir.js.",
+  "Ne pas ecrire les mesures a la main : `ml\\usine.cmd echelle mesurer` les joue et les ecrit. Ajouter un barreau : une entree {rang, nom, dit, source ou paquet, main} puis `mesurer`."
+ ],
+ "barreaux": [
+  {"rang": 1, "nom": "debutant", "dit": "le cerveau du bot officiel avec une main plus lente qu'un joueur (reaction x 1,5)", "source": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js", "main": {"type": "humain", "decision": 6, "appui": 4}},
+  {"rang": 2, "nom": "apprenti", "dit": "le bot officiel d'avant la selection (c0025), main humaine", "source": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js", "main": {"type": "humain", "decision": 6, "appui": 4}},
+  {"rang": 3, "nom": "amateur", "dit": "un ancien champion de la selection du Ryzen (f2eca54ee99c), main humaine", "source": "ml/ecurie/echelle/pilotes/champion-ryzen.js", "main": {"type": "humain", "decision": 6, "appui": 4}},
+  {"rang": 4, "nom": "confirme", "dit": "le tout public d'avant (a87c5c961f95, generation 179 du Ryzen), main humaine", "source": "ml/paquet/pilotes/tout-public-a87c5c961f95.js", "main": {"type": "humain", "decision": 6, "appui": 4}},
+  {"rang": 5, "nom": "tout-public", "dit": "le titulaire tout public du paquet : il change quand l'usine en promeut un meilleur", "paquet": "tout-public", "main": {"type": "humain", "decision": 6, "appui": 4}},
+  {"rang": 6, "nom": "avance", "dit": "le cerveau de l'expert du paquet, bride par une main aux limites humaines", "paquet": "expert", "main": {"type": "humain", "decision": 6, "appui": 4}},
+  {"rang": 7, "nom": "expert", "dit": "l'expert du paquet avec sa main de robot : il change quand l'usine en promeut un meilleur", "paquet": "expert", "main": {"type": "robot", "decision": 3, "appui": 2}, "palierSuppose": 30}
+ ]
+}

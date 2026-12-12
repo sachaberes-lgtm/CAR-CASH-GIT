@@ -43,6 +43,9 @@ const CFG=JSON.parse(fs.readFileSync(CONFIG,'utf8'));
   for(const [k,m] of [['palier',1],['tmax',60],['apres',1],['population',2],['renvois',0],['grainesParGeneration',1],['tournoi',1],['pCroisement',0],['immigres',0],
     ['immigreGenes',1],['immigreSigma',0],['graineMaitre',0],['priorMorts',0.1],['travailleurs',1],['gardeMinutes',5],['essaisPanne',1]])nb(CFG,k,m);
   for(const [k,m] of [['epreuvesMin',1],['graines',1],['regardsMax',1],['alpha',0],['pAbandon',0],['rapportMax',0],['margeNote',0],['repos',0]])nb(CFG.sacre,k,m);
+  if(CFG.sacre.dossier)nb(CFG.sacre.dossier,'minutes',0);
+  if(CFG.veterans){nb(CFG.veterans,'epreuves',1);nb(CFG.veterans,'graines',0);}
+  if(CFG.simulation&&!/epreuve-simulee\.js$/.test(String(CFG.epreuve)))throw new Error('config.json : "simulation" demande "epreuve": "epreuve-simulee.js"');
   nb(CFG.coffre,'graines',1);for(const k of ['base','pas','entrainement','validation','coffre'])nb(CFG.graines,k,0);
   for(const k of ['genesMin','genesMax','sigma'])nb(CFG.generation0,k,0);
   if(CFG.renvois>=CFG.population)throw new Error('config.json : renvois doit rester sous population');
@@ -75,7 +78,7 @@ function epoque(){
 }
 const epoqueDe=pop=>epoque()+(pop.jeux?'-j'+pop.jeux:'');   /* un jeu change ouvre aussi une epoque (pop.jeux compte ces changements) */
 /* l'empreinte du jeu sur le disque : la meme formule que ml/bot/piloter.js (index.html + figures.js) */
-function shaJeu(){try{const d=path.join(RACINE,'VERSION PRINCIPALE');return Cm.sha1(Buffer.concat([fs.readFileSync(path.join(d,'index.html')),fs.readFileSync(path.join(d,'figures.js'))])).slice(0,12);}catch(e){return null;}}
+function shaJeu(){if(CFG.simulation)return 'simulation';try{const d=path.join(RACINE,'VERSION PRINCIPALE');return Cm.sha1(Buffer.concat([fs.readFileSync(path.join(d,'index.html')),fs.readFileSync(path.join(d,'figures.js'))])).slice(0,12);}catch(e){return null;}}
 
 /* ---------- LES PILOTES : un genome -> un texte a main de machine ---------- */
 const RE_PROFIL=/const PROFIL=\{\n[\s\S]*?\n\};/g;
@@ -166,6 +169,7 @@ function lecture(j){
      de dire si elle doit) ; le resume le montre. */
   {const J9=(j.journal||[]).filter(x=>H&&x.t>=H.t&&x.mode==='drive'&&typeof x.vSol==='number');
     o.vMoy=J9.length?r1(J9.reduce((a,x)=>a+x.vSol,0)/J9.length):null;o.lent=J9.length&&j.vSeuil?r2(J9.filter(x=>x.vSol<j.vSeuil).length/J9.length):null;o.vSeuil=j.vSeuil||null;}
+  if(typeof j.vrai==='number')o.vrai=j.vrai;   /* (12/12) l'epreuve simulee seulement : le vrai rythme du pilote, pour le banc d'essai de la selection */
   o.expo_s=r2(o.expo_s);return o;
 }
 function jouerUne(t,pop){
@@ -181,6 +185,9 @@ function jouerUne(t,pop){
         return fin(Object.assign(base(),{panne:true,compte:false,code:code,tue:tue,erreur:'la main de robot n\'a pas ete posee par l\'epreuve (robot = '+JSON.stringify(j.robot)+')'}));
       fin(Object.assign(base(),lecture(j)));};
     try{
+      /* (12/12) LE BANC D'ESSAI DE LA SELECTION (config "simulation", avec "epreuve": "epreuve-simulee.js") : l'epreuve est calculee ici, sans
+         lancer le jeu. Tout le reste de la boucle est le vrai. Jamais dans une config de vraie selection : voir banc-selection.js. */
+      if(CFG.simulation){out=JSON.stringify(require(EPREUVE).simuler({graine:t.graine,genome:t.v.genome,x:t.v.x,sha:t.v.sha,palier:CFG.palier,tmax:CFG.tmax,apres:CFG.apres,main:CFG.main,carte:CFG.carte},CFG.simulation));return rendre(0);}
       const args=[EPREUVE,'--graine',String(t.graine),'--palier',String(CFG.palier),'--pilote',t.v.fichier,'--tmax',String(CFG.tmax),'--apres',String(CFG.apres)].concat(CFG.carte?['--carte',CFG.carte]:[]).concat(CFG.main?['--robot',CFG.main.decision+','+CFG.main.appui]:[]);
       /* (1/12) "main" : la main de robot de l'expert (une decision toutes les main.decision images, une touche de main.appui images au moins) ;
          sans cette cle, les limites d'une main humaine (6 et 4), comme tous les autres bots */
@@ -391,9 +398,22 @@ async function assurerCoffre(v,pop,idx,N){
     Cm.ajouterLigne(F.coffre,{generation:pop.generation,date:new Date().toISOString(),epoque:pop.epoque,id:v.id,sha:v.sha,n:c.n,morts:c.morts,minutes:r2(c.minutes),parMin:r2(c.brut),pannes:c.pannes,cartes:c.cartes});
   return true;
 }
+/* (12/12) LE DOSSIER DU CHAMPION (config sacre.dossier : {minutes}) : ses epreuves que PERSONNE N'A CHOISIES. Ce sont son coffre et ses epreuves
+   d'entrainement jouees APRES son sacre (celles d'avant l'ont fait choisir comme pretendant : elles le flattent ; ses epreuves de validation
+   aussi, il a gagne dessus). Le pilote de depart n'a jamais ete choisi : toutes ses epreuves d'entrainement comptent.
+   Pourquoi : avant, a chaque regard, le champion rejouait les graines du pretendant, et le test ne regardait QUE ces epreuves-la, alors que son
+   rythme est deja connu par des centaines d'epreuves (la graine n'explique que 6 % des ecarts de duree de vie : diagnostic du 11/12). Avec le
+   dossier, le pretendant joue seul des que le dossier pese sacre.dossier.minutes : chaque regard coute moitie moins, et le test est plus sur.
+   Mesure par tirage (puissance-sacre.js) et dans la vraie boucle (banc-selection.js) : voir LISEZ-MOI.md, « Le rythme de la selection ». */
+function dossier(pop,idx,ch){
+  const L=[],choisi=pop.sacres.some(s=>s.id===ch.id);
+  for(const l of idx.values()){if(l.sha!==ch.sha||l.panne||!l.compte)continue;
+    if(l.usage==='coffre'||(l.usage==='entrainement'&&(!choisi||l.gen>pop.champion.depuis)))L.push(l);}
+  return compte(L);
+}
 /* un seul sacre par generation (pop.sacreFait) : un arret tombe apres la decision ne fait pas retenter un autre pretendant */
 async function sacre(pop,idx,N,notes){
-  const S=CFG.sacre,ch=vivant(pop,pop.champion.id),G=pop.generation;
+  const S=CFG.sacre,ch=vivant(pop,pop.champion.id),G=pop.generation,DS=S.dossier||null;
   if(!pop.validation){
     if(pop.sacreFait===G)return true;
     const cand=pop.vivants.filter(v=>v.id!==ch.id&&v.sha!==ch.sha&&notes.par[v.id].n>=S.epreuvesMin&&!(v.rejet!=null&&G-v.rejet<S.repos)&&notes.par[v.id].note<notes.par[ch.id].note*S.margeNote)
@@ -405,18 +425,23 @@ async function sacre(pop,idx,N,notes){
   if(!P||P.id===ch.id){pop.validation=null;sauver(pop);return true;}
   for(;;){
     if(X.graines.length<=X.regard*S.graines){for(let k=0;k<S.graines;k++)X.graines.push(graine(CFG.graines.validation+pop.compteurs.validation++));sauver(pop);}
-    const taches=[];for(const g of X.graines){taches.push({v:P,graine:g,usage:'validation'});taches.push({v:ch,graine:g,usage:'validation'});}
-    if(!await jouer(taches,pop,idx,N,'sacre : '+P.id+' contre le champion '+ch.id+', regard '+(X.regard+1)))return false;
+    /* le dossier est relu a chaque regard (il ne fait que grossir) ; tant qu'il est trop mince, le champion rejoue les graines du regard */
+    const doss=DS?dossier(pop,idx,ch):null,seul=!!(doss&&doss.minutes>=DS.minutes);
+    const taches=[];for(const g of X.graines){taches.push({v:P,graine:g,usage:'validation'});if(!seul)taches.push({v:ch,graine:g,usage:'validation'});}
+    if(!await jouer(taches,pop,idx,N,'sacre : '+P.id+' contre le champion '+ch.id+(seul?' (son dossier : '+doss.morts+' morts en '+fr(r1(doss.minutes))+' min)':'')+', regard '+(X.regard+1)))return false;
     if(epoqueDe(pop)!==pop.epoque){RELANCE=true;return false;}
     const de=v=>compte(X.graines.map(g=>idx.get(cle(v.sha,g))));
-    const A=de(P),B=de(ch),p=pMoins(A.morts,A.minutes,B.morts,B.minutes),rapport=B.brut>0&&A.brut!=null?A.brut/B.brut:null;
+    /* le champion : ce qu'il a joue sur les graines de cette tentative, plus son dossier quand la config le demande */
+    const A=de(P),B0=de(ch),B=doss?{morts:B0.morts+doss.morts,minutes:B0.minutes+doss.minutes}:B0;if(doss)B.brut=B.minutes>0?B.morts/B.minutes:null;
+    const p=pMoins(A.morts,A.minutes,B.morts,B.minutes),rapport=B.brut>0&&A.brut!=null?A.brut/B.brut:null;
     let decision=null;
     if(p<=S.alpha&&rapport!=null&&rapport<=S.rapportMax)decision='sacre';
     else if(X.regard+1>=S.regardsMax||p>S.pAbandon)decision='rejete';
-    dire('sacre, regard '+(X.regard+1)+' : '+P.id+' '+A.morts+' morts en '+fr(r1(A.minutes))+' min, champion '+B.morts+' en '+fr(r1(B.minutes))+' min, p '+fr(+p.toFixed(4))+', rapport '+fr(r2(rapport))+' -> '+(decision||'un regard de plus'));
+    dire('sacre, regard '+(X.regard+1)+' : '+P.id+' '+A.morts+' morts en '+fr(r1(A.minutes))+' min, champion '+B.morts+' en '+fr(r1(B.minutes))+' min'+(doss?' (dont son dossier : '+doss.morts+' en '+fr(r1(doss.minutes))+')':'')+', p '+fr(+p.toFixed(4))+', rapport '+fr(r2(rapport))+' -> '+(decision||'un regard de plus'));
     if(!decision){X.regard++;sauver(pop);continue;}
     const ligne={generation:G,date:new Date().toISOString(),epoque:pop.epoque,pretendant:P.id,champion:ch.id,graines:X.graines.length,regards:X.regard+1,
       dA:A.morts,minA:r2(A.minutes),dB:B.morts,minB:r2(B.minutes),p:+p.toFixed(5),rapport:r2(rapport),decision};
+    if(doss)ligne.dossier={morts:doss.morts,minutes:r2(doss.minutes),seul};
     pop.validation=null;pop.sacreFait=G;
     if(decision==='sacre'){
       pop.champion={id:P.id,depuis:G,nom:P.nom||null};pop.sacres.push({generation:G,id:P.id,sha:P.sha,p:+p.toFixed(5),rapport:r2(rapport),ancien:ch.id});
@@ -492,7 +517,14 @@ async function lancer(){
       /* le coffre du champion en titre (deja joue, sauf si un arret est tombe juste apres son sacre) */
       if(!await assurerCoffre(vivant(pop,pop.champion.id),pop,idx,N))break;
       if(!pop.grainesGeneration.length){for(let k=0;k<CFG.grainesParGeneration;k++)pop.grainesGeneration.push(graine(CFG.graines.entrainement+pop.compteurs.entrainement++));sauver(pop);}
-      const taches=[];for(const g of pop.grainesGeneration)for(const v of pop.vivants)taches.push({v,graine:g,usage:'entrainement'});
+      /* (12/12) LES VETERANS (config veterans : {epreuves, graines}) : un pilote qui a deja `epreuves` epreuves comptees AVANT cette generation
+         (entrainement et validation) ne joue plus que les `graines` premieres graines de la generation. Sa note est deja connue a 10 % pres ;
+         le rejouer huit fois par generation prenait 41 % du temps d'entrainement de la pepiniere (mesure du 12/12). Le champion joue toujours
+         tout : c'est son dossier. Le compte ne regarde que les generations d'avant : une reprise en cours de generation redonne les memes taches. */
+      const VT=CFG.veterans||null,deja=new Map();
+      if(VT)for(const l of idx.values()){if(l.panne||!l.compte||!(l.gen<G)||(l.usage!=='entrainement'&&l.usage!=='validation'))continue;deja.set(l.sha,(deja.get(l.sha)||0)+1);}
+      const taches=[];pop.grainesGeneration.forEach((g,k)=>{for(const v of pop.vivants){if(VT&&k>=VT.graines&&v.id!==pop.champion.id&&(deja.get(v.sha)||0)>=VT.epreuves)continue;taches.push({v,graine:g,usage:'entrainement'});}});
+      if(VT){const nv=pop.vivants.filter(v=>v.id!==pop.champion.id&&(deja.get(v.sha)||0)>=VT.epreuves).length;if(nv)dire('generation '+G+' : '+nv+' veteran(s) ('+VT.epreuves+' epreuves ou plus) ne jouent que '+VT.graines+' graine(s) sur '+pop.grainesGeneration.length);}
       if(!await jouer(taches,pop,idx,N,'generation '+G))break;
       if(epoqueChangee())break;
       /* aucun renvoi sans mesure : si trop d'epreuves de la generation sont en panne, on s'arrete au lieu de trier du bruit */

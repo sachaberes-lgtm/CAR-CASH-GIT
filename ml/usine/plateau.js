@@ -229,9 +229,13 @@ function fabriquer(F,S,cfg,e,PL,H,deja){
 function puissanceSacre(S9,rythme,apres_s,q,N){
   let etat=20261211>>>0;const alea=()=>{etat=(etat+0x6D2B79F5)>>>0;let t=etat;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
   const T=apres_s/60,vie=r=>{const x=-Math.log(1-alea())/r;return x>T?{d:0,t:T}:{d:1,t:x};};
+  /* (12/12) LE SACRE AU DOSSIER (config sacre.dossier) : le champion est juge sur ce qu'il a deja joue depuis son sacre (ici 300 min, ce qu'il
+     a apres une douzaine de generations) et le pretendant joue seul : chaque regard coute moitie moins */
+  const DS=S9.dossier?Math.max(+S9.dossier.minutes||0,300):0;
   let sacres=0,ep=0;
   for(let k=0;k<N;k++){let dA=0,tA=0,dB=0,tB=0;
-    for(let r=0;r<S9.regardsMax;r++){for(let i=0;i<S9.graines;i++){const a=vie(rythme*q),b=vie(rythme);dA+=a.d;tA+=a.t;dB+=b.d;tB+=b.t;}ep+=2*S9.graines;
+    if(DS)while(tB<DS){const b=vie(rythme);dB+=b.d;tB+=b.t;}
+    for(let r=0;r<S9.regardsMax;r++){for(let i=0;i<S9.graines;i++){const a=vie(rythme*q);dA+=a.d;tA+=a.t;if(!DS){const b=vie(rythme);dB+=b.d;tB+=b.t;}}ep+=(DS?1:2)*S9.graines;
       const p=U.pMoins(dA,tA,dB,tB),rap=dB>0&&tA>0?(dA/tA)/(dB/tB):null;
       if(p<=S9.alpha&&rap!=null&&rap<=S9.rapportMax){sacres++;break;}if(p>S9.pAbandon)break;}}
   return {part:sacres/N,epreuves:Math.round(ep/N)};
@@ -289,7 +293,7 @@ function diagnostic(F,S,PL,suivi){
         if(nw>0&&tot>0)L.push('','5. LE BRUIT DE L\'EPREUVE : la graine explique '+Math.round(100*Math.max(0,1-(sw/nw)/tot))+' % des ecarts de duree de vie ; le reste change d\'une course a l\'autre. Une mort = une mesure : il en faut environ '+
           Math.round(2*Math.pow(2.05/Math.log(1/0.8),2))+' par pilote pour avoir une chance sur deux de voir (p 0,02) un pilote qui meurt 20 % moins, '+Math.round(2*Math.pow(2.05/Math.log(1/0.7),2))+' pour 30 % moins.');}
       if(cfg.sacre&&sc.t>0){
-        L.push('','6. CE QUE LA REGLE DU SACRE PEUT VOIR ('+cfg.sacre.graines+' graines par regard, '+cfg.sacre.regardsMax+' regards, p <= '+fr(cfg.sacre.alpha)+' ; 4 000 sacres tires au hasard au rythme du champion)');
+        L.push('','6. CE QUE LA REGLE DU SACRE PEUT VOIR ('+cfg.sacre.graines+' graines par regard, '+cfg.sacre.regardsMax+' regards, p <= '+fr(cfg.sacre.alpha)+(cfg.sacre.dossier?', au dossier du champion':'')+' ; 4 000 sacres tires au hasard au rythme du champion)');
         const T9=[];for(const q of [1,0.8,0.7,0.5]){const x=puissanceSacre(cfg.sacre,sc.d/sc.t,cfg.apres,q,4000);T9.push((q===1?'un pilote EGAL au champion':'un pilote qui meurt '+Math.round(100*(1-q))+' % moins')+' : sacre '+fr(Math.round(1000*x.part)/10)+' % des fois');}
         L.push('  '+T9.join(' ; '));
         const V=U.lireLignes(path.join(S.etat,'validations.jsonl')).filter(x=>x.epoque===S.pop.epoque);

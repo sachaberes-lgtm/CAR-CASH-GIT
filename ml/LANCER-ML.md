@@ -114,7 +114,12 @@ Pour que le paquet parte sur GitHub après chaque promotion : ajouter `--envoyer
 | `ml\usine.cmd mesurer expert` | fait jouer au titulaire le premier lot du coffre et ajoute le chiffre à sa fiche |
 | `ml\usine.cmd envoyer` | range `ml/paquet/` dans git et le pousse sur la branche de ce dossier (jamais `main`) |
 | `node ml\usine\essai.js chaine` | l'essai de bout en bout dans un bac à part (une heure) ; `duel` : le banc sur de vrais pilotes ; `plateau` : les trois crans dans le vrai jeu |
-| `node ml\usine\tests\plateau.test.js` | les 53 contrôles de la stratégie anti-plateau, sans course (quelques secondes) |
+| `node ml\usine\tests\plateau.test.js` | les contrôles de la stratégie anti-plateau, sans course (quelques secondes) |
+| `ml\usine.cmd echelle` | l'échelle des niveaux de bots que le jeu lit pour s'adapter au joueur ; `echelle mesurer` remesure ce qui a changé ; `echelle verifier` |
+| `node ml\ecurie\expert\banc-selection.js` | le banc d'essai de la sélection : la vraie boucle sur une épreuve simulée, pour comparer deux réglages de la boucle en quelques minutes |
+| `node ml\ecurie\expert\puissance-sacre.js` | ce que la règle du sacre peut voir, par tirage (fausses alertes, vrais progrès manqués, coût) |
+| `node ml\ecurie\expert\tests\selection.test.js` | les contrôles de la boucle de sélection (sacre au dossier, vétérans, reprise), sans course |
+| `node ml\usine\tests\echelle.test.js` | les contrôles du choix des bots selon le niveau du joueur, sans course |
 
 Ce qui a été essayé et mesuré avant de te le donner (10/12, sur le Xeon) : `ml/ecurie/PASSATION.md`, § 0.
 
