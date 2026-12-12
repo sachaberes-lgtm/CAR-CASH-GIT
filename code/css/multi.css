@@ -41,9 +41,9 @@
 #multi .muListe .muTag{flex:0 0 auto;font-size:.68em;padding:3px 6px;white-space:nowrap;border-radius:6px;background:rgba(255,255,255,.14);letter-spacing:.05em}
 #multi .muListe .muTag.muOk{background:#35d07f;color:#08210f}
 #multi .muListe .muTag.muOrT{background:#ffd23f;color:#15182c}
-#multi #muCourse{display:none;position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#multi #muCourse{display:none;position:absolute;top:calc(env(safe-area-inset-top,0px) + clamp(50px,9vh,72px));/* (12/12) SOUS les jauges : en haut, il passait par-dessus la barre de nitro */left:50%;transform:translateX(-50%);flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 #multi #muCourse.on{display:flex}
-#multi #muVie{padding:5px 12px;border-radius:999px;background:rgba(8,10,24,.72);font-size:clamp(12px,3vmin,16px);letter-spacing:.08em}
+#multi #muVie{white-space:nowrap;padding:5px 12px;border-radius:999px;background:rgba(8,10,24,.72);font-size:clamp(12px,3vmin,16px);letter-spacing:.08em}
 #multi #muFil{padding:4px 10px;border-radius:8px;background:rgba(255,80,80,.85);font-size:clamp(11px,2.6vmin,14px);opacity:0;transition:opacity .25s}
 #multi #muFil.on{opacity:1}
 /* en course à plusieurs, RECOMMENCER ramènerait au départ sans éliminer : la feuille de pause ne le propose plus (multi-ecrans.js pose la classe) */

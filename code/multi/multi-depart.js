@@ -121,7 +121,10 @@ MULTI.D=(function(){
     if(VRAIES[id]!==undefined)return VRAIES[id];
     let G=null;
     try{
-      buildCar(CARS[id]); G=new THREE.Group(); for(const ch of carGroup.children)G.add(ch.clone(true));
+      buildCar(CARS[id]);
+      /* au repos : les ailes rentrées (la boucle ne les anime que pour MA caisse : copiées telles quelles, elles restaient grandes ouvertes au sol), l'aileron couché */
+      if(carWingL)carWingL.visible=false; if(carWingR)carWingR.visible=false; for(const f9 of carFins)f9.scale.y=.07;
+      G=new THREE.Group(); for(const ch of carGroup.children)G.add(ch.clone(true));
       const dehors=[];
       G.traverse(function(o){
         if(o.isSprite||o.isPoints||o.isInstancedMesh||o.isLight||o.isLine||(o.isMesh&&o.geometry===jetGeo)){ dehors.push(o); return; }
