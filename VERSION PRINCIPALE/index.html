@@ -13703,6 +13703,7 @@ body.muEnCourse #plq{display:none!important}
 #multi .mdEtiq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:3px 5px;border:2px solid #ff3ec8;background:#141d3a;box-shadow:0 2px 0 #05060f;
   font-size:8px;line-height:1;letter-spacing:.06em;white-space:nowrap;will-change:transform}
 #multi .mdEtiq b{font-weight:normal}
+#multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} /* (2026-12-12) le compteur de mètres, en petit à côté du pseudo */
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
 @media (min-width:700px) and (min-height:600px){#multi .mdEtiq{font-size:10px;padding:4px 6px}}
 /* l'habillage du départ */
@@ -13765,15 +13766,16 @@ body.muEnCourse #plq{display:none!important}
 #multi #mdCmd small{display:none}
 #multi #mdCmd kbd{order:-1;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:26px;height:24px;padding:0 6px;font:inherit;font-size:10px;line-height:1;color:#17132b;
   background:#efeafb;border:2px solid #17132b;box-shadow:0 4px 0 #17132b}
-#multi #mdFig em{position:absolute;left:0;right:0;bottom:0;height:3px;background:#05060f;overflow:hidden}
-#multi #mdFig em i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd75e}
-#multi #mdCmd #mdGaz{display:none}
+#multi #mdGaz em{position:absolute;left:0;right:0;bottom:0;height:3px;background:#05060f;overflow:hidden}
+#multi #mdGaz em i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd75e}
+/* (2026-12-12 nuit, Sacha : « comme Mario Kart », « double tap ») UN seul bouton, NITRO, là dès la présentation ; sa jauge montre la nitro, puis la chauffe aux feux */
+#multi #mdGaz.chaud em i{background:#ff5a24}
 #multi #muDepart.feux #mdCmd #mdGaz{display:flex}
 #multi #mdGaz.tenu kbd,#multi #mdCmd button:active:not(:disabled) kbd{transform:translateY(3px);box-shadow:0 1px 0 #17132b;background:#ffd75e}
 #multi #mdCmd button:disabled{opacity:.4;cursor:default}
 /* AU DOIGT (body.touch hors version PC, la détection du jeu : moteur/mobile-tactile.js) : deux touches carrées à la taille des commandes de course, dans les COINS du bas
    (FIGURE à gauche, GAZ à droite, à la place du pouce NITRO, effacé jusqu'au GO) : les voitures restent visibles au milieu. Gaucher : inversées, comme le pouce. */
-html:not(.pcClavier) body.touch #multi #mdCmd{justify-content:space-between;padding:0 calc(var(--hudD,16px) + 8px);bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px)}
+html:not(.pcClavier) body.touch #multi #mdCmd{justify-content:flex-end;padding:0 calc(var(--hudD,16px) + 8px);bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px)}
 html:not(.pcClavier) body.touch.gaucher #multi #mdCmd{flex-direction:row-reverse}
 html:not(.pcClavier) body.touch #multi #mdCmd button{--f:#00b8d9;--fo:#007d99;--fl:#7df3ff;flex-direction:column;justify-content:center;gap:6px;box-sizing:border-box;width:88px;height:88px;padding:0 0 8px;
   background:var(--f);border:4px solid #05060f;box-shadow:inset 0 4px 0 var(--fl),inset 0 -8px 0 var(--fo);
@@ -13782,7 +13784,7 @@ html:not(.pcClavier) body.touch #multi #mdCmd button{--f:#00b8d9;--fo:#007d99;--
 html:not(.pcClavier) body.touch #multi #mdCmd span{font-size:10px;text-shadow:0 2px 0 #05060f}
 html:not(.pcClavier) body.touch #multi #mdCmd small{display:block;font-size:6px;line-height:1;letter-spacing:0;white-space:nowrap;color:#05060f}
 html:not(.pcClavier) body.touch #multi #mdCmd kbd{display:none}
-html:not(.pcClavier) body.touch #multi #mdFig em{left:10px;right:10px;bottom:10px;height:4px}
+html:not(.pcClavier) body.touch #multi #mdGaz em{left:10px;right:10px;bottom:10px;height:4px}
 html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz{--f:#ff8a24;--fo:#c2520a;--fl:#ffc27a}
 html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu,html:not(.pcClavier) body.touch #multi #mdCmd button:active:not(:disabled){box-shadow:inset 0 6px 0 var(--fo),inset 0 -2px 0 var(--fo);padding-top:6px}
 html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a00;--fl:#fff3c4}
@@ -13805,6 +13807,152 @@ body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
 /* GO! n'existe que par son animation : sans mouvement (règle plus haut, #multi *), il reste lisible le temps de sa classe */
 @media (prefers-reduced-motion:reduce){#multi #mdGo.on{opacity:1}}
 html[data-reduced-motion="1"] #multi #mdGo.on{opacity:1}
+/* ===== LE TÉLÉPHONE, DEBOUT ET COUCHÉ (2026-12-12, session TÉLÉPHONE, Sacha : « tu adaptes la version au téléphone, mode vertical horizontal ») =====
+   MESURÉ dans un vrai Chrome sans écran (outils/multi/telephone-mesures.cjs) à 844 x 390 et 667 x 375 couché, 390 x 844 et 375 x 667 debout, encoches simulées.
+   Ce qui clochait : JOUER coupé de 2 px et l'entrée qui défilait (couché) ; le pseudo dans une case de 100 px et une plaque de timbre-poste (debout) ; la recherche
+   qui défilait de 37 à 114 px ; le classement de 27 à 141 px (REJOUER hors de l'écran) ; la carte du pouvoir SOUS la colonne de course ; la carte du pilote SOUS la
+   touche FIGURE au départ ; le spectateur au milieu de l'image, sur la colonne et sur la jauge de nitro ; des textes de 6 et 7 px ; des blasons de 42 px sous le doigt.
+   Tout est gardé par la taille de l'écran (l'ordinateur, 1280 x 720, ne voit rien de ceci) ; rien ici ne retire d'image : ce n'est que de la mise en page. */
+/* ---------- ce qu'on touche fait 44 px au moins ; ce qu'on lit, 8 px au moins ---------- */
+@media (max-width:560px),(orientation:landscape) and (max-height:440px){
+  #multi .muCran{min-width:44px;min-height:44px}
+  #mpAnn em{font-size:8px}
+  #multi .mdGrille small{font-size:max(8px,.62em);max-width:58%}
+  /* SPECTATEUR : l'étiquette quitte le milieu du haut (elle tombait sur la jauge de nitro et sur l'argent) pour le bord droit, sous la touche pause, à la hauteur de la colonne */
+  #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 14px);transform:none;top:var(--muY,calc(var(--sT,0px) + 112px))}
+}
+/* FIGURE / GAZ au doigt : « -25% NITRO » passe de 6 à 8 px, sur deux lignes ; couché, la touche fait 80 px (à 72, FIGURE dépassait de son cadre) */
+html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.25;letter-spacing:0;white-space:normal;width:min-content;text-align:center}
+@media (max-height:420px){html:not(.pcClavier) body.touch #multi #mdCmd button{width:80px;height:80px;gap:5px}}
+/* LA CARTE DU PILOTE (les plans de présentation) ne passe plus sous FIGURE : debout elle monte au-dessus de la touche, couché elle se range à sa droite */
+@media (orientation:portrait){html:not(.pcClavier) body.touch #multi #mdCarte{bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px + 88px + 14px)}}
+@media (orientation:landscape){
+  html:not(.pcClavier) body.touch #multi #mdCarte{left:calc(var(--hudD,16px) + 8px + 88px + 16px);max-width:calc(100vw - var(--hudD,16px)*2 - 230px)}
+  html:not(.pcClavier) body.touch.gaucher #multi #mdCarte{left:max(4vw,calc(env(safe-area-inset-left,0px) + 12px))}
+}
+/* LA CARTE DU POUVOIR et LA COLONNE : multi-ecrans.js (E.calerCarte) mesure le bord droit et le bas de la colonne (--muColD, --muColB, posés sur <html> : la carte vit hors de #multi).
+   Couché : la carte se centre dans ce qui reste À DROITE de la colonne. Debout : elle passe DESSOUS. Elle était écrite sous la colonne, illisible à moitié.
+   (Sous 440 px de haut seulement : le cadre 844 x 475 de l'ordinateur a le même chevauchement sur les cartes longues, mais il ne devait pas changer ici.) */
+@media (orientation:landscape) and (max-height:440px){
+  body.muEnCourse #mpAnn{left:calc((var(--muColD,calc(env(safe-area-inset-left,0px) + 236px)) + 100vw - env(safe-area-inset-right,0px))/2);
+    max-width:calc(100vw - env(safe-area-inset-right,0px) - 20px - var(--muColD,calc(env(safe-area-inset-left,0px) + 236px)))}
+}
+@media (orientation:portrait) and (max-width:560px){
+  body.muEnCourse #mpAnn{top:calc(var(--muColB,312px) + 10px);max-width:calc(100vw - 28px)}
+}
+/* ---------- DEBOUT ---------- */
+@media (orientation:portrait) and (max-width:560px){
+  /* l'entrée : le pseudo prend toute la largeur à côté du blason, la plaque passe dessous, en grand (elle faisait 97 px de large) */
+  #multi .muPilote{flex-wrap:wrap;gap:12px 14px;padding:14px 14px 14px 18px}
+  #multi .muPilP{flex:0 0 100%;flex-direction:row;align-items:center;gap:12px}
+  #multi .muPilP>small{align-self:center;flex:none}
+  #multi #muPlq{flex:1 1 0;min-width:0;max-width:236px;margin-left:auto}
+  /* JOUER (le choix) : « SURVIVANT » était coupé par le bord de son panneau à 375 px ; l'étiquette EN LIGNE tombait sur le drapeau — le pictogramme descend, l'étiquette reste en haut */
+  #multi .muMode .mmT{font-size:min(var(--f5),3.9vw)}
+  #multi .muModeI{min-height:128px;place-items:end center;padding-bottom:16px;box-sizing:border-box}
+  /* les titres tiennent sur une ligne */
+  #multi .muOver{font-size:min(var(--f7),5.4vw)}
+  #multi #muRechT{font-size:min(var(--f6),4.1vw)}
+  /* le spectateur : un pseudo de 9 signes et sa place (« WWWWWWWWW · 3e ») finissaient en « … » */
+  #multi .muQui b{font-size:min(var(--f4),3.3vw)}
+  /* les listes de huit pilotes (recherche, classement) : leurs lignes rendent de la hauteur quand l'écran en manque (de 46 à 32 px, de 50 à 36 px) au lieu de faire défiler la page */
+  /* (la liste est une grille dont les rangées vont de --lm à leur taille d'origine ; son plancher = le nombre de lignes x --lm, compté par :has — sans :has, 8 lignes) */
+  #multi #muRecherche>.muListe,#multi #muFin>.muListe{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;flex:0 1 auto;min-height:calc(var(--n,8)*var(--lm) + 4px)}
+  #multi #muRecherche>.muListe{--lm:32px;grid-auto-rows:minmax(var(--lm),46px)}
+  #multi #muFin>.muListe{--lm:36px;grid-auto-rows:minmax(var(--lm),50px)}
+  #multi .muListe:has(>:nth-child(1)){--n:1}
+  #multi .muListe:has(>:nth-child(2)){--n:2}
+  #multi .muListe:has(>:nth-child(3)){--n:3}
+  #multi .muListe:has(>:nth-child(4)){--n:4}
+  #multi .muListe:has(>:nth-child(5)){--n:5}
+  #multi .muListe:has(>:nth-child(6)){--n:6}
+  #multi .muListe:has(>:nth-child(7)){--n:7}
+  #multi .muListe:has(>:nth-child(8)){--n:8}
+  #multi #muRecherche .muLg,#multi #muFin .muLg{min-height:0}
+  #multi .muN2{gap:5px}
+  /* le classement : « DANS LE VIDE · 1240 M » finissait en « … » à 375 px — la ligne se serre un peu, la cause et la distance se lisent en entier */
+  #multi .muLg2{gap:8px;padding-left:14px;padding-right:10px}
+  #multi .muLg2 .muNo{width:26px}
+  #multi .muN2 small{letter-spacing:0}
+}
+/* debout, peu de hauteur (375 x 667, 360 x 640) : les marges fondent */
+@media (orientation:portrait) and (max-width:560px) and (max-height:720px){
+  #multi .muP{padding-top:calc(var(--sT,0px) + 10px);padding-bottom:calc(var(--sB,0px) + 12px)}
+  /* le RETOUR du bas (.mDock, la charte) déborde de 18 px dans la marge du bas de son écran : avec une marge plus courte, l'écran défilait de la différence */
+  #multi .mDock{margin-bottom:-12px;padding-bottom:10px}
+  #multi .mHead{margin:2px 0 14px;gap:10px}
+  #multi #muRecherche>.mHead{margin-bottom:12px}
+  #multi .muRechP{padding-top:8px;padding-bottom:8px}
+  #multi .muRechB .muBl{--bt:2!important}
+  #multi #muRecherche>.muListe{margin-top:10px}
+  #multi #muRecherche>.muPrepa>.mSec{margin-top:10px}
+  #multi .muConseil{margin-top:10px;padding-top:9px;padding-bottom:8px;line-height:1.6}
+  #multi .muOver{margin-top:6px}
+  #multi .muCause{margin-top:8px}
+  #multi #muJgFin{margin-top:10px;padding-top:8px;padding-bottom:10px}
+  #multi #muFin>.mSec{margin-top:12px}
+  #multi .muBas{padding-top:14px}
+  #multi #muEntree .muBas{padding-top:12px}
+  #multi #muEntree>.muProgT{margin-top:14px}
+  #multi .muRegle{margin-top:8px;line-height:1.8}
+  #multi .muPilB .muBl{--bt:3!important}
+  #multi .muFin2>.pbCarre,#multi .muFin2>.pbtn.big{min-height:60px}
+  #multi #muEntree .muBas>.pbtn.big{min-height:64px}
+}
+/* couché et étroit (667 x 375, 640 x 360) : les marges de côté fondent, les listes à deux colonnes respirent */
+@media (orientation:landscape) and (max-height:440px) and (max-width:700px){
+  #multi .muP{padding-left:max(calc(var(--sL,0px) + 28px),calc(50% - 320px));padding-right:max(calc(var(--sR,0px) + 28px),calc(50% - 320px))}
+}
+/* ---------- COUCHÉ (sous 440 px de haut : un vrai téléphone, pas le cadre de l'ordinateur) ---------- */
+@media (orientation:landscape) and (max-height:440px){
+  /* la marge du bas : 6 px au-dessus de la barre du téléphone, 12 px au moins (sans barre, la lèvre de JOUER / REJOUER touchait le bord) */
+  #multi .muP{--bas:max(6px,calc(12px - var(--sB,0px)));padding-top:calc(var(--sT,0px) + 6px);padding-bottom:calc(var(--sB,0px) + var(--bas))}
+  /* le RETOUR du bas (.mDock, la charte) déborde de 18 px dans la marge du bas de son écran et compte une 2e fois la barre du téléphone : l'écran défilait de 8 à 12 px pour rien */
+  #multi .mDock{margin-bottom:calc(-1*var(--bas));padding-top:10px;padding-bottom:8px}
+  /* l'entrée : JOUER était coupé de 2 px au-dessus de la barre du téléphone ; le champ du pseudo reprend ses 44 px (il en faisait 34) */
+  #multi #muPseudo{height:44px}
+  #multi .muPilC{gap:3px}
+  #multi #muEntree>.muPilote{padding-top:3px;padding-bottom:3px}
+  #multi #muEntree>.muProg{margin-top:4px;padding-bottom:8px}
+  #multi #muEntree .muBas{padding-top:4px}
+  #multi #muEntree .muBas>.pbtn.big{min-height:50px}
+  /* la recherche : elle défilait de 37 px, et de 90 une fois la partie trouvée */
+  #multi #muRecherche>.mHead{margin:0 0 8px;gap:8px}
+  #multi #muRechT{font-size:var(--f5)}
+  #multi .muRechP{padding-top:6px;padding-bottom:6px}
+  #multi .muRechB .muBl{--bt:2!important}
+  #multi .muRechC{gap:6px}
+  #multi .muRechC>b{font-size:var(--f6)}
+  #multi #muRecherche>.muListe{margin-top:8px}
+  #multi #muRecherche .muLg{min-height:30px}
+  #multi #muRecherche>.muPrepa>.mSec{margin-top:8px}
+  #multi .muConseil{margin-top:8px;padding-top:7px;padding-bottom:6px;line-height:1.6}
+  #multi #muRecherche .mBack{min-height:46px}
+  /* le classement : REJOUER sortait de 17 px par le bas */
+  #multi .muOver{margin-top:0;font-size:var(--f5)}
+  #multi .muCause{margin-top:5px}
+  #multi #muJgFin{margin-top:6px;padding-top:6px;padding-bottom:8px}
+  #multi #muJgFin .muJgM{gap:10px}
+  #multi #muFin>.muListe{margin-top:8px}
+  #multi #muFin .muLg{min-height:32px}
+  #multi .muN2{gap:4px}
+  /* (à 667 px de large la 2e colonne du classement sortait de 26 px par la droite : les colonnes ne s'élargissent plus avec leur texte, la ligne se serre) */
+  #multi .muListe{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #multi .muLg2{gap:8px;padding-left:14px;padding-right:8px}
+  #multi .muLg2 .muNo{width:26px}
+  #multi .muLg2 .muCar{width:34px}
+  #multi .muN2 small{letter-spacing:0}
+  #multi #muFin .muBas{padding-top:8px}
+  #multi .muFin2>.pbCarre,#multi .muFin2>.pbtn.big{min-height:48px}
+  /* le spectateur : tout sur UNE ligne en bas (◀ qui je regarde ▶ QUITTER), ma place au-dessus — il couvrait le milieu de l'image et le bas de la colonne */
+  #multi #muSpect{background:linear-gradient(180deg,transparent 72%,rgba(7,5,15,.7))}
+  #multi .muSpectB{flex-flow:row wrap;align-items:stretch;gap:6px 12px}
+  #multi .muSpectS{order:-1;flex:0 0 100%}
+  #multi .muSuivi{flex:1 1 0;min-width:0}
+  #multi .muSuivi>.pbCarre{width:52px;min-width:52px;min-height:50px}
+  #multi .muQui{padding:5px 12px;gap:6px}
+  #multi #muSpectQuit{flex:none;width:auto;min-width:0;min-height:50px;padding-left:18px;padding-right:18px}
+}
 </style>
 <style id="multi-pouvoirs-css">
 /* ===== LE MULTIJOUEUR, LES FRUITS-POUVOIRS (2026-12-12, Sacha : « que des fruits », « cohérent avec la DA du reste du jeu ») =====
@@ -13969,8 +14117,7 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
     <div id="mdSous"></div>
     <div id="mdAide"></div>
     <div id="mdCmd">
-      <button id="mdFig" type="button"><span>FIGURE</span><small>-25% NITRO</small><kbd>F</kbd><em><i id="mdNitroI"></i></em></button>
-      <button id="mdGaz" type="button"><span>GAZ</span><kbd>↑</kbd></button>
+      <button id="mdGaz" type="button"><span>NITRO</span><small>x2 FIGURE</small><kbd>ESPACE</kbd><em><i id="mdNitroI"></i></em></button>
     </div>
     <div id="mdPluie"></div>
   </div>
@@ -79481,6 +79628,7 @@ const DTAP=/[?&]doubletap=ancien\b/.test(location.search)?{appui:240,entre:320,r
 function veqDoigt(bas){ /* LE DOUBLE-TAP (2026-10-14, Léo : « un trick qui s'actionne quand j'appuie deux fois rapidement sur le booster ») : deux appuis BREFS
    sur NITRO — le 1er de moins de DTAP.appui ms, le 2e moins de DTAP.entre ms après le début du 1er (voir LE DOUBLE-TAP PLUS TOLÉRANT). Lu aux événements (clavier, doigt, souris), joué par la boucle (`VEQ.dReq`). */
   const n=performance.now();
+  if(MULTI.on&&MULTI.D&&MULTI.D.actif&&!MULTI.D.lache){MULTI.D.nitro(!!bas);return;} /* (2026-12-12 nuit) à la ligne de départ du SURVIVANT, la NITRO joue le départ (chauffe, faux départ, figure au double tap) : multi/multi-depart.js, D.nitro */
   if(!bas){VEQ.dUp=n;return;}
   if(VEQ.dDn>0&&n-VEQ.dDn<DTAP.entre&&VEQ.dUp>=VEQ.dDn&&VEQ.dUp-VEQ.dDn<DTAP.appui){VEQ.dDn=0;VEQ.dReq=true;VEQ.dReqT=n;FX2.redP=0;nxfBoum(); /* (2026-11-10) le bouton NITRO répond au double-tap : une explosion légère (interface/boost-icones.js) */}
   else{VEQ.dDn=n;if(FIGV2.on&&mode==='fall')FX2.redP=n;} /* (2026-10-14, Sacha : « 1 seul tap permet de redresser la voiture ») — (2026-10-15, L'IMPULSION) le redressement ATTEND
@@ -105974,11 +106122,12 @@ window.dbgBanc=function(){ return {id:SP.id,lien:SP.ws?SP.ws.readyState:-1,t0:SP
    dbgDepartSans() : la liste des pièces du décor, dbgDepartSans('1',true) en cache une, dbgDepartSans('decor',true) tout, dbgDepartSans('eclat',k) règle leur valeur (D.ECLAT).
    (2026-12-12, passe PIXELS, Sacha : « pas en pixels… les feux rouges, ils sont ronds et ils sont en superposition » — « FIGURE et GAZ en gros, c'est nul » — « du violet dans
    les nuages au début ») : feux carrés (portique et HUD, un seul jeu à l'écran à la fois), fumée carrée, ballons à facettes, toiles nettes, étiquettes qui ne se chevauchent
-   plus, le décor sous le seuil du bloom (D.ECLAT : c'était le violet), le HUD de course effacé jusqu'au GO ; l'habillage est à la fin de css/multi.css. */
+   plus, le décor sous le seuil du bloom (D.ECLAT : c'était le violet), le HUD de course effacé jusqu'au GO ; l'habillage est à la fin de css/multi.css.
+   (2026-12-12 nuit) LE DÉPART SE JOUE À LA NITRO, les figures au double tap : voir D.nitro plus bas (le déroulé ci-dessus dit encore GAZ et F : c'est l'ancienne règle). */
 MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
-    noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,
+    noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,chauffe:0,nTenu:false,nBon:false,nDn:0,nUp:0,CHAUFFE_S:2.2,
     S_CAR:23,S_LIGNE:28.2,PAS:6.2,RANG:9,CRAN:1.6,/* (12/12 soir, Sacha : « les voitures au départ rangées en décalé, comme dans Mario ») dans une rangée, chaque place recule de CRAN mètres par rapport à sa voisine de gauche : un escalier, la pole devant à gauche. S_CAR et S_LIGNE avancés de 6 m pour loger l'escalier. *//* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:6500/* (12/12) 2,5 s → 6,5 s : les bots rejoignent tous la même trajectoire enregistrée ; en 2,5 s ils se ruaient en tas au même point juste après le départ */};
   const V=function(){ return new THREE.Vector3(); };
   const F1={p:V(),t:V(),n:V(),b:V()};
@@ -106261,7 +106410,7 @@ MULTI.D=(function(){
     D.nettoyer();
     const ordre=(MULTI.course.ordre||[]).slice(0,8), moi=MULTI.moi&&MULTI.moi.id, S=MULTI.salle;
     if(S&&S.joueurs)D.nommer(S.joueurs);
-    D.actif=true; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false;
+    D.actif=true; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
     MULTI.nitroBloque=false;
     D.n=Math.max(1,ordre.length); D.places={}; D.grille={};
     /* (2026-12-12, Sacha : « la piste de départ est mal gérée » → « oui, 2 rangées ») une seule rangée de 8 prenait toute la largeur : les places 1 et 8 partaient au bord du vide.
@@ -106302,18 +106451,41 @@ MULTI.D=(function(){
     if(D.dep==='mauvais')return;
     const NR=NRMAX(); if(nitroR<NR*D.COUT-.001){ D.message('PLUS ASSEZ DE NITRO','mauvais',900); return; }
     nitroR=Math.max(0,nitroR-NR*D.COUT);
-    D.fig={k:D.figs.length%3,a:now}; D.figs.push(D.fig.k);
+    D.fig={k:D.figs.length%3,a:now}; D.figs.push(D.fig.k); son('figure',D.fig.k);
     D.message(FIGS[D.fig.k].nom+' !','fig',1300); D.sous('-25% NITRO',1300);
     try{ hap(14); }catch(e){}
   };
-  D.gaz=function(){
-    if(D.appui||!D.actif||D.lache)return;
+  /* LA NITRO DU DÉPART (2026-12-12 nuit, Sacha : « ça doit marcher comme Mario Kart : si j'appuie sur nitro dès le 3e feu le moteur doit commencer à chauffer
+     et donner un boost, si j'appuie avant ça doit faire un faux départ et stun la voiture » — « pourquoi c'est F pour les figures, ça devrait être double tap ») :
+     UNE seule commande, la NITRO du jeu (Espace / Maj par gameplay/vol-equilibre.js, veqDoigt ; au doigt, le bouton NITRO de la ligne de départ). Le GAZ (↑) et F n'existent plus.
+       · avant les feux : deux appuis brefs (le double tap du jeu, DTAP) = une figure sur place ;
+       · un appui pendant le 1er ou le 2e feu = FAUX DÉPART (étourdie 1 s au GO, la nitro bloquée 1 s de plus) ;
+       · un appui à partir du 3e feu, TENU : le moteur CHAUFFE (D.chauffe, 0 → 1 en CHAUFFE_S s ; lâché, il retombe en 0,5 s). Au GO : chauffe ≥ 0,9 = DÉPART PARFAIT
+         (il faut avoir appuyé dans la demi-seconde qui suit le 3e feu, parfois un peu plus : le délai du GO sort de la graine), ≥ 0,2 = BON DÉPART (un élan à sa
+         mesure), sinon départ normal.
+     Tenir la touche depuis avant les feux ne compte pas (ni faux départ, ni chauffe) : seul un NOUVEL appui décide.
+     LE SON (multi-depart-sons.js, s'il est là) : D.son(evenement,x) et D.sonImage(dt,{chauffe,tenu,avant}) — 'presentation', 'plan', 'figure', 'feu' 1..5, 'faux',
+     'go' ('parfait' | 'bon' | 'normal' | 'mauvais'), 'etourdiFin', 'fin'. */
+  const son=function(ev,x){ if(D.son)try{ D.son(ev,x); }catch(e){} };
+  const SE={chauffe:0,tenu:false,avant:true};
+  D.nitro=function(bas){
+    if(!D.actif||D.lache)return;
+    const now=performance.now();
+    if(!bas){ D.nTenu=false; D.nBon=false; D.nUp=now; return; }
+    if(D.nTenu)return;
+    D.nTenu=true; D.nBon=false;
+    if(!D.prete)return;
     const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, f=feux(h,t0);
-    if(!t0||h<f.L1||h>=t0)return;
-    D.appui=h; D.dep=f.n<3?'mauvais':f.n>=4?'parfait':'normal';
-    if(D.dep==='mauvais'){ D.message('MAUVAIS DEPART','mauvais',0); try{ hap([20,30,20]); }catch(e){} }
-    else try{ hap(8); }catch(e){}
+    if(t0&&h>=t0)return;
+    const deux=D.nDn>0&&now-D.nDn<DTAP.entre&&D.nUp>=D.nDn&&D.nUp-D.nDn<DTAP.appui; /* le 2e appui d'un double tap */
+    if(!t0||h<f.L1||(deux&&f.n<3)){ /* avant les feux (ou un double tap commencé juste avant le 1er feu : on ne le punit pas) */
+      if(deux){ D.nDn=0; D.figure(); } else D.nDn=now;
+      return; }
+    if(D.dep==='mauvais')return;
+    if(f.n<3){ D.dep='mauvais'; D.appui=h; D.chauffe=0; D.message('FAUX DEPART','mauvais',0); son('faux'); try{ hap([20,30,20]); }catch(e){} return; }
+    D.nBon=true; if(!D.appui){ D.appui=h; try{ hap(8); }catch(e){} }
   };
+  D.gaz=function(){ D.nitro(true); };
 
   /* ----- LES PLANS : (gauche, haut, avant) dans le repère de la ligne ; la grille est 5,2 m derrière elle ----- */
   const Z0=-(D.S_LIGNE-D.S_CAR); let Z=Z0; /* Z : la rangée de la voiture que le plan regarde (réglé avant chaque plan) */
@@ -106350,7 +106522,9 @@ MULTI.D=(function(){
 
   /* ----- LE LÂCHER (t0) ----- */
   D.lacher=function(h,t0){
-    D.lache=true; if(!D.dep)D.dep='normal';
+    D.lache=true; const k=D.dep==='mauvais'?0:borne(D.chauffe);
+    if(D.dep!=='mauvais')D.dep=k>=.9?'parfait':k>=.2?'bon':'normal';
+    D.chauffe=0; D.nBon=false;
     D.fig=null; D.confT0=performance.now(); D.goA=performance.now();
     try{ carBody.rotation.set(0,0,0); carBody.position.x=0; }catch(e){}
     if(D.dep==='parfait'){
@@ -106362,13 +106536,20 @@ MULTI.D=(function(){
       try{ fovPunch=Math.max(fovPunch,26); }catch(e){} try{ shake=Math.max(shake,.45); }catch(e){}
       try{ flashEcran('rgba(255,215,94,.5)'); }catch(e){} try{ hap([30,40,60]); }catch(e){}
       D.message('DEPART PARFAIT !','parfait',1800);
+    }else if(D.dep==='bon'){
+      /* la chauffe pas finie : le même départ, à sa mesure */
+      vA+=18*k;
+      try{ DMT.cabT=.5; DMT.cabA=.07+.13*k; }catch(e){} try{ nfeuCoup(1+1.6*k); }catch(e){}
+      try{ fovPunch=Math.max(fovPunch,26*k); }catch(e){} try{ shake=Math.max(shake,.3*k); }catch(e){} try{ hap([20,30,30]); }catch(e){}
+      D.message('BON DEPART','parfait',1400);
     }else if(D.dep==='mauvais'){
       D.sStun=s; D.sb0=startBoostT||3; startBoostT=0; vA=0; D.stunFin=t0+1000; D.blocFin=t0+2000; MULTI.nitroBloque=true;
-      D.message('MAUVAIS DEPART','mauvais',2000);
+      D.message('FAUX DEPART','mauvais',2000);
     }else{
       try{ DMT.cabT=.38; DMT.cabA=.07; }catch(e){}
     }
     D.pluieBillets(allege()?22:44);
+    son('go',D.dep);
   };
 
   /* ----- À CHAQUE IMAGE (moteur/boucle-6-hud.js, en pause comme en course, juste avant le rendu) ----- */
@@ -106377,8 +106558,17 @@ MULTI.D=(function(){
     if(!MULTI.on){ D.fin(); return; }
     dt=Math.min(.05,dt||.016);
     const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, now=performance.now(), f=feux(h,t0), L=camera.aspect>1;
-    if(!D.prete&&!MULTI._aCharger){ D.prete=true; D.tP0=now; MULTI.appel('presente'); }
+    if(!D.prete&&!MULTI._aCharger){ D.prete=true; D.tP0=now; MULTI.appel('presente'); son('presentation'); }
     const avant=!t0||h<t0;
+    /* les feux qui s'allument, et LA CHAUFFE : elle monte tant que la NITRO est tenue depuis un appui au 3e feu ou après, elle retombe sinon (au temps vrai :
+       dt est plafonné, une image lente ne doit pas ralentir la chauffe) */
+    if(avant){
+      if(f.n!==D._feuN){ D._feuN=f.n; if(f.n>0)son('feu',f.n); }
+      const dR=D._imgA?Math.min(.25,(now-D._imgA)/1000):0;
+      D.chauffe=borne(D.chauffe+(D.nBon&&D.nTenu&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
+    }
+    D._imgA=now;
+    if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu; SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
     if(!avant&&!D.lache)D.lacher(h,t0);
     /* (2026-12-12, Sacha : « il y a marqué faux départ alors qu'il y a pas de faux départ ») tenir le gaz depuis avant les feux ne compte plus comme un appui au 1er feu
        (c'était un MAUVAIS DÉPART d'office pour qui garde le doigt sur la touche) : seul un NOUVEL appui décide ; gaz tenu sans rien d'autre = départ normal. */
@@ -106396,7 +106586,7 @@ MULTI.D=(function(){
         c=P.p.cam(P.u,L,la,lb,D.moiLat); fov=L?58:74; cine=true; D.plan=P; D.camDe={c:c,fov:fov}; D.camBasc=0; }
       else{ if(!D.camBasc)D.camBasc=now; const k=doux((now-D.camBasc)/900), ch=chasse(L); fov=L?62:76;
         c=D.camDe?mel(D.camDe.c,ch,k):ch; if(D.camDe)fov=lerp(D.camDe.fov,fov,k); D.plan=null;
-        if(D.dep==='parfait'&&D.appui)fov-=7*doux((h-D.appui)/1400); /* la charge : le champ se resserre */ }
+        if(D.chauffe>0)fov-=7*doux(D.chauffe); /* la chauffe : le champ se resserre */ }
       camPose(c,fov);
       if(D.dep==='mauvais'&&D.appui){ camera.position.x+=(Math.random()-.5)*.08; camera.position.y+=(Math.random()-.5)*.08; }
     }
@@ -106412,8 +106602,8 @@ MULTI.D=(function(){
         if(u>=1)D.fig=null;
         else{ const w=doux(u); ax.set(F.ax==='x'?1:0,F.ax==='y'?1:0,F.ax==='z'?1:0); q1.setFromAxisAngle(ax,(F.ax==='x'?-1:1)*w*Math.PI*2*F.tours); carGroup.quaternion.multiply(q1);
           carGroup.position.addScaledVector(CA.n,Math.sin(u*Math.PI)*F.saut); if(F.ax==='y'&&Math.random()<.5)fumer(D.baseP,D.baseQ,false); } }
-      const tient=D.appui&&D.dep!=='mauvais';
-      if(tient){ cab=.035+Math.sin(now*.041)*.01; if(Math.random()<dt*14)fumer(D.baseP,D.baseQ,false); }
+      const ch=D.dep!=='mauvais'?D.chauffe:0; /* le moteur chauffe : elle se cabre, tremble et fume de plus en plus */
+      if(ch>.01){ cab=(.02+.035*ch)+Math.sin(now*.041)*(.006+.012*ch); carGroup.position.addScaledVector(CA.b,Math.sin(now*.083)*.035*ch); if(Math.random()<dt*(8+22*ch))fumer(D.baseP,D.baseQ,false); }
       if(D.dep==='mauvais'){ const t=now/1000; carGroup.position.addScaledVector(CA.b,Math.sin(t*13)*.45); q1.setFromAxisAngle(CA.n,Math.sin(t*9.5)*.16); carGroup.quaternion.premultiply(q1); cab=Math.sin(t*23)*.025; if(Math.random()<dt*22)fumer(D.baseP,D.baseQ,true); }
       try{ carBody.rotation.set(-cab,0,0); }catch(e){}
     }
@@ -106423,7 +106613,7 @@ MULTI.D=(function(){
         carGroup.position.addScaledVector(carGroup.getWorldDirection(v3).cross(carGroup.up).normalize(),Math.sin(t*13)*.45*e);
         q1.setFromAxisAngle(V().set(0,1,0),Math.sin(t*9.5)*.16*e); carGroup.quaternion.multiply(q1);
         if(Math.random()<dt*22)fumer(carGroup.position,carGroup.quaternion,true); }
-      else{ D.stunFin=0; vA=0; startBoostT=D.sb0; }
+      else{ D.stunFin=0; vA=0; startBoostT=D.sb0; son('etourdiFin'); }
     }
     if(MULTI.nitroBloque&&h>=D.blocFin){ MULTI.nitroBloque=false; D.sous('',0); }
 
@@ -106466,8 +106656,10 @@ MULTI.D=(function(){
     const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
     EQ.length=0;
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; let e=D.etiq[id];
-      if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
+      if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); const sm=document.createElement('small'); e.appendChild(sm); e._m=''; if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
       const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; e._w=0; }
+      /* (2026-12-12, Sacha : « un compteur de mètre en petit à côté du pseudo ») sa distance (MULTI.distDe, la même qu'au classement) ; la largeur se remesure quand le nombre de chiffres change */
+      const mt=Math.max(0,Math.round(MULTI.distDe(A)))+' M'; if(e._m!==mt){ if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; }
       const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false);
       if(vu){ v3.set(0,2.7,0).applyQuaternion(M.quaternion).add(M.position); const loin=camera.position.distanceTo(v3); v3.project(camera);
         vu=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1&&loin<140;
@@ -106499,7 +106691,7 @@ MULTI.D=(function(){
     const R=el('muDepart'); if(!R)return; R.hidden=!on;
     if(!on)document.body.classList.remove('mdAvant');
     if(on){ D.message('','',0); D.sous('',0); el('mdGo').classList.remove('on'); el('mdCarte').classList.remove('on');
-      el('mdAide').textContent=tactile()?'GAZ AU 4e FEU = DEPART PARFAIT':'4e FEU = DEPART PARFAIT';
+      el('mdAide').textContent=tactile()?'TIENS NITRO DES LE 3e FEU = BOOST':'ESPACE TENU DES LE 3e FEU = BOOST';
       el('mdFeux').querySelectorAll('i').forEach(function(i){ i.classList.remove('on'); }); R._n=-1; }
   };
   D.hud=function(h,t0,f,now,avant,cine){
@@ -106516,7 +106708,7 @@ MULTI.D=(function(){
       C.classList.add('on'); }
     else{ C.classList.remove('on'); C._id=null; }
     el('mdTitre').classList.toggle('on',!!(P&&P.p.titre&&(now-D.tP0)/1000<DUREE*.5));
-    if(P&&P.i!==D._planI){ D._planI=P.i; if(P.i>0){ const fl=el('mdFlash'); fl.classList.remove('coup'); void fl.offsetWidth; fl.classList.add('coup'); } }
+    if(P&&P.i!==D._planI){ D._planI=P.i; if(P.i>0){ son('plan',P.i); const fl=el('mdFlash'); fl.classList.remove('coup'); void fl.offsetWidth; fl.classList.add('coup'); } }
     el('mdAttente').classList.toggle('on',!!(avant&&D.prete&&!t0));
     /* les feux */
     const montre=avant&&t0&&h>=f.L1-700;
@@ -106524,17 +106716,18 @@ MULTI.D=(function(){
     if(R._n!==f.n){ R._n=f.n; el('mdFeux').querySelectorAll('i').forEach(function(i,k){ i.classList.toggle('on',k<f.n); }); }
     el('mdGo').classList.toggle('on',!!(D.lache&&now-D.goA<1100));
     /* les commandes */
-    const figOk=avant&&D.prete&&!(t0&&h>t0-1300)&&D.dep!=='mauvais';
-    R.classList.toggle('cmd',!!figOk||!!(montre&&!D.appui));
-    el('mdFig').disabled=!figOk||nitroR<NRMAX()*D.COUT-.001||!!(D.fig&&now-D.fig.a<1150);
-    el('mdGaz').classList.toggle('tenu',!!D.appui||D.gazTenu); el('mdGaz').disabled=!montre||!!D.appui;
+    /* UN bouton, NITRO : avant les feux deux tapes = une figure (sa jauge : la nitro qui reste) ; aux feux, tenu dès le 3e = la chauffe (sa jauge la montre) */
+    const G=el('mdGaz'), auxFeux=!!(t0&&h>=f.L1);
+    R.classList.toggle('cmd',!!(avant&&D.prete));
+    G.classList.toggle('tenu',!!D.nTenu); G.classList.toggle('chaud',auxFeux); G.disabled=D.dep==='mauvais';
+    const pt=auxFeux?'AU\u00a03e FEU':'x2 FIGURE'; /* deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
     el('mdAide').classList.toggle('on',!!(montre&&!D.appui));
-    const nb=el('mdNitroI'); if(nb)nb.style.width=(borne(nitroR/NRMAX())*100).toFixed(1)+'%';
+    const nb=el('mdNitroI'); if(nb)nb.style.width=(borne(auxFeux?D.chauffe:nitroR/NRMAX())*100).toFixed(1)+'%';
     /* les messages qui s'effacent */
     if(D.msg&&D.msgMs&&now-D.msgA>D.msgMs)D.message('','',0);
     if(D.dep==='mauvais'&&!avant&&MULTI.nitroBloque&&h>=D.stunFin&&!D._blocDit){ D._blocDit=true; D.sous('NITRO BLOQUEE',0); }
     if(D.sousMs&&now-D.sousA>D.sousMs)D.sous('',0);
-    if(D.lache&&now-D.goA>2600&&!D.msg&&!MULTI.nitroBloque){ D.dom(false); document.body.classList.remove('mdCine'); }
+    if(D.lache&&now-D.goA>2600&&!D.msg&&!MULTI.nitroBloque){ if(!D._sonFini){ D._sonFini=true; son('fin'); } D.dom(false); document.body.classList.remove('mdCine'); }
   };
   const E9pseudo=function(){ try{ return (MULTI.E&&MULTI.E.moi&&MULTI.E.moi()||{}).pseudo||''; }catch(e){ return ''; } };
 
@@ -106553,6 +106746,7 @@ MULTI.D=(function(){
     if(!garderEtiq){ const b=el('muEtiq'); if(b)b.textContent=''; D.etiq={}; }
   };
   D.fin=function(){
+    if(D.actif&&!D._sonFini){ D._sonFini=true; son('fin'); }
     D.nettoyer(false); D.actif=false; D.prete=false; D.lache=false; D.stunFin=0; MULTI.nitroBloque=false; D._blocDit=false; D._planI=-1;
     try{ carBody.position.x=0; }catch(e){}
     D.dom(false); document.body.classList.remove('mdCine'); document.body.classList.remove('mdAvant');
@@ -106565,13 +106759,10 @@ MULTI.D=(function(){
 
   /* ----- les boutons et les touches ----- */
   (function(){
-    const g=el('mdGaz'),fg=el('mdFig');
-    if(g){ g.addEventListener('pointerdown',function(e){ e.preventDefault(); D.gazTenu=true; D.gaz(); });
-      for(const t of ['pointerup','pointercancel','pointerleave'])g.addEventListener(t,function(){ D.gazTenu=false; }); }
-    if(fg)fg.addEventListener('pointerdown',function(e){ e.preventDefault(); D.figure(); });
-    window.addEventListener('keydown',function(e){ if(!D.actif||e.repeat)return;
-      if(e.code==='KeyF'){ D.figure(); }
-      else if(e.code==='ArrowUp'||e.code==='KeyW'||e.code==='KeyZ')D.gaz(); });
+    /* le doigt : le bouton NITRO de la ligne de départ. Le clavier (Espace, Maj) arrive par veqDoigt (gameplay/vol-equilibre.js), comme en course. */
+    const g=el('mdGaz');
+    if(g){ g.addEventListener('pointerdown',function(e){ e.preventDefault(); D.nitro(true); });
+      for(const t of ['pointerup','pointercancel','pointerleave'])g.addEventListener(t,function(){ if(D.nTenu)D.nitro(false); }); }
   })();
 
   window.dbgDepart=function(q){
@@ -106590,11 +106781,12 @@ MULTI.D=(function(){
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
-      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length};
+      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu};
   };
   window.dbgDepartFige=function(t){ D.figeT=(t==null?null:+t); return D.figeT; }; /* fige la présentation à t secondes (les captures) ; sans argument : la relâche */
   window.dbgDepartSans=function(q,on){ if(q==='air'){ D.dbgSansAir=!!on; return q; } if(q==='eclat')return D.decor?D.eclat(D.decor,+on):null; if(!D.decor)return null; if(q==null){ const r=[]; D.decor.children.forEach(function(c,i){ r.push(i+':'+c.type+(c.name?' '+c.name:'')+' v'+(+c.visible)); if(c===D.repere)c.children.forEach(function(k,j){ r.push(' '+i+'.'+j+':'+k.type+' v'+(+k.visible)); }); }); return r; }
     if(q==='decor'){ D.decor.visible=!on; return q; } const ij=String(q).split('.'); let o=D.decor.children[+ij[0]]; if(ij.length>1&&o)o=o.children[+ij[1]]; if(o)o.visible=!on; return o?o.type:null; };
+  window.dbgDepartNitro=function(bas){ D.nitro(bas!==false); return {dep:D.dep,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,figures:D.figs.length}; }; /* dbgDepartNitro() appuie, dbgDepartNitro(false) lâche */
   window.dbgDepartGaz=function(){ D.gaz(); return D.dep; };
   window.dbgDepartFigure=function(){ D.figure(); return D.figs.length; };
   return D;
@@ -107106,6 +107298,10 @@ MULTI.T=(function(){
    une caisse : ses écailles qui tournent autour d'elle ; le durian : son nuage autour de la caisse ralentie ; la mûre : des taches de PIXELS sur l'écran ; la grenade :
    un anneau de grains qui court au sol. Le HUD reprend les LIGNES des pouvoirs (icône pixel, barre fine, secondes) et les bords d'écran battent comme #pwrFx.
    LES CROCHETS DANS LE JEU, tous muets hors course à plusieurs : spawnPickupsG (la rangée), ramassage (P.prend), vitMult (le durian), boucle-6-hud (les lignes).
+   (2026-12-12 nuit, Sacha : « enlève les pouvoirs en mode multi, on laisse que des fruits qui donnent du nitro ») LES POUVOIRS SONT ÉTEINTS. À la place de la
+   rangée, trois FRUITS ORDINAIRES aux mêmes places (P.semerNitro) : chacun rend sa dose de nitro, chacun les siens, rien ne part au serveur ; les pouvoirs du solo
+   (piment, citron, raisin, pomme dorée) ne sont plus posés non plus. Tout le reste de ce fichier dort. C'est le SERVEUR qui décide, pour toute la salle
+   (depart{pouvoirs}, réglage `pouvoirs` de serveur-multi/serveur.cjs, POUVOIRS=1 pour les rallumer) : P.actifs().
    Banc : window.dbgPouvoirs() rend l'état ; window.dbgPouvoir(k,{s,lat}) prend un fruit fictif (tests). Serveur : serveur-multi/tests/pouvoirs.cjs, pouvoirs-reels.cjs. */
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
@@ -107296,7 +107492,26 @@ P.h=function(a,b,c){ let x=(MULTI.graine^Math.imul((a|0)+1,0x9E3779B1)^Math.imul
   x=Math.imul(x^(x>>>16),0x7FEB352D)>>>0; x=Math.imul(x^(x>>>15),0x846CA68B)>>>0; x=(x^(x>>>16))>>>0; return x/4294967296; };
 P.tire=function(r){ let acc=0; for(const e of P.TIRAGE){ acc+=e[1]/100; if(r<acc)return e[0]; } return 'grenade'; };
 const FS={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},MS=new THREE.Matrix4(),VB=new THREE.Vector3(),VN=new THREE.Vector3();
+/* les pouvoirs sont-ils allumés dans cette course ? Le serveur le dit au départ, le même oui ou non pour toute la salle */
+P.actifs=function(){ return !!(MULTI.course&&MULTI.course.pouvoirs); };
+/* POUVOIRS ÉTEINTS : trois fruits ordinaires aux places de la rangée (même hachage de la salle : les mêmes chez tous, sans toucher au flux seedé de la piste).
+   La recette de ligneFruit (gameplay/ligne-parfaite.js) ; pris comme n'importe quel fruit (ramassage : 20 % de la jauge × la taille du fruit). */
+P.semerNitro=function(ss){
+  const z=runStats.zones|0,sq=Math.round(ss*10);
+  for(let i=0;i<3;i++){
+    const si=ss+i*P.K.SUITE; frameAt(si,FS);
+    let n9=0; const fi=fruitPick(function(){ return P.h(z,sq,i+20+(n9++)*3); }),lv=fruitLeve(fi),lt=(P.h(z,sq,i+10)*2-1)*Math.max(2,ROAD_HALF-5);
+    for(const face of [1,-1]){
+      const m=mkFruit(fi); m.position.copy(FS.p).addScaledVector(FS.b,lt).addScaledVector(FS.n,face>0?lv:-(THICK+lv));
+      if(face<0)MS.makeBasis(VB.copy(FS.b).negate(),VN.copy(FS.n).negate(),FS.t); else MS.makeBasis(FS.b,FS.n,FS.t);
+      m.quaternion.setFromRotationMatrix(MS); m.updateMatrix(); m.matrixAutoUpdate=false; scene.add(m);
+      pickups.push({s:si,lat:lt,face:face,nitro:true,fruit:fi,mesh:m,taken:false,ax:FS.n.clone().multiplyScalar(face)});
+    }
+    P.mes.nitro=(P.mes.nitro||0)+1;
+  }
+};
 P.semer=function(ss){
+  if(!P.actifs()){ P.semerNitro(ss); return; }
   const z=runStats.zones|0,sq=Math.round(ss*10),ec=Math.max(4,Math.min(P.K.ECART,(ROAD_HALF-4)*.55)); let prec=null;
   /* (2026-12-12, Sacha : « les fruits, il faut pas qu'ils soient collés comme ça, c'est la même répartition que de base ») les 3 fruits ne sont plus côte à côte
      sur une ligne : ils se suivent à P.K.SUITE mètres, chacun à SA place en travers (hachage de la salle : la même chez tous). Le serveur admet 150 m d'écart. */
@@ -107338,6 +107553,7 @@ P.moi=function(){ return MULTI.moi&&MULTI.moi.id; };
 P.vivant=function(){ return MULTI.on&&started&&!gameOver&&mode!=='boom'&&!MULTI._mortDite; };
 P.autre=function(id){ return P.autres[id]||(P.autres[id]={bouclier:0,lent:0,tache:0,au:{}}); };
 P.recu=function(m){
+  if(!P.actifs())return; /* pouvoirs éteints : un joueur resté sur une vieille version ne touche personne */
   if(!MULTI.on||typeof m.k!=='string'||!FR[m.k])return;
   P.mes.recus++;
   if(typeof m.id==='string')P.cacher(m.id);
@@ -107350,7 +107566,7 @@ P.recu=function(m){
   MULTI.appel('pouvoir',m);
 };
 P.pare=function(m){ /* un autre a usé son ananas */
-  if(!MULTI.on||m.de===P.moi())return;
+  if(!MULTI.on||!P.actifs()||m.de===P.moi())return;
   const A=P.autre(m.de); A.bouclier=0; if(m.k==='mure')A.tache=0; if(m.k==='durian')A.lent=0;
   P.vu(m.de,'pare'); P.mes.pares++; MULTI.appel('pare',m);
 };
@@ -107929,10 +108145,13 @@ MULTI.choix=null;
     if(q('serveur')||q('survivant')||q('essai'))return true;
     if(!MULTI.pagePublique())return true; /* la page vient du serveur de salles lui-même (ce PC, un tunnel) */
     if(!MULTI.ADRESSE)return false;
-    if(Date.now()-E.sonde.a>60000)E.sonder();
+    if(Date.now()-E.sonde.a>(E.sonde.ok?60000:12000))E.sonder();
     return E.sonde.ok;
   };
-  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,2500); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started)E.sonder(); },60000); }
+  /* (2026-12-12 soir) chez un hébergeur gratuit le serveur S'ENDORT après 15 minutes sans visite et met une minute à se réveiller : la 1re demande le réveille ;
+     tant qu'il ne répond pas on redemande toutes les 12 s (le choix apparaît dès qu'il est debout), ensuite une fois par minute (ce qui le tient éveillé
+     tant qu'un joueur est au menu) */
+  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,2500); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started&&Date.now()-E.sonde.a>(E.sonde.ok?55000:11000))E.sonder(); },4000); }
   window.dbgSonde=function(){ return {public:MULTI.pagePublique(),adresse:MULTI.ADRESSE,ok:E.sonde.ok,age:E.sonde.a?Date.now()-E.sonde.a:null,n:E.sonde.n,propose:E.propose()}; };
   MULTI.choix=function(suite){
     if(E.solo){ E.solo=false; return false; }
@@ -108084,9 +108303,16 @@ MULTI.choix=null;
       bas=Math.max(bas,r.bottom); gauche=Math.min(gauche,r.left);
     }
     E.hudBas=bas; E.hudGauche=gauche;
-    const C=el('muCourse');
-    if(bas>0){ C.style.setProperty('--muY',Math.round(bas+12)+'px'); C.style.setProperty('--muX',Math.round(Math.max(8,gauche))+'px'); }
-    else{ C.style.removeProperty('--muY'); C.style.removeProperty('--muX'); }
+    /* (2026-12-12, session TÉLÉPHONE) posées sur #multi, plus sur la colonne seule : l'étiquette SPECTATEUR se cale à la même hauteur (css/multi.css) */
+    if(bas>0){ R.style.setProperty('--muY',Math.round(bas+12)+'px'); R.style.setProperty('--muX',Math.round(Math.max(8,gauche))+'px'); }
+    else{ R.style.removeProperty('--muY'); R.style.removeProperty('--muX'); }
+  };
+  /* (2026-12-12, session TÉLÉPHONE, MESURÉ : au téléphone la carte du pouvoir s'écrivait SOUS la colonne) le bord droit et le bas de la colonne, pour que la carte
+     du pouvoir (#mpAnn, hors de #multi : d'où <html>) se range à côté (couché) ou dessous (debout) — css/multi.css. Rien n'est écrit tant que rien ne bouge. */
+  E.calerCarte=function(){
+    const r=el('muCourse').getBoundingClientRect(); if(r.width<8)return;
+    const k=Math.round(r.right)+'|'+Math.round(r.bottom); if(k===E.colCle)return; E.colCle=k;
+    const S=document.documentElement.style; S.setProperty('--muColD',Math.round(r.right)+'px'); S.setProperty('--muColB',Math.round(r.bottom)+'px');
   };
   E.hud=function(){
     if(!(MULTI.on&&E.parti))return;
@@ -108115,6 +108341,7 @@ MULTI.choix=null;
     /* toi en dernier, le couperet proche : le bord de l'écran bat en rouge */
     el('muVign').classList.toggle('on',moiDer&&dg);
     if(moiDer&&dg)E.annonce('TU ES DERNIER !',1200);
+    E.calerCarte();
   };
   E.vie=function(){ E.hud(); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
   E.decompte=function(){
@@ -108353,6 +108580,9 @@ MULTI.choix=null;
     }
     else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
   },true);
+  /* (2026-12-12, session TÉLÉPHONE) LE CLAVIER DU TÉLÉPHONE : MESURÉ, le champ du pseudo et la plaque restent au-dessus du clavier debout comme couché (ils sont en
+     haut de l'écran) ; mais iOS laisse parfois la page remontée une fois le clavier rangé (JOUER coupé en bas) : on la remet en place, comme gameplay/boost-depart.js. */
+  for(const id of ['muPseudo','muCode'])try{ el(id).addEventListener('blur',function(){ setTimeout(function(){ try{ window.scrollTo(0,0); }catch(e){} },60); }); }catch(e){}
   /* le crochet de test : ouvrir un panneau tel quel (sans serveur) pour le regarder */
   window.dbgMultiEcran=function(id){
     E.poseClasse();

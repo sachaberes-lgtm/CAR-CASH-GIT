@@ -261,10 +261,13 @@ MULTI.choix=null;
     if(q('serveur')||q('survivant')||q('essai'))return true;
     if(!MULTI.pagePublique())return true; /* la page vient du serveur de salles lui-même (ce PC, un tunnel) */
     if(!MULTI.ADRESSE)return false;
-    if(Date.now()-E.sonde.a>60000)E.sonder();
+    if(Date.now()-E.sonde.a>(E.sonde.ok?60000:12000))E.sonder();
     return E.sonde.ok;
   };
-  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,2500); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started)E.sonder(); },60000); }
+  /* (2026-12-12 soir) chez un hébergeur gratuit le serveur S'ENDORT après 15 minutes sans visite et met une minute à se réveiller : la 1re demande le réveille ;
+     tant qu'il ne répond pas on redemande toutes les 12 s (le choix apparaît dès qu'il est debout), ensuite une fois par minute (ce qui le tient éveillé
+     tant qu'un joueur est au menu) */
+  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,2500); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started&&Date.now()-E.sonde.a>(E.sonde.ok?55000:11000))E.sonder(); },4000); }
   window.dbgSonde=function(){ return {public:MULTI.pagePublique(),adresse:MULTI.ADRESSE,ok:E.sonde.ok,age:E.sonde.a?Date.now()-E.sonde.a:null,n:E.sonde.n,propose:E.propose()}; };
   MULTI.choix=function(suite){
     if(E.solo){ E.solo=false; return false; }
@@ -416,9 +419,16 @@ MULTI.choix=null;
       bas=Math.max(bas,r.bottom); gauche=Math.min(gauche,r.left);
     }
     E.hudBas=bas; E.hudGauche=gauche;
-    const C=el('muCourse');
-    if(bas>0){ C.style.setProperty('--muY',Math.round(bas+12)+'px'); C.style.setProperty('--muX',Math.round(Math.max(8,gauche))+'px'); }
-    else{ C.style.removeProperty('--muY'); C.style.removeProperty('--muX'); }
+    /* (2026-12-12, session TÉLÉPHONE) posées sur #multi, plus sur la colonne seule : l'étiquette SPECTATEUR se cale à la même hauteur (css/multi.css) */
+    if(bas>0){ R.style.setProperty('--muY',Math.round(bas+12)+'px'); R.style.setProperty('--muX',Math.round(Math.max(8,gauche))+'px'); }
+    else{ R.style.removeProperty('--muY'); R.style.removeProperty('--muX'); }
+  };
+  /* (2026-12-12, session TÉLÉPHONE, MESURÉ : au téléphone la carte du pouvoir s'écrivait SOUS la colonne) le bord droit et le bas de la colonne, pour que la carte
+     du pouvoir (#mpAnn, hors de #multi : d'où <html>) se range à côté (couché) ou dessous (debout) — css/multi.css. Rien n'est écrit tant que rien ne bouge. */
+  E.calerCarte=function(){
+    const r=el('muCourse').getBoundingClientRect(); if(r.width<8)return;
+    const k=Math.round(r.right)+'|'+Math.round(r.bottom); if(k===E.colCle)return; E.colCle=k;
+    const S=document.documentElement.style; S.setProperty('--muColD',Math.round(r.right)+'px'); S.setProperty('--muColB',Math.round(r.bottom)+'px');
   };
   E.hud=function(){
     if(!(MULTI.on&&E.parti))return;
@@ -447,6 +457,7 @@ MULTI.choix=null;
     /* toi en dernier, le couperet proche : le bord de l'écran bat en rouge */
     el('muVign').classList.toggle('on',moiDer&&dg);
     if(moiDer&&dg)E.annonce('TU ES DERNIER !',1200);
+    E.calerCarte();
   };
   E.vie=function(){ E.hud(); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
   E.decompte=function(){
@@ -685,6 +696,9 @@ MULTI.choix=null;
     }
     else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
   },true);
+  /* (2026-12-12, session TÉLÉPHONE) LE CLAVIER DU TÉLÉPHONE : MESURÉ, le champ du pseudo et la plaque restent au-dessus du clavier debout comme couché (ils sont en
+     haut de l'écran) ; mais iOS laisse parfois la page remontée une fois le clavier rangé (JOUER coupé en bas) : on la remet en place, comme gameplay/boost-depart.js. */
+  for(const id of ['muPseudo','muCode'])try{ el(id).addEventListener('blur',function(){ setTimeout(function(){ try{ window.scrollTo(0,0); }catch(e){} },60); }); }catch(e){}
   /* le crochet de test : ouvrir un panneau tel quel (sans serveur) pour le regarder */
   window.dbgMultiEcran=function(id){
     E.poseClasse();

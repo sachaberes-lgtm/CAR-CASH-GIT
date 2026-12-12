@@ -22,6 +22,10 @@
    une caisse : ses écailles qui tournent autour d'elle ; le durian : son nuage autour de la caisse ralentie ; la mûre : des taches de PIXELS sur l'écran ; la grenade :
    un anneau de grains qui court au sol. Le HUD reprend les LIGNES des pouvoirs (icône pixel, barre fine, secondes) et les bords d'écran battent comme #pwrFx.
    LES CROCHETS DANS LE JEU, tous muets hors course à plusieurs : spawnPickupsG (la rangée), ramassage (P.prend), vitMult (le durian), boucle-6-hud (les lignes).
+   (2026-12-12 nuit, Sacha : « enlève les pouvoirs en mode multi, on laisse que des fruits qui donnent du nitro ») LES POUVOIRS SONT ÉTEINTS. À la place de la
+   rangée, trois FRUITS ORDINAIRES aux mêmes places (P.semerNitro) : chacun rend sa dose de nitro, chacun les siens, rien ne part au serveur ; les pouvoirs du solo
+   (piment, citron, raisin, pomme dorée) ne sont plus posés non plus. Tout le reste de ce fichier dort. C'est le SERVEUR qui décide, pour toute la salle
+   (depart{pouvoirs}, réglage `pouvoirs` de serveur-multi/serveur.cjs, POUVOIRS=1 pour les rallumer) : P.actifs().
    Banc : window.dbgPouvoirs() rend l'état ; window.dbgPouvoir(k,{s,lat}) prend un fruit fictif (tests). Serveur : serveur-multi/tests/pouvoirs.cjs, pouvoirs-reels.cjs. */
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
@@ -212,7 +216,26 @@ P.h=function(a,b,c){ let x=(MULTI.graine^Math.imul((a|0)+1,0x9E3779B1)^Math.imul
   x=Math.imul(x^(x>>>16),0x7FEB352D)>>>0; x=Math.imul(x^(x>>>15),0x846CA68B)>>>0; x=(x^(x>>>16))>>>0; return x/4294967296; };
 P.tire=function(r){ let acc=0; for(const e of P.TIRAGE){ acc+=e[1]/100; if(r<acc)return e[0]; } return 'grenade'; };
 const FS={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},MS=new THREE.Matrix4(),VB=new THREE.Vector3(),VN=new THREE.Vector3();
+/* les pouvoirs sont-ils allumés dans cette course ? Le serveur le dit au départ, le même oui ou non pour toute la salle */
+P.actifs=function(){ return !!(MULTI.course&&MULTI.course.pouvoirs); };
+/* POUVOIRS ÉTEINTS : trois fruits ordinaires aux places de la rangée (même hachage de la salle : les mêmes chez tous, sans toucher au flux seedé de la piste).
+   La recette de ligneFruit (gameplay/ligne-parfaite.js) ; pris comme n'importe quel fruit (ramassage : 20 % de la jauge × la taille du fruit). */
+P.semerNitro=function(ss){
+  const z=runStats.zones|0,sq=Math.round(ss*10);
+  for(let i=0;i<3;i++){
+    const si=ss+i*P.K.SUITE; frameAt(si,FS);
+    let n9=0; const fi=fruitPick(function(){ return P.h(z,sq,i+20+(n9++)*3); }),lv=fruitLeve(fi),lt=(P.h(z,sq,i+10)*2-1)*Math.max(2,ROAD_HALF-5);
+    for(const face of [1,-1]){
+      const m=mkFruit(fi); m.position.copy(FS.p).addScaledVector(FS.b,lt).addScaledVector(FS.n,face>0?lv:-(THICK+lv));
+      if(face<0)MS.makeBasis(VB.copy(FS.b).negate(),VN.copy(FS.n).negate(),FS.t); else MS.makeBasis(FS.b,FS.n,FS.t);
+      m.quaternion.setFromRotationMatrix(MS); m.updateMatrix(); m.matrixAutoUpdate=false; scene.add(m);
+      pickups.push({s:si,lat:lt,face:face,nitro:true,fruit:fi,mesh:m,taken:false,ax:FS.n.clone().multiplyScalar(face)});
+    }
+    P.mes.nitro=(P.mes.nitro||0)+1;
+  }
+};
 P.semer=function(ss){
+  if(!P.actifs()){ P.semerNitro(ss); return; }
   const z=runStats.zones|0,sq=Math.round(ss*10),ec=Math.max(4,Math.min(P.K.ECART,(ROAD_HALF-4)*.55)); let prec=null;
   /* (2026-12-12, Sacha : « les fruits, il faut pas qu'ils soient collés comme ça, c'est la même répartition que de base ») les 3 fruits ne sont plus côte à côte
      sur une ligne : ils se suivent à P.K.SUITE mètres, chacun à SA place en travers (hachage de la salle : la même chez tous). Le serveur admet 150 m d'écart. */
@@ -254,6 +277,7 @@ P.moi=function(){ return MULTI.moi&&MULTI.moi.id; };
 P.vivant=function(){ return MULTI.on&&started&&!gameOver&&mode!=='boom'&&!MULTI._mortDite; };
 P.autre=function(id){ return P.autres[id]||(P.autres[id]={bouclier:0,lent:0,tache:0,au:{}}); };
 P.recu=function(m){
+  if(!P.actifs())return; /* pouvoirs éteints : un joueur resté sur une vieille version ne touche personne */
   if(!MULTI.on||typeof m.k!=='string'||!FR[m.k])return;
   P.mes.recus++;
   if(typeof m.id==='string')P.cacher(m.id);
@@ -266,7 +290,7 @@ P.recu=function(m){
   MULTI.appel('pouvoir',m);
 };
 P.pare=function(m){ /* un autre a usé son ananas */
-  if(!MULTI.on||m.de===P.moi())return;
+  if(!MULTI.on||!P.actifs()||m.de===P.moi())return;
   const A=P.autre(m.de); A.bouclier=0; if(m.k==='mure')A.tache=0; if(m.k==='durian')A.lent=0;
   P.vu(m.de,'pare'); P.mes.pares++; MULTI.appel('pare',m);
 };

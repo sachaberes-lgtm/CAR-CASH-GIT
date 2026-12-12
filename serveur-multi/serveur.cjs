@@ -57,9 +57,12 @@ const REGLAGES={
   publiqueBotsUnParUn:true,  /* les bots arrivent un par un pendant l'attente (l'écran de recherche les montre arriver) ; false : tous au moment du départ */
   publiquePalier:1,          /* le palier de départ d'une partie publique */
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
-  jeu:process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE'),  /* le dossier du jeu, servi par le même port (vide : non servi) */
+  /* le dossier du jeu, servi par le même port (vide : non servi). (2026-12-12 soir) SANS_JEU=1 : chez l'hébergeur (render.yaml) le serveur ne tient que les salles,
+     le jeu vient de Vercel */
+  jeu:process.env.SANS_JEU==='1'?'':(process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE')),
   avecSW:false,
   chocs:process.env.CHOCS!=='0', /* (jalon 5) les chocs entre voitures. (2026-12-12, session des chocs) ALLUMÉS par défaut ; CHOCS=0 les coupe (les caisses se traversent) */
+  pouvoirs:process.env.POUVOIRS==='1', /* (2026-12-12 nuit, Sacha : « enlève les pouvoirs en mode multi, on laisse que des fruits qui donnent du nitro ») ÉTEINTS par défaut : le serveur le dit au départ (depart{pouvoirs}), le jeu sème alors des fruits ordinaires, et un « fruit » réclamé par un vieux jeu est refusé. POUVOIRS=1 les rallume */
   chocReposMs:900,        /* un seul choc par paire pendant ce temps (les deux joueurs signalent le même contact) */
   chocDepartMs:3000,      /* (2026-12-12) aucun choc pendant ce temps après le départ (MULTI.C.PROTEGE_DEPART côté jeu) */
   belierNitro:.8,         /* (2026-12-12) s : la nitro tenue (e[11]) que doit avoir dite celle qui frappe pour un coup de bélier (1 s au jeu, la marge d'un état en retard) */
@@ -310,7 +313,7 @@ function demarrer(options){
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
     dire(S.code,'chargement — palier',S.palier,'— graine',S.graine,(S.carte?'('+S.carte+') ':'')+'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':'')+(S.publique?' — PUBLIQUE classe '+S.classe:''));
-    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs,classe:S.classe,publique:!!S.publique,couperet:{premier:S.coup.premier,pas:S.coup.pas}}); maj(S);
+    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,classe:S.classe,publique:!!S.publique,couperet:{premier:S.coup.premier,pas:S.coup.pas}}); maj(S);
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ feu(S); },R.chargeMaxMs);
     return null;
@@ -412,6 +415,7 @@ function demarrer(options){
   function fruitsDe(S){ if(!S.fruits||S.fruitsN!==S.nCourse){ S.fruits={}; S.nFruits=0; S.fruitsA={}; S.boucliers={}; S.flaques={}; S.rangs={}; S.fruitsN=S.nCourse; } return S; }
   function fruit(S,j,m,t){
     if(S.phase!=='course'||!j.vivant)return;
+    if(!R.pouvoirs){ stats.fruitsRefuses++; return; }
     const k=typeof m.k==='string'?m.k:'',id=typeof m.id==='string'?m.id:'',F=fruitsDe(S);
     if(!FRUITS[k]||!id||id.length>24||F.fruits[id]||F.nFruits>=R.fruitsMax){ stats.fruitsRefuses++; return; }
     /* le fruit est-il vraiment là ? « z<piste>.<s×10>.<place> », sur la piste du joueur, près de lui, et de ce genre-là (la graine le dit) */

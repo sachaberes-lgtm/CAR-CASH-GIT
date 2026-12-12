@@ -1,0 +1,23 @@
+# CASH CAR : le serveur de salles du mode SURVIVANT chez Render (offre gratuite). 2026-12-12, Sacha : « oui, hébergeur gratuit ».
+# Render lit ce fichier (New > Blueprint), installe serveur-multi/ et lance `node serveur.cjs`. Le jeu, lui, reste publié par Vercel.
+# Il suit la branche `serveur-public` : le serveur ne redémarre (et ne coupe les courses en cours) que quand on pousse exprès sur cette branche,
+# et seulement si serveur-multi/ a changé. Mode d'emploi : serveur-multi/LISEZ-MOI.md, « Le serveur public ».
+services:
+  - type: web
+    name: cashcar-survivant
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: serveur-public
+    rootDir: serveur-multi
+    buildCommand: npm install --omit=dev
+    startCommand: node serveur.cjs
+    healthCheckPath: /sante
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SANS_JEU
+        value: "1"
+      - key: JOURNAL
+        value: "0"
