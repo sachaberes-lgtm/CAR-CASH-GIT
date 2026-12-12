@@ -143,11 +143,11 @@ const REGLES={
 };
 /* les points d'une place dans une course à n voitures : la colonne de la course à 8 qui lui correspond */
 function points(classe,rang,n){ const L=REGLES.POINTS[classe]; if(n<=1)return L[0]; return L[Math.round((rang-1)*7/(n-1))]; }
-function prime(classe,rang){ return rang<=3?REGLES.PRIME[classe][rang-1]:0; }
+function prime(classe,rang,n){ return (rang<=3&&rang<Math.max(2,n))?REGLES.PRIME[classe][rang-1]:0; } /* jamais le dernier */
 
 /* ===== LA MAQUETTE ===== */
-/* les pièces d'une course moyenne par classe (illustration, recalée sur la mesure des bots) */
-const PIECES=[4200,6300,8800,12500,17000,23000];
+/* les pièces d'une course par classe (illustration). MESURE (12/12, bots du multi sur la route d'une salle, sans le ×2 du jour) : le bot « tout public » 1 000 à 13 500 € (médiane ~3 700, 70 à 210 s), l'« expert » 20 000 € à 185 s et 200 000 € à 250 s : les gains montent très vite avec la durée */
+const PIECES=[3500,7000,15000,35000,80000,200000];
 const O={place:2,joueurs:8,classe:'E',points:85,jour:false};
 const PSEUDOS=['TOI','KEVINDU93','NOVA','LILOU_77','MAXRACER','ZORGLUB','PIXELLE','TURBOJO'];
 const TEINTES=[0xff3ec8,0x00eaff,0xffd75e,0x5ee37a,0xff7a2a,0xb58cff,0xff4a64,0xeef2ff];
@@ -247,7 +247,7 @@ function classement(){ /* la place du joueur, les autres autour (personne n'est 
   return L;
 }
 function calcul(){
-  const ci=REGLES.CLASSES.indexOf(O.classe),pieces=Math.round((O.jour?2:1)*PIECES[ci]*(1.2-.1*O.place)),pr=prime(O.classe,O.place);
+  const ci=REGLES.CLASSES.indexOf(O.classe),pieces=Math.round((O.jour?2:1)*PIECES[ci]*(1.2-.1*O.place)),pr=prime(O.classe,O.place,O.joueurs);
   const d=points(O.classe,O.place,O.joueurs);
   let classe=O.classe,pts=O.points+d,promo=null;
   if(pts>=REGLES.MONTEE&&ci<5){ classe=REGLES.CLASSES[ci+1]; promo='monte'; pts=REGLES.ARRIVEE+(pts-REGLES.MONTEE); }

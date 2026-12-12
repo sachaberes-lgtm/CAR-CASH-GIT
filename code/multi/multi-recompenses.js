@@ -1,6 +1,6 @@
 /* ===== LE MULTIJOUEUR, LES RÉCOMPENSES (2026-12-12, Sacha : « un système de classes, des pilotes de rang E, D, C, B, A, S […] l'argent que tu gagnes doit être beaucoup plus important et, en fonction de ta classe, ça doit monter […] si tu perds, ça baisse un peu ton niveau de pilote, si tu gagnes, ça gagne un peu ») =====
    Ce qu'une course SURVIVANT rapporte, en plus de ses pièces (versées par la fin de partie du jeu, comme en solo, ×2 du jour compris) :
-     · LA PRIME DE PODIUM : 1er, 2e, 3e, selon la CLASSE du pilote (PILOTE.PRIME). Versée en banque, une fois par course, hors ×2 du jour ;
+     · LA PRIME DE PODIUM : 1er, 2e, 3e (jamais le dernier : à 2 voitures seul le 1er la touche), selon la CLASSE du pilote (PILOTE.PRIME). Versée en banque, une fois par course, hors ×2 du jour ;
      · LE NIVEAU DE PILOTE : des points gagnés ou perdus selon la place (PILOTE.POINTS, lu sur une course à 8 : une course à n voitures prend la colonne
        qui correspond à sa place). PILOTE.MONTEE points → la classe du dessus, où l'on arrive avec PILOTE.ARRIVEE points. À 0 point, une course qui en
        fait perdre fait descendre, avec PILOTE.CHUTE points dans la classe d'en dessous (atteindre 0 protège donc d'une chute immédiate). En S, les points
@@ -31,11 +31,12 @@ PILOTE.points=function(c,rang,n){
   if((n|0)<=1)return L[0];
   return L[Math.max(0,Math.min(7,Math.round(((rang|0)-1)*7/((n|0)-1))))];
 };
-PILOTE.prime=function(c,rang){ return (rang>=1&&rang<=3)?PILOTE.PRIME[Math.max(0,Math.min(5,c|0))][rang-1]:0; };
+/* la prime : les 3 premiers, mais JAMAIS le dernier (à 2 voitures, seul le 1er ; à 3, les deux premiers) */
+PILOTE.prime=function(c,rang,n){ return (rang>=1&&rang<=3&&rang<Math.max(2,n|0))?PILOTE.PRIME[Math.max(0,Math.min(5,c|0))][rang-1]:0; };
 /* LA COURSE EST JUGÉE : ma place (définitive) sur n voitures. Une seule fois par course (MULTI.course._jugee). */
 PILOTE.juger=function(rang,n){
   const crs=MULTI.course; if(!crs||crs._jugee||!(rang>=1))return null; crs._jugee=true;
-  const P=PILOTE.etat(),c0=P.c|0,p0=P.p|0,prime=PILOTE.prime(c0,rang),d=PILOTE.points(c0,rang,n);
+  const P=PILOTE.etat(),c0=P.c|0,p0=P.p|0,prime=PILOTE.prime(c0,rang,n),d=PILOTE.points(c0,rang,n);
   let c=c0,p=p0+d,saut=0;
   if(p>=PILOTE.MONTEE&&c<5){ c++; p=PILOTE.ARRIVEE+(p-PILOTE.MONTEE); saut=1; }
   else if(p<0&&c>0&&p0<=0){ c--; p=PILOTE.CHUTE; saut=-1; }
