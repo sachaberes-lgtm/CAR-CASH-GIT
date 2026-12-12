@@ -46,13 +46,15 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
     await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pt.x,y:pt.y}]});await dort(60);await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     /* on suit le départ : l'état toutes les 150 ms, jusqu'à 6 s après le GO (ou 90 s) */
     const LIT="(function(){const w="+W+";let s=null,d=null,m=null;try{s=w.dbgDepartSon();}catch(e){}try{d=w.dbgDepart&&w.dbgDepart();}catch(e){}try{m=w.dbgMulti&&w.dbgMulti();}catch(e){}return {s:s,phase:m&&m.phase,on:m&&m.on,actif:d&&(d.actif!=null?d.actif:null),t:Math.round(w.performance.now())};})()";
-    let der=null,goT=0,tenu=false,sonVu=false;const t0=Date.now();
+    let der=null,goT=0,tenu=false,sonVu=false,courseT=0;const t0=Date.now();
     while(Date.now()-t0<90000){
       der=await ev(LIT);const R=der.s&&der.s.recus||{};
       if(der.s&&(der.s.sortie||der.s.voix||der.s.coups))sonVu=true;
       if(opt.nitro&&!tenu&&(R.feu|0)>=+opt.nitro&&!R.go){tenu=true;await call('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16});}
       if(R.go&&!goT){goT=Date.now();if(tenu)await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16});}
       if(goT&&Date.now()-goT>6000)break;
+      if(der.phase==='course'&&!courseT)courseT=Date.now();
+      if(!goT&&(der.phase==='fin'||(courseT&&Date.now()-courseT>30000)))break; /* la course est partie sans aucun 'go' : inutile d'attendre */
       await dort(150);
     }
     const s=der&&der.s;if(!s)throw new Error('pas d état du son');
