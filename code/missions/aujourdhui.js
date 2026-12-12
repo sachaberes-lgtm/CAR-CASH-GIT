@@ -7,7 +7,7 @@
       1 JETON · et au 7e jour UNE PEINTURE EXCLUSIVE (quatre, une par semaine : elles ne s'achètent pas, ni en boutique ni à la boutique du
       jour ; toutes à toi → 2 jetons). Le jour se gagne comme avant : la 1re partie COMPTÉE du jour (jourCommit, ≥ 15 s de course). Après le 7e,
       le calendrier repart au 1er jour (la série, elle, continue de se compter) ; un jour sauté le remet au 1er jour. Un jeton = un tirage de la
-      machine FINAL SPIN (≈ 1 700 $ d'espérance, la seconde chance, le départ boosté, le jackpot) : c'est lui qui donne envie.
+      machine SECONDE CHANCE (≈ 1 700 $ d'espérance, la seconde chance, le départ boosté, le jackpot) : c'est lui qui donne envie.
       Mesuré au modèle de Sacha (outils/jour-modele.cjs) : un joueur moyen gagne 350 à 700 $ par jour ; la semaine pleine verse 1 400 $ + 2 jetons
       + la peinture, contre 375 $ avant. `?serie=ancien` rend la prime de Sacha (0 · 25 · … · 100, JOUR.prime, que le modèle lit toujours).
    2. LE DÉFI DU JOUR (`DJ`, SAVE.d.dj) — UN défi par jour, tiré au 1er regard du jour, gardé jusqu'à minuit (heure de l'appareil) :
@@ -17,7 +17,7 @@
       · LE SEUIL est calé sur TON meilleur (les records des missions, m2Etat().r) : égaler ton record pour les petits comptes (figures, poses),
         ~90 % pour le reste ; un plancher de débutant (2 figures, 3 s de vol, 45 s, 250 km/h, 1 500 d'aura, 2 poses, 8 s de frénésie).
       · Il se joue EN UNE PARTIE (les mesures de la course : m2ValCourse) ; réussi → +1 JETON tout de suite et la ligne du bas en course
-        (« DÉFI DU JOUR RÉUSSI · +1 JETON ») — la machine FINAL SPIN s'ouvre à l'écran de fin. Rien en balade, bac à sable, parc ni auto-école.
+        (« DÉFI DU JOUR RÉUSSI · +1 JETON ») — la machine SECONDE CHANCE s'ouvre à l'écran de fin. Rien en balade, bac à sable, parc ni auto-école.
    (2026-11-03 : la carte n'est plus dans MISSIONS — voir L'ÉCRAN DE SÉRIE plus bas) L'AFFICHAGE d'avant : la carte de la série (serieHtml, colonne de gauche de l'écran MISSIONS) — le titre (la série en cours), les sept cases (cochées, celle d'aujourd'hui
    qui bat, DEMAIN annoncé quand la case du jour est prise) et une phrase. L'écran de fin dit ce que la série a donné (jourFinTexte).
    (2026-10-22, Sacha : « enlève le défi du jour, je t'avais dit de l'enlever ») LE DÉFI DU JOUR EST ÉTEINT : `DJ.on` faux sauf `?defijour=1` — plus de tirage, de ligne
@@ -61,7 +61,7 @@ function serieExcluTxt(L){if(typeof L.exclu!=='string'||!L.exclu)return L.coul?T
 function serieTrTxt(L){if(typeof L.tr!=='string'||!L.tr)return L.tr?TR('UNE TRAÎNÉE'):'';const d=COSM.trainee.find(function(x){return x.id===L.tr;});return d?TR(d.n):TR('UNE TRAÎNÉE');}
 function serieTrIco(L){let n='tr_hyper';try{const d=typeof L.tr==='string'&&COSM.trainee.find(function(x){return x.id===L.tr;});if(d){const k=d.ico||('tr_'+d.id);if(PXI_G[k])n=k;}}catch(e){}return n;}
 function serieLotTxt(L){ /* la pièce MAÎTRESSE du lot : « VOITURE ÉPIQUE » · « +€ 20 000 » · « +1 JETON » · « MATRICE » (la traînée) · « BRAISE FIDÈLE » */
-  if(L.voiture)return TR('VOITURE ÉPIQUE');if(L.cash)return '+'+fmtC(L.cash);if(L.jeton)return '+'+L.jeton+' '+TR(L.jeton>1?'JETONS':'JETON');
+  if(L.voiture)return TR('VOITURE ÉPIQUE');if(L.cash)return '+'+fmtC(L.cash);if(L.jeton)return '+'+L.jeton+' '+TR(L.jeton>1?'CHANCES':'CHANCE');
   if(L.tr)return serieTrTxt(L);return serieExcluTxt(L);}
 function serieVue(){ /* l'état du calendrier pour l'affichage : {c : la case du jour (1-7) · pris : la case du jour est déjà gagnée · faits : cases cochées · n : la série vivante} */
   const a=jourAuj();if(!a||!JOUR.on)return null;const e=jourEtat(a);
@@ -97,8 +97,8 @@ function djTick(dt){ /* m2Tick (chaque image de course, missions allumées) : le
   const D=djEtat();if(!D||D.ok)return;let v=0;try{v=m2ValCourse(djM(D))||0;}catch(e){return;}
   if(v>D.b){D.b=Math.min(D.v,D.k==='airP'||D.k==='vie'||D.k==='frenT'?Math.floor(v*10)/10:Math.floor(v));SAVE.mark();}
   if(v>=D.v){D.ok=1;D.b=D.v;SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+1);SAVE.flush();
-    try{if(m2EnC()){M2L.q.unshift({k:'dj',tx:sansAcc(TR('RÉUSSI')),p:'+1 '+TR('JETON')});if(!M2L.on)m2LigneSuit();} /* la ligne du bas, EN TÊTE de la file : jamais fondue dans « n MISSIONS RÉUSSIES » */
-      else toast(pxi('coche')+' '+TR('DÉFI DU JOUR RÉUSSI')+' · +1 '+TR('JETON'),true);}catch(e){}
+    try{if(m2EnC()){M2L.q.unshift({k:'dj',tx:sansAcc(TR('RÉUSSI')),p:'+1 '+TR('CHANCE')});if(!M2L.on)m2LigneSuit();} /* la ligne du bas, EN TÊTE de la file : jamais fondue dans « n MISSIONS RÉUSSIES » */
+      else toast(pxi('coche')+' '+TR('DÉFI DU JOUR RÉUSSI')+' · +1 '+TR('CHANCE'),true);}catch(e){}
     try{hap([12,40,18]);}catch(e){}}}
 /* (2026-11-05, jury HYG-12) djReste : fonction jamais appelée, retirée */ /* ms jusqu'à minuit (l'appareil) */
 
@@ -142,7 +142,7 @@ document.addEventListener('keydown',function(e){if(!MVW.on)return;if(e.code==='E
    1 s plus tard L'ÉCRAN DES MISSIONS CI-DESSUS, qui enchaîne sur cet écran (z-index 96) : l'œilleton s'ouvre, sept marches montent (150 → 1 300 $), la case du jour se
    remplit d'or et le gain s'égrène ; au 7e jour la marche est un PORTAIL vert d'où sort la voiture épique gagnée (silhouette qui se remplit, nom, rareté). (2026-11-22) Toucher
    avant la fin ne fait plus rien ; seul CONTINUER ferme (voir serieWFerme).
-   Il attend l'offre de seconde chance, la révélation d'une secrète et la machine FINAL SPIN (qui, elle, l'attend). Console : dbgSerie('ecran', n) l'ouvre sur le jour n sans rien verser. */
+   Il attend l'offre de seconde chance, la révélation d'une secrète et la machine SECONDE CHANCE (qui, elle, l'attend). Console : dbgSerie('ecran', n) l'ouvre sur le jour n sans rien verser. */
 const SERIEW={on:false,vu:null,t0:0,id:0,btT:0};
 function serieWAttend(){try{const f=JOUR.fin;return !!(SERIEW.on||MVW.on||(f&&f.s&&(SERIEW.vu!==f||MVW.vu!==f)&&started&&gameOver));}catch(e){return false;}}
 /* (2026-11-11, Sacha : « cet écran est minable, rends-le plus beau, plus fun, améliore les récompenses : une voiture épique après 7 jours, plus d'argent ») L'ÉCRAN DE SÉRIE REFAIT :
@@ -160,7 +160,7 @@ function swPieces(n){ /* une pile de n jetons d'or, en pixels (24 × 26) */
     r+='<rect x="'+(x-1)+'" y="'+(y-1)+'" width="18" height="7" fill="#4a2a00"/><rect x="'+x+'" y="'+y+'" width="16" height="5" fill="#c4861b"/><rect x="'+x+'" y="'+y+'" width="16" height="3" fill="#ffd34a"/><rect x="'+(x+2)+'" y="'+y+'" width="12" height="1" fill="#fff6c2"/>';}
   return '<svg class="swSv" viewBox="0 0 24 26" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';}
 function swNbBillets(v){return v>=100000?5:v>=50000?4:v>=20000?2:1;}
-function swJetTxt(n){return n+' '+TR(n>1?'JETONS':'JETON');}
+function swJetTxt(n){return n+' '+TR(n>1?'CHANCES':'CHANCE');}
 function swPastilles(L){let h='';
   if(L.cash&&L.jeton)h+='<u class="swPl jt">'+pxi('piece')+'<span>×'+L.jeton+'</span></u>';
   if(L.exclu||L.coul)h+='<u class="swPl pn">'+pxi('pinceau')+'</u>';return h;}
@@ -243,7 +243,7 @@ setInterval(function(){try{ // le guetteur : l'écran de mort est là, la série
   if(!MVW.t0)MVW.t0=performance.now();else if(performance.now()-MVW.t0>900){MVW.t0=0;mvwOuvre(f);}
 }catch(e){}},200);
 Object.assign(I18N,{'EN BONUS':'BONUS','DEMAIN !':'TOMORROW!','ENCORE {n} JOURS':'{n} MORE DAYS','SÉRIE DE CONNEXION':'LOGIN STREAK','REVIENS DEMAIN':'COME BACK TOMORROW','VOITURE ÉPIQUE':'EPIC CAR','TRAÎNÉE':'TRAIL','NOUVELLE TRAÎNÉE':'NEW TRAIL','UNE TRAÎNÉE':'A TRAIL','UNE COULEUR':'A PAINT'});
-Object.assign(I18N,{'DÉFI DU JOUR':'DAILY CHALLENGE','DÉFI DU JOUR RÉUSSI':'DAILY CHALLENGE DONE','JETON':'TOKEN','JETONS':'TOKENS','RÉUSSI':'DONE','MEILLEUR ESSAI':'BEST TRY',
+Object.assign(I18N,{'DÉFI DU JOUR':'DAILY CHALLENGE','DÉFI DU JOUR RÉUSSI':'DAILY CHALLENGE DONE','CHANCE':'CHANCE','CHANCES':'CHANCES','RÉUSSI':'DONE','MEILLEUR ESSAI':'BEST TRY',
   'NOUVEAU DÉFI DANS':'NEW CHALLENGE IN','NOUVEAU DANS':'NEW IN','AUJOURD\'HUI':'TODAY','DEMAIN':'TOMORROW','REVIENS DEMAIN':'COME BACK TOMORROW','JOUR':'DAY',
   'SÉRIE PERDUE · ON REPART AU 1ER JOUR':'STREAK LOST · BACK TO DAY 1','JOUE UNE PARTIE POUR LA CASE DU JOUR':'PLAY A RUN FOR TODAY\'S BOX','UNE PARTIE POUR LE RÉUSSIR':'ONE RUN TO DO IT',
   'FAIS {v} FIGURES DANS UN SEUL SAUT':'LAND {v} TRICKS IN A SINGLE JUMP','BRAISE FIDÈLE':'FAITHFUL EMBER','AURORE BORÉALE':'NORTHERN LIGHTS','LAGON INTERDIT':'FORBIDDEN LAGOON','NUIT ÉTOILÉE':'STARRY NIGHT',

@@ -1182,7 +1182,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
   // `__mGo` — le garage envoie en BOUTIQUE au lever de son voile ; `__panBascule` — la touche P passe par le VRAI panneau
   // (la pause nue figeait le jeu sans rien à l'écran — #msg est masqué en coque — et P relançait la course SOUS le panneau).
   window.__mGo=function(id){if(mScr[id])mGo(id);};
-  window.__mFill=function(){mFill();}; // (2026-10-18, débogage) TROISIÈME PORTE : la machine à sous rafraîchit l'écran de fin (le COMPTE après un gain)
+  window.__mFill=function(){mFill();}; // (2026-10-18, débogage) TROISIÈME PORTE : la machine de la seconde chance rafraîchit l'écran de fin (le COMPTE après un gain)
   window.__panBascule=function(){
     const md=$t('modale');if(md&&md.classList.contains('on'))return; // une fenêtre ouverte (RECOMMENCER ?, QUITTER ?) garde la main
     if(window.__setPause)return; // (2026-10-14, charte 6) les réglages complets sont ouverts par-dessus la pause : P ne reprend pas la course dessous

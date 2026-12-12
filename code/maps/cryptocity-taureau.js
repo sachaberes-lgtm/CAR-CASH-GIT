@@ -174,8 +174,8 @@ function cryptoTick(dt,sim){
     CRYPTO.ath.t-=d;if(CRYPTO.ath.t<=0&&mode!=='boom'){CRYPTO.ath.t=32+Math.random()*14;cryptoAth();}}
 }
 function cryptoJackpot(p){ // traverser une pièce ₿ géante en vol
-  try{chaineAura('JACKPOT',160);}catch(e){}
-  try{popTexte(TR('JACKPOT !'),'#ffd75e',2);}catch(e){}
+  try{chaineAura('EN OR',160);}catch(e){}
+  try{popTexte(TR('EN OR !'),'#ffd75e',2);}catch(e){}
   plaSurge(3.5);try{cryptoFeu(p.x,p.y+20,p.z);}catch(e){}
   try{if(SONV2)sfx('argent.palier');}catch(e){}
 }

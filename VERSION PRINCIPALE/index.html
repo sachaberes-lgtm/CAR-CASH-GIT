@@ -2245,7 +2245,7 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
      95       #modale, les fenêtres du jeu (QUITTER ?, ENTRER UN CODE…)              — charte-2-ecrans.css
      96       #toast                                                                 — charte-2-ecrans.css
      120      les éclats de pièces (.pxBurst), au-dessus de tout le HUD
-     250 … 1000  les voiles plein écran (#wipe, #spinM le FINAL SPIN, #pubR la promo de la seconde chance) et les outils (boîte noire, bancs)
+     250 … 1000  les voiles plein écran (#wipe, #spinM le SECONDE CHANCE, #pubR la promo de la seconde chance) et les outils (boîte noire, bancs)
      99990    #feteCaisse, la fête d'une nouvelle caisse                              — interface/fete-caisse.js
      99999    #ccCrash, l'écran « a calé »                                           — page/debut-corps.html
    ===================================================================================================================== */
@@ -7606,8 +7606,8 @@ html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:1/3}
 @media (orientation:landscape) and (max-height:540px){
   html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:2/4}}
 </style>
-<style id="finalSpin">
-/* LE FINAL SPIN v2 (2026-10-14 soir, Sacha sur la v1 : « c'est ÇA la roulette, sérieux ? ») — la machine à sous de l'écran de fin, voir SPIN.
+<style id="machineChance">
+/* LE SECONDE CHANCE v2 (2026-10-14 soir, Sacha sur la v1 : « c'est ÇA la roulette, sérieux ? ») — la machine de la seconde chance de l'écran de fin, voir SPIN.
    Charte : police pixel, laque · or · néon ; l'or pour le seul geste (TIRER / CONTINUER) et les garnitures ; le fond est OPAQUE (plus rien de
    l'écran de mort ne transparaît) ; aucun flou d'arrière-plan. --spH = la hauteur d'un symbole : elle se règle sur la hauteur ET la largeur. */
 #spinM{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;
@@ -7620,10 +7620,10 @@ html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:1/3}
 #spinM .spBox{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,16px);transform:translateY(22px) scale(.94);transition:transform var(--t-slow) var(--ease)}
 #spinM.vu .spBox{transform:none}
 /* L'ENSEIGNE : la plaque sombre, le nom en or néon, ses ampoules */
-/* (2026-10-31, Sacha : « le levier passe devant le final spin ») l'enseigne reste TOUJOURS au-dessus du levier (z-index 5) : plus de bras doré ni de boule qui mordent sur le mot FINAL SPIN */
+/* (2026-10-31, Sacha : « le levier passe devant le seconde chance ») l'enseigne reste TOUJOURS au-dessus du levier (z-index 5) : plus de bras doré ni de boule qui mordent sur le mot SECONDE CHANCE */
 #spinM .spEnseigne{position:relative;z-index:6;padding:calc(var(--spH)*.2) calc(var(--spH)*.34);background:linear-gradient(180deg,var(--k3),var(--k0));
   box-shadow:inset 0 0 0 2px var(--auE),inset 0 0 0 4px var(--k0),0 0 0 3px var(--au2),0 6px 0 var(--k0),0 0 34px rgba(255,62,200,.28)}
-#spinM .spNeon{display:block;font-weight:400;font-size:min(calc(var(--spH)*.42),calc((100vw - var(--sL) - var(--sR) - 96px)/11.5)); /* (banc) debout, l'enseigne débordait de l'écran */line-height:1;letter-spacing:2px;color:var(--au1);white-space:nowrap;
+#spinM .spNeon{display:block;font-weight:400;font-size:min(calc(var(--spH)*.30),calc((100vw - var(--sL) - var(--sR) - 96px)/16)); /* (banc) debout, l'enseigne débordait de l'écran ; (2026-12-12) « SECONDE CHANCE » a 14 signes au lieu de 10 : la taille × 0,71 */line-height:1;letter-spacing:2px;color:var(--au1);white-space:nowrap;
   text-shadow:0 3px 0 var(--auE),0 0 10px var(--au2),0 0 26px rgba(255,62,200,.65)}
 #spinM.gagne .spNeon{animation:spNeon .34s steps(1,end) infinite}
 @keyframes spNeon{50%{color:var(--au0);text-shadow:0 3px 0 var(--auE),0 0 14px var(--au0),0 0 32px var(--neoM)}}
@@ -7758,7 +7758,7 @@ html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:1/3}
   #spinM .spCorps{grid-column:1;grid-row:1/5}
   #spinM .spEnseigne{grid-column:2;grid-row:1;align-self:end}
   #spinM .spEnseigne{max-width:100%;box-sizing:border-box}
-  #spinM .spNeon{font-size:min(var(--f6),calc(var(--spH)*.36));letter-spacing:1px} /* (2026-11-07) FINAL SPIN débordait de la colonne de droite */
+  #spinM .spNeon{font-size:min(calc(var(--f6)*.71),calc(var(--spH)*.26));letter-spacing:1px} /* (2026-11-07) SECONDE CHANCE débordait de la colonne de droite */
   #spinM .spPlateau{grid-column:2;grid-row:2}
   #spinM .spTire{grid-column:2;grid-row:3;width:100%;min-height:52px}}
 @media (prefers-reduced-motion:reduce){#spinM .spBulbs i{animation-duration:3s}#spinM.gagne .spNeon{animation:none}#spinM.roule .spFens,#spinM.tease .spRou:nth-child(3){animation:none}#spinM.tease .spBox{transform:none}}
@@ -8010,7 +8010,7 @@ html:not(.c6) body.chOffre #mDead #mChanceNon:not([hidden]){animation:u8ChMonte 
 /* LA PUB QUI RESSUSCITE (2026-10-15 soir, Sacha : « au lieu de payer il faut regarder une pub pour ressusciter ») — la plaque dit CONTINUER ▶ PUB
    (plus de prix), et l'écran de la PUB MAISON (#pubR, voir pubMaison) : l'encre plein écran ; on LIT en haut — l'étiquette PUB (droite, coins
    coupés) et le compte ROND (une jauge) ; la caisse de la boutique au milieu, son nom dans la couleur de sa rareté ; la barre du temps au bas.
-   Rien ne se touche. Sous le volet (#wipe 300), au-dessus de la machine à sous (250) et des fenêtres (95). */
+   Rien ne se touche. Sous le volet (#wipe 300), au-dessus de la machine de la seconde chance (250) et des fenêtres (95). */
 html:not(.c6) #mDead #mChance .chP{display:inline-flex;align-items:center;gap:7px}
 html:not(.c6) #mDead #mChance .chP .pxi{--pxs:1.5}
 /* LE ×2 DU GAIN (2026-10-19, Sacha au quiz : « ×2 sur le gain ») — la plaque #mDouble : la touche de laque au néon VERT de l'argent (jamais
@@ -10350,7 +10350,7 @@ html[data-reduced-motion="1"] :is(#gBq.pan #gBqCats,#gBqPan .bqRail .bqSec,#gvMi
 /* 11. LA PLAQUE, tuiles des pays (2026-11-05, finition — MESURÉ 667×375, en anglais) : « NETHERLANDS » (88 px) tombait dans 80 px de tuile et se coupait en « NETHERLAN / DS »,
    « SWITZERLAND » pareil. 2 px de marge de chaque côté au lieu de 6 : les mots d'une seule pièce tiennent sur une ligne, les noms à espace (SOUTH AFRICA) passent à la ligne */
 #plq .plMod{padding-left:2px;padding-right:2px}
-/* 12. FINAL SPIN, couché étroit (2026-11-05, finition — MESURÉ 667×375) : l'enseigne « FINAL SPIN » (264 px) dépassait sa colonne (250, celle de TIRER) de 14 px et finissait à 7 px du bord
+/* 12. SECONDE CHANCE, couché étroit (2026-11-05, finition — MESURÉ 667×375) : l'enseigne « SECONDE CHANCE » (264 px) dépassait sa colonne (250, celle de TIRER) de 14 px et finissait à 7 px du bord
    de l'écran, quand la machine garde 19 px de marge. Ses marges internes (.34 spH) passent à .2 spH : elle tient dans la colonne, centrée sur TIRER */
 @media (orientation:landscape){#spinM .spEnseigne{padding-left:calc(var(--spH)*.2);padding-right:calc(var(--spH)*.2);max-width:100%;box-sizing:border-box}}
 /* 13. LA PAGE ACHAT SANS OFFRE À LA UNE (2026-11-13, passe des détails — VU 844×390) : le CHAT POP-TART n'est plus en vente (v1554) et c'était la seule
@@ -10397,7 +10397,7 @@ html.introAncien #spCharge{display:none} /* (2026-11-07, Sacha : « ce genre de 
 #shPop::-webkit-scrollbar,#setCard::-webkit-scrollbar{display:none;width:0;height:0}
 html body #gEquip:focus-visible,html body #gBuy:focus-visible,html body #gShopBas:focus-visible{outline:2px solid var(--nc,#00eaff)!important;outline-offset:4px} /* ÉQUIPER, ACHETER et la porte de la boutique posaient `outline:0` à forte spécificité : au clavier (Tab sur l'ordi), leur focus ne se voyait jamais */
 #modC:focus-visible{box-shadow:inset 0 0 0 2px var(--nc,#00eaff)} /* le champ du code de sauvegarde avait `outline:0` sans rien à la place */
-#toast{z-index:270} /* le toast (96) passait SOUS la machine à sous (250) et la pub récompense (260) : un message parti à ce moment-là n'était jamais lu — au-dessus de tout, sauf le rideau (#wipe, 300) */
+#toast{z-index:270} /* le toast (96) passait SOUS la machine de la seconde chance (250) et la pub récompense (260) : un message parti à ce moment-là n'était jamais lu — au-dessus de tout, sauf le rideau (#wipe, 300) */
 </style>
 <style id="peintures">
 /* ===== LE NUANCIER v3 — LES PASTILLES (2026-11-05, Sacha : « retravaille la présentation des peintures dans la boutique […] pro, fini, léché ») =====
@@ -34144,7 +34144,7 @@ function villeMatNeonLoin(){ // une enseigne au-delà du brouillard : fogColor, 
    en lignes de balayage et, de temps en temps, un GLITCH les décale. Un appel de rendu pour toutes ; chaque panneau pioche sa case
    dans l'atlas d'après sa position (aucune donnée par instance). */
 const PUB_EN={'LA CAISSE QUI PAIE':'THE CAR PAYS','JPEG MILLIONAIRE':'JPEG MILLIONAIRE','PLEIN GAZ':'FULL THROTTLE','BANQUE OUVERTE':'BANK IS OPEN','BRILLE FORT':'SHINE BRIGHT','NE LACHE RIEN':'NEVER GIVE UP',
-  'VITE VITE':'QUICK QUICK','NUIT BLANCHE':'ALL NIGHTER','CHAUD':'HOT','PLUIE ET LUMIERE':'RAIN AND LIGHT','PLUS VITE':'FASTER','TOUT OU RIEN':'ALL OR NOTHING','OU CREVE':'OR DIE',
+  'VITE VITE':'QUICK QUICK','NUIT BLANCHE':'ALL NIGHTER','CHAUD':'HOT','PLUIE ET LUMIERE':'RAIN AND LIGHT','PLUS VITE':'FASTER','PLUS HAUT':'HIGHER','OU CREVE':'OR DIE',
   'VITESSE':'SPEED','ILLEGALE':'ILLEGAL','LEVIER MAX':'MAX LEVERAGE','QUEL DIP ?':'WHAT DIP?'};
 function pubLangue(P){if(typeof LANG==='undefined'||LANG==='fr')return;for(const p of P)for(let j=0;j<4;j++)if(PUB_EN[p[j]])p[j]=PUB_EN[p[j]];} // (2026-10-14, textes) peintes une fois, dans la langue du moment
 /* ===== LES RÉCLAMES SUIVENT LA LANGUE (24/10, relecture : « une ville en français, la langue passée en anglais, la ville suivante gardait ses
@@ -34156,7 +34156,7 @@ function villePubAtlas(){
   const N=512,C=128,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');
   const PUB=[['CASH CAR','#ffd75e','#ff2e8e','LA CAISSE QUI PAIE'],['1.61','#fff3be','#b86bff','GAME STUDIO'],['NITRO','#ff8d2e','#ff2e2e','PLEIN GAZ'],['€€€','#ffd75e','#7a1fb0','BANQUE OUVERTE'],
     ['AURA','#ff9ee6','#7a2fd0','BRILLE FORT'],['FLOW','#5ee6ff','#1d63c8','NE LACHE RIEN'],['GO !','#ffffff','#ff5e7a','VITE VITE'],['24/7','#ffe23e','#ff7a14','NUIT BLANCHE'],
-    ['HODL','#7df9ff','#7a2fd0','DIAMOND HANDS'],['NEON','#2ee6ff','#ff3ea5','PLUIE ET LUMIERE'],['TURBO','#ffffff','#ff2e8e','PLUS VITE'],['CASINO','#ffd75e','#b0106a','TOUT OU RIEN'],
+    ['HODL','#7df9ff','#7a2fd0','DIAMOND HANDS'],['NEON','#2ee6ff','#ff3ea5','PLUIE ET LUMIERE'],['TURBO','#ffffff','#ff2e8e','PLUS VITE'],['PODIUM','#ffd75e','#b0106a','PLUS HAUT'],
     ['MOON','#ffffff','#3a2fd0','NEXT STOP'],['WAGMI','#ff9ee6','#b0106a','WE ALL MAKE IT'],['ATH','#ffd75e','#ff2e8e','ALL TIME HIGH'],['\u20bf','#fff0b0','#c08a14','CASH CAR']]; /* (2026-10-20, VILLE EMBELLIE) L'OR : la 16e réclame (VITESSE ILLÉGALE) devient la pièce ₿, dorée — 1 panneau sur 16 */ /* (2026-11-03, passe maps cohérentes) CRYPTO CITY LA NUIT PARLE COMME LE JOUR : la ville au néon est la nuit de Crypto City (Léo, 25/10 et 03/11) — RAMEN, SUSHI, DRIVE et LUCKY (le cyberpunk générique) cèdent leur place à quatre réclames du bull run que le joueur a lues le jour (HODL, MOON, WAGMI, ATH), aux couleurs de la ville (jamais de vert : la teinte les remappe comme les autres) */
   pubLangue(PUB); // (2026-10-14, textes) les réclames parlent la langue du joueur
   if(T9)for(const p of PUB){p[1]=vtHex(p[1],T9);p[2]=vtHex(p[2],T9);} // (teintes) le magenta et le violet des réclames → la couleur de la ville
@@ -34710,8 +34710,8 @@ function cryptoTick(dt,sim){
     CRYPTO.ath.t-=d;if(CRYPTO.ath.t<=0&&mode!=='boom'){CRYPTO.ath.t=32+Math.random()*14;cryptoAth();}}
 }
 function cryptoJackpot(p){ // traverser une pièce ₿ géante en vol
-  try{chaineAura('JACKPOT',160);}catch(e){}
-  try{popTexte(TR('JACKPOT !'),'#ffd75e',2);}catch(e){}
+  try{chaineAura('EN OR',160);}catch(e){}
+  try{popTexte(TR('EN OR !'),'#ffd75e',2);}catch(e){}
   plaSurge(3.5);try{cryptoFeu(p.x,p.y+20,p.z);}catch(e){}
   try{if(SONV2)sfx('argent.palier');}catch(e){}
 }
@@ -40051,7 +40051,7 @@ const CARS=[
  /* · */
  /* · */
  /* · */
- {retire:1,name:'LA ZAGAIE'}, /* 88 — (2026-11-23, Sacha : « enlève les voiture : baroudeur, dolce vita, caid, zagaie ») RETIRÉE : sa ligne reste (index de sauvegarde), son prix dans CAR_UNLOCK sert au remboursement (qui l'avait reçue de la machine à sous ou de la série de sept jours est remboursé aussi : la sauvegarde ne dit pas comment elle est venue) ; son dessin `zagato` reste dans SHAPES (zagato.js ; ses outils de travail-caisse.js servent au LOUP) */
+ {retire:1,name:'LA ZAGAIE'}, /* 88 — (2026-11-23, Sacha : « enlève les voiture : baroudeur, dolce vita, caid, zagaie ») RETIRÉE : sa ligne reste (index de sauvegarde), son prix dans CAR_UNLOCK sert au remboursement (qui l'avait reçue de la machine de la seconde chance ou de la série de sept jours est remboursé aussi : la sauvegarde ne dit pas comment elle est venue) ; son dessin `zagato` reste dans SHAPES (zagato.js ; ses outils de travail-caisse.js servent au LOUP) */
  /* · */
  /* · */
  /* · */
@@ -40600,7 +40600,7 @@ Object.assign(I18N,{"LES PIECES VIENNENT A TOI":"COINS COME TO YOU","AURA ×2, �
   "DONUT":"DONUT","BOOST":"BOOST","RIEN ICI":"NOTHING HERE","BURN-OUT":"BURNOUT","SECONDE CHANCE":"SECOND CHANCE","PREMIER MATIN":"FIRST MORNING","THE DARK TRIAD":"THE DARK TRIAD",
   "CAPTEUR REFUSÉ : RÉGLAGES › SAFARI":"SENSOR DENIED: SETTINGS > SAFARI","CAPTEUR REFUSÉ : RELANCE L'APPLI":"SENSOR DENIED: RESTART THE APP","CODE TEST : MOTEUR 15 AU DÉPART":"TEST CODE: ENGINE 15 AT START","CODE TEST ÉTEINT":"TEST CODE OFF","PENCHE LE TÉLÉPHONE POUR TOURNER":"TILT YOUR PHONE TO STEER","EARLY DEAD":"CHAIN LOST",
   "NOUVEAU":"NEW"}); /* (la pastille NEW de la boutique, le bandeau « chaîne perdue » de la mort précoce) */
-Object.assign(I18N,{"Final spin":"Final spin","Levier":"Lever","Achat":"Buy","Aura":"Aura","Vitesse de départ":"Starting speed","Plaque":"License plate","Cadeau":"Gift",
+Object.assign(I18N,{"Seconde chance":"Second chance","Levier":"Lever","Achat":"Buy","Aura":"Aura","Vitesse de départ":"Starting speed","Plaque":"License plate","Cadeau":"Gift",
   "Volume du son":"Sound volume","Volume de la musique":"Music volume","Haut":"Up","Bas":"Down","Figures":"Tricks"}); /* les étiquettes VoiceOver (applyLangDOM les passe par I18N) */
 Object.assign(I18N,{"LA CAISSE-NUAGE":"THE CLOUD CAR","LE LINGOT":"THE GOLD BAR"}); /* (2026-11-07, chasse CAR-N03) deux caisses retirées : leur nom dans le toast de remboursement */
 Object.assign(I18N,{"Ton nom pour le record":"Your name for the record","Volume des effets et du moteur":"Effects and engine volume","Pouce gauche":"Left thumb","volant (glisse le pouce)":"steering (slide your thumb)","En vol + NITRO":"In flight + NITRO","pouce en haut / en bas = assiette":"thumb up / down = pitch","pouce droit":"right thumb","+ direction":"+ steer"}); /* (2026-11-07, finition : « des détails plus pro sans vraie différence ») deux étiquettes VoiceOver (le nom du record, le volume) et le panneau des commandes tactiles (#setTouch) restaient en français en anglais */
@@ -40670,7 +40670,7 @@ function applyLangDOM(){
   try{for(const e of document.querySelectorAll('[aria-label]')){if(e.dataset.frAria===undefined)e.dataset.frAria=e.getAttribute('aria-label');e.setAttribute('aria-label',LANG==='fr'?e.dataset.frAria:TR(e.dataset.frAria));}}catch(e){} // (2026-09-29) VoiceOver : « Back », plus « Retour », pour un joueur anglais
   try{document.documentElement.lang=LANG;}catch(e){} // (2026-09-28) VoiceOver lisait l'anglais avec la voix française (<html lang="fr"> ne bougeait jamais)
   try{for(const k in PWR_DEFS)PWR_DEFS[k].icoDessine();}catch(e){} // (pouvoirs v2) l'étiquette des cristaux suit la langue (PWR_DEFS n'existe pas encore au tout premier appel : ignoré, il se dessine à sa naissance)
-  try{SPIN_D.icoDessine();}catch(e){} /* (2026-12-09, passe debug Vercel) le jeton du FINAL SPIN posé sur la route suit la langue comme les cristaux : sa toile n'était peinte qu'au chargement (SPIN_D n'existe pas encore au tout premier appel : ignoré, il se dessine à sa naissance) */
+  try{SPIN_D.icoDessine();}catch(e){} /* (2026-12-09, passe debug Vercel) le jeton du SECONDE CHANCE posé sur la route suit la langue comme les cristaux : sa toile n'était peinte qu'au chargement (SPIN_D n'existe pas encore au tout premier appel : ignoré, il se dessine à sa naissance) */
   const put=(sel,txt)=>{const e=document.querySelector(sel);if(e)e.textContent=txt;};
   // ⚠ que des éléments à texte PUR : #cpInfo par exemple contient <span id=cpDist> et #cpBar,
   // lui écrire un textContent supprimerait ses enfants (donc la jauge de progression).
@@ -61040,7 +61040,7 @@ function chauffeDivers(k){ // (2026-09-28, chasse aux gels) UNE étape par image
   function(){cielArcMonte();},function(){cielArcMonte();},function(){cielArcMonte();},function(){cielArcMonte();}, /* (2026-11-01) les photos du ciel et la mer de cumulus montent au GPU (voir cielArcMonte) */
   function(){orbiteChauffe();}, // (vague 3) la lune peinte et montée au GPU, lune + rochers compilés : rien ne naît au portail de l'orbite
   function(){if(!CITY.chaud){CITY.chaud=true;villeChauffe();}},
-  function(){if(SPIN.on){const m9=mkJeton(1);scene.add(m9);chauffeRendu([m9]);scene.remove(m9);}}, /* (2026-10-14) LE JETON DU FINAL SPIN : texture et matières montées au menu */
+  function(){if(SPIN.on){const m9=mkJeton(1);scene.add(m9);chauffeRendu([m9]);scene.remove(m9);}}, /* (2026-10-14) LE JETON DU SECONDE CHANCE : texture et matières montées au menu */
   function(){try{if(cyBruitsPas())CHAUFFE_R.encore=1;}catch(e){}}, /* (2026-11-01) les bruits du canyon et des dunes, un canal par image (voir cyBruitsPas) */
   function(){try{canyonChauffe();}catch(e){console.warn('canyonChauffe',e);}}, // (2026-10-14) LE CANYON DES GÉANTS : le relief et son ciel compilés au menu
   function(){try{dunesChauffe();}catch(e){console.warn('dunesChauffe',e);}}, // (2026-10-18) LES DUNES D'OR : le sable et ses décors compilés au menu
@@ -70365,10 +70365,10 @@ function fauraCubes(kind,lev){
 
 // la POMME DORÉE : un peu plus de rouge dans l'or (contraste), toujours DORÉE
 FRUIT_PAL.go1={g:'f',c:0xc89012};FRUIT_PAL.go2={g:'f',c:0xf0bc30};FRUIT_PAL.go3={g:'f',c:0x8a3c0c};FRUIT_PAL.goH={g:'f',c:0xfff2b0};
-/* ===== LE FINAL SPIN v2 (2026-10-14 soir — Sacha, sur la v1 : « c'est ÇA la roulette, sérieux ? » ; l'ordre du matin : « le final spin [de
+/* ===== LE SECONDE CHANCE v2 (2026-10-14 soir — Sacha, sur la v1 : « c'est ÇA la roulette, sérieux ? » ; l'ordre du matin : « le seconde chance [de
    Jetpack Joyride] … la bonne DA, HUD, lumières, bonnes animations et un vrai niveau de finition ; ça ne doit pas se déclencher à chaque
    partie ») — session IDEE. La v1 (une petite grille d'icônes sur l'écran de mort en transparence) est REFAITE :
-   · UNE GRANDE MACHINE qui tient l'écran, en relief : enseigne lumineuse « FINAL SPIN », caisse en laque cerclée d'or, ampoules qui chassent,
+   · UNE GRANDE MACHINE qui tient l'écran, en relief : enseigne lumineuse « SECONDE CHANCE », caisse en laque cerclée d'or, ampoules qui chassent,
      vitre aux rouleaux IVOIRE (des cylindres : les symboles s'écrasent et s'éteignent vers le haut et le bas), ligne de gain néon, un écran de
      lots sous la vitre, un GROS LEVIER à boule rouge sur le flanc. Le fond est OPAQUE (plus rien de l'écran de mort ne transparaît).
    · LE LEVIER SE TIRE AU DOIGT : il suit le pouce vers le bas avec une résistance qui monte, cliquette au cran (passé 55 %), part en
@@ -70385,10 +70385,10 @@ FRUIT_PAL.go1={g:'f',c:0xc89012};FRUIT_PAL.go2={g:'f',c:0xf0bc30};FRUIT_PAL.go3=
    · INCHANGÉ depuis la v1 : les jetons rares sur la route (spinPose / spinPrend / mkJeton), gardés dans `SAVE.d.spinJ`, la machine qui
      s'ouvre sur l'écran de fin après l'offre de seconde chance (`chanceAttend()`), `?spin=0`, `dbgSpin(n,lot)` (lot = un id de SPIN.lots,
      'rien', ou les anciens 'jackpot'/'brelan'/'paire'), `dbgJeton(d)`. */
-Object.assign(I18N,{'FINAL SPIN':'FINAL SPIN','JETON SPIN':'SPIN TOKEN','TIRER':'PULL','CONTINUER':'CONTINUE','JACKPOT !':'JACKPOT!',
+Object.assign(I18N,{'CHANCE':'CHANCE','TIRER':'PULL','CONTINUER':'CONTINUE','SUPER BONUS !':'SUPER BONUS!',
   'PETIT SAC':'SMALL BAG',"SAC D'ARGENT":'MONEY BAG','GROS SAC':'BIG BAG','SECONDE CHANCE GRATUITE':'FREE SECOND CHANCE','DÉPART BOOSTÉ':'BOOSTED START',
-  '+1 JETON':'+1 TOKEN','LOT DE CONSOLATION':'CONSOLATION PRIZE','TIRE LE LEVIER':'PULL THE LEVER','À TA PROCHAINE CHUTE':'ON YOUR NEXT CRASH',
-  'TOUS LES POUVOIRS · MOTEUR +1':'ALL POWER-UPS · ENGINE +1','UN TIRAGE DE PLUS':'ONE MORE PULL','GRATUIT':'FREE','À LA PROCHAINE PARTIE':'ON YOUR NEXT RUN',
+  '+1 CHANCE':'+1 CHANCE','PETIT BONUS':'SMALL BONUS','TIRE LE LEVIER':'PULL THE LEVER','À TA PROCHAINE CHUTE':'ON YOUR NEXT CRASH',
+  'TOUS LES POUVOIRS · MOTEUR +1':'ALL POWER-UPS · ENGINE +1','UN ESSAI DE PLUS':'ONE MORE TRY','GRATUIT':'FREE','À LA PROCHAINE PARTIE':'ON YOUR NEXT RUN',
   'VOITURE ÉPIQUE':'EPIC CAR','TU REPARS TOUT DE SUITE':'YOU RESPAWN RIGHT NOW','TAPE POUR BLOQUER':'TAP TO LOCK','TAPE ENCORE':'TAP AGAIN','TAPE VITE':'TAP FAST','CLIQUE POUR BLOQUER':'CLICK TO LOCK','CLIQUE ENCORE':'CLICK AGAIN','CLIQUE VITE':'CLICK FAST'}); /* (2026-12-10, passe debug Vercel) les trois consignes de l'ORDINATEUR, qui clique (ou Entrée / Espace) au lieu de taper l'écran */ // (2026-10-19) le jackpot donne une caisse
 const SPIN={on:!qDev(/[?&]spin=0\b/), /* (2026-11-05, Opus : HYG-10) ?spin=0 en DEV seulement */pZone:.28,max:3,pose:0,ouvert:false,vu0:0,roule:false,force:null,total:0,el:null,N:20,
   /* LES LOTS — une ligne par lot, l'index = le symbole des rouleaux. p = probabilité par tirage (le reste : la consolation).
@@ -70402,9 +70402,9 @@ const SPIN={on:!qDev(/[?&]spin=0\b/), /* (2026-11-05, Opus : HYG-10) ?spin=0 en 
         {id:'gros',nm:'GROS SAC',p:.012,cash:500000},
         {id:'coeur',nm:'SECONDE CHANCE GRATUITE',p:.19,bon:'chanceG',sous:'TU REPARS TOUT DE SUITE',sous2:'À TA PROCHAINE CHUTE'}, // (2026-10-31, Sacha : « augmente un peu la probabilité d'avoir une seconde chance ») ,15 → ,19
         {id:'boost',nm:'DÉPART BOOSTÉ',p:.07,bon:'spinBoost',sous:'TOUS LES POUVOIRS · MOTEUR +1'},
-        {id:'jeton',nm:'+1 JETON',p:.05,jeton:1,sous:'UN TIRAGE DE PLUS'},
-        {id:'sept',nm:'JACKPOT !',p:.012,voiture:'epique',cash:500000}],
-  conso:{nm:'LOT DE CONSOLATION',cash:40},
+        {id:'jeton',nm:'+1 CHANCE',p:.05,jeton:1,sous:'UN ESSAI DE PLUS'},
+        {id:'sept',nm:'SUPER BONUS !',p:.012,voiture:'epique',cash:500000}],
+  conso:{nm:'PETIT BONUS',cash:40},
   bandeN:[4,4,2,2,3,3,2]};                                          // combien de fois chaque symbole sur un rouleau de 20
 // LES SYMBOLES — pixel art 16 × 16, une palette par symbole (k = l'encre), `z` = la taille dans la fenêtre (les sacs grossissent avec le lot)
 const SPIN_SPR=[ /* (2026-11-05, Sacha : « retravaille le design des items à gagner ») refaits en 16 × 16 : un ÉCLAIRAGE (lumière en haut à gauche, ombre en bas à droite), un trait d'encre, un reflet. Les trois sacs ne se ressemblent plus : toile brune, toile verte, velours violet qui déborde d'or. Le n° 7 n'est pas un symbole : c'est la boule du levier (12 × 12) */
@@ -70510,22 +70510,22 @@ const SPIN_SPR=[ /* (2026-11-05, Sacha : « retravaille le design des items à g
     '...kkoOOOOokk...',
     '.....kkkkkk.....',
     '................']},
-  /* LE 7 : rouge, filet d'or */{z:1,pal:{k:'#2a0418',g:'#ffc72a',L:'#ff8aa0',R:'#ff3b5c',r:'#e01a40',m:'#8a0a2c'},r:[
+  /* L'ÉTOILE (2026-12-12, Sacha : la machine devient la SECONDE CHANCE, plus de 7) : or, reflet blanc */{z:1,pal:{k:'#2a1200',Y:'#fff3c0',y:'#ffc72a',o:'#d98a00',w:'#ffffff'},r:[
     '................',
-    '.kkkkkkkkkkkkkk.',
-    '.kggggggggggggk.',
-    '.kgLLLLLLLLLLgk.',
-    '.kggLLLLLrrrmgk.',
-    '.kkkkkkkgrrrmgk.',
-    '........kgRrmgk.',
-    '........kgRrmgk.',
-    '.......kgRrmgk..',
-    '.......kgRrmgk..',
-    '......kgRrmgk...',
-    '......kgRrmgk...',
-    '.....kgRrmgk....',
-    '.....kgggggk....',
-    '.....kkkkkk.....',
+    '.......kk.......',
+    '......kYyk......',
+    '......kYyk......',
+    '.....kYyyok.....',
+    '.kkkkkYyyookkkk.',
+    '.kYYYYyyyyyoook.',
+    '..kYyyywyyyook..',
+    '...kYyyyyyook...',
+    '....kyyyyyok....',
+    '....kyyyoyok....',
+    '...kyyokkoyok...',
+    '...kyokk..kook..',
+    '..kyok.....kook.',
+    '..kkk.......kkk.',
     '................']},
   /* BOULE DU LEVIER (12x12) */{z:1,pal:{k:'#2a0418',R:'#ff5a72',r:'#e01a40',m:'#8a0a2c',w:'#ffffff',L:'#ffc2cf'},r:[
     '....kkkk....',
@@ -70561,7 +70561,7 @@ const SPIN_D=(function(){const d={}; // LE JETON SUR LA ROUTE (v1) : les recette
     const g=PXI_G.couronne;if(g){const rows=g.split('|'),Z=5,X0=64-4.5*Z,Y0=12;
       for(const o of [[-2,0],[2,0],[0,-2],[0,2],[0,0]]){c.fillStyle=o[0]||o[1]?'#2a1200':'#ffd75e';
         for(let y=0;y<9;y++)for(let x=0;x<9;x++)if(rows[y]&&rows[y][x]==='#')c.fillRect(X0+x*Z+o[0],Y0+y*Z+o[1],Z,Z);}}
-    const lb=sansAcc(TR('JETON SPIN'));c.font='11px "Press Start 2P",monospace';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#2a1200';
+    const lb=sansAcc(TR('CHANCE'));c.font='11px "Press Start 2P",monospace';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#2a1200';
     c.strokeText(lb,64,102);c.fillStyle='#ffd75e';c.fillText(lb,64,102);d.icoM.map.needsUpdate=true;};
   d.icoDessine();
   try{if(document.fonts&&document.fonts.load)document.fonts.load('11px "Press Start 2P"').then(function(){d.icoDessine();}).catch(function(){});}catch(e){}
@@ -70590,7 +70590,7 @@ function spinPrend(p){ // le ramassage (boucle) : le jumeau de l'autre face part
   for(const q of pickups)if(q.spin&&q!==p&&!q.taken&&q.s===p.s){q.taken=true;scene.remove(q.mesh);}
   SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+1);SAVE.mark();
   try{if(SONV2)sfx('pwr.autre');}catch(e){}hap([14,40,22]);
-  try{spinSprites();toast(spinIco(5,'mini')+' '+sansAcc(TR('JETON SPIN'))+' ×'+SAVE.d.spinJ,true);}catch(e){}}
+  try{spinSprites();toast(spinIco(5,'mini')+' '+sansAcc(TR('CHANCE'))+' ×'+SAVE.d.spinJ,true);}catch(e){}}
 function spinTire(){ // le résultat, AVANT que les rouleaux ne tournent : un lot (brelan) ou la consolation (deux pareils au plus)
   const f=SPIN.force;SPIN.force=null;const R=function(n){return (Math.random()*n)|0;},Lo=SPIN.lots,N=Lo.length;
   let i=-1;
@@ -70603,7 +70603,7 @@ function spinTire(){ // le résultat, AVANT que les rouleaux ne tournent : un lo
   return {i:-1,lot:SPIN.conso,s:s};}
 function spinDom(){ // LA MACHINE, fabriquée une fois (au premier tirage de la session)
   if(SPIN.el)return SPIN.el;spinSprites();
-  const el=document.createElement('div');el.id='spinM';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Final spin');
+  const el=document.createElement('div');el.id='spinM';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',TR('Seconde chance'));
   const bulbes=function(n,cl){let h='<div class="spBulbs '+cl+'">';const per=[];const a=Math.round(n*.32),b=Math.round(n*.18);
     for(let i=0;i<a;i++)per.push([(i+.5)/a*100,0]);for(let i=0;i<b;i++)per.push([100,(i+.5)/b*100]);for(let i=a-1;i>=0;i--)per.push([(i+.5)/a*100,100]);for(let i=b-1;i>=0;i--)per.push([0,(i+.5)/b*100]);
     per.forEach(function(q,i){h+='<i style="left:'+q[0].toFixed(1)+'%;top:'+q[1].toFixed(1)+'%;--i:'+i+'"></i>';});return h+'</div>';};
@@ -70668,7 +70668,7 @@ function spinPlateau(prend){ // le plateau des jetons : une pièce à couronne p
     try{t.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(calc(-50% + '+(fe.left+fe.width/2-pl.left-pl.width/2).toFixed(0)+'px),calc(-50% + '+(fe.top+fe.height/2-pl.top-pl.height/2).toFixed(0)+'px)) scale(.55)',opacity:.2}],
       {duration:420,easing:'cubic-bezier(.32,.72,0,1)'}).onfinish=function(){t.remove();};}catch(e){t.remove();}}}
 function spinLabels(){const n=SAVE.d.spinJ|0;
-  SPIN.el.querySelector('.spNeon').textContent=sansAcc(TR('FINAL SPIN'));
+  SPIN.el.querySelector('.spNeon').textContent=sansAcc(TR('SECONDE CHANCE'));
   SPIN.btn.textContent=sansAcc(TR(n>0?'TIRER':'CONTINUER'));SPIN.btn.classList.toggle('fin',n<=0);SPIN.lev.classList.toggle('mort',n<=0);
   spinPlateau(false);}
 function spinOuvre(){
@@ -70677,7 +70677,7 @@ function spinOuvre(){
   SPIN.el.classList.add('on');spinLabels();levierPose(0);
   SPIN.H=spinH();SPIN.el.style.setProperty('--spPx',(SPIN.H*.82).toFixed(0)+'px');spinPeint();
   requestAnimationFrame(function(){SPIN.el.classList.add('vu');});
-  try{if(SONV2&&!sfx('spin.ouvre'))sfx('ui.banniere');}catch(e){}hap(12);} /* (2026-10-15 soir, Sacha : « rajouter des sons pour la machine à sous ») elle S'ALLUME : relais, néon, ampoules en chenillard */
+  try{if(SONV2&&!sfx('spin.ouvre'))sfx('ui.banniere');}catch(e){}hap(12);} /* (2026-10-15 soir, Sacha : « rajouter des sons pour la machine de la seconde chance ») elle S'ALLUME : relais, néon, ampoules en chenillard */
 function spinFerme(){if(!SPIN.el)return;if(SPIN.coeurT){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,0);} /* (2026-11-11) un cœur gagné attend : fermer la machine le sert tout de suite */if(SPIN.ouvert){spinSonsStop();try{if(SONV2)sfx('spin.ferme');}catch(e){}}SPIN.ouvert=false;SPIN.roule=false;SPIN.vu0=0;SPIN.el.classList.remove('vu','roule','gagne','jackpot','tease');
   setTimeout(function(){if(!SPIN.ouvert)SPIN.el.classList.remove('on');},420);try{window.__mFill();}catch(e){}} /* (2026-10-18, débogage) mFill vit dans le bloc des menus : on passe par sa porte (le COMPTE de l'écran de fin restait d'avant les gains) */
 function spinAppui(){ // le tirage : un jeton du plateau part dans la fente, le levier a claqué, les rouleaux partent
@@ -71590,7 +71590,7 @@ function* spawnPickupsG(rnd){ /* (lot portv) en tranches : rend la main à l'éc
   if(air9){try{espFilsOr();}catch(e){}try{espAstPieces();}catch(e){}} /* (v5.4) les pièces des modules des astéroïdes */ /* (2026-11-12) LES FILS D'OR DE L'ORBITE : la file de pièces du saut */
   if(air9){try{jadeFilsOr();}catch(e){}} /* (2026-11-13) LES FILS D'OR DE JADE : les raccourcis de la descente Alléluia (jade-alleluia.js) */
   if(ech9())yield;
-  try{spinPose();}catch(e){} /* (2026-10-14) LE FINAL SPIN : un jeton, rarement (voir SPIN) */
+  try{spinPose();}catch(e){} /* (2026-10-14) LE SECONDE CHANCE : un jeton, rarement (voir SPIN) */
   coinFlush();
 }
 /* ===== LES FILS D'OR DE L'ORBITE (2026-11-12, L'ORBITE VERS L'AVANT — passation/ESPACE-GRAVITY.md § 4.2 : « une ligne de pièces dans l'axe du vol : c'est ce qui incite sans forcer ») =====
@@ -77329,7 +77329,7 @@ const SAVE={
     if(Array.isArray(d.figEq3))c.figEq3=[0,1,2].map(i=>{const k=d.figEq3[i];return typeof k==='string'&&/^[a-z0-9_]{2,24}$/.test(k)?figFusion(k):'';}); // (2026-10-15 soir) UN PAR DIRECTION, à sa place : avant · arrière · côté ('' = vide) — voir figSlots
     if(d.figRec!=null)c.figRec=Math.max(0,Math.min(9,Math.round((+d.figRec||0)*100)/100)); // (2026-10-15 soir, HUD des figures v4) le meilleur COMBO jamais posé (le × d'un vol)
     if(typeof d.pseudo==='string')c.pseudo=d.pseudo.slice(0,8);
-    c.tuto=d.tuto===0?0:(d.tuto||c.ex.runs>0)?1:0;c.permis=d.permis?1:0;c.bienv=d.bienv?1:0;c.tutoProv=d.tutoProv?1:0; /* (2026-10-16) LA QUESTION DE BIENVENUE : `bienv` = ne plus la poser · `tutoProv` = la leçon sautée pour UNE ouverture (voir bienvMontre) */c.cousin=d.cousin?1:0;c.cousinTout=d.cousinTout?1:0;c.spinJ=Math.max(0,Math.min(9,d.spinJ|0));c.chanceG=Math.max(0,Math.min(3,d.chanceG|0));c.spinBoost=Math.max(0,Math.min(3,d.spinBoost|0)); /* (2026-10-14) FINAL SPIN v2 : les bons gagnés à la machine */ /* (2026-10-14) LE FINAL SPIN : les jetons gardés */ /* (2026-10-14) LE CODE COUSIN */ /* (2026-09-28) un 0 ÉCRIT est respecté : c'est « REVOIR L'AUTO-ÉCOLE » (le « qui a déjà joué » ne vaut que pour les sauvegardes d'avant l'auto-école, sans champ) · `permis` : la prime de 500 déjà versée (une seule fois) */ c.shopVu=d.shopVu?1:0;c.ast=Math.max(0,Math.min(1023,Math.round(+d.ast)||0)); // `ast` : les ASTUCES déjà montrées (bits : 1 drift, 2 libre (l'ancienne astuce de l'assiette en vol, supprimée le 2026-11-05 : ne pas le réutiliser) ; 256 le doigt de bienvenue de l'accueil, 2026-10-15 soir — d'où 1023 au lieu de 255) // (2026-09-25) la pastille NEW de la boutique ne s'allume que tant qu'on n'y est jamais entré // qui a déjà joué ne refait pas la partie guidée
+    c.tuto=d.tuto===0?0:(d.tuto||c.ex.runs>0)?1:0;c.permis=d.permis?1:0;c.bienv=d.bienv?1:0;c.tutoProv=d.tutoProv?1:0; /* (2026-10-16) LA QUESTION DE BIENVENUE : `bienv` = ne plus la poser · `tutoProv` = la leçon sautée pour UNE ouverture (voir bienvMontre) */c.cousin=d.cousin?1:0;c.cousinTout=d.cousinTout?1:0;c.spinJ=Math.max(0,Math.min(9,d.spinJ|0));c.chanceG=Math.max(0,Math.min(3,d.chanceG|0));c.spinBoost=Math.max(0,Math.min(3,d.spinBoost|0)); /* (2026-10-14) SECONDE CHANCE v2 : les bons gagnés à la machine */ /* (2026-10-14) LE SECONDE CHANCE : les jetons gardés */ /* (2026-10-14) LE CODE COUSIN */ /* (2026-09-28) un 0 ÉCRIT est respecté : c'est « REVOIR L'AUTO-ÉCOLE » (le « qui a déjà joué » ne vaut que pour les sauvegardes d'avant l'auto-école, sans champ) · `permis` : la prime de 500 déjà versée (une seule fois) */ c.shopVu=d.shopVu?1:0;c.ast=Math.max(0,Math.min(1023,Math.round(+d.ast)||0)); // `ast` : les ASTUCES déjà montrées (bits : 1 drift, 2 libre (l'ancienne astuce de l'assiette en vol, supprimée le 2026-11-05 : ne pas le réutiliser) ; 256 le doigt de bienvenue de l'accueil, 2026-10-15 soir — d'où 1023 au lieu de 255) // (2026-09-25) la pastille NEW de la boutique ne s'allume que tant qu'on n'y est jamais entré // qui a déjà joué ne refait pas la partie guidée
     c.aura=Math.max(0,Math.min(1e12,Math.round(+d.aura)||0));
     c.auraMax=Math.max(0,Math.min(1e12,Math.round(+d.auraMax)||0));
     /* (2026-10-25, Sacha : « un graphe bougie : l'aura de la partie, la moyenne et le record ») LA MOYENNE D'AURA. Une sauvegarde d'avant n'a pas
@@ -79800,7 +79800,7 @@ window.dbgMissions=function(a,id){
    notamment les missions. Par exemple, le blanc de neige, il faut que tu le remettes payant parce qu'il n'y a plus de niveau sur les glaciers ») =====
    (banc) dbgDefisPossibles() rend TOUT ce qui se débloque, se gagne ou se demande, tel que le jeu l'a construit sur CET appareil : les voitures (CAR_UNLOCK après les patchs
    des missions), les missions (M2, avec m2Dispo), les habillages (COSM : défi, prix en dollars, prix en euros, mission, pack, série), le pass (inerte sans ?pass=1),
-   la semaine de série, la machine à sous, et les maps / météos que JOUER tire ici (SF_CARTES moins SF_HORS, poids 0 exclus). Rien n'est écrit.
+   la semaine de série, la machine de la seconde chance, et les maps / météos que JOUER tire ici (SF_CARTES moins SF_HORS, poids 0 exclus). Rien n'est écrit.
    Le juge vit hors du jeu (outils/defis-possibles/juge.cjs) : il croise ce relevé avec les compteurs que le code alimente encore. */
 window.dbgDefisPossibles=function(){const J=function(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return null;}};
   const cartes={};for(const k of Object.keys(SF_CARTES)){const M=SF_CARTES[k].m||{},m={};for(const x of Object.keys(M))m[x]=M[x].p==null?1:M[x].p;cartes[k]={hors:!!SF_HORS[k],map:sfMapDe(k),m:m};}
@@ -80263,7 +80263,7 @@ function m2RevAuto(delai){if(M2REV.on||!m2RevFile().length)return;clearTimeout(M
   M2REV.t=setTimeout(function(){if(M2REV.on||m2EnC()||m2RevVolet())return;if(m2RevAttend()){m2RevAuto(400);return;}const L=m2RevFile();if(L.length)m2Revele(L[0]);},delai||0);}
 /* ===== LA RÉVÉLATION ATTEND SON TOUR (24/10, relecture : « une secrète réussie pendant la partie couvrait l'offre de seconde chance ») =====
    Ouverte 1,4 s après l'écran de fin, plein écran (z-index 95), elle passait PAR-DESSUS la plaque CONTINUER de la seconde chance, qui n'a que
-   5,5 s : le joueur regardait la caisse se remplir de couleur pendant que l'offre filait. La machine FINAL SPIN attendait déjà l'offre
+   5,5 s : le joueur regardait la caisse se remplir de couleur pendant que l'offre filait. La machine SECONDE CHANCE attendait déjà l'offre
    (chanceAttend) ; la révélation l'attend aussi, et attend que la machine (z-index 250, par-dessus elle) soit refermée. Elle repasse toutes les 0,4 s. */
 function m2RevVolet(){try{return !!((typeof ecranWipe==='function'&&ecranWipe._on)||GAR.go);}catch(e){return false;}} /* (2026-11-03, audit) LE VOLET EST BAISSÉ = une course se prépare dessous (REJOUER → rejoueAttend, jusqu'à 12 s, pendant lesquelles started&&gameOver tient encore) : une révélation qui s'ouvrait là restait PAR-DESSUS la course lancée (plein écran, elle prend les taps — la caisse roulait sans personne). On ne révèle jamais sous le volet ; la secrète reste dans m2RevFile et se montre à la fin de partie suivante. */ /* (2026-12-09, passe debug Vercel) GAR.go compte aussi comme un volet : c'est le LÂCHER de l'atelier et le PIQUÉ du ciel (chuteLance pose GAR.go), 1,7 à 2,5 s sans volet ni course. Une révélation qui s'y ouvrait (MISSIONS ouvert puis JOUER tout de suite, ou mort, GARAGE puis JOUER) restait par-dessus la 1re course de la session, car start() ne la ferme pas, contrairement à resetGame. Le minuteur sort alors sans rien ouvrir et la secrète attend la fin de partie suivante. */
 function m2RevAttend(){try{return !!((typeof chanceAttend==='function'&&chanceAttend())||(typeof SPIN!=='undefined'&&SPIN.ouvert)||(typeof serieWAttend==='function'&&serieWAttend()));}catch(e){return false;}} /* (2026-11-03, Sacha) la révélation attend aussi l'écran de série (et depuis le 05/11, celui des missions) */
@@ -80514,7 +80514,7 @@ const NFX={ign:0,ignK:1,air:false,off:0,t0:-9,sT:-9,len:0,edge:0,col:new THREE.C
       1 JETON · et au 7e jour UNE PEINTURE EXCLUSIVE (quatre, une par semaine : elles ne s'achètent pas, ni en boutique ni à la boutique du
       jour ; toutes à toi → 2 jetons). Le jour se gagne comme avant : la 1re partie COMPTÉE du jour (jourCommit, ≥ 15 s de course). Après le 7e,
       le calendrier repart au 1er jour (la série, elle, continue de se compter) ; un jour sauté le remet au 1er jour. Un jeton = un tirage de la
-      machine FINAL SPIN (≈ 1 700 $ d'espérance, la seconde chance, le départ boosté, le jackpot) : c'est lui qui donne envie.
+      machine SECONDE CHANCE (≈ 1 700 $ d'espérance, la seconde chance, le départ boosté, le jackpot) : c'est lui qui donne envie.
       Mesuré au modèle de Sacha (outils/jour-modele.cjs) : un joueur moyen gagne 350 à 700 $ par jour ; la semaine pleine verse 1 400 $ + 2 jetons
       + la peinture, contre 375 $ avant. `?serie=ancien` rend la prime de Sacha (0 · 25 · … · 100, JOUR.prime, que le modèle lit toujours).
    2. LE DÉFI DU JOUR (`DJ`, SAVE.d.dj) — UN défi par jour, tiré au 1er regard du jour, gardé jusqu'à minuit (heure de l'appareil) :
@@ -80524,7 +80524,7 @@ const NFX={ign:0,ignK:1,air:false,off:0,t0:-9,sT:-9,len:0,edge:0,col:new THREE.C
       · LE SEUIL est calé sur TON meilleur (les records des missions, m2Etat().r) : égaler ton record pour les petits comptes (figures, poses),
         ~90 % pour le reste ; un plancher de débutant (2 figures, 3 s de vol, 45 s, 250 km/h, 1 500 d'aura, 2 poses, 8 s de frénésie).
       · Il se joue EN UNE PARTIE (les mesures de la course : m2ValCourse) ; réussi → +1 JETON tout de suite et la ligne du bas en course
-        (« DÉFI DU JOUR RÉUSSI · +1 JETON ») — la machine FINAL SPIN s'ouvre à l'écran de fin. Rien en balade, bac à sable, parc ni auto-école.
+        (« DÉFI DU JOUR RÉUSSI · +1 JETON ») — la machine SECONDE CHANCE s'ouvre à l'écran de fin. Rien en balade, bac à sable, parc ni auto-école.
    (2026-11-03 : la carte n'est plus dans MISSIONS — voir L'ÉCRAN DE SÉRIE plus bas) L'AFFICHAGE d'avant : la carte de la série (serieHtml, colonne de gauche de l'écran MISSIONS) — le titre (la série en cours), les sept cases (cochées, celle d'aujourd'hui
    qui bat, DEMAIN annoncé quand la case du jour est prise) et une phrase. L'écran de fin dit ce que la série a donné (jourFinTexte).
    (2026-10-22, Sacha : « enlève le défi du jour, je t'avais dit de l'enlever ») LE DÉFI DU JOUR EST ÉTEINT : `DJ.on` faux sauf `?defijour=1` — plus de tirage, de ligne
@@ -80568,7 +80568,7 @@ function serieExcluTxt(L){if(typeof L.exclu!=='string'||!L.exclu)return L.coul?T
 function serieTrTxt(L){if(typeof L.tr!=='string'||!L.tr)return L.tr?TR('UNE TRAÎNÉE'):'';const d=COSM.trainee.find(function(x){return x.id===L.tr;});return d?TR(d.n):TR('UNE TRAÎNÉE');}
 function serieTrIco(L){let n='tr_hyper';try{const d=typeof L.tr==='string'&&COSM.trainee.find(function(x){return x.id===L.tr;});if(d){const k=d.ico||('tr_'+d.id);if(PXI_G[k])n=k;}}catch(e){}return n;}
 function serieLotTxt(L){ /* la pièce MAÎTRESSE du lot : « VOITURE ÉPIQUE » · « +€ 20 000 » · « +1 JETON » · « MATRICE » (la traînée) · « BRAISE FIDÈLE » */
-  if(L.voiture)return TR('VOITURE ÉPIQUE');if(L.cash)return '+'+fmtC(L.cash);if(L.jeton)return '+'+L.jeton+' '+TR(L.jeton>1?'JETONS':'JETON');
+  if(L.voiture)return TR('VOITURE ÉPIQUE');if(L.cash)return '+'+fmtC(L.cash);if(L.jeton)return '+'+L.jeton+' '+TR(L.jeton>1?'CHANCES':'CHANCE');
   if(L.tr)return serieTrTxt(L);return serieExcluTxt(L);}
 function serieVue(){ /* l'état du calendrier pour l'affichage : {c : la case du jour (1-7) · pris : la case du jour est déjà gagnée · faits : cases cochées · n : la série vivante} */
   const a=jourAuj();if(!a||!JOUR.on)return null;const e=jourEtat(a);
@@ -80604,8 +80604,8 @@ function djTick(dt){ /* m2Tick (chaque image de course, missions allumées) : le
   const D=djEtat();if(!D||D.ok)return;let v=0;try{v=m2ValCourse(djM(D))||0;}catch(e){return;}
   if(v>D.b){D.b=Math.min(D.v,D.k==='airP'||D.k==='vie'||D.k==='frenT'?Math.floor(v*10)/10:Math.floor(v));SAVE.mark();}
   if(v>=D.v){D.ok=1;D.b=D.v;SAVE.d.spinJ=Math.min(9,(SAVE.d.spinJ|0)+1);SAVE.flush();
-    try{if(m2EnC()){M2L.q.unshift({k:'dj',tx:sansAcc(TR('RÉUSSI')),p:'+1 '+TR('JETON')});if(!M2L.on)m2LigneSuit();} /* la ligne du bas, EN TÊTE de la file : jamais fondue dans « n MISSIONS RÉUSSIES » */
-      else toast(pxi('coche')+' '+TR('DÉFI DU JOUR RÉUSSI')+' · +1 '+TR('JETON'),true);}catch(e){}
+    try{if(m2EnC()){M2L.q.unshift({k:'dj',tx:sansAcc(TR('RÉUSSI')),p:'+1 '+TR('CHANCE')});if(!M2L.on)m2LigneSuit();} /* la ligne du bas, EN TÊTE de la file : jamais fondue dans « n MISSIONS RÉUSSIES » */
+      else toast(pxi('coche')+' '+TR('DÉFI DU JOUR RÉUSSI')+' · +1 '+TR('CHANCE'),true);}catch(e){}
     try{hap([12,40,18]);}catch(e){}}}
 /* (2026-11-05, jury HYG-12) djReste : fonction jamais appelée, retirée */ /* ms jusqu'à minuit (l'appareil) */
 
@@ -80649,7 +80649,7 @@ document.addEventListener('keydown',function(e){if(!MVW.on)return;if(e.code==='E
    1 s plus tard L'ÉCRAN DES MISSIONS CI-DESSUS, qui enchaîne sur cet écran (z-index 96) : l'œilleton s'ouvre, sept marches montent (150 → 1 300 $), la case du jour se
    remplit d'or et le gain s'égrène ; au 7e jour la marche est un PORTAIL vert d'où sort la voiture épique gagnée (silhouette qui se remplit, nom, rareté). (2026-11-22) Toucher
    avant la fin ne fait plus rien ; seul CONTINUER ferme (voir serieWFerme).
-   Il attend l'offre de seconde chance, la révélation d'une secrète et la machine FINAL SPIN (qui, elle, l'attend). Console : dbgSerie('ecran', n) l'ouvre sur le jour n sans rien verser. */
+   Il attend l'offre de seconde chance, la révélation d'une secrète et la machine SECONDE CHANCE (qui, elle, l'attend). Console : dbgSerie('ecran', n) l'ouvre sur le jour n sans rien verser. */
 const SERIEW={on:false,vu:null,t0:0,id:0,btT:0};
 function serieWAttend(){try{const f=JOUR.fin;return !!(SERIEW.on||MVW.on||(f&&f.s&&(SERIEW.vu!==f||MVW.vu!==f)&&started&&gameOver));}catch(e){return false;}}
 /* (2026-11-11, Sacha : « cet écran est minable, rends-le plus beau, plus fun, améliore les récompenses : une voiture épique après 7 jours, plus d'argent ») L'ÉCRAN DE SÉRIE REFAIT :
@@ -80667,7 +80667,7 @@ function swPieces(n){ /* une pile de n jetons d'or, en pixels (24 × 26) */
     r+='<rect x="'+(x-1)+'" y="'+(y-1)+'" width="18" height="7" fill="#4a2a00"/><rect x="'+x+'" y="'+y+'" width="16" height="5" fill="#c4861b"/><rect x="'+x+'" y="'+y+'" width="16" height="3" fill="#ffd34a"/><rect x="'+(x+2)+'" y="'+y+'" width="12" height="1" fill="#fff6c2"/>';}
   return '<svg class="swSv" viewBox="0 0 24 26" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';}
 function swNbBillets(v){return v>=100000?5:v>=50000?4:v>=20000?2:1;}
-function swJetTxt(n){return n+' '+TR(n>1?'JETONS':'JETON');}
+function swJetTxt(n){return n+' '+TR(n>1?'CHANCES':'CHANCE');}
 function swPastilles(L){let h='';
   if(L.cash&&L.jeton)h+='<u class="swPl jt">'+pxi('piece')+'<span>×'+L.jeton+'</span></u>';
   if(L.exclu||L.coul)h+='<u class="swPl pn">'+pxi('pinceau')+'</u>';return h;}
@@ -80750,7 +80750,7 @@ setInterval(function(){try{ // le guetteur : l'écran de mort est là, la série
   if(!MVW.t0)MVW.t0=performance.now();else if(performance.now()-MVW.t0>900){MVW.t0=0;mvwOuvre(f);}
 }catch(e){}},200);
 Object.assign(I18N,{'EN BONUS':'BONUS','DEMAIN !':'TOMORROW!','ENCORE {n} JOURS':'{n} MORE DAYS','SÉRIE DE CONNEXION':'LOGIN STREAK','REVIENS DEMAIN':'COME BACK TOMORROW','VOITURE ÉPIQUE':'EPIC CAR','TRAÎNÉE':'TRAIL','NOUVELLE TRAÎNÉE':'NEW TRAIL','UNE TRAÎNÉE':'A TRAIL','UNE COULEUR':'A PAINT'});
-Object.assign(I18N,{'DÉFI DU JOUR':'DAILY CHALLENGE','DÉFI DU JOUR RÉUSSI':'DAILY CHALLENGE DONE','JETON':'TOKEN','JETONS':'TOKENS','RÉUSSI':'DONE','MEILLEUR ESSAI':'BEST TRY',
+Object.assign(I18N,{'DÉFI DU JOUR':'DAILY CHALLENGE','DÉFI DU JOUR RÉUSSI':'DAILY CHALLENGE DONE','CHANCE':'CHANCE','CHANCES':'CHANCES','RÉUSSI':'DONE','MEILLEUR ESSAI':'BEST TRY',
   'NOUVEAU DÉFI DANS':'NEW CHALLENGE IN','NOUVEAU DANS':'NEW IN','AUJOURD\'HUI':'TODAY','DEMAIN':'TOMORROW','REVIENS DEMAIN':'COME BACK TOMORROW','JOUR':'DAY',
   'SÉRIE PERDUE · ON REPART AU 1ER JOUR':'STREAK LOST · BACK TO DAY 1','JOUE UNE PARTIE POUR LA CASE DU JOUR':'PLAY A RUN FOR TODAY\'S BOX','UNE PARTIE POUR LE RÉUSSIR':'ONE RUN TO DO IT',
   'FAIS {v} FIGURES DANS UN SEUL SAUT':'LAND {v} TRICKS IN A SINGLE JUMP','BRAISE FIDÈLE':'FAITHFUL EMBER','AURORE BORÉALE':'NORTHERN LIGHTS','LAGON INTERDIT':'FORBIDDEN LAGOON','NUIT ÉTOILÉE':'STARRY NIGHT',
@@ -81992,7 +81992,7 @@ function recSurplus(a){const t=avE('avRecT');if(!t)return;const s='+'+fmtAura(Ma
 // (vague 2) les libellés neufs du HUD de course (police pixel : capitales SANS accent)
 Object.assign(I18N,{'NOUVEAU SOMMET':'NEW PEAK','AU-DESSUS':'ABOVE','ASTUCE':'TIP'});
 Object.assign(I18N,{'AU PIED DES TOURS':'AT THE FOOT OF THE TOWERS','IL PLEUT ENTRE LES VILLES':'RAIN BETWEEN THE CITIES','VILLE VITRÉE':'GLASS CITY','LE CIEL DANS LES VITRES':'THE SKY IN THE GLASS','REFLETS DORES':'GOLDEN REFLECTIONS','LES TOURS S EMBRASENT':'THE TOWERS CATCH FIRE','LES BUREAUX BRILLENT':'THE OFFICES GLOW'}); // (2026-10-17) LA VILLE VITRÉE
-Object.assign(I18N,{'NOUVEL ATH !':'NEW ATH!','JACKPOT !':'JACKPOT!','CRYPTOCITY':'CRYPTOCITY','CRYPTO CITY':'CRYPTO CITY','BULL RUN':'BULL RUN','LA VILLE NE DORT JAMAIS':'THE CITY NEVER SLEEPS'}); // (2026-10-13) CRYPTOCITY — (2026-10-15) CRYPTO CITY, une map du tirage
+Object.assign(I18N,{'NOUVEL ATH !':'NEW ATH!','EN OR !':'GOLDEN!','EN OR':'GOLDEN','CRYPTOCITY':'CRYPTOCITY','CRYPTO CITY':'CRYPTO CITY','BULL RUN':'BULL RUN','LA VILLE NE DORT JAMAIS':'THE CITY NEVER SLEEPS'}); // (2026-10-13) CRYPTOCITY — (2026-10-15) CRYPTO CITY, une map du tirage
 Object.assign(I18N,{'PLUIE DE BILLETS':'CASH RAIN','AIMANT À PIÈCES':'COIN MAGNET','CAISSE EN FEU':'CAR ON FIRE'}); // (2026-09-30) les capacités moteur, dans le titre de la carte
 /* (2026-11-10, debug HUD H-06) LE « +N » À CÔTÉ DU COMPTEUR D'AURA EN COURT au-delà de 10 000 (« +17 k », « +1,2 M ») : en fin de partie (aura à 5 chiffres,
    argent à 7), « 19 229 AURA +17 217 » entrait dans la colonne de l'argent (176 px² sur « € 1 240 306 » en 393 × 852 au banc chevauche.cjs). */
@@ -84038,11 +84038,11 @@ function chanceRaz(){try{railsPose();}catch(e){} /* (2026-11-05, Opus : D7) chan
 function chanceCompteFin(){const s9=avE('slam9');if(s9&&s9.classList.contains('compte'))s9.classList.remove('compte','on');} /* (chasse aux bugs) le 3 · 2 · 1 de la reprise interrompu (pause puis RECOMMENCER ou QUITTER : son minuteur CHANCE.tm est tué) ne reste pas figé au centre de l'écran */
 function chanceOuvre(boom,sc,q){ // fin de endGame : la partie est versée, l'écran de mort s'ouvre — l'offre aussi, si elle a lieu d'être
   clearTimeout(CHANCE.tm);chanceCompteFin();CHANCE.offre=false;CHANCE.auto=false;
-  const bon=(SAVE.d.chanceG|0)>0; // (FINAL SPIN d'IDEE) un BON de seconde chance GRATUITE gagné à la machine : pas de prix, pas de durée minimale — il faut toujours une explosion
+  const bon=(SAVE.d.chanceG|0)>0; // (SECONDE CHANCE d'IDEE) un BON de seconde chance GRATUITE gagné à la machine : pas de prix, pas de durée minimale — il faut toujours une explosion
   CHANCE.gratuit=false;
-  CHANCE.lb=q?sc:null;CHANCE.v1=commitExploits._vire||0;CHANCE.a0=commitExploits._aura||0; /* (2026-11-10) posés AVANT la porte : le CŒUR de la machine à sous (spinRevit) reprend après coup, même quand l'offre n'a pas eu lieu — sans ça `lb` restait celui de la mort d'avant */
+  CHANCE.lb=q?sc:null;CHANCE.v1=commitExploits._vire||0;CHANCE.a0=commitExploits._aura||0; /* (2026-11-10) posés AVANT la porte : le CŒUR de la machine de la seconde chance (spinRevit) reprend après coup, même quand l'offre n'a pas eu lieu — sans ça `lb` restait celui de la mort d'avant */
   if(!CHANCE.on||CHANCE.used||!boom||SANDBOX||TUTO.on||TUTO.quitte||PARK.on||SURV.on||BALADE||(!bon&&(RUNX.t||0)<CHANCE.tMin))return;
-  CHANCE.prix=0;CHANCE.gratuit=bon; /* (2026-10-15 soir, Sacha : « au lieu de payer il faut regarder une pub pour ressusciter ») plus de PRIX : la reprise se gagne en regardant une pub (chanceJoue → pubRecompense) ; le bon de la machine à sous s'en passe. Avant : */ /* le prix = bon?0:Math.max(1,Math.round(commitExploits._vire||0)) — (2026-10-15 soir, Sacha : « le bouton continuer quand on meurt doit couter au joueur tout ce qu'il a gagne dans la partie ») le prix = TOUT l'encaissé de la partie (commitExploits._vire, ce que endGame vient de verser), au dollar près ; 1 $ au moins, sinon la reprise s'afficherait GRATUIT. Avant : */ /* (2026-10-15, Sacha : « le prix doit être égal au nombre de pièces que tu as ramassées ») le prix = les PIÈCES ramassées de la partie, une pièce = 1 $ (RUNX.coins, compté au ramassage) ; 1 $ au moins, sinon la reprise s'afficherait GRATUIT. Avant : */ /* (2026-10-14 soir, Sacha : « continuer doit coûter la même somme que ce qu'il a gagné durant la partie ») le prix = 100 % de l'encaissé, au dollar près ; CHANCE.plancher seulement pour une partie qui n'a presque rien rapporté (sinon la reprise serait gratuite) */
+  CHANCE.prix=0;CHANCE.gratuit=bon; /* (2026-10-15 soir, Sacha : « au lieu de payer il faut regarder une pub pour ressusciter ») plus de PRIX : la reprise se gagne en regardant une pub (chanceJoue → pubRecompense) ; le bon de la machine de la seconde chance s'en passe. Avant : */ /* le prix = bon?0:Math.max(1,Math.round(commitExploits._vire||0)) — (2026-10-15 soir, Sacha : « le bouton continuer quand on meurt doit couter au joueur tout ce qu'il a gagne dans la partie ») le prix = TOUT l'encaissé de la partie (commitExploits._vire, ce que endGame vient de verser), au dollar près ; 1 $ au moins, sinon la reprise s'afficherait GRATUIT. Avant : */ /* (2026-10-15, Sacha : « le prix doit être égal au nombre de pièces que tu as ramassées ») le prix = les PIÈCES ramassées de la partie, une pièce = 1 $ (RUNX.coins, compté au ramassage) ; 1 $ au moins, sinon la reprise s'afficherait GRATUIT. Avant : */ /* (2026-10-14 soir, Sacha : « continuer doit coûter la même somme que ce qu'il a gagné durant la partie ») le prix = 100 % de l'encaissé, au dollar près ; CHANCE.plancher seulement pour une partie qui n'a presque rien rapporté (sinon la reprise serait gratuite) */
   if(bon){CHANCE.auto=true;chanceAuto();return;} /* (2026-11-06, Sacha : « deuxième chance doit réanimer automatiquement ») le BON de la machine ne se propose pas : il SERT, tout seul — pas de plaque, pas d'écran de mort */
   CHANCE.offre=true;CHANCE.fin=performance.now()+CHANCE.fen;
   if(!bon)pubPrepare('seconde-chance'); // (15/10 soir) la régie (AdSense) va chercher sa pub pendant que la plaque monte
@@ -84098,8 +84098,8 @@ function chanceJoue(){ // le toucher de la plaque : (15/10 soir) la PUB d'abord 
   if(ecranWipe._on)return false; // (2026-10-14, chasse aux bugs) un volet déjà en route (REJOUER, ⌂ touchés juste avant) n'appellerait jamais la reprise (ecranWipe sort sans `go`) : on paierait pour rester sur l'écran de mort, offre éteinte et ligne du Top 10 retirée — on ne débite rien
   clearTimeout(CHANCE.tm);CHANCE.offre=false; // la fenêtre de 5,5 s s'arrête : la pub prend le temps qu'il lui faut
   try{goImmersive();}catch(e){} // (le plein écran veut le geste : ici, pas au bout de la pub)
-  if(CHANCE.gratuit){chancePrend();return true;} // le BON de la machine à sous : pas de pub
-  CHANCE.pub=true;chanceSignal(); // la plaque s'efface ; le FINAL SPIN attend la fin de la pub (chanceAttend)
+  if(CHANCE.gratuit){chancePrend();return true;} // le BON de la machine de la seconde chance : pas de pub
+  CHANCE.pub=true;chanceSignal(); // la plaque s'efface ; le SECONDE CHANCE attend la fin de la pub (chanceAttend)
   uiClic('');hap(8);
   const lance=pubRecompense('seconde-chance',function(vue){CHANCE.pub=false;
     if(vue&&started&&gameOver&&!garageOn&&!CHANCE.used&&!ecranWipe._on)chancePrend();else chanceSignal();}); // pub fermée avant la fin : pas de reprise, l'écran de fin reprend la main
@@ -84173,8 +84173,8 @@ function chanceProtege(cause){ // explode, pendant le bouclier
     chanceSafe();respawn();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0;dnRelance();CHANCE.inv=Math.max(CHANCE.inv,1);}
   return true; // un choc : ignoré
 }
-function chanceRefuse(){if(!CHANCE.offre)return false;clearTimeout(CHANCE.tm);CHANCE.offre=false;chanceSignal();return true;} // l'offre se ferme tout de suite (un geste ailleurs, la machine à sous d'IDEE qui veut sa place)
-function chanceAttend(){return !!(CHANCE.pub||PUBR.on)||!!(CHANCE.offre&&!CHANCE.used&&performance.now()<CHANCE.fin&&chanceEtat().ok);} // vrai tant que l'offre est à l'écran : ce qui vient APRÈS la mort (le FINAL SPIN) attend qu'elle tombe — l'événement cc:chance le dit
+function chanceRefuse(){if(!CHANCE.offre)return false;clearTimeout(CHANCE.tm);CHANCE.offre=false;chanceSignal();return true;} // l'offre se ferme tout de suite (un geste ailleurs, la machine de la seconde chance d'IDEE qui veut sa place)
+function chanceAttend(){return !!(CHANCE.pub||PUBR.on)||!!(CHANCE.offre&&!CHANCE.used&&performance.now()<CHANCE.fin&&chanceEtat().ok);} // vrai tant que l'offre est à l'écran : ce qui vient APRÈS la mort (le SECONDE CHANCE) attend qu'elle tombe — l'événement cc:chance le dit
 /* LA RÉSURRECTION (2026-10-19, Sacha : « seconde chance doit ressusciter la voiture : une animation stylée où les pièces de la voiture se
    réassemblent par magie ») — la reprise ne pose plus la caisse d'un coup. Sous le volet, ses VRAIES pièces (`CAR_PIECES`, celles que
    l'explosion arrache) apparaissent éparpillées autour d'elle et flottent ; puis elles s'aimantent vers leur place EN TOURBILLON, une à une —
@@ -84338,15 +84338,15 @@ window.dbgChance=function(k){ // banc : dbgChance() l'état · ('mort') explose 
   if(k==='t'&&arguments.length>1)RUNX.t=+arguments[1];
   if(k==='$'&&arguments.length>1){money=START_CASH+(+arguments[1]);try{paintMoney();}catch(e){}}
   if(k==='choc'&&started&&!gameOver)explode('tour'); // pendant le bouclier : rien ne doit se passer
-  if((k==='bon'||k==='boost')&&arguments.length>1){const c9=k==='bon'?'chanceG':'spinBoost';SAVE.d[c9]=Math.max(0,Math.min(3,+arguments[1]|0));SAVE.mark();} // (2026-11-06) ('bon',n) / ('boost',n) : les bons de la machine à sous (réanimation automatique, départ boosté)
+  if((k==='bon'||k==='boost')&&arguments.length>1){const c9=k==='bon'?'chanceG':'spinBoost';SAVE.d[c9]=Math.max(0,Math.min(3,+arguments[1]|0));SAVE.mark();} // (2026-11-06) ('bon',n) / ('boost',n) : les bons de la machine de la seconde chance (réanimation automatique, départ boosté)
   const e=chanceEtat();return {ok:e.ok,prix:e.prix,reste:e.reste,offre:CHANCE.offre,auto:CHANCE.auto,bons:{chanceG:SAVE.d.chanceG|0,spinBoost:SAVE.d.spinBoost|0},used:CHANCE.used,inv:+CHANCE.inv.toFixed(2),bank:Math.round(bank()),money:Math.round(money),t:+(RUNX.t||0).toFixed(1),gameOver:gameOver,mode:mode,base:chanceBase()};};
 /* LE ×2 DU GAIN (2026-10-19, Sacha au quiz : « ×2 sur le gain » ; « pub maison de 5 s » tant qu'AdMob n'est pas branché) — à l'écran de fin,
    la plaque ×2 · +$ N · ▶ PUB (#mDouble, voir « LE ×2 DU GAIN À L'ÉCRAN DE FIN ») : une pub vue jusqu'au bout, et ce que la partie a VERSÉ
    AU COMPTE (le grand chiffre vert, RUNX.verse) est versé une 2e fois. UNE fois par PARTIE (une seconde chance prise ne la rouvre pas : elle
-   n'est proposée qu'à la mort qui finit vraiment la partie), jamais pendant l'offre de seconde chance ni pendant la machine à sous (chacune
+   n'est proposée qu'à la mort qui finit vraiment la partie), jamais pendant l'offre de seconde chance ni pendant la machine de la seconde chance (chacune
    sa décision : elle attend qu'elles tombent), pas sous DBL.min $ ni au bac à sable, à l'auto-école, au parc, au Survivant, en balade.
    Sans régie (aujourd'hui : l'app v1 et le site), c'est la pub maison de 5 s qui la paie. Fermée avant la fin (vraie régie) : rien n'est
-   versé, la plaque revient — on peut réessayer. Ce que la machine à sous verse après la mort n'est PAS doublé (RUNX.verse est figé à la mort).
+   versé, la plaque revient — on peut réessayer. Ce que la machine de la seconde chance verse après la mort n'est PAS doublé (RUNX.verse est figé à la mort).
    `?double=0` éteint tout. Banc : dbgDouble() l'état · ('joue') la touche. */
 const DBL={on:(!EN_APP||PUBR.app)&&!/[?&]double=0\b/.test(location.search),min:50,used:false,pub:false,v:0}; /* (2026-11-23) le ×2 revient dans l'app qui a AdMob */
 function dblRaz(){DBL.used=false;DBL.pub=false;DBL.v=0;}
@@ -84393,7 +84393,7 @@ function resetGame(){
   try{PREB.echecs=0;}catch(e){}
   sonsChauffe(SONS_COURSE); /* (2026-11-07, chasse SONDE-N01) les sons de la course, décodés avant qu'on en ait besoin */ /* (2026-11-07, chasse MAP-N03) le pré-bâti retrouve sa chance à chaque partie (3 échecs l'éteignaient pour la session) */
   railsPose(); /* (2026-11-05, Opus : D7) les rails du départ (figures-route.js) */
-  SPIN.pose=0; // (2026-10-14) LE FINAL SPIN : le plafond de jetons posés est par partie (ceux qu'on a ramassés restent dans la sauvegarde)
+  SPIN.pose=0; // (2026-10-14) LE SECONDE CHANCE : le plafond de jetons posés est par partie (ceux qu'on a ramassés restent dans la sauvegarde)
   secReset(); // (2026-10-14) LES DÉFIS SECRETS : chaque partie repart de zéro
   evtPartie(); // (2026-10-14, GAMEPLAY) LES ÉVÉNEMENTS RARES : le tirage de la partie, AVANT newTrack (qui pose celui de la 1re zone)
   VEQ.dReq=false;VEQ.dDn=0;GLI.req=null;GLI.id=null;VEQ.sautAtt=0;figGVoit(null);gsolCoupe(); // (2026-10-14) un double-tap de l'écran de mort ne saute pas au départ de la partie suivante
@@ -89576,10 +89576,10 @@ const RICH_NUEE={petit:[.22,4,6],bon:[.35,6,9],gros:[.5,8,12],jackpot:[.75,12,16
    MÉLANGES ne bougent pas (la variété reste) — et L'EFFORT DÉCIDE DE LA TAILLE : un coup isolé paie surtout PETIT (le jackpot n'y tombe
    presque jamais), la RAFALE (le combo) fait monter gros et jackpot (voir richTire). La rareté rend le gros lot lisible : il se MÉRITE. */
 const RICH_TIER={ // la taille de la gerbe : combien, et quoi (poids)
-  petit:  {n:[1,2],  fl:.75,w:{cles:1,billet:22,piece2:11,piece1:11,piece50:10,jeton:9,fruit:17,trefle:7,or:10,carte:4,rubis:6,emeraude:6,diamant:5,liasse:4,montre:1,fleur:9,champagne:2}},
-  bon:    {n:[3,5],  fl:1,  w:{cles:2,cigare:1,bague:2,jeton:9,montre:3,billet:26,piece2:7,piece1:7,piece50:5,or:15,lingot:4,fruit:8,trefle:4,btc:6,diamant:9,rubis:9,emeraude:9,carte:6,liasse:6,champagne:7,chaine:3,fleur:9}},
-  gros:   {n:[6,9],  fl:1.3,w:{cles:4,cigare:3,bague:4,jeton:8,montre:5,billet:20,or:16,lingot:6,piece2:5,piece1:5,piece50:3,btc:10,diamant:18,rubis:13,emeraude:13,carte:7,liasse:8,champagne:9,chaine:6,crane:2,trefle:3,fruit:3,fleur:9}},
-  jackpot:{n:[14,19],fl:1.8,w:{cles:5,cigare:5,bague:6,jeton:8,montre:6,billet:20,or:15,lingot:7,diamant:24,rubis:16,emeraude:16,btc:10,carte:6,liasse:8,champagne:11,chaine:6,crane:4,piece2:4,piece1:4,piece50:2,trefle:4,fruit:3,fleur:11}}}; // (2026-10-15) + les petits cœurs rouges, dans les quatre tailles · (2026-10-16, Léo : « plus de pierres précieuses en général ») diamants, rubis, émeraudes ≈ ×1,6 (et le diamant entre dans la petite gerbe) ; + les petites fleurs ; (2026-10-16) + les vins chers (le champagne a quatre cousins, plus souvent) ; les cœurs ne sont plus tirés ici : ils viennent en NUÉE (RICH_NUEE)
+  petit:  {n:[1,2],  fl:.75,w:{cles:1,billet:22,piece2:11,piece1:11,piece50:10,fruit:17,trefle:7,or:10,carte:4,rubis:6,emeraude:6,diamant:5,liasse:4,montre:1,fleur:9,champagne:2}},
+  bon:    {n:[3,5],  fl:1,  w:{cles:2,cigare:1,bague:2,montre:3,billet:26,piece2:7,piece1:7,piece50:5,or:15,lingot:4,fruit:8,trefle:4,btc:6,diamant:9,rubis:9,emeraude:9,carte:6,liasse:6,champagne:7,chaine:3,fleur:9}},
+  gros:   {n:[6,9],  fl:1.3,w:{cles:4,cigare:3,bague:4,montre:5,billet:20,or:16,lingot:6,piece2:5,piece1:5,piece50:3,btc:10,diamant:18,rubis:13,emeraude:13,carte:7,liasse:8,champagne:9,chaine:6,crane:2,trefle:3,fruit:3,fleur:9}},
+  jackpot:{n:[14,19],fl:1.8,w:{cles:5,cigare:5,bague:6,montre:6,billet:20,or:15,lingot:7,diamant:24,rubis:16,emeraude:16,btc:10,carte:6,liasse:8,champagne:11,chaine:6,crane:4,piece2:4,piece1:4,piece50:2,trefle:4,fruit:3,fleur:11}}}; // (2026-10-15) + les petits cœurs rouges, dans les quatre tailles · (2026-10-16, Léo : « plus de pierres précieuses en général ») diamants, rubis, émeraudes ≈ ×1,6 (et le diamant entre dans la petite gerbe) ; + les petites fleurs ; (2026-10-16) + les vins chers (le champagne a quatre cousins, plus souvent) ; les cœurs ne sont plus tirés ici : ils viennent en NUÉE (RICH_NUEE)
 
 // ---- LES PROGRAMMES ----
 const RICH_VS=['varying vec3 vN;varying vec3 vP;varying vec2 vUv;uniform float uT;uniform float uBend;',
@@ -89880,7 +89880,7 @@ function richTexCarte(){return richCv(512,656,function(x){ // la carte NOIRE : r
       x.font='18px "Press Start 2P",monospace';x.fillStyle='rgba(0,0,0,.8)';x.fillText('4000 1234 5678 9010',38,y0+218);x.fillStyle='#d9dce4';x.fillText('4000 1234 5678 9010',36,y0+215); // en RELIEF
       x.font='9px "Press Start 2P",monospace';x.fillStyle='#b9bec8';x.fillText('L. CASH',38,y0+272);x.fillText('12/99',250,y0+272);
       x.globalAlpha=.9;x.fillStyle='#d9a63a';x.beginPath();x.arc(420,y0+266,24,0,6.2832);x.fill();x.fillStyle='#c9ccd4';x.beginPath();x.arc(450,y0+266,24,0,6.2832);x.fill();x.globalAlpha=1;}
-    else{x.fillStyle='#232328';x.fillRect(0,y0+30,512,58);x.fillStyle='#ddd8cb';x.fillRect(36,y0+120,300,40);x.font='11px "Press Start 2P",monospace';x.fillStyle='#444';x.fillText('777',300,y0+142);
+    else{x.fillStyle='#232328';x.fillRect(0,y0+30,512,58);x.fillStyle='#ddd8cb';x.fillRect(36,y0+120,300,40);x.font='11px "Press Start 2P",monospace';x.fillStyle='#444';x.fillText('VIP',300,y0+142);
       const H=x.createLinearGradient(380,0,470,0);H.addColorStop(0,'#ff9ad8');H.addColorStop(.5,'#8ffcff');H.addColorStop(1,'#fff08a');x.fillStyle=H;x.globalAlpha=.75;x.beginPath();x.arc(425,y0+250,34,0,6.2832);x.fill();x.globalAlpha=1;}};
   face(0,false);face(334,true);});}
 function richCarteGeo(){const g=new THREE.BoxGeometry(1,.63,.018),uv=g.attributes.uv;
@@ -95938,7 +95938,7 @@ function pickupsTick(dt){
       const vol9=enVol||p.hk>0,cal9=!CALG.ok&&HUD_CALME.on&&!!(p.nitro||p.pow||p.spin); /* (2026-11-15) garde du calme : le fruit déjà là se prend AVEC son croc, comme une pièce */if(HUD_CALME.on&&p.nitro)CALG.ret[cal9?'f0':'f1']++; /* (banc) le fruit pris au calme : muet (f0) ou montré (f1) */p.taken=true;p.hk=0;scene.remove(p.mesh); // (une pièce instanciée sort d'elle-même du couloir au prochain LOD)
       /* (2026-11-13, Sacha : « en HUD calme on doit même plus voir les pièces ou les ramasser… pareil pour les pouvoirs et tout ») cal9 : au HUD calme la prise se fait EN SILENCE et SANS RIEN MONTRER — ni pièce qui vole dans la caisse, ni étincelle, ni jus, ni secousse, ni éclat ; l'argent, la nitro, le pouvoir et le flow comptent comme avant (le son est coupé au bus : sonCalme, cadence.js) */
       RAM.n[(vol9?3:0)+(p.pow?2:p.nitro?1:0)]++; // (banc) pris au sol ou EN VOL — accroché en vol et arrivé après la pose, il compte en vol
-      if(p.spin)spinPrend(p); /* (2026-10-14) LE FINAL SPIN : le jeton entre dans la sauvegarde */
+      if(p.spin)spinPrend(p); /* (2026-10-14) LE SECONDE CHANCE : le jeton entre dans la sauvegarde */
       else if(p.pow){ // POUVOIR : le minuteur démarre (ou se CUMULE), l'écran l'annonce en couleur — (pouvoirs v2) tout vit dans pwrPrend
         pwrPrend(p.pow,p.mesh.position);
       }
@@ -96785,7 +96785,7 @@ const HUD_CALME={ok:HUD_CALME_CODE&&!/[?&]sans=[^&]*hudcalme/.test(location.sear
    · LE VOLANT (stSet, à chaque touchmove — moteur/mobile-tactile.js) : la transformation du bouton et --sl/--sr/--su/--sd ne s'écrivent que si elles changent. */
 const JSI={ok:!/[?&]sans=[^&]*jsimage/.test(location.search)};
 /* (2026-11-15, Sacha : « en HUD calme les fruits ARRÊTENT D'APPARAÎTRE, mais ceux qui sont déjà là, tu les ramasses ») LA GARDE DU CALME (?sans=calmegarde = comme avant : tout s'efface).
-   Concerne les objets que le calme cachait : les FRUITS de nitro (p.nitro, file de la ligne parfaite comprise), les POUVOIRS (p.pow) et les JETONS du final spin (p.spin) ; les pièces n'ont jamais été cachées.
+   Concerne les objets que le calme cachait : les FRUITS de nitro (p.nitro, file de la ligne parfaite comprise), les POUVOIRS (p.pow) et les JETONS du seconde chance (p.spin) ; les pièces n'ont jamais été cachées.
    · à l'entrée du calme, ce qui est déjà dans le couloir de vue (boucle-4-effets.js) est photographié (p.cok = CALG.id) : cela RESTE et se ramasse normalement ;
    · pendant le calme, rien d'autre n'entre dans le couloir (ni ce qui arrive de l'horizon, ni ce qu'un portail vient de poser) ;
    · CALG.was suit le calme tel que la boucle des objets l'a vu (le ramassage peut passer avant elle dans l'image : rien ne surgit entre les deux) ; une partie neuve le remet à zéro (spawnPickups).
@@ -97623,9 +97623,9 @@ window.dbgGouvLong=function(s){if(s!=null)MOB_LONG.n=Math.max(0,+s||0);return MO
      · GELS : gels + trous > 0,5 % des images (ou ≥ 2 gels / 10 s) = ni BLEU, ni remontée, ni marge ; gels soutenus (10 s) ET serious ou plus = ORANGE (la chaleur) ;
      · BORNE : hors débranché + sans éco + nominal, aucun levier plus lourd que ?sans=pilote dans la même condition (pilBase, calculée par le gouverneur de base) ; à fair et plus, le niveau aussi ;
      · PORTAIL : un JETON posé par portailPasse, consommé par la fin de newTrackG ; la piste de resetGame ne paie rien ; les accrocs de 1,5 s après un portail ou une reconstruction = « construction » ;
-     · URGENCE au critical : ORANGE tenu 5 s exigé (4e tour : de VRAIS ratés ≥ 2 % ou un vrai coût > (budget + 0,05) × période ; les gels au chaud ne comptent pas) ; MORT : la reprise reste possible 1,5 s, et tant qu'un jeton de la machine à sous attend (machine pas encore vue).
+     · URGENCE au critical : ORANGE tenu 5 s exigé (4e tour : de VRAIS ratés ≥ 2 % ou un vrai coût > (budget + 0,05) × période ; les gels au chaud ne comptent pas) ; MORT : la reprise reste possible 1,5 s, et tant qu'un jeton de la machine de la seconde chance attend (machine pas encore vue).
    LES MOMENTS (`pilMoment`) : départ et menu (tout, d'un coup) ; mort et pause de plus d'1 s (tout ; un cran de mieux au plus) ; portail (crans 0-8 seulement, jamais le niveau ni la résolution).
-   Jamais pendant le 3-2-1, une réanimation, le final spin : seuls ces moments-là appellent pilAppliquer.
+   Jamais pendant le 3-2-1, une réanimation, le seconde chance : seuls ces moments-là appellent pilAppliquer.
    PRISE DE MAIN : sous `pilOn()` le gouverneur des paliers (mobPalTick), l'image lourde (gdxLourdTick), l'échelle QL automatique (boucle-1.js), le cran de plus du critique (mobThermo) et la séance
    brûlante à chaud (pjcTick) ne décident plus : ce sont des capteurs. JOURNAL : genre `pilote` de la boîte noire (une ligne par changement, avec la raison ; une ligne `retaille` par toile refaite
    avec le moment) ; enregistreur (?perfrec=2) : colonne `PL` par seconde, histogramme `H` des intervalles d'écran par cases de 8 ms.
@@ -97813,7 +97813,7 @@ function pilMoment(m){ /* les moments invisibles : 'depart' (resetGame, start), 
     if(PILO.mortP&&A&&(A.K!==PILO.K||A.N!==PRF.n)){PILO.Kv=Math.max(PILO.Kv,A.K);pilAppliquer(A.K,'reprise','reprise : le rendu de la course',A.N);}
     else pilNote('reprise · rendu inchangé · N'+PRF.n+' K'+PILO.K);
     PILO.mortP=false;PILO.avMort=null;}}
-function pilReprisePossible(now){ /* l'écran de mort peut encore rendre la course : l'offre, la réanimation automatique, la pub, le volet, la machine à sous (le cœur) */
+function pilReprisePossible(now){ /* l'écran de mort peut encore rendre la course : l'offre, la réanimation automatique, la pub, le volet, la machine de la seconde chance (le cœur) */
   try{if(CHANCE.offre||CHANCE.auto||CHANCE.pub)return true;}catch(e){}try{if(ecranWipe._on)return true;}catch(e){}try{if(SPIN.ouvert){PILO.spinVu=true;return true;}}catch(e){}
   if(now-PILO.mortT<1500)return true; /* (M4) l'offre et la machine s'ouvrent après coup : 1,5 s au moins */
   try{if(SPIN.on&&(SAVE.d.spinJ|0)>0&&!PILO.spinVu&&now-PILO.mortT<20000)return true;}catch(e){} /* (M4) un jeton : la machine viendra (le cœur peut rendre la course) ; 20 s au plus si elle ne vient jamais */
@@ -97853,10 +97853,10 @@ function pilTick(now,enC){ /* une fois par seconde (mobPalTick) : LE PILOTE */
   PILO.menu=false;
   if(mort){PILO.crs=false;PILO.urg=null;if(!PILO.mort){PILO.mort=true;PILO.mortP=false;PILO.mortT=now;PILO.spinVu=false;PILO.jeton=false;PILO.avMort={K:PILO.K,N:PRF.n};pilNoteGels(now,true);
       /* (8e tour, mineur 3 du contrôle du 7e) LA MÉMOIRE S'ÉCRIT À LA MORT MÊME, pas quand la mort « paie ». La 1re course d'un chargement n'écrivait rien avant le rechargement (pagehide) :
-         sa mort restait retenue (pilReprisePossible : offre de seconde chance, jeton ou machine à sous, jusqu'à 20 s) et iOS peut tuer l'app avant. Le constat (échec N2, courses courtes, cran tenu)
+         sa mort restait retenue (pilReprisePossible : offre de seconde chance, jeton ou machine de la seconde chance, jusqu'à 20 s) et iOS peut tuer l'app avant. Le constat (échec N2, courses courtes, cran tenu)
          est fait tout de suite ; seul le PAIEMENT (le rendu qui change) attend la mort définitive. Une reprise continue la course dans des segments neufs */
       {let vu=false;for(const k9 in PILO.seg){vu=true;break;}if(vu)pilFinCourse('mort');}}
-    /* (corrections, SECONDE CHANCE) tant que la course peut reprendre (offre, réanimation, pub, volet, machine à sous), rien ne change : la mort définitive paie ; une reprise après coup rend le rendu d'avant (pilMoment('reprise')) */
+    /* (corrections, SECONDE CHANCE) tant que la course peut reprendre (offre, réanimation, pub, volet, machine de la seconde chance), rien ne change : la mort définitive paie ; une reprise après coup rend le rendu d'avant (pilMoment('reprise')) */
     if(!PILO.mortP&&!pilReprisePossible(now)){PILO.mortP=true;{let vu=false;for(const k9 in PILO.seg){vu=true;break;}if(vu)pilFinCourse('mort');}pilPaie('mort');}return;}
   if(!enC){PILO.crs=false;try{if(paused){if(!PILO.pauseT)PILO.pauseT=now;else if(now-PILO.pauseT>1000&&!PILO.pauseP){PILO.pauseP=1;pilPaie('pause');}}}catch(e){}return;}
   PILO.pauseT=0;PILO.pauseP=0;if(PILO.jeton&&now-PILO.jetonT>=5000){PILO.jeton=false;PILO.jetonExp=(PILO.jetonExp|0)+1;} /* (4e tour, 4) aucun jeton orphelin */
@@ -103423,7 +103423,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
   // `__mGo` — le garage envoie en BOUTIQUE au lever de son voile ; `__panBascule` — la touche P passe par le VRAI panneau
   // (la pause nue figeait le jeu sans rien à l'écran — #msg est masqué en coque — et P relançait la course SOUS le panneau).
   window.__mGo=function(id){if(mScr[id])mGo(id);};
-  window.__mFill=function(){mFill();}; // (2026-10-18, débogage) TROISIÈME PORTE : la machine à sous rafraîchit l'écran de fin (le COMPTE après un gain)
+  window.__mFill=function(){mFill();}; // (2026-10-18, débogage) TROISIÈME PORTE : la machine de la seconde chance rafraîchit l'écran de fin (le COMPTE après un gain)
   window.__panBascule=function(){
     const md=$t('modale');if(md&&md.classList.contains('on'))return; // une fenêtre ouverte (RECOMMENCER ?, QUITTER ?) garde la main
     if(window.__setPause)return; // (2026-10-14, charte 6) les réglages complets sont ouverts par-dessus la pause : P ne reprend pas la course dessous

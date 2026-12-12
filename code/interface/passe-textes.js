@@ -64,7 +64,7 @@ function applyLangDOM(){
   try{for(const e of document.querySelectorAll('[aria-label]')){if(e.dataset.frAria===undefined)e.dataset.frAria=e.getAttribute('aria-label');e.setAttribute('aria-label',LANG==='fr'?e.dataset.frAria:TR(e.dataset.frAria));}}catch(e){} // (2026-09-29) VoiceOver : « Back », plus « Retour », pour un joueur anglais
   try{document.documentElement.lang=LANG;}catch(e){} // (2026-09-28) VoiceOver lisait l'anglais avec la voix française (<html lang="fr"> ne bougeait jamais)
   try{for(const k in PWR_DEFS)PWR_DEFS[k].icoDessine();}catch(e){} // (pouvoirs v2) l'étiquette des cristaux suit la langue (PWR_DEFS n'existe pas encore au tout premier appel : ignoré, il se dessine à sa naissance)
-  try{SPIN_D.icoDessine();}catch(e){} /* (2026-12-09, passe debug Vercel) le jeton du FINAL SPIN posé sur la route suit la langue comme les cristaux : sa toile n'était peinte qu'au chargement (SPIN_D n'existe pas encore au tout premier appel : ignoré, il se dessine à sa naissance) */
+  try{SPIN_D.icoDessine();}catch(e){} /* (2026-12-09, passe debug Vercel) le jeton du SECONDE CHANCE posé sur la route suit la langue comme les cristaux : sa toile n'était peinte qu'au chargement (SPIN_D n'existe pas encore au tout premier appel : ignoré, il se dessine à sa naissance) */
   const put=(sel,txt)=>{const e=document.querySelector(sel);if(e)e.textContent=txt;};
   // ⚠ que des éléments à texte PUR : #cpInfo par exemple contient <span id=cpDist> et #cpBar,
   // lui écrire un textContent supprimerait ses enfants (donc la jauge de progression).

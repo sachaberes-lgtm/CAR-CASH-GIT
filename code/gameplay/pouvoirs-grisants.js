@@ -552,7 +552,7 @@ function* spawnPickupsG(rnd){ /* (lot portv) en tranches : rend la main à l'éc
   if(air9){try{espFilsOr();}catch(e){}try{espAstPieces();}catch(e){}} /* (v5.4) les pièces des modules des astéroïdes */ /* (2026-11-12) LES FILS D'OR DE L'ORBITE : la file de pièces du saut */
   if(air9){try{jadeFilsOr();}catch(e){}} /* (2026-11-13) LES FILS D'OR DE JADE : les raccourcis de la descente Alléluia (jade-alleluia.js) */
   if(ech9())yield;
-  try{spinPose();}catch(e){} /* (2026-10-14) LE FINAL SPIN : un jeton, rarement (voir SPIN) */
+  try{spinPose();}catch(e){} /* (2026-10-14) LE SECONDE CHANCE : un jeton, rarement (voir SPIN) */
   coinFlush();
 }
 /* ===== LES FILS D'OR DE L'ORBITE (2026-11-12, L'ORBITE VERS L'AVANT — passation/ESPACE-GRAVITY.md § 4.2 : « une ligne de pièces dans l'axe du vol : c'est ce qui incite sans forcer ») =====

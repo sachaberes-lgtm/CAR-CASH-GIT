@@ -173,7 +173,7 @@ const HUD_CALME={ok:HUD_CALME_CODE&&!/[?&]sans=[^&]*hudcalme/.test(location.sear
    · LE VOLANT (stSet, à chaque touchmove — moteur/mobile-tactile.js) : la transformation du bouton et --sl/--sr/--su/--sd ne s'écrivent que si elles changent. */
 const JSI={ok:!/[?&]sans=[^&]*jsimage/.test(location.search)};
 /* (2026-11-15, Sacha : « en HUD calme les fruits ARRÊTENT D'APPARAÎTRE, mais ceux qui sont déjà là, tu les ramasses ») LA GARDE DU CALME (?sans=calmegarde = comme avant : tout s'efface).
-   Concerne les objets que le calme cachait : les FRUITS de nitro (p.nitro, file de la ligne parfaite comprise), les POUVOIRS (p.pow) et les JETONS du final spin (p.spin) ; les pièces n'ont jamais été cachées.
+   Concerne les objets que le calme cachait : les FRUITS de nitro (p.nitro, file de la ligne parfaite comprise), les POUVOIRS (p.pow) et les JETONS du seconde chance (p.spin) ; les pièces n'ont jamais été cachées.
    · à l'entrée du calme, ce qui est déjà dans le couloir de vue (boucle-4-effets.js) est photographié (p.cok = CALG.id) : cela RESTE et se ramasse normalement ;
    · pendant le calme, rien d'autre n'entre dans le couloir (ni ce qui arrive de l'horizon, ni ce qu'un portail vient de poser) ;
    · CALG.was suit le calme tel que la boucle des objets l'a vu (le ramassage peut passer avant elle dans l'image : rien ne surgit entre les deux) ; une partie neuve le remet à zéro (spawnPickups).
