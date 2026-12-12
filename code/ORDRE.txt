@@ -372,5 +372,6 @@ multi/multi-pouvoirs.js             # LE MULTIJOUEUR, les fruits-pouvoirs contre
 multi/multi-ecrans.js                # LE MULTIJOUEUR, les écrans (2026-12-10) : choix SOLO / SURVIVANT, salle, décompte, « en vie », classement
 multi/multi-classes.js               # LE MULTIJOUEUR, les blasons de classe (2026-12-12) : MULTI.blason(classe,taille) — un blason en pixels par classe (E bronze, D argent, C or, B diamant, A obsidienne, S flamme animée), dessiné sur une grille 21 x 24, utilisé par tous les écrans du Survivant
 multi/multi-recompenses.js           # LE MULTIJOUEUR, les récompenses (2026-12-12) : PILOTE — les classes E à S, le niveau de pilote, la prime de podium ; jugé sur MULTI.sur.elimine / fin
+multi/multi-sons.js                  # LE MULTIJOUEUR, les sons de la course (2026-12-13, session SON) : chocs (je cogne / on me cogne / coup d'épaule, la force et le côté), frottement tenu, éjection, moteurs des 3 voitures les plus proches (distance, côté, Doppler, nitro), élimination et compteur « en vie », spectateur, couperet, fin et fiche de classe, nitro bloquée, écrans — accroché en enveloppant MULTI.appel / recu / image / arreter et MULTI.E ; window.dbgMultiSon
 moteur/desktop-banc.js               # ⚙ du desktop, le banc du téléphone, démarrage (requestAnimationFrame), fin du jeu
 page/fin.html                        # </script></body></html>
