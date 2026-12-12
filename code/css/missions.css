@@ -422,6 +422,40 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 #m2Rev.fin .m2RvFond{opacity:0;transition:opacity .5s var(--ease) .05s}
 @media (orientation:landscape) and (max-height:540px){.m2RvScene{width:min(46vw,320px)}.m2RvNom{font-size:var(--f6)}.m2RvBloc{gap:5px}.m2RvTx{min-height:2.4em}.m2RvHd{font-size:var(--f0);letter-spacing:4px}}
 @media (prefers-reduced-motion:reduce){#m2Rev *,#m2Rev *::before,#m2Rev *::after{animation:none!important;transition:none!important}}
+/* ===== LA MONTÉE DE LIGUE (2026-12-12, Sacha : « une animation spéciale pour ces voitures-là ») =====
+   #m2Rev.lg : une japonaise des ligues (voir voitures/classes-atelier.js). --rc y vaut le NÉON de la caisse (halo, liseré, flaque, toile) ;
+   --rr garde la couleur de la rareté pour sa ligne. .f1 .f2 .f3 = les feux allumés un à un pendant la charge, .go = le vert de l'éclat. */
+#m2Rev.lg .m2RvRar{color:var(--rr)}
+/* les feux vivent dans le bandeau : « LIGUE A ATTEINTE » ne s'écrit qu'au vert */
+#m2Rev.lg .m2RvHd{position:relative}
+#m2Rev.lg .m2RvHd>span:not(.m2RvFeux){opacity:0;transition:opacity .5s var(--ease)}
+#m2Rev.lg.go .m2RvHd>span:not(.m2RvFeux){opacity:1}
+.m2RvFeux{position:absolute;left:50%;top:50%;z-index:3;display:flex;gap:8px;padding:6px 8px;transform:translate(-50%,-50%);
+  background:#0b0b0f;box-shadow:0 0 0 2px #2b2b35,0 4px 0 #000;opacity:0;transition:opacity .35s var(--ease)}
+.m2RvFeux i{display:block;width:14px;height:14px;background:#24242c;box-shadow:inset 0 0 0 2px #16161b;transition:background .08s,box-shadow .08s}
+#m2Rev.lg.on .m2RvFeux{opacity:1}
+#m2Rev.lg.f1 .m2RvFeux i:nth-child(1),#m2Rev.lg.f2 .m2RvFeux i:nth-child(2),#m2Rev.lg.f3 .m2RvFeux i:nth-child(3){background:#ff3b3b;box-shadow:0 0 10px #ff3b3b,0 0 24px rgba(255,59,59,.6)}
+#m2Rev.lg.go .m2RvFeux i:nth-child(n){background:#5ee37a;box-shadow:0 0 12px #5ee37a,0 0 30px rgba(94,227,122,.75)}
+#m2Rev.lg.go .m2RvFeux{opacity:0;transition:opacity .25s var(--ease) .35s}
+/* LA PLAQUE DE LIGUE : un carré de course au néon, la lettre dedans, accroché à l'avant de la caisse, un peu sous le haut de sa boîte
+   (2 × --cy − --sol), pour ne pas toucher le bandeau ; il tombe de haut en tournant et frappe au vert, puis son néon respire */
+.m2RvLg{position:absolute;left:calc(var(--cx) - var(--cw) * .5);top:calc(var(--cy) * 2 - var(--sol) + 14%);z-index:3;display:flex;align-items:center;justify-content:center;
+  box-sizing:border-box;width:clamp(46px,15vw,84px);aspect-ratio:1;font-weight:normal;font-size:clamp(30px,10vw,56px);line-height:1;pointer-events:none;
+  color:#fff;background:#0b0b0f;border:4px solid var(--rc);text-shadow:0 0 10px var(--rc),0 3px 0 #000;
+  box-shadow:0 0 0 2px #000,0 0 18px color-mix(in srgb,var(--rc) 75%,transparent),inset 0 0 14px color-mix(in srgb,var(--rc) 45%,transparent),0 6px 0 #000;
+  opacity:0;transform:translate(-50%,-50%) rotate(-28deg) scale(3)}
+#m2Rev.lg.go .m2RvLg{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1);transition:transform .28s cubic-bezier(.6,0,.9,.4),opacity .14s}
+#m2Rev.lg.vit .m2RvLg{animation:m2RvLgVit 2.2s ease-in-out infinite}
+@keyframes m2RvLgVit{0%,100%{box-shadow:0 0 0 2px #000,0 0 14px color-mix(in srgb,var(--rc) 60%,transparent),inset 0 0 10px color-mix(in srgb,var(--rc) 35%,transparent),0 6px 0 #000}
+  50%{box-shadow:0 0 0 2px #000,0 0 28px var(--rc),inset 0 0 18px color-mix(in srgb,var(--rc) 60%,transparent),0 6px 0 #000}}
+/* LE NÉON sous la caisse : il s'allume au vert en grésillant, puis il vit comme un vrai tube */
+.m2RvNeon{left:var(--cx);top:var(--sol);width:calc(var(--cw)*1.12);height:20%;z-index:1;opacity:0;transform:translate(-50%,-64%);mix-blend-mode:screen;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 70%,#fff) 0,color-mix(in srgb,var(--rc) 60%,transparent) 35%,transparent 100%)}
+#m2Rev.lg.go .m2RvNeon{opacity:.95;animation:m2RvNeonOn .5s steps(1,end)}
+@keyframes m2RvNeonOn{0%{opacity:.9}15%{opacity:.1}30%{opacity:.8}45%{opacity:.25}60%,100%{opacity:.95}}
+#m2Rev.lg.vit .m2RvNeon{animation:m2RvNeonVit 2.6s ease-in-out infinite}
+@keyframes m2RvNeonVit{0%,100%{opacity:.8}50%{opacity:1}}
+@media (orientation:landscape) and (max-height:540px){.m2RvLg{width:clamp(40px,8vw,64px);font-size:clamp(24px,5vw,40px);border-width:3px}.m2RvFeux i{width:10px;height:10px}.m2RvFeux{gap:6px;padding:4px 6px}}
 /* (2026-11-03, Sacha : « la série de connexions rapporte un peu plus d'argent chaque jour, puis une voiture épique à la fin — enlève-la de l'écran missions,
    mets-la dans un écran en plus, à ta mort, 1re partie de la journée ») L'ÉCRAN DE SÉRIE (#serieW) : noir d'encre, l'or pour la case du jour, le vert
    « portail » pour la voiture mystère seulement. Ouverture en œilleton (le cercle s'ouvre sur la scène), sept marches qui montent, le gain qui s'égrène,

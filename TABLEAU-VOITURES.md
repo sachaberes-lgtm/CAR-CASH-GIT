@@ -51,6 +51,12 @@ Source vivante : https://claude.ai/artifact/8ARY7pWNmWxXP4rVvNSEkw · retirées 
 | 57 | LE TRÔNE CENTRAL | légendaire | Défi officiel |  | COLLECTE TOUTES LES VOITURES |
 | 90 | LE TORO NOIR | légendaire | Prix | 25 000 000 $ | (26/11) l'Aventador noire — prix provisoire |
 | 91 | LA PISTARDE | épique | Prix | 3 500 000 $ | (26/11) la GT3 RS blanche (sans stickers de la marque) — prix provisoire |
+| 92 | LA GAMINE | rare | Défi officiel (multijoueur) |  | (12/12) LANCE UNE PARTIE MULTIJOUEUR (mission `ligue1`, la ligue E) — la citadine trois portes blanche (Civic des années 90) |
+| 93 | LA SPÉCIALE | rare | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE D (mission `ligue2`) — la berline de rallye rouge (Evo VI) |
+| 94 | LA ROTATIVE | épique | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE C (mission `ligue3`) — le coupé rotatif jaune (RX-7) |
+| 95 | L'INDESTRUCTIBLE | épique | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE B (mission `ligue4`) — la GT orange (Supra) |
+| 96 | LA FOUDRE BLEUE | légendaire | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE A (mission `ligue5`) — la GT de course bleue (GT-R R34) |
+| 97 | LA SYMPHONIE | mythique | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE S (mission `ligue6`) — la supercar rose et or (LFA), la seule mythique |
 
 ## (2026-11-21) Ce qui ne se gagnait plus — lot `qa/defispossibles`
 

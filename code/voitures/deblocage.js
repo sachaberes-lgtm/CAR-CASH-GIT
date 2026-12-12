@@ -171,4 +171,32 @@ const CAR_UNLOCK=[
   /* · */
   /* · */
   {p:3500000}, // 91 — ÉPIQUE : LA PISTARDE, la GT3 RS blanche aux lettres orange (2026-11-26, Sacha) — au prix de l'épique la plus chère (l'ancienne place de LA ZAGAIE) ; prix provisoire, à régler
+  /* ===== LES SIX JAPONAISES DES LIGUES DU MULTIJOUEUR (2026-12-12, Sacha) — elles NE S'ACHÈTENT PAS (ni argent du jeu, ni euros). Chacune est la récompense d'une
+     MISSION (missions/table.js, `ligue1` à `ligue6` : « LANCE UNE PARTIE MULTIJOUEUR », « ATTEINS LA LIGUE D »…) : la table des missions remplace la ligne
+     ci-dessous par `{k:'mis',…}` au chargement et la garde dans `av`. `k:'classe'`, v = le rang de la ligue (1 = E … 6 = S), comparé à `SAVE.d.ex.classe`
+     (la plus haute ligue jamais atteinte : voir LES LIGUES DU MULTIJOUEUR, classes-atelier.js). ===== */
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:1}, // 92 — CLASSE E : LA GAMINE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:2}, // 93 — CLASSE D : LA SPÉCIALE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:3}, // 94 — CLASSE C : LA ROTATIVE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:4}, // 95 — CLASSE B : L'INDESTRUCTIBLE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:5}, // 96 — CLASSE A : LA FOUDRE BLEUE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:6}, // 97 — CLASSE S : LA SYMPHONIE (mythique)
 ]
