@@ -67,7 +67,7 @@ MULTI.choix=null;
     texte(el('muErr1'),'Connexion…'); E.attente=true;
     if('ontouchstart' in window){ try{ goImmersive(); }catch(e){} }
     clearTimeout(E.delai); E.delai=setTimeout(function(){ if(E.attente&&!MULTI.moi){ E.attente=false; MULTI.quitter(); texte(el('muErr1'),'Serveur injoignable. Vérifie ta connexion et réessaie.'); } },7000);
-    if(code)MULTI.rejoindre(code,p); else MULTI.creer(p);
+    if(code)MULTI.rejoindre(code,p); else MULTI.creer(p,PILOTE.nom(PILOTE.etat().c)); /* (12/12, RÉCOMPENSES) la salle prend la classe de son hôte : son couperet en dépend */
   };
 
   /* ----- la salle ----- */
