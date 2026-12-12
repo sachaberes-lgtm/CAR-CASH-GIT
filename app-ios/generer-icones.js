@@ -12,7 +12,8 @@ const fs=require('fs'),path=require('path'),sharp=require('sharp');
 const R=path.join(__dirname,'ressources'),A=path.join(__dirname,'assets'),FOND={r:18,g:8,b:31}; // #12081f
 fs.mkdirSync(A,{recursive:true});
 (async()=>{
-  await sharp(path.join(R,'icon.svg'),{density:72}).resize(1024,1024).flatten({background:FOND}).removeAlpha().png().toFile(path.join(A,'icon-only.png'));
+  /* (2026-12-12, Sacha : « ajoute l'icône d'app que Léo a faite ») l'icône = ressources/icone-1024.png, la voiture qui explose de Léo (fond blanc, déjà sans transparence) ; icon.svg n'est plus la source */
+  await sharp(path.join(R,'icone-1024.png')).resize(1024,1024).flatten({background:{r:255,g:255,b:255}}).removeAlpha().png().toFile(path.join(A,'icon-only.png'));
   for(const n of['splash.png','splash-dark.png'])
     await sharp({create:{width:2732,height:2732,channels:3,background:{r:0,g:0,b:0}}}).png().toFile(path.join(A,n));
   const m=await sharp(path.join(A,'icon-only.png')).metadata();
