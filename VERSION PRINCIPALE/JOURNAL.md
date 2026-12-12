@@ -5,6 +5,18 @@
 
 
 
+## L'AIDE QUI ACCOMPAGNE (2026-12-12, v1670, session GAMEPLAY ENFANTS — Sacha, la v1669 sur son iPhone : « c'est pas mal, mais le magnétisme qui attire au-dessus de la route en airtime est trop fort […] il te ramène trop brutalement […] quand tu essayes de voler, ça te ramène directement au milieu, c'est pas agréable […] un léger magnétisme aussi quand tu roules sur la route, pour aider à prendre des virages, mais léger […] ça accompagne le mouvement du joueur, ça assiste ; s'il veut aller ailleurs, tu vas pas le forcer »)
+- **EN VOL (`aideVol` refaite)** : elle ne vise plus le milieu. Au-dessus de la route (70 % de sa largeur) : RIEN. Elle regarde où la caisse sera dans 1,2 s ; hors de la bande seulement, elle
+  courbe la trajectoire vers le BORD de la bande, à 12 m/s² de côté au plus (la v1669 allait jusqu'à ~60), en fondu (0,45 s), 0,25 s après le décollage, 0,35 s après le dernier geste du
+  pouce ; le pouce qui bouge la coupe tout de suite ; loin sous la route (15 à 45 m) elle s'efface.
+- **SUR LA ROUTE (`aideRoute`, nouvelle)** : la caisse qui SERA au-delà de 72 % de la demi-route dans 0,8 s et qui s'en va vers le bord voit son cap redressé vers le parallèle à la route
+  (jamais vers le milieu), à 0,18 rad/s au plus. Le pouce braqué vers le bord l'éteint : ce n'est pas le rail refusé.
+- **Mesuré** (`outils/banc-aide/vol.mjs`, même route `pistegraine=12345`, une partie par essai) : saut droit au-dessus de la route → aide 0 tout le vol. Saut long qui part de côté →
+  aide au plus 7 % du volant (v1669 : 40 %), montée 0,2/s au plus, arrivée à 0,7 s ; la caisse revient au-dessus de la route ~1 s plus tôt. Pouce tenu 1,5 s → aide 0 pendant la tenue.
+  Route, mains libres : 6,75 s sans aide de bord ; **seuil net** : 7,5 s à 0,08 · 6 s à 0,15 · 27 s à 0,22 · 39 s à 0,3 → livré à 0,18. Pouce vers le bord : sortie à la même seconde.
+- **Limites dites à Sacha** : un saut court (1,2 s) finit avant que l'aide n'arrive ; une caisse qui TOMBE du bord (27 m/s de côté, 40 m sous la route en 2 s) n'est rattrapée ni avec
+  ni sans : c'est l'aide de bord sur la route qui évite cette chute. Le dosage reste à valider à son pouce (`dbgAide({VOL:…,RTE:…})`).
+
 ## LES MÊMES AIDES POUR TOUS (2026-12-12, v1669, session GAMEPLAY ENFANTS — Sacha, devant la v1668 : « il y a joueurs sans aide et joueurs avec aide ? Non, tout le monde doit avoir les mêmes aides »)
 - **Cette section remplace la v1668 ci-dessous** : plus de niveau d'aide par joueur, plus de réglage automatique, plus rien dans la sauvegarde (`SAVE.d.aide` n'est plus lu ni écrit).
   `code/gameplay/aide-discrete.js` (renommé depuis `aide-adaptee.js`) = cinq nombres FIXES, les mêmes pour tous, tout le temps, dans tous les modes :

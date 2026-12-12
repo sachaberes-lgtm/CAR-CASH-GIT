@@ -83,6 +83,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
        else slipB+=(bT-slipB)*(1-Math.exp(-dt*(drifte?4:6)));
        psi+=yawR*dt+(slipB-b0); // le nez = la trajectoire + la glisse
        aideCap(dt,drifte,spdMult); /* (2026-12-12, L'AIDE DISCRÈTE) pouce lâché : le cap revient doucement dans l'axe de la route */
+       aideRoute(dt,drifte,spdMult); /* (2026-12-12, L'AIDE DISCRÈTE) la caisse qui s'en va vers le bord est redressée, sauf si le pouce l'y envoie */
        if(MURC.psiK>0){MURC.psiK=Math.max(0,MURC.psiK-dt/.06);psi+=(MURC.psiR-psi)*(1-Math.exp(-dt*50));} // (2026-10-17) LE COUP D'ÉPAULE : le renvoi de la paroi en ~50 ms (voir murCote)
        if(BKV.sur)BKV.gl=THREE.MathUtils.clamp(BKV.gl+yawR*dt,-BK_VG.glMax,BK_VG.glMax); // (2026-10-15 soir) SUR LE VERGLAS le pouce tourne le NEZ, la trajectoire ne suit qu'en BK_VG.tau s (voir banqVerglas) : la caisse GLISSE
        const aB9=Math.abs(yawR/spdMult*vA)*SPD; // (HAUTE VITESSE) la charge latérale de BASE : celle qu'aurait le même virage à ×1
