@@ -114,10 +114,10 @@ function Jeu(url,nom){
       const pris0=await A.ev('MULTI.P.mes.pris');
       A.dire({c:'ligne',v:cible.lat});
       const t0=Date.now();
-      while(Date.now()-t0<60000){ await attendre(500); const e=await A.json('{s:s,pris:MULTI.P.mes.pris}'); if(e.pris>pris0||e.s>cible.s+30)break; }
+      while(Date.now()-t0<60000){ await attendre(500); const e=await A.json('{s:s,pris:!!MULTI.P.pris["'+cible.id+'"]}'); if(e.pris||e.s>cible.s+30)break; } /* (12/12) la cible elle-même : les fruits d'un groupe se suivent à 45 m, A peut en prendre un autre en chemin */
       A.dire({c:'ligne',v:null}); await attendre(800);
       const pa=await A.json('{pris:MULTI.P.mes.pris,recus:MULTI.P.mes.recus}'),pb=await B.ev('MULTI.P.fruits["'+cible.id+'"].every(function(p){ return p.taken; })'),pbd=await B.ev('JSON.stringify({on:MULTI.on,s:Math.round(s),mode:mode,pris:!!MULTI.P.pris["'+cible.id+'"],L:(MULTI.P.fruits["'+cible.id+'"]||[]).map(function(p){ return p.face+":"+p.taken+":"+(pickups.indexOf(p)>=0); })})');
-      priseOk=pa.pris===pris0+1&&pa.recus>=1&&pb===true;
+      priseOk=pa.pris>=pris0+1&&pa.recus>=1&&pb===true&&(await A.ev('!!MULTI.P.pris["'+cible.id+'"]'))===true;
       detail=cible.k+' à '+Math.round(cible.s)+' m · A : pris '+pa.pris+', confirmé '+pa.recus+' · caché chez B : '+pb+' '+pbd;
     }
     controle('A roule dans un vrai fruit : il est à lui, et il disparaît chez B',priseOk,detail);
