@@ -82,7 +82,7 @@ MULTI.blason=function(c,t){ c=MULTI.CL_COUL[c]?c:'E'; return '<i class="muBl muB
   let css='';
   try{
     for(const cl in PAL){
-      const cv=document.createElement('canvas'); cv.width=W*N; cv.height=H; const x=cv.getContext('2d');
+      const cv=document.createElement('canvas'); if(typeof cv.toDataURL!=='function')break; /* le jeu sans écran des tests n'a pas de vrai canvas */ cv.width=W*N; cv.height=H; const x=cv.getContext('2d');
       for(let f=0;f<N;f++){ const g=dessine(cl,(cl==='B'||cl==='A'||cl==='S')?f:0); for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(g[j][i]){ x.fillStyle=g[j][i]; x.fillRect(f*W+i,j,1,1); } }
       css+='#multi .muBl'+cl+'{background-image:url('+cv.toDataURL()+')}';
     }

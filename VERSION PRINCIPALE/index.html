@@ -105868,7 +105868,7 @@ MULTI.D=(function(){
       const h=new THREE.Mesh(reflet,clair); h.position.set(xx+.39,9.79,-.45); h.rotation.y=Math.PI; h.visible=false; fg.add(h); D.halos.push(h);
     }
     /* les ballons aux piliers */
-    const cols=[0xff3ec8,0xffd75e,D.accent], nbB=allege()?7:11, bal=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x331a2a,flatShading:true}),2*nbB), cc=new THREE.Color();
+    const cols=[0xff3ec8,0xffd75e,D.accent], nbB=allege()?7:11, bal=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x331a2a}),2*nbB), cc=new THREE.Color();
     let r=hache('ballons'+MULTI.graine),ib=0; const rnd=function(){ r=Math.imul(r^(r>>>15),2246822519)>>>0; r=(r^(r>>>13))>>>0; return (r%10000)/10000; };
     for(const sg of [-1,1])for(let k=0;k<nbB;k++){ o.position.set(sg*(R+1.2)+(rnd()-.5)*3.4,13.6+rnd()*3.6,(rnd()-.5)*3); o.rotation.set(0,0,0); o.scale.set(.85,1.05,.85); o.updateMatrix(); bal.setMatrixAt(ib,o.matrix); bal.setColorAt(ib,cc.setHex(cols[k%3])); ib++; }
     g.add(bal); par.add(g);
@@ -105899,7 +105899,7 @@ MULTI.D=(function(){
   };
   const dirigeables=function(par){
     const pub=banniere('CASH CAR','#141d3a','#ffd75e'), L=allege()?[{x:-95,y:52,z:260}]:[{x:-95,y:52,z:260},{x:120,y:70,z:380}];
-    for(const d of L){ const z=new THREE.Group(); const c=new THREE.Mesh(new THREE.SphereGeometry(10,12,8),mat(0xf24aa0,{emissive:0x441030,flatShading:true})); c.scale.set(1,1,2.6); z.add(c);
+    for(const d of L){ const z=new THREE.Group(); const c=new THREE.Mesh(new THREE.SphereGeometry(10,12,8),mat(0xf24aa0,{emissive:0x441030})); c.scale.set(1,1,2.6); z.add(c);
       const p=new THREE.Mesh(new THREE.PlaneGeometry(30,5.6),new THREE.MeshBasicMaterial({map:pub,side:THREE.DoubleSide})); p.rotation.y=Math.PI/2; p.position.x=10.4; z.add(p);
       z.position.set(d.x,d.y,d.z); par.add(z); }
   };
@@ -107772,7 +107772,7 @@ MULTI.blason=function(c,t){ c=MULTI.CL_COUL[c]?c:'E'; return '<i class="muBl muB
   let css='';
   try{
     for(const cl in PAL){
-      const cv=document.createElement('canvas'); cv.width=W*N; cv.height=H; const x=cv.getContext('2d');
+      const cv=document.createElement('canvas'); if(typeof cv.toDataURL!=='function')break; /* le jeu sans écran des tests n'a pas de vrai canvas */ cv.width=W*N; cv.height=H; const x=cv.getContext('2d');
       for(let f=0;f<N;f++){ const g=dessine(cl,(cl==='B'||cl==='A'||cl==='S')?f:0); for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(g[j][i]){ x.fillStyle=g[j][i]; x.fillRect(f*W+i,j,1,1); } }
       css+='#multi .muBl'+cl+'{background-image:url('+cv.toDataURL()+')}';
     }
