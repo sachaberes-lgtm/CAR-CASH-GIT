@@ -598,6 +598,72 @@
   },
   {
    "rang": 10,
+   "nom": "chevronne",
+   "dit": "le cerveau du tout public (81d95bc8ff16) avec la main « machine » et un temps de reaction quatre fois plus court que celui d'un joueur",
+   "source": "ml/ecurie/echelle/pilotes/public-m25.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/chevronne-cc54f9ac.js",
+   "sha": "cc54f9ac25fcf26b90bd6160392f08696649f3b8",
+   "id": "cc54f9ac25fc",
+   "mesure": {
+    "id": "cc54f9ac25fc",
+    "sha": "cc54f9ac25fcf26b90bd6160392f08696649f3b8",
+    "main": "humain",
+    "palierMoyen": 23.75,
+    "palierMedian": 24,
+    "q1": 20,
+    "q3": 28,
+    "vieMoyenne_s": 303.14,
+    "courses": 32,
+    "ecartees": 0,
+    "coupees": 0,
+    "paliers": [
+     27,
+     20,
+     30,
+     29,
+     20,
+     24,
+     24,
+     29,
+     30,
+     23,
+     25,
+     10,
+     30,
+     19,
+     26,
+     26,
+     23,
+     28,
+     27,
+     22,
+     21,
+     19,
+     21,
+     19,
+     20,
+     24,
+     18,
+     24,
+     19,
+     25,
+     29,
+     29
+    ],
+    "jeu": "e7e1eed4718f",
+    "instrument": "1d38c72b39c3",
+    "date": "2026-12-12T17:26:44.950Z",
+    "source": "ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet (depart 6007104)"
+   },
+   "classe": "A"
+  },
+  {
+   "rang": 11,
    "nom": "avance",
    "dit": "le cerveau de l'expert du paquet avec une main aux limites humaines (main « machine », une decision toutes les 6 images)",
    "paquet": "expert",
@@ -660,7 +726,7 @@
    "classe": "A"
   },
   {
-   "rang": 11,
+   "rang": 12,
    "nom": "virtuose",
    "dit": "le cerveau du tout public (81d95bc8ff16) avec une main sans delai, aux limites humaines (main « machine », une decision toutes les 6 images) : aucune main de robot",
    "source": "ml/ecurie/echelle/pilotes/public-machine.js",
@@ -726,7 +792,35 @@
    "classe": "S"
   },
   {
-   "rang": 12,
+   "rang": 13,
+   "nom": "aguerri",
+   "dit": "le cerveau du tout public (81d95bc8ff16) avec la main « machine » et un temps de reaction trois fois plus court que celui d'un joueur",
+   "source": "ml/ecurie/echelle/pilotes/public-m35.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/aguerri-0f42028b.js",
+   "sha": "0f42028b2e7d44f233c64517462f1d5d68071e73",
+   "id": "0f42028b2e7d"
+  },
+  {
+   "rang": 14,
+   "nom": "solide",
+   "dit": "le cerveau du tout public (81d95bc8ff16) avec une main de clavier un peu plus vive qu'un joueur (reaction x 0,75)",
+   "source": "ml/ecurie/echelle/pilotes/public-c75.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/solide-d79c75c0.js",
+   "sha": "d79c75c04d7f937dddd3bacbd8c24e81b0588256",
+   "id": "d79c75c04d7f"
+  },
+  {
+   "rang": 15,
    "nom": "expert",
    "dit": "POUR MEMOIRE, jamais propose au joueur : l'expert du paquet avec sa main de robot (hors classe)",
    "paquet": "expert",
@@ -793,7 +887,7 @@
   "tmax": 900,
   "regime": "allege"
  },
- "ecrit": "2026-12-12T16:39:44.835Z",
+ "ecrit": "2026-12-12T17:27:08.512Z",
  "classes": {
   "E": [
    0,

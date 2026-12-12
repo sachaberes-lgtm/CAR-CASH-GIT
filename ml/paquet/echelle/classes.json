@@ -22,6 +22,7 @@
    "rapide"
   ],
   "A": [
+   "chevronne",
    "avance"
   ],
   "S": [
@@ -156,9 +157,23 @@
    "aJour": true
   },
   {
-   "niveau": "avance",
+   "niveau": "chevronne",
    "classe": "A",
    "rang": 10,
+   "id": "cc54f9ac25fc",
+   "palierVise": 24,
+   "palierMoyen": 23.75,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/chevronne-cc54f9ac.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "avance",
+   "classe": "A",
+   "rang": 11,
    "id": "892c70a351e4",
    "palierVise": 24,
    "palierMoyen": 23.81,
@@ -172,7 +187,7 @@
   {
    "niveau": "virtuose",
    "classe": "S",
-   "rang": 11,
+   "rang": 12,
    "id": "2d912712f11f",
    "palierVise": 28,
    "palierMoyen": 28.47,
@@ -184,5 +199,5 @@
    "aJour": true
   }
  ],
- "ecrit": "2026-12-12T16:39:44.856Z"
+ "ecrit": "2026-12-12T17:27:08.535Z"
 }
