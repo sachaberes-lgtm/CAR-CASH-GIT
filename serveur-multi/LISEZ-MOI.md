@@ -91,6 +91,22 @@ lien** (`MULTI.veille`, `code/multi/multi-coeur.js`) : 3,5 s sans rien recevoir 
 - Ce PC doit alors rester allumé, et il partage son processeur avec les simulations. Le serveur est léger (mesuré : 0,5 s de
   processeur pour 22 s de course à 8), mais une coupure de courant ou d'Internet arrête toutes les parties.
 
+### Mesuré le 12/12/2026 : quel tunnel pour l'adresse fixe
+
+Sacha a choisi « ce PC + tunnel fixe ». Deux tunnels essayés depuis ce PC, 20 s de pings au rythme du jeu (15 par seconde), en passant par
+l'entrée publique de chaque tunnel (aller-retour ce PC → Internet → ce PC, donc compté deux fois par rapport à un vrai joueur) :
+
+| tunnel | adresse | médiane | p90 | p99 | verdict |
+|---|---|---|---|---|---|
+| Tailscale Funnel (`tailscale funnel --bg 8787`) | fixe, gratuite, sans domaine | 533 ms | 1779 ms | 2242 ms | **écarté** : la liaison passe par un relais (jamais directe), injouable |
+| Cloudflare, tunnel rapide (`LANCER-TUNNEL.cmd`) | change à chaque lancement | 98 ms | 263 ms | 510 ms | jouable ; le même tunnel « nommé » garde une adresse fixe |
+
+Une course entière a été jouée depuis la page publique par le Funnel (`?serveur=wss://…`) : tout marche, mais le serveur a mesuré jusqu'à
+783 ms d'aller-retour médian. Le Funnel a été refermé (`tailscale funnel --https=443 off`).
+**Ce qu'il faut pour l'adresse fixe : un tunnel Cloudflare nommé**, donc un compte Cloudflare (gratuit) et un nom de domaine géré chez eux
+(une dizaine d'euros par an). À savoir aussi : la connexion Internet de ce PC est elle-même lente (88 ms jusqu'à Paris d'après
+`tailscale netcheck`) ; un petit hébergeur Node en France ferait mieux qu'aucun tunnel.
+
 ## Réglages (variables d'environnement)
 
 | Variable | Effet |
