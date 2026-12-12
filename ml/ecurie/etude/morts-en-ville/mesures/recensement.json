@@ -565,5 +565,23 @@
    "gardes": 3,
    "gardesMortels": 0
   }
- ]
+ ],
+ "parPromesse": {
+  "pose sans portail ; choc annonce a moins de 1,5 s": {
+   "engages": 17,
+   "mortels": 8
+  },
+  "pose sans portail ; aucun choc a moins de 1,5 s": {
+   "engages": 4,
+   "mortels": 0
+  },
+  "portail, rayon « vers la route » seul ; choc annonce a moins de 1,5 s": {
+   "engages": 2,
+   "mortels": 1
+  },
+  "portail, par un autre rayon ; aucun choc a moins de 1,5 s": {
+   "engages": 1,
+   "mortels": 0
+  }
+ }
 }
