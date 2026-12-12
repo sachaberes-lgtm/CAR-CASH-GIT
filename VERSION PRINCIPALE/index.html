@@ -106260,6 +106260,7 @@ MULTI.T=(function(){
   let N=0, PAS=0, ruban=null, pos=null, col=null, libres=[], sale=false;
   const v1=new THREE.Vector3(), v2=new THREE.Vector3(), axeZ=new THREE.Vector3(0,0,1);
   const borne=function(x){ return x<0?0:x>1?1:x; };
+  const BLEU_NITRO=new THREE.Color(0x3fc4ff);   /* la flamme d'un adversaire qui tient la nitro */
   T.ms=0; T.images=0; T.force=null;
 
   /* ----- le maillage des traînées : PLACES × 2 rubans de N points, bâti à la première image d'une course ----- */
@@ -106289,7 +106290,7 @@ MULTI.T=(function(){
              ph:((A.alea>>>0)%628)/100,c:[1,1,1],pts:null,dr:null};
     /* les flammes */
     if(pots.length){
-      F.mS=jetMat(fx.jet!=null?fx.jet:0xff8c30,0xfff4dc,0x6f8cff,.95,1,1);
+      F.mS=jetMat(fx.jet!=null?fx.jet:0xff8c30,0xfff4dc,0x6f8cff,.95,1,1); F.c0=F.mS.color.clone();
       if(!leger)F.mC=jetMat(fx.core!=null?fx.core:0xffe6b0,0xffffff,0xa9c0ff,1,.7,1.35);
       const parent=A.pivot||M;
       for(const p of pots.slice(0,2)){
@@ -106336,12 +106337,15 @@ MULTI.T=(function(){
       if(F.coques.length){
         const but=!vis||vF<SEUIL?0:(nitro?1.05:.34+.36*borne((vF-SEUIL)/60));
         F.k+=(but-F.k)*Math.min(1,dt*11); F.nk+=((nitro?1:0)-F.nk)*Math.min(1,dt*6);
-        const on=F.k>.05&&!(FO&&FO.cache), jr=.09+.07*F.k+.05*F.nk;
+        /* (12/12, Sacha : « pourquoi ils utilisent pas le nitro ? ») ils la tiennent la moitié du temps, mais leur flamme s'allongeait à peine, du même orange :
+           à la nitro elle vire au BLEU de la nitro du joueur, grossit et s'allonge nettement */
+        if(F.c0&&F.mS){ F.mS.color.copy(F.c0).lerp(BLEU_NITRO,.9*F.nk); }
+        const on=F.k>.05&&!(FO&&FO.cache), jr=.09+.07*F.k+.11*F.nk;
         for(let i=0;i<F.coques.length;i++){
           const a=F.coques[i], c=F.coeurs[i];
           if(a.visible!==on)a.visible=on; if(c&&c.visible!==on)c.visible=on;
           if(!on)continue;
-          const f9=.84+.16*Math.sin(t*31+i*2.4+F.ph)*Math.sin(t*13.7+i*1.7+F.ph), jl=Math.max(.03,1.15*F.k*f9*(1+.85*F.nk)), rr=jr*(1.1-.1*f9);
+          const f9=.84+.16*Math.sin(t*31+i*2.4+F.ph)*Math.sin(t*13.7+i*1.7+F.ph), jl=Math.max(.03,1.15*F.k*f9*(1+1.7*F.nk)), rr=jr*(1.1-.1*f9);
           a.scale.set(rr,rr,jl); a.quaternion.setFromAxisAngle(axeZ,t*7.3+i);
           if(c)c.scale.set(jr*.48,jr*.48,jl*.72*(.9+.1*f9));
         }
