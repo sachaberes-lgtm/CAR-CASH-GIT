@@ -74,7 +74,7 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
       if(R.go&&!goT)goT=Date.now();
       if(tenu&&goT&&!lacheT&&Date.now()-goT>400){lacheT=Date.now();await nitro(false);}
       if(goT&&Date.now()-goT>Math.max(6,+opt.course||0)*1000)break;
-      if(goT&&opt.course&&der.phase==='fin'&&Date.now()-goT>8000){await dort(3500);der=await ev(LIT);break;} /* la course est finie : le temps de l'écran de fin */
+      if(goT&&opt.course&&der.phase==='fin'&&Date.now()-goT>8000){for(let k=0;k<32;k++){await dort(500);der=await ev(LIT);if(der.c&&der.c.recus&&der.c.recus.jauge)break;}await dort(1500);der=await ev(LIT);break;} /* la course est finie : le temps du podium (~11 s) puis de l'écran de fin */
       if(der.c&&(der.c.sortie||der.c.coups||der.c.rivaux.some(Boolean)))sonVu=true;
       if(der.phase==='course'&&!courseT)courseT=Date.now();
       if(!goT&&(der.phase==='fin'||(courseT&&Date.now()-courseT>30000)))break; /* la course est partie sans aucun 'go' : inutile d'attendre */
@@ -115,7 +115,12 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
       dit(!c.sortie&&c.coups===0&&!c.rivaux.some(Boolean)&&c.frotte===null,'son coupé : la course n a rien bâti non plus');
       dit(c.erreurs===0,'aucune erreur avalée par les sons de la course',c.erreur||'');
       if(opt.course){dit(!!(c.recus.elimineAutre||c.recus.elimineMoi),'des éliminations sont vues pendant la course',(c.recus.elimineAutre|0)+' autres, '+(c.recus.elimineMoi|0)+' moi');
-        if(c.recus.elimineMoi)dit(!!c.recus.mort,'ma mort est vue avant mon élimination');}}
+        if(c.recus.elimineMoi)dit(!!c.recus.mort,'ma mort est vue avant mon élimination');
+        if(c.recus.fin){const J=c.journal,ou=x=>J.findIndex(l=>l.indexOf(x)>=0),ms=i=>i<0?NaN:+J[i].split(' ')[0],d=ou(' podium debut'),b1=ou(' podium bloc 1'),lg=ou(' podium large'),pf=ou(' podium fin'),jg=ou(' jauge');
+          dit(d>=0&&b1>d&&lg>b1&&pf>lg,'le podium annonce ses étapes dans l ordre (debut, bloc 1, large, fin)',J.filter(l=>l.indexOf(' podium ')>=0).map(l=>{const q=l.split(' ');return q.slice(2).join(' ')+' +'+(+q[0]-ms(d))+' ms';}).join(' · '));
+          dit(ou(' fin ')>=0&&ou(' fin ')<d,'la fin de la course est vue avant le podium');
+          if(jg>=0)dit(jg>pf,'la jauge de classe vient après le podium');
+          dit(c.podium&&!c.podium.on&&!c.podium.attend&&!c.podium.monte,'podium fini : plus rien d armé');}}}
     const er=fautes.filter(x=>!/sw\.js|ServiceWorker|service worker|fetching the script|favicon/i.test(x));
     dit(er.length===0,'aucune exception dans la page',er.slice(0,3).join(' ‖ '));
     if(opt.trace&&consoles.length)console.log('console de la page (avertissements, erreurs) : '+consoles.join(' ‖ '));

@@ -114,6 +114,24 @@ input[type=range]{width:260px;accent-color:#ff8a3c}
     <button data-s="jauge" data-o='{"d":-8,"prime":0,"saut":0,"protege":true}'>LE BOUCLIER TIENT<small>descente évitée</small></button>
   </div>
 
+  <h2>LE PODIUM</h2>
+  <p class="note">Le sol gronde, les trois blocs sortent du sol (3e, 2e, 1er), puis les confettis et le plan large. Ma fanfare part quand MON bloc arrive.</p>
+  <div class="rang">
+    <button class="or" data-s="podiumJoue" data-o='{"place":1,"n":6}'>LE PODIUM : JE GAGNE<small>10 secondes — la victoire sur le bloc du 1er</small></button>
+    <button data-s="podiumJoue" data-o='{"place":2,"n":6}'>LE PODIUM : JE SUIS 2e<small>le cha-ching sur mon bloc</small></button>
+    <button data-s="podiumJoue" data-o='{"place":5,"n":6}'>LE PODIUM : JE SUIS 5e<small>la bannière avec le titre</small></button>
+    <button data-s="podiumJoue" data-o='{"place":1,"n":2}'>LE PODIUM À DEUX VOITURES<small>deux blocs, 8 secondes</small></button>
+    <button data-s="podiumJoue" data-o='{"place":2,"n":6,"passe":1300}'>PODIUM PASSÉ D'UN TOUCHER<small>la fanfare part avec le classement</small></button>
+  </div>
+  <div class="rang">
+    <button data-s="podium" data-o='{"etape":"monte","rang":2}'>LA PIERRE MONTE</button>
+    <button data-s="podium" data-o='{"etape":"bloc","rang":3}'>BLOC DU 3e</button>
+    <button data-s="podium" data-o='{"etape":"bloc","rang":2}'>BLOC DU 2e</button>
+    <button data-s="podium" data-o='{"etape":"bloc","rang":1}'>BLOC DU 1er</button>
+    <button data-s="podium" data-o='{"etape":"confettis"}'>CONFETTIS</button>
+    <button data-s="podium" data-o='{"etape":"large"}'>PLAN LARGE</button>
+  </div>
+
   <h2>LES ÉCRANS</h2>
   <div class="rang">
     <button data-s="recherche3">RECHERCHE D'UNE SALLE<small>l'écho, 6 secondes</small></button>
@@ -142,7 +160,7 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
 (function(){
   'use strict';
   const el=function(id){ return document.getElementById(id); };
-  const P={sortieVol:null,passes:[],minuteries:[],raf:0};
+  const P={sortieVol:null,passes:[],minuteries:[],podium:[],raf:0};
   const VOIT=[].slice.call(document.querySelectorAll('#route i:not(.moi)'));
   const note=function(s){ const j=el('journal'); j.textContent+=new Date().toLocaleTimeString()+'  '+s+'\n'; j.scrollTop=j.scrollHeight; };
   const alerte=function(s){ const a=el('alerte'); a.style.display='block'; a.textContent=s; };
@@ -153,7 +171,7 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
     window.dbgMultiSon=function(){ return {rivaux:[]}; }; }
   else if(!window.CCSON||!window.CCSON_BANQUE){ alerte('La banque de sons du jeu ne s\'est pas chargée (VERSION PRINCIPALE/sons-banque.js, sfx.js) : il manquera la tôle, les explosions et les sons d\'interface.'); }
   /* les sons de la banque dont la course se sert : décodés dès l'ouverture de la page (dans le jeu : pendant que la piste se bâtit) */
-  try{ CCSON.charge(); CCSON.chauffe(['pose.choc','pose.lourde','garage.tole','debris.tole','rival.boum','explosion.loin','ui.compte','ui.banniere','ui.volet','ui.fleche','alerte.dernier','nitro.vide','ui.record','verdict.1','argent.gros','pluie.billets','ui.valide','ui.nav','ui.retour','ui.erreur','ui.bip','turbo.super'],true); }catch(x){}
+  try{ CCSON.charge(); CCSON.chauffe(['pose.choc','pose.lourde','garage.tole','debris.tole','rival.boum','explosion.loin','ui.compte','ui.banniere','ui.volet','ui.fleche','alerte.dernier','nitro.vide','ui.record','verdict.1','argent.gros','pluie.billets','ui.valide','ui.nav','ui.retour','ui.erreur','ui.bip','turbo.super','combo.frappe','combo.sceau'],true); }catch(x){}
 
   /* ----- le son ne part qu'après un clic : le contexte, puis une copie du bus du jeu (graphe-audio.js, initAudio) ----- */
   const audio=function(){
@@ -175,6 +193,7 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
 
   const son=function(nom,o){ window.dbgMultiSon(nom,o); note(nom+(o!=null?' '+JSON.stringify(o):'')); };
   const plus=function(ms,f){ P.minuteries.push(setTimeout(function(){ try{ f(); }catch(x){} },ms)); };
+  const plusP=function(ms,f){ P.podium.push(setTimeout(function(){ try{ f(); }catch(x){} },ms)); }, podiumRaz=function(){ P.podium.forEach(clearTimeout); P.podium.length=0; };
 
   /* ----- une voiture qui passe : de x0 à x1 mètres le long de la route (négatif : derrière moi), à `lat` mètres de côté (négatif : à gauche), à v m/s ----- */
   const o9={i:0,d:0,pan:0,v:0,nitro:false,vr:0,fort:1};
@@ -206,6 +225,15 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
     else if(nom==='frottement'){ son('frotte',o); plus(1500,function(){ son('frotte',{k:0}); }); }
     else if(nom==='couperet3'){ son('couperet',3); plus(1000,function(){ son('couperet',2); }); plus(2000,function(){ son('couperet',1); }); }
     else if(nom==='recherche3'){ son('recherche',true); plus(6000,function(){ son('recherche',false); }); }
+    else if(nom==='podiumJoue'){
+      /* le podium, aux instants où le jeu annonce ses étapes (multi-podium.js) : blocs à 0,80 / 2,38 / 4,17 s, plan large à 5,65 s, fin à 9,55 s (à deux voitures : 0,78 / 2,57 / 4,05 / 7,95 s).
+         Le grondement du bloc suivant part tout seul (la minuterie du morceau), comme dans le jeu. */
+      const deux=o.n<3, T=deux?[null,780,2570,4050,7950]:[800,2380,4170,5650,9550], ap=function(et,rg){ MULTI.appel('podium',{etape:et,rang:rg||0}); note('podium : '+et+(rg?' '+rg:'')); };
+      podiumRaz(); window.dbgMultiSon('podium',{etape:'debut',rang:o.place,n:o.n}); note('podium : début (je suis '+o.place+(o.place===1?'er':'e')+' sur '+o.n+')');
+      if(T[0]!=null)plusP(T[0],function(){ ap('bloc',3); });
+      plusP(T[1],function(){ ap('bloc',2); }); plusP(T[2],function(){ ap('bloc',1); ap('confettis',1); }); plusP(T[3],function(){ ap('large'); }); plusP(T[4],function(){ ap('fin'); });
+      if(o.passe)plusP(o.passe,function(){ podiumRaz(); note('(un toucher : le podium est passé)'); ap('fin'); });
+    }
     else if(nom==='joueurs'){ [2,3,4,5,6,7,8].forEach(function(n,k){ plus(k*420,function(){ son('joueur',n); }); }); }
     else son(nom,o);
   };
@@ -214,8 +242,8 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
     b.addEventListener('click',function(){ let o; try{ o=b.dataset.o!=null?JSON.parse(b.dataset.o):undefined; }catch(x){} audio().then(function(){ joue(b.dataset.s,o); }); });
   });
   const stop=function(){
-    P.minuteries.forEach(clearTimeout); P.minuteries.length=0; P.passes.length=0; VOIT.forEach(function(v){ v.style.display='none'; });
-    try{ MULTI.D.son('fin'); }catch(x){} window.dbgMultiSon('stop'); note('stop');
+    P.minuteries.forEach(clearTimeout); P.minuteries.length=0; podiumRaz(); P.passes.length=0; VOIT.forEach(function(v){ v.style.display='none'; });
+    try{ MULTI.D.son('fin'); }catch(x){} try{ MULTI.appel('podium',{etape:'fin'}); }catch(x){} window.dbgMultiSon('stop'); note('stop');
   };
   el('stop').addEventListener('click',stop);
 
@@ -242,8 +270,9 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
       plus(25600,function(){ son('spectateur'); note('voiture : la voiture suivie'); passe(0,4.2,9,7,1,80,false,1.7); });
       plus(27500,function(){ son('suivant',1); });
       plus(28500,function(){ son('elimine',{cause:'chute',vivants:2,prox:.5}); });
-      plus(30300,function(){ son('fin',{rang:5}); });
-      plus(31000,function(){ son('jauge',{d:12,prime:0,saut:0}); });
+      plus(29800,function(){ son('podium',{etape:'debut',rang:5,n:8}); }); plus(30500,function(){ son('podium',{etape:'bloc',rang:1}); son('podium',{etape:'confettis'}); });
+      plus(31300,function(){ MULTI.appel('podium',{etape:'fin'}); note('fin (podium raccourci : la bannière avec le classement)'); });
+      plus(31900,function(){ son('jauge',{d:12,prime:0,saut:0}); });
     });
   });
 })();

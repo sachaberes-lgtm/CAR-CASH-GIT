@@ -22,6 +22,13 @@
      LA FIN                            1er : la fanfare du record (banque) ; podium : le cha-ching ; sinon la bannière, bas. La FICHE DE CLASSE : la jauge
                                        s'égrène (ui.compte, qui monte ou descend), la prime tombe (argent.gros + la pluie de billets), la montée de classe
                                        (bannière + arpège), la descente (deux notes graves), le bouclier qui tient.
+     LE PODIUM (2026-12-13, multi-podium.js, qui annonce ses étapes par MULTI.appel('podium',{etape,rang}) et ne sonne pas lui-même)
+                                       'debut' : le sol gronde et monte ; 'bloc' 3, 2 : la pierre touche son sommet — un tambour grave de la banque
+                                       (combo.frappe, un ton plus haut au 2e), le choc sourd, les éclats qui retombent, puis le grondement du bloc
+                                       suivant qui monte ; 'bloc' 1 : le grand BOUM (combo.sceau) et l'éclair ; 'confettis' : le canon et une pluie de
+                                       paillettes, à gauche et à droite ; 'large' : la caméra recule (un souffle) ; 'fin' : un volet, le classement s'ouvre.
+                                       LA FANFARE DE FIN ne part plus à la fin de la course mais sur MON bloc (1er : le record ; 2e, 3e : le cha-ching) ;
+                                       hors du podium, la bannière avec le titre du plan large ; podium passé d'un toucher avant : à l'ouverture du classement.
      LA NITRO BLOQUÉE                  un appui pendant MULTI.nitroBloque : la gâchette à vide du jeu (nitro.vide) et un coup sourd.
      LES ÉCRANS                        la recherche (un écho de radar, discret, toutes les 2,6 s), un joueur qui arrive (une note qui monte à chacun), le
                                        lancement (un volet et une montée), l'annulation, l'erreur. Les fruits de nitro gardent leur son du solo (ramassage).
@@ -34,16 +41,18 @@
    window.dbgMultiSon() : l'état (voix, niveaux, événements reçus et leur heure, même son coupé) ; dbgMultiSon(nom,o) joue un son à la main :
    'choc' {genre,role,intensite,pan} · 'frotte' {k,pan} · 'ejecte' {pan,prox,parMoi} · 'elimine' {moi,cause,vivants,pan,prox} · 'spectateur' · 'suivant' ±1 ·
    'couperet' sec · 'fin' {rang} · 'jauge' {d,prime,saut,protege} · 'refus' · 'recherche' vrai/faux · 'joueur' n · 'lancement' · 'annule' · 'erreur' ·
+   'podium' {etape:'debut'|'bloc'|'confettis'|'large'|'fin'|'monte', rang, n} (à 'debut', rang = ma place et n = le nombre de voitures) ·
    'rival' {i,d,pan,v,nitro,vr} (une voix adverse tenue à la main) · 'stop' (tout éteindre) · 'journal0'. */
 (function(){
   if(typeof MULTI==='undefined'||!MULTI||typeof MULTI.appel!=='function')return;
   /* LES NIVEAUX (gains à l'entrée de MASTER), réglés au banc contre la banque et les sons du départ */
   const N={rival:.07,rivalNitro:.03,pschitt:.04,frotte:.2,coup:.2,froisse:.2,tinte:.1,crisse:.09,ejecte:.13,sifflet:.06,ko:.07,chute:.065,
-    verdict:.1,spect:.08,refus:.11,ping:.016,riser:.06,montee:.05};
+    verdict:.1,spect:.08,refus:.11,ping:.016,riser:.06,montee:.05,podMonte:.085};
   const NV=3,PORTEE=70;
   const S={ac:null,dest:null,out:null,riv:null,bus:null,bruit:null,onde:null,nz:null,V:[null,null,null],F:null,vifs:[],poign:[],garde:0,force:false,
     recus:{},journal:[],t0:0,derA:0,chocA:-9,frotOn:false,frotFin:0,nitA:false,refusA:0,coupSec:-1,elimA:0,nJ:0,rechI:0,rechK:0,imgA:0,images:0,
-    pid:[null,null,null],pd:[0,0,0],pan:0,prox:0,k:0,err:0,errD:'',elimMoiA:-1e9};
+    pid:[null,null,null],pd:[0,0,0],pan:0,prox:0,k:0,err:0,errD:'',elimMoiA:-1e9,
+    pod:{on:false,place:0,n:0,sonne:false},podM:null,podT:0,finRang:0,finN:0,finAttend:false,finT:0,finDeja:false};
   const borne=function(v){ return v<0?0:v>1?1:v; };
   /* une erreur d'ici ne remonte jamais dans le jeu : elle est comptée, et dbgMultiSon() la montre */
   const rate=function(e){ S.err++; S.errD=String(e&&e.message||e).slice(0,160); };
@@ -225,7 +234,7 @@
       else banque('pose.choc',{vol:-10+8*I});
     }else if(role==='frappe'){
       /* je cogne : sec, devant, la tôle de l'autre qui claque */
-      ton(t,'sine',150,52,.16,N.coup*k*.8,.003,0,S.out); souffle(t,.08,N.froisse*k*1.6,'bandpass',1900,900,.9,.001,S.out); tinte(t,410,.16,N.tinte*k,S.out);
+      ton(t,'sine',150,52,.16,N.coup*k*.8,.003,0,S.out); souffle(t,.09,N.froisse*k*2.2,'bandpass',1900,900,.9,.001,S.out); tinte(t,410,.16,N.tinte*k,S.out);
       if(bel){ ton(t,'square',220,60,.12,N.coup*.22,.002,900,S.out); souffle(t+.03,.4,N.froisse*.55,'bandpass',500,2400,1.1,.06,S.out); banque('pose.choc',{vol:-3}); banque('debris.tole',{t:.08,vol:3}); }
       else banque('garage.tole',{vol:3*I,st:-2});
     }else{
@@ -252,18 +261,81 @@
   /* je suis éliminé : la bannière du verdict s'abat, deux notes descendent ; les moteurs des autres reculent */
   const elimMoi=function(rang){
     const t=S.ac.currentTime+.25; recul(.2,2.4);
-    banque('ui.banniere',{t:.25,vol:1});
-    ton(t,'triangle',392,392,.22,N.verdict,.006,1800,S.out); ton(t+.2,'triangle',(rang|0)>0&&(rang|0)<=3?349.2:311.1,294,.5,N.verdict,.006,1500,S.out);
+    banque('ui.banniere',{t:.25,vol:2.5});
+    ton(t,'triangle',392,392,.22,N.verdict*1.15,.006,1800,S.out); ton(t+.2,'triangle',(rang|0)>0&&(rang|0)<=3?349.2:311.1,294,.5,N.verdict,.006,1500,S.out);
   };
   const spectateur=function(){ const t=S.ac.currentTime+.004; banque('ui.volet',{vol:5}); souffle(t,.9,N.spect,'bandpass',300,1500,.8,.3,S.out); recul(.4,1.2); };
   /* le couperet approche et je suis dernier : l'alarme du jeu, plus haute et plus forte à chaque seconde */
   const couperet=function(sec){ banque('alerte.dernier',{vol:2+(3-sec)*2,st:(3-sec)*2}); };
   /* la fin : ma place fait le son */
-  const fin=function(rang,delai){
-    const r=rang|0, d=Math.max(0,+delai||0);
-    if(r===1){ banque('ui.record',{t:d,vol:4}); }
-    else if(r===2||r===3)banque('verdict.1',{t:d,vol:0});
+  /* la fanfare selon la place, comme le titre du podium : 1er la victoire ; 2e ou 3e SANS être dernier, le podium ; sinon la course est terminée */
+  const finType=function(rang,n){ const r=rang|0; return r===1?'victoire':(r===2||r===3)&&(!(n>0)||r<n)?'podium':'termine'; };
+  const fin=function(rang,delai,n){
+    const d=Math.max(0,+delai||0), ty=finType(rang,n);
+    if(ty==='victoire')banque('ui.record',{t:d,vol:4});
+    else if(ty==='podium')banque('verdict.1',{t:d,vol:0});
     else banque('ui.banniere',{t:d,vol:-8});
+  };
+
+  /* ----- LE PODIUM (multi-podium.js l'annonce, étape par étape) ----- */
+  /* la pierre qui monte : un grondement qui s'ouvre, tenu jusqu'au choc du bloc (qui le coupe) */
+  const podMonteStop=function(tc){ const M=S.podM; S.podM=null; if(!M)return; try{ const t=S.ac.currentTime; M.g.gain.cancelScheduledValues(t); M.g.gain.setTargetAtTime(0,t,tc||.02); M.s.stop(t+.25); }catch(e){} };
+  const podMonte=function(dur,fort){
+    podMonteStop(.02); if(S.vifs.length>24)return;
+    const ac=S.ac, t=ac.currentTime+.01, s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(), v=N.podMonte*(fort?1.35:1);
+    s.buffer=bruitBuf(); s.loop=true; f.type='lowpass'; f.Q.value=1.3; f.frequency.setValueAtTime(80,t); f.frequency.exponentialRampToValueAtTime(fort?520:380,t+dur);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+dur); g.gain.setTargetAtTime(0,t+dur,.09);
+    s.connect(f); f.connect(g); g.connect(S.out); s.start(t,.3); s.stop(t+dur+.7); suit(s,f,g); S.podM={s:s,g:g};
+    ton(t,'sine',36,fort?66:56,dur,v*.9,dur*.85,0,S.out);
+  };
+  /* un bloc touche son sommet : le tambour de la banque (dans le ton du jeu), le choc de la pierre, ses éclats, le sol qui tremble encore */
+  const podBloc=function(rang,roi){
+    const t=S.ac.currentTime+.004;
+    podMonteStop(.015);
+    if(roi){ banque('combo.sceau',{var:0,vol:-2}); ton(t,'sine',82,30,.55,N.coup*.65,.003,0,S.out); souffle(t,.5,N.froisse*.8,'lowpass',900,140,.7,.002,S.out);
+      souffle(t,.16,N.froisse*.45,'highpass',3600,6500,.7,.002,S.out); } /* (l'éclair) */
+    else{ const k2=rang===2?1.2:.9; banque('combo.frappe',{var:2,st:rang===2?4:0,vol:rang===2?2:-1}); ton(t,'sine',96,38,.32,N.coup*.7*k2,.003,0,S.out); souffle(t,.3,N.froisse*.65*k2,'lowpass',800,160,.7,.002,S.out); }
+    for(let k=0;k<(roi?4:3);k++)souffle(t+.14+k*.085,.05,N.froisse*.4,'bandpass',1500+k*430,950,2,.001,bus(k&1?.42:-.42));
+    souffle(t+.05,roi?1.3:.8,N.podMonte*.7,'lowpass',115,60,.7,.05,S.out);
+  };
+  /* le canon à confettis, puis les paillettes qui retombent : des notes hautes et brèves, à gauche et à droite */
+  const POD_G=[2093,2637,3136,2349,3520,2794,4186,3136,2637,3951], POD_P=[-.8,.42,-.42,.8];
+  const podConfettis=function(){
+    const t=S.ac.currentTime+.01, n=allege()?6:10;
+    souffle(t,.3,N.froisse*.45,'highpass',2500,7000,.7,.004,S.out);
+    for(let k=0;k<n;k++)ton(t+.14+k*.11+(k%3)*.02,'sine',POD_G[k],POD_G[k]*.99,.17,N.tinte*.5*(1-k/(n*1.7)),.002,0,bus(POD_P[k&3]));
+  };
+  const podLarge=function(){ const t=S.ac.currentTime+.01; souffle(t,.9,N.spect,'bandpass',1700,260,.8,.3,S.out); };
+  /* le podium se ferme (fini, ou passé d'un toucher) : ce qui sonnait encore s'efface en 60 ms, ce qui était prévu plus tard ne part pas */
+  const coupeVifs=function(){ try{ if(!S.out||!S.vifs.length)return; const t=S.ac.currentTime, g=S.out.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0,t,.012); for(const x of S.vifs)try{ x.stop(t+.07); }catch(e){} g.setTargetAtTime(1,t+.08,.01); }catch(e){} };
+  const coupeAVenir=function(){ try{ const t=S.ac?S.ac.currentTime:0; for(const h of S.poign)try{ if(h&&h.t0>t+.02)h.stop(.005); }catch(e){} }catch(e){} };
+  const podium=function(o){
+    const et=o&&o.etape, r=o?o.rang|0:0, Pd=S.pod;
+    note('podium',(et||'')+(r?' '+r:''));
+    if(et==='debut'){
+      Pd.on=true; Pd.sonne=S.finDeja; S.finDeja=false; Pd.place=r||S.finRang||0; Pd.n=(o&&o.n|0)||(S.finAttend?S.finN:0); clearTimeout(S.podT); S.podT=0;
+      if(pret()){ try{ if(aDesVoix())taire(); }catch(e){} podMonte(.75,false); banque('ui.volet',{vol:-2}); }
+    }else if(et==='monte'){ if(pret())podMonte(r===1?1.1:.9,r===1); }
+    else if(et==='bloc'){
+      clearTimeout(S.podT); S.podT=0;
+      /* le bloc suivant sort ~1,6 s (le 2e) ou ~1,8 s (le 1er) plus tard : son grondement part un peu avant, et c'est son choc qui le coupe */
+      if(r>1&&Pd.on)S.podT=setTimeout(function(){ S.podT=0; try{ if(S.pod.on&&pret())podMonte(r===2?1.1:.9,r===2); }catch(e){ rate(e); } },r===2?1250:1150);
+      if(!pret())return;
+      podBloc(r,r===1);
+      if(Pd.on&&!Pd.sonne&&r>0&&r===Pd.place&&finType(Pd.place,Pd.n)!=='termine'){ Pd.sonne=true; fin(Pd.place,.16,Pd.n); } /* MON bloc : ma fanfare */
+    }else if(et==='confettis'){ if(pret())podConfettis(); }
+    else if(et==='large'){
+      if(!pret())return;
+      podLarge();
+      if(Pd.on&&!Pd.sonne){ Pd.sonne=true; fin(Pd.place,1,Pd.n); } /* hors du podium : la bannière, avec le titre (1 s après le début du plan large) */
+    }else if(et==='fin'){
+      const du=(Pd.on||S.finAttend)&&!Pd.sonne, etait=Pd.on;
+      clearTimeout(S.podT); S.podT=0; clearTimeout(S.finT); S.finT=0; Pd.on=false; S.finAttend=false;
+      if(S.ac&&S.out){ podMonteStop(.03); coupeVifs(); coupeAVenir(); }
+      if(!pret())return;
+      if(etait)banque('ui.volet',{vol:0});
+      if(du){ Pd.sonne=true; fin(Pd.place||S.finRang,0,Pd.n||S.finN); } /* podium passé avant mon bloc (ou pas bâti) : la fanfare avec le classement */
+    }
   };
   /* LA FICHE DE CLASSE (MULTI.E.jaugeJoue) : la jauge s'égrène au rythme de son animation, puis ce qu'elle annonce */
   const jauge=function(d,calme){
@@ -298,7 +370,7 @@
 
   /* les sons de la banque dont la course se sert, décodés pendant que la piste se bâtit : un choc ne doit pas partir en retard à son 1er appel */
   const chauffeBanque=function(){
-    const L=['pose.choc','pose.lourde','garage.tole','debris.tole','rival.boum','explosion.loin','ui.compte','ui.banniere','ui.volet','ui.fleche','alerte.dernier','nitro.vide','ui.record','verdict.1','argent.gros','pluie.billets','ui.valide'];
+    const L=['pose.choc','pose.lourde','garage.tole','debris.tole','rival.boum','explosion.loin','ui.compte','ui.banniere','ui.volet','ui.fleche','alerte.dernier','nitro.vide','ui.record','verdict.1','argent.gros','pluie.billets','ui.valide','combo.frappe','combo.sceau'];
     try{ if(typeof sonsChauffe==='function')sonsChauffe(L); else if(typeof window!=='undefined'&&window.CCSON&&window.CCSON.chauffe)window.CCSON.chauffe(L,false); }catch(e){}
   };
 
@@ -320,17 +392,27 @@
     }else if(n==='mort'){ note('mort',a||''); try{ if(S.riv)recul(.25,1.6); }catch(e){} }
     else if(n==='fin'){
       let rang=0; try{ const moi=moiId(), c=a&&a.classement&&a.classement.find(function(x){ return x.id===moi; }); rang=c?c.rang|0:0; }catch(e){}
+      const nC=a&&a.classement?a.classement.length:0;
       note('fin',rang); recherche(false);
       try{ if(S.ac)taire(); }catch(e){}
-      if(!pret())return;
       let dl=0; try{ const E=MULTI.E; if(E&&E.verdictA)dl=Math.max(0,E.verdictA+1800-Date.now())/1000; }catch(e){}
+      S.finRang=rang; S.finN=nC;
+      if(typeof MULTI.podiumPuis==='function'&&nC>=2){
+        /* (2026-12-13) LE PODIUM vient d'abord (après le verdict) : la fanfare l'attend — elle sonnera sur mon bloc. Le secours : si aucun podium ne s'est
+           ouvert 2,5 s après le moment prévu (pas de WebGL…), elle part quand même */
+        S.finAttend=true; S.finDeja=false; S.pod.sonne=false; clearTimeout(S.finT);
+        S.finT=setTimeout(function(){ S.finT=0; try{ if(S.finAttend&&!S.pod.on){ S.finAttend=false; S.finDeja=true; note('fin:secours'); if(pret())fin(S.finRang,0,S.finN); } }catch(e){ rate(e); } },dl*1000+2500);
+        return;
+      }
+      if(!pret())return;
       if(rang>3&&performance.now()-S.elimMoiA<4000)return; /* je viens d'être éliminé : la bannière du verdict a déjà sonné, pas deux fois */
-      fin(rang,dl);
-    }else if(n==='salle'){
+      fin(rang,dl,nC);
+    }else if(n==='podium'){ podium(a||{}); }
+    else if(n==='salle'){
       const m=a||{}, nb=m.joueurs?m.joueurs.length:0, att=m.phase==='attente';
       if(att&&S.nJ>0&&nb>S.nJ){ note('joueur',nb); if(pret())joueur(nb); }
       S.nJ=att?nb:0;
-    }else if(n==='chargement'){ note('lancement'); recherche(false); S.nJ=0; S.coupSec=-1; chauffeBanque(); if(pret())lancement(); }
+    }else if(n==='chargement'){ note('lancement'); recherche(false); S.nJ=0; S.coupSec=-1; clearTimeout(S.finT); S.finT=0; S.finAttend=false; S.pod.on=false; chauffeBanque(); if(pret())lancement(); }
     else if(n==='annule'){ note('annule'); recherche(false); S.nJ=0; if(pret())banque('ui.retour',{vol:-3}); }
     else if(n==='erreur'||n==='perdu'){ note('erreur',a||''); recherche(false); if(pret())banque('ui.erreur',{vol:-2}); }
   };
@@ -395,7 +477,7 @@
 
   /* tout s'éteint : la sortie en fondu, les voix et les sources arrêtées, les sons de la banque encore à venir coupés, la matière rendue */
   const libere=function(){
-    clearInterval(S.garde); S.garde=0; clearInterval(S.rechI); S.rechI=0;
+    clearInterval(S.garde); S.garde=0; clearInterval(S.rechI); S.rechI=0; clearTimeout(S.podT); S.podT=0; S.podM=null;
     const ac=S.ac, out=S.out, riv=S.riv, bs=S.bus, nzS=S.nz;
     try{
       if(ac&&out){
@@ -450,7 +532,8 @@
           else if(ev==='spectateur')spectateur();
           else if(ev==='suivant')banque('ui.fleche',{vol:3,pan:(+o||1)<0?-.4:.4});
           else if(ev==='couperet')couperet(Math.max(1,Math.min(3,o|0||3)));
-          else if(ev==='fin')fin(o&&o.rang!=null?o.rang:1,0);
+          else if(ev==='fin')fin(o&&o.rang!=null?o.rang:1,0,o&&o.n);
+          else if(ev==='podium')podium(o||{});
           else if(ev==='jauge')jauge(o||{d:18},false);
           else if(ev==='refus')refus();
           else if(ev==='recherche')recherche(o!==false&&o!==0);
@@ -465,7 +548,7 @@
       const a=(typeof AC!=='undefined')?AC:null;
       return {multi:!!MULTI.on,son:effets(),contexte:a?a.state:'aucun',sortie:!!S.out,force:S.force,
         rivaux:S.V.map(function(V){ return V?{id:V.id,hz:+(V.c[0]*2).toFixed(1),filtreHz:Math.round(V.c[1]),gain:+V.c[2].toFixed(4),pan:+V.c[3].toFixed(2),nitro:+V.c[4].toFixed(4)}:null; }),
-        frotte:S.F?+S.F.k.toFixed(2):null,recherche:!!S.rechI,erreurs:S.err,erreur:S.errD,coups:S.vifs.length,banque:S.poign.length,images:S.images,recus:Object.assign({},S.recus),journal:S.journal.slice()};
+        frotte:S.F?+S.F.k.toFixed(2):null,recherche:!!S.rechI,podium:{on:S.pod.on,place:S.pod.place,n:S.pod.n,sonne:S.pod.sonne,attend:S.finAttend,monte:!!S.podM},erreurs:S.err,erreur:S.errD,coups:S.vifs.length,banque:S.poign.length,images:S.images,recus:Object.assign({},S.recus),journal:S.journal.slice()};
     }catch(e){ return {erreur:String(e&&e.message||e)}; }
   };
 })();
