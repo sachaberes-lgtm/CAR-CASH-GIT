@@ -13269,9 +13269,15 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 #multi .muFin2{display:flex;align-items:stretch;gap:14px}
 #multi .muFin2>.pbCarre{width:64px;min-width:64px;min-height:74px}
 #multi .muFin2>.pbtn.wide{flex:1;width:auto;min-width:0}
-/* la classe, en attendant l'hexagone pixel : une case de la couleur de la classe */
-#multi .muCl{--cl:#8a93b8;flex:none;display:grid;place-items:center;width:40px;height:40px;font-size:var(--f5);color:#0c0919;background:var(--cl);
-  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+/* LE BLASON D'UNE CLASSE (2026-12-12 nuit, Sacha : « l'hexagone, il est pas en pixels ») : une image de 21 x 24 points dessinée par multi/multi-classes.js
+   (4 images côte à côte), jamais lissée. --bt = le côté d'un point. Le diamant a un éclat qui passe, l'obsidienne un liseré qui bat, le S brûle. */
+#multi .muBl{--bt:2;flex:none;display:inline-block;width:calc(21px * var(--bt));height:calc(24px * var(--bt));font-style:normal;line-height:0;
+  background-repeat:no-repeat;background-size:400% 100%;background-position:0 0;image-rendering:pixelated}
+#multi .muBlS{animation:muBlF .48s steps(1) infinite}
+#multi .muBlA{animation:muBlF 1.6s steps(1) infinite}
+#multi .muBlB{animation:muBlE 3.2s steps(1) infinite}
+@keyframes muBlF{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
+@keyframes muBlE{0%,70%{background-position:0 0}78%{background-position:33.333% 0}86%{background-position:66.667% 0}94%{background-position:100% 0}}
 
 /* ---------- 1. JOUER : SOLO à gauche, SURVIVANT à droite — deux panneaux, chacun son pictogramme ---------- */
 #multi .muDuo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:auto}
@@ -13287,18 +13293,44 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 #multi .muEnLigne::before{content:'';width:6px;height:6px;background:var(--neoV);box-shadow:0 0 6px var(--neoV);animation:muClin 1.2s steps(1) infinite}
 @keyframes muClin{50%{opacity:.2}}
 
-/* ---------- 2. LE SURVIVANT : le pilote, la partie classée (ce qu'on lit), puis SALLE PRIVÉE et JOUER (ce qu'on touche) ---------- */
-#multi .muPilote{display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;cursor:text}
-#multi #muPseudo{box-sizing:border-box;flex:1;min-width:0;height:48px;padding:0 12px;border:0;border-radius:0;outline:0;font-family:var(--pix);font-size:var(--f4);letter-spacing:3px;
-  text-transform:uppercase;color:var(--au1);caret-color:var(--au1);background:var(--k0);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--kl2);transform:skewX(var(--sk));
+/* ---------- 2. LE SURVIVANT (2026-12-12 nuit, Sacha : « le premier écran c'est mal foutu avec la flèche au milieu ») : le RETOUR en haut à gauche ;
+   le pilote et son blason ; la progression des 6 classes (le choix d'essai) ; les règles en une ligne ; SALLE PRIVÉE (petit) puis JOUER ---------- */
+#multi .muHaut{display:flex;align-items:flex-start;gap:16px}
+#multi .muHaut>.pbCarre{flex:none}
+#multi .muHaut>.mHead{flex:1;min-width:0;width:auto;margin:10px 0 20px}
+#multi .muPilote{display:flex;align-items:center;gap:18px;padding:14px 16px 14px 22px;cursor:text}
+#multi .muPilB{flex:none;line-height:0}
+#multi .muPilC{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+#multi .muPilC>small{font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
+#multi #muPseudo{box-sizing:border-box;width:100%;min-width:0;height:44px;padding:0 12px;border:0;border-radius:0;outline:0;font-family:var(--pix);font-size:var(--f4);letter-spacing:2px;
+  text-transform:uppercase;color:var(--au1);caret-color:var(--au1);background:var(--k0);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--kl2);
   -webkit-user-select:text;user-select:text}
 #multi #muPseudo:focus{box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 1px var(--au2),0 0 18px var(--auG)}
 #multi #muPseudo::placeholder{color:var(--tx3);opacity:.6}
-#multi .muRegles{padding:2px 0}
-#multi .muRg{display:flex;align-items:center;gap:14px;min-height:54px;padding:6px 14px 6px 18px;box-sizing:border-box;font-size:var(--f1);line-height:1.7;color:var(--tx);
-  border-top:1px solid rgba(255,255,255,.055)}
-#multi .muRg:first-child{border-top:0}
-#multi .muRg b,#multi .muRg em{font-weight:400;font-style:normal;color:var(--au1)}
+#multi .muPilCl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:var(--f3);line-height:1.3;white-space:nowrap;flex-wrap:wrap}
+#multi .muPilCl b{font-weight:400;color:var(--cl,#fff)}
+#multi #muPts{font-size:var(--f0);letter-spacing:1px;color:var(--tx3)}
+#multi .muProgT{white-space:nowrap}
+#multi .muEssai{flex:none;font-size:var(--f0);letter-spacing:1px;color:var(--au1)}
+#multi .muEssai[hidden]{display:none}
+#multi .muEssai i{font-style:normal;color:var(--tx3)}
+/* la progression : six blasons sur un chemin en pointillés ; le sien est grand et montré du doigt, ceux d'en dessous restent allumés, ceux d'au-dessus sont éteints */
+#multi .muProg{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:2px;padding:4px 2px 16px}
+#multi .muProg::before{content:'';position:absolute;left:12px;right:12px;bottom:38px;height:4px;background:repeating-linear-gradient(90deg,var(--kl2) 0 4px,transparent 4px 8px)}
+#multi .muCran{position:relative;z-index:1;flex:none;margin:0;padding:0;border:0;border-radius:0;background:none;line-height:0;cursor:pointer}
+#multi .muCran[disabled]{cursor:default}
+#multi .muCran.muPasse .muBl{filter:brightness(.8)}
+#multi .muCran.muEteint .muBl{filter:saturate(.6) brightness(.58)}
+#multi .muCran:not([disabled]):hover .muBl,#multi .muCran:focus-visible .muBl{filter:none}
+#multi .muCran:focus-visible{outline:2px solid var(--cl,#fff);outline-offset:2px}
+#multi .muCran.muSel::after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-6px;width:12px;height:8px;background:var(--cl,#fff);
+  clip-path:polygon(4px 0,8px 0,8px 4px,12px 4px,12px 8px,0 8px,0 4px,4px 4px)}
+#multi .muRegle{margin:16px 0 0;font-size:var(--f0);line-height:2.1;letter-spacing:1px;text-align:center;color:var(--tx3)}
+#multi .muRegle em{font-style:normal;color:var(--tx2)}
+#multi #muEntree .muBas{gap:16px;padding-top:18px}
+#multi .muPrive{align-self:center;min-height:44px;padding-left:18px;padding-right:18px;gap:10px;font-size:var(--f1);letter-spacing:1px}
+#multi .muPrive .pxi{--pxs:2}
+@media (max-width:419px){#multi .muEssai i{display:none}}
 
 /* la feuille SALLE PRIVÉE : la fenêtre du jeu (#modale), qui monte du bas */
 #multi .muFeuilleV{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;background:rgba(7,5,15,.66);
@@ -13325,7 +13357,13 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 #multi .muLg .muCar{flex:none;width:42px;line-height:0}
 #multi .muLg .muCar svg{width:100%}
 #multi .muLg .muN{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#multi .muLg .muCl{width:24px;height:24px;font-size:var(--f0)}
+#multi .muLg .muBl{--bt:1!important}
+/* le classement : le pseudo a sa ligne entière, la cause et la distance dessous (le pseudo était coupé par l'étiquette ABANDON) */
+#multi .muLg2{min-height:50px}
+#multi .muLg2 .muNo{width:30px}
+#multi .muN2{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+#multi .muN2 small{font-size:var(--f0);letter-spacing:1px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#multi .muLg2.muGagne .muN2 small{color:var(--neoV)}
 #multi .muLg.muMoi{background:linear-gradient(90deg,rgba(255,62,200,.18),transparent 75%)}
 #multi .muLg.muMoi .muN{color:var(--neoM)}
 #multi .muLg.muVide{color:var(--tx3)}
@@ -13338,8 +13376,21 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 #multi .muEtat.muOk{color:var(--neoV);background:#062414;box-shadow:0 0 0 1px var(--cashS)}
 
 /* LA RECHERCHE */
-#multi #muRechT{color:var(--tc,#fff)}
-#multi #muRechS b{font-weight:400;color:var(--tx)}
+#multi #muRechT{display:block;font-size:var(--f6);line-height:1.5;color:var(--tc,#fff)}
+#multi #muRecherche>.mHead{margin-bottom:18px}
+#multi .muRechP{display:flex;align-items:center;gap:16px;padding:12px 18px 12px 22px}
+#multi .muRechB{flex:none;line-height:0}
+#multi .muRechC{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+#multi .muRechC>b{font-weight:400;font-size:var(--f7);line-height:1;color:#fff}
+#multi .muRechC>b small{font-size:var(--f4);color:var(--tx3)}
+#multi .muRechC>small{font-size:var(--f0);line-height:1.6;letter-spacing:1px;color:var(--tx3)}
+/* les 8 places : une case par pilote, elle s'allume quand il arrive (la seule « progression » de la recherche : pas de compte à rebours) */
+#multi .muCases{flex:none;display:grid;grid-template-columns:repeat(4,10px);gap:4px}
+#multi .muCases i{width:10px;height:10px;background:var(--k0);box-shadow:0 0 0 1px var(--kl2)}
+#multi .muCases i.on{background:var(--neoC);box-shadow:0 0 0 1px var(--cyanS)}
+#multi #muRecherche.muTrouve .muCases i.on{background:var(--neoV);box-shadow:0 0 0 1px var(--cashS)}
+#multi #muRecherche>.muListe{margin-top:14px}
+#multi #muRecherche>.muPrepa>.mSec{margin-top:16px}
 #multi .muPrepa{display:none;flex-direction:column}
 #multi .muRail{height:10px;background:var(--k0);box-shadow:0 0 0 1px var(--kl);transform:skewX(var(--sk))}
 #multi .muRail b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--neoC) 0 8px,var(--cyanS) 8px 10px);transition:width .6s steps(6)}
@@ -13350,7 +13401,9 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 #multi #muRecherche.muTrouve .mDock{display:none}
 
 /* LA SALLE PRIVÉE */
-#multi .muCodeP{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 14px 14px 18px}
+#multi .muCodeP{display:flex;align-items:center;gap:16px;padding:14px 14px 14px 20px}
+#multi .muSalleB{flex:none;line-height:0}
+#multi .muCodeL{flex:1;min-width:0}
 #multi .muCodeL small{display:block;font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
 #multi .muCodeL b{display:block;margin-top:10px;font-weight:400;font-size:var(--f7);letter-spacing:8px;color:var(--neoC);text-shadow:0 3px 0 #04323a,0 0 16px rgba(0,234,255,.55);
   -webkit-user-select:text;user-select:text}
@@ -13399,36 +13452,42 @@ body.touch #multi .muTouche{display:none}
 #multi .muEcp{--tc:#fff;display:inline-block;line-height:1.25;color:transparent;-webkit-background-clip:text;background-clip:text;background-size:100% 1.25em;text-shadow:none;
   background-image:linear-gradient(180deg,color-mix(in srgb,var(--tc) 40%,#fff) 0 50%,var(--tc) 50%);filter:var(--contourP)}
 
-/* ---------- LA COURSE : une colonne à gauche, sous les barres du solo, là où était l'aura ---------- */
-#multi #muCourse{display:none;position:absolute;z-index:1;flex-direction:column;gap:5px;pointer-events:none;
-  left:var(--hudG,calc(env(safe-area-inset-left,0px) + 14px));top:calc(var(--hudH,env(safe-area-inset-top,0px)) + 128px)}
+/* ---------- LA COURSE : une colonne à gauche, SOUS les jauges du jeu (2026-12-12 nuit, Sacha : « plein de bugs du HUD, des superpositions ») ----------
+   Elle faisait 8 px réduits à 80 % (illisible) et sa hauteur était devinée : multi-ecrans.js (E.calerHud) MESURE maintenant le bas des jauges (#nitroWrap,
+   #flowHud…) et pose --muX / --muY. Chaque ligne est sur une plaque sombre à pans droits : lisible sur le ciel comme sur la route. */
+#multi #muCourse{display:none;position:absolute;z-index:1;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;
+  left:var(--muX,calc(env(safe-area-inset-left,0px) + 14px));top:var(--muY,calc(env(safe-area-inset-top,0px) + 96px))}
 #multi #muCourse.on{display:flex}
-html body.touch #multi #muCourse{zoom:var(--hudK,.8);top:calc(var(--hudH) + 96px);
-  --hudH:calc((var(--ccT,env(safe-area-inset-top,0px)) + var(--hudY0,96px) * (1 - var(--hudK,.8))) / var(--hudK,.8));
-  --hudG:calc((var(--ccL,env(safe-area-inset-left,0px)) + 14px) / var(--hudK,.8))}
-#multi .muTete{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-#multi .muTete #muCoup{font-size:15px}
+#multi .muTete{display:flex;align-items:center;gap:8px;margin-bottom:3px;padding:5px 9px 5px 7px;background:rgba(12,9,25,.72);box-shadow:inset 3px 0 0 var(--au2,#ffd75e)}
+#multi .muTete.muDanger{box-shadow:inset 3px 0 0 #ff4a64}
+#multi .muTete #muCoup{font-size:16px}
 #multi .muTete #muCoup:empty{display:none}
-#multi .muTete #muVie{font-size:8px}
+#multi .muTete #muVie{font-size:9px}
 #multi .muTete.muDanger #muCoup{animation:muTic 1s steps(1) infinite}
 @keyframes muTic{50%{filter:var(--contourH) drop-shadow(0 0 22px #ff4a64) brightness(1.5)}}
-#multi .muLig{position:relative;display:flex;align-items:center;gap:6px;font-size:8px;line-height:1}
+#multi #muLignes{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#multi .muLig{position:relative;display:flex;align-items:center;gap:6px;height:17px;padding:0 8px 0 4px;font-size:10px;line-height:1;background:rgba(12,9,25,.62)}
 #multi .muLig .muR{width:14px;text-align:right}
-#multi .muLig .muC{width:4px;height:9px;background:var(--c);box-shadow:0 0 0 1px var(--encre,#190d35)}
-#multi .muLig.muMoi::before{content:'';position:absolute;left:-11px;top:50%;margin-top:-4px;border:4px solid transparent;border-left:5px solid var(--neoM,#ff3ec8)}
+#multi .muLig .muC{width:4px;height:11px;background:var(--c)}
+#multi .muLig .muN{max-width:140px;overflow:hidden;white-space:nowrap}
+#multi .muLig.muMoi{background:rgba(255,62,200,.34);box-shadow:inset 0 0 0 1px var(--neoM,#ff3ec8)}
 #multi .muLig.muDer{animation:muTic2 1s steps(1) infinite}
 @keyframes muTic2{50%{opacity:.45}}
 #multi .muLig.muSort{animation:muSort 2.5s steps(10) forwards}
 @keyframes muSort{0%,40%{opacity:1;transform:none}100%{opacity:.2;transform:translateX(-14px)}}
 #multi .muLig.muSort .muN{text-decoration:line-through;text-decoration-color:#ff4a64;text-decoration-thickness:2px}
-#multi .muFil{margin-top:6px;font-size:8px;line-height:1.7;opacity:0;transition:opacity .25s}
+#multi .muFil{margin-top:4px;padding:4px 8px;font-size:9px;line-height:1.5;background:rgba(12,9,25,.62);opacity:0;transition:opacity .25s}
 #multi .muFil.on{opacity:1}
+/* peu de hauteur (téléphone couché, cadre 844 x 475) : les lignes se serrent pour que les 8 tiennent au-dessus des commandes */
+@media (max-height:540px){#multi .muLig{height:15px;font-size:9px}#multi .muTete #muCoup{font-size:14px}}
 #multi #muVign{display:none;position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 10px rgba(255,40,70,.5);animation:muPouls 1s steps(2) infinite}
 #multi #muVign.on{display:block}
 @keyframes muPouls{50%{box-shadow:inset 0 0 40px 2px rgba(255,40,70,.25)}}
 /* en course à plusieurs : la colonne prend la place de l'aura ; RECOMMENCER ramènerait au départ sans éliminer (multi-ecrans.js pose la classe) */
 body.muEnCourse #auraV2{visibility:hidden!important}
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
+/* (2026-12-12 nuit, VU) ÉLIMINÉ s'écrit au milieu de l'écran, là où le jeu écrit « CHAÎNE PERDUE -n AURA » (#slam9) : les deux se lisaient l'un sur l'autre */
+body.muVerdictOn #slam9{visibility:hidden!important}
 
 /* ---------- ÉLIMINÉ : les lettres du HUD, en rouge, pas de plaque ---------- */
 #multi #muVerdict{display:none;position:absolute;inset:0;z-index:3;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;
@@ -13437,7 +13496,7 @@ body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 #multi .muGrosV{font-size:clamp(36px,9vmin,64px);animation:muClaque 2.7s steps(30) both}
 #multi .muPlace{font-size:clamp(24px,5.5vmin,36px);animation:muClaque2 .5s .35s steps(5) both}
 #multi .muPlace:empty{display:none}
-#multi #muVCause{font-size:8px;animation:muMonte .4s .7s steps(4) both}
+#multi #muVCause{font-size:11px;animation:muMonte .4s .7s steps(4) both}
 @keyframes muClaque{0%{opacity:0;transform:scale(1.8)}7%{opacity:1;transform:scale(.95)}11%{transform:scale(1)}13%{opacity:.25}16%{opacity:1}19%{opacity:.45}22%,100%{opacity:1;transform:scale(1)}}
 @keyframes muClaque2{from{opacity:0;transform:scale(1.6)}}
 @keyframes muMonte{from{opacity:0;transform:translateY(8px)}}
@@ -13446,10 +13505,10 @@ body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 @media (min-width:900px) and (min-height:560px){
   #multi .muP{padding-left:max(48px,calc(50% - 290px));padding-right:max(48px,calc(50% - 290px));padding-top:34px}
   #multi .muTete #muCoup{font-size:20px}
-  #multi .muTete #muVie{font-size:9px}
-  #multi .muLig{font-size:9px;gap:8px}
-  #multi .muFil{font-size:9px}
-  #multi #muVCause{font-size:10px}
+  #multi .muTete #muVie{font-size:10px}
+  #multi .muLig{height:19px;font-size:11px;gap:8px}
+  #multi .muFil{font-size:10px}
+  #multi #muVCause{font-size:13px}
 }
 /* ---------- LE TÉLÉPHONE COUCHÉ : peu de hauteur — la colonne s'élargit, les marges fondent ---------- */
 @media (orientation:landscape) and (max-height:540px){
@@ -13457,7 +13516,6 @@ body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
   #multi .mHead{margin:2px 0 12px}
   #multi .muDuo{margin-top:0}
   #multi .muModeI{min-height:70px}
-  #multi .muRg{min-height:40px}
   #multi .muLg{min-height:34px}
   #multi .muListe{display:grid;grid-template-columns:1fr 1fr}
   #multi .muListe>.muLg:nth-child(2){border-top:0}
@@ -13474,18 +13532,20 @@ body.muEnCourse #plq{display:none!important}
 /* le chargement d'une salle privée : la carte et la grille des pilotes (multi-depart.js : D.charge) sous le titre */
 #multi #muCharge .mdGrille{align-self:center;width:100%;max-width:640px;margin:14px 0 0}
 #multi #muCharge .mdCarteNom{margin-top:10px;text-align:center}
-/* la barre provisoire des classes (multi-coeur.js, #muClasseEssai, voulue par Sacha) est posée en haut de l'écran : le titre lui laisse la place */
-#multi #muEntree{padding-top:calc(var(--sT,0px) + 56px)}
-/* sur un téléphone elle dépassait l'écran (la classe S hors champ) : elle tient dans la largeur, son libellé raccourci */
-#multi #muClasseEssai{box-sizing:border-box;max-width:calc(100vw - 12px)}
-@media (max-width:560px){#multi #muClasseEssai>span{display:none}#multi #muClasseEssai::before{content:'CLASSE';white-space:nowrap}}
-/* téléphone couché : peu de hauteur, JOUER doit rester à l'écran — la barre se range en haut à droite, à côté du titre, et l'écran reprend sa marge */
-@media (orientation:landscape) and (max-height:540px){#multi #muEntree{padding-top:calc(var(--sT,0px) + 10px)}
-  #multi #muClasseEssai{left:auto!important;right:calc(var(--sR,0px) + 10px);transform:none!important}
-  /* SALLE PRIVÉE passe à gauche de JOUER, sur la même ligne : sinon JOUER sortait par le bas (mesuré à 844x475 : 42 px de trop) */
-  #multi #muEntree .muBas{flex-direction:row;align-items:stretch}
-  #multi #muEntree .muBas>.muPrive{width:auto;flex:none;min-width:0}
-  #multi #muEntree .muBas>.muFin2{flex:1;min-width:0}}
+/* (2026-12-12 nuit) peu de hauteur (téléphone couché, et le cadre 844 x 475 de l'ordinateur) : la même colonne, la progression en plus grand (elle a la largeur),
+   SALLE PRIVÉE à côté de JOUER */
+@media (orientation:landscape) and (max-height:540px){
+  #multi #muEntree>.muHaut>.mHead{margin:8px 0 10px}
+  #multi #muEntree>.muPilote{padding-top:10px;padding-bottom:10px}
+  #multi #muEntree>.muProgT{margin-top:14px}
+  #multi .muCran .muBl{--bt:3!important}
+  #multi .muCran.muSel .muBl{--bt:4!important}
+  #multi .muProg{padding:0 20px 14px}
+  #multi .muProg::before{bottom:46px;left:30px;right:30px}
+  #multi .muRegle{margin-top:8px}
+  #multi #muEntree .muBas{flex-direction:row;align-items:stretch;padding-top:10px}
+  #multi #muEntree .muBas>.muPrive{align-self:stretch;flex:none}
+  #multi #muEntree .muBas>.pbtn.big{flex:1;width:auto;min-width:0;min-height:56px}}
 /* ===== LA LIGNE DE DÉPART (2026-12-12, session ESTHÉTIQUE, Sacha : « des plans un peu comme Asphalt » — « les 5 feux rouges sur l'écran » —
    « marqué MAUVAIS DÉPART » — « le délire fête avec les confettis ») : l'habillage de multi/multi-depart.js. Charte : rose #F24AA0 / #FF3EC8,
    or #FFD75E, bleu nuit #141D3A, une seule police (Press Start 2P). ===== */
@@ -13619,23 +13679,23 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
     </div>
     <div class="mDock"><button class="pbtn mBack" id="muChoixRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i>RETOUR</button></div>
   </div>
+  <!-- (2026-12-12 nuit, Sacha : « le premier écran c'est mal foutu avec la flèche qui est au milieu », les règles « ça sert à rien de le marquer aussi gros »,
+       les classes « comme dans Clash of Clans ») L'ENTRÉE : le retour en haut à gauche, le pilote et son blason, les 6 blasons de la progression
+       (ils sont aussi le choix provisoire de la classe : « essai »), les règles en une ligne discrète, puis SALLE PRIVÉE (petit) et JOUER (le lingot). -->
   <div class="muP muFond" id="muEntree">
-    <div class="mHead"><h3>SURVIVANT</h3></div>
-    <div class="mSec">TON PILOTE</div>
-    <label class="mPanel muPilote" style="--fc:var(--neoM)"><span class="muPuits"><i class="pxi pxi-voiture" aria-hidden="true"></i></span>
-      <input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
-      <span class="muCl" data-classe></span></label>
-    <div class="mSec">PARTIE CLASSEE</div>
-    <div class="mPanel muRegles" style="--fc:var(--au2)">
-      <div class="muRg"><span class="muPuits"><i class="pxi pxi-voiture" aria-hidden="true"></i></span><span>8 pilotes de ta classe <b data-classe-txt></b></span></div>
-      <div class="muRg"><span class="muPuits"><i class="muIco muBombe"></i></span><span id="muCoupInfo"></span></div>
-      <div class="muRg"><span class="muPuits"><i class="pxi pxi-trophee" aria-hidden="true"></i></span><span>Le dernier en vie gagne</span></div>
-    </div>
+    <div class="muHaut"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
+      <div class="mHead"><h3>SURVIVANT</h3></div></div>
+    <label class="mPanel muPilote" style="--fc:var(--cl)"><span class="muPilB" id="muPilB"></span>
+      <span class="muPilC"><small>TON PILOTE</small>
+        <input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
+        <span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></span></label>
+    <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai">ESSAI<i> : TOUCHE UN BLASON</i></span></div>
+    <div class="muProg" id="muProg"></div>
+    <div class="muRegle" id="muCoupInfo"></div>
     <div class="muErr" id="muErr1" role="status"></div>
     <div class="muBas">
-      <button class="pbtn wide muPrive" id="muPriveOuvre"><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
-      <div class="muFin2"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
-        <button class="pbtn pb-gold big wide" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button></div>
+      <button class="pbtn muPrive" id="muPriveOuvre"><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
+      <button class="pbtn pb-gold big wide" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button>
     </div>
     <div class="muFeuilleV" id="muFeuille" hidden>
       <div class="modIn muFeuille" role="dialog" aria-label="Salle privée">
@@ -13652,8 +13712,12 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
     </div>
   </div>
   <div class="muP muFond" id="muRecherche">
-    <div class="mHead"><h3 id="muRechT">RECHERCHE...</h3></div>
-    <div class="mSec" id="muRechS"></div>
+    <!-- (2026-12-12 nuit, Sacha : « marqué la partie se lance dans tant de secondes alors que les joueurs n'ont pas fini de se connecter, c'est pas logique »)
+         tant que la salle se remplit : « RECHERCHE DE PILOTES… n / 8 » et 8 cases qui s'allument, AUCUN compte à rebours ; pleine : « PARTIE TROUVÉE ! » -->
+    <div class="mHead"><h3 id="muRechT">RECHERCHE DE PILOTES...</h3></div>
+    <div class="mPanel muRechP" style="--fc:var(--cl)"><span class="muRechB" id="muRechB"></span>
+      <span class="muRechC"><b id="muRechN"></b><small id="muRechS"></small></span>
+      <span class="muCases" id="muCases" aria-hidden="true"></span></div>
     <div class="mPanel muListe" id="muPlaces" style="--fc:var(--neoC)"></div>
     <div class="muPrepa" id="muPrepa"><div class="mSec" id="muPrepaT">PREPARATION DE LA COURSE...</div><div class="muRail"><b id="muPrepaB"></b></div></div>
     <div class="muConseil" id="muConseil"><i class="muIco muBombe"></i><span id="muConseilT"></span></div>
@@ -13661,7 +13725,7 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
   </div>
   <div class="muP muFond" id="muSalle">
     <div class="mHead"><h3>SALLE PRIVEE</h3></div>
-    <div class="mPanel muCodeP" style="--fc:var(--neoC)"><span class="muCodeL"><small>CODE DE LA SALLE</small><b id="muCodeAff">----</b></span>
+    <div class="mPanel muCodeP" style="--fc:var(--neoC)"><span class="muSalleB" id="muSalleB"></span><span class="muCodeL"><small>CODE DE SALLE</small><b id="muCodeAff">----</b></span>
       <button class="pbtn pbCarre pb-cyan" id="muPartage" aria-label="Partager le code"><i class="pxi pxi-copier" aria-hidden="true"></i></button></div>
     <div class="mSec">LES PILOTES</div>
     <div class="mPanel muListe" id="muJoueurs" style="--fc:var(--neoM)"></div>
@@ -104805,25 +104869,11 @@ MULTI.creer=function(pseudo,classe){ /* classe : E à S (2026-12-12, le couperet
 MULTI.chercher=function(pseudo,classe){ const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:(classe||MULTI.classeEssai||'E')}); };
 MULTI.annuler=function(){ MULTI.dire({t:'annuler'}); };
 /* ===== LE CHOIX PROVISOIRE DE LA CLASSE (2026-12-12, Sacha : « rajoute un bouton provisoire au début pour pouvoir choisir le niveau de classe des bots E, D, C… ») =====
-   Une barre posée en haut de l'écran d'entrée du SURVIVANT (#muEntree ouvert) : E D C B A S. La classe choisie part avec CRÉER UNE SALLE (les bots prennent la classe
-   de la salle, serveur) et reste d'une fois sur l'autre. PROVISOIRE : à retirer quand l'écran des classes existe (`?classechoix=0` la cache). */
+   (2026-12-12 nuit, Sacha : « ça marche pas pour moi ») LA BARRE #muClasseEssai N'EXISTE PLUS : elle passait sur le titre et l'écran ne suivait pas le clic.
+   Le choix se fait sur l'écran d'entrée du SURVIVANT, en touchant un des 6 BLASONS de la progression (multi-ecrans.js : E.choisirClasse, qui écrit
+   MULTI.classeEssai et `localStorage.cashcarMultiClasseEssai` puis redessine tout). La classe choisie part avec JOUER (MULTI.chercher) et CRÉER UNE SALLE
+   (MULTI.creer), et reste d'une fois sur l'autre. PROVISOIRE : `?classechoix=0` rend la classe du pilote et fige les blasons. */
 MULTI.classeEssai=(function(){ try{ const c=localStorage.getItem('cashcarMultiClasseEssai'); return /^[EDCBAS]$/.test(c||'')?c:''; }catch(e){ return ''; } })();
-if(!/[?&]classechoix=0\b/.test(location.search))(function(){
-  let B=null;
-  const peint=function(){ if(!B)return; for(const b of B.querySelectorAll('button'))b.style.cssText='font:inherit;font-size:13px;width:34px;height:30px;border-radius:6px;cursor:pointer;border:2px solid '+(b.dataset.c===(MULTI.classeEssai||'E')?'#ffd23f':'rgba(255,255,255,.35)')+';background:'+(b.dataset.c===(MULTI.classeEssai||'E')?'#ffd23f':'rgba(8,10,24,.8)')+';color:'+(b.dataset.c===(MULTI.classeEssai||'E')?'#15182c':'#fff'); };
-  setInterval(function(){
-    const E9=document.getElementById('muEntree'),ouvert=!!(E9&&E9.classList.contains('on'));
-    if(ouvert&&!B){
-      B=document.createElement('div'); B.id='muClasseEssai';
-      B.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:rgba(8,10,24,.85);border:1px dashed rgba(255,255,255,.4);color:#fff;font-family:inherit;font-size:11px;letter-spacing:.08em';
-      const s=document.createElement('span'); s.style.whiteSpace='nowrap'; s.textContent='CLASSE (PROVISOIRE)'; B.appendChild(s);
-      for(const c of ['E','D','C','B','A','S']){ const b=document.createElement('button'); b.type='button'; b.dataset.c=c; b.textContent=c; B.appendChild(b); }
-      B.addEventListener('click',function(e){ const b=e.target&&e.target.closest?e.target.closest('button'):null; if(!b)return; e.stopPropagation(); MULTI.classeEssai=b.dataset.c; try{ localStorage.setItem('cashcarMultiClasseEssai',b.dataset.c); }catch(e2){} peint(); });
-      (E9.parentNode||document.body).appendChild(B); peint();
-    }
-    if(B)B.style.display=ouvert?'flex':'none';
-  },300);
-})();
 MULTI.rejoindre=function(code,pseudo){ MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
 MULTI.pret=function(v){ MULTI.dire({t:'pret',v:!!v}); };
 MULTI.bot=function(n){ MULTI.dire({t:'bot',n:n}); };
@@ -106855,21 +106905,44 @@ MULTI.choix=null;
     refuse:'Seul l\'hôte peut faire ça.',serveur_plein:'Le serveur est plein. Réessaie dans un instant.',ecole:'Termine l\'auto-école avant de jouer en ligne.',deja_en_salle:'Tu es déjà dans une salle.'};
 
   /* ----- LES CLASSES (les couleurs de la maquette RÉCOMPENSES ; le couperet = la table du serveur, serveur-multi/serveur.cjs R.classes, en secondes) ----- */
-  const COUL_CLASSE={E:'#8a93b8',D:'#5ee37a',C:'#00eaff',B:'#b58cff',A:'#ff3ec8',S:'#ffd75e'};
+  /* (2026-12-12 nuit) les teintes sont celles des BLASONS (multi-classes.js : bronze, argent, or, diamant, obsidienne, flamme) */
+  const COUL_CLASSE={E:'#d08a4e',D:'#c9d3e6',C:'#ffd75e',B:'#7fe3ff',A:'#a45cff',S:'#ff7a2e'},ORD_CLASSE=['E','D','C','B','A','S'];
   const COUPERET={E:[60,30],D:[60,35],C:[60,40],B:[90,45],A:[120,80],S:[300,150]};
-  /* la classe du joueur, comme multi-coeur.js la choisit : `?classe=`, puis la barre provisoire (MULTI.classeEssai), puis celle du pilote (multi-recompenses.js : PILOTE) */
+  /* le blason d'une classe (multi-classes.js, chargé après ce morceau : lu à l'appel) */
+  const blason=function(c,t){ try{ return MULTI.blason(c,t); }catch(e){ return ''; } };
+  /* la classe du joueur, comme multi-coeur.js la choisit : `?classe=`, puis le choix provisoire (MULTI.classeEssai), puis celle du pilote (multi-recompenses.js : PILOTE) */
+  E.classeVraie=function(){ try{ const p=PILOTE.nom(PILOTE.etat().c); if(COUL_CLASSE[p])return p; }catch(e){} return 'E'; };
+  E.classeFigee=function(){ const c=q('classe'); return !!(c&&COUL_CLASSE[c])||/[?&]classechoix=0\b/.test(location.search); }; /* l'adresse impose la classe, ou cache le choix provisoire */
   E.classe=function(){
     const c=q('classe'); if(c&&COUL_CLASSE[c])return c;
-    if(COUL_CLASSE[MULTI.classeEssai])return MULTI.classeEssai;
-    try{ const p=PILOTE.nom(PILOTE.etat().c); if(COUL_CLASSE[p])return p; }catch(e){}
-    return 'E';
+    if(COUL_CLASSE[MULTI.classeEssai]&&!/[?&]classechoix=0\b/.test(location.search))return MULTI.classeEssai;
+    return E.classeVraie();
+  };
+  /* la classe d'un pilote de la salle : la sienne si le serveur la donne, sinon celle de la salle */
+  E.classeDe=function(id){
+    const m=E.salle,j=m&&m.joueurs&&m.joueurs.find(function(x){ return x.id===id; });
+    return (j&&COUL_CLASSE[j.classe])?j.classe:(m&&COUL_CLASSE[m.classe])?m.classe:E.classe();
   };
   const mmss=function(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+  /* TOUT ce qui dépend de la classe sur l'écran d'entrée, redessiné d'un coup : le blason du pilote, « CLASSE x », ses points, la progression, le couperet */
   E.poseClasse=function(){
-    const c=E.classe(),cp=COUPERET[c];
-    R.querySelectorAll('[data-classe]').forEach(function(n){ n.textContent=c; n.style.setProperty('--cl',COUL_CLASSE[c]); });
+    const c=E.classe(),cp=COUPERET[c],k=ORD_CLASSE.indexOf(c),fige=E.classeFigee(),vraie=E.classeVraie();
+    el('muEntree').style.setProperty('--cl',COUL_CLASSE[c]);
+    el('muPilB').innerHTML=blason(c,4);
     R.querySelectorAll('[data-classe-txt]').forEach(function(n){ n.textContent='CLASSE '+c; });
-    el('muCoupInfo').innerHTML='Le dernier explose toutes les <em>'+mmss(cp[1])+'</em>';
+    let pts=''; try{ const P=PILOTE.etat(); if(vraie===c)pts=c==='S'?(P.p|0)+' PTS':(P.p|0)+' / '+PILOTE.MONTEE+' PTS'; }catch(e){}
+    texte(el('muPts'),pts||(vraie!==c?'ESSAI':''));
+    el('muProg').innerHTML=ORD_CLASSE.map(function(x,i){
+      return '<button type="button" class="muCran'+(i===k?' muSel':i<k?' muPasse':' muEteint')+'" data-cl="'+x+'"'+(fige?' disabled':'')+' aria-label="Classe '+x+'" aria-pressed="'+(i===k)+'">'+blason(x,i===k?3:2)+'</button>';
+    }).join('');
+    el('muEssai').hidden=fige;
+    el('muCoupInfo').innerHTML='8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS';
+  };
+  /* LE CHOIX PROVISOIRE (Sacha : « ça marche pas pour moi ») : toucher un blason de la progression = cette classe, tout de suite, à l'écran et pour le serveur */
+  E.choisirClasse=function(c){
+    if(!COUL_CLASSE[c]||E.classeFigee())return;
+    MULTI.classeEssai=c; try{ localStorage.setItem('cashcarMultiClasseEssai',c); }catch(e){}
+    E.poseClasse();
   };
 
   /* ----- LES PILOTES : une couleur chacun (moi en rose), dans l'ordre d'arrivée de la salle ----- */
@@ -106990,44 +107063,39 @@ MULTI.choix=null;
      (humain ou bot) avec `departDans` ; le départ est automatique. Ni + BOT ni LANCER ni code ici : le serveur les refuse. ----- */
   E.jouerClasse=function(){
     E.classee=true; E.lancerPlein=false; E.salle=null;
-    E.rech={t0:Date.now(),vus:{},trouve:false,chronoT:0,prepaT:0,prepa:0,dep:0};
+    E.rech={t0:Date.now(),vus:{},trouve:false,prepaT:0,prepa:0};
     texte(el('muErr1'),''); E.poseClasse(); E.dessineRecherche(); E.montre('muRecherche');
-    E.rech.chronoT=setInterval(E.rechChrono,250); E.rechChrono();
     E.entrer(null);
   };
   E.rechStop=function(){
     const X=E.rech; if(!X)return;
-    clearInterval(X.chronoT); clearInterval(X.prepaT); E.rech=null;
+    clearInterval(X.prepaT); E.rech=null;
   };
-  E.rechChrono=function(){
-    const X=E.rech; if(!X||X.trouve)return;
-    const c=(E.salle&&E.salle.classe)||E.classe();
-    el('muRechS').innerHTML='CLASSE '+c+(X.dep?' · DEPART DANS <b>'+mmss((X.dep-Date.now())/1000)+'</b>':' · <b>'+mmss((Date.now()-X.t0)/1000)+'</b>');
-  };
+  /* (2026-12-12 nuit, Sacha : « la partie se lance dans tant de secondes alors que les joueurs n'ont pas fini de se connecter, c'est pas logique »)
+     AUCUN compte à rebours ici : « n / 8 » et 8 cases qui s'allument une à une ; le `departDans` du serveur n'est plus affiché. */
   E.dessineRecherche=function(){
-    const X=E.rech,m=E.salle,moi=MULTI.moi&&MULTI.moi.id,max=(m&&m.max)||8,L=el('muPlaces'),J=m?m.joueurs:[],cl=(m&&m.classe)||E.classe();
+    const X=E.rech,m=E.salle,moi=MULTI.moi&&MULTI.moi.id,max=(m&&m.max)||8,L=el('muPlaces'),J=m?m.joueurs:[],cl=(m&&COUL_CLASSE[m.classe])?m.classe:E.classe(),ok=!!(X&&X.trouve);
     E.nomme(m);
-    el('muRecherche').classList.toggle('muTrouve',!!(X&&X.trouve));
-    let h='';
+    el('muRecherche').classList.toggle('muTrouve',ok); el('muRecherche').style.setProperty('--cl',COUL_CLASSE[cl]);
+    let h='',cases='';
     for(let i=0;i<max;i++){
-      const j=J[i];
-      if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>EN ATTENTE...</i></div>'; continue; }
+      const j=J[i]; cases+='<i'+(j?' class="on"':'')+'></i>';
+      if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>RECHERCHE...</i></div>'; continue; }
       const c=E.couleur(j.id),neuf=X&&!X.vus[j.id]; if(X)X.vus[j.id]=1;
       h+='<div class="muLg'+(j.id===moi?' muMoi':'')+(neuf?' muArrive':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
-        '<span class="muCl" style="--cl:'+COUL_CLASSE[COUL_CLASSE[j.classe]?j.classe:cl]+'">'+(COUL_CLASSE[j.classe]?j.classe:cl)+'</span></div>';
+        blason(E.classeDe(j.id),2)+'</div>';
     }
-    L.innerHTML=h;
-    if(X&&X.trouve){
-      el('muRechT').style.setProperty('--tc','#5ee37a'); texte(el('muRechT'),'PARTIE TROUVEE !');
-      texte(el('muRechS'),'CLASSE '+cl+' · '+J.length+' PILOTES');
-    }else{ el('muRechT').style.setProperty('--tc','#fff'); texte(el('muRechT'),'RECHERCHE D\'UNE PARTIE'); }
+    L.innerHTML=h; el('muCases').innerHTML=cases;
+    if(el('muRechB').dataset.cl!==cl){ el('muRechB').dataset.cl=cl; el('muRechB').innerHTML=blason(cl,3); }
+    el('muRechN').innerHTML=J.length+'<small> / '+max+'</small>';
+    texte(el('muRechS'),ok?'CLASSE '+cl+' · TOUT LE MONDE EST LA':m?'CLASSE '+cl+' · PARTIE CLASSEE':'CONNEXION...');
+    el('muRechT').style.setProperty('--tc',ok?'#5ee37a':'#fff'); texte(el('muRechT'),ok?'PARTIE TROUVEE !':'RECHERCHE DE PILOTES...');
   };
-  /* la salle publique a changé (une arrivée, un départ) : l'heure du départ automatique, la liste ; pleine = « PARTIE TROUVÉE ! » */
+  /* la salle publique a changé (une arrivée, un départ) : la liste ; pleine = « PARTIE TROUVÉE ! » */
   E.rechSuite=function(){
     const X=E.rech,m=E.salle; if(!X||!m)return;
-    X.dep=(m.phase==='attente'&&m.departDans!=null)?Date.now()+Math.max(0,+m.departDans||0):0;
     if(!X.trouve&&m.joueurs.length>=m.max){ X.trouve=true; E.conseil(); }
-    E.dessineRecherche(); E.rechChrono();
+    E.dessineRecherche();
   };
   E.conseil=function(){
     const cp=COUPERET[E.classe()],L=[
@@ -107046,13 +107114,15 @@ MULTI.choix=null;
   E.dessineSalle=function(){
     const m=E.salle,moi=MULTI.moi&&MULTI.moi.id,L=el('muJoueurs'),hote=m.hote===moi,j0=E.moi();
     texte(el('muCodeAff'),m.code); E.nomme(m);
+    const clS=COUL_CLASSE[m.classe]?m.classe:E.classe(); el('muSalle').style.setProperty('--cl',COUL_CLASSE[clS]);
+    if(el('muSalleB').dataset.cl!==clS){ el('muSalleB').dataset.cl=clS; el('muSalleB').innerHTML=blason(clS,3); }
     let h='';
     for(let i=0;i<m.max;i++){
       const j=m.joueurs[i];
       if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>PLACE LIBRE</i></div>'; continue; }
       const c=E.couleur(j.id),pret=j.pret||j.bot||j.id===m.hote;
       h+='<div class="muLg'+(j.id===moi?' muMoi':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
-        (j.id===m.hote?pix('couronne','#ffd75e',2):'')+'<span class="muEtat'+(pret?' muOk':'')+'">'+(pret?'PRET':'...')+'</span></div>';
+        (j.id===m.hote?pix('couronne','#ffd75e',2):'')+blason(E.classeDe(j.id),2)+'<span class="muEtat'+(pret?' muOk':'')+'">'+(pret?'PRET':'...')+'</span></div>';
     }
     L.innerHTML=h;
     el('muPret').style.display=hote?'none':''; el('muLancer').style.display=hote?'':'none';
@@ -107085,8 +107155,24 @@ MULTI.choix=null;
     return Math.max(0,(c.premier+k*c.pas-tc)/1000);
   };
   /* LA COLONNE : le couperet, qui est en vie, dans l'ordre (le dernier porte la bombe), les éliminations qui glissent */
+  /* (2026-12-12 nuit) LA COLONNE SE CALE SOUS LES JAUGES DU JEU : on mesure ce qui est visible en haut à gauche (la nitro, le flow, la frénésie…) au lieu de
+     deviner une hauteur — elle passait dessus selon l'écran. */
+  const JAUGES=['nitroWrap','flowHud','airHud','chainHud','caseHud','survHud','cpBar','styleBar'];
+  E.calerHud=function(){
+    let bas=E.hudBas||0,gauche=E.hudGauche||1e9; /* on garde le plus bas vu pendant la course : une jauge qui va et vient (le vol) ne fait pas sauter la colonne */
+    for(const id of JAUGES){
+      const n=el(id); if(!n)continue; const r=n.getBoundingClientRect(); if(r.width<8||r.height<3||r.left>innerWidth*.5||r.top>innerHeight*.4)continue;
+      const c=getComputedStyle(n); if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.05)continue;
+      bas=Math.max(bas,r.bottom); gauche=Math.min(gauche,r.left);
+    }
+    E.hudBas=bas; E.hudGauche=gauche;
+    const C=el('muCourse');
+    if(bas>0){ C.style.setProperty('--muY',Math.round(bas+12)+'px'); C.style.setProperty('--muX',Math.round(Math.max(8,gauche))+'px'); }
+    else{ C.style.removeProperty('--muY'); C.style.removeProperty('--muX'); }
+  };
   E.hud=function(){
     if(!(MULTI.on&&E.parti))return;
+    E.calerHud();
     const moi=MULTI.moi&&MULTI.moi.id,l=[];
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vivant)l.push({id:id,d:MULTI.distDe(A)}); }
     if(!E.mort&&moi)l.push({id:moi,d:(MULTI._base||0)+(MULTI._sMax||0)});
@@ -107123,6 +107209,7 @@ MULTI.choix=null;
   /* ----- ÉLIMINÉ : de belles lettres, ta place en or, la cause en petit ----- */
   E.verdict=function(m){
     const V=el('muVerdict');
+    document.body.classList.toggle('muVerdictOn',!!m); /* css/multi.css : le message du jeu (« CHAÎNE PERDUE ») tombait au même endroit qu'ÉLIMINÉ, il se tait */
     if(!m){ V.classList.remove('on'); return; }
     const c=m.cause;
     texte(el('muVPlace'),m.rang?E.rang(m.rang):'');
@@ -107134,8 +107221,10 @@ MULTI.choix=null;
   /* ----- la fin : en attente (éliminé, la course continue) puis le classement ----- */
   E.ligne=function(c,moi,vainqueur){
     const p=c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id)),ca=vainqueur?'SURVIVANT':(CAUSES[c.cause]||c.cause||'');
-    return '<div class="muLg'+(c.id===moi?' muMoi':'')+'"><span class="muNo">'+E.rang(c.rang)+'</span><span class="muCar">'+profil(E.couleur(c.id))+'</span><span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+
-      (c.dist!=null&&!vainqueur?'<span class="muD">'+c.dist+' m</span>':'')+(ca?'<span class="muEtat'+(vainqueur?' muOk':'')+'">'+esc(ca.toUpperCase())+'</span>':'')+'</div>';
+    /* (2026-12-12 nuit, VU : « SAC… » — le pseudo était coupé par l'étiquette ABANDON) le pseudo a sa ligne entière ; la cause et la distance passent dessous, en petit */
+    const sous=[ca?esc(ca.toUpperCase()):'',(c.dist!=null&&!vainqueur)?c.dist+' M':''].filter(Boolean).join(' · ');
+    return '<div class="muLg muLg2'+(c.id===moi?' muMoi':'')+(vainqueur?' muGagne':'')+'"><span class="muNo">'+E.rang(c.rang)+'</span><span class="muCar">'+profil(E.couleur(c.id))+'</span>'+
+      '<span class="muN2"><span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+(sous?'<small>'+sous+'</small>':'')+'</span>'+blason(E.classeDe(c.id),2)+'</div>';
   };
   E.boutonRejouer=function(){
     const b=el('muRejouer'),hote=!!(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id),ok=E.classee||hote;
@@ -107168,7 +107257,7 @@ MULTI.choix=null;
     else if(E.ouvert==='muFin'&&!MULTI.on)E.boutonRejouer();
   };
   MULTI.sur.chargement=function(m){
-    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.lancerPlein=false; E.verdictA=0;
+    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.lancerPlein=false; E.verdictA=0;
     texte(el('muCompte'),'');
     try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes de l'écran de chargement, les noms des bots (multi-depart.js) */
     if(E.classee&&E.rech){
@@ -107317,11 +107406,11 @@ MULTI.choix=null;
     muSpectD:function(){ E.spectPas(1); },
     muSpectQuit:function(){ E.spectStop(); E.sortir(); }
   };
-  R.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.target.closest('#muClasseEssai'))setTimeout(E.poseClasse,0); },true); /* la barre provisoire des classes (multi-coeur.js) : l'écran suit le choix */
   R.addEventListener('click',function(e){
     const t=e.target,b=t&&t.closest?t.closest('button'):null;
     e.stopPropagation();
     if(t&&t.id==='muFeuille'){ E.feuille(false); return; } /* un toucher hors de la feuille la referme */
+    const k=t&&t.closest?t.closest('[data-cl]'):null; if(k&&k.tagName==='BUTTON'){ if(!k.disabled)E.choisirClasse(k.dataset.cl); return; } /* un blason de la progression : le choix provisoire de la classe */
     if(b&&!b.disabled&&!b.classList.contains('off')&&ACTIONS[b.id])ACTIONS[b.id]();
   });
   /* en course à plusieurs, RECOMMENCER (feuille de pause) ramènerait la voiture au départ sans l'éliminer : masqué par le style, et refusé ici au cas où */
@@ -107351,6 +107440,98 @@ MULTI.choix=null;
     if(id==='verdict'){ E.montre(null); E.verdict({rang:5,cause:'couperet'}); return 'verdict'; } /* ÉLIMINÉ, 5e, le couperet */
     E.montre(id||null); return E.ouvert;
   };
+})();
+/* ===== LE MULTIJOUEUR, LES BLASONS DE CLASSE (2026-12-12, Sacha : « l'hexagone, il est pas en pixels », « stylé », une progression « comme dans Clash of Clans ») =====
+   UN BLASON EN PIXELS PAR CLASSE, de plus en plus riche : E bronze (l'écu nu) · D argent (le cimier, les rivets) · C or (la couronne, le rubis) ·
+   B diamant (bleu glacé, à facettes, des cristaux, un éclat qui passe) · A obsidienne (noir violet, les cornes, le liseré qui bat) · S la flamme (animée).
+   Dessiné point par point sur une grille de 21 x 24 (un canevas par classe, 4 images côte à côte), posé en image de fond `image-rendering:pixelated`.
+   UNE SEULE FONCTION, partout où une classe s'affiche (entrée, recherche, salle privée, classement) :
+     MULTI.blason(classe,taille) rend le HTML d'un blason ; `taille` = le côté d'un point en px (1 = 21 x 24 px ; 2 par défaut ; 5 = le grand de l'entrée).
+   Le style qui va avec (.muBl) est dans css/multi.css ; les images sont posées ici, dans <style id="muBlasons">. `window.dbgBlasons()` les montre toutes. */
+MULTI.CL_COUL={E:'#d08a4e',D:'#c9d3e6',C:'#ffd75e',B:'#7fe3ff',A:'#a45cff',S:'#ff7a2e'};
+MULTI.blason=function(c,t){ c=MULTI.CL_COUL[c]?c:'E'; return '<i class="muBl muBl'+c+'" style="--bt:'+(+t||2)+'" role="img" aria-label="Classe '+c+'"></i>'; };
+(function(){
+  const W=21,H=24,N=4;
+  /* [encre, ombre, corps, clair, éclat, lettre, ombre de la lettre] */
+  const PAL={
+    E:['#2b1408','#7a4320','#b06a36','#d99560','#f3c79a','#2b1408','#e7b184'],
+    D:['#1d2233','#6d7892','#a4afc6','#d5dcec','#ffffff','#1d2233','#eef2fb'],
+    C:['#3d2400','#b3730c','#f0b422','#ffdc62','#fff7c4','#4a2a00','#ffeb9a'],
+    B:['#082a4d','#2a86c9','#58c4f2','#a8ecff','#ffffff','#06284a','#d6f6ff'],
+    A:['#6b35c9','#120a1f','#241338','#3a1f5c','#a45cff','#d9b8ff','#07040d'], /* le bord est violet : un écu noir ne se lirait pas sur le fond de nuit */
+    S:['#4a0700','#b81a00','#ff5a1f','#ffb02e','#fff3a0','#ffffff','#7a1000']};
+  const GLYPHE={E:['11111','10000','10000','11110','10000','10000','11111'],D:['11110','10001','10001','10001','10001','10001','11110'],
+    C:['01111','10000','10000','10000','10000','10000','01111'],B:['11110','10001','10001','11110','10001','10001','11110'],
+    A:['01110','10001','10001','11111','10001','10001','10001'],S:['01111','10000','10000','01110','00001','00001','11110']};
+  /* l'écu : 15 de large (colonnes 3 à 17), 16 de haut ; neuf rangs pleins puis la pointe */
+  const X0=3,LARG=15,HAUT=16;
+  const retrait=function(r){ return r<9?0:r-8; };
+  const dessine=function(cl,f){
+    const P=PAL[cl],g=[]; for(let y=0;y<H;y++)g.push(new Array(W).fill(null));
+    const y0=(cl==='E'||cl==='D')?4:6; /* les écus sans ornement haut remontent : ils restent au milieu de leur case */
+    const p=function(x,y,c){ if(x>=0&&x<W&&y>=0&&y<H)g[y][x]=c; };
+    const dans=function(x,r){ if(r<0||r>=HAUT)return false; const k=retrait(r); return x>=X0+k&&x<X0+LARG-k; };
+    /* --- ce qui passe DERRIÈRE l'écu --- */
+    if(cl==='S'){ /* la flamme : des langues qui montent, jaunes au pied, rouges à la pointe ; elles lèchent aussi les flancs */
+      for(let x=1;x<=19;x++){
+        let h=2+((x*7+f*5)%5)+(((x+f)&1)?1:0); if(x<3||x>17)h=Math.min(h,2+((x+f)&1)); h=Math.min(h,6);
+        for(let k=0;k<h;k++){ const y=y0-k,t=k/h; p(x,y,t>.62?'#ff3b1f':t>.3?'#ff8d2e':'#ffe35e'); }
+      }
+      for(let r=0;r<10;r++){ const a=((r*3+f*2)%4); if(a<2){ p(2,y0+r,a?'#ff8d2e':'#ff3b1f'); p(18,y0+((r+2)%10),a?'#ff8d2e':'#ff3b1f'); } if(a===0){ p(1,y0+r,'#ff3b1f'); p(19,y0+((r+5)%10),'#ff3b1f'); } }
+      p((4+f*5)%19+1,0,'#ffe35e'); p((11+f*7)%19+1,1,'#ff8d2e'); /* les étincelles */
+    }
+    if(cl==='A'){ /* les cornes d'obsidienne, deux épines aux flancs */
+      const C=[[4,5],[3,5],[3,4],[2,4],[2,3],[1,3],[2,2],[1,2],[1,1],[0,1],[0,0]];
+      for(const q of C){ const cc=(q[0]+q[1])%3===0?(f?P[4]:'#7a3fd0'):P[2]; p(q[0],q[1]+y0-6,cc); p(W-1-q[0],q[1]+y0-6,cc); }
+      for(const q of [[2,9],[1,10],[2,10],[2,11]]){ p(q[0],q[1],P[2]); p(W-1-q[0],q[1],P[2]); } p(1,10,f>1?P[4]:'#7a3fd0'); p(19,10,f>1?P[4]:'#7a3fd0');
+    }
+    if(cl==='B'){ /* les cristaux : trois pointes de glace au-dessus, deux éclats aux flancs */
+      for(const q of [[10,0,6],[6,2,4],[14,2,4]])for(let k=0;k<q[2];k++){ p(q[0],q[1]+k,k?P[3]:P[4]); if(k>0)p(q[0]-1,q[1]+k,P[2]); if(k>1)p(q[0]+1,q[1]+k,P[1]); }
+      for(const q of [[1,9],[2,8],[2,9],[2,10]]){ p(q[0],q[1],P[3]); p(W-1-q[0],q[1],P[2]); }
+    }
+    if(cl==='C'){ /* la couronne : trois pointes, le bandeau, un rubis */
+      for(const x of [6,10,14]){ p(x,1,P[4]); p(x,2,P[3]); for(const d of [-1,0,1])p(x+d,3,d<1?P[3]:P[2]); }
+      for(let x=5;x<=15;x++){ p(x,4,x<12?P[3]:P[2]); p(x,5,P[1]); } p(10,4,'#ff3b4e'); p(6,4,'#fff7c4'); p(14,4,'#fff7c4');
+    }
+    if(cl==='D'){ for(let x=6;x<=14;x++){ p(x,y0-2,x<11?P[3]:P[2]); p(x,y0-1,P[1]); } p(10,y0-3,P[4]); p(9,y0-3,P[3]); p(11,y0-3,P[2]); } /* le cimier */
+    /* --- l'écu --- */
+    for(let r=0;r<HAUT;r++)for(let x=X0;x<X0+LARG;x++){
+      if(!dans(x,r))continue;
+      const bord=!dans(x-1,r)||!dans(x+1,r)||!dans(x,r-1)||!dans(x,r+1);
+      let c;
+      if(bord)c=P[0];
+      else if(cl==='B'){ /* les facettes : quatre pans autour du cœur, les arêtes blanches */
+        const dx=x-10,dy=r-7; c=dx<0&&dy<0?P[3]:dx>=0&&dy<0?P[2]:dx<0?P[2]:P[1];
+        if(Math.abs(dx)===Math.abs(dy)&&Math.abs(dx)>3)c=P[4]; if(dx===0&&dy<-4)c=P[4];
+        if(f&&x+r===6+f*7)c=P[4]; /* l'éclat qui traverse */
+      }
+      else if(cl==='A'){ c=(r<2||x<X0+2)?P[3]:(x>X0+LARG-4||r>10)?P[1]:P[2]; if(!dans(x-2,r)||!dans(x,r-2)||!dans(x+2,r)||!dans(x,r+2))c=[ '#5a2ea0',P[4],'#c48bff',P[4] ][f]; } /* le liseré violet qui bat */
+      else{
+        c=P[2];
+        if(r===1||x===X0+1||(!dans(x-2,r)&&r<9))c=P[3];
+        if(x>=X0+LARG-3||!dans(x+2,r)||!dans(x,r+2))c=P[1];
+        if(r===1&&x<X0+5)c=P[4];
+        if(cl!=='E'&&(x+r===9||x+r===10)&&r>1)c=cl==='S'?P[3]:P[4]; /* le reflet en travers : à partir de l'argent */
+        if(cl==='S'&&r>9)c=P[1];
+      }
+      p(x,y0+r,c);
+    }
+    if(cl==='D'||cl==='C'){ p(X0+2,y0+2,P[0]); p(X0+LARG-3,y0+2,P[0]); } /* les rivets */
+    /* --- la lettre : 5 x 7, son ombre un point plus bas --- */
+    const G=GLYPHE[cl];
+    for(let pass=0;pass<2;pass++)for(let j=0;j<7;j++)for(let i=0;i<5;i++)if(G[j][i]==='1')p(8+i,y0+2+j+(pass?0:1),pass?P[5]:P[6]);
+    return g;
+  };
+  let css='';
+  try{
+    for(const cl in PAL){
+      const cv=document.createElement('canvas'); cv.width=W*N; cv.height=H; const x=cv.getContext('2d');
+      for(let f=0;f<N;f++){ const g=dessine(cl,(cl==='B'||cl==='A'||cl==='S')?f:0); for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(g[j][i]){ x.fillStyle=g[j][i]; x.fillRect(f*W+i,j,1,1); } }
+      css+='#multi .muBl'+cl+'{background-image:url('+cv.toDataURL()+')}';
+    }
+    const s=document.createElement('style'); s.id='muBlasons'; s.textContent=css; document.head.appendChild(s);
+  }catch(e){ console.warn('MULTI blasons',e); }
+  window.dbgBlasons=function(t){ return ['E','D','C','B','A','S'].map(function(c){ return MULTI.blason(c,t||4); }).join(''); };
 })();
 /* ===== LE MULTIJOUEUR, LES RÉCOMPENSES (2026-12-12, Sacha : « un système de classes, des pilotes de rang E, D, C, B, A, S […] l'argent que tu gagnes doit être beaucoup plus important et, en fonction de ta classe, ça doit monter […] si tu perds, ça baisse un peu ton niveau de pilote, si tu gagnes, ça gagne un peu ») =====
    Ce qu'une course SURVIVANT rapporte, en plus de ses pièces (versées par la fin de partie du jeu, comme en solo, ×2 du jour compris) :

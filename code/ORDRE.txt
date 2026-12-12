@@ -367,6 +367,7 @@ multi/multi-depart.js                # LE MULTIJOUEUR, la ligne de départ (2026
 multi/multi-trainees.js              # LE MULTIJOUEUR, les flammes, la traînée et les ailes des autres (2026-12-12) : MULTI.T — deux flammes aux pots de chaque adversaire (fx.jet), deux rubans de lumière depuis ses feux (fx.trail, un seul maillage pour tous), les ailes sorties en vol ; allégé : sans cœur de flamme, traînée courte ; `?trainees=0` coupe
 multi/multi-pouvoirs.js             # LE MULTIJOUEUR, les fruits-pouvoirs contre les autres (2026-12-12) : MULTI.P — grenade, ananas, pastèque, mûre, durian ; une rangée de 3 fruits la même chez tous, le 1er qui touche le prend (arbitré par le serveur) ; inerte tant que MULTI.on est faux
 multi/multi-ecrans.js                # LE MULTIJOUEUR, les écrans (2026-12-10) : choix SOLO / SURVIVANT, salle, décompte, « en vie », classement
+multi/multi-classes.js               # LE MULTIJOUEUR, les blasons de classe (2026-12-12) : MULTI.blason(classe,taille) — un blason en pixels par classe (E bronze, D argent, C or, B diamant, A obsidienne, S flamme animée), dessiné sur une grille 21 x 24, utilisé par tous les écrans du Survivant
 multi/multi-recompenses.js           # LE MULTIJOUEUR, les récompenses (2026-12-12) : PILOTE — les classes E à S, le niveau de pilote, la prime de podium ; jugé sur MULTI.sur.elimine / fin
 moteur/desktop-banc.js               # ⚙ du desktop, le banc du téléphone, démarrage (requestAnimationFrame), fin du jeu
 page/fin.html                        # </script></body></html>
