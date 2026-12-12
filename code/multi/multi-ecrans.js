@@ -25,6 +25,8 @@ MULTI.choix=null;
   const texte=function(n,s){ n.textContent=s; };
   const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
   E.botsDits=/[?&]botsdits=1\b/.test(location.search);
+  /* (2026-12-12 nuit, Sacha : « enlève les salons privés ») plus de SALLE PRIVÉE pour le joueur. Le code reste ; `?prive=1` en DEV rend le bouton (les tests passent par CRÉER → LANCER). */
+  E.priveVu=!!DEV&&q('prive')==='1';
   const PANNEAUX=['muChoix','muEntree','muRecherche','muSalle','muCharge','muFin','muPerdu','muAband','muSpect'];
   /* les causes de mort du jeu (mortCause) et celles du serveur ; une cause inconnue s'affiche telle quelle */
   const CAUSES={chute:'chute',air:'chute',vide:'dans le vide',sol:'au sol',paroi:'paroi',facade:'façade',tour:'tour',pic:'pic',glace:'glace',police:'police',arret:'à l\'arrêt',
@@ -51,6 +53,7 @@ MULTI.choix=null;
   };
   /* la classe d'un pilote de la salle : la sienne si le serveur la donne, sinon celle de la salle */
   E.classeDe=function(id){
+    if(MULTI.moi&&id===MULTI.moi.id)return E.classe(); /* moi : ma classe, même dans un match de montée (la salle est alors de la classe du dessus) */
     const m=E.salle,j=m&&m.joueurs&&m.joueurs.find(function(x){ return x.id===id; });
     return (j&&COUL_CLASSE[j.classe])?j.classe:(m&&COUL_CLASSE[m.classe])?m.classe:E.classe();
   };
@@ -61,8 +64,9 @@ MULTI.choix=null;
     el('muEntree').style.setProperty('--cl',COUL_CLASSE[c]);
     el('muPilB').innerHTML=blason(c,4);
     R.querySelectorAll('[data-classe-txt]').forEach(function(n){ n.textContent='CLASSE '+c; });
-    let pts=''; try{ const P=PILOTE.etat(); if(vraie===c)pts=c==='S'?(P.p|0)+' PTS':(P.p|0)+' / '+PILOTE.MONTEE+' PTS'; }catch(e){}
-    texte(el('muPts'),pts||(vraie!==c?'ESSAI':''));
+    texte(el('muPts'),vraie!==c?'ESSAI':'');
+    E.jaugeFixe();
+    el('muPriveOuvre').hidden=!E.priveVu;
     el('muProg').innerHTML=ORD_CLASSE.map(function(x,i){
       return '<button type="button" class="muCran'+(i===k?' muSel':i<k?' muPasse':' muEteint')+'" data-cl="'+x+'"'+(fige?' disabled':'')+' aria-label="Classe '+x+'" aria-pressed="'+(i===k)+'">'+blason(x,i===k?3:2)+'</button>';
     }).join('');
@@ -74,6 +78,83 @@ MULTI.choix=null;
     if(!COUL_CLASSE[c]||E.classeFigee())return;
     MULTI.classeEssai=c; try{ localStorage.setItem('cashcarMultiClasseEssai',c); }catch(e){}
     E.poseClasse();
+  };
+
+  /* ===== LA JAUGE DE CLASSE (2026-12-12 nuit, Sacha : « à chaque partie, il faut qu'il y ait la jauge qui avance ou qui recule de manière stylée, avec du vert ou du
+     rouge en fonction de si tu as gagné ou perdu, avec une sorte de curseur qui te montre jusqu'où tu es pour arriver à la classe suivante ») =====
+     Entre le blason de ta classe (à gauche) et celui de la suivante (à droite) : un rail en pixels, rempli à la teinte de la classe, un curseur, la ZONE DE MONTÉE
+     teintée à partir de PILOTE.ZONE. Toujours le VRAI pilote (PILOTE.etat(), multi-recompenses.js), jamais la classe d'essai.
+       · E.jaugeFixe() : celle de l'écran d'entrée (#muJgE), avec le bouclier (courses protégées) et « ZONE DE MONTEE » ;
+       · E.jaugeFin()  : celle du classement (#muJgFin), jouée UNE fois par course d'après PILOTE.dernier — de p0 à p en ~1,2 s, le gain en VERT (« +22 »), la perte
+         en ROUGE (« −8 ») ; une montée remplit le rail, flash, le blason neuf arrive en grand (#muMonte), puis le rail repart dans la classe neuve ; une descente
+         le vide et rend le blason du dessous, sobrement ; « BOUCLIER » quand il a évité la descente ; la prime en or. En S : les points seuls.
+     window.dbgJauge({c0:0,p0:60,c:0,p:82,d:22,saut:0,prime:20000}) la joue sans courir. */
+  const P_MONTEE=function(){ try{ return PILOTE.MONTEE||100; }catch(e){ return 100; } },P_ZONE=function(){ try{ return PILOTE.ZONE||75; }catch(e){ return 75; } };
+  const euros=function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' ')+' €'; };
+  E.jaugePose=function(H,o){
+    if(!H.firstChild)H.innerHTML='<span class="muJgG"></span><div class="muJgM"><div class="muJgH"><b class="muJgP"></b><span class="muJgD"></span></div>'+
+      '<div class="muJgR"><i class="muJgF"></i><i class="muJgV"></i><i class="muJgZ"></i><i class="muJgC"></i></div><span class="muJgI"></span></div><span class="muJgDr"></span>';
+    const s=function(k){ return H.querySelector('.'+k); },M=P_MONTEE(),c=Math.max(0,Math.min(5,o.c|0)),S=c>=5,cl=ORD_CLASSE[c];
+    H.classList.toggle('muJgS',S); H.style.setProperty('--cl',COUL_CLASSE[cl]); H.style.setProperty('--zn',(P_ZONE()/M*100)+'%');
+    if(H.dataset.c!==cl){ H.dataset.c=cl; s('muJgG').innerHTML=blason(cl,2); s('muJgDr').innerHTML=S?'':blason(ORD_CLASSE[c+1],2); }
+    const pc=function(v){ return Math.max(0,Math.min(100,v/M*100)); },v=o.p,v0=o.p0==null?v:o.p0,a=Math.min(v,v0),b=Math.max(v,v0);
+    s('muJgF').style.width=pc(a)+'%';
+    const V=s('muJgV'); V.style.left=pc(a)+'%'; V.style.width=(pc(b)-pc(a))+'%'; V.className='muJgV'+(v>v0?' muPlus':v<v0?' muMoins':'');
+    s('muJgC').style.left=pc(v)+'%';
+    texte(s('muJgP'),S?Math.round(v)+' PTS':Math.round(v)+' / '+M);
+    const D=s('muJgD'),d=Math.round(o.d||0); texte(D,d?((d>0?'+':'−')+Math.abs(d)):''); D.className='muJgD'+(d>0?' muPlus':d<0?' muMoins':'');
+    const I=s('muJgI'); if(I._h!==(o.info||'')){ I._h=o.info||''; I.innerHTML=I._h; }
+  };
+  const bouclierHtml=function(n,t){ return '<span class="muJgB">'+pix('bouclier','#7fe3ff',2)+(t||('× '+n))+'</span>'; };
+  E.jaugeFixe=function(){
+    const H=el('muJgE'); let P={c:0,p:0,b:0},zone=false;
+    try{ const e=PILOTE.etat(); P={c:e.c|0,p:Math.max(0,e.p|0),b:e.b|0}; zone=PILOTE.zone(); }catch(e){}
+    E.jaugePose(H,{c:P.c,p:P.p,info:(P.b>0?bouclierHtml(P.b):'')+(zone?'<span class="muJgZt">ZONE DE MONTEE</span>':'')});
+  };
+  E.jaugeJoue=function(H,d){
+    const M=P_MONTEE(),calme=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.getAttribute('data-reduced-motion')==='1';
+    const fin=(d.prime>0?'<span class="muJgOr">+'+euros(d.prime)+'</span>':'')+
+      (d.saut===1?'<span class="muJgZt">CLASSE '+ORD_CLASSE[d.c]+' !</span>'+(d.bouclier>0?bouclierHtml(d.bouclier):''):d.saut===-1?'<span class="muJgRg">RETOUR EN CLASSE '+ORD_CLASSE[d.c]+'</span>':
+       d.protege?bouclierHtml(0,'BOUCLIER : DESCENTE EVITEE'):((d.bouclier>0?bouclierHtml(d.bouclier):'')+(d.zone?'<span class="muJgZt">ZONE DE MONTEE</span>':'')));
+    /* les étapes : {c : la classe du rail, de, a : les points, ms, d : le chiffre à côté, avant : ce qui se passe en y entrant} */
+    const et=d.saut===1?[{c:d.c0,de:d.p0,a:M,ms:800,d:d.d},{c:d.c,de:0,a:d.p,ms:700,d:d.d,avant:function(){ E.monteeAnnonce(H,d.c); },attente:1500}]:
+      d.saut===-1?[{c:d.c0,de:d.p0,a:0,ms:900,d:d.d},{c:d.c,de:d.p,a:d.p,ms:0,d:0,attente:500}]:[{c:d.c0,de:d.p0,a:d.p,ms:1200,d:d.d}];
+    clearInterval(E.jgA); clearTimeout(E.jgB);
+    const derniere=function(){ const x=et[et.length-1]; E.jaugePose(H,{c:x.c,p:x.a,p0:d.saut?x.a:d.p0,d:d.d,info:fin}); };
+    if(calme){ derniere(); return; }
+    E.jaugePose(H,{c:et[0].c,p:et[0].de,info:''});
+    const joue=function(k){
+      const x=et[k]; if(!x){ derniere(); return; }
+      if(x.avant)x.avant();
+      E.jgB=setTimeout(function(){
+        const t0=Date.now();
+        E.jgA=setInterval(function(){
+          const u=x.ms?Math.min(1,(Date.now()-t0)/x.ms):1,v=x.de+(x.a-x.de)*(1-(1-u)*(1-u));
+          E.jaugePose(H,{c:x.c,p:v,p0:x.de,d:x.d*(et.length>1?1:u),info:''});
+          if(u>=1){ clearInterval(E.jgA); joue(k+1); }
+        },40);
+      },x.attente||0);
+    };
+    E.jgB=setTimeout(function(){ joue(0); },600);
+  };
+  /* la montée : flash sur la jauge, le blason de la classe neuve en grand au milieu de l'écran */
+  E.monteeAnnonce=function(H,c){
+    const cl=ORD_CLASSE[c],Mo=el('muMonte');
+    H.classList.remove('muFlash'); void H.offsetWidth; H.classList.add('muFlash');
+    Mo.style.setProperty('--cl',COUL_CLASSE[cl]); el('muMonteB').innerHTML=blason(cl,6); texte(el('muMonteT'),'CLASSE '+cl+' !');
+    Mo.classList.remove('on'); void Mo.offsetWidth; Mo.classList.add('on');
+    clearTimeout(E.jgM); E.jgM=setTimeout(function(){ Mo.classList.remove('on'); },1900);
+  };
+  E.jaugeFin=function(){
+    const H=el('muJgFin'); let d=null; try{ d=PILOTE.dernier; }catch(e){}
+    if(!d||d.prive||!E.jgT0||d.t<E.jgT0){ H.hidden=true; return; } /* pas de jugement pour CETTE course (salle privée : ni prime ni points) */
+    H.hidden=false;
+    if(E.jgVu===d.t)return; /* déjà jouée (ou en train) : le classement se redessine sans la relancer */
+    E.jgVu=d.t; E.jaugeJoue(H,d);
+  };
+  window.dbgJauge=function(d){
+    d=Object.assign({rang:1,n:8,prime:0,d:0,c0:0,p0:0,c:0,p:0,saut:0,bouclier:0,protege:false,zone:false},d||{});
+    const H=el('muJgFin'); H.hidden=false; if(E.ouvert!=='muFin')E.montre('muFin'); E.jaugeJoue(H,d); return d;
   };
 
   /* ----- LES PILOTES : une couleur chacun (moi en rose), dans l'ordre d'arrivée de la salle ----- */
@@ -90,7 +171,7 @@ MULTI.choix=null;
   /* ----- LES ICÔNES PIXEL et les petits dessins (les mêmes que la maquette) ----- */
   const ICO={bombe:['...11','..1..','.111.','11111','11111','.111.'],G:['..1','.11','111','.11','..1'],D:['1..','11.','111','11.','1..'],
     PartageI:['..1..','.111.','1.1.1','..1..','1...1','11111'],Dos:['..1..','.1...','11111','.1...','..1..'],Cle:['.11.','1..1','.11.','..1.','..11','..1.','..11'],
-    couronne:['1.1.1','11111','11111']};
+    couronne:['1.1.1','11111','11111'],bouclier:['11111','11111','11111','.111.','..1..']};
   ICO.Bombe=ICO.bombe;
   const pix=function(nom,c,t){
     const g=ICO[nom],h=g.length,w=g[0].length; t=t||3; let r='';
@@ -219,7 +300,10 @@ MULTI.choix=null;
     L.innerHTML=h; el('muCases').innerHTML=cases;
     if(el('muRechB').dataset.cl!==cl){ el('muRechB').dataset.cl=cl; el('muRechB').innerHTML=blason(cl,3); }
     el('muRechN').innerHTML=J.length+'<small> / '+max+'</small>';
-    texte(el('muRechS'),ok?'CLASSE '+cl+' · TOUT LE MONDE EST LA':m?'CLASSE '+cl+' · PARTIE CLASSEE':'CONNEXION...');
+    /* (12/12) en zone de montée, le serveur range le joueur chez les pilotes de la classe du dessus : la salle le dit (salle.classe) */
+    const monte=!!m&&ORD_CLASSE.indexOf(cl)>ORD_CLASSE.indexOf(E.classe());
+    texte(el('muRechS'),monte?'MATCH DE MONTEE · CLASSE '+cl:ok?'CLASSE '+cl+' · TOUT LE MONDE EST LA':m?'CLASSE '+cl+' · PARTIE CLASSEE':'CONNEXION...');
+    el('muRechS').classList.toggle('muMonteS',monte);
     el('muRechT').style.setProperty('--tc',ok?'#5ee37a':'#fff'); texte(el('muRechT'),ok?'PARTIE TROUVEE !':'RECHERCHE DE PILOTES...');
   };
   /* la salle publique a changé (une arrivée, un départ) : la liste ; pleine = « PARTIE TROUVÉE ! » */
@@ -367,7 +451,7 @@ MULTI.choix=null;
     E.titreFin('ELIMINE','#ff4a64');
     texte(el('muFinS'),(mien?'Tu finis '+E.rang(mien.rang)+' sur '+E.total+'. ':'')+'La course continue : '+E.vivants+' en vie.');
     el('muClassement').innerHTML=E.sortis.slice().sort(function(a,b){ return a.rang-b.rang; }).map(function(s){ return E.ligne(s,moi,false); }).join('');
-    E.boutonRejouer(); E.montre('muFin');
+    E.boutonRejouer(); E.montre('muFin'); E.jaugeFin();
   };
   /* le verdict se joue en entier avant qu'un écran le recouvre */
   E.apresVerdict=function(f){ const w=E.verdictA?Math.max(0,E.verdictA+1800-Date.now()):0; if(w)setTimeout(f,w); else f(); };
@@ -388,7 +472,7 @@ MULTI.choix=null;
     else if(E.ouvert==='muFin'&&!MULTI.on)E.boutonRejouer();
   };
   MULTI.sur.chargement=function(m){
-    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.lancerPlein=false; E.verdictA=0;
+    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.jgT0=Date.now(); el('muMonte').classList.remove('on'); E.lancerPlein=false; E.verdictA=0;
     texte(el('muCompte'),'');
     try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes de l'écran de chargement, les noms des bots (multi-depart.js) */
     if(E.classee&&E.rech){
@@ -429,7 +513,7 @@ MULTI.choix=null;
       if(mien&&mien.rang===1)E.titreFin('VICTOIRE !','#ffd75e'); else E.titreFin('COURSE TERMINEE','#fff');
       texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
       el('muClassement').innerHTML=cl.map(function(c){ return E.ligne(c,moi,c.rang===1); }).join('');
-      E.boutonRejouer(); E.montre('muFin');
+      E.boutonRejouer(); E.montre('muFin'); E.jaugeFin();
     });
   };
   MULTI.sur.erreur=function(c){
@@ -516,7 +600,7 @@ MULTI.choix=null;
     muChoixRetour:function(){ E.suite=null; E.montre(null); },
     muEntreeRetour:function(){ E.attente=false; clearTimeout(E.delai); E.classee=false; MULTI.quitter(); E.montre('muChoix'); },
     muJouerClasse:function(){ E.jouerClasse(); },
-    muPriveOuvre:function(){ E.feuille(true); },
+    muPriveOuvre:function(){ if(E.priveVu)E.feuille(true); },
     muFeuilleX:function(){ E.feuille(false); },
     muAnnuler:function(){ E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
     muCreer:function(){ E.classee=false; E.entrer(null); },

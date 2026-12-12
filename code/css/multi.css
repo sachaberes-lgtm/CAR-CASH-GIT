@@ -77,6 +77,45 @@
 #multi .muPilCl b{font-weight:400;color:var(--cl,#fff)}
 #multi #muPts{font-size:var(--f0);letter-spacing:1px;color:var(--tx3)}
 #multi .muProgT{white-space:nowrap}
+/* LA JAUGE DE CLASSE (entrée : fixe ; classement : animée par multi-ecrans.js) — un rail en pixels entre deux blasons, la zone de montée teintée d'or, un curseur */
+#multi .muJg{--cl:#fff;--zn:75%;display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:10px 14px 12px;background:var(--k0);box-shadow:0 0 0 1px var(--kl2)}
+#multi .muJg[hidden]{display:none}
+#multi .muJgG,#multi .muJgDr{flex:none;line-height:0}
+#multi .muJgDr .muBl{filter:saturate(.6) brightness(.6)}
+#multi .muJgDr:empty{display:none}
+#multi .muJgM{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+#multi .muJgH{display:flex;align-items:center;gap:10px;min-height:14px;font-size:var(--f1);line-height:1;white-space:nowrap}
+#multi .muJgP{font-weight:400;color:#fff}
+#multi .muJgD{font-size:var(--f3)}
+#multi .muJgD.muPlus{color:var(--neoV)}
+#multi .muJgD.muMoins{color:var(--neoR)}
+#multi .muJgI{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:-4px;font-size:var(--f0);line-height:1.2;letter-spacing:1px}
+#multi .muJgI:empty{display:none}
+#multi .muJgB{display:inline-flex;align-items:center;gap:5px;color:#7fe3ff}
+#multi .muJgZt{color:var(--au1)}
+#multi .muJgOr{font-size:var(--f1);color:var(--au1)}
+#multi .muJgRg{color:var(--neoR)}
+#multi .muJgR{position:relative;height:12px;background:linear-gradient(90deg,#0a0716 0 var(--zn),#3a2c10 var(--zn));box-shadow:0 0 0 2px var(--kl2)}
+#multi .muJgR::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 8px,rgba(7,5,15,.55) 8px 10px)}
+#multi .muJgR>i{position:absolute;top:0;bottom:0;display:block}
+#multi .muJgF{left:0;background:var(--cl)}
+#multi .muJgV.muPlus{background:var(--neoV)}
+#multi .muJgV.muMoins{background:var(--neoR);animation:muTic2 .4s steps(1) infinite}
+#multi .muJgR>.muJgZ{left:var(--zn);top:-3px;bottom:-3px;z-index:2;width:2px;margin-left:-1px;background:var(--au1)}
+#multi .muJgR>.muJgC{top:-10px;bottom:auto;z-index:3;width:10px;height:6px;margin-left:-5px;background:#fff;
+  clip-path:polygon(0 0,10px 0,10px 2px,8px 2px,8px 4px,6px 4px,6px 6px,4px 6px,4px 4px,2px 4px,2px 2px,0 2px)}
+#multi .muJgS .muJgR{display:none}
+#multi .muJgS .muJgP{font-size:var(--f4);color:var(--cl)}
+#multi .muJg.muFlash{animation:muJgFl .5s steps(5)}
+@keyframes muJgFl{0%{background:#fff;box-shadow:0 0 0 3px #fff}100%{background:var(--k0)}}
+#multi #muJgFin{margin-top:16px}
+/* la montée : la classe neuve en grand, deux secondes, au milieu de l'écran de fin */
+#multi #muMonte{--cl:#fff;display:none;position:absolute;inset:0;z-index:8;flex-direction:column;align-items:center;justify-content:center;gap:20px;pointer-events:none;background:rgba(7,5,15,.8)}
+#multi #muMonte.on{display:flex}
+#multi #muMonteB{line-height:0;animation:muClaque2 .5s steps(5) both}
+#multi #muMonteT{font-weight:400;font-size:var(--f7);letter-spacing:2px;color:var(--cl);text-shadow:0 4px 0 #1a0510;animation:muMonte .4s .3s steps(4) both}
+#multi .muPrive[hidden]{display:none}
+#multi #muRechS.muMonteS{color:var(--au1)}
 #multi .muEssai{flex:none;font-size:var(--f0);letter-spacing:1px;color:var(--au1)}
 #multi .muEssai[hidden]{display:none}
 #multi .muEssai i{font-style:normal;color:var(--tx3)}
@@ -287,7 +326,12 @@ body.muVerdictOn #slam9{visibility:hidden!important}
   #multi .muListe>.muLg:nth-child(2){border-top:0}
   #multi .muBas{padding-top:12px;gap:12px}
   #multi .muFin2>.pbCarre,#multi .muFin2>.pbtn.big{min-height:56px}
-  #multi .muOver{margin-top:6px}
+  #multi .muOver{margin-top:2px;font-size:var(--f6)}
+  #multi .muCause{margin-top:8px}
+  #multi #muJgFin{margin-top:8px;padding-top:8px;padding-bottom:10px}
+  #multi #muFin>.mSec{display:none}
+  #multi #muFin>.muListe{margin-top:10px}
+  #multi .muJg{margin-top:8px}
 }
 @media (prefers-reduced-motion:reduce){#multi *{animation:none!important;transition:none!important}}
 html[data-reduced-motion="1"] #multi *{animation:none!important;transition:none!important}
@@ -301,13 +345,18 @@ body.muEnCourse #plq{display:none!important}
 /* (2026-12-12 nuit) peu de hauteur (téléphone couché, et le cadre 844 x 475 de l'ordinateur) : la même colonne, la progression en plus grand (elle a la largeur),
    SALLE PRIVÉE à côté de JOUER */
 @media (orientation:landscape) and (max-height:540px){
-  #multi #muEntree>.muHaut>.mHead{margin:8px 0 10px}
-  #multi #muEntree>.muPilote{padding-top:10px;padding-bottom:10px}
-  #multi #muEntree>.muProgT{margin-top:14px}
-  #multi .muCran .muBl{--bt:3!important}
-  #multi .muCran.muSel .muBl{--bt:4!important}
-  #multi .muProg{padding:0 20px 14px}
-  #multi .muProg::before{bottom:46px;left:30px;right:30px}
+  #multi #muEntree>.muHaut>.mHead{margin:6px 0 8px}
+  /* avec la jauge sous le pilote, JOUER sortait de 50 px par le bas : le blason du pilote et la progression rendent un cran */
+  #multi #muEntree>.muPilote{padding-top:8px;padding-bottom:8px}
+  #multi .muPilB .muBl{--bt:3!important}
+  #multi .muPilC{gap:7px}
+  #multi #muPseudo{height:38px}
+  #multi #muEntree>.muProgT{margin-top:10px;margin-bottom:6px}
+  #multi .muCran .muBl{--bt:2!important}
+  #multi .muCran.muSel .muBl{--bt:3!important}
+  #multi .muProg{padding:0 40px 14px}
+  #multi .muProg::before{bottom:38px;left:50px;right:50px}
+  #multi #muEntree>.muHaut>.pbCarre{min-height:46px;width:46px;min-width:46px}
   #multi .muRegle{margin-top:8px}
   #multi #muEntree .muBas{flex-direction:row;align-items:stretch;padding-top:10px}
   #multi #muEntree .muBas>.muPrive{align-self:stretch;flex:none}

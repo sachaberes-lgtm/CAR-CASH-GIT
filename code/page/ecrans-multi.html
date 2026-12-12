@@ -32,12 +32,14 @@
       <span class="muPilC"><small>TON PILOTE</small>
         <input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
         <span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></span></label>
+    <!-- la jauge de classe du VRAI pilote (multi-ecrans.js : E.jaugeFixe) -->
+    <div class="muJg" id="muJgE"></div>
     <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai">ESSAI<i> : TOUCHE UN BLASON</i></span></div>
     <div class="muProg" id="muProg"></div>
     <div class="muRegle" id="muCoupInfo"></div>
     <div class="muErr" id="muErr1" role="status"></div>
     <div class="muBas">
-      <button class="pbtn muPrive" id="muPriveOuvre"><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
+      <button class="pbtn muPrive" id="muPriveOuvre" hidden><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
       <button class="pbtn pb-gold big wide" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button>
     </div>
     <div class="muFeuilleV" id="muFeuille" hidden>
@@ -87,6 +89,9 @@
   <div class="muP muFond" id="muFin">
     <div class="muOver" id="muFinT">COURSE TERMINEE</div>
     <div class="muCause" id="muFinS"></div>
+    <!-- la jauge de classe après la course : le gain en vert, la perte en rouge (multi-ecrans.js : E.jaugeFin) ; #muMonte = la classe neuve en grand -->
+    <div class="muJg" id="muJgFin" hidden></div>
+    <div id="muMonte" aria-hidden="true"><span id="muMonteB"></span><b id="muMonteT"></b></div>
     <div class="mSec">CLASSEMENT</div>
     <div class="mPanel muListe" id="muClassement" style="--fc:var(--au2)"></div>
     <div class="muBas"><div class="muFin2"><button class="pbtn pbCarre" id="muMenu" aria-label="Accueil"><i class="pxi pxi-maison" aria-hidden="true"></i></button>
