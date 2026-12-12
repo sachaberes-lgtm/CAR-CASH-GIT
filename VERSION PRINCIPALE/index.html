@@ -59683,7 +59683,7 @@ const JDM={
     return gs;};},
   /* LE VERNIS (4e passe) : une laque polie mais sans éblouir (la laque de la maison est à 44/.24 ; le TORO NOIR à 90/.33) — réglé sur TOUTES les familles
      de la tôle d'origine ET sur 'p' : une peinture de la boutique passe la tôle en famille 'p' (l'agent de la boutique : repeintes, la A et la S perdaient leur vernis) */
-  vernis(K,gs,rf,sh){for(const g of gs.concat(['p'])){const m=K.mats&&K.mats[g];if(m){m.reflectivity=rf;m.shininess=sh;}}},
+  vernis(K,gs,rf,sh){for(const g in (K.mats||{}))if(gs.indexOf(g)>=0||g==='p'||g.indexOf('pm:')===0){const m=K.mats[g];m.reflectivity=rf;m.shininess=sh;}},   /* 'pm:<id>' : la tôle sous une peinture À MOTIF (carbone, galaxie…) */
   /* ===== LE KIT TUNING (2026-12-12, Sacha : « mets-les en mode tuning, comme les voitures de rallye japonaises. Chaque voiture doit avoir des éléments de
      tuning un peu différents pour qu'elle soit vraiment épique et stylée à gagner […] qu'elles soient toutes plus extravagantes ») =====
      Des pièces en boîtes et en prismes : de grands pans nets qui accrochent la lumière d'un seul reflet. Chaque caisse en choisit et les règle à sa façon. */
