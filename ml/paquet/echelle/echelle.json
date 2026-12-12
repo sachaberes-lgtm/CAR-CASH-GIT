@@ -466,6 +466,72 @@
   },
   {
    "rang": 8,
+   "nom": "rapide",
+   "dit": "le cerveau du tout public (81d95bc8ff16) avec une main de clavier sans temps de reaction",
+   "source": "ml/ecurie/echelle/pilotes/public-c0.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/rapide-077d1d42.js",
+   "sha": "077d1d427368e63f46883f05aabf03b8be407c4d",
+   "id": "077d1d427368",
+   "mesure": {
+    "id": "077d1d427368",
+    "sha": "077d1d427368e63f46883f05aabf03b8be407c4d",
+    "main": "humain",
+    "palierMoyen": 18.59,
+    "palierMedian": 20,
+    "q1": 14,
+    "q3": 23,
+    "vieMoyenne_s": 300.34,
+    "courses": 32,
+    "ecartees": 0,
+    "coupees": 0,
+    "paliers": [
+     10,
+     20,
+     18,
+     21,
+     21,
+     28,
+     7,
+     22,
+     10,
+     21,
+     11,
+     17,
+     23,
+     20,
+     11,
+     11,
+     30,
+     30,
+     14,
+     23,
+     18,
+     29,
+     20,
+     20,
+     11,
+     18,
+     14,
+     11,
+     25,
+     23,
+     16,
+     22
+    ],
+    "jeu": "e7e1eed4718f",
+    "instrument": "1d38c72b39c3",
+    "date": "2026-12-12T15:36:29.309Z",
+    "source": "ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet (depart 6007104)"
+   },
+   "classe": "B"
+  },
+  {
+   "rang": 9,
    "nom": "avance",
    "dit": "le cerveau de l'expert du paquet avec une main aux limites humaines (main « machine », une decision toutes les 6 images)",
    "paquet": "expert",
@@ -528,7 +594,7 @@
    "classe": "A"
   },
   {
-   "rang": 9,
+   "rang": 10,
    "nom": "virtuose",
    "dit": "le cerveau du tout public (81d95bc8ff16) avec une main sans delai, aux limites humaines (main « machine », une decision toutes les 6 images) : aucune main de robot",
    "source": "ml/ecurie/echelle/pilotes/public-machine.js",
@@ -592,20 +658,6 @@
     "source": "ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet (depart 6007104)"
    },
    "classe": "S"
-  },
-  {
-   "rang": 10,
-   "nom": "rapide",
-   "dit": "le cerveau du tout public (81d95bc8ff16) avec une main de clavier sans temps de reaction",
-   "source": "ml/ecurie/echelle/pilotes/public-c0.js",
-   "main": {
-    "type": "humain",
-    "decision": 6,
-    "appui": 4
-   },
-   "pilote": "echelle/pilotes/rapide-077d1d42.js",
-   "sha": "077d1d427368e63f46883f05aabf03b8be407c4d",
-   "id": "077d1d427368"
   },
   {
    "rang": 11,
@@ -689,7 +741,7 @@
   "tmax": 900,
   "regime": "allege"
  },
- "ecrit": "2026-12-12T15:12:18.269Z",
+ "ecrit": "2026-12-12T15:43:39.387Z",
  "classes": {
   "E": [
    0,
