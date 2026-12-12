@@ -11,6 +11,8 @@
      `choc` est réservé aux collisions arbitrées (jalon 5).
    Les phases d'une salle : attente → decompte → course → fin → (retour) attente.
    Lancer : `node serveur.cjs` (PORT=8787 par défaut ; ORIGINES=liste d'origines permises, vide = toutes). Santé : GET /sante.
+   LES FRUITS-POUVOIRS (2026-12-12, session POUVOIRS) : joueur → serveur fruit{id,k,(z,s,lat,face : la flaque de la pastèque)} (j'ai touché ce fruit) · pare{k} (mon ananas a encaissé k)
+                        serveur → salle pouvoir{k,de,id,cibles?,z?,s?,lat?,face?} (le 1er qui touche le prend ; les cibles sont choisies ici) · pare{de,k}
    LE JOURNAL DE RÉPÉTITION (jalon 6) : à la fin de chaque course, ce que le serveur a MESURÉ de chaque joueur (cadence de ses poses, trous, retard,
    aller-retour, coupures, temps de construction de sa piste) est dit dans la console et écrit dans journal/AAAA-MM-JJ.jsonl ; `node bilan.cjs` le relit. */
 'use strict';
@@ -50,9 +52,16 @@ const REGLAGES={
   proto:1,                /* la version du protocole (MULTI.PROTO côté jeu) : un jeu resté sur une vieille version en cache est refusé (« version ») au lieu de casser une course */
   origines:(process.env.ORIGINES||'').split(',').map(function(s){return s.trim();}).filter(Boolean),
   cartes:null,            /* la liste des cartes tirables (jalon 2) ; null = le jeu choisit d'après la graine */
+  /* LES FRUITS-POUVOIRS CONTRE LES AUTRES (2026-12-12, Sacha : grenade, ananas, pastèque, mûre, durian — note de passation 21, « Pouvoirs contre les autres ») */
+  fruitReposMs:300,       /* deux fruits pris par le même joueur : au moins cet écart (une rangée a ses fruits à ~9 m l'un de l'autre) */
+  fruitsMax:600,          /* fruits retenus par course, au plus (la mémoire d'une salle reste bornée) */
+  grenadePortee:14,       /* m : la grenade repousse les joueurs à moins de cette distance (dernières poses connues, même piste) */
+  bouclierMs:16000,       /* l'ananas encaisse un coup pendant ce temps (15 s au jeu, plus la marge du réseau) ; un « pare » hors de là est refusé */
   silence:false
 };
 const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ'; /* sans I ni O : pas de confusion avec 1 et 0 */
+const FRUITS={grenade:1,ananas:1,pasteque:1,mure:1,durian:1};               /* (2026-12-12) les fruits-pouvoirs contre les autres */
+const FRUIT_PARE={choc:1,grenade:1,pasteque:1,mure:1,durian:1};            /* ce qu'un ananas peut encaisser */
 
 function propre(p){ return String(p==null?'':p).replace(/[\u0000-\u001f\u007f<>&"'`\\]/g,'').trim().slice(0,12)||'JOUEUR'; }
 function entier(v,a,b){ v=Math.floor(+v); return v>=a&&v<=b?v:a; }
@@ -62,7 +71,7 @@ function demarrer(options){
   if(R.bots)BOTS.dossier(R.bots);
   if(R.jeu){ R.jeu=path.resolve(String(R.jeu)); if(!fs.existsSync(path.join(R.jeu,'index.html')))R.jeu=''; }
   const salles=new Map();
-  const stats={recus:0,envoyes:0,refuses:0,chocs:0,chocsRefuses:0,depuis:Date.now()};
+  const stats={recus:0,envoyes:0,refuses:0,chocs:0,chocsRefuses:0,pouvoirs:0,fruitsRefuses:0,pares:0,depuis:Date.now()};
   const dire=R.silence?function(){}:function(){ console.log.apply(console,[new Date().toTimeString().slice(0,8)].concat([].slice.call(arguments))); };
 
   /* ----- LE JOURNAL DE RÉPÉTITION (jalon 6, 2026-12-11, Sacha : « une répétition avec un téléphone et un PC dans la même course, avec une checklist de test ») -----
@@ -292,6 +301,34 @@ function demarrer(options){
     });
   }
 
+  /* ----- LES FRUITS-POUVOIRS (2026-12-12) : le jeu sème la même rangée de fruits chez tous (graine de la salle) ; le 1er qui en touche un le prend.
+     Le serveur ne voit pas la route : il garde qui a pris quel fruit (un id par fruit, unique dans la course), choisit les cibles et le dit à toute la salle.
+     Les bots enregistrés ne prennent rien et ne sont pas touchés (leur course est jouée d'avance). Rien ne tue : le jeu pousse, ralentit, fait glisser, tache. ----- */
+  function fruitsDe(S){ if(S.fruitsN!==S.nCourse){ S.fruits={}; S.nFruits=0; S.fruitsA={}; S.boucliers={}; S.fruitsN=S.nCourse; } return S; }
+  function fruit(S,j,m,t){
+    if(S.phase!=='course'||!j.vivant)return;
+    const k=typeof m.k==='string'?m.k:'',id=typeof m.id==='string'?m.id:'',F=fruitsDe(S);
+    if(!FRUITS[k]||!id||id.length>24||F.fruits[id]||F.nFruits>=R.fruitsMax||t-(F.fruitsA[j.id]||0)<R.fruitReposMs){ stats.fruitsRefuses++; return; }
+    const o={t:'pouvoir',k:k,de:j.id,id:id};
+    if(k==='pasteque'){
+      const z=Math.floor(+m.z),s=+m.s,lat=+m.lat;
+      if(!(z>=0&&z<1000)||!isFinite(s)||!isFinite(lat)){ stats.fruitsRefuses++; return; }
+      o.z=z; o.s=Math.round(Math.max(0,Math.min(1e6,s))*10)/10; o.lat=Math.round(Math.max(-60,Math.min(60,lat))*100)/100; o.face=m.face<0?-1:1;
+    }
+    else if(k==='grenade'){ /* les joueurs autour de lui (même piste, à portée) — et la distance, qui dose la poussée */
+      o.cibles=[];
+      if(j.e&&j.e.length>=5)S.joueurs.forEach(function(x){
+        if(x===j||x.bot||!x.vivant||!x.e||x.e.length<5||x.e[0]!==j.e[0])return;
+        const dx=x.e[2]-j.e[2],dy=x.e[3]-j.e[3],dz=x.e[4]-j.e[4],d=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if(d<=R.grenadePortee)o.cibles.push([x.id,Math.round(d*10)/10]);
+      });
+    }
+    else if(k==='mure'||k==='durian'){ o.cibles=[]; S.joueurs.forEach(function(x){ if(x!==j&&!x.bot&&x.vivant)o.cibles.push(x.id); }); }
+    else if(k==='ananas')F.boucliers[j.id]=t;
+    F.fruits[id]=j.id; F.nFruits++; F.fruitsA[j.id]=t; stats.pouvoirs++;
+    diffuser(S,o);
+  }
+
   /* ----- un message d'un joueur ----- */
   function recu(ws,brut){
     const t=Date.now();
@@ -335,6 +372,13 @@ function demarrer(options){
         return;
       }
       case 'mort': return eliminer(S,j,propre(m.cause||'chute'));
+      case 'fruit': return fruit(S,j,m,t);
+      case 'pare': { /* mon ananas a encaissé un coup : toute la salle voit les écailles voler. Un seul « pare » par ananas donné, et dans son temps */
+        const F=fruitsDe(S),b=F.boucliers[j.id];
+        if(S.phase!=='course'||!j.vivant||!b||t-b>R.bouclierMs||!FRUIT_PARE[m.k]){ stats.fruitsRefuses++; return; }
+        delete F.boucliers[j.id]; stats.pares++;
+        return diffuser(S,{t:'pare',de:j.id,k:m.k});
+      }
       case 'charge': if(S.phase==='chargement'){ j.charge=true; if(j.mes&&j.mes.c&&j.mes.c.chargeMs==null)j.mes.c.chargeMs=t-S.lanceA; verifierCharge(S); } return;
       case 'pret': if(S.phase==='attente'){ j.pret=!!m.v; maj(S); } return;
       case 'bot': {

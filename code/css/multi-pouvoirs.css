@@ -1,0 +1,14 @@
+<style id="multi-pouvoirs-css">
+/* ===== LE MULTIJOUEUR, LES FRUITS-POUVOIRS (2026-12-12, Sacha : « que des fruits », « cohérent avec la DA du reste du jeu ») =====
+   Deux calques posés par multi/multi-pouvoirs.js, et seulement pendant une course à plusieurs : rien ici ne touche le solo.
+   · #mpfBord : les bords de l'écran à la couleur de l'état (ANANAS or, DURIAN olive), comme #pwrFx pour les pouvoirs du solo (même souffle pwrPuls) ;
+   · #mpfTache : la MÛRE sur l'écran — une petite toile agrandie en gros pixels (la DA pixel du jeu), sous le HUD. */
+#mpfBord{position:fixed;inset:0;z-index:1;pointer-events:none;display:none;
+  box-shadow:inset 0 0 50px 8px var(--pf),inset 0 0 150px 28px var(--pf2);animation:pwrPuls .6s ease-in-out infinite alternate}
+#mpfBord.on{display:block}
+#mpfTache{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none;image-rendering:pixelated;image-rendering:crisp-edges}
+#mpfTache.on{display:block}
+html body.hudCalme #mpfBord{opacity:0!important}
+@media (prefers-reduced-motion:reduce){#mpfBord{animation:none}}
+html[data-reduced-motion="1"] #mpfBord{animation:none}
+</style>

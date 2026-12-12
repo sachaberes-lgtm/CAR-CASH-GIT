@@ -90,6 +90,7 @@ M.sur.erreur=function(c){ dire({t:'erreur',code:c}); };
 M.sur.perdu=function(c){ dire({t:'erreur',code:'perdu:'+c}); };
 
 process.on('message',function(c){
+  if(c.c==='ev'){ let v; try{ v=J.ev(String(c.x)); }catch(e){ v='ERREUR '+(e&&e.message); } return dire({t:'ev',n:c.n,v:v}); } /* (2026-12-12, session POUVOIRS) lire ou faire une chose dans le jeu (tests/pouvoirs-reels.cjs) */
   if(c.c==='creer'){ M.connecter(A.url); M.creer(A.nom); }
   else if(c.c==='rejoindre'){ M.connecter(A.url); M.rejoindre(c.code,A.nom); }
   else if(c.c==='pret')M.pret(true);
