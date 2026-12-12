@@ -5,7 +5,7 @@
 
 
 
-## L'AIDE QUI ACCOMPAGNE (2026-12-12, v1670, session GAMEPLAY ENFANTS — Sacha, la v1669 sur son iPhone : « c'est pas mal, mais le magnétisme qui attire au-dessus de la route en airtime est trop fort […] il te ramène trop brutalement […] quand tu essayes de voler, ça te ramène directement au milieu, c'est pas agréable […] un léger magnétisme aussi quand tu roules sur la route, pour aider à prendre des virages, mais léger […] ça accompagne le mouvement du joueur, ça assiste ; s'il veut aller ailleurs, tu vas pas le forcer »)
+## L'AIDE QUI ACCOMPAGNE (2026-12-12, v1672 — committée v1670 sur la branche, renumérotée à la fusion —, session GAMEPLAY ENFANTS — Sacha, la v1669 sur son iPhone : « c'est pas mal, mais le magnétisme qui attire au-dessus de la route en airtime est trop fort […] il te ramène trop brutalement […] quand tu essayes de voler, ça te ramène directement au milieu, c'est pas agréable […] un léger magnétisme aussi quand tu roules sur la route, pour aider à prendre des virages, mais léger […] ça accompagne le mouvement du joueur, ça assiste ; s'il veut aller ailleurs, tu vas pas le forcer »)
 - **EN VOL (`aideVol` refaite)** : elle ne vise plus le milieu. Au-dessus de la route (70 % de sa largeur) : RIEN. Elle regarde où la caisse sera dans 1,2 s ; hors de la bande seulement, elle
   courbe la trajectoire vers le BORD de la bande, à 12 m/s² de côté au plus (la v1669 allait jusqu'à ~60), en fondu (0,45 s), 0,25 s après le décollage, 0,35 s après le dernier geste du
   pouce ; le pouce qui bouge la coupe tout de suite ; loin sous la route (15 à 45 m) elle s'efface.
