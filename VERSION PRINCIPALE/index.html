@@ -40372,7 +40372,7 @@ Object.assign(I18N,{'VIRAGE A FOND':'FULL THROTTLE TURN','RATTRAPE':'CAUGHT','RA
 Object.assign(I18N,{'FRÔLÉ':'CLOSE CALL','RÉCOLTE':'COIN RUSH','RAFALE':'FRUIT RUSH','VIRAGE SERRÉ':'TIGHT TURN','MÉTÉORE':'METEOR',
   'AU CHEVEU':'BY A HAIR','ARRACHÉE':'CLUTCH','EN FEU !!':'ON FIRE!!','DEMENT !!!':'INSANE!!!','ÇA CHAUFFE !':'HEATING UP!',
   'IL PLEUT DES BILLETS':'IT\'S RAINING CASH','NITRO ILLIMITEE':'UNLIMITED NITRO','6 S A FOND':'6 S FLAT OUT','AIRTIME INFINI':'INFINITE AIRTIME',
-  '10 S DE VOL':'10 S OF FLIGHT','VITESSE ×2':'SPEED ×2','⚡ VITESSE ×2 — 6 s !':'⚡ SPEED ×2 — 6 s!',' MAINTENANT !':'!','TOI':'YOU','EN TÊTE':'LEADING',
+  '10 S DE VOL':'10 S OF FLIGHT','VITESSE +25%':'SPEED +25%',' MAINTENANT !':'!','TOI':'YOU','EN TÊTE':'LEADING',
   'PLUS VITE !':'FASTER!','RISQUE + VITESSE':'RISK + SPEED','🛝 PARC FREESTYLE AU PROCHAIN DÉPART':'🛝 FREESTYLE PARK ON NEXT START',
   'RETOUR À LA COURSE':'BACK TO RACING','L\'AUTO-ÉCOLE T\'ATTEND AU PROCHAIN JOUER':'DRIVING SCHOOL AWAITS ON YOUR NEXT RUN',
   'POSÉ LOURD — AÏE… ':'HEAVY LANDING — OUCH… ','PARFAIT (BOOST ×2) ! ':'PERFECT (BOOST ×2)! ','🐬 LE DAUPHIN !':'🐬 THE DOLPHIN!',
@@ -40383,7 +40383,7 @@ Object.assign(I18N,{"MISSIONS SECRÈTES":"SECRET MISSIONS","COMMUNES":"COMMONS",
 Object.assign(I18N,{"PIÈCE":"COIN","RETOUR":"BACK","EN BOUTIQUE":"IN THE SHOP","VERROUILLÉE":"LOCKED","ÉQUIPÉE":"EQUIPPED","IL MANQUE":"SHORT BY","LES LEGENDAIRES":"LEGENDARIES","DÉFI":"CHALLENGE","MISSION":"MISSION","FAITES":"DONE"});
 // (2026-09-28, pouvoirs v2) les six pouvoirs, leurs durées, le cumul, le bouclier qui sauve
 Object.assign(I18N,{'NITRO INFINIE — 9 s À FOND !':'INFINITE NITRO — 9 s FLAT OUT!','🪂 AIRTIME INFINI — 14 s DE VOL !':'🪂 INFINITE AIRTIME — 14 s OF FLIGHT!',
-  '⚡ VITESSE ×2 — 8 s !':'⚡ SPEED ×2 — 8 s!','9 S A FOND':'9 S FLAT OUT','14 S DE VOL':'14 S OF FLIGHT','8 S':'8 S',
+  '⚡ VITESSE +25% — 8 s !':'⚡ SPEED +25% — 8 s!','9 S A FOND':'9 S FLAT OUT','14 S DE VOL':'14 S OF FLIGHT','8 S':'8 S',
   'AIMANT':'MAGNET','BOUCLIER':'SHIELD','AURA ×2':'AURA ×2','NITRO MAX':'NITRO MAX','AIR MAX':'AIR MAX',
   'AIMANT — 12 s : TOUT L\'OR VIENT À TOI !':'MAGNET — 12 s: ALL THE GOLD COMES TO YOU!','L\'OR VIENT A TOI':'THE GOLD COMES TO YOU',
   'BOUCLIER — 20 s : UNE CHUTE PARDONNÉE !':'SHIELD — 20 s: ONE FALL FORGIVEN!','UNE CHUTE PARDONNEE':'ONE FALL FORGIVEN',
@@ -69709,10 +69709,10 @@ const pwrGeo=new THREE.IcosahedronGeometry(1.9,1),pwrCoreGeo=new THREE.Octahedro
    · (2026-09-29, Sacha : « supprime le pouvoir bouclier ») LE BOUCLIER EST RETIRÉ — il y avait six pouvoirs, il en reste CINQ. Plus de
      chute pardonnée par un cristal (plus aucun filet), plus de plots qui
      « DÉMOLI », plus d'huile neutralisée. Ses poids de tirage sont rendus aux autres (pwrPoids) ; le 1er cristal du débutant est un AIMANT. */
-const PWR_DEFS={ // n = nitro infinie · a = airtime infini · v = vitesse ×2 · m = aimant · x = aura ×2 (b = bouclier : retiré le 29/09)
+const PWR_DEFS={ // n = nitro infinie · a = airtime infini · v = vitesse +25% · m = aimant · x = aura ×2 (b = bouclier : retiré le 29/09)
   n:{col:0xffb040,core:0xfff2c8,ico:'',px:'flamme',plq:'NITRO MAX',sp:'or',msg:'NITRO INFINIE — 9 s À FOND !',hud:'NITRO ∞',tint:'#ffb040',t:9,gros:'NITRO ILLIMITEE',sous:'9 S A FOND',c2:'#ff7a24',fx:'rgba(255,176,64,.85)',fx2:'rgba(255,122,36,.35)'},
   a:{col:0x5ee6ff,core:0xe8fcff,ico:'🪂',px:'aile',plq:'AIR MAX',sp:'bleu',msg:'🪂 AIRTIME INFINI — 14 s DE VOL !',hud:'AIR ∞',tint:'#5ee6ff',t:14,gros:'AIRTIME INFINI',sous:'14 S DE VOL',c2:'#1fa2e0',fx:'rgba(94,230,255,.8)',fx2:'rgba(30,150,230,.3)'},
-  v:{col:0xff3ec8,core:0xffd6f2,ico:'⚡',px:'eclair',plq:'VITESSE ×2',sp:'rose',msg:'⚡ VITESSE ×2 — 8 s !',hud:'VITESSE ×2',tint:'#ff3ec8',t:8,gros:'VITESSE ×2',sous:'8 S',c2:'#ff2e8a',fx:'rgba(255,62,200,.85)',fx2:'rgba(255,46,138,.35)'},
+  v:{col:0xff3ec8,core:0xffd6f2,ico:'⚡',px:'eclair',plq:'VITESSE +25%',sp:'rose',msg:'⚡ VITESSE +25% — 8 s !',hud:'VITESSE +25%',tint:'#ff3ec8',t:8,gros:'VITESSE +25%',sous:'8 S',c2:'#ff2e8a',fx:'rgba(255,62,200,.85)',fx2:'rgba(255,46,138,.35)'},
   m:{col:0x3fe06a,core:0xe6ffec,ico:'',px:'aimant',plq:'AIMANT',sp:'or',msg:'AIMANT — 12 s : TOUT L\'OR VIENT À TOI !',hud:'AIMANT',tint:'#5ee37a',t:12,gros:'AIMANT',sous:'L\'OR VIENT A TOI',c2:'#1fae4a',fx:'rgba(94,227,122,.55)',fx2:'rgba(31,174,74,.2)'} /* (2026-09-29, critique DA : le bord d'écran vert faisait un voile sarcelle fort, surtout en ville de nuit — adouci) */,
   x:{col:0xffc93a,core:0xfff6d8,ico:'',px:'etoile',plq:'AURA ×2',sp:'or',msg:'AURA ×2 — 12 s : TOUTE L\'AURA COMPTE DOUBLE !',hud:'AURA ×2',tint:'#ffd75e',t:12,gros:'AURA ×2',sous:'TOUTE L\'AURA COMPTE DOUBLE',c2:'#ffb000',fx:'rgba(255,215,94,.85)',fx2:'rgba(255,176,0,.35)'}}; // (x en OR : la NITRO MAX passe au violet côté session UHD)
 /* (2026-09-28, Sacha : « nitro infini doit être VIOLET — les flammes, la traînée, la barre de nitro ») LA NITRO INFINIE A SA COULEUR : l'or-feu
@@ -70094,7 +70094,7 @@ function dragonDecor(dt){
 {const st=document.createElement('style');st.textContent='#auraV2.hyp #avVal{animation:drgHue 1.8s linear infinite}@keyframes drgHue{0%{filter:hue-rotate(0deg) drop-shadow(0 0 6px #e0157a)}50%{filter:hue-rotate(90deg) drop-shadow(0 0 9px #7ad040)}100%{filter:hue-rotate(0deg) drop-shadow(0 0 6px #e0157a)}}';document.head.appendChild(st);}
 
 /* ===== LE CITRON : VITESSE ×2 ÉLECTRIQUE (2026-10-20, Léo) =====
-   Effet de jeu « comme avant » (8 s, l'avance ×2, voir `pwrSpdT`). Visuel : de PETITS ÉCLAIRS vifs qui zappent la carrosserie (rubans brisés toujours de face,
+   Effet de jeu « comme avant » (8 s, l'avance +25%, voir `pwrSpdT`). Visuel : de PETITS ÉCLAIRS vifs qui zappent la carrosserie (rubans brisés toujours de face,
    calculés dans le vertex shader, repris au hasard 14 fois par seconde — un éclair qui claque, pas qui flotte) + une ONDE DE CHOC (anneau qui s'élargit
    depuis la caisse) toutes les ~0,55 s + le COMPTEUR km/h qui devient électrique (jaune-cyan, il tremble). Un seul objet partagé, créé au 1er citron. */
 const ZAP_NB=9,ZAP_NS=7;
@@ -70139,7 +70139,7 @@ function zapTick(dt){
   // le compteur km/h électrique
   const e=ZAP.el||(ZAP.el=document.getElementById('speedo'));if(e&&ZAP._h!==on){ZAP._h=on;e.classList.toggle('elec',on);}
 }
-Object.assign(PWR_DEFS.v,{col:0x7af0ff,core:0xfffbc8,tint:'#7af0ff',c2:'#ffe83a',fx:'rgba(122,240,255,.8)',fx2:'rgba(255,232,58,.35)',msg:'⚡ CITRON — VITESSE ×2 — 8 s !'});
+Object.assign(PWR_DEFS.v,{col:0x7af0ff,core:0xfffbc8,tint:'#7af0ff',c2:'#ffe83a',fx:'rgba(122,240,255,.8)',fx2:'rgba(255,232,58,.35)',msg:'⚡ CITRON — VITESSE +25% — 8 s !'});
 {const f9=function(c){return c.replace(/,([.\d]+)\)$/,function(m,a){return ','+(+a*PWR_BORD_K).toFixed(3)+')';});};PWR_DEFS.v.bd=f9(PWR_DEFS.v.fx);PWR_DEFS.v.bd2=f9(PWR_DEFS.v.fx2);}
 {const st=document.createElement('style');st.textContent='#speedo.elec #speedVal,#speedo.elec #speedUnit{color:#7af0ff!important;text-shadow:0 0 6px #5ee6ff,0 0 2px #fff;animation:elecJit .1s steps(2) infinite}@keyframes elecJit{0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(-1px,1px)}}';document.head.appendChild(st);}
 
@@ -70195,7 +70195,7 @@ function raisinHud(double,fr2){ // la 2e barre sous le chrono de vol
   if(double){const q=fr2.toFixed(2);if(raisinHud._q!==q){raisinHud._q=q;el.style.setProperty('--a2',q);}}
 }
 Object.assign(PWR_DEFS.a,{col:0xffffff,core:0xfff4e8,tint:'#ffd6f0',c2:'#d070d0',fx:'rgba(255,214,240,.8)',fx2:'rgba(208,112,208,.3)',msg:'🍇 RAISIN — AIRTIME ×2 : DEUX JAUGES !',sous:'AIRTIME ×2, 2 JAUGES'});
-Object.assign(I18N,{'PIMENT — NITRO INFINIE 7 s À FOND !':'CHILI — INFINITE NITRO 7 s FLAT OUT!','POMME DORÉE — LES PIÈCES VIENNENT À TOI !':'GOLDEN APPLE — THE COINS COME TO YOU!','FRUIT DU DRAGON — AURA ×2 · ×3 SI TU ENCHAÎNES !':'DRAGON FRUIT — AURA ×2 · ×3 IF YOU CHAIN!','⚡ CITRON — VITESSE ×2 — 8 s !':'⚡ LEMON — SPEED ×2 — 8 s!','🍇 RAISIN — AIRTIME ×2 : DEUX JAUGES !':'🍇 GRAPES — AIRTIME ×2: TWO GAUGES!'}); /* (24/10) les messages des fruits-pouvoirs en anglais (showMsg les passe par TR) */
+Object.assign(I18N,{'PIMENT — NITRO INFINIE 7 s À FOND !':'CHILI — INFINITE NITRO 7 s FLAT OUT!','POMME DORÉE — LES PIÈCES VIENNENT À TOI !':'GOLDEN APPLE — THE COINS COME TO YOU!','FRUIT DU DRAGON — AURA ×2 · ×3 SI TU ENCHAÎNES !':'DRAGON FRUIT — AURA ×2 · ×3 IF YOU CHAIN!','⚡ CITRON — VITESSE +25% — 8 s !':'⚡ LEMON — SPEED +25% — 8 s!','🍇 RAISIN — AIRTIME ×2 : DEUX JAUGES !':'🍇 GRAPES — AIRTIME ×2: TWO GAUGES!'}); /* (24/10) les messages des fruits-pouvoirs en anglais (showMsg les passe par TR) */
 {const f9=function(c){return c.replace(/,([.\d]+)\)$/,function(m,a){return ','+(+a*PWR_BORD_K).toFixed(3)+')';});};PWR_DEFS.a.bd=f9(PWR_DEFS.a.fx);PWR_DEFS.a.bd2=f9(PWR_DEFS.a.fx2);}
 /* banc (dev) : `dbgRaisin()` l'état de la double jauge ; `dbgRaisin('vide')` vide la jauge en cours (pour voir les ailes exploser / la 2e jauge démarrer). */
 window.dbgRaisin=function(k){if(k==='vide')fallTR=airMax()+.05;return {stage:RAI.stage,fallTR:+fallTR.toFixed(2),airMax:airMax(),pwrAirT:+pwrAirT.toFixed(2),mode:mode,ailes:!!(RAI.wings&&RAI.wings.visible)};};
@@ -82719,8 +82719,8 @@ function orbFxTick(dt){
 }
 /* LE PLAFOND DE VITESSE COMMUN (2026-09-29, nuit — trouvé par DEBUGGING, mesuré) : ×2,6 est la vitesse d'avance la plus haute qui reste pilotable
    (mesuré : au-delà de ×4,6 la caisse décolle à chaque relief et meurt « TROP LONGTEMPS EN L'AIR »). C'est le plafond de TOUT ce qui multiplie
-   l'avance (VITESSE ×2 aujourd'hui). Un seul endroit : la boucle (spdMult) et la LIGNE PARFAITE (ligneTick) lisent vitMult(). */
-function vitMult(){return Math.min(2.6,1+pwrSpdK);} /* (2026-10-17) pwrSpdK : le ×2 de VITESSE monte et retombe en ~0,4 s (voir pwrSpdK) */
+   l'avance (VITESSE +25% aujourd'hui). Un seul endroit : la boucle (spdMult) et la LIGNE PARFAITE (ligneTick) lisent vitMult(). */
+function vitMult(){return Math.min(2.6,1+.25*pwrSpdK);} /* (2026-12-12, Sacha : « 25% de vitesse en plus, pas x2 ») pwrSpdK : le +25% de VITESSE monte et retombe en ~0,4 s (voir pwrSpdK) */
 function portailPasse(){
   if((BALADE||JADE_JEU)&&LVL.cur&&LVL.cur.id==='jade'&&JADE.root){jadeFinale();return;} // (v14) la balade de jade a une FIN : l'arrivée, puis le départ
   const sP=survPortS(); // (2026-09-30) ce que la course du Survivant avance au passage (en vol : voir survPortS)
@@ -98699,7 +98699,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          ×2,6 (1 700 km/h), 0,36 → 0,01 sortie/km. Les EFFETS (power-slide, roulis, fumée, traces, VIRAGE SERRÉ) lisent le lacet de BASE
          `yawR/spdMult` : mêmes images et mêmes paiements qu'à ×1 dans le même virage (sinon, à ×2,6, la caisse restait en travers en
          permanence et VIRAGE SERRÉ sonnait dans des courbes molles). Rien ne tourne tout seul : pouce lâché, yawR retombe à 0 comme avant. */
-      const spdMult=vitMult(); // (NITROOO) ×1,10/s tenue, et avec VITESSE ×2 : PLAFOND COMMUN ×2,6 (voir vitMult) — SPEED UP : le sol défile DEUX FOIS plus vite (2026-09-26, user : « le power-up vitesse doit faire ×2 »), sans casser la physique
+      const spdMult=vitMult(); // (NITROOO) ×1,10/s tenue, et avec VITESSE ×2 : PLAFOND COMMUN ×2,6 (voir vitMult) — SPEED UP : le sol défile 25% plus vite (2026-12-12, Sacha ; ×2 avant), sans casser la physique
       {const rT=steer*lacetMax(vA)*aideLacet()*spdMult*(drifte?1.15:1)*THREE.MathUtils.clamp(vA/8,-1,1)*(slipT>0?.18:BKV.sur?BK_VG.grip:1); // flaque : la direction ne mord presque plus · (2026-10-15) verglas du glacier : elle mord à moitié
        yawR+=(rT-yawR)*(1-Math.exp(-dt*spdMult/VOL_TAU));
        const b0=slipB,bT=drifte?Math.sign(steer)*(DRIFT2?.47:.42)*Math.min(1,Math.abs(steer)):0;
