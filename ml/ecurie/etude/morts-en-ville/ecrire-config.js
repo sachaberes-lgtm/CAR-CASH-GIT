@@ -23,5 +23,17 @@ C.retouches.push({nom:NOM,
 "       engage n'est pas touche (tientEncore). */\n"+
 "    if({{tourT}}>0&&DECOR[v.carte]&&X.rayons.some(r=>r&&r.issue==='choc'&&(+r.t||0)<{{tourT}}))continue;"});
 C.genesExpert.push({cle:'tourT',min:0,max:3,depart:+opt('tourT',1.5),eteint:0});
+/* LA DEUXIEME MOITIE DE LA REGLE (12/12/2026, apres la mesure en ville tenue) : le portail vise en vol sur la seule foi du rayon « vers la route ».
+   Reglable a part (portailRoute : 0 = eteinte, 1 = allumee) pour que chaque moitie se mesure seule. */
+const NOM2='pas de portail en vol sur la seule foi du rayon vers la route (portailRoute)';
+C.retouches.push({nom:NOM2,
+  cherche:"      if(r&&r.issue==='portail'&&R.portailVol>0&&!sortir&&(+r.t||0)<=R.raccTmax){const s8=",
+  remplace:"      /* RETOUCHE « pas de portail en vol sur la seule foi du rayon vers la route » (12/12/2026, etude morts-en-ville). MESURE (ville tenue, 64\n"+
+"         courses : 32 sans la regle du dessus, 32 avec) : un portail promis par le seul rayon « vers la route » a ete vise 29 fois et a tue 13 fois\n"+
+"         (la caisse vole 6 a 15 s sans jamais l'atteindre, ou prend une tour) ; promis par un autre rayon (rien, plane, viser), 26 fois dont 3\n"+
+"         morts, 2 d'entre elles avec une tour annoncee a moins de 1,5 s (la regle du dessus). Sur une map a decor, ce portail-la n'est plus pris\n"+
+"         quand aucun autre rayon du meme cote ne le traverse. portailRoute = 0 : regle eteinte. */\n"+
+"      if(r&&r.issue==='portail'&&R.portailVol>0&&!sortir&&(+r.t||0)<=R.raccTmax&&!({{portailRoute}}>0.5&&DECOR[v.carte]&&r.m==='versRoute'&&!X.rayons.some(q=>q&&q!==r&&q.issue==='portail'&&q.m!=='versRoute'))){const s8="});
+C.genesExpert.push({cle:'portailRoute',min:0,max:1,depart:+opt('portailRoute',1),eteint:0});
 fs.writeFileSync(SORTIE,JSON.stringify(C,null,1)+'\n');
-console.log('ecrit : '+SORTIE+' ('+C.retouches.length+' retouches, '+C.genesExpert.length+' reglages d expert, tourT de depart '+C.genesExpert[C.genesExpert.length-1].depart+')');
+console.log('ecrit : '+SORTIE+' ('+C.retouches.length+' retouches, '+C.genesExpert.length+' reglages d expert ; depart : tourT '+C.genesExpert[C.genesExpert.length-2].depart+', portailRoute '+C.genesExpert[C.genesExpert.length-1].depart+')');

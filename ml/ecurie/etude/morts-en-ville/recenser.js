@@ -45,6 +45,12 @@ for(const T9 of [0.5,1,1.5,2,3]){const ref=E.filter(x=>x.chocMin!=null&&x.chocMi
   tab.push({tourT:T9,refuses:ref.length,refusesMortels:ref.filter(x=>x.racineMort).length,gardes:gar.length,gardesMortels:gar.filter(x=>x.racineMort).length});}
 console.log('\n  la regle, par tourT (sur les '+E.length+' raccourcis suivis d un decollage, dont '+E.filter(x=>x.racineMort).length+' racines d une mort) :');
 for(const t of tab)console.log('    tourT '+t.tourT+' s : refuse '+t.refuses+' (dont '+t.refusesMortels+' mortels), garde '+t.gardes+' (dont '+t.gardesMortels+' mortels)');
+/* PAR PROMESSE (ajoute apres la ville tenue) : qui promettait, de ce cote ? un portail traverse par le seul rayon « vers la route », un portail
+   traverse par un autre rayon (rien, plane, viser, viserPlane), ou une pose sans portail ; et la tour annoncee ou non a moins de 1,5 s */
+const classe=x=>{const P=x.promis.filter(p=>/:portail@/.test(p)).map(p=>p.split(':')[0]);
+  return (P.length?(P.every(m=>m==='versRoute')?'portail, rayon « vers la route » seul':'portail, par un autre rayon'):'pose sans portail')+(x.chocMin!=null&&x.chocMin<1.5?' ; choc annonce a moins de 1,5 s':' ; aucun choc a moins de 1,5 s');};
+const parPromesse={};for(const x of E){const k=classe(x),c=parPromesse[k]=parPromesse[k]||{engages:0,mortels:0};c.engages++;if(x.racineMort)c.mortels++;}
+console.log('  par promesse :');for(const k of Object.keys(parPromesse).sort())console.log('    '+k+' : '+parPromesse[k].engages+' engages, '+parPromesse[k].mortels+' mortels');
 const D=E.filter(x=>x.dessous),H=E.filter(x=>!x.dessous);
 console.log('  depuis le dessus : '+H.length+' (mortels '+H.filter(x=>x.racineMort).length+') ; depuis le dessous de la dalle : '+D.length+' (mortels '+D.filter(x=>x.racineMort).length+')');
-fs.writeFileSync(path.join(__dirname,'mesures','recensement'+(SOUS?'-'+SOUS:'')+'.json'),JSON.stringify({carte:CARTE,courses:courses,sansEngages:sansEngages,minutesAuSol:r2(solCarte/60),raccourcis:R,parTourT:tab},null,1)+'\n');
+fs.writeFileSync(path.join(__dirname,'mesures','recensement'+(SOUS?'-'+SOUS:'')+'.json'),JSON.stringify({carte:CARTE,courses:courses,sansEngages:sansEngages,minutesAuSol:r2(solCarte/60),raccourcis:R,parTourT:tab,parPromesse:parPromesse},null,1)+'\n');

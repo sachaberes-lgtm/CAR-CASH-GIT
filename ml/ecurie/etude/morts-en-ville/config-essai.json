@@ -66,6 +66,11 @@
    "nom": "pas de raccourci vers le decor (une sortie voulue n est pas prise du cote ou un rayon annonce un choc dans les tourT secondes)",
    "cherche": "    const X=S[nom];if(!X||!Array.isArray(X.rayons)||!(X.t<=R.raccAttente))continue;",
    "remplace": "    const X=S[nom];if(!X||!Array.isArray(X.rayons)||!(X.t<=R.raccAttente))continue;\n    /* RETOUCHE « pas de raccourci vers le decor » (12/12/2026, etude morts-en-ville). Sur une map a decor, les yeux lancent depuis le bord de ce\n       cote plusieurs rayons (rien, plane, vers la route, viser, viser avec reacteur). Le pilote s'engageait des qu'UN rayon promettait une pose,\n       meme quand tous les autres annoncaient une tour a 0,2 s : au palier 30 la caisse sort a 520 m/s, la tour est a 40 m du bord, et la main\n       n'a pas le temps de jouer la loi du rayon qui sauvait. MESURE (14 morts en ville du banc du paquet rejouees) : 13 ont pour racine une\n       sortie voulue, et le choc le plus proche annonce a l'engagement etait a 0,12 a 0,38 s pour 12 d'entre elles, 0,88 s pour la 13e.\n       Desormais une sortie VOULUE n'est pas prise du cote ou un rayon annonce un choc contre le decor a moins de tourT secondes du decollage :\n       ni le raccourci, ni le portail vise en vol, ni la sortie de sous la dalle (sortir). tourT = 0 : regle eteinte. Un raccourci deja\n       engage n'est pas touche (tientEncore). */\n    if({{tourT}}>0&&DECOR[v.carte]&&X.rayons.some(r=>r&&r.issue==='choc'&&(+r.t||0)<{{tourT}}))continue;"
+  },
+  {
+   "nom": "pas de portail en vol sur la seule foi du rayon vers la route (portailRoute)",
+   "cherche": "      if(r&&r.issue==='portail'&&R.portailVol>0&&!sortir&&(+r.t||0)<=R.raccTmax){const s8=",
+   "remplace": "      /* RETOUCHE « pas de portail en vol sur la seule foi du rayon vers la route » (12/12/2026, etude morts-en-ville). MESURE (ville tenue, 64\n         courses : 32 sans la regle du dessus, 32 avec) : un portail promis par le seul rayon « vers la route » a ete vise 29 fois et a tue 13 fois\n         (la caisse vole 6 a 15 s sans jamais l'atteindre, ou prend une tour) ; promis par un autre rayon (rien, plane, viser), 26 fois dont 3\n         morts, 2 d'entre elles avec une tour annoncee a moins de 1,5 s (la regle du dessus). Sur une map a decor, ce portail-la n'est plus pris\n         quand aucun autre rayon du meme cote ne le traverse. portailRoute = 0 : regle eteinte. */\n      if(r&&r.issue==='portail'&&R.portailVol>0&&!sortir&&(+r.t||0)<=R.raccTmax&&!({{portailRoute}}>0.5&&DECOR[v.carte]&&r.m==='versRoute'&&!X.rayons.some(q=>q&&q!==r&&q.issue==='portail'&&q.m!=='versRoute'))){const s8="
   }
  ],
  "semences": [
@@ -196,6 +201,13 @@
    "min": 0,
    "max": 3,
    "depart": 1.5,
+   "eteint": 0
+  },
+  {
+   "cle": "portailRoute",
+   "min": 0,
+   "max": 1,
+   "depart": 1,
    "eteint": 0
   }
  ],
