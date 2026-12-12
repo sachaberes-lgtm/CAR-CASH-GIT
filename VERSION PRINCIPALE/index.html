@@ -105220,7 +105220,7 @@ MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
     noms:{},moiLat:0,n:1,accent:0x3ee8ff,ext:.9,rivaux:[],cineFin:0,camDe:null,camBasc:0,confT0:0,goA:0,msgA:0,msg:'',fig:null,gazTenu:false,
-    S_CAR:8,S_LIGNE:13.2,PAS:6.2,COUT:.25,DEC:350,GLISSE:2500};
+    S_CAR:17,S_LIGNE:22.2,PAS:6.2,RANG:9,/* (12/12, Sacha : « oui, 2 rangées ») la grille : deux rangées de 4 au milieu de la route, 9 m entre elles (S_CAR et S_LIGNE avancés de 9 m pour la 2e) */COUT:.25,DEC:350,GLISSE:2500};
   const V=function(){ return new THREE.Vector3(); };
   const F1={p:V(),t:V(),n:V(),b:V()};
   const LG={p:V(),t:V(),n:V(),b:V()};   /* le repère de la ligne : p sur l'axe, t vers l'avant, n en haut, b à gauche */
@@ -105363,14 +105363,14 @@ MULTI.D=(function(){
   const boite=function(w,h,l,m,x,y,z,par){ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m); o.position.set(x,y,z); par.add(o); return o; };
   /* LA PEINTURE AU SOL : une bande qui épouse la route (un sommet tous les 2 m), une toile de 12 px par mètre : damier, cases aux couleurs, chevrons, SURVIVANT */
   const sol=function(R){
-    const s0=D.S_CAR-7,s1=D.S_LIGNE+46,PX=12,W=2*R*PX,H=Math.round((s1-s0)*PX),acc=hex(D.accent);
+    const s0=D.S_CAR-D.RANG-7,s1=D.S_LIGNE+46,PX=12,W=2*R*PX,H=Math.round((s1-s0)*PX),acc=hex(D.accent);
     const y=function(sv){ return (s1-sv)*PX; }, x=function(g){ return (R-g)*PX; };
     const tex=toile(W,H,function(c){
       const ca=1.4*PX,yl=y(D.S_LIGNE); for(let j=0;j<3;j++)for(let i=0;i<W/ca;i++){ c.fillStyle=(i+j)%2?'#141d3a':'#ffffff'; c.fillRect(i*ca,yl-ca*1.5+j*ca,ca,ca); }
       const ordre=(MULTI.course&&MULTI.course.ordre)||[];
       ordre.slice(0,8).forEach(function(id,i){ const g=D.places[id]; if(g==null)return; const A=MULTI.autres[id], moi=MULTI.moi&&id===MULTI.moi.id;
         const v=moi?equippedCar():(A&&A.bot?D.voitureBot(id):(A?A.voiture:0)), cc=hex(((CARS[v]||CARS[0]||{}).color)!=null?(CARS[v]||CARS[0]).color:0xff3ec8);
-        const cx=x(g),cy=y(D.S_CAR),l=5.6*PX,h=7.2*PX;
+        const cx=x(g),cy=y(D.S_CAR-((D.rangs&&D.rangs[id])||0)*D.RANG),l=5.6*PX,h=7.2*PX;
         c.strokeStyle=cc; c.lineWidth=6; c.strokeRect(cx-l/2,cy-h/2,l,h); c.globalAlpha=.2; c.fillStyle=cc; c.fillRect(cx-l/2,cy-h/2,l,h); c.globalAlpha=1;
         c.save(); c.translate(cx,cy+h/2+1.8*PX); c.fillStyle='#fff'; c.font='28px "Press Start 2P", monospace'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(i+1),0,0); c.restore();
         c.fillStyle=cc; c.fillRect(cx-l/2,cy+h/2+3.2*PX,l,.8*PX); });
@@ -105490,12 +105490,15 @@ MULTI.D=(function(){
     D.actif=true; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false;
     MULTI.nitroBloque=false;
     D.n=Math.max(1,ordre.length); D.places={}; D.grille={};
-    ordre.forEach(function(id,j){ D.places[id]=((D.n-1)/2-j)*D.PAS; });  /* lat > 0 = à gauche : le premier de la salle à gauche */
-    D.moiLat=D.places[moi]!=null?D.places[moi]:0;
+    /* (2026-12-12, Sacha : « la piste de départ est mal gérée » → « oui, 2 rangées ») une seule rangée de 8 prenait toute la largeur : les places 1 et 8 partaient au bord du vide.
+       Maintenant 4 de front au plus (±3,1 et ±9,3 m), la 2e rangée 9 m derrière ; D.rangs[id] = 0 devant, 1 derrière. */
+    D.rangs={}; const parR=D.n>4?Math.ceil(D.n/2):D.n;
+    ordre.forEach(function(id,j){ const rg=j<parR?0:1,k=rg?j-parR:j,nb=rg?D.n-parR:parR; D.rangs[id]=rg; D.places[id]=((nb-1)/2-k)*D.PAS; });  /* lat > 0 = à gauche : le premier de la salle à gauche */
+    D.moiLat=D.places[moi]!=null?D.places[moi]:0; D.moiS=D.S_CAR-(D.rangs[moi]||0)*D.RANG;
     D.accent=accentDe(); D.ext=.5+(hache('feux'+MULTI.graine)%1000)/1000*.9;
     frameAt(D.S_LIGNE,F1); copieRep(F1,LG); frameAt(D.S_CAR,F1); copieRep(F1,CA);
     /* ma caisse sur sa case (la retenue la tient : la boucle ne la repose pas avant le départ) */
-    s=D.S_CAR; lat=D.moiLat; psi=0; vL=0; vA=0; try{ RAILS.t=0; }catch(e){}
+    s=D.moiS; lat=D.moiLat; psi=0; vL=0; vA=0; try{ RAILS.t=0; }catch(e){}
     poser(carGroup,s,lat); D.baseP=carGroup.position.clone(); D.baseQ=carGroup.quaternion.clone();
     /* les autres : leur caisse, posée sur leur case ; les bots partent de leur trace (le même point pour tous), décalés (D.GLISSE) */
     try{ D.vraies(ordre.filter(function(id){ return id!==moi; }).map(function(id){ const j=S&&S.joueurs?S.joueurs.find(function(x){ return x.id===id; }):null; return j&&j.bot?D.voitureBot(id):(j?j.voiture:-1); })); }catch(e){}
@@ -105504,7 +105507,7 @@ MULTI.D=(function(){
       if(j){ A.pseudo=j.pseudo; A.bot=j.bot; if(!(A.bot&&A.classe))A.voiture=j.voiture; } /* un bot à classe garde la voiture choisie par multi-coeur */
       if(!A.maille)try{ A.maille=MULTI.maille(A); }catch(e){ A.maille=null; }
       const G={id:id,bot:!!A.bot,ib:A.bot?ib++:0,p:V(),q:new THREE.Quaternion(),off:null,mis:V(),apres:null,fini:false,fig:null};
-      const o={position:G.p,quaternion:G.q}; poser(o,D.S_CAR,D.places[id]); D.grille[id]=G; });
+      const o={position:G.p,quaternion:G.q}; poser(o,D.S_CAR-(D.rangs[id]||0)*D.RANG,D.places[id]); D.grille[id]=G; });
     /* les rivaux des gros plans : deux autres (les humains d'abord) */
     const autres=ordre.filter(function(id){ return id!==moi; });
     D.rivaux=autres.filter(function(id){ return !D.grille[id].bot; }).concat(autres.filter(function(id){ return D.grille[id].bot; })).slice(0,2);
@@ -105539,7 +105542,8 @@ MULTI.D=(function(){
   };
 
   /* ----- LES PLANS : (gauche, haut, avant) dans le repère de la ligne ; la grille est 5,2 m derrière elle ----- */
-  const Z=-(D.S_LIGNE-D.S_CAR);
+  const Z0=-(D.S_LIGNE-D.S_CAR); let Z=Z0; /* Z : la rangée de la voiture que le plan regarde (réglé avant chaque plan) */
+  const zDe=function(id){ return Z0-((D.rangs&&D.rangs[id])||0)*D.RANG; };
   /* l'ordre compte : le plan large, les deux rivaux, toi de face (6 s) — puis, s'il reste du temps avant les feux, les pare-chocs, le drone, toi de dos ;
      la présentation boucle ensuite sans repasser le plan large. 12 s entre « tout le monde est prêt » et le GO (serveur : decompteMs) : 6 s au moins de plans. */
   const PLANS=[
@@ -105564,7 +105568,7 @@ MULTI.D=(function(){
     camera.fov=fov; camera.updateProjectionMatrix();
   };
   const chasse=function(L){ /* derrière moi, un peu plus bas et plus loin que la caméra de course : le portique et ses feux tiennent dans l'image */
-    const ga=D.moiLat, z0=Z;
+    const ga=D.moiLat, z0=zDe(MULTI.moi&&MULTI.moi.id);
     return {p:[ga,L?3.6:3.4,z0-(L?14:15.5)],v:[ga*.6,L?5.2:6.2,z0+16],r:0};
   };
 
@@ -105612,6 +105616,7 @@ MULTI.D=(function(){
     if(avant&&D.prete){
       const bascule=t0?f.L1-600:Infinity; let c,fov;
       if(h<bascule){ const P=planA(tA),la=D.rivaux[0]!=null?D.places[D.rivaux[0]]:D.moiLat,lb=D.rivaux[1]!=null?D.places[D.rivaux[1]]:la;
+        Z=P.p.carte===0?zDe(D.rivaux[0]):P.p.carte===1?zDe(D.rivaux[1]):(P.p.carte===2||P.i===PLANS.length-1)?zDe(MULTI.moi&&MULTI.moi.id):Z0;
         c=P.p.cam(P.u,L,la,lb,D.moiLat); fov=L?58:74; cine=true; D.plan=P; D.camDe={c:c,fov:fov}; D.camBasc=0; }
       else{ if(!D.camBasc)D.camBasc=now; const k=doux((now-D.camBasc)/900), ch=chasse(L); fov=L?62:76;
         c=D.camDe?mel(D.camDe.c,ch,k):ch; if(D.camDe)fov=lerp(D.camDe.fov,fov,k); D.plan=null;
@@ -105624,7 +105629,7 @@ MULTI.D=(function(){
     /* --- ma caisse, avant le départ : figure, gaz tenu, mauvais départ --- */
     if(avant&&D.baseP){
       /* tenue à SA case, arrêtée, à chaque image : une étape de chargement du jeu (respawn) peut encore la ramener au milieu, à 0 m, après D.prepare */
-      s=D.S_CAR; lat=D.moiLat; psi=0; vL=0; vA=0; try{ RAILS.t=0; }catch(e){}
+      s=D.moiS; lat=D.moiLat; psi=0; vL=0; vA=0; try{ RAILS.t=0; }catch(e){}
       carGroup.position.copy(D.baseP); carGroup.quaternion.copy(D.baseQ);
       let cab=0; carBody.position.x=0;
       if(D.fig){ const F=FIGS[D.fig.k], u=(now-D.fig.a)/1100;
