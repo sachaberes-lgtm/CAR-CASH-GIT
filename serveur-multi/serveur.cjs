@@ -30,7 +30,12 @@ const REGLAGES={
   repriseMs:15000,        /* une coupure de réseau a ce temps pour revenir avant l'élimination */
   coeurMs:5000,           /* battement de cœur : une prise muette deux battements de suite est fermée */
   inactifMs:20000,        /* en course, sans avancer pendant ce temps : éliminé */
-  dureeMaxMs:300000,      /* une course qui ne finit pas est tranchée à la distance */
+  dureeMaxMs:300000,      /* une course qui ne finit pas est tranchée à la distance (filet de sécurité : le couperet de la classe finit la course avant) */
+  /* ===== LE COUPERET ET LES CLASSES (2026-12-12, Sacha : « plus tu montes de grade, plus les courses durent longtemps et les éliminations sont espacées »)
+     Le dernier en vie (le moins loin) explose à `premier` ms de course, puis toutes les `pas` ms. Table validée par Sacha le 12/12 (note de passation 21,
+     « Fin de course et classes ») : à 8 voitures, 7 explosions au plus = premier + 6 × pas = E 4 min, D 4:30, C 5, B 6, A 10, S 20. */
+  classes:{E:{premier:60000,pas:30000},D:{premier:60000,pas:35000},C:{premier:60000,pas:40000},B:{premier:90000,pas:45000},A:{premier:120000,pas:80000},S:{premier:300000,pas:150000}},
+  classeDefaut:'E',
   salleVideMs:60000,      /* une salle sans personne de connecté disparaît */
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
   jeu:process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE'),  /* le dossier du jeu, servi par le même port (vide : non servi) */
@@ -87,7 +92,7 @@ function demarrer(options){
   function envoyer(ws,o){ if(ws&&ws.readyState===1){ ws.send(JSON.stringify(o)); stats.envoyes++; } }
   function diffuser(S,o){ const txt=JSON.stringify(o); S.joueurs.forEach(function(j){ if(j.ws&&j.ws.readyState===1){ j.ws.send(txt); stats.envoyes++; } }); }
   function vue(S){
-    return {t:'salle',code:S.code,hote:S.hote,phase:S.phase,max:R.maxVoitures,joueurs:Array.from(S.joueurs.values()).map(function(j){
+    return {t:'salle',code:S.code,classe:S.classe,hote:S.hote,phase:S.phase,max:R.maxVoitures,joueurs:Array.from(S.joueurs.values()).map(function(j){
       return {id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,bot:j.bot,vivant:j.vivant,connecte:j.connecte,rang:j.rang}; })};
   }
   function maj(S){ diffuser(S,vue(S)); }
@@ -121,7 +126,7 @@ function demarrer(options){
   function fermerSalle(S,pourquoi){ clearTimeout(S.minuterie); salles.delete(S.code); dire(S.code,'salle fermée',pourquoi); }
   function bienvenue(ws,S,j,reprise){
     const m={t:'bienvenue',id:j.id,jeton:j.jeton,salle:vue(S),reprise:!!reprise,maintenant:Date.now()};
-    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre};
+    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre,classe:S.classe,couperet:S.coup?{premier:S.coup.premier,pas:S.coup.pas}:null};
     envoyer(ws,m);
   }
 
@@ -130,7 +135,7 @@ function demarrer(options){
     if(m.v!==R.proto)return envoyer(ws,{t:'erreur',code:'version'});
     if(salles.size>=R.maxSalles)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
     const code=codeNeuf(); if(!code)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
-    const S={code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:Date.now()};
+    const S={classe:R.classes[m.classe]?m.classe:R.classeDefaut,code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:Date.now()};
     salles.set(code,S);
     const j=nouveauJoueur(S,ws,m,false); S.hote=j.id;
     dire(code,'salle créée par',j.pseudo,'('+j.mes.appareil+', '+j.mes.voie+')'); noter({quoi:'entre',salle:code,pseudo:j.pseudo,appareil:j.mes.appareil,voie:j.mes.voie,hote:true});
@@ -185,6 +190,7 @@ function demarrer(options){
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
     const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes});
     S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now();
+    const K=R.classes[S.classe]||R.classes[R.classeDefaut]; S.coup={premier:K.premier,pas:K.pas,n:0};
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot;
@@ -192,7 +198,7 @@ function demarrer(options){
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
     dire(S.code,'chargement — graine',S.graine,'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':''));
-    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:0,ordre:S.ordre,chocs:!!R.chocs}); maj(S);
+    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:0,ordre:S.ordre,chocs:!!R.chocs,classe:S.classe,couperet:{premier:S.coup.premier,pas:S.coup.pas}}); maj(S);
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ feu(S); },R.chargeMaxMs);
     return null;
@@ -268,7 +274,14 @@ function demarrer(options){
           if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs)eliminer(S,j,'deconnexion');
           else if(tc>R.inactifMs&&t-j.progA>R.inactifMs)eliminer(S,j,'inactif');
         });
-        if(S.phase==='course'&&tc>R.dureeMaxMs)finir(S,'temps');
+        /* LE COUPERET : à l'heure dite, le vivant le moins loin explose (à égalité de distance : celui qui y est arrivé le plus tard) */
+        if(S.phase==='course'&&S.coup&&tc>=S.coup.premier+S.coup.n*S.coup.pas){
+          S.coup.n++;
+          let der=null; S.joueurs.forEach(function(j){ if(j.vivant&&(!der||j.prog<der.prog||(j.prog===der.prog&&j.progA>der.progA)))der=j; });
+          if(der&&vivants(S)>1){ dire(S.code,'couperet n°'+S.coup.n,'→',der.pseudo,Math.round(der.prog)+' m'); eliminer(S,der,'couperet'); }
+        }
+        const fin9=S.coup?S.coup.premier+(R.maxVoitures-2)*S.coup.pas+60000:R.dureeMaxMs;
+        if(S.phase==='course'&&tc>Math.max(R.dureeMaxMs,fin9))finir(S,'temps');
       }else{
         let change=false;
         S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs&&S.phase!=='decompte'&&S.phase!=='chargement'){ S.joueurs.delete(id); change=true; } });
