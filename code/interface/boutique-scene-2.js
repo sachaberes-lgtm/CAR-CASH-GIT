@@ -100,7 +100,7 @@ function garBqIndus(dt,ay,t9){
 /* LE DESSOUS DE LA CAISSE (bqDessous) — relevé une fois par caisse, dans SON repère : le FOND (le point le plus bas de chaque case de 8 cm,
    toutes pièces pleines comprises — roues, pare-chocs, becquet : la levée qui l'empêche de traverser le socle) et le PLANCHER (sans les roues,
    une case de marge autour d'elles : là où les bras la prennent). */
-function bqDessous(){const k=garageI+':'+(carBody?carBody.children.length:0)+':'+carGroup.children.length;if(GBQ.hm&&GBQ.hm.k===k)return GBQ.hm;
+function bqDessous(){const k=garageI+':'+(carBody?carBody.children.length:0)+':'+carGroup.children.length;if(GBQ.hm&&(GBQ.hm.k===k||(DOUBL&&DOUBL.on)))return GBQ.hm; /* (2026-12-12) LA DOUBLURE : le dessous de la caisse du plateau */
   carGroup.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(carGroup.matrixWorld).invert(),v=new THREE.Vector3(),w=new THREE.Vector3(),u=new THREE.Vector3(),bb=new THREE.Box3(),b9=new THREE.Box3(),PC=[];
   carGroup.traverse(function(o){if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;const mt=Array.isArray(o.material)?o.material[0]:o.material;
     if((mt&&(mt.transparent||mt.blending===THREE.AdditiveBlending))||(o.userData&&o.userData.sol))return;

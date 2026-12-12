@@ -239,7 +239,7 @@ function bqPrixCaisse(i){const u=CAR_UNLOCK[i]||{};if(bqA('v:'+i))return {t:sans
    · onglets : le 1er dit la CATÉGORIE (VOITURES · PEINTURES · AILES · TRAÎNÉES) — retouché, il ouvre le choix (#gBqPan .bqMenu) —, le 2e les OFFRES ;
    · la colonne de gauche, qui défile : CETTE SEMAINE — trois caisses et trois habillages tirés sur la semaine (bqSemaine). */
 /* (2026-10-15, Sacha) ACHAT : à la place de l'onglet OFFRES — TOUTES les caisses payantes (bqAchat), plus seulement les quatre de la semaine */
-const BQ_CATS=[['voiture','VOITURES','voiture'],['achat','ACHAT','panier'],['peinture','PEINTURES','pinceau'],['aile','AILES','aile'],['figure','FIGURES','rotation']].filter(function(c){return ACHAT_EUR||c[0]!=='achat';}); /* (2026-11-05, Opus : D3) plus de rayon ACHAT (en €) */ // (2026-10-14) FIGURES : les tricks du double-tap nitro (figures.js)
+const BQ_CATS=[['voiture','VOITURES','voiture'],['peinture','PEINTURES','pinceau'],['aile','AILES','aile'],['figure','FIGURES','rotation'],['achat','ACHAT','panier']] /* (2026-12-12, Sacha : « le caddie pour les voitures payantes à la fin, en dernier onglet ») */.filter(function(c){return ACHAT_EUR||c[0]!=='achat';}); /* (2026-11-05, Opus : D3) plus de rayon ACHAT (en €) */ // (2026-10-14) FIGURES : les tricks du double-tap nitro (figures.js)
 /* LES FIGURES PAR DIRECTION (2026-10-15, Sacha : « dans la boutique classe toutes les figures selon ces deux catégories » · puis « mets aussi
    une catégorie vers l'ARRIÈRE ; une même figure doit avoir marqué à quelle direction elle peut aller ») : VERS L'AVANT (pouce en avant), VERS
    L'ARRIÈRE (pouce en arrière), SUR LES CÔTÉS (pouce à gauche ou à droite : elle part de ce côté). Une figure à deux sens (rodéo, tire-bouchon,
@@ -570,7 +570,7 @@ function bqAimant(rail){clearTimeout(GBQ.aimT);const K=rail.querySelectorAll('.b
   if(K.length){const y0=K[0].offsetTop;while(j+1<K.length&&K[j+1].offsetTop===y0)j++;}
   const d=K.length?(parseFloat(K[j].style.getPropertyValue('--i'))||j):0; /* bqK : délai .25 s + --i × 45 ms, puis .38 s de glissé */
   GBQ.aimT=setTimeout(function(){rail.classList.remove('entre');},250+d*45+380+80);}
-function garBqPanneau(dt,t9){try{if(FSTU.on&&FSTU.garage===true&&!FSTU_SANS[carGroup.userData.shape])FSTU.uHdr.value=GBQ.on?BQ_HDR:1;}catch(e){} /* (2026-11-05) les reflets qui éclatent, adoucis dans la salle blanche (voir BQ_HDR) */const ui=garBqUI(),pan=document.getElementById('gBqPan'),voulu=GBQ.on&&gModeM()==='shop'&&!GMODE.paye;
+function garBqPanneau(dt,t9){try{if(FSTU.on&&FSTU.garage===true&&!FSTU_SANS[(DOUBL&&DOUBL.on&&DOUBL.forme)||carGroup.userData.shape])FSTU.uHdr.value=GBQ.on?BQ_HDR:1;}catch(e){} /* (2026-11-05) les reflets qui éclatent, adoucis dans la salle blanche (voir BQ_HDR) */const ui=garBqUI(),pan=document.getElementById('gBqPan'),voulu=GBQ.on&&gModeM()==='shop'&&!GMODE.paye;
   if(voulu!==GBQ.panOn){GBQ.panOn=voulu;if(voulu){const t9=SHOP.tab;if(GBQ.cat!==t9&&BQ_CATS.some(function(c){return c[0]===t9;})){GBQ.cat=t9;GBQ.ong='cat';}try{if(window.ccAchat&&!Object.keys(ACH_PRIX).length)achatsPrix();}catch(e){}} /* (2026-11-14, qualité boutique, INT-AUDIT 3) la boutique s'ouvre avant que les prix d'Apple soient venus (réseau lent au lancement) : on les redemande, la bande les prend à l'arrivée (achatsRafraichit) */ /* (2026-11-07, chasse TEL-N01) FIGURES au garage puis BOUTIQUE : le rayon VOITURES s'allumait avec une figure en vedette et « ÉQUIPER — REMPLACE TONNEAU » */ui.classList.toggle('pan',voulu);pan.classList.remove('menu');garLibre._r=null;GBQ.lay='';GBQ.rk='';GBQ.uk='';GBQ.vu=-1;if(!voulu){bqaRaz(pan.querySelector('.bqRail'));GBQ.zone=null;document.documentElement.classList.remove('bqA','bqaCs','bqFocus');}}
   soldeEcrit(document.getElementById('gBqArg'),bank()); /* (2026-10-14) le SOLDE PRÉCIS */
   if((!voulu||SHOP.tab!=='voiture')&&GBQ.sec!=null)GBQ.sec=null; // (missions v2) hors du rayon des caisses, plus de secrète regardée
@@ -626,7 +626,7 @@ function garBqPanneau(dt,t9){try{if(FSTU.on&&FSTU.garage===true&&!FSTU_SANS[carG
    if(cs9&&h9._bqaCol!==col9){h9._bqaCol=col9;h9.style.setProperty('--bqaCol',col9);}if(h9.classList.contains('bqaCs')!==cs9)h9.classList.toggle('bqaCs',cs9);}
   const W=VP.w,H=VP.h,ac=document.getElementById('gAct'),tr=te.getBoundingClientRect(),arc=(GBQ.fa&&GBQ._arc0)||(GBQ._arc0=ac&&ac.getBoundingClientRect()) /* (2026-11-12) la colonne comprimée (bqaFocus) ne se remesure pas : sa boîte rétrécie refaisait la mise en page à chaque image */,cou=W>H*1.2;
   const bas=arc&&arc.height?arc.top:H-80,lay=W+'x'+H+':'+Math.round(bas)+':'+(arc?Math.round(arc.left):0)+':'+ong+':'+Math.round(tr.bottom)+':'+(bqaVeut(W,H)&&(cou||BQ_BANDEAU)?'A'+cat+(cou?(GBQ._arg||(GBQ._arg=te.querySelector('.bqArg'))||te).textContent.length:''):''); /* couché, les rayons se calent à droite du solde : sa longueur entre dans la clé */
-  if(GBQ.lay!==lay){GBQ.lay=lay;
+  if(GBQ.lay!==lay){GBQ.lay=lay;GBQ._tard=1; /* (2026-12-12, optimisation finale) voir LA MESURE REMISE, plus bas */
     const UW=Math.round(Math.min(124,W*.31)),top=tr.bottom+(cou?12:14);une.style.left=cou?'calc(var(--sL,0px) + 16px)':'16px'; /* (2026-11-07, finition) la colonne des rayons sur la ligne de BOUTIQUE (16 px du bord, l'encoche comprise) : elle était à 12 px debout, 36 px couché */une.style.width=UW+'px';une.style.top=top+'px';let fond;
     const aG=arc&&arc.width?Math.round(arc.left)-2:14,aD=arc&&arc.width?Math.round(W-arc.right)-2:14; /* (2026-11-07, finition) les cartes (2 px de marge dans la liste) tombent d'aplomb sur le bouton d'action et RETOUR | JOUER : la grille débordait de 6 px de chaque côté (debout) et de 4 et 12 px (couché) */
     const A=bqaVeut(W,H)&&(cou||BQ_BANDEAU);document.documentElement.classList.toggle('bqA',A);const AB1=A&&(!cou||H<560); /* la BANDE : debout, et couché sur un téléphone (moins de 560 px de haut : une grille n'y montrait qu'une rangée) ; couché sur un grand écran, la colonne garde sa grille */pan.style.setProperty('--bqaC',(A&&!cou?bqaBande(H)-16:0)+'px'); /* la hauteur où une carte tient : les largeurs de la bande en découlent (CSS) */pan.classList.toggle('bqaB',AB1);pan.classList.toggle('bqa2',AB1&&cat==='peinture');pan.classList.toggle('bqaC',A&&cou);
@@ -644,7 +644,9 @@ function garBqPanneau(dt,t9){try{if(FSTU.on&&FSTU.garage===true&&!FSTU_SANS[carG
     if(BAND||AC){une.classList.remove('duo');une.style.setProperty('--cH','44px');une.style.setProperty('--cG','4px');}else bqRayons(une,fond-top);
     if(A&&!cou)une.style.top=Math.round(bas-10-bqaHaut(cat,H)-50)+'px'; /* (2026-11-10, version A) debout, les rayons se posent sur la bande qu'ils commandent : sous le pouce, et la scène gagne le haut */
     garLibre._r=null;}
-  {const fz9=GBQ.fa&&GBQ._pr0&&GBQ._ru0,pr=fz9?GBQ._pr0:(GBQ._pr0=pan.getBoundingClientRect()),ru=fz9?GBQ._ru0:(GBQ._ru0=une.getBoundingClientRect()),SH=0,sb=cou?H-14:pr.top-10;
+  /* LA MESURE REMISE (2026-12-12, optimisation finale) — MESURÉ (390 × 844) : à l'ouverture du rayon PEINTURES, l'image qui vient de replacer la liste et les rayons (GBQ.lay changé) les remesurait
+     aussitôt : une SECONDE mise en page d'affilée, 20 ms au Mac (83 pastilles). Cette image-là garde les boîtes d'avant ; la suivante les relit, la page déjà mise en place. Pas pendant le focus. */
+  {const tard9=GBQ._tard===1&&!GBQ.fa,fz9=(GBQ.fa||tard9)&&GBQ._pr0&&GBQ._ru0,pr=fz9?GBQ._pr0:(GBQ._pr0=pan.getBoundingClientRect()),ru=fz9?GBQ._ru0:(GBQ._ru0=une.getBoundingClientRect()),SH=0,sb=cou?H-14:pr.top-10;GBQ._tard=(tard9&&fz9)?2:0;
    const BD=!cou&&une.classList.contains('bandeau'),AC9=cou&&une.classList.contains('bqaCol');if(GBQ.s161&&GBQ.s161.visible===(BD||AC9))GBQ.s161.visible=!(BD||AC9); /* le 1.61 du mur tombait derrière BOUTIQUE et le bandeau : debout, il se retire (couché, il reste) */
    sk.style.left=(BD?12:ru.right+6)+'px';sk.style.right=(W-(cou?pr.left-8:W-12))+'px';sk.style.top=(sb-40)+'px';
    const A9=pan.classList.contains('bqaB')||pan.classList.contains('bqaC'),AB=pan.classList.contains('bqaB');
@@ -715,15 +717,27 @@ function bqAction(){const s=bqEtat(),k=bqCourant(),bt=document.getElementById('g
   if(k[0]==='v'&&bqBascule())return; /* voir LE BOUTON ATTEND LA CAISSE CHOISIE */
   if(s.e==='manque'){if(bt)gSecoue(bt);uiClic('refus');return;} // (2026-10-14, charte 6) l'état se lit AVANT le toucher : ni toast, ni achat
   if(s.e==='achat'&&k.indexOf('figure:')===0){figAchete(k.slice(7),bt);return;} // (2026-10-14) acheter une FIGURE
-  if(s.e==='figeq'||s.e==='figdes'){const id9=k.slice(7),c9=bqFigDir(id9);figEqToast(id9,c9);GBQ.rk='';try{gShopJour();}catch(e){}try{garFigEssai(id9,c9);}catch(e){}hap(8);return;} // (LES FIGURES v2) un emplacement
+  if(s.e==='figeq'||s.e==='figdes'){const id9=k.slice(7),c9=bqFigDir(id9);figEqToast(id9,c9);GBQ.rk='';try{gShopJour();}catch(e){}try{garFigEssai(id9,c9);}catch(e){}hap(8);if(s.e==='figeq')bqParcours('figure',1500);return;} // (LES FIGURES v2) un emplacement
   if(s.e==='achat'){const b=$('gBuy');if(b)b.click();try{uiGarde(450);}catch(e){}return;} /* (2026-12-09, passe debug Vercel) le 2e tap d'un double-tap sur ACHETER (aile, peinture en argent du jeu) tombait sur DÉSÉQUIPER et retirait l'objet tout juste payé : on avale les vrais clics 450 ms, comme aux changements d'écran */
-  if(s.e==='equip'){if(k[0]==='v'){const i=+k.slice(2);if(garEquipeCaisse(i))garageShow(i);}else{const o=bqCos(k),j=COSM[o.cat].indexOf(o.d);if(garEquipeHabit(o.cat,j)){shopShow(o.cat,j);try{bqOutil(o.cat,'serre',o.d,null);}catch(e){}}}try{hap(8);}catch(e){}return;}
+  if(s.e==='equip'){if(k[0]==='v'){const i=+k.slice(2);if(garEquipeCaisse(i)){garageShow(i);bqParcours('voiture',900);}}else{const o=bqCos(k),j=COSM[o.cat].indexOf(o.d);if(garEquipeHabit(o.cat,j)){shopShow(o.cat,j);try{bqOutil(o.cat,'serre',o.d,null);}catch(e){}bqParcours(o.cat,900);}}try{hap(8);}catch(e){}return;}
   if(s.e==='desequip'){const o=bqCos(k),j=COSM[o.cat].indexOf(o.d);bqOutil(o.cat,'retire',o.d,function(){if(shopEquip(o.cat,0)){SHOP.prev=null;try{buildCar(CARS[equippedCar()]);}catch(e){}shopShow(o.cat,j);try{if(SONV2)sfx('ui.off');}catch(e){}}try{gShopJour();}catch(e){}});try{hap(6);}catch(e){}return;}
   if(s.e==='mis'){m2VaMission(s.m);return;} // (2026-10-16) VOIR LA MISSION : l'écran MISSIONS, la mission suivie
   if(s.e==='chat'){const ci=chatPackI();if(ci<0)return;GBQ.cat='achat';GBQ.ong='cat';GBQ.rk='';bqEssaie('v:'+ci);uiClic('nav');return;} // (2026-10-18 soir) AVEC LE CHAT : l'offre du chat, rayon ACHAT
   if(s.e==='sec'){if(bt)gSecoue(bt);uiClic('refus');return;}
   if(s.e==='defi'){if(bt)gSecoue(bt);uiClic('refus');if(k[0]==='v')toast(pxi('verrou')+' '+String(carUnlockText(+k.slice(2))).replace(/</g,'&lt;'));return;}
-  try{uiClic('nav');}catch(e){}}
+  try{uiClic('nav');}catch(e){}
+  if(s.e==='eq')bqParcours(GBQ.cat,160);} /* (2026-12-12, LE PARCOURS) ÉQUIPÉE ✓ : le joueur garde ce qu'il a — la touche le mène au rayon suivant */
+/* ===== LE PARCOURS (2026-12-12, Sacha : « tu choisis ta voiture, ça t'amène directement dans l'onglet suivant : ta peinture, tes ailes, ta figure — automatique — et une fois ta figure choisie, tu arrives dans la boutique ») =====
+   Un objet ÉQUIPÉ par le bouton d'action (une caisse, une peinture, une aile, une figure posée sur un geste) fait passer au rayon suivant, dans l'ordre des touches (BQ_CATS : VOITURES,
+   PEINTURES, AILES, FIGURES, puis ACHAT, le caddie). Le bouton ÉQUIPÉE ✓ (ce que le joueur porte déjà) y mène aussi, tout de suite. `ms` : le temps de voir le geste (les bras qui serrent, la caisse qui change, la figure essayée). Rien si le joueur a changé de
+   rayon ou quitté la boutique entre-temps ; le passage est le toucher de la touche elle-même (même son, même garde). Retirer un objet ou acheter n'avance pas. `?sans=parcours` = rester sur le rayon. */
+const BQ_PARCOURS=!/[?&]sans=[^&]*parcours/.test(location.search);
+function bqParcours(cat,ms){if(!BQ_PARCOURS)return;const i=BQ_CATS.findIndex(function(c){return c[0]===cat;}),n=i>=0&&BQ_CATS[i+1];if(!n)return;
+  const j=bqParcours._j=(bqParcours._j|0)+1;let essais=0;
+  const va=function(){if(bqParcours._j!==j||!garageOn||!GBQ.on||!GBQ.panOn||GBQ.cat!==cat)return; /* un autre choix, un autre rayon, la boutique quittée : on ne tire pas le joueur ailleurs */
+    const b=document.querySelector('#gBqCats button[data-c="'+n[0]+'"]');if(!b)return;b.click();
+    if(GBQ.cat===cat&&++essais<6)setTimeout(va,220);}; /* la touche a refusé (une transition, la garde des clics) : on réessaie un peu */
+  setTimeout(va,ms||900);}
 /* LES FIGURES AU SHOP ET À L'INVENTAIRE (2026-10-14) — possédées : SAVE.d.figs ; achetées en pièces (la banque) ; toucher = la caisse la fait */
 function figAchat(i){const d=COSM.figure[i];if(!d||!d.p)return {ok:false,raison:'pas-a-vendre'};if(figPossede(d.id))return {ok:false,raison:'deja-possedee'};
   if(bank()<d.p)return {ok:false,raison:'fonds-insuffisants',manque:d.p-bank()};

@@ -61,7 +61,7 @@ function traduisGroupe(spec,corps,tout){   // corps : le groupe dont les enfants
 function traduisLangage(spec){traduisGroupe(spec,carBody,carGroup);}
 let MOT_SPEC=null; /* (2026-11-05) la fiche de la caisse en construction : les cotes des LIVRÉES (voir economie/livrees.js) — déclarée ICI, buildCar tourne au chargement avant la boutique */
 function buildCar(spec){
-  if(SHCH&&SHCH.on&&!SHCH.dedans){SHCH.on=false;carGroup.visible=SHCH.vis;} /* (2026-11-19, boutiquegel) quelqu'un d'autre bâtit une caisse pendant la chaîne des photos de la boutique : c'est la sienne qui reste (voir LA BOUTIQUE SANS À-COUPS, boutique.js) */
+  if(SHCH&&SHCH.on&&!SHCH.dedans){SHCH.on=false;carGroup.visible=SHCH.vis;dblFin();} /* (2026-11-19, boutiquegel) quelqu'un d'autre bâtit une caisse pendant la chaîne des photos de la boutique : c'est la sienne qui reste (voir LA BOUTIQUE SANS À-COUPS, boutique.js) */
   if(!carFicheOk(spec)){console.warn('CASH CAR : « '+((spec&&spec.name)||'?')+' » n\'a pas de fiche (caisse retirée) — LA HONTE à la place');spec=CARS[0];}
   MOT_SPEC=spec; // (2026-11-05) les cotes de la caisse pour les LIVRÉES (voir livrees.js)
   // ⚠ LES PIÈCES LOW-POLY SE LIBÈRENT : chaque caisse a SA géométrie (plusieurs milliers de facettes)
@@ -71,12 +71,12 @@ function buildCar(spec){
   // photo de la boutique) : les tampons GPU grossissaient d'une partie à l'autre. Tout part, SAUF le partagé (boule des gabarits,
   // tuyères) et la géométrie commune des sprites ; les MATIÈRES attendent une construction de plus avant d'être libérées : leurs
   // programmes restent chauds, pas de recompilation à chaque caisse.
-  for(const m of CAR_VIEUX)if(!carGarde(m))m.dispose();CAR_VIEUX.length=0; // (chasse aux gels) sauf la gardienne de chaque programme
-  carGroup.traverse(o=>{if(o.geometry&&!o.isSprite&&o.geometry!==SPH9&&o.geometry!==jetGeo)o.geometry.dispose();
+  for(const m of CAR_VIEUX)if(!carGarde(m)){if(DOUBL&&DOUBL.on&&DOUBL.mats&&DOUBL.mats.has(m))DOUBL.jM.push(m);else m.dispose();}CAR_VIEUX.length=0; /* (2026-12-12) LA DOUBLURE (boutique.js) porte encore ces matières : elles partent avec elle */ // (chasse aux gels) sauf la gardienne de chaque programme
+  carGroup.traverse(o=>{if(o.geometry&&!o.isSprite&&o.geometry!==SPH9&&o.geometry!==jetGeo)geoJette(o.geometry);
     if(o.isInstancedMesh)o.dispose(); // (2026-10-12, passe qualité) les tampons d'INSTANCES (flammes de LA FOURNAISE, écume de LA DÉFERLANTE, gouttes de LA MERCURE) partaient au ramasse-miettes, pas au GPU
     const mm=Array.isArray(o.material)?o.material:[o.material];
     for(const m of mm)if(m&&m!==jetShellM&&m!==jetCoreM&&m!==jetGlowM&&!(m.userData&&m.userData.plq)&&CAR_VIEUX.indexOf(m)<0)CAR_VIEUX.push(m);}); // (2026-10-17) les deux matières de LA PLAQUE sont partagées par toutes les caisses : jamais libérées (voir PLQ)
-  for(const pc of CAR_PIECES)if(!pc[0].parent)pc[0].traverse(o=>{if(o.geometry&&!o.isSprite&&o.geometry!==SPH9&&o.geometry!==jetGeo)o.geometry.dispose();}); // (2026-09-27) les pièces d'origine SOUDÉES (détachées) : leurs matières sont celles des soudures, déjà relevées
+  for(const pc of CAR_PIECES)if(!pc[0].parent)pc[0].traverse(o=>{if(o.geometry&&!o.isSprite&&o.geometry!==SPH9&&o.geometry!==jetGeo)geoJette(o.geometry);}); // (2026-09-27) les pièces d'origine SOUDÉES (détachées) : leurs matières sont celles des soudures, déjà relevées
   CAR_PIECES.length=0;ESSIEUX.length=0;
   while(carGroup.children.length)carGroup.remove(carGroup.children[0]);
   while(carBody.children.length)carBody.remove(carBody.children[0]);
@@ -421,5 +421,16 @@ function buildCar(spec){
   caisseSoude();{const pd9=cosmSur('peinture');if(pd9&&pd9.mot)try{motTouffes(carBody,pd9.mot);}catch(e){console.warn('touffes',e);}} /* (2026-11-01) les touffes de la MOUSSE : du relief sur la tôle, posé APRÈS la soudure (elle fond les pièces de la caisse) */ // (2026-09-27, passe perf iPhone) ce qui ne bouge jamais est soudé par matière — voir « LA CAISSE EN UN MINIMUM DE DESSINS »
   try{feuxLed(spec,hlM,tlM);}catch(e){console.warn('feux',e);} // (2026-10-20) l'étude des feux en LED, `?feux=1|2` (voir FEUXL) — sans paramètre, rien ne change
   try{MOBA_ombreBatit();}catch(e){console.warn('moba ombre',e);} /* (2026-11-07, passe perf 3, P3) l'ombre de la caisse en un minimum de dessins (mandataires d'ombre, repris de la branche mobile-perf) : voir moba-ombre.js — `?moba_ombre=0` = avant */
+  try{buildCar._sig=carSig(spec);}catch(e){buildCar._sig=null;} /* (2026-12-12) voir LA CAISSE GARDÉE, juste dessous */
 }
+/* ===== LA CAISSE GARDÉE (2026-12-12, optimisation finale — Sacha : « quand tu ouvres les ailes et les figures, il y a toujours des freezes ») =====
+   MESURÉ (390 × 844) : toucher un rayon de la boutique (PEINTURES, AILES, FIGURES) appelait shopShow, qui REBÂTIT la caisse du plateau à chaque fois — 261 géométries
+   jetées, 721 tampons refaits, 30 calculs de normales, 20 à 37 ms d'un bloc DANS le toucher sur un ordinateur (bien plus sur un téléphone chaud ou en économie
+   d'énergie) — alors que la caisse est la même : même fiche, même peinture, même aile, même traînée. buildCar note donc CE QU'IL VIENT DE BÂTIR (carSig : la fiche,
+   ce que la caisse porte — essai compris, par cosm —, le vernis du studio, l'état de la partie) ; shopShow ne rebâtit que si cela a changé. Une pastille, une aile ou
+   une traînée ESSAYÉE change la signature : elle se pose comme avant. `?sans=caissegardee` = rebâtir à chaque fois, comme avant. */
+const CAISSE_GARDEE=!/[?&]sans=[^&]*caissegardee/.test(location.search);
+function carSig(spec){const id=function(c){const d=cosmSur(c);return d?d.id:'-';};
+  return [spec&&spec.name,id('peinture'),id('trainee'),id('aile'),FSTU.on?1:0,FSTU.garage?1:0,started?1:0,gameOver?1:0].join('|');}
+function carDejaBatie(spec){if(!CAISSE_GARDEE||(SHCH&&SHCH.on)||!buildCar._sig||!carBody||carBody.parent!==carGroup||!carFicheOk(spec))return false;try{return buildCar._sig===carSig(spec);}catch(e){return false;}}
 /* <<<FIN VOITURES>>> */

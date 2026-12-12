@@ -192,12 +192,56 @@ function shopPhotoVeut(i){if(SHQ.q.indexOf(i)<0)SHQ.q.push(i);if(!SHQ.on){SHQ.on
 const BQGEL=!/[?&]sans=[^&]*boutiquegel/.test(location.search);
 var SHCH={on:false,av:null,vis:true,dedans:false,n:0,fins:0};
 function shopChaineFin(){if(!SHCH.on)return;SHCH.on=false;SHCH.fins++;const av=SHCH.av;
-  SHCH.dedans=true;try{buildCar(CARS[(av!=null&&av>=0&&av<CARS.length)?av:equippedCar()]);}catch(e){console.warn('shopChaineFin',e);}finally{SHCH.dedans=false;}carGroup.visible=SHCH.vis;}
+  SHCH.dedans=true;try{buildCar(CARS[(av!=null&&av>=0&&av<CARS.length)?av:equippedCar()]);}catch(e){console.warn('shopChaineFin',e);}finally{SHCH.dedans=false;}carGroup.visible=SHCH.vis;dblFin(true);}
 function photoHorsChaine(){if(SHCH&&SHCH.on&&!SHCH.dedans)shopChaineFin();} /* une photo demandée hors de la chaîne (fenêtre d'achat, garage…) : la caisse du menu d'abord, elle lit carGroup.userData.lvl */
 function shopChainePrend(f){ /* une photo dans la chaîne : la caisse du menu n'est pas remise derrière, la caisse photographiée reste, cachée sous la page */
   if(!SHCH.on){SHCH.on=true;SHCH.av=carGroup.userData.lvl;SHCH.vis=carGroup.visible;}
   SHCH.dedans=true;PHOTO.chaine=true;try{f();}finally{PHOTO.chaine=false;SHCH.dedans=false;}
-  if(SHCH.on)carGroup.visible=false;SHCH.n++;}
+  if(SHCH.on&&!DOUBL.on)carGroup.visible=false;SHCH.n++;}
+/* ===== LA DOUBLURE (2026-12-12, optimisation finale — Sacha : « quand tu ouvres les ailes et les figures, il y a toujours des freezes ») =====
+   MESURÉ (390 × 844, au Mac) : un rayon ouvert, la file des photos (photoTour) prend les vignettes une par une — la caisse du joueur dans chaque peinture, sous chaque aile,
+   dans chaque figure. Chacune bâtissait DEUX caisses (celle de la photo, puis celle du plateau remise aussitôt : 8 à 25 ms) et l'image suivante du rayon repayait la caisse
+   remise (géométries renvoyées à la puce, matières neuves : 15 à 34 ms au lieu de 3) : ~55 ms d'à-coup par vignette, la caisse qui tourne sur le plateau s'arrête à chacune.
+   Désormais, pour toutes les vignettes de cette file (la caisse du joueur habillée autrement, ou une autre caisse : vitrine, catalogue), le plateau montre une DOUBLURE le temps de la série :
+   les pièces visibles de la caisse du plateau, à l'identique (mêmes géométries, mêmes matières, déjà sur la puce), posées dans un groupe qui recopie à chaque image la place
+   de carGroup et de carBody (le plateau qui tourne, une figure, les bras). La vraie caisse attend, cachée (DOUBL.cache), et sert aux photos, enchaînées comme sous la page de la
+   boutique (shopChainePrend) : une caisse bâtie par vignette au lieu de deux, rien à renvoyer à la puce. La caisse du plateau n'est rebâtie qu'UNE fois, à la fin de la série
+   (file vide, 0,4 s sans photo, garage quitté) ou dès que quelqu'un bâtit une caisse (un essai, un achat : buildCar rompt la chaîne). Tant que la doublure tient, la boîte et
+   le dessous, le gabarit et le vernis de la caisse (figBoite, bqDessous, garGabarit, FSTU) gardent ceux de la caisse du plateau. `?sans=doublure` = comme avant. Banc : dbgDoublure(). */
+const DOUBL_OK=!/[?&]sans=[^&]*doublure/.test(location.search),DOUBL_TENUE=400;
+var DOUBL={on:false,g:null,b:null,cache:null,par:null,geos:null,mats:null,jG:[],jM:[],der:0,n:0,fins:0,pieces:0};
+function geoJette(x){if(DOUBL&&DOUBL.on&&DOUBL.geos&&DOUBL.geos.has(x))DOUBL.jG.push(x);else x.dispose();} /* (buildCar) une géométrie que la doublure porte encore part avec elle */
+function dblDebut(){if(DOUBL.on)return true;if(SHCH.on||!carGroup.parent||carGroup.parent!==scene||carBody.parent!==carGroup)return false;
+  try{carGroup.updateMatrixWorld(true);
+    const g=new THREE.Group(),b=new THREE.Group(),iG=new THREE.Matrix4().copy(carGroup.matrixWorld).invert(),iB=new THREE.Matrix4().copy(carBody.matrixWorld).invert(),geos=new Set(),mats=new Set();let n=0;g.add(b);
+    carGroup.traverse(function(o){if(!(o.isMesh||o.isSprite||o.isPoints||o.isLine))return;if(o.material&&o.material.colorWrite===false)return; /* les mandataires d'ombre (moba-ombre.js) : défaits à la prochaine caisse bâtie, la doublure porte son ombre par ses pièces */let corps=false;for(let q=o;q&&q!==carGroup;q=q.parent){if(!q.visible)return;if(q===carBody)corps=true;}
+      let p;if(o.isInstancedMesh){p=new THREE.InstancedMesh(o.geometry,o.material,o.count);p.instanceMatrix=o.instanceMatrix;if(o.instanceColor)p.instanceColor=o.instanceColor;}
+      else if(o.isSprite){p=new THREE.Sprite(o.material);p.center.copy(o.center);}
+      else p=new o.constructor(o.geometry,o.material);
+      p.matrixAutoUpdate=false;p.matrix.multiplyMatrices(corps?iB:iG,o.matrixWorld);p.castShadow=o.castShadow;p.receiveShadow=o.receiveShadow;p.renderOrder=o.renderOrder;p.frustumCulled=o.frustumCulled;p.layers.mask=o.layers.mask;p.userData=o.userData;
+      if(Object.prototype.hasOwnProperty.call(o,'onBeforeRender'))p.onBeforeRender=o.onBeforeRender;if(Object.prototype.hasOwnProperty.call(o,'onAfterRender'))p.onAfterRender=o.onAfterRender;
+      if(o.customDepthMaterial)p.customDepthMaterial=o.customDepthMaterial;if(o.customDistanceMaterial)p.customDistanceMaterial=o.customDistanceMaterial;
+      (corps?b:g).add(p);n++;if(o.geometry&&!o.isSprite)geos.add(o.geometry);const mm=Array.isArray(o.material)?o.material:[o.material];for(const m of mm)if(m)mats.add(m);});
+    g.updateMatrixWorld=function(f){this.position.copy(carGroup.position);this.quaternion.copy(carGroup.quaternion);this.scale.copy(carGroup.scale);this.visible=carGroup.visible;
+      b.position.copy(carBody.position);b.quaternion.copy(carBody.quaternion);b.scale.copy(carBody.scale);THREE.Object3D.prototype.updateMatrixWorld.call(this,f);};
+    if(!DOUBL.cache){DOUBL.cache=new THREE.Group();DOUBL.cache.visible=false;scene.add(DOUBL.cache);SCENE_TOUJOURS.add(DOUBL.cache);} /* la matrice de carGroup reste LUE, même cachée (voir scene.updateMatrixWorld) */
+    DOUBL.par=carGroup.parent;DOUBL.g=g;DOUBL.b=b;DOUBL.geos=geos;DOUBL.mats=mats;DOUBL.jG.length=0;DOUBL.jM.length=0;DOUBL.pieces=n;
+    DOUBL.wT=wingT;DOUBL.forme=carGroup.userData.shape;DOUBL.cache.add(carGroup);DOUBL.par.add(g);SCENE_TOUJOURS.add(g);DOUBL.on=true;DOUBL.n++;DOUBL.der=performance.now();return true;
+  }catch(e){console.warn('doublure',e);return false;}}
+function dblFin(rebatie){if(!DOUBL||!DOUBL.on)return;DOUBL.on=false;DOUBL.banc=false;DOUBL.fins++;
+  if(rebatie&&typeof DOUBL.wT==='number')wingT=DOUBL.wT; /* la caisse du plateau vient d'être rebâtie (shopChaineFin) : ses ailes reprennent où la doublure les montrait (buildCar les replie, wingT = 0), la boucle les pose avant le rendu */
+  try{(DOUBL.par||scene).add(carGroup);}catch(e){console.warn('doublure',e);}
+  const g=DOUBL.g;DOUBL.g=DOUBL.b=null;if(g){SCENE_TOUJOURS.delete(g);if(g.parent)g.parent.remove(g);g.traverse(function(p){if(p.isInstancedMesh)try{p.dispose();}catch(e){}});}
+  for(const x of DOUBL.jG)try{x.dispose();}catch(e){}DOUBL.jG.length=0;
+  for(const m of DOUBL.jM)if(CAR_VIEUX.indexOf(m)<0)CAR_VIEUX.push(m);DOUBL.jM.length=0; /* les matières de la caisse d'avant : libérées à la prochaine caisse bâtie, comme toujours (leurs programmes restent chauds) */
+  DOUBL.geos=DOUBL.mats=null;}
+function dblRend(){if(DOUBL&&DOUBL.on&&!DOUBL.banc)shopChaineFin();} /* la série est finie : la caisse du plateau revient, la doublure part */
+function dblAttend(a9){return DOUBL_OK&&!DOUBL.on&&!!carWingL&&wingT>.03&&wingT<.97;} /* les ailes du plateau se déplient ou se replient (0,6 s après un rayon ouvert, une aile posée) : la doublure les figerait à mi-course — la photo attend qu'elles soient posées */
+function dblPeut(a9){return DOUBL_OK&&garageOn&&!(started&&!gameOver)&&(DOUBL.on||(!SHCH.on&&dblDebut()));} /* toute vignette prise par la file de l'atelier : la caisse du joueur habillée autrement (aile, peinture, figure) comme une autre caisse (vitrine, catalogue) */
+window.dbgDoublure=function(c){ /* (banc) 'tiens' : la doublure posée sans photo, tenue jusqu'à 'rends' (comparer les deux à l'œil) */
+  if(c==='tiens'&&!DOUBL.on&&dblDebut()){SHCH.on=true;SHCH.av=carGroup.userData.lvl;SHCH.vis=carGroup.visible;DOUBL.banc=true;}
+  if(c==='rends'){DOUBL.banc=false;dblRend();}
+  return {ok:DOUBL_OK,on:DOUBL.on,series:DOUBL.n,fins:DOUBL.fins,pieces:DOUBL.pieces,chaine:SHCH.on,parent:carGroup.parent===scene?'scene':carGroup.parent===DOUBL.cache?'cache':carGroup.parent?'autre':'aucun'};}; /* (banc) */
 window.dbgShopChaine=function(){return {ok:BQGEL,on:SHCH.on,baties:SHCH.n,fins:SHCH.fins,file:SHQ.q.slice()};}; /* (banc) */
 function shopPhotoTour(){
   const sc=document.getElementById('mShop');

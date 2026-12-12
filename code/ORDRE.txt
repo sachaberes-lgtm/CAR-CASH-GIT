@@ -67,6 +67,7 @@ css/boutique-reprise.css             # <style id="bqReprise"> : LA BOUTIQUE REPR
 css/boutique-a-iphone.css            # <style id="bqA"> : LA BOUTIQUE, VERSION A POUR IPHONE (2026-11-10) — la scène prend la place, la liste en bande (debout) ou colonne étroite (couché), flèches du plateau
 css/pc-clavier.css                   # <style id="pcClavierCss"> : LA VRAIE VERSION PC (2026-11-16) — le pouce et le volant effacés, les touches du clavier à l'écran
 css/reglage-image.css                # <style id="reglageImage"> : HAUTE / BASSE (2026-11-14) — le réglage IMAGE du téléphone en choix à deux positions, sa ligne d'explication (réglages + pause couchée)
+css/optimisation-finale.css          # <style id="optiFinale"> : L'OPTIMISATION FINALE DU MOBILE (2026-12-12) — les peintures glissent sous le doigt, plus d'aimant dans le nuancier, la bande rognée à ses coins, plus de carte coupée en bas
 page/ecrans-menus.html               # HTML : hub du garage, plaque, moteur atteint, coque mobile (accueil, mort, modes, boutique, réglages, pause)
 page/bibliotheques.html              # <script src> : three.js, figures, sons, post-traitement — et l'ouverture du <script> du jeu
 interface/icones-fenetre.js          # ouverture du jeu (function, 'use strict'), icônes pixel, la fenêtre du jeu

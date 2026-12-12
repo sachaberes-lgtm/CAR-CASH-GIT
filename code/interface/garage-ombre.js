@@ -9,6 +9,7 @@
    caisse ; `figOmbre.O` garde le résultat (lu par updateContactShadow). Banc : `dbgFigOmbre()`. */
 function figBoite(force){ // la boîte des pièces pleines de la caisse (repère caisse), relevée par caisse (`userData.gen`, posé par buildCar) et rafraîchie toutes les 1,5 s
   const g=carGroup.userData.gen||0,now=performance.now(),B=figBoite._b||(figBoite._b={g:-1,t:0,ok:false,min:new THREE.Vector3(),max:new THREE.Vector3()});
+  if(!force&&DOUBL&&DOUBL.on&&B.g>=0)return B.ok?B:null; /* (2026-12-12) LA DOUBLURE : la boîte de la caisse du plateau, pas celle de la caisse qu'on photographie */
   if(!force&&B.g===g&&(B.ok?now-B.t<1500:now-B.t<400))return B.ok?B:null; // une caisse encore vide : on ne réessaie pas à chaque image
   B.g=g;B.t=now;
   const inv=figBoite._i||(figBoite._i=new THREE.Matrix4()),M=figBoite._m||(figBoite._m=new THREE.Matrix4()),bb=figBoite._bb||(figBoite._bb=new THREE.Box3()),b9=figBoite._b9||(figBoite._b9=new THREE.Box3());
