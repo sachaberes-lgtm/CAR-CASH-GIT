@@ -4,28 +4,41 @@
   "Fait par ml/usine/echelle.js (ne pas ecrire a la main) : l'echelle a plat. « pilote » est un fichier de ml/paquet. Mode d'emploi : ml/paquet/LISEZ-MOI.md."
  ],
  "classes": {
-  "E": [],
-  "D": [
-   "debutant",
-   "apprenti"
+  "E": [
+   "premiers-pas",
+   "debutant"
   ],
-  "C": [
+  "D": [
+   "apprenti",
    "amateur"
   ],
-  "B": [
+  "C": [
    "confirme",
    "tout-public"
   ],
+  "B": [],
   "A": [],
-  "S": [
-   "expert"
-  ]
+  "S": []
  },
  "bots": [
   {
-   "niveau": "debutant",
-   "classe": "D",
+   "niveau": "premiers-pas",
+   "classe": "E",
    "rang": 1,
+   "id": "07b5656561d3",
+   "palierVise": 3,
+   "palierMoyen": 3.13,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/premiers-pas-07b56565.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "debutant",
+   "classe": "E",
+   "rang": 2,
    "id": "5496b5626f1d",
    "palierVise": 5,
    "palierMoyen": 4.84,
@@ -39,7 +52,7 @@
   {
    "niveau": "apprenti",
    "classe": "D",
-   "rang": 2,
+   "rang": 3,
    "id": "6d76492dc893",
    "palierVise": 7,
    "palierMoyen": 6.78,
@@ -52,8 +65,8 @@
   },
   {
    "niveau": "amateur",
-   "classe": "C",
-   "rang": 3,
+   "classe": "D",
+   "rang": 4,
    "id": "cf8ab8961b2c",
    "palierVise": 9,
    "palierMoyen": 8.59,
@@ -66,8 +79,8 @@
   },
   {
    "niveau": "confirme",
-   "classe": "B",
-   "rang": 4,
+   "classe": "C",
+   "rang": 5,
    "id": "b023a4927394",
    "palierVise": 10,
    "palierMoyen": 10.19,
@@ -80,8 +93,8 @@
   },
   {
    "niveau": "tout-public",
-   "classe": "B",
-   "rang": 5,
+   "classe": "C",
+   "rang": 6,
    "id": "81d95bc8ff16",
    "palierVise": 11,
    "palierMoyen": 11.41,
@@ -91,22 +104,7 @@
    "pilote": "pilotes/tout-public-81d95bc8ff16.js",
    "suit": "tout-public",
    "aJour": true
-  },
-  {
-   "niveau": "expert",
-   "classe": "S",
-   "rang": 7,
-   "id": "892c70a351e4",
-   "palierVise": 30,
-   "palierMoyen": 30,
-   "main": "robot",
-   "decision": 3,
-   "appui": 2,
-   "pilote": "pilotes/expert-892c70a351e4.js",
-   "suit": "expert",
-   "suppose": true,
-   "aJour": true
   }
  ],
- "ecrit": "2026-12-12T11:38:10.120Z"
+ "ecrit": "2026-12-12T12:14:10.484Z"
 }

@@ -28,6 +28,27 @@ const mainDe=b=>b.main&&b.main.type==='robot'?b.main:{type:'humain',decision:6,a
 const marque=m=>m.type==='robot'?'robot'+m.decision+'x'+m.appui:'humain';
 /* (12/12) les six classes du multijoueur, de la plus faible a la plus forte : chaque barreau en porte une ("classe") */
 const CLASSES=['E','D','C','B','A','S'],FC=path.join(DE,'classes.json');
+/* (12/12, Sacha : « B couvre 15-20, A 20-25, S les bots des paliers 25 a 30 », sans la main de robot) LA CLASSE D'UN BARREAU SE LIT DANS SA
+   MESURE : la tranche ou tombe son palier moyen ([de, a[ ; reglable dans echelle.json, "classes"). Un barreau a main de robot n'a pas de
+   classe : il reste dans l'echelle pour memoire, le jeu ne le propose pas. Les rangs suivent le palier moyen mesure. */
+const BORNES={E:[0,5],D:[5,10],C:[10,15],B:[15,20],A:[20,25],S:[25,31]};
+const mesure=b=>!!(b.mesure&&Array.isArray(b.mesure.paliers)&&b.mesure.paliers.length);
+const robot=b=>!!(b.main&&b.main.type==='robot');
+function classeDe(E,b){
+  if(!mesure(b)||robot(b)||b.mesure.suppose)return null;
+  const K=E.classes||BORNES,p=b.mesure.palierMoyen;
+  for(const c of CLASSES)if(K[c]&&p>=K[c][0]&&p<K[c][1])return c;
+  return null;
+}
+/* pose la classe et le rang de chaque barreau d'apres sa mesure ; rend vrai si quelque chose a change */
+function ranger(E){
+  const avant=JSON.stringify(E.barreaux.map(b=>[b.nom,b.rang,b.classe||null]));
+  if(!E.classes)E.classes=BORNES;
+  const cle=b=>robot(b)?1000:mesure(b)?b.mesure.palierMoyen:500+b.rang;      /* mesures d'abord, par palier ; pas encore mesures ; robots en dernier */
+  E.barreaux.sort((a,b)=>cle(a)-cle(b)||a.rang-b.rang);
+  E.barreaux.forEach((b,i)=>{b.rang=i+1;const c=classeDe(E,b);if(c)b.classe=c;else delete b.classe;});
+  return JSON.stringify(E.barreaux.map(b=>[b.nom,b.rang,b.classe||null]))!==avant;
+}
 /* le pilote d'un barreau : {id, rel (dans ml/paquet), fichier, texte} ; LEVE s'il manque */
 function pilote(b,I){
   let rel=b.pilote,id=b.id;
@@ -80,6 +101,7 @@ function mesurer(){
     else if(b.mesure&&b.mesure.suppose&&b.mesure.sha===P.sha)console.log('  '+b.nom+' : toujours pose au palier '+U.fr(b.mesure.palierMoyen)+' (suppose ; --avec-robot pour le mesurer)');
     else console.log('  ⚠ '+b.nom+' : pas de mesure (relancer sans --sans-jouer)');
   }
+  if(ranger(E))change=true;
   if(change){E.barreaux.sort((a,b)=>a.rang-b.rang);E.instrument=Object.assign({cle:k,jeu:U.shaJeu()},I);E.ecrit=new Date().toISOString();U.ecrireJson(FE,E);console.log('ml/paquet/echelle/echelle.json ecrit.');}
   if(ecrireClasses(E,X))console.log('ml/paquet/echelle/classes.json ecrit.');
   return E;
@@ -90,7 +112,7 @@ function mesurer(){
 function classes(E,X){
   const bots=[];
   for(const b of E.barreaux.slice().sort((a,c)=>a.rang-c.rang)){
-    const m=b.mesure;if(!m||!Array.isArray(m.paliers)||!m.paliers.length)continue;
+    const m=b.mesure;if(!mesure(b)||!b.classe)continue;
     let P;try{P=pilote(b,X);}catch(e){continue;}
     const main=mainDe(b);
     bots.push({niveau:b.nom,classe:b.classe||null,rang:b.rang,id:P.id,palierVise:Math.max(1,Math.min(30,Math.round(m.palierMoyen))),palierMoyen:m.palierMoyen,
@@ -111,8 +133,8 @@ function verifier(){
   const X=index(),I=instrument(),k=cle(I),{charger}=require(path.join(BOT,'piloter'));
   const rangs=E.barreaux.map(b=>b.rang),noms=E.barreaux.map(b=>b.nom);
   dire(new Set(rangs).size===rangs.length&&new Set(noms).size===noms.length&&rangs.every(Number.isInteger),'echelle : '+E.barreaux.length+' barreaux, rangs et noms distincts');
-  dire(E.barreaux.every(b=>CLASSES.indexOf(b.classe)>=0),'echelle : chaque barreau a sa classe ('+CLASSES.join(', ')+')');
-  {const T=E.barreaux.slice().sort((a,c)=>a.rang-c.rang).map(b=>CLASSES.indexOf(b.classe));dire(T.every((c,i)=>i===0||c>=T[i-1]),'echelle : les classes montent avec les rangs');}
+  dire(E.barreaux.every(b=>(b.classe||null)===classeDe(E,b)),'echelle : chaque barreau mesure porte la classe de son palier moyen ('+CLASSES.map(c=>c+' '+(E.classes||BORNES)[c][0]+'-'+Math.min(30,(E.classes||BORNES)[c][1])).join(', ')+')');
+  {const V=CLASSES.filter(c=>!E.barreaux.some(b=>b.classe===c));if(V.length)lignes.push('  note classe(s) sans bot mesure : '+V.join(', '));}
   let avant=-Infinity;
   for(const b of E.barreaux.slice().sort((a,c)=>a.rang-c.rang)){
     let P;try{P=pilote(b,X);}catch(e){dire(false,'barreau '+b.rang+' « '+b.nom+' » : '+e.message);continue;}
@@ -141,14 +163,14 @@ function tableau(){
       (m.suppose?'  (SUPPOSE, pas mesure)':'  median '+String(m.palierMedian).padStart(2)+' ('+m.q1+' a '+m.q3+'), vie '+String(Math.round(m.vieMoyenne_s)).padStart(3)+' s'))+'  — '+(b.dit||''));}
   return L;
 }
-module.exports={FORMAT,CLASSES,lire,verifier,mesurer,tableau,pilote,classes,ecrireClasses};
+module.exports={FORMAT,CLASSES,BORNES,lire,verifier,mesurer,tableau,pilote,classes,ecrireClasses,classeDe,ranger};
 if(require.main===module){
   const C=A[0]&&!/^--/.test(A[0])?A[0]:'tableau';
   try{
     if(C==='tableau')console.log(tableau().join('\n'));
     else if(C==='verifier'){const v=verifier();console.log(v.lignes.join('\n'));console.log(v.ok?'tout est bon':'IL Y A UN PROBLEME');process.exit(v.ok?0:1);}
     else if(C==='mesurer'){mesurer();console.log(tableau().join('\n'));}
-    else if(C==='classes'){const E=lire(),X=index();if(ecrireClasses(E,X))console.log('ml/paquet/echelle/classes.json ecrit.');const K=classes(E,X);
+    else if(C==='classes'){const E=lire(),X=index();if(ranger(E)){E.ecrit=new Date().toISOString();U.ecrireJson(FE,E);console.log('ml/paquet/echelle/echelle.json ecrit (rangs et classes).');}if(ecrireClasses(E,X))console.log('ml/paquet/echelle/classes.json ecrit.');const K=classes(E,X);
       for(const c of CLASSES)console.log('  classe '+c+' : '+(K.bots.filter(b=>b.classe===c).map(b=>b.niveau+' (palier '+U.fr(b.palierMoyen)+(b.suppose?' suppose':'')+', main '+b.main+', ml/paquet/'+b.pilote+')').join(' ; ')||'aucun barreau mesure'));}
     else{console.log('commande inconnue « '+C+' » : tableau, verifier, mesurer ou classes');process.exit(2);}
   }catch(e){console.log('⚠ '+e.message);process.exit(1);}

@@ -7,8 +7,74 @@
  "barreaux": [
   {
    "rang": 1,
+   "nom": "premiers-pas",
+   "dit": "le cerveau du bot officiel avec une main quatre fois plus lente qu'un joueur",
+   "source": "ml/ecurie/echelle/pilotes/main-x4.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/premiers-pas-07b56565.js",
+   "sha": "07b5656561d38fcfca1ae61a839cf8703996b170",
+   "id": "07b5656561d3",
+   "mesure": {
+    "id": "07b5656561d3",
+    "sha": "07b5656561d38fcfca1ae61a839cf8703996b170",
+    "main": "humain",
+    "palierMoyen": 3.13,
+    "palierMedian": 3,
+    "q1": 3,
+    "q3": 4,
+    "vieMoyenne_s": 46.96,
+    "courses": 32,
+    "ecartees": 0,
+    "coupees": 0,
+    "paliers": [
+     5,
+     3,
+     2,
+     3,
+     3,
+     3,
+     2,
+     3,
+     1,
+     2,
+     4,
+     1,
+     3,
+     3,
+     2,
+     5,
+     3,
+     3,
+     3,
+     3,
+     5,
+     4,
+     2,
+     4,
+     3,
+     6,
+     1,
+     4,
+     3,
+     3,
+     3,
+     5
+    ],
+    "jeu": "e7e1eed4718f",
+    "instrument": "1d38c72b39c3",
+    "date": "2026-12-12T11:55:06.019Z",
+    "source": "ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet (depart 6007104)"
+   },
+   "classe": "E"
+  },
+  {
+   "rang": 2,
    "nom": "debutant",
-   "classe": "D",
+   "classe": "E",
    "dit": "le cerveau du bot officiel avec une main plus lente qu'un joueur (reaction x 1,5)",
    "source": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
    "main": {
@@ -72,7 +138,7 @@
    }
   },
   {
-   "rang": 2,
+   "rang": 3,
    "nom": "apprenti",
    "classe": "D",
    "dit": "le bot officiel d'avant la selection (c0025), main humaine",
@@ -138,9 +204,9 @@
    }
   },
   {
-   "rang": 3,
+   "rang": 4,
    "nom": "amateur",
-   "classe": "C",
+   "classe": "D",
    "dit": "un ancien champion de la selection du Ryzen (f2eca54ee99c), main humaine",
    "source": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
    "main": {
@@ -204,9 +270,9 @@
    }
   },
   {
-   "rang": 4,
+   "rang": 5,
    "nom": "confirme",
-   "classe": "B",
+   "classe": "C",
    "dit": "le tout public d'avant (a87c5c961f95, generation 179 du Ryzen), main humaine",
    "source": "ml/paquet/pilotes/tout-public-a87c5c961f95.js",
    "main": {
@@ -270,9 +336,9 @@
    }
   },
   {
-   "rang": 5,
+   "rang": 6,
    "nom": "tout-public",
-   "classe": "B",
+   "classe": "C",
    "dit": "le titulaire tout public du paquet : il change quand l'usine en promeut un meilleur",
    "paquet": "tout-public",
    "main": {
@@ -333,10 +399,9 @@
    }
   },
   {
-   "rang": 6,
+   "rang": 7,
    "nom": "avance",
-   "classe": "A",
-   "dit": "le cerveau de l'expert du paquet, bride par une main aux limites humaines",
+   "dit": "le cerveau de l'expert du paquet avec une main aux limites humaines (main « machine », une decision toutes les 6 images)",
    "paquet": "expert",
    "main": {
     "type": "humain",
@@ -345,10 +410,23 @@
    }
   },
   {
-   "rang": 7,
+   "rang": 8,
+   "nom": "novice",
+   "dit": "le cerveau du bot officiel avec une main deux fois et demie plus lente qu'un joueur",
+   "source": "ml/ecurie/echelle/pilotes/main-x25.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/novice-3ed56cda.js",
+   "sha": "3ed56cdadec14f4c17b379582fd93d39a6cd6118",
+   "id": "3ed56cdadec1"
+  },
+  {
+   "rang": 9,
    "nom": "expert",
-   "classe": "S",
-   "dit": "l'expert du paquet avec sa main de robot : il change quand l'usine en promeut un meilleur",
+   "dit": "POUR MEMOIRE, jamais propose au joueur : l'expert du paquet avec sa main de robot (hors classe)",
    "paquet": "expert",
    "main": {
     "type": "robot",
@@ -413,5 +491,31 @@
   "tmax": 900,
   "regime": "allege"
  },
- "ecrit": "2026-12-12T11:32:03.857Z"
+ "ecrit": "2026-12-12T12:14:10.470Z",
+ "classes": {
+  "E": [
+   0,
+   5
+  ],
+  "D": [
+   5,
+   10
+  ],
+  "C": [
+   10,
+   15
+  ],
+  "B": [
+   15,
+   20
+  ],
+  "A": [
+   20,
+   25
+  ],
+  "S": [
+   25,
+   31
+  ]
+ }
 }
