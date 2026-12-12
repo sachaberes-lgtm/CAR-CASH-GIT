@@ -33,7 +33,7 @@ function Jeu(url,nom){
 }
 
 (async function(){
-  const S=await demarrer({port:0,fruitsBanc:'dbg',rangReposMs:0,chocs:false,cartes:['nuages'],coeurMs:30000,chargeMaxMs:90000,silence:true,classes:{E:{premier:900000,pas:900000}}}); /* sans couperet pendant le test (classe E : le dernier explose à 60 s) */
+  const S=await demarrer({port:0,pouvoirs:true,fruitsBanc:'dbg',rangReposMs:0,chocs:false,cartes:['nuages'],coeurMs:30000,chargeMaxMs:90000,silence:true,classes:{E:{premier:900000,pas:900000}}}); /* sans couperet pendant le test (classe E : le dernier explose à 60 s) */
   const url='ws://127.0.0.1:'+S.port,A=Jeu(url,'A'),B=Jeu(url,'B');
   let fini=true;
   try{

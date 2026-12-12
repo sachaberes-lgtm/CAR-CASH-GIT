@@ -163,6 +163,7 @@ const DTAP=/[?&]doubletap=ancien\b/.test(location.search)?{appui:240,entre:320,r
 function veqDoigt(bas){ /* LE DOUBLE-TAP (2026-10-14, Léo : « un trick qui s'actionne quand j'appuie deux fois rapidement sur le booster ») : deux appuis BREFS
    sur NITRO — le 1er de moins de DTAP.appui ms, le 2e moins de DTAP.entre ms après le début du 1er (voir LE DOUBLE-TAP PLUS TOLÉRANT). Lu aux événements (clavier, doigt, souris), joué par la boucle (`VEQ.dReq`). */
   const n=performance.now();
+  if(MULTI.on&&MULTI.D&&MULTI.D.actif&&!MULTI.D.lache){MULTI.D.nitro(!!bas);return;} /* (2026-12-12 nuit) à la ligne de départ du SURVIVANT, la NITRO joue le départ (chauffe, faux départ, figure au double tap) : multi/multi-depart.js, D.nitro */
   if(!bas){VEQ.dUp=n;return;}
   if(VEQ.dDn>0&&n-VEQ.dDn<DTAP.entre&&VEQ.dUp>=VEQ.dDn&&VEQ.dUp-VEQ.dDn<DTAP.appui){VEQ.dDn=0;VEQ.dReq=true;VEQ.dReqT=n;FX2.redP=0;nxfBoum(); /* (2026-11-10) le bouton NITRO répond au double-tap : une explosion légère (interface/boost-icones.js) */}
   else{VEQ.dDn=n;if(FIGV2.on&&mode==='fall')FX2.redP=n;} /* (2026-10-14, Sacha : « 1 seul tap permet de redresser la voiture ») — (2026-10-15, L'IMPULSION) le redressement ATTEND

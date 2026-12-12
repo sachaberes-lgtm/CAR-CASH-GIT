@@ -418,6 +418,7 @@ body.muEnCourse #plq{display:none!important}
 #multi .mdEtiq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:3px 5px;border:2px solid #ff3ec8;background:#141d3a;box-shadow:0 2px 0 #05060f;
   font-size:8px;line-height:1;letter-spacing:.06em;white-space:nowrap;will-change:transform}
 #multi .mdEtiq b{font-weight:normal}
+#multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} /* (2026-12-12) le compteur de mètres, en petit à côté du pseudo */
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
 @media (min-width:700px) and (min-height:600px){#multi .mdEtiq{font-size:10px;padding:4px 6px}}
 /* l'habillage du départ */
@@ -480,15 +481,16 @@ body.muEnCourse #plq{display:none!important}
 #multi #mdCmd small{display:none}
 #multi #mdCmd kbd{order:-1;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:26px;height:24px;padding:0 6px;font:inherit;font-size:10px;line-height:1;color:#17132b;
   background:#efeafb;border:2px solid #17132b;box-shadow:0 4px 0 #17132b}
-#multi #mdFig em{position:absolute;left:0;right:0;bottom:0;height:3px;background:#05060f;overflow:hidden}
-#multi #mdFig em i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd75e}
-#multi #mdCmd #mdGaz{display:none}
+#multi #mdGaz em{position:absolute;left:0;right:0;bottom:0;height:3px;background:#05060f;overflow:hidden}
+#multi #mdGaz em i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd75e}
+/* (2026-12-12 nuit, Sacha : « comme Mario Kart », « double tap ») UN seul bouton, NITRO, là dès la présentation ; sa jauge montre la nitro, puis la chauffe aux feux */
+#multi #mdGaz.chaud em i{background:#ff5a24}
 #multi #muDepart.feux #mdCmd #mdGaz{display:flex}
 #multi #mdGaz.tenu kbd,#multi #mdCmd button:active:not(:disabled) kbd{transform:translateY(3px);box-shadow:0 1px 0 #17132b;background:#ffd75e}
 #multi #mdCmd button:disabled{opacity:.4;cursor:default}
 /* AU DOIGT (body.touch hors version PC, la détection du jeu : moteur/mobile-tactile.js) : deux touches carrées à la taille des commandes de course, dans les COINS du bas
    (FIGURE à gauche, GAZ à droite, à la place du pouce NITRO, effacé jusqu'au GO) : les voitures restent visibles au milieu. Gaucher : inversées, comme le pouce. */
-html:not(.pcClavier) body.touch #multi #mdCmd{justify-content:space-between;padding:0 calc(var(--hudD,16px) + 8px);bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px)}
+html:not(.pcClavier) body.touch #multi #mdCmd{justify-content:flex-end;padding:0 calc(var(--hudD,16px) + 8px);bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px)}
 html:not(.pcClavier) body.touch.gaucher #multi #mdCmd{flex-direction:row-reverse}
 html:not(.pcClavier) body.touch #multi #mdCmd button{--f:#00b8d9;--fo:#007d99;--fl:#7df3ff;flex-direction:column;justify-content:center;gap:6px;box-sizing:border-box;width:88px;height:88px;padding:0 0 8px;
   background:var(--f);border:4px solid #05060f;box-shadow:inset 0 4px 0 var(--fl),inset 0 -8px 0 var(--fo);
@@ -497,7 +499,7 @@ html:not(.pcClavier) body.touch #multi #mdCmd button{--f:#00b8d9;--fo:#007d99;--
 html:not(.pcClavier) body.touch #multi #mdCmd span{font-size:10px;text-shadow:0 2px 0 #05060f}
 html:not(.pcClavier) body.touch #multi #mdCmd small{display:block;font-size:6px;line-height:1;letter-spacing:0;white-space:nowrap;color:#05060f}
 html:not(.pcClavier) body.touch #multi #mdCmd kbd{display:none}
-html:not(.pcClavier) body.touch #multi #mdFig em{left:10px;right:10px;bottom:10px;height:4px}
+html:not(.pcClavier) body.touch #multi #mdGaz em{left:10px;right:10px;bottom:10px;height:4px}
 html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz{--f:#ff8a24;--fo:#c2520a;--fl:#ffc27a}
 html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu,html:not(.pcClavier) body.touch #multi #mdCmd button:active:not(:disabled){box-shadow:inset 0 6px 0 var(--fo),inset 0 -2px 0 var(--fo);padding-top:6px}
 html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a00;--fl:#fff3c4}
