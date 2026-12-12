@@ -75,22 +75,29 @@ const bots = Bots.choisir(echelle, index, etat, 7);                  // avant la
 etat = Bots.apresCourse(etat, { palier: 9, place: 3, bots: 7 });     // après : son palier, sa place (1 = premier), le nombre de bots
 ```
 
-- **Charger un bot choisi** : `pilote` est un fichier de ce dossier (le lire comme plus haut) ; `main.type === 'robot'` demande de poser la
-  main de robot, `'humain'` de ne rien faire. Le barreau `avance` est le cerveau de l'expert **sans** sa main de robot : c'est voulu.
+- **Charger un bot choisi** : `pilote` est un fichier de ce dossier (le lire comme plus haut). Tous les bots proposés ont la main `humain` :
+  rien à poser. **La main de robot ne sert pas aux classes** (Sacha, 12/12 : « le mode expert c'était juste pour la science ») : le barreau
+  `expert` reste dans l'échelle pour mémoire, sans classe, et `choisir` ne le rend jamais (sauf `{avecRobot: true}`, pour un essai).
+  Le barreau `avance` est le cerveau de l'expert **sans** sa main de robot : c'est voulu.
 - **Le niveau du joueur** : la moyenne de ses 8 derniers paliers (un joueur neuf est placé au palier 5), plus un décalage qui monte d'un
   demi-palier quand il finit trop souvent devant les bots et descend quand il finit trop souvent derrière (± 4 paliers au plus).
 - **Le choix** : les bots sont étalés autour de lui, du bot qu'il bat presque toujours à celui qui le bat presque toujours ; en moyenne un
-  bot sur deux va plus loin que lui. Options : `{difficulte: 'facile' | 'normal' | 'difficile'}`, `{sansRobot: true}`, `{graine}` (même
-  joueur et même graine = mêmes bots).
-- **Les classes E, D, C, B, A, S** (E la plus faible) : chaque barreau porte sa `classe`, `choisir` la rend avec chaque bot, et
+  bot sur deux va plus loin que lui. Options : `{difficulte: 'facile' | 'normal' | 'difficile'}`, `{graine}` (même joueur et même
+  graine = mêmes bots).
+- **Les classes E, D, C, B, A, S** (E la plus faible) **se lisent dans la mesure** : le palier moyen du bot tombe dans une tranche,
+  E 0-5, D 5-10, C 10-15, B 15-20, A 20-25, S 25-30. Personne ne pose une classe à la main : `mesurer` range les barreaux par palier
+  moyen, refait les rangs et les classes ; un bot qui progresse change de classe tout seul. `choisir` rend la `classe` avec chaque bot et
   `Bots.parClasse(echelle, index)` rend les barreaux rangés par classe. Le même barreau peut revenir plusieurs fois dans un choix :
   `variante` (0, 1, 2…) les distingue, pour donner à chacun une autre graine de main ou une autre course enregistrée.
+- **D'où viennent les barreaux du milieu** : le niveau d'un bot tient autant à sa main qu'à son cerveau. Le même cerveau va du palier 11
+  (main « clavier ») au palier 28 (main « machine », sans délai mais aux limites humaines : une décision toutes les 6 images). Entre les
+  deux, `node ml/ecurie/echelle/fabriquer-mains.js <pilote> c0 c50 m100…` règle le temps de réaction ; on mesure, la classe suit.
 - **Bots enregistrés (multijoueur)** : `echelle/classes.json` est l'échelle à plat, une ligne par barreau mesuré avec les champs d'une ligne
   de `index.json` (`niveau`, `id`, `palierVise`, `main`, `pilote`) plus `classe`, `rang`, `palierMoyen`, `decision`, `appui`. Enregistrer
   une trace par barreau et par route : `node outils/multi/enregistrer-bot.cjs --ecurie <ce dépôt> --pilote ml/paquet/<pilote> --palier N`
-  (`ml\usine.cmd echelle classes` affiche les chemins), puis prendre les traces des barreaux que `choisir` rend. Un bot `main: "robot"`
-  (classe S) doit être enregistré avec la main de robot : `node --require ml/usine/main-robot.js …` et `CASHCAR_MAIN_ROBOT=3,2` dans
-  l'environnement ; sans cela il roule comme la classe A.
+  (`ml\usine.cmd echelle classes` affiche les chemins), puis prendre les traces des barreaux que `choisir` rend. Aucun réglage de main à
+  poser : elle est écrite dans le pilote. ⚠ Les paliers de l'échelle sont mesurés **en partant du palier 1** : pour une salle qui démarre
+  au palier N, choisir par classe plutôt que par `chance`.
 - **L'essai sans course** : `node ml/usine/essai-niveaux.js` fait jouer des joueurs simulés, du plus faible au plus fort, contre les bots
   choisis, et dit s'ils finissent bien au milieu du peloton.
 - **Quand les bots progressent, rien à changer dans le jeu.** Les barreaux `tout-public`, `avance` et `expert` disent `"paquet": "<niveau>"` :
@@ -98,8 +105,11 @@ etat = Bots.apresCourse(etat, { palier: 9, place: 3, bots: 7 });     // après :
   main : `ml\usine.cmd echelle mesurer`) et refait `classes.json` ; d'ici là `usine verifier` dit « mesure périmée » et le jeu continue
   avec l'ancienne mesure.
 - **Ajouter un barreau** : une entrée `{rang, nom, dit, source, main}` dans `echelle.json` (`source` = un pilote du dépôt), puis `mesurer`.
-- `ml\usine.cmd echelle` affiche l'échelle. Limites dites : le barreau `expert` (main de robot) n'est pas joué en course naturelle par défaut
-  (jusqu'à 3 h : `mesurer --avec-robot`) ; tant qu'il ne l'est pas, il est **posé** au palier 30 et marqué `suppose`.
+- **Une mesure à trous** : sur un PC chargé, une course peut ne rien rendre (`echecs` > 0, l'échelle refuse la mesure).
+  `node ml/usine/completer-mesure.js <mesure.json> <pilote.js>` rejoue seulement les graines qui manquent (une course rejouée est la même
+  au bit près), puis `ml\usine.cmd echelle mesurer --sans-jouer --depuis <dossier des mesures>`.
+- `ml\usine.cmd echelle` affiche l'échelle. Limites dites : le barreau `expert` (main de robot, hors classe) n'est pas joué en course
+  naturelle (jusqu'à 3 h : `mesurer --avec-robot`) ; il est **posé** au palier 30 et marqué `suppose`.
 
 ## Vérifier
 

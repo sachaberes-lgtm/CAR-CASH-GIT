@@ -73,6 +73,72 @@
   },
   {
    "rang": 2,
+   "nom": "novice",
+   "dit": "le cerveau du bot officiel avec une main deux fois et demie plus lente qu'un joueur",
+   "source": "ml/ecurie/echelle/pilotes/main-x25.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/novice-3ed56cda.js",
+   "sha": "3ed56cdadec14f4c17b379582fd93d39a6cd6118",
+   "id": "3ed56cdadec1",
+   "mesure": {
+    "id": "3ed56cdadec1",
+    "sha": "3ed56cdadec14f4c17b379582fd93d39a6cd6118",
+    "main": "humain",
+    "palierMoyen": 3.84,
+    "palierMedian": 3,
+    "q1": 3,
+    "q3": 5,
+    "vieMoyenne_s": 62.28,
+    "courses": 32,
+    "ecartees": 0,
+    "coupees": 0,
+    "paliers": [
+     2,
+     3,
+     5,
+     6,
+     3,
+     4,
+     4,
+     3,
+     3,
+     5,
+     6,
+     2,
+     3,
+     4,
+     3,
+     6,
+     3,
+     3,
+     3,
+     4,
+     6,
+     4,
+     6,
+     3,
+     3,
+     4,
+     3,
+     3,
+     5,
+     3,
+     3,
+     5
+    ],
+    "jeu": "e7e1eed4718f",
+    "instrument": "1d38c72b39c3",
+    "date": "2026-12-12T12:18:57.251Z",
+    "source": "ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet (depart 6007104)"
+   },
+   "classe": "E"
+  },
+  {
+   "rang": 3,
    "nom": "debutant",
    "classe": "E",
    "dit": "le cerveau du bot officiel avec une main plus lente qu'un joueur (reaction x 1,5)",
@@ -138,7 +204,7 @@
    }
   },
   {
-   "rang": 3,
+   "rang": 4,
    "nom": "apprenti",
    "classe": "D",
    "dit": "le bot officiel d'avant la selection (c0025), main humaine",
@@ -204,7 +270,7 @@
    }
   },
   {
-   "rang": 4,
+   "rang": 5,
    "nom": "amateur",
    "classe": "D",
    "dit": "un ancien champion de la selection du Ryzen (f2eca54ee99c), main humaine",
@@ -270,7 +336,7 @@
    }
   },
   {
-   "rang": 5,
+   "rang": 6,
    "nom": "confirme",
    "classe": "C",
    "dit": "le tout public d'avant (a87c5c961f95, generation 179 du Ryzen), main humaine",
@@ -336,7 +402,7 @@
    }
   },
   {
-   "rang": 6,
+   "rang": 7,
    "nom": "tout-public",
    "classe": "C",
    "dit": "le titulaire tout public du paquet : il change quand l'usine en promeut un meilleur",
@@ -399,7 +465,7 @@
    }
   },
   {
-   "rang": 7,
+   "rang": 8,
    "nom": "avance",
    "dit": "le cerveau de l'expert du paquet avec une main aux limites humaines (main « machine », une decision toutes les 6 images)",
    "paquet": "expert",
@@ -460,20 +526,6 @@
     "source": "ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet (depart 6007104)"
    },
    "classe": "A"
-  },
-  {
-   "rang": 8,
-   "nom": "novice",
-   "dit": "le cerveau du bot officiel avec une main deux fois et demie plus lente qu'un joueur",
-   "source": "ml/ecurie/echelle/pilotes/main-x25.js",
-   "main": {
-    "type": "humain",
-    "decision": 6,
-    "appui": 4
-   },
-   "pilote": "echelle/pilotes/novice-3ed56cda.js",
-   "sha": "3ed56cdadec14f4c17b379582fd93d39a6cd6118",
-   "id": "3ed56cdadec1"
   },
   {
    "rang": 9,
@@ -543,7 +595,7 @@
   "tmax": 900,
   "regime": "allege"
  },
- "ecrit": "2026-12-12T13:20:06.545Z",
+ "ecrit": "2026-12-12T14:33:00.904Z",
  "classes": {
   "E": [
    0,

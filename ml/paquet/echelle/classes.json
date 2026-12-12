@@ -6,6 +6,7 @@
  "classes": {
   "E": [
    "premiers-pas",
+   "novice",
    "debutant"
   ],
   "D": [
@@ -38,9 +39,23 @@
    "aJour": true
   },
   {
-   "niveau": "debutant",
+   "niveau": "novice",
    "classe": "E",
    "rang": 2,
+   "id": "3ed56cdadec1",
+   "palierVise": 4,
+   "palierMoyen": 3.84,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/novice-3ed56cda.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "debutant",
+   "classe": "E",
+   "rang": 3,
    "id": "5496b5626f1d",
    "palierVise": 5,
    "palierMoyen": 4.84,
@@ -54,7 +69,7 @@
   {
    "niveau": "apprenti",
    "classe": "D",
-   "rang": 3,
+   "rang": 4,
    "id": "6d76492dc893",
    "palierVise": 7,
    "palierMoyen": 6.78,
@@ -68,7 +83,7 @@
   {
    "niveau": "amateur",
    "classe": "D",
-   "rang": 4,
+   "rang": 5,
    "id": "cf8ab8961b2c",
    "palierVise": 9,
    "palierMoyen": 8.59,
@@ -82,7 +97,7 @@
   {
    "niveau": "confirme",
    "classe": "C",
-   "rang": 5,
+   "rang": 6,
    "id": "b023a4927394",
    "palierVise": 10,
    "palierMoyen": 10.19,
@@ -96,7 +111,7 @@
   {
    "niveau": "tout-public",
    "classe": "C",
-   "rang": 6,
+   "rang": 7,
    "id": "81d95bc8ff16",
    "palierVise": 11,
    "palierMoyen": 11.41,
@@ -110,7 +125,7 @@
   {
    "niveau": "avance",
    "classe": "A",
-   "rang": 7,
+   "rang": 8,
    "id": "892c70a351e4",
    "palierVise": 24,
    "palierMoyen": 23.81,
@@ -122,5 +137,5 @@
    "aJour": true
   }
  ],
- "ecrit": "2026-12-12T13:20:06.575Z"
+ "ecrit": "2026-12-12T14:33:00.921Z"
 }
