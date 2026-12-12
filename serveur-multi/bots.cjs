@@ -23,6 +23,24 @@ const r2=function(x){ return Math.round(x*100)/100; };
 const fini=function(a){ return Array.isArray(a)&&a.length>=11&&a.every(function(x){ return typeof x==='number'&&isFinite(x); }); };
 
 /* ----- le dossier des traces ----- */
+/* (12/12, LES BOTS PAR CLASSE — paquet du Xeon, ml/paquet/echelle/classes.json) la classe d'une course : celle écrite par l'enregistreur (--classe), sinon devinée
+   au nom du pilote (les courses d'avant : tout-public = B, expert sans main de robot = A). null : une course sans classe, bonne pour toutes. */
+const CLASSES='EDCBAS';
+function classeDe(b){
+  if(typeof b.classe==='string'&&b.classe.length===1&&CLASSES.indexOf(b.classe)>=0)return b.classe;
+  const n=String(b.nom||'');
+  if(/^(debutant|apprenti)/.test(n))return 'D'; if(/^amateur/.test(n))return 'C'; if(/^(confirme|tout-public)/.test(n))return 'B'; if(/^(avance|expert)/.test(n))return 'A';
+  return null;
+}
+/* les courses d'une route pour une classe : celles de la classe ; à défaut celles de la classe la plus proche (la plus faible d'abord à égalité) ; à défaut toutes */
+function deClasse(r,classe){
+  const tous=r.bots.map(function(_,i){ return i; }),k=CLASSES.indexOf(classe);
+  if(k<0)return tous;
+  for(let d=0;d<CLASSES.length;d++){
+    for(const kk of (d?[k-d,k+d]:[k])){ if(kk<0||kk>=CLASSES.length)continue;
+      const L=tous.filter(function(i){ return r.bots[i].classe===CLASSES[kk]; }); if(L.length)return L; } }
+  return tous;
+}
 function lire(dossier){
   const L=[]; let noms=[];
   try{ noms=fs.readdirSync(dossier).filter(function(n){ return /\.json$/i.test(n); }).sort(); }catch(e){ return L; }
@@ -31,7 +49,7 @@ function lire(dossier){
       const d=JSON.parse(fs.readFileSync(path.join(dossier,n),'utf8'));
       if(!d||d.format!==FORMAT||!(d.graine>0)||typeof d.carte!=='string'||!Array.isArray(d.bots))continue;
       const bots=d.bots.filter(function(b){ return b&&Array.isArray(b.t)&&Array.isArray(b.e)&&b.t.length>=2&&b.t.length===b.e.length&&b.e.every(fini)&&b.duree>0; })
-        .map(function(b){ return {nom:String(b.nom||'bot'),mort:String(b.mort||'chute'),duree:+b.duree,dist:+b.dist||0,t:b.t,e:b.e}; });
+        .map(function(b){ return {nom:String(b.nom||'bot'),classe:classeDe(b),mort:String(b.mort||'chute'),duree:+b.duree,dist:+b.dist||0,t:b.t,e:b.e}; });
       if(bots.length)L.push({fichier:n,graine:d.graine>>>0,carte:d.carte,palier:Math.max(1,d.palier|0),proto:d.proto|0,jeu:d.jeu||null,piste:d.piste||null,bots:bots});
     }catch(e){ /* un fichier illisible n'arrête pas le serveur : il n'est pas proposé */ }
   }
@@ -49,15 +67,19 @@ function plan(o){
   L=L.filter(function(r){ return r.palier===pal; });
   if(o.voulue){ const V=L.filter(function(r){ return r.carte===o.voulue; }); if(V.length)L=V; } /* la carte demandée par l'hôte, si elle a des traces */
   if(!L.length)return {graine:o.graine,carte:o.voulue||o.carte||null,palier:pal,source:'hasard',choix:null};
+  /* (12/12) o.classe : d'abord les routes qui ont des courses de CETTE classe ; les courses comptées sont alors celles de la classe (deClasse) */
+  const cl=(typeof o.classe==='string'&&CLASSES.indexOf(o.classe)>=0)?o.classe:null;
+  if(cl){ const C=L.filter(function(r){ return r.bots.some(function(b){ return b.classe===cl; }); }); if(C.length)L=C; }
+  const nDe=function(r){ return cl?deClasse(r,cl).length:r.bots.length; };
   /* de préférence une route qui a assez de traces pour tous les bots ; sinon celle qui en a le plus (les bots en trop repartent en décalé) */
-  let P=L.filter(function(r){ return r.bots.length>=n; });
-  if(!P.length){ const m=Math.max.apply(null,L.map(function(r){ return r.bots.length; })); P=L.filter(function(r){ return r.bots.length===m; }); }
+  let P=L.filter(function(r){ return nDe(r)>=n; });
+  if(!P.length){ const m=Math.max.apply(null,L.map(nDe)); P=L.filter(function(r){ return nDe(r)===m; }); }
   const r=P[Math.floor(Math.random()*P.length)],choix=r.bots.map(function(_,i){ return i; });
   for(let i=choix.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)),x=choix[i]; choix[i]=choix[j]; choix[j]=x; } /* pas toujours les mêmes bots */
   /* ordre : les courses de la route, de la plus courte à la plus longue — le serveur donne les meilleures aux bots de plus haut NIVEAU (pseudos.cjs ;
      12/12 : plus à une classe tirée au hasard, tous les bots ont la classe de la salle) */
-  const ordre=r.bots.map(function(_,i){ return i; }).sort(function(a,b){ return r.bots[a].dist-r.bots[b].dist; });
-  return {graine:r.graine,carte:r.carte,palier:pal,source:'traces',choix:choix,ordre:ordre};
+  const ordre=(cl?deClasse(r,cl):r.bots.map(function(_,i){ return i; })).sort(function(a,b){ return r.bots[a].dist-r.bots[b].dist; });
+  return {graine:r.graine,carte:r.carte,palier:pal,source:'traces',choix:choix,ordre:ordre,classe:cl,classes:ordre.map(function(i){ return r.bots[i].classe; })};
 }
 
 /* ----- un bot rejoué : la pose de sa trace à l'instant t (interpolée entre deux relevés) ----- */
@@ -102,4 +124,4 @@ function pilote(o){
   return rejoue(R.bots[choix?choix[i%n]:i%n],retard(i));
 }
 
-module.exports={plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT,DECALAGE:DECALAGE,retard:retard};
+module.exports={classeDe:classeDe,deClasse:deClasse,plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT,DECALAGE:DECALAGE,retard:retard};

@@ -22,11 +22,12 @@
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const RACINE=path.join(__dirname,'..','..');
-const A={ecurie:null,carte:'nuages',graines:[],nombre:1,pilotes:[],variantes:2,tmax:180,regime:'allege',palier:1,sortie:path.join(RACINE,'serveur-multi','bots')};
+const A={ecurie:null,carte:'nuages',graines:[],nombre:1,pilotes:[],variantes:2,tmax:180,regime:'allege',palier:1,classe:null,sortie:path.join(RACINE,'serveur-multi','bots')};
 for(let i=2;i<process.argv.length;i++){
   const k=process.argv[i],v=process.argv[i+1];
   if(k==='--ecurie'){ A.ecurie=v; i++; } else if(k==='--carte'){ A.carte=v; i++; } else if(k==='--graine'){ A.graines.push(+v>>>0); i++; }
   else if(k==='--nombre'){ A.nombre=Math.max(1,+v|0); i++; } else if(k==='--pilote'){ A.pilotes.push(v); i++; } else if(k==='--variantes'){ A.variantes=Math.max(1,+v|0); i++; }
+  else if(k==='--classe'){ A.classe=/^[EDCBAS]$/.test(String(v))?String(v):null; i++; } /* (12/12) la classe des bots de ce passage (ml/paquet/echelle/classes.json) : le serveur ne les donne qu'aux salles de cette classe */
   else if(k==='--palier'){ A.palier=Math.max(1,Math.min(30,+v|0)); i++; }
   else if(k==='--tmax'){ A.tmax=Math.max(5,+v|0); i++; } else if(k==='--regime'){ A.regime=v==='max'?'max':'allege'; i++; } else if(k==='--sortie'){ A.sortie=path.resolve(v); i++; }
   else{ console.error('option inconnue : '+k); process.exit(2); }
@@ -86,7 +87,7 @@ for(const graine of GRAINES){
       const n=releves.t.length,nom=pil.nom+(A.variantes>1?'-'+(v+1):'');
       if(panne||n<30){ console.log('  '+nom+' : écarté ('+(panne||('seulement '+n+' relevés'))+')'); continue; }
       const duree=mortA>=0?mortA:releves.t[n-1]+100,cause=mortA>=0?String(J.ev('mortCause||"chute"')):'abandon',der=releves.e[n-1];
-      bots.push({nom:nom,source:pil.source,id:pil.id,main:v,mort:cause,duree:duree,dist:der[1],zones:der[0],t:releves.t,e:releves.e});
+      bots.push({nom:nom,classe:A.classe,source:pil.source,id:pil.id,main:v,mort:cause,duree:duree,dist:der[1],zones:der[0],t:releves.t,e:releves.e});
       console.log('  '+nom+' : '+(duree/1000).toFixed(1)+' s de course · '+Math.round(der[1])+' m · zone '+der[0]+' · fin : '+cause+' · '+n+' relevés · calculé en '+((Date.now()-t0)/1000).toFixed(1)+' s');
     }
   }

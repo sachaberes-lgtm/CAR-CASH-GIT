@@ -279,7 +279,7 @@ function demarrer(options){
     S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte)S.joueurs.delete(id); });
     if(S.joueurs.size<R.minVoitures)return 'pas_assez';
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
-    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue});
+    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue,classe:S.classe}); /* (12/12) classe : les courses enregistrées de la classe de la salle */
     S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now();
     const K=R.classes[S.classe]||R.classes[R.classeDefaut]; S.coup={premier:K.premier,pas:K.pas,n:0};
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
@@ -595,7 +595,7 @@ function demarrer(options){
       res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
       /* l'adresse du dernier tunnel (journal/ADRESSE.txt, écrite par tunnel.cjs) : la page d'essai vérifie elle-même qu'elle répond encore */
       let tunnel=null; try{ const l=fs.readFileSync(path.join(__dirname,'journal','ADRESSE.txt'),'utf8').split(/\r?\n/).filter(Boolean); const u=l[l.length-1]||''; if(/^https:\/\/[a-z0-9.-]+\/$/.test(u))tunnel=u.slice(0,-1); }catch(e){}
-      return res.end(JSON.stringify({ok:true,chocs:!!R.chocs,max:R.maxVoitures,tunnel:tunnel,routes:BOTS.routes().map(function(r){ return {carte:r.carte,graine:r.graine,palier:r.palier,jeu:r.jeu,bots:r.bots.map(function(b){ return {nom:b.nom,dureeS:Math.round(b.duree/1000),mort:b.mort}; })}; })}));
+      return res.end(JSON.stringify({ok:true,chocs:!!R.chocs,max:R.maxVoitures,tunnel:tunnel,routes:BOTS.routes().map(function(r){ return {carte:r.carte,graine:r.graine,palier:r.palier,jeu:r.jeu,bots:r.bots.map(function(b){ return {nom:b.nom,classe:b.classe,dureeS:Math.round(b.duree/1000),mort:b.mort}; })}; })}));
     }
     /* /survivant : l'entrée directe (Sacha, 12/12) : le jeu sans film ni auto-école, ouvert sur l'écran SURVIVANT */
     if(chemin==='/survivant'||chemin==='/survivant/'){ res.writeHead(302,{'Location':'/?dev=1&lecon=non&plaque=0&survivant=1','Cache-Control':'no-store'}); return res.end(); }
