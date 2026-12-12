@@ -8,7 +8,7 @@
    le texte, la jauge et son chiffre, la vignette de la récompense (photo de la caisse, aperçu de l'habillage, montant en vert).
    Les SECRÈTES n'y sont pas, même en « ? ? ? » : trouvées, elles arrivent avec leur badge SECRÈTE (les dix couleurs secrètes de la
    palette aussi, dans les TERMINÉES). Les jauges se remplissent DEPUIS ce que l'écran a déjà montré (`SAVE.d.m2.vu`). */
-const M2_FAM={exploit:{ic:'eclair'},aura:{ic:'etoile'},argent:{ic:'piece'},moteur:{ic:'flamme'},collection:{ic:'coffre'},exploration:{ic:'drapeau'},secret:{ic:'oeil'}};
+const M2_FAM={exploit:{ic:'eclair'},aura:{ic:'etoile'},argent:{ic:'piece'},moteur:{ic:'flamme'},collection:{ic:'coffre'},exploration:{ic:'drapeau'},secret:{ic:'oeil'},multi:{ic:'trophee'}}; /* (2026-12-12) multi : les LIGUES du multijoueur (missions/table.js) */
 const M2E={fin:false}; // les TERMINÉES dépliées (le temps de la session)
 Object.assign(I18N,{'RÉCUPÈRE':'CLAIM','BIENTÔT':'SOON','RÉUSSIE':'DONE','SECRÈTE':'SECRET','TERMINÉES':'COMPLETED','MISSION SECRÈTE':'SECRET MISSION',
   'MISSION SECRÈTE TROUVÉE':'SECRET MISSION FOUND','FAIT':'DONE','PAS ENCORE':'NOT YET','TROIS MISSIONS SUIVIES AU PLUS':'3 TRACKED MISSIONS AT MOST',
@@ -37,7 +37,7 @@ function m2Compte(){const s=m2Etat(),p=m2SecPal().length;let vis=0,sec=0,ok=0;fo
 /* les lignes, triées : 0 à récupérer · 1 suivies · 2 les autres, PAR FAMILLE (M2_ORDRE), la plus avancée d'abord · 9 terminées
    (2026-10-17, Sacha : « les exploits en haut, pas les COLLECTE ») — avant, le reste se triait à l'avancement seul : les COLLECTE (déjà à
    1 / 3 avec la caisse du départ) passaient au-dessus des exploits à 0, et un nouveau joueur ne voyait d'abord que des « COLLECTE ». */
-const M2_ORDRE={exploit:0,aura:1,moteur:2,exploration:3,secret:4,argent:5,collection:6}; // ce qui se joue en course d'abord, ce qui s'accumule ensuite
+const M2_ORDRE={multi:-1,exploit:0,aura:1,moteur:2,exploration:3,secret:4,argent:5,collection:6}; /* (2026-12-12) les LIGUES du multijoueur en tête : le mode neuf, et ses six japonaises */ // ce qui se joue en course d'abord, ce qui s'accumule ensuite
 function m2Lignes(){const s=m2Etat(),L=[],fo=function(x){const o=M2_ORDRE[x.m.f];return o==null?9:o;};
   for(const m of M2){const ok=s.ok.indexOf(m.id)>=0;if((m.f==='secret'&&!ok)||!m2Dispo(m)||(s.mq&&s.mq.indexOf(m.id)>=0))continue;let v=0;try{v=m2Val(m);}catch(e){}
     const t=m2Seuil(m),p=ok?1:m2Frac(m,v,t),pr=s.pr.indexOf(m.id)>=0,su=s.su.indexOf(m.id),vide=!!(m.r&&m.r.vide);
@@ -84,8 +84,8 @@ const M2_GROUPES=[[0,'À RÉCUPÉRER','vert','cadeau'],[1,'SUIVIES','or','cible'
    section par FAMILLE (exploits · aura · moteur · exploration · argent · collection), la plus avancée d'abord ; les réussies restent repliées tout en bas. */
 Object.assign(I18N,{'ENSUITE':'NEXT UP','MISSION':'MISSION','MISSIONS RÉUSSIES':'MISSIONS DONE','RÉCUPÉRER':'CLAIM','VOITURE':'CAR','TRAÎNÉE':'TRAIL',
   'PEINTURE':'PAINT','FIGURE':'TRICK','TOUTES LES MISSIONS SONT RÉUSSIES':'EVERY MISSION IS DONE','RÉCOMPENSE':'REWARD',
-  'EXPLOITS':'FEATS','EXPLORATION':'EXPLORATION','ARGENT':'MONEY','COLLECTION':'COLLECTION'});
-const M2_FAM_NOM={exploit:'EXPLOITS',aura:'AURA',moteur:'MOTEUR',exploration:'EXPLORATION',secret:'SECRÈTES',argent:'ARGENT',collection:'COLLECTION'};
+  'EXPLOITS':'FEATS','EXPLORATION':'EXPLORATION','ARGENT':'MONEY','COLLECTION':'COLLECTION','MULTIJOUEUR':'MULTIPLAYER'});
+const M2_FAM_NOM={exploit:'EXPLOITS',aura:'AURA',moteur:'MOTEUR',exploration:'EXPLORATION',secret:'SECRÈTES',argent:'ARGENT',collection:'COLLECTION',multi:'MULTIJOUEUR'};
 const MC_CAT={aile:'AILES',trainee:'TRAÎNÉE',peinture:'PEINTURE',figure:'FIGURE'};
 function mcRec(m){ // ce que rapporte la mission : {k : 'car'|'cash'|'hab'|'vide', c : la couleur, et (car) i · (cash) v · (hab) rar, cat}
   const r=m.r||{};
@@ -456,10 +456,10 @@ function m2RevScene(i,texte,id,rf){ /* rf : une rareté imposée (l'essai d'un p
   M2REV.on=true;M2REV.id=id;M2REV.tx=texte;M2REV.t0=performance.now();M2REV.btT=0;m2RevStop();
   let el=document.getElementById('m2Rev');if(!el){el=document.createElement('div');el.id='m2Rev';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
   const r=rf||carRar(i),ri=rarInfo(r),n=M2RV_PAL[r]!=null?M2RV_PAL[r]:1,P=M2RV_T[n];M2REV.n=n;
-  el.style.setProperty('--rc',ri.c);el.style.setProperty('--ch',(P.ch||900)+'ms');el.setAttribute('aria-label',sansAcc(TR('MISSION SECRÈTE')));
+  el.style.setProperty('--rc',ri.c);el.style.setProperty('--ch',(P.ch||900)+'ms');const hd9=(function(){const m9=id&&m2Def(id);return m9&&m9.f==='multi'?[pxi('trophee'),sansAcc(TR('MULTIJOUEUR'))]:[pxi('oeil'),sansAcc(TR('MISSION SECRÈTE'))];})(); /* (2026-12-12) une japonaise des LIGUES : le bandeau dit MULTIJOUEUR (trophée), pas « mission secrète » */el.setAttribute('aria-label',hd9[1]);
   let ph='';for(let k=0;k<P.ph;k++)ph+='<i class="m2RvPhare" style="--k:'+k+';--pc:'+(n===5?M2RV_ARC[(k*3)%7]:'var(--rc)')+'"></i>';
   el.innerHTML='<div class="m2RvFond"></div>'
-    +'<div class="m2RvCadre"><div class="m2RvBloc"><div class="m2RvHd"><span>'+pxi('oeil')+' '+sansAcc(TR('MISSION SECRÈTE'))+'</span></div>'
+    +'<div class="m2RvCadre"><div class="m2RvBloc"><div class="m2RvHd"><span>'+hd9[0]+' '+hd9[1]+'</span></div>'
     +'<div class="m2RvScene"><div class="m2RvPhares">'+ph+'</div><i class="m2RvHalo"></i><i class="m2RvFaisceau"></i><i class="m2RvSol"></i>'
     +'<div class="m2RvPh"><img class="g" alt=""><img class="c" alt=""><img class="n" alt=""><i class="m2RvReflet"></i><i class="m2RvLigne"></i></div></div>'
     +'<div class="m2RvRar">'+pxi(RAR_LOGO[r]||'etoile')+'<span>'+sansAcc(TR(ri.n1))+'</span></div><div class="m2RvNom">'+sansAcc(TR(CARS[i].name))+'</div>'

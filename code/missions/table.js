@@ -1,7 +1,7 @@
 /* ===== LES MISSIONS v2 — LA TABLE (2026-10-16, Sacha : « on remplace tout le système actuel de défis en carnets / groupes de 3 par des
    MISSIONS libres ; toutes les missions sont ouvertes en même temps, sans ordre imposé ») =====
    Une ligne par mission : `id` (2 à 12 lettres a-z0-9 : c'est la clé de la sauvegarde, ne jamais la renommer), `f` la famille
-   (exploit · aura · argent · moteur · collection · exploration · secret), `k` ce qu'on mesure (voir m2Val), `v` le seuil ('tot' = tout
+   (exploit · aura · argent · moteur · collection · exploration · secret · multi), `k` ce qu'on mesure (voir m2Val), `v` le seuil ('tot' = tout
    le lot, compté au chargement), `r` la récompense — {cash} versé en banque · {car:'NOM'} une caisse · {cat,id} un habillage · {vide:1}
    (récompense à définir par Sacha : l'emplacement existe, vide). `t`/`en` le texte ({v} = le seuil), `u` l'unité de la barre
    ('' nombre · 's' secondes · 'kmh' · '$' · 'aura' · 'b' oui/non · 'mn' minutes:secondes).
@@ -101,7 +101,19 @@ const M2=[
      `installJ` : les jours entiers depuis la naissance du compte (`SAVE.d.prof.ne`, posé au tout premier lancement ; une sauvegarde d'avant le 17/10 l'a reçu ce jour-là).
      Une fois réussie, une mission le reste (`m2.ok`) : reculer l'horloge ne reverrouille rien. */
   {id:'nuages10',f:'secret',k:'nuagesPasse',v:10,u:'',r:{car:'LE COMBI'},t:'PASSE {v} NIVEAUX DANS LES NUAGES',en:'CLEAR {v} LEVELS IN THE CLOUDS'},
-  {id:'mois1',f:'secret',k:'installJ',v:30,u:'',r:{car:'LA DOLORÈS'},t:'GARDE LE JEU {v} JOURS',en:'KEEP THE GAME FOR {v} DAYS'}]; /* (2026-10-22, Sacha : « tableau des voitures » : L'ÉTERNELLE passe en boutique ; avant : L\'ÉTERNELLE — À VALIDER */
+  {id:'mois1',f:'secret',k:'installJ',v:30,u:'',r:{car:'LA DOLORÈS'},t:'GARDE LE JEU {v} JOURS',en:'KEEP THE GAME FOR {v} DAYS'}, /* (2026-10-22, Sacha : « tableau des voitures » : L'ÉTERNELLE passe en boutique ; avant : L\'ÉTERNELLE — À VALIDER */
+  /* ===== LES LIGUES DU MULTIJOUEUR (2026-12-12, Sacha : « la mission, c'est atteindre la Ligue E, atteindre la Ligue B… la voiture E, tu la débloques lors de ta
+     première partie en rang E : c'est lancer une partie multijoueur ») =====
+     Une mission par ligue, de E à S ; chacune donne LA japonaise de sa ligue (code/voitures/classe-*.js). `k:'ligue'` lit la plus haute ligue atteinte
+     (SAVE.d.ex.classe, 0 à 6, posée par ligueAtteinte : voitures/classes-atelier.js) ; `lg` = le rang de la ligue (E 1 … S 6). La E tombe au départ de
+     la 1re course à plusieurs (multi/multi-ligue.js) ; de D à S, c'est le classement du multijoueur qui appelle ligueAtteinte('D'…'S').
+     `\u00a0` (espace insécable) : la lettre de la ligue ne tombe jamais seule à la ligne (la fiche de la boutique coupait « …LIGUE » / « S »). */
+  {id:'ligue1',f:'multi',k:'ligue',lg:1,v:1,u:'b',r:{car:'LA GAMINE'},t:'LANCE UNE PARTIE MULTIJOUEUR',en:'START A MULTIPLAYER RACE'},
+  {id:'ligue2',f:'multi',k:'ligue',lg:2,v:1,u:'b',r:{car:'LA SPÉCIALE'},t:'ATTEINS LA LIGUE\u00a0D',en:'REACH LEAGUE\u00a0D'},
+  {id:'ligue3',f:'multi',k:'ligue',lg:3,v:1,u:'b',r:{car:'LA ROTATIVE'},t:'ATTEINS LA LIGUE\u00a0C',en:'REACH LEAGUE\u00a0C'},
+  {id:'ligue4',f:'multi',k:'ligue',lg:4,v:1,u:'b',r:{car:'L\'INDESTRUCTIBLE'},t:'ATTEINS LA LIGUE\u00a0B',en:'REACH LEAGUE\u00a0B'},
+  {id:'ligue5',f:'multi',k:'ligue',lg:5,v:1,u:'b',r:{car:'LA FOUDRE BLEUE'},t:'ATTEINS LA LIGUE\u00a0A',en:'REACH LEAGUE\u00a0A'},
+  {id:'ligue6',f:'multi',k:'ligue',lg:6,v:1,u:'b',r:{car:'LA SYMPHONIE'},t:'ATTEINS LA LIGUE\u00a0S',en:'REACH LEAGUE\u00a0S'}];
 /* les réglages des détections (mesurés : voir le journal) — `partie` : une « partie entière » dure au moins ça (s de conduite), sinon trois
    caisses tombaient en mourant à la 2e seconde ; `frole` : la distance (m) d'un flanc de tour qui compte comme frôlé ; `prof` : le fond de
    la mer de Jade (m sous la surface) — EAU.fond n'est jamais atteint (la poussée ramène avant), le seuil est le fond qu'on atteint vraiment. */

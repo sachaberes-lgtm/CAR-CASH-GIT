@@ -40168,6 +40168,48 @@ const CARS=[
  /* · */
  {name:'LA PISTARDE',shape:'gt3rs',color:0xe9ebee,accent:0xff6a14,maxKmh:450,accel:54,turn:3.35,h:1.32,w:1.90,l:4.57,spoiler:0,rar:'epique', // 91 — (2026-11-26, Sacha : « une Porsche GT3 RS en la blanche avec des lettres en orange ») la 911 GT3 RS blanche, sans stickers de la marque (26/11, Sacha : « mets pas les vrais stickers Porsche »), le grand aileron sur ses cols de cygne (SHAPES.gt3rs, gt3rs.js)
   desc:'Blanche comme une piste neuve, et un aileron plus haut que le toit. Elle ne connaît que deux vitesses : vite, et le record.'},
+ /* ===== LES SIX JAPONAISES DES CLASSES DU MULTIJOUEUR (2026-12-12, Sacha : « des récompenses pour chaque classe : E, D, C, B, A, S […] l'échelle sportive des voitures
+    japonaises des années 90, plusieurs marques […] on sent vraiment la progression entre chaque voiture ») — 92 à 97, une par classe, de la plus modeste à la plus rare.
+    Elles se GAGNENT par les missions des LIGUES (missions/table.js `ligue1`…`ligue6`, voir classes-atelier.js) ; leurs dessins : classe-*.js. `classe` : la lettre
+    de la ligue que la caisse récompense (Sacha dit « classe » puis « ligue » : c'est la même échelle, E à S).
+    `maxKmh` monte d'une classe à l'autre ET range chacune dans la tranche de vitesse de SA classe (MULTI.voitureDeClasse : un bot de classe B peut rouler en B).
+    La traînée (`fx`) s'allume un peu plus à chaque marche ; la S porte les couleurs de la marque, rose et or. ===== */
+ /* · */
+ /* · */
+ /* · */
+ {name:'LA GAMINE',shape:'gamine',color:0xf1efe6,accent:0xd01e2a,maxKmh:235,accel:27,turn:2.7,h:1.36,w:1.69,l:4.18,spoiler:0,rar:'rare',classe:'E', // 92 — CLASSE E : la citadine trois portes de 1997, blanche, jantes d'usine (classe-e-gamine.js)
+  fx:{jet:0xff4a3a,core:0xfff0e8,trail:[1.25,.42,.36],light:0xff5040},
+  desc:'Petite, blanche, nerveuse : elle hurle dans les tours et ne lâche rien. Toutes les grandes ont commencé comme elle.'},
+ /* · */
+ /* · */
+ /* · */
+ {name:'LA SPÉCIALE',shape:'speciale',color:0xb30c24,accent:0xf4f4f2,maxKmh:292,accel:36,turn:2.95,h:1.41,w:1.77,l:4.35,spoiler:0,rar:'rare',classe:'D', // 93 — CLASSE D : la berline de rallye de 1999, rouge, antibrouillards ronds, aileron à deux étages (classe-d-speciale.js)
+  fx:{jet:0x6fb6ff,core:0xffffff,trail:[.60,1.00,1.50],light:0x7ab8ff},
+  desc:'Quatre portes, quatre roues motrices et un aileron de spéciale. Elle sort de la boue et elle veut la route.'},
+ /* · */
+ /* · */
+ /* · */
+ {name:'LA ROTATIVE',shape:'rotative',color:0xf7bd14,accent:0x141518,maxKmh:342,accel:42,turn:3.1,h:1.23,w:1.76,l:4.29,spoiler:0,rar:'epique',classe:'C', // 94 — CLASSE C : le coupé à moteur rotatif de 1992, jaune de compétition, aileron en arceau (classe-c-rotative.js)
+  fx:{jet:0xffb21a,core:0xfff1b0,trail:[1.50,1.05,.25],light:0xffb020},
+  desc:'Pas de pistons, juste un triangle qui tourne à neuf mille tours. Jaune, basse, et elle ne demande jamais pardon.'},
+ /* · */
+ /* · */
+ /* · */
+ {name:"L'INDESTRUCTIBLE",shape:'indestructible',color:0xff5e0c,accent:0x141518,maxKmh:372,accel:48,turn:3.15,h:1.28,w:1.81,l:4.52,spoiler:0,rar:'epique',classe:'B', // 95 — CLASSE B : la GT à six en ligne de 1993, orange bonbon, aileron en anse, titane (classe-b-indestructible.js)
+  fx:{jet:0xff6a1a,core:0xffe2b0,trail:[1.55,.60,.15],light:0xff7020},
+  desc:'Six cylindres en ligne, mille chevaux en réserve et un aileron en anse. On peut tout lui demander, elle ne casse jamais.'},
+ /* · */
+ /* · */
+ /* · */
+ {name:'LA FOUDRE BLEUE',shape:'foudre',color:0x1d58c8,accent:0x141518,maxKmh:470,accel:56,turn:3.3,h:1.36,w:1.79,l:4.60,spoiler:0,rar:'legendaire',classe:'A', // 96 — CLASSE A : la GT de course de 1999, bleu de baie métallisé, carbone, jantes bronze, quatre feux ronds (classe-a-foudre.js)
+  fx:{jet:0x3ee8ff,core:0xe8ffff,trail:[.35,1.30,1.80],light:0x3ec8ff},
+  desc:'Quatre roues motrices, quatre feux ronds, et la nuit lui appartient. Quand elle passe, tout le parking se retourne.'},
+ /* · */
+ /* · */
+ /* · */
+ {name:'LA SYMPHONIE',shape:'symphonie',color:0xb0145f,accent:0xe0b04a,maxKmh:600,accel:66,turn:3.5,h:1.22,w:1.90,l:4.51,spoiler:0,rar:'mythique',classe:'S', // 97 — CLASSE S : la supercar à V10 de 2010, nacre rose, carbone et OR — la seule MYTHIQUE du jeu (classe-s-symphonie.js)
+  fx:{jet:0xff3ec8,core:0xffe7a0,trail:[1.65,.50,1.30],light:0xff4ab0},
+  desc:'Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.'},
 ];
 // ---- VALEUR D'UNE PIÈCE — UNE ENTRÉE PAR PALIER MOTEUR (30) ---------------------------------
 // ⚠ Cette table est indexée par `engTier` depuis que les PIÈCES portent la progression, mais elle
@@ -59504,6 +59546,501 @@ SHAPES.gt3rs=function(K){
 ECH_POTS.gt3rs={p:[{t:'rond',r:.062,n:14,k:'C',dbl:1,k2:'c',pts:[[.11,.34,-2.37],[-.11,.34,-2.37]]}]};
 Object.assign(I18N,{'LA PISTARDE':'THE TRACK QUEEN','Blanche comme une piste neuve, et un aileron plus haut que le toit. Elle ne connaît que deux vitesses : vite, et le record.':'White as a fresh track, and a wing taller than the roof. She knows two speeds: fast, and the record.'});
 // >>> fin SHAPES.gt3rs (LA PISTARDE)
+/* ===== LES VOITURES DES CLASSES DU MULTIJOUEUR, L'ATELIER COMMUN (2026-12-12, Sacha : « pour le mode multijoueur, il faudra des récompenses pour chaque
+   classe : E, D, C, B, A, S […] l'échelle sportive des voitures japonaises des années 90, plusieurs marques […] on sent vraiment la progression entre chaque
+   voiture ; tu peux les faire un peu moins belles ou plus belles qu'elles le sont dans la vraie vie, légèrement ») =====
+   Six japonaises, une par classe, de la plus modeste à la plus rare. Elles ne s'achètent pas (ni à l'argent du jeu, ni en euros) : on les GAGNE par
+   les missions des ligues du multijoueur (voir LES LIGUES DU MULTIJOUEUR, plus bas). La progression se voit à six choses, qui montent d'une classe à l'autre :
+     1. la caisse : citadine → berline de rallye → coupé → GT → GT de course → supercar ;
+     2. la laque : laque simple (E, D, C), laque profonde (B), MÉTALLISÉ (A), NACRE et OR (S) ;
+     3. les roues : jantes d'usine (E) → blanches de rallye (D) → … → bronze forgé (A) → OR forgé (S) ;
+     4. les feux : feux d'usine (E) → … → quatre feux ronds (A) → lames de LED (S) ;
+     5. le pot : un tube (E) → un gros canon (C, D) → titane (B, A) → le TRIANGLE de trois sorties (S) ;
+     6. la traînée de nitro (`fx` de la fiche) : de plus en plus vive, la S a les couleurs de la marque (rose et or).
+   Les six gabarits sont au kit poli de LÉONIE (une coque en loft à facettes, puis les pièces posées) : même repère que partout — nez en +Z,
+   conducteur à GAUCHE (+X), y = 0 au sol. ⚠ la laque est la clé 'p' (la peinture de la boutique la remplace) ; les feux rouges 'L' sont posés à la poupe
+   (les traînées de lumière y naissent, voir CAR_FEUX) ; chaque pot est déclaré dans ECH_POTS (la flamme de la nitro naît dans sa bouche).
+   Pas une marque, pas un logo, pas une lettre de constructeur : la règle du 26/11 (LA PISTARDE). */
+/* <<<JDM>>> */
+const JDM={
+  mix:(a,b,t)=>a+(b-a)*t,
+  /* L'ARCHE D'UNE ROUE : [écart au centre de la roue, hauteur du bas de caisse] — ronde, à peine évasée */
+  arche(R,jeu){const j=jeu==null?.03:jeu;return [[0,2*R+j],[R*.62,2*R+j-.035],[R*.93,R*1.18],[R+.10,.21]];},
+  /* les stations du loft : celles du dessin, plus trois de chaque côté de chaque essieu (les arches se dessinent sans marche) */
+  stations(zs,ZF,RF,ZR,RR){const o=zs.slice();for(const [w,r] of [[ZF,RF],[ZR,RR]])for(const d of [r*.62,r*.93,r+.10])o.push(+(w-d).toFixed(3),+(w+d).toFixed(3));
+    o.sort((a,b)=>a-b);return o.filter((z,i)=>i===0||z-o[i-1]>.004);},
+  /* UNE SECTION PROPRE : les hauteurs montent toujours du bas de caisse au toit (une section qui redescend retourne ses facettes) — jusqu'au point `n`
+     seulement quand une aile est plus haute que le capot (C, B, S : la crête de l'aile, puis le capot qui redescend entre les deux) */
+  sec(S,n){const m=n==null?S.length:Math.min(S.length,n+1);for(let i=1;i<m;i++){if(S[i][1]<S[i-1][1]+.002)S[i][1]=S[i-1][1]+.002;if(S[i][0]<0)S[i][0]=0;}return S;},
+  /* ===== LES FEUX SONT DES FORMES DE LA TÔLE (2026-12-12, Sacha : « j'aime pas les phares comme ça, dessinés […] faut que ça soit des formes plus simples,
+     juste des mèches et on comprend la voiture, pas des carrés dessinés sur des plaques ») =====
+     Un phare, un feu, une bouche n'est plus une boîte POSÉE devant la caisse (elle dépassait, elle flottait, elle se lisait comme un autocollant) : c'est un
+     morceau de la coque elle-même, à quelques millimètres au-dessus d'elle, qui en suit chaque facette. On décrit sa SILHOUETTE (un quadrilatère, un
+     triangle, un disque) vue d'une direction ; chaque point est projeté sur la coque le long de cette direction. Une seule couleur par forme, pas de dessin
+     dedans. `coque(zs,S,z0,z1)` : la coque en un maillage qu'on vise (seulement les stations entre z0 et z1 : quelques centaines de triangles, les rayons
+     coûtent peu). `d` : la direction du regard, VERS la caisse — de face [0,-sin θ,-cos θ], de dos [0,-sin θ,cos θ], de côté [∓1,0,0]. */
+  coque(zs,S,z0,z1){
+    const Z=zs.filter(z=>z>=z0-1e-6&&z<=z1+1e-6),sec=Z.map(z=>S(z)),N=sec[0].length,T=[];
+    const q=(a,b,c)=>T.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    for(let i=0;i<Z.length-1;i++){const A=sec[i],C=sec[i+1];
+      for(let j=0;j<N-1;j++){const a=A[j],b=A[j+1],c=C[j+1],d=C[j];
+        for(const s of [1,-1]){q([s*a[0],a[1],Z[i]],[s*b[0],b[1],Z[i]],[s*c[0],c[1],Z[i+1]]);q([s*a[0],a[1],Z[i]],[s*c[0],c[1],Z[i+1]],[s*d[0],d[1],Z[i+1]]);}}}
+    for(const [s9,z] of [[sec[0],Z[0]],[sec[sec.length-1],Z[Z.length-1]]]){if(z!==zs[0]&&z!==zs[zs.length-1])continue;   // les bouchons : seulement au bout de la caisse
+      const ct=[];for(let j=0;j<N;j++)ct.push(new THREE.Vector2(s9[j][0],s9[j][1]));for(let j=N-2;j>=1;j--)ct.push(new THREE.Vector2(-s9[j][0],s9[j][1]));
+      for(const f of THREE.ShapeUtils.triangulateShape(ct,[])){const a=ct[f[0]],b=ct[f[1]],c=ct[f[2]];q([a.x,a.y,z],[b.x,b.y,z],[c.x,c.y,z]);}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(T,3));
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));m.updateMatrixWorld(true);
+    return {m:m,rc:new THREE.Raycaster(),fin(){g.dispose();m.material.dispose();}};},
+  /* le repère du regard : e1, e2 dans le plan de l'image, d vers la caisse */
+  rep(d){const D=new THREE.Vector3(d[0],d[1],d[2]).normalize(),Y=new THREE.Vector3(0,1,0),
+         e1=Math.abs(D.y)>.95?new THREE.Vector3(1,0,0):new THREE.Vector3().crossVectors(D,Y).normalize(),e2=new THREE.Vector3().crossVectors(e1,D).normalize();
+    return {D:D,e1:e1,e2:e2,ab:p=>[p[0]*e1.x+p[1]*e1.y+p[2]*e1.z,p[0]*e2.x+p[1]*e2.y+p[2]*e2.z]};},
+  /* LA VISÉE : le point de la coque derrière (a,b), relevé de `off` le long de la facette touchée (vers celui qui regarde) */
+  vise(Co,R9,a,b,off){if(Math.abs(a)<2e-4)a=a<0?-2e-4:2e-4;   /* (pile sur l'axe, le rayon passait dans la fente entre les deux moitiés de la coque et touchait le fond : un trou dans la calandre) */
+    const o=new THREE.Vector3().addScaledVector(R9.e1,a).addScaledVector(R9.e2,b).addScaledVector(R9.D,-8);
+    Co.rc.set(o,R9.D);const h=Co.rc.intersectObject(Co.m,false)[0];if(!h)return null;
+    const n=h.face.normal.clone();if(n.dot(R9.D)>0)n.negate();return [h.point.x+n.x*off,h.point.y+n.y*off,h.point.z+n.z*off];},
+  /* tisse la grille de points projetés en facettes, toujours tournées vers celui qui regarde */
+  tisse(P,k,G,R9){const D=R9.D;
+    const t=(a,b,c)=>{if(!a||!b||!c)return;const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*D.x+ny*D.y+nz*D.z>0)P.tri(k,a,c,b);else P.tri(k,a,b,c);};
+    for(let i=0;i<G.length-1;i++)for(let j=0;j<G[i].length-1;j++){t(G[i][j],G[i+1][j],G[i+1][j+1]);t(G[i][j],G[i+1][j+1],G[i][j+1]);}},
+  /* UNE FORME À COINS : 4 coins [x,y,z] (3 = un triangle) à peu près sur la tôle, dans l'ordre du tour ; rend son centre projeté */
+  forme(P,Co,k,coins,d,o){o=o||{};const R9=JDM.rep(d),off=o.off||.010,n=o.n||14,m=o.m||9,C=coins.map(R9.ab);if(C.length===3)C.push(C[2]);
+    const G=[];for(let i=0;i<=n;i++){G[i]=[];const u=i/n;for(let j=0;j<=m;j++){const v=j/m,w=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v];
+      G[i][j]=JDM.vise(Co,R9,w[0]*C[0][0]+w[1]*C[1][0]+w[2]*C[2][0]+w[3]*C[3][0],w[0]*C[0][1]+w[1]*C[1][1]+w[2]*C[2][1]+w[3]*C[3][1],off);}}
+    JDM.tisse(P,k,G,R9);return G[n>>1][m>>1];},
+  /* UNE FORME RONDE (ou ovale : r, ry) autour du point c [x,y,z] ; rend son centre projeté */
+  rond(P,Co,k,c,r,d,o){o=o||{};const R9=JDM.rep(d),off=o.off||.010,n=o.n||20,m=o.m||5,ry=o.ry||r,c0=R9.ab(c),G=[];
+    for(let i=0;i<=n;i++){G[i]=[];const an=i/n*Math.PI*2;for(let j=0;j<=m;j++){const q=j/m;G[i][j]=JDM.vise(Co,R9,c0[0]+Math.cos(an)*r*q,c0[1]+Math.sin(an)*ry*q,off);}}
+    JDM.tisse(P,k,G,R9);return G[0][0];},
+  /* UNE LAMPE : le boîtier noir MAT (la forme du feu, posée sur la tôle ; un noir verni y reflétait le ciel en traits clairs) et sa lentille allumée, la MÊME forme un peu plus petite — un feu se lit sur
+     toutes les peintures de la boutique (un phare blanc sur la caisse blanche disparaissait). `o.s` : la taille de la lentille dans son boîtier. */
+  lampe(P,Co,kL,coins,d,o){o=o||{};const R9=JDM.rep(d),s=o.s||.74,C=coins.map(R9.ab),cx=C.reduce((t,p)=>t+p[0],0)/C.length,cy=C.reduce((t,p)=>t+p[1],0)/C.length,
+      n=o.n||14,m=o.m||9,sx=o.sx||s,sy=o.sy||s;
+    JDM.forme(P,Co,o.kB||'k',coins,d,{off:.010,n:n,m:m});
+    const I=C.map(p=>[cx+(p[0]-cx)*sx,cy+(p[1]-cy)*sy]);if(I.length===3)I.push(I[2]);
+    const G=[];for(let i=0;i<=n;i++){G[i]=[];const u=i/n;for(let j=0;j<=m;j++){const v=j/m,w=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v];
+      G[i][j]=JDM.vise(Co,R9,w[0]*I[0][0]+w[1]*I[1][0]+w[2]*I[2][0]+w[3]*I[3][0],w[0]*I[0][1]+w[1]*I[1][1]+w[2]*I[2][1]+w[3]*I[3][1],.016);}}
+    JDM.tisse(P,kL,G,R9);return G[n>>1][m>>1];},
+  /* UNE LAMPE RONDE : le boîtier, la lentille */
+  lampeRonde(P,Co,kL,c,r,d,o){o=o||{};JDM.rond(P,Co,o.kB||'k',c,r+(o.bord||.022),d,{off:.010,ry:o.ry?o.ry+(o.bord||.022):0});return JDM.rond(P,Co,kL,c,r,d,{off:.016,ry:o.ry||0});},
+  /* LE RELEVÉ D'UN FEU ARRIÈRE : buildCar fait naître la traînée de lumière sur les pièces rouges de la poupe (voir CAR_FEUX) — une forme projetée
+     n'est pas une « pièce », on la déclare donc à sa place (son centre, sa taille) */
+  feu(P,c,w,h){if(c&&P.prims)P.prims.push({t:'box',g:'l',c:0xff1f2e,w:w,h:h,d:.02,x:c[0],y:c[1],z:c[2]+.01,rot:false});},
+  /* LE RÉTROVISEUR : un bloc couleur caisse au pied de la vitre, À CHEVAL sur l'épaule de la portière (xw, ys : le flanc et l'épaule à cette station) —
+     il mord dans la tôle et dans le bas de la vitre, et déborde à peine du flanc : d'un seul tenant avec la caisse (posé AU-DESSUS de l'épaule, celui
+     du côté opposé flottait au-dessus de l'aile dans la révélation) */
+  retro(P,sd,xw,ys,z,kc){P.box(kc||'p',.16,.08,.12,sd*(xw-.06),ys+.035,z,0,sd*.10,0);},
+};
+/* <<<FIN JDM>>> */
+/* ===== LES LIGUES DU MULTIJOUEUR, LA RÉCOMPENSE (2026-12-12 ; refaite le même jour, Sacha : « elles doivent s'afficher dans la boutique, dans le grade, mission ;
+   la mission, c'est atteindre la Ligue E, atteindre la Ligue B… la voiture E, tu la débloques lors de ta première partie en rang E ») =====
+   Chaque japonaise est la récompense d'une MISSION (missions/table.js, famille MULTIJOUEUR) : `ligue1` LANCE UNE PARTIE MULTIJOUEUR → LA GAMINE, `ligue2` à
+   `ligue6` ATTEINS LA LIGUE D… S → la caisse de la ligue. Comme toute caisse de mission : la boutique la montre avec VOIR LA MISSION, le garage la range dans
+   sa famille de rareté (E et D rares, C et B épiques, A légendaire, S la seule MYTHIQUE), la mission réussie se RÉCUPÈRE et l'écran de révélation la fête à
+   sa rareté. Elle ne s'achète jamais ; ni le vieil étage (`floor`) ni la collection « toutes les voitures » ne la comptent (une récompense de mission).
+   Le record du joueur : `SAVE.d.ex.classe`, la plus haute ligue jamais atteinte (0 = aucune, 1 = E … 6 = S ; borné à 6 par la sauvegarde). Il ne baisse jamais.
+   ⚠ LE BRANCHEMENT, CÔTÉ MULTIJOUEUR : la ligue E tombe seule au départ de la 1re course à plusieurs (multi/multi-ligue.js). Les suivantes : quand le
+   classement du multijoueur fait MONTER le joueur, appeler  ligueAtteinte('D')  (… 'S'). Une ligue sautée compte (de E à B, les missions D, C et B tombent) ;
+   en course, la mission s'annonce sur la ligne du bas au quart de seconde suivant (m2Tick), au menu par le toast. Banc : window.dbgLigue('S') ; dbgLigue() = l'état. */
+function classeLettre(v){return 'EDCBAS'.charAt((v|0)-1)||'';}
+function classeRang(l){const i='EDCBAS'.indexOf(String(l||'').toUpperCase().charAt(0));return i<0?0:i+1;}
+function carClasse(i){const c=typeof CARS!=='undefined'&&CARS[i];return !!(c&&c.classe);} /* une japonaise des ligues ? (sa fiche le dit ; sa condition, elle, est devenue la mission) */
+function caisseDeClasse(l){const L=classeLettre(classeRang(l));if(!L)return -1;for(let i=0;i<CARS.length;i++){const c=CARS[i];if(c&&c.classe===L&&!carRetiree(i))return i;}return -1;}
+function ligueAtteinte(l){
+  const r=classeRang(l);if(!r||typeof SAVE==='undefined'||!SAVE.d)return 0;
+  const ex=SAVE.d.ex||(SAVE.d.ex={});
+  if(r>(ex.classe|0)){ex.classe=r;SAVE.mark();if(!m2EnC())try{m2Verifie(false);}catch(e){console.warn('ligue',e);}}
+  return ex.classe|0;}
+window.dbgLigue=function(l){if(l!=null)ligueAtteinte(l);const r=(SAVE.d.ex&&SAVE.d.ex.classe)|0,s=m2Etat();
+  return {ligue:classeLettre(r)||'aucune',caisses:'EDCBAS'.split('').map(function(c,k){const i=caisseDeClasse(c),id='ligue'+(k+1);
+    return c+' '+(i<0?'?':CARS[i].name+(carUnlockedVrai(i)?' (à toi)':s.ok.indexOf(id)>=0?' (mission réussie : à récupérer)':' — '+carUnlockText(i)));})};};
+// <<< SHAPES.gamine (LA GAMINE, classe E) — début >>>
+/* ===== LA GAMINE, LA CITADINE DE LA CLASSE E (2026-12-12, Sacha : récompense de la classe E du multijoueur, voir classes-atelier.js) =====
+   La petite traction japonaise de 1997, trois portes, sur ses cotes réelles (4,18 × 1,69 × 1,36 m, empattement 2,62 m, roues de 15 pouces). La plus modeste
+   des six, et c'est voulu : une caisse d'usine, blanche, propre, qui ne demande qu'à monter. Ce qui la fait reconnaître : le hayon presque droit, le long
+   toit qui finit en becquet, les phares en goutte étirés vers les ailes, la calandre en fente, la bouche du bas, les feux arrière en hauteur aux coins du hayon,
+   UN pot, à droite. Jantes d'usine à cinq branches.
+   (2026-12-12, 2e passe, Sacha : « pas des carrés dessinés sur des plaques ») les feux, les bouches et les prises sont des FORMES DE LA TÔLE (JDM.lampe, JDM.forme) :
+   plus de boîtes posées devant, plus de traits ni de lames dessinés. */
+SHAPES.gamine=function(K){
+  const U=LPU,L=(t,z)=>U.lin(t,z),R=.30,ZF=1.25,ZR=-1.37,ZN=2.09,ZT=-2.09;
+  const P=K.kit({p:{g:'p',c:0xf1efe6},k:{g:'m',c:0x16171a},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},H:{g:'k',c:0xd01e2a},
+    g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+  const ar=JDM.arche(R),zs=JDM.stations([ZT,-2.04,-1.99,-1.62,-1.45,-.40,.30,.62,1.00,1.10,1.60,1.92,2.02,ZN],ZF,R,ZR,R);
+  // le dessus : le hayon presque droit, la vitre de hayon, le long toit plat, le pare-brise, le capot court qui plonge
+  const yC=z=>L([[ZT,.90],[-2.04,.96],[-1.99,1.01],[-1.62,1.33],[-1.45,1.36],[-.40,1.37],[.30,1.335],[.62,1.15],[1.00,.94],[1.10,.92],[1.60,.86],[1.92,.79],[2.02,.72],[ZN,.56]],z),
+        xW=z=>L([[ZT,.77],[-2.04,.80],[-1.90,.83],[ZR,.845],[ZF,.845],[1.80,.83],[1.98,.79],[ZN,.72]],z),
+        yS=z=>L([[ZT,.84],[-1.99,.88],[-1.62,.92],[0,.93],[1.00,.90],[1.60,.84],[1.92,.78],[ZN,.52]],z),          // la ceinture (l'épaule de la caisse)
+        yBas=z=>Math.max(U.arch(z,[ZF],ar,0),U.arch(z,[ZR],ar,0),L([[ZT,.30],[-2.0,.21],[1.98,.20],[ZN,.27]],z)),
+        cab=z=>z>-1.63&&z<1.01,av=z=>z>=1.01;
+  const S=z=>{
+    const yb=yBas(z),xw=xW(z),c=yC(z),y2=Math.max(.28,yb+.04),y3=Math.max(.46,yb+.08),ys=Math.min(Math.max(yS(z),y3+.06),c-.03),
+          yr=JDM.mix(y3,ys,.55);
+    let p4,p5;
+    if(cab(z)){p4=[xw-.08,ys+.03];p5=[L([[-1.63,.55],[-1.45,.60],[-.40,.625],[.30,.625],[1.00,.71]],z),c-.03];}
+    else if(av(z)){p4=[xw-.07,ys+.02];p5=[xw*.66,c-.006];}                                                       // l'aile, puis le capot presque plat
+    else{p4=[xw-.08,ys+.02];p5=[L([[ZT,.58],[-1.99,.58],[-1.63,.55]],z),c-.02];}                                   // le hayon
+    return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01,y2],[xw,y3],[xw-.012,yr],[xw-.04,ys],p4,p5,[0,c]]);};
+  P.loft(zs,S,(j,z)=>{
+    if(j===0)return 'k';
+    if(j===6&&cab(z)){if(z>-.34&&z<-.24)return 'k';return (z>-1.42&&z<.90)?'g':'p';}                              // les vitres, le montant noir au milieu
+    if(j===7&&z>.32&&z<.98)return 'g';                                                                            // le pare-brise
+    if(j===7&&z>-1.98&&z<-1.64)return 'g';                                                                        // la vitre du hayon
+    return 'p';});
+  // LE BECQUET au bout du toit (il déborde sur la vitre du hayon)
+  P.prism('p',[[-1.50,1.33],[-1.50,1.375],[-1.76,1.365],[-1.80,1.33]],1.10,0);
+  // LES FEUX ET LES BOUCHES : des formes de la tôle (voir JDM.forme) — vues de face (un peu d'en haut : le nez plonge), de dos
+  const CoF=JDM.coque(zs,S,1.60,ZN),CoR=JDM.coque(zs,S,ZT,-1.55),DF=[0,-.42,-.91],DF0=[0,0,-1],DR=[0,-.20,.98],DR0=[0,0,1];
+  P.sym(sd=>{
+    // LES PHARES EN GOUTTE : larges et hauts au coin de l'aile, plus fins vers la calandre
+    JDM.lampe(P,CoF,'W',[[sd*.26,.545,2.09],[sd*.67,.495,2.07],[sd*.75,.645,2.0],[sd*.28,.63,2.05]],DF,{sx:.84,sy:.62});
+    // LES FEUX ARRIÈRE, hauts, aux coins du hayon
+    JDM.feu(P,JDM.lampe(P,CoR,'L',[[sd*.47,.66,ZT],[sd*.73,.66,ZT],[sd*.75,.94,-2.02],[sd*.49,.94,-2.04]],DR,{sx:.80,sy:.84}),.26,.28);
+    JDM.retro(P,sd,xW(.80),yS(.80),.80);
+  });
+  JDM.forme(P,CoF,'k',[[-.22,.555,ZN],[.22,.555,ZN],[.22,.605,ZN],[-.22,.605,ZN]],DF0);    // la calandre, une fente
+  JDM.forme(P,CoF,'k',[[-.38,.33,ZN],[.38,.33,ZN],[.44,.45,ZN],[-.44,.45,ZN]],DF0);        // la bouche du bas
+  JDM.forme(P,CoR,'k',[[.76,.30,ZT],[-.76,.30,ZT],[-.76,.43,ZT],[.76,.43,ZT]],DR0);        // le bas du bouclier, noir (le pot y sort)
+  CoF.fin();CoR.fin();
+  K.commit(P);
+  {const mP=K.mats&&K.mats.p;if(mP){mP.reflectivity=.20;mP.shininess=48;}}   /* une laque d'usine : propre, sans plus (la profondeur viendra avec les classes) */
+  return {hl:[.50,.58,2.08],tl:[.61,.80,-2.10],wx:.72,wzF:ZF,wzR:-ZR,
+          lpw:{R:R,w:.21,style:'rayons',n:5,jante:0xc3c7cd,accent:0xc3c7cd,branches:1}};
+};
+// UN SEUL POT, à droite, dans le bas noir du bouclier (pas dessous : il pendait)
+ECH_POTS.gamine={p:[{t:'rond',r:.042,k:'c',len:.22,pts:[[-.46,.37,-2.11]]}]};
+Object.assign(I18N,{'LA GAMINE':'THE KID','Petite, blanche, nerveuse : elle hurle dans les tours et ne lâche rien. Toutes les grandes ont commencé comme elle.':'Small, white, wired: she screams up the revs and never lets go. Every great one started out like her.'});
+// >>> fin SHAPES.gamine (LA GAMINE)
+// <<< SHAPES.speciale (LA SPÉCIALE, classe D) — début >>>
+/* ===== LA SPÉCIALE, LA BERLINE DE RALLYE DE LA CLASSE D (2026-12-12, Sacha : récompense de la classe D du multijoueur, voir classes-atelier.js) =====
+   La quatre-portes de rallye de 1999, sur ses cotes réelles (4,35 × 1,77 × 1,41 m, empattement 2,51 m, roues de 17 pouces). Une marche au-dessus de LA GAMINE :
+   une berline de série que la spéciale a durcie. Ce qui la fait reconnaître : la grande bouche du bouclier et son échangeur, les deux antibrouillards ronds
+   aux coins, la prise du capot, les ailes élargies, L'AILERON À DEUX ÉTAGES sur ses pieds, les jantes blanches à cinq branches, LE gros canon à droite.
+   (2026-12-12, 2e passe, Sacha : « pas des carrés dessinés sur des plaques ») les feux, les bouches et les prises sont des FORMES DE LA TÔLE (JDM.lampe, JDM.forme) :
+   plus de boîtes posées devant, plus de traits ni de lames dessinés. */
+SHAPES.speciale=function(K){
+  const U=LPU,L=(t,z)=>U.lin(t,z),R=.315,ZF=1.245,ZR=-1.265,ZN=2.175,ZT=-2.175;
+  const P=K.kit({p:{g:'p',c:0xb30c24},S:{g:'p',c:0xf4f4f2,f:0},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
+    i:{g:'k',c:0x464a52},g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+  const ar=JDM.arche(R,.04),zs=JDM.stations([ZT,-2.10,-2.02,-1.42,-1.30,-.75,.30,.62,1.05,1.15,1.70,2.02,2.10,ZN],ZF,R,ZR,R);
+  // le dessus : la malle haute, la lunette, le toit, le pare-brise, le capot long qui descend vers la bouche
+  const yC=z=>L([[ZT,.98],[-2.10,1.02],[-2.02,1.03],[-1.42,1.06],[-1.30,1.10],[-.75,1.40],[.30,1.395],[.62,1.24],[1.05,.99],[1.15,.975],[1.70,.92],[2.02,.83],[2.10,.76],[ZN,.60]],z),
+        xW=z=>{const b=L([[ZT,.80],[-2.10,.84],[-1.90,.865],[1.90,.865],[2.08,.83],[ZN,.78]],z);   // la caisse de série…
+               const f=Math.max(0,1-Math.abs(z-ZF)/.62,1-Math.abs(z-ZR)/.62);return b+.022*Math.min(1,f*1.6);},  // …et les ailes ÉLARGIES au-dessus des roues
+        yS=z=>L([[ZT,.92],[-2.02,.95],[-1.30,.97],[0,.97],[1.05,.95],[1.70,.88],[2.02,.80],[ZN,.56]],z),
+        yBas=z=>Math.max(U.arch(z,[ZF],ar,0),U.arch(z,[ZR],ar,0),L([[ZT,.32],[-2.08,.22],[2.08,.20],[ZN,.26]],z)),
+        cab=z=>z>-1.31&&z<1.06,av=z=>z>=1.06;
+  const S=z=>{
+    const yb=yBas(z),xw=xW(z),c=yC(z),y2=Math.max(.28,yb+.04),y3=Math.max(.55,yb+.08),ys=Math.min(Math.max(yS(z),y3+.06),c-.03),
+          yr=Math.min(y3+.085,JDM.mix(y3,ys,.55));
+    let p4,p5;
+    if(cab(z)){p4=[xw-.10,ys+.03];p5=[L([[-1.31,.66],[-.75,.64],[.30,.64],[1.06,.72]],z),c-.03];}
+    else if(av(z)){p4=[xw-.08,ys+.02];p5=[xw*.66,c-.006];}
+    else{p4=[xw-.09,ys+.03];p5=[xw*.70,c-.005];}                                                                 // la malle
+    return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01,y2],[xw,y3],[xw-.012,yr],[xw-.045,ys],p4,p5,[0,c]]);
+  };
+  P.loft(zs,S,(j,z)=>{
+    if(j===0)return 'k';
+    if(j===1&&z>ZR+R+.10&&z<ZF-R-.10)return 'k';                                                                  // le bas de caisse noir
+    if(j===6&&cab(z)){if((z>-.06&&z<.04))return 'k';return (z>-1.08&&z<.94)?'g':'p';}                              // les vitres, le montant du milieu
+    if(j===7&&z>.32&&z<1.03)return 'g';                                                                            // le pare-brise
+    if(j===7&&z>-1.28&&z<-.78)return 'g';                                                                          // la lunette
+    return 'p';});
+  // LES FEUX ET LES BOUCHES : des formes de la tôle (voir JDM.forme, JDM.lampe) — de face (un peu d'en haut : le nez plonge), d'en haut, de dos
+  const CoF=JDM.coque(zs,S,1.10,ZN),CoR=JDM.coque(zs,S,ZT,-1.60),DF=[0,-.40,-.92],DF0=[0,0,-1],DH=[0,-1,0],DR=[0,-.20,.98],DR0=[0,0,1];
+  P.sym(sd=>{
+    // LES PHARES : deux grands rectangles aux coins du nez
+    JDM.lampe(P,CoF,'W',[[sd*.30,.605,2.17],[sd*.76,.585,2.12],[sd*.79,.72,2.05],[sd*.32,.74,2.10]],DF,{sx:.86,sy:.62});
+    // LES ANTIBROUILLARDS RONDS, aux coins de la bouche
+    JDM.lampeRonde(P,CoF,'W',[sd*.63,.40,ZN],.052,DF0);
+    // LES FEUX ARRIÈRE en long, aux coins de la malle
+    JDM.feu(P,JDM.lampe(P,CoR,'L',[[sd*.36,.80,ZT],[sd*.76,.80,ZT],[sd*.75,.93,-2.13],[sd*.36,.945,-2.15]],DR,{sx:.88,sy:.62}),.40,.13);
+    JDM.retro(P,sd,xW(.88),yS(.88),.88);
+  });
+  JDM.forme(P,CoF,'k',[[-.25,.625,ZN],[.25,.625,ZN],[.26,.71,2.12],[-.26,.71,2.12]],DF);                                   // la calandre étroite entre les phares
+  JDM.lampe(P,CoF,'i',[[-.46,.29,ZN],[.46,.29,ZN],[.50,.50,ZN],[-.50,.50,ZN]],DF0,{sx:.88,sy:.68});                       // LA GRANDE BOUCHE, et l'échangeur gris au fond
+  JDM.forme(P,CoF,'k',[[-.19,yC(1.62),1.62],[.19,yC(1.62),1.62],[.21,yC(1.36),1.36],[-.21,yC(1.36),1.36]],DH);            // la prise du capot
+  JDM.forme(P,CoR,'k',[[.76,.32,ZT],[-.76,.32,ZT],[-.76,.45,ZT],[.76,.45,ZT]],DR0);                                       // le bas du bouclier, noir (le pot y sort)
+  CoF.fin();CoR.fin();
+  P.box('k',1.48,.035,.16,0,.20,ZN-.05);                                                                                    // la lame
+  // L'AILERON À DEUX ÉTAGES : les deux pieds plantés dans la malle, le grand plan, le petit plan dessous, les joues
+  P.sym(sd=>{P.prism('k',[[-1.80,1.02],[-1.98,1.02],[-2.04,1.24],[-1.92,1.24]],.04,sd*.52);
+             P.prism('p',[[-1.82,1.16],[-2.12,1.15],[-2.14,1.30],[-1.88,1.27]],.03,sd*.74);});
+  P.box('p',1.50,.035,.30,0,1.255,-2.00,.08);
+  P.box('p',1.44,.025,.20,0,1.125,-1.98,.05);
+  K.commit(P);
+  {const mP=K.mats&&K.mats.p;if(mP){mP.reflectivity=.22;mP.shininess=56;}}
+  return {hl:[.54,.66,2.15],tl:[.56,.87,-2.18],wx:.75,wzF:ZF,wzR:-ZR,
+          lpw:{R:R,w:.23,style:'rayons',n:5,jante:0xf1f1ee,accent:0xf1f1ee,branches:1}};
+};
+// LE GROS CANON, à droite, sous la poupe
+ECH_POTS.speciale={p:[{t:'rond',r:.058,k:'c',dbl:1,k2:'C',len:.24,pts:[[-.50,.385,-2.20]]}]};
+Object.assign(I18N,{'LA SPÉCIALE':'THE SPECIAL STAGE','Quatre portes, quatre roues motrices et un aileron de spéciale. Elle sort de la boue et elle veut la route.':'Four doors, four-wheel drive and a rally wing. She came out of the mud and she wants the road.'});
+// >>> fin SHAPES.speciale (LA SPÉCIALE)
+// <<< SHAPES.rotative (LA ROTATIVE, classe C) — début >>>
+/* ===== LA ROTATIVE, LE COUPÉ DE LA CLASSE C (2026-12-12, Sacha : récompense de la classe C du multijoueur, voir classes-atelier.js) =====
+   Le coupé à moteur rotatif de 1992, sur ses cotes réelles (4,29 × 1,76 × 1,23 m, empattement 2,43 m, roues de 17 pouces). Le milieu de l'échelle : la première
+   vraie sportive, toute en courbes, plus basse que tout ce qui précède. Ce qui la fait reconnaître : le nez bas et pointu, la bouche ovale, les ailes avant PLUS
+   HAUTES que le capot (les phares escamotables dorment dedans), le toit à double bosse, la grande lunette bombée, les hanches, L'AILERON EN ARCEAU, la barre
+   fumée des feux arrière et ses feux RONDS, les deux sorties. Le jaune de compétition.
+   (2026-12-12, 2e passe, Sacha : « pas des carrés dessinés sur des plaques ») les feux, les bouches et les prises sont des FORMES DE LA TÔLE (JDM.lampe, JDM.forme) :
+   plus de boîtes posées devant, plus de traits ni de lames dessinés. */
+SHAPES.rotative=function(K){
+  const U=LPU,L=(t,z)=>U.lin(t,z),R=.31,ZF=1.18,ZR=-1.245,ZN=2.14,ZT=-2.14;
+  const P=K.kit({p:{g:'p',c:0xf7bd14},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
+    g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+  const ar=JDM.arche(R,.03),zs=JDM.stations([ZT,-2.08,-1.98,-1.56,-1.40,-.95,-.58,-.30,.15,.50,.96,1.30,1.72,1.98,2.07,ZN],ZF,R,ZR,R);
+  // le dessus (au milieu) : la poupe courte, la lunette bombée, la double bosse du toit, le pare-brise, le capot bas qui plonge vers le nez pointu
+  const yC=z=>L([[ZT,.92],[-2.08,.97],[-1.98,.99],[-1.56,1.00],[-1.40,1.04],[-.95,1.15],[-.58,1.205],[-.30,1.215],[.15,1.20],[.50,1.07],[.96,.855],[1.30,.80],[1.72,.73],[1.98,.63],[2.07,.57],[ZN,.48]],z),
+        xW=z=>L([[ZT,.78],[-2.08,.83],[-1.90,.865],[ZR,.88],[-.70,.86],[-.20,.835],[.50,.835],[.90,.85],[ZF,.88],[1.72,.84],[1.98,.76],[2.07,.70],[ZN,.62]],z),
+        yF=z=>L([[.96,.885],[ZF,.87],[1.72,.81],[1.98,.70],[2.07,.62],[ZN,.52]],z),                               // la CRÊTE des ailes avant
+        yS=z=>L([[ZT,.86],[-1.98,.90],[-1.56,.92],[ZR,.90],[-.58,.86],[.50,.83],[.96,.84]],z),                       // l'épaule des hanches, la ceinture
+        yBas=z=>Math.max(U.arch(z,[ZF],ar,0),U.arch(z,[ZR],ar,0),L([[ZT,.30],[-2.04,.19],[2.02,.17],[ZN,.24]],z)),
+        cab=z=>z>-1.57&&z<.97,av=z=>z>=.97;
+  const S=z=>{
+    const yb=yBas(z),xw=xW(z),c=yC(z),y2=Math.max(.27,yb+.04),y3=Math.max(.44,yb+.08);
+    if(av(z)){const yf=yF(z),ys=Math.min(Math.max(yf-.10,y3+.06),yf-.03),yr=JDM.mix(y3,ys,.5);              // l'aile monte en galet jusqu'à sa crête…
+      return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01,y2],[xw,y3],[xw-.02,yr],[xw-.07,ys],[xw-.17,yf],[L([[.96,.50],[1.40,.46],[2.0,.40],[ZN,.34]],z),c+.006],[0,c]],6);} // …puis le capot plus bas
+    const ys=Math.min(Math.max(yS(z),y3+.06),c-.03),yr=JDM.mix(y3,ys,.5);
+    let p4,p5;
+    if(cab(z)){p4=[xw-.13,ys+.03];p5=[L([[-1.57,.60],[-.95,.56],[-.30,.52],[.15,.52],[.50,.58],[.97,.66]],z),c-.035];}
+    else{p4=[xw-.12,ys+.03];p5=[xw*.66,c-.01];}                                                                  // les hanches qui roulent sur la poupe
+    return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01,y2],[xw,y3],[xw-.02,yr],[xw-.06,ys],p4,p5,[0,c]]);
+  };
+  P.loft(zs,S,(j,z)=>{
+    if(j===0)return 'k';
+    if(j===6&&cab(z))return (z>-.60&&z<.88)?'g':'p';                                                              // les vitres (le petit carreau de custode compris)
+    if(j===7&&z>.17&&z<.94)return 'g';                                                                            // le pare-brise
+    if(j===7&&z>-1.52&&z<-.60)return 'g';                                                                         // LA GRANDE LUNETTE BOMBÉE
+    return 'p';});
+  // LES FEUX ET LES BOUCHES : des formes de la tôle (voir JDM.forme, JDM.lampe)
+  const CoF=JDM.coque(zs,S,1.60,ZN),CoR=JDM.coque(zs,S,ZT,-1.55),DF0=[0,0,-1],DR=[0,-.12,.99],DR0=[0,0,1];
+  P.sym(sd=>{
+    // LES FEUX DE NEZ : une lampe ovale de chaque côté de la bouche (les vrais phares dorment fermés sous la crête des ailes)
+    JDM.lampeRonde(P,CoF,'W',[sd*.45,.425,ZN],.10,DF0,{ry:.022,bord:.016});
+    // LES FEUX ARRIÈRE : DEUX FEUX RONDS par côté, dans la barre fumée
+    for(const [x,r] of [[.56,.060],[.38,.054]])JDM.feu(P,JDM.rond(P,CoR,'L',[sd*x,.815,ZT],r,DR,{off:.016}),r*2,r*2);
+    JDM.retro(P,sd,xW(.72),yS(.72),.72);
+  });
+  JDM.forme(P,CoR,'k',[[.70,.755,ZT],[-.70,.755,ZT],[-.62,.875,ZT],[.62,.875,ZT]],DR);                                    // LA BARRE FUMÉE d'un bout à l'autre
+  JDM.rond(P,CoF,'k',[0,.33,ZN],.30,DF0,{ry:.062});                                                                         // LA BOUCHE OVALE du nez
+  JDM.forme(P,CoR,'k',[[.72,.30,ZT],[-.72,.30,ZT],[-.72,.44,ZT],[.72,.44,ZT]],DR0);                                       // le bas du bouclier, noir (les pots y sortent)
+  CoF.fin();CoR.fin();
+  P.box('k',1.36,.03,.16,0,.17,ZN-.08);                                                                                     // la lame
+  // L'AILERON EN ARCEAU : il naît des hanches, monte, et passe en pont au-dessus de la malle
+  P.sym(sd=>P.prism('p',[[-1.70,.99],[-1.92,.99],[-2.02,1.10],[-1.86,1.10]],.05,sd*.70));
+  P.box('p',1.44,.032,.24,0,1.105,-1.94,.08);
+  K.commit(P);
+  {const mP=K.mats&&K.mats.p;if(mP){mP.reflectivity=.25;mP.shininess=64;}}
+  return {hl:[.45,.425,2.15],tl:[.48,.815,-2.15],wx:.75,wzF:ZF,wzR:-ZR,
+          lpw:{R:R,w:.23,style:'rayons',n:6,jante:0xa9afb7,accent:0xa9afb7,branches:1}};
+};
+// LES DEUX SORTIES, une de chaque côté sous le pare-chocs
+ECH_POTS.rotative={p:[{t:'rond',r:.05,k:'c',dbl:1,k2:'C',len:.24,pts:[[.46,.37,-2.17],[-.46,.37,-2.17]]}]};
+Object.assign(I18N,{'LA ROTATIVE':'THE ROTARY','Pas de pistons, juste un triangle qui tourne à neuf mille tours. Jaune, basse, et elle ne demande jamais pardon.':'No pistons, just a triangle spinning at nine thousand rpm. Yellow, low, and she never says sorry.'});
+// >>> fin SHAPES.rotative (LA ROTATIVE)
+// <<< SHAPES.indestructible (L'INDESTRUCTIBLE, classe B) — début >>>
+/* ===== L'INDESTRUCTIBLE, LA GT DE LA CLASSE B (2026-12-12, Sacha : récompense de la classe B du multijoueur, voir classes-atelier.js) =====
+   La grande GT à six cylindres en ligne de 1993, celle que les préparateurs poussent à mille chevaux sans ouvrir le moteur, sur ses cotes réelles (4,52 × 1,81 ×
+   1,28 m, empattement 2,55 m, roues de 18 pouces). La première des six à avoir une LAQUE PROFONDE (un orange bonbon, verni épais) et un pot en TITANE.
+   Ce qui la fait reconnaître : le long nez arrondi, le capot plus bas que les ailes, les phares étirés sur le haut des ailes, la grande
+   bouche du bouclier entre deux prises, la bulle du toit, LE GRAND AILERON EN ANSE qui naît des hanches et passe haut au-dessus de la malle, les DEUX FEUX
+   RONDS par côté, LE gros canon de titane.
+   (2026-12-12, 2e passe, Sacha : « pas des carrés dessinés sur des plaques ») les feux, les bouches et les prises sont des FORMES DE LA TÔLE (JDM.lampe, JDM.forme) :
+   plus de boîtes posées devant, plus de traits ni de lames dessinés. */
+SHAPES.indestructible=function(K){
+  const U=LPU,L=(t,z)=>U.lin(t,z),R=.33,ZF=1.24,ZR=-1.31,ZN=2.26,ZT=-2.26;
+  const P=K.kit({p:{g:'p',c:0xff5e0c},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
+    g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+  const ar=JDM.arche(R,.03),zs=JDM.stations([ZT,-2.20,-2.10,-1.70,-1.42,-1.00,-.55,.25,.60,1.00,1.40,1.80,2.06,2.17,ZN],ZF,R,ZR,R);
+  // le dessus (au milieu) : la poupe ronde, la lunette, la bulle du toit, le pare-brise couché, le capot long et sa bosse, le nez rond
+  const yC=z=>L([[ZT,.93],[-2.20,.98],[-2.10,1.00],[-1.70,1.01],[-1.42,1.04],[-1.00,1.17],[-.55,1.27],[.25,1.275],[.60,1.12],[1.00,.90],[1.40,.86],[1.80,.80],[2.06,.68],[2.17,.60],[ZN,.50]],z),
+        xW=z=>L([[ZT,.80],[-2.20,.86],[-2.0,.895],[ZR,.905],[-.60,.875],[.40,.87],[ZF,.90],[1.80,.88],[2.06,.82],[2.17,.76],[ZN,.68]],z),
+        yF=z=>L([[1.00,.91],[ZF,.905],[1.80,.84],[2.06,.72],[2.17,.63],[ZN,.53]],z),                               // la crête des ailes avant
+        yS=z=>L([[ZT,.88],[-2.10,.92],[-1.70,.94],[ZR,.93],[-.55,.89],[.60,.88],[1.00,.89]],z),
+        yBas=z=>Math.max(U.arch(z,[ZF],ar,0),U.arch(z,[ZR],ar,0),L([[ZT,.30],[-2.16,.19],[2.14,.17],[ZN,.24]],z)),
+        cab=z=>z>-1.43&&z<1.01,av=z=>z>=1.01;
+  const S=z=>{
+    const yb=yBas(z),xw=xW(z),c=yC(z),y2=Math.max(.27,yb+.04),y3=Math.max(.46,yb+.08);
+    if(av(z)){const yf=yF(z),ys=Math.min(Math.max(yf-.10,y3+.06),yf-.03),yr=JDM.mix(y3,ys,.5);
+      return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01,y2],[xw,y3],[xw-.02,yr],[xw-.07,ys],[xw-.18,yf],[L([[1.00,.54],[1.80,.50],[ZN,.36]],z),c+.012],[0,c]],6);}
+    const ys=Math.min(Math.max(yS(z),y3+.06),c-.03),yr=JDM.mix(y3,ys,.5);
+    let p4,p5;
+    if(cab(z)){p4=[xw-.14,ys+.03];p5=[L([[-1.43,.62],[-1.00,.58],[-.55,.55],[.25,.55],[.60,.60],[1.01,.68]],z),c-.035];}
+    else{p4=[xw-.13,ys+.03];p5=[xw*.68,c-.012];}
+    return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01,y2],[xw,y3],[xw-.02,yr],[xw-.065,ys],p4,p5,[0,c]]);
+  };
+  P.loft(zs,S,(j,z)=>{
+    if(j===0)return 'k';
+    if(j===6&&cab(z))return (z>-.98&&z<.92)?'g':'p';
+    if(j===7&&z>.27&&z<.98)return 'g';
+    if(j===7&&z>-1.40&&z<-.58)return 'g';
+    return 'p';});
+  // LES FEUX ET LES BOUCHES : des formes de la tôle (voir JDM.forme, JDM.lampe)
+  const CoF=JDM.coque(zs,S,1.40,ZN),CoR=JDM.coque(zs,S,ZT,-1.60),DF=[0,-.68,-.73],DF0=[0,0,-1],DR=[0,-.12,.99],DR0=[0,0,1];
+  P.sym(sd=>{
+    // LES PHARES ÉTIRÉS : ils partent du coin du bouclier et remontent le long de l'aile
+    JDM.lampe(P,CoF,'W',[[sd*.43,.53,2.23],[sd*.70,.53,2.15],[sd*.76,.76,1.88],[sd*.58,.79,1.92]],DF,{sx:.78,sy:.74});
+    // LES PRISES des coins du bouclier
+    JDM.forme(P,CoF,'k',[[sd*.47,.23,ZN],[sd*.66,.23,ZN],[sd*.64,.34,ZN],[sd*.49,.35,ZN]],DF0);
+    // LES FEUX ARRIÈRE : DEUX FEUX RONDS par côté (le grand dehors, le petit dedans)
+    for(const [x,r] of [[.63,.072],[.44,.062]])JDM.feu(P,JDM.lampeRonde(P,CoR,'L',[sd*x,.80,ZT],r,DR),r*2,r*2);
+    JDM.retro(P,sd,xW(.76),yS(.76),.76);
+  });
+  JDM.rond(P,CoF,'k',[0,.33,ZN],.27,DF0,{ry:.082});                                                                          // LA GRANDE BOUCHE du bouclier
+  JDM.forme(P,CoR,'k',[[.74,.30,ZT],[-.74,.30,ZT],[-.74,.47,ZT],[.74,.47,ZT]],DR0);                                       // le bas du bouclier, noir (le canon y sort)
+  CoF.fin();CoR.fin();
+  P.box('k',1.50,.03,.18,0,.17,ZN-.08);                                                                                     // la lame
+  P.box('k',1.44,.10,.20,0,.25,ZT+.08);                                                                                     // le diffuseur
+  // LE GRAND AILERON EN ANSE : deux montants qui naissent des hanches, le plan haut au-dessus de la malle
+  P.sym(sd=>P.prism('p',[[-1.78,1.00],[-2.02,1.00],[-2.12,1.17],[-1.98,1.19]],.055,sd*.76));
+  P.box('p',1.58,.036,.30,0,1.185,-2.05,.08);
+  K.commit(P);
+  {const mP=K.mats&&K.mats.p;if(mP){mP.reflectivity=.32;mP.shininess=92;}}   /* LA LAQUE PROFONDE : un vernis épais, le reflet dessine les courbes */
+  return {hl:[.60,yF(1.98)+.02,2.06],tl:[.54,.80,-2.27],wx:.76,wzF:ZF,wzR:-ZR,
+          lpw:{R:R,w:.25,style:'multi',n:10,jante:0xd6dae0}};
+};
+// LE GROS CANON DE TITANE (l'acier bleui par la chaleur), à droite
+ECH_POTS.indestructible={p:[{t:'rond',r:.068,k:'h',dbl:1,k2:'C',len:.26,pts:[[-.52,.40,-2.29]]}]};
+Object.assign(I18N,{"L'INDESTRUCTIBLE":'THE UNBREAKABLE','Six cylindres en ligne, mille chevaux en réserve et un aileron en anse. On peut tout lui demander, elle ne casse jamais.':'Straight six, a thousand horsepower in reserve and a hoop wing. Ask her anything, she never breaks.'});
+// >>> fin SHAPES.indestructible (L'INDESTRUCTIBLE)
+// <<< SHAPES.foudre (LA FOUDRE BLEUE, classe A) — début >>>
+/* ===== LA FOUDRE BLEUE, LA GT DE COURSE DE LA CLASSE A (2026-12-12, Sacha : récompense de la classe A du multijoueur, voir classes-atelier.js) =====
+   Le coupé à quatre roues motrices de 1999, la reine des courses de nuit, sur ses cotes réelles (4,60 × 1,79 × 1,36 m, empattement 2,67 m, roues de 18 pouces).
+   L'avant-dernière marche : la première des six en LAQUE MÉTALLISÉE (le bleu de baie), avec du CARBONE et des jantes FORGÉES BRONZE. Ce qui la fait
+   reconnaître : la caisse carrée et musclée, les ailes gonflées, la bouche géante et l'échangeur, les prises de frein, la prise du capot, les phares en lame qui
+   pincent vers la calandre, LES QUATRE FEUX RONDS, le grand aileron réglable, le diffuseur en carbone, le canon de titane.
+   (2026-12-12, 2e passe, Sacha : « pas des carrés dessinés sur des plaques ») les feux, les bouches et les prises sont des FORMES DE LA TÔLE (JDM.lampe, JDM.forme) :
+   plus de boîtes posées devant, plus de traits ni de lames dessinés. */
+SHAPES.foudre=function(K){
+  const U=LPU,L=(t,z)=>U.lin(t,z),R=.33,ZF=1.33,ZR=-1.335,ZN=2.30,ZT=-2.30;
+  const P=K.kit({p:{g:'k',c:0x1d58c8},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},x:{g:'g',c:0x16181d},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
+    i:{g:'k',c:0x4c5159},g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+  const ar=JDM.arche(R,.035),zs=JDM.stations([ZT,-2.24,-2.16,-1.42,-1.30,-.72,.30,.62,1.10,1.20,1.80,2.12,2.22,ZN],ZF,R,ZR,R);
+  // le dessus : la malle haute et plate, la lunette, le toit, le pare-brise, le long capot plat, le nez carré
+  const yC=z=>L([[ZT,1.00],[-2.24,1.04],[-2.16,1.05],[-1.42,1.07],[-1.30,1.11],[-.72,1.355],[.30,1.35],[.62,1.20],[1.10,.985],[1.20,.97],[1.80,.92],[2.12,.84],[2.22,.77],[ZN,.62]],z),
+        xW=z=>{const b=L([[ZT,.82],[-2.24,.86],[-2.05,.88],[2.05,.88],[2.22,.85],[ZN,.80]],z),
+               f=Math.max(0,1-Math.abs(z-ZF)/.66,1-Math.abs(z-ZR)/.66);return b+.026*Math.min(1,f*1.6);},       // les ailes GONFLÉES
+        yS=z=>L([[ZT,.94],[-2.16,.97],[-1.30,.99],[0,.98],[1.10,.96],[1.80,.90],[2.12,.84],[ZN,.60]],z),           // la ceinture, une arête vive
+        yBas=z=>Math.max(U.arch(z,[ZF],ar,0),U.arch(z,[ZR],ar,0),L([[ZT,.30],[-2.20,.20],[2.20,.17],[ZN,.22]],z)),
+        cab=z=>z>-1.31&&z<1.11,av=z=>z>=1.11;
+  const S=z=>{
+    const yb=yBas(z),xw=xW(z),c=yC(z),y2=Math.max(.27,yb+.04),y3=Math.max(.50,yb+.08),ys=Math.min(Math.max(yS(z),y3+.06),c-.03),
+          yr=JDM.mix(y3,ys,.6);
+    let p4,p5;
+    if(cab(z)){p4=[xw-.12,ys+.025];p5=[L([[-1.31,.66],[-.72,.64],[.30,.64],[1.11,.73]],z),c-.03];}
+    else if(av(z)){p4=[xw-.06,ys+.015];p5=[xw*.70,c-.004];}                                                       // l'aile carrée, le capot plat
+    else{p4=[xw-.08,ys+.02];p5=[xw*.72,c-.004];}
+    return JDM.sec([[0,yb],[xw-.05,yb],[xw-.008,y2],[xw,y3],[xw-.006,yr],[xw-.03,ys],p4,p5,[0,c]]);              // le flanc droit, l'épaule vive
+  };
+  P.loft(zs,S,(j,z)=>{
+    if(j===0)return 'k';
+    if(j===1&&z>ZR+R+.10&&z<ZF-R-.10)return 'k';                                                                  // les bas de caisse en carbone
+    if(j===6&&cab(z)){if(z>-.10&&z<0)return 'x';return (z>-1.08&&z<1.00)?'g':'p';}
+    if(j===7&&z>.32&&z<1.08)return 'g';
+    if(j===7&&z>-1.28&&z<-.75)return 'g';
+    return 'p';});
+  // LES FEUX ET LES BOUCHES : des formes de la tôle (voir JDM.forme, JDM.lampe)
+  const CoF=JDM.coque(zs,S,1.50,ZN),CoR=JDM.coque(zs,S,ZT,-1.60),DF=[0,-.42,-.91],DF0=[0,0,-1],DH=[0,-1,0],DR=[0,-.12,.99],DR0=[0,0,1];
+  P.sym(sd=>{
+    // LES PHARES EN LAME : un trapèze qui pince vers la calandre
+    JDM.lampe(P,CoF,'W',[[sd*.34,.655,2.29],[sd*.78,.67,2.25],[sd*.80,.79,2.16],[sd*.38,.77,2.23]],DF,{sx:.86,sy:.60});
+    // LES PRISES DE FREIN aux coins du bouclier
+    JDM.forme(P,CoF,'k',[[sd*.58,.27,ZN],[sd*.78,.27,ZN],[sd*.78,.44,ZN],[sd*.60,.44,ZN]],DF0);
+    // LES QUATRE FEUX RONDS : deux par côté
+    for(const x of [.64,.43])JDM.feu(P,JDM.lampeRonde(P,CoR,'L',[sd*x,.865,ZT],.078,DR),.16,.16);
+    JDM.retro(P,sd,xW(.94),yS(.94),.94);
+  });
+  JDM.forme(P,CoF,'k',[[-.29,.655,ZN],[.29,.655,ZN],[.31,.77,2.235],[-.31,.77,2.235]],DF);                                 // la calandre noire entre les phares
+  JDM.lampe(P,CoF,'i',[[-.44,.28,ZN],[.44,.28,ZN],[.46,.54,ZN],[-.46,.54,ZN]],DF0,{sx:.90,sy:.72});                       // LA BOUCHE GÉANTE, et l'échangeur argent au fond
+  JDM.forme(P,CoF,'k',[[-.25,yC(2.05),2.05],[.25,yC(2.05),2.05],[.25,yC(1.86),1.86],[-.25,yC(1.86),1.86]],DH);           // la prise d'air du capot
+  JDM.forme(P,CoR,'k',[[.78,.30,ZT],[-.78,.30,ZT],[-.78,.48,ZT],[.78,.48,ZT]],DR0);                                       // le bas du bouclier, noir (le canon y sort)
+  CoF.fin();CoR.fin();
+  P.box('k',1.62,.035,.22,0,.17,ZN-.08);                                                                                    // la lame de carbone
+  P.box('k',1.52,.13,.26,0,.25,ZT+.10);                                                                                     // le diffuseur de carbone
+  // LE GRAND AILERON RÉGLABLE : les deux pieds, le plan en carbone, le volet couleur caisse, les joues
+  P.sym(sd=>{P.prism('k',[[-1.86,1.06],[-2.04,1.06],[-2.10,1.26],[-1.98,1.26]],.045,sd*.55);
+             P.prism('k',[[-1.88,1.21],[-2.20,1.20],[-2.22,1.34],[-1.93,1.32]],.025,sd*.80);});
+  P.box('k',1.60,.04,.32,0,1.285,-2.04,.08);P.box('p',1.56,.025,.12,0,1.33,-2.20,.40);
+  K.commit(P);
+  {const mP=K.mats&&K.mats.k;if(mP){mP.reflectivity=.38;mP.shininess=100;}}   /* LE MÉTALLISÉ : le reflet prend la couleur de la laque (la nuit, la caisse brille bleu) */
+  return {hl:[.56,.72,2.25],tl:[.54,.865,-2.31],wx:.78,wzF:ZF,wzR:-ZR,
+          lpw:{R:R,w:.26,style:'rayons',n:6,jante:0xb0843a,accent:0xb0843a,branches:1,ecrous:5}};
+};
+// LE CANON DE TITANE, à droite, dans le diffuseur
+ECH_POTS.foudre={p:[{t:'rond',r:.074,k:'h',dbl:1,k2:'C',len:.28,pts:[[-.60,.40,-2.33]]}]};
+Object.assign(I18N,{'LA FOUDRE BLEUE':'THE BLUE LIGHTNING','Quatre roues motrices, quatre feux ronds, et la nuit lui appartient. Quand elle passe, tout le parking se retourne.':'All-wheel drive, four round taillights, and the night is hers. When she rolls by, the whole car park turns around.'});
+// >>> fin SHAPES.foudre (LA FOUDRE BLEUE)
+// <<< SHAPES.symphonie (LA SYMPHONIE, classe S) — début >>>
+/* ===== LA SYMPHONIE, LA SUPERCAR DE LA CLASSE S (2026-12-12, Sacha : récompense de la classe S du multijoueur, voir classes-atelier.js) =====
+   La supercar japonaise à V10 de 2010, tirée à cinq cents exemplaires, dont le moteur chante si haut qu'on l'a accordé comme un instrument ; sur ses cotes
+   réelles (4,51 × 1,90 × 1,22 m, empattement 2,61 m, roues de 20 pouces). LE SOMMET de l'échelle, et la seule caisse MYTHIQUE du jeu. Elle porte les trois
+   couleurs de la marque : un ROSE NACRÉ (le néon du logo), le CARBONE noir (le toit, les prises, l'aileron) et l'OR (les jantes forgées, les jambes de
+   l'aileron, les trois sorties). Ce qui la fait reconnaître : le long capot qui plonge entre les ailes, les phares en lame, la bouche du nez, les GRANDES PRISES D'AIR des hanches, le toit noir, la poupe haute et ouverte, LES TROIS SORTIES EN TRIANGLE au milieu, l'aileron
+   actif levé sur ses deux jambes d'or.
+   (2026-12-12, 2e passe, Sacha : « pas des carrés dessinés sur des plaques ») les feux, les bouches et les prises sont des FORMES DE LA TÔLE (JDM.lampe, JDM.forme) :
+   plus de boîtes posées devant, plus de traits ni de lames dessinés. */
+SHAPES.symphonie=function(K){
+  const U=LPU,L=(t,z)=>U.lin(t,z),R=.35,ZF=1.315,ZR=-1.29,ZN=2.25,ZT=-2.25;
+  const P=K.kit({p:{g:'n',c:0xb0145f},k:{g:'m',c:0x121316},K:{g:'g',c:0x0a0b0e},o:{g:'o',c:0xe0b04a},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
+    g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+  const ar=JDM.arche(R,.025),zs=JDM.stations([ZT,-2.18,-2.08,-1.60,-1.45,-.95,-.85,-.60,-.40,-.05,.35,.78,1.20,1.70,2.02,2.15,ZN],ZF,R,ZR,R);
+  // le dessus (au milieu) : la poupe haute, le capot moteur vitré, le toit, le pare-brise couché, le long capot qui plonge vers le nez
+  const yC=z=>L([[ZT,.96],[-2.18,1.00],[-2.08,1.02],[-1.60,1.03],[-1.45,1.05],[-.85,1.19],[-.40,1.22],[-.05,1.215],[.35,1.07],[.78,.885],[1.20,.82],[1.70,.74],[2.02,.63],[2.15,.56],[ZN,.47]],z),
+        xW=z=>L([[ZT,.83],[-2.18,.89],[-2.0,.93],[ZR,.945],[-.70,.92],[-.10,.885],[.50,.885],[ZF,.93],[1.80,.91],[2.05,.85],[2.15,.79],[ZN,.70]],z),
+        yF=z=>L([[.78,.915],[ZF,.895],[1.80,.815],[2.05,.69],[2.15,.62],[ZN,.52]],z),                             // la crête des ailes avant
+        yS=z=>L([[ZT,.90],[-2.08,.94],[-1.60,.96],[ZR,.95],[-.85,.91],[-.40,.88],[.35,.87],[.78,.89]],z),          // les hanches
+        yBas=z=>Math.max(U.arch(z,[ZF],ar,0),U.arch(z,[ZR],ar,0),L([[ZT,.30],[-2.18,.18],[2.12,.15],[ZN,.22]],z)),
+        cab=z=>z>-1.46&&z<.79,av=z=>z>=.79,
+        prise=z=>U.cl(Math.min((z+1.02)/.20,(-.50-z)/.14),0,1);                                                    // LA GRANDE PRISE D'AIR des hanches : la tôle se creuse devant la roue arrière (la forme seule la dit, pas de noir)
+  const S=z=>{
+    const yb=yBas(z),xw=xW(z),c=yC(z),y2=Math.max(.26,yb+.04),y3=Math.max(.45,yb+.08);
+    if(av(z)){const yf=yF(z),ys=Math.min(Math.max(yf-.10,y3+.06),yf-.03),yr=JDM.mix(y3,ys,.5);
+      return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01,y2],[xw,y3],[xw-.02,yr],[xw-.07,ys],[xw-.19,yf],[L([[.78,.52],[1.60,.46],[ZN,.36]],z),c+.012],[0,c]],6);}
+    const ys=Math.min(Math.max(yS(z),y3+.06),c-.03),yr=JDM.mix(y3,ys,.5),k=prise(z);
+    let p4,p5;
+    if(cab(z)){p4=[xw-.15,ys+.03];p5=[L([[-1.46,.60],[-.85,.56],[-.40,.53],[-.05,.53],[.35,.58],[.79,.66]],z),c-.035];}
+    else{p4=[xw-.13,ys+.03];p5=[xw*.70,c-.012];}
+    return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01,y2],[xw-.01*k,y3],[xw-.02-.075*k,yr],[xw-.065-.02*k,ys],p4,p5,[0,c]]);
+  };
+  P.loft(zs,S,(j,z)=>{
+    if(j===0)return 'k';
+    if(j===1&&z>ZR+R+.10&&z<ZF-R-.10)return 'k';                                                                  // les bas de caisse en carbone
+    if(j===6&&cab(z))return (z>-.82&&z<.70)?'g':'p';
+    if(j===7&&z>.37&&z<.76)return 'g';                                                                            // le pare-brise
+    if(j===7&&z>-.86&&z<=.37)return 'K';                                                                          // LE TOIT NOIR (carbone verni)
+    if(j===7&&z>-1.42&&z<-.88)return 'g';                                                                         // le capot moteur vitré
+    return 'p';});
+  // LES FEUX ET LES BOUCHES : des formes de la tôle (voir JDM.forme, JDM.lampe)
+  const CoF=JDM.coque(zs,S,1.40,ZN),CoR=JDM.coque(zs,S,ZT,-1.55),DF=[0,-.62,-.78],DF0=[0,0,-1],DR=[0,-.12,.99],DR0=[0,0,1];
+  P.sym(sd=>{
+    // LES PHARES EN LAME, tirés vers l'arrière sur le bout des ailes
+    JDM.lampe(P,CoF,'W',[[sd*.40,.54,2.22],[sd*.76,.55,2.13],[sd*.82,.75,1.87],[sd*.68,.72,1.96]],DF,{sx:.82,sy:.58});
+    // LES GRANDES PRISES TRIANGULAIRES aux coins du nez
+    JDM.forme(P,CoF,'k',[[sd*.36,.215,ZN],[sd*.66,.215,ZN],[sd*.66,.42,ZN]],DF0);
+    // LES FEUX ARRIÈRE : une lame rouge à chaque coin haut de la poupe
+    JDM.feu(P,JDM.lampe(P,CoR,'L',[[sd*.34,.845,ZT],[sd*.76,.83,ZT],[sd*.76,.895,-2.22],[sd*.36,.925,-2.23]],DR,{sx:.92,sy:.45}),.40,.06);
+    JDM.retro(P,sd,xW(.62),yS(.62),.62);
+  });
+  JDM.forme(P,CoF,'k',[[-.27,.235,ZN],[.27,.235,ZN],[.29,.38,ZN],[-.29,.38,ZN]],DF0);                                     // la bouche du nez
+  JDM.forme(P,CoR,'k',[[.56,.40,ZT],[-.56,.40,ZT],[-.62,.78,ZT],[.62,.78,ZT]],DR0);                                       // LA POUPE OUVERTE : les trois sorties y sont
+  CoF.fin();CoR.fin();
+  P.box('k',1.60,.03,.24,0,.15,ZN-.09);                                                                                     // la lame de carbone
+  P.box('k',1.60,.16,.30,0,.25,ZT+.12);                                                                                     // le diffuseur de carbone
+  // L'AILERON ACTIF, LEVÉ : le plan de carbone sur ses deux jambes d'or
+  P.sym(sd=>P.prism('o',[[-1.84,1.02],[-1.96,1.02],[-2.02,1.17],[-1.94,1.17]],.035,sd*.42));
+  P.box('k',1.54,.035,.30,0,1.175,-1.98,.06);
+  K.commit(P);
+  {const mN=K.mats&&K.mats.n;if(mN){mN.reflectivity=.36;mN.shininess=96;}}   /* LA NACRE ROSE vernie : le voile de ciel glisse sur les courbes */
+  return {hl:[.62,.65,2.04],tl:[.56,.875,-2.26],wx:.79,wzF:ZF,wzR:-ZR,
+          lpw:{R:R,w:.27,style:'multi',n:10,jante:0xe2b04a}};
+};
+// LES TROIS SORTIES EN TRIANGLE, en or, au milieu de la poupe ouverte (une en haut, deux en bas)
+ECH_POTS.symphonie={p:[{t:'rond',r:.055,n:6,rz:Math.PI/6,k:'o',dbl:1,k2:'C',len:.24,pts:[[0,.60,-2.28],[.12,.46,-2.28],[-.12,.46,-2.28]]}]};
+Object.assign(I18N,{'LA SYMPHONIE':'THE SYMPHONY','Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.':'Five hundred made, a V10 tuned like an orchestra. Pink, black and gold: the only mythic one, and you have to earn her.'});
+// >>> fin SHAPES.symphonie (LA SYMPHONIE)
 // (2026-10-20) UNE FICHE SANS COTES NE SE CONSTRUIT PAS. Les caisses retirées sont réduites à `{retire:1,name}` (voir cars.js) : montées
 // quand même (dbgEquipe des bancs), le repli `gt` recevait une largeur `undefined` — coque, ancrages et gabarit en NaN, le cadrage du
 // garage (GAR.vD, cdx…) passait en NaN et toute l'image 3D sortait NOIRE. Le joueur n'y arrive pas (equippedCar, garageListe et
@@ -62599,11 +63136,39 @@ const CAR_UNLOCK=[
   /* · */
   /* · */
   {p:3500000}, // 91 — ÉPIQUE : LA PISTARDE, la GT3 RS blanche aux lettres orange (2026-11-26, Sacha) — au prix de l'épique la plus chère (l'ancienne place de LA ZAGAIE) ; prix provisoire, à régler
+  /* ===== LES SIX JAPONAISES DES LIGUES DU MULTIJOUEUR (2026-12-12, Sacha) — elles NE S'ACHÈTENT PAS (ni argent du jeu, ni euros). Chacune est la récompense d'une
+     MISSION (missions/table.js, `ligue1` à `ligue6` : « LANCE UNE PARTIE MULTIJOUEUR », « ATTEINS LA LIGUE D »…) : la table des missions remplace la ligne
+     ci-dessous par `{k:'mis',…}` au chargement et la garde dans `av`. `k:'classe'`, v = le rang de la ligue (1 = E … 6 = S), comparé à `SAVE.d.ex.classe`
+     (la plus haute ligue jamais atteinte : voir LES LIGUES DU MULTIJOUEUR, classes-atelier.js). ===== */
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:1}, // 92 — CLASSE E : LA GAMINE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:2}, // 93 — CLASSE D : LA SPÉCIALE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:3}, // 94 — CLASSE C : LA ROTATIVE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:4}, // 95 — CLASSE B : L'INDESTRUCTIBLE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:5}, // 96 — CLASSE A : LA FOUDRE BLEUE
+  /* · */
+  /* · */
+  /* · */
+  {k:'classe',v:6}, // 97 — CLASSE S : LA SYMPHONIE (mythique)
 ]
 /* ===== LES MISSIONS v2 — LA TABLE (2026-10-16, Sacha : « on remplace tout le système actuel de défis en carnets / groupes de 3 par des
    MISSIONS libres ; toutes les missions sont ouvertes en même temps, sans ordre imposé ») =====
    Une ligne par mission : `id` (2 à 12 lettres a-z0-9 : c'est la clé de la sauvegarde, ne jamais la renommer), `f` la famille
-   (exploit · aura · argent · moteur · collection · exploration · secret), `k` ce qu'on mesure (voir m2Val), `v` le seuil ('tot' = tout
+   (exploit · aura · argent · moteur · collection · exploration · secret · multi), `k` ce qu'on mesure (voir m2Val), `v` le seuil ('tot' = tout
    le lot, compté au chargement), `r` la récompense — {cash} versé en banque · {car:'NOM'} une caisse · {cat,id} un habillage · {vide:1}
    (récompense à définir par Sacha : l'emplacement existe, vide). `t`/`en` le texte ({v} = le seuil), `u` l'unité de la barre
    ('' nombre · 's' secondes · 'kmh' · '$' · 'aura' · 'b' oui/non · 'mn' minutes:secondes).
@@ -62703,7 +63268,19 @@ const M2=[
      `installJ` : les jours entiers depuis la naissance du compte (`SAVE.d.prof.ne`, posé au tout premier lancement ; une sauvegarde d'avant le 17/10 l'a reçu ce jour-là).
      Une fois réussie, une mission le reste (`m2.ok`) : reculer l'horloge ne reverrouille rien. */
   {id:'nuages10',f:'secret',k:'nuagesPasse',v:10,u:'',r:{car:'LE COMBI'},t:'PASSE {v} NIVEAUX DANS LES NUAGES',en:'CLEAR {v} LEVELS IN THE CLOUDS'},
-  {id:'mois1',f:'secret',k:'installJ',v:30,u:'',r:{car:'LA DOLORÈS'},t:'GARDE LE JEU {v} JOURS',en:'KEEP THE GAME FOR {v} DAYS'}]; /* (2026-10-22, Sacha : « tableau des voitures » : L'ÉTERNELLE passe en boutique ; avant : L\'ÉTERNELLE — À VALIDER */
+  {id:'mois1',f:'secret',k:'installJ',v:30,u:'',r:{car:'LA DOLORÈS'},t:'GARDE LE JEU {v} JOURS',en:'KEEP THE GAME FOR {v} DAYS'}, /* (2026-10-22, Sacha : « tableau des voitures » : L'ÉTERNELLE passe en boutique ; avant : L\'ÉTERNELLE — À VALIDER */
+  /* ===== LES LIGUES DU MULTIJOUEUR (2026-12-12, Sacha : « la mission, c'est atteindre la Ligue E, atteindre la Ligue B… la voiture E, tu la débloques lors de ta
+     première partie en rang E : c'est lancer une partie multijoueur ») =====
+     Une mission par ligue, de E à S ; chacune donne LA japonaise de sa ligue (code/voitures/classe-*.js). `k:'ligue'` lit la plus haute ligue atteinte
+     (SAVE.d.ex.classe, 0 à 6, posée par ligueAtteinte : voitures/classes-atelier.js) ; `lg` = le rang de la ligue (E 1 … S 6). La E tombe au départ de
+     la 1re course à plusieurs (multi/multi-ligue.js) ; de D à S, c'est le classement du multijoueur qui appelle ligueAtteinte('D'…'S').
+     `\u00a0` (espace insécable) : la lettre de la ligue ne tombe jamais seule à la ligne (la fiche de la boutique coupait « …LIGUE » / « S »). */
+  {id:'ligue1',f:'multi',k:'ligue',lg:1,v:1,u:'b',r:{car:'LA GAMINE'},t:'LANCE UNE PARTIE MULTIJOUEUR',en:'START A MULTIPLAYER RACE'},
+  {id:'ligue2',f:'multi',k:'ligue',lg:2,v:1,u:'b',r:{car:'LA SPÉCIALE'},t:'ATTEINS LA LIGUE\u00a0D',en:'REACH LEAGUE\u00a0D'},
+  {id:'ligue3',f:'multi',k:'ligue',lg:3,v:1,u:'b',r:{car:'LA ROTATIVE'},t:'ATTEINS LA LIGUE\u00a0C',en:'REACH LEAGUE\u00a0C'},
+  {id:'ligue4',f:'multi',k:'ligue',lg:4,v:1,u:'b',r:{car:'L\'INDESTRUCTIBLE'},t:'ATTEINS LA LIGUE\u00a0B',en:'REACH LEAGUE\u00a0B'},
+  {id:'ligue5',f:'multi',k:'ligue',lg:5,v:1,u:'b',r:{car:'LA FOUDRE BLEUE'},t:'ATTEINS LA LIGUE\u00a0A',en:'REACH LEAGUE\u00a0A'},
+  {id:'ligue6',f:'multi',k:'ligue',lg:6,v:1,u:'b',r:{car:'LA SYMPHONIE'},t:'ATTEINS LA LIGUE\u00a0S',en:'REACH LEAGUE\u00a0S'}];
 /* les réglages des détections (mesurés : voir le journal) — `partie` : une « partie entière » dure au moins ça (s de conduite), sinon trois
    caisses tombaient en mourant à la 2e seconde ; `frole` : la distance (m) d'un flanc de tour qui compte comme frôlé ; `prof` : le fond de
    la mer de Jade (m sous la surface) — EAU.fond n'est jamais atteint (la poussée ramène avant), le seuil est le fond qu'on atteint vraiment. */
@@ -62987,7 +63564,7 @@ function carRar(i){const c=CARS[i];if(c&&c.rar&&c.rar!=='defi')return c.rar;cons
 function carOrdre(i){const c9=CARS[i];if(c9&&c9.ordre!=null)return c9.ordre;return carPrixOrdre(i);} // DANS UNE FAMILLE : un rang posé à la main (la salle
 function carPrixOrdre(i){ // blanche, `ordre` sur la fiche) passe devant le prix ; une liste qui MÉLANGE les familles reste au prix (carPrixOrdre)
   const u=CAR_UNLOCK[i];if(!u)return -1;if(u.p)return u.p;if(u.eur)return parseFloat(String(u.eur).replace(',','.'))||0;
-  if(u.k==='carnet')return u.v;if(u.k==='aura')return 100+u.v;return 1e9;} // dans une famille : du plus accessible au plus dur
+  if(u.k==='carnet')return u.v;if(u.k==='aura')return 100+u.v;if(u.k==='classe')return 200+u.v;return 1e9;} // dans une famille : du plus accessible au plus dur (2026-12-12 : les japonaises du multijoueur, de E à S)
 function rarListe(r){const L=[];for(let i=0;i<CARS.length;i++)if(carRar(i)===r&&!carRetiree(i)&&!(COHERENCE&&!carEnVente(i)&&!(function(){try{return carUnlockedVrai(i);}catch(e){return false;}})()))L.push(i); /* (2026-11-21, qa/coherence) une caisse qui ne se vend plus (le CHAT POP-TART) quitte les familles du garage, sauf pour qui l'a */return L.sort(function(a,b){return carOrdre(a)-carOrdre(b);});}
 const RAR_LOGO={commun:'rond',rare:'gemme',exotique:'palmier',epique:'flamme',legendaire:'couronne',mythique:'dragon',infini:'infini',defi:'cible'}; // (2026-10-10, Léo : « trouve les pictogrammes adaptés pour que les gens comprennent exactement ce que c'est ») COMMUNE un simple rond · RARE la gemme · LÉGENDAIRE la couronne · MYTHIQUE le dragon · INFINI le signe ∞ (la roue et la cible étaient le même dessin) // (2026-10-09, Léo : « enlève les nombres de voitures dans chaque rareté, fais des logotypes ») — DÉFI : la cible des missions
 function rarInfo(r){return RARETES.find(function(x){return x.id===r;})||RARETES[0];}
@@ -63042,7 +63619,7 @@ function carUnlocked(i){return !carRetiree(i)&&(TEST_CAISSES||carUnlockedVrai(i)
 function carUnlockedVrai(i){
   if(carRetiree(i))return false; // (2026-10-02) retirée : ni à toi, ni à gagner
   if(cousin()&&(!carEuros(i)||cousinTout()))return true; // (2026-10-14) LE CODE COUSIN : toutes les caisses — (même jour, Sacha) SAUF celles qui se paient en EUROS
-  if(i<=((SAVE.d.ex&&SAVE.d.ex.floor)|0)&&!carEuros(i))return true; /* (2026-11-05, Opus : ECO-16) l'étage n'ouvre jamais une caisse en € */ // acquise sous les anciennes règles : elle le reste
+  if(i<=((SAVE.d.ex&&SAVE.d.ex.floor)|0)&&!carEuros(i)&&!carClasse(i))return true; /* (2026-11-05, Opus : ECO-16) l'étage n'ouvre jamais une caisse en € — (2026-12-12) ni une japonaise du multijoueur : elle se gagne par la mission de sa ligue, jamais par un vieil étage */ // acquise sous les anciennes règles : elle le reste
   const u=CAR_UNLOCK[i];
   if(!u)return true;
   if(u.p||u.k==='premium')return carOwned(i); // caisse à vendre (argent du jeu OU boutique) : possédée ou rien
@@ -66728,6 +67305,9 @@ function carUnlockText(i){ // ce qu'il reste à faire, en une ligne — affiché
     case 'bientot':return [ 'INTROUVABLE','NOT AVAILABLE'][L]; // (2026-10-06) COMÈTE : le défi reste à écrire (police pixel : pas de capitale accentuée)
     case 'pubs':  return [ 'REGARDE '+v+' PUBS  ('+Math.min(cur,v)+' / '+v+')','WATCH '+v+' ADS  ('+Math.min(cur,v)+' / '+v+')'][L]; // (2026-10-06) L'ÉTERNELLE
     case 'runs':  return [ 'JOUE '+v+' PARTIES  ('+Math.min(cur,v)+' / '+v+')','PLAY '+v+' RUNS  ('+Math.min(cur,v)+' / '+v+')'][L]; // (2026-10-14) L'ÉTERNELLE : 100 parties jouées (police pixel : pas d'accent)
+    case 'classe':{const l=classeLettre(v)||'?',t=classeLettre(cur);  /* (2026-12-12) LES SIX JAPONAISES : la ligue à atteindre en multijoueur — d'ordinaire leur ligne est la mission (k:'mis', plus haut) ; ceci n'en est que le secours */
+                  if(v===1)return ['LANCE UNE PARTIE MULTIJOUEUR','START A MULTIPLAYER RACE'][L];
+                  return ['ATTEINS LA LIGUE '+l+' EN MULTIJOUEUR'+(t?'  (ta ligue : '+t+')':''),'REACH LEAGUE '+l+' IN MULTIPLAYER'+(t?'  (your league: '+t+')':'')][L];}
   }
   return '';
 }
@@ -77329,7 +77909,7 @@ const SAVE={
     // `floor` = clause de GRAND-PÈRE : les caisses gagnées sous les anciennes règles (déblocage à
     // l'argent de la partie) restent acquises. Sans elle, changer de règles reprenait au joueur des
     // caisses qu'il avait méritées — une mise à jour ne doit jamais confisquer.
-    ex:{eng:0,tricks:0,gaps:0,bumps:0,zones:0,chain:0,kmh:0,surv:0,runs:0,floor:0,pubs:0,morts:{},temps:{}}, // (2026-10-06) `pubs` : les pubs regardées (L'ÉTERNELLE — plus aucune pub depuis le retrait des portails, 14/10) // (2026-09-30) `morts`/`temps` : la mesure des morts par niveau (voir MORTS) — jamais affichée
+    ex:{eng:0,tricks:0,gaps:0,bumps:0,zones:0,chain:0,kmh:0,surv:0,runs:0,floor:0,pubs:0,classe:0,morts:{},temps:{}}, /* (2026-12-12) `classe` : la plus haute LIGUE atteinte en multijoueur, 0 = aucune, 1 = E … 6 = S (les six japonaises, voir classes-atelier.js) */ // (2026-10-06) `pubs` : les pubs regardées (L'ÉTERNELLE — plus aucune pub depuis le retrait des portails, 14/10) // (2026-09-30) `morts`/`temps` : la mesure des morts par niveau (voir MORTS) — jamais affichée
     /* ---- LE COMPTE EN BANQUE ET L'AURA (2026-08-17) --------------------------------------------
        `bank` : l'argent survit désormais à la partie. À la fin d'un run, ce qui a été ENCAISSÉ y est
        versé — et c'est avec ça qu'on achète les caisses. ⚠ ça n'annule pas le bank-or-bust : la
@@ -77388,7 +77968,7 @@ const SAVE={
       v:e.v|0})); // (2026-11-05) la version des réglages d'usine (FRUITS_V, son/curseurs.js)
     if(d.ex&&typeof d.ex==='object'){const e=d.ex,n=(k,hi)=>Math.min(hi,Math.max(0,Math.round(+e[k])||0)); // bornés : un code importé bidon ne débloque pas le roster
       c.ex={eng:n('eng',ENGINE_TIERS.length-1),tricks:n('tricks',1e7),gaps:n('gaps',1e6),bumps:n('bumps',1e6),
-        zones:n('zones',1e4),chain:n('chain',1e5),kmh:n('kmh',1e5),surv:n('surv',1e5),runs:n('runs',1e6),pubs:n('pubs',1e6),
+        zones:n('zones',1e4),chain:n('chain',1e5),kmh:n('kmh',1e5),surv:n('surv',1e5),runs:n('runs',1e6),pubs:n('pubs',1e6),classe:n('classe',6),
         floor:n('floor',CARS.length-1),morts:{},temps:{}};
       /* (2026-09-30) LES MORTS PAR NIVEAU : des objets de NOMBRES — clés filtrées (niveau a-z0-9-, cause a-z), 64 niveaux × 16 causes au plus,
          valeurs entières bornées ; un import bidon ne gonfle pas la sauvegarde et ne glisse rien d'autre qu'un nombre. */
@@ -79627,7 +80207,7 @@ function m2Cartes(){try{const u=[];for(const k of Object.keys(SF_CARTES)){if(SF_
 function m2Vues(L){const K=m2Cartes(),S=[];for(const k of L){const g=sfMapDe(k);if(K.indexOf(g)>=0&&S.indexOf(g)<0)S.push(g);}return S.length;} // les maps jouées qui comptent (une map sortie du tirage ne compte plus ; les anciennes sauvegardes « crypto » et « ville » valent CRYPTOVILLE)
 /* À TOI, SANS LE CODE COUSIN : le code cousin ouvre tout sur un appareil (« l'argent, l'aura et les records ne bougent pas ») — il ne
    doit pas non plus encaisser les primes de collection. Même règle que carUnlockedVrai / shopOwned / figPossede, le cousin en moins. */
-function m2CarAMoi(i){if(carRetiree(i))return false;if(carOwned(i))return true;if(i<=((SAVE.d.ex&&SAVE.d.ex.floor)|0)&&!carEuros(i))return true;
+function m2CarAMoi(i){if(carRetiree(i))return false;if(carOwned(i))return true;if(i<=((SAVE.d.ex&&SAVE.d.ex.floor)|0)&&!carEuros(i)&&!carClasse(i))return true;
   const u=CAR_UNLOCK[i];if(!u)return true;if(u.k==='mis'||u.p||u.k==='premium'||u.eur)return false;return carStat(u.k)>=u.v;}
 function m2HabAMoi(cat,d){if(cat==='figure')return d.id==='tailwhip'||(Array.isArray(SAVE.d.figs)&&SAVE.d.figs.indexOf(d.id)>=0);
   if(d.pack==='chat'&&m2Chat())return true;if(!d.p&&!d.mis&&!d.mis2&&!d.pack&&!d.sec&&!d.eur&&!d.def&&!d.serie)return true;return SAVE.d.shop.own.indexOf(cat+':'+d.id)>=0;}
@@ -79698,6 +80278,7 @@ function m2Val(m){const d=SAVE.d,s=m2Etat(),r=s.r,c=s.c,ex=d.ex||{},enC=m2EnC();
     case 'misok':return s.ok.length;
     case 'nuagesPasse':return (c.sc&&+c.sc.nuages_passes)||0; /* (2026-11-18) LE COMBI : les niveaux des nuages passés (secPorte) */
     case 'installJ':return m2InstallJ(); /* (2026-11-18) LA DOLORÈS : les jours depuis la naissance du compte */
+    case 'ligue':return ((ex.classe|0)>=(m.lg|0))?1:0; /* (2026-12-12) LES LIGUES DU MULTIJOUEUR : la ligue `lg` est-elle atteinte (SAVE.d.ex.classe, le record, ne baisse jamais) */
   }
   const t=/T$/.test(m.k),o=m2Col(M2_COLK[t?m.k.slice(0,-1):m.k]);return t?o.nT:o.n;}
 /* (2026-11-18, Sacha : « après avoir téléchargé le jeu depuis 1 mois, pas avoir joué tous les jours ») LES JOURS DEPUIS L'INSTALLATION : `SAVE.d.prof.ne` (l'heure de naissance du
@@ -79928,7 +80509,7 @@ window.dbgDefisPossibles=function(){const J=function(o){try{return JSON.parse(JS
    le texte, la jauge et son chiffre, la vignette de la récompense (photo de la caisse, aperçu de l'habillage, montant en vert).
    Les SECRÈTES n'y sont pas, même en « ? ? ? » : trouvées, elles arrivent avec leur badge SECRÈTE (les dix couleurs secrètes de la
    palette aussi, dans les TERMINÉES). Les jauges se remplissent DEPUIS ce que l'écran a déjà montré (`SAVE.d.m2.vu`). */
-const M2_FAM={exploit:{ic:'eclair'},aura:{ic:'etoile'},argent:{ic:'piece'},moteur:{ic:'flamme'},collection:{ic:'coffre'},exploration:{ic:'drapeau'},secret:{ic:'oeil'}};
+const M2_FAM={exploit:{ic:'eclair'},aura:{ic:'etoile'},argent:{ic:'piece'},moteur:{ic:'flamme'},collection:{ic:'coffre'},exploration:{ic:'drapeau'},secret:{ic:'oeil'},multi:{ic:'trophee'}}; /* (2026-12-12) multi : les LIGUES du multijoueur (missions/table.js) */
 const M2E={fin:false}; // les TERMINÉES dépliées (le temps de la session)
 Object.assign(I18N,{'RÉCUPÈRE':'CLAIM','BIENTÔT':'SOON','RÉUSSIE':'DONE','SECRÈTE':'SECRET','TERMINÉES':'COMPLETED','MISSION SECRÈTE':'SECRET MISSION',
   'MISSION SECRÈTE TROUVÉE':'SECRET MISSION FOUND','FAIT':'DONE','PAS ENCORE':'NOT YET','TROIS MISSIONS SUIVIES AU PLUS':'3 TRACKED MISSIONS AT MOST',
@@ -79957,7 +80538,7 @@ function m2Compte(){const s=m2Etat(),p=m2SecPal().length;let vis=0,sec=0,ok=0;fo
 /* les lignes, triées : 0 à récupérer · 1 suivies · 2 les autres, PAR FAMILLE (M2_ORDRE), la plus avancée d'abord · 9 terminées
    (2026-10-17, Sacha : « les exploits en haut, pas les COLLECTE ») — avant, le reste se triait à l'avancement seul : les COLLECTE (déjà à
    1 / 3 avec la caisse du départ) passaient au-dessus des exploits à 0, et un nouveau joueur ne voyait d'abord que des « COLLECTE ». */
-const M2_ORDRE={exploit:0,aura:1,moteur:2,exploration:3,secret:4,argent:5,collection:6}; // ce qui se joue en course d'abord, ce qui s'accumule ensuite
+const M2_ORDRE={multi:-1,exploit:0,aura:1,moteur:2,exploration:3,secret:4,argent:5,collection:6}; /* (2026-12-12) les LIGUES du multijoueur en tête : le mode neuf, et ses six japonaises */ // ce qui se joue en course d'abord, ce qui s'accumule ensuite
 function m2Lignes(){const s=m2Etat(),L=[],fo=function(x){const o=M2_ORDRE[x.m.f];return o==null?9:o;};
   for(const m of M2){const ok=s.ok.indexOf(m.id)>=0;if((m.f==='secret'&&!ok)||!m2Dispo(m)||(s.mq&&s.mq.indexOf(m.id)>=0))continue;let v=0;try{v=m2Val(m);}catch(e){}
     const t=m2Seuil(m),p=ok?1:m2Frac(m,v,t),pr=s.pr.indexOf(m.id)>=0,su=s.su.indexOf(m.id),vide=!!(m.r&&m.r.vide);
@@ -80004,8 +80585,8 @@ const M2_GROUPES=[[0,'À RÉCUPÉRER','vert','cadeau'],[1,'SUIVIES','or','cible'
    section par FAMILLE (exploits · aura · moteur · exploration · argent · collection), la plus avancée d'abord ; les réussies restent repliées tout en bas. */
 Object.assign(I18N,{'ENSUITE':'NEXT UP','MISSION':'MISSION','MISSIONS RÉUSSIES':'MISSIONS DONE','RÉCUPÉRER':'CLAIM','VOITURE':'CAR','TRAÎNÉE':'TRAIL',
   'PEINTURE':'PAINT','FIGURE':'TRICK','TOUTES LES MISSIONS SONT RÉUSSIES':'EVERY MISSION IS DONE','RÉCOMPENSE':'REWARD',
-  'EXPLOITS':'FEATS','EXPLORATION':'EXPLORATION','ARGENT':'MONEY','COLLECTION':'COLLECTION'});
-const M2_FAM_NOM={exploit:'EXPLOITS',aura:'AURA',moteur:'MOTEUR',exploration:'EXPLORATION',secret:'SECRÈTES',argent:'ARGENT',collection:'COLLECTION'};
+  'EXPLOITS':'FEATS','EXPLORATION':'EXPLORATION','ARGENT':'MONEY','COLLECTION':'COLLECTION','MULTIJOUEUR':'MULTIPLAYER'});
+const M2_FAM_NOM={exploit:'EXPLOITS',aura:'AURA',moteur:'MOTEUR',exploration:'EXPLORATION',secret:'SECRÈTES',argent:'ARGENT',collection:'COLLECTION',multi:'MULTIJOUEUR'};
 const MC_CAT={aile:'AILES',trainee:'TRAÎNÉE',peinture:'PEINTURE',figure:'FIGURE'};
 function mcRec(m){ // ce que rapporte la mission : {k : 'car'|'cash'|'hab'|'vide', c : la couleur, et (car) i · (cash) v · (hab) rar, cat}
   const r=m.r||{};
@@ -80376,10 +80957,10 @@ function m2RevScene(i,texte,id,rf){ /* rf : une rareté imposée (l'essai d'un p
   M2REV.on=true;M2REV.id=id;M2REV.tx=texte;M2REV.t0=performance.now();M2REV.btT=0;m2RevStop();
   let el=document.getElementById('m2Rev');if(!el){el=document.createElement('div');el.id='m2Rev';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
   const r=rf||carRar(i),ri=rarInfo(r),n=M2RV_PAL[r]!=null?M2RV_PAL[r]:1,P=M2RV_T[n];M2REV.n=n;
-  el.style.setProperty('--rc',ri.c);el.style.setProperty('--ch',(P.ch||900)+'ms');el.setAttribute('aria-label',sansAcc(TR('MISSION SECRÈTE')));
+  el.style.setProperty('--rc',ri.c);el.style.setProperty('--ch',(P.ch||900)+'ms');const hd9=(function(){const m9=id&&m2Def(id);return m9&&m9.f==='multi'?[pxi('trophee'),sansAcc(TR('MULTIJOUEUR'))]:[pxi('oeil'),sansAcc(TR('MISSION SECRÈTE'))];})(); /* (2026-12-12) une japonaise des LIGUES : le bandeau dit MULTIJOUEUR (trophée), pas « mission secrète » */el.setAttribute('aria-label',hd9[1]);
   let ph='';for(let k=0;k<P.ph;k++)ph+='<i class="m2RvPhare" style="--k:'+k+';--pc:'+(n===5?M2RV_ARC[(k*3)%7]:'var(--rc)')+'"></i>';
   el.innerHTML='<div class="m2RvFond"></div>'
-    +'<div class="m2RvCadre"><div class="m2RvBloc"><div class="m2RvHd"><span>'+pxi('oeil')+' '+sansAcc(TR('MISSION SECRÈTE'))+'</span></div>'
+    +'<div class="m2RvCadre"><div class="m2RvBloc"><div class="m2RvHd"><span>'+hd9[0]+' '+hd9[1]+'</span></div>'
     +'<div class="m2RvScene"><div class="m2RvPhares">'+ph+'</div><i class="m2RvHalo"></i><i class="m2RvFaisceau"></i><i class="m2RvSol"></i>'
     +'<div class="m2RvPh"><img class="g" alt=""><img class="c" alt=""><img class="n" alt=""><i class="m2RvReflet"></i><i class="m2RvLigne"></i></div></div>'
     +'<div class="m2RvRar">'+pxi(RAR_LOGO[r]||'etoile')+'<span>'+sansAcc(TR(ri.n1))+'</span></div><div class="m2RvNom">'+sansAcc(TR(CARS[i].name))+'</div>'
@@ -104847,6 +105428,15 @@ MULTI.choix=null;
     else if(e.key==='Escape'){ if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour(); }
   },true);
 })();
+/* ===== LA LIGUE E AU PREMIER DÉPART À PLUSIEURS (2026-12-12, Sacha : « la voiture E, tu la débloques lors de ta première partie en rang E : c'est lancer
+   une partie multijoueur, la mission ») =====
+   Au FEU (le serveur donne l'heure du départ : la course à plusieurs est lancée, tout le monde a bâti sa piste), le joueur entre en ligue E :
+   ligueAtteinte('E') (voitures/classes-atelier.js) fait tomber la mission `ligue1` (missions/table.js), qui donne LA GAMINE. Une fois pour toutes : le
+   record ne baisse jamais, les départs suivants ne font rien. Les ligues D à S, elles, viennent du classement du multijoueur (le même appel, plus haut).
+   Le crochet enveloppe MULTI.appel (multi/multi-coeur.js, le seul passage de tous les événements du serveur vers les écrans) sans toucher au cœur :
+   l'événement suit son chemin d'avant, intact, même si la ligue échoue. */
+{const appel0=MULTI.appel;
+  MULTI.appel=function(n,a){if(n==='feu'&&MULTI.course)try{ligueAtteinte('E');}catch(e){console.warn('ligue E',e);}return appel0.apply(this,arguments);};}
 // ============================================================================
 // LE MÊME ⚙ POUR LE DESKTOP (2026-09-05) — « enlève la mini app, déplace tous les boutons du
 // gameplay, par un petit logo réglages qui inclue tous les boutons qu'on vient de supprimer ».
