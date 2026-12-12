@@ -253,7 +253,7 @@ function m2Clic(e){const t=e.target;if(!t||!t.closest)return;
   let row=t.closest('.m2L,.mcL,.mcV');if(!row)return;
   if(row.classList.contains('vite')){row=m2VitePret(row);if(!row)return;} /* (2026-11-06) un toucher sur la ligne qui s'envole prend la suivante : aucun toucher perdu */
   const id=row.getAttribute('data-m2'),m=m2Def(id);if(!m)return;const s=m2Etat();
-  if(row.classList.contains('pret')){if(m.f==='secret'&&m2Revele(id))return;
+  if(row.classList.contains('pret')){if((m.f==='secret'||m.f==='multi')&&m2Revele(id))return; /* (2026-12-12) une japonaise des ligues : sa montée de ligue */
     if(row.classList.contains('revele'))return; /* (2026-11-03) la révélation est en cours */
     if(M2VITE&&row.classList.contains('mcL')){m2RecupVite(id,row);return;} /* (2026-11-06) la récupération en série, voir plus haut */
     if(row.querySelector('.mcSil.duo')&&m2Pret(id)){row.classList.add('revele');try{if(SONV2)sfx('ui.debloque');}catch(x){}hap([20,60,20,60,60]); /* la caisse sort du noir, PUIS elle est à toi */
@@ -380,7 +380,7 @@ function m2TxtH(m){return sansAcc(m2Txt(m)).replace(/\d[\d ]*\d/g,function(x){re
 function m2SecretHtml(){return '<span class="m2Deb sec"><span class="m2DebT">'+pxi('oeil')+' '+sansAcc(TR('MISSION SECRÈTE'))+'</span></span>';}
 /* VOIR LA MISSION : l'écran MISSIONS, la mission SUIVIE (trois le sont déjà : la plus ancienne laisse sa place), sa ligne amenée en vue */
 function m2VaMission(id){const m=m2Def(id);if(!m||m.f==='secret')return;
-  if(m2Pret(id)){m2PrendIci(id);return;} /* (2026-10-31) réussie, pas encore prise : RÉCUPÈRE sur place (voir m2PrendIci) */
+  if(m2Pret(id)){if(m.f==='multi'&&m2Revele(id))return;m2PrendIci(id);return;} /* (2026-12-12) une japonaise des ligues : la montée de ligue, puis elle est à toi · (2026-10-31) réussie, pas encore prise : RÉCUPÈRE sur place (voir m2PrendIci) */
   uiClic('nav');hap(8);
   const va=function(){garMode('missions');setTimeout(function(){const r=document.querySelector('#gmListe [data-m2="'+id+'"]');if(r){try{r.scrollIntoView({block:'center'});}catch(e){}r.classList.add('flash');}},REDUCED_MOTION?0:380);}; /* (2026-12-09, passe debug Vercel) les lignes sont des .mcL depuis la refonte : « .m2L » ne trouvait plus rien, la mission n'était ni amenée en vue ni éclairée (même sélecteur que GAR.aMisId dans m2Render) */
   if(!garageOn){GAR.aMisId=id;garMissionsOuvre();return;}
@@ -439,7 +439,7 @@ const M2RV_T=[
   {ch:2300,bat:[.24,.54,.82],      on:2,ge:150,se:14,ph:4},
   {ch:2700,bat:[.2,.43,.64,.86],   on:3,ge:170,se:14,ph:5}];
 const M2RV_ARC=['#ff4d6d','#ffb03a','#ffe85e','#5ee37a','#5ec8ff','#b07dff','#ff8af0'];
-function m2RevFile(){const s=m2Etat();return M2.filter(function(m){return m.f==='secret'&&!!(m.r&&m.r.car)&&s.ok.indexOf(m.id)>=0&&s.pr.indexOf(m.id)<0&&m2Pret(m.id);}).map(function(m){return m.id;});}
+function m2RevFile(){const s=m2Etat();return M2.filter(function(m){return (m.f==='secret'||m.f==='multi')&&!!(m.r&&m.r.car)&&s.ok.indexOf(m.id)>=0&&s.pr.indexOf(m.id)<0&&m2Pret(m.id);}).map(function(m){return m.id;});}
 function m2RevAuto(delai){if(M2REV.on||!m2RevFile().length)return;clearTimeout(M2REV.t);
   M2REV.t=setTimeout(function(){if(M2REV.on||m2EnC()||m2RevVolet())return;if(m2RevAttend()){m2RevAuto(400);return;}const L=m2RevFile();if(L.length)m2Revele(L[0]);},delai||0);}
 /* ===== LA RÉVÉLATION ATTEND SON TOUR (24/10, relecture : « une secrète réussie pendant la partie couvrait l'offre de seconde chance ») =====
@@ -455,19 +455,19 @@ function m2RevStop(){for(const t of M2REV.tm)clearTimeout(t);M2REV.tm.length=0;}
 function m2RevScene(i,texte,id,rf){ /* rf : une rareté imposée (l'essai d'un palier qui n'a pas encore de caisse) */
   M2REV.on=true;M2REV.id=id;M2REV.tx=texte;M2REV.t0=performance.now();M2REV.btT=0;m2RevStop();
   let el=document.getElementById('m2Rev');if(!el){el=document.createElement('div');el.id='m2Rev';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
-  const r=rf||carRar(i),ri=rarInfo(r),n=M2RV_PAL[r]!=null?M2RV_PAL[r]:1,P=M2RV_T[n];M2REV.n=n;
-  el.style.setProperty('--rc',ri.c);el.style.setProperty('--ch',(P.ch||900)+'ms');const hd9=(function(){const m9=id&&m2Def(id);return m9&&m9.f==='multi'?[pxi('trophee'),sansAcc(TR('MULTIJOUEUR'))]:[pxi('oeil'),sansAcc(TR('MISSION SECRÈTE'))];})(); /* (2026-12-12) une japonaise des LIGUES : le bandeau dit MULTIJOUEUR (trophée), pas « mission secrète » */el.setAttribute('aria-label',hd9[1]);
+  const r=rf||carRar(i),ri=rarInfo(r),n=M2RV_PAL[r]!=null?M2RV_PAL[r]:1,lg=ligueDeCaisse(i),P=lg?ligRevT(M2RV_T[n]):M2RV_T[n];M2REV.n=n;M2REV.lg=lg;M2REV.i=i;
+  el.style.setProperty('--rc',lg?lg.c:ri.c);el.style.setProperty('--rr',ri.c);el.style.setProperty('--ch',(P.ch||900)+'ms');const hd9=lg?[pxi('trophee'),sansAcc(TR('LIGUE % ATTEINTE')).replace('%',lg.l)]:[pxi('oeil'),sansAcc(TR('MISSION SECRÈTE'))]; /* (2026-12-12) une japonaise des LIGUES : « LIGUE A ATTEINTE » et le trophée, pas « mission secrète » */el.setAttribute('aria-label',hd9[1]);
   let ph='';for(let k=0;k<P.ph;k++)ph+='<i class="m2RvPhare" style="--k:'+k+';--pc:'+(n===5?M2RV_ARC[(k*3)%7]:'var(--rc)')+'"></i>';
   el.innerHTML='<div class="m2RvFond"></div>'
-    +'<div class="m2RvCadre"><div class="m2RvBloc"><div class="m2RvHd"><span>'+hd9[0]+' '+hd9[1]+'</span></div>'
-    +'<div class="m2RvScene"><div class="m2RvPhares">'+ph+'</div><i class="m2RvHalo"></i><i class="m2RvFaisceau"></i><i class="m2RvSol"></i>'
+    +'<div class="m2RvCadre"><div class="m2RvBloc"><div class="m2RvHd"><span>'+hd9[0]+' '+hd9[1]+'</span>'+(lg?'<span class="m2RvFeux" aria-hidden="true"><i></i><i></i><i></i></span>':'')+'</div>'
+    +'<div class="m2RvScene"><div class="m2RvPhares">'+ph+'</div>'+(lg?ligRevHtml(lg):'')+'<i class="m2RvHalo"></i><i class="m2RvFaisceau"></i><i class="m2RvSol"></i>'
     +'<div class="m2RvPh"><img class="g" alt=""><img class="c" alt=""><img class="n" alt=""><i class="m2RvReflet"></i><i class="m2RvLigne"></i></div></div>'
     +'<div class="m2RvRar">'+pxi(RAR_LOGO[r]||'etoile')+'<span>'+sansAcc(TR(ri.n1))+'</span></div><div class="m2RvNom">'+sansAcc(TR(CARS[i].name))+'</div>'
     +'<div class="m2RvTx"><span></span></div>'
     +'<div class="pbtn pb-gold m2RvBt" role="button" tabindex="0"><span>'+pxi('cadeau')+' '+sansAcc(TR('RÉCUPÈRE'))+'</span></div></div>'
     +'<canvas class="m2RvCv" aria-hidden="true"></canvas></div>'
     +'<div class="m2RvBandes"></div><div class="m2RvFlash"></div>';
-  el.className='p'+n;void el.offsetWidth;el.classList.add('on');
+  el.className='p'+n+(lg?' lg':'');void el.offsetWidth;el.classList.add('on');
   try{const cd=el.querySelector('.m2RvCadre').getBoundingClientRect(),sc=el.querySelector('.m2RvScene').getBoundingClientRect(); /* la caisse au MILIEU de l'écran tant que son nom n'est pas là (le bloc remonte avec la rareté) */
     el.style.setProperty('--dy',Math.max(0,Math.round(cd.top+cd.height/2-(sc.top+sc.height/2)))+'px');}catch(e){}
   m2RevSon('ui.volet');hap(10);
@@ -477,7 +477,7 @@ function m2RevScene(i,texte,id,rf){ /* rf : une rareté imposée (l'essai d'un p
     else{el.querySelector('.m2RvPh').classList.add('vide');joue(null);}};
   const joue=function(b){
     RVX.bx=b||{x0:.08,x1:.92,y0:.2,y1:.78};m2RevCadre(el);
-    if(REDUCED_MOTION){M2REV.btT=performance.now();el.classList.add('bout','scene','plein','eclat','rar','nom','tx','bt','vit');el.querySelector('.m2RvTx span').textContent=texte;m2RevSon(n>=3?'caisse.debloquee':'ui.debloque');return;}
+    if(REDUCED_MOTION){M2REV.btT=performance.now();el.classList.add('bout','scene','plein','eclat','rar','nom','tx','bt','vit','go');el.querySelector('.m2RvTx span').textContent=texte;m2RevSon(n>=3?'caisse.debloquee':'ui.debloque');return;}
     rvxDemarre(el,n);
     const T=function(f,ms){M2REV.tm.push(setTimeout(function(){if(M2REV.on&&M2REV.id===id)f();},REDUCED_MOTION?0:ms));};
     T(function(){el.classList.add('scene');RVX.pou=true;rvxMesure();},450);                                   /* le projecteur, la silhouette */
@@ -512,12 +512,13 @@ function m2RevCadre(el){const b=RVX.bx,pc=function(v){return (v*100).toFixed(1)+
   try{const s=el.querySelector('.m2RvScene').getBoundingClientRect();el.style.setProperty('--fa',(Math.atan(.62*(b.x1-b.x0)*s.width/Math.max(200,innerHeight))*57.3).toFixed(1)+'deg');}catch(e){}}
 function m2RevBat(el,k,n){ /* un battement de cœur : le liseré flambe, la caisse bat, la caméra frémit */
   el.classList.remove('bat');void el.offsetWidth;el.classList.add('bat');
-  m2RevSon('fig.battement',{var:0,st:k*2,vol:2+k});hap(28+k*12);
+  if(M2REV.lg){el.classList.add('f'+(k+1));m2RevSon('ui.compte',{vol:2+k});}else m2RevSon('fig.battement',{var:0,st:k*2,vol:2+k}); /* (2026-12-12) les ligues : un battement = un feu du départ */hap(28+k*12);
   RVX.se=Math.max(RVX.se,2+k*1.5);rvxOnde(0,.55,2,.5);
-  if(n===4){rvxFoudre(1+(k>0?1:0));m2RevSon('foudre.eclair',{vol:-6+k*2});el.classList.remove('eclair');void el.offsetWidth;el.classList.add('eclair');}}
+  if(n===4&&(!M2REV.lg||k===2)){rvxFoudre(1+(k>0?1:0));m2RevSon('foudre.eclair',{vol:-6+k*2});el.classList.remove('eclair');void el.offsetWidth;el.classList.add('eclair');}}
 function m2RevEclat(el,n,P){
   el.classList.remove('charge','bat','eclair');el.classList.add('eclat','plein');
   RVX.ch=0;rvxEclat(n,P);
+  if(M2REV.lg){el.classList.add('go');m2RevSon('ui.go',{vol:4});rvxFiles();} /* (2026-12-12) les ligues : VERT, la lettre frappe, le néon s'allume, les filés */
   if(n===1){m2RevSon('depart.logo');m2RevSon('ui.debloque',{t:.12});}
   else if(n===2){m2RevSon('combo.sceau',{var:1});m2RevSon('caisse.debloquee',{t:.3});}
   else if(n===3){m2RevSon('depart.logo');m2RevSon('pose.divin',{t:.06});}
@@ -529,7 +530,7 @@ function m2RevNom(el,n){el.classList.add('nom');m2RevSon('ui.tampon',{vol:n>=3?3
 function m2RevTape(sp,t,id){if(!sp)return;if(REDUCED_MOTION){sp.textContent=t;return;}let k=0;
   const pas=function(){if(!M2REV.on||M2REV.id!==id)return;k++;sp.textContent=t.slice(0,k);if(k%3===1)m2RevSon('ui.lettre',{vol:-8});if(k<t.length)setTimeout(pas,26);};pas();}
 function m2RevBout(el){ /* toucher avant la fin : tout est posé, sans flash ni battement en retard */
-  m2RevStop();M2REV.btT=performance.now();el.classList.remove('charge','bat','eclair');el.classList.add('bout','scene','plein','eclat','rar','nom','tx','bt','vit');
+  m2RevStop();M2REV.btT=performance.now();el.classList.remove('charge','bat','eclair');el.classList.add('bout','scene','plein','eclat','rar','nom','tx','bt','vit','go');
   const sp=el.querySelector('.m2RvTx span');if(sp)sp.textContent=M2REV.tx;
   RVX.ch=0;RVX.pou=true;RVX.vie=true;RVX.P=RVX.P.filter(function(p){return p.k!=='imp'&&p.k!=='eto';});RVX.F.length=0;rvxMesure();}
 /* ===== LA RÉVÉLATION NE SE ZAPPE PLUS (2026-11-22, Sacha : « quand on débloque des voitures de mission, on peut skip trop rapidement […] quand on tape sur l'écran en boucle […] on peut rater l'information ») =====
@@ -543,10 +544,10 @@ function m2RevFerme(e){const el=document.getElementById('m2Rev'),id=M2REV.id;if(
   const demo=M2REV.demo;
   if(!demo){m2Prend(id);try{carSnapshot();}catch(e){}}
   try{pixBurst(el.querySelector('.m2RvBt'),12);}catch(e){}try{if(SONV2){sfx('ui.achat');if(!REDUCED_MOTION)sfx('ui.tampon',{t:.2});}else uiClic('ok');}catch(e){}hap([12,40,30]);
-  m2RevStop();el.classList.add('fin');M2REV.on=false;M2REV.id=null;M2REV.demo=false;
+  const lgI=M2REV.lg?M2REV.i:-1;m2RevStop();el.classList.add('fin');M2REV.on=false;M2REV.id=null;M2REV.demo=false;M2REV.lg=null;
   setTimeout(function(){if(M2REV.on)return;el.className='';el.innerHTML='';
     if(demo)return;
-    try{if(garageOn&&gEl.classList.contains('missions'))m2Render(true);}catch(e){}try{m2Portes();}catch(e){}
+    try{if(garageOn&&gEl.classList.contains('missions'))m2Render(true);else if(garageOn&&lgI>=0){GBQ.rk='';garageShow(lgI);}}catch(e){}try{m2Portes();}catch(e){} /* (2026-12-12) une japonaise récupérée depuis la boutique : sa carte passe à ÉQUIPER */
     try{const ob=document.querySelector('.mObj.misPorte');if(ob&&started&&gameOver)objRenderV2(ob);}catch(e){}
     m2RevAuto(500);},REDUCED_MOTION?0:520);}
 document.addEventListener('click',function(e){const el=document.getElementById('m2Rev');if(!el||!M2REV.on||!el.contains(e.target))return;e.stopPropagation();e.preventDefault();m2RevFerme(e);},true);
@@ -640,9 +641,10 @@ window.dbgRevelation=function(q){if(M2REV.on)return 'déjà ouverte';let i=-1,rf
     const r=k==='commune'?'commun':k==='infinie'?'infini':k;
     if(M2RV_PAL[r]!=null){let L=rarListe(r);if(!L.length){rf=r;for(const r2 of ['legendaire','epique','rare','commun']){L=rarListe(r2);if(L.length)break;}} /* pas encore de caisse de ce palier : la plus belle qu'on ait, jouée à ce palier */
       i=L.length?L[L.length-1]:-1;}
+    else if(/^ligue(\s+[edcbas])?$/i.test(String(q).trim())){const L9=String(q).trim();i=caisseDeClasse(L9.length>5?L9.slice(-1):'S');} /* (2026-12-12) dbgRevelation('ligue a') : la montée de ligue de la A ; 'ligue' seul = la S */
     else i=CARS.findIndex(function(c){return c&&String(c.name).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')===k;});}
   if(i<0||!CARS[i])return 'aucune caisse pour : '+q;
-  const sec=M2.filter(function(m){return m.f==='secret'&&m.r&&m.r.car;}),m=sec.find(function(x){return x.r.car===CARS[i].name;})||sec[(Math.random()*sec.length)|0];
+  const sec=M2.filter(function(m){return (m.f==='secret'||m.f==='multi')&&m.r&&m.r.car;}),m=sec.find(function(x){return x.r.car===CARS[i].name;})||sec[(Math.random()*sec.length)|0];
   M2REV.demo=true;m2RevScene(i,m?sansAcc(m2Txt(m)):'','demo',rf);return CARS[i].name+' — '+(rf||carRar(i))+(rf?' (palier essayé avec '+carRar(i)+')':'');};
 (function(){let q='';try{q=new URLSearchParams(location.search).get('revelation')||'';}catch(e){}if(!q)return;let n=0;
   const iv=setInterval(function(){n++;if(n>600){clearInterval(iv);return;}let ok=false;try{ok=bienvPret();}catch(e){}if(!ok)return;clearInterval(iv);

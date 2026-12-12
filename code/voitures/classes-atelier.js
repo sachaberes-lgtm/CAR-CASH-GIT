@@ -202,6 +202,24 @@ function ligueAtteinte(l){
   const ex=SAVE.d.ex||(SAVE.d.ex={});
   if(r>(ex.classe|0)){ex.classe=r;SAVE.mark();if(!m2EnC())try{m2Verifie(false);}catch(e){console.warn('ligue',e);}}
   return ex.classe|0;}
+/* ===== LA MONTÉE DE LIGUE (2026-12-12, Sacha : « une animation spéciale pour ces voitures-là ») =====
+   Une japonaise des ligues ne s'obtient pas comme les autres : sa mission réussie joue l'avant-première de missions/ecran-revelation.js
+   (m2RevScene), à la manière d'un DÉPART DE COURSE. Elle se joue quand on la RÉCUPÈRE (boutique, garage, écran MISSIONS), à l'ouverture
+   de l'écran MISSIONS et à la fin d'une course (m2RevFile). Le déroulé :
+   · la silhouette noire, cernée du NÉON de la caisse (--lc ; la rareté garde sa couleur pour son nom) ;
+   · la charge = trois FEUX qui s'allument au rouge dans le bandeau du haut, un par battement (le son du compte à rebours) ;
+   · l'éclat = tous les feux au VERT (« GO ») puis « LIGUE A ATTEINTE » s'écrit à leur place, la PLAQUE de la ligue (sa lettre dans un carré de course au néon) tombe en tournant et frappe le coin de la caisse, le néon s'allume sous elle,
+     des FILÉS de vitesse traversent l'écran ;
+   · puis le nom, l'intitulé, RÉCUPÈRE (l'avant-première de sa rareté : la S, mythique, a la foudre au dernier feu).
+   Banc : dbgRevelation('ligue a') (… 'ligue e' ; 'ligue' seul = la S), sans rien gagner. CSS : « LA MONTÉE DE LIGUE », css/missions.css. */
+const LIGUE_NEON={E:'#ff3ea0',D:'#ffa21a',C:'#a64dff',B:'#5cff4a',A:'#2ee6ff',S:'#ffc84a'}; /* le néon sous chaque caisse (JDM.neon de son dessin) */
+Object.assign(I18N,{'LIGUE % ATTEINTE':'LEAGUE % REACHED'});
+function ligueDeCaisse(i){const c=CARS[i],l=c&&c.classe;return l&&LIGUE_NEON[l]&&caisseDeClasse(l)===i?{l:l,c:LIGUE_NEON[l]}:null;}
+function ligRevT(P){return Object.assign({},P,{ch:Math.max(2100,P.ch),bat:[.18,.47,.76]});} /* trois feux, réguliers, puis le vert */
+function ligRevHtml(lg){return '<b class="m2RvLg" aria-hidden="true">'+lg.l+'</b><i class="m2RvNeon"></i>';} /* les feux, eux, sont dans le bandeau (m2RevScene) */
+function rvxFiles(){const R=RVX;if(!R.cv)return;const k9=Math.min(R.W,R.H)/420,N=rvxAl()?22:40; /* les filés : des traits horizontaux qui traversent l'écran derrière la caisse */
+  for(let q=0;q<N;q++){const s=q%2?1:-1,v=(900+Math.random()*1400)*k9;
+    rvxNe({k:'eti',x:R.x-s*R.w*(.2+Math.random()*.5),y:R.y+(Math.random()*2-1)*R.H*.42,vx:s*v,vy:0,g:0,v:.35+Math.random()*.45,V:.8,s:1.5+Math.random()*2,c:q%3?R.col[0]:'#fff'});}}
 window.dbgLigue=function(l){if(l!=null)ligueAtteinte(l);const r=(SAVE.d.ex&&SAVE.d.ex.classe)|0,s=m2Etat();
   return {ligue:classeLettre(r)||'aucune',caisses:'EDCBAS'.split('').map(function(c,k){const i=caisseDeClasse(c),id='ligue'+(k+1);
     return c+' '+(i<0?'?':CARS[i].name+(carUnlockedVrai(i)?' (à toi)':s.ok.indexOf(id)>=0?' (mission réussie : à récupérer)':' — '+carUnlockText(i)));})};};
