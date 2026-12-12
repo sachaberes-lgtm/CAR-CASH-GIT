@@ -3,8 +3,9 @@
    « enlève les pouvoirs en mode multi, on laisse que des fruits qui donnent du nitro ») =====
    3 vrais jeux sans écran (VERSION PRINCIPALE/index.html) dans une salle, une course. Contrôlé :
      · C fait un double tap sur NITRO avant les feux : une figure (un appui seul n'en fait pas) ;
-     · A tient NITRO depuis la présentation : FAUX DÉPART au 1er feu, il reste sur place 1 s après le GO, la nitro bloquée, et repart SANS élan ;
+     · A tient NITRO depuis la présentation : FAUX DÉPART au 3e feu (le burnout de Mario Kart : c'est la nitro TENUE trop tôt qui cale), il reste sur place 1 s après le GO, la nitro bloquée, et repart SANS élan ;
      · B appuie au 3e feu et relâche aussitôt (par la touche du jeu, veqDoigt) : le moteur chauffe quand même, DÉPART PARFAIT, 3 s d'élan ;
+     · C tape NITRO au 1er feu et relâche aussitôt : rien (12/12 nuit, 3e passe : une tape trop tôt ne coûte plus rien) ;
      · C appuie au 5e feu : la chauffe n'est pas finie, BON DÉPART ;
      · les pouvoirs sont éteints : aucun fruit-pouvoir sur la route, des fruits de nitro à leur place, autant chez tous.
      node tests/depart-nitro.cjs        (priorité basse ; sort avec 0 si tout est vert) */
@@ -54,11 +55,12 @@ const ETAT='(function(){ const d=dbgDepart(); return {prete:d.prete,lache:d.lach
     /* A tient NITRO dès maintenant, bien avant les feux */
     await A.ev('(MULTI.D.nitro(true),1)');
     /* les feux : A tient toujours, B au 3e (par la touche du jeu, un simple appui), C au 5e */
-    const fait={}; let eA0=null,chB=0,chC=0,avantB=null,avantC=null,eA1=null,nB3=null;
+    const fait={}; let cTape=null,eA0=null,chB=0,chC=0,avantB=null,avantC=null,eA1=null,nB3=null;
     for(let i=0;i<1500;i++){
       const [a,b,c]=await Promise.all(TOUS.map(function(x){ return x.json(ETAT); }));
       if(a.lache&&b.lache&&c.lache)break;
-      if(!fait.A&&a.feux>=1&&!a.lache){ fait.A=a.feux; eA0=a; await attendre(450); eA1=await A.json(ETAT); }
+      if(!fait.A&&a.dep==='mauvais'){ fait.A=a.feux; eA1=a; }
+      if(!fait.C1&&c.feux>=1&&c.feux<3&&!c.lache){ fait.C1=c.feux; await C.ev('(MULTI.D.nitro(true),MULTI.D.nitro(false),1)'); await attendre(300); cTape=await C.json(ETAT); }
       if(!fait.B&&b.feux>=3&&!b.lache){ fait.B=b.feux; avantB=b.avantGo; await B.ev('(veqDoigt(true),veqDoigt(false),1)'); nB3=await B.json(ETAT); }
       if(!fait.C&&c.feux>=5&&!c.lache){ fait.C=c.feux; avantC=c.avantGo; await C.ev('(MULTI.D.nitro(true),1)'); }
       chB=Math.max(chB,b.chauffe||0); chC=Math.max(chC,c.chauffe||0);
@@ -67,7 +69,8 @@ const ETAT='(function(){ const d=dbgDepart(); return {prete:d.prete,lache:d.lach
     await Promise.all(TOUS.map(function(x){ return x.quand('libere',60000); }));
     await attendre(250);
     const [a1,b1,c1]=await Promise.all(TOUS.map(function(x){ return x.json(ETAT); }));
-    controle('A tient NITRO depuis avant les feux : FAUX DÉPART au 1er feu',fait.A>=1&&fait.A<3&&eA1&&eA1.dep==='mauvais','au feu '+fait.A+' · départ « '+(eA1&&eA1.dep)+' »');
+    controle('A tient NITRO depuis avant les feux : FAUX DÉPART au 3e feu (burnout)',fait.A===3&&eA1&&eA1.dep==='mauvais','au feu '+fait.A+' · départ « '+(eA1&&eA1.dep)+' »');
+    controle('C tape NITRO au 1er feu puis relâche : pas de faux départ',fait.C1>=1&&fait.C1<3&&cTape&&cTape.dep===''&&c1.dep!=='mauvais','tape au feu '+fait.C1+' · aussitôt « '+(cTape&&cTape.dep)+' » · au GO « '+c1.dep+' »');
     controle('A reste sur place après le GO, étourdi, la nitro bloquée',a1.dep==='mauvais'&&a1.etourdi&&a1.bloque&&Math.abs(a1.vA)<1,'étourdi '+a1.etourdi+' · bloquée '+a1.bloque+' · vitesse '+a1.vA);
     controle('B appuie au 3e feu par la touche NITRO du jeu, puis relâche : le moteur chauffe quand même',fait.B===3&&nB3&&!nB3.tenu&&chB>.5,'appui au feu '+fait.B+' ('+avantB+' ms avant le GO) · tenu '+(nB3&&nB3.tenu)+' · chauffe vue jusqu\'à '+chB);
     controle('B : DÉPART PARFAIT, 3 s d\'élan',b1.dep==='parfait'&&b1.vA>a1.vA+10&&b1.elan>2.3,'départ « '+b1.dep+' » · vitesse '+b1.vA+' (A : '+a1.vA+') · élan '+b1.elan+' s');

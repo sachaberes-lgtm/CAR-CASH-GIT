@@ -322,8 +322,11 @@ MULTI.D=(function(){
     D.n=Math.max(1,ordre.length); D.places={}; D.grille={};
     /* (2026-12-12, Sacha : « la piste de départ est mal gérée » → « oui, 2 rangées ») une seule rangée de 8 prenait toute la largeur : les places 1 et 8 partaient au bord du vide.
        Maintenant 4 de front au plus (±3,1 et ±9,3 m), la 2e rangée 9 m derrière ; D.rangs[id] = 0 devant, 1 derrière. */
-    D.rangs={}; const parR=D.n>4?Math.ceil(D.n/2):D.n;
-    ordre.forEach(function(id,j){ const rg=j<parR?0:1,k=rg?j-parR:j,nb=rg?D.n-parR:parR; D.rangs[id]=rg+k*D.CRAN/D.RANG; /* la rangée, plus le cran de l'escalier (en fraction de rangée : tout le reste multiplie par D.RANG) */ D.places[id]=((nb-1)/2-k)*D.PAS; });  /* lat > 0 = à gauche : le premier de la salle à gauche */
+    /* (2026-12-12 nuit, Sacha : « mets les voitures en ligne sur toute la route ») UNE SEULE LIGNE, sans escalier, d'un bord à l'autre de la route de CETTE piste
+       (ROAD_HALF, qui change avec la zone) : 3,5 m de marge au bord (la demi-caisse et de quoi ne pas partir dans le vide), l'écart partagé entre les 8 ;
+       3,2 m au moins (les caisses ne se touchent pas sur une route étroite), 9 m au plus (à 2 ou 3 joueurs, ils restent ensemble au milieu). */
+    D.rangs={}; const RH=typeof ROAD_HALF!=='undefined'?ROAD_HALF:28, pas=D.n>1?Math.min(9,Math.max(3.2,2*(RH-3.5)/(D.n-1))):0; D.PAS=pas||D.PAS;
+    ordre.forEach(function(id,j){ D.rangs[id]=0; D.places[id]=((D.n-1)/2-j)*pas; });  /* lat > 0 = à gauche : le premier de la salle à gauche */
     D.moiLat=D.places[moi]!=null?D.places[moi]:0; D.moiS=D.S_CAR-(D.rangs[moi]||0)*D.RANG;
     D.accent=accentDe(); D.ext=.5+(hache('feux'+MULTI.graine)%1000)/1000*.9;
     frameAt(D.S_LIGNE,F1); copieRep(F1,LG); frameAt(D.S_CAR,F1); copieRep(F1,CA);
@@ -366,7 +369,7 @@ MULTI.D=(function(){
      et donner un boost, si j'appuie avant ça doit faire un faux départ et stun la voiture » — « pourquoi c'est F pour les figures, ça devrait être double tap ») :
      UNE seule commande, la NITRO du jeu (Espace / Maj par gameplay/vol-equilibre.js, veqDoigt ; au doigt, le bouton NITRO de la ligne de départ). Le GAZ (↑) et F n'existent plus.
        · avant les feux : deux appuis brefs (le double tap du jeu, DTAP) = une figure sur place ;
-       · un appui pendant le 1er ou le 2e feu = FAUX DÉPART (étourdie 1 s au GO, la nitro bloquée 1 s de plus) ;
+       · la nitro encore TENUE au 3e feu depuis un appui d'avant = FAUX DÉPART (étourdie 1 s au GO, la nitro bloquée 1 s de plus) ; une tape relâchée avant ne compte pas (3e passe, plus bas) ;
        · un appui à partir du 3e feu, TENU : le moteur CHAUFFE (D.chauffe, 0 → 1 en CHAUFFE_S s ; lâché, il retombe en 0,5 s). Au GO : chauffe ≥ 0,9 = DÉPART PARFAIT
          (il faut avoir appuyé dans la demi-seconde qui suit le 3e feu, parfois un peu plus : le délai du GO sort de la graine), ≥ 0,2 = BON DÉPART (un élan à sa
          mesure), sinon départ normal.
@@ -394,7 +397,11 @@ MULTI.D=(function(){
       if(deux){ D.nDn=0; D.figure(); } else D.nDn=now;
       return; }
     if(D.dep==='mauvais')return;
-    if(f.n<3){ D.faux(h); return; }
+    /* (2026-12-12 nuit, 3e passe, Sacha : « le faux départ est toujours aussi buggé, normalement ça doit être comme Mario Kart ») COMME MARIO KART : ce n'est pas
+       l'APPUI trop tôt qui fait caler, c'est la nitro TENUE trop tôt. Une tape pendant le 1er ou le 2e feu, relâchée avant le 3e, ne coûte rien (avant : faux départ
+       sur-le-champ, sans rattrapage possible) ; tenue jusqu'au 3e feu, c'est le BURNOUT = FAUX DÉPART (D.image, à chaque image). 0,1 s d'avance sur le 3e feu est
+       pardonnée (le pouce qui anticipe la lampe). */
+    if(h<f.L1+2000-100)return;
     if(!D.nBon){ D.nBon=true; D.appui=h; D.sous('LE MOTEUR CHAUFFE',0); try{ hap(8); }catch(e){} }
   };
   D.faux=function(h){ D.dep='mauvais'; D.appui=h; D.chauffe=0; D.nBon=false; D.message('FAUX DEPART','mauvais',0); D.sous('',0); son('faux'); try{ hap([20,30,20]); }catch(e){} };
@@ -429,7 +436,7 @@ MULTI.D=(function(){
   const chasse=function(L){ /* derrière moi, un peu plus bas et plus loin que la caméra de course : le portique et ses feux tiennent dans l'image */
     const ga=D.moiLat, z0=zDe(MULTI.moi&&MULTI.moi.id);
     /* (12/12) en 1re rangée avec une 2e derrière : la caméra passe DEVANT la 2e rangée (à 15 m elle était derrière elle : ses voitures bouchaient l'image et le bouton FIGURE) */
-    const pres=D.n>4&&((D.rangs&&D.rangs[MULTI.moi&&MULTI.moi.id])||0)<1; /* la 1re rangée (crans de l'escalier compris) */
+    const pres=!!D.rangs&&Object.keys(D.rangs).some(function(k){ return D.rangs[k]>=1; })&&((D.rangs[MULTI.moi&&MULTI.moi.id])||0)<1; /* la 1re rangée, s'il y en a une 2e (12/12 nuit : une seule ligne, la caméra reprend sa place) */
     return {p:[ga,pres?2.7:(L?3.6:3.4),z0-(pres?6.3:(L?14:15.5))],v:[ga*.6,pres?4.4:(L?5.2:6.2),z0+16],r:0};
   };
 
@@ -479,7 +486,8 @@ MULTI.D=(function(){
     if(avant){
       if(f.n!==D._feuN){ D._feuN=f.n; if(f.n>0)son('feu',f.n); }
       const dR=D._imgA?Math.min(.25,(now-D._imgA)/1000):0;
-      if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=1&&f.n<3&&D.nTenuH<f.L1&&h>=f.L1+300)D.faux(h); /* tenue depuis avant les feux */
+      /* LE BURNOUT (Mario Kart) : au 3e feu, la nitro est encore tenue depuis un appui d'AVANT (avant les feux, ou au 1er / 2e feu) = FAUX DÉPART */
+      if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=3&&D.nTenuH<f.L1+2000-100)D.faux(h);
       D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
     }
     D._imgA=now;
@@ -575,11 +583,13 @@ MULTI.D=(function(){
       const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; e._w=0; }
       /* (2026-12-12, Sacha : « un compteur de mètre en petit à côté du pseudo ») sa distance (MULTI.distDe, la même qu'au classement) ; la largeur se remesure quand le nombre de chiffres change */
       const mt=Math.max(0,Math.round(MULTI.distDe(A)))+' M'; if(e._m!==mt){ if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; }
-      const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false);
+      const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false); e._pt=false;
       if(vu){ v3.set(0,2.7,0).applyQuaternion(M.quaternion).add(M.position); const loin=camera.position.distanceTo(v3); v3.project(camera);
-        vu=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1&&loin<140;
-        if(vu){ e._x=(v3.x+1)/2*W; e._y=(1-v3.y)/2*H; e._d=loin; EQ.push(e);
-          const c=hex(M.userData.couleur||0xff3ec8); if(e._c!==c){ e._c=c; e.style.borderColor=c; } } }
+        const ecran=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1;
+        vu=ecran&&loin<140;
+        if(ecran){ e._x=(v3.x+1)/2*W; e._y=(1-v3.y)/2*H; e._d=loin; e._pt=true; /* sur l'écran, à toute distance : au moins le point */
+          const c=hex(M.userData.couleur||0xff3ec8); if(e._c!==c){ e._c=c; e.style.borderColor=c; if(e._p)e._p.style.background=c; } }
+        if(vu)EQ.push(e); }
       if(!vu&&e._v!==false){ e._v=false; e.style.display='none'; } }
     /* (2026-12-12, Sacha : « en superposition ») de la plus proche à la plus lointaine : une étiquette qui en toucherait une autre, ou les feux du départ, monte d'un cran,
        puis de deux ; sans place, elle s'efface (sur la grille, les huit noms se chevauchaient en tas) */
@@ -599,6 +609,16 @@ MULTI.D=(function(){
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
       if(ok){ e.style.transform='translate('+Math.round(e._x)+'px,'+Math.round(y)+'px) translate(-50%,-100%)'; e.style.opacity=e._d>90?((140-e._d)/50).toFixed(2):'1'; }
       if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
+    /* (2026-12-12 nuit, Sacha : « des petits points de couleur, à leur couleur de base, au-dessus des joueurs, même de ceux à grande distance »)
+       chaque autre caisse sur l'écran porte un point à la couleur de sa voiture (CARS[].color, celle du cadre de l'étiquette). L'étiquette, quand elle est là,
+       le remplace ; au-delà de 140 m, ou quand elle n'a pas trouvé de place, le point reste. Il ne se pose pas sur la colonne de course. */
+    for(const id in D.etiq){ const e=D.etiq[id]; let on=!!(e._pt&&!e._v&&MULTI.autres[id]);
+      if(on&&colR&&e._x>colR.left-6&&e._x<colR.right+6&&e._y>colR.top-6&&e._y<colR.bottom+6)on=false;
+      for(let j=0;on&&j<POSES.length;j+=4)if(e._x>POSES[j]-5&&e._x<POSES[j+1]+5&&e._y>POSES[j+2]-2&&e._y<POSES[j+3]+12)on=false; /* jamais sur une étiquette posée (vu au contrôle : « W■SSIMYT ») */
+      if(on&&!e._p){ const p=e._p=document.createElement('i'); p.className='mdPt'; p.style.background=e._c||'#ff3ec8'; box.appendChild(p); p._v=true; }
+      if(!e._p)continue;
+      if(on){ e._p.style.transform='translate('+Math.round(e._x)+'px,'+Math.round(e._y)+'px) translate(-50%,-100%)'; if(e._d>300)e._p.classList.add('mdLoin'); else e._p.classList.remove('mdLoin'); }
+      if(e._p._v!==on){ e._p._v=on; e._p.style.display=on?'':'none'; } }
   };
 
   /* ----- le HUD du départ (page/ecrans-multi.html : #muDepart) ----- */
