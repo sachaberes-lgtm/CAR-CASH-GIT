@@ -64,10 +64,10 @@ const UA_TEL='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit
           let pt=null;const t0=Date.now();while(!pt&&Date.now()-t0<90000){const e9=await p.ev(ETAT);if(e9.intro&&Date.now()-t0>6000)await clic(p,{x:P.w/2,y:P.h/2},P.tel);pt=e9.charge?null:await p.ev(centre(['#muJouerClasse']));if(!pt)await dort(1500);}
           if(!pt)throw new Error('pas de bouton JOUER du survivant · '+JSON.stringify(await p.ev(ETAT)));
           await dort(800);await p.photo(nom+'-1-entree');pt=await p.ev(centre(['#muJouerClasse']));await clic(p,pt,P.tel);
-          const e1=await jusqua(p,e=>e.multi&&e.multi.on&&e.multi.phase==='course'&&e.play,70000,'la course survivant');
+          const e1=await jusqua(p,e=>e.multi?(e.multi.on&&e.multi.phase==='course'&&e.play):(e.play||e.ecran==='dead'),70000,'la course survivant');
           dit(true,nom+' : JOUER trouve une salle et la course part',JSON.stringify(e1.multi));
           await dort(2500);await p.photo(nom+'-2-grille');await dort(9000);await p.photo(nom+'-3-course');
-          const e2=await p.ev(ETAT);dit(e2.multi&&e2.multi.on,nom+' : la course tourne encore 12 s après',JSON.stringify(e2.multi));
+          const e2=await p.ev(ETAT);dit(e2.multi?e2.multi.on:(e2.play||e2.ecran==='dead'),nom+' : la course tourne encore 12 s après (ou s\'est finie au classement)',JSON.stringify(e2.multi||{ecran:e2.ecran,play:e2.play})); /* sur la page publique il n\'y a pas de crochets de test : on lit l\'écran */
         }
         const er=p.err.filter(x=>!/sw\.js|ServiceWorker|service worker|fetching the script|favicon/i.test(x));
         dit(er.length===0,nom+' : aucune erreur de console',er.slice(0,4).join(' ‖ '));

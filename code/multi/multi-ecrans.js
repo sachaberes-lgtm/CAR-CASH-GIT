@@ -242,12 +242,30 @@ MULTI.choix=null;
      qui choisirait SURVIVANT tomberait sur « serveur injoignable ». Tant que l'adresse fixe n'est pas réglée, son JOUER reste donc celui d'avant, sans le
      choix. Le mode s'ouvre quand même : là où la page vient du serveur de salles lui-même (ce PC, le tunnel), et partout avec `?survivant=1`, `?essai=1`
      ou `?serveur=wss://…`. LE JOUR DU LANCEMENT : mettre l'adresse dans MULTI.ADRESSE, et le choix apparaît chez tous. */
-  E.propose=function(){
-    if(q('public')==='1')return false; /* banc : voir, sur ce PC, ce que voit un joueur de la page publique (pas de choix, le JOUER d'avant) */
-    if(MULTI.ADRESSE||q('serveur')||q('survivant')||q('essai'))return true;
-    let app=false; try{ app=!!EN_APP; }catch(e){}
-    return !app&&!/\.vercel\.app$/.test(location.hostname);
+  /* (2026-12-12 soir) L'ADRESSE EST RÉGLÉE, MAIS LE SERVEUR EST UN PC : éteint, en panne d'Internet ou serveur fermé, il ne répond plus. La page publique lui
+     demande donc sa santé (GET /sante, 5 s au plus) à l'arrivée puis toutes les minutes hors course : s'il répond, le choix SOLO / SURVIVANT est proposé ;
+     sinon JOUER reste celui d'avant, sans rien dire. `?sonde=0` (banc) : comme s'il ne répondait pas. */
+  E.sonde={ok:false,a:0,enCours:false,n:0};
+  E.sonder=function(){
+    if(!MULTI.ADRESSE||E.sonde.enCours||MULTI.on||q('sonde')==='0')return;
+    const u=MULTI.ADRESSE.replace(/^ws/,'http').replace(/\/+$/,'')+'/sante'; E.sonde.enCours=true; E.sonde.n++;
+    let fini=false; const rend=function(ok){ if(fini)return; fini=true; E.sonde.enCours=false; E.sonde.ok=!!ok; E.sonde.a=Date.now(); };
+    try{
+      const C=typeof AbortController==='function'?new AbortController():null;
+      setTimeout(function(){ rend(false); try{ if(C)C.abort(); }catch(e){} },5000);
+      fetch(u,{cache:'no-store',signal:C?C.signal:undefined}).then(function(r){ return r.json(); }).then(function(j){ rend(j&&j.ok); }).catch(function(){ rend(false); });
+    }catch(e){ rend(false); }
   };
+  E.propose=function(){
+    if(q('public')==='1')return false; /* banc : voir, sur ce PC, ce que voit un joueur de la page publique sans serveur (pas de choix, le JOUER d'avant) */
+    if(q('serveur')||q('survivant')||q('essai'))return true;
+    if(!MULTI.pagePublique())return true; /* la page vient du serveur de salles lui-même (ce PC, un tunnel) */
+    if(!MULTI.ADRESSE)return false;
+    if(Date.now()-E.sonde.a>60000)E.sonder();
+    return E.sonde.ok;
+  };
+  if(MULTI.pagePublique()&&MULTI.ADRESSE){ setTimeout(E.sonder,2500); setInterval(function(){ if(!document.hidden&&!MULTI.on&&!started)E.sonder(); },60000); }
+  window.dbgSonde=function(){ return {public:MULTI.pagePublique(),adresse:MULTI.ADRESSE,ok:E.sonde.ok,age:E.sonde.a?Date.now()-E.sonde.a:null,n:E.sonde.n,propose:E.propose()}; };
   MULTI.choix=function(suite){
     if(E.solo){ E.solo=false; return false; }
     if(E.ouvert)return true;
