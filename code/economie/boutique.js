@@ -202,19 +202,19 @@ function shopChainePrend(f){ /* une photo dans la chaîne : la caisse du menu n'
    MESURÉ (390 × 844, au Mac) : un rayon ouvert, la file des photos (photoTour) prend les vignettes une par une — la caisse du joueur dans chaque peinture, sous chaque aile,
    dans chaque figure. Chacune bâtissait DEUX caisses (celle de la photo, puis celle du plateau remise aussitôt : 8 à 25 ms) et l'image suivante du rayon repayait la caisse
    remise (géométries renvoyées à la puce, matières neuves : 15 à 34 ms au lieu de 3) : ~55 ms d'à-coup par vignette, la caisse qui tourne sur le plateau s'arrête à chacune.
-   Désormais, pour ces vignettes-là (la MÊME caisse que celle du plateau, habillée autrement : `avec`, `peint`, `fig`), le plateau montre une DOUBLURE le temps de la série :
+   Désormais, pour toutes les vignettes de cette file (la caisse du joueur habillée autrement, ou une autre caisse : vitrine, catalogue), le plateau montre une DOUBLURE le temps de la série :
    les pièces visibles de la caisse du plateau, à l'identique (mêmes géométries, mêmes matières, déjà sur la puce), posées dans un groupe qui recopie à chaque image la place
    de carGroup et de carBody (le plateau qui tourne, une figure, les bras). La vraie caisse attend, cachée (DOUBL.cache), et sert aux photos, enchaînées comme sous la page de la
    boutique (shopChainePrend) : une caisse bâtie par vignette au lieu de deux, rien à renvoyer à la puce. La caisse du plateau n'est rebâtie qu'UNE fois, à la fin de la série
    (file vide, 0,4 s sans photo, garage quitté) ou dès que quelqu'un bâtit une caisse (un essai, un achat : buildCar rompt la chaîne). Tant que la doublure tient, la boîte et
-   le dessous de la caisse (figBoite, bqDessous) gardent ceux de la caisse du plateau. `?sans=doublure` = comme avant. Banc : dbgDoublure(). */
+   le dessous, le gabarit et le vernis de la caisse (figBoite, bqDessous, garGabarit, FSTU) gardent ceux de la caisse du plateau. `?sans=doublure` = comme avant. Banc : dbgDoublure(). */
 const DOUBL_OK=!/[?&]sans=[^&]*doublure/.test(location.search),DOUBL_TENUE=400;
 var DOUBL={on:false,g:null,b:null,cache:null,par:null,geos:null,mats:null,jG:[],jM:[],der:0,n:0,fins:0,pieces:0};
 function geoJette(x){if(DOUBL&&DOUBL.on&&DOUBL.geos&&DOUBL.geos.has(x))DOUBL.jG.push(x);else x.dispose();} /* (buildCar) une géométrie que la doublure porte encore part avec elle */
 function dblDebut(){if(DOUBL.on)return true;if(SHCH.on||!carGroup.parent||carGroup.parent!==scene||carBody.parent!==carGroup)return false;
   try{carGroup.updateMatrixWorld(true);
     const g=new THREE.Group(),b=new THREE.Group(),iG=new THREE.Matrix4().copy(carGroup.matrixWorld).invert(),iB=new THREE.Matrix4().copy(carBody.matrixWorld).invert(),geos=new Set(),mats=new Set();let n=0;g.add(b);
-    carGroup.traverse(function(o){if(!(o.isMesh||o.isSprite||o.isPoints||o.isLine))return;let corps=false;for(let q=o;q&&q!==carGroup;q=q.parent){if(!q.visible)return;if(q===carBody)corps=true;}
+    carGroup.traverse(function(o){if(!(o.isMesh||o.isSprite||o.isPoints||o.isLine))return;if(o.material&&o.material.colorWrite===false)return; /* les mandataires d'ombre (moba-ombre.js) : défaits à la prochaine caisse bâtie, la doublure porte son ombre par ses pièces */let corps=false;for(let q=o;q&&q!==carGroup;q=q.parent){if(!q.visible)return;if(q===carBody)corps=true;}
       let p;if(o.isInstancedMesh){p=new THREE.InstancedMesh(o.geometry,o.material,o.count);p.instanceMatrix=o.instanceMatrix;if(o.instanceColor)p.instanceColor=o.instanceColor;}
       else if(o.isSprite){p=new THREE.Sprite(o.material);p.center.copy(o.center);}
       else p=new o.constructor(o.geometry,o.material);
@@ -226,7 +226,7 @@ function dblDebut(){if(DOUBL.on)return true;if(SHCH.on||!carGroup.parent||carGro
       b.position.copy(carBody.position);b.quaternion.copy(carBody.quaternion);b.scale.copy(carBody.scale);THREE.Object3D.prototype.updateMatrixWorld.call(this,f);};
     if(!DOUBL.cache){DOUBL.cache=new THREE.Group();DOUBL.cache.visible=false;scene.add(DOUBL.cache);SCENE_TOUJOURS.add(DOUBL.cache);} /* la matrice de carGroup reste LUE, même cachée (voir scene.updateMatrixWorld) */
     DOUBL.par=carGroup.parent;DOUBL.g=g;DOUBL.b=b;DOUBL.geos=geos;DOUBL.mats=mats;DOUBL.jG.length=0;DOUBL.jM.length=0;DOUBL.pieces=n;
-    DOUBL.wT=wingT;DOUBL.cache.add(carGroup);DOUBL.par.add(g);SCENE_TOUJOURS.add(g);DOUBL.on=true;DOUBL.n++;DOUBL.der=performance.now();return true;
+    DOUBL.wT=wingT;DOUBL.forme=carGroup.userData.shape;DOUBL.cache.add(carGroup);DOUBL.par.add(g);SCENE_TOUJOURS.add(g);DOUBL.on=true;DOUBL.n++;DOUBL.der=performance.now();return true;
   }catch(e){console.warn('doublure',e);return false;}}
 function dblFin(rebatie){if(!DOUBL||!DOUBL.on)return;DOUBL.on=false;DOUBL.banc=false;DOUBL.fins++;
   if(rebatie&&typeof DOUBL.wT==='number')wingT=DOUBL.wT; /* la caisse du plateau vient d'être rebâtie (shopChaineFin) : ses ailes reprennent où la doublure les montrait (buildCar les replie, wingT = 0), la boucle les pose avant le rendu */
@@ -236,8 +236,8 @@ function dblFin(rebatie){if(!DOUBL||!DOUBL.on)return;DOUBL.on=false;DOUBL.banc=f
   for(const m of DOUBL.jM)if(CAR_VIEUX.indexOf(m)<0)CAR_VIEUX.push(m);DOUBL.jM.length=0; /* les matières de la caisse d'avant : libérées à la prochaine caisse bâtie, comme toujours (leurs programmes restent chauds) */
   DOUBL.geos=DOUBL.mats=null;}
 function dblRend(){if(DOUBL&&DOUBL.on&&!DOUBL.banc)shopChaineFin();} /* la série est finie : la caisse du plateau revient, la doublure part */
-function dblAttend(a9){return DOUBL_OK&&!DOUBL.on&&!!a9&&!a9.vt&&!!(a9.fig||a9.avec||a9.peint)&&!!carWingL&&wingT>.03&&wingT<.97;} /* les ailes du plateau se déplient ou se replient (0,6 s après un rayon ouvert, une aile posée) : la doublure les figerait à mi-course — la photo attend qu'elles soient posées */
-function dblPeut(a9){return DOUBL_OK&&!!a9&&!a9.vt&&!!(a9.fig||a9.avec||a9.peint)&&garageOn&&!(started&&!gameOver)&&(DOUBL.on||(!SHCH.on&&carGroup.userData.lvl===equippedCar()&&dblDebut()));}
+function dblAttend(a9){return DOUBL_OK&&!DOUBL.on&&!!carWingL&&wingT>.03&&wingT<.97;} /* les ailes du plateau se déplient ou se replient (0,6 s après un rayon ouvert, une aile posée) : la doublure les figerait à mi-course — la photo attend qu'elles soient posées */
+function dblPeut(a9){return DOUBL_OK&&garageOn&&!(started&&!gameOver)&&(DOUBL.on||(!SHCH.on&&dblDebut()));} /* toute vignette prise par la file de l'atelier : la caisse du joueur habillée autrement (aile, peinture, figure) comme une autre caisse (vitrine, catalogue) */
 window.dbgDoublure=function(c){ /* (banc) 'tiens' : la doublure posée sans photo, tenue jusqu'à 'rends' (comparer les deux à l'œil) */
   if(c==='tiens'&&!DOUBL.on&&dblDebut()){SHCH.on=true;SHCH.av=carGroup.userData.lvl;SHCH.vis=carGroup.visible;DOUBL.banc=true;}
   if(c==='rends'){DOUBL.banc=false;dblRend();}
