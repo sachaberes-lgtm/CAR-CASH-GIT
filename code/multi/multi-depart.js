@@ -124,7 +124,12 @@ MULTI.D=(function(){
       buildCar(CARS[id]);
       /* au repos : les ailes rentrées (la boucle ne les anime que pour MA caisse : copiées telles quelles, elles restaient grandes ouvertes au sol), l'aileron couché */
       if(carWingL)carWingL.visible=false; if(carWingR)carWingR.visible=false; for(const f9 of carFins)f9.scale.y=.07;
+      /* (12/12, multi-trainees.js) marqués pour être retrouvés dans chaque copie : MULTI.T les ressort en vol */
+      if(carWingL&&carWingR){ carWingL.userData.aileMulti=1; carWingR.userData.aileMulti=2; } for(const f9 of carFins)f9.userData.aileronMulti=1;
       G=new THREE.Group(); for(const ch of carGroup.children)G.add(ch.clone(true));
+      /* d'où sortent ses flammes (un pot par côté, ou un seul au milieu ; aucun si la caisse ne crache pas de feu) et d'où part sa traînée (ses feux arrière) */
+      G.userData.pots=(JETS.shells.length?(CAR_POT_1?[CAR_POT_C]:[CAR_POT_L,CAR_POT_R]):[]).map(function(v){ return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]; });
+      G.userData.feux=CAR_FEUX.slice(0,2).map(function(v){ return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]; });
       const dehors=[];
       G.traverse(function(o){
         if(o.isSprite||o.isPoints||o.isInstancedMesh||o.isLight||o.isLine||(o.isMesh&&o.geometry===jetGeo)){ dehors.push(o); return; }
@@ -142,7 +147,7 @@ MULTI.D=(function(){
   MULTI.maille=function(A){
     const id=A.bot?D.voitureBot(A.id):A.voiture, T=VRAIES[id];
     if(!T)return silhouette(A);
-    const g=T.clone(true); g.userData.couleur=(CARS[id]||{}).color; g.userData.vraie=id; g.visible=false; scene.add(g); return g;
+    const g=T.clone(true); g.userData.pots=T.userData.pots; g.userData.feux=T.userData.feux; g.userData.couleur=(CARS[id]||{}).color; g.userData.vraie=id; g.visible=false; scene.add(g); return g;
   };
   /* ----- LE CHARGEMENT : l'écran du Survivant, la carte, la grille des pilotes ----- */
   D.charge=function(m){
