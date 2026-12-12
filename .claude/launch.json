@@ -54,6 +54,18 @@
       "port": 8841
     },
     {
+      "name": "maquettes-racine",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "http-server",
+        ".",
+        "-p",
+        "3140",
+        "-c-1"
+      ],
+      "port": 3140
+    },
+    {
       "name": "cashcar-multi",
       "runtimeExecutable": "node",
       "runtimeArgs": [
