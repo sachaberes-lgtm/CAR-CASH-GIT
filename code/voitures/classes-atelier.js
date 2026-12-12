@@ -29,10 +29,11 @@ const JDM={
      moins de facettes : trouve l'entre-deux ») ===== la coque à la manière du TORO NOIR : peu de tranches, de GRANDS PANS NETS, l'arche qui suit le pneu (trois pans, 4e passe) ;
      l'extravagance vient des pièces du kit (LE KIT TUNING, plus bas), en boîtes et en prismes — des volumes francs, jamais un dessin. */
   /* L'ARCHE D'UNE ROUE (4e passe, 2026-12-12 : l'arche « en tente » faisait un passage de roue de pick-up) : trois pans qui SUIVENT le pneu, comme celles
-     de LÉONIE — le plat au-dessus, l'épaule, le pan qui descend au bas de caisse. [écart au centre de la roue, hauteur du bas de caisse] */
-  arche(R,jeu,seuil){const j=jeu==null?.03:jeu;return [[0,2*R+j],[R*.60,2*R+j-.035],[R*.97,R*1.10],[R+.11,seuil||.22]];},
+     de LÉONIE — le plat au-dessus, l'épaule, le pan qui descend au bas de caisse. [écart au centre de la roue, hauteur du bas de caisse]
+     (2e vérification : l'épaule à (.97R, 1.10R) tombait DANS le pneu, de 2 cm ; à (.98R, 1.50R) le jeu est de 19 à 24 mm tout autour) */
+  arche(R,jeu,seuil){const j=jeu==null?.03:jeu;return [[0,2*R+j],[R*.44,2*R+j-.01],[R*.98,R*1.50],[R+.11,seuil||.22]];},
   /* les stations du loft : celles du dessin, plus trois de chaque côté de chaque essieu (les coins de l'arche) */
-  stations(zs,ZF,RF,ZR,RR){const o=zs.slice();for(const [w,r] of [[ZF,RF],[ZR,RR]])for(const d of [r*.60,r*.97,r+.11])o.push(+(w-d).toFixed(3),+(w+d).toFixed(3));
+  stations(zs,ZF,RF,ZR,RR){const o=zs.slice();for(const [w,r] of [[ZF,RF],[ZR,RR]])for(const d of [r*.44,r*.98,r+.11])o.push(+(w-d).toFixed(3),+(w+d).toFixed(3));
     o.sort((a,b)=>a-b);return o.filter((z,i)=>i===0||z-o[i-1]>.004);},
   /* UNE SECTION PROPRE : les hauteurs montent toujours du bas de caisse au toit (une section qui redescend retourne ses facettes) — jusqu'au point `n`
      seulement quand une aile est plus haute que le capot (C, B, S : la crête de l'aile, puis le capot qui redescend entre les deux) */
@@ -90,13 +91,13 @@ const JDM={
      relevée de 1,4 cm (au-dessus de toute autre forme : pas de scintillement), sa maille serrée en hauteur (2 cases : la bande ne passe jamais sous la tôle) */
   meche(P,Co,k,coins,d,o){o=o||{};return JDM.forme(P,Co,k,coins,d,{off:o.off||.014,n:o.n,m:o.m||2});},
   /* UN PHARE EN MÈCHE : la bande allumée dans un FIN boîtier noir verni (2 cm de noir autour : sans lui, un phare blanc disparaît sur la caisse blanche) */
-  phare(P,Co,coins,d,o){o=o||{};JDM.forme(P,Co,o.kB||'K',coins,d,{off:.010,m:2});
-    const R9=JDM.rep(d),C=coins.map(R9.ab),cx=C.reduce((t,p)=>t+p[0],0)/C.length,cy=C.reduce((t,p)=>t+p[1],0)/C.length,
+  phare(P,Co,coins,d,o){o=o||{};const R9=JDM.rep(d),C=coins.map(R9.ab),nm=JDM.maille(C),nP=Math.min(12,2*nm[0]),mP=Math.min(6,2*nm[1]);JDM.forme(P,Co,o.kB||'K',coins,d,{off:.010,n:nP,m:mP});
+    const cx=C.reduce((t,p)=>t+p[0],0)/C.length,cy=C.reduce((t,p)=>t+p[1],0)/C.length,
           hx=Math.max(...C.map(p=>Math.abs(p[0]-cx))),hy=Math.max(...C.map(p=>Math.abs(p[1]-cy))),sx=Math.max(.5,1-.04/Math.max(hx,.02)),sy=Math.max(.3,1-.04/Math.max(hy,.02));
     const I=coins.map((q,i)=>{const t=[cx+(C[i][0]-cx)*sx,cy+(C[i][1]-cy)*sy];return t;});
-    const G=[],n=JDM.maille(I)[0],m=2;for(let i=0;i<=n;i++){G[i]=[];const u=i/n;for(let j=0;j<=m;j++){const v=j/m,w=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v];
+    const G=[],n=nP,m=mP;for(let i=0;i<=n;i++){G[i]=[];const u=i/n;for(let j=0;j<=m;j++){const v=j/m,w=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v];
       G[i][j]=JDM.vise(Co,R9,w[0]*I[0][0]+w[1]*I[1][0]+w[2]*I[2][0]+w[3]*I[3][0],w[0]*I[0][1]+w[1]*I[1][1]+w[2]*I[2][1]+w[3]*I[3][1],.016);}}
-    JDM.tisse(P,o.kL||'W',G,R9);return G[n>>1][1];},
+    JDM.tisse(P,o.kL||'W',G,R9);return G[n>>1][m>>1];},
   /* UNE LAMPE : le boîtier noir MAT (la forme du feu, posée sur la tôle ; un noir verni y reflétait le ciel en traits clairs) et sa lentille allumée, la MÊME forme un peu plus petite — un feu se lit sur
      toutes les peintures de la boutique (un phare blanc sur la caisse blanche disparaissait). `o.s` : la taille de la lentille dans son boîtier. */
   lampe(P,Co,kL,coins,d,o){o=o||{};const R9=JDM.rep(d),s=o.s||.74,C=coins.map(R9.ab),cx=C.reduce((t,p)=>t+p[0],0)/C.length,cy=C.reduce((t,p)=>t+p[1],0)/C.length,
@@ -158,7 +159,7 @@ const JDM={
   elargi(P,k,sd,W,R,j,x0,ep,h,seuil,haut){
     const ar=JDM.arche(R,j,seuil).slice(1,haut?3:4),A=ar.slice().reverse().map(p=>[-p[0],p[1]]).concat(ar);    /* la bande suit l'arche, pan par pan ; `haut` : seulement l'arc du dessus (sans les pans qui descendent au seuil : de profil, ils faisaient des équerres) */
     for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1],dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy),nz=-dy/L,ny=dz/L;
-      P.box(k,ep+.03,h,L+h*.75,sd*(x0+ep/2-.015),(a[1]+b[1])/2+ny*h*.32,W+(a[0]+b[0])/2+nz*h*.32,-Math.atan2(dy,dz));}
+      P.box(k,ep+.085,h,L+h*.75,sd*(x0+ep/2-.0275),(a[1]+b[1])/2+ny*h*.32,W+(a[0]+b[0])/2+nz*h*.32,-Math.atan2(dy,dz));}
   },
   /* UN CANARD : l'ailette plantée dans le coin du bouclier avant, relevée vers l'arrière, l'extrémité qui remonte */
   canard(P,k,sd,x,y,z,l,c){P.box(k,l,.016,c||.15,sd*(x+l/2-.03),y,z,.24,sd*.18,sd*.16);},

@@ -51,7 +51,7 @@ SHAPES.speciale=function(K){
   for(const x of [-.42,-.14,.14,.42])JDM.projecteur(P,x,.55,ZN+.07,.072);                                                  // …et ses quatre projecteurs
   P.box('C',1.24,.03,.26,0,.265,ZN-.02,-.14);                                                                               // LE BLINDAGE alu sous le nez
   P.sym(sd=>{
-    P.box('S',.014,.06,ZF-ZR-2*R-.26,sd*xW(0),.58,(ZF+ZR)/2);                                                              // LA BANDE BLANCHE du flanc
+    P.box('S',.014,.06,ZF-ZR-2*R-.26,sd*(xW(0)-.0015),.58,(ZF+ZR)/2,0,0,sd*.108);                                                              // LA BANDE BLANCHE du flanc
     for(const W of [ZF,ZR])JDM.bavette(P,'S',sd,.785,W-R-.08,.28);                                                         // LES BAVETTES blanches
   });
   // L'ÉCOPE DE TOIT (l'air frais de l'habitacle) : un coin couleur caisse, sa bouche noire

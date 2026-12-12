@@ -56,7 +56,7 @@ SHAPES.foudre=function(K){
   P.prism('K',[[2.06,yC(2.06)-.01],[1.50,yC(1.50)-.01],[1.50,yC(1.50)+.075],[1.66,yC(1.66)+.07]],.62,0);
   P.sym(sd=>{
     for(const [y,l] of [[.30,.18],[.42,.15]])JDM.canard(P,'K',sd,.84,y,2.17,l,.14);                                       // LES DOUBLES CANARDS
-    for(let i=0;i<4;i++){const z=ZF-R-.17-i*.07;P.box('k',.03,.20,.035,sd*(xW(z)-.004),.68,z,0,0,0);}                    // LES OUÏES derrière la roue avant
+    for(let i=0;i<4;i++){const z=ZF-R-.17-i*.07;P.box('k',.03,.20,.035,sd*(xW(z)-.008),.68,z,0,0,sd*.09);}                    // LES OUÏES derrière la roue avant
     P.box('p',.07,.09,1.10,sd*(xW(0)+.01),SB+.04,0);                                                                       // les bas de caisse…
     P.box('K',.16,.015,.14,sd*(xW(-.62)+.07),SB+.10,-.62,.20,0,sd*.18);                                                    // …et leurs ailettes
   });

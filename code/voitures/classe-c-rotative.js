@@ -54,7 +54,7 @@ SHAPES.rotative=function(K){
   P.sym(sd=>{
     // LES PHARES ESCAMOTABLES, LEVÉS : le bloc couleur caisse sorti de l'aile (son pied plonge dans le capot), sa mèche allumée devant
     P.box('p',.30,.22,.13,sd*.53,yP,zP,-.05);P.box('K',.27,.085,.02,sd*.53,yP+.055,zP+.066,-.05);P.box('W',.23,.04,.02,sd*.53,yP+.055,zP+.072,-.05);
-    for(const W of [ZF,ZR])JDM.elargi(P,'p',sd,W,R,J,xW(W),.06,.09,SB,1);                                                // LES ÉLARGISSEURS couleur caisse, l'arc du dessus
+    for(const W of [ZF,ZR])JDM.elargi(P,'p',sd,W,R,J,xW(W),.07,.09,SB,1);                                                // LES ÉLARGISSEURS couleur caisse, l'arc du dessus
     for(const [y,l] of [[.28,.17],[.39,.14]])JDM.canard(P,'k',sd,.69,y,2.02,l,.13);                                      // LES DOUBLES CANARDS
     P.box('p',.06,.08,1.30,sd*(xW(0)+.01),SB+.04,-.03);                                                                   // les bas de caisse
   });

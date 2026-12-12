@@ -28,12 +28,12 @@ SHAPES.symphonie=function(K){
   const S=z=>{
     const yb=yBas(z),xw=xW(z),c=yC(z),y2=Math.max(.25,yb+.04),y3=Math.max(.45,yb+.08);
     if(av(z)){const yf=yF(z),ys=Math.min(Math.max(yf-.10,y3+.06),yf-.03);
-      const g9=gonfle(z);return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01,y2],[xw,y3],[xw-.07-g9,ys],[xw-.19-g9,yf],[L([[.815,.52],[1.60,.46],[ZN,.36]],z),c+.012],[0,c]],5);}
+      const g9=gonfle(z);return JDM.sec([[0,Math.min(yb,c-.05)],[xw-.06,yb],[xw-.01,y2],[xw,y3],[xw-.07-g9,ys],[xw-.19-g9,yf],[L([[.815,.52],[1.60,.46],[ZN,.36]],z),c+.012],[0,c]],5);}
     const ys=Math.min(Math.max(yS(z),y3+.06),c-.03),k=prise(z),g9=gonfle(z);
     let p4,p5;
     if(cab(z)){p4=[xw-.15-g9,ys+.03];p5=[L([[-1.524,.60],[-.79,.56],[-.40,.53],[-.05,.53],[.35,.58],[.815,.66]],z),c-.035];}
     else{p4=[xw-.13-g9,ys+.03];p5=[(xw-g9)*.70,c-.012];}
-    return JDM.sec([[0,yb],[xw-.06,yb],[xw-.01-.03*k,y2],[xw-.10*k,y3],[xw-.065-.03*k-g9*.5,ys],p4,p5,[0,c]]);
+    return JDM.sec([[0,Math.min(yb,c-.05)],[xw-.06,yb],[xw-.01-.03*k,y2],[xw-.10*k,y3],[xw-.065-.03*k-g9*.5,ys],p4,p5,[0,c]]);
   };
   P.loft(zs,S,(j,z)=>{
     if(j===0)return 'k';
@@ -70,7 +70,7 @@ SHAPES.symphonie=function(K){
   JDM.aileron(P,{z:-2.10,y:Y(1.36),l:1.90,c:.40,inc:.10,ep:.04,kP:'K',kV:'p',kJ:'o',kM:'o',volet:1,joue:[.14,.12],cygne:1,pieds:[.36],base:[yC(-1.86)-.01,-1.86]});
   JDM.cases(P);K.commit(P);
   JDM.vernis(K,['n'],.28,60);   /* LA NACRE ROSE vernie */
-  return {hl:hl,tl:tl,wx:.845,wzF:ZF,wzR:-ZR,
+  return {hl:hl,tl:tl,wx:.845,wxF:.83,wzF:ZF,wzR:-ZR,
           lpw:{R:R,w:.31,style:'multi',n:10,jante:0xe2b04a}};
 };
 ECH_POTS.symphonie={p:[{t:'rond',r:.055,n:6,rz:Math.PI/6,k:'o',dbl:1,k2:'C',len:.24,pts:[[0,.60,-2.28],[.12,.46,-2.28],[-.12,.46,-2.28]]}]};
