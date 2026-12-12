@@ -11,7 +11,7 @@
    Sacha : « vider l'historique de sw.js » — 272 Ko de notes que chaque joueur retéléchargeait à chaque version). ICI, UNE SEULE
    LIGNE : à chaque version on REMPLACE la ligne `const CACHE` ci-dessous (numéro +1, une note courte), sans garder l'ancienne en
    commentaire ; le détail d'une version va dans sa section du journal. */
-const CACHE = 'cashcar-v1669'; /* v1669 (2026-12-12) : le multijoueur (branche multijoueur) avec les audits PC de main v1663 à v1667 (clavier sur ordinateur, fenêtres, Firefox/Brave). */
+const CACHE = 'cashcar-v1670'; /* v1670 (2026-12-12) : multijoueur, le palier de salle (piste et moteur au palier choisi par l'hôte, ?palier=), l'essai en un clic (?essai=1, page /essai du serveur), le serveur de ce PC depuis la version Vercel. */
 
 self.addEventListener('install', e => {
   self.skipWaiting();

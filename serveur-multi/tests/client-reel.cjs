@@ -26,6 +26,7 @@ const M=J.ev('MULTI'),CG=J.ev('carGroup'),boucle=J.ev('loop');
 if(A.sansVeille)M.veille=function(){}; /* (jalon 6) le témoin de lien-muet.cjs : le jeu d'avant, sans la veille du lien */
 /* LES CARTES LÉGÈRES SEULEMENT (les mêmes chez tous les clients du test, donc le même tirage) : sans écran, en priorité basse, à 4 processus sur
    une machine déjà chargée, « grotte » met 53 s à se bâtir, « canyon » et « jade » 8 s (MESURÉ) ; nuages, ville et espace 1,5 à 3,5 s. */
+if(A.palier)M.palierSalle=A.palier|0; /* (12/12) le palier que cet hôte demande en lançant */
 if(A.cartes)for(const k of Object.keys(J.ev('SF_CARTES')))if(A.cartes.indexOf(k)<0)M.HORS[k]=1;
 const tCh=Date.now(); J.ev('prebDepPrend(rebuildMenuScene);1'); const msChauffe=Date.now()-tCh;
 

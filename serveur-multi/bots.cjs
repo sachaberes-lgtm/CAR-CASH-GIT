@@ -1,6 +1,6 @@
 /* ===== LE CHARGEUR DE BOTS DU SERVEUR (2026-12-10, Sacha : « un chargeur simple, facile à remplacer plus tard » · « enregistré puis direct ») =====
    Le serveur ne connaît les bots que par cette porte :
-     plan({graine,carte,nBots,cartes})   → {graine,carte,source,choix} : la route de la course. Avec des bots, une route POUR LAQUELLE DES TRACES EXISTENT
+     plan({graine,carte,nBots,cartes,palier,voulue}) → {graine,carte,palier,source,choix} : la route de la course, AU PALIER DE LA SALLE. Avec des bots, une route POUR LAQUELLE DES TRACES EXISTENT
                                            (c'est elle qui fixe la graine : une trace ne vaut que sur la piste où elle a été enregistrée) ;
      pilote({graine,carte,index,plan})   → {source, etat(tMs), fin?, mort?} : etat rend {e:[piste,dist,x,y,z,qx,qy,qz,qw,v,vol]} ou {mort:'cause'} ;
                                            fin = l'heure (ms) de sa mort quand elle est connue d'avance (une trace), mort = sa cause.
@@ -32,7 +32,7 @@ function lire(dossier){
       if(!d||d.format!==FORMAT||!(d.graine>0)||typeof d.carte!=='string'||!Array.isArray(d.bots))continue;
       const bots=d.bots.filter(function(b){ return b&&Array.isArray(b.t)&&Array.isArray(b.e)&&b.t.length>=2&&b.t.length===b.e.length&&b.e.every(fini)&&b.duree>0; })
         .map(function(b){ return {nom:String(b.nom||'bot'),mort:String(b.mort||'chute'),duree:+b.duree,dist:+b.dist||0,t:b.t,e:b.e}; });
-      if(bots.length)L.push({fichier:n,graine:d.graine>>>0,carte:d.carte,proto:d.proto|0,jeu:d.jeu||null,piste:d.piste||null,bots:bots});
+      if(bots.length)L.push({fichier:n,graine:d.graine>>>0,carte:d.carte,palier:Math.max(1,d.palier|0),proto:d.proto|0,jeu:d.jeu||null,piste:d.piste||null,bots:bots});
     }catch(e){ /* un fichier illisible n'arrête pas le serveur : il n'est pas proposé */ }
   }
   return L;
@@ -44,13 +44,17 @@ function recharger(){ ROUTES=null; return routes().length; }
 function plan(o){
   const n=o.nBots|0; let L=n>0?routes():[];
   if(o.cartes)L=L.filter(function(r){ return o.cartes.indexOf(r.carte)>=0; });
-  if(!L.length)return {graine:o.graine,carte:o.carte||null,source:'hasard',choix:null};
+  /* (12/12, LE PALIER DE SALLE) une trace ne vaut que sur SA piste, et l'échelle d'une piste suit le palier : seules les routes enregistrées à ce palier comptent */
+  const pal=Math.max(1,o.palier|0);
+  L=L.filter(function(r){ return r.palier===pal; });
+  if(o.voulue){ const V=L.filter(function(r){ return r.carte===o.voulue; }); if(V.length)L=V; } /* la carte demandée par l'hôte, si elle a des traces */
+  if(!L.length)return {graine:o.graine,carte:o.voulue||o.carte||null,palier:pal,source:'hasard',choix:null};
   /* de préférence une route qui a assez de traces pour tous les bots ; sinon celle qui en a le plus (les bots en trop repartent en décalé) */
   let P=L.filter(function(r){ return r.bots.length>=n; });
   if(!P.length){ const m=Math.max.apply(null,L.map(function(r){ return r.bots.length; })); P=L.filter(function(r){ return r.bots.length===m; }); }
   const r=P[Math.floor(Math.random()*P.length)],choix=r.bots.map(function(_,i){ return i; });
   for(let i=choix.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)),x=choix[i]; choix[i]=choix[j]; choix[j]=x; } /* pas toujours les mêmes bots */
-  return {graine:r.graine,carte:r.carte,source:'traces',choix:choix};
+  return {graine:r.graine,carte:r.carte,palier:pal,source:'traces',choix:choix};
 }
 
 /* ----- un bot rejoué : la pose de sa trace à l'instant t (interpolée entre deux relevés) ----- */
@@ -84,7 +88,7 @@ function factice(o){
 }
 function retard(i){ return ((i|0)+1)*DECALAGE; }
 function pilote(o){
-  const g=o.graine>>>0,R=routes().find(function(r){ return r.graine===g&&r.carte===o.carte; });
+  const g=o.graine>>>0,pal=Math.max(1,o.palier|0),R=routes().find(function(r){ return r.graine===g&&r.carte===o.carte&&r.palier===pal; });
   if(!R)return factice(o);
   const n=R.bots.length,i=o.index|0,choix=(o.plan&&o.plan.choix&&o.plan.choix.length===n)?o.plan.choix:null;
   /* CHAQUE BOT PART UN PEU APRÈS LE PRÉCÉDENT (0,35 s), LE PREMIER 0,35 s APRÈS LE FEU. VU À L'ÉCRAN (10/12) : au départ tout le monde accélère en

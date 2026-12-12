@@ -87,7 +87,7 @@ function demarrer(options){
   function envoyer(ws,o){ if(ws&&ws.readyState===1){ ws.send(JSON.stringify(o)); stats.envoyes++; } }
   function diffuser(S,o){ const txt=JSON.stringify(o); S.joueurs.forEach(function(j){ if(j.ws&&j.ws.readyState===1){ j.ws.send(txt); stats.envoyes++; } }); }
   function vue(S){
-    return {t:'salle',code:S.code,hote:S.hote,phase:S.phase,max:R.maxVoitures,joueurs:Array.from(S.joueurs.values()).map(function(j){
+    return {t:'salle',code:S.code,hote:S.hote,phase:S.phase,max:R.maxVoitures,palier:S.palier||1,joueurs:Array.from(S.joueurs.values()).map(function(j){
       return {id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,bot:j.bot,vivant:j.vivant,connecte:j.connecte,rang:j.rang}; })};
   }
   function maj(S){ diffuser(S,vue(S)); }
@@ -179,20 +179,21 @@ function demarrer(options){
   }
 
   /* ----- la course ----- */
-  function lancer(S){
+  function lancer(S,m){ /* m : le message « lancer » de l'hôte — son palier de départ (1 à 30) et, s'il en veut une, la carte */
+    S.palier=entier(m&&m.palier,1,30); const voulue=(m&&typeof m.carte==='string')?m.carte.slice(0,24):null;
     S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte)S.joueurs.delete(id); });
     if(S.joueurs.size<R.minVoitures)return 'pas_assez';
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
-    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes});
+    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue});
     S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now();
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot;
-      j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,index:ib++,plan:p}):null;
+      j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p}):null;
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
-    dire(S.code,'chargement — graine',S.graine,'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':''));
-    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,t0:0,ordre:S.ordre,chocs:!!R.chocs}); maj(S);
+    dire(S.code,'chargement — palier',S.palier,'— graine',S.graine,(S.carte?'('+S.carte+') ':'')+'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':''));
+    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs}); maj(S);
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ feu(S); },R.chargeMaxMs);
     return null;
@@ -234,7 +235,7 @@ function demarrer(options){
     diffuser(S,{t:'fin',raison:raison,classement:cl}); maj(S);
     /* (jalon 6) le journal de répétition : la course, puis ce que le serveur a mesuré de chaque joueur */
     let nb=0; S.joueurs.forEach(function(j){ if(j.bot)nb++; });
-    noter({quoi:'course',salle:S.code,course:S.nCourse,graine:S.graine,carte:S.carte,raison:raison,dureeS:Math.round((Date.now()-S.t0)/100)/10,voitures:S.joueurs.size,bots:nb,chocs:!!R.chocs,
+    noter({quoi:'course',salle:S.code,course:S.nCourse,graine:S.graine,carte:S.carte,palier:S.palier,raison:raison,dureeS:Math.round((Date.now()-S.t0)/100)/10,voitures:S.joueurs.size,bots:nb,chocs:!!R.chocs,
       classement:cl.map(function(c){ return c.rang+'.'+c.pseudo; }).join(' ')});
     S.joueurs.forEach(function(j){ const o=j.bot?null:bilanJoueur(S,j); if(!o)return; noter(o); dire(S.code,'  mesuré —',BILAN.ligne(o)); j.mes.c=null; });
   }
@@ -332,7 +333,7 @@ function demarrer(options){
       }
       case 'lancer': {
         if(S.hote!==j.id||S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'refuse'});
-        const refus=lancer(S); if(refus)envoyer(ws,{t:'erreur',code:refus});
+        const refus=lancer(S,m); if(refus)envoyer(ws,{t:'erreur',code:refus});
         return;
       }
       case 'retour': if(S.hote===j.id&&S.phase==='fin')retour(S); else envoyer(ws,{t:'erreur',code:'refuse'}); return;
@@ -394,6 +395,16 @@ function demarrer(options){
       let n=0; salles.forEach(function(S){ n+=S.joueurs.size; });
       res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
       return res.end(JSON.stringify({ok:true,salles:salles.size,voitures:n,prises:wss.clients.size,depuisS:Math.round((Date.now()-stats.depuis)/1000),recus:stats.recus,envoyes:stats.envoyes,refuses:stats.refuses}));
+    }
+    /* (12/12, Sacha : « une page avec un bouton palier 1, palier 2, palier 3 ») LA PAGE D'ESSAI et la liste des routes de bots qu'elle affiche */
+    const chemin=String(req.url||'').split('?')[0];
+    if(chemin==='/routes'){
+      BOTS.recharger(); /* un fichier de traces ajouté pendant que le serveur tourne est pris à la prochaine visite de la page d'essai */
+      res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
+      return res.end(JSON.stringify({ok:true,chocs:!!R.chocs,max:R.maxVoitures,routes:BOTS.routes().map(function(r){ return {carte:r.carte,graine:r.graine,palier:r.palier,jeu:r.jeu,bots:r.bots.map(function(b){ return {nom:b.nom,dureeS:Math.round(b.duree/1000),mort:b.mort}; })}; })}));
+    }
+    if(chemin==='/essai'||chemin==='/essai/'){
+      return fs.readFile(path.join(__dirname,'essai.html'),function(e,d){ if(e){ res.writeHead(404); return res.end('essai.html manque'); } res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}); res.end(d); });
     }
     servirJeu(req,res);
   });
