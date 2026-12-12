@@ -90,8 +90,6 @@ MULTI.choix=null;
   };
   (function(){
     let cars=''; [[-.5,.12,'#00eaff'],[.45,.25,'#ffd75e'],[-.4,.45,'#5ee37a'],[.35,.66,'#ff8d2e'],[0,.88,'#ff3ec8']].forEach(function(a){ const y=24+94*a[1],d=4+46*a[1]; cars+=dos(60+a[0]*d,y,.06+.36*a[1],a[2]); });
-    el('muVisSolo').innerHTML=routeSvg('#00eaff',dos(60,104,.62,'#00eaff'));
-    el('muVisSurv').innerHTML=routeSvg('#ff3ec8',cars);
     R.querySelectorAll('i.muIco').forEach(function(n){
       const k=['Bombe','G','D','PartageI','Dos','Cle'].find(function(x){ return n.classList.contains('mu'+x); });
       if(k)n.innerHTML=pix(k,k==='Bombe'?'#ffd75e':'#fff',k==='Bombe'?3:(k==='Cle'||k==='PartageI')?2:3);
@@ -160,7 +158,7 @@ MULTI.choix=null;
   E.code4=function(){
     const v=el('muCode').value,s=el('muFeuille').querySelectorAll('.muCode4 span');
     s.forEach(function(n,i){ n.textContent=v[i]||''; n.classList.toggle('muCur',i===Math.min(v.length,3)&&document.activeElement===el('muCode')); });
-    el('muRejoindre').classList.toggle('muOff',v.length!==4);
+    el('muRejoindre').classList.toggle('off',v.length!==4);
   };
 
   /* ----- LA RECHERCHE D'UNE PARTIE (classée) : soi + des pilotes de la classe qui arrivent un par un ; ce temps sert à tout préparer ----- */
@@ -185,10 +183,10 @@ MULTI.choix=null;
     let h='';
     for(let i=0;i<max;i++){
       const j=J[i];
-      if(!j){ h+='<div class="muPl muVide"><i>EN ATTENTE...</i></div>'; continue; }
+      if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>EN ATTENTE...</i></div>'; continue; }
       const c=E.couleur(j.id),neuf=X&&!X.vus[j.id]; if(X)X.vus[j.id]=1;
-      h+='<div class="muVerre muCalme muPlaque muPl'+(j.id===moi?' muMoi':'')+(neuf?' muArrive':'')+'" style="--nc:'+c+'"><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(j.pseudo)+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
-        '<span class="muClasse muCp" style="--cl:'+COUL_CLASSE[j.classe||E.classe()]+'">'+(j.classe||E.classe())+'</span></div>';
+      h+='<div class="muLg'+(j.id===moi?' muMoi':'')+(neuf?' muArrive':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(j.pseudo)+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+        '<span class="muCl" style="--cl:'+COUL_CLASSE[j.classe||E.classe()]+'">'+(j.classe||E.classe())+'</span></div>';
     }
     L.innerHTML=h;
     if(X&&X.trouve){
@@ -228,14 +226,14 @@ MULTI.choix=null;
     let h='';
     for(let i=0;i<m.max;i++){
       const j=m.joueurs[i];
-      if(!j){ h+='<div class="muPl muVide">PLACE LIBRE</div>'; continue; }
+      if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>PLACE LIBRE</i></div>'; continue; }
       const c=E.couleur(j.id),pret=j.pret||j.bot||j.id===m.hote;
-      h+='<div class="muVerre muCalme muPlaque muPl'+(j.id===moi?' muMoi':'')+'" style="--nc:'+c+'"><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(j.pseudo)+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+      h+='<div class="muLg'+(j.id===moi?' muMoi':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(j.pseudo)+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
         (j.id===m.hote?pix('couronne','#ffd75e',2):'')+'<span class="muEtat'+(pret?' muOk':'')+'">'+(pret?'PRET':'...')+'</span></div>';
     }
     L.innerHTML=h;
     el('muPret').style.display=hote?'none':''; el('muLancer').style.display=hote?'':'none';
-    el('muLancer').classList.toggle('muOff',!!E.lancerPlein);
+    el('muLancer').classList.toggle('off',!!E.lancerPlein);
     el('muPret').classList.toggle('muActif',!!(j0&&j0.pret)); texte(el('muPret'),j0&&j0.pret?'PRET (ANNULER)':'JE SUIS PRET');
     texte(el('muInfo'),hote?(m.joueurs.length<m.max?'Les places vides se rempliront de pilotes de ta classe.':''):('C\'est '+E.nom(m.hote)+' qui lance la course.'));
   };
@@ -313,17 +311,17 @@ MULTI.choix=null;
   /* ----- la fin : en attente (éliminé, la course continue) puis le classement ----- */
   E.ligne=function(c,moi,vainqueur){
     const p=c.pseudo||E.nom(c.id),ca=vainqueur?'SURVIVANT':(CAUSES[c.cause]||c.cause||'');
-    return '<div class="muL'+(c.id===moi?' muMoi':'')+'" style="--c:'+E.couleur(c.id)+'"><span class="muR">'+E.rang(c.rang)+'</span><i></i><span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+
-      (c.dist!=null&&!vainqueur?'<span class="muD">'+c.dist+' m</span>':'')+(ca?'<span class="muCa'+(vainqueur?' muSurv':'')+'">'+esc(ca)+'</span>':'')+'</div>';
+    return '<div class="muLg'+(c.id===moi?' muMoi':'')+'"><span class="muNo">'+E.rang(c.rang)+'</span><span class="muCar">'+profil(E.couleur(c.id))+'</span><span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+      (c.dist!=null&&!vainqueur?'<span class="muD">'+c.dist+' m</span>':'')+(ca?'<span class="muEtat'+(vainqueur?' muOk':'')+'">'+esc(ca.toUpperCase())+'</span>':'')+'</div>';
   };
   E.boutonRejouer=function(){
     const b=el('muRejouer'),hote=!!(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id),ok=E.classee||hote;
-    b.style.display=MULTI.on?'none':''; b.classList.toggle('muOff',!ok); b.classList.toggle('muOr',ok); texte(b,ok?'REJOUER':E.nom(E.salle&&E.salle.hote)+' RELANCE...');
+    b.style.display=MULTI.on?'none':''; b.classList.toggle('off',!ok); b.classList.toggle('pb-gold',ok); texte(b,ok?'REJOUER':E.nom(E.salle&&E.salle.hote)+' RELANCE...');
   };
   E.titreFin=function(t,c){ const T=el('muFinT'); T.style.setProperty('--tc',c||'#fff'); texte(T,t); };
   E.attenteFin=function(){
     const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; });
-    E.titreFin('ELIMINE','#ff3ec8');
+    E.titreFin('ELIMINE','#ff4a64');
     texte(el('muFinS'),(mien?'Tu finis '+E.rang(mien.rang)+' sur '+E.total+'. ':'')+'La course continue : '+E.vivants+' en vie.');
     el('muClassement').innerHTML=E.sortis.slice().sort(function(a,b){ return a.rang-b.rang; }).map(function(s){ return E.ligne(s,moi,false); }).join('');
     E.boutonRejouer(); E.montre('muFin');
@@ -461,6 +459,7 @@ MULTI.choix=null;
     muEntreeRetour:function(){ E.attente=false; clearTimeout(E.delai); E.classee=false; MULTI.quitter(); E.montre('muChoix'); },
     muJouerClasse:function(){ E.jouerClasse(); },
     muPriveOuvre:function(){ E.feuille(true); },
+    muFeuilleX:function(){ E.feuille(false); },
     muAnnuler:function(){ E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; MULTI.quitter(); E.salle=null; E.montre('muEntree'); },
     muCreer:function(){ E.classee=false; E.entrer(null); },
     muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErrF'),'Le code fait 4 lettres.'); return; } E.classee=false; E.entrer(c); },
@@ -484,7 +483,7 @@ MULTI.choix=null;
     const t=e.target,b=t&&t.closest?t.closest('button'):null;
     e.stopPropagation();
     if(t&&t.id==='muFeuille'){ E.feuille(false); return; } /* un toucher hors de la feuille la referme */
-    if(b&&!b.disabled&&!b.classList.contains('muOff')&&ACTIONS[b.id])ACTIONS[b.id]();
+    if(b&&!b.disabled&&!b.classList.contains('off')&&ACTIONS[b.id])ACTIONS[b.id]();
   });
   /* en course à plusieurs, RECOMMENCER (feuille de pause) ramènerait la voiture au départ sans l'éliminer : masqué par le style, et refusé ici au cas où */
   document.addEventListener('click',function(e){ if(MULTI.on&&e.target&&e.target.closest&&e.target.closest('#tPanel [data-a="reset"]')){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
