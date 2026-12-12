@@ -18,7 +18,7 @@ var MULTI={
   /* (2026-12-12 soir, Sacha : « ce PC + tunnel fixe », « gratuit ») L'ADRESSE FIXE DU SERVEUR DE SALLES : ce PC, par Tailscale Funnel (serveur-multi/tunnel-fixe.cjs,
      LANCER-PUBLIC.cmd). Elle sert à la page publique (*.vercel.app) et à l'app ; une page servie par le serveur lui-même garde son propre hôte. Vide : pas de
      serveur public, le mode n'est pas proposé au public (multi-ecrans.js : E.propose). `?serveur=wss://…` la remplace. */
-  ADRESSE:'', /* PAS ENCORE RÉGLÉE (12/12 soir) : le tunnel gratuit de ce PC (wss://pc.tail9da415.ts.net) marche mais n'est pas fiable — mesures dans serveur-multi/LISEZ-MOI.md */
+  ADRESSE:'wss://cashcar-survivant.onrender.com', /* (2026-12-12 nuit, Sacha : « oui, hébergeur gratuit », compte créé) le serveur de salles chez Render (Francfort, offre gratuite : il s'endort après 15 min sans visite, la sonde /sante de multi-ecrans.js le réveille). Mesuré d'ici : 54 ms de médiane, p90 100 ms ; 3 courses jouées depuis la page Vercel. Il n'accepte que la page Vercel et l'app (ORIGINES). Avant : le tunnel gratuit de ce PC (wss://pc.tail9da415.ts.net), pas fiable — serveur-multi/LISEZ-MOI.md */
   HZ:15,                   /* les poses envoyées par seconde */
   RETARD:120,              /* les autres sont montrés ce temps en retard (ms) : toujours entre deux états reçus */
   EXTRA:250,               /* sans état neuf, on prolonge la trajectoire au plus ce temps (ms)… */
