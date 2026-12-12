@@ -25,7 +25,8 @@ vide…) et le temps qu'il faut pour y arriver ; **ville tenue** = une épreuve 
   2. `portailRoute` = 1 : le portail visé en vol n'est pas pris quand seul le rayon « vers la route » le promet.
 - **Les chiffres, ville tenue, 32 graines par bras, mêmes graines** : sans la règle **1,735 mort/min** (31 morts en 17,87 min) ; avec la
   première moitié seule **0,878** (30 morts en 34,15 min) ; `pMoins` = 0,006. La vie moyenne en ville passe de 35 s à 68 s.
-- **Banc général toutes maps, 48 graines par bras** : EN COURS au moment de ce commit (voir § 3.2).
+- **Banc général toutes maps, 48 graines par bras** : EN PAUSE depuis le 12/12 à 16 h 45, sur ordre de Sacha (le PC sert aux bots de
+  classe B et A). 18 courses écrites sur 96 : rien à en lire encore (voir § 3.2, avec la commande de reprise).
 - **Ce qui reste** : avec la première moitié de la règle, 17 morts sur 32 viennent du pouvoir de vitesse (sortie subie à 1,7 à 3 fois la
   croisière) et 9 du portail promis par le seul rayon « vers la route » (c'est ce que vise la seconde moitié).
 - **Décision de Sacha** : passer la règle dans la sélection (`ml/ecurie/expert/config.json`) ouvre une nouvelle époque : toutes les épreuves
@@ -139,12 +140,27 @@ l'expert en course normale.
 
 ### 3.2 Banc général toutes maps, 48 graines par bras (`epreuve.js`)
 
-EN COURS au moment de ce commit : bras « sans la règle » et bras « règle entière » (`essai-regle.js`), graines 136 000 000 + 43 k.
-Résultat : `mesures/general.jsonl`, jugé par `node juger.js --fichier mesures/general.jsonl --avant avant --apres regle`.
+EN PAUSE depuis le 12/12 à 16 h 45 (ordre de Sacha : « mets en pause le mode expert pour faire les bots B et A »). Bras « sans la
+règle » et bras « règle entière » (`essai-regle.js`), graines 136 000 000 + 43 k.
+
+Où le banc en est : **18 courses écrites sur 96** dans `mesures/general.jsonl` (sans la règle 10 sur 48, règle entière 8 sur 48 ; même
+socle `eae5e2255bef` dans les deux bras ; 8 graines jouées dans les deux bras). Les deux courses en vol à l'arrêt (sans la règle
+136000430, règle 136000344) ne sont pas écrites : elles seront rejouées. Sur ces courses-là : sans la règle 9 morts comptées en
+37,52 min, règle entière 8 morts en 32,70 min. C'est trop peu pour lire quoi que ce soit : aucun jugement n'est rendu.
+
+Reprendre (depuis la racine du dépôt, un lot par bras ; le lanceur ne rejoue pas une course dont la clé est déjà dans le fichier) :
+
+    node ml/ecurie/etude/morts-en-ville/lot.js --taches ml/ecurie/etude/morts-en-ville/mesures/taches-general-avant.jsonl --sortie ml/ecurie/etude/morts-en-ville/mesures/general.jsonl --brut ml/ecurie/etude/morts-en-ville/brut --n 1
+    node ml/ecurie/etude/morts-en-ville/lot.js --taches ml/ecurie/etude/morts-en-ville/mesures/taches-general-regle.jsonl --sortie ml/ecurie/etude/morts-en-ville/mesures/general.jsonl --brut ml/ecurie/etude/morts-en-ville/brut --n 1
+
+Au rythme mesuré le 12/12 (PC chargé : 8 minutes de mur par course en moyenne), il reste 78 courses, soit 5 à 6 heures avec deux lots.
+Puis juger : `node juger.js --fichier mesures/general.jsonl --avant avant --apres regle --json mesures/juge-general.json`.
 
 ### 3.3 La règle entière en ville tenue
 
-À JOUER après le banc général : `mesures/taches-ville-regle.jsonl` (mêmes 32 graines), et un bras d'indication avec `orbeFuite` = 9.
+PAS ENCORE JOUÉE (en pause avec le reste) : `mesures/taches-ville-regle.jsonl` (mêmes 32 graines), et un bras d'indication avec
+`orbeFuite` = 9 (`mesures/taches-ville-regle-orbe9.jsonl`). Même lanceur, avec `--sortie …/mesures/ville.jsonl`. La seconde moitié de la
+règle (`portailRoute`) n'a donc aucune mesure à ce jour.
 
 ## 4. Ce qui reste
 
