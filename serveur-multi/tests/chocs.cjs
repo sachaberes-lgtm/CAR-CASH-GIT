@@ -14,12 +14,13 @@ let verts=0,total=0;
 const controle=function(nom,ok,detail){ total++; if(ok)verts++; console.log('  '+(ok?'OK  ':'RATÉ')+' '+nom+(detail?' — '+detail:'')); };
 
 function Client(url,nom){
-  const c={nom:nom,id:null,salle:null,depart:null,chocs:[],bots:{},erreurs:[],attentes:[]};
+  const c={nom:nom,id:null,salle:null,depart:null,chocs:[],bots:{},elimines:[],erreurs:[],attentes:[]};
   c.ouvrir=function(){ return new Promise(function(ok,ko){ const ws=new WebSocket(url); c.ws=ws; ws.on('open',function(){ ok(c); }); ws.on('error',ko);
     ws.on('message',function(d){ const m=JSON.parse(d.toString());
       if(m.t==='bienvenue'){ c.id=m.id; c.salle=m.salle; } else if(m.t==='salle')c.salle=m;
       else if(m.t==='depart'){ c.depart=m; c.dire({t:'charge'}); }
       else if(m.t==='choc')c.chocs.push(m);
+      else if(m.t==='elimine')c.elimines.push(m);
       else if(m.t==='etats'){ for(const x of m.l)c.bots[x[0]]=x.slice(2); }
       else if(m.t==='erreur')c.erreurs.push(m.code);
       c.attentes=c.attentes.filter(function(a){ if(a.t===m.t){ a.ok(m); return false; } return true; }); }); }); };
@@ -31,10 +32,10 @@ function Client(url,nom){
 const en=function(dist,x){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0]; };
 const enNitro=function(dist,x,nitro){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0,nitro]; }; /* (2026-12-12) e[11] : la nitro tenue (s) */
 
-async function salle(S,n,nBots){
+async function salle(S,n,nBots,classe){
   const url='ws://127.0.0.1:'+S.port,C=[];
   for(let i=0;i<n;i++)C.push(await Client(url,'c'+i).ouvrir());
-  C[0].dire({t:'creer',pseudo:'c0',voiture:0,v:1}); await C[0].attendre('bienvenue',3000);
+  C[0].dire({t:'creer',pseudo:'c0',voiture:0,v:1,classe:classe||'C'}); await C[0].attendre('bienvenue',3000);
   for(let i=1;i<n;i++){ C[i].dire({t:'rejoindre',code:C[0].salle.code,pseudo:'c'+i,voiture:0,v:1}); await C[i].attendre('bienvenue',3000); }
   for(let i=0;i<nBots;i++)C[0].dire({t:'bot',n:1});
   for(const c of C)c.dire({t:'pret',v:true});
@@ -103,6 +104,25 @@ async function salle(S,n,nBots){
   controle('bélier réclamé sans nitro : choc ordinaire',g.chocs.length===4&&h.chocs.length===2&&!g.chocs[3].belier);
   for(const x of [f,g,h])x.ws.close();
   await S3.fermer();
+
+  /* (2026-12-12, DA) M24 : UN BÉLIER CONTRE UN BOT le jette dans le vide (éliminé, « chute ») ; et EN CLASSE E, pas de bélier */
+  console.log('BÉLIER CONTRE UN BOT, et CLASSE E');
+  const S4=await demarrer({port:0,bots:vide,decompteMs:300,chocDepartMs:0,chocProtegeMs:300,chocReposMs:300,silence:true});
+  const [u,w]=await salle(S4,2,1,'C'); await dormir(200);
+  const idB=Object.keys(u.bots).find(function(id){ return id!==u.id&&id!==w.id; }),eB=idB&&u.bots[idB];
+  if(eB){ const e=eB.slice(0,11); e[1]=e[1]-3; e.push(1.5); u.pose(e); await dormir(120); u.dire({t:'choc',avec:idB,cote:1,long:3,belier:1}); await dormir(200); }
+  const el=u.elimines.find(function(x){ return x.id===idB; }),elW=w.elimines.find(function(x){ return x.id===idB; });
+  controle('bélier contre un bot : le bot tombe (éliminé « chute », dit à tous, avec celui qui l\'a éjecté)',!!eB&&u.chocs.length===1&&u.chocs[0].belier===1&&!!el&&el.cause==='chute'&&el.ejecte&&el.ejecte.par===u.id&&!!elW,idB||'pas de bot vu');
+  for(const x of [u,w])x.ws.close();
+  await S4.fermer();
+  const S5=await demarrer({port:0,bots:vide,decompteMs:300,chocDepartMs:0,chocProtegeMs:300,chocReposMs:300,silence:true});
+  const [x1,x2]=await salle(S5,2,0,'E');
+  controle('la salle est en classe E',x1.depart&&x1.depart.classe==='E');
+  x1.pose(enNitro(200,0,1.5)); x2.pose(enNitro(203,0,0)); await dormir(100);
+  x1.dire({t:'choc',avec:x2.id,cote:1,long:3,belier:1}); await dormir(150);
+  controle('classe E : un bélier n\'est qu\'un choc ordinaire (l\'auto-tamponneuse reste)',x1.chocs.length===1&&x2.chocs.length===1&&!x2.chocs[0].belier);
+  for(const x of [x1,x2])x.ws.close();
+  await S5.fermer();
 
   console.log('SALLE SANS CHOCS (CHOCS=0)');
   const S2=await demarrer({port:0,chocs:false,bots:vide,decompteMs:300,silence:true});
