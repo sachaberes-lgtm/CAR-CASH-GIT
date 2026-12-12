@@ -1,67 +1,99 @@
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
-     LE SQUELETTE : des écrans qui MARCHENT, sans direction artistique (elle se fait dans une autre session, avec Léo). Un seul calque, #multi, au-dessus de tout ;
-     un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css. -->
+     Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css.
+     (2026-12-12, session ÉCRANS, Sacha : « tous les nouveaux trucs sont super cheap par rapport aux autres… faut que ça soit plus parfait, plus clean ») L'HABILLAGE,
+     d'après maquettes/survivant/ui-ux.html : les tuiles en verre de l'accueil, l'écriture du HUD (.muEcr, .muEcp), le liseré trois couleurs (.muLiv), rien de penché.
+     Les identifiants sont ceux du squelette : aucun n'a changé de rôle. Ajoutés : muCoup (le chrono du couperet), muRangs (le classement en direct), muVerdict (ELIMINE). -->
 <div id="multi" hidden>
-  <div class="muP" id="muChoix">
-    <div class="muT">CHOISIS TON MODE</div>
+  <div class="muP muNuit" id="muChoix">
+    <div class="muTitre"><span class="muEcr">CHOISIS TON MODE</span><i class="muLiv"></i></div>
     <div class="muDuo">
-      <button class="muTuile" id="muSolo" aria-label="Solo : ta route, ton record"><b>SOLO</b><span>Ta route, ton record.</span></button>
-      <button class="muTuile muOr" id="muSurv" aria-label="Survivant : tous sur la même route, le dernier en vie gagne"><b>SURVIVANT</b><span>Tous sur la même route. Le dernier en vie gagne.</span></button>
+      <button class="muTuile" id="muSolo" aria-label="Solo : ta route, ton record"><b class="muEcr">SOLO</b><span>Ta route, ton record.</span></button>
+      <button class="muTuile muOr" id="muSurv" aria-label="Survivant : tous sur la même route, le dernier en vie gagne"><em class="muEnLigne">EN LIGNE</em><b class="muEcr">SURVIVANT</b><span>Tous sur la même route. Le dernier en vie gagne.</span></button>
     </div>
     <button class="muB muGris" id="muChoixRetour">RETOUR</button>
   </div>
-  <div class="muP" id="muEntree">
-    <div class="muT">SURVIVANT</div>
-    <label class="muL">TON PSEUDO<input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
-    <button class="muB muOr" id="muCreer">CREER UNE SALLE</button>
-    <div class="muOu">ou</div>
-    <label class="muL">LE CODE D'UN AMI<input id="muCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" enterkeyhint="go"></label>
-    <button class="muB" id="muRejoindre">REJOINDRE</button>
+  <div class="muP muNuit" id="muEntree">
+    <div class="muTitre"><span class="muEcr muEcrOr">SURVIVANT</span><i class="muLiv"></i><span class="muSous">8 PILOTES · UNE ROUTE · LE DERNIER EN VIE GAGNE</span></div>
+    <div class="muEntG">
+      <div class="muVerre muCarte">
+        <label class="muL"><span>TON PSEUDO</span><input id="muPseudo" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
+        <button class="muB muOr muBig" id="muCreer">CREER UNE SALLE</button>
+        <p class="muNote">Tu reçois un code à donner à tes amis.</p>
+      </div>
+      <div class="muOu">OU</div>
+      <div class="muVerre muCarte">
+        <label class="muL"><span>LE CODE D'UN AMI</span><input id="muCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" enterkeyhint="go"></label>
+        <button class="muB muBig" id="muRejoindre">REJOINDRE</button>
+        <p class="muNote">Les 4 lettres de la salle de ton ami.</p>
+      </div>
+    </div>
     <div class="muErr" id="muErr1" role="status"></div>
     <button class="muB muGris" id="muEntreeRetour">RETOUR</button>
   </div>
-  <div class="muP" id="muSalle">
-    <div class="muT">SALLE <b id="muCodeAff">----</b></div>
+  <div class="muP muNuit" id="muSalle">
+    <div class="muSalleH">
+      <div class="muTitre"><span class="muEcr">SALLE</span><i class="muLiv"></i></div>
+      <div class="muVerre muCodeP"><span>CODE</span><b id="muCodeAff">----</b></div>
+    </div>
     <div class="muS" id="muInfo"></div>
-    <ol class="muListe" id="muJoueurs"></ol>
-    <div class="muRang" id="muHote"><button class="muB muPetit" id="muBotMoins">− BOT</button><button class="muB muPetit" id="muBotPlus">+ BOT</button></div>
-    <button class="muB" id="muPret">JE SUIS PRET</button>
-    <button class="muB muOr" id="muLancer">LANCER LA COURSE</button>
+    <ol class="muListe muPlaces" id="muJoueurs"></ol>
+    <div class="muActs">
+      <div class="muRang" id="muHote"><button class="muB muPetit" id="muBotMoins">− BOT</button><button class="muB muPetit" id="muBotPlus">+ BOT</button></div>
+      <button class="muB muBig" id="muPret">JE SUIS PRET</button>
+      <button class="muB muOr muBig" id="muLancer">LANCER LA COURSE</button>
+    </div>
     <div class="muErr" id="muErr2" role="status"></div>
     <button class="muB muGris" id="muQuitter">QUITTER LA SALLE</button>
   </div>
-  <div class="muP muVoile" id="muCharge">
-    <div class="mdLogo">SURVIVANT</div>
+  <div class="muP muNuit" id="muCharge">
+    <div class="mdLogo muEcr muEcrOr">SURVIVANT</div>
+    <i class="muLiv"></i>
     <div class="mdCarteNom" id="muChargeCarte"></div>
     <ol class="mdGrille" id="muGrille"></ol>
-    <div class="muT" id="muChargeT">CONSTRUCTION DE LA PISTE…</div>
-    <div class="muGros" id="muCompte"></div>
+    <div class="muEtat"><div class="muT" id="muChargeT">CONSTRUCTION DE LA PISTE…</div><div class="muBarre"><b></b></div></div>
+    <div class="muGros muEcr muEcrOr" id="muCompte"></div>
   </div>
-  <div class="muP" id="muFin">
-    <div class="muT" id="muFinT">COURSE TERMINEE</div>
+  <div class="muP muNuit" id="muFin">
+    <div class="muTitre"><span class="muEcr" id="muFinT">COURSE TERMINEE</span><i class="muLiv"></i></div>
     <div class="muS" id="muFinS"></div>
-    <ol class="muListe" id="muClassement"></ol>
-    <button class="muB muOr" id="muRejouer">REJOUER</button>
-    <button class="muB muGris" id="muMenu">MENU</button>
+    <ol class="muListe muClass muVerre" id="muClassement"></ol>
+    <div class="muActs">
+      <button class="muB muOr muBig" id="muRejouer">REJOUER</button>
+      <button class="muB muGris" id="muMenu">MENU</button>
+    </div>
   </div>
   <div class="muP muVoile" id="muAband">
-    <div class="muT">ABANDONNER ?</div>
-    <div class="muS">La course continue sans toi : tu seras éliminé.</div>
-    <button class="muB" id="muAbandOui">ABANDONNER</button>
-    <button class="muB muOr" id="muAbandNon">CONTINUER</button>
+    <div class="muVerre muModale">
+      <div class="muTitre"><span class="muEcr">ABANDONNER ?</span><i class="muLiv"></i></div>
+      <div class="muVivant">LA COURSE CONTINUE</div>
+      <div class="muS">La course continue sans toi : tu seras éliminé.</div>
+      <button class="muB muOr muBig" id="muAbandNon">CONTINUER</button>
+      <button class="muB muRouge" id="muAbandOui">ABANDONNER</button>
+    </div>
   </div>
   <div class="muP muSpect" id="muSpect">
+    <div class="muOeil muEcp">SPECTATEUR</div>
+    <div class="muSuivi">
+      <button class="muB muRond" id="muSpectG" aria-label="Voiture précédente"><svg class="muPx" width="9" height="15" viewBox="0 0 3 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM1 1h2v1H1zM0 2h3v1H0zM1 3h2v1H1zM2 4h1v1H2z"/></svg></button>
+      <div class="muVerre muQui"><small>TU REGARDES</small><div class="muT muEcr" id="muSpectNom"></div></div>
+      <button class="muB muRond" id="muSpectD" aria-label="Voiture suivante"><svg class="muPx" width="9" height="15" viewBox="0 0 3 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h1v1H0zM0 1h2v1H0zM0 2h3v1H0zM0 3h2v1H0zM0 4h1v1H0z"/></svg></button>
+    </div>
     <div class="muS" id="muSpectS"></div>
-    <div class="muT" id="muSpectNom"></div>
-    <div class="muRang"><button class="muB" id="muSpectG">&lt;</button><button class="muB" id="muSpectD">&gt;</button></div>
     <button class="muB muGris" id="muSpectQuit">QUITTER</button>
   </div>
-  <div class="muP" id="muPerdu">
-    <div class="muT">CONNEXION PERDUE</div>
-    <div class="muS" id="muPerduS"></div>
-    <button class="muB" id="muPerduOk">OK</button>
+  <div class="muP muVoile" id="muPerdu">
+    <div class="muVerre muModale">
+      <div class="muTitre"><span class="muEcr">CONNEXION PERDUE</span><i class="muLiv"></i></div>
+      <div class="muS" id="muPerduS"></div>
+      <button class="muB muOr muBig" id="muPerduOk">OK</button>
+    </div>
   </div>
-  <div id="muCourse"><span id="muVie"></span><span id="muFil"></span></div>
+  <div id="muCourse">
+    <div class="muTete"><svg class="muPx" width="15" height="18" viewBox="0 0 5 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1H3zM2 1h1v1H2zM1 2h3v1H1zM0 3h5v2H0zM1 5h3v1H1z"/></svg><span class="muEcr" id="muCoup"></span><span id="muVie"></span></div>
+    <ol id="muRangs"></ol>
+    <span id="muFil"></span>
+  </div>
+  <div id="muVerdict" aria-hidden="true"><b class="muEcr"></b><i class="muEcr muEcrOr"></i><span class="muEcp"></span></div>
   <!-- (2026-12-12, session ESTHÉTIQUE) LA LIGNE DE DÉPART (multi/multi-depart.js) : les étiquettes des autres, puis l'habillage du départ -->
   <div id="muEtiq" aria-hidden="true"></div>
   <div id="muDepart" hidden>
