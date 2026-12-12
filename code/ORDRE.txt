@@ -361,6 +361,7 @@ moteur/banc-iphone.js              # 🤖 le banc iPhone automatique (inerte san
 moteur/banc-tremble.js               # le banc du tremblement : dbgTremble() lit la caisse vue par la caméra (place, assiette, ressorts), image par image
 multi/multi-coeur.js                 # LE MULTIJOUEUR, le cœur (2026-12-10, mode SURVIVANT) : MULTI — la même route pour tous (graine et palier de la salle), le lien au serveur, la pose envoyée 15×/s, les caisses des autres interpolées ; inerte tant que MULTI.on est faux
 multi/multi-chocs.js                 # LE MULTIJOUEUR, les chocs entre voitures (2026-12-10, jalon 5) : MULTI.C — coupés par défaut (le serveur les allume par salle) ; contact jugé au même instant chez les deux joueurs, arbitré par le serveur (un seul par paire), poussée en travers de la route
+multi/multi-depart.js                # LE MULTIJOUEUR, la ligne de départ (2026-12-12, session ESTHÉTIQUE) : MULTI.D — la grille de 8, le décor à l'accent de la carte, les plans façon Asphalt, les 5 feux, mauvais départ et départ parfait, les figures sur place, confettis et billets
 multi/multi-ecrans.js                # LE MULTIJOUEUR, les écrans (2026-12-10) : choix SOLO / SURVIVANT, salle, décompte, « en vie », classement
 moteur/desktop-banc.js               # ⚙ du desktop, le banc du téléphone, démarrage (requestAnimationFrame), fin du jeu
 page/fin.html                        # </script></body></html>

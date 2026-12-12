@@ -33,7 +33,7 @@ MULTI.choix=null;
   };
   E.montre=function(id){ E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id); E.rafraichir(); };
   E.moi=function(){ const id=MULTI.moi&&MULTI.moi.id,m=E.salle; return (id&&m&&m.joueurs.find(function(j){ return j.id===id; }))||null; };
-  E.nom=function(id){ const m=E.salle,j=m&&m.joueurs.find(function(x){ return x.id===id; }); return j?j.pseudo:'?'; };
+  E.nom=function(id){ const m=E.salle,j=m&&m.joueurs.find(function(x){ return x.id===id; }); return j?(j.bot&&MULTI.D?MULTI.D.nom(id,j.pseudo):j.pseudo):'?'; }; /* (2026-12-12) un bot porte un vrai pseudo (multi-depart.js : D.nommer), BOT en étiquette */
   E.cellule=function(li,cls,t){ const s=document.createElement('span'); s.className=cls; s.textContent=t; li.appendChild(s); return s; };
   E.rang=function(n){ return n+(n===1?'er':'e'); };
   /* le retour à l'accueil n'existe qu'une fois la partie soldée ; pendant l'explosion (elle dure ~2 s) on attend qu'elle le soit */
@@ -72,10 +72,10 @@ MULTI.choix=null;
   /* ----- la salle ----- */
   E.dessineSalle=function(){
     const m=E.salle,moi=MULTI.moi&&MULTI.moi.id,L=el('muJoueurs'),hote=m.hote===moi,j0=E.moi();
-    texte(el('muCodeAff'),m.code); L.textContent='';
+    texte(el('muCodeAff'),m.code); L.textContent=''; try{ if(MULTI.D)MULTI.D.nommer(m.joueurs); }catch(e){}
     m.joueurs.forEach(function(j,i){
       const li=document.createElement('li'); if(j.id===moi)li.className='muMoi';
-      E.cellule(li,'muN',(i+1)+'.'); E.cellule(li,'muNom',j.pseudo+(j.id===moi?' (toi)':''));
+      E.cellule(li,'muN',(i+1)+'.'); E.cellule(li,'muNom',(j.bot?E.nom(j.id):j.pseudo)+(j.id===moi?' (toi)':''));
       if(j.id===m.hote)E.cellule(li,'muTag muOrT','HOTE');
       if(j.bot)E.cellule(li,'muTag','BOT'); else E.cellule(li,'muTag'+(j.pret?' muOk':''),j.pret?'PRET':'…');
       L.appendChild(li);
@@ -99,7 +99,7 @@ MULTI.choix=null;
   /* ----- la fin : en attente (éliminé, la course continue) puis le classement ----- */
   E.ligne=function(L,c,moi,vainqueur){
     const li=document.createElement('li'); if(c.id===moi)li.className='muMoi';
-    E.cellule(li,'muN',c.rang+'.'); E.cellule(li,'muNom',c.pseudo||E.nom(c.id));
+    E.cellule(li,'muN',c.rang+'.'); E.cellule(li,'muNom',c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id)));
     if(c.bot)E.cellule(li,'muTag','BOT');
     if(c.dist!=null)E.cellule(li,'muTag',c.dist+' m');
     if(vainqueur)E.cellule(li,'muTag muOrT','SURVIVANT'); else if(c.cause)E.cellule(li,'muTag',CAUSES[c.cause]||c.cause);
@@ -126,8 +126,10 @@ MULTI.choix=null;
   MULTI.sur.chargement=function(m){
     clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total;
     texte(el('muChargeT'),'CONSTRUCTION DE LA PISTE…'); texte(el('muCompte'),''); E.montre('muCharge');
+    try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes sur l'écran de chargement (multi-depart.js) */
   };
   MULTI.sur.depart=function(){ texte(el('muChargeT'),'EN ATTENTE DES AUTRES…'); E.rafraichir(); };
+  MULTI.sur.presente=function(){ if(E.ouvert==='muCharge')E.montre(null); }; /* (2026-12-12) ma piste tourne : la présentation de la grille prend l'écran (multi-depart.js) */
   MULTI.sur.feu=function(){ texte(el('muChargeT'),'DEPART DANS'); clearInterval(E.minuterie); E.minuterie=setInterval(E.decompte,100); E.decompte(); };
   MULTI.sur.elimine=function(m){
     const moi=MULTI.moi&&MULTI.moi.id;
