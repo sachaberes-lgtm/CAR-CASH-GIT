@@ -139,7 +139,7 @@ npm run icones       # ressources/icon.svg → assets/icon-only.png (1024, sans 
 ```
 
 ⚠ `VERSION PRINCIPALE/icon.svg` est l'émoji 💰 d'Apple (image protégée : refus App Store). L'icône de l'app est le
-mot-symbole pixel CASH CAR (`ressources/icon.svg`, `ressources/icone-1024.png`).
+mot-symbole pixel CASH CAR (`ressources/icon.svg`, `ressources/icone-1024.png`). Depuis le 12/12/2026, l'icône est celle de Léo (la voiture qui explose, `ressources/icone-1024.png`, copiée aussi dans `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`).
 
 L'**écran de lancement est NOIR** (Sacha : « enlève l'écran CASH CAR avec des néons au tout début ») : images noires dans
 `Splash.imageset`, fond noir du storyboard, de `capacitor.config.json` et de `natif.js` (5ae44a53), le même noir que la 1re image
