@@ -103,9 +103,22 @@ l'entrée publique de chaque tunnel (aller-retour ce PC → Internet → ce PC, 
 
 Une course entière a été jouée depuis la page publique par le Funnel (`?serveur=wss://…`) : tout marche, mais le serveur a mesuré jusqu'à
 783 ms d'aller-retour médian. Le Funnel a été refermé (`tailscale funnel --https=443 off`).
-**Ce qu'il faut pour l'adresse fixe : un tunnel Cloudflare nommé**, donc un compte Cloudflare (gratuit) et un nom de domaine géré chez eux
-(une dizaine d'euros par an). À savoir aussi : la connexion Internet de ce PC est elle-même lente (88 ms jusqu'à Paris d'après
-`tailscale netcheck`) ; un petit hébergeur Node en France ferait mieux qu'aucun tunnel.
+**Suite, le même soir (Sacha : « non, gratuit »).** Le Funnel a été repris avec un gardien, `tunnel-fixe.cjs` (`LANCER-PUBLIC.cmd`), qui remet en
+liaison DIRECTE les points d'entrée qui servent des joueurs (`tailscale ping --until-direct`). Ce que ça donne :
+
+- liaison directe établie : **70 ms** de médiane (p90 100 ms), trois courses jouées depuis la page publique à 66-72 ms, sans coupure ;
+- MAIS une prise neuve après quelques minutes de calme repart par le relais (0,2 à 1,5 s), et au moment où elle passe en direct elle s'est
+  figée 30 s ; ce soir-là, 3 courses sur 9 par le tunnel ont fini en « déconnexion », et `/sante` a mis jusqu'à 18 s par Internet ;
+- pendant ce temps le serveur, en local, répondait en 1 ms : c'est la route Internet de ce PC qui pèche (88 ms jusqu'à Paris d'après
+  `tailscale netcheck`, liaison qui varie), pas le serveur.
+
+**Conclusion : « ce PC + gratuit » fonctionne mais n'est pas fiable pour un lancement public.** `MULTI.ADRESSE` reste vide. Ce qui est prêt
+pour le jour où une adresse existe : la mettre dans `MULTI.ADRESSE` (`code/multi/multi-coeur.js`) ; la page publique et l'app demandent alors
+`/sante` au serveur et ne proposent le mode que s'il répond (`?pagepublique=1` pour l'essayer d'ici, `dbgSonde()`). Pistes gratuites :
+un petit hébergeur Node avec offre gratuite (Render, Koyeb : adresse fixe, près de Paris, s'endort quand personne ne joue) ; payant mais
+simple : un tunnel Cloudflare nommé (compte gratuit + nom de domaine, une dizaine d'euros par an).
+Pour un essai par le tunnel gratuit : `LANCER-PUBLIC.cmd`, puis `https://car-cash-git.vercel.app/jouer/?survivant=1&serveur=wss://pc.tail9da415.ts.net`.
+Pour refermer l'accès : `tailscale funnel --https=443 off`.
 
 ## Réglages (variables d'environnement)
 

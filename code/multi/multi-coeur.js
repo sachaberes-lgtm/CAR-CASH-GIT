@@ -15,7 +15,10 @@
 var MULTI={
   on:false,                /* une course multijoueur est en cours : les crochets du jeu répondent */
   PROTO:1,                 /* la version du protocole : une salle ne mélange pas deux versions */
-  ADRESSE:'',              /* l'adresse du serveur (jalon 6) ; `?serveur=wss://…` la remplace */
+  /* (2026-12-12 soir, Sacha : « ce PC + tunnel fixe », « gratuit ») L'ADRESSE FIXE DU SERVEUR DE SALLES : ce PC, par Tailscale Funnel (serveur-multi/tunnel-fixe.cjs,
+     LANCER-PUBLIC.cmd). Elle sert à la page publique (*.vercel.app) et à l'app ; une page servie par le serveur lui-même garde son propre hôte. Vide : pas de
+     serveur public, le mode n'est pas proposé au public (multi-ecrans.js : E.propose). `?serveur=wss://…` la remplace. */
+  ADRESSE:'', /* PAS ENCORE RÉGLÉE (12/12 soir) : le tunnel gratuit de ce PC (wss://pc.tail9da415.ts.net) marche mais n'est pas fiable — mesures dans serveur-multi/LISEZ-MOI.md */
   HZ:15,                   /* les poses envoyées par seconde */
   RETARD:120,              /* les autres sont montrés ce temps en retard (ms) : toujours entre deux états reçus */
   EXTRA:250,               /* sans état neuf, on prolonge la trajectoire au plus ce temps (ms)… */
@@ -122,14 +125,16 @@ MULTI.voitureDeClasse=function(classe,alea){
 
 /* ----- l'heure commune et le lien ----- */
 MULTI.heure=function(){ return Date.now()+MULTI.decalage; };
+/* la page vient-elle d'ailleurs que du serveur de salles ? (la page publique de Vercel, l'app) : c'est elle qui a besoin de l'adresse fixe */
+MULTI.pagePublique=function(){ let app=false; try{ app=!!EN_APP; }catch(e){} return app||/\.vercel\.app$/.test(location.hostname)||/[?&]pagepublique=1\b/.test(location.search); }; /* ?pagepublique=1 (banc) : cette page se comporte comme la page publique (adresse fixe, sonde du serveur) */
 MULTI.adresse=function(){
   const q=/[?&]serveur=([^&]+)/.exec(location.search);
   if(q)return decodeURIComponent(q[1]);
   /* sans adresse réglée : le serveur qui a servi la page (serveur-multi/serveur.cjs sert aussi le jeu : une seule adresse, y compris par le tunnel) */
   /* (12/12, LA VERSION VERCEL) la page vient de Vercel, qui ne tient pas de salles : tant qu'aucune adresse fixe n'est réglée (MULTI.ADRESSE), le serveur est
      celui de CE PC (LANCER-SERVEUR.cmd). Un navigateur accepte ws://localhost depuis une page https. Pour jouer d'ailleurs : `?serveur=wss://…` (le tunnel). */
-  if(!MULTI.ADRESSE&&/\.vercel\.app$/.test(location.hostname))return 'ws://localhost:8787';
-  return MULTI.ADRESSE||((location.protocol==='https:'?'wss://':'ws://')+((/^https?:$/.test(location.protocol)&&location.host)?location.host:'localhost:8787'));
+  if(MULTI.pagePublique())return MULTI.ADRESSE||'ws://localhost:8787';
+  return (location.protocol==='https:'?'wss://':'ws://')+((/^https?:$/.test(location.protocol)&&location.host)?location.host:'localhost:8787');
 };
 MULTI.etat=function(e){ MULTI.etatLien=e; MULTI.appel('lien',e); };
 MULTI.appel=function(n,a){ const f=MULTI.sur[n]; if(typeof f==='function')try{ f(a); }catch(e){ console.warn('MULTI.sur.'+n,e); } };
