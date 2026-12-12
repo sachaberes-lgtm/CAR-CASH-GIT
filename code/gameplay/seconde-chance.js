@@ -585,7 +585,7 @@ function commitExploits(){
     if(!CHANCE.used){commitExploits._moy=h9.n>0?h9.s/h9.n:0;commitExploits._recAvant=SAVE.d.auraMax||0;h9.n++;h9.s+=a9;}
     else h9.s+=Math.max(0,a9-(CHANCE.a0||0));}
   if(!lecon){SAVE.d.aura=(SAVE.d.aura||0)+Math.max(0,Math.round(auraRun)-(CHANCE.used?CHANCE.a0:0)); // (SECONDE CHANCE : l'aura d'avant la reprise est déjà versée)
-  SAVE.d.auraMax=Math.max(SAVE.d.auraMax||0,Math.round(auraRun));} // le MAX d'une partie : c'est LUI qu'on affiche comme objectif
+  if(!RUNX.multi)SAVE.d.auraMax=Math.max(SAVE.d.auraMax||0,Math.round(auraRun));} /* (2026-12-12) une course SURVIVANT ne bat pas le record d'aura du solo */ // le MAX d'une partie : c'est LUI qu'on affiche comme objectif
   commitExploits._vire=CHANCE.used?Math.max(0,vire+CHANCE.v1-CHANCE.prix):vire; // relus par l'écran de fin (après une reprise : toute la partie, prix déduit)
   commitExploits._aura=Math.round(auraRun);
   commitExploits._rangMonte=auraRank()>rangAvant;  // un rang franchi se crie
@@ -657,7 +657,7 @@ function endGame(){
   if(!TUTO.quitte&&!SANDBOX&&!PARK.on)AIP.commit(); // ta manière de jouer entre dans la mémoire des poursuivantes — (2026-09-30) pas une leçon quittée, le bac à sable ni le parc (⚠ QUITTER baisse SANDBOX le temps de cet appel : c'est AIP.tick qui n'y observe rien)
   SAVE.d.best=best;SAVE.flush(); // fin de run : tout part sur le disque, quoi qu'il arrive
   const sc=Math.round(money);
-  const q=!TUTO.quitte&&lbQualifies(sc); /* (2026-12-09, passe debug Vercel) une leçon quittée n'est pas une partie : ni Top 10 ni 🏆 (comme commitExploits et l'écran de mort) */
+  const q=!TUTO.quitte&&!RUNX.multi&&lbQualifies(sc); /* (2026-12-12) une course SURVIVANT n'entre pas au Top 10 du solo */ /* (2026-12-09, passe debug Vercel) une leçon quittée n'est pas une partie : ni Top 10 ni 🏆 (comme commitExploits et l'écran de mort) */
   const isTop=q&&(!leaders.length||sc>leaders[0].s);
   ovSub.textContent=TR('GAME OVER');ovSub.style.display='';
   tagline.textContent=TR(pickL(isTop?END_TOP:END_LINES));tagline.style.display=''; // la punchline de fin — même la mort a du style

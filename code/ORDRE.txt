@@ -362,5 +362,6 @@ moteur/banc-tremble.js               # le banc du tremblement : dbgTremble() lit
 multi/multi-coeur.js                 # LE MULTIJOUEUR, le cœur (2026-12-10, mode SURVIVANT) : MULTI — la même route pour tous (graine et palier de la salle), le lien au serveur, la pose envoyée 15×/s, les caisses des autres interpolées ; inerte tant que MULTI.on est faux
 multi/multi-chocs.js                 # LE MULTIJOUEUR, les chocs entre voitures (2026-12-10, jalon 5) : MULTI.C — coupés par défaut (le serveur les allume par salle) ; contact jugé au même instant chez les deux joueurs, arbitré par le serveur (un seul par paire), poussée en travers de la route
 multi/multi-ecrans.js                # LE MULTIJOUEUR, les écrans (2026-12-10) : choix SOLO / SURVIVANT, salle, décompte, « en vie », classement
+multi/multi-recompenses.js           # LE MULTIJOUEUR, les récompenses (2026-12-12) : PILOTE — les classes E à S, le niveau de pilote, la prime de podium ; jugé sur MULTI.sur.elimine / fin
 moteur/desktop-banc.js               # ⚙ du desktop, le banc du téléphone, démarrage (requestAnimationFrame), fin du jeu
 page/fin.html                        # </script></body></html>

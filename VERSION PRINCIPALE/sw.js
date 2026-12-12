@@ -11,7 +11,7 @@
    Sacha : « vider l'historique de sw.js » — 272 Ko de notes que chaque joueur retéléchargeait à chaque version). ICI, UNE SEULE
    LIGNE : à chaque version on REMPLACE la ligne `const CACHE` ci-dessous (numéro +1, une note courte), sans garder l'ancienne en
    commentaire ; le détail d'une version va dans sa section du journal. */
-const CACHE = 'cashcar-v1669'; /* v1669 (2026-12-12) : le multijoueur (branche multijoueur) avec les audits PC de main v1663 à v1667 (clavier sur ordinateur, fenêtres, Firefox/Brave). */
+const CACHE = 'cashcar-v1674'; /* v1674 (2026-12-12) : SURVIVANT, les récompenses — classes de pilote E à S, niveau de pilote, prime de podium ; une course Survivant ne compte plus pour le record ni le Top 10 du solo (branche survivant-recompenses). Avant : v1669 (2026-12-12) : le multijoueur (branche multijoueur) avec les audits PC de main v1663 à v1667 (clavier sur ordinateur, fenêtres, Firefox/Brave). */
 
 self.addEventListener('install', e => {
   self.skipWaiting();

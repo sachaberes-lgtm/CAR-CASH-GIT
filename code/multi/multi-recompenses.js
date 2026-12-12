@@ -1,0 +1,68 @@
+/* ===== LE MULTIJOUEUR, LES RÉCOMPENSES (2026-12-12, Sacha : « un système de classes, des pilotes de rang E, D, C, B, A, S […] l'argent que tu gagnes doit être beaucoup plus important et, en fonction de ta classe, ça doit monter […] si tu perds, ça baisse un peu ton niveau de pilote, si tu gagnes, ça gagne un peu ») =====
+   Ce qu'une course SURVIVANT rapporte, en plus de ses pièces (versées par la fin de partie du jeu, comme en solo, ×2 du jour compris) :
+     · LA PRIME DE PODIUM : 1er, 2e, 3e, selon la CLASSE du pilote (PILOTE.PRIME). Versée en banque, une fois par course, hors ×2 du jour ;
+     · LE NIVEAU DE PILOTE : des points gagnés ou perdus selon la place (PILOTE.POINTS, lu sur une course à 8 : une course à n voitures prend la colonne
+       qui correspond à sa place). PILOTE.MONTEE points → la classe du dessus, où l'on arrive avec PILOTE.ARRIVEE points. À 0 point, une course qui en
+       fait perdre fait descendre, avec PILOTE.CHUTE points dans la classe d'en dessous (atteindre 0 protège donc d'une chute immédiate). En S, les points
+       continuent de monter : ce sera le classement.
+     · `SAVE.d.pilote` = {c : la classe (0 = E … 5 = S), p : les points, max : la plus haute classe jamais atteinte (elle débloque les voitures-trophées,
+       carStat('classe')), n : courses, v : victoires, pod : podiums}.
+   Une course Survivant ne compte NI pour le record d'argent du solo, NI pour son Top 10, NI pour le record d'aura (RUNX.multi, posé par runxReset).
+   Elle compte pour les missions, les exploits, l'aura totale et le ×2 du jour, comme une partie solo.
+   Tout passe par les rappels MULTI.sur.elimine et MULTI.sur.fin (enveloppés ici, après multi-ecrans.js) : rien ne tourne hors d'une course à plusieurs.
+   window.dbgPilote() rend l'état ; dbgPilote({c:2,p:80}) le pose (banc). */
+var PILOTE={
+  CLASSES:['E','D','C','B','A','S'],
+  /* la prime de podium en € : [1er, 2e, 3e] par classe (E : les chiffres de Sacha) */
+  PRIME:[[50000,20000,10000],[80000,32000,16000],[125000,50000,25000],[200000,80000,40000],[320000,130000,65000],[500000,200000,100000]],
+  /* les points de pilote, de la 1re à la 8e place : plus la classe est haute, moins on gagne et plus on perd */
+  POINTS:[[30,22,16,10,6,3,0,-2],[28,20,14,8,2,-4,-8,-12],[26,18,12,5,-2,-8,-12,-16],[24,16,9,2,-5,-11,-16,-20],[22,14,6,-2,-9,-14,-19,-24],[20,11,3,-5,-12,-18,-24,-30]],
+  MONTEE:100,ARRIVEE:20,CHUTE:60,PLAFOND_S:1e6,
+  dernier:null             /* ce que la dernière course a donné (l'écran de fin le lit) */
+};
+PILOTE.etat=function(){
+  let p=SAVE.d.pilote;
+  if(!p||typeof p!=='object')p=SAVE.d.pilote={c:0,p:0,max:0,n:0,v:0,pod:0};
+  return p;
+};
+PILOTE.nom=function(c){ return PILOTE.CLASSES[Math.max(0,Math.min(5,c|0))]; };
+PILOTE.points=function(c,rang,n){
+  const L=PILOTE.POINTS[Math.max(0,Math.min(5,c|0))];
+  if((n|0)<=1)return L[0];
+  return L[Math.max(0,Math.min(7,Math.round(((rang|0)-1)*7/((n|0)-1))))];
+};
+PILOTE.prime=function(c,rang){ return (rang>=1&&rang<=3)?PILOTE.PRIME[Math.max(0,Math.min(5,c|0))][rang-1]:0; };
+/* LA COURSE EST JUGÉE : ma place (définitive) sur n voitures. Une seule fois par course (MULTI.course._jugee). */
+PILOTE.juger=function(rang,n){
+  const crs=MULTI.course; if(!crs||crs._jugee||!(rang>=1))return null; crs._jugee=true;
+  const P=PILOTE.etat(),c0=P.c|0,p0=P.p|0,prime=PILOTE.prime(c0,rang),d=PILOTE.points(c0,rang,n);
+  let c=c0,p=p0+d,saut=0;
+  if(p>=PILOTE.MONTEE&&c<5){ c++; p=PILOTE.ARRIVEE+(p-PILOTE.MONTEE); saut=1; }
+  else if(p<0&&c>0&&p0<=0){ c--; p=PILOTE.CHUTE; saut=-1; }
+  else if(p<0)p=0;
+  if(c===5)p=Math.min(PILOTE.PLAFOND_S,p); else p=Math.min(PILOTE.MONTEE-1,p);
+  P.c=c; P.p=p; P.max=Math.max(P.max|0,c); P.n=(P.n|0)+1; if(rang===1)P.v=(P.v|0)+1; if(rang<=3)P.pod=(P.pod|0)+1;
+  if(prime>0){ SAVE.d.bank=Math.min(1e30,bank()+prime); try{ gagneAjoute(prime); bankMaxMaj(); }catch(e){} }
+  let neuves=[]; try{ neuves=carScan(); }catch(e){} /* une classe neuve peut ouvrir une voiture-trophée */
+  PILOTE.dernier={rang:rang,n:n,prime:prime,d:d,c0:c0,p0:p0,c:c,p:p,saut:saut,neuves:neuves,t:Date.now()}; /* les pièces : l'écran de fin les lit après la fin de partie (commitExploits._vire), qui peut tomber après ce jugement */
+  SAVE.flush();
+  MULTI.appel('recompense',PILOTE.dernier);
+  return PILOTE.dernier;
+};
+/* les rappels du cœur : ma mort (ma place est définitive) et la fin (le survivant, et qui n'a pas encore été jugé) */
+(function(){
+  const e0=MULTI.sur.elimine,f0=MULTI.sur.fin;
+  MULTI.sur.elimine=function(m){
+    try{ if(MULTI.moi&&m&&m.id===MULTI.moi.id)PILOTE.juger(m.rang,(MULTI.course&&MULTI.course.ordre&&MULTI.course.ordre.length)||m.rang); }catch(e){ console.warn('PILOTE elimine',e); }
+    if(typeof e0==='function')return e0(m);
+  };
+  MULTI.sur.fin=function(m){
+    try{ const moi=MULTI.moi&&MULTI.moi.id,cl=(m&&m.classement)||[],c=cl.find(function(x){ return x.id===moi; }); if(c)PILOTE.juger(c.rang,cl.length); }catch(e){ console.warn('PILOTE fin',e); }
+    if(typeof f0==='function')return f0(m);
+  };
+})();
+window.dbgPilote=function(o){
+  const P=PILOTE.etat();
+  if(o&&typeof o==='object'){ if(o.c!=null)P.c=Math.max(0,Math.min(5,o.c|0)); if(o.p!=null)P.p=Math.max(0,o.p|0); P.max=Math.max(P.max|0,P.c); SAVE.flush(); }
+  return {classe:PILOTE.nom(P.c),points:P.p,max:PILOTE.nom(P.max),courses:P.n|0,victoires:P.v|0,podiums:P.pod|0,dernier:PILOTE.dernier};
+};
