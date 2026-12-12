@@ -12983,6 +12983,27 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 }
 @media (orientation:landscape) and (max-height:380px) and (max-width:620px){html.qmSerie body.touch #serieW .swHd b{font-size:var(--f5);white-space:nowrap}html.qmSerie body.touch #serieW .swHd b .pxi{--pxs:3}} /* 568 pt : la colonne de gauche n'a que ~180 px, « JOUR 1 » + flamme + « / 7 » à 20 px n'y tient pas */
 </style>
+<style id="optiFinale">
+/* ===== L'OPTIMISATION FINALE DU MOBILE (2026-12-12, Sacha : « dans la boutique le défilement n'est pas agréable ; les couleurs, t'as du mal à les slider, des fois ça
+   slide pas ; les couleurs dépassent des bords arrondis en bas ») ===== Posée APRÈS toutes les feuilles de la boutique. MESURÉ debout 375 × 812.
+   1. LES PEINTURES GLISSENT SOUS LE DOIGT : la pastille gardait `touch-action:pan-y` (du temps où le nuancier défilait de haut en bas) dans une bande qui défile de
+      gauche à droite (`pan-x`). Le navigateur ne garde que ce que la pastille ET la bande permettent : rien. Un doigt posé SUR une pastille (presque toute la bande)
+      ne faisait donc pas défiler ; seul un doigt tombé entre deux pastilles y arrivait. La pastille suit désormais la bande.
+   2. PLUS D'AIMANT DANS LE NUANCIER : 83 pastilles de 61 px s'aimantaient « à proximité » ; toucher une pastille changeait le bouton du bas, la page se remettait en
+      place et la bande sautait jusqu'à l'aimant voisin (67 px mesurés). Le nuancier défile librement, il reste où le doigt le laisse.
+   3. LA BANDE EST ROGNÉE À SES COINS : le panneau a des coins de 20 px mais c'est la bande, à coins droits, qui coupe ce qui défile — une pastille, une aile ou une
+      boîte qui passait au bord dépassait du coin arrondi. La bande prend les coins du panneau (ceux du bas seulement quand le sélecteur de figures est au-dessus).
+   4. PLUS DE CARTE COUPÉE EN BAS : un nom sur deux lignes rendait sa carte plus haute que la bande (AVION EN PAPIER : 1 px sous le bord, son ombre coupée ;
+      SALTO COSMIQUE : 3 px coupés). Le nom des ailes et des figures tient dans une hauteur fixe. */
+html.bqA body #garage #gBq #gBqPan.bqaB .bqRail .pN{touch-action:pan-x!important}
+html.bqA body #garage #gBq #gBqPan.bqaB.bqa2 .bqRail{scroll-snap-type:none!important}
+html.bqA body #garage #gBq #gBqPan.bqaB.bqa2 .bqRail .pN{scroll-snap-align:none!important}
+html.bqA body #garage #gBq #gBqPan.bqaB .bqRail{border-radius:20px}
+html.bqA body #garage #gBq #gBqPan.bqaB.bqFigOn .bqRail{border-radius:0 0 20px 20px}
+html.bqA body #garage #gBq #gBqPan.bqaB .bqRail .bqK.hab .bqKn{max-height:18px!important}
+html.bqA body #garage #gBq #gBqPan.bqaB .bqRail .bcK.bcA .bcN{display:block!important;height:12px!important;line-height:12px!important;overflow:hidden!important}
+html.bqA body #garage #gBq #gBqPan.bqaB .bqRail .bcK.bcA .bcN.deux{white-space:nowrap!important;font-size:6px!important;letter-spacing:0!important;text-overflow:ellipsis}
+</style>
 <!-- LE HUB DU GARAGE (2026-10-06, Sacha : « enlève les boutons MISSION et CARRIÈRE de l'écran d'accueil et mets-les dans le garage, le garage
      doit servir de hub aux 3 ») : ATELIER · MISSIONS · CARRIÈRE, TOUJOURS à la même place sur les trois pages — voir HUB / hubSync -->
 <nav id="gHub" role="tablist" aria-label="Garage">
@@ -97071,8 +97092,13 @@ const ACC30=TEL_NATIF&&!/[?&]sans=[^&]*acc30/.test(location.search);
    à l'écran-titre (mesuré le 8-9/11 : le budget remonte écran figé). `?sans=acc30chaud` = le seuil d'avant (nominal et fair seulement). */
 const ACC30_CHAUD=!/[?&]sans=[^&]*acc30chaud/.test(location.search);
 function accFrais(){try{return MOB_S.capteur&&MOB_S.thermo<(ACC30_CHAUD?3:2);}catch(e){return false;}}
+/* ===== L'ACCUEIL SOUPLE (2026-12-12, optimisation finale — Sacha : « dans l'écran d'accueil il y a des freezes des fois, les nuages sont pas souples ») =====
+   LE MENU AU CHAUD (18/11) rendait les 15 i/s à l'état SERIOUS dix secondes après le dernier geste — or son téléphone, branché, y est presque tout le temps : les
+   nuages de l'écran-titre, qui tombent sans arrêt, repartaient par crans. À L'ÉCRAN-TITRE seulement (pas au garage, dont la scène est posée), le repos reste à 30 i/s
+   à SERIOUS ; les 15 i/s ne reviennent qu'à CRITICAL ou après une minute sans geste (la règle du 13/11). `?sans=accsouple` = comme avant. */
+const ACC_SOUPLE=!/[?&]sans=[^&]*accsouple/.test(location.search);
 function hcRepos(now){if(MENU_MAX||HC_REPOS_OFF||!TEL_NATIF)return 0; /* (2026-11-10) le repos à 15 i/s est une affaire de chaleur de téléphone : un ordi aux régimes LÉGER / MINIMUM garde ses menus à 30 */const d=now-HC.gT;
-  if(ACC30&&d<=60000&&accFrais()&&!(d>MCH.repos&&mchVoulu()))return 0; /* L'ACCUEIL FLUIDE : 30 i/s (CAD.per) tant que le téléphone est frais et qu'on l'a touché depuis moins d'une minute */ /* (2026-11-18, LE MENU AU CHAUD, nettete-qualite.js) à SERIOUS, après 10 s sans geste : 15 i/s réguliers (reposLongMs) ; le premier toucher rend les 60 puis les 30 */
+  if(ACC30&&d<=60000&&accFrais()&&!(d>MCH.repos&&mchVoulu()&&!(ACC_SOUPLE&&!started&&!garageOn)))return 0; /* L'ACCUEIL FLUIDE : 30 i/s (CAD.per) tant que le téléphone est frais et qu'on l'a touché depuis moins d'une minute */ /* (2026-11-18, LE MENU AU CHAUD, nettete-qualite.js) à SERIOUS, après 10 s sans geste : 15 i/s réguliers (reposLongMs) ; le premier toucher rend les 60 puis les 30 */
   return d>8000?PAL.b('reposLongMs',0):d>3000?PAL.b('reposMs',0):0;}
 /* ===== LA FENÊTRE DE TRANSITION (2026-11-13, transitions-ui — Sacha : « soigner les transitions dans l'interface, animation, plus de fluidité ») =====
    Un changement d'écran (mGo, le volet ecranWipe, garMode/gModeVa du garage, le voile du départ) joue son entrée en 0,4 à 1,5 s, mais la cadence des menus
