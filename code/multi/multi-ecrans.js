@@ -195,6 +195,17 @@ MULTI.choix=null;
     const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
     const p=+q('palier'); if(p>=1)MULTI.palierSalle=Math.min(ENGINE_TIERS.length,Math.floor(p));
     const c=q('carte'); if(c&&/^[a-z]{2,20}$/.test(c))MULTI.carteSalle=c;
+    /* ===== L'ENTRÉE DIRECTE (2026-12-12, Sacha : « on arrive directement sur le mode survivant, j'ai la flemme de passer par le tutoriel ») =====
+       `?survivant=1` : dès que le menu est là, l'écran SURVIVANT (pseudo, CRÉER, REJOINDRE) s'ouvre seul. Le pseudo retenu est remis ; rien n'est créé ni lancé à ta place. */
+    if(q('survivant')&&!q('essai')){
+      const D=E.direct={vu:0,fait:false};
+      const guetD=setInterval(function(){
+        D.bloque=(window.__intro!=null||window.__introCouvre===true)?'intro':E.ouvert?'panneau '+E.ouvert:MULTI.on?'course':started?'partie':(TUTO.on||PARK.on||!SAVE.d.tuto)?'ecole':(PLQ&&PLQ.on)?'plaque':(BIENV&&BIENV.on)?'bienvenue':'';
+        if(D.bloque)return;
+        if(!D.vu){ D.vu=Date.now(); return; } if(Date.now()-D.vu<800)return;
+        D.fait=true; clearInterval(guetD); ACTIONS.muSurv();
+      },300);
+    }
     if(!q('essai'))return;
     const nb=q('bots')==null?7:Math.max(0,Math.min(7,+q('bots')|0));
     const X=E.essai={bots:nb,entre:false,lance:false};

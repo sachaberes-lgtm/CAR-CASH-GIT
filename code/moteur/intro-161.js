@@ -1058,6 +1058,9 @@
     try{musicDeverrouille();}catch(e){} /* ⚠ LE geste qui libère la musique pour toute la session (voir le lecteur unique) */
     if(!lance){if(INTRO_AP&&!pretIntro){retient();return;}lancer(true);}else if(performance.now()-tLance>600)passer(); /* le logo attend : le toucher CASSE l'écran (avant le logo : le film passe) */ /* (INTRO_AP) un toucher avant « tout prêt » est retenu : le film part dès que c'est prêt, avec le son */
   });
+  /* ===== L'ENTRÉE DIRECTE DANS LE SURVIVANT (2026-12-12, Sacha : « quand on se connecte, on arrive directement sur le mode survivant ») =====
+     en DEV, `?survivant=1` : pas de film, le jeu s'ouvre seul une seconde après le chargement (la sortie de secours de l'intro) ; multi-ecrans.js ouvre alors l'écran SURVIVANT. */
+  if(qDev(/[?&]survivant=1\b/)){const direct=function(){setTimeout(function(){try{secours();}catch(e){}},1000);};if(document.readyState==='complete')direct();else addEventListener('load',direct);}
   function autoLance(){ /* le film part TOUT SEUL : le navigateur dit si le son est permis sans toucher (sinon le film passe muet, la casse sonnera au toucher) */
     if(lance||fini)return;
     let A=null;if(!SANS_SON&&SND.sfx&&VOL.sfx>0&&((INTRO_AP&&preAC)||!sansGesteSon())){try{A=(INTRO_AP&&preAC)||crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){A=null;}}

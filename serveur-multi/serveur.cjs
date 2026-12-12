@@ -537,6 +537,8 @@ function demarrer(options){
       let tunnel=null; try{ const l=fs.readFileSync(path.join(__dirname,'journal','ADRESSE.txt'),'utf8').split(/\r?\n/).filter(Boolean); const u=l[l.length-1]||''; if(/^https:\/\/[a-z0-9.-]+\/$/.test(u))tunnel=u.slice(0,-1); }catch(e){}
       return res.end(JSON.stringify({ok:true,chocs:!!R.chocs,max:R.maxVoitures,tunnel:tunnel,routes:BOTS.routes().map(function(r){ return {carte:r.carte,graine:r.graine,palier:r.palier,jeu:r.jeu,bots:r.bots.map(function(b){ return {nom:b.nom,dureeS:Math.round(b.duree/1000),mort:b.mort}; })}; })}));
     }
+    /* /survivant : l'entrée directe (Sacha, 12/12) : le jeu sans film ni auto-école, ouvert sur l'écran SURVIVANT */
+    if(chemin==='/survivant'||chemin==='/survivant/'){ res.writeHead(302,{'Location':'/?dev=1&lecon=non&plaque=0&survivant=1','Cache-Control':'no-store'}); return res.end(); }
     if(chemin==='/essai'||chemin==='/essai/'){
       return fs.readFile(path.join(__dirname,'essai.html'),function(e,d){ if(e){ res.writeHead(404); return res.end('essai.html manque'); } res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}); res.end(d); });
     }
