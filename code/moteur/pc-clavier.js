@@ -10,7 +10,7 @@ function pckMonte(){
   const e=document.createElement('div');e.id='pcTouches';e.setAttribute('aria-hidden','true');
   e.innerHTML='<div class="pckDir"><div class="pckRang"><b class="pckK" data-k="l">◄</b><b class="pckK" data-k="d">▼</b><b class="pckK" data-k="r">►</b></div><span class="pckL" data-fr="TOURNER · ▼ DRIFT">TOURNER · ▼ DRIFT</span></div>'
     +'<div class="pckNit"><span class="pckL" data-fr="NITRO">NITRO</span><b class="pckK pckEsp" data-k="n" data-fr="ESPACE">ESPACE</b></div>';
-  document.body.appendChild(e);PCT.el=e;
+  document.body.appendChild(e);PCT.el=e;document.documentElement.classList.add('pckOn'); /* (2026-12-10, passe debug Vercel) les touches à l'écran sont montées (?touches=1) : css/pc-clavier.css s'y fie au lieu de :has(#pcTouches), absent de Firefox avant 121 (ESR 115) */
   e.querySelectorAll('[data-k]').forEach(function(b){PCT.k[b.dataset.k]=b;});
   try{if(LANG!=='fr')e.querySelectorAll('[data-fr]').forEach(function(s){s.textContent=TR(s.dataset.fr);});}catch(x){}
   PCT.iv=setInterval(pckEtat,100);}

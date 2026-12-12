@@ -252,6 +252,7 @@ Object.assign(I18N,{"CONFIDENTIALITÉ":"PRIVACY","LIRE":"READ","FERMER":"CLOSE",
 "SUPPRIMER TES DONNÉES":"DELETE YOUR DATA",
 "DÉSINSTALLER L'APPLICATION EFFACE TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION.":"UNINSTALLING THE APP ERASES ALL GAME DATA. YOU CAN ALSO USE ERASE MY PROGRESS.",
 "CONTACT : 16180contact@gmail.com":"CONTACT: 16180contact@gmail.com",
+"EFFACER LES DONNÉES DE CE SITE DANS TON NAVIGATEUR SUPPRIME TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION.":"CLEARING THIS SITE'S DATA IN YOUR BROWSER DELETES ALL GAME DATA. YOU CAN ALSO USE ERASE MY PROGRESS.",
 /* (2026-11-23, Sacha : la vraie pub dans l'app, AdMob) le texte de l'app qui montre des pubs de Google (confOuvre : AMOB.on) */
 "CASH CAR NE TE DEMANDE AUCUN COMPTE ET NE GARDE AUCUNE DONNÉE SUR UN SERVEUR.":"CASH CAR ASKS FOR NO ACCOUNT AND KEEPS NO DATA ON ANY SERVER.",
 "TA PROGRESSION, TES RÉGLAGES ET TES RECORDS RESTENT SUR TON APPAREIL. LE JEU FONCTIONNE SANS CONNEXION (ALORS SANS PUB).":"YOUR PROGRESS, SETTINGS AND RECORDS STAY ON YOUR DEVICE. THE GAME WORKS OFFLINE (WITHOUT ADS THEN).",
@@ -268,14 +269,18 @@ function confOuvre(){
     ['',"EN EUROPE, TU DONNES OU REFUSES TON ACCORD AU PREMIER LANCEMENT ET TU PEUX CHANGER D'AVIS DANS RÉGLAGES › CHOIX DES PUBS. LE SUIVI SE RÈGLE AUSSI DANS LES RÉGLAGES DE L'IPHONE › CONFIDENTIALITÉ › SUIVI. CE QUE GOOGLE FAIT DE CES DONNÉES : LA POLITIQUE DE CONFIDENTIALITÉ DE GOOGLE."]]
     :[['CONFIDENTIALITÉ','CASH CAR NE COLLECTE AUCUNE DONNÉE PERSONNELLE : PAS DE COMPTE, PAS DE PUBLICITÉ, PAS DE TRACEUR, AUCUN TIERS.'],
     ['','TOUT RESTE SUR TON APPAREIL : TA PROGRESSION, TES RÉGLAGES ET TES RECORDS. LE JEU FONCTIONNE SANS CONNEXION.']];
-  T.push(['ACHATS INTÉGRÉS',"CERTAINES VOITURES ET PEINTURES S'ACHÈTENT EN VRAI ARGENT, VIA APPLE : CASH CAR NE REÇOIT NI TON NOM, NI TON MOYEN DE PAIEMENT. LE BOUTON RESTAURER MES ACHATS DEMANDE SEULEMENT À TON APPAREIL CE QUE TU AS DÉJÀ ACHETÉ."],
+  /* (2026-12-10, passe debug Vercel) SUR LE SITE (hors app) : ni achats « via Apple », ni application à désinstaller ; la page dit ce qui est vrai dans un navigateur */
+  if(!EN_APP)T.push(['SUPPRIMER TES DONNÉES',"EFFACER LES DONNÉES DE CE SITE DANS TON NAVIGATEUR SUPPRIME TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION."],['','CONTACT : 16180contact@gmail.com']);
+  else T.push(['ACHATS INTÉGRÉS',"CERTAINES VOITURES ET PEINTURES S'ACHÈTENT EN VRAI ARGENT, VIA APPLE : CASH CAR NE REÇOIT NI TON NOM, NI TON MOYEN DE PAIEMENT. LE BOUTON RESTAURER MES ACHATS DEMANDE SEULEMENT À TON APPAREIL CE QUE TU AS DÉJÀ ACHETÉ."],
     ['SUPPRIMER TES DONNÉES',"DÉSINSTALLER L'APPLICATION EFFACE TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION."],
     ['','CONTACT : 16180contact@gmail.com']);
   let h='';T.forEach(function(t){if(t[0])h+='<h2>'+TR(t[0])+'</h2>';h+='<p>'+TR(t[1])+'</p>';});
-  f.innerHTML=h+'<div class="confX" role="button">'+TR('FERMER')+'</div>';
-  const ferme=function(e){if(e){e.preventDefault();e.stopPropagation();}if(f.parentNode)f.remove();};
-  f.querySelector('.confX').addEventListener('click',ferme);
-  document.body.appendChild(f);
+  f.innerHTML=h+'<div class="confX" role="button" tabindex="0">'+TR('FERMER')+'</div>';
+  const x9=f.querySelector('.confX'),av9=document.activeElement;
+  const cle9=function(e){if(!f.isConnected){removeEventListener('keydown',cle9,true);return;}if(e.code!=='Escape'&&!((e.code==='Enter'||e.code==='Space')&&document.activeElement===x9))return;if(e.repeat){e.preventDefault();e.stopPropagation();return;}ferme(e);};
+  const ferme=function(e){if(e){e.preventDefault();e.stopPropagation();}removeEventListener('keydown',cle9,true);if(f.parentNode)f.remove();if(PC_CLAVIER&&av9&&av9.isConnected&&av9.focus)try{av9.focus({preventScroll:true});}catch(_){}};
+  x9.addEventListener('click',ferme);addEventListener('keydown',cle9,true); /* (2026-12-10, passe debug Vercel) LA CONFIDENTIALITÉ SE FERME AU CLAVIER : FERMER prend le focus (tabindex 0), Entrée ou Espace dessus et Échap la ferment ; l'écouteur en capture passe avant l'Échap de la coque, qui fermait les réglages ou la pause SOUS la page restée ouverte. Le focus revient ensuite à la ligne CONFIDENTIALITÉ */
+  document.body.appendChild(f);if(PC_CLAVIER)try{x9.focus({preventScroll:true});}catch(_){}
 }
 window.confOuvre=confOuvre;
 /* crochets du banc : on AJOUTE à dbgAchats (jamais de remplacement) */

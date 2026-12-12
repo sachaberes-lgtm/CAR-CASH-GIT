@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CASH CAR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<!-- (2026-12-10, passe debug Vercel) les préchargements des deux polices sont plus bas, posés après la décision du cadre avec celui de three.js : la page-cadre de l'ordi n'en dessine aucune -->
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png">
 <!-- ================= L'ÉDITION, ET LA COLONNE DE L'ORDI (2026-09-28) =================
      Sacha : « quand on ouvre cette version, la disposition des affichages de la version PC et de la version mobile verticale doit
@@ -134,8 +134,8 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
        une très large s'arrête à 1 000 (bandes noires sur les côtés) ; une fenêtre debout donne au jeu 390 px de large et au moins 844 de haut (sa mise en page debout). Le zoom (ou l'échelle, si le navigateur ne propage pas le zoom) l'agrandit à la fenêtre. */
     var pose=function(){if(pose.fait||!document.body)return;pose.fait=1; /* (2026-12-09, passe debug Vercel) LE CADRE POSÉ DÈS LE DÉBUT DU CORPS : appelé par le 1er script du <body> (debut-corps.html), sans attendre la fin des ~1 Mo de document inerte ; les deux téléchargements du HTML ne se suivent plus. DOMContentLoaded reste en filet */
       var f=document.createElement('iframe'),u=location.href.split('#')[0],tel=document.createElement('div'),MODE=(/[?&]cadre=scale\b/.test(q)||!(window.CSS&&CSS.supports&&CSS.supports('zoom','2')))?'scale':'zoom',lw=844,lh=390; /* (2026-12-10, passe debug Vercel) SANS ZOOM CSS (Firefox < 126, dont l'ESR 115 de Windows 7/8.1 et des vieux macOS) : f.style.zoom n'y fait rien, l'iframe garde 844 px et le contrôle au chargement (innerWidth = lw) la croyait agrandie, si bien que le jeu restait en petit dans le coin haut-gauche. Là, l'échelle (transform) d'emblée */
-      f.id='colonne';f.setAttribute('aria-label','CASH CAR');f.setAttribute('allow','autoplay; fullscreen; gamepad');
-      f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.appendChild(f);document.body.appendChild(tel);
+      f.id='colonne';f.setAttribute('aria-label','CASH CAR');f.setAttribute('allow',(/Firefox\//.test(navigator.userAgent)?'':'autoplay; ')+'fullscreen; gamepad'); /* (2026-12-10, passe debug Vercel) Firefox ne connaît pas « autoplay » dans allow (fonction expérimentale, éteinte) et écrivait « Feature Policy: Skipping unsupported feature name “autoplay” » à chaque visite ; la colonne est de la même origine, le son y reste permis sans ce jeton */
+      f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';tel.id='tel';tel.setAttribute('role','main'); /* (2026-12-10, passe debug Vercel) LE REPÈRE PRINCIPAL DE LA PAGE-CADRE : sans lui, Lighthouse marquait « Document does not have a main landmark » (la page ne contient que ce cadre et son iframe) */tel.appendChild(f);document.body.appendChild(tel);
       var cadre=function(){var W=Math.max(1,innerWidth),Hh=Math.max(1,innerHeight),a=W/Hh;
         if(a>=1){lh=390;lw=lh*a;if(lw<844){lw=844;lh=lw/a;}if(lw>1000)lw=1000;}else{lw=390;lh=lw/a;if(lh<844){lh=844;lw=lh*a;}if(lh>1000)lh=1000;}
         lw=Math.round(lw);lh=Math.round(lh);var z=Math.min(W/lw,Hh/lh),ts=tel.style;
@@ -157,7 +157,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
   document.addEventListener('DOMContentLoaded',function(){
     var f=document.createElement('iframe'),u=location.href.split('#')[0];
     f.id='colonne';f.setAttribute('aria-label','CASH CAR'); // (2026-10-08, Léo : « c'est un peu goofy ici ») le NOM du cadre sans `title` : un title affichait l'infobulle grise « CASH CAR » dès que la souris s'arrêtait sur le jeu
-    f.setAttribute('allow','autoplay; fullscreen; gamepad'); /* (2026-11-07, finition) plus d'`allowfullscreen` à côté : `allow` le couvre, et Chrome écrivait un avertissement en console à chaque lancement */
+    f.setAttribute('allow',(/Firefox\//.test(navigator.userAgent)?'':'autoplay; ')+'fullscreen; gamepad'); /* (2026-12-10, passe debug Vercel) sans « autoplay » sous Firefox, comme la page-cadre PC plus haut */ /* (2026-11-07, finition) plus d'`allowfullscreen` à côté : `allow` le couvre, et Chrome écrivait un avertissement en console à chaque lancement */
     f.src=u+(u.indexOf('?')<0?'?':'&')+'colonne=1';
     f.style.width=L+'px';f.style.height=H+'px';
     /* LE CORPS DU TÉLÉPHONE (2026-10-01, Léo : « le truc iPhone c'est mal mis ») : l'écran collait aux bords de la fenêtre (une
@@ -235,7 +235,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
       if(/^(Space|Arrow|Shift|Escape|Enter)/.test(e.code))e.preventDefault();donne();});});
   });
 })();
-</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
+</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) LES DEUX POLICES AUSSI : posées sans condition en tête de page, elles étaient préchargées par la page-cadre de l'ordi, qui ne dessine aucun texte (FontFace « unloaded » dans son document) ; Chrome et Firefox écrivaient deux « preloaded but not used » en console à chaque visite. Le jeu (l'iframe, l'app, le téléphone) les précharge toujours, au même endroit que three.js. */ /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
 <script>
 /* LA RÉGIE ADSENSE (2026-10-15 soir, Sacha : « branche les vraies pubs sur le site web avec Google AdSense (jeux H5) ») — le chargeur de
    l'Ad Placement API de Google (« H5 Games Ads »), côté page ; le côté jeu (adBreak de type reward → la SECONDE CHANCE) est le bloc
@@ -1965,7 +1965,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px} /* (2026
    la lecture du grand script de ~10 Mo… deux fois (38,6 Mo mesurés, deux tâches longues). Le boîtier, l'iframe et les boutons sont tous
    construits par le <head> (à DOMContentLoaded) : ici le reste du document devient un texte caché, inerte (rien n'est chargé ni exécuté).
    `?cadre=ancien` : la page-cadre d'avant. */
-if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search)){try{if(window.__ccCadrePose)window.__ccCadrePose();}catch(_){}document.write('<plaintext id="ccCadreInerte" hidden style="display:none">');} /* (2026-12-09, passe debug Vercel) le cadre PC est posé AVANT que le reste devienne inerte : l'iframe n'attend plus la fin des ~1 Mo de document */
+if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search)){try{if(window.__ccCadrePose)window.__ccCadrePose();}catch(_){}/* (2026-12-10, passe debug Vercel) le texte inerte (~1 Mo : tout le reste du document) n'a plus de rôle une fois la lecture finie : il est retiré à DOMContentLoaded, au lieu de rester dans le DOM du cadre (et en mémoire) toute la session */document.addEventListener('DOMContentLoaded',function(){var p9=document.getElementById('ccCadreInerte');if(p9)p9.remove();});document.write('<plaintext id="ccCadreInerte" hidden style="display:none">');} /* (2026-12-09, passe debug Vercel) le cadre PC est posé AVANT que le reste devienne inerte : l'iframe n'attend plus la fin des ~1 Mo de document */
 </script>
 <!-- ===== LE VOILE DU DÉPART, EN TÊTE DU CORPS (2026-11-05, Sacha : « des latences sur le serpent de chargement ») =====
      Le serpent (#spCharge) et le voile noir étaient à 625 Ko sur 770 Ko du document, après ~500 Ko de CSS et d'écrans : mesuré au banc (CPU ×4), il n'existait dans la page qu'après
@@ -3033,13 +3033,14 @@ html.misS #gmHead small{line-height:1.6}
    juste au-dessus de la consigne du volant, et s'arrête avant NITRO */
 @media (max-width:360px){
   html #garage.menu #gTop{padding-top:calc(var(--sT) + 92px)}html #garage.menu #gPlayMain .lg{font-size:38px}}
-/* L'ÉTAL (outil de réglage des fruits) : il partage les ids de l'atelier — le strict nécessaire, scopé */
+/* L'ÉTAL (outil de réglage des fruits) : le strict nécessaire, scopé */
+/* (2026-12-10, passe debug Vercel) l'étal (#stall, que plus rien n'ouvre : openStall n'existe plus) portait des DOUBLONS des id de l'atelier (#gTop, #gBottom, #gCard) : ce sont désormais des classes (.stTop, .stBottom, .stCard), le garage garde seul ses id ; display:flex reprend ce que l'étal héritait de #gTop/#gBottom */
 #stall{position:fixed;inset:0;display:none;z-index:60;pointer-events:none;flex-direction:column;justify-content:space-between;font-family:var(--pix);color:var(--tx)}
 #stall.on{display:flex}
-#stall #gTop{flex-direction:row;justify-content:space-between;align-items:center;max-width:none;pointer-events:auto}
+#stall .stTop{display:flex;flex-direction:row;justify-content:space-between;align-items:center;max-width:none;pointer-events:auto}
 #stall .gTitle{font-size:var(--f1);letter-spacing:1px;color:var(--au1)}
-#stall #gBottom{flex-direction:row;align-items:center;max-width:none}
-#stall #gCard{flex:1;display:block;margin:0;padding:14px;background:var(--k2);box-shadow:0 0 0 1px var(--kl)}
+#stall .stBottom{display:flex;flex-direction:row;align-items:center;max-width:none}
+#stall .stCard{flex:1;display:block;margin:0;padding:14px;background:var(--k2);box-shadow:0 0 0 1px var(--kl)}
 #stall #stName{font-size:var(--f3);margin-bottom:10px}
 #stall .stRow{display:flex;justify-content:space-between;font-family:var(--pix);font-size:var(--f1);margin:8px 0 2px}
 #stall .stSlider{width:100%}
@@ -9427,10 +9428,10 @@ html.portesHaut:not(.garLeo):not(.poki) body #garage#garage#garage.on.consoleCac
        l'atelier pour la piste, qui sont deux endroits sans rapport dans la scène. -->
   <div id="gFade" aria-hidden="true"></div>
   <div id="stall">
-    <div id="gTop"><span id="stTitle" class="gTitle">ÉTAL — RÉGLAGE DES FRUITS</span><button id="stClose" class="pbtn pb-cyan pbCarre" aria-label="Fermer"><i class="pxi pxi-croix" aria-hidden="true"></i></button></div>
-    <div id="gBottom">
+    <div class="stTop"><span id="stTitle" class="gTitle">ÉTAL — RÉGLAGE DES FRUITS</span><button id="stClose" class="pbtn pb-cyan pbCarre" aria-label="Fermer"><i class="pxi pxi-croix" aria-hidden="true"></i></button></div>
+    <div class="stBottom">
       <button id="stPrev" class="gNav pbtn pb-cyan pbCarre" aria-label="Fruit précédent"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
-      <div id="gCard">
+      <div class="stCard">
         <div id="stName">POMME</div>
         <div class="stRow"><span>Boost rendu</span><b id="stBoostV">0.50</b></div>
         <input id="stBoost" class="stSlider" type="range" aria-label="Boost rendu" min="0" max="2" step="0.05">
@@ -12887,8 +12888,16 @@ html.pcClavier body.touch #tSteer,html.pcClavier body.touch #tPad{pointer-events
 html.pcClavier body.touch #tSteer #tStick{display:none!important}
 #pcTouches{display:none}
 html.pcClavier #coach .ecScene .main{display:none!important} /* le petit film de l'auto-école : plus de doigt au clavier */
+/* (2026-12-10, passe debug Vercel) LE SURVOL LÀ OÙ IL MANQUAIT : les rayons de la boutique (#gBqCats) et le tiroir d'inventaire (touche I : .ivTab, .ivT) avaient la main de lien mais restaient de marbre sous la souris, quand les cartes et onglets du garage s'éclairent (charte-7-details.css). La barre d'accent du rayon, le survol de .gTab, et la tuile qui monte de 2 px (l'inverse de son :active) ; jamais de filter (il aplatirait le 3D des cartes) */
+@media (hover:hover) and (pointer:fine){
+  html.pcClavier #gBqCats button:not(.on):hover::before{background:var(--bqAcc)}
+  html.pcClavier .ivTab:not(.on):hover{color:var(--tx2);background:rgba(255,255,255,.04)}
+  html.pcClavier .ivT:not(:active):not(.appui):hover{translate:0 -2px}
+}
 html.pcClavier body.touch.play #pcTouches{display:block}
 #pcTouches{position:fixed;inset:0;pointer-events:none;z-index:6;font-family:var(--pix);-webkit-font-smoothing:none}
+/* (2026-12-10, passe debug Vercel) LES RÉGLAGES DU DOIGT : au clavier, VIBRATIONS (aucun vibreur) et MAIN (droitier / gaucher : les commandes au doigt sont effacées) ne réglaient rien de visible */
+html.pcClavier .mLigne:is([data-m="vib"],[data-m="gau"],[data-m="figg"]){display:none!important} /* (2026-12-10, passe debug Vercel) FIGURES aussi : 2 TAPS ⇄ GLISSER règle le geste du pouce sur NITRO, qu'aucune touche ne fait ; au clavier GLISSER ne faisait que cacher le rappel des figures (#fhLeg) */
 #pcTouches .pckDir,#pcTouches .pckNit{position:absolute;bottom:calc(var(--ccB,0px) + 12px);display:flex;flex-direction:column;align-items:center;gap:6px;transition:opacity .25s}
 #pcTouches .pckDir{left:calc(var(--ccL,0px) + 14px);opacity:.62}
 #pcTouches .pckNit{right:calc(var(--hudD,16px) + 10px)}
@@ -12916,6 +12925,9 @@ html.pcClavier body.touch.play #pcTouches{display:block}
 html[data-reduced-motion] #pcTouches.plein .pckEsp:not(.on){animation:none}
 /* debout (une fenêtre plus haute que large) : un peu plus petit */
 @media (orientation:portrait){#pcTouches .pckEsp{min-width:104px;height:28px}#pcTouches .pckK{min-width:24px;height:22px}}
+/* (2026-12-10, passe debug Vercel) LE RAPPEL DES FIGURES AU BORD : en vol, #fhLeg se calait contre la flamme NITRO (hud-leger.css), invisible au clavier — il flottait loin du bord, devant la route ; sans flamme, il rejoint le bord (et le bord gauche en gaucher). Avec ?touches=1, la touche ESPACE tient ce coin : on n'y touche pas */
+html.pcClavier:not(.pckOn) body.touch.play.figVol.figDir:not(.gaucher) #fhLeg{right:calc(var(--hudD) + 8px)} /* (2026-12-10, passe debug Vercel) html.pckOn (pckMonte) au lieu de :has(#pcTouches) : la règle vaut aussi sur Firefox ESR 115 */
+html.pcClavier:not(.pckOn) body.gaucher.touch.play.figVol.figDir #fhLeg{left:calc(var(--hudG) + 8px)}
 </style>
 <style id="reglageImage">
 /* ===== HAUTE / BASSE (2026-11-14, Sacha : « Réglages : plus de MOYENNE, seulement HAUTE (le mieux que le téléphone sait afficher, quelques accrocs acceptés) et BASSE (fluidité optimale) ») =====
@@ -12996,7 +13008,7 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
   <div class="plMods" id="plqMods" role="radiogroup" aria-label="Modeles"></div>
   <div class="plBas"><div class="pbtn plRet" data-p="ret" role="button" tabindex="0" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i><span data-fr="RETOUR">RETOUR</span></div><div class="pbtn pb-gold big plOk" data-p="ok" role="button" tabindex="0"><i class="pxi pxi-coche" aria-hidden="true"></i><span data-fr="VALIDER">VALIDER</span></div></div>
 </div></div>
-<div id="overlay" role="region" aria-label="Menu principal CASH CAR"><!-- (2026-11-05, Opus : jury INT-02) plus role="button" : VoiceOver ne voyait qu'UN bouton à la place de tout le menu (aucun clic n'y lance rien : le logo est un jouet, voir menu-logo.js) -->
+<div id="overlay" role="main" aria-label="Menu principal CASH CAR"><!-- (2026-12-10, passe debug Vercel) role="main" au lieu de "region" : le menu d'accueil devient LE repère principal du jeu (Lighthouse : « Document does not have a main landmark » en mode Mobile, où le jeu n'est pas dans le cadre) ; même nom, aucun code ne lit ce rôle --><!-- (2026-11-05, Opus : jury INT-02) plus role="button" : VoiceOver ne voyait qu'UN bouton à la place de tout le menu (aucun clic n'y lance rien : le logo est un jouet, voir menu-logo.js) -->
   <div id="mEmbers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <h1><span class="lg gold" data-t="CASH">CASH</span><span class="lg grad" data-t="CAR">CAR</span></h1>
   <div id="tagline">cours après le cash · ne tombe jamais</div>
@@ -13468,7 +13480,7 @@ function feuilleFerme(el,cls){ if(!el||!el.classList.contains(cls))return; try{u
   if(document.documentElement.getAttribute('data-reduced-motion')==='1'){el.classList.remove(cls,'sortant');return;}
   el.classList.add('sortant'); el._fermeT=setTimeout(function(){el.classList.remove(cls,'sortant');},el._sortMs||170); }
 function modale(o){return new Promise(function(res){
-  const m=document.getElementById('modale'),c=document.getElementById('modC'),b=m.querySelector('.modB');
+  const m=document.getElementById('modale'),c=document.getElementById('modC'),b=m.querySelector('.modB'),fo9=PC_CLAVIER?document.activeElement:null; /* (2026-12-10, passe debug Vercel) au clavier, l'élément qui avait le focus avant la fenêtre (la ligne de pause, la ligne des réglages) : il le retrouve quand la fenêtre se ferme */
   m.classList.toggle('facC6',!!o.cartes); // (2026-10-14, charte 6) les boutons en CARTES
   m.classList.toggle('bienv',o.cls==='bienv'); // (2026-10-16) LA QUESTION DE BIENVENUE (bienvMontre) a son habillage
   let ck=m.querySelector('.modCoche');if(ck)ck.remove();ck=null; // (2026-10-16) `o.coche` : une case « NE PLUS ME DEMANDER » sous les cartes, rendue dans `coche`
@@ -13479,13 +13491,14 @@ function modale(o){return new Promise(function(res){
   document.getElementById('modT').textContent=TR(o.titre);document.getElementById('modX').textContent=o.texte?TR(o.texte):'';
   c.style.display=o.champ!=null?'':'none';c.value=o.champ||'';c.readOnly=!!o.lecture;
   b.innerHTML='';
-  for(const k of o.boutons){const e=document.createElement('div');e.className='pbtn '+(k.cls||'pb-cyan');e.setAttribute('role','button');
+  for(const k of o.boutons){const e=document.createElement('div');e.className='pbtn '+(k.cls||'pb-cyan');e.setAttribute('role','button');if(PC_CLAVIER){e.tabIndex=0;e.addEventListener('keydown',function(ev){if(ev.code!=='Enter'&&ev.code!=='Space')return;ev.preventDefault();ev.stopPropagation();if(!ev.repeat)e.click();});} /* (2026-12-10, passe debug Vercel) LES BOUTONS DE LA FENÊTRE AU CLAVIER : sans tabindex ni écouteur, seul Échap (le dernier bouton, l'annulation) répondait ; VALIDER, QUITTER, RECOMMENCER, EFFACER restaient à la souris. Entrée ou Espace pressent le bouton focalisé, une seule fois (la garde « arme » des boutons rouges reste celle du clic) *//* (2026-12-10, passe debug Vercel) le second écouteur Entrée (le même correctif posé deux fois, html.pcClavier = PC_CLAVIER) est retiré : Entrée pressait chaque bouton DEUX fois (deux clics sonores, deux fermetures) */
     e.innerHTML=(k.ic?pxi(k.ic):'')+'<span>'+TR(k.l)+'</span>'+(k.sous?'<small>'+TR(k.sous)+'</small>':''); // (2026-10-14) k.sous : la promesse d'une carte
     const arme=k.cls==='pb-red'; // (2026-09-26, charte v4) EFFACER / QUITTER / RECOMMENCER s'arment après 420 ms : le 2e tap d'un double appui tombe dans le vide
     if(arme){e.classList.add('arme');setTimeout(function(){e.classList.remove('arme');},420);}
-    e.addEventListener('click',function(ev){ev.stopPropagation();if(e.classList.contains('arme')){hap(6);return;}uiClic(k.cls==='pb-red'?'danger':(k.v||o.cls==='bienv')?'':'retour');try{c.blur();}/* (2026-10-16) un bouton v:0 de la question de bienvenue est un CHOIX, pas un ANNULER */catch(_){}feuilleFerme(m,'on');res({v:k.v,texte:c.value,coche:!!(ck&&ck.classList.contains('on'))});});b.appendChild(e);}
-  feuilleOuvre(m,'on');try{typeof sfx==='function'&&sfx('ui.modale');}catch(e){}
+    e.addEventListener('click',function(ev){ev.stopPropagation();if(e.classList.contains('arme')){hap(6);return;}uiClic(k.cls==='pb-red'?'danger':(k.v||o.cls==='bienv')?'':'retour');try{c.blur();}/* (2026-10-16) un bouton v:0 de la question de bienvenue est un CHOIX, pas un ANNULER */catch(_){}feuilleFerme(m,'on');if(fo9&&fo9!==document.body)setTimeout(function(){try{const a9=document.activeElement;if((!a9||a9===document.body||m.contains(a9))&&fo9.isConnected&&fo9.getClientRects().length)fo9.focus({preventScroll:true});}catch(_){}},(m._sortMs||170)+40); /* (2026-12-10, passe debug Vercel) rendu APRÈS l'animation de fermeture : essayé dans le clic, la ligne de pause encore cachée sous la fenêtre refusait le focus (constaté au banc : le focus restait sur la page) ; seulement si rien d'autre ne l'a pris entre-temps */res({v:k.v,texte:c.value,coche:!!(ck&&ck.classList.contains('on'))});});b.appendChild(e);}
+  feuilleOuvre(m,'on');try{typeof sfx==='function'&&sfx('ui.modale');}catch(e){}if(PC_CLAVIER&&o.champ==null)setTimeout(function(){try{const bs=b.querySelectorAll('.pbtn');if(m.classList.contains('on')&&bs.length)bs[bs.length-1].focus({preventScroll:true});}catch(_){}},60); /* (2026-12-10, passe debug Vercel) au clavier, le focus va au DERNIER bouton, l'annulation (comme Échap) : Entrée n'efface ni ne quitte jamais par mégarde, Maj+Tab atteint le bouton qui confirme */
   if(o.champ!=null)setTimeout(function(){try{c.focus();if(o.lecture)c.select();}catch(e){}},60);
+  else if(document.documentElement.classList.contains('pcClavier')){try{const bs9=b.querySelectorAll('.pbtn');if(bs9.length)bs9[bs9.length-1].focus({preventScroll:true});}catch(e){}} /* (2026-12-10, passe debug Vercel) au clavier, la fenêtre s'ouvre le focus sur son DERNIER bouton, l'annulation (comme Échap) : Maj+Tab mène à QUITTER ou RECOMMENCER, et le focus ne reste plus sur la ligne de pause cachée dessous */
 });}
 /* (2026-10-16, Léo : « premier niveau apprentissage : tu mets un message à la première ouverture, bien designé, en cohérence avec le reste du
    jeu, avec une option ne plus répéter ; et seulement si on dit que c'est la première fois qu'on joue, ça lance la partie guidée pour
@@ -15373,7 +15386,7 @@ const POSTE=(function(){
     if(g){const ff9=/Firefox\//.test(navigator.userAgent),x=ff9?null:g.getExtension('WEBGL_debug_renderer_info');puce=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)||''):ff9?String(g.getParameter(g.RENDERER)||''):''; /* (2026-12-10, passe debug Vercel) Firefox : RENDERER rend la même puce, sans l'avertissement « WEBGL_debug_renderer_info is deprecated in Firefox » */const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}}catch(e){}}
   P.puce=puce;
   P.logiciel=/SwiftShader|llvmpipe|softpipe|Software|Basic Render|WARP/i.test(puce);
-  P.faible=/Intel[^,]*\b(HD|UHD) Graphics|\bGMA \d|Mali-|Adreno|PowerVR|VideoCore|Radeon\(?T?M?\)? (HD|R[2-5]) |GeForce (GT|GTS)? ?[2-7]\d\d\b/i.test(puce);
+  P.faible=/Intel[^,]*\b(HD|UHD) Graphics|\bGMA \d|Mali-|Adreno|PowerVR|VideoCore|Radeon\(?T?M?\)? (HD|R[2-5]) |GeForce (GT|GTS)? ?[2-7]\d\d\b/i.test(puce)&&!(/, or similar$/.test(puce)&&/Intel\(R\) HD Graphics(?! \d)|Radeon HD 3200 Graphics/.test(puce)); /* (2026-12-10, passe debug Vercel) FIREFOX ASSAINIT LA PUCE (nom suivi de « , or similar ») : une Intel sans numéro après « Graphics » (Iris Xe, Iris Plus d'Ice Lake, mais aussi les vieilles HD 2000-4600) y devient « Intel(R) HD Graphics », et une AMD sans numéro (« AMD Radeon(TM) Graphics » des Ryzen) « Radeon HD 3200 Graphics ». Ces portables partaient ALLÉGÉ sous Firefox et au MAX sous Chrome : ces deux classes ambiguës laissent décider le banc du processeur et le juge de course */
   /* le petit banc du processeur (le même que PAL : ~4-5 ms sur un ordi récent), UNE fois par poste */
   const banc=function(){try{const N=4096,x=new Float32Array(N),y=new Float32Array(N);let m=1e9;
       const T9=performance.now(); /* (2026-12-09, passe debug Vercel) le meilleur des tours joués pendant 60 ms (4 au moins, 24 au plus) : 4 tours fixes mesuraient surtout l'attente du compilateur optimisant au tout début du script, et un PC puissant pouvait partir ALLÉGÉ ou LÉGER pour de bon */
@@ -15392,7 +15405,7 @@ const POSTE=(function(){
     let r=3,pq=[];
     if(P.faible){r=2;pq.push('puce intégrée');}
     if(P.coeurs&&P.coeurs<=2){r=Math.min(r,1);pq.push(P.coeurs+' cœurs');}
-    else if(P.coeurs&&P.coeurs<=4&&P.mem&&P.mem<=4){r=Math.min(r,2);pq.push(P.coeurs+' cœurs, '+P.mem+' Go');}
+    else if(P.coeurs&&P.coeurs<=4&&P.mem&&P.mem<=4&&!navigator.brave){r=Math.min(r,2);pq.push(P.coeurs+' cœurs, '+P.mem+' Go');} /* (2026-12-10, passe debug Vercel) BRAVE (boucliers par défaut) tire au hasard, à chaque session, les cœurs entre 4 et le vrai nombre et la mémoire entre 4 Go et la vraie : un PC de 8 cœurs et 8 Go tombait sur « 4 cœurs, 4 Go » une session sur dix et partait ALLÉGÉ. Sous Brave, le banc du processeur et la puce décident seuls */
     if(P.banc!=null&&P.banc>=POSTE_BANC[1]){r=Math.min(r,1);pq.push('banc '+P.banc+' ms');}
     else if(P.banc!=null&&P.banc>=POSTE_BANC[0]){r=Math.min(r,2);pq.push('banc '+P.banc+' ms');}
     P.r=r;P.src=pq.length?pq.join(' · '):'poste récent';
@@ -64782,7 +64795,7 @@ function shopRender(){
    promesse tenue quand Apple a encaissé, et alors seulement `shopDonne(i)` pose la caisse. Tant qu'elle n'est pas branchée, ACHETER
    le DIT dans la fenêtre (« BIENTÔT DISPONIBLE ») et ne donne jamais rien. Déjà à toi : ÉQUIPER (l'atelier s'ouvre sur elle). */
 Object.assign(I18N,{"ÉQUIPER":"EQUIP",
-  "Elle t'attend à l'atelier.":"It's waiting for you in the garage.","Les achats ouvriront à la sortie sur l'App Store.":"Purchases open when the game launches on the App Store.","INDISPONIBLE":"UNAVAILABLE","L'achat est indisponible pour le moment.":"Buying is unavailable right now."});
+  "Elle t'attend à l'atelier.":"It's waiting for you in the garage.","Les achats ouvriront à la sortie sur l'App Store.":"Purchases open when the game launches on the App Store.","INDISPONIBLE":"UNAVAILABLE","L'achat est indisponible pour le moment.":"Buying is unavailable right now.","Pas d'achat en vrai argent sur le site.":"No real-money purchases on the website."}); /* (2026-12-10, passe debug Vercel) la phrase du SITE quand ACHETER est refusé dans la fenêtre d'achat d'une caisse en euros : il n'y a pas de pont StoreKit ici, l'achat n'aboutira jamais */
 const SPOP={el:null,src:null,i:-1,t:0};
 function shopPaye(cle){return achatsPaye(cle);} /* (2026-11-07, achats App Store) `cle` = l'index d'une caisse OU 'peinture:<id>' ; LA porte de StoreKit, branchée dans achats-store.js sur window.ccAchat : la promesse n'est tenue QUE quand Apple a encaissé (sans l'app : rejet 'storekit') — jamais avant */
 function shopDonne(i,calme){ // la caisse payée en vrai argent : posée dans `owned`, sans toucher à la banque du jeu ; `calme` (synchro, RESTAURER) : sans la fête
@@ -64824,7 +64837,7 @@ function shopPopEl(){
       if(window.ccAchat)b.classList.remove('off'); /* dans l'app un échec se retente */
       el.classList.add('refus');uiClic('refus');hap([10,40,10]);
       const s=b.querySelector('span');if(s)s.textContent=sansAcc(TR('INDISPONIBLE'));
-      const n=el.querySelector('.spNote');if(n)n.textContent=TR("L'achat est indisponible pour le moment.");
+      const n=el.querySelector('.spNote');if(n)n.textContent=TR((window.ccAchat||EN_APP)?"L'achat est indisponible pour le moment.":"Pas d'achat en vrai argent sur le site."); /* (2026-12-10, passe debug Vercel) SUR LE SITE (ni window.ccAchat ni l'app), « pour le moment » faisait croire qu'un nouvel essai paierait : le visiteur sait maintenant qu'aucun achat en euros ne se fait ici ; dans l'app, la phrase d'avant reste */
     });
   });
   // Échap : c'est la fenêtre qui se ferme — pas l'écran de la boutique (écouteur en CAPTURE, avant celui de la coque)
@@ -65775,6 +65788,7 @@ Object.assign(I18N,{"CONFIDENTIALITÉ":"PRIVACY","LIRE":"READ","FERMER":"CLOSE",
 "SUPPRIMER TES DONNÉES":"DELETE YOUR DATA",
 "DÉSINSTALLER L'APPLICATION EFFACE TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION.":"UNINSTALLING THE APP ERASES ALL GAME DATA. YOU CAN ALSO USE ERASE MY PROGRESS.",
 "CONTACT : 16180contact@gmail.com":"CONTACT: 16180contact@gmail.com",
+"EFFACER LES DONNÉES DE CE SITE DANS TON NAVIGATEUR SUPPRIME TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION.":"CLEARING THIS SITE'S DATA IN YOUR BROWSER DELETES ALL GAME DATA. YOU CAN ALSO USE ERASE MY PROGRESS.",
 /* (2026-11-23, Sacha : la vraie pub dans l'app, AdMob) le texte de l'app qui montre des pubs de Google (confOuvre : AMOB.on) */
 "CASH CAR NE TE DEMANDE AUCUN COMPTE ET NE GARDE AUCUNE DONNÉE SUR UN SERVEUR.":"CASH CAR ASKS FOR NO ACCOUNT AND KEEPS NO DATA ON ANY SERVER.",
 "TA PROGRESSION, TES RÉGLAGES ET TES RECORDS RESTENT SUR TON APPAREIL. LE JEU FONCTIONNE SANS CONNEXION (ALORS SANS PUB).":"YOUR PROGRESS, SETTINGS AND RECORDS STAY ON YOUR DEVICE. THE GAME WORKS OFFLINE (WITHOUT ADS THEN).",
@@ -65791,14 +65805,18 @@ function confOuvre(){
     ['',"EN EUROPE, TU DONNES OU REFUSES TON ACCORD AU PREMIER LANCEMENT ET TU PEUX CHANGER D'AVIS DANS RÉGLAGES › CHOIX DES PUBS. LE SUIVI SE RÈGLE AUSSI DANS LES RÉGLAGES DE L'IPHONE › CONFIDENTIALITÉ › SUIVI. CE QUE GOOGLE FAIT DE CES DONNÉES : LA POLITIQUE DE CONFIDENTIALITÉ DE GOOGLE."]]
     :[['CONFIDENTIALITÉ','CASH CAR NE COLLECTE AUCUNE DONNÉE PERSONNELLE : PAS DE COMPTE, PAS DE PUBLICITÉ, PAS DE TRACEUR, AUCUN TIERS.'],
     ['','TOUT RESTE SUR TON APPAREIL : TA PROGRESSION, TES RÉGLAGES ET TES RECORDS. LE JEU FONCTIONNE SANS CONNEXION.']];
-  T.push(['ACHATS INTÉGRÉS',"CERTAINES VOITURES ET PEINTURES S'ACHÈTENT EN VRAI ARGENT, VIA APPLE : CASH CAR NE REÇOIT NI TON NOM, NI TON MOYEN DE PAIEMENT. LE BOUTON RESTAURER MES ACHATS DEMANDE SEULEMENT À TON APPAREIL CE QUE TU AS DÉJÀ ACHETÉ."],
+  /* (2026-12-10, passe debug Vercel) SUR LE SITE (hors app) : ni achats « via Apple », ni application à désinstaller ; la page dit ce qui est vrai dans un navigateur */
+  if(!EN_APP)T.push(['SUPPRIMER TES DONNÉES',"EFFACER LES DONNÉES DE CE SITE DANS TON NAVIGATEUR SUPPRIME TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION."],['','CONTACT : 16180contact@gmail.com']);
+  else T.push(['ACHATS INTÉGRÉS',"CERTAINES VOITURES ET PEINTURES S'ACHÈTENT EN VRAI ARGENT, VIA APPLE : CASH CAR NE REÇOIT NI TON NOM, NI TON MOYEN DE PAIEMENT. LE BOUTON RESTAURER MES ACHATS DEMANDE SEULEMENT À TON APPAREIL CE QUE TU AS DÉJÀ ACHETÉ."],
     ['SUPPRIMER TES DONNÉES',"DÉSINSTALLER L'APPLICATION EFFACE TOUTES LES DONNÉES DU JEU. TU PEUX AUSSI UTILISER EFFACER MA PROGRESSION."],
     ['','CONTACT : 16180contact@gmail.com']);
   let h='';T.forEach(function(t){if(t[0])h+='<h2>'+TR(t[0])+'</h2>';h+='<p>'+TR(t[1])+'</p>';});
-  f.innerHTML=h+'<div class="confX" role="button">'+TR('FERMER')+'</div>';
-  const ferme=function(e){if(e){e.preventDefault();e.stopPropagation();}if(f.parentNode)f.remove();};
-  f.querySelector('.confX').addEventListener('click',ferme);
-  document.body.appendChild(f);
+  f.innerHTML=h+'<div class="confX" role="button" tabindex="0">'+TR('FERMER')+'</div>';
+  const x9=f.querySelector('.confX'),av9=document.activeElement;
+  const cle9=function(e){if(!f.isConnected){removeEventListener('keydown',cle9,true);return;}if(e.code!=='Escape'&&!((e.code==='Enter'||e.code==='Space')&&document.activeElement===x9))return;if(e.repeat){e.preventDefault();e.stopPropagation();return;}ferme(e);};
+  const ferme=function(e){if(e){e.preventDefault();e.stopPropagation();}removeEventListener('keydown',cle9,true);if(f.parentNode)f.remove();if(PC_CLAVIER&&av9&&av9.isConnected&&av9.focus)try{av9.focus({preventScroll:true});}catch(_){}};
+  x9.addEventListener('click',ferme);addEventListener('keydown',cle9,true); /* (2026-12-10, passe debug Vercel) LA CONFIDENTIALITÉ SE FERME AU CLAVIER : FERMER prend le focus (tabindex 0), Entrée ou Espace dessus et Échap la ferment ; l'écouteur en capture passe avant l'Échap de la coque, qui fermait les réglages ou la pause SOUS la page restée ouverte. Le focus revient ensuite à la ligne CONFIDENTIALITÉ */
+  document.body.appendChild(f);if(PC_CLAVIER)try{x9.focus({preventScroll:true});}catch(_){}
 }
 window.confOuvre=confOuvre;
 /* crochets du banc : on AJOUTE à dbgAchats (jamais de remplacement) */
@@ -77258,7 +77276,7 @@ window.cadeauEtat=cadeauEtat;window.cadeauOuvre=cadeauOuvre;window.jourTexte=jou
 function cadeauLigne(){const el=document.getElementById('mCadeau'),h=document.getElementById('garage');if(!el||!h)return; /* (14/10 ~21 h, Sacha : « enlève cadeau, touche et mission » de l'accueil) le cadeau vit EN TÊTE de l'écran MISSIONS : il ne se montre que MISSIONS ouvert */
   if(!(h.classList.contains('on')&&h.classList.contains('missions'))||typeof cadeauEtat!=='function'){if(!el.hidden)el.hidden=true;return;}
   let e;try{e=cadeauEtat();}catch(x){return;}if(!e||!e.actif){if(!el.hidden)el.hidden=true;return;} /* (2026-10-17, Sacha) pas encore de cadeau (la leçon pas faite, ?cadeau=0, horloge absurde) : la ligne se tait — elle disait « PROCHAIN CADEAU DANS 0 MIN » sans fin */
-  let t;if(e.pret)t=TR('CADEAU PRÊT · TOUCHE');else{const m=Math.max(1,Math.ceil((+e.dansMs||0)/60000)),hh=Math.floor(m/60),mm=m%60;
+  let t;if(e.pret)t=TR(PC_CLAVIER?'CADEAU PRÊT · CLIQUE':'CADEAU PRÊT · TOUCHE'); /* (2026-12-10, passe debug Vercel) sur l'ORDINATEUR on clique : la ligne du cadeau (en tête de MISSIONS) disait le geste du téléphone, comme INV_GESTE9 */else{const m=Math.max(1,Math.ceil((+e.dansMs||0)/60000)),hh=Math.floor(m/60),mm=m%60;
     t=TR('PROCHAIN CADEAU DANS')+' '+(hh?hh+' H '+String(mm).padStart(2,'0'):mm+' MIN');if(e.jour)t=TR('×2 SUR TA 1RE PARTIE')+' · '+t;}
   if((e.serie|0)>1)t=TR('SÉRIE')+' '+(e.serie|0)+' '+TR('JOURS')+' · '+t; /* la SÉRIE de jours (Sacha : « ce qui fait revenir le lendemain ») */
   t=sansAcc(t);const sp=el.querySelector('span');if(sp&&sp.textContent!==t)sp.textContent=t;
@@ -77267,7 +77285,7 @@ try{const el=document.getElementById('mCadeau');if(el)el.addEventListener('click
   if(!e||!e.pret)return;try{uiClic('');}catch(x){}try{hap([10,30,10]);}catch(x){}try{Promise.resolve(cadeauOuvre()).then(cadeauLigne,cadeauLigne);}catch(x){}});
   setInterval(cadeauLigne,1000);}catch(e){}
 ;(function(){const c=document.getElementById('mCadeau'),hd=document.getElementById('gmHead');if(c&&hd)hd.appendChild(c);})(); /* le cadeau en tête de MISSIONS (le clic de GAMEPLAY suit le nœud) */
-try{Object.assign(I18N,{'CADEAU PRÊT · TOUCHE':'GIFT READY · TAP','PROCHAIN CADEAU DANS':'NEXT GIFT IN','×2 SUR TA 1RE PARTIE':'×2 ON YOUR 1ST RUN','SÉRIE':'STREAK','JOURS':'DAYS'});}catch(e){}
+try{Object.assign(I18N,{'CADEAU PRÊT · TOUCHE':'GIFT READY · TAP','CADEAU PRÊT · CLIQUE':'GIFT READY · CLICK','PROCHAIN CADEAU DANS':'NEXT GIFT IN','×2 SUR TA 1RE PARTIE':'×2 ON YOUR 1ST RUN','SÉRIE':'STREAK','JOURS':'DAYS'});}catch(e){}
 Object.assign(I18N,{'CADEAU':'GIFT','Série {n} jours':'{n}-day streak','×2 sur ta 1re partie du jour':'×2 on your 1st run of the day','×2 sur ta 1re partie':'×2 on your 1st run','Prochain ×2 demain':'Next ×2 tomorrow','×2 du jour':'×2 of the day','Série {n}':'Streak {n}'});
 window.dbgJour=function(a){ // (banc) l'état du quotidien. 'demain' = le jour d'après · 'saute' = un jour sauté (+2) · 'hier' = −1 (fuseau) · 'recule' = l'horloge recule de 2 jours · 'auj' = décalage remis à 0 · 'raz' = jour et série effacés · 'compte' = la partie en cours a tenu tMin secondes
   if(a==='demain')JOUR.dec+=1;else if(a==='saute')JOUR.dec+=2;else if(a==='hier')JOUR.dec-=1;else if(a==='recule')JOUR.dec-=2;else if(a==='auj')JOUR.dec=0;
@@ -79051,7 +79069,7 @@ window.dbgFigure=function(id,sens){const F=window.FIG&&FIG.par;if(!F)return 'pas
    Lu aux événements (doigt, souris du cadre de l'ordi), joué par la boucle (`GLI.req`, comme `VEQ.dReq`). Console : `dbgGlisse()`,
    `dbgGlisse('l'|'r'|'u'|'d')` (un glissé sans doigt), `dbgGlisse('on'|'off')`. */
 const GLI={seuil:38,coup:90,req:null,reqT:0,n:0,refus:0,der:null,id:null,x0:0,y0:0,vu:null,el:null,tq:0,fait:false,part:false,coups:0};
-function figGlisseOn(){return !!(SAVE.d&&SAVE.d.figG==='glisse');}
+function figGlisseOn(){return !PC_CLAVIER&&!!(SAVE.d&&SAVE.d.figG==='glisse');} /* (2026-12-10, passe debug Vercel) au clavier la figure est toujours le double-tap ESPACE : un GLISSER déjà gardé dans la sauvegarde ne cache plus le rappel des figures ni n'éteint la direction visée */
 function figGBascule(){SAVE.d.figG=figGlisseOn()?'tap':'glisse';SAVE.flush();figGClasse();}
 function figGClasse(){try{document.body.classList.toggle('figGlisse',figGlisseOn());}catch(e){}}
 figGClasse();
@@ -80464,7 +80482,7 @@ function rvxDemarre(el,n){const R=RVX;R.P.length=0;R.O.length=0;R.F.length=0;R.G
   R.cx=R.cv.getContext('2d');const rc=getComputedStyle(el).getPropertyValue('--rc').trim()||'#fff';
   R.col=n===5?M2RV_ARC:n===4?[rc,'#ff8a3d','#ffd0a0']:n===3?[rc,'#fff3c4','#ffb81f']:[rc,'#ffffff'];
   rvxMesure();if(n===5)rvxEtoiles();if(!R.raf)R.raf=requestAnimationFrame(rvxBoucle);}
-function rvxMesure(){const R=RVX;if(!R.cv)return;const W=innerWidth,H=innerHeight,d=Math.min(window.devicePixelRatio||1,rvxAl()?1.5:2);
+function rvxMesure(){const R=RVX;if(!R.cv)return;const W=innerWidth,H=innerHeight,d=Math.min(window.devicePixelRatio||1,rvxAl()?1.5:3); /* (2026-12-10, passe debug Vercel) LA RÉVÉLATION NETTE SUR L'ORDINATEUR : dans la colonne zoomée la densité vaut l'écran × le zoom du cadre (2,27 à 4,5) ; plafonnée à 2, la toile des particules était étirée. Hors ALLEGE elle monte jusqu'à 3 ; le téléphone (ALLEGE : 1,5) est inchangé */
   if(W!==R.W||H!==R.H||d!==R.dpr){R.W=W;R.H=H;R.dpr=d;R.cv.width=Math.round(W*d);R.cv.height=Math.round(H*d);}
   const a=R.ph.getBoundingClientRect(),b=R.cadre.getBoundingClientRect(),x=R.bx;
   R.w=a.width*(x.x1-x.x0);R.h=a.height*(x.y1-x.y0);R.x=a.left-b.left+a.width*(x.x0+x.x1)/2;R.y=a.top-b.top+a.height*(x.y0+x.y1)/2;}
@@ -81584,11 +81602,11 @@ function ventDessine(kmh,nitro,dt){
 }
 function drawSpeedLines(kmh,nitro,dt){ // speed lines façon anime : traits radiaux fuyant le centre — (2026-10-21) remplacées par LE VENT ci-dessus, sauf ?vent=ancien
   if(!VENT.ancien){if(mobhVentSaute(dt))return;ventDessine(kmh,nitro,mobhChaud()?(mobhVentDt()||dt):dt);return;} /* (2026-10-25, A6) régime chaud : une image sur deux, le calque garde l'image d'avant (rien n'est effacé), le dt s'accumule */
-  const W=slCv.width,H=slCv.height;dt=dt||.016;
+  const K9=slCv._k||1,W=slCv.width/K9,H=slCv.height/K9;dt=dt||.016; /* (2026-12-10, passe debug Vercel) ?vent=ancien en points, comme ventDessine : la toile peut être plus dense (SL_K) */
   const vcL=vCroisiere();
   let k=Math.max(0,(kmh-vcL*.6)/vcL)+(nitro?.6:0); // (2026-09-25) « un peu » en croisière, beaucoup plus au momentum, au boost, en nitro
   slCtx.setTransform(1,0,0,1,0,0);
-  if(k<=.03&&!SL.vivants){if(drawSpeedLines._had){slCtx.clearRect(0,0,W,H);drawSpeedLines._had=false;slCv.style.visibility='hidden';}return;} // rien à tracer : on n'efface le plein écran qu'UNE fois (plus de clearRect/frame à basse vitesse)
+  slCtx.setTransform(K9,0,0,K9,0,0);if(k<=.03&&!SL.vivants){if(drawSpeedLines._had){slCtx.clearRect(0,0,W,H);drawSpeedLines._had=false;slCv.style.visibility='hidden';}return;} // rien à tracer : on n'efface le plein écran qu'UNE fois (plus de clearRect/frame à basse vitesse)
   slCtx.clearRect(0,0,W,H);if(!drawSpeedLines._had){drawSpeedLines._had=true;slCv.style.visibility='visible';} // une écriture de style par TRANSITION, jamais par image
   k=Math.min(1.35,k);
   const cx=W/2,cy=H*.46,m9=Math.min(W,H),cible=Math.floor(k*30);
@@ -81611,7 +81629,7 @@ function drawSpeedLines(kmh,nitro,dt){ // speed lines façon anime : traits radi
     SL.t[i]+=dt;const u=SL.t[i]/SL.T[i];if(u>=1)continue;viv++;
     const ca=Math.cos(SL.a[i]),sa=Math.sin(SL.a[i])*.82,d9=Math.hypot(ca,sa),r=SL.r[i]+SL.v[i]*SL.t[i];
     slCtx.globalAlpha=SL.al[i]*Math.sin(u*3.1416)*Math.min(1,k+.25); // s'allume, file, s'éteint
-    slCtx.setTransform(ca/d9,sa/d9,-sa/d9,ca/d9,cx+ca*r,cy+sa*r);slCtx.drawImage(im9,0,-SL.w[i]*1.5,SL.l[i]*d9,SL.w[i]*3);
+    slCtx.setTransform(ca/d9*K9,sa/d9*K9,-sa/d9*K9,ca/d9*K9,(cx+ca*r)*K9,(cy+sa*r)*K9);slCtx.drawImage(im9,0,-SL.w[i]*1.5,SL.l[i]*d9,SL.w[i]*3);
   }
   SL.vivants=viv;
   slCtx.setTransform(1,0,0,1,0,0);slCtx.globalAlpha=1;slCtx.globalCompositeOperation='source-over';
@@ -81624,15 +81642,15 @@ const NFX_FN=18,NFX_FIL={a:new Float32Array(NFX_FN),r:new Float32Array(NFX_FN),v
 function nfxFiles(dt){
   const S=NFX_FIL,spr=drawSpeedLines.spr;
   if(!VENT.ancien){if(S.arme){S.arme=false;VENT.pic=1;}return;} // LE VENT : l'allumage = une survitesse de l'air, plus une gerbe radiale
-  if(S.arme){S.arme=false;const m9=Math.min(slCv.width,slCv.height),k=NFX.ignK;
+  if(S.arme){S.arme=false;const m9=Math.min(slCv.width,slCv.height)/(slCv._k||1),k=NFX.ignK; /* (2026-12-10, passe debug Vercel) en points (SL_K) */
     for(let i=0;i<NFX_FN;i++){S.a[i]=nfxR()*6.2832;S.r[i]=m9*(.12+nfxR()*.22);S.v[i]=m9*(2.2+nfxR()*1.6)*(.7+.3*k);
       S.t[i]=-nfxR()*.1;S.T[i]=.2+nfxR()*.16;S.l[i]=(180+nfxR()*260)*(.6+.4*k);S.w[i]=.8+nfxR()*1.1;}}
   if(!spr||!drawSpeedLines._had){for(let i=0;i<NFX_FN;i++)S.t[i]+=dt;return;} // calque éteint : rien à dessiner, mais la gerbe s'use quand même
-  const cx=slCv.width/2,cy=slCv.height*.46,im9=nitroBlue?spr.b:spr.c;let on=false;
+  const K9=slCv._k||1,cx=slCv.width/K9/2,cy=slCv.height/K9*.46,im9=nitroBlue?spr.b:spr.c;let on=false; /* (2026-12-10, passe debug Vercel) la gerbe en points sur la toile dense (SL_K) */
   for(let i=0;i<NFX_FN;i++){if(S.t[i]>=S.T[i])continue;S.t[i]+=dt;const u=S.t[i]/S.T[i];if(u<=0||u>=1)continue;if(!on){on=true;slCtx.globalCompositeOperation='lighter';}
     const ca=Math.cos(S.a[i]),sa=Math.sin(S.a[i])*.82,d9=Math.hypot(ca,sa),r=S.r[i]+S.v[i]*S.t[i];
     slCtx.globalAlpha=.55*Math.sin(u*3.1416);
-    slCtx.setTransform(ca/d9,sa/d9,-sa/d9,ca/d9,cx+ca*r,cy+sa*r);slCtx.drawImage(im9,0,-S.w[i]*1.5,S.l[i]*d9,S.w[i]*3);}
+    slCtx.setTransform(ca/d9*K9,sa/d9*K9,-sa/d9*K9,ca/d9*K9,(cx+ca*r)*K9,(cy+sa*r)*K9);slCtx.drawImage(im9,0,-S.w[i]*1.5,S.l[i]*d9,S.w[i]*3);}
   if(on){slCtx.setTransform(1,0,0,1,0,0);slCtx.globalAlpha=1;slCtx.globalCompositeOperation='source-over';}
 }
 let pendingScore=null;
@@ -88578,7 +88596,7 @@ function feteCaisse(i,forceR){
 }
 function feteFin(){clearTimeout(feteT);for(const t of feteTs)clearTimeout(t);feteTs=[];cancelAnimationFrame(feteRaf);feteRaf=0;const o=document.getElementById('feteCaisse');if(o)o.remove();}
 function feteParticules(cv,cfg,col,K){ /* UN canvas, quatre sortes : particules de charge (convergent), étincelles (traînées, additives), confettis, étoiles qui scintillent */
-  const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),g=cv.getContext('2d');if(!g)return;
+  const dpr=Math.min(ALLEGE?2:3,window.devicePixelRatio||1) /* (2026-12-10, passe debug Vercel) LA FÊTE NETTE SUR L'ORDINATEUR : dans la colonne zoomée la densité vaut l'écran × le zoom du cadre (2,27 en 1080p, 3,03 en 1440p, 4,5 en 4K à 150 %) ; plafonnée à 2, la toile des confettis était étirée jusqu'à ×2,27. Hors ALLEGE elle monte jusqu'à 3 ; le téléphone (ALLEGE) garde 2, inchangé */,W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr),g=cv.getContext('2d');if(!g)return;
   const cx=W/2,cy=H*.46,M=Math.min(W,H),teintes=[col,'#ffffff','#ffd75e',col,'#ffffff'],P=[],S=[],C=[],E=[];
   let boom=false,t0=performance.now(),dern=t0;
   function boum(){boom=true;
@@ -91615,7 +91633,8 @@ function garBqUI(){let ui=document.getElementById('gBq');if(ui)return ui;
     +'<button type="button" id="gBqPv" class="bqFl" aria-label="'+sansAcc(TR('PRÉCÉDENT'))+'">'+pxi('gauche')+'</button><button type="button" id="gBqNx" class="bqFl" aria-label="'+sansAcc(TR('SUIVANT'))+'">'+pxi('droite')+'</button>';
   gEl.insertBefore(ui,gEl.firstChild);
   {const ga=document.getElementById('gAct');if(ga&&!document.getElementById('gBqBtn')){const bt=document.createElement('div');bt.id='gBqBtn';bt.setAttribute('role','button');bt.tabIndex=0;ga.appendChild(bt);
-    bt.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on||!GBQ.on)return;uiPop(bt);bqAction();});}}
+    bt.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on||!GBQ.on)return;uiPop(bt);bqAction();});
+    if(PC_CLAVIER)bt.addEventListener('keydown',function(e){if(e.code!=='Enter'&&e.code!=='Space')return;e.preventDefault();e.stopPropagation();if(!e.repeat)bt.click();}); /* (2026-12-10, passe debug Vercel) ACHETER / ÉQUIPER DE LA BOUTIQUE AU CLAVIER : #gBqBtn (div, tabindex 0) n'écoutait que le clic, Entrée sur lui remontait au garage, qui ne fait rien en boutique (shopRet). Sur l'ordinateur à clavier, Entrée ou Espace le pressent par le même clic, une seule fois par appui (la répétition d'une touche tenue n'achète pas deux fois) */}}
   const pan=ui.querySelector('#gBqPan'),ok=function(){return garageOn&&!GAR.go&&!ecranWipe._on&&GBQ.on;};
   ui.querySelector('#gBqCats').addEventListener('click',function(e){const b=e.target.closest&&e.target.closest('button');if(!b)return;e.stopPropagation();if(!ok())return;
     uiPop(b);uiClic('onglet');hap(6);const c=b.getAttribute('data-c');if(c!==GBQ.cat||GBQ.ong!=='cat'){if(c==='figure'&&GBQ.cat!=='figure'){fsRaz();if(bqaPalette()){const S9=figSlots();let d9=0;for(let s=0;s<3;s++)if(!S9[s]){d9=s;break;}FSEL.dir=d9;GBQ.figK=null;}} /* (2026-11-11) version A : on arrive sur un geste visé — le premier emplacement vide — et sans figure regardée */GBQ.cat=c;GBQ.ong='cat';GBQ.rk='';{const t9=c==='achat'?'voiture':c;if(SHOP_CATS.indexOf(t9)>=0&&SHOP.tab!==t9)shopTab(t9);} /* (2026-11-07, chasse TEL-N01) la vedette suit le rayon, comme quand on touche une vitrine (bqEssaie) */bqTourne(c);}});
@@ -93441,6 +93460,7 @@ for(const b9 of document.querySelectorAll('#gOutils [data-go],#gShopBas'))b9.add
   e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on)return;uiPop(b9);uiClic('menu');
   const vers=b9.getAttribute('data-go');window.__setGar=vers==='set'; /* (2026-10-19, Sacha) le ⚙ du garage (voir <style id="garageHaut">) : le ◀ des RÉGLAGES rouvre le garage (le routeur de la coque) */
   ecranWipe(function(){window.__mRetour=vers;closeGarage();});});
+for(const b9 of document.querySelectorAll('#gOutils [data-go]'))b9.addEventListener('keydown',function(e){if(e.code!=='Enter'&&e.code!=='Space')return;e.preventDefault();e.stopPropagation();if(!e.repeat)b9.click();}); /* (2026-12-10, passe debug Vercel) le ⚙ RÉGLAGES et la BOUTIQUE du haut (div tabindex 0) n'avaient pas d'écouteur clavier : Entrée sur eux remontait au garage et lançait JOUER */
 /* LE ⚙ ET L'ŒIL À CÔTÉ DU TROPHÉE (2026-10-19, voir <style id="garageHaut">) : plqGarage recale le trophée en miroir du compte ; on lit sa place
    (4 Hz, garage ouvert) et on la donne au CSS — --ghTx : du bord droit de l'écran au bord GAUCHE du trophée (le ⚙ ajoute lui-même ses 8 px : (2026-11-05, finition) il y avait un « +8 » de trop ici — 16 px entre le trophée et le ⚙, 8 entre le ⚙ et l'œil), --ghTy : son
    milieu. Jamais vu : les valeurs par défaut de la feuille. Écrit seulement si ça change. */
@@ -93831,7 +93851,7 @@ try{if(!/[?&]gcard=ancien\b/.test(location.search)){const c9=$('gCard');if(c9){c
    Banc : `dbgFsel()` rend l'état, `dbgFsel('dir',k)` / `('tri')` / `('part','moi')` les posent. */
 var FSEL={dir:-1,part:'tout',tri:'cat',pick:{},undo:null,tm:0}; /* dir : l'emplacement visé (−1 = tous) · part : tout | moi | acheter · tri : cat | rar | prix · pick : id → le sens choisi d'une figure à deux sens */
 const FS_TRI=['cat','rar','prix'],FS_TRI_N={cat:'ORDRE',rar:'RARETÉ',prix:'PRIX'},FS_COURT=['AVANT','ARRIÈRE','CÔTÉS'];
-try{Object.assign(I18N,{'FIGURES POUR':'TRICKS FOR','TOUCHE POUR ÉQUIPER':'TAP TO EQUIP','TOUT':'ALL','À MOI':'MINE','À ACHETER':'TO BUY','TRI':'SORT','ORDRE':'ORDER','RARETÉ':'RARITY','PRIX':'PRICE','AVANT':'FRONT','ARRIÈRE':'BACK','CÔTÉS':'SIDES',
+try{Object.assign(I18N,{'FIGURES POUR':'TRICKS FOR','TOUCHE POUR ÉQUIPER':'TAP TO EQUIP','CLIQUE POUR ÉQUIPER':'CLICK TO EQUIP','TOUT':'ALL','À MOI':'MINE','À ACHETER':'TO BUY','TRI':'SORT','ORDRE':'ORDER','RARETÉ':'RARITY','PRIX':'PRICE','AVANT':'FRONT','ARRIÈRE':'BACK','CÔTÉS':'SIDES',
   "TOUCHE UNE FIGURE POUR L'ÉQUIPER ICI":'TAP A TRICK TO EQUIP IT HERE','ELLE SE RANGE TOUTE SEULE · OU TOUCHE UN EMPLACEMENT':'IT SLOTS IN BY ITSELF · OR TAP A SLOT','REMPLACE':'REPLACES','AUCUNE FIGURE POUR CE GESTE':'NO TRICK FOR THIS MOVE','RIEN À AFFICHER':'NOTHING TO SHOW','REMIS COMME AVANT':'BACK AS BEFORE'});}catch(e){}
 function fsRang(id){const f=window.FIG&&id&&FIG.par[id];return f?(INV_RANG[cosmRar('figure',f)]||0):-1;} // le rang de rareté d'une figure (−1 : aucune)
 function fsPrix(id){const f=window.FIG&&id&&FIG.par[id];return f?(f.p||0):0;}
@@ -93859,7 +93879,7 @@ function fsBarreHtml(ctx){const bq=ctx==='bq';if(bq||!bq)return ''; /* (2026-11-
   return (FSEL.dir>=0?'<button type="button" class="fsPas on fsCib" data-fs="tout" style="--dc:'+FIG_DC[FSEL.dir]+'" aria-label="'+sansAcc(TR(FIG_FAM[FSEL.dir][0]))+'">'+pxi(FIG_FAM[FSEL.dir][2])+sansAcc(TR(FS_COURT[FSEL.dir]))+pxi('croix')+'</button>':P('tout','TOUT',FSEL.part==='tout'))+(bq?P('moi','À MOI',FSEL.part==='moi',nm)+P('acheter','À ACHETER',FSEL.part==='acheter',na):'')
     +'<button type="button" class="fsPas fsTri" data-fs="tri">'+sansAcc(TR('TRI'))+' '+sansAcc(TR(FS_TRI_N[FSEL.tri]))+'</button>';}
 function fsAideHtml(ctx){if(ctx!=='bq'||FSEL.dir<0||typeof bqaPalette!=='function'||!bqaPalette())return '';const x=FSEL.dir;
-  return '<span class="fsCib2" style="--dc:'+FIG_DC[x]+'">'+pxi(FIG_FAM[x][2])+'<b>'+sansAcc(TR('FIGURES POUR'))+' '+sansAcc(TR(FS_COURT[x]))+'</b></span><em>'+sansAcc(TR('TOUCHE POUR ÉQUIPER'))+'</em>';} /* (2026-11-11) la boutique version A : « ↑ FIGURES POUR AVANT » à la couleur du geste, puis ce qu'on fait */ /* (plus de phrase : le geste visé s'écrit sur la pastille de tête « ↑ AVANT ✕ » — toucher une figure l'y équipe, la retoucher revient à TOUT) */
+  return '<span class="fsCib2" style="--dc:'+FIG_DC[x]+'">'+pxi(FIG_FAM[x][2])+'<b>'+sansAcc(TR('FIGURES POUR'))+' '+sansAcc(TR(FS_COURT[x]))+'</b></span><em>'+sansAcc(TR(PC_CLAVIER?'CLIQUE POUR ÉQUIPER':'TOUCHE POUR ÉQUIPER'))+'</em>';} /* (2026-12-10, passe debug Vercel) sur l'ORDINATEUR on clique : la ligne sous « FIGURES POUR … » disait le geste du téléphone (comme bqaVide) */ /* (2026-11-11) la boutique version A : « ↑ FIGURES POUR AVANT » à la couleur du geste, puis ce qu'on fait */ /* (plus de phrase : le geste visé s'écrit sur la pastille de tête « ↑ AVANT ✕ » — toucher une figure l'y équipe, la retoucher revient à TOUT) */
 /* UNE CASE du dock (hexagone) : son balisage, et sa mise à jour — la même en boutique et à l'inventaire */
 function fsHexHtml(s){return '<button type="button" class="fsHex" data-k="'+s+'" style="--dc:'+FIG_DC[s]+'"><span class="fsCase"><span class="fsIn"></span></span><i class="fsJoy">'+pxi(FIG_FAM[s][2])+'<b></b></i><b class="fsNom"></b></button>';}
 function fsHexMaj(b,S,vide,vu,flash){const s=+b.getAttribute('data-k'),id=S[s],f=id&&FIG.par[id],c=f?rarInfo(cosmRar('figure',f)).c:vide,nm=f?sansAcc(TR(f.n)):sansAcc(TR('VIDE')),ik=(id||'')+c;
@@ -95152,6 +95172,7 @@ document.querySelectorAll('#gInv .ivTab').forEach(function(b){b.addEventListener
   uiPop(b);uiClic('onglet');INV.cat=c;if(GAR_TAB_ANG[c]!=null)garTourneVers(GAR_TAB_ANG[c]); /* comme la console : la caisse TOURNE vers ce qu'on habille (TRAÎNÉES : les tuyères) — (2026-10-24, Léo) elle sautait aux traînées et ne bougeait pas pour le reste */
   const g=$('ivGrille');if(g)g.scrollTop=0;invRender();});});
 $('ivGrille').addEventListener('click',function(e){const t=e.target.closest('.ivT');if(!t)return;e.stopPropagation();invEquipe(+t.getAttribute('data-i'),t);});
+$('ivGrille').addEventListener('keydown',function(e){if(e.code!=='Enter'&&e.code!=='Space')return;const t=e.target&&e.target.closest&&e.target.closest('.ivT');if(!t)return;e.preventDefault();e.stopPropagation();if(!e.repeat){const i9=t.getAttribute('data-i');t.click();if(!t.isConnected){const n9=this.querySelector('.ivT[data-i="'+i9+'"]');if(n9)try{n9.focus({preventScroll:true});}catch(x){}}}}); /* (2026-12-10, passe debug Vercel) LE FOCUS SUIT LA TUILE : équiper une figure change ses emplacements, invRender reconstruit la grille (clé fsCle) et la tuile focalisée disparaissait ; le focus retombait sur la page et Entrée ne répondait plus. Il revient sur la même tuile (data-i) dans la grille neuve */ /* (2026-12-10, passe debug Vercel) LES TUILES DE L'INVENTAIRE AU CLAVIER : role=button et tabindex 0, mais aucun écouteur clavier (le garage avale Entrée tant que l'inventaire est ouvert) ; Entrée ou Espace sur la tuile focalisée l'équipe par son clic, une seule fois */
 $('ivFerme').addEventListener('click',function(e){e.stopPropagation();uiPop(e.currentTarget);uiClic('retour');invFerme();});
 window.dbgInv=function(a,b){if(a==='ouvre')return invOuvre();if(a==='D'){INV.D=+b||.45;return INV.D;}if(a==='cam'){Object.assign(VITRINE_CAM,b||{});return VITRINE_CAM;}if(a==='gabarit')return garGabarit();if(a==='rect'){const r=garCaisseRect();return r&&{x0:Math.round(r.x0),x1:Math.round(r.x1),y0:Math.round(r.y0),y1:Math.round(r.y1)};}if(a==='ferme'){invFerme();return true;}
   if(a==='mvt')return [GAR.vA||0,GAR.vAv||0,GAR.vAc||0,GAR.vD||0]; // (2026-10-05) le banc du tour au doigt : angle, vitesse, cible, décalage
@@ -95249,7 +95270,7 @@ function garAccueil(){ // appelé par le routeur à chaque arrivée sur 'home'
   ecranWipe(function(){if(garageOn||(started&&!gameOver))return;GAR.aMenu=true;openGarage();});
 }
 {const clicM=function(el,f){if(!el)return;el.addEventListener('click',function(e){e.stopPropagation();if(!garageOn||GAR.go||ecranWipe._on)return;uiPop(el);f(el);});
-   el.addEventListener('keydown',function(e){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();el.click();}});};
+   el.addEventListener('keydown',function(e){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)el.click();}});}; /* (2026-12-10, passe debug Vercel) RETOUR ET JOUER DES MISSIONS AU CLAVIER : Entrée sur RETOUR (div atteinte par Tab) faisait son clic puis remontait à l'écouteur du garage, qui lançait garJouer : retour à l'accueil ET départ de la course. La touche s'arrête à son bouton, une fois par appui */
  clicM(document.querySelector('#gmBas .gmHome'),function(){uiClic('retour');garMisRetour();});
  clicM(document.querySelector('#gmHead .c6Ret'),function(){uiClic('retour');garMisRetour();}); // (2026-10-14, charte 6) le ◀ de l'en-tête = HOME (masqué sous c6)             // HOME : le menu (ou la VITRINE, si on en vient)
  clicM(document.querySelector('#gmBas .gmJouer'),function(e){garJouer();});                 // JOUER : la map des PLAY (voir « LE NIVEAU DES PLAY » ; la partie sans fin hors du hub), la mission suivie à l'écran
@@ -95483,7 +95504,8 @@ addEventListener('pointermove',e=>{
 // ⚠ ORBITE BORNÉE À 7,8 m : au-delà on sortait par les murs et on traversait la servante et les
 // piles de pneus. Le décor est rangé POUR ce rayon (rien de posé à moins de 8,3 m du centre).
 addEventListener('wheel',e=>{if(!garageOn||PLQ.on||PLQ.prof)return;if(e.target&&e.target.closest&&e.target.closest('#gTop,#gBottom,#gFlot,#gmBas,#gmListe,#modale,#gInv,#gHub,#gBqPan,#gBqCats,#prof,#plq,#tPanel,#confFen'))return; /* (2026-12-10, passe debug Vercel) la molette sur une liste (inventaire, vitrine du jour, rayons, missions, fenêtre) la fait défiler, elle seule : elle ne zoome plus la caisse derrière. Mêmes zones que le glissé du garage (pointerdown plus haut), plus les listes qui défilent */garageDist=THREE.MathUtils.clamp(garageDist+e.deltaY*.008,4.6,8.6);},{passive:true}); // plafond 7,8→8,6 (2026-09-05) : le zoom arrière par défaut est monté, la molette doit pouvoir suivre
-addEventListener('keydown',e=>{if(!garageOn||ecranWipe._on||PLQ.on||PLQ.prof||window.__introCouvre||document.getElementById('splash'))return; /* (audit p11) l'INTRO DU STUDIO couvre le garage ciel ouvert : Entrée lançait garJouer (caisse lâchée, musique de course) puis start() refusait tant que #splash existe — planté au menu. Même garde que start() */ /* (24/10, relecture : « Espace / I / P agissent-ils sur le garage derrière la plaque ? ») le profil ou l'atelier de la plaque ouverts par-dessus : le clavier ne touche plus le garage dessous (I ouvrait l'inventaire, les flèches changeaient la caisse, Entrée lançait la course) — comme la molette (preuve-clavier-profil) */if(GATL.on&&e.code==='Escape'){e.preventDefault();gAtelier(false);return;}if(INV.on){if(e.code==='Escape'||e.code==='KeyI'){e.preventDefault();invFerme();}return;}if(e.code==='KeyI'&&!e.repeat&&garAtelierLibre()){invOuvre();return;} /* (2026-10-04) L'INVENTAIRE au clavier : I l'ouvre, I ou Échap le referme */ if(e.code==='Escape'){if(!GAR.go&&gEl.classList.contains('missions'))garMisRetour();else if(!GAR.go&&!gEl.classList.contains('menu')&&(gModeM()==='shop'||gModeM()==='tous')){uiClic('retour');gModeVa('shop');} /* (2026-10-12, passe qualité) en BOUTIQUE, Échap = ◀ RETOUR (le même chemin que la touche), pas la sortie du garage */ else if(!GAR.go&&!gEl.classList.contains('menu')){if(window.__mRetour)ecranWipe(closeGarage);else ecranWipe(function(){if(started&&gameOver)accueilRetour();garMode('menu');});}}else if(e.code==='ArrowLeft'){if(!bqaClavier(-1))garageGo(-1);}else if(e.code==='ArrowRight'){if(!bqaClavier(1))garageGo(1);} /* (2026-11-11) en boutique version A, ← → suivent l'ordre AFFICHÉ de la liste (bqaPas), avec le bras et la bande qui se recentre */else if(e.code==='Enter'&&!e.repeat&&!document.querySelector('#modale.on')&&!gEl.classList.contains('shopRet')){e.preventDefault();garJouer();}}); // (passe qualité) pas de JOUER au clavier en BOUTIQUE : la touche JOUER y est masquée · même chemin que les flèches à l'écran (boutique comprise, premium exclues) · (2026-09-29) Entrée = JOUER, comme à l'accueil
+const GTAB={on:false};addEventListener('keydown',function(e){if(e.code==='Tab')GTAB.on=true;},true);addEventListener('pointerdown',function(){GTAB.on=false;},true); /* (2026-12-10, passe debug Vercel) GTAB : vrai quand le joueur se déplace au clavier (Tab), remis à faux au premier clic ou toucher ; lu par la branche Entrée du garage ci-dessous */
+addEventListener('keydown',e=>{if(!garageOn||ecranWipe._on||PLQ.on||PLQ.prof||window.__introCouvre||document.getElementById('splash')||(SPOP.el&&SPOP.el.classList.contains('on')))return; /* (2026-12-10, passe debug Vercel) LA FENÊTRE D'ACHAT D'UNE CAISSE EN € (shopPop) ouverte par ACHETER dans la boutique du garage : I ouvrait l'inventaire et ← → changeaient la caisse derrière elle. Son Échap reste le sien (écouteur en capture, economie/boutique.js) */ /* (audit p11) l'INTRO DU STUDIO couvre le garage ciel ouvert : Entrée lançait garJouer (caisse lâchée, musique de course) puis start() refusait tant que #splash existe — planté au menu. Même garde que start() */ /* (24/10, relecture : « Espace / I / P agissent-ils sur le garage derrière la plaque ? ») le profil ou l'atelier de la plaque ouverts par-dessus : le clavier ne touche plus le garage dessous (I ouvrait l'inventaire, les flèches changeaient la caisse, Entrée lançait la course) — comme la molette (preuve-clavier-profil) */if(GATL.on&&e.code==='Escape'){e.preventDefault();gAtelier(false);return;}if(INV.on){if(e.code==='Escape'||e.code==='KeyI'){e.preventDefault();invFerme();}return;}if(e.code==='KeyI'&&!e.repeat&&garAtelierLibre()){invOuvre();return;} /* (2026-10-04) L'INVENTAIRE au clavier : I l'ouvre, I ou Échap le referme */ if(e.code==='Escape'){if(!GAR.go&&gEl.classList.contains('missions'))garMisRetour();else if(!GAR.go&&!gEl.classList.contains('menu')&&(gModeM()==='shop'||gModeM()==='tous')){uiClic('retour');gModeVa('shop');} /* (2026-10-12, passe qualité) en BOUTIQUE, Échap = ◀ RETOUR (le même chemin que la touche), pas la sortie du garage */ else if(!GAR.go&&!gEl.classList.contains('menu')){if(window.__mRetour)ecranWipe(closeGarage);else ecranWipe(function(){if(started&&gameOver)accueilRetour();garMode('menu');});}}else if(e.code==='ArrowLeft'){if(!bqaClavier(-1))garageGo(-1);}else if(e.code==='ArrowRight'){if(!bqaClavier(1))garageGo(1);} /* (2026-11-11) en boutique version A, ← → suivent l'ordre AFFICHÉ de la liste (bqaPas), avec le bras et la bande qui se recentre */else if(e.code==='Enter'&&GTAB.on&&e.target&&e.target.closest&&e.target.closest('#garage button')){if(e.repeat)e.preventDefault(); /* (2026-12-10, passe debug Vercel) ENTRÉE SUR LE BOUTON ATTEINT PAR TAB : ÉQUIPER, ACHETER, INVENTAIRE, MISSIONS portent un contour de focus (css/politesses.css), mais le preventDefault d'en dessous annulait leur clic et lançait JOUER. Après Tab, le bouton se presse (une fois, la répétition est retenue) ; après un clic de souris, Entrée reste JOUER */}else if(e.code==='Enter'&&!e.repeat&&!document.querySelector('#modale.on')&&!gEl.classList.contains('shopRet')){e.preventDefault();garJouer();}}); // (passe qualité) pas de JOUER au clavier en BOUTIQUE : la touche JOUER y est masquée · même chemin que les flèches à l'écran (boutique comprise, premium exclues) · (2026-09-29) Entrée = JOUER, comme à l'accueil
 
 // ---------- BOUCLE ----------
 const fwdW=new THREE.Vector3(),tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),tmp3=new THREE.Vector3(),mat4=new THREE.Matrix4();
@@ -102192,7 +102214,7 @@ const FILMW=(function(){
   raf=requestAnimationFrame(boucle);
   let vuRev=false;
   window.__ccIntroAuto={lancer:lancer,tapBoule:tapBoule,lance:function(){return lance;},pret:function(){return pretT!==null;},fini:function(){return fini;}}; /* (2026-11-07, banc iPhone automatique : banc-iphone.js touche l'écran titre tout seul ; inerte sinon) */
-  if(FILMW.on)try{FILMW.accroche({cv:cv,sp:sp,SPR:SPR,chCl:chCl,e:function(){return ETS.boule;},boule:function(c,t){dBoule(c,t,ETS.boule||(ETS.boule=geoLabSphere()));},lit:function(){return[tLance,latV,pretT,tapT,presFin,tenuJeu?1:0,bYaw,bPit,bVy,bVp,bDown?1:0,W,H,S,ku,lance?1:0,fini?1:0,casse?1:0,manuel?1:0,bTP];},K:{BOULE_PLACE:BOULE_PLACE,NLUM:NLUM,PRES_FIN:PRES_FIN,TOUCHE_BOULE:TOUCHE_BOULE,PCI_ON:PCI_ON,PCI_60:PCI_60,FIB_GLISSE:FIB_GLISSE,BOULE_ANCIEN:BOULE_ANCIEN,BOULE_PRET_T:BOULE_PRET_T},src:{borne:borne,lisse:lisse,sort3:sort3,halo:halo,pciSaute:pciSaute,dBoule:dBoule,dToucheBoule:dToucheBoule,dAttenteJeu:dAttenteJeu,dPresente:dPresente,rendu0:rendu0}});}catch(e){} /* (2026-11-15, lot SONDEOC, `?plus=filmworker`) le Worker du film reçoit l'état et le TEXTE des fonctions de dessin (voir film-worker.js) */
+  if(FILMW.on)try{FILMW.accroche({cv:cv,sp:sp,SPR:SPR,chCl:chCl,e:function(){return ETS.boule;},boule:function(c,t){dBoule(c,t,ETS.boule||(ETS.boule=geoLabSphere()));},lit:function(){return[tLance,latV,pretT,tapT,presFin,tenuJeu?1:0,bYaw,bPit,bVy,bVp,bDown?1:0,W,H,S,ku,lance?1:0,fini?1:0,casse?1:0,manuel?1:0,bTP];},K:{BOULE_PLACE:BOULE_PLACE,NLUM:NLUM,PRES_FIN:PRES_FIN,TOUCHE_BOULE:TOUCHE_BOULE,INV_GESTE9:INV_GESTE9,PCI_ON:PCI_ON,PCI_60:PCI_60,FIB_GLISSE:FIB_GLISSE,BOULE_ANCIEN:BOULE_ANCIEN,BOULE_PRET_T:BOULE_PRET_T},src:{borne:borne,lisse:lisse,sort3:sort3,halo:halo,pciSaute:pciSaute,dBoule:dBoule,dToucheBoule:dToucheBoule,dAttenteJeu:dAttenteJeu,dPresente:dPresente,rendu0:rendu0}});}catch(e){} /* (2026-11-15, lot SONDEOC, `?plus=filmworker`) le Worker du film reçoit l'état et le TEXTE des fonctions de dessin (voir film-worker.js) */
   window.dbgIntro={TL:TL,construitSon:function(A,t0,d){const r=construitSon(A,t0,d);r.suite();r.acte3();return r;},
     voir:function(t,id){manuel=true;forceId=id||null;if(!lance){lance=true;RM=reduit();eteintTitre();}if(!LOGO||!Object.keys(ETS).length){mesure();prepare();}
       if(t<TL.casse){casse=false;ECL=null;if(vuRev){vuRev=false;sp.id='splash';sp.style.cssText='';}}else if(!casse)casser(TL.casse,true);
@@ -102349,7 +102371,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
   /* ===== MODE GAUCHER (2026-10-28, Léo : « une fonction gaucher pour les gauchers en jeu ») ===== le volant passe à DROITE, la NITRO et les flèches à
      GAUCHE (CSS `body.gaucher`). Le stick garde SA mécanique à l'identique : les x du pouce sont MIROITÉS dans le rectangle du volant (`sL+sR-x`) et le
      braquage lu est renversé — la place au bord, l'arc du pouce, le drift se retrouvent côté droit, comme une image dans un miroir. */
-  let GAU=!!SAVE.d.gaucher; document.body.classList.toggle('gaucher',GAU);
+  let GAU=!!SAVE.d.gaucher&&!PC_CLAVIER; /* (2026-12-10, passe debug Vercel) au clavier, la ligne MAIN est masquée : un GAUCHER gardé dans la sauvegarde ne déplace plus le fil ni les missions */ document.body.classList.toggle('gaucher',GAU);
   const nl=$t('nitroLbl'); if(nl)nl.textContent='NITRO';
   // ⚠ on écrit AUSSI dataset.fr : c'est lui que relit applyLangDOM à chaque bascule de langue —
   // sans ça, changer de langue faisait revenir « molette » sur un écran qui n'en a pas.
@@ -102709,7 +102731,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
        ensuite, chacune de ses deux étapes dans son filet (une panne s'écrit dans la boîte noire, genre « pause »). */
     if(o&&started&&!gameOver&&!paused)togglePause();
     try{if(o)feuilleOuvre(pan,'open');else feuilleFerme(pan,'open');}catch(x){try{window.__ccNote&&window.__ccNote('pause','feuille : '+(x&&x.message));}catch(y){}} // la pause MONTE du bas et y redescend
-    if(o){ try{panSync();}catch(x){try{window.__ccNote&&window.__ccNote('pause','panSync : '+(x&&x.message));}catch(y){}} }
+    if(o){ try{panSync();}catch(x){try{window.__ccNote&&window.__ccNote('pause','panSync : '+(x&&x.message));}catch(y){}} if(PC_CLAVIER)try{const r9=pan.querySelector('.tp.go');if(r9)r9.focus({preventScroll:true});}catch(x){} /* (2026-12-10, passe debug Vercel) au clavier, la pause s'ouvre le focus posé sur REPRENDRE : Entrée reprend, Maj+Tab remonte vers RÉGLAGES, QUITTER, RECOMMENCER */ }
     else if(started&&!gameOver&&paused){ if(compte)repriseCompte(); else togglePause(); } }
   /* LA REPRISE EN 3-2-1 (2026-09-26, audit UX) : REPRENDRE est en BAS de l'écran — le pouce le quittait que la caisse repartait déjà
      à pleine vitesse (le ralenti de reprise est coupé par la règle « aucun ralenti »). Trois temps de 0,3 s, jeu GELÉ : ce n'est
@@ -102822,7 +102844,9 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
       if(!e.touches.length)return; /* dernier doigt levé : le click suit, c'est lui qui agit */
       if(Math.hypot(t.clientX-panX,t.clientY-panY)>=12||!(e.target&&e.target.closest&&e.target.closest('.tp')))return; /* hors d'un bouton : rien n'est retenu ni bloqué */
       panTt=performance.now(); panTapHandler(e); },{passive:false});
-    pan.addEventListener('click',function(e){ if(performance.now()-panTt<700){e.stopPropagation();return;} panTapHandler(e); }); }
+    pan.addEventListener('click',function(e){ if(performance.now()-panTt<700){e.stopPropagation();return;} panTapHandler(e); });
+    if(PC_CLAVIER){pan.querySelectorAll('.tp').forEach(function(t){t.tabIndex=0;t.setAttribute('role','button');});
+      pan.addEventListener('keydown',function(e){if(e.code!=='Enter'||e.repeat||!pan.classList.contains('open')||pan.classList.contains('sortant')||window.__setPause||document.querySelector('#modale.on'))return;const t=e.target&&e.target.closest&&e.target.closest('.tp');if(!t)return;e.preventDefault();e.stopPropagation();t.click();});} /* (2026-12-10, passe debug Vercel) LA PAUSE AU CLAVIER : les lignes .tp n'avaient ni tabindex ni écouteur clavier, si bien que RECOMMENCER, QUITTER, SON, MUSIQUE, IMAGE et RÉGLAGES ne s'atteignaient qu'à la souris. Sur l'ordinateur à clavier seulement, Tab les parcourt et Entrée (une fois, feuille ouverte, ni fenêtre ni réglages complets par-dessus) les presse par le même chemin que le clic. Le tactile ne change pas */ }
   /* ===== L'INCLINAISON (2026-10-27, Léo : « c'est trop dur de jouer en maintenant, le rond donne envie de maintenir ») =====
      Le téléphone se penche comme un volant, sur toutes les poses : droit, couché, retourné. On lit la DIRECTION DU BAS dans le repère de l'écran
      (deviceorientation → vecteur pesanteur, donc ni angle d'Euler ni signe propre à un système) : l'angle de ce vecteur est le volant, qu'on
@@ -103457,6 +103481,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
        navigateur l'annule tout seul si le doigt a glissé (défilement). Même chose pour la souris. */
     mob.addEventListener('click',mHit);
     mob.addEventListener('keydown',function(e){if(e.code!=='Enter'||e.repeat||!e.target||!e.target.matches||!e.target.matches('[data-m][role="button"]'))return;e.preventDefault();e.stopPropagation();e.target.click();}); /* (2026-12-10, passe debug Vercel) ENTRÉE SUR LA TOUCHE QUI A LE FOCUS : GARAGE, RÉGLAGES et ⌂ de l'écran de fin (tabindex 0, contour :focus-visible) n'avaient pas d'écouteur clavier, et Entrée remontait jusqu'à la branche de mort de curseurs.js, qui cliquait REJOUER. La touche focalisée reçoit maintenant son propre clic (mHit, même garde de 600 ms) et Entrée ne remonte plus */
+    if(PC_CLAVIER)mob.querySelectorAll('.mLigne[data-m],[data-m][role="button"]:not([tabindex])').forEach(function(x){x.tabIndex=0;x.setAttribute('role','button');}); /* (2026-12-10, passe debug Vercel) LES LIGNES DES RÉGLAGES AU CLAVIER : LANGUE, IMAGE, SON, MUSIQUE, sauvegarde, AUTO-ÉCOLE, EFFACER… n'avaient ni tabindex ni role : Tab ne s'y posait pas et l'écouteur ci-dessus ne les voyait pas. Sur l'ordinateur à clavier, elles entrent dans l'ordre de Tab et Entrée passe par leur clic (mHit) ; le tactile ne change pas */
     try{bqTap2($t('mDead'),'.pbtn');}catch(e){} /* (2026-12-09, passe debug Vercel) l'écran de fin au deuxième doigt : mort le pouce resté sur le volant (TCTL.fant), REJOUER, CONTINUER, ×2, GARAGE… ne recevaient aucun `click` (iOS n'en fait pas pour un toucher secondaire, voir le ⏸ et la feuille de pause plus haut). bqTap2 (boutique-scene-1.js) en fait un el.click() : mêmes écouteurs, même garde de 600 ms ; un doigt seul garde son clic natif */
   }
   // L'ancien overlay lançait la partie AU MOINDRE CLIC, n'importe où. Avec de vrais écrans, c'est un
@@ -103524,7 +103549,7 @@ function pckMonte(){
   const e=document.createElement('div');e.id='pcTouches';e.setAttribute('aria-hidden','true');
   e.innerHTML='<div class="pckDir"><div class="pckRang"><b class="pckK" data-k="l">◄</b><b class="pckK" data-k="d">▼</b><b class="pckK" data-k="r">►</b></div><span class="pckL" data-fr="TOURNER · ▼ DRIFT">TOURNER · ▼ DRIFT</span></div>'
     +'<div class="pckNit"><span class="pckL" data-fr="NITRO">NITRO</span><b class="pckK pckEsp" data-k="n" data-fr="ESPACE">ESPACE</b></div>';
-  document.body.appendChild(e);PCT.el=e;
+  document.body.appendChild(e);PCT.el=e;document.documentElement.classList.add('pckOn'); /* (2026-12-10, passe debug Vercel) les touches à l'écran sont montées (?touches=1) : css/pc-clavier.css s'y fie au lieu de :has(#pcTouches), absent de Firefox avant 121 (ESR 115) */
   e.querySelectorAll('[data-k]').forEach(function(b){PCT.k[b.dataset.k]=b;});
   try{if(LANG!=='fr')e.querySelectorAll('[data-fr]').forEach(function(s){s.textContent=TR(s.dataset.fr);});}catch(x){}
   PCT.iv=setInterval(pckEtat,100);}

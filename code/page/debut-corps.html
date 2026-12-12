@@ -7,7 +7,7 @@
    la lecture du grand script de ~10 Mo… deux fois (38,6 Mo mesurés, deux tâches longues). Le boîtier, l'iframe et les boutons sont tous
    construits par le <head> (à DOMContentLoaded) : ici le reste du document devient un texte caché, inerte (rien n'est chargé ni exécuté).
    `?cadre=ancien` : la page-cadre d'avant. */
-if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search)){try{if(window.__ccCadrePose)window.__ccCadrePose();}catch(_){}document.write('<plaintext id="ccCadreInerte" hidden style="display:none">');} /* (2026-12-09, passe debug Vercel) le cadre PC est posé AVANT que le reste devienne inerte : l'iframe n'attend plus la fin des ~1 Mo de document */
+if(window.CC_COLONNE&&!/[?&]cadre=ancien\b/.test(location.search)){try{if(window.__ccCadrePose)window.__ccCadrePose();}catch(_){}/* (2026-12-10, passe debug Vercel) le texte inerte (~1 Mo : tout le reste du document) n'a plus de rôle une fois la lecture finie : il est retiré à DOMContentLoaded, au lieu de rester dans le DOM du cadre (et en mémoire) toute la session */document.addEventListener('DOMContentLoaded',function(){var p9=document.getElementById('ccCadreInerte');if(p9)p9.remove();});document.write('<plaintext id="ccCadreInerte" hidden style="display:none">');} /* (2026-12-09, passe debug Vercel) le cadre PC est posé AVANT que le reste devienne inerte : l'iframe n'attend plus la fin des ~1 Mo de document */
 </script>
 <!-- ===== LE VOILE DU DÉPART, EN TÊTE DU CORPS (2026-11-05, Sacha : « des latences sur le serpent de chargement ») =====
      Le serpent (#spCharge) et le voile noir étaient à 625 Ko sur 770 Ko du document, après ~500 Ko de CSS et d'écrans : mesuré au banc (CPU ×4), il n'existait dans la page qu'après
