@@ -9,11 +9,13 @@
    noir bas et large sur ses deux pattes, les jantes anthracite.
    (2026-12-12, 4e passe, Sacha : « les gens ils aiment toujours pas, inspire-toi des autres voitures […] débug-les ») comme LÉONIE et LE TORO NOIR :
    de grandes roues sous une caisse large et basse (JDM.tasse), l'arche qui suit le pneu, les cases à plat, les phares en MÈCHE ; les élargisseurs
-   ne gardent que l'arc du dessus (de profil, les pans du bas faisaient des équerres), les clignotants ovales s'en vont. */
+   ne gardent que l'arc du dessus (de profil, les pans du bas faisaient des équerres), les clignotants ovales s'en vont.
+   (2026-12-12, 5e passe, Sacha : « elles se ressemblent toutes trop […] rajoute des jantes, des espacements, des ailerons différents […] on dirait pas qu'on
+   débloque des nouvelles voitures ») chacune sa discipline. STREET DRIFT : plus d'aileron, LES POTS EN BAMBOU qui montent plus haut que le toit, le menton avancé et son crochet rouge, de gros élargisseurs rivetés, des cales de 6 cm et des jantes à grand bol (lèvre polie, huit branches noires). */
 SHAPES.rotative=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.35,J=.04,SB=.19,ZF=1.18,ZR=-1.245,ZN=2.14,ZT=-2.14,Y=JDM.tasse(R,J,.90);
   const P=K.kit({p:{g:'p',c:0xf7bd14},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
-    g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
+    g:{g:'g',c:0x1c2733},r:{g:'m',c:0xd8202c},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   const ar=JDM.arche(R,J,SB),zs=JDM.stations([ZT,-2.08,-1.98,-.30,.15,.50,1.98,2.07,ZN],ZF,R,ZR,R);
   // le dessus (au milieu) : la poupe courte, la lunette bombée, la double bosse du toit, le pare-brise, le capot bas qui plonge vers le nez pointu
   const yC=z=>Y(L([[ZT,.92],[-2.08,.97],[-1.98,.99],[-1.705,1.00],[-1.455,1.03],[-1.035,1.15],[-.785,1.19],[-.30,1.215],[.15,1.20],[.50,1.07],[.97,.845],[1.39,.79],[1.64,.74],[1.98,.63],[2.07,.57],[ZN,.48]],z)),
@@ -54,17 +56,24 @@ SHAPES.rotative=function(K){
   P.sym(sd=>{
     // LES PHARES ESCAMOTABLES, LEVÉS : le bloc couleur caisse sorti de l'aile (son pied plonge dans le capot), sa mèche allumée devant
     P.box('p',.30,.22,.13,sd*.53,yP,zP,-.05);P.box('K',.27,.085,.02,sd*.53,yP+.055,zP+.066,-.05);P.box('W',.23,.04,.02,sd*.53,yP+.055,zP+.072,-.05);
-    for(const W of [ZF,ZR])JDM.elargi(P,'p',sd,W,R,J,xW(W),.07,.09,SB,1);                                                // LES ÉLARGISSEURS couleur caisse, l'arc du dessus
+    for(const W of [ZF,ZR]){JDM.elargi(P,'p',sd,W,R,J,xW(W),.13,.09,SB,1);                                              // LES GROS ÉLARGISSEURS VISSÉS (les cales de roue les exigent)…
+      const ar=JDM.arche(R,J,SB);for(const [z,y] of [[-ar[2][0],ar[2][1]],[-ar[1][0],ar[1][1]],[0,ar[0][1]],[ar[1][0],ar[1][1]],[ar[2][0],ar[2][1]]])
+        P.box('c',.03,.026,.026,sd*(xW(W)+.135),y+.035,W+z);}                                                              // …et leurs rivets chromés
     for(const [y,l] of [[.28,.17],[.39,.14]])JDM.canard(P,'k',sd,.69,y,2.02,l,.13);                                      // LES DOUBLES CANARDS
     P.box('p',.06,.08,1.30,sd*(xW(0)+.01),SB+.04,-.03);                                                                   // les bas de caisse
   });
-  P.prism('k',[[ZN+.11,.15],[1.86,.15],[1.86,.20],[ZN-.02,.26],[ZN+.11,.20]],1.56,0);                                    // LA LÈVRE AVANT, en coin
+  P.prism('k',[[ZN+.22,.14],[1.86,.14],[1.86,.20],[ZN-.02,.27],[ZN+.22,.18]],1.50,0);                                    // LE MENTON qui avance loin devant le nez
+  P.box('r',.05,.10,.10,-.30,.20,ZN+.10);                                                                                  // le crochet de remorquage rouge
   P.prism('p',[[-1.92,yC(-1.92)-.03],[-2.18,yC(ZT)-.03],[-2.20,yC(ZT)+.075],[-1.90,yC(-1.90)+.02]],1.20,0);               // LA QUEUE DE CANARD
   P.box('k',1.36,.10,.18,0,.25,ZT+.07);                                                                                      // le diffuseur
-  JDM.aileron(P,{z:-1.94,y:Y(1.20),l:1.80,c:.32,inc:.12,kP:'k',joue:[.11,.10],pieds:[.46],base:[yC(-1.80)-.02,-1.80]});  // LE GRAND AILERON, bas et large
+  /* (5e passe, Sacha : « elles se ressemblent toutes trop […] des jantes, des espacements, des ailerons différents ») PAS d'aileron : LES POTS EN BAMBOU,
+     deux tubes chromés qui sortent des coins du bouclier et montent vers le ciel, plus haut que le toit, le bout noir — la seule des six */
+  P.sym(sd=>{const d=new THREE.Vector3(sd*.14,.84,-.52).normalize(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d),l=1.06,b=[sd*.70,.36,ZT+.12];
+    for(const [k,r,l9,t] of [['c',.048,l,l/2],['K',.052,.08,l-.02]]){const g=new THREE.CylinderGeometry(r,r,l9,8);g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
+      g.translate(b[0]+d.x*t,b[1]+d.y*t,b[2]+d.z*t);P.put(k,g,0,0,0);}});
   JDM.cases(P);K.commit(P);
-  return {hl:[.53,yP+.055,zP+.08],tl:tl,wx:.81,wzF:ZF,wzR:-ZR,
-          lpw:{R:R,w:.29,style:'rayons',n:5,jante:0x4d5159,accent:0x4d5159,branches:1}};
+  return {hl:[.53,yP+.055,zP+.08],tl:tl,wx:.87,wzF:ZF,wzR:-ZR,
+          lpw:{R:R,w:.31,style:'rayons',n:8,jante:0xe9ecf0,accent:0x17181c,creux:.10,ecrous:4}};   /* (5e passe) LES JANTES À GRAND BOL : la lèvre polie, huit branches noires au fond, sorties de 6 cm par les cales */
 };
 ECH_POTS.rotative={p:[{t:'rond',r:.05,k:'c',dbl:1,k2:'C',len:.24,pts:[[.46,.37,-2.17],[-.46,.37,-2.17]]}]};
 Object.assign(I18N,{'LA ROTATIVE':'THE ROTARY','Pas de pistons, juste un triangle qui tourne à neuf mille tours. Jaune, basse, et elle ne demande jamais pardon.':'No pistons, just a triangle spinning at nine thousand rpm. Yellow, low, and she never says sorry.'});

@@ -9,9 +9,11 @@
    canards, les bas de caisse et leurs ailettes, le diffuseur à cinq ailettes.
    (2026-12-12, 4e passe, Sacha : « les gens ils aiment toujours pas, inspire-toi des autres voitures […] débug-les ») comme LÉONIE et LE TORO NOIR :
    de grandes roues sous une caisse large et basse (JDM.tasse), l'arche qui suit le pneu, les cases à plat, les phares en MÈCHE ; la lame tenue
-   par deux bielles, les bas de caisse couleur caisse. */
+   par deux bielles, les bas de caisse couleur caisse.
+   (2026-12-12, 5e passe, Sacha : « elles se ressemblent toutes trop […] rajoute des jantes, des espacements, des ailerons différents […] on dirait pas qu'on
+   débloque des nouvelles voitures ») chacune sa discipline. LE TIME ATTACK : l'aileron le plus haut des six, en porte-à-faux, à grandes joues carrées, le capot carbone, la lame géante à joues, les générateurs de tourbillons du toit, des cales et des jantes bronze creusées. */
 SHAPES.foudre=function(K){
-  const U=LPU,L=(t,z)=>U.lin(t,z),R=.37,J=.035,SB=.20,ZF=1.33,ZR=-1.335,ZN=2.30,ZT=-2.30,G=.05,Y=JDM.tasse(R,J,.84);
+  const U=LPU,L=(t,z)=>U.lin(t,z),R=.37,J=.035,SB=.20,ZF=1.33,ZR=-1.335,ZN=2.30,ZT=-2.30,G=.09,Y=JDM.tasse(R,J,.84);
   const P=K.kit({p:{g:'k',c:0x1d58c8},k:{g:'m',c:0x141518},K:{g:'g',c:0x0b0c10},x:{g:'g',c:0x16181d},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
     i:{g:'k',c:0x4c5159},g:{g:'g',c:0x1c2733},W:{g:'l',c:0xf4f8ff},L:{g:'l',c:0xff1f2e},Q:{g:'l',c:0x8a0c18},w:{g:'l',c:0xd9dce0},O:{g:'l',c:0xffa21a}});
   const gonfle=z=>{let f=0;for(const W of [ZF,ZR])f=Math.max(f,U.cl(1-(Math.abs(z-W)-R*.60)/(R*.40+.30),0,1));return G*f;};
@@ -34,6 +36,7 @@ SHAPES.foudre=function(K){
     if(j===0)return 'k';
     if(j===5&&cab(z))return (z>-1.113&&z<.97)?'g':'p';                                                            // les vitres (jusqu'à la dernière tranche de l'habitacle)
     if(j===6&&z>.30&&z<1.10)return 'g';
+    if(j>=5&&z>1.16&&z<2.10)return 'K';                                                                                 // (5e passe) LE CAPOT CARBONE
     if(j===6&&z>-1.557&&z<-.72)return 'g';
     return 'p';});
   // LES FEUX ET LES BOUCHES : des formes de la tôle (voir JDM.forme, JDM.phare)
@@ -50,7 +53,8 @@ SHAPES.foudre=function(K){
   JDM.forme(P,CoR,'k',[[.76,.32,ZT],[-.76,.32,ZT],[-.78,.51,ZT],[.78,.51,ZT]],DR0);                                       // le bas du bouclier, noir (le canon y sort)
   CoF.fin();CoR.fin();
   // ===== LE KIT DU TIME ATTACK =====
-  P.prism('K',[[ZN+.16,.13],[1.96,.13],[1.96,.175],[ZN-.02,.23],[ZN+.16,.175]],1.74,0);                                   // LA LAME EN CARBONE…
+  P.prism('K',[[ZN+.24,.12],[1.96,.12],[1.96,.165],[ZN-.02,.23],[ZN+.24,.165]],1.86,0);                                   // LA LAME EN CARBONE, géante…
+  P.sym(sd=>P.prism('K',[[ZN+.26,.10],[ZN-.30,.10],[ZN-.30,.30],[ZN+.10,.24]],.025,sd*.94));                              // …ses grandes joues
   for(const x of [-.34,.34])P.box('k',.02,.17,.03,x,.243,ZN+.06,-.81);                                                     // …et ses bielles, de la lame au bouclier
   // LA GRANDE ÉCOPE DU CAPOT : un coin noir qui sort du capot, la bouche tournée vers le pare-brise
   P.prism('K',[[2.06,yC(2.06)-.01],[1.50,yC(1.50)-.01],[1.50,yC(1.50)+.075],[1.66,yC(1.66)+.07]],.62,0);
@@ -61,12 +65,14 @@ SHAPES.foudre=function(K){
     P.box('K',.16,.015,.14,sd*(xW(-.62)+.07),SB+.10,-.62,.20,0,sd*.18);                                                    // …et leurs ailettes
   });
   P.box('K',1.56,.14,.28,0,.26,ZT+.10);for(const x of [-.60,-.30,0,.30,.60])P.box('K',.02,.17,.36,x,.225,ZT+.03);        // LE DIFFUSEUR à cinq ailettes
-  // LE GRAND AILERON EN COL DE CYGNE : perché haut, ses joues, son volet
-  JDM.aileron(P,{z:-2.08,y:Y(1.40),l:1.76,c:.36,inc:.10,ep:.04,kP:'K',kV:'K',kJ:'K',kM:'k',volet:1,joue:[.12,.09],cygne:1,pieds:[.40],base:[yC(-1.86)-.01,-1.86]});
+  // (5e passe, Sacha : « des ailerons différents ») L'AILERON DE TIME ATTACK, LE PLUS HAUT DES SIX : perché bien au-dessus du toit, plus large que la caisse,
+  // en porte-à-faux derrière la poupe, deux plans, de GRANDES joues carrées — et sur le toit, la rangée de générateurs de tourbillons
+  JDM.aileron(P,{z:-2.22,y:Y(1.66),l:1.92,c:.42,inc:.10,ep:.04,kP:'K',kV:'K',kJ:'K',kM:'k',volet:1,joue:[.22,.16],cygne:1,lp:.04,pieds:[.42],base:[yC(-1.90)-.01,-1.90]});
+  for(let i=-3;i<=3;i++)P.prism('K',[[-.66,yC(-.66)-.01],[-.84,yC(-.84)-.01],[-.84,yC(-.84)+.06]],.014,i*.13);
   JDM.cases(P);K.commit(P);
   JDM.vernis(K,['k'],.28,60);   /* LE MÉTALLISÉ : le reflet prend la couleur de la laque */
-  return {hl:hl,tl:tl,wx:.785,wzF:ZF,wzR:-ZR,
-          lpw:{R:R,w:.30,style:'rayons',n:6,jante:0xb0843a,accent:0xb0843a,branches:1,ecrous:5}};
+  return {hl:hl,tl:tl,wx:.83,wzF:ZF,wzR:-ZR,
+          lpw:{R:R,w:.32,style:'rayons',n:6,jante:0xb0843a,accent:0xb0843a,creux:.07,ecrous:5}}   /* (5e passe) six branches bronze, creusées de 7 cm, sorties par les cales */;
 };
 ECH_POTS.foudre={p:[{t:'rond',r:.074,k:'h',dbl:1,k2:'C',len:.28,pts:[[-.45,.40,-2.33]]}]};
 Object.assign(I18N,{'LA FOUDRE BLEUE':'THE BLUE LIGHTNING','Quatre roues motrices, quatre feux ronds, et la nuit lui appartient. Quand elle passe, tout le parking se retourne.':'All-wheel drive, four round taillights, and the night is hers. When she rolls by, the whole car park turns around.'});

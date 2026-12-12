@@ -9,7 +9,9 @@
    géante ; les DÉRIVES D'OR des coins du nez ; les bas de caisse et leurs ailettes d'or ; le grand diffuseur ; les jantes OR forgées.
    (2026-12-12, 4e passe, Sacha : « les gens ils aiment toujours pas, inspire-toi des autres voitures […] débug-les ») comme LÉONIE et LE TORO NOIR :
    de grandes roues sous une caisse large et basse (JDM.tasse), l'arche qui suit le pneu, les cases à plat, les phares en MÈCHE ; les élargisseurs
-   carbone laissent place aux ailes GONFLÉES (de profil, ils faisaient des équerres). */
+   carbone laissent place aux ailes GONFLÉES (de profil, ils faisaient des équerres).
+   (2026-12-12, 5e passe, Sacha : « elles se ressemblent toutes trop […] rajoute des jantes, des espacements, des ailerons différents […] on dirait pas qu'on
+   débloque des nouvelles voitures ») chacune sa discipline. LE PROTOTYPE DU MANS : les jantes à turbine or et noir, la prise d'air de toit d'où sort le requin, l'aileron tendu entre deux grandes dérives plantées sur les hanches. */
 SHAPES.symphonie=function(K){
   const U=LPU,L=(t,z)=>U.lin(t,z),R=.39,J=.04,SB=.17,ZF=1.315,ZR=-1.29,ZN=2.25,ZT=-2.25,G=.065,Y=JDM.tasse(R,J,.92);
   const P=K.kit({p:{g:'n',c:0xb0145f},k:{g:'m',c:0x121316},K:{g:'g',c:0x0a0b0e},o:{g:'o',c:0xe0b04a},c:{g:'c',c:0xe9ecf0},C:{g:'k',c:0x9aa0a8},
@@ -65,13 +67,19 @@ SHAPES.symphonie=function(K){
   });
   // L'AILERON DE REQUIN : une dérive couleur caisse qui court du toit au bout du capot moteur, collée à lui
   P.prism('p',[[-.30,yC(-.30)-.01],[-.79,yC(-.79)-.01],[-1.524,yC(-1.524)-.01],[-1.80,yC(-1.80)-.01],[-1.80,yC(-1.80)+.16],[-.70,yC(-.70)+.05]],.04,0);
+  // (5e passe, Sacha : « elles se ressemblent toutes trop ») LE PROTOTYPE DU MANS : LA PRISE D'AIR DE TOIT, couleur caisse, sa bouche noire — le requin en sort
+  P.prism('p',[[.12,yC(.12)-.01],[-.52,yC(-.52)-.01],[-.52,yC(-.52)+.13],[.06,yC(.06)+.075]],.30,0);P.box('K',.24,.05,.02,0,yC(.06)+.045,.067);
   P.box('K',1.62,.17,.30,0,.24,ZT+.12);for(const x of [-.66,-.40,.40,.66])P.box('K',.02,.20,.40,x,.19,ZT+.04);           // LE GRAND DIFFUSEUR
-  // L'AILERON À DEUX PLANS en col de cygne, le plus haut et le plus large des six, ses joues d'or
-  JDM.aileron(P,{z:-2.10,y:Y(1.36),l:1.90,c:.40,inc:.10,ep:.04,kP:'K',kV:'p',kJ:'o',kM:'o',volet:1,joue:[.14,.12],cygne:1,pieds:[.36],base:[yC(-1.86)-.01,-1.86]});
+  // L'AILERON DU MANS : pas de pattes — DEUX GRANDES DÉRIVES couleur caisse plantées sur les hanches, qui filent derrière la poupe, et le plan carbone à deux
+  // étages tendu ENTRE elles, son volet rose ; les bouts des dérives en or
+  const yW=Y(1.30);
+  P.sym(sd=>{P.prism('p',[[-1.30,yS(-1.30)-.03],[-2.20,yS(-2.20)-.03],[-2.44,yW+.06],[-2.02,yW+.10],[-1.66,yS(-1.66)+.12]],.035,sd*.80);
+    P.prism('o',[[-2.44,yW+.06],[-2.40,yW-.05],[-2.10,yW+.06],[-2.02,yW+.10]],.04,sd*.80);});
+  JDM.aileron(P,{z:-2.24,y:yW,l:1.56,c:.40,inc:.10,ep:.04,kP:'K',kV:'p',volet:1,pieds:[],base:[0,0]});
   JDM.cases(P);K.commit(P);
   JDM.vernis(K,['n'],.28,60);   /* LA NACRE ROSE vernie */
   return {hl:hl,tl:tl,wx:.845,wxF:.83,wzF:ZF,wzR:-ZR,
-          lpw:{R:R,w:.31,style:'multi',n:10,jante:0xe2b04a}};
+          lpw:{R:R,w:.31,style:'plis',n:7,jante:0xe2b04a,accent:0x17181c}};   /* (5e passe) LES JANTES À TURBINE des prototypes : sept pales or et noir */
 };
 ECH_POTS.symphonie={p:[{t:'rond',r:.055,n:6,rz:Math.PI/6,k:'o',dbl:1,k2:'C',len:.24,pts:[[0,.60,-2.28],[.12,.46,-2.28],[-.12,.46,-2.28]]}]};
 Object.assign(I18N,{'LA SYMPHONIE':'THE SYMPHONY','Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.':'Five hundred made, a V10 tuned like an orchestra. Pink, black and gold: the only mythic one, and you have to earn her.'});
