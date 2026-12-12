@@ -466,6 +466,72 @@
   },
   {
    "rang": 8,
+   "nom": "habile",
+   "dit": "le cerveau du tout public (81d95bc8ff16) avec une main de clavier deux fois plus vive qu'un joueur",
+   "source": "ml/ecurie/echelle/pilotes/public-c50.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/habile-50079f5b.js",
+   "sha": "50079f5b60514497a01a00dd170817383817bca2",
+   "id": "50079f5b6051",
+   "mesure": {
+    "id": "50079f5b6051",
+    "sha": "50079f5b60514497a01a00dd170817383817bca2",
+    "main": "humain",
+    "palierMoyen": 16.22,
+    "palierMedian": 17,
+    "q1": 13,
+    "q3": 20,
+    "vieMoyenne_s": 283.04,
+    "courses": 32,
+    "ecartees": 0,
+    "coupees": 0,
+    "paliers": [
+     7,
+     19,
+     18,
+     11,
+     14,
+     15,
+     9,
+     15,
+     20,
+     13,
+     17,
+     18,
+     18,
+     22,
+     22,
+     13,
+     20,
+     20,
+     3,
+     8,
+     11,
+     11,
+     28,
+     15,
+     19,
+     17,
+     10,
+     23,
+     24,
+     29,
+     17,
+     13
+    ],
+    "jeu": "e7e1eed4718f",
+    "instrument": "1d38c72b39c3",
+    "date": "2026-12-12T16:39:35.802Z",
+    "source": "ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet (depart 6007104)"
+   },
+   "classe": "B"
+  },
+  {
+   "rang": 9,
    "nom": "rapide",
    "dit": "le cerveau du tout public (81d95bc8ff16) avec une main de clavier sans temps de reaction",
    "source": "ml/ecurie/echelle/pilotes/public-c0.js",
@@ -531,7 +597,7 @@
    "classe": "B"
   },
   {
-   "rang": 9,
+   "rang": 10,
    "nom": "avance",
    "dit": "le cerveau de l'expert du paquet avec une main aux limites humaines (main « machine », une decision toutes les 6 images)",
    "paquet": "expert",
@@ -594,7 +660,7 @@
    "classe": "A"
   },
   {
-   "rang": 10,
+   "rang": 11,
    "nom": "virtuose",
    "dit": "le cerveau du tout public (81d95bc8ff16) avec une main sans delai, aux limites humaines (main « machine », une decision toutes les 6 images) : aucune main de robot",
    "source": "ml/ecurie/echelle/pilotes/public-machine.js",
@@ -658,20 +724,6 @@
     "source": "ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet (depart 6007104)"
    },
    "classe": "S"
-  },
-  {
-   "rang": 11,
-   "nom": "habile",
-   "dit": "le cerveau du tout public (81d95bc8ff16) avec une main de clavier deux fois plus vive qu'un joueur",
-   "source": "ml/ecurie/echelle/pilotes/public-c50.js",
-   "main": {
-    "type": "humain",
-    "decision": 6,
-    "appui": 4
-   },
-   "pilote": "echelle/pilotes/habile-50079f5b.js",
-   "sha": "50079f5b60514497a01a00dd170817383817bca2",
-   "id": "50079f5b6051"
   },
   {
    "rang": 12,
@@ -741,7 +793,7 @@
   "tmax": 900,
   "regime": "allege"
  },
- "ecrit": "2026-12-12T15:43:39.387Z",
+ "ecrit": "2026-12-12T16:39:44.835Z",
  "classes": {
   "E": [
    0,

@@ -18,6 +18,7 @@
    "tout-public"
   ],
   "B": [
+   "habile",
    "rapide"
   ],
   "A": [
@@ -127,9 +128,23 @@
    "aJour": true
   },
   {
-   "niveau": "rapide",
+   "niveau": "habile",
    "classe": "B",
    "rang": 8,
+   "id": "50079f5b6051",
+   "palierVise": 16,
+   "palierMoyen": 16.22,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/habile-50079f5b.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "rapide",
+   "classe": "B",
+   "rang": 9,
    "id": "077d1d427368",
    "palierVise": 19,
    "palierMoyen": 18.59,
@@ -143,7 +158,7 @@
   {
    "niveau": "avance",
    "classe": "A",
-   "rang": 9,
+   "rang": 10,
    "id": "892c70a351e4",
    "palierVise": 24,
    "palierMoyen": 23.81,
@@ -157,7 +172,7 @@
   {
    "niveau": "virtuose",
    "classe": "S",
-   "rang": 10,
+   "rang": 11,
    "id": "2d912712f11f",
    "palierVise": 28,
    "palierMoyen": 28.47,
@@ -169,5 +184,5 @@
    "aJour": true
   }
  ],
- "ecrit": "2026-12-12T15:43:39.407Z"
+ "ecrit": "2026-12-12T16:39:44.856Z"
 }
