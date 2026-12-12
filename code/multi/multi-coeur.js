@@ -432,7 +432,7 @@ MULTI.spectSuivre=function(sens){ /* 0 : le premier ; ±1 : le suivant ou le pr�
   if(l[i].id!==MULTI.spect.id){ MULTI.spect.id=l[i].id; MULTI.spect.snap=true; }
   return l[i];
 };
-MULTI.spectFin=function(){ MULTI.spect=null; };
+MULTI.spectFin=function(){ const S=MULTI.spect; if(S&&S.fov0&&Math.abs(camera.fov-S.fov0)>.01){ camera.fov=S.fov0; camera.updateProjectionMatrix(); } MULTI.spect=null; };
 MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une fois la partie finie : vrai = on dessine */
   const S=MULTI.spect; if(!S||!gameOver)return false;
   let A=S.id?MULTI.autres[S.id]:null;
@@ -444,10 +444,25 @@ MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une
   }
   if(!MULTI._sv){ MULTI._sv={d:new THREE.Vector3(),c:new THREE.Vector3(),v:new THREE.Vector3()}; }
   const V=MULTI._sv,p=A.maille.position;
-  V.d.set(0,0,1).applyQuaternion(A.maille.quaternion); V.d.y=0; if(V.d.lengthSq()<1e-4)V.d.set(0,0,1); V.d.normalize(); /* l'arrière de la voiture, à plat */
-  V.c.copy(p).addScaledVector(V.d,11).y+=4.2;
+  /* (12/12, Sacha : « pourquoi le mode spectateur ne boost pas et ne fait pas de figure ? ») La caméra se plaçait derrière le NEZ de la voiture : quand elle
+     tournait sur elle-même (une figure), la caméra tournait avec elle et la figure ne se voyait pas. Elle se place maintenant derrière sa ROUTE (le sens où
+     elle avance, lissé) : la caisse tourne devant nous. Et sa nitro se sent : la vue s'élargit, la caméra recule et tremble un peu (S.nk). */
+  const R9=A.traj,v9=R9?Math.sqrt(R9.vx*R9.vx+R9.vz*R9.vz):0,d9t=dt||.016;
+  if(v9>8)V.d.set(-R9.vx/v9,0,-R9.vz/v9);
+  else{ V.d.set(0,0,1).applyQuaternion(A.maille.quaternion); V.d.y=0; if(V.d.lengthSq()<1e-4)V.d.set(0,0,1); V.d.normalize(); } /* presque à l'arrêt : l'arrière de la voiture, à plat */
+  if(!S.dir||S.snap)S.dir=V.d.clone(); else{ S.dir.lerp(V.d,Math.min(1,d9t*5)); if(S.dir.lengthSq()<1e-4)S.dir.copy(V.d); S.dir.normalize(); }
+  V.d.copy(S.dir);
+  const e9=A.tampon.length?A.tampon[A.tampon.length-1].e:null,nit9=!!(e9&&e9[11]>0);
+  S.nk=(S.nk||0)+((nit9?1:0)-(S.nk||0))*Math.min(1,d9t*(nit9?7:3));
+  if(!S.fov0)S.fov0=camera.fov;
+  { const f9=S.fov0+9*S.nk+3*Math.min(1,v9/140); if(Math.abs(camera.fov-f9)>.02){ camera.fov=f9; camera.updateProjectionMatrix(); } }
+  V.c.copy(p).addScaledVector(V.d,11+2.6*S.nk).y+=4.2;
+  if(S.nk>.05){ const t9=performance.now()*.001; V.c.x+=Math.sin(t9*47)*.05*S.nk; V.c.y+=Math.sin(t9*61+1.3)*.04*S.nk; }
   if(S.snap||camera.position.distanceTo(V.c)>80){ camera.position.copy(V.c); S.snap=false; }
-  else camera.position.lerp(V.c,Math.min(1,(dt||.016)*6));
+  else{ /* (12/12) la caméra AVANCE d'abord avec la voiture, puis rattrape le reste : avant, elle traînait de (vitesse / 6) mètres — 70 m derrière un bolide à 1500 km/h, qui n'était plus qu'un point, et encore plus loin dès qu'il prenait la nitro */
+    if(S.pp){ V.v.copy(p).sub(S.pp); if(V.v.lengthSq()<60*60)camera.position.add(V.v); } /* du même pas que la voiture À L'ÉCRAN (pas de sa vitesse annoncée : entre deux nouvelles, elle peut ne pas avancer) */
+    camera.position.lerp(V.c,Math.min(1,d9t*6)); }
+  if(!S.pp)S.pp=new THREE.Vector3(); S.pp.copy(p); S.dist=camera.position.distanceTo(p);
   { const d9=camera.position.distanceTo(p); if(d9<9){ camera.position.sub(p).multiplyScalar(9/Math.max(.01,d9)).add(p); } } /* jamais plus près que 9 m : la caisse ne se cache pas sous la caméra (MULTI.PRES) */
   V.v.copy(p).addScaledVector(V.d,-8).y+=1.2;
   camera.up.set(0,1,0); camera.lookAt(V.v);
@@ -460,7 +475,7 @@ MULTI._rAF=function(){ /* sa propre cadence : la boucle du jeu n'est pas touché
 };
 window.dbgMulti=function(){
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff}; }
-  return {on:MULTI.on,lien:MULTI.etatLien,url:MULTI.url,moi:MULTI.moi,phase:MULTI.salle&&MULTI.salle.phase,graine:MULTI.graine,zone:runStats.zones|0,palier:(MULTI.palier0|0)+1,moteur:engTier+1,essai:(MULTI.E&&MULTI.E.essai)||null,
+  return {on:MULTI.on,spect:MULTI.spect?{id:MULTI.spect.id,nitro:+(MULTI.spect.nk||0).toFixed(2),fov:+camera.fov.toFixed(1),dist:Math.round(MULTI.spect.dist||0)}:null,lien:MULTI.etatLien,url:MULTI.url,moi:MULTI.moi,phase:MULTI.salle&&MULTI.salle.phase,graine:MULTI.graine,zone:runStats.zones|0,palier:(MULTI.palier0|0)+1,moteur:engTier+1,essai:(MULTI.E&&MULTI.E.essai)||null,
           carte:MULTI.tirage[0]&&MULTI.tirage[0].carte,decalage:Math.round(MULTI.decalage),rtt:MULTI.rtt,retenue:MULTI._retenue,envoyes:MULTI.mes.envoyes,etats:MULTI.mes.etats,muets:MULTI.mes.muets|0,autres:a,
           jeu:{parti:started,fini:gameOver,pause:paused,mode:mode,kmh:Math.round(vKmh()),pose:(started?MULTI.pose().slice(0,5).map(function(x){ return Math.round(x*10)/10; }):null)}};
 };

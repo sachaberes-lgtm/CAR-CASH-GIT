@@ -208,6 +208,7 @@ function mkJeton(dir){const d=SPIN_D,g=new THREE.Group();
   return g;}
 function spinPose(){ // fin de spawnPickups : AU PLUS un jeton par zone, et seulement si le hasard le veut (souvent non)
   if(!SPIN.on||BALADE||PARK.on||SANDBOX||TUTO.on||SURV.on||SPIN.pose>=SPIN.max||(LVL.cur&&LVL.cur.piste==='tuto'))return;
+  if(MULTI.on)return; /* (12/12, Sacha : « pas de final spin ou de jeton en multi ») aucun jeton sur la route d'une course à plusieurs */
   if(Math.random()>SPIN.pZone)return;
   let ss=-1;for(let k=0;k<8&&ss<0;k++){const c9=L*(.22+Math.random()*.6);let ok=true;
     for(const p of pickups)if(p.pow&&Math.abs(p.s-c9)<60){ok=false;break;}if(ok)ss=c9;}
@@ -489,6 +490,7 @@ function spinDepart(){
   try{spinSprites();toast(spinIco(4,'mini')+' '+sansAcc(TR('DÉPART BOOSTÉ')),true);}catch(e){}try{if(SONV2)sfx('nitro.pleine');}catch(e){}hap([10,30,20]);}
 setInterval(function(){try{ // le guetteur : la machine après l'écran de fin (et l'offre de seconde chance) ; le départ boosté au début d'une partie
   if(!SPIN.on)return;
+  if(MULTI.on){if(SPIN.ouvert)spinFerme();return;} /* (12/12, Sacha : « pas de final spin ou de jeton en multi ») la machine couvrait la course qu'on regarde en spectateur ; ni machine ni départ boosté à plusieurs */
   const enCourse=started&&!gameOver;
   if(enCourse&&!SPIN.enCourse&&!(typeof CHANCE!=='undefined'&&CHANCE.used))spinDepart();SPIN.enCourse=enCourse;
   if(SPIN.ouvert){if(!(started&&gameOver)||garageOn)spinFerme();return;}
