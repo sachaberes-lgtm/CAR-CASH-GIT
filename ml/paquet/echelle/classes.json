@@ -30,6 +30,7 @@
    "aguerri"
   ],
   "S": [
+   "redoutable",
    "virtuose"
   ]
  },
@@ -245,9 +246,23 @@
    "aJour": true
   },
   {
-   "niveau": "virtuose",
+   "niveau": "redoutable",
    "classe": "S",
    "rang": 16,
+   "id": "f9cc2f0ae33d",
+   "palierVise": 25,
+   "palierMoyen": 25.06,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/redoutable-f9cc2f0a.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "virtuose",
+   "classe": "S",
+   "rang": 17,
    "id": "2d912712f11f",
    "palierVise": 28,
    "palierMoyen": 28.47,
@@ -259,5 +274,5 @@
    "aJour": true
   }
  ],
- "ecrit": "2026-12-12T18:19:37.906Z"
+ "ecrit": "2026-12-12T18:59:22.282Z"
 }
