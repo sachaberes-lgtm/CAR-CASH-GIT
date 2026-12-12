@@ -46,6 +46,22 @@ function deClasse(r,classe){
       const L=tous.filter(function(i){ return r.bots[i].classe===CLASSES[kk]; }); if(L.length)return L; } }
   return tous;
 }
+/* (12/12) LE BOND DU PORTAIL, dans les courses déjà enregistrées : la distance e[1] bondit d'une piste entière au changement de zone, puis reste figée jusqu'à ce que
+   la nouvelle piste ait été roulée d'autant (le défaut corrigé dans MULTI.pose, code/multi/multi-coeur.js). Le serveur éliminait ces bots « inactif » et les
+   classait trop loin. On refait la distance pendant le palier figé, avec la vitesse e[9] (m/s), calée pour rejoindre la valeur juste à la fin du palier. */
+function redresser(b){
+  const E=b.e,T=b.t; let n=0;
+  for(let i=1;i<E.length;i++){
+    const J=E[i][1]-E[i-1][1]; if(!(J>400)||E[i][0]===E[i-1][0])continue; /* seulement AU changement de zone : dans une zone, un bond de s est un vrai raccourci du jeu (0,1 s, sans palier) */
+    const F=E[i][1]; let j=i+1; while(j<E.length&&E[j][1]<=F+.05)j++;
+    const cum=[0]; for(let k=i+1;k<=Math.min(j,E.length-1);k++)cum.push(cum[cum.length-1]+Math.max(0,E[k-1][9]||0)*(T[k]-T[k-1])/1000);
+    const tot=cum[cum.length-1],ech=(j<E.length&&tot>1)?Math.min(3,Math.max(.33,J/tot)):1;
+    for(let k=i;k<Math.min(j,E.length);k++)E[k][1]=r2(Math.min(F,F-J+cum[k-i]*ech));
+    n++; i=Math.min(j,E.length)-1;
+  }
+  if(n)b.dist=E[E.length-1][1];
+  return n;
+}
 function lire(dossier){
   const L=[]; let noms=[];
   try{ noms=fs.readdirSync(dossier).filter(function(n){ return /\.json$/i.test(n); }).sort(); }catch(e){ return L; }
@@ -54,7 +70,7 @@ function lire(dossier){
       const d=JSON.parse(fs.readFileSync(path.join(dossier,n),'utf8'));
       if(!d||d.format!==FORMAT||!(d.graine>0)||typeof d.carte!=='string'||!Array.isArray(d.bots))continue;
       const bots=d.bots.filter(function(b){ return b&&Array.isArray(b.t)&&Array.isArray(b.e)&&b.t.length>=2&&b.t.length===b.e.length&&b.e.every(fini)&&b.duree>0; })
-        .map(function(b){ return {nom:String(b.nom||'bot'),classe:classeDe(b),mort:String(b.mort||'chute'),duree:+b.duree,dist:+b.dist||0,t:b.t,e:b.e}; });
+        .map(function(b){ const o={nom:String(b.nom||'bot'),classe:classeDe(b),mort:String(b.mort||'chute'),duree:+b.duree,dist:+b.dist||0,t:b.t,e:b.e}; o.redresse=redresser(o); return o; });
       if(bots.length)L.push({fichier:n,graine:d.graine>>>0,carte:d.carte,palier:Math.max(1,d.palier|0),proto:d.proto|0,jeu:d.jeu||null,piste:d.piste||null,bots:bots});
     }catch(e){ /* un fichier illisible n'arrête pas le serveur : il n'est pas proposé */ }
   }

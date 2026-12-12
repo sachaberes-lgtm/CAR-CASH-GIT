@@ -104995,8 +104995,14 @@ MULTI.recu=function(m){
 /* ----- à chaque image d'une course : la retenue du départ, sa mort, sa pose, les autres ----- */
 MULTI.pose=function(){
   const z=runStats.zones|0,k=function(v,n){ return Math.round(v*n)/n; };
-  if(z!==MULTI._zone){ MULTI._base+=MULTI._sMax; MULTI._sMax=0; MULTI._zone=z; }
-  const sI=(mode==='fall'&&curNear)?lastNearS:s; if(sI>MULTI._sMax)MULTI._sMax=sI;
+  /* (12/12, VU EN COURSE : trois bots et le joueur éliminés « inactif » au même mètre) Au passage d'un portail, le compteur de zones tourne parfois AVANT que `s`
+     reparte de zéro : l'ancien s (toute la piste d'avant) était repris comme avance dans la nouvelle zone. La distance bondissait d'une piste entière, puis
+     restait figée tant que la nouvelle piste n'avait pas été roulée d'autant : fausse avance au classement, et « inactif » au bout de 20 s. On attend donc
+     que s soit vraiment reparti (MULTI._sVieux) avant de le compter. */
+  const sI=(mode==='fall'&&curNear)?lastNearS:s;
+  if(z!==MULTI._zone){ MULTI._base+=MULTI._sMax; MULTI._sMax=0; MULTI._zone=z; MULTI._sVieux=sI>150?sI:null; }
+  if(MULTI._sVieux!=null&&(sI<MULTI._sVieux-100||sI<150||sI>MULTI._sVieux+400))MULTI._sVieux=null; /* reparti de zéro (ou, par sûreté, vraiment en train d'avancer au-delà) */
+  if(MULTI._sVieux==null&&sI>MULTI._sMax)MULTI._sMax=sI;
   const p=carGroup.position,q=carGroup.quaternion;
   return [z,k(MULTI._base+MULTI._sMax,10),k(p.x,100),k(p.y,100),k(p.z,100),k(q.x,1000),k(q.y,1000),k(q.z,1000),k(q.w,1000),k(vKmh()/3.6,10),mode==='fall'?1:0,
     k(nitroOn?nitroHeldT:0,10)]; /* (2026-12-12, chocs) e[11] : la nitro tenue sans interruption (s), pour juger un coup de bélier chez l'autre aussi */

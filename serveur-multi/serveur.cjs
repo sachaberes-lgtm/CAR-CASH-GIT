@@ -41,7 +41,7 @@ const REGLAGES={
   decompteMs:12000,       /* le décompte, une fois que tout le monde a bâti sa piste — (2026-12-12, session ESTHÉTIQUE) 12 s : la présentation de la grille (plans façon Asphalt) puis les CINQ FEUX (code/multi/multi-depart.js) ; était 3000 */
   repriseMs:15000,        /* une coupure de réseau a ce temps pour revenir avant l'élimination */
   coeurMs:5000,           /* battement de cœur : une prise muette deux battements de suite est fermée */
-  inactifMs:20000,        /* en course, sans avancer pendant ce temps : éliminé */
+  inactifMs:30000,        /* en course, sans avancer pendant ce temps : éliminé (12/12 : 20 s → 30 s, des courses enregistrées restent 19 s sans avancer : chute rattrapée, demi-tour) */
   dureeMaxMs:300000,      /* une course qui ne finit pas est tranchée à la distance (filet de sécurité : le couperet de la classe finit la course avant) */
   /* ===== LE COUPERET ET LES CLASSES (2026-12-12, Sacha : « plus tu montes de grade, plus les courses durent longtemps et les éliminations sont espacées »)
      Le dernier en vie (le moins loin) explose à `premier` ms de course, puis toutes les `pas` ms. Table validée par Sacha le 12/12 (note de passation 21,
