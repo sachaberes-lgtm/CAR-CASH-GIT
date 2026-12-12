@@ -566,13 +566,13 @@ MULTI.choix=null;
   };
   MULTI.sur.fin=function(m){
     clearInterval(E.minuterie); E.spectStop(); el('muVign').classList.remove('on');
-    E.apresVerdict(function(){
+    E.apresVerdict(function(){ (MULTI.podiumPuis||function(m9,f9){ f9(); })(m,function(){ /* (12/12 nuit) le PODIUM d'abord (multi-podium.js), puis ce classement */
       const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
       if(mien&&mien.rang===1)E.titreFin('VICTOIRE !','#ffd75e'); else E.titreFin('COURSE TERMINEE','#fff');
       texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
       el('muClassement').innerHTML=cl.map(function(c){ return E.ligne(c,moi,c.rang===1); }).join('');
       E.boutonRejouer(); E.montre('muFin'); E.jaugeFin();
-    });
+    }); });
   };
   MULTI.sur.erreur=function(c){
     const t=ERREURS[c]||('Erreur : '+c);

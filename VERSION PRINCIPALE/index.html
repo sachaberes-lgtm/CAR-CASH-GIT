@@ -107506,7 +107506,7 @@ MULTI.D=(function(){
       D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
     }
     D._imgA=now;
-    if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu; SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
+    if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu||D.nBon; /* (12/12 nuit) la chauffe est lancée dès l'appui au 3e feu, doigt tenu ou non : pour les sons (crans, turbine) elle compte comme tenue */ SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
     if(!avant&&!D.lache)D.lacher(h,t0);
     /* (2026-12-12, Sacha : « il y a marqué faux départ alors qu'il y a pas de faux départ ») tenir le gaz depuis avant les feux ne compte plus comme un appui au 1er feu
        (c'était un MAUVAIS DÉPART d'office pour qui garde le doigt sur la touche) : seul un NOUVEL appui décide ; gaz tenu sans rien d'autre = départ normal. */
@@ -107747,6 +107747,312 @@ MULTI.D=(function(){
   window.dbgDepartGaz=function(){ D.gaz(); return D.dep; };
   window.dbgDepartFigure=function(){ D.figure(); return D.figs.length; };
   return D;
+})();
+/* ===== LE MULTIJOUEUR, LES SONS DE LA LIGNE DE DÉPART (2026-12-12, Sacha : « lance une session de sound design pour le départ » — « ça doit marcher
+   comme Mario Kart : si j'appuie sur nitro dès le 3e feu le moteur doit commencer à chauffer et donner un boost, si j'appuie avant ça doit faire un
+   faux départ ») =====
+   Deux fonctions sur MULTI.D, et rien d'autre de public. Les appels sont dans multi-depart.js, sous garde : `if(D.son)try{ D.son('feu',3); }catch(e){}`.
+     · MULTI.D.son(ev,x) : un événement ponctuel —
+         'presentation'     la grille se montre : l'ambiance (moteur au ralenti, air), un souffle grave qui se lève ;
+         'plan', n          une coupe franche de caméra : un coup sec et discret ;
+         'figure', 0|1|2    toupie / tonneau / salto sur place : le pschitt de la nitro dépensée, le DOUM, le son de la figure (banque), la retombée ;
+         'feu', 1..5        un feu rouge s'allume : le bip du jeu (banque, ui.bip) qui MONTE (0 0 +5 +7 +10 demi-tons : le 3e change de note, c'est
+                            le feu à partir duquel on peut tenir NITRO), le clac du relais, un coup de grosse caisse qui grossit (doublé aux 4e et 5e) ;
+         'faux'             faux départ : le moteur s'étouffe (glissade vers le grave), deux notes de « raté », la flamme qui tousse (banque, nitro.sec),
+                            puis le moteur reste étouffé (teuf-teuf, fumée) jusqu'à 'etourdiFin' ;
+         'go', qualité      les feux s'éteignent : le bip une octave au-dessus du 1er feu, tenu (la résolution), puis selon la qualité —
+                            'parfait' : la détonation (grave qui tombe, claquement) + le grand souffle + l'ULTRA TURBO de la banque ;
+                            'bon' : un coup plus petit + le SUPER TURBO ; 'normal' : un souffle court ; 'mauvais' : trois toux, le moteur reste étouffé ;
+         'etourdiFin'       l'étourdissement finit : le moteur reprend (un coup de gaz), la fumée s'en va ;
+         'fin'              on quitte la ligne de départ : tout s'éteint en fondu (20 ms), tout est arrêté et débranché.
+     · MULTI.D.sonImage(dt,e) : à chaque image, e={chauffe:0..1, tenu, avant}. LA CHAUFFE est LA voix qui tourne (9 nœuds, bâtie une fois) : un moteur
+       (une onde périodique, un filtre, un gain haché par un oscillateur lent) dont le régime, la brillance et le niveau suivent `chauffe`, et un
+       sifflement de turbine (bruit en boucle dans un filtre étroit) qui monte avec elle ; à partir de 0,9 (le départ PARFAIT est acquis), le rupteur (le gain
+       haché à 17 Hz). Quatre crans (0,2 : le BON départ est acquis ; 0,45 ; 0,7 ; 0,9 : le PARFAIT) claquent en montant (banque, drift.charge : le son de
+       charge que le joueur connaît du drift), seulement si NITRO est tenue. Rien n'est alloué par image :
+       huit consignes au plus, envoyées seulement quand la valeur change.
+   Tout passe par le contexte et la sortie du jeu (AC, MASTER : curseur EFFETS, compresseur, limiteur) ; les sons de la banque par sfx(). Le bouton SON
+   (SND.sfx) coupe tout, comme les autres effets. En solo (MULTI.on faux) : rien. La partie est en pause jusqu'au GO : si le contexte dort (onglet
+   quitté pendant le chargement), 'presentation' et 'feu' le réveillent (acReveil) — le joueur a déjà cliqué JOUER.
+   Un garde (1 fois par seconde, seulement tant que quelque chose vit) éteint tout si la ligne de départ a disparu sans 'fin'.
+   La page d'écoute de Sacha charge CE fichier tel quel : maquettes/survivant/son-depart.html. Le banc (rendu hors ligne, niveaux, durées, silence
+   après 'fin') : node outils/multi/son-depart-mesure.cjs.
+   window.dbgDepartSon() : l'état (ce qui tourne, les niveaux, les événements reçus et leur heure) ; dbgDepartSon(ev,x) joue un événement à la main,
+   même en solo ; dbgDepartSon('chauffe',0..1) tient la chauffe à cette valeur (0 la relâche) ; dbgDepartSon('fin') éteint tout. */
+(function(){
+  if(typeof MULTI==='undefined'||!MULTI||!MULTI.D)return;
+  const D=MULTI.D;
+  /* LES NIVEAUX (gains à l'entrée de MASTER), réglés au banc contre les sons de la banque */
+  const N={ral:.018,plein:.075,air:.005,siffle:.06,cale:.045,fumee:.012,reveil:.045,planT:.045,planC:.1,feuT:.055,feuC:.11,pschitt:.07,
+    faux:.085,rate:.06,go:.09,clac:.09,detone:.16,detoneB:.1,souffle:.11,toux:.11,vroum:.1,reprise:.08,bip:.1};
+  const F_RAL=52,R_MAX=3.9,F_BIP=493.9,/* la fondamentale de ui.bip (si4), mesurée au banc */SEUILS=[0,.2,.45,.7,.9],/* les crans de la chauffe : le 1er = le BON départ est acquis (0,2), le 4e = le PARFAIT (0,9), les seuils de multi-depart.js */RUPTEUR=.9,ST_FEU=[0,0,0,5,7,10],ST_CRAN=[0,2,4,7,12];
+  const S={ac:null,dest:null,out:null,V:null,ouvert:false,vifs:[],poign:[],bruit:null,onde:null,amb:false,cale:false,parti:false,feu:0,cran:0,force:false,garde:0,dbgI:0,dbgE:null,
+    recus:{},journal:[],t0:0,images:0,chauffe:0,chMax:0,tenu:false,avant:true,derA:0,goA:0,reprise:0,reveilA:0,planA:-9,muet:0,k:0};
+  const borne=function(v){ return v<0?0:v>1?1:v; };
+  const effets=function(){ try{ return typeof SND==='undefined'||!!SND.sfx; }catch(e){ return true; } };
+  const cachee=function(){ try{ return typeof document!=='undefined'&&!!document.hidden; }catch(e){ return false; } };
+
+  /* ----- le contexte et la sortie du jeu ; rien n'est bâti tant qu'un son ne part pas ----- */
+  const pret=function(){
+    try{
+      const a=(typeof AC!=='undefined')?AC:null, m=(typeof MASTER!=='undefined')?MASTER:null;
+      if(!a||!m||!effets()||cachee())return false;
+      if(typeof sfxOk==='function'?!sfxOk():a.state!=='running')return false;
+      if(S.ac!==a||S.dest!==m){ if(S.out)libere(); S.ac=a; S.dest=m; }
+      if(!S.out){ S.out=a.createGain(); S.out.gain.value=1; S.out.connect(m); garde(); }
+      return true;
+    }catch(e){ return false; }
+  };
+  /* la partie est retenue (en pause) jusqu'au GO : un contexte endormi (onglet quitté pendant le chargement) n'est réveillé par personne avant le 1er toucher */
+  const reveil=function(){
+    try{
+      const a=(typeof AC!=='undefined')?AC:null, n=performance.now();
+      if(!a||a.state==='running'||a.state==='closed'||!effets()||cachee()||n-S.reveilA<1000)return;
+      if(typeof paused!=='undefined'&&paused&&!MULTI._retenue)return; /* une vraie pause : le jeu l'a endormi exprès */
+      S.reveilA=n; if(typeof acReveil==='function')acReveil(a);
+    }catch(e){}
+  };
+  const garde=function(){
+    if(S.garde)return;
+    S.garde=setInterval(function(){
+      try{
+        if(!S.out){ clearInterval(S.garde); S.garde=0; return; }
+        const n=performance.now();
+        if(S.force){ if(n-S.derA>20000&&!(S.chauffe>.004))libere(); return; } /* un essai à la main oublié s'éteint seul */
+        if(!MULTI.on||!D.actif||!effets()||(S.parti&&n-S.goA>8000))libere();
+      }catch(e){}
+    },1000);
+  };
+
+  /* ----- les matières : un tampon de bruit (1,5 s, toujours le même : le banc rend deux fois la même chose) et l'onde du moteur ----- */
+  const bruitBuf=function(){
+    if(S.bruit)return S.bruit;
+    const ac=S.ac, n=Math.floor(ac.sampleRate*1.5), b=ac.createBuffer(1,n,ac.sampleRate), d=b.getChannelData(0); let a=1618033;
+    for(let i=0;i<n;i++){ a=(Math.imul(a,1664525)+1013904223)|0; d[i]=(a>>>8)/8388608-1; }
+    return (S.bruit=b);
+  };
+  /* l'oscillateur tourne à la MOITIÉ du régime : ses harmoniques paires font la dent de scie du moteur, les impaires (plus faibles) le grain d'un cylindre sur deux */
+  const onde=function(){
+    if(S.onde)return S.onde;
+    const n=41, re=new Float32Array(n), im=new Float32Array(n);
+    for(let k=1;k<n;k++)im[k]=(k&1)?.42/k:2/k;
+    return (S.onde=S.ac.createPeriodicWave(re,im));
+  };
+  const suit=function(src,a,b){
+    S.vifs.push(src);
+    src.onended=function(){ const i=S.vifs.indexOf(src); if(i>=0)S.vifs.splice(i,1); try{ src.disconnect(); }catch(e){} if(a)try{ a.disconnect(); }catch(e){} if(b)try{ b.disconnect(); }catch(e){} };
+  };
+  /* une note : forme, f0 → f1 (Hz) sur dur secondes, attaque, puis elle s'éteint ; fc = un passe-bas (0 : sans) */
+  const ton=function(t,forme,f0,f1,dur,vol,att,fc){
+    if(S.vifs.length>28)return;
+    const ac=S.ac, o=ac.createOscillator(), g=ac.createGain(); let lp=null;
+    o.type=forme; o.frequency.setValueAtTime(f0,t); if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+(att||.004)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    if(fc){ lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=fc; o.connect(lp); lp.connect(g); }else o.connect(g);
+    g.connect(S.out); o.start(t); o.stop(t+dur+.02); suit(o,g,lp);
+  };
+  /* un souffle : le bruit dans un filtre (type, f0 → f1, Q), attaque puis extinction */
+  const souffle=function(t,dur,vol,type,f0,f1,q,att){
+    if(S.vifs.length>28)return;
+    const ac=S.ac, s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+    s.buffer=bruitBuf(); s.loop=true;
+    f.type=type; f.Q.value=q||.7; f.frequency.setValueAtTime(f0,t); if(f1!==f0)f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+(att||.003)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    s.connect(f); f.connect(g); g.connect(S.out);
+    S.k=(S.k+1)%11; s.start(t,S.k*.127); s.stop(t+dur+.02); suit(s,f,g);
+  };
+  /* un son de la banque, par sfx() (le chef d'orchestre, le recul du mix, le bouton SON) ; rend sa poignée, ou null */
+  const banque=function(id,o){
+    try{
+      if(typeof sfx!=='function')return null;
+      const h=sfx(id,o); if(h){ if(S.poign.length>=16)S.poign.shift(); S.poign.push(h); } return h||null;
+    }catch(e){ return null; }
+  };
+  const enBanque=function(id){ try{ return typeof sfx==='function'&&typeof window!=='undefined'&&!!window.CCSON&&window.CCSON.existe(id); }catch(e){ return false; } };
+  /* la hauteur du bip du jeu (ui.bip), dans la tonalité du morceau qui joue : les notes tenues d'ici s'accordent dessus */
+  const fBip=function(st){ let ton9=0; try{ if(typeof window!=='undefined'&&window.CCSON)ton9=+window.CCSON.etat().ton||0; }catch(e){} return F_BIP*Math.pow(2,(st+ton9)/12); };
+  /* un bip carré (le repli des feux si la banque manque) et la note tenue du GO : la fondamentale et sa quinte, adoucies */
+  const bip=function(t,st,dur,vol){ const f=fBip(st); ton(t,'square',f,f,dur,vol,.004,Math.min(6000,f*4)); };
+  const accord=function(t,st,dur,vol){ const f=fBip(st); ton(t,'square',f,f,dur,vol,.006,Math.min(6000,f*3.2)); ton(t,'triangle',f*1.5,f*1.5,dur*.85,vol*.8,.006,0); };
+
+  /* ----- LA VOIX DU MOTEUR (l'ambiance de la grille, la chauffe, le moteur étouffé) : bâtie une fois, pilotée par sonImage ----- */
+  const voix=function(){
+    if(S.V)return S.V;
+    const ac=S.ac, t=ac.currentTime;
+    const o=ac.createOscillator(), lp=ac.createBiquadFilter(), amp=ac.createGain(), lfo=ac.createOscillator(), lfoG=ac.createGain(),
+      nz=ac.createBufferSource(), bp=ac.createBiquadFilter(), ng=ac.createGain();
+    o.setPeriodicWave(onde()); o.frequency.value=F_RAL*.5;
+    lp.type='lowpass'; lp.frequency.value=420; lp.Q.value=1; amp.gain.value=0;
+    lfo.type='sine'; lfo.frequency.value=6.5; lfoG.gain.value=0;
+    nz.buffer=bruitBuf(); nz.loop=true; bp.type='bandpass'; bp.frequency.value=600; bp.Q.value=.8; ng.gain.value=0;
+    for(const p of [lp.frequency,bp.frequency,lfo.frequency])try{ if('automationRate' in p)p.automationRate='k-rate'; }catch(e){}
+    o.connect(lp); lp.connect(amp); amp.connect(S.out); lfo.connect(lfoG); lfoG.connect(amp.gain);
+    nz.connect(bp); bp.connect(ng); ng.connect(S.out);
+    o.start(t); lfo.start(t); nz.start(t);
+    const V={o:o,lp:lp,amp:amp,lfo:lfo,lfoG:lfoG,nz:nz,bp:bp,ng:ng,c:new Float32Array([F_RAL*.5,420,1,0,6.5,0,600,.8,0])};
+    o.onended=function(){ for(const x of [o,lp,amp,lfo,lfoG,nz,bp,ng])try{ x.disconnect(); }catch(e){} };
+    S.muet=0;
+    return (S.V=V);
+  };
+  /* une consigne, seulement si la valeur a changé (i : sa case dans V.c) */
+  const vers=function(V,p,i,v,tc){
+    const c=V.c[i]; if(Math.abs(v-c)<=.002*(Math.abs(c)+.002))return;
+    V.c[i]=v; try{ p.setTargetAtTime(v,S.ac.currentTime,tc); }catch(e){}
+  };
+  /* la voix se tait (fondu) et s'arrête dans d secondes */
+  const tueVoix=function(d){
+    const V=S.V; if(!V)return; S.V=null;
+    try{
+      const t=S.ac.currentTime, z=Math.max(0,d-.12);
+      V.amp.gain.setTargetAtTime(0,t+z,.02); V.lfoG.gain.setTargetAtTime(0,t+z,.02); V.ng.gain.setTargetAtTime(0,t+z,.02);
+      V.o.stop(t+d+.03); V.lfo.stop(t+d+.03); V.nz.stop(t+d+.03);
+    }catch(e){}
+  };
+  const cran=function(k){
+    if(!banque('drift.charge',{st:ST_CRAN[k],vol:k>=4?-2:-7+k}))souffle(S.ac.currentTime,.05,N.feuT*(.6+.15*k),'bandpass',1800+500*k,1800+500*k,3,.002);
+    if(k>=4)souffle(S.ac.currentTime,.3,N.feuT*.8,'bandpass',5200,7400,2,.01); /* chauffé à fond : une étincelle */
+  };
+
+  D.sonImage=function(dt,e){
+    try{
+      S.images++;
+      if(e){ S.chauffe=+e.chauffe||0; if(S.chauffe>S.chMax)S.chMax=S.chauffe; S.tenu=!!e.tenu; S.avant=!!e.avant; }
+      if(!S.ouvert||(!MULTI.on&&!S.force))return; /* rien avant le 1er événement, rien après 'fin' */
+      const avant=S.avant&&!S.parti, veut=S.cale||(avant&&(S.amb||S.chauffe>.004));
+      if(!S.V){ if(!veut)return; if(!pret()){ reveil(); return; } voix(); }
+      const V=S.V; if(!V||S.ac.currentTime<S.reprise)return;
+      let f=F_RAL,fc=420,q=1,a=0,fl=6.5,pl=0,nf=600,nq=.8,ng=0;
+      if(S.cale){ f=31; fc=520; a=N.cale; fl=8.5; pl=.92; nf=480; nq=.7; ng=N.fumee; } /* étouffé : grave, haché, dans la fumée */
+      else if(avant){
+        const r=borne(S.chauffe), amb=S.amb?N.ral:0, rup=r>=RUPTEUR;
+        f=F_RAL*Math.pow(R_MAX,r); fc=420+2700*Math.pow(r,1.3); q=1+1.6*r;
+        a=amb+(N.plein-amb)*Math.pow(r,.8);
+        fl=rup?17:6.5+.6*S.feu+9*r; pl=rup?.6:.32-.2*Math.min(1,r*3);
+        nf=600*Math.pow(6,r); nq=.8+9*r; ng=(S.amb?N.air*(1+.15*S.feu):0)+N.siffle*r*r;
+        let k=0; while(k<4&&r>=SEUILS[k+1])k++;
+        if(k>S.cran){ S.cran=k; if(S.tenu)cran(k); }
+        else if(k<S.cran&&r<SEUILS[S.cran]-.08)S.cran=k;
+      }
+      vers(V,V.o.frequency,0,f*.5,.04); vers(V,V.lp.frequency,1,fc,.05); vers(V,V.lp.Q,2,q,.05); vers(V,V.amp.gain,3,a,.05);
+      vers(V,V.lfo.frequency,4,fl,.05); vers(V,V.lfoG.gain,5,a*pl,.05); vers(V,V.bp.frequency,6,nf,.05); vers(V,V.bp.Q,7,nq,.05); vers(V,V.ng.gain,8,ng,.06);
+      /* plus rien à faire entendre depuis 0,6 s : la voix est rendue (elle se rebâtit à la prochaine chauffe) */
+      if(veut)S.muet=0; else{ S.muet+=Math.min(.1,+dt||.016); if(S.muet>.6)tueVoix(.05); }
+    }catch(e){}
+  };
+
+  /* ----- les drapeaux d'un événement : ils valent même si le son ne peut pas partir (contexte endormi, SON coupé) ----- */
+  const etat=function(ev,x){
+    S.ouvert=true;
+    if(ev==='presentation'){ S.amb=true; S.parti=false; S.cale=false; S.feu=0; S.cran=0; S.reprise=0; }
+    else if(ev==='feu'){ S.feu=Math.max(1,Math.min(5,x|0)); if(S.feu===1)S.parti=false; }
+    else if(ev==='faux')S.cale=true;
+    else if(ev==='go'){ S.parti=true; S.amb=false; S.goA=performance.now(); S.cale=x==='mauvais'; }
+    else if(ev==='etourdiFin')S.cale=false;
+  };
+  const chauffeBanque=function(){
+    const L=['ui.bip','drift.charge','nitro.sec','turbo.ultra','turbo.super','fig.explose','fig.toupie','fig.tonneau','fig.salto','pose.nette'];
+    try{ if(typeof sonsChauffe==='function')sonsChauffe(L,true); else if(typeof window!=='undefined'&&window.CCSON&&window.CCSON.chauffe)window.CCSON.chauffe(L,true); }catch(e){}
+  };
+  const jouer=function(ev,x){
+    const t=S.ac.currentTime+.004;
+    if(ev==='presentation'){
+      chauffeBanque();
+      souffle(t,1.2,N.reveil,'lowpass',240,1300,.7,.55); ton(t+.5,'sine',74,36,.45,N.planC*1.2,.006,0);
+    }else if(ev==='plan'){
+      if(t-S.planA<.14&&t>=S.planA)return; S.planA=t; /* (l'horloge audio : le banc rend plus vite que le temps) */
+      const h=(x|0)&1; souffle(t,.035,N.planT,'bandpass',h?2100:1700,h?2100:1700,2.2,.002); ton(t,'sine',h?92:80,42,.1,N.planC,.003,0);
+    }else if(ev==='figure'){
+      const k=x===1?1:x===2?2:0, id=['fig.toupie','fig.tonneau','fig.salto'][k];
+      souffle(t,.24,N.pschitt,'bandpass',5200,1500,1.4,.004); /* la nitro dépensée */
+      banque('fig.explose',{var:0,vol:-6});
+      if(k===0){ banque(id,{t:.1,vol:-3}); banque(id,{t:.55,vol:-3,st:2,force:true}); souffle(t+.15,.8,N.pschitt*.6,'bandpass',900,1400,4,.2); } /* deux tours, les pneus qui frottent */
+      else{ banque(id,{t:.18,vol:-3}); banque('pose.nette',{t:1.03,vol:-3}); ton(t+1.03,'sine',88,44,.12,N.planC,.003,0); } /* un tour en l'air, la retombée */
+    }else if(ev==='feu'){
+      const n=S.feu, st=ST_FEU[n];
+      if(enBanque('ui.bip'))banque('ui.bip',{st:st,vol:n-1,force:true}); else bip(t,st,.13,N.bip*(1+.12*n));
+      souffle(t,.03,N.feuT,'bandpass',2600,2600,2.5,.002);
+      ton(t,'sine',88+7*n,44,.17,N.feuC*(.55+.11*n),.003,0);
+      if(n>=4)ton(t+.13,'sine',82+7*n,44,.15,N.feuC*(.4+.08*n),.003,0);
+    }else if(ev==='faux'){
+      ton(t,'sawtooth',230,34,.6,N.faux,.006,900);
+      ton(t+.02,'square',196,196,.17,N.rate,.004,1400); ton(t+.2,'square',138.6,138.6,.36,N.rate,.004,1100);
+      souffle(t,.5,N.toux,'lowpass',1500,260,.8,.01);
+      banque('nitro.sec',{vol:-3});
+    }else if(ev==='go'){
+      const q=(x==='parfait'||x==='bon'||x==='mauvais')?x:'normal';
+      if(S.V&&q!=='mauvais'){ const V=S.V; V.amp.gain.setTargetAtTime(0,t,.025); V.lfoG.gain.setTargetAtTime(0,t,.025); V.ng.gain.setTargetAtTime(0,t,.025); tueVoix(.3); }
+      souffle(t,.05,N.clac,'bandpass',3000,3000,2,.002);
+      if(enBanque('ui.bip'))banque('ui.bip',{st:12,vol:q==='mauvais'?0:4,force:true});
+      accord(t,12,.42,q==='mauvais'?N.go*.55:N.go);
+      if(q==='parfait'){
+        banque('fig.explose',{var:1,vol:-5}); banque('turbo.ultra',{t:.03,vol:-1});
+        ton(t,'sine',170,34,.75,N.detone,.004,0); souffle(t,.22,N.detoneB,'lowpass',2600,300,.7,.003); souffle(t+.04,1.5,N.souffle,'bandpass',420,2600,.9,.25);
+      }else if(q==='bon'){
+        banque('turbo.super',{t:.03,vol:-2});
+        ton(t,'sine',140,45,.4,N.detone*.45,.004,0); souffle(t+.03,.8,N.souffle*.6,'bandpass',500,2000,1,.15);
+      }else if(q==='normal'){
+        souffle(t+.02,.4,N.souffle*.4,'bandpass',600,1500,1.1,.1);
+      }else{
+        for(const d of [.06,.3,.6])souffle(t+d,.13,N.toux,'lowpass',900,300,.9,.008);
+        banque('nitro.sec',{t:.06,vol:-4});
+      }
+    }else if(ev==='etourdiFin'){
+      const V=S.V;
+      if(V){ V.o.frequency.setTargetAtTime(F_RAL*.5*Math.pow(R_MAX,.62),t,.09); V.lp.frequency.setTargetAtTime(1900,t,.08); V.amp.gain.setTargetAtTime(N.vroum,t,.05);
+        V.lfoG.gain.setTargetAtTime(0,t,.03); V.ng.gain.setTargetAtTime(0,t,.05); V.amp.gain.setTargetAtTime(0,t+.36,.08); tueVoix(.95); }
+      souffle(t+.04,.5,N.reprise,'bandpass',500,2200,1.2,.08);
+    }
+  };
+  /* tout s'éteint : la sortie en fondu, les sources arrêtées, les sons de la banque encore à venir ou en cours coupés, la matière rendue */
+  const libere=function(){
+    clearInterval(S.garde); S.garde=0; clearInterval(S.dbgI); S.dbgI=0; S.dbgE=null;
+    const ac=S.ac, out=S.out;
+    try{
+      if(ac&&out){
+        const t=ac.currentTime; out.gain.setTargetAtTime(0,t,.02);
+        for(const s of S.vifs)try{ s.stop(t+.15); }catch(e){}
+        if(S.V){ const V=S.V; S.V=null; try{ V.o.stop(t+.15); V.lfo.stop(t+.15); V.nz.stop(t+.15); }catch(e){} }
+        for(const h of S.poign)try{ if(h&&(h.fin>t||h.t0>t))h.stop(.02); }catch(e){}
+        setTimeout(function(){ try{ out.disconnect(); }catch(e){} },500);
+      }
+    }catch(e){}
+    S.vifs.length=0; S.poign.length=0; S.out=null; S.V=null; S.bruit=null; S.onde=null;
+    S.ouvert=false; S.amb=false; S.cale=false; S.parti=false; S.feu=0; S.cran=0; S.force=false; S.reprise=0; S.muet=0; S.planA=-9;
+  };
+
+  D.son=function(ev,x){
+    try{
+      const n=performance.now(); if(!S.t0)S.t0=n;
+      S.recus[ev]=(S.recus[ev]|0)+1; if(S.journal.length>=60)S.journal.shift(); S.journal.push(Math.round(n-S.t0)+' '+ev+(x!=null?' '+x:''));
+      if(ev==='fin'){ libere(); return; }
+      if(!MULTI.on&&!S.force)return;
+      etat(ev,x);
+      if(!pret()){ if(ev==='presentation'||ev==='feu')reveil(); return; }
+      S.derA=n;
+      jouer(ev,x);
+    }catch(e){}
+  };
+
+  if(typeof window!=='undefined')window.dbgDepartSon=function(ev,x){
+    try{
+      if(ev==='journal0'){ S.recus={}; S.journal.length=0; S.t0=0; S.images=0; S.chMax=0; return 'remis à zéro'; }
+      if(ev==='chauffe'){
+        S.force=true; S.ouvert=true; S.derA=performance.now(); const v=borne(+x||0);
+        if(!S.dbgE)S.dbgE={chauffe:0,tenu:false,avant:true};
+        S.dbgE.chauffe=v; S.dbgE.tenu=v>0;
+        if(!S.dbgI&&!D.actif)S.dbgI=setInterval(function(){ try{ if(S.dbgE){ if(S.dbgE.chauffe>0)S.derA=performance.now(); D.sonImage(.033,S.dbgE); } }catch(e){} },33);
+      }else if(ev!=null){
+        if(ev!=='fin'){ S.force=true; S.derA=performance.now(); }
+        D.son(ev,x);
+      }
+      const V=S.V, a=(typeof AC!=='undefined')?AC:null;
+      return {multi:!!MULTI.on,actif:!!D.actif,force:S.force,son:effets(),contexte:a?a.state:'aucun',sortie:!!S.out,
+        voix:!!V,ambiance:S.amb,etouffe:S.cale,parti:S.parti,feu:S.feu,cran:S.cran,coups:S.vifs.length,banque:S.poign.length,
+        chauffe:+S.chauffe.toFixed(3),chauffeMax:+S.chMax.toFixed(3),tenu:S.tenu,avant:S.avant,images:S.images,
+        niveaux:V?{moteur:+V.c[3].toFixed(4),hache:+V.c[5].toFixed(4),sifflet:+V.c[8].toFixed(4),regimeHz:+(V.c[0]*2).toFixed(1),filtreHz:Math.round(V.c[1])}:null,
+        recus:Object.assign({},S.recus),journal:S.journal.slice()};
+    }catch(e){ return {erreur:String(e&&e.message||e)}; }
+  };
 })();
 /* ===== LE MULTIJOUEUR, LES FLAMMES, LA TRAÎNÉE ET LES AILES DES AUTRES (2026-12-12, Sacha : « des vraies voitures, des vraies traînées, des vraies figures ») =====
    Les voitures des adversaires (MULTI.maille, multi-depart.js : la copie du vrai buildCar) n'avaient ni flamme, ni traînée, ni ailes en vol. Ici, pour chacun :
@@ -109101,13 +109407,13 @@ MULTI.choix=null;
   };
   MULTI.sur.fin=function(m){
     clearInterval(E.minuterie); E.spectStop(); el('muVign').classList.remove('on');
-    E.apresVerdict(function(){
+    E.apresVerdict(function(){ (MULTI.podiumPuis||function(m9,f9){ f9(); })(m,function(){ /* (12/12 nuit) le PODIUM d'abord (multi-podium.js), puis ce classement */
       const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
       if(mien&&mien.rang===1)E.titreFin('VICTOIRE !','#ffd75e'); else E.titreFin('COURSE TERMINEE','#fff');
       texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
       el('muClassement').innerHTML=cl.map(function(c){ return E.ligne(c,moi,c.rang===1); }).join('');
       E.boutonRejouer(); E.montre('muFin'); E.jaugeFin();
-    });
+    }); });
   };
   MULTI.sur.erreur=function(c){
     const t=ERREURS[c]||('Erreur : '+c);
@@ -109446,6 +109752,717 @@ function ligueDuPilote(){try{const P=PILOTE.etat();ligueAtteinte(PILOTE.nom(P.ma
   MULTI.appel=function(n,a){if(n==='feu'&&MULTI.course)ligueDuPilote();return appel0.apply(this,arguments);};
  const juger0=PILOTE.juger;
   PILOTE.juger=function(){const r=juger0.apply(this,arguments);if(r&&!r.prive)ligueDuPilote();return r;};}
+/* ===== LE MULTIJOUEUR, LES SONS DE LA COURSE (2026-12-13, session SON — Sacha : « fusionne les sons et fais ça bien, mode sound designer pro, avec les
+   bruits de collision et tout ») =====
+   Tout ce que le mode SURVIVANT fait entendre APRÈS la ligne de départ (qui a son morceau : multi-depart-sons.js). Rien n'est modifié ailleurs : ce morceau
+   s'accroche, comme multi-chocs.js, en enveloppant ce qui existe (MULTI.appel, MULTI.recu, MULTI.image, MULTI.arreter, MULTI.spectDebut, et dans MULTI.E :
+   montre, jaugeJoue, spectPas). Chaque enveloppe appelle d'abord l'original, sous try : un son ne peut ni lever ni retarder le jeu.
+
+     LES CHOCS (MULTI.appel('choc', MULTI.C.dernier))   trois genres, deux rôles, et la force (intensite 0..1) fait le volume et le grave :
+         je COGNE (role 'frappe')      sec et devant : un coup mat, la tôle de l'autre qui claque ; en BÉLIER, le craquement et des bouts de tôle (banque) ;
+         on me COGNE ('frappee')       sourd, dans le dos, plus long ; en BÉLIER (je suis éjecté) : la tôle qui encaisse (banque, pose.lourde) et mes pneus
+                                       qui crissent — le cogneur et la victime n'entendent pas la même chose ;
+         coup d'ÉPAULE ('cote')        portière contre portière (banque, garage.tole), du CÔTÉ du contact (panoramique).
+     LE FROTTEMENT (MULTI.C._solide)   tant que ma caisse bute sur une autre (le mur de côté, le pare-chocs) : un raclement de tôle tenu, du côté de l'autre.
+     L'ÉJECTION (elimine{ejecte})      la caisse frappée s'envole : un souffle, son sifflet qui tombe, le « boum » sous la route (banque) ; si c'est moi qui
+                                       l'ai sortie, deux notes brèves le disent.
+     LES AUTRES VOITURES               le moteur des 3 plus proches (2 sur un appareil allégé), chacun sa voix : plus fort et plus clair de près, à gauche ou à
+                                       droite selon sa place à l'écran, un léger effet Doppler quand on se double, un sifflet quand il est à la nitro.
+                                       Rien n'est alloué par image : trois voix fixes, données à la plus proche ; une voix muette 2 s est rendue.
+     L'ÉLIMINATION                     d'un autre : s'il EXPLOSE (le couperet) une explosion au loin, s'il tombe un sifflet bref, puis le cran du compteur
+                                       « en vie », qui monte d'un ton à chaque voiture en moins ; la mienne : la bannière qui s'abat (banque) et deux notes
+                                       qui descendent (la mort elle-même garde les sons du solo). Le SPECTATEUR : un volet, puis on entend la voiture suivie.
+     LE COUPERET                       seulement si je suis DERNIER : l'alarme du jeu (banque, alerte.dernier) aux 3 dernières secondes.
+     LA FIN                            1er : la fanfare du record (banque) ; podium : le cha-ching ; sinon la bannière, bas. La FICHE DE CLASSE : la jauge
+                                       s'égrène (ui.compte, qui monte ou descend), la prime tombe (argent.gros + la pluie de billets), la montée de classe
+                                       (bannière + arpège), la descente (deux notes graves), le bouclier qui tient.
+     LA NITRO BLOQUÉE                  un appui pendant MULTI.nitroBloque : la gâchette à vide du jeu (nitro.vide) et un coup sourd.
+     LES ÉCRANS                        la recherche (un écho de radar, discret, toutes les 2,6 s), un joueur qui arrive (une note qui monte à chacun), le
+                                       lancement (un volet et une montée), l'annulation, l'erreur. Les fruits de nitro gardent leur son du solo (ramassage).
+
+   LE MIXAGE. Les sons synthétisés entrent dans MASTER (le bus du jeu : curseur EFFETS, compresseur, limiteur), ceux de la banque passent par sfx(). Les moteurs
+   adverses ont leur propre gain (S.riv) qui RECULE une demi-seconde sous mon choc et sous mon élimination : ce qui m'arrive passe toujours devant.
+   Rien n'est bâti tant qu'un son ne part pas ; tout est rendu quand la course s'arrête (MULTI.arreter) ou, hors course, après 6 s de silence. En solo
+   (MULTI.on faux) rien ne tourne : MULTI.image n'appelle rien, et aucun événement n'arrive.
+   La page d'écoute charge CE fichier tel quel : maquettes/survivant/son-course.html. Le banc : node outils/multi/son-course-mesure.cjs.
+   window.dbgMultiSon() : l'état (voix, niveaux, événements reçus et leur heure, même son coupé) ; dbgMultiSon(nom,o) joue un son à la main :
+   'choc' {genre,role,intensite,pan} · 'frotte' {k,pan} · 'ejecte' {pan,prox,parMoi} · 'elimine' {moi,cause,vivants,pan,prox} · 'spectateur' · 'suivant' ±1 ·
+   'couperet' sec · 'fin' {rang} · 'jauge' {d,prime,saut,protege} · 'refus' · 'recherche' vrai/faux · 'joueur' n · 'lancement' · 'annule' · 'erreur' ·
+   'rival' {i,d,pan,v,nitro,vr} (une voix adverse tenue à la main) · 'stop' (tout éteindre) · 'journal0'. */
+(function(){
+  if(typeof MULTI==='undefined'||!MULTI||typeof MULTI.appel!=='function')return;
+  /* LES NIVEAUX (gains à l'entrée de MASTER), réglés au banc contre la banque et les sons du départ */
+  const N={rival:.07,rivalNitro:.03,pschitt:.04,frotte:.2,coup:.2,froisse:.2,tinte:.1,crisse:.09,ejecte:.13,sifflet:.06,ko:.07,chute:.065,
+    verdict:.1,spect:.08,refus:.11,ping:.016,riser:.06,montee:.05};
+  const NV=3,PORTEE=70;
+  const S={ac:null,dest:null,out:null,riv:null,bus:null,bruit:null,onde:null,nz:null,V:[null,null,null],F:null,vifs:[],poign:[],garde:0,force:false,
+    recus:{},journal:[],t0:0,derA:0,chocA:-9,frotOn:false,frotFin:0,nitA:false,refusA:0,coupSec:-1,elimA:0,nJ:0,rechI:0,rechK:0,imgA:0,images:0,
+    pid:[null,null,null],pd:[0,0,0],pan:0,prox:0,k:0,err:0,errD:'',elimMoiA:-1e9};
+  const borne=function(v){ return v<0?0:v>1?1:v; };
+  /* une erreur d'ici ne remonte jamais dans le jeu : elle est comptée, et dbgMultiSon() la montre */
+  const rate=function(e){ S.err++; S.errD=String(e&&e.message||e).slice(0,160); };
+  const effets=function(){ try{ return typeof SND==='undefined'||!!SND.sfx; }catch(e){ return true; } };
+  const cachee=function(){ try{ return typeof document!=='undefined'&&!!document.hidden; }catch(e){ return false; } };
+  const allege=function(){ try{ return typeof ALLEGE!=='undefined'&&!!ALLEGE; }catch(e){ return false; } };
+  const moiId=function(){ return (MULTI.moi&&MULTI.moi.id)||null; };
+  const enVie=function(){ try{ return !!MULTI.on&&started&&!gameOver&&mode!=='boom'&&!MULTI._mortDite; }catch(e){ return false; } };
+  /* ce qui est arrivé, même son coupé : c'est par là que le contrôle en jeu vérifie les événements */
+  const note=function(ev,x){
+    const n=performance.now(); if(!S.t0)S.t0=n;
+    S.recus[ev]=(S.recus[ev]|0)+1; if(S.journal.length>=80)S.journal.shift(); S.journal.push(Math.round(n-S.t0)+' '+ev+(x!=null&&x!==''?' '+x:''));
+  };
+
+  /* ----- le contexte et la sortie du jeu ; rien n'est bâti tant qu'un son ne part pas ----- */
+  const pret=function(){
+    try{
+      const a=(typeof AC!=='undefined')?AC:null, m=(typeof MASTER!=='undefined')?MASTER:null;
+      if(!a||!m||!effets()||cachee())return false;
+      if(typeof sfxOk==='function'?!sfxOk():a.state!=='running')return false;
+      if(S.ac!==a||S.dest!==m){ if(S.out)libere(); S.ac=a; S.dest=m; }
+      if(!S.out){ S.out=a.createGain(); S.out.gain.value=1; S.out.connect(m); S.riv=a.createGain(); S.riv.gain.value=1; S.riv.connect(S.out); garde(); }
+      S.derA=performance.now();
+      return true;
+    }catch(e){ return false; }
+  };
+  const garde=function(){
+    if(S.garde)return;
+    S.garde=setInterval(function(){
+      try{
+        if(!S.out){ clearInterval(S.garde); S.garde=0; return; }
+        const n=performance.now();
+        if(!effets()){ libere(); return; }
+        if(S.force){ if(n-S.derA>30000)libere(); return; } /* un essai à la main oublié s'éteint seul */
+        if(!MULTI.on){ if(aDesVoix())taire(.1); if(!S.rechI&&n-S.derA>6000)libere(); }
+      }catch(e){}
+    },1000);
+  };
+
+  /* ----- les matières : un tampon de bruit (toujours le même : le banc rend deux fois la même chose), l'onde des moteurs adverses, les sorties gauche / droite ----- */
+  const bruitBuf=function(){
+    if(S.bruit)return S.bruit;
+    const ac=S.ac, n=Math.floor(ac.sampleRate*1.5), b=ac.createBuffer(1,n,ac.sampleRate), d=b.getChannelData(0); let a=2718281;
+    for(let i=0;i<n;i++){ a=(Math.imul(a,1664525)+1013904223)|0; d[i]=(a>>>8)/8388608-1; }
+    return (S.bruit=b);
+  };
+  /* un moteur « d'en face » : plus sombre que le mien (moins d'harmoniques), pour ne pas le masquer */
+  const onde=function(){
+    if(S.onde)return S.onde;
+    const n=25, re=new Float32Array(n), im=new Float32Array(n);
+    for(let k=1;k<n;k++)im[k]=(k&1)?.3/k:1.6/k;
+    return (S.onde=S.ac.createPeriodicWave(re,im));
+  };
+  /* le bruit en boucle, partagé par les sifflets de nitro et le frottement : une seule source */
+  const nz=function(){
+    if(S.nz)return S.nz;
+    const s=S.ac.createBufferSource(); s.buffer=bruitBuf(); s.loop=true; s.start(); return (S.nz=s);
+  };
+  /* quatre sorties panoramiques fixes (bâties au 1er son de côté) : un coup part dans la plus proche de sa place, sans rien bâtir par coup */
+  const bus=function(pan){
+    if(!(pan>.15||pan<-.15)||!S.ac.createStereoPanner)return S.out;
+    if(!S.bus){ S.bus=[]; for(const v of [-.8,-.42,.42,.8]){ const p=S.ac.createStereoPanner(); p.pan.value=v; p.connect(S.out); S.bus.push(p); } }
+    return S.bus[pan<-.6?0:pan<0?1:pan<.6?2:3];
+  };
+  const suit=function(src,a,b){
+    S.vifs.push(src);
+    src.onended=function(){ const i=S.vifs.indexOf(src); if(i>=0)S.vifs.splice(i,1); try{ src.disconnect(); }catch(e){} if(a)try{ a.disconnect(); }catch(e){} if(b)try{ b.disconnect(); }catch(e){} };
+  };
+  /* une note : forme, f0 → f1 (Hz) sur dur secondes, attaque, puis elle s'éteint ; fc = un passe-bas (0 : sans) ; d = la sortie */
+  const ton=function(t,forme,f0,f1,dur,vol,att,fc,d){
+    if(S.vifs.length>30)return;
+    const ac=S.ac, o=ac.createOscillator(), g=ac.createGain(); let lp=null;
+    o.type=forme; o.frequency.setValueAtTime(f0,t); if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+(att||.004)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    if(fc){ lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=fc; o.connect(lp); lp.connect(g); }else o.connect(g);
+    g.connect(d||S.out); o.start(t); o.stop(t+dur+.02); suit(o,g,lp);
+  };
+  /* un souffle : le bruit dans un filtre (type, f0 → f1, Q), attaque puis extinction */
+  const souffle=function(t,dur,vol,type,f0,f1,q,att,d){
+    if(S.vifs.length>30)return;
+    const ac=S.ac, s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+    s.buffer=bruitBuf(); s.loop=true;
+    f.type=type; f.Q.value=q||.7; f.frequency.setValueAtTime(f0,t); if(f1!==f0)f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+(att||.003)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    s.connect(f); f.connect(g); g.connect(d||S.out);
+    S.k=(S.k+1)%11; s.start(t,S.k*.127); s.stop(t+dur+.02); suit(s,f,g);
+  };
+  /* la tôle qui tinte : deux partiels qui ne sont pas des harmoniques (f et f × 2,76), brefs */
+  const tinte=function(t,f,dur,vol,d){ ton(t,'sine',f,f*.97,dur,vol,.002,0,d); ton(t,'sine',f*2.76,f*2.7,dur*.6,vol*.55,.002,0,d); };
+  /* un son de la banque, par sfx() (le chef d'orchestre, le recul du mix, le bouton SON) ; rend sa poignée, ou null */
+  const banque=function(id,o){
+    try{
+      if(typeof sfx!=='function')return null;
+      const h=sfx(id,o); if(h){ if(S.poign.length>=24)S.poign.shift(); S.poign.push(h); } return h||null;
+    }catch(e){ return null; }
+  };
+  const coupeBanque=function(){ try{ const t=S.ac?S.ac.currentTime:0; for(const h of S.poign)try{ if(h&&(h.fin>t||h.t0>t))h.stop(.03); }catch(e){} }catch(e){} S.poign.length=0; };
+  /* les moteurs adverses reculent sous ce qui m'arrive : à `bas` tout de suite, de retour en `dur` secondes */
+  const recul=function(bas,dur){ try{ if(!S.riv)return; const t=S.ac.currentTime, g=S.riv.gain; g.cancelScheduledValues(t); g.setTargetAtTime(bas,t,.012); g.setTargetAtTime(1,t+dur*.5,dur*.35); }catch(e){} };
+  /* la place d'un point du monde pour l'oreille : S.pan (−1 gauche … +1 droite, sur l'axe droit de la caméra) et S.prox (1 tout près … 0 hors de portée) */
+  const lieu=function(x,y,z,large){
+    S.pan=0; S.prox=.35;
+    try{
+      const L=enVie()?carGroup.position:camera.position, m=camera.matrixWorld.elements, dx=x-L.x, dy=y-L.y, dz=z-L.z, d=Math.sqrt(dx*dx+dy*dy+dz*dz);
+      const p=(dx*m[0]+dy*m[1]+dz*m[2])/((large||3)+d*.3); S.pan=(p<-1?-1:p>1?1:p)*.85;
+      S.prox=d>=PORTEE?0:Math.min(1,(PORTEE-d)/20)/(1+(d/9)*(d/9));
+    }catch(e){}
+  };
+
+  /* ----- LES MOTEURS ADVERSES : trois voix (onde → passe-bas → gain → panoramique), plus le sifflet de nitro (le bruit partagé → passe-bande → gain) ----- */
+  const voixRival=function(i){
+    if(S.V[i])return S.V[i];
+    const ac=S.ac, o=ac.createOscillator(), lp=ac.createBiquadFilter(), g=ac.createGain(), p=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();
+    o.setPeriodicWave(onde()); o.frequency.value=30; lp.type='lowpass'; lp.frequency.value=500; lp.Q.value=.9; g.gain.value=0;
+    o.connect(lp); lp.connect(g); g.connect(p); p.connect(S.riv); o.start();
+    let bp=null, ng=null;
+    if(!allege()){ bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2200; bp.Q.value=5; ng=ac.createGain(); ng.gain.value=0; nz().connect(bp); bp.connect(ng); ng.connect(p); }
+    return (S.V[i]={o:o,lp:lp,g:g,p:p,bp:bp,ng:ng,id:null,det:1+(i-1)*.045,dA:0,vr:0,nit:false,neuf:false,muetA:0,c:[0,0,0,0,0,0]});
+  };
+  /* une cible sur un paramètre : seulement si elle a bougé (2 %, ou 0,03 en absolu), pour ne pas empiler d'automations à chaque image */
+  const vers=function(V,p,i,v,tc){
+    const a=V.c[i]; if(a===v)return; const e=v-a;
+    if((e<0?-e:e)<(i===3?.03:Math.max(1e-5,(a<0?-a:a)*.02))&&v!==0)return;
+    V.c[i]=v; p.setTargetAtTime(v,S.ac.currentTime,tc);
+  };
+  /* la voix V jouée à d mètres, à ce panoramique, pour une caisse à v m/s, nitro ou pas, qui se rapproche à vr m/s ; fort = 1, ou plus pour la voiture suivie */
+  const regle=function(V,d,pan,v,nit,vr,fort){
+    const prox=d>=PORTEE?0:Math.min(1,(PORTEE-d)/20)/(1+(d/9)*(d/9)), r=v>=120?1:v<=0?0:v/120;
+    const dop=1+Math.max(-.08,Math.min(.08,vr/340*1.6));
+    vers(V,V.o.frequency,0,22*Math.pow(3.4,r)*V.det*dop,.06);
+    vers(V,V.lp.frequency,1,360+2500*prox*(.45+.55*r),.1);
+    vers(V,V.g.gain,2,N.rival*prox*(.5+.5*r)*(nit?1.3:1)*fort,.09);
+    if(V.p.pan)vers(V,V.p.pan,3,pan,.08);
+    if(V.ng){ vers(V,V.ng.gain,4,nit?N.rivalNitro*prox*fort:0,.07); if(nit)vers(V,V.bp.frequency,5,1700+2300*r,.1); }
+    if(nit&&!V.nit&&!V.neuf&&prox>.12&&S.vifs.length<20)souffle(S.ac.currentTime,.32,N.pschitt*prox,'bandpass',900,3600,1.2,.03,bus(pan)); /* il ouvre la nitro : un pschitt de son côté */
+    V.nit=nit; V.neuf=false;
+  };
+  const muet=function(V){ if(V.c[2]!==0){ V.c[2]=0; V.g.gain.setTargetAtTime(0,S.ac.currentTime,.06); } if(V.ng&&V.c[4]!==0){ V.c[4]=0; V.ng.gain.setTargetAtTime(0,S.ac.currentTime,.05); } };
+  const tue=function(i){
+    const V=S.V[i]; if(!V)return; S.V[i]=null;
+    try{ const t=S.ac.currentTime; V.g.gain.setTargetAtTime(0,t,.03); if(V.ng)V.ng.gain.setTargetAtTime(0,t,.03); V.o.stop(t+.2);
+      V.o.onended=function(){ try{ V.o.disconnect(); V.lp.disconnect(); V.g.disconnect(); V.p.disconnect(); if(V.bp){ V.bp.disconnect(); V.ng.disconnect(); } }catch(e){} }; }catch(e){}
+  };
+  const aDesVoix=function(){ return !!(S.V[0]||S.V[1]||S.V[2]||S.F); };
+
+  /* ----- LE FROTTEMENT : le bruit partagé dans deux résonances de tôle, haché à 43 Hz (le grain du raclement), sur son propre panoramique ----- */
+  const frotte=function(k,pan){
+    if(!(k>0)){ const F=S.F; if(F&&F.k!==0){ F.k=0; F.g.gain.setTargetAtTime(0,S.ac.currentTime,.05); } return; }
+    let F=S.F;
+    if(!F){
+      const ac=S.ac, b1=ac.createBiquadFilter(), b2=ac.createBiquadFilter(), g=ac.createGain(), lfo=ac.createOscillator(), lg=ac.createGain(), p=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();
+      b1.type='bandpass'; b1.frequency.value=950; b1.Q.value=3.5; b2.type='bandpass'; b2.frequency.value=2700; b2.Q.value=6; g.gain.value=0;
+      lfo.type='square'; lfo.frequency.value=43; lg.gain.value=0; nz().connect(b1); nz().connect(b2); b1.connect(g); b2.connect(g); lfo.connect(lg); lg.connect(g.gain); g.connect(p); p.connect(S.out); lfo.start();
+      F=S.F={b1:b1,b2:b2,g:g,lfo:lfo,lg:lg,p:p,k:0,pan:9};
+    }
+    const t=S.ac.currentTime;
+    if(Math.abs(k-F.k)>.04){ F.k=k; F.g.gain.setTargetAtTime(N.frotte*k,t,.03); F.lg.gain.setTargetAtTime(N.frotte*k*.45,t,.03); F.b1.frequency.setTargetAtTime(700+700*k,t,.08); F.b2.frequency.setTargetAtTime(2000+1400*k,t,.08); }
+    if(F.p.pan&&Math.abs(pan-F.pan)>.05){ F.pan=pan; F.p.pan.setTargetAtTime(pan,t,.06); }
+  };
+  const tueFrotte=function(){
+    const F=S.F; if(!F)return; S.F=null;
+    try{ const t=S.ac.currentTime; F.g.gain.setTargetAtTime(0,t,.03); F.lg.gain.setTargetAtTime(0,t,.03); F.lfo.stop(t+.2);
+      F.lfo.onended=function(){ try{ F.lfo.disconnect(); F.lg.disconnect(); F.b1.disconnect(); F.b2.disconnect(); F.g.disconnect(); F.p.disconnect(); }catch(e){} }; }catch(e){}
+  };
+  /* tout ce qui est tenu se tait (la course s'arrête, la pause) : les voix sont rendues */
+  const taire=function(){ for(let i=0;i<NV;i++)tue(i); tueFrotte(); S.frotOn=false; for(let i=0;i<NV;i++)S.pid[i]=null; };
+
+  /* ----- LES CHOCS : o = {genre:'belier'|'arriere'|'epaule', role:'frappe'|'frappee'|'cote', intensite:0..1, pan} ----- */
+  const choc=function(o){
+    const I=borne(o&&o.intensite!=null?+o.intensite:.5), k=.45+.55*I, pan=(o&&+o.pan)||0, role=o&&o.role, bel=!!(o&&o.genre==='belier');
+    const t=S.ac.currentTime+.004, d=bus(pan);
+    S.chocA=S.ac.currentTime; recul(.3,.9);
+    if(role==='frappee'){
+      /* on me rentre dedans : sourd, dans le dos, plus long */
+      ton(t,'sine',95,36,.3,N.coup*k,.004,0,S.out); souffle(t,.16,N.froisse*k*.8,'lowpass',900,300,.7,.002,S.out);
+      if(bel){ /* le bélier, côté victime : la tôle qui encaisse, le grave sale, mes pneus qui ne mordent plus, des bouts qui tombent */
+        banque('pose.lourde',{vol:0}); ton(t+.02,'sawtooth',70,28,.5,N.coup*.35,.01,240,S.out);
+        souffle(t+.06,.55,N.crisse,'bandpass',2600,1100,5,.05,d); banque('debris.tole',{t:.24,vol:-2,pan:pan}); }
+      else banque('pose.choc',{vol:-10+8*I});
+    }else if(role==='frappe'){
+      /* je cogne : sec, devant, la tôle de l'autre qui claque */
+      ton(t,'sine',150,52,.16,N.coup*k*.8,.003,0,S.out); souffle(t,.08,N.froisse*k*1.6,'bandpass',1900,900,.9,.001,S.out); tinte(t,410,.16,N.tinte*k,S.out);
+      if(bel){ ton(t,'square',220,60,.12,N.coup*.22,.002,900,S.out); souffle(t+.03,.4,N.froisse*.55,'bandpass',500,2400,1.1,.06,S.out); banque('pose.choc',{vol:-3}); banque('debris.tole',{t:.08,vol:3}); }
+      else banque('garage.tole',{vol:3*I,st:-2});
+    }else{
+      /* le coup d'épaule : portière contre portière, du côté du contact */
+      banque('garage.tole',{vol:2+4*I,pan:pan,st:-3*I}); tinte(t,520,.16,N.tinte*k*2.2,d);
+      souffle(t,.13,N.froisse*k*1.7,'bandpass',2300,1300,1.4,.002,d); ton(t,'sine',120,60,.1,N.coup*k*.6,.003,0,d);
+    }
+  };
+  /* l'éjection d'une caisse : elle s'envole (souffle), siffle en tombant, et le boum arrive d'en dessous ; parMoi : deux notes brèves, c'est moi qui l'ai sortie */
+  const ejecte=function(pan,prox,parMoi){
+    const t=S.ac.currentTime+.004, d=bus(pan), p=Math.max(.25,prox);
+    souffle(t,.7,N.ejecte*p,'bandpass',700,2600,1.3,.12,d); ton(t+.1,'sine',620,170,.95,N.sifflet*p,.06,0,d);
+    banque('rival.boum',{t:1.05,vol:-8+8*p,pan:pan});
+    if(parMoi){ ton(t+.1,'triangle',659,659,.09,N.ko,.004,0,S.out); ton(t+.19,'triangle',988,988,.2,N.ko,.004,0,S.out); }
+  };
+  /* un autre est éliminé : ce qui lui arrive (de son côté s'il est en vue), puis le cran du compteur « en vie » */
+  const elimAutre=function(cause,vivants,pan,prox,deja){
+    const n=S.ac.currentTime, off=Math.max(0,S.elimA-n); S.elimA=Math.max(n,S.elimA)+.15; /* plusieurs d'un coup : l'un après l'autre (à l'horloge du son) */
+    const t=n+.004+off, d=bus(pan), p=Math.max(.2,prox);
+    if(cause==='couperet'){ banque('explosion.loin',{t:off,vol:-9+9*p,pan:pan}); souffle(t,.25,N.chute*p,'lowpass',1400,200,.7,.004,d); }
+    else if(!deja)ton(t,'sine',880,300,.38,N.chute*p,.02,0,d);
+    const v=vivants|0; if(v>0){ banque('ui.compte',{t:off+.14,st:Math.max(0,Math.min(12,(8-v)*2)),vol:6}); if(v===2)banque('ui.compte',{t:off+.26,st:12,vol:6}); } /* plus que deux : le duel */
+  };
+  /* je suis éliminé : la bannière du verdict s'abat, deux notes descendent ; les moteurs des autres reculent */
+  const elimMoi=function(rang){
+    const t=S.ac.currentTime+.25; recul(.2,2.4);
+    banque('ui.banniere',{t:.25,vol:1});
+    ton(t,'triangle',392,392,.22,N.verdict,.006,1800,S.out); ton(t+.2,'triangle',(rang|0)>0&&(rang|0)<=3?349.2:311.1,294,.5,N.verdict,.006,1500,S.out);
+  };
+  const spectateur=function(){ const t=S.ac.currentTime+.004; banque('ui.volet',{vol:5}); souffle(t,.9,N.spect,'bandpass',300,1500,.8,.3,S.out); recul(.4,1.2); };
+  /* le couperet approche et je suis dernier : l'alarme du jeu, plus haute et plus forte à chaque seconde */
+  const couperet=function(sec){ banque('alerte.dernier',{vol:2+(3-sec)*2,st:(3-sec)*2}); };
+  /* la fin : ma place fait le son */
+  const fin=function(rang,delai){
+    const r=rang|0, d=Math.max(0,+delai||0);
+    if(r===1){ banque('ui.record',{t:d,vol:4}); }
+    else if(r===2||r===3)banque('verdict.1',{t:d,vol:0});
+    else banque('ui.banniere',{t:d,vol:-8});
+  };
+  /* LA FICHE DE CLASSE (MULTI.E.jaugeJoue) : la jauge s'égrène au rythme de son animation, puis ce qu'elle annonce */
+  const jauge=function(d,calme){
+    d=d||{}; const monte=(+d.d||0)>=0, s1=d.saut===1, sM=d.saut===-1;
+    let fin9=.1;
+    if(!calme){
+      const ms=s1?800:sM?900:1200, n=Math.max(3,Math.min(14,Math.round(Math.abs(+d.d||0)/4)+3));
+      for(let k=0;k<n;k++)banque('ui.compte',{t:.6+k*(ms/n)/1000,st:monte?k:11-k,vol:4});
+      fin9=.6+ms/1000;
+      if(s1){ for(let k=0;k<6;k++)banque('ui.compte',{t:fin9+1.5+k*.11,st:k*2,vol:4}); }
+    }
+    if(s1){ /* la montée de classe : la bannière, un arpège qui grimpe */
+      banque('ui.banniere',{t:fin9,vol:0});
+      try{ if(pret()){ const t=S.ac.currentTime+fin9+.12; [523.3,659.3,784,1046.5].forEach(function(f,i){ ton(t+i*.09,'triangle',f,f,i===3?.5:.14,N.montee,.005,4200,S.out); }); } }catch(e){}
+      fin9+=calme?.5:2.2;
+    }else if(sM){ try{ if(pret()){ const t=S.ac.currentTime+fin9+.05; ton(t,'triangle',261.6,261.6,.2,N.montee,.006,1400,S.out); ton(t+.2,'triangle',196,185,.5,N.montee,.006,1200,S.out); } }catch(e){} fin9+=.5; }
+    else if(d.protege)banque('ui.valide',{t:fin9,vol:-2});
+    if((+d.prime||0)>0){ banque('argent.gros',{t:fin9+.05,vol:0}); banque('pluie.billets',{t:fin9+.2,vol:-4}); }
+  };
+  const refus=function(){ banque('nitro.vide',{vol:2}); try{ if(pret())ton(S.ac.currentTime+.004,'sine',84,46,.16,N.refus,.004,0,S.out); }catch(e){} };
+  /* les écrans : la recherche (un écho de radar), un joueur qui arrive, le lancement, l'annulation, l'erreur */
+  const ping=function(){
+    try{ if(!pret())return; const t=S.ac.currentTime+.01, d=bus((S.rechK++&1)?.5:-.5);
+      ton(t,'sine',1318.5,1318.5,.5,N.ping,.004,0,S.out); ton(t+.24,'sine',1318.5,1318.5,.4,N.ping*.4,.004,0,d); }catch(e){}
+  };
+  const recherche=function(on){
+    if(!on){ clearInterval(S.rechI); S.rechI=0; return; }
+    if(S.rechI)return; ping(); S.rechI=setInterval(function(){ try{ if(MULTI.on||(MULTI.E&&MULTI.E.ouvert!=='muRecherche'&&!S.force)){ recherche(false); return; } ping(); }catch(e){} },2600);
+  };
+  const joueur=function(n){ banque('ui.nav',{st:Math.max(0,Math.min(12,((n|0)-1)*2)),vol:-2}); };
+  const lancement=function(){ banque('ui.volet',{vol:2}); try{ if(pret()){ const t=S.ac.currentTime+.01; souffle(t,1.1,N.riser,'bandpass',300,3200,1.6,.7,S.out); ton(t,'sawtooth',110,330,1.05,N.riser*.5,.6,1600,S.out); } }catch(e){} };
+
+  /* les sons de la banque dont la course se sert, décodés pendant que la piste se bâtit : un choc ne doit pas partir en retard à son 1er appel */
+  const chauffeBanque=function(){
+    const L=['pose.choc','pose.lourde','garage.tole','debris.tole','rival.boum','explosion.loin','ui.compte','ui.banniere','ui.volet','ui.fleche','alerte.dernier','nitro.vide','ui.record','verdict.1','argent.gros','pluie.billets','ui.valide'];
+    try{ if(typeof sonsChauffe==='function')sonsChauffe(L); else if(typeof window!=='undefined'&&window.CCSON&&window.CCSON.chauffe)window.CCSON.chauffe(L,false); }catch(e){}
+  };
+
+  /* ----- CE QUE LE JEU DIT (MULTI.appel) : chaque événement est noté, puis sonne si le son est prêt ----- */
+  const evenement=function(n,a){
+    if(n==='choc'){
+      const o=a||{}; note('choc',(o.genre||'')+' '+(o.role||'')+' '+(o.intensite!=null?o.intensite:''));
+      if(!pret())return;
+      let pan=0; if(o.point){ lieu(o.point[0],o.point[1],o.point[2],2.2); pan=S.pan; }
+      choc({genre:o.genre,role:o.role,intensite:o.intensite,pan:pan});
+    }else if(n==='elimine'){
+      const m=a||{}, moi=m.id!=null&&m.id===moiId();
+      note(moi?'elimineMoi':'elimineAutre',(m.cause||'')+(m.vivants!=null?' '+m.vivants:''));
+      if(!pret())return;
+      if(moi){ S.elimMoiA=performance.now(); elimMoi(m.rang); return; }
+      const A=MULTI.autres&&MULTI.autres[m.id]; let pan=0, prox=.3;
+      if(A&&A.aff){ lieu(A.aff[0],A.aff[1],A.aff[2],3); pan=S.pan; prox=S.prox; }
+      elimAutre(m.cause,m.vivants,pan,prox,!!m.ejecte);
+    }else if(n==='mort'){ note('mort',a||''); try{ if(S.riv)recul(.25,1.6); }catch(e){} }
+    else if(n==='fin'){
+      let rang=0; try{ const moi=moiId(), c=a&&a.classement&&a.classement.find(function(x){ return x.id===moi; }); rang=c?c.rang|0:0; }catch(e){}
+      note('fin',rang); recherche(false);
+      try{ if(S.ac)taire(); }catch(e){}
+      if(!pret())return;
+      let dl=0; try{ const E=MULTI.E; if(E&&E.verdictA)dl=Math.max(0,E.verdictA+1800-Date.now())/1000; }catch(e){}
+      if(rang>3&&performance.now()-S.elimMoiA<4000)return; /* je viens d'être éliminé : la bannière du verdict a déjà sonné, pas deux fois */
+      fin(rang,dl);
+    }else if(n==='salle'){
+      const m=a||{}, nb=m.joueurs?m.joueurs.length:0, att=m.phase==='attente';
+      if(att&&S.nJ>0&&nb>S.nJ){ note('joueur',nb); if(pret())joueur(nb); }
+      S.nJ=att?nb:0;
+    }else if(n==='chargement'){ note('lancement'); recherche(false); S.nJ=0; S.coupSec=-1; chauffeBanque(); if(pret())lancement(); }
+    else if(n==='annule'){ note('annule'); recherche(false); S.nJ=0; if(pret())banque('ui.retour',{vol:-3}); }
+    else if(n==='erreur'||n==='perdu'){ note('erreur',a||''); recherche(false); if(pret())banque('ui.erreur',{vol:-2}); }
+  };
+
+  /* ----- À CHAQUE IMAGE D'UNE COURSE (MULTI.image) : la nitro refusée, le couperet, le frottement, les moteurs des plus proches ----- */
+  const dernier=function(){
+    let n=0; const moi=(MULTI._base||0)+(MULTI._sMax||0);
+    for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(!A.vivant||!A.tampon||!A.tampon.length)continue; n++; if(A.tampon[A.tampon.length-1].e[1]<moi)return false; }
+    return n>0;
+  };
+  const image=function(){
+    S.images++;
+    const crs=MULTI.course, t=MULTI.heure(), n=t, dt=Math.min(.1,Math.max(.004,(t-S.imgA)/1000)), parti=!!(crs&&crs.t0>0&&t>=crs.t0), vie=enVie();
+    S.imgA=t;
+    /* la nitro refusée : le front montant de la touche pendant le blocage d'après faux départ */
+    const veut=(typeof keys!=='undefined')&&!!(keys.ShiftLeft||keys.ShiftRight||keys.Space);
+    if(veut&&!S.nitA&&MULTI.nitroBloque&&parti&&vie&&n-S.refusA>300){ S.refusA=n; note('refus'); if(pret())refus(); }
+    S.nitA=veut;
+    /* le couperet : seulement si je suis dernier, aux 3 dernières secondes */
+    const E=MULTI.E;
+    if(vie&&parti&&E&&typeof E.coupS==='function'){
+      const c=E.coupS(), sec=c==null||c>3.2?-1:Math.ceil(c);
+      if(sec!==S.coupSec){ S.coupSec=sec; if(sec>=1&&sec<=3&&dernier()){ note('couperet',sec); if(pret())couperet(sec); } }
+    }else S.coupSec=-1;
+    if(!parti||(typeof paused!=='undefined'&&paused&&!MULTI._retenue)){ if(S.ac&&aDesVoix()){ for(let i=0;i<NV;i++)if(S.V[i])muet(S.V[i]); if(S.F)frotte(0,0); } return; }
+    if(!pret())return;
+    /* les plus proches, en vue et en vie */
+    const L=vie?carGroup.position:camera.position, m=camera.matrixWorld.elements, rx=m[0], ry=m[1], rz=m[2], nv=allege()?2:NV;
+    for(let k=0;k<NV;k++){ S.pid[k]=null; S.pd[k]=PORTEE*PORTEE; }
+    for(const id in MULTI.autres){
+      const A=MULTI.autres[id]; if(!A.vivant||!A.vu||!A.aff)continue;
+      const dx=A.aff[0]-L.x, dy=A.aff[1]-L.y, dz=A.aff[2]-L.z; let d2=dx*dx+dy*dy+dz*dz;
+      if(d2<PORTEE*PORTEE&&((S.V[0]&&S.V[0].id===id)||(S.V[1]&&S.V[1].id===id)||(S.V[2]&&S.V[2].id===id)))d2*=.7; /* celle qui a déjà une voix la garde à distance presque égale : pas de bascule d'une image à l'autre */
+      for(let k=0;k<nv;k++)if(d2<S.pd[k]){ for(let j=nv-1;j>k;j--){ S.pd[j]=S.pd[j-1]; S.pid[j]=S.pid[j-1]; } S.pd[k]=d2; S.pid[k]=id; break; }
+    }
+    for(let i=0;i<NV;i++){ const V=S.V[i]; if(V&&V.id&&S.pid.indexOf(V.id)<0){ V.id=null; V.muetA=n; } }
+    for(let k=0;k<nv;k++){
+      const id=S.pid[k]; if(!id)continue; let a=-1, libre=-1;
+      for(let i=0;i<NV;i++){ const V=S.V[i]; if(V&&V.id===id)a=i; else if(libre<0&&(!V||!V.id))libre=i; }
+      if(a<0&&libre>=0){ const V=voixRival(libre); V.id=id; V.dA=0; V.vr=0; V.nit=false; V.neuf=true; }
+    }
+    const suivi=!vie&&MULTI.spect?MULTI.spect.id:null; let panProche=0, dProche=1e9;
+    for(let i=0;i<NV;i++){
+      const V=S.V[i]; if(!V)continue;
+      const A=V.id?MULTI.autres[V.id]:null;
+      if(!A||!A.aff){ if(V.id){ V.id=null; V.muetA=n; } muet(V); if(n-V.muetA>2000)tue(i); continue; }
+      const dx=A.aff[0]-L.x, dy=A.aff[1]-L.y, dz=A.aff[2]-L.z, d=Math.sqrt(dx*dx+dy*dy+dz*dz);
+      let pan=(dx*rx+dy*ry+dz*rz)/(3+d*.3); pan=(pan<-1?-1:pan>1?1:pan)*.85;
+      const B=A.tampon, e=B&&B.length?B[B.length-1].e:null;
+      if(V.dA>0){ let b=(V.dA-d)/dt; b=b<-60?-60:b>60?60:b; V.vr+=(b-V.vr)*Math.min(1,dt*5); } V.dA=d;
+      regle(V,d,pan,e?+e[9]||0:0,!!(e&&e[11]>0),V.vr,V.id===suivi?1.7:1);
+      if(d<dProche){ dProche=d; panProche=pan; }
+    }
+    /* le frottement : ma caisse bute sur une autre (MULTI.C._solide, daté à chaque image du contact) */
+    const C=MULTI.C;
+    if(vie&&C&&C.on&&C._solide&&t-C._solide<90){
+      const v=(typeof vKmh==='function'?vKmh():0)/3.6, cote=panProche<-.08?-.7:panProche>.08?.7:0;
+      if(!S.frotOn){ S.frotOn=true; note('frotte'); if(S.ac.currentTime-S.chocA>.25&&n-S.frotFin>400)banque('garage.tole',{vol:-10,pan:cote,st:-4}); } /* le 1er contact : un toc, s'il n'y a pas déjà eu le choc */
+      frotte(Math.min(1,.35+v/90),cote);
+    }else if(S.frotOn){ S.frotOn=false; S.frotFin=n; frotte(0,0); }
+  };
+
+  /* tout s'éteint : la sortie en fondu, les voix et les sources arrêtées, les sons de la banque encore à venir coupés, la matière rendue */
+  const libere=function(){
+    clearInterval(S.garde); S.garde=0; clearInterval(S.rechI); S.rechI=0;
+    const ac=S.ac, out=S.out, riv=S.riv, bs=S.bus, nzS=S.nz;
+    try{
+      if(ac&&out){
+        const t=ac.currentTime; out.gain.setTargetAtTime(0,t,.02);
+        taire();
+        for(const s of S.vifs)try{ s.stop(t+.15); }catch(e){}
+        coupeBanque();
+        if(nzS)try{ nzS.stop(t+.25); }catch(e){}
+        setTimeout(function(){ try{ out.disconnect(); if(riv)riv.disconnect(); if(bs)for(const p of bs)p.disconnect(); if(nzS)nzS.disconnect(); }catch(e){} },600);
+      }
+    }catch(e){}
+    S.vifs.length=0; S.poign.length=0; S.out=null; S.riv=null; S.bus=null; S.nz=null; S.bruit=null; S.onde=null; S.V[0]=S.V[1]=S.V[2]=null; S.F=null;
+    S.frotOn=false; S.force=false; S.coupSec=-1; S.elimA=0; S.chocA=-9;
+  };
+
+  /* ----- LES ACCROCHES : chacune appelle d'abord l'original ; rien n'est remplacé ----- */
+  const appel0=MULTI.appel;
+  MULTI.appel=function(n,a){ const r=appel0.apply(MULTI,arguments); try{ evenement(n,a); }catch(e){ rate(e); } return r; };
+  if(typeof MULTI.recu==='function'){ const recu0=MULTI.recu;
+    MULTI.recu=function(m){
+      /* l'éjection se lit AVANT le cœur : la place montrée de la caisse frappée est encore là */
+      try{ if(m&&m.t==='elimine'&&m.ejecte&&MULTI.C&&MULTI.C.on&&m.id!==moiId()){ const par=m.ejecte.par===moiId(); note('ejecte',par?'par moi':'');
+        if(pret()){ const A=MULTI.autres&&MULTI.autres[m.id]; let pan=0, prox=.3; if(A&&A.aff){ lieu(A.aff[0],A.aff[1],A.aff[2],3); pan=S.pan; prox=S.prox; } ejecte(pan,prox,par); } } }catch(e){ rate(e); }
+      return recu0.apply(MULTI,arguments);
+    }; }
+  if(typeof MULTI.image==='function'){ const image0=MULTI.image; MULTI.image=function(){ const r=image0.apply(MULTI,arguments); if(MULTI.on)try{ image(); }catch(e){ rate(e); } return r; }; }
+  if(typeof MULTI.arreter==='function'){ const arreter0=MULTI.arreter; MULTI.arreter=function(){ try{ if(S.ac&&aDesVoix())taire(); }catch(e){ rate(e); } return arreter0.apply(MULTI,arguments); }; }
+  if(typeof MULTI.spectDebut==='function'){ const sd0=MULTI.spectDebut; MULTI.spectDebut=function(){ const r=sd0.apply(MULTI,arguments); try{ note('spectateur'); if(pret())spectateur(); }catch(e){ rate(e); } return r; }; }
+  const E0=MULTI.E;
+  if(E0){
+    if(typeof E0.montre==='function'){ const f0=E0.montre; E0.montre=function(id){ const av=E0.ouvert, r=f0.apply(E0,arguments);
+      try{ if(id==='muRecherche'&&av!=='muRecherche'){ note('recherche'); recherche(true); } else if(id!=='muRecherche'&&S.rechI)recherche(false);
+        if(av==='muFin'&&id!=='muFin')coupeBanque(); }catch(e){ rate(e); } return r; }; }
+    if(typeof E0.jaugeJoue==='function'){ const f0=E0.jaugeJoue; E0.jaugeJoue=function(H,d){ const r=f0.apply(E0,arguments);
+      try{ note('jauge',d?(d.saut===1?'montee':d.saut===-1?'descente':'')+(d.prime>0?' prime':''):'');
+        if(pret())jauge(d,!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.getAttribute('data-reduced-motion')==='1'); }catch(e){ rate(e); } return r; }; }
+    if(typeof E0.spectPas==='function'){ const f0=E0.spectPas; E0.spectPas=function(s){ const r=f0.apply(E0,arguments); try{ note('suivant',s); if(pret())banque('ui.fleche',{vol:3,pan:s<0?-.4:.4}); }catch(e){ rate(e); } return r; }; }
+  }
+
+  if(typeof window!=='undefined')window.dbgMultiSon=function(ev,o){
+    try{
+      if(ev==='journal0'){ S.recus={}; S.journal.length=0; S.t0=0; S.images=0; return 'remis à zéro'; }
+      if(ev==='stop'){ if(S.out)libere(); }
+      else if(ev!=null){
+        if(ev!=='rival')note('main:'+ev);
+        if(pret()){
+          S.force=true;
+          if(ev==='choc')choc(o||{});
+          else if(ev==='frotte'){ const k=o?+o.k||0:0; frotte(k,o?+o.pan||0:0); if(!(k>0))tueFrotte(); }
+          else if(ev==='ejecte')ejecte(o?+o.pan||0:0,o&&o.prox!=null?+o.prox:.8,!!(o&&o.parMoi));
+          else if(ev==='elimine'){ if(o&&o.moi)elimMoi(o.rang); else elimAutre(o&&o.cause,o&&o.vivants!=null?o.vivants:5,o?+o.pan||0:0,o&&o.prox!=null?+o.prox:.6,false); }
+          else if(ev==='spectateur')spectateur();
+          else if(ev==='suivant')banque('ui.fleche',{vol:3,pan:(+o||1)<0?-.4:.4});
+          else if(ev==='couperet')couperet(Math.max(1,Math.min(3,o|0||3)));
+          else if(ev==='fin')fin(o&&o.rang!=null?o.rang:1,0);
+          else if(ev==='jauge')jauge(o||{d:18},false);
+          else if(ev==='refus')refus();
+          else if(ev==='recherche')recherche(o!==false&&o!==0);
+          else if(ev==='joueur')joueur(o|0||2);
+          else if(ev==='lancement')lancement();
+          else if(ev==='annule')banque('ui.retour',{vol:-3});
+          else if(ev==='erreur')banque('ui.erreur',{vol:-2});
+          else if(ev==='rival'){ const i=Math.max(0,Math.min(NV-1,o&&o.i|0)), V=voixRival(i); V.id='main';
+            if(o&&o.d!=null&&o.d<PORTEE)regle(V,+o.d,+o.pan||0,+o.v||0,!!o.nitro,+o.vr||0,+o.fort||1); else tue(i); }
+        }
+      }
+      const a=(typeof AC!=='undefined')?AC:null;
+      return {multi:!!MULTI.on,son:effets(),contexte:a?a.state:'aucun',sortie:!!S.out,force:S.force,
+        rivaux:S.V.map(function(V){ return V?{id:V.id,hz:+(V.c[0]*2).toFixed(1),filtreHz:Math.round(V.c[1]),gain:+V.c[2].toFixed(4),pan:+V.c[3].toFixed(2),nitro:+V.c[4].toFixed(4)}:null; }),
+        frotte:S.F?+S.F.k.toFixed(2):null,recherche:!!S.rechI,erreurs:S.err,erreur:S.errD,coups:S.vifs.length,banque:S.poign.length,images:S.images,recus:Object.assign({},S.recus),journal:S.journal.slice()};
+    }catch(e){ return {erreur:String(e&&e.message||e)}; }
+  };
+})();
+/* ===== LE MULTIJOUEUR, LE PODIUM DE FIN DE COURSE (2026-12-12 nuit, Sacha : « on avait fait une animation de podium quand on gagne normalement, tu t'en souviens ») =====
+   La maquette du 12/12 (maquettes/survivant/fin-de-course.html), refaite sur la demande de Sacha (« la caméra doit zoomer sur chaque voiture, le carré du podium sort du sol
+   vers le haut, avec des effets de caméra bien stylés »), portée dans le jeu. Elle n'avait jamais quitté la maquette : la fin montrait la liste seule.
+   À la FIN d'une course (MULTI.sur.fin, multi-ecrans.js), avant le classement : trois gros blocs SORTENT DU SOL, du 3e au 1er, chacun avec la caisse du pilote
+   posée dessus (la forme simple des adversaires en course, à SA couleur de voiture) et son pseudo au-dessus. Un plan de caméra par marche (travelling bas
+   pour le 3e, coup de fouet pour le 2e, grue et effet vertigo pour le 1er), secousse, onde, débris, éclat, puis le flash, les confettis et le plan large ;
+   le titre (VICTOIRE ! / PODIUM ! / COURSE TERMINÉE) et le reste du classement. Puis l'écran de fin habituel (classement, jauge de classe, REJOUER).
+   · Une course à 2 voitures : deux marches (pas de 3e). Moins de 2 : pas de podium.
+   · Un toucher (ou un clic, ou Entrée / Espace / Échap) le passe : on va droit au classement.
+   · Sa propre toile WebGL, par-dessus tout, rendue seulement pendant les ~8 s du podium, puis rendue au système (dispose + perte du contexte forcée) :
+     le jeu derrière continue comme avant. Sur `ALLEGE` (vrai téléphone, ?tel=1) : sans anticrénelage, densité ≤ 1,5, moins de confettis et de débris.
+   · Les sons : chaque étape est annoncée par MULTI.appel('podium',{etape,rang}) — 'debut', 'bloc' (rang 3, 2, 1 : le bloc touche son sommet), 'confettis',
+     'large', 'fin' — que les sons de la course (multi-sons.js) peuvent écouter ; rien ne sonne ici.
+   Crochets : dbgPodium() l'état ; dbgPodium({place:1,joueurs:8}) le joue hors course (pseudos d'essai) ; dbgPodium('passer'). */
+MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:[],plans:[],sorties:[],finPlans:0,secousse:0,t0:0,avant:0,raf:0,suite:null,
+  minuteurs:[],nVu:0,nPasse:0,derErreur:''};
+(function(){
+  const P=MULTI.PODIUM;
+  const lisse=function(u){ return u<0?0:u>1?1:u*u*(3-2*u); };
+  const rebond=function(u){ if(u<=0)return 0; if(u>=1)return 1; const c=1.9; return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2); }; /* sort, dépasse, se pose */
+  const leger=function(){ try{ return !!ALLEGE; }catch(e){ return false; } };
+  const dire=function(etape,rang){ try{ MULTI.appel('podium',{etape:etape,rang:rang||0}); }catch(e){} };
+  const TEINTES=[0xff3ec8,0x00eaff,0xffd75e,0x5ee37a,0xff7a2a,0xb58cff,0xff4a64,0xeef2ff];
+  const BLOCS=[{rang:3,x:2.8,h:1.2,c:0xd98a4a},{rang:2,x:-2.8,h:1.8,c:0xcfd8ee},{rang:1,x:0,h:2.6,c:0xffd75e}];
+  const esc=function(s){ return String(s).replace(/[&<>"']/g,function(c){ return '&#'+c.charCodeAt(0)+';'; }); };
+  const enHex=function(c){ if(typeof c==='number')return c; const m=/^#?([0-9a-f]{6})$/i.exec(String(c||'')); return m?parseInt(m[1],16):0xffffff; };
+
+  /* ----- l'habit (le CSS vit ici : il n'existe que pendant le podium) ----- */
+  const habit=function(){
+    if(document.getElementById('muPodiumCss'))return;
+    const st=document.createElement('style'); st.id='muPodiumCss';
+    st.textContent=
+      '#muPodium{position:fixed;inset:0;z-index:2147483100;background:#120d2c;pointer-events:auto;overflow:hidden;font-family:var(--pix,ui-monospace,monospace);color:#fff;-webkit-user-select:none;user-select:none;touch-action:none;opacity:0;transition:opacity .25s}'+
+      '#muPodium.on{opacity:1}'+
+      '#muPodium canvas{position:absolute;inset:0;width:100%;height:100%;display:block}'+
+      '#muPodium .mpHud{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 0 #141d3a}'+
+      '#muPodium .mpTitre{position:absolute;left:0;right:0;top:calc(4% + env(safe-area-inset-top,0px));text-align:center;opacity:0;transform:scale(1.8);transition:opacity .25s,transform .45s cubic-bezier(.2,1.6,.4,1)}'+
+      '#muPodium .mpTitre.on{opacity:1;transform:scale(1)}'+
+      '#muPodium .mpTitre b{display:block;font-weight:400;font-size:clamp(22px,6.5vmin,44px);color:var(--tc,#ffd75e);text-shadow:0 3px 0 #4a2200,0 0 24px var(--tc,#ffd75e)}'+
+      '#muPodium .mpTitre span{display:block;margin-top:10px;font-size:clamp(9px,2.4vmin,14px);color:#fff}'+
+      '#muPodium .mpEtiq div{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:clamp(8px,2vmin,12px);padding:5px 7px;border-radius:7px;background:#141d3add;border:2px solid;opacity:0;transition:opacity .4s}'+
+      '#muPodium .mpEtiq div.on{opacity:1}'+
+      '#muPodium .mpEtiq div.moi{background:#ff3ec8;border-color:#fff!important;color:#fff}'+
+      '#muPodium .mpReste{position:absolute;left:18px;right:18px;bottom:calc(9% + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;opacity:0;transition:opacity .5s}'+
+      '#muPodium .mpReste.on{opacity:1}'+
+      '@media (orientation:portrait){#muPodium .mpReste{bottom:auto;top:46%}}'+ /* debout, comme la maquette : sous le podium, pas au fond de l\'écran */
+      '#muPodium .mpReste span{font-size:clamp(7px,1.8vmin,11px);padding:5px 7px;border-radius:6px;background:#141d3acc;border:1px solid #3b347a;color:#aab4d8}'+
+      '#muPodium .mpReste span.moi{border-color:#ff3ec8;color:#fff}'+
+      '#muPodium .mpFlash{position:absolute;inset:0;background:#fff;opacity:0}'+
+      '#muPodium .mpFlash.on{animation:mpFlash .5s ease-out}'+
+      '@keyframes mpFlash{0%{opacity:.85}100%{opacity:0}}'+
+      '#muPodium .mpPasser{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:clamp(7px,1.8vmin,10px);color:#aab4d8;opacity:.8}';
+    document.head.appendChild(st);
+  };
+
+  /* ----- la scène : bâtie à chaque podium, rendue au système après ----- */
+  const chiffre=function(n,col){ /* le numéro peint sur la face du bloc */
+    const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
+    g.fillStyle='#'+col.toString(16).padStart(6,'0'); g.fillRect(0,0,128,128);
+    g.fillStyle='rgba(0,0,0,.28)'; g.font='bold 92px system-ui,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(String(n),64,70);
+    const t=new THREE.CanvasTexture(c); return new THREE.MeshLambertMaterial({map:t});
+  };
+  const voiture=function(col,f){ /* la caisse simple des adversaires en course (multi-coeur.js), aux cotes de la fiche de la voiture */
+    const w=Math.min(2.2,Math.max(1.4,(f&&f.w)||1.7)),l=Math.min(3.2,Math.max(2.2,((f&&f.l)||4.2)*.62)),hh=Math.min(.7,Math.max(.45,((f&&f.h)||.8)*.65));
+    const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:col}),noir=new THREE.MeshLambertMaterial({color:0x111111}),vitre=new THREE.MeshLambertMaterial({color:0x26305a});
+    const c=new THREE.Mesh(new THREE.BoxGeometry(w,hh,l),mat); c.position.y=.3+hh/2; g.add(c);
+    const h=new THREE.Mesh(new THREE.BoxGeometry(w*.8,.42,l*.48),vitre); h.position.set(0,.3+hh+.2,-.05*l); g.add(h);
+    for(const sx of [-1,1])for(const sz of [-1,1]){ const r=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.3,14),noir); r.rotation.z=Math.PI/2; r.position.set(sx*(w/2+.01),.33,sz*l*.33); g.add(r); }
+    return g;
+  };
+  const batir=function(){
+    const L=leger();
+    P.toile=document.createElement('canvas');
+    P.R=new THREE.WebGLRenderer({canvas:P.toile,antialias:!L,powerPreference:'high-performance'});
+    P.R.setPixelRatio(Math.min(L?1.5:2,window.devicePixelRatio||1));
+    const S=P.S=new THREE.Scene(); S.background=new THREE.Color(0x120d2c); S.fog=new THREE.Fog(0x120d2c,30,70);
+    P.C=new THREE.PerspectiveCamera(55,1,.1,200);
+    S.add(new THREE.HemisphereLight(0xbfd4ff,0x2a1840,1.0));
+    const sol9=new THREE.DirectionalLight(0xffffff,1.1); sol9.position.set(6,12,8); S.add(sol9);
+    P.spot=new THREE.PointLight(0xff3ec8,1.4,30); P.spot.position.set(0,7,4); S.add(P.spot);
+    const sol=new THREE.Mesh(new THREE.CylinderGeometry(14,14,.4,48),new THREE.MeshLambertMaterial({color:0x1e1a3a})); sol.position.y=-.2; S.add(sol);
+    const lis=new THREE.Mesh(new THREE.TorusGeometry(14,.12,6,64),new THREE.MeshBasicMaterial({color:0xff3ec8})); lis.rotation.x=Math.PI/2; S.add(lis);
+    P.blocs=BLOCS.map(function(b0){
+      const b=Object.assign({},b0),m=new THREE.MeshLambertMaterial({color:b.c});
+      b.pied=new THREE.Group(); b.pied.position.set(b.x,-b.h-.4,0); S.add(b.pied);
+      const bloc=new THREE.Mesh(new THREE.BoxGeometry(2.6,b.h,2.6),[m,m,m,m,chiffre(b.rang,b.c),m]); bloc.position.y=b.h/2; b.pied.add(bloc);
+      b.onde=new THREE.Mesh(new THREE.RingGeometry(1.5,1.9,40),new THREE.MeshBasicMaterial({color:b.c,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+      b.onde.rotation.x=-Math.PI/2; b.onde.position.set(b.x,.02,0); S.add(b.onde);
+      b.eclat=new THREE.PointLight(b.c,0,12); b.eclat.position.set(b.x,b.h+2,2.5); S.add(b.eclat);
+      b.debris=[]; for(let i=0;i<(L?8:14);i++){ const d=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.16),new THREE.MeshLambertMaterial({color:i%2?0x2a2452:b.c})); d.visible=false; S.add(d); b.debris.push({m:d,v:new THREE.Vector3()}); }
+      return b;
+    });
+    const confGeo=new THREE.PlaneGeometry(.18,.1); P.conf=[];
+    for(let i=0;i<(L?90:180);i++){ const m=new THREE.Mesh(confGeo,new THREE.MeshBasicMaterial({color:TEINTES[i%TEINTES.length],side:THREE.DoubleSide})); m.visible=false; S.add(m); P.conf.push({m:m,v:new THREE.Vector3(),w:new THREE.Vector3()}); }
+  };
+  const rendre=function(){ /* tout est rendu au système : géométries, matières, textures, le contexte WebGL */
+    try{ if(P.S)P.S.traverse(function(o){ if(o.geometry)o.geometry.dispose(); const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; for(const m of ms){ if(m.map)m.map.dispose(); m.dispose(); } }); }catch(e){}
+    try{ if(P.R){ P.R.dispose(); if(P.R.forceContextLoss)P.R.forceContextLoss(); } }catch(e){}
+    P.R=null; P.S=null; P.C=null; P.blocs=null; P.conf=[]; P.autos=[]; P.toile=null;
+  };
+  const confettis=function(){ for(const f of P.conf){ f.m.visible=true; f.m.position.set((Math.random()-.5)*10,7+Math.random()*7,(Math.random()-.5)*6); f.v.set((Math.random()-.5)*1.2,-1.6-Math.random()*1.4,(Math.random()-.5)*1.2); f.w.set(Math.random()*6,Math.random()*6,Math.random()*6); } };
+
+  /* ----- la mise en scène (celle de la maquette) ----- */
+  const plans=function(n){
+    const Pl=[],So=[]; let t=.15;
+    const b3=P.blocs[0],b2=P.blocs[1],b1=P.blocs[2],avec3=n>=3;
+    if(avec3){ Pl.push({t0:t,d:1.6,de:[b3.x+5.6,.9,8.6],a:[b3.x+3.2,2.5,7.4],vDe:[b3.x,.5,0],vA:[b3.x,1.3,0],f0:62,f1:52,r0:.10,r1:.05}); So.push({b:b3,t:t+.35,d:.55}); t+=1.6; }
+    Pl.push({t0:t,d:1.6,de:[b2.x-5.9,.8,8.4],a:[b2.x-3.4,3.1,7.5],vDe:[b2.x,.8,0],vA:[b2.x,1.7,0],f0:64,f1:52,r0:-.12,r1:-.05}); So.push({b:b2,t:t+.3,d:.6}); t+=1.6;
+    Pl.push({t0:t,d:2.3,de:[0,.5,8.2],a:[1.3,4.8,9.6],vDe:[0,1.1,0],vA:[0,2.9,0],f0:74,f1:50,r0:0,r1:.04}); So.push({b:b1,t:t+.35,d:.85,roi:true}); t+=2.3;
+    Pl.push({t0:t,d:1.3,de:null,a:'large',f0:46,f1:55,r0:.04,r1:0}); P.finPlans=t+1.3;
+    P.plans=Pl; P.sorties=So;
+  };
+  /* le plan large : debout (la maquette), de loin et de haut, le podium en haut de l'écran et le reste du classement dessous ; couché (VU le 12/12 : le podium
+     tout petit, en haut, ses pseudos sous le titre), plus près et plus bas, le podium au milieu */
+  const vueLarge=function(t){ const ang=Math.sin(t*.25)*.3,couche=P.C&&P.C.aspect>1.2,d=couche?11.5:19; return {p:[Math.sin(ang)*d,couche?3.6:5.5,Math.cos(ang)*d],v:[0,couche?1.6:-2.5,0]}; };
+  const poseCamera=function(t){
+    const C=P.C; let Q=null; for(const x of P.plans)if(t>=x.t0)Q=x;
+    /* l'écran couché voit plus large que le téléphone debout de la maquette : la caméra recule d'autant */
+    const rec=C.aspect>1?1+Math.min(.35,(C.aspect-1)*.25):1;
+    if(!Q||t>=P.finPlans){ const L=vueLarge(t); C.position.set(L.p[0],L.p[1],L.p[2]); C.up.set(0,1,0); C.lookAt(L.v[0],L.v[1],L.v[2]); if(C.fov!==55){ C.fov=55; C.updateProjectionMatrix(); } return; }
+    const u=lisse((t-Q.t0)/Q.d),mix=function(a,b){ return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]; };
+    let p,v;
+    if(Q.a==='large'){ const L=vueLarge(t),Q2=P.plans[P.plans.length-2]; p=mix(Q2.a,L.p); v=mix(Q2.vA,L.v); }
+    else{ p=mix(Q.de,Q.a); v=mix(Q.vDe,Q.vA); p=[v[0]+(p[0]-v[0])/rec,p[1],v[2]+(p[2]-v[2])/rec]; }
+    const k=P.secousse*P.secousse; p[0]+=(Math.random()-.5)*k*.5; p[1]+=(Math.random()-.5)*k*.5;
+    const r=Q.r0+(Q.r1-Q.r0)*u; C.position.set(p[0],p[1],p[2]); C.up.set(Math.sin(r),Math.cos(r),0); C.lookAt(v[0],v[1],v[2]);
+    C.fov=Q.f0+(Q.f1-Q.f0)*u; C.updateProjectionMatrix();
+  };
+  const sortie=function(So,t){ /* le bloc So.b à l'instant t */
+    const b=So.b,u=(t-So.t)/So.d;
+    b.pied.position.y=-b.h-.4+(b.h+.4)*rebond(u);
+    if(u>=.55&&!So.boum){ So.boum=true; P.secousse=So.roi?1:.7; b.eclat.intensity=So.roi?9:5;
+      for(const d of b.debris){ d.m.visible=true; d.m.position.set(b.x+(Math.random()-.5)*2.6,.1,(Math.random()-.5)*2.6); d.v.set((Math.random()-.5)*5,3+Math.random()*4,(Math.random()-.5)*5); }
+      const e=P.div&&P.div.querySelector('.mpEtiq div[data-rang="'+b.rang+'"]'); if(e)e.classList.add('on');
+      dire('bloc',b.rang); try{ hap(So.roi?[30,40,60]:25); }catch(e){}
+      if(So.roi){ confettis(); flash(); dire('confettis',1); } }
+    if(So.boum){ const w=Math.min(1,(t-So.t-So.d*.55)/.7); b.onde.scale.setScalar(1+w*2.2); b.onde.material.opacity=.8*(1-w); }
+  };
+  const flash=function(){ const f=P.div&&P.div.querySelector('.mpFlash'); if(!f)return; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); };
+  const taille=function(){ if(!P.R||!P.div)return; const w=P.div.clientWidth||innerWidth,h=P.div.clientHeight||innerHeight; P.R.setSize(w,h,false); P.C.aspect=w/h; P.C.updateProjectionMatrix(); };
+  const image=function(now){
+    if(!P.on)return;
+    P.raf=requestAnimationFrame(image);
+    try{
+      const t=(now-P.t0)/1000,dt=Math.min(.05,(now-(P.avant||now))/1000); P.avant=now;
+      for(const So of P.sorties)sortie(So,t);
+      P.secousse=Math.max(0,P.secousse-dt*2.6);
+      if(!P.large&&t>=P.finPlans-1.3){ P.large=true; dire('large',0); }
+      poseCamera(t);
+      for(const b of P.blocs){ b.eclat.intensity=Math.max(0,b.eclat.intensity-dt*9);
+        for(const d of b.debris){ if(!d.m.visible)continue; d.v.y-=14*dt; d.m.position.addScaledVector(d.v,dt); d.m.rotation.x+=dt*7; d.m.rotation.z+=dt*5; if(d.m.position.y<-.3)d.m.visible=false; } }
+      /* la voiture du 1er fait un tour sur elle-même une fois posée */
+      for(const a of P.autos)if(a.userData.rang===1){ const So=P.sorties.find(function(x){ return x.roi; }); const w=So?t-So.t-So.d:-1; a.rotation.y=w>0?(w<1.1?lisse(w/1.1)*Math.PI*2:Math.sin((w-1.1)*.9)*.25):0; }
+      for(const f of P.conf){ if(!f.m.visible)continue; f.m.position.addScaledVector(f.v,dt); f.m.rotation.x+=f.w.x*dt; f.m.rotation.y+=f.w.y*dt; if(f.m.position.y<-.5)f.m.visible=false; }
+      P.spot.intensity=1.2+Math.sin(t*3)*.3;
+      P.R.render(P.S,P.C);
+      /* les pseudos suivent les voitures */
+      const W=P.div.clientWidth,H=P.div.clientHeight,V=new THREE.Vector3();
+      for(const d of P.div.querySelector('.mpEtiq').children){ const a=P.autos.find(function(x){ return x.userData.rang===+d.dataset.rang; }); if(!a)continue; a.getWorldPosition(V); V.y+=1.8; V.project(P.C); d.style.left=((V.x+1)/2*W)+'px'; d.style.top=((1-V.y)/2*H)+'px'; d.style.visibility=V.z<1?'':'hidden'; }
+    }catch(e){ P.derErreur=String(e&&e.message||e); console.warn('MULTI.PODIUM',e); finir(); }
+  };
+  const apres=function(ms,f){ P.minuteurs.push(setTimeout(f,ms)); };
+
+  /* ----- jouer, finir ----- */
+  const nomDe=function(c){ try{ if(c.bot&&MULTI.D&&MULTI.D.nom)return MULTI.D.nom(c.id,c.pseudo); }catch(e){} try{ return c.pseudo||(MULTI.E&&MULTI.E.nom(c.id))||'?'; }catch(e){ return c.pseudo||'?'; } };
+  const ficheDe=function(id){ /* la fiche de la voiture du pilote (couleur, cotes) : la mienne, ou celle qu'on a reçue de la salle */
+    try{ const moi=MULTI.moi&&MULTI.moi.id; if(id===moi)return CARS[equippedCar()]||null; const A=MULTI.autres&&MULTI.autres[id]; return A?(CARS[A.voiture]||null):null; }catch(e){ return null; }
+  };
+  const finir=function(){
+    if(!P.on)return;
+    P.on=false; cancelAnimationFrame(P.raf); for(const m of P.minuteurs)clearTimeout(m); P.minuteurs=[];
+    try{ removeEventListener('resize',taille); removeEventListener('keydown',touche,true); }catch(e){}
+    const div=P.div; P.div=null;
+    if(div){ div.classList.remove('on'); setTimeout(function(){ try{ div.remove(); }catch(e){} },260); }
+    rendre(); dire('fin',0);
+    const f=P.suite; P.suite=null; if(f)try{ f(); }catch(e){ console.warn('MULTI.PODIUM suite',e); }
+  };
+  const passer=function(){ if(!P.on)return; if(performance.now()-P.ouvertA<350)return; P.nPasse++; finir(); };
+  const touche=function(e){ if(!P.on)return; if(e.key==='Enter'||e.key===' '||e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); passer(); } };
+
+  /* cl : le classement du serveur [{id,pseudo,bot,rang,…}] ; moi : mon id ; suite : ce qui vient après (l'écran de fin) */
+  P.jouer=function(cl,moi,suite){
+    if(P.on){ const f0=P.suite; P.suite=null; finir(); if(f0)try{ f0(); }catch(e){} }
+    const L=(cl||[]).slice().sort(function(a,b){ return (a.rang|0)-(b.rang|0); });
+    if(L.length<2||typeof THREE==='undefined'){ if(suite)suite(); return false; }
+    try{
+      habit(); batir(); P.suite=suite||null; P.autos=[]; P.large=false; P.secousse=0; P.nVu++;
+      const n=L.length,mien=L.find(function(c){ return c.id===moi; }),place=mien?mien.rang|0:0;
+      const div=P.div=document.createElement('div'); div.id='muPodium';
+      div.innerHTML='<div class="mpHud"><div class="mpTitre"><b></b><span></span></div><div class="mpFlash"></div><div class="mpEtiq"></div><div class="mpReste"></div><div class="mpPasser">TOUCHE POUR PASSER</div></div>';
+      div.insertBefore(P.toile,div.firstChild);
+      const etiq=div.querySelector('.mpEtiq');
+      for(const b of P.blocs){
+        const c=L.find(function(x){ return (x.rang|0)===b.rang; });
+        if(!c||(b.rang===3&&n<3)){ b.pied.visible=false; continue; }
+        const f=ficheDe(c.id),moiCi=c.id===moi;
+        const cs=MULTI.E&&MULTI.E.couleur?MULTI.E.couleur(c.id):'#ffffff';
+        const col=f&&f.color!=null?enHex(f.color):(/^#?f{6}$/i.test(cs)?TEINTES[(b.rang+2)%TEINTES.length]:enHex(cs)); /* sans fiche ni couleur de salle : une teinte de la course */
+        const a=voiture(col,f); a.position.y=b.h; a.rotation.y=b.rang===1?0:(b.x<0?.35:-.35); a.userData={rang:b.rang}; b.pied.add(a); P.autos.push(a);
+        const d=document.createElement('div'); d.textContent=moiCi?'TOI':nomDe(c);
+        d.style.borderColor=(MULTI.E&&MULTI.E.couleur)?MULTI.E.couleur(c.id):'#fff'; if(moiCi)d.className='moi'; d.dataset.rang=b.rang; etiq.appendChild(d);
+      }
+      const reste=div.querySelector('.mpReste');
+      reste.innerHTML=L.filter(function(c){ return (c.rang|0)>3; }).map(function(c){ return '<span'+(c.id===moi?' class="moi"':'')+'>'+(c.rang|0)+'E '+esc(c.id===moi?'TOI':nomDe(c))+'</span>'; }).join('');
+      const T=div.querySelector('.mpTitre');
+      T.style.setProperty('--tc',place===1?'#ffd75e':place>0&&place<=3?'#cfd8ee':'#ffffff');
+      T.querySelector('b').textContent=place===1?'VICTOIRE !':(place>0&&place<=3&&place<n)?'PODIUM !':'COURSE TERMINEE';
+      T.querySelector('span').textContent=place>0?((place===1?'1ER':place+'E')+' SUR '+n):(n+' PILOTES');
+      div.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); passer(); });
+      addEventListener('keydown',touche,true); addEventListener('resize',taille);
+      document.body.appendChild(div);
+      plans(n); taille();
+      P.on=true; P.ouvertA=performance.now(); P.t0=P.ouvertA; P.avant=0;
+      requestAnimationFrame(function(){ if(P.div)P.div.classList.add('on'); });
+      P.raf=requestAnimationFrame(image);
+      const ms=Math.round(P.finPlans*1000);
+      apres(ms-300,function(){ T.classList.add('on'); reste.classList.add('on'); });
+      apres(ms+2600,finir); /* le plan large tient ~2,6 s, puis le classement */
+      dire('debut',place);
+      return true;
+    }catch(e){ P.derErreur=String(e&&e.message||e); console.warn('MULTI.PODIUM',e); P.on=true; finir(); return false; }
+  };
+  /* appelée par MULTI.sur.fin (multi-ecrans.js) */
+  MULTI.podiumPuis=function(m,suite){
+    const moi=MULTI.moi&&MULTI.moi.id;
+    if(!m||!m.classement||m.classement.length<2||!P.jouer(m.classement,moi,suite)){ if(!P.on&&suite)suite(); }
+  };
+
+  window.dbgPodium=function(o){
+    if(o==='passer'){ P.ouvertA=0; passer(); return 'passé'; }
+    if(o&&typeof o==='object'){
+      const n=Math.max(2,Math.min(8,o.joueurs|0||8)),place=Math.max(1,Math.min(n,o.place|0||1)),noms=['NOVA','KEVINDU93','LILOU_77','MAXRACER','ZORGLUB','PIXELLE','TURBOJO'];
+      const cl=[]; let k=0; for(let r=1;r<=n;r++)cl.push(r===place?{id:'moi-essai',pseudo:'TOI',rang:r}:{id:'essai'+r,pseudo:noms[k++%noms.length],rang:r});
+      P.jouer(cl,'moi-essai',function(){ P.essaiFini=performance.now(); });
+    }
+    return {on:P.on,vus:P.nVu,passes:P.nPasse,finPlans:+P.finPlans.toFixed(2),blocs:P.blocs?P.blocs.map(function(b){ return {rang:b.rang,y:+b.pied.position.y.toFixed(2),visible:b.pied.visible}; }):null,
+      autos:P.autos.length,etiquettes:P.div?P.div.querySelectorAll('.mpEtiq div').length:0,titre:P.div?P.div.querySelector('.mpTitre b').textContent:'',erreur:P.derErreur,
+      contexte:!!P.R,essaiFini:P.essaiFini||0};
+  };
+})();
 // ============================================================================
 // LE MÊME ⚙ POUR LE DESKTOP (2026-09-05) — « enlève la mini app, déplace tous les boutons du
 // gameplay, par un petit logo réglages qui inclue tous les boutons qu'on vient de supprimer ».

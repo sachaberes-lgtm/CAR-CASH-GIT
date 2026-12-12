@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SURVIVANT — les sons de la course (page d'écoute)</title>
+<!-- PAGE D'ÉCOUTE (2026-12-13, Sacha : « fusionne les sons et fais ça bien, mode sound designer pro, avec les bruits de collision et tout »).
+     Elle charge LE MÊME code que le jeu : code/multi/multi-sons.js (les sons de la course), code/multi/multi-depart-sons.js (ceux du départ),
+     VERSION PRINCIPALE/sfx.js (le lecteur) et sons-banque.js (la banque). Rien n'est copié ici : seuls le bus de sortie (une copie du bus du jeu :
+     compresseur, limiteur) et le déroulé des boutons sont à la page. À ouvrir d'un double-clic (ou depuis un serveur posé à la racine du dépôt).
+     La sœur de son-depart.html. Contrôlée sans son par : node outils/multi/son-course-mesure.cjs --page=1 -->
+<style>
+@font-face{font-family:'PS2P';src:url('../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#0c0a1c;color:#eef;font:15px/1.5 system-ui,'Segoe UI',sans-serif}
+body{padding:22px 16px 60px;display:flex;justify-content:center}
+main{width:100%;max-width:900px}
+h1{font:400 18px/1.5 'PS2P',monospace;color:#ffd75e;text-shadow:0 3px 0 #f24aa0;margin-bottom:6px}
+h2{font:400 11px/1.6 'PS2P',monospace;color:#ff8fdc;margin:26px 0 6px;letter-spacing:.5px}
+p.note{color:#aab;font-size:13.5px;margin-bottom:8px}
+a{color:#7fe3ff}
+.rang{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch;margin-top:9px}
+button{font:400 10px/1.5 'PS2P',monospace;color:#fff;background:#231c52;border:3px solid #3b347a;padding:11px 13px;cursor:pointer;touch-action:manipulation;user-select:none;text-align:left}
+button:hover{border-color:#ff3ec8}
+button:active{background:#ff3ec8;border-color:#fff;color:#141d3a}
+button.grand{background:#2a6b3f;border-color:#58d68a;font-size:11px;padding:14px 16px}
+button.rouge{background:#6b1f2d;border-color:#ff5a78}
+button.or{background:#6b5412;border-color:#ffd75e}
+button.bleu{background:#143a5c;border-color:#4fb4ff}
+button small{display:block;font:11.5px/1.3 system-ui,sans-serif;color:#cfd3ff;margin-top:3px;font-weight:400}
+button:active small{color:#141d3a}
+label{color:#aab;font-size:13.5px;display:flex;align-items:center;gap:10px}
+input[type=range]{width:260px;accent-color:#ff8a3c}
+#route{position:relative;height:64px;margin-top:10px;background:#141d3a;border:3px solid #2c2f66;overflow:hidden}
+#route:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:3px dashed #2c2f66}
+#route i{position:absolute;top:50%;width:26px;height:14px;margin:-7px 0 0 -13px;background:#ff3ec8;display:none}
+#route i.moi{display:block;left:50%;background:#ffd75e}
+#route span{position:absolute;left:8px;top:6px;font:400 8px 'PS2P',monospace;color:#667}
+#journal{margin-top:10px;background:#05060f;border:3px solid #2c2f66;padding:10px 12px;font:12.5px/1.55 ui-monospace,Consolas,monospace;color:#9fd;height:150px;overflow:auto;white-space:pre-wrap}
+#alerte{display:none;margin-top:12px;background:#6b1f2d;border:3px solid #ff5a78;padding:10px 12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>SURVIVANT — LES SONS DE LA COURSE</h1>
+  <p class="note">Monte le son de l'ordinateur (au casque, on entend mieux la gauche et la droite), puis clique. Ce sont les vrais sons du jeu (le même fichier), pas une copie.
+    Les sons de la ligne de départ sont sur <a href="son-depart.html">l'autre page</a>.</p>
+  <div id="alerte"></div>
+
+  <div class="rang">
+    <button class="grand" id="course">▶ UNE COURSE EN 30 SECONDES<small>lancement, GO, voitures autour, chocs, couperet, élimination, spectateur, fin</small></button>
+    <button class="rouge" id="stop">■ TOUT ÉTEINDRE</button>
+  </div>
+  <div id="route"><span>← GAUCHE &nbsp;·&nbsp; les voitures autour de moi (en jaune) &nbsp;·&nbsp; DROITE →</span><i class="moi"></i><i></i><i></i><i></i></div>
+
+  <h2>LES CHOCS</h2>
+  <p class="note">Celui qui cogne et celui qui est cogné n'entendent pas la même chose. Plus le choc est fort, plus il est fort et grave.</p>
+  <div class="rang">
+    <button data-s="choc" data-o='{"genre":"arriere","role":"frappe","intensite":0.35}'>JE COGNE<small>léger</small></button>
+    <button data-s="choc" data-o='{"genre":"arriere","role":"frappe","intensite":1}'>JE COGNE<small>fort</small></button>
+    <button class="or" data-s="choc" data-o='{"genre":"belier","role":"frappe","intensite":0.9}'>JE COGNE EN BÉLIER<small>à la nitro, je l'éjecte</small></button>
+  </div>
+  <div class="rang">
+    <button data-s="choc" data-o='{"genre":"arriere","role":"frappee","intensite":0.35}'>ON ME COGNE<small>léger, par l'arrière</small></button>
+    <button data-s="choc" data-o='{"genre":"arriere","role":"frappee","intensite":1}'>ON ME COGNE<small>fort</small></button>
+    <button class="rouge" data-s="choc" data-o='{"genre":"belier","role":"frappee","intensite":1,"pan":0.5}'>BÉLIER REÇU<small>je suis éjecté</small></button>
+  </div>
+  <div class="rang">
+    <button data-s="choc" data-o='{"genre":"epaule","role":"cote","intensite":0.3,"pan":-0.7}'>COUP D'ÉPAULE<small>léger, à GAUCHE</small></button>
+    <button data-s="choc" data-o='{"genre":"epaule","role":"cote","intensite":1,"pan":-0.7}'>COUP D'ÉPAULE<small>fort, à GAUCHE</small></button>
+    <button data-s="choc" data-o='{"genre":"epaule","role":"cote","intensite":0.3,"pan":0.7}'>COUP D'ÉPAULE<small>léger, à DROITE</small></button>
+    <button data-s="choc" data-o='{"genre":"epaule","role":"cote","intensite":1,"pan":0.7}'>COUP D'ÉPAULE<small>fort, à DROITE</small></button>
+  </div>
+  <div class="rang">
+    <button data-s="frottement" data-o='{"k":0.55,"pan":-0.7}'>FROTTEMENT<small>côte à côte, à gauche (1,5 s)</small></button>
+    <button data-s="frottement" data-o='{"k":1,"pan":0.7}'>FROTTEMENT À FOND<small>à grande vitesse, à droite (1,5 s)</small></button>
+    <button data-s="ejecte" data-o='{"pan":0.6,"prox":0.9,"parMoi":true}'>UNE CAISSE S'ENVOLE<small>à droite — c'est moi qui l'ai sortie</small></button>
+    <button data-s="ejecte" data-o='{"pan":-0.6,"prox":0.25}'>UNE CAISSE S'ENVOLE<small>au loin, à gauche</small></button>
+  </div>
+
+  <h2>LES AUTRES VOITURES</h2>
+  <p class="note">Le moteur des trois plus proches : plus fort et plus clair de près, du côté où elles sont, plus aigu quand elles approchent.</p>
+  <div class="rang">
+    <button class="bleu" data-s="passe" data-o='"meDouble"'>UNE VOITURE ME DOUBLE<small>par la gauche</small></button>
+    <button class="bleu" data-s="passe" data-o='"jeDouble"'>JE DOUBLE UNE VOITURE<small>elle est à droite</small></button>
+    <button class="bleu" data-s="passe" data-o='"nitro"'>ELLE PASSE À LA NITRO<small>par la droite, vite</small></button>
+    <button class="bleu" data-s="passe" data-o='"trois"'>TROIS VOITURES AUTOUR<small>4 secondes</small></button>
+  </div>
+
+  <h2>L'ÉLIMINATION</h2>
+  <div class="rang">
+    <button data-s="elimine" data-o='{"cause":"couperet","vivants":6,"pan":0.5,"prox":0.8}'>UN AUTRE EXPLOSE<small>le couperet — 6 en vie</small></button>
+    <button data-s="elimine" data-o='{"cause":"chute","vivants":4,"pan":-0.5,"prox":0.6}'>UN AUTRE TOMBE<small>4 en vie</small></button>
+    <button data-s="elimine" data-o='{"cause":"chute","vivants":2,"prox":0.6}'>PLUS QUE DEUX<small>le duel</small></button>
+    <button class="rouge" data-s="elimine" data-o='{"moi":true,"rang":5}'>JE SUIS ÉLIMINÉ<small>le verdict s'abat</small></button>
+  </div>
+  <div class="rang">
+    <button data-s="couperet3">LE COUPERET APPROCHE<small>je suis dernier : 3, 2, 1</small></button>
+    <button data-s="spectateur">SPECTATEUR<small>on passe sur une autre voiture</small></button>
+    <button data-s="suivant" data-o='1'>VOITURE SUIVANTE<small>en spectateur</small></button>
+    <button data-s="refus">NITRO BLOQUÉE<small>après un faux départ</small></button>
+  </div>
+
+  <h2>LA FIN</h2>
+  <div class="rang">
+    <button class="or" data-s="fin" data-o='{"rang":1}'>VICTOIRE<small>1er</small></button>
+    <button data-s="fin" data-o='{"rang":2}'>PODIUM<small>2e ou 3e</small></button>
+    <button data-s="fin" data-o='{"rang":6}'>COURSE TERMINÉE<small>les autres places</small></button>
+  </div>
+  <div class="rang">
+    <button data-s="jauge" data-o='{"d":18,"prime":0,"saut":0}'>FICHE DE CLASSE<small>la jauge monte</small></button>
+    <button class="or" data-s="jauge" data-o='{"d":40,"prime":5000,"saut":1}'>MONTÉE DE CLASSE<small>avec la prime et la pluie de billets</small></button>
+    <button data-s="jauge" data-o='{"d":-12,"prime":0,"saut":-1}'>DESCENTE DE CLASSE</button>
+    <button data-s="jauge" data-o='{"d":-8,"prime":0,"saut":0,"protege":true}'>LE BOUCLIER TIENT<small>descente évitée</small></button>
+  </div>
+
+  <h2>LES ÉCRANS</h2>
+  <div class="rang">
+    <button data-s="recherche3">RECHERCHE D'UNE SALLE<small>l'écho, 6 secondes</small></button>
+    <button data-s="joueurs">DES JOUEURS ARRIVENT<small>un par un</small></button>
+    <button data-s="lancement">LANCEMENT</button>
+    <button data-s="annule">ANNULÉ</button>
+    <button data-s="erreur">ERREUR</button>
+  </div>
+
+  <h2>RÉGLAGE</h2>
+  <div class="rang"><label>volume de la page <input type="range" id="vol" min="0" max="100" value="80"></label></div>
+  <div id="journal"></div>
+</main>
+
+<!-- ce que les morceaux du jeu attendent autour d'eux (dans le jeu : le contexte AC, la sortie MASTER, le bouton SON, sfx(), et MULTI) -->
+<script>
+var MULTI={on:true,D:{actif:true},sur:{},autres:{},appel:function(n,a){var f=MULTI.sur[n];if(typeof f==='function')f(a);}},AC=null,MASTER=null,SND={sfx:true},SONV2=true;
+function sfxOk(){return !!AC&&AC.state==='running';}
+function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e){return null;}}
+</script>
+<script src="../../VERSION%20PRINCIPALE/sons-banque.js"></script>
+<script src="../../VERSION%20PRINCIPALE/sfx.js"></script>
+<script src="../../code/multi/multi-depart-sons.js"></script>
+<script src="../../code/multi/multi-sons.js"></script>
+<script>
+(function(){
+  'use strict';
+  const el=function(id){ return document.getElementById(id); };
+  const P={sortieVol:null,passes:[],minuteries:[],raf:0};
+  const VOIT=[].slice.call(document.querySelectorAll('#route i:not(.moi)'));
+  const note=function(s){ const j=el('journal'); j.textContent+=new Date().toLocaleTimeString()+'  '+s+'\n'; j.scrollTop=j.scrollHeight; };
+  const alerte=function(s){ const a=el('alerte'); a.style.display='block'; a.textContent=s; };
+  /* (l'aperçu de l'app Claude affiche la page sans ses fichiers voisins : rien ne peut sonner là) */
+  if(typeof window.dbgMultiSon!=='function'){ alerte(/^(file|https?):$/.test(location.protocol)
+      ?'Le fichier des sons du jeu ne s\'est pas chargé (code/multi/multi-sons.js). La page doit rester à sa place dans le dépôt : maquettes/survivant/.'
+      :'Ici, c\'est un aperçu : les sons du jeu ne peuvent pas s\'y charger. Ouvre le fichier dans Chrome (double-clic sur maquettes/survivant/son-course.html dans l\'explorateur de fichiers).');
+    window.dbgMultiSon=function(){ return {rivaux:[]}; }; }
+  else if(!window.CCSON||!window.CCSON_BANQUE){ alerte('La banque de sons du jeu ne s\'est pas chargée (VERSION PRINCIPALE/sons-banque.js, sfx.js) : il manquera la tôle, les explosions et les sons d\'interface.'); }
+  /* les sons de la banque dont la course se sert : décodés dès l'ouverture de la page (dans le jeu : pendant que la piste se bâtit) */
+  try{ CCSON.charge(); CCSON.chauffe(['pose.choc','pose.lourde','garage.tole','debris.tole','rival.boum','explosion.loin','ui.compte','ui.banniere','ui.volet','ui.fleche','alerte.dernier','nitro.vide','ui.record','verdict.1','argent.gros','pluie.billets','ui.valide','ui.nav','ui.retour','ui.erreur','ui.bip','turbo.super'],true); }catch(x){}
+
+  /* ----- le son ne part qu'après un clic : le contexte, puis une copie du bus du jeu (graphe-audio.js, initAudio) ----- */
+  const audio=function(){
+    if(!AC){
+      const C=window.AudioContext||window.webkitAudioContext; AC=new C({sampleRate:48000});
+      const epaule=function(g,kn){ const n=4097,c=new Float32Array(n); for(let i=0;i<n;i++){ const x=i/(n-1)*2-1,a=Math.abs(x)*g; c[i]=(x<0?-1:1)*(a<=kn?a:kn+(1-kn)*Math.tanh((a-kn)/(1-kn))); } return c; };
+      MASTER=AC.createGain();
+      const or9=AC.createBiquadFilter(),cmp=AC.createDynamicsCompressor(),lim=AC.createWaveShaper(),vol=AC.createGain(),e9=AC.createGain(),lim2=AC.createDynamicsCompressor();
+      or9.type='peaking'; or9.frequency.value=3100; or9.Q.value=.8; or9.gain.value=-2.5;
+      cmp.threshold.value=-18; cmp.knee.value=14; cmp.ratio.value=3; cmp.attack.value=.006; cmp.release.value=.2; lim.oversample='2x'; lim.curve=epaule(1.57,.7);
+      e9.gain.value=.937; lim2.threshold.value=-1; lim2.knee.value=0; lim2.ratio.value=20; lim2.attack.value=.001; lim2.release.value=.1;
+      vol.gain.value=el('vol').value/100; P.sortieVol=vol;
+      MASTER.connect(or9); or9.connect(cmp); cmp.connect(lim); lim.connect(vol); vol.connect(e9); e9.connect(lim2); lim2.connect(AC.destination);
+      try{ CCSON.init(AC,MASTER); }catch(x){}
+    }
+    return AC.state==='running'?Promise.resolve():AC.resume();
+  };
+  el('vol').addEventListener('input',function(){ if(P.sortieVol)P.sortieVol.gain.value=this.value/100; });
+
+  const son=function(nom,o){ window.dbgMultiSon(nom,o); note(nom+(o!=null?' '+JSON.stringify(o):'')); };
+  const plus=function(ms,f){ P.minuteries.push(setTimeout(function(){ try{ f(); }catch(x){} },ms)); };
+
+  /* ----- une voiture qui passe : de x0 à x1 mètres le long de la route (négatif : derrière moi), à `lat` mètres de côté (négatif : à gauche), à v m/s ----- */
+  const o9={i:0,d:0,pan:0,v:0,nitro:false,vr:0,fort:1};
+  const passe=function(i,dur,x0,x1,lat,v,nitro,fort){ P.passes=P.passes.filter(function(p){ return p.i!==i; }); P.passes.push({i:i,t0:performance.now(),dur:dur*1000,x0:x0,x1:x1,lat:lat,v:v,nitro:!!nitro,fort:fort||1}); if(!P.raf)P.raf=requestAnimationFrame(image); };
+  const image=function(){
+    const n=performance.now(); P.raf=0;
+    for(let k=P.passes.length-1;k>=0;k--){
+      const p=P.passes[k], u=(n-p.t0)/p.dur, V=VOIT[p.i];
+      if(u>=1){ o9.i=p.i; o9.d=999; window.dbgMultiSon('rival',o9); P.passes.splice(k,1); if(V)V.style.display='none'; continue; }
+      const x=p.x0+(p.x1-p.x0)*u, vx=(p.x1-p.x0)/(p.dur/1000), d=Math.sqrt(x*x+p.lat*p.lat);
+      let pan=p.lat/(3+d*.3); pan=Math.max(-1,Math.min(1,pan))*.85;
+      o9.i=p.i; o9.d=d; o9.pan=pan; o9.v=p.v; o9.nitro=p.nitro; o9.vr=-x*vx/Math.max(.5,d); o9.fort=p.fort;
+      window.dbgMultiSon('rival',o9);
+      /* le dessin : la route vue de dessus, couchée — l'avant est à droite de l'écran, la gauche de la route en haut */
+      if(V){ V.style.display='block'; V.style.left=(50+x*.75)+'%'; V.style.top=(50+p.lat*7)+'%'; V.style.background=p.nitro?'#4fb4ff':'#ff3ec8'; }
+    }
+    if(P.passes.length)P.raf=requestAnimationFrame(image);
+  };
+  const PASSES={
+    meDouble:function(){ passe(0,5,-35,45,-3,75,false); },
+    jeDouble:function(){ passe(0,5,35,-40,3,45,false); },
+    nitro:function(){ passe(0,3.2,-40,70,3,110,true); },
+    trois:function(){ passe(0,4,4,6,3,85,false); passe(1,4,-6,-4,-3,85,true); passe(2,4,10,8,0,85,false); }
+  };
+
+  /* ----- un bouton = un son du jeu (data-s : son nom pour window.dbgMultiSon ; data-o : ses réglages) ----- */
+  const joue=function(nom,o){
+    if(nom==='passe'){ note('voiture : '+o); PASSES[o](); }
+    else if(nom==='frottement'){ son('frotte',o); plus(1500,function(){ son('frotte',{k:0}); }); }
+    else if(nom==='couperet3'){ son('couperet',3); plus(1000,function(){ son('couperet',2); }); plus(2000,function(){ son('couperet',1); }); }
+    else if(nom==='recherche3'){ son('recherche',true); plus(6000,function(){ son('recherche',false); }); }
+    else if(nom==='joueurs'){ [2,3,4,5,6,7,8].forEach(function(n,k){ plus(k*420,function(){ son('joueur',n); }); }); }
+    else son(nom,o);
+  };
+  [].slice.call(document.querySelectorAll('button[data-s]')).forEach(function(b,i){
+    b.classList.add('b'+i);
+    b.addEventListener('click',function(){ let o; try{ o=b.dataset.o!=null?JSON.parse(b.dataset.o):undefined; }catch(x){} audio().then(function(){ joue(b.dataset.s,o); }); });
+  });
+  const stop=function(){
+    P.minuteries.forEach(clearTimeout); P.minuteries.length=0; P.passes.length=0; VOIT.forEach(function(v){ v.style.display='none'; });
+    try{ MULTI.D.son('fin'); }catch(x){} window.dbgMultiSon('stop'); note('stop');
+  };
+  el('stop').addEventListener('click',stop);
+
+  /* ----- UNE COURSE EN 30 SECONDES : les sons dans l'ordre où une vraie course les fait entendre ----- */
+  el('course').addEventListener('click',function(){
+    audio().then(function(){
+      stop(); el('journal').textContent='';
+      const D=MULTI.D, dep=function(nom,x){ try{ D.son(nom,x); }catch(x9){} note('départ : '+nom+(x!=null?' '+x:'')); };
+      plus(0,function(){ son('lancement'); });
+      plus(1400,function(){ dep('feu',3); }); plus(2400,function(){ dep('feu',4); }); plus(3400,function(){ dep('feu',5); }); plus(4300,function(){ dep('go','bon'); }); plus(6900,function(){ dep('fin'); });
+      plus(4600,function(){ note('voiture : une caisse me rattrape par la gauche'); passe(0,8,-30,38,-3,72,false); });
+      plus(5200,function(){ note('voiture : je rattrape une caisse, à droite'); passe(1,7.2,26,5,3,60,false); });
+      plus(7600,function(){ son('choc',{genre:'epaule',role:'cote',intensite:.5,pan:-.7}); });
+      plus(9300,function(){ son('frotte',{k:.7,pan:.7}); }); plus(10500,function(){ son('frotte',{k:0}); });
+      plus(11200,function(){ son('elimine',{cause:'chute',vivants:7,pan:-.4,prox:.4}); });
+      plus(12400,function(){ son('choc',{genre:'belier',role:'frappe',intensite:.9}); });
+      plus(12550,function(){ son('ejecte',{pan:.6,prox:.9,parMoi:true}); });
+      plus(13800,function(){ son('elimine',{cause:'chute',vivants:6,pan:.5,prox:.3}); });
+      plus(15000,function(){ son('couperet',3); }); plus(16000,function(){ son('couperet',2); }); plus(17000,function(){ son('couperet',1); });
+      plus(18000,function(){ son('elimine',{cause:'couperet',vivants:5,pan:.3,prox:.7}); });
+      plus(19200,function(){ note('voiture : une caisse passe à la nitro, à droite'); passe(2,3.2,-40,70,3,110,true); });
+      plus(22500,function(){ son('choc',{genre:'belier',role:'frappee',intensite:1,pan:-.5}); });
+      plus(24000,function(){ son('elimine',{moi:true,rang:5}); });
+      plus(25600,function(){ son('spectateur'); note('voiture : la voiture suivie'); passe(0,4.2,9,7,1,80,false,1.7); });
+      plus(27500,function(){ son('suivant',1); });
+      plus(28500,function(){ son('elimine',{cause:'chute',vivants:2,prox:.5}); });
+      plus(30300,function(){ son('fin',{rang:5}); });
+      plus(31000,function(){ son('jauge',{d:12,prime:0,saut:0}); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
