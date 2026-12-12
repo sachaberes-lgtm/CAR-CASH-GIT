@@ -237,7 +237,8 @@ MULTI.pose=function(){
   if(z!==MULTI._zone){ MULTI._base+=MULTI._sMax; MULTI._sMax=0; MULTI._zone=z; }
   const sI=(mode==='fall'&&curNear)?lastNearS:s; if(sI>MULTI._sMax)MULTI._sMax=sI;
   const p=carGroup.position,q=carGroup.quaternion;
-  return [z,k(MULTI._base+MULTI._sMax,10),k(p.x,100),k(p.y,100),k(p.z,100),k(q.x,1000),k(q.y,1000),k(q.z,1000),k(q.w,1000),k(vKmh()/3.6,10),mode==='fall'?1:0];
+  return [z,k(MULTI._base+MULTI._sMax,10),k(p.x,100),k(p.y,100),k(p.z,100),k(q.x,1000),k(q.y,1000),k(q.z,1000),k(q.w,1000),k(vKmh()/3.6,10),mode==='fall'?1:0,
+    k(nitroOn?nitroHeldT:0,10)]; /* (2026-12-12, chocs) e[11] : la nitro tenue sans interruption (s), pour juger un coup de bélier chez l'autre aussi */
 };
 MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses cotes et à sa couleur (les vrais modèles : session DA) */
   const f=CARS[A.voiture]||CARS[0]||{},w=f.w||1.9,h=f.h||.8,l=f.l||4.2;

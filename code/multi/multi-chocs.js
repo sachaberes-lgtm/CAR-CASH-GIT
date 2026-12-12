@@ -12,6 +12,8 @@
    (2026-12-12) LES AUTRES SONT MONTRÉS AU PRÉSENT (M22, MULTI.montrer) : le contact est jugé sur ce que le joueur voit (C.contacts). Règles posées le
    12/12, à valider par Sacha au banc (`?banc=chocs`, multi-banc.js) : force moyenne (FORCE), la plus rapide gagne (GAGNE), 3 s sans choc au départ et 1 s
    après chaque choc (PROTEGE_DEPART, PROTEGE ; le serveur fait les mêmes). L'IMAGE du choc est à la session esthétique : MULTI.sur.choc(MULTI.C.dernier).
+   (2026-12-12, Sacha) L'AUTO-TAMPONNEUSE et LE COUP DE BÉLIER : voir REBOND, CAP et BELIER_* ; le genre du choc (épaule, arrière, bélier) et le rôle sont dans
+   MULTI.C.dernier, avec une intensité de 0 à 1, pour l'image.
    window.dbgChocs() rend l'état. */
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
@@ -24,12 +26,32 @@ const C=MULTI.C={
   AMORTI:5,                 /* …donné en une demi-seconde : la vitesse de travers s'éteint à ce rythme (1/s) */
   GAGNE:1,                  /* LA PLUS RAPIDE GAGNE : 1 oui (la plus rapide est moins poussée, l'autre plus), 0 non (poussée égale) */
   DV:25,                    /* m/s (90 km/h) d'écart de vitesse pour l'avantage complet : la plus rapide ×0,4, la plus lente ×1,6 */
-  FREIN:.88,ELAN:1.03,      /* la vitesse de celle de derrière, de celle de devant */
+  FREIN:.88,ELAN:1.03,      /* la vitesse de celle de derrière, de celle de devant (un coup par l'arrière SANS nitro) */
+  /* L'AUTO-TAMPONNEUSE (2026-12-12, Sacha : « les impacts, ça fait auto-tamponneuse, un bon effet jouissif ») : chaque choc fait aussi sautiller la caisse
+     et lui donne un coup de cap du côté où elle part (elle « rebondit », elle ne glisse pas seulement de côté) */
+  REBOND:2.6,               /* m/s : le petit saut d'un choc ordinaire (~13 cm) */
+  CAP:.05,                  /* rad : le coup de cap d'un choc ordinaire (~3°) */
+  /* LE COUP DE BÉLIER (2026-12-12, Sacha : « à grande vitesse, nitro activée depuis au moins 1 seconde, tu tapes dans l'arrière d'une voiture : tu la propulses,
+     assez fort, elle décolle un peu sur le côté et elle peut sortir de la route ») */
+  BELIER_NITRO:1,           /* s : la nitro de celle de derrière, tenue sans interruption depuis au moins ce temps */
+  BELIER_DV:3,              /* m/s : et elle arrive au moins aussi vite que ça de plus que celle de devant */
+  BELIER_FORCE:4.5,         /* m : la victime est éjectée de côté d'autant… */
+  BELIER_SAUT:6.5,          /* m/s : …elle décolle (~0,8 m, une demi-seconde en l'air)… */
+  BELIER_CAP:.22,           /* rad : …son nez part vers l'extérieur (~13°) : à 200 km/h elle file au bord si elle ne contre-braque pas… */
+  BELIER_GLISSE:.8,         /* s : …et ses pneus ne mordent plus pendant ce temps (la glisse de la flaque d'huile du jeu : slipT) */
+  BELIER_ELAN:1.08,         /* propulsée : sa vitesse ×1,08 au moins… */
+  BELIER_TRANSFERT:.3,      /* …et elle prend 30 % de l'écart de vitesse avec celle qui la frappe (comme une plaque de boost : au plus BELIER_ELAN_MAX) */
+  BELIER_ELAN_MAX:14,       /* m/s (50 km/h) affichés */
+  BELIER_FREIN:.94,         /* celle qui frappe ne perd que 6 % (contre 12 % sans nitro) : le coup est récompensé */
+  /* LE COUP VU TOUT DE SUITE (2026-12-12) : chez celle qui frappe, l'autre part dès l'image du contact (sans attendre le serveur puis ses états) ; on
+     n'ajoute que l'AVANCE de son mouvement prévu sur son mouvement réel, qui arrive un aller-retour plus tard : l'avance fond d'elle-même */
+  AVANCE:true,
+  ROULIS:.35,               /* rad : la caisse éjectée par un bélier penche en partant (vu chez celle qui frappe, le temps que ses vrais états arrivent) */
   PROTEGE_DEPART:3000,      /* ms : aucun choc pendant ce temps après le départ */
   PROTEGE:1000,             /* ms : après un choc, on ne peut plus être choqué pendant ce temps (le serveur fait la même règle) */
   hist:[],paires:{},pousse:0,dits:0,recus:0,dernier:null,dernierA:0,_imgA:0,F:null
 };
-C.remise=function(on){ C.on=!!on; C.hist.length=0; C.paires={}; C.pousse=0; C.dits=0; C.recus=0; C.dernier=null; C.dernierA=0; };
+C.remise=function(on){ C.on=!!on; C.hist.length=0; C.paires={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; A.coup=null; if(A.pivot)A.pivot.quaternion.set(0,0,0,1); } C.pousse=0; C.dits=0; C.recus=0; C.dernier=null; C.dernierA=0; };
 /* protégé (pas de choc à juger) : avant la fin de la protection du départ, ou juste après un choc */
 C.protege=function(t){ const t0=MULTI.course&&MULTI.course.t0; return !t0||t<t0+C.PROTEGE_DEPART||t-C.dernierA<C.PROTEGE; };
 C.paire=function(id){ return C.paires[id]||(C.paires[id]={libre:false,ditA:0}); };
@@ -42,6 +64,7 @@ C.image=function(){
     if(mode==='drive'&&!paused&&!gameOver)lat+=C.pousse*dt;
     C.pousse*=Math.exp(-dt*C.AMORTI); if(Math.abs(C.pousse)<.05)C.pousse=0;
   }
+  if(MULTI.PRESENT&&C.AVANCE)C.avances();
   if(MULTI._retenue||MULTI._mortDite||paused)return;
   if(MULTI.PRESENT)return C.contacts();
   const t=MULTI.heure(),H=C.hist,z=runStats.zones|0;
@@ -85,37 +108,63 @@ C.contacts=function(){
     const e=B[B.length-1].e; if(e[0]!==z||e[10])continue; /* une autre piste, ou en l'air */
     const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
     const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
-    const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr);
-    if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE){ P.libre=true; continue; }
-    if(!prot&&P.libre&&al<C.LONG&&at<C.LARG&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
-      P.ditA=t; C.dits++;
-      MULTI.dire({t:'choc',avec:id,cote:tr>=0?1:-1,long:Math.round(lg*10)/10});
+    const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr),prec=P.tA&&t-P.tA<150;
+    let lgC=null,trC=tr;
+    if(!prot&&P.libre&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
+      /* À TRÈS GRANDE VITESSE (la nitro monte à 500 km/h) une caisse peut passer à travers l'autre d'une image à l'autre : on regarde aussi le trajet */
+      if(prec&&P.lgA*lg<0&&(Math.abs(P.lgA)>=C.LONG||al>=C.LONG)){ const u=P.lgA/(P.lgA-lg),tx=P.trA+(tr-P.trA)*u; if(Math.abs(tx)<C.LARG){ lgC=Math.sign(P.lgA)*C.LONG*.9; trC=tx; } }
+      /* dans la boîte : arrivée par l'avant ou l'arrière (l'image d'avant, elle était devant ou derrière dans ma ligne) = un coup par l'arrière, sinon par le côté */
+      if(lgC===null&&al<C.LONG&&at<C.LARG)lgC=(prec&&Math.abs(P.lgA)>=C.LONG&&Math.abs(P.trA)<C.LARG)?Math.sign(P.lgA)*Math.max(al,2.6):lg;
+    }
+    P.lgA=lg; P.trA=tr; P.tA=t;
+    if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE)P.libre=true;
+    if(lgC===null)continue;
+    P.ditA=t; C.dits++;
+    const bel=C.estBelier(lgC,trC,e),cote=trC>=0?1:-1;
+    P.vu={t:t,point:[(A.aff[0]+p.x)/2,(A.aff[1]+p.y)/2,(A.aff[2]+p.z)/2]};
+    MULTI.dire({t:'choc',avec:id,cote:cote,long:Math.round(lgC*10)/10,belier:bel?1:0});
+    if(C.AVANCE)C.coup(A,cote,lgC,bel,e,F,t);
+  }
+};
+/* LE COUP VU TOUT DE SUITE : l'autre (A) est poussé, chez moi, dès l'image du contact. Son mouvement prévu (la même règle que C.recu chez lui) moins celui
+   qu'il aura réellement chez moi (le même, un aller-retour D plus tard, puisque ses états arrivent au présent) : cette AVANCE est ajoutée à sa place montrée
+   et fond d'elle-même. Si le serveur refuse le choc (rare), la caisse revient en une demi-seconde. */
+C.coup=function(A,cote,lg,bel,e,F,t){
+  const vMoi=vKmh()/3.6,vAutre=e[9]||vMoi,part=C.GAGNE?1+.6*Math.max(-1,Math.min(1,(vMoi-vAutre)/C.DV)):1;
+  const victime=bel&&lg>0; /* je frappe en bélier : il est éjecté */
+  A.coup={t0:t,signe:cote,F:victime?C.BELIER_FORCE:bel?C.FORCE*part*.5:C.FORCE*part,saut:victime?C.BELIER_SAUT:C.REBOND,cap:victime?C.BELIER_CAP:C.CAP*part,
+    roulis:victime?C.ROULIS:0,D:Math.max(.03,Math.min(.4,(MULTI.rtt<5000?MULTI.rtt:150)/1000)),
+    b:[F.b.x,F.b.y,F.b.z],n:[F.n.x,F.n.y,F.n.z],t:[F.t.x,F.t.y,F.t.z]};
+};
+C.avances=function(){
+  const t=MULTI.heure();
+  for(const id in MULTI.autres){
+    const A=MULTI.autres[id],K=A.coup; if(!K)continue;
+    const tau=(t-K.t0)/1000,D=K.D;
+    if(tau>D+1.2||!A.vivant){ A.coup=null; if(A.pivot)A.pivot.quaternion.set(0,0,0,1); continue; }
+    if(!A.aff||!A.vu)continue;
+    const P=function(x){ return x<=0?0:K.F*(1-Math.exp(-C.AMORTI*x)); },H=function(x){ return x<=0?0:Math.max(0,K.saut*x-13*x*x); };
+    const lat9=K.signe*(P(tau)-P(tau-D)),haut=H(tau)-H(tau-D);
+    const dx=K.b[0]*lat9+K.n[0]*haut,dy=K.b[1]*lat9+K.n[1]*haut,dz=K.b[2]*lat9+K.n[2]*haut;
+    A.aff[0]+=dx; A.aff[1]+=dy; A.aff[2]+=dz;
+    if(A.maille){
+      A.maille.position.set(A.aff[0],A.aff[1],A.aff[2]);
+      /* le coup de cap (en avance, comme le reste) et, pour un bélier, le roulis : sur un pivot à l'intérieur de la caisse montrée, que l'orientation reçue ne touche pas */
+      if(!A.pivot){ const g=new THREE.Group(); while(A.maille.children.length)g.add(A.maille.children[0]); A.maille.add(g); A.pivot=g; }
+      const avance=tau<D?1:Math.max(0,1-(tau-D)/.12),rl=K.roulis*Math.sin(Math.PI*Math.min(1,tau/.6));
+      /* le sens : l'axe x de la caisse montrée (n × avant) est-il mon b ou son contraire ? */
+      const nx=K.n[1]*K.t[2]-K.n[2]*K.t[1],ny=K.n[2]*K.t[0]-K.n[0]*K.t[2],nz=K.n[0]*K.t[1]-K.n[1]*K.t[0],sb=(nx*K.b[0]+ny*K.b[1]+nz*K.b[2])>=0?1:-1;
+      if(!C._e)C._e=new THREE.Euler(0,0,0,'YZX');
+      C._e.set(0,K.signe*sb*K.cap*avance,-K.signe*sb*rl); A.pivot.quaternion.setFromEuler(C._e);
     }
   }
 };
-
-/* LE CONTACT JUGÉ SUR CE QUE LE JOUEUR VOIT (2026-12-12, M22) : les autres sont montrés à leur place du moment (MULTI.montrer) ; on compare donc MA caisse
-   de maintenant à LEUR caisse montrée maintenant. Ce que l'on voit se toucher, se touche. Chacun juge chez soi (l'autre voit la même scène, à l'erreur de
-   prolongement près, mesurée sous le mètre) et le serveur ne garde qu'un choc par paire. */
-C.contacts=function(){
-  if(mode!=='drive')return;
-  const t=MULTI.heure(),z=runStats.zones|0;
-  if(!C.F)C.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
-  const F=C.F; frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
-  const p=carGroup.position;
-  for(const id in MULTI.autres){
-    const A=MULTI.autres[id],B=A.tampon;
-    if(!A.vivant||!A.vu||!A.aff||Math.abs(A.affT-t)>60||!B.length)continue;
-    const e=B[B.length-1].e; if(e[0]!==z||e[10])continue; /* une autre piste, ou en l'air */
-    const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
-    const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
-    const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr);
-    if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE){ P.libre=true; continue; }
-    if(P.libre&&al<C.LONG&&at<C.LARG&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
-      P.ditA=t; C.dits++;
-      MULTI.dire({t:'choc',avec:id,cote:tr>=0?1:-1,long:Math.round(lg*10)/10});
-    }
-  }
+/* UN COUP DE BÉLIER ? Par l'arrière (l'écart en long l'emporte sur l'écart en travers), celle de derrière a la nitro tenue depuis BELIER_NITRO s et arrive plus vite
+   que l'autre d'au moins BELIER_DV. lg > 0 : l'autre est devant moi (c'est moi qui frappe). e = le dernier état de l'autre (e[11] : sa nitro tenue, en s). */
+C.estBelier=function(lg,tr,e){
+  if(Math.abs(lg)<2.2||Math.abs(lg)<Math.abs(tr)*1.3)return false;
+  const moiV=vKmh()/3.6,moiN=nitroOn?nitroHeldT:0,autreV=e[9]||0,autreN=e[11]||0;
+  return lg>0?(moiN>=C.BELIER_NITRO&&moiV-autreV>=C.BELIER_DV):(autreN>=C.BELIER_NITRO&&autreV-moiV>=C.BELIER_DV);
 };
 
 /* le serveur a retenu un choc entre a et b : `cote` = de quel côté b est vu par a (en travers de la route), `long` = b devant a (m) */
@@ -131,13 +180,25 @@ C.recu=function(m){
   const vMoi=vKmh()/3.6,vAutre=eA?eA[9]:vMoi;
   const part=C.GAGNE?1+.6*Math.max(-1,Math.min(1,(vAutre-vMoi)/C.DV)):1,force=C.FORCE*part;
   const t=MULTI.heure(); C.dernierA=t;
-  const point=A&&A.aff?[(A.aff[0]+carGroup.position.x)/2,(A.aff[1]+carGroup.position.y)/2,(A.aff[2]+carGroup.position.z)/2]:[carGroup.position.x,carGroup.position.y,carGroup.position.z];
-  C.dernier={avec:autre,signe:signe,long:lg,force:Math.round(force*100)/100,point:point,bot:!!(A&&A.bot),a:t};
+  const vu=C.paires[autre]&&C.paires[autre].vu,point=vu&&t-vu.t<1500?vu.point:A&&A.aff?[(A.aff[0]+carGroup.position.x)/2,(A.aff[1]+carGroup.position.y)/2,(A.aff[2]+carGroup.position.z)/2]:[carGroup.position.x,carGroup.position.y,carGroup.position.z];
+  /* le genre du choc : un coup de BÉLIER (dit par le serveur), un coup par l'ARRIÈRE, un coup d'ÉPAULE ; et mon rôle : celle qui frappe (derrière) ou qui est frappée */
+  const belier=!!m.belier&&Math.abs(lg)>1.5,genre=belier?'belier':Math.abs(lg)>1.5?'arriere':'epaule',role=lg>1.5?'frappe':lg<-1.5?'frappee':'cote';
+  const victime=belier&&role==='frappee',fF=victime?C.BELIER_FORCE:belier?force*.5:force;
+  C.dernier={avec:autre,signe:signe,long:lg,genre:genre,role:role,force:Math.round(fF*100)/100,intensite:victime?1:belier?.9:Math.min(1,fF/5),dv:Math.round((vAutre-vMoi)*10)/10,point:point,bot:!!(A&&A.bot),a:t};
   if(mode==='drive'&&!gameOver&&!MULTI._mortDite){
-    const P0=force*C.AMORTI; /* déport total = vitesse de travers ÷ amorti */
-    C.pousse=Math.max(-2*P0,Math.min(2*P0,C.pousse+signe*P0));
-    if(lg>1.5)vA*=C.FREIN; else if(lg<-1.5)vA*=C.ELAN; /* l'autre est devant moi : je tape, je perds de la vitesse */
-    try{ hap(30); }catch(e){}
+    const P0=fF*C.AMORTI; /* déport total = vitesse de travers ÷ amorti */
+    C.pousse=Math.max(-2.5*P0,Math.min(2.5*P0,C.pousse+signe*P0));
+    if(victime){
+      /* LE BÉLIER, côté victime : propulsée, éjectée de côté, elle décolle, son nez part dehors et ses pneus ne mordent plus un instant */
+      const k9=Math.max(1e-3,SPD*vitMult()),kick=Math.min(C.BELIER_ELAN_MAX,Math.max(0,C.BELIER_TRANSFERT*(vAutre-vMoi)))/k9;
+      vA=Math.max(vA*C.BELIER_ELAN,vA+kick*Math.sign(vA||1)); psi=THREE.MathUtils.clamp(psi+signe*C.BELIER_CAP,-1.2,1.2);
+      if(hopY<=0)hopV=Math.max(hopV,C.BELIER_SAUT); slipT=Math.max(slipT,C.BELIER_GLISSE);
+    }else{
+      if(belier)vFrein(C.BELIER_FREIN); else if(lg>1.5)vFrein(C.FREIN); else if(lg<-1.5)vA*=C.ELAN; /* l'autre est devant moi : je tape, je perds de la vitesse (le frein étalé du jeu, ~0,2 s) */
+      /* l'auto-tamponneuse : un petit saut et un coup de cap du côté où je pars */
+      psi=THREE.MathUtils.clamp(psi+signe*C.CAP*part,-1.2,1.2); if(hopY<=0)hopV=Math.max(hopV,C.REBOND);
+    }
+    try{ hap(victime?[20,30,40]:30); }catch(e){}
   }
   MULTI.appel('choc',C.dernier);
 };

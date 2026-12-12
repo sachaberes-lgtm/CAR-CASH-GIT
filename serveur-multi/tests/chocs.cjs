@@ -29,6 +29,7 @@ function Client(url,nom){
   return c;
 }
 const en=function(dist,x){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0]; };
+const enNitro=function(dist,x,nitro){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0,nitro]; }; /* (2026-12-12) e[11] : la nitro tenue (s) */
 
 async function salle(S,n,nBots){
   const url='ws://127.0.0.1:'+S.port,C=[];
@@ -92,6 +93,14 @@ async function salle(S,n,nBots){
   await dormir(500);
   h.dire({t:'choc',avec:g.id,cote:1,long:-1}); await dormir(150);
   controle('…puis de nouveau, la protection passée',g.chocs.length===2&&h.chocs.length===1);
+  /* (2026-12-12) LE COUP DE BÉLIER : f arrive par derrière sur g, nitro tenue 1,5 s → retenu ; h fait pareil sans nitro → choc ordinaire */
+  await dormir(700);
+  f.pose(enNitro(200,0,1.5)); g.pose(enNitro(203,0,0)); h.pose(enNitro(197,0,0)); await dormir(100);
+  f.dire({t:'choc',avec:g.id,cote:1,long:3,belier:1}); await dormir(150);
+  controle('coup de bélier (nitro tenue 1,5 s, par l\'arrière) : retenu et dit aux deux',f.chocs.length===2&&g.chocs.length===3&&f.chocs[1].belier===1&&g.chocs[2].belier===1);
+  await dormir(700);
+  h.dire({t:'choc',avec:g.id,cote:1,long:6,belier:1}); await dormir(150);
+  controle('bélier réclamé sans nitro : choc ordinaire',g.chocs.length===4&&h.chocs.length===2&&!g.chocs[3].belier);
   for(const x of [f,g,h])x.ws.close();
   await S3.fermer();
 

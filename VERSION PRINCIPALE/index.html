@@ -104438,7 +104438,8 @@ MULTI.pose=function(){
   if(z!==MULTI._zone){ MULTI._base+=MULTI._sMax; MULTI._sMax=0; MULTI._zone=z; }
   const sI=(mode==='fall'&&curNear)?lastNearS:s; if(sI>MULTI._sMax)MULTI._sMax=sI;
   const p=carGroup.position,q=carGroup.quaternion;
-  return [z,k(MULTI._base+MULTI._sMax,10),k(p.x,100),k(p.y,100),k(p.z,100),k(q.x,1000),k(q.y,1000),k(q.z,1000),k(q.w,1000),k(vKmh()/3.6,10),mode==='fall'?1:0];
+  return [z,k(MULTI._base+MULTI._sMax,10),k(p.x,100),k(p.y,100),k(p.z,100),k(q.x,1000),k(q.y,1000),k(q.z,1000),k(q.w,1000),k(vKmh()/3.6,10),mode==='fall'?1:0,
+    k(nitroOn?nitroHeldT:0,10)]; /* (2026-12-12, chocs) e[11] : la nitro tenue sans interruption (s), pour juger un coup de bélier chez l'autre aussi */
 };
 MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses cotes et à sa couleur (les vrais modèles : session DA) */
   const f=CARS[A.voiture]||CARS[0]||{},w=f.w||1.9,h=f.h||.8,l=f.l||4.2;
@@ -104576,6 +104577,8 @@ window.dbgMulti=function(){
    (2026-12-12) LES AUTRES SONT MONTRÉS AU PRÉSENT (M22, MULTI.montrer) : le contact est jugé sur ce que le joueur voit (C.contacts). Règles posées le
    12/12, à valider par Sacha au banc (`?banc=chocs`, multi-banc.js) : force moyenne (FORCE), la plus rapide gagne (GAGNE), 3 s sans choc au départ et 1 s
    après chaque choc (PROTEGE_DEPART, PROTEGE ; le serveur fait les mêmes). L'IMAGE du choc est à la session esthétique : MULTI.sur.choc(MULTI.C.dernier).
+   (2026-12-12, Sacha) L'AUTO-TAMPONNEUSE et LE COUP DE BÉLIER : voir REBOND, CAP et BELIER_* ; le genre du choc (épaule, arrière, bélier) et le rôle sont dans
+   MULTI.C.dernier, avec une intensité de 0 à 1, pour l'image.
    window.dbgChocs() rend l'état. */
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
@@ -104588,12 +104591,32 @@ const C=MULTI.C={
   AMORTI:5,                 /* …donné en une demi-seconde : la vitesse de travers s'éteint à ce rythme (1/s) */
   GAGNE:1,                  /* LA PLUS RAPIDE GAGNE : 1 oui (la plus rapide est moins poussée, l'autre plus), 0 non (poussée égale) */
   DV:25,                    /* m/s (90 km/h) d'écart de vitesse pour l'avantage complet : la plus rapide ×0,4, la plus lente ×1,6 */
-  FREIN:.88,ELAN:1.03,      /* la vitesse de celle de derrière, de celle de devant */
+  FREIN:.88,ELAN:1.03,      /* la vitesse de celle de derrière, de celle de devant (un coup par l'arrière SANS nitro) */
+  /* L'AUTO-TAMPONNEUSE (2026-12-12, Sacha : « les impacts, ça fait auto-tamponneuse, un bon effet jouissif ») : chaque choc fait aussi sautiller la caisse
+     et lui donne un coup de cap du côté où elle part (elle « rebondit », elle ne glisse pas seulement de côté) */
+  REBOND:2.6,               /* m/s : le petit saut d'un choc ordinaire (~13 cm) */
+  CAP:.05,                  /* rad : le coup de cap d'un choc ordinaire (~3°) */
+  /* LE COUP DE BÉLIER (2026-12-12, Sacha : « à grande vitesse, nitro activée depuis au moins 1 seconde, tu tapes dans l'arrière d'une voiture : tu la propulses,
+     assez fort, elle décolle un peu sur le côté et elle peut sortir de la route ») */
+  BELIER_NITRO:1,           /* s : la nitro de celle de derrière, tenue sans interruption depuis au moins ce temps */
+  BELIER_DV:3,              /* m/s : et elle arrive au moins aussi vite que ça de plus que celle de devant */
+  BELIER_FORCE:4.5,         /* m : la victime est éjectée de côté d'autant… */
+  BELIER_SAUT:6.5,          /* m/s : …elle décolle (~0,8 m, une demi-seconde en l'air)… */
+  BELIER_CAP:.22,           /* rad : …son nez part vers l'extérieur (~13°) : à 200 km/h elle file au bord si elle ne contre-braque pas… */
+  BELIER_GLISSE:.8,         /* s : …et ses pneus ne mordent plus pendant ce temps (la glisse de la flaque d'huile du jeu : slipT) */
+  BELIER_ELAN:1.08,         /* propulsée : sa vitesse ×1,08 au moins… */
+  BELIER_TRANSFERT:.3,      /* …et elle prend 30 % de l'écart de vitesse avec celle qui la frappe (comme une plaque de boost : au plus BELIER_ELAN_MAX) */
+  BELIER_ELAN_MAX:14,       /* m/s (50 km/h) affichés */
+  BELIER_FREIN:.94,         /* celle qui frappe ne perd que 6 % (contre 12 % sans nitro) : le coup est récompensé */
+  /* LE COUP VU TOUT DE SUITE (2026-12-12) : chez celle qui frappe, l'autre part dès l'image du contact (sans attendre le serveur puis ses états) ; on
+     n'ajoute que l'AVANCE de son mouvement prévu sur son mouvement réel, qui arrive un aller-retour plus tard : l'avance fond d'elle-même */
+  AVANCE:true,
+  ROULIS:.35,               /* rad : la caisse éjectée par un bélier penche en partant (vu chez celle qui frappe, le temps que ses vrais états arrivent) */
   PROTEGE_DEPART:3000,      /* ms : aucun choc pendant ce temps après le départ */
   PROTEGE:1000,             /* ms : après un choc, on ne peut plus être choqué pendant ce temps (le serveur fait la même règle) */
   hist:[],paires:{},pousse:0,dits:0,recus:0,dernier:null,dernierA:0,_imgA:0,F:null
 };
-C.remise=function(on){ C.on=!!on; C.hist.length=0; C.paires={}; C.pousse=0; C.dits=0; C.recus=0; C.dernier=null; C.dernierA=0; };
+C.remise=function(on){ C.on=!!on; C.hist.length=0; C.paires={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; A.coup=null; if(A.pivot)A.pivot.quaternion.set(0,0,0,1); } C.pousse=0; C.dits=0; C.recus=0; C.dernier=null; C.dernierA=0; };
 /* protégé (pas de choc à juger) : avant la fin de la protection du départ, ou juste après un choc */
 C.protege=function(t){ const t0=MULTI.course&&MULTI.course.t0; return !t0||t<t0+C.PROTEGE_DEPART||t-C.dernierA<C.PROTEGE; };
 C.paire=function(id){ return C.paires[id]||(C.paires[id]={libre:false,ditA:0}); };
@@ -104606,6 +104629,7 @@ C.image=function(){
     if(mode==='drive'&&!paused&&!gameOver)lat+=C.pousse*dt;
     C.pousse*=Math.exp(-dt*C.AMORTI); if(Math.abs(C.pousse)<.05)C.pousse=0;
   }
+  if(MULTI.PRESENT&&C.AVANCE)C.avances();
   if(MULTI._retenue||MULTI._mortDite||paused)return;
   if(MULTI.PRESENT)return C.contacts();
   const t=MULTI.heure(),H=C.hist,z=runStats.zones|0;
@@ -104649,37 +104673,63 @@ C.contacts=function(){
     const e=B[B.length-1].e; if(e[0]!==z||e[10])continue; /* une autre piste, ou en l'air */
     const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
     const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
-    const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr);
-    if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE){ P.libre=true; continue; }
-    if(!prot&&P.libre&&al<C.LONG&&at<C.LARG&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
-      P.ditA=t; C.dits++;
-      MULTI.dire({t:'choc',avec:id,cote:tr>=0?1:-1,long:Math.round(lg*10)/10});
+    const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr),prec=P.tA&&t-P.tA<150;
+    let lgC=null,trC=tr;
+    if(!prot&&P.libre&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
+      /* À TRÈS GRANDE VITESSE (la nitro monte à 500 km/h) une caisse peut passer à travers l'autre d'une image à l'autre : on regarde aussi le trajet */
+      if(prec&&P.lgA*lg<0&&(Math.abs(P.lgA)>=C.LONG||al>=C.LONG)){ const u=P.lgA/(P.lgA-lg),tx=P.trA+(tr-P.trA)*u; if(Math.abs(tx)<C.LARG){ lgC=Math.sign(P.lgA)*C.LONG*.9; trC=tx; } }
+      /* dans la boîte : arrivée par l'avant ou l'arrière (l'image d'avant, elle était devant ou derrière dans ma ligne) = un coup par l'arrière, sinon par le côté */
+      if(lgC===null&&al<C.LONG&&at<C.LARG)lgC=(prec&&Math.abs(P.lgA)>=C.LONG&&Math.abs(P.trA)<C.LARG)?Math.sign(P.lgA)*Math.max(al,2.6):lg;
+    }
+    P.lgA=lg; P.trA=tr; P.tA=t;
+    if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE)P.libre=true;
+    if(lgC===null)continue;
+    P.ditA=t; C.dits++;
+    const bel=C.estBelier(lgC,trC,e),cote=trC>=0?1:-1;
+    P.vu={t:t,point:[(A.aff[0]+p.x)/2,(A.aff[1]+p.y)/2,(A.aff[2]+p.z)/2]};
+    MULTI.dire({t:'choc',avec:id,cote:cote,long:Math.round(lgC*10)/10,belier:bel?1:0});
+    if(C.AVANCE)C.coup(A,cote,lgC,bel,e,F,t);
+  }
+};
+/* LE COUP VU TOUT DE SUITE : l'autre (A) est poussé, chez moi, dès l'image du contact. Son mouvement prévu (la même règle que C.recu chez lui) moins celui
+   qu'il aura réellement chez moi (le même, un aller-retour D plus tard, puisque ses états arrivent au présent) : cette AVANCE est ajoutée à sa place montrée
+   et fond d'elle-même. Si le serveur refuse le choc (rare), la caisse revient en une demi-seconde. */
+C.coup=function(A,cote,lg,bel,e,F,t){
+  const vMoi=vKmh()/3.6,vAutre=e[9]||vMoi,part=C.GAGNE?1+.6*Math.max(-1,Math.min(1,(vMoi-vAutre)/C.DV)):1;
+  const victime=bel&&lg>0; /* je frappe en bélier : il est éjecté */
+  A.coup={t0:t,signe:cote,F:victime?C.BELIER_FORCE:bel?C.FORCE*part*.5:C.FORCE*part,saut:victime?C.BELIER_SAUT:C.REBOND,cap:victime?C.BELIER_CAP:C.CAP*part,
+    roulis:victime?C.ROULIS:0,D:Math.max(.03,Math.min(.4,(MULTI.rtt<5000?MULTI.rtt:150)/1000)),
+    b:[F.b.x,F.b.y,F.b.z],n:[F.n.x,F.n.y,F.n.z],t:[F.t.x,F.t.y,F.t.z]};
+};
+C.avances=function(){
+  const t=MULTI.heure();
+  for(const id in MULTI.autres){
+    const A=MULTI.autres[id],K=A.coup; if(!K)continue;
+    const tau=(t-K.t0)/1000,D=K.D;
+    if(tau>D+1.2||!A.vivant){ A.coup=null; if(A.pivot)A.pivot.quaternion.set(0,0,0,1); continue; }
+    if(!A.aff||!A.vu)continue;
+    const P=function(x){ return x<=0?0:K.F*(1-Math.exp(-C.AMORTI*x)); },H=function(x){ return x<=0?0:Math.max(0,K.saut*x-13*x*x); };
+    const lat9=K.signe*(P(tau)-P(tau-D)),haut=H(tau)-H(tau-D);
+    const dx=K.b[0]*lat9+K.n[0]*haut,dy=K.b[1]*lat9+K.n[1]*haut,dz=K.b[2]*lat9+K.n[2]*haut;
+    A.aff[0]+=dx; A.aff[1]+=dy; A.aff[2]+=dz;
+    if(A.maille){
+      A.maille.position.set(A.aff[0],A.aff[1],A.aff[2]);
+      /* le coup de cap (en avance, comme le reste) et, pour un bélier, le roulis : sur un pivot à l'intérieur de la caisse montrée, que l'orientation reçue ne touche pas */
+      if(!A.pivot){ const g=new THREE.Group(); while(A.maille.children.length)g.add(A.maille.children[0]); A.maille.add(g); A.pivot=g; }
+      const avance=tau<D?1:Math.max(0,1-(tau-D)/.12),rl=K.roulis*Math.sin(Math.PI*Math.min(1,tau/.6));
+      /* le sens : l'axe x de la caisse montrée (n × avant) est-il mon b ou son contraire ? */
+      const nx=K.n[1]*K.t[2]-K.n[2]*K.t[1],ny=K.n[2]*K.t[0]-K.n[0]*K.t[2],nz=K.n[0]*K.t[1]-K.n[1]*K.t[0],sb=(nx*K.b[0]+ny*K.b[1]+nz*K.b[2])>=0?1:-1;
+      if(!C._e)C._e=new THREE.Euler(0,0,0,'YZX');
+      C._e.set(0,K.signe*sb*K.cap*avance,-K.signe*sb*rl); A.pivot.quaternion.setFromEuler(C._e);
     }
   }
 };
-
-/* LE CONTACT JUGÉ SUR CE QUE LE JOUEUR VOIT (2026-12-12, M22) : les autres sont montrés à leur place du moment (MULTI.montrer) ; on compare donc MA caisse
-   de maintenant à LEUR caisse montrée maintenant. Ce que l'on voit se toucher, se touche. Chacun juge chez soi (l'autre voit la même scène, à l'erreur de
-   prolongement près, mesurée sous le mètre) et le serveur ne garde qu'un choc par paire. */
-C.contacts=function(){
-  if(mode!=='drive')return;
-  const t=MULTI.heure(),z=runStats.zones|0;
-  if(!C.F)C.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
-  const F=C.F; frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
-  const p=carGroup.position;
-  for(const id in MULTI.autres){
-    const A=MULTI.autres[id],B=A.tampon;
-    if(!A.vivant||!A.vu||!A.aff||Math.abs(A.affT-t)>60||!B.length)continue;
-    const e=B[B.length-1].e; if(e[0]!==z||e[10])continue; /* une autre piste, ou en l'air */
-    const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
-    const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
-    const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr);
-    if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE){ P.libre=true; continue; }
-    if(P.libre&&al<C.LONG&&at<C.LARG&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
-      P.ditA=t; C.dits++;
-      MULTI.dire({t:'choc',avec:id,cote:tr>=0?1:-1,long:Math.round(lg*10)/10});
-    }
-  }
+/* UN COUP DE BÉLIER ? Par l'arrière (l'écart en long l'emporte sur l'écart en travers), celle de derrière a la nitro tenue depuis BELIER_NITRO s et arrive plus vite
+   que l'autre d'au moins BELIER_DV. lg > 0 : l'autre est devant moi (c'est moi qui frappe). e = le dernier état de l'autre (e[11] : sa nitro tenue, en s). */
+C.estBelier=function(lg,tr,e){
+  if(Math.abs(lg)<2.2||Math.abs(lg)<Math.abs(tr)*1.3)return false;
+  const moiV=vKmh()/3.6,moiN=nitroOn?nitroHeldT:0,autreV=e[9]||0,autreN=e[11]||0;
+  return lg>0?(moiN>=C.BELIER_NITRO&&moiV-autreV>=C.BELIER_DV):(autreN>=C.BELIER_NITRO&&autreV-moiV>=C.BELIER_DV);
 };
 
 /* le serveur a retenu un choc entre a et b : `cote` = de quel côté b est vu par a (en travers de la route), `long` = b devant a (m) */
@@ -104695,13 +104745,25 @@ C.recu=function(m){
   const vMoi=vKmh()/3.6,vAutre=eA?eA[9]:vMoi;
   const part=C.GAGNE?1+.6*Math.max(-1,Math.min(1,(vAutre-vMoi)/C.DV)):1,force=C.FORCE*part;
   const t=MULTI.heure(); C.dernierA=t;
-  const point=A&&A.aff?[(A.aff[0]+carGroup.position.x)/2,(A.aff[1]+carGroup.position.y)/2,(A.aff[2]+carGroup.position.z)/2]:[carGroup.position.x,carGroup.position.y,carGroup.position.z];
-  C.dernier={avec:autre,signe:signe,long:lg,force:Math.round(force*100)/100,point:point,bot:!!(A&&A.bot),a:t};
+  const vu=C.paires[autre]&&C.paires[autre].vu,point=vu&&t-vu.t<1500?vu.point:A&&A.aff?[(A.aff[0]+carGroup.position.x)/2,(A.aff[1]+carGroup.position.y)/2,(A.aff[2]+carGroup.position.z)/2]:[carGroup.position.x,carGroup.position.y,carGroup.position.z];
+  /* le genre du choc : un coup de BÉLIER (dit par le serveur), un coup par l'ARRIÈRE, un coup d'ÉPAULE ; et mon rôle : celle qui frappe (derrière) ou qui est frappée */
+  const belier=!!m.belier&&Math.abs(lg)>1.5,genre=belier?'belier':Math.abs(lg)>1.5?'arriere':'epaule',role=lg>1.5?'frappe':lg<-1.5?'frappee':'cote';
+  const victime=belier&&role==='frappee',fF=victime?C.BELIER_FORCE:belier?force*.5:force;
+  C.dernier={avec:autre,signe:signe,long:lg,genre:genre,role:role,force:Math.round(fF*100)/100,intensite:victime?1:belier?.9:Math.min(1,fF/5),dv:Math.round((vAutre-vMoi)*10)/10,point:point,bot:!!(A&&A.bot),a:t};
   if(mode==='drive'&&!gameOver&&!MULTI._mortDite){
-    const P0=force*C.AMORTI; /* déport total = vitesse de travers ÷ amorti */
-    C.pousse=Math.max(-2*P0,Math.min(2*P0,C.pousse+signe*P0));
-    if(lg>1.5)vA*=C.FREIN; else if(lg<-1.5)vA*=C.ELAN; /* l'autre est devant moi : je tape, je perds de la vitesse */
-    try{ hap(30); }catch(e){}
+    const P0=fF*C.AMORTI; /* déport total = vitesse de travers ÷ amorti */
+    C.pousse=Math.max(-2.5*P0,Math.min(2.5*P0,C.pousse+signe*P0));
+    if(victime){
+      /* LE BÉLIER, côté victime : propulsée, éjectée de côté, elle décolle, son nez part dehors et ses pneus ne mordent plus un instant */
+      const k9=Math.max(1e-3,SPD*vitMult()),kick=Math.min(C.BELIER_ELAN_MAX,Math.max(0,C.BELIER_TRANSFERT*(vAutre-vMoi)))/k9;
+      vA=Math.max(vA*C.BELIER_ELAN,vA+kick*Math.sign(vA||1)); psi=THREE.MathUtils.clamp(psi+signe*C.BELIER_CAP,-1.2,1.2);
+      if(hopY<=0)hopV=Math.max(hopV,C.BELIER_SAUT); slipT=Math.max(slipT,C.BELIER_GLISSE);
+    }else{
+      if(belier)vFrein(C.BELIER_FREIN); else if(lg>1.5)vFrein(C.FREIN); else if(lg<-1.5)vA*=C.ELAN; /* l'autre est devant moi : je tape, je perds de la vitesse (le frein étalé du jeu, ~0,2 s) */
+      /* l'auto-tamponneuse : un petit saut et un coup de cap du côté où je pars */
+      psi=THREE.MathUtils.clamp(psi+signe*C.CAP*part,-1.2,1.2); if(hopY<=0)hopV=Math.max(hopV,C.REBOND);
+    }
+    try{ hap(victime?[20,30,40]:30); }catch(e){}
   }
   MULTI.appel('choc',C.dernier);
 };
@@ -104722,32 +104784,41 @@ window.dbgChocs=function(){ return {on:C.on,dits:C.dits,recus:C.recus,pousse:Mat
    piste, à ta hauteur, et vient te mettre des coups d'épaule (de côté, et de temps en temps par derrière). Il est montré comme un adversaire réel (prolongé,
    lissé), les chocs passent par l'arbitrage du serveur, et lui aussi est poussé : on peut le jeter dans le vide.
    LE PANNEAU (en haut à gauche) règle en direct : la FORCE (douce 1 m · moyenne 2,5 m · forte 5 m), QUI GAGNE (la plus rapide · égalité), le RÉSEAU simulé
-   (0 · 70 · 140 ms entre le sparring et toi : 141 ms = la médiane mesurée par le tunnel le 12/12), le SPARRING (attaque · passif : il reste à côté, à toi
-   d'aller le pousser), et L'AFFICHAGE des autres (au présent · 120 ms en retard, l'ancien) pour voir ce que M22 a changé. */
+   (0 · 70 · 140 ms entre le sparring et toi : 141 ms = la médiane mesurée par le tunnel le 12/12), le SPARRING (ATTAQUE : coups d'épaule, et un cycle sur
+   trois il charge par derrière NITRO allumée = un COUP DE BÉLIER sur toi · CIBLE : il roule 11 m devant toi, dans ta ligne : tiens la nitro 1 s et rentre-lui
+   dedans pour l'éjecter), et L'AFFICHAGE des autres (au présent · 120 ms en retard, l'ancien) pour voir ce que M22 a changé. */
 (function(){
 if(!/[?&]banc=chocs/.test(location.search)||typeof MULTI!=='object'||!MULTI||!MULTI.C)return;
 const C=MULTI.C;
-const SP=MULTI.banc={ws:null,id:null,t0:0,mort:false,s:0,ds:0,lat:0,pousse:0,v:0,envoiA:0,LAT:0,attaque:true,cycle:0,chocs:0,F:null,q:null,m4:null};
+const SP=MULTI.banc={pilote:/[?&]pilote=1/.test(location.search),ws:null,id:null,t0:0,mort:false,s:0,ds:0,lat:0,pousse:0,v:0,envoiA:0,LAT:0,attaque:true,cycle:0,chocs:0,F:null,q:null,m4:null};
 const heure=function(){ return MULTI.heure(); };
 SP.dire=function(o){ const w=SP.ws; if(!w)return; const x=JSON.stringify(o); const f=function(){ if(w.readyState===1)w.send(x); }; if(SP.LAT>0)setTimeout(f,SP.LAT); else f(); };
 SP.ouvrir=function(code){
   if(SP.ws)return;
   const w=new WebSocket(MULTI.url||MULTI.adresse()); SP.ws=w;
-  w.onopen=function(){ w.send(JSON.stringify({t:'rejoindre',code:code,pseudo:'SPARRING',voiture:0,v:MULTI.PROTO})); };
+  w.onopen=function(){ w.send(JSON.stringify({t:'rejoindre',code:code,pseudo:'SPARRING',voiture:SP.voiture(),v:MULTI.PROTO})); };
   w.onmessage=function(ev){ let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(SP.LAT>0)setTimeout(function(){ SP.recu(m); },SP.LAT); else SP.recu(m); };
   w.onclose=function(){ if(SP.ws===w){ SP.ws=null; SP.id=null; } };
 };
+/* une voiture d'une autre couleur que la tienne, pour le reconnaître (les adversaires sont encore des formes simples de leur couleur) */
+SP.voiture=function(){ const c0=(CARS[equippedCar()]||{}).color|0,d=function(a,b){ return Math.abs((a>>16&255)-(b>>16&255))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a&255)-(b&255)); };
+  let best=0,bd=-1; for(let i=0;i<CARS.length;i++){ const f=CARS[i]; if(!f||f.retire||f.color==null)continue; const x=d(f.color|0,c0); if(x>bd){ bd=x; best=i; } } return best; };
 SP.fermer=function(){ const w=SP.ws; SP.ws=null; SP.id=null; if(w)try{ w.send(JSON.stringify({t:'quitter'})); w.close(); }catch(e){} };
 SP.recu=function(m){
   if(m.t==='bienvenue'){ SP.id=m.id; SP.dire({t:'pret',v:true}); }
   else if(m.t==='salle'&&m.phase==='attente'){ const j=m.joueurs.find(function(x){ return x.id===SP.id; }); if(j&&!j.pret)SP.dire({t:'pret',v:true}); } /* revenu en salle après une course : de nouveau prêt */
-  else if(m.t==='depart'){ SP.t0=0; SP.mort=false; SP.ds=0; SP.lat=0; SP.pousse=0; SP.cycle=0; SP.chocs=0; SP.dire({t:'charge'}); }
+  else if(m.t==='depart'){ SP.journal.length=0; SP.t0=0; SP.mort=false; SP.ds=0; SP.lat=0; SP.pousse=0; SP.cycle=0; SP.chocs=0; SP.hop=0; SP.hopV=0; SP.vl=0; SP.glisse=0; SP.nitro=0; SP.vRef=0; SP.dire({t:'charge'}); }
   else if(m.t==='feu')SP.t0=m.t0;
   else if(m.t==='choc'&&SP.id){
     /* le sparring est poussé à son tour, avec la même règle que le joueur (multi-chocs.js, C.recu) */
     let signe; if(m.a===SP.id)signe=-m.cote; else if(m.b===SP.id)signe=m.cote; else return;
     const vMoi=vKmh()/3.6,part=C.GAGNE?1+.6*Math.max(-1,Math.min(1,(vMoi-SP.v)/C.DV)):1;
-    SP.pousse+=signe*C.FORCE*part*C.AMORTI; SP.chocs++; SP.pause=heure()+900;
+    const lgSp=m.a===SP.id?m.long:-m.long; /* > 0 : je (le sparring) suis derrière */
+    if(m.belier&&lgSp<-1.5){ /* le sparring prend un BÉLIER : éjecté, il décolle et part en glisse vers l'extérieur (la même règle que C.recu) */
+      SP.pousse+=signe*C.BELIER_FORCE*C.AMORTI; SP.hopV=C.BELIER_SAUT; SP.vl=signe*SP.v*Math.sin(C.BELIER_CAP); SP.glisse=C.BELIER_GLISSE; SP.ds+=1.5; SP.note='BÉLIER ! le sparring est éjecté';
+      if(SP.vRef>0)SP.vRef+=Math.min(C.BELIER_ELAN_MAX,Math.max(0,C.BELIER_TRANSFERT*(vMoi-SP.v))); /* propulsé : il prend de l'élan (comme toi en victime) */
+    }else{ SP.pousse+=signe*C.FORCE*part*C.AMORTI; SP.hopV=Math.max(SP.hopV||0,C.REBOND); }
+    SP.chocs++; SP.pause=heure()+(m.belier?1800:900);
   }
 };
 /* la place du sparring à chaque image : à ta hauteur (ds), à une place en travers visée, plus la poussée reçue */
@@ -104756,34 +104827,49 @@ SP.image=function(){
   if(!MULTI.on||!SP.id||!SP.t0||SP.mort)return;
   const t=heure(); if(t<SP.t0||MULTI._retenue)return;
   const tc=(t-SP.t0)/1000,RH=ROAD_HALF;
+  /* &pilote=1 (pour les essais sans volant) : ta caisse est tenue droite, au milieu de la route */
+  if(SP.pilote&&mode==='drive'){ psi=0; yawR=0; if(!C.pousse)lat+=Math.max(-.08,Math.min(.08,-lat*.05)); }
   let cible,dsC=0;
   if(SP.attaque){
     /* un cycle de 7 s : 3 s à côté, 1,2 s de coup d'épaule, puis il s'écarte ; un cycle sur trois, il arrive PAR DERRIÈRE dans ta ligne */
     const k=Math.floor(tc/7),u=tc-k*7,cote=(k%2)?-1:1,derriere=k%3===2;
     if(derriere){ cible=lat; dsC=u<1?-16:Math.min(4,-16+(u-1)*7); if(u>4.5)cible=lat+cote*5; }
     else{ cible=lat+cote*(u>=3&&u<4.2?0.6:4.5); dsC=0; }
-  }else{ cible=Math.max(-RH+2,Math.min(RH-2,lat+3.2)); dsC=0; }
+  }else{ cible=lat+Math.sin(tc*.7)*1.2; dsC=11; } /* CIBLE : il roule 11 m devant toi, dans ta ligne (à toi de le taper : avec la nitro tenue 1 s, c'est un bélier) */
+  { const k=Math.floor(tc/7),u=tc-k*7; SP.nitro=(SP.attaque&&k%3===2&&u>=1&&u<4.5)?(SP.nitro>0?SP.nitro+dt:1.2):0; } /* il charge par derrière NITRO allumée, déjà tenue depuis 1,2 s : il arrive en bélier */
   if(SP.pause&&t<SP.pause)cible=SP.lat; /* juste après un choc, il se laisse pousser */
-  const vLat=8,ddS=Math.max(-8,Math.min(8,(dsC-SP.ds)*2));
+  const vLat=8,vMoi=vKmh()/3.6;
+  let ddS;
+  if(SP.attaque)ddS=Math.max(-8,Math.min(8,(dsC-SP.ds)*2));
+  else{ /* CIBLE : il a SA vitesse (ta vitesse de croisière, lissée sur 3 s, qu'il ne suit pas quand tu tiens la nitro) : la nitro te fait gagner sur lui */
+    if(!(SP.vRef>0))SP.vRef=vMoi; if(!nitroOn)SP.vRef+=(vMoi-SP.vRef)*(1-Math.exp(-dt/3));
+    ddS=SP.vRef-vMoi+(nitroOn?0:Math.max(-3,Math.min(3,(dsC-SP.ds)*.5)));
+  }
   SP.ds+=ddS*dt;
-  SP.lat+=Math.max(-vLat*dt,Math.min(vLat*dt,cible-SP.lat))+SP.pousse*dt;
+  SP.lat+=Math.max(-vLat*dt,Math.min(vLat*dt,cible-SP.lat))+SP.pousse*dt+(SP.vl||0)*dt;
+  if(SP.glisse>0)SP.glisse-=dt; else SP.vl=(SP.vl||0)*Math.exp(-dt*4);
+  if(SP.hopV||SP.hop>0){ SP.hop=(SP.hop||0)+SP.hopV*dt; SP.hopV-=26*dt; if(SP.hop<=0){ SP.hop=0; SP.hopV=0; } }
   SP.pousse*=Math.exp(-dt*C.AMORTI); if(Math.abs(SP.pousse)<.05)SP.pousse=0;
-  if(SP.pousse===0&&Math.abs(SP.lat)>RH-1&&Math.abs(cible)<Math.abs(SP.lat))SP.lat=Math.sign(SP.lat)*(RH-1); /* il ne sort pas tout seul de la route */
-  SP.v=vKmh()/3.6+ddS;
+  if(SP.pousse===0&&!(SP.glisse>0)&&Math.abs(SP.vl||0)<.5&&Math.abs(SP.lat)>RH-1&&Math.abs(cible)<Math.abs(SP.lat))SP.lat=Math.sign(SP.lat)*(RH-1); /* il ne sort pas tout seul de la route */
+  SP.v=vMoi+ddS;
   if(Math.abs(SP.lat)>RH+1){ SP.mort=true; SP.dire({t:'mort',cause:'dans le vide'}); SP.note='LE SPARRING EST TOMBÉ DANS LE VIDE'; return; }
   if(t-SP.envoiA<1000/MULTI.HZ-8)return;
   SP.envoiA=t;
   if(!SP.F){ SP.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()}; SP.q=new THREE.Quaternion(); SP.m4=new THREE.Matrix4(); SP.x=new THREE.Vector3(); }
   const F=SP.F,sS=s+SP.ds; frameAt(sS,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
-  const p=SP.x.copy(F.p).addScaledVector(F.b,SP.lat).addScaledVector(F.n,side<0?THICK:0);
+  const p=SP.x.copy(F.p).addScaledVector(F.b,SP.lat).addScaledVector(F.n,(side<0?THICK:0)+(SP.hop||0));
   SP.m4.makeBasis(new THREE.Vector3().crossVectors(F.n,F.t).normalize(),F.n,F.t); SP.q.setFromRotationMatrix(SP.m4);
   const k=function(v,d){ return Math.round(v*d)/d; },z=runStats.zones|0;
-  SP.dire({t:'etat',ts:Math.round(t),e:[z,k(MULTI._base+Math.max(0,sS),10),k(p.x,100),k(p.y,100),k(p.z,100),k(SP.q.x,1000),k(SP.q.y,1000),k(SP.q.z,1000),k(SP.q.w,1000),k(SP.v,10),0]});
+  SP.dire({t:'etat',ts:Math.round(t),e:[z,k(MULTI._base+Math.max(0,sS),10),k(p.x,100),k(p.y,100),k(p.z,100),k(SP.q.x,1000),k(SP.q.y,1000),k(SP.q.z,1000),k(SP.q.w,1000),k(SP.v,10),0,k(SP.nitro||0,10)]});
 };
 
+/* &diag=1 : où est sa caisse dans la scène (pour comprendre une caisse qu'on ne voit pas) */
+SP.diag=/[?&]diag=1/.test(location.search)?function(A){ const M=A.maille; if(!M)return '<br>maille : aucune'; let r=M,dans=false; while(r){ if(r===scene){ dans=true; break; } r=r.parent; }
+  const w=new THREE.Vector3(); M.getWorldPosition(w); const c=w.clone().project(camera);
+  return '<br>maille : '+(dans?'dans la scène':'HORS scène')+' · visible '+M.visible+' · enfants '+M.children.length+' · écran '+c.x.toFixed(2)+','+c.y.toFixed(2)+','+c.z.toFixed(3)+' · caméra à '+w.distanceTo(camera.position).toFixed(1)+' m'; }:null;
 /* LE PANNEAU */
 const R={force:[['DOUCE',1],['MOYENNE',2.5],['FORTE',5]],gagne:[['LA PLUS RAPIDE',1],['ÉGALITÉ',0]],reseau:[['0 ms',0],['70 ms',70],['140 ms',140]],
-         sparring:[['ATTAQUE',true],['PASSIF',false]],affichage:[['AU PRÉSENT',true],['120 ms EN RETARD',false]]};
+         sparring:[['ATTAQUE',true],['CIBLE',false]],affichage:[['AU PRÉSENT',true],['120 ms EN RETARD',false]]};
 const lire={force:function(){ return C.FORCE; },gagne:function(){ return C.GAGNE; },reseau:function(){ return SP.LAT; },sparring:function(){ return SP.attaque; },affichage:function(){ return MULTI.PRESENT; }};
 const poser={force:function(v){ C.FORCE=v; },gagne:function(v){ C.GAGNE=v; },reseau:function(v){ SP.LAT=v; },sparring:function(v){ SP.attaque=v; },affichage:function(v){ MULTI.PRESENT=v; }};
 let P=null,Pinfo=null;
@@ -104804,12 +104890,17 @@ SP.maj=function(){
   P.querySelectorAll('button').forEach(function(b){ const on=R[b.dataset.k][+b.dataset.i][1]===lire[b.dataset.k](); b.style.background=on?'#ffd84a':'#222'; b.style.color=on?'#000':'#ddd'; });
   const d=C.dernier;
   if(Pinfo)Pinfo.innerHTML=(SP.id?'sparring : '+(SP.mort?'éliminé':'en piste'):'sparring : en attente d\'une salle')+' · chocs subis '+C.recus+' · donnés au sparring '+SP.chocs+
-    (function(){ const A=SP.id&&MULTI.autres[SP.id]; if(!A||!A.aff)return ''; const p=carGroup.position; return '<br>vu '+(A.vu?'oui':'non')+' · à '+Math.hypot(A.aff[0]-p.x,A.aff[1]-p.y,A.aff[2]-p.z).toFixed(1)+' m de toi'; })()+
-    (d?'<br>dernier : poussé de '+d.force.toFixed(1)+' m '+(d.signe>0?'à droite':'à gauche')+(d.long>1.5?', tu as tapé par derrière (−12 %)':d.long<-1.5?', tapé par derrière (+3 %)':''):'')+(SP.note?'<br>'+SP.note:'');
+    (function(){ const A=SP.id&&MULTI.autres[SP.id]; if(!A||!A.aff)return ''; const p=carGroup.position; if(!SP.Fm)SP.Fm={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()}; const F=SP.Fm; frameAt(s,F); if(side<0)F.b.multiplyScalar(-1);
+      const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z,lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z;
+      return '<br>sparring '+(A.vu?'montré':'caché')+' : '+(lg>=0?'devant ':'derrière ')+Math.abs(lg).toFixed(1)+' m, '+(tr>=0?'à gauche ':'à droite ')+Math.abs(tr).toFixed(1)+' m'+(SP.diag?SP.diag(A):''); })()+
+    (d?'<br>dernier : '+({belier:'BÉLIER',arriere:'par l\'arrière',epaule:'épaule'}[d.genre]||d.genre)+(d.role==='frappe'?' (tu frappes)':d.role==='frappee'?' (tu es frappé)':'')+', poussé de '+d.force.toFixed(1)+' m':'')+(SP.note?'<br>'+SP.note:'')+(SP.journal.length?'<br><span style="color:#9fe">'+SP.journal.join('<br>')+'</span>':'');
 };
 
 /* branché sur le cœur et les chocs sans les modifier */
-const recu0=MULTI.recu,image0=MULTI.image,quitter0=MULTI.quitter;
+const recu0=MULTI.recu,image0=MULTI.image,quitter0=MULTI.quitter,recuC=C.recu,coupC=C.coup;
+SP.journal=[];
+C.recu=function(m){ const d0=C.dernier; recuC(m); const d=C.dernier; if(d&&d!==d0){ SP.journal.unshift((SP.t0?((heure()-SP.t0)/1000).toFixed(1)+' s ':'')+({belier:'BÉLIER',arriere:'arrière',epaule:'épaule'}[d.genre]||d.genre)+' '+d.role+' · long '+d.long.toFixed(1)+' · écart '+(d.dv>0?'+':'')+d.dv.toFixed(0)+' m/s · ta nitro '+(nitroOn?nitroHeldT.toFixed(1):'0')+' s'); SP.journal.length=Math.min(SP.journal.length,4); } };
+C.coup=function(A){ coupC.apply(C,arguments); if(A.coup)A.coup.D+=2*SP.LAT/1000; }; /* le sparring est loin d'un aller-retour réseau simulé de plus */
 MULTI.recu=function(m){
   const r=recu0(m);
   try{
