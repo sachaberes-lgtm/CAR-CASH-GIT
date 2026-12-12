@@ -305,5 +305,17 @@ window.dbgChocsEssai=function(kmh){
   return new Promise(function(fin){ (function suit(){ const A=MULTI.autres[best.id]; if(A&&A.aff){ frameAt(s,F); if(side<0){ F.t.multiplyScalar(1); } const pp=carGroup.position; r.lg.push(Math.round(((A.aff[0]-pp.x)*F.t.x+(A.aff[1]-pp.y)*F.t.y+(A.aff[2]-pp.z)*F.t.z)*10)/10); }
     if(performance.now()-t0<1500){ if(performance.now()-t0<200)vA=Math.max(vA,v); requestAnimationFrame(suit); } else { r.traverses=C.traverses-r.traverses0; r.solides=C.solides-r.solides0; r.min=Math.min.apply(null,r.lg); fin(r); } })(); });
 };
+/* (banc) dbgChocsSaut() : le pire cas d'une image lente à pleine vitesse — ma caisse 6 m derrière lui, puis, à l'image suivante, 2 m DEVANT son centre (passée à
+   travers). Rend l'écart en long trois images plus tard (> 0 : remise derrière lui) et le compte des traversées rattrapées. */
+window.dbgChocsSaut=function(){
+  if(!MULTI.on||mode!=='drive')return 'pas en course';
+  const F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
+  const ecart=function(id){ frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); } const A=MULTI.autres[id],pp=carGroup.position; if(!A||!A.aff)return null;
+    const dx=A.aff[0]-pp.x,dy=A.aff[1]-pp.y,dz=A.aff[2]-pp.z; return {lg:dx*F.t.x+dy*F.t.y+dz*F.t.z,tr:dx*F.b.x+dy*F.b.y+dz*F.b.z}; };
+  let best=null,bid=null; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(!A.vivant||!A.aff)continue; const x=ecart(id); if(x&&Math.abs(x.lg)<400&&(!best||Math.abs(x.lg)<Math.abs(best.lg))){ best=x; bid=id; } }
+  if(!best)return 'personne';
+  s+=best.lg-6; lat+=best.tr; const tr0=C.traverses,img=function(){ return new Promise(function(r){ requestAnimationFrame(function(){ r(); }); }); };
+  return img().then(img).then(function(){ const x=ecart(bid); s+=x.lg+2; lat+=x.tr; return img(); }).then(img).then(img).then(img).then(function(){ const x=ecart(bid); return {avec:bid,lg:Math.round(x.lg*10)/10,traverses:C.traverses-tr0}; });
+};
 window.dbgChocs=function(){ return {on:C.on,solide:C.SOLIDE,solides:C.solides,traverses:C.traverses,dits:C.dits,recus:C.recus,pousse:Math.round(C.pousse*100)/100,dernier:C.dernier,lat:Math.round(lat*100)/100}; };
 })();
