@@ -67,3 +67,17 @@ qui est déjà fait.
 
 4 courses de `virtuose` à la fois : 4 min 27. Une course de classe S seule : 2,9 fois le temps réel. Le résultat d'une course ne dépend
 pas du nombre de courses jouées en même temps (vérifié sur la graine 6007215).
+
+## 5. Les mesures faites sur le Mac (12/12, 32 courses, mêmes graines que l'échelle)
+
+| Recette | Bot | Palier moyen | Suite |
+|---|---|---|---|
+| `m20` | (pas inscrit) | 24,28 | classe A, doublon d'`aguerri` (24,16) ; mesure gardée hors dépôt (`ml/usine/etat/niveaux/public-m20.json`) |
+| `m15` | `intraitable` | 26,06 | classe S, entre `redoutable` (25,06, Xeon) et `virtuose` (28,47, Xeon) |
+
+L'essai en boucle fermée (`essai-niveaux.js`) après l'ajout d'`intraitable` : 46 % de bots devant le joueur au palier 26 (45 % avant),
+**42 % au palier 30, inchangé**. Ajouter des bots en haut ne suffit donc pas. Ce que l'essai montre : un joueur « de palier 30 » est
+estimé à 25,2 (son palier est borné à 30, il y finit 45 % du temps), et `choisir.js` lui donne encore `affute`, `aguerri`, `tenace` et
+`rapide` pour 40 % de ses adversaires, des bots qui ne finissent devant lui que 29 à 38 % du temps, alors que `virtuose` y arrive 64 % du
+temps. La piste est dans le choix (ou dans l'estimation du niveau d'un joueur qui plafonne à 30), pas dans l'échelle. Non traité ici :
+`ml/paquet/choisir.js` n'est pas dans les dossiers confiés au Mac.
