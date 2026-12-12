@@ -91343,7 +91343,7 @@ function bqPrixCaisse(i){const u=CAR_UNLOCK[i]||{};if(bqA('v:'+i))return {t:sans
    · onglets : le 1er dit la CATÉGORIE (VOITURES · PEINTURES · AILES · TRAÎNÉES) — retouché, il ouvre le choix (#gBqPan .bqMenu) —, le 2e les OFFRES ;
    · la colonne de gauche, qui défile : CETTE SEMAINE — trois caisses et trois habillages tirés sur la semaine (bqSemaine). */
 /* (2026-10-15, Sacha) ACHAT : à la place de l'onglet OFFRES — TOUTES les caisses payantes (bqAchat), plus seulement les quatre de la semaine */
-const BQ_CATS=[['voiture','VOITURES','voiture'],['achat','ACHAT','panier'],['peinture','PEINTURES','pinceau'],['aile','AILES','aile'],['figure','FIGURES','rotation']].filter(function(c){return ACHAT_EUR||c[0]!=='achat';}); /* (2026-11-05, Opus : D3) plus de rayon ACHAT (en €) */ // (2026-10-14) FIGURES : les tricks du double-tap nitro (figures.js)
+const BQ_CATS=[['voiture','VOITURES','voiture'],['peinture','PEINTURES','pinceau'],['aile','AILES','aile'],['figure','FIGURES','rotation'],['achat','ACHAT','panier']] /* (2026-12-12, Sacha : « le caddie pour les voitures payantes à la fin, en dernier onglet ») */.filter(function(c){return ACHAT_EUR||c[0]!=='achat';}); /* (2026-11-05, Opus : D3) plus de rayon ACHAT (en €) */ // (2026-10-14) FIGURES : les tricks du double-tap nitro (figures.js)
 /* LES FIGURES PAR DIRECTION (2026-10-15, Sacha : « dans la boutique classe toutes les figures selon ces deux catégories » · puis « mets aussi
    une catégorie vers l'ARRIÈRE ; une même figure doit avoir marqué à quelle direction elle peut aller ») : VERS L'AVANT (pouce en avant), VERS
    L'ARRIÈRE (pouce en arrière), SUR LES CÔTÉS (pouce à gauche ou à droite : elle part de ce côté). Une figure à deux sens (rodéo, tire-bouchon,
@@ -91821,15 +91821,27 @@ function bqAction(){const s=bqEtat(),k=bqCourant(),bt=document.getElementById('g
   if(k[0]==='v'&&bqBascule())return; /* voir LE BOUTON ATTEND LA CAISSE CHOISIE */
   if(s.e==='manque'){if(bt)gSecoue(bt);uiClic('refus');return;} // (2026-10-14, charte 6) l'état se lit AVANT le toucher : ni toast, ni achat
   if(s.e==='achat'&&k.indexOf('figure:')===0){figAchete(k.slice(7),bt);return;} // (2026-10-14) acheter une FIGURE
-  if(s.e==='figeq'||s.e==='figdes'){const id9=k.slice(7),c9=bqFigDir(id9);figEqToast(id9,c9);GBQ.rk='';try{gShopJour();}catch(e){}try{garFigEssai(id9,c9);}catch(e){}hap(8);return;} // (LES FIGURES v2) un emplacement
+  if(s.e==='figeq'||s.e==='figdes'){const id9=k.slice(7),c9=bqFigDir(id9);figEqToast(id9,c9);GBQ.rk='';try{gShopJour();}catch(e){}try{garFigEssai(id9,c9);}catch(e){}hap(8);if(s.e==='figeq')bqParcours('figure',1500);return;} // (LES FIGURES v2) un emplacement
   if(s.e==='achat'){const b=$('gBuy');if(b)b.click();try{uiGarde(450);}catch(e){}return;} /* (2026-12-09, passe debug Vercel) le 2e tap d'un double-tap sur ACHETER (aile, peinture en argent du jeu) tombait sur DÉSÉQUIPER et retirait l'objet tout juste payé : on avale les vrais clics 450 ms, comme aux changements d'écran */
-  if(s.e==='equip'){if(k[0]==='v'){const i=+k.slice(2);if(garEquipeCaisse(i))garageShow(i);}else{const o=bqCos(k),j=COSM[o.cat].indexOf(o.d);if(garEquipeHabit(o.cat,j)){shopShow(o.cat,j);try{bqOutil(o.cat,'serre',o.d,null);}catch(e){}}}try{hap(8);}catch(e){}return;}
+  if(s.e==='equip'){if(k[0]==='v'){const i=+k.slice(2);if(garEquipeCaisse(i)){garageShow(i);bqParcours('voiture',900);}}else{const o=bqCos(k),j=COSM[o.cat].indexOf(o.d);if(garEquipeHabit(o.cat,j)){shopShow(o.cat,j);try{bqOutil(o.cat,'serre',o.d,null);}catch(e){}bqParcours(o.cat,900);}}try{hap(8);}catch(e){}return;}
   if(s.e==='desequip'){const o=bqCos(k),j=COSM[o.cat].indexOf(o.d);bqOutil(o.cat,'retire',o.d,function(){if(shopEquip(o.cat,0)){SHOP.prev=null;try{buildCar(CARS[equippedCar()]);}catch(e){}shopShow(o.cat,j);try{if(SONV2)sfx('ui.off');}catch(e){}}try{gShopJour();}catch(e){}});try{hap(6);}catch(e){}return;}
   if(s.e==='mis'){m2VaMission(s.m);return;} // (2026-10-16) VOIR LA MISSION : l'écran MISSIONS, la mission suivie
   if(s.e==='chat'){const ci=chatPackI();if(ci<0)return;GBQ.cat='achat';GBQ.ong='cat';GBQ.rk='';bqEssaie('v:'+ci);uiClic('nav');return;} // (2026-10-18 soir) AVEC LE CHAT : l'offre du chat, rayon ACHAT
   if(s.e==='sec'){if(bt)gSecoue(bt);uiClic('refus');return;}
   if(s.e==='defi'){if(bt)gSecoue(bt);uiClic('refus');if(k[0]==='v')toast(pxi('verrou')+' '+String(carUnlockText(+k.slice(2))).replace(/</g,'&lt;'));return;}
-  try{uiClic('nav');}catch(e){}}
+  try{uiClic('nav');}catch(e){}
+  if(s.e==='eq')bqParcours(GBQ.cat,160);} /* (2026-12-12, LE PARCOURS) ÉQUIPÉE ✓ : le joueur garde ce qu'il a — la touche le mène au rayon suivant */
+/* ===== LE PARCOURS (2026-12-12, Sacha : « tu choisis ta voiture, ça t'amène directement dans l'onglet suivant : ta peinture, tes ailes, ta figure — automatique — et une fois ta figure choisie, tu arrives dans la boutique ») =====
+   Un objet ÉQUIPÉ par le bouton d'action (une caisse, une peinture, une aile, une figure posée sur un geste) fait passer au rayon suivant, dans l'ordre des touches (BQ_CATS : VOITURES,
+   PEINTURES, AILES, FIGURES, puis ACHAT, le caddie). Le bouton ÉQUIPÉE ✓ (ce que le joueur porte déjà) y mène aussi, tout de suite. `ms` : le temps de voir le geste (les bras qui serrent, la caisse qui change, la figure essayée). Rien si le joueur a changé de
+   rayon ou quitté la boutique entre-temps ; le passage est le toucher de la touche elle-même (même son, même garde). Retirer un objet ou acheter n'avance pas. `?sans=parcours` = rester sur le rayon. */
+const BQ_PARCOURS=!/[?&]sans=[^&]*parcours/.test(location.search);
+function bqParcours(cat,ms){if(!BQ_PARCOURS)return;const i=BQ_CATS.findIndex(function(c){return c[0]===cat;}),n=i>=0&&BQ_CATS[i+1];if(!n)return;
+  const j=bqParcours._j=(bqParcours._j|0)+1;let essais=0;
+  const va=function(){if(bqParcours._j!==j||!garageOn||!GBQ.on||!GBQ.panOn||GBQ.cat!==cat)return; /* un autre choix, un autre rayon, la boutique quittée : on ne tire pas le joueur ailleurs */
+    const b=document.querySelector('#gBqCats button[data-c="'+n[0]+'"]');if(!b)return;b.click();
+    if(GBQ.cat===cat&&++essais<6)setTimeout(va,220);}; /* la touche a refusé (une transition, la garde des clics) : on réessaie un peu */
+  setTimeout(va,ms||900);}
 /* LES FIGURES AU SHOP ET À L'INVENTAIRE (2026-10-14) — possédées : SAVE.d.figs ; achetées en pièces (la banque) ; toucher = la caisse la fait */
 function figAchat(i){const d=COSM.figure[i];if(!d||!d.p)return {ok:false,raison:'pas-a-vendre'};if(figPossede(d.id))return {ok:false,raison:'deja-possedee'};
   if(bank()<d.p)return {ok:false,raison:'fonds-insuffisants',manque:d.p-bank()};
