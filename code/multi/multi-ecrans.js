@@ -493,7 +493,7 @@ MULTI.choix=null;
     muMenu:function(){ E.sortir(); },
     muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); },
     muAbandNon:function(){ E.montre(null); },
-    muAbandOui:function(){ E.montre(null); MULTI.solder(); },
+    muAbandOui:function(){ E.montre(null); /* (12/12) abandonner = une vraie mort : la caisse explose, le serveur l'apprend (cause « abandon »), puis ÉLIMINÉ et le spectateur comme pour toute mort. MULTI.solder() fermait la partie sans rien dire au serveur et ouvrait le FINAL SPIN du solo. */ try{ if(MULTI.on&&started&&!gameOver&&mode!=='boom'){ paused=false; explode('abandon'); } }catch(e){ MULTI.solder(); } },
     muSpectG:function(){ E.spectPas(-1); },
     muSpectD:function(){ E.spectPas(1); },
     muSpectQuit:function(){ E.spectStop(); E.sortir(); }
