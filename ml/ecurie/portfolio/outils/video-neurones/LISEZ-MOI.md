@@ -61,6 +61,7 @@ bonnes courses de chaque bot, pas des courses moyennes) :
 | `bot-pilote-elite` (30/11, 13 h 19, en deux parties : `-leger-1` de 0 à 4 min, `-leger-2` la suite) | le pilote d'élite : le cerveau du témoin avec la main de machine (`handicap-essai/pilotes/machine.js`) | 6000481 | palier 30, 465,2 s, 33 figures payées, 7 raccourcis, douze maps ; première mort à 266,6 s (grotte, palier 20), seconde chance, palier 30 à 320,7 s, puis 144,5 s à la vitesse maximale, mort « roche » à l'entrée de la grotte ; sa plus longue course sur 48 (palier moyen 22,3) : choisie, pas moyenne. Une course de près de 8 minutes ne tient pas dans un envoi : `?coupeLeger=240` écrit la copie légère en deux fichiers coupés sur une image clé |
 | `bot-barreau-main-lente` (30/11, 14 h 49) | le barreau « main lente » de l'échelle (`handicap-essai/pilotes/main-lente.js`) | 6000518 | palier 5, 104,8 s, jade > espace, mort « air » ; une course au palier médian du barreau, pas sa meilleure |
 | `bot-barreau-fleche-tenue` (30/11, 14 h 49) | le barreau « flèche tenue » (`main-decomposee/pilotes/sans-coups.js`) | 6000518 | palier 9, 151,9 s, jade > espace > nuages, mort « air » ; la même graine que « main lente », pour comparer deux mains sur la même route |
+| `bot-expert-main-de-robot` (5/12, 18 h 26, en deux parties : `-leger-1` de 0 à 5 min 50, `-leger-2` la suite) | l'expert : le champion `d1760aa670de` de la pépinière de la mine, avec la main de robot (une décision toutes les 3 images, touches de 2 images) | 6000481 | palier 30, 699,6 s, 22 routes, 33 figures payées, 18 raccourcis, mort « tour » ; la meilleure de trois courses jouées (6001184 : palier 30, 462,1 s ; 6001221 : palier 25, 277,7 s) |
 
 Sur leurs 48 courses naturelles, le témoin fait 2,3 figures payées et 0,74 raccourci par minute ; la main machine 2,1 et 0,96.
 
@@ -75,3 +76,28 @@ fois ; on ne garde un film que si l'écart maximal est de 0 m.
 
 **Ce que la vidéo ne montre pas juste** : après une seconde chance, le compteur PALIER du bandeau suit les pièces du moment (elles baissent), alors
 que le palier d'une course se compte sur le sommet des pièces. Le film du jeu, lui, est exact.
+
+## L'expert à main de robot (5/12/2026)
+
+Sacha : « bon ca en est ou envoie moi video bot expert ». La main de robot n'est dans aucun fichier de `ml/bot` : elle se pose dans le processus.
+Il a donc fallu deux petits fichiers, dans `ml/ecurie/etude/trajectoire-dans-le-s/video/` :
+
+| fichier | ce qu'il fait |
+|---|---|
+| `faire-rejeu-robot.js` | joue une course naturelle d'un pilote avec la main de robot (`--robot 3,2`) et la garde comme rejeu dans un labo à part (`--labo <dossier>`, rien ne s'écrit dans `ml/labo`). Le rejeu garde les touches : la salle de projection les remet image par image, la main n'a pas à être refaite au tournage. |
+| `main-de-robot.js` | un préchargement (`node -r`) qui pose la même main pour `course-pilote.js`, qui ne connaît pas `--robot`. |
+
+Dans l'ordre (la pépinière du Xeon mise en pause pendant le tournage, puis relancée) :
+
+```
+node ml/ecurie/etude/trajectoire-dans-le-s/video/faire-rejeu-robot.js <pilote.js> 6000481 --labo <labo> --robot 3,2 --id expert --tmax 900
+LABO_DIR=<labo> node ml/labo/projection.js --port 3171        # puis /projection?rejeu=expert-g6000481&film=1 dans le navigateur
+node -r ./ml/ecurie/etude/trajectoire-dans-le-s/video/main-de-robot.js ml/ecurie/portfolio/outils/video-neurones/course-pilote.js --graine 6000481 --pilote <pilote.js> --genome <champion.json> --tmax 900 --sortie <dossier>/course-expert.json
+node ml/ecurie/portfolio/outils/video-neurones/faire-compose2.js <dossier>   # puis compose2.html?encoder=1&coupeLeger=350&… servi par serveur.js
+```
+
+Le pilote est le texte du champion dans l'état de la pépinière (`pilotes/<sha>.js`), le génome son fichier de `champions/`. Trois graines ont été
+jouées (6000481, 6001184, 6001221) et la plus longue est filmée : ce n'est pas une course moyenne. Contrôles : la salle de projection dit « la
+même course que sans écran » (écart maximal 0 m sur 7 086 points de contrôle, 10 par seconde, 42 601 images) ; `course-pilote.js` avec le préchargement redonne le
+palier 30, les 699,6 s, les 33 figures et les 18 raccourcis du rejeu (13 992 décisions : deux fois plus qu'à la main humaine, c'est la main de
+robot). La course dure 11 min 40 : la copie légère est coupée en deux à 350 s (`coupeLeger=350`).

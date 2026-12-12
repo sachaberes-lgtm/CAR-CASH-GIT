@@ -1,12 +1,28 @@
 {
- "format": "echelle-0",
+ "format": "echelle-1",
  "date": "2026-11-30",
  "graines": "6000000 + 37 x i, i = 0 a 47, courses naturelles jusqu'a 900 s",
+ "seuil": {
+  "mortsParMinute": 0.4,
+  "dit": "le rythme de Sacha jusqu'au palier 12 ; choisi par la session, pas fixe par Sacha"
+ },
+ "tranches": [
+  "1-3",
+  "4-6",
+  "7-9",
+  "10-12",
+  "13-15",
+  "16-20",
+  "21-25",
+  "26-29",
+  "30"
+ ],
  "barreaux": [
   {
    "nom": "main-lente",
    "dit": "le cerveau du temoin, une main plus lente que celle d'un joueur",
-   "main_humaine": "oui",
+   "delais_de_la_main": "plus lents qu'un joueur (reaction x 1,5)",
+   "main_aux_delais_humains": true,
    "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/main-lente.js",
    "parties": 48,
    "minutes": 69.4,
@@ -14,6 +30,7 @@
     "mediane": 5,
     "q1": 3,
     "q3": 6,
+    "moyenne": 4.9,
     "min": 1,
     "max": 11,
     "tous": [
@@ -67,24 +84,146 @@
      1
     ]
    },
-   "survie_mediane_s": 82.7,
+   "survie_mediane_s": 83.3,
    "par_minute": {
     "figures_en_l_air": 0.56,
-    "bumps": 1.37,
     "raccourcis": 0.61,
+    "bumps": 1.37,
     "vols": 4.7
    },
    "air_pct": 23.1,
+   "hauteur_vol_pose_mediane_m": 11,
+   "vols_avec_figure_pct": 10.4,
+   "finies_avant_30s": 11,
+   "finies_avant_66s": 20,
    "fins": "air 13, tour 11, vide 7, roche 7, paroi 6, pic 3, eau 1",
-   "record_sur_20": [
-    10,
-    11
-   ]
+   "vie": {
+    "tranches": [
+     {
+      "tranche": "1-3",
+      "haut": 3,
+      "minutes": 34.6,
+      "morts": 18,
+      "parMin": 0.52,
+      "peu": false
+     },
+     {
+      "tranche": "4-6",
+      "haut": 6,
+      "minutes": 27.9,
+      "morts": 21,
+      "parMin": 0.75,
+      "peu": false
+     },
+     {
+      "tranche": "7-9",
+      "haut": 9,
+      "minutes": 6.2,
+      "morts": 7,
+      "parMin": 1.13,
+      "peu": false
+     },
+     {
+      "tranche": "10-12",
+      "haut": 12,
+      "minutes": 0.8,
+      "morts": 2,
+      "parMin": 2.66,
+      "peu": true
+     },
+     {
+      "tranche": "13-15",
+      "haut": 15,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "16-20",
+      "haut": 20,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "21-25",
+      "haut": 25,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "26-29",
+      "haut": 29,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "30",
+      "haut": 30,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     }
+    ],
+    "tenu": 0
+   },
+   "secondes_chances": 0,
+   "record": {
+    "sur48": 11,
+    "lots": {
+     "i 0-19": 10,
+     "i 20-39": 11,
+     "i 40-47": 9
+    },
+    "sur20auHasard": {
+     "q05": 8,
+     "mediane": 10,
+     "q95": 11
+    },
+    "coursesAuRecordDesLots": 2
+   },
+   "epreuve": null,
+   "juge": {
+    "source": "ml/ecurie/etude/echelle-de-bots/handicap-essai/analyse/juge/principal.json",
+    "tirages": 200,
+    "T60": {
+     "auc": 0.9,
+     "verdict": "trahi",
+     "delta": 0.288,
+     "leo": "trahi"
+    },
+    "T120": {
+     "auc": 0.917,
+     "verdict": "trahi",
+     "delta": 0.269,
+     "leo": "trahi"
+    },
+    "contreTemoin": {
+     "T60": {
+      "auc": 0.534,
+      "seVoit": false,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+     },
+     "T120": {
+      "auc": 0.549,
+      "seVoit": false,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+     }
+    }
+   }
   },
   {
    "nom": "temoin",
-   "dit": "le bot actuel (c0025), main aux delais d'un joueur au clavier",
-   "main_humaine": "oui",
+   "dit": "le bot officiel (c0025)",
+   "delais_de_la_main": "ceux d'un joueur au clavier",
+   "main_aux_delais_humains": true,
    "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/temoin.js",
    "parties": 48,
    "minutes": 98.7,
@@ -92,6 +231,7 @@
     "mediane": 6,
     "q1": 4,
     "q3": 10,
+    "moyenne": 6.9,
     "min": 2,
     "max": 17,
     "tous": [
@@ -145,24 +285,209 @@
      13
     ]
    },
-   "survie_mediane_s": 100.3,
+   "survie_mediane_s": 100.4,
    "par_minute": {
     "figures_en_l_air": 0.81,
-    "bumps": 1.7,
     "raccourcis": 0.75,
+    "bumps": 1.7,
     "vols": 5.53
    },
    "air_pct": 20.6,
+   "hauteur_vol_pose_mediane_m": 5,
+   "vols_avec_figure_pct": 10.4,
+   "finies_avant_30s": 6,
+   "finies_avant_66s": 13,
    "fins": "roche 15, tour 11, air 10, paroi 7, pic 3, vide 2",
-   "record_sur_20": [
-    13,
-    17
-   ]
+   "vie": {
+    "tranches": [
+     {
+      "tranche": "1-3",
+      "haut": 3,
+      "minutes": 33.6,
+      "morts": 9,
+      "parMin": 0.27,
+      "peu": false
+     },
+     {
+      "tranche": "4-6",
+      "haut": 6,
+      "minutes": 35.9,
+      "morts": 18,
+      "parMin": 0.5,
+      "peu": false
+     },
+     {
+      "tranche": "7-9",
+      "haut": 9,
+      "minutes": 17.7,
+      "morts": 8,
+      "parMin": 0.45,
+      "peu": false
+     },
+     {
+      "tranche": "10-12",
+      "haut": 12,
+      "minutes": 9.6,
+      "morts": 10,
+      "parMin": 1.05,
+      "peu": false
+     },
+     {
+      "tranche": "13-15",
+      "haut": 15,
+      "minutes": 1.5,
+      "morts": 7,
+      "parMin": 4.8,
+      "peu": true
+     },
+     {
+      "tranche": "16-20",
+      "haut": 20,
+      "minutes": 0.6,
+      "morts": 2,
+      "parMin": 3.45,
+      "peu": true
+     },
+     {
+      "tranche": "21-25",
+      "haut": 25,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "26-29",
+      "haut": 29,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "30",
+      "haut": 30,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     }
+    ],
+    "tenu": 3
+   },
+   "secondes_chances": 6,
+   "record": {
+    "sur48": 17,
+    "lots": {
+     "i 0-19": 13,
+     "i 20-39": 17,
+     "i 40-47": 13
+    },
+    "sur20auHasard": {
+     "q05": 13,
+     "mediane": 13,
+     "q95": 17
+    },
+    "coursesAuRecordDesLots": 6
+   },
+   "epreuve": {
+    "source": "ml/ecurie/etude/niveaux-par-palier/resultats.json",
+    "paliers": [
+     {
+      "palier": 1,
+      "parMin": 0.35,
+      "epreuves": 11
+     },
+     {
+      "palier": 3,
+      "parMin": 0.18,
+      "epreuves": 11
+     },
+     {
+      "palier": 5,
+      "parMin": 0.85,
+      "epreuves": 11
+     },
+     {
+      "palier": 7,
+      "parMin": 0.73,
+      "epreuves": 11
+     },
+     {
+      "palier": 9,
+      "parMin": 1.12,
+      "epreuves": 11
+     },
+     {
+      "palier": 10,
+      "parMin": 0.96,
+      "epreuves": 8
+     },
+     {
+      "palier": 11,
+      "parMin": 0.86,
+      "epreuves": 11
+     },
+     {
+      "palier": 13,
+      "parMin": 1.67,
+      "epreuves": 11
+     },
+     {
+      "palier": 16,
+      "parMin": 2.14,
+      "epreuves": 11
+     },
+     {
+      "palier": 19,
+      "parMin": 4.21,
+      "epreuves": 9
+     },
+     {
+      "palier": 22,
+      "parMin": 5.26,
+      "epreuves": 7
+     },
+     {
+      "palier": 26,
+      "parMin": 2.56,
+      "epreuves": 7
+     },
+     {
+      "palier": 30,
+      "parMin": 2.39,
+      "epreuves": 10
+     }
+    ],
+    "tenu": 3,
+    "plusBasJoue": 1,
+    "premierRate": {
+     "palier": 5,
+     "parMin": 0.85
+    }
+   },
+   "juge": {
+    "source": "ml/ecurie/etude/echelle-de-bots/handicap-essai/analyse/juge/principal.json",
+    "tirages": 200,
+    "T60": {
+     "auc": 0.9,
+     "verdict": "trahi",
+     "delta": 0.309,
+     "leo": "trahi"
+    },
+    "T120": {
+     "auc": 0.916,
+     "verdict": "trahi",
+     "delta": 0.278,
+     "leo": "trahi"
+    }
+   }
   },
   {
    "nom": "champion-ryzen",
-   "dit": "le champion de la selection du Ryzen (f2eca54ee99c), meme main que le temoin",
-   "main_humaine": "oui",
+   "dit": "le champion de la selection du Ryzen (f2eca54ee99c)",
+   "delais_de_la_main": "ceux d'un joueur au clavier",
+   "main_aux_delais_humains": true,
    "pilote": "ml/ecurie/echelle/pilotes/champion-ryzen.js",
    "parties": 48,
    "minutes": 124.3,
@@ -170,6 +495,7 @@
     "mediane": 7,
     "q1": 5,
     "q3": 10,
+    "moyenne": 7.98,
     "min": 2,
     "max": 17,
     "tous": [
@@ -226,21 +552,183 @@
    "survie_mediane_s": 145.3,
    "par_minute": {
     "figures_en_l_air": 0.51,
-    "bumps": 1.58,
     "raccourcis": 0.75,
+    "bumps": 1.58,
     "vols": 5.55
    },
    "air_pct": 20.4,
+   "hauteur_vol_pose_mediane_m": 4,
+   "vols_avec_figure_pct": 7,
+   "finies_avant_30s": 3,
+   "finies_avant_66s": 7,
    "fins": "roche 18, paroi 12, tour 6, air 6, vide 5, pic 1",
-   "record_sur_20": [
-    17,
-    16
-   ]
+   "vie": {
+    "tranches": [
+     {
+      "tranche": "1-3",
+      "haut": 3,
+      "minutes": 37.6,
+      "morts": 4,
+      "parMin": 0.11,
+      "peu": false
+     },
+     {
+      "tranche": "4-6",
+      "haut": 6,
+      "minutes": 43.2,
+      "morts": 14,
+      "parMin": 0.32,
+      "peu": false
+     },
+     {
+      "tranche": "7-9",
+      "haut": 9,
+      "minutes": 23.7,
+      "morts": 16,
+      "parMin": 0.68,
+      "peu": false
+     },
+     {
+      "tranche": "10-12",
+      "haut": 12,
+      "minutes": 11.9,
+      "morts": 10,
+      "parMin": 0.84,
+      "peu": false
+     },
+     {
+      "tranche": "13-15",
+      "haut": 15,
+      "minutes": 7,
+      "morts": 10,
+      "parMin": 1.42,
+      "peu": false
+     },
+     {
+      "tranche": "16-20",
+      "haut": 20,
+      "minutes": 0.9,
+      "morts": 3,
+      "parMin": 3.32,
+      "peu": true
+     },
+     {
+      "tranche": "21-25",
+      "haut": 25,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "26-29",
+      "haut": 29,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "30",
+      "haut": 30,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     }
+    ],
+    "tenu": 6
+   },
+   "secondes_chances": 9,
+   "record": {
+    "sur48": 17,
+    "lots": {
+     "i 0-19": 17,
+     "i 20-39": 16,
+     "i 40-47": 13
+    },
+    "sur20auHasard": {
+     "q05": 14,
+     "mediane": 16,
+     "q95": 17
+    },
+    "coursesAuRecordDesLots": 2
+   },
+   "epreuve": {
+    "source": "ml/ecurie/etude/niveaux-par-palier/champion-ryzen/comparaison.json",
+    "paliers": [
+     {
+      "palier": 3,
+      "parMin": 0.12,
+      "epreuves": 10
+     },
+     {
+      "palier": 5,
+      "parMin": 0.31,
+      "epreuves": 10
+     },
+     {
+      "palier": 7,
+      "parMin": 0.51,
+      "epreuves": 10
+     },
+     {
+      "palier": 9,
+      "parMin": 0.58,
+      "epreuves": 10
+     },
+     {
+      "palier": 11,
+      "parMin": 1.23,
+      "epreuves": 10
+     },
+     {
+      "palier": 13,
+      "parMin": 1.13,
+      "epreuves": 10
+     }
+    ],
+    "tenu": 5,
+    "plusBasJoue": 3,
+    "premierRate": {
+     "palier": 7,
+     "parMin": 0.51
+    }
+   },
+   "juge": {
+    "source": "ml/ecurie/echelle/juge/b2-champion-ryzen.json",
+    "tirages": 1,
+    "T60": {
+     "auc": 0.897,
+     "verdict": "trahi",
+     "delta": 0.282,
+     "leo": "trahi"
+    },
+    "T120": {
+     "auc": 0.922,
+     "verdict": "trahi",
+     "delta": 0.28,
+     "leo": "trahi"
+    },
+    "contreTemoin": {
+     "T60": {
+      "auc": 0.577,
+      "seVoit": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+     },
+     "T120": {
+      "auc": 0.561,
+      "seVoit": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+     }
+    }
+   }
   },
   {
    "nom": "sans-coups",
    "dit": "le temoin, la fleche tenue au lieu de petits coups",
-   "main_humaine": "oui (une facon de tenir le clavier)",
+   "delais_de_la_main": "ceux d'un joueur, fleche tenue",
+   "main_aux_delais_humains": true,
    "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js",
    "parties": 48,
    "minutes": 132.5,
@@ -248,6 +736,7 @@
     "mediane": 9,
     "q1": 7,
     "q3": 15,
+    "moyenne": 10.79,
     "min": 1,
     "max": 22,
     "tous": [
@@ -301,31 +790,154 @@
      15
     ]
    },
-   "survie_mediane_s": 143.8,
+   "survie_mediane_s": 145.6,
    "par_minute": {
     "figures_en_l_air": 0.85,
-    "bumps": 0.88,
     "raccourcis": 0.82,
+    "bumps": 0.88,
     "vols": 3.67
    },
    "air_pct": 16.1,
+   "hauteur_vol_pose_mediane_m": 13,
+   "vols_avec_figure_pct": 16.6,
+   "finies_avant_30s": 1,
+   "finies_avant_66s": 4,
    "fins": "tour 12, air 12, roche 10, paroi 5, vide 4, pic 3, canyon 1, eau 1",
-   "record_sur_20": [
-    19,
-    20
-   ]
+   "vie": {
+    "tranches": [
+     {
+      "tranche": "1-3",
+      "haut": 3,
+      "minutes": 32.4,
+      "morts": 3,
+      "parMin": 0.09,
+      "peu": false
+     },
+     {
+      "tranche": "4-6",
+      "haut": 6,
+      "minutes": 39.3,
+      "morts": 4,
+      "parMin": 0.1,
+      "peu": false
+     },
+     {
+      "tranche": "7-9",
+      "haut": 9,
+      "minutes": 27.1,
+      "morts": 18,
+      "parMin": 0.66,
+      "peu": false
+     },
+     {
+      "tranche": "10-12",
+      "haut": 12,
+      "minutes": 13.8,
+      "morts": 12,
+      "parMin": 0.87,
+      "peu": false
+     },
+     {
+      "tranche": "13-15",
+      "haut": 15,
+      "minutes": 11.3,
+      "morts": 12,
+      "parMin": 1.06,
+      "peu": false
+     },
+     {
+      "tranche": "16-20",
+      "haut": 20,
+      "minutes": 7.6,
+      "morts": 12,
+      "parMin": 1.59,
+      "peu": false
+     },
+     {
+      "tranche": "21-25",
+      "haut": 25,
+      "minutes": 1.1,
+      "morts": 4,
+      "parMin": 3.53,
+      "peu": true
+     },
+     {
+      "tranche": "26-29",
+      "haut": 29,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "30",
+      "haut": 30,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     }
+    ],
+    "tenu": 6
+   },
+   "secondes_chances": 17,
+   "record": {
+    "sur48": 22,
+    "lots": {
+     "i 0-19": 19,
+     "i 20-39": 20,
+     "i 40-47": 22
+    },
+    "sur20auHasard": {
+     "q05": 18,
+     "mediane": 22,
+     "q95": 22
+    },
+    "coursesAuRecordDesLots": 4
+   },
+   "epreuve": null,
+   "juge": {
+    "source": "ml/ecurie/etude/echelle-de-bots/main-decomposee/analyse/juge/b2-sans-coups.json",
+    "tirages": 1,
+    "T60": {
+     "auc": 0.884,
+     "verdict": "entre les deux",
+     "delta": 0.27,
+     "leo": "trahi"
+    },
+    "T120": {
+     "auc": 0.891,
+     "verdict": "trahi",
+     "delta": 0.275,
+     "leo": "trahi"
+    },
+    "contreTemoin": {
+     "T60": {
+      "auc": 0.902,
+      "seVoit": true,
+      "sens": "s'eloigne de Sacha"
+     },
+     "T120": {
+      "auc": 0.915,
+      "seVoit": true,
+      "sens": "s'eloigne de Sacha"
+     }
+    }
+   }
   },
   {
    "nom": "reaction-50",
    "dit": "le temoin, temps de reaction divise par deux (100 ms au volant)",
-   "main_humaine": "limite : plus vif qu'un joueur",
+   "delais_de_la_main": "deux fois plus vifs qu'un joueur",
+   "main_aux_delais_humains": false,
    "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-50.js",
    "parties": 48,
    "minutes": 137,
    "palier": {
     "mediane": 9,
     "q1": 5,
-    "q3": 13,
+    "q3": 13.25,
+    "moyenne": 9.69,
     "min": 1,
     "max": 21,
     "tous": [
@@ -379,31 +991,154 @@
      21
     ]
    },
-   "survie_mediane_s": 148.5,
+   "survie_mediane_s": 150.1,
    "par_minute": {
     "figures_en_l_air": 0.85,
-    "bumps": 2.06,
     "raccourcis": 0.9,
+    "bumps": 2.06,
     "vols": 6.42
    },
    "air_pct": 20,
+   "hauteur_vol_pose_mediane_m": 3,
+   "vols_avec_figure_pct": 9.9,
+   "finies_avant_30s": 3,
+   "finies_avant_66s": 6,
    "fins": "roche 14, paroi 9, pic 7, tour 7, air 6, vide 4, eau 1",
-   "record_sur_20": [
-    21,
-    21
-   ]
+   "vie": {
+    "tranches": [
+     {
+      "tranche": "1-3",
+      "haut": 3,
+      "minutes": 37.1,
+      "morts": 6,
+      "parMin": 0.16,
+      "peu": false
+     },
+     {
+      "tranche": "4-6",
+      "haut": 6,
+      "minutes": 40.8,
+      "morts": 12,
+      "parMin": 0.29,
+      "peu": false
+     },
+     {
+      "tranche": "7-9",
+      "haut": 9,
+      "minutes": 23.9,
+      "morts": 8,
+      "parMin": 0.34,
+      "peu": false
+     },
+     {
+      "tranche": "10-12",
+      "haut": 12,
+      "minutes": 16.3,
+      "morts": 10,
+      "parMin": 0.61,
+      "peu": false
+     },
+     {
+      "tranche": "13-15",
+      "haut": 15,
+      "minutes": 10.3,
+      "morts": 12,
+      "parMin": 1.16,
+      "peu": false
+     },
+     {
+      "tranche": "16-20",
+      "haut": 20,
+      "minutes": 7.8,
+      "morts": 10,
+      "parMin": 1.28,
+      "peu": false
+     },
+     {
+      "tranche": "21-25",
+      "haut": 25,
+      "minutes": 0.7,
+      "morts": 4,
+      "parMin": 5.65,
+      "peu": true
+     },
+     {
+      "tranche": "26-29",
+      "haut": 29,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "30",
+      "haut": 30,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     }
+    ],
+    "tenu": 9
+   },
+   "secondes_chances": 14,
+   "record": {
+    "sur48": 21,
+    "lots": {
+     "i 0-19": 21,
+     "i 20-39": 21,
+     "i 40-47": 21
+    },
+    "sur20auHasard": {
+     "q05": 17,
+     "mediane": 21,
+     "q95": 21
+    },
+    "coursesAuRecordDesLots": 3
+   },
+   "epreuve": null,
+   "juge": {
+    "source": "ml/ecurie/etude/echelle-de-bots/main-decomposee/analyse/juge/b2-reaction-50.json",
+    "tirages": 1,
+    "T60": {
+     "auc": 0.872,
+     "verdict": "trahi",
+     "delta": 0.26,
+     "leo": "trahi"
+    },
+    "T120": {
+     "auc": 0.896,
+     "verdict": "trahi",
+     "delta": 0.282,
+     "leo": "trahi"
+    },
+    "contreTemoin": {
+     "T60": {
+      "auc": 0.53,
+      "seVoit": false,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+     },
+     "T120": {
+      "auc": 0.563,
+      "seVoit": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+     }
+    }
+   }
   },
   {
    "nom": "reaction-0",
    "dit": "le temoin, aucun temps de reaction",
-   "main_humaine": "non : reflexes surhumains",
+   "delais_de_la_main": "aucun temps de reaction",
+   "main_aux_delais_humains": false,
    "pilote": "ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/reaction-0.js",
    "parties": 48,
    "minutes": 144.4,
    "palier": {
     "mediane": 10,
-    "q1": 6,
+    "q1": 6.75,
     "q3": 14,
+    "moyenne": 10.17,
     "min": 2,
     "max": 23,
     "tous": [
@@ -457,31 +1192,154 @@
      15
     ]
    },
-   "survie_mediane_s": 168.5,
+   "survie_mediane_s": 169.6,
    "par_minute": {
     "figures_en_l_air": 0.62,
-    "bumps": 2.33,
     "raccourcis": 0.85,
+    "bumps": 2.33,
     "vols": 6.35
    },
    "air_pct": 18.6,
+   "hauteur_vol_pose_mediane_m": 3,
+   "vols_avec_figure_pct": 7.9,
+   "finies_avant_30s": 3,
+   "finies_avant_66s": 5,
    "fins": "roche 16, paroi 13, tour 8, air 6, lave 2, vide 2, pic 1",
-   "record_sur_20": [
-    23,
-    18
-   ]
+   "vie": {
+    "tranches": [
+     {
+      "tranche": "1-3",
+      "haut": 3,
+      "minutes": 37.5,
+      "morts": 5,
+      "parMin": 0.13,
+      "peu": false
+     },
+     {
+      "tranche": "4-6",
+      "haut": 6,
+      "minutes": 42.8,
+      "morts": 7,
+      "parMin": 0.16,
+      "peu": false
+     },
+     {
+      "tranche": "7-9",
+      "haut": 9,
+      "minutes": 28.2,
+      "morts": 11,
+      "parMin": 0.39,
+      "peu": false
+     },
+     {
+      "tranche": "10-12",
+      "haut": 12,
+      "minutes": 17,
+      "morts": 17,
+      "parMin": 1,
+      "peu": false
+     },
+     {
+      "tranche": "13-15",
+      "haut": 15,
+      "minutes": 12.4,
+      "morts": 12,
+      "parMin": 0.97,
+      "peu": false
+     },
+     {
+      "tranche": "16-20",
+      "haut": 20,
+      "minutes": 5.4,
+      "morts": 10,
+      "parMin": 1.84,
+      "peu": false
+     },
+     {
+      "tranche": "21-25",
+      "haut": 25,
+      "minutes": 1,
+      "morts": 3,
+      "parMin": 2.87,
+      "peu": true
+     },
+     {
+      "tranche": "26-29",
+      "haut": 29,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "30",
+      "haut": 30,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     }
+    ],
+    "tenu": 9
+   },
+   "secondes_chances": 17,
+   "record": {
+    "sur48": 23,
+    "lots": {
+     "i 0-19": 23,
+     "i 20-39": 18,
+     "i 40-47": 17
+    },
+    "sur20auHasard": {
+     "q05": 17,
+     "mediane": 22,
+     "q95": 23
+    },
+    "coursesAuRecordDesLots": 3
+   },
+   "epreuve": null,
+   "juge": {
+    "source": "ml/ecurie/etude/echelle-de-bots/main-decomposee/analyse/juge/b2-reaction-0.json",
+    "tirages": 1,
+    "T60": {
+     "auc": 0.868,
+     "verdict": "entre les deux",
+     "delta": 0.286,
+     "leo": "trahi"
+    },
+    "T120": {
+     "auc": 0.897,
+     "verdict": "trahi",
+     "delta": 0.258,
+     "leo": "trahi"
+    },
+    "contreTemoin": {
+     "T60": {
+      "auc": 0.522,
+      "seVoit": false,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+     },
+     "T120": {
+      "auc": 0.602,
+      "seVoit": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)"
+     }
+    }
+   }
   },
   {
    "nom": "machine",
-   "dit": "le pilote d'elite : la main de machine, aucun delai",
-   "main_humaine": "non : c'est l'expert",
+   "dit": "le pilote d'elite : la main de machine",
+   "delais_de_la_main": "aucun delai (c'est l'expert)",
+   "main_aux_delais_humains": false,
    "pilote": "ml/ecurie/etude/echelle-de-bots/handicap-essai/pilotes/machine.js",
    "parties": 48,
    "minutes": 224.9,
    "palier": {
     "mediane": 25,
-    "q1": 17,
+    "q1": 19.25,
     "q3": 30,
+    "moyenne": 22.31,
     "min": 2,
     "max": 30,
     "tous": [
@@ -538,16 +1396,167 @@
    "survie_mediane_s": 310.9,
    "par_minute": {
     "figures_en_l_air": 0.46,
-    "bumps": 1.54,
     "raccourcis": 0.96,
+    "bumps": 1.54,
     "vols": 4.9
    },
    "air_pct": 13,
+   "hauteur_vol_pose_mediane_m": 5,
+   "vols_avec_figure_pct": 7.5,
+   "finies_avant_30s": 3,
+   "finies_avant_66s": 3,
    "fins": "paroi 13, tour 11, vide 8, roche 7, air 7, lave 1, canyon 1",
-   "record_sur_20": [
-    30,
-    30
-   ]
+   "vie": {
+    "tranches": [
+     {
+      "tranche": "1-3",
+      "haut": 3,
+      "minutes": 32.8,
+      "morts": 3,
+      "parMin": 0.09,
+      "peu": false
+     },
+     {
+      "tranche": "4-6",
+      "haut": 6,
+      "minutes": 36,
+      "morts": 1,
+      "parMin": 0.03,
+      "peu": false
+     },
+     {
+      "tranche": "7-9",
+      "haut": 9,
+      "minutes": 29.4,
+      "morts": 2,
+      "parMin": 0.07,
+      "peu": false
+     },
+     {
+      "tranche": "10-12",
+      "haut": 12,
+      "minutes": 25.4,
+      "morts": 6,
+      "parMin": 0.24,
+      "peu": false
+     },
+     {
+      "tranche": "13-15",
+      "haut": 15,
+      "minutes": 25,
+      "morts": 8,
+      "parMin": 0.32,
+      "peu": false
+     },
+     {
+      "tranche": "16-20",
+      "haut": 20,
+      "minutes": 28.8,
+      "morts": 10,
+      "parMin": 0.35,
+      "peu": false
+     },
+     {
+      "tranche": "21-25",
+      "haut": 25,
+      "minutes": 23.4,
+      "morts": 23,
+      "parMin": 0.98,
+      "peu": false
+     },
+     {
+      "tranche": "26-29",
+      "haut": 29,
+      "minutes": 11,
+      "morts": 11,
+      "parMin": 1,
+      "peu": false
+     },
+     {
+      "tranche": "30",
+      "haut": 30,
+      "minutes": 13.2,
+      "morts": 22,
+      "parMin": 1.66,
+      "peu": false
+     }
+    ],
+    "tenu": 20
+   },
+   "secondes_chances": 38,
+   "record": {
+    "sur48": 30,
+    "lots": {
+     "i 0-19": 30,
+     "i 20-39": 30,
+     "i 40-47": 30
+    },
+    "sur20auHasard": {
+     "q05": 30,
+     "mediane": 30,
+     "q95": 30
+    },
+    "coursesAuRecordDesLots": 17
+   },
+   "epreuve": {
+    "source": "ml/ecurie/etude/niveaux-par-palier/machine/resultats.json",
+    "paliers": [
+     {
+      "palier": 16,
+      "parMin": 0.3,
+      "epreuves": 16
+     },
+     {
+      "palier": 22,
+      "parMin": 0.71,
+      "epreuves": 16
+     },
+     {
+      "palier": 26,
+      "parMin": 0.8,
+      "epreuves": 16
+     },
+     {
+      "palier": 30,
+      "parMin": 1.67,
+      "epreuves": 16
+     }
+    ],
+    "tenu": 16,
+    "plusBasJoue": 16,
+    "premierRate": {
+     "palier": 22,
+     "parMin": 0.71
+    }
+   },
+   "juge": {
+    "source": "ml/ecurie/etude/echelle-de-bots/handicap-essai/analyse/juge/principal.json",
+    "tirages": 200,
+    "T60": {
+     "auc": 0.938,
+     "verdict": "trahi",
+     "delta": 0.363,
+     "leo": "trahi"
+    },
+    "T120": {
+     "auc": 0.949,
+     "verdict": "trahi",
+     "delta": 0.314,
+     "leo": "trahi"
+    },
+    "contreTemoin": {
+     "T60": {
+      "auc": 0.986,
+      "seVoit": true,
+      "sens": "s'eloigne de Sacha"
+     },
+     "T120": {
+      "auc": 0.982,
+      "seVoit": true,
+      "sens": "s'eloigne de Sacha"
+     }
+    }
+   }
   }
  ],
  "joueurs": {
@@ -555,9 +1564,10 @@
    "parties": 16,
    "minutes": 49.1,
    "palier": {
-    "mediane": 12,
-    "q1": 5,
+    "mediane": 13,
+    "q1": 5.75,
     "q3": 16,
+    "moyenne": 12.13,
     "min": 1,
     "max": 28,
     "tous": [
@@ -579,23 +1589,109 @@
      16
     ]
    },
-   "survie_mediane_s": 156.8,
+   "survie_mediane_s": 163.6,
    "par_minute": {
     "figures_en_l_air": 2.94,
-    "bumps": 1.59,
     "raccourcis": 3.4,
+    "bumps": 1.59,
     "vols": 8.07
    },
    "air_pct": 31,
-   "fins": "paroi 4, pic 3, air 3, tour 3, roche 2, glace 1"
+   "hauteur_vol_pose_mediane_m": 38,
+   "vols_avec_figure_pct": 20.7,
+   "finies_avant_30s": 1,
+   "finies_avant_66s": 4,
+   "fins": "paroi 4, pic 3, air 3, tour 3, roche 2, glace 1",
+   "vie": {
+    "tranches": [
+     {
+      "tranche": "1-3",
+      "haut": 3,
+      "minutes": 11.5,
+      "morts": 1,
+      "parMin": 0.09,
+      "peu": false
+     },
+     {
+      "tranche": "4-6",
+      "haut": 6,
+      "minutes": 10.8,
+      "morts": 4,
+      "parMin": 0.37,
+      "peu": false
+     },
+     {
+      "tranche": "7-9",
+      "haut": 9,
+      "minutes": 8,
+      "morts": 2,
+      "parMin": 0.25,
+      "peu": false
+     },
+     {
+      "tranche": "10-12",
+      "haut": 12,
+      "minutes": 5.4,
+      "morts": 1,
+      "parMin": 0.19,
+      "peu": false
+     },
+     {
+      "tranche": "13-15",
+      "haut": 15,
+      "minutes": 5.4,
+      "morts": 4,
+      "parMin": 0.75,
+      "peu": false
+     },
+     {
+      "tranche": "16-20",
+      "haut": 20,
+      "minutes": 3.5,
+      "morts": 3,
+      "parMin": 0.85,
+      "peu": true
+     },
+     {
+      "tranche": "21-25",
+      "haut": 25,
+      "minutes": 2.5,
+      "morts": 1,
+      "parMin": 0.4,
+      "peu": true
+     },
+     {
+      "tranche": "26-29",
+      "haut": 29,
+      "minutes": 1.9,
+      "morts": 2,
+      "parMin": 1.03,
+      "peu": true
+     },
+     {
+      "tranche": "30",
+      "haut": 30,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     }
+    ],
+    "tenu": 12
+   },
+   "secondes_chances": 2,
+   "record": {
+    "sur48": 28
+   }
   },
   "leo": {
    "parties": 4,
    "minutes": 10.7,
    "palier": {
-    "mediane": 11,
-    "q1": 1,
-    "q3": 16,
+    "mediane": 13.5,
+    "q1": 8.5,
+    "q3": 17.25,
+    "moyenne": 12.25,
     "min": 1,
     "max": 21,
     "tous": [
@@ -605,15 +1701,112 @@
      21
     ]
    },
-   "survie_mediane_s": 130.4,
+   "survie_mediane_s": 183.7,
    "par_minute": {
     "figures_en_l_air": 0.47,
-    "bumps": 2.71,
     "raccourcis": 0.84,
+    "bumps": 2.71,
     "vols": 6.63
    },
    "air_pct": 17.3,
-   "fins": "roche 2, vide 1, air 1"
+   "hauteur_vol_pose_mediane_m": 7,
+   "vols_avec_figure_pct": 5.6,
+   "finies_avant_30s": 1,
+   "finies_avant_66s": 1,
+   "fins": "roche 2, vide 1, air 1",
+   "vie": {
+    "tranches": [
+     {
+      "tranche": "1-3",
+      "haut": 3,
+      "minutes": 1.7,
+      "morts": 1,
+      "parMin": 0.6,
+      "peu": true
+     },
+     {
+      "tranche": "4-6",
+      "haut": 6,
+      "minutes": 2.3,
+      "morts": 0,
+      "parMin": 0,
+      "peu": true
+     },
+     {
+      "tranche": "7-9",
+      "haut": 9,
+      "minutes": 2.3,
+      "morts": 0,
+      "parMin": 0,
+      "peu": true
+     },
+     {
+      "tranche": "10-12",
+      "haut": 12,
+      "minutes": 1.9,
+      "morts": 1,
+      "parMin": 0.54,
+      "peu": true
+     },
+     {
+      "tranche": "13-15",
+      "haut": 15,
+      "minutes": 1.8,
+      "morts": 0,
+      "parMin": 0,
+      "peu": true
+     },
+     {
+      "tranche": "16-20",
+      "haut": 20,
+      "minutes": 0.6,
+      "morts": 1,
+      "parMin": 1.63,
+      "peu": true
+     },
+     {
+      "tranche": "21-25",
+      "haut": 25,
+      "minutes": 0.2,
+      "morts": 1,
+      "parMin": 6.64,
+      "peu": true
+     },
+     {
+      "tranche": "26-29",
+      "haut": 29,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     },
+     {
+      "tranche": "30",
+      "haut": 30,
+      "minutes": 0,
+      "morts": 0,
+      "parMin": null,
+      "peu": true
+     }
+    ],
+    "tenu": 0
+   },
+   "secondes_chances": 0,
+   "record": {
+    "sur48": 21
+   }
+  }
+ },
+ "couverture": {
+  "mainHumaine": {
+   "tenuJusqua": 6,
+   "par": [
+    "champion-ryzen",
+    "sans-coups"
+   ]
+  },
+  "toutesMains": {
+   "tenuJusqua": 20
   }
  }
 }

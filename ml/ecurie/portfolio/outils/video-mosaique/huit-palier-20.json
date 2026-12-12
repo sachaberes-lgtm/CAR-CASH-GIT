@@ -1,0 +1,17 @@
+{
+  "titre": "CASH CAR · 8 DES MEILLEURES COURSES DE NOS BOTS, DU PALIER 16 AU PALIER 22",
+  "sousTitre": "leurs meilleures courses sur 48 · d'habitude ils meurent entre le palier 6 et le palier 9 · temps de réaction d'un joueur · chacun seul sur sa propre course",
+  "piedClassement": "une course ordinaire de ces bots finit entre le palier 6 et le palier 9",
+  "nom": "huit-courses-de-bots",
+  "note": "Les huit courses dont le film est exact (LISEZ-MOI.md). Ecartees parce que le navigateur et le simulateur ne donnent pas la meme course : sans-suivi 6001147 (palier 19), sans-coups 6001702 (palier 21), temoin 6000999 (palier 17). De rechange : sans-coups 6001295 (palier 18, film exact le 6/12), champion-ryzen 6000777 (palier 16, pas refilmee apres un depart a froid).",
+  "bots": [
+    {"id":"b1","nom":"flèche tenue","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js","graine":6001554,"garde":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-coups/6001554.json.gz"},
+    {"id":"b3","nom":"flèche tenue","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js","graine":6001332,"garde":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-coups/6001332.json.gz"},
+    {"id":"b8","nom":"champion du Ryzen (f2eca54e)","pilote":"ml/ecurie/echelle/pilotes/champion-ryzen.js","graine":6000296,"garde":"ml/ecurie/echelle/parties/champion-ryzen/6000296.json.gz"},
+    {"id":"b4","nom":"flèche tenue","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js","graine":6000629,"garde":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-coups/6000629.json.gz"},
+    {"id":"b6","nom":"flèche tenue","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js","graine":6000481,"garde":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-coups/6000481.json.gz"},
+    {"id":"b13","nom":"sans suivi de ligne","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-suivi.js","graine":6000407,"garde":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-suivi/6000407.json.gz"},
+    {"id":"b11","nom":"flèche tenue","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js","graine":6000925,"garde":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-coups/6000925.json.gz"},
+    {"id":"b12","nom":"flèche tenue","pilote":"ml/ecurie/etude/echelle-de-bots/main-decomposee/pilotes/sans-coups.js","graine":6000185,"garde":"ml/ecurie/etude/echelle-de-bots/main-decomposee/parties/sans-coups/6000185.json.gz"}
+  ]
+}
