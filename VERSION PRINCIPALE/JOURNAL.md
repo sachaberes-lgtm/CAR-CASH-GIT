@@ -5,6 +5,19 @@
 
 
 
+## L'AIDE DISCRÈTE (2026-12-12, v1668, session GAMEPLAY ENFANTS — Sacha : « le jeu est trop difficile à jouer pour les enfants […] plein de petites techniques pour améliorer le gameplay sans changer la génération de la route » · « il faut que tous ces trucs soient très discrets et que ça nuise pas le gameplay d'un mec fort »)
+- **Une exception à « zéro assistance » (conduite v6), décidée par Sacha, idée par idée.** Tout est dans `code/gameplay/aide-adaptee.js` et passe par `aideK()` :
+  un niveau d'aide 0-1 gardé dans `SAVE.d.aide`, réglé SEUL à chaque fin de partie (moins de 20 s : +0,5 · moins de 40 s : +0,3 · 2e partie courte d'affilée : +0,2 ·
+  plus de 100 s : −0,35 · plus de 200 s : −0,6). Sauvegarde neuve : 0,5 ; sauvegarde qui a déjà roulé : 0. **À 0, le jeu est celui d'avant au bit près.**
+  Rien à l'écran : ni mode, ni question, ni réglage.
+- **GARDÉ par Sacha** : virages suivis (80 % × k) · cap qui revient pouce lâché · volant un peu plus doux (−15 % × k, « léger ») · plus de ROULE OU CRÈVE dès que k > 0 ·
+  retour vers la route en vol, pouce lâché · pose plus large (5 m × k) et pose de travers pardonnée (30° × k).
+- **REFUSÉ par Sacha (ne pas remettre)** : le rail au bord (« ça bloque quand tu veux sauter ») · le vol plus long (« on laisse 6 secondes ») · le manche haut/bas
+  adouci en vol · les vies. L'ancien MODE FACILE (29/09, coupé le 14/10) reste retiré : ceci n'est pas un mode.
+- **Mesuré** (`outils/banc-aide/aide.mjs`, Chrome muet, 844 × 390, nuages midi) : 40 s mains libres — k = 0 : dehors et explosée à 9 s ; k = 1 : aucune mort, deux vols
+  reposés. Réglage : deux morts rapides 0 → 0,5 → 1 ; une partie de 150 s : 1 → 0,65. ⚠ `dbgStep` ne sert pas ici : la cadence saute les pas rapprochés, le banc
+  attend en temps réel. Pas mesuré : un vrai téléphone, un vrai enfant, la pose élargie seule. Léo n'a pas été consulté.
+
 ## DEUX VOITURES AU KIT POLI : LE TORO NOIR ET LA PISTARDE (2026-11-26, v1631 — Sacha : « la Lamborghini Aventador classique, en noir », « une Porsche GT3 RS en la blanche avec des lettres en orange », « même style poli que la Léonie et que la Honte, peu de facettes, sans bug, et tu adaptes tous les feux et les échappements et les traînées de lumière »)
 - 90 LE TORO NOIR (`code/voitures/aventador.js`, `SHAPES.aventador`) : l'Aventador LP 700-4 noire, LÉGENDAIRE, 25 000 000 $ (prix provisoire). Elle prend la place
   RÉSERVÉE 90 (« NOUVELLE 90 », une retirée que personne n'avait). Coin d'un seul trait, passages de roue en trapèze, prise d'air creusée dans le flanc, ouïes d'épaule,
