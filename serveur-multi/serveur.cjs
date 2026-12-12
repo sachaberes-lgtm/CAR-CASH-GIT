@@ -7,7 +7,7 @@
      joueur → serveur : creer{pseudo,voiture} · rejoindre{code,pseudo,voiture} · reprendre{code,jeton} · pret{v} · bot{n:+1|-1} · lancer · charge (ma piste est bâtie)
                         etat{ts,e:[piste,dist,x,y,z,qx,qy,qz,qw,v,vol,nitro]} · mort{cause} · retour · quitter · ping{c}
      serveur → joueur : bienvenue{id,jeton,salle,reprise,course} · salle{code,hote,phase,max,joueurs[]} · depart{graine,carte,ordre[]} (bâtissez la piste) · feu{t0} (l'heure du départ, quand tous ont chargé)
-                        etats{ts,l:[[id,ts,...e]]} · elimine{id,rang,cause,vivants} · fin{raison,classement[]} · pong{c,s} · erreur{code}
+                        etats{ts,l:[[id,ts,...e]]} · elimine{id,rang,cause,vivants,ejecte?{par}} · fin{raison,classement[]} · pong{c,s} · erreur{code}
      `choc` est réservé aux collisions arbitrées (jalon 5) : joueur → serveur choc{avec,cote,long,belier} · serveur → les deux choc{a,b,cote,long,belier?}.
    Les phases d'une salle : attente → decompte → course → fin → (retour) attente.
    Lancer : `node serveur.cjs` (PORT=8787 par défaut ; ORIGINES=liste d'origines permises, vide = toutes). Santé : GET /sante.
@@ -238,10 +238,10 @@ function demarrer(options){
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ if(S.phase==='decompte'){ S.phase='course'; maj(S); } },R.decompteMs);
   }
-  function eliminer(S,j,cause){
+  function eliminer(S,j,cause,plus){
     if(S.phase!=='course'||!j.vivant)return;
     j.vivant=false; j.rang=vivants(S)+1; j.cause=cause;
-    diffuser(S,{t:'elimine',id:j.id,rang:j.rang,cause:cause,vivants:vivants(S)});
+    diffuser(S,Object.assign({t:'elimine',id:j.id,rang:j.rang,cause:cause,vivants:vivants(S)},plus||{}));
     dire(S.code,'éliminé',j.pseudo,'('+cause+') rang',j.rang);
     const v=vivants(S);
     if(v===0||(S.nDepart>=2&&v<=1))finir(S,'survivant');
@@ -354,8 +354,12 @@ function demarrer(options){
         const c={t:'choc',a:j.id,b:k.id,cote:m.cote<0?-1:1,long:Math.max(-9,Math.min(9,+m.long||0))};
         /* (2026-12-12) LE COUP DE BÉLIER (nitro tenue ≥ 1 s, par l'arrière) : retenu si celle de derrière (long > 0 : k est devant j) est un joueur dont le dernier
            état dit bien sa nitro tenue (e[11], avec la marge d'un état en retard) */
-        if(m.belier===1){ const arr=c.long>0?j:k; if(!arr.bot&&arr.e&&arr.e.length>11&&arr.e[11]>=R.belierNitro)c.belier=1; }
+        /* (2026-12-12, DA : « en classe E, pas de bélier ») les débutants n'ont que l'auto-tamponneuse */
+        if(m.belier===1&&S.classe!=='E'){ const arr=c.long>0?j:k; if(!arr.bot&&arr.e&&arr.e.length>11&&arr.e[11]>=R.belierNitro)c.belier=1; }
         envoyer(j.ws,c); if(!k.bot)envoyer(k.ws,c);
+        /* (2026-12-12, DA, M24) UN BÉLIER CONTRE UN BOT : sa course enregistrée ne peut pas être poussée ; il est jeté dans le vide comme un joueur le serait :
+           éliminé, cause « chute », et chaque jeu le montre tomber du côté opposé à celui qui l'a frappé (ejecte.par) */
+        if(c.belier){ const dev=c.long>0?k:j,arr=dev===k?j:k; if(dev.bot)eliminer(S,dev,'chute',{ejecte:{par:arr.id}}); }
         return;
       }
       case 'mort': return eliminer(S,j,propre(m.cause||'chute'));

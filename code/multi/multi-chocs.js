@@ -49,9 +49,13 @@ const C=MULTI.C={
   ROULIS:.35,               /* rad : la caisse éjectée par un bélier penche en partant (vu chez celle qui frappe, le temps que ses vrais états arrivent) */
   PROTEGE_DEPART:3000,      /* ms : aucun choc pendant ce temps après le départ */
   PROTEGE:1000,             /* ms : après un choc, on ne peut plus être choqué pendant ce temps (le serveur fait la même règle) */
-  hist:[],paires:{},pousse:0,dits:0,recus:0,dernier:null,dernierA:0,_imgA:0,F:null
+  /* (2026-12-12, DA, M24) UN BOT ÉJECTÉ PAR UN BÉLIER : le serveur l'élimine (« chute ») et chaque jeu le montre partir dans le vide */
+  CHUTE_LAT:24,             /* m/s : il file en travers, à l'opposé de celui qui l'a frappé (le bord est à 28 m du milieu)… */
+  CHUTE_MS:2200,            /* …décolle, retombe sous la route et disparaît au bout de ce temps */
+  classe:'',                /* la classe de la salle (dite au départ) : en E, pas de bélier (le serveur fait la même règle) */
+  hist:[],paires:{},pousse:0,dits:0,recus:0,dernier:null,dernierA:0,_imgA:0,F:null,chutes:{}
 };
-C.remise=function(on){ C.on=!!on; C.hist.length=0; C.paires={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; A.coup=null; if(A.pivot)A.pivot.quaternion.set(0,0,0,1); } C.pousse=0; C.dits=0; C.recus=0; C.dernier=null; C.dernierA=0; };
+C.remise=function(on){ C.on=!!on; C.chutes={}; C.hist.length=0; C.paires={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; A.coup=null; if(A.pivot)A.pivot.quaternion.set(0,0,0,1); } C.pousse=0; C.dits=0; C.recus=0; C.dernier=null; C.dernierA=0; };
 /* protégé (pas de choc à juger) : avant la fin de la protection du départ, ou juste après un choc */
 C.protege=function(t){ const t0=MULTI.course&&MULTI.course.t0; return !t0||t<t0+C.PROTEGE_DEPART||t-C.dernierA<C.PROTEGE; };
 C.paire=function(id){ return C.paires[id]||(C.paires[id]={libre:false,ditA:0}); };
@@ -60,6 +64,7 @@ C.paire=function(id){ return C.paires[id]||(C.paires[id]={libre:false,ditA:0}); 
 C.image=function(){
   const n=performance.now(),dt=Math.min(.05,Math.max(0,(n-C._imgA)/1000)); C._imgA=n;
   if(!MULTI.on||!C.on)return;
+  C.chuter();
   if(C.pousse){
     if(mode==='drive'&&!paused&&!gameOver)lat+=C.pousse*dt;
     C.pousse*=Math.exp(-dt*C.AMORTI); if(Math.abs(C.pousse)<.05)C.pousse=0;
@@ -133,7 +138,7 @@ C.coup=function(A,cote,lg,bel,e,F,t){
   const vMoi=vKmh()/3.6,vAutre=e[9]||vMoi,part=C.GAGNE?1+.6*Math.max(-1,Math.min(1,(vMoi-vAutre)/C.DV)):1;
   const victime=bel&&lg>0; /* je frappe en bélier : il est éjecté */
   A.coup={t0:t,signe:cote,F:victime?C.BELIER_FORCE:bel?C.FORCE*part*.5:C.FORCE*part,saut:victime?C.BELIER_SAUT:C.REBOND,cap:victime?C.BELIER_CAP:C.CAP*part,
-    roulis:victime?C.ROULIS:0,D:Math.max(.03,Math.min(.4,(MULTI.rtt<5000?MULTI.rtt:150)/1000)),
+    roulis:victime?C.ROULIS:0,D:victime&&A.bot?1:Math.max(.03,Math.min(.4,(MULTI.rtt<5000?MULTI.rtt:150)/1000)),
     b:[F.b.x,F.b.y,F.b.z],n:[F.n.x,F.n.y,F.n.z],t:[F.t.x,F.t.y,F.t.z]};
 };
 C.avances=function(){
@@ -162,6 +167,7 @@ C.avances=function(){
 /* UN COUP DE BÉLIER ? Par l'arrière (l'écart en long l'emporte sur l'écart en travers), celle de derrière a la nitro tenue depuis BELIER_NITRO s et arrive plus vite
    que l'autre d'au moins BELIER_DV. lg > 0 : l'autre est devant moi (c'est moi qui frappe). e = le dernier état de l'autre (e[11] : sa nitro tenue, en s). */
 C.estBelier=function(lg,tr,e){
+  if(C.classe==='E')return false;
   if(Math.abs(lg)<2.2||Math.abs(lg)<Math.abs(tr)*1.3)return false;
   const moiV=vKmh()/3.6,moiN=nitroOn?nitroHeldT:0,autreV=e[9]||0,autreN=e[11]||0;
   return lg>0?(moiN>=C.BELIER_NITRO&&moiV-autreV>=C.BELIER_DV):(autreN>=C.BELIER_NITRO&&autreV-moiV>=C.BELIER_DV);
@@ -203,11 +209,41 @@ C.recu=function(m){
   MULTI.appel('choc',C.dernier);
 };
 
+/* LA CHUTE D'UN BOT ÉJECTÉ (elimine{ejecte:{par}}) : depuis sa dernière place montrée, il garde son avance, file en travers à l'opposé de celui qui l'a frappé,
+   décolle, tourne sur lui-même et tombe sous la route ; puis il disparaît. Chaque jeu le voit, comme la chute d'un vrai joueur. */
+C.ejecte=function(m){
+  const A=MULTI.autres[m.id]; if(!A||!A.aff||!A.maille)return;
+  if(!C.F)C.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
+  const F=C.F; frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
+  const moi=MULTI.moi&&MULTI.moi.id,Q=m.ejecte.par===moi?[carGroup.position.x,carGroup.position.y,carGroup.position.z]:(MULTI.autres[m.ejecte.par]&&MULTI.autres[m.ejecte.par].aff);
+  /* en travers : du côté où il est par rapport à celui qui l'a frappé (sinon le côté de la poussée déjà montrée) */
+  let cote=A.coup?A.coup.signe:1;
+  if(Q){ const tr=(A.aff[0]-Q[0])*F.b.x+(A.aff[1]-Q[1])*F.b.y+(A.aff[2]-Q[2])*F.b.z; if(Math.abs(tr)>.3)cote=tr>0?1:-1; }
+  const R=A.traj;
+  C.chutes[m.id]={t0:MULTI.heure(),p:A.aff.slice(),v:R?[R.vx,R.vy,R.vz]:[F.t.x*40,F.t.y*40,F.t.z*40],b:[F.b.x*cote,F.b.y*cote,F.b.z*cote],n:[F.n.x,F.n.y,F.n.z],cote:cote};
+  A.coup=null;
+};
+C.chuter=function(){
+  const t=MULTI.heure();
+  for(const id in C.chutes){
+    const K=C.chutes[id],A=MULTI.autres[id],tau=(t-K.t0)/1000;
+    if(!A||!A.maille||tau*1000>C.CHUTE_MS){ if(A&&A.maille){ A.maille.visible=false; if(A.pivot)A.pivot.quaternion.set(0,0,0,1); } delete C.chutes[id]; continue; }
+    /* la hauteur : il monte (~3,4 m à 0,75 s), passe le bord, puis tombe */
+    const h=tau<.75?9*tau-6*tau*tau:3.375-13*(tau-.75)*(tau-.75),l=C.CHUTE_LAT*tau,a=.85*tau;
+    A.maille.position.set(K.p[0]+K.v[0]*a+K.b[0]*l+K.n[0]*h,K.p[1]+K.v[1]*a+K.b[1]*l+K.n[1]*h,K.p[2]+K.v[2]*a+K.b[2]*l+K.n[2]*h);
+    A.maille.visible=true; A.aff=null;
+    if(!A.pivot){ const g=new THREE.Group(); while(A.maille.children.length)g.add(A.maille.children[0]); A.maille.add(g); A.pivot=g; }
+    if(!C._e)C._e=new THREE.Euler(0,0,0,'YZX');
+    C._e.set(K.cote*2.4*tau,0,-K.cote*4.2*tau); A.pivot.quaternion.setFromEuler(C._e); /* il tourne et part en tonneau */
+  }
+};
+
 /* branché sur le cœur sans le modifier : les messages et l'image passent d'abord par ici */
 const recu0=MULTI.recu,image0=MULTI.image;
 MULTI.recu=function(m){
   if(m.t==='choc'){ try{ C.recu(m); }catch(e){ console.warn('MULTI.C.recu',e); } return; }
-  if(m.t==='depart')C.remise(m.chocs);
+  if(m.t==='depart'){ C.remise(m.chocs); C.classe=m.classe||''; }
+  if(m.t==='elimine'&&m.ejecte&&C.on)try{ C.ejecte(m); }catch(e){ console.warn('MULTI.C.ejecte',e); }
   return recu0(m);
 };
 MULTI.image=function(){ image0(); try{ C.image(); }catch(e){ console.warn('MULTI.C.image',e); } };
