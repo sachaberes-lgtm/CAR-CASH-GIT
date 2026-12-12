@@ -77220,6 +77220,7 @@ const SAVE={
     vol:{mus:.62,sfx:1,vox:1}, // les trois curseurs de volume (1 = le mixage d'origine)
     tctl:'stick',q:(Q2_ON?qDefautTel():(PAL.b('qNetDefaut',0)||!ALLEGE||POSTE.auto)?'net':'fast'),qChoisi:0,sand:false,carr:{}, // MOBILE : schéma de commandes · résolution d'image · bac à sable // (2026-10-14, passe perf mobile) q d'une sauvegarde NEUVE = le défaut du palier (RAPIDE tant que qNetDefaut=[0,0,0]) ; qChoisi = 1 quand le joueur a touché IMAGE
     volH:'monte',volHv:2, // (2026-10-10, Léo) POUCE HAUT EN VOL : MONTE d'origine (voir san)
+    aide:.5, /* (2026-12-12, L'AIDE DISCRÈTE, gameplay/aide-adaptee.js) le niveau d'aide 0-1, réglé seul à chaque fin de partie (une sauvegarde NEUVE part à 0,5) */
     figG:'tap', // (2026-10-15, Léo) FIGURES : 'tap' = le double-tap NITRO (d'origine) · 'glisse' = glisser depuis NITRO puis lâcher (voir GLI)
     // EXPLOITS — les compteurs À VIE qui débloquent les caisses. Ils PERSISTENT : le moteur est la
     // progression DANS une partie (il repart à zéro), la voiture est la progression ENTRE les parties.
@@ -77262,6 +77263,7 @@ const SAVE={
     c.sfx=d.sfx!==false;c.vox=d.vox!==false;c.mus=d.mus!==false;c.vib=d.vib!==false; // (2026-09-28) VIBRATIONS : leur propre interrupteur
     if(d.facile===1||d.facile===true)c.facile=1;else if(d.facile===0||d.facile===false)c.facile=0; // (2026-09-29) MODE FACILE : absent = jamais choisi (le 1er JOUER le propose)
     c.figG=d.figG==='glisse'?'glisse':'tap'; // (2026-10-15) LA FIGURE AU GLISSÉ
+    c.aide=(typeof d.aide==='number'&&isFinite(d.aide))?Math.min(1,Math.max(0,d.aide)):((d.ex&&+d.ex.runs>0)||+d.best>0||d.tuto||d.permis)?0:.5; /* (2026-12-12, L'AIDE DISCRÈTE) absent : une sauvegarde qui a DÉJÀ roulé part sans aide (rien ne change pour elle), une neuve à 0,5 */
     /* (audit p2) TROIS RÉGLAGES ÉCRITS MAIS JAMAIS RELUS : san() part d'un def() neuf et ne recopie que ce qu'il connaît — gaucher (MODE GAUCHER),
        cmd (le schéma VOLANT/FLÈCHES/INCLINAISON, relu au boot par mobile-tactile) et volInv (haut/bas inversés en vol) revenaient au défaut à chaque relance.
        Absent / invalide → le défaut d'avant (droitier, volant, vol normal). */
@@ -77887,6 +77889,67 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;try{document.quer
    volcan 4, inchangés. `?grav=1.3` = la veille. */
 const GRAV_K=(function(){try{const v=parseFloat(new URLSearchParams(location.search).get('grav'));return v>0&&v<4?v:1.45;}catch(e){return 1.45;}})();
 const GRAV=9.8*.55,FALL_G=33*GRAV_K,AXIS_Y=new THREE.Vector3(0,1,0),AIR_MAX=6;
+/* ===== L'AIDE DISCRÈTE (2026-12-12, session GAMEPLAY ENFANTS — Sacha : « le jeu est trop difficile à jouer pour les enfants […] ils n'arrivent
+   pas à le jouer […] sur mobile surtout […] plein de petites techniques pour améliorer le gameplay sans changer des trucs genre la génération
+   de la route » ; puis, idée par idée : « virage suivi, c'est bien · cap qui revient, c'est bien · volant plus doux, léger · rail invisible, c'est
+   pas bien, ça bloque quand tu veux sauter · roule ou crève, ok tu enlèves · vol plus long, non, on laisse 6 secondes · retour vers la route en
+   vol, c'est bien · manche moins sensible en vol, non · pose plus large, pose de travers pardonnée, oui · une ou deux vies en plus, non · il
+   faut que tous ces trucs soient très discrets et que ça nuise pas le gameplay d'un mec fort ; faut qu'ils aident vraiment, mais discrètement ») =====
+   PAS DE MODE, PAS DE QUESTION, PAS DE RÉGLAGE, RIEN À L'ÉCRAN. Un NIVEAU D'AIDE `k` de 0 à 1, gardé dans la sauvegarde (`SAVE.d.aide`), que le jeu
+   règle SEUL à chaque fin de partie :
+     · une partie de moins de 20 s : +0,5 · de moins de 40 s : +0,3 · et +0,2 de plus si c'est la 2e partie courte d'affilée ;
+     · une partie de plus de 100 s : −0,35 · de plus de 200 s : −0,6.
+   Un enfant qui tombe deux fois en 30 s a toute l'aide à sa 3e partie ; un joueur fort qui tient ses parties reste à 0 (ou y revient en deux
+   parties) : pour lui CHAQUE ligne ci-dessous rend la valeur d'avant, au bit près (×1, +0) — ne jamais laisser une aide fuir hors de `aideK()`.
+   Une sauvegarde NEUVE part à 0,5, une sauvegarde qui a déjà roulé part à 0.
+   CE QUE k RÈGLE (six lignes du moteur, rien d'autre) :
+     1. VIRAGES — la caisse suit 80 % × k de chaque virage de la route (`aideVir`, dans les deux `psi-=…` de la conduite).
+     2. CAP — pouce lâché, le nez revient dans l'axe de la route (`aideCap`, 1,6/s × k).
+     3. VOLANT UN PEU PLUS DOUX — le plein pouce braque 15 % × k de moins (`aideLacet`).
+     4. PLUS DE « ROULE OU CRÈVE » dès que k > 0 : s'arrêter n'explose plus.
+     5. EN L'AIR, POUCE LÂCHÉ — la caisse revient d'elle-même au-dessus de la route (`aideVol`, le pilote du banc dosé par k). Le pouce garde la main.
+     6. LA POSE — 5 m × k de plus de chaque côté (`aideBord`, la caisse est ramenée dans la largeur), pose de travers pardonnée de 30° × k de plus.
+   REFUSÉS par Sacha (ne pas les remettre) : le rail au bord (il bloque le saut par le côté), la jauge de vol allongée (6 s pour tous), le manche
+   haut/bas adouci en vol, les vies. Le bord lâche donc dans le vide comme avant, à tout niveau d'aide.
+   JAMAIS à l'auto-école, au bac à sable, au parc, en balade ni en Survivant. Banc : `outils/banc-aide/aide.mjs` ; `dbgAide()` (l'état),
+   `dbgAide({k:.8})` (pose le niveau), `dbgAide('mort')` (provoque une chute). */
+const AIDE={k:0,serie:0,juge:false,l0:null,
+  NEUF:.5,       /* le niveau d'une sauvegarde neuve (le même nombre est écrit en dur dans sauvegarde.js, lue avant ce morceau) */
+  VIR:.8,CAP:1.6,LACET:.15, /* au sol : part du virage suivie · retour du cap (1/s) · braquage retiré au plein pouce */
+  VOL:.9,        /* en l'air : le poids du retour vers la route, pouce lâché */
+  BORD:5,POSE:30, /* la pose : m de plus de chaque côté · ° de plus */
+  ECLAIR:20,COURT:40,LONG:100,LONG2:200}; /* s de partie : les seuils du réglage automatique */
+function aideNiveau(){return THREE.MathUtils.clamp(+(SAVE.d&&SAVE.d.aide)||0,0,1);} /* ce que la PROCHAINE partie recevra */
+function aideK(){return AIDE.k>0&&!(PARK.on||TUTO.on||SANDBOX||BALADE||SURV.on)?AIDE.k:0;} /* le niveau de CETTE partie — 0 = le jeu d'avant, au bit près */
+function aideVir(){return AIDE.VIR*aideK();}
+function aideLacet(){return 1-AIDE.LACET*aideK();}
+function aideBord(){return AIDE.BORD*aideK();}
+function aideDepart(){AIDE.k=aideNiveau();AIDE.juge=false;AIDE.l0=null;} /* start() ET resetGame() : la partie neuve prend le niveau de la sauvegarde */
+function aideCap(dt,drifte,m){const k=aideK();if(k>0&&!drifte&&Math.abs(steer)<.1)psi*=Math.exp(-dt*AIDE.CAP*k*m);} /* m = spdMult : en autant de MÈTRES qu'à ×1 */
+/* EN VOL, POUCE LÂCHÉ : le volant revient vers l'axe de la route survolée (l'écart latéral du radar de tryLand et sa dérive — le calcul du pilote de
+   mesure `dbgAutoVol`), dosé par k. Le pouce garde la main : à mi-course il ne reste rien de l'aide. Au-dessus du milieu de la route : rien. */
+function aideVol(t,dt){
+  const k=aideK();if(k<=0||!curNear){AIDE.l0=null;return t;}
+  const dl=AIDE.l0==null?0:THREE.MathUtils.clamp((curLatOff-AIDE.l0)/Math.max(dt,1e-3),-60,60);AIDE.l0=curLatOff;
+  if(Math.abs(curLatOff)<ROAD_HALF*.35&&Math.abs(dl)<6)return t;
+  const a=THREE.MathUtils.clamp((-curLatOff*1.2-dl)/Math.max(20,fallVel.length())*4,-1,1),libre=1-Math.min(1,Math.abs(t)/.5);
+  return THREE.MathUtils.clamp(t+a*k*AIDE.VOL*libre,-1,1);
+}
+/* LE RÉGLAGE AUTOMATIQUE : à la PREMIÈRE vraie fin de la partie (endGame après une explosion — ni QUITTER, ni la reprise de la seconde chance). */
+function aideFin(){
+  if(AIDE.juge||mode!=='boom'||!started)return;AIDE.juge=true;
+  if(PARK.on||SURV.on||BALADE||SANDBOX||TUTO.on)return;
+  const t=RUNX.t||0,k0=aideNiveau();let k=k0;
+  if(t<AIDE.COURT){AIDE.serie++;k+=(t<AIDE.ECLAIR?.5:.3)+(AIDE.serie>1?.2:0);}
+  else{AIDE.serie=0;if(t>AIDE.LONG)k-=t>AIDE.LONG2?.6:.35;}
+  k=Math.round(THREE.MathUtils.clamp(k,0,1)*100)/100;
+  if(k!==k0){SAVE.d.aide=k;SAVE.mark();}
+}
+window.dbgAide=function(o){
+  if(o==='mort'){if(started&&!gameOver&&mode!=='boom')explode('vide');}
+  else if(o&&typeof o==='object'&&o.k!=null){SAVE.d.aide=THREE.MathUtils.clamp(+o.k||0,0,1);SAVE.mark();AIDE.k=aideNiveau();}
+  return {sauve:+(SAVE.d.aide||0),k:AIDE.k,kJeu:aideK(),serie:AIDE.serie,airMax:+airMax().toFixed(2),t:+(RUNX.t||0).toFixed(1),
+    etat:mode,gameOver:!!gameOver,lat:+lat.toFixed(2),psi:+psi.toFixed(3),demiRoute:+ROAD_HALF.toFixed(1)};};
 /* LA GRAVITÉ DE L'ORBITE (2026-09-28, portée de la lignée car-crash) — l'orbite était un décor : mêmes sauts, même jauge qu'aux nuages.
    En ESPACE (niveau EN ORBITE et toute la carrière ESPACE) la gravité est DIVISÉE PAR DEUX : `gK()` est lu par TOUS les intégrateurs
    de chute (joueur, vol plané à la nitro, viseur, meute, dos d'âne, plots qui valsent) ; la jauge d'airtime passe de 6 à 10,2 s
@@ -83430,7 +83493,7 @@ function tryLand(dt){
   }
   if(!sideL)return false;
   const hS9=sideL>0?0:-THICK,dh9=prevH-hOff,f9=Math.abs(dh9)>1e-4?THREE.MathUtils.clamp((prevH-hS9)/dh9,0,1):1,latX9=levre9?levre9*(ROAD_HALF-.05):prevL+(latOff-prevL)*f9; /* (la LÈVRE : posée au bord, roues intérieures sur le bitume) */
-  if(Math.abs(latX9)>=ROAD_HALF+(sideL>0?bkCgBord():0))return false; /* (2026-10-18, GLACIER) on se pose aussi dans la congère */
+  if(Math.abs(latX9)>=ROAD_HALF+(sideL>0?bkCgBord():0)+aideBord())return false; /* (2026-12-12, L'AIDE DISCRÈTE) jusqu'à 5 m de plus : la caisse est ramenée dans la largeur juste dessous */ /* (2026-10-18, GLACIER) on se pose aussi dans la congère */
   s=THREE.MathUtils.clamp(bestI/(NP-1)*L+THREE.MathUtils.clamp(dTmp.dot(T[bestI]),-2,2),0,L-1);
   side=sideL;{const lm9=ROAD_HALF-.02+(sideL>0?bkCgBord():0);lat=THREE.MathUtils.clamp(latX9,-lm9,lm9)*sideL;}
   // RÉCEPTION EN GLISSE : la caisse se pose de travers et rattrape — petit drift au lieu d'un psi=0 sec
@@ -83450,7 +83513,7 @@ function tryLand(dt){
      la route. 0° = axé, 90° = en crabe, 180° = à contresens. Au-delà de FLOW2.pose.angle : pose RATÉE — pas de PARFAIT possible, et le
      flow (frénésie comprise) tombe à zéro une fois la pose jugée. Une chute presque verticale (< vMin à plat) n'a pas de cap : jamais ratée. */
   const vT8=fallVel.dot(T[bestI]),vL8=fallVel.dot(B[bestI]),poseAng=Math.hypot(vT8,vL8)>FLOW2.pose.vMin?Math.atan2(Math.abs(vL8),vT8)*57.3:0;
-  const poseRatee=(!PARK.on&&poseAng>FLOW2.pose.angle)||VEQ.rate; /* (2026-10-14) posée en plein SALTO / TOUPIE : ratée */ FLOW.poseA=Math.round(poseAng); // (banc) le dernier angle de pose — (2026-10-14, revue des idées de Léo) il était collé au commentaire d'avant, donc avalé : jamais écrit
+  const poseRatee=(!PARK.on&&poseAng>FLOW2.pose.angle+AIDE.POSE*aideK())||VEQ.rate; /* (2026-10-14) posée en plein SALTO / TOUPIE : ratée */ FLOW.poseA=Math.round(poseAng); // (banc) le dernier angle de pose — (2026-10-14, revue des idées de Léo) il était collé au commentaire d'avant, donc avalé : jamais écrit
   if(DMT.on&&!PARK.on&&poseAng>90)dmtArme(bestI,sideL); // (LE DEMI-TOUR) posée à contresens : la caisse glisse, pivote d'un coup de frein à main et repart — au lieu de filer vers le bord (voir DMT)
   const figN9=FX2.nitL|0;{const nf9=nitroR,g9=figNitRend(!poseRatee);if(SONV2&&g9>.01&&nf9<=nPose9+.01)sfx('nitro.plein',{t:.2});} /* (POSER UNE FIGURE RAPPORTE) le compte = les figures LANCÉES du vol ; le « plein » sonne aussi quand tout part dans la réserve bleue */ // (2026-10-17, LA FIGURE SE PAIE — loi 6) chaque figure plantée rend 30 % à la pose RÉUSSIE ; de travers, à contresens ou en plein tour : perdu — le « plein » sonne une fois, avec celui de la pose
   const bigness=Math.max(0,fallT*gK()-.8); // ×gK : en orbite un même saut dure 2× plus — il ne doit pas coûter 2× plus de vitesse à la pose
@@ -84383,6 +84446,7 @@ function finSonsCoupe(){
   try{window.CCSON.annuleFutur(0);for(let i9=0;i9<FIN_SONS.length;i9++)window.CCSON.stop(FIN_SONS[i9]);}catch(e){}
 }
 function resetGame(){
+  aideDepart(); /* (2026-12-12, L'AIDE DISCRÈTE) le niveau d'aide de la partie neuve */
   if(started&&!gameOver&&CHANCE.used&&CHANCE.lb!=null&&lbQualifies(CHANCE.lb)){leaders.push({n:SAVE.d.pseudo||'TOI',s:CHANCE.lb});leaders.sort(function(a,b){return b.s-a.s;});if(leaders.length>10)leaders.length=10;saveLeaders();} /* (2026-12-09, passe debug Vercel) une reprise abandonnée sans endGame (RECOMMENCER, bouton reset) rend au Top 10 la ligne de sa 1re fin, retirée par chancePrend : ce score-là est versé */
   try{pilMoment('raz');}catch(e){} /* (2026-11-17, LE PILOTE, M1) la piste que resetGame refait n'est pas un moment de paiement */
   calgRaz(); /* (2026-11-15) la garde du calme repart à zéro avec la partie (cadence.js) */
@@ -84536,6 +84600,7 @@ function endGame(){
   try{if(window.CCSON)window.CCSON.finCourse();}catch(e){} /* (2026-11-07, Perf 3 P1) la course est un paquet de sons : rendus 4 s après la mort (voir sfx.js, LA COURSE EST UN PAQUET) */
   try{mortsVerse();}catch(e){} // (2026-09-30) le temps du dernier niveau rejoint la sauvegarde (flush plus bas)
   if(FLOW.lv===4)frenFin(true); // (v3) une frénésie encore en cours (QUITTER, fin de campagne) compte pour l'écran de fin et le record
+  try{aideFin();}catch(e){} /* (2026-12-12, L'AIDE DISCRÈTE) le niveau d'aide de la prochaine partie se règle sur celle-ci */
   if(mode!=='boom')mortCause=''; // (2026-09-26) QUITTER n'est pas une mort : pas la cause de la partie d'avant
   try{campStop();}catch(e){} // (2026-09-27) éclairs, caisse-nuage, plaque : rien ne reste figé derrière l'écran de fin
   try{rainbowCoupe();nfeuCoupe();}catch(e){} // (2026-10-07) l'arc-en-ciel de pixels brûle encore pendant l'explosion : la boucle s'arrête ici, il ne doit pas rester figé
@@ -84609,6 +84674,7 @@ function start(){
   SF.neuf=false; // (2026-10-13) la 1re partie roule sur la piste bâtie sous le voile du JOUER : son tirage est consommé
   loop._rebuildT=performance.now();loop._rebuildD=5000; // (tour 2) le départ hache (1ers shaders Metal, 1res textures) : pas une lenteur — 5 s de grâce
   runxReset(); // les compteurs de CONTRAT partent de zéro dès la 1re partie de la session
+  aideDepart(); /* (2026-12-12, L'AIDE DISCRÈTE) la 1re partie de la session passe par start(), pas par resetGame() */
   AIP.resetRun(); // (2026-09-30) …et ceux du Drivatar : seul resetGame() les remettait à zéro
   // la caisse ÉQUIPÉE dès la première partie de la session (le rejeu le faisait déjà)
   {const e9=equippedCar();if(level!==e9){level=e9;buildCar(CARS[e9]);}levelCash=0;}
@@ -98540,6 +98606,7 @@ function loop(now){
       :TCTL.incl&&TCTL.play?THREE.MathUtils.clamp(TCTL.inclV+(lf?1:0)-(rt?1:0),-1,1) // (2026-10-27) INCLINAISON : le téléphone penché fait le volant, le pouce n'a plus à tenir le rond
       :TCTL.pad?padRampe(dt,(lf?1:0)-(rt?1:0)) // (2026-10-28) FLÈCHES TACTILES : un appui court = une correction fine, un appui tenu = le plein braquage (voir padRampe)
       :TCTL.act?TCTL.st:(lf?1:0)-(rt?1:0); // VOLANT TACTILE : le pouce prend la main sur le tout-ou-rien (même lissage derrière)
+    if(AIDE.k>0&&mode==='fall'&&!DBG_AUTO.on)target=aideVol(target,dt); /* (2026-12-12, L'AIDE DISCRÈTE) en vol, pouce lâché, la caisse revient au-dessus de la route */
     if(DBG_AUTO.on&&DBG_AUTO.doigt&&mode==='drive')target=btrDoigt(target); /* (2026-11-16, banc du tremblement) le pilote de mesure passe par un POUCE simulé : voir moteur/banc-tremble.js */
     if(lf||rt)TCTL.doigt=false; // (2026-10-14, sensations) une flèche du clavier reprend la main : son lissage à elle (le dernier qui a tenu le volant décide)
     steer+=(target-steer)*(1-Math.exp(-dt*(TCTL.doigt&&!TCTL.incl?VOL_LIS_D*(.5+.5*Math.min(1,Math.abs(target-steer)/.4)):TCTL.doigt?VOL_LIS_D:VOL_LIS))); /* (2026-10-28, Léo : « pas très smooth ») AU POUCE le lissage est ADAPTATIF : un petit écart se referme doucement (τ 60 ms : pas de grain, la ligne tient), un grand écart (coup de pouce, contre-braquage) garde les 30 ms du 14/10 — la vivacité d'un slide reste, le tremblement du verre s'efface */ /* (2026-10-14) τ 30 ms au pouce, 47 ms au clavier (voir VOL_LIS_D) · (2026-10-09) exponentielle EXACTE : à 60 i/s c'est l'ancien ×0,3 au millième ; à 30 i/s (l'iPhone bridé) le volant braquait plus sec que sur PC (τ 36 ms au lieu de 47) */
@@ -98552,7 +98619,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
       landMark.visible=false;LM.a=0; // (au sol : le prochain vol repart d'un viseur éteint)
       // ANTI-IDLE : la musique n'avance pas sans toi — reste quasi à l'arrêt trop longtemps et la caisse explose
       const idleKmh=Math.abs(vA)*3.6*SPD;
-      if(!introD&&!PARK.on&&!BALADE&&graceT<=0&&idleKmh<22){
+      if(!introD&&!PARK.on&&!BALADE&&graceT<=0&&idleKmh<22&&aideK()<=0){ /* (2026-12-12, L'AIDE DISCRÈTE) dès qu'il y a de l'aide, s'arrêter n'explose plus */
         idleT+=dt;
         if(idleT>1.6){
           showMsg(TR('⚠ ROULE OU CRÈVE — ')+decFr(Math.max(0,6-idleT),1)+' s','#ff4d4d'); // compte à rebours vivant
@@ -98577,7 +98644,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
         // rails — le vrillage du ruban y fabrique un « virage » qui n'en est pas un (mesuré : 8 % des loopings infaisables pouce à fond,
         // 1 % hors de ces parties). Sur la route (dalle < 60°), l'aide reste à ZÉRO.
         const nyR9=side<0?-F.n.y:F.n.y,rails9=TORD.on?0:THREE.MathUtils.clamp((.5-nyR9)/.3,0,1); /* (2026-10-15) sur la route SANS HAUT NI BAS la dalle couchée n'est pas un looping : ses virages sont de vrais virages (pisteTord), le pouce les prend */
-        psi=THREE.MathUtils.clamp(psi-dyaw*(1-Math.max(ASSIST_VIRAGE,rails9,0)),-1.4,1.4);routeLacet=dt>0?dyaw/dt:0; // (le pilote de mesure s'en sert pour anticiper)
+        psi=THREE.MathUtils.clamp(psi-dyaw*(1-Math.max(ASSIST_VIRAGE,rails9,aideVir())),-1.4,1.4);routeLacet=dt>0?dyaw/dt:0; // (le pilote de mesure s'en sert pour anticiper)
       }
       prevTv.copy(F.t);prevTvalid=true;
       // MOMENTUM : tenir la ligne droite fait monter la puissance en exponentiel
@@ -98633,7 +98700,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          `yawR/spdMult` : mêmes images et mêmes paiements qu'à ×1 dans le même virage (sinon, à ×2,6, la caisse restait en travers en
          permanence et VIRAGE SERRÉ sonnait dans des courbes molles). Rien ne tourne tout seul : pouce lâché, yawR retombe à 0 comme avant. */
       const spdMult=vitMult(); // (NITROOO) ×1,10/s tenue, et avec VITESSE ×2 : PLAFOND COMMUN ×2,6 (voir vitMult) — SPEED UP : le sol défile DEUX FOIS plus vite (2026-09-26, user : « le power-up vitesse doit faire ×2 »), sans casser la physique
-      {const rT=steer*lacetMax(vA)*spdMult*(drifte?1.15:1)*THREE.MathUtils.clamp(vA/8,-1,1)*(slipT>0?.18:BKV.sur?BK_VG.grip:1); // flaque : la direction ne mord presque plus · (2026-10-15) verglas du glacier : elle mord à moitié
+      {const rT=steer*lacetMax(vA)*aideLacet()*spdMult*(drifte?1.15:1)*THREE.MathUtils.clamp(vA/8,-1,1)*(slipT>0?.18:BKV.sur?BK_VG.grip:1); // flaque : la direction ne mord presque plus · (2026-10-15) verglas du glacier : elle mord à moitié
        yawR+=(rT-yawR)*(1-Math.exp(-dt*spdMult/VOL_TAU));
        const b0=slipB,bT=drifte?Math.sign(steer)*(DRIFT2?.47:.42)*Math.min(1,Math.abs(steer)):0;
        if(DRIFT2){ /* (2026-11-01, LE DRIFT SE COMPREND) LE COUP DE REINS : la glisse est un RESSORT (ω 9, amortissement .5 en entrée — elle dépasse de ~15 % puis
@@ -98641,6 +98708,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          const z9=drifte?.5:.9,w9=9,n9=Math.max(1,Math.ceil(dt*30-.2)),d9=dt/n9; /* (2026-11-10, debug gameplay PG-03) des SOUS-PAS au lieu d'une borne à 1/30 : sous 30 i/s le temps au-delà était PERDU (le drift décrochait à 67 % de la vitesse du jeu à 20 i/s, 1 image ratée sur un téléphone calé à 30 = 50 ms dont 17 perdues). À 30 et 60 i/s : un seul pas, comme avant. */for(let i9=0;i9<n9;i9++){slipV+=(w9*w9*(bT-slipB)-2*z9*w9*slipV)*d9;slipB+=slipV*d9;}if(!drifte&&Math.abs(slipB)<.002&&Math.abs(slipV)<.02){slipB=0;slipV=0;}}
        else slipB+=(bT-slipB)*(1-Math.exp(-dt*(drifte?4:6)));
        psi+=yawR*dt+(slipB-b0); // le nez = la trajectoire + la glisse
+       if(AIDE.k>0)aideCap(dt,drifte,spdMult); /* (2026-12-12, L'AIDE DISCRÈTE) pouce lâché : le cap revient dans l'axe de la route */
        if(MURC.psiK>0){MURC.psiK=Math.max(0,MURC.psiK-dt/.06);psi+=(MURC.psiR-psi)*(1-Math.exp(-dt*50));} // (2026-10-17) LE COUP D'ÉPAULE : le renvoi de la paroi en ~50 ms (voir murCote)
        if(BKV.sur)BKV.gl=THREE.MathUtils.clamp(BKV.gl+yawR*dt,-BK_VG.glMax,BK_VG.glMax); // (2026-10-15 soir) SUR LE VERGLAS le pouce tourne le NEZ, la trajectoire ne suit qu'en BK_VG.tau s (voir banqVerglas) : la caisse GLISSE
        const aB9=Math.abs(yawR/spdMult*vA)*SPD; // (HAUTE VITESSE) la charge latérale de BASE : celle qu'aurait le même virage à ×1
@@ -98683,7 +98751,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          dès que la caisse a avancé ; celui d'en haut ne rattrape plus que les sauts de `s` faits ailleurs (portail, replacement). `?sans=capimage` = avant. */
       if(CAP_IMAGE&&mode==='drive'&&prevTvalid){frameAt(s,CAPF);if(side<0)CAPF.n.multiplyScalar(-1);
         CAPF.b.crossVectors(prevTv,CAPF.t);const dy9=Math.atan2(CAPF.b.dot(CAPF.n),prevTv.dot(CAPF.t)),ny9=side<0?-CAPF.n.y:CAPF.n.y,r9=TORD.on?0:THREE.MathUtils.clamp((.5-ny9)/.3,0,1);
-        psi=THREE.MathUtils.clamp(psi-dy9*(1-Math.max(ASSIST_VIRAGE,r9,0)),-1.4,1.4);routeLacet+=dt>0?dy9/dt:0;prevTv.copy(CAPF.t);}
+        psi=THREE.MathUtils.clamp(psi-dy9*(1-Math.max(ASSIST_VIRAGE,r9,aideVir())),-1.4,1.4);routeLacet+=dt>0?dy9/dt:0;prevTv.copy(CAPF.t);}
       const vF=vA;
       boost=Math.max(0,boost-dt);
       speedKmh=Math.abs(vF)*3.6*SPD*spdMult;
@@ -99326,11 +99394,11 @@ if(MG.on)mgTs(3); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 3
         if(bi>=0){
           dTmp.subVectors(tmp2,pts[bi]);
           const h2=dTmp.dot(Nn[bi]),l2=dTmp.dot(B[bi]);
-          if(Math.abs(l2)<ROAD_HALF&&h2>-THICK-1&&h2<3){
+          if(Math.abs(l2)<ROAD_HALF+aideBord()&&h2>-THICK-1&&h2<3){
             /* (2026-10-20) DESSUS OU DESSOUS : le côté d'où l'on ARRIVE (le pas d'avant, dans le repère de CETTE dalle), comme tryLand (prevH > −1,2 →
                dessus). Avant, le seul signe de h2 décidait : un pas tombé à mi-épaisseur posait l'anneau SOUS la route alors que la caisse allait se poser dessus. */
             const hP9=lmP.sub(pts[bi]).dot(Nn[bi]),dessus9=hP9>-1.2?true:hP9<-THICK+1.2?false:h2>-1.3;
-            landMark.position.copy(pts[bi]).addScaledVector(B[bi],l2).addScaledVector(Nn[bi],dessus9?.3:-THICK-.3);
+            landMark.position.copy(pts[bi]).addScaledVector(B[bi],AIDE.k>0?THREE.MathUtils.clamp(l2,1-ROAD_HALF,ROAD_HALF-1):l2).addScaledVector(Nn[bi],dessus9?.3:-THICK-.3);
             landMark.quaternion.setFromRotationMatrix(mat4.makeBasis(T[bi],B[bi],Nn[bi]));
             LM.vu=true;CAMV.eta=(st2+1)*.12;CAM_VIE.pn.copy(Nn[bi]);if(!dessus9)CAM_VIE.pn.negate();CAM_VIE.pOk=true; // (CAMÉRA VIVANTE) la normale de la face où l'on va se poser
             const impP=Math.abs(tmp3.dot(Nn[bi])); // impact PRÉDIT — même unité que le verdict d'atterrissage

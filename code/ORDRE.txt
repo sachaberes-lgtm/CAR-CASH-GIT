@@ -264,6 +264,7 @@ son/regie.js                         # LA RÉGIE : pneus (roulement, appui, drif
 son/mute-cadeau.js                   # mute (son, musique), le retour du jour et le cadeau
 sauvegarde.js                        # SAVE : LA SAUVEGARDE
 son/curseurs.js                      # curseurs du volume
+gameplay/aide-adaptee.js             # L'AIDE DISCRÈTE (2026-12-12) : le niveau d'aide 0-1 réglé seul (virages suivis, cap qui revient, volant un peu plus doux, retour vers la route en vol, pose large), dbgAide
 gameplay/gravite-orbite.js           # la gravité de l'orbite
 gameplay/camera.js                   # la caméra de route
 gameplay/vol-equilibre.js            # le vol équilibré, figures lancées en roulant

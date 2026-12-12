@@ -3,7 +3,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
       landMark.visible=false;LM.a=0; // (au sol : le prochain vol repart d'un viseur éteint)
       // ANTI-IDLE : la musique n'avance pas sans toi — reste quasi à l'arrêt trop longtemps et la caisse explose
       const idleKmh=Math.abs(vA)*3.6*SPD;
-      if(!introD&&!PARK.on&&!BALADE&&graceT<=0&&idleKmh<22){
+      if(!introD&&!PARK.on&&!BALADE&&graceT<=0&&idleKmh<22&&aideK()<=0){ /* (2026-12-12, L'AIDE DISCRÈTE) dès qu'il y a de l'aide, s'arrêter n'explose plus */
         idleT+=dt;
         if(idleT>1.6){
           showMsg(TR('⚠ ROULE OU CRÈVE — ')+decFr(Math.max(0,6-idleT),1)+' s','#ff4d4d'); // compte à rebours vivant
@@ -28,7 +28,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
         // rails — le vrillage du ruban y fabrique un « virage » qui n'en est pas un (mesuré : 8 % des loopings infaisables pouce à fond,
         // 1 % hors de ces parties). Sur la route (dalle < 60°), l'aide reste à ZÉRO.
         const nyR9=side<0?-F.n.y:F.n.y,rails9=TORD.on?0:THREE.MathUtils.clamp((.5-nyR9)/.3,0,1); /* (2026-10-15) sur la route SANS HAUT NI BAS la dalle couchée n'est pas un looping : ses virages sont de vrais virages (pisteTord), le pouce les prend */
-        psi=THREE.MathUtils.clamp(psi-dyaw*(1-Math.max(ASSIST_VIRAGE,rails9,0)),-1.4,1.4);routeLacet=dt>0?dyaw/dt:0; // (le pilote de mesure s'en sert pour anticiper)
+        psi=THREE.MathUtils.clamp(psi-dyaw*(1-Math.max(ASSIST_VIRAGE,rails9,aideVir())),-1.4,1.4);routeLacet=dt>0?dyaw/dt:0; // (le pilote de mesure s'en sert pour anticiper)
       }
       prevTv.copy(F.t);prevTvalid=true;
       // MOMENTUM : tenir la ligne droite fait monter la puissance en exponentiel
@@ -84,7 +84,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          `yawR/spdMult` : mêmes images et mêmes paiements qu'à ×1 dans le même virage (sinon, à ×2,6, la caisse restait en travers en
          permanence et VIRAGE SERRÉ sonnait dans des courbes molles). Rien ne tourne tout seul : pouce lâché, yawR retombe à 0 comme avant. */
       const spdMult=vitMult(); // (NITROOO) ×1,10/s tenue, et avec VITESSE ×2 : PLAFOND COMMUN ×2,6 (voir vitMult) — SPEED UP : le sol défile DEUX FOIS plus vite (2026-09-26, user : « le power-up vitesse doit faire ×2 »), sans casser la physique
-      {const rT=steer*lacetMax(vA)*spdMult*(drifte?1.15:1)*THREE.MathUtils.clamp(vA/8,-1,1)*(slipT>0?.18:BKV.sur?BK_VG.grip:1); // flaque : la direction ne mord presque plus · (2026-10-15) verglas du glacier : elle mord à moitié
+      {const rT=steer*lacetMax(vA)*aideLacet()*spdMult*(drifte?1.15:1)*THREE.MathUtils.clamp(vA/8,-1,1)*(slipT>0?.18:BKV.sur?BK_VG.grip:1); // flaque : la direction ne mord presque plus · (2026-10-15) verglas du glacier : elle mord à moitié
        yawR+=(rT-yawR)*(1-Math.exp(-dt*spdMult/VOL_TAU));
        const b0=slipB,bT=drifte?Math.sign(steer)*(DRIFT2?.47:.42)*Math.min(1,Math.abs(steer)):0;
        if(DRIFT2){ /* (2026-11-01, LE DRIFT SE COMPREND) LE COUP DE REINS : la glisse est un RESSORT (ω 9, amortissement .5 en entrée — elle dépasse de ~15 % puis
@@ -92,6 +92,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          const z9=drifte?.5:.9,w9=9,n9=Math.max(1,Math.ceil(dt*30-.2)),d9=dt/n9; /* (2026-11-10, debug gameplay PG-03) des SOUS-PAS au lieu d'une borne à 1/30 : sous 30 i/s le temps au-delà était PERDU (le drift décrochait à 67 % de la vitesse du jeu à 20 i/s, 1 image ratée sur un téléphone calé à 30 = 50 ms dont 17 perdues). À 30 et 60 i/s : un seul pas, comme avant. */for(let i9=0;i9<n9;i9++){slipV+=(w9*w9*(bT-slipB)-2*z9*w9*slipV)*d9;slipB+=slipV*d9;}if(!drifte&&Math.abs(slipB)<.002&&Math.abs(slipV)<.02){slipB=0;slipV=0;}}
        else slipB+=(bT-slipB)*(1-Math.exp(-dt*(drifte?4:6)));
        psi+=yawR*dt+(slipB-b0); // le nez = la trajectoire + la glisse
+       if(AIDE.k>0)aideCap(dt,drifte,spdMult); /* (2026-12-12, L'AIDE DISCRÈTE) pouce lâché : le cap revient dans l'axe de la route */
        if(MURC.psiK>0){MURC.psiK=Math.max(0,MURC.psiK-dt/.06);psi+=(MURC.psiR-psi)*(1-Math.exp(-dt*50));} // (2026-10-17) LE COUP D'ÉPAULE : le renvoi de la paroi en ~50 ms (voir murCote)
        if(BKV.sur)BKV.gl=THREE.MathUtils.clamp(BKV.gl+yawR*dt,-BK_VG.glMax,BK_VG.glMax); // (2026-10-15 soir) SUR LE VERGLAS le pouce tourne le NEZ, la trajectoire ne suit qu'en BK_VG.tau s (voir banqVerglas) : la caisse GLISSE
        const aB9=Math.abs(yawR/spdMult*vA)*SPD; // (HAUTE VITESSE) la charge latérale de BASE : celle qu'aurait le même virage à ×1
@@ -134,7 +135,7 @@ if(MG.on)mgTs(2); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 2
          dès que la caisse a avancé ; celui d'en haut ne rattrape plus que les sauts de `s` faits ailleurs (portail, replacement). `?sans=capimage` = avant. */
       if(CAP_IMAGE&&mode==='drive'&&prevTvalid){frameAt(s,CAPF);if(side<0)CAPF.n.multiplyScalar(-1);
         CAPF.b.crossVectors(prevTv,CAPF.t);const dy9=Math.atan2(CAPF.b.dot(CAPF.n),prevTv.dot(CAPF.t)),ny9=side<0?-CAPF.n.y:CAPF.n.y,r9=TORD.on?0:THREE.MathUtils.clamp((.5-ny9)/.3,0,1);
-        psi=THREE.MathUtils.clamp(psi-dy9*(1-Math.max(ASSIST_VIRAGE,r9,0)),-1.4,1.4);routeLacet+=dt>0?dy9/dt:0;prevTv.copy(CAPF.t);}
+        psi=THREE.MathUtils.clamp(psi-dy9*(1-Math.max(ASSIST_VIRAGE,r9,aideVir())),-1.4,1.4);routeLacet+=dt>0?dy9/dt:0;prevTv.copy(CAPF.t);}
       const vF=vA;
       boost=Math.max(0,boost-dt);
       speedKmh=Math.abs(vF)*3.6*SPD*spdMult;
