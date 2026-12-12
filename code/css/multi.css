@@ -238,9 +238,20 @@ body.muEnCourse #plq{display:none!important}
 /* (2026-12-12, session ÉCRANS) un panneau ouvert passe AU-DESSUS des étiquettes des autres voitures et de l'habillage du départ (#muEtiq, #muDepart, plus bas dans la page) */
 #multi .muP{z-index:5}
 /* le chargement d'une salle privée : la carte et la grille des pilotes (multi-depart.js : D.charge) sous le titre */
-#multi #muCharge .mdGrille{align-self:center}
+#multi #muCharge .mdGrille{align-self:center;width:100%;max-width:640px;margin:14px 0 0}
+#multi #muCharge .mdCarteNom{margin-top:10px;text-align:center}
 /* la barre provisoire des classes (multi-coeur.js, #muClasseEssai, voulue par Sacha) est posée en haut de l'écran : le titre lui laisse la place */
 #multi #muEntree{padding-top:calc(var(--sT,0px) + 56px)}
+/* sur un téléphone elle dépassait l'écran (la classe S hors champ) : elle tient dans la largeur, son libellé raccourci */
+#multi #muClasseEssai{box-sizing:border-box;max-width:calc(100vw - 12px)}
+@media (max-width:560px){#multi #muClasseEssai>span{display:none}#multi #muClasseEssai::before{content:'CLASSE';white-space:nowrap}}
+/* téléphone couché : peu de hauteur, JOUER doit rester à l'écran — la barre se range en haut à droite, à côté du titre, et l'écran reprend sa marge */
+@media (orientation:landscape) and (max-height:540px){#multi #muEntree{padding-top:calc(var(--sT,0px) + 10px)}
+  #multi #muClasseEssai{left:auto!important;right:calc(var(--sR,0px) + 10px);transform:none!important}
+  /* SALLE PRIVÉE passe à gauche de JOUER, sur la même ligne : sinon JOUER sortait par le bas (mesuré à 844x475 : 42 px de trop) */
+  #multi #muEntree .muBas{flex-direction:row;align-items:stretch}
+  #multi #muEntree .muBas>.muPrive{width:auto;flex:none;min-width:0}
+  #multi #muEntree .muBas>.muFin2{flex:1;min-width:0}}
 /* ===== LA LIGNE DE DÉPART (2026-12-12, session ESTHÉTIQUE, Sacha : « des plans un peu comme Asphalt » — « les 5 feux rouges sur l'écran » —
    « marqué MAUVAIS DÉPART » — « le délire fête avec les confettis ») : l'habillage de multi/multi-depart.js. Charte : rose #F24AA0 / #FF3EC8,
    or #FFD75E, bleu nuit #141D3A, une seule police (Press Start 2P). ===== */
