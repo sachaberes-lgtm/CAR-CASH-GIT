@@ -2,9 +2,12 @@
    Un bot reçoit ici, une fois, à son entrée dans la salle :
      · un PSEUDO comme en tapent les joueurs (prénom + département, année de naissance, plaque de voiture, lettres étirées, XX_…_XX…) : 12 signes au
        plus, en capitales (le jeu met tous les pseudos en capitales), jamais deux fois le même dans une salle ;
-     · une CLASSE, de E (débutant) à S : au départ, le serveur donne aux classes hautes les meilleures courses enregistrées (serveur.cjs, lancer) ;
+     · une CLASSE, de E (débutant) à S : (12/12, session PUBLIQUES) CELLE DE SA SALLE, que le serveur donne à identite(alea, pris, classe) — on roule entre
+       pilotes de la même classe. Sans classe donnée (l'essai en ligne de commande) : tirée au hasard, comme avant ;
+     · un NIVEAU, de 0 à 1, tiré de son alea : au départ, le serveur donne aux niveaux hauts les meilleures courses enregistrées (serveur.cjs, lancer) ;
      · un nombre ALEA, le même chez tous les joueurs : le jeu en tire sa voiture (dans la tranche de sa classe), et la session DA sa couleur, sa traînée.
-   Tout le hasard vient de `alea` (un tirage par bot) : identite(alea, pris) rend toujours la même chose pour le même nombre.
+   Tout le hasard vient de `alea` (un tirage par bot) : identite(alea, pris, classe) rend toujours la même chose pour le même nombre et la même classe
+   (le pseudo et le niveau ne dépendent pas de la classe).
    Essai : node pseudos.cjs [nombre] */
 'use strict';
 const CLASSES=['E','D','C','B','A','S'],POIDS=[3,4,4,3,2,1];
@@ -44,19 +47,20 @@ function pseudo(r){
   if(r()<.07)p=leet(p);
   return p;
 }
-/* identite(alea, pris) : `pris` = les pseudos déjà dans la salle (un objet ou un Set) ; le pseudo rendu n'y est pas */
-function identite(n,pris){
+/* identite(alea, pris, classe) : `pris` = les pseudos déjà dans la salle (un objet ou un Set) ; le pseudo rendu n'y est pas. `classe` = celle de la salle
+   (n'importe quel nom de classe que le serveur connaît) ; absente : tirée de l'alea. */
+function identite(n,pris,classe){
   const r=alea(n>>>0),a=r();
   let s=0,k=0; const tot=POIDS.reduce(function(x,y){ return x+y; },0); for(;k<POIDS.length-1;k++){ s+=POIDS[k]/tot; if(a<s)break; }
   const deja=function(p){ return !!pris&&(typeof pris.has==='function'?pris.has(p):!!pris[p]); };
   let p='';
   for(let i=0;i<40;i++){ p=pseudo(r); if(p.length>=3&&p.length<=12&&!deja(p))break; p=''; }
   if(!p)p='JOUEUR'+(1000+Math.floor(r()*9000));
-  return {pseudo:p,classe:CLASSES[k],alea:n>>>0};
+  return {pseudo:p,classe:(typeof classe==='string'&&classe)?classe:CLASSES[k],alea:n>>>0,niveau:a};
 }
 module.exports={identite:identite,CLASSES:CLASSES,rang:function(c){ const i=CLASSES.indexOf(c); return i<0?2:i; }};
 if(require.main===module){
-  const n=Math.max(1,+process.argv[2]||40),pris=new Set(),L=[];
-  for(let i=0;i<n;i++){ const x=identite((Math.random()*4294967296)>>>0,pris); pris.add(x.pseudo); L.push(x.classe+' '+x.pseudo); }
+  const n=Math.max(1,+process.argv[2]||40),pris=new Set(),L=[],cl=process.argv[3]||null; /* node pseudos.cjs 40 B : 40 pilotes de classe B */
+  for(let i=0;i<n;i++){ const x=identite((Math.random()*4294967296)>>>0,pris,cl); pris.add(x.pseudo); L.push(x.classe+' '+x.pseudo); }
   console.log(L.join('   '));
 }
