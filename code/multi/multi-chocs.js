@@ -47,6 +47,15 @@ const C=MULTI.C={
      n'ajoute que l'AVANCE de son mouvement prévu sur son mouvement réel, qui arrive un aller-retour plus tard : l'avance fond d'elle-même */
   AVANCE:true,
   ROULIS:.35,               /* rad : la caisse éjectée par un bélier penche en partant (vu chez celle qui frappe, le temps que ses vrais états arrivent) */
+  /* LE CORPS SOLIDE (2026-12-12, Sacha : « il n'y a pas de collision entre les joueurs […] je traverse tout le temps ») : le choc n'était qu'une secousse, une fois
+     par contact ; entre deux secousses on passait À TRAVERS l'autre. Maintenant, tant que ma caisse chevauche celle d'un autre (ce que je vois), elle est
+     écartée de côté et ne peut pas rouler plus vite que lui s'il est devant : on bute, on glisse le long, on ne traverse plus. Jugé chez moi, à chaque image,
+     sans le serveur (comme un mur) ; jamais poussé hors de la route par ça (les sorties de route restent le fait des vrais chocs). `?solide=0` le coupe. */
+  SOLIDE:!/[?&]solide=0\b/.test(location.search),
+  S_LONG:4.0,S_LARG:1.75,   /* m : la boîte pleine entre deux centres de caisse (un peu sous la boîte de contact) */
+  S_VIT:9,                  /* m/s : la vitesse d'écartement en travers, à chevauchement complet */
+  S_DEPART:1200,            /* ms : pas de corps solide pendant ce temps après le feu (les caisses quittent la grille) */
+  solides:0,                /* images où ma caisse a été écartée ou retenue (banc) */
   PROTEGE_DEPART:3000,      /* ms : aucun choc pendant ce temps après le départ */
   PROTEGE:1000,             /* ms : après un choc, on ne peut plus être choqué pendant ce temps (le serveur fait la même règle) */
   /* (2026-12-12, DA, M24) UN BOT ÉJECTÉ PAR UN BÉLIER : le serveur l'élimine (« chute ») et chaque jeu le montre partir dans le vide */
@@ -102,7 +111,7 @@ C.image=function(){
    de maintenant à LEUR caisse montrée maintenant. Ce que l'on voit se toucher, se touche. Chacun juge chez soi (l'autre voit la même scène, à l'erreur de
    prolongement près, mesurée sous le mètre) et le serveur ne garde qu'un choc par paire. */
 C.contacts=function(){
-  if(mode!=='drive')return;
+  if(mode!=='drive'){ C._solA=0; return; }
   const t=MULTI.heure(),z=runStats.zones|0,prot=C.protege(t);
   if(!C.F)C.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
   const F=C.F; frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
@@ -114,6 +123,17 @@ C.contacts=function(){
     const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
     const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
     const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr),prec=P.tA&&t-P.tA<150;
+    /* LE CORPS SOLIDE : je chevauche sa caisse */
+    if(C.SOLIDE&&!paused&&!gameOver&&al<C.S_LONG&&at<C.S_LARG&&Math.abs(ht)<C.HAUT&&MULTI.course&&MULTI.course.t0>0&&t>MULTI.course.t0+C.S_DEPART){
+      const dt9=Math.min(.05,Math.max(.001,(t-(C._solA||t-16))/1000));
+      /* de côté : je m'écarte de lui (dans l'axe exact : du côté où je braque, sinon vers le milieu de la route) */
+      const dir=at>.08?(tr>0?-1:1):(Math.abs(psi)>.02?Math.sign(psi):(lat>0?-1:1)),pen=1-at/C.S_LARG,bord=Math.max(2,ROAD_HALF-1.2);
+      const l1=lat+dir*C.S_VIT*(.35+.65*pen)*dt9;
+      if(Math.abs(l1)<=bord||Math.abs(l1)<Math.abs(lat))lat=l1;
+      /* en long : il est devant moi et je vais plus vite, je bute sur son pare-chocs tant que je suis dans sa largeur */
+      if(lg>0&&at<C.S_LARG*.8){ const k9=Math.max(1e-3,SPD*vitMult()),vL=(e[9]||0)/k9; if(vA>vL&&vL>0)vA=Math.max(vL*.98,vA-(vA-vL)*Math.min(1,dt9*14)); }
+      C.solides++; C._solide=t;
+    }
     let lgC=null,trC=tr;
     if(!prot&&P.libre&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
       /* À TRÈS GRANDE VITESSE (la nitro monte à 500 km/h) une caisse peut passer à travers l'autre d'une image à l'autre : on regarde aussi le trajet */
@@ -130,6 +150,7 @@ C.contacts=function(){
     MULTI.dire({t:'choc',avec:id,cote:cote,long:Math.round(lgC*10)/10,belier:bel?1:0});
     if(C.AVANCE)C.coup(A,cote,lgC,bel,e,F,t);
   }
+  C._solA=t;
 };
 /* LE COUP VU TOUT DE SUITE : l'autre (A) est poussé, chez moi, dès l'image du contact. Son mouvement prévu (la même règle que C.recu chez lui) moins celui
    qu'il aura réellement chez moi (le même, un aller-retour D plus tard, puisque ses états arrivent au présent) : cette AVANCE est ajoutée à sa place montrée
@@ -247,5 +268,5 @@ MULTI.recu=function(m){
   return recu0(m);
 };
 MULTI.image=function(){ image0(); try{ C.image(); }catch(e){ console.warn('MULTI.C.image',e); } };
-window.dbgChocs=function(){ return {on:C.on,dits:C.dits,recus:C.recus,pousse:Math.round(C.pousse*100)/100,dernier:C.dernier,lat:Math.round(lat*100)/100}; };
+window.dbgChocs=function(){ return {on:C.on,solide:C.SOLIDE,solides:C.solides,dits:C.dits,recus:C.recus,pousse:Math.round(C.pousse*100)/100,dernier:C.dernier,lat:Math.round(lat*100)/100}; };
 })();
