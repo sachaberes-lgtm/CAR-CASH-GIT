@@ -17,7 +17,9 @@
    "tout-public"
   ],
   "B": [],
-  "A": [],
+  "A": [
+   "avance"
+  ],
   "S": []
  },
  "bots": [
@@ -104,7 +106,21 @@
    "pilote": "pilotes/tout-public-81d95bc8ff16.js",
    "suit": "tout-public",
    "aJour": true
+  },
+  {
+   "niveau": "avance",
+   "classe": "A",
+   "rang": 7,
+   "id": "892c70a351e4",
+   "palierVise": 24,
+   "palierMoyen": 23.81,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "pilotes/expert-892c70a351e4.js",
+   "suit": "expert",
+   "aJour": true
   }
  ],
- "ecrit": "2026-12-12T12:14:10.484Z"
+ "ecrit": "2026-12-12T13:20:06.575Z"
 }
