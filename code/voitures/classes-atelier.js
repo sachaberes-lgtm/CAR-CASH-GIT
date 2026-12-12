@@ -4,16 +4,21 @@
    Six japonaises, une par classe, de la plus modeste à la plus rare. Elles ne s'achètent pas (ni à l'argent du jeu, ni en euros) : on les GAGNE par
    les missions des ligues du multijoueur (voir LES LIGUES DU MULTIJOUEUR, plus bas). La progression se voit à six choses, qui montent d'une classe à l'autre :
      1. la caisse : citadine → berline de rallye → coupé → GT → GT de course → supercar ;
-     2. la laque : laque simple (E, D, C), laque profonde (B), MÉTALLISÉ (A), NACRE et OR (S) ;
-     3. les roues : jantes d'usine (E) → blanches de rallye (D) → … → bronze forgé (A) → OR forgé (S) ;
-     4. les feux : feux d'usine (E) → … → quatre feux ronds (A) → lames de LED (S) ;
+     2. la laque : la laque de la maison (E, D, C), laque profonde (B), MÉTALLISÉ (A), NACRE et OR (S) — jamais plus brillante que le TORO NOIR (JDM.vernis) ;
+     3. les roues : jantes d'usine argent (E) → blanches de rallye (D) → … → bronze forgé (A) → OR forgé (S) ;
+     4. les feux : des MÈCHES (des bandes fines, sans dessin — Sacha : « juste des mèches et on comprend la voiture ») ; les phares escamotables levés (C),
+        quatre feux ronds (B, A), deux paires de ronds (C) ;
      5. le pot : un tube (E) → un gros canon (C, D) → titane (B, A) → le TRIANGLE de trois sorties (S) ;
      6. la traînée de nitro (`fx` de la fiche) : de plus en plus vive, la S a les couleurs de la marque (rose et or) ;
      7. LE KIT TUNING, un par caisse et de plus en plus fou (3e passe, 2026-12-12) : E l'aileron de toit levé et le capot carbone ; D la rampe de quatre
-        projecteurs, les bavettes et l'écope de toit du rallye ; C les phares escamotables levés et les grands élargisseurs vissés ; B l'aileron en anse
-        géant et les ailes gonflées ; A l'aileron en col de cygne, l'écope du capot et les ouïes ; S l'aileron à deux plans aux joues d'or, l'aileron de
-        requin et les élargisseurs carbone.
-   Les six gabarits sont au STYLE POLI du TORO NOIR (une coque en loft à grands pans, 7 pans par section, puis les pièces posées) : même repère que partout — nez en +Z,
+        projecteurs, les bavettes, la bande blanche et l'écope de toit du rallye ; C les phares escamotables levés, la queue de canard et les élargisseurs
+        vissés ; B l'aileron en anse géant et les ailes gonflées ; A l'aileron en col de cygne, l'écope du capot et les ouïes ; S l'aileron à deux plans aux
+        joues d'or, l'aileron de requin, la lame géante et les ailes gonflées.
+     8. LA 4e PASSE (2026-12-12, Sacha : « les gens ils aiment toujours pas, inspire-toi des autres voitures, ils ont un truc chelou […] débug-les »),
+        en regardant LÉONIE, LE TORO NOIR, LA PISTARDE : de GRANDES roues (R .35 à .39) sous une caisse LARGE et BASSE (JDM.tasse : tout ce qui est
+        au-dessus des arches se tasse), l'arche qui suit le pneu en trois pans, les cases du loft à plat (JDM.cases : plus de dents de scie), les pièces
+        du kit couleur caisse (le noir seulement pour les lèvres et les diffuseurs), les phares en mèche dans un fin cadre noir (JDM.phare).
+   Les six gabarits sont au STYLE POLY du TORO NOIR (une coque en loft à grands pans, 7 pans par section, puis les pièces posées) : même repère que partout — nez en +Z,
    conducteur à GAUCHE (+X), y = 0 au sol. ⚠ la laque est la clé 'p' (la peinture de la boutique la remplace) ; les feux rouges 'L' sont posés à la poupe
    (les traînées de lumière y naissent, voir CAR_FEUX) ; chaque pot est déclaré dans ECH_POTS (la flamme de la nitro naît dans sa bouche).
    Pas une marque, pas un logo, pas une lettre de constructeur : la règle du 26/11 (LA PISTARDE). */
@@ -21,15 +26,19 @@
 const JDM={
   mix:(a,b,t)=>a+(b-a)*t,
   /* ===== LE STYLE POLI (2026-12-12, Sacha : « on avait un aspect beaucoup plus poli, avec beaucoup moins de facettes […] toutes plus extravagantes, mais avec
-     moins de facettes : trouve l'entre-deux ») ===== la coque à la manière du TORO NOIR : peu de tranches, de GRANDS PANS NETS, l'arche en trapèze (deux pans) ;
+     moins de facettes : trouve l'entre-deux ») ===== la coque à la manière du TORO NOIR : peu de tranches, de GRANDS PANS NETS, l'arche qui suit le pneu (trois pans, 4e passe) ;
      l'extravagance vient des pièces du kit (LE KIT TUNING, plus bas), en boîtes et en prismes — des volumes francs, jamais un dessin. */
-  /* L'ARCHE D'UNE ROUE, EN TRAPÈZE : [écart au centre de la roue, hauteur du bas de caisse] — le plat au-dessus du pneu, puis un pan droit de chaque côté */
-  arche(R,jeu){const j=jeu==null?.03:jeu;return [[0,2*R+j],[R*.62,2*R+j-.012],[R+.15,.21]];},
-  /* les stations du loft : celles du dessin, plus deux de chaque côté de chaque essieu (les coins du trapèze) */
-  stations(zs,ZF,RF,ZR,RR){const o=zs.slice();for(const [w,r] of [[ZF,RF],[ZR,RR]])for(const d of [r*.62,r+.15])o.push(+(w-d).toFixed(3),+(w+d).toFixed(3));
+  /* L'ARCHE D'UNE ROUE (4e passe, 2026-12-12 : l'arche « en tente » faisait un passage de roue de pick-up) : trois pans qui SUIVENT le pneu, comme celles
+     de LÉONIE — le plat au-dessus, l'épaule, le pan qui descend au bas de caisse. [écart au centre de la roue, hauteur du bas de caisse] */
+  arche(R,jeu,seuil){const j=jeu==null?.03:jeu;return [[0,2*R+j],[R*.60,2*R+j-.035],[R*.97,R*1.10],[R+.11,seuil||.22]];},
+  /* les stations du loft : celles du dessin, plus trois de chaque côté de chaque essieu (les coins de l'arche) */
+  stations(zs,ZF,RF,ZR,RR){const o=zs.slice();for(const [w,r] of [[ZF,RF],[ZR,RR]])for(const d of [r*.60,r*.97,r+.11])o.push(+(w-d).toFixed(3),+(w+d).toFixed(3));
     o.sort((a,b)=>a-b);return o.filter((z,i)=>i===0||z-o[i-1]>.004);},
   /* UNE SECTION PROPRE : les hauteurs montent toujours du bas de caisse au toit (une section qui redescend retourne ses facettes) — jusqu'au point `n`
      seulement quand une aile est plus haute que le capot (C, B, S : la crête de l'aile, puis le capot qui redescend entre les deux) */
+  /* LE TASSEMENT (4e passe : « elles ont un truc chelou » — de petites roues sous une haute tôle, des airs de fourgonnette) : tout ce qui est AU-DESSUS du
+     haut de l'arche (2R+J) se rapproche d'elle (× KY) — la ceinture, le toit, l'aileron et les feux descendent ensemble, la caisse s'assoit sur ses roues */
+  tasse(R,J,KY){const Y0=2*R+J;return y=>y>Y0?Y0+(y-Y0)*KY:y;},
   sec(S,n){const m=n==null?S.length:Math.min(S.length,n+1);for(let i=1;i<m;i++){if(S[i][1]<S[i-1][1]+.002)S[i][1]=S[i-1][1]+.002;if(S[i][0]<0)S[i][0]=0;}return S;},
   /* ===== LES FEUX SONT DES FORMES DE LA TÔLE (2026-12-12, Sacha : « j'aime pas les phares comme ça, dessinés […] faut que ça soit des formes plus simples,
      juste des mèches et on comprend la voiture, pas des carrés dessinés sur des plaques ») =====
@@ -77,6 +86,17 @@ const JDM={
   rond(P,Co,k,c,r,d,o){o=o||{};const R9=JDM.rep(d),off=o.off||.010,n=o.n||12,m=o.m||2,ry=o.ry||r,c0=R9.ab(c),G=[];
     for(let i=0;i<=n;i++){G[i]=[];const an=i/n*Math.PI*2;for(let j=0;j<=m;j++){const q=j/m;G[i][j]=JDM.vise(Co,R9,c0[0]+Math.cos(an)*r*q,c0[1]+Math.sin(an)*ry*q,off);}}
     JDM.tisse(P,k,G,R9);return G[0][0];},
+  /* UNE MÈCHE (4e passe, Sacha : « juste des mèches et on comprend la voiture ») : la lumière en BANDE FINE, sans cadre — une forme de la tôle allumée,
+     relevée de 1,4 cm (au-dessus de toute autre forme : pas de scintillement), sa maille serrée en hauteur (2 cases : la bande ne passe jamais sous la tôle) */
+  meche(P,Co,k,coins,d,o){o=o||{};return JDM.forme(P,Co,k,coins,d,{off:o.off||.014,n:o.n,m:o.m||2});},
+  /* UN PHARE EN MÈCHE : la bande allumée dans un FIN boîtier noir verni (2 cm de noir autour : sans lui, un phare blanc disparaît sur la caisse blanche) */
+  phare(P,Co,coins,d,o){o=o||{};JDM.forme(P,Co,o.kB||'K',coins,d,{off:.010,m:2});
+    const R9=JDM.rep(d),C=coins.map(R9.ab),cx=C.reduce((t,p)=>t+p[0],0)/C.length,cy=C.reduce((t,p)=>t+p[1],0)/C.length,
+          hx=Math.max(...C.map(p=>Math.abs(p[0]-cx))),hy=Math.max(...C.map(p=>Math.abs(p[1]-cy))),sx=Math.max(.5,1-.04/Math.max(hx,.02)),sy=Math.max(.3,1-.04/Math.max(hy,.02));
+    const I=coins.map((q,i)=>{const t=[cx+(C[i][0]-cx)*sx,cy+(C[i][1]-cy)*sy];return t;});
+    const G=[],n=JDM.maille(I)[0],m=2;for(let i=0;i<=n;i++){G[i]=[];const u=i/n;for(let j=0;j<=m;j++){const v=j/m,w=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v];
+      G[i][j]=JDM.vise(Co,R9,w[0]*I[0][0]+w[1]*I[1][0]+w[2]*I[2][0]+w[3]*I[3][0],w[0]*I[0][1]+w[1]*I[1][1]+w[2]*I[2][1]+w[3]*I[3][1],.016);}}
+    JDM.tisse(P,o.kL||'W',G,R9);return G[n>>1][1];},
   /* UNE LAMPE : le boîtier noir MAT (la forme du feu, posée sur la tôle ; un noir verni y reflétait le ciel en traits clairs) et sa lentille allumée, la MÊME forme un peu plus petite — un feu se lit sur
      toutes les peintures de la boutique (un phare blanc sur la caisse blanche disparaissait). `o.s` : la taille de la lentille dans son boîtier. */
   lampe(P,Co,kL,coins,d,o){o=o||{};const R9=JDM.rep(d),s=o.s||.74,C=coins.map(R9.ab),cx=C.reduce((t,p)=>t+p[0],0)/C.length,cy=C.reduce((t,p)=>t+p[1],0)/C.length,
@@ -95,6 +115,26 @@ const JDM={
      il mord dans la tôle et dans le bas de la vitre, et déborde à peine du flanc : d'un seul tenant avec la caisse (posé AU-DESSUS de l'épaule, celui
      du côté opposé flottait au-dessus de l'aile dans la révélation) */
   retro(P,sd,xw,ys,z,kc){P.box(kc||'p',.16,.08,.12,sd*(xw-.06),ys+.035,z,0,sd*.10,0);},
+  /* ===== LES CASES PLATES (le damier ; 4e passe, 2026-12-12, l'agent de vérification de la coque) ===== le loft pose chaque case en deux triangles (a,b,c)(a,c,d), puis leur miroir (−a,−c,−b)(−a,−d,−c) ; sur une tôle
+     qui se tord, les deux ne sont pas dans le même plan et prennent deux lumières (des dents de scie claires et sombres). Comme KELLY CHERRY (mx5naCases),
+     chaque case reçoit UNE normale — mais pondérée par l'AIRE (une case presque triangle, au-dessus d'une arche, garde la lumière de son grand triangle),
+     seulement si elle est pliée de moins de 45° (au-delà c'est une vraie arête), et on ne reconnaît QUE le motif du loft, miroir compris : la caisse et ses
+     pièces partagent ici un seul chantier, et deux flancs voisins d'un prisme ont le même motif de deux triangles (mx5naCases les moyennait). Avant K.commit(P). */
+  cases(P){const d0=P.done;P.done=()=>{const gs=d0();
+    for(const g in gs){const G=gs[g],p=G.attributes.position.array,n=G.attributes.normal.array,
+        eq=(i,j)=>p[i]===p[j]&&p[i+1]===p[j+1]&&p[i+2]===p[j+2],mi=(i,j)=>p[i]===-p[j]&&p[i+1]===p[j+1]&&p[i+2]===p[j+2],
+        cr=b=>{const ux=p[b+3]-p[b],uy=p[b+4]-p[b+1],uz=p[b+5]-p[b+2],vx=p[b+6]-p[b],vy=p[b+7]-p[b+1],vz=p[b+8]-p[b+2];return [uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];};
+      for(let t=0;t+36<=p.length;){const u=t+9,v=t+18,w=t+27;
+        if(!(eq(t,u)&&eq(t+6,u+3)&&mi(v,t)&&mi(v+3,t+6)&&mi(v+6,t+3)&&mi(w,t)&&mi(w+3,u+6)&&mi(w+6,t+6))){t+=9;continue;}
+        const a=cr(t),b=cr(u),la=Math.hypot(a[0],a[1],a[2]),lb=Math.hypot(b[0],b[1],b[2]);
+        if(la&&lb&&a[0]*b[0]+a[1]*b[1]+a[2]*b[2]>.707*la*lb){const x=a[0]+b[0],y=a[1]+b[1],z=a[2]+b[2],h=Math.hypot(x,y,z);
+          for(let q=t;q<t+18;q+=3){n[q]=x/h;n[q+1]=y/h;n[q+2]=z/h;n[q+18]=-x/h;n[q+19]=y/h;n[q+20]=z/h;}}
+        t+=36;}
+      G.attributes.normal.needsUpdate=true;}
+    return gs;};},
+  /* LE VERNIS (4e passe) : une laque polie mais sans éblouir (la laque de la maison est à 44/.24 ; le TORO NOIR à 90/.33) — réglé sur TOUTES les familles
+     de la tôle d'origine ET sur 'p' : une peinture de la boutique passe la tôle en famille 'p' (l'agent de la boutique : repeintes, la A et la S perdaient leur vernis) */
+  vernis(K,gs,rf,sh){for(const g of gs.concat(['p'])){const m=K.mats&&K.mats[g];if(m){m.reflectivity=rf;m.shininess=sh;}}},
   /* ===== LE KIT TUNING (2026-12-12, Sacha : « mets-les en mode tuning, comme les voitures de rallye japonaises. Chaque voiture doit avoir des éléments de
      tuning un peu différents pour qu'elle soit vraiment épique et stylée à gagner […] qu'elles soient toutes plus extravagantes ») =====
      Des pièces en boîtes et en prismes : de grands pans nets qui accrochent la lumière d'un seul reflet. Chaque caisse en choisit et les règle à sa façon. */
@@ -113,11 +153,11 @@ const JDM={
         P.prism(kM,[[zb+.05,yb],[zb-.07,yb],[zt-.10,yh+.07],[zt+c*.40,yh+.07],[zt+c*.40,yh-.005],[zt-.02,yh-.005]],lp,sd*x);}
       else P.prism(kM,[[zb+.07,yb],[zb-.07,yb],[z-c*.30,y],[z+c*.18,y]],lp,sd*x);}
   },
-  /* LES ÉLARGISSEURS VISSÉS (« over-fenders ») : une bande épaisse qui suit l'arche en trapèze, posée sur le flanc et qui le déborde de `ep` —
+  /* LES ÉLARGISSEURS VISSÉS (« over-fenders ») : une bande épaisse qui suit l'arche, posée sur le flanc et qui le déborde de `ep` —
      W : le centre de la roue (z), R, j : son rayon et le jeu de l'arche (ceux de JDM.arche), x0 : le flanc à cette roue, h : la largeur de la bande */
-  elargi(P,k,sd,W,R,j,x0,ep,h){
-    const A=[[-(R+.15),.21],[-R*.62,2*R+j-.012],[R*.62,2*R+j-.012],[R+.15,.21]];
-    for(let i=0;i<3;i++){const a=A[i],b=A[i+1],dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy),nz=-dy/L,ny=dz/L;
+  elargi(P,k,sd,W,R,j,x0,ep,h,seuil,haut){
+    const ar=JDM.arche(R,j,seuil).slice(1,haut?3:4),A=ar.slice().reverse().map(p=>[-p[0],p[1]]).concat(ar);    /* la bande suit l'arche, pan par pan ; `haut` : seulement l'arc du dessus (sans les pans qui descendent au seuil : de profil, ils faisaient des équerres) */
+    for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1],dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy),nz=-dy/L,ny=dz/L;
       P.box(k,ep+.03,h,L+h*.75,sd*(x0+ep/2-.015),(a[1]+b[1])/2+ny*h*.32,W+(a[0]+b[0])/2+nz*h*.32,-Math.atan2(dy,dz));}
   },
   /* UN CANARD : l'ailette plantée dans le coin du bouclier avant, relevée vers l'arrière, l'extrémité qui remonte */
