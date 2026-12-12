@@ -20,10 +20,10 @@ const pwrGeo=new THREE.IcosahedronGeometry(1.9,1),pwrCoreGeo=new THREE.Octahedro
    · (2026-09-29, Sacha : « supprime le pouvoir bouclier ») LE BOUCLIER EST RETIRÉ — il y avait six pouvoirs, il en reste CINQ. Plus de
      chute pardonnée par un cristal (plus aucun filet), plus de plots qui
      « DÉMOLI », plus d'huile neutralisée. Ses poids de tirage sont rendus aux autres (pwrPoids) ; le 1er cristal du débutant est un AIMANT. */
-const PWR_DEFS={ // n = nitro infinie · a = airtime infini · v = vitesse ×2 · m = aimant · x = aura ×2 (b = bouclier : retiré le 29/09)
+const PWR_DEFS={ // n = nitro infinie · a = airtime infini · v = vitesse +25% · m = aimant · x = aura ×2 (b = bouclier : retiré le 29/09)
   n:{col:0xffb040,core:0xfff2c8,ico:'',px:'flamme',plq:'NITRO MAX',sp:'or',msg:'NITRO INFINIE — 9 s À FOND !',hud:'NITRO ∞',tint:'#ffb040',t:9,gros:'NITRO ILLIMITEE',sous:'9 S A FOND',c2:'#ff7a24',fx:'rgba(255,176,64,.85)',fx2:'rgba(255,122,36,.35)'},
   a:{col:0x5ee6ff,core:0xe8fcff,ico:'🪂',px:'aile',plq:'AIR MAX',sp:'bleu',msg:'🪂 AIRTIME INFINI — 14 s DE VOL !',hud:'AIR ∞',tint:'#5ee6ff',t:14,gros:'AIRTIME INFINI',sous:'14 S DE VOL',c2:'#1fa2e0',fx:'rgba(94,230,255,.8)',fx2:'rgba(30,150,230,.3)'},
-  v:{col:0xff3ec8,core:0xffd6f2,ico:'⚡',px:'eclair',plq:'VITESSE ×2',sp:'rose',msg:'⚡ VITESSE ×2 — 8 s !',hud:'VITESSE ×2',tint:'#ff3ec8',t:8,gros:'VITESSE ×2',sous:'8 S',c2:'#ff2e8a',fx:'rgba(255,62,200,.85)',fx2:'rgba(255,46,138,.35)'},
+  v:{col:0xff3ec8,core:0xffd6f2,ico:'⚡',px:'eclair',plq:'VITESSE +25%',sp:'rose',msg:'⚡ VITESSE +25% — 8 s !',hud:'VITESSE +25%',tint:'#ff3ec8',t:8,gros:'VITESSE +25%',sous:'8 S',c2:'#ff2e8a',fx:'rgba(255,62,200,.85)',fx2:'rgba(255,46,138,.35)'},
   m:{col:0x3fe06a,core:0xe6ffec,ico:'',px:'aimant',plq:'AIMANT',sp:'or',msg:'AIMANT — 12 s : TOUT L\'OR VIENT À TOI !',hud:'AIMANT',tint:'#5ee37a',t:12,gros:'AIMANT',sous:'L\'OR VIENT A TOI',c2:'#1fae4a',fx:'rgba(94,227,122,.55)',fx2:'rgba(31,174,74,.2)'} /* (2026-09-29, critique DA : le bord d'écran vert faisait un voile sarcelle fort, surtout en ville de nuit — adouci) */,
   x:{col:0xffc93a,core:0xfff6d8,ico:'',px:'etoile',plq:'AURA ×2',sp:'or',msg:'AURA ×2 — 12 s : TOUTE L\'AURA COMPTE DOUBLE !',hud:'AURA ×2',tint:'#ffd75e',t:12,gros:'AURA ×2',sous:'TOUTE L\'AURA COMPTE DOUBLE',c2:'#ffb000',fx:'rgba(255,215,94,.85)',fx2:'rgba(255,176,0,.35)'}}; // (x en OR : la NITRO MAX passe au violet côté session UHD)
 /* (2026-09-28, Sacha : « nitro infini doit être VIOLET — les flammes, la traînée, la barre de nitro ») LA NITRO INFINIE A SA COULEUR : l'or-feu

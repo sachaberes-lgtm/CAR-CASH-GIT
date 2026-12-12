@@ -459,8 +459,13 @@ const ACC30=TEL_NATIF&&!/[?&]sans=[^&]*acc30/.test(location.search);
    à l'écran-titre (mesuré le 8-9/11 : le budget remonte écran figé). `?sans=acc30chaud` = le seuil d'avant (nominal et fair seulement). */
 const ACC30_CHAUD=!/[?&]sans=[^&]*acc30chaud/.test(location.search);
 function accFrais(){try{return MOB_S.capteur&&MOB_S.thermo<(ACC30_CHAUD?3:2);}catch(e){return false;}}
+/* ===== L'ACCUEIL SOUPLE (2026-12-12, optimisation finale — Sacha : « dans l'écran d'accueil il y a des freezes des fois, les nuages sont pas souples ») =====
+   LE MENU AU CHAUD (18/11) rendait les 15 i/s à l'état SERIOUS dix secondes après le dernier geste — or son téléphone, branché, y est presque tout le temps : les
+   nuages de l'écran-titre, qui tombent sans arrêt, repartaient par crans. À L'ÉCRAN-TITRE seulement (pas au garage, dont la scène est posée), le repos reste à 30 i/s
+   à SERIOUS ; les 15 i/s ne reviennent qu'à CRITICAL ou après une minute sans geste (la règle du 13/11). `?sans=accsouple` = comme avant. */
+const ACC_SOUPLE=!/[?&]sans=[^&]*accsouple/.test(location.search);
 function hcRepos(now){if(MENU_MAX||HC_REPOS_OFF||!TEL_NATIF)return 0; /* (2026-11-10) le repos à 15 i/s est une affaire de chaleur de téléphone : un ordi aux régimes LÉGER / MINIMUM garde ses menus à 30 */const d=now-HC.gT;
-  if(ACC30&&d<=60000&&accFrais()&&!(d>MCH.repos&&mchVoulu()))return 0; /* L'ACCUEIL FLUIDE : 30 i/s (CAD.per) tant que le téléphone est frais et qu'on l'a touché depuis moins d'une minute */ /* (2026-11-18, LE MENU AU CHAUD, nettete-qualite.js) à SERIOUS, après 10 s sans geste : 15 i/s réguliers (reposLongMs) ; le premier toucher rend les 60 puis les 30 */
+  if(ACC30&&d<=60000&&accFrais()&&!(d>MCH.repos&&mchVoulu()&&!(ACC_SOUPLE&&!started&&!garageOn)))return 0; /* L'ACCUEIL FLUIDE : 30 i/s (CAD.per) tant que le téléphone est frais et qu'on l'a touché depuis moins d'une minute */ /* (2026-11-18, LE MENU AU CHAUD, nettete-qualite.js) à SERIOUS, après 10 s sans geste : 15 i/s réguliers (reposLongMs) ; le premier toucher rend les 60 puis les 30 */
   return d>8000?PAL.b('reposLongMs',0):d>3000?PAL.b('reposMs',0):0;}
 /* ===== LA FENÊTRE DE TRANSITION (2026-11-13, transitions-ui — Sacha : « soigner les transitions dans l'interface, animation, plus de fluidité ») =====
    Un changement d'écran (mGo, le volet ecranWipe, garMode/gModeVa du garage, le voile du départ) joue son entrée en 0,4 à 1,5 s, mais la cadence des menus

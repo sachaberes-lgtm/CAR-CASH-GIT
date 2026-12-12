@@ -237,9 +237,21 @@ MULTI.choix=null;
   E.sortir=function(){ E.spectStop(); clearInterval(E.minuterie); E.rechStop(); E.classee=false; MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.verdict(null); E.montre(null); E.versMenu(); };
 
   /* ----- JOUER : le choix du mode ----- */
+  /* ===== LE MODE N'EST PROPOSÉ QUE LÀ OÙ UN SERVEUR DE SALLES RÉPOND (2026-12-12 soir, la fusion sur main — Sacha : « fuse-le avec main ») =====
+     Sur la page publique (Vercel) et dans l'app, il n'y a pas encore de serveur pour tout le monde (MULTI.ADRESSE est vide : multi-coeur.js) : un joueur
+     qui choisirait SURVIVANT tomberait sur « serveur injoignable ». Tant que l'adresse fixe n'est pas réglée, son JOUER reste donc celui d'avant, sans le
+     choix. Le mode s'ouvre quand même : là où la page vient du serveur de salles lui-même (ce PC, le tunnel), et partout avec `?survivant=1`, `?essai=1`
+     ou `?serveur=wss://…`. LE JOUR DU LANCEMENT : mettre l'adresse dans MULTI.ADRESSE, et le choix apparaît chez tous. */
+  E.propose=function(){
+    if(q('public')==='1')return false; /* banc : voir, sur ce PC, ce que voit un joueur de la page publique (pas de choix, le JOUER d'avant) */
+    if(MULTI.ADRESSE||q('serveur')||q('survivant')||q('essai'))return true;
+    let app=false; try{ app=!!EN_APP; }catch(e){}
+    return !app&&!/\.vercel\.app$/.test(location.hostname);
+  };
   MULTI.choix=function(suite){
     if(E.solo){ E.solo=false; return false; }
     if(E.ouvert)return true;
+    if(!E.propose())return false;
     /* une partie finie dont on n'est pas revenu à l'accueil (`started` sans `MENUV.retour`) : on repasse par l'atelier pour REJOUER — on ne redemande pas
        le mode à chaque relance, le choix se fait depuis l'accueil */
     if(MULTI.on||(started&&!MENUV.retour)||TUTO.on||PARK.on||!SAVE.d.tuto)return false;

@@ -306,7 +306,7 @@ const VITRINE_CAM={dRecadre:3.6,retAttente:3,retDuree:1.1,retPente:.9,dPx:.0046,
 /* le GABARIT de la caisse vue en tournant : R = demi-diagonale de son empreinte au sol (la plus large qu'elle montre), H = sa hauteur. Mesuré
    caisse droite et à l'échelle 1 (la bascule l'écrase, le toucher la tasse), une fois par caisse et par construction. */
 function garGabarit(){
-  const k=garageI+':'+carBody.children.length+':gab2';if(GAR._gab&&GAR._gab.k===k)return GAR._gab;
+  const k=garageI+':'+carBody.children.length+':gab2';if(GAR._gab&&(GAR._gab.k===k||(DOUBL&&DOUBL.on)))return GAR._gab; /* (2026-12-12) LA DOUBLURE (boutique.js) : le gabarit de la caisse du plateau, pas celui de la caisse qu'on photographie */
   const ry=carGroup.rotation.y,sx=carGroup.scale.x,sy=carGroup.scale.y,sz=carGroup.scale.z,b=GAR._gb||(GAR._gb=new THREE.Box3()),v=GAR._gv||(GAR._gv=new THREE.Vector3());
   carGroup.rotation.y=0;carGroup.scale.set(1,1,1);carGroup.updateMatrixWorld(true);b.setFromObject(carBody);
   carGroup.rotation.y=ry;carGroup.scale.set(sx,sy,sz);carGroup.updateMatrixWorld(true);

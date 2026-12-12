@@ -52,7 +52,7 @@ function Client(nom,url,cible){
     controle('à chaque image dessinée, la caméra est derrière lui (moins de 20 m)',dR.length>0&&dR.every(function(d){ return d<20; }),dR.map(function(d){ return d.toFixed(1); }).join(' / ')+' m (hors rendu : '+(sp.dist!=null?sp.dist.toFixed(1):'?')+' m)');
     controle('le rendu continue après la mort : chaque tour de la boucle du jeu dessine la course',sp.direct&&sp.direct.images===sp.direct.appels,JSON.stringify(sp.direct));
     await attendre(500); B.dire({c:'mourir'});
-    await Promise.all([A.quand('fin',20000),B.quand('fin',20000)]).catch(function(e){ const sl=Array.from(S.salles.values())[0]; console.log('  diagnostic : salle '+(sl&&sl.phase)+' · vivants '+(sl?Array.from(sl.joueurs.values()).filter(function(j){ return j.vivant; }).map(function(j){ return j.pseudo+(j.bot?'(bot)':''); }).join(','):'?')+' · mort de B '+JSON.stringify(B.vues.mort||null)); throw e; });
+    await Promise.all([A.quand('fin',45000),B.quand('fin',45000)]) /* (12/12 soir) 45 s : le test abandonne par MULTI.solder (rien n'est dit au serveur), qui ne sort ABANDON qu'à l'inactivité (30 s) ou au couperet */.catch(function(e){ const sl=Array.from(S.salles.values())[0]; console.log('  diagnostic : salle '+(sl&&sl.phase)+' · vivants '+(sl?Array.from(sl.joueurs.values()).filter(function(j){ return j.vivant; }).map(function(j){ return j.pseudo+(j.bot?'(bot)':''); }).join(','):'?')+' · mort de B '+JSON.stringify(B.vues.mort||null)); throw e; });
     await attendre(500);
     const fa=await A.demande({c:'apres'},'apres');
     controle('à la fin : le spectateur s\'arrête et l\'accélération est rendue au solo',!fa.on&&!fa.spect&&fa.gaz===g0.gaz,'avant la course '+g0.gaz+', après '+fa.gaz);

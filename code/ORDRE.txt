@@ -67,6 +67,7 @@ css/boutique-reprise.css             # <style id="bqReprise"> : LA BOUTIQUE REPR
 css/boutique-a-iphone.css            # <style id="bqA"> : LA BOUTIQUE, VERSION A POUR IPHONE (2026-11-10) — la scène prend la place, la liste en bande (debout) ou colonne étroite (couché), flèches du plateau
 css/pc-clavier.css                   # <style id="pcClavierCss"> : LA VRAIE VERSION PC (2026-11-16) — le pouce et le volant effacés, les touches du clavier à l'écran
 css/reglage-image.css                # <style id="reglageImage"> : HAUTE / BASSE (2026-11-14) — le réglage IMAGE du téléphone en choix à deux positions, sa ligne d'explication (réglages + pause couchée)
+css/optimisation-finale.css          # <style id="optiFinale"> : L'OPTIMISATION FINALE DU MOBILE (2026-12-12) — les peintures glissent sous le doigt, plus d'aimant dans le nuancier, la bande rognée à ses coins, plus de carte coupée en bas
 page/ecrans-menus.html               # HTML : hub du garage, plaque, moteur atteint, coque mobile (accueil, mort, modes, boutique, réglages, pause)
 css/multi.css                        # <style id="multi-css"> : le style du squelette des écrans du multijoueur (2026-12-10)
 css/multi-pouvoirs.css               # <style id="multi-pouvoirs-css"> : les fruits-pouvoirs du multijoueur — les bords d'écran (ananas, durian) et la mûre sur l'écran (2026-12-12)
@@ -267,6 +268,7 @@ son/regie.js                         # LA RÉGIE : pneus (roulement, appui, drif
 son/mute-cadeau.js                   # mute (son, musique), le retour du jour et le cadeau
 sauvegarde.js                        # SAVE : LA SAUVEGARDE
 son/curseurs.js                      # curseurs du volume
+gameplay/aide-discrete.js            # L'AIDE DISCRÈTE (2026-12-12) : les mêmes aides pour tous, cinq nombres fixes (virages suivis, cap qui revient, volant un peu plus doux, retour vers la route en vol, pose large), dbgAide
 gameplay/gravite-orbite.js           # la gravité de l'orbite
 gameplay/camera.js                   # la caméra de route
 gameplay/vol-equilibre.js            # le vol équilibré, figures lancées en roulant
