@@ -75,6 +75,7 @@ function mesurer(){
       b.mesure={id:P.id,sha:P.sha,main:marque(main),suppose:true,palierMoyen:b.palierSuppose||30,palierMedian:b.palierSuppose||30,courses:0,paliers:Array(I.graines).fill(b.palierSuppose||30),jeu:U.shaJeu(),instrument:k,date:new Date().toISOString(),
         source:'PAS MESURE en course naturelle : place au palier '+(b.palierSuppose||30)+' d\'apres sa fiche du paquet (epreuve a palier impose). `usine echelle mesurer --avec-robot` le mesure.'};change=true;
       console.log('  '+b.nom+' : pas joue (main de robot) : pose au palier '+(b.palierSuppose||30)+', dit « suppose »');}
+    else if(b.mesure&&b.mesure.suppose&&b.mesure.sha===P.sha)console.log('  '+b.nom+' : toujours pose au palier '+U.fr(b.mesure.palierMoyen)+' (suppose ; --avec-robot pour le mesurer)');
     else console.log('  ⚠ '+b.nom+' : pas de mesure (relancer sans --sans-jouer)');
   }
   if(change){E.barreaux.sort((a,b)=>a.rang-b.rang);E.instrument=Object.assign({cle:k,jeu:U.shaJeu()},I);E.ecrit=new Date().toISOString();U.ecrireJson(FE,E);console.log('ml/paquet/echelle/echelle.json ecrit.');}
