@@ -14,6 +14,14 @@
    LES FRUITS-POUVOIRS (2026-12-12, session POUVOIRS) : joueur → serveur fruit{id,k,(z,s,lat,face : la flaque de la pastèque)} (j'ai touché ce fruit) · pare{k} (mon ananas a encaissé k)
                         · glisse{id,f} (j'ai vu le bot `id` entrer dans la flaque `f`)
                         serveur → salle pouvoir{k,de,id,cibles?,z?,s?,lat?,face?} (le 1er qui touche le prend ; les cibles sont choisies ici) · pare{de,k} · chute{id,k,de}
+   LES PARTIES PUBLIQUES, « PARTIE RAPIDE » (2026-12-12, session PUBLIQUES) : joueur → serveur chercher{pseudo,voiture,classe,v} (trouve-moi une partie de cette classe)
+                        · annuler (je ne cherche plus ; `quitter` fait pareil, sans réponse)
+                        serveur → joueur : bienvenue, comme pour une salle privée, puis salle{…,publique:true,hote:null,departDans:ms} à chaque arrivée · annule (réponse à annuler)
+     Le serveur range le joueur dans une salle PUBLIQUE de sa classe qui attend (ou en ouvre une). Elle n'a PAS d'hôte : elle part seule quand 8 humains y sont, ou
+     `publiqueAttenteMs` (20 s) après le premier arrivé ; les places vides sont prises par des bots de la classe, qui arrivent un par un pendant l'attente (un humain
+     qui arrive dans une salle pleine prend la place d'un bot). `bot`, `lancer` et `retour` y sont refusés (erreur « refuse »). Sans humain avant le départ, elle disparaît ;
+     après la fin, chacun la quitte et relance `chercher`. `publique:true|false` est dit dans salle, dans depart et dans bienvenue.course : le jeu ne verse la prime et
+     les points de pilote que si la salle est publique (code/multi/multi-recompenses.js, PILOTE.publique). LES BOTS ONT LA CLASSE DE LEUR SALLE, privée comme publique.
    LE JOURNAL DE RÉPÉTITION (jalon 6) : à la fin de chaque course, ce que le serveur a MESURÉ de chaque joueur (cadence de ses poses, trous, retard,
    aller-retour, coupures, temps de construction de sa piste) est dit dans la console et écrit dans journal/AAAA-MM-JJ.jsonl ; `node bilan.cjs` le relit. */
 'use strict';
@@ -41,6 +49,10 @@ const REGLAGES={
   classes:{E:{premier:60000,pas:30000},D:{premier:60000,pas:35000},C:{premier:60000,pas:40000},B:{premier:90000,pas:45000},A:{premier:120000,pas:80000},S:{premier:300000,pas:150000}},
   classeDefaut:'E',
   salleVideMs:60000,      /* une salle sans personne de connecté disparaît */
+  /* ===== LES PARTIES PUBLIQUES (2026-12-12, session PUBLIQUES : « partie rapide » par classe, sans hôte — voir le protocole en tête) ===== */
+  publiqueAttenteMs:20000,   /* une salle publique part ce temps après son premier arrivé (ou tout de suite à 8 humains) */
+  publiqueBotsUnParUn:true,  /* les bots arrivent un par un pendant l'attente (l'écran de recherche les montre arriver) ; false : tous au moment du départ */
+  publiquePalier:1,          /* le palier de départ d'une partie publique */
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
   jeu:process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE'),  /* le dossier du jeu, servi par le même port (vide : non servi) */
   avecSW:false,
@@ -123,10 +135,12 @@ function demarrer(options){
   function envoyer(ws,o){ if(ws&&ws.readyState===1){ ws.send(JSON.stringify(o)); stats.envoyes++; } }
   function diffuser(S,o){ const txt=JSON.stringify(o); S.joueurs.forEach(function(j){ if(j.ws&&j.ws.readyState===1){ j.ws.send(txt); stats.envoyes++; } }); }
   function vue(S){
-    return {t:'salle',code:S.code,hote:S.hote,classe:S.classe,phase:S.phase,max:R.maxVoitures,palier:S.palier||1,joueurs:Array.from(S.joueurs.values()).map(function(j){
+    const v={t:'salle',code:S.code,hote:S.hote,classe:S.classe,publique:!!S.publique,phase:S.phase,max:R.maxVoitures,palier:S.palier||1,joueurs:Array.from(S.joueurs.values()).map(function(j){
       const o={id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,bot:j.bot,vivant:j.vivant,connecte:j.connecte,rang:j.rang};
       if(j.bot){ o.classe=j.classe||'C'; o.alea=j.alea>>>0; } /* le jeu en tire la voiture du bot ; la session DA sa couleur et sa traînée */
       return o; })};
+    if(S.publique&&S.phase==='attente')v.departDans=Math.max(0,S.departA-Date.now()); /* ms avant le départ automatique */
+    return v;
   }
   function maj(S){ diffuser(S,vue(S)); }
   function vivants(S){ let n=0; S.joueurs.forEach(function(j){ if(j.vivant)n++; }); return n; }
@@ -150,12 +164,14 @@ function demarrer(options){
     if(!bot){ ws.j=j; ws.S=S; }
     return j;
   }
-  /* (12/12, Sacha : « il faut que ça ait l'air d'être des vrais joueurs ») un bot garde l'identité tirée à son entrée : pseudo, classe E à S, alea (pseudos.cjs) */
+  /* (12/12, Sacha : « il faut que ça ait l'air d'être des vrais joueurs ») un bot garde l'identité tirée à son entrée : pseudo, alea, niveau (pseudos.cjs).
+     (12/12, session PUBLIQUES) SA CLASSE EST CELLE DE LA SALLE, privée comme publique : on roule entre pilotes de la même classe. */
   function nommerBots(S){
     const pris=new Set(); S.joueurs.forEach(function(j){ if(!j.bot||j.alea)pris.add(String(j.pseudo||'').toUpperCase()); });
-    S.joueurs.forEach(function(j){ if(j.bot&&!j.alea){ const x=IDENT.identite(crypto.randomInt(1,4294967295),pris); j.pseudo=x.pseudo; j.classe=x.classe; j.alea=x.alea; pris.add(x.pseudo); } });
+    S.joueurs.forEach(function(j){ if(j.bot&&!j.alea){ const x=IDENT.identite(crypto.randomInt(1,4294967295),pris,S.classe); j.pseudo=x.pseudo; j.classe=x.classe; j.alea=x.alea; j.niveau=x.niveau; pris.add(x.pseudo); } });
   }
   function choisirHote(S){
+    if(S.publique)return; /* une salle publique n'a pas d'hôte */
     const h=S.joueurs.get(S.hote);
     if(h&&!h.bot&&h.connecte)return;
     for(const j of S.joueurs.values()){ if(!j.bot&&j.connecte){ S.hote=j.id; dire(S.code,'hôte →',j.pseudo); return; } }
@@ -163,7 +179,7 @@ function demarrer(options){
   function fermerSalle(S,pourquoi){ clearTimeout(S.minuterie); salles.delete(S.code); dire(S.code,'salle fermée',pourquoi); }
   function bienvenue(ws,S,j,reprise){
     const m={t:'bienvenue',id:j.id,jeton:j.jeton,salle:vue(S),reprise:!!reprise,maintenant:Date.now()};
-    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre,classe:S.classe,couperet:S.coup?{premier:S.coup.premier,pas:S.coup.pas}:null};
+    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre,classe:S.classe,publique:!!S.publique,couperet:S.coup?{premier:S.coup.premier,pas:S.coup.pas}:null};
     envoyer(ws,m);
   }
 
@@ -178,11 +194,47 @@ function demarrer(options){
     dire(code,'salle créée par',j.pseudo,'('+j.mes.appareil+', '+j.mes.voie+')'); noter({quoi:'entre',salle:code,pseudo:j.pseudo,appareil:j.mes.appareil,voie:j.mes.voie,hote:true});
     bienvenue(ws,S,j,false);
   }
+  /* ----- LES PARTIES PUBLIQUES (2026-12-12) : « chercher » range le joueur dans la salle publique de sa classe qui attend, ou en ouvre une ----- */
+  function humains(S){ let n=0; S.joueurs.forEach(function(j){ if(!j.bot)n++; }); return n; }
+  function chercher(ws,m){
+    if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
+    if(m.v!==R.proto)return envoyer(ws,{t:'erreur',code:'version'});
+    const classe=R.classes[m.classe]?m.classe:R.classeDefaut,t=Date.now();
+    let S=null; salles.forEach(function(x){ if(!S&&x.publique&&x.phase==='attente'&&x.classe===classe&&humains(x)<R.maxVoitures)S=x; });
+    const neuve=!S;
+    if(!S){
+      if(salles.size>=R.maxSalles)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
+      const code=codeNeuf(); if(!code)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
+      S={classe:classe,publique:true,code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:t,
+         departA:t+R.publiqueAttenteMs,botA:t+R.publiqueAttenteMs*(.08+.12*Math.random())};
+      salles.set(code,S);
+    }else if(S.joueurs.size>=R.maxVoitures){ let dernier=null; S.joueurs.forEach(function(x){ if(x.bot)dernier=x; }); if(dernier)S.joueurs.delete(dernier.id); } /* un humain prend la place d'un bot */
+    const j=nouveauJoueur(S,ws,m,false);
+    dire(S.code,neuve?'salle PUBLIQUE classe '+classe+' ouverte par':'entre (publique '+classe+')',j.pseudo,'('+S.joueurs.size+' · '+j.mes.appareil+', '+j.mes.voie+')');
+    noter({quoi:'entre',salle:S.code,pseudo:j.pseudo,appareil:j.mes.appareil,voie:j.mes.voie,publique:true,classe:classe});
+    bienvenue(ws,S,j,false); maj(S);
+  }
+  /* le battement d'une salle publique qui attend : les bots arrivent un par un, puis elle part seule (pleine d'humains, ou à l'heure dite) */
+  function publiqueBat(S,t){
+    if(humainsConnectes(S)>=R.maxVoitures||t>=S.departA)return publiqueLance(S);
+    if(R.publiqueBotsUnParUn&&t>=S.botA&&S.joueurs.size<R.maxVoitures){
+      nouveauJoueur(S,null,{},true); nommerBots(S);
+      S.botA=t+(S.departA-t)/(R.maxVoitures-S.joueurs.size+1)*(.4+1.2*Math.random()); maj(S);
+    }
+  }
+  function publiqueLance(S){
+    S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte)S.joueurs.delete(id); });
+    if(!humains(S))return fermerSalle(S,'publique sans joueur');
+    while(S.joueurs.size<R.maxVoitures)nouveauJoueur(S,null,{},true);
+    nommerBots(S);
+    const refus=lancer(S,{palier:R.publiquePalier}); if(refus){ diffuser(S,{t:'erreur',code:refus}); fermerSalle(S,'publique : '+refus); }
+  }
   function rejoindre(ws,m){
     if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
     if(m.v!==R.proto)return envoyer(ws,{t:'erreur',code:'version'});
     const S=salles.get(String(m.code||'').toUpperCase().slice(0,4));
     if(!S)return envoyer(ws,{t:'erreur',code:'salle_inconnue'});
+    if(S.publique)return envoyer(ws,{t:'erreur',code:'salle_inconnue'}); /* on n'entre dans une salle publique que par « chercher » */
     if(S.phase!=='attente')return envoyer(ws,{t:'erreur',code:'en_course'});
     if(S.joueurs.size>=R.maxVoitures)return envoyer(ws,{t:'erreur',code:'salle_pleine'});
     const j=nouveauJoueur(S,ws,m,false);
@@ -210,6 +262,7 @@ function demarrer(options){
     else S.joueurs.delete(j.id);
     if(j.ws){ j.ws.j=null; j.ws.S=null; j.ws=null; }
     if(!salles.has(S.code))return;
+    if(S.publique&&(S.phase==='attente'||S.phase==='fin')&&!humains(S))return fermerSalle(S,'publique sans joueur'); /* plus aucun humain : elle disparaît */
     choisirHote(S); maj(S); verifierCharge(S);
   }
   function coupe(ws){ /* la prise s'est fermée sans prévenir : le joueur a repriseMs pour revenir */
@@ -230,21 +283,23 @@ function demarrer(options){
     S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now();
     const K=R.classes[S.classe]||R.classes[R.classeDefaut]; S.coup={premier:K.premier,pas:K.pas,n:0};
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
-    /* LES COURSES PAR CLASSE : p.ordre range les courses enregistrées de la plus courte à la plus longue ; un bot de classe S prend dans le haut, un E dans
-       le bas, sans jamais deux fois la même tant qu'il en reste. Sans p.ordre (pas de traces) : comme avant. */
-    const prises={},traceDe=function(j){
-      if(!p.ordre||!p.ordre.length)return null;
-      const n=p.ordre.length; let k=Math.min(n-1,Math.floor((IDENT.rang(j.classe)+Math.random())/IDENT.CLASSES.length*n));
-      for(let d=0;d<n;d++){ const a=k-d,b=k+d; if(a>=0&&!prises[a]){ k=a; break; } if(b<n&&!prises[b]){ k=b; break; } }
-      prises[k]=1; return p.ordre[k];
-    };
+    /* LES MEILLEURES COURSES AUX MIEUX CLASSÉS : p.ordre range les courses enregistrées de la plus courte à la plus longue. (12/12, session PUBLIQUES) Tous les bots
+       ont la classe de la salle : c'est leur NIVEAU (0 à 1, tiré de leur alea — pseudos.cjs) qui les range : le bot de plus haut niveau a la course la plus
+       longue, et ainsi de suite, sans jamais deux fois la même tant qu'il y en a assez. Sans p.ordre (pas de traces) : comme avant. */
+    const traces={};
+    if(p.ordre&&p.ordre.length){
+      const n=p.ordre.length,L=Array.from(S.joueurs.values()).filter(function(j){ return j.bot; }).sort(function(x,y){ return (x.niveau||0)-(y.niveau||0); }),nb=L.length;
+      const u=nb<=n?Math.random():0; /* assez de courses pour tous : le même décalage pour tous, donc jamais deux fois la même, et pas toujours les mêmes */
+      L.forEach(function(j,i){ traces[j.id]=p.ordre[Math.min(n-1,Math.floor((i+u)*n/nb))]; });
+    }
+    const traceDe=function(j){ return traces[j.id]!=null?traces[j.id]:null; };
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0; j.zFr=null; j.zDer=0; j.zBase=0; j.tombe=0;
       j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p,trace:traceDe(j)}):null;
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
-    dire(S.code,'chargement — palier',S.palier,'— graine',S.graine,(S.carte?'('+S.carte+') ':'')+'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':''));
-    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs,classe:S.classe,couperet:{premier:S.coup.premier,pas:S.coup.pas}}); maj(S);
+    dire(S.code,'chargement — palier',S.palier,'— graine',S.graine,(S.carte?'('+S.carte+') ':'')+'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':'')+(S.publique?' — PUBLIQUE classe '+S.classe:''));
+    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs,classe:S.classe,publique:!!S.publique,couperet:{premier:S.coup.premier,pas:S.coup.pas}}); maj(S);
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ feu(S); },R.chargeMaxMs);
     return null;
@@ -332,6 +387,8 @@ function demarrer(options){
         let change=false;
         S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs&&S.phase!=='decompte'&&S.phase!=='chargement'){ S.joueurs.delete(id); change=true; } });
         if(change){ choisirHote(S); maj(S); }
+        /* (12/12) une salle publique : sans humain elle disparaît ; en attente, ses bots arrivent et elle part seule */
+        if(S.publique&&(S.phase==='attente'||S.phase==='fin')){ if(!humains(S)){ fermerSalle(S,'publique sans joueur'); return; } if(S.phase==='attente')publiqueBat(S,t); }
       }
       if(humainsConnectes(S)===0){ if(!S.videA)S.videA=t; else if(t-S.videA>R.salleVideMs)fermerSalle(S,'vide'); }
       else S.videA=0;
@@ -407,6 +464,7 @@ function demarrer(options){
       case 'ping': return envoyer(ws,{t:'pong',c:m.c,s:t});
       case 'creer': return creer(ws,m);
       case 'rejoindre': return rejoindre(ws,m);
+      case 'chercher': return chercher(ws,m);
       case 'reprendre': return reprendre(ws,m);
     }
     if(!j||!S)return envoyer(ws,{t:'erreur',code:'hors_salle'});
@@ -470,6 +528,7 @@ function demarrer(options){
       }
       case 'retour': if(S.hote===j.id&&S.phase==='fin')retour(S); else envoyer(ws,{t:'erreur',code:'refuse'}); return;
       case 'quitter': return sortir(S,j);
+      case 'annuler': sortir(S,j); return envoyer(ws,{t:'annule'}); /* (12/12) je ne cherche plus de partie publique */
     }
   }
 
@@ -526,7 +585,8 @@ function demarrer(options){
     if(req.url==='/sante'){
       let n=0; salles.forEach(function(S){ n+=S.joueurs.size; });
       res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
-      return res.end(JSON.stringify({ok:true,salles:salles.size,voitures:n,prises:wss.clients.size,depuisS:Math.round((Date.now()-stats.depuis)/1000),recus:stats.recus,envoyes:stats.envoyes,refuses:stats.refuses}));
+      let np=0; salles.forEach(function(S){ if(S.publique)np++; });
+      return res.end(JSON.stringify({ok:true,salles:salles.size,publiques:np,voitures:n,prises:wss.clients.size,depuisS:Math.round((Date.now()-stats.depuis)/1000),recus:stats.recus,envoyes:stats.envoyes,refuses:stats.refuses}));
     }
     /* (12/12, Sacha : « une page avec un bouton palier 1, palier 2, palier 3 ») LA PAGE D'ESSAI et la liste des routes de bots qu'elle affiche */
     const chemin=String(req.url||'').split('?')[0];
