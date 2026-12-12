@@ -16,7 +16,7 @@ html,body{height:100%;background:#0c0a1c;color:#eef;font:14px/1.45 system-ui,'Se
 body{display:flex;gap:22px;align-items:center;justify-content:center;padding:14px;overflow:hidden}
 #tel{position:relative;flex:none;border-radius:30px;overflow:hidden;border:6px solid #1c1840;box-shadow:0 0 0 2px #3b347a,0 20px 60px #0009;background:#000;touch-action:none}
 #cv,#tache{display:block;position:absolute;inset:0;width:100%;height:100%}
-#tache{pointer-events:none}
+#tache{pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
 #hud{position:absolute;inset:0;pointer-events:none;font-family:'PS2P',monospace;text-shadow:0 2px 0 #141d3a}
 #gros{position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0;transition:opacity .25s}
 #gros b{display:block;font-size:24px;font-weight:400}
@@ -215,12 +215,12 @@ function voiture(c){
   const f=new T3.Sprite(new T3.SpriteMaterial({map:halo,color:0xff5040,transparent:true,opacity:.7,blending:T3.AdditiveBlending,depthWrite:false})); f.scale.set(2.6,1.2,1); f.position.set(0,.7,2.2); corps.add(f);
   g.userData.corps=corps; scene.add(g); return g;
 }
-/* l'ananas autour d'une voiture : une coque d'écailles dorées qui tourne */
+/* l'ananas autour d'une voiture (2026-12-12, Sacha : « la grosse protection, c'est chelou ») : plus de coque. Une COURONNE d'écailles d'or au ras
+   des roues, qui serre la caisse à ~1 m et tourne lentement — comme dans le jeu (multi/multi-pouvoirs.js, aura en mini cubes) */
 function coque(){
-  const g=new T3.Group(),geo=new T3.IcosahedronGeometry(3.1,1);
-  g.add(new T3.Mesh(geo,new T3.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.16,depthWrite:false,blending:T3.AdditiveBlending})));
-  g.add(new T3.LineSegments(new T3.EdgesGeometry(geo),new T3.LineBasicMaterial({color:0xffe27a,transparent:true,opacity:.85})));
-  g.scale.set(1,.62,1.25); g.position.y=1; g.visible=false; return g;
+  const g=new T3.Group(),n=40,geo=new T3.BoxGeometry(.32,.32,.32),cols=[0xffcc3d,0xf2941a,0xfff2b0];
+  for(let i=0;i<n;i++){ const m=new T3.Mesh(geo,new T3.MeshBasicMaterial({color:cols[i%5===0?2:i%2]})); m.userData.a=i/n*6.283; m.userData.h=hasard(); g.add(m); }
+  g.visible=false; return g;
 }
 /* le nuage du durian au-dessus d'une voiture : des carrés verts qui montent */
 function puanteur(){
@@ -295,10 +295,11 @@ function dessinerTaches(dt){
   const w=tc.width,h=tc.height; tx.clearRect(0,0,w,h); if(tacheT<=0)return; tacheT-=dt;
   tx.globalAlpha=Math.min(1,tacheT/.8)*.94;
   taches.forEach(function(q){ q.g+=q.v*dt; const X=q.x*w,Y=q.y*h,R=q.r*w;
-    tx.fillStyle='#3a0a5c'; tx.beginPath(); for(let i=0;i<=20;i++){ const a=i/20*6.283,r=R*(.82+.25*Math.sin(a*5+q.c*9)); tx.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r); } tx.fill();
-    for(let j=0;j<3;j++){ const dx=(j-1)*R*.5,L=R*(.6+j*.3)+q.g*h; tx.fillRect(X+dx-R*.09,Y,R*.18,L); tx.beginPath(); tx.arc(X+dx,Y+L,R*.13,0,6.283); tx.fill(); }
-    tx.fillStyle='#7a2ab8'; tx.beginPath(); tx.arc(X-R*.25,Y-R*.25,R*.32,0,6.283); tx.fill();
-    tx.fillStyle='#c890ff'; tx.beginPath(); tx.arc(X-R*.35,Y-R*.35,R*.1,0,6.283); tx.fill(); });
+    const blob=function(k,col){ tx.fillStyle=col; tx.beginPath(); for(let i=0;i<=18;i++){ const a=i/18*6.283,r=(R+k)*(.84+.22*Math.sin(a*5+q.c*9)); tx.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r); } tx.fill();
+      for(let j=0;j<3;j++){ const dx=(j-1)*R*.55,L=R*(.5+.35*j)+q.g*h; tx.fillRect(Math.round(X+dx-R*.12-k),Math.round(Y),Math.round(R*.24+2*k),Math.round(L)); tx.beginPath(); tx.arc(X+dx,Y+L,R*.16+k,0,6.283); tx.fill(); } };
+    blob(1.2,'#1c0430'); blob(0,'#4a1270');
+    tx.fillStyle='#6a2a9a'; tx.beginPath(); tx.arc(X-R*.18,Y-R*.18,R*.5,0,6.283); tx.fill();
+    tx.fillStyle='#b48ae0'; tx.fillRect(Math.round(X-R*.42),Math.round(Y-R*.42),Math.max(1,Math.round(R*.16)),Math.max(1,Math.round(R*.16))); });
   tx.globalAlpha=1;
 }
 
@@ -336,7 +337,7 @@ function bouger(a,dt){
   if(Math.abs(a.x)>K.W/2+.6){ a.chute=.001; if(a.moi)annonce('DANS LE VIDE','LA MAQUETTE TE REMET SUR LA ROUTE','#ff5a5a'); else dire(a.nom+' est tombe dans le vide'); }
   a.g.position.x=a.x; a.g.position.z=-a.s;
   /* ce qui se voit sur la voiture */
-  a.coque.visible=a.bouclier>0; if(a.coque.visible){ a.coque.rotation.y+=dt*1.4; a.coque.children[1].material.opacity=a.bouclier<3?(Math.sin(t*20)>0?.9:.2):.85; }
+  a.coque.visible=a.bouclier>0&&(a.bouclier>3||Math.sin(t*20)>0); if(a.coque.visible){ a.coque.children.forEach(function(m){ const u=m.userData.a+t*1.1; m.position.set(Math.cos(u)*1.95,.35+.3*m.userData.h+.12*Math.sin(t*4+m.userData.a*7),Math.sin(u)*3.1); m.rotation.set(t*2+u,t*3,0); }); }
   a.pue.visible=a.lentT>0&&!a.moi; /* sur moi : le bord vert de l'écran suffit (le nuage cachait la route) */ if(a.pue.visible){ const p=a.pue.geometry.attributes.position.array; a.pue.userData.s.forEach(function(s,i){ const u=(t*.8+s[1])%1; p[i*3]=Math.cos(s[0]+t)*(1+u*1.4); p[i*3+1]=1+u*4; p[i*3+2]=Math.sin(s[0]+t)*(1.5+u*1.4); }); a.pue.geometry.attributes.position.needsUpdate=true; }
   a.mt.visible=!a.moi&&a.mureT>0; if(a.mt.visible)a.mt.material.rotation=Math.sin(t*4)*.3;
 }
@@ -388,7 +389,7 @@ tel.appendChild(vNoms);
 /* ===== LA TAILLE DU TÉLÉPHONE ===== */
 function taille(){ const H=Math.min(innerHeight-28,844),W=Math.round(H*390/844); tel.style.width=W+'px'; tel.style.height=H+'px';
   rendu.setSize(W-12,H-12,false); camera.aspect=(W-12)/(H-12); camera.updateProjectionMatrix(); vCam.aspect=camera.aspect; vCam.updateProjectionMatrix();
-  tc.width=W-12; tc.height=H-12; }
+  tc.width=100; tc.height=Math.round(100*(H-12)/(W-12)); }
 addEventListener('resize',taille);
 
 /* ===== LE PANNEAU ===== */

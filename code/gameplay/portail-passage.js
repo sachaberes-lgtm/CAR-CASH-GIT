@@ -67,7 +67,7 @@ function orbFxTick(dt){
 /* LE PLAFOND DE VITESSE COMMUN (2026-09-29, nuit — trouvé par DEBUGGING, mesuré) : ×2,6 est la vitesse d'avance la plus haute qui reste pilotable
    (mesuré : au-delà de ×4,6 la caisse décolle à chaque relief et meurt « TROP LONGTEMPS EN L'AIR »). C'est le plafond de TOUT ce qui multiplie
    l'avance (VITESSE ×2 aujourd'hui). Un seul endroit : la boucle (spdMult) et la LIGNE PARFAITE (ligneTick) lisent vitMult(). */
-function vitMult(){return Math.min(2.6,1+pwrSpdK);} /* (2026-10-17) pwrSpdK : le ×2 de VITESSE monte et retombe en ~0,4 s (voir pwrSpdK) */
+function vitMult(){return Math.min(2.6,1+pwrSpdK)*(MULTI&&MULTI.on&&MULTI.P?MULTI.P.lentK():1);} /* (2026-10-17) pwrSpdK : le ×2 de VITESSE monte et retombe en ~0,4 s (voir pwrSpdK) */
 function portailPasse(){
   if((BALADE||JADE_JEU)&&LVL.cur&&LVL.cur.id==='jade'&&JADE.root){jadeFinale();return;} // (v14) la balade de jade a une FIN : l'arrivée, puis le départ
   const sP=survPortS(); // (2026-09-30) ce que la course du Survivant avance au passage (en vol : voir survPortS)

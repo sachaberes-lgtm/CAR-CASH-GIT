@@ -93,6 +93,9 @@ node tests/chocs.cjs                 l'arbitrage des chocs (faux clients) : prot
 node tests/couperet.cjs              le couperet par classe : le moins loin explose à l'heure, classe de la salle, table des durées
 node tests/chocs-reels.cjs           2 vrais jeux qui se touchent (sensible à la charge du PC : à relancer seul s'il rate)
 node tests/lien-muet.cjs             1 vrai jeu dont le lien devient muet en pleine course : il le refait seul (--sans : le témoin, qui doit rater)
+node tests/pouvoirs.cjs              les fruits-pouvoirs (faux clients) : le 1er qui touche prend, cibles de la grenade / mûre / durian, flaque, ananas
+node tests/pouvoirs-reels.cjs        2 vrais jeux : mêmes fruits chez les deux, vraie prise, durian, mûre, ananas, grenade, flaque (≈ 3 min)
+node ../outils/multi/solo-identique.cjs   le solo, joué sans écran sur HEAD et sur le dossier de travail : identique au chiffre près
 node tests/tunnel.cjs --adresse https://….trycloudflare.com [--duree 300]
                                      par l'adresse publique : page entière et identique, cache, salle, cadence, latence, coupures
 node tests/qr.cjs                    le QR code de l'adresse, relu par un vrai lecteur (demande `npm install --no-save jsqr`)

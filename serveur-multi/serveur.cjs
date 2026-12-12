@@ -11,6 +11,9 @@
      `choc` est réservé aux collisions arbitrées (jalon 5) : joueur → serveur choc{avec,cote,long,belier} · serveur → les deux choc{a,b,cote,long,belier?}.
    Les phases d'une salle : attente → decompte → course → fin → (retour) attente.
    Lancer : `node serveur.cjs` (PORT=8787 par défaut ; ORIGINES=liste d'origines permises, vide = toutes). Santé : GET /sante.
+   LES FRUITS-POUVOIRS (2026-12-12, session POUVOIRS) : joueur → serveur fruit{id,k,(z,s,lat,face : la flaque de la pastèque)} (j'ai touché ce fruit) · pare{k} (mon ananas a encaissé k)
+                        · glisse{id,f} (j'ai vu le bot `id` entrer dans la flaque `f`)
+                        serveur → salle pouvoir{k,de,id,cibles?,z?,s?,lat?,face?} (le 1er qui touche le prend ; les cibles sont choisies ici) · pare{de,k} · chute{id,k,de}
    LE JOURNAL DE RÉPÉTITION (jalon 6) : à la fin de chaque course, ce que le serveur a MESURÉ de chaque joueur (cadence de ses poses, trous, retard,
    aller-retour, coupures, temps de construction de sa piste) est dit dans la console et écrit dans journal/AAAA-MM-JJ.jsonl ; `node bilan.cjs` le relit. */
 'use strict';
@@ -54,9 +57,33 @@ const REGLAGES={
   proto:1,                /* la version du protocole (MULTI.PROTO côté jeu) : un jeu resté sur une vieille version en cache est refusé (« version ») au lieu de casser une course */
   origines:(process.env.ORIGINES||'').split(',').map(function(s){return s.trim();}).filter(Boolean),
   cartes:null,            /* la liste des cartes tirables (jalon 2) ; null = le jeu choisit d'après la graine */
+  /* LES FRUITS-POUVOIRS CONTRE LES AUTRES (2026-12-12, Sacha : grenade, ananas, pastèque, mûre, durian — note de passation 21, « Pouvoirs contre les autres ») */
+  rangReposMs:4000,       /* un joueur ne prend dans une NOUVELLE rangée qu'après cet écart (les rangées sont à 860 m au moins, > 7 s à fond) ; dans la même rangée (en vol, on en accroche plusieurs), sans attendre */
+  fruitEcartM:150,        /* m : une rangée réclamée est à moins de cette distance de la dernière place connue du joueur, sur sa piste */
+  fruitsBanc:false,       /* (tests) true : aucun fruit n'est vérifié contre la graine ; 'dbg' : seuls ceux de dbgPouvoir (« dbg.… ») passent sans l'être — JAMAIS en ligne */
+  fruitsMax:600,          /* fruits retenus par course, au plus (la mémoire d'une salle reste bornée) */
+  grenadePortee:14,       /* m : la grenade repousse les joueurs à moins de cette distance (dernières poses connues, même piste) */
+  bouclierMs:16000,       /* l'ananas encaisse un coup pendant ce temps (15 s au jeu, plus la marge du réseau) ; un « pare » hors de là est refusé */
+  flaqueMs:11000,         /* une flaque de pastèque vit 10 s au jeu (plus la marge) : un « glisse » sur une flaque plus vieille est refusé */
+  botChuteMs:900,         /* (2026-12-12, choix de la session des règles, note 21) un bot touché par la grenade ou entré dans une flaque TOMBE : on le voit partir, puis il est éliminé (« chute ») */
   silence:false
 };
 const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ'; /* sans I ni O : pas de confusion avec 1 et 0 */
+const FRUITS={grenade:1,ananas:1,pasteque:1,mure:1,durian:1};
+/* (2026-12-12, relecture) LES FRUITS D'UNE RANGÉE, recalculés ici comme le jeu les sème (multi/multi-pouvoirs.js : P.h, P.tire, P.semer) : un joueur ne
+   peut réclamer que le fruit qui est vraiment là. Le canyon change la VITESSE ×2 en nitro, ce que le serveur ne sait pas : les deux suites sont admises.
+   ⚠ À garder identique au jeu (TIRAGE, hachage) — test : tests/pouvoirs-reels.cjs, la prise d'un vrai fruit. */
+const FRUIT_TIRAGE=[['grenade',18],['ananas',15],['pasteque',15],['mure',9],['durian',9],['n',10],['v',8],['a',8],['m',8]];
+function fruitH(g,a,b,c){ let x=((g>>>0)^Math.imul((a|0)+1,0x9E3779B1)^Math.imul((b|0)+7,0x85EBCA6B)^Math.imul((c|0)+13,0xC2B2AE35))>>>0;
+  x=Math.imul(x^(x>>>16),0x7FEB352D)>>>0; x=Math.imul(x^(x>>>15),0x846CA68B)>>>0; x=(x^(x>>>16))>>>0; return x/4294967296; }
+function fruitTire(r){ let acc=0; for(const e of FRUIT_TIRAGE){ acc+=e[1]/100; if(r<acc)return e[0]; } return 'grenade'; }
+function rangee(g,z,sq){ /* → [[k0,k1,k2] sans canyon, [k0,k1,k2] au canyon] */
+  return [false,true].map(function(canyon){ let prec=null; const L=[];
+    for(let i=0;i<3;i++){ let k=fruitTire(fruitH(g,z,sq,i)); if(k===prec)k=FRUIT_TIRAGE[(FRUIT_TIRAGE.findIndex(function(e){ return e[0]===k; })+1)%FRUIT_TIRAGE.length][0];
+      if(canyon&&k==='v')k='n'; prec=k; L.push(k); }
+    return L; });
+}               /* (2026-12-12) les fruits-pouvoirs contre les autres */
+const FRUIT_PARE={choc:1,grenade:1,pasteque:1,mure:1,durian:1};            /* ce qu'un ananas peut encaisser */
 
 function propre(p){ return String(p==null?'':p).replace(/[\u0000-\u001f\u007f<>&"'`\\]/g,'').trim().slice(0,12)||'JOUEUR'; }
 function entier(v,a,b){ v=Math.floor(+v); return v>=a&&v<=b?v:a; }
@@ -66,7 +93,7 @@ function demarrer(options){
   if(R.bots)BOTS.dossier(R.bots);
   if(R.jeu){ R.jeu=path.resolve(String(R.jeu)); if(!fs.existsSync(path.join(R.jeu,'index.html')))R.jeu=''; }
   const salles=new Map();
-  const stats={recus:0,envoyes:0,refuses:0,chocs:0,chocsRefuses:0,depuis:Date.now()};
+  const stats={recus:0,envoyes:0,refuses:0,chocs:0,chocsRefuses:0,pouvoirs:0,fruitsRefuses:0,pares:0,botsTombes:0,depuis:Date.now()};
   const dire=R.silence?function(){}:function(){ console.log.apply(console,[new Date().toTimeString().slice(0,8)].concat([].slice.call(arguments))); };
 
   /* ----- LE JOURNAL DE RÉPÉTITION (jalon 6, 2026-12-11, Sacha : « une répétition avec un téléphone et un PC dans la même course, avec une checklist de test ») -----
@@ -212,7 +239,7 @@ function demarrer(options){
       prises[k]=1; return p.ordre[k];
     };
     S.joueurs.forEach(function(j){
-      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0;
+      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0; j.zFr=null; j.zDer=0; j.zBase=0; j.tombe=0;
       j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p,trace:traceDe(j)}):null;
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
@@ -311,6 +338,62 @@ function demarrer(options){
     });
   }
 
+  /* ----- LES FRUITS-POUVOIRS (2026-12-12) : le jeu sème la même rangée de fruits chez tous (graine de la salle) ; le 1er qui en touche un le prend.
+     Le serveur ne voit pas la route : il garde qui a pris quel fruit (un id par fruit, unique dans la course), choisit les cibles et le dit à toute la salle.
+     Les bots enregistrés ne prennent rien et ne sont pas touchés (leur course est jouée d'avance). Rien ne tue : le jeu pousse, ralentit, fait glisser, tache. ----- */
+  function fruitsDe(S){ if(!S.fruits||S.fruitsN!==S.nCourse){ S.fruits={}; S.nFruits=0; S.fruitsA={}; S.boucliers={}; S.flaques={}; S.rangs={}; S.fruitsN=S.nCourse; } return S; }
+  function fruit(S,j,m,t){
+    if(S.phase!=='course'||!j.vivant)return;
+    const k=typeof m.k==='string'?m.k:'',id=typeof m.id==='string'?m.id:'',F=fruitsDe(S);
+    if(!FRUITS[k]||!id||id.length>24||F.fruits[id]||F.nFruits>=R.fruitsMax){ stats.fruitsRefuses++; return; }
+    /* le fruit est-il vraiment là ? « z<piste>.<s×10>.<place> », sur la piste du joueur, près de lui, et de ce genre-là (la graine le dit) */
+    const mm=/^z(\d{1,3})\.(\d{1,8})\.([0-2])$/.exec(id),rang=mm?mm[1]+'.'+mm[2]:id;
+    if(!(R.fruitsBanc===true||(R.fruitsBanc==='dbg'&&id.slice(0,4)==='dbg.'))){
+      const zj=j.e&&j.e.length>=2?j.e[0]:-1,sj=j.e&&j.e.length>=2?j.e[1]-(j.zBase||0):-1e9;
+      if(!mm||+mm[1]!==zj||Math.abs(+mm[2]/10-sj)>R.fruitEcartM||!rangee(S.graine,+mm[1],+mm[2]).some(function(L){ return L[+mm[3]]===k; })){ stats.fruitsRefuses++; return; }
+    }
+    /* une nouvelle rangée : pas avant rangReposMs depuis la dernière (les fruits d'une même rangée, eux, se prennent ensemble) */
+    const rj=F.rangs[j.id];
+    if(rj&&rj.r!==rang&&t-rj.t<R.rangReposMs){ stats.fruitsRefuses++; return; }
+    if(!rj||rj.r!==rang)F.rangs[j.id]={r:rang,t:t};
+    const o={t:'pouvoir',k:k,de:j.id,id:id};
+    const bots=[];
+    if(k==='pasteque'){
+      const z=Math.floor(+m.z),s=+m.s,lat=+m.lat;
+      if(!(z>=0&&z<1000)||!isFinite(s)||!isFinite(lat)){ stats.fruitsRefuses++; return; }
+      o.z=z; o.s=Math.round(Math.max(0,Math.min(1e6,s))*10)/10; o.lat=Math.round(Math.max(-60,Math.min(60,lat))*100)/100; o.face=m.face<0?-1:1;
+      F.flaques[id]={t:t,z:z,p:(j.e&&j.e.length>=5)?[j.e[2],j.e[3],j.e[4]]:null};
+    }
+    else if(k==='grenade'){ /* les voitures autour de lui (même piste, à portée) — et la distance, qui dose la poussée. Un BOT touché tombe (sa course est enregistrée : il ne peut pas être seulement poussé) */
+      o.cibles=[];
+      if(j.e&&j.e.length>=5)S.joueurs.forEach(function(x){
+        if(x===j||!x.vivant||!x.e||x.e.length<5||x.e[0]!==j.e[0])return;
+        const dx=x.e[2]-j.e[2],dy=x.e[3]-j.e[3],dz=x.e[4]-j.e[4],d=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if(d<=R.grenadePortee){ o.cibles.push([x.id,Math.round(d*10)/10]); if(x.bot)bots.push(x); }
+      });
+    }
+    else if(k==='mure'||k==='durian'){ o.cibles=[]; S.joueurs.forEach(function(x){ if(x!==j&&x.vivant)o.cibles.push(x.id); }); } /* les bots aussi : chez eux rien ne change, mais tout le monde voit le nuage ou l'encre sur leur caisse comme sur celle d'un joueur */
+    else if(k==='ananas')F.boucliers[j.id]=t;
+    F.fruits[id]=j.id; F.nFruits++; F.fruitsA[j.id]=t; stats.pouvoirs++;
+    diffuser(S,o);
+    for(const b of bots)botTombe(S,b);
+  }
+  /* un bot qui tombe : marqué tout de suite (une seule chute), éliminé « chute » un instant plus tard — le temps que tout le monde le voie partir */
+  function botTombe(S,b){
+    if(b.tombe===S.nCourse||!b.vivant)return false;
+    b.tombe=S.nCourse; stats.botsTombes++;
+    setTimeout(function(){ try{ if(S.nCourse===b.tombe&&b.vivant&&S.phase==='course')eliminer(S,b,'chute'); }catch(e){ console.error('ERREUR chute d\'un bot',e); } },R.botChuteMs);
+    return true;
+  }
+  /* (2026-12-12) un joueur a vu un bot entrer dans une flaque : le serveur ne voit pas la route, il vérifie que la flaque existe, est récente et sur la piste du bot */
+  function glisse(S,j,m,t){
+    const F=fruitsDe(S),b=S.joueurs.get(String(m.id)),fl=F.flaques[typeof m.f==='string'?m.f:''];
+    if(S.phase!=='course'||!b||!b.bot||!b.vivant||b.tombe===S.nCourse||!fl||t-fl.t>R.flaqueMs||!b.e||b.e.length<5||b.e[0]!==fl.z){ stats.fruitsRefuses++; return; }
+    /* et le bot est bien près de la flaque : elle est ~9 m derrière celui qui l'a posée ; le bot est vu 120 ms dans le passé (~7 m) — 30 m de marge en tout */
+    if(fl.p){ const dx=b.e[2]-fl.p[0],dy=b.e[3]-fl.p[1],dz=b.e[4]-fl.p[2]; if(dx*dx+dy*dy+dz*dz>30*30){ stats.fruitsRefuses++; return; } }
+    if(botTombe(S,b))diffuser(S,{t:'chute',id:b.id,k:'pasteque',de:j.id,f:m.f});
+  }
+
   /* ----- un message d'un joueur ----- */
   function recu(ws,brut){
     const t=Date.now();
@@ -331,6 +414,7 @@ function demarrer(options){
       case 'etat': { /* e[0] = le numéro de piste, e[1] = la distance parcourue (m) ; le reste (pose de la caisse) est relayé tel quel */
         if(S.phase!=='course'||!j.vivant||!Array.isArray(m.e)||m.e.length<2||m.e.length>16)return;
         for(let i=0;i<m.e.length;i++){ if(typeof m.e[i]!=='number'||!isFinite(m.e[i]))return; }
+        if(j.zFr!==m.e[0]){ j.zFr=m.e[0]; j.zBase=j.zDer||0; } j.zDer=m.e[1]; /* (fruits) le début de sa piste en cours, dans sa distance cumulée : e[1]−zBase ≈ sa place s sur cette piste */
         j.e=m.e; j.ts=(typeof m.ts==='number'&&isFinite(m.ts))?m.ts:t; j.neuf=true;
         if(m.e[1]>j.prog){ j.prog=m.e[1]; j.progA=t; }
         { const c=j.mes&&j.mes.c; /* (jalon 6) la cadence, les trous et le retard de ses poses */
@@ -363,6 +447,14 @@ function demarrer(options){
         return;
       }
       case 'mort': return eliminer(S,j,propre(m.cause||'chute'));
+      case 'fruit': return fruit(S,j,m,t);
+      case 'glisse': return glisse(S,j,m,t);
+      case 'pare': { /* mon ananas a encaissé un coup : toute la salle voit les écailles voler. Un seul « pare » par ananas donné, et dans son temps */
+        const F=fruitsDe(S),b=F.boucliers[j.id];
+        if(S.phase!=='course'||!j.vivant||!b||t-b>R.bouclierMs||!FRUIT_PARE[m.k]){ stats.fruitsRefuses++; return; }
+        delete F.boucliers[j.id]; stats.pares++;
+        return diffuser(S,{t:'pare',de:j.id,k:m.k});
+      }
       case 'charge': if(S.phase==='chargement'){ j.charge=true; if(j.mes&&j.mes.c&&j.mes.c.chargeMs==null)j.mes.c.chargeMs=t-S.lanceA; verifierCharge(S); } return;
       case 'pret': if(S.phase==='attente'){ j.pret=!!m.v; maj(S); } return;
       case 'bot': {
@@ -485,7 +577,7 @@ function demarrer(options){
   });
 }
 
-module.exports={demarrer:demarrer,REGLAGES:REGLAGES};
+module.exports={rangee:rangee,demarrer:demarrer,REGLAGES:REGLAGES};
 if(require.main===module){
   demarrer({journal:process.env.JOURNAL==='0'?null:(process.env.JOURNAL||path.join(__dirname,'journal'))}).then(function(s){
     console.log('CASH CAR multijoueur : à l\'écoute sur le port '+s.port+' (santé : /sante)'+(s.reglages.jeu?' — le jeu : http://localhost:'+s.port+'/':''));
