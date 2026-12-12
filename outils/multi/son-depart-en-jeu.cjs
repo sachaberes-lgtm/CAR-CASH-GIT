@@ -5,13 +5,15 @@
    --nitro=N appuie sur NITRO au feu N et la tient jusqu'au GO (par window.dbgDepartNitro, le crochet du départ) : N = 1 ou 2 → on attend 'faux', un GO
    'mauvais' et 'etourdiFin' 1 s après le GO ; N = 3 → la chauffe a le temps de monter, GO 'parfait' ; N = 5 → GO 'bon'. --figure=1 fait un double tap
    avant les feux : on attend 'figure'.
-   Il faut un serveur de salles qui sert aussi le jeu :  PORT=8789 node serveur-multi/serveur.cjs
-   node outils/multi/son-depart-en-jeu.cjs [--base=http://localhost:8789] [--cdp=9800] [--q=survivant=1&classe=E] [--nitro=3] [--figure=1]
+   Il faut un serveur de salles qui sert aussi le jeu :  PORT=8789 node serveur-multi/serveur.cjs — ou --serveur=8789 : l'outil lance le sien sur ce port, avec
+   90 s laissées au chargement (sur un PC chargé, le Chrome sans écran met plus que les 15 s du serveur à bâtir sa piste : le départ partirait sans lui), et
+   l'arrête à la fin (il faut le module ws : NODE_PATH=…/serveur-multi/node_modules si ce worktree n'a pas le sien).
+   node outils/multi/son-depart-en-jeu.cjs [--serveur=8789 | --base=http://localhost:8789] [--cdp=9800] [--q=survivant=1&classe=E] [--nitro=3] [--figure=1] [--trace=1 : l'état du départ à chaque changement] [--profil=1 : où le calcul passe, du chargement au GO]
    Sort 0 si le contrat est tenu. */
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const CHROME=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const opt={};for(const a of process.argv.slice(2)){const m=/^--([a-zA-Z0-9]+)=(.*)$/.exec(a);if(m)opt[m[1]]=m[2];}
-const BASE=opt.base||'http://localhost:8789',CDP=+(opt.cdp||9800);
+let BASE=opt.base||'http://localhost:8789',serveur=null;const CDP=+(opt.cdp||9800);
 const dort=ms=>new Promise(r=>setTimeout(r,ms));
 const getJson=u=>new Promise((ok,ko)=>http.get(u,r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});}).on('error',ko));
 const putJson=u=>new Promise((ok,ko)=>{const r=http.request(u,{method:'PUT'},r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});});r.on('error',ko);r.end();});
@@ -22,13 +24,16 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
 (async()=>{
   let code=1;
   try{
+    if(opt.serveur){serveur=await require('../../serveur-multi/serveur.cjs').demarrer({port:+opt.serveur,chargeMaxMs:90000,journal:null,silence:true});BASE='http://localhost:'+serveur.port;
+      if(!serveur.reglages.jeu)throw new Error('le serveur lancé ne sert pas le jeu');console.log('serveur de salles lancé par l outil : '+BASE+' (90 s laissées au chargement)');}
     const udd=path.join(os.tmpdir(),'cc-son-depart-jeu-'+Date.now());fs.mkdirSync(udd,{recursive:true});
     chrome=spawn(CHROME,['--headless=new','--remote-debugging-port='+CDP,'--user-data-dir='+udd,'--no-first-run','--no-default-browser-check','--window-size=1280,720','--mute-audio','--use-angle=d3d11','--ignore-gpu-blocklist',
       '--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','about:blank'],{stdio:'ignore'});
     for(let i=0;;i++){try{await getJson('http://127.0.0.1:'+CDP+'/json/version');break;}catch(e){if(i>150)throw new Error('Chrome ne répond pas');await dort(200);}}
     const cible=await putJson('http://127.0.0.1:'+CDP+'/json/new?about:blank'),ws=new WebSocket(cible.webSocketDebuggerUrl);await new Promise((ok,ko)=>{ws.onopen=ok;ws.onerror=ko;});
-    let n=0;const att={},fautes=[];
+    let n=0;const att={},fautes=[],consoles=[];
     ws.onmessage=m=>{const r=JSON.parse(m.data);if(r.id&&att[r.id]){const a=att[r.id];delete att[r.id];r.error?a.ko(new Error(JSON.stringify(r.error))):a.ok(r.result);}
+      else if(r.method==='Runtime.consoleAPICalled'&&opt.trace&&/warn|error/.test(r.params.type)){const l=r.params.args.map(a=>a.value!==undefined?String(a.value):(a.description||'')).join(' ').slice(0,260);if(consoles.length<12&&!consoles.includes(l))consoles.push(l);}
       else if(r.method==='Runtime.exceptionThrown'){const d=r.params.exceptionDetails;fautes.push(String((d.exception&&d.exception.description)||d.text).split('\n').slice(0,2).join(' | ').slice(0,300));}};
     const call=(m,p)=>new Promise((ok,ko)=>{const id=++n;att[id]={ok,ko};ws.send(JSON.stringify({id,method:m,params:p||{}}));});
     const ev=async x=>{const q=await call('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});if(q.exceptionDetails)throw new Error('page : '+String((q.exceptionDetails.exception&&q.exceptionDetails.exception.description)||q.exceptionDetails.text).slice(0,300));return q.result.value;};
@@ -47,12 +52,19 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
     if(!son0.sauve||son0.sauve.some(x=>x!==false))throw new Error('le son n est pas coupé dans la sauvegarde : on arrête là');
     await dort(800);pt=await ev(centre);
     await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pt.x,y:pt.y}]});await dort(60);await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    let profA=0;if(opt.profil){await call('Profiler.enable');await call('Profiler.setSamplingInterval',{interval:5000});await call('Profiler.start');profA=Date.now();}
     /* on suit le départ : l'état toutes les 150 ms, jusqu'à 6 s après le GO (ou 90 s) */
-    const LIT="(function(){const w="+W+";let s=null,d=null,m=null;try{s=w.dbgDepartSon();}catch(e){}try{d=w.dbgDepart&&w.dbgDepart();}catch(e){}try{m=w.dbgMulti&&w.dbgMulti();}catch(e){}return {s:s,prete:!!(d&&d.prete),dep:d&&d.dep,phase:m&&m.phase,on:m&&m.on,actif:d&&(d.actif!=null?d.actif:null),t:Math.round(w.performance.now())};})()";
-    let figA=0,der=null,goT=0,tenu=false,lacheT=0,sonVu=false,courseT=0,figT=0;const t0=Date.now();
+    const LIT="(function(){const w="+W+";let s=null,d=null,m=null;try{s=w.dbgDepartSon();}catch(e){}try{d=w.dbgDepart&&w.dbgDepart();}catch(e){}try{m=w.dbgMulti&&w.dbgMulti();}catch(e){}return {s:s,prete:!!(d&&d.prete),dep:d&&d.dep,feux:d&&d.feux,dec:m&&m.decalage,rtt:m&&m.rtt,ret:m&&m.retenue,pause:m&&m.jeu&&m.jeu.pause,cache:w.document.hidden,phase:m&&m.phase,on:m&&m.on,actif:d&&(d.actif!=null?d.actif:null),t:Math.round(w.performance.now())};})()";
+    let trace='',chargA=0,decA=0,photo=0,figA=0,der=null,goT=0,tenu=false,lacheT=0,sonVu=false,courseT=0,figT=0;const t0=Date.now();
     const nitro=b=>ev("(function(){const w="+W+";return typeof w.dbgDepartNitro==='function'?w.dbgDepartNitro("+(b?'':'false')+"):null;})()");
     while(Date.now()-t0<90000){
       der=await ev(LIT);const R=der.s&&der.s.recus||{};
+      if(der.phase==='decompte'&&!decA)decA=Date.now();
+      if(der.phase==='chargement'&&!chargA)chargA=Date.now();
+      if(opt.trace){const l=[der.phase,der.prete?'prête':'pas prête','feux '+der.feux,der.ret?'retenue':'libre',der.pause?'pause':'joue','décalage '+der.dec,'rtt '+der.rtt,der.cache?'page cachée':'page visible',Object.keys(R).join('+')].join(' · ');if(l!==trace){trace=l;console.log('  ['+((Date.now()-t0)/1000).toFixed(1)+' s] '+l);}
+        if(decA&&!photo&&!opt.profil&&Date.now()-decA>4000){photo=1; /* 4 s de décompte : la ligne de départ en détail, et le nombre d'images du navigateur en 1 s */
+          const q=await ev("(async function(){const w="+W+";let n=0,go=true;const f=function(){n++;if(go)w.requestAnimationFrame(f);};w.requestAnimationFrame(f);await new Promise(function(r){setTimeout(r,1000);});go=false;let d=null;try{d=w.dbgDepart();}catch(e){d=String(e);}return {images:n,depart:d};})()");
+          console.log('  après 4 s de décompte : '+q.images+' images/s du navigateur · dbgDepart : '+JSON.stringify(q.depart).slice(0,900));}}
       if(der.s&&(der.s.sortie||der.s.voix||der.s.coups))sonVu=true;
       if(opt.figure&&!figT&&R.presentation&&!R.feu&&der.prete){ /* le double tap : deux appuis brefs, 1,5 s après le début de la présentation */
         if(!der._p0)der._p0=1;if(!figT&&(figA=figA||Date.now())&&Date.now()-figA>1500){figT=Date.now();await nitro(true);await dort(70);await nitro(false);await dort(90);await nitro(true);await dort(70);await nitro(false);}}
@@ -63,6 +75,14 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
       if(der.phase==='course'&&!courseT)courseT=Date.now();
       if(!goT&&(der.phase==='fin'||(courseT&&Date.now()-courseT>30000)))break; /* la course est partie sans aucun 'go' : inutile d'attendre */
       await dort(150);
+    }
+    if(opt.profil){ /* --profil=1 : où le fil principal a passé son temps du chargement de la piste au GO (les fonctions les plus lourdes, avec leur pile) */
+      const P=(await call('Profiler.stop')).profile,par={},N={};for(const n of P.nodes){N[n.id]=n;for(const c of n.children||[])par[c]=n.id;}
+      const d0=(chargA||decA||profA)-profA,d1=(goT||Date.now())-profA,soi={};let t=0,inactif=0,tot=0;
+      for(let i=0;i<P.samples.length;i++){t+=P.timeDeltas[i]/1000;if(t<d0||t>d1)continue;const dt=(P.timeDeltas[i+1]||0)/1000,id=P.samples[i],f=N[id].callFrame.functionName;tot+=dt;if(f==='(idle)'||f==='(program)'){inactif+=dt;continue;}soi[id]=(soi[id]||0)+dt;}
+      const nom=id=>{const c=N[id].callFrame;return (c.functionName||'(anonyme)')+':'+(c.lineNumber+1);};
+      console.log('profil du chargement et du décompte ('+Math.round(d1-d0)+' ms) : '+Math.round(tot-inactif)+' ms de calcul, '+Math.round(inactif)+' ms au repos');
+      for(const id of Object.keys(soi).sort((a,b)=>soi[b]-soi[a]).slice(0,10)){const pile=[];for(let k=+id;k&&pile.length<12;k=par[k])pile.push(nom(k));console.log('   '+Math.round(soi[id])+' ms  '+pile.join(' ← ').slice(0,560));}
     }
     const s=der&&der.s;if(!s)throw new Error('pas d état du son');
     console.log('phase '+der.phase+' · reçus : '+JSON.stringify(s.recus)+' · images de sonImage : '+s.images+' · chauffe max : '+s.chauffeMax);
@@ -85,8 +105,9 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
     dit(!sonVu&&!s.sortie&&!s.voix,'son coupé : rien n a été bâti (aucune sortie, aucune voix)');
     const er=fautes.filter(x=>!/sw\.js|ServiceWorker|service worker|fetching the script|favicon/i.test(x));
     dit(er.length===0,'aucune exception dans la page',er.slice(0,3).join(' ‖ '));
+    if(opt.trace&&consoles.length)console.log('console de la page (avertissements, erreurs) : '+consoles.join(' ‖ '));
     console.log(ok?'LE CONTRAT EST TENU':'À REVOIR');code=ok?0:1;
   }catch(e){console.error('ÉCHEC : '+(e&&e.message||e));code=1;}
-  finally{tueChrome();}
+  finally{tueChrome();try{if(serveur&&serveur.fermer)await serveur.fermer();}catch(e){}}
   process.exit(code);
 })();
