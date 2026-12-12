@@ -82,10 +82,21 @@ etat = Bots.apresCourse(etat, { palier: 9, place: 3, bots: 7 });     // après :
 - **Le choix** : les bots sont étalés autour de lui, du bot qu'il bat presque toujours à celui qui le bat presque toujours ; en moyenne un
   bot sur deux va plus loin que lui. Options : `{difficulte: 'facile' | 'normal' | 'difficile'}`, `{sansRobot: true}`, `{graine}` (même
   joueur et même graine = mêmes bots).
-- **Bots enregistrés (multijoueur)** : enregistrer une trace par barreau et par route, puis prendre les traces des barreaux que `choisir` rend.
+- **Les classes E, D, C, B, A, S** (E la plus faible) : chaque barreau porte sa `classe`, `choisir` la rend avec chaque bot, et
+  `Bots.parClasse(echelle, index)` rend les barreaux rangés par classe. Le même barreau peut revenir plusieurs fois dans un choix :
+  `variante` (0, 1, 2…) les distingue, pour donner à chacun une autre graine de main ou une autre course enregistrée.
+- **Bots enregistrés (multijoueur)** : `echelle/classes.json` est l'échelle à plat, une ligne par barreau mesuré avec les champs d'une ligne
+  de `index.json` (`niveau`, `id`, `palierVise`, `main`, `pilote`) plus `classe`, `rang`, `palierMoyen`, `decision`, `appui`. Enregistrer
+  une trace par barreau et par route : `node outils/multi/enregistrer-bot.cjs --ecurie <ce dépôt> --pilote ml/paquet/<pilote> --palier N`
+  (`ml\usine.cmd echelle classes` affiche les chemins), puis prendre les traces des barreaux que `choisir` rend. Un bot `main: "robot"`
+  (classe S) doit être enregistré avec la main de robot : `node --require ml/usine/main-robot.js …` et `CASHCAR_MAIN_ROBOT=3,2` dans
+  l'environnement ; sans cela il roule comme la classe A.
+- **L'essai sans course** : `node ml/usine/essai-niveaux.js` fait jouer des joueurs simulés, du plus faible au plus fort, contre les bots
+  choisis, et dit s'ils finissent bien au milieu du peloton.
 - **Quand les bots progressent, rien à changer dans le jeu.** Les barreaux `tout-public`, `avance` et `expert` disent `"paquet": "<niveau>"` :
-  ils suivent le titulaire du paquet. Après une promotion, `ml\usine.cmd echelle mesurer` remesure ce qui a changé (10 à 60 min par
-  barreau) ; d'ici là `usine verifier` dit « mesure périmée » et le jeu continue avec l'ancienne mesure.
+  ils suivent le titulaire du paquet. Après une promotion, l'usine remesure toute seule ce qui a changé (10 min à 2 h par barreau ; à la
+  main : `ml\usine.cmd echelle mesurer`) et refait `classes.json` ; d'ici là `usine verifier` dit « mesure périmée » et le jeu continue
+  avec l'ancienne mesure.
 - **Ajouter un barreau** : une entrée `{rang, nom, dit, source, main}` dans `echelle.json` (`source` = un pilote du dépôt), puis `mesurer`.
 - `ml\usine.cmd echelle` affiche l'échelle. Limites dites : le barreau `expert` (main de robot) n'est pas joué en course naturelle par défaut
   (jusqu'à 3 h : `mesurer --avec-robot`) ; tant qu'il ne l'est pas, il est **posé** au palier 30 et marqué `suppose`.
