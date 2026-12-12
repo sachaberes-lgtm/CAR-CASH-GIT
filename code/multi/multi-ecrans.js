@@ -15,6 +15,7 @@ MULTI.choix=null;
   const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false};
   const el=function(id){ return document.getElementById(id); };
   const texte=function(n,s){ n.textContent=s; };
+  E.botsDits=/[?&]botsdits=1\b/.test(location.search);
   const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu'];
   /* les causes de mort du jeu (mortCause) et celles du serveur ; une cause inconnue s'affiche telle quelle */
   const CAUSES={chute:'chute',air:'chute',vide:'dans le vide',sol:'au sol',paroi:'paroi',facade:'façade',tour:'tour',pic:'pic',glace:'glace',police:'police',arret:'à l\'arrêt',
@@ -77,7 +78,8 @@ MULTI.choix=null;
       const li=document.createElement('li'); if(j.id===moi)li.className='muMoi';
       E.cellule(li,'muN',(i+1)+'.'); E.cellule(li,'muNom',j.pseudo+(j.id===moi?' (toi)':''));
       if(j.id===m.hote)E.cellule(li,'muTag muOrT','HOTE');
-      if(j.bot)E.cellule(li,'muTag','BOT'); else E.cellule(li,'muTag'+(j.pret?' muOk':''),j.pret?'PRET':'…');
+      /* (12/12, Sacha : « il faut que ça ait l'air d'être des vrais joueurs ») un bot s'affiche comme un joueur prêt ; `?botsdits=1` rend l'étiquette BOT */
+      if(j.bot&&E.botsDits)E.cellule(li,'muTag','BOT'); else E.cellule(li,'muTag'+((j.pret||j.bot)?' muOk':''),(j.pret||j.bot)?'PRET':'…');
       L.appendChild(li);
     });
     el('muHote').style.display=hote?'':'none'; el('muLancer').style.display=hote?'':'none';
@@ -100,7 +102,7 @@ MULTI.choix=null;
   E.ligne=function(L,c,moi,vainqueur){
     const li=document.createElement('li'); if(c.id===moi)li.className='muMoi';
     E.cellule(li,'muN',c.rang+'.'); E.cellule(li,'muNom',c.pseudo||E.nom(c.id));
-    if(c.bot)E.cellule(li,'muTag','BOT');
+    if(c.bot&&E.botsDits)E.cellule(li,'muTag','BOT');
     if(c.dist!=null)E.cellule(li,'muTag',c.dist+' m');
     if(vainqueur)E.cellule(li,'muTag muOrT','SURVIVANT'); else if(c.cause)E.cellule(li,'muTag',CAUSES[c.cause]||c.cause);
     L.appendChild(li);

@@ -31,23 +31,35 @@
   <li>Sur ordinateur, tiens <code>↑</code> pour accélérer, <code>←</code> <code>→</code> pour tourner.</li>
 </ol>
 
-<h2>2. Faire le parcours à la main</h2>
+<h2>2. La version Vercel</h2>
+<p id="vInfo">…</p>
+<div id="vercel" class="rang"></div>
+<p>La page vient de Vercel, les salles restent sur ce PC. Un navigateur interdit à une page publique de parler à <code>localhost</code> : il faut donc le tunnel (<code>LANCER-TUNNEL.cmd</code>). Ces liens marchent aussi sur un téléphone.</p>
+
+<h2>3. Faire le parcours à la main</h2>
 <div class="rang"><a class="b" id="main" target="_blank">Ouvrir le jeu<small>JOUER → SURVIVANT → CRÉER UNE SALLE</small></a></div>
 <p>Pour un 2e joueur sur ce PC : ouvre le même lien dans un autre navigateur (Edge si tu es dans Chrome) et tape le code de la salle. Deux onglets du même navigateur partagent la même sauvegarde et se gênent.</p>
 
-<h2>3. Les routes de bots enregistrées</h2>
+<h2>4. Les routes de bots enregistrées</h2>
 <table id="routes"><tr><th>Palier</th><th>Route</th><th>Bots</th><th>Ils tiennent (secondes)</th></tr></table>
 <p>Un bot est une vraie course du pilote entraîné, rejouée telle quelle. Un palier sans route enregistrée n'a pas de bouton.</p>
 </main>
 <script>
 (function(){
   var E=function(i){ return document.getElementById(i); },R=[];
+  var VERCEL='https://car-cash-git-multijoueur-scar1.vercel.app/jouer/',TUNNEL=null;
   var lien=function(p){ return '/?dev=1&lecon=non&plaque=0&essai=1&palier='+p+'&carte='+encodeURIComponent(E('carte').value)+'&bots='+E('bots').value; };
   var boutons=function(){
     var c=E('carte').value,P=E('paliers'); P.textContent='';
     var L=R.filter(function(r){ return r.carte===c; }).map(function(r){ return r.palier; }).filter(function(p,i,a){ return a.indexOf(p)===i; }).sort(function(a,b){ return a-b; });
     L.forEach(function(p){ var a=document.createElement('a'); a.className='b or'; a.target='_blank'; a.href=lien(p); a.textContent='PALIER '+p; P.appendChild(a); });
     if(!L.length)P.textContent='Aucune route enregistrée.';
+    var V=E('vercel'); V.textContent='';
+    if(TUNNEL){
+      var ws='wss://'+TUNNEL.replace(/^https:\/\//,'');
+      L.forEach(function(p){ var a=document.createElement('a'); a.className='b'; a.target='_blank'; a.href=VERCEL+lien(p).slice(1)+'&serveur='+encodeURIComponent(ws); a.textContent='VERCEL · PALIER '+p; V.appendChild(a); });
+      var m=document.createElement('a'); m.className='b'; m.target='_blank'; m.href=VERCEL+'?dev=1&lecon=non&plaque=0&serveur='+encodeURIComponent(ws); m.textContent='VERCEL · à la main'; V.appendChild(m);
+    }
   };
   E('main').href='/?dev=1&lecon=non&plaque=0';
   E('carte').onchange=boutons; E('bots').onchange=boutons;
@@ -59,6 +71,8 @@
   sante(); setInterval(sante,3000);
   fetch('/routes',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
     R=d.routes||[];
+    E('vInfo').textContent='Tunnel : fermé. Double-clic sur serveur-multi\\LANCER-TUNNEL.cmd, puis recharge cette page.';
+    if(d.tunnel)fetch(d.tunnel+'/sante',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(s){ if(s&&s.ok){ TUNNEL=d.tunnel; E('vInfo').textContent='Tunnel ouvert : '+d.tunnel; boutons(); } }).catch(function(){});
     var cartes=R.map(function(r){ return r.carte; }).filter(function(c,i,a){ return a.indexOf(c)===i; });
     cartes.forEach(function(c){ var o=document.createElement('option'); o.textContent=c; E('carte').appendChild(o); });
     R.slice().sort(function(a,b){ return a.palier-b.palier||a.carte.localeCompare(b.carte); }).forEach(function(r){

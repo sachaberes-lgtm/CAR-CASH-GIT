@@ -102,6 +102,18 @@ MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevien
   MULTI.viderAutres();
 };
 
+/* ===== LA VOITURE D'UN BOT (2026-12-12, Sacha : « 6 classes E, D, C, B, A, S… en fonction de chaque classe tu as des voitures différentes… comme si c'était des vrais joueurs ») =====
+   Les voitures jouables, de la plus lente à la plus rapide (maxKmh), coupées en 6 tranches : un bot de classe E roule dans la 1re, un S dans la dernière.
+   `alea` (donné par le serveur, le même chez tous) choisit dans la tranche : tout le monde voit la même voiture. La session DA lit A.classe, A.alea et
+   A.voiture pour le modèle, la couleur et la traînée. */
+MULTI.CLASSES=['E','D','C','B','A','S'];
+MULTI.voitureDeClasse=function(classe,alea){
+  if(!MULTI._parVitesse){ const L=[]; for(let i=0;i<CARS.length;i++){ const c=CARS[i]; if(c&&!c.retire&&c.shape&&c.maxKmh>0)L.push(i); } L.sort(function(a,b){ return CARS[a].maxKmh-CARS[b].maxKmh||a-b; }); MULTI._parVitesse=L; }
+  const L=MULTI._parVitesse,n=L.length,k=Math.max(0,MULTI.CLASSES.indexOf(classe)),N=MULTI.CLASSES.length; if(!n)return 0;
+  const a=Math.floor(k*n/N),b=Math.max(a+1,Math.floor((k+1)*n/N));
+  return L[a+((alea>>>0)%(b-a))];
+};
+
 /* ----- l'heure commune et le lien ----- */
 MULTI.heure=function(){ return Date.now()+MULTI.decalage; };
 MULTI.adresse=function(){
@@ -204,7 +216,7 @@ MULTI.recu=function(m){
       MULTI.appel('salle',m.salle); return;
     case 'salle':
       MULTI.salle=m;
-      for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.voiture=j.voiture; A.bot=j.bot; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant; }
+      for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.bot=j.bot; A.classe=j.classe||null; A.alea=j.alea>>>0; A.voiture=(j.bot&&j.classe)?MULTI.voitureDeClasse(j.classe,A.alea):j.voiture; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant; }
       MULTI.appel('salle',m); return;
     case 'depart': {
       MULTI.course=m; MULTI.viderAutres();
@@ -258,7 +270,7 @@ MULTI.pose=function(){
 };
 MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses cotes et à sa couleur (les vrais modèles : session DA) */
   const f=CARS[A.voiture]||CARS[0]||{},w=f.w||1.9,h=f.h||.8,l=f.l||4.2;
-  const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:A.bot?0x9aa4b0:(f.color!=null?f.color:0xff6fae)});
+  const g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:f.color!=null?f.color:0xff6fae}); /* (12/12) un bot a la couleur de SA voiture, comme un joueur : plus de gris */
   const corps=new THREE.Mesh(new THREE.BoxGeometry(w,h*.55,l),mat); corps.position.y=h*.45; g.add(corps);
   const toit=new THREE.Mesh(new THREE.BoxGeometry(w*.8,h*.4,l*.45),mat); toit.position.set(0,h*.9,-l*.05); g.add(toit);
   g.visible=false; scene.add(g); return g;

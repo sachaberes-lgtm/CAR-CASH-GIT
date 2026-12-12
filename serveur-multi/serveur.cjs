@@ -18,6 +18,7 @@ const http=require('http'),crypto=require('crypto'),fs=require('fs'),path=requir
 const zlib=require('zlib');
 const {WebSocketServer}=require('ws');
 const BOTS=require('./bots.cjs');
+const IDENT=require('./pseudos.cjs');
 const BILAN=require('./bilan.cjs');
 
 const REGLAGES={
@@ -88,7 +89,9 @@ function demarrer(options){
   function diffuser(S,o){ const txt=JSON.stringify(o); S.joueurs.forEach(function(j){ if(j.ws&&j.ws.readyState===1){ j.ws.send(txt); stats.envoyes++; } }); }
   function vue(S){
     return {t:'salle',code:S.code,hote:S.hote,phase:S.phase,max:R.maxVoitures,palier:S.palier||1,joueurs:Array.from(S.joueurs.values()).map(function(j){
-      return {id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,bot:j.bot,vivant:j.vivant,connecte:j.connecte,rang:j.rang}; })};
+      const o={id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,bot:j.bot,vivant:j.vivant,connecte:j.connecte,rang:j.rang};
+      if(j.bot){ o.classe=j.classe||'C'; o.alea=j.alea>>>0; } /* le jeu en tire la voiture du bot ; la session DA sa couleur et sa traînée */
+      return o; })};
   }
   function maj(S){ diffuser(S,vue(S)); }
   function vivants(S){ let n=0; S.joueurs.forEach(function(j){ if(j.vivant)n++; }); return n; }
@@ -112,7 +115,11 @@ function demarrer(options){
     if(!bot){ ws.j=j; ws.S=S; }
     return j;
   }
-  function nommerBots(S){ let n=0; S.joueurs.forEach(function(j){ if(j.bot)j.pseudo='BOT '+(++n); }); }
+  /* (12/12, Sacha : « il faut que ça ait l'air d'être des vrais joueurs ») un bot garde l'identité tirée à son entrée : pseudo, classe E à S, alea (pseudos.cjs) */
+  function nommerBots(S){
+    const pris=new Set(); S.joueurs.forEach(function(j){ if(!j.bot||j.alea)pris.add(String(j.pseudo||'').toUpperCase()); });
+    S.joueurs.forEach(function(j){ if(j.bot&&!j.alea){ const x=IDENT.identite(crypto.randomInt(1,4294967295),pris); j.pseudo=x.pseudo; j.classe=x.classe; j.alea=x.alea; pris.add(x.pseudo); } });
+  }
   function choisirHote(S){
     const h=S.joueurs.get(S.hote);
     if(h&&!h.bot&&h.connecte)return;
@@ -187,9 +194,17 @@ function demarrer(options){
     const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue});
     S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now();
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
+    /* LES COURSES PAR CLASSE : p.ordre range les courses enregistrées de la plus courte à la plus longue ; un bot de classe S prend dans le haut, un E dans
+       le bas, sans jamais deux fois la même tant qu'il en reste. Sans p.ordre (pas de traces) : comme avant. */
+    const prises={},traceDe=function(j){
+      if(!p.ordre||!p.ordre.length)return null;
+      const n=p.ordre.length; let k=Math.min(n-1,Math.floor((IDENT.rang(j.classe)+Math.random())/IDENT.CLASSES.length*n));
+      for(let d=0;d<n;d++){ const a=k-d,b=k+d; if(a>=0&&!prises[a]){ k=a; break; } if(b<n&&!prises[b]){ k=b; break; } }
+      prises[k]=1; return p.ordre[k];
+    };
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot;
-      j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p}):null;
+      j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p,trace:traceDe(j)}):null;
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
     dire(S.code,'chargement — palier',S.palier,'— graine',S.graine,(S.carte?'('+S.carte+') ':'')+'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':''));
@@ -401,7 +416,9 @@ function demarrer(options){
     if(chemin==='/routes'){
       BOTS.recharger(); /* un fichier de traces ajouté pendant que le serveur tourne est pris à la prochaine visite de la page d'essai */
       res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
-      return res.end(JSON.stringify({ok:true,chocs:!!R.chocs,max:R.maxVoitures,routes:BOTS.routes().map(function(r){ return {carte:r.carte,graine:r.graine,palier:r.palier,jeu:r.jeu,bots:r.bots.map(function(b){ return {nom:b.nom,dureeS:Math.round(b.duree/1000),mort:b.mort}; })}; })}));
+      /* l'adresse du dernier tunnel (journal/ADRESSE.txt, écrite par tunnel.cjs) : la page d'essai vérifie elle-même qu'elle répond encore */
+      let tunnel=null; try{ const l=fs.readFileSync(path.join(__dirname,'journal','ADRESSE.txt'),'utf8').split(/\r?\n/).filter(Boolean); const u=l[l.length-1]||''; if(/^https:\/\/[a-z0-9.-]+\/$/.test(u))tunnel=u.slice(0,-1); }catch(e){}
+      return res.end(JSON.stringify({ok:true,chocs:!!R.chocs,max:R.maxVoitures,tunnel:tunnel,routes:BOTS.routes().map(function(r){ return {carte:r.carte,graine:r.graine,palier:r.palier,jeu:r.jeu,bots:r.bots.map(function(b){ return {nom:b.nom,dureeS:Math.round(b.duree/1000),mort:b.mort}; })}; })}));
     }
     if(chemin==='/essai'||chemin==='/essai/'){
       return fs.readFile(path.join(__dirname,'essai.html'),function(e,d){ if(e){ res.writeHead(404); return res.end('essai.html manque'); } res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}); res.end(d); });

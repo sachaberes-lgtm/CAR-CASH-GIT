@@ -54,7 +54,9 @@ function plan(o){
   if(!P.length){ const m=Math.max.apply(null,L.map(function(r){ return r.bots.length; })); P=L.filter(function(r){ return r.bots.length===m; }); }
   const r=P[Math.floor(Math.random()*P.length)],choix=r.bots.map(function(_,i){ return i; });
   for(let i=choix.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)),x=choix[i]; choix[i]=choix[j]; choix[j]=x; } /* pas toujours les mêmes bots */
-  return {graine:r.graine,carte:r.carte,palier:pal,source:'traces',choix:choix};
+  /* ordre : les courses de la route, de la plus courte à la plus longue — le serveur donne les meilleures aux bots des classes hautes (pseudos.cjs) */
+  const ordre=r.bots.map(function(_,i){ return i; }).sort(function(a,b){ return r.bots[a].dist-r.bots[b].dist; });
+  return {graine:r.graine,carte:r.carte,palier:pal,source:'traces',choix:choix,ordre:ordre};
 }
 
 /* ----- un bot rejoué : la pose de sa trace à l'instant t (interpolée entre deux relevés) ----- */
@@ -94,6 +96,8 @@ function pilote(o){
   /* CHAQUE BOT PART UN PEU APRÈS LE PRÉCÉDENT (0,35 s), LE PREMIER 0,35 s APRÈS LE FEU. VU À L'ÉCRAN (10/12) : au départ tout le monde accélère en
      ligne droite du même point — les bots roulaient les uns dans les autres, et dans la caisse du joueur. Décalés dans le temps, ils restent
      exactement sur leur route, à la file. Plus de bots que de traces : la même course resservie est décalée elle aussi (retard()). */
+  /* o.trace : la course voulue pour ce bot (son rang dans la route), quand le serveur les distribue par classe ; le décalage reste celui de son index */
+  if(o.trace!=null&&o.trace>=0&&o.trace<n)return rejoue(R.bots[o.trace|0],retard(i));
   return rejoue(R.bots[choix?choix[i%n]:i%n],retard(i));
 }
 
