@@ -8,18 +8,25 @@
      3. les roues : jantes d'usine (E) → blanches de rallye (D) → … → bronze forgé (A) → OR forgé (S) ;
      4. les feux : feux d'usine (E) → … → quatre feux ronds (A) → lames de LED (S) ;
      5. le pot : un tube (E) → un gros canon (C, D) → titane (B, A) → le TRIANGLE de trois sorties (S) ;
-     6. la traînée de nitro (`fx` de la fiche) : de plus en plus vive, la S a les couleurs de la marque (rose et or).
-   Les six gabarits sont au kit poli de LÉONIE (une coque en loft à facettes, puis les pièces posées) : même repère que partout — nez en +Z,
+     6. la traînée de nitro (`fx` de la fiche) : de plus en plus vive, la S a les couleurs de la marque (rose et or) ;
+     7. LE KIT TUNING, un par caisse et de plus en plus fou (3e passe, 2026-12-12) : E l'aileron de toit levé et le capot carbone ; D la rampe de quatre
+        projecteurs, les bavettes et l'écope de toit du rallye ; C les phares escamotables levés et les grands élargisseurs vissés ; B l'aileron en anse
+        géant et les ailes gonflées ; A l'aileron en col de cygne, l'écope du capot et les ouïes ; S l'aileron à deux plans aux joues d'or, l'aileron de
+        requin et les élargisseurs carbone.
+   Les six gabarits sont au STYLE POLI du TORO NOIR (une coque en loft à grands pans, 7 pans par section, puis les pièces posées) : même repère que partout — nez en +Z,
    conducteur à GAUCHE (+X), y = 0 au sol. ⚠ la laque est la clé 'p' (la peinture de la boutique la remplace) ; les feux rouges 'L' sont posés à la poupe
    (les traînées de lumière y naissent, voir CAR_FEUX) ; chaque pot est déclaré dans ECH_POTS (la flamme de la nitro naît dans sa bouche).
    Pas une marque, pas un logo, pas une lettre de constructeur : la règle du 26/11 (LA PISTARDE). */
 /* <<<JDM>>> */
 const JDM={
   mix:(a,b,t)=>a+(b-a)*t,
-  /* L'ARCHE D'UNE ROUE : [écart au centre de la roue, hauteur du bas de caisse] — ronde, à peine évasée */
-  arche(R,jeu){const j=jeu==null?.03:jeu;return [[0,2*R+j],[R*.62,2*R+j-.035],[R*.93,R*1.18],[R+.10,.21]];},
-  /* les stations du loft : celles du dessin, plus trois de chaque côté de chaque essieu (les arches se dessinent sans marche) */
-  stations(zs,ZF,RF,ZR,RR){const o=zs.slice();for(const [w,r] of [[ZF,RF],[ZR,RR]])for(const d of [r*.62,r*.93,r+.10])o.push(+(w-d).toFixed(3),+(w+d).toFixed(3));
+  /* ===== LE STYLE POLI (2026-12-12, Sacha : « on avait un aspect beaucoup plus poli, avec beaucoup moins de facettes […] toutes plus extravagantes, mais avec
+     moins de facettes : trouve l'entre-deux ») ===== la coque à la manière du TORO NOIR : peu de tranches, de GRANDS PANS NETS, l'arche en trapèze (deux pans) ;
+     l'extravagance vient des pièces du kit (LE KIT TUNING, plus bas), en boîtes et en prismes — des volumes francs, jamais un dessin. */
+  /* L'ARCHE D'UNE ROUE, EN TRAPÈZE : [écart au centre de la roue, hauteur du bas de caisse] — le plat au-dessus du pneu, puis un pan droit de chaque côté */
+  arche(R,jeu){const j=jeu==null?.03:jeu;return [[0,2*R+j],[R*.62,2*R+j-.012],[R+.15,.21]];},
+  /* les stations du loft : celles du dessin, plus deux de chaque côté de chaque essieu (les coins du trapèze) */
+  stations(zs,ZF,RF,ZR,RR){const o=zs.slice();for(const [w,r] of [[ZF,RF],[ZR,RR]])for(const d of [r*.62,r+.15])o.push(+(w-d).toFixed(3),+(w+d).toFixed(3));
     o.sort((a,b)=>a-b);return o.filter((z,i)=>i===0||z-o[i-1]>.004);},
   /* UNE SECTION PROPRE : les hauteurs montent toujours du bas de caisse au toit (une section qui redescend retourne ses facettes) — jusqu'au point `n`
      seulement quand une aile est plus haute que le capot (C, B, S : la crête de l'aile, puis le capot qui redescend entre les deux) */
@@ -57,19 +64,23 @@ const JDM={
     const t=(a,b,c)=>{if(!a||!b||!c)return;const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
       const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*D.x+ny*D.y+nz*D.z>0)P.tri(k,a,c,b);else P.tri(k,a,b,c);};
     for(let i=0;i<G.length-1;i++)for(let j=0;j<G[i].length-1;j++){t(G[i][j],G[i+1][j],G[i+1][j+1]);t(G[i][j],G[i+1][j+1],G[i][j+1]);}},
+  /* LA MAILLE d'une forme projetée : une case tous les 9 cm environ (de 2 à 8 par côté) — la forme suit la tôle sans semer de petites facettes */
+  maille(C){const d=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),f=l=>Math.max(2,Math.min(8,Math.ceil(l/.09)));
+    return [f(Math.max(d(C[0],C[1]),d(C[3],C[2]))),f(Math.max(d(C[0],C[3]),d(C[1],C[2])))];},
   /* UNE FORME À COINS : 4 coins [x,y,z] (3 = un triangle) à peu près sur la tôle, dans l'ordre du tour ; rend son centre projeté */
-  forme(P,Co,k,coins,d,o){o=o||{};const R9=JDM.rep(d),off=o.off||.010,n=o.n||14,m=o.m||9,C=coins.map(R9.ab);if(C.length===3)C.push(C[2]);
+  forme(P,Co,k,coins,d,o){o=o||{};const R9=JDM.rep(d),off=o.off||.010,C=coins.map(R9.ab);if(C.length===3)C.push(C[2]);
+    const nm=JDM.maille(C),n=o.n||nm[0],m=o.m||nm[1];
     const G=[];for(let i=0;i<=n;i++){G[i]=[];const u=i/n;for(let j=0;j<=m;j++){const v=j/m,w=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v];
       G[i][j]=JDM.vise(Co,R9,w[0]*C[0][0]+w[1]*C[1][0]+w[2]*C[2][0]+w[3]*C[3][0],w[0]*C[0][1]+w[1]*C[1][1]+w[2]*C[2][1]+w[3]*C[3][1],off);}}
     JDM.tisse(P,k,G,R9);return G[n>>1][m>>1];},
   /* UNE FORME RONDE (ou ovale : r, ry) autour du point c [x,y,z] ; rend son centre projeté */
-  rond(P,Co,k,c,r,d,o){o=o||{};const R9=JDM.rep(d),off=o.off||.010,n=o.n||20,m=o.m||5,ry=o.ry||r,c0=R9.ab(c),G=[];
+  rond(P,Co,k,c,r,d,o){o=o||{};const R9=JDM.rep(d),off=o.off||.010,n=o.n||12,m=o.m||2,ry=o.ry||r,c0=R9.ab(c),G=[];
     for(let i=0;i<=n;i++){G[i]=[];const an=i/n*Math.PI*2;for(let j=0;j<=m;j++){const q=j/m;G[i][j]=JDM.vise(Co,R9,c0[0]+Math.cos(an)*r*q,c0[1]+Math.sin(an)*ry*q,off);}}
     JDM.tisse(P,k,G,R9);return G[0][0];},
   /* UNE LAMPE : le boîtier noir MAT (la forme du feu, posée sur la tôle ; un noir verni y reflétait le ciel en traits clairs) et sa lentille allumée, la MÊME forme un peu plus petite — un feu se lit sur
      toutes les peintures de la boutique (un phare blanc sur la caisse blanche disparaissait). `o.s` : la taille de la lentille dans son boîtier. */
   lampe(P,Co,kL,coins,d,o){o=o||{};const R9=JDM.rep(d),s=o.s||.74,C=coins.map(R9.ab),cx=C.reduce((t,p)=>t+p[0],0)/C.length,cy=C.reduce((t,p)=>t+p[1],0)/C.length,
-      n=o.n||14,m=o.m||9,sx=o.sx||s,sy=o.sy||s;
+      nm=JDM.maille(C.length===3?C.concat([C[2]]):C),n=o.n||nm[0],m=o.m||nm[1],sx=o.sx||s,sy=o.sy||s;
     JDM.forme(P,Co,o.kB||'k',coins,d,{off:.010,n:n,m:m});
     const I=C.map(p=>[cx+(p[0]-cx)*sx,cy+(p[1]-cy)*sy]);if(I.length===3)I.push(I[2]);
     const G=[];for(let i=0;i<=n;i++){G[i]=[];const u=i/n;for(let j=0;j<=m;j++){const v=j/m,w=[(1-u)*(1-v),u*(1-v),u*v,(1-u)*v];
@@ -84,6 +95,37 @@ const JDM={
      il mord dans la tôle et dans le bas de la vitre, et déborde à peine du flanc : d'un seul tenant avec la caisse (posé AU-DESSUS de l'épaule, celui
      du côté opposé flottait au-dessus de l'aile dans la révélation) */
   retro(P,sd,xw,ys,z,kc){P.box(kc||'p',.16,.08,.12,sd*(xw-.06),ys+.035,z,0,sd*.10,0);},
+  /* ===== LE KIT TUNING (2026-12-12, Sacha : « mets-les en mode tuning, comme les voitures de rallye japonaises. Chaque voiture doit avoir des éléments de
+     tuning un peu différents pour qu'elle soit vraiment épique et stylée à gagner […] qu'elles soient toutes plus extravagantes ») =====
+     Des pièces en boîtes et en prismes : de grands pans nets qui accrochent la lumière d'un seul reflet. Chaque caisse en choisit et les règle à sa façon. */
+  /* LE GRAND AILERON. o = {z : milieu de la corde · y : hauteur du plan · l : envergure · c : corde · inc : incidence (le bord d'attaque plus bas) · ep : épaisseur ·
+     kP, kV, kJ, kM : les clés du plan, du volet, des joues, des montants · lp : l'épaisseur des montants · volet : 1 = un second plan, relevé, derrière · joue : [sous le plan, au-dessus] ·
+     pieds : les x des deux montants · base : [y, z] du pied des montants (planté dans la malle) · cygne : 1 = montants en COL DE CYGNE (ils passent derrière
+     le plan et le tiennent PAR LE DESSUS, comme sur les voitures de course)} */
+  aileron(P,o){
+    const kP=o.kP||'k',kJ=o.kJ||kP,kM=o.kM||'k',inc=o.inc==null?.10:o.inc,l=o.l,c=o.c,z=o.z,y=o.y,ep=o.ep||.04,yb=o.base[0],zb=o.base[1],lp=o.lp||.032;
+    P.box(kP,l,ep,c,0,y,z,inc);
+    if(o.volet)P.box(o.kV||kP,l-.03,ep*.75,c*.40,0,y+c*.17,z-c*.50,inc+.42);
+    if(o.joue){const hb=o.joue[0],ht=o.joue[1];
+      for(const sd of [1,-1])P.prism(kJ,[[z+c*.62,y-hb],[z-c*.78,y-hb-.02],[z-c*.86,y+ht],[z+c*.28,y+ht*.50]],.024,sd*(l/2+.012));}
+    for(const x of o.pieds)for(const sd of [1,-1]){
+      if(o.cygne){const zt=z-c*.5,yh=y+ep*.5+c*.5*Math.sin(inc)*.6;
+        P.prism(kM,[[zb+.05,yb],[zb-.07,yb],[zt-.10,yh+.07],[zt+c*.40,yh+.07],[zt+c*.40,yh-.005],[zt-.02,yh-.005]],lp,sd*x);}
+      else P.prism(kM,[[zb+.07,yb],[zb-.07,yb],[z-c*.30,y],[z+c*.18,y]],lp,sd*x);}
+  },
+  /* LES ÉLARGISSEURS VISSÉS (« over-fenders ») : une bande épaisse qui suit l'arche en trapèze, posée sur le flanc et qui le déborde de `ep` —
+     W : le centre de la roue (z), R, j : son rayon et le jeu de l'arche (ceux de JDM.arche), x0 : le flanc à cette roue, h : la largeur de la bande */
+  elargi(P,k,sd,W,R,j,x0,ep,h){
+    const A=[[-(R+.15),.21],[-R*.62,2*R+j-.012],[R*.62,2*R+j-.012],[R+.15,.21]];
+    for(let i=0;i<3;i++){const a=A[i],b=A[i+1],dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy),nz=-dy/L,ny=dz/L;
+      P.box(k,ep+.03,h,L+h*.75,sd*(x0+ep/2-.015),(a[1]+b[1])/2+ny*h*.32,W+(a[0]+b[0])/2+nz*h*.32,-Math.atan2(dy,dz));}
+  },
+  /* UN CANARD : l'ailette plantée dans le coin du bouclier avant, relevée vers l'arrière, l'extrémité qui remonte */
+  canard(P,k,sd,x,y,z,l,c){P.box(k,l,.016,c||.15,sd*(x+l/2-.03),y,z,.24,sd*.18,sd*.16);},
+  /* UNE BAVETTE de rallye, derrière la roue */
+  bavette(P,k,sd,x,z,l){P.box(k,l||.22,.27,.02,sd*x,.20,z,.10,0,0);},
+  /* UN PROJECTEUR rond (la rampe de rallye) : le boîtier, la glace allumée devant */
+  projecteur(P,x,y,z,r,kL){P.cyl('k',r+.014,.07,10,x,y,z,'z');P.cyl(kL||'W',r,.012,10,x,y,z+.036,'z');},
 };
 /* <<<FIN JDM>>> */
 /* ===== LES LIGUES DU MULTIJOUEUR, LA RÉCOMPENSE (2026-12-12 ; refaite le même jour, Sacha : « elles doivent s'afficher dans la boutique, dans le grade, mission ;

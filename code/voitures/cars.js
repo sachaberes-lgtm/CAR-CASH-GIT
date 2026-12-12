@@ -269,37 +269,37 @@ const CARS=[
  /* · */
  /* · */
  /* · */
- {name:'LA GAMINE',shape:'gamine',color:0xf1efe6,accent:0xd01e2a,maxKmh:235,accel:27,turn:2.7,h:1.36,w:1.69,l:4.18,spoiler:0,rar:'rare',classe:'E', // 92 — CLASSE E : la citadine trois portes de 1997, blanche, jantes d'usine (classe-e-gamine.js)
+ {name:'LA GAMINE',shape:'gamine',color:0xf1efe6,accent:0xd01e2a,maxKmh:235,accel:27,turn:2.7,h:1.32,w:1.79,l:4.18,spoiler:0,rar:'rare',classe:'E', // 92 — CLASSE E : la citadine trois portes de 1997, blanche, jantes d'usine (classe-e-gamine.js)
   fx:{jet:0xff4a3a,core:0xfff0e8,trail:[1.25,.42,.36],light:0xff5040},
   desc:'Petite, blanche, nerveuse : elle hurle dans les tours et ne lâche rien. Toutes les grandes ont commencé comme elle.'},
  /* · */
  /* · */
  /* · */
- {name:'LA SPÉCIALE',shape:'speciale',color:0xb30c24,accent:0xf4f4f2,maxKmh:292,accel:36,turn:2.95,h:1.41,w:1.77,l:4.35,spoiler:0,rar:'rare',classe:'D', // 93 — CLASSE D : la berline de rallye de 1999, rouge, antibrouillards ronds, aileron à deux étages (classe-d-speciale.js)
+ {name:'LA SPÉCIALE',shape:'speciale',color:0xb30c24,accent:0xf4f4f2,maxKmh:292,accel:36,turn:2.95,h:1.41,w:1.83,l:4.35,spoiler:0,rar:'rare',classe:'D', // 93 — CLASSE D : la berline de rallye de 1999, rouge, antibrouillards ronds, aileron à deux étages (classe-d-speciale.js)
   fx:{jet:0x6fb6ff,core:0xffffff,trail:[.60,1.00,1.50],light:0x7ab8ff},
   desc:'Quatre portes, quatre roues motrices et un aileron de spéciale. Elle sort de la boue et elle veut la route.'},
  /* · */
  /* · */
  /* · */
- {name:'LA ROTATIVE',shape:'rotative',color:0xf7bd14,accent:0x141518,maxKmh:342,accel:42,turn:3.1,h:1.23,w:1.76,l:4.29,spoiler:0,rar:'epique',classe:'C', // 94 — CLASSE C : le coupé à moteur rotatif de 1992, jaune de compétition, aileron en arceau (classe-c-rotative.js)
+ {name:'LA ROTATIVE',shape:'rotative',color:0xf7bd14,accent:0x141518,maxKmh:342,accel:42,turn:3.1,h:1.23,w:1.93,l:4.29,spoiler:0,rar:'epique',classe:'C', // 94 — CLASSE C : le coupé à moteur rotatif de 1992, jaune de compétition, aileron en arceau (classe-c-rotative.js)
   fx:{jet:0xffb21a,core:0xfff1b0,trail:[1.50,1.05,.25],light:0xffb020},
   desc:'Pas de pistons, juste un triangle qui tourne à neuf mille tours. Jaune, basse, et elle ne demande jamais pardon.'},
  /* · */
  /* · */
  /* · */
- {name:"L'INDESTRUCTIBLE",shape:'indestructible',color:0xff5e0c,accent:0x141518,maxKmh:372,accel:48,turn:3.15,h:1.28,w:1.81,l:4.52,spoiler:0,rar:'epique',classe:'B', // 95 — CLASSE B : la GT à six en ligne de 1993, orange bonbon, aileron en anse, titane (classe-b-indestructible.js)
+ {name:"L'INDESTRUCTIBLE",shape:'indestructible',color:0xff5e0c,accent:0x141518,maxKmh:372,accel:48,turn:3.15,h:1.28,w:1.93,l:4.52,spoiler:0,rar:'epique',classe:'B', // 95 — CLASSE B : la GT à six en ligne de 1993, orange bonbon, aileron en anse, titane (classe-b-indestructible.js)
   fx:{jet:0xff6a1a,core:0xffe2b0,trail:[1.55,.60,.15],light:0xff7020},
   desc:'Six cylindres en ligne, mille chevaux en réserve et un aileron en anse. On peut tout lui demander, elle ne casse jamais.'},
  /* · */
  /* · */
  /* · */
- {name:'LA FOUDRE BLEUE',shape:'foudre',color:0x1d58c8,accent:0x141518,maxKmh:470,accel:56,turn:3.3,h:1.36,w:1.79,l:4.60,spoiler:0,rar:'legendaire',classe:'A', // 96 — CLASSE A : la GT de course de 1999, bleu de baie métallisé, carbone, jantes bronze, quatre feux ronds (classe-a-foudre.js)
+ {name:'LA FOUDRE BLEUE',shape:'foudre',color:0x1d58c8,accent:0x141518,maxKmh:470,accel:56,turn:3.3,h:1.36,w:1.86,l:4.60,spoiler:0,rar:'legendaire',classe:'A', // 96 — CLASSE A : la GT de course de 1999, bleu de baie métallisé, carbone, jantes bronze, quatre feux ronds (classe-a-foudre.js)
   fx:{jet:0x3ee8ff,core:0xe8ffff,trail:[.35,1.30,1.80],light:0x3ec8ff},
   desc:'Quatre roues motrices, quatre feux ronds, et la nuit lui appartient. Quand elle passe, tout le parking se retourne.'},
  /* · */
  /* · */
  /* · */
- {name:'LA SYMPHONIE',shape:'symphonie',color:0xb0145f,accent:0xe0b04a,maxKmh:600,accel:66,turn:3.5,h:1.22,w:1.90,l:4.51,spoiler:0,rar:'mythique',classe:'S', // 97 — CLASSE S : la supercar à V10 de 2010, nacre rose, carbone et OR — la seule MYTHIQUE du jeu (classe-s-symphonie.js)
+ {name:'LA SYMPHONIE',shape:'symphonie',color:0xb0145f,accent:0xe0b04a,maxKmh:600,accel:66,turn:3.5,h:1.22,w:2.06,l:4.51,spoiler:0,rar:'mythique',classe:'S', // 97 — CLASSE S : la supercar à V10 de 2010, nacre rose, carbone et OR — la seule MYTHIQUE du jeu (classe-s-symphonie.js)
   fx:{jet:0xff3ec8,core:0xffe7a0,trail:[1.65,.50,1.30],light:0xff4ab0},
   desc:'Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.'},
 ];

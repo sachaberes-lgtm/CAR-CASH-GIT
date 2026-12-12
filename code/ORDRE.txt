@@ -213,13 +213,13 @@ voitures/corbillard-mort.js          # LE CORBILLARD de la mort : cercueil, crâ
 voitures/retour-deuche-taxi.js         # le Taxi jaune revient (dessin d'avant le 07/10) ; la Deuche est retirée de nouveau
 voitures/aventador.js                # LE TORO NOIR : l'Aventador noire (coin d'un seul trait, prise d'air de flanc, feux en Y, sortie hexagonale)
 voitures/gt3rs.js                    # LA PISTARDE : la GT3 RS blanche aux lettres orange (phares ronds, grand aileron, barre de feux)
-voitures/classes-atelier.js          # LES SIX JAPONAISES DU MULTIJOUEUR : l'atelier commun (JDM : feux et prises projetés sur la tôle) + LES LIGUES (ligueAtteinte, dbgLigue)
-voitures/classe-e-gamine.js          # LA GAMINE (classe E) : la citadine trois portes blanche
-voitures/classe-d-speciale.js        # LA SPÉCIALE (classe D) : la berline de rallye rouge à l'aileron à deux étages
-voitures/classe-c-rotative.js        # LA ROTATIVE (classe C) : le coupé rotatif jaune
-voitures/classe-b-indestructible.js  # L'INDESTRUCTIBLE (classe B) : la GT orange à aileron en anse
-voitures/classe-a-foudre.js          # LA FOUDRE BLEUE (classe A) : la GT de course bleue aux quatre feux ronds
-voitures/classe-s-symphonie.js       # LA SYMPHONIE (classe S) : la supercar rose, noire et or — la seule mythique
+voitures/classes-atelier.js          # LES SIX JAPONAISES DU MULTIJOUEUR : l'atelier commun (JDM : coque au style poli, feux projetés sur la tôle, LE KIT TUNING) + LES LIGUES (ligueAtteinte, dbgLigue)
+voitures/classe-e-gamine.js          # LA GAMINE (classe E) : la citadine trois portes blanche, capot carbone, aileron de toit levé
+voitures/classe-d-speciale.js        # LA SPÉCIALE (classe D) : la berline de rallye rouge, rampe de projecteurs, bavettes, aileron à deux étages
+voitures/classe-c-rotative.js        # LA ROTATIVE (classe C) : le coupé rotatif jaune, phares escamotables levés, kit large vissé
+voitures/classe-b-indestructible.js  # L'INDESTRUCTIBLE (classe B) : la GT orange, aileron en anse géant, ailes gonflées
+voitures/classe-a-foudre.js          # LA FOUDRE BLEUE (classe A) : la GT de course bleue, aileron en col de cygne, écope, ouïes
+voitures/classe-s-symphonie.js       # LA SYMPHONIE (classe S) : la supercar rose, noire et or, aileron à deux plans, requin — la seule mythique
 voitures/buildcar.js                 # buildCar : construire une voiture
 voitures/plaque.js                   # la plaque d'immatriculation, le profil
 interface/vignette-moteur.js         # vignette moteur, étapes de chauffe
