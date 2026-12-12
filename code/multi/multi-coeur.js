@@ -77,12 +77,16 @@ MULTI.partir=function(){ /* bâtit la piste de la salle et lance la partie, rete
   if(!w9){ runStats.zones=0; engTier=0; coinsGot=0; prebDepPrend(rebuildMenuScene); }
   if(garageOn)closeGarage(w9);
   if(w9)resetGame(); else{ start(); try{ fireLaunchBoost(); }catch(e){} }
+  /* (2026-12-12, Sacha : « mêmes chances sur ordinateur et téléphone ») l'ACCÉLÉRATION AUTOMATIQUE pour tous, comme au téléphone ; rendue à l'arrêt */
+  if(MULTI._gazAvant==null)MULTI._gazAvant=AUTO_GAS; AUTO_GAS=true;
   MULTI._retenue=true; paused=true;
   if(!MULTI._tour){ MULTI._tour=true; try{ requestAnimationFrame(MULTI._rAF); }catch(e){} }
   return null;
 };
 MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevient le solo */
   if(MULTI._retenue){ MULTI._retenue=false; paused=false; }
+  if(MULTI._gazAvant!=null){ AUTO_GAS=MULTI._gazAvant; MULTI._gazAvant=null; }
+  MULTI.spectFin();
   MULTI.on=false; MULTI._aCharger=false;
   if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; SURV.armed=!!MULTI._survArme; MULTI._prebOn=null; MULTI._chanceOn=null; }
   MULTI.viderAutres();
@@ -287,6 +291,45 @@ MULTI.image=function(){
     MULTI._envoiA=t; MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); MULTI.mes.envoyes++;
   }
   MULTI.montrer(t);
+};
+/* ===== PAS DE PAUSE, ET LE SPECTATEUR (2026-12-12, Sacha : « oui » aux règles proposées) =====
+   · En course à plusieurs, rien ne s'arrête pour un joueur : le ⏸, Échap et P ouvrent « ABANDONNER ? » (multi-ecrans.js) au lieu de la feuille PAUSE.
+     La pause automatique (application cachée, son interrompu) reste : l'image est de toute façon figée, le serveur juge l'absence.
+   · ÉLIMINÉ, ON REGARDE LA COURSE : la caméra se pose derrière le premier (le vivant le plus loin) ; ◀ ▶ passent aux autres. On ne voit une voiture
+     que sur la piste qu'on a bâtie (A.vu) : quand la suivie la quitte, l'écran garde l'image et le classement en direct. */
+MULTI.pauseRefusee=function(){
+  if(!MULTI.on||!started||gameOver||mode==='boom'||MULTI._retenue||!MULTI.sur.abandon)return false;
+  MULTI.appel('abandon'); return true;
+};
+MULTI.distDe=function(A){ const B=A.tampon,e=B.length?B[B.length-1].e:null; return e?e[1]:0; };
+MULTI.suivables=function(){ /* les vivants, du plus loin au moins loin */
+  const l=[]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vivant&&A.tampon.length)l.push(A); }
+  return l.sort(function(a,b){ return MULTI.distDe(b)-MULTI.distDe(a); });
+};
+MULTI.spectDebut=function(){ MULTI.spect={id:null,snap:true}; MULTI.spectSuivre(0); };
+MULTI.spectSuivre=function(sens){ /* 0 : le premier ; ±1 : le suivant ou le précédent au classement */
+  if(!MULTI.spect)return null;
+  const l=MULTI.suivables(); if(!l.length){ MULTI.spect.id=null; return null; }
+  let i=l.findIndex(function(A){ return A.id===MULTI.spect.id; });
+  i=(sens===0||i<0)?0:(i+sens+l.length)%l.length;
+  if(l[i].id!==MULTI.spect.id){ MULTI.spect.id=l[i].id; MULTI.spect.snap=true; }
+  return l[i];
+};
+MULTI.spectFin=function(){ MULTI.spect=null; };
+MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une fois la partie finie : vrai = on dessine */
+  const S=MULTI.spect; if(!S||!gameOver)return false;
+  let A=S.id?MULTI.autres[S.id]:null;
+  if(!A||!A.vivant)A=MULTI.spectSuivre(0);
+  if(!A||!A.maille||!A.vu)return true; /* la suivie est hors de notre piste : on garde l'image */
+  if(!MULTI._sv){ MULTI._sv={d:new THREE.Vector3(),c:new THREE.Vector3(),v:new THREE.Vector3()}; }
+  const V=MULTI._sv,p=A.maille.position;
+  V.d.set(0,0,1).applyQuaternion(A.maille.quaternion); V.d.y=0; if(V.d.lengthSq()<1e-4)V.d.set(0,0,1); V.d.normalize(); /* l'arrière de la voiture, à plat */
+  V.c.copy(p).addScaledVector(V.d,11).y+=4.2;
+  if(S.snap||camera.position.distanceTo(V.c)>80){ camera.position.copy(V.c); S.snap=false; }
+  else camera.position.lerp(V.c,Math.min(1,(dt||.016)*6));
+  V.v.copy(p).addScaledVector(V.d,-8).y+=1.2;
+  camera.up.set(0,1,0); camera.lookAt(V.v);
+  return true;
 };
 MULTI._rAF=function(){ /* sa propre cadence : la boucle du jeu n'est pas touchée ; elle ne tourne que pendant une course */
   if(!MULTI.on){ MULTI._tour=false; return; }

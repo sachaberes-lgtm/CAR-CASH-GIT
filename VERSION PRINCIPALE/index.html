@@ -13282,6 +13282,10 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 /* en course à plusieurs, RECOMMENCER ramènerait au départ sans éliminer : la feuille de pause ne le propose plus (multi-ecrans.js pose la classe) */
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 @media (prefers-reduced-motion:reduce){#multi #muFil{transition:none}}
+/* (2026-12-12) LE SPECTATEUR : la course se voit derrière, les boutons en bas ; « ABANDONNER ? » laisse voir la course qui continue */
+#multi #muSpect{background:linear-gradient(transparent 55%,rgba(8,10,24,.75));justify-content:flex-end;padding-bottom:5vh}
+#multi #muSpect .muRang{display:flex;gap:12px}
+#multi #muSpect .muRang .muB{min-width:64px}
 </style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
      LE SQUELETTE : des écrans qui MARCHENT, sans direction artistique (elle se fait dans une autre session, avec Léo). Un seul calque, #multi, au-dessus de tout ;
@@ -13325,6 +13329,18 @@ body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
     <ol class="muListe" id="muClassement"></ol>
     <button class="muB muOr" id="muRejouer">REJOUER</button>
     <button class="muB muGris" id="muMenu">MENU</button>
+  </div>
+  <div class="muP muVoile" id="muAband">
+    <div class="muT">ABANDONNER ?</div>
+    <div class="muS">La course continue sans toi : tu seras éliminé.</div>
+    <button class="muB" id="muAbandOui">ABANDONNER</button>
+    <button class="muB muOr" id="muAbandNon">CONTINUER</button>
+  </div>
+  <div class="muP muSpect" id="muSpect">
+    <div class="muS" id="muSpectS"></div>
+    <div class="muT" id="muSpectNom"></div>
+    <div class="muRang"><button class="muB" id="muSpectG">&lt;</button><button class="muB" id="muSpectD">&gt;</button></div>
+    <button class="muB muGris" id="muSpectQuit">QUITTER</button>
   </div>
   <div class="muP" id="muPerdu">
     <div class="muT">CONNEXION PERDUE</div>
@@ -100272,7 +100288,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   if(MG.on){mgTs(7);mgPasses();} /* (lot GELS) avant le rendu */
   if(mortS9){}else
   if(PCV.fen&&PORTV.att&&!PCV.copie){}else // (2026-10-17, 3e tour) l'image d'attente du passage : l'écran est COUVERT par la fenêtre recopiée — on ne dessine pas l'ancien monde pour rien
-  if((started&&!gameOver)||lierPassesPretes()){ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : hors course, tant qu'une passe de l'image se lie, l'image d'avant reste (voir interface/vignette-moteur.js) */
+  if((started&&!gameOver)||(MULTI.on&&MULTI.camSpect(dt))||lierPassesPretes()){ /* (2026-12-12) MULTI.camSpect : éliminé, on regarde la course (multi/multi-coeur.js) ; faux en solo */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : hors course, tant qu'une passe de l'image se lie, l'image d'avant reste (voir interface/vignette-moteur.js) */
   if(POST_ON&&composer)try{if(MG.on)mgSt('rendu composer');composer.render();}catch(e){loopWarnN('rendu',e);} // ACES + bloom
   else try{if(MG.on)mgSt('rendu direct');renderer.render(scene,camera);}catch(e){loopWarnN('rendu (repli)',e);}
   flushTot(); /* (2026-11-18, lot flushtot) l'image part à la puce tout de suite, pas à la fin du rappel — voir moteur/flushtot.js ; ?sans=flushtot = comme avant */
@@ -102759,7 +102775,7 @@ if(IS_MOBILE||/[?&]touch=1/.test(location.search)){
   // clavier-souris. Fonctions NOMMÉES (pas des closures anonymes dupliquées) pour qu'un seul corps
   // serve les deux entrées — sinon la logique finit par diverger au premier changement, comme le
   // commentaire plus haut le dit déjà pour les interrupteurs eux-mêmes.
-  function gearOpenHandler(e){ if(e.cancelable)e.preventDefault(); e.stopPropagation(); if(started&&!gameOver&&mode==='boom'){if(boomSkip())uiClic('nav');else UI_SON.t=performance.now();return;} /* (2026-11-13) le ⏸ refusé au début de l'explosion ne vibre plus dans le vide : le filet des boutons muets (son/curseurs.js) rejouait le tic d'un bouton qui n'avait rien fait */ /* (passe qualité) pendant l'explosion, le ⏸ avance à l'écran de fin (comme NITRO / Entrée) au lieu d'ouvrir une pause sur une partie déjà perdue */ uiClic('nav'); panOpen(true); } // (charte, règle 8) le ⏸ sonne AVANT que la pause ne coupe le son — (2026-09-28) plus de hap(10) derrière : uiClic vibre déjà, le pouce sentait DEUX coups
+  function gearOpenHandler(e){ if(e.cancelable)e.preventDefault(); e.stopPropagation(); if(started&&!gameOver&&mode==='boom'){if(boomSkip())uiClic('nav');else UI_SON.t=performance.now();return;} /* (2026-11-13) le ⏸ refusé au début de l'explosion ne vibre plus dans le vide : le filet des boutons muets (son/curseurs.js) rejouait le tic d'un bouton qui n'avait rien fait */ /* (passe qualité) pendant l'explosion, le ⏸ avance à l'écran de fin (comme NITRO / Entrée) au lieu d'ouvrir une pause sur une partie déjà perdue */ uiClic('nav'); if(MULTI.pauseRefusee())return; panOpen(true); } // (charte, règle 8) le ⏸ sonne AVANT que la pause ne coupe le son — (2026-09-28) plus de hap(10) derrière : uiClic vibre déjà, le pouce sentait DEUX coups
   function panTapHandler(e){
     if(e.cancelable)e.preventDefault(); e.stopPropagation();
     const el=e.target&&e.target.closest?e.target.closest('.tp'):null;
@@ -103520,7 +103536,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
     if(PROF[mCur]&&surAccueilCiel()){mTap('back',null);return;} // (2026-10-17) une page posée sur l'accueil-atelier : Échap = son RETOUR
     if(garageOn||(typeof stallOn!=='undefined'&&stallOn))return; // l'atelier et l'étal ont déjà leur Échap
     if(started&&!gameOver&&mode==='boom'){boomSkip();return;} /* (2026-12-09, passe debug Vercel) Échap pendant l'explosion : comme P et le ⏸ (voir __panBascule, gearOpenHandler), il avance à l'écran de fin au lieu d'ouvrir une feuille PAUSE qui ne fige rien (togglePause la refuse) et restait par-dessus l'écran de mort et la seconde chance */
-    if(started&&!gameOver){panOpen(true);hap(10);return;}
+    if(started&&!gameOver){if(MULTI.pauseRefusee())return;panOpen(true);hap(10);return;}
     if(overlay.style.display!=='none'&&PROF[mCur])mTap('back',null);
   });
   // (2026-09-28) DEUX PORTES POUR LE CODE HORS DE CE BLOC (mGo et panOpen y sont en portée de bloc, 'use strict') :
@@ -103533,7 +103549,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
     if(window.__setPause)return; // (2026-10-14, charte 6) les réglages complets sont ouverts par-dessus la pause : P ne reprend pas la course dessous
     if(pan&&pan.classList.contains('open')&&!pan.classList.contains('sortant')){panOpen(false,true);return;} // comme REPRENDRE : le 3-2-1
     if(started&&!gameOver&&mode==='boom'){boomSkip();return;} // (passe qualité) P / Échap pendant l'explosion : comme le ⏸ (voir gearOpenHandler)
-    if(started&&!gameOver){panOpen(true);hap(10);}
+    if(started&&!gameOver){if(MULTI.pauseRefusee())return;panOpen(true);hap(10);}
   };
   mGo('home');
 }
@@ -104278,12 +104294,16 @@ MULTI.partir=function(){ /* bâtit la piste de la salle et lance la partie, rete
   if(!w9){ runStats.zones=0; engTier=0; coinsGot=0; prebDepPrend(rebuildMenuScene); }
   if(garageOn)closeGarage(w9);
   if(w9)resetGame(); else{ start(); try{ fireLaunchBoost(); }catch(e){} }
+  /* (2026-12-12, Sacha : « mêmes chances sur ordinateur et téléphone ») l'ACCÉLÉRATION AUTOMATIQUE pour tous, comme au téléphone ; rendue à l'arrêt */
+  if(MULTI._gazAvant==null)MULTI._gazAvant=AUTO_GAS; AUTO_GAS=true;
   MULTI._retenue=true; paused=true;
   if(!MULTI._tour){ MULTI._tour=true; try{ requestAnimationFrame(MULTI._rAF); }catch(e){} }
   return null;
 };
 MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevient le solo */
   if(MULTI._retenue){ MULTI._retenue=false; paused=false; }
+  if(MULTI._gazAvant!=null){ AUTO_GAS=MULTI._gazAvant; MULTI._gazAvant=null; }
+  MULTI.spectFin();
   MULTI.on=false; MULTI._aCharger=false;
   if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; SURV.armed=!!MULTI._survArme; MULTI._prebOn=null; MULTI._chanceOn=null; }
   MULTI.viderAutres();
@@ -104489,6 +104509,45 @@ MULTI.image=function(){
   }
   MULTI.montrer(t);
 };
+/* ===== PAS DE PAUSE, ET LE SPECTATEUR (2026-12-12, Sacha : « oui » aux règles proposées) =====
+   · En course à plusieurs, rien ne s'arrête pour un joueur : le ⏸, Échap et P ouvrent « ABANDONNER ? » (multi-ecrans.js) au lieu de la feuille PAUSE.
+     La pause automatique (application cachée, son interrompu) reste : l'image est de toute façon figée, le serveur juge l'absence.
+   · ÉLIMINÉ, ON REGARDE LA COURSE : la caméra se pose derrière le premier (le vivant le plus loin) ; ◀ ▶ passent aux autres. On ne voit une voiture
+     que sur la piste qu'on a bâtie (A.vu) : quand la suivie la quitte, l'écran garde l'image et le classement en direct. */
+MULTI.pauseRefusee=function(){
+  if(!MULTI.on||!started||gameOver||mode==='boom'||MULTI._retenue||!MULTI.sur.abandon)return false;
+  MULTI.appel('abandon'); return true;
+};
+MULTI.distDe=function(A){ const B=A.tampon,e=B.length?B[B.length-1].e:null; return e?e[1]:0; };
+MULTI.suivables=function(){ /* les vivants, du plus loin au moins loin */
+  const l=[]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vivant&&A.tampon.length)l.push(A); }
+  return l.sort(function(a,b){ return MULTI.distDe(b)-MULTI.distDe(a); });
+};
+MULTI.spectDebut=function(){ MULTI.spect={id:null,snap:true}; MULTI.spectSuivre(0); };
+MULTI.spectSuivre=function(sens){ /* 0 : le premier ; ±1 : le suivant ou le précédent au classement */
+  if(!MULTI.spect)return null;
+  const l=MULTI.suivables(); if(!l.length){ MULTI.spect.id=null; return null; }
+  let i=l.findIndex(function(A){ return A.id===MULTI.spect.id; });
+  i=(sens===0||i<0)?0:(i+sens+l.length)%l.length;
+  if(l[i].id!==MULTI.spect.id){ MULTI.spect.id=l[i].id; MULTI.spect.snap=true; }
+  return l[i];
+};
+MULTI.spectFin=function(){ MULTI.spect=null; };
+MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une fois la partie finie : vrai = on dessine */
+  const S=MULTI.spect; if(!S||!gameOver)return false;
+  let A=S.id?MULTI.autres[S.id]:null;
+  if(!A||!A.vivant)A=MULTI.spectSuivre(0);
+  if(!A||!A.maille||!A.vu)return true; /* la suivie est hors de notre piste : on garde l'image */
+  if(!MULTI._sv){ MULTI._sv={d:new THREE.Vector3(),c:new THREE.Vector3(),v:new THREE.Vector3()}; }
+  const V=MULTI._sv,p=A.maille.position;
+  V.d.set(0,0,1).applyQuaternion(A.maille.quaternion); V.d.y=0; if(V.d.lengthSq()<1e-4)V.d.set(0,0,1); V.d.normalize(); /* l'arrière de la voiture, à plat */
+  V.c.copy(p).addScaledVector(V.d,11).y+=4.2;
+  if(S.snap||camera.position.distanceTo(V.c)>80){ camera.position.copy(V.c); S.snap=false; }
+  else camera.position.lerp(V.c,Math.min(1,(dt||.016)*6));
+  V.v.copy(p).addScaledVector(V.d,-8).y+=1.2;
+  camera.up.set(0,1,0); camera.lookAt(V.v);
+  return true;
+};
 MULTI._rAF=function(){ /* sa propre cadence : la boucle du jeu n'est pas touchée ; elle ne tourne que pendant une course */
   if(!MULTI.on){ MULTI._tour=false; return; }
   try{ requestAnimationFrame(MULTI._rAF); }catch(e){ MULTI._tour=false; }
@@ -104606,7 +104665,7 @@ MULTI.choix=null;
   const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false};
   const el=function(id){ return document.getElementById(id); };
   const texte=function(n,s){ n.textContent=s; };
-  const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu'];
+  const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu','muAband','muSpect'];
   /* les causes de mort du jeu (mortCause) et celles du serveur ; une cause inconnue s'affiche telle quelle */
   const CAUSES={chute:'chute',air:'chute',vide:'dans le vide',sol:'au sol',paroi:'paroi',facade:'façade',tour:'tour',pic:'pic',glace:'glace',police:'police',arret:'à l\'arrêt',
     /* les morts propres aux cartes (les mêmes clés que la table de l'écran de fin du jeu, moteur/mobile-tactile.js) : un bot enregistré peut mourir de toutes */
@@ -104634,7 +104693,7 @@ MULTI.choix=null;
     if(gameOver&&!ecranWipe._on){ try{ ecranWipe(function(){ try{ accueilRetour(); }catch(e){ console.warn('MULTI menu',e); } try{ if(window.__mGo)window.__mGo('home'); }catch(e){} }); }catch(e){ console.warn('MULTI menu',e); } }
     else if((gameOver||mode==='boom')&&(n|0)<12)setTimeout(function(){ E.versMenu((n|0)+1); },400);
   };
-  E.sortir=function(){ clearInterval(E.minuterie); MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.montre(null); E.versMenu(); };
+  E.sortir=function(){ E.spectStop(); clearInterval(E.minuterie); MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.montre(null); E.versMenu(); };
 
   /* ----- JOUER : le choix du mode ----- */
   MULTI.choix=function(suite){
@@ -104686,7 +104745,7 @@ MULTI.choix=null;
     const k=tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1, r=Math.max(0,Math.ceil((c.premier+k*c.pas-tc)/1000));
     return ' · COUPERET '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
   };
-  E.vie=function(){ texte(el('muVie'),'EN VIE '+E.vivants+' / '+E.total+E.couperet()); E.rafraichir(); };
+  E.vie=function(){ texte(el('muVie'),'EN VIE '+E.vivants+' / '+E.total+E.couperet()); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
   E.decompte=function(){
     const r=(MULTI.on&&MULTI.course&&MULTI.course.t0)?MULTI.course.t0-MULTI.heure():0;
     if(r<=0){ clearInterval(E.minuterie); E.parti=true; if(E.ouvert==='muCharge')E.montre(null); E.vie(); E.minuterie=setInterval(function(){ if(MULTI.on)E.vie(); else clearInterval(E.minuterie); },250); return; }
@@ -104730,12 +104789,12 @@ MULTI.choix=null;
   MULTI.sur.elimine=function(m){
     const moi=MULTI.moi&&MULTI.moi.id;
     E.vivants=m.vivants; E.sortis.push({id:m.id,rang:m.rang,cause:m.cause});
-    if(m.id===moi){ E.mort=true; setTimeout(function(){ if(MULTI.on&&E.mort)E.attenteFin(); },1500); }
+    if(m.id===moi){ E.mort=true; if(E.ouvert==='muAband')E.montre(null); setTimeout(function(){ if(MULTI.on&&E.mort)E.spectateur(0); },1500); }
     else{ E.annonce(E.nom(m.id)+' éliminé'); if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin(); }
     E.vie();
   };
   MULTI.sur.fin=function(m){
-    clearInterval(E.minuterie);
+    clearInterval(E.minuterie); E.spectStop();
     const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; }),L=el('muClassement');
     texte(el('muFinT'),mien&&mien.rang===1?'VICTOIRE !':'COURSE TERMINEE');
     texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
@@ -104754,6 +104813,28 @@ MULTI.choix=null;
     E.montre('muPerdu');
   };
 
+  /* ----- (2026-12-12) PAS DE PAUSE : « ABANDONNER ? », la course continue derrière ----- */
+  MULTI.sur.abandon=function(){ if(!E.ouvert&&!E.mort)E.montre('muAband'); };
+  /* ----- (2026-12-12) ÉLIMINÉ, ON REGARDE LA COURSE (multi-coeur.js : MULTI.camSpect) ----- */
+  E.spectateur=function(n){
+    if(!MULTI.on||!E.mort)return;
+    if(!gameOver){ if((n|0)<12)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
+    if(!MULTI.suivables().length){ E.attenteFin(); return; }
+    E.overlayAvant=overlay.style.display; overlay.style.display='none'; /* l'écran de mort du solo se range : on voit la course */
+    MULTI.spectDebut(); E.spectTexte(); E.montre('muSpect');
+  };
+  E.spectStop=function(){
+    if(!MULTI.spect&&E.overlayAvant==null)return;
+    MULTI.spectFin(); if(E.overlayAvant!=null){ overlay.style.display=E.overlayAvant||'flex'; E.overlayAvant=null; }
+  };
+  E.spectTexte=function(){
+    const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; }),l=MULTI.suivables();
+    const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1;
+    texte(el('muSpectS'),(mien?'Tu finis '+E.rang(mien.rang)+'. ':'')+'EN VIE '+E.vivants+' / '+E.total+E.couperet());
+    texte(el('muSpectNom'),i<0?'SPECTATEUR':'TU REGARDES '+(l[i].pseudo||E.nom(l[i].id))+' ('+E.rang(i+1)+')');
+  };
+  E.spectPas=function(s){ MULTI.spectSuivre(s); E.spectTexte(); };
+
   /* ----- les boutons (un seul écouteur) ----- */
   const ACTIONS={
     muSolo:function(){ const f=E.suite; E.suite=null; E.montre(null); E.solo=true; try{ if(f)f(); }finally{ E.solo=false; } },
@@ -104769,7 +104850,12 @@ MULTI.choix=null;
     muQuitter:function(){ E.sortir(); },
     muRejouer:function(){ MULTI.retour(); },
     muMenu:function(){ E.sortir(); },
-    muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); }
+    muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); },
+    muAbandNon:function(){ E.montre(null); },
+    muAbandOui:function(){ E.montre(null); MULTI.solder(); },
+    muSpectG:function(){ E.spectPas(-1); },
+    muSpectD:function(){ E.spectPas(1); },
+    muSpectQuit:function(){ E.spectStop(); E.sortir(); }
   };
   R.addEventListener('click',function(e){
     const b=e.target&&e.target.closest?e.target.closest('button'):null;
@@ -104788,7 +104874,8 @@ MULTI.choix=null;
     const id=e.target&&e.target.id;
     if(e.key==='Enter'&&id==='muCode'){ e.preventDefault(); ACTIONS.muRejoindre(); }
     else if(e.key==='Enter'&&id==='muPseudo'){ e.preventDefault(); e.target.blur(); }
-    else if(e.key==='Escape'){ if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour(); }
+    else if(e.key==='Escape'){ if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon(); }
+    else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
   },true);
 })();
 // ============================================================================

@@ -15,7 +15,7 @@ MULTI.choix=null;
   const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false};
   const el=function(id){ return document.getElementById(id); };
   const texte=function(n,s){ n.textContent=s; };
-  const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu'];
+  const PANNEAUX=['muChoix','muEntree','muSalle','muCharge','muFin','muPerdu','muAband','muSpect'];
   /* les causes de mort du jeu (mortCause) et celles du serveur ; une cause inconnue s'affiche telle quelle */
   const CAUSES={chute:'chute',air:'chute',vide:'dans le vide',sol:'au sol',paroi:'paroi',facade:'façade',tour:'tour',pic:'pic',glace:'glace',police:'police',arret:'à l\'arrêt',
     /* les morts propres aux cartes (les mêmes clés que la table de l'écran de fin du jeu, moteur/mobile-tactile.js) : un bot enregistré peut mourir de toutes */
@@ -43,7 +43,7 @@ MULTI.choix=null;
     if(gameOver&&!ecranWipe._on){ try{ ecranWipe(function(){ try{ accueilRetour(); }catch(e){ console.warn('MULTI menu',e); } try{ if(window.__mGo)window.__mGo('home'); }catch(e){} }); }catch(e){ console.warn('MULTI menu',e); } }
     else if((gameOver||mode==='boom')&&(n|0)<12)setTimeout(function(){ E.versMenu((n|0)+1); },400);
   };
-  E.sortir=function(){ clearInterval(E.minuterie); MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.montre(null); E.versMenu(); };
+  E.sortir=function(){ E.spectStop(); clearInterval(E.minuterie); MULTI.quitter(); if(MULTI.on)MULTI.arreter(); E.salle=null; E.parti=false; E.montre(null); E.versMenu(); };
 
   /* ----- JOUER : le choix du mode ----- */
   MULTI.choix=function(suite){
@@ -95,7 +95,7 @@ MULTI.choix=null;
     const k=tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1, r=Math.max(0,Math.ceil((c.premier+k*c.pas-tc)/1000));
     return ' · COUPERET '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
   };
-  E.vie=function(){ texte(el('muVie'),'EN VIE '+E.vivants+' / '+E.total+E.couperet()); E.rafraichir(); };
+  E.vie=function(){ texte(el('muVie'),'EN VIE '+E.vivants+' / '+E.total+E.couperet()); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
   E.decompte=function(){
     const r=(MULTI.on&&MULTI.course&&MULTI.course.t0)?MULTI.course.t0-MULTI.heure():0;
     if(r<=0){ clearInterval(E.minuterie); E.parti=true; if(E.ouvert==='muCharge')E.montre(null); E.vie(); E.minuterie=setInterval(function(){ if(MULTI.on)E.vie(); else clearInterval(E.minuterie); },250); return; }
@@ -139,12 +139,12 @@ MULTI.choix=null;
   MULTI.sur.elimine=function(m){
     const moi=MULTI.moi&&MULTI.moi.id;
     E.vivants=m.vivants; E.sortis.push({id:m.id,rang:m.rang,cause:m.cause});
-    if(m.id===moi){ E.mort=true; setTimeout(function(){ if(MULTI.on&&E.mort)E.attenteFin(); },1500); }
+    if(m.id===moi){ E.mort=true; if(E.ouvert==='muAband')E.montre(null); setTimeout(function(){ if(MULTI.on&&E.mort)E.spectateur(0); },1500); }
     else{ E.annonce(E.nom(m.id)+' éliminé'); if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin(); }
     E.vie();
   };
   MULTI.sur.fin=function(m){
-    clearInterval(E.minuterie);
+    clearInterval(E.minuterie); E.spectStop();
     const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; }),L=el('muClassement');
     texte(el('muFinT'),mien&&mien.rang===1?'VICTOIRE !':'COURSE TERMINEE');
     texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
@@ -163,6 +163,28 @@ MULTI.choix=null;
     E.montre('muPerdu');
   };
 
+  /* ----- (2026-12-12) PAS DE PAUSE : « ABANDONNER ? », la course continue derrière ----- */
+  MULTI.sur.abandon=function(){ if(!E.ouvert&&!E.mort)E.montre('muAband'); };
+  /* ----- (2026-12-12) ÉLIMINÉ, ON REGARDE LA COURSE (multi-coeur.js : MULTI.camSpect) ----- */
+  E.spectateur=function(n){
+    if(!MULTI.on||!E.mort)return;
+    if(!gameOver){ if((n|0)<12)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
+    if(!MULTI.suivables().length){ E.attenteFin(); return; }
+    E.overlayAvant=overlay.style.display; overlay.style.display='none'; /* l'écran de mort du solo se range : on voit la course */
+    MULTI.spectDebut(); E.spectTexte(); E.montre('muSpect');
+  };
+  E.spectStop=function(){
+    if(!MULTI.spect&&E.overlayAvant==null)return;
+    MULTI.spectFin(); if(E.overlayAvant!=null){ overlay.style.display=E.overlayAvant||'flex'; E.overlayAvant=null; }
+  };
+  E.spectTexte=function(){
+    const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; }),l=MULTI.suivables();
+    const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1;
+    texte(el('muSpectS'),(mien?'Tu finis '+E.rang(mien.rang)+'. ':'')+'EN VIE '+E.vivants+' / '+E.total+E.couperet());
+    texte(el('muSpectNom'),i<0?'SPECTATEUR':'TU REGARDES '+(l[i].pseudo||E.nom(l[i].id))+' ('+E.rang(i+1)+')');
+  };
+  E.spectPas=function(s){ MULTI.spectSuivre(s); E.spectTexte(); };
+
   /* ----- les boutons (un seul écouteur) ----- */
   const ACTIONS={
     muSolo:function(){ const f=E.suite; E.suite=null; E.montre(null); E.solo=true; try{ if(f)f(); }finally{ E.solo=false; } },
@@ -178,7 +200,12 @@ MULTI.choix=null;
     muQuitter:function(){ E.sortir(); },
     muRejouer:function(){ MULTI.retour(); },
     muMenu:function(){ E.sortir(); },
-    muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); }
+    muPerduOk:function(){ E.montre(null); if(gameOver)E.versMenu(); },
+    muAbandNon:function(){ E.montre(null); },
+    muAbandOui:function(){ E.montre(null); MULTI.solder(); },
+    muSpectG:function(){ E.spectPas(-1); },
+    muSpectD:function(){ E.spectPas(1); },
+    muSpectQuit:function(){ E.spectStop(); E.sortir(); }
   };
   R.addEventListener('click',function(e){
     const b=e.target&&e.target.closest?e.target.closest('button'):null;
@@ -197,6 +224,7 @@ MULTI.choix=null;
     const id=e.target&&e.target.id;
     if(e.key==='Enter'&&id==='muCode'){ e.preventDefault(); ACTIONS.muRejoindre(); }
     else if(e.key==='Enter'&&id==='muPseudo'){ e.preventDefault(); e.target.blur(); }
-    else if(e.key==='Escape'){ if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour(); }
+    else if(e.key==='Escape'){ if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon(); }
+    else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
   },true);
 })();
