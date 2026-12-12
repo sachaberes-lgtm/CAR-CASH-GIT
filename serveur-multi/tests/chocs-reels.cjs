@@ -51,13 +51,17 @@ function Jeu(url,nom){
     const a15=await A.quand('bilan',20000),b15=await B.quand('bilan',20000),n1=a15.chocs.length;
     controle('chacun sur sa ligne, écartés de plus de 2,9 m : aucun choc',a15.chocs.length===a1.chocs.length&&b15.chocs.length===b1.chocs.length&&Math.abs(a1.lat-b1.lat)>2.9&&Math.abs(a15.lat-b15.lat)>2.9,'en travers : '+a15.lat.toFixed(2)+' m et '+b15.lat.toFixed(2)+' m · chocs avant '+a1.chocs.length);
     A.dire({c:'ligne',v:-.3}); B.dire({c:'ligne',v:.3}); await attendre(Math.max(4,DUREE-8)*1000);
+    /* (2026-12-12) on les écarte avant de compter : aucun choc en route entre le bilan des jeux et le compte du serveur */
+    A.dire({c:'ligne',v:-2.6}); B.dire({c:'ligne',v:2.6}); await attendre(2500);
     delete A.vus.bilan; delete B.vus.bilan; A.dire({c:'bilan'}); B.dire({c:'bilan'}); await attendre(700);
     const a2=await A.quand('bilan',20000),b2=await B.quand('bilan',20000);
     const na=a2.chocs.length,nb=b2.chocs.length,st=S.stats;
     console.log('  chocs : retenus par le serveur '+(st.chocs|0)+' · refusés '+(st.chocsRefuses|0)+' · reçus GAUCHE '+na+' / DROITE '+nb+' · signalés GAUCHE '+a2.chocsDits+' / DROITE '+b2.chocsDits);
     controle('en revenant au milieu ils se touchent',na>n1&&nb>n1,'chocs depuis le rapprochement : '+(na-n1));
     controle('chaque choc retenu arrive aux deux',na===nb&&na===(st.chocs|0));
-    controle('un seul choc par contact (les doublons sont refusés par le serveur)',a2.chocsDits+b2.chocsDits>=na&&(st.chocs|0)<=Math.max(a2.chocsDits,b2.chocsDits));
+    /* (2026-12-12) un contact peut n'être signalé que par un des deux (l'autre le voit déjà repoussé) : on vérifie qu'aucun contact ne donne DEUX chocs (1 s de protection entre deux) */
+    const ecarts=a2.chocs.slice(1).map(function(c,i){ return c.a-a2.chocs[i].a; }),ecMin=ecarts.length?Math.min.apply(null,ecarts):1e9;
+    controle('un seul choc par contact (les doublons sont refusés par le serveur)',a2.chocsDits+b2.chocsDits>=(st.chocs|0)&&ecMin>=900,'signalés '+(a2.chocsDits+b2.chocsDits)+' · retenus '+(st.chocs|0)+' · plus court écart entre deux chocs '+(ecarts.length?Math.round(ecMin)+' ms':'—'));
     const pa=a2.chocs[n1],pb=b2.chocs[n1];
     if(pa&&pb){
       controle('ils sont poussés en sens opposés',pa.signe===-pb.signe&&pa.signe!==0,'GAUCHE '+pa.signe+' · DROITE '+pb.signe);

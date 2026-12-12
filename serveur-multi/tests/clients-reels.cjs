@@ -14,7 +14,7 @@ const os=require('os'),path=require('path'),{fork}=require('child_process');
 try{ os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
 const {demarrer}=require('../serveur.cjs');
 const arg=function(n,d){ const i=process.argv.indexOf('--'+n); return i>0?process.argv[i+1]:d; };
-const N=Math.max(3,+arg('clients',4)),FEN=Math.max(4,+arg('fenetre',8))*1000,IPS=+arg('ips',30),REPRISE=3000;
+const N=Math.max(3,+arg('clients',4)),FEN=Math.max(4,+arg('fenetre',8))*1000,IPS=+arg('ips',30),REPRISE=3000,LATENCE=Math.max(0,+arg('latence',0)|0); /* --latence : ms ajoutées dans chaque sens, chez chaque client (un réseau lent simulé) */
 const CARTES=['nuages','ville','espace']; /* les cartes légères à bâtir : voir client-reel.cjs */
 const dormir=function(ms){ return new Promise(function(ok){ setTimeout(ok,ms); }); };
 const controles=[];
@@ -23,7 +23,7 @@ function centile(a,p){ if(!a.length)return NaN; const b=a.slice().sort(function(
 
 function Client(i,url){
   const c={i:i,nom:'c'+i,id:null,vues:{},attentes:[],mort:null,vivantProc:true,erreurs:[],pannes:[]};
-  c.p=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:url,nom:c.nom,ips:IPS,cartes:CARTES,allege:i===N-1,cible:[0,1.6,-1.6,.8,-.8,2.2][i%6]})],{stdio:['ignore','ignore','pipe','ipc']});
+  c.p=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:url,nom:c.nom,ips:IPS,cartes:CARTES,allege:i===N-1,cible:[0,1.6,-1.6,.8,-.8,2.2][i%6],latence:LATENCE})],{stdio:['ignore','ignore','pipe','ipc']});
   c.p.stderr.on('data',function(d){ /* le bruit connu du faux navigateur (préambule, écran d'accueil sans DOM) n'est pas une panne */
     const s=String(d).split(/\r?\n/).filter(function(l){ return l.trim()&&!/preambule|^hub :|^\s+at |CASH CAR — build/.test(l); }).join(' ').trim(); if(s&&c.pannes.length<3)c.pannes.push(s.slice(0,300)); });
   c.p.on('exit',function(){ c.vivantProc=false; });
@@ -53,7 +53,7 @@ function auTemps(v,T){ /* la vraie position d'une caisse à l'instant T, entre d
   /* coeurMs long : un jeu sans écran qui bâtit sa piste a le fil gelé et ne répond pas au battement (un navigateur y répond tout seul, hors du fil du jeu) */
   const S=await demarrer({port:0,repriseMs:REPRISE,coeurMs:30000,chargeMaxMs:60000,cartes:CARTES,silence:true});
   const url='ws://127.0.0.1:'+S.port;
-  console.log('VRAIS CLIENTS — '+N+' jeux sans écran dans une salle, '+IPS+' images/s, fenêtre de mesure '+(FEN/1000)+' s (port '+S.port+')');
+  console.log('VRAIS CLIENTS — '+N+' jeux sans écran dans une salle, '+IPS+' images/s, fenêtre de mesure '+(FEN/1000)+' s'+(LATENCE?', réseau lent simulé : '+LATENCE+' ms dans chaque sens':'')+' (port '+S.port+')');
   const C=[]; for(let i=0;i<N;i++)C.push(Client(i,url));
   const charges=await Promise.all(C.map(function(c){ return c.attendre('charge',180000); }));
   console.log('  jeu chargé dans les '+N+' processus en '+Math.max.apply(null,charges.map(function(m){ return m.ms; }))+' ms au plus, dont la 1re construction (échauffement) '+charges.map(function(m){ return m.msChauffe; }).join('/')+' ms');
@@ -109,26 +109,36 @@ function auTemps(v,T){ /* la vraie position d'une caisse à l'instant T, entre d
   const Bq=Promise.all(vivants.map(function(c){ return c.attendre('bilan',20000); }));
   vivants.forEach(function(c){ c.dire({c:'bilan'}); }); const B=await Bq;
   const parId={}; vivants.forEach(function(c,k){ parId[c.id]={c:c,b:B[k]}; });
-  const ecarts=[],delais=[],vit=[],cad=[]; let affiches=0;
+  const ecarts=[],presents=[],delais=[],vit=[],cad=[]; let affiches=0;
   B.forEach(function(b,k){
     const f0=t0+1000,f1=b.fen?b.fen.a:t0+FEN,fenV=b.vrai.filter(function(v){ return v[0]>=f0&&v[0]<=f1; });
     if(b.fen&&b.libere&&!(vivants[k].mort&&vivants[k].mort.a<b.fen.a))cad.push(b.fen.envoyes/((b.fen.a-b.libere.a)/1000));
     for(let i=IPS;i<fenV.length;i+=IPS){ const p=fenV[i-IPS],q=fenV[i],dt=(q[0]-p[0])/1000; if(dt>0)vit.push(Math.hypot(q[1]-p[1],q[2]-p[2],q[3]-p[3])/dt); }
-    for(const id in b.aff){ const cible=parId[id]; if(!cible)continue; for(const a of b.aff[id]){ if(a[0]<f0||a[0]>f1)continue; affiches++; const v=auTemps(cible.b.vrai,a[0]); if(v)ecarts.push(Math.hypot(a[1]-v[0],a[2]-v[1],a[3]-v[2])); } }
+    for(const id in b.aff){ const cible=parId[id]; if(!cible)continue; for(const a of b.aff[id]){ if(a[0]<f0||a[0]>f1)continue; affiches++; const v=auTemps(cible.b.vrai,a[0]); if(v)ecarts.push(Math.hypot(a[1]-v[0],a[2]-v[1],a[3]-v[2]));
+      /* M22 : la caisse montrée contre la vraie place de l'autre À L'INSTANT OÙ ON LA MONTRE (ce que voit le joueur au moment d'un contact) */
+      const w=a[4]!=null?auTemps(cible.b.vrai,a[4]):null; if(w)presents.push(Math.hypot(a[1]-w[0],a[2]-w[1],a[3]-w[2])); } }
     for(const an of b.annonces){ const cible=parId[an.id]; if(cible&&cible.c.mort&&an.cause!=='deconnexion')delais.push(an.a-cible.c.mort.a); }
   });
   const vMed=centile(vit,.5);
+  /* --sortie fichier.json : les bilans bruts (vraies positions, positions montrées, états reçus), pour étudier l'affichage hors ligne */
+  if(arg('sortie',null)){ const ids=vivants.map(function(c){ return c.id; }); require('fs').writeFileSync(arg('sortie'),JSON.stringify({t0:t0,fen:FEN,ids:ids,B:B})); console.log('  bilans écrits dans '+arg('sortie')); }
   console.log('MESURES (fenêtre de '+((FEN-1000)/1000)+' s après le départ) :');
   console.log('  le départ vu par c0 (ms depuis « depart ») : '+B[0].jal);
   console.log('  c0 à la fin de la fenêtre : '+JSON.stringify(B[0].fen).slice(0,420));
   console.log('  retenue avant le départ : au plus '+Math.max.apply(null,B.map(function(b){ return b.sAvantDepart; })).toFixed(2)+' m parcourus · horloges calées à '+B.map(function(b){ return b.decalage+' ms'; }).join(', ')+' du serveur · plus long gel du fil en course : '+B.map(function(b){ return b.trouMax; }).join(' / ')+' ms');
   console.log('  poses envoyées : '+cad.map(function(x){ return x.toFixed(1); }).join(' / ')+' par seconde (visé 15) · vitesse médiane '+vMed.toFixed(0)+' m/s ('+(vMed*3.6).toFixed(0)+' km/h)');
   console.log('  adversaires affichés : '+affiches+' images, dont '+ecarts.length+' comparées à la vraie position au même instant');
-  console.log('  écart affiché ↔ vrai : moyenne '+(ecarts.reduce(function(a,b){ return a+b; },0)/Math.max(1,ecarts.length)).toFixed(2)+' m · p95 '+centile(ecarts,.95).toFixed(2)+' m · max '+Math.max.apply(null,ecarts.length?ecarts:[NaN]).toFixed(2)+' m (120 ms de retard voulu = '+(vMed*.12).toFixed(1)+' m derrière le direct)');
+  console.log('  écart affiché ↔ vrai à l\'instant qu\'elle représente : moyenne '+(ecarts.reduce(function(a,b){ return a+b; },0)/Math.max(1,ecarts.length)).toFixed(2)+' m · p95 '+centile(ecarts,.95).toFixed(2)+' m · max '+Math.max.apply(null,ecarts.length?ecarts:[NaN]).toFixed(2)+' m (120 ms de retard voulu = '+(vMed*.12).toFixed(1)+' m derrière le direct)');
+  const moy=function(a){ return a.reduce(function(x,y){ return x+y; },0)/Math.max(1,a.length); };
+  console.log('  M22, écart montré ↔ vrai AU PRÉSENT (à l\'instant où on la voit) : médiane '+centile(presents,.5).toFixed(2)+' m · moyenne '+moy(presents).toFixed(2)+' m · p95 '+centile(presents,.95).toFixed(2)+' m · max '+Math.max.apply(null,presents.length?presents:[NaN]).toFixed(2)+' m ('+presents.length+' points)');
   console.log('  mort annoncée aux autres : médiane '+Math.round(centile(delais,.5))+' ms · max '+Math.round(Math.max.apply(null,delais.length?delais:[NaN]))+' ms sur '+delais.length+' annonces');
   controle('les caisses roulent pendant la mesure (plus de 20 m/s)',vMed>20);
   controle('poses à 13–16 par seconde',cad.length>0&&cad.every(function(x){ return x>13&&x<16.5; }));
-  controle('écart affiché ↔ vrai : p95 sous 1 m',ecarts.length>200&&centile(ecarts,.95)<1,ecarts.length+' points');
+  /* (2026-12-12, M22) les autres sont montrés AU PRÉSENT : on juge la caisse montrée contre la vraie place de l'autre à l'instant où on la voit (avant : 7 m
+     de médiane à 210 km/h, par construction). Sans écran, sur un PC chargé, le jeu avance par à-coups (jusqu'à 3 pas d'un coup) : ce bruit compte dans la mesure.
+     Le seuil grandit avec le réseau lent simulé (--latence). */
+  const sMed=1.5+LATENCE/50,sP95=3+LATENCE/25;
+  controle('M22 : la caisse montrée près de sa vraie place du moment (médiane sous '+sMed.toFixed(1)+' m, p95 sous '+sP95.toFixed(1)+' m)',presents.length>200&&centile(presents,.5)<sMed&&centile(presents,.95)<sP95,presents.length+' points');
   controle('mort annoncée en moins de 300 ms',delais.length>0&&Math.max.apply(null,delais)<300);
   const pannes=C.reduce(function(a,c){ return a.concat(c.pannes.map(function(p){ return c.nom+' : '+p; })); },[]);
   if(pannes.length)console.log('  PANNES : '+pannes.slice(0,3).join(' | '));

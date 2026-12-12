@@ -5,10 +5,10 @@
    CE QU'IL NE FAIT PAS : la physique. Chaque joueur calcule sa propre voiture dans son jeu ; le serveur ne juge que ce qu'on lui déclare.
    LE PROTOCOLE (JSON, un objet par message, le type dans `t`) :
      joueur → serveur : creer{pseudo,voiture} · rejoindre{code,pseudo,voiture} · reprendre{code,jeton} · pret{v} · bot{n:+1|-1} · lancer · charge (ma piste est bâtie)
-                        etat{ts,e:[piste,dist,x,y,z,qx,qy,qz,qw,v,vol]} · mort{cause} · retour · quitter · ping{c}
+                        etat{ts,e:[piste,dist,x,y,z,qx,qy,qz,qw,v,vol,nitro]} · mort{cause} · retour · quitter · ping{c}
      serveur → joueur : bienvenue{id,jeton,salle,reprise,course} · salle{code,hote,phase,max,joueurs[]} · depart{graine,carte,ordre[]} (bâtissez la piste) · feu{t0} (l'heure du départ, quand tous ont chargé)
                         etats{ts,l:[[id,ts,...e]]} · elimine{id,rang,cause,vivants} · fin{raison,classement[]} · pong{c,s} · erreur{code}
-     `choc` est réservé aux collisions arbitrées (jalon 5).
+     `choc` est réservé aux collisions arbitrées (jalon 5) : joueur → serveur choc{avec,cote,long,belier} · serveur → les deux choc{a,b,cote,long,belier?}.
    Les phases d'une salle : attente → decompte → course → fin → (retour) attente.
    Lancer : `node serveur.cjs` (PORT=8787 par défaut ; ORIGINES=liste d'origines permises, vide = toutes). Santé : GET /sante.
    LE JOURNAL DE RÉPÉTITION (jalon 6) : à la fin de chaque course, ce que le serveur a MESURÉ de chaque joueur (cadence de ses poses, trous, retard,
@@ -41,8 +41,11 @@ const REGLAGES={
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
   jeu:process.env.JEU||path.join(__dirname,'..','VERSION PRINCIPALE'),  /* le dossier du jeu, servi par le même port (vide : non servi) */
   avecSW:false,
-  chocs:process.env.CHOCS==='1', /* (jalon 5) les chocs entre voitures : COUPÉS par défaut (les caisses se traversent). CHOCS=1 les allume pour toutes les salles */
+  chocs:process.env.CHOCS!=='0', /* (jalon 5) les chocs entre voitures. (2026-12-12, session des chocs) ALLUMÉS par défaut ; CHOCS=0 les coupe (les caisses se traversent) */
   chocReposMs:900,        /* un seul choc par paire pendant ce temps (les deux joueurs signalent le même contact) */
+  chocDepartMs:3000,      /* (2026-12-12) aucun choc pendant ce temps après le départ (MULTI.C.PROTEGE_DEPART côté jeu) */
+  belierNitro:.8,         /* (2026-12-12) s : la nitro tenue (e[11]) que doit avoir dite celle qui frappe pour un coup de bélier (1 s au jeu, la marge d'un état en retard) */
+  chocProtegeMs:1000,     /* (2026-12-12) une voiture qui vient d'être choquée ne l'est plus pendant ce temps, par personne (MULTI.C.PROTEGE) */
   chocPortee:20,          /* m : au-delà de cet écart entre les deux dernières poses connues, le choc est refusé */
   finSansHumain:true,     /* tous les humains éliminés : la course s'arrête (les bots restants classés devant, à la distance) */
   bots:process.env.BOTS||null,  /* le dossier des traces de bots (vide : serveur-multi/bots) — voir bots.cjs */
@@ -209,7 +212,7 @@ function demarrer(options){
       prises[k]=1; return p.ordre[k];
     };
     S.joueurs.forEach(function(j){
-      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot;
+      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0;
       j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p,trace:traceDe(j)}):null;
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
@@ -345,8 +348,13 @@ function demarrer(options){
         if(j.e[0]!==k.e[0]||dx*dx+dy*dy+dz*dz>R.chocPortee*R.chocPortee){ stats.chocsRefuses++; return; }
         const cle=j.id<k.id?j.id+'|'+k.id:k.id+'|'+j.id;
         if(S.chocs[cle]&&t-S.chocs[cle]<R.chocReposMs){ stats.chocsRefuses++; return; }
-        S.chocs[cle]=t; stats.chocs++;
+        /* (2026-12-12) les protections : le départ, et une voiture qui vient d'être choquée (par n'importe qui) */
+        if(t<S.t0+R.chocDepartMs||t-(j.chocA||0)<R.chocProtegeMs||t-(k.chocA||0)<R.chocProtegeMs){ stats.chocsRefuses++; return; }
+        S.chocs[cle]=t; j.chocA=t; k.chocA=t; stats.chocs++;
         const c={t:'choc',a:j.id,b:k.id,cote:m.cote<0?-1:1,long:Math.max(-9,Math.min(9,+m.long||0))};
+        /* (2026-12-12) LE COUP DE BÉLIER (nitro tenue ≥ 1 s, par l'arrière) : retenu si celle de derrière (long > 0 : k est devant j) est un joueur dont le dernier
+           état dit bien sa nitro tenue (e[11], avec la marge d'un état en retard) */
+        if(m.belier===1){ const arr=c.long>0?j:k; if(!arr.bot&&arr.e&&arr.e.length>11&&arr.e[11]>=R.belierNitro)c.belier=1; }
         envoyer(j.ws,c); if(!k.bot)envoyer(k.ws,c);
         return;
       }

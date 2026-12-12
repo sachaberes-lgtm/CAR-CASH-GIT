@@ -73,7 +73,7 @@ lien** (`MULTI.veille`, `code/multi/multi-coeur.js`) : 3,5 s sans rien recevoir 
 | Variable | Effet |
 |---|---|
 | `PORT` | le port (8787) |
-| `CHOCS=1` | allume les chocs entre voitures pour toutes les salles (coupés par défaut) |
+| `CHOCS=0` | coupe les chocs entre voitures (allumés par défaut depuis le 12/12 : coups d'épaule, auto-tamponneuse, coup de bélier) |
 | `BOTS` | le dossier des courses de bots (`serveur-multi/bots`, voir son LISEZ-MOI) |
 | `JEU` | le dossier du jeu servi (`VERSION PRINCIPALE`) |
 | `ORIGINES` | les sites autorisés à se connecter, séparés par des virgules (vide : tous) |
@@ -86,9 +86,10 @@ en tête de `serveur.cjs`. `http://localhost:8787/sante` dit si le serveur tourn
 
 ```
 node tests/charge.cjs --duree 20     8 faux clients : salles, coupures, reprise, cadence et latence du relais
-node tests/clients-reels.cjs         4 vrais jeux sans écran : même piste pour tous, écart affiché ↔ vrai
+node tests/clients-reels.cjs         4 vrais jeux sans écran : même piste pour tous, écart affiché ↔ vrai AU PRÉSENT (M22)
+                                     [--latence 70] réseau simulé (ms, chaque sens) · [--sortie f.json] les mesures brutes
 node tests/bots-traces.cjs           1 vrai jeu + des bots rejoués : sur la route, morts à l'heure, classement
-node tests/chocs.cjs                 l'arbitrage des chocs (faux clients)
+node tests/chocs.cjs                 l'arbitrage des chocs (faux clients) : protections 3 s / 1 s, coup de bélier, CHOCS=0
 node tests/couperet.cjs              le couperet par classe : le moins loin explose à l'heure, classe de la salle, table des durées
 node tests/chocs-reels.cjs           2 vrais jeux qui se touchent (sensible à la charge du PC : à relancer seul s'il rate)
 node tests/lien-muet.cjs             1 vrai jeu dont le lien devient muet en pleine course : il le refait seul (--sans : le témoin, qui doit rater)
@@ -96,3 +97,7 @@ node tests/tunnel.cjs --adresse https://….trycloudflare.com [--duree 300]
                                      par l'adresse publique : page entière et identique, cache, salle, cadence, latence, coupures
 node tests/qr.cjs                    le QR code de l'adresse, relu par un vrai lecteur (demande `npm install --no-save jsqr`)
 ```
+
+## Le banc des chocs (12/12)
+`BANC-CHOCS.cmd` (double-clic) : serveur sur le port 8790 et le jeu ouvert en `?banc=chocs`. Crée une salle SURVIVANT : un 2e joueur, le SPARRING, entre tout seul.
+Le panneau en haut à gauche règle en direct la force, qui gagne, le réseau simulé, le sparring (ATTAQUE : coups d'épaule et une charge nitro par derrière ; CIBLE : il roule devant, tiens la nitro 1 s et rentre-lui dedans) et l'affichage des autres (au présent ou l'ancien, 120 ms en retard). Le journal montre chaque choc (genre, rôle, écart de vitesse, ta nitro).

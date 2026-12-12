@@ -2,7 +2,8 @@
    `node tests/chocs.cjs` : 3 clients + 1 bot dans une salle dont les chocs sont allumés, puis une salle où ils sont coupés.
    Contrôles : le départ dit « chocs » · un choc accepté arrive UNE fois aux deux, à personne d'autre · le même contact redit par l'autre est refusé ·
    trop loin : refusé · après le repos : de nouveau accepté · contre un bot : le joueur seul le reçoit · contre un mort : refusé ·
-   salle sans chocs : rien ne passe. Sort avec 0 si tout est vert. */
+   salle sans chocs : rien ne passe. (2026-12-12) Les protections : aucun choc juste après le départ, et une voiture qui vient d'être choquée
+   ne l'est plus pendant chocProtegeMs, par personne ; puis de nouveau. Les chocs sont allumés par défaut. Sort avec 0 si tout est vert. */
 'use strict';
 const os=require('os'),path=require('path');
 try{ os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
@@ -28,6 +29,7 @@ function Client(url,nom){
   return c;
 }
 const en=function(dist,x){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0]; };
+const enNitro=function(dist,x,nitro){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0,nitro]; }; /* (2026-12-12) e[11] : la nitro tenue (s) */
 
 async function salle(S,n,nBots){
   const url='ws://127.0.0.1:'+S.port,C=[];
@@ -47,7 +49,7 @@ async function salle(S,n,nBots){
 (async function(){
   /* aucune trace : les bots sont factices, leur pose se lit dans les « etats » */
   const vide=path.join(os.tmpdir(),'cashcar-bots-vide-'+process.pid); require('fs').mkdirSync(vide,{recursive:true});
-  const S=await demarrer({port:0,chocs:true,chocReposMs:400,bots:vide,decompteMs:300,silence:true});
+  const S=await demarrer({port:0,chocs:true,chocReposMs:400,chocDepartMs:0,chocProtegeMs:300,bots:vide,decompteMs:300,silence:true});
   console.log('SALLE AVEC CHOCS : 3 clients + 1 bot');
   const [a,b,c]=await salle(S,3,1);
   controle('le départ dit que la salle a des chocs',a.depart&&a.depart.chocs===true&&b.depart.chocs===true);
@@ -75,8 +77,35 @@ async function salle(S,n,nBots){
   for(const x of [a,b,c])x.ws.close();
   await S.fermer();
 
-  console.log('SALLE SANS CHOCS (le réglage par défaut)');
-  const S2=await demarrer({port:0,bots:vide,decompteMs:300,silence:true});
+  /* (2026-12-12) LES PROTECTIONS, avec les réglages par défaut sauf leurs durées (raccourcies pour le test) */
+  console.log('LES PROTECTIONS : 3 clients, réglages par défaut (chocs allumés), départ protégé 1 s, choqué protégé 0,6 s');
+  const S3=await demarrer({port:0,bots:vide,decompteMs:300,chocDepartMs:1000,chocProtegeMs:600,chocReposMs:400,silence:true});
+  const [f,g,h]=await salle(S3,3,0);
+  controle('par défaut, la salle a des chocs',f.depart&&f.depart.chocs===true);
+  f.pose(en(100,0)); g.pose(en(101,1.5)); h.pose(en(102,-1.5)); await dormir(100);
+  f.dire({t:'choc',avec:g.id,cote:1,long:1}); await dormir(150);
+  controle('juste après le départ : refusé',f.chocs.length===0&&g.chocs.length===0);
+  await dormir(900);
+  f.dire({t:'choc',avec:g.id,cote:1,long:1}); await dormir(150);
+  controle('après la protection du départ : accepté',f.chocs.length===1&&g.chocs.length===1);
+  h.dire({t:'choc',avec:g.id,cote:1,long:-1}); await dormir(150);
+  controle('une voiture qui vient d\'être choquée ne l\'est pas par une autre',g.chocs.length===1&&h.chocs.length===0);
+  await dormir(500);
+  h.dire({t:'choc',avec:g.id,cote:1,long:-1}); await dormir(150);
+  controle('…puis de nouveau, la protection passée',g.chocs.length===2&&h.chocs.length===1);
+  /* (2026-12-12) LE COUP DE BÉLIER : f arrive par derrière sur g, nitro tenue 1,5 s → retenu ; h fait pareil sans nitro → choc ordinaire */
+  await dormir(700);
+  f.pose(enNitro(200,0,1.5)); g.pose(enNitro(203,0,0)); h.pose(enNitro(197,0,0)); await dormir(100);
+  f.dire({t:'choc',avec:g.id,cote:1,long:3,belier:1}); await dormir(150);
+  controle('coup de bélier (nitro tenue 1,5 s, par l\'arrière) : retenu et dit aux deux',f.chocs.length===2&&g.chocs.length===3&&f.chocs[1].belier===1&&g.chocs[2].belier===1);
+  await dormir(700);
+  h.dire({t:'choc',avec:g.id,cote:1,long:6,belier:1}); await dormir(150);
+  controle('bélier réclamé sans nitro : choc ordinaire',g.chocs.length===4&&h.chocs.length===2&&!g.chocs[3].belier);
+  for(const x of [f,g,h])x.ws.close();
+  await S3.fermer();
+
+  console.log('SALLE SANS CHOCS (CHOCS=0)');
+  const S2=await demarrer({port:0,chocs:false,bots:vide,decompteMs:300,silence:true});
   const [d,e]=await salle(S2,2,0);
   controle('le départ dit que la salle n\'a pas de chocs',d.depart&&d.depart.chocs===false);
   d.pose(en(100,0)); e.pose(en(101,1.5)); await dormir(120);
