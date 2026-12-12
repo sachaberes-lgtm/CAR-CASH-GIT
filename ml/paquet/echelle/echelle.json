@@ -529,6 +529,100 @@
   },
   {
    "rang": 9,
+   "nom": "virtuose",
+   "dit": "le cerveau du tout public (81d95bc8ff16) avec une main sans delai, aux limites humaines (main « machine », une decision toutes les 6 images) : aucune main de robot",
+   "source": "ml/ecurie/echelle/pilotes/public-machine.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/virtuose-2d912712.js",
+   "sha": "2d912712f11ff5e80b5fad43da78533ac12905b1",
+   "id": "2d912712f11f",
+   "mesure": {
+    "id": "2d912712f11f",
+    "sha": "2d912712f11ff5e80b5fad43da78533ac12905b1",
+    "main": "humain",
+    "palierMoyen": 28.47,
+    "palierMedian": 30,
+    "q1": 28,
+    "q3": 30,
+    "vieMoyenne_s": 387.35,
+    "courses": 32,
+    "ecartees": 0,
+    "coupees": 0,
+    "paliers": [
+     29,
+     30,
+     29,
+     19,
+     30,
+     30,
+     30,
+     30,
+     30,
+     29,
+     26,
+     27,
+     25,
+     28,
+     30,
+     30,
+     30,
+     30,
+     26,
+     30,
+     30,
+     30,
+     30,
+     27,
+     30,
+     24,
+     22,
+     30,
+     30,
+     30,
+     30,
+     30
+    ],
+    "jeu": "e7e1eed4718f",
+    "instrument": "1d38c72b39c3",
+    "date": "2026-12-12T14:57:08.965Z",
+    "source": "ml/bot/noter.js, course naturelle, regime allege, 900 s au plus, les 32 premieres graines du coffre du paquet (depart 6007104)"
+   },
+   "classe": "S"
+  },
+  {
+   "rang": 10,
+   "nom": "rapide",
+   "dit": "le cerveau du tout public (81d95bc8ff16) avec une main de clavier sans temps de reaction",
+   "source": "ml/ecurie/echelle/pilotes/public-c0.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/rapide-077d1d42.js",
+   "sha": "077d1d427368e63f46883f05aabf03b8be407c4d",
+   "id": "077d1d427368"
+  },
+  {
+   "rang": 11,
+   "nom": "habile",
+   "dit": "le cerveau du tout public (81d95bc8ff16) avec une main de clavier deux fois plus vive qu'un joueur",
+   "source": "ml/ecurie/echelle/pilotes/public-c50.js",
+   "main": {
+    "type": "humain",
+    "decision": 6,
+    "appui": 4
+   },
+   "pilote": "echelle/pilotes/habile-50079f5b.js",
+   "sha": "50079f5b60514497a01a00dd170817383817bca2",
+   "id": "50079f5b6051"
+  },
+  {
+   "rang": 12,
    "nom": "expert",
    "dit": "POUR MEMOIRE, jamais propose au joueur : l'expert du paquet avec sa main de robot (hors classe)",
    "paquet": "expert",
@@ -595,7 +689,7 @@
   "tmax": 900,
   "regime": "allege"
  },
- "ecrit": "2026-12-12T14:33:00.904Z",
+ "ecrit": "2026-12-12T15:12:18.269Z",
  "classes": {
   "E": [
    0,

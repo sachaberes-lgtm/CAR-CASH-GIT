@@ -21,7 +21,9 @@
   "A": [
    "avance"
   ],
-  "S": []
+  "S": [
+   "virtuose"
+  ]
  },
  "bots": [
   {
@@ -135,7 +137,21 @@
    "pilote": "pilotes/expert-892c70a351e4.js",
    "suit": "expert",
    "aJour": true
+  },
+  {
+   "niveau": "virtuose",
+   "classe": "S",
+   "rang": 9,
+   "id": "2d912712f11f",
+   "palierVise": 28,
+   "palierMoyen": 28.47,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/virtuose-2d912712.js",
+   "suit": null,
+   "aJour": true
   }
  ],
- "ecrit": "2026-12-12T14:33:00.921Z"
+ "ecrit": "2026-12-12T15:12:18.296Z"
 }
