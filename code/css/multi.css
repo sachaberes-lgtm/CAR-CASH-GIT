@@ -6,6 +6,7 @@
 #multi .muP{display:none;position:absolute;inset:0;pointer-events:auto;background:rgba(8,10,24,.9);flex-direction:column;align-items:center;justify-content:safe center;gap:12px;
   padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;overflow:auto;touch-action:manipulation}
 #multi .muP.on{display:flex}
+#multi #muFin{background:rgba(8,10,24,.975)} /* (12/12) le classement cache l'écran PERDU du solo, qu'on lisait au travers */
 #multi .muVoile{background:rgba(8,10,24,.5)}
 #multi .muT{font-size:clamp(20px,5vmin,34px);letter-spacing:.06em}
 #multi .muT b{color:#ffd23f;letter-spacing:.2em;-webkit-user-select:text;user-select:text}

@@ -13240,6 +13240,7 @@ html.qmSerie body.touch #serieW .swPied b{white-space:nowrap}
 #multi .muP{display:none;position:absolute;inset:0;pointer-events:auto;background:rgba(8,10,24,.9);flex-direction:column;align-items:center;justify-content:safe center;gap:12px;
   padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;overflow:auto;touch-action:manipulation}
 #multi .muP.on{display:flex}
+#multi #muFin{background:rgba(8,10,24,.975)} /* (12/12) le classement cache l'écran PERDU du solo, qu'on lisait au travers */
 #multi .muVoile{background:rgba(8,10,24,.5)}
 #multi .muT{font-size:clamp(20px,5vmin,34px);letter-spacing:.06em}
 #multi .muT b{color:#ffd23f;letter-spacing:.2em;-webkit-user-select:text;user-select:text}
@@ -105255,7 +105256,7 @@ MULTI.D=(function(){
   D.nommer=function(liste){
     const pris={}; D.noms={};
     (liste||[]).forEach(function(j){ if(!j.bot)pris[String(j.pseudo||'').toUpperCase()]=1; });
-    (liste||[]).forEach(function(j){ if(!j.bot)return; let k=hache(j.id)%NOMS_BOTS.length; for(let i=0;i<NOMS_BOTS.length&&pris[NOMS_BOTS[k]];i++)k=(k+1)%NOMS_BOTS.length; D.noms[j.id]=NOMS_BOTS[k]; pris[NOMS_BOTS[k]]=1; });
+    (liste||[]).forEach(function(j){ if(!j.bot)return; /* (12/12) le pseudo de joueur que le serveur a tiré (pseudos.cjs) passe d'abord : les mêmes noms dans la salle, au départ et au classement */ const ps=String(j.pseudo||'').toUpperCase(); if(ps&&!/^BOT\b/.test(ps)&&!pris[ps]){ D.noms[j.id]=ps; pris[ps]=1; return; } let k=hache(j.id)%NOMS_BOTS.length; for(let i=0;i<NOMS_BOTS.length&&pris[NOMS_BOTS[k]];i++)k=(k+1)%NOMS_BOTS.length; D.noms[j.id]=NOMS_BOTS[k]; pris[NOMS_BOTS[k]]=1; });
   };
   D.nom=function(id,repli){ return D.noms[id]||repli||'?'; };
   const VOIT_BOTS=[];
@@ -105301,6 +105302,35 @@ MULTI.D=(function(){
     g.userData.couleur=c; g.visible=false; scene.add(g); return g;
   };
 
+  /* ===== LES VRAIES VOITURES DES AUTRES (2026-12-12, Sacha : « tous les nouveaux trucs qui ont été ajoutés sont super cheap par rapport aux autres ») =====
+     Pendant le chargement (D.prepare, la partie en pause), chaque voiture présente dans la salle est bâtie UNE fois par le vrai buildCar, copiée (géométries et
+     matières à elle : buildCar libère les siennes à la caisse suivante), puis ma caisse est rebâtie. Sans flammes ni halos (ils sont animés pour MA caisse).
+     Hors du chargement (un joueur qui arrive en route) : la silhouette d'avant. (Le coût sur téléphone n'est pas encore mesuré.) `?silhouettes=1` la force. */
+  const VRAIES={}, silhouette=MULTI.maille, SILH=/[?&]silhouettes=1\b/.test(location.search);
+  D.vraie=function(id){
+    if(VRAIES[id]!==undefined)return VRAIES[id];
+    let G=null;
+    try{
+      buildCar(CARS[id]); G=new THREE.Group(); for(const ch of carGroup.children)G.add(ch.clone(true));
+      const dehors=[];
+      G.traverse(function(o){
+        if(o.isSprite||o.isPoints||o.isInstancedMesh||o.isLight||o.isLine||(o.isMesh&&o.geometry===jetGeo)){ dehors.push(o); return; }
+        if(o.isMesh){ o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(function(m){ return m.clone(); }):o.material.clone(); }
+      });
+      dehors.forEach(function(o){ if(o.parent)o.parent.remove(o); });
+    }catch(e){ G=null; D.vraieErr=String(e&&e.message||e).slice(0,160); }
+    VRAIES[id]=G; return G;
+  };
+  D.vraies=function(ids){ /* appelé par D.prepare : bâtit ce qui manque, puis rend ma caisse */
+    if(SILH)return; let n=0;
+    ids.forEach(function(id){ if(CARS[id]&&!CARS[id].retire&&VRAIES[id]===undefined){ D.vraie(id); n++; } });
+    if(n)try{ buildCar(CARS[level]); }catch(e){}
+  };
+  MULTI.maille=function(A){
+    const id=A.bot?D.voitureBot(A.id):A.voiture, T=VRAIES[id];
+    if(!T)return silhouette(A);
+    const g=T.clone(true); g.userData.couleur=(CARS[id]||{}).color; g.userData.vraie=id; g.visible=false; scene.add(g); return g;
+  };
   /* ----- LE CHARGEMENT : l'écran du Survivant, la carte, la grille des pilotes ----- */
   D.charge=function(m){
     D.fin(); CACHE={};
@@ -105465,6 +105495,7 @@ MULTI.D=(function(){
     s=D.S_CAR; lat=D.moiLat; psi=0; vL=0; vA=0; try{ RAILS.t=0; }catch(e){}
     poser(carGroup,s,lat); D.baseP=carGroup.position.clone(); D.baseQ=carGroup.quaternion.clone();
     /* les autres : leur caisse, posée sur leur case ; les bots partent de leur trace (le même point pour tous), décalés (D.GLISSE) */
+    try{ D.vraies(ordre.filter(function(id){ return id!==moi; }).map(function(id){ const j=S&&S.joueurs?S.joueurs.find(function(x){ return x.id===id; }):null; return j&&j.bot?D.voitureBot(id):(j?j.voiture:-1); })); }catch(e){}
     let ib=0;
     ordre.forEach(function(id){ if(id===moi)return; const j=S&&S.joueurs?S.joueurs.find(function(x){ return x.id===id; }):null, A=MULTI.autre(id);
       if(j){ A.pseudo=j.pseudo; A.bot=j.bot; if(!(A.bot&&A.classe))A.voiture=j.voiture; } /* un bot à classe garde la voiture choisie par multi-coeur */
@@ -105566,7 +105597,8 @@ MULTI.D=(function(){
     if(!D.prete&&!MULTI._aCharger){ D.prete=true; D.tP0=now; MULTI.appel('presente'); }
     const avant=!t0||h<t0;
     if(!avant&&!D.lache)D.lacher(h,t0);
-    if(avant&&D.prete&&t0&&!D.appui&&h>=f.L1&&gazTenu())D.gaz(); /* tenir le gaz quand le 1er feu s'allume = appuyer à ce moment-là */
+    /* (2026-12-12, Sacha : « il y a marqué faux départ alors qu'il y a pas de faux départ ») tenir le gaz depuis avant les feux ne compte plus comme un appui au 1er feu
+       (c'était un MAUVAIS DÉPART d'office pour qui garde le doigt sur la touche) : seul un NOUVEL appui décide ; gaz tenu sans rien d'autre = départ normal. */
     const tA=D.figeT!=null?D.figeT:(now-(D.tP0||now))/1000;
 
     /* --- l'air de la carte : la brume, le contre-jour et l'œil qui s'adapte (maps/nuages-vitrail.js, updateClouds) ne se calculent que dans la
@@ -105746,7 +105778,7 @@ MULTI.D=(function(){
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
-      decor:!!D.decor,noms:D.noms,figures:D.figs.length};
+      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length};
   };
   window.dbgDepartFige=function(t){ D.figeT=(t==null?null:+t); return D.figeT; }; /* fige la présentation à t secondes (les captures) ; sans argument : la relâche */
   window.dbgDepartGaz=function(){ D.gaz(); return D.dep; };
@@ -105787,6 +105819,7 @@ const P=MULTI.P={
     MURE_T:5,               /* l'écran taché (s) */
     FLAQUE_T:10,FLAQUE_R:3.2,FLAQUE_RECUL:9, /* la flaque : sa durée (s), son rayon (m), posée à ce recul derrière la caisse (m) */
     ONDE_POUSSE:12,ONDE_AMORTI:3.5,ONDE_SAUT:5,ONDE_FREIN:.9,ONDE_R:14, /* la grenade : poussée en travers (m/s, ~3,4 m en tout), petit saut, vitesse gardée, portée (m) */
+    SUITE:45,               /* la distance le long de la route entre deux fruits d'un même groupe (m) */
     ECART:9                 /* l'écart en travers entre deux fruits d'une rangée (m), resserré sur une route étroite */
   },
   /* les cinq fruits contre les autres : couleur (bords, gerbes), échelle sur la route (comme PWR_ECH), icône pixel */
@@ -105968,19 +106001,21 @@ P.tire=function(r){ let acc=0; for(const e of P.TIRAGE){ acc+=e[1]/100; if(r<acc
 const FS={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},MS=new THREE.Matrix4(),VB=new THREE.Vector3(),VN=new THREE.Vector3();
 P.semer=function(ss){
   const z=runStats.zones|0,sq=Math.round(ss*10),ec=Math.max(4,Math.min(P.K.ECART,(ROAD_HALF-4)*.55)); let prec=null;
-  frameAt(ss,FS);
+  /* (2026-12-12, Sacha : « les fruits, il faut pas qu'ils soient collés comme ça, c'est la même répartition que de base ») les 3 fruits ne sont plus côte à côte
+     sur une ligne : ils se suivent à P.K.SUITE mètres, chacun à SA place en travers (hachage de la salle : la même chez tous). Le serveur admet 150 m d'écart. */
   for(let i=0;i<3;i++){
+    const si=ss+i*P.K.SUITE; frameAt(si,FS);
     let k=P.tire(P.h(z,sq,i)); if(k===prec)k=P.TIRAGE[(P.TIRAGE.findIndex(function(e){ return e[0]===k; })+1)%P.TIRAGE.length][0];
     if(k==='v'&&LVL.cur&&LVL.cur.id==='canyon')k='n'; /* le canyon sans VITESSE ×2 (comme pwrPoids) */
     prec=k;
-    const lt=(i-1)*ec,id='z'+z+'.'+sq+'.'+i,mp=!!FR[k];
+    const lt=(P.h(z,sq,i+10)*2-1)*Math.max(2,ROAD_HALF-5),id='z'+z+'.'+sq+'.'+i,mp=!!FR[k];
     if(mp&&P.pris[id])continue; /* déjà pris par un joueur qui roule devant, avant que ma piste ne soit bâtie */
     for(const face of [1,-1]){
       const m=mp?P.fruit(k):mkPower(k,face),lev9=m.userData.lev||2.1;
       m.position.copy(FS.p).addScaledVector(FS.b,lt).addScaledVector(FS.n,face>0?lev9:-(THICK+lev9));
       if(face<0&&m.userData.fruit)MS.makeBasis(VB.copy(FS.b).negate(),VN.copy(FS.n).negate(),FS.t); else MS.makeBasis(FS.b,FS.n,FS.t);
       m.quaternion.setFromRotationMatrix(MS); m.updateMatrix(); m.matrixAutoUpdate=false; scene.add(m);
-      const pk={s:ss,lat:lt,face:face,nitro:false,pow:k,mesh:m,taken:false,ax:FS.n.clone().multiplyScalar(face)};
+      const pk={s:si,lat:lt,face:face,nitro:false,pow:k,mesh:m,taken:false,ax:FS.n.clone().multiplyScalar(face)};
       if(mp){ pk.mpf=true; pk.mid=id; let L9=P.fruits[id]; if(!L9||(face>0&&pickups.indexOf(L9[0])<0))L9=P.fruits[id]=[]; /* une piste rebâtie (le départ) : la liste d'avant est périmée */ L9.push(pk); }
       pickups.push(pk);
     }

@@ -66,7 +66,7 @@ MULTI.D=(function(){
   D.nommer=function(liste){
     const pris={}; D.noms={};
     (liste||[]).forEach(function(j){ if(!j.bot)pris[String(j.pseudo||'').toUpperCase()]=1; });
-    (liste||[]).forEach(function(j){ if(!j.bot)return; let k=hache(j.id)%NOMS_BOTS.length; for(let i=0;i<NOMS_BOTS.length&&pris[NOMS_BOTS[k]];i++)k=(k+1)%NOMS_BOTS.length; D.noms[j.id]=NOMS_BOTS[k]; pris[NOMS_BOTS[k]]=1; });
+    (liste||[]).forEach(function(j){ if(!j.bot)return; /* (12/12) le pseudo de joueur que le serveur a tiré (pseudos.cjs) passe d'abord : les mêmes noms dans la salle, au départ et au classement */ const ps=String(j.pseudo||'').toUpperCase(); if(ps&&!/^BOT\b/.test(ps)&&!pris[ps]){ D.noms[j.id]=ps; pris[ps]=1; return; } let k=hache(j.id)%NOMS_BOTS.length; for(let i=0;i<NOMS_BOTS.length&&pris[NOMS_BOTS[k]];i++)k=(k+1)%NOMS_BOTS.length; D.noms[j.id]=NOMS_BOTS[k]; pris[NOMS_BOTS[k]]=1; });
   };
   D.nom=function(id,repli){ return D.noms[id]||repli||'?'; };
   const VOIT_BOTS=[];
@@ -112,6 +112,35 @@ MULTI.D=(function(){
     g.userData.couleur=c; g.visible=false; scene.add(g); return g;
   };
 
+  /* ===== LES VRAIES VOITURES DES AUTRES (2026-12-12, Sacha : « tous les nouveaux trucs qui ont été ajoutés sont super cheap par rapport aux autres ») =====
+     Pendant le chargement (D.prepare, la partie en pause), chaque voiture présente dans la salle est bâtie UNE fois par le vrai buildCar, copiée (géométries et
+     matières à elle : buildCar libère les siennes à la caisse suivante), puis ma caisse est rebâtie. Sans flammes ni halos (ils sont animés pour MA caisse).
+     Hors du chargement (un joueur qui arrive en route) : la silhouette d'avant. (Le coût sur téléphone n'est pas encore mesuré.) `?silhouettes=1` la force. */
+  const VRAIES={}, silhouette=MULTI.maille, SILH=/[?&]silhouettes=1\b/.test(location.search);
+  D.vraie=function(id){
+    if(VRAIES[id]!==undefined)return VRAIES[id];
+    let G=null;
+    try{
+      buildCar(CARS[id]); G=new THREE.Group(); for(const ch of carGroup.children)G.add(ch.clone(true));
+      const dehors=[];
+      G.traverse(function(o){
+        if(o.isSprite||o.isPoints||o.isInstancedMesh||o.isLight||o.isLine||(o.isMesh&&o.geometry===jetGeo)){ dehors.push(o); return; }
+        if(o.isMesh){ o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(function(m){ return m.clone(); }):o.material.clone(); }
+      });
+      dehors.forEach(function(o){ if(o.parent)o.parent.remove(o); });
+    }catch(e){ G=null; D.vraieErr=String(e&&e.message||e).slice(0,160); }
+    VRAIES[id]=G; return G;
+  };
+  D.vraies=function(ids){ /* appelé par D.prepare : bâtit ce qui manque, puis rend ma caisse */
+    if(SILH)return; let n=0;
+    ids.forEach(function(id){ if(CARS[id]&&!CARS[id].retire&&VRAIES[id]===undefined){ D.vraie(id); n++; } });
+    if(n)try{ buildCar(CARS[level]); }catch(e){}
+  };
+  MULTI.maille=function(A){
+    const id=A.bot?D.voitureBot(A.id):A.voiture, T=VRAIES[id];
+    if(!T)return silhouette(A);
+    const g=T.clone(true); g.userData.couleur=(CARS[id]||{}).color; g.userData.vraie=id; g.visible=false; scene.add(g); return g;
+  };
   /* ----- LE CHARGEMENT : l'écran du Survivant, la carte, la grille des pilotes ----- */
   D.charge=function(m){
     D.fin(); CACHE={};
@@ -276,6 +305,7 @@ MULTI.D=(function(){
     s=D.S_CAR; lat=D.moiLat; psi=0; vL=0; vA=0; try{ RAILS.t=0; }catch(e){}
     poser(carGroup,s,lat); D.baseP=carGroup.position.clone(); D.baseQ=carGroup.quaternion.clone();
     /* les autres : leur caisse, posée sur leur case ; les bots partent de leur trace (le même point pour tous), décalés (D.GLISSE) */
+    try{ D.vraies(ordre.filter(function(id){ return id!==moi; }).map(function(id){ const j=S&&S.joueurs?S.joueurs.find(function(x){ return x.id===id; }):null; return j&&j.bot?D.voitureBot(id):(j?j.voiture:-1); })); }catch(e){}
     let ib=0;
     ordre.forEach(function(id){ if(id===moi)return; const j=S&&S.joueurs?S.joueurs.find(function(x){ return x.id===id; }):null, A=MULTI.autre(id);
       if(j){ A.pseudo=j.pseudo; A.bot=j.bot; if(!(A.bot&&A.classe))A.voiture=j.voiture; } /* un bot à classe garde la voiture choisie par multi-coeur */
@@ -377,7 +407,8 @@ MULTI.D=(function(){
     if(!D.prete&&!MULTI._aCharger){ D.prete=true; D.tP0=now; MULTI.appel('presente'); }
     const avant=!t0||h<t0;
     if(!avant&&!D.lache)D.lacher(h,t0);
-    if(avant&&D.prete&&t0&&!D.appui&&h>=f.L1&&gazTenu())D.gaz(); /* tenir le gaz quand le 1er feu s'allume = appuyer à ce moment-là */
+    /* (2026-12-12, Sacha : « il y a marqué faux départ alors qu'il y a pas de faux départ ») tenir le gaz depuis avant les feux ne compte plus comme un appui au 1er feu
+       (c'était un MAUVAIS DÉPART d'office pour qui garde le doigt sur la touche) : seul un NOUVEL appui décide ; gaz tenu sans rien d'autre = départ normal. */
     const tA=D.figeT!=null?D.figeT:(now-(D.tP0||now))/1000;
 
     /* --- l'air de la carte : la brume, le contre-jour et l'œil qui s'adapte (maps/nuages-vitrail.js, updateClouds) ne se calculent que dans la
@@ -557,7 +588,7 @@ MULTI.D=(function(){
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
-      decor:!!D.decor,noms:D.noms,figures:D.figs.length};
+      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length};
   };
   window.dbgDepartFige=function(t){ D.figeT=(t==null?null:+t); return D.figeT; }; /* fige la présentation à t secondes (les captures) ; sans argument : la relâche */
   window.dbgDepartGaz=function(){ D.gaz(); return D.dep; };

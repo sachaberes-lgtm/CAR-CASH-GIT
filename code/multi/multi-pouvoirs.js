@@ -32,6 +32,7 @@ const P=MULTI.P={
     MURE_T:5,               /* l'écran taché (s) */
     FLAQUE_T:10,FLAQUE_R:3.2,FLAQUE_RECUL:9, /* la flaque : sa durée (s), son rayon (m), posée à ce recul derrière la caisse (m) */
     ONDE_POUSSE:12,ONDE_AMORTI:3.5,ONDE_SAUT:5,ONDE_FREIN:.9,ONDE_R:14, /* la grenade : poussée en travers (m/s, ~3,4 m en tout), petit saut, vitesse gardée, portée (m) */
+    SUITE:45,               /* la distance le long de la route entre deux fruits d'un même groupe (m) */
     ECART:9                 /* l'écart en travers entre deux fruits d'une rangée (m), resserré sur une route étroite */
   },
   /* les cinq fruits contre les autres : couleur (bords, gerbes), échelle sur la route (comme PWR_ECH), icône pixel */
@@ -213,19 +214,21 @@ P.tire=function(r){ let acc=0; for(const e of P.TIRAGE){ acc+=e[1]/100; if(r<acc
 const FS={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()},MS=new THREE.Matrix4(),VB=new THREE.Vector3(),VN=new THREE.Vector3();
 P.semer=function(ss){
   const z=runStats.zones|0,sq=Math.round(ss*10),ec=Math.max(4,Math.min(P.K.ECART,(ROAD_HALF-4)*.55)); let prec=null;
-  frameAt(ss,FS);
+  /* (2026-12-12, Sacha : « les fruits, il faut pas qu'ils soient collés comme ça, c'est la même répartition que de base ») les 3 fruits ne sont plus côte à côte
+     sur une ligne : ils se suivent à P.K.SUITE mètres, chacun à SA place en travers (hachage de la salle : la même chez tous). Le serveur admet 150 m d'écart. */
   for(let i=0;i<3;i++){
+    const si=ss+i*P.K.SUITE; frameAt(si,FS);
     let k=P.tire(P.h(z,sq,i)); if(k===prec)k=P.TIRAGE[(P.TIRAGE.findIndex(function(e){ return e[0]===k; })+1)%P.TIRAGE.length][0];
     if(k==='v'&&LVL.cur&&LVL.cur.id==='canyon')k='n'; /* le canyon sans VITESSE ×2 (comme pwrPoids) */
     prec=k;
-    const lt=(i-1)*ec,id='z'+z+'.'+sq+'.'+i,mp=!!FR[k];
+    const lt=(P.h(z,sq,i+10)*2-1)*Math.max(2,ROAD_HALF-5),id='z'+z+'.'+sq+'.'+i,mp=!!FR[k];
     if(mp&&P.pris[id])continue; /* déjà pris par un joueur qui roule devant, avant que ma piste ne soit bâtie */
     for(const face of [1,-1]){
       const m=mp?P.fruit(k):mkPower(k,face),lev9=m.userData.lev||2.1;
       m.position.copy(FS.p).addScaledVector(FS.b,lt).addScaledVector(FS.n,face>0?lev9:-(THICK+lev9));
       if(face<0&&m.userData.fruit)MS.makeBasis(VB.copy(FS.b).negate(),VN.copy(FS.n).negate(),FS.t); else MS.makeBasis(FS.b,FS.n,FS.t);
       m.quaternion.setFromRotationMatrix(MS); m.updateMatrix(); m.matrixAutoUpdate=false; scene.add(m);
-      const pk={s:ss,lat:lt,face:face,nitro:false,pow:k,mesh:m,taken:false,ax:FS.n.clone().multiplyScalar(face)};
+      const pk={s:si,lat:lt,face:face,nitro:false,pow:k,mesh:m,taken:false,ax:FS.n.clone().multiplyScalar(face)};
       if(mp){ pk.mpf=true; pk.mid=id; let L9=P.fruits[id]; if(!L9||(face>0&&pickups.indexOf(L9[0])<0))L9=P.fruits[id]=[]; /* une piste rebâtie (le départ) : la liste d'avant est périmée */ L9.push(pk); }
       pickups.push(pk);
     }
