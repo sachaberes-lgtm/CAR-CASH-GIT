@@ -1,0 +1,151 @@
+{
+ "avant": {
+  "bras": "avant",
+  "jouees": 48,
+  "comptees": 48,
+  "nonComptees": [],
+  "morts": 47,
+  "minutes": 122.46,
+  "enVie": 1,
+  "ou": {
+   "grotte/roche": 11,
+   "ville/vide": 3,
+   "grotte/eau": 1,
+   "ville/tour": 10,
+   "canyon/paroi": 5,
+   "jade/air": 6,
+   "ville/air": 3,
+   "grotte/lave": 2,
+   "canyon/air": 2,
+   "jade/vide": 1,
+   "canyon/canyon": 1,
+   "nuages/vide": 1,
+   "espace/vide": 1
+  },
+  "parCarte": {
+   "grotte": {
+    "minutes": 23.41,
+    "morts": 14,
+    "mpm": 0.598
+   },
+   "nuages": {
+    "minutes": 11.25,
+    "morts": 1,
+    "mpm": 0.089
+   },
+   "jade": {
+    "minutes": 26.89,
+    "morts": 7,
+    "mpm": 0.26
+   },
+   "espace": {
+    "minutes": 15.96,
+    "morts": 1,
+    "mpm": 0.063
+   },
+   "ville": {
+    "minutes": 13.13,
+    "morts": 15,
+    "mpm": 1.142
+   },
+   "canyon": {
+    "minutes": 31.97,
+    "morts": 8,
+    "mpm": 0.25
+   }
+  },
+  "sha": [
+   "45348b88e3fa"
+  ],
+  "mpm": 0.384,
+  "ic": [
+   0.28,
+   0.51
+  ],
+  "vie_s": 156,
+  "vMoy": 491,
+  "avantPortail": 1
+ },
+ "apres": {
+  "bras": "regle",
+  "jouees": 48,
+  "comptees": 48,
+  "nonComptees": [],
+  "morts": 41,
+  "minutes": 187.53,
+  "enVie": 7,
+  "ou": {
+   "grotte/roche": 12,
+   "ville/vide": 2,
+   "nuages/air": 1,
+   "jade/vide": 3,
+   "canyon/paroi": 8,
+   "nuages/vide": 2,
+   "ville/air": 1,
+   "grotte/lave": 2,
+   "canyon/canyon": 1,
+   "jade/air": 5,
+   "jade/pic": 2,
+   "canyon/air": 1,
+   "espace/vide": 1
+  },
+  "parCarte": {
+   "grotte": {
+    "minutes": 37.13,
+    "morts": 14,
+    "mpm": 0.377
+   },
+   "nuages": {
+    "minutes": 19.26,
+    "morts": 3,
+    "mpm": 0.156
+   },
+   "jade": {
+    "minutes": 49.49,
+    "morts": 10,
+    "mpm": 0.202
+   },
+   "espace": {
+    "minutes": 22.79,
+    "morts": 1,
+    "mpm": 0.044
+   },
+   "ville": {
+    "minutes": 18.31,
+    "morts": 3,
+    "mpm": 0.164
+   },
+   "canyon": {
+    "minutes": 43.65,
+    "morts": 10,
+    "mpm": 0.229
+   }
+  },
+  "sha": [
+   "acafa1c2b586"
+  ],
+  "mpm": 0.219,
+  "ic": [
+   0.16,
+   0.3
+  ],
+  "vie_s": 274,
+  "vMoy": 496,
+  "avantPortail": 0
+ },
+ "duel": {
+  "rapport": 0.57,
+  "pMoins": 0.00568472944069224,
+  "pInverse": 0.9969713525976174,
+  "verdict": "gagne au seuil du sacre (p <= 0,015)",
+  "ville": {
+   "pMoins": 0.0003787214231964894
+  },
+  "paires": {
+   "n": 48,
+   "plus": 23,
+   "moins": 10,
+   "egal": 15
+  }
+ }
+}

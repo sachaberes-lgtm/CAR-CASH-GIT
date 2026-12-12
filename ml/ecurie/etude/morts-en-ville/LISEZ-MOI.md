@@ -23,14 +23,18 @@ vide…) et le temps qu'il faut pour y arriver ; **ville tenue** = une épreuve 
 - **La règle** (deux retouches, chacune avec son réglage, dans `config-essai.json`) :
   1. `tourT` = 1,5 s : une sortie voulue n'est pas prise du côté où un rayon annonce un choc à moins de `tourT` secondes ;
   2. `portailRoute` = 1 : le portail visé en vol n'est pas pris quand seul le rayon « vers la route » le promet.
-- **Les chiffres, ville tenue, 32 graines par bras, mêmes graines** : sans la règle **1,735 mort/min** (31 morts en 17,87 min) ; avec la
-  première moitié seule **0,878** (30 morts en 34,15 min) ; `pMoins` = 0,006. La vie moyenne en ville passe de 35 s à 68 s.
-- **Banc général toutes maps, 48 graines par bras** : EN PAUSE depuis le 12/12 à 16 h 45, sur ordre de Sacha (le PC sert aux bots de
-  classe B et A). 18 courses écrites sur 96 : rien à en lire encore (voir § 3.2, avec la commande de reprise).
-- **Ce qui reste** : avec la première moitié de la règle, 17 morts sur 32 viennent du pouvoir de vitesse (sortie subie à 1,7 à 3 fois la
-  croisière) et 9 du portail promis par le seul rayon « vers la route » (c'est ce que vise la seconde moitié).
+- **Banc général toutes maps, 48 graines par bras, mêmes graines, que la sélection ne joue pas** : sans la règle **0,384 mort/min**
+  (47 morts en 122,46 min) ; avec la règle entière **0,219** (41 morts en 187,53 min) ; **`pMoins` = 0,006** : la règle gagne au seuil du
+  sacre. La vie moyenne passe de 156 s à 274 s, 7 courses finissent en vie contre 1, la vitesse au sol ne baisse pas (491 → 496 m/s).
+  En ville : 15 morts en 13,13 min sans la règle, 3 en 18,31 min avec (`pMoins` = 0,0004). Hors ville : pas tranché (`pMoins` = 0,18).
+- **Ville tenue, 32 graines par bras, mêmes graines** : sans la règle **1,735 mort/min** ; première moitié seule **0,878**
+  (`pMoins` = 0,006) ; règle entière **0,543** (`pMoins` = 0,000009 contre sans la règle ; 0,043 contre la première moitié seule : la
+  seconde moitié passe le seuil de 5 %, pas celui du sacre). La vie moyenne en ville passe de 35 s à 68 s puis 110 s.
+- **Ce qui reste** : avec la règle entière, plus aucune mort en ville du banc général n'a pour racine une sortie voulue (12 sur 16 sans
+  la règle). Le **pouvoir de vitesse** devient la première cause connue : 19 morts sur 41 au banc général, 22 sur 31 en ville tenue
+  (sortie subie à 1,7 à 3 fois la croisière). Le réglage `orbeFuite`, qui existe déjà, n'est pas mesuré ici.
 - **Décision de Sacha** : passer la règle dans la sélection (`ml/ecurie/expert/config.json`) ouvre une nouvelle époque : toutes les épreuves
-  déjà jouées seraient à rejouer. Rien n'est fait dans ce sens.
+  déjà jouées seraient à rejouer. Rien n'est fait dans ce sens ; la branche `regle-ville` n'est ni poussée ni fusionnée.
 
 ## 1. Ce qui tue
 
@@ -127,60 +131,119 @@ Graines que personne d'autre ne joue : famille 7 000 000 + 43 × i, avec i à pa
 |---|---|---|---|---|---|---|
 | sans la règle | 31 | 31 | 17,87 | **1,735** [1,18 à 2,46] | 35 s | tour 16, vide 9, air 6 |
 | `tourT` seul | 30 | 30 | 34,15 | **0,878** [0,59 à 1,25] | 68 s | air 11, vide 10, tour 9 |
+| règle entière | 30 | 29 | 53,37 | **0,543** [0,36 à 0,78] | 110 s | air 13, tour 11, vide 5 |
 
-- **`pMoins` = 0,006** (dans l'autre sens : 0,997) : gagné au seuil du sacre.
-- Par graine (30 paires) : la règle tient plus longtemps sur 22, moins sur 6, pareil sur 2.
-- Épreuves non comptées (mortes avant le premier portail, donc avant la ville) : 1 sans la règle, 2 avec.
-- La vitesse au sol ne baisse pas : 464 m/s sans la règle, 483 avec.
-- Raccourcis suivis d'un décollage : 100 en 17,3 min au sol sans la règle (27 racines d'une mort), 74 en 31,3 min avec (14 racines d'une
-  mort). La règle n'interdit donc pas de couper : elle écarte les côtés où une tour est annoncée.
+Les trois duels, sur les mêmes graines (30 paires comptées) :
+
+| duel | rapport des morts/min | `pMoins` (autre sens) | verdict | par graine : tient plus / moins / pareil |
+|---|---|---|---|---|
+| `tourT` seul contre sans la règle | 0,51 | **0,006** (0,997) | gagne au seuil du sacre | 22 / 6 / 2 |
+| règle entière contre sans la règle | 0,31 | **0,000009** (1,000) | gagne au seuil du sacre | 24 / 4 / 2 |
+| règle entière contre `tourT` seul (ce qu'ajoute `portailRoute`) | 0,62 | **0,043** (0,976) | gagne au seuil de 5 %, pas à celui du sacre (0,015) | 11 / 5 / 14 |
+
+- Épreuves non comptées (mortes avant le premier portail, donc avant la ville) : 1 sans la règle, 2 dans chacun des deux autres bras.
+- Une course de la règle entière finit en vie ; aucune dans les deux autres bras.
+- La vitesse au sol ne baisse pas : 464 m/s sans la règle, 483 avec `tourT` seul, 487 avec la règle entière.
+- Raccourcis suivis d'un décollage : 100 en 17,3 min au sol sans la règle (27 racines d'une mort), 74 en 31,3 min avec `tourT` seul
+  (14), 89 en 50,4 min avec la règle entière (8). La règle n'interdit donc pas de couper : elle écarte les côtés où une tour est annoncée
+  et les portails promis par le seul rayon « vers la route ».
 
 La ville tenue est plus dure que la ville du banc général (toutes les routes s'enchaînent en ville) : 1,7 mort/min n'est pas le rythme de
 l'expert en course normale.
 
 ### 3.2 Banc général toutes maps, 48 graines par bras (`epreuve.js`)
 
-EN PAUSE depuis le 12/12 à 16 h 45 (ordre de Sacha : « mets en pause le mode expert pour faire les bots B et A »). Bras « sans la
-règle » et bras « règle entière » (`essai-regle.js`), graines 136 000 000 + 43 k.
+Bras « sans la règle » (le pilote du paquet) et bras « règle entière » (`essai-regle.js`), graines 136 000 000 + 43 k (k = 0 à 47), même
+socle `eae5e2255bef` pour les 96 épreuves. Joué le 12/12 en deux fois : pause de 16 h 45 à 19 h 59 sur ordre de Sacha (« mets en pause le
+mode expert pour faire les bots B et A »), à 18 courses sur 96 ; le lanceur a repris sans rien rejouer, socle et pilotes vérifiés
+identiques avant la reprise. Résultat : `mesures/general.jsonl`, jugement : `mesures/juge-general.json`.
 
-Où le banc en est : **18 courses écrites sur 96** dans `mesures/general.jsonl` (sans la règle 10 sur 48, règle entière 8 sur 48 ; même
-socle `eae5e2255bef` dans les deux bras ; 8 graines jouées dans les deux bras). Les deux courses en vol à l'arrêt (sans la règle
-136000430, règle 136000344) ne sont pas écrites : elles seront rejouées. Sur ces courses-là : sans la règle 9 morts comptées en
-37,52 min, règle entière 8 morts en 32,70 min. C'est trop peu pour lire quoi que ce soit : aucun jugement n'est rendu.
+| bras | épreuves comptées | morts | minutes au palier 30 | morts/min [95 %] | vie moyenne | finies en vie | vitesse au sol |
+|---|---|---|---|---|---|---|---|
+| sans la règle | 48 | 47 | 122,46 | **0,384** [0,28 à 0,51] | 156 s | 1 | 491 m/s |
+| règle entière | 48 | 41 | 187,53 | **0,219** [0,16 à 0,30] | 274 s | 7 | 496 m/s |
 
-Reprendre (depuis la racine du dépôt, un lot par bras ; le lanceur ne rejoue pas une course dont la clé est déjà dans le fichier) :
+- **`pMoins` = 0,006** (0,0057 ; dans l'autre sens : 0,997) : la règle gagne au seuil du sacre. Rapport des morts par minute : 0,57.
+- Par graine (48 paires) : la règle tient plus longtemps sur 23, moins sur 10, pareil sur 15 (15 courses finissent au même instant, de la même
+  cause : la règle n'y a rien changé).
 
-    node ml/ecurie/etude/morts-en-ville/lot.js --taches ml/ecurie/etude/morts-en-ville/mesures/taches-general-avant.jsonl --sortie ml/ecurie/etude/morts-en-ville/mesures/general.jsonl --brut ml/ecurie/etude/morts-en-ville/brut --n 1
-    node ml/ecurie/etude/morts-en-ville/lot.js --taches ml/ecurie/etude/morts-en-ville/mesures/taches-general-regle.jsonl --sortie ml/ecurie/etude/morts-en-ville/mesures/general.jsonl --brut ml/ecurie/etude/morts-en-ville/brut --n 1
+Par map (minutes après l'entrée au palier 30, morts, morts par minute de map) :
 
-Au rythme mesuré le 12/12 (PC chargé : 8 minutes de mur par course en moyenne), il reste 78 courses, soit 5 à 6 heures avec deux lots.
-Puis juger : `node juger.js --fichier mesures/general.jsonl --avant avant --apres regle --json mesures/juge-general.json`.
+| map | sans la règle | règle entière | `pMoins` |
+|---|---|---|---|
+| ville | 13,13 min, 15 morts, 1,142 | 18,31 min, 3 morts, 0,164 | **0,0004** |
+| grotte | 23,41 min, 14 morts, 0,598 | 37,13 min, 14 morts, 0,377 | 0,150 |
+| canyon | 31,97 min, 8 morts, 0,250 | 43,65 min, 10 morts, 0,229 | 0,516 |
+| Jade | 26,89 min, 7 morts, 0,260 | 49,49 min, 10 morts, 0,202 | 0,388 |
+| nuages | 11,25 min, 1 mort, 0,089 | 19,26 min, 3 morts, 0,156 | 0,841 |
+| espace | 15,96 min, 1 mort, 0,063 | 22,79 min, 1 mort, 0,044 | 0,654 |
+| les cinq maps hors ville | 109,48 min, 31 morts, 0,283 | 172,32 min, 38 morts, 0,221 | 0,180 |
 
-### 3.3 La règle entière en ville tenue
+(Sans la règle, une 47e mort comptée tombe en ville avant le premier portail : elle n'entre dans aucune ligne de map.)
 
-PAS ENCORE JOUÉE (en pause avec le reste) : `mesures/taches-ville-regle.jsonl` (mêmes 32 graines), et un bras d'indication avec
-`orbeFuite` = 9 (`mesures/taches-ville-regle-orbe9.jsonl`). Même lanceur, avec `--sortie …/mesures/ville.jsonl`. La seconde moitié de la
-règle (`portailRoute`) n'a donc aucune mesure à ce jour.
+- **Le gain est en ville** : 15 morts contre 3, alors que la caisse y passe plus de temps avec la règle. Hors ville, rien n'est tranché
+  (0,283 contre 0,221 mort/min, `pMoins` = 0,18) : aucune map ne se dégrade nettement, aucune ne s'améliore nettement.
+- La caisse qui ne meurt plus en ville va mourir ailleurs, plus tard : 14 morts dans la grotte dans les deux bras, 10 au canyon et sur
+  Jade avec la règle contre 8 et 7 sans.
+
+Où il meurt (`autopsie.js`, toutes les morts des traces, la racine de chacune) :
+
+| racine de la mort | sans la règle (48 morts) | règle entière (41 morts) |
+|---|---|---|
+| sortie voulue | 16 : ville 12, grotte 2, canyon 1, nuages 1 | 3 : nuages 2, Jade 1 |
+| sortie subie sous le pouvoir de vitesse | 14 : grotte 5, Jade 5, ville 4 | **19** : grotte 7, Jade 7, ville 3, espace 1, nuages 1 |
+| sortie subie sans pouvoir | 18 : canyon 8, grotte 7, Jade 2, espace 1 | **19** : canyon 10, grotte 7, Jade 2 |
+
+En ville, sans la règle : 12 morts sur 16 ont pour racine une sortie voulue (choc annoncé à 0,13–0,65 s du décollage pour 11 d'entre
+elles, médiane 0,18 s), comme au banc du paquet. Avec la règle : 0 sur 3 ; les 3 morts en ville restantes sont des sorties subies sous le
+pouvoir de vitesse. Raccourcis suivis d'un décollage en ville : 66 en 13,5 min au sol sans la règle (12 racines d'une mort), 43 en
+20,9 min avec la règle (aucune racine d'une mort).
+
+### 3.3 Le bras d'indication `orbeFuite` = 9 : pas joué
+
+Le bras prévu (la règle entière plus le réglage existant `orbeFuite` à 9 m, `pilotes/essai-regle-orbe9.js`) n'a pas été joué : son
+lancement a été refusé par le contrôle automatique des permissions de la session, et il n'était pas demandé par la tâche. Les tâches sont
+prêtes (`mesures/taches-ville-regle-orbe9.jsonl`, mêmes 32 graines) ; pour le jouer, depuis la racine du dépôt :
+
+    node ml/ecurie/etude/morts-en-ville/lot.js --taches ml/ecurie/etude/morts-en-ville/mesures/taches-ville-regle-orbe9.jsonl --sortie ml/ecurie/etude/morts-en-ville/mesures/ville.jsonl --brut ml/ecurie/etude/morts-en-ville/brut --n 1
+
+puis `node juger.js --fichier mesures/ville.jsonl --avant regle --apres regle-orbe9`.
 
 ## 4. Ce qui reste
 
-Les 32 morts du bras `tourT` seul, autopsiées :
+Les morts de la ville tenue, autopsiées (`autopsie.js`, toutes les morts, celles d'avant le premier portail comprises) :
 
-| racine | morts | détail |
-|---|---|---|
-| sortie subie sous le pouvoir de vitesse | **17** | décollage à 760–1 323 m/s (1,7 à 3 × la croisière, médiane 2,1), caisse presque droite (cap médian 0,17 rad) |
-| sortie voulue vers un portail promis par le seul rayon `versRoute` | **9** | aucun choc annoncé à moins de 1,5 s ; le plus souvent la caisse vole 6 à 15 s sans atteindre le portail (causes « air » et « vide ») |
-| sortie voulue vers une pose, sans portail | 4 | aucun choc annoncé à moins de 1,5 s |
-| sortie voulue vers un portail promis par un autre rayon | 1 | |
-| sortie subie sans pouvoir | 1 | à 418 m/s |
+| racine de la mort | sans la règle (32 morts) | `tourT` seul (32 morts) | règle entière (31 morts) |
+|---|---|---|---|
+| sortie voulue | 27 | 14 | 8 |
+| · dont portail promis par le seul rayon `versRoute` | 4 | 9 | 0 |
+| · dont portail promis par un autre rayon | 2 | 1 | 3 |
+| · dont pose sans portail | 21 | 4 | 5 |
+| sortie subie sous le pouvoir de vitesse | 5 | 17 | **22** |
+| sortie subie sans pouvoir | 0 | 1 | 1 |
 
-Sur les 14 sorties voulues, 3 avaient un choc annoncé entre 1,7 et 2,2 s, donc au-delà de `tourT`.
+Avec la règle entière :
 
-- **Le pouvoir de vitesse** est maintenant la première cause. Le pilote vise l'orbe exprès (il ramasse tout orbe à moins de 220 m). Le
-  réglage `orbeFuite` (ne plus le viser sur les maps à décor, et s'en écarter) existe déjà dans `config.json` et la sélection peut l'allumer
-  sans nouvelle époque ; il est à 0 chez ce champion. Un bras d'indication à 9 m est prévu (§ 3.3).
-- **Le portail « vers la route »** : c'est la seconde moitié de la règle, à mesurer (§ 3.2 et 3.3).
-- **Les poses promises sans choc annoncé** : 4 morts sur 38 engagements avec la règle. Rien de net à en tirer à ce stade.
+- **Le pouvoir de vitesse fait 22 morts sur 31.** La caisse sort sans que le pilote l'ait voulu, à 760–1 169 m/s (1,7 à 2,7 × la
+  croisière, médiane 2,2), presque droite (cap médian 0,15 rad) ; elle finit en l'air 11 fois, dans une tour 7 fois, dans le vide 4 fois.
+  Rapporté au temps : 5 morts en 17,87 min sans la règle, 17 en 34,15 min avec `tourT` seul, 22 en 53,37 min avec la règle entière
+  (0,28, 0,50 et 0,41 par minute). La règle ne vise pas ces morts-là : la caisse vit plus longtemps, et c'est le pouvoir de vitesse qui
+  devient la première cause.
+  Le pilote vise l'orbe exprès (il ramasse tout orbe à moins de 220 m). Le réglage `orbeFuite` (ne plus le viser sur les maps à décor, et
+  s'en écarter) existe déjà dans `config.json` et la sélection peut l'allumer sans nouvelle époque ; il est à 0 chez ce champion. Il n'est
+  pas mesuré ici (§ 3.3).
+- **Hors pouvoir de vitesse**, il reste 7 morts comptées en 53,37 min, soit 0,13 mort/min.
+- **Les sorties voulues mortelles** : 8 sur 89 raccourcis engagés (5 poses sans portail sur 48, 3 portails promis par un autre rayon sur
+  41). Deux de ces 8 morts sont aux paliers 1 et 4, avant le premier portail (épreuves non comptées). Trois avaient un choc annoncé entre
+  1,7 et 2,9 s, donc au-delà de `tourT` = 1,5 s ; cinq n'avaient aucun choc annoncé. Rien de net à en tirer à ce stade.
+- **Le portail « vers la route »** ne tue plus (0 engagement, 0 mort avec `portailRoute` = 1).
+
+Au banc général avec la règle entière (§ 3.2), la ville ne pèse plus que 3 morts sur 41. Ce qui tue alors l'expert, toutes maps :
+
+- **le pouvoir de vitesse, 19 morts sur 41** (grotte 7, Jade 7, ville 3, espace 1, nuages 1) : c'est le même mal qu'en ville tenue, et il
+  ne tient pas à la ville ;
+- **les sorties subies sans pouvoir, 19 morts sur 41** (canyon 10, grotte 7, Jade 2) : la caisse sort sans que le pilote l'ait voulu, à 0,8
+  à 2,1 fois la croisière (médiane 1,24), et prend le plus souvent la paroi ou la roche. Cette étude ne les a pas regardées.
 - **Sans nouvelle époque**, le gène existant `raccCartes_ville` = 0 coupe tous les raccourcis en ville. Indice lu le 12/12 à 12 h 40 dans la
   sélection en marche : 4 morts en ville en 46,7 min pour les 4 pilotes qui l'ont à 0, contre 19 en 109,4 min pour les autres (p ≈ 0,14,
   pas tranché, et ces pilotes diffèrent par d'autres gènes).
@@ -199,7 +262,8 @@ node ml/ecurie/etude/morts-en-ville/lot.js --taches <taches.jsonl> --sortie <mes
 Depuis ce dossier :
 
 ```
-node juger.js --fichier mesures/ville.jsonl --avant avant --apres apres   (morts/min, où il meurt, pMoins)
+node juger.js --fichier mesures/general.jsonl --avant avant --apres regle (banc général : morts/min, où il meurt, par map, pMoins)
+node juger.js --fichier mesures/ville.jsonl --avant avant --apres apres   (ville tenue ; bras : avant, apres = tourT seul, regle)
 node autopsie.js --dossier avant-ville                                    (la racine de chaque mort, le résumé chiffré)
 node recenser.js --dossier avant-ville                                    (tous les raccourcis engagés et leur issue)
 ```
@@ -209,8 +273,12 @@ rejouant. Les résultats lus par les outils sont dans `mesures/`.
 
 ## 6. Limites
 
-- Un seul pilote (le champion du paquet) : un autre génome coupe peut-être autrement.
+- Un seul pilote (le champion du paquet), un seul palier (30), une seule main (robot 3,2) : un autre génome coupe peut-être autrement.
 - `tourT` = 1,5 s est une valeur de départ lue sur le recensement, pas un réglage optimisé : c'est à la sélection de le régler.
-- La ville tenue mesure la ville seule ; l'effet sur le rythme général dépend de la part de ville dans une course (§ 3.2).
+- La seconde moitié (`portailRoute`) a été écrite d'après les courses de la ville tenue, puis mesurée sur ces mêmes graines (§ 3.1) : son
+  `pMoins` de 0,043 est donc optimiste. Le banc général (§ 3.2) est joué sur des graines neuves pour les deux moitiés, mais il mesure la
+  règle entière, pas chaque moitié : ce que `portailRoute` apporte seul hors de la ville tenue n'est pas mesuré.
+- La ville tenue mesure la ville seule ; l'effet sur le rythme général est celui du § 3.2.
+- Le banc général compte 48 graines par bras : il tranche pour l'ensemble et pour la ville, pas map par map hors ville.
 - L'autopsie classe « voulue » une sortie quand le cerveau a donné un ordre de volant plein avec une suite ; les chaînes de rebonds sont
   rattachées à leur premier vol.
