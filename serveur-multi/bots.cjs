@@ -54,7 +54,8 @@ function plan(o){
   if(!P.length){ const m=Math.max.apply(null,L.map(function(r){ return r.bots.length; })); P=L.filter(function(r){ return r.bots.length===m; }); }
   const r=P[Math.floor(Math.random()*P.length)],choix=r.bots.map(function(_,i){ return i; });
   for(let i=choix.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)),x=choix[i]; choix[i]=choix[j]; choix[j]=x; } /* pas toujours les mêmes bots */
-  /* ordre : les courses de la route, de la plus courte à la plus longue — le serveur donne les meilleures aux bots des classes hautes (pseudos.cjs) */
+  /* ordre : les courses de la route, de la plus courte à la plus longue — le serveur donne les meilleures aux bots de plus haut NIVEAU (pseudos.cjs ;
+     12/12 : plus à une classe tirée au hasard, tous les bots ont la classe de la salle) */
   const ordre=r.bots.map(function(_,i){ return i; }).sort(function(a,b){ return r.bots[a].dist-r.bots[b].dist; });
   return {graine:r.graine,carte:r.carte,palier:pal,source:'traces',choix:choix,ordre:ordre};
 }

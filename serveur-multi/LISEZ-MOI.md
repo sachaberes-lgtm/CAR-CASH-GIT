@@ -11,6 +11,27 @@ JOUER → SURVIVANT → créer une salle → ajouter des bots → LANCER. Sur or
 Deux onglets du même navigateur ne peuvent pas jouer ensemble (le jeu n'accepte qu'un onglet actif) : prendre deux
 navigateurs, ou un téléphone.
 
+## Les parties publiques, « partie rapide » (12/12)
+Deux sortes de salles : la **salle privée** (code à 4 lettres, un hôte qui ajoute des bots et lance) et la **salle publique** (le serveur range les joueurs par classe, pas d'hôte).
+Seule une course **publique** verse la prime et les points de pilote ; une privée ne verse que les pièces ramassées (le jeu lit `publique`, `PILOTE.publique` dans `code/multi/multi-recompenses.js`).
+
+| Qui → qui | Message | Ce qu'il fait |
+|---|---|---|
+| joueur → serveur | `chercher{pseudo,voiture,classe,v}` | « trouve-moi une partie de cette classe » (`classe` : E, D, C, B, A ou S ; inconnue : E ; `v` : la version du protocole, comme `creer`) |
+| serveur → joueur | `bienvenue{id,jeton,salle,…}` | le même que pour une salle privée ; `salle.publique` vaut `true`, `salle.hote` vaut `null` |
+| serveur → salle | `salle{…,publique:true,hote:null,classe,departDans,joueurs[]}` | à chaque arrivée ou départ (humain ou bot). `departDans` : les millisecondes avant le départ automatique (seulement en phase `attente`) |
+| joueur → serveur | `annuler` | « je ne cherche plus » : le serveur rend la place et répond `annule`. `quitter` fait pareil, sans réponse |
+| serveur → salle | `depart{…,publique:true,classe,couperet}` | la course part : la suite (`charge`, `feu`, `etats`, `elimine`, `fin`) est celle d'une salle privée |
+
+- **Le départ est automatique** : tout de suite quand 8 humains sont là, sinon `publiqueAttenteMs` (20 s) après le premier arrivé. Les places vides sont prises par des bots **de la classe de la salle**, qui arrivent **un par un** pendant l'attente (chaque arrivée renvoie `salle` : l'écran de recherche n'a qu'à la redessiner). Un humain qui arrive dans une salle pleine prend la place d'un bot.
+- **Interdits dans une salle publique** : `bot`, `lancer`, `retour` (erreur `refuse`) et `rejoindre` par son code (erreur `salle_inconnue`).
+- **Erreurs de `chercher`** : `deja_en_salle` (envoyer `quitter` ou `annuler` d'abord), `version`, `serveur_plein`.
+- **Après la fin** : personne ne relance. REJOUER = `quitter` puis un nouveau `chercher`. La salle disparaît avec son dernier humain (avant le départ comme après la fin).
+- **La reprise après coupure** marche comme en salle privée (`reprendre{code,jeton}`, le code est dans `bienvenue.salle.code`).
+- **Les bots, partout** (salle privée aussi) : leur classe est celle de la salle ; `alea` varie toujours leur voiture dans la tranche de la classe. Les courses enregistrées vont aux bots selon leur *niveau* (tiré de leur `alea`) : la plus longue au plus haut niveau.
+- Réglages (`REGLAGES`) : `publiqueAttenteMs` (20000), `publiqueBotsUnParUn` (true ; false : tous les bots au moment du départ), `publiquePalier` (1). `/sante` dit le nombre de salles publiques.
+- **Pas encore durci** : le serveur croit la classe que le joueur annonce, et c'est le jeu qui se verse la prime (voir « À durcir » dans la note de passation de la session).
+
 ## La page d'essai (12/12) : un bouton par palier
 Double-clic sur `LANCER-ESSAI.cmd` : le serveur démarre s'il ne tourne pas et http://localhost:8787/essai s'ouvre.
 - Un bouton **PALIER N** par palier qui a des bots enregistrés. Il ouvre le jeu ; un clic sur l'intro, puis tout se fait seul : salle, 7 bots, course.
@@ -90,6 +111,7 @@ node tests/clients-reels.cjs         4 vrais jeux sans écran : même piste pour
                                      [--latence 70] réseau simulé (ms, chaque sens) · [--sortie f.json] les mesures brutes
 node tests/bots-traces.cjs           1 vrai jeu + des bots rejoués : sur la route, morts à l'heure, classement
 node tests/chocs.cjs                 l'arbitrage des chocs (faux clients) : protections 3 s / 1 s, coup de bélier, CHOCS=0
+node tests/publiques.cjs             les parties publiques (faux clients, ≈ 10 s) : même classe = même salle, départ automatique, bots de la classe, annulation, reprise
 node tests/couperet.cjs              le couperet par classe : le moins loin explose à l'heure, classe de la salle, table des durées
 node tests/chocs-reels.cjs           2 vrais jeux qui se touchent (sensible à la charge du PC : à relancer seul s'il rate)
 node tests/lien-muet.cjs             1 vrai jeu dont le lien devient muet en pleine course : il le refait seul (--sans : le témoin, qui doit rater)
