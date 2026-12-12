@@ -369,7 +369,7 @@ MULTI.D=(function(){
      et donner un boost, si j'appuie avant ça doit faire un faux départ et stun la voiture » — « pourquoi c'est F pour les figures, ça devrait être double tap ») :
      UNE seule commande, la NITRO du jeu (Espace / Maj par gameplay/vol-equilibre.js, veqDoigt ; au doigt, le bouton NITRO de la ligne de départ). Le GAZ (↑) et F n'existent plus.
        · avant les feux : deux appuis brefs (le double tap du jeu, DTAP) = une figure sur place ;
-       · un appui pendant le 1er ou le 2e feu = FAUX DÉPART (étourdie 1 s au GO, la nitro bloquée 1 s de plus) ;
+       · la nitro encore TENUE au 3e feu depuis un appui d'avant = FAUX DÉPART (étourdie 1 s au GO, la nitro bloquée 1 s de plus) ; une tape relâchée avant ne compte pas (3e passe, plus bas) ;
        · un appui à partir du 3e feu, TENU : le moteur CHAUFFE (D.chauffe, 0 → 1 en CHAUFFE_S s ; lâché, il retombe en 0,5 s). Au GO : chauffe ≥ 0,9 = DÉPART PARFAIT
          (il faut avoir appuyé dans la demi-seconde qui suit le 3e feu, parfois un peu plus : le délai du GO sort de la graine), ≥ 0,2 = BON DÉPART (un élan à sa
          mesure), sinon départ normal.
@@ -397,7 +397,11 @@ MULTI.D=(function(){
       if(deux){ D.nDn=0; D.figure(); } else D.nDn=now;
       return; }
     if(D.dep==='mauvais')return;
-    if(f.n<3){ D.faux(h); return; }
+    /* (2026-12-12 nuit, 3e passe, Sacha : « le faux départ est toujours aussi buggé, normalement ça doit être comme Mario Kart ») COMME MARIO KART : ce n'est pas
+       l'APPUI trop tôt qui fait caler, c'est la nitro TENUE trop tôt. Une tape pendant le 1er ou le 2e feu, relâchée avant le 3e, ne coûte rien (avant : faux départ
+       sur-le-champ, sans rattrapage possible) ; tenue jusqu'au 3e feu, c'est le BURNOUT = FAUX DÉPART (D.image, à chaque image). 0,1 s d'avance sur le 3e feu est
+       pardonnée (le pouce qui anticipe la lampe). */
+    if(h<f.L1+2000-100)return;
     if(!D.nBon){ D.nBon=true; D.appui=h; D.sous('LE MOTEUR CHAUFFE',0); try{ hap(8); }catch(e){} }
   };
   D.faux=function(h){ D.dep='mauvais'; D.appui=h; D.chauffe=0; D.nBon=false; D.message('FAUX DEPART','mauvais',0); D.sous('',0); son('faux'); try{ hap([20,30,20]); }catch(e){} };
@@ -482,7 +486,8 @@ MULTI.D=(function(){
     if(avant){
       if(f.n!==D._feuN){ D._feuN=f.n; if(f.n>0)son('feu',f.n); }
       const dR=D._imgA?Math.min(.25,(now-D._imgA)/1000):0;
-      if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=1&&f.n<3&&D.nTenuH<f.L1&&h>=f.L1+300)D.faux(h); /* tenue depuis avant les feux */
+      /* LE BURNOUT (Mario Kart) : au 3e feu, la nitro est encore tenue depuis un appui d'AVANT (avant les feux, ou au 1er / 2e feu) = FAUX DÉPART */
+      if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=3&&D.nTenuH<f.L1+2000-100)D.faux(h);
       D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
     }
     D._imgA=now;
