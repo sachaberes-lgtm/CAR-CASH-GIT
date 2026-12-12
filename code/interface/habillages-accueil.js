@@ -74,6 +74,7 @@ function openGarage(quiet){
    rebâtit la caisse équipée (buildCar) — la caisse « du menu » que closeGarage remettait n'était jamais dessinée : une construction de caisse
    de moins (26-30 ms ×4 MESURÉS) au JOUER d'après partie. La caisse dessinée est la même : celle de resetGame. */
 function closeGarage(resetSuit){
+  try{photoHorsChaine();}catch(e){} /* (2026-12-12) LA DOUBLURE : la vraie caisse revient avant de quitter l'atelier */
   GATL.on=false;GATL.c=GATL.cs=GATL.l=GATL.p=0;if(gEl)gEl.classList.remove('atelierInv');BRB.p=0;BRB.plan=null;BRB.TP=null;BRB.attente=null;BRB.libre=null;BRB.joue=false;BRB.yaw=0;BRB.cK=BRB.cY=0;if(BRB.g)BRB.g.visible=false; /* (2026-10-19) le bras des figures non plus */ // (2026-10-12) l'ATELIER FERMÉ ne survit pas au garage
   try{gVueSeule(false);}catch(e){} // (2026-10-10) l'ŒIL ne survit pas à l'atelier
   try{burnCoupe();}catch(e){} // (2026-10-05) le burn-out ne survit pas à l'atelier

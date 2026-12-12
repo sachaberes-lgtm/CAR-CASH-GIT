@@ -61,7 +61,7 @@ function traduisGroupe(spec,corps,tout){   // corps : le groupe dont les enfants
 function traduisLangage(spec){traduisGroupe(spec,carBody,carGroup);}
 let MOT_SPEC=null; /* (2026-11-05) la fiche de la caisse en construction : les cotes des LIVRÉES (voir economie/livrees.js) — déclarée ICI, buildCar tourne au chargement avant la boutique */
 function buildCar(spec){
-  if(SHCH&&SHCH.on&&!SHCH.dedans){SHCH.on=false;carGroup.visible=SHCH.vis;} /* (2026-11-19, boutiquegel) quelqu'un d'autre bâtit une caisse pendant la chaîne des photos de la boutique : c'est la sienne qui reste (voir LA BOUTIQUE SANS À-COUPS, boutique.js) */
+  if(SHCH&&SHCH.on&&!SHCH.dedans){SHCH.on=false;carGroup.visible=SHCH.vis;dblFin();} /* (2026-11-19, boutiquegel) quelqu'un d'autre bâtit une caisse pendant la chaîne des photos de la boutique : c'est la sienne qui reste (voir LA BOUTIQUE SANS À-COUPS, boutique.js) */
   if(!carFicheOk(spec)){console.warn('CASH CAR : « '+((spec&&spec.name)||'?')+' » n\'a pas de fiche (caisse retirée) — LA HONTE à la place');spec=CARS[0];}
   MOT_SPEC=spec; // (2026-11-05) les cotes de la caisse pour les LIVRÉES (voir livrees.js)
   // ⚠ LES PIÈCES LOW-POLY SE LIBÈRENT : chaque caisse a SA géométrie (plusieurs milliers de facettes)
@@ -71,12 +71,12 @@ function buildCar(spec){
   // photo de la boutique) : les tampons GPU grossissaient d'une partie à l'autre. Tout part, SAUF le partagé (boule des gabarits,
   // tuyères) et la géométrie commune des sprites ; les MATIÈRES attendent une construction de plus avant d'être libérées : leurs
   // programmes restent chauds, pas de recompilation à chaque caisse.
-  for(const m of CAR_VIEUX)if(!carGarde(m))m.dispose();CAR_VIEUX.length=0; // (chasse aux gels) sauf la gardienne de chaque programme
-  carGroup.traverse(o=>{if(o.geometry&&!o.isSprite&&o.geometry!==SPH9&&o.geometry!==jetGeo)o.geometry.dispose();
+  for(const m of CAR_VIEUX)if(!carGarde(m)){if(DOUBL&&DOUBL.on&&DOUBL.mats&&DOUBL.mats.has(m))DOUBL.jM.push(m);else m.dispose();}CAR_VIEUX.length=0; /* (2026-12-12) LA DOUBLURE (boutique.js) porte encore ces matières : elles partent avec elle */ // (chasse aux gels) sauf la gardienne de chaque programme
+  carGroup.traverse(o=>{if(o.geometry&&!o.isSprite&&o.geometry!==SPH9&&o.geometry!==jetGeo)geoJette(o.geometry);
     if(o.isInstancedMesh)o.dispose(); // (2026-10-12, passe qualité) les tampons d'INSTANCES (flammes de LA FOURNAISE, écume de LA DÉFERLANTE, gouttes de LA MERCURE) partaient au ramasse-miettes, pas au GPU
     const mm=Array.isArray(o.material)?o.material:[o.material];
     for(const m of mm)if(m&&m!==jetShellM&&m!==jetCoreM&&m!==jetGlowM&&!(m.userData&&m.userData.plq)&&CAR_VIEUX.indexOf(m)<0)CAR_VIEUX.push(m);}); // (2026-10-17) les deux matières de LA PLAQUE sont partagées par toutes les caisses : jamais libérées (voir PLQ)
-  for(const pc of CAR_PIECES)if(!pc[0].parent)pc[0].traverse(o=>{if(o.geometry&&!o.isSprite&&o.geometry!==SPH9&&o.geometry!==jetGeo)o.geometry.dispose();}); // (2026-09-27) les pièces d'origine SOUDÉES (détachées) : leurs matières sont celles des soudures, déjà relevées
+  for(const pc of CAR_PIECES)if(!pc[0].parent)pc[0].traverse(o=>{if(o.geometry&&!o.isSprite&&o.geometry!==SPH9&&o.geometry!==jetGeo)geoJette(o.geometry);}); // (2026-09-27) les pièces d'origine SOUDÉES (détachées) : leurs matières sont celles des soudures, déjà relevées
   CAR_PIECES.length=0;ESSIEUX.length=0;
   while(carGroup.children.length)carGroup.remove(carGroup.children[0]);
   while(carBody.children.length)carBody.remove(carBody.children[0]);
@@ -432,5 +432,5 @@ function buildCar(spec){
 const CAISSE_GARDEE=!/[?&]sans=[^&]*caissegardee/.test(location.search);
 function carSig(spec){const id=function(c){const d=cosmSur(c);return d?d.id:'-';};
   return [spec&&spec.name,id('peinture'),id('trainee'),id('aile'),FSTU.on?1:0,FSTU.garage?1:0,started?1:0,gameOver?1:0].join('|');}
-function carDejaBatie(spec){if(!CAISSE_GARDEE||!buildCar._sig||!carBody||carBody.parent!==carGroup||!carFicheOk(spec))return false;try{return buildCar._sig===carSig(spec);}catch(e){return false;}}
+function carDejaBatie(spec){if(!CAISSE_GARDEE||(SHCH&&SHCH.on)||!buildCar._sig||!carBody||carBody.parent!==carGroup||!carFicheOk(spec))return false;try{return buildCar._sig===carSig(spec);}catch(e){return false;}}
 /* <<<FIN VOITURES>>> */
