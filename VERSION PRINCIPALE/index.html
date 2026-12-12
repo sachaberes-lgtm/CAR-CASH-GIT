@@ -13339,7 +13339,7 @@ body.muEnCourse #plq{display:none!important}
 #multi #mdMsg.parfait{color:#ffd75e;text-shadow:4px 4px 0 #f24aa0,0 0 30px rgba(255,215,94,.9)}
 #multi #mdMsg.parfait.on{animation:mdBrille .5s ease-in-out infinite alternate}
 #multi #mdMsg.fig{color:#3ee8ff;text-shadow:4px 4px 0 #141d3a}
-#multi #mdSous{position:absolute;left:0;right:0;top:calc(50% + clamp(30px,8vmin,64px));text-align:center;font-size:clamp(10px,2.4vmin,15px);letter-spacing:.12em;color:#fff;opacity:0;transition:opacity .2s;z-index:4}
+#multi #mdSous{position:absolute;left:50%;top:calc(50% - clamp(30px,6.5vmin,52px));transform:translateX(-50%);width:max-content;max-width:90vw;padding:6px 10px;text-align:center;font-size:clamp(10px,2.4vmin,15px);letter-spacing:.12em;color:#fff;background:rgba(20,29,58,.88);border:2px solid #ff4a64;opacity:0;transition:opacity .2s;z-index:4}
 #multi #mdSous.on{opacity:.95}
 #multi #mdAide{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(96px,20vmin,140px));text-align:center;font-size:clamp(9px,2vmin,13px);letter-spacing:.1em;color:#ffd75e;
   text-shadow:2px 2px 0 #141d3a;opacity:0;transition:opacity .25s;z-index:4}
@@ -13364,8 +13364,7 @@ html body.touch #multi #mdCmd kbd{display:none}
 #multi #mdPluie{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}
 #multi .mdBillet{position:absolute;top:0;width:30px;height:16px;background:var(--neoV,#5ee37a);box-shadow:inset 0 0 0 2px var(--cashO,#7dff9b),inset 0 0 0 4px var(--cash,#05240f)}
 /* pendant les plans de la présentation : le HUD et les commandes tactiles laissent l'image ; avant le GO, les commandes tactiles du jeu sont remplacées par GAZ et FIGURE */
-#hud,#touchCtl{transition:opacity .35s}
-body.mdCine #hud{opacity:0}
+body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} /* rien ici ne touche le solo : ces classes ne sont posées que par multi-depart.js */
 body.mdAvant #touchCtl{opacity:0;pointer-events:none}
 @keyframes mdPop{from{opacity:0;transform:scale(.4)}}
 @keyframes mdGlisse{from{opacity:0;transform:translateX(-40px) skewX(-10deg)}}
@@ -104882,8 +104881,8 @@ MULTI.D=(function(){
     boite(12.4,2.5,.8,mat(0x141d3a),0,9.4,0,g);
     const disque=new THREE.CircleGeometry(.85,24); D.feux=[]; D.halos=[];
     for(let i=0;i<5;i++){
-      const f=new THREE.Mesh(disque,lisse(0x33204a)); f.position.set((i-2)*2.35,9.4,-.42); f.rotation.y=Math.PI; g.add(f); D.feux.push(f);
-      const h=new THREE.Sprite(new THREE.SpriteMaterial({map:halo(),color:0xff2f55,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); h.scale.set(5,5,1); h.position.set((i-2)*2.35,9.4,-.9); g.add(h); D.halos.push(h);
+      const f=new THREE.Mesh(disque,lisse(0x33204a)); f.position.set((2-i)*2.35,9.4,-.42); /* (2-i) : le 1er feu à GAUCHE vu de la grille (l'axe x du repère pointe à gauche de l'écran) */ f.rotation.y=Math.PI; g.add(f); D.feux.push(f);
+      const h=new THREE.Sprite(new THREE.SpriteMaterial({map:halo(),color:0xff2f55,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); h.scale.set(3.2,3.2,1); h.position.set((2-i)*2.35,9.4,-.9); g.add(h); D.halos.push(h);
     }
     /* les ballons aux piliers */
     const cols=[0xff3ec8,0xffd75e,D.accent], nbB=allege()?7:11, bal=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,9),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x331a2a}),2*nbB), cc=new THREE.Color();
@@ -105144,7 +105143,7 @@ MULTI.D=(function(){
 
     /* --- le décor : feux, drapeaux, confettis, fumée --- */
     if(D.decor){
-      D.feux.forEach(function(m,i){ const on=i<f.n; m.material.color.setHex(on?0xff2f55:0x33204a); D.halos[i].material.opacity=on?.9:0; });
+      D.feux.forEach(function(m,i){ const on=i<f.n; m.material.color.setHex(on?0xff2f55:0x33204a); D.halos[i].material.opacity=on?.75:0; });
       const tw=now/1000; D.drapeaux.forEach(function(m){ q1.setFromAxisAngle(ax.set(0,1,0),Math.sin(tw*3+m.userData.k*1.7)*.3*m.userData.sg); m.quaternion.copy(m.userData.q0).multiply(q1); });
       if(D.conf)animConfettis(D.conf,tw-(D.tP0||now)/1000,D.lache?(now-D.confT0)/1000:-1);
       fumeeTick(dt);
@@ -105158,7 +105157,7 @@ MULTI.D=(function(){
   D.etiq={};
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
-    const W=innerWidth,H=innerHeight, cache=D.cine;
+    const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; let e=D.etiq[id];
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); if(A.bot){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
       const nom=A.bot?D.nom(id,'BOT'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; }
@@ -105198,7 +105197,7 @@ MULTI.D=(function(){
     el('mdAttente').classList.toggle('on',!!(avant&&D.prete&&!t0));
     /* les feux */
     const montre=avant&&t0&&h>=f.L1-700;
-    R.classList.toggle('feux',!!(montre||(D.lache&&now-D.goA<900)));
+    R.classList.toggle('feux',!!montre); /* au GO les feux s'effacent : GO! prend leur place */
     if(R._n!==f.n){ R._n=f.n; el('mdFeux').querySelectorAll('i').forEach(function(i,k){ i.classList.toggle('on',k<f.n); }); }
     el('mdGo').classList.toggle('on',!!(D.lache&&now-D.goA<1100));
     /* les commandes */

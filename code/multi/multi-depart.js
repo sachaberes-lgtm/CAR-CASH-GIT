@@ -175,8 +175,8 @@ MULTI.D=(function(){
     boite(12.4,2.5,.8,mat(0x141d3a),0,9.4,0,g);
     const disque=new THREE.CircleGeometry(.85,24); D.feux=[]; D.halos=[];
     for(let i=0;i<5;i++){
-      const f=new THREE.Mesh(disque,lisse(0x33204a)); f.position.set((i-2)*2.35,9.4,-.42); f.rotation.y=Math.PI; g.add(f); D.feux.push(f);
-      const h=new THREE.Sprite(new THREE.SpriteMaterial({map:halo(),color:0xff2f55,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); h.scale.set(5,5,1); h.position.set((i-2)*2.35,9.4,-.9); g.add(h); D.halos.push(h);
+      const f=new THREE.Mesh(disque,lisse(0x33204a)); f.position.set((2-i)*2.35,9.4,-.42); /* (2-i) : le 1er feu à GAUCHE vu de la grille (l'axe x du repère pointe à gauche de l'écran) */ f.rotation.y=Math.PI; g.add(f); D.feux.push(f);
+      const h=new THREE.Sprite(new THREE.SpriteMaterial({map:halo(),color:0xff2f55,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); h.scale.set(3.2,3.2,1); h.position.set((2-i)*2.35,9.4,-.9); g.add(h); D.halos.push(h);
     }
     /* les ballons aux piliers */
     const cols=[0xff3ec8,0xffd75e,D.accent], nbB=allege()?7:11, bal=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,9),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x331a2a}),2*nbB), cc=new THREE.Color();
@@ -437,7 +437,7 @@ MULTI.D=(function(){
 
     /* --- le décor : feux, drapeaux, confettis, fumée --- */
     if(D.decor){
-      D.feux.forEach(function(m,i){ const on=i<f.n; m.material.color.setHex(on?0xff2f55:0x33204a); D.halos[i].material.opacity=on?.9:0; });
+      D.feux.forEach(function(m,i){ const on=i<f.n; m.material.color.setHex(on?0xff2f55:0x33204a); D.halos[i].material.opacity=on?.75:0; });
       const tw=now/1000; D.drapeaux.forEach(function(m){ q1.setFromAxisAngle(ax.set(0,1,0),Math.sin(tw*3+m.userData.k*1.7)*.3*m.userData.sg); m.quaternion.copy(m.userData.q0).multiply(q1); });
       if(D.conf)animConfettis(D.conf,tw-(D.tP0||now)/1000,D.lache?(now-D.confT0)/1000:-1);
       fumeeTick(dt);
@@ -451,7 +451,7 @@ MULTI.D=(function(){
   D.etiq={};
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
-    const W=innerWidth,H=innerHeight, cache=D.cine;
+    const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; let e=D.etiq[id];
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); if(A.bot){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
       const nom=A.bot?D.nom(id,'BOT'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; }
@@ -491,7 +491,7 @@ MULTI.D=(function(){
     el('mdAttente').classList.toggle('on',!!(avant&&D.prete&&!t0));
     /* les feux */
     const montre=avant&&t0&&h>=f.L1-700;
-    R.classList.toggle('feux',!!(montre||(D.lache&&now-D.goA<900)));
+    R.classList.toggle('feux',!!montre); /* au GO les feux s'effacent : GO! prend leur place */
     if(R._n!==f.n){ R._n=f.n; el('mdFeux').querySelectorAll('i').forEach(function(i,k){ i.classList.toggle('on',k<f.n); }); }
     el('mdGo').classList.toggle('on',!!(D.lache&&now-D.goA<1100));
     /* les commandes */
