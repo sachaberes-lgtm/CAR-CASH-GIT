@@ -112,11 +112,10 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
     for(const x of liste){
       if(x.moi||out[x.rang])continue;
       if(x.voiture>=0&&typeof CARS!=='undefined'&&CARS[x.voiture]&&!CARS[x.voiture].retire){
-        const pv=aShop?SHOP.prev:null,pu=PHOTO_USINE;
-        /* (VU le 13/12 : la caisse du 2e portait MES ailes) la caisse d'un autre, comme au studio photo : sa teinte d'origine (PHOTO_USINE) et les ailes de série */
-        try{ if(aShop)SHOP.prev={cat:'aile',i:0}; PHOTO_USINE=true; buildCar(CARS[x.voiture]); rebatir=true; const g=recopie(); if(g){ out[x.rang]=g; P.vraies++; } }
+        /* (VU le 13/12 : la caisse du 2e portait MES ailes) la caisse d'un autre : jamais mon habit. (13/12 soir) un bot monte sur le podium dans SON habit
+           (sa peinture, ses ailes : MULTI.habitBot, le même qu'en course) ; un humain en teinte d'origine et ailes de série */
+        try{ MULTI.avecHabit(x.habit||null,function(){ buildCar(CARS[x.voiture]); }); rebatir=true; const g=recopie(); if(g){ out[x.rang]=g; P.vraies++; } }
         catch(e){ P.derErreur='atelier : '+(e&&e.message); }
-        finally{ if(aShop)SHOP.prev=pv; PHOTO_USINE=pu; }
       }
     }
     /* (2026-12-13, optimisation multi mobile) ma caisse n'est plus rebâtie ICI, dans le gel du début de la cérémonie, mais à la fermeture du podium (finir) :
@@ -331,7 +330,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
       habit(); P.suite=suite||null; P.autos=[]; P.large=false; P.secousse=0; P.fuseeA=0; P.nVu++; P.vraies=0; P.derErreur='';
       const n=L.length,podium=L.filter(function(c){ return (c.rang|0)<=3&&((c.rang|0)<3||n>=3); });
       /* les vraies caisses, AVANT de bâtir la scène du podium (l'atelier se sert de celle du jeu) */
-      const caisses=batirCaisses(podium.map(function(c){ const r=c.rang|0; return {rang:r,moi:c.id===moi,voiture:c.id===moi?-1:(voitures&&voitures[r]!=null?voitures[r]:voitureDe(c.id))}; }));
+      const caisses=batirCaisses(podium.map(function(c){ const r=c.rang|0; return {rang:r,moi:c.id===moi,voiture:c.id===moi?-1:(voitures&&voitures[r]!=null?voitures[r]:voitureDe(c.id)),habit:c.id===moi||(voitures&&voitures[r]!=null)?null:MULTI.habitDe(c.id)}; }));
       batir();
       const div=P.div=document.createElement('div'); div.id='muPodium';
       div.innerHTML='<div class="mpHud"><div class="mpBandes"></div><div class="mpTitre"><b>VICTOIRE !</b><span></span></div><div class="mpFlash"></div><div class="mpEtiq"></div><div class="mpReste"></div><div class="mpPasser">TOUCHE POUR PASSER</div></div>';

@@ -25,15 +25,19 @@ function hache(s){ let h=2166136261; s=String(s); for(let i=0;i<s.length;i++){ h
 function u01(s){ return hache(s)/4294967296; }
 function choisir(x,P,N){ let c=0; for(let i=0;i<P.length;i++){ c+=P[i]; if(x<c)return N[i]; } return N[N.length-1]; }
 
-function tirer(alea,graine,classe){
+/* (13/12 soir) style : celui de pseudos.cjs (il suit l'allure du bot). Un FRIMEUR enchaîne les figures sur la ligne (7 fois sur 10), un PRUDENT n'en fait
+   presque jamais. Sans style (le tirage de secours du jeu, qui ne le connaît pas) : la table seule, comme avant. */
+function tirer(alea,graine,classe,style){
   const c=DEP[classe]?classe:'C',a=alea>>>0,g=graine>>>0;
   const x=u01('fid/'+a+'/'+g)<FIDELE?u01('hab/'+a):u01('dep/'+a+'/'+g);
-  return {d:choisir(x,DEP[c],DEPS),f:choisir(u01('fig/'+a),FIG[c],FIGT)};
+  let f=choisir(u01('fig/'+a),FIG[c],FIGT);
+  if(style==='frimeur'&&u01('frime/'+a)<.7)f='spam'; else if(style==='prudent'&&f==='spam'&&u01('frime/'+a)<.75)f='jamais';
+  return {d:choisir(x,DEP[c],DEPS),f:f};
 }
 /* bots : [{id, alea, classe}] dans l'ordre de la salle ; classe : celle de la salle (pour un bot sans classe) → {id:{d,f,r}} */
 function lachers(bots,graine,classe){
   const T={};
-  bots.forEach(function(j){ T[j.id]=tirer(j.alea,graine,j.classe||classe); });
+  bots.forEach(function(j){ T[j.id]=tirer(j.alea,graine,j.classe||classe,j.style); });
   /* (vu à l'essai, salle E : 5 faux départs sur 7 bots — un tirage juste, 1 salle sur 30, mais qui a l'air truqué) au plus 3 faux départs sur 7 bots
      (43 %, au moins 1) : les suivants partent normalement */
   let nf=0; const maxF=Math.max(1,Math.round(bots.length*.43));
