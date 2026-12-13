@@ -669,7 +669,7 @@ MULTI.D=(function(){
     const G=el('mdGaz'), auxFeux=!!(t0&&h>=f.L1);
     R.classList.toggle('cmd',!!(avant&&D.prete));
     G.classList.toggle('tenu',!!D.nTenu); G.classList.toggle('chaud',auxFeux); G.disabled=D.dep==='mauvais';
-    const pt=auxFeux?'AU\u00a03e FEU':'x2 FIGURE'; /* deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
+    const pt=auxFeux?'':'x2 FIGURE'; /* (13/12, Sacha : \u00ab enl\u00e8ve le texte \u00bb) aux feux, plus de \u00ab AU 3e FEU \u00bb sur le bouton : le d\u00e9part se d\u00e9couvre en jouant. Deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
     el('mdAide').classList.remove('on');
     const nb=el('mdNitroI'); if(nb)nb.style.width=(borne(auxFeux?D.chauffe:nitroR/NRMAX())*100).toFixed(1)+'%';
     /* les messages qui s'effacent */
