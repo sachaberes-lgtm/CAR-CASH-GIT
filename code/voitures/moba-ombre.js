@@ -78,15 +78,16 @@ function MOBA_pret(E){ /* vrai : pour cette passe, le mandataire remplace exacte
     for(let i=0;i<L.length;i++){const E=L[i];
       if(MOBA_pret(E)){E.mesh.visible=true;E.mesh.castShadow=true;E.mesh.matrixWorld.copy(E.C.matrixWorld); /* (repère identité dans son groupe : sa matrice monde EST celle du groupe) */for(const p of E.ps)p.o.castShadow=false;pris.push(E);}}
     for(let i=0;i<M.length;i++){const E=M[i]; /* (2026-12-13) les caisses des AUTRES du Survivant — voir MOBA_modele plus bas */
-      if(MOBA_pretCopie(E)){E.mesh.visible=true;E.mesh.castShadow=true;E.mesh.matrixWorld.copy(E.C.matrixWorld);for(const p of E.ps)p.o.castShadow=false;pris.push(E);}}
+      if(E.pv&&E.pv.pris)continue; /* (13/12) le mandataire du PIVOT de cette rivale porte déjà ses pièces, cette passe */
+      if(E.piv?MOBA_pretPivot(E):MOBA_pretCopie(E)){if(E.piv)E.pris=true;E.mesh.visible=true;E.mesh.castShadow=true;E.mesh.matrixWorld.copy(E.C.matrixWorld);for(const p of E.ps)p.o.castShadow=false;pris.push(E);}}
     try{return f0.apply(this,arguments);}
-    finally{for(let i=0;i<pris.length;i++){const E=pris[i];E.mesh.visible=false;for(const p of E.ps)p.o.castShadow=true;}pris.length=0;MOBA_OMBRE.passes++;}};
+    finally{for(let i=0;i<pris.length;i++){const E=pris[i];E.mesh.visible=false;E.pris=false;for(const p of E.ps)p.o.castShadow=true;}pris.length=0;MOBA_OMBRE.passes++;}};
 })();
 window.dbgMobaOmbre=function(on){
   if(on!=null){MOBA_OMBRE.on=!!on;if(MOBA_OMBRE.on&&!MOBA_OMBRE.L.length)MOBA_ombreBatit();}
   return {on:MOBA_OMBRE.on,mandataires:MOBA_OMBRE.L.filter(function(E){return E.mesh;}).map(function(E){
     return {groupe:E.C.name||E.C.type,cote:E.mt.shadowSide,pieces:E.ps.length,tri:E.mesh.geometry.attributes.position.count/3};}),
-    replis:MOBA_OMBRE.replis,recuits:MOBA_OMBRE.recuits,passes:MOBA_OMBRE.passes,multi:{copies:MOBA_OMBRE.M.length,mortes:MOBA_OMBRE.mortes,replis:MOBA_OMBRE.replisM|0,pourquoi:MOBA_OMBRE.pourquoi||''}};};
+    replis:MOBA_OMBRE.replis,recuits:MOBA_OMBRE.recuits,passes:MOBA_OMBRE.passes,multi:{copies:MOBA_OMBRE.M.length,mortes:MOBA_OMBRE.mortes,replis:MOBA_OMBRE.replisM|0,pivots:MOBA_OMBRE.M.filter(function(E){return E.piv&&!E.mort;}).length,replisPivot:MOBA_OMBRE.replisP|0,mortsPivot:MOBA_OMBRE.mortsP|0,pourquoi:MOBA_OMBRE.pourquoi||''}};};
 /* ===== LES CAISSES DES AUTRES AUSSI (2026-12-13, optimisation multi mobile : « tout optimiser aussi bien que le reste du jeu ») =====
    MESURÉ au banc téléphone du Survivant (outils/multi/banc-perf-multi.cjs --appels) : 363 appels de dessin par image en course, dont ~78
    « MeshDepthMaterial » pour l'ombre des 7 adversaires, pièce par pièce — leurs caisses sont des copies du vrai buildCar (multi-depart.js, D.vraie),
@@ -114,6 +115,7 @@ function MOBA_modele(racine){
       E.mesh.geometry.userData.multiGarde=1;E.mesh.frustumCulled=true;
       for(const p of E.ps)p.pos=null; /* les sommets sont dans le mandataire : la copie n'en a plus besoin */
       mods.push(E);}}
+  try{const P=MOBA_pivotModele(racine,mods);if(P)mods.unshift(P);}catch(e){MOBA_OMBRE.pourquoi='pivot '+String(e&&e.message||e).slice(0,80);}
   MOBA_MODS.set(racine,mods);return mods;}
 /* (2026-12-13, session REPARER LE BANC) LES MANDATAIRES D'UN MODÈLE dans une table à part, PAS dans racine.userData : three r128 recopie userData par
    JSON.stringify à chaque clone() (Object3D.copy) — chaque copie d'une caisse de rival (MULTI.maille, T.clone) mettait en texte les maillages des
@@ -125,12 +127,17 @@ function MOBA_copie(modele,copie){
   const mods=MOBA_mods(modele);if(!mods||!mods.length||!copie)return 0;
   const pairs=new Map(),a=[modele],b=[copie];
   while(a.length){const x=a.pop(),y=b.pop();if(!y||x.children.length!==y.children.length)return 0;pairs.set(x,y);for(let i=0;i<x.children.length;i++){a.push(x.children[i]);b.push(y.children[i]);}}
-  let n=0;
+  let n=0,pv=null;
   for(const E of mods){const C=pairs.get(E.C),m=pairs.get(E.mesh);if(!C||!m)continue;
+    if(E.piv){const ps=[],gr=[];let ok=true;
+      for(const p of E.ps){const o=pairs.get(p.o),par=pairs.get(p.par);if(!o||!par||o.material!==p.m){ok=false;break;}ps.push({o:o,par:par,m:p.m,L:p.L});}
+      for(const g of E.gr){const o=pairs.get(g.o),par=pairs.get(g.par);if(!o||!par){ok=false;break;}gr.push({o:o,par:par,L:g.L});}
+      if(!ok)continue;
+      m.frustumCulled=true;m.visible=false;pv={C:C,mesh:m,ps:ps,gr:gr,racine:copie,mort:false,piv:1,pris:false};MOBA_OMBRE.M.push(pv);n++;continue;}
     const ps=[];let ok=true;for(const p of E.ps){const o=pairs.get(p.o);if(!o||o.material!==p.m){ok=false;break;}ps.push({o:o,m:p.m,L:p.L});}
     if(!ok)continue;
     m.frustumCulled=true;m.visible=false;
-    MOBA_OMBRE.M.push({C:C,mesh:m,ps:ps,racine:copie,mort:false});n++;}
+    MOBA_OMBRE.M.push({C:C,mesh:m,ps:ps,racine:copie,mort:false,pv:pv});n++;}
   return n;}
 function MOBA_oublie(copie){const M=MOBA_OMBRE.M;for(let i=M.length-1;i>=0;i--)if(!copie||M[i].racine===copie)M.splice(i,1);}
 function MOBA_pretCopie(E){
@@ -141,3 +148,52 @@ function MOBA_pretCopie(E){
     if(o.parent!==E.C||o.material!==p.m||!MOBA_meme(o.matrix,p.L)){E.mort=true;MOBA_OMBRE.mortes++;MOBA_OMBRE.pourquoi=(o.parent!==E.C?'parent':o.material!==p.m?'matiere':'repere')+' '+(o.name||'?');return false;}}
   return true;}
 
+
+/* ===== UNE OMBRE PAR PIVOT DE RIVALE (2026-12-13, session opti-ombres-pivot : « une rivale au détail coûte 2 à 4 appels d'ombre ») =====
+   MESURÉ (outils/multi/banc-restes-multi.cjs) : les mandataires ci-dessus sont faits par GROUPE et par CÔTÉ d'ombre ; une rivale en garde 2 à 4 (le pivot des chocs
+   et ses sous-groupes, les pièces DoubleSide à part des FrontSide), plus ses pièces seules. Sous le pivot d'une rivale RIEN ne bouge (ni roues ni essieux : voir
+   D.souder, multi-depart.js ; ailes et ailerons exclus) : toutes ses pièces d'ombre vont dans UN mandataire, posé dans le repère du pivot, côté d'ombre BackSide.
+   Même carte de profondeur : une pièce d'ombre BackSide y entre telle quelle, une FrontSide triangles retournés (la face gardée est la même à l'écran), une
+   DoubleSide sous ses deux sens. À chaque passe (MOBA_pretPivot) : chaque pièce et chaque groupe entre elle et le pivot à son parent, sa matière, son repère ;
+   une pièce ou un groupe éteint : CETTE passe prend les mandataires par groupe (pas l'ancien chemin) ; un changement de repère : le mandataire du pivot s'arrête,
+   ceux des groupes restent. Au téléphone (ALLEGE). `?sans=ombrepivot` : comme avant. `dbgMobaOmbre().multi` : pivots, replisPivot, mortsPivot. */
+const MOBA_PIVOT=(typeof ALLEGE!=='undefined'&&ALLEGE)&&!/[?&]sans=[^&]*ombrepivot/.test(location.search);
+function MOBA_retourne(a){const b=new Float32Array(a.length);for(let i=0;i<a.length;i+=9){b.set(a.subarray(i,i+3),i);b.set(a.subarray(i+6,i+9),i+3);b.set(a.subarray(i+3,i+6),i+6);}return b;}
+function MOBA_pivotModele(racine,mods){
+  if(!MOBA_PIVOT)return null;
+  const PV=racine.children[0];if(!PV||!PV.userData||!PV.userData.pivotMulti)return null;
+  PV.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(PV.matrixWorld).invert(),ps=[],gr=new Map(),morceaux=[];
+  const visite=function(o){
+    if(!o.visible||o.userData&&(o.userData.aileMulti||o.userData.aileronMulti))return; /* caché, ou animé en vol : ni lui ni ce qu'il porte */
+    if(o!==PV&&o.isMesh&&o.castShadow&&!(o.userData&&o.userData.mobaOmbre)){
+      if(MOBA_elig(o)&&!MOBA_mobile(o,racine)){ /* une pièce qu'on ne sait pas cuire garde son propre appel (le test de profondeur garde le plus proche : l'ordre ne compte pas) */
+      for(let q=o.parent;q!==PV;q=q.parent){if(q.matrixAutoUpdate)q.updateMatrix();if(!gr.has(q))gr.set(q,{o:q,par:q.parent,L:q.matrix.clone()});}
+      if(o.matrixAutoUpdate)o.updateMatrix();
+      const R=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),pos=MOBA_cuit(o,R),c=MOBA_cote(o.material);
+      morceaux.push(c===1?pos:c===0?MOBA_retourne(pos):pos,c===2?MOBA_retourne(pos):null);
+      ps.push({o:o,par:o.parent,m:o.material,L:o.matrix.clone()});}}
+    for(const ch of o.children)visite(ch);
+  };
+  visite(PV);
+  /* les appels qu'il remplace : les mandataires de groupe + les pièces seules ; il en faut au moins deux */
+  const dans=new Set();for(const E of mods)for(const p of E.ps)dans.add(p.o);
+  let appels=mods.length;for(const p of ps)if(!dans.has(p.o))appels++;
+  if(ps.length<2||appels<2)return null;
+  let n=0;for(const a of morceaux)if(a)n+=a.length;
+  const arr=new Float32Array(n);n=0;for(const a of morceaux)if(a){arr.set(a,n);n+=a.length;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(arr,3));g.computeBoundingSphere();g.userData.multiGarde=1;
+  const mt=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false});mt.shadowSide=THREE.BackSide;mt.userData.multiGarde=1;
+  const m=new THREE.Mesh(g,mt);m.name='moba ombre pivot';m.userData.mobaOmbre=1;m.castShadow=true;m.receiveShadow=false;m.visible=false;m.frustumCulled=true;m.matrixAutoUpdate=false;
+  PV.add(m);m.updateMatrixWorld(true);
+  return {C:PV,mt:mt,mesh:m,ps:ps,gr:Array.from(gr.values()),piv:1,appels:appels};}
+function MOBA_pretPivot(E){
+  if(E.mort||!E.racine.visible||!E.racine.parent)return false;
+  if(E.mesh.parent!==E.C){E.mort=true;MOBA_OMBRE.mortsP=(MOBA_OMBRE.mortsP|0)+1;return false;}
+  for(const g of E.gr){const o=g.o;
+    if(o.parent!==g.par||!MOBA_meme(o.matrix,g.L)){E.mort=true;MOBA_OMBRE.mortsP=(MOBA_OMBRE.mortsP|0)+1;MOBA_OMBRE.pourquoi='pivot groupe '+(o.name||'?');return false;}
+    if(!o.visible){MOBA_OMBRE.replisP=(MOBA_OMBRE.replisP|0)+1;return false;}}
+  for(const p of E.ps){const o=p.o;
+    if(o.parent!==p.par||o.material!==p.m||!MOBA_meme(o.matrix,p.L)){E.mort=true;MOBA_OMBRE.mortsP=(MOBA_OMBRE.mortsP|0)+1;MOBA_OMBRE.pourquoi='pivot '+(o.name||'?');return false;}
+    if(!o.visible||!o.castShadow||!p.m.visible){MOBA_OMBRE.replisP=(MOBA_OMBRE.replisP|0)+1;return false;}}
+  return true;}
