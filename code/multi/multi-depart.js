@@ -22,7 +22,8 @@
    La partie est EN PAUSE jusqu'à t0 (multi-coeur.js, la retenue) : la simulation ne tourne pas. Tout ce qui bouge avant le départ (caméra, caisse,
    fumée, confettis, la grille des autres) est animé ICI, par D.image, appelé de moteur/boucle-6-hud.js à chaque image juste avant le rendu.
    Les autres crochets : moteur/boucle-1.js (la nitro n'est plus offerte pendant l'élan du départ à plusieurs ; MULTI.nitroBloque) ;
-   multi-ecrans.js (chargement, présentation, noms des bots) ; serveur-multi/serveur.cjs (decompteMs : 7 s, le temps des cinq feux).
+   multi-ecrans.js (chargement, présentation, noms des bots) ; serveur-multi/serveur.cjs (decompteMs : 12 s, la présentation puis les cinq feux ; environ 6,5 s dès la 2e course
+   de la session, `chercher{court}` — le jeu n'a rien à régler : la présentation boucle jusqu'à l'heure des feux, qui suit t0).
    LES CAISSES DES AUTRES (MULTI.maille, remplacée ici) : une silhouette basse à la couleur et aux cotes de leur voiture (le vrai modèle reste à faire).
    Les bots enregistrés partent tous du même point : on les montre sur leur case, puis ils glissent vers leur trace en 6,5 s après leur départ (D.GLISSE), même ceux des cases du bord.
    window.dbgDepart() : l'état ; dbgDepart('route') : la forme des 250 premiers mètres (cap et dénivelé) ; dbgDepart('air') : brume, exposition, bloom, ciel, nuages, lumières ;
@@ -30,7 +31,10 @@
    (2026-12-12, passe PIXELS, Sacha : « pas en pixels… les feux rouges, ils sont ronds et ils sont en superposition » — « FIGURE et GAZ en gros, c'est nul » — « du violet dans
    les nuages au début ») : feux carrés (portique et HUD, un seul jeu à l'écran à la fois), fumée carrée, ballons à facettes, toiles nettes, étiquettes qui ne se chevauchent
    plus, le décor sous le seuil du bloom (D.ECLAT : c'était le violet), le HUD de course effacé jusqu'au GO ; l'habillage est à la fin de css/multi.css.
-   (2026-12-12 nuit) LE DÉPART SE JOUE À LA NITRO, les figures au double tap : voir D.nitro plus bas (le déroulé ci-dessus dit encore GAZ et F : c'est l'ancienne règle). */
+   (2026-12-12 nuit) LE DÉPART SE JOUE À LA NITRO, les figures au double tap : voir D.nitro plus bas (le déroulé ci-dessus dit encore GAZ et F : c'est l'ancienne règle).
+   (13/12/2026, pistes SURVIVANT 52-55) après le GO, le jeu dit ce qui s'est passé (TROP TARD, DÉPART NORMAL) ; « AU 3e FEU » a quitté le bouton : au tout début
+   (tant qu'aucun bon départ n'a été réussi) le 3e feu clignote en or ; LA SURCHAUFFE : nitro tenue sans lâcher plus de 1,2 s une fois le moteur chaud = départ BON seulement
+   (une tape au 3e feu suffit toujours au PARFAIT, règle de Sacha du 12/12) ; les départs parfaits d'affilée sont comptés (PILOTE.depart, multi-recompenses.js). */
 MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
@@ -424,7 +428,7 @@ MULTI.D=(function(){
     try{ plaInit(); }catch(e){} /* (12/12 nuit) la pluie d'argent du GO (D.pluieBillets) bâtie pendant la grille : ses textures et ses shaders ne se paient pas au GO */
     const ordre=(MULTI.course.ordre||[]).slice(0,8), moi=MULTI.moi&&MULTI.moi.id, S=MULTI.salle;
     if(S&&S.joueurs)D.nommer(S.joueurs);
-    D.actif=true; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
+    D.actif=true; D.surchauffe=false; D.chaudTenu=0; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
     MULTI.nitroBloque=false;
     D.n=Math.max(1,ordre.length); D.places={}; D.grille={};
     /* (2026-12-12, Sacha : « la piste de départ est mal gérée » → « oui, 2 rangées ») une seule rangée de 8 prenait toute la largeur : les places 1 et 8 partaient au bord du vide.
@@ -533,6 +537,8 @@ MULTI.D=(function(){
   const DUREE=PLANS.reduce(function(a,p){ return a+p.d; },0);
   function mel(a,b,u){ u=doux(u); return {p:[lerp(a.p[0],b.p[0],u),lerp(a.p[1],b.p[1],u),lerp(a.p[2],b.p[2],u)],v:[lerp(a.v[0],b.v[0],u),lerp(a.v[1],b.v[1],u),lerp(a.v[2],b.v[2],u)],r:lerp(a.r||0,b.r||0,u)}; }
   const planA=function(tp){ /* le plan à tp secondes de présentation (elle boucle, sans repasser le titre) */
+    /* (13/12/2026, pistes SURVIVANT 12) un décompte court (2e course de la session : depart.decompteMs < 9 s) ne repasse pas le plan large du titre : on va droit aux rivaux */
+    if(MULTI.course&&+MULTI.course.decompteMs>0&&+MULTI.course.decompteMs<9000)tp+=PLANS[0].d;
     let t=tp; if(t>=DUREE)t=PLANS[0].d+((t-DUREE)%(DUREE-PLANS[0].d));
     for(let i=0;i<PLANS.length;i++){ const p=PLANS[i]; if(t<p.d)return {i:i,u:t/p.d,p:p}; t-=p.d; }
     return {i:PLANS.length-1,u:1,p:PLANS[PLANS.length-1]};
@@ -577,7 +583,13 @@ MULTI.D=(function(){
       D.message('FAUX DEPART','mauvais',2000);
     }else{
       try{ DMT.cabT=.38; DMT.cabA=.07; }catch(e){}
+      /* (13/12/2026, pistes SURVIVANT 52 : « celui qui n'appuie pas part plus mou qu'en solo sans savoir pourquoi ») le jeu le dit */
+      D.message(D.appui?'TROP TARD':'DEPART NORMAL','normal',1500);
+      if(!D.appui&&!D.dejaBon())D.sous('LA NITRO AUX FEUX = ELAN',1800);
     }
+    if(D.surchauffe&&D.dep==='bon')D.message('SURCHAUFFE : BON DEPART','parfait',1500);
+    /* (13/12/2026, pistes SURVIVANT 55) les départs parfaits d'affilée (et les défis du jour) */
+    try{ const nP=PILOTE.depart(D.dep); if(D.dep==='parfait'&&nP>=2)D.sous(nP+' DEPARTS PARFAITS !',1800); if(D.dep==='parfait'||D.dep==='bon'){ D._bon0=true; try{ localStorage.setItem('cashcarMultiBonDep','1'); }catch(e){} } }catch(e){}
     D.pluieBillets(allege()?22:44);
     son('go',D.dep);
   };
@@ -598,6 +610,10 @@ MULTI.D=(function(){
       /* LE BURNOUT (Mario Kart) : au 3e feu, la nitro est encore tenue depuis un appui d'AVANT (avant les feux, ou au 1er / 2e feu) = FAUX DÉPART */
       if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=3&&D.nTenuH<f.L1+2000-100)D.faux(h);
       D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
+      /* (13/12/2026, pistes SURVIVANT 54 : « le départ parfait est trop facile ») LA SURCHAUFFE : moteur chaud (≥ 1) et le doigt TENU sans lâcher plus de 1,2 s =
+         le moteur sature, le départ sera BON (chauffe 0,7) et plus PARFAIT. Une tape au 3e feu, relâchée, donne toujours le parfait. */
+      if(D.nBon&&D.dep!=='mauvais'&&!D.surchauffe){ if(D.chauffe>=1&&D.nTenu){ D.chaudTenu=(D.chaudTenu||0)+dR; if(D.chaudTenu>1.2){ D.surchauffe=true; D.sous('SURCHAUFFE !',0); try{ hap([12,20,12]); }catch(e){} } } else D.chaudTenu=0; }
+      if(D.surchauffe)D.chauffe=Math.min(D.chauffe,.7);
     }
     D._imgA=now;
     if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu||D.nBon; /* (12/12 nuit) la chauffe est lancée dès l'appui au 3e feu, doigt tenu ou non : pour les sons (crans, turbine) elle compte comme tenue */ SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
@@ -781,7 +797,7 @@ MULTI.D=(function(){
     const G=el('mdGaz'), auxFeux=!!(t0&&h>=f.L1);
     R.classList.toggle('cmd',!!(avant&&D.prete));
     G.classList.toggle('tenu',!!D.nTenu); G.classList.toggle('chaud',auxFeux); G.disabled=D.dep==='mauvais';
-    const pt=auxFeux?'':'x2 FIGURE'; /* (13/12, Sacha : \u00ab enl\u00e8ve le texte \u00bb) aux feux, plus de \u00ab AU 3e FEU \u00bb sur le bouton : le d\u00e9part se d\u00e9couvre en jouant. Deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
+    const pt=auxFeux?'':'x2 FIGURE'; /* (13/12, Sacha : \u00ab enl\u00e8ve le texte \u00bb) aux feux, plus de \u00ab AU 3e FEU \u00bb sur le bouton : le d\u00e9part se d\u00e9couvre en jouant. Deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ /* (13/12/2026, pistes SURVIVANT 53) tant qu'aucun bon départ n'a été réussi, le 3e feu clignote en or : un repère sans texte */ el('mdFeux').classList.toggle('mdGuide',!!(auxFeux&&!D.dejaBon())); if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
     el('mdAide').classList.remove('on');
     const nb=el('mdNitroI'); if(nb)nb.style.width=(borne(auxFeux?D.chauffe:nitroR/NRMAX())*100).toFixed(1)+'%';
     /* les messages qui s'effacent */
@@ -790,6 +806,7 @@ MULTI.D=(function(){
     if(D.sousMs&&now-D.sousA>D.sousMs)D.sous('',0);
     if(D.lache&&now-D.goA>2600&&!D.msg&&!MULTI.nitroBloque){ if(!D._sonFini){ D._sonFini=true; son('fin'); } D.dom(false); document.body.classList.remove('mdCine'); }
   };
+  D.dejaBon=function(){ if(D._bon0)return true; try{ D._bon0=localStorage.getItem('cashcarMultiBonDep')==='1'; }catch(e){} return D._bon0; };
   const E9pseudo=function(){ try{ return (MULTI.E&&MULTI.E.moi&&MULTI.E.moi()||{}).pseudo||''; }catch(e){ return ''; } };
 
   /* LA PLUIE DE BILLETS AU GO. (12/12 nuit, Sacha : « les confettis des billets sont nuls, reprends le design de la pluie d'argent de Léo ») : c'est maintenant

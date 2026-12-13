@@ -56,7 +56,11 @@ function identite(n,pris,classe){
   let p='';
   for(let i=0;i<40;i++){ p=pseudo(r); if(p.length>=3&&p.length<=12&&!deja(p))break; p=''; }
   if(!p)p='JOUEUR'+(1000+Math.floor(r()*9000));
-  return {pseudo:p,classe:(typeof classe==='string'&&classe)?classe:CLASSES[k],alea:n>>>0,niveau:a};
+  /* (13/12/2026, pistes SURVIVANT 14 et 21) son STYLE (prudent, normal, kamikaze, frimeur) et son PING (fibre, wifi ou 4G), tirés après le pseudo :
+     le même alea rend toujours le même pilote. Le serveur en fait sa cadence, ses chutes, ses emotes, son lag (serveur.cjs, lancer). */
+  const st=r(),style=st<.25?'prudent':st<.65?'normal':st<.85?'kamikaze':'frimeur';
+  const pp=r(),ping=Math.round(pp<.7?18+52*r():pp<.95?60+80*r():140+80*r());
+  return {pseudo:p,classe:(typeof classe==='string'&&classe)?classe:CLASSES[k],alea:n>>>0,niveau:a,style:style,ping:ping};
 }
 module.exports={identite:identite,CLASSES:CLASSES,rang:function(c){ const i=CLASSES.indexOf(c); return i<0?2:i; }};
 if(require.main===module){
