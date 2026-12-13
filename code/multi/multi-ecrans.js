@@ -189,9 +189,24 @@ MULTI.choix=null;
   };
 
   /* ----- LES PILOTES : une couleur chacun (moi en rose), dans l'ordre d'arrivée de la salle ----- */
+  /* (13/12/2026, pistes SURVIVANT 6 / B5 : « la colonne et les étiquettes ne correspondent pas ») LA COULEUR D'UN PILOTE = CELLE DE SA VOITURE, comme son étiquette
+     et son point au-dessus de la caisse (multi-depart.js : userData.couleur). Une caisse trop sombre pour la colonne est éclaircie. La palette d'arrivée ne sert plus
+     que de secours (un pilote dont on ne connaît pas encore la voiture). */
   const COULEURS=['#00eaff','#ffd75e','#5ee37a','#ff8d2e','#b58cff','#ff4a64','#4a68f0','#f4f0ff'];
+  E.clair=function(c){
+    const r=(c>>16)&255,g=(c>>8)&255,b=c&255,l=(.2126*r+.7152*g+.0722*b)/255;
+    const k=l<.42?(.42-l)/.58+.25:0,f=function(x){ return Math.round(x+(255-x)*Math.min(.8,k)); };
+    return '#'+((f(r)<<16)|(f(g)<<8)|f(b)).toString(16).padStart(6,'0');
+  };
+  E.couleurVoiture=function(id){
+    try{ const A=MULTI.autres[id]; if(!A)return null;
+      if(A.maille&&A.maille.userData&&A.maille.userData.couleur!=null)return E.clair(A.maille.userData.couleur>>>0);
+      const v=A.bot&&MULTI.D&&MULTI.D.voitureBot?MULTI.D.voitureBot(id):A.voiture,f=CARS[v]; if(f&&f.color!=null)return E.clair(f.color>>>0);
+    }catch(e){} return null;
+  };
   E.couleur=function(id){
     const moi=MULTI.moi&&MULTI.moi.id; if(id===moi)return '#ff3ec8';
+    const cv=E.couleurVoiture(id); if(cv)return cv;
     const m=E.salle; let k=0;
     if(m)for(const j of m.joueurs){ if(j.id===moi)continue; if(j.id===id)return COULEURS[k%COULEURS.length]; k++; }
     return '#ffffff';
@@ -202,7 +217,8 @@ MULTI.choix=null;
   /* ----- LES ICÔNES PIXEL et les petits dessins (les mêmes que la maquette) ----- */
   const ICO={bombe:['...11','..1..','.111.','11111','11111','.111.'],G:['..1','.11','111','.11','..1'],D:['1..','11.','111','11.','1..'],
     PartageI:['..1..','.111.','1.1.1','..1..','1...1','11111'],Dos:['..1..','.1...','11111','.1...','..1..'],Cle:['.11.','1..1','.11.','..1.','..11','..1.','..11'],
-    couronne:['1.1.1','11111','11111'],bouclier:['11111','11111','11111','.111.','..1..']};
+    couronne:['1.1.1','11111','11111'],bouclier:['11111','11111','11111','.111.','..1..'],
+    haut:['..1..','.111.','11111'],bas:['11111','.111.','..1..'],coupe:['1...1','.1.1.','..1..','.1.1.','1...1']};
   ICO.Bombe=ICO.bombe;
   const pix=function(nom,c,t){
     const g=ICO[nom],h=g.length,w=g[0].length; t=t||3; let r='';
@@ -457,6 +473,8 @@ MULTI.choix=null;
     const k=Math.round(r.right)+'|'+Math.round(r.bottom); if(k===E.colCle)return; E.colCle=k;
     const S=document.documentElement.style; S.setProperty('--muColD',Math.round(r.right)+'px'); S.setProperty('--muColB',Math.round(r.bottom)+'px');
   };
+  /* l'explosion du couperet en cours : 0 avant la 1re, puis 1, 2… (une annonce « une fois par explosion » se range sur ce numéro) */
+  E.coupK=function(){ const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0)return -1; const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return -1; return tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1; };
   E.hud=function(){
     if(!(MULTI.on&&E.parti))return;
     E.calerHud();
@@ -464,18 +482,24 @@ MULTI.choix=null;
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vivant)l.push({id:id,d:MULTI.distDe(A)}); }
     if(!E.mort&&moi)l.push({id:moi,d:(MULTI._base||0)+(MULTI._sMax||0)});
     l.sort(function(a,b){ return b.d-a.d; });
-    const r=E.coupS(),dg=r!=null&&r<10,der=l.length>1?l[l.length-1].id:null,moiDer=der===moi&&!E.mort;
+    const r=E.coupS(),dg=r!=null&&r<10,der=l.length>1?l[l.length-1].id:null,moiDer=der===moi&&!E.mort,k=E.coupK();
+    const iMoi=E.mort?-1:l.findIndex(function(x){ return x.id===moi; }),avDer=iMoi>=0&&l.length>2&&iMoi===l.length-2;
     el('muTete').classList.toggle('muDanger',dg);
     const C=el('muCoup'); C.style.setProperty('--tc',dg?'#ff4a64':'#ffd75e'); texte(C,r==null?'':mmss(r));
     el('muTete').querySelector('.muIco').style.display=r==null?'none':'';
-    el('muVie').style.setProperty('--tc','#c9bdf0'); texte(el('muVie'),E.vivants+' / '+E.total+' EN VIE');
+    /* (13/12/2026, pistes SURVIVANT 33) à deux en vie : « DUEL » et l'écart entre les deux, à la place de « n / 8 EN VIE » */
+    const duel=l.length===2&&E.total>2;
+    el('muVie').style.setProperty('--tc',duel?'#ffd75e':'#c9bdf0'); texte(el('muVie'),duel?'DUEL · '+Math.round(Math.abs(l[0].d-l[1].d))+' M':E.vivants+' / '+E.total+' EN VIE');
     const n=Date.now(),recents=E.sortis.filter(function(s){ return n-s.t<6000; }).slice(-3);
-    const cle=l.map(function(x){ return x.id; }).join(',')+'|'+der+'|'+dg+'|'+recents.map(function(s){ return s.id; }).join(',');
+    const pfx=E.placeFx&&E.placeFx.fin>n?E.placeFx.sens:0;
+    const coupe=l.filter(function(x){ const A=MULTI.autres[x.id]; return A&&A.connecte===false; }).map(function(x){ return x.id; }).join(',');
+    const cle=l.map(function(x){ return x.id; }).join(',')+'|'+der+'|'+dg+'|'+recents.map(function(s){ return s.id; }).join(',')+'|'+pfx+'|'+coupe;
     if(cle!==E.hudCle){
       E.hudCle=cle;
       let h='';
-      l.forEach(function(x,i){ const c=E.couleur(x.id),d=x.id===der&&dg,m=x.id===moi;
-        h+='<div class="muLig'+(m?' muMoi':'')+(d?' muDer':'')+'" style="--c:'+c+'"><span class="muR">'+ecp(String(i+1),'#ffd75e')+'</span><span class="muC"></span><span class="muN">'+ecp(E.nom(x.id),d?'#ff4a64':m?'#ff3ec8':'#fff')+'</span><span class="muM" data-m="'+esc(x.id)+'"></span>'+
+      l.forEach(function(x,i){ const c=E.couleur(x.id),d=x.id===der&&dg,m=x.id===moi,A=MULTI.autres[x.id],cp=!!(A&&A.connecte===false);
+        h+='<div class="muLig'+(m?' muMoi':'')+(d?' muDer':'')+(m&&pfx>0?' muMonte':'')+(m&&pfx<0?' muDescend':'')+(cp?' muCoupe':'')+'" style="--c:'+c+'"><span class="muR">'+ecp(String(i+1),'#ffd75e')+'</span><span class="muC"></span><span class="muN">'+ecp(E.nom(x.id),d?'#ff4a64':m?'#ff3ec8':'#fff')+'</span>'+
+          (cp?'<span class="muLienX">'+pix('coupe','#ff8a9c',2)+'</span>':'')+(m?'<span class="muEc" id="muEcart"></span>':'')+'<span class="muM" data-m="'+esc(x.id)+'"></span>'+
           (x.id===der?pix('bombe',dg?'#ff4a64':'#ffd75e',2):'')+'</div>'; });
       recents.forEach(function(s){
         h+='<div class="muLig muSort" style="--c:'+E.couleur(s.id)+';animation-delay:-'+((n-s.t)/1000).toFixed(2)+'s"><span class="muR"></span><span class="muC"></span><span class="muN">'+ecp(E.nom(s.id),'#8a7fb8')+'</span></div>'; });
@@ -485,10 +509,47 @@ MULTI.choix=null;
        sans rebâtir la colonne : seules les lignes changent de place quand l'ordre change */
     const dm={}; l.forEach(function(x){ dm[x.id]=x.d; });
     el('muLignes').querySelectorAll('.muM').forEach(function(s){ const v=dm[s.dataset.m]; const t=v==null?'':Math.max(0,Math.round(v))+' M'; if(s.textContent!==t)s.textContent=t; });
-    /* toi en dernier, le couperet proche : le bord de l'écran bat en rouge */
-    el('muVign').classList.toggle('on',moiDer&&dg);
-    if(moiDer&&dg)E.annonce('TU ES DERNIER !',1200);
+    /* (13/12/2026, pistes SURVIVANT 8 : « l'écart à la bombe sur ma ligne ») devant le dernier : +42 M (rouge sous 50 m, or sous 150 m) ; dernier : ce qu'il me manque
+       pour passer l'avant-dernier (−12 M, rouge) */
+    const Ec=el('muEcart');
+    if(Ec&&iMoi>=0&&l.length>1&&r!=null){
+      const me=l[iMoi].d,g=moiDer?Math.round(me-l[l.length-2].d):Math.round(me-l[l.length-1].d),t=(g>=0?'+':'')+g+' M',c=moiDer||g<50?'#ff4a64':g<150?'#ffd75e':'#5ee37a';
+      if(Ec.textContent!==t){ Ec.textContent=t; Ec.style.color=c; }
+    }else if(Ec&&Ec.textContent)Ec.textContent='';
+    /* toi en dernier, le couperet proche : le bord de l'écran bat en rouge ; l'avant-dernier bat aussi, plus doucement (8) */
+    const V=el('muVign'); V.classList.toggle('on',(moiDer||avDer)&&dg); V.classList.toggle('muDoux',avDer&&dg&&!moiDer);
+    /* (27 / B6) « TU ES DERNIER ! » une fois par explosion, plus toutes les 250 ms par-dessus le fil */
+    if(moiDer&&dg&&E.derDit!==k){ E.derDit=k; E.annonce('TU ES DERNIER !',2600,'#ff4a64'); }
+    /* (7) « TU N'ES PLUS DERNIER ! » quand je quitte la bombe, couperet en marche */
+    if(E.etaitDer&&!moiDer&&!E.mort&&iMoi>=l.length-4&&l.length>1&&r!=null){ E.annonce('TU N\'ES PLUS DERNIER !',2000,'#5ee37a'); MULTI.appel('plusDernier',null); }
+    E.etaitDer=moiDer&&r!=null;
+    /* (7, 32) une place gagnée ou perdue : flèche, couleur, petit son (multi-sons.js : 'place') ; un rival devant qui tombe compte aussi */
+    if(iMoi>=0&&!E.mort){
+      /* un saut de plus de 3 places (la grille qui se lance, une réapparition, un recalage réseau) n'est pas annoncé ; une annonce toutes les 1,5 s au plus */
+      if(E.iMoi!=null&&iMoi!==E.iMoi&&Math.abs(E.iMoi-iMoi)<=3&&n-(E.placeA||0)>1500){ const g=E.iMoi-iMoi; E.placeA=n; E.placeFx={sens:g>0?1:-1,fin:n+900};
+        E.annonce((g>0?'+':'-')+Math.abs(g)+' PLACE'+(Math.abs(g)>1?'S':'')+' · '+E.rang(iMoi+1),1500,g>0?'#5ee37a':'#ff8a9c',g>0?'haut':'bas'); MULTI.appel('place',g); E.hudCle=''; }
+      E.iMoi=iMoi;
+    }
+    /* (43) la NITRO DE SURVIE : je porte la bombe à 15 s ou moins, une fois par explosion (multi-coeur.js) */
+    if(moiDer&&r!=null&&r<=15&&E.nitroK!==k){ E.nitroK=k; if(MULTI.nitroSurvie&&MULTI.nitroSurvie())E.annonce('NITRO DE SURVIE !',1800,'#5ee6ff'); }
+    /* (33) la dernière explosion arrive (3 en vie), puis le DUEL FINAL */
+    if(l.length===3&&r!=null&&r<=10&&E.derniereK!==k&&E.total>3){ E.derniereK=k; E.annonce('DERNIERE EXPLOSION !',2600,'#ffd75e'); }
+    if(duel&&!E.duelDit){ E.duelDit=true; E.grand('DUEL FINAL','#ffd75e'); MULTI.appel('duel',l.map(function(x){ return x.id; })); }
+    /* (36) celui qui me colle : une flèche en bas de l'écran, son nom et l'écart, sous 30 m */
+    E.derriere(l,iMoi);
     E.calerCarte();
+  };
+  E.derriere=function(l,iMoi){
+    let D=el('muDerr'); if(!D){ D=document.createElement('div'); D.id='muDerr'; D.className='muDerr'; R.appendChild(D); }
+    let t='',c='#fff';
+    if(iMoi>=0&&iMoi<l.length-1&&!E.mort){ const x=l[iMoi+1],g=l[iMoi].d-x.d; if(g>=0&&g<30){ c=E.couleur(x.id); t=pix('bas',c,2)+ecp(E.nom(x.id)+' · '+Math.max(1,Math.round(g))+' M',c); } }
+    if(D._t!==t){ D._t=t; D.innerHTML=t; D.classList.toggle('on',!!t); }
+  };
+  /* (33) une grande annonce au milieu (DUEL FINAL) : les lettres du HUD en grand, qui claquent puis s'en vont */
+  E.grand=function(t,c){
+    let G=el('muGrand'); if(!G){ G=document.createElement('div'); G.id='muGrand'; G.className='muGrand'; R.appendChild(G); }
+    G.innerHTML=ecp(t,c||'#fff'); G.classList.remove('on'); void G.offsetWidth; G.classList.add('on');
+    clearTimeout(E.grandT); E.grandT=setTimeout(function(){ G.classList.remove('on'); },2200);
   };
   E.vie=function(){ E.hud(); if(E.ouvert==='muSpect')E.spectTexte(); E.rafraichir(); };
   E.decompte=function(){
@@ -496,7 +557,20 @@ MULTI.choix=null;
     if(r<=0){ clearInterval(E.minuterie); E.parti=true; E.hudCle=''; if(E.ouvert==='muCharge')E.montre(null); E.vie(); E.minuterie=setInterval(function(){ if(MULTI.on)E.vie(); else clearInterval(E.minuterie); },250); return; }
     texte(el('muCompte'),String(Math.ceil(r/1000)));
   };
-  E.annonce=function(t,ms){ const f=el('muFil'),s=f.firstChild; s.style.setProperty('--tc','#ff8a9c'); texte(s,t); f.classList.add('on'); clearTimeout(E.filT); E.filT=setTimeout(function(){ f.classList.remove('on'); },ms||2500); };
+  /* (13/12/2026, pistes SURVIVANT 29 : « fil des annonces sur 2 ou 3 lignes empilées, couleur par cause ») chaque annonce a sa ligne et sa couleur (rose par défaut),
+     les plus vieilles s'en vont d'elles-mêmes ; la même phrase ne s'empile pas deux fois. ico : une icône pixel devant (haut, bas, bombe…) */
+  E.filL=[];
+  E.annonce=function(t,ms,c,ico){
+    const n=Date.now(); E.filL=E.filL.filter(function(x){ return x.fin>n&&x.t!==t; });
+    E.filL.push({t:t,c:c||'#ff8a9c',ico:ico||null,fin:n+(ms||2500)}); while(E.filL.length>3)E.filL.shift();
+    E.filDessine();
+  };
+  E.filDessine=function(){
+    const f=el('muFil'),n=Date.now(); E.filL=E.filL.filter(function(x){ return x.fin>n; });
+    f.innerHTML=E.filL.map(function(x){ return '<div class="muFilL">'+(x.ico&&ICO[x.ico]?pix(x.ico,x.c,2):'')+ecp(x.t,x.c)+'</div>'; }).join('');
+    f.classList.toggle('on',E.filL.length>0); clearTimeout(E.filT);
+    if(E.filL.length){ let p=1e9; for(const x of E.filL)p=Math.min(p,x.fin-n); E.filT=setTimeout(E.filDessine,Math.max(60,p)); }
+  };
 
   /* ----- ÉLIMINÉ : de belles lettres, ta place en or, la cause en petit ----- */
   E.verdict=function(m){
@@ -505,7 +579,10 @@ MULTI.choix=null;
     if(!m){ V.classList.remove('on'); return; }
     const c=m.cause;
     texte(el('muVPlace'),m.rang?E.rang(m.rang):'');
-    texte(el('muVCause'),c==='couperet'?'LE COUPERET T\'A EU':(c==='vide'||c==='chute'||c==='air')?'DANS LE VIDE':c==='abandon'?'ABANDON':String(CAUSES[c]||c||'').toUpperCase());
+    /* (31) sorti par quelqu'un (un choc moins de 3 s avant) : son nom, à sa couleur */
+    const parN=m.par&&m.par!==(MULTI.moi&&MULTI.moi.id)?E.nom(m.par):'';
+    texte(el('muVCause'),parN&&c!=='couperet'&&c!=='abandon'?'SORTI PAR '+parN:c==='couperet'?'LE COUPERET T\'A EU':(c==='vide'||c==='chute'||c==='air')?'DANS LE VIDE':c==='abandon'?'ABANDON':String(CAUSES[c]||c||'').toUpperCase());
+    el('muVCause').style.color=parN&&c!=='couperet'&&c!=='abandon'?E.couleur(m.par):'';
     V.classList.remove('on'); void V.offsetWidth; V.classList.add('on'); /* l'animation repart */
     E.verdictA=Date.now(); E.rafraichir();
   };
@@ -549,7 +626,7 @@ MULTI.choix=null;
     else if(E.ouvert==='muFin'&&!MULTI.on)E.boutonRejouer();
   };
   MULTI.sur.chargement=function(m){
-    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.jgT0=Date.now(); el('muMonte').classList.remove('on'); E.lancerPlein=false; E.verdictA=0;
+    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.iMoi=null; E.etaitDer=false; E.derDit=-2; E.nitroK=-2; E.derniereK=-2; E.duelDit=false; E.placeFx=null; E.filL=[]; try{ E.filDessine(); }catch(e){} E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.jgT0=Date.now(); el('muMonte').classList.remove('on'); E.lancerPlein=false; E.verdictA=0;
     texte(el('muCompte'),'');
     try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes de l'écran de chargement, les noms des bots (multi-depart.js) */
     if(E.classee&&E.rech){
@@ -580,7 +657,15 @@ MULTI.choix=null;
       el('muVign').classList.remove('on'); E.verdict(m);
       setTimeout(function(){ if(MULTI.on&&E.mort)E.spectateur(0); },1500);
     }
-    else{ E.annonce(E.nom(m.id)+(m.cause==='couperet'?' EXPLOSE':' ELIMINE')); if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin(); }
+    else{
+      /* (29, 31) la ligne du fil dit comment : EXPLOSE (rouge), SORTI PAR X (or), TOMBE (gris), ABANDON / COUPE (violet) */
+      const nm=E.nom(m.id),c=m.cause,par=m.par?(m.par===moi?'TOI':E.nom(m.par)):'';
+      if(par&&c!=='couperet')E.annonce(nm+' SORTI PAR '+par,2800,'#ffd75e');
+      else if(c==='couperet')E.annonce(nm+' EXPLOSE',2800,'#ff4a64','bombe');
+      else if(c==='abandon'||c==='inactif'||c==='coupe'||c==='deconnexion')E.annonce(nm+(c==='abandon'?' ABANDONNE':' A QUITTE'),2600,'#b58cff');
+      else E.annonce(nm+' TOMBE',2400,'#9aa3c7');
+      if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin();
+    }
     E.vie();
   };
   MULTI.sur.fin=function(m){
@@ -626,8 +711,27 @@ MULTI.choix=null;
     el('muSpectS').innerHTML=mien?'TA PLACE : <span style="color:#ffd75e">'+E.rang(mien.rang)+'</span> SUR '+E.total:'EN VIE : '+E.vivants+' / '+E.total;
     const N=el('muSpectNom'); N.style.setProperty('--tc',A?E.couleur(A.id):'#00eaff'); texte(N,A?E.nom(A.id)+' · '+E.rang(i+1):'...');
     const loin=!!(A&&!A.vu),Lo=el('muLoin');
-    if(Lo.hidden===loin){ Lo.hidden=!loin; if(loin)Lo.innerHTML=ecp(E.nom(A.id)+' EST TROP LOIN DEVANT','#fff')+ecp('LA COURSE CONTINUE','#c9bdf0'); }
+    if(Lo.hidden===loin)Lo.hidden=!loin;
+    /* (13/12/2026, pistes SURVIVANT 48 : « une vue classement animée au lieu de l'image figée ») trop loin pour être vu : le classement en direct, les mètres de chacun */
+    if(loin){ const h=ecp(E.nom(A.id)+' EST TROP LOIN DEVANT','#fff')+'<div class="muLoinCl">'+l.slice(0,4).map(function(X,j){ return '<div>'+ecp((j+1)+'. '+E.nom(X.id)+' · '+Math.max(0,Math.round(MULTI.distDe(X)))+' M',E.couleur(X.id))+'</div>'; }).join('')+'</div>'+ecp('LA COURSE CONTINUE','#c9bdf0');
+      if(Lo._h!==h){ Lo._h=h; Lo.innerHTML=h; } }
+    const Nv=el('muSpectNouv'); if(Nv)Nv.hidden=!E.classee;
   };
+  /* ===== LE SPECTATEUR PEUT REPARTIR (13/12/2026, pistes SURVIVANT 46 : « un bouton NOUVELLE PARTIE visible tout de suite en spectateur ») =====
+     En partie classée, sans attendre la fin : quitter la course (ma place est déjà jugée) et chercher la suivante, comme REJOUER. Le bouton est posé ici
+     (pas dans ecrans-multi.html, au lot des écrans) juste avant QUITTER. */
+  (function(){ try{ const Q=el('muSpectQuit'); if(!Q||el('muSpectNouv'))return; const b=document.createElement('button'); b.className='pbtn wide pb-gold'; b.id='muSpectNouv'; b.textContent='NOUVELLE PARTIE'; b.hidden=true; Q.parentNode.insertBefore(b,Q); }catch(e){} })();
+  /* ===== CE QUI ARRIVE EN COURSE, DANS LE FIL (13/12/2026, pistes SURVIVANT 30, 45, 42, 23) ===== */
+  E.bandeauChoc=function(d){
+    if(!d||!d.avec||E.mort||!MULTI.on)return; const n=Date.now(); if(n-(E.chocA||0)<1500&&E.chocAvec===d.avec)return; E.chocA=n; E.chocAvec=d.avec;
+    const nm=E.nom(d.avec),c=E.couleur(d.avec);
+    const t=d.genre==='belier'?(d.role==='frappe'?'COUP DE BELIER SUR '+nm:nm+' T\'A ENVOYE VOLER'):d.role==='frappee'?nm+' T\'A PERCUTE':d.role==='frappe'?'TU AS PERCUTE '+nm:'COUP D\'EPAULE · '+nm;
+    E.annonce(t,1800,c);
+  };
+  MULTI.sur.choc=(function(av){ return function(d){ if(typeof av==='function')try{ av(d); }catch(e){} try{ E.bandeauChoc(d); }catch(e){} }; })(MULTI.sur.choc);
+  MULTI.sur.chanceMu=function(){ E.annonce('SECONDE CHANCE !',2400,'#5ee6ff'); };
+  MULTI.sur.aspiration=function(id){ const n=Date.now(); if(n-(E.aspA||0)<6000)return; E.aspA=n; E.annonce('ASPIRATION · '+E.nom(id),1100,'#9fe8ff'); };
+  MULTI.sur.lienPilote=function(m){ if(!m||!MULTI.on)return; const A=MULTI.autres[m.id]; if(!A||!A.vivant)return; E.hudCle=''; E.annonce(E.nom(m.id)+(m.ok?' EST REVENU':' : CONNEXION PERDUE'),2200,m.ok?'#9fe8ff':'#b58cff'); };
   E.spectPas=function(s){ MULTI.spectSuivre(s); el('muLoin').hidden=true; E.spectTexte(); };
 
   /* ===== L'ESSAI EN UN CLIC (2026-12-12, Sacha : « une page avec un bouton pour voir palier 1, palier 2, palier 3 et voir comment ça se lance à chaque fois ») =====
@@ -696,7 +800,8 @@ MULTI.choix=null;
     muAbandOui:function(){ E.montre(null); /* (12/12) abandonner = une vraie mort : la caisse explose, le serveur l'apprend (cause « abandon »), puis ÉLIMINÉ et le spectateur comme pour toute mort. MULTI.solder() fermait la partie sans rien dire au serveur et ouvrait le FINAL SPIN du solo. */ try{ if(MULTI.on&&started&&!gameOver&&mode!=='boom'){ paused=false; explode('abandon'); } }catch(e){ MULTI.solder(); } },
     muSpectG:function(){ E.spectPas(-1); },
     muSpectD:function(){ E.spectPas(1); },
-    muSpectQuit:function(){ E.spectStop(); E.sortir(); }
+    muSpectQuit:function(){ E.spectStop(); E.sortir(); },
+    muSpectNouv:function(){ E.spectStop(); if(E.classee){ MULTI.quitter(); E.salle=null; E.jouerClasse(); } else E.sortir(); } /* (46) */
   };
   R.addEventListener('click',function(e){
     const t=e.target,b=t&&t.closest?t.closest('button'):null;

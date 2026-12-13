@@ -384,13 +384,14 @@
     }else if(n==='elimine'){
       const m=a||{}, moi=m.id!=null&&m.id===moiId();
       note(moi?'elimineMoi':'elimineAutre',(m.cause||'')+(m.vivants!=null?' '+m.vivants:''));
+      tempo(moi);
       if(!pret())return;
       if(moi){ S.elimMoiA=performance.now(); elimMoi(m.rang); return; }
       const A=MULTI.autres&&MULTI.autres[m.id]; let pan=0, prox=.3;
       if(A&&A.aff){ lieu(A.aff[0],A.aff[1],A.aff[2],3); pan=S.pan; prox=S.prox; }
       elimAutre(m.cause,m.vivants,pan,prox,!!m.ejecte);
-    }else if(n==='mort'){ note('mort',a||''); try{ if(S.riv)recul(.25,1.6); }catch(e){} }
-    else if(n==='fin'){
+    }else if(n==='mort'){ tempo(true); note('mort',a||''); try{ if(S.riv)recul(.25,1.6); }catch(e){} }
+    else if(n==='fin'){ tempo(true);
       let rang=0; try{ const moi=moiId(), c=a&&a.classement&&a.classement.find(function(x){ return x.id===moi; }); rang=c?c.rang|0:0; }catch(e){}
       const nC=a&&a.classement?a.classement.length:0;
       note('fin',rang); recherche(false);
@@ -412,11 +413,31 @@
       const m=a||{}, nb=m.joueurs?m.joueurs.length:0, att=m.phase==='attente';
       if(att&&S.nJ>0&&nb>S.nJ){ note('joueur',nb); if(pret())joueur(nb); }
       S.nJ=att?nb:0;
-    }else if(n==='chargement'){ note('lancement'); recherche(false); S.nJ=0; S.coupSec=-1; clearTimeout(S.finT); S.finT=0; S.finAttend=false; S.pod.on=false; chauffeBanque(); if(pret())lancement(); }
+    }else if(n==='chargement'){ tempo(true); note('lancement'); recherche(false); S.nJ=0; S.coupSec=-1; clearTimeout(S.finT); S.finT=0; S.finAttend=false; S.pod.on=false; chauffeBanque(); if(pret())lancement(); }
+    /* (13/12/2026, pistes SURVIVANT 7, 33, 35, 42, 45, 22) les retours des moments clés */
+    else if(n==='place'){ note('place',a); if(pret()&&enVie())banque((a|0)>0?'flow.1':'flow.perdu',{vol:(a|0)>0?-5:-9}); }
+    else if(n==='plusDernier'){ note('plusDernier'); if(pret())banque('ui.ok',{vol:-3}); try{ hap(12); }catch(e){} }
+    else if(n==='duel'){ note('duel'); if(pret())banque('frenesie.entre',{vol:-4}); tempo(); }
+    else if(n==='chanceMu'){ note('chanceMu'); if(pret())banque('triade.renait',{vol:-4}); }
+    else if(n==='aspiration'){ note('aspiration'); if(pret())banque('plus.vite',{vol:-10}); }
+    else if(n==='emote'){ note('emote',a&&a.k); if(pret())banque('ui.bip',{vol:-12}); }
     else if(n==='annule'){ note('annule'); recherche(false); S.nJ=0; if(pret())banque('ui.retour',{vol:-3}); }
     else if(n==='erreur'||n==='perdu'){ note('erreur',a||''); recherche(false); if(pret())banque('ui.erreur',{vol:-2}); }
   };
 
+  /* ===== LA MUSIQUE MONTE (13/12/2026, pistes SURVIVANT 35 : « tempo plus rapide à 4, encore à 2 ») =====
+     La bande en cours accélère un peu (sans changer de hauteur) quand il reste 4 pilotes puis 2 ; rendue à 1 à ma mort, au départ suivant et à la fin.
+     Jamais pendant une FRÉNÉSIE (elle a la main sur la vitesse de la bande). `?tempomu=0` coupe. */
+  const TEMPO_ON=!/[?&]tempomu=0\b/.test(location.search);
+  const tempo=function(raz){
+    try{
+      if(!TEMPO_ON||typeof musicElGet!=='function')return; if(typeof FRENM!=='undefined'&&FRENM.on)return;
+      const el=musicElGet(); if(!el)return;
+      let v=1; if(!raz&&MULTI.on&&enVie()){ const n=MULTI.E?MULTI.E.vivants|0:8; v=n<=2?1.08:n<=4?1.04:1; }
+      if(Math.abs((el.playbackRate||1)-v)<.001)return;
+      el.preservesPitch=true; el.webkitPreservesPitch=true; el.playbackRate=v; S.tempo=v;
+    }catch(e){}
+  };
   /* ----- À CHAQUE IMAGE D'UNE COURSE (MULTI.image) : la nitro refusée, le couperet, le frottement, les moteurs des plus proches ----- */
   const dernier=function(){
     let n=0; const moi=(MULTI._base||0)+(MULTI._sMax||0);
@@ -431,11 +452,14 @@
     const veut=(typeof keys!=='undefined')&&!!(keys.ShiftLeft||keys.ShiftRight||keys.Space);
     if(veut&&!S.nitA&&MULTI.nitroBloque&&parti&&vie&&n-S.refusA>300){ S.refusA=n; note('refus'); if(pret())refus(); }
     S.nitA=veut;
-    /* le couperet : seulement si je suis dernier, aux 3 dernières secondes */
+    /* le couperet : seulement si je suis dernier — (13/12/2026, pistes SURVIVANT 28 : « alarme dès 10 s, comme la vignette rouge ») un tic discret de 10 à 4 s,
+       puis l'alarme des 3 dernières secondes, chacune avec une vibration */
     const E=MULTI.E;
     if(vie&&parti&&E&&typeof E.coupS==='function'){
-      const c=E.coupS(), sec=c==null||c>3.2?-1:Math.ceil(c);
-      if(sec!==S.coupSec){ S.coupSec=sec; if(sec>=1&&sec<=3&&dernier()){ note('couperet',sec); if(pret())couperet(sec); } }
+      const c=E.coupS(), sec=c==null||c>10.2?-1:Math.ceil(c);
+      if(sec!==S.coupSec){ S.coupSec=sec; if(sec>=1&&sec<=10&&dernier()){ note('couperet',sec);
+        if(sec<=3){ if(pret())couperet(sec); try{ hap(sec===1?[40,40,60]:35); }catch(e){} }
+        else if(pret())banque(sec%2?'alerte.tac':'alerte.tic',{vol:-11+(10-sec)*.8}); } }
     }else S.coupSec=-1;
     if(!parti||(typeof paused!=='undefined'&&paused&&!MULTI._retenue)){ if(S.ac&&aDesVoix()){ for(let i=0;i<NV;i++)if(S.V[i])muet(S.V[i]); if(S.F)frotte(0,0); } return; }
     if(!pret())return;
