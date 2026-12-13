@@ -1,54 +1,69 @@
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
-     Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css.
-     (2026-12-12 soir, Sacha : « il y a aucun bord arrondi dans tout le jeu, il faut que ça s'inspire de la DA du jeu », « faut qu'on ait l'impression qu'on est
-     dans le même jeu que les autres écrans ») LES PIÈCES DU JEU, PAS D'AUTRES : la touche .pbtn (pb-gold = le lingot, UN par écran ; pb-red ; .off), le panneau
-     .mMode / .mPanel à coins coupés, le titre .mHead (la livrée dessous), les titres de section .mSec, le RETOUR du bas (.mDock .mBack), les icônes .pxi — celles
-     de RÉGLAGES, MODES, l'écran de mort (css/charte-1-touches.css, charte-2-ecrans.css). Le HUD de course et ÉLIMINÉ gardent l'écriture du HUD (hud-maitrise.css). -->
+     Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css
+     (la racine, le HUD de course, la ligne de départ) et code/css/multi-ecrans.css (les écrans d'avant et d'après la course).
+     (2026-12-12 soir, Sacha : « il y a aucun bord arrondi dans tout le jeu », « faut qu'on ait l'impression qu'on est dans le même jeu que les autres écrans »)
+     (2026-12-13, session MULTI ESTHÉTIQUE, Sacha : « le mode multi est largement en dessous du reste du jeu en termes d'esthétique, de design, d'expérience
+     utilisateur […] il faut que ça soit à la même hauteur que le reste du jeu ») LA GRAMMAIRE DE L'ÉCRAN DE MORT v6 : deux familles seulement — des CARTES
+     qu'on lit (en-tête icône + nom à la couleur de leur bande, une grande valeur, un visuel : la vraie photo des caisses, celle du garage) et des TOUCHES
+     (.pbtn, le lingot .pb-gold une fois par écran) ; une grille par écran, couché en bandes (titre en haut, cartes, touches en bas), debout en colonne.
+     Les identifiants n'ont pas changé : toute la logique d'avant les retrouve. -->
 <div id="multi" hidden>
+  <!-- 1. JOUER : deux grandes vitrines, SOLO (ta caisse, cyan) et SURVIVANT (trois japonaises en course, la bombe sur la dernière, magenta) -->
   <div class="muP muFond" id="muChoix">
     <div class="mHead"><h3>JOUER</h3></div>
     <div class="muDuo">
-      <button class="mMode muMode" id="muSolo" style="--mc:var(--neoC)" aria-label="Solo : ta route, ton record">
-        <span class="muModeI"><i class="pxi pxi-voiture" aria-hidden="true"></i></span>
-        <span class="mmT"><span>SOLO</span></span>
-        <span class="mmD">Ta route, ton argent, ton record.</span>
+      <button class="muMode" id="muSolo" style="--mc:var(--neoC)" aria-label="Solo : ta route, ton record">
+        <span class="muScene" id="muSoloSc"><span class="muSocle"></span></span>
+        <span class="muModeTx"><b>SOLO</b><span class="muModeD">Ta route, ton argent, ton record.</span></span>
+        <span class="mmS muModeCh" id="muSoloNom"></span>
+        <span class="muGo" aria-hidden="true"><i class="pxi pxi-droite"></i></span>
       </button>
-      <button class="mMode muMode" id="muSurv" style="--mc:var(--neoM)" aria-label="Survivant : 8 pilotes, une route, le dernier en vie gagne">
-        <span class="mmS muEnLigne">EN LIGNE</span>
-        <span class="muModeI"><i class="pxi pxi-drapeau" aria-hidden="true"></i></span>
-        <span class="mmT"><span>SURVIVANT</span></span>
-        <span class="mmD">8 pilotes, une route. Le dernier en vie gagne.</span>
+      <button class="muMode" id="muSurv" style="--mc:var(--neoM)" aria-label="Survivant : 8 pilotes, une route, le dernier en vie gagne">
+        <span class="muScene muTrio" id="muSurvSc"><span class="muSocle"></span></span>
+        <span class="muModeTx"><b>SURVIVANT</b><span class="muModeD">8 pilotes, une route. Le dernier en vie gagne.</span></span>
+        <span class="mmS muModeCh muEnLigne">EN LIGNE</span>
+        <span class="muGo" aria-hidden="true"><i class="pxi pxi-droite"></i></span>
       </button>
     </div>
     <div class="mDock"><button class="pbtn mBack" id="muChoixRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i>RETOUR</button></div>
   </div>
-  <!-- (2026-12-12 nuit, Sacha : « le premier écran c'est mal foutu avec la flèche qui est au milieu », les règles « ça sert à rien de le marquer aussi gros »,
-       les classes « comme dans Clash of Clans ») L'ENTRÉE : le retour en haut à gauche, le pilote et son blason, les 6 blasons de la progression
-       (toucher un blason montre ses récompenses, jamais ne choisit la classe), les règles en une ligne discrète, puis SALLE PRIVÉE (petit) et JOUER (le lingot). -->
+  <!-- 2. LE SURVIVANT (2026-12-12 nuit, Sacha : « le premier écran c'est mal foutu avec la flèche qui est au milieu », les classes « comme dans Clash of Clans » ;
+       13/12 : « tu dois juste pouvoir regarder les récompenses ») — deux cartes : TON PILOTE (son blason, sa plaque — la plaque EST le champ du pseudo —, sa
+       jauge de classe) et LES CLASSES (les 6 blasons ; toucher un blason montre ce qu'il rapporte : la japonaise qu'il ouvre, le 1er prix, la durée), puis les défis
+       du jour et JOUER, le lingot. -->
   <div class="muP muFond" id="muEntree">
     <div class="muHaut"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
-      <div class="mHead"><h3>SURVIVANT</h3></div></div>
-    <label class="mPanel muPilote" style="--fc:var(--cl)"><span class="muPilB" id="muPilB"></span>
-      <span class="muPilC"><small>TON PILOTE</small>
-        <input id="muPseudo" type="text" maxlength="9" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
-        <span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></span>
-      <!-- (12/12, Sacha : « la zone de texte prend la moitié de l'écran, et on voit le rendu sur la plaque de l'autre moitié ») ton pseudo EST ta plaque : 9 signes, peinte en direct (plqApercu) -->
-      <span class="muPilP"><small>TA PLAQUE</small><canvas id="muPlq" width="512" height="128" aria-hidden="true"></canvas></span></label>
-    <!-- la jauge de classe du VRAI pilote (multi-ecrans.js : E.jaugeFixe) -->
-    <div class="muJg" id="muJgE"></div>
-    <!-- (13/12/2026, pistes SURVIVANT 61) courses, victoires, podiums, meilleure place de la classe -->
-    <div class="muStats" id="muStats"></div>
-    <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai"><i>VOIR LES RECOMPENSES</i></span></div>
-    <div class="muProg" id="muProg"></div>
-    <!-- (12/12, Sacha) la classe touchée : ce que rapporte la 1re place et combien dure la course (multi-ecrans.js : E.poseClasse) -->
-    <div class="muFiche" id="muFiche" aria-live="polite"></div>
-    <div class="muRegle" id="muCoupInfo"></div>
-    <!-- (13/12/2026, pistes SURVIVANT 65) les trois défis du jour -->
-    <div class="muDefis" id="muDefis"></div>
+      <div class="mHead"><h3>SURVIVANT</h3></div><span class="mmS muEnLigne muEnLigneE" hidden></span></div>
+    <div class="muGrille">
+      <div class="muCarte muPilote" style="--fc:var(--cl)">
+        <div class="muTeteC"><span class="muLb"><i class="pxi pxi-volant" aria-hidden="true"></i>TON PILOTE</span><span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></div>
+        <div class="muPilL">
+          <span class="muPilB" id="muPilB"></span>
+          <!-- (12/12, Sacha : « la zone de texte prend la moitié de l'écran, et on voit le rendu sur la plaque de l'autre moitié ») ton pseudo EST ta plaque : on touche
+               la plaque et on tape, elle se peint en direct (plqApercu) ; le champ est posé dessus, invisible, comme le code à 4 cases -->
+          <label class="muPlaque"><canvas id="muPlq" width="512" height="128" aria-hidden="true"></canvas>
+            <input id="muPseudo" type="text" maxlength="9" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="JOUEUR" aria-label="Ton pseudo">
+            <small class="muPlaqueA"><i class="pxi pxi-pinceau" aria-hidden="true"></i>TON PSEUDO</small></label>
+        </div>
+        <!-- la jauge de classe du VRAI pilote (multi-ecrans.js : E.jaugeFixe) -->
+        <div class="muJg" id="muJgE"></div>
+        <!-- (13/12/2026, pistes SURVIVANT 61) courses, victoires, podiums, meilleure place de la classe -->
+        <div class="muStats" id="muStats"></div>
+      </div>
+      <div class="muCarte muClasses" style="--fc:var(--vu,var(--cl))">
+        <div class="muTeteC"><span class="muLb"><i class="pxi pxi-trophee" aria-hidden="true"></i>LES CLASSES</span><span class="muEssai" id="muEssai">VOIR LES RECOMPENSES</span></div>
+        <div class="muProg" id="muProg"></div>
+        <!-- (12/12, Sacha) la classe touchée : la japonaise qu'elle ouvre, ce que rapporte la 1re place, combien dure la course (multi-ecrans.js : E.voirClasse) -->
+        <div class="muFiche" id="muFiche" aria-live="polite"></div>
+        <div class="muRegle" id="muCoupInfo"></div>
+      </div>
+    </div>
     <div class="muErr" id="muErr1" role="status"></div>
     <div class="muBas">
+      <!-- (13/12/2026, pistes SURVIVANT 65) les trois défis du jour -->
+      <div class="muDefis" id="muDefis"></div>
       <button class="pbtn muPrive" id="muPriveOuvre" hidden><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
-      <button class="pbtn pb-gold big wide" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button>
+      <button class="pbtn pb-gold big" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button>
     </div>
     <div class="muFeuilleV" id="muFeuille" hidden>
       <div class="modIn muFeuille" role="dialog" aria-label="Salle privée">
@@ -64,31 +79,38 @@
       </div>
     </div>
   </div>
+  <!-- 3. LA RECHERCHE (2026-12-12 nuit, Sacha : « marqué la partie se lance dans tant de secondes alors que les joueurs n'ont pas fini de se connecter, c'est pas logique »)
+       tant que la salle se remplit : « RECHERCHE DE PILOTES… » et HUIT PLACES — chaque pilote arrive sur sa carte avec sa caisse en photo ; AUCUN compte à
+       rebours ; pleine : « PARTIE TROUVÉE ! », la barre de préparation et un conseil remplacent ANNULER. -->
   <div class="muP muFond" id="muRecherche">
-    <!-- (2026-12-12 nuit, Sacha : « marqué la partie se lance dans tant de secondes alors que les joueurs n'ont pas fini de se connecter, c'est pas logique »)
-         tant que la salle se remplit : « RECHERCHE DE PILOTES… n / 8 » et 8 cases qui s'allument, AUCUN compte à rebours ; pleine : « PARTIE TROUVÉE ! » -->
-    <div class="mHead"><h3 id="muRechT">RECHERCHE DE PILOTES...</h3></div>
-    <div class="mPanel muRechP" style="--fc:var(--cl)"><span class="muRechB" id="muRechB"></span>
-      <span class="muRechC"><b id="muRechN"></b><small id="muRechS"></small><small class="muRechTps" id="muRechTps"></small></span>
-      <span class="muCases" id="muCases" aria-hidden="true"></span></div>
-    <div class="mPanel muListe" id="muPlaces" style="--fc:var(--neoC)"></div>
-    <!-- (13/12/2026, pistes SURVIVANT 24 / 51) « X A QUITTÉ », « N PILOTES EN LIGNE » -->
-    <div class="muRechQ" id="muRechQ" aria-live="polite"></div>
-    <div class="muPrepa" id="muPrepa"><div class="mSec" id="muPrepaT">PREPARATION DE LA COURSE...</div><div class="muRail"><b id="muPrepaB"></b></div></div>
-    <div class="muConseil" id="muConseil"><i class="muIco muBombe"></i><span id="muConseilT"></span></div>
-    <div class="mDock"><button class="pbtn mBack" id="muAnnuler"><i class="pxi pxi-gauche" aria-hidden="true"></i>ANNULER</button></div>
+    <div class="muHaut2">
+      <div class="mHead"><h3 id="muRechT">RECHERCHE DE PILOTES...</h3></div>
+      <div class="muRechP" style="--fc:var(--cl)"><span class="muRechB" id="muRechB"></span>
+        <span class="muRechC"><b id="muRechN"></b><small id="muRechS"></small></span><small class="muRechTps" id="muRechTps"></small>
+        <span class="muCases" id="muCases" aria-hidden="true"></span></div>
+    </div>
+    <div class="muPlaces" id="muPlaces"></div>
+    <div class="muRechBas">
+      <!-- (13/12/2026, pistes SURVIVANT 24 / 51) « X A QUITTÉ », « N PILOTES EN LIGNE » -->
+      <div class="muRechQ" id="muRechQ" aria-live="polite"></div>
+      <div class="muConseil" id="muConseil"><i class="muIco muBombe"></i><span id="muConseilT"></span></div>
+      <div class="muPrepa" id="muPrepa"><div class="muPrepaT" id="muPrepaT">PREPARATION DE LA COURSE...</div><div class="muRail"><b id="muPrepaB"></b></div></div>
+      <div class="mDock"><button class="pbtn mBack" id="muAnnuler"><i class="pxi pxi-gauche" aria-hidden="true"></i>ANNULER</button></div>
+    </div>
   </div>
+  <!-- LA SALLE PRIVÉE (cachée aux joueurs depuis le 12/12 ; `?prive=1` en DEV) : le code, les mêmes huit places que la recherche -->
   <div class="muP muFond" id="muSalle">
-    <div class="mHead"><h3>SALLE PRIVEE</h3></div>
-    <div class="mPanel muCodeP" style="--fc:var(--neoC)"><span class="muSalleB" id="muSalleB"></span><span class="muCodeL"><small>CODE DE SALLE</small><b id="muCodeAff">----</b></span>
-      <button class="pbtn pbCarre pb-cyan" id="muPartage" aria-label="Partager le code"><i class="pxi pxi-copier" aria-hidden="true"></i></button></div>
-    <div class="mSec">LES PILOTES</div>
-    <div class="mPanel muListe" id="muJoueurs" style="--fc:var(--neoM)"></div>
+    <div class="muHaut2">
+      <div class="mHead"><h3>SALLE PRIVEE</h3></div>
+      <div class="muRechP muCodeP" style="--fc:var(--neoC)"><span class="muSalleB" id="muSalleB"></span><span class="muCodeL"><small>CODE DE SALLE</small><b id="muCodeAff">----</b></span>
+        <button class="pbtn pbCarre pb-cyan" id="muPartage" aria-label="Partager le code"><i class="pxi pxi-copier" aria-hidden="true"></i></button></div>
+    </div>
+    <div class="muPlaces" id="muJoueurs"></div>
     <div class="mmD muInfo" id="muInfo"></div>
     <div class="muErr" id="muErr2" role="status"></div>
-    <div class="muBas"><div class="muFin2"><button class="pbtn pbCarre" id="muQuitter" aria-label="Quitter la salle"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
-      <button class="pbtn big wide" id="muPret">JE SUIS PRET</button>
-      <button class="pbtn pb-gold big wide" id="muLancer">LANCER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button></div></div>
+    <div class="muBas muFin2"><button class="pbtn pbCarre" id="muQuitter" aria-label="Quitter la salle"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
+      <button class="pbtn big" id="muPret">JE SUIS PRET</button>
+      <button class="pbtn pb-gold big" id="muLancer">LANCER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button></div>
   </div>
   <div class="muP muNoir" id="muCharge">
     <div class="mSec muChT" id="muChargeT">CONSTRUCTION DE LA PISTE...</div>
@@ -96,18 +118,29 @@
     <ol class="mdGrille" id="muGrille"></ol>
     <div class="muGros" id="muCompte"></div>
   </div>
+  <!-- 4. LA FIN : comme l'écran de mort — TA PLACE en grand (l'or au 1er, l'argent, le bronze), le titre, ce que la course a rapporté et la jauge de classe dans
+       la carte RÉSULTAT ; la carte CLASSEMENT (les huit, le podium à ses couleurs) ; en bas ⌂ et REJOUER, le lingot. -->
   <div class="muP muFond" id="muFin">
-    <div class="muOver" id="muFinT">COURSE TERMINEE</div>
-    <div class="muCause" id="muFinS"></div>
-    <!-- la jauge de classe après la course : le gain en vert, la perte en rouge (multi-ecrans.js : E.jaugeFin) ; #muMonte = la classe neuve en grand -->
-    <div class="muJg" id="muJgFin" hidden></div>
-    <!-- (13/12/2026, pistes SURVIVANT 56-59, 65-67) ce que la course a rapporté : pièces (plafond), primes, défis, séries -->
-    <div class="muGains" id="muGains"></div>
+    <div class="muGrille muFinG">
+      <div class="muCarte muRes" id="muRes">
+        <div class="muTeteC"><span class="muLb"><i class="pxi pxi-drapeau" aria-hidden="true"></i>RESULTAT</span><span class="muResCl" id="muResCl"></span></div>
+        <div class="muPlaceG"><b class="muPlN" id="muFinPl"></b><span class="muPlT"><span class="muOver" id="muFinT">COURSE TERMINEE</span><span class="muCause" id="muFinS"></span></span></div>
+        <!-- ma caisse en vitrine, sur son socle à la couleur de ma place (multi-ecrans.js : E.finPose) -->
+        <span class="muScene muResSc" id="muResSc" aria-hidden="true"></span>
+        <!-- la jauge de classe après la course : le gain en vert, la perte en rouge (multi-ecrans.js : E.jaugeFin) -->
+        <div class="muJg" id="muJgFin" hidden></div>
+        <!-- (13/12/2026, pistes SURVIVANT 56-59, 65-67) ce que la course a rapporté : pièces (plafond), primes, défis, séries -->
+        <div class="muGains" id="muGains"></div>
+      </div>
+      <div class="muCarte muCl" style="--fc:var(--au2)">
+        <div class="muTeteC"><span class="muLb"><i class="pxi pxi-trophee" aria-hidden="true"></i>CLASSEMENT</span><span class="muClN" id="muClN"></span></div>
+        <div class="muListe" id="muClassement"></div>
+      </div>
+    </div>
+    <!-- #muMonte = la classe neuve en grand, par-dessus tout l'écran -->
     <div id="muMonte" aria-hidden="true"><span id="muMonteB"></span><b id="muMonteT"></b><span id="muMonteV"></span></div>
-    <div class="mSec">CLASSEMENT</div>
-    <div class="mPanel muListe" id="muClassement" style="--fc:var(--au2)"></div>
-    <div class="muBas"><div class="muFin2"><button class="pbtn pbCarre" id="muMenu" aria-label="Accueil"><i class="pxi pxi-maison" aria-hidden="true"></i></button>
-      <button class="pbtn pb-gold big wide" id="muRejouer">REJOUER</button></div></div>
+    <div class="muBas muFin2"><button class="pbtn pbCarre" id="muMenu" aria-label="Accueil"><i class="pxi pxi-maison" aria-hidden="true"></i></button>
+      <button class="pbtn pb-gold big" id="muRejouer">REJOUER</button></div>
   </div>
   <div class="muP muVoile" id="muAband">
     <div class="modIn muFeuille" style="--fm:var(--neoR)">
@@ -119,17 +152,21 @@
       <div class="muTouche">ECHAP = CONTINUER</div>
     </div>
   </div>
+  <!-- 5. LE SPECTATEUR : la course prend l'écran ; une seule barre en bas — ◀ QUI JE REGARDE ▶, ma place, NOUVELLE PARTIE (le lingot, en classée) et QUITTER -->
   <div class="muP muSpect" id="muSpect">
     <div class="mmS muOeil"><i class="pxi pxi-oeil" aria-hidden="true"></i>SPECTATEUR</div>
     <div class="muLoin" id="muLoin" hidden></div>
     <div class="muSpectB">
       <div class="muSuivi">
         <button class="pbtn pbCarre" id="muSpectG" aria-label="Pilote précédent"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
-        <div class="mPanel muQui" style="--fc:var(--neoC)"><small>TU REGARDES</small><b id="muSpectNom"></b></div>
+        <div class="muQui"><small>TU REGARDES</small><b id="muSpectNom"></b></div>
         <button class="pbtn pbCarre" id="muSpectD" aria-label="Pilote suivant"><i class="pxi pxi-droite" aria-hidden="true"></i></button>
       </div>
-      <div class="mmD muSpectS" id="muSpectS"></div>
-      <button class="pbtn wide" id="muSpectQuit"><i class="pxi pxi-quitter" aria-hidden="true"></i>QUITTER</button>
+      <div class="muSpectS" id="muSpectS"></div>
+      <div class="muSpectT">
+        <button class="pbtn pb-gold" id="muSpectNouv" hidden><i class="pxi pxi-rejouer" aria-hidden="true"></i>NOUVELLE PARTIE</button>
+        <button class="pbtn" id="muSpectQuit"><i class="pxi pxi-quitter" aria-hidden="true"></i>QUITTER</button>
+      </div>
     </div>
   </div>
   <div class="muP muVoile" id="muPerdu">
@@ -142,7 +179,10 @@
   <div id="muCourse"><div class="muTete" id="muTete"><i class="muIco muBombe"></i><span class="muEcr" id="muCoup"></span><span class="muEcp" id="muVie"></span></div>
     <div id="muLignes"></div><div class="muFil" id="muFil"><span class="muEcp"></span></div></div>
   <div id="muVign"></div>
-  <div id="muVerdict"><span class="muEcr muGrosV" style="--tc:#ff4a64">ELIMINE</span><span class="muEcr muPlace" id="muVPlace" style="--tc:#ffd75e"></span><span class="muEcp" id="muVCause" style="--tc:#c9bdf0"></span></div>
+  <!-- ÉLIMINÉ : une bande de cinéma en travers de l'image, les lettres du HUD en rouge, la place en or (« 5e SUR 8 »), la cause -->
+  <div id="muVerdict"><div class="muVBande"><span class="muEcr muGrosV" style="--tc:#ff4a64">ELIMINE</span>
+    <span class="muVLigne"><span class="muEcr muPlace" id="muVPlace" style="--tc:#ffd75e"></span><span class="muEcp muVSur" id="muVSur" style="--tc:#c9bdf0"></span></span>
+    <span class="muEcp" id="muVCause" style="--tc:#c9bdf0"></span></div></div>
   <!-- (2026-12-12, session ESTHÉTIQUE) LA LIGNE DE DÉPART (multi/multi-depart.js) : les étiquettes des autres, puis l'habillage du départ -->
   <div id="muEtiq" aria-hidden="true"></div>
   <div id="muDepart" hidden>
