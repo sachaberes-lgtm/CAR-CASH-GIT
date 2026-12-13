@@ -3,6 +3,16 @@
    'dispose' de WebGLGeometries) avec la phase où elle est partie ; au menu d'après, celles qui restent ET sont nées pendant la partie sont listées.
    En course : la première rivale vue entre 45 et 62 m, SEULE (les autres cachées une image), ses appels d'ombre détaillés (dbgDessinAutres('detail')).
      NODE_PATH=…/serveur-multi/node_modules node outils/multi/banc-restes-multi.cjs [port=8977] [cdp=9677] [sans=ombrepieces,videmulti]
+   CONSTAT (13/12, 3 passes, Chrome `?tel=1`) :
+   · OMBRE : une rivale au DÉTAIL coûte 2 à 4 appels d'ombre (voitures 1, 7, 18, 92 : 2 ; 83 : 4, dont une pièce seule dans « carrosserie »), pas 18 :
+     vitres, lueurs et miettes sont déjà dans les mandataires (voitures/moba-ombre.js). Les 18 vus ailleurs : un mandataire replié pour une passe (une pièce
+     éteinte : chaque pièce reprend son appel) ou un compte de toutes les rivales ; à lire avec dbgMobaOmbre().multi (replis, mortes, pourquoi). Rien changé.
+   · MÉMOIRE : menu neuf 516 géométries, menu d'après 720 (+204). Le vrai écart (absentes du menu d'avant, encore au GPU) : ~228 nées APRÈS la partie et
+     DANS la scène — la piste du menu rebâtie (rebuildMenuScene : « piste bitume / maigre / moyen », rails et nappe néon, « autoroute traits / poteaux »,
+     nuages) dont les trois paliers de détail sont tous montés au GPU, alors qu'au menu neuf une partie ne l'était pas encore. En usage : rien à libérer.
+     Seulement ~8 nées PENDANT la partie restent hors scène (3 BoxGeometry n24, 2 × n2070, 2 × n822, 1 × n366) : propriétaires non trouvés, pas libérées.
+     (Les géométries `fin9` d'une passe précédente étaient les moteurs gardés ENG_PRET, déjà là au menu neuf ; leur copie JS est jetée à l'envoi
+     (engLeger) : un dispose les perdrait — ne jamais les libérer.)
    ⚠ Sur le Mac partagé : sous le verrou (`~/cash-car/verrou-banc.sh prendre "<qui>"` … `rendre-qui "<qui>"`). */
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const RACINE=path.resolve(__dirname,'..','..'),PORT=+(process.argv[2]||8977),CDP=+(process.argv[3]||9677),SANS=process.argv[4]||'';const OMBRE_SEULE=process.argv[5]==='ombre';
@@ -56,7 +66,7 @@ setTimeout(()=>{console.log('DÉLAI DÉPASSÉ');process.exit(3);},11*60*1000);
     if(/^on:/.test(phase))break;try{const m=await ev(mem);if(m)dernier=m;}catch(e){}
   }
   res.menuAvant=dernier;console.log('menu avant',JSON.stringify(dernier));
-  await ev("window.__phase='partie'");
+  await ev("window.__geos.forEach(function(p,g){g.__avant=1;});window.__phase='partie'");
   let t1=Date.now();while(Date.now()-t1<90000){phase=await ev(etat);if(phase==='on:course')break;await dort(500);}
   if(phase!=='on:course'){console.log('ne part pas',phase,erreurs.slice(0,4));process.exit(1);}
   try{await ev("window.dbgAuto&&window.dbgAuto(true,0,{vol:true})");}catch(e){}
@@ -71,9 +81,9 @@ setTimeout(()=>{console.log('DÉLAI DÉPASSÉ');process.exit(3);},11*60*1000);
   await ev("window.dbgEssaiEncore('menu')");await dort(6000);
   res.menuApres=await ev(mem);console.log('menu apres',JSON.stringify(res.menuApres));
   res.restes=await ev(`(function(){var M=new Map();scene0=null;var vus=new Map();try{window.dbgScene().scene.traverse(function(o){if(o.geometry){var p='',q=o;for(var k=0;k<4&&q;k++,q=q.parent)p+=(q.name||q.type)+'<';vus.set(o.geometry,p);}});}catch(e){}
-    var G={};window.__geos.forEach(function(ph,g){if(vus.has(g)&&ph!=='partie')return;var a=g.attributes&&g.attributes.position;var k=ph+' '+g.type+' n'+(a?a.count:0)+(g.name?' "'+g.name+'"':'')+' ud:'+Object.keys(g.userData||{}).join(',')+(vus.has(g)?' SCENE '+vus.get(g):' horsScene');G[k]=(G[k]||0)+1;});
+    var G={};window.__geos.forEach(function(ph,g){if(g.__avant)return;var a=g.attributes&&g.attributes.position;var k=ph+' '+g.type+' n'+(a?a.count:0)+(g.name?' "'+g.name+'"':'')+' ud:'+Object.keys(g.userData||{}).join(',')+(vus.has(g)?' SCENE '+vus.get(g):' horsScene');G[k]=(G[k]||0)+1;});
     return Object.keys(G).sort(function(a,b){return G[b]-G[a];}).slice(0,60).map(function(k){return G[k]+' × '+k;});})()`);
-  console.log('RESTES (hors scène, toutes phases ; et nés pendant la partie) :\n'+res.restes.join('\n'));
+  console.log('RESTES (au GPU au menu apres, absentes du menu avant) :\n'+res.restes.join('\n'));
   console.log('ERREURS',JSON.stringify(erreurs.slice(0,8)));
   try{fs.writeFileSync(path.join(os.tmpdir(),'banc-restes-multi.json'),JSON.stringify(res,null,1));}catch(e){}
   process.exit(0);
