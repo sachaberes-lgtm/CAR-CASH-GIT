@@ -44,7 +44,9 @@ function Client(url,nom){
   const z=await Client(url,'z').ouvrir(); z.dire({t:'creer',pseudo:'z',voiture:0,v:1,classe:'X'}); await z.attendre('bienvenue',3000);
   controle('une classe inconnue retombe sur E',z.salle.classe==='E');
   const K=REGLAGES.classes,duree=function(k){ return (K[k].premier+6*K[k].pas)/60000; };
-  controle('la table : à 8 voitures, E 4 · D 4,5 · C 5 · B 6 · A 10 · S 20 min',['E','D','C','B','A','S'].map(duree).join(' ')==='4 4.5 5 6 10 20',['E','D','C','B','A','S'].map(duree).join(' '));
+  /* (13/12, pistes SURVIVANT 11/B7) A et S raccourcies, calées sur ce que les traces de bots couvrent (tests/relais.cjs) ; l'ordre croissant est gardé */
+  const D6=['E','D','C','B','A','S'].map(duree);
+  controle('la table : à 8 voitures, E 4 · D 4,5 · C 5 · B 6 · A 6,2 · S 6,67 min, toujours croissante',D6.map(function(x){ return Math.round(x*100)/100; }).join(' ')==='4 4.5 5 6 6.2 6.67'&&D6.every(function(x,i){ return !i||x>D6[i-1]; }),D6.map(function(x){ return x.toFixed(2); }).join(' '));
   for(const c of C.concat([z]))c.ws.close(); S.fermer();
   console.log((verts===total?'TOUT VERT':'RATÉ')+' : '+verts+'/'+total); process.exit(verts===total?0:1);
 })().catch(function(e){ console.error(e); process.exit(1); });
