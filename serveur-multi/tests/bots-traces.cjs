@@ -50,7 +50,12 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
    fs.writeFileSync(path.join(COPIE,r0.fichier),JSON.stringify(d));}
   BOTS.dossier(COPIE);
   const S=await demarrer({port:0,bots:COPIE,coeurMs:30000,chargeMaxMs:90000,silence:true,botsVivants:VIVANTS,botsCaches:VIVANTS,histoBots:true});
-  const c=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:'ws://127.0.0.1:'+S.port,nom:'TEMOIN',ips:30,cible:0,palier:PALIER})],{stdio:['ignore','ignore','pipe','ipc']});
+  /* (13/12 soir, opti-traces-bots : « rouge 3 fois sur 3 ») LA RÈGLE STRICTE SE MESURE SUR L'AFFICHAGE FIDÈLE : depuis le 12/12 le jeu montre les autres AU PRÉSENT
+     (trajectoire prolongée jusqu'à 300 ms, écart fondu en 60 ms, M22) et écarte un bot de côté jusqu'à 2,3 m pour ne pas rouler dans un autre (ECART_MAX). Ces deux choix
+     voulus mettent la caisse montrée à 1,8-3,5 m de la trace au p95 (MESURÉ : défaut 3,16 m, ?ecartbots=0 2,40 m, avec ?sans=horspiste,allocmulti,filetraf 3,53 m : les
+     optimisations du soir n'y sont pour rien) ; ?present=0&ecartbots=0 : p95 0,41 m. Le seuil de 1,5 m (10/12) jugeait le rejeu de la trace, pas la prolongation : le
+     témoin la montre donc à l'ancienne. La justesse de l'affichage au présent se mesure dans clients-reels.cjs (M22) ; --vivants garde l'affichage du jeu (seuil 3 m). */
+  const c=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:'ws://127.0.0.1:'+S.port,nom:'TEMOIN',ips:30,cible:0,palier:PALIER,query:VIVANTS?'':'&present=0&ecartbots=0'})],{stdio:['ignore','ignore','pipe','ipc']});
   try{ os.setPriority(c.pid,os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
   let err=''; c.stderr.on('data',function(d){ err+=d; }); c.on('error',function(){});
   const vus={},attente={};
