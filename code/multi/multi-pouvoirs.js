@@ -224,12 +224,14 @@ P.semerNitro=function(ss){
   const z=runStats.zones|0,sq=Math.round(ss*10);
   for(let i=0;i<3;i++){
     const si=ss+i*P.K.SUITE; frameAt(si,FS);
-    let n9=0; const fi=fruitPick(function(){ return P.h(z,sq,i+20+(n9++)*3); }),lv=fruitLeve(fi),lt=(P.h(z,sq,i+10)*2-1)*Math.max(2,ROAD_HALF-5);
+    let n9=0; const fi=fruitPick(function(){ return P.h(z,sq,i+20+(n9++)*3); }),lv=fruitLeve(fi),lt=(P.h(z,sq,i+10)*2-1)*Math.max(2,ROAD_HALF-5),nid='n'+z+'.'+sq+'.'+i;
+    if(P.prisN[nid]){ P.mes.nitro=(P.mes.nitro||0)+1; continue; } /* (44) déjà pris par un pilote qui roule devant, avant que ma piste ne soit bâtie */
+    const L9=P.nitroF[nid]=[];
     for(const face of [1,-1]){
       const m=mkFruit(fi); m.position.copy(FS.p).addScaledVector(FS.b,lt).addScaledVector(FS.n,face>0?lv:-(THICK+lv));
       if(face<0)MS.makeBasis(VB.copy(FS.b).negate(),VN.copy(FS.n).negate(),FS.t); else MS.makeBasis(FS.b,FS.n,FS.t);
       m.quaternion.setFromRotationMatrix(MS); m.updateMatrix(); m.matrixAutoUpdate=false; scene.add(m);
-      pickups.push({s:si,lat:lt,face:face,nitro:true,fruit:fi,mesh:m,taken:false,ax:FS.n.clone().multiplyScalar(face)});
+      const pk9={s:si,lat:lt,face:face,nitro:true,fruit:fi,mesh:m,taken:false,ax:FS.n.clone().multiplyScalar(face),nid:nid}; L9.push(pk9); pickups.push(pk9);
     }
     P.mes.nitro=(P.mes.nitro||0)+1;
   }
@@ -482,6 +484,7 @@ const aurasVider=function(){ for(const c in AU){ scene.remove(AU[c].g); delete A
 P.image=function(){
   const n=performance.now(),dt=Math.min(.05,Math.max(0,(n-P._imgA)/1000)); P._imgA=n;
   if(!MULTI.on)return;
+  try{ P.guetteN(); }catch(e){}
   const marche=!paused&&!MULTI._retenue;
   const d9=marche?dt:0,vit=P.vivant();
   /* mes états */
@@ -520,7 +523,8 @@ P.lignes=function(pwL,nPw){
   return nPw;
 };
 /* LE DURIAN dans l'avance (vitMult) : au sol seulement ; en vol la trajectoire n'est pas touchée */
-P.lentK=function(){ return mode==='drive'&&P.lentE>.001?1-(1-P.K.DURIAN_V)*P.lentE:1; };
+P.lentK=function(){ const a9=(MULTI.ASPI&&MULTI.ASPI.on&&MULTI.aspK>0&&mode==='drive')?1+MULTI.ASPI.GAIN*MULTI.aspK:1; /* (13/12/2026, pistes SURVIVANT 42) l'aspiration (multi-coeur.js) passe par le même facteur que le durian */
+  return a9*(mode==='drive'&&P.lentE>.001?1-(1-P.K.DURIAN_V)*P.lentE:1); };
 
 /* ----- LES ICÔNES PIXEL (9 × 9, le dessin de PXI_G) et les fiches du HUD, posées à la 1re course ----- */
 const ICO={
@@ -544,12 +548,29 @@ P.preparer=function(){
 };
 
 /* ----- une course neuve, une course finie ----- */
+/* ===== LES FRUITS DE NITRO SE PARTAGENT (13/12/2026, pistes SURVIVANT 44 : « le premier qui passe prend, on se dispute la trajectoire ») =====
+   Pouvoirs éteints, chaque fruit de nitro a un id « n<piste>.<s×10>.<place> » (le même chez tous). Je le prends comme en solo (la nitro tout de suite, sans attendre
+   le réseau) et je le dis au serveur (« fruitN ») ; le serveur garde le premier et le dit aux autres (« prisN ») : chez eux le fruit disparaît. Deux prises à la même
+   image sont gardées toutes les deux (rare, et jamais injuste). Les bots ne prennent rien (leur course est enregistrée). */
+P.nitroF={}; P.prisN={}; P.ditN={};
+P.guetteN=function(){
+  if(P.actifs())return;
+  for(const id in P.nitroF){ if(P.ditN[id])continue; const L=P.nitroF[id]; let pris=false; for(const p of L)if(p.taken&&!p.parN){ pris=true; break; }
+    if(pris){ P.ditN[id]=1; P.cacherN(id); MULTI.dire({t:'fruitN',id:id,z:runStats.zones|0}); P.mes.nitroPris=(P.mes.nitroPris|0)+1; } }
+};
+P.cacherN=function(id,parN){ P.prisN[id]=1; const L=P.nitroF[id]; if(!L)return; for(const p of L){ if(!p.taken){ p.taken=true; p.parN=!!parN; p.hk=0; scene.remove(p.mesh); } } };
+P.recuN=function(m){
+  if(!MULTI.on||typeof m.id!=='string'||m.de===P.moi())return;
+  /* sous mes yeux (à moins de 250 m sur ma face) : une petite gerbe à sa place, on voit qu'un autre l'a pris */
+  try{ const L=P.nitroF[m.id],p0=L&&L.find(function(p){ return !p.taken&&p.face===side; }); if(p0&&p0.mesh&&Math.abs(p0.s-s)<250&&!pnetCoupe('mpf.gerbe'))sparkBurst(sparkBlue,p0.mesh.position,6,6); }catch(e){}
+  P.ditN[m.id]=1; P.cacherN(m.id,true); P.mes.nitroVoles=(P.mes.nitroVoles|0)+1;
+};
 P.remise=function(){
   P.preparer(); try{ if(P._ann)P._ann.classList.remove('on'); }catch(e){}
   for(const o of P.flaques)P.sansFlaque(o); P.flaques.length=0;
   for(const o of P.ondes){ scene.remove(o.g); o.m.dispose(); } P.ondes.length=0;
   aurasVider();
-  P.fruits={}; P.pris={}; P.autres={}; P.tombes={}; P.bouclier=0; P.lentT=0; P.lentE=0; P.tacheT=0; P.pousse=0; TACHES=[];
+  P.fruits={}; P.pris={}; P.nitroF={}; P.prisN={}; P.ditN={}; P.autres={}; P.tombes={}; P.bouclier=0; P.lentT=0; P.lentE=0; P.tacheT=0; P.pousse=0; TACHES=[];
   for(const k in P.mes)P.mes[k]=0;
   tacheDessin(0); bords();
 };
@@ -572,6 +593,7 @@ MULTI.recu=function(m){
   if(m.t==='pouvoir'){ try{ P.recu(m); }catch(e){ console.warn('MULTI.P.recu',e); } return; }
   if(m.t==='pare'){ try{ P.pare(m); }catch(e){ console.warn('MULTI.P.pare',e); } return; }
   if(m.t==='chute'){ try{ P.chute(m); }catch(e){ console.warn('MULTI.P.chute',e); } return; }
+  if(m.t==='prisN'){ try{ P.recuN(m); }catch(e){ console.warn('MULTI.P.recuN',e); } return; }
   if(m.t==='depart')try{ P.remise(); }catch(e){ console.warn('MULTI.P.remise',e); }
   return recu0(m);
 };

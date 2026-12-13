@@ -412,7 +412,7 @@ function demarrer(options){
   /* ----- LES FRUITS-POUVOIRS (2026-12-12) : le jeu sème la même rangée de fruits chez tous (graine de la salle) ; le 1er qui en touche un le prend.
      Le serveur ne voit pas la route : il garde qui a pris quel fruit (un id par fruit, unique dans la course), choisit les cibles et le dit à toute la salle.
      Les bots enregistrés ne prennent rien et ne sont pas touchés (leur course est jouée d'avance). Rien ne tue : le jeu pousse, ralentit, fait glisser, tache. ----- */
-  function fruitsDe(S){ if(!S.fruits||S.fruitsN!==S.nCourse){ S.fruits={}; S.nFruits=0; S.fruitsA={}; S.boucliers={}; S.flaques={}; S.rangs={}; S.fruitsN=S.nCourse; } return S; }
+  function fruitsDe(S){ if(!S.fruits||S.fruitsN!==S.nCourse){ S.fruits={}; S.prisN={}; S.nFruits=0; S.fruitsA={}; S.boucliers={}; S.flaques={}; S.rangs={}; S.fruitsN=S.nCourse; } return S; }
   function fruit(S,j,m,t){
     if(S.phase!=='course'||!j.vivant)return;
     if(!R.pouvoirs){ stats.fruitsRefuses++; return; }
@@ -449,6 +449,20 @@ function demarrer(options){
     F.fruits[id]=j.id; F.nFruits++; F.fruitsA[j.id]=t; stats.pouvoirs++;
     diffuser(S,o);
     for(const b of bots)botTombe(S,b);
+  }
+  /* ===== LES FRUITS DE NITRO PARTAGÉS (13/12/2026, pistes SURVIVANT 44 : « le premier qui passe prend ») =====
+     Pouvoirs éteints, le jeu sème des fruits de nitro aux mêmes places chez tous (id « n<piste>.<s×10>.<place> »). Celui qui en prend un le dit (« fruitN ») ;
+     le PREMIER est gardé et dit aux autres (« prisN ») : chez eux le fruit disparaît. Rien d'autre n'est vérifié qu'un id bien formé, sur la piste du joueur et près
+     de lui (un fruit de nitro ne fait de mal à personne). Bornés par course comme les fruits-pouvoirs. */
+  function fruitN(S,j,m){
+    if(S.phase!=='course'||!j.vivant||R.pouvoirs)return;
+    const id=typeof m.id==='string'?m.id:'',mm=/^n(\d{1,3})\.(\d{1,8})\.([0-2])$/.exec(id),F=fruitsDe(S);
+    if(!mm||F.prisN[id]||F.nFruits>=R.fruitsMax){ stats.fruitsRefuses++; return; }
+    const zj=j.e&&j.e.length>=2?j.e[0]:-1,sj=j.e&&j.e.length>=2?j.e[1]-(j.zBase||0):-1e9;
+    if(+mm[1]!==zj||Math.abs(+mm[2]/10-sj)>R.fruitEcartM){ stats.fruitsRefuses++; return; }
+    F.prisN[id]=j.id; F.nFruits++;
+    const txt=JSON.stringify({t:'prisN',id:id,de:j.id});
+    S.joueurs.forEach(function(x){ if(x!==j&&x.ws&&x.ws.readyState===1){ x.ws.send(txt); stats.envoyes++; } });
   }
   /* un bot qui tombe : marqué tout de suite (une seule chute), éliminé « chute » un instant plus tard — le temps que tout le monde le voie partir */
   function botTombe(S,b){
@@ -521,6 +535,7 @@ function demarrer(options){
       }
       case 'mort': return eliminer(S,j,propre(m.cause||'chute'));
       case 'fruit': return fruit(S,j,m,t);
+      case 'fruitN': return fruitN(S,j,m);
       case 'glisse': return glisse(S,j,m,t);
       case 'pare': { /* mon ananas a encaissé un coup : toute la salle voit les écailles voler. Un seul « pare » par ananas donné, et dans son temps */
         const F=fruitsDe(S),b=F.boucliers[j.id];
