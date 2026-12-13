@@ -20,7 +20,8 @@
      Le serveur range le joueur dans une salle PUBLIQUE de sa classe qui attend (ou en ouvre une). Elle n'a PAS d'hôte : elle part seule quand 8 humains y sont, ou
      `publiqueAttenteMs` (20 s) après le premier arrivé ; les places vides sont prises par des bots de la classe, qui arrivent un par un pendant l'attente (un humain
      qui arrive dans une salle pleine prend la place d'un bot). `bot`, `lancer` et `retour` y sont refusés (erreur « refuse »). Sans humain avant le départ, elle disparaît ;
-     après la fin, chacun la quitte et relance `chercher`. `publique:true|false` est dit dans salle, dans depart et dans bienvenue.course : le jeu ne verse la prime et
+     après la fin, chacun la quitte et relance `chercher`. (13/12, MATCHMAKING) Sans salle de sa classe, le joueur entre dans celle d'une classe voisine
+     (publiqueEcart) ; la salle prend alors la classe de son humain le plus haut. `publique:true|false` est dit dans salle, dans depart et dans bienvenue.course : le jeu ne verse la prime et
      les points de pilote que si la salle est publique (code/multi/multi-recompenses.js, PILOTE.publique). LES BOTS ONT LA CLASSE DE LEUR SALLE, privée comme publique.
    LE JOURNAL DE RÉPÉTITION (jalon 6) : à la fin de chaque course, ce que le serveur a MESURÉ de chaque joueur (cadence de ses poses, trous, retard,
    aller-retour, coupures, temps de construction de sa piste) est dit dans la console et écrit dans journal/AAAA-MM-JJ.jsonl ; `node bilan.cjs` le relit. */
@@ -57,6 +58,14 @@ const REGLAGES={
   publiqueZoneHaute:true,    /* (12/12, Sacha) un pilote dans ses 25 derniers points (chercher{montee:true}) joue dans la classe du dessus, contre ses plus faibles */
   publiqueBotsUnParUn:true,  /* les bots arrivent un par un pendant l'attente (l'écran de recherche les montre arriver) ; false : tous au moment du départ */
   publiquePalier:1,          /* le palier de départ d'une partie publique */
+  /* ===== LE MATCHMAKING ENTRE HUMAINS (2026-12-13, session MATCHMAKING : « regrouper les joueurs humains qui cherchent une partie classée ») =====
+     Peu de joueurs en ligne, six classes : en ne mélangeant jamais deux classes, deux humains ne se croisent presque jamais. Un joueur qui cherche
+     entre donc, par ordre de préférence, dans la salle publique qui attend : 1) de SA classe, 2) sinon d'une classe voisine (écart ≤ publiqueEcart
+     entre la plus basse et la plus haute classe des humains de la salle, lui compris) ; à égalité, celle qui a le plus d'humains, puis la plus ancienne.
+     LA CLASSE D'UNE SALLE MÉLANGÉE EST CELLE DE SON HUMAIN LE PLUS HAUT (personne ne joue sous sa classe : un E dans une salle D y joue « en montée »,
+     ses points et sa prime restent ceux de sa propre classe côté jeu) ; ses bots prennent cette classe ; elle redescend si cet humain s'en va.
+     Les salles « faibles » (match de montée) restent à part, comme avant. 0 : chaque classe seule (l'ancien comportement). */
+  publiqueEcart:1,
   maxMsgParSec:80,maxOctets:2048,maxSalles:200,maxPrises:1000,
   /* le dossier du jeu, servi par le même port (vide : non servi). (2026-12-12 soir) SANS_JEU=1 : chez l'hébergeur (render.yaml) le serveur ne tient que les salles,
      le jeu vient de Vercel */
@@ -148,6 +157,7 @@ function demarrer(options){
     const v={t:'salle',code:S.code,hote:S.hote,classe:S.classe,publique:!!S.publique,phase:S.phase,max:R.maxVoitures,palier:S.palier||1,joueurs:Array.from(S.joueurs.values()).map(function(j){
       const o={id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,bot:j.bot,vivant:j.vivant,connecte:j.connecte,rang:j.rang};
       if(j.bot){ o.classe=j.classe||'C'; o.alea=j.alea>>>0; } /* le jeu en tire la voiture du bot ; la session DA sa couleur et sa traînée */
+      else if(j.cl)o.classe=j.cl; /* (13/12, MATCHMAKING) la classe annoncée d'un humain de salle publique : dans une salle mélangée, l'écran montre son vrai blason (E.classeDe) */
       if(!j.vivant&&j.cause)o.cause=j.cause; /* (13/12, session DEBUG MULTI 2) la cause d'une élimination : un joueur revenu d'une coupure apprend ainsi la sienne */
       return o; })};
     if(S.publique&&S.phase==='attente')v.departDans=Math.max(0,S.departA-Date.now()); /* ms avant le départ automatique */
@@ -221,7 +231,7 @@ function demarrer(options){
     const montant=!!(R.publiqueZoneHaute&&m.montee===true&&ECH.indexOf(classe0)>=0&&ECH.indexOf(classe0)<5&&R.classes[ECH[ECH.indexOf(classe0)+1]]);
     const classe=montant?ECH[ECH.indexOf(classe0)+1]:classe0;
     /* (13/12) un montant ne tombe que dans une salle « faible » (bots les plus faibles du dessus), un joueur ordinaire jamais dans l'une d'elles */
-    let S=null; salles.forEach(function(x){ if(!S&&x.publique&&x.phase==='attente'&&x.classe===classe&&!!x.faible===montant&&humains(x)<R.maxVoitures)S=x; });
+    let S=choisirPublique(classe,montant);
     const neuve=!S;
     if(!S){
       if(salles.size>=R.maxSalles)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
@@ -232,9 +242,46 @@ function demarrer(options){
       salles.set(code,S);
     }else if(S.joueurs.size>=R.maxVoitures){ let dernier=null; S.joueurs.forEach(function(x){ if(x.bot)dernier=x; }); if(dernier)S.joueurs.delete(dernier.id); } /* un humain prend la place d'un bot */
     const j=nouveauJoueur(S,ws,m,false);
-    dire(S.code,neuve?'salle PUBLIQUE classe '+classe+' ouverte par':'entre (publique '+classe+')',j.pseudo,'('+S.joueurs.size+' · '+j.mes.appareil+', '+j.mes.voie+')');
-    noter({quoi:'entre',salle:S.code,pseudo:j.pseudo,appareil:j.mes.appareil,voie:j.mes.voie,publique:true,classe:classe});
+    j.cl=classe0; /* (MATCHMAKING) sa classe à lui, celle qu'il a annoncée (un montant garde la sienne : c'est la salle qui est du dessus) */
+    const c0=S.classe; reclasser(S);
+    dire(S.code,neuve?'salle PUBLIQUE classe '+classe+' ouverte par':'entre (publique '+S.classe+(c0!==S.classe?', était '+c0:'')+(classe!==S.classe?', joueur '+classe:'')+')',j.pseudo,'('+S.joueurs.size+' · '+humains(S)+' humain(s) · '+j.mes.appareil+', '+j.mes.voie+')');
+    noter({quoi:'entre',salle:S.code,pseudo:j.pseudo,appareil:j.mes.appareil,voie:j.mes.voie,publique:true,classe:S.classe,sienne:classe0,humains:humains(S)});
     bienvenue(ws,S,j,false); maj(S);
+  }
+  /* ----- LE MATCHMAKING (2026-12-13, voir publiqueEcart dans REGLAGES) ----- */
+  const ECH='EDCBAS';
+  /* l'écart des classes des humains d'une salle publique (ordinaire), avec, s'il est donné, celui qui arrive */
+  function bornesHumains(S,plus){
+    let lo=plus!=null?plus:9,hi=plus!=null?plus:-1;
+    S.joueurs.forEach(function(j){ if(j.bot)return; const k=ECH.indexOf(j.cl||S.classe); if(k<0)return; if(k<lo)lo=k; if(k>hi)hi=k; });
+    return hi<0?null:{lo:lo,hi:hi};
+  }
+  function choisirPublique(classe,faible){
+    const k=ECH.indexOf(classe),ecartMax=Math.max(0,R.publiqueEcart|0);
+    let mieux=null,cle=null;
+    salles.forEach(function(x){
+      if(!x.publique||x.phase!=='attente'||!!x.faible!==faible||humains(x)>=R.maxVoitures)return;
+      let ecart=0;
+      if(x.classe!==classe){
+        if(faible||!ecartMax||k<0)return; /* une salle faible : sa classe exacte seulement */
+        const b=bornesHumains(x,k); if(!b||b.hi-b.lo>ecartMax)return;
+        ecart=Math.abs(ECH.indexOf(x.classe)-k);
+      }
+      else if(!faible&&k>=0){ const b=bornesHumains(x,k); if(b&&b.hi-b.lo>ecartMax)return; }
+      const c=[ecart,-humains(x),x.creeA];
+      if(!cle||c[0]<cle[0]||(c[0]===cle[0]&&(c[1]<cle[1]||(c[1]===cle[1]&&c[2]<cle[2])))){ mieux=x; cle=c; }
+    });
+    return mieux;
+  }
+  /* la classe d'une salle publique ordinaire qui attend = celle de son humain le plus haut ; ses bots la suivent (leur pseudo et leur niveau ne dépendent
+     pas de la classe : pseudos.cjs — seule leur voiture, tirée par le jeu dans la tranche de la classe, change) */
+  function reclasser(S){
+    if(!S.publique||S.faible||S.phase!=='attente'||!(R.publiqueEcart>0))return false;
+    const b=bornesHumains(S,null); if(!b)return false;
+    const c=ECH[b.hi]; if(!c||c===S.classe||!classeConnue(c))return false;
+    dire(S.code,'classe de la salle',S.classe,'→',c);
+    S.classe=c; S.joueurs.forEach(function(j){ if(j.bot)j.classe=c; });
+    return true;
   }
   /* le battement d'une salle publique qui attend : les bots arrivent un par un, puis elle part seule (pleine d'humains, ou à l'heure dite) */
   function publiqueBat(S,t){
@@ -251,6 +298,7 @@ function demarrer(options){
   function publiqueLance(S){
     S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte)S.joueurs.delete(id); });
     if(!humains(S))return fermerSalle(S,'publique sans joueur');
+    reclasser(S);
     while(S.joueurs.size<R.maxVoitures)nouveauJoueur(S,null,{},true);
     nommerBots(S);
     const refus=lancer(S,{palier:R.publiquePalier}); if(refus){ diffuser(S,{t:'erreur',code:refus}); fermerSalle(S,'publique : '+refus); }
@@ -293,6 +341,7 @@ function demarrer(options){
        reste dans S.joueurs pour sa reprise) ferme tout de suite. Avant, elle vivait 60 s (salleVideMs) : une seule prise qui enchaînait creer/quitter
        remplissait les 200 salles en 5 s et tout le monde recevait serveur_plein */
     if(!S.publique&&(S.phase==='attente'||S.phase==='fin')&&!humains(S))return fermerSalle(S,'privée sans joueur');
+    reclasser(S); /* (MATCHMAKING) l'humain le plus haut s'en va : la salle reprend la classe de ceux qui restent */
     choisirHote(S); maj(S); verifierCharge(S);
   }
   function coupe(ws){ /* la prise s'est fermée sans prévenir : le joueur a repriseMs pour revenir */
@@ -435,7 +484,7 @@ function demarrer(options){
         /* (13/12, session DEBUG MULTI 2) EN FIN DE COURSE, le coupé garde sa place : il peut revenir lire la « fin » qu'il a manquée (bienvenue.fin). Avant, il était
            retiré dès repriseMs passé, sa reprise était refusée (jeton_refuse) et il ne voyait jamais le classement. Il part au retour en salle (retour) ou quand la salle ferme. */
         S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs&&S.phase!=='decompte'&&S.phase!=='chargement'&&S.phase!=='fin'){ S.joueurs.delete(id); change=true; } });
-        if(change){ choisirHote(S); maj(S); }
+        if(change){ reclasser(S); choisirHote(S); maj(S); }
         /* (12/12) une salle publique : sans humain elle disparaît ; en attente, ses bots arrivent et elle part seule */
         if(S.publique&&(S.phase==='attente'||S.phase==='fin')){ if(!humains(S)){ fermerSalle(S,'publique sans joueur'); return; } if(S.phase==='attente')publiqueBat(S,t); }
       }
