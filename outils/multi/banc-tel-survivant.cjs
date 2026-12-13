@@ -40,11 +40,12 @@ async function main(){
   const doigt=async(x,y)=>{await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await dort(70);await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
   /* toucher un élément : son centre, après avoir vérifié qu'il est visible et que c'est bien lui (ou un enfant) qui reçoit le doigt */
   const tape=async(sel,nom)=>{
-    const r=await ev("(function(){var e=document.querySelector("+JSON.stringify(sel)+");if(!e)return {err:'absent'};var b=e.getBoundingClientRect();var cs=getComputedStyle(e);"+
+    const r=await ev("(function(){var e=document.querySelector("+JSON.stringify(sel)+");if(!e)return {err:'absent'};var b=e.getBoundingClientRect(),def=false;if(b.width>=2&&(b.top<0||b.bottom>innerHeight+1)){e.scrollIntoView({block:'center',behavior:'instant'});b=e.getBoundingClientRect();def=true;}var cs=getComputedStyle(e);"+
       "if(b.width<2||b.height<2||cs.visibility==='hidden'||cs.display==='none')return {err:'invisible',b:[b.left,b.top,b.width,b.height]};var x=b.left+b.width/2,y=b.top+b.height/2;var h=document.elementFromPoint(x,y);"+
-      "var dessus=h&&h!==e&&!e.contains(h)?(h.id?'#'+h.id:h.tagName+'.'+String(h.className).slice(0,40)):null;return {x:x,y:y,dessus:dessus,hors:(b.left<0||b.top<0||b.right>innerWidth+1||b.bottom>innerHeight+1)};})()");
+      "var dessus=h&&h!==e&&!e.contains(h)?(h.id?'#'+h.id:h.tagName+'.'+String(h.className).slice(0,40)):null;return {x:x,y:y,dessus:dessus,def:def,hors:(b.left<0||b.top<0||b.right>innerWidth+1||b.bottom>innerHeight+1)};})()");
     if(r.err){note('TAPE '+(nom||sel),'IMPOSSIBLE : '+r.err+(r.b?' '+JSON.stringify(r.b):''));return false;}
     if(r.dessus)note('TAPE '+(nom||sel),'⚠ couvert par '+r.dessus);
+    if(r.def)note('TAPE '+(nom||sel),'(sous le pli : défilé jusqu\'au bouton, comme le pouce)');
     if(r.hors)note('TAPE '+(nom||sel),'⚠ dépasse de l\'écran');
     await doigt(r.x,r.y);return true;};
   const attend=async(expr,ms,pas)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await ev(expr))return true;}catch(e){}await dort(pas||300);}return false;};
@@ -95,9 +96,13 @@ async function main(){
     /* (13/12, SURVIVANT FINITIONS TÉL) les feux du HUD : une photo au 1er et au 3e feu, et l'état du 3e (cadre, couleur) avant et après son allumage */
     const fx=await ev("(function(){var F=document.getElementById('mdFeux');if(!F||!F.offsetParent)return null;var I=F.querySelectorAll('i'),n=0;I.forEach(function(i){if(i.classList.contains('on'))n++;});var c=getComputedStyle(I[2]);return {n:n,guide:F.classList.contains('mdGuide'),f3:{fond:c.backgroundColor,cadre:c.boxShadow.slice(0,90)}};})()").catch(()=>null);
     if(fx&&(fx.n===0||fx.n===1||fx.n===3)&&!feuxVus[fx.n]){feuxVus[fx.n]=1;note('feux '+fx.n,fx);note('feux-'+fx.n,await photo('feux-'+fx.n));}
+    /* (13/12, DEBUG MULTI 3) le doigt posé sur NITRO au 3e feu et TENU jusqu'après le GO : la nitro du départ doit tenir en course (comme Espace au clavier) */
+    if(fx&&fx.n===3&&!feuxVus.gaz){feuxVus.gaz=1;note('gaz tenu au 3e feu',await ev("(function(){var g=document.getElementById('mdGaz');if(!g||!g.offsetParent)return 'pas de bouton';g.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:7,pointerType:'touch'}));return 'appui';})()"));}
     if(await ev("(function(){var m=window.dbgMulti();return !!(m.on&&m.retenue===false&&m.jeu&&m.jeu.parti&&!m.jeu.fini);})()").catch(()=>false))break;
     await dort(500);}
   note('attente avant GO (s)',Math.round((Date.now()-tR)/1000));
+  if(feuxVus.gaz){await dort(500);note('GAZ tenu : nitro en course 0,5 s après le GO',await ev("(function(){var d=window.dbgDepart?window.dbgDepart():null;return {nitro:window.dbgHudCalme().nitro,depart:d&&d.dep};})()").catch(e=>String(e)));
+    await ev("window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,pointerType:'touch'}))");await dort(400);note('GAZ relâché : nitro',await ev("window.dbgHudCalme().nitro").catch(e=>String(e)));}
   const etat0=await ev("(function(){var m=window.dbgMulti();return {on:m.on,phase:m.phase,carte:m.carte,autres:Object.keys(m.autres).length,rtt:m.rtt,jeu:m.jeu};})()");note('course',etat0);
   await ev("window.dbgAuto&&window.dbgAuto(true,0,{vol:true})");
   await dort(1500);note('après le GO',await ev("(function(){var d=window.dbgState();return {paused:d.paused,pan:!!document.querySelector('#tPanel.open'),kmh:window.dbgMulti().jeu.kmh};})()"));
