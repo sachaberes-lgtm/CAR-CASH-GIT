@@ -87697,7 +87697,21 @@ function meuteLibere(g){ /* une voiture de la meute qui s'en va : son mandataire
   try{ if(typeof MOBA_oublie==='function')MOBA_oublie(g); }catch(e){}
   g.traverse(o=>{const u=o.userData||{};if(u.meuteSoude&&o.geometry)o.geometry.dispose();if(u.mobaOmbre){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();}});
 }
+/* ===== LA MEUTE AU LOIN SANS SES GYROS OPAQUES (2026-12-13, optimisation finale : AUDIT-PERF-SOLO, « comme le multi le fait pour ses petites pièces », `?lodautres`) =====
+   Au-delà de MEUTE_LOIN.LOIN mètres de route (retour sous MEUTE_LOIN.PRES : l'écart évite le clignotement), une voiture de police fait moins de ~40 pixels
+   sur un téléphone : ses 2 gyros opaques (0,42 m, la seule pièce sous le seuil LOD.R du multi) y font un ou deux pixels et coûtaient 2 appels de couleur + 2 d'ombre.
+   Ils sortent du dessin par leurs `layers` (à 0 : ni couleur ni ombre ; jamais `visible`). Les LUEURS (halos sR/sB des gyros, phares, feux, flammes) restent :
+   c'est ce qu'on voit de loin, la nuit surtout. Au téléphone seulement (ALLEGE). `?sans=meuteloin` = comme avant ; `dbgMeuteLeg().loin` : écartées, bascules. */
+const MEUTE_LOIN={on:ALLEGE&&!/[?&]sans=[^&]*meuteloin/.test(location.search),PRES:62,LOIN:72,bascules:0};
+function meuteLoin(b,gap){
+  const loin=b.loinM?gap>MEUTE_LOIN.PRES:gap>MEUTE_LOIN.LOIN;
+  if(loin===!!b.loinM)return;
+  b.loinM=loin; MEUTE_LOIN.bascules++;
+  const L=[b.mesh.lampR,b.mesh.lampB];
+  for(const o of L){ if(o.userData.loinM===undefined)o.userData.loinM=o.layers.mask; o.layers.mask=loin?0:o.userData.loinM; }
+}
 window.dbgMeuteLeg=function(){return {on:MEUTE_LEG.on,lots:MEUTE_LEG.lots,soudees:MEUTE_LEG.soudees,ombres:MEUTE_LEG.ombres,err:MEUTE_LEG.err,
+  loin:{on:MEUTE_LOIN.on,ecartees:SURV.bots.filter(b=>b.loinM&&b.mesh&&b.mesh.g.visible).length,bascules:MEUTE_LOIN.bascules},
   copies:(typeof MOBA_OMBRE!=='undefined')?MOBA_OMBRE.M.filter(E=>SURV.bots.some(b=>b.mesh&&b.mesh.g===E.racine)).length:0};};
 function mkPolice(liv){
   const g=new THREE.Group(),[bodyM,accM]=pcLiv[liv%3];
@@ -88028,6 +88042,7 @@ function survTick(dt){
       b.mesh.lampR.material=bph?gyroRedOn:gyroRedOff;
       b.mesh.lampB.material=bph?gyroBluOff:gyroBluOn;
       b.mesh.sR.visible=bph;b.mesh.sB.visible=!bph;
+      if(MEUTE_LOIN.on)meuteLoin(b,gap);
       const gsc=(2.1+Math.sin((SURV.ph+b.ph)*Math.PI*2)*.5)*Math.max(0,1-gap/400); // le halo respire, s'éteint au loin (borné : la meute peut désormais s'afficher au-delà de 400 m)
       b.mesh.sR.scale.set(gsc*3,gsc*1.6,1);b.mesh.sB.scale.set(gsc*3,gsc*1.6,1);
       b.mesh.jet.visible=b.boostT>0; // NITRO VISIBLE : la flamme claque derrière la caisse qui pousse
