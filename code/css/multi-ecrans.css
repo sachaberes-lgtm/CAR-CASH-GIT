@@ -660,4 +660,17 @@ body.touch #multi .muTouche{display:none}
   #multi .muSpectT>#muSpectNouv{flex:1.45 1 0}
   #multi .muSpectT>#muSpectNouv .pxi{display:none}
 }
+/* ======================================================================================================================================================
+   LE GRAND ÉCRAN (2026-12-13, session JOUABILITÉ, Sacha : « que ça soit cool sur mobile, sur PC ») : VU au banc à 1280 x 800, les écrans d'avant et d'après la
+   course gardaient les lettres de 8 à 10 px du téléphone dans une colonne de 960 px, avec la moitié des cartes vide. Ils GROSSISSENT d'un bloc (zoom : la mise
+   en page reste celle de « L'ORDINATEUR », jamais plus étroite que 1000 x 620 une fois grossie). Le HUD de course et la ligne de départ ont leurs propres règles.
+   ====================================================================================================================================================== */
+@media (min-width:1000px) and (min-height:620px){#multi #muFin .muOver{font-size:var(--f5)}} /* « VICTOIRE ! » tient sur sa ligne à côté de la place (son « ! » sortait de la carte) */
+@media (min-width:1250px) and (min-height:780px){#multi .muFond{zoom:1.25}}
+@media (min-width:1560px) and (min-height:960px){#multi .muFond{zoom:1.5}}
+/* (2026-12-13, VU au banc 390 x 844) debout, « 1 234 EN LIGNE » se posait SUR le titre SURVIVANT : il descend sous le titre, à droite de ses trois traits, en petit */
+@media (orientation:portrait) and (max-width:560px){
+  #multi #muEntree .muHaut{position:relative}
+  #multi #muEntree .muEnLigneE{position:absolute;right:0;bottom:-8px;padding:2px 6px;font-size:var(--f0)}
+}
 </style>

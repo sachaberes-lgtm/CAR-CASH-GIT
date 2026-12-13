@@ -43,7 +43,8 @@ const ECRANS={
   verdict:["(dbgMultiEcran(null),dbgMultiEcran('verdict'),1)",2000],
   spect:["(dbgMultiEcran('muSpect'),document.getElementById('muSpectNom').textContent='CLEMENTT · 1er',document.getElementById('muSpectNom').parentNode.style.setProperty('--tc','#ff4a64'),document.getElementById('muSpectS').innerHTML='TA PLACE : <span style=\"color:#ffd75e\">7e</span> SUR 7',document.getElementById('muSpectNouv').hidden=false,1)",1500],
   aband:["dbgMultiEcran('muAband')",1200],
-  perdu:["dbgMultiEcran('muPerdu')",1200]};
+  perdu:["dbgMultiEcran('muPerdu')",1200],
+  portail:["(dbgMultiEcran(null),dbgMuPortail(),1)",1650]}; /* (2026-12-13) le voile aux trois feux, pris à 1,65 s : deux feux allumés */
 (async()=>{
   await lance();
   const tailles=(opt.tailles||'844x390').split(','),ecrans=(opt.ecrans||Object.keys(ECRANS).join(',')).split(',');
@@ -70,6 +71,18 @@ const ECRANS={
       await p.ev("(document.getElementById('muSurv').click(),1)");await dort(1500);await p.photo(t+'-c00-entree');
       await p.ev("(document.getElementById('muJouerClasse').click(),1)");
       const journal=[];
+      if(opt.portail){ /* (2026-12-13, session JOUABILITÉ) --course=1 --portail=1 : LE PORTAIL À TROIS FEUX (multi/multi-portail.js). La course partie, la caisse est lâchée dans le
+           portail (dbgPortailVol) ; une image de la tête du HUD, puis le voile à 0,6 / 1,6 / 2,6 s (1, 2, 3 feux) et après ; le journal dit quand le voile s'est posé et levé. */
+        let parti=false;for(let i=0;i<150&&!parti;i++){await dort(1000);try{parti=await p.ev("(function(){const e=dbgPortailEtat();return !dbgMuEcrans().ouvert&&e.mode==='drive'&&e.s>60;})()");}catch(e){}}
+        await dort(1200);await p.photo(t+'-p0-hud');
+        const tete=await p.ev("document.getElementById('muTete').innerText.replace(/\\s+/g,' ')");
+        const lache=await p.ev("(window.__pf={t0:performance.now(),l:[]},window.__pfI=setInterval(function(){const v=document.getElementById('voileSerpent'),e=dbgPortailEtat();__pf.l.push([Math.round(performance.now()-__pf.t0),v&&v.classList.contains('on')?1:0,v&&v.classList.contains('on')&&v.classList.contains('muPF')?1:0,e.zones,e.att?1:0,e.s,(dbgPortvEtale().ph|0)]);},50),JSON.stringify(dbgPortailVol(0,10,150,0,0,-60)))");
+        let n9=0;for(const ms of [600,1000,1000,900,900]){await dort(ms);await p.photo(t+'-p'+(++n9));}
+        for(let i=0;i<180;i++){await dort(500);let v9=1;try{v9=await p.ev("(function(){const v=document.getElementById('voileSerpent');return v&&v.classList.contains('on')?1:0;})()");}catch(e){}if(!v9)break;} /* jusqu'à la levée du voile (90 s au plus : une machine chargée bâtit lentement) */
+        await dort(600);await p.photo(t+'-p6-apres');
+        const L=JSON.parse(await p.ev("(clearInterval(__pfI),JSON.stringify(__pf.l))"));
+        const pose=(L.find(x=>x[2])||[null])[0],leve=(L.filter(x=>x[2]).pop()||[null])[0],z0=L[0]&&L[0][3],zone=(L.find(x=>x[3]!==z0)||[null])[0];
+        res[t].portail={tete,lache,voilePoseMs:pose,voileLeveMs:leve,dureeMs:pose!=null&&leve!=null?leve-pose:null,zoneChangeMs:zone,batiFiniMs:(L.find(x=>x[6]===4)||[null])[0],fin:L.slice(-1)[0],erreurs:p.err.slice(0,25)};continue;}
       for(let k=1;k<=+opt.course;k++){await dort(3000);
         let st={};try{st=await p.ev("(function(){const o=dbgMuEcrans();const v=document.querySelector('#multi .muP.on');return {o:o.ouvert,rech:o.rech,verdict:document.body.classList.contains('muVerdictOn'),spect:!!document.querySelector('#muSpect.on,#muSpect:not([hidden])'),on:typeof MULTI!=='undefined'?1:0,err:o.err,txt:(v?v.innerText:'').replace(/\s+/g,' ').slice(0,140)};})()");}catch(e){st={e:e.message};}
         journal.push(k*3+'s '+JSON.stringify(st));await p.photo(t+'-c'+String(k).padStart(2,'0'));}
