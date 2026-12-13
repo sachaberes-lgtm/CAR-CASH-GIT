@@ -234,6 +234,7 @@ MULTI.choix=null;
   E.couleurVoiture=function(id){
     try{ const A=MULTI.autres[id]; if(!A)return null;
       if(A.maille&&A.maille.userData&&A.maille.userData.couleur!=null)return E.clair(A.maille.userData.couleur>>>0);
+      if(A.bot&&MULTI.D&&MULTI.D.couleur)return E.clair(MULTI.D.couleur(id)>>>0); /* (13/12) la couleur de sa peinture (son habit) */
       const v=A.bot&&MULTI.D&&MULTI.D.voitureBot?MULTI.D.voitureBot(id):A.voiture,f=CARS[v]; if(f&&f.color!=null)return E.clair(f.color>>>0);
     }catch(e){} return null;
   };

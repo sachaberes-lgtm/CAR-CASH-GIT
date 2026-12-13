@@ -133,7 +133,11 @@ function shopEqD(cat){const id=SAVE.d.shop.eq[cat],d=COSM[cat].find(x=>x.id===id
    Pendant que le studio photographie une caisse (carPhoto : vignettes de la boutique, de l'inventaire, vue de la fenêtre d'achat), PHOTO_USINE
    est vrai : la caisse porte D'ORIGINE, ni la peinture équipée ni celle qu'on essaie. La caisse qu'on conduit et l'essai en 3D gardent la peinture. */
 let PHOTO_USINE=false;
-function cosm(cat){if(PHOTO_USINE&&cat==='peinture')return COSM.peinture[0];return (SHOP.prev&&SHOP.prev.cat===cat)?COSM[cat][SHOP.prev.i]:shopEqD(cat);} // ce que la caisse PORTE (essai compris)
+/* ===== L'HABIT D'UN AUTRE PILOTE (2026-12-13, Sacha : « ils ont trop la même voiture avec la peinture et les ailes de base ») =====
+   COSM_IMPOSE = {peinture:i, aile:i, trainee:i} (des index de COSM) pendant que le multi bâtit la caisse d'un rival (multi-coeur.js, MULTI.avecHabit) :
+   il passe avant tout le reste, ni ma sauvegarde ni l'essai de la boutique ne s'y mêlent. null le reste du temps. */
+let COSM_IMPOSE=null;
+function cosm(cat){if(COSM_IMPOSE&&COSM_IMPOSE[cat]!=null&&COSM[cat][COSM_IMPOSE[cat]])return COSM[cat][COSM_IMPOSE[cat]];if(PHOTO_USINE&&cat==='peinture')return COSM.peinture[0];return (SHOP.prev&&SHOP.prev.cat===cat)?COSM[cat][SHOP.prev.i]:shopEqD(cat);} // ce que la caisse PORTE (essai compris)
 // ⚠ le TOUT PREMIER `buildCar` tourne à l'init, AVANT que `SAVE`/`SHOP` ne soient déclarés (zone morte) : on rend alors l'origine
 function cosmSur(cat){try{return cosm(cat);}catch(e){return null;}}
 function shopBuy(cat,i){ // ⚠ débit et possession dans la MÊME fonction, comme `carBuy` : jamais l'un sans l'autre
