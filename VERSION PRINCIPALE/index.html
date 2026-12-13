@@ -107206,6 +107206,15 @@ MULTI.nitroSurvie=function(){
   try{ const mx=(ENGINE_TIERS[engTier]||ENGINE_TIERS[0]).res||2; nitroX=Math.min(2,nitroX+.35*mx); try{ nbPrend('x'); }catch(e){} try{ hap([15,30,15]); }catch(e){} return true; }catch(e){ return false; }
 };
 const MULTI_RAF_AVANT=/[?&]multiraf=1\b/.test(location.search);
+/* (13/12 soir) dbgBotsHabits() : chaque bot de la salle, son pseudo affiché, sa classe, sa voiture, sa peinture et ses ailes (MULTI.habitBot) ;
+   dbgBotsHabits('S', 40) : 40 habits tirés au hasard dans la classe S (la répartition, sans salle) */
+window.dbgBotsHabits=function(classe,n){
+  const dit=function(v,h){ return {voiture:(CARS[v]||{}).name,peinture:h?(COSM.peinture[h.peinture]||{}).id:'(humain)',aile:h?(COSM.aile[h.aile]||{}).id:'(humain)'}; };
+  if(classe){ const L=[]; for(let i=0;i<(n|0||40);i++){ const a=(Math.random()*4294967296)>>>0; L.push(dit(MULTI.voitureDeClasse(classe,a),MULTI.habitBot(classe,a))); } return L; }
+  const J=(MULTI.salle&&MULTI.salle.joueurs)||[];
+  return J.filter(function(j){ return j.bot; }).map(function(j){ const v=MULTI.voitureDeClasse(j.classe,j.alea>>>0);
+    return Object.assign({nom:MULTI.D&&MULTI.D.nom?MULTI.D.nom(j.id,j.pseudo):j.pseudo,classe:j.classe},dit(v,MULTI.habitDe(j.id))); });
+};
 window.dbgMulti=function(){
   if(arguments[0]==='images')return {loop:MULTI._nLoop|0,filet:MULTI._nFilet|0,rappels:MULTI._nRaf|0};
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff}; }
