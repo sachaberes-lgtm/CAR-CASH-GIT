@@ -1,12 +1,11 @@
 #!/bin/sh
 # (2026-11-12, ios-ultime) LIT LA BOÎTE DE VOL de l'iPhone branché : les courses rangées par l'enregistreur `?perfrec=2` (clés `ccBV<n>` du localStorage de l'app,
 # voir code/moteur/enregistreur-perf.js, BV) → un fichier JSON daté, puis le tableau d'analyse-vol.py. LECTURE SEULE ; iPhone branché ET déverrouillé (30 à 90 s).
-#   sh outils/banc-perf/lire-vol.sh [dossier de sortie] [bundle] [device]     défaut : ~/cash-car/ios-ultime-mesures/vol · com.sachaberes.carcash · iPhone 13 Pro
+#   sh outils/banc-perf/lire-vol.sh [dossier de sortie] [bundle] [device]     défaut : ~/cash-car/ios-ultime-mesures/vol · com.sachaberes.carcash (puis l'app de mesure ; `banc` = elle seule) · iPhone 13 Pro
 O=${1:-$HOME/cash-car/ios-ultime-mesures/vol}; B=${2:-com.sachaberes.carcash}; D=${3:-FE6F8B40-DCFF-5E04-B578-871A79EDCF17}; T=$(mktemp -d); mkdir -p "$O"
-P=$(xcrun devicectl device info files --device "$D" --domain-type appDataContainer --domain-identifier "$B" 2>/dev/null | grep -o 'Library/WebKit/WebsiteData/Default/[^ ]*/LocalStorage/localstorage.sqlite3' | head -1)
-[ -z "$P" ] && { echo "localstorage introuvable (iPhone verrouillé / débranché / app absente ?)" >&2; exit 1; }
-for e in "" -wal -shm; do xcrun devicectl device copy from --device "$D" --domain-type appDataContainer --domain-identifier "$B" --source "$P$e" --destination "$T/localstorage.sqlite3$e" >/dev/null 2>&1; done
-[ -s "$T/localstorage.sqlite3" ] || { echo "copie du localstorage impossible" >&2; rm -rf "$T"; exit 1; }
+[ -n "$2" ] && CC_BUNDLE_DONNE=1
+. "$(dirname "$0")/copie-localstorage.sh"
+copie_ls "$B" "$D" "$T" "key like 'ccBV%' and key<>'ccBVn'" || { rm -rf "$T"; exit 1; }
 F="$O/vol-$(date +%m%d-%H%M).json"
 sqlite3 "$T/localstorage.sqlite3" "select key||'|'||hex(value) from ItemTable where key like 'ccBV%' and key<>'ccBVn'" | python3 -c '
 import sys,binascii,json
