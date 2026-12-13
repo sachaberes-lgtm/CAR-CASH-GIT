@@ -43,6 +43,34 @@ Le seul ajout, `classe` sur les humains dans `salle`, est déjà lu par le jeu e
   et dans le classement en direct. Aucune erreur du jeu (seul le 404 attendu de `sw.js`, que ce serveur ne sert pas).
   Limite du banc : un seul onglet est visible à la fois. Le jeu de l'onglet caché se met en pause : il ne roule pas, et le départ a attendu les 15 s de `chargeMaxMs`.
 
+## Fusion de `main` v1725 (33b5214f9, pistes-design-survivant), même jour
+- Fusionnée sans forcer. Deux conflits : `serveur.cjs` et `tests/publiques.cjs`.
+- `main` donne maintenant sa classe à chaque humain (`j.classe`) : c'est elle qui part dans `salle`, ma ligne en double est retirée.
+- `main` donne à certains bots de salle publique la classe voisine de leur salle (`botsVivants`). Quand une salle monte (ou redescend), chaque bot **garde son écart** au lieu d'être aligné sur la salle.
+- Gardés des deux côtés : `reclasser` avant de compléter la salle, et la salle à 7 (`S.cible`).
+- `matchmaking.cjs` reconnaît un bot à son `alea` (le serveur ne dit plus `bot`). Il roule avec `botsVivants:false` pour des contrôles stricts, sauf un scénario avec les bots vivants.
+- **Spectateur et fin de course avec plusieurs humains** (demande d'une session sœur) :
+  - BOB éliminé pendant qu'ALICE roule : pas de fin, et BOB reçoit toujours la course (spectateur) ;
+  - ALICE tombe à son tour : `fin` « bots_seuls » 5 s plus tard (`finApresHumainMs`).
+  - Dans le navigateur (avant la fusion, v1724), BOB éliminé s'est bien ouvert en SPECTATEUR pendant qu'ALICE était encore en course.
+  - La règle `finSansHumain` n'est pas changée.
+- Tests après fusion, tous verts :
+
+  | Test | Résultat |
+  |---|---|
+  | `matchmaking` | 21/21 |
+  | `publiques` | 27/27 |
+  | `contrat` | 22/22 |
+  | `relais` | 4/4 |
+  | `charge` | 11/11 |
+  | `couperet` | 7/7 |
+  | `chocs` | 21/21 |
+  | `pouvoirs` | 29/29 |
+  | `durcir` | 10/10 |
+  | `reprise` (vrais jeux) | 10/10 |
+
+  `assembler.cjs --verifier` est vert.
+
 ## Pas vérifié / limites
 - Personne n'a joué une salle mélangée sur un vrai téléphone.
 - Le conseil de l'écran de recherche (« toutes les m:ss, le dernier explose ») lit le couperet de MA classe, pas celui de la salle : faux de quelques secondes dans une salle mélangée. Petit correctif du jeu à faire plus tard (`E.conseil`, `multi-ecrans.js`).

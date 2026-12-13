@@ -15,9 +15,11 @@
    · Les sons : chaque étape est annoncée par MULTI.appel('podium',{etape,rang}) — 'debut', 'bloc' (rang 3, 2, 1 : le bloc touche son sommet), 'confettis',
      'large', 'fin' — que les sons de la course (multi-sons.js) écoutent ; rien ne sonne ici. Rythme (P.T) : bloc 3 à 0,8 s, bloc 2 à 2,2 s, bloc 1 à 4,2 s,
      plan large à 7,4 s, fin à 10 s.
+   (13/12/2026, pistes SURVIVANT 60 : « une mini-cérémonie pour le 2e et le 3e ») 2e OU 3e : la même scène en version courte (P.T_COURT, ≈ 6 s), titre « PODIUM ! »,
+   « 2E SUR 8 » dessous ; la voiture qui saute reste celle du vainqueur, la mienne porte l'étiquette rose TOI. dbgPodium({place:2}) la joue.
    Crochets : dbgPodium() l'état ; dbgPodium({joueurs:6,voitures:[i1,i2,i3]}) la joue hors course (pseudos d'essai) ; dbgPodium('passer'). */
 MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:[],faisceaux:[],t0:0,avant:0,raf:0,suite:null,
-  minuteurs:[],nVu:0,nPasse:0,derErreur:'',vraies:0,T:{b3:.8,b2:2.2,b1:4.2,large:7.4,fin:10}};
+  minuteurs:[],nVu:0,nPasse:0,derErreur:'',vraies:0,T:{b3:.8,b2:2.2,b1:4.2,large:7.4,fin:10},T_LONG:{b3:.8,b2:2.2,b1:4.2,large:7.4,fin:10},T_COURT:{b3:.5,b2:1.4,b1:2.6,large:3.9,fin:6.2}};
 (function(){
   const P=MULTI.PODIUM;
   const lisse=function(u){ return u<0?0:u>1?1:u*u*(3-2*u); };
@@ -322,7 +324,9 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
     if(P.on){ const f0=P.suite; P.suite=null; finir(); if(f0)try{ f0(); }catch(e){} }
     const L=(cl||[]).slice().sort(function(a,b){ return (a.rang|0)-(b.rang|0); });
     const mien=L.find(function(c){ return c.id===moi; });
-    if(L.length<2||!mien||(mien.rang|0)!==1||typeof THREE==='undefined'){ if(suite)suite(); return false; } /* SEULEMENT QUAND JE GAGNE */
+    const rg=mien?(mien.rang|0):0,court=rg===2||(rg===3&&L.length>=4); /* (13/12/2026, 60) 2e, ou 3e d'une course à 4 au moins : la version courte */
+    if(L.length<2||!mien||!(rg===1||court)||typeof THREE==='undefined'){ if(suite)suite(); return false; } /* LE PODIUM : 1er (la cérémonie), 2e ou 3e (la courte) */
+    P.T=court?P.T_COURT:P.T_LONG; P.court=court;
     try{
       habit(); P.suite=suite||null; P.autos=[]; P.large=false; P.secousse=0; P.fuseeA=0; P.nVu++; P.vraies=0; P.derErreur='';
       const n=L.length,podium=L.filter(function(c){ return (c.rang|0)<=3&&((c.rang|0)<3||n>=3); });
@@ -333,7 +337,8 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
       div.innerHTML='<div class="mpHud"><div class="mpBandes"></div><div class="mpTitre"><b>VICTOIRE !</b><span></span></div><div class="mpFlash"></div><div class="mpEtiq"></div><div class="mpReste"></div><div class="mpPasser">TOUCHE POUR PASSER</div></div>';
       div.insertBefore(P.toile,div.firstChild);
       P.titre=div.querySelector('.mpTitre'); P.reste=div.querySelector('.mpReste'); P.bandes=div.querySelector('.mpBandes');
-      P.titre.querySelector('span').textContent='1ER SUR '+n;
+      P.titre.querySelector('span').textContent=(rg===1?'1ER':rg+'E')+' SUR '+n;
+      if(court)P.titre.querySelector('b').textContent='PODIUM !';
       const etiq=div.querySelector('.mpEtiq');
       for(const b of P.blocs){
         const c=L.find(function(x){ return (x.rang|0)===b.rang; });

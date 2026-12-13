@@ -29,12 +29,13 @@ function Client(url,nom){
   c.annuler=function(){ const a=c.attendre('annule',2000); c.dire({t:'annuler'}); return a; };
   return c;
 }
-const humainsDe=function(m){ return m.joueurs.filter(function(j){ return !j.bot; }); };
-const botsDe=function(m){ return m.joueurs.filter(function(j){ return j.bot; }); };
+const estBot=function(j){ return !!j.bot||j.alea!=null; }; /* (v1725) le serveur ne dit plus « bot » (botsCaches) : un bot se reconnaît à son alea */
+const humainsDe=function(m){ return m.joueurs.filter(function(j){ return !estBot(j); }); };
+const botsDe=function(m){ return m.joueurs.filter(estBot); };
 (async function(){
   const vide=path.join(os.tmpdir(),'cashcar-bots-mm-'+process.pid); fs.mkdirSync(vide,{recursive:true});
   const ATTENTE=2500;
-  const base={port:0,bots:vide,decompteMs:400,repriseMs:600,publiqueAttenteMs:ATTENTE,publiqueAttenteAlea:0,silence:true};
+  const base={botsVivants:false,port:0,bots:vide,decompteMs:400,repriseMs:600,publiqueAttenteMs:ATTENTE,publiqueAttenteAlea:0,silence:true};
 
   /* ----- 1. deux humains, la même classe, au même instant : la même course ----- */
   const S=await demarrer(base),url='ws://127.0.0.1:'+S.port;
@@ -51,8 +52,14 @@ const botsDe=function(m){ return m.joueurs.filter(function(j){ return j.bot; });
   for(let i=1;i<=5;i++){ a.dire({t:'etat',ts:Date.now(),e:[0,40*i,0,0,-40*i,0,0,0,1,30,0,0]}); b.dire({t:'etat',ts:Date.now(),e:[0,30*i,2,0,-30*i,0,0,0,1,28,0,0]}); await dormir(80); }
   await dormir(200);
   controle('en course, chacun reçoit les poses de l\'autre',!!a.vus[b.id]&&!!b.vus[a.id],'A voit B à '+(a.vus[b.id]&&a.vus[b.id][3])+' m, B voit A à '+(b.vus[a.id]&&b.vus[a.id][3])+' m');
-  const fa=a.attendre('fin',3000); b.dire({t:'mort',cause:'chute'}); a.dire({t:'mort',cause:'chute'}); await fa.catch(function(){});
-  const cl=a.fin?a.fin.classement.filter(function(x){ return !x.bot; }).map(function(x){ return x.pseudo; }):[];
+  /* (demande d'une session sœur) un humain éliminé pendant qu'un autre humain roule : la course continue (il la regarde en spectateur) ; elle s'arrête
+     quand le DERNIER humain tombe (finSansHumain, après finApresHumainMs) */
+  const eb=a.attendre('elimine',2000,function(m){ return m.id===b.id; }); b.dire({t:'mort',cause:'chute'}); await eb.catch(function(){});
+  const nA=Object.keys(b.vus).length; b.vus={}; for(let i=6;i<=12;i++){ a.dire({t:'etat',ts:Date.now(),e:[0,40*i,0,0,-40*i,0,0,0,1,30,0,0]}); await dormir(80); } await dormir(800);
+  controle('BOB éliminé, ALICE vivante : pas de fin, BOB reçoit toujours la course (spectateur)',!a.fin&&!b.fin&&!!b.vus[a.id]&&S.salles.get(a.salle.code).phase==='course',nA+' voitures vues avant, ALICE vue après : '+!!b.vus[a.id]);
+  const tMort=Date.now(),fa=a.attendre('fin',S.reglages.finApresHumainMs+3000); a.dire({t:'mort',cause:'chute'}); await fa.catch(function(){}); await dormir(150);
+  controle('le dernier humain tombe : la course s\'arrête (bots_seuls), après le délai du spectateur',!!a.fin&&a.fin.raison==='bots_seuls'&&!!b.fin,a.fin?a.fin.raison+' après '+(Date.now()-tMort)+' ms':'pas de fin');
+  const cl=a.fin?a.fin.classement.filter(function(x){ return !estBot(x); }).map(function(x){ return x.pseudo; }):[];
   controle('la fin classe les deux humains',cl.indexOf('ALICE')>=0&&cl.indexOf('BOB')>=0,cl.join(', '));
   a.dire({t:'quitter'}); b.dire({t:'quitter'}); await dormir(100);
 
@@ -97,6 +104,15 @@ const botsDe=function(m){ return m.joueurs.filter(function(j){ return j.bot; });
   controle('un D ordinaire n\'y entre pas, un E ordinaire non plus',dn.salle.code!==mo.salle.code&&en.salle.code!==mo.salle.code&&en.salle.code===dn.salle.code,'D et E ordinaires ensemble : '+(en.salle.code===dn.salle.code));
   controle('deux montants E : la même salle faible',m2.salle.code===mo.salle.code);
   for(const x of [mo,dn,en,m2])x.ws.close(); await S3.fermer();
+
+  /* ----- 5. les bots « vivants » (v1725 : un bot peut porter la classe voisine de sa salle) : la salle qui monte les décale avec elle ----- */
+  const S5=await demarrer(Object.assign({},base,{botsVivants:true,publiqueAttenteMs:8000})),url5='ws://127.0.0.1:'+S5.port;
+  const v1=await Client(url5,'V1').ouvrir(),v2=await Client(url5,'V2').ouvrir();
+  await v1.chercher('E'); await v1.attendre('salle',4000,function(m){ return botsDe(m).length>=3; }).catch(function(){});
+  await v2.chercher('D'); await dormir(80);
+  const ok5=function(c,s){ return Math.abs('EDCBAS'.indexOf(c)-'EDCBAS'.indexOf(s))<=1; };
+  controle('bots vivants : la salle passe en D, chaque bot reste à un cran de D au plus',v2.salle.code===v1.salle.code&&v2.salle.classe==='D'&&botsDe(v2.salle).length>=3&&botsDe(v2.salle).every(function(j){ return ok5(j.classe,'D'); }),botsDe(v2.salle).map(function(j){ return j.classe; }).join(''));
+  for(const x of [v1,v2])x.ws.close(); await S5.fermer();
 
   try{ fs.rmSync(vide,{recursive:true,force:true}); }catch(e){}
   console.log((verts===total?'TOUT VERT':'RATÉ')+' : '+verts+'/'+total); process.exit(verts===total?0:1);
