@@ -104923,11 +104923,18 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
   addEventListener('visibilitychange',function(){
     // (2026-09-26) l'appli passe en arrière-plan en pleine course : la pause générale a gelé le jeu, mais sans panneau — au retour,
     // un jeu figé, volant mort, et « PAUSE » écrit dans un #msg masqué. On ouvre le vrai panneau : REPRENDRE attend sous le pouce.
-    if(document.hidden){ if(started&&!gameOver&&paused&&pan&&(!pan.classList.contains('open')||pan.classList.contains('sortant'))){feuilleOuvre(pan,'open');panSync();} return; } // (2026-09-29) « sortant » : parti pendant le 3-2-1 qui suit REPRENDRE — le compte s'annule, le panneau revient
+    /* ===== PAS DE PAUSE AUTOMATIQUE EN COURSE SURVIVANT, AU TÉLÉPHONE AUSSI (13/12, session VERIF MULTI MOBILE) =====
+       La décision du 12/12 (« page cachée en course à plusieurs = plus de feuille PAUSE du solo au retour », moteur/init.js) n'était posée que sur le
+       chemin de l'ordinateur : au téléphone, le retour d'arrière-plan (ici), la pause de l'app (Capacitor `pause`, plus bas) et l'appel entrant ouvraient
+       encore la feuille PAUSE du solo sur la course (VU au banc iPhone : la caisse figée sous AURA / QUITTER / REPRENDRE, le joueur passait dernier avec la
+       bombe pendant que les autres roulaient). Pendant le décompte, MULTI._retenue pose `paused` : cacher l'app ouvrait aussi la feuille sur la grille.
+       En course à plusieurs, rien ne s'arrête : l'image se fige toute seule tant que l'app est cachée, la course reprend d'elle-même au retour
+       (le serveur juge l'absence : reprise après coupure). Le ⏸ garde « ABANDONNER ? » (MULTI.pauseRefusee). */
+    if(document.hidden){ if(started&&!gameOver&&!MULTI.on&&paused&&pan&&(!pan.classList.contains('open')||pan.classList.contains('sortant'))){feuilleOuvre(pan,'open');panSync();} return; } // (2026-09-29) « sortant » : parti pendant le 3-2-1 qui suit REPRENDRE — le compte s'annule, le panneau revient
     // (2026-09-29) une course qui a DÉMARRÉ pendant que l'appli dormait (REJOUER puis bouton d'accueil dans la foulée) : au retour elle
     // roule sans pause ni panneau — on la met en pause, REPRENDRE sous le pouce
     if(started&&!gameOver&&mode==='boom')boomSkip(); // (2026-10-14, chasse aux bugs) retour pendant l'explosion : comme le ⏸ (gearOpenHandler) — vers l'écran de fin, jamais une PAUSE sur la caisse qui brûle
-    else if(started&&!gameOver&&!paused&&pan&&!pan.classList.contains('open'))panOpen(true);
+    else if(started&&!gameOver&&!MULTI.on&&!paused&&pan&&!pan.classList.contains('open'))panOpen(true); /* (13/12) pas en course SURVIVANT : voir plus haut */
     if(started&&!gameOver)wakeAsk(); audioKick(); }); /* (2026-11-07) le verrou de l'écran ne revient qu'en course (voir wakeLache) */
   /* ===== L'APPEL ENTRANT MET LA COURSE EN PAUSE (24/10, débogage sortie iOS : « appel entrant / Siri / centre de contrôle ») =====
      Sur iPhone, un appel (la bannière), Siri ou une alarme passent PAR-DESSUS le jeu sans le cacher : pas de visibilitychange, la course
@@ -104937,18 +104944,19 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
      Le contexte n'existe qu'après initAudio : on se branche au premier toucher, une fois par contexte (`_appelGuette`). */
   function appelGuette(){ try{ if(!AC||AC._appelGuette||!AC.addEventListener)return; AC._appelGuette=1; const ac9=AC;
     ac9.addEventListener('statechange',function(){ try{
-      if(ac9===AC&&ac9.state==='interrupted'&&started&&!gameOver&&!paused&&mode!=='boom'&&pan&&!pan.classList.contains('open'))panOpen(true);
+      if(ac9===AC&&ac9.state==='interrupted'&&started&&!gameOver&&!MULTI.on&&!paused&&mode!=='boom'&&pan&&!pan.classList.contains('open'))panOpen(true); /* (13/12) pas en course SURVIVANT : rien ne s'arrête pour les autres (voir le retour d'arrière-plan, plus haut) */
       /* (24/10, relecture : « l'appel tombe pendant le 3-2-1 ») la pause existe déjà, mais REPRENDRE vient d'être touché : la feuille descend
          (sortant ou fermée) et le compte tourne (repriseCompte.t) — il relançait la course sous la bannière d'appel. La feuille remonte, ce qui annule le compte
          (même geste que le retour d'arrière-plan, plus haut). */
-      else if(ac9===AC&&ac9.state==='interrupted'&&started&&!gameOver&&paused&&repriseCompte.t&&mode!=='boom'&&pan&&(!pan.classList.contains('open')||pan.classList.contains('sortant'))&&!window.__setPause){feuilleOuvre(pan,'open');panSync();}
+      else if(ac9===AC&&ac9.state==='interrupted'&&started&&!gameOver&&!MULTI.on&&paused&&repriseCompte.t&&mode!=='boom'&&pan&&(!pan.classList.contains('open')||pan.classList.contains('sortant'))&&!window.__setPause){feuilleOuvre(pan,'open');panSync();}
     }catch(e){} }); }catch(e){} }
   addEventListener('touchend',appelGuette,{passive:true}); appelGuette();
   /* (2026-11-10, debug gameplay IOS-01) L'APP iOS : Capacitor envoie `pause` à document quand l'app part en arrière-plan (verrouillage compris) — `visibilitychange` n'arrive pas toujours dans la vue web (gels de 2 à 14 min « page visible » dans la boîte noire du 28/10) : sans lui, la course repartait sans pause au déverrouillage. `ccInactif` : réservé au natif (centre de notifications, appel) — inerte tant que le Swift ne l'envoie pas. */
   {const iosPose=function(){ /* (2026-11-13, finition · pause Capacitor) fjoyRaz n'existait plus (l'appel levait une erreur avalée) : la NITRO restait enfoncée et brûlait toute seule après REPRENDRE. On relâche comme au visibilitychange caché : touches, boutons allumés, glissé de figure. Et si le 3-2-1 de REPRENDRE tourne (centre de contrôle, bannière), la feuille remonte et annule le compte, comme à l'appel entrant */
     try{gliCoupe();for(const k in keys)keys[k]=false;document.querySelectorAll('#tNitro.on,#tLeft.on,#tRight.on,#tUp.on,#tDown.on').forEach(function(e){e.classList.remove('on');});}catch(e){}
     try{if(window.figRelacheTout)window.figRelacheTout();}catch(e){} /* (2026-11-14, qualité · menus) et les boutons de FIGURE tenus (interface/hud-figures.js) */
-    try{if(started&&!gameOver&&!paused&&mode!=='boom'&&pan&&!pan.classList.contains('open'))panOpen(true);
+    try{if(MULTI.on)return; /* (13/12) en course SURVIVANT, l'app qui passe derrière ne met pas en pause (voir le retour d'arrière-plan, plus haut) : les touches sont relâchées, c'est tout */
+      if(started&&!gameOver&&!paused&&mode!=='boom'&&pan&&!pan.classList.contains('open'))panOpen(true);
       else if(started&&!gameOver&&paused&&repriseCompte.t&&mode!=='boom'&&pan&&(!pan.classList.contains('open')||pan.classList.contains('sortant'))&&!window.__setPause){feuilleOuvre(pan,'open');panSync();}}catch(e){}};document.addEventListener('pause',iosPose);addEventListener('ccInactif',iosPose);addEventListener('ccSortieSon',iosPose); /* (SON-CYCLE) Swift : la sortie son (Bluetooth, casque) vient de disparaître → pause */}
   /* (même passe) l'appli passe derrière en plein appui : le volant est lâché plus haut (stUp), la NITRO et les flèches aussi — comme au
      `blur` (voir curseurs), qu'une WebView n'envoie pas toujours. Sans ça, une touche restée « enfoncée » repartait au REPRENDRE. */
