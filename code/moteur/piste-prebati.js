@@ -602,7 +602,8 @@ function rvHache(P,T9,N9,B9,L9,NP9,MK){const h0=0x811c9dc5,f=new Float64Array(3)
   return g.toString(36)+'/'+(h>>>0).toString(36);}
 function rvRef(c,W,sd,k){try{const t0=performance.now();
   const mem0=rmPrend(),vus=(typeof GRT_VUS!=='undefined')?GRT_VUS.map(function(a){return a.slice();}):null,ar0=(typeof AR!=='undefined'&&AR.plans)?AR.plans.slice():null;
-  const W2=pisteTravail(c),g=pisteRoute(sd,W2),l0=JF.lim,d0=JF.d;
+  const W2=pisteTravail(c);if(c&&PREB.mu&&!c.dep&&MULTI.on)W2.eng=MULTI.palierDePiste(c.z); /* (2026-12-13) la piste d'en face du Survivant : le palier de la salle, comme prebPart */
+  const g=pisteRoute(sd,W2),l0=JF.lim,d0=JF.d;
   try{prebAvec(W2,function(){JF.lim=Infinity;JF.d=0;try{while(!g.next().done);}finally{JF.lim=l0;JF.d=d0;}});}
   finally{for(const m of W2.tab.trackMeshes||[])if(m.geometry)m.geometry.dispose();
     rmRemet(mem0); /* (2e tour) TOUTE la mémoire des routes (la personnalité de la grotte d'avant, la pioche de l'orbite, le sac…) — avant : GRT_VUS seule, la référence changeait la route vérifiée */if(ar0){AR.plans.length=0;for(const p9 of ar0)AR.plans.push(p9);}}

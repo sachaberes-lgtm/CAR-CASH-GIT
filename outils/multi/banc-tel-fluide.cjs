@@ -58,7 +58,7 @@ async function main(){
   while(Date.now()-tF<DUREE*1000){
     await dort(1000);const s=Math.round((Date.now()-tF)/1000);
     let p;try{p=await ev(sonde);}catch(e){p={err:e.message};}p.s=s;frise.push(p);
-    for(const x of EV)if(x.t===s)try{evals[(x.nom||x.e)+'@'+s]=await ev(x.e);}catch(e){evals[(x.nom||x.e)+'@'+s]={err:e.message};}
+    for(const x of EV)if(!x.fait&&x.t<=s&&(x.fait=1))try{evals[(x.nom||x.e)+'@'+s]=await ev(x.e);}catch(e){evals[(x.nom||x.e)+'@'+s]={err:e.message};}
     if(p.et==='hors multi'&&s>20)break;
   }
   const fin=await ev("({portv:(function(){try{var p=window.dbgPortv();return {trMx:p.trMx,trL:p.trL.slice(-10),l:p.l};}catch(e){return String(e);}})(),verif:(function(){try{var v=window.dbgRouteVerif();return {on:v.on,n:v.n,ko:v.ko,err:v.err,l:v.l.slice(-12)};}catch(e){return String(e);}})(),"+
