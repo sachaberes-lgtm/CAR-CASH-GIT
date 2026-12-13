@@ -46,6 +46,8 @@ Même scène des deux côtés :
 - Par caisse entière en vue : 16→11, 17→11, 22→18, 25→15, 19→13, 17→12, 15→10.
 - **Le temps d'une image n'est pas mesurable ici.** La scène coûte 12 à 14 ms dans les deux cas, et le bruit va de 6 à 33 ms d'une prise à l'autre, car le PC est chargé par d'autres sessions. Le gain est en appels de dessin. C'est ce qui coûte sur iPhone (Safari, ANGLE → Metal) d'après les passes précédentes, mais il n'est pas mesuré sur un vrai téléphone.
 
+**Refait après la fusion de main 33b5214f9** (mêmes 7 voitures) : avant 420-424 appels (caisses 131, flammes 20, ombres 18) → après 356-360 (90, 2, 13), triangles identiques ; flammes : 3 pixels sur 1 659 diffèrent d'un niveau.
+
 ## Aucune perte visible (vérifié)
 - **Flammes :**
   - `dbgFlammesEgal()` sur 3 images : 1 764, 2 008 et 1 949 pixels de flamme, dont 1, 4 et 3 qui diffèrent, de 1 à 4 niveaux sur 255 (arrondi du calcul). La position monde de la première flamme est la même au dixième près.
@@ -59,6 +61,13 @@ Le serveur multi normal tire au hasard la graine, les bots (pseudo, classe, voit
 - `Math.random` et `crypto.randomInt` remplacés par une suite fixe ;
 - `IDENT.identite` reçoit un alea fixe par rang de bot ;
 - `BOTS.plan` repart toujours de la même graine.
+
+## Tests sans écran
+- `tests/reprise.cjs --seul C` (vrai jeu sans écran, reprise après coupure) : 3/3 verts.
+- `tests/chocs-reels.cjs` s'interrompt (« pas de libere en 180 s ») : **même panne sur origin/main 33b5214f9 seul**, et sur la branche avec `?soudeautres=0&flammesinst=0`. Elle ne vient donc pas de ce changement ; non diagnostiquée ici.
+
+## Piège du navigateur de test
+En quittant la page, le jeu réécrit sa sauvegarde en mémoire par-dessus `localStorage` : couper le son depuis la page du jeu puis recharger ne tient pas (le son revient à true). Couper `sfx/mus/vox` depuis une autre page du même site (ex. `/sw.js`), puis ouvrir le jeu.
 
 ## Ce qui reste
 - Les dernières matières à part sont différentes pour de bon : chaque famille lp (laque, chrome, verre, métallisé…) a ses propres uniformes, et il n'y a qu'une soudure possible par matière. Aller plus loin demanderait d'unifier les matières lp, ce qui changerait le programme. Ce n'est pas fait.
