@@ -109,6 +109,7 @@
           if(m9.jeu.mode==='drive'||m9.jeu.mode==='fly')window.dbgAuto(true,0,{vol:true,nit:2});
         }
         return;}
+      try{var I8=window.__ccIntroAuto;if(I8&&!I8.fini()){if(!I8.lance())I8.lancer();else if(I8.pret())I8.tapBoule();return;}}catch(e){} /* (2026-12-13) l'intro d'abord : lancée sous la course, elle la figeait à ~25 s (__introCouvre) */
       try{window.dbgImmortel(true);}catch(e){}
       try{if(/[?&]chalpal=1/.test(location.search)&&typeof window.dbgBancPal==='function')window.dbgBancPal(true);}catch(e){}
       var st=window.dbgState();
