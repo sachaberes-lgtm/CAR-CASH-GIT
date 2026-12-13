@@ -22,7 +22,7 @@ MULTI.choix=null;
   const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false,
     classee:false,rech:null,lancerPlein:false,verdictA:0,hudCle:'',fil:null};
   const el=function(id){ return document.getElementById(id); };
-  const texte=function(n,s){ n.textContent=s; };
+  const texte=function(n,s){ s=s==null?'':String(s); const f9=n.firstChild; if(n.childNodes.length<=1&&(!f9||f9.nodeType===3)&&n.textContent===s)return; n.textContent=s; }; /* (13/12, DEBUG MULTI 2) rien n'est réécrit si le texte n'a pas changé (le HUD repasse 4 fois par seconde) */
   const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
   E.botsDits=/[?&]botsdits=1\b/.test(location.search);
   /* (2026-12-12 nuit, Sacha : « enlève les salons privés ») plus de SALLE PRIVÉE pour le joueur. Le code reste ; `?prive=1` en DEV rend le bouton (les tests passent par CRÉER → LANCER). */
@@ -454,6 +454,9 @@ MULTI.choix=null;
     }
     E.hudBas=bas; E.hudGauche=gauche;
     /* (2026-12-12, session TÉLÉPHONE) posées sur #multi, plus sur la colonne seule : l'étiquette SPECTATEUR se cale à la même hauteur (css/multi.css) */
+    /* (13/12, session DEBUG MULTI 2) écrit seulement quand ça bouge : poser --muY/--muX sur #multi restylait tout l'écran 4 fois par seconde */
+    const k9=bas>0?Math.round(bas+12)+'|'+Math.round(Math.max(8,gauche)):'';
+    if(k9===E.hudCaleCle)return; E.hudCaleCle=k9;
     if(bas>0){ R.style.setProperty('--muY',Math.round(bas+12)+'px'); R.style.setProperty('--muX',Math.round(Math.max(8,gauche))+'px'); }
     else{ R.style.removeProperty('--muY'); R.style.removeProperty('--muX'); }
   };
@@ -473,9 +476,9 @@ MULTI.choix=null;
     l.sort(function(a,b){ return b.d-a.d; });
     const r=E.coupS(),dg=r!=null&&r<10,der=l.length>1?l[l.length-1].id:null,moiDer=der===moi&&!E.mort;
     el('muTete').classList.toggle('muDanger',dg);
-    const C=el('muCoup'); C.style.setProperty('--tc',dg?'#ff4a64':'#ffd75e'); texte(C,r==null?'':mmss(r));
-    el('muTete').querySelector('.muIco').style.display=r==null?'none':'';
-    el('muVie').style.setProperty('--tc','#c9bdf0'); texte(el('muVie'),E.vivants+' / '+E.total+' EN VIE');
+    const C=el('muCoup'),tc9=dg?'#ff4a64':'#ffd75e'; if(C._tc!==tc9){ C._tc=tc9; C.style.setProperty('--tc',tc9); } texte(C,r==null?'':mmss(r)); /* (13/12, DEBUG MULTI 2) les styles ne sont réécrits que s'ils changent */
+    { const ic9=el('muTete').querySelector('.muIco'),d9=r==null?'none':''; if(ic9&&ic9._d!==d9){ ic9._d=d9; ic9.style.display=d9; } }
+    { const V9=el('muVie'); if(!V9._tc){ V9._tc=1; V9.style.setProperty('--tc','#c9bdf0'); } texte(V9,E.vivants+' / '+E.total+' EN VIE'); }
     const n=Date.now(),recents=E.sortis.filter(function(s){ return n-s.t<6000; }).slice(-3);
     const cle=l.map(function(x){ return x.id; }).join(',')+'|'+der+'|'+dg+'|'+recents.map(function(s){ return s.id; }).join(',');
     if(cle!==E.hudCle){

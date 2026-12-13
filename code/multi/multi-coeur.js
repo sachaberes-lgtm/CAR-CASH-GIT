@@ -65,7 +65,7 @@ MULTI.planifier=function(graine,carte,palier){ /* le plan des zones, le même ch
 /* LA ROUTE ET LES RÈGLES D'UNE COURSE À PLUSIEURS, posées avant de bâtir la piste : la graine et le plan des zones de la salle (MULTI.planifier),
    ni départ avancé ni seconde chance. MULTI.arreter() rend le solo. */
 MULTI.poserRoute=function(){
-  MULTI.on=true; MULTI._mortDite=false; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
+  MULTI.on=true; MULTI._mortDite=false; MULTI._elimineVu=false; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
   try{ plqRepeint(); }catch(e){} /* la plaque au pseudo (MULTI.plaque) */
   if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; MULTI._survArme=SURV.armed; }
   PREB.on=false; CHANCE.on=false;
@@ -228,6 +228,33 @@ MULTI.quitter=function(){ /* quitte la salle et ferme le lien */
   MULTI.etatLien='ferme';
 };
 
+/* ===== LA REPRISE APRÈS UNE COUPURE (13/12, session DEBUG MULTI 2 — « le jeu ne relit pas l'état du serveur au retour ») =====
+   Le lien revient (« reprendre », 15 s côté serveur) : tout ce que le serveur a dit pendant la coupure est perdu. Il renvoie l'état de la salle dans
+   « bienvenue » (salle, course, et la dernière « fin ») ; on rattrape ici ce qui a été manqué, dans l'ordre :
+     · LA FIN : la course s'est finie pendant la coupure → la « fin » est rejouée (avant : on restait en course, MULTI.on vrai, sans écran de fin) ;
+     · LE DÉPART : coupé pile au lancement, la piste ne se bâtissait jamais → le « depart » est rejoué (avec son heure s'il l'a déjà) ;
+     · LE FEU : l'heure du départ donnée pendant la coupure → les écrans lancent leur décompte ;
+     · MA MORT : le serveur m'a éliminé (déconnecté, inactif, couperet) → mon « elimine » est rejoué (avant : on conduisait une voiture morte).
+   Les autres éliminés pendant la coupure sont relus dans la salle (relireSalle). Banc : serveur-multi/tests/reprise.cjs. */
+MULTI.rattraper=function(m){
+  const S=m.salle,C=m.course,moi=MULTI.moi&&MULTI.moi.id;
+  MULTI.relireSalle(S);
+  if(!MULTI._annule){
+    const meme=function(c){ return !!(c&&MULTI.course&&(c.n!=null&&MULTI.course.n!=null?c.n===MULTI.course.n:c.graine===MULTI.course.graine)); };
+    if(m.fin&&MULTI.on&&meme(m.fin))MULTI.recu(m.fin);
+    else if(C&&!meme(C))MULTI.recu(Object.assign({t:'depart'},C));
+    else if(C){
+      if(C.t0>0&&!(MULTI.course.t0>0)){ MULTI.course.t0=C.t0; MULTI.appel('feu',{t:'feu',t0:C.t0}); } else if(C.t0>0)MULTI.course.t0=C.t0;
+      const J=(S.joueurs||[]).find(function(x){ return x.id===moi; });
+      if(J&&!J.vivant&&S.phase==='course'&&MULTI.on&&!MULTI._elimineVu){ let v=0; S.joueurs.forEach(function(x){ if(x.vivant)v++; }); MULTI.recu({t:'elimine',id:moi,rang:J.rang|0,cause:J.cause||'deconnexion',vivants:v}); }
+    }
+    else if(MULTI.on&&(S.phase==='attente'||S.phase==='fin')){ /* plus de course et pas de « fin » à rejouer : on rend le solo, classé d'après la salle */
+      const cl=(S.joueurs||[]).filter(function(x){ return x.rang>0; }).sort(function(a,b){ return a.rang-b.rang; }).map(function(x){ return {id:x.id,pseudo:x.pseudo,bot:x.bot,rang:x.rang,dist:0,cause:x.cause||null}; });
+      MULTI.recu({t:'fin',raison:'reprise',classement:cl});
+    }
+  }
+  MULTI.appel('salle',S);
+};
 /* ----- ce que dit le serveur ----- */
 MULTI.autre=function(id){
   let A=MULTI.autres[id];
@@ -235,7 +262,10 @@ MULTI.autre=function(id){
   return A;
 };
 MULTI.viderAutres=function(){
-  for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.maille){ try{ scene.remove(A.maille); A.maille.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); }catch(e){} } }
+  /* (13/12, session DEBUG MULTI 2) une VRAIE voiture (multi-depart.js, D.vraie) est une copie qui PARTAGE géométries et matières avec son modèle gardé en cache
+     (VRAIES) : on la retire seulement. Avant, chaque fin de course libérait le modèle (tout renvoyé à la carte graphique au départ suivant), et une matière
+     en tableau levait une exception qui arrêtait le ménage du reste de la caisse. */
+  for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.maille){ try{ scene.remove(A.maille); if(A.maille.userData.vraie==null)A.maille.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); }catch(e){} } }
   MULTI.autres={};
 };
 /* ce que la salle dit de chacun (pseudo, bot, classe, alea, voiture) — (13/12, session DEBUG MULTI) relu aussi juste après le vidage du « depart » : sans ça la grille
@@ -247,10 +277,13 @@ MULTI.relireSalle=function(m){
 MULTI.recu=function(m){
   switch(m.t){
     case 'pong': { const n=Date.now(),r=n-m.c; if(r>=0&&r<=MULTI.rtt*1.25){ MULTI.decalage=m.s+r/2-n; if(r<MULTI.rtt)MULTI.rtt=r; } return; }
-    case 'bienvenue':
+    case 'bienvenue': {
+      const rep9=!!(m.reprise&&MULTI.moi&&m.salle&&MULTI.moi.code===m.salle.code);
       MULTI.moi={id:m.id,jeton:m.jeton,code:m.salle.code}; MULTI.salle=m.salle; MULTI._reprise=false; MULTI._essais=0;
-      if(m.course&&MULTI.course&&m.course.t0)MULTI.course.t0=m.course.t0; /* revenu après une coupure : l'heure du départ a pu être donnée entre-temps */
+      if(rep9){ MULTI.rattraper(m); return; }
+      if(m.course&&MULTI.course&&m.course.t0)MULTI.course.t0=m.course.t0;
       MULTI.appel('salle',m.salle); return;
+    }
     case 'salle':
       MULTI.salle=m; MULTI.relireSalle(m);
       MULTI.appel('salle',m); return;
@@ -268,6 +301,7 @@ MULTI.recu=function(m){
          l'heure du départ (« feu ») que quand tout le monde l'a dit. */
       MULTI._aCharger=true; MULTI._fluide=0; MULTI._imgA=0; MULTI._chargeA=Date.now();
       MULTI.appel('depart',m);
+      if(m.t0>0)MULTI.appel('feu',{t:'feu',t0:m.t0}); /* (13/12, DEBUG MULTI 2) un départ rattrapé à la reprise porte déjà son heure : le « feu » ne viendra plus */
       };
       if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m); setTimeout(bati9,80); } else bati9();
       return;
@@ -282,6 +316,7 @@ MULTI.recu=function(m){
       }
       return;
     case 'elimine': { const A=MULTI.autres[m.id]; if(A)A.vivant=false;
+      if(MULTI.moi&&m.id===MULTI.moi.id){ if(MULTI._elimineVu)return; MULTI._elimineVu=true; } /* (13/12, DEBUG MULTI 2) le mien une seule fois (la reprise peut le redire) */
       /* éliminé par le SERVEUR (inactif, coupé) alors que ma voiture roule encore ici : ma partie se solde tout de suite */
       if(MULTI.moi&&m.id===MULTI.moi.id&&!MULTI._mortDite)MULTI.solder();
       MULTI.appel('elimine',m); return; }
@@ -511,6 +546,14 @@ MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une
 MULTI._rAF=function(){ /* sa propre cadence : la boucle du jeu n'est pas touchée ; elle ne tourne que pendant une course */
   if(!MULTI.on){ MULTI._tour=false; return; }
   try{ requestAnimationFrame(MULTI._rAF); }catch(e){ MULTI._tour=false; }
+  /* (13/12, session DEBUG MULTI 2) UNE FOIS PAR IMAGE DU JEU, pas par image d'écran : un téléphone calé à 30 i/s (moteur/cadence.js, cadSaute) saute une image
+     d'écran sur deux à 60 Hz, trois sur quatre à 120 Hz ; MULTI.image (les autres, les chocs, les traînées, les sons) tournait quand même à chacune : 2 à 4 fois
+     le travail pour rien. On attend donc que la boucle ait vraiment traité une image : `last` (missions/atelier.js, posé par loop) bouge à chaque image calculée
+     ou passée à bâtir (portail étalé, chargement), jamais à une image sautée (cadence 30, plafond 60). Filet : au plus 70 ms sans (≈ 15 i/s, la cadence des
+     poses) si la boucle ne passe plus. ⚠ PAS CAD.der : il ne bouge que si la cadence mobile est allumée (sur PC il resterait figé). */
+  let d9=null; try{ d9=last; }catch(e){}
+  const n9=performance.now(); if(d9!=null&&d9===MULTI._cadVu&&n9-(MULTI._imgT||0)<70)return;
+  MULTI._cadVu=d9; MULTI._imgT=n9;
   try{ MULTI.image(); }catch(e){ console.warn('MULTI.image',e); }
 };
 window.dbgMulti=function(){

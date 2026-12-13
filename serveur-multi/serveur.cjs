@@ -84,6 +84,9 @@ const REGLAGES={
   bouclierMs:16000,       /* l'ananas encaisse un coup pendant ce temps (15 s au jeu, plus la marge du réseau) ; un « pare » hors de là est refusé */
   flaqueMs:11000,         /* une flaque de pastèque vit 10 s au jeu (plus la marge) : un « glisse » sur une flaque plus vieille est refusé */
   botChuteMs:900,         /* (2026-12-12, choix de la session des règles, note 21) un bot touché par la grenade ou entré dans une flaque TOMBE : on le voit partir, puis il est éliminé (« chute ») */
+  distMax:6000,           /* (13/12, session DEBUG MULTI 2) m/s : le crédit de distance d'un joueur se remplit à ce rythme (voir « etat ») */
+  distRafale:30000,       /* m : …et n'en garde pas plus que ça */
+  maxPrisesParIp:16,      /* (13/12) prises ouvertes au plus par adresse (chez l'hébergeur : X-Forwarded-For). 16 : une famille ou une classe derrière une seule box passent */
   silence:false
 };
 const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ'; /* sans I ni O : pas de confusion avec 1 et 0 */
@@ -111,7 +114,7 @@ function demarrer(options){
   if(R.bots)BOTS.dossier(R.bots);
   if(R.jeu){ R.jeu=path.resolve(String(R.jeu)); if(!fs.existsSync(path.join(R.jeu,'index.html')))R.jeu=''; }
   const salles=new Map();
-  const stats={recus:0,envoyes:0,refuses:0,chocs:0,chocsRefuses:0,pouvoirs:0,fruitsRefuses:0,pares:0,botsTombes:0,depuis:Date.now()};
+  const stats={recus:0,envoyes:0,refuses:0,distBornees:0,ipRefusees:0,chocs:0,chocsRefuses:0,pouvoirs:0,fruitsRefuses:0,pares:0,botsTombes:0,depuis:Date.now()};
   const dire=R.silence?function(){}:function(){ console.log.apply(console,[new Date().toTimeString().slice(0,8)].concat([].slice.call(arguments))); };
 
   /* ----- LE JOURNAL DE RÉPÉTITION (jalon 6, 2026-12-11, Sacha : « une répétition avec un téléphone et un PC dans la même course, avec une checklist de test ») -----
@@ -144,6 +147,7 @@ function demarrer(options){
     const v={t:'salle',code:S.code,hote:S.hote,classe:S.classe,publique:!!S.publique,phase:S.phase,max:R.maxVoitures,palier:S.palier||1,joueurs:Array.from(S.joueurs.values()).map(function(j){
       const o={id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,bot:j.bot,vivant:j.vivant,connecte:j.connecte,rang:j.rang};
       if(j.bot){ o.classe=j.classe||'C'; o.alea=j.alea>>>0; } /* le jeu en tire la voiture du bot ; la session DA sa couleur et sa traînée */
+      if(!j.vivant&&j.cause)o.cause=j.cause; /* (13/12, session DEBUG MULTI 2) la cause d'une élimination : un joueur revenu d'une coupure apprend ainsi la sienne */
       return o; })};
     if(S.publique&&S.phase==='attente')v.departDans=Math.max(0,S.departA-Date.now()); /* ms avant le départ automatique */
     return v;
@@ -185,7 +189,10 @@ function demarrer(options){
   function fermerSalle(S,pourquoi){ clearTimeout(S.minuterie); salles.delete(S.code); dire(S.code,'salle fermée',pourquoi); }
   function bienvenue(ws,S,j,reprise){
     const m={t:'bienvenue',id:j.id,jeton:j.jeton,salle:vue(S),reprise:!!reprise,maintenant:Date.now()};
-    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,palier:S.palier,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,t0:S.t0,ordre:S.ordre,classe:S.classe,publique:!!S.publique,couperet:S.coup?{premier:S.coup.premier,pas:S.coup.pas}:null};
+    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={n:S.nCourse|0,graine:S.graine,carte:S.carte,palier:S.palier,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,t0:S.t0,ordre:S.ordre,classe:S.classe,publique:!!S.publique,couperet:S.coup?{premier:S.coup.premier,pas:S.coup.pas}:null};
+    /* (13/12, session DEBUG MULTI 2) LA FIN MANQUÉE : un joueur coupé au moment de la « fin » ne l'a jamais reçue (le jeu restait en course, MULTI.on vrai).
+       Le dernier « fin » de la salle est redonné à la reprise, tant qu'aucune course neuve n'est partie ; le jeu ne le lit que s'il était dans CETTE course (n). */
+    if(reprise&&S.fin)m.fin=S.fin;
     envoyer(ws,m);
   }
 
@@ -302,7 +309,7 @@ function demarrer(options){
     if(S.joueurs.size<R.minVoitures)return 'pas_assez';
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
     const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue,classe:S.classe,faible:!!S.faible}); /* (12/12) classe : les courses enregistrées de la classe de la salle */
-    S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now();
+    S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now(); S.fin=null;
     const K=R.classes[S.classe]||R.classes[R.classeDefaut]; S.coup={premier:K.premier,pas:K.pas,n:0};
     S.ordre=Array.from(S.joueurs.keys()); let ib=0;
     /* LES MEILLEURES COURSES AUX MIEUX CLASSÉS : p.ordre range les courses enregistrées de la plus courte à la plus longue. (12/12, session PUBLIQUES) Tous les bots
@@ -316,12 +323,12 @@ function demarrer(options){
     }
     const traceDe=function(j){ return traces[j.id]!=null?traces[j.id]:null; };
     S.joueurs.forEach(function(j){
-      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0; j.zFr=null; j.zDer=0; j.zBase=0; j.tombe=0;
+      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0; j.zFr=null; j.zDer=0; j.zBase=0; j.tombe=0; j.credit=null; j.distA=0;
       j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p,trace:traceDe(j)}):null;
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
     dire(S.code,'chargement — palier',S.palier,'— graine',S.graine,(S.carte?'('+S.carte+') ':'')+'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':'')+(S.publique?' — PUBLIQUE classe '+S.classe:''));
-    diffuser(S,{t:'depart',graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,classe:S.classe,publique:!!S.publique,couperet:{premier:S.coup.premier,pas:S.coup.pas}}); maj(S);
+    diffuser(S,{t:'depart',n:S.nCourse,graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,classe:S.classe,publique:!!S.publique,couperet:{premier:S.coup.premier,pas:S.coup.pas}}); maj(S);
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ feu(S); },R.chargeMaxMs);
     return null;
@@ -369,7 +376,8 @@ function demarrer(options){
     const cl=Array.from(S.joueurs.values()).filter(function(j){return j.rang>0;}).sort(function(a,b){return a.rang-b.rang;})
       .map(function(j){ return {id:j.id,pseudo:j.pseudo,bot:j.bot,rang:j.rang,dist:Math.max(0,Math.round(j.prog)),cause:j.cause}; });
     dire(S.code,'fin ('+raison+') :',cl.map(function(c){return c.rang+'.'+c.pseudo;}).join(' '));
-    diffuser(S,{t:'fin',raison:raison,classement:cl}); maj(S);
+    S.fin={t:'fin',n:S.nCourse|0,raison:raison,classement:cl};
+    diffuser(S,S.fin); maj(S);
     /* (jalon 6) le journal de répétition : la course, puis ce que le serveur a mesuré de chaque joueur */
     let nb=0; S.joueurs.forEach(function(j){ if(j.bot)nb++; });
     noter({quoi:'course',salle:S.code,course:S.nCourse,graine:S.graine,carte:S.carte,palier:S.palier,raison:raison,dureeS:Math.round((Date.now()-S.t0)/100)/10,voitures:S.joueurs.size,bots:nb,chocs:!!R.chocs,
@@ -419,7 +427,9 @@ function demarrer(options){
         if(S.phase==='course'&&tc>Math.max(R.dureeMaxMs,fin9))finir(S,'temps');
       }else{
         let change=false;
-        S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs&&S.phase!=='decompte'&&S.phase!=='chargement'){ S.joueurs.delete(id); change=true; } });
+        /* (13/12, session DEBUG MULTI 2) EN FIN DE COURSE, le coupé garde sa place : il peut revenir lire la « fin » qu'il a manquée (bienvenue.fin). Avant, il était
+           retiré dès repriseMs passé, sa reprise était refusée (jeton_refuse) et il ne voyait jamais le classement. Il part au retour en salle (retour) ou quand la salle ferme. */
+        S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs&&S.phase!=='decompte'&&S.phase!=='chargement'&&S.phase!=='fin'){ S.joueurs.delete(id); change=true; } });
         if(change){ choisirHote(S); maj(S); }
         /* (12/12) une salle publique : sans humain elle disparaît ; en attente, ses bots arrivent et elle part seule */
         if(S.publique&&(S.phase==='attente'||S.phase==='fin')){ if(!humains(S)){ fermerSalle(S,'publique sans joueur'); return; } if(S.phase==='attente')publiqueBat(S,t); }
@@ -508,7 +518,15 @@ function demarrer(options){
         for(let i=0;i<m.e.length;i++){ if(typeof m.e[i]!=='number'||!isFinite(m.e[i]))return; }
         if(j.zFr!==m.e[0]){ j.zFr=m.e[0]; j.zBase=j.zDer||0; } j.zDer=m.e[1]; /* (fruits) le début de sa piste en cours, dans sa distance cumulée : e[1]−zBase ≈ sa place s sur cette piste */
         j.e=m.e; j.ts=(typeof m.ts==='number'&&isFinite(m.ts))?m.ts:t; j.neuf=true;
-        if(m.e[1]>j.prog){ j.prog=m.e[1]; j.progA=t; }
+        if(m.e[1]>j.prog){
+          /* (13/12, session DEBUG MULTI 2) LA DISTANCE ANNONCÉE EST BORNÉE (« etat accepte une distance quelconque ») : elle fait le classement et désigne la
+             victime du couperet. Un crédit de distance se remplit à distMax m/s, plafonné à distRafale m : les vrais bonds du jeu (raccourcis d'1 km en 0,1 s,
+             changements de zone) passent, une distance inventée (1e9 m) non. Mesuré sur les 7 h de courses enregistrées (bots/) : 1,5 km/s au pire sur 10 s,
+             270 m/s de moyenne au mieux sur une course ; le plafond est bien au-dessus. */
+          const dtc=Math.max(0,Math.min(60,(t-(j.distA||t))/1000)); j.distA=t; j.credit=Math.min(R.distRafale,(j.credit==null?R.distRafale:j.credit)+dtc*R.distMax);
+          const dp=Math.min(m.e[1]-j.prog,j.credit); if(dp<m.e[1]-j.prog)stats.distBornees++;
+          j.credit-=dp; j.prog+=dp; j.progA=t; }
+        else j.distA=t;
         { const c=j.mes&&j.mes.c; /* (jalon 6) la cadence, les trous et le retard de ses poses */
           if(c){ if(c.derA){ const d=t-c.derA; if(d>c.trouMax)c.trouMax=d; if(d>500)c.trous++; } else c.premA=t;
             c.derA=t; c.poses++; if(typeof m.ts==='number'&&isFinite(m.ts)&&c.ret.length<6000)c.ret.push(t-m.ts); } }
@@ -621,7 +639,7 @@ function demarrer(options){
       let n=0; salles.forEach(function(S){ n+=S.joueurs.size; });
       res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
       let np=0; salles.forEach(function(S){ if(S.publique)np++; });
-      return res.end(JSON.stringify({ok:true,salles:salles.size,publiques:np,voitures:n,prises:wss.clients.size,depuisS:Math.round((Date.now()-stats.depuis)/1000),recus:stats.recus,envoyes:stats.envoyes,refuses:stats.refuses}));
+      return res.end(JSON.stringify({ok:true,salles:salles.size,publiques:np,voitures:n,prises:wss.clients.size,depuisS:Math.round((Date.now()-stats.depuis)/1000),recus:stats.recus,envoyes:stats.envoyes,refuses:stats.refuses,distBornees:stats.distBornees,ipRefusees:stats.ipRefusees}));
     }
     /* (12/12, Sacha : « une page avec un bouton palier 1, palier 2, palier 3 ») LA PAGE D'ESSAI et la liste des routes de bots qu'elle affiche */
     const chemin=String(req.url||'').split('?')[0];
@@ -643,6 +661,11 @@ function demarrer(options){
     try{ servirJeu(req,res); }catch(e){ dire('ERREUR http',e&&e.stack||e); try{ res.writeHead(500); res.end(); }catch(e2){} }
   });
   const wss=new WebSocketServer({server:serveur,maxPayload:R.maxOctets});
+  const parIp=new Map(),PROXY=R.proxy!=null?!!R.proxy:(process.env.RENDER==='true'||process.env.PROXY==='1');
+  function adresseDe(req){
+    if(PROXY){ const x=String(req.headers['x-forwarded-for']||'').split(',')[0].trim(); if(x)return x.slice(0,64); }
+    return String((req.socket&&req.socket.remoteAddress)||'?');
+  }
   /* (13/12, session DEBUG MULTI) une erreur du serveur de prises (port déjà pris…) passe par serveur.once('error') au démarrage, pas en exception nue */
   wss.on('error',function(e){ dire('ERREUR prises',e&&e.message||e); });
   wss.on('connection',function(ws,req){
@@ -651,12 +674,16 @@ function demarrer(options){
     ws.on('error',function(){});
     if(R.origines.length&&R.origines.indexOf(req.headers.origin)<0){ ws.close(1008,'origine'); return; }
     if(wss.clients.size>R.maxPrises){ ws.close(1013,'plein'); return; }
+    /* (13/12, session DEBUG MULTI 2) PAS PLUS DE maxPrisesParIp PRISES PAR ADRESSE : une seule machine ne remplit plus les 1000 prises. Chez Render (variable
+       RENDER posée par l'hébergeur) toutes les prises arrivent par son relais : la vraie adresse est la 1re de X-Forwarded-For. Ailleurs (ce PC, les tests qui ouvrent des dizaines de prises locales) : pas de limite. */
+    ws.ip=adresseDe(req);
+    { const n=(parIp.get(ws.ip)|0)+1; if(PROXY&&n>R.maxPrisesParIp){ stats.ipRefusees++; ws.close(1013,'plein'); return; } parIp.set(ws.ip,n); ws.compte=true; }
     ws.j=null; ws.S=null; ws.coeur=true; ws.fenetreA=Date.now(); ws.fenetreN=0;
     ws.ua=String(req.headers['user-agent']||'').slice(0,300); ws.voie=req.headers['cf-ray']?'tunnel':'direct'; /* (jalon 6) pour le journal : quel appareil, par quel chemin */
     /* la réponse à un ping de mesure porte l'heure de son envoi : l'aller-retour de CE joueur (le battement de cœur, lui, part sans rien) */
     ws.on('pong',function(d){ ws.coeur=true; const a=d&&d.length?+d.toString():0; if(a>0&&ws.j&&ws.j.mes){ const r=Date.now()-a,L=ws.j.mes.rtt; if(r>=0&&r<60000){ L.push(r); if(L.length>4000)L.shift(); } } });
     ws.on('message',function(d,binaire){ if(!binaire)try{ recu(ws,d.toString()); }catch(e){ dire('ERREUR',e&&e.stack||e); } });
-    ws.on('close',function(){ coupe(ws); });
+    ws.on('close',function(){ if(ws.compte){ ws.compte=false; const n=(parIp.get(ws.ip)|0)-1; if(n>0)parIp.set(ws.ip,n); else parIp.delete(ws.ip); } coupe(ws); });
   });
   /* LA CADENCE DU RELAIS NE DÉPEND PAS DE L'HORLOGE DE WINDOWS. MESURÉ (tests/charge.cjs, 10/12) : sans programme qui affine l'horloge du système
      (un navigateur ouvert le fait), un setInterval de 66 ms bat toutes les 78 ms (5 × 15,6) : 12,8 paquets/s au lieu de 15. On bat donc plus

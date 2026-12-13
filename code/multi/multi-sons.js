@@ -194,7 +194,7 @@
   const tue=function(i){
     const V=S.V[i]; if(!V)return; S.V[i]=null;
     try{ const t=S.ac.currentTime; V.g.gain.setTargetAtTime(0,t,.03); if(V.ng)V.ng.gain.setTargetAtTime(0,t,.03); V.o.stop(t+.2);
-      V.o.onended=function(){ try{ V.o.disconnect(); V.lp.disconnect(); V.g.disconnect(); V.p.disconnect(); if(V.bp){ V.bp.disconnect(); V.ng.disconnect(); } }catch(e){} }; }catch(e){}
+      V.o.onended=function(){ try{ V.o.disconnect(); V.lp.disconnect(); V.g.disconnect(); V.p.disconnect(); if(V.bp){ try{ if(S.nz)S.nz.disconnect(V.bp); }catch(e2){} V.bp.disconnect(); V.ng.disconnect(); } }catch(e){} }; }catch(e){} /* (13/12, DEBUG MULTI 2) le bruit partagé est débranché de ce filtre : sans ça chaque voix rendue laissait un filtre orphelin jusqu'à la fin de la course */
   };
   const aDesVoix=function(){ return !!(S.V[0]||S.V[1]||S.V[2]||S.F); };
 
@@ -215,7 +215,7 @@
   const tueFrotte=function(){
     const F=S.F; if(!F)return; S.F=null;
     try{ const t=S.ac.currentTime; F.g.gain.setTargetAtTime(0,t,.03); F.lg.gain.setTargetAtTime(0,t,.03); F.lfo.stop(t+.2);
-      F.lfo.onended=function(){ try{ F.lfo.disconnect(); F.lg.disconnect(); F.b1.disconnect(); F.b2.disconnect(); F.g.disconnect(); F.p.disconnect(); }catch(e){} }; }catch(e){}
+      F.lfo.onended=function(){ try{ try{ if(S.nz){ S.nz.disconnect(F.b1); S.nz.disconnect(F.b2); } }catch(e2){} F.lfo.disconnect(); F.lg.disconnect(); F.b1.disconnect(); F.b2.disconnect(); F.g.disconnect(); F.p.disconnect(); }catch(e){} }; }catch(e){}
   };
   /* tout ce qui est tenu se tait (la course s'arrête, la pause) : les voix sont rendues */
   const taire=function(){ for(let i=0;i<NV;i++)tue(i); tueFrotte(); S.frotOn=false; for(let i=0;i<NV;i++)S.pid[i]=null; };

@@ -145,7 +145,7 @@ MULTI.D=(function(){
         if(o.isMesh){
           /* (13/12, session DEBUG MULTI) la plaque : sa matière clonée partageait PLQ.tex, peinte avec MON pseudo — tous les rivaux le portaient (lisible dans les gros
              plans de la présentation). Leur plaque reste, vierge. */
-          const cl9=function(m){ const c=m.clone(); if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
+          const cl9=function(m){ const c=m.clone(); if(m.onBeforeCompile){ c.onBeforeCompile=m.onBeforeCompile; if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey; } /* (13/12, DEBUG MULTI 2) three r128 : clone() perd onBeforeCompile (motif, livrée, vernis, liseré : la caisse montait BLANCHE) — le même correctif qu'au podium */ if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
           o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(cl9):cl9(o.material);
         }
       });
@@ -154,8 +154,14 @@ MULTI.D=(function(){
     finally{ if(aShop9)SHOP.prev=pv9; PHOTO_USINE=pu9; }
     VRAIES[id]=G; return G;
   };
+  /* (13/12, session DEBUG MULTI 2) LE CACHE NE GROSSIT PLUS SANS FIN : chaque voiture vue y gardait une copie complète (géométries et matières à elle) pour toute
+     la session, et les bots tirent dans ~47 voitures. Au-delà de VRAIES_MAX, les plus anciennes qui ne roulent pas dans cette course sont libérées. */
+  const VRAIES_MAX=12, VORDRE=[];
+  const libereVraie=function(id){ const G=VRAIES[id]; delete VRAIES[id]; if(!G)return; try{ G.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); }catch(e){} };
   D.vraies=function(ids){ /* appelé par D.prepare : bâtit ce qui manque, puis rend ma caisse */
     if(SILH)return; let n=0;
+    ids.forEach(function(id){ const k=VORDRE.indexOf(id); if(k>=0)VORDRE.splice(k,1); VORDRE.push(id); });
+    for(let i=0;i<VORDRE.length&&VORDRE.length>VRAIES_MAX;){ const id=VORDRE[i]; if(ids.indexOf(id)<0){ VORDRE.splice(i,1); libereVraie(id); } else i++; }
     ids.forEach(function(id){ if(CARS[id]&&!CARS[id].retire&&VRAIES[id]===undefined){ D.vraie(id); n++; } });
     if(n)try{ buildCar(CARS[level]); }catch(e){}
   };
@@ -284,12 +290,16 @@ MULTI.D=(function(){
   };
   const o9=new THREE.Object3D();
   const animConfettis=function(m,tAmb,tau){
-    const d=m.userData.d;
+    const d=m.userData.d; let enAir=false;
     for(let i=0;i<d.length;i++){ const p=d[i]; let x,y,z,vu=true;
       if(p.salve){ if(tau<0){ vu=false; x=y=z=0; } else{ const k=1.3,f=(1-Math.exp(-k*tau))/k; x=p.x+p.vx*f+Math.sin(tau*p.w+p.r)*.4; y=p.y+(p.vy+p.ch)*f-p.ch*tau; z=p.z+p.vz*f; if(y<.1)y=.1; } }
       else{ vu=tau<1.5; x=p.x+Math.sin(tAmb*1.3+p.r)*.8; y=16-((p.y+tAmb*p.ch)%16); z=p.z; }
+      if(vu&&(!p.salve||y>.1))enAir=true;
       o9.position.set(x,y,z); o9.rotation.set(p.r+tAmb*p.w,p.r*2+tAmb*p.w*.7,p.r); o9.scale.setScalar(vu?1:0); o9.updateMatrix(); m.setMatrixAt(i,o9.matrix); }
     m.instanceMatrix.needsUpdate=true;
+    /* (13/12, session DEBUG MULTI 2) une fois la salve retombée, les 760 confettis (320 au téléphone) restaient recalculés et renvoyés à la carte graphique à
+       chaque image pendant ~25 s : ils sont désormais figés au sol (D.image ne les rappelle plus) */
+    if(tau>1.5&&!enAir)m.userData.poses=true;
   };
   /* LA FUMÉE (la mienne : celle du jeu est figée tant que la partie est en pause) */
   const FUM=[];
@@ -573,7 +583,7 @@ MULTI.D=(function(){
       /* UN SEUL jeu de feux à l'écran : pendant le décompte, ceux du HUD (#mdFeux) ; ceux du portique, que la caméra de départ cadre juste derrière eux, s'effacent (ils restent pour les plans de la présentation et après le GO) */
       if(D.feuxG)D.feuxG.visible=!(avant&&t0&&h>=f.L1-700);
       const tw=now/1000; D.drapeaux.forEach(function(m){ q1.setFromAxisAngle(ax.set(0,1,0),Math.sin(tw*3+m.userData.k*1.7)*.3*m.userData.sg); m.quaternion.copy(m.userData.q0).multiply(q1); });
-      if(D.conf)animConfettis(D.conf,tw-(D.tP0||now)/1000,D.lache?(now-D.confT0)/1000:-1);
+      if(D.conf&&!D.conf.userData.poses)animConfettis(D.conf,tw-(D.tP0||now)/1000,D.lache?(now-D.confT0)/1000:-1); /* (13/12, DEBUG MULTI 2) tous posés : plus recalculés */
       fumeeTick(dt);
       if(D.lache&&h>t0+25000)D.nettoyer(true); /* tout le monde est loin : le décor part */
     }
@@ -617,7 +627,8 @@ MULTI.D=(function(){
         if(ok&&colR&&x1>colR.left&&x0<colR.right+4&&y1>colR.top&&y0<colR.bottom+4)ok=false;
         for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
-      if(ok){ e.style.transform='translate('+Math.round(e._x)+'px,'+Math.round(y)+'px) translate(-50%,-100%)'; e.style.opacity=e._d>90?((140-e._d)/50).toFixed(2):'1'; }
+      if(ok){ const tf9='translate('+Math.round(e._x)+'px,'+Math.round(y)+'px) translate(-50%,-100%)',op9=e._d>90?((140-e._d)/50).toFixed(2):'1'; /* (13/12, DEBUG MULTI 2) écrit seulement quand ça change */
+        if(e._tf!==tf9){ e._tf=tf9; e.style.transform=tf9; } if(e._op!==op9){ e._op=op9; e.style.opacity=op9; } }
       if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
     /* (2026-12-12 nuit, Sacha : « des petits points de couleur, à leur couleur de base, au-dessus des joueurs, même de ceux à grande distance »)
        chaque autre caisse sur l'écran porte un point à la couleur de sa voiture (CARS[].color, celle du cadre de l'étiquette). L'étiquette, quand elle est là,
@@ -694,7 +705,7 @@ MULTI.D=(function(){
 
   /* ----- le ménage ----- */
   D.nettoyer=function(garderEtiq){
-    if(D.decor){ try{ scene.remove(D.decor); D.decor.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material){ if(o.material.map)o.material.map.dispose(); o.material.dispose(); } }); }catch(e){} D.decor=null; D.repere=null; D.conf=null; D.feuxG=null; D.feux=[]; D.halos=[]; D.drapeaux=[]; FUM.length=0; }
+    if(D.decor){ try{ scene.remove(D.decor); D.decor.traverse(function(o){ if(o.isInstancedMesh)o.dispose(); /* (13/12, DEBUG MULTI 2) three r128 : les tampons d'instances (~75 Ko par course) ne partent qu'avec ce dispose-là */ if(o.geometry)o.geometry.dispose(); if(o.material){ if(o.material.map)o.material.map.dispose(); o.material.dispose(); } }); }catch(e){} D.decor=null; D.repere=null; D.conf=null; D.feuxG=null; D.feux=[]; D.halos=[]; D.drapeaux=[]; FUM.length=0; }
     if(!garderEtiq){ const b=el('muEtiq'); if(b)b.textContent=''; D.etiq={}; }
   };
   D.fin=function(){

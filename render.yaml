@@ -21,3 +21,7 @@ services:
         value: "1"
       - key: JOURNAL
         value: "0"
+      # (13/12, session DEBUG MULTI 2) les pages autorisées, écrites ici et plus seulement dans le tableau de bord de Render : la page Vercel, l'app iOS
+      # (capacitor://localhost) et l'app Android (Capacitor y sert le jeu depuis https://localhost, branche android-capacitor).
+      - key: ORIGINES
+        value: "https://car-cash-git.vercel.app,capacitor://localhost,https://localhost"
