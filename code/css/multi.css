@@ -332,11 +332,6 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 #multi #muSpectNouv[hidden]{display:none}
 #muBulles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #muBulles .muBulle{position:absolute;left:0;top:0;padding:3px 6px;font-size:20px;line-height:1;background:rgba(12,9,25,.78);border:2px solid #fff;opacity:0}
-/* (2026-12-13, session SURVIVANT FINITIONS TÉL, VU au simulateur iPhone : le bouton des emotes était un carré vide) les emojis passaient par la police du HUD
-   (--pix : 'Press Start 2P','CC Symboles'…) : CC Symboles a SES glyphes, en noir et blanc, pour 😀 👋 😡 😂 🤝 (MESURÉ dans sa table), dessinés dans la couleur
-   du bouton et presque invisibles sur le fond sombre ; l'emoji couleur d'Apple n'était jamais appelé. Le bouton, le choix et les bulles prennent la police
-   emoji du système, en premier. */
-#multi .muEmBtn,#multi .muEmChoix button,#muBulles .muBulle{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;color:#fff}
 #muBulles .muBulle.on{animation:muBulle 2.6s steps(13) forwards}
 @keyframes muBulle{0%{opacity:0;margin-top:8px}10%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-12px}}
 #muBulles .muBombeCar{position:absolute;left:0;top:0;color:#ffd75e;display:none;filter:drop-shadow(0 2px 0 #05060f)}

@@ -235,7 +235,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
       if(/^(Space|Arrow|Shift|Escape|Enter)/.test(e.code))e.preventDefault();donne();});});
   });
 })();
-</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) LES DEUX POLICES AUSSI : posées sans condition en tête de page, elles étaient préchargées par la page-cadre de l'ordi, qui ne dessine aucun texte (FontFace « unloaded » dans son document) ; Chrome et Firefox écrivaient deux « preloaded but not used » en console à chaque visite. Le jeu (l'iframe, l'app, le téléphone) les précharge toujours, au même endroit que three.js. */ /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
+</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=2" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) LES DEUX POLICES AUSSI : posées sans condition en tête de page, elles étaient préchargées par la page-cadre de l'ordi, qui ne dessine aucun texte (FontFace « unloaded » dans son document) ; Chrome et Firefox écrivaient deux « preloaded but not used » en console à chaque visite. Le jeu (l'iframe, l'app, le téléphone) les précharge toujours, au même endroit que three.js. */ /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
 <script>
 /* LA RÉGIE ADSENSE (2026-10-15 soir, Sacha : « branche les vraies pubs sur le site web avec Google AdSense (jeux H5) ») — le chargeur de
    l'Ad Placement API de Google (« H5 Games Ads »), côté page ; le côté jeu (adBreak de type reward → la SECONDE CHANCE) est le bloc
@@ -308,7 +308,7 @@ html.colonne.pcPlein #tel{box-shadow:none;background:#000}
 <style>
 @font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;font-display:block;src:url('./assets/fonts/pressstart2p.woff2') format('woff2');}
 /* (ios-ultime, POLICES) LES SYMBOLES ET LES ÉMOJIS EN PIXEL : Press Start 2P n'a ni → ← ★ ✓ ▲ ▶ ⚙ ∞ ⚠… ni émojis ; ils tombaient dans Apple Symbols / Apple Color Emoji (couleur, hors grille). CC Symboles les dessine sur la même grille (trait de 2 px) : 🏆 🔒 ⚡ 🔑 🏁 🚀 🎯 💥 💸 📋 ⏱ ☠ 🏎 ; tout autre émoji = glyphe vide de largeur nulle (voir majPix pour l'espace qui le suit). Fabrique : outils/polices/fabrique-ccsymboles.py */
-@font-face{font-family:'CC Symboles';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/ccsymboles.woff2?v=1') format('woff2');}
+@font-face{font-family:'CC Symboles';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/ccsymboles.woff2?v=2') format('woff2');}
 /* LES POLICES DES RARETÉS (2026-10-18, Sacha : « en fonction de la rareté de la figure, écris-la dans une couleur et une police différente » — choisi au quiz :
    une police PIXEL par rareté, pour le NOM des figures en course seulement ; voir <style id="policeUnique"> et <style id="figuresHud"> v5). Licence OFL : assets/fonts/OFL.txt */
 @font-face{font-family:'CC Silkscreen';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/silkscreen.woff2') format('woff2');}
@@ -13647,11 +13647,6 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 #multi #muSpectNouv[hidden]{display:none}
 #muBulles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #muBulles .muBulle{position:absolute;left:0;top:0;padding:3px 6px;font-size:20px;line-height:1;background:rgba(12,9,25,.78);border:2px solid #fff;opacity:0}
-/* (2026-12-13, session SURVIVANT FINITIONS TÉL, VU au simulateur iPhone : le bouton des emotes était un carré vide) les emojis passaient par la police du HUD
-   (--pix : 'Press Start 2P','CC Symboles'…) : CC Symboles a SES glyphes, en noir et blanc, pour 😀 👋 😡 😂 🤝 (MESURÉ dans sa table), dessinés dans la couleur
-   du bouton et presque invisibles sur le fond sombre ; l'emoji couleur d'Apple n'était jamais appelé. Le bouton, le choix et les bulles prennent la police
-   emoji du système, en premier. */
-#multi .muEmBtn,#multi .muEmChoix button,#muBulles .muBulle{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;color:#fff}
 #muBulles .muBulle.on{animation:muBulle 2.6s steps(13) forwards}
 @keyframes muBulle{0%{opacity:0;margin-top:8px}10%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-12px}}
 #muBulles .muBombeCar{position:absolute;left:0;top:0;color:#ffd75e;display:none;filter:drop-shadow(0 2px 0 #05060f)}
@@ -13974,7 +13969,7 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
 #multi .muPl.muMoi{box-shadow:inset 0 0 0 2px var(--neoM),var(--levre),inset 4px 0 0 var(--neoM)}
 #multi .muPl.muMoi .muPlNom{background:rgba(60,8,50,.7)}
 #multi .muToi{position:absolute;right:8px;top:6px;padding:3px 6px;font-size:var(--f0);letter-spacing:1px;color:#fff;background:var(--neoM);transform:skewX(var(--sk))}
-#multi .muPl.muMoi .muPing{top:31px} /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU au simulateur avec le vrai serveur : mon ping s'écrivait sur TOI) il passe dessous */
+#multi .muPl.muCoin .muPing{top:31px} /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU au simulateur avec le vrai serveur : le ping s'écrivait sur TOI, sur REVANCHE !, sur PRÊT) il passe dessous dès qu'une étiquette tient le coin */
 /* l'arrivée : la carte claque et s'allume */
 #multi .muPl.muArrive{animation:muArrive .5s steps(5) both}
 @keyframes muArrive{0%{opacity:0;scale:1.18;filter:brightness(2.6)}40%{opacity:1;scale:.97}70%{scale:1.02;filter:brightness(1.5)}100%{scale:1;filter:none}}
@@ -110434,7 +110429,7 @@ MULTI.choix=null;
     o=o||{};
     if(!j)return '<div class="muPl muVide'+(o.libre?' muLibre':'')+'" style="--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span><span class="muPts3"><i></i><i></i><i></i></span><small>'+(o.libre?'PLACE LIBRE':'RECHERCHE')+'</small></div>';
     const moi=MULTI.moi&&MULTI.moi.id,m=j.id===moi,v=E.voitureJ(j),pg=o.ping|0;
-    return '<div class="muPl'+(m?' muMoi':'')+'" style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
+    return '<div class="muPl'+(m?' muMoi':'')+(m||o.rev||o.etat?' muCoin':'')+'" style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
       E.phHtml(v,E.couleurCar(v))+(m?'<span class="muToi">TOI</span>':o.rev?'<span class="muRev">REVANCHE !</span>':(o.etat||''))+
       '<span class="muPlNom"><span class="muPlP">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
       (pg?'<span class="muPing" style="--pc:'+(pg<80?'#5ee37a':pg<150?'#ffd75e':'#ff4a64')+'">'+pg+' MS</span>':'')+blason(E.classeDe(j.id),1)+'</span></div>';
@@ -112012,7 +112007,7 @@ function ligueDuPilote(){try{const P=PILOTE.etat();ligueAtteinte(PILOTE.nom(P.ma
   };
 })();
 /* ===== LE MULTIJOUEUR, LES EMOTES ET LA BOMBE AU-DESSUS DES CAISSES (13/12/2026, pistes SURVIVANT 22/34 et 37 — Sacha : « fais tout ce que tu as trouvé ») =====
-   · LES EMOTES : quatre pictos (👋 salut, 😡 grr, 😂 mdr, 🤝 GG). Un petit bouton rond de verre, à droite au milieu de l'écran, les ouvre ; un toucher en envoie un
+   · LES EMOTES : quatre pictos (👋 salut, 😡 grr, 😂 mdr, 👍 GG ; dessinés en pixel dans CC Symboles, le 13/12 au soir : la police unique les rendait vides). Un petit bouton rond de verre, à droite au milieu de l'écran, les ouvre ; un toucher en envoie un
      (« emote{k} » au serveur, une fois toutes les 2 s au plus) et le referme. Le bouton est là à la présentation de la grille, en course et en spectateur.
      Une emote reçue (« emote{id,k} », les bots en envoient aussi) monte en bulle au-dessus de la caisse de son pilote ; s'il n'est pas à l'écran, elle passe
      dans le fil des annonces. La mienne monte au-dessus de ma caisse.
@@ -112023,7 +112018,7 @@ function ligueDuPilote(){try{const P=PILOTE.etat();ligueAtteinte(PILOTE.nom(P.ma
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
 const EM=MULTI.EM={
-  K:{salut:'\u{1F44B}',grr:'\u{1F621}',mdr:'\u{1F602}',gg:'\u{1F91D}'},
+  K:{salut:'\u{1F44B}',grr:'\u{1F621}',mdr:'\u{1F602}',gg:'\u{1F44D}'},
   ORDRE:['salut','grr','mdr','gg'],
   REPOS:2000,              /* ms entre deux emotes envoyées */
   VIE:2600,                /* ms : une bulle reste ce temps */
