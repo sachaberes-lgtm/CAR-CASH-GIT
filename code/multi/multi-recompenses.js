@@ -74,6 +74,7 @@ PILOTE.prime=function(c,rang,n){ return (rang>=1&&rang<=3&&rang<Math.max(2,n|0))
 /* LA COURSE EST JUGÉE : ma place (définitive) sur n voitures. Une seule fois par course (MULTI.course._jugee). */
 PILOTE.juger=function(rang,n){
   const crs=MULTI.course; if(!crs||crs._jugee||!(rang>=1))return null; crs._jugee=true;
+  if(SAVE.d.piloteEnCours){ delete SAVE.d.piloteEnCours; SAVE.mark(); } /* (13/12, DEBUG MULTI 2) jugée : plus en suspens (voir « LA PLACE PERDUE COMPTE ») */
   if(RUNX.prive){ const P0=PILOTE.etat(); /* SALLE PRIVÉE : les pièces seulement, le niveau de pilote ne bouge pas */
     PILOTE.dernier={rang:rang,n:n,prime:0,d:0,c0:P0.c|0,p0:P0.p|0,c:P0.c|0,p:P0.p|0,saut:0,neuves:[],prive:true,plafond:RUNX.plafond,t:Date.now()};
     MULTI.appel('recompense',PILOTE.dernier); return PILOTE.dernier; }
@@ -224,6 +225,35 @@ setTimeout(function(){ try{ if(!MULTI.on){ const r=PILOTE.jugerAbsent(); if(r)PI
     try{ const moi=MULTI.moi&&MULTI.moi.id,cl=(m&&m.classement)||[],c=cl.find(function(x){ return x.id===moi; }); if(c)PILOTE.juger(c.rang,cl.length); }catch(e){ console.warn('PILOTE fin',e); }
     if(typeof f0==='function')return f0(m);
   };
+})();
+/* ===== LA PLACE PERDUE COMPTE (13/12, session DEBUG MULTI 2 — « fermer l'appli ou couper le réseau 12 s évite PILOTE.juger ») =====
+   Une course PUBLIQUE partie (son heure de départ passée) et pas encore jugée est « en suspens » : SAVE.d.piloteEnCours = {n : voitures, r : ma place
+   estimée, t}. Elle est jugée comme une élimination, à la place que le serveur m'aurait donnée (le dernier des vivants : 1 + les autres encore en vie), quand :
+     · le serveur est perdu en pleine course (MULTI.sur.perdu : 8 essais sans réponse, jeton refusé) — la partie continue en solo, mais la place compte ;
+     · je quitte la salle sans être mort (MULTI.quitter en course) ;
+     · l'appli a été fermée ou tuée en pleine course : au chargement suivant, la course en suspens est jugée à la place gardée (r, mise à jour à chaque
+       élimination d'un autre), avec un mot à l'écran.
+   Une salle privée ne compte pas (RUNX.prive) ; quitter pendant le chargement ou le décompte non plus (la course n'est pas partie). */
+PILOTE.enCourse=function(){ const c=MULTI.course; return !!(c&&!c._jugee&&c.publique===true&&c.t0>0&&MULTI.heure()>=c.t0); };
+PILOTE.nVoit=function(){ return (MULTI.course&&MULTI.course.ordre&&MULTI.course.ordre.length)||1; };
+PILOTE.rangEstime=function(){ let v=1; for(const id in MULTI.autres){ if(MULTI.autres[id].vivant)v++; } return Math.max(1,Math.min(PILOTE.nVoit(),v)); };
+PILOTE.suspens=function(){ try{ if(!PILOTE.enCourse()||RUNX.prive)return; SAVE.d.piloteEnCours={n:PILOTE.nVoit(),r:PILOTE.rangEstime(),t:Date.now()}; SAVE.flush(); }catch(e){} };
+PILOTE.jugerPerdue=function(){ try{ if(PILOTE.enCourse()&&!RUNX.prive)PILOTE.juger(PILOTE.rangEstime(),PILOTE.nVoit()); }catch(e){ console.warn('PILOTE perdue',e); } };
+(function(){
+  const f0=MULTI.sur.feu,e0=MULTI.sur.elimine,p0=MULTI.sur.perdu,q0=MULTI.quitter;
+  MULTI.sur.feu=function(m){ if(m&&m.t0>0)setTimeout(PILOTE.suspens,Math.max(0,m.t0-MULTI.heure())+300); if(typeof f0==='function')return f0(m); };
+  MULTI.sur.elimine=function(m){ if(typeof e0==='function')e0(m);
+    try{ const o=SAVE.d.piloteEnCours; if(o&&m&&MULTI.moi&&m.id!==MULTI.moi.id){ o.r=PILOTE.rangEstime(); SAVE.mark(); } }catch(e){} };
+  MULTI.sur.perdu=function(c){ PILOTE.jugerPerdue(); if(typeof p0==='function')return p0(c); };
+  MULTI.quitter=function(){ if(MULTI.on&&!MULTI._mortDite)PILOTE.jugerPerdue(); return q0.apply(this,arguments); };
+  /* au chargement : une course restée en suspens (l'appli fermée en pleine course) */
+  setTimeout(function(){
+    try{ const o=SAVE.d.piloteEnCours; if(!o||MULTI.on||typeof o!=='object')return; delete SAVE.d.piloteEnCours;
+      const c9=MULTI.course; MULTI.course={publique:true};
+      let r=null; try{ r=PILOTE.juger(Math.max(1,o.r|0||o.n|0),Math.max(1,o.n|0)); }finally{ MULTI.course=c9; }
+      if(r&&r.d<0)try{ toast('SURVIVANT : course quittée en route, '+r.d+' pts de pilote',true); }catch(e){}
+    }catch(e){ console.warn('PILOTE suspens',e); }
+  },4000);
 })();
 window.dbgPilote=function(o){
   const P=PILOTE.etat();

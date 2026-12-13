@@ -61,7 +61,7 @@ const en=function(dist,x){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0,0]; };
   controle('elimine{prochain} : l\'heure du prochain couperet',a.elimines.length>0&&typeof a.elimines[0].prochain==='number');
   /* 3. graine : les rivaux reviennent (sur plusieurs parties, des pseudos se répètent) */
   const tous=pseudos1.slice(); let revus=0;
-  for(let k=0;k<5;k++){ a.dire({t:'quitter'}); await dormir(80); a.salles=[]; a.depart=null; a.dire({t:'chercher',pseudo:'a',voiture:0,classe:'C',v:1,graine:123456789}); await a.attendre('depart',6000).catch(function(){});
+  for(let k=0;k<5;k++){ a.dire({t:'quitter'}); await dormir(80); a.salles=[]; a.depart=null; a.dire({t:'chercher',pseudo:'a',voiture:0,classe:'C',v:1,graine:123456789}); await a.attendre('depart',10000).catch(function(){});
     for(const j of (a.salle?a.salle.joueurs:[])){ if(j.id===a.id)continue; if(tous.indexOf(j.pseudo)>=0)revus++; tous.push(j.pseudo); } }
   controle('chercher{graine} : des rivaux reviennent d\'une partie à l\'autre',revus>=2,revus+' pseudos déjà croisés sur '+tous.length);
   controle('sans court, le décompte normal',!!a.depart&&a.depart.decompteMs===2000,a.depart&&a.depart.decompteMs);

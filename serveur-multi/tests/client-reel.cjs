@@ -74,7 +74,7 @@ const vrai=[],aff={},annonces=[],recus={};
 { const recu0=M.recu; M.recu=function(m){ if(m&&m.t==='etats'){ const a=M.heure(); for(const x of m.l)(recus[x[0]]||(recus[x[0]]=[])).push([a,x[1],x[4],x[5],x[6],x[2]]); } return recu0(m); }; }
 let horloge=null,t0r=0,n=0,mort=null,sAvantDepart=0,libere=null,fen=null,tourA=0,trouMax=0;
 function pas(){
-  const e=piloter(); J.g.clk.t+=1000/IPS; boucle(J.g.clk.t); M.image();
+  const e=piloter(); J.g.clk.t+=1000/IPS; if(A.minuteries)J.g.tick(); boucle(J.g.clk.t); M.image();
   const t=M.heure();
   if(M._retenue){ if(e.s>sAvantDepart)sAvantDepart=e.s; return; }
   if(!libere){ libere={a:t,t0:M.course.t0}; noter('libéré'); dire({t:'libere',a:t,t0:M.course.t0}); }
@@ -138,6 +138,9 @@ process.on('message',function(c){
   else if(c.c==='bilan')dire({t:'bilan',chocs:chocs,chocsDits:M.C?M.C.dits:0,chocsOn:M.C?M.C.on:null,lat:+J.ev('lat'),vrai:vrai,aff:aff,recus:recus,annonces:annonces,libere:libere,fen:fen,sAvantDepart:sAvantDepart,decalage:Math.round(M.decalage),rtt:M.rtt,images:n,trouMax:trouMax,jal:jal.join(' · '),muets:M.mes.muets|0,lien:M.etatLien,enSalle:!!M.moi});
   else if(c.c==='fin'){ clearInterval(horloge); process.exit(0); }
 });
+/* (13/12, session DEBUG MULTI 2, tests/reprise.cjs) `minuteries` : les minuteries du jeu (horloge virtuelle, sim-env-reel.js) partent aussi HORS course, à l'heure
+   réelle — la veille du lien et la reconnexion en ont besoin avant le départ (un vrai navigateur les fait toujours partir). Sans l'option : comme avant. */
+if(A.minuteries){ let r0=Date.now(); setInterval(function(){ const n9=Date.now(); if(!horloge){ J.g.clk.t+=n9-r0; try{ J.g.tick(); }catch(e){} } r0=n9; },20); }
 /* On ne se déclare chargé qu'une fois le fil libre (30 tours de minuterie d'affilée sans trou), sinon la connexion attendrait derrière. */
 (function attendreFilLibre(){
   let suite=0,avant=Date.now();
