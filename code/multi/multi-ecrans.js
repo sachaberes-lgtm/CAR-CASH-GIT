@@ -184,8 +184,9 @@ MULTI.choix=null;
     const manque=P.c<5&&!zone?Math.max(0,P_ZONE()-P.p):0,danger=P.c>0&&P.p<=0&&!(P.b>0);
     E.jaugePose(H,{c:P.c,p:P.p,info:(P.b>0?bouclierHtml(P.b):'')+(zone?'<span class="muJgZt">ZONE DE MONTEE</span>':'')+se+(danger?'<span class="muJgRg">DANGER : DESCENTE</span>':manque?'<span class="muJgEn">ENCORE '+manque+' PTS → ZONE DE MONTEE</span>':'')});
   };
-  E.jaugeJoue=function(H,d){
-    const M=P_MONTEE(),calme=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.getAttribute('data-reduced-motion')==='1';
+  /* (2026-12-13 nuit) deja : les gains du podium (multi-podium-gains.js) ont déjà compté ces points et fêté la montée — la jauge est posée à sa valeur, sans bruit */
+  E.jaugeJoue=function(H,d,deja){
+    const M=P_MONTEE(),calme=deja===true||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.getAttribute('data-reduced-motion')==='1';
     const fin=(d.prime>0?'<span class="muJgOr">+'+euros(d.prime)+'</span>':'')+serieHtml(d.serie|0,d.mult||1)+
       (d.saut===1?'<span class="muJgZt">'+(d.surclasse?'SURCLASSE ! ':'')+'CLASSE '+ORD_CLASSE[d.c]+' !</span>'+(d.bouclier>0?bouclierHtml(d.bouclier):''):d.saut===-1?'<span class="muJgRg">RETOUR EN CLASSE '+ORD_CLASSE[d.c]+'</span>':
        d.protege?bouclierHtml(0,'BOUCLIER : DESCENTE EVITEE'):((d.bouclier>0?bouclierHtml(d.bouclier):'')+(d.zone?'<span class="muJgZt">ZONE DE MONTEE</span>':
@@ -227,7 +228,8 @@ MULTI.choix=null;
     if(!d||d.prive||!E.jgT0||d.t<E.jgT0){ H.hidden=true; return; } /* pas de jugement pour CETTE course (salle privée : ni prime ni points) */
     H.hidden=false;
     if(E.jgVu===d.t)return; /* déjà jouée (ou en train) : le classement se redessine sans la relancer */
-    E.jgVu=d.t; E.jaugeJoue(H,d);
+    E.jgVu=d.t; let vu=false; try{ vu=!!(MULTI.PODIUM&&MULTI.PODIUM.gainsVus===d.t); }catch(e){}
+    E.jaugeJoue(H,d,vu);
   };
   window.dbgJauge=function(d){
     d=Object.assign({rang:1,n:8,prime:0,d:0,c0:0,p0:0,c:0,p:0,saut:0,bouclier:0,protege:false,zone:false,serie:0,mult:1,surclasse:false,bord:false},d||{});
