@@ -673,6 +673,7 @@ function pveSort(){const tok=PVE.tok,so=PVE.so;PVE.g=null;PVE.so=null;PVE.ph=0;P
   PVE.libT=performance.now()+800;
   const chOk=PVE.chOk;PVE.chOk=false;
   if(PORTV.att===tok){PORTV.att=0;PORTV.vol=false;if(so)so();}
+  try{if(MULTI&&MULTI.PF)MULTI.PF.leve();}catch(e){} /* (2026-12-13) le voile des trois feux du multi se lève ici, avec la caisse rendue */
   {const A=PVE.ann.splice(0),ok=!PVE.annJette&&!PVE.mort&&started&&!gameOver&&mode!=='boom';PVE.annJette=false; /* LES ANNONCES DU NIVEAU (bannière, musique, porte de l'orbite) : retenues pendant l'étalement, elles partent à l'ouverture du voile — jamais sur une partie finie */
    if(ok)for(const f of A){try{f();}catch(e){console.warn('annonce',e);}}PVE.regles.push([PVE.mort?'mort':'ok',A.length,ok?1:0]);if(PVE.regles.length>12)PVE.regles.shift();}
   if(chOk){CHAUFFE_R.t=0;ccConstr('chauffe');}} /* la chauffe du monde neuf est FAITE (sous le voile, par morceaux) : la passe entière de la 1re image (CHAUFFE_R.t) n'aurait plus rien à monter */
@@ -685,6 +686,7 @@ function pveSort(){const tok=PVE.tok,so=PVE.so;PVE.g=null;PVE.so=null;PVE.ph=0;P
 function pveTick(now){ /* (loop) vrai : cette image est celle de la construction */
   if(!PVE.ph)return false;
   const t00=performance.now(),mort=!started||gameOver||mode==='boom';if(mort)PVE.mort=true;
+  if(PVE.ph===4){if(mort||!(MULTI&&MULTI.PF&&MULTI.PF.attend()))pveSort();return true;} /* (2026-12-13, LE PORTAIL À TROIS FEUX du multi, multi/multi-portail.js) la construction est finie : la boucle reste gelée et la caisse tenue jusqu'aux 3 s communes à tous */
   if(!mort&&(paused||document.hidden)){if(!PVE.tz)PVE.tz=t00;return true;} /* suspendu */
   if(PVE.tz){const d9=t00-PVE.tz;PVE.tz=0;PVE.t0+=d9;PVE.v0+=d9;PVE.sus++;PVE.susMs+=d9;}
   const pr9=PVE.ph===1&&PVE.prem&&pvePrebReste(),t0=performance.now(),lim=t0+(pr9&&PVE.ser?PREBF.voileGros:PVE.tr); /* le reste du pré-bâti sous le serpent (rien ne se dessine) : des tranches de 45 ms, comme l'attente d'avant (prebRetient) */
@@ -697,7 +699,7 @@ function pveTick(now){ /* (loop) vrai : cette image est celle de la construction
   else if(PVE.ph===3){if(pveVide(lim))fini=true;} /* sous le voile encore : les tâches remises pendant la construction (la carte postale du portail suivant, la jade qu'on quitte) et la route d'avant */
   const d=performance.now()-t0;PVE.n++;PVE.act+=d;if(d>PVE.mx)PVE.mx=d;
   try{if(d>8&&MG.lent)MG.lent('PV:etale',d);}catch(e){} /* la boîte de vol : les tranches sous le voile (Q « PV:etale » : nombre, total, pire) */
-  if(fini)pveSort();
+  if(fini){if(!mort&&MULTI&&MULTI.on&&MULTI.PF&&MULTI.PF.attend())PVE.ph=4;else pveSort();} /* (2026-12-13) en course à plusieurs : pas avant les 3 s des trois feux (ph 4) */
   return true;}
 /* LES LIBÉRATIONS DIFFÉRÉES : la route d'avant (géométries) n'est plus rendue au GPU dans l'image du passage — elle l'est après, quelques-unes par image (PVE.lib, pveLib). */
 function pveLib(now){if(PVE.ph||now-PVE.libT<0)return;
@@ -721,7 +723,7 @@ window.dbgPortvCas=function(k){ /* (banc, 2e tour) l'état de la partie et de l'
   const mi=renderer.info,me=mi.memory;
   return {ph:PVE.ph,mort:PVE.mort,suspendu:!!PVE.tz,started:started,gameOver:gameOver,paused:paused,mode:mode,s:Math.round(s),L:Math.round(L),att:PORTV.att,vol:PORTV.vol,lieu:LVL.cur?(LVL.cur.carte||LVL.cur.id):null,
     jf:JF.lim===Infinity?'inf':'fini',pvd:{tC:Math.round(PVD.tC),att:PVD.att,urg:PVD.urg,lache:PVD.lache},prebEtat:PREB.W?(PREB.fait?'pret':'cours'):'',echecs:PREB.echecs,apres:PVE.apres.length,lib:PVE.lib.length,geo:me.geometries,tex:me.textures,progs:(mi.programs||[]).length,kmh:Math.round(vKmh())};};
-window.dbgPortvEtale=function(){return {mort:PVE.mort,suspendu:!!PVE.tz,suspensions:PVE.sus,annRetenues:PVE.ann.length,regles:PVE.regles.slice(),voileDepuis:PVE.ph?Math.round(performance.now()-PVE.v0):0,on:PORTV_ON,enCours:PVE.ph,tr:PVE.tr,chauffe:PVE.chauffe,derniers:PVE.ms.slice(),aLiberer:PVE.lib.length,liberees:PVE.libN};};
+window.dbgPortvEtale=function(){return {ph:PVE.ph,mort:PVE.mort,suspendu:!!PVE.tz,suspensions:PVE.sus,annRetenues:PVE.ann.length,regles:PVE.regles.slice(),voileDepuis:PVE.ph?Math.round(performance.now()-PVE.v0):0,on:PORTV_ON,enCours:PVE.ph,tr:PVE.tr,chauffe:PVE.chauffe,derniers:PVE.ms.slice(),aLiberer:PVE.lib.length,liberees:PVE.libN};};
 /* LE DÉPART SANS LA MAP D'EN FACE (lot portv ; jadeprebati.md « hors des fichiers permis ») : la liaison des programmes de la map d'en face (prebLie) et son pré-bâti
    partaient dès la 1re image de la course (au départ, l'écran pivote, le téléphone chauffe, la caisse s'élance). Désormais rien avant PVD.s (7) secondes de COURSE
    (pause exclue), SAUF si le budget ne suffirait plus : on attend seulement si, après l'attente, le reste estimé du travail (PREB_CPU de cette map, ×1,15) tient

@@ -179,6 +179,7 @@ function portVoileSort(ms){ms=Math.max(ms,560-(performance.now()-(PORTV.t0||0)))
   clearTimeout(PORTV.tS);PORTV.tS=setTimeout(function(){const e=PORTV.el;if(!e)return;
   e.style.transition='opacity .5s cubic-bezier(.3,.6,.3,1)';e.style.opacity='0';},ms);}
 function portPasseNiveau(){
+  try{if(MULTI&&MULTI.on&&MULTI.PF&&started&&!gameOver&&mode!=='boom')MULTI.PF.depart();}catch(e){} /* (2026-12-13, Sacha : « le même écran de chargement pour tout le monde ») en course à plusieurs : le voile du serpent et ses TROIS FEUX, 3 s pour tous (multi/multi-portail.js) */
   const cub=PCUBE.on; // (2026-10-17) le portail de cubes : on passe PAR LA FENÊTRE (pcVoile) au lieu des feux du départ
   if(cub)pcVoile(mode!=='drive');else portVoile();try{document.dispatchEvent(new Event('cc:portail'));}catch(e){} // (PERF) voir LES SIGNAUX DE CONSTRUCTION
   const soV=function(){if(cub)pcVoileSort(220);else portVoileSort(280);}; /* (lot portv) l'ouverture du voile, après la construction */

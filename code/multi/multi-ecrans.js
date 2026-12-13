@@ -85,9 +85,7 @@ MULTI.choix=null;
   E.stats=function(){
     const S=el('muStats'); if(!S)return; let P=null; try{ P=PILOTE.etat(); }catch(e){}
     if(!P||!(P.n>0)){ S.innerHTML=''; return; }
-    const mp=Array.isArray(P.mp)?P.mp[P.c|0]|0:0;
-    S.innerHTML='<span><b>'+(P.n|0)+'</b> COURSE'+((P.n|0)>1?'S':'')+'</span><span><b>'+(P.v|0)+'</b> VICTOIRE'+((P.v|0)>1?'S':'')+'</span><span><b>'+(P.pod|0)+'</b> PODIUM'+((P.pod|0)>1?'S':'')+'</span>'+
-      (mp?'<span>MEILLEURE PLACE '+ORD_CLASSE[P.c|0]+' <b>'+E.rang(mp)+'</b></span>':'');
+    S.innerHTML='<span><b>'+(P.n|0)+'</b> COURSE'+((P.n|0)>1?'S':'')+'</span><span><b>'+(P.v|0)+'</b> VICTOIRE'+((P.v|0)>1?'S':'')+'</span><span><b>'+(P.pod|0)+'</b> PODIUM'+((P.pod|0)>1?'S':'')+'</span>'; /* (2026-12-13, session JOUABILITÉ, Sacha : « tu enlèves des informations ») la « meilleure place de la classe » est partie : trois compteurs sur une ligne */
   };
   /* (13/12/2026, pistes SURVIVANT 65) LES DÉFIS DU JOUR (PILOTE.defisDuJour, multi-recompenses.js) : trois pastilles, la coche quand c'est fait, le prix une fois */
   E.defis=function(){
@@ -138,9 +136,10 @@ MULTI.choix=null;
     /* (13/12/2026, pistes SURVIVANT 62) en zone de montée, ma classe annonce le MATCH DE MONTÉE avant JOUER ; (21) la table des points par place de la classe vue */
     let zn=false; try{ zn=c===E.classeVraie()&&PILOTE.zone(); }catch(e){}
     const up=ORD_CLASSE[Math.min(5,k+1)];
-    let pts=''; try{ pts=PILOTE.POINTS[k].map(function(v){ return v>0?'+'+v:v<0?'−'+(-v):'0'; }).join(' '); }catch(e){}
+    /* (2026-12-13, session JOUABILITÉ) la table des huit valeurs (« +28 +20 +14 +8 +2 −4 −8 −12 ») ne se lisait pas : une phrase — jusqu'à quelle place on GAGNE des points */
+    let pts=''; try{ const T9=PILOTE.POINTS[k],np=T9.filter(function(v){ return v>0; }).length; pts=np>0?'TOP '+np+' : TU GAGNES DES POINTS':''; }catch(e){}
     el('muCoupInfo').innerHTML=(zn?'<span class="muMonteI">MATCH DE MONTEE : CLASSE '+up+' · SA PRIME SI TU FINIS SUR LE PODIUM</span>':'8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS')+
-      (pts?'<span class="muPtsT">POINTS 1ER → 8E : '+pts+'</span>':'');
+      (pts?'<span class="muPtsT">'+pts+'</span>':'');
   };
 
   /* ===== LA JAUGE DE CLASSE (2026-12-12 nuit, Sacha : « à chaque partie, il faut qu'il y ait la jauge qui avance ou qui recule de manière stylée, avec du vert ou du
@@ -367,7 +366,7 @@ MULTI.choix=null;
   };
   E.montre=function(id){
     /* (2026-12-13, MULTI ESTHÉTIQUE) un panneau qui S'OUVRE porte .muEntre 1,6 s : ce qui s'y redessine ensuite (le classement pendant l'attente) ne rejoue pas son entrée */
-    if(id&&id!==E.ouvert){ const P0=el(id); P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
+    if(id&&id!==E.ouvert){ E.ouvT=Date.now(); const P0=el(id); P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
     el('muEntree').classList.remove('muDefOuv');
     E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id);
     if(id!=='muEntree')E.feuille(false);
@@ -664,7 +663,10 @@ MULTI.choix=null;
     { const ic9=el('muTete').querySelector('.muIco'),d9=r==null?'none':''; if(ic9&&ic9._d!==d9){ ic9._d=d9; ic9.style.display=d9; } }
     /* (13/12/2026, pistes SURVIVANT 33) à deux en vie : « DUEL » et l'écart entre les deux, à la place de « n / 8 EN VIE » */
     const duel=l.length===2&&E.total>2;
-    { const V9=el('muVie'),tv9=duel?'#ffd75e':'#c9bdf0'; if(V9._tc!==tv9){ V9._tc=tv9; V9.style.setProperty('--tc',tv9); } texte(V9,duel?'DUEL · '+Math.round(Math.abs(l[0].d-l[1].d))+' M':E.vivants+' / '+E.total+' EN VIE'); }
+    { const V9=el('muVie'),tv9=duel?'#ffd75e':'#c9bdf0'; if(V9._tc!==tv9){ V9._tc=tv9; V9.style.setProperty('--tc',tv9); } texte(V9,E.horsLigne?'CONNEXION...':duel?'DUEL · '+Math.round(Math.abs(l[0].d-l[1].d))+' M':iMoi>=0&&l.length>1?'/ '+l.length+' EN VIE':E.vivants+' / '+E.total+' EN VIE'); V9.classList.toggle('muHorsL',!!E.horsLigne); }
+    /* (2026-12-13, session JOUABILITÉ) MA PLACE dans la tête, toujours : le classement est caché hors du danger (décision du soir), on ne savait plus où l'on était.
+       « 3e / 7 EN VIE » : l'or en tête, le rouge quand je porte la bombe. Éliminé (spectateur) : « 6 / 8 EN VIE » comme avant. Le lien coupé : « CONNEXION... ». */
+    { const Rg=el('muRang'); if(Rg){ const tr=iMoi>=0&&!duel&&l.length>1&&!E.horsLigne?E.rang(iMoi+1):'',cr=moiDer?'#ff4a64':iMoi===0?'#ffd75e':'#ffffff'; if(Rg._tc!==cr){ Rg._tc=cr; Rg.style.setProperty('--tc',cr); } texte(Rg,tr); } }
     const n=Date.now(),recents=E.sortis.filter(function(s){ return n-s.t<6000; }).slice(-3);
     /* ===== LE CLASSEMENT, CACHÉ HORS DU DANGER (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « le leaderboard, là, il est beaucoup trop gros. Faut qu'il
        s'affiche en transparent seulement quand il y a un joueur qui est sur le point de se faire exploser ») =====
@@ -806,7 +808,7 @@ MULTI.choix=null;
     }
     G.innerHTML=L.join('');
   };
-  E.titreFin=function(t,c){ const T=el('muFinT'); T.style.setProperty('--tc',c||'#fff'); texte(T,t); };
+  E.titreFin=function(t,c){ const T=el('muFinT'); T.style.setProperty('--tc',c||'#fff'); texte(T,String(t==null?'':t).replace(/ ([!?])/g,'\u00a0$1')); }; /* (2026-12-13) l'espace insécable : « VICTOIRE ! » se coupait avant le « ! » (ordinateur) */
   /* (2026-12-13, MULTI ESTHÉTIQUE) LA CARTE RÉSULTAT : ta place en grand (l'or au 1er, l'argent, le bronze ; rouge quand on attend, éliminé), « / 8 », le titre et
      une phrase qui dit COMMENT (plus « Tu finis 3e sur 8 » : la place est écrite en grand juste à côté) */
   const COUL_RANG={1:'#ffd75e',2:'#dfe6f5',3:'#e09a5e'};
@@ -980,6 +982,11 @@ MULTI.choix=null;
   MULTI.sur.choc=(function(av){ return function(d){ if(typeof av==='function')try{ av(d); }catch(e){} try{ E.bandeauChoc(d); }catch(e){} }; })(MULTI.sur.choc);
   MULTI.sur.chanceMu=function(){ E.annonce('SECONDE CHANCE !',2400,'#5ee6ff'); };
   MULTI.sur.aspiration=function(id){ const n=Date.now(); if(n-(E.aspA||0)<6000)return; E.aspA=n; E.annonce('ASPIRATION · '+E.nom(id),1100,'#9fe8ff'); };
+  /* (2026-12-13, session JOUABILITÉ ; VERIF-MULTI-MOBILE : « rien à l'écran pendant une coupure réseau ») MON lien coupé en course : la tête du HUD le dit
+     (« CONNEXION... », violet, qui clignote) tant que la reprise n'a pas abouti, et le fil annonce la coupure puis le retour. */
+  MULTI.sur.lien=function(e){ if(!(MULTI.on&&E.parti)){ E.horsLigne=false; return; }
+    if(e==='coupe'&&!E.horsLigne){ E.horsLigne=true; E.annonce('CONNEXION PERDUE · ON TE RECONNECTE',4000,'#b58cff'); E.hud(); }
+    else if(e==='ouvert'&&E.horsLigne){ E.horsLigne=false; E.annonce('CONNEXION RETABLIE',1800,'#5ee37a'); E.hud(); } };
   MULTI.sur.lienPilote=function(m){ if(!m||!MULTI.on)return; const A=MULTI.autres[m.id]; if(!A||!A.vivant)return; E.hudCle=''; E.annonce(E.nom(m.id)+(m.ok?' EST REVENU':' : CONNEXION PERDUE'),2200,m.ok?'#9fe8ff':'#b58cff'); };
   E.spectPas=function(s){ MULTI.spectSuivre(s); el('muLoin').hidden=true; E.spectTexte(); };
 
@@ -1081,8 +1088,15 @@ MULTI.choix=null;
       if(!el('muFeuille').hidden)E.feuille(false);
       else if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour();
       else if(E.ouvert==='muRecherche')ACTIONS.muAnnuler(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon();
+      else if(E.ouvert==='muPerdu')el('muPerduOk').click(); else if(E.ouvert==='muFin'&&!e.repeat&&Date.now()-(E.ouvT||0)>500)el('muMenu').click(); /* (2026-12-13) ÉCHAP = l'accueil depuis la fin, OK sur « connexion perdue » */
     }
     else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
+    /* (2026-12-13, session JOUABILITÉ, l'ordinateur) ENTRÉE = la touche d'or de l'écran (JOUER, REJOUER, CONTINUER, OK) ; jamais ESPACE (c'est le NITRO : on le
+       martèle encore quand la fin arrive), jamais une touche tenue, jamais dans la demi-seconde où l'écran s'ouvre. */
+    else if(e.key==='Enter'&&!e.repeat&&Date.now()-(E.ouvT||0)>500){
+      const B={muEntree:'muJouerClasse',muFin:'muRejouer',muAband:'muAbandNon',muPerdu:'muPerduOk'}[E.ouvert],b=B&&el(B);
+      if(b&&(E.ouvert!=='muEntree'||el('muFeuille').hidden)&&!b.hidden&&!b.disabled&&!b.classList.contains('off')&&b.offsetParent!==null){ e.preventDefault(); b.click(); }
+    }
   },true);
   /* (2026-12-12, session TÉLÉPHONE) LE CLAVIER DU TÉLÉPHONE : MESURÉ, le champ du pseudo et la plaque restent au-dessus du clavier debout comme couché (ils sont en
      haut de l'écran) ; mais iOS laisse parfois la page remontée une fois le clavier rangé (JOUER coupé en bas) : on la remet en place, comme gameplay/boost-depart.js. */

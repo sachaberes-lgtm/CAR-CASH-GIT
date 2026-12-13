@@ -13486,8 +13486,8 @@ body.muEnCourse #plq{display:none!important}
    (le flow y est coupé : gameplay/frenesie.js, flowMultiOff) ; la colonne de course remonte d'elle-même (multi-ecrans.js : E.calerHud ignore ce qui est caché) */
 body.muEnCourse #flowHud{display:none!important}
 /* (2026-12-12 nuit, Sacha) le point à la couleur de la caisse au-dessus des autres, à toute distance (multi-depart.js : D.etiquettes) ; un liseré sombre pour le lire sur le ciel clair */
-#multi .mdPt{position:absolute;left:0;top:0;width:8px;height:8px;margin-top:-2px;box-shadow:0 0 0 2px #05060f;will-change:transform;pointer-events:none}
-#multi .mdPt.mdLoin{width:6px;height:6px}
+#multi .mdPt{position:absolute;left:0;top:0;width:5px;height:5px;margin-top:-2px;box-shadow:0 0 0 1px #05060f;will-change:transform;pointer-events:none}
+#multi .mdPt.mdLoin{width:4px;height:4px} /* (2026-12-13, session JOUABILITÉ, Sacha : « tu réduis la taille des petits points ») 8 + 2 px de liseré → 5 + 1 ; au loin 6 → 4 */
 #multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} /* (2026-12-12) le compteur de mètres, en petit à côté du pseudo */
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
 @media (min-width:700px) and (min-height:600px){#multi .mdEtiq{font-size:10px;padding:4px 6px}}
@@ -13661,6 +13661,34 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 #multi .muEmChoix button{width:44px;height:44px;border:0;background:rgba(14,10,30,.88);box-shadow:inset 0 0 0 1px rgba(200,184,255,.3),inset 0 1px 0 rgba(255,255,255,.14);font-size:20px;line-height:1;
   clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 #multi .muEmChoix button:active{background:rgba(255,62,200,.3)}
+/* ===== LE PORTAIL À TROIS FEUX (2026-12-13, session JOUABILITÉ, Sacha : « avec le serpent comme c'est là, mais avec 3 feux, de 3 secondes […] en pixels comme le
+   reste de la DA ») — multi/multi-portail.js pose .muPF et .muPFgo sur le voile blanc du serpent (#voileSerpent, hors de #multi). Trois lampes carrées à coins
+   en escalier (--u = un pixel du dessin), éteintes en gris ; chacune s'allume À SA SECONDE (0, 1, 2) en clignotant trois fois, par paliers (steps) : rouge, or,
+   vert. Seule l'opacité bouge : les feux tournent même quand le script bâtit la piste. ===== */
+#voileSerpent .muPFx{display:none;position:absolute;left:50%;top:calc(46% + 52px + 16px);transform:translateX(-50%);gap:calc(var(--u)*2);--u:6px}
+#voileSerpent.muPF .muPFx{display:flex}
+#voileSerpent .muPFx i{position:relative;display:block;flex:none;width:calc(var(--u)*5);height:calc(var(--u)*5);background:#0b0b0b;
+  clip-path:polygon(20% 0,80% 0,80% 20%,100% 20%,100% 80%,80% 80%,80% 100%,20% 100%,20% 80%,0 80%,0 20%,20% 20%)}
+#voileSerpent .muPFx i::before,#voileSerpent .muPFx i::after{content:"";position:absolute;inset:20%}
+#voileSerpent .muPFx i::before{background:#cfcfd6}
+#voileSerpent .muPFx i::after{opacity:0;will-change:opacity;background:linear-gradient(#fff,#fff) 0 0/33.4% 33.4% no-repeat,var(--c)}
+#voileSerpent .muPFx i:nth-child(1){--c:#ff4a64}
+#voileSerpent .muPFx i:nth-child(2){--c:#ffb81e}
+#voileSerpent .muPFx i:nth-child(3){--c:#34d660}
+#voileSerpent.muPFgo .muPFx i::after{animation:muPFa .6s steps(1,end) both}
+#voileSerpent.muPFgo .muPFx i:nth-child(2)::after{animation-delay:1s}
+#voileSerpent.muPFgo .muPFx i:nth-child(3)::after{animation-delay:2s}
+@keyframes muPFa{0%{opacity:0}1%{opacity:1}20%{opacity:.2}40%{opacity:1}60%{opacity:.2}80%,100%{opacity:1}}
+@keyframes muPFs{0%{opacity:0}100%{opacity:1}}
+@media (min-width:900px) and (min-height:560px){#voileSerpent .muPFx{--u:8px}}
+@media (prefers-reduced-motion:reduce){#voileSerpent.muPFgo .muPFx i::after{animation-name:muPFs;animation-duration:.02s}}
+html[data-reduced-motion="1"] #voileSerpent.muPFgo .muPFx i::after{animation-name:muPFs;animation-duration:.02s}
+/* ===== MA PLACE DANS LA TÊTE DU HUD, LE LIEN COUPÉ (2026-12-13, session JOUABILITÉ) : « 0:33  3e / 7 EN VIE » — multi-ecrans.js : E.hud, MULTI.sur.lien ===== */
+#multi .muTete #muRang{font-size:14px;margin-left:2px}
+#multi .muTete #muRang:empty{display:none}
+#multi .muTete #muVie.muHorsL{--tc:#b58cff!important;animation:muTic 1s steps(1) infinite}
+@media (max-height:540px){#multi .muTete #muRang{font-size:12px}}
+@media (min-width:900px) and (min-height:560px){#multi .muTete #muRang{font-size:17px}}
 </style>
 <style id="multi-pouvoirs-css">
 /* ===== LE MULTIJOUEUR, LES FRUITS-POUVOIRS (2026-12-12, Sacha : « que des fruits », « cohérent avec la DA du reste du jeu ») =====
@@ -14338,6 +14366,19 @@ body.touch #multi .muTouche{display:none}
   #multi .muSpectT>#muSpectNouv{flex:1.45 1 0}
   #multi .muSpectT>#muSpectNouv .pxi{display:none}
 }
+/* ======================================================================================================================================================
+   LE GRAND ÉCRAN (2026-12-13, session JOUABILITÉ, Sacha : « que ça soit cool sur mobile, sur PC ») : VU au banc à 1280 x 800, les écrans d'avant et d'après la
+   course gardaient les lettres de 8 à 10 px du téléphone dans une colonne de 960 px, avec la moitié des cartes vide. Ils GROSSISSENT d'un bloc (zoom : la mise
+   en page reste celle de « L'ORDINATEUR », jamais plus étroite que 1000 x 620 une fois grossie). Le HUD de course et la ligne de départ ont leurs propres règles.
+   ====================================================================================================================================================== */
+@media (min-width:1000px) and (min-height:620px){#multi #muFin .muOver{font-size:var(--f5)}} /* « VICTOIRE ! » tient sur sa ligne à côté de la place (son « ! » sortait de la carte) */
+@media (min-width:1250px) and (min-height:780px){#multi .muFond{zoom:1.25}}
+@media (min-width:1560px) and (min-height:960px){#multi .muFond{zoom:1.5}}
+/* (2026-12-13, VU au banc 390 x 844) debout, « 1 234 EN LIGNE » se posait SUR le titre SURVIVANT : il descend sous le titre, à droite de ses trois traits, en petit */
+@media (orientation:portrait) and (max-width:560px){
+  #multi #muEntree .muHaut{position:relative}
+  #multi #muEntree .muEnLigneE{position:absolute;right:0;bottom:-8px;padding:2px 6px;font-size:var(--f0)}
+}
 </style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
      Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css
@@ -14519,7 +14560,7 @@ body.touch #multi .muTouche{display:none}
       <div class="modB"><button class="pbtn pb-gold wide" id="muPerduOk">OK</button></div>
     </div>
   </div>
-  <div id="muCourse"><div class="muTete" id="muTete"><i class="muIco muBombe"></i><span class="muEcr" id="muCoup"></span><span class="muEcp" id="muVie"></span></div>
+  <div id="muCourse"><div class="muTete" id="muTete"><i class="muIco muBombe"></i><span class="muEcr" id="muCoup"></span><span class="muEcr" id="muRang"></span><span class="muEcp" id="muVie"></span></div>
     <div id="muLignes"></div><div class="muFil" id="muFil"><span class="muEcp"></span></div></div>
   <div id="muVign"></div>
   <!-- ÉLIMINÉ : une bande de cinéma en travers de l'image, les lettres du HUD en rouge, la place en or (« 5e SUR 8 »), la cause -->
@@ -26479,6 +26520,7 @@ function pveSort(){const tok=PVE.tok,so=PVE.so;PVE.g=null;PVE.so=null;PVE.ph=0;P
   PVE.libT=performance.now()+800;
   const chOk=PVE.chOk;PVE.chOk=false;
   if(PORTV.att===tok){PORTV.att=0;PORTV.vol=false;if(so)so();}
+  try{if(MULTI&&MULTI.PF)MULTI.PF.leve();}catch(e){} /* (2026-12-13) le voile des trois feux du multi se lève ici, avec la caisse rendue */
   {const A=PVE.ann.splice(0),ok=!PVE.annJette&&!PVE.mort&&started&&!gameOver&&mode!=='boom';PVE.annJette=false; /* LES ANNONCES DU NIVEAU (bannière, musique, porte de l'orbite) : retenues pendant l'étalement, elles partent à l'ouverture du voile — jamais sur une partie finie */
    if(ok)for(const f of A){try{f();}catch(e){console.warn('annonce',e);}}PVE.regles.push([PVE.mort?'mort':'ok',A.length,ok?1:0]);if(PVE.regles.length>12)PVE.regles.shift();}
   if(chOk){CHAUFFE_R.t=0;ccConstr('chauffe');}} /* la chauffe du monde neuf est FAITE (sous le voile, par morceaux) : la passe entière de la 1re image (CHAUFFE_R.t) n'aurait plus rien à monter */
@@ -26491,6 +26533,7 @@ function pveSort(){const tok=PVE.tok,so=PVE.so;PVE.g=null;PVE.so=null;PVE.ph=0;P
 function pveTick(now){ /* (loop) vrai : cette image est celle de la construction */
   if(!PVE.ph)return false;
   const t00=performance.now(),mort=!started||gameOver||mode==='boom';if(mort)PVE.mort=true;
+  if(PVE.ph===4){if(mort||!(MULTI&&MULTI.PF&&MULTI.PF.attend()))pveSort();return true;} /* (2026-12-13, LE PORTAIL À TROIS FEUX du multi, multi/multi-portail.js) la construction est finie : la boucle reste gelée et la caisse tenue jusqu'aux 3 s communes à tous */
   if(!mort&&(paused||document.hidden)){if(!PVE.tz)PVE.tz=t00;return true;} /* suspendu */
   if(PVE.tz){const d9=t00-PVE.tz;PVE.tz=0;PVE.t0+=d9;PVE.v0+=d9;PVE.sus++;PVE.susMs+=d9;}
   const pr9=PVE.ph===1&&PVE.prem&&pvePrebReste(),t0=performance.now(),lim=t0+(pr9&&PVE.ser?PREBF.voileGros:PVE.tr); /* le reste du pré-bâti sous le serpent (rien ne se dessine) : des tranches de 45 ms, comme l'attente d'avant (prebRetient) */
@@ -26503,7 +26546,7 @@ function pveTick(now){ /* (loop) vrai : cette image est celle de la construction
   else if(PVE.ph===3){if(pveVide(lim))fini=true;} /* sous le voile encore : les tâches remises pendant la construction (la carte postale du portail suivant, la jade qu'on quitte) et la route d'avant */
   const d=performance.now()-t0;PVE.n++;PVE.act+=d;if(d>PVE.mx)PVE.mx=d;
   try{if(d>8&&MG.lent)MG.lent('PV:etale',d);}catch(e){} /* la boîte de vol : les tranches sous le voile (Q « PV:etale » : nombre, total, pire) */
-  if(fini)pveSort();
+  if(fini){if(!mort&&MULTI&&MULTI.on&&MULTI.PF&&MULTI.PF.attend())PVE.ph=4;else pveSort();} /* (2026-12-13) en course à plusieurs : pas avant les 3 s des trois feux (ph 4) */
   return true;}
 /* LES LIBÉRATIONS DIFFÉRÉES : la route d'avant (géométries) n'est plus rendue au GPU dans l'image du passage — elle l'est après, quelques-unes par image (PVE.lib, pveLib). */
 function pveLib(now){if(PVE.ph||now-PVE.libT<0)return;
@@ -26527,7 +26570,7 @@ window.dbgPortvCas=function(k){ /* (banc, 2e tour) l'état de la partie et de l'
   const mi=renderer.info,me=mi.memory;
   return {ph:PVE.ph,mort:PVE.mort,suspendu:!!PVE.tz,started:started,gameOver:gameOver,paused:paused,mode:mode,s:Math.round(s),L:Math.round(L),att:PORTV.att,vol:PORTV.vol,lieu:LVL.cur?(LVL.cur.carte||LVL.cur.id):null,
     jf:JF.lim===Infinity?'inf':'fini',pvd:{tC:Math.round(PVD.tC),att:PVD.att,urg:PVD.urg,lache:PVD.lache},prebEtat:PREB.W?(PREB.fait?'pret':'cours'):'',echecs:PREB.echecs,apres:PVE.apres.length,lib:PVE.lib.length,geo:me.geometries,tex:me.textures,progs:(mi.programs||[]).length,kmh:Math.round(vKmh())};};
-window.dbgPortvEtale=function(){return {mort:PVE.mort,suspendu:!!PVE.tz,suspensions:PVE.sus,annRetenues:PVE.ann.length,regles:PVE.regles.slice(),voileDepuis:PVE.ph?Math.round(performance.now()-PVE.v0):0,on:PORTV_ON,enCours:PVE.ph,tr:PVE.tr,chauffe:PVE.chauffe,derniers:PVE.ms.slice(),aLiberer:PVE.lib.length,liberees:PVE.libN};};
+window.dbgPortvEtale=function(){return {ph:PVE.ph,mort:PVE.mort,suspendu:!!PVE.tz,suspensions:PVE.sus,annRetenues:PVE.ann.length,regles:PVE.regles.slice(),voileDepuis:PVE.ph?Math.round(performance.now()-PVE.v0):0,on:PORTV_ON,enCours:PVE.ph,tr:PVE.tr,chauffe:PVE.chauffe,derniers:PVE.ms.slice(),aLiberer:PVE.lib.length,liberees:PVE.libN};};
 /* LE DÉPART SANS LA MAP D'EN FACE (lot portv ; jadeprebati.md « hors des fichiers permis ») : la liaison des programmes de la map d'en face (prebLie) et son pré-bâti
    partaient dès la 1re image de la course (au départ, l'écran pivote, le téléphone chauffe, la caisse s'élance). Désormais rien avant PVD.s (7) secondes de COURSE
    (pause exclue), SAUF si le budget ne suffirait plus : on attend seulement si, après l'attente, le reste estimé du travail (PREB_CPU de cette map, ×1,15) tient
@@ -85133,6 +85176,7 @@ function portVoileSort(ms){ms=Math.max(ms,560-(performance.now()-(PORTV.t0||0)))
   clearTimeout(PORTV.tS);PORTV.tS=setTimeout(function(){const e=PORTV.el;if(!e)return;
   e.style.transition='opacity .5s cubic-bezier(.3,.6,.3,1)';e.style.opacity='0';},ms);}
 function portPasseNiveau(){
+  try{if(MULTI&&MULTI.on&&MULTI.PF&&started&&!gameOver&&mode!=='boom')MULTI.PF.depart();}catch(e){} /* (2026-12-13, Sacha : « le même écran de chargement pour tout le monde ») en course à plusieurs : le voile du serpent et ses TROIS FEUX, 3 s pour tous (multi/multi-portail.js) */
   const cub=PCUBE.on; // (2026-10-17) le portail de cubes : on passe PAR LA FENÊTRE (pcVoile) au lieu des feux du départ
   if(cub)pcVoile(mode!=='drive');else portVoile();try{document.dispatchEvent(new Event('cc:portail'));}catch(e){} // (PERF) voir LES SIGNAUX DE CONSTRUCTION
   const soV=function(){if(cub)pcVoileSort(220);else portVoileSort(280);}; /* (lot portv) l'ouverture du voile, après la construction */
@@ -109997,9 +110041,7 @@ MULTI.choix=null;
   E.stats=function(){
     const S=el('muStats'); if(!S)return; let P=null; try{ P=PILOTE.etat(); }catch(e){}
     if(!P||!(P.n>0)){ S.innerHTML=''; return; }
-    const mp=Array.isArray(P.mp)?P.mp[P.c|0]|0:0;
-    S.innerHTML='<span><b>'+(P.n|0)+'</b> COURSE'+((P.n|0)>1?'S':'')+'</span><span><b>'+(P.v|0)+'</b> VICTOIRE'+((P.v|0)>1?'S':'')+'</span><span><b>'+(P.pod|0)+'</b> PODIUM'+((P.pod|0)>1?'S':'')+'</span>'+
-      (mp?'<span>MEILLEURE PLACE '+ORD_CLASSE[P.c|0]+' <b>'+E.rang(mp)+'</b></span>':'');
+    S.innerHTML='<span><b>'+(P.n|0)+'</b> COURSE'+((P.n|0)>1?'S':'')+'</span><span><b>'+(P.v|0)+'</b> VICTOIRE'+((P.v|0)>1?'S':'')+'</span><span><b>'+(P.pod|0)+'</b> PODIUM'+((P.pod|0)>1?'S':'')+'</span>'; /* (2026-12-13, session JOUABILITÉ, Sacha : « tu enlèves des informations ») la « meilleure place de la classe » est partie : trois compteurs sur une ligne */
   };
   /* (13/12/2026, pistes SURVIVANT 65) LES DÉFIS DU JOUR (PILOTE.defisDuJour, multi-recompenses.js) : trois pastilles, la coche quand c'est fait, le prix une fois */
   E.defis=function(){
@@ -110050,9 +110092,10 @@ MULTI.choix=null;
     /* (13/12/2026, pistes SURVIVANT 62) en zone de montée, ma classe annonce le MATCH DE MONTÉE avant JOUER ; (21) la table des points par place de la classe vue */
     let zn=false; try{ zn=c===E.classeVraie()&&PILOTE.zone(); }catch(e){}
     const up=ORD_CLASSE[Math.min(5,k+1)];
-    let pts=''; try{ pts=PILOTE.POINTS[k].map(function(v){ return v>0?'+'+v:v<0?'−'+(-v):'0'; }).join(' '); }catch(e){}
+    /* (2026-12-13, session JOUABILITÉ) la table des huit valeurs (« +28 +20 +14 +8 +2 −4 −8 −12 ») ne se lisait pas : une phrase — jusqu'à quelle place on GAGNE des points */
+    let pts=''; try{ const T9=PILOTE.POINTS[k],np=T9.filter(function(v){ return v>0; }).length; pts=np>0?'TOP '+np+' : TU GAGNES DES POINTS':''; }catch(e){}
     el('muCoupInfo').innerHTML=(zn?'<span class="muMonteI">MATCH DE MONTEE : CLASSE '+up+' · SA PRIME SI TU FINIS SUR LE PODIUM</span>':'8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS')+
-      (pts?'<span class="muPtsT">POINTS 1ER → 8E : '+pts+'</span>':'');
+      (pts?'<span class="muPtsT">'+pts+'</span>':'');
   };
 
   /* ===== LA JAUGE DE CLASSE (2026-12-12 nuit, Sacha : « à chaque partie, il faut qu'il y ait la jauge qui avance ou qui recule de manière stylée, avec du vert ou du
@@ -110279,7 +110322,7 @@ MULTI.choix=null;
   };
   E.montre=function(id){
     /* (2026-12-13, MULTI ESTHÉTIQUE) un panneau qui S'OUVRE porte .muEntre 1,6 s : ce qui s'y redessine ensuite (le classement pendant l'attente) ne rejoue pas son entrée */
-    if(id&&id!==E.ouvert){ const P0=el(id); P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
+    if(id&&id!==E.ouvert){ E.ouvT=Date.now(); const P0=el(id); P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
     el('muEntree').classList.remove('muDefOuv');
     E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id);
     if(id!=='muEntree')E.feuille(false);
@@ -110576,7 +110619,10 @@ MULTI.choix=null;
     { const ic9=el('muTete').querySelector('.muIco'),d9=r==null?'none':''; if(ic9&&ic9._d!==d9){ ic9._d=d9; ic9.style.display=d9; } }
     /* (13/12/2026, pistes SURVIVANT 33) à deux en vie : « DUEL » et l'écart entre les deux, à la place de « n / 8 EN VIE » */
     const duel=l.length===2&&E.total>2;
-    { const V9=el('muVie'),tv9=duel?'#ffd75e':'#c9bdf0'; if(V9._tc!==tv9){ V9._tc=tv9; V9.style.setProperty('--tc',tv9); } texte(V9,duel?'DUEL · '+Math.round(Math.abs(l[0].d-l[1].d))+' M':E.vivants+' / '+E.total+' EN VIE'); }
+    { const V9=el('muVie'),tv9=duel?'#ffd75e':'#c9bdf0'; if(V9._tc!==tv9){ V9._tc=tv9; V9.style.setProperty('--tc',tv9); } texte(V9,E.horsLigne?'CONNEXION...':duel?'DUEL · '+Math.round(Math.abs(l[0].d-l[1].d))+' M':iMoi>=0&&l.length>1?'/ '+l.length+' EN VIE':E.vivants+' / '+E.total+' EN VIE'); V9.classList.toggle('muHorsL',!!E.horsLigne); }
+    /* (2026-12-13, session JOUABILITÉ) MA PLACE dans la tête, toujours : le classement est caché hors du danger (décision du soir), on ne savait plus où l'on était.
+       « 3e / 7 EN VIE » : l'or en tête, le rouge quand je porte la bombe. Éliminé (spectateur) : « 6 / 8 EN VIE » comme avant. Le lien coupé : « CONNEXION... ». */
+    { const Rg=el('muRang'); if(Rg){ const tr=iMoi>=0&&!duel&&l.length>1&&!E.horsLigne?E.rang(iMoi+1):'',cr=moiDer?'#ff4a64':iMoi===0?'#ffd75e':'#ffffff'; if(Rg._tc!==cr){ Rg._tc=cr; Rg.style.setProperty('--tc',cr); } texte(Rg,tr); } }
     const n=Date.now(),recents=E.sortis.filter(function(s){ return n-s.t<6000; }).slice(-3);
     /* ===== LE CLASSEMENT, CACHÉ HORS DU DANGER (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « le leaderboard, là, il est beaucoup trop gros. Faut qu'il
        s'affiche en transparent seulement quand il y a un joueur qui est sur le point de se faire exploser ») =====
@@ -110718,7 +110764,7 @@ MULTI.choix=null;
     }
     G.innerHTML=L.join('');
   };
-  E.titreFin=function(t,c){ const T=el('muFinT'); T.style.setProperty('--tc',c||'#fff'); texte(T,t); };
+  E.titreFin=function(t,c){ const T=el('muFinT'); T.style.setProperty('--tc',c||'#fff'); texte(T,String(t==null?'':t).replace(/ ([!?])/g,'\u00a0$1')); }; /* (2026-12-13) l'espace insécable : « VICTOIRE ! » se coupait avant le « ! » (ordinateur) */
   /* (2026-12-13, MULTI ESTHÉTIQUE) LA CARTE RÉSULTAT : ta place en grand (l'or au 1er, l'argent, le bronze ; rouge quand on attend, éliminé), « / 8 », le titre et
      une phrase qui dit COMMENT (plus « Tu finis 3e sur 8 » : la place est écrite en grand juste à côté) */
   const COUL_RANG={1:'#ffd75e',2:'#dfe6f5',3:'#e09a5e'};
@@ -110892,6 +110938,11 @@ MULTI.choix=null;
   MULTI.sur.choc=(function(av){ return function(d){ if(typeof av==='function')try{ av(d); }catch(e){} try{ E.bandeauChoc(d); }catch(e){} }; })(MULTI.sur.choc);
   MULTI.sur.chanceMu=function(){ E.annonce('SECONDE CHANCE !',2400,'#5ee6ff'); };
   MULTI.sur.aspiration=function(id){ const n=Date.now(); if(n-(E.aspA||0)<6000)return; E.aspA=n; E.annonce('ASPIRATION · '+E.nom(id),1100,'#9fe8ff'); };
+  /* (2026-12-13, session JOUABILITÉ ; VERIF-MULTI-MOBILE : « rien à l'écran pendant une coupure réseau ») MON lien coupé en course : la tête du HUD le dit
+     (« CONNEXION... », violet, qui clignote) tant que la reprise n'a pas abouti, et le fil annonce la coupure puis le retour. */
+  MULTI.sur.lien=function(e){ if(!(MULTI.on&&E.parti)){ E.horsLigne=false; return; }
+    if(e==='coupe'&&!E.horsLigne){ E.horsLigne=true; E.annonce('CONNEXION PERDUE · ON TE RECONNECTE',4000,'#b58cff'); E.hud(); }
+    else if(e==='ouvert'&&E.horsLigne){ E.horsLigne=false; E.annonce('CONNEXION RETABLIE',1800,'#5ee37a'); E.hud(); } };
   MULTI.sur.lienPilote=function(m){ if(!m||!MULTI.on)return; const A=MULTI.autres[m.id]; if(!A||!A.vivant)return; E.hudCle=''; E.annonce(E.nom(m.id)+(m.ok?' EST REVENU':' : CONNEXION PERDUE'),2200,m.ok?'#9fe8ff':'#b58cff'); };
   E.spectPas=function(s){ MULTI.spectSuivre(s); el('muLoin').hidden=true; E.spectTexte(); };
 
@@ -110993,8 +111044,15 @@ MULTI.choix=null;
       if(!el('muFeuille').hidden)E.feuille(false);
       else if(E.ouvert==='muChoix')ACTIONS.muChoixRetour(); else if(E.ouvert==='muEntree')ACTIONS.muEntreeRetour();
       else if(E.ouvert==='muRecherche')ACTIONS.muAnnuler(); else if(E.ouvert==='muAband')ACTIONS.muAbandNon();
+      else if(E.ouvert==='muPerdu')el('muPerduOk').click(); else if(E.ouvert==='muFin'&&!e.repeat&&Date.now()-(E.ouvT||0)>500)el('muMenu').click(); /* (2026-12-13) ÉCHAP = l'accueil depuis la fin, OK sur « connexion perdue » */
     }
     else if(E.ouvert==='muSpect'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); E.spectPas(e.key==='ArrowLeft'?-1:1); }
+    /* (2026-12-13, session JOUABILITÉ, l'ordinateur) ENTRÉE = la touche d'or de l'écran (JOUER, REJOUER, CONTINUER, OK) ; jamais ESPACE (c'est le NITRO : on le
+       martèle encore quand la fin arrive), jamais une touche tenue, jamais dans la demi-seconde où l'écran s'ouvre. */
+    else if(e.key==='Enter'&&!e.repeat&&Date.now()-(E.ouvT||0)>500){
+      const B={muEntree:'muJouerClasse',muFin:'muRejouer',muAband:'muAbandNon',muPerdu:'muPerduOk'}[E.ouvert],b=B&&el(B);
+      if(b&&(E.ouvert!=='muEntree'||el('muFeuille').hidden)&&!b.hidden&&!b.disabled&&!b.classList.contains('off')&&b.offsetParent!==null){ e.preventDefault(); b.click(); }
+    }
   },true);
   /* (2026-12-12, session TÉLÉPHONE) LE CLAVIER DU TÉLÉPHONE : MESURÉ, le champ du pseudo et la plaque restent au-dessus du clavier debout comme couché (ils sont en
      haut de l'écran) ; mais iOS laisse parfois la page remontée une fois le clavier rangé (JOUER coupé en bas) : on la remet en place, comme gameplay/boost-depart.js. */
@@ -112114,6 +112172,50 @@ MULTI.arreter=function(){ try{ EM.vider(); }catch(e){} return arret0.apply(this,
 window.dbgEmote=function(k,id){ k=EM.K[k]?k:'salut'; if(!id){ const A=Object.values(MULTI.autres).find(function(X){ return X.vu&&X.maille&&X.maille.visible; }); id=A?A.id:(MULTI.moi&&MULTI.moi.id); } EM.montrer(id,k); return id||null; };
 window.dbgEmotes=function(){ return {on:EM.on,ouvert:EM.ouvert,bouton:!!(btn&&btn._vu),bulles:Object.keys(EM.bulles).filter(function(id){ return Date.now()<EM.bulles[id].fin; }),bombe:bombeId,mes:Object.assign({},EM.mes)}; };
 })();
+/* ===== LE MULTIJOUEUR, LE PORTAIL À TROIS FEUX (2026-12-13, session JOUABILITÉ, Sacha : « quand on passe un portail et qu'on change de map, il y a un écran de
+   chargement, des fois. Il faut que l'écran de chargement il soit le même pour tout le monde […] avec le serpent comme c'est là, mais avec 3 feux, de 3 secondes.
+   Comme ça, il n'y a pas de jaloux, il n'y a pas un mec qui a plus de chargement qu'un autre. Il faut qu'il envoie le feu, qu'il clignote, et qu'il laisse
+   3 secondes […] avec 3 notes de plus en plus aiguës, comme un départ de course […] fais-la simple, mais en pixels comme le reste de la DA ») =====
+   AVANT : en course à plusieurs, chaque joueur bâtissait la map d'en face à la vitesse de SA machine (0,3 s sur un bon ordinateur, plusieurs secondes sur un
+   téléphone chaud) ; le voile du serpent ne paraissait que si l'attente passait 0,4 s. Le plus rapide repartait donc le premier.
+   MAINTENANT, en course à plusieurs seulement (MULTI.on ; le solo ne change pas d'un bit) : MULTI.PF
+     · depart()  (gameplay/portail-passage.js : portPasseNiveau) pose TOUT DE SUITE le voile blanc du serpent noir (voileSerpent, la règle de Sacha : noir sur
+                 blanc pour une transition), avec trois feux en pixels sous le serpent : rouge à 0 s, or à 1 s, vert à 2 s — chacun clignote en s'allumant — et
+                 trois notes du bip du jeu (ui.bip) qui montent (0, +5, +12 demi-tons), écrites d'avance sur l'horloge audio (elles tombent juste même quand le
+                 script bâtit la piste). Les feux sont du CSS (opacité) : ils tournent pendant que le script travaille, comme le serpent.
+     · attend()  (moteur/piste-prebati.js : pveTick) vrai tant que les 3 s ne sont pas passées : la construction finie, la boucle RESTE gelée et la caisse tenue
+                 (PVE.ph 4) jusqu'à DUREE. Une machine qui met plus de 3 s attend la fin de sa construction, pas plus (on ne peut pas faire mieux).
+     · leve()    (pveSort) le voile se lève : tout le monde repart 3 s après avoir touché le portail.
+   Une veille (toutes les 120 ms) lève le voile si le passage a fini par un autre chemin (`?sans=portv`, course quittée, mort). `?sans=portfeu` : comme avant.
+   Banc : window.dbgMuPortail() joue les trois feux sans portail (3 s) et rend l'état. */
+MULTI.PF={DUREE:3000,ON:!/[?&]sans=[^&]*\bportfeu\b/.test(location.search),on:false,t0:0,n:0,veille:0,
+  attend:function(){ return this.on&&performance.now()-this.t0<this.DUREE; },
+  depart:function(essai){
+    if(!this.ON||(!essai&&!MULTI.on))return false;
+    const PF=this; PF.on=true; PF.t0=performance.now(); PF.n++;
+    try{ voileSerpent(true); }catch(e){}
+    const v=document.getElementById('voileSerpent');
+    if(v){ let f=v.querySelector('.muPFx');
+      if(!f){ f=document.createElement('div'); f.className='muPFx'; f.innerHTML='<i></i><i></i><i></i>'; v.appendChild(f); }
+      v.classList.remove('muPFgo'); void v.offsetWidth; v.classList.add('muPF','muPFgo'); }
+    /* les trois notes, sur l'horloge audio : la 1re tout de suite, les deux autres programmées (o.t, en secondes) */
+    try{ if(typeof sfx==='function'){ sfx('ui.bip',{st:0,vol:1,force:true}); sfx('ui.bip',{st:5,vol:2,t:1,force:true}); sfx('ui.bip',{st:12,vol:4,t:2,force:true}); } }catch(e){}
+    clearInterval(PF.veille);
+    PF.veille=setInterval(function(){
+      let libre=true; try{ libre=!PVE.ph&&!PORTV.att; }catch(e){}
+      if(!PF.on){ clearInterval(PF.veille); return; }
+      if((libre&&!PF.attend())||(!essai&&!MULTI.on)||performance.now()-PF.t0>70000)PF.leve();
+    },120);
+    return true;
+  },
+  leve:function(){
+    if(!this.on)return; this.on=false; clearInterval(this.veille);
+    try{ voileSerpent(false); }catch(e){}
+    const v=document.getElementById('voileSerpent'),n=this.n,PF=this;
+    if(v)setTimeout(function(){ if(!PF.on&&PF.n===n)v.classList.remove('muPF','muPFgo'); },260); /* le voile fond en 200 ms : les feux partent avec lui */
+  }
+};
+window.dbgMuPortail=function(){ const ok=MULTI.PF.depart(true); return {parti:ok,on:MULTI.PF.on,duree:MULTI.PF.DUREE,voile:!!(document.getElementById('voileSerpent')&&document.getElementById('voileSerpent').classList.contains('on'))}; };
 /* ===== LE MULTIJOUEUR, LE PODIUM DE LA VICTOIRE (2026-12-12 nuit, Sacha : « on avait fait une animation de podium quand on gagne normalement, tu t'en souviens » ;
    refait le 2026-12-13, Sacha : « l'animation du podium est nulle et il n'y a pas les vraies voitures ; il faut qu'elle se déclenche que quand on gagne une course ») =====
    SEULEMENT QUAND JE GAGNE (1er d'une course à 2 voitures ou plus) : avant le classement, une cérémonie d'environ 10 s, puis l'écran de fin habituel.

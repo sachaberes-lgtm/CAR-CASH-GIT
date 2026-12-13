@@ -171,8 +171,8 @@ body.muEnCourse #plq{display:none!important}
    (le flow y est coupé : gameplay/frenesie.js, flowMultiOff) ; la colonne de course remonte d'elle-même (multi-ecrans.js : E.calerHud ignore ce qui est caché) */
 body.muEnCourse #flowHud{display:none!important}
 /* (2026-12-12 nuit, Sacha) le point à la couleur de la caisse au-dessus des autres, à toute distance (multi-depart.js : D.etiquettes) ; un liseré sombre pour le lire sur le ciel clair */
-#multi .mdPt{position:absolute;left:0;top:0;width:8px;height:8px;margin-top:-2px;box-shadow:0 0 0 2px #05060f;will-change:transform;pointer-events:none}
-#multi .mdPt.mdLoin{width:6px;height:6px}
+#multi .mdPt{position:absolute;left:0;top:0;width:5px;height:5px;margin-top:-2px;box-shadow:0 0 0 1px #05060f;will-change:transform;pointer-events:none}
+#multi .mdPt.mdLoin{width:4px;height:4px} /* (2026-12-13, session JOUABILITÉ, Sacha : « tu réduis la taille des petits points ») 8 + 2 px de liseré → 5 + 1 ; au loin 6 → 4 */
 #multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} /* (2026-12-12) le compteur de mètres, en petit à côté du pseudo */
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
 @media (min-width:700px) and (min-height:600px){#multi .mdEtiq{font-size:10px;padding:4px 6px}}
@@ -346,4 +346,32 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 #multi .muEmChoix button{width:44px;height:44px;border:0;background:rgba(14,10,30,.88);box-shadow:inset 0 0 0 1px rgba(200,184,255,.3),inset 0 1px 0 rgba(255,255,255,.14);font-size:20px;line-height:1;
   clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 #multi .muEmChoix button:active{background:rgba(255,62,200,.3)}
+/* ===== LE PORTAIL À TROIS FEUX (2026-12-13, session JOUABILITÉ, Sacha : « avec le serpent comme c'est là, mais avec 3 feux, de 3 secondes […] en pixels comme le
+   reste de la DA ») — multi/multi-portail.js pose .muPF et .muPFgo sur le voile blanc du serpent (#voileSerpent, hors de #multi). Trois lampes carrées à coins
+   en escalier (--u = un pixel du dessin), éteintes en gris ; chacune s'allume À SA SECONDE (0, 1, 2) en clignotant trois fois, par paliers (steps) : rouge, or,
+   vert. Seule l'opacité bouge : les feux tournent même quand le script bâtit la piste. ===== */
+#voileSerpent .muPFx{display:none;position:absolute;left:50%;top:calc(46% + 52px + 16px);transform:translateX(-50%);gap:calc(var(--u)*2);--u:6px}
+#voileSerpent.muPF .muPFx{display:flex}
+#voileSerpent .muPFx i{position:relative;display:block;flex:none;width:calc(var(--u)*5);height:calc(var(--u)*5);background:#0b0b0b;
+  clip-path:polygon(20% 0,80% 0,80% 20%,100% 20%,100% 80%,80% 80%,80% 100%,20% 100%,20% 80%,0 80%,0 20%,20% 20%)}
+#voileSerpent .muPFx i::before,#voileSerpent .muPFx i::after{content:"";position:absolute;inset:20%}
+#voileSerpent .muPFx i::before{background:#cfcfd6}
+#voileSerpent .muPFx i::after{opacity:0;will-change:opacity;background:linear-gradient(#fff,#fff) 0 0/33.4% 33.4% no-repeat,var(--c)}
+#voileSerpent .muPFx i:nth-child(1){--c:#ff4a64}
+#voileSerpent .muPFx i:nth-child(2){--c:#ffb81e}
+#voileSerpent .muPFx i:nth-child(3){--c:#34d660}
+#voileSerpent.muPFgo .muPFx i::after{animation:muPFa .6s steps(1,end) both}
+#voileSerpent.muPFgo .muPFx i:nth-child(2)::after{animation-delay:1s}
+#voileSerpent.muPFgo .muPFx i:nth-child(3)::after{animation-delay:2s}
+@keyframes muPFa{0%{opacity:0}1%{opacity:1}20%{opacity:.2}40%{opacity:1}60%{opacity:.2}80%,100%{opacity:1}}
+@keyframes muPFs{0%{opacity:0}100%{opacity:1}}
+@media (min-width:900px) and (min-height:560px){#voileSerpent .muPFx{--u:8px}}
+@media (prefers-reduced-motion:reduce){#voileSerpent.muPFgo .muPFx i::after{animation-name:muPFs;animation-duration:.02s}}
+html[data-reduced-motion="1"] #voileSerpent.muPFgo .muPFx i::after{animation-name:muPFs;animation-duration:.02s}
+/* ===== MA PLACE DANS LA TÊTE DU HUD, LE LIEN COUPÉ (2026-12-13, session JOUABILITÉ) : « 0:33  3e / 7 EN VIE » — multi-ecrans.js : E.hud, MULTI.sur.lien ===== */
+#multi .muTete #muRang{font-size:14px;margin-left:2px}
+#multi .muTete #muRang:empty{display:none}
+#multi .muTete #muVie.muHorsL{--tc:#b58cff!important;animation:muTic 1s steps(1) infinite}
+@media (max-height:540px){#multi .muTete #muRang{font-size:12px}}
+@media (min-width:900px) and (min-height:560px){#multi .muTete #muRang{font-size:17px}}
 </style>
