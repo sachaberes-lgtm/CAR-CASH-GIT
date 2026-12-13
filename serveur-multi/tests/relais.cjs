@@ -29,7 +29,9 @@ for(const r of routes){
           prec[p.id]=x.e;
         });
         /* deux bots au même endroit au même instant (clones) */
-        const vus=P.filter(function(p){ return !p.mort&&tc>5000; }).map(function(p){ return prec[p.id]; });
+        /* (13/12, les 3 s du portail) deux bots arrivés à moins de 3 s l'un de l'autre attendent à la même entrée de piste, comme deux joueurs tenus sous le
+           voile : ce ne sont pas des clones. On ne compte que les bots qui roulent. */
+        const vus=P.filter(function(p){ return !p.mort&&!p.portail&&tc>5000; }).map(function(p){ return prec[p.id]; });
         for(let i=0;i<vus.length;i++)for(let j=i+1;j<vus.length;j++){ const a=vus[i],b=vus[j]; if(a&&b&&a[0]===b[0]&&Math.hypot(a[2]-b[2],a[3]-b[3],a[4]-b[4])<.5)clones++; }
         if(!vivants)break;
       }
