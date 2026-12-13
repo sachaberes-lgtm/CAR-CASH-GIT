@@ -201,6 +201,7 @@ MULTI.D=(function(){
       dehors.forEach(function(o){ if(o.parent)o.parent.remove(o); });
       try{ D.souder(PV); }catch(e){ D.soudeErr=String(e&&e.message||e).slice(0,160); } { const q=D.soude.modeles[D.soude.modeles.length-1]; if(q&&q.id==null)q.id=id; } /* AVANT les mandataires d'ombre : ils sont cuits sur les pièces soudées */
       try{ if(typeof MOBA_modele==='function')MOBA_modele(G); }catch(e){} /* l'ombre de ses copies en un minimum de dessins (voitures/moba-ombre.js) */
+      try{ lodBatir(PV); }catch(e){ D.lodErr=String(e&&e.message||e).slice(0,160); } /* (13/12, optimisation ultime) son maillage unique du lointain, APRÈS les mandataires d'ombre : aucun n'est cuit dessus */
     }catch(e){ G=null; D.vraieErr=String(e&&e.message||e).slice(0,160); }
     VRAIES[cle]=G; return G;
   };
@@ -211,7 +212,7 @@ MULTI.D=(function(){
     /* (13/12) ids : [{v, h}] (la voiture et l'habit) — ou de simples index de CARS (un appel d'avant) */
     ids=ids.map(function(x){ return (x&&typeof x==='object')?x:{v:x,h:null}; }); const cles=ids.map(function(x){ return MULTI.cleHabit(x.v,x.h); });
     { const k9=Object.keys(VRAIES); if(k9.length>12)k9.forEach(function(k){ if(cles.indexOf(k)>=0)return; const T=VRAIES[k]; delete VRAIES[k];
-      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); ((typeof MOBA_mods==='function'&&MOBA_mods(T))||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
+      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ if(m.userData&&m.userData.lodCommun)return; m.dispose(); }); }); ((typeof MOBA_mods==='function'&&MOBA_mods(T))||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
     ids.forEach(function(x,i){ if(CARS[x.v]&&!CARS[x.v].retire&&VRAIES[cles[i]]===undefined){ D.vraie(x.v,x.h); n++; } });
     if(n)try{ buildCar(CARS[level]); }catch(e){}
   };
@@ -229,34 +230,96 @@ MULTI.D=(function(){
      Au téléphone seulement (ALLEGE) ; la caméra qui suit un pilote (spectateur, gros plans de la grille) reste près : tout y est. `?lodautres=0` = comme avant ;
      `dbgLodAutres()` : les pièces écartées par caisse, les bascules. */
   const LOD={on:allege()&&!/[?&]lodautres=0\b/.test(location.search),R:.3,PRES:62,LOIN:72,bascules:0};
+  /* ===== LES AUTRES, TRÈS LOIN, EN UN SEUL MAILLAGE (2026-12-13, Sacha : « optimisation ultime » ; AUDIT-PERF-MULTI piste 1) =====
+     Au-delà de 72 m une rivale gardait 9 à 11 appels de dessin (une soudure par matière, les vitres, les feux). Au-delà de LODV.LOIN mètres (elle fait moins de
+     ~30 pixels sur un téléphone), toute la caisse devient UN maillage : les pièces immobiles du pivot fondues une fois par MODÈLE (lodBatir, après D.souder et
+     les mandataires d'ombre), positions et normales seulement, la couleur de chaque matière cuite par sommet (les vitres en opaque sombre), sous UNE matière
+     Lambert commune à toutes les rivales. Les miettes (rayon < LOD.R) et les plaques n'y entrent pas. Restent à part : les lueurs additives (ce qu'on voit de
+     loin la nuit), les ailes et ailerons (sortis en vol), les mandataires d'ombre (l'ombre ne change pas). Il est posé dans le pivot des chocs (il suit roulis
+     et tonneau), `layers.mask` à 0 de près ; la bascule ne touche QUE les `layers` (jamais `visible` : ailes, flammes, étiquettes et auras le lisent), entrée à
+     100 m, retour sous 88 m, et rien ne bascule pendant une chute ou un tonneau (sauf retour franc sous LOD.PRES : la caméra qui vient suivre ce pilote).
+     Précompilé avec la grille : renderer.compile (three r128) parcourt toute la scène, `layers` à 0 compris.
+     Au téléphone seulement (ALLEGE). `?sans=lodloin` = comme avant ; `?lodteinte=0.8` assombrit la couleur cuite ; `dbgLodAutres()` : tres, bascules, triangles. */
+  const LODV={on:LOD.on&&!/[?&]sans=[^&]*lodloin/.test(location.search),PRES:88,LOIN:100,K:Math.max(.2,Math.min(1.5,parseFloat((/[?&]lodteinte=([\d.]+)/.exec(location.search)||[])[1])||1)),bascules:0,modeles:0,tri:0,mat:null};
+  const lodBatir=function(PV){
+    if(!LODV.on||!PV)return;
+    PV.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(PV.matrixWorld).invert(), s0=PV.matrixWorld.getMaxScaleOnAxis()||1, L=[]; let n=0;
+    const visite=function(o){
+      const u=o.userData||{};
+      if(u.aileMulti||u.aileronMulti||!o.visible||u.mobaOmbre||u.sol||u.plaque)return; /* animé en vol, caché, ombre, lueur au sol, plaque : ni lui ni ce qu'il porte */
+      const gg=o.geometry;
+      if(o!==PV&&o.isMesh&&!o.isInstancedMesh&&gg&&gg!==jetGeo&&gg.attributes&&gg.attributes.position){
+        const m=Array.isArray(o.material)?o.material[0]:o.material;
+        if(m&&m.visible!==false&&m.blending!==THREE.AdditiveBlending){
+          if(!gg.boundingSphere)gg.computeBoundingSphere();
+          if(gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0>=LOD.R){ const c=gg.index?gg.index.count:gg.attributes.position.count; L.push([gg,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),o,c]); n+=c; } } }
+      for(const ch of o.children)visite(ch);
+    };
+    visite(PV); if(!n)return;
+    const P=new Float32Array(n*3), Nn=new Float32Array(n*3), Cc=new Float32Array(n*3), V=new THREE.Vector3(), NM=new THREE.Matrix3(), col=new THREE.Color(); let o=0, gros=0, masque=1;
+    const teinte=function(m){ /* la couleur d'une matière, lueur propre comprise ; une vitre devient opaque et sombre */
+      col.setRGB(.5,.5,.5); if(m&&m.color)col.copy(m.color);
+      if(m&&m.emissive){ const k=m.emissiveIntensity==null?1:m.emissiveIntensity; col.r+=m.emissive.r*k; col.g+=m.emissive.g*k; col.b+=m.emissive.b*k; }
+      if(m&&m.transparent)col.multiplyScalar(.6);
+      return [Math.min(1,col.r*LODV.K),Math.min(1,col.g*LODV.K),Math.min(1,col.b*LODV.K)]; };
+    for(const e of L){
+      const g=e[0], mx=e[1], me=e[2], cnt=e[3], ix=g.index?g.index.array:null, ap=g.attributes.position, an=g.attributes.normal, flip=mx.determinant()<0, ms=me.material;
+      if(cnt>gros){ gros=cnt; masque=me.layers.mask; } /* le calque de la plus grosse pièce : la carrosserie */
+      NM.getNormalMatrix(mx);
+      const multi=Array.isArray(ms), T9=multi?ms.map(teinte):null, grp=multi&&g.groups&&g.groups.length?g.groups:null; let t=multi?T9[0]:teinte(ms);
+      for(let i=0;i<cnt;i++){
+        const r=i%3, j=flip?(r===1?i+1:r===2?i-1:i):i, v=ix?ix[j]:j, d=(o+i)*3; /* miroir : l'ordre des sommets se retourne (comme fusGeo) */
+        if(grp&&r===0)for(let q=0;q<grp.length;q++)if(i>=grp[q].start&&i<grp[q].start+grp[q].count){ t=T9[grp[q].materialIndex]||T9[0]; break; }
+        V.fromBufferAttribute(ap,v).applyMatrix4(mx); P[d]=V.x; P[d+1]=V.y; P[d+2]=V.z;
+        if(an)V.fromBufferAttribute(an,v).applyMatrix3(NM).normalize(); else V.set(0,1,0);
+        Nn[d]=V.x; Nn[d+1]=V.y; Nn[d+2]=V.z; Cc[d]=t[0]; Cc[d+1]=t[1]; Cc[d+2]=t[2]; }
+      o+=cnt; }
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(P,3)); geo.setAttribute('normal',new THREE.BufferAttribute(Nn,3)); geo.setAttribute('color',new THREE.BufferAttribute(Cc,3));
+    geo.computeBoundingSphere(); geo.userData.multiGarde=1;
+    if(!LODV.mat){ LODV.mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}); LODV.mat.userData.multiGarde=1; LODV.mat.userData.lodCommun=1; } /* UNE matière pour toutes les rivales, jamais libérée */
+    const M=new THREE.Mesh(geo,LODV.mat); M.name='lod loin'; M.castShadow=false; M.receiveShadow=false; M.matrixAutoUpdate=false; M.userData.lodVrai=1; M.userData.lodM=masque; M.userData.noShadow=true; M.layers.mask=0;
+    PV.add(M); LODV.modeles++; LODV.tri+=n/3;
+  };
   const lodPrepare=function(g){
     if(!LOD.on)return;
-    g.updateMatrixWorld(true); const s0=g.matrixWorld.getMaxScaleOnAxis()||1, L=[];
-    g.traverse(function(o){
-      if(!o.isMesh||o.isInstancedMesh||o.geometry===jetGeo)return; const u=o.userData||{};
-      if(u.mobaOmbre||u.aileMulti||u.aileronMulti)return;
-      const m=Array.isArray(o.material)?o.material[0]:o.material, gg=o.geometry;
-      if(u.sol||(m&&m.blending===THREE.AdditiveBlending))return; /* les lueurs (au sol, halos des feux, flammes) restent : c'est ce qu'on voit encore d'une caisse au loin, la nuit surtout */
-      let det=!!u.plaque;
-      if(!det&&gg&&gg.attributes&&gg.attributes.position){ if(!gg.boundingSphere)gg.computeBoundingSphere(); det=gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0<LOD.R; }
-      if(det){ L.push(o); o.userData.lodM=o.layers.mask; }
-    });
-    g.userData.lodDet=L; g.userData.lodLoin=false;
+    g.updateMatrixWorld(true); const s0=g.matrixWorld.getMaxScaleOnAxis()||1, L=[], T=[]; let V=null;
+    const visite=function(o,aile){
+      const u=o.userData||{}; if(u.aileMulti||u.aileronMulti)aile=true;
+      if(o.isMesh&&!o.isInstancedMesh&&o.geometry!==jetGeo&&!u.mobaOmbre){
+        if(u.lodVrai)V=o;
+        else if(!(u.aileMulti||u.aileronMulti)){
+          const m=Array.isArray(o.material)?o.material[0]:o.material, gg=o.geometry;
+          if(!(u.sol||(m&&m.blending===THREE.AdditiveBlending))){ /* les lueurs (au sol, halos des feux, flammes) restent : c'est ce qu'on voit encore d'une caisse au loin, la nuit surtout */
+            let det=!!u.plaque;
+            if(!det&&gg&&gg.attributes&&gg.attributes.position){ if(!gg.boundingSphere)gg.computeBoundingSphere(); det=gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0<LOD.R; }
+            o.userData.lodM=o.layers.mask;
+            if(det){ L.push(o); o.userData.lodDet=1; }
+            if(!aile)T.push(o); } } } /* T : tout ce que le maillage du lointain remplace (les ailes sorties en vol restent) */
+      for(const ch of o.children)visite(ch,aile);
+    };
+    visite(g,false);
+    g.userData.lodDet=L; g.userData.lodLoin=false; g.userData.lodTout=T; g.userData.lodV=LODV.on?V:null; g.userData.lodTres=false;
   };
   const lodImage=function(){
-    if(!LOD.on)return; const cp=camera.position;
-    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g||!g.visible||!g.parent)continue; const L=g.userData.lodDet; if(!L||!L.length)continue;
+    if(!LOD.on)return; const cp=camera.position, Ch=MULTI.C&&MULTI.C.chutes, Tb=MULTI.P&&MULTI.P.tombes;
+    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g||!g.visible||!g.parent)continue; const L=g.userData.lodDet; if(!L)continue;
       const d2=g.position.distanceToSquared(cp), loin=g.userData.lodLoin?d2>LOD.PRES*LOD.PRES:d2>LOD.LOIN*LOD.LOIN;
-      if(loin!==g.userData.lodLoin){ g.userData.lodLoin=loin; LOD.bascules++; for(let i=0;i<L.length;i++){ const o=L[i]; o.layers.mask=loin?0:o.userData.lodM; } } }
+      if(loin!==g.userData.lodLoin){ g.userData.lodLoin=loin; LOD.bascules++; if(!g.userData.lodTres)for(let i=0;i<L.length;i++){ const o=L[i]; o.layers.mask=loin?0:o.userData.lodM; } }
+      const V=g.userData.lodV; if(!V)continue;
+      const tres=g.userData.lodTres?d2>LODV.PRES*LODV.PRES:d2>LODV.LOIN*LODV.LOIN;
+      if(tres!==g.userData.lodTres&&(!((Ch&&Ch[id])||(Tb&&Tb[id]))||d2<LOD.PRES*LOD.PRES)){ /* pas de bascule en pleine chute ou tonneau, sauf retour franc au détail */
+        g.userData.lodTres=tres; LODV.bascules++; const T=g.userData.lodTout;
+        for(let i=0;i<T.length;i++){ const o=T[i]; o.layers.mask=(tres||(loin&&o.userData.lodDet))?0:o.userData.lodM; }
+        V.layers.mask=tres?V.userData.lodM:0; } }
   };
   { const image0=MULTI.image; MULTI.image=function(){ image0.apply(this,arguments); try{ lodImage(); }catch(e){} }; }
   window.dbgLodAutres=function(q){
     if(q==='pieces'){ const o9={}; for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g||!g.userData.lodDet)continue; g.updateMatrixWorld(true); const s0=g.matrixWorld.getMaxScaleOnAxis()||1;
       o9[id+':'+g.userData.vraie]=g.userData.lodDet.map(function(o){ const m=Array.isArray(o.material)?o.material[0]:o.material,gg=o.geometry; if(!gg.boundingSphere)gg.computeBoundingSphere();
-        return [o.name||'',Object.keys(o.userData||{}).filter(function(k){ return k!=='lodM'; }).join(','),(m&&m.type||'').replace('Material',''),m&&m.blending===THREE.AdditiveBlending?'ADD':'',+(gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0).toFixed(2),Math.round((gg.index?gg.index.count:gg.attributes.position.count)/3)]; }); }
+        return [o.name||'',Object.keys(o.userData||{}).filter(function(k){ return k!=='lodM'&&k!=='lodDet'; }).join(','),(m&&m.type||'').replace('Material',''),m&&m.blending===THREE.AdditiveBlending?'ADD':'',+(gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0).toFixed(2),Math.round((gg.index?gg.index.count:gg.attributes.position.count)/3)]; }); }
       return o9; }
-    const r={on:LOD.on,R:LOD.R,pres:LOD.PRES,loin:LOD.LOIN,bascules:LOD.bascules,autres:{}};
-    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g)continue; const d=Math.round(g.position.distanceTo(camera.position)); r.autres[id]={voiture:g.userData.vraie,pieces:g.userData.lodDet?g.userData.lodDet.length:null,loin:!!g.userData.lodLoin,m:d,vu:g.visible}; }
+    const r={on:LOD.on,R:LOD.R,pres:LOD.PRES,loin:LOD.LOIN,bascules:LOD.bascules,tres:{on:LODV.on,pres:LODV.PRES,loin:LODV.LOIN,teinte:LODV.K,bascules:LODV.bascules,modeles:LODV.modeles,tri:Math.round(LODV.tri),err:D.lodErr||null},autres:{}};
+    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g)continue; const d=Math.round(g.position.distanceTo(camera.position)); r.autres[id]={voiture:g.userData.vraie,pieces:g.userData.lodDet?g.userData.lodDet.length:null,loin:!!g.userData.lodLoin,tres:!!g.userData.lodTres,m:d,vu:g.visible}; }
     return r; };
   /* ----- LE CHARGEMENT : l'écran du Survivant, la carte, la grille des pilotes ----- */
   D.charge=function(m){
