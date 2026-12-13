@@ -5,8 +5,8 @@
        qui correspond à sa place). PILOTE.MONTEE points → la classe du dessus, où l'on arrive avec PILOTE.ARRIVEE points. À 0 point, une course qui en
        fait perdre fait descendre, avec PILOTE.CHUTE points dans la classe d'en dessous (atteindre 0 protège donc d'une chute immédiate). En S, les points
        continuent de monter : ce sera le classement.
-     · `SAVE.d.pilote` = {c : la classe (0 = E … 5 = S), p : les points, max : la plus haute classe jamais atteinte (elle débloque les voitures-trophées,
-       carStat('classe')), n : courses, v : victoires, pod : podiums}.
+     · `SAVE.d.pilote` = {c : la classe (0 = E … 5 = S), p : les points, max : la plus haute classe jamais atteinte (elle fait la LIGUE qui débloque les six
+       japonaises : multi/multi-ligue.js, carStat('classe')), n : courses, v : victoires, pod : podiums}.
    Une course Survivant ne compte NI pour le record d'argent du solo, NI pour son Top 10, NI pour le record d'aura (RUNX.multi, posé par runxReset).
    Elle compte pour les missions, les exploits, l'aura totale et le ×2 du jour, comme une partie solo.
    Tout passe par les rappels MULTI.sur.elimine et MULTI.sur.fin (enveloppés ici, après multi-ecrans.js) : rien ne tourne hors d'une course à plusieurs.

@@ -146,12 +146,43 @@
 #multi .muCran:focus-visible{outline:2px solid var(--cl,#fff);outline-offset:2px}
 #multi .muCran.muSel::after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-6px;width:12px;height:8px;background:var(--cl,#fff);
   clip-path:polygon(4px 0,8px 0,8px 4px,12px 4px,12px 8px,0 8px,0 4px,4px 4px)}
+/* (12/12, Sacha) la fiche de la classe touchée : 1er prix et durée de la course */
+#multi .muCran.muVue .muBl{filter:none}
+#multi .muCran.muVue{outline:2px dashed var(--cl,#fff);outline-offset:3px}
+#multi .muFiche{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px auto 0;padding:6px 12px;max-width:100%;width:max-content;border:2px solid var(--cl,#fff);background:rgba(0,0,0,.28)}
+#multi .muFiche:empty{display:none}
+#multi .muFi{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+#multi .muFi small{font-size:var(--f0);letter-spacing:1px;color:var(--tx3)}
+#multi .muFi b{font-size:var(--f1);letter-spacing:1px;color:#fff}
+#multi .muFi b.muFiOr{color:#ffd75e}
+#multi .muFi i{font-style:normal;font-size:var(--f0);color:var(--tx3)}
+#multi .muFiCp{display:none} /* le rythme du couperet est déjà dans la ligne de règle… */
+/* (2026-12-13, Sacha : « un aperçu des voitures déblocables à chaque changement de classe ») la japonaise de la classe touchée, en tête de la fiche (multi-ecrans.js : E.voitureHtml) */
+#multi .muFiche:has(.muFiV){flex-wrap:nowrap;align-items:center;gap:12px}
+#multi .muFiV{display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0}
+#multi .muFiD{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+@media (max-width:519px){#multi .muFiche:has(.muFiV){flex-wrap:wrap;justify-content:center;row-gap:8px}#multi .muFiD{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 14px}} /* téléphone debout : la voiture au-dessus, les chiffres dessous */
+#multi .muVPh{flex:none;display:block;width:64px;height:40px;line-height:0}
+#multi .muVPh img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
+#multi .muVTx{display:flex;flex-direction:column;gap:3px;text-align:left}
+#multi .muVTx b{font-size:var(--f1);letter-spacing:1px;color:var(--cl,#fff)}
+#multi .muVTx i{font-style:normal;font-size:var(--f0);letter-spacing:1px;color:var(--tx3)}
+#multi #muMonteV{line-height:normal}
+#multi .muMoV{display:flex;flex-direction:column;align-items:center;gap:6px;animation:muMonte .4s .7s steps(4) both}
+#multi .muMoV .muVPh{width:220px;height:130px}
+#multi .muMoV .muVTx{align-items:center;text-align:center}
+#multi .muMoV .muVTx b{font-size:var(--f3,14px)}
+@media (orientation:landscape) and (max-height:540px){#multi .muVPh{width:40px;height:24px}#multi .muFiD{flex-direction:row;align-items:baseline;gap:4px 14px}#multi .muFiV .muVTx i{display:none}#multi .muMoV .muVPh{width:160px;height:90px}#multi #muMonte{gap:10px}}
+@media (orientation:landscape) and (max-height:540px){
+  #multi .muFiche{margin-top:6px;padding:4px 10px}
+  #multi .muFiCp{display:flex} /* …sauf couché, peu de hauteur : la fiche prend la place de la ligne de règle, et JOUER reste entier */
+  #multi #muCoupInfo{display:none}}
 #multi .muRegle{margin:16px 0 0;font-size:var(--f0);line-height:2.1;letter-spacing:1px;text-align:center;color:var(--tx3)}
 #multi .muRegle em{font-style:normal;color:var(--tx2)}
 #multi #muEntree .muBas{gap:16px;padding-top:18px}
 #multi .muPrive{align-self:center;min-height:44px;padding-left:18px;padding-right:18px;gap:10px;font-size:var(--f1);letter-spacing:1px}
 #multi .muPrive .pxi{--pxs:2}
-@media (max-width:419px){#multi .muEssai i{display:none}}
+@media (max-width:419px){#multi .muEssai{font-size:7px;letter-spacing:0}} /* (13/12) le titre dit VOIR LES RÉCOMPENSES : il reste, plus petit */
 
 /* la feuille SALLE PRIVÉE : la fenêtre du jeu (#modale), qui monte du bas */
 #multi .muFeuilleV{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;background:rgba(7,5,15,.66);
@@ -253,7 +284,7 @@ body.touch #multi .muTouche{display:none}
 
 /* ---------- LE SPECTATEUR : la course derrière, les touches en bas ---------- */
 #multi #muSpect{justify-content:flex-end;background:linear-gradient(180deg,transparent 55%,rgba(7,5,15,.7))}
-#multi .muOeil{position:absolute;left:50%;top:calc(var(--sT,0px) + 18px);transform:translateX(-50%);gap:8px;height:28px;color:var(--neoC);background:#04222a;box-shadow:0 0 0 1px var(--cyanS)}
+#multi .muOeil{position:absolute;left:50%;top:var(--muY,calc(var(--sT,0px) + 18px)); /* (12/12 nuit, vu à l'ordi : posée à 18 px, elle couvrait la jauge de nitro) sous les jauges, à la hauteur de la colonne */transform:translateX(-50%);gap:8px;height:28px;color:var(--neoC);background:#04222a;box-shadow:0 0 0 1px var(--cyanS)}
 #multi .muOeil .pxi{--pxs:1;color:var(--neoC)}
 #multi .muSpectB{display:flex;flex-direction:column;gap:16px}
 #multi .muSuivi{display:flex;align-items:stretch;gap:12px}
@@ -291,6 +322,10 @@ body.touch #multi .muTouche{display:none}
 #multi .muLig .muR{width:14px;text-align:right}
 #multi .muLig .muC{width:4px;height:11px;background:var(--c)}
 #multi .muLig .muN{max-width:140px;overflow:hidden;white-space:nowrap}
+#multi .muLig .muN{min-width:104px}
+#multi .muLig .muM{margin-left:auto;padding-left:6px;min-width:52px;text-align:right;font-size:9px;color:#9fe8ff;white-space:nowrap;font-variant-numeric:tabular-nums} /* (12/12 nuit, Sacha) le compteur de mètres à côté du pseudo */
+#multi .muLig.muMoi .muM{color:#fff}
+#multi .muLig.muDer .muM{color:#ff8a9c}
 #multi .muLig.muMoi{background:rgba(255,62,200,.34);box-shadow:inset 0 0 0 1px var(--neoM,#ff3ec8)}
 #multi .muLig.muDer{animation:muTic2 1s steps(1) infinite}
 @keyframes muTic2{50%{opacity:.45}}
@@ -410,7 +445,7 @@ body.muEnCourse #plq{display:none!important}
 #multi .mdGrille b{flex:0 0 30px;text-align:center;color:#ffd75e;font-size:1.25em;font-weight:normal}
 #multi .mdGrille .mdP{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #multi .mdGrille i{font-style:normal;font-size:.7em;padding:2px 4px;background:#2b3570}
-#multi .mdGrille small{flex:0 1 auto;font-size:.62em;color:#aeb7e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
+#multi .mdGrille small{flex:0 1 auto;font-size:max(8px,.62em);color:#aeb7e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%} /* (12/12 nuit) 8 px au moins ; à 42 % le nom de la caisse était coupé à l'ordinateur */
 #multi .mdGrille li.mdMoi{background:#243069;box-shadow:inset 6px 0 0 var(--c),0 0 0 2px #ffd75e}
 @media (max-width:520px){#multi .mdGrille{grid-template-columns:1fr}#multi .mdGrille small{display:none}}
 /* les étiquettes au-dessus des autres (multi-depart.js les écarte les unes des autres et des feux) */
@@ -418,6 +453,13 @@ body.muEnCourse #plq{display:none!important}
 #multi .mdEtiq{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:3px 5px;border:2px solid #ff3ec8;background:#141d3a;box-shadow:0 2px 0 #05060f;
   font-size:8px;line-height:1;letter-spacing:.06em;white-space:nowrap;will-change:transform}
 #multi .mdEtiq b{font-weight:normal}
+/* (2026-12-12 nuit, Sacha : « supprime la barre de flow et tout le système de flow en multi ») la barre et ses étiquettes disparaissent en course à plusieurs
+   (le flow y est coupé : gameplay/frenesie.js, flowMultiOff) ; la colonne de course remonte d'elle-même (multi-ecrans.js : E.calerHud ignore ce qui est caché) */
+body.muEnCourse #flowHud{display:none!important}
+/* (2026-12-12 nuit, Sacha) le point à la couleur de la caisse au-dessus des autres, à toute distance (multi-depart.js : D.etiquettes) ; un liseré sombre pour le lire sur le ciel clair */
+#multi .mdPt{position:absolute;left:0;top:0;width:8px;height:8px;margin-top:-2px;box-shadow:0 0 0 2px #05060f;will-change:transform;pointer-events:none}
+#multi .mdPt.mdLoin{width:6px;height:6px}
+#multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} /* (2026-12-12) le compteur de mètres, en petit à côté du pseudo */
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
 @media (min-width:700px) and (min-height:600px){#multi .mdEtiq{font-size:10px;padding:4px 6px}}
 /* l'habillage du départ */
@@ -480,15 +522,16 @@ body.muEnCourse #plq{display:none!important}
 #multi #mdCmd small{display:none}
 #multi #mdCmd kbd{order:-1;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:26px;height:24px;padding:0 6px;font:inherit;font-size:10px;line-height:1;color:#17132b;
   background:#efeafb;border:2px solid #17132b;box-shadow:0 4px 0 #17132b}
-#multi #mdFig em{position:absolute;left:0;right:0;bottom:0;height:3px;background:#05060f;overflow:hidden}
-#multi #mdFig em i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd75e}
-#multi #mdCmd #mdGaz{display:none}
+#multi #mdGaz em{position:absolute;left:0;right:0;bottom:0;height:3px;background:#05060f;overflow:hidden}
+#multi #mdGaz em i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#ffd75e}
+/* (2026-12-12 nuit, Sacha : « comme Mario Kart », « double tap ») UN seul bouton, NITRO, là dès la présentation ; sa jauge montre la nitro, puis la chauffe aux feux */
+#multi #mdGaz.chaud em i{background:#ff5a24}
 #multi #muDepart.feux #mdCmd #mdGaz{display:flex}
 #multi #mdGaz.tenu kbd,#multi #mdCmd button:active:not(:disabled) kbd{transform:translateY(3px);box-shadow:0 1px 0 #17132b;background:#ffd75e}
 #multi #mdCmd button:disabled{opacity:.4;cursor:default}
 /* AU DOIGT (body.touch hors version PC, la détection du jeu : moteur/mobile-tactile.js) : deux touches carrées à la taille des commandes de course, dans les COINS du bas
    (FIGURE à gauche, GAZ à droite, à la place du pouce NITRO, effacé jusqu'au GO) : les voitures restent visibles au milieu. Gaucher : inversées, comme le pouce. */
-html:not(.pcClavier) body.touch #multi #mdCmd{justify-content:space-between;padding:0 calc(var(--hudD,16px) + 8px);bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px)}
+html:not(.pcClavier) body.touch #multi #mdCmd{justify-content:flex-end;padding:0 calc(var(--hudD,16px) + 8px);bottom:calc(var(--ccB,env(safe-area-inset-bottom,0px)) + 16px)}
 html:not(.pcClavier) body.touch.gaucher #multi #mdCmd{flex-direction:row-reverse}
 html:not(.pcClavier) body.touch #multi #mdCmd button{--f:#00b8d9;--fo:#007d99;--fl:#7df3ff;flex-direction:column;justify-content:center;gap:6px;box-sizing:border-box;width:88px;height:88px;padding:0 0 8px;
   background:var(--f);border:4px solid #05060f;box-shadow:inset 0 4px 0 var(--fl),inset 0 -8px 0 var(--fo);
@@ -497,7 +540,7 @@ html:not(.pcClavier) body.touch #multi #mdCmd button{--f:#00b8d9;--fo:#007d99;--
 html:not(.pcClavier) body.touch #multi #mdCmd span{font-size:10px;text-shadow:0 2px 0 #05060f}
 html:not(.pcClavier) body.touch #multi #mdCmd small{display:block;font-size:6px;line-height:1;letter-spacing:0;white-space:nowrap;color:#05060f}
 html:not(.pcClavier) body.touch #multi #mdCmd kbd{display:none}
-html:not(.pcClavier) body.touch #multi #mdFig em{left:10px;right:10px;bottom:10px;height:4px}
+html:not(.pcClavier) body.touch #multi #mdGaz em{left:10px;right:10px;bottom:10px;height:4px}
 html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz{--f:#ff8a24;--fo:#c2520a;--fl:#ffc27a}
 html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu,html:not(.pcClavier) body.touch #multi #mdCmd button:active:not(:disabled){box-shadow:inset 0 6px 0 var(--fo),inset 0 -2px 0 var(--fo);padding-top:6px}
 html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a00;--fl:#fff3c4}
@@ -532,8 +575,10 @@ html[data-reduced-motion="1"] #multi #mdGo.on{opacity:1}
   #mpAnn em{font-size:8px}
   #multi .mdGrille small{font-size:max(8px,.62em);max-width:58%}
   /* SPECTATEUR : l'étiquette quitte le milieu du haut (elle tombait sur la jauge de nitro et sur l'argent) pour le bord droit, sous la touche pause, à la hauteur de la colonne */
-  #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 14px);transform:none;top:var(--muY,calc(var(--sT,0px) + 112px))}
+  #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 14px);transform:none;top:max(var(--muY,0px),calc(var(--sT,0px) + 112px))} /* (12/12 nuit) sans la barre de flow, la colonne remonte : l'étiquette ne la suit pas plus haut que 112 px (elle touchait l'argent et la pause) */
 }
+/* (12/12 nuit, vu au contrôle à 375 px de large) l'étiquette SPECTATEUR touchait la tête de la colonne de 6 px : plus serrée, et collée au bord */
+@media (max-width:400px){#multi .muOeil{right:calc(var(--sR,0px) + 8px);gap:5px;padding:0 7px;letter-spacing:0}}
 /* FIGURE / GAZ au doigt : « -25% NITRO » passe de 6 à 8 px, sur deux lignes ; couché, la touche fait 80 px (à 72, FIGURE dépassait de son cadre) */
 html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.25;letter-spacing:0;white-space:normal;width:min-content;text-align:center}
 @media (max-height:420px){html:not(.pcClavier) body.touch #multi #mdCmd button{width:80px;height:80px;gap:5px}}
@@ -545,8 +590,8 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 }
 /* LA CARTE DU POUVOIR et LA COLONNE : multi-ecrans.js (E.calerCarte) mesure le bord droit et le bas de la colonne (--muColD, --muColB, posés sur <html> : la carte vit hors de #multi).
    Couché : la carte se centre dans ce qui reste À DROITE de la colonne. Debout : elle passe DESSOUS. Elle était écrite sous la colonne, illisible à moitié.
-   (Sous 440 px de haut seulement : le cadre 844 x 475 de l'ordinateur a le même chevauchement sur les cartes longues, mais il ne devait pas changer ici.) */
-@media (orientation:landscape) and (max-height:440px){
+   (12/12 nuit, vu à l'ordinateur : « ANANAS » couvrait les mètres de la colonne) à l'ordinateur aussi, pas seulement sous 440 px de haut. */
+@media (orientation:landscape){
   body.muEnCourse #mpAnn{left:calc((var(--muColD,calc(env(safe-area-inset-left,0px) + 236px)) + 100vw - env(safe-area-inset-right,0px))/2);
     max-width:calc(100vw - env(safe-area-inset-right,0px) - 20px - var(--muColD,calc(env(safe-area-inset-left,0px) + 236px)))}
 }

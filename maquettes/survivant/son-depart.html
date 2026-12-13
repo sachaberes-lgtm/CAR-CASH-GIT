@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SURVIVANT — les sons du départ (page d'écoute)</title>
+<!-- PAGE D'ÉCOUTE (2026-12-12, Sacha : « lance une session de sound design pour le départ »).
+     Elle charge LE MÊME code que le jeu : code/multi/multi-depart-sons.js (les sons du départ), VERSION PRINCIPALE/sfx.js (le lecteur) et
+     sons-banque.js (la banque). Rien n'est copié ici : seuls le bus de sortie (une copie du bus du jeu : compresseur, limiteur) et le petit
+     déroulé des boutons sont à la page. À ouvrir d'un double-clic (ou depuis un serveur posé à la racine du dépôt).
+     Les règles du bouton « JOUE-LE TOI-MÊME » (avant le 3e feu = faux départ ; la chauffe monte en 2,2 s et retombe en 0,5 s ;
+     au GO : 90 % = parfait, 20 % = bon) reprennent celles du jeu (code/multi/multi-depart.js), qui font foi. -->
+<style>
+@font-face{font-family:'PS2P';src:url('../../VERSION%20PRINCIPALE/assets/fonts/pressstart2p.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#0c0a1c;color:#eef;font:15px/1.5 system-ui,'Segoe UI',sans-serif}
+body{padding:22px 16px 60px;display:flex;justify-content:center}
+main{width:100%;max-width:860px}
+h1{font:400 18px/1.5 'PS2P',monospace;color:#ffd75e;text-shadow:0 3px 0 #f24aa0;margin-bottom:6px}
+h2{font:400 11px/1.6 'PS2P',monospace;color:#ff8fdc;margin:26px 0 10px;letter-spacing:.5px}
+p.note{color:#aab;font-size:13.5px;margin-bottom:6px}
+#scene{margin-top:16px;background:#141d3a;border:3px solid #2c2f66;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:14px 22px;align-items:center}
+#feux{display:flex;gap:8px;padding:9px;background:#05060f;border:3px solid #2c2f66}
+#feux i{display:block;width:34px;height:34px;background:#3a0d16;box-shadow:inset 0 0 0 3px #05060f}
+#feux i.on{background:#ff2244;box-shadow:inset 0 0 0 3px #05060f,inset 6px 6px 0 -1px #ffc2cc55}
+#dit{font:400 12px/1.7 'PS2P',monospace;color:#fff;min-height:40px}
+#dit small{display:block;font:13px/1.4 system-ui,sans-serif;color:#aab;margin-top:4px}
+#jaugeL{font:400 9px/1 'PS2P',monospace;color:#aab;text-align:right}
+#jauge{position:relative;height:22px;background:#05060f;border:3px solid #2c2f66}
+#jauge b{position:absolute;left:0;top:0;bottom:0;width:0;background:#ff8a3c}
+#jauge b.plein{background:#ffd75e}
+#jauge u{position:absolute;top:0;bottom:0;width:3px;background:#2c2f66}
+.rang{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+button{font:400 10px/1.5 'PS2P',monospace;color:#fff;background:#231c52;border:3px solid #3b347a;padding:11px 13px;cursor:pointer;touch-action:manipulation;user-select:none}
+button:hover{border-color:#ff3ec8}
+button:active,button.tenu{background:#ff3ec8;border-color:#fff;color:#141d3a}
+button.grand{background:#2a6b3f;border-color:#58d68a;font-size:11px;padding:14px 16px}
+button.rouge{background:#6b1f2d;border-color:#ff5a78}
+button.or{background:#6b5412;border-color:#ffd75e}
+button.nitro{background:#7a3a10;border-color:#ff8a3c;font-size:13px;padding:18px 26px}
+button small{display:block;font:11.5px/1.3 system-ui,sans-serif;color:#cfd3ff;margin-top:3px;font-weight:400}
+button:active small,button.tenu small{color:#141d3a}
+label{color:#aab;font-size:13.5px;display:flex;align-items:center;gap:10px}
+input[type=range]{width:260px;accent-color:#ff8a3c}
+#journal{margin-top:10px;background:#05060f;border:3px solid #2c2f66;padding:10px 12px;font:12.5px/1.55 ui-monospace,Consolas,monospace;color:#9fd;height:132px;overflow:auto;white-space:pre-wrap}
+#alerte{display:none;margin-top:12px;background:#6b1f2d;border:3px solid #ff5a78;padding:10px 12px}
+kbd{font:400 9px 'PS2P',monospace;background:#05060f;border:2px solid #3b347a;padding:3px 6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>SURVIVANT — LES SONS DU DÉPART</h1>
+  <p class="note">Monte le son de l'ordinateur, puis clique. Ce sont les vrais sons du jeu (le même fichier), pas une copie. Les sons de la course (chocs, autres voitures, élimination, fin) sont sur <a href="son-course.html" style="color:#7fe3ff">l'autre page</a>.</p>
+  <div id="alerte"></div>
+
+  <div id="scene">
+    <div id="feux"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="dit">PRÊT<small>Choisis un départ ci-dessous.</small></div>
+    <div id="jaugeL">CHAUFFE</div>
+    <div id="jauge"><b></b><u style="left:20%"></u><u style="left:45%"></u><u style="left:70%"></u><u style="left:90%"></u></div>
+  </div>
+
+  <h2>1 · TOUT LE DÉPART, AU BON RYTHME</h2>
+  <p class="note">Présentation courte, 5 feux (un par seconde), puis le GO. NITRO est tenue toute seule au bon moment.</p>
+  <div class="rang">
+    <button class="grand" data-seq="parfait">DÉPART PARFAIT<small>NITRO tenue dès le 3e feu</small></button>
+    <button class="or" data-seq="bon">DÉPART BON<small>NITRO tenue au 5e feu</small></button>
+    <button data-seq="normal">DÉPART NORMAL<small>sans toucher NITRO</small></button>
+    <button class="rouge" data-seq="faux">FAUX DÉPART<small>NITRO avant le 3e feu</small></button>
+    <button id="stop">STOP<small>tout couper</small></button>
+  </div>
+
+  <h2>2 · JOUE-LE TOI-MÊME</h2>
+  <p class="note">Lance les feux, puis tiens <kbd>ESPACE</kbd> (ou le bouton NITRO) à partir du 3e feu. Avant le 3e feu : faux départ.</p>
+  <div class="rang">
+    <button class="grand" data-seq="moi">LANCER LES FEUX</button>
+    <button class="nitro" id="nitro">NITRO<small>à tenir</small></button>
+    <button data-ev="figure" data-x="tour">FIGURE<small>toupie, tonneau, salto</small></button>
+  </div>
+
+  <h2>3 · LA CHAUFFE DU MOTEUR</h2>
+  <p class="note">Le son important : on doit entendre que ça charge. Glisse le curseur (0 = ralenti, 100 = à fond). Les 4 crans claquent en montant : à 20 % le bon départ est acquis, à 90 % le départ parfait (le moteur tape alors au rupteur).</p>
+  <div class="rang">
+    <label>chauffe <input type="range" id="curseur" min="0" max="100" value="0"> <span id="curseurV">0 %</span></label>
+  </div>
+
+  <h2>4 · UN SON À LA FOIS</h2>
+  <div class="rang">
+    <button data-ev="presentation">PRÉSENTATION<small>l'ambiance de la grille</small></button>
+    <button data-ev="plan" data-x="tour">PLAN<small>coupe de caméra</small></button>
+    <button data-ev="figure" data-x="0">TOUPIE</button>
+    <button data-ev="figure" data-x="1">TONNEAU</button>
+    <button data-ev="figure" data-x="2">SALTO</button>
+  </div>
+  <div class="rang" style="margin-top:9px">
+    <button class="rouge" data-ev="feu" data-x="1">FEU 1</button>
+    <button class="rouge" data-ev="feu" data-x="2">FEU 2</button>
+    <button class="rouge" data-ev="feu" data-x="3">FEU 3<small>on peut tenir NITRO</small></button>
+    <button class="rouge" data-ev="feu" data-x="4">FEU 4</button>
+    <button class="rouge" data-ev="feu" data-x="5">FEU 5</button>
+  </div>
+  <div class="rang" style="margin-top:9px">
+    <button class="grand" data-ev="go" data-x="parfait">GO PARFAIT<small>le gros boost</small></button>
+    <button class="or" data-ev="go" data-x="bon">GO BON<small>petit boost</small></button>
+    <button data-ev="go" data-x="normal">GO NORMAL</button>
+    <button class="rouge" data-ev="go" data-x="mauvais">GO RATÉ<small>reste sur place</small></button>
+  </div>
+  <div class="rang" style="margin-top:9px">
+    <button class="rouge" data-ev="faux">FAUX DÉPART<small>le moteur s'étouffe</small></button>
+    <button data-ev="etourdiFin">FIN D'ÉTOURDISSEMENT<small>elle repart</small></button>
+    <button data-ev="fin">FIN<small>tout s'éteint</small></button>
+  </div>
+
+  <h2>RÉGLAGE</h2>
+  <div class="rang"><label>volume de la page <input type="range" id="vol" min="0" max="100" value="80"></label></div>
+  <div id="journal"></div>
+</main>
+
+<!-- ce que le morceau du jeu attend autour de lui (dans le jeu : le contexte AC, la sortie MASTER, le bouton SON, sfx()) -->
+<script>
+var MULTI={on:true,D:{actif:true}},AC=null,MASTER=null,SND={sfx:true},SONV2=true;
+function sfxOk(){return !!AC&&AC.state==='running';}
+function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e){return null;}}
+</script>
+<script src="../../VERSION%20PRINCIPALE/sons-banque.js"></script>
+<script src="../../VERSION%20PRINCIPALE/sfx.js"></script>
+<script src="../../code/multi/multi-depart-sons.js"></script>
+<script>
+(function(){
+  'use strict';
+  const D=MULTI.D, el=function(id){ return document.getElementById(id); };
+  const FEUX=[].slice.call(document.querySelectorAll('#feux i')), barre=document.querySelector('#jauge b');
+  const e={chauffe:0,tenu:false,avant:true};
+  const P={seq:null,t0:0,i:0,moi:false,nitro:false,curseur:false,appui:0,faux:false,feu:0,tour:0,sortieVol:null};
+  const dit=function(a,b){ el('dit').innerHTML=a+(b?'<small>'+b+'</small>':''); };
+  const note=function(s){ const j=el('journal'); j.textContent+=new Date().toLocaleTimeString()+'  '+s+'\n'; j.scrollTop=j.scrollHeight; };
+  const alerte=function(s){ const a=el('alerte'); a.style.display='block'; a.textContent=s; };
+  /* (l'aperçu de l'app Claude affiche la page sans ses fichiers voisins : rien ne peut sonner là) */
+  if(typeof D.son!=='function'||typeof D.sonImage!=='function'){ alerte(/^(file|https?):$/.test(location.protocol)
+      ?'Le fichier des sons du jeu ne s\'est pas chargé (code/multi/multi-depart-sons.js). La page doit rester à sa place dans le dépôt : maquettes/survivant/.'
+      :'Ici, c\'est un aperçu : les sons du jeu ne peuvent pas s\'y charger. Ouvre le fichier dans Chrome (double-clic sur maquettes/survivant/son-depart.html dans l\'explorateur de fichiers).');
+    D.son=D.son||function(){}; D.sonImage=D.sonImage||function(){}; }
+  else if(!window.CCSON||!window.CCSON_BANQUE){ alerte('La banque de sons du jeu ne s\'est pas chargée (VERSION PRINCIPALE/sons-banque.js, sfx.js). Les bips des feux et les boosts seront remplacés par des sons de secours.'); }
+  /* les sons de la banque dont le départ se sert : décodés dès l'ouverture de la page (dans le jeu : à la présentation) */
+  try{ CCSON.charge(); CCSON.chauffe(['ui.bip','drift.charge','nitro.sec','turbo.ultra','turbo.super','fig.explose','fig.toupie','fig.tonneau','fig.salto','pose.nette'],true); }catch(x){}
+
+  /* ----- le son ne part qu'après un clic : le contexte, puis une copie du bus du jeu (graphe-audio.js, initAudio) ----- */
+  const audio=function(){
+    if(!AC){
+      const C=window.AudioContext||window.webkitAudioContext; AC=new C({sampleRate:48000});
+      const epaule=function(g,kn){ const n=4097,c=new Float32Array(n); for(let i=0;i<n;i++){ const x=i/(n-1)*2-1,a=Math.abs(x)*g; c[i]=(x<0?-1:1)*(a<=kn?a:kn+(1-kn)*Math.tanh((a-kn)/(1-kn))); } return c; };
+      MASTER=AC.createGain();
+      const or9=AC.createBiquadFilter(),cmp=AC.createDynamicsCompressor(),lim=AC.createWaveShaper(),vol=AC.createGain(),e9=AC.createGain(),lim2=AC.createDynamicsCompressor();
+      or9.type='peaking'; or9.frequency.value=3100; or9.Q.value=.8; or9.gain.value=-2.5;
+      cmp.threshold.value=-18; cmp.knee.value=14; cmp.ratio.value=3; cmp.attack.value=.006; cmp.release.value=.2; lim.oversample='2x'; lim.curve=epaule(1.57,.7);
+      e9.gain.value=.937; lim2.threshold.value=-1; lim2.knee.value=0; lim2.ratio.value=20; lim2.attack.value=.001; lim2.release.value=.1;
+      vol.gain.value=el('vol').value/100; P.sortieVol=vol;
+      MASTER.connect(or9); or9.connect(cmp); cmp.connect(lim); lim.connect(vol); vol.connect(e9); e9.connect(lim2); lim2.connect(AC.destination);
+      try{ CCSON.init(AC,MASTER); }catch(x){}
+    }
+    return AC.state==='running'?Promise.resolve():AC.resume();
+  };
+  el('vol').addEventListener('input',function(){ if(P.sortieVol)P.sortieVol.gain.value=this.value/100; });
+
+  /* ----- un événement du contrat, et ce qu'il montre à l'écran ----- */
+  const ev=function(nom,x){
+    D.son(nom,x); note(nom+(x!=null?' '+x:''));
+    if(nom==='presentation'){ FEUX.forEach(function(f){ f.classList.remove('on'); }); P.feu=0; e.avant=true; dit('PRÉSENTATION','Les voitures alignées, les plans de caméra.'); }
+    else if(nom==='plan')dit('PLAN '+x,'Coupe franche de caméra.');
+    else if(nom==='feu'){ P.feu=x; e.avant=true; FEUX.forEach(function(f,i){ f.classList.toggle('on',i<x); }); dit('FEU '+x,x<3?'Trop tôt pour NITRO.':x===3?'Maintenant : tiens NITRO.':'Tiens NITRO.'); }
+    else if(nom==='faux')dit('FAUX DÉPART','NITRO avant le 3e feu : le moteur s\'étouffe.');
+    else if(nom==='go'){ FEUX.forEach(function(f){ f.classList.remove('on'); }); P.feu=0; e.avant=false; e.chauffe=0;
+      dit('GO !',x==='parfait'?'DÉPART PARFAIT : le gros boost.':x==='bon'?'Bon départ : un petit boost.':x==='mauvais'?'Raté : 1 s sur place, dans la fumée.':'Départ normal.'); }
+    else if(nom==='etourdiFin')dit('ELLE REPART','Fin de l\'étourdissement.');
+    else if(nom==='figure')dit(['TOUPIE','TONNEAU','SALTO'][x]+' !','Figure sur place : -25 % de nitro.');
+    else if(nom==='fin'){ FEUX.forEach(function(f){ f.classList.remove('on'); }); P.feu=0; e.avant=true; e.chauffe=0; P.faux=false; }
+  };
+
+  /* ----- le déroulé d'un départ : [seconde, action] ; NITRO tenue par la page (auto) ou par toi (moi) ----- */
+  const T_FEU1=6.2, T_GO=T_FEU1+4.9;
+  const sequence=function(mode){
+    ev('fin'); P.seq=[]; P.i=0; P.t0=performance.now(); P.moi=mode==='moi'; P.appui=0; P.faux=false; P.autoA=-1; P.autoB=-1;
+    const S=P.seq, a=function(t,f){ S.push([t,f]); };
+    a(0,function(){ ev('presentation'); });
+    a(2.0,function(){ ev('plan',1); }); a(3.3,function(){ ev('plan',2); }); a(4.6,function(){ ev('plan',3); });
+    for(let i=1;i<=5;i++)a(T_FEU1+i-1,function(){ ev('feu',i); });
+    if(mode==='parfait'){ P.autoA=T_FEU1+2.12; P.autoB=T_GO; }
+    else if(mode==='bon'){ P.autoA=T_FEU1+4.1; P.autoB=T_GO; }
+    else if(mode==='faux'){ P.autoA=T_FEU1+.55; P.autoB=T_FEU1+1.2; }
+    a(T_GO,function(){
+      const q=P.faux?'mauvais':e.chauffe>=.9?'parfait':e.chauffe>=.2?'bon':'normal';
+      ev('go',q);
+      if(q==='mauvais')setTimeout(function(){ if(P.seq===S)ev('etourdiFin'); },1000);
+      setTimeout(function(){ if(P.seq===S){ ev('fin'); P.seq=null; dit('PRÊT','Choisis un départ ci-dessous.'); } },2600);
+    });
+    S.sort(function(x,y){ return x[0]-y[0]; });
+  };
+  const figure=function(){ ev('figure',P.tour++%3); };
+
+  /* ----- à chaque image : la chauffe (0 → 1 en 2,2 s tenue, retombe en 0,5 s), comme le jeu la donnera à MULTI.D.sonImage ----- */
+  let avantT=performance.now();
+  const image=function(){
+    const n=performance.now(), dt=Math.min(.05,(n-avantT)/1000); avantT=n;
+    let tenu=P.nitro;
+    if(P.seq){
+      const t=(n-P.t0)/1000;
+      while(P.seq&&P.i<P.seq.length&&P.seq[P.i][0]<=t){ const f=P.seq[P.i][1]; P.i++; f(); }
+      if(!P.moi)tenu=t>=P.autoA&&t<P.autoB;
+      /* le 1er appui pendant les feux décide : avant le 3e feu, c'est un faux départ */
+      if(tenu&&!P.appui&&e.avant&&P.feu>=1){ P.appui=1; if(P.feu<3){ P.faux=true; ev('faux'); } }
+    }
+    if(P.curseur){ e.tenu=true; e.chauffe=el('curseur').value/100; }
+    else{
+      e.tenu=tenu&&!P.faux&&e.avant&&(!P.seq||P.feu>=3);
+      e.chauffe=Math.max(0,Math.min(1,e.chauffe+(e.tenu?dt/2.2:-dt/.5)));
+      if(P.faux)e.chauffe=0;
+      el('curseur').value=Math.round(e.chauffe*100);
+    }
+    el('curseurV').textContent=Math.round(e.chauffe*100)+' %';
+    barre.style.width=(e.chauffe*100)+'%'; barre.classList.toggle('plein',e.chauffe>=.9);
+    try{ D.sonImage(dt,e); }catch(x){}
+    requestAnimationFrame(image);
+  };
+  requestAnimationFrame(image);
+
+  /* ----- les boutons ----- */
+  document.addEventListener('click',function(c){
+    const b=c.target.closest('button'); if(!b)return;
+    if(b.dataset.seq){ const m=b.dataset.seq; audio().then(function(){ sequence(m); }); }
+    else if(b.dataset.ev){ const nom=b.dataset.ev; let x=b.dataset.x;
+      audio().then(function(){
+        if(nom==='figure'&&x==='tour'){ figure(); return; }
+        if(nom==='plan')x=1+(P.tour++%7); else if(nom==='feu'||nom==='figure')x=+x;
+        if(nom==='fin')P.seq=null;
+        ev(nom,x);
+      }); }
+    else if(b.id==='stop'){ P.seq=null; ev('fin'); dit('PRÊT','Choisis un départ ci-dessous.'); }
+  });
+  const ouvre=function(){ return audio().then(function(){ if(!P.seq)try{ window.dbgDepartSon('chauffe',.001); }catch(x){} }); };
+  const nitro=function(on){ if(on&&!P.nitro)ouvre(); P.nitro=on; el('nitro').classList.toggle('tenu',on); };
+  el('nitro').addEventListener('pointerdown',function(c){ c.preventDefault(); nitro(true); });
+  for(const t of ['pointerup','pointercancel','pointerleave'])el('nitro').addEventListener(t,function(){ nitro(false); });
+  addEventListener('keydown',function(c){ if(c.code==='Space'){ c.preventDefault(); if(!c.repeat)nitro(true); } });
+  addEventListener('keyup',function(c){ if(c.code==='Space')nitro(false); });
+  el('curseur').addEventListener('pointerdown',function(){ ouvre(); P.curseur=true; });
+  for(const t of ['pointerup','pointercancel'])addEventListener(t,function(){ P.curseur=false; });
+  el('curseur').addEventListener('input',function(){ if(!P.curseur){ ouvre(); e.chauffe=this.value/100; } });
+})();
+</script>
+</body>
+</html>

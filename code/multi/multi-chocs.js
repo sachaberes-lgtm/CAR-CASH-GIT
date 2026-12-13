@@ -63,7 +63,7 @@ const C=MULTI.C={
   CHUTE_LAT:24,             /* m/s : il file en travers, à l'opposé de celui qui l'a frappé (le bord est à 28 m du milieu)… */
   CHUTE_MS:2200,            /* …décolle, retombe sous la route et disparaît au bout de ce temps */
   classe:'',                /* la classe de la salle (dite au départ) : en E, pas de bélier (le serveur fait la même règle) */
-  hist:[],paires:{},pousse:0,dits:0,recus:0,dernier:null,dernierA:0,_imgA:0,F:null,chutes:{}
+  hist:[],paires:{},pousse:0,dits:0,recus:0,traverses:0,dernier:null,dernierA:0,_imgA:0,F:null,chutes:{}
 };
 C.remise=function(on){ C.on=!!on; C.chutes={}; C.hist.length=0; C.paires={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; A.coup=null; if(A.pivot)A.pivot.quaternion.set(0,0,0,1); } C.pousse=0; C.dits=0; C.recus=0; C.dernier=null; C.dernierA=0; };
 /* protégé (pas de choc à juger) : avant la fin de la protection du départ, ou juste après un choc */
@@ -124,9 +124,21 @@ C.contacts=function(){
     const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
     const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
     const P=C.paire(id),al=Math.abs(lg),at=Math.abs(tr),prec=P.tA&&t-P.tA<150;
+    /* (12/12 nuit, Sacha : « le système de collision est bof, surtout à grande vitesse ») LE PASSAGE À TRAVERS : à 300-500 km/h on rattrape une caisse de
+       plusieurs mètres par image ; d'une image à l'autre il était devant moi, le voilà derrière, et à l'image du milieu on n'était jamais « dedans ». On suit
+       donc le trajet : il était devant (dans ma largeur au moment où on s'est croisés) → je suis remise derrière son pare-chocs, à sa vitesse. */
+    let trav=false;
+    const solOk=C.SOLIDE&&!paused&&!gameOver&&Math.abs(ht)<C.HAUT&&MULTI.course&&MULTI.course.t0>0&&t>MULTI.course.t0+C.S_DEPART;
+    if(solOk&&prec&&P.lgA>0&&lg<=0){ const u=P.lgA/(P.lgA-lg),tx=P.trA+(tr-P.trA)*u;
+      if(Math.abs(tx)<C.S_LARG*.9){ C.recule(C.S_LONG-lg); const k9=Math.max(1e-3,SPD*vitMult()),vL=(e[9]||0)/k9; if(vL>0&&vA>vL)vA=vL*.98; C.traverses++; C.solides++; C._solide=t; trav=true; } }
     /* LE CORPS SOLIDE : je chevauche sa caisse */
-    if(C.SOLIDE&&!paused&&!gameOver&&al<C.S_LONG&&at<C.S_LARG&&Math.abs(ht)<C.HAUT&&MULTI.course&&MULTI.course.t0>0&&t>MULTI.course.t0+C.S_DEPART){
+    if(!trav&&solOk&&al<C.S_LONG&&at<C.S_LARG){
       const dt9=Math.min(.05,Math.max(.001,(t-(C._solA||t-16))/1000));
+      /* (12/12 nuit) LA SORTIE LA PLUS COURTE : je suis entrée par son pare-chocs arrière (moins enfoncée en long qu'en travers) → je recule derrière lui au lieu
+         d'être jetée de côté ; entrée par le flanc → le mur de côté, comme avant */
+      const penL=C.S_LONG-al,penT=C.S_LARG-at,parLong=lg>0&&(penL<penT||at<C.S_LARG*.5);
+      if(parLong){ C.recule(penL); const k9=Math.max(1e-3,SPD*vitMult()),vL=(e[9]||0)/k9; if(vA>vL&&vL>0)vA=vL*.98; C.solides++; C._solide=t; }
+      else{
       /* de côté : je m'écarte de lui (dans l'axe exact : du côté où je braque, sinon vers le milieu de la route) */
       const dir=at>.08?(tr>0?-1:1):(Math.abs(psi)>.02?Math.sign(psi):(lat>0?-1:1)),pen=1-at/C.S_LARG,bord=Math.max(2,ROAD_HALF-1.2);
       /* (12/12 soir, « toujours des problèmes de collision ») un vrai MUR de côté : on ressort de toute la pénétration, au plus S_VIT_MAX par seconde
@@ -139,15 +151,16 @@ C.contacts=function(){
         /* il est DERRIÈRE moi, dans ma largeur, et va plus vite (un bot ne freine pas) : il me pousse — je prends sa vitesse au lieu qu'il me traverse */
         else if(lg<0&&at<C.S_LARG*.8&&vL>vA&&vL>0)vA+=(Math.min(vL,vA*1.35+2/k9)-vA)*Math.min(1,dt9*12); }
       C.solides++; C._solide=t;
+      }
     }
     let lgC=null,trC=tr;
     if(!prot&&P.libre&&Math.abs(ht)<C.HAUT&&t-P.ditA>400){
       /* À TRÈS GRANDE VITESSE (la nitro monte à 500 km/h) une caisse peut passer à travers l'autre d'une image à l'autre : on regarde aussi le trajet */
-      if(prec&&P.lgA*lg<0&&(Math.abs(P.lgA)>=C.LONG||al>=C.LONG)){ const u=P.lgA/(P.lgA-lg),tx=P.trA+(tr-P.trA)*u; if(Math.abs(tx)<C.LARG){ lgC=Math.sign(P.lgA)*C.LONG*.9; trC=tx; } }
+      if(prec&&P.lgA*lg<0){ const u=P.lgA/(P.lgA-lg),tx=P.trA+(tr-P.trA)*u; if(Math.abs(tx)<C.LARG){ lgC=Math.sign(P.lgA)*C.LONG*.9; trC=tx; } }
       /* dans la boîte : arrivée par l'avant ou l'arrière (l'image d'avant, elle était devant ou derrière dans ma ligne) = un coup par l'arrière, sinon par le côté */
       if(lgC===null&&al<C.LONG&&at<C.LARG)lgC=(prec&&Math.abs(P.lgA)>=C.LONG&&Math.abs(P.trA)<C.LARG)?Math.sign(P.lgA)*Math.max(al,2.6):lg;
     }
-    P.lgA=lg; P.trA=tr; P.tA=t;
+    P.lgA=trav?C.S_LONG:lg; P.trA=tr; P.tA=t; /* remise derrière lui : l'image suivante part de là */
     if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE)P.libre=true;
     if(lgC===null)continue;
     P.ditA=t; C.dits++;
@@ -158,6 +171,9 @@ C.contacts=function(){
   }
   C._solA=t;
 };
+/* (12/12 nuit) reculer ma caisse de d mètres le long de la piste (le sens de conduite) : la sortie d'un chevauchement par l'arrière de l'autre. Bornée à 6 m :
+   au-delà, c'est une erreur de prolongement de sa place, pas un vrai contact. La distance de la course (MULTI._sMax) garde son maximum : le classement ne saute pas. */
+C.recule=function(d){ if(!(d>0))return; s-=Math.min(6,d)*(typeof driveDir==='number'&&driveDir<0?-1:1); };
 /* LE COUP VU TOUT DE SUITE : l'autre (A) est poussé, chez moi, dès l'image du contact. Son mouvement prévu (la même règle que C.recu chez lui) moins celui
    qu'il aura réellement chez moi (le même, un aller-retour D plus tard, puisque ses états arrivent au présent) : cette AVANCE est ajoutée à sa place montrée
    et fond d'elle-même. Si le serveur refuse le choc (rare), la caisse revient en une demi-seconde. */
@@ -274,5 +290,32 @@ MULTI.recu=function(m){
   return recu0(m);
 };
 MULTI.image=function(){ image0(); try{ C.image(); }catch(e){ console.warn('MULTI.C.image',e); } };
-window.dbgChocs=function(){ return {on:C.on,solide:C.SOLIDE,solides:C.solides,dits:C.dits,recus:C.recus,pousse:Math.round(C.pousse*100)/100,dernier:C.dernier,lat:Math.round(lat*100)/100}; };
+/* (12/12 nuit, banc) LE CHOC À GRANDE VITESSE : dbgChocsEssai(450) pose ma caisse 14 m derrière l'adversaire le plus proche, dans sa ligne, lancée à 450 km/h
+   (vitesse tenue 0,2 s, puis la conduite du jeu), et rend, image par image, l'écart en long avec lui (lg > 0 : il est devant) — une traversée se voit à un lg qui passe sous 0. */
+window.dbgChocsEssai=function(kmh){
+  if(!MULTI.on||mode!=='drive')return 'pas en course';
+  if(!C.F)C.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
+  const F=C.F; frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
+  const p=carGroup.position; let best=null;
+  for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(!A.vivant||!A.aff)continue; const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z,lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z;
+    if(Math.abs(lg)<400&&(!best||Math.abs(lg)<Math.abs(best.lg)))best={id:id,lg:lg,tr:tr}; }
+  if(!best)return 'personne';
+  s+=best.lg-14; lat+=best.tr; const k9=Math.max(1e-3,SPD*vitMult()),v=(+kmh||450)/3.6/k9; vA=v;
+  const r={avec:best.id,lg:[],traverses0:C.traverses,solides0:C.solides},t0=performance.now();
+  return new Promise(function(fin){ (function suit(){ const A=MULTI.autres[best.id]; if(A&&A.aff){ frameAt(s,F); if(side<0){ F.t.multiplyScalar(1); } const pp=carGroup.position; r.lg.push(Math.round(((A.aff[0]-pp.x)*F.t.x+(A.aff[1]-pp.y)*F.t.y+(A.aff[2]-pp.z)*F.t.z)*10)/10); }
+    if(performance.now()-t0<1500){ if(performance.now()-t0<200)vA=Math.max(vA,v); requestAnimationFrame(suit); } else { r.traverses=C.traverses-r.traverses0; r.solides=C.solides-r.solides0; r.min=Math.min.apply(null,r.lg); fin(r); } })(); });
+};
+/* (banc) dbgChocsSaut() : le pire cas d'une image lente à pleine vitesse — ma caisse 6 m derrière lui, puis, à l'image suivante, 2 m DEVANT son centre (passée à
+   travers). Rend l'écart en long trois images plus tard (> 0 : remise derrière lui) et le compte des traversées rattrapées. */
+window.dbgChocsSaut=function(){
+  if(!MULTI.on||mode!=='drive')return 'pas en course';
+  const F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
+  const ecart=function(id){ frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); } const A=MULTI.autres[id],pp=carGroup.position; if(!A||!A.aff)return null;
+    const dx=A.aff[0]-pp.x,dy=A.aff[1]-pp.y,dz=A.aff[2]-pp.z; return {lg:dx*F.t.x+dy*F.t.y+dz*F.t.z,tr:dx*F.b.x+dy*F.b.y+dz*F.b.z}; };
+  let best=null,bid=null; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(!A.vivant||!A.aff)continue; const x=ecart(id); if(x&&Math.abs(x.lg)<400&&(!best||Math.abs(x.lg)<Math.abs(best.lg))){ best=x; bid=id; } }
+  if(!best)return 'personne';
+  s+=best.lg-6; lat+=best.tr; const tr0=C.traverses,img=function(){ return new Promise(function(r){ requestAnimationFrame(function(){ r(); }); }); };
+  return img().then(img).then(function(){ const x=ecart(bid); s+=x.lg+2; lat+=x.tr; return img(); }).then(img).then(img).then(img).then(function(){ const x=ecart(bid); return {avec:bid,lg:Math.round(x.lg*10)/10,traverses:C.traverses-tr0}; });
+};
+window.dbgChocs=function(){ return {on:C.on,solide:C.SOLIDE,solides:C.solides,traverses:C.traverses,dits:C.dits,recus:C.recus,pousse:Math.round(C.pousse*100)/100,dernier:C.dernier,lat:Math.round(lat*100)/100}; };
 })();

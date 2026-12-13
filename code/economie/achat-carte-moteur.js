@@ -43,11 +43,13 @@ function carUnlockText(i){ // ce qu'il reste à faire, en une ligne — affiché
     case 'chain': return [ 'UNE CHAÎNE DE ','A CHAIN OF '][L]+v+[ ' FIGURES  (record : ',' TRICKS  (best: '][L]+cur+')';
     case 'kmh':   return [ 'ATTEINDRE ','REACH '][L]+v+[ ' KM/H  (record : ',' KM/H  (best: '][L]+cur+')';
     case 'surv':  return [ 'GAGNER UNE PARTIE EN MODE SURVIVANT','WIN A RUN IN SURVIVOR MODE'][L];
-    case 'classe':return [ 'ATTEINDRE LA CLASSE '+PILOTE.nom(v)+' EN SURVIVANT','REACH CLASS '+PILOTE.nom(v)+' IN SURVIVOR'][L]; // (2026-12-12) les voitures-trophées des classes (multi/multi-recompenses.js)
     case 'prem':  return [ 'CAISSE PREMIUM — offerte pour l\'instant','PREMIUM CAR — free for now'][L];
     case 'bientot':return [ 'INTROUVABLE','NOT AVAILABLE'][L]; // (2026-10-06) COMÈTE : le défi reste à écrire (police pixel : pas de capitale accentuée)
     case 'pubs':  return [ 'REGARDE '+v+' PUBS  ('+Math.min(cur,v)+' / '+v+')','WATCH '+v+' ADS  ('+Math.min(cur,v)+' / '+v+')'][L]; // (2026-10-06) L'ÉTERNELLE
     case 'runs':  return [ 'JOUE '+v+' PARTIES  ('+Math.min(cur,v)+' / '+v+')','PLAY '+v+' RUNS  ('+Math.min(cur,v)+' / '+v+')'][L]; // (2026-10-14) L'ÉTERNELLE : 100 parties jouées (police pixel : pas d'accent)
+    case 'classe':{const l=classeLettre(v)||'?',t=classeLettre(cur);  /* (2026-12-12) LES SIX JAPONAISES : la ligue à atteindre en multijoueur — d'ordinaire leur ligne est la mission (k:'mis', plus haut) ; ceci n'en est que le secours */
+                  if(v===1)return ['LANCE UNE PARTIE MULTIJOUEUR','START A MULTIPLAYER RACE'][L];
+                  return ['ATTEINS LA LIGUE '+l+' EN MULTIJOUEUR'+(t?'  (ta ligue : '+t+')':''),'REACH LEAGUE '+l+' IN MULTIPLAYER'+(t?'  (your league: '+t+')':'')][L];}
   }
   return '';
 }

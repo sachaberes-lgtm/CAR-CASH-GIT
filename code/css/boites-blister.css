@@ -41,8 +41,7 @@ html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKn{background:linear-
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKp{background:linear-gradient(#24160a,#3a2400);box-shadow:0 3px 0 var(--or)}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKph::after{left:-40%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);animation:bqBal 3.4s ease-in-out infinite}
 @keyframes bqBal{0%{left:-40%}55%,100%{left:130%}}
-/* MYTHIQUE (braise) et INFINI (arc-en-ciel) : seul le liseré change */
-html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-mythique{background:linear-gradient(155deg,rgba(255,200,205,.6),rgba(255,77,109,.2) 50%,rgba(255,200,205,.4))}
+/* INFINI (arc-en-ciel) : seul le liseré change */
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-infini{border-top-color:#8a7cff;background:linear-gradient(155deg,rgba(255,200,250,.55),rgba(138,124,255,.2) 40%,rgba(62,232,168,.25))}
 /* LA SECRÈTE : verre fumé, socle noir, ruban « scellé » en travers de la vitrine */
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-secrete{background:linear-gradient(155deg,rgba(60,60,72,.82),rgba(25,25,32,.9));box-shadow:0 0 0 1px #000,inset 0 0 0 2px rgba(255,255,255,.18),0 12px 18px -6px rgba(0,0,0,.4)}
@@ -76,10 +75,9 @@ html:not(.c6):not(.ux8g):not(.zz) #gBqPan .bqK:where(:not(.fgK)).sel .bqKv .f{bo
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKv .f{background:linear-gradient(150deg,rgba(255,244,200,.7),rgba(255,215,94,.24) 55%,rgba(255,244,200,.45));border-color:#d9a21b}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKv .tp{background:linear-gradient(135deg,rgba(255,250,225,.9),rgba(255,215,94,.5))}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-secrete .bqKv .f{background:linear-gradient(150deg,rgba(70,70,84,.82),rgba(25,25,32,.9));border-color:var(--neoM)}
-html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-mythique .bqKv .f{background:linear-gradient(150deg,rgba(255,200,205,.6),rgba(255,77,109,.2) 55%,rgba(255,200,205,.4))}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-infini .bqKv .f{background:linear-gradient(150deg,rgba(255,200,250,.55),rgba(138,124,255,.2) 45%,rgba(62,232,168,.25))}
 /* la BANDEROLE de rareté : une petite étiquette de couleur sur le coin du verre, seulement pour les plus hautes (le gros texte reste banni, 25/10) */
-html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKr,html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-mythique .bqKr,html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-infini .bqKr{display:block;position:absolute;top:calc(100cqw * .47);bottom:auto;left:-4px;z-index:4;padding:2px 6px 1px;font:800 7px/1 var(--pix,system-ui);letter-spacing:.06em;background:var(--rc);color:#1a1200;box-shadow:0 1px 0 rgba(0,0,0,.35);transform:rotate(-4deg);pointer-events:none}
+html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKr,html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-infini .bqKr{display:block;position:absolute;top:calc(100cqw * .47);bottom:auto;left:-4px;z-index:4;padding:2px 6px 1px;font:800 7px/1 var(--pix,system-ui);letter-spacing:.06em;background:var(--rc);color:#1a1200;box-shadow:0 1px 0 rgba(0,0,0,.35);transform:rotate(-4deg);pointer-events:none}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKr{background:linear-gradient(#fff2b0,var(--or))}
 
 /* le prix se lit sur le socle noir (avant : texte sombre sur noir) */
@@ -223,7 +221,7 @@ html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKp .jg u{display:block;hei
    un liseré lumineux sur le verre de devant. */
 html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKv .bqKph[data-ph] img{transform:scaleX(-1)}
 html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKv .fl{background:radial-gradient(ellipse 46% 40% at 50% 52%,rgba(20,30,45,.26),rgba(20,30,45,0) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 6cqw),repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1px,transparent 1px 6cqw),linear-gradient(180deg,color-mix(in srgb,var(--rc) 24%,var(--bqFond2)),color-mix(in srgb,var(--rc) 40%,#c6d0de))}
-html #gBq #gBqPan .bqK:where(:not(.fgK)):is(.b-epique,.b-legendaire,.b-mythique,.b-infini):not(.pnt) .bqKv .bk{background:radial-gradient(circle,#fff 0 .5cqw,transparent .9cqw) 16% 24%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .7cqw,transparent 1.1cqw) 84% 30%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .45cqw,transparent .8cqw) 72% 14%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .6cqw,transparent 1cqw) 28% 74%/1px 1px no-repeat,radial-gradient(ellipse 62% 70% at 50% 64%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%),linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#fff),color-mix(in srgb,var(--rc) 55%,#8a97aa))}
+html #gBq #gBqPan .bqK:where(:not(.fgK)):is(.b-epique,.b-legendaire,.b-infini):not(.pnt) .bqKv .bk{background:radial-gradient(circle,#fff 0 .5cqw,transparent .9cqw) 16% 24%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .7cqw,transparent 1.1cqw) 84% 30%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .45cqw,transparent .8cqw) 72% 14%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .6cqw,transparent 1cqw) 28% 74%/1px 1px no-repeat,radial-gradient(ellipse 62% 70% at 50% 64%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%),linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#fff),color-mix(in srgb,var(--rc) 55%,#8a97aa))}
 html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKv .fr{box-shadow:inset 0 0 1.6cqw color-mix(in srgb,var(--rim) 70%,transparent)}
 html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKv{--D:42cqw} /* (le .bqKv porte ses propres --W --H --D : c'est ICI qu'on règle l'épaisseur, 30 → 42 cqw) */
 /* ===== LA VOITURE EN TRANCHES (2026-11-06, Léo : « une voiture pas plate dans le cube, essaie avec une petite et une grande ») =====

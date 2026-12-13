@@ -120,6 +120,30 @@ simple : un tunnel Cloudflare nommé (compte gratuit + nom de domaine, une dizai
 Pour un essai par le tunnel gratuit : `LANCER-PUBLIC.cmd`, puis `https://car-cash-git.vercel.app/jouer/?survivant=1&serveur=wss://pc.tail9da415.ts.net`.
 Pour refermer l'accès : `tailscale funnel --https=443 off`.
 
+## Le serveur public chez Render, gratuit (12/12 nuit, Sacha : « oui, hébergeur gratuit »)
+
+Tout est prêt dans le dépôt : `render.yaml` à la racine dit à Render d'installer `serveur-multi/` et de lancer `node serveur.cjs` (offre gratuite,
+Francfort, `SANS_JEU=1` : il ne tient que les salles, le jeu reste chez Vercel). Il suit la branche **`serveur-public`** : le serveur ne redémarre
+(et ne coupe les courses) que quand on pousse exprès sur cette branche, et seulement si `serveur-multi/` a changé.
+
+**FAIT le 12/12 au soir** : le serveur tourne à `https://cashcar-survivant.onrender.com` (`/sante` répond), `ORIGINES` y est réglée (page Vercel et app :
+une page ouverte depuis ce PC, `localhost`, est donc refusée, c'est voulu), et `MULTI.ADRESSE` pointe dessus depuis la v1707 (branche `mode-survivant`).
+Mesuré d'ici : 54 ms de médiane, p90 100 ms, aucun message perdu en 30 s ; 3 courses jouées depuis la page Vercel, 9/9.
+Il reste : publier le jeu sur `main` (feu vert de Sacha), puis un essai sur un vrai téléphone. Les étapes, pour mémoire :
+
+1. **Sacha, une fois** : créer un compte sur render.com (« Sign in with GitHub »), puis New > Blueprint, choisir le dépôt `CAR-CASH-GIT`, la branche
+   `serveur-public`, et valider. Render donne une adresse du genre `https://cashcar-survivant.onrender.com`.
+2. Vérifier : `https://<adresse>/sante` répond `{"ok":true,…}`. Un essai sans rien publier :
+   `https://car-cash-git.vercel.app/jouer/?survivant=1&serveur=wss://<adresse>`.
+3. Mettre `wss://<adresse>` dans `MULTI.ADRESSE` (`code/multi/multi-coeur.js`), et dans Render la variable `ORIGINES`
+   (`https://car-cash-git.vercel.app,capacitor://localhost`). Publier le jeu sur `main` ouvre alors le mode à tous : **feu vert de Sacha obligatoire**.
+4. Mettre le serveur à jour plus tard : `git push origin mode-survivant:serveur-public` (hors des heures de jeu : les courses en cours sont coupées).
+
+Ce qu'il faut savoir de l'offre gratuite (doc Render lue le 12/12) : 0,1 processeur et 512 Mo (mesuré ici : une course à 8 voitures prend 1 % d'un cœur
+et 50 à 90 Mo), 750 heures par mois, et le serveur **s'endort après 15 minutes sans visite** ; il met environ une minute à se réveiller. Le jeu s'en
+occupe : la page publique demande `/sante` à l'arrivée (ce qui le réveille), redemande toutes les 12 s tant qu'il dort, et ne montre le choix SOLO /
+SURVIVANT que quand il répond. Un message reçu d'un joueur en course le tient éveillé. Pas encore mesuré : la latence réelle depuis un téléphone.
+
 ## Réglages (variables d'environnement)
 
 | Variable | Effet |
@@ -128,6 +152,8 @@ Pour refermer l'accès : `tailscale funnel --https=443 off`.
 | `CHOCS=0` | coupe les chocs entre voitures (allumés par défaut depuis le 12/12 : coups d'épaule, auto-tamponneuse, coup de bélier) |
 | `BOTS` | le dossier des courses de bots (`serveur-multi/bots`, voir son LISEZ-MOI) |
 | `JEU` | le dossier du jeu servi (`VERSION PRINCIPALE`) |
+| `SANS_JEU=1` | le serveur ne sert pas les fichiers du jeu (chez l'hébergeur : il ne tient que les salles) |
+| `POUVOIRS=1` | rallume les fruits-pouvoirs contre les autres (éteints depuis le 12/12 nuit : le jeu sème des fruits de nitro à leur place ; le serveur le dit au départ, `depart{pouvoirs}`) |
 | `ORIGINES` | les sites autorisés à se connecter, séparés par des virgules (vide : tous) |
 | `JOURNAL` | le dossier du journal de répétition (`serveur-multi/journal`) ; `JOURNAL=0` : aucun journal |
 
@@ -141,6 +167,7 @@ node tests/charge.cjs --duree 20     8 faux clients : salles, coupures, reprise,
 node tests/clients-reels.cjs         4 vrais jeux sans écran : même piste pour tous, écart affiché ↔ vrai AU PRÉSENT (M22)
                                      [--latence 70] réseau simulé (ms, chaque sens) · [--sortie f.json] les mesures brutes
 node tests/bots-traces.cjs           1 vrai jeu + des bots rejoués : sur la route, morts à l'heure, classement
+node tests/depart-nitro.cjs          le départ à la NITRO (3 vrais jeux) : faux départ au 1er feu, chauffe dès le 3e, parfait / bon, double tap = figure, pouvoirs éteints
 node tests/chocs.cjs                 l'arbitrage des chocs (faux clients) : protections 3 s / 1 s, coup de bélier, CHOCS=0
 node tests/publiques.cjs             les parties publiques (faux clients, ≈ 10 s) : même classe = même salle, départ automatique, bots de la classe, annulation, reprise
 node tests/couperet.cjs              le couperet par classe : le moins loin explose à l'heure, classe de la salle, table des durées

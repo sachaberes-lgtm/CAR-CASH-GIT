@@ -59,7 +59,7 @@ async function salle(S,n,nBots){
 
 (async function(){
   const vide=path.join(os.tmpdir(),'cashcar-bots-vide-'+process.pid); require('fs').mkdirSync(vide,{recursive:true});
-  const S=await demarrer({port:0,fruitsBanc:true,rangReposMs:300,bots:vide,decompteMs:300,silence:true,fruitReposMs:250});
+  const S=await demarrer({port:0,pouvoirs:true,fruitsBanc:true,rangReposMs:300,bots:vide,decompteMs:300,silence:true,fruitReposMs:250});
   console.log('SALLE : 3 clients + 1 bot');
   const [a,b,c]=await salle(S,3,2);
   a.pose(en(100,0)); b.pose(en(108,2)); c.pose(en(400,0)); await dormir(150);
@@ -156,7 +156,7 @@ async function salle(S,n,nBots){
 
   /* une course neuve : les fruits pris de la course d'avant sont oubliés */
   console.log('DEUX COURSES DE SUITE');
-  const S2=await demarrer({port:0,fruitsBanc:true,rangReposMs:300,bots:vide,decompteMs:300,silence:true});
+  const S2=await demarrer({port:0,pouvoirs:true,fruitsBanc:true,rangReposMs:300,bots:vide,decompteMs:300,silence:true});
   const [e,f]=await salle(S2,2,0);
   e.pose(en(10,0)); f.pose(en(11,0)); await dormir(120);
   e.dire({t:'fruit',id:'z0.500.0',k:'mure'}); await vu(function(){ return f.pouvoirs.length>=1; });
@@ -170,7 +170,7 @@ async function salle(S,n,nBots){
 
   /* UN TRICHEUR : sans le mode banc, seul le fruit vraiment posé là (la graine de la salle le dit), sur sa piste, près de soi, se prend */
   console.log('LES FRUITS VÉRIFIÉS (sans mode banc)');
-  const S3=await demarrer({port:0,bots:vide,decompteMs:300,silence:true});
+  const S3=await demarrer({port:0,pouvoirs:true,bots:vide,decompteMs:300,silence:true});
   const [g9,h9]=await salle(S3,2,0);
   const gr=S3.salles.get(g9.salle.code).graine;
   let sqOk=-1,iOk=-1,kOk=null;
