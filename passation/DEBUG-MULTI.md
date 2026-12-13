@@ -1,6 +1,7 @@
 # Débogage et vérification complète du mode multi (SURVIVANT), 13/12/2026
 
-Branche : `debug-multi` (partie de `mode-survivant` à v1717, puis `mode-survivant` v1718 fusionné dedans). Version du cache : **v1719**.
+Branche : `debug-multi` (partie de `mode-survivant` à v1717 ; `mode-survivant` fusionné dedans jusqu'à 92db1e5dd, v1719, qui contient `main`). Version du cache : **v1720**.
+Worktree : `C:\code\CASH-CAR-multi\.claude\worktrees\debug-multi` (le dossier `C:\code\CASH-CAR-multi` reste sur `mode-survivant`, point de fusion des autres sessions).
 Rien n'est poussé, rien n'est fusionné dans `mode-survivant` ni dans `main`.
 
 ## Ce qui a été vérifié
@@ -36,8 +37,11 @@ Rien n'est poussé, rien n'est fusionné dans `mode-survivant` ni dans `main`.
   - la grille du chargement montrait une autre voiture que la course pour les bots à classe.
 
 ## Ce qui reste (pas corrigé, à décider)
-- **Tests de précision qui ratent de peu sous charge** : `bots-traces` (écart affiché des bots, p95 ≈ 2 m pour 1,5 m demandé) et `clients-reels --latence 70` (M22). Ces deux tests ratent pareil sur `mode-survivant` sans mes changements. Le PC faisait tourner en même temps les simulations d'évolution, et des gels de 7 s ont été mesurés.
-  `depart-nitro`, `chocs-reels` et `pouvoirs-reels` : voir le bilan dans le message de la session.
+- **Des tests qui ratent aussi SANS mes changements** (comparaison A/B alternée, copie figée de `mode-survivant` v1718 contre la branche) :
+  - `bots-traces` : écart affiché des bots, p95 ≈ 2 m pour 1,5 m demandé (ratait déjà avant toute modification) ;
+  - `clients-reels --latence 70` : le contrôle M22 ;
+  - `pouvoirs-reels` : la GRENADE pousse B de 0 à 0,26 m au lieu de 1,5 à 5 m, sur les deux versions. Les pouvoirs sont éteints en production.
+  `clients-reels`, `depart-nitro` et `chocs-reels` passent en entier quand le PC est calme. Sous charge (simulations d'évolution + navigateur), leurs mesures de temps ratent sur les deux versions.
 - **Reprise après coupure** : le jeu ne relit pas l'état du serveur au retour.
   - Éliminé pendant la coupure : on conduit une voiture morte.
   - Course finie pendant la coupure : `MULTI.on` reste vrai.
