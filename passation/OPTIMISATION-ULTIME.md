@@ -60,3 +60,14 @@ Bugs B1–B3 d'AUDIT-REGRESSIONS-SOLO ; pistes multi 2–6 et 8 ; pistes solo 3,
 3. Saut : invisible dans les 4 frises (bascule vers 103–106 m, écart de quelques pixels sur une caisse de ~30 px) ; l'écart moyen détail/lointain est de 10 à 18 niveaux sur les pixels de la caisse.
 4. Pas clairement faux, donc pas de correction ; `?lodteinte=` laissé à 1 (le monter éclaircirait aussi les vitres et les pneus cuits). Si Sacha trouve le lointain un peu sombre sur l'iPhone, essayer `?lodteinte=1.1`.
 5. Non vérifié : l'iPhone lui-même (WebKit) et la nuit ; le banc refait la planche avec `--plus=lodteinte=1.1` pour comparer.
+
+## BILAN FINAL (13/12, 23 h 20) — branche `optimisation-ultime`, rien sur main
+Réuni (chaque optimisation a son `?sans=`, les pertes d'image sont sous `ALLEGE`) :
+- Multi : LOD lointain des rivales (`lodloin`, 9 → 4 appels par rivale au-delà de 100 m, teinte vérifiée en captures `passation/captures-lod/`), plus rien au GPU au-delà de 220 m (`lodbrume`), pas d'ombre au-delà de 60 m (`ombreloin`), un mandataire d'ombre par pivot (`ombrepivot`), étiquettes allégées (`etiqlegere`), rivales cachées hors scène (`horspiste`), flammes hors champ (`flammesvues`), allocations, fruits, mûre, filet (`allocmulti`, `guettefruits`, `murelente`, `filetraf`), géométries partagées entre bots et modèles libérés au téléphone (`partagebots`, `videbots` : 1147 → 703 géométries au menu après le multi).
+- Solo : HUD relu 1×/s (`hcclent`), auto-école (`ecolelente`), reflet nitro en translateX (`hudglisse`), caméra/billets sans allocation, meute du Survivant solo soudée + ombre mandataire (`meuteleg`).
+- Bugs Survivant → solo corrigés : ×2 du jour, panneau « connexion perdue », moyenne d'aura.
+- Tests du multi remis au vert (tests périmés, pas le jeu) ; `bots-traces` jugé sur l'affichage fidèle.
+- Outils : app de mesure iPhone `app-ios/outils/app-banc.sh` (CC BANC), vraie app `app-ios/outils/app-prete.sh` (sans Apple, sans archive), lecture boîte noire réparée (AdMob), bancs `banc-lod-captures`, `banc-memoire-multi`, `banc-restes-multi`.
+- Constats sans changement : menu à 15 i/s au repos = voulu ; pas de fuite de géométries ; vitres déjà soudées ; boucles CSS du HUD déjà coupées.
+NON vérifié sur l'iPhone : les optimisations de ce soir (seulement banc Chrome `?tel=1`). À faire : mesurer avec CC BANC (`chaleur=multi` réparé), puis `npm run sync`, build, archive (session suivante).
+Ryzen : tâches 6, 7, 12, 13, 14, 17, 18 de `passation/TACHES-PARALLELES.md` (leurs branches sont à fusionner ici).
