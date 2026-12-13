@@ -573,7 +573,7 @@ MULTI.montrer=function(t){
        Mort pour de bon (vivant faux), plus de chute ni de tonneau en cours (MULTI.C, MULTI.P), 1,5 s après : retirée (pas libérée : viderAutres s'en charge). */
     /* (13/12, petites pistes multi : horspiste) LA RIVALE VIVANTE HORS DE MA PISTE SORT AUSSI (une zone devant ou derrière, plus d'état depuis PERIME) :
        cachée 1,5 s de suite, retirée de la même façon ; elle revient dès qu'elle est revue (plus bas). `?sans=horspiste` : seul l'éliminé sort, comme avant. */
-    if(A.maille&&!vis&&(A.vivant===false||MUO_HORS)&&A.maille.parent){
+    if(A.maille&&!vis&&(A.vivant===false||(MUO_HORS&&A.tampon.length>0))&&A.maille.parent){ /* (13/12, relecture de l'optimisation ultime) une rivale VIVANTE ne sort de la scène que si elle a déjà reçu des états dans CETTE course : pendant le décompte le serveur n'en envoie aucun, et la grille se vidait au bout de 1,5 s */
       if(!A.horsT)A.horsT=t;
       else if(t-A.horsT>1500&&!(MULTI.C&&MULTI.C.chutes&&MULTI.C.chutes[id])&&!(MULTI.P&&MULTI.P.tombes&&MULTI.P.tombes[id]))A.maille.parent.remove(A.maille);
     }else if(vis){ A.horsT=0; if(A.maille&&!A.maille.parent)scene.add(A.maille); } /* revenu (reprise après coupure) : remis en scène */
