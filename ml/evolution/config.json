@@ -71,6 +71,7 @@
     "retrecir": 12,
     "poidsEcart": 0,
     "spectacle": { "poidsFigures": 1.5, "plafondFigures": 3, "poidsRaccourcis": 1.5, "plafondRaccourcis": 3.5 },
+    "recompense": { "poidsFlow": 0.15, "poidsArgent": 0.15, "plafond": 0.25, "flowPlein": 4, "argentPlein": 20000 },
     "zoneMorte": 1,
     "borneZ": 8,
     "poidsMesures": { "volDuree": 0.5, "ondulation": 0.5, "vols": 0.5, "volsCourts": 0.5 },

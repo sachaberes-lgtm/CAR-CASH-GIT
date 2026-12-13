@@ -15,6 +15,7 @@
   "generation0": {"genesMin": 3, "genesMax": 6, "sigma": 0.15},
   "graineMaitre": 30113011,
   "priorMorts": 4,
+  "recompense": {"poidsFlow": 0.025, "poidsArgent": 0.025, "plafond": 0.04, "flowPlein": 4, "argentPlein": 20000},
   "sacre": {"epreuvesMin": 24, "graines": 16, "regardsMax": 6, "alpha": 0.015, "pAbandon": 0.6, "rapportMax": 0.95, "margeNote": 0.97, "repos": 3, "dossier": {"minutes": 200}},
   "coffre": {"graines": 32},
   "graines": {"base": 7000000, "pas": 43, "entrainement": 1000, "validation": 500000, "coffre": 900000},

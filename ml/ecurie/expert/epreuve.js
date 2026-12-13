@@ -55,7 +55,8 @@ if(ROBOT){const H9=require(path.join(RACINE,'ml','bot','doigts')).HUMAIN,q9=ROBO
   if(!(q9.length===2&&Number.isInteger(q9[0])&&Number.isInteger(q9[1])&&q9[0]>=1&&q9[0]<=6&&q9[1]>=1&&q9[1]<=4)){versErr('--robot D,A : deux entiers, D de 1 a 6, A de 1 a 4');process.exit(1);}
   H9.decision=q9[0];H9.appui=q9[1];H9.repos=q9[1];MAIN9=H9;}
 
-/* ----- la sonde, evaluee DANS la fonction du jeu (elle voit ses variables) ; seules poser et tenir ecrivent ----- */
+/* ----- la sonde, evaluee DANS la fonction du jeu (elle voit ses variables) ; seules poser et tenir ecrivent -----
+   (13/12/2026) lire note aussi l'argent (money). Le flow (FLOW.lv) y etait deja. Ce fichier entre dans l'epoque de l'expert. */
 const SONDE=`window.__NP=(function(){
   const r1=function(x){return Math.round(x*10)/10;},r3=function(x){return Math.round(x*1000)/1000;};
   const q=function(a,p){return a.length?a[Math.min(a.length-1,Math.floor(p*a.length))]:0;};
@@ -69,7 +70,7 @@ const SONDE=`window.__NP=(function(){
         vMoteur:r1(CARS[0].maxKmh/3.6*lateMul()*E.push*SPD),vPalier:r1(vPalier()),elan:r3(elanReel()),
         nitro:r3(nitroR+nitroX),nitroPlein:E.res,nitroOn:nitroOn?1:0,momT:r3(momT),
         routeEng:no?no.eng:null,routeLc:no?no.Lc:null,routeD:no?no.d:null,
-        lvCourant:r3(lvPiste()),att:PORTV.att?1:0,flow:(typeof FLOW==='object'&&FLOW)?FLOW.lv|0:null,fini:gameOver?1:0,cause:mortCause||''});},
+        lvCourant:r3(lvPiste()),att:PORTV.att?1:0,flow:(typeof FLOW==='object'&&FLOW)?FLOW.lv|0:null,argent:(typeof money==='number'?Math.round(money):null),fini:gameOver?1:0,cause:mortCause||''});},
     courbure:function(){const n=NP|0;if(!(n>3)||!(L>0))return 'null';const ds=L/(n-1),k=Math.max(1,Math.round(30/ds)),c=[],cl=[];
       for(let i=0;i+k<n;i+=k){const a=T[i],b=T[i+k],B0=B[i];let d=a.x*b.x+a.y*b.y+a.z*b.z;d=Math.max(-1,Math.min(1,d));
         c.push(Math.acos(d)/(k*ds));cl.push(Math.abs((b.x-a.x)*B0.x+(b.y-a.y)*B0.y+(b.z-a.z)*B0.z)/(k*ds));}

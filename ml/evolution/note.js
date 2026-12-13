@@ -18,11 +18,16 @@
      gagnent 60 m) : aucune course n'est rejouee. Les plafonds sont le niveau des joueurs : au-dela, plus rien n'est paye. Moins de
      partiesMin parties : S = 0. Avec poidsEcart a 0 la ressemblance ne compte plus, ni dans F ni dans le garde-fou (c) du sacre ; E reste
      calcule et rendu, pour information. Sans cfg.note.spectacle : la note d'avant, au chiffre pres.
+   - LE FLOW ET L'ARGENT (13/12/2026, Sacha : « ne reecris pas ; ajoute deux termes ») : si cfg.note.recompense existe,
+       F = â + S − poidsEcart·E + bonus, bonus = min(plafond, poidsFlow·flow/flowPlein + poidsArgent·argentMin/argentPlein).
+     flow et argentMin viennent des courses qui les ont mesures (mesures.flow, mesures.argentMin). Sans ces nombres, ou sans
+     cfg.note.recompense : bonus = 0, F est celle d'avant au chiffre pres. Le plafond reste petit devant un palier.
    Toutes les fonctions sont pures : aucune ne lit ni n'ecrit de fichier, sauf referenceEpoque (l'etalon des joueurs) et la ligne de commande.
    Le hasard des bootstraps vient de graines.rngDe (jamais de l'etat du maitre, jamais Math.random) : une reprise redonne la meme note. */
 'use strict';
 const path=require('path');
 const Gr=require('./graines');
+const Termes=require('./termes');
 let RESSEMBLANCE=null;
 function ressemblance(){return RESSEMBLANCE||(RESSEMBLANCE=require(path.join(__dirname,'..','bot','ressemblance.js')));}
 
@@ -149,6 +154,16 @@ function spectacle(L,cfgNote,rng){
     seS=etype(v);}
   return {figures:base.figures,raccourcis:base.raccourcis,S:base.S,seS,parties:base.parties};}
 
+/* ===== LE FLOW ET L'ARGENT (13/12/2026) : un bonus ajoute, jamais a la place de â ni de S =====
+   Moyenne ponderee par les minutes, seulement sur les courses qui portent le nombre. Aucune : bonus 0. */
+function primeSimple(L,cn){
+  const R=cn.recompense;if(!R)return {flow:null,argentMin:null,bonus:0};
+  let tf=0,nf=0,ta=0,na=0;
+  for(const l of L||[]){const m=l&&l.mesures,t=l&&nombre(l.survie_s)&&l.survie_s>0?l.survie_s/60:0;if(!(t>0)||!m)continue;
+    if(nombre(m.flow)){tf+=m.flow*t;nf+=t;}if(nombre(m.argentMin)){ta+=m.argentMin*t;na+=t;}}
+  const flow=nf?tf/nf:null,argentMin=na?ta/na:null;
+  return {flow,argentMin,bonus:Termes.bonusDe(flow,argentMin,R)};}
+
 /* ===== LA NOTE DE TOUS ===== */
 function noter(lignes,o){
   o=o||{};const cn=cfgNoteDe(o.cfg),REF=o.REF;if(!REF)throw new Error('note : reference des joueurs absente (o.REF)');
@@ -163,9 +178,10 @@ function noter(lignes,o){
     const a=n?fit.a[id]:null,ahat=n?fit.ahat[id]:fit.abar,se_a=n?fit.se[id]:null;
     /* le spectacle (30/11/2026) : son propre hasard de bootstrap, pour que celui de E ne change pas ; sans cfg.note.spectacle, S = 0 et se_S = 0 */
     const sp=spectacle(Li,cn,Gr.rngDe(id+'|'+n+'|S'));
-    const F=ahat+sp.S-pe*ef.E,se_F=se_a==null?null:Math.sqrt(se_a*se_a+pe*pe*ef.seE*ef.seE+sp.seS*sp.seS);
+    const pr=primeSimple(Li,cn);
+    const F=ahat+sp.S-pe*ef.E+pr.bonus,se_F=se_a==null?null:Math.sqrt(se_a*se_a+pe*pe*ef.seE*ef.seE+sp.seS*sp.seS);
     par[id]={id,n,a,ahat,se_a,survie:n?fit.survie.a[id]:null,E:ef.E,se_E:ef.seE,F,se_F,ecartClassique:ef.ecartClassique,parties:ef.parties,
-      figures:sp.figures,raccourcis:sp.raccourcis,S:sp.S,se_S:sp.seS};}
+      figures:sp.figures,raccourcis:sp.raccourcis,S:sp.S,se_S:sp.seS,flow:pr.flow,argentMin:pr.argentMin,bonus:pr.bonus};}
   return {par,b:fit.b,sigmaRes:fit.sigmaRes,abar:fit.abar};}
 
 /* ===== LA VALIDATION : bootstrap apparie par graine =====
@@ -182,7 +198,8 @@ function comparer(lignesA,lignesB,o){
   const lA=G.map(g=>MA.get(g)),lB=G.map(g=>MB.get(g));
   const un=idx=>{let s=0;const XA=[],XB=[],SA=[],SB=[];for(const i of idx){s+=pA[i]-pB[i];if(mA[i])XA.push(mA[i]);if(mB[i])XB.push(mB[i]);SA.push(lA[i]);SB.push(lB[i]);}
     const dP=s/idx.length,dE=eSimple(XA,REF,cn).E-eSimple(XB,REF,cn).E,dS=cn.spectacle?spectacleSimple(SA,cn).S-spectacleSimple(SB,cn).S:0;
-    return {dP,dE,dS,dF:dP+dS-pe*dE};};
+    const dB=primeSimple(SA,cn).bonus-primeSimple(SB,cn).bonus;
+    return {dP,dE,dS,dB,dF:dP+dS+dB-pe*dE};};
   const tous=[];for(let i=0;i<n;i++)tous.push(i);
   const p=un(tous),R=o.rng||Gr.rngDe('comparer|'+n),vP=[],vE=[],vF=[],vS=[];
   for(let t=0;t<T;t++){const idx=new Array(n);for(let i=0;i<n;i++)idx[i]=R.entier(n);const x=un(idx);vP.push(x.dP);vE.push(x.dE);vF.push(x.dF);vS.push(x.dS);}
@@ -198,7 +215,7 @@ function comparer(lignesA,lignesB,o){
   /* (30/11/2026) avec poidsEcart a 0 la ressemblance ne decide plus rien : le garde-fou (c) « ne s'eloigne pas des joueurs » est tenu pour vrai.
      Le garde-fou (b) reste : un nouveau champion ne doit pas perdre de palier de facon mesurable, meme s'il gagne des figures. */
   const criteres={a:p.dF>seuil*se_dF,b:p.dP>-sB*se_dPalier,c:pe===0?true:p.dE<sC*se_dE};
-  return {graines:n,dF:p.dF,se_dF,dPalier:p.dP,se_dPalier,dE:p.dE,se_dE,dS:p.dS,se_dS,criteres,sacre:criteres.a&&criteres.b&&criteres.c};}
+  return {graines:n,dF:p.dF,se_dF,dPalier:p.dP,se_dPalier,dE:p.dE,se_dE,dS:p.dS,se_dS,dB:p.dB,criteres,sacre:criteres.a&&criteres.b&&criteres.c};}
 
 /* ===== LES COURSES DE L'ETUDE DU BRUIT (courses-0.json) -> lignes ===== */
 function depuisEtude(tableau){

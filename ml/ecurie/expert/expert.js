@@ -2,9 +2,10 @@
 /* ===== LA SELECTION DE L'EXPERT (30/11/2026, session principale) =====
    Sacha, 28/11 : « meme au palier 30 a vitesse max il doit etre tellement bon qu'il ne meurt pas ou tres rarement » ; l'expert « peut avoir l'air
    robot ». Sacha, 30/11 : « un bete de truc qu'on peut laisser pousser sur le ryzen pendant longtemps ».
-   Ce programme fait evoluer une population de pilotes A MAIN DE MACHINE, notes sur UNE chose : les morts par minute AU PALIER 30, mesurees par
-   l'epreuve a palier impose (./epreuve.js, la copie figee de etude/niveaux-par-palier/epreuve.js). Il ne touche a rien de ml/evolution (la selection
-   des bots a main humaine) : il en REQUIERT genome.js (les genes, muter, croiser, ecrire le texte d'un pilote), commun.js et graines.js.
+   Ce programme fait evoluer une population de pilotes A MAIN DE MACHINE. La note reste les morts par minute AU PALIER 30, mesurees par
+   l'epreuve a palier impose (./epreuve.js). Depuis le 13/12, on lui retire un bonus plafonne de flow et d'argent (config "recompense") :
+   sans ces mesures, le bonus vaut 0 et la note est celle d'avant. Il ne modifie pas modele.js, yeux.js ni doigts.js.
+   Il requiert genome.js (les genes, muter, croiser, ecrire le texte d'un pilote), commun.js, graines.js et termes.js.
    Point de depart : le pilote d'elite d'aujourd'hui (les genes de c0025, la main de machine), qui meurt 1,67 fois par minute au palier 30.
 
    UNE GENERATION :
@@ -29,7 +30,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
 const ICI=__dirname,RACINE=path.resolve(ICI,'..','..','..'),EVO=path.join(RACINE,'ml','evolution');
-const Cm=require(path.join(EVO,'commun')),Gn=require(path.join(EVO,'genome')),Gr=require(path.join(EVO,'graines'));
+const Cm=require(path.join(EVO,'commun')),Gn=require(path.join(EVO,'genome')),Gr=require(path.join(EVO,'graines')),Termes=require(path.join(EVO,'termes'));
 const ARGV=process.argv.slice(2),CMD=ARGV[0]&&!/^--/.test(ARGV[0])?ARGV[0]:'etat';
 const opt=(k,d)=>{const i=ARGV.indexOf('--'+k);return i>=0?ARGV[i+1]:d;},drapeau=k=>ARGV.indexOf('--'+k)>=0;
 const ETAT=path.resolve(opt('etat',path.join(ICI,'etat'))),CONFIG=path.resolve(opt('config',path.join(ICI,'config.json')));
@@ -44,6 +45,8 @@ const CFG=JSON.parse(fs.readFileSync(CONFIG,'utf8'));
     ['immigreGenes',1],['immigreSigma',0],['graineMaitre',0],['priorMorts',0.1],['travailleurs',1],['gardeMinutes',5],['essaisPanne',1]])nb(CFG,k,m);
   for(const [k,m] of [['epreuvesMin',1],['graines',1],['regardsMax',1],['alpha',0],['pAbandon',0],['rapportMax',0],['margeNote',0],['repos',0]])nb(CFG.sacre,k,m);
   if(CFG.sacre.dossier)nb(CFG.sacre.dossier,'minutes',0);
+  if(CFG.sacre.memoire!=null)nb(CFG.sacre,'memoire',1);
+  if(CFG.recompense){for(const k of ['poidsFlow','poidsArgent','plafond'])nb(CFG.recompense,k,0);nb(CFG.recompense,'flowPlein',0.01);nb(CFG.recompense,'argentPlein',1);}
   if(CFG.veterans){nb(CFG.veterans,'epreuves',1);nb(CFG.veterans,'graines',0);}
   if(CFG.centres!=null){nb(CFG,'centres',0);if(CFG.centreElite!=null)nb(CFG,'centreElite',3);}
   if(CFG.simulation&&!/epreuve-simulee\.js$/.test(String(CFG.epreuve)))throw new Error('config.json : "simulation" demande "epreuve": "epreuve-simulee.js"');
@@ -171,6 +174,12 @@ function lecture(j){
   {const J9=(j.journal||[]).filter(x=>H&&x.t>=H.t&&x.mode==='drive'&&typeof x.vSol==='number');
     o.vMoy=J9.length?r1(J9.reduce((a,x)=>a+x.vSol,0)/J9.length):null;o.lent=J9.length&&j.vSeuil?r2(J9.filter(x=>x.vSol<j.vSeuil).length/J9.length):null;o.vSeuil=j.vSeuil||null;}
   if(typeof j.vrai==='number')o.vrai=j.vrai;   /* (12/12) l'epreuve simulee seulement : le vrai rythme du pilote, pour le banc d'essai de la selection */
+  for(const k of ['vraiFlow','vraiArgent','vraiFigures','vraiRaccourcis'])if(typeof j[k]==='number')o[k]=j[k];
+  /* (13/12) le flow est deja dans le journal (FLOW.lv, toutes les 2 s). L'argent (money) y est depuis le meme jour. Rien ici ne change l'epoque. */
+  {const Jf=(j.journal||[]).filter(x=>typeof x.flow==='number');
+    o.flow=Jf.length?r2(Jf.reduce((a,x)=>a+x.flow,0)/Jf.length):null;
+    const Ja=(j.journal||[]).filter(x=>typeof x.argent==='number'&&typeof x.t==='number'&&x.t>0);
+    o.argentMin=Ja.length?r1(Ja[Ja.length-1].argent/(Ja[Ja.length-1].t/60)):null;}
   o.expo_s=r2(o.expo_s);return o;
 }
 function jouerUne(t,pop){
@@ -248,13 +257,16 @@ async function jouer(taches,pop,idx,N,quoi){
 
 /* ---------- LES NOTES ---------- */
 function compte(lignes){
-  let d=0,s=0,n=0,dI=0,sI=0,nI=0,avant=0,pannes=0;const cartes={};
+  let d=0,s=0,n=0,dI=0,sI=0,nI=0,avant=0,pannes=0,fS=0,fT=0,aS=0,aT=0;const cartes={};
   for(const l of lignes){if(!l)continue;if(l.panne){pannes++;continue;}if(!l.compte)continue;n++;d+=l.mort;s+=l.expo_s;if(l.type==='avantPortail')avant++;
     if(l.type==='tenue'&&l.tenu_s!=null){nI++;sI+=l.tenu_s;if(l.morte&&l.censure===false)dI++;}
-    if(l.mort){const c=l.type==='avantPortail'?'(avant le portail)':(l.carte||'?');cartes[c]=(cartes[c]||0)+1;}}
+    if(l.mort){const c=l.type==='avantPortail'?'(avant le portail)':(l.carte||'?');cartes[c]=(cartes[c]||0)+1;}
+    if(l.expo_s>0&&typeof l.flow==='number'){const t=l.expo_s/60;fS+=l.flow*t;fT+=t;}
+    if(l.expo_s>0&&typeof l.argentMin==='number'){const t=l.expo_s/60;aS+=l.argentMin*t;aT+=t;}}
   const V9=lignes.filter(l=>l&&!l.panne&&l.compte&&typeof l.vMoy==='number'),L9=V9.filter(l=>typeof l.lent==='number');
   const c={n,morts:d,minutes:s/60,instrument:{n:nI,morts:dI,minutes:sI/60,parMin:sI>0?dI/(sI/60):null},avantPortail:avant,pannes,cartes,
-    vMoy:V9.length?V9.reduce((a,l)=>a+l.vMoy,0)/V9.length:null,lent:L9.length?L9.reduce((a,l)=>a+l.lent,0)/L9.length:null,vSeuil:V9.length?V9[0].vSeuil:null};
+    vMoy:V9.length?V9.reduce((a,l)=>a+l.vMoy,0)/V9.length:null,lent:L9.length?L9.reduce((a,l)=>a+l.lent,0)/L9.length:null,vSeuil:V9.length?V9[0].vSeuil:null,
+    flow:fT>0?fS/fT:null,argentMin:aT>0?aS/aT:null};
   c.brut=c.minutes>0?c.morts/c.minutes:null;return c;
 }
 const parSha=(idx,usages)=>{const M=new Map();for(const l of idx.values()){if(usages.indexOf(l.usage)<0)continue;let L=M.get(l.sha);if(!L)M.set(l.sha,L=[]);L.push(l);}return M;};
@@ -264,13 +276,18 @@ const parSha=(idx,usages)=>{const M=new Map();for(const l of idx.values()){if(us
    un nouveau-ne juge sur une generation dure. Le retrecissement : priorMorts morts « moyennes » ajoutees en haut et en bas.
    Un pilote qui n'a que des pannes (texte casse) a la note Infinity : il part au prochain renvoi. */
 function noter(pop,idx){
-  const U=['entrainement','validation'],H=new Map();let D=0,T=0;
+  /* (13/12) noteHorsValidation : la note de morts ne lit que l'entrainement. Une validation ratee ne reclasse plus le pretendant.
+     Sans la cle : entrainement ET validation, comme avant. Le sacre, lui, lit toujours les morts de la validation. */
+  const U=CFG.noteHorsValidation?['entrainement']:['entrainement','validation'],H=new Map();let D=0,T=0;
   for(const l of idx.values()){if(l.panne||!l.compte||U.indexOf(l.usage)<0)continue;let h=H.get(l.graine);if(!h)H.set(l.graine,h={d:0,t:0});h.d+=l.mort;h.t+=l.expo_s/60;D+=l.mort;T+=l.expo_s/60;}
   const r0=T>0?D/T:1,k=CFG.priorMorts,S=parSha(idx,U),par={};
   for(const v of pop.vivants){
     const L=S.get(v.sha)||[],c=compte(L);let att=0;
     for(const l of L){if(l.panne||!l.compte)continue;const h=H.get(l.graine);att+=(h&&h.t>0?h.d/h.t:r0)*l.expo_s/60;}
-    c.attendues=att;c.rapport=(c.morts+k)/(att+k);c.note=c.n?c.rapport*r0:(c.pannes?Infinity:r0);par[v.id]=c;}
+    c.attendues=att;c.rapport=(c.morts+k)/(att+k);c.noteMort=c.n?c.rapport*r0:(c.pannes?Infinity:r0);
+    /* la note de morts, telle quelle, moins un bonus plafonne de flow et d'argent. Sans mesures, le bonus vaut 0 : note = noteMort. */
+    c.bonus=isFinite(c.noteMort)?Termes.bonusDe(c.flow,c.argentMin,CFG.recompense):0;
+    c.note=isFinite(c.noteMort)?c.noteMort-c.bonus:c.noteMort;par[v.id]=c;}
   return {par,r0};
 }
 /* test exact : sachant D morts en tout, celles du pretendant suivent une loi binomiale(D, sa part du temps) si les deux rythmes sont egaux */
@@ -372,6 +389,7 @@ function resume(pop,idx,enMarche){
   L.push('','LE CHAMPION, toutes ses epreuves d\'entrainement et de validation : '+ligneNote(c));
   if(c&&c.instrument.n)L.push('  au sens strict de l\'epreuve (horloge partie ; '+(CFG.main?'main de robot : PAS comparable au 1,67 mesure a main humaine':'comparable au 1,67 du pilote d\'elite')+') : '+fr(r2(c.instrument.parMin))+' mort/min sur '+c.instrument.n+' epreuves');
   if(c&&c.vMoy!=null)L.push('  sa vitesse au sol : '+fr(Math.round(c.vMoy))+' m/s en moyenne'+(c.vSeuil?' (seuil du palier '+fr(Math.round(c.vSeuil))+' m/s)':'')+(c.lent!=null?' ; '+fr(Math.round(100*c.lent))+' % du temps sous ce seuil':''));
+  if(c&&c.bonus)L.push('  flow '+fr(r2(c.flow))+' (niveau moyen), argent '+fr(Math.round(c.argentMin||0))+'/min : bonus '+fr(r2(c.bonus))+' retire a la note de morts ('+fr(r2(c.noteMort))+' -> '+fr(r2(c.note))+')');
   if(c&&c.morts)L.push('  ou il meurt : '+Object.entries(c.cartes).sort((a,b)=>b[1]-a[1]).map(e=>e[0]+' '+e[1]).join(', '));
   if(ch){const m=diff(ch.genome,pop.reference.genome);L.push('  ses genes changes ('+m.length+') : '+(m.slice(0,14).map(x=>x.cle+' '+(typeof x.ref==='number'?r2(x.ref):x.ref)+'->'+(typeof x.val==='number'?r2(x.val):x.val)).join(', ')||'aucun')+(m.length>14?'…':''));
     if(ch.sansRetouches)L.push('  (c\'est le pilote d\'avant : il ne porte aucune retouche, donc pas de frein)');
@@ -420,12 +438,20 @@ async function sacre(pop,idx,N,notes){
     const cand=pop.vivants.filter(v=>v.id!==ch.id&&v.sha!==ch.sha&&notes.par[v.id].n>=S.epreuvesMin&&!(v.rejet!=null&&G-v.rejet<S.repos)&&notes.par[v.id].note<notes.par[ch.id].note*S.margeNote)
       .sort((a,b)=>cmp(notes.par[a.id].note,notes.par[b.id].note));
     if(!cand.length)return true;
-    pop.validation={pretendant:cand[0].id,graines:[],regard:0};
+    /* (13/12) sacre.memoire : les graines deja jouees par CE pretendant contre CE champion sont rejouees dans le test,
+       au lieu d'etre jetees a chaque tentative ratee. Sans la cle : graines vides, comme avant. */
+    let graines=[];
+    const M=S.memoire&&pop.memoireSacre&&pop.memoireSacre.pretendant===cand[0].id&&pop.memoireSacre.champion===ch.id&&Array.isArray(pop.memoireSacre.graines)?pop.memoireSacre:null;
+    if(M)graines=M.graines.slice(0,S.memoire|0);
+    const depart=Math.floor(graines.length/S.graines);
+    pop.validation={pretendant:cand[0].id,graines:graines,regard:depart,depart:depart};
   }
   const X=pop.validation,P=vivant(pop,X.pretendant);
   if(!P||P.id===ch.id){pop.validation=null;sauver(pop);return true;}
   for(;;){
-    if(X.graines.length<=X.regard*S.graines){for(let k=0;k<S.graines;k++)X.graines.push(graine(CFG.graines.validation+pop.compteurs.validation++));sauver(pop);}
+    if(X.graines.length<=X.regard*S.graines){
+      const plafond=S.memoire|0,manque=plafond>0?Math.min(S.graines,plafond-X.graines.length):S.graines;
+      for(let k=0;k<manque;k++)X.graines.push(graine(CFG.graines.validation+pop.compteurs.validation++));sauver(pop);}
     /* le dossier est relu a chaque regard (il ne fait que grossir) ; tant qu'il est trop mince, le champion rejoue les graines du regard */
     const doss=DS?dossier(pop,idx,ch):null,seul=!!(doss&&doss.minutes>=DS.minutes);
     const taches=[];for(const g of X.graines){taches.push({v:P,graine:g,usage:'validation'});if(!seul)taches.push({v:ch,graine:g,usage:'validation'});}
@@ -436,8 +462,10 @@ async function sacre(pop,idx,N,notes){
     const A=de(P),B0=de(ch),B=doss?{morts:B0.morts+doss.morts,minutes:B0.minutes+doss.minutes}:B0;if(doss)B.brut=B.minutes>0?B.morts/B.minutes:null;
     const p=pMoins(A.morts,A.minutes,B.morts,B.minutes),rapport=B.brut>0&&A.brut!=null?A.brut/B.brut:null;
     let decision=null;
+    const plafond=S.memoire|0,assez=plafond>0&&X.graines.length>=plafond/2,vus=X.regard-(X.depart||0)+1;
     if(p<=S.alpha&&rapport!=null&&rapport<=S.rapportMax)decision='sacre';
-    else if(X.regard+1>=S.regardsMax||p>S.pAbandon)decision='rejete';
+    else if(plafond>0){if(X.graines.length>=plafond||vus>=S.regardsMax||(p>S.pAbandon&&assez))decision='rejete';}
+    else if(vus>=S.regardsMax||p>S.pAbandon)decision='rejete';
     dire('sacre, regard '+(X.regard+1)+' : '+P.id+' '+A.morts+' morts en '+fr(r1(A.minutes))+' min, champion '+B.morts+' en '+fr(r1(B.minutes))+' min'+(doss?' (dont son dossier : '+doss.morts+' en '+fr(r1(doss.minutes))+')':'')+', p '+fr(+p.toFixed(4))+', rapport '+fr(r2(rapport))+' -> '+(decision||'un regard de plus'));
     if(!decision){X.regard++;sauver(pop);continue;}
     const ligne={generation:G,date:new Date().toISOString(),epoque:pop.epoque,pretendant:P.id,champion:ch.id,graines:X.graines.length,regards:X.regard+1,
@@ -445,11 +473,11 @@ async function sacre(pop,idx,N,notes){
     if(doss)ligne.dossier={morts:doss.morts,minutes:r2(doss.minutes),seul};
     pop.validation=null;pop.sacreFait=G;
     if(decision==='sacre'){
-      pop.champion={id:P.id,depuis:G,nom:P.nom||null};pop.sacres.push({generation:G,id:P.id,sha:P.sha,p:+p.toFixed(5),rapport:r2(rapport),ancien:ch.id});
+      pop.champion={id:P.id,depuis:G,nom:P.nom||null};pop.memoireSacre=null;pop.sacres.push({generation:G,id:P.id,sha:P.sha,p:+p.toFixed(5),rapport:r2(rapport),ancien:ch.id});
       const nom='g'+String(G).padStart(4,'0')+'-'+P.id;
       Cm.ecrireAtomiqueOctets(path.join(F.champions,nom+'.js'),fs.readFileSync(P.fichier));
       Cm.ecrireAtomique(path.join(F.champions,nom+'.json'),JSON.stringify({id:P.id,sha:P.sha,generation:G,genome:P.genome,x:xRepare(P.x),sansRetouches:!!P.sansRetouches,main:CFG.main||null,retouches:Cm.sha1(JSON.stringify(CFG.retouches||[])).slice(0,12),carte:CFG.carte||null,mutes:diff(P.genome,pop.reference.genome)},null,1)+'\n');
-    }else P.rejet=G;
+    }else{P.rejet=G;if(plafond>0)pop.memoireSacre={pretendant:P.id,champion:ch.id,graines:X.graines.slice(0,plafond)};}
     sauver(pop);Cm.ajouterLigne(F.valid,ligne);
     if(decision==='sacre'){dire('★ NOUVEAU CHAMPION : '+P.id+' (generation '+G+')');if(!await assurerCoffre(P,pop,idx,N))return false;}
     return true;
@@ -479,6 +507,10 @@ function renouveler(pop,notes){
   /* la population revient a sa taille : les renvois de la config, plus ce que des candidats deposes a la main ont ajoute */
   const renvoyes=ordre.slice(0,Math.min(CFG.renvois+Math.max(0,pop.vivants.length-CFG.population),ordre.length)),dehors=new Set(renvoyes.map(v=>v.id));
   const gardes=pop.vivants.filter(v=>!dehors.has(v.id)),vus=new Set(gardes.map(v=>v.id)),ch=vivant(pop,pop.champion.id),nes=[];
+  /* (13/12) souche : l'immigre nait du mieux note qui a assez joue, pas forcement du champion encore en titre.
+     Sans la cle : le champion, comme avant. */
+  let mere=ch;
+  if(CFG.souche){const min=CFG.sacre.epreuvesMin|0,elig=gardes.filter(v=>par[v.id]&&par[v.id].n>=min&&isFinite(par[v.id].note)).sort((a,b)=>cmp(par[a.id].note,par[b.id].note));if(elig.length)mere=elig[0];}
   const tournoi=()=>{let m=null;for(let i=0;i<CFG.tournoi;i++){const v=gardes[rng.entier(gardes.length)];if(!m||par[v.id].note<par[m.id].note)m=v;}return m;};
   const aNaitre=Math.max(0,CFG.population-gardes.length);
   /* les centres : la moyenne des `centreElite` mieux notes parmi ceux qui restent (le premier tel quel, les suivants avec une mutation ordinaire) */
@@ -486,7 +518,7 @@ function renouveler(pop,notes){
   for(let i=0;i<aNaitre;i++){
     let g,x,parents,origine,essais=0;
     do{
-      if(i<CFG.immigres){g=Gn.muter(ch.genome,rng,{phase:phaseDe(G),cfg:CFGG,genes:CFG.immigreGenes,sigma:CFG.immigreSigma}).genome;x=muterX(ch.x,rng);parents=[ch.id];origine='immigre';}
+      if(i<CFG.immigres){g=Gn.muter(mere.genome,rng,{phase:phaseDe(G),cfg:CFGG,genes:CFG.immigreGenes,sigma:CFG.immigreSigma}).genome;x=muterX(mere.x,rng);parents=[mere.id];origine='immigre';}
       else if(essais===0&&i<CFG.immigres+NC&&elite.length>=3){const c=centreDe(elite);g=c.genome;x=c.x;
         if(i>CFG.immigres){g=Gn.muter(g,rng,{phase:phaseDe(G),cfg:CFGG}).genome;x=muterX(x,rng);}
         parents=elite.map(v=>v.id);origine='centre';}
@@ -562,7 +594,7 @@ async function lancer(){
       /* la ligne de la generation d'abord, l'etat ensuite : une mort entre les deux rejoue la fin de generation (meme hasard, meme resultat) et
          ecrit la ligne une seconde fois, jamais zero ; qui relit generations.jsonl garde la DERNIERE ligne de chaque generation */
       Cm.ajouterLigne(F.gens,{generation:G,date:new Date().toISOString(),epoque:pop.epoque,duree_s:Math.round((Date.now()-t0)/1000),travailleurs:N,phase:phaseDe(G),r0:r2(notes.r0),
-        champion:{id:chId,note:r2(ch&&ch.note),parMin:r2(ch&&ch.brut),n:ch&&ch.n,morts:ch&&ch.morts,minutes:r2(ch&&ch.minutes),cartes:ch&&ch.cartes},
+        champion:{id:chId,note:r2(ch&&ch.note),noteMort:r2(ch&&ch.noteMort),bonus:r2(ch&&ch.bonus),flow:r2(ch&&ch.flow),argentMin:r1(ch&&ch.argentMin),parMin:r2(ch&&ch.brut),n:ch&&ch.n,morts:ch&&ch.morts,minutes:r2(ch&&ch.minutes),cartes:ch&&ch.cartes},
         meilleur:{id:meilleur,note:r2(notes.par[meilleur].note),parMin:r2(notes.par[meilleur].brut),n:notes.par[meilleur].n},population,renvoyes:R.renvoyes,nes:R.nes});
       pop.generation=G+1;pop.grainesGeneration=[];sauver(pop);
       ecrireResume(true);faites++;

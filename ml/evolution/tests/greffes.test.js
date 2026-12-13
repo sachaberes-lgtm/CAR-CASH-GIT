@@ -116,7 +116,7 @@ function ligne(id,graine,G){
     palier:palier,pieces:10,survie_s:20*palier+30,cause:'roche',morts:0,vols:5,pannes:0,pannesEssais:0,erreurs:0,mesures:Object.assign({},MES),yeuxTirages:0};
 }
 function cfgDe(extra,nom){
-  const c=C.lireConfig();delete c.greffes;
+  const c=C.lireConfig();delete c.greffes;delete c.souche;
   c.dossierEtat=path.join(TMP,nom||'etat');c.dossierChampions=path.join(c.dossierEtat,'champions');
   return Object.assign(c,extra||{});
 }
