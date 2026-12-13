@@ -40,7 +40,7 @@ MULTI.choix=null;
   /* ----- LES CLASSES (les couleurs de la maquette RÉCOMPENSES ; le couperet = la table du serveur, serveur-multi/serveur.cjs R.classes, en secondes) ----- */
   /* (2026-12-12 nuit) les teintes sont celles des BLASONS (multi-classes.js : bronze, argent, or, diamant, obsidienne, flamme) */
   const COUL_CLASSE={E:'#d08a4e',D:'#c9d3e6',C:'#ffd75e',B:'#7fe3ff',A:'#a45cff',S:'#ff7a2e'},ORD_CLASSE=['E','D','C','B','A','S'];
-  const COUPERET={E:[60,30],D:[60,35],C:[60,40],B:[90,45],A:[120,80],S:[300,150]};
+  const COUPERET={E:[60,30],D:[60,35],C:[60,40],B:[90,45],A:[90,47],S:[100,50]}; /* (13/12/2026, pistes SURVIVANT 11/B7) A et S recalées sur ce que les traces des bots couvrent : la même table que REGLAGES.classes du serveur */
   /* le blason d'une classe (multi-classes.js, chargé après ce morceau : lu à l'appel) */
   const blason=function(c,t){ try{ return MULTI.blason(c,t); }catch(e){ return ''; } };
   /* la classe du joueur : `?classe=` (les essais), sinon celle du pilote (multi-recompenses.js : PILOTE). (12/12 nuit, Sacha : « on doit pas pouvoir choisir sa classe,
@@ -506,6 +506,10 @@ MULTI.choix=null;
   E.coupS=function(){
     const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0||E.vivants<2)return null;
     const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return null;
+    /* (13/12/2026, intégration des pistes SURVIVANT, piste 40) le serveur repousse le couperet de 5 s après une mort naturelle et dit l'heure du suivant
+       dans « elimine.prochain » (ms de course) : on se cale dessus, puis on compte de « pas » en « pas » à partir de lui */
+    const P=MULTI.course._prochain;
+    if(P!=null){ if(tc<P)return (P-tc)/1000; const n=Math.floor((tc-P)/c.pas)+1; return Math.max(0,(P+n*c.pas-tc)/1000); }
     const k=tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1;
     return Math.max(0,(c.premier+k*c.pas-tc)/1000);
   };

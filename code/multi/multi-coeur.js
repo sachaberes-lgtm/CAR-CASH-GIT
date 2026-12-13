@@ -288,6 +288,7 @@ MULTI.recu=function(m){
       }
       return;
     case 'elimine': { const A=MULTI.autres[m.id]; if(A)A.vivant=false;
+      if(MULTI.course&&m.prochain!=null&&isFinite(+m.prochain))MULTI.course._prochain=+m.prochain; /* (13/12/2026, piste 40) l'heure du prochain couperet, répit compris */
       if(A&&MULTI.spect&&A.vu&&A.aff)MULTI.spect.foc={p:A.aff.slice(),fin:performance.now()+1500}; /* 47 : le spectateur regarde l'explosion */
       /* éliminé par le SERVEUR (inactif, coupé) alors que ma voiture roule encore ici : ma partie se solde tout de suite */
       /* (13/12/2026, pistes SURVIVANT 5 / B2 : « on n'explose même pas quand c'est le couperet qui nous tue ») le couperet fait EXPLOSER ma caisse (la vraie mort du jeu,
