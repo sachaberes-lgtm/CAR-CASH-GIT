@@ -174,7 +174,7 @@ body.muEnCourse #plq{display:none!important}
    (le flow y est coupé : gameplay/frenesie.js, flowMultiOff) ; la colonne de course remonte d'elle-même (multi-ecrans.js : E.calerHud ignore ce qui est caché) */
 body.muEnCourse #flowHud{display:none!important}
 /* (2026-12-12 nuit, Sacha) le point à la couleur de la caisse au-dessus des autres, à toute distance (multi-depart.js : D.etiquettes) ; un liseré sombre pour le lire sur le ciel clair */
-#multi .mdPt{position:absolute;left:0;top:0;width:5px;height:5px;margin-top:-2px;box-shadow:0 0 0 1px #05060f;will-change:transform;pointer-events:none}
+#multi .mdPt{position:absolute;left:0;top:0;width:5px;height:5px;margin-top:-2px;box-shadow:0 0 0 1px #05060f;pointer-events:none}
 #multi .mdPt.mdLoin{width:4px;height:4px} /* (2026-12-13, session JOUABILITÉ, Sacha : « tu réduis la taille des petits points ») 8 + 2 px de liseré → 5 + 1 ; au loin 6 → 4 */
 #multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} /* (2026-12-12) le compteur de mètres, en petit à côté du pseudo */
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
@@ -393,5 +393,5 @@ html[data-reduced-motion="1"] #voileSerpent.muPFgo .muPFx i::after{animation-nam
    `?sans=mulegere` : comme avant. */
 html.muLeger #multi #muVign{animation-name:muPoulsO;will-change:opacity}
 @keyframes muPoulsO{50%{opacity:.5}}
-html.muLeger #multi .mdEtiq,html.muLeger #muBulles .muBombeCar{will-change:transform}
+html.muLeger #multi .mdEtiq,html.muLeger #multi .mdPt,html.muLeger #muBulles .muBombeCar{will-change:transform} /* (13/12, AUDIT-PERF-MULTI piste 5) le point : sa couche au téléphone seulement */
 </style>

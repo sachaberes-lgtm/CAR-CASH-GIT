@@ -60,7 +60,7 @@ MULTI.T=(function(){
     for(const id in MULTI.autres){
       const A=MULTI.autres[id], F=A.fxT; if(FL.off||!F||!F.on||!F.fl.length)continue;
       const par=A.pivot||A.maille; let vu=!!par; if(vu)for(let p=par;p;p=p.parent){ if(!p.visible){ vu=false; break; } if(p===scene)break; if(!p.parent){ vu=false; break; } }
-      if(!vu)continue;
+      if(!vu||(A.maille&&A.maille.userData.lodBrume))continue; /* (13/12, AUDIT-PERF-MULTI piste 2) une rivale dans la brume (au-delà de ~220 m, multi-depart.js : BRU) : rien d'elle au GPU, ses flammes non plus */
       for(let i=0;i<F.fl.length&&n<CAP;i++,n++){
         const q=F.fl[i];
         pF.set(q.x,q.y,q.z); qF.setFromAxisAngle(axeZ,q.ang); sF.set(q.rr,q.rr,q.jl); mL.compose(pF,qF,sF); mF.multiplyMatrices(par.matrixWorld,mL); S.setMatrixAt(n,mF); S.setColorAt(n,F.cS);
