@@ -63335,8 +63335,10 @@ function froidPasses(){ /* les matières des passes de l'image, chacune sur un c
     for(const p of composer.passes||[])for(const k in p){const x=p[k];if(Array.isArray(x))x.forEach(prend);else prend(x);if(x&&x.material)prend(x.material);}
     FD.sq=sc;}
   const r=froidCarres(FD.sq,CHAUFFE_R.rt);
-  if(r===2){try{FD.sq.children[0]&&FD.sq.children[0].geometry.dispose();}catch(e){}FD.sq=null;}
+  if(r===2)froidSqLibre();
   return r;}
+function froidSqLibre(){ /* (2026-12-13, petite fuite) la scène de carrés des passes et sa géométrie 2×2 rendues, que la tâche soit finie OU abandonnée (FD.d[0]) ; les matières sont celles du composer, gardées */
+  if(!FD.sq)return;try{FD.sq.children[0]&&FD.sq.children[0].geometry.dispose();}catch(e){}FD.sq=null;}
 function froidCiel(){ /* les 9 matières du ciel, sur leurs cibles 8×8 (cielChauffe ne les redessinera pas) */
   if(!CIEL2.on||!CIEL2.ch||CIEL2.chFait)return 2;
   const t0=skyU.uBasTex.value;let fini=true,oe=false;skyU.uBasTex.value=CIEL2.ch.a.texture;
@@ -63358,9 +63360,9 @@ function froidCarresTache(i,f){ /* une tâche à carrés (0 les passes, 1 le cie
   if(FD.d[i])return 2;
   if(FD.l[i]===LIER.lies&&LIER.att.length)return 0; /* rien de neuf n'est lié depuis le dernier essai */
   let r=2;try{r=f();}catch(e){console.warn('froidCarres',i,e);}
-  if(r===2){FD.d[i]=1;return 2;}
+  if(r===2){FD.d[i]=1;if(!i)froidSqLibre();return 2;}
   if(r===1){FD.l[i]=-1;return 1;}
-  FD.l[i]=LIER.lies;if(!LIER.att.length&&++FD.e[i]>3)FD.d[i]=1; /* tout lié et rien ne passe : laissée (son 1er dessin se fera au menu, comme avant) */
+  FD.l[i]=LIER.lies;if(!LIER.att.length&&++FD.e[i]>3){FD.d[i]=1;if(!i)froidSqLibre();} /* tout lié et rien ne passe : laissée (son 1er dessin se fera au menu, comme avant) */
   return 0;}
 function froidTranche(now,libre){ /* (la boule, après le dessin de CHAQUE image du film, avant le toucher) vrai : cette image du film a servi (ou se repose). `libre` : le départ d'avance ne demande pas cette image */
   if(!FD.ok||!FROID.on||FROID.fini||!FROID.lance||FD.fini||SANS_CHAUFFE)return false;
