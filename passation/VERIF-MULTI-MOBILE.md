@@ -33,7 +33,8 @@ la phase où les deux voitures s'écartent. À revoir par la session de la jouab
   Corrigé dans le test (`serveur-multi/tests/chocs-reels.cjs`) : chacun prend la ligne de SON côté (signe tiré de leurs places 2 s après le départ),
   le jeu n'est pas touché. Cette étape : verte 6 fois sur 6 après correctif (3 essais en même temps, PC saturé par l'évolution des bots : i/s bruités).
   ⚠ RESTE OUVERT, autre étape, déjà vue AVANT le correctif : « en revenant au milieu ils se touchent » rate parfois avec 0 choc (6/9 : 1 essai sur 3
-  dans chaque série de 3 en parallèle). Pas eu le temps de le trancher : piste à suivre, l'écart EN LONG entre les deux caisses au rapprochement
+  dans la 1re série de 3 en parallèle, 2 sur 3 dans la 2e : 3 ratés sur 6 essais ; dans 2 ratés aucun des deux ne SIGNALE de contact, dans le 3e GAUCHE le
+  signale et le SERVEUR le refuse — `chocsRefuses` 1). Pas eu le temps de le trancher : piste à suivre, l'écart EN LONG entre les deux caisses au rapprochement
   (cases de grille décalées ?) ou le corps solide qui les sépare sans « choc » dit. À relancer seul, PC calme : `node serveur-multi/tests/chocs-reels.cjs`.
 ⚠ Reste : les photos de la recherche et du classement final montrent les bots en peinture d'usine (`carPhoto`), alors qu'en course ils portent
 leur habit (`bots-realistes`) ; la voiture est la bonne, pas la peinture.
