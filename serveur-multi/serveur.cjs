@@ -284,7 +284,7 @@ function demarrer(options){
     /* (13/12, session DEBUG MULTI) une salle PRIVÉE qui attend et dont le dernier humain est parti POUR DE BON (quitter, pas une coupure : celui qui est coupé
        reste dans S.joueurs pour sa reprise) ferme tout de suite. Avant, elle vivait 60 s (salleVideMs) : une seule prise qui enchaînait creer/quitter
        remplissait les 200 salles en 5 s et tout le monde recevait serveur_plein */
-    if(!S.publique&&S.phase==='attente'&&!humains(S))return fermerSalle(S,'privée sans joueur');
+    if(!S.publique&&(S.phase==='attente'||S.phase==='fin')&&!humains(S))return fermerSalle(S,'privée sans joueur');
     choisirHote(S); maj(S); verifierCharge(S);
   }
   function coupe(ws){ /* la prise s'est fermée sans prévenir : le joueur a repriseMs pour revenir */
