@@ -22,7 +22,7 @@ MULTI.choix=null;
   const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false,
     classee:false,rech:null,lancerPlein:false,verdictA:0,hudCle:'',fil:null};
   const el=function(id){ return document.getElementById(id); };
-  const texte=function(n,s){ n.textContent=s; };
+  const texte=function(n,s){ if(n.textContent!==s)n.textContent=s; }; /* (2026-12-13, optimisation multi mobile) n'écrit que ce qui change : E.hud passe 4 fois par seconde et réécrivait le chrono, « n / 8 EN VIE » et l'annonce, lettres à 5 ombres portées comprises (repeinte entière) */
   const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
   E.botsDits=/[?&]botsdits=1\b/.test(location.search);
   /* (2026-12-12 nuit, Sacha : « enlève les salons privés ») plus de SALLE PRIVÉE pour le joueur. Le code reste ; `?prive=1` en DEV rend le bouton (les tests passent par CRÉER → LANCER). */
@@ -547,7 +547,7 @@ MULTI.choix=null;
   E.coupK=function(){ const c=MULTI.course&&MULTI.course.couperet; if(!c||!MULTI.course.t0)return -1; const tc=MULTI.heure()-MULTI.course.t0; if(tc<0)return -1; return tc<c.premier?0:Math.floor((tc-c.premier)/c.pas)+1; };
   E.hud=function(){
     if(!(MULTI.on&&E.parti))return;
-    E.calerHud();
+    { const n0=performance.now(); if(n0-(E._calA||0)>1000){ E._calA=n0; E.calerHud(); } } /* (2026-12-13, optimisation multi mobile) une fois par seconde au lieu de quatre : 8 lectures de boîte et de style (mise en page forcée) ; elle ne garde que le plus bas vu */
     const moi=MULTI.moi&&MULTI.moi.id,l=[];
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vivant)l.push({id:id,d:MULTI.distDe(A)}); }
     if(!E.mort&&moi)l.push({id:moi,d:(MULTI._base||0)+(MULTI._sMax||0)});
@@ -717,7 +717,8 @@ MULTI.choix=null;
     else if(E.ouvert==='muFin'&&!MULTI.on)E.boutonRejouer();
   };
   MULTI.sur.chargement=function(m){
-    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.iMoi=null; E.etaitDer=false; E.derDit=-2; E.nitroK=-2; E.derniereK=-2; E.duelDit=false; E.placeFx=null; E.filL=[]; try{ E.filDessine(); }catch(e){} E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.jgT0=Date.now(); el('muMonte').classList.remove('on'); E.lancerPlein=false; E.verdictA=0;
+    try{ if(MULTI.podiumFermer)MULTI.podiumFermer(); }catch(e){} /* (13/12) une nouvelle course part : le podium de la précédente se referme, sans son écran de fin */
+    clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.iMoi=null; E.etaitDer=false; E.derDit=-2; E.nitroK=-2; E.derniereK=-2; E.duelDit=false; E.placeFx=null; E.filL=[]; try{ E.filDessine(); }catch(e){} E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.jgT0=Date.now(); el('muMonte').classList.remove('on'); E.lancerPlein=false; E.verdictA=0; E.plusDerA=0;
     texte(el('muCompte'),'');
     try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes de l'écran de chargement, les noms des bots (multi-depart.js) */
     if(E.classee&&E.rech){
@@ -764,6 +765,9 @@ MULTI.choix=null;
     try{ if(E.classee||(E.salle&&E.salle.publique))E.rivalNote(m.classement,MULTI.moi&&MULTI.moi.id); }catch(e){} /* (13/12/2026, piste 20) qui m'a battu */ /* (13/12/2026, pistes SURVIVANT B3) 'survivant' : un seul en vie à la fin ; sinon la course a été coupée (bots_seuls, temps) */
     clearInterval(E.minuterie); E.spectStop(); el('muVign').classList.remove('on');
     E.apresVerdict(function(){ (MULTI.podiumPuis||function(m9,f9){ f9(); })(m,function(){ /* (12/12 nuit) le PODIUM d'abord (multi-podium.js), puis ce classement */
+      /* (13/12, session DEBUG MULTI) pendant la cérémonie, l'hôte a pu revenir en salle (REJOUER) voire relancer : ce classement-ci ne recouvre alors ni
+         la salle, ni le chargement, ni la course qui roule */
+      if(MULTI.on||E.ouvert==='muSalle'||E.ouvert==='muCharge'||E.ouvert==='muRecherche')return;
       const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
       if(mien&&mien.rang===1)E.titreFin('VICTOIRE !','#ffd75e'); else E.titreFin('COURSE TERMINEE','#fff');
       /* (13/12/2026, pistes SURVIVANT 59) le 4e : « À UNE PLACE DU PODIUM » */
@@ -802,7 +806,7 @@ MULTI.choix=null;
   E.spectTexte=function(){
     const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; }),l=MULTI.suivables();
     const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1,A=i<0?null:l[i];
-    el('muSpectS').innerHTML=mien?'TA PLACE : <span style="color:#ffd75e">'+E.rang(mien.rang)+'</span> SUR '+E.total:'EN VIE : '+E.vivants+' / '+E.total;
+    { const h9=mien?'TA PLACE : <span style="color:#ffd75e">'+E.rang(mien.rang)+'</span> SUR '+E.total:'EN VIE : '+E.vivants+' / '+E.total; if(E._spectS!==h9){ E._spectS=h9; el('muSpectS').innerHTML=h9; } } /* (2026-12-13, optimisation multi mobile) seulement quand il change */
     const N=el('muSpectNom'); N.style.setProperty('--tc',A?E.couleur(A.id):'#00eaff'); texte(N,A?E.nom(A.id)+' · '+E.rang(i+1):'...');
     const loin=!!(A&&!A.vu),Lo=el('muLoin');
     if(Lo.hidden===loin)Lo.hidden=!loin;
@@ -877,7 +881,8 @@ MULTI.choix=null;
     muJouerClasse:function(){ E.jouerClasse(); },
     muPriveOuvre:function(){ if(E.priveVu)E.feuille(true); },
     muFeuilleX:function(){ E.feuille(false); },
-    muAnnuler:function(){ if(E.rech&&E.rech.trouve)return; /* (13/12/2026, B9) partie trouvée : plus d'annulation (Échap compris) */ E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
+    muAnnuler:function(){ if(MULTI.on||(E.rech&&E.rech.trouve))return; /* (13/12, session DEBUG MULTI) PARTIE TROUVÉE : la piste se bâtit déjà, ANNULER (caché) n'est plus possible — Échap y passait et laissait MULTI.on vrai, la course figée */
+      E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
     muCreer:function(){ E.classee=false; E.entrer(null); },
     muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErrF'),'Le code fait 4 lettres.'); return; } E.classee=false; E.entrer(c); },
     muPartage:function(){ E.partage(); },

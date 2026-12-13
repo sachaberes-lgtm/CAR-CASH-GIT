@@ -247,16 +247,19 @@ function demarrer(options){
   function fermerSalle(S,pourquoi){ clearTimeout(S.minuterie); salles.delete(S.code); dire(S.code,'salle fermée',pourquoi); }
   function bienvenue(ws,S,j,reprise){
     const m={t:'bienvenue',id:j.id,jeton:j.jeton,salle:vue(S),reprise:!!reprise,maintenant:Date.now()};
-    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,t0:S.t0,ordre:S.ordre,classe:S.classe,publique:!!S.publique,couperet:S.coup?{premier:S.coup.premier,pas:S.coup.pas}:null,decompteMs:S.decompte||R.decompteMs,prochain:S.coup?prochainCouperet(S):null};
+    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={graine:S.graine,carte:S.carte,palier:S.palier,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,t0:S.t0,ordre:S.ordre,classe:S.classe,publique:!!S.publique,couperet:S.coup?{premier:S.coup.premier,pas:S.coup.pas}:null,decompteMs:S.decompte||R.decompteMs,prochain:S.coup?prochainCouperet(S):null};
     envoyer(ws,m);
   }
 
+  /* (13/12, session DEBUG MULTI) une classe annoncée par le joueur n'est retenue que si c'est une VRAIE classe de la table : `R.classes['constructor']`
+     (propriété héritée) donnait une salle sans couperet ni limite de temps (NaN), donc une course qui ne finissait jamais */
+  function classeConnue(c){ return typeof c==='string'&&Object.prototype.hasOwnProperty.call(R.classes,c); }
   function creer(ws,m){
     if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
     if(m.v!==R.proto)return envoyer(ws,{t:'erreur',code:'version'});
     if(salles.size>=R.maxSalles)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
     const code=codeNeuf(); if(!code)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
-    const S={classe:R.classes[m.classe]?m.classe:R.classeDefaut,code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:Date.now()};
+    const S={classe:classeConnue(m.classe)?m.classe:R.classeDefaut,code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:Date.now()};
     salles.set(code,S);
     const j=nouveauJoueur(S,ws,m,false); S.hote=j.id;
     dire(code,'salle créée par',j.pseudo,'('+j.mes.appareil+', '+j.mes.voie+')'); noter({quoi:'entre',salle:code,pseudo:j.pseudo,appareil:j.mes.appareil,voie:j.mes.voie,hote:true});
@@ -267,11 +270,12 @@ function demarrer(options){
   function chercher(ws,m){
     if(ws.j)return envoyer(ws,{t:'erreur',code:'deja_en_salle'});
     if(m.v!==R.proto)return envoyer(ws,{t:'erreur',code:'version'});
-    const classe0=R.classes[m.classe]?m.classe:R.classeDefaut,t=Date.now(),ECH='EDCBAS';
+    const classe0=classeConnue(m.classe)?m.classe:R.classeDefaut,t=Date.now(),ECH='EDCBAS';
     /* LA ZONE DE MONTÉE (12/12, Sacha : « dans les dernières parties de la classe E, tu dois être mis avec des joueurs nuls de la classe D ») */
     const montant=!!(R.publiqueZoneHaute&&m.montee===true&&ECH.indexOf(classe0)>=0&&ECH.indexOf(classe0)<5&&R.classes[ECH[ECH.indexOf(classe0)+1]]);
     const classe=montant?ECH[ECH.indexOf(classe0)+1]:classe0;
-    let S=null; salles.forEach(function(x){ if(!S&&x.publique&&x.phase==='attente'&&x.classe===classe&&humains(x)<R.maxVoitures)S=x; });
+    /* (13/12) un montant ne tombe que dans une salle « faible » (bots les plus faibles du dessus), un joueur ordinaire jamais dans l'une d'elles */
+    let S=null; salles.forEach(function(x){ if(!S&&x.publique&&x.phase==='attente'&&x.classe===classe&&!!x.faible===montant&&humains(x)<R.maxVoitures)S=x; });
     const neuve=!S;
     if(!S){
       if(salles.size>=R.maxSalles)return envoyer(ws,{t:'erreur',code:'serveur_plein'});
@@ -348,6 +352,10 @@ function demarrer(options){
     if(j.ws){ j.ws.j=null; j.ws.S=null; j.ws=null; }
     if(!salles.has(S.code))return;
     if(S.publique&&(S.phase==='attente'||S.phase==='fin')&&!humains(S))return fermerSalle(S,'publique sans joueur'); /* plus aucun humain : elle disparaît */
+    /* (13/12, session DEBUG MULTI) une salle PRIVÉE qui attend et dont le dernier humain est parti POUR DE BON (quitter, pas une coupure : celui qui est coupé
+       reste dans S.joueurs pour sa reprise) ferme tout de suite. Avant, elle vivait 60 s (salleVideMs) : une seule prise qui enchaînait creer/quitter
+       remplissait les 200 salles en 5 s et tout le monde recevait serveur_plein */
+    if(!S.publique&&(S.phase==='attente'||S.phase==='fin')&&!humains(S))return fermerSalle(S,'privée sans joueur');
     choisirHote(S); maj(S); verifierCharge(S);
   }
   function coupe(ws){ /* la prise s'est fermée sans prévenir : le joueur a repriseMs pour revenir */
@@ -427,7 +435,7 @@ function demarrer(options){
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ if(S.phase==='decompte'){ S.phase='course'; maj(S);
       /* (B9) parti pendant la préparation : classé ABANDON, à la dernière place (il ne s'en sort plus sans rien) */
-      S.joueurs.forEach(function(j){ if(j.parti&&!j.bot){ j.vivant=true; j.parti=false; eliminer(S,j,'abandon'); } }); } },dec);
+      S.joueurs.forEach(function(j){ if(j.parti&&!j.bot){ j.vivant=true; j.parti=false; eliminer(S,j,'abandon'); } }); finSiPersonne(S); } },dec); /* finSiPersonne : la session DEBUG MULTI (une course sans humain ne tourne pas à vide) */
   }
   /* ----- (13/12) LES AIDES DE LA COURSE DE BOTS ----- */
   /* l'heure (ms de course) du prochain couperet, répit compris (piste 40) */
@@ -476,6 +484,15 @@ function demarrer(options){
        le jeu ne coupe plus net), puis s'arrête ; les bots restants sont classés devant, à la distance. */
     else if(R.finSansHumain&&humainsVivants(S)===0&&!S.finA)S.finA=t+R.finApresHumainMs;
   }
+  /* (13/12, session DEBUG MULTI) QUITTER PENDANT LE CHARGEMENT OU LE DÉCOMPTE marque le joueur mort sans passer par eliminer() : au feu vert, on refait donc
+     le même contrôle qu'à une élimination. Avant : deux humains en salle privée, l'un quitte au décompte, l'autre roulait seul sans jamais recevoir « fin »
+     (jusqu'à 5 min en classe E, 21 en S) ; en publique, des bots roulaient sans personne pour les regarder */
+  function finSiPersonne(S){
+    if(S.phase!=='course')return;
+    const v=vivants(S);
+    if(v===0||(S.nDepart>=2&&v<=1))finir(S,'survivant');
+    else if(R.finSansHumain&&humainsVivants(S)===0)finir(S,'bots_seuls');
+  }
   function finir(S,raison){
     if(S.phase!=='course')return;
     Array.from(S.joueurs.values()).filter(function(j){return j.vivant;}).sort(function(a,b){return b.prog-a.prog;}).forEach(function(j,i){ j.rang=i+1; });
@@ -503,9 +520,12 @@ function demarrer(options){
   }
 
   /* ----- le battement du serveur : relais groupé, bots, coupures, inactifs, salles vides ----- */
+  /* (13/12, session DEBUG MULTI) une exception imprévue dans UNE salle ne fait plus tomber le processus et toutes les autres salles avec lui */
   function tick(){
     const t=Date.now();
-    salles.forEach(function(S){
+    salles.forEach(function(S){ try{ tickSalle(S,t); }catch(e){ dire(S.code,'ERREUR battement',e&&e.stack||e); } });
+  }
+  function tickSalle(S,t){
       /* (13/12) les événements planifiés de la salle (emotes, réactions des bots) */
       if(S.planifs&&S.planifs.length){ const P=S.planifs; S.planifs=[]; for(const x of P){ if(x.n!==(S.nCourse|0))continue; if(t>=x.a){ try{ x.fn(); }catch(e){ dire('ERREUR planif',e&&e.stack||e); } } else S.planifs.push(x); } }
       if(S.phase==='course'){
@@ -567,7 +587,6 @@ function demarrer(options){
       }
       if(humainsConnectes(S)===0){ if(!S.videA)S.videA=t; else if(t-S.videA>R.salleVideMs)fermerSalle(S,'vide'); }
       else S.videA=0;
-    });
   }
 
   /* ----- LES FRUITS-POUVOIRS (2026-12-12) : le jeu sème la même rangée de fruits chez tous (graine de la salle) ; le 1er qui en touche un le prend.
@@ -760,6 +779,7 @@ function demarrer(options){
   function servirJeu(req,res){
     if(!R.jeu||(req.method!=='GET'&&req.method!=='HEAD')){ res.writeHead(404); return res.end(); }
     let chemin; try{ chemin=decodeURIComponent(String(req.url).split('?')[0]); }catch(e){ res.writeHead(400); return res.end(); }
+    if(chemin.indexOf('\0')>=0){ res.writeHead(400); return res.end(); } /* (13/12) GET /%00 : fs.stat levait une exception que rien ne rattrapait (le processus tombait) */
     if(chemin.charAt(chemin.length-1)==='/')chemin+='index.html';
     const fichier=path.normalize(path.join(R.jeu,chemin));
     if(fichier.indexOf(R.jeu+path.sep)!==0||(!R.avecSW&&path.basename(fichier)==='sw.js')){ res.writeHead(404); return res.end(); }
@@ -771,7 +791,7 @@ function demarrer(options){
         let a=plage[1]?+plage[1]:Math.max(0,st.size-(+plage[2])),b=plage[1]&&plage[2]?Math.min(+plage[2],st.size-1):st.size-1;
         if(a>b||a>=st.size){ res.writeHead(416,{'Content-Range':'bytes */'+st.size}); return res.end(); }
         tete['Content-Range']='bytes '+a+'-'+b+'/'+st.size; tete['Content-Length']=b-a+1; tete['Accept-Ranges']='bytes';
-        res.writeHead(206,tete); if(req.method==='HEAD')return res.end(); return fs.createReadStream(fichier,{start:a,end:b}).pipe(res);
+        res.writeHead(206,tete); if(req.method==='HEAD')return res.end(); return fs.createReadStream(fichier,{start:a,end:b}).on('error',function(){ res.destroy(); }).pipe(res);
       }
       /* (jalon 6, le tunnel) le fichier n'a pas changé depuis la dernière visite : rien n'est renvoyé */
       /* MESURÉ PAR LE TUNNEL (11/12) : Cloudflare recompresse les pages HTML au passage et leur RETIRE l'étiquette ETag (il la garde aux autres fichiers) —
@@ -780,7 +800,7 @@ function demarrer(options){
       const etiq='W/"'+st.size+'-'+Math.round(st.mtimeMs)+'"',modif=Math.floor(st.mtimeMs/1000)*1000; tete['ETag']=etiq; tete['Last-Modified']=new Date(modif).toUTCString();
       const inm=req.headers['if-none-match'],ims=Date.parse(req.headers['if-modified-since']||'');
       if(inm?inm===etiq:(ims>=modif)){ res.writeHead(304,{'ETag':etiq,'Last-Modified':tete['Last-Modified'],'Cache-Control':'no-cache'}); return res.end(); }
-      const entier=function(){ tete['Accept-Ranges']='bytes'; res.writeHead(200,tete); if(req.method==='HEAD')return res.end(); fs.createReadStream(fichier).pipe(res); };
+      const entier=function(){ tete['Accept-Ranges']='bytes'; res.writeHead(200,tete); if(req.method==='HEAD')return res.end(); fs.createReadStream(fichier).on('error',function(){ res.destroy(); }).pipe(res); }; /* (13/12) un fichier verrouillé ou retiré entre stat et l'ouverture (Windows, pendant un assemblage) ne fait plus tomber le serveur */
       /* le texte part compressé (index.html : 13,5 Mo → ~3 Mo), compressé une fois puis gardé en mémoire tant que le fichier ne change pas */
       if(COMPRESSIBLE[path.extname(fichier).toLowerCase()]&&st.size>1024&&st.size<64*1024*1024&&/\bgzip\b/.test(String(req.headers['accept-encoding']||''))){
         return compresse(fichier,etiq,function(buf){
@@ -806,7 +826,10 @@ function demarrer(options){
     }
     /* (12/12, Sacha : « une page avec un bouton palier 1, palier 2, palier 3 ») LA PAGE D'ESSAI et la liste des routes de bots qu'elle affiche */
     const chemin=String(req.url||'').split('?')[0];
-    if(chemin==='/routes'&&R.jeu){ /* (13/12, piste 19) seulement là où le jeu est servi (ce PC, la page d'essai) : plus chez l'hébergeur public */
+    /* (13/12, session DEBUG MULTI) la page d'essai et /routes n'existent que là où le jeu est servi (ce PC, le tunnel) : chez l'hébergeur (SANS_JEU=1),
+       chaque visite de /routes relisait les 19 Mo de traces d'un bloc (≈ 3 s de gel sur 0,1 processeur) et quelques visites par seconde figeaient toutes les courses */
+    if(!R.jeu&&(chemin==='/routes'||chemin==='/essai'||chemin==='/essai/')){ res.writeHead(404); return res.end(); }
+    if(chemin==='/routes'){
       BOTS.recharger(); /* un fichier de traces ajouté pendant que le serveur tourne est pris à la prochaine visite de la page d'essai */
       res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
       /* l'adresse du dernier tunnel (journal/ADRESSE.txt, écrite par tunnel.cjs) : la page d'essai vérifie elle-même qu'elle répond encore */
@@ -818,10 +841,15 @@ function demarrer(options){
     if(chemin==='/essai'||chemin==='/essai/'){
       return fs.readFile(path.join(__dirname,'essai.html'),function(e,d){ if(e){ res.writeHead(404); return res.end('essai.html manque'); } res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}); res.end(d); });
     }
-    servirJeu(req,res);
+    try{ servirJeu(req,res); }catch(e){ dire('ERREUR http',e&&e.stack||e); try{ res.writeHead(500); res.end(); }catch(e2){} }
   });
   const wss=new WebSocketServer({server:serveur,maxPayload:R.maxOctets});
+  /* (13/12, session DEBUG MULTI) une erreur du serveur de prises (port déjà pris…) passe par serveur.once('error') au démarrage, pas en exception nue */
+  wss.on('error',function(e){ dire('ERREUR prises',e&&e.message||e); });
   wss.on('connection',function(ws,req){
+    /* (13/12, session DEBUG MULTI) L'ÉCOUTEUR D'ERREUR AVANT TOUT : une prise refusée (origine, plein) qui envoyait ensuite une trame trop grosse
+       émettait 'error' sans personne pour l'écouter, et le processus tombait avec toutes les salles (prouvé : 5 Ko sans en-tête Origin) */
+    ws.on('error',function(){});
     if(R.origines.length&&R.origines.indexOf(req.headers.origin)<0){ ws.close(1008,'origine'); return; }
     if(wss.clients.size>R.maxPrises){ ws.close(1013,'plein'); return; }
     ws.j=null; ws.S=null; ws.coeur=true; ws.fenetreA=Date.now(); ws.fenetreN=0;
@@ -830,7 +858,6 @@ function demarrer(options){
     ws.on('pong',function(d){ ws.coeur=true; const a=d&&d.length?+d.toString():0; if(a>0&&ws.j&&ws.j.mes){ const r=Date.now()-a,L=ws.j.mes.rtt; if(r>=0&&r<60000){ L.push(r); if(L.length>4000)L.shift(); } } });
     ws.on('message',function(d,binaire){ if(!binaire)try{ recu(ws,d.toString()); }catch(e){ dire('ERREUR',e&&e.stack||e); } });
     ws.on('close',function(){ coupe(ws); });
-    ws.on('error',function(){});
   });
   /* LA CADENCE DU RELAIS NE DÉPEND PAS DE L'HORLOGE DE WINDOWS. MESURÉ (tests/charge.cjs, 10/12) : sans programme qui affine l'horloge du système
      (un navigateur ouvert le fait), un setInterval de 66 ms bat toutes les 78 ms (5 × 15,6) : 12,8 paquets/s au lieu de 15. On bat donc plus

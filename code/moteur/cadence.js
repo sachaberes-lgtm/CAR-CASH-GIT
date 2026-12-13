@@ -411,6 +411,11 @@ window.dbgCadence=function(f){if(f!=null){const n=performance.now();f=+f;CAD.for
    Palier RÉCENT : `hors30` = 0, aucun effet. `?hc=0` coupe (comparer). La course, la pause et l'écran de fin ne sont pas touchés. */
 PAL.B.hors30=[1,1,0];
 const HC={on:false,der:0,goT:0,pT:0,off:/[?&]hc=0/.test(location.search)};const PAUSE_FROIDE=!/[?&]sans=[^&]*pausefroide/.test(location.search); /* (2026-11-13, finition) voir hcSaute */const HC_FROID=TEL_NATIF&&!/[?&]sans=[^&]*calmefroid/.test(location.search);
+/* ===== LA LIGNE DE DÉPART DU SURVIVANT N'EST PAS UNE PAUSE (2026-12-13, optimisation multi mobile) MESURÉ au banc téléphone (outils/multi/banc-perf-multi.cjs, 390×844 tactile) :
+   pour tenir les voitures sur la grille jusqu'au GO, le multi pose `paused` (MULTI._retenue, multi/multi-coeur.js) ; sur l'app (HC_FROID) la règle de LA PAUSE AU FRAIS y voyait
+   une feuille de pause et redessinait toute la présentation (plans de caméra, figures, chauffe, 5 feux) à 10 images/s pendant ~11 s — 2/s si la scène passait pour couverte.
+   La retenue suit désormais la cadence de la course (60, ou 30 si CAD cale). La vraie pause n'existe pas en multi (⏸ = « ABANDONNER ? »). `?sans=departfroid` = comme avant. */
+const MULTI_DEPART_FROID=/[?&]sans=[^&]*departfroid/.test(location.search);
 function hcSaute(now){ // en tête de loop (après cadSaute, qui tient CAD.ecran à jour) : rend true si cette image d'écran se saute
   /* (2026-11-12, ios-ultime, Sacha : « trouve des moyens de ne pas faire monter cette chaleur ») LA PAUSE ET L'ÉCRAN DE MORT AU FRAIS — sur l'app, la pause dessinait la scène IMMOBILE
      à 60 i/s plein rendu (cadSaute rend la main en pause, même calé), et l'écran de mort aussi (hors course : plus de calage). Désormais : en pause, 10 i/s ; sur l'écran de mort,
@@ -418,7 +423,7 @@ function hcSaute(now){ // en tête de loop (après cadSaute, qui tient CAD.ecran
   if(!gameOver)HC.goT=now;
   if(!paused)HC.pT=now;
   const cv9=couvTick(now);veilleTick(now); /* (2026-11-15, qualité · menus froids) LA SCÈNE COUVERTE et LA VEILLE DES BOUCLES — voir plus bas */
-  const froid=HC_FROID&&started&&!garageOn&&!document.hidden&&(paused?1:(gameOver&&now-HC.goT>3500&&!(MULTI.on&&MULTI.spect))?2:0); /* (2026-12-12) le spectateur du multijoueur regarde une course : pas l'écran de mort au frais */
+  const froid=HC_FROID&&started&&!garageOn&&!document.hidden&&((paused&&!(MULTI.on&&MULTI._retenue&&!MULTI_DEPART_FROID))?1:(gameOver&&now-HC.goT>3500&&!(MULTI.on&&MULTI.spect))?2:0); /* (2026-12-12) le spectateur du multijoueur regarde une course : pas l'écran de mort au frais */
   /* (2026-11-13, finition · la pause plus froide) la feuille de pause ouverte depuis 2 s, sans geste ni transition depuis 2 s : la scène figée derrière elle se redessine à 2 i/s au lieu de 10.
      Un doigt (réglages, REPRENDRE) ou un pivot (retailleImage force une image) rendent les 10 i/s aussitôt ; le 3-2-1 de la reprise (feuille fermée) n'est pas touché. `?sans=pausefroide` = 10 i/s comme avant. */
   if(froid===1){HC.per=(cv9||PAUSE_FROIDE&&now-HC.pT>2000&&now-HC.gT>2000&&!hcGeste(now)&&document.body.classList.contains('hTp'))?500:100;if(HC.on&&now-HC.der<HC.per-CAD.tol)return true;HC.on=true;HC.der=now;return false;}
@@ -517,7 +522,7 @@ window.dbgHC=function(){return {feuN:GAR.feuN|0,mc:MC.n,mcTris:Math.round(MC.t),
 const COUV={ok:TEL_NATIF&&!/[?&]sans=[^&]*couverte/.test(location.search),cle:'',cT:0,v:false,vT:0,qui:'',n:0,nCle:0,nLit:0,rx:/(^|\s)ccVeilleP(?=\s|$)/g};
 function couvCn(e){return e?String(e.className).replace(COUV.rx,''):'';} /* (contrôle, défaut 3) la classe de la veille n'entre pas dans la clé : poser .ccVeilleP sur body, le garage, #plq, #prof ou #serieW ne réveille plus la veille qu'on vient d'entrer */
 function couvCle(){COUV.nCle++;let k='';try{const o=overlay,b=document.body;k=(o?o.getAttribute('data-ecran')+'/'+o.style.display:'-')+'|'+couvCn(b)+'|'+couvCn(gEl)+'|'+(started?1:0)+(gameOver?1:0)+(paused?1:0)+(garageOn?1:0)+(PLQ.on?1:0)+(PLQ.prof?1:0)+(SERIEW.on?1:0)+(M2REV.on?1:0)+(GBQ.on?1:0)+(BIENV.on?1:0)+(TUTO.on?1:0);
-  const s=document.getElementById('serieW'),p=document.getElementById('plq'),f=document.getElementById('prof');k+='|'+couvCn(s)+'|'+(p?couvCn(p)+p.style.cssText:'')+'|'+couvCn(f)+'|'+(document.getElementById('confFen')?1:0)+(document.getElementById('splash')?1:0);}catch(e){k='?'+Math.random();}return k;}
+  const s=document.getElementById('serieW'),p=document.getElementById('plq'),f=document.getElementById('prof');k+='|'+couvCn(s)+'|'+(p?couvCn(p)+p.style.cssText:'')+'|'+couvCn(f)+'|'+(document.getElementById('confFen')?1:0)+(document.getElementById('splash')?1:0)+'|'+(MULTI.E?MULTI.E.ouvert+(MULTI.on?1:0):'');}catch(e){k='?'+Math.random();}return k;}
 function couvFond(b){ /* (contrôle, défaut 5) le fond de ::before est-il OPAQUE ? sa couleur à alpha 1, ou sa dernière couche (celle du dessous) un dégradé linéaire sans aucune couleur transparente */
   if(/^rgb\(/.test(b.backgroundColor))return true;const s=b.backgroundImage||'';let d=0,i0=0;
   for(let i=0;i<s.length;i++){const ch=s[i];if(ch==='(')d++;else if(ch===')')d--;else if(ch===','&&d===0)i0=i+1;}
@@ -528,12 +533,16 @@ function couvLit(){ /* le style calculé : rend le nom de l'écran qui couvre to
   COUV.nLit++;try{if(document.getElementById('splash')||document.getElementById('confFen')||M2REV.on||GBQ.on||BIENV.on||TUTO.on)return '';
     const s=document.getElementById('serieW');if(SERIEW.on&&s&&s.classList.contains('on')&&!s.classList.contains('fin')&&couvVis(s)&&couvPlein(s))return 'serie';
     for(const id of ['plq','prof']){const e=document.getElementById(id);if(((id==='plq'&&PLQ.on)||(id==='prof'&&PLQ.prof))&&e&&e.classList.contains('on')&&!e.classList.contains('sortant')&&couvVis(e)&&couvPlein(e))return id;}
+    /* (2026-12-13, optimisation multi mobile) LES ÉCRANS OPAQUES DU SURVIVANT (.muP.muFond : choix, entrée, recherche — jusqu'à 20 s d'attente —, salle, classement de fin) :
+       plein écran sur --fondEcran, la toile 3D dessous ne se voit pas. Pas le chargement (voile à .55), ni le spectateur, ni les fenêtres ABANDONNER / PERDU. */
+    {const mu=MULTI.E&&MULTI.E.ouvert;if(mu&&MU_COUV.indexOf(mu)>=0){const e=document.getElementById(mu);if(e&&e.classList.contains('on')&&e.classList.contains('muFond')&&couvVis(e)&&couvPlein(e)&&couvFond(getComputedStyle(e)))return 'multi '+mu;}}
     const o=overlay,ec=o&&o.getAttribute('data-ecran');
     if((ec==='set'||ec==='modes'||ec==='shop')&&document.body.classList.contains('touch')&&!document.body.classList.contains('setPauseSort')&&couvVis(o) /* le style CALCULÉ : au ciel, la feuille du garage-menu montre #overlay par-dessus un display:none écrit en ligne */){
       const b=getComputedStyle(o,'::before');if(b.opacity==='1'&&b.position==='fixed'&&b.content!=='none'&&b.display!=='none'&&couvFond(b))return ec;}}catch(e){}
   return '';}
+const MU_COUV=['muChoix','muEntree','muRecherche','muSalle','muFin'];
 function couvTick(now){if(!PRF.on||!(COUV.ok||VEIL.ok))return false;
-  if(started&&!garageOn&&!paused){if(COUV.cle!==''){COUV.cle='';COUV.v=false;COUV.vT=0;COUV.qui='';}return false;} /* (contrôle, défaut 2) EN COURSE (et sur l'écran de mort) : rien, sur des variables déjà en mémoire — aucune chaîne, aucun getElementById ; la clé vidée sera refaite au retour au menu ou en pause */
+  if(started&&!garageOn&&!paused&&!(gameOver&&!MULTI.on&&MULTI.E&&MULTI.E.ouvert==='muFin')){ /* (2026-12-13) sauf le classement de fin du Survivant, opaque, posé sur l'écran de mort */if(COUV.cle!==''){COUV.cle='';COUV.v=false;COUV.vT=0;COUV.qui='';}return false;} /* (contrôle, défaut 2) EN COURSE (et sur l'écran de mort) : rien, sur des variables déjà en mémoire — aucune chaîne, aucun getElementById ; la clé vidée sera refaite au retour au menu ou en pause */
   const k=couvCle();if(k!==COUV.cle){COUV.cle=k;COUV.cT=now;COUV.v=false;COUV.vT=0;COUV.qui='';} /* la clé sert aussi à la veille (un changement d'état la réveille) */
   if(!COUV.ok)return false;
   if(transCad(performance.now())||(typeof ecranWipe==='function'&&ecranWipe._on)||(typeof GAR!=='undefined'&&(GAR.go||GAR.sw))||document.hidden){COUV.v=false;COUV.vT=0;return false;}

@@ -75,7 +75,10 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
       if(!o.isMesh||o.isInstancedMesh||!o.geometry||!visibleJusqua(o,carGroup))return;
       const ms=Array.isArray(o.material)?o.material:[o.material];
       if(ms.some(function(m){ return !m||m.colorWrite===false||m.visible===false; }))return; /* les mandataires d'ombre, les pièces éteintes */
-      const mat=Array.isArray(o.material)?o.material.map(function(m){ return m.clone(); }):o.material.clone();
+      /* (13/12, session DEBUG MULTI) three r128 : Material.copy ne recopie PAS onBeforeCompile ; or le motif, la livrée (motGreffe), le vernis et le liseré
+         (rimify, lpMat) passent par là : une peinture à motif montait BLANCHE sur le podium. On les recopie avec la clé de cache des programmes. */
+      const cl9=function(m){ const c=m.clone(); if(m.onBeforeCompile){ c.onBeforeCompile=m.onBeforeCompile; if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey; } return c; };
+      const mat=Array.isArray(o.material)?o.material.map(cl9):cl9(o.material);
       const p=new THREE.Mesh(o.geometry.clone(),mat);
       p.matrixAutoUpdate=false; p.matrix.multiplyMatrices(inv,o.matrixWorld); p.renderOrder=o.renderOrder; g.add(p); n++;
     });
@@ -116,17 +119,22 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
         finally{ if(aShop)SHOP.prev=pv; PHOTO_USINE=pu; }
       }
     }
-    if(rebatir)try{ if(aShop)SHOP.prev=null; buildCar(CARS[equippedCar()]); }catch(e){ P.derErreur='ma caisse : '+(e&&e.message); }
+    /* (2026-12-13, optimisation multi mobile) ma caisse n'est plus rebâtie ICI, dans le gel du début de la cérémonie, mais à la fermeture du podium (finir) :
+       pendant le podium la scène du jeu n'est pas dessinée (boucle-6-hud : ni course ni spectateur) — un buildCar entier de moins au moment où tout démarre */
+    if(rebatir)P.rebatir=true;
     return out;
   };
 
   /* ----- la scène ----- */
+  /* (2026-12-13, optimisation multi mobile) les toiles du PODIUM, gardées dans une liste : rendre() ne libère qu'elles. Avant, il libérait toute CanvasTexture de la scène,
+     y compris celles que les caisses recopiées partagent avec le jeu (flou des roues, cartes de ma caisse) : le renderer du jeu devait les renvoyer au GPU */
+  P.texs=[]; const texP=function(c){ const t=new THREE.CanvasTexture(c); P.texs.push(t); return t; };
   const faceBloc=function(n,col){ /* le numéro peint sur la face du bloc */
     const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
     g.fillStyle='#'+col.toString(16).padStart(6,'0'); g.fillRect(0,0,128,128);
     g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(0,0,128,10); g.fillRect(0,118,128,10);
     g.fillStyle='rgba(0,0,0,.32)'; g.font='bold 96px system-ui,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(String(n),64,70);
-    return new THREE.MeshPhongMaterial({map:new THREE.CanvasTexture(c),shininess:40});
+    return new THREE.MeshPhongMaterial({map:texP(c),shininess:40});
   };
   const rayons=function(){ /* le soleil doré derrière le vainqueur */
     const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d');
@@ -134,14 +142,14 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
     for(let i=0;i<18;i++){ g.rotate(Math.PI*2/18); const gr=g.createLinearGradient(0,0,128,0); gr.addColorStop(0,'rgba(255,220,120,.9)'); gr.addColorStop(1,'rgba(255,170,40,0)');
       g.fillStyle=gr; g.beginPath(); g.moveTo(0,0); g.lineTo(128,-12); g.lineTo(128,12); g.closePath(); g.fill(); }
     const rg=g.createRadialGradient(0,0,0,0,0,70); rg.addColorStop(0,'rgba(255,240,190,.9)'); rg.addColorStop(1,'rgba(255,200,80,0)'); g.fillStyle=rg; g.fillRect(-128,-128,256,256);
-    return new THREE.CanvasTexture(c);
+    return texP(c);
   };
   const solTexture=function(){
     const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d');
     const rg=g.createRadialGradient(128,128,0,128,128,128); rg.addColorStop(0,'#5a3fa8'); rg.addColorStop(.45,'#2a1d5c'); rg.addColorStop(1,'#0d0922');
     g.fillStyle=rg; g.fillRect(0,0,256,256);
     g.strokeStyle='rgba(255,62,200,.35)'; g.lineWidth=2; for(let r=30;r<128;r+=24){ g.beginPath(); g.arc(128,128,r,0,Math.PI*2); g.stroke(); }
-    return new THREE.CanvasTexture(c);
+    return texP(c);
   };
   const batir=function(){
     const L=leger();
@@ -194,7 +202,8 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
     P.feu.pts.frustumCulled=false; S.add(P.feu.pts);
   };
   const rendre=function(){
-    try{ if(P.S)P.S.traverse(function(o){ if(o.geometry)o.geometry.dispose(); const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; for(const m of ms){ if(m.map&&m.map.isCanvasTexture)m.map.dispose(); m.dispose(); } }); }catch(e){}
+    try{ if(P.S)P.S.traverse(function(o){ if(o.geometry)o.geometry.dispose(); const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; for(const m of ms)m.dispose(); }); }catch(e){}
+    try{ for(const t of P.texs)t.dispose(); }catch(e){} P.texs=[];
     try{ if(P.R){ P.R.dispose(); if(P.R.forceContextLoss)P.R.forceContextLoss(); } }catch(e){}
     P.R=null; P.S=null; P.C=null; P.blocs=null; P.conf=[]; P.autos=[]; P.toile=null; P.feu=null; P.faisceaux=[]; P.soleil=null;
   };
@@ -248,6 +257,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
     if(!P.on)return;
     P.raf=requestAnimationFrame(image);
     try{
+      if(!P.t0)P.t0=now;
       const t=(now-P.t0)/1000,dt=Math.min(.05,(now-(P.avant||now))/1000),T=P.T; P.avant=now;
       const b3=P.blocs[0],b2=P.blocs[1],b1=P.blocs[2];
       if(b3.pied.visible)sortie(b3,t,T.b3,false); sortie(b2,t,T.b2,false); sortie(b1,t,T.b1,true);
@@ -289,7 +299,13 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
 
   /* ----- jouer, finir ----- */
   const nomDe=function(c){ try{ if(c.bot&&MULTI.D&&MULTI.D.nom)return MULTI.D.nom(c.id,c.pseudo); }catch(e){} try{ return c.pseudo||(MULTI.E&&MULTI.E.nom(c.id))||'?'; }catch(e){ return c.pseudo||'?'; } };
-  const voitureDe=function(id){ try{ const A=MULTI.autres&&MULTI.autres[id]; return A&&A.voiture>=0?A.voiture|0:-1; }catch(e){ return -1; } };
+  /* (13/12, session DEBUG MULTI) À la réception de « fin », MULTI.arreter() a déjà vidé MULTI.autres : en vraie course, le 2e et le 3e montaient sur le podium
+     en caisse de secours. La salle (MULTI.salle.joueurs, gardée jusqu'au départ suivant) dit encore la voiture de chacun, comme en course. */
+  const voitureDe=function(id){
+    try{ const A=MULTI.autres&&MULTI.autres[id]; if(A&&A.voiture>=0)return A.voiture|0; }catch(e){}
+    try{ const J=MULTI.salle&&MULTI.salle.joueurs, j=J&&J.find(function(x){ return x.id===id; }); if(!j)return -1;
+      const v=(j.bot&&j.classe&&MULTI.voitureDeClasse)?MULTI.voitureDeClasse(j.classe,j.alea>>>0):j.voiture; return v>=0?v|0:-1; }catch(e){ return -1; }
+  };
   const finir=function(){
     if(!P.on)return;
     P.on=false; cancelAnimationFrame(P.raf); for(const m of P.minuteurs)clearTimeout(m); P.minuteurs=[];
@@ -297,6 +313,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
     const div=P.div; P.div=null;
     if(div){ div.classList.remove('on'); setTimeout(function(){ try{ div.remove(); }catch(e){} },380); }
     rendre(); dire('fin',0);
+    if(P.rebatir){ P.rebatir=false; try{ if(typeof SHOP!=='undefined')SHOP.prev=null; buildCar(CARS[equippedCar()]); }catch(e){ P.derErreur='ma caisse : '+(e&&e.message); } } /* voir batirCaisses */
     const f=P.suite; P.suite=null; if(f)try{ f(); }catch(e){ console.warn('MULTI.PODIUM suite',e); }
   };
   const passer=function(){ if(!P.on)return; if(performance.now()-P.ouvertA<350)return; P.nPasse++; finir(); };
@@ -340,17 +357,24 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
       addEventListener('keydown',touche,true); addEventListener('resize',taille);
       document.body.appendChild(div);
       taille();
-      P.on=true; P.ouvertA=performance.now(); P.t0=P.ouvertA; P.avant=0;
+      /* (2026-12-13, optimisation multi mobile) les programmes du podium (caisses en Phong à reflets, 8 lumières, sprites, points) compilés ICI, encore sous l'écran d'avant,
+         et l'horloge de la cérémonie partie à la 1re image vraiment dessinée : avant, la compilation tombait dans la 1re image et la cérémonie sautait son début (le plan du 3e) */
+      try{ P.R.compile(P.S,P.C); }catch(e){}
+      P.on=true; P.ouvertA=performance.now(); P.t0=0; P.avant=0;
       requestAnimationFrame(function(){ if(P.div)P.div.classList.add('on'); });
       P.raf=requestAnimationFrame(image);
       dire('debut',1);
       return true;
     }catch(e){ P.derErreur=String(e&&e.message||e); console.warn('MULTI.PODIUM',e); P.on=true; finir(); return false; }
   };
+  /* (13/12, session DEBUG MULTI) appelée par MULTI.sur.chargement : une nouvelle course part, le podium se referme sans appeler sa suite */
+  MULTI.podiumFermer=function(){ if(P.on){ P.suite=null; finir(); } };
   /* appelée par MULTI.sur.fin (multi-ecrans.js) */
   MULTI.podiumPuis=function(m,suite){
     const moi=MULTI.moi&&MULTI.moi.id;
-    if(!m||!m.classement||m.classement.length<2||!P.jouer(m.classement,moi,suite)){ if(!P.on&&suite)suite(); }
+    /* (13/12, session DEBUG MULTI) la suite (l'écran de fin) une seule fois : P.jouer l'appelait déjà quand je ne gagne pas, puis on la rappelait ici */
+    let faite=false; const une=function(){ if(faite)return; faite=true; if(suite)suite(); };
+    if(!m||!m.classement||m.classement.length<2||!P.jouer(m.classement,moi,une)){ if(!P.on)une(); }
   };
 
   window.dbgPodium=function(o){

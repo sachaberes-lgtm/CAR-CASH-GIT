@@ -17,7 +17,7 @@
    `?moba_ombre=0` : l'ancien chemin. `dbgMobaOmbre()` : les mandataires et leurs pièces ; `dbgMobaOmbre(false|true)` : bascule. */
 const MOBA_Q=(function(){try{return new URLSearchParams(location.search);}catch(e){return null;}})();
 function MOBA_param(k,d){const v=MOBA_Q?MOBA_Q.get('moba_'+k):null;return v==null?d:v!=='0';}
-const MOBA_OMBRE={on:MOBA_param('ombre',true),L:[],pris:[],replis:0,recuits:0,passes:0};
+const MOBA_OMBRE={on:MOBA_param('ombre',true),L:[],M:[],pris:[],replis:0,recuits:0,passes:0,mortes:0};
 const MOBA_V=new THREE.Vector3(),MOBA_COTE=[1,0,2]; /* side → côté d'ombre par défaut de three (FrontSide → BackSide, BackSide → FrontSide, DoubleSide) */
 function MOBA_elig(o){ /* une pièce que la passe d'ombre dessine avec la matière de profondeur commune, sans rien de particulier */
   if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!o.castShadow||!o.visible||(o.userData&&(o.userData.noShadow||o.userData.mobaOmbre)))return false;
@@ -72,11 +72,13 @@ function MOBA_pret(E){ /* vrai : pour cette passe, le mandataire remplace exacte
   return true;}
 (function(){const sm=renderer.shadowMap,f0=sm.render;
   sm.render=function(lights,sc,cam){
-    const L=MOBA_OMBRE.L;
-    if(!MOBA_OMBRE.on||!L.length||!sm.enabled||(sm.autoUpdate===false&&sm.needsUpdate===false)||!lights||!lights.length)return f0.apply(this,arguments);
+    const L=MOBA_OMBRE.L,M=MOBA_OMBRE.M;
+    if(!MOBA_OMBRE.on||(!L.length&&!M.length)||!sm.enabled||(sm.autoUpdate===false&&sm.needsUpdate===false)||!lights||!lights.length)return f0.apply(this,arguments);
     const pris=MOBA_OMBRE.pris;pris.length=0;
     for(let i=0;i<L.length;i++){const E=L[i];
       if(MOBA_pret(E)){E.mesh.visible=true;E.mesh.castShadow=true;E.mesh.matrixWorld.copy(E.C.matrixWorld); /* (repère identité dans son groupe : sa matrice monde EST celle du groupe) */for(const p of E.ps)p.o.castShadow=false;pris.push(E);}}
+    for(let i=0;i<M.length;i++){const E=M[i]; /* (2026-12-13) les caisses des AUTRES du Survivant — voir MOBA_modele plus bas */
+      if(MOBA_pretCopie(E)){E.mesh.visible=true;E.mesh.castShadow=true;E.mesh.matrixWorld.copy(E.C.matrixWorld);for(const p of E.ps)p.o.castShadow=false;pris.push(E);}}
     try{return f0.apply(this,arguments);}
     finally{for(let i=0;i<pris.length;i++){const E=pris[i];E.mesh.visible=false;for(const p of E.ps)p.o.castShadow=true;}pris.length=0;MOBA_OMBRE.passes++;}};
 })();
@@ -84,4 +86,52 @@ window.dbgMobaOmbre=function(on){
   if(on!=null){MOBA_OMBRE.on=!!on;if(MOBA_OMBRE.on&&!MOBA_OMBRE.L.length)MOBA_ombreBatit();}
   return {on:MOBA_OMBRE.on,mandataires:MOBA_OMBRE.L.filter(function(E){return E.mesh;}).map(function(E){
     return {groupe:E.C.name||E.C.type,cote:E.mt.shadowSide,pieces:E.ps.length,tri:E.mesh.geometry.attributes.position.count/3};}),
-    replis:MOBA_OMBRE.replis,recuits:MOBA_OMBRE.recuits,passes:MOBA_OMBRE.passes};};
+    replis:MOBA_OMBRE.replis,recuits:MOBA_OMBRE.recuits,passes:MOBA_OMBRE.passes,multi:{copies:MOBA_OMBRE.M.length,mortes:MOBA_OMBRE.mortes,replis:MOBA_OMBRE.replisM|0,pourquoi:MOBA_OMBRE.pourquoi||''}};};
+/* ===== LES CAISSES DES AUTRES AUSSI (2026-12-13, optimisation multi mobile : « tout optimiser aussi bien que le reste du jeu ») =====
+   MESURÉ au banc téléphone du Survivant (outils/multi/banc-perf-multi.cjs --appels) : 363 appels de dessin par image en course, dont ~78
+   « MeshDepthMaterial » pour l'ombre des 7 adversaires, pièce par pièce — leurs caisses sont des copies du vrai buildCar (multi-depart.js, D.vraie),
+   et les mandataires ne servaient qu'à MA caisse. Même principe, même carte de profondeur (aucun pixel ne change) :
+   · MOBA_modele(racine) : UNE fois par voiture, sur le modèle gardé (VRAIES) — les mandataires par groupe rigide et par côté d'ombre, cuits comme ceux de
+     ma caisse (géométrie marquée multiGarde : la copie la partage, viderAutres ne la libère pas). Ailes et ailerons (animés en vol par multi-trainees) n'y entrent pas.
+   · MOBA_copie(modele,copie) : chaque copie (T.clone(true), même arbre dans le même ordre) retrouve ses mandataires et ses pièces par un parcours parallèle,
+     sans rien recuire ; ses mandataires gardent le test de champ (une caisse loin de la fenêtre d'ombre ne coûte rien, comme ses pièces avant).
+   · MOBA_pretCopie : si une pièce a changé (parent, matière, repère, éteinte seule), CE mandataire s'arrête pour de bon (E.mort) et ses pièces reprennent
+     leur propre appel — jamais de recuit sur une géométrie partagée. `?moba_multi=0` : comme avant. `dbgMobaOmbre().multi` : le compte. */
+const MOBA_MULTI=MOBA_param('multi',true);
+function MOBA_mobile(o,racine){for(let p=o;p&&p!==racine;p=p.parent){const u=p.userData;if(u&&(u.aileMulti||u.aileronMulti))return true;}return false;}
+function MOBA_modele(racine){
+  if(!MOBA_OMBRE.on||!MOBA_MULTI||!racine)return null;
+  const vus=new Map(),mods=[];
+  racine.updateMatrixWorld(true);
+  racine.traverse(function(o){if(o.parent&&MOBA_elig(o)&&!MOBA_mobile(o,racine)){let P=vus.get(o.parent);if(!P)vus.set(o.parent,P=[]);P.push(o);}});
+  for(const ent of vus){const C=ent[0],lots=new Map();
+    for(const o of ent[1]){const k=MOBA_cote(o.material);let P=lots.get(k);if(!P)lots.set(k,P=[]);P.push(o);}
+    for(const lot of lots){const P=lot[1];if(P.length<2)continue;
+      const mt=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false});mt.shadowSide=lot[0];mt.userData.multiGarde=1;
+      const E={C:C,mt:mt,mesh:null,ps:P.map(function(o){if(o.matrixAutoUpdate)o.updateMatrix();const L=o.matrix.clone();return {o:o,m:o.material,L:L,pos:MOBA_cuit(o,L),x:0};})};
+      MOBA_recuit(E);
+      if(!E.mesh){mt.dispose();continue;}
+      E.mesh.geometry.userData.multiGarde=1;E.mesh.frustumCulled=true;
+      for(const p of E.ps)p.pos=null; /* les sommets sont dans le mandataire : la copie n'en a plus besoin */
+      mods.push(E);}}
+  racine.userData.mobaModele=mods;return mods;}
+function MOBA_copie(modele,copie){
+  const mods=modele&&modele.userData.mobaModele;if(!mods||!mods.length||!copie)return 0;
+  const pairs=new Map(),a=[modele],b=[copie];
+  while(a.length){const x=a.pop(),y=b.pop();if(!y||x.children.length!==y.children.length)return 0;pairs.set(x,y);for(let i=0;i<x.children.length;i++){a.push(x.children[i]);b.push(y.children[i]);}}
+  let n=0;
+  for(const E of mods){const C=pairs.get(E.C),m=pairs.get(E.mesh);if(!C||!m)continue;
+    const ps=[];let ok=true;for(const p of E.ps){const o=pairs.get(p.o);if(!o||o.material!==p.m){ok=false;break;}ps.push({o:o,m:p.m,L:p.L});}
+    if(!ok)continue;
+    m.frustumCulled=true;m.visible=false;
+    MOBA_OMBRE.M.push({C:C,mesh:m,ps:ps,racine:copie,mort:false});n++;}
+  return n;}
+function MOBA_oublie(copie){const M=MOBA_OMBRE.M;for(let i=M.length-1;i>=0;i--)if(!copie||M[i].racine===copie)M.splice(i,1);}
+function MOBA_pretCopie(E){
+  if(E.mort||!E.racine.visible||!E.racine.parent)return false; /* caisse cachée (éliminée, autre zone) : rien à dessiner, rien à vérifier */
+  if(E.mesh.parent!==E.C){E.mort=true;MOBA_OMBRE.mortes++;return false;}
+  for(const p of E.ps){const o=p.o;
+    if(!o.visible||!o.castShadow){MOBA_OMBRE.replisM=(MOBA_OMBRE.replisM|0)+1;return false;} /* une pièce éteinte (un réglage du jeu la cache par moments) : l'ancien chemin POUR CETTE PASSE, le mandataire reprend quand elle revient */
+    if(o.parent!==E.C||o.material!==p.m||!MOBA_meme(o.matrix,p.L)){E.mort=true;MOBA_OMBRE.mortes++;MOBA_OMBRE.pourquoi=(o.parent!==E.C?'parent':o.material!==p.m?'matiere':'repere')+' '+(o.name||'?');return false;}}
+  return true;}
+
