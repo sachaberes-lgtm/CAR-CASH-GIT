@@ -1,8 +1,12 @@
 # Débogage et vérification complète du mode multi (SURVIVANT), 13/12/2026
 
-Branche : `debug-multi` (partie de `mode-survivant` à v1717 ; `mode-survivant` fusionné dedans jusqu'à 92db1e5dd, v1719, qui contient `main`). Version du cache : **v1720**.
-Worktree : `C:\code\CASH-CAR-multi\.claude\worktrees\debug-multi` (le dossier `C:\code\CASH-CAR-multi` reste sur `mode-survivant`, point de fusion des autres sessions).
-Rien n'est poussé, rien n'est fusionné dans `mode-survivant` ni dans `main`.
+Branche : `debug-multi`, partie de `mode-survivant` à v1717, avec `main` fusionné dedans deux fois.
+**Poussé sur `main` le 13/12 (accord de Sacha, af9015c70, cache v1723), puis sur `serveur-public` pour Render.**
+À la seconde fusion, il y a eu un conflit dans `code/multi/multi-depart.js` avec l'optimisation multi mobile (mandataires d'ombre, `multiGarde`) : les deux changements sont gardés.
+
+⚠ Le banc sans écran `ml/reel` arrivé avec `main` (bots-ecurie) casse `regles` et `clients-reels`, qui s'arrêtent sans « libere » ni « depart ».
+Avec l'ancien banc (`git checkout 931b62573 -- ml/reel`), les deux passent sur le même jeu.
+`clients-reels` signale aussi « THREE.Texture: Unable to serialize Texture », sur `main` seul comme avec ces changements.
 
 ## Ce qui a été vérifié
 - `node code/assembler.cjs --verifier`, `garde-allege.sh`, `garde-charte.sh`, `garde-burnout.sh` : verts.
