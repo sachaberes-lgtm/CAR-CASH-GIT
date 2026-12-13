@@ -199,3 +199,14 @@ distance ; il doit afficher « VERSION 298a97e » (le même mécanisme a affich�
 ## Choix toujours en attente (DEBUG-MULTI-2.md)
 
 Quitter une course publique (ou perdre le réseau plus de ~12 s) = perdre ses points de pilote : **toujours à valider par Sacha**.
+
+## Tâche 14 — les photos des bots dans leur habit (2026-12-13, Ryzen, branche `bots-photos-habit`)
+- FAIT (commit 614ef6d17) : `carPhoto(i,cb,aile,az9,hab)` (interface/photos-films.js) bâtit la caisse dans l'habit `hab` (COSM_IMPOSE) et la range sous
+  `hb<caisse>_<peinture>_<aile>` ; la photo d'usine (clé i) ne change pas. multi-ecrans.js : `E.habitJ` / `E.habitId` (MULTI.habitDe, sinon classe de la salle + alea),
+  `E.phHtml(i,c,cls,h)`, la file des photos prend des clés. Recherche (E.place) et classement final (E.ligne) passent l'habit. `?sans=photohabit` = comme avant.
+- VU au banc Chrome (390x844, `?tel=1`, sans son, écran de fin factice avec 7 bots de classe S/A/B) : 9 photos sur 9 prises, les bots sous leur clé d'habit ;
+  captures `passation/captures-photos-bots/avant-classement-usine.png` / `apres-classement-habit.png` (PILOTE2 vert → rouge, PILOTE5 blanc → bleu, PILOTE8 rouge → bleu).
+  Recherche : pas de capture probante (la salle factice pleine = « trouvée », on ne photographie plus) ; le chemin est le même code (E.phDemande(clé)).
+- ⚠ GRILLE DU DÉPART (multi-depart.js:439, non touché) : elle appelle `E.phHtml(v,couleur,'mdPh')` sans dire qui. Pansement côté multi-ecrans : si un seul bot de
+  la salle conduit cette caisse, sa photo d'habit est prise. LE VRAI REMÈDE (à faire par la session du Mac) : passer `MULTI.E.habitId(id)` en 4e argument.
+- Pas vérifié : une vraie partie sur serveur (le PC est saturé), le podium 3D (déjà dans l'habit, non touché). Gardes : assembleur, démarrage, allègement, charte OK.
