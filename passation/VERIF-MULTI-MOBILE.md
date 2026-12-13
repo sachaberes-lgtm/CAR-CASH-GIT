@@ -10,7 +10,9 @@ Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n
 
 ## FUSIONNÉ DANS `main` (13/12, sur le oui de Sacha : « Oui, fusionne »)
 
-Fusion 87a30f608 de `main` 1ea63cf17 (intégration multi du 13/12, v1729) dans cette branche, puis poussée sur `main` : **v1730**.
+Fusion 87a30f608 de `main` 1ea63cf17 (intégration multi du 13/12, v1729), puis 3ae7803a1 de `main` 28b8941bf (multi-esthétique, v1730,
+arrivée pendant les contrôles ; seul conflit : la ligne de sw.js). Poussée sur `main` en avance rapide : **95bb09ad5, v1731**, publiée par Vercel
+(sw.js v1731 et le jeu publié contiennent les deux correctifs). Banc téléphone portrait et paysage refait sur la fusion : multi, solo, garage, 0 erreur.
 Deux de mes correctifs avaient été faits en parallèle par la session REPARER LE BANC, la version de `main` est gardée :
 - le JSON des ombres des rivaux : `MOBA_MODS` (une table à part) au lieu de mon `userData.mobaModele` non énumérable (bd0942d2a) ;
 - le banc sans écran : l'option `tempsReel` au lieu de mes minuteries allumées par défaut (13d200ae9).
@@ -74,6 +76,10 @@ La mise à jour en direct ne remplacera pas ce build par l'ancienne version publ
 `preparer-www.js` : 482 fichiers, 0 adresse réseau hors la lecture des mises à jour (l'adresse `wss://` du Survivant n'est pas comptée, voulu).
 
 ## L'iPhone de Sacha
+
+**RÉINSTALLÉE le 13/12 à 18 h 28 avec `main` 95bb09ad5 (v1731, jeu `3ae7803a1`)**, même build Release, même signature, 1.1.0 (134) ;
+l'app tourne (processus lancé, téléphone verrouillé à ce moment). `latest.json` des mises à jour en direct date du 3/11 : l'app garde sa version.
+RÉGLAGES doit afficher « VERSION 3ae7803 ». Le paragraphe suivant décrit la 1re installation, de l'après-midi.
 
 **Installée le 13/12 à 16 h 55** sur l'iPhone 13 Pro (`FE6F8B40-DCFF-5E04-B578-871A79EDCF17`) par `xcrun devicectl device install app`, puis
 lancée une fois (`devicectl device process launch`) : le processus tourne toujours 25 s après. Build `xcodebuild -configuration Release
