@@ -86,10 +86,10 @@ document.documentElement.classList.add('misV2');
 
 
 
-const CC_BUILD='298a97e50';
+const CC_BUILD='87a30f608';
 
 
-const CC_PHOTOS='3240c0f2ccc24097f9c0065d4f3b4766b9eede60';
+const CC_PHOTOS='21e09ab75c60637cbbb7f2c5b5868657e1cb220a';
 const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b/.test(location.search)?' · SANS CIEL':'');
 (function(){
   var q=location.search,M=window.matchMedia;
@@ -1958,7 +1958,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px}
 <style id="appStore">
 #setBtn,#settings{display:none!important}
 </style>
-<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.6732984a73.js">');else['vendor/three.min.js','jeu.6732984a73.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
+<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.cc76728526.js">');else['vendor/three.min.js','jeu.cc76728526.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#07050f;color:#ffd75e;font:14px/1.8 monospace;text-align:center">CASH CAR a besoin de JavaScript pour tourner. Active-le puis recharge la page.<br>CASH CAR needs JavaScript to run. Turn it on and reload the page.</div></noscript>
 <script>
@@ -13611,6 +13611,8 @@ body.touch #multi .muTouche{display:none}
 #multi .muQui small{font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
 #multi .muQui b{max-width:100%;font-weight:400;font-size:var(--f4);color:var(--tc,var(--neoC));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #multi .muSpectS{text-align:center}
+
+#multi .muSpectS>.muPl{display:inline-block;padding:3px 12px;background:rgba(7,5,15,.78);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 #multi .muLoin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(7,5,15,.45);pointer-events:none}
 #multi .muLoin[hidden]{display:none}
 #multi .muLoin .muEcp{font-size:var(--f1)}
@@ -14074,6 +14076,75 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
   #multi #muEntree #muCoupInfo{display:none}
   #multi #muEntree>.muPilote{padding-top:10px;padding-bottom:10px}
   #multi #muJgE{padding-top:8px;padding-bottom:10px;row-gap:8px}}
+
+#multi #muAnnuler[hidden]{display:none!important}               
+
+#multi .muRechC>small.muRechTps{color:var(--tx2);letter-spacing:2px}
+#multi .muRechC>small.muRechTps:empty{display:none}
+#multi .muLg .muPing{flex:none;font-size:var(--f0);letter-spacing:1px;color:var(--pc,#5ee37a)}
+#multi .muLg .muRev{display:block;margin-top:4px;font-size:var(--f0);letter-spacing:1px;color:var(--au1);animation:muRevB .6s steps(2) infinite alternate}
+@keyframes muRevB{from{opacity:1}to{opacity:.45}}
+#multi .muRechQ{min-height:14px;margin:10px 0 0;font-size:var(--f0);line-height:1.6;letter-spacing:1px;text-align:center;color:var(--tx3)}
+#multi .muRechQ .muQuitte{color:var(--neoR)}
+
+#multi .muStats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin:8px 0 0;font-size:var(--f0);line-height:1.6;letter-spacing:1px;color:var(--tx3)}
+#multi .muStats:empty{display:none}
+#multi .muStats b{font-weight:400;color:#fff}
+#multi .muRegle .muMonteI{color:var(--au1)}
+#multi .muRegle .muPtsT{display:block;line-height:1.8;color:var(--tx3);opacity:.85}
+#multi .muJgEn{color:var(--tx2)}
+#multi .muDefis{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin:10px 0 0;font-size:var(--f0);line-height:1.5;letter-spacing:1px;color:var(--tx2)}
+#multi .muDefis:empty{display:none}
+#multi .muDefis>small{flex-basis:100%;text-align:center;font-size:var(--f0);color:var(--tx3)}
+#multi .muDefi{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9px;background:rgba(20,29,58,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#multi .muDefi i{font-style:normal;color:var(--tx3)}
+#multi .muDefi.muFait{color:#5ee37a;box-shadow:inset 0 0 0 1px rgba(94,227,122,.45)}
+
+#multi .muGains{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:8px 0 2px;font-size:var(--f0);line-height:1.6;letter-spacing:1px;color:var(--tx2)}
+#multi .muGains:empty{display:none}
+#multi .muGains b{font-weight:400;color:#fff}
+#multi .muGains em{font-style:normal;color:var(--neoR)}
+#multi .muGains .muOr{color:var(--au1)}
+#multi .muGains .muVert{color:#5ee37a}
+
+#multi #mdMsg.normal{color:#fff;text-shadow:4px 4px 0 #141d3a}
+#multi #mdFeux.mdGuide i:nth-child(3){box-shadow:inset 0 0 0 var(--u) #05060f,0 0 0 var(--u) #ffd75e}
+#multi #mdFeux.mdGuide i:nth-child(3).on{background:#ffd75e;box-shadow:inset 0 0 0 var(--u) #05060f,inset 0 calc(var(--u)*-2) 0 #c99a1c,0 0 0 var(--u) #fff3b0;animation:mdGuideOr .3s steps(2) infinite}
+@keyframes mdGuideOr{from{filter:brightness(1)}to{filter:brightness(1.6)}}
+
+#multi .muFilL{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#multi .muFilL+.muFilL{margin-top:2px}
+#multi .muLig .muEc{font-size:9px;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#multi .muLig .muLienX{display:inline-flex;opacity:.9}
+#multi .muLig.muCoupe .muN{opacity:.55}
+#multi .muLig.muMonte{box-shadow:inset 0 0 0 2px #5ee37a}
+#multi .muLig.muDescend{box-shadow:inset 0 0 0 2px #ff8a9c}
+#multi #muVign.muDoux{box-shadow:inset 0 0 50px 4px rgba(255,140,60,.32);animation-duration:1.6s}
+#multi .muDerr{position:absolute;left:50%;bottom:calc(16% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:4px 8px;font-size:9px;background:rgba(12,9,25,.55)}
+#multi .muDerr.on{display:flex}
+#multi .muGrand{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:26px;letter-spacing:2px;opacity:0;pointer-events:none;text-shadow:0 3px 0 #05060f}
+#multi .muGrand.on{animation:muGrand 2.2s steps(12) forwards}
+@keyframes muGrand{0%{opacity:0;transform:scale(1.6)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+#multi .muLoinCl{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:8px 12px;background:rgba(12,9,25,.6);font-size:10px}
+#multi #muSpectNouv[hidden]{display:none}
+#muBulles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#muBulles .muBulle{position:absolute;left:0;top:0;padding:3px 6px;font-size:20px;line-height:1;background:rgba(12,9,25,.78);border:2px solid #fff;opacity:0}
+#muBulles .muBulle.on{animation:muBulle 2.6s steps(13) forwards}
+@keyframes muBulle{0%{opacity:0;margin-top:8px}10%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-12px}}
+#muBulles .muBombeCar{position:absolute;left:0;top:0;color:#ffd75e;display:none;filter:drop-shadow(0 2px 0 #05060f)}
+#muBulles .muBombeCar.muDanger{color:#ff4a64;animation:muTic2 .5s steps(1) infinite}
+#multi .muEmBtn{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));top:46%;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,40,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:18px;line-height:1;display:none;pointer-events:auto;opacity:.75}
+#multi .muEmBtn.on{display:block}
+#multi .muEmBtn.ouvert{opacity:1;border-color:#ff3ec8}
+#multi .muEmChoix{position:absolute;right:calc(56px + env(safe-area-inset-right,0px));top:calc(46% - 2px);display:none;gap:6px;pointer-events:auto}
+#multi .muEmChoix.on{display:flex}
+#multi .muEmChoix button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,40,.6);font-size:20px;line-height:1}
+
+
+
+@media (orientation:landscape) and (max-height:440px){#multi #muEntree .muDefis,#multi #muEntree .muStats{display:none}}
+@media (orientation:portrait) and (max-width:560px) and (max-height:760px){#multi #muEntree .muDefis,#multi #muEntree .muStats{display:none}}
+@media (orientation:portrait) and (max-width:560px) and (max-height:900px){#multi #muEntree .muStats{display:none}}
 </style>
 <style id="multi-pouvoirs-css">
 
@@ -14127,11 +14198,15 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
       <span class="muPilP"><small>TA PLAQUE</small><canvas id="muPlq" width="512" height="128" aria-hidden="true"></canvas></span></label>
     <!---->
     <div class="muJg" id="muJgE"></div>
+    <!---->
+    <div class="muStats" id="muStats"></div>
     <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai"><i>VOIR LES RECOMPENSES</i></span></div>
     <div class="muProg" id="muProg"></div>
     <!---->
     <div class="muFiche" id="muFiche" aria-live="polite"></div>
     <div class="muRegle" id="muCoupInfo"></div>
+    <!---->
+    <div class="muDefis" id="muDefis"></div>
     <div class="muErr" id="muErr1" role="status"></div>
     <div class="muBas">
       <button class="pbtn muPrive" id="muPriveOuvre" hidden><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
@@ -14156,9 +14231,11 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
 -->
     <div class="mHead"><h3 id="muRechT">RECHERCHE DE PILOTES...</h3></div>
     <div class="mPanel muRechP" style="--fc:var(--cl)"><span class="muRechB" id="muRechB"></span>
-      <span class="muRechC"><b id="muRechN"></b><small id="muRechS"></small></span>
+      <span class="muRechC"><b id="muRechN"></b><small id="muRechS"></small><small class="muRechTps" id="muRechTps"></small></span>
       <span class="muCases" id="muCases" aria-hidden="true"></span></div>
     <div class="mPanel muListe" id="muPlaces" style="--fc:var(--neoC)"></div>
+    <!---->
+    <div class="muRechQ" id="muRechQ" aria-live="polite"></div>
     <div class="muPrepa" id="muPrepa"><div class="mSec" id="muPrepaT">PREPARATION DE LA COURSE...</div><div class="muRail"><b id="muPrepaB"></b></div></div>
     <div class="muConseil" id="muConseil"><i class="muIco muBombe"></i><span id="muConseilT"></span></div>
     <div class="mDock"><button class="pbtn mBack" id="muAnnuler"><i class="pxi pxi-gauche" aria-hidden="true"></i>ANNULER</button></div>
@@ -14186,6 +14263,8 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
     <div class="muCause" id="muFinS"></div>
     <!---->
     <div class="muJg" id="muJgFin" hidden></div>
+    <!---->
+    <div class="muGains" id="muGains"></div>
     <div id="muMonte" aria-hidden="true"><span id="muMonteB"></span><b id="muMonteT"></b><span id="muMonteV"></span></div>
     <div class="mSec">CLASSEMENT</div>
     <div class="mPanel muListe" id="muClassement" style="--fc:var(--au2)"></div>
@@ -14263,6 +14342,6 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
 -->
 <script defer src="sons-banque.js?v=42"></script>
 <script defer src="sfx.js?v=17"></script>
-<script src="jeu.6732984a73.js"></script>
+<script src="jeu.cc76728526.js"></script>
 </body>
 </html>
