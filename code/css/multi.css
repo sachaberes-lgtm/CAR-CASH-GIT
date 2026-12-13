@@ -109,6 +109,7 @@
 #multi .muJgI:empty{display:none}
 #multi .muJgB{display:inline-flex;align-items:center;gap:5px;color:#7fe3ff}
 #multi .muJgZt{color:var(--au1)}
+#multi .muJgSe{color:#ff8a3d;text-shadow:0 0 6px rgba(255,90,20,.55)} /* (13/12) la série de victoires, le surclassement : en flamme */
 #multi .muJgOr{font-size:var(--f1);color:var(--au1)}
 #multi .muJgRg{color:var(--neoR)}
 #multi .muJgR{position:relative;height:12px;background:linear-gradient(90deg,#0a0716 0 var(--zn),#3a2c10 var(--zn));box-shadow:0 0 0 2px var(--kl2)}
