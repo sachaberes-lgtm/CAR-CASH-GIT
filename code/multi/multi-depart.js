@@ -147,7 +147,7 @@ MULTI.D=(function(){
         if(o.isMesh){
           /* (13/12, session DEBUG MULTI) la plaque : sa matière clonée partageait PLQ.tex, peinte avec MON pseudo — tous les rivaux le portaient (lisible dans les gros
              plans de la présentation). Leur plaque reste, vierge. */
-          const cl9=function(m){ const c=m.clone(); if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
+          const cl9=function(m){ const c=m.clone(); if(m.onBeforeCompile){ c.onBeforeCompile=m.onBeforeCompile; if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey; } /* (13/12, DEBUG MULTI 2) three r128 : clone() perd onBeforeCompile (motif, livrée, vernis, liseré : la caisse montait BLANCHE) — le même correctif qu'au podium */ if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
           o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(cl9):cl9(o.material);
           /* (2026-12-13, optimisation multi mobile) à ce modèle, partagées par toutes ses copies : viderAutres ne les libère plus à chaque course (tout repartait au GPU au départ suivant) */
           o.geometry.userData.multiGarde=1; (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.userData.multiGarde=1; }); }
