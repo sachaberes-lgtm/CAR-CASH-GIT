@@ -8,13 +8,16 @@ Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n
 `serveur-public`, rien n'est envoyé à Apple, `MARKETING_VERSION` (1.1.0) et le numéro de build (134) sont inchangés.
 ⚠ Le build installé = `main` + ces correctifs, **sans** la branche `pistes-design-survivant` (18 commits non fusionnés, pas touchée).
 
-## DEUX NITRO, BOTS « TOUT PETITS », ÉCRAN ÉPURÉ (13/12 au soir, branche `survivant-finitions-tel`, v1733, PAS sur `main`)
+## DEUX NITRO, BOTS « TOUT PETITS », ÉCRAN ÉPURÉ (13/12 au soir, branche `survivant-finitions-tel`, fusionnée dans `main` en v1737)
 
-`main` = 06f5638f2 (v1732) poussé sur le « push sur main » de Sacha (depuis, une autre session a poussé `main` à 5868ae58b). Ce qui suit est
-sur la branche seulement (576f86e83, app comprise) : un NOUVEAU oui de Sacha est nécessaire pour le fusionner sur `main` (fusion, pas d'avance
-rapide : `main` a bougé ; `--verifier` puis compiler les <script> avant de pousser). VU au simulateur iPhone (build Debug sur Render) : la
-recherche sans cases ni ping, une voiture par bot identique de la recherche au classement (XX_KIKOU_XX cabriolet rouge, ALEX2K13 taxi), un
-seul bouton NITRO, la fin sans blasons.
+Sacha : « Oui, fusionne » (pour CE push sur `main`). La branche a été fusionnée avec `main` deux fois, car `main` avançait pendant les vérifications :
+d'abord `bots-realistes` (v1733, sw.js → v1734), puis `debug-multi-3`, `optimisation-multi-3` et `multi-tel-fluide` (v1736, sw.js → v1737).
+Conflits réglés en gardant les deux côtés : les mètres des étiquettes (ralentis au téléphone ET sans « 0 M »), mon cadre de voiture avec `MT_LENT`,
+`E.voitureJ` de DEBUG MULTI 3 (il fait ce que faisait le mien, plus la voiture des bots à la fin), le banc téléphone (doigt tenu sur NITRO ET relevés
+autour du GO). `index.html` de `main` vérifié contre ses morceaux avant d'être refait. VU au simulateur iPhone (build Debug sur Render) : la
+recherche sans cases ni ping, une voiture par bot identique de la recherche au classement, un seul bouton NITRO, la fin sans blasons.
+⚠ Reste : les photos de la recherche et du classement final montrent les bots en peinture d'usine (`carPhoto`), alors qu'en course ils portent
+leur habit (`bots-realistes`) ; la voiture est la bonne, pas la peinture.
 - **Deux boutons NITRO au départ** (« le bouton nitro pour faire une figure par-dessus un autre bouton nitro ») : MESURÉ au banc (au 4e feu,
   `#mdGaz` du départ et `#tNitro` de la course visibles ensemble, décalés de 8 px). La règle `body.mdAvant #touchCtl{opacity:0}` perdait contre
   `body.touch.play #touchCtl{opacity:1}`. Corrigé (`css/multi.css`) : celui du départ jusqu'au GO, celui de la course après, échangés dans la
