@@ -233,9 +233,13 @@ MULTI.D=(function(){
       const v=j.bot?D.voitureBot(id):j.voiture, c=j.bot?D.couleur(id,v):(CARS[v]||CARS[0]||{}).color;
       const li=document.createElement('li'); if(id===moi)li.className='mdMoi'; li.style.setProperty('--c',hex(c!=null?c:0xff3ec8)); li.style.animationDelay=(i*.06)+'s';
       const n=document.createElement('b'); n.textContent=String(i+1); li.appendChild(n);
-      const p=document.createElement('span'); p.className='mdP'; p.textContent=j.bot?D.nom(id):j.pseudo; li.appendChild(p);
-      if(j.bot&&BOTS_DITS){ const t=document.createElement('i'); t.textContent='BOT'; li.appendChild(t); }
-      const vv=document.createElement('small'); vv.textContent=nomVoiture(v); li.appendChild(vv);
+      /* (2026-12-13, MULTI ESTHÉTIQUE) la photo de la caisse, prise pendant la recherche (multi-ecrans.js : E.phHtml lit le cache ; sinon sa silhouette) ;
+         le pseudo et le nom de la caisse l'un sous l'autre */
+      try{ if(MULTI.E&&MULTI.E.phHtml)li.insertAdjacentHTML('beforeend',MULTI.E.phHtml(v,hex(c!=null?c:0xff3ec8),'mdPh')); }catch(e){}
+      const tx=document.createElement('span'); tx.className='mdTx'; li.appendChild(tx);
+      const p=document.createElement('span'); p.className='mdP'; p.textContent=j.bot?D.nom(id):j.pseudo; tx.appendChild(p);
+      if(j.bot&&BOTS_DITS){ const t=document.createElement('i'); t.textContent='BOT'; p.appendChild(t); }
+      const vv=document.createElement('small'); vv.textContent=nomVoiture(v); tx.appendChild(vv);
       L.appendChild(li);
     });
   };

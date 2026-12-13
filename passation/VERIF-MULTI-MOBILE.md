@@ -1,0 +1,117 @@
+# VÉRIFICATION : TÉLÉPHONE + SURVIVANT + LES DEUX ENSEMBLE (13/12/2026, session VERIF MULTI MOBILE)
+
+Demande : « Vérifie en profondeur que CASH CAR marche bien : en version téléphone ; en multijoueur, le SURVIVANT ; avec les deux bien
+intégrés : le multi au téléphone, dans le jeu web en cadre téléphone ET dans la vraie app iOS. Corrige ce qui ne va pas. Ensuite seulement,
+fais un build de l'app iOS et installe-le sur l'iPhone de Sacha. »
+
+Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n'est poussé ni fusionné sur `main`**, rien n'est poussé sur
+`serveur-public`, rien n'est envoyé à Apple, `MARKETING_VERSION` (1.1.0) et le numéro de build (134) sont inchangés.
+⚠ Le build installé = `main` + ces correctifs, **sans** la branche `pistes-design-survivant` (18 commits non fusionnés, pas touchée).
+
+## FUSIONNÉ DANS `main` (13/12, sur le oui de Sacha : « Oui, fusionne »)
+
+Fusion 87a30f608 de `main` 1ea63cf17 (intégration multi du 13/12, v1729) dans cette branche, puis poussée sur `main` : **v1730**.
+Deux de mes correctifs avaient été faits en parallèle par la session REPARER LE BANC, la version de `main` est gardée :
+- le JSON des ombres des rivaux : `MOBA_MODS` (une table à part) au lieu de mon `userData.mobaModele` non énumérable (bd0942d2a) ;
+- le banc sans écran : l'option `tempsReel` au lieu de mes minuteries allumées par défaut (13d200ae9).
+Restent de cette branche : la pause du solo au téléphone (`moteur/mobile-tactile.js`), le guetteur de la série (`missions/aujourdhui.js`,
+combiné à la règle de `main` : pas de série pour une partie du Survivant), `outils/multi/banc-tel-survivant.cjs` et `banc-deux-joueurs.cjs`.
+
+## ⚠ `main` a avancé pendant la vérification (constaté à 17 h)
+
+`origin/main` = `origin/serveur-public` = **33b5214f9** (19 commits : `pistes-design-survivant` fusionnée, serveur durci et relais, sw.js v1725 —
+le même numéro que mon v1725 : à la fusion, passer à **v1728**). Render tourne ce nouveau serveur depuis 16 h 28 (`/sante` ne rend plus que
+`ok, salles, publiques, depuisS`) ; le protocole reste 1 (« un vieux jeu ignore ce qu'il ne connaît pas ») : l'app installée y a joué
+deux parties classées au simulateur (16 h 30 et 17 h 03).
+Fusion d'essai (`git merge-tree`, rien d'écrit) : **un seul conflit, `VERSION PRINCIPALE/sw.js`** (la ligne de version). `main` a corrigé de
+son côté la série par-dessus le spectateur (`mvwOuvre` / `serieWOuvre` : en course à plusieurs, la série est tenue pour vue sans s'ouvrir) ;
+avec mon guetteur les deux se combinent (c'est la règle de `main` qui l'emporte : pas de série pour une partie du Survivant). `main` n'a
+corrigé ni la pause du solo au téléphone (82fc16476), ni le JSON des copies de caisses (bd0942d2a), ni les minuteries du banc (13d200ae9).
+Après fusion : `node code/assembler.cjs --verifier`, `--depuis-morceaux` si besoin, les gardes, puis refaire `app-ios/www` (`npm run sync`).
+
+## Ce qui était cassé, et corrigé
+
+| Commit | Version | Quoi |
+|---|---|---|
+| 82fc16476 | v1725 | **La feuille PAUSE du solo s'ouvrait sur la course SURVIVANT au téléphone.** Les pauses automatiques de `moteur/mobile-tactile.js` (retour d'arrière-plan, `pause` de l'app Capacitor, appel entrant / audio interrompu) ignoraient la décision du 12/12 « plus de pause automatique à plusieurs » (appliquée seulement dans `init.js`). Revenir dans l'app en pleine course montrait AURA/MOTEUR/…/REPRENDRE par-dessus la course qui continuait (vu au banc : le joueur passait 8e avec la bombe). Gardées par `!MULTI.on` ; en course à plusieurs, l'arrière-plan relâche seulement les touches. Le solo garde ses pauses (vérifié). |
+| 13d200ae9 | — (tests) | **Le banc sans écran `ml/reel` cassait `regles` et `clients-reels`** : depuis le 22/11 son horloge est virtuelle, les minuteries du jeu ne partaient plus (ni ping, ni « libéré »). `serveur-multi/tests/client-reel.cjs` les fait partir par défaut (`minuteries:false` pour l'ancien comportement). |
+| bd0942d2a | v1726 | **Chaque copie d'une caisse adverse sérialisait ses ombres en JSON.** three r128 copie le `userData` des clones par `JSON.parse(JSON.stringify())` ; `userData.mobaModele` (`voitures/moba-ombre.js`) pointait vers les pièces, matières et toiles de la caisse. Au départ d'une course à 7 adversaires : **1,2 s de calcul et 106 Mo de texte** (Chrome du Mac), bien pire sur iPhone. La liste est maintenant non énumérable : 0 JSON lourd, 27 mandataires d'ombre toujours copiés, 0 cassé. L'avertissement « THREE.Texture: Unable to serialize Texture » de `clients-reels` venait de là (13/13 maintenant). |
+| 298a97e50 | v1727 | **L'écran « SÉRIE DE CONNEXION » (J1…J7) s'ouvrait par-dessus la vue spectateur** à la 1re partie du jour, 0,9 s après l'élimination : la course regardée et le classement en direct mêlés aux sept cases. Vu au simulateur iPhone sur Render et au banc à deux joueurs. Le guetteur (`missions/aujourdhui.js`) attend maintenant l'écran de fin du Survivant (dessous, décision du 12/12) ou le menu, où la série s'affiche avec CONTINUER. |
+| 6818968d1, d3af242fb | — | `app-ios/www/` refait par `npm run sync` (jeu 298a97e50). `Package.swift` remis à `.iOS("16.4")` après la synchro. |
+| (ce commit) | — | Les deux bancs rangés dans `outils/multi/` : `banc-tel-survivant.cjs` (un joueur, portrait/paysage) et `banc-deux-joueurs.cjs`. |
+
+## Ce qui est vérifié, et comment
+
+**Tests du serveur** (`serveur-multi/tests/`, faux clients) : durcir 10/10, publiques 27/27, couperet 7/7, chocs 21/21, pouvoirs 29/29, charge 11/11, qr 23/23.
+**Tests avec le vrai jeu** (`ml/reel`) : reprise 10/10, regles 9/9, lien-muet 5/5 (témoin `--sans` 2/5 comme prévu), depart-nitro 11/11, clients-reels 13/13.
+Toujours rouges, déjà rouges avant (DEBUG-MULTI.md) : `bots-traces` 16/17 (p95 caisse ↔ tracé), `pouvoirs-reels` 11/12 (grenade ; pouvoirs éteints en production),
+`chocs-reels` 6/9, deux fois (la 2e sans banc Chrome, mais le Mac était à une charge moyenne de 20 à 40 à cause d'autres sessions) : les deux
+caisses ne se touchent plus en revenant au milieu. **Non tranché** : à relancer sur un Mac calme. Les chocs sont ALLUMÉS en production
+(`CHOCS` par défaut). Sans les minuteries de 13d200ae9, ce test ne démarre même pas (« pas de libéré ») : ce n'est pas ce correctif.
+**Gardes** : `assembler --verifier`, `garde-allege.sh`, `garde-charte.sh`, `garde-burnout`, `garde-texte-nu`, `outils/garde-demarrage.cjs` : OK.
+
+**Le téléphone dans le navigateur** (`outils/multi/banc-tel-survivant.cjs` : Chrome du Mac sans fenêtre et muet, son coupé dans la sauvegarde,
+format iPhone tactile, `?tel=1`, vraies tapes au doigt après contrôle que rien ne couvre le bouton ; serveur local `serveur-multi/serveur.cjs`),
+en **portrait 390×844 et paysage 844×390** : accueil → JOUER → choix → SURVIVANT → partie classée → recherche → PARTIE TROUVÉE → grille et feux →
+course contre 7 bots → app cachée pendant le décompte et en course → `pause` Capacitor → ⏸ = « ABANDONNER ? » → NON → mort → ÉLIMINÉ → fin
+et récompenses → menu → solo (course, pause du solo qui marche toujours, mort) → boutique. HUD et boutons : rien ne se chevauche, NITRO reçoit
+son doigt (portrait : NITRO [277,670]–[376,828], ⏸ [324,8]) ; 60 images d'écran / 30 calculées par seconde en course ; 0 erreur de page, 0 erreur console.
+
+**Une vraie partie réseau à deux** (`outils/multi/banc-deux-joueurs.cjs` : deux profils séparés, l'un en portrait, l'autre en paysage) :
+les deux lancent une partie classée, tombent dans la même course (j1, j2 + 6 bots), se voient rouler ; l'invité perd le réseau 7 s :
+coupure repérée en ~4 s (veille « lien muet »), reprise de sa place 1 s après le retour du réseau, l'hôte le revoit rouler ; l'hôte meurt →
+vue spectateur nette (après correctif) → fin pour les deux → menu. ⚠ La salle privée (CRÉER / code) n'existe qu'en `?prive=1` sur localhost :
+les joueurs n'ont que la partie classée.
+
+**Le serveur public (Render)** : `GET https://cashcar-survivant.onrender.com/sante` répond 200 en 0,26 s, avec les champs de debug-multi-2
+(`distBornees`, `ipRefusees`) ; `origin/serveur-public` = `origin/main` = 5bce81f6d, rien de différent dans `serveur-multi/` : **à jour avec main**.
+
+**L'app iOS au simulateur** (iPhone 17 Pro, iOS 26.5, build Debug de ce `www/`) : RÉGLAGES affiche « VERSION bd0942d » (le build
+d'essai d'avant le dernier correctif) ; la carte SURVIVANT dit « EN LIGNE » (la sonde `/sante` passe depuis `capacitor://localhost`) ;
+partie classée **jouée sur Render** : recherche 1/8, bots, grille, course ; app passée derrière (HOME) pendant le décompte puis en
+pleine course : au retour, la course tourne, **pas de feuille PAUSE** ; mort, vue spectateur, fin (8e, −2 points), classement.
+La mise à jour en direct ne remplacera pas ce build par l'ancienne version publiée (natif.js compare les dates : « jamais en arrière »).
+`preparer-www.js` : 482 fichiers, 0 adresse réseau hors la lecture des mises à jour (l'adresse `wss://` du Survivant n'est pas comptée, voulu).
+
+## L'iPhone de Sacha
+
+**Installée le 13/12 à 16 h 55** sur l'iPhone 13 Pro (`FE6F8B40-DCFF-5E04-B578-871A79EDCF17`) par `xcrun devicectl device install app`, puis
+lancée une fois (`devicectl device process launch`) : le processus tourne toujours 25 s après. Build `xcodebuild -configuration Release
+-destination generic/platform=iOS -allowProvisioningUpdates`, équipe M532TDYCH2, signature automatique (« Apple Development: Sacha Beres »),
+version 1.1.0 (134) inchangée, jeu `298a97e50` (`maj.json` dans l'app), pubs de TEST de Google (`app-ios/admob.json` : `test: true`).
+Copie de l'app : `.banc-verif/build/App.app` (non suivi). Le WebView d'une build Release ne s'inspecte pas : RÉGLAGES n'a pas été lu à
+distance ; il doit afficher « VERSION 298a97e » (le même mécanisme a affiché « VERSION bd0942d » au simulateur).
+
+## Doutes, non vérifié
+
+- **`ORIGINES` n'est pas appliqué sur Render** : une prise WebSocket avec l'origine `https://exemple.invalid` est acceptée (sonde du 13/12).
+  `render.yaml` ne s'applique qu'à une synchronisation Blueprint : la variable est à poser dans le tableau de bord Render (sans gravité pour
+  l'app : `capacitor://localhost` est dans la liste ; attention, les aperçus Vercel `car-cash-git-*.vercel.app` seraient refusés).
+- **Confidentialité** : `app-ios/fiche/confidentialite.html` et la fiche App Store disent « hors ligne, en mode solo, ni compte ni serveur ».
+  Avec le Survivant, l'app envoie au serveur Render le pseudo, la voiture et les positions (et le serveur voit l'adresse IP). À revoir
+  avant tout envoi à Apple ou toute mise à jour en direct qui apporte le Survivant aux joueurs.
+- **Rien à l'écran pendant une coupure réseau** : personne n'écoute `MULTI.sur.lien` ; la course continue (les autres se figent puis
+  reprennent). Une petite pastille « CONNEXION… » serait une amélioration, pas une panne.
+- `chocs-reels` (voir plus haut) : peut-être la charge du Mac, peut-être un vrai défaut des chocs.
+- Pas de mesure de cadence ni de chauffe du Survivant sur le vrai iPhone (seulement Chrome du Mac et le simulateur).
+- Au simulateur, la caisse roulait sans pilote : ⏸ → ABANDONNER n'y est pas essayé (essayé au navigateur).
+- Le garage du solo n'a pas été photographié proprement (le FINAL SPIN couvrait le menu) ; la boutique, oui.
+- Simulateur iPhone 17 Pro : sa sauvegarde d'essai (du 10/12) a eu le son coupé, l'auto-école marquée faite et la date de visite remise (règle « jamais de son »).
+- Le serveur local ne sert pas `sw.js` (404 dans la console du banc) : sans effet en production (Vercel le sert, Render ne sert pas le jeu).
+
+## À tester à la main sur l'iPhone (surtout le Survivant)
+
+1. JOUER → la carte SURVIVANT dit « EN LIGNE » ; SURVIVANT → JOUER : la recherche se remplit, la grille, les feux, le GO.
+2. En pleine course : passer l'app derrière (balayer vers le haut) puis revenir → la course continue, pas de feuille PAUSE.
+3. Pareil pendant le décompte des feux. Puis un appel ou une alarme pendant une course, si possible.
+4. ⏸ en course → « ABANDONNER ? » ; NON reprend ; OUI = éliminé (points perdus en partie classée).
+5. Se faire éliminer à la 1re partie du jour → la vue spectateur est nette (pas de « SÉRIE DE CONNEXION » dessus) ; ◀ ▶ changent de pilote ;
+   la fin, puis le menu : la série s'affiche là, CONTINUER la ferme.
+6. Mode avion 5-10 s en pleine course, puis le réseau revient → on reprend sa place (au-delà de ~12 s, la place est perdue).
+7. REJOUER après une fin → nouvelle recherche ; puis une course solo normale, le garage, la boutique.
+8. RÉGLAGES (en bas) : « VERSION 298a97e ».
+9. Si un ami a l'app à jour : lancer JOUER à quelques secondes d'écart → même course.
+
+## Choix toujours en attente (DEBUG-MULTI-2.md)
+
+Quitter une course publique (ou perdre le réseau plus de ~12 s) = perdre ses points de pilote : **toujours à valider par Sacha**.
