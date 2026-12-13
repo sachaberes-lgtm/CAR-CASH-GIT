@@ -1,6 +1,6 @@
 /* ===== LE TEST DES CHOCS AVEC DE VRAIS JEUX (jalon 5) =====
-   2 vrais jeux sans écran dans une salle dont les chocs sont allumés. Ils partent au même endroit (aucun choc tant qu'ils ne se sont pas écartés),
-   prennent chacun leur ligne (−2,2 m et +2,2 m en travers), puis reviennent tous deux au milieu : ils se touchent.
+   2 vrais jeux sans écran dans une salle dont les chocs sont allumés. Ils partent de deux cases de la grille, tirées au sort (aucun choc au départ),
+   prennent chacun leur ligne du côté de sa case (−2,2 m et +2,2 m en travers), puis reviennent tous deux au milieu : ils se touchent.
    Mesuré : aucun choc au départ superposé · des chocs après le rapprochement · chaque choc retenu arrive aux DEUX · ils sont poussés en sens
    opposés, chacun à l'écart de l'autre (sa place en travers 0,5 s après) · un seul choc par contact (les deux le signalent, le serveur en garde un).
      node tests/chocs-reels.cjs [--duree 14]       (priorité basse ; sort avec 0 si tout est vert) */
@@ -42,17 +42,23 @@ function Jeu(url,nom){
     const a0=await A.quand('bilan',20000),b0=await B.quand('bilan',20000);
     controle('les chocs sont allumés chez les deux',a0.chocsOn===true&&b0.chocsOn===true);
     controle('départ au même endroit : aucun choc tant qu\'ils ne se sont pas écartés',a0.chocs.length===0&&b0.chocs.length===0&&a0.chocsDits===0&&b0.chocsDits===0,'signalés '+a0.chocsDits+' + '+b0.chocsDits);
+    /* (13/12/2026, test-chocs-reels) LA GRILLE : depuis multi-jouabilite, ils ne partent plus au même endroit mais de deux cases de la grille (±4,5 m en travers),
+       dans un ordre TIRÉ AU SORT par le serveur (serveur.cjs, S.ordre mélangé). Quand GAUCHE tirait la case de droite, il traversait la route vers −2,2 m pendant
+       que DROITE allait à +2,2 m : ils se croisaient et se touchaient VRAIMENT (MESURÉ : GAUCHE fini à +2,89 m, DROITE à −2,53 m, 2 chocs). Chacun prend donc
+       la ligne du côté de SA case : k = −1 si GAUCHE est à gauche de DROITE, +1 sinon. Aucun faux choc au portail : il n'est pas franchi pendant ce test. */
+    const k=a0.lat<=b0.lat?-1:1;
+    console.log('  cases de départ : GAUCHE '+a0.lat.toFixed(2)+' m · DROITE '+b0.lat.toFixed(2)+' m'+(k>0?' (inversées : chacun garde son côté)':''));
     /* chacun sa ligne, puis tous deux au milieu */
-    A.dire({c:'ligne',v:-2.2}); B.dire({c:'ligne',v:2.2}); await attendre(3500);
+    A.dire({c:'ligne',v:2.2*k}); B.dire({c:'ligne',v:-2.2*k}); await attendre(3500);
     delete A.vus.bilan; delete B.vus.bilan; A.dire({c:'bilan'}); B.dire({c:'bilan'});
     const a1=await A.quand('bilan',20000),b1=await B.quand('bilan',20000);
     await attendre(2500);
     delete A.vus.bilan; delete B.vus.bilan; A.dire({c:'bilan'}); B.dire({c:'bilan'});
     const a15=await A.quand('bilan',20000),b15=await B.quand('bilan',20000),n1=a15.chocs.length;
     controle('chacun sur sa ligne, écartés de plus de 2,9 m : aucun choc',a15.chocs.length===a1.chocs.length&&b15.chocs.length===b1.chocs.length&&Math.abs(a1.lat-b1.lat)>2.9&&Math.abs(a15.lat-b15.lat)>2.9,'en travers : '+a15.lat.toFixed(2)+' m et '+b15.lat.toFixed(2)+' m · chocs avant '+a1.chocs.length);
-    A.dire({c:'ligne',v:-.3}); B.dire({c:'ligne',v:.3}); await attendre(Math.max(4,DUREE-8)*1000);
+    A.dire({c:'ligne',v:.3*k}); B.dire({c:'ligne',v:-.3*k}); await attendre(Math.max(4,DUREE-8)*1000);
     /* (2026-12-12) on les écarte avant de compter : aucun choc en route entre le bilan des jeux et le compte du serveur */
-    A.dire({c:'ligne',v:-2.6}); B.dire({c:'ligne',v:2.6}); await attendre(2500);
+    A.dire({c:'ligne',v:2.6*k}); B.dire({c:'ligne',v:-2.6*k}); await attendre(2500);
     delete A.vus.bilan; delete B.vus.bilan; A.dire({c:'bilan'}); B.dire({c:'bilan'}); await attendre(700);
     const a2=await A.quand('bilan',20000),b2=await B.quand('bilan',20000);
     const na=a2.chocs.length,nb=b2.chocs.length,st=S.stats;
