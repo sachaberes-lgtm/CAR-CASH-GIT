@@ -1,0 +1,81 @@
+
+=== impose-15 : 5 lancees, 5 valides, 0 mortes avant le portail, 0 mortes entre imposition et route, 0 invalides ===
+vie moyenne {"moyenne":29.7,"bas":12.7,"haut":91.4} ; mediane 10.5 ; min 5.2 ; max 79.7 ; morts 5 ; coupees 0 ; causes {"vide":1,"roche":2,"air":2}
+rayon cote p90 median 247 m ; longueur mediane 14216 m ; vitesse sol mediane 177.6 ; vitesse max mediane 293.2 ; part en vol 0.39 ; calcul avant/apres (s par s de jeu) 0.41 / 0.72 ; calcul total 393 s
+graine  val   impose pal.av entree z carte    bati L     R90cote tenu   coupee cause  mode  pal.fin v.sol v.max vMot  vol  routes
+6000082 true  48.52  4      48.57  1 jade     15   16153 247     79.7   false  vide   fall  16      177.6 370.8 67.7  0.57 1     
+6000123 true  48.55  3      48.6   1 grotte   15   14216 197     5.2    false  roche  drive 15      216.4 253.5 67.7  0    1     
+6000164 true  81.63  4      82.13  1 nuages   15   9089  247     10.47  false  air    fall  15      164.7 293.2 67.7  0.8  1     
+6000205 true  56.07  5      56.58  1 espace   15   13151 445     47.57  false  air    fall  16      201.7 339.4 67.7  0.58 1     
+6000246 true  49.1   3      49.67  1 grotte   15   14502 224     5.43   false  roche  fall  15      168.3 241   67.7  0    1     
+
+=== impose-22 : 5 lancees, 5 valides, 0 mortes avant le portail, 0 mortes entre imposition et route, 0 invalides ===
+vie moyenne {"moyenne":23.3,"bas":10,"haut":71.6} ; mediane 11.8 ; min 4.91 ; max 57.3 ; morts 5 ; coupees 0 ; causes {"pic":1,"roche":2,"air":2}
+rayon cote p90 median 345 m ; longueur mediane 15493 m ; vitesse sol mediane 271.4 ; vitesse max mediane 422.4 ; part en vol 0.4 ; calcul avant/apres (s par s de jeu) 0.4 / 4.25 ; calcul total 424 s
+graine  val   impose pal.av entree z carte    bati L     R90cote tenu   coupee cause  mode  pal.fin v.sol v.max vMot  vol  routes
+6000082 true  48.52  4      48.57  1 jade     22   21884 345     4.91   false  pic    drive 22      272.5 316.2 115.4 0    1     
+6000123 true  48.55  3      48.6   1 grotte   22   15891 269     5.48   false  roche  drive 22      377.2 450.6 115.4 0    1     
+6000164 true  81.63  4      82.1   1 nuages   22   9599  467     57.3   false  air    fall  23      271.4 507.3 115.4 0.68 2     
+6000205 true  56.07  5      56.53  1 espace   22   13772 673     36.85  false  air    fall  22      208.3 422.4 115.4 0.67 1     
+6000246 true  49.1   3      49.63  1 grotte   22   15493 297     11.75  false  roche  fall  22      179   245.2 115.4 0.67 1     
+
+=== impose-30 : 10 lancees, 10 valides, 0 mortes avant le portail, 0 mortes entre imposition et route, 0 invalides ===
+vie moyenne {"moyenne":14.6,"bas":8,"haut":30.5} ; mediane 6.5 ; min 3.43 ; max 51.91 ; morts 10 ; coupees 0 ; causes {"air":4,"roche":4,"vide":1,"paroi":1}
+rayon cote p90 median 523.5 m ; longueur mediane 13400.5 m ; vitesse sol mediane 263.1 ; vitesse max mediane 440.4 ; part en vol 0.57 ; calcul avant/apres (s par s de jeu) 0.385 / 2.005 ; calcul total 832 s
+graine  val   impose pal.av entree z carte    bati L     R90cote tenu   coupee cause  mode  pal.fin v.sol v.max vMot  vol  routes
+6000082 true  48.52  4      48.57  1 jade     30   23540 377     18.5   false  air    fall  30      298   710.8 159.6 0.78 1     
+6000123 true  48.55  3      48.6   1 grotte   30   16069 338     5.47   false  roche  fall  30      367.5 493.8 159.6 0.33 1     
+6000164 true  81.63  4      82.07  1 nuages   30   8540  588     10.91  false  air    fall  30      252.7 425.6 159.6 0.6  1     
+6000205 true  56.07  5      56.48  1 espace   30   12268 875     7.57   false  vide   fall  30      377.1 1025.3159.6 0.75 1     
+6000246 true  49.1   3      49.58  1 grotte   30   14550 306     5.27   false  roche  fall  30      215   366.4 159.6 0.67 1     
+6000287 true  47     3      47.05  1 grotte   30   14533 333     4.53   false  roche  fall  30      218.2 440.5 159.6 0.5  1     
+6000410 true  49.73  4      50.17  1 espace   30   12151 762     51.91  false  roche  fall  30      289.2 679.4 159.6 0.77 2     
+6000492 true  79.22  5      79.67  1 espace   30   12135 732     5.48   false  air    fall  30      226.2 391.8 159.6 0.67 1     
+6000533 true  58.05  3      58.1   1 espace   30   12200 766     33.42  false  air    fall  30      226.3 440.4 159.6 0.63 1     
+6000574 true  49.57  2      50     1 canyon   30   41463 459     3.43   false  paroi  drive 30      273.5 369.5 159.6 0    1     
+
+=== impose-30-z5 : 3 lancees, 3 valides, 0 mortes avant le portail, 0 mortes entre imposition et route, 0 invalides ===
+vie moyenne {"moyenne":12.6,"bas":4.3,"haut":60.9} ; mediane 5.2 ; min 3.8 ; max 28.7 ; morts 3 ; coupees 0 ; causes {"roche":1,"paroi":1,"air":1}
+rayon cote p90 median 460 m ; longueur mediane 9038 m ; vitesse sol mediane 289.3 ; vitesse max mediane 462.2 ; part en vol 0.45 ; calcul avant/apres (s par s de jeu) 0.42 / 1.23 ; calcul total 273 s
+graine  val   impose pal.av entree z carte    bati L     R90cote tenu   coupee cause  mode  pal.fin v.sol v.max vMot  vol  routes
+6000082 true  48.52  4      48.57  5 grotte   30   15479 328     3.8    false  roche  fall  30      289.3 289.3 159.6 0.5  1     
+6000123 true  48.55  3      48.6   5 ville    30   9038  460     5.17   false  paroi  drive 30      374.3 462.2 159.6 0    1     
+6000164 true  81.63  4      82.07  5 nuages   30   8540  588     28.7   false  air    fall  30      253.1 827   159.6 0.86 2     
+
+=== impose-7 : 13 lancees, 10 valides, 3 mortes avant le portail, 0 mortes entre imposition et route, 0 invalides ===
+vie moyenne {"moyenne":72,"bas":39.2,"haut":150.2} ; mediane 59.1 ; min 5.17 ; max 159.73 ; morts 10 ; coupees 0 ; causes {"air":3,"roche":4,"vide":2,"paroi":1}
+rayon cote p90 median 190.5 m ; longueur mediane 10200.5 m ; vitesse sol mediane 143.8 ; vitesse max mediane 249.4 ; part en vol 0.33 ; calcul avant/apres (s par s de jeu) 0.355 / 0.74 ; calcul total 880 s
+graine  val   impose pal.av entree z carte    bati L     R90cote tenu   coupee cause  mode  pal.fin v.sol v.max vMot  vol  routes
+6000082 true  48.52  4      48.57  1 jade     7    10338 191     145.58 false  air    fall  14      167.4 392   36    0.32 3     
+6000123 true  48.55  3      48.6   1 grotte   7    10506 136     5.17   false  roche  fall  7       145.3 157.5 36    0    1     
+6000164 true  81.63  4      82.17  1 nuages   7    6923  130     13.13  false  air    fall  7       133   164.8 36    0.83 1     
+6000205 true  56.07  5      56.6   1 espace   7    10025 322     97.28  false  roche  fall  10      121.6 251   36    0.42 2     
+6000246 true  49.1   3      49.7   1 grotte   7    10419 139     6.98   false  roche  fall  7       124.5 272.2 36    0.5  1     
+6000287 true  47     3      47.05  1 grotte   7    11182 162     45.38  false  roche  fall  9       137.4 197.2 36    0.09 1     
+6000328 false -      -      -      - -        -    -     -       -      false  air    fall  2       -     -     -     -    0      | jamais imposee (morte ou coupee avant le premier portail)
+6000369 false -      -      -      - -        -    -     -       -      false  paroi  fall  2       -     -     -     -    0      | jamais imposee (morte ou coupee avant le premier portail)
+6000410 true  49.73  4      50.28  1 espace   7    10028 306     72.85  false  air    fall  11      146.5 341.7 36    0.36 1     
+6000451 false -      -      -      - -        -    -     -       -      false  air    fall  1       -     -     -     -    0      | jamais imposee (morte ou coupee avant le premier portail)
+6000492 true  79.22  5      79.77  1 espace   7    10063 395     145.18 false  vide   fall  11      145.7 247.9 36    0.36 3     
+6000533 true  58.05  3      58.1   1 espace   7    10042 253     159.73 false  vide   boom  13      142.3 320.7 36    0.42 3     
+6000574 true  49.57  2      50.1   1 canyon   7    17231 190     29.1   false  paroi  fall  9       152.4 178   36    0    1     
+
+=== mise-au-point-impose-15 : 1 lancees, 1 valides, 0 mortes avant le portail, 0 mortes entre imposition et route, 0 invalides ===
+vie moyenne {"moyenne":74.1,"bas":13.3,"haut":2925.2} ; mediane 74.1 ; min 74.06 ; max 74.06 ; morts 1 ; coupees 0 ; causes {"roche":1}
+rayon cote p90 median 415 m ; longueur mediane 13165 m ; vitesse sol mediane 215.6 ; vitesse max mediane 365.9 ; part en vol 0.54 ; calcul avant/apres (s par s de jeu) 0.49 / 1.61 ; calcul total 158 s
+graine  val   impose pal.av entree z carte    bati L     R90cote tenu   coupee cause  mode  pal.fin v.sol v.max vMot  vol  routes
+6000041 true  76.8   5      77.32  1 espace   15   13165 415     74.06  false  roche  fall  17      215.6 365.9 67.7  0.54 2     
+
+TEMOIN : {"vieMoyenne_s":72,"plage":[26,162],"dansLaPlage":true,"coursesArriveesAuPortail":10,"valides":10,"invalides":0,"passe":true,"rapportALaReference":1.11,"paliersGagnes":{"0":3,"2":2,"3":1,"4":2,"5 ou plus":2}}
+PAIRES 30 contre 7 : {"n":10,"rapportRayonMedian":2.455,"memeCarte":10,"tenu30PlusLongQue7":1}
+{"graine":6000082,"carte7":"jade","carte30":"jade","tenu7":145.58,"tenu30":18.5,"rayon7":191,"rayon30":377,"rapportRayon":1.97,"longueur7":10338,"longueur30":23540}
+{"graine":6000123,"carte7":"grotte","carte30":"grotte","tenu7":5.17,"tenu30":5.47,"rayon7":136,"rayon30":338,"rapportRayon":2.49,"longueur7":10506,"longueur30":16069}
+{"graine":6000164,"carte7":"nuages","carte30":"nuages","tenu7":13.13,"tenu30":10.91,"rayon7":130,"rayon30":588,"rapportRayon":4.52,"longueur7":6923,"longueur30":8540}
+{"graine":6000205,"carte7":"espace","carte30":"espace","tenu7":97.28,"tenu30":7.57,"rayon7":322,"rayon30":875,"rapportRayon":2.72,"longueur7":10025,"longueur30":12268}
+{"graine":6000246,"carte7":"grotte","carte30":"grotte","tenu7":6.98,"tenu30":5.27,"rayon7":139,"rayon30":306,"rapportRayon":2.2,"longueur7":10419,"longueur30":14550}
+{"graine":6000287,"carte7":"grotte","carte30":"grotte","tenu7":45.38,"tenu30":4.53,"rayon7":162,"rayon30":333,"rapportRayon":2.06,"longueur7":11182,"longueur30":14533}
+{"graine":6000410,"carte7":"espace","carte30":"espace","tenu7":72.85,"tenu30":51.91,"rayon7":306,"rayon30":762,"rapportRayon":2.49,"longueur7":10028,"longueur30":12151}
+{"graine":6000492,"carte7":"espace","carte30":"espace","tenu7":145.18,"tenu30":5.48,"rayon7":395,"rayon30":732,"rapportRayon":1.85,"longueur7":10063,"longueur30":12135}
+{"graine":6000533,"carte7":"espace","carte30":"espace","tenu7":159.73,"tenu30":33.42,"rayon7":253,"rayon30":766,"rapportRayon":3.03,"longueur7":10042,"longueur30":12200}
+{"graine":6000574,"carte7":"canyon","carte30":"canyon","tenu7":29.1,"tenu30":3.43,"rayon7":190,"rayon30":459,"rapportRayon":2.42,"longueur7":17231,"longueur30":41463}
+courses lancees par jouer.js : 36 (+ 4 de mise au point)

@@ -1,0 +1,8 @@
+sacha    paliers 1-9    n   5553 | mediane 10.8 | 90 % 35.5 | 99 % 76.9 m/s
+sacha    paliers 10-20  n   2250 | mediane 17.3 | 90 % 55.5 | 99 % 111.7 m/s
+sacha    paliers 21-30  n    351 | mediane 28.2 | 90 % 74.0 | 99 % 151.8 m/s
+machine  paliers 1-9    n  25653 | mediane 5.8 | 90 % 23.0 | 99 % 45.5 m/s
+machine  paliers 10-20  n  18146 | mediane 10.0 | 90 % 40.8 | 99 % 89.1 m/s
+machine  paliers 21-30  n   9107 | mediane 16.0 | 90 % 65.0 | 99 % 141.0 m/s
+temoin   paliers 1-9    n  17248 | mediane 13.3 | 90 % 41.0 | 99 % 75.0 m/s
+temoin   paliers 10-20  n   1707 | mediane 22.5 | 90 % 67.5 | 99 % 131.8 m/s

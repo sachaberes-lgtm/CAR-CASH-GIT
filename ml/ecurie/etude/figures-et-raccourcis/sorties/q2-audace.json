@@ -1,0 +1,90 @@
+{
+ "joueurs": {
+  "minutes": 23.8,
+  "raccourcis_min": 3.02,
+  "tentatives": 98,
+  "coupent": 40,
+  "coupent_ic": [
+   32,
+   51
+  ],
+  "morts": 2,
+  "morts_ic": [
+   1,
+   7
+  ],
+  "morts_par_raccourci": 0.05,
+  "non_coupees": 58,
+  "morts_non_coupees": 2,
+  "morts_non_coupees_ic": [
+   1,
+   12
+  ],
+  "morts_vol": 6,
+  "morts_tot_avant_05s": 0,
+  "morts_tot_apres_05s": 6,
+  "morts_air": 2
+ },
+ "temoin": {
+  "minutes": 46.8,
+  "raccourcis_min": 1.05,
+  "tentatives": 134,
+  "coupent": 29,
+  "coupent_ic": [
+   16,
+   29
+  ],
+  "morts": 12,
+  "morts_ic": [
+   5,
+   15
+  ],
+  "morts_par_raccourci": 0.41,
+  "non_coupees": 105,
+  "morts_non_coupees": 12,
+  "morts_non_coupees_ic": [
+   7,
+   19
+  ],
+  "morts_vol": 24,
+  "morts_tot_avant_05s": 7,
+  "morts_tot_apres_05s": 17,
+  "morts_air": 9,
+  "si_comme_joueurs": {
+   "raccourcis_en_plus_min": 1.97,
+   "morts_en_plus_min": 0.81,
+   "morts_en_plus_min_cout_joueurs": 0.1
+  }
+ },
+ "machine": {
+  "minutes": 91.4,
+  "raccourcis_min": 1.84,
+  "tentatives": 316,
+  "coupent": 107,
+  "coupent_ic": [
+   29,
+   39
+  ],
+  "morts": 14,
+  "morts_ic": [
+   3,
+   7
+  ],
+  "morts_par_raccourci": 0.13,
+  "non_coupees": 209,
+  "morts_non_coupees": 14,
+  "morts_non_coupees_ic": [
+   4,
+   11
+  ],
+  "morts_vol": 34,
+  "morts_tot_avant_05s": 9,
+  "morts_tot_apres_05s": 25,
+  "morts_air": 9,
+  "si_comme_joueurs": {
+   "raccourcis_en_plus_min": 1.18,
+   "morts_en_plus_min": 0.15,
+   "morts_en_plus_min_cout_joueurs": 0.06
+  }
+ }
+}

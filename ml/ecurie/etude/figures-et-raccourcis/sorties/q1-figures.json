@@ -1,0 +1,355 @@
+{
+ "joueurs": {
+  "bacs": [
+   {
+    "bac": "0-1 s",
+    "vols_min": 1.5209812065061878,
+    "n": 73,
+    "pay": 0.1095890410958904,
+    "lan": 0
+   },
+   {
+    "bac": "1-2 s",
+    "vols_min": 1.9168530273776614,
+    "n": 92,
+    "pay": 0.5543478260869565,
+    "lan": 0.16304347826086957
+   },
+   {
+    "bac": "2-3 s",
+    "vols_min": 2.500243079188254,
+    "n": 120,
+    "pay": 0.775,
+    "lan": 0.39166666666666666
+   },
+   {
+    "bac": "3-5 s",
+    "vols_min": 1.937688386370897,
+    "n": 93,
+    "pay": 0.6989247311827957,
+    "lan": 0.7096774193548387
+   },
+   {
+    "bac": "5-+ s",
+    "vols_min": 0.2500243079188254,
+    "n": 12,
+    "pay": 0.6666666666666666,
+    "lan": 0.6666666666666666
+   }
+  ],
+  "plaisir": {
+   "vols": 390,
+   "calmes": 22,
+   "calmes_bord": 21,
+   "calmes_bord_min": 0.44,
+   "plaisir": 7,
+   "plaisir_min": 0.15,
+   "plaisir_pct_vols": 2,
+   "plaisir_bord": 7,
+   "plaisir_saut": 0,
+   "duree_p50": 2.52,
+   "haut_p50": 23,
+   "figs_par_vol": 1.57,
+   "payees_par_vol": 1,
+   "morts": 0,
+   "morts_ic": [
+    0,
+    35
+   ],
+   "calmes_bord_morts": 0,
+   "calmes_bord_racc": 3
+  },
+  "tentatives": {
+   "n": 195,
+   "racc": 93,
+   "morts": 7,
+   "morts_par_origine": {
+    "exterieur": 5,
+    "interieur": 7,
+    "saut": 1,
+    "droit": 2
+   },
+   "morts_par_cause": {
+    "glace": 1,
+    "pic": 2,
+    "vide": 1,
+    "paroi": 4,
+    "air": 2,
+    "roche": 2,
+    "tour": 3
+   },
+   "duree_mort_p50": 1.16,
+   "duree_mort_p10": 0.15
+  }
+ },
+ "temoin": {
+  "bacs": [
+   {
+    "bac": "0-1 s",
+    "vols_min": 1.5604022595435316,
+    "n": 154,
+    "pay": 0.07142857142857142,
+    "lan": 0
+   },
+   {
+    "bac": "1-2 s",
+    "vols_min": 1.195632900169719,
+    "n": 118,
+    "pay": 0.3898305084745763,
+    "lan": 0.03389830508474576
+   },
+   {
+    "bac": "2-3 s",
+    "vols_min": 1.2361628289890314,
+    "n": 122,
+    "pay": 0.5655737704918032,
+    "lan": 0.16393442622950818
+   },
+   {
+    "bac": "3-5 s",
+    "vols_min": 1.104440560326266,
+    "n": 109,
+    "pay": 0.6972477064220184,
+    "lan": 0.3577981651376147
+   },
+   {
+    "bac": "5-+ s",
+    "vols_min": 0.43569673480760945,
+    "n": 43,
+    "pay": 0.5813953488372093,
+    "lan": 0.3953488372093023
+   }
+  ],
+  "decomp": {
+   "joueurs": 4.69,
+   "bot": 2.3,
+   "bot_avec_vols_joueurs": 3.77,
+   "part_par_vol": 0.92,
+   "part_vole_moins": 1.47
+  },
+  "plaisir": {
+   "vols": 546,
+   "calmes": 22,
+   "calmes_bord": 22,
+   "calmes_bord_min": 0.22,
+   "plaisir": 2,
+   "plaisir_min": 0.02,
+   "plaisir_pct_vols": 0,
+   "plaisir_bord": 2,
+   "plaisir_saut": 0,
+   "duree_p50": 3.7,
+   "haut_p50": 112,
+   "figs_par_vol": 1,
+   "payees_par_vol": 1,
+   "morts": 0,
+   "morts_ic": [
+    0,
+    66
+   ],
+   "calmes_bord_morts": 1,
+   "calmes_bord_racc": 2
+  },
+  "tentatives": {
+   "n": 239,
+   "racc": 41,
+   "morts": 24,
+   "morts_par_origine": {
+    "interieur": 24,
+    "exterieur": 24,
+    "droit": 5,
+    "saut": 1
+   },
+   "morts_par_cause": {
+    "air": 11,
+    "vide": 2,
+    "roche": 17,
+    "paroi": 7,
+    "pic": 3,
+    "tour": 14
+   },
+   "duree_mort_p50": 0.95,
+   "duree_mort_p10": 0.18
+  }
+ },
+ "machine": {
+  "bacs": [
+   {
+    "bac": "0-1 s",
+    "vols_min": 2.124993794692109,
+    "n": 478,
+    "pay": 0.16527196652719664,
+    "lan": 0.0020920502092050207
+   },
+   {
+    "bac": "1-2 s",
+    "vols_min": 1.1958647087284044,
+    "n": 269,
+    "pay": 0.5576208178438662,
+    "lan": 0.03345724907063197
+   },
+   {
+    "bac": "2-3 s",
+    "vols_min": 0.9113467111127246,
+    "n": 205,
+    "pay": 0.6634146341463415,
+    "lan": 0.16097560975609757
+   },
+   {
+    "bac": "3-5 s",
+    "vols_min": 0.4712329335509698,
+    "n": 106,
+    "pay": 0.8018867924528302,
+    "lan": 0.44339622641509435
+   },
+   {
+    "bac": "5-+ s",
+    "vols_min": 0.2000517170735249,
+    "n": 45,
+    "pay": 0.4444444444444444,
+    "lan": 0.3111111111111111
+   }
+  ],
+  "decomp": {
+   "joueurs": 4.69,
+   "bot": 2.09,
+   "bot_avec_vols_joueurs": 4.64,
+   "part_par_vol": 0.04,
+   "part_vole_moins": 2.55
+  },
+  "plaisir": {
+   "vols": 1103,
+   "calmes": 70,
+   "calmes_bord": 57,
+   "calmes_bord_min": 0.25,
+   "plaisir": 2,
+   "plaisir_min": 0.01,
+   "plaisir_pct_vols": 0,
+   "plaisir_bord": 1,
+   "plaisir_saut": 1,
+   "duree_p50": 5.12,
+   "haut_p50": 83,
+   "figs_par_vol": 1,
+   "payees_par_vol": 1,
+   "morts": 0,
+   "morts_ic": [
+    0,
+    66
+   ],
+   "calmes_bord_morts": 4,
+   "calmes_bord_racc": 4
+  },
+  "tentatives": {
+   "n": 618,
+   "racc": 136,
+   "morts": 34,
+   "morts_par_origine": {
+    "interieur": 34,
+    "saut": 19,
+    "exterieur": 24,
+    "droit": 9
+   },
+   "morts_par_cause": {
+    "tour": 17,
+    "roche": 20,
+    "air": 11,
+    "vide": 12,
+    "paroi": 22,
+    "pic": 1,
+    "lave": 1,
+    "eau": 1,
+    "canyon": 1
+   },
+   "duree_mort_p50": 0.36,
+   "duree_mort_p10": 0.06
+  }
+ },
+ "copie-15": {
+  "bacs": [
+   {
+    "bac": "0-1 s",
+    "vols_min": 1.3724420671088982,
+    "n": 169,
+    "pay": 0.08875739644970414,
+    "lan": 0
+   },
+   {
+    "bac": "1-2 s",
+    "vols_min": 1.0719665849607962,
+    "n": 132,
+    "pay": 0.4015151515151515,
+    "lan": 0.030303030303030304
+   },
+   {
+    "bac": "2-3 s",
+    "vols_min": 1.0882085029147477,
+    "n": 134,
+    "pay": 0.6268656716417911,
+    "lan": 0.19402985074626866
+   },
+   {
+    "bac": "3-5 s",
+    "vols_min": 1.047603708029869,
+    "n": 129,
+    "pay": 0.7596899224806202,
+    "lan": 0.4728682170542636
+   },
+   {
+    "bac": "5-+ s",
+    "vols_min": 0.48725753861854376,
+    "n": 60,
+    "pay": 0.6,
+    "lan": 0.35
+   }
+  ],
+  "decomp": {
+   "joueurs": 4.69,
+   "bot": 2.32,
+   "bot_avec_vols_joueurs": 4.09,
+   "part_par_vol": 0.59,
+   "part_vole_moins": 1.77
+  },
+  "plaisir": {
+   "vols": 624,
+   "calmes": 34,
+   "calmes_bord": 34,
+   "calmes_bord_min": 0.28,
+   "plaisir": 0,
+   "plaisir_min": 0,
+   "plaisir_pct_vols": 0,
+   "plaisir_bord": 0,
+   "plaisir_saut": 0,
+   "duree_p50": null,
+   "haut_p50": null,
+   "figs_par_vol": 0,
+   "payees_par_vol": 0,
+   "morts": 0,
+   "morts_ic": [
+    null,
+    null
+   ],
+   "calmes_bord_morts": 2,
+   "calmes_bord_racc": 0
+  },
+  "tentatives": {
+   "n": 248,
+   "racc": 53,
+   "morts": 20,
+   "morts_par_origine": {
+    "exterieur": 29,
+    "droit": 9,
+    "interieur": 20
+   },
+   "morts_par_cause": {
+    "air": 10,
+    "tour": 6,
+    "roche": 19,
+    "paroi": 13,
+    "lave": 2,
+    "vide": 6,
+    "pic": 2
+   },
+   "duree_mort_p50": 0.86,
+   "duree_mort_p10": 0.1
+  }
+ }
+}

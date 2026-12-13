@@ -1,0 +1,22 @@
+== voltige-marge-20 : 48 graines
+   contre voltige-3 · payees   pilote 2.34  voltige-3 2.62  difference -0.27  [-0.73 ; 0.18]
+   contre voltige-3 · palier   pilote 6.4  voltige-3 6.58  difference -0.19  [-1.34 ; 0.97]
+   contre voltige-3 · racc     pilote 0.65  voltige-3 0.73  difference -0.08  [-0.24 ; 0.08]
+   contre voltige-3 · mortsVol pilote 0.77  voltige-3 0.74  difference 0.04  [-0.17 ; 0.24]
+   contre temoin    · payees   pilote 2.34  temoin 1.96  difference 0.38  [-0.21 ; 0.97]
+   contre temoin    · palier   pilote 6.4  temoin 7.17  difference -0.77  [-1.9 ; 0.35]
+   contre temoin    · racc     pilote 0.65  temoin 0.69  difference -0.04  [-0.25 ; 0.17]
+   contre temoin    · mortsVol pilote 0.77  temoin 0.74  difference 0.04  [-0.1 ; 0.17]
+   sorties voulues de la regle : pilote 6 mortes sur 95 volees (47 figures) ; voltige-3 7 sur 88 (106 figures) ; Fisher un cote p = 0.442
+   VERDICT A (contre voltige-3) : rien de net ; morts : pas montre — VERDICT B (contre le temoin) : rien de net
+== voltige-marge-16 : 48 graines
+   contre voltige-3 · payees   pilote 2.59  voltige-3 2.62  difference -0.02  [-0.46 ; 0.41]
+   contre voltige-3 · palier   pilote 6.67  voltige-3 6.58  difference 0.08  [-0.75 ; 0.92]
+   contre voltige-3 · racc     pilote 0.73  voltige-3 0.73  difference -0.01  [-0.1 ; 0.09]
+   contre voltige-3 · mortsVol pilote 0.72  voltige-3 0.74  difference -0.02  [-0.14 ; 0.1]
+   contre temoin    · payees   pilote 2.59  temoin 1.96  difference 0.63  [0.05 ; 1.22]
+   contre temoin    · palier   pilote 6.67  temoin 7.17  difference -0.5  [-1.78 ; 0.78]
+   contre temoin    · racc     pilote 0.73  temoin 0.69  difference 0.04  [-0.16 ; 0.24]
+   contre temoin    · mortsVol pilote 0.72  temoin 0.74  difference -0.02  [-0.13 ; 0.09]
+   sorties voulues de la regle : pilote 5 mortes sur 91 volees (71 figures) ; voltige-3 7 sur 88 (106 figures) ; Fisher un cote p = 0.36
+   VERDICT A (contre voltige-3) : rien de net ; morts : pas montre — VERDICT B (contre le temoin) : passe

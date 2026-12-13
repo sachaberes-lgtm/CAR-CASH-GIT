@@ -1,0 +1,282 @@
+{
+ "nom": "machine",
+ "dossier": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/machine",
+ "courses": 48,
+ "minutes": 224.95,
+ "morts": 86,
+ "palierFinDifferentDuRecalcul": 4,
+ "tranches": [
+  {
+   "tranche": "1-3",
+   "minutes": 32.83,
+   "morts": 3,
+   "coursesAuPlus": 48,
+   "morts_par_min": 0.09,
+   "bas": 0.02,
+   "haut": 0.27,
+   "vieMoyenne_s": 656.6
+  },
+  {
+   "tranche": "4-6",
+   "minutes": 35.98,
+   "morts": 1,
+   "coursesAuPlus": 45,
+   "morts_par_min": 0.03,
+   "bas": 0,
+   "haut": 0.15,
+   "vieMoyenne_s": 2158.93
+  },
+  {
+   "tranche": "7-9",
+   "minutes": 29.35,
+   "morts": 2,
+   "coursesAuPlus": 44,
+   "morts_par_min": 0.07,
+   "bas": 0.01,
+   "haut": 0.25,
+   "vieMoyenne_s": 880.51
+  },
+  {
+   "tranche": "10-12",
+   "minutes": 25.39,
+   "morts": 6,
+   "coursesAuPlus": 42,
+   "morts_par_min": 0.24,
+   "bas": 0.09,
+   "haut": 0.51,
+   "vieMoyenne_s": 253.91
+  },
+  {
+   "tranche": "13-15",
+   "minutes": 25,
+   "morts": 8,
+   "coursesAuPlus": 38,
+   "morts_par_min": 0.32,
+   "bas": 0.14,
+   "haut": 0.63,
+   "vieMoyenne_s": 187.52
+  },
+  {
+   "tranche": "16-20",
+   "minutes": 28.77,
+   "morts": 10,
+   "coursesAuPlus": 37,
+   "morts_par_min": 0.35,
+   "bas": 0.17,
+   "haut": 0.64,
+   "vieMoyenne_s": 172.63
+  },
+  {
+   "tranche": "21-25",
+   "minutes": 23.36,
+   "morts": 23,
+   "coursesAuPlus": 34,
+   "morts_par_min": 0.98,
+   "bas": 0.62,
+   "haut": 1.48,
+   "vieMoyenne_s": 60.95
+  },
+  {
+   "tranche": "26-29",
+   "minutes": 11.02,
+   "morts": 11,
+   "coursesAuPlus": 22,
+   "morts_par_min": 1,
+   "bas": 0.5,
+   "haut": 1.79,
+   "vieMoyenne_s": 60.11
+  },
+  {
+   "tranche": "30",
+   "minutes": 13.24,
+   "morts": 22,
+   "coursesAuPlus": 17,
+   "morts_par_min": 1.66,
+   "bas": 1.04,
+   "haut": 2.52,
+   "vieMoyenne_s": 36.1
+  }
+ ],
+ "parPalier": [
+  {
+   "palier": 1,
+   "secondes": 561.5,
+   "morts": 0,
+   "courses": 48
+  },
+  {
+   "palier": 2,
+   "secondes": 461.58,
+   "morts": 2,
+   "courses": 48
+  },
+  {
+   "palier": 3,
+   "secondes": 946.72,
+   "morts": 1,
+   "courses": 46
+  },
+  {
+   "palier": 4,
+   "secondes": 775.95,
+   "morts": 0,
+   "courses": 45
+  },
+  {
+   "palier": 5,
+   "secondes": 758.86,
+   "morts": 1,
+   "courses": 45
+  },
+  {
+   "palier": 6,
+   "secondes": 624.12,
+   "morts": 0,
+   "courses": 44
+  },
+  {
+   "palier": 7,
+   "secondes": 570.55,
+   "morts": 1,
+   "courses": 44
+  },
+  {
+   "palier": 8,
+   "secondes": 632.03,
+   "morts": 1,
+   "courses": 43
+  },
+  {
+   "palier": 9,
+   "secondes": 558.43,
+   "morts": 0,
+   "courses": 42
+  },
+  {
+   "palier": 10,
+   "secondes": 587.03,
+   "morts": 4,
+   "courses": 42
+  },
+  {
+   "palier": 11,
+   "secondes": 480.47,
+   "morts": 0,
+   "courses": 38
+  },
+  {
+   "palier": 12,
+   "secondes": 455.99,
+   "morts": 2,
+   "courses": 38
+  },
+  {
+   "palier": 13,
+   "secondes": 541.85,
+   "morts": 0,
+   "courses": 38
+  },
+  {
+   "palier": 14,
+   "secondes": 515.32,
+   "morts": 4,
+   "courses": 38
+  },
+  {
+   "palier": 15,
+   "secondes": 442.95,
+   "morts": 4,
+   "courses": 38
+  },
+  {
+   "palier": 16,
+   "secondes": 291.23,
+   "morts": 0,
+   "courses": 37
+  },
+  {
+   "palier": 17,
+   "secondes": 346.32,
+   "morts": 2,
+   "courses": 37
+  },
+  {
+   "palier": 18,
+   "secondes": 357.58,
+   "morts": 1,
+   "courses": 36
+  },
+  {
+   "palier": 19,
+   "secondes": 392.32,
+   "morts": 3,
+   "courses": 36
+  },
+  {
+   "palier": 20,
+   "secondes": 338.85,
+   "morts": 4,
+   "courses": 36
+  },
+  {
+   "palier": 21,
+   "secondes": 322.19,
+   "morts": 4,
+   "courses": 34
+  },
+  {
+   "palier": 22,
+   "secondes": 328.82,
+   "morts": 6,
+   "courses": 34
+  },
+  {
+   "palier": 23,
+   "secondes": 306.6,
+   "morts": 5,
+   "courses": 31
+  },
+  {
+   "palier": 24,
+   "secondes": 230.71,
+   "morts": 4,
+   "courses": 28
+  },
+  {
+   "palier": 25,
+   "secondes": 213.46,
+   "morts": 4,
+   "courses": 26
+  },
+  {
+   "palier": 26,
+   "secondes": 147.79,
+   "morts": 1,
+   "courses": 22
+  },
+  {
+   "palier": 27,
+   "secondes": 142.88,
+   "morts": 2,
+   "courses": 21
+  },
+  {
+   "palier": 28,
+   "secondes": 146.01,
+   "morts": 1,
+   "courses": 20
+  },
+  {
+   "palier": 29,
+   "secondes": 224.56,
+   "morts": 7,
+   "courses": 19
+  },
+  {
+   "palier": 30,
+   "secondes": 794.21,
+   "morts": 22,
+   "courses": 17
+  }
+ ]
+}

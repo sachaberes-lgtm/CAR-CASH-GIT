@@ -1,0 +1,86 @@
+{
+ "avant": {
+  "bras": "avant",
+  "jouees": 32,
+  "comptees": 31,
+  "nonComptees": [
+   "140300172 (morte avant le premier portail : pas d epreuve)"
+  ],
+  "morts": 31,
+  "minutes": 17.87,
+  "enVie": 0,
+  "ou": {
+   "ville/vide": 9,
+   "ville/tour": 16,
+   "ville/air": 6
+  },
+  "parCarte": {
+   "ville": {
+    "minutes": 17.87,
+    "morts": 31,
+    "mpm": 1.735
+   }
+  },
+  "sha": [
+   "45348b88e3fa"
+  ],
+  "mpm": 1.735,
+  "ic": [
+   1.18,
+   2.46
+  ],
+  "vie_s": 35,
+  "vMoy": 464,
+  "avantPortail": 0
+ },
+ "apres": {
+  "bras": "apres",
+  "jouees": 32,
+  "comptees": 30,
+  "nonComptees": [
+   "140300172 (morte avant le premier portail : pas d epreuve)",
+   "140301118 (morte avant le premier portail : pas d epreuve)"
+  ],
+  "morts": 30,
+  "minutes": 34.15,
+  "enVie": 0,
+  "ou": {
+   "ville/air": 11,
+   "ville/vide": 10,
+   "ville/tour": 9
+  },
+  "parCarte": {
+   "ville": {
+    "minutes": 34.17,
+    "morts": 30,
+    "mpm": 0.878
+   }
+  },
+  "sha": [
+   "5815028d461c"
+  ],
+  "mpm": 0.878,
+  "ic": [
+   0.59,
+   1.25
+  ],
+  "vie_s": 68,
+  "vMoy": 483,
+  "avantPortail": 0
+ },
+ "duel": {
+  "rapport": 0.51,
+  "pMoins": 0.005902773087698265,
+  "pInverse": 0.9972450766230968,
+  "verdict": "gagne au seuil du sacre (p <= 0,015)",
+  "ville": {
+   "pMoins": 0.00586537279479143
+  },
+  "paires": {
+   "n": 30,
+   "plus": 22,
+   "moins": 6,
+   "egal": 2
+  }
+ }
+}

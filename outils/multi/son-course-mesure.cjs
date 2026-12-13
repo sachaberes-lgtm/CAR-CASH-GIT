@@ -108,24 +108,23 @@ function DANS_LA_PAGE(){
     E.push({t:B0+8.5,f:()=>{MULTI.appel('elimine',{id:'j1',rang:3,cause:'chute',vivants:2});}});
     E.push({t:B0+9.3,f:()=>{MULTI.appel('fin',{classement:[{id:'b',rang:1},{id:'c',rang:2},{id:'j1',rang:3},{id:'d',rang:4}]});boucle=false;}});fen('événement : fin, podium (MULTI.appel)',B0+9.3,B0+10.2);
     son(B0+10.3,'stop');sil('après la vraie boucle',B0+10.6,B0+10.95);photo(B0+10.8,'après la boucle');
-    /* ----- LE PODIUM (multi-podium.js) : ses annonces, aux instants où il les fait (blocs à 0,80 / 2,38 / 4,17 s, plan large à 5,65 s, fin à 9,55 s), par
+    /* ----- LE PODIUM (multi-podium.js) : ses annonces, aux instants où il les fait (blocs à 0,8 / 2,2 / 4,2 s, plan large à 7,4 s, fin à 10 s ; le podium ne se joue que quand je gagne), par
        MULTI.appel comme dans le jeu. Les grondements « du bloc suivant » partent d'une minuterie dans le jeu : ici on les déclenche à la main, à leur heure.
-       1) je gagne ; 2) je suis 5e ; 3) je suis 2e et je passe le podium d'un toucher avant mon bloc. ----- */
+       1) je gagne ; 2) je suis 3e : pas de podium, la fin sonne tout de suite ; 3) je gagne et je passe le podium d'un toucher avant mon bloc. ----- */
     const pod=(t,et,rg)=>E.push({t:t,f:()=>MULTI.appel('podium',{etape:et,rang:rg||0})}),mon=(t,rg)=>son(t,'podium',{etape:'monte',rang:rg});
     const cls=(moi,n)=>{const L=[];for(let k=1;k<=n;k++)L.push({id:k===moi?'j1':'p'+k,rang:k});return {classement:L};};
-    const P0=109,P1=121,P2=132;
+    const P0=109,P1=122.5,P2=132;
     E.push({t:P0,f:()=>{MULTI.podiumPuis=function(){};MULTI.moi={id:'j1'};MULTI.appel('fin',cls(1,6));}});sil('la fanfare de fin attend le podium',P0+.1,P0+.9);photo(P0+.5,'podium : la fanfare attend');
     pod(P0+1,'debut',1);fen('podium : le sol gronde',P0+1,P0+1.78);
-    pod(P0+1.8,'bloc',3);fen('podium : le bloc du 3e',P0+1.8,P0+2.9);mon(P0+3.03,2);
-    pod(P0+3.38,'bloc',2);fen('podium : le bloc du 2e',P0+3.38,P0+4.6);mon(P0+4.63,1);fen('podium : le grondement avant le 1er',P0+4.65,P0+5.15);
-    pod(P0+5.17,'bloc',1);pod(P0+5.17,'confettis',1);fen('podium : le 1er, ma victoire, les confettis',P0+5.17,P0+6.6);fen('podium : après le choc du 1er, je gagne',P0+5.75,P0+6.6);photo(P0+5.3,'podium : ma fanfare');
-    pod(P0+6.65,'large');fen('podium : le plan large',P0+6.65,P0+8.9);
-    pod(P0+10.55,'fin');fen('podium : le classement s ouvre',P0+10.55,P0+11.3);photo(P0+11.5,'podium : fini');sil('après le podium',P0+11.5,P0+11.95);
-    E.push({t:P1,f:()=>{MULTI.appel('fin',cls(5,6));}});
-    pod(P1+1,'debut',5);pod(P1+1.8,'bloc',3);pod(P1+3.38,'bloc',2);pod(P1+5.17,'bloc',1);pod(P1+5.17,'confettis',1);fen('podium, je suis 5e : le bloc du 1er (sans fanfare)',P1+5.17,P1+6.6);fen('podium : après le choc du 1er, je suis 5e',P1+5.75,P1+6.6);
-    pod(P1+6.65,'large');fen('podium, je suis 5e : la bannière avec le titre',P1+7.6,P1+9.4);pod(P1+10.55,'fin');
-    E.push({t:P2,f:()=>{MULTI.appel('fin',cls(2,6));}});
-    pod(P2+1,'debut',2);pod(P2+1.8,'bloc',3);pod(P2+2.3,'fin');fen('podium passé d un toucher : ma fanfare avec le classement',P2+2.3,P2+4.4);photo(P2+2.4,'podium : passé');
+    pod(P0+1.8,'bloc',3);fen('podium : le bloc du 3e',P0+1.8,P0+2.7);mon(P0+2.75,2);
+    pod(P0+3.2,'bloc',2);fen('podium : le bloc du 2e',P0+3.2,P0+4.5);mon(P0+4.6,1);fen('podium : le grondement avant le 1er',P0+4.65,P0+5.18);
+    pod(P0+5.2,'bloc',1);pod(P0+5.2,'confettis',1);fen('podium : le 1er, ma victoire, les confettis',P0+5.2,P0+6.6);fen('podium : après le choc du 1er, je gagne',P0+5.78,P0+6.6);photo(P0+5.35,'podium : ma fanfare');fen('podium : les feux d artifice (après la fanfare)',P0+7.75,P0+8.38);
+    pod(P0+8.4,'large');fen('podium : le plan large',P0+8.4,P0+10.6);
+    pod(P0+11,'fin');fen('podium : le classement s ouvre',P0+11,P0+11.75);photo(P0+12,'podium : fini');sil('après le podium',P0+12,P0+12.45);
+    E.push({t:P1,f:()=>{MULTI.appel('fin',cls(3,6));}});
+    fen('fin sans podium, je suis 3e : la bannière tout de suite',P1,P1+2);photo(P1+.5,'fin 3e : rien n attend');sil('après la fin sans podium',P1+7,P1+8);
+    E.push({t:P2,f:()=>{MULTI.appel('fin',cls(1,6));}});
+    pod(P2+1,'debut',1);pod(P2+1.8,'bloc',3);pod(P2+2.3,'fin');fen('podium passé d un toucher : ma fanfare avec le classement',P2+2.3,P2+4.4);photo(P2+2.4,'podium : passé');
     sil('après le podium passé',P2+6,P2+6.9);son(P2+7,'stop');photo(P2+7.5,'podium : rendu');
     E.sort((a,b)=>a.t-b.t);
     let iE=0,coupsMax=0,erreurs=0,dernErr='';const DT=1/60,o9={i:0,d:0,pan:0,v:0,nitro:false,vr:0};
@@ -239,17 +238,18 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
     dit(R.fin.erreurs===0,'aucune erreur avalée par le morceau',R.fin.erreur);
     dit(ph('après la boucle')&&!ph('après la boucle').e.sortie,'après la vraie boucle : tout est rendu');
     /* le podium */
-    const b3=F('podium : le bloc du 3e').lufs200,b2=F('podium : le bloc du 2e').lufs200,b1=F('podium : le 1er, ma victoire').lufs200,b1s=F('podium, je suis 5e : le bloc du 1er').lufs200;
+    const b3=F('podium : le bloc du 3e').lufs200,b2=F('podium : le bloc du 2e').lufs200,b1=F('podium : le 1er, ma victoire').lufs200;
     dit(ph('podium : la fanfare attend')&&ph('podium : la fanfare attend').e.podium.attend,'podium : à la fin de la course la fanfare ATTEND le podium (plus rien 9 s trop tôt)');
     dit(b3>-40&&b2>-40&&b1>=Math.max(b3,b2)+2,'podium : chaque bloc s entend, le 1er au moins 2 dB au-dessus des autres','3e '+b3+' · 2e '+b2+' · 1er (avec ma victoire) '+b1);
     dit(F('podium : le sol gronde').lufs200>-60&&F('podium : le grondement avant le 1er').lufs200>-60&&F('podium : le grondement avant le 1er').lufs200<b3,'podium : le grondement de la pierre qui monte s entend, sous les chocs','début '+F('podium : le sol gronde').lufs200+' · avant le 1er '+F('podium : le grondement avant le 1er').lufs200);
-    const f1=F('podium : après le choc du 1er, je gagne').lufs200,f5=F('podium : après le choc du 1er, je suis 5e').lufs200;
-    dit(ph('podium : ma fanfare')&&ph('podium : ma fanfare').e.podium.sonne&&f1>=f5+4,'podium : MA fanfare part sur MON bloc (après le choc du 1er : la victoire quand je gagne, les seules paillettes quand je suis 5e)','je gagne '+f1+' · je suis 5e '+f5);
+    const f1=F('podium : après le choc du 1er, je gagne').lufs200,fx=F('podium : les feux d artifice').lufs200;
+    dit(ph('podium : ma fanfare')&&ph('podium : ma fanfare').e.podium.sonne&&f1>=-34,'podium : MA fanfare part sur MON bloc (0,58 s après le choc du 1er, la victoire sonne : au moins -34)',f1+'');
+    dit(fx>-52&&fx<b3,'podium : les feux d artifice s entendent après la fanfare, sous les chocs des blocs','feux '+fx+' · bloc du 3e '+b3);
     dit(b1<=F('repère GO parfait').lufs200+3,'podium : la victoire ne dépasse pas le GO parfait de plus de 3 dB','victoire '+b1+' · GO parfait '+F('repère GO parfait').lufs200);
-    dit(F('podium, je suis 5e : la bannière').lufs200>-50,'podium : hors du podium, la bannière sonne avec le titre du plan large',F('podium, je suis 5e : la bannière').lufs200+'');
-    dit(F('podium passé d un toucher').lufs200>-40&&ph('podium : passé')&&ph('podium : passé').e.podium.sonne&&!ph('podium : passé').e.podium.on,'podium passé d un toucher avant mon bloc : ma fanfare part avec le classement',F('podium passé d un toucher').lufs200+'');
+    dit(F('fin sans podium, je suis 3e').lufs200>-50&&ph('fin 3e : rien n attend')&&!ph('fin 3e : rien n attend').e.podium.attend,'je ne gagne pas : pas de podium, la bannière de fin sonne TOUT DE SUITE (elle n attend plus 2,5 s un podium qui ne vient pas)',F('fin sans podium, je suis 3e').lufs200+'');
+    dit(F('podium passé d un toucher').lufs200>-40&&ph('podium : passé')&&ph('podium : passé').e.podium.sonne&&!ph('podium : passé').e.podium.on,'podium passé d un toucher avant mon bloc : ma victoire part avec le classement',F('podium passé d un toucher').lufs200+'');
     dit(ph('podium : fini')&&!ph('podium : fini').e.podium.on&&!ph('podium : fini').e.podium.monte&&!ph('podium : fini').e.podium.attend,'podium : à la fin, plus rien d armé');
-    dit(rc.podium>=18,'podium : toutes les étapes sont vues',rc.podium+' annonces');
+    dit(rc.podium>=12,'podium : toutes les étapes sont vues',rc.podium+' annonces');
     dit(ph('podium : rendu')&&!ph('podium : rendu').e.sortie,'après le podium : tout est rendu');
     console.log('--- coups simultanés au plus : '+R.coupsMax+' · reçus : '+JSON.stringify(R.fin.recus));
     for(const p of R.photos)console.log('  état à '+p.t+' s ('+p.nom+') : sortie '+p.e.sortie+' · coups '+p.e.coups+' · frottement '+p.e.frotte+' · rivaux '+JSON.stringify(p.e.rivaux));

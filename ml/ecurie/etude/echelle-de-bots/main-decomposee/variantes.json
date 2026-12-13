@@ -1,0 +1,311 @@
+{
+ "format": "main-decomposee-variantes-1",
+ "references": {
+  "temoin": "6d76492dc893f368c66e53324314b209f8c13d9b",
+  "machine": "9e5db1c8cc4028c44508e60e522d0283fac8839b"
+ },
+ "variantes": [
+  {
+   "nom": "reaction-0",
+   "dit": "main clavier, mais la reaction des quatre canaux a zero (le suivi, les coups et la nitro hachee restent)",
+   "contre": "temoin",
+   "profilEcrit": "const PROFIL={\n  modele:'clavier',graine:1,\n  reaction:{volant:0,nitro:0,manche:0,geste:0},\n  chance:{prend:1,palierMin:REGLAGES.chancePalierMin}\n};",
+   "genome": "19e3767cc346",
+   "shaPilote": "53392e37b0bfb564a5124b4b74221577409efd9c",
+   "fichier": "pilotes/reaction-0.js",
+   "ecarts": [
+    {
+     "champ": "reaction.geste",
+     "temoin": [
+      8,
+      11,
+      16,
+      25,
+      35
+     ],
+     "variante": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "champ": "reaction.manche",
+     "temoin": [
+      6,
+      9,
+      14,
+      23,
+      31
+     ],
+     "variante": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "champ": "reaction.nitro",
+     "temoin": [
+      5,
+      7,
+      11,
+      18,
+      25
+     ],
+     "variante": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "champ": "reaction.volant",
+     "temoin": [
+      5,
+      7,
+      12,
+      19,
+      26
+     ],
+     "variante": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "seuleMolette": true
+  },
+  {
+   "nom": "reaction-50",
+   "dit": "main clavier, la reaction divisee par deux (volant 60-100-160 ms, nitro 55-90-150, manche 75-120-190, geste 90-130-210)",
+   "contre": "temoin",
+   "profilEcrit": "const PROFIL={\n  modele:'clavier',graine:1,\n  reaction:{volant:[60,100,160],nitro:[55,90,150],manche:[75,120,190],geste:[90,130,210]},\n  chance:{prend:1,palierMin:REGLAGES.chancePalierMin}\n};",
+   "genome": "19e3767cc346",
+   "shaPilote": "1ac8291c61a074b226c95b9ed4993659b8ab84b5",
+   "fichier": "pilotes/reaction-50.js",
+   "ecarts": [
+    {
+     "champ": "reaction.geste",
+     "temoin": [
+      8,
+      11,
+      16,
+      25,
+      35
+     ],
+     "variante": [
+      4,
+      5,
+      8,
+      13,
+      17
+     ]
+    },
+    {
+     "champ": "reaction.manche",
+     "temoin": [
+      6,
+      9,
+      14,
+      23,
+      31
+     ],
+     "variante": [
+      3,
+      5,
+      7,
+      11,
+      16
+     ]
+    },
+    {
+     "champ": "reaction.nitro",
+     "temoin": [
+      5,
+      7,
+      11,
+      18,
+      25
+     ],
+     "variante": [
+      2,
+      3,
+      5,
+      9,
+      13
+     ]
+    },
+    {
+     "champ": "reaction.volant",
+     "temoin": [
+      5,
+      7,
+      12,
+      19,
+      26
+     ],
+     "variante": [
+      2,
+      4,
+      6,
+      10,
+      13
+     ]
+    }
+   ],
+   "seuleMolette": true
+  },
+  {
+   "nom": "sans-suivi",
+   "dit": "main clavier, sans le suivi (la main ne tient plus la ligne a chaque image avec 150 ms de retard)",
+   "contre": "temoin",
+   "profilEcrit": "const PROFIL={\n  modele:'clavier',graine:1,\n  suivi:{actif:false,retard:0},\n  chance:{prend:1,palierMin:REGLAGES.chancePalierMin}\n};",
+   "genome": "19e3767cc346",
+   "shaPilote": "c0a93a01b414aa668cf53e761bf448fe1198805a",
+   "fichier": "pilotes/sans-suivi.js",
+   "ecarts": [
+    {
+     "champ": "suivi.actif",
+     "temoin": true,
+     "variante": false
+    },
+    {
+     "champ": "suivi.retard",
+     "temoin": 9,
+     "variante": 0
+    }
+   ],
+   "seuleMolette": true
+  },
+  {
+   "nom": "sans-coups",
+   "dit": "main clavier, sans les coups de volant tires (la fleche est tenue, comme la main d'avant)",
+   "contre": "temoin",
+   "profilEcrit": "const PROFIL={\n  modele:'clavier',graine:1,\n  coups:{actif:false},\n  chance:{prend:1,palierMin:REGLAGES.chancePalierMin}\n};",
+   "genome": "19e3767cc346",
+   "shaPilote": "a8be64b769ff2d230fcdf5074ee30b5ff0d054a5",
+   "fichier": "pilotes/sans-coups.js",
+   "ecarts": [
+    {
+     "champ": "coups.actif",
+     "temoin": true,
+     "variante": false
+    }
+   ],
+   "seuleMolette": true
+  },
+  {
+   "nom": "nitro-tenue",
+   "dit": "main clavier, la nitro tenue au lieu d'etre hachee au sol",
+   "contre": "temoin",
+   "profilEcrit": "const PROFIL={\n  modele:'clavier',graine:1,\n  nitro:{tenue:null},\n  chance:{prend:1,palierMin:REGLAGES.chancePalierMin}\n};",
+   "genome": "19e3767cc346",
+   "shaPilote": "9c4e43d3cefe28c1beb24e3bbdaf8706b7bd9420",
+   "fichier": "pilotes/nitro-tenue.js",
+   "ecarts": [
+    {
+     "champ": "nitro.tenue",
+     "temoin": [
+      4,
+      19,
+      60,
+      246,
+      432
+     ],
+     "variante": null
+    }
+   ],
+   "seuleMolette": true
+  },
+  {
+   "nom": "machine-reaction",
+   "dit": "main machine, a laquelle on ajoute SEULEMENT la reaction du clavier (ni suivi, ni coups, nitro tenue)",
+   "contre": "machine",
+   "profilEcrit": "const PROFIL={\n  modele:'machine',graine:1,\n  reaction:{volant:[120,200,320],nitro:[110,180,300],manche:[150,240,380],geste:[180,260,420]},\n  chance:{prend:1,palierMin:REGLAGES.chancePalierMin}\n};",
+   "genome": "19e3767cc346",
+   "shaPilote": "4b18d4015520084fbc35629489be2f14c61995bb",
+   "fichier": "pilotes/machine-reaction.js",
+   "ecarts": [
+    {
+     "champ": "reaction.geste",
+     "temoin": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "variante": [
+      8,
+      11,
+      16,
+      25,
+      35
+     ]
+    },
+    {
+     "champ": "reaction.manche",
+     "temoin": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "variante": [
+      6,
+      9,
+      14,
+      23,
+      31
+     ]
+    },
+    {
+     "champ": "reaction.nitro",
+     "temoin": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "variante": [
+      5,
+      7,
+      11,
+      18,
+      25
+     ]
+    },
+    {
+     "champ": "reaction.volant",
+     "temoin": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "variante": [
+      5,
+      7,
+      12,
+      19,
+      26
+     ]
+    }
+   ],
+   "seuleMolette": true
+  }
+ ]
+}

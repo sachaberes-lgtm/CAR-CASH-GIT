@@ -1,0 +1,124 @@
+{
+ "nom": "temoin",
+ "dossier": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/temoin",
+ "courses": 48,
+ "morts": 54,
+ "tranches": {
+  "1-9": [
+   {
+    "carte": "jade",
+    "minutes": 21.42,
+    "morts": 3,
+    "morts_par_min": 0.14,
+    "causes": {
+     "pic": 3
+    }
+   },
+   {
+    "carte": "grotte",
+    "minutes": 21.21,
+    "morts": 11,
+    "morts_par_min": 0.52,
+    "causes": {
+     "roche": 10,
+     "air": 1
+    }
+   },
+   {
+    "carte": "espace",
+    "minutes": 17.71,
+    "morts": 3,
+    "morts_par_min": 0.17,
+    "causes": {
+     "air": 3
+    }
+   },
+   {
+    "carte": "nuages",
+    "minutes": 10.98,
+    "morts": 2,
+    "morts_par_min": 0.18,
+    "causes": {
+     "air": 2
+    }
+   },
+   {
+    "carte": "ville",
+    "minutes": 10.26,
+    "morts": 10,
+    "morts_par_min": 0.98,
+    "causes": {
+     "tour": 8,
+     "air": 2
+    }
+   },
+   {
+    "carte": "canyon",
+    "minutes": 5.53,
+    "morts": 6,
+    "morts_par_min": 1.08,
+    "causes": {
+     "paroi": 6
+    }
+   }
+  ],
+  "10-20": [
+   {
+    "carte": "espace",
+    "minutes": 4.33,
+    "morts": 1,
+    "morts_par_min": 0.23,
+    "causes": {
+     "air": 1
+    }
+   },
+   {
+    "carte": "ville",
+    "minutes": 2.84,
+    "morts": 6,
+    "morts_par_min": 2.12,
+    "causes": {
+     "tour": 6
+    }
+   },
+   {
+    "carte": "grotte",
+    "minutes": 2.09,
+    "morts": 8,
+    "morts_par_min": 3.84,
+    "causes": {
+     "roche": 7,
+     "air": 1
+    }
+   },
+   {
+    "carte": "jade",
+    "minutes": 1.45,
+    "morts": 1,
+    "morts_par_min": 0.69,
+    "causes": {
+     "vide": 1
+    }
+   },
+   {
+    "carte": "nuages",
+    "minutes": 0.68,
+    "morts": 2,
+    "morts_par_min": null,
+    "causes": {
+     "vide": 1,
+     "air": 1
+    }
+   },
+   {
+    "carte": "canyon",
+    "minutes": 0.21,
+    "morts": 1,
+    "morts_par_min": null,
+    "causes": {
+     "paroi": 1
+    }
+   }
+  ]
+ }
+}
