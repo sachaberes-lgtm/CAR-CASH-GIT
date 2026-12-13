@@ -94,3 +94,29 @@ Mesure au banc (Mac, `?tel=1&appareil=iPhone14,2&sans=pilauto`, avant = `,caisse
 - au soir des nuages, les deux prises ne sont pas faites au même instant de la course.
 
 Je n'ai pas eu le temps de vérifier `uHdr` en course au banc. **Sur l'iPhone**, il faut regarder une map de JOUR (midi, matin) avec et sans `?sans=caissesbelles`, et vérifier que `dbgGraphPlus().uHdr` vaut 0,35 en course. Si c'est trop discret, essayer `?caisseshdr=0.6`. S'il apparaît des taches blanches sur les petites facettes, comme celles vues au garage à 1, baisser la valeur.
+
+## 6. Vague 4 (même jour, v1752) : `caissesbelles` vérifié, puis retiré
+
+**Mesuré en course** (`outils/banc-graphismes/caisses-belles.cjs`, Mac, `?tel=1&appareil=iPhone14,2&sans=pilauto`, nuages·midi et crypto·midi, à s ≈ 300 m, N1 armé : `dbgGraphPlus().n1` vrai, DPR 1,5, ombre 1024, halo 1) : **`FSTU.uHdr` vaut DÉJÀ 0,7**, avec `FSTU.garage` = `'menu'`.
+
+L'explication tient à LA FINITION EN COURSE du 20/10 (`interface/passe-textes.js`) : le ciel de chaque niveau est repeint en reflets nets et la caisse prend `finLaque('menu')`, soit 0,7 × le jour du niveau. C'est vrai sur le téléphone comme sur l'ordinateur.
+
+La vague 3 partait donc d'une prémisse fausse (« 0 en course »). Sa condition `!FSTU.garage` n'était jamais vraie : **le code ne s'armait jamais**. Il est retiré, ainsi que `?sans=caissesbelles` et `?caisseshdr=`. Reste `dbgCaissesBelles(v)`, un crochet de banc : il pose l'éclat à chaud, caméra figée, et le prochain ciel le repose.
+
+**Même image figée à plusieurs éclats**, diff de pixels contre 0,7 (pixels dont l'écart dépasse 8/255, en part de l'image) :
+
+| carte | 0,7 contre 0,7 (bruit de la scène) | 0 | 1 | 1,4 | blancs brûlés en plus |
+|---|---|---|---|---|---|
+| crypto·midi (scène stable) | 0,03 % | 0,67 % | 0,53 % | 1,12 % | 0 |
+| nuages·midi (nuages et pluie bougent) | 4,2 % | 2,4 % | 2,4 % | 4,2 % | 0 |
+
+Lecture :
+- sur la crypto, couper l'éclat (0) ou le doubler (1,4) ne change que 0,5 à 1 % des pixels, sur le pare-brise, le capot et les chromes ;
+- rien ne brûle, même à 1,4 ;
+- sur les nuages, l'écart reste dans le bruit de la scène.
+
+Les planches `captures-graphplus/v4/*-caisse-0_07_1_14.jpg` montrent les éclats 0, 0,7, 1 et 1,4 de gauche à droite, avec le diff ×4 entre 0 et 1,4 dans `*-diff-*.jpg`.
+
+**Pas de changement de valeur** : 0,7 est le réglage de Léo et Sacha pour l'ordinateur ET le téléphone, et monter au-delà changerait l'image des deux. Pour essayer sur l'iPhone, `?menuhdr=1` (ou 1.4) existe déjà : c'est `FSTU_MENU_HDR`, qui sert aussi en course.
+
+**Survivant au N1** (`outils/multi/banc-tel-survivant.cjs --court=1 --plus=appareil=iPhone14,2&sans=pilauto`) : grille et feux sans artefact visible d'ombre 1024 ni de halo entier (`captures-graphplus/v4/survivant-n1-grille-feux.jpg`). Pendant cette passe, je n'ai pas relu `dbgGraphPlus()` : le N1 y est supposé à cause des mêmes paramètres, mais pas vérifié.
