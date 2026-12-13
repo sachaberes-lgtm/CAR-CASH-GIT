@@ -108622,6 +108622,32 @@ MULTI.T=(function(){
     if(raz===true){ T.ms=0; T.images=0; }
     return r;
   };
+  /* ===== LE BANC DU DESSIN DES AUTRES (2026-12-13, session OPTI DESSIN MULTI : « les flammes et les caisses des autres voitures ») =====
+     dbgDessinAutres(n) : UNE image de la scène (sans post) comptée appel par appel — caisses des autres, leurs flammes, leur ombre, le reste —
+     puis n images de la scène chronométrées (la puce attendue par la lecture d'un pixel). Ne change rien au dessin. */
+  window.dbgDessinAutres=function(n){
+    const detail=n==='detail'?[]:null; if(detail)n=1; n=n||20; const autres=new Set(); let vus=0;
+    for(const id in MULTI.autres){ const M=MULTI.autres[id].maille; if(M){ autres.add(M); if(M.visible&&M.parent)vus++; } }
+    const aUnAutre=function(o){ for(let p=o;p;p=p.parent)if(autres.has(p))return true; return false; };
+    const C={total:0,caisses:0,flammes:0,ombresAutres:0,reste:0,triCaisses:0,triFlammes:0};
+    const o9=renderer.renderBufferDirect;
+    renderer.renderBufferDirect=function(cam,sc,geo,mat,obj,grp){
+      C.total++; const ombre=!!(mat&&(mat.isMeshDepthMaterial||mat.isMeshDistanceMaterial));
+      const t=(geo.index?geo.index.count:(geo.attributes.position?geo.attributes.position.count:0))/3*(obj.isInstancedMesh?obj.count:1);
+      if(detail&&aUnAutre(obj)){ let ch=''; for(let p=obj.parent,k=0;p&&k<3&&!autres.has(p);p=p.parent,k++)ch+='<'+(p.name||(p.userData.pivotMulti?'pivot':p.type));
+        detail.push((ombre?'OMBRE ':'')+(mat.type||'?')+' '+(mat.color?mat.color.getHexString():'')+(mat.map?' carte':'')+(mat.transparent?' T':'')+' ud:'+Object.keys(obj.userData||{}).join(',')+' '+ch+' tri:'+Math.round(t)); }
+      if(obj.userData&&obj.userData.flammesMulti){ C.flammes++; C.triFlammes+=t; }
+      else if(aUnAutre(obj)){ if(ombre)C.ombresAutres++; else if(geo===jetGeo){ C.flammes++; C.triFlammes+=t; } else { C.caisses++; C.triCaisses+=t; } }
+      else C.reste++;
+      return o9.apply(this,arguments); };
+    try{ renderer.render(scene,camera); }finally{ renderer.renderBufferDirect=o9; }
+    if(detail){ const G={}; detail.forEach(function(k){ G[k]=(G[k]||0)+1; }); return Object.keys(G).sort(function(a,b){ return G[b]-G[a]; }).map(function(k){ return G[k]+' × '+k; }); }
+    const gl=renderer.getContext(), px=new Uint8Array(4);
+    renderer.render(scene,camera); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    const t0=performance.now(); for(let i=0;i<n;i++)renderer.render(scene,camera); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    C.msScene=+((performance.now()-t0)/n).toFixed(2); C.autresVus=vus; C.triCaisses=Math.round(C.triCaisses); C.triFlammes=Math.round(C.triFlammes);
+    return C;
+  };
   return T;
 })();
 /* ===== LE MULTIJOUEUR, LES FRUITS-POUVOIRS CONTRE LES AUTRES (2026-12-12, Sacha : « que des fruits », « pas de contrôle en plus », « cohérent avec la DA du reste du jeu ») =====
