@@ -58527,7 +58527,11 @@ function MOBA_modele(racine){
       E.mesh.geometry.userData.multiGarde=1;E.mesh.frustumCulled=true;
       for(const p of E.ps)p.pos=null; /* les sommets sont dans le mandataire : la copie n'en a plus besoin */
       mods.push(E);}}
-  racine.userData.mobaModele=mods;return mods;}
+  /* (2026-12-13, session VERIF MULTI MOBILE : « vérifie que le multi marche bien au téléphone ») LA LISTE RANGÉE HORS DU JSON : three r128 copie le userData
+     de chaque objet cloné par JSON.parse(JSON.stringify(...)). Rangée en propriété ordinaire, la liste (qui pointe vers les pièces de la caisse, leurs matières
+     et leurs toiles) était sérialisée EN ENTIER à chaque copie d'un adversaire : 7 copies au départ = 1,2 s de calcul et 106 Mo de texte au banc Mac (plusieurs
+     secondes et un gros pic de mémoire sur iPhone), et chaque copie gardait un arbre JSON inutile. Non énumérable : JSON l'ignore, les lecteurs la voient. */
+  Object.defineProperty(racine.userData,'mobaModele',{value:mods,writable:true,configurable:true,enumerable:false});return mods;}
 function MOBA_copie(modele,copie){
   const mods=modele&&modele.userData.mobaModele;if(!mods||!mods.length||!copie)return 0;
   const pairs=new Map(),a=[modele],b=[copie];
