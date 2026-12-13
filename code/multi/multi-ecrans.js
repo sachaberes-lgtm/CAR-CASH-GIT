@@ -75,7 +75,7 @@ MULTI.choix=null;
     texte(el('muPts'),'');
     E.jaugeFixe(); E.stats(); E.defis();
     /* (13/12/2026, B8) une course publique quittée en pleine course (appli fermée) a été jugée au lancement : on le dit une fois */
-    try{ const a=PILOTE.absentVu; if(a){ PILOTE.absentVu=null; texte(el('muErr1'),'Course quittée en cours : comptée '+E.rang(a.n)+' ('+(a.d>=0?'+':'−')+Math.abs(a.d)+' pts).'); } }catch(e){}
+    /* (13/12, DEBUG MULTI 3) le mot est dit à l'ouverture de l'entrée (ACTIONS.muSurv, E.absentDit) : ici, il était consommé dans un champ caché puis effacé */
     el('muPriveOuvre').hidden=!E.priveVu; E.enLignePose();
     el('muProg').innerHTML=ORD_CLASSE.map(function(x,i){
       return '<button type="button" class="muCran'+(i===k?' muSel':i<k?' muPasse':' muEteint')+'" data-cl="'+x+'" aria-label="Classe '+x+' : ses gains et sa durée" aria-pressed="false">'+blason(x,i===k?3:2)+'</button>';
@@ -339,7 +339,12 @@ MULTI.choix=null;
   };
   window.dbgMuPhotos=function(){ return {file:PH.file.slice(),en:PH.en,permis:E.phPermis(),cache:Object.keys((typeof PHOTO!=='undefined'&&PHOTO.cache)||{}).length}; };
   /* la caisse d'un pilote : celle que le serveur donne (un bot de classe porte la sienne), sinon celle que multi-depart.js lui prête ; comme la grille du départ */
-  E.voitureJ=function(j){ try{ const v=j.bot&&MULTI.D&&MULTI.D.voitureBot?MULTI.D.voitureBot(j.id):j.voiture; return CARS[v]?v:0; }catch(e){ return 0; } };
+  /* (13/12, DEBUG MULTI 3) à la « fin », MULTI.arreter() a déjà vidé MULTI.autres : les bots du classement (sans classe, avec leur alea) retombaient sur une
+     caisse au hasard, pas celle de la course. Leur caisse est retrouvée par l'alea (MULTI._voitAlea, posé par relireSalle), comme au podium. */
+  E.voitureJ=function(j){ try{ let v=j.voiture;
+    if(j.bot){ const mv=(MULTI._voitAlea&&j.alea!=null)?MULTI._voitAlea[j.alea>>>0]:null;
+      v=j.classe?MULTI.voitureDeClasse(j.classe,j.alea>>>0):mv!=null?mv:(MULTI.D&&MULTI.D.voitureBot?MULTI.D.voitureBot(j.id):j.voiture); }
+    return CARS[v]?v:0; }catch(e){ return 0; } };
   E.voitureId=function(id){
     const m=E.salle,j=m&&m.joueurs&&m.joueurs.find(function(x){ return x.id===id; }); if(j)return E.voitureJ(j);
     try{ const A=MULTI.autres&&MULTI.autres[id]; if(A)return A.bot&&MULTI.D?MULTI.D.voitureBot(id):(CARS[A.voiture]?A.voiture:0); }catch(e){}
@@ -369,7 +374,8 @@ MULTI.choix=null;
   };
   E.montre=function(id){
     /* (2026-12-13, MULTI ESTHÉTIQUE) un panneau qui S'OUVRE porte .muEntre 1,6 s : ce qui s'y redessine ensuite (le classement pendant l'attente) ne rejoue pas son entrée */
-    if(id&&id!==E.ouvert){ const P0=el(id); P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
+    if(id&&id!==E.ouvert){ try{ uiGarde(350); }catch(e){} /* (13/12, DEBUG MULTI 3) le 2e toucher d'un double toucher ne tombe pas sur le panneau qui arrive (JOUER sous SURVIVANT, ANNULER sous REJOUER) */
+      const P0=el(id); P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
     el('muEntree').classList.remove('muDefOuv');
     E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id);
     if(id!=='muEntree')E.feuille(false);
@@ -924,7 +930,8 @@ MULTI.choix=null;
       const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
       /* (13/12/2026, pistes SURVIVANT 59) le 4e : « À UNE PLACE DU PODIUM » ; (MULTI ESTHÉTIQUE) le 2e et le 3e : PODIUM ! */
       const rg=mien?mien.rang:0;
-      E.finPose({rang:rg,n:cl.length,titre:rg===1?'VICTOIRE !':rg===2||rg===3?'PODIUM !':'COURSE TERMINEE',tc:rg>=1&&rg<=3?null:'#ffffff',phrase:E.finPhrase(mien,cl.length)});
+      const pod9=rg===1||(rg===2&&cl.length>=3)||(rg===3&&cl.length>=4); /* (13/12, DEBUG MULTI 3) le dernier n'est pas « PODIUM ! » (2e sur 2, 3e sur 3) : la même règle que multi-podium.js */
+      E.finPose({rang:rg,n:cl.length,titre:rg===1?'VICTOIRE !':pod9?'PODIUM !':'COURSE TERMINEE',tc:pod9?null:'#ffffff',phrase:E.finPhrase(mien,cl.length)});
       el('muClassement').innerHTML=cl.map(function(c){ return E.ligne(c,moi,c.rang===1); }).join('');
       E.boutonRejouer(); E.montre('muFin'); E.jaugeFin(); E.gains();
     }); });
@@ -937,6 +944,7 @@ MULTI.choix=null;
     texte(E.errZone(),t);
   };
   MULTI.sur.perdu=function(){
+    try{ E.spectStop(); }catch(e){} /* (13/12, DEBUG MULTI 3) perdu en regardant la course : l'écran de mort du solo revient (avant : caché, et réaffiché à tort à la fin d'une course suivante) */
     clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null; E.classee=false;
     texte(el('muPerduS'),(started&&!gameOver)?'Le serveur ne répond plus. Ta partie continue en solo.':'Le serveur ne répond plus.');
     E.montre('muPerdu');
@@ -1028,8 +1036,9 @@ MULTI.choix=null;
   /* ----- les boutons (un seul écouteur) ----- */
   const ACTIONS={
     muSolo:function(){ const f=E.suite; E.suite=null; E.montre(null); E.solo=true; try{ if(f)f(); }finally{ E.solo=false; } },
-    muSurv:function(){ let p=''; try{ p=localStorage.getItem('cashcarMultiPseudo')||''; }catch(e){} if(!el('muPseudo').value)el('muPseudo').value=p; texte(el('muErr1'),''); E.poseClasse(); E.montre('muEntree'); },
-    muChoixRetour:function(){ E.suite=null; E.montre(null); },
+    muSurv:function(){ let p=''; try{ p=localStorage.getItem('cashcarMultiPseudo')||''; }catch(e){} if(!el('muPseudo').value)el('muPseudo').value=p; texte(el('muErr1'),''); E.poseClasse(); E.absentDit(); E.montre('muEntree'); },
+    /* (13/12, DEBUG MULTI 3) après une course (soldée : started && gameOver, pas revenu à l'accueil), RETOUR rend l'accueil, pas l'écran de mort de la course */
+    muChoixRetour:function(){ E.suite=null; E.montre(null); if(started&&gameOver&&!MENUV.retour)E.versMenu(); },
     muEntreeRetour:function(){ E.attente=false; clearTimeout(E.delai); E.classee=false; MULTI.quitter(); E.montre('muChoix'); },
     muJouerClasse:function(){ E.jouerClasse(); },
     muDefMini:function(){ const P=el('muEntree'),o=!P.classList.contains('muDefOuv'); P.classList.toggle('muDefOuv',o); el('muDefMini').setAttribute('aria-expanded',o?'true':'false'); },
@@ -1072,8 +1081,13 @@ MULTI.choix=null;
   /* un panneau ouvert garde pour lui les gestes et les touches : dessous, le menu et le jeu n'entendent rien (sinon Entrée relançait un solo) */
   for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchmove','touchend','wheel','dblclick','contextmenu'])R.addEventListener(t,function(e){ e.stopPropagation(); },{passive:true});
   try{ el('muPseudo').addEventListener('input',E.plaque); }catch(e){}
+  /* (13/12, DEBUG MULTI 3) « une course publique quittée en pleine course (appli fermée) a été jugée au lancement » : dit une fois, à l'ouverture de l'entrée */
+  E.absentDit=function(){ try{ const a=PILOTE.absentVu; if(a){ PILOTE.absentVu=null; texte(el('muErr1'),'Course quittée en cours : comptée '+E.rang(a.r||a.n)+' ('+(a.d>=0?'+':'−')+Math.abs(a.d)+' pts).'); } }catch(e){} };
   for(const t of ['keydown','keyup','keypress'])window.addEventListener(t,function(e){
     if(!E.ouvert)return;
+    /* (13/12, DEBUG MULTI 3) les RELÂCHEMENTS passent : avant, une touche tenue à l'ouverture d'ABANDONNER ? et lâchée dessous restait enfoncée pour le jeu
+       (la caisse braquait seule, la nitro tenait) après CONTINUER */
+    if(t==='keyup')return;
     e.stopImmediatePropagation();
     if(t!=='keydown')return;
     const id=e.target&&e.target.id;

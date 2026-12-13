@@ -691,7 +691,7 @@ MULTI.D=(function(){
     if(!MULTI.on){ D.fin(); return; }
     dt=Math.min(.05,dt||.016);
     const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, now=performance.now(), f=feux(h,t0), L=camera.aspect>1;
-    if(!D.prete&&!MULTI._aCharger){ D.prete=true; D.tP0=now; MULTI.appel('presente'); son('presentation'); }
+    if(!D.prete&&!MULTI._aCharger){ D.prete=true; D.tP0=now; MULTI.appel('presente'); if(!D.lache)son('presentation'); } /* (13/12, DEBUG MULTI 3) pas de fanfare de présentation au milieu d'une course rattrapée */
     const avant=!t0||h<t0;
     /* les feux qui s'allument, et LA CHAUFFE : elle monte tant que la NITRO est tenue depuis un appui au 3e feu ou après, elle retombe sinon (au temps vrai :
        dt est plafonné, une image lente ne doit pas ralentir la chauffe) */
@@ -771,8 +771,11 @@ MULTI.D=(function(){
            à 31-34 m de la trace (24 m en travers, 23 m en long), son bot y SAUTAIT d'un coup au lâcher (mesuré : 31,6 m en une image). 80 m : toutes les
            cases glissent ; au-delà, ce n'est plus la grille (une trace sur une autre piste), on ne glisse pas. G.offH : la glissade part de là où il quitte sa case. */
         if(!G.off){ G.off=V().subVectors(G.p,M.position); G.off0=G.off.length(); G.offH=h; if(G.off.lengthSq()>6400){ G.off.set(0,0,0); G.offCoupe=true; } }
-        let lev=0; try{ lev=D.botElan(G,M,h,t0); }catch(e){}
         const w=1-doux((h-Math.max(G.offH,t0+(G.ret!=null?G.ret:(G.ib+1)*D.DEC)))/D.GLISSE);
+        /* (13/12, DEBUG MULTI 3) la fumée du lâcher (D.botElan) part de la caisse DESSINÉE (sa trace + le reste de la glissade) : avant, de sa trace, jusqu'à 30 m devant */
+        const wm=Math.max(0,w); M.position.addScaledVector(G.off,wm);
+        let lev=0; try{ lev=D.botElan(G,M,h,t0); }catch(e){}
+        M.position.addScaledVector(G.off,-wm);
         if(w<=0&&!lev){ G.fini=true; G.apres=null; continue; }
         G.mis.copy(G.off).multiplyScalar(Math.max(0,w)).addScaledVector(CA.n,lev); M.position.add(G.mis); G.apres=M.position.clone(); }
     }
@@ -937,8 +940,16 @@ MULTI.D=(function(){
   (function(){
     /* le doigt : le bouton NITRO de la ligne de départ. Le clavier (Espace, Maj) arrive par veqDoigt (gameplay/vol-equilibre.js), comme en course. */
     const g=el('mdGaz');
-    if(g){ g.addEventListener('pointerdown',function(e){ e.preventDefault(); D.nitro(true); });
-      for(const t of ['pointerup','pointercancel','pointerleave'])g.addEventListener(t,function(){ if(D.nTenu)D.nitro(false); }); }
+    /* (13/12, DEBUG MULTI 3) le doigt tenu sur NITRO jusqu'au GO garde la nitro en course, comme Espace tenue au clavier (keys.Space, comme le bouton NITRO
+       du jeu) : avant, au téléphone, il fallait relâcher et réappuyer. Le relâcher se guette sur toute la page : au GO, le bouton disparaît sous le doigt.
+       L'appli qui passe derrière (appel, centre de contrôle) relâche aussi : un doigt « tenu » au 3e feu était un FAUX DÉPART. */
+    let gazT=false;
+    const lache9=function(){ if(gazT){ gazT=false; try{ keys.Space=false; }catch(e){} } if(D.nTenu)D.nitro(false); };
+    if(g){ g.addEventListener('pointerdown',function(e){ e.preventDefault(); D.nitro(true); if(D.actif&&!D.lache){ gazT=true; try{ keys.Space=true; }catch(e9){} } });
+      for(const t of ['pointerup','pointercancel','pointerleave'])g.addEventListener(t,function(){ if(D.nTenu)D.nitro(false); });
+      for(const t of ['pointerup','pointercancel'])addEventListener(t,function(){ if(gazT)lache9(); },true); }
+    addEventListener('blur',lache9);
+    document.addEventListener('visibilitychange',function(){ if(document.hidden)lache9(); });
   })();
 
   window.dbgDepart=function(q){
