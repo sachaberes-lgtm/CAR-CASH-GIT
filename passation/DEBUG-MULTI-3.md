@@ -88,3 +88,11 @@ juste après avoir bougé les étiquettes : la page a un viewport, et le navigat
 - `E.calerCarte` (la place de la carte du pouvoir) mesure une fois par seconde au lieu de quatre.
 - Banc : `--inclus=MULTI.image,loop,…` donne le temps TOTAL passé dans ces fonctions (pas encore mesuré).
 Le temps de script total ne bouge pas de façon mesurable sur ce PC chargé (l'évolution ML à 97 %) : juger sur le temps propre des fonctions.
+
+## Mise à jour en direct de l'app (13/12, 20 h 50, sur le OUI de Sacha)
+- Avant l'envoi : la page de confidentialité (`pages-app/confidentialite.html` et sa source `app-ios/fiche/confidentialite.html`) décrit maintenant
+  le mode en ligne SURVIVANT, en français et en anglais : pseudo, voiture, classe, positions et emotes ; serveur Render à Francfort qui ne garde rien ;
+  IP non enregistrée. Elle disait « ni compte, ni serveur à nous ». Elle est en ligne sur Vercel (`c1d4dcc5e`).
+- Envoyée : `a92e904c9-057257bac7` (jeu v1735), app native ≥ **1.1.0**, branche `app-maj` `2dc792cd3`, `latest.json` lisible en ligne.
+- **À faire par Sacha dans App Store Connect** : les étiquettes de confidentialité de l'app (« Données non collectées ») doivent dire que le jeu
+  envoie un pseudo et des données de jeu (Contenu utilisateur / Données de jeu, non liées à l'identité, sans suivi), avant d'envoyer la 1.1.0 à Apple.
