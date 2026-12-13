@@ -81,7 +81,7 @@ async function main(){
   await tape('#muJouerClasse','JOUER (classée)');
   await attend(ouvert+"==='muRecherche'",5000);await dort(1500);note('recherche',await photo('recherche'));
   /* jusqu'au départ : la recherche, la préparation, la grille */
-  const tR=Date.now();let vuCharge=false,vuDepart=false;
+  const tR=Date.now();let vuCharge=false,vuDepart=false;const feuxVus={};
   while(Date.now()-tR<90000){const o=await ev(ouvert),d=await ev("(function(){var e=document.getElementById('muDepart');return e&&!e.hidden;})()");
     if(o==='muRecherche'&&/TROUV/.test(await ev("document.getElementById('muRechT').textContent"))&&!vuCharge){vuCharge=true;note('trouvee',await photo('partie-trouvee'));}
     if(d&&!vuDepart){vuDepart=true;await dort(1500);note('depart',await photo('depart-grille'));
@@ -91,6 +91,9 @@ async function main(){
       await ev("(function(){delete document.hidden;delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('visibilitychange'));})()");
       await dort(600);
       note('caché pendant le décompte',await ev("(function(){var m=window.dbgMulti(),d=window.dbgState();return {retenue:m.retenue,paused:d.paused,pan:!!document.querySelector('#tPanel.open')};})()"));}
+    /* (13/12, SURVIVANT FINITIONS TÉL) les feux du HUD : une photo au 1er et au 3e feu, et l'état du 3e (cadre, couleur) avant et après son allumage */
+    const fx=await ev("(function(){var F=document.getElementById('mdFeux');if(!F||!F.offsetParent)return null;var I=F.querySelectorAll('i'),n=0;I.forEach(function(i){if(i.classList.contains('on'))n++;});var c=getComputedStyle(I[2]);return {n:n,guide:F.classList.contains('mdGuide'),f3:{fond:c.backgroundColor,cadre:c.boxShadow.slice(0,90)}};})()").catch(()=>null);
+    if(fx&&(fx.n===0||fx.n===1||fx.n===3)&&!feuxVus[fx.n]){feuxVus[fx.n]=1;note('feux '+fx.n,fx);note('feux-'+fx.n,await photo('feux-'+fx.n));}
     if(await ev("(function(){var m=window.dbgMulti();return !!(m.on&&m.retenue===false&&m.jeu&&m.jeu.parti&&!m.jeu.fini);})()").catch(()=>false))break;
     await dort(500);}
   note('attente avant GO (s)',Math.round((Date.now()-tR)/1000));
@@ -131,6 +134,16 @@ async function main(){
   /* le ⏸ en course : ABANDONNER ? puis CONTINUER */
   await tape('#tGear','⏸');await dort(700);note('pause-bouton',{ecran:await ev(ouvert)});note('abandonner',await photo('abandonner'));
   if(await ev(ouvert)==='muAband'){await tape('#muAbandNon','CONTINUER');await dort(500);}
+  /* ---- (13/12, SURVIVANT FINITIONS TÉL) LE CLASSEMENT : caché hors du danger, visible et transparent dans les 10 s avant une explosion ---- */
+  if(opt.danger!=='0'){
+    note('classement hors danger',await ev("(function(){var C=document.getElementById('muCourse'),L=document.getElementById('muLignes');var r=C.getBoundingClientRect();return {liste:C.classList.contains('muListe'),lignesVisibles:L.offsetParent!==null,col:[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]};})()"));
+    const dgr=await attend("(function(){var C=document.getElementById('muCourse');return !!(C&&C.classList.contains('muListe'));})()",75000,250);
+    note('danger vu',dgr);
+    if(dgr){await dort(1200);note('danger',await photo('danger'));
+      note('classement en danger',await ev("(function(){var C=document.getElementById('muCourse'),L=document.getElementById('muLignes');var r=C.getBoundingClientRect(),l=L.getBoundingClientRect();return {coup:document.getElementById('muCoup').textContent,lignes:L.children.length,opacite:getComputedStyle(L).opacity,col:[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)],liste:[Math.round(l.left),Math.round(l.top),Math.round(l.right),Math.round(l.bottom)]};})()"));
+      const t0d=Date.now();const fini=await attend("(function(){var C=document.getElementById('muCourse');return !!(C&&!C.classList.contains('muListe'));})()",30000,200);
+      note('classement visible (s)',+((Date.now()-t0d)/1000+1.2).toFixed(1));if(fini){await dort(400);note('apres-explosion',await photo('apres-explosion'));}}
+  }
   /* ---- la mort : le pilote vise 400 m hors de la route ---- */
   await ev("window.dbgAuto(true,400)");
   const mort=await attend("(function(){var v=document.getElementById('muVerdict');return v&&getComputedStyle(v).opacity>0.3&&getComputedStyle(v).display!=='none';})()",40000,250);

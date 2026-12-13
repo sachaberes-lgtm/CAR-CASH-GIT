@@ -391,7 +391,7 @@
 #multi .muLg.muR1{--rc:#ffd75e;background:linear-gradient(90deg,rgba(255,215,94,.16),rgba(7,5,15,.35) 70%)}
 #multi .muLg.muR2{--rc:#dfe6f5}
 #multi .muLg.muR3{--rc:#e09a5e}
-#multi .muLg.muGagne .muSous{color:var(--neoV)}
+#multi .muLg.muGagne .muSous{color:var(--neoV);flex:none} /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU debout : « EN TE… ») le mot du 1er entier ; c'est le pseudo qui cède */
 #multi .muLg.muMoi{background:linear-gradient(90deg,rgba(255,62,200,.26),rgba(7,5,15,.35) 75%);box-shadow:inset 3px 0 0 var(--neoM)}
 #multi .muLg.muMoi .muN{color:#ffc2ee}
 #multi #muFin.muEntre #muClassement .muLg{animation:k6Monte var(--t-in) var(--ease) backwards;animation-delay:calc(var(--j,0) * 45ms + 260ms)}
@@ -582,7 +582,9 @@ body.touch #multi .muTouche{display:none}
   #multi .muSpectB{flex-direction:column;align-items:stretch;gap:10px}
   #multi .muSpectT>.pbtn{flex:1;min-width:0}
   #multi .muSuivi{width:100%}
-  #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 10px);transform:none;top:max(var(--muY,0px),calc(var(--sT,0px) + 112px))}
+  /* (2026-12-13, session SURVIVANT FINITIONS TÉL, VU au banc à deux joueurs : l'étiquette se posait sur la 3e ligne du classement) debout, elle quitte le haut
+     de l'écran, où vit la colonne de course : elle se range au-dessus de la barre du bas, au milieu (#muSpect est une colonne calée en bas) */
+  #multi .muOeil{position:relative;left:auto;right:auto;top:auto;transform:none;align-self:center;margin-bottom:10px;max-width:calc(100% - 8px)}
 }
 /* debout, peu de hauteur (375 x 667, 360 x 640) : les compteurs, la table des points et les défis se cachent ; tout se serre */
 @media (orientation:portrait) and (max-height:760px){

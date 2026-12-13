@@ -666,6 +666,13 @@ MULTI.choix=null;
     const duel=l.length===2&&E.total>2;
     { const V9=el('muVie'),tv9=duel?'#ffd75e':'#c9bdf0'; if(V9._tc!==tv9){ V9._tc=tv9; V9.style.setProperty('--tc',tv9); } texte(V9,duel?'DUEL · '+Math.round(Math.abs(l[0].d-l[1].d))+' M':E.vivants+' / '+E.total+' EN VIE'); }
     const n=Date.now(),recents=E.sortis.filter(function(s){ return n-s.t<6000; }).slice(-3);
+    /* ===== LE CLASSEMENT, CACHÉ HORS DU DANGER (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « le leaderboard, là, il est beaucoup trop gros. Faut qu'il
+       s'affiche en transparent seulement quand il y a un joueur qui est sur le point de se faire exploser ») =====
+       La tête (la bombe, le compte à rebours, « n / 8 EN VIE » ou le DUEL) et le fil restent ; les lignes n'apparaissent, plus petites et transparentes
+       (css/multi.css, #muCourse.muListe), que dans les 10 dernières secondes avant une explosion (dg : le seuil du compte à rebours rouge) et 2,5 s après,
+       le temps de voir barré le nom de celui qui a sauté. En spectateur aussi : la même règle. */
+    if(dg)E.listeFin=n+2500;
+    { const v9=n<(E.listeFin||0),C9=el('muCourse'); if(C9._l!==v9){ C9._l=v9; C9.classList.toggle('muListe',v9); } }
     const pfx=E.placeFx&&E.placeFx.fin>n?E.placeFx.sens:0;
     const coupe=l.filter(function(x){ const A=MULTI.autres[x.id]; return A&&A.connecte===false; }).map(function(x){ return x.id; }).join(',');
     const cle=l.map(function(x){ return x.id; }).join(',')+'|'+der+'|'+dg+'|'+recents.map(function(s){ return s.id; }).join(',')+'|'+pfx+'|'+coupe;
@@ -829,6 +836,10 @@ MULTI.choix=null;
     if(c==='couperet')return 'Le couperet t\'a eu.';
     if(c==='abandon')return 'Abandon.';
     if(c==='vide'||c==='chute'||c==='air')return 'Tombé dans le vide.';
+    /* (2026-12-13, session SURVIVANT FINITIONS TÉL, VU au banc : « éliminé : tour. ») les obstacles des cartes dits en une phrase ; les autres causes comme avant */
+    const OBST={tour:'Contre une tour.',facade:'Contre une façade.',paroi:'Contre la paroi.',pic:'Sur un pic.',sol:'Écrasé au sol.',police:'La police t\'a eu.',arret:'Resté à l\'arrêt.',
+      eau:'À l\'eau.',lave:'Dans la lave.',roche:'Contre la roche.',arbre:'Contre un arbre.',glace:'Sur la glace.',inactif:'Resté sans bouger.',deconnexion:'Connexion perdue.'};
+    if(OBST[c])return OBST[c];
     return 'Éliminé : '+(CAUSES[c]||c)+'.';
   };
   E.attenteFin=function(){
