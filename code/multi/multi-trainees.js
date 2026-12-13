@@ -115,7 +115,7 @@ MULTI.T=(function(){
     if(!F.wl||!F.wr)F.wl=F.wr=null;
     /* la traînée */
     if(fx.trail&&fx.trail.length===3){ F.c[0]=fx.trail[0]; F.c[1]=fx.trail[1]; F.c[2]=fx.trail[2]; }
-    else{ const c=v1.set(0,0,0), h=f.color!=null?f.color:(f.accent!=null?f.accent:0xff6fae); c.set((h>>16&255)/255,(h>>8&255)/255,(h&255)/255);
+    else{ const c=v1.set(0,0,0), h=U.couleur!=null?U.couleur:(f.color!=null?f.color:(f.accent!=null?f.accent:0xff6fae)); /* (13/12) U.couleur : celle de sa peinture s'il en a une (son habit) */ c.set((h>>16&255)/255,(h>>8&255)/255,(h&255)/255);
       const m=Math.max(.12,c.x,c.y,c.z), g=.9/m; F.c[0]=c.x*g+.03; F.c[1]=c.y*g+.03; F.c[2]=c.z*g+.03; } /* la teinte de sa peinture (celle de son étiquette), poussée vers la force des traînées des fiches fx */
     if(libres.length){ F.place=libres.pop(); F.pts=new Float32Array(2*N*3); F.dr=new Float32Array(N*3); }
     A.fxT=F; return F;

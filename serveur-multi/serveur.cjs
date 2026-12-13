@@ -208,11 +208,15 @@ function demarrer(options){
   function planifier(S,dans,fn){ (S.planifs=S.planifs||[]).push({a:Date.now()+dans,n:S.nCourse|0,fn:fn}); }
   function emoteBot(S,b,k,dans){
     if(!R.botsVivants||!b||!b.bot)return;
-    if((b.emotes|0)>=3)return; b.emotes=(b.emotes|0)+1;
+    /* (13/12 soir) le frimeur (tout customisé : pseudos.cjs, flambe) parle plus, le prudent presque pas */
+    if((b.emotes|0)>=(b.style==='frimeur'?5:b.style==='prudent'?2:3))return; b.emotes=(b.emotes|0)+1;
     planifier(S,dans,function(){ if(S.joueurs.get(b.id)===b)diffuser(S,{t:'emote',id:b.id,k:k}); });
   }
   function botsVivantsDe(S){ return Array.from(S.joueurs.values()).filter(function(x){ return x.bot&&x.vivant; }); }
   const auHasard=function(L){ return L.length?L[Math.floor(Math.random()*L.length)]:null; };
+  /* (13/12 soir) le bot qui réagit : un frimeur trois fois plus souvent qu'un autre, un prudent deux fois moins */
+  const bavard=function(L){ const P=L.map(function(b){ return b.style==='frimeur'?3:b.style==='prudent'?.5:1; }),t=P.reduce(function(x,y){ return x+y; },0); let x=Math.random()*t;
+    for(let i=0;i<L.length;i++){ if(x<P[i])return L[i]; x-=P[i]; } return L.length?L[L.length-1]:null; };
   function vivants(S){ let n=0; S.joueurs.forEach(function(j){ if(j.vivant)n++; }); return n; }
   function humainsVivants(S){ let n=0; S.joueurs.forEach(function(j){ if(!j.bot&&j.vivant)n++; }); return n; }
   function humainsConnectes(S){ let n=0; S.joueurs.forEach(function(j){ if(!j.bot&&j.connecte)n++; }); return n; }
@@ -238,7 +242,8 @@ function demarrer(options){
   /* (12/12, Sacha : « il faut que ça ait l'air d'être des vrais joueurs ») un bot garde l'identité tirée à son entrée : pseudo, alea, niveau (pseudos.cjs).
      (12/12, session PUBLIQUES) SA CLASSE EST CELLE DE LA SALLE, privée comme publique : on roule entre pilotes de la même classe. */
   function nommerBots(S){
-    const pris=new Set(); S.joueurs.forEach(function(j){ if(!j.bot||j.alea)pris.add(String(j.pseudo||'').toUpperCase()); });
+    /* (13/12 soir) un humain qui n'a rien tapé s'appelle JOUEUR (le pseudo par défaut du jeu) : un bot peut s'appeler JOUEUR aussi, comme dans une vraie salle */
+    const pris=new Set(); S.joueurs.forEach(function(j){ const p=String(j.pseudo||'').toUpperCase(); if(j.alea||(!j.bot&&p!=='JOUEUR'))pris.add(p); });
     /* (13/12, piste 20) LES RIVAUX RÉCURRENTS : en partie publique, 4 bots sur 10 sont tirés d'une réserve de 20 identités propre au joueur (sa graine) et à la
        classe : on recroise THEFALCON trois parties plus tard (le jeu dit « REVANCHE ! » s'il nous avait battu). (piste 9) Le blason d'un bot : sa classe, ou une
        voisine (±1, 3 sur 10) : tout le monde n'a pas le même. */
@@ -458,7 +463,7 @@ function demarrer(options){
     /* (2026-12-13, Sacha : « certains doivent spammer les figures, d'autres ne pas en faire du tout, certains doivent faire des faux départs (surtout dans les
        premières ligues), d'autres des départs parfaits ») LE TEMPÉRAMENT de chaque bot pour cette course (temperament.cjs) : il fixe l'heure de son lâcher,
        et part dans depart{bots} pour que chaque jeu le montre sur la grille. Il remplace les temps de réaction des pistes 4 et 16. */
-    S.temps=TEMP.lachers(Array.from(S.joueurs.values()).filter(function(j){ return j.bot; }).map(function(j){ return {id:j.id,alea:j.alea,classe:j.classe}; }),S.graine,S.classe);
+    S.temps=TEMP.lachers(Array.from(S.joueurs.values()).filter(function(j){ return j.bot; }).map(function(j){ return {id:j.id,alea:j.alea,classe:j.classe,style:j.style}; }),S.graine,S.classe);
     const lacher=function(j){ return S.temps[j.id]?S.temps[j.id].r:null; };
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0; j.zFr=null; j.zDer=0; j.zBase=0; j.tombe=0; j.credit=null; j.distA=0;
@@ -493,7 +498,7 @@ function demarrer(options){
     dire(S.code,'départ dans',dec,'ms');
     diffuser(S,{t:'feu',t0:S.t0,decompteMs:dec}); maj(S);
     /* (piste 22) un ou deux pilotes saluent pendant la présentation de la grille */
-    if(R.botsVivants){ let n=0; botsVivantsDe(S).forEach(function(b){ if(n<2&&Math.random()<.13){ n++; emoteBot(S,b,'salut',600+Math.random()*Math.max(800,dec-2500)); } }); }
+    if(R.botsVivants){ let n=0; botsVivantsDe(S).forEach(function(b){ if(n<2&&Math.random()<(b.style==='frimeur'?.4:b.style==='prudent'?.04:.13)){ n++; emoteBot(S,b,'salut',600+Math.random()*Math.max(800,dec-2500)); } }); }
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ if(S.phase==='decompte'){ S.phase='course'; maj(S);
       /* (B9) parti pendant la préparation : classé ABANDON, à la dernière place (il ne s'en sort plus sans rien) */
@@ -529,7 +534,7 @@ function demarrer(options){
     diffuser(S,o);
     dire(S.code,'éliminé',j.pseudo,'('+cause+') rang',j.rang+(o.par?' — par '+o.par:''));
     /* (piste 22) un humain tombe tout seul : un bot se moque, parfois */
-    if(R.botsVivants&&!j.bot&&cause!=='couperet'&&cause!=='abandon'&&Math.random()<.12)emoteBot(S,auHasard(botsVivantsDe(S)),'mdr',900+1200*Math.random());
+    if(R.botsVivants&&!j.bot&&cause!=='couperet'&&cause!=='abandon'&&Math.random()<.12)emoteBot(S,bavard(botsVivantsDe(S)),'mdr',900+1200*Math.random());
     const v=vivants(S);
     if(v===1&&S.nDepart>=2)finir(S,'survivant');
     else if(v===0)finir(S,S.nDepart>=2?'tous':'survivant'); /* (B3) « survivant » seulement s'il en reste un */
@@ -554,7 +559,7 @@ function demarrer(options){
       .map(function(j){ const c={id:j.id,pseudo:j.pseudo,rang:j.rang,dist:Math.max(0,Math.round(j.prog)),cause:j.cause}; if(!R.botsCaches)c.bot=j.bot; if(j.bot)c.alea=j.alea>>>0; return c; });
     S.finA=0;
     /* (piste 22) GG : les bots du podium le disent parfois */
-    if(R.botsVivants)Array.from(S.joueurs.values()).forEach(function(j){ if(j.bot&&j.rang>=1&&j.rang<=3&&Math.random()<.35)emoteBot(S,j,'gg',1000+2000*Math.random()); });
+    if(R.botsVivants)Array.from(S.joueurs.values()).forEach(function(j){ if(j.bot&&j.rang>=1&&j.rang<=3&&Math.random()<(j.style==='frimeur'?.75:j.style==='prudent'?.15:.35))emoteBot(S,j,'gg',1000+2000*Math.random()); });
     dire(S.code,'fin ('+raison+') :',cl.map(function(c){return c.rang+'.'+c.pseudo;}).join(' '));
     S.fin={t:'fin',n:S.nCourse|0,raison:raison,classement:cl};
     diffuser(S,S.fin); maj(S);
