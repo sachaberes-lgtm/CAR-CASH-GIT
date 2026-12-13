@@ -954,9 +954,19 @@ MULTI.choix=null;
   MULTI.sur.perdu=function(){
     try{ E.spectStop(); }catch(e){} /* (13/12, DEBUG MULTI 3) perdu en regardant la course : l'écran de mort du solo revient (avant : caché, et réaffiché à tort à la fin d'une course suivante) */
     clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null; E.classee=false;
-    texte(el('muPerduS'),(started&&!gameOver)?'Le serveur ne répond plus. Ta partie continue en solo.':'Le serveur ne répond plus.');
+    /* ===== LA COURSE CONTINUE SANS VOILE (2026-12-13, audit B2 : « le panneau muPerdu bloque les doigts pendant que la course continue ») =====
+       Le panneau plein écran avalait gestes et touches pendant que la caisse roulait : on tombait sans pouvoir tourner. En course, un simple message,
+       et le gaz automatique du Survivant reste jusqu'à la fin de CETTE partie (rendu par resetGame / endGame : MULTI.gazRend). */
+    if(started&&!gameOver){
+      E.montre(null);
+      try{ showMsg('CONNEXION PERDUE — TU CONTINUES EN SOLO'); }catch(e){}
+      if(!AUTO_GAS&&MULTI._gazFin==null){ MULTI._gazFin=AUTO_GAS; AUTO_GAS=true; }
+      return;
+    }
+    texte(el('muPerduS'),'Le serveur ne répond plus.');
     E.montre('muPerdu');
   };
+  Object.assign(I18N,{'CONNEXION PERDUE — TU CONTINUES EN SOLO':'CONNECTION LOST — YOU CARRY ON SOLO'});
 
   /* ----- (2026-12-12) PAS DE PAUSE : « ABANDONNER ? », la course continue derrière ----- */
   MULTI.sur.abandon=function(){ if(!E.ouvert&&!E.mort)E.montre('muAband'); };

@@ -105,6 +105,7 @@ MULTI.partir=function(){ /* bâtit la piste de la salle et lance la partie, rete
   if(!MULTI._tour){ MULTI._tour=true; try{ requestAnimationFrame(MULTI._rAF); }catch(e){} }
   return null;
 };
+MULTI.gazRend=function(){ if(MULTI._gazFin!=null){ AUTO_GAS=MULTI._gazFin; MULTI._gazFin=null; } }; /* (2026-12-13, audit B2) le gaz d'avant le Survivant, gardé jusqu'à la fin d'une partie qui a continué en solo (multi-ecrans.js : sur.perdu) */
 MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevient le solo */
   if(MULTI._retenue){ MULTI._retenue=false; paused=false; }
   if(MULTI._gazAvant!=null){ AUTO_GAS=MULTI._gazAvant; MULTI._gazAvant=null; }
