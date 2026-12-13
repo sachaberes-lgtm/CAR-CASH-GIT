@@ -2,6 +2,35 @@
 const pcHeadM=new THREE.SpriteMaterial({map:lampTex,color:0xffe2a8,transparent:true,opacity:.95,depthWrite:false});
 const pcTailM=new THREE.SpriteMaterial({map:lampTex,color:0xff2818,transparent:true,opacity:.85,depthWrite:false});
 const pcJetShellM=jetMat(0x4f76ff,0xd6e4ff,0x9fb4ff,.85,1,1),pcJetCoreM=jetMat(0xd6e4ff,0xffffff,0xc9b8ff,.92,.7,1.35); // (2026-09-28) la meute brûle avec LA FLAMME VIVANTE du joueur (même programme), en bleu police
+/* ===== LA MEUTE DU SURVIVANT SOLO EN MOINS DE DESSINS (2026-12-13, optimisation finale : AUDIT-PERF-SOLO piste 4, « reprendre le multi tel quel ») =====
+   Chaque voiture de police dessinait à part sa carrosserie, son capot, son coffre, sa cabine, sa rampe, ses 2 gyros et ses 4 roues (11 appels d'ombre, 9 de couleur
+   pour ces pièces). Rien de tout ça ne bouge dans son groupe (les roues ne tournent pas, seul le groupe se déplace) ; seuls les gyros changent de matière.
+   · SOUDURE par matière (fusSoudable/fusCle/fusMaillage, comme D.souder du multi) : capot + coffre → 1, les 4 roues → 1. Les gyros restent à part.
+   · OMBRE en MANDATAIRE (MOBA_modele + MOBA_copie, voitures/moba-ombre.js) : carrosserie, capot-coffre, cabine, rampe et roues → 1 appel d'ombre.
+     Les gyros sont tenus dehors (leur matière clignote : le mandataire mourrait au 1er clignement) et gardent leur propre ombre.
+   Même image au pixel près (mêmes sommets, même carte de profondeur) : aucune garde ALLEGE. Gain : 4 appels couleur + 8 appels d'ombre par voiture, ×7.
+   `?sans=meuteleg` = comme avant ; `dbgMeuteLeg()` : le compte. */
+const MEUTE_LEG={on:!/[?&]sans=[^&]*meuteleg/.test(location.search),soudees:0,lots:0,ombres:0,err:''};
+function meuteAllege(g,lampR,lampB){
+  const lots=new Map();
+  for(const o of g.children){
+    if(o===lampR||o===lampB||!fusSoudable(o)||o.material.transparent||o.userData.noShadow)continue;
+    o.updateMatrix(); const k=fusCle(o); let L=lots.get(k); if(!L)lots.set(k,L=[]); L.push([o.geometry,o.matrix.clone(),o]); }
+  for(const L of lots.values()){
+    if(L.length<2)continue;
+    for(const e of L)g.remove(e[2]); /* les géométries d'origine sont PARTAGÉES par la meute : jamais libérées ici */
+    const m=fusMaillage(L); m.userData.meuteSoude=1; m.name='meute soudée'; g.add(m); MEUTE_LEG.lots++; MEUTE_LEG.soudees+=L.length; }
+  if(typeof MOBA_modele!=='function')return;
+  lampR.castShadow=lampB.castShadow=false; /* hors du mandataire, le temps de le cuire */
+  try{ if(MOBA_modele(g))MEUTE_LEG.ombres+=MOBA_copie(g,g); }finally{ lampR.castShadow=lampB.castShadow=true; }
+}
+function meuteLibere(g){ /* une voiture de la meute qui s'en va : son mandataire d'ombre oublié, ses géométries propres (soudées, mandataire) libérées */
+  if(!g)return;
+  try{ if(typeof MOBA_oublie==='function')MOBA_oublie(g); }catch(e){}
+  g.traverse(o=>{const u=o.userData||{};if(u.meuteSoude&&o.geometry)o.geometry.dispose();if(u.mobaOmbre){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();}});
+}
+window.dbgMeuteLeg=function(){return {on:MEUTE_LEG.on,lots:MEUTE_LEG.lots,soudees:MEUTE_LEG.soudees,ombres:MEUTE_LEG.ombres,err:MEUTE_LEG.err,
+  copies:(typeof MOBA_OMBRE!=='undefined')?MOBA_OMBRE.M.filter(E=>SURV.bots.some(b=>b.mesh&&b.mesh.g===E.racine)).length:0};};
 function mkPolice(liv){
   const g=new THREE.Group(),[bodyM,accM]=pcLiv[liv%3];
   const body=new THREE.Mesh(pcBodyG,bodyM);body.position.y=.62;g.add(body);
@@ -38,6 +67,7 @@ function mkPolice(liv){
     g.add(js9);g.add(jc9);jets.push(js9,jc9);
   }
   g.traverse(o9=>{if(o9.isMesh&&!o9.userData.noShadow)o9.castShadow=true;}); // la meute aussi étire son ombre — sauf les plumes additives
+  if(MEUTE_LEG.on)try{meuteAllege(g,lampR,lampB);}catch(e){MEUTE_LEG.err=String(e&&e.message||e).slice(0,160);}
   g.visible=false;scene.add(g);
   return {g,lampR,lampB,sR,sB,jet,jets,jetPool};
 }
@@ -67,7 +97,7 @@ function sirenInit(){
 const FB={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
 const svM4=new THREE.Matrix4(),svT1=new THREE.Vector3(); // temp partagé de la meute (jamais d'alloc chaude)
 function survMenage(){ // grand ménage de l'escadron précédent (le départ suivant, ou le retour à l'ACCUEIL)
-  for(const b of SURV.bots)if(b.mesh){scene.remove(b.mesh.g);
+  for(const b of SURV.bots)if(b.mesh){scene.remove(b.mesh.g);meuteLibere(b.mesh.g);
     b.mesh.g.traverse(o=>{if(o.userData&&o.userData.sol){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();}});} // (2026-09-26) ses flaques, propres à chaque voiture
   SURV.bots=[];
 }
