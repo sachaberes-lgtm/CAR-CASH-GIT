@@ -14,6 +14,7 @@ const os=require('os'),path=require('path'),crypto=require('crypto');
 try{ os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
 const WS=require('ws');
 const A=JSON.parse(process.argv[2]);
+const MINUTERIES=A.minuteries!==false; /* (13/12) voir « minuteries » plus bas : allumées par défaut */
 const IPS=A.ips||30;                 /* images du jeu par seconde : 30 suffit au test et coûte moitié moins de processeur que 60 */
 const dire=function(o){ try{ process.send(o); }catch(e){} };
 const tCharge=Date.now();
@@ -74,7 +75,7 @@ const vrai=[],aff={},annonces=[],recus={};
 { const recu0=M.recu; M.recu=function(m){ if(m&&m.t==='etats'){ const a=M.heure(); for(const x of m.l)(recus[x[0]]||(recus[x[0]]=[])).push([a,x[1],x[4],x[5],x[6],x[2]]); } return recu0(m); }; }
 let horloge=null,t0r=0,n=0,mort=null,sAvantDepart=0,libere=null,fen=null,tourA=0,trouMax=0;
 function pas(){
-  const e=piloter(); J.g.clk.t+=1000/IPS; if(A.minuteries)J.g.tick(); boucle(J.g.clk.t); M.image();
+  const e=piloter(); J.g.clk.t+=1000/IPS; if(MINUTERIES)J.g.tick(); boucle(J.g.clk.t); M.image();
   const t=M.heure();
   if(M._retenue){ if(e.s>sAvantDepart)sAvantDepart=e.s; return; }
   if(!libere){ libere={a:t,t0:M.course.t0}; noter('libéré'); dire({t:'libere',a:t,t0:M.course.t0}); }
@@ -139,8 +140,12 @@ process.on('message',function(c){
   else if(c.c==='fin'){ clearInterval(horloge); process.exit(0); }
 });
 /* (13/12, session DEBUG MULTI 2, tests/reprise.cjs) `minuteries` : les minuteries du jeu (horloge virtuelle, sim-env-reel.js) partent aussi HORS course, à l'heure
-   réelle — la veille du lien et la reconnexion en ont besoin avant le départ (un vrai navigateur les fait toujours partir). Sans l'option : comme avant. */
-if(A.minuteries){ let r0=Date.now(); setInterval(function(){ const n9=Date.now(); if(!horloge){ J.g.clk.t+=n9-r0; try{ J.g.tick(); }catch(e){} } r0=n9; },20); }
+   réelle — la veille du lien et la reconnexion en ont besoin avant le départ (un vrai navigateur les fait toujours partir). Sans l'option : comme avant.
+   (13/12, session VERIF MULTI MOBILE) ALLUMÉE PAR DÉFAUT (`minuteries:false` l'éteint) : depuis l'horloge virtuelle de ml/reel (22/11, BOTS-ML), Date et les
+   minuteries du jeu ne bougent que si le banc les fait avancer. Sans elles le ping du jeu ne part jamais : MULTI.decalage reste à 0, l'heure du jeu (22/11/2026
+   virtuel) n'atteint jamais l'heure du départ donnée par le serveur, et la course n'est jamais « libérée » — c'est ce qui arrêtait regles, clients-reels,
+   lien-muet et les autres tests à vrais jeux (« pas de libere », « pas de depart ») : seul reprise.cjs passait l'option. */
+if(MINUTERIES){ let r0=Date.now(); setInterval(function(){ const n9=Date.now(); if(!horloge){ J.g.clk.t+=n9-r0; try{ J.g.tick(); }catch(e){} } r0=n9; },20); }
 /* On ne se déclare chargé qu'une fois le fil libre (30 tours de minuterie d'affilée sans trou), sinon la connexion attendrait derrière. */
 (function attendreFilLibre(){
   let suite=0,avant=Date.now();
