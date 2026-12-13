@@ -119,8 +119,73 @@ MULTI.CLASSES=['E','D','C','B','A','S'];
 MULTI.voitureDeClasse=function(classe,alea){
   if(!MULTI._parVitesse){ const L=[]; for(let i=0;i<CARS.length;i++){ const c=CARS[i]; if(c&&!c.retire&&c.shape&&c.maxKmh>0)L.push(i); } L.sort(function(a,b){ return CARS[a].maxKmh-CARS[b].maxKmh||a-b; }); MULTI._parVitesse=L; }
   const L=MULTI._parVitesse,n=L.length,k=Math.max(0,MULTI.CLASSES.indexOf(classe)),N=MULTI.CLASSES.length; if(!n)return 0;
-  const a=Math.floor(k*n/N),b=Math.max(a+1,Math.floor((k+1)*n/N));
-  return L[a+((alea>>>0)%(b-a))];
+  /* (2026-12-13, Sacha : « ils ont trop la même voiture ») un vrai joueur ne roule pas toujours la dernière voiture de sa ligue : à peu près un sur cinq
+     garde sa caisse d'avant, celle de la tranche du dessous (jamais en E). Tiré de l'alea : le même pilote garde la même habitude d'une course à l'autre */
+  const kk=(k>0&&MULTI.u01('vieille/'+(alea>>>0))<.2)?k-1:k;
+  const a=Math.floor(kk*n/N),b=Math.max(a+1,Math.floor((kk+1)*n/N));
+  return L[a+(MULTI.hacher('voit/'+(alea>>>0))%(b-a))];
+};
+/* un hachage (FNV-1a) et un tirage 0..1 qui ne dépendent que du texte : les mêmes chez tous les joueurs */
+MULTI.hacher=function(s){ let h=2166136261; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; };
+MULTI.u01=function(s){ return MULTI.hacher(s)/4294967296; };
+
+/* ===== L'HABIT DES BOTS : LEUR PEINTURE ET LEURS AILES (2026-12-13, Sacha : « ils ont trop la même voiture avec la peinture et les ailes de base, c'est pas bien ») =====
+   Avant, chaque rival roulait en teinte d'usine et ailes de série : huit caisses de catalogue, ça sentait le bot. Un vrai joueur, lui :
+     · plus il monte de ligue, plus il a dépensé : en E, beaucoup roulent encore d'origine ; en S, presque tous ont leur peinture et leurs ailes ;
+     · il a un CARACTÈRE : le radin ne touche à rien, le frimeur a tout changé (et cher) — d'où UN trait par pilote (`z`) qui pousse à la fois la peinture et les ailes ;
+     · les couleurs simples et les classiques (rouge, noir, blanc, gris Nardo, bleu nuit) se voient plus que les autres, les légendaires restent rares en bas ;
+     · il garde son habit d'une course à l'autre (tout vient de son alea).
+   Rendu : {peinture:i, aile:i, trainee:0} (des index de COSM), lu par MULTI.avecHabit pendant que la caisse se bâtit. null = pas un bot (un humain : comme avant). */
+MULTI.HABIT={
+  peinture:{E:.38,D:.48,C:.58,B:.68,A:.78,S:.86},         /* la part de pilotes qui ont changé de peinture (pour un caractère moyen) */
+  aile:    {E:.22,D:.36,C:.50,B:.62,A:.72,S:.82},         /* … et d'ailes */
+  /* la rareté de ce qu'ils portent, une fois qu'ils ont changé : commun, rare, épique, légendaire */
+  rarP:{E:[70,24,6,0],D:[56,30,12,2],C:[42,34,18,6],B:[30,34,25,11],A:[20,30,32,18],S:[12,26,34,28]},
+  rarA:{E:[70,28,2,0],D:[50,42,7,1],C:[32,48,16,4],B:[20,45,25,10],A:[12,38,32,18],S:[6,30,36,28]},
+  /* les teintes qu'on voit le plus dans la rue (et donc sur la piste) */
+  pop:{bolide:3,noir:3,neige:2.5,nardo:2.2,minuit:2,azur:1.6,taxi:1.4,fuchsia:1.3,chrome:1.8,flammes:1.6,carbone:1.8,stickers:1.4,camo:1.3,galaxie:1.5,rgb:1.4}
+};
+MULTI.habitBot=function(classe,alea){
+  if(typeof COSM==='undefined')return null;
+  const H=MULTI.HABIT,c=H.peinture[classe]!=null?classe:'C',a=alea>>>0,u=function(k){ return MULTI.u01('habit/'+k+'/'+a); };
+  const RAR=['commun','rare','epique','legendaire'];
+  /* son caractère : 1 sur 10 ne touche à rien (ou presque), le haut du panier a tout changé. ⚠ z = flambe(alea) du serveur (serveur-multi/pseudos.cjs) :
+     le serveur en fait son style (frimeur ou prudent) — la même formule des deux côtés */
+  const z=u('z'),m=z<.1?.15:(.55+.95*z);
+  const tirer=function(cat,poidsR,cle){
+    const L=COSM[cat]||[],par=[[],[],[],[]];
+    for(let i=1;i<L.length;i++){ const d=L[i]; if(!d||d.retire)continue; const r=RAR.indexOf(d.r); par[r<0?1:r].push(i); }
+    /* la rareté, poussée vers le haut chez un frimeur */
+    const P=poidsR.map(function(w,k){ return par[k].length?w*(k>=2?(.5+z):1):0; }),tot=P.reduce(function(x,y){ return x+y; },0); if(!tot)return 0;
+    let x=u(cle+'r')*tot,k=0; for(;k<3;k++){ if(x<P[k])break; x-=P[k]; }
+    const I=par[k],W=I.map(function(i){ return H.pop[L[i].id]||1; }),tw=W.reduce(function(x,y){ return x+y; },0);
+    let y=u(cle+'i')*tw; for(let j=0;j<I.length;j++){ if(y<W[j])return I[j]; y-=W[j]; } return I[I.length-1];
+  };
+  const h={peinture:0,aile:0,trainee:0};
+  if(u('p')<Math.min(.97,H.peinture[c]*m))h.peinture=tirer('peinture',H.rarP[c],'p');
+  if(u('a')<Math.min(.95,H.aile[c]*m))h.aile=tirer('aile',H.rarA[c],'a');
+  return h;
+};
+/* l'habit du pilote `id` d'après ce que la salle dit de lui (un bot a une classe et un alea) ; null pour un humain */
+MULTI.habitDe=function(id){
+  try{
+    const A=MULTI.autres&&MULTI.autres[id]; if(A&&A.bot&&A.classe)return MULTI.habitBot(A.classe,A.alea>>>0);
+    const J=MULTI.salle&&MULTI.salle.joueurs,j=J&&J.find(function(x){ return x.id===id; }); if(j&&j.bot&&j.classe)return MULTI.habitBot(j.classe,j.alea>>>0);
+  }catch(e){}
+  return null;
+};
+/* la clé d'un modèle de caisse : la voiture et son habit (deux bots dans la même voiture mais pas la même peinture = deux modèles) */
+MULTI.cleHabit=function(v,h){ return h?v+'/'+h.peinture+'/'+h.aile:String(v); };
+/* bâtit (fn) la caisse d'un AUTRE pilote : son habit s'il en a un, sinon la teinte d'origine et les ailes de série — jamais MA peinture, MES ailes ni MA traînée */
+MULTI.avecHabit=function(h,fn){
+  const aShop=typeof SHOP!=='undefined',pv=aShop?SHOP.prev:null,pu=PHOTO_USINE,ci=COSM_IMPOSE;
+  try{ if(aShop)SHOP.prev=null; PHOTO_USINE=true; COSM_IMPOSE=h?{peinture:h.peinture|0,aile:h.aile|0,trainee:h.trainee|0}:{peinture:0,aile:0,trainee:0}; return fn(); }
+  finally{ if(aShop)SHOP.prev=pv; PHOTO_USINE=pu; COSM_IMPOSE=ci; }
+};
+/* la couleur qui le désigne (grille, étiquette, lueur) : celle de sa peinture si elle en a une franche, sinon celle de sa voiture */
+MULTI.couleurHabit=function(v,h){
+  try{ if(h&&h.peinture>0){ const d=COSM.peinture[h.peinture]; if(d){ const c=d.c!=null?d.c:(d.grad?d.grad[1]:null); if(c!=null)return c; } } }catch(e){}
+  const f=CARS[v]||CARS[0]||{}; return f.color!=null?f.color:0xff6fae;
 };
 
 /* ----- l'heure commune et le lien ----- */
@@ -671,6 +736,15 @@ MULTI.nitroSurvie=function(){
   try{ const mx=(ENGINE_TIERS[engTier]||ENGINE_TIERS[0]).res||2; nitroX=Math.min(2,nitroX+.35*mx); try{ nbPrend('x'); }catch(e){} try{ hap([15,30,15]); }catch(e){} return true; }catch(e){ return false; }
 };
 const MULTI_RAF_AVANT=/[?&]multiraf=1\b/.test(location.search);
+/* (13/12 soir) dbgBotsHabits() : chaque bot de la salle, son pseudo affiché, sa classe, sa voiture, sa peinture et ses ailes (MULTI.habitBot) ;
+   dbgBotsHabits('S', 40) : 40 habits tirés au hasard dans la classe S (la répartition, sans salle) */
+window.dbgBotsHabits=function(classe,n){
+  const dit=function(v,h){ return {voiture:(CARS[v]||{}).name,peinture:h?(COSM.peinture[h.peinture]||{}).id:'(humain)',aile:h?(COSM.aile[h.aile]||{}).id:'(humain)'}; };
+  if(classe){ const L=[]; for(let i=0;i<(n|0||40);i++){ const a=(Math.random()*4294967296)>>>0; L.push(dit(MULTI.voitureDeClasse(classe,a),MULTI.habitBot(classe,a))); } return L; }
+  const J=(MULTI.salle&&MULTI.salle.joueurs)||[];
+  return J.filter(function(j){ return j.bot; }).map(function(j){ const v=MULTI.voitureDeClasse(j.classe,j.alea>>>0);
+    return Object.assign({nom:MULTI.D&&MULTI.D.nom?MULTI.D.nom(j.id,j.pseudo):j.pseudo,classe:j.classe},dit(v,MULTI.habitDe(j.id))); });
+};
 window.dbgMulti=function(){
   if(arguments[0]==='images')return {loop:MULTI._nLoop|0,filet:MULTI._nFilet|0,rappels:MULTI._nRaf|0};
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff}; }
