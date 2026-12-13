@@ -8,6 +8,15 @@ Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n
 `serveur-public`, rien n'est envoyé à Apple, `MARKETING_VERSION` (1.1.0) et le numéro de build (134) sont inchangés.
 ⚠ Le build installé = `main` + ces correctifs, **sans** la branche `pistes-design-survivant` (18 commits non fusionnés, pas touchée).
 
+## FUSIONNÉ DANS `main` (13/12, sur le oui de Sacha : « Oui, fusionne »)
+
+Fusion 87a30f608 de `main` 1ea63cf17 (intégration multi du 13/12, v1729) dans cette branche, puis poussée sur `main` : **v1730**.
+Deux de mes correctifs avaient été faits en parallèle par la session REPARER LE BANC, la version de `main` est gardée :
+- le JSON des ombres des rivaux : `MOBA_MODS` (une table à part) au lieu de mon `userData.mobaModele` non énumérable (bd0942d2a) ;
+- le banc sans écran : l'option `tempsReel` au lieu de mes minuteries allumées par défaut (13d200ae9).
+Restent de cette branche : la pause du solo au téléphone (`moteur/mobile-tactile.js`), le guetteur de la série (`missions/aujourdhui.js`,
+combiné à la règle de `main` : pas de série pour une partie du Survivant), `outils/multi/banc-tel-survivant.cjs` et `banc-deux-joueurs.cjs`.
+
 ## ⚠ `main` a avancé pendant la vérification (constaté à 17 h)
 
 `origin/main` = `origin/serveur-public` = **33b5214f9** (19 commits : `pistes-design-survivant` fusionnée, serveur durci et relais, sw.js v1725 —

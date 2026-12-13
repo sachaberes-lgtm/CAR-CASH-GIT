@@ -51,7 +51,7 @@ async function main(){
   const degager=async(nom)=>{for(let i=0;i<25;i++){
       const st=await ev("(function(){var b=document.querySelector('#serieW .swBt');if(b&&b.getBoundingClientRect().width>2)return 'serie';var r=document.getElementById('m2Rev');if(r&&getComputedStyle(r).display!=='none'&&r.getBoundingClientRect().width>2&&+getComputedStyle(r).opacity>0.05)return 'rev';return '';})()");
       if(!st)return;if(i===0)note('fenêtre '+nom,st+' '+await photo(nom+'-'+st));
-      if(st==='serie'){await dort(1500);await tape('#serieW .swBt','CONTINUER (série)');}else{await doigt(W/2,H*0.82);}
+      if(st==='serie'){await dort(1500);await tape('#serieW .swBt','CONTINUER (série)');}else{await dort(1200);const bt=await ev("(function(){var b=Array.from(document.querySelectorAll('#m2Rev button')).find(function(x){var r=x.getBoundingClientRect();return r.width>2&&r.height>2&&getComputedStyle(x).visibility!=='hidden';});if(!b)return null;var r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()");if(bt)await doigt(bt[0],bt[1]);else await doigt(W/2,H*0.82);} /* une révélation avec son bouton (RÉCUPÈRE) : on le touche */
       await dort(1300);}
     note('fenêtre '+nom,'⚠ toujours là après 25 tapes');};
   const ouvert="(window.dbgMultiEcran?null:null),(function(){var p=document.querySelector('#multi .muP.on');return p?p.id:'';})()";
