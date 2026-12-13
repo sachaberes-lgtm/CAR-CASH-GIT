@@ -13506,7 +13506,7 @@ body.muEnCourse #plq{display:none!important}
    (le flow y est coupé : gameplay/frenesie.js, flowMultiOff) ; la colonne de course remonte d'elle-même (multi-ecrans.js : E.calerHud ignore ce qui est caché) */
 body.muEnCourse #flowHud{display:none!important}
 /* (2026-12-12 nuit, Sacha) le point à la couleur de la caisse au-dessus des autres, à toute distance (multi-depart.js : D.etiquettes) ; un liseré sombre pour le lire sur le ciel clair */
-#multi .mdPt{position:absolute;left:0;top:0;width:5px;height:5px;margin-top:-2px;box-shadow:0 0 0 1px #05060f;will-change:transform;pointer-events:none}
+#multi .mdPt{position:absolute;left:0;top:0;width:5px;height:5px;margin-top:-2px;box-shadow:0 0 0 1px #05060f;pointer-events:none}
 #multi .mdPt.mdLoin{width:4px;height:4px} /* (2026-12-13, session JOUABILITÉ, Sacha : « tu réduis la taille des petits points ») 8 + 2 px de liseré → 5 + 1 ; au loin 6 → 4 */
 #multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} /* (2026-12-12) le compteur de mètres, en petit à côté du pseudo */
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
@@ -13725,7 +13725,7 @@ html[data-reduced-motion="1"] #voileSerpent.muPFgo .muPFx i::after{animation-nam
    `?sans=mulegere` : comme avant. */
 html.muLeger #multi #muVign{animation-name:muPoulsO;will-change:opacity}
 @keyframes muPoulsO{50%{opacity:.5}}
-html.muLeger #multi .mdEtiq,html.muLeger #muBulles .muBombeCar{will-change:transform}
+html.muLeger #multi .mdEtiq,html.muLeger #multi .mdPt,html.muLeger #muBulles .muBombeCar{will-change:transform} /* (13/12, AUDIT-PERF-MULTI piste 5) le point : sa couche au téléphone seulement */
 </style>
 <style id="multi-pouvoirs-css">
 /* ===== LE MULTIJOUEUR, LES FRUITS-POUVOIRS (2026-12-12, Sacha : « que des fruits », « cohérent avec la DA du reste du jeu ») =====
@@ -108229,13 +108229,26 @@ MULTI.D=(function(){
     const M=new THREE.Mesh(geo,LODV.mat); M.name='lod loin'; M.castShadow=false; M.receiveShadow=false; M.matrixAutoUpdate=false; M.userData.lodVrai=1; M.userData.lodMoy=col.setRGB(sr/n,sg/n,sb/n).getHexString(); M.userData.lodM=masque; M.userData.noShadow=true; M.layers.mask=0;
     PV.add(M); LODV.modeles++; LODV.tri+=n/3;
   };
+  /* ===== LES AUTRES, DANS LA BRUME ET SANS OMBRE AU LOIN (2026-12-13, Sacha : « optimisation ultime » ; AUDIT-PERF-MULTI pistes 2 et 3) =====
+     · LA BRUME : au-delà de BRU.LOIN mètres (retour sous BRU.PRES), une rivale fait moins de 10 pixels : plus RIEN d'elle au GPU (pièces, maillage du lointain,
+       lueurs, ailes, mandataires d'ombre : leurs `layers` à 0 ; ses flammes instanciées la sautent, multi-trainees.js). Le point de couleur DOM (.mdPt, D.etiquettes)
+       la montre toujours (Sacha, 12/12 : « des petits points… même de ceux à grande distance »). `?sans=lodbrume` = comme avant.
+     · L'OMBRE AU LOIN : le soleil est rasant (~6°, scene-ciel.js) et la fenêtre d'ombre suit ma caisse (boucle-6-hud.js) : dans l'axe du soleil, elle porte jusqu'à
+       ~180 m devant ou derrière (near/far 40..340, soleil à 160 m), et les rivales qui y sont paient leurs appels d'ombre. Au-delà de OMB.LOIN mètres (retour
+       sous OMB.PRES), les mandataires d'ombre de la rivale (MOBA, voitures/moba-ombre.js) sortent de la passe d'ombre (`layers` à 0 : three r128 teste le
+       calque de la caméra d'ombre) ; ses pièces y sont déjà remplacées par eux, et au-delà de 100 m le maillage du lointain ne porte pas d'ombre. `?sans=ombreloin` = comme avant.
+     Au téléphone seulement (ALLEGE, comme LOD). Une seule règle pose tous les calques d'une caisse (lodPoser), appelée à chaque bascule et jamais à chaque image ;
+     elle rend au bit près l'ancien résultat quand brume et ombre sont coupées. `dbgLodAutres()` : brume, ombre, leurs bascules. */
+  const BRU={on:LOD.on&&!/[?&]sans=[^&]*lodbrume/.test(location.search),PRES:200,LOIN:220,bascules:0};
+  const OMB={on:LOD.on&&!/[?&]sans=[^&]*ombreloin/.test(location.search),PRES:50,LOIN:60,bascules:0};
   const lodPrepare=function(g){
     if(!LOD.on)return;
-    g.updateMatrixWorld(true); const s0=g.matrixWorld.getMaxScaleOnAxis()||1, L=[], T=[]; let V=null;
+    g.updateMatrixWorld(true); const s0=g.matrixWorld.getMaxScaleOnAxis()||1, L=[], T=[], B=[]; let V=null;
     const visite=function(o,aile){
       const u=o.userData||{}; if(u.aileMulti||u.aileronMulti)aile=true;
-      if(o.isMesh&&!o.isInstancedMesh&&o.geometry!==jetGeo&&!u.mobaOmbre){
-        if(u.lodVrai)V=o;
+      if(o.isMesh&&!o.isInstancedMesh&&o.geometry!==jetGeo){
+        if(u.lodM===undefined)o.userData.lodM=o.layers.mask; B.push(o); /* B : toute pièce de la caisse, pour la brume (le maillage du lointain garde son calque d'origine, posé à son bâti) */
+        if(u.mobaOmbre||u.lodVrai){ if(u.lodVrai)V=o; }
         else if(!(u.aileMulti||u.aileronMulti)){
           const m=Array.isArray(o.material)?o.material[0]:o.material, gg=o.geometry;
           if(!(u.sol||(m&&m.blending===THREE.AdditiveBlending))){ /* les lueurs (au sol, halos des feux, flammes) restent : c'est ce qu'on voit encore d'une caisse au loin, la nuit surtout */
@@ -108243,32 +108256,48 @@ MULTI.D=(function(){
             if(!det&&gg&&gg.attributes&&gg.attributes.position){ if(!gg.boundingSphere)gg.computeBoundingSphere(); det=gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0<LOD.R; }
             o.userData.lodM=o.layers.mask;
             if(det){ L.push(o); o.userData.lodDet=1; }
-            if(!aile)T.push(o); } } } /* T : tout ce que le maillage du lointain remplace (les ailes sorties en vol restent) */
+            if(!aile){ T.push(o); o.userData.lodT=1; } } } } /* T : tout ce que le maillage du lointain remplace (les ailes sorties en vol restent) */
       for(const ch of o.children)visite(ch,aile);
     };
     visite(g,false);
-    g.userData.lodDet=L; g.userData.lodLoin=false; g.userData.lodTout=T; g.userData.lodV=LODV.on?V:null; g.userData.lodTres=false;
+    g.userData.lodDet=L; g.userData.lodLoin=false; g.userData.lodTout=T; g.userData.lodB=B; g.userData.lodV=LODV.on?V:null; g.userData.lodTres=false; g.userData.lodBrume=false; g.userData.lodOmbre=false;
+  };
+  const lodPoser=function(g){ /* les calques de toute la caisse, d'après ses quatre crans (loin, très loin, brume, ombre coupée) */
+    const u=g.userData, B=u.lodB, loin=u.lodLoin, tres=u.lodTres, bru=u.lodBrume, omb=u.lodOmbre;
+    for(let i=0;i<B.length;i++){ const o=B[i], q=o.userData; let m=q.lodM;
+      if(q.mobaOmbre){ if(bru||omb)m=0; }
+      else if(q.lodVrai){ if(!tres||bru)m=0; }
+      else if(bru)m=0;
+      else if(q.lodT){ if(tres||(loin&&q.lodDet))m=0; }
+      else if(q.lodDet&&loin)m=0;
+      if(o.layers.mask!==m)o.layers.mask=m; }
   };
   const lodImage=function(){
     if(!LOD.on)return; const cp=camera.position, Ch=MULTI.C&&MULTI.C.chutes, Tb=MULTI.P&&MULTI.P.tombes;
-    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g||!g.visible||!g.parent)continue; const L=g.userData.lodDet; if(!L)continue;
-      const d2=g.position.distanceToSquared(cp), loin=g.userData.lodLoin?d2>LOD.PRES*LOD.PRES:d2>LOD.LOIN*LOD.LOIN;
-      if(loin!==g.userData.lodLoin){ g.userData.lodLoin=loin; LOD.bascules++; if(!g.userData.lodTres)for(let i=0;i<L.length;i++){ const o=L[i]; o.layers.mask=loin?0:o.userData.lodM; } }
-      const V=g.userData.lodV; if(!V)continue;
-      const tres=g.userData.lodTres?d2>LODV.PRES*LODV.PRES:d2>LODV.LOIN*LODV.LOIN;
-      if(tres!==g.userData.lodTres&&(!((Ch&&Ch[id])||(Tb&&Tb[id]))||d2<LOD.PRES*LOD.PRES)){ /* pas de bascule en pleine chute ou tonneau, sauf retour franc au détail */
-        g.userData.lodTres=tres; LODV.bascules++; const T=g.userData.lodTout;
-        for(let i=0;i<T.length;i++){ const o=T[i]; o.layers.mask=(tres||(loin&&o.userData.lodDet))?0:o.userData.lodM; }
-        V.layers.mask=tres?V.userData.lodM:0; } }
+    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g||!g.visible||!g.parent)continue; const u=g.userData; if(!u.lodDet||!u.lodB)continue;
+      const d2=g.position.distanceToSquared(cp), loin=u.lodLoin?d2>LOD.PRES*LOD.PRES:d2>LOD.LOIN*LOD.LOIN; let ch=false;
+      if(loin!==u.lodLoin){ u.lodLoin=loin; LOD.bascules++; ch=true; }
+      if(u.lodV){ const tres=u.lodTres?d2>LODV.PRES*LODV.PRES:d2>LODV.LOIN*LODV.LOIN;
+        if(tres!==u.lodTres&&(!((Ch&&Ch[id])||(Tb&&Tb[id]))||d2<LOD.PRES*LOD.PRES)){ u.lodTres=tres; LODV.bascules++; ch=true; } } /* pas de bascule en pleine chute ou tonneau, sauf retour franc au détail */
+      if(BRU.on){ const b=u.lodBrume?d2>BRU.PRES*BRU.PRES:d2>BRU.LOIN*BRU.LOIN; if(b!==u.lodBrume){ u.lodBrume=b; BRU.bascules++; ch=true; } }
+      if(OMB.on){ const o=u.lodOmbre?d2>OMB.PRES*OMB.PRES:d2>OMB.LOIN*OMB.LOIN; if(o!==u.lodOmbre){ u.lodOmbre=o; OMB.bascules++; ch=true; } }
+      if(ch)lodPoser(g); }
   };
   { const image0=MULTI.image; MULTI.image=function(){ image0.apply(this,arguments); try{ lodImage(); }catch(e){} }; }
   window.dbgLodAutres=function(q){
+    if(q==='ab'){ /* (13/12, banc des pistes 2 et 3) la MÊME image comptée avec la brume et l'ombre au loin, puis sans (les crans remis ensuite) */
+      const mes=function(){ const c=window.dbgDessinAutres(1); return {total:c.total,caisses:c.caisses,ombres:c.ombresAutres,flammes:c.flammes}; };
+      const avec=mes(), sv=[], b0=BRU.on, o0=OMB.on, m=[]; BRU.on=false; OMB.on=false;
+      for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g||!g.userData.lodB)continue; const u=g.userData; m.push(Math.round(g.position.distanceTo(camera.position))+(u.lodBrume?'b':'')+(u.lodOmbre?'o':''));
+        sv.push([g,u.lodBrume,u.lodOmbre]); u.lodBrume=false; u.lodOmbre=false; lodPoser(g); }
+      const sans=mes(); BRU.on=b0; OMB.on=o0; sv.forEach(function(x){ x[0].userData.lodBrume=x[1]; x[0].userData.lodOmbre=x[2]; lodPoser(x[0]); });
+      return {avec:avec,sans:sans,m:m.join(' ')}; }
     if(q==='pieces'){ const o9={}; for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g||!g.userData.lodDet)continue; g.updateMatrixWorld(true); const s0=g.matrixWorld.getMaxScaleOnAxis()||1;
       o9[id+':'+g.userData.vraie]=g.userData.lodDet.map(function(o){ const m=Array.isArray(o.material)?o.material[0]:o.material,gg=o.geometry; if(!gg.boundingSphere)gg.computeBoundingSphere();
         return [o.name||'',Object.keys(o.userData||{}).filter(function(k){ return k!=='lodM'&&k!=='lodDet'; }).join(','),(m&&m.type||'').replace('Material',''),m&&m.blending===THREE.AdditiveBlending?'ADD':'',+(gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0).toFixed(2),Math.round((gg.index?gg.index.count:gg.attributes.position.count)/3)]; }); }
       return o9; }
-    const r={on:LOD.on,R:LOD.R,pres:LOD.PRES,loin:LOD.LOIN,bascules:LOD.bascules,tres:{on:LODV.on,pres:LODV.PRES,loin:LODV.LOIN,teinte:LODV.K,bascules:LODV.bascules,modeles:LODV.modeles,tri:Math.round(LODV.tri),err:D.lodErr||null},autres:{}};
-    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g)continue; const d=Math.round(g.position.distanceTo(camera.position)); r.autres[id]={voiture:g.userData.vraie,pieces:g.userData.lodDet?g.userData.lodDet.length:null,loin:!!g.userData.lodLoin,tres:!!g.userData.lodTres,moy:g.userData.lodV?g.userData.lodV.userData.lodMoy:null,peinture:g.userData.couleur!=null?('00000'+(+g.userData.couleur).toString(16)).slice(-6):null,m:d,vu:g.visible}; }
+    const r={on:LOD.on,R:LOD.R,pres:LOD.PRES,loin:LOD.LOIN,bascules:LOD.bascules,tres:{on:LODV.on,pres:LODV.PRES,loin:LODV.LOIN,teinte:LODV.K,bascules:LODV.bascules,modeles:LODV.modeles,tri:Math.round(LODV.tri),err:D.lodErr||null},brume:{on:BRU.on,pres:BRU.PRES,loin:BRU.LOIN,bascules:BRU.bascules},ombre:{on:OMB.on,pres:OMB.PRES,loin:OMB.LOIN,bascules:OMB.bascules},autres:{}};
+    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g)continue; const d=Math.round(g.position.distanceTo(camera.position)); r.autres[id]={voiture:g.userData.vraie,pieces:g.userData.lodDet?g.userData.lodDet.length:null,loin:!!g.userData.lodLoin,tres:!!g.userData.lodTres,brume:!!g.userData.lodBrume,sansOmbre:!!g.userData.lodOmbre,moy:g.userData.lodV?g.userData.lodV.userData.lodMoy:null,peinture:g.userData.couleur!=null?('00000'+(+g.userData.couleur).toString(16)).slice(-6):null,m:d,vu:g.visible}; }
     return r; };
   /* ----- LE CHARGEMENT : l'écran du Survivant, la carte, la grille des pilotes ----- */
   D.charge=function(m){
@@ -108827,6 +108856,11 @@ MULTI.D=(function(){
   /* (2026-12-13, multi au téléphone : « plein de freeze, il est très chaud ») LES MÈTRES DES ÉTIQUETTES 5 FOIS PAR SECONDE au téléphone (ALLEGE) : à 100 km/h le
      nombre change à chaque image, pour chacune des 7 étiquettes — un texte refait, une étiquette remise en page et repeinte à chaque image. `?sans=metreslents` = à chaque image. */
   const MT_LENT=allege()&&!/[?&]sans=[^&]*metreslents/.test(location.search);
+  /* ===== LES ÉTIQUETTES ET LES POINTS, MOINS RÉÉCRITS (2026-12-13, Sacha : « optimisation ultime » ; AUDIT-PERF-MULTI piste 5) =====
+     Au téléphone (ALLEGE), chaque style écrit refait le style de l'élément et l'arbre des couches de WebKit : l'opacité d'une étiquette entre 90 et 140 m
+     s'écrit au dixième (au centième elle changeait à chaque image) ; le point de couleur ne bouge que d'au moins 2 px, et au-delà de 140 m (où il bouge à
+     peine à l'écran) 15 fois par seconde au plus. Le `will-change` du point n'est plus que sous html.muLeger (css/multi.css). `?sans=etiqlegere` = comme avant. */
+  const ET_LEG=allege()&&!/[?&]sans=[^&]*etiqlegere/.test(location.search);
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
     const W=VP.w,H=VP.h, cache=D.cine||!D.prete, nE=performance.now(); /* ni pendant les plans, ni sous l'écran de chargement ; (13/12, OPTIMISATION MULTI 3) la taille gardée (VP, rendu/palier-appareil.js) : lire innerWidth refaisait la mise en page à chaque image */
@@ -108861,7 +108895,7 @@ MULTI.D=(function(){
         if(ok&&moiR&&e._x>moiR[0]&&e._x<moiR[2]&&e._y>moiR[1]&&e._y<moiR[3])ok=false; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») sa caisse est cachée derrière la mienne : pas d'étiquette sur ma voiture */
         for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
-      if(ok){ const xr=Math.round(e._x),yr=Math.round(y); if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?((140-e._d)/50).toFixed(2):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
+      if(ok){ const xr=Math.round(e._x),yr=Math.round(y); if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?(ET_LEG?(Math.round((140-e._d)/5)/10).toFixed(1):((140-e._d)/50).toFixed(2)):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
       if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
     /* (2026-12-12 nuit, Sacha : « des petits points de couleur, à leur couleur de base, au-dessus des joueurs, même de ceux à grande distance »)
        chaque autre caisse sur l'écran porte un point à la couleur de sa voiture (CARS[].color, celle du cadre de l'étiquette). L'étiquette, quand elle est là,
@@ -108872,7 +108906,7 @@ MULTI.D=(function(){
       for(let j=0;on&&j<POSES.length;j+=4)if(e._x>POSES[j]-5&&e._x<POSES[j+1]+5&&e._y>POSES[j+2]-2&&e._y<POSES[j+3]+12)on=false; /* jamais sur une étiquette posée (vu au contrôle : « W■SSIMYT ») */
       if(on&&!e._p){ const p=e._p=document.createElement('i'); p.className='mdPt'; p.style.background=e._c||'#ff3ec8'; box.appendChild(p); p._v=true; }
       if(!e._p)continue;
-      if(on){ const xr=Math.round(e._x),yr=Math.round(e._y),P9=e._p; if(xr!==P9._tx||yr!==P9._ty){ P9._tx=xr; P9._ty=yr; P9.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const lo=e._d>300; if(P9._lo!==lo){ P9._lo=lo; P9.classList.toggle('mdLoin',lo); } }
+      if(on){ const xr=Math.round(e._x),yr=Math.round(e._y),P9=e._p; if(ET_LEG?(!P9._v||P9._tx===undefined||((Math.abs(xr-P9._tx)>=2||Math.abs(yr-P9._ty)>=2)&&(e._d<=140||nE-(P9._tA||0)>=66))):(xr!==P9._tx||yr!==P9._ty)){ P9._tx=xr; P9._ty=yr; P9._tA=nE; P9.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const lo=e._d>300; if(P9._lo!==lo){ P9._lo=lo; P9.classList.toggle('mdLoin',lo); } }
       if(e._p._v!==on){ e._p._v=on; e._p.style.display=on?'':'none'; } }
   };
 
@@ -109476,7 +109510,7 @@ MULTI.T=(function(){
     for(const id in MULTI.autres){
       const A=MULTI.autres[id], F=A.fxT; if(FL.off||!F||!F.on||!F.fl.length)continue;
       const par=A.pivot||A.maille; let vu=!!par; if(vu)for(let p=par;p;p=p.parent){ if(!p.visible){ vu=false; break; } if(p===scene)break; if(!p.parent){ vu=false; break; } }
-      if(!vu)continue;
+      if(!vu||(A.maille&&A.maille.userData.lodBrume))continue; /* (13/12, AUDIT-PERF-MULTI piste 2) une rivale dans la brume (au-delà de ~220 m, multi-depart.js : BRU) : rien d'elle au GPU, ses flammes non plus */
       for(let i=0;i<F.fl.length&&n<CAP;i++,n++){
         const q=F.fl[i];
         pF.set(q.x,q.y,q.z); qF.setFromAxisAngle(axeZ,q.ang); sF.set(q.rr,q.rr,q.jl); mL.compose(pF,qF,sF); mF.multiplyMatrices(par.matrixWorld,mL); S.setMatrixAt(n,mF); S.setColorAt(n,F.cS);
