@@ -9,6 +9,7 @@
    Un bot = une vraie course du vrai jeu (un pilote de ml/paquet/ aux commandes), rejouée telle quelle : mêmes poses, même mort, à la même seconde.
    Pour changer les bots : remplacer les fichiers du dossier. Pour passer au direct : rendre ici un pilote dont etat() lit un jeu qui tourne.
    (13/12/2026) LE RELAIS DE TRACES : course() + pilote à relais (plus bas) — c'est lui que le serveur utilise ; pilote() reste pour les tests et la règle stricte.
+   (13/12/2026) LES TROIS SECONDES DU PORTAIL : à chaque changement de zone le bot reste figé 3 s, comme un joueur (tenirPortails, plus bas).
    SANS TRACE pour la route demandée : un pilote FACTICE (tout droit, meurt à une heure tirée de la graine) — la salle et le classement marchent,
    mais sa caisse ne suit pas la route. */
 'use strict';
@@ -63,6 +64,47 @@ function redresser(b){
   if(n)b.dist=E[E.length-1][1];
   return n;
 }
+/* ===== LES TROIS SECONDES DU PORTAIL (2026-12-13, Sacha : « comme ça, il n'y a pas de jaloux, il n'y a pas un mec qui a plus de chargement qu'un autre ») =====
+   Côté joueur, chaque portail tient la caisse 3 s pile sous le voile aux trois feux (MULTI.PF.DUREE, code/multi/multi-portail.js). MESURÉ dans les 5 fichiers de
+   serveur-multi/bots/ (330 passages de portail) : une course enregistrée ne s'arrête JAMAIS au portail — l'enregistreur compte le temps du jeu, pas celui du
+   chargement : 0,0 s figé, partout. Un bot gagnait donc 3 s sur un humain à chaque changement de zone.
+   À LA LECTURE (les fichiers ne changent pas) : à chaque changement de zone, la pose d'ARRIVÉE sur la nouvelle piste est tenue PORTAIL_MS, et toute la suite de
+   la course est repoussée d'autant (b.t, b.duree). b.portails garde les paliers [u0,u1[ (ms de trace ; arr : l'heure du relevé d'arrivée) : le pilote à relais les traverse à l'heure du mur,
+   quelle que soit sa cadence, et ne fond jamais deux traces à cheval sur un palier (lisse).
+   Une fois sur deux, le relevé du changement est « périmé » : la zone a déjà tourné, les coordonnées sont encore celles de l'ancienne piste (l'arrivée est le
+   relevé suivant, à des milliers de mètres). Ce relevé-là est rendu à l'ancienne zone : le bot change de zone et de place au même instant. */
+const PORTAIL_MS=3000;
+function tenirPortails(b){
+  const E=b.e,T=b.t,P=[]; b.portails=P;
+  const ecart=function(a,c){ return Math.hypot(c[2]-a[2],c[3]-a[3],c[4]-a[4]); };
+  for(let i=1;i<E.length;i++){
+    if(E[i][0]===E[i-1][0])continue;
+    if(i<E.length-1&&E[i+1][0]===E[i][0]){ /* le relevé périmé : tout près du précédent, très loin du suivant */
+      const lim=Math.max(E[i][9]||0,E[i-1][9]||0)*1.5*(T[i]-T[i-1])/1000+7;
+      if(ecart(E[i-1],E[i])<=lim&&ecart(E[i],E[i+1])>lim){ E[i]=E[i].slice(); E[i][0]=E[i-1][0]; continue; } /* l'arrivée sera vue au tour suivant */
+    }
+    /* entre deux pistes la pose ne se mélange pas : elle bascule à MI-CHEMIN des deux relevés (poseDe, rejoue). Le palier commence donc là, une demi-période
+       avant le relevé d'arrivée, et finit 3 s plus tard : figé 3 000 ms à l'écran, ET 3 000 ms de course perdus (toute la suite repoussée d'autant) */
+    const arr=T[i],demi=(T[i]-T[i-1])/2; E.splice(i+1,0,E[i].slice()); T.splice(i+1,0,arr+PORTAIL_MS-demi);
+    for(let k=i+2;k<T.length;k++)T[k]+=PORTAIL_MS;
+    b.duree+=PORTAIL_MS; P.push({u0:arr-demi,u1:arr+PORTAIL_MS-demi,arr:arr}); i++;
+  }
+  return P.length;
+}
+/* le palier de portail où se trouve le temps de trace u (null : la trace roule) */
+function palierA(b,u){ const P=b.portails; if(P)for(let i=0;i<P.length;i++)if(u>=P[i].u0&&u<P[i].u1)return P[i]; return null; }
+/* avancer de dt ms d'horloge dans la trace : à la cadence r sur la route, à l'heure du mur (×1) dans un palier de portail — un choc ou un style ne raccourcit
+   ni n'allonge les 3 s */
+function avancer(b,u,dt,r){
+  const P=b.portails; if(!P||!P.length)return u+dt*r;
+  let g=0; while(dt>0&&g++<40){
+    const h=palierA(b,u);
+    if(h){ const d=Math.min(dt,h.u1-u); u+=d; dt-=d; continue; }
+    let u0=Infinity; for(let i=0;i<P.length;i++)if(P[i].u0>u&&P[i].u0<u0)u0=P[i].u0;
+    if(u+dt*r>=u0){ dt-=(u0-u)/r; u=u0; } else { u+=dt*r; dt=0; }
+  }
+  return u;
+}
 function lire(dossier){
   const L=[]; let noms=[];
   try{ noms=fs.readdirSync(dossier).filter(function(n){ return /\.json$/i.test(n); }).sort(); }catch(e){ return L; }
@@ -77,7 +119,7 @@ function lire(dossier){
       { const vus={}; for(let i=bots.length-1;i>=0;i--){ const b=bots[i],m=b.e[b.e.length>>1],cle=b.duree+'|'+Math.round(b.dist)+'|'+Math.round(m[2])+'|'+Math.round(m[4]); vus[cle]=(vus[cle]||[]).concat(i); }
         const garder=new Set(); for(const c in vus)garder.add(Math.min.apply(null,vus[c])); for(let i=bots.length-1;i>=0;i--)if(!garder.has(i))bots.splice(i,1); }
       /* une course coupée par l'enregistreur (« abandon » à la durée maximale, 240 ou 300 s pile) n'est pas une vraie mort : le relais la prolonge (piste 15) */
-      bots.forEach(function(b){ b.coupe=/^(abandon|temps)$/.test(b.mort)||(b.duree%60000===0&&b.duree>=120000); prepare(b); });
+      bots.forEach(function(b){ b.coupe=/^(abandon|temps)$/.test(b.mort)||(b.duree%60000===0&&b.duree>=120000); tenirPortails(b); prepare(b); }); /* les 3 s des portails APRÈS le tri des doubles et des coupes : ils se jugent sur la durée du fichier */
       if(bots.length)L.push({fichier:n,graine:d.graine>>>0,carte:d.carte,palier:Math.max(1,d.palier|0),proto:d.proto|0,jeu:d.jeu||null,piste:d.piste||null,bots:bots});
     }catch(e){ /* un fichier illisible n'arrête pas le serveur : il n'est pas proposé */ }
   }
@@ -206,6 +248,7 @@ function melange(A,B,f){ /* deux poses de la même zone, f de 0 (A) à 1 (B) ; l
 /* la trace roule-t-elle sans saut (portail, chute rattrapée, raccourci du jeu) entre u et u+FONDU ? */
 function lisse(b,u){
   const T=b.t; let i=0; while(i<T.length-1&&T[i+1]<=u)i++;
+  if(b.portails)for(const h of b.portails)if(h.u0<=u+FONDU*1.25+250&&h.u1>u-250)return false; /* (13/12) les 3 s d'un portail : ni fondu ni relais dedans, on y resterait deux fois */
   for(;i<T.length-1&&T[i]<=u+FONDU*1.25+250;i++){ const a=b.e[i],c=b.e[i+1]; if(a[0]!==c[0])return false; const dt=(T[i+1]-T[i])/1000,v=Math.max(a[9]||0,c[9]||0)*1.5+40;
     if(Math.abs(c[1]-a[1])>v*dt+3||Math.hypot(c[2]-a[2],c[3]-a[3],c[4]-a[4])>v*dt+3)return false; }
   return true;
@@ -247,7 +290,7 @@ function course(o){
       if(tc<P.retard){ P.tcA=tc; return {e:poseDe(P.seg.b,P.seg.b.t[0])}; }
       const dt=P.tcA==null||tc<P.tcA?0:Math.min(500,tc-Math.max(P.tcA,P.retard)); P.tcA=tc;
       const r=P.cadence*(P.sec&&tc<P.sec.fin?P.sec.f:1);
-      P.seg.u+=dt*r; if(P.fondu)P.fondu.u+=dt*r;
+      P.seg.u=avancer(P.seg.b,P.seg.u,dt,r); if(P.fondu)P.fondu.u=avancer(P.fondu.b,P.fondu.u,dt,r); /* (13/12) les 3 s d'un portail passent à l'heure du mur */
       let b=P.seg.b;
       if(P.fondu&&tc-P.fondu.tc0>=FONDU){ P.seg={b:P.fondu.b,u:P.fondu.u}; P.fondu=null; b=P.seg.b; }
       /* LA DÉCISION, dans les 12 dernières secondes utiles de la trace : mourir ici (c'est l'heure, et le serveur l'autorise), sinon enchaîner dès qu'une
@@ -263,6 +306,7 @@ function course(o){
       }
       if(!P.fondu&&P.seg.u>=b.duree){ P.mort=b.coupe?'abandon':b.mort; return {mort:P.mort}; }
       let e=poseDe(b,P.seg.u);
+      P.portail=!!palierA(b,P.seg.u); /* (13/12) il attend ses 3 s à l'entrée de la nouvelle piste */
       if(P.fondu){ const w=Math.min(1,(tc-P.fondu.tc0)/FONDU),s=w*w*(3-2*w),e2=poseDe(P.fondu.b,P.fondu.u); e=s<1?melange(e,e2,s):e2; }
       if(r!==1&&e[9])e[9]=r2(e[9]*r);
       return {e:e};
@@ -273,4 +317,4 @@ function course(o){
   return C;
 }
 
-module.exports={course:course,poseDe:poseDe,FONDU:FONDU,classeDe:classeDe,deClasse:deClasse,plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT,DECALAGE:DECALAGE,retard:retard};
+module.exports={course:course,poseDe:poseDe,FONDU:FONDU,PORTAIL_MS:PORTAIL_MS,classeDe:classeDe,deClasse:deClasse,plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT,DECALAGE:DECALAGE,retard:retard};
