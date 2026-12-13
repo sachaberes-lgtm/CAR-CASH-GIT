@@ -86,7 +86,7 @@ document.documentElement.classList.add('misV2');
 
 
 
-const CC_BUILD='464b8e47c';
+const CC_BUILD='a92e904c9';
 
 
 const CC_PHOTOS='21e09ab75c60637cbbb7f2c5b5868657e1cb220a';
@@ -1958,7 +1958,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px}
 <style id="appStore">
 #setBtn,#settings{display:none!important}
 </style>
-<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.359e4a1c3f.js">');else['vendor/three.min.js','jeu.359e4a1c3f.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
+<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.cc0c5fc059.js">');else['vendor/three.min.js','jeu.cc0c5fc059.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#07050f;color:#ffd75e;font:14px/1.8 monospace;text-align:center">CASH CAR a besoin de JavaScript pour tourner. Active-le puis recharge la page.<br>CASH CAR needs JavaScript to run. Turn it on and reload the page.</div></noscript>
 <script>
@@ -13421,9 +13421,6 @@ body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 body.muVerdictOn #slam9{visibility:hidden!important}
 
 
-html body.muVerdictOn :is(#hud,#touchCtl,#nitroWrap,#pwrChip,#tSet){opacity:0!important;pointer-events:none!important;transition:opacity .25s linear!important}
-
-
 
 
 #multi #muVerdict{display:none;position:absolute;inset:0;z-index:3;align-items:center;justify-content:center;pointer-events:none}
@@ -13585,12 +13582,6 @@ html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a
 body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} 
 body.mdAvant #hud{opacity:0;pointer-events:none}
 body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
-
-
-
-
-html body.mdAvant #touchCtl,html body.mdAvant #pcTouches,html body.mdCine #touchCtl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-html body.mdSwap #touchCtl{transition:none!important}
 @keyframes mdPop{from{opacity:0;transform:scale(.5)}}
 @keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}
 @keyframes mdFlash{from{opacity:.6}to{opacity:0}}
@@ -13669,6 +13660,8 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 #multi .muEmBtn.ouvert{opacity:1;box-shadow:inset 0 0 0 2px #ff3ec8}
 #multi .muEmChoix{position:absolute;right:calc(60px + env(safe-area-inset-right,0px));top:calc(46% - 2px);display:none;gap:6px;pointer-events:auto}
 #multi .muEmChoix.on{display:flex}
+
+#multi .muEmBtn,#multi .muEmChoix{z-index:6}
 #multi .muEmChoix button{width:44px;height:44px;border:0;background:rgba(14,10,30,.88);box-shadow:inset 0 0 0 1px rgba(200,184,255,.3),inset 0 1px 0 rgba(255,255,255,.14);font-size:20px;line-height:1;
   clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 #multi .muEmChoix button:active{background:rgba(255,62,200,.3)}
@@ -14349,11 +14342,6 @@ body.touch #multi .muTouche{display:none}
   #multi .muSpectT>#muSpectNouv{flex:1.45 1 0}
   #multi .muSpectT>#muSpectNouv .pxi{display:none}
 }
-
-
-
-#multi .muCases,#multi #muClN{display:none}
-#multi #muClassement .muLg>.muBl{display:none}
 </style>
 <!--
 
@@ -14579,6 +14567,6 @@ body.touch #multi .muTouche{display:none}
 -->
 <script defer src="sons-banque.js?v=42"></script>
 <script defer src="sfx.js?v=17"></script>
-<script src="jeu.359e4a1c3f.js"></script>
+<script src="jeu.cc0c5fc059.js"></script>
 </body>
 </html>

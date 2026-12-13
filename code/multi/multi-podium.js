@@ -323,7 +323,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
     if(P.on){ const f0=P.suite; P.suite=null; finir(); if(f0)try{ f0(); }catch(e){} }
     const L=(cl||[]).slice().sort(function(a,b){ return (a.rang|0)-(b.rang|0); });
     const mien=L.find(function(c){ return c.id===moi; });
-    const rg=mien?(mien.rang|0):0,court=rg===2||(rg===3&&L.length>=4); /* (13/12/2026, 60) 2e, ou 3e d'une course à 4 au moins : la version courte */
+    const rg=mien?(mien.rang|0):0,court=(rg===2&&L.length>=3)||(rg===3&&L.length>=4); /* (13/12, DEBUG MULTI 3) jamais pour le dernier (2e sur 2) */ /* (13/12/2026, 60) 2e, ou 3e d'une course à 4 au moins : la version courte */
     if(L.length<2||!mien||!(rg===1||court)||typeof THREE==='undefined'){ if(suite)suite(); return false; } /* LE PODIUM : 1er (la cérémonie), 2e ou 3e (la courte) */
     P.T=court?P.T_COURT:P.T_LONG; P.court=court;
     try{
@@ -362,7 +362,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
       P.on=true; P.ouvertA=performance.now(); P.t0=0; P.avant=0;
       requestAnimationFrame(function(){ if(P.div)P.div.classList.add('on'); });
       P.raf=requestAnimationFrame(image);
-      dire('debut',1);
+      dire('debut',rg); /* (13/12, DEBUG MULTI 3) MA place : avec 1 en dur, un 2e entendait la fanfare de VICTOIRE sur le bloc du vainqueur, en plus de la sienne */
       return true;
     }catch(e){ P.derErreur=String(e&&e.message||e); console.warn('MULTI.PODIUM',e); P.on=true; finir(); return false; }
   };

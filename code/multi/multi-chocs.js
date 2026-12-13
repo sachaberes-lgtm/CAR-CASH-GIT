@@ -123,6 +123,11 @@ C.contacts=function(){
   for(const id in MULTI.autres){
     const A=MULTI.autres[id],B=A.tampon;
     if(!A.vivant||!A.vu||!A.aff||Math.abs(A.affT-t)>60||!B.length)continue;
+    /* (13/12, DEBUG MULTI 3) au départ, un bot encore sur sa case ou qui glisse vers sa trace est DESSINÉ ailleurs que sa trace (A.aff) : on le traversait,
+       et on butait sur une caisse invisible là où roule sa trace. Pas de choc avec lui tant qu'il n'a pas rejoint sa trace (le serveur juge sur la trace). */
+    { const G9=MULTI.D&&MULTI.D.grille&&MULTI.D.grille[id]; if(G9&&G9.bot&&!G9.fini)continue; }
+    /* (13/12, DEBUG MULTI 3) plus d'état neuf depuis longtemps (lien qui tousse) : sa caisse montrée est figée, la vraie roule ailleurs ; on ne bute pas sur un fantôme */
+    if(t-(B[B.length-1].ts||0)>MULTI.PROLONGE+200)continue;
     const e=B[B.length-1].e; if(e[0]!==z||e[10])continue; /* une autre piste, ou en l'air */
     const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z;
     const lg=dx*F.t.x+dy*F.t.y+dz*F.t.z,tr=dx*F.b.x+dy*F.b.y+dz*F.b.z,ht=dx*F.n.x+dy*F.n.y+dz*F.n.z;
@@ -161,7 +166,9 @@ C.contacts=function(){
       /* À TRÈS GRANDE VITESSE (la nitro monte à 500 km/h) une caisse peut passer à travers l'autre d'une image à l'autre : on regarde aussi le trajet */
       if(prec&&P.lgA*lg<0){ const u=P.lgA/(P.lgA-lg),tx=P.trA+(tr-P.trA)*u; if(Math.abs(tx)<C.LARG){ lgC=Math.sign(P.lgA)*C.LONG*.9; trC=tx; } }
       /* dans la boîte : arrivée par l'avant ou l'arrière (l'image d'avant, elle était devant ou derrière dans ma ligne) = un coup par l'arrière, sinon par le côté */
-      if(lgC===null&&al<C.LONG&&at<C.LARG)lgC=(prec&&Math.abs(P.lgA)>=C.LONG&&Math.abs(P.trA)<C.LARG)?Math.sign(P.lgA)*Math.max(al,2.6):lg;
+      /* (13/12, DEBUG MULTI 3) arrivée par le côté : un frottement en décalé (2 m devant, 1,7 m en travers) était un coup PAR L'ARRIÈRE (> 1,5 m : frein, « frappe ») ;
+         il reste un coup d'ÉPAULE tant que le travers domine (la même règle que le bélier, C.estBelier) */
+      if(lgC===null&&al<C.LONG&&at<C.LARG)lgC=(prec&&Math.abs(P.lgA)>=C.LONG&&Math.abs(P.trA)<C.LARG)?Math.sign(P.lgA)*Math.max(al,2.6):(al<at*1.3?Math.sign(lg||1)*Math.min(al,1.4):lg);
     }
     P.lgA=trav?C.S_LONG:lg; P.trA=tr; P.tA=t; /* remise derrière lui : l'image suivante part de là */
     if(al>C.LONG+C.MARGE||at>C.LARG+C.MARGE)P.libre=true;
@@ -267,7 +274,7 @@ C.recu=function(m){
 /* LA CHUTE D'UN BOT ÉJECTÉ (elimine{ejecte:{par}}) : depuis sa dernière place montrée, il garde son avance, file en travers à l'opposé de celui qui l'a frappé,
    décolle, tourne sur lui-même et tombe sous la route ; puis il disparaît. Chaque jeu le voit, comme la chute d'un vrai joueur. */
 C.ejecte=function(m){
-  const A=MULTI.autres[m.id]; if(!A||!A.aff||!A.maille)return;
+  const A=MULTI.autres[m.id]; if(!A||!A.aff||!A.maille||!A.vu)return; /* (13/12, DEBUG MULTI 3) jamais vu (autre piste, pas encore montré) : pas de chute qui surgit de nulle part */
   if(!C.F)C.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
   const F=C.F; frameAt(s,F); if(side<0){ F.n.multiplyScalar(-1); F.b.multiplyScalar(-1); }
   const moi=MULTI.moi&&MULTI.moi.id,Q=m.ejecte.par===moi?[carGroup.position.x,carGroup.position.y,carGroup.position.z]:(MULTI.autres[m.ejecte.par]&&MULTI.autres[m.ejecte.par].aff);
@@ -333,6 +340,12 @@ C.boums=function(){
     if(u>=1||!MULTI.on){ scene.remove(b.g); b.m.dispose(); C.BOUMS.splice(i,1); continue; }
     b.g.scale.setScalar(.5+7.5*Math.sqrt(u)); b.m.opacity=.9*(1-u)*(1-u); }
 };
+/* (13/12, DEBUG MULTI 3) la course s'arrête (fin, perdu, quitter) : les boules en cours sont rangées (C.boums ne tourne plus après) et ma caisse,
+   si elle clignotait (protection), redevient visible */
+(function(){ const a0=MULTI.arreter; MULTI.arreter=function(){
+  try{ for(const b of C.BOUMS){ scene.remove(b.g); b.m.dispose(); } C.BOUMS.length=0; }catch(e){}
+  try{ if(C._cligne){ C._cligne=false; if(!(CHANCE.inv>0)&&mode!=='boom')carGroup.visible=true; } }catch(e){}
+  return a0.apply(this,arguments); }; })();
 window.dbgBoumRival=function(id){ const A=id?MULTI.autres[id]:Object.values(MULTI.autres).find(function(X){ return X.aff&&X.vu; }); if(!A||!A.aff)return 'personne en vue'; C.boum(A.aff,A.maille&&A.maille.userData.couleur); return A.id; };
 /* (12/12 nuit, banc) LE CHOC À GRANDE VITESSE : dbgChocsEssai(450) pose ma caisse 14 m derrière l'adversaire le plus proche, dans sa ligne, lancée à 450 km/h
    (vitesse tenue 0,2 s, puis la conduite du jeu), et rend, image par image, l'écart en long avec lui (lg > 0 : il est devant) — une traversée se voit à un lg qui passe sous 0. */

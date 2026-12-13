@@ -8,14 +8,14 @@
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const opt={};for(const a of process.argv.slice(2)){const m=/^--([a-zA-Z0-9]+)=(.*)$/.exec(a);if(m)opt[m[1]]=m[2];}
 const PORT=+(opt.port||8899),CDP=+(opt.cdp||9561),DUREE=+(opt.duree||20),TAG=opt.tag||'mesure',LENT=+(opt.lent||1);
-const CHROME=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME=process.env.CHROME||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'google-chrome');
 const RACINE=path.resolve(__dirname,'..','..');
 const SORTIE=path.join(RACINE,'outils','multi','mesures');fs.mkdirSync(SORTIE,{recursive:true});
 const dort=ms=>new Promise(r=>setTimeout(r,ms));
 const getJson=u=>new Promise((ok,ko)=>http.get(u,r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});}).on('error',ko));
 const putJson=u=>new Promise((ok,ko)=>{const r=http.request(u,{method:'PUT'},r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});});r.on('error',ko);r.end();});
 const enfants=[];
-function tueTout(){for(const c of enfants){try{process.kill(-c.pid,'SIGKILL');}catch(e){}}enfants.length=0;}
+function tueTout(){for(const c of enfants){try{if(process.platform==='win32')require('child_process').spawnSync('taskkill',['/F','/T','/PID',String(c.pid)],{stdio:'ignore'});else process.kill(-c.pid,'SIGKILL');}catch(e){}}enfants.length=0;}
 process.on('exit',tueTout);process.on('SIGINT',()=>{tueTout();process.exit(2);});
 async function main(){
   const serveur=spawn(process.execPath,[path.join(RACINE,'serveur-multi','serveur.cjs')],{env:Object.assign({},process.env,{PORT:String(PORT),JOURNAL:'0'}),stdio:'ignore',detached:true});enfants.push(serveur);
@@ -77,6 +77,9 @@ async function main(){
     if(opt.qui){const par={};for(const nd of prof.nodes)for(const c of (nd.children||[]))par[c]=nd.id;const ch={};
       for(const id in cnt){const nd=parId[id];if(nd.callFrame.functionName!==opt.qui)continue;let p=par[id],k='';for(let j=0;j<4&&p!=null;j++){const cf=parId[p].callFrame;k+=(cf.functionName||'?')+':'+(cf.lineNumber+1)+' < ';p=par[p];}ch[k]=(ch[k]||0)+cnt[id];}
       res.qui=Object.entries(ch).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>[k,Math.round(v/1000/s*10)/10]);}
+    /* (13/12, OPTIMISATION MULTI 3) --inclus=MULTI.image,loop : le temps TOTAL passé dans ces fonctions et tout ce qu'elles appellent (ms/s), chaque échantillon compté une fois */
+    if(opt.inclus){const par={};for(const nd of prof.nodes)for(const c of (nd.children||[]))par[c]=nd.id;res.inclus={};
+      for(const nom of String(opt.inclus).split(',')){let tot=0;for(const id in cnt){let p=+id,dedans=false;while(p!=null){if(parId[p].callFrame.functionName===nom){dedans=true;break;}p=par[p];}if(dedans)tot+=cnt[id];}res.inclus[nom]=Math.round(tot/1000/s*10)/10+' ms/s';}}
     res.profil=Object.entries(self).filter(([k])=>!/^\((idle|program|garbage collector)\)/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([k,v])=>[k,Math.round(v/1000/s*10)/10+' ms/s']);}
   fs.writeFileSync(path.join(SORTIE,TAG+'.json'),JSON.stringify(res,null,1));
   console.log(JSON.stringify(res,null,1));
