@@ -1,0 +1,47 @@
+[
+ {
+  "tag": "nuages-midi-tel",
+  "s": 321,
+  "mort": false,
+  "jeu": "nuages-midi-tel-jeu.png",
+  "images": {
+   "n": 158,
+   "moy": 38.4,
+   "med": 33.3,
+   "p99": 36.3,
+   "max": 834.2
+  },
+  "L": 6265,
+  "caisse": "nuages-midi-tel-caisse.png",
+  "decorA": "nuages-midi-tel-decorA.png",
+  "decorB": "nuages-midi-tel-decorB.png",
+  "figee": {
+   "med": 7.9,
+   "moy": 7.45,
+   "p10": 3.9,
+   "p90": 9.7
+  },
+  "figee2": {
+   "med": 8.4,
+   "moy": 8.56,
+   "p10": 7.2,
+   "p90": 10.2
+  },
+  "releve": {
+   "appels": 71,
+   "tri": "258k",
+   "geo": 572,
+   "tex": 124,
+   "prog": 144,
+   "tasMo": 197,
+   "cran": 1,
+   "dpr": 1.5,
+   "ombre": 1280,
+   "bloom": 1,
+   "poste": 3,
+   "toile": "585x1266"
+  },
+  "err": [],
+  "dur": 20
+ }
+]
