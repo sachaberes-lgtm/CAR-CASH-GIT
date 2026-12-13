@@ -8,6 +8,18 @@ Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n
 `serveur-public`, rien n'est envoyé à Apple, `MARKETING_VERSION` (1.1.0) et le numéro de build (134) sont inchangés.
 ⚠ Le build installé = `main` + ces correctifs, **sans** la branche `pistes-design-survivant` (18 commits non fusionnés, pas touchée).
 
+## ⚠ `main` a avancé pendant la vérification (constaté à 17 h)
+
+`origin/main` = `origin/serveur-public` = **33b5214f9** (19 commits : `pistes-design-survivant` fusionnée, serveur durci et relais, sw.js v1725 —
+le même numéro que mon v1725 : à la fusion, passer à **v1728**). Render tourne ce nouveau serveur depuis 16 h 28 (`/sante` ne rend plus que
+`ok, salles, publiques, depuisS`) ; le protocole reste 1 (« un vieux jeu ignore ce qu'il ne connaît pas ») : l'app installée y a joué
+deux parties classées au simulateur (16 h 30 et 17 h 03).
+Fusion d'essai (`git merge-tree`, rien d'écrit) : **un seul conflit, `VERSION PRINCIPALE/sw.js`** (la ligne de version). `main` a corrigé de
+son côté la série par-dessus le spectateur (`mvwOuvre` / `serieWOuvre` : en course à plusieurs, la série est tenue pour vue sans s'ouvrir) ;
+avec mon guetteur les deux se combinent (c'est la règle de `main` qui l'emporte : pas de série pour une partie du Survivant). `main` n'a
+corrigé ni la pause du solo au téléphone (82fc16476), ni le JSON des copies de caisses (bd0942d2a), ni les minuteries du banc (13d200ae9).
+Après fusion : `node code/assembler.cjs --verifier`, `--depuis-morceaux` si besoin, les gardes, puis refaire `app-ios/www` (`npm run sync`).
+
 ## Ce qui était cassé, et corrigé
 
 | Commit | Version | Quoi |
@@ -75,6 +87,7 @@ distance ; il doit afficher « VERSION 298a97e » (le même mécanisme a affich�
 - Pas de mesure de cadence ni de chauffe du Survivant sur le vrai iPhone (seulement Chrome du Mac et le simulateur).
 - Au simulateur, la caisse roulait sans pilote : ⏸ → ABANDONNER n'y est pas essayé (essayé au navigateur).
 - Le garage du solo n'a pas été photographié proprement (le FINAL SPIN couvrait le menu) ; la boutique, oui.
+- Simulateur iPhone 17 Pro : sa sauvegarde d'essai (du 10/12) a eu le son coupé, l'auto-école marquée faite et la date de visite remise (règle « jamais de son »).
 - Le serveur local ne sert pas `sw.js` (404 dans la console du banc) : sans effet en production (Vercel le sert, Render ne sert pas le jeu).
 
 ## À tester à la main sur l'iPhone (surtout le Survivant)
