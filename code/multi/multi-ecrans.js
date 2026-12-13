@@ -47,7 +47,7 @@ MULTI.choix=null;
      ça doit être un rang qu'on gagne ») plus de choix provisoire : la classe se gagne en course, rien d'autre ne la change */
   E.classeVraie=function(){ try{ const p=PILOTE.nom(PILOTE.etat().c); if(COUL_CLASSE[p])return p; }catch(e){} return 'E'; };
   E.classe=function(){
-    const c=q('classe'); if(c&&COUL_CLASSE[c])return c;
+    const c=DEV?q('classe'):null; if(c&&COUL_CLASSE[c])return c; /* (13/12, Sacha : « tu dois pas pouvoir choisir ta classe ») `?classe=` : les bancs seulement (DEV), jamais chez un joueur */
     return E.classeVraie();
   };
   /* la classe d'un pilote de la salle : la sienne si le serveur la donne, sinon celle de la salle */
@@ -75,7 +75,23 @@ MULTI.choix=null;
     }).join('');
     E.voirClasse(c);
   };
-  /* (12/12 nuit, Sacha) TOUCHER UNE LETTRE = LIRE SA FICHE, jamais la choisir : la classe vue est cerclée, la sienne garde le repère dessous */
+  /* ===== LA VOITURE DE CHAQUE CLASSE (2026-12-13, Sacha : « il faut qu'on ait un aperçu des voitures déblocables à chaque changement de classe ») =====
+     Chaque classe ouvre une japonaise (voitures/cars.js : la fiche porte `classe:'E'…'S'`, deblocage.js k:'classe'). Sa photo (carPhoto, le studio du garage)
+     dans la fiche de la classe touchée, et en grand sous le blason à la montée (#muMonte). Hors course seulement : carPhoto ne photographie pas pendant une partie. */
+  E.voitureDe=function(c){ try{ for(let i=0;i<CARS.length;i++)if(CARS[i]&&CARS[i].classe===c&&!CARS[i].retire)return i; }catch(e){} return -1; };
+  E.voitureHtml=function(c,cls,mot){
+    const i=E.voitureDe(c); if(i<0)return '';
+    let nom=''; try{ nom=nomVoiture(i); }catch(e){ nom=CARS[i].name||''; }
+    let a=false; try{ a=carOwned(i); }catch(e){}
+    return '<span class="'+cls+'" data-v="'+i+'"><span class="muVPh"></span><span class="muVTx"><b>'+nom+'</b><i>'+(mot||(a?'DEBLOQUEE':'A GAGNER EN CLASSE '+c))+'</i></span></span>';
+  };
+  E.voiturePhoto=function(boite,c){
+    const i=E.voitureDe(c); if(i<0||!boite)return;
+    const pose=function(u){ const ph=boite.querySelector('[data-v="'+i+'"] .muVPh'); if(!u||!ph||ph.firstChild)return; const im=document.createElement('img'); im.alt=''; im.src=u; ph.appendChild(im); };
+    try{ if(typeof PHOTO!=='undefined'&&PHOTO.cache[i]){ pose(PHOTO.cache[i]); return; } setTimeout(function(){ try{ carPhoto(i,pose); }catch(e){} },30); }catch(e){}
+  };
+  /* (12/12 nuit, Sacha) TOUCHER UNE LETTRE = LIRE SA FICHE, jamais la choisir : la classe vue est cerclée, la sienne garde le repère dessous.
+     (13/12, Sacha : « tu dois pas pouvoir choisir ta classe au début, tu dois juste pouvoir regarder les récompenses ») le titre le dit : VOIR LES RÉCOMPENSES */
   E.voirClasse=function(c){
     if(!COUL_CLASSE[c])return;
     const k=ORD_CLASSE.indexOf(c),cp=COUPERET[c];
@@ -85,9 +101,10 @@ MULTI.choix=null;
        LA FICHE DE LA CLASSE touchée : la prime du 1er (PILOTE.PRIME) et la durée la plus longue d'une course à 8 (premier + 6 × pas : 7 explosions au plus) */
     try{ const pr=PILOTE.PRIME[k][0],ds=cp[0]+6*cp[1],mn=Math.floor(ds/60),sc=ds%60;
       /* (12/12 nuit, vu au contrôle d'avant fusion : la fiche en deux cartes poussait JOUER hors de l'écran couché) UNE SEULE BARRE, sur une ligne */
-      el('muFiche').innerHTML='<span class="muFi"><small>1ER PRIX '+c+'</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
+      el('muFiche').innerHTML=E.voitureHtml(c,'muFiV')+'<span class="muFiD"><span class="muFi"><small>1ER PRIX '+c+'</small><b class="muFiOr">'+String(pr).replace(/\B(?=(\d{3})+$)/g,' ')+' €</b></span>'+
         '<span class="muFi"><small>COURSE</small><b>'+mn+' MIN'+(sc?' '+sc:'')+'</b><i>MAX</i></span>'+
-        '<span class="muFi muFiCp"><small>EXPLOSION /</small><b>'+mmss(cp[1])+'</b></span>';
+        '<span class="muFi muFiCp"><small>EXPLOSION /</small><b>'+mmss(cp[1])+'</b></span></span>';
+      E.voiturePhoto(el('muFiche'),c);
     }catch(e){ el('muFiche').innerHTML=''; }
     el('muCoupInfo').innerHTML='8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS';
   };
@@ -154,8 +171,10 @@ MULTI.choix=null;
     const cl=ORD_CLASSE[c],Mo=el('muMonte');
     H.classList.remove('muFlash'); void H.offsetWidth; H.classList.add('muFlash');
     Mo.style.setProperty('--cl',COUL_CLASSE[cl]); el('muMonteB').innerHTML=blason(cl,6); texte(el('muMonteT'),'CLASSE '+cl+' !');
+    /* (13/12, Sacha) la voiture que cette classe ouvre, sous le blason */
+    const V=el('muMonteV'); if(V){ V.innerHTML=E.voitureHtml(cl,'muMoV','NOUVELLE VOITURE A DEBLOQUER !'); E.voiturePhoto(V,cl); }
     Mo.classList.remove('on'); void Mo.offsetWidth; Mo.classList.add('on');
-    clearTimeout(E.jgM); E.jgM=setTimeout(function(){ Mo.classList.remove('on'); },1900);
+    clearTimeout(E.jgM); E.jgM=setTimeout(function(){ Mo.classList.remove('on'); },V&&V.innerHTML?3200:1900);
   };
   E.jaugeFin=function(){
     const H=el('muJgFin'); let d=null; try{ d=PILOTE.dernier; }catch(e){}

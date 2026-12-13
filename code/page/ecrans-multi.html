@@ -24,7 +24,7 @@
   </div>
   <!-- (2026-12-12 nuit, Sacha : « le premier écran c'est mal foutu avec la flèche qui est au milieu », les règles « ça sert à rien de le marquer aussi gros »,
        les classes « comme dans Clash of Clans ») L'ENTRÉE : le retour en haut à gauche, le pilote et son blason, les 6 blasons de la progression
-       (ils sont aussi le choix provisoire de la classe : « essai »), les règles en une ligne discrète, puis SALLE PRIVÉE (petit) et JOUER (le lingot). -->
+       (toucher un blason montre ses récompenses, jamais ne choisit la classe), les règles en une ligne discrète, puis SALLE PRIVÉE (petit) et JOUER (le lingot). -->
   <div class="muP muFond" id="muEntree">
     <div class="muHaut"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
       <div class="mHead"><h3>SURVIVANT</h3></div></div>
@@ -36,7 +36,7 @@
       <span class="muPilP"><small>TA PLAQUE</small><canvas id="muPlq" width="512" height="128" aria-hidden="true"></canvas></span></label>
     <!-- la jauge de classe du VRAI pilote (multi-ecrans.js : E.jaugeFixe) -->
     <div class="muJg" id="muJgE"></div>
-    <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai"><i>TOUCHE UNE LETTRE</i></span></div>
+    <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai"><i>VOIR LES RECOMPENSES</i></span></div>
     <div class="muProg" id="muProg"></div>
     <!-- (12/12, Sacha) la classe touchée : ce que rapporte la 1re place et combien dure la course (multi-ecrans.js : E.poseClasse) -->
     <div class="muFiche" id="muFiche" aria-live="polite"></div>
@@ -95,7 +95,7 @@
     <div class="muCause" id="muFinS"></div>
     <!-- la jauge de classe après la course : le gain en vert, la perte en rouge (multi-ecrans.js : E.jaugeFin) ; #muMonte = la classe neuve en grand -->
     <div class="muJg" id="muJgFin" hidden></div>
-    <div id="muMonte" aria-hidden="true"><span id="muMonteB"></span><b id="muMonteT"></b></div>
+    <div id="muMonte" aria-hidden="true"><span id="muMonteB"></span><b id="muMonteT"></b><span id="muMonteV"></span></div>
     <div class="mSec">CLASSEMENT</div>
     <div class="mPanel muListe" id="muClassement" style="--fc:var(--au2)"></div>
     <div class="muBas"><div class="muFin2"><button class="pbtn pbCarre" id="muMenu" aria-label="Accueil"><i class="pxi pxi-maison" aria-hidden="true"></i></button>

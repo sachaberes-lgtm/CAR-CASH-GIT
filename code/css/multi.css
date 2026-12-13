@@ -157,6 +157,22 @@
 #multi .muFi b.muFiOr{color:#ffd75e}
 #multi .muFi i{font-style:normal;font-size:var(--f0);color:var(--tx3)}
 #multi .muFiCp{display:none} /* le rythme du couperet est déjà dans la ligne de règle… */
+/* (2026-12-13, Sacha : « un aperçu des voitures déblocables à chaque changement de classe ») la japonaise de la classe touchée, en tête de la fiche (multi-ecrans.js : E.voitureHtml) */
+#multi .muFiche:has(.muFiV){flex-wrap:nowrap;align-items:center;gap:12px}
+#multi .muFiV{display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0}
+#multi .muFiD{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+@media (max-width:519px){#multi .muFiche:has(.muFiV){flex-wrap:wrap;justify-content:center;row-gap:8px}#multi .muFiD{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 14px}} /* téléphone debout : la voiture au-dessus, les chiffres dessous */
+#multi .muVPh{flex:none;display:block;width:64px;height:40px;line-height:0}
+#multi .muVPh img{width:100%;height:100%;object-fit:contain;image-rendering:auto}
+#multi .muVTx{display:flex;flex-direction:column;gap:3px;text-align:left}
+#multi .muVTx b{font-size:var(--f1);letter-spacing:1px;color:var(--cl,#fff)}
+#multi .muVTx i{font-style:normal;font-size:var(--f0);letter-spacing:1px;color:var(--tx3)}
+#multi #muMonteV{line-height:normal}
+#multi .muMoV{display:flex;flex-direction:column;align-items:center;gap:6px;animation:muMonte .4s .7s steps(4) both}
+#multi .muMoV .muVPh{width:220px;height:130px}
+#multi .muMoV .muVTx{align-items:center;text-align:center}
+#multi .muMoV .muVTx b{font-size:var(--f3,14px)}
+@media (orientation:landscape) and (max-height:540px){#multi .muVPh{width:40px;height:24px}#multi .muFiD{flex-direction:row;align-items:baseline;gap:4px 14px}#multi .muFiV .muVTx i{display:none}#multi .muMoV .muVPh{width:160px;height:90px}#multi #muMonte{gap:10px}}
 @media (orientation:landscape) and (max-height:540px){
   #multi .muFiche{margin-top:6px;padding:4px 10px}
   #multi .muFiCp{display:flex} /* …sauf couché, peu de hauteur : la fiche prend la place de la ligne de règle, et JOUER reste entier */
@@ -166,7 +182,7 @@
 #multi #muEntree .muBas{gap:16px;padding-top:18px}
 #multi .muPrive{align-self:center;min-height:44px;padding-left:18px;padding-right:18px;gap:10px;font-size:var(--f1);letter-spacing:1px}
 #multi .muPrive .pxi{--pxs:2}
-@media (max-width:419px){#multi .muEssai i{display:none}}
+@media (max-width:419px){#multi .muEssai{font-size:7px;letter-spacing:0}} /* (13/12) le titre dit VOIR LES RÉCOMPENSES : il reste, plus petit */
 
 /* la feuille SALLE PRIVÉE : la fenêtre du jeu (#modale), qui monte du bas */
 #multi .muFeuilleV{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;background:rgba(7,5,15,.66);
