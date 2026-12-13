@@ -102,7 +102,7 @@ MULTI.partir=function(){ /* bâtit la piste de la salle et lance la partie, rete
   /* (2026-12-12, Sacha : « mêmes chances sur ordinateur et téléphone ») l'ACCÉLÉRATION AUTOMATIQUE pour tous, comme au téléphone ; rendue à l'arrêt */
   if(MULTI._gazAvant==null)MULTI._gazAvant=AUTO_GAS; AUTO_GAS=true;
   MULTI._retenue=true; paused=true;
-  if(!MULTI._tour){ MULTI._tour=true; try{ requestAnimationFrame(MULTI._rAF); }catch(e){} }
+  if(!MULTI._tour){ MULTI._tour=true; if(MUO_FILET&&!MULTI_RAF_AVANT){ clearInterval(MULTI._filetId); MULTI._filetId=setInterval(MULTI._filet,100); } else try{ requestAnimationFrame(MULTI._rAF); }catch(e){} }
   return null;
 };
 MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevient le solo */
@@ -413,7 +413,7 @@ MULTI.recu=function(m){
       for(const x of m.l){
         if(MULTI.moi&&x[0]===MULTI.moi.id)continue;
         const A=MULTI.autre(x[0]),B=A.tampon;
-        if(!B.length||x[1]>B[B.length-1].ts){ B.push({ts:x[1],e:x.slice(2)}); if(B.length>40)B.shift(); MULTI.mes.etats++; }
+        if(!B.length||x[1]>B[B.length-1].ts){ const ts9=x[1]; let e9; if(MUO_ALLOC){ x.copyWithin(0,2); x.length-=2; e9=x; } else e9=x.slice(2); B.push({ts:ts9,e:e9}); /* (13/12, petites pistes multi : allocmulti) la pose reçue est raccourcie sur place, sans copie */ if(B.length>40)B.shift(); MULTI.mes.etats++; }
       }
       return;
     case 'elimine': { const A=MULTI.autres[m.id]; if(A)A.vivant=false;
@@ -445,7 +445,7 @@ MULTI.recu=function(m){
 };
 
 /* ----- à chaque image d'une course : la retenue du départ, sa mort, sa pose, les autres ----- */
-MULTI.pose=function(){
+MULTI.pose=function(dans){ /* (13/12, petites pistes multi : allocmulti) `dans` : un tableau réutilisé (l'envoi de MULTI.image) ; sans lui, un tableau neuf (bancs, enregistrement des bots) */
   const z=runStats.zones|0,k=function(v,n){ return Math.round(v*n)/n; };
   /* (12/12, VU EN COURSE : trois bots et le joueur éliminés « inactif » au même mètre) Au passage d'un portail, le compteur de zones tourne parfois AVANT que `s`
      reparte de zéro : l'ancien s (toute la piste d'avant) était repris comme avance dans la nouvelle zone. La distance bondissait d'une piste entière, puis
@@ -456,6 +456,8 @@ MULTI.pose=function(){
   if(MULTI._sVieux!=null&&(sI<MULTI._sVieux-100||sI<150||sI>MULTI._sVieux+400))MULTI._sVieux=null; /* reparti de zéro (ou, par sûreté, vraiment en train d'avancer au-delà) */
   if(MULTI._sVieux==null&&sI>MULTI._sMax)MULTI._sMax=sI;
   const p=carGroup.position,q=carGroup.quaternion;
+  if(dans){ dans[0]=z; dans[1]=k(MULTI._base+MULTI._sMax,10); dans[2]=k(p.x,100); dans[3]=k(p.y,100); dans[4]=k(p.z,100); dans[5]=k(q.x,1000); dans[6]=k(q.y,1000); dans[7]=k(q.z,1000); dans[8]=k(q.w,1000);
+    dans[9]=k(vKmh()/3.6,10); dans[10]=mode==='fall'?1:0; dans[11]=k(nitroOn?nitroHeldT:0,10); return dans; }
   return [z,k(MULTI._base+MULTI._sMax,10),k(p.x,100),k(p.y,100),k(p.z,100),k(q.x,1000),k(q.y,1000),k(q.z,1000),k(q.w,1000),k(vKmh()/3.6,10),mode==='fall'?1:0,
     k(nitroOn?nitroHeldT:0,10)]; /* (2026-12-12, chocs) e[11] : la nitro tenue sans interruption (s), pour juger un coup de bélier chez l'autre aussi */
 };
@@ -503,13 +505,20 @@ MULTI.montrer=function(t){
           const vl9=Math.min(MULTI.VMAX_HAUT,Math.max(MULTI.VMAX,1.7*Math.max(+e[9]||0,+P.e[9]||0)+40));
           if(vx*vx+vy*vy+vz*vz>vl9*vl9){ vx=vy=vz=0; } else k=1/d;
         }
-        const nv={ts:L.ts,x:e[2],y:e[3],z:e[4],vx:vx,vy:vy,vz:vz,qa:P?[P.e[5],P.e[6],P.e[7],P.e[8]]:null,qb:[e[5],e[6],e[7],e[8]],k:k};
+        let nv;
+        if(MUO_ALLOC){ /* (13/12, petites pistes multi : allocmulti) deux trajectoires par rivale, en alternance : l'ancienne reste lisible pour la continuité */
+          if(!A._tj)A._tj=[{qa0:[0,0,0,0],qb:[0,0,0,0]},{qa0:[0,0,0,0],qb:[0,0,0,0]}];
+          nv=A._tj[0]===A.traj?A._tj[1]:A._tj[0];
+          nv.ts=L.ts; nv.x=e[2]; nv.y=e[3]; nv.z=e[4]; nv.vx=vx; nv.vy=vy; nv.vz=vz; nv.k=k;
+          if(P){ nv.qa=nv.qa0; nv.qa[0]=P.e[5]; nv.qa[1]=P.e[6]; nv.qa[2]=P.e[7]; nv.qa[3]=P.e[8]; } else nv.qa=null;
+          nv.qb[0]=e[5]; nv.qb[1]=e[6]; nv.qb[2]=e[7]; nv.qb[3]=e[8];
+        }else nv={ts:L.ts,x:e[2],y:e[3],z:e[4],vx:vx,vy:vy,vz:vz,qa:P?[P.e[5],P.e[6],P.e[7],P.e[8]]:null,qb:[e[5],e[6],e[7],e[8]],k:k};
         /* la continuité : là où l'ancienne trajectoire (et son écart pas encore fondu) mettait la caisse À CETTE IMAGE, la nouvelle la met aussi */
         if(A.traj&&A.disp){
           const h0=MULTI.prolonge(A.traj,t),h1=MULTI.prolonge(nv,t);
           const ex=A.traj.x+A.traj.vx*h0+A.err[0]-(nv.x+nv.vx*h1),ey=A.traj.y+A.traj.vy*h0+A.err[1]-(nv.y+nv.vy*h1),ez=A.traj.z+A.traj.vz*h0+A.err[2]-(nv.z+nv.vz*h1);
           if(ex*ex+ey*ey+ez*ez<MULTI.SAUT*MULTI.SAUT){ A.err[0]=ex; A.err[1]=ey; A.err[2]=ez; } else{ A.err[0]=A.err[1]=A.err[2]=0; A.qOk=false; }
-        }else{ A.err=[0,0,0]; A.qOk=false; }
+        }else{ if(MUO_ALLOC&&A.err){ A.err[0]=A.err[1]=A.err[2]=0; } else A.err=[0,0,0]; A.qOk=false; }
         A.traj=nv; A.trajTs=L.ts;
       }
       /* l'écart fond */
@@ -534,7 +543,8 @@ MULTI.montrer=function(t){
         }else A.ec=(A.ec||0)*Math.exp(-dtI*3);
       }
       A.poseT=t;
-      A.aff=[x,y,w]; A.affT=t; A.disp=true; A.dispT=t;
+      if(MUO_ALLOC&&A.aff){ A.aff[0]=x; A.aff[1]=y; A.aff[2]=w; } else A.aff=[x,y,w]; /* (allocmulti) en place : ses lecteurs copient (.slice) ou lisent dans l'image */
+      A.affT=t; A.disp=true; A.dispT=t;
       if(!A.maille)try{ A.maille=MULTI.maille(A); }catch(e){ A.maille=null; }
       if(A.maille){
         A.maille.position.set(x,y,w);
@@ -549,7 +559,9 @@ MULTI.montrer=function(t){
     /* (2026-12-13, optimisation multi mobile) L'ÉLIMINÉ SORT DE LA SCÈNE : caché, sa caisse restait dans `scene` jusqu'au départ suivant, et three r128 recalcule
        quand même chaque image les matrices de toute sa hiérarchie (pièces, roues, mandataires, flammes) — en Survivant, la plupart des autres sont éliminés tôt.
        Mort pour de bon (vivant faux), plus de chute ni de tonneau en cours (MULTI.C, MULTI.P), 1,5 s après : retirée (pas libérée : viderAutres s'en charge). */
-    if(A.maille&&!vis&&A.vivant===false&&A.maille.parent){
+    /* (13/12, petites pistes multi : horspiste) LA RIVALE VIVANTE HORS DE MA PISTE SORT AUSSI (une zone devant ou derrière, plus d'état depuis PERIME) :
+       cachée 1,5 s de suite, retirée de la même façon ; elle revient dès qu'elle est revue (plus bas). `?sans=horspiste` : seul l'éliminé sort, comme avant. */
+    if(A.maille&&!vis&&(A.vivant===false||MUO_HORS)&&A.maille.parent){
       if(!A.horsT)A.horsT=t;
       else if(t-A.horsT>1500&&!(MULTI.C&&MULTI.C.chutes&&MULTI.C.chutes[id])&&!(MULTI.P&&MULTI.P.tombes&&MULTI.P.tombes[id]))A.maille.parent.remove(A.maille);
     }else if(vis){ A.horsT=0; if(A.maille&&!A.maille.parent)scene.add(A.maille); } /* revenu (reprise après coupure) : remis en scène */
@@ -604,7 +616,7 @@ MULTI.image=function(){
   /* −8 ms : à 30 images/s (téléphone au frais), deux images font 66,7 ms tout juste ; sans cette marge une image sur deux ratait le seuil
      et la pose ne partait que 10 fois par seconde au lieu de 15 */
   if(!MULTI._mortDite&&!MULTI._retenue&&t-MULTI._envoiA>=1000/MULTI.HZ-8){
-    MULTI._envoiA=t; MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); MULTI.mes.envoyes++;
+    MULTI._envoiA=t; if(MUO_ALLOC){ const o9=MULTI._etatO||(MULTI._etatO={t:'etat',ts:0,e:new Array(12)}); o9.ts=Math.round(t); MULTI.pose(o9.e); MULTI.dire(o9); } else MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); /* l'état envoyé est réutilisé (dire l'écrit tout de suite, ne garde jamais un 'etat') */ MULTI.mes.envoyes++;
   }
   MULTI.montrer(t);
   { const dt9=MULTI._imgT?Math.max(0,Math.min(.1,(t-MULTI._imgT)/1000)):0; MULTI._imgT=t; try{ MULTI.aspirer(dt9); }catch(e){} }
@@ -716,6 +728,17 @@ MULTI._rAF=function(){ /* sa propre cadence : elle ne tourne que pendant une cou
   MULTI._nFilet=(MULTI._nFilet|0)+1;
   try{ MULTI.image(); }catch(e){ console.warn('MULTI.image',e); }
 };
+/* ===== LE FILET SANS RÉVEIL À CHAQUE RAFRAÎCHISSEMENT (13/12/2026, petites pistes multi : « filetraf », audit perf multi, piste 11) =====
+   Le rappel rAF du filet réveillait la page à chaque rafraîchissement (120×/s en ProMotion) pour, presque toujours, revenir tout de suite : loop fait déjà
+   MULTI.image. Une minuterie de 100 ms suffit : elle ne prend le relais que si loop n'est pas passée depuis 120 ms (chargement, voile, portail), comme avant.
+   Page cachée : rien (le rAF d'avant ne tournait pas non plus). `?sans=filetraf` (ou `?multiraf=1`) : le rAF d'avant. */
+MULTI._filet=function(){
+  if(!MULTI.on){ MULTI._tour=false; clearInterval(MULTI._filetId); MULTI._filetId=0; return; }
+  MULTI._nRaf=(MULTI._nRaf|0)+1;
+  if(document.hidden||performance.now()-(MULTI._imgLoop||0)<120)return;
+  MULTI._nFilet=(MULTI._nFilet|0)+1;
+  try{ MULTI.image(); }catch(e){ console.warn('MULTI.image',e); }
+};
 /* ===== LA SECONDE CHANCE DE LA 1re MINUTE (13/12/2026, pistes SURVIVANT 45 : « chute à 0:30 = 8e place sèche, 30 s d'attente pour 30 s de jeu ») =====
    Avant la 1re explosion du couperet, UNE chute par course est rattrapée par le bouclier de la seconde chance du solo (chanceProtege, seconde-chance.js) :
    la caisse repart sur la route, en arrière (CH_RECUL), et clignote 1 s. La distance du classement garde son maximum : c'est le terrain perdu qui coûte.
@@ -758,6 +781,9 @@ MULTI.nitroSurvie=function(){
   try{ const mx=(ENGINE_TIERS[engTier]||ENGINE_TIERS[0]).res||2; nitroX=Math.min(2,nitroX+.35*mx); try{ nbPrend('x'); }catch(e){} try{ hap([15,30,15]); }catch(e){} return true; }catch(e){ return false; }
 };
 const MULTI_RAF_AVANT=/[?&]multiraf=1\b/.test(location.search);
+/* (13/12/2026, petites pistes multi) les interrupteurs : `?sans=horspiste` (rivales vivantes hors piste gardées en scène, pièces non figées), `?sans=allocmulti`
+   (tableaux neufs à chaque image et à chaque état), `?sans=filetraf` (le filet en rAF) */
+const MUO_HORS=!/[?&]sans=[^&]*horspiste/.test(location.search), MUO_ALLOC=!/[?&]sans=[^&]*allocmulti/.test(location.search), MUO_FILET=!/[?&]sans=[^&]*filetraf/.test(location.search);
 /* (13/12 soir) dbgBotsHabits() : chaque bot de la salle, son pseudo affiché, sa classe, sa voiture, sa peinture et ses ailes (MULTI.habitBot) ;
    dbgBotsHabits('S', 40) : 40 habits tirés au hasard dans la classe S (la répartition, sans salle) */
 window.dbgBotsHabits=function(classe,n){
@@ -769,7 +795,7 @@ window.dbgBotsHabits=function(classe,n){
 };
 window.dbgMulti=function(){
   if(arguments[0]==='images')return {loop:MULTI._nLoop|0,filet:MULTI._nFilet|0,rappels:MULTI._nRaf|0};
-  const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff}; }
+  const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff&&A.aff.slice()}; }
   return {on:MULTI.on,spect:MULTI.spect?{id:MULTI.spect.id,nitro:+(MULTI.spect.nk||0).toFixed(2),fov:+camera.fov.toFixed(1),dist:Math.round(MULTI.spect.dist||0)}:null,lien:MULTI.etatLien,url:MULTI.url,moi:MULTI.moi,phase:MULTI.salle&&MULTI.salle.phase,graine:MULTI.graine,zone:runStats.zones|0,palier:(MULTI.palier0|0)+1,moteur:engTier+1,essai:(MULTI.E&&MULTI.E.essai)||null,
           carte:MULTI.tirage[0]&&MULTI.tirage[0].carte,decalage:Math.round(MULTI.decalage),rtt:MULTI.rtt,retenue:MULTI._retenue,envoyes:MULTI.mes.envoyes,etats:MULTI.mes.etats,muets:MULTI.mes.muets|0,autres:a,
           jeu:{parti:started,fini:gameOver,pause:paused,mode:mode,kmh:Math.round(vKmh()),pose:(started?MULTI.pose().slice(0,5).map(function(x){ return Math.round(x*10)/10; }):null)}};
