@@ -36,3 +36,13 @@ Mesuré sur l'iPhone ce soir : juste après l'installation, « prêt en 30,1 s :
 
 ## 8. `opti-outils-banc` — petits outils (Opus, rapide)
 `outils/banc-perf/lire-banc.sh` et `lire-vol.sh` prennent le premier dossier localStorage de l'app, qui est maintenant celui d'AdMob : choisir celui qui contient `cashcarErr`, et accepter aussi l'app de mesure `com.sachaberes.carcash.banc`. Puis la tâche 5 (banc iPhone du Survivant) si personne ne l'a prise.
+
+## FILE DU MAC (gérée par la session principale, 22 h 30)
+Les tâches 6 et 7 sont pour le Ryzen (banc Chrome possible). La tâche 8 (et la 5) demande un Mac (xcrun, Xcode) : prise par le Mac.
+À LA TOUTE FIN de chaque tâche du Mac (après le commit et la poussée de sa branche) : `touch ~/cash-car/.fini-sessions/<nom-de-la-branche>`.
+
+## 9. `opti-multi-loin` — pistes multi 2, 3 et 5 (multi-depart.js est libre maintenant)
+AUDIT-PERF-MULTI : piste 2 (au-delà de ~220 m, la rivale ne va plus au GPU, le point de couleur DOM la montre déjà ; `?sans=lodbrume`), piste 3 (ombres des rivales coupées au loin, mesurer d'abord avec `dbgDessinAutres()` ; `?sans=ombreloin`), piste 5 (étiquettes et points de couleur : opacité arrondie au dixième, points à 15 i/s au loin, `multi-depart.js:852/863`, `multi.css:177` ; `?sans=etiqlegere`). Le LOD lointain de Fable est déjà là (`?sans=lodloin`) : ne pas le casser. Banc : `node outils/multi/banc-perf-multi.cjs --appels=18` avec `NODE_PATH=/Users/sachaberes/cash-car/multi-mobile/serveur-multi/node_modules` et des ports à soi, sous le verrou.
+
+## 10. `opti-verif-lod` — voir le LOD lointain à l'œil (banc Chrome, captures)
+Au banc Chrome format iPhone (`?tel=1`, Survivant à 8 : `?dev=1&lecon=non&plaque=0&essai=1&palier=1&carte=nuages&bots=7&tel=1`, serveur local comme en 9), faire des captures d'une rivale qui passe la barre des 100 m (avec et sans `?sans=lodloin`), vérifier la teinte (la peinture doit être la même, pas blanche, pas trop sombre ; réglage `?lodteinte=`) et que le saut ne se voit pas. Corriger seulement si c'est clairement faux. Mettre les captures dans `passation/captures-lod/` et 5 lignes de constat dans `passation/OPTIMISATION-ULTIME.md`.
