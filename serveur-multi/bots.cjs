@@ -160,8 +160,10 @@ function pilote(o){
      ligne droite du même point — les bots roulaient les uns dans les autres, et dans la caisse du joueur. Décalés dans le temps, ils restent
      exactement sur leur route, à la file. Plus de bots que de traces : la même course resservie est décalée elle aussi (retard()). */
   /* o.trace : la course voulue pour ce bot (son rang dans la route), quand le serveur les distribue par classe ; le décalage reste celui de son index */
-  if(o.trace!=null&&o.trace>=0&&o.trace<n)return rejoue(R.bots[o.trace|0],retard(i));
-  return rejoue(R.bots[choix?choix[i%n]:i%n],retard(i));
+  /* (2026-12-13) o.retard : l'heure de son lâcher décidée par son TEMPÉRAMENT (temperament.cjs : les parfaits d'abord, un faux départ 1,2 s plus tard) ; sinon son rang × 0,35 s */
+  const ret=(typeof o.retard==='number'&&o.retard>=0&&isFinite(o.retard))?o.retard:retard(i);
+  if(o.trace!=null&&o.trace>=0&&o.trace<n)return rejoue(R.bots[o.trace|0],ret);
+  return rejoue(R.bots[choix?choix[i%n]:i%n],ret);
 }
 
 /* ===== LE RELAIS DE TRACES (13/12/2026, pistes SURVIVANT : « des bots qui ont l'air humains », pistes 3, 4, 10, 11, 13, 15, 16, 21, B7) =====
