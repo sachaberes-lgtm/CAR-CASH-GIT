@@ -299,9 +299,9 @@ const CARS=[
  /* · */
  /* · */
  /* · */
- {name:'LA SYMPHONIE',shape:'symphonie',color:0xb0145f,accent:0xe0b04a,maxKmh:600,accel:66,turn:3.5,h:1.19,w:2.02,l:4.50,spoiler:0,rar:'mythique',classe:'S', // 97 — CLASSE S : la supercar à V10 de 2010, nacre rose, carbone et OR — la seule MYTHIQUE du jeu (classe-s-symphonie.js)
+ {name:'LA SYMPHONIE',shape:'symphonie',color:0xb0145f,accent:0xe0b04a,maxKmh:600,accel:66,turn:3.5,h:1.19,w:2.02,l:4.50,spoiler:0,rar:'legendaire',classe:'S', // 97 — CLASSE S : la supercar à V10 de 2010, nacre rose, carbone et OR (classe-s-symphonie.js)
   fx:{jet:0xff3ec8,core:0xffe7a0,trail:[1.65,.50,1.30],light:0xff4ab0},
-  desc:'Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.'},
+  desc:'Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : elle se mérite.'},
 ];
 // ---- VALEUR D'UNE PIÈCE — UNE ENTRÉE PAR PALIER MOTEUR (30) ---------------------------------
 // ⚠ Cette table est indexée par `engTier` depuis que les PIÈCES portent la progression, mais elle

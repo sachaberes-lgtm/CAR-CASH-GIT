@@ -12,7 +12,6 @@ const FETE_CFG={ /* k=charge ms · d=durée totale ms · r=rayons · c=confettis
   exotique:  {k:450, d:3000,r:10,c:50, e:40, o:1,f:1,b:0, n:4, s:.18,st:2},
   epique:    {k:800, d:4300,r:16,c:110,e:90, o:2,f:2,b:5, n:6, s:.4, st:3},
   legendaire:{k:1200,d:6000,r:24,c:200,e:170,o:3,f:3,b:9, n:8, s:.7, st:4},
-  mythique:  {k:1500,d:7000,r:32,c:280,e:240,o:4,f:3,b:13,n:10,s:.9, st:5},
   infini:    {k:1800,d:8000,r:40,c:360,e:320,o:5,f:4,b:17,n:12,s:1.1,st:6}};
 const FETE_CSS='#feteCaisse{position:fixed;inset:0;z-index:99990;pointer-events:none;overflow:hidden;--fc:#ffd75e}'
  +'#feteCaisse.sort{animation:feteOut .6s ease-in forwards}'

@@ -198,5 +198,5 @@ const CAR_UNLOCK=[
   /* · */
   /* · */
   /* · */
-  {k:'classe',v:6}, // 97 — CLASSE S : LA SYMPHONIE (mythique)
+  {k:'classe',v:6}, // 97 — CLASSE S : LA SYMPHONIE
 ]
