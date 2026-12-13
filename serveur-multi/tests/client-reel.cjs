@@ -18,7 +18,9 @@ const IPS=A.ips||30;                 /* images du jeu par seconde : 30 suffit au
 const dire=function(o){ try{ process.send(o); }catch(e){} };
 const tCharge=Date.now();
 const {creer}=require(path.join(__dirname,'..','..','ml','reel','jeu-reel.js'));
-const J=creer({silence:true,query:A.allege?'&allege=1':''});
+/* (13/12, session REPARER LE BANC) `tempsReel` : depuis l'horloge virtuelle de ml/reel (22/11), les minuteries et la Date du jeu sont
+   virtuelles par défaut. Un client du multi joue contre un vrai serveur : il lui faut celles de Node, comme avant (prise, ping, veille, « chargé »). */
+const J=creer({silence:true,tempsReel:true,query:A.allege?'&allege=1':''});
 J.g.sandbox.WebSocket=WS;
 /* (2026-12-12, M22) UN RÉSEAU LENT SIMULÉ : `latence` ms dans chaque sens (ce que le jeu envoie part en retard, ce qu'il reçoit arrive en retard), pour mesurer
    l'affichage des autres dans les conditions du tunnel (141 ms d'un joueur à l'autre, mesuré le 12/12) et pas seulement sur ce PC */

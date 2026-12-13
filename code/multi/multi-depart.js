@@ -25,7 +25,7 @@
    multi-ecrans.js (chargement, présentation, noms des bots) ; serveur-multi/serveur.cjs (decompteMs : 12 s, la présentation puis les cinq feux ; environ 6,5 s dès la 2e course
    de la session, `chercher{court}` — le jeu n'a rien à régler : la présentation boucle jusqu'à l'heure des feux, qui suit t0).
    LES CAISSES DES AUTRES (MULTI.maille, remplacée ici) : une silhouette basse à la couleur et aux cotes de leur voiture (le vrai modèle reste à faire).
-   Les bots enregistrés partent tous du même point : on les montre sur leur case, puis ils glissent vers leur trace en 2,5 s après leur départ.
+   Les bots enregistrés partent tous du même point : on les montre sur leur case, puis ils glissent vers leur trace en 6,5 s après leur départ (D.GLISSE), même ceux des cases du bord.
    window.dbgDepart() : l'état ; dbgDepart('route') : la forme des 250 premiers mètres (cap et dénivelé) ; dbgDepart('air') : brume, exposition, bloom, ciel, nuages, lumières ;
    dbgDepartSans() : la liste des pièces du décor, dbgDepartSans('1',true) en cache une, dbgDepartSans('decor',true) tout, dbgDepartSans('eclat',k) règle leur valeur (D.ECLAT).
    (2026-12-12, passe PIXELS, Sacha : « pas en pixels… les feux rouges, ils sont ronds et ils sont en superposition » — « FIGURE et GAZ en gros, c'est nul » — « du violet dans
@@ -126,6 +126,41 @@ MULTI.D=(function(){
      matières à elle : buildCar libère les siennes à la caisse suivante), puis ma caisse est rebâtie. Sans flammes ni halos (ils sont animés pour MA caisse).
      Hors du chargement (un joueur qui arrive en route) : la silhouette d'avant. (Le coût sur téléphone n'est pas encore mesuré.) `?silhouettes=1` la force. */
   const VRAIES={}, silhouette=MULTI.maille, SILH=/[?&]silhouettes=1\b/.test(location.search);
+  /* ===== LES CAISSES DES AUTRES SOUDÉES PAR MATIÈRE (2026-12-13, session OPTI DESSIN MULTI : « les flammes et les caisses des autres voitures ») =====
+     MESURÉ (essai à 8, PC, dbgDessinAutres) : ~20 appels de dessin par caisse d'un autre. buildCar a déjà soudé ma caisse groupe par groupe
+     (voitures/caisse-pieces.js : la carrosserie, chaque essieu à part parce que MES roues tournent), mais chez les autres RIEN ne tourne :
+     les roues, les essieux et la carrosserie sont immobiles sous le pivot des chocs. Sur le modèle (une fois par voiture, avant les copies et
+     avant les mandataires d'ombre), toutes les pièces immobiles de même matière et mêmes drapeaux sont donc soudées en UN maillage, posé
+     dans le repère du pivot (sommets en float32, normales tournées, miroirs retournés : les fonctions de caisse-pieces.js, telles quelles).
+     Restent à part : les ailes et ailerons (sortis en vol), tout ce qui est caché à la construction et ce qui est dessous, les pièces
+     transparentes ou additives (leur ordre de dessin compte), les multi-matières, les plaques. Les matières restent les mêmes objets.
+     `?soudeautres=0` : l'ancien chemin. `dbgDessinAutres()` compte les appels. */
+  const SOUDE_AUTRES=!/[?&]soudeautres=0\b/.test(location.search);
+  D.soude={lots:0,pieces:0,modeles:[]};
+  const dessins=function(R){ let n=0; const v=function(o){ if(!o.visible)return; if(o.isMesh&&!(o.userData&&o.userData.mobaOmbre))n+=Array.isArray(o.material)?Math.max(1,o.geometry.groups.length):1; o.children.forEach(v); }; v(R); return n; }; /* les appels d'une caisse entière en vue (passe de couleur) */
+  D.souder=function(PV){
+    if(!PV)return; const n0=dessins(PV); if(!SOUDE_AUTRES){ D.soude.modeles.push({avant:n0,apres:n0}); return; }
+    PV.updateMatrixWorld(true);
+    const inv=new THREE.Matrix4().copy(PV.matrixWorld).invert(), lots=new Map();
+    const visite=function(o){
+      const u=o.userData||{};
+      if(u.aileMulti||u.aileronMulti||!o.visible)return; /* animé en vol, ou caché : ni lui ni ce qu'il porte */
+      if(o!==PV&&o.isMesh&&fusSoudable(o)){
+        const m=o.material;
+        if(!m.transparent&&m.blending===THREE.NormalBlending&&m.depthWrite!==false&&o.geometry!==jetGeo&&!u.mobaOmbre&&!u.sol&&!u.plaque){
+          const k=fusCle(o)+'|'+(u.noShadow?1:0)+'|'+o.layers.mask; let L=lots.get(k); if(!L)lots.set(k,L=[]);
+          L.push([o.geometry,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),o]); } }
+      for(const ch of o.children.slice())visite(ch);
+    };
+    visite(PV);
+    for(const L of lots.values()){
+      if(L.length<2)continue;
+      const m=fusMaillage(L); if(L[0][2].userData.noShadow)m.userData.noShadow=true; m.name='soude autres'; m.geometry.userData.multiGarde=1;
+      for(const e of L){ if(e[2].parent)e[2].parent.remove(e[2]); e[0].dispose(); } /* la géométrie copiée de la pièce n'est qu'à ce modèle, jamais dessinée */
+      PV.add(m); D.soude.lots++; D.soude.pieces+=L.length;
+    }
+    D.soude.modeles.push({avant:n0,apres:dessins(PV)});
+  };
   D.vraie=function(id){
     if(VRAIES[id]!==undefined)return VRAIES[id];
     let G=null;
@@ -145,18 +180,20 @@ MULTI.D=(function(){
       /* d'où sortent ses flammes (un pot par côté, ou un seul au milieu ; aucun si la caisse ne crache pas de feu) et d'où part sa traînée (ses feux arrière) */
       G.userData.pots=(JETS.shells.length?(CAR_POT_1?[CAR_POT_C]:[CAR_POT_L,CAR_POT_R]):[]).map(function(v){ return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]; });
       G.userData.feux=CAR_FEUX.slice(0,2).map(function(v){ return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]; });
-      const dehors=[];
+      const dehors=[], memoM=new Map(); /* (13/12, OPTI DESSIN MULTI) une matière partagée par plusieurs pièces reste UNE matière dans le modèle (avant : une copie par pièce) */
       G.traverse(function(o){
         if(o.isSprite||o.isPoints||o.isInstancedMesh||o.isLight||o.isLine||(o.isMesh&&o.geometry===jetGeo)||(o.userData&&o.userData.mobaOmbre)){ dehors.push(o); return; } /* (13/12) les mandataires d'ombre de MA caisse, copiés cachés : refaits plus bas pour CE modèle */
         if(o.isMesh){
           /* (13/12, session DEBUG MULTI) la plaque : sa matière clonée partageait PLQ.tex, peinte avec MON pseudo — tous les rivaux le portaient (lisible dans les gros
              plans de la présentation). Leur plaque reste, vierge. */
           const cl9=function(m){ const c=m.clone(); if(m.onBeforeCompile){ c.onBeforeCompile=m.onBeforeCompile; if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey; } /* (13/12, DEBUG MULTI 2) three r128 : clone() perd onBeforeCompile (motif, livrée, vernis, liseré : la caisse montait BLANCHE) — le même correctif qu'au podium */ if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
-          o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(cl9):cl9(o.material);
+          const cl8=function(m){ if(o.userData&&o.userData.plaque)return cl9(m); let c=memoM.get(m); if(!c){ c=cl9(m); memoM.set(m,c); } return c; };
+          o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(cl8):cl8(o.material);
           /* (2026-12-13, optimisation multi mobile) à ce modèle, partagées par toutes ses copies : viderAutres ne les libère plus à chaque course (tout repartait au GPU au départ suivant) */
           o.geometry.userData.multiGarde=1; (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.userData.multiGarde=1; }); }
       });
       dehors.forEach(function(o){ if(o.parent)o.parent.remove(o); });
+      try{ D.souder(PV); }catch(e){ D.soudeErr=String(e&&e.message||e).slice(0,160); } { const q=D.soude.modeles[D.soude.modeles.length-1]; if(q&&q.id==null)q.id=id; } /* AVANT les mandataires d'ombre : ils sont cuits sur les pièces soudées */
       try{ if(typeof MOBA_modele==='function')MOBA_modele(G); }catch(e){} /* l'ombre de ses copies en un minimum de dessins (voitures/moba-ombre.js) */
     }catch(e){ G=null; D.vraieErr=String(e&&e.message||e).slice(0,160); }
     finally{ if(aShop9)SHOP.prev=pv9; PHOTO_USINE=pu9; }
@@ -167,7 +204,7 @@ MULTI.D=(function(){
     /* (2026-12-13, optimisation multi mobile) LE CACHE BORNÉ : les modèles ne sont plus libérés à chaque course (viderAutres les garde) ; au-delà de 12 voitures
        gardées, celles qui ne sont pas dans cette salle partent pour de bon (géométries, matières, mandataires d'ombre) — la mémoire de l'app reste bornée */
     { const k9=Object.keys(VRAIES); if(k9.length>12)k9.forEach(function(k){ if(ids.indexOf(+k)>=0||ids.indexOf(k)>=0)return; const T=VRAIES[k]; delete VRAIES[k];
-      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); (T.userData.mobaModele||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
+      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); ((typeof MOBA_mods==='function'&&MOBA_mods(T))||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
     ids.forEach(function(id){ if(CARS[id]&&!CARS[id].retire&&VRAIES[id]===undefined){ D.vraie(id); n++; } });
     if(n)try{ buildCar(CARS[level]); }catch(e){}
   };
@@ -680,12 +717,21 @@ MULTI.D=(function(){
         G.apres=null; continue; }
       if(G.bot&&!G.fini){ /* le bot glisse de sa case vers sa trace, après son lâcher (G.ret : son tempérament ; un serveur d'avant, toutes les 0,35 s) */
         if(G.apres&&M.position.equals(G.apres))M.position.sub(G.mis); /* l'image précédente n'a pas été reposée par MULTI.montrer : on retire notre décalage */
-        if(!G.off){ G.off=V().subVectors(G.p,M.position); if(G.off.lengthSq()>900)G.off.set(0,0,0); }
+        /* (2026-12-13, passation DEBUG-MULTI : « les bots des cases extérieures sautent au lieu de glisser ») le plafond était de 30 m : une case du bord est
+           à 31-34 m de la trace (24 m en travers, 23 m en long), son bot y SAUTAIT d'un coup au lâcher (mesuré : 31,6 m en une image). 80 m : toutes les
+           cases glissent ; au-delà, ce n'est plus la grille (une trace sur une autre piste), on ne glisse pas. G.offH : la glissade part de là où il quitte sa case. */
+        if(!G.off){ G.off=V().subVectors(G.p,M.position); G.off0=G.off.length(); G.offH=h; if(G.off.lengthSq()>6400){ G.off.set(0,0,0); G.offCoupe=true; } }
         let lev=0; try{ lev=D.botElan(G,M,h,t0); }catch(e){}
-        const w=1-doux((h-(t0+(G.ret!=null?G.ret:(G.ib+1)*D.DEC)))/D.GLISSE);
+        const w=1-doux((h-Math.max(G.offH,t0+(G.ret!=null?G.ret:(G.ib+1)*D.DEC)))/D.GLISSE);
         if(w<=0&&!lev){ G.fini=true; G.apres=null; continue; }
         G.mis.copy(G.off).multiplyScalar(Math.max(0,w)).addScaledVector(CA.n,lev); M.position.add(G.mis); G.apres=M.position.clone(); }
     }
+    /* dbgDepart('glisse') : ses 12 premières secondes après le GO, le plus grand bond d'une image à l'autre de l'ÉCART entre la caisse montrée et sa trace
+       (une caisse qui SAUTE au lieu de glisser ; la vitesse de la trace n'y compte pas, une image lente du navigateur si : sa durée est donnée) */
+    if(t0&&h<t0+12000)for(const id in D.grille){ const G=D.grille[id], A=MULTI.autres[id]; if(!G.bot||!A||!A.maille||!A.maille.visible||!A.aff)continue;
+      const P=A.maille.position; v1.set(P.x-A.aff[0],P.y-A.aff[1],P.z-A.aff[2]); const d=G.vuP?v1.distanceTo(G.vuP):0; if(!G.vuP)G.vuP=V(); G.vuP.copy(v1);
+      if(h>t0&&d>(G.bond||0)){ G.bond=d; G.bondH=h-t0; G.bondI=D._dbgA?now-D._dbgA:0; } }
+    D._dbgA=now;
 
     /* --- le décor : feux, drapeaux, confettis, fumée --- */
     if(D.decor){
@@ -856,6 +902,8 @@ MULTI.D=(function(){
       scene.traverse(function(o){ if(o.isLight)r.lum.push(o.type.slice(0,4)+' '+o.color.getHexString()+' '+(+o.intensity).toFixed(2)+(o.groundColor?' '+o.groundColor.getHexString():'')); });
       return r; }
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
+    if(q==='glisse')return Object.keys(D.grille).filter(function(id){ return D.grille[id].bot; }).map(function(id){ const G=D.grille[id];
+      return D.nom(id,'?')+' · case à '+(G.off0!=null?G.off0.toFixed(1)+' m de sa trace':'?')+(G.offCoupe?' (COUPÉ)':'')+' · plus grand bond '+(G.bond||0).toFixed(2)+' m à '+Math.round(G.bondH||0)+' ms (image de '+Math.round(G.bondI||0)+' ms)'; });
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
       decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,elan:+(+startBoostT).toFixed(2),
