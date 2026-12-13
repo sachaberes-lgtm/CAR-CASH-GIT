@@ -63,24 +63,39 @@
 
       <section>
         <h2>En résumé</h2>
-        <p><span class="hl">CASH CAR</span> est un jeu de course arcade entièrement
-        <strong>hors ligne</strong>, en mode solo. Il n'y a <strong>ni compte, ni serveur à nous,
-        ni backend</strong>. Quand le réseau est là, l'app fait deux choses : vérifier s'il existe une
-        nouvelle version du jeu (des fichiers publics sur GitHub, sans aucun identifiant) et afficher des
-        <strong>publicités de Google AdMob</strong>, qui collecte pour cela certaines données de votre
-        appareil (voir « Publicité » plus bas).</p>
+        <p><span class="hl">CASH CAR</span> est un jeu de course arcade qui se joue
+        <strong>hors ligne</strong> en solo. Il n'y a <strong>ni compte, ni base de données</strong>.
+        Quand le réseau est là, l'app peut faire trois choses : vérifier s'il existe une nouvelle version du jeu
+        (des fichiers publics sur GitHub, sans aucun identifiant), faire tourner le <strong>mode en ligne SURVIVANT</strong>,
+        seulement si vous le lancez (voir « Mode en ligne » plus bas), et afficher des <strong>publicités de Google AdMob</strong>,
+        qui collecte pour cela certaines données de votre appareil (voir « Publicité » plus bas).</p>
       </section>
 
       <section>
         <h2>Ce que nous collectons</h2>
-        <p><strong>Nous-mêmes : rien.</strong> Le jeu n'a ni compte ni serveur :</p>
+        <p><strong>Nous-mêmes : rien qui vous identifie.</strong> Le jeu n'a pas de compte :</p>
         <ul>
           <li>aucun nom, e-mail ou numéro de téléphone ;</li>
           <li>aucune mesure d'audience à nous, aucune télémétrie ;</li>
-          <li>le jeu se joue entièrement hors ligne (sans pub dans ce cas).</li>
+          <li>le mode solo se joue entièrement hors ligne (sans pub dans ce cas).</li>
         </ul>
-        <p>Les seules données qui quittent votre appareil sont celles que collecte le kit publicitaire
-        de <strong>Google AdMob</strong>, détaillées ci-dessous.</p>
+        <p>Les données qui quittent votre appareil sont celles du mode en ligne, quand vous y jouez, et celles que collecte
+        le kit publicitaire de <strong>Google AdMob</strong>, détaillées ci-dessous.</p>
+      </section>
+
+      <section>
+        <h2>Mode en ligne (SURVIVANT)</h2>
+        <p>Le mode SURVIVANT fait courir plusieurs joueurs ensemble. <strong>Seulement quand vous le lancez</strong>, l'app se connecte
+        à notre serveur de courses (hébergé par Render, à Francfort, dans l'Union européenne) et lui envoie :</p>
+        <ul>
+          <li>le <strong>pseudo</strong> que vous choisissez (inutile d'y mettre votre vrai nom) ; il est montré aux autres joueurs de la course ;</li>
+          <li>votre voiture, votre classe de pilote et, pendant la course, la position de votre voiture ;</li>
+          <li>les emotes que vous envoyez.</li>
+        </ul>
+        <p>Le serveur s'en sert uniquement pour former les courses et les montrer aux joueurs. Il <strong>ne garde rien</strong> :
+        une course vit dans sa mémoire et disparaît quand elle se termine. Le journal technique du serveur, chez l'hébergeur, peut
+        contenir pendant quelques jours le pseudo et le classement des courses. Votre adresse IP sert à la connexion et à limiter les abus
+        (nombre de connexions par adresse) ; nous ne l'enregistrons pas. Votre classe et vos points de pilote restent sur votre appareil.</p>
       </section>
 
       <section>
@@ -160,7 +175,7 @@
         <a href="mailto:16180contact@gmail.com">16180contact@gmail.com</a>.</p>
       </section>
 
-      <p class="updated">Dernière mise à jour : 23 novembre 2026</p>
+      <p class="updated">Dernière mise à jour : 13 décembre 2026</p>
     </div>
 
     <!-- ============ ENGLISH ============ -->
@@ -170,23 +185,39 @@
 
       <section>
         <h2>At a glance</h2>
-        <p><span class="hl">CASH CAR</span> is a fully <strong>offline</strong>, single-player
-        arcade racing game. There is <strong>no account, no server of ours, and no backend</strong>.
-        When a network is available, the app does two things: check for a new version of the game (public
-        files on GitHub, with no identifier) and show <strong>ads from Google AdMob</strong>, which collects
+        <p><span class="hl">CASH CAR</span> is an arcade racing game you play
+        <strong>offline</strong> on your own. There is <strong>no account and no database</strong>.
+        When a network is available, the app can do three things: check for a new version of the game (public
+        files on GitHub, with no identifier), run the <strong>SURVIVOR online mode</strong>, only if you start it
+        (see "Online mode" below), and show <strong>ads from Google AdMob</strong>, which collects
         some data from your device to do so (see "Advertising" below).</p>
       </section>
 
       <section>
         <h2>What we collect</h2>
-        <p><strong>We ourselves: nothing.</strong> The game has no account and no server:</p>
+        <p><strong>We ourselves: nothing that identifies you.</strong> The game has no account:</p>
         <ul>
           <li>no names, emails or phone numbers;</li>
           <li>no analytics of our own, no telemetry;</li>
-          <li>the game plays entirely offline (without ads then).</li>
+          <li>single-player mode plays entirely offline (without ads then).</li>
         </ul>
-        <p>The only data leaving your device is the data collected by the <strong>Google AdMob</strong>
-        advertising kit, detailed below.</p>
+        <p>The data leaving your device is the online mode's data, when you play it, and the data collected by the
+        <strong>Google AdMob</strong> advertising kit, detailed below.</p>
+      </section>
+
+      <section>
+        <h2>Online mode (SURVIVOR)</h2>
+        <p>SURVIVOR mode lets several players race together. <strong>Only when you start it</strong>, the app connects
+        to our race server (hosted by Render, in Frankfurt, in the European Union) and sends it:</p>
+        <ul>
+          <li>the <strong>nickname</strong> you choose (no need to use your real name); it is shown to the other players in the race;</li>
+          <li>your car, your driver class and, during the race, your car's position;</li>
+          <li>the emotes you send.</li>
+        </ul>
+        <p>The server uses this only to set up races and show them to the players. It <strong>keeps nothing</strong>:
+        a race lives in its memory and disappears when it ends. The server's technical log, at the hosting provider, may
+        contain race nicknames and rankings for a few days. Your IP address is used for the connection and to limit abuse
+        (number of connections per address); we do not record it. Your driver class and points stay on your device.</p>
       </section>
 
       <section>
@@ -264,7 +295,7 @@
         <a href="mailto:16180contact@gmail.com">16180contact@gmail.com</a>.</p>
       </section>
 
-      <p class="updated">Last updated: November 23, 2026</p>
+      <p class="updated">Last updated: December 13, 2026</p>
     </div>
 
   </main>
