@@ -180,12 +180,15 @@ PILOTE.courseEnCours=function(){
 /* la course perdue sans être jugée (appli fermée en course) : la dernière place, ses points seulement (ni prime ni pièces) */
 PILOTE.jugerAbsent=function(){
   const P=PILOTE.etat(),ec=P.ec; if(!ec||typeof ec!=='object')return null;
-  P.ec=0; if(Date.now()-(+ec.t||0)>7*86400000){ SAVE.flush(); return null; } /* trop vieux : on oublie */
-  const c0=P.c|0,p0=P.p|0,d=PILOTE.points(c0,ec.n,ec.n); let c=c0,p=p0+d; const b0=P.b|0;
+  P.ec=0; if(Date.now()-(+ec.t||0)>7*86400000){ delete SAVE.d.piloteEnCours; SAVE.flush(); return null; } /* trop vieux : on oublie */
+  /* (13/12, DEBUG MULTI 3) la place gardée par « LA PLACE PERDUE COMPTE » (le dernier des vivants au moment où l'appli est tuée) plutôt que la dernière ;
+     elle est consommée ici, une seule fois : le jugement de 4 s plus bas ne trouve plus rien (avant : les deux auraient compté) */
+  const pe9=SAVE.d.piloteEnCours; let r9=ec.n; if(pe9&&typeof pe9==='object'&&pe9.r>0)r9=Math.max(1,Math.min(ec.n,pe9.r|0)); delete SAVE.d.piloteEnCours;
+  const c0=P.c|0,p0=P.p|0,d=PILOTE.points(c0,r9,ec.n); let c=c0,p=p0+d; const b0=P.b|0;
   if(b0>0)P.b=b0-1;
   if(p<0&&c>0&&p0<=0&&b0>0)p=0; else if(p<0&&c>0&&p0<=0){ c--; p=PILOTE.CHUTE; P.b=PILOTE.BOUCLIER_CHUTE; } else if(p<0)p=0;
   P.c=c; P.p=Math.min(c===5?PILOTE.PLAFOND_S:PILOTE.MONTEE-1,p); P.n=(P.n|0)+1; P.sp=0; SAVE.flush();
-  return {c0:c0,p0:p0,c:c,p:P.p,d:d,n:ec.n};
+  return {c0:c0,p0:p0,c:c,p:P.p,d:d,n:ec.n,r:r9};
 };
 setTimeout(function(){ try{ if(!MULTI.on){ const r=PILOTE.jugerAbsent(); if(r)PILOTE.absentVu=r; } }catch(e){ console.warn('PILOTE absent',e); } },0);
 (function(){
@@ -237,8 +240,13 @@ setTimeout(function(){ try{ if(!MULTI.on){ const r=PILOTE.jugerAbsent(); if(r)PI
 PILOTE.enCourse=function(){ const c=MULTI.course; return !!(c&&!c._jugee&&c.publique===true&&c.t0>0&&MULTI.heure()>=c.t0); };
 PILOTE.nVoit=function(){ return (MULTI.course&&MULTI.course.ordre&&MULTI.course.ordre.length)||1; };
 PILOTE.rangEstime=function(){ let v=1; for(const id in MULTI.autres){ if(MULTI.autres[id].vivant)v++; } return Math.max(1,Math.min(PILOTE.nVoit(),v)); };
-PILOTE.suspens=function(){ try{ if(!PILOTE.enCourse()||RUNX.prive)return; SAVE.d.piloteEnCours={n:PILOTE.nVoit(),r:PILOTE.rangEstime(),t:Date.now()}; SAVE.flush(); }catch(e){} };
-PILOTE.jugerPerdue=function(){ try{ if(PILOTE.enCourse()&&!RUNX.prive)PILOTE.juger(PILOTE.rangEstime(),PILOTE.nVoit()); }catch(e){ console.warn('PILOTE perdue',e); } };
+PILOTE.suspens=function(){ try{ if(!MULTI.on||!MULTI.moi||!PILOTE.enCourse()||RUNX.prive)return; /* (13/12, DEBUG MULTI 3) le lien perdu pendant le décompte : plus de course à garder en suspens */ SAVE.d.piloteEnCours={n:PILOTE.nVoit(),r:PILOTE.rangEstime(),t:Date.now()}; SAVE.flush(); }catch(e){} };
+/* (13/12, DEBUG MULTI 3) UNE COURSE PERDUE PAR LE RÉSEAU COMPTAIT COMME UNE VICTOIRE : « perdu » (8 essais sans réponse, jeton refusé, salle fermée) arrive APRÈS
+   MULTI.arreter(), qui vide MULTI.autres : rangEstime() rendait 1, et PILOTE.juger(1,n) donnait les points, la prime et la série du 1er (reproductible en mode
+   avion). La place est maintenant figée à l'entrée d'arreter, tant que les autres sont encore là. */
+PILOTE._rangFige=0;
+PILOTE.jugerPerdue=function(){ try{ if(PILOTE.enCourse()&&!RUNX.prive)PILOTE.juger(!MULTI.on&&PILOTE._rangFige>0?PILOTE._rangFige:PILOTE.rangEstime(),PILOTE.nVoit()); }catch(e){ console.warn('PILOTE perdue',e); } };
+(function(){ const a0=MULTI.arreter; MULTI.arreter=function(){ try{ PILOTE._rangFige=MULTI.on?PILOTE.rangEstime():PILOTE._rangFige; }catch(e){} return a0.apply(this,arguments); }; })();
 (function(){
   const f0=MULTI.sur.feu,e0=MULTI.sur.elimine,p0=MULTI.sur.perdu,q0=MULTI.quitter;
   MULTI.sur.feu=function(m){ if(m&&m.t0>0)setTimeout(PILOTE.suspens,Math.max(0,m.t0-MULTI.heure())+300); if(typeof f0==='function')return f0(m); };

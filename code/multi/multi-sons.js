@@ -413,7 +413,9 @@
       try{ if(S.ac)taire(); }catch(e){}
       let dl=0; try{ const E=MULTI.E; if(E&&E.verdictA)dl=Math.max(0,E.verdictA+1800-Date.now())/1000; }catch(e){}
       S.finRang=rang; S.finN=nC;
-      if(typeof MULTI.podiumPuis==='function'&&nC>=2&&rang===1){
+      /* (13/12, DEBUG MULTI 3) le 2e (course à 3 au moins) et le 3e (à 4 au moins) ont aussi leur podium, la version courte : la fanfare l'attend de même
+         (avant : elle sonnait tout de suite, puis une 2e fois sur le bloc) */
+      if(typeof MULTI.podiumPuis==='function'&&nC>=2&&(rang===1||(rang===2&&nC>=3)||(rang===3&&nC>=4))){
         /* (2026-12-13) LE PODIUM vient d'abord (après le verdict) : la fanfare l'attend — elle sonnera sur mon bloc. Le secours : si aucun podium ne s'est
            ouvert 2,5 s après le moment prévu (pas de WebGL…), elle part quand même. (2026-12-13 soir) Le podium ne se joue plus que QUAND JE GAGNE
            (multi-podium.js refait) : perdu, la fin sonne tout de suite avec le classement, comme avant le podium — elle n'attend plus 2,5 s un podium qui ne vient pas */
@@ -439,7 +441,7 @@
     else if(n==='aspiration'){ note('aspiration'); if(pret())banque('plus.vite',{vol:-10}); }
     else if(n==='emote'){ note('emote',a&&a.k); if(pret())banque('ui.bip',{vol:-12}); }
     else if(n==='annule'){ note('annule'); recherche(false); S.nJ=0; grilleCoupe(); if(pret())banque('ui.retour',{vol:-3}); }
-    else if(n==='erreur'||n==='perdu'){ if(n==='perdu')try{ MULTI.sonSolo=!!(started&&!gameOver); }catch(e){} /* (2026-12-13) « ta partie continue en solo » : l'écran de mort du solo reparle (multiCache, gameplay/frole-contrats.js) */ note('erreur',a||''); recherche(false); grilleCoupe(); if(pret())banque('ui.erreur',{vol:-2}); }
+    else if(n==='erreur'||n==='perdu'){ tempo(true); /* (13/12, DEBUG MULTI 3) la partie continue en solo : la bande ne reste pas accélérée (×1,08) jusqu'à la mort */ if(n==='perdu')try{ MULTI.sonSolo=!!(started&&!gameOver); }catch(e){} /* (2026-12-13) « ta partie continue en solo » : l'écran de mort du solo reparle (multiCache, gameplay/frole-contrats.js) */ note('erreur',a||''); recherche(false); grilleCoupe(); if(pret())banque('ui.erreur',{vol:-2}); }
   };
 
   /* ===== LA MUSIQUE MONTE (13/12/2026, pistes SURVIVANT 35 : « tempo plus rapide à 4, encore à 2 ») =====

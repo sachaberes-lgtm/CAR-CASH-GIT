@@ -10,12 +10,13 @@ const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=re
 const opt={};for(const a of process.argv.slice(2)){const m=/^--([a-zA-Z0-9]+)=(.*)$/.exec(a);if(m)opt[m[1]]=m[2];}
 const PORT=+(opt.port||8813),CDP=+(opt.cdp||9617),ORIENT=opt.orient||'portrait',TAG=opt.tag||ORIENT;
 const W=ORIENT==='paysage'?844:390,H=ORIENT==='paysage'?390:844;
-const CHROME='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+/* (13/12, DEBUG MULTI 3) Chrome du Mac, de Windows ou de Linux, ou celui de CHROME=… */
+const CHROME=process.env.CHROME||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'google-chrome');
 const PH=opt.photos||path.join(process.cwd(),'.banc-verif','photos'); /* photos hors du dépôt suivi (.banc-verif/ est à ignorer : .git/info/exclude) */fs.mkdirSync(PH,{recursive:true});
 const dort=ms=>new Promise(r=>setTimeout(r,ms));
 const getJson=u=>new Promise((ok,ko)=>http.get(u,r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});}).on('error',ko));
 const putJson=u=>new Promise((ok,ko)=>{const r=http.request(u,{method:'PUT'},r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});});r.on('error',ko);r.end();});
-const enfants=[];function tueTout(){for(const c of enfants){try{process.kill(-c.pid,'SIGKILL');}catch(e){}}enfants.length=0;}
+const enfants=[];function tueTout(){for(const c of enfants){try{if(process.platform==='win32')require('child_process').spawnSync('taskkill',['/F','/T','/PID',String(c.pid)],{stdio:'ignore'});else process.kill(-c.pid,'SIGKILL');}catch(e){}}enfants.length=0;}
 process.on('exit',tueTout);process.on('SIGINT',()=>{tueTout();process.exit(2);});
 const journal=[],erreurs=[],consoleErr=[];let nPh=0;
 const note=(k,v)=>{journal.push([k,v]);console.log('·',k,typeof v==='string'?v:JSON.stringify(v));};

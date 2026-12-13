@@ -65,7 +65,7 @@ MULTI.planifier=function(graine,carte,palier){ /* le plan des zones, le même ch
 /* LA ROUTE ET LES RÈGLES D'UNE COURSE À PLUSIEURS, posées avant de bâtir la piste : la graine et le plan des zones de la salle (MULTI.planifier),
    ni départ avancé ni seconde chance. MULTI.arreter() rend le solo. */
 MULTI.poserRoute=function(){
-  MULTI.on=true; MULTI._mortDite=false; MULTI._elimineVu=false; MULTI._chanceMu=false; MULTI.aspK=0; MULTI._imgT=0; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
+  MULTI.on=true; MULTI._mortDite=false; MULTI._mortMsg=null; MULTI._elimineVu=false; MULTI._chanceMu=false; MULTI.aspK=0; MULTI._imgT=0; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
   try{ plqRepeint(); }catch(e){} /* la plaque au pseudo (MULTI.plaque) */
   if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; MULTI._survArme=SURV.armed; }
   PREB.on=false; CHANCE.on=false;
@@ -240,6 +240,7 @@ MULTI.quitter=function(){ /* quitte la salle et ferme le lien */
    Les autres éliminés pendant la coupure sont relus dans la salle (relireSalle). Banc : serveur-multi/tests/reprise.cjs. */
 MULTI.rattraper=function(m){
   const S=m.salle,C=m.course,moi=MULTI.moi&&MULTI.moi.id;
+  const vivAvant={}; for(const id in MULTI.autres)vivAvant[id]=MULTI.autres[id].vivant!==false; /* (13/12, DEBUG MULTI 3) qui je croyais vivant avant la coupure */
   MULTI.relireSalle(S);
   if(!MULTI._annule){
     const meme=function(c){ return !!(c&&MULTI.course&&(c.n!=null&&MULTI.course.n!=null?c.n===MULTI.course.n:c.graine===MULTI.course.graine)); };
@@ -247,7 +248,15 @@ MULTI.rattraper=function(m){
     else if(C&&!meme(C))MULTI.recu(Object.assign({t:'depart'},C));
     else if(C){
       if(C.t0>0&&!(MULTI.course.t0>0)){ MULTI.course.t0=C.t0; MULTI.appel('feu',{t:'feu',t0:C.t0}); } else if(C.t0>0)MULTI.course.t0=C.t0;
+      /* (13/12, DEBUG MULTI 3) l'heure du prochain couperet (un répit a pu la repousser pendant la coupure) ; les AUTRES éliminés pendant la coupure sont rejoués
+         (avant : le HUD disait encore « 6/8 EN VIE » et la colonne d'attente les oubliait, seul A.vivant était relu) */
+      if(C.prochain!=null&&isFinite(+C.prochain))MULTI.course._prochain=+C.prochain;
+      if(S.phase==='course'&&MULTI.on){ let v0=0; (S.joueurs||[]).forEach(function(x){ if(x.vivant)v0++; });
+        (S.joueurs||[]).filter(function(x){ return x.id!==moi&&!x.vivant&&vivAvant[x.id]; }).sort(function(a,b){ return (b.rang|0)-(a.rang|0); })
+          .forEach(function(x){ MULTI.recu({t:'elimine',id:x.id,rang:x.rang|0,cause:x.cause||'deconnexion',vivants:v0}); }); }
       const J=(S.joueurs||[]).find(function(x){ return x.id===moi; });
+      /* (13/12, DEBUG MULTI 3) ma « mort » envoyée dans une prise ouverte mais déjà morte (le lien muet) s'est perdue : le serveur me croit vivant. On la redit. */
+      if(J&&J.vivant&&S.phase==='course'&&MULTI.on&&MULTI._mortDite&&MULTI._mortMsg)MULTI.dire(MULTI._mortMsg);
       if(J&&!J.vivant&&S.phase==='course'&&MULTI.on&&!MULTI._elimineVu){ let v=0; S.joueurs.forEach(function(x){ if(x.vivant)v++; }); MULTI.recu({t:'elimine',id:moi,rang:J.rang|0,cause:J.cause||'deconnexion',vivants:v}); }
     }
     else if(MULTI.on&&(S.phase==='attente'||S.phase==='fin')){ /* plus de course et pas de « fin » à rejouer : on rend le solo, classé d'après la salle */
@@ -285,7 +294,8 @@ MULTI.marquerBots=function(l){ if(Array.isArray(l))for(const j of l){ if(j&&type
    du chargement (D.charge, appelé tout de suite) ne savait plus la classe des bots et montrait une autre voiture que celle de la course */
 MULTI.relireSalle=function(m){
   if(!m||!Array.isArray(m.joueurs))return;
-  for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.bot=j.bot; A.connecte=j.connecte!==false; A.ping=j.ping; A.classe=j.classe||null; A.alea=j.alea>>>0; A.voiture=(j.bot&&j.classe)?MULTI.voitureDeClasse(j.classe,A.alea):j.voiture; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant; }
+  for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.bot=j.bot; A.connecte=j.connecte!==false; A.ping=j.ping; A.classe=j.classe||null; A.alea=j.alea>>>0; A.voiture=(j.bot&&j.classe)?MULTI.voitureDeClasse(j.classe,A.alea):j.voiture; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant;
+    if(j.bot&&j.classe){ const VA=MULTI._voitAlea||(MULTI._voitAlea={}); if(!(A.alea in VA)&&Object.keys(VA).length>240)MULTI._voitAlea={}; MULTI._voitAlea[A.alea]=A.voiture; } } /* (13/12, DEBUG MULTI 3) la caisse d'un bot par son alea : l'écran de fin la retrouve après arreter() */
 };
 MULTI.recu=function(m){
   try{ if(m.t==='salle')MULTI.marquerBots(m.joueurs); else if(m.t==='bienvenue'&&m.salle)MULTI.marquerBots(m.salle.joueurs); else if(m.t==='fin')MULTI.marquerBots(m.classement); }catch(e){}
@@ -323,7 +333,11 @@ MULTI.recu=function(m){
     /* (13/12/2026, pistes SURVIVANT 22/34, 23) les emotes et le lien d'un pilote : multi-emotes.js et multi-ecrans.js s'y abonnent */
     case 'emote': MULTI.appel('emote',m); return;
     case 'lien': { const A=MULTI.autres[m.id]; if(A)A.connecte=!!m.ok; MULTI.appel('lienPilote',m); return; }
-    case 'annule': MULTI._annule=false; MULTI.moi=null; MULTI.salle=null; MULTI.appel('annule',m); return; /* (12/12) la recherche d'une partie publique est rendue : MULTI.sur.annule */
+    case 'annule': { const seul9=MULTI._annule; MULTI._annule=false; MULTI.moi=null; MULTI.salle=null;
+      /* (13/12, DEBUG MULTI 3) la recherche rendue et rien de neuf demandé depuis : la prise se ferme (avant : la veille pinguait toutes les 4 s jusqu'à la fin de
+         la session et tenait éveillé le serveur gratuit). Une nouvelle demande partie entre-temps (_annule remis à faux) garde la prise. */
+      if(seul9){ const w9=MULTI.lien; MULTI.lien=null; clearInterval(MULTI._ping); if(w9)try{ w9.close(); }catch(e){} MULTI.etatLien='ferme'; MULTI._file=[]; }
+      MULTI.appel('annule',m); return; } /* (12/12) la recherche d'une partie publique est rendue : MULTI.sur.annule */
     case 'feu': if(MULTI._annule)return; if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
     case 'etats':
       for(const x of m.l){
@@ -512,7 +526,7 @@ MULTI.image=function(){
     MULTI._mortDite=true;
     /* (13/12/2026, pistes SURVIVANT 31 : « SORTI PAR X ») celui qui m'a choqué il y a moins de 3 s est dit au serveur, qui le répète à tous dans `elimine` */
     const o9={t:'mort',cause:mode==='boom'?(mortCause||'chute'):'abandon'},C9=MULTI.C&&MULTI.C.dernier; if(C9&&C9.avec&&t-(C9.a||0)<3000&&o9.cause!=='abandon')o9.par=C9.avec;
-    MULTI.dire(o9); MULTI.appel('mort',mortCause||'');
+    MULTI._mortMsg=o9; MULTI.dire(o9); MULTI.appel('mort',mortCause||'');
   }
   /* −8 ms : à 30 images/s (téléphone au frais), deux images font 66,7 ms tout juste ; sans cette marge une image sur deux ratait le seuil
      et la pose ne partait que 10 fois par seconde au lieu de 15 */
@@ -529,6 +543,9 @@ MULTI.image=function(){
      que sur la piste qu'on a bâtie (A.vu) : quand la suivie la quitte, la caméra passe au plus avancé de ceux qu'on voit encore ; s'il n'y en a plus,
      l'écran garde l'image et le classement en direct. */
 MULTI.pauseRefusee=function(){
+  /* (13/12, DEBUG MULTI 3) pendant la grille et les feux (la retenue) : l'appui est avalé. Avant, il ouvrait la feuille PAUSE du solo et, au GO, la caisse
+     partait (gaz auto) sous la feuille ; REPRENDRE pendant les feux relançait même un « GO ! » qui re-pausait la course. */
+  if(MULTI.on&&MULTI._retenue&&started&&!gameOver)return true;
   if(!MULTI.on||!started||gameOver||mode==='boom'||MULTI._retenue||!MULTI.sur.abandon)return false;
   MULTI.appel('abandon'); return true;
 };
