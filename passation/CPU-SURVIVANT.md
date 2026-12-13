@@ -1,0 +1,35 @@
+# CPU du Survivant à 8 (14/12/2026, session cpu-survivant, 40 min)
+
+Banc : `outils/multi/banc-perf-multi.cjs --lent=4 --profil=1 --frise=26` (Chrome du Mac sans fenêtre et muet, 390×844, `?tel=1`, 7 bots, carte nuages,
+CPU ralenti ×4 par `Emulation.setCPUThrottlingRate`). Le banc rend maintenant aussi le **temps TOTAL** des fonctions (`profil_total`), le **GC** (`gc_ms_s`)
+et `dbgCpuSurv()`. Les 26 s mesurées sont la grille (avant GO) puis le début de course (après GO). Mesures dans `outils/multi/mesures/cpusurv-*.json` (non suivi).
+
+## Le profil (avant, ×4)
+- Script ≈ 760-880 ms/s pour 30-55 images/s : **≈ 18 ms de script par image à ×4**. GC : 2 à 3,4 ms/s (négligeable).
+- **≈ 65 % du script est le dessin three.js côté CPU** (`renderer.render` 490-525 ms/s au total) : 200 appels de dessin, 553 k triangles,
+  dont 66 appels pour les nuages de la map (36 `coton` instanciés + 30 `nuages v8`). Uniformes (`Cr.upload` 76 ms/s), `renderBufferDirect`, programmes.
+- Temps PROPRE, les 10 plus chers : renderBufferDirect 51 · At (three) 43 · loop 36 · It 24 · update 22 · render 21 · updateMatrixWorld (three) 21 ·
+  bindVertexArray 19 · M 15 · multiplyMatrices 15 ms/s. Côté jeu : nxfDessine (flamme du bouton nitro) 14, scene.updateMatrixWorld 13, MULTI.D.etiquettes 10, MULTI.D.image 7.
+- Temps TOTAL (hors chaîne de rendu) : scene.updateMatrixWorld 43-62 · MULTI.D.image 40 · prebTick (pré-bâti de la piste d'en face) 40 ·
+  chaîne des scene.onBeforeRender 38 (dont cielDeuxTemps 23) · nx3Tick 24 · pisteRoute 21 ms/s.
+- Conclusion : le JS propre au Survivant est petit ; le poids est le NOMBRE d'objets dessinés et de matières (à voir avec `graphismes-plus` : moins
+  d'appels de dessin, surtout les nuages). Le pré-bâti est du travail budgété qui doit se faire (le portail) : pas touché.
+
+## Le changement (`?sans=cpusurv` = avant)
+`code/rendu/scene-ciel.js` : LES REPÈRES QUI N'ONT PAS BOUGÉ. En course à plusieurs (MULTI.on), `Object3D.updateMatrixWorld` ne recompose ni ne remultiplie
+la matrice d'un objet dont position, rotation, échelle, matrice locale, matrice monde et matrice monde du parent sont exactement celles de son dernier
+calcul (58 nombres comparés, résultat au bit près). Écritures à la main, parent bougé, `force` : recalcul comme avant ; enfants à matrixAutoUpdate faux toujours forcés.
+Hors multi : le code de three d'avant, inchangé.
+
+## Avant / après (même banc, ×4, l'un après l'autre)
+| | i/s | script ms/s | script ms/image | scene.updateMatrixWorld (total) | three updateMatrixWorld (total) | multiplyMatrices |
+|---|---|---|---|---|---|---|
+| avant (`sans=cpusurv`) | 42,1 | 757 | 18,0 | 62,5 ms/s | 57,6 | 17,7 |
+| après | 43,9 | 772 | 17,6 | 56,1 ms/s | 21,8 | 11,8 |
+- `dbgCpuSurv()` : 126 636 repères sautés pour 163 832 calculés (44 % sautés). Gain réel ≈ 6 ms/s à ×4 (≈ 0,15 ms par image) : **dans le bruit** du Mac partagé.
+- 0 erreur de page dans les deux. Gardes : `garde-demarrage` OK, `garde-allege` OK.
+
+## Pistes non faites (plus de gain)
+- Moins d'appels de dessin des nuages en multi (66/200) et des matières distinctes : c'est là que sont les 65 %.
+- 56 % des repères bougent encore à chaque image (caisses, roues, nuages qui défilent ?) : lister lesquels avec un compteur par nom.
+- MULTI.D.image / D.etiquettes (départ) : 40 ms/s au total à ×4, surtout DOM et projections.

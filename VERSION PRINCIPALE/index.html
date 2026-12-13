@@ -15203,7 +15203,34 @@ scene.updateMatrixWorld=function(force){
   for(let i=0,n=ch.length;i<n;i++){const o=ch[i];
     if(o.visible===false&&!SCENE_TOUJOURS.has(o)){if(force)o.matrixWorldNeedsUpdate=true;continue;}
     o.updateMatrixWorld(force);}
+  CPUSURV.on=!CPUSURV.sans&&cpuSurvMulti(); /* (2026-12-14, cpu-survivant) voir LES REPÈRES QUI N'ONT PAS BOUGÉ, juste dessous : la prochaine image */
 };
+/* ===== LES REPÈRES QUI N'ONT PAS BOUGÉ (2026-12-14, session cpu-survivant : « le Survivant à 8 tient 20 i/s sur l'iPhone, la limite est le calcul ») =====
+   three r128 recompose à CHAQUE image la matrice locale de chaque objet visible (updateMatrix lève matrixWorldNeedsUpdate), la multiplie par celle du parent
+   et force tous ses enfants à en faire autant : pour le décor immobile, le même calcul refait à chaque image. En course à plusieurs (MULTI.on), un objet dont
+   la position, la rotation, l'échelle, la matrice locale, la matrice monde et celle de son parent sont TOUTES restées celles de son dernier calcul garde ses
+   matrices : le résultat est le même au bit près (comparaison exacte des 58 nombres). Ce qui est écrit à la main (matrix, matrixWorld, matrixWorldNeedsUpdate,
+   un parent bougé, `force`) fait recalculer comme avant ; un enfant à matrixAutoUpdate faux est toujours forcé, comme avant. `?sans=cpusurv` = avant ; dbgCpuSurv(). */
+const CPUSURV={on:false,sans:/[?&]sans=[^&]*cpusurv/.test(location.search),saute:0,calc:0};
+function cpuSurvMulti(){try{return !!MULTI.on;}catch(e){return false;}} /* (MULTI est déclaré plus loin dans la fonction du jeu : avant lui, faux) */
+{const P9=THREE.Object3D.prototype,orig9=P9.updateMatrixWorld;
+ P9.updateMatrixWorld=function(force){
+  if(!CPUSURV.on||!this.matrixAutoUpdate)return orig9.call(this,force);
+  const p=this.position,q=this.quaternion,s=this.scale,me=this.matrix.elements,we=this.matrixWorld.elements,pa=this.parent,pe=pa?pa.matrixWorld.elements:null;let c=this.__cs9;
+  let pareil=!force&&!this.matrixWorldNeedsUpdate&&c!==undefined&&c[0]===p.x&&c[1]===p.y&&c[2]===p.z&&c[3]===q.x&&c[4]===q.y&&c[5]===q.z&&c[6]===q.w&&c[7]===s.x&&c[8]===s.y&&c[9]===s.z&&c[58]===(pa?1:0);
+  if(pareil)for(let i=0;i<16;i++){if(me[i]!==c[10+i]||we[i]!==c[26+i]||(pe!==null&&pe[i]!==c[42+i])){pareil=false;break;}}
+  if(pareil)CPUSURV.saute++;
+  else{
+    this.matrix.compose(p,q,s);
+    if(pa===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(pa.matrixWorld,this.matrix);
+    this.matrixWorldNeedsUpdate=false;force=true;CPUSURV.calc++;
+    if(c===undefined)c=this.__cs9=new Float64Array(59);
+    c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q.x;c[4]=q.y;c[5]=q.z;c[6]=q.w;c[7]=s.x;c[8]=s.y;c[9]=s.z;c[58]=pa?1:0;
+    for(let i=0;i<16;i++){c[10+i]=me[i];c[26+i]=we[i];c[42+i]=pe!==null?pe[i]:0;}}
+  const ch=this.children;
+  for(let i=0,n=ch.length;i<n;i++){const o=ch[i];o.updateMatrixWorld(force||o.matrixAutoUpdate===false);}
+ };}
+window.dbgCpuSurv=function(rz){const r={on:CPUSURV.on,sans:CPUSURV.sans,saute:CPUSURV.saute,calc:CPUSURV.calc};if(rz)CPUSURV.saute=CPUSURV.calc=0;return r;};
 // CIEL « VICE CITY NUIT » : rose Miami / violet, mais ASSOMBRI — indigo profond au zénith,
 // grande brume rose sombre, ambre au ras du couchant, étoiles, lune. La nuit tombe pour de bon.
 scene.background=new THREE.Color(0x0d0820); // fond NUIT violet TRÈS sombre (le ciel dôme couvre, ceci teinte les trouées)
