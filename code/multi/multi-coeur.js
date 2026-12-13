@@ -3,7 +3,7 @@
    donne le départ et arbitre ; CHAQUE JOUEUR CALCULE SA PROPRE CAISSE. Ce morceau ne fait que quatre choses :
      · LA MÊME ROUTE POUR TOUS : la graine de la salle donne, zone par zone, la carte (MULTI.tirage, posé dans SF.tirage), la graine de la piste
        (graineDePiste, lue par newTrack0G) et le palier moteur auquel elle se bâtit (palierDePiste : l'échelle d'une piste dépend du palier, qui
-       n'est plus le même chez tous après le 1er portail). Le pré-bâti (PREB) et la seconde chance (CHANCE) sont coupés le temps de la course ;
+       n'est plus le même chez tous après le 1er portail). La seconde chance (CHANCE) est coupée le temps de la course ; le pré-bâti (PREB) ne bâtit que la piste d'en face, à la graine de la salle (PREB.mu) ;
      · DIRE OÙ L'ON EST : 15 fois par seconde, la pose de la caisse dans le monde (position + quaternion), la zone et la distance parcourue ;
      · MONTRER LES AUTRES : une caisse simple par adversaire, rejouée 120 ms en retard entre deux états reçus (interpolation) ;
      · DIRE SA MORT, une fois : `mode==='boom'`, ou une partie finie sans explosion (abandon).
@@ -19,6 +19,7 @@ var MULTI={
      LANCER-PUBLIC.cmd). Elle sert à la page publique (*.vercel.app) et à l'app ; une page servie par le serveur lui-même garde son propre hôte. Vide : pas de
      serveur public, le mode n'est pas proposé au public (multi-ecrans.js : E.propose). `?serveur=wss://…` la remplace. */
   ADRESSE:'wss://cashcar-survivant.onrender.com', /* (2026-12-12 nuit, Sacha : « oui, hébergeur gratuit », compte créé) le serveur de salles chez Render (Francfort, offre gratuite : il s'endort après 15 min sans visite, la sonde /sante de multi-ecrans.js le réveille). Mesuré d'ici : 54 ms de médiane, p90 100 ms ; 3 courses jouées depuis la page Vercel. Il n'accepte que la page Vercel et l'app (ORIGINES). Avant : le tunnel gratuit de ce PC (wss://pc.tail9da415.ts.net), pas fiable — serveur-multi/LISEZ-MOI.md */
+  PREB_MU:/[?&]prebmulti=1\b/.test(location.search)||(ALLEGE&&!/[?&]prebmulti=0\b/.test(location.search)), /* (2026-12-13) la piste d'en face bâtie d'avance en course (voir MULTI.poserRoute) : au téléphone (ALLEGE, « optimise la version mobile seulement », Sacha) ; `?prebmulti=1` l'essaie ailleurs */
   HZ:15,                   /* les poses envoyées par seconde */
   RETARD:120,              /* les autres sont montrés ce temps en retard (ms) : toujours entre deux états reçus */
   EXTRA:250,               /* sans état neuf, on prolonge la trajectoire au plus ce temps (ms)… */
@@ -69,6 +70,9 @@ MULTI.poserRoute=function(){
   try{ plqRepeint(); }catch(e){} /* la plaque au pseudo (MULTI.plaque) */
   if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; MULTI._survArme=SURV.armed; }
   PREB.on=false; CHANCE.on=false;
+  PREB.mu=MULTI.PREB_MU; /* (2026-12-13, Sacha : « le multi au téléphone gèle et chauffe ») LA PISTE D'EN FACE BÂTIE D'AVANCE, comme en solo : sans elle, chaque portail bâtissait toute la map
+     suivante sous le voile (MESURÉ sur l'iPhone 13 Pro, boîte noire : 4,9 s pour une map, 7,8 s pour une grotte + 2,2 s de creusement). La graine et le palier de la zone sont ceux
+     de la salle (piste-prebati.js, prebPart) : la même route au bit près. PREB.on reste faux (ni départ d'avance du solo, ni le reste). Au téléphone (ALLEGE) ; `?prebmulti=0` = comme avant. */
   SURV.armed=false; /* le « mode Survivant » SOLO du jeu (la meute simulée, interface/menu-logo.js) : désarmé, sinon ses règles (le couperet, « dernier de la meute ») tourneraient en plus de la course à plusieurs */
   SF.force=null; SF.tirage=MULTI.tirage.slice(); SF.der=SF.tirage[0]; SF.prochain=null; SF.neuf=true; SF.pret=true;
 };
@@ -107,6 +111,7 @@ MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevien
   MULTI.spectFin();
   MULTI.on=false; MULTI._aCharger=false;
   try{ plqRepeint(); }catch(e){} /* la plaque du solo revient */
+  PREB.mu=false; try{ if(PREB.W&&!PREB.dep)prebAnnule('multi'); }catch(e){} /* la piste d'en face bâtie à la graine de la salle ne sert pas au solo */
   if(MULTI._prebOn!==null){ PREB.on=MULTI._prebOn; CHANCE.on=MULTI._chanceOn; SURV.armed=!!MULTI._survArme; MULTI._prebOn=null; MULTI._chanceOn=null; }
   MULTI.viderAutres();
 };

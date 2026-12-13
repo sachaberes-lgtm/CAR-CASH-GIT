@@ -92,7 +92,7 @@ EM.image=function(){
   }
   /* la bombe (37) */
   const r=E&&E.coupS?E.coupS():null,id=r!=null?dernier():null,o=id?caisse(id):null,p=o?surEcran(o,2.7):null;
-  if(p){ bombe.style.display=''; bombe.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y-(EM.bulles[id]&&n<EM.bulles[id].fin?62:26))+'px) translate(-50%,-100%)';
+  if(p){ if(bombe.style.display)bombe.style.display=''; { const bx=Math.round(p.x),by=Math.round(p.y-(EM.bulles[id]&&n<EM.bulles[id].fin?62:26)); if(bx!==bombe._x||by!==bombe._y){ bombe._x=bx; bombe._y=by; bombe.style.transform='translate('+bx+'px,'+by+'px) translate(-50%,-100%)'; } } /* (2026-12-13, multi au téléphone) écrit seulement s'il bouge */
     const dg=r<10; if(bombe._dg!==dg){ bombe._dg=dg; bombe.classList.toggle('muDanger',dg); } bombeId=id; }
   else if(bombe.style.display!=='none'){ bombe.style.display='none'; bombeId=null; }
 };

@@ -24,6 +24,7 @@ MULTI.choix=null;
   const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false,
     classee:false,rech:null,lancerPlein:false,verdictA:0,hudCle:'',fil:null};
   const el=function(id){ return document.getElementById(id); };
+  if(ALLEGE&&!/[?&]sans=[^&]*mulegere/.test(location.search))document.documentElement.classList.add('muLeger'); /* (2026-12-13, multi au téléphone) le HUD du Survivant léger à peindre : voir css/multi.css (html.muLeger) */
   const texte=function(n,s){ s=s==null?'':String(s); const f9=n.firstChild,c9=n.childNodes; if(c9&&c9.length<=1&&(!f9||f9.nodeType===3)&&n.textContent===s)return; n.textContent=s; }; /* (13/12, DEBUG MULTI 2) rien n'est réécrit si le texte n'a pas changé (le HUD repasse 4 fois par seconde) */
   const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
   E.botsDits=/[?&]botsdits=1\b/.test(location.search);
@@ -720,7 +721,7 @@ MULTI.choix=null;
     if(duel&&!E.duelDit){ E.duelDit=true; E.grand('DUEL FINAL','#ffd75e'); MULTI.appel('duel',l.map(function(x){ return x.id; })); }
     /* (36) celui qui me colle : une flèche en bas de l'écran, son nom et l'écart, sous 30 m */
     E.derriere(l,iMoi);
-    E.calerCarte();
+    { const n1=performance.now(),k1=E.hudCle+'|'+(E.listeFin>n?1:0); if(k1!==E._carteK||n1-(E._carteA||0)>1000){ E._carteK=k1; E._carteA=n1; E.calerCarte(); } } /* (2026-12-13, multi au téléphone) la boîte de la colonne (une mise en page forcée, hors de la boucle) relue quand la colonne change, sinon une fois par seconde — plus 4 fois */
   };
   E.derriere=function(l,iMoi){
     let D=el('muDerr'); if(!D){ D=document.createElement('div'); D.id='muDerr'; D.className='muDerr'; R.appendChild(D); }
