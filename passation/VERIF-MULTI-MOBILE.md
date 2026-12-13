@@ -8,6 +8,25 @@ Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n
 `serveur-public`, rien n'est envoyé à Apple, `MARKETING_VERSION` (1.1.0) et le numéro de build (134) sont inchangés.
 ⚠ Le build installé = `main` + ces correctifs, **sans** la branche `pistes-design-survivant` (18 commits non fusionnés, pas touchée).
 
+## FINITIONS DU SURVIVANT AU TÉLÉPHONE (13/12 au soir, branche `survivant-finitions-tel`, v1732)
+
+Retour de Sacha sur l'iPhone (v1731) : feu « jaune » visible trop tôt, classement en course trop gros, « plein de petits bugs », puis
+« enlève le truc des emote c'est nul », puis « finis ce que tu es en train de faire et push sur main » (le oui pour CE push).
+- **Feux** : les 5 feux s'allument en rouge un par un ; le 3e reste sombre comme les autres et ne se découvre qu'en s'allumant en or
+  (tant que le joueur n'a jamais réussi de bon départ). Avant, il était cerclé d'or dès l'apparition des feux (`css/multi.css`, `.mdGuide`).
+- **Classement en course** (`#muLignes`) : caché ; on ne voit que la tête (bombe, compte à rebours, « n / 8 EN VIE »). Les lignes apparaissent
+  petites et translucides (8 px, opacité 0,86) dans les 10 dernières secondes avant une explosion et 2,5 s après (`E.hud`, classe `muListe`).
+  Banc : `banc-tel-survivant.cjs` (rubrique danger, `--danger=0` pour la couper), portrait et paysage : 6-8 lignes ~12 s, puis la tête seule.
+- **Emotes retirées** (`EM.on` faux, `?emotes=1` pour un essai ; la bombe au-dessus du dernier reste). Elles étaient d'ailleurs VIDES partout :
+  la police unique (`*{font-family:var(--pix)!important}`) envoie tout émoji sans dessin sur un glyphe vide de CC Symboles. Le serveur diffuse
+  encore celles des bots : le client les ignore (`multi-coeur.js`). À retirer du serveur au prochain `serveur-public` (sur un oui de Sacha).
+- **Petits bugs corrigés** : étiquette SPECTATEUR sur la 3e ligne du classement (portrait) ; « EN TE… » coupé (fin, 1er) ; « Éliminé : tour. »
+  devient une phrase (« Contre une tour. »…) ; pseudo coupé dans le classement réduit ; curseur de la jauge sur le « 0 » de « 0 / 100 »
+  (entrée couchée) ; ping écrit sur TOI / REVANCHE ! / PRÊT et caché par la photo (recherche) ; « NOUVELLE PARTIE » qui sortait de son bouton
+  (spectateur debout, 187 px de texte pour 181) ; bombe de la vitrine SURVIVANT sous le badge EN LIGNE (écran JOUER).
+- Vu au simulateur iPhone 17 Pro (WebKit, vrai serveur Render) et au banc Chrome `?tel=1` portrait/paysage, 0 erreur de page.
+- Non corrigé, local seulement : le petit serveur `serveur-multi` ne sert pas `sw.js` (404 en local ; Vercel le sert).
+
 ## FUSIONNÉ DANS `main` (13/12, sur le oui de Sacha : « Oui, fusionne »)
 
 Fusion 87a30f608 de `main` 1ea63cf17 (intégration multi du 13/12, v1729), puis 3ae7803a1 de `main` 28b8941bf (multi-esthétique, v1730,

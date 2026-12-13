@@ -86,7 +86,7 @@ document.documentElement.classList.add('misV2');
 
 
 
-const CC_BUILD='3ae7803a1';
+const CC_BUILD='ddca3e235';
 
 
 const CC_PHOTOS='21e09ab75c60637cbbb7f2c5b5868657e1cb220a';
@@ -1958,7 +1958,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px}
 <style id="appStore">
 #setBtn,#settings{display:none!important}
 </style>
-<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.4d9cc9b240.js">');else['vendor/three.min.js','jeu.4d9cc9b240.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
+<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.dae4e037f2.js">');else['vendor/three.min.js','jeu.dae4e037f2.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#07050f;color:#ffd75e;font:14px/1.8 monospace;text-align:center">CASH CAR a besoin de JavaScript pour tourner. Active-le puis recharge la page.<br>CASH CAR needs JavaScript to run. Turn it on and reload the page.</div></noscript>
 <script>
@@ -13397,6 +13397,20 @@ html.bqA body #garage #gBq #gBqPan.bqaB .bqRail .bcK.bcA .bcN.deux{white-space:n
 #multi .muFil.on{opacity:1}
 
 @media (max-height:540px){#multi .muLig{height:15px;font-size:9px}#multi .muTete #muCoup{font-size:14px}}
+
+
+
+#multi #muLignes{display:none}
+#multi #muCourse.muListe #muLignes{display:flex;opacity:.86;animation:muListeV .3s steps(3) both}
+@keyframes muListeV{from{opacity:0;transform:translateX(-10px)}}
+#multi #muCourse.muListe .muLig{height:14px;gap:5px;padding:0 6px 0 3px;font-size:8px;background:rgba(12,9,25,.42)}
+#multi #muCourse.muListe .muLig .muR{width:11px}
+#multi #muCourse.muListe .muLig .muC{width:3px;height:9px}
+#multi #muCourse.muListe .muLig .muN{min-width:100px;max-width:100px} 
+#multi #muCourse.muListe .muLig .muM{min-width:38px;font-size:8px}
+#multi #muCourse.muListe .muLig .muEc{font-size:8px;min-width:34px}
+#multi #muCourse.muListe .muLig.muMoi{background:rgba(26,6,26,.62)}
+@media (min-width:900px) and (min-height:560px){#multi #muCourse.muListe .muLig{height:17px;font-size:10px}#multi #muCourse.muListe .muLig .muM{font-size:9px}}
 #multi #muVign{display:none;position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 10px rgba(255,40,70,.5);animation:muPouls 1s steps(2) infinite}
 #multi #muVign.on{display:block}
 @keyframes muPouls{50%{box-shadow:inset 0 0 40px 2px rgba(255,40,70,.25)}}
@@ -13612,7 +13626,9 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 }
 
 #multi #mdMsg.normal{color:#fff;text-shadow:4px 4px 0 #141d3a}
-#multi #mdFeux.mdGuide i:nth-child(3){box-shadow:inset 0 0 0 var(--u) #05060f,0 0 0 var(--u) #ffd75e}
+
+
+
 #multi #mdFeux.mdGuide i:nth-child(3).on{background:#ffd75e;box-shadow:inset 0 0 0 var(--u) #05060f,inset 0 calc(var(--u)*-2) 0 #c99a1c,0 0 0 var(--u) #fff3b0;animation:mdGuideOr .3s steps(2) infinite}
 @keyframes mdGuideOr{from{filter:brightness(1)}to{filter:brightness(1.6)}}
 
@@ -13752,7 +13768,7 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
 #multi .muTrio>.muT2>img,#multi .muTrio>.muT2>.muSil{animation-delay:-1.2s}
 #multi .muTrio>.muT3>img,#multi .muTrio>.muT3>.muSil{animation-delay:-2.4s}
 #multi .muTrio>.muSocle{left:6%;right:6%;bottom:4%;height:30%}
-#multi .muBombeT{position:absolute;left:calc(56% + 15%);bottom:calc(44% + 32%);z-index:4;line-height:0;translate:-50% 0;animation:muTic2 1s steps(1) infinite}
+#multi .muBombeT{position:absolute;left:calc(56% + 15%);bottom:calc(44% + 27%);z-index:4;line-height:0;translate:-50% 0;animation:muTic2 1s steps(1) infinite} 
 #multi .muModeTx{position:relative;display:flex;flex-direction:column;gap:10px;padding:2px 52px 18px 22px}
 #multi .muModeTx>b{align-self:flex-start;font-weight:400;font-size:var(--f7);line-height:1.15;letter-spacing:2px;transform:skewX(var(--sk));transform-origin:0 100%;
   color:color-mix(in srgb,var(--mc) 35%,#fff);text-shadow:0 3px 0 var(--txO),0 0 18px color-mix(in srgb,var(--mc) 70%,transparent)}
@@ -13955,6 +13971,7 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
 #multi .muPl.muMoi{box-shadow:inset 0 0 0 2px var(--neoM),var(--levre),inset 4px 0 0 var(--neoM)}
 #multi .muPl.muMoi .muPlNom{background:rgba(60,8,50,.7)}
 #multi .muToi{position:absolute;right:8px;top:6px;padding:3px 6px;font-size:var(--f0);letter-spacing:1px;color:#fff;background:var(--neoM);transform:skewX(var(--sk))}
+#multi .muPl.muCoin .muPing{top:31px;z-index:2;text-shadow:0 1px 0 #05060f,0 0 3px #05060f} 
 
 #multi .muPl.muArrive{animation:muArrive .5s steps(5) both}
 @keyframes muArrive{0%{opacity:0;scale:1.18;filter:brightness(2.6)}40%{opacity:1;scale:.97}70%{scale:1.02;filter:brightness(1.5)}100%{scale:1;filter:none}}
@@ -14055,7 +14072,7 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
 #multi .muLg.muR1{--rc:#ffd75e;background:linear-gradient(90deg,rgba(255,215,94,.16),rgba(7,5,15,.35) 70%)}
 #multi .muLg.muR2{--rc:#dfe6f5}
 #multi .muLg.muR3{--rc:#e09a5e}
-#multi .muLg.muGagne .muSous{color:var(--neoV)}
+#multi .muLg.muGagne .muSous{color:var(--neoV);flex:none} 
 #multi .muLg.muMoi{background:linear-gradient(90deg,rgba(255,62,200,.26),rgba(7,5,15,.35) 75%);box-shadow:inset 3px 0 0 var(--neoM)}
 #multi .muLg.muMoi .muN{color:#ffc2ee}
 #multi #muFin.muEntre #muClassement .muLg{animation:k6Monte var(--t-in) var(--ease) backwards;animation-delay:calc(var(--j,0) * 45ms + 260ms)}
@@ -14151,6 +14168,7 @@ body.touch #multi .muTouche{display:none}
   #multi #muPlq{max-width:220px}
   #multi .muJg{padding:7px 10px 8px}
   #multi .muJgM{gap:10px}
+  #multi .muJgR>.muJgC{top:-7px} 
   #multi .muProg{padding-bottom:12px}
   #multi .muProg::before{bottom:32px}
   #multi .muCran .muBl{--bt:2!important}
@@ -14245,8 +14263,14 @@ body.touch #multi .muTouche{display:none}
   #multi .muCl>.muListe{flex:none}
   #multi .muSpectB{flex-direction:column;align-items:stretch;gap:10px}
   #multi .muSpectT>.pbtn{flex:1;min-width:0}
+  
+
+  #multi .muSpectT>.pbtn{padding:0 12px;gap:8px}
+  #multi .muSpectT>#muSpectNouv{flex:1.45 1 0}
   #multi .muSuivi{width:100%}
-  #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 10px);transform:none;top:max(var(--muY,0px),calc(var(--sT,0px) + 112px))}
+  
+
+  #multi .muOeil{position:relative;left:auto;right:auto;top:auto;transform:none;align-self:center;margin-bottom:10px;max-width:calc(100% - 8px)}
 }
 
 @media (orientation:portrait) and (max-height:760px){
@@ -14541,6 +14565,6 @@ body.touch #multi .muTouche{display:none}
 -->
 <script defer src="sons-banque.js?v=42"></script>
 <script defer src="sfx.js?v=17"></script>
-<script src="jeu.4d9cc9b240.js"></script>
+<script src="jeu.dae4e037f2.js"></script>
 </body>
 </html>
