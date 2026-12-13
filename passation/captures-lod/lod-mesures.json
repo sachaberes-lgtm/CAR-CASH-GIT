@@ -1,0 +1,173 @@
+{
+ "tag": "lod",
+ "plus": "",
+ "lod": {
+  "on": true,
+  "pres": 88,
+  "loin": 100,
+  "teinte": 1,
+  "bascules": 16,
+  "modeles": 7,
+  "tri": 29716,
+  "err": null
+ },
+ "planches": [
+  {
+   "voiture": 84,
+   "peinture": "c8141c",
+   "moyCuite": "7e595d",
+   "m": 106,
+   "boitePx": 30,
+   "a100": {
+    "px": 15,
+    "detail": "#926275",
+    "loin": "#97596a",
+    "ecartMoy": 13.6,
+    "lumDet": 120,
+    "lumLoin": 115
+   },
+   "gros": {
+    "px": 2929,
+    "detail": "#836672",
+    "loin": "#7a5e6a",
+    "ecartMoy": 17.7,
+    "lumDet": 116,
+    "lumLoin": 107
+   }
+  },
+  {
+   "voiture": 84,
+   "peinture": "202128",
+   "moyCuite": "7e595d",
+   "m": 95,
+   "boitePx": 34,
+   "a100": {
+    "px": 20,
+    "detail": "#905062",
+    "loin": "#8e4051",
+    "ecartMoy": 17.5,
+    "lumDet": 107,
+    "lumLoin": 96
+   },
+   "gros": {
+    "px": 3146,
+    "detail": "#866b78",
+    "loin": "#7e636f",
+    "ecartMoy": 17.1,
+    "lumDet": 120,
+    "lumLoin": 112
+   }
+  },
+  {
+   "voiture": 18,
+   "peinture": "ffc61a",
+   "moyCuite": "86714a",
+   "m": 111,
+   "boitePx": 28,
+   "a100": {
+    "px": 3,
+    "detail": "#b2b1a3",
+    "loin": "#afb2b8",
+    "ecartMoy": 12.9,
+    "lumDet": 173,
+    "lumLoin": 179
+   },
+   "gros": {
+    "px": 3682,
+    "detail": "#696057",
+    "loin": "#595047",
+    "ecartMoy": 21.5,
+    "lumDet": 96,
+    "lumLoin": 80
+   }
+  },
+  {
+   "voiture": 92,
+   "peinture": "d6f2a0",
+   "moyCuite": "796d6e",
+   "m": 124,
+   "boitePx": 28,
+   "a100": {
+    "px": 13,
+    "detail": "#baadaf",
+    "loin": "#a9a09b",
+    "ecartMoy": 17.5,
+    "lumDet": 178,
+    "lumLoin": 162
+   },
+   "gros": {
+    "px": 3975,
+    "detail": "#787077",
+    "loin": "#6b656c",
+    "ecartMoy": 18.7,
+    "lumDet": 117,
+    "lumLoin": 105
+   }
+  },
+  {
+   "voiture": 83,
+   "peinture": "8c0a14",
+   "moyCuite": "59282c",
+   "m": 90,
+   "boitePx": 28,
+   "a100": {
+    "px": 0,
+    "detail": "#000000",
+    "loin": "#000000",
+    "ecartMoy": 0,
+    "lumDet": 0,
+    "lumLoin": 0
+   },
+   "gros": {
+    "px": 1557,
+    "detail": "#957985",
+    "loin": "#8d606b",
+    "ecartMoy": 26.6,
+    "lumDet": 134,
+    "lumLoin": 115
+   }
+  },
+  {
+   "voiture": 1,
+   "peinture": "ff6fae",
+   "moyCuite": "bda3af",
+   "m": 116,
+   "boitePx": 28,
+   "a100": {
+    "px": 27,
+    "detail": "#b48fb6",
+    "loin": "#b590bb",
+    "ecartMoy": 10,
+    "lumDet": 169,
+    "lumLoin": 171
+   },
+   "gros": {
+    "px": 5737,
+    "detail": "#816a85",
+    "loin": "#7e6684",
+    "ecartMoy": 12.6,
+    "lumDet": 123,
+    "lumLoin": 120
+   }
+  }
+ ],
+ "frises": [
+  {
+   "voiture": 84,
+   "sens": "vers lointain"
+  },
+  {
+   "voiture": 84,
+   "sens": "vers lointain"
+  },
+  {
+   "voiture": 18,
+   "sens": "vers lointain"
+  },
+  {
+   "voiture": 92,
+   "sens": "vers lointain"
+  }
+ ],
+ "erreurs": []
+}
