@@ -18,6 +18,7 @@
    qui partent en multi (doublons, sons hors de propos) et ceux qui manquent.
    --abandon=N : N secondes après le GO, j'abandonne (une vraie mort) ; --spect=1 : le serveur de l'outil ne finit pas la course quand il n'y a plus d'humain (on reste
    spectateur des bots) ; --menu=1 : après la jauge, MENU, et 9 s à l'accueil (une cérémonie de caisse gagnée doit s'y jouer, pas avant).
+   --podium=1 : après la fin, le podium de la victoire est joué à la main (dbgPodium : il ne se joue en course que si je gagne) et ses étapes sont jugées.
    Sort 0 si le contrat est tenu. */
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const CHROME=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -105,6 +106,7 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
       if(opt.abandon&&goT&&!abandonne&&Date.now()-goT>+opt.abandon*1000){abandonne=true;await ev("(function(){const w="+W+",b=w.document.getElementById('muAbandOui');if(b)b.click();return !!b;})()");}
       if(goT&&Date.now()-goT>Math.max(6,+opt.course||0)*1000)break;
       if(goT&&opt.course&&der.phase==='fin'&&Date.now()-goT>8000){for(let k=0;k<32;k++){await dort(500);der=await ev(LIT);if(der.c&&der.c.recus&&der.c.recus.jauge)break;}await dort(1500);der=await ev(LIT);
+        if(opt.podium){const q=await ev("(function(){const w="+W+";try{const e=w.dbgPodium({joueurs:6});return e&&e.joue?'joué':'refusé'+(e&&e.erreur?' ('+e.erreur+')':'');}catch(x){return 'erreur '+x.message;}})()");console.log('podium de la victoire lancé à la main (dbgPodium) : '+q);await dort(12500);const d2=await ev(LIT);if(d2)der=d2;}
         if(opt.menu){const q=await ev("(function(){const w="+W+",b=w.document.getElementById('muMenu');if(b)b.click();return !!b;})()");console.log('MENU appuyé : '+q+' · 9 s à l accueil');await dort(9000);const d2=await ev(LIT);if(d2)der=d2;}
         break;} /* la course est finie : le temps du podium (~11 s) puis de l'écran de fin */
       if(der.c&&(der.c.sortie||der.c.coups||der.c.rivaux.some(Boolean)))sonVu=true;
@@ -150,9 +152,10 @@ const W="(function(){const f=document.querySelector('iframe');return f&&f.conten
       if(opt.course){dit(!!(c.recus.elimineAutre||c.recus.elimineMoi),'des éliminations sont vues pendant la course',(c.recus.elimineAutre|0)+' autres, '+(c.recus.elimineMoi|0)+' moi');
         if(c.recus.elimineMoi)dit(!!c.recus.mort,'ma mort est vue avant mon élimination');
         if(c.recus.fin){const J=c.journal,ou=x=>J.findIndex(l=>l.indexOf(x)>=0),ms=i=>i<0?NaN:+J[i].split(' ')[0],d=ou(' podium debut'),b1=ou(' podium bloc 1'),lg=ou(' podium large'),pf=ou(' podium fin'),jg=ou(' jauge');
-          dit(d>=0&&b1>d&&lg>b1&&pf>lg,'le podium annonce ses étapes dans l ordre (debut, bloc 1, large, fin)',J.filter(l=>l.indexOf(' podium ')>=0).map(l=>{const q=l.split(' ');return q.slice(2).join(' ')+' +'+(+q[0]-ms(d))+' ms';}).join(' · '));
-          dit(ou(' fin ')>=0&&ou(' fin ')<d,'la fin de la course est vue avant le podium');
-          if(jg>=0)dit(jg>pf,'la jauge de classe vient après le podium');
+          if(d<0)dit(jg>=0&&c.podium&&!c.podium.attend&&!c.podium.on,'je n ai pas gagné : pas de podium, la fin puis la jauge, rien n attend');
+          else dit(d>=0&&b1>d&&lg>b1&&pf>lg,'le podium annonce ses étapes dans l ordre (debut, bloc 1, large, fin)',J.filter(l=>l.indexOf(' podium ')>=0).map(l=>{const q=l.split(' ');return q.slice(2).join(' ')+' +'+(+q[0]-ms(d))+' ms';}).join(' · '));
+          if(d>=0)dit(ou(' fin ')>=0&&ou(' fin ')<d,'la fin de la course est vue avant le podium');
+          if(jg>=0&&d>=0&&!opt.podium)dit(jg>pf,'la jauge de classe vient après le podium');
           dit(c.podium&&!c.podium.on&&!c.podium.attend&&!c.podium.monte,'podium fini : plus rien d armé');}}}
     const er=fautes.filter(x=>!/sw\.js|ServiceWorker|service worker|fetching the script|favicon/i.test(x));
     dit(er.length===0,'aucune exception dans la page',er.slice(0,3).join(' ‖ '));

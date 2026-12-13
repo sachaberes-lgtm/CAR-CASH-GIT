@@ -630,7 +630,7 @@ MULTI.D=(function(){
     const R=el('muDepart'); if(!R)return; R.hidden=!on;
     if(!on)document.body.classList.remove('mdAvant');
     if(on){ D.message('','',0); D.sous('',0); el('mdGo').classList.remove('on'); el('mdCarte').classList.remove('on');
-      el('mdAide').textContent=tactile()?'NITRO AU 3e FEU = BOOST':'ESPACE AU 3e FEU = BOOST';
+      el('mdAide').textContent=''; /* (13/12, Sacha : « on doit pas voir écrit 4e feu = bon départ en haut ») plus d'aide écrite sous les feux */
       el('mdFeux').querySelectorAll('i').forEach(function(i){ i.classList.remove('on'); }); R._n=-1; }
   };
   D.hud=function(h,t0,f,now,avant,cine){
@@ -660,7 +660,7 @@ MULTI.D=(function(){
     R.classList.toggle('cmd',!!(avant&&D.prete));
     G.classList.toggle('tenu',!!D.nTenu); G.classList.toggle('chaud',auxFeux); G.disabled=D.dep==='mauvais';
     const pt=auxFeux?'AU\u00a03e FEU':'x2 FIGURE'; /* deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
-    el('mdAide').classList.toggle('on',!!(montre&&!D.appui));
+    el('mdAide').classList.remove('on');
     const nb=el('mdNitroI'); if(nb)nb.style.width=(borne(auxFeux?D.chauffe:nitroR/NRMAX())*100).toFixed(1)+'%';
     /* les messages qui s'effacent */
     if(D.msg&&D.msgMs&&now-D.msgA>D.msgMs)D.message('','',0);
