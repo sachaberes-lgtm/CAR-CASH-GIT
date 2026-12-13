@@ -37,6 +37,7 @@ const zlib=require('zlib');
 const {WebSocketServer}=require('ws');
 const BOTS=require('./bots.cjs');
 const TEMP=require('./temperament.cjs'); /* (2026-12-13) le tempérament des bots sur la ligne de départ : figures, faux départ ou départ parfait, l'heure de leur lâcher */
+const Contacts=require('./contacts.cjs');
 const IDENT=require('./pseudos.cjs');
 const BILAN=require('./bilan.cjs');
 
@@ -439,8 +440,8 @@ function demarrer(options){
     const K=R.classes[S.classe]||R.classes[R.classeDefaut],finTable=K.premier+(R.maxVoitures-2)*K.pas;
     /* (13/12) longue : une course de plus de 5 min se joue sur la route dont les traces vont le plus loin (les bots tiennent jusqu'au bout) */
     const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue,classe:S.classe,faible:!!S.faible,longue:finTable>300000}); /* (12/12) classe : les courses enregistrées de la classe de la salle */
-    if(nBots&&p.palier)S.palier=p.palier; /* (13/12, B13) pas de traces à ce palier : celui, plus bas, qui en a (sinon des bots « factices » roulaient dans le vide) */
-    S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now(); S.fin=null;
+    if(nBots&&p.palier)S.palier=p.palier; /* (13/12, B13) pas de traces à ce palier : celui, plus bas, qui en a (sinon des bots « factice » roulaient dans le vide) */
+    S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.coups={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now(); S.fin=null;
     S.coup={premier:K.premier,pas:K.pas,n:0,retard:0}; S.finA=0; S.mortsTc=[]; S.planifs=[];
     /* (piste 12) le décompte court : tous les humains de la salle ont déjà couru dans cette session */
     { let hum=0,courts=0; S.joueurs.forEach(function(j){ if(!j.bot){ hum++; if(j.court)courts++; } }); S.decompte=hum&&courts===hum?Math.min(R.decompteMs,R.decompteCourtMs):R.decompteMs; }
@@ -593,7 +594,8 @@ function demarrer(options){
           if(!j.bot||!j.vivant||!j.pilote)return;
           const r=j.pilote.etat(tc);
           if(r.mort){ eliminer(S,j,r.mort); return; }
-          j.e=r.e; if(r.e[1]>j.prog){ j.prog=r.e[1]; j.progA=t; }
+          j.eBrut=r.e; j.coup=S.coups&&S.coups[j.id];
+          j.e=Contacts.decaler(r.e,j.coup,t); if(r.e[1]>j.prog){ j.prog=r.e[1]; j.progA=t; }
           /* (piste 23) la déconnexion simulée : plus rien n'est envoyé (sa caisse se fige chez tous), puis il revient ou sort « deconnexion » */
           const D=j.deco;
           if(D&&tc>=D.a&&!D.fin){
@@ -616,9 +618,29 @@ function demarrer(options){
           }
           j.neuf=true;
         });
+        /* (13/12) les bots se touchent entre eux, et touchent les joueurs : le serveur le voit sur les poses, sans physique de plus.
+           La détection lit la trace brute (pas le décalage du coup précédent), pour ne pas compter deux fois le même contact. */
+        if(S.phase==='course'&&R.chocs){
+          const poses=[];
+          S.joueurs.forEach(function(j){ if(j.vivant&&j.e)poses.push({id:j.id,bot:!!j.bot,e:j.bot?(j.eBrut||j.e):j.e}); });
+          const chocs=Contacts.chercher(poses,{paires:S.chocs},t);
+          chocs.forEach(function(c){
+            Contacts.poser(S.coups||(S.coups={}),c,t);
+            const A=S.joueurs.get(c.a),B=S.joueurs.get(c.b);
+            if(A&&A.bot&&A.eBrut){ A.coup=S.coups[A.id]; A.e=Contacts.decaler(A.eBrut,A.coup,t); }
+            if(B&&B.bot&&B.eBrut){ B.coup=S.coups[B.id]; B.e=Contacts.decaler(B.eBrut,B.coup,t); }
+            stats.chocs++;
+            const msg={t:'choc',a:c.a,b:c.b,cote:1,long:0,bots:1};
+            if(A&&!A.bot)envoyer(A.ws,msg);
+            if(B&&!B.bot)envoyer(B.ws,msg);
+          });
+        }
         if(S.phase!=='course')return;
         const l=[];
-        S.joueurs.forEach(function(j){ if(j.neuf&&j.vivant&&j.e){ l.push(j.envoi?[j.id,j.envoi[0]].concat(j.envoi[1]):[j.id,j.ts].concat(j.e)); j.neuf=false; } });
+        S.joueurs.forEach(function(j){ if(j.neuf&&j.vivant&&j.e){
+          /* le coup (contact) se voit aussi sur une pose retardée : on décale celle qui part, pas une seconde fois j.e */
+          const env=j.envoi, base=env?env[1]:j.e, pose=j.bot&&j.coup&&env?Contacts.decaler(base,j.coup,t):base;
+          l.push([j.id,env?env[0]:j.ts].concat(pose)); j.neuf=false; } });
         if(l.length)diffuser(S,{t:'etats',ts:t,l:l});
         Array.from(S.joueurs.values()).forEach(function(j){
           if(!j.vivant||S.phase!=='course')return;

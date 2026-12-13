@@ -8,6 +8,7 @@ chacun est une vraie course du vrai jeu, jouée par un pilote de `ml/paquet/`, q
 - Sans aucun fichier ici, les bots existent quand même (salle, classement) mais roulent tout droit, hors de la route.
 - Chaque bot part 0,35 s après le précédent, le premier 0,35 s après le feu (au départ tout le monde accélère en ligne droite du même point : sans cela les caisses roulent les unes dans les autres).
 - (13/12) À chaque portail le bot reste figé 3 s, comme un joueur sous le voile aux trois feux : l'enregistrement ne s'y arrête jamais (0 s mesuré), le chargeur ajoute les 3 s à la lecture (`bots.cjs`, `tenirPortails`) sans toucher aux fichiers.
+- (13/12) La trace reste la course enregistrée (même distance, même mort). En plus, dans un virage la caisse montrée prend la corde, un vol assez long fait un tour, et le serveur compte un choc quand deux caisses se touchent (`geste.cjs`, `contacts.cjs`). Mesures : `node serveur-multi/tests/bots-humains.cjs`.
 - Plus de bots dans la salle que dans le fichier : la même course est resservie, décalée elle aussi.
 
 ## Qui roule en ce moment (11/12/2026)

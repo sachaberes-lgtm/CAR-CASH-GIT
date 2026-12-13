@@ -14,6 +14,7 @@
    mais sa caisse ne suit pas la route. */
 'use strict';
 const fs=require('fs'),path=require('path');
+const Geste=require('./geste.cjs');
 const FORMAT='route-bots-1',DECALAGE=350; /* ms entre deux bots au départ */
 let DOSSIER=path.join(__dirname,'bots'),ROUTES=null;
 
@@ -181,7 +182,14 @@ function rejoue(B,retard){
     const s=(a[5]*b[5]+a[6]*b[6]+a[7]*b[7]+a[8]*b[8])<0?-1:1;
     let qx=a[5]+(s*b[5]-a[5])*f,qy=a[6]+(s*b[6]-a[6])*f,qz=a[7]+(s*b[7]-a[7])*f,qw=a[8]+(s*b[8]-a[8])*f;
     const n=Math.sqrt(qx*qx+qy*qy+qz*qz+qw*qw)||1;
-    return {e:[a[0],r2(m(1)),r2(m(2)),r2(m(3)),r2(m(4)),Math.round(qx/n*1000)/1000,Math.round(qy/n*1000)/1000,Math.round(qz/n*1000)/1000,Math.round(qw/n*1000)/1000,r2(m(9)),f<.5?a[10]:b[10]].concat(a.length>11?[f<.5?a[11]:b[11]]:[])}; /* (13/12, B1) la nitro tenue e[11] : sans elle, aucun bot n'avait de flamme bleue ni de son de nitro */
+    /* (13/12) la corde du virage et la figure d'un vol déjà enregistré. La distance (e[1]) ne bouge pas.
+       e[11], la nitro tenue, reste celle de la trace (flamme bleue). */
+    B._k0=k; B._k1=k+1;
+    const h=Geste.habiller(B,u,a,b,f,[qx/n,qy/n,qz/n,qw/n],[m(2),m(3),m(4)]);
+    const rq=function(x){ return Math.round(x*1000)/1000; };
+    const e=[a[0],r2(m(1)),r2(h.x),r2(h.y),r2(h.z),rq(h.q[0]),rq(h.q[1]),rq(h.q[2]),rq(h.q[3]),r2(m(9)),f<.5?a[10]:b[10]];
+    if(a.length>11)e.push(f<.5?a[11]:b[11]);
+    return {e:e};
   }};
 }
 function factice(o){
