@@ -137,7 +137,8 @@ function creer(opts){
      construction attendait sans fin, la caisse tenue au portail (MESURE : 3e course d'une serie, 2e portail). L'interrupteur du jeu la creuse sur place. */
   /* (2026-11-24, etape 1 bis BOTS-ML) `opts.charge` : un autre chargeur que le faux navigateur — la salle de projection (ml/labo/projection.js) y met
      le jeu charge dans un VRAI navigateur, avec l'image ; tout ce qui suit (chauffe, photo, remise, graine) reste le meme code. */
-  const g=(opts.charge||loadGame)(REQUETES[SIM9]+(opts.query||''),opts.graineChargement);
+  /* (2026-12-13) `opts.tempsReel` : les minuteries et la Date de Node, pour un client du multi qui joue contre un vrai serveur (sim-env-reel.js, loadGame) */
+  const g=(opts.charge||loadGame)(REQUETES[SIM9]+(opts.query||''),opts.graineChargement,{tempsReel:!!opts.tempsReel});
   const d0=g.sandbox.document, gi=d0.getElementById.bind(d0);
   d0.getElementById=id=>id==='splash'?null:gi(id);          /* start() refuse de partir tant qu'un #splash existe */
   const ce=g.sandbox.console.error;
@@ -182,6 +183,9 @@ function creer(opts){
   g.sandbox.__NOMS=opts.noms||nomsHautNiveau();
   ev(PROPRE_CODE);
   J.proprePhoto=ev('__propre.photo()');
+  /* (2026-12-13) EN TEMPS REEL, chaque client tire SON hasard : la graine fixe du chargement donnait la meme suite a tous les clients d'un test
+     multi (memes tirages a la meme heure), ce que deux vrais telephones n'ont jamais. Les bots (sans l'option) gardent leur graine. */
+  if(opts.tempsReel)g.seed(require('crypto').randomInt(1,2147483647));
   /* L'HEURE DU DEPART : chaque course part a la MEME heure de l'horloge virtuelle (celle de la photo). L'horloge avance de 1000/60 par
      image, ce qui n'est pas exact en binaire : `now - last` (le dt de l'image) differait dans les derniers bits selon le nombre d'images
      deja jouees dans le processus (MESURE : ecart 1e-14 des la 1re image). Les heures remises par la photo restent coherentes avec elle. */
