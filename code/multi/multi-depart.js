@@ -163,7 +163,7 @@ MULTI.D=(function(){
     /* (2026-12-13, optimisation multi mobile) LE CACHE BORNÉ : les modèles ne sont plus libérés à chaque course (viderAutres les garde) ; au-delà de 12 voitures
        gardées, celles qui ne sont pas dans cette salle partent pour de bon (géométries, matières, mandataires d'ombre) — la mémoire de l'app reste bornée */
     { const k9=Object.keys(VRAIES); if(k9.length>12)k9.forEach(function(k){ if(ids.indexOf(+k)>=0||ids.indexOf(k)>=0)return; const T=VRAIES[k]; delete VRAIES[k];
-      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); (T.userData.mobaModele||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
+      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); ((typeof MOBA_mods==='function'&&MOBA_mods(T))||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
     ids.forEach(function(id){ if(CARS[id]&&!CARS[id].retire&&VRAIES[id]===undefined){ D.vraie(id); n++; } });
     if(n)try{ buildCar(CARS[level]); }catch(e){}
   };

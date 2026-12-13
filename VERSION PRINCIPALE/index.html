@@ -58527,9 +58527,15 @@ function MOBA_modele(racine){
       E.mesh.geometry.userData.multiGarde=1;E.mesh.frustumCulled=true;
       for(const p of E.ps)p.pos=null; /* les sommets sont dans le mandataire : la copie n'en a plus besoin */
       mods.push(E);}}
-  racine.userData.mobaModele=mods;return mods;}
+  MOBA_MODS.set(racine,mods);return mods;}
+/* (2026-12-13, session REPARER LE BANC) LES MANDATAIRES D'UN MODÈLE dans une table à part, PAS dans racine.userData : three r128 recopie userData par
+   JSON.stringify à chaque clone() (Object3D.copy) — chaque copie d'une caisse de rival (MULTI.maille, T.clone) mettait en texte les maillages des
+   mandataires et leurs pièces, géométries, matières et textures comprises (MESURÉ au banc sans écran : 1008 « Unable to serialize Texture » chez un
+   client en régime téléphone ; dans un navigateur, la texture d'environnement est redessinée dans une toile pour en faire une image). */
+const MOBA_MODS=new WeakMap();
+function MOBA_mods(racine){return racine?MOBA_MODS.get(racine)||null:null;}
 function MOBA_copie(modele,copie){
-  const mods=modele&&modele.userData.mobaModele;if(!mods||!mods.length||!copie)return 0;
+  const mods=MOBA_mods(modele);if(!mods||!mods.length||!copie)return 0;
   const pairs=new Map(),a=[modele],b=[copie];
   while(a.length){const x=a.pop(),y=b.pop();if(!y||x.children.length!==y.children.length)return 0;pairs.set(x,y);for(let i=0;i<x.children.length;i++){a.push(x.children[i]);b.push(y.children[i]);}}
   let n=0;
@@ -107368,7 +107374,7 @@ MULTI.D=(function(){
     /* (2026-12-13, optimisation multi mobile) LE CACHE BORNÉ : les modèles ne sont plus libérés à chaque course (viderAutres les garde) ; au-delà de 12 voitures
        gardées, celles qui ne sont pas dans cette salle partent pour de bon (géométries, matières, mandataires d'ombre) — la mémoire de l'app reste bornée */
     { const k9=Object.keys(VRAIES); if(k9.length>12)k9.forEach(function(k){ if(ids.indexOf(+k)>=0||ids.indexOf(k)>=0)return; const T=VRAIES[k]; delete VRAIES[k];
-      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); (T.userData.mobaModele||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
+      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); ((typeof MOBA_mods==='function'&&MOBA_mods(T))||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
     ids.forEach(function(id){ if(CARS[id]&&!CARS[id].retire&&VRAIES[id]===undefined){ D.vraie(id); n++; } });
     if(n)try{ buildCar(CARS[level]); }catch(e){}
   };
