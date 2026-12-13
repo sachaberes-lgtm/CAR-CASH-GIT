@@ -108037,16 +108037,7 @@ MULTI.D=(function(){
      transparentes ou additives (leur ordre de dessin compte), les multi-matières, les plaques. Les matières restent les mêmes objets.
      `?soudeautres=0` : l'ancien chemin. `dbgDessinAutres()` compte les appels. */
   const SOUDE_AUTRES=!/[?&]soudeautres=0\b/.test(location.search);
-  /* ===== LEURS VITRES ET LEURS PLAQUES SOUDÉES AUSSI (2026-12-13, Sacha : « optimisation ultime » ; AUDIT-PERF-MULTI piste 7) =====
-     La soudure laissait à part les pièces transparentes (vitres teintées, feux) et les deux plaques : 3 à 5 appels par rivale de près. Les pièces
-     transparentes de MÊME matière d'une même caisse (mélange normal seulement : les lueurs additives restent à part) deviennent un maillage, et les deux
-     plaques vierges (même matière à la copie près) une seule, qui reste marquée `plaque` (le LOD l'écarte au loin comme avant). L'ordre entre caisses ne
-     change pas (three trie par objet) ; seul l'ordre entre deux vitres d'une même caisse peut changer. Au téléphone seulement (ALLEGE).
-     `?sans=vitressoudees` = comme avant ; `D.soude.vitres` compte les lots. */
-  const VITRES_SOUDEES=allege()&&!/[?&]sans=[^&]*vitressoudees/.test(location.search);
-  /* deux matières « pareilles » : buildCar en refait une par vitre, de mêmes réglages (mesuré : aucun lot par uuid). Une matière à programme retouché ne se confond avec aucune autre */
-  const sigMat=function(m){ return m.type+'|'+(m.color?m.color.getHex():'')+'|'+m.opacity+'|'+(m.transparent?1:0)+m.side+(m.depthWrite?1:0)+(m.depthTest?1:0)+(m.vertexColors?1:0)+(m.flatShading?1:0)+(m.fog?1:0)+'|'+(m.map?m.map.uuid:'')+(m.alphaMap?m.alphaMap.uuid:'')+(m.envMap?m.envMap.uuid:'')+'|'+(m.emissive?m.emissive.getHex()+'x'+m.emissiveIntensity:'')+'|'+(m.specular?m.specular.getHex()+'x'+m.shininess:'')+'|'+(m.reflectivity!=null?m.reflectivity:'')+'|'+(m.polygonOffset?m.polygonOffsetFactor+','+m.polygonOffsetUnits:'')+'|'+(m.alphaTest||0)+'|'+((m.isShaderMaterial||m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile)?m.uuid:''); };
-  D.soude={lots:0,pieces:0,vitres:0,modeles:[]};
+  D.soude={lots:0,pieces:0,modeles:[]};
   const dessins=function(R){ let n=0; const v=function(o){ if(!o.visible)return; if(o.isMesh&&!(o.userData&&o.userData.mobaOmbre))n+=Array.isArray(o.material)?Math.max(1,o.geometry.groups.length):1; o.children.forEach(v); }; v(R); return n; }; /* les appels d'une caisse entière en vue (passe de couleur) */
   D.souder=function(PV){
     if(!PV)return; const n0=dessins(PV); if(!SOUDE_AUTRES){ D.soude.modeles.push({avant:n0,apres:n0}); return; }
@@ -108059,10 +108050,6 @@ MULTI.D=(function(){
         const m=o.material;
         if(!m.transparent&&m.blending===THREE.NormalBlending&&m.depthWrite!==false&&o.geometry!==jetGeo&&!u.mobaOmbre&&!u.sol&&!u.plaque){
           const k=fusCle(o)+'|'+(u.noShadow?1:0)+'|'+o.layers.mask; let L=lots.get(k); if(!L)lots.set(k,L=[]);
-          L.push([o.geometry,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),o]); }
-        else if(VITRES_SOUDEES&&m.blending===THREE.NormalBlending&&o.geometry!==jetGeo&&!u.mobaOmbre&&!u.sol){ /* une vitre, un feu transparent, une plaque */
-          const k=(u.plaque?'P':'T')+fusCle(o).replace(m.uuid,sigMat(m))+'|'+(u.noShadow?1:0)+'|'+o.layers.mask;
-          let L=lots.get(k); if(!L){ lots.set(k,L=[]); L.vitres=1; }
           L.push([o.geometry,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),o]); } }
       for(const ch of o.children.slice())visite(ch);
     };
@@ -108071,8 +108058,6 @@ MULTI.D=(function(){
       if(L.length<2)continue;
       const m=fusMaillage(L); if(L[0][2].userData.noShadow)m.userData.noShadow=true; m.name='soude autres'; m.geometry.userData.multiGarde=1;
       for(const e of L){ if(e[2].parent)e[2].parent.remove(e[2]); e[0].dispose(); } /* la géométrie copiée de la pièce n'est qu'à ce modèle, jamais dessinée */
-      if(L.vitres){ D.soude.vitres++; const p0=L[0][2];
-        if(p0.userData.plaque){ m.userData.plaque=p0.userData.plaque; for(const e of L)if(e[2].material!==m.material)e[2].material.dispose(); } } /* la matière de l'autre plaque (une copie identique) ne sert plus */
       PV.add(m); D.soude.lots++; D.soude.pieces+=L.length;
     }
     D.soude.modeles.push({avant:n0,apres:dessins(PV)});
@@ -108144,7 +108129,7 @@ MULTI.D=(function(){
   /* ===== LES AUTRES, TRÈS LOIN, EN UN SEUL MAILLAGE (2026-12-13, Sacha : « optimisation ultime » ; AUDIT-PERF-MULTI piste 1) =====
      Au-delà de 72 m une rivale gardait 9 à 11 appels de dessin (une soudure par matière, les vitres, les feux). Au-delà de LODV.LOIN mètres (elle fait moins de
      ~30 pixels sur un téléphone), toute la caisse devient UN maillage : les pièces immobiles du pivot fondues une fois par MODÈLE (lodBatir, après D.souder et
-     les mandataires d'ombre), positions et normales seulement, la couleur de chaque matière cuite par sommet (les vitres en opaque sombre), sous UNE matière
+     les mandataires d'ombre), positions et normales seulement, la couleur cuite par sommet (celle de la matière, fois la peinture que la tôle porte déjà en couleurs de sommet ; les vitres en opaque sombre), sous UNE matière
      Lambert commune à toutes les rivales. Les miettes (rayon < LOD.R) et les plaques n'y entrent pas. Restent à part : les lueurs additives (ce qu'on voit de
      loin la nuit), les ailes et ailerons (sortis en vol), les mandataires d'ombre (l'ombre ne change pas). Il est posé dans le pivot des chocs (il suit roulis
      et tonneau), `layers.mask` à 0 de près ; la bascule ne touche QUE les `layers` (jamais `visible` : ailes, flammes, étiquettes et auras le lisent), entrée à
@@ -108167,14 +108152,14 @@ MULTI.D=(function(){
       for(const ch of o.children)visite(ch);
     };
     visite(PV); if(!n)return;
-    const P=new Float32Array(n*3), Nn=new Float32Array(n*3), Cc=new Float32Array(n*3), V=new THREE.Vector3(), NM=new THREE.Matrix3(), col=new THREE.Color(); let o=0, gros=0, masque=1;
+    const P=new Float32Array(n*3), Nn=new Float32Array(n*3), Cc=new Float32Array(n*3), V=new THREE.Vector3(), NM=new THREE.Matrix3(), col=new THREE.Color(); let o=0, gros=0, masque=1, sr=0, sg=0, sb=0;
     const teinte=function(m){ /* la couleur d'une matière, lueur propre comprise ; une vitre devient opaque et sombre */
       col.setRGB(.5,.5,.5); if(m&&m.color)col.copy(m.color);
       if(m&&m.emissive){ const k=m.emissiveIntensity==null?1:m.emissiveIntensity; col.r+=m.emissive.r*k; col.g+=m.emissive.g*k; col.b+=m.emissive.b*k; }
       if(m&&m.transparent)col.multiplyScalar(.6);
-      return [Math.min(1,col.r*LODV.K),Math.min(1,col.g*LODV.K),Math.min(1,col.b*LODV.K)]; };
+      return [Math.min(1,col.r*LODV.K),Math.min(1,col.g*LODV.K),Math.min(1,col.b*LODV.K),m&&m.vertexColors?1:0]; }; /* [3] : la tôle (lpMat) porte sa PEINTURE en couleurs de sommet, sa matière est blanche */
     for(const e of L){
-      const g=e[0], mx=e[1], me=e[2], cnt=e[3], ix=g.index?g.index.array:null, ap=g.attributes.position, an=g.attributes.normal, flip=mx.determinant()<0, ms=me.material;
+      const g=e[0], mx=e[1], me=e[2], cnt=e[3], ix=g.index?g.index.array:null, ap=g.attributes.position, an=g.attributes.normal, ac=g.attributes.color||null, flip=mx.determinant()<0, ms=me.material;
       if(cnt>gros){ gros=cnt; masque=me.layers.mask; } /* le calque de la plus grosse pièce : la carrosserie */
       NM.getNormalMatrix(mx);
       const multi=Array.isArray(ms), T9=multi?ms.map(teinte):null, grp=multi&&g.groups&&g.groups.length?g.groups:null; let t=multi?T9[0]:teinte(ms);
@@ -108183,12 +108168,14 @@ MULTI.D=(function(){
         if(grp&&r===0)for(let q=0;q<grp.length;q++)if(i>=grp[q].start&&i<grp[q].start+grp[q].count){ t=T9[grp[q].materialIndex]||T9[0]; break; }
         V.fromBufferAttribute(ap,v).applyMatrix4(mx); P[d]=V.x; P[d+1]=V.y; P[d+2]=V.z;
         if(an)V.fromBufferAttribute(an,v).applyMatrix3(NM).normalize(); else V.set(0,1,0);
-        Nn[d]=V.x; Nn[d+1]=V.y; Nn[d+2]=V.z; Cc[d]=t[0]; Cc[d+1]=t[1]; Cc[d+2]=t[2]; }
+        Nn[d]=V.x; Nn[d+1]=V.y; Nn[d+2]=V.z;
+        if(ac&&t[3]){ Cc[d]=t[0]*ac.getX(v); Cc[d+1]=t[1]*ac.getY(v); Cc[d+2]=t[2]*ac.getZ(v); } else { Cc[d]=t[0]; Cc[d+1]=t[1]; Cc[d+2]=t[2]; }
+        sr+=Cc[d]; sg+=Cc[d+1]; sb+=Cc[d+2]; }
       o+=cnt; }
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(P,3)); geo.setAttribute('normal',new THREE.BufferAttribute(Nn,3)); geo.setAttribute('color',new THREE.BufferAttribute(Cc,3));
     geo.computeBoundingSphere(); geo.userData.multiGarde=1;
     if(!LODV.mat){ LODV.mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}); LODV.mat.userData.multiGarde=1; LODV.mat.userData.lodCommun=1; } /* UNE matière pour toutes les rivales, jamais libérée */
-    const M=new THREE.Mesh(geo,LODV.mat); M.name='lod loin'; M.castShadow=false; M.receiveShadow=false; M.matrixAutoUpdate=false; M.userData.lodVrai=1; M.userData.lodM=masque; M.userData.noShadow=true; M.layers.mask=0;
+    const M=new THREE.Mesh(geo,LODV.mat); M.name='lod loin'; M.castShadow=false; M.receiveShadow=false; M.matrixAutoUpdate=false; M.userData.lodVrai=1; M.userData.lodMoy=col.setRGB(sr/n,sg/n,sb/n).getHexString(); M.userData.lodM=masque; M.userData.noShadow=true; M.layers.mask=0;
     PV.add(M); LODV.modeles++; LODV.tri+=n/3;
   };
   const lodPrepare=function(g){
@@ -108230,7 +108217,7 @@ MULTI.D=(function(){
         return [o.name||'',Object.keys(o.userData||{}).filter(function(k){ return k!=='lodM'&&k!=='lodDet'; }).join(','),(m&&m.type||'').replace('Material',''),m&&m.blending===THREE.AdditiveBlending?'ADD':'',+(gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0).toFixed(2),Math.round((gg.index?gg.index.count:gg.attributes.position.count)/3)]; }); }
       return o9; }
     const r={on:LOD.on,R:LOD.R,pres:LOD.PRES,loin:LOD.LOIN,bascules:LOD.bascules,tres:{on:LODV.on,pres:LODV.PRES,loin:LODV.LOIN,teinte:LODV.K,bascules:LODV.bascules,modeles:LODV.modeles,tri:Math.round(LODV.tri),err:D.lodErr||null},autres:{}};
-    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g)continue; const d=Math.round(g.position.distanceTo(camera.position)); r.autres[id]={voiture:g.userData.vraie,pieces:g.userData.lodDet?g.userData.lodDet.length:null,loin:!!g.userData.lodLoin,tres:!!g.userData.lodTres,m:d,vu:g.visible}; }
+    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g)continue; const d=Math.round(g.position.distanceTo(camera.position)); r.autres[id]={voiture:g.userData.vraie,pieces:g.userData.lodDet?g.userData.lodDet.length:null,loin:!!g.userData.lodLoin,tres:!!g.userData.lodTres,moy:g.userData.lodV?g.userData.lodV.userData.lodMoy:null,peinture:g.userData.couleur!=null?('00000'+(+g.userData.couleur).toString(16)).slice(-6):null,m:d,vu:g.visible}; }
     return r; };
   /* ----- LE CHARGEMENT : l'écran du Survivant, la carte, la grille des pilotes ----- */
   D.charge=function(m){

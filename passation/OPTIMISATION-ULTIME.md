@@ -37,3 +37,19 @@ Bugs B1–B3 d'AUDIT-REGRESSIONS-SOLO ; pistes multi 2–6 et 8 ; pistes solo 3,
 - Le Survivant solo (`#survBtn`) est-il encore joué ? (piste solo 4)
 - Une course Survivant doit-elle compter pour la série de connexion / le ×2 du jour ? (B1)
 - Missions et voitures du multi visibles quand le serveur dort : on les cache ?
+
+## Fait par Fable (13/12, nuit) — sw.js non monté, rien poussé, iPhone non touché
+1. **LOD lointain des rivales : FAIT et mesuré au banc Chrome** (`multi-depart.js`, section « LES AUTRES, TRÈS LOIN, EN UN SEUL MAILLAGE », `?sans=lodloin`, sous `ALLEGE`).
+   - Un maillage par modèle (`lodBatir`, après `D.souder` et `MOBA_modele`), une matière Lambert commune, bascule par `layers.mask` à 100 m / retour 88 m, rien pendant une chute ou un tonneau. Précompilé avec la grille (`renderer.compile` de three r128 parcourt aussi les `layers` à 0).
+   - Mesure (`banc-perf-multi.cjs --appels=18`, `?tel=1`, 7 bots, aucune erreur) : une rivale au-delà de 100 m passe de **9 appels à 4** (1 maillage + 3 lueurs additives gardées). Avec 2 à 3 rivales au loin : 10 à 15 appels de moins par image. Les tirages changent d'un passage à l'autre : comparer `dessin.parAutre`, pas le total.
+   - ⚠ La tôle (`lpMat`) porte sa peinture en couleurs de sommet, sa matière est blanche : la peinture est cuite dans le maillage (sinon la caisse sortait blanche). `dbgLodAutres()` donne `moy` (teinte moyenne du maillage) et `peinture`.
+   - **Pas vérifié à l'œil** : aucune capture, aucun essai iPhone. À juger par Sacha (saut à 100 m, teinte ; `?lodteinte=0.8` assombrit ; Lambert à la place du Phong à reflets). Les 3 lueurs restantes par rivale = piste 2 de l'audit (cran brume à 220 m), pas faite.
+2. **Vitres et plaques soudées : ABANDONNÉ, mesuré sans gain.** Codé, passé au banc, puis retiré (commit `d8b270898` puis son retrait). Chaque rivale n'a déjà qu'UN maillage de vitres (a2b1bf), UN de feux (990612) et UNE seule plaque (cadre Phong + face Basic) : aucune paire de même matière à souder, 0 lot sur 7 modèles. La piste 7 de l'audit est à rayer.
+3. **Six boucles CSS du HUD : PAS CODÉ, la piste est presque vide.** Relevé en course (`document.getAnimations()`, ajouté au banc : champ `appels.anims`) : une seule animation CSS tourne, `hmEclairPret` sur `#nitroBar::before` (propriété `scale`).
+   - `nxVerrePret` et `daSec` : leurs éléments (`#tNitro::before`, `.nxJauge`) sont en `display:none!important` (`css/ux-nitro-aura.css:109`) : elles ne tournent pas.
+   - `hmPlein` : coupée sous `html.ecrLeger` ; `frBrule` du flow : coupée sous `html.han` (les deux classes sont posées au banc `?tel=1`).
+   - `hmArme`, `fx3Bat`, `frBrule` (`#frenTraits`) : en `steps()`, donc deux repeints par cycle et non un par image, et seulement dans des états brefs (flow armé, niveau 4).
+   - Reste à mesurer sur WebKit si l'on veut aller plus loin : `hmEclairPret` (barre pleine, donc souvent) repeint-elle ou est-elle composée ? Rien d'autre à gagner ici.
+4. Gels 100–200 ms (piste solo 1) : pas commencé.
+
+**Banc** : `serveur-multi` n'a pas son module `ws` dans ce worktree (« le multi ne part pas », page en erreur réseau). Lancer avec `NODE_PATH=/Users/sachaberes/cash-car/multi-mobile/serveur-multi/node_modules` et des ports à soi (`--port=8917 --cdp=9577`). Le banc rend maintenant aussi `appels.lod`, `appels.dessin`, `appels.detail`, `appels.anims`, et un diagnostic si la course ne part pas.
