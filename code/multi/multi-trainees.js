@@ -20,6 +20,58 @@ MULTI.T=(function(){
   const BLEU_NITRO=new THREE.Color(0x3fc4ff);   /* la flamme d'un adversaire qui tient la nitro */
   T.ms=0; T.images=0; T.force=null;
 
+  /* ===== LES FLAMMES DES AUTRES EN DEUX APPELS (2026-12-13, session OPTI DESSIN MULTI : « les flammes et les caisses des autres voitures ») =====
+     MESURÉ (essai à 8, PC, dbgDessinAutres, flammes forcées) : 14 appels de dessin pour les flammes des 7 autres (jusqu'à 28 : deux pots,
+     enveloppe et cœur, une matière À CHACUN pour sa couleur). Désormais TOUTES les enveloppes sont UN maillage instancié, tous les cœurs un autre :
+     · même géométrie (`jetGeo`), même calcul de flamme (JET_FS) ; seule la couleur de la poussée (`uCol`) devient une couleur PAR INSTANCE
+       (`instanceColor`) — le blanc du cœur, la racine bleue, l'alpha, le rongé et l'allongement sont les mêmes pour tous, comme avant ;
+     · la normale est tournée par l'inverse-transposée exacte de la matrice de la flamme (repère × échelle non uniforme : A·diag(1/|colonne|²)),
+       donc le bord qui s'efface avec l'angle (vE) est celui d'avant ;
+     · les matrices sont posées dans le repère du monde JUSTE AVANT le dessin (scene.onBeforeRender, chaîné : après la mise à jour des repères,
+       avant la liste des objets) : la flamme suit la caisse là où elle est dessinée, chocs et glissade de la grille compris ;
+     · additif sans écriture de profondeur : l'ordre des instances ne change aucun pixel.
+     `?flammesinst=0` : l'ancien chemin (un maillage par flamme). */
+  const INST=!/[?&]flammesinst=0\b/.test(location.search);
+  const JET_VS_I='uniform float uT;varying vec2 vUv;varying float vE;varying float vZ;varying vec3 vCol;void main(){vUv=uv;vCol=instanceColor;vec3 p=position;float w=uv.y*uv.y;'
+    +'p.x+=sin(uT*23.+uv.y*9.)*.2*w;p.y+=cos(uT*19.+uv.y*7.)*.2*w;'
+    +'mat3 m3=mat3(instanceMatrix);vec3 nI=m3*(normal/vec3(dot(m3[0],m3[0]),dot(m3[1],m3[1]),dot(m3[2],m3[2])));'
+    +'vec4 mv=modelViewMatrix*instanceMatrix*vec4(p,1.);vE=abs(dot(normalize(normalMatrix*nI),normalize(-mv.xyz)));vZ=-mv.z;gl_Position=projectionMatrix*mv;}';
+  const JET_FS_I=JET_FS.replace('uniform vec3 uCol;','varying vec3 vCol;').replace(/\buCol\b/g,'vCol');
+  const jetMatI=function(hot,rac,a,ronge,lng){
+    const u={uHot:{value:new THREE.Color(hot)},uRac:{value:new THREE.Color(rac)},uT:JET_T,uA:{value:a},uRonge:{value:ronge},uLong:{value:lng},uPres:{value:new THREE.Vector3(0,1,0)}};
+    return new THREE.ShaderMaterial({uniforms:u,vertexShader:JET_VS_I,fragmentShader:JET_FS_I,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}); };
+  const FL={coques:null,coeurs:null,chauffe:0,off:false}, CAP=PLACES*2, mF=new THREE.Matrix4(), mL=new THREE.Matrix4(), qF=new THREE.Quaternion(), pF=new THREE.Vector3(), sF=new THREE.Vector3(), ZERO=new THREE.Matrix4().makeScale(0,0,0);
+  const instCreer=function(){
+    const fait=function(mat){ const m=new THREE.InstancedMesh(jetGeo,mat,CAP); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      for(let i=0;i<CAP;i++){ m.setMatrixAt(i,ZERO); m.setColorAt(i,BLEU_NITRO); } m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      m.count=1; m.frustumCulled=false; m.renderOrder=3; m.userData.noShadow=true; m.userData.flammesMulti=1; m.matrixAutoUpdate=false; scene.add(m); return m; };
+    FL.coques=fait(jetMatI(0xfff4dc,0x6f8cff,.95,1,1));
+    FL.coeurs=allege()?null:fait(jetMatI(0xffffff,0xa9c0ff,1,.7,1.35));
+    FL.chauffe=2; /* les deux premiers dessins : une instance d'échelle nulle — le programme se compile sur la grille, pas à la première flamme */
+  };
+  const instFin=function(){
+    for(const m of [FL.coques,FL.coeurs])if(m){ scene.remove(m); try{ m.material.dispose(); if(m.dispose)m.dispose(); }catch(e){} } /* jetGeo : celle de tout le jeu, gardée */
+    FL.coques=FL.coeurs=null;
+  };
+  /* juste avant chaque dessin de la scène : les flammes allumées, posées dans le monde */
+  const instPoser=function(){
+    const S=FL.coques; if(!S)return;
+    const C=FL.coeurs; let n=0;
+    for(const id in MULTI.autres){
+      const A=MULTI.autres[id], F=A.fxT; if(FL.off||!F||!F.on||!F.fl.length)continue;
+      const par=A.pivot||A.maille; let vu=!!par; if(vu)for(let p=par;p;p=p.parent){ if(!p.visible){ vu=false; break; } if(p===scene)break; if(!p.parent){ vu=false; break; } }
+      if(!vu)continue;
+      for(let i=0;i<F.fl.length&&n<CAP;i++,n++){
+        const q=F.fl[i];
+        pF.set(q.x,q.y,q.z); qF.setFromAxisAngle(axeZ,q.ang); sF.set(q.rr,q.rr,q.jl); mL.compose(pF,qF,sF); mF.multiplyMatrices(par.matrixWorld,mL); S.setMatrixAt(n,mF); S.setColorAt(n,F.cS);
+        if(C){ qF.set(0,0,0,1); sF.set(q.cr,q.cr,q.cl); mL.compose(pF,qF,sF); mF.multiplyMatrices(par.matrixWorld,mL); C.setMatrixAt(n,mF); C.setColorAt(n,F.cC); }
+      }
+    }
+    if(!n&&FL.chauffe>0&&!FL.off){ FL.chauffe--; S.setMatrixAt(0,ZERO); if(C)C.setMatrixAt(0,ZERO); n=1; }
+    for(const m of [S,C])if(m){ m.count=n; if(m.visible!==(n>0))m.visible=n>0; if(n){ m.instanceMatrix.needsUpdate=true; m.instanceColor.needsUpdate=true; } }
+  };
+  if(INST){ const av9=scene.onBeforeRender; scene.onBeforeRender=function(a,b,c,d,e,f){ if(av9)av9.call(this,a,b,c,d,e,f); if(MULTI.on&&FL.coques)try{ instPoser(); }catch(x){ console.warn('MULTI.T.flammes',x); } }; } /* ⚠ chaîné, jamais réassigné */
+
   /* ----- le maillage des traînées : PLACES × 2 rubans de N points, bâti à la première image d'une course ----- */
   const creer=function(){
     N=allege()?10:24; PAS=allege()?2.4:1.6;
@@ -43,10 +95,13 @@ MULTI.T=(function(){
     const f=CARS[id]||CARS[0]||{}, fx=f.fx||{}, w=f.w||1.9, l=f.l||4.2, leger=allege();
     const pots=U.pots||[[-w*.22,.35,-l/2],[w*.22,.35,-l/2]];
     const feux=(U.feux&&U.feux.length)?U.feux:[[-w*.36,.8,-l/2],[w*.36,.8,-l/2]];
-    const F={m:M,coques:[],coeurs:[],mS:null,mC:null,wl:null,wr:null,fins:[],w:0,k:0,nk:0,v:0,px:0,py:0,pz:0,ok:false,tk:0,n:0,vide:true,place:-1,feux:feux,
+    const F={m:M,coques:[],coeurs:[],fl:[],on:false,cS:null,cC:null,mS:null,mC:null,wl:null,wr:null,fins:[],w:0,k:0,nk:0,v:0,px:0,py:0,pz:0,ok:false,tk:0,n:0,vide:true,place:-1,feux:feux,
              ph:((A.alea>>>0)%628)/100,c:[1,1,1],pts:null,dr:null};
     /* les flammes */
-    if(pots.length){
+    if(pots.length&&INST){ /* (13/12, OPTI DESSIN MULTI) ses flammes sont des instances des deux maillages communs : ici, rien que leur place et leurs couleurs */
+      F.fl=pots.slice(0,2).map(function(p){ return {x:p[0],y:p[1],z:p[2]+.03,rr:0,jl:0,ang:0,cr:0,cl:0}; });
+      F.c0=new THREE.Color(fx.jet!=null?fx.jet:0xff8c30); F.cS=F.c0.clone(); F.cC=new THREE.Color(fx.core!=null?fx.core:0xffe6b0);
+    }else if(pots.length){
       F.mS=jetMat(fx.jet!=null?fx.jet:0xff8c30,0xfff4dc,0x6f8cff,.95,1,1); F.c0=F.mS.color.clone();
       if(!leger)F.mC=jetMat(fx.core!=null?fx.core:0xffe6b0,0xffffff,0xa9c0ff,1,.7,1.35);
       const parent=A.pivot||M;
@@ -75,7 +130,7 @@ MULTI.T=(function(){
   /* ----- à chaque image d'une course, après que les autres ont été posés ----- */
   T.image=function(){
     const t0=performance.now(), dt=Math.max(.001,Math.min(.1,(t0-(T.tA||t0))/1000)), t=t0/1000; T.tA=t0;
-    if(!ruban)creer();
+    if(!ruban)creer(); if(INST&&!FL.coques)instCreer();
     { const vu=!(T.force&&T.force.cache); if(ruban.visible!==vu)ruban.visible=vu; } /* (banc) dbgTrainees({cache:1}) : rien n'est dessiné, pour mesurer à scène égale */
     for(const id in MULTI.autres){
       const A=MULTI.autres[id], M=A.maille;
@@ -91,6 +146,15 @@ MULTI.T=(function(){
       }else{ F.ok=false; F.v=0; }
       const FO=T.force, nitro=!!(vis&&((e&&e[11]>0)||(FO&&FO.nitro))), vol=!!(vis&&((e&&e[10]===1)||(FO&&FO.ailes))), vF=FO&&FO.feu&&vis?Math.max(F.v,45):F.v; /* T.force : le banc (dbgTrainees({ailes:1,feu:1,nitro:1})) */
       /* les flammes */
+      if(F.fl.length){ /* (13/12, OPTI DESSIN MULTI) les mêmes calculs, rangés pour instPoser */
+        const but=!vis||vF<SEUIL?0:(nitro?1.05:.34+.36*borne((vF-SEUIL)/60));
+        F.k+=(but-F.k)*Math.min(1,dt*11); F.nk+=((nitro?1:0)-F.nk)*Math.min(1,dt*6);
+        F.cS.copy(F.c0).lerp(BLEU_NITRO,.9*F.nk);
+        F.on=F.k>.05&&!(FO&&FO.cache); const jr=.09+.07*F.k+.11*F.nk;
+        if(F.on)for(let i=0;i<F.fl.length;i++){ const q=F.fl[i];
+          const f9=.84+.16*Math.sin(t*31+i*2.4+F.ph)*Math.sin(t*13.7+i*1.7+F.ph), jl=Math.max(.03,1.15*F.k*f9*(1+1.7*F.nk)), rr=jr*(1.1-.1*f9);
+          q.rr=rr; q.jl=jl; q.ang=t*7.3+i; q.cr=jr*.48; q.cl=jl*.72*(.9+.1*f9); }
+      }
       if(F.coques.length){
         const but=!vis||vF<SEUIL?0:(nitro?1.05:.34+.36*borne((vF-SEUIL)/60));
         F.k+=(but-F.k)*Math.min(1,dt*11); F.nk+=((nitro?1:0)-F.nk)*Math.min(1,dt*6);
@@ -156,7 +220,7 @@ MULTI.T=(function(){
   /* ----- le ménage : avec les adversaires (un nouveau départ, la fin), puis avec la course ----- */
   T.vider=function(){ for(const id in MULTI.autres)liberer(MULTI.autres[id]); };
   T.fin=function(){
-    T.vider(); T.tA=0;
+    T.vider(); T.tA=0; instFin();
     if(ruban){ try{ scene.remove(ruban); ruban.geometry.dispose(); ruban.material.dispose(); }catch(e){} ruban=null; pos=null; col=null; libres=[]; }
   };
   if(!COUPE){
@@ -167,9 +231,9 @@ MULTI.T=(function(){
   }
   window.dbgTrainees=function(raz){ /* dbgTrainees() : l'état ; dbgTrainees(true) : remet la mesure à zéro ; dbgTrainees({ailes:1,feu:1,nitro:1,cache:1}) force (banc), dbgTrainees({}) relâche */
     if(raz&&typeof raz==='object'){ T.force=(raz.ailes||raz.feu||raz.nitro||raz.cache)?raz:null; raz=false; }
-    const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id], F=A.fxT; a[id]=F?{place:F.place,flammes:F.coques.length,allumees:F.coques.length&&F.coques[0].visible?1:0,k:+F.k.toFixed(2),kmh:Math.round(F.v*3.6),trainee:+F.tk.toFixed(2),ailes:!!F.wl,aile:+F.w.toFixed(2),vu:!!(A.maille&&A.maille.visible)}:null; }
+    const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id], F=A.fxT; a[id]=F?{place:F.place,flammes:F.fl.length||F.coques.length,allumees:(F.fl.length?F.on:(F.coques.length&&F.coques[0].visible))?1:0,k:+F.k.toFixed(2),kmh:Math.round(F.v*3.6),trainee:+F.tk.toFixed(2),ailes:!!F.wl,aile:+F.w.toFixed(2),vu:!!(A.maille&&A.maille.visible)}:null; }
     let allume=0; if(col)for(let i=0;i<col.length;i++)if(col[i]>0)allume++;
-    const r={coupe:COUPE,allege:allege(),ruban:!!ruban,dansScene:!!(ruban&&ruban.parent),points:N,pas:PAS,libres:libres.length,couleursAllumees:allume,images:T.images,msParImage:T.images?+(T.ms/T.images).toFixed(4):0,autres:a};
+    const r={coupe:COUPE,flammesInst:INST,instances:FL.coques?FL.coques.count:0,allege:allege(),ruban:!!ruban,dansScene:!!(ruban&&ruban.parent),points:N,pas:PAS,libres:libres.length,couleursAllumees:allume,images:T.images,msParImage:T.images?+(T.ms/T.images).toFixed(4):0,autres:a};
     if(raz===true){ T.ms=0; T.images=0; }
     return r;
   };
@@ -177,10 +241,10 @@ MULTI.T=(function(){
      dbgDessinAutres(n) : UNE image de la scène (sans post) comptée appel par appel — caisses des autres, leurs flammes, leur ombre, le reste —
      puis n images de la scène chronométrées (la puce attendue par la lecture d'un pixel). Ne change rien au dessin. */
   window.dbgDessinAutres=function(n){
-    const detail=n==='detail'?[]:null; if(detail)n=1; n=n||20; const autres=new Set(); let vus=0;
-    for(const id in MULTI.autres){ const M=MULTI.autres[id].maille; if(M){ autres.add(M); if(M.visible&&M.parent)vus++; } }
-    const aUnAutre=function(o){ for(let p=o;p;p=p.parent)if(autres.has(p))return true; return false; };
-    const C={total:0,caisses:0,flammes:0,ombresAutres:0,reste:0,triCaisses:0,triFlammes:0};
+    const detail=n==='detail'?[]:null; const C0={}; if(detail)n=1; n=n||20; const autres=new Map(); let vus=0;
+    for(const id in MULTI.autres){ const M=MULTI.autres[id].maille; if(M){ autres.set(M,id); (C0.voitures||(C0.voitures={}))[id]=M.userData.vraie; if(M.visible&&M.parent)vus++; } }
+    const aUnAutre=function(o){ for(let p=o;p;p=p.parent)if(autres.has(p))return autres.get(p); return null; };
+    const C={total:0,caisses:0,flammes:0,ombresAutres:0,reste:0,triCaisses:0,triFlammes:0,parAutre:{}};
     const o9=renderer.renderBufferDirect;
     renderer.renderBufferDirect=function(cam,sc,geo,mat,obj,grp){
       C.total++; const ombre=!!(mat&&(mat.isMeshDepthMaterial||mat.isMeshDistanceMaterial));
@@ -188,7 +252,7 @@ MULTI.T=(function(){
       if(detail&&aUnAutre(obj)){ let ch=''; for(let p=obj.parent,k=0;p&&k<3&&!autres.has(p);p=p.parent,k++)ch+='<'+(p.name||(p.userData.pivotMulti?'pivot':p.type));
         detail.push((ombre?'OMBRE ':'')+(mat.type||'?')+' '+(mat.color?mat.color.getHexString():'')+(mat.map?' carte':'')+(mat.transparent?' T':'')+' ud:'+Object.keys(obj.userData||{}).join(',')+' '+ch+' tri:'+Math.round(t)); }
       if(obj.userData&&obj.userData.flammesMulti){ C.flammes++; C.triFlammes+=t; }
-      else if(aUnAutre(obj)){ if(ombre)C.ombresAutres++; else if(geo===jetGeo){ C.flammes++; C.triFlammes+=t; } else { C.caisses++; C.triCaisses+=t; } }
+      else if(aUnAutre(obj)){ if(ombre)C.ombresAutres++; else if(geo===jetGeo){ C.flammes++; C.triFlammes+=t; } else { C.caisses++; C.triCaisses+=t; const q=aUnAutre(obj); C.parAutre[q]=(C.parAutre[q]||0)+1; } }
       else C.reste++;
       return o9.apply(this,arguments); };
     try{ renderer.render(scene,camera); }finally{ renderer.renderBufferDirect=o9; }
@@ -196,8 +260,39 @@ MULTI.T=(function(){
     const gl=renderer.getContext(), px=new Uint8Array(4);
     renderer.render(scene,camera); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
     const t0=performance.now(); for(let i=0;i<n;i++)renderer.render(scene,camera); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
-    C.msScene=+((performance.now()-t0)/n).toFixed(2); C.autresVus=vus; C.triCaisses=Math.round(C.triCaisses); C.triFlammes=Math.round(C.triFlammes);
+    C.msScene=+((performance.now()-t0)/n).toFixed(2); C.autresVus=vus; C.soude=MULTI.D&&MULTI.D.soude?Object.assign({},MULTI.D.soude,{err:MULTI.D.soudeErr||null}):null; C.flammesInst=INST; C.voitures=C0.voitures||{}; C.triCaisses=Math.round(C.triCaisses); C.triFlammes=Math.round(C.triFlammes);
     return C;
+  };
+  /* dbgFlammesEgal() : (banc, 13/12) la MÊME image de la scène, dessinée deux fois dans la même tâche — les flammes des autres en instances, puis en
+     maillages d'avant (un par flamme, jetMat, accrochés à la caisse) — et les pixels comparés. Rien ne bouge entre les deux (l'horloge des flammes non plus). */
+  window.dbgFlammesEgal=function(){
+    if(!INST||!FL.coques)return {err:'pas d instances'};
+    const gl=renderer.getContext(), W=gl.drawingBufferWidth, H=gl.drawingBufferHeight;
+    const lire=function(){ renderer.render(scene,camera); const px=new Uint8Array(W*H*4); gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px); return px; };
+    /* rien que les caisses des autres, leurs flammes et les lumières : le reste (nuages animés à chaque rendu, cotonTick) changerait le fond sous les flammes additives */
+    const garde=new Set([FL.coques,FL.coeurs]); for(const id in MULTI.autres){ const M=MULTI.autres[id].maille; if(M)garde.add(M); }
+    const caches=[]; for(const o of scene.children)if(o.visible&&!garde.has(o)&&!o.isLight){ o.visible=false; caches.push(o); }
+    const bg=scene.background; scene.background=null;
+    const P1=lire(), P1b=lire(), tmp=[]; let nF=0;
+    FL.off=true;
+    const P0=lire(); /* sans aucune flamme des autres : ce que les flammes ajoutent à l'image */
+    try{
+      for(const id in MULTI.autres){ const A=MULTI.autres[id], F=A.fxT, par=A.pivot||A.maille; if(!F||!F.on||!par)continue;
+        for(let i=0;i<F.fl.length;i++){ const q=F.fl[i]; nF++;
+          const mS=jetMat(0xffffff,0xfff4dc,0x6f8cff,.95,1,1); mS.color.copy(F.cS);
+          const a=new THREE.Mesh(jetGeo,mS); a.position.set(q.x,q.y,q.z); a.scale.set(q.rr,q.rr,q.jl); a.quaternion.setFromAxisAngle(axeZ,q.ang); a.renderOrder=3; par.add(a); tmp.push(a);
+          if(FL.coeurs){ const mC=jetMat(0xffffff,0xffffff,0xa9c0ff,1,.7,1.35); mC.color.copy(F.cC); const c=new THREE.Mesh(jetGeo,mC); c.position.copy(a.position); c.scale.set(q.cr,q.cr,q.cl); c.renderOrder=3; par.add(c); tmp.push(c); } } }
+      const P2=lire(), P2b=lire();
+      /* le masque : là où les flammes (l'une ou l'autre version) changent l'image ; on n'y compare que ce qui est stable d'un rendu au suivant */
+      const ec=function(X,Y,k){ return Math.max(Math.abs(X[k]-Y[k]),Math.abs(X[k+1]-Y[k+1]),Math.abs(X[k+2]-Y[k+2])); };
+      let masque=0, instables=0, diff=0, mx=0, d8=0, vuI=0, vuA=0;
+      for(let k=0;k<P1.length;k+=4){
+        if(ec(P0,P1,k))vuI++; if(ec(P0,P2,k))vuA++;
+        if(!ec(P0,P1,k)&&!ec(P0,P2,k))continue; masque++;
+        if(ec(P1,P1b,k)||ec(P2,P2b,k)){ instables++; continue; }
+        const d=ec(P1,P2,k); if(d){ diff++; if(d>mx)mx=d; if(d>8)d8++; } }
+      return {w:W,h:H,flammes:nF,pixelsInstances:vuI,pixelsAvant:vuA,pixelsDeFlamme:masque,instables:instables,differents:diff,plusDe8:d8,ecartMax:mx};
+    }finally{ for(const o of tmp){ if(o.parent)o.parent.remove(o); o.material.dispose(); } FL.off=false; for(const o of caches)o.visible=true; scene.background=bg; }
   };
   return T;
 })();
