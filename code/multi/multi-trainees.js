@@ -32,6 +32,14 @@ MULTI.T=(function(){
      · additif sans écriture de profondeur : l'ordre des instances ne change aucun pixel.
      `?flammesinst=0` : l'ancien chemin (un maillage par flamme). */
   const INST=!/[?&]flammesinst=0\b/.test(location.search);
+  /* ===== RIEN À VOIR, RIEN À DESSINER (13/12/2026, petites pistes multi : « flammesvues », audit perf multi, piste 6) =====
+     · une flamme dont la caisse est hors du champ de la caméra qui dessine (sphère généreuse de 9 m autour de sa caisse) ne prend pas d'instance ;
+       au téléphone (ALLEGE), pas non plus au-delà de 220 m (quelques pixels) ;
+     · le ruban des traînées est caché quand aucune traînée n'a rien à montrer (avant : un appel additif à chaque image, de triangles vides).
+     `?sans=flammesvues` : comme avant. */
+  const VUES=!/[?&]sans=[^&]*flammesvues/.test(location.search);
+  const FIGE=!/[?&]sans=[^&]*horspiste/.test(location.search); /* (piste 4 b, plus bas dans equiper) */
+  const FRU=new THREE.Frustum(), mFR=new THREE.Matrix4(), sFR=new THREE.Sphere(new THREE.Vector3(),9);
   const JET_VS_I='uniform float uT;varying vec2 vUv;varying float vE;varying float vZ;varying vec3 vCol;void main(){vUv=uv;vCol=instanceColor;vec3 p=position;float w=uv.y*uv.y;'
     +'p.x+=sin(uT*23.+uv.y*9.)*.2*w;p.y+=cos(uT*19.+uv.y*7.)*.2*w;'
     +'mat3 m3=mat3(instanceMatrix);vec3 nI=m3*(normal/vec3(dot(m3[0],m3[0]),dot(m3[1],m3[1]),dot(m3[2],m3[2])));'
@@ -54,13 +62,16 @@ MULTI.T=(function(){
     FL.coques=FL.coeurs=null;
   };
   /* juste avant chaque dessin de la scène : les flammes allumées, posées dans le monde */
-  const instPoser=function(){
+  const instPoser=function(cam){
     const S=FL.coques; if(!S)return;
     const C=FL.coeurs; let n=0;
+    const tri=VUES&&cam&&cam.isCamera, loin2=allege()?220*220:Infinity;
+    if(tri){ mFR.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse); FRU.setFromProjectionMatrix(mFR); }
     for(const id in MULTI.autres){
       const A=MULTI.autres[id], F=A.fxT; if(FL.off||!F||!F.on||!F.fl.length)continue;
       const par=A.pivot||A.maille; let vu=!!par; if(vu)for(let p=par;p;p=p.parent){ if(!p.visible){ vu=false; break; } if(p===scene)break; if(!p.parent){ vu=false; break; } }
       if(!vu||(A.maille&&A.maille.userData.lodBrume))continue; /* (13/12, AUDIT-PERF-MULTI piste 2) une rivale dans la brume (au-delà de ~220 m, multi-depart.js : BRU) : rien d'elle au GPU, ses flammes non plus */
+      if(tri){ sFR.center.setFromMatrixPosition(par.matrixWorld); if(!FRU.intersectsSphere(sFR)||sFR.center.distanceToSquared(cam.position)>loin2)continue; }
       for(let i=0;i<F.fl.length&&n<CAP;i++,n++){
         const q=F.fl[i];
         pF.set(q.x,q.y,q.z); qF.setFromAxisAngle(axeZ,q.ang); sF.set(q.rr,q.rr,q.jl); mL.compose(pF,qF,sF); mF.multiplyMatrices(par.matrixWorld,mL); S.setMatrixAt(n,mF); S.setColorAt(n,F.cS);
@@ -70,7 +81,7 @@ MULTI.T=(function(){
     if(!n&&FL.chauffe>0&&!FL.off){ FL.chauffe--; S.setMatrixAt(0,ZERO); if(C)C.setMatrixAt(0,ZERO); n=1; }
     for(const m of [S,C])if(m){ m.count=n; if(m.visible!==(n>0))m.visible=n>0; if(n){ m.instanceMatrix.needsUpdate=true; m.instanceColor.needsUpdate=true; } }
   };
-  if(INST){ const av9=scene.onBeforeRender; scene.onBeforeRender=function(a,b,c,d,e,f){ if(av9)av9.call(this,a,b,c,d,e,f); if(MULTI.on&&FL.coques)try{ instPoser(); }catch(x){ console.warn('MULTI.T.flammes',x); } }; } /* ⚠ chaîné, jamais réassigné */
+  if(INST){ const av9=scene.onBeforeRender; scene.onBeforeRender=function(a,b,c,d,e,f){ if(av9)av9.call(this,a,b,c,d,e,f); if(MULTI.on&&FL.coques)try{ instPoser(c); }catch(x){ console.warn('MULTI.T.flammes',x); } }; } /* ⚠ chaîné, jamais réassigné */
 
   /* ----- le maillage des traînées : PLACES × 2 rubans de N points, bâti à la première image d'une course ----- */
   const creer=function(){
@@ -113,6 +124,11 @@ MULTI.T=(function(){
     /* les ailes et l'aileron, marqués par D.vraie avant la copie */
     M.traverse(function(o){ const u=o.userData; if(!u)return; if(u.aileMulti===1)F.wl=o; else if(u.aileMulti===2)F.wr=o; else if(u.aileronMulti)F.fins.push(o); });
     if(!F.wl||!F.wr)F.wl=F.wr=null;
+    /* (13/12/2026, petites pistes multi : « horspiste » b, audit perf multi, piste 4) LES PIÈCES IMMOBILES DE SA CAISSE NE RECALCULENT PLUS LEUR MATRICE :
+       three r128 recompose la matrice locale de chaque objet à chaque image (matrixAutoUpdate). Ici, tout ce que rien n'anime est figé une fois (matrice
+       calculée) ; restent vivants : la caisse (sa place), son pivot (chocs, tonneau), ses ailes et ailerons (vol), les flammes et la lueur au sol. `?sans=horspiste` : comme avant. */
+    if(FIGE)M.traverse(function(o){ if(o===M||o===A.pivot||!o.matrixAutoUpdate)return; const u=o.userData||{};
+      if(u.pivotMulti||u.aileMulti||u.aileronMulti||u.sol||o.geometry===jetGeo)return; o.updateMatrix(); o.matrixAutoUpdate=false; });
     /* la traînée */
     if(fx.trail&&fx.trail.length===3){ F.c[0]=fx.trail[0]; F.c[1]=fx.trail[1]; F.c[2]=fx.trail[2]; }
     else{ const c=v1.set(0,0,0), h=U.couleur!=null?U.couleur:(f.color!=null?f.color:(f.accent!=null?f.accent:0xff6fae)); /* (13/12) U.couleur : celle de sa peinture s'il en a une (son habit) */ c.set((h>>16&255)/255,(h>>8&255)/255,(h&255)/255);
@@ -214,6 +230,7 @@ MULTI.T=(function(){
       }
     }
     if(sale){ sale=false; ruban.geometry.attributes.position.needsUpdate=true; ruban.geometry.attributes.color.needsUpdate=true; }
+    if(VUES&&ruban.visible){ let plein=false; for(const id in MULTI.autres){ const F=MULTI.autres[id].fxT; if(F&&F.place>=0&&!F.vide){ plein=true; break; } } if(!plein)ruban.visible=false; } /* (flammesvues) rien à montrer : pas d'appel */
     T.ms+=performance.now()-t0; T.images++;
   };
 

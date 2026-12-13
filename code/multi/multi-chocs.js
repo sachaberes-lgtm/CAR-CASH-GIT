@@ -346,7 +346,7 @@ C.boums=function(){
   try{ for(const b of C.BOUMS){ scene.remove(b.g); b.m.dispose(); } C.BOUMS.length=0; }catch(e){}
   try{ if(C._cligne){ C._cligne=false; if(!(CHANCE.inv>0)&&mode!=='boom')carGroup.visible=true; } }catch(e){}
   return a0.apply(this,arguments); }; })();
-window.dbgBoumRival=function(id){ const A=id?MULTI.autres[id]:Object.values(MULTI.autres).find(function(X){ return X.aff&&X.vu; }); if(!A||!A.aff)return 'personne en vue'; C.boum(A.aff,A.maille&&A.maille.userData.couleur); return A.id; };
+window.dbgBoumRival=function(id){ const A=id?MULTI.autres[id]:Object.values(MULTI.autres).find(function(X){ return X.aff&&X.vu; }); if(!A||!A.aff)return 'personne en vue'; C.boum(A.aff.slice(),A.maille&&A.maille.userData.couleur); return A.id; };
 /* (12/12 nuit, banc) LE CHOC À GRANDE VITESSE : dbgChocsEssai(450) pose ma caisse 14 m derrière l'adversaire le plus proche, dans sa ligne, lancée à 450 km/h
    (vitesse tenue 0,2 s, puis la conduite du jeu), et rend, image par image, l'écart en long avec lui (lg > 0 : il est devant) — une traversée se voit à un lg qui passe sous 0. */
 window.dbgChocsEssai=function(kmh){

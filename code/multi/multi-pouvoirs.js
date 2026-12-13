@@ -445,11 +445,18 @@ P.tacher=function(){
     TACHES.push({x:.1+.8*((i*.37+r())%1),y:.12+.62*((i*.53+r()*.7)%1),r:.09+.1*((i*.29+r())%1),ph:i*1.9,g:0,v:.03+.05*((i*.71)%1),n:2+(i%3)}); }
   P.tacheT=P.K.MURE_T; TC.classList.add('on');
 };
+/* ===== LA MÛRE AU PAS DE LA DA PIXEL (13/12/2026, petites pistes multi : « murelente », audit perf multi, piste 10) =====
+   Au téléphone (ALLEGE), la toile de la mûre se redessine à 15 i/s (la coulure est lente : le temps passé s'additionne, rien ne se perd) et son opacité,
+   arrondie au dixième, n'est écrite que quand elle change (avant : dessin 2D, texture renvoyée et restyle à chaque image). `?sans=murelente` : comme avant. */
+const MURE_LENTE=!/[?&]sans=[^&]*murelente/.test(location.search); let mureAcc=0,mureOp='';
 const tacheDessin=function(dt){
   if(!TC||!TX)return;
-  if(!(P.tacheT>0)){ if(TC.classList.contains('on')){ TC.classList.remove('on'); TX.clearRect(0,0,TC.width,TC.height); } return; }
+  if(!(P.tacheT>0)){ if(TC.classList.contains('on')){ TC.classList.remove('on'); TX.clearRect(0,0,TC.width,TC.height); } mureAcc=0; mureOp=''; return; }
+  const lente=MURE_LENTE&&typeof ALLEGE!=='undefined'&&!!ALLEGE;
+  if(lente){ mureAcc+=dt; if(mureAcc<1/15&&P.K.MURE_T-P.tacheT>.15)return; dt=mureAcc; mureAcc=0; }
   const W=TC.width,H=TC.height,age=P.K.MURE_T-P.tacheT,ent=Math.min(1,age/.14);
-  TX.clearRect(0,0,W,H); TC.style.opacity=Math.min(1,P.tacheT/.8).toFixed(3);
+  TX.clearRect(0,0,W,H);
+  { const op=lente?(Math.round(Math.min(1,P.tacheT/.8)*10)/10).toFixed(1):Math.min(1,P.tacheT/.8).toFixed(3); if(op!==mureOp){ mureOp=op; TC.style.opacity=op; } }
   for(const q of TACHES){ q.g+=q.v*dt;
     const X=q.x*W,Y=q.y*H,R=q.r*W*ent*(1+.08*Math.max(0,1-age*4));
     const blob=function(k,col){ TX.fillStyle=col; TX.beginPath(); for(let i=0;i<=18;i++){ const a=i/18*6.2832,rr=(R+k)*(.84+.22*Math.sin(a*5+q.ph)); TX.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr); } TX.fill();
@@ -553,7 +560,15 @@ P.preparer=function(){
    le réseau) et je le dis au serveur (« fruitN ») ; le serveur garde le premier et le dit aux autres (« prisN ») : chez eux le fruit disparaît. Deux prises à la même
    image sont gardées toutes les deux (rare, et jamais injuste). Les bots ne prennent rien (leur course est enregistrée). */
 P.nitroF={}; P.prisN={}; P.ditN={};
+/* ===== LES FRUITS PRIS, SANS TOUT PARCOURIR (13/12/2026, petites pistes multi : « guettefruits », audit perf multi, piste 9) =====
+   Avant : à chaque image, tous les fruits de nitro de la piste parcourus pour trouver, au plus, un fruit pris. Désormais le ramassage (gameplay/ramassage.js)
+   range l'id du fruit pris (`nid`) dans P.filePrisN ; guetteN ne lit que cette petite file. `?sans=guettefruits` : le parcours d'avant. */
+P.filePrisN=[];
+const GUETTE_FILE=!/[?&]sans=[^&]*guettefruits/.test(location.search);
 P.guetteN=function(){
+  if(GUETTE_FILE){ const F=P.filePrisN; if(!F.length)return; if(P.actifs()){ F.length=0; return; }
+    for(let i=0;i<F.length;i++){ const id=F[i]; if(P.ditN[id]||!P.nitroF[id])continue; P.ditN[id]=1; P.cacherN(id); MULTI.dire({t:'fruitN',id:id,z:runStats.zones|0}); P.mes.nitroPris=(P.mes.nitroPris|0)+1; }
+    F.length=0; return; }
   if(P.actifs())return;
   for(const id in P.nitroF){ if(P.ditN[id])continue; const L=P.nitroF[id]; let pris=false; for(const p of L)if(p.taken&&!p.parN){ pris=true; break; }
     if(pris){ P.ditN[id]=1; P.cacherN(id); MULTI.dire({t:'fruitN',id:id,z:runStats.zones|0}); P.mes.nitroPris=(P.mes.nitroPris|0)+1; } }
@@ -570,7 +585,7 @@ P.remise=function(){
   for(const o of P.flaques)P.sansFlaque(o); P.flaques.length=0;
   for(const o of P.ondes){ scene.remove(o.g); o.m.dispose(); } P.ondes.length=0;
   aurasVider();
-  P.fruits={}; P.pris={}; P.nitroF={}; P.prisN={}; P.ditN={}; P.autres={}; P.tombes={}; P.bouclier=0; P.lentT=0; P.lentE=0; P.tacheT=0; P.pousse=0; TACHES=[];
+  P.fruits={}; P.pris={}; P.nitroF={}; P.prisN={}; P.ditN={}; P.filePrisN.length=0; P.autres={}; P.tombes={}; P.bouclier=0; P.lentT=0; P.lentE=0; P.tacheT=0; P.pousse=0; TACHES=[];
   for(const k in P.mes)P.mes[k]=0;
   tacheDessin(0); bords();
 };
