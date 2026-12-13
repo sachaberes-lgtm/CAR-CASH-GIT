@@ -65,7 +65,7 @@ MULTI.planifier=function(graine,carte,palier){ /* le plan des zones, le même ch
 /* LA ROUTE ET LES RÈGLES D'UNE COURSE À PLUSIEURS, posées avant de bâtir la piste : la graine et le plan des zones de la salle (MULTI.planifier),
    ni départ avancé ni seconde chance. MULTI.arreter() rend le solo. */
 MULTI.poserRoute=function(){
-  MULTI.on=true; MULTI._mortDite=false; MULTI._elimineVu=false; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
+  MULTI.on=true; MULTI._mortDite=false; MULTI._elimineVu=false; MULTI._chanceMu=false; MULTI.aspK=0; MULTI._imgT=0; MULTI._zone=0; MULTI._base=0; MULTI._sMax=0; MULTI._envoiA=0; MULTI.classement=null;
   try{ plqRepeint(); }catch(e){} /* la plaque au pseudo (MULTI.plaque) */
   if(MULTI._prebOn===null){ MULTI._prebOn=PREB.on; MULTI._chanceOn=CHANCE.on; MULTI._survArme=SURV.armed; }
   PREB.on=false; CHANCE.on=false;
@@ -187,12 +187,14 @@ MULTI.veille=function(){
   if(tard||!MULTI.moi)return;
   if(n-MULTI._recuA>(MULTI.on?MULTI.MUET:MULTI.MUET_SALLE)){ MULTI.mes.muets=(MULTI.mes.muets|0)+1; try{ w.close(); }catch(e){} MULTI.perteLien(w,50); }
 };
+/* (13/12/2026, pistes SURVIVANT B11 : « un joueur peut se ranger où il veut ») `?classe=` n'est lu qu'en DEV, comme E.classe (multi-ecrans.js) */
+MULTI.classeUrl=function(){ let dv=false; try{ dv=!!DEV; }catch(e){} return dv?/[?&]classe=([EDCBAS])\b/.exec(location.search):null; };
 MULTI.creer=function(pseudo,classe){ /* classe : E à S (2026-12-12, le couperet par classe ; la session RÉCOMPENSES la donnera) — `?classe=S` pour essayer */
-  const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI._annule=false; MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:classe}); };
+  const q9=MULTI.classeUrl(); MULTI._annule=false; MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:classe}); };
 /* ===== LA PARTIE PUBLIQUE (2026-12-12, serveur : « chercher » / « annuler », voir serveur-multi/LISEZ-MOI.md) =====
    MULTI.chercher(pseudo,classe) : le serveur range le joueur dans une salle publique de sa classe (bienvenue puis salle{publique:true,departDans}) ; elle part seule
    à 8 humains ou 20 s après le premier arrivé, complétée par des bots. Ni bot+ ni lancer dans une salle publique. MULTI.annuler() rend la place (réponse « annule »). */
-MULTI.chercher=function(pseudo,classe){ const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI._annule=false; MULTI.connecter(); /* (12/12) montee : je suis dans mes 25 derniers points (PILOTE.zone, multi-recompenses.js) et je joue MA classe (pas un essai d'une autre) : le serveur me met dans la classe du dessus, contre ses plus faibles */
+MULTI.chercher=function(pseudo,classe){ const q9=MULTI.classeUrl(); MULTI._annule=false; MULTI.connecter(); /* (12/12) montee : je suis dans mes 25 derniers points (PILOTE.zone, multi-recompenses.js) et je joue MA classe (pas un essai d'une autre) : le serveur me met dans la classe du dessus, contre ses plus faibles */
   const cl9=q9?q9[1]:(classe||'E'); let mt9=false; try{ mt9=!q9&&PILOTE.zone()&&PILOTE.nom(PILOTE.etat().c)===cl9; }catch(e){}
   MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:cl9,montee:mt9}); };
 MULTI.annuler=function(){ MULTI._annule=true; MULTI.dire({t:'annuler'}); };
@@ -269,13 +271,24 @@ MULTI.viderAutres=function(){
   try{ if(typeof MOBA_oublie==='function')MOBA_oublie(null); }catch(e){}
   MULTI.autres={};
 };
+/* ===== QUI EST UN BOT (13/12/2026, pistes SURVIVANT 19 : « plus de bot:true dans salle ni fin ») =====
+   Le serveur ne dit plus `bot:true`. Tout le jeu (la grille, la voiture d'un bot, l'écart des bots, les chocs, le podium) lisait `j.bot` : on le repose ici, une fois,
+   sur chaque pilote reçu, d'après ce qui distingue encore un bot : son `alea` (seul un bot en a un), l'id « b… » du serveur, ou ce qu'on savait déjà de lui. */
+MULTI.estBot=function(j){
+  if(!j)return false; if(j.bot===true)return true; if(j.bot===false)return false;
+  if(j.alea!=null&&(j.alea>>>0)!==0)return true;
+  if(typeof j.id==='string'&&/^b\d/.test(j.id))return true;
+  const A=MULTI.autres[j.id]; return !!(A&&A.bot);
+};
+MULTI.marquerBots=function(l){ if(Array.isArray(l))for(const j of l){ if(j&&typeof j==='object'&&!(MULTI.moi&&j.id===MULTI.moi.id))j.bot=MULTI.estBot(j); } };
 /* ce que la salle dit de chacun (pseudo, bot, classe, alea, voiture) — (13/12, session DEBUG MULTI) relu aussi juste après le vidage du « depart » : sans ça la grille
    du chargement (D.charge, appelé tout de suite) ne savait plus la classe des bots et montrait une autre voiture que celle de la course */
 MULTI.relireSalle=function(m){
   if(!m||!Array.isArray(m.joueurs))return;
-  for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.bot=j.bot; A.classe=j.classe||null; A.alea=j.alea>>>0; A.voiture=(j.bot&&j.classe)?MULTI.voitureDeClasse(j.classe,A.alea):j.voiture; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant; }
+  for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.bot=j.bot; A.connecte=j.connecte!==false; A.ping=j.ping; A.classe=j.classe||null; A.alea=j.alea>>>0; A.voiture=(j.bot&&j.classe)?MULTI.voitureDeClasse(j.classe,A.alea):j.voiture; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant; }
 };
 MULTI.recu=function(m){
+  try{ if(m.t==='salle')MULTI.marquerBots(m.joueurs); else if(m.t==='bienvenue'&&m.salle)MULTI.marquerBots(m.salle.joueurs); else if(m.t==='fin')MULTI.marquerBots(m.classement); }catch(e){}
   switch(m.t){
     case 'pong': { const n=Date.now(),r=n-m.c; if(r>=0&&r<=MULTI.rtt*1.25){ MULTI.decalage=m.s+r/2-n; if(r<MULTI.rtt)MULTI.rtt=r; } return; }
     case 'bienvenue': {
@@ -307,6 +320,9 @@ MULTI.recu=function(m){
       if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m); setTimeout(bati9,80); } else bati9();
       return;
     }
+    /* (13/12/2026, pistes SURVIVANT 22/34, 23) les emotes et le lien d'un pilote : multi-emotes.js et multi-ecrans.js s'y abonnent */
+    case 'emote': MULTI.appel('emote',m); return;
+    case 'lien': { const A=MULTI.autres[m.id]; if(A)A.connecte=!!m.ok; MULTI.appel('lienPilote',m); return; }
     case 'annule': MULTI._annule=false; MULTI.moi=null; MULTI.salle=null; MULTI.appel('annule',m); return; /* (12/12) la recherche d'une partie publique est rendue : MULTI.sur.annule */
     case 'feu': if(MULTI._annule)return; if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
     case 'etats':
@@ -318,8 +334,15 @@ MULTI.recu=function(m){
       return;
     case 'elimine': { const A=MULTI.autres[m.id]; if(A)A.vivant=false;
       if(MULTI.moi&&m.id===MULTI.moi.id){ if(MULTI._elimineVu)return; MULTI._elimineVu=true; } /* (13/12, DEBUG MULTI 2) le mien une seule fois (la reprise peut le redire) */
+      if(MULTI.course&&m.prochain!=null&&isFinite(+m.prochain))MULTI.course._prochain=+m.prochain; /* (13/12/2026, piste 40) l'heure du prochain couperet, répit compris */
+      if(A&&MULTI.spect&&A.vu&&A.aff)MULTI.spect.foc={p:A.aff.slice(),fin:performance.now()+1500}; /* 47 : le spectateur regarde l'explosion */
       /* éliminé par le SERVEUR (inactif, coupé) alors que ma voiture roule encore ici : ma partie se solde tout de suite */
-      if(MULTI.moi&&m.id===MULTI.moi.id&&!MULTI._mortDite)MULTI.solder();
+      /* (13/12/2026, pistes SURVIVANT 5 / B2 : « on n'explose même pas quand c'est le couperet qui nous tue ») le couperet fait EXPLOSER ma caisse (la vraie mort du jeu,
+         l'écran de fin vient après l'explosion) ; les autres causes du serveur (inactif, coupé) soldent la partie comme avant */
+      if(MULTI.moi&&m.id===MULTI.moi.id&&!MULTI._mortDite){
+        if(m.cause==='couperet'&&started&&!gameOver&&mode!=='boom'){ MULTI._mortDite=true; try{ CHANCE.inv=0; paused=false; MULTI._retenue=false; explode('couperet'); }catch(e){ MULTI.solder(); } }
+        else MULTI.solder();
+      }
       MULTI.appel('elimine',m); return; }
     case 'fin':
       MULTI.classement=m.classement;
@@ -372,7 +395,8 @@ MULTI.LISSE=60;            /* ms : l'écart entre deux trajectoires successives 
 MULTI.ECART_MAX=/[?&]ecartbots=0\b/.test(location.search)?0:2.3; /* m : de combien un bot s'écarte au plus de sa ligne enregistrée pour ne pas rouler dans un autre (0 : coupé, ?ecartbots=0) */
 MULTI.LISSE_ROT=60;        /* ms : l'orientation montrée rejoint celle visée à ce rythme */
 MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre */
-MULTI.VMAX=250;            /* m/s : une « vitesse » plus grande entre deux états est un saut (portail, réapparition), pas un mouvement */
+MULTI.VMAX=250;            /* m/s : une « vitesse » plus grande entre deux états est un saut (portail, réapparition), pas un mouvement — au moins ; le seuil monte avec la vitesse annoncée (B14) */
+MULTI.VMAX_HAUT=1500;      /* m/s : jamais au-delà (une réapparition fait des milliers de m/s) */
 MULTI.montrer=function(t){
   if(!MULTI.PRESENT)return MULTI.montrerPasse(t);
   const z=runStats.zones|0;
@@ -390,7 +414,10 @@ MULTI.montrer=function(t){
         let vx=0,vy=0,vz=0,k=0;
         if(P&&P.e[0]===e[0]&&d>.02&&d<.4){
           vx=(e[2]-P.e[2])/d; vy=(e[3]-P.e[3])/d; vz=(e[4]-P.e[4])/d;
-          if(vx*vx+vy*vy+vz*vz>MULTI.VMAX*MULTI.VMAX){ vx=vy=vz=0; } else k=1/d;
+          /* (13/12/2026, pistes SURVIVANT B14, MESURÉ dans les traces : la vitesse d'une pose, e[9], est celle du monde à 1 % près et monte à 516 m/s en nitro) le seuil
+             d'un saut suit la vitesse annoncée : 250 m/s fixes coupaient la prolongation au-delà de 900 km/h, les rivaux en nitro avançaient par bonds */
+          const vl9=Math.min(MULTI.VMAX_HAUT,Math.max(MULTI.VMAX,1.7*Math.max(+e[9]||0,+P.e[9]||0)+40));
+          if(vx*vx+vy*vy+vz*vz>vl9*vl9){ vx=vy=vz=0; } else k=1/d;
         }
         const nv={ts:L.ts,x:e[2],y:e[3],z:e[4],vx:vx,vy:vy,vz:vz,qa:P?[P.e[5],P.e[6],P.e[7],P.e[8]]:null,qb:[e[5],e[6],e[7],e[8]],k:k};
         /* la continuité : là où l'ancienne trajectoire (et son écart pas encore fondu) mettait la caisse À CETTE IMAGE, la nouvelle la met aussi */
@@ -482,7 +509,10 @@ MULTI.image=function(){
     if(MULTI._fluide>=8||n9-MULTI._chargeA>10000){ MULTI._aCharger=false; MULTI.dire({t:'charge'}); } }
   if(MULTI._retenue){ if(!MULTI.course||(MULTI.course.t0>0&&t>=MULTI.course.t0)){ MULTI._retenue=false; paused=false; } else paused=true; }
   if(!MULTI._mortDite&&!MULTI._retenue&&started&&(mode==='boom'||gameOver)){
-    MULTI._mortDite=true; MULTI.dire({t:'mort',cause:mode==='boom'?(mortCause||'chute'):'abandon'}); MULTI.appel('mort',mortCause||'');
+    MULTI._mortDite=true;
+    /* (13/12/2026, pistes SURVIVANT 31 : « SORTI PAR X ») celui qui m'a choqué il y a moins de 3 s est dit au serveur, qui le répète à tous dans `elimine` */
+    const o9={t:'mort',cause:mode==='boom'?(mortCause||'chute'):'abandon'},C9=MULTI.C&&MULTI.C.dernier; if(C9&&C9.avec&&t-(C9.a||0)<3000&&o9.cause!=='abandon')o9.par=C9.avec;
+    MULTI.dire(o9); MULTI.appel('mort',mortCause||'');
   }
   /* −8 ms : à 30 images/s (téléphone au frais), deux images font 66,7 ms tout juste ; sans cette marge une image sur deux ratait le seuil
      et la pose ne partait que 10 fois par seconde au lieu de 15 */
@@ -490,6 +520,7 @@ MULTI.image=function(){
     MULTI._envoiA=t; MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); MULTI.mes.envoyes++;
   }
   MULTI.montrer(t);
+  { const dt9=MULTI._imgT?Math.max(0,Math.min(.1,(t-MULTI._imgT)/1000)):0; MULTI._imgT=t; try{ MULTI.aspirer(dt9); }catch(e){} }
 };
 /* ===== PAS DE PAUSE, ET LE SPECTATEUR (2026-12-12, Sacha : « oui » aux règles proposées) =====
    · En course à plusieurs, rien ne s'arrête pour un joueur : le ⏸, Échap et P ouvrent « ABANDONNER ? » (multi-ecrans.js) au lieu de la feuille PAUSE.
@@ -509,15 +540,35 @@ MULTI.suivables=function(){ /* les vivants, du plus loin au moins loin */
 MULTI.spectDebut=function(){ MULTI.spect={id:null,snap:true}; MULTI.spectSuivre(0); };
 MULTI.spectSuivre=function(sens){ /* 0 : le premier ; ±1 : le suivant ou le précédent au classement */
   if(!MULTI.spect)return null;
+  if(sens)MULTI.spect.manuel=true; /* le joueur a choisi qui regarder : la caméra ne change plus seule pour le duel (47) */
   const l=MULTI.suivables(); if(!l.length){ MULTI.spect.id=null; return null; }
   let i=l.findIndex(function(A){ return A.id===MULTI.spect.id; });
-  i=(sens===0||i<0)?0:(i+sens+l.length)%l.length;
+  if(sens===0||i<0)i=0;
+  else{
+    /* (13/12, test du spectateur) LES FLÈCHES SAUTENT CEUX QU'ON NE VOIT PAS : une voiture plus loin que la piste bâtie (A.vu faux) était choisie, puis
+       MULTI.camSpect revenait aussitôt au plus avancé qu'on voit — ◀ ne menait nulle part (le nom clignotait, la vue restait). Si personne n'est en vue,
+       on passe de nom en nom comme avant (l'écran TROP LOIN DEVANT montre le classement). */
+    const n=l.length,vu9=function(A){ return !!(A&&A.vu&&A.maille); };
+    let j=(i+sens+n)%n;
+    if(l.some(vu9))for(let k=0;k<n&&j!==i&&!vu9(l[j]);k++)j=(j+sens+n)%n;
+    i=j;
+  }
   if(l[i].id!==MULTI.spect.id){ MULTI.spect.id=l[i].id; MULTI.spect.snap=true; }
   return l[i];
 };
 MULTI.spectFin=function(){ const S=MULTI.spect; if(S&&S.fov0&&Math.abs(camera.fov-S.fov0)>.01){ camera.fov=S.fov0; camera.updateProjectionMatrix(); } MULTI.spect=null; };
 MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une fois la partie finie : vrai = on dessine */
   const S=MULTI.spect; if(!S||!gameOver)return false;
+  if(!MULTI._sv){ MULTI._sv={d:new THREE.Vector3(),c:new THREE.Vector3(),v:new THREE.Vector3()}; }
+  /* (13/12/2026, pistes SURVIVANT 47 : « la caméra passe toute seule sur une explosion ou sur le duel final ») une explosion vue : la caméra la regarde 1,5 s */
+  if(S.foc&&performance.now()<S.foc.fin){
+    const V0=MULTI._sv,f=S.foc.p,d0=dt||.016; V0.v.set(f[0],f[1],f[2]); V0.c.copy(camera.position).sub(V0.v); const L0=V0.c.length()||1;
+    V0.c.multiplyScalar(Math.max(14,Math.min(L0,24))/L0).add(V0.v); V0.c.y=Math.max(V0.c.y,f[1]+5);
+    camera.position.lerp(V0.c,Math.min(1,d0*4)); camera.up.set(0,1,0); camera.lookAt(V0.v); S.snap=true; return true;
+  }
+  if(S.foc)S.foc=null;
+  /* le duel : à deux en vie, la caméra suit celui de derrière (on voit la chasse, l'autre devant), tant que le joueur n'a pas choisi */
+  if(!S.manuel){ const l9=MULTI.suivables(); if(l9.length===2&&l9[1].vu&&l9[1].maille&&S.id!==l9[1].id){ S.id=l9[1].id; S.snap=true; } }
   let A=S.id?MULTI.autres[S.id]:null;
   if(!A||!A.vivant)A=MULTI.spectSuivre(0);
   if(!A||!A.maille||!A.vu){ /* la suivie est hors de notre piste (le premier file plus loin que ce qu'on a bâti) : le plus avancé de ceux qu'on voit encore */
@@ -525,7 +576,6 @@ MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une
     if(!V9)return true; /* personne en vue : on garde l'image */
     S.id=V9.id; S.snap=true; A=V9;
   }
-  if(!MULTI._sv){ MULTI._sv={d:new THREE.Vector3(),c:new THREE.Vector3(),v:new THREE.Vector3()}; }
   const V=MULTI._sv,p=A.maille.position;
   /* (12/12, Sacha : « pourquoi le mode spectateur ne boost pas et ne fait pas de figure ? ») La caméra se plaçait derrière le NEZ de la voiture : quand elle
      tournait sur elle-même (une figure), la caméra tournait avec elle et la figure ne se voyait pas. Elle se place maintenant derrière sa ROUTE (le sens où
@@ -564,6 +614,47 @@ MULTI._rAF=function(){ /* sa propre cadence : elle ne tourne que pendant une cou
   if(!MULTI_RAF_AVANT&&performance.now()-(MULTI._imgLoop||0)<120)return;
   MULTI._nFilet=(MULTI._nFilet|0)+1;
   try{ MULTI.image(); }catch(e){ console.warn('MULTI.image',e); }
+};
+/* ===== LA SECONDE CHANCE DE LA 1re MINUTE (13/12/2026, pistes SURVIVANT 45 : « chute à 0:30 = 8e place sèche, 30 s d'attente pour 30 s de jeu ») =====
+   Avant la 1re explosion du couperet, UNE chute par course est rattrapée par le bouclier de la seconde chance du solo (chanceProtege, seconde-chance.js) :
+   la caisse repart sur la route, en arrière (CH_RECUL), et clignote 1 s. La distance du classement garde son maximum : c'est le terrain perdu qui coûte.
+   Une seule fois, seulement une chute (vide, trop d'air), jamais un mur. `?chancemu=0` la coupe. */
+MULTI.CHANCE_MU=!/[?&]chancemu=0\b/.test(location.search);
+MULTI.tCourse=function(){ const c=MULTI.course; return (c&&c.t0>0)?MULTI.heure()-c.t0:null; };
+(function(){
+  const ex0=explode;
+  explode=function(cause){
+    try{
+      if(MULTI.on&&MULTI.CHANCE_MU&&!MULTI._chanceMu&&!MULTI._mortDite&&!MULTI._retenue&&started&&!gameOver&&mode!=='boom'&&(mode==='fall'||cause==='vide'||cause==='air')&&!(CHANCE.inv>0)){
+        const tc=MULTI.tCourse(),c=MULTI.course&&MULTI.course.couperet,lim=(c&&c.premier)||60000;
+        if(tc!=null&&tc>=0&&tc<lim){ MULTI._chanceMu=true; CHANCE.inv=1.2; MULTI.appel('chanceMu',{t:tc}); }
+      }
+    }catch(e){}
+    return ex0.apply(this,arguments);
+  };
+})();
+/* ===== L'ASPIRATION (13/12/2026, pistes SURVIVANT 42 : « le rattrapage naturel qui manque, et ça crée des duels ») =====
+   Dans le sillage d'une voiture (devant moi de 3 à 30 m, dans ma ligne), l'aspiration monte en 1,2 s ; pleine, elle donne +7 % de vitesse (vitMult, par
+   MULTI.P.lentK dans multi-pouvoirs.js). Elle retombe vite hors du sillage. `?aspi=0` la coupe. */
+MULTI.ASPI={on:!/[?&]aspi=0\b/.test(location.search),GAIN:.07,PORTEE:30,LARG:3.2,MONTE:1.2,DESCEND:2.5};
+MULTI.aspK=0;
+MULTI.aspirer=function(dt){
+  const A9=MULTI.ASPI; let vu=null;
+  if(A9.on&&mode==='drive'&&started&&!gameOver&&!paused&&!MULTI._retenue&&!MULTI._mortDite){
+    const p=carGroup.position,dm=(MULTI._base||0)+(MULTI._sMax||0);
+    for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(!A.vivant||!A.vu||!A.aff)continue;
+      const g=MULTI.distDe(A)-dm; if(g<3||g>A9.PORTEE)continue;
+      const dx=A.aff[0]-p.x,dy=A.aff[1]-p.y,dz=A.aff[2]-p.z,d2=dx*dx+dy*dy+dz*dz;
+      if(d2<(A9.PORTEE+6)*(A9.PORTEE+6)&&d2-g*g<A9.LARG*A9.LARG){ vu=A; break; } }
+  }
+  const k0=MULTI.aspK; MULTI.aspK=vu?Math.min(1,k0+dt/A9.MONTE):Math.max(0,k0-dt*A9.DESCEND);
+  if(vu&&k0<1&&MULTI.aspK>=1)MULTI.appel('aspiration',vu.id);
+};
+/* ===== LA NITRO DE SURVIE (13/12/2026, pistes SURVIVANT 43 : « petit bonus de nitro au porteur de la bombe ») =====
+   Une fois par explosion du couperet, quand je porte la bombe à 15 s ou moins (multi-ecrans.js le voit), ma réserve bleue reçoit 35 % de son plein. */
+MULTI.nitroSurvie=function(){
+  if(!(MULTI.on&&started&&!gameOver&&mode!=='boom'&&!MULTI._mortDite&&!MULTI._retenue))return false;
+  try{ const mx=(ENGINE_TIERS[engTier]||ENGINE_TIERS[0]).res||2; nitroX=Math.min(2,nitroX+.35*mx); try{ nbPrend('x'); }catch(e){} try{ hap([15,30,15]); }catch(e){} return true; }catch(e){ return false; }
 };
 const MULTI_RAF_AVANT=/[?&]multiraf=1\b/.test(location.search);
 window.dbgMulti=function(){

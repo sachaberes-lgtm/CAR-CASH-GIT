@@ -8,6 +8,7 @@
      {format:'route-bots-1', proto, jeu, graine, carte, piste:{sha,L,NP}, bots:[{nom, source, mort, duree, dist, t:[ms…], e:[[11 nombres]…]}]}
    Un bot = une vraie course du vrai jeu (un pilote de ml/paquet/ aux commandes), rejouée telle quelle : mêmes poses, même mort, à la même seconde.
    Pour changer les bots : remplacer les fichiers du dossier. Pour passer au direct : rendre ici un pilote dont etat() lit un jeu qui tourne.
+   (13/12/2026) LE RELAIS DE TRACES : course() + pilote à relais (plus bas) — c'est lui que le serveur utilise ; pilote() reste pour les tests et la règle stricte.
    SANS TRACE pour la route demandée : un pilote FACTICE (tout droit, meurt à une heure tirée de la graine) — la salle et le classement marchent,
    mais sa caisse ne suit pas la route. */
 'use strict';
@@ -71,6 +72,12 @@ function lire(dossier){
       if(!d||d.format!==FORMAT||!(d.graine>0)||typeof d.carte!=='string'||!Array.isArray(d.bots))continue;
       const bots=d.bots.filter(function(b){ return b&&Array.isArray(b.t)&&Array.isArray(b.e)&&b.t.length>=2&&b.t.length===b.e.length&&b.e.every(fini)&&b.duree>0; })
         .map(function(b){ const o={nom:String(b.nom||'bot'),classe:classeDe(b),mort:String(b.mort||'chute'),duree:+b.duree,dist:+b.dist||0,t:b.t,e:b.e}; o.redresse=redresser(o); return o; });
+      /* (13/12, pistes SURVIVANT 3/B12) LES COURSES EN DOUBLE : deux enregistrements identiques au mètre près (virtuose-1 = virtuose-2, intraitable-2 = redoutable-2)
+         faisaient deux bots clones à 0,35 s l'un de l'autre. On garde la première : même durée, même distance, même pose à mi-course. */
+      { const vus={}; for(let i=bots.length-1;i>=0;i--){ const b=bots[i],m=b.e[b.e.length>>1],cle=b.duree+'|'+Math.round(b.dist)+'|'+Math.round(m[2])+'|'+Math.round(m[4]); vus[cle]=(vus[cle]||[]).concat(i); }
+        const garder=new Set(); for(const c in vus)garder.add(Math.min.apply(null,vus[c])); for(let i=bots.length-1;i>=0;i--)if(!garder.has(i))bots.splice(i,1); }
+      /* une course coupée par l'enregistreur (« abandon » à la durée maximale, 240 ou 300 s pile) n'est pas une vraie mort : le relais la prolonge (piste 15) */
+      bots.forEach(function(b){ b.coupe=/^(abandon|temps)$/.test(b.mort)||(b.duree%60000===0&&b.duree>=120000); prepare(b); });
       if(bots.length)L.push({fichier:n,graine:d.graine>>>0,carte:d.carte,palier:Math.max(1,d.palier|0),proto:d.proto|0,jeu:d.jeu||null,piste:d.piste||null,bots:bots});
     }catch(e){ /* un fichier illisible n'arrête pas le serveur : il n'est pas proposé */ }
   }
@@ -84,7 +91,10 @@ function plan(o){
   const n=o.nBots|0; let L=n>0?routes():[];
   if(o.cartes)L=L.filter(function(r){ return o.cartes.indexOf(r.carte)>=0; });
   /* (12/12, LE PALIER DE SALLE) une trace ne vaut que sur SA piste, et l'échelle d'une piste suit le palier : seules les routes enregistrées à ce palier comptent */
-  const pal=Math.max(1,o.palier|0);
+  let pal=Math.max(1,o.palier|0);
+  /* (13/12, B13) aucune route à ce palier (salle privée au palier 4+, ou 2-3 hors de nuages) : le palier le plus proche en dessous qui en a — le serveur bâtit
+     alors la course à CE palier (plan.palier), au lieu de lâcher des bots « factices » qui roulaient tout droit dans le vide */
+  if(n>0&&L.length&&!L.some(function(r){ return r.palier===pal; })){ const P=L.map(function(r){ return r.palier; }).filter(function(x){ return x<=pal; }); pal=P.length?Math.max.apply(null,P):Math.min.apply(null,L.map(function(r){ return r.palier; })); }
   L=L.filter(function(r){ return r.palier===pal; });
   if(o.voulue){ const V=L.filter(function(r){ return r.carte===o.voulue; }); if(V.length)L=V; } /* la carte demandée par l'hôte, si elle a des traces */
   if(!L.length)return {graine:o.graine,carte:o.voulue||o.carte||null,palier:pal,source:'hasard',choix:null};
@@ -92,6 +102,8 @@ function plan(o){
   const cl=(typeof o.classe==='string'&&CLASSES.indexOf(o.classe)>=0)?o.classe:null;
   if(cl){ const C=L.filter(function(r){ return r.bots.some(function(b){ return b.classe===cl; }); }); if(C.length)L=C; }
   const nDe=function(r){ return cl?deClasse(r,cl).length:r.bots.length; };
+  /* (13/12) o.longue : une course longue (B, A, S) se joue sur la route dont les traces vont le plus loin : le relais de traces y tient les bots en vie jusqu'au bout */
+  if(o.longue&&L.length>1){ const loin=function(r){ return Math.max.apply(null,r.bots.map(function(b){ return b.dmax?b.dmax[b.dmax.length-1]:b.dist; })); }; const m=Math.max.apply(null,L.map(loin)); L=L.filter(function(r){ return loin(r)>=m*.97; }); }
   /* de préférence une route qui a assez de traces pour tous les bots ; sinon celle qui en a le plus (les bots en trop repartent en décalé) */
   let P=L.filter(function(r){ return nDe(r)>=n; });
   if(!P.length){ const m=Math.max.apply(null,L.map(nDe)); P=L.filter(function(r){ return nDe(r)===m; }); }
@@ -127,7 +139,7 @@ function rejoue(B,retard){
     const s=(a[5]*b[5]+a[6]*b[6]+a[7]*b[7]+a[8]*b[8])<0?-1:1;
     let qx=a[5]+(s*b[5]-a[5])*f,qy=a[6]+(s*b[6]-a[6])*f,qz=a[7]+(s*b[7]-a[7])*f,qw=a[8]+(s*b[8]-a[8])*f;
     const n=Math.sqrt(qx*qx+qy*qy+qz*qz+qw*qw)||1;
-    return {e:[a[0],r2(m(1)),r2(m(2)),r2(m(3)),r2(m(4)),Math.round(qx/n*1000)/1000,Math.round(qy/n*1000)/1000,Math.round(qz/n*1000)/1000,Math.round(qw/n*1000)/1000,r2(m(9)),f<.5?a[10]:b[10]]};
+    return {e:[a[0],r2(m(1)),r2(m(2)),r2(m(3)),r2(m(4)),Math.round(qx/n*1000)/1000,Math.round(qy/n*1000)/1000,Math.round(qz/n*1000)/1000,Math.round(qw/n*1000)/1000,r2(m(9)),f<.5?a[10]:b[10]].concat(a.length>11?[f<.5?a[11]:b[11]]:[])}; /* (13/12, B1) la nitro tenue e[11] : sans elle, aucun bot n'avait de flamme bleue ni de son de nitro */
   }};
 }
 function factice(o){
@@ -154,4 +166,111 @@ function pilote(o){
   return rejoue(R.bots[choix?choix[i%n]:i%n],ret);
 }
 
-module.exports={classeDe:classeDe,deClasse:deClasse,plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT,DECALAGE:DECALAGE,retard:retard};
+/* ===== LE RELAIS DE TRACES (13/12/2026, pistes SURVIVANT : « des bots qui ont l'air humains », pistes 3, 4, 10, 11, 13, 15, 16, 21, B7) =====
+   Avant : un bot rejouait UNE course enregistrée, du feu à sa mort, à la seconde près. D'où les tells : deux bots clones, quatre bots qui tombent de la même
+   tour à la même seconde, la file indienne au départ, et des classes A/S où tous les bots meurent seuls bien avant le couperet.
+   Maintenant le serveur tient une COURSE DE BOTS (course()) et chaque bot un PILOTE À RELAIS :
+     · il part après SON temps de réaction (0,15 à 1,5 s, parfois raté, parfois AFK quelques secondes), jamais deux à moins de 0,25 s ;
+     · il lit sa trace à SA cadence (×0,97 à 1,03 selon son style) ; un choc le fait ralentir un instant (secoue) ;
+     · quand sa trace va finir (mort ou coupure de l'enregistreur), il ENCHAÎNE sur une autre trace de la même route, au relevé de même zone dont la distance,
+       la vitesse et la place sont les plus proches, en fondant les deux poses pendant 1 s : il continue sans coupure visible ;
+     · il ne meurt « tout seul » que si le serveur le veut (sa chute prévue, chuteA) ET l'autorise (autorise(heure) : jamais deux morts à moins de 6 s,
+       ni contre un couperet) ; il meurt alors sur la VRAIE fin d'une trace (on le voit tomber). Plus de trace qui couvre sa distance : il meurt là aussi.
+   Toutes les traces d'une route roulent sur la même piste (même graine) : la distance e[1] et les positions sont comparables d'une trace à l'autre. */
+const FONDU=1000,MARGE_CHUTE=3000,MARGE_COUPE=400;
+const bas=function(L,x){ let a=0,b=L.length-1; if(b<0||L[b]<x)return -1; while(a<b){ const m=(a+b)>>1; if(L[m]<x)a=m+1; else b=m; } return a; };
+function prepare(b){ /* la distance « au plus loin » de chaque relevé (une recherche par distance la veut croissante) */
+  const D=new Array(b.e.length); let m=-Infinity; for(let i=0;i<b.e.length;i++){ m=Math.max(m,b.e[i][1]); D[i]=m; } b.dmax=D; b.marge=b.coupe?MARGE_COUPE:MARGE_CHUTE; return b;
+}
+/* la pose d'une trace au temps u (ms de trace) : comme rejoue(), nitro comprise */
+function poseDe(b,u){
+  const T=b.t,E=b.e,N=T.length;
+  if(u<=T[0])return E[0].slice(); if(u>=T[N-1])return E[N-1].slice();
+  let a=0,z=N-1; while(z-a>1){ const m=(a+z)>>1; if(T[m]<=u)a=m; else z=m; }
+  const A=E[a],B=E[a+1],f=(u-T[a])/((T[a+1]-T[a])||1);
+  if(A[0]!==B[0])return (f<.5?A:B).slice();
+  /* un saut DANS la trace (le portail dont la zone change un relevé avant les coordonnées, une chute rattrapée) : on ne fait pas glisser la caisse à travers le ciel */
+  const v=Math.max(A[9]||0,B[9]||0)*1.5+40,dt=(T[a+1]-T[a])/1000; if(Math.hypot(B[2]-A[2],B[3]-A[3],B[4]-A[4])>v*dt+3)return (f<.5?A:B).slice();
+  return melange(A,B,f);
+}
+function melange(A,B,f){ /* deux poses de la même zone, f de 0 (A) à 1 (B) ; le quaternion par le plus court chemin, renormé */
+  if(A[0]!==B[0])return (f<.5?A:B).slice();
+  const m=function(i){ return r2(A[i]+(B[i]-A[i])*f); };
+  const s=(A[5]*B[5]+A[6]*B[6]+A[7]*B[7]+A[8]*B[8])<0?-1:1;
+  let qx=A[5]+(s*B[5]-A[5])*f,qy=A[6]+(s*B[6]-A[6])*f,qz=A[7]+(s*B[7]-A[7])*f,qw=A[8]+(s*B[8]-A[8])*f; const n=Math.sqrt(qx*qx+qy*qy+qz*qz+qw*qw)||1;
+  const o=[A[0],m(1),m(2),m(3),m(4),Math.round(qx/n*1000)/1000,Math.round(qy/n*1000)/1000,Math.round(qz/n*1000)/1000,Math.round(qw/n*1000)/1000,m(9),f<.5?A[10]:B[10]];
+  if(A.length>11||B.length>11)o.push(f<.5?(A[11]||0):(B[11]||0));
+  return o;
+}
+/* course({graine,carte,palier,classe,autorise(tcMort,id)}) : la course de bots d'une salle, ou null si la route n'a pas de traces */
+/* la trace roule-t-elle sans saut (portail, chute rattrapée, raccourci du jeu) entre u et u+FONDU ? */
+function lisse(b,u){
+  const T=b.t; let i=0; while(i<T.length-1&&T[i+1]<=u)i++;
+  for(;i<T.length-1&&T[i]<=u+FONDU*1.25+250;i++){ const a=b.e[i],c=b.e[i+1]; if(a[0]!==c[0])return false; const dt=(T[i+1]-T[i])/1000,v=Math.max(a[9]||0,c[9]||0)*1.5+40;
+    if(Math.abs(c[1]-a[1])>v*dt+3||Math.hypot(c[2]-a[2],c[3]-a[3],c[4]-a[4])>v*dt+3)return false; }
+  return true;
+}
+function course(o){
+  const g=o.graine>>>0,pal=Math.max(1,o.palier|0),R=routes().find(function(r){ return r.graine===g&&r.carte===o.carte&&r.palier===pal; });
+  if(!R)return null;
+  const cl=(typeof o.classe==='string'&&CLASSES.indexOf(o.classe)>=0)?o.classe:null,k0=cl?CLASSES.indexOf(cl):2;
+  const autorise=typeof o.autorise==='function'?o.autorise:function(){ return true; };
+  const C={route:R,pilotes:[],relais:0,morts:[]};
+  /* les candidats d'un relais : toute trace de la route, celles de la classe d'abord (pénalité par cran d'écart) */
+  const ecart=function(b){ const k=CLASSES.indexOf(b.classe); return k<0?1.5:Math.abs(k-k0); };
+  C.relayer=function(P,b,u,pose,veutMourir){
+    const z=pose[0],d=pose[1],v=pose[9]; let best=null,bs=Infinity;
+    for(const b2 of R.bots){
+      if(b2===b)continue;
+      const k=bas(b2.dmax,d); if(k<0||k>=b2.e.length-1)continue;
+      const e2=b2.e[k]; if(e2[0]!==z||Math.abs(e2[1]-d)>12)continue;
+      const u2=b2.t[k],reste=b2.duree-u2; if(reste<FONDU+b2.marge+2500)continue;
+      if(!lisse(b2,u2))continue; /* un portail, un rattrapage ou un raccourci pendant le fondu : on ne mélange pas deux pistes */
+      let clone=false; for(const Q of C.pilotes){ if(Q===P||Q.mort)continue; const s=Q.seg; if((s.b===b2&&Math.abs(s.u-u2)<2500)||(Q.fondu&&Q.fondu.b===b2&&Math.abs(Q.fondu.u-u2)<2500)){ clone=true; break; } }
+      if(clone)continue;
+      const dl=Math.hypot(e2[2]-pose[2],e2[3]-pose[3],e2[4]-pose[4]); if(dl>10)continue; /* même distance mais pas au même endroit (un raccourci, une sortie de route) : non */
+      let sc=Math.abs((e2[9]||0)-(v||0))*.6+dl*.8+ecart(b2)*6+Math.random()*3;
+      if(veutMourir)sc+=(!b2.coupe&&reste<26000?-8:4)+reste/8000; else sc-=Math.min(reste,90000)/9000;
+      if(sc<bs){ bs=sc; best={b:b2,u:u2}; }
+    }
+    if(best)C.relais++;
+    return best;
+  };
+  /* pilote({id, trace, retard, cadence, chuteA, style}) : trace = l'index de sa course de départ dans la route */
+  C.pilote=function(p){
+    const b0=R.bots[Math.max(0,Math.min(R.bots.length-1,p.trace|0))];
+    const P={source:'relais',nom:b0.nom,id:p.id,seg:{b:b0,u:b0.t[0]},fondu:null,mort:null,mourant:false,retard:Math.max(0,+p.retard||0),cadence:+p.cadence||1,chuteA:p.chuteA==null?Infinity:+p.chuteA,
+      style:p.style||'normal',sec:null,tcA:null,nRelais:0};
+    P.secoue=function(tc,ms,f){ P.sec={fin:tc+ms,f:f}; }; /* (piste 10) un choc : le bot lève le pied sur sa ligne un instant */
+    P.etat=function(tc){
+      if(P.mort)return {mort:P.mort};
+      if(tc<P.retard){ P.tcA=tc; return {e:poseDe(P.seg.b,P.seg.b.t[0])}; }
+      const dt=P.tcA==null||tc<P.tcA?0:Math.min(500,tc-Math.max(P.tcA,P.retard)); P.tcA=tc;
+      const r=P.cadence*(P.sec&&tc<P.sec.fin?P.sec.f:1);
+      P.seg.u+=dt*r; if(P.fondu)P.fondu.u+=dt*r;
+      let b=P.seg.b;
+      if(P.fondu&&tc-P.fondu.tc0>=FONDU){ P.seg={b:P.fondu.b,u:P.fondu.u}; P.fondu=null; b=P.seg.b; }
+      /* LA DÉCISION, dans les 12 dernières secondes utiles de la trace : mourir ici (c'est l'heure, et le serveur l'autorise), sinon enchaîner dès qu'une
+         autre trace passe au même endroit (≤ 10 m, à la même distance) ; à 3 s de la chute (la voiture quitte déjà la route) plus de choix : il finit sur la sienne */
+      if(!P.fondu&&!P.mourant&&P.seg.u>=b.duree-12000-FONDU){
+        const tcMort=tc+(b.duree-P.seg.u)/Math.max(.3,r),veut=tc>=P.chuteA-4000&&!b.coupe,dernier=P.seg.u>=b.duree-b.marge-FONDU;
+        if(veut&&autorise(tcMort,P.id)){ P.mourant=true; C.morts.push(tcMort); }
+        else if(lisse(b,P.seg.u)&&(P.essai=(P.essai|0)+1)%2===0||dernier){
+          const x=lisse(b,P.seg.u)?C.relayer(P,b,P.seg.u,poseDe(b,P.seg.u),tc>=P.chuteA-4000):null;
+          if(x){ P.fondu={b:x.b,u:x.u,tc0:tc,u0:x.u,ua0:P.seg.u}; P.nRelais++; }
+          else if(dernier){ P.mourant=true; P.force=true; C.morts.push(tcMort); } /* plus aucune trace ne passe par là : il finit sur la sienne */
+        }
+      }
+      if(!P.fondu&&P.seg.u>=b.duree){ P.mort=b.coupe?'abandon':b.mort; return {mort:P.mort}; }
+      let e=poseDe(b,P.seg.u);
+      if(P.fondu){ const w=Math.min(1,(tc-P.fondu.tc0)/FONDU),s=w*w*(3-2*w),e2=poseDe(P.fondu.b,P.fondu.u); e=s<1?melange(e,e2,s):e2; }
+      if(r!==1&&e[9])e[9]=r2(e[9]*r);
+      return {e:e};
+    };
+    C.pilotes.push(P);
+    return P;
+  };
+  return C;
+}
+
+module.exports={course:course,poseDe:poseDe,FONDU:FONDU,classeDe:classeDe,deClasse:deClasse,plan:plan,pilote:pilote,dossier:dossier,recharger:recharger,routes:routes,FORMAT:FORMAT,DECALAGE:DECALAGE,retard:retard};

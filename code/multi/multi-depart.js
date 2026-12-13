@@ -22,15 +22,19 @@
    La partie est EN PAUSE jusqu'à t0 (multi-coeur.js, la retenue) : la simulation ne tourne pas. Tout ce qui bouge avant le départ (caméra, caisse,
    fumée, confettis, la grille des autres) est animé ICI, par D.image, appelé de moteur/boucle-6-hud.js à chaque image juste avant le rendu.
    Les autres crochets : moteur/boucle-1.js (la nitro n'est plus offerte pendant l'élan du départ à plusieurs ; MULTI.nitroBloque) ;
-   multi-ecrans.js (chargement, présentation, noms des bots) ; serveur-multi/serveur.cjs (decompteMs : 7 s, le temps des cinq feux).
+   multi-ecrans.js (chargement, présentation, noms des bots) ; serveur-multi/serveur.cjs (decompteMs : 12 s, la présentation puis les cinq feux ; environ 6,5 s dès la 2e course
+   de la session, `chercher{court}` — le jeu n'a rien à régler : la présentation boucle jusqu'à l'heure des feux, qui suit t0).
    LES CAISSES DES AUTRES (MULTI.maille, remplacée ici) : une silhouette basse à la couleur et aux cotes de leur voiture (le vrai modèle reste à faire).
-   Les bots enregistrés partent tous du même point : on les montre sur leur case, puis ils glissent vers leur trace en 2,5 s après leur départ.
+   Les bots enregistrés partent tous du même point : on les montre sur leur case, puis ils glissent vers leur trace en 6,5 s après leur départ (D.GLISSE), même ceux des cases du bord.
    window.dbgDepart() : l'état ; dbgDepart('route') : la forme des 250 premiers mètres (cap et dénivelé) ; dbgDepart('air') : brume, exposition, bloom, ciel, nuages, lumières ;
    dbgDepartSans() : la liste des pièces du décor, dbgDepartSans('1',true) en cache une, dbgDepartSans('decor',true) tout, dbgDepartSans('eclat',k) règle leur valeur (D.ECLAT).
    (2026-12-12, passe PIXELS, Sacha : « pas en pixels… les feux rouges, ils sont ronds et ils sont en superposition » — « FIGURE et GAZ en gros, c'est nul » — « du violet dans
    les nuages au début ») : feux carrés (portique et HUD, un seul jeu à l'écran à la fois), fumée carrée, ballons à facettes, toiles nettes, étiquettes qui ne se chevauchent
    plus, le décor sous le seuil du bloom (D.ECLAT : c'était le violet), le HUD de course effacé jusqu'au GO ; l'habillage est à la fin de css/multi.css.
-   (2026-12-12 nuit) LE DÉPART SE JOUE À LA NITRO, les figures au double tap : voir D.nitro plus bas (le déroulé ci-dessus dit encore GAZ et F : c'est l'ancienne règle). */
+   (2026-12-12 nuit) LE DÉPART SE JOUE À LA NITRO, les figures au double tap : voir D.nitro plus bas (le déroulé ci-dessus dit encore GAZ et F : c'est l'ancienne règle).
+   (13/12/2026, pistes SURVIVANT 52-55) après le GO, le jeu dit ce qui s'est passé (TROP TARD, DÉPART NORMAL) ; « AU 3e FEU » a quitté le bouton : au tout début
+   (tant qu'aucun bon départ n'a été réussi) le 3e feu clignote en or ; LA SURCHAUFFE : nitro tenue sans lâcher plus de 1,2 s une fois le moteur chaud = départ BON seulement
+   (une tape au 3e feu suffit toujours au PARFAIT, règle de Sacha du 12/12) ; les départs parfaits d'affilée sont comptés (PILOTE.depart, multi-recompenses.js). */
 MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
@@ -122,6 +126,41 @@ MULTI.D=(function(){
      matières à elle : buildCar libère les siennes à la caisse suivante), puis ma caisse est rebâtie. Sans flammes ni halos (ils sont animés pour MA caisse).
      Hors du chargement (un joueur qui arrive en route) : la silhouette d'avant. (Le coût sur téléphone n'est pas encore mesuré.) `?silhouettes=1` la force. */
   const VRAIES={}, silhouette=MULTI.maille, SILH=/[?&]silhouettes=1\b/.test(location.search);
+  /* ===== LES CAISSES DES AUTRES SOUDÉES PAR MATIÈRE (2026-12-13, session OPTI DESSIN MULTI : « les flammes et les caisses des autres voitures ») =====
+     MESURÉ (essai à 8, PC, dbgDessinAutres) : ~20 appels de dessin par caisse d'un autre. buildCar a déjà soudé ma caisse groupe par groupe
+     (voitures/caisse-pieces.js : la carrosserie, chaque essieu à part parce que MES roues tournent), mais chez les autres RIEN ne tourne :
+     les roues, les essieux et la carrosserie sont immobiles sous le pivot des chocs. Sur le modèle (une fois par voiture, avant les copies et
+     avant les mandataires d'ombre), toutes les pièces immobiles de même matière et mêmes drapeaux sont donc soudées en UN maillage, posé
+     dans le repère du pivot (sommets en float32, normales tournées, miroirs retournés : les fonctions de caisse-pieces.js, telles quelles).
+     Restent à part : les ailes et ailerons (sortis en vol), tout ce qui est caché à la construction et ce qui est dessous, les pièces
+     transparentes ou additives (leur ordre de dessin compte), les multi-matières, les plaques. Les matières restent les mêmes objets.
+     `?soudeautres=0` : l'ancien chemin. `dbgDessinAutres()` compte les appels. */
+  const SOUDE_AUTRES=!/[?&]soudeautres=0\b/.test(location.search);
+  D.soude={lots:0,pieces:0,modeles:[]};
+  const dessins=function(R){ let n=0; const v=function(o){ if(!o.visible)return; if(o.isMesh&&!(o.userData&&o.userData.mobaOmbre))n+=Array.isArray(o.material)?Math.max(1,o.geometry.groups.length):1; o.children.forEach(v); }; v(R); return n; }; /* les appels d'une caisse entière en vue (passe de couleur) */
+  D.souder=function(PV){
+    if(!PV)return; const n0=dessins(PV); if(!SOUDE_AUTRES){ D.soude.modeles.push({avant:n0,apres:n0}); return; }
+    PV.updateMatrixWorld(true);
+    const inv=new THREE.Matrix4().copy(PV.matrixWorld).invert(), lots=new Map();
+    const visite=function(o){
+      const u=o.userData||{};
+      if(u.aileMulti||u.aileronMulti||!o.visible)return; /* animé en vol, ou caché : ni lui ni ce qu'il porte */
+      if(o!==PV&&o.isMesh&&fusSoudable(o)){
+        const m=o.material;
+        if(!m.transparent&&m.blending===THREE.NormalBlending&&m.depthWrite!==false&&o.geometry!==jetGeo&&!u.mobaOmbre&&!u.sol&&!u.plaque){
+          const k=fusCle(o)+'|'+(u.noShadow?1:0)+'|'+o.layers.mask; let L=lots.get(k); if(!L)lots.set(k,L=[]);
+          L.push([o.geometry,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),o]); } }
+      for(const ch of o.children.slice())visite(ch);
+    };
+    visite(PV);
+    for(const L of lots.values()){
+      if(L.length<2)continue;
+      const m=fusMaillage(L); if(L[0][2].userData.noShadow)m.userData.noShadow=true; m.name='soude autres'; m.geometry.userData.multiGarde=1;
+      for(const e of L){ if(e[2].parent)e[2].parent.remove(e[2]); e[0].dispose(); } /* la géométrie copiée de la pièce n'est qu'à ce modèle, jamais dessinée */
+      PV.add(m); D.soude.lots++; D.soude.pieces+=L.length;
+    }
+    D.soude.modeles.push({avant:n0,apres:dessins(PV)});
+  };
   D.vraie=function(id){
     if(VRAIES[id]!==undefined)return VRAIES[id];
     let G=null;
@@ -141,18 +180,20 @@ MULTI.D=(function(){
       /* d'où sortent ses flammes (un pot par côté, ou un seul au milieu ; aucun si la caisse ne crache pas de feu) et d'où part sa traînée (ses feux arrière) */
       G.userData.pots=(JETS.shells.length?(CAR_POT_1?[CAR_POT_C]:[CAR_POT_L,CAR_POT_R]):[]).map(function(v){ return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]; });
       G.userData.feux=CAR_FEUX.slice(0,2).map(function(v){ return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]; });
-      const dehors=[];
+      const dehors=[], memoM=new Map(); /* (13/12, OPTI DESSIN MULTI) une matière partagée par plusieurs pièces reste UNE matière dans le modèle (avant : une copie par pièce) */
       G.traverse(function(o){
         if(o.isSprite||o.isPoints||o.isInstancedMesh||o.isLight||o.isLine||(o.isMesh&&o.geometry===jetGeo)||(o.userData&&o.userData.mobaOmbre)){ dehors.push(o); return; } /* (13/12) les mandataires d'ombre de MA caisse, copiés cachés : refaits plus bas pour CE modèle */
         if(o.isMesh){
           /* (13/12, session DEBUG MULTI) la plaque : sa matière clonée partageait PLQ.tex, peinte avec MON pseudo — tous les rivaux le portaient (lisible dans les gros
              plans de la présentation). Leur plaque reste, vierge. */
           const cl9=function(m){ const c=m.clone(); if(m.onBeforeCompile){ c.onBeforeCompile=m.onBeforeCompile; if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey; } /* (13/12, DEBUG MULTI 2) three r128 : clone() perd onBeforeCompile (motif, livrée, vernis, liseré : la caisse montait BLANCHE) — le même correctif qu'au podium */ if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
-          o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(cl9):cl9(o.material);
+          const cl8=function(m){ if(o.userData&&o.userData.plaque)return cl9(m); let c=memoM.get(m); if(!c){ c=cl9(m); memoM.set(m,c); } return c; };
+          o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(cl8):cl8(o.material);
           /* (2026-12-13, optimisation multi mobile) à ce modèle, partagées par toutes ses copies : viderAutres ne les libère plus à chaque course (tout repartait au GPU au départ suivant) */
           o.geometry.userData.multiGarde=1; (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.userData.multiGarde=1; }); }
       });
       dehors.forEach(function(o){ if(o.parent)o.parent.remove(o); });
+      try{ D.souder(PV); }catch(e){ D.soudeErr=String(e&&e.message||e).slice(0,160); } { const q=D.soude.modeles[D.soude.modeles.length-1]; if(q&&q.id==null)q.id=id; } /* AVANT les mandataires d'ombre : ils sont cuits sur les pièces soudées */
       try{ if(typeof MOBA_modele==='function')MOBA_modele(G); }catch(e){} /* l'ombre de ses copies en un minimum de dessins (voitures/moba-ombre.js) */
     }catch(e){ G=null; D.vraieErr=String(e&&e.message||e).slice(0,160); }
     finally{ if(aShop9)SHOP.prev=pv9; PHOTO_USINE=pu9; }
@@ -163,7 +204,7 @@ MULTI.D=(function(){
     /* (2026-12-13, optimisation multi mobile) LE CACHE BORNÉ : les modèles ne sont plus libérés à chaque course (viderAutres les garde) ; au-delà de 12 voitures
        gardées, celles qui ne sont pas dans cette salle partent pour de bon (géométries, matières, mandataires d'ombre) — la mémoire de l'app reste bornée */
     { const k9=Object.keys(VRAIES); if(k9.length>12)k9.forEach(function(k){ if(ids.indexOf(+k)>=0||ids.indexOf(k)>=0)return; const T=VRAIES[k]; delete VRAIES[k];
-      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); (T.userData.mobaModele||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
+      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); ((typeof MOBA_mods==='function'&&MOBA_mods(T))||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
     ids.forEach(function(id){ if(CARS[id]&&!CARS[id].retire&&VRAIES[id]===undefined){ D.vraie(id); n++; } });
     if(n)try{ buildCar(CARS[level]); }catch(e){}
   };
@@ -424,7 +465,7 @@ MULTI.D=(function(){
     try{ plaInit(); }catch(e){} /* (12/12 nuit) la pluie d'argent du GO (D.pluieBillets) bâtie pendant la grille : ses textures et ses shaders ne se paient pas au GO */
     const ordre=(MULTI.course.ordre||[]).slice(0,8), moi=MULTI.moi&&MULTI.moi.id, S=MULTI.salle;
     if(S&&S.joueurs)D.nommer(S.joueurs);
-    D.actif=true; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
+    D.actif=true; D.surchauffe=false; D.chaudTenu=0; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
     MULTI.nitroBloque=false;
     D.n=Math.max(1,ordre.length); D.places={}; D.grille={};
     /* (2026-12-12, Sacha : « la piste de départ est mal gérée » → « oui, 2 rangées ») une seule rangée de 8 prenait toute la largeur : les places 1 et 8 partaient au bord du vide.
@@ -533,6 +574,8 @@ MULTI.D=(function(){
   const DUREE=PLANS.reduce(function(a,p){ return a+p.d; },0);
   function mel(a,b,u){ u=doux(u); return {p:[lerp(a.p[0],b.p[0],u),lerp(a.p[1],b.p[1],u),lerp(a.p[2],b.p[2],u)],v:[lerp(a.v[0],b.v[0],u),lerp(a.v[1],b.v[1],u),lerp(a.v[2],b.v[2],u)],r:lerp(a.r||0,b.r||0,u)}; }
   const planA=function(tp){ /* le plan à tp secondes de présentation (elle boucle, sans repasser le titre) */
+    /* (13/12/2026, pistes SURVIVANT 12) un décompte court (2e course de la session : depart.decompteMs < 9 s) ne repasse pas le plan large du titre : on va droit aux rivaux */
+    if(MULTI.course&&+MULTI.course.decompteMs>0&&+MULTI.course.decompteMs<9000)tp+=PLANS[0].d;
     let t=tp; if(t>=DUREE)t=PLANS[0].d+((t-DUREE)%(DUREE-PLANS[0].d));
     for(let i=0;i<PLANS.length;i++){ const p=PLANS[i]; if(t<p.d)return {i:i,u:t/p.d,p:p}; t-=p.d; }
     return {i:PLANS.length-1,u:1,p:PLANS[PLANS.length-1]};
@@ -577,7 +620,13 @@ MULTI.D=(function(){
       D.message('FAUX DEPART','mauvais',2000);
     }else{
       try{ DMT.cabT=.38; DMT.cabA=.07; }catch(e){}
+      /* (13/12/2026, pistes SURVIVANT 52 : « celui qui n'appuie pas part plus mou qu'en solo sans savoir pourquoi ») le jeu le dit */
+      D.message(D.appui?'TROP TARD':'DEPART NORMAL','normal',1500);
+      if(!D.appui&&!D.dejaBon())D.sous('LA NITRO AUX FEUX = ELAN',1800);
     }
+    if(D.surchauffe&&D.dep==='bon')D.message('SURCHAUFFE : BON DEPART','parfait',1500);
+    /* (13/12/2026, pistes SURVIVANT 55) les départs parfaits d'affilée (et les défis du jour) */
+    try{ const nP=PILOTE.depart(D.dep); if(D.dep==='parfait'&&nP>=2)D.sous(nP+' DEPARTS PARFAITS !',1800); if(D.dep==='parfait'||D.dep==='bon'){ D._bon0=true; try{ localStorage.setItem('cashcarMultiBonDep','1'); }catch(e){} } }catch(e){}
     D.pluieBillets(allege()?22:44);
     son('go',D.dep);
   };
@@ -598,6 +647,10 @@ MULTI.D=(function(){
       /* LE BURNOUT (Mario Kart) : au 3e feu, la nitro est encore tenue depuis un appui d'AVANT (avant les feux, ou au 1er / 2e feu) = FAUX DÉPART */
       if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=3&&D.nTenuH<f.L1+2000-100)D.faux(h);
       D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
+      /* (13/12/2026, pistes SURVIVANT 54 : « le départ parfait est trop facile ») LA SURCHAUFFE : moteur chaud (≥ 1) et le doigt TENU sans lâcher plus de 1,2 s =
+         le moteur sature, le départ sera BON (chauffe 0,7) et plus PARFAIT. Une tape au 3e feu, relâchée, donne toujours le parfait. */
+      if(D.nBon&&D.dep!=='mauvais'&&!D.surchauffe){ if(D.chauffe>=1&&D.nTenu){ D.chaudTenu=(D.chaudTenu||0)+dR; if(D.chaudTenu>1.2){ D.surchauffe=true; D.sous('SURCHAUFFE !',0); try{ hap([12,20,12]); }catch(e){} } } else D.chaudTenu=0; }
+      if(D.surchauffe)D.chauffe=Math.min(D.chauffe,.7);
     }
     D._imgA=now;
     if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu||D.nBon; /* (12/12 nuit) la chauffe est lancée dès l'appui au 3e feu, doigt tenu ou non : pour les sons (crans, turbine) elle compte comme tenue */ SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
@@ -660,12 +713,21 @@ MULTI.D=(function(){
         G.apres=null; continue; }
       if(G.bot&&!G.fini){ /* le bot glisse de sa case vers sa trace, après son lâcher (G.ret : son tempérament ; un serveur d'avant, toutes les 0,35 s) */
         if(G.apres&&M.position.equals(G.apres))M.position.sub(G.mis); /* l'image précédente n'a pas été reposée par MULTI.montrer : on retire notre décalage */
-        if(!G.off){ G.off=V().subVectors(G.p,M.position); if(G.off.lengthSq()>900)G.off.set(0,0,0); }
+        /* (2026-12-13, passation DEBUG-MULTI : « les bots des cases extérieures sautent au lieu de glisser ») le plafond était de 30 m : une case du bord est
+           à 31-34 m de la trace (24 m en travers, 23 m en long), son bot y SAUTAIT d'un coup au lâcher (mesuré : 31,6 m en une image). 80 m : toutes les
+           cases glissent ; au-delà, ce n'est plus la grille (une trace sur une autre piste), on ne glisse pas. G.offH : la glissade part de là où il quitte sa case. */
+        if(!G.off){ G.off=V().subVectors(G.p,M.position); G.off0=G.off.length(); G.offH=h; if(G.off.lengthSq()>6400){ G.off.set(0,0,0); G.offCoupe=true; } }
         let lev=0; try{ lev=D.botElan(G,M,h,t0); }catch(e){}
-        const w=1-doux((h-(t0+(G.ret!=null?G.ret:(G.ib+1)*D.DEC)))/D.GLISSE);
+        const w=1-doux((h-Math.max(G.offH,t0+(G.ret!=null?G.ret:(G.ib+1)*D.DEC)))/D.GLISSE);
         if(w<=0&&!lev){ G.fini=true; G.apres=null; continue; }
         G.mis.copy(G.off).multiplyScalar(Math.max(0,w)).addScaledVector(CA.n,lev); M.position.add(G.mis); G.apres=M.position.clone(); }
     }
+    /* dbgDepart('glisse') : ses 12 premières secondes après le GO, le plus grand bond d'une image à l'autre de l'ÉCART entre la caisse montrée et sa trace
+       (une caisse qui SAUTE au lieu de glisser ; la vitesse de la trace n'y compte pas, une image lente du navigateur si : sa durée est donnée) */
+    if(t0&&h<t0+12000)for(const id in D.grille){ const G=D.grille[id], A=MULTI.autres[id]; if(!G.bot||!A||!A.maille||!A.maille.visible||!A.aff)continue;
+      const P=A.maille.position; v1.set(P.x-A.aff[0],P.y-A.aff[1],P.z-A.aff[2]); const d=G.vuP?v1.distanceTo(G.vuP):0; if(!G.vuP)G.vuP=V(); G.vuP.copy(v1);
+      if(h>t0&&d>(G.bond||0)){ G.bond=d; G.bondH=h-t0; G.bondI=D._dbgA?now-D._dbgA:0; } }
+    D._dbgA=now;
 
     /* --- le décor : feux, drapeaux, confettis, fumée --- */
     if(D.decor){
@@ -773,7 +835,7 @@ MULTI.D=(function(){
     const G=el('mdGaz'), auxFeux=!!(t0&&h>=f.L1);
     R.classList.toggle('cmd',!!(avant&&D.prete));
     G.classList.toggle('tenu',!!D.nTenu); G.classList.toggle('chaud',auxFeux); G.disabled=D.dep==='mauvais';
-    const pt=auxFeux?'':'x2 FIGURE'; /* (13/12, Sacha : \u00ab enl\u00e8ve le texte \u00bb) aux feux, plus de \u00ab AU 3e FEU \u00bb sur le bouton : le d\u00e9part se d\u00e9couvre en jouant. Deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
+    const pt=auxFeux?'':'x2 FIGURE'; /* (13/12, Sacha : \u00ab enl\u00e8ve le texte \u00bb) aux feux, plus de \u00ab AU 3e FEU \u00bb sur le bouton : le d\u00e9part se d\u00e9couvre en jouant. Deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ /* (13/12/2026, pistes SURVIVANT 53) tant qu'aucun bon départ n'a été réussi, le 3e feu clignote en or : un repère sans texte */ el('mdFeux').classList.toggle('mdGuide',!!(auxFeux&&!D.dejaBon())); if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
     el('mdAide').classList.remove('on');
     const nb=el('mdNitroI'); if(nb)nb.style.width=(borne(auxFeux?D.chauffe:nitroR/NRMAX())*100).toFixed(1)+'%';
     /* les messages qui s'effacent */
@@ -782,6 +844,7 @@ MULTI.D=(function(){
     if(D.sousMs&&now-D.sousA>D.sousMs)D.sous('',0);
     if(D.lache&&now-D.goA>2600&&!D.msg&&!MULTI.nitroBloque){ if(!D._sonFini){ D._sonFini=true; son('fin'); } D.dom(false); document.body.classList.remove('mdCine'); }
   };
+  D.dejaBon=function(){ if(D._bon0)return true; try{ D._bon0=localStorage.getItem('cashcarMultiBonDep')==='1'; }catch(e){} return D._bon0; };
   const E9pseudo=function(){ try{ return (MULTI.E&&MULTI.E.moi&&MULTI.E.moi()||{}).pseudo||''; }catch(e){ return ''; } };
 
   /* LA PLUIE DE BILLETS AU GO. (12/12 nuit, Sacha : « les confettis des billets sont nuls, reprends le design de la pluie d'argent de Léo ») : c'est maintenant
@@ -835,6 +898,8 @@ MULTI.D=(function(){
       scene.traverse(function(o){ if(o.isLight)r.lum.push(o.type.slice(0,4)+' '+o.color.getHexString()+' '+(+o.intensity).toFixed(2)+(o.groundColor?' '+o.groundColor.getHexString():'')); });
       return r; }
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
+    if(q==='glisse')return Object.keys(D.grille).filter(function(id){ return D.grille[id].bot; }).map(function(id){ const G=D.grille[id];
+      return D.nom(id,'?')+' · case à '+(G.off0!=null?G.off0.toFixed(1)+' m de sa trace':'?')+(G.offCoupe?' (COUPÉ)':'')+' · plus grand bond '+(G.bond||0).toFixed(2)+' m à '+Math.round(G.bondH||0)+' ms (image de '+Math.round(G.bondI||0)+' ms)'; });
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
       decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,elan:+(+startBoostT).toFixed(2),

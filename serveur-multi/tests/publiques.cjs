@@ -1,6 +1,6 @@
 /* ===== LE TEST DES PARTIES PUBLIQUES (2026-12-12, session PUBLIQUES) : de faux clients, un vrai serveur =====
    `node tests/publiques.cjs` (≈ 10 s, ports libres choisis par le système). Contrôles :
-     · deux joueurs de la même classe se retrouvent dans la même salle publique (publique:true, sans hôte, departDans) ; une autre classe : une autre salle ;
+     · deux joueurs de la même classe se retrouvent dans la même salle publique (publique:true, sans hôte, departDans) ; une classe à deux crans : une autre salle (le mélange des classes voisines : tests/matchmaking.cjs) ;
      · `bot`, `lancer`, `retour` et `rejoindre` par le code y sont refusés ;
      · `annuler` : réponse `annule`, la place est rendue, on peut rechercher ; la salle que son seul humain quitte (ou dont il est coupé) disparaît ;
      · le départ automatique après le délai, les bots qui complètent jusqu'à 8 (arrivés un par un), `publique:true` dans `depart` ;
@@ -28,29 +28,29 @@ function Client(url,nom){
   c.chercher=function(classe){ c.dire({t:'chercher',pseudo:nom,voiture:3,classe:classe,v:1}); return c.attendre('bienvenue',3000); };
   return c;
 }
-const bots=function(m){ return m.joueurs.filter(function(j){ return j.bot; }); };
+const bots=function(m){ return m.joueurs.filter(function(j){ return j.bot||j.alea!=null; }); }; /* (13/12) le serveur ne dit plus « bot » : un bot se reconnaît à son alea */
 (async function(){
   const vide=path.join(os.tmpdir(),'cashcar-bots-vide-'+process.pid); fs.mkdirSync(vide,{recursive:true});
   const ATTENTE=2500;
-  const S=await demarrer({port:0,bots:vide,decompteMs:300,repriseMs:600,publiqueAttenteMs:ATTENTE,publiqueAttenteAlea:0,silence:true});
+  const S=await demarrer({port:0,bots:vide,decompteMs:300,repriseMs:600,finApresHumainMs:300,publiqueAttenteMs:ATTENTE,publiqueAttenteAlea:0,silence:true});
   const url='ws://127.0.0.1:'+S.port;
   console.log('PARTIES PUBLIQUES — départ automatique après '+ATTENTE+' ms (port '+S.port+')');
   const a=await Client(url,'a').ouvrir(),b=await Client(url,'b').ouvrir(),c=await Client(url,'c').ouvrir(),d=await Client(url,'d').ouvrir();
-  const tA=Date.now(); await a.chercher('C'); await b.chercher('C'); await c.chercher('B');
-  controle('deux joueurs de classe C : la même salle',a.salle.code===b.salle.code&&b.salle.joueurs.filter(function(j){ return !j.bot; }).length===2,a.salle.code+' / '+b.salle.code);
+  const tA=Date.now(); await a.chercher('C'); await b.chercher('C'); await c.chercher('A'); /* (13/12, MATCHMAKING) deux classes d'écart : B serait mélangée à C (publiqueEcart 1, voir tests/matchmaking.cjs) */
+  controle('deux joueurs de classe C : la même salle',a.salle.code===b.salle.code&&b.salle.joueurs.filter(function(j){ return j.alea==null; }).length===2,a.salle.code+' / '+b.salle.code);
   controle('la salle se dit publique, de classe C, sans hôte, avec le temps avant le départ',b.salle.publique===true&&b.salle.classe==='C'&&b.salle.hote===null&&b.salle.departDans>0&&b.salle.departDans<=ATTENTE,'departDans '+b.salle.departDans+' ms');
-  controle('une autre classe (B) : une autre salle',c.salle.code!==a.salle.code&&c.salle.classe==='B'&&c.salle.publique===true);
+  controle('une classe à deux crans (A) : une autre salle',c.salle.code!==a.salle.code&&c.salle.classe==='A'&&c.salle.publique===true);
   /* ce qui est interdit dans une salle publique */
   a.dire({t:'bot',n:1}); a.dire({t:'lancer'}); a.dire({t:'retour'}); d.dire({t:'rejoindre',code:a.salle.code,pseudo:'d',voiture:0,v:1}); await dormir(150);
   controle('bot, lancer et retour refusés aux joueurs',a.erreurs.join(',')==='refuse,refuse,refuse'&&S.salles.get(a.salle.code).phase==='attente',a.erreurs.join(','));
   controle('on n\'entre pas dans une salle publique par son code',d.erreurs.join(',')==='salle_inconnue',d.erreurs.join(','));
   /* annuler */
-  await d.chercher('B'); const codeB=d.salle.code;
+  await d.chercher('A'); const codeB=d.salle.code;
   const vu=c.attendre('salle',2000,function(m){ return m.joueurs.every(function(j){ return j.id!==d.id; }); });
   const an=d.attendre('annule',2000); d.dire({t:'annuler'}); await an; await vu;
-  controle('annuler : réponse « annule », la place est rendue',codeB===c.salle.code&&c.salle.joueurs.filter(function(j){ return !j.bot; }).length===1);
-  await d.chercher('S'); const codeS=d.salle.code;
-  controle('après une annulation, on peut rechercher (une salle S neuve)',codeS!==codeB&&d.salle.classe==='S'&&S.salles.has(codeS));
+  controle('annuler : réponse « annule », la place est rendue',codeB===c.salle.code&&c.salle.joueurs.filter(function(j){ return j.alea==null; }).length===1);
+  await d.chercher('E'); const codeS=d.salle.code;
+  controle('après une annulation, on peut rechercher (une salle E neuve)',codeS!==codeB&&d.salle.classe==='E'&&S.salles.has(codeS));
   const an2=d.attendre('annule',2000); d.dire({t:'annuler'}); await an2;
   controle('la salle que son seul humain quitte disparaît',!S.salles.has(codeS));
   d.chercher('X').catch(function(){}); await d.attendre('bienvenue',2000).catch(function(){}); const codeE=d.salle.code;
@@ -60,11 +60,12 @@ const bots=function(m){ return m.joueurs.filter(function(j){ return j.bot; }); }
   await Promise.all([a.attendre('depart',ATTENTE+3000),c.attendre('depart',ATTENTE+3000)].concat(a.depart?[]:[])).catch(function(e){ console.log('  '+e.message); });
   const ecart=Date.now()-tA-ATTENTE;
   controle('départ automatique après le délai',!!a.depart&&!!b.depart&&Math.abs(ecart)<400,'à '+ecart+' ms près');
-  controle('« depart » dit publique:true, la classe et son couperet',!!a.depart&&a.depart.publique===true&&a.depart.classe==='C'&&a.depart.couperet.premier===REGLAGES.classes.C.premier&&c.depart.publique===true&&c.depart.classe==='B');
+  controle('« depart » dit publique:true, la classe et son couperet',!!a.depart&&a.depart.publique===true&&a.depart.classe==='C'&&a.depart.couperet.premier===REGLAGES.classes.C.premier&&c.depart.publique===true&&c.depart.classe==='A');
   await dormir(100);
   const bA=bots(a.salle),bC=bots(c.salle);
   controle('les bots complètent jusqu\'à 8',a.depart.ordre.length===8&&bA.length===6&&bC.length===7,bA.length+' bots avec 2 humains, '+bC.length+' avec 1');
-  controle('la classe des bots = la classe de la salle',bA.every(function(j){ return j.classe==='C'; })&&bC.every(function(j){ return j.classe==='B'; }),bA.map(function(j){ return j.classe+' '+j.pseudo; }).join(' · '));
+  const voisine=function(c,s){ return Math.abs('EDCBAS'.indexOf(c)-'EDCBAS'.indexOf(s))<=1; }; /* (13/12, piste 9) le blason d'un bot : sa classe ou une voisine */
+  controle('la classe des bots = la classe de la salle, ou une voisine (±1, la plupart dans la classe)',bA.every(function(j){ return voisine(j.classe,'C'); })&&bC.every(function(j){ return voisine(j.classe,'A'); })&&bA.concat(bC).filter(function(j){ return j.classe===(bA.indexOf(j)>=0?'C':'A'); }).length>=7,bA.map(function(j){ return j.classe+' '+j.pseudo; }).join(' · '));
   controle('des bots différents (pseudo, alea)',new Set(bA.map(function(j){ return j.pseudo; })).size===6&&new Set(bA.map(function(j){ return j.alea; })).size===6);
   const paliers=new Set(a.salles.filter(function(m){ return m.phase==='attente'; }).map(function(m){ return bots(m).length; }));
   controle('pendant l\'attente, les bots arrivent un par un',paliers.size>=3,'salles vues avec '+Array.from(paliers).join(', ')+' bots');
@@ -106,7 +107,7 @@ const bots=function(m){ return m.joueurs.filter(function(j){ return j.bot; }); }
   const u=await Client(url3,'u').ouvrir(),w=await Client(url3,'w').ouvrir();
   await u.chercher('E'); await u.attendre('salle',2000,function(m){ return bots(m).length===1; }).catch(function(){});
   const du=u.attendre('depart',2000); await w.chercher('E'); await du.catch(function(){});
-  controle('salle pleine avec un bot : l\'humain qui arrive prend sa place, et à 2 humains sur 2 elle part',w.salle.code===u.salle.code&&!!u.depart&&u.depart.ordre.join(',')===[u.id,w.id].join(','),u.depart&&u.depart.ordre.join(','));
+  controle('salle pleine avec un bot : l\'humain qui arrive prend sa place, et à 2 humains sur 2 elle part',w.salle.code===u.salle.code&&!!u.depart&&u.depart.ordre.slice().sort().join(',')===[u.id,w.id].sort().join(','),u.depart&&u.depart.ordre.join(','));
   u.ws.close(); w.ws.close(); await S3.fermer();
 
   /* les courses enregistrées : la plus longue au bot de plus haut niveau */

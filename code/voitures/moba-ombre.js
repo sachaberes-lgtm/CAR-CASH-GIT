@@ -114,13 +114,15 @@ function MOBA_modele(racine){
       E.mesh.geometry.userData.multiGarde=1;E.mesh.frustumCulled=true;
       for(const p of E.ps)p.pos=null; /* les sommets sont dans le mandataire : la copie n'en a plus besoin */
       mods.push(E);}}
-  /* (2026-12-13, session VERIF MULTI MOBILE : « vérifie que le multi marche bien au téléphone ») LA LISTE RANGÉE HORS DU JSON : three r128 copie le userData
-     de chaque objet cloné par JSON.parse(JSON.stringify(...)). Rangée en propriété ordinaire, la liste (qui pointe vers les pièces de la caisse, leurs matières
-     et leurs toiles) était sérialisée EN ENTIER à chaque copie d'un adversaire : 7 copies au départ = 1,2 s de calcul et 106 Mo de texte au banc Mac (plusieurs
-     secondes et un gros pic de mémoire sur iPhone), et chaque copie gardait un arbre JSON inutile. Non énumérable : JSON l'ignore, les lecteurs la voient. */
-  Object.defineProperty(racine.userData,'mobaModele',{value:mods,writable:true,configurable:true,enumerable:false});return mods;}
+  MOBA_MODS.set(racine,mods);return mods;}
+/* (2026-12-13, session REPARER LE BANC) LES MANDATAIRES D'UN MODÈLE dans une table à part, PAS dans racine.userData : three r128 recopie userData par
+   JSON.stringify à chaque clone() (Object3D.copy) — chaque copie d'une caisse de rival (MULTI.maille, T.clone) mettait en texte les maillages des
+   mandataires et leurs pièces, géométries, matières et textures comprises (MESURÉ au banc sans écran : 1008 « Unable to serialize Texture » chez un
+   client en régime téléphone ; dans un navigateur, la texture d'environnement est redessinée dans une toile pour en faire une image). */
+const MOBA_MODS=new WeakMap();
+function MOBA_mods(racine){return racine?MOBA_MODS.get(racine)||null:null;}
 function MOBA_copie(modele,copie){
-  const mods=modele&&modele.userData.mobaModele;if(!mods||!mods.length||!copie)return 0;
+  const mods=MOBA_mods(modele);if(!mods||!mods.length||!copie)return 0;
   const pairs=new Map(),a=[modele],b=[copie];
   while(a.length){const x=a.pop(),y=b.pop();if(!y||x.children.length!==y.children.length)return 0;pairs.set(x,y);for(let i=0;i<x.children.length;i++){a.push(x.children[i]);b.push(y.children[i]);}}
   let n=0;

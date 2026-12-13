@@ -112,6 +112,7 @@ const MVW={on:false,vu:null,t0:0,id:0},MVW_ON=/[?&]mvw=1\b/.test(location.search
 Object.assign(I18N,{'TA PROCHAINE RÉCOMPENSE':'YOUR NEXT REWARD'});
 function mvwOuvre(fin){ // fin = ce que jourCommit a versé (J.fin) ; sans paramètre : la dernière fin de partie
   const f=fin||JOUR.fin;if(!f||!f.s||MVW.on)return false;
+  try{ if(typeof MULTI!=='undefined'&&MULTI.on){ MVW.vu=f; SERIEW.vu=f; return false; } }catch(e){} /* (13/12/2026, pistes SURVIVANT) pas de fenêtre du solo par-dessus le spectateur ni le classement */
   if(!MVW_ON){MVW.vu=f;return serieWOuvre(f);} /* (2026-11-11, Sacha : « enlève ces écrans du code du jeu, on doit avoir des écrans mission que quand on gagne un truc ») le portail « TA PROCHAINE RÉCOMPENSE » ne s'ouvre plus : direct l'écran de série (le gain du jour) ; ?mvw=1 le rallume */
   const s=m2Etat(),L=m2Lignes(),V=m2Vue(L,s,false); // vu=false : l'anneau s'arme, comme à l'arrivée sur l'onglet MISSIONS
   if(!(V.vedM&&V.vedM.r&&V.vedM.r.car)){MVW.vu=f;return serieWOuvre(f);} /* (2026-11-07, Sacha : « une mission qui rapporte juste de l'argent, pas d'écran comme ça, c'est juste pour les voitures ») la prochaine récompense n'est pas une caisse : on saute ce portail, direct l'écran de série */
@@ -181,6 +182,9 @@ function swMonte(el,V,id,fin){ /* le gain qui s'égrène : « + € 0 » → « 
     if(u<1&&now-last>70){last=now;try{if(SONV2)sfx('spin.piece');}catch(e){}}if(u<1)requestAnimationFrame(m);else fin();})(T0);}
 function serieWOuvre(fin){ // fin = ce que jourCommit a versé ({n, casse, s:{c,cash,jeton,car}}) ; sans paramètre : la dernière fin de partie
   const f=fin||JOUR.fin;if(!f||!f.s||SERIEW.on)return false;
+  /* (13/12/2026, pistes SURVIVANT, VU au banc) en course à plusieurs, la fenêtre s'ouvrait par-dessus le SPECTATEUR et le classement : le lot est déjà versé (jourCommit),
+     on la tient pour vue sans l'ouvrir (MULTI.menage la refermait déjà au départ suivant, mais trop tard) */
+  try{ if(typeof MULTI!=='undefined'&&MULTI.on){ SERIEW.vu=f; return false; } }catch(e){}
   SERIEW.on=true;SERIEW.vu=f;SERIEW.t0=performance.now();SERIEW.btT=0;const id=++SERIEW.id,o=f.s,c=o.c||serieCase(f.n),L=serieVu(o),J=(LANG==='en'?'D':'J'); /* (2026-11-14) L = ce qui a été VERSÉ (la traînée et la couleur tirées), pas le lot de la table */
   const car=o.car>=0?o.car:(c<7?serieVoiture():-1),jourCar=o.car>=0;
   let el=document.getElementById('serieW');if(!el){el=document.createElement('div');el.id='serieW';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
