@@ -102,6 +102,7 @@
       if(CHAL==='multi'){ /* (2026-12-13, optimisation-ultime) LE BANC DU SURVIVANT SUR LE VRAI iPHONE (Debug + CC_QS « &chaleur=multi&essai=1&bots=7 », jamais une app normale) :
            l'intro passée toute seule, l'essai en un clic de multi-ecrans.js crée la salle au pseudo ESSAI, y met les bots et lance ; ici le pilote automatique conduit
            dès que la course est là (immortel aux obstacles sauf `chalmortel=1` : le couperet du serveur, lui, élimine toujours le dernier). UNE course par lancement de l'app. */
+        try{if(typeof window.dbgTuto==='function')window.dbgTuto('fait');}catch(e){} /* (2026-12-13, opti-banc-iphone) AVANT l'intro : la sauvegarde neuve (__ccBancChaleur) n'a pas fait l'auto-école ; sans ça le toucher de l'intro lançait la leçon puis l'écran de fin, et l'essai attendait « école » pour toujours */
         try{var I9=window.__ccIntroAuto;if(I9&&!I9.fini()){if(!I9.lance())I9.lancer();else if(I9.pret())I9.tapBoule();}}catch(e){}
         var m9=null;try{m9=window.dbgMulti&&window.dbgMulti();}catch(e){}
         if(m9&&m9.on&&m9.jeu&&m9.jeu.parti&&!m9.jeu.fini){

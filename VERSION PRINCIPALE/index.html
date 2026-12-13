@@ -68852,6 +68852,7 @@ function tutoFin(passe){
    n'est pas une partie (pas de record). */
 window.dbgTuto=function(k){ /* banc : l'état de la leçon ; dbgTuto('permis') la termine comme une réussite ; dbgTuto(n) va à l'étape n ; dbgTuto('figure') valide l'étape en cours */
   if(k==='permis'&&TUTO.on)tutoFin(false);
+  if(k==='fait'&&!TUTO.on&&!started){SAVE.d.tuto=1;SAVE.d.permis=1;} /* (2026-12-13, opti-banc-iphone : « l'essai ne part pas avec une sauvegarde neuve ») l'auto-école marquée FAITE avant toute course, sans la jouer ni payer le permis : le banc du Survivant (natif.js, chaleur=multi) part d'une sauvegarde neuve (SAVE.neuf), où l'essai attendait « école » et le toucher de l'intro lançait la leçon */
   if(k==='etape'&&TUTO.on){TUTO.accueilVu=1;tutoAffiche();}
   if(k==='figure'&&TUTO.on&&TUTO_ETAPES[TUTO.i])tutoBravo();
   if(typeof k==='number'&&TUTO.on){TUTO.i=Math.max(0,Math.min(TUTO_ETAPES.length-1,k|0));TUTO.accueilVu=1;TUTO.t=0;TUTO.sauts=0;tutoAffiche();}
