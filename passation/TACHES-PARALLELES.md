@@ -25,3 +25,12 @@ Mesuré sur l'iPhone 13 Pro (th=2, K=5) : au menu, ~70 ms entre deux images, 50�
 
 ## Rassemblement
 Quand une tâche est finie, sa branche est fusionnée dans `optimisation-ultime` (par la session principale, index.html réassemblé après fusion). Puis : sw.js +1, gardes, tests multi, `npm run sync`, build Release prêt (sans archive), passation.
+
+## 6. `opti-gels` — d'où viennent les gels de 100 à 200 ms (FABLE conseillé)
+AUDIT-PERF-SOLO piste 1. Boîte noire de la vraie app : trous jusqu'à 197 ms hors boucle, « 155 s de gels » sur une course multi. Ajouter à la boîte noire (`cashcarErr`, `?perfrec=2`) ce qui s'est passé juste avant chaque gel (liaison de shaders après pré-bâti, travailleur de la grotte, premier envoi de textures, ramasse-miettes), le mesurer au banc Chrome format iPhone (`?tel=1`), puis corriger la première cause trouvée avec un `?sans=`.
+
+## 7. `opti-demarrage-froid` — premier lancement après installation (FABLE conseillé)
+Mesuré sur l'iPhone ce soir : juste après l'installation, « prêt en 30,1 s : lier 11 351 ms » (plafond de 30 s atteint), 144 programmes à 142 ms chacun, puis un gel de 4,2 s (getProgramParameter 929 ms). Au 2e lancement : prêt en 7,4 s. Fichiers : `code/interface/vignette-moteur.js` (`lierDemarrage`, `FROID`, `froidVraie`), `code/moteur/intro-161.js`. But : que le tout premier lancement (celui des nouveaux joueurs) ne fige pas. Mesurer au banc Chrome avec cache vidé ; ne pas toucher l'iPhone sans l'accord de Sacha.
+
+## 8. `opti-outils-banc` — petits outils (Opus, rapide)
+`outils/banc-perf/lire-banc.sh` et `lire-vol.sh` prennent le premier dossier localStorage de l'app, qui est maintenant celui d'AdMob : choisir celui qui contient `cashcarErr`, et accepter aussi l'app de mesure `com.sachaberes.carcash.banc`. Puis la tâche 5 (banc iPhone du Survivant) si personne ne l'a prise.
