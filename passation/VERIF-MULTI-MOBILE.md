@@ -24,6 +24,17 @@ recherche sans cases ni ping, une voiture par bot identique de la recherche au c
 rate (2 chocs pendant l'écartement, une caisse poussée à ±3,8 m). 5/9, 8/9, 9/9 sur la fusion ; 8/9 sur `main` SEUL (8aee48e88, son index.html,
 même serveur) ; 9/9 à chaque passage avant cette arrivée. Cause probable : le gel de 3 s au portail (`multi-portail.js`, PVE.ph 4) tombe pendant
 la phase où les deux voitures s'écartent. À revoir par la session de la jouabilité (le test à adapter, ou de faux chocs au portail).
+  → **TRANCHÉ le 13/12 au soir (Ryzen, tâche 13, branche `test-chocs-reels`) : c'est le TEST, pas un faux choc au portail.**
+  MESURÉ (relevé image par image de `lat`, `runStats.zones`, `PVE.ph`, `MULTI.PF.on`) : pendant tout le test aucun portail n'est franchi (zone 0,
+  `PVE.ph` 0, `PF.on` faux, 262 m parcourus en 9 s) ; le gel des trois feux n'y est pour rien. La vraie cause : depuis `multi-jouabilite` les deux
+  caisses partent de deux cases de la grille, dans un ordre TIRÉ AU SORT par le serveur (`S.ordre` mélangé). 2 s après le départ elles se sont
+  rejointes au milieu (le pilote vise 0) mais pas exactement : quand GAUCHE est un peu à DROITE de l'autre, aller à −2,2 m pendant que l'autre va à
+  +2,2 m les fait se TRAVERSER, et ils se touchent VRAIMENT (vu : GAUCHE fini à +2,89 m, DROITE à −2,53 m, 2 chocs ; +2,94 / −3,04 au 2e raté).
+  Corrigé dans le test (`serveur-multi/tests/chocs-reels.cjs`) : chacun prend la ligne de SON côté (signe tiré de leurs places 2 s après le départ),
+  le jeu n'est pas touché. Cette étape : verte 6 fois sur 6 après correctif (3 essais en même temps, PC saturé par l'évolution des bots : i/s bruités).
+  ⚠ RESTE OUVERT, autre étape, déjà vue AVANT le correctif : « en revenant au milieu ils se touchent » rate parfois avec 0 choc (6/9 : 1 essai sur 3
+  dans chaque série de 3 en parallèle). Pas eu le temps de le trancher : piste à suivre, l'écart EN LONG entre les deux caisses au rapprochement
+  (cases de grille décalées ?) ou le corps solide qui les sépare sans « choc » dit. À relancer seul, PC calme : `node serveur-multi/tests/chocs-reels.cjs`.
 ⚠ Reste : les photos de la recherche et du classement final montrent les bots en peinture d'usine (`carPhoto`), alors qu'en course ils portent
 leur habit (`bots-realistes`) ; la voiture est la bonne, pas la peinture.
 - **Deux boutons NITRO au départ** (« le bouton nitro pour faire une figure par-dessus un autre bouton nitro ») : MESURÉ au banc (au 4e feu,
