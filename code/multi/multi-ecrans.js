@@ -68,12 +68,29 @@ MULTI.choix=null;
     el('muPilB').innerHTML=blason(c,4);
     R.querySelectorAll('[data-classe-txt]').forEach(function(n){ n.textContent='CLASSE '+c; });
     texte(el('muPts'),'');
-    E.jaugeFixe();
+    E.jaugeFixe(); E.stats(); E.defis();
+    /* (13/12/2026, B8) une course publique quittée en pleine course (appli fermée) a été jugée au lancement : on le dit une fois */
+    try{ const a=PILOTE.absentVu; if(a){ PILOTE.absentVu=null; texte(el('muErr1'),'Course quittée en cours : comptée '+E.rang(a.n)+' ('+(a.d>=0?'+':'−')+Math.abs(a.d)+' pts).'); } }catch(e){}
     el('muPriveOuvre').hidden=!E.priveVu;
     el('muProg').innerHTML=ORD_CLASSE.map(function(x,i){
       return '<button type="button" class="muCran'+(i===k?' muSel':i<k?' muPasse':' muEteint')+'" data-cl="'+x+'" aria-label="Classe '+x+' : ses gains et sa durée" aria-pressed="false">'+blason(x,i===k?3:2)+'</button>';
     }).join('');
     E.voirClasse(c);
+  };
+  /* (13/12/2026, pistes SURVIVANT 61 : « les compteurs sont enregistrés mais jamais affichés ») courses, victoires, podiums, meilleure place dans ma classe */
+  E.stats=function(){
+    const S=el('muStats'); if(!S)return; let P=null; try{ P=PILOTE.etat(); }catch(e){}
+    if(!P||!(P.n>0)){ S.innerHTML=''; return; }
+    const mp=Array.isArray(P.mp)?P.mp[P.c|0]|0:0;
+    S.innerHTML='<span><b>'+(P.n|0)+'</b> COURSE'+((P.n|0)>1?'S':'')+'</span><span><b>'+(P.v|0)+'</b> VICTOIRE'+((P.v|0)>1?'S':'')+'</span><span><b>'+(P.pod|0)+'</b> PODIUM'+((P.pod|0)>1?'S':'')+'</span>'+
+      (mp?'<span>MEILLEURE PLACE '+ORD_CLASSE[P.c|0]+' <b>'+E.rang(mp)+'</b></span>':'');
+  };
+  /* (13/12/2026, pistes SURVIVANT 65) LES DÉFIS DU JOUR (PILOTE.defisDuJour, multi-recompenses.js) : trois pastilles, la coche quand c'est fait, le prix une fois */
+  E.defis=function(){
+    const B=el('muDefis'); if(!B)return; let D=null,prix=0; try{ D=PILOTE.defisDuJour(); prix=PILOTE.defiPrix(); }catch(e){}
+    if(!D){ B.innerHTML=''; return; }
+    B.innerHTML='<small>DEFIS DU JOUR · '+euros(prix)+' CHACUN</small>'+D.l.map(function(d){ const t=(PILOTE.DEFIS[d.k]||{}).t||d.k;
+      return '<span class="muDefi'+(d.ok?' muFait':'')+'">'+(d.ok?pix('coche','#5ee37a',2):'<i>'+(d.v|0)+'/'+(d.n|0)+'</i>')+esc(t)+'</span>'; }).join('');
   };
   /* ===== LA VOITURE DE CHAQUE CLASSE (2026-12-13, Sacha : « il faut qu'on ait un aperçu des voitures déblocables à chaque changement de classe ») =====
      Chaque classe ouvre une japonaise (voitures/cars.js : la fiche porte `classe:'E'…'S'`, deblocage.js k:'classe'). Sa photo (carPhoto, le studio du garage)
@@ -106,7 +123,12 @@ MULTI.choix=null;
         '<span class="muFi muFiCp"><small>EXPLOSION /</small><b>'+mmss(cp[1])+'</b></span></span>';
       E.voiturePhoto(el('muFiche'),c);
     }catch(e){ el('muFiche').innerHTML=''; }
-    el('muCoupInfo').innerHTML='8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS';
+    /* (13/12/2026, pistes SURVIVANT 62) en zone de montée, ma classe annonce le MATCH DE MONTÉE avant JOUER ; (21) la table des points par place de la classe vue */
+    let zn=false; try{ zn=c===E.classeVraie()&&PILOTE.zone(); }catch(e){}
+    const up=ORD_CLASSE[Math.min(5,k+1)];
+    let pts=''; try{ pts=PILOTE.POINTS[k].map(function(v){ return v>0?'+'+v:v<0?'−'+(-v):'0'; }).join(' '); }catch(e){}
+    el('muCoupInfo').innerHTML=(zn?'<span class="muMonteI">MATCH DE MONTEE : CLASSE '+up+' · SA PRIME SI TU FINIS SUR LE PODIUM</span>':'8 PILOTES · TOUTES LES <em>'+mmss(cp[1])+'</em> LE DERNIER EXPLOSE · SURVIS')+
+      (pts?'<span class="muPtsT">POINTS 1ER → 8E : '+pts+'</span>':'');
   };
 
   /* ===== LA JAUGE DE CLASSE (2026-12-12 nuit, Sacha : « à chaque partie, il faut qu'il y ait la jauge qui avance ou qui recule de manière stylée, avec du vert ou du
@@ -138,13 +160,17 @@ MULTI.choix=null;
   E.jaugeFixe=function(){
     const H=el('muJgE'); let P={c:0,p:0,b:0},zone=false;
     try{ const e=PILOTE.etat(); P={c:e.c|0,p:Math.max(0,e.p|0),b:e.b|0}; zone=PILOTE.zone(); }catch(e){}
-    E.jaugePose(H,{c:P.c,p:P.p,info:(P.b>0?bouclierHtml(P.b):'')+(zone?'<span class="muJgZt">ZONE DE MONTEE</span>':'')});
+    /* (13/12/2026, pistes SURVIVANT 57) ce qu'il manque pour la ZONE DE MONTÉE, et le danger de descente à 0 point (au-dessus de E, sans bouclier) */
+    const manque=P.c<5&&!zone?Math.max(0,P_ZONE()-P.p):0,danger=P.c>0&&P.p<=0&&!(P.b>0);
+    E.jaugePose(H,{c:P.c,p:P.p,info:(P.b>0?bouclierHtml(P.b):'')+(zone?'<span class="muJgZt">ZONE DE MONTEE</span>':'')+(danger?'<span class="muJgRg">DANGER : DESCENTE</span>':manque?'<span class="muJgEn">ENCORE '+manque+' PTS → ZONE DE MONTEE</span>':'')});
   };
   E.jaugeJoue=function(H,d){
     const M=P_MONTEE(),calme=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.getAttribute('data-reduced-motion')==='1';
     const fin=(d.prime>0?'<span class="muJgOr">+'+euros(d.prime)+'</span>':'')+
       (d.saut===1?'<span class="muJgZt">CLASSE '+ORD_CLASSE[d.c]+' !</span>'+(d.bouclier>0?bouclierHtml(d.bouclier):''):d.saut===-1?'<span class="muJgRg">RETOUR EN CLASSE '+ORD_CLASSE[d.c]+'</span>':
-       d.protege?bouclierHtml(0,'BOUCLIER : DESCENTE EVITEE'):((d.bouclier>0?bouclierHtml(d.bouclier):'')+(d.zone?'<span class="muJgZt">ZONE DE MONTEE</span>':'')));
+       d.protege?bouclierHtml(0,'BOUCLIER : DESCENTE EVITEE'):((d.bouclier>0?bouclierHtml(d.bouclier):'')+(d.zone?'<span class="muJgZt">ZONE DE MONTEE</span>':
+       /* (13/12/2026, pistes SURVIVANT 57) après la course aussi : ce qu'il manque pour la zone, ou le danger de descente */
+       (d.c>0&&d.p<=0&&!(d.bouclier>0))?'<span class="muJgRg">DANGER : DESCENTE</span>':(d.c<5?'<span class="muJgEn">ENCORE '+Math.max(0,P_ZONE()-d.p)+' PTS → ZONE DE MONTEE</span>':''))));
     /* les étapes : {c : la classe du rail, de, a : les points, ms, d : le chiffre à côté, avant : ce qui se passe en y entrant} */
     const et=d.saut===1?[{c:d.c0,de:d.p0,a:M,ms:800,d:d.d},{c:d.c,de:0,a:d.p,ms:700,d:d.d,avant:function(){ E.monteeAnnonce(H,d.c); },attente:1500}]:
       d.saut===-1?[{c:d.c0,de:d.p0,a:0,ms:900,d:d.d},{c:d.c,de:d.p,a:d.p,ms:0,d:0,attente:500}]:[{c:d.c0,de:d.p0,a:d.p,ms:1200,d:d.d}];
@@ -202,7 +228,7 @@ MULTI.choix=null;
   /* ----- LES ICÔNES PIXEL et les petits dessins (les mêmes que la maquette) ----- */
   const ICO={bombe:['...11','..1..','.111.','11111','11111','.111.'],G:['..1','.11','111','.11','..1'],D:['1..','11.','111','11.','1..'],
     PartageI:['..1..','.111.','1.1.1','..1..','1...1','11111'],Dos:['..1..','.1...','11111','.1...','..1..'],Cle:['.11.','1..1','.11.','..1.','..11','..1.','..11'],
-    couronne:['1.1.1','11111','11111'],bouclier:['11111','11111','11111','.111.','..1..']};
+    couronne:['1.1.1','11111','11111'],coche:['....1','...11','1.11.','111..','.1...'],bouclier:['11111','11111','11111','.111.','..1..']};
   ICO.Bombe=ICO.bombe;
   const pix=function(nom,c,t){
     const g=ICO[nom],h=g.length,w=g[0].length; t=t||3; let r='';
@@ -303,7 +329,10 @@ MULTI.choix=null;
     /* une partie finie dont on n'est pas revenu à l'accueil (`started` sans `MENUV.retour`) : on repasse par l'atelier pour REJOUER — on ne redemande pas
        le mode à chaque relance, le choix se fait depuis l'accueil */
     if(MULTI.on||(started&&!MENUV.retour)||TUTO.on||PARK.on||!SAVE.d.tuto)return false;
-    E.suite=suite; E.poseClasse(); E.montre('muChoix'); return true;
+    E.suite=suite; E.poseClasse(); E.montre('muChoix');
+    /* (13/12/2026, pistes SURVIVANT 51) la pastille EN LIGNE de la tuile SURVIVANT porte le nombre de pilotes en ligne, s'il est connu (salle.enLigne de la dernière recherche) */
+    try{ const ch=R.querySelector('.muEnLigne'); if(ch)ch.textContent=E.enLigne>0?milliers(E.enLigne)+' EN LIGNE':'EN LIGNE'; }catch(e){}
+    return true;
   };
 
   /* ----- LE SURVIVANT : pseudo, partie classée, salle privée ----- */
@@ -341,12 +370,14 @@ MULTI.choix=null;
   E.jouerClasse=function(){
     E.classee=true; E.lancerPlein=false; E.salle=null;
     E.rech={t0:Date.now(),vus:{},trouve:false,prepaT:0,prepa:0};
-    texte(el('muErr1'),''); E.poseClasse(); E.dessineRecherche(); E.montre('muRecherche');
+    texte(el('muErr1'),''); E.poseClasse(); E.dessineRecherche(); E.montre('muRecherche'); E.rechQ('');
+    /* (13/12/2026, pistes SURVIVANT 49) le temps écoulé « 0:07 » : il ne promet rien (pas de compte à rebours), il fait vrai ; figé à la partie trouvée */
+    const X9=E.rech; texte(el('muRechTps'),'0:00'); X9.tpsT=setInterval(function(){ if(E.rech!==X9||X9.trouve){ clearInterval(X9.tpsT); return; } texte(el('muRechTps'),mmss(Math.floor((Date.now()-X9.t0)/1000))); },500);
     E.entrer(null);
   };
   E.rechStop=function(){
     const X=E.rech; if(!X)return;
-    clearInterval(X.prepaT); E.rech=null;
+    clearInterval(X.prepaT); clearInterval(X.tpsT); E.rech=null;
   };
   /* (2026-12-12 nuit, Sacha : « la partie se lance dans tant de secondes alors que les joueurs n'ont pas fini de se connecter, c'est pas logique »)
      AUCUN compte à rebours ici : « n / 8 » et 8 cases qui s'allument une à une ; le `departDans` du serveur n'est plus affiché. */
@@ -354,12 +385,17 @@ MULTI.choix=null;
     const X=E.rech,m=E.salle,moi=MULTI.moi&&MULTI.moi.id,max=(m&&m.max)||8,L=el('muPlaces'),J=m?m.joueurs:[],cl=(m&&COUL_CLASSE[m.classe])?m.classe:E.classe(),ok=!!(X&&X.trouve);
     E.nomme(m);
     el('muRecherche').classList.toggle('muTrouve',ok); el('muRecherche').style.setProperty('--cl',COUL_CLASSE[cl]);
+    /* (13/12/2026, pistes SURVIVANT B9 : « partir pendant la PRÉPARATION ne coûte rien ») la partie trouvée, ANNULER disparaît : on est dans la course */
+    el('muAnnuler').hidden=ok;
     let h='',cases='';
     for(let i=0;i<max;i++){
       const j=J[i]; cases+='<i'+(j?' class="on"':'')+'></i>';
       if(!j){ h+='<div class="muLg muVide"><span class="muNo">'+(i+1)+'</span><i>RECHERCHE...</i></div>'; continue; }
       const c=E.couleur(j.id),neuf=X&&!X.vus[j.id]; if(X)X.vus[j.id]=1;
-      h+='<div class="muLg'+(j.id===moi?' muMoi':'')+(neuf?' muArrive':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
+      /* (13/12/2026, pistes SURVIVANT 20 / 50) « REVANCHE ! » pour un pilote qui m'a déjà battu ; le ping de chacun quand le serveur le donne (salle.joueurs[].ping) */
+      const nm=E.pn(j),rev=j.id!==moi&&!!E.rivalDe(nm),pg=+j.ping>0?Math.round(+j.ping):0;
+      h+='<div class="muLg'+(j.id===moi?' muMoi':'')+(neuf?' muArrive':'')+'"><span class="muNo">'+(i+1)+'</span><span class="muCar">'+profil(c)+'</span><span class="muN">'+esc(nm)+(j.bot&&E.botsDits?' (BOT)':'')+(rev?'<small class="muRev">REVANCHE !</small>':'')+'</span>'+
+        (pg?'<span class="muPing" style="--pc:'+(pg<80?'#5ee37a':pg<150?'#ffd75e':'#ff4a64')+'">'+pg+' MS</span>':'')+
         blason(E.classeDe(j.id),2)+'</div>';
     }
     L.innerHTML=h; el('muCases').innerHTML=cases;
@@ -374,11 +410,34 @@ MULTI.choix=null;
   /* la salle publique a changé (une arrivée, un départ) : la liste ; pleine = « PARTIE TROUVÉE ! » */
   E.rechSuite=function(){
     const X=E.rech,m=E.salle; if(!X||!m)return;
+    /* (13/12/2026, pistes SURVIVANT 24) un pilote qui disparaît de la liste pendant la recherche : « X A QUITTÉ » (le serveur fait parfois partir un pilote) */
+    const moi9=MULTI.moi&&MULTI.moi.id,ici={}; for(const j of m.joueurs)ici[j.id]=1;
+    if(X.noms&&!X.trouve)for(const id in X.noms){ if(!ici[id]&&id!==moi9){ E.rechQ(X.noms[id]+' A QUITTE'); break; } }
+    X.noms={}; for(const j of m.joueurs)if(j.id!==moi9)X.noms[j.id]=E.pn(j);
+    if(+m.enLigne>0)E.enLigne=Math.round(+m.enLigne);
     if(!X.trouve&&m.joueurs.length>=m.max){ X.trouve=true; E.conseil(); }
     E.dessineRecherche();
   };
+  /* (13/12/2026, pistes SURVIVANT 51 / 24) la ligne sous la liste : « N PILOTES EN LIGNE » (salle.enLigne), remplacée 2,6 s par un départ */
+  const milliers=function(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' '); };
+  E.rechQ=function(t){
+    const Q=el('muRechQ'); if(!Q)return; clearTimeout(E.rechQT);
+    if(t){ Q.innerHTML='<span class="muQuitte">'+esc(t)+'</span>'; E.rechQT=setTimeout(function(){ E.rechQ(''); },2600); return; }
+    Q.textContent=E.enLigne>0?milliers(E.enLigne)+' PILOTES EN LIGNE':'';
+  };
+  /* (13/12/2026, pistes SURVIVANT 20) LES RIVAUX : les pseudos qui ont fini devant moi en partie classée (40 au plus, les plus récents), gardés sur l'appareil */
+  E.rivaux=function(){ try{ const o=JSON.parse(localStorage.getItem('cashcarMultiRivaux')||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } };
+  E.rivalDe=function(nom){ const k=String(nom||'').toUpperCase(); if(!k||k==='?')return null; if(!E._riv)E._riv=E.rivaux(); return E._riv[k]||null; };
+  E.rivalNote=function(cl,moi){
+    const mien=(cl||[]).find(function(c){ return c.id===moi; }); if(!mien||mien.rang<=1)return;
+    const R=E.rivaux(),t=Date.now();
+    for(const c of cl){ if(c.id===moi||!(c.rang<mien.rang))continue; const k=String(c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id))).toUpperCase(); if(!k||k==='?')continue; R[k]={t:t,n:((R[k]&&R[k].n)|0)+1}; }
+    const ks=Object.keys(R).sort(function(a,b){ return R[b].t-R[a].t; }); for(const k of ks.slice(40))delete R[k];
+    try{ localStorage.setItem('cashcarMultiRivaux',JSON.stringify(R)); }catch(e){}
+    E._riv=R;
+  };
   E.conseil=function(){
-    const cp=COUPERET[E.classe()],L=[
+    const clJ=(E.salle&&COUL_CLASSE[E.salle.classe])?E.salle.classe:E.classe(),cp=COUPERET[clJ],L=[ /* (13/12/2026, pistes SURVIVANT B10) le couperet de la classe où je JOUE : en match de montée, celle du dessus */
       '<b>LE COUPERET</b> · toutes les '+mmss(cp[1])+', le dernier explose. Ne traîne jamais en queue !',
       '<b>LE BÉLIER</b> · nitro tenue, fonce dans un pilote pour le pousser hors de la route.',
       '<b>LES RACCOURCIS</b> · couper dans le vide fait gagner des places… si tu te poses.'];
@@ -512,7 +571,9 @@ MULTI.choix=null;
 
   /* ----- la fin : en attente (éliminé, la course continue) puis le classement ----- */
   E.ligne=function(c,moi,vainqueur){
-    const p=c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id)),ca=vainqueur?'SURVIVANT':(CAUSES[c.cause]||c.cause||'');
+    const p=c.bot&&MULTI.D?MULTI.D.nom(c.id,c.pseudo):(c.pseudo||E.nom(c.id)),ca=vainqueur?(E.finRaison==='survivant'?'SURVIVANT':'EN TETE'):(CAUSES[c.cause]||c.cause||'');
+    /* (13/12/2026, pistes SURVIVANT B3 : « le 1er est écrit SURVIVANT alors qu'il n'a survécu à rien ») SURVIVANT seulement quand la course a vraiment fini par élimination
+       (fin.raison === 'survivant' : un seul pilote encore en vie) ; coupée parce que plus aucun humain ne roulait, le 1er est seulement EN TÊTE */
     /* (2026-12-12 nuit, VU : « SAC… » — le pseudo était coupé par l'étiquette ABANDON) le pseudo a sa ligne entière ; la cause et la distance passent dessous, en petit */
     const sous=[ca?esc(ca.toUpperCase()):'',(c.dist!=null&&!vainqueur)?c.dist+' M':''].filter(Boolean).join(' · ');
     return '<div class="muLg muLg2'+(c.id===moi?' muMoi':'')+(vainqueur?' muGagne':'')+'"><span class="muNo">'+E.rang(c.rang)+'</span><span class="muCar">'+profil(E.couleur(c.id))+'</span>'+
@@ -522,13 +583,31 @@ MULTI.choix=null;
     const b=el('muRejouer'),hote=!!(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id),ok=E.classee||hote;
     b.style.display=MULTI.on?'none':''; b.classList.toggle('off',!ok); b.classList.toggle('pb-gold',ok); texte(b,ok?'REJOUER':E.nom(E.salle&&E.salle.hote)+' RELANCE...');
   };
+  /* (13/12/2026, pistes SURVIVANT 56-59, 62, 65-67) CE QUE LA COURSE A RAPPORTÉ, sous la jauge : les pièces (et le plafond), la prime de survie, le ×2 du 1er podium
+     du jour, la prime de la classe du dessus, la série de podiums, les défis remplis. Toujours la course qu'on vient de jouer (PILOTE.dernier posé après E.jgT0). */
+  E.gains=function(n){
+    const G=el('muGains'); if(!G)return; let d=null; try{ d=PILOTE.dernier; }catch(e){}
+    /* les pièces sont versées à la fin de la partie du jeu (commitExploits, dans endGame) : tant que la caisse explose encore, on repasse */
+    clearTimeout(E.gainsT); if(started&&!gameOver&&(n|0)<15)E.gainsT=setTimeout(function(){ if(E.ouvert==='muFin')E.gains((n|0)+1); },400);
+    const L=[],vire=typeof commitExploits==='function'&&typeof commitExploits._vire==='number'?commitExploits._vire:null,brut=typeof commitExploits==='function'?commitExploits._brut:null;
+    if(vire!=null&&E.jgT0&&(!started||gameOver))L.push('<span class="muG">PIECES <b>+'+euros(Math.max(0,vire))+'</b>'+(typeof brut==='number'&&brut>vire+.5?' <em>PLAFOND ATTEINT</em>':'')+'</span>');
+    if(d&&!d.prive&&E.jgT0&&d.t>=E.jgT0){
+      if(d.x2)L.push('<span class="muG muOr">1ER PODIUM DU JOUR : PRIME ×2</span>');
+      if(d.prime>0&&d.cS>d.c0)L.push('<span class="muG muOr">PRIME DE LA CLASSE '+ORD_CLASSE[d.cS]+'</span>');
+      if(d.survie>0)L.push('<span class="muG">PRIME DE SURVIE <b>+'+euros(d.survie)+'</b></span>');
+      if(d.bonus>0)L.push('<span class="muG muOr">'+d.serie+' PODIUMS D\'AFFILEE : +'+d.bonus+' PTS</span>');
+      for(const x of d.defis||[])L.push('<span class="muG muVert">DEFI REUSSI : '+esc(x.t)+' <b>+'+euros(x.r)+'</b></span>');
+    }
+    G.innerHTML=L.join('');
+  };
   E.titreFin=function(t,c){ const T=el('muFinT'); T.style.setProperty('--tc',c||'#fff'); texte(T,t); };
   E.attenteFin=function(){
     const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; });
     E.titreFin('ELIMINE','#ff4a64');
-    texte(el('muFinS'),(mien?'Tu finis '+E.rang(mien.rang)+' sur '+E.total+'. ':'')+'La course continue : '+E.vivants+' en vie.');
+    /* (13/12/2026, pistes SURVIVANT B4) en partie classée la course s'arrête peu après ma mort (le serveur laisse 5 s de spectateur) : plus de « la course continue » faux */
+    texte(el('muFinS'),(mien?'Tu finis '+E.rang(mien.rang)+' sur '+E.total+'. ':'')+(E.classee||(E.salle&&E.salle.publique)?'Résultats dans un instant...':'La course continue : '+E.vivants+' en vie.'));
     el('muClassement').innerHTML=E.sortis.slice().sort(function(a,b){ return a.rang-b.rang; }).map(function(s){ return E.ligne(s,moi,false); }).join('');
-    E.boutonRejouer(); E.montre('muFin'); E.jaugeFin();
+    E.boutonRejouer(); E.montre('muFin'); E.jaugeFin(); E.gains();
   };
   /* le verdict se joue en entier avant qu'un écran le recouvre */
   E.apresVerdict=function(f){ const w=E.verdictA?Math.max(0,E.verdictA+1800-Date.now()):0; if(w)setTimeout(f,w); else f(); };
@@ -584,13 +663,16 @@ MULTI.choix=null;
     E.vie();
   };
   MULTI.sur.fin=function(m){
+    E.finRaison=(m&&m.raison)||'';
+    try{ if(E.classee||(E.salle&&E.salle.publique))E.rivalNote(m.classement,MULTI.moi&&MULTI.moi.id); }catch(e){} /* (13/12/2026, piste 20) qui m'a battu */ /* (13/12/2026, pistes SURVIVANT B3) 'survivant' : un seul en vie à la fin ; sinon la course a été coupée (bots_seuls, temps) */
     clearInterval(E.minuterie); E.spectStop(); el('muVign').classList.remove('on');
     E.apresVerdict(function(){ (MULTI.podiumPuis||function(m9,f9){ f9(); })(m,function(){ /* (12/12 nuit) le PODIUM d'abord (multi-podium.js), puis ce classement */
       const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
       if(mien&&mien.rang===1)E.titreFin('VICTOIRE !','#ffd75e'); else E.titreFin('COURSE TERMINEE','#fff');
-      texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
+      /* (13/12/2026, pistes SURVIVANT 59) le 4e : « À UNE PLACE DU PODIUM » */
+      texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.'+(mien.rang===4&&cl.length>=5?' À une place du podium !':''):'');
       el('muClassement').innerHTML=cl.map(function(c){ return E.ligne(c,moi,c.rang===1); }).join('');
-      E.boutonRejouer(); E.montre('muFin'); E.jaugeFin();
+      E.boutonRejouer(); E.montre('muFin'); E.jaugeFin(); E.gains();
     }); });
   };
   MULTI.sur.erreur=function(c){
@@ -679,7 +761,7 @@ MULTI.choix=null;
     muJouerClasse:function(){ E.jouerClasse(); },
     muPriveOuvre:function(){ if(E.priveVu)E.feuille(true); },
     muFeuilleX:function(){ E.feuille(false); },
-    muAnnuler:function(){ E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
+    muAnnuler:function(){ if(E.rech&&E.rech.trouve)return; /* (13/12/2026, B9) partie trouvée : plus d'annulation (Échap compris) */ E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
     muCreer:function(){ E.classee=false; E.entrer(null); },
     muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErrF'),'Le code fait 4 lettres.'); return; } E.classee=false; E.entrer(c); },
     muPartage:function(){ E.partage(); },
@@ -687,7 +769,7 @@ MULTI.choix=null;
     muLancer:function(){ texte(el('muErr2'),''); E.lancerSalle(); },
     muQuitter:function(){ E.sortir(); },
     muRejouer:function(){
-      if(E.classee){ /* une nouvelle recherche, comme dans un vrai jeu en ligne */ MULTI.quitter(); E.salle=null; E.jouerClasse(); return; }
+      if(E.classee){ /* une nouvelle recherche, comme dans un vrai jeu en ligne */ try{ m2Rejoue(); }catch(e){} /* (13/12/2026, piste 68) la mission « rejoue N fois de suite » compte aussi les courses Survivant */ MULTI.quitter(); E.salle=null; E.jouerClasse(); return; }
       if(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id)MULTI.retour();
     },
     muMenu:function(){ E.sortir(); },
@@ -730,6 +812,33 @@ MULTI.choix=null;
   /* (2026-12-12, session TÉLÉPHONE) LE CLAVIER DU TÉLÉPHONE : MESURÉ, le champ du pseudo et la plaque restent au-dessus du clavier debout comme couché (ils sont en
      haut de l'écran) ; mais iOS laisse parfois la page remontée une fois le clavier rangé (JOUER coupé en bas) : on la remet en place, comme gameplay/boost-depart.js. */
   for(const id of ['muPseudo','muCode'])try{ el(id).addEventListener('blur',function(){ setTimeout(function(){ try{ window.scrollTo(0,0); }catch(e){} },60); }); }catch(e){}
+  /* (13/12/2026, pistes SURVIVANT, lot ÉCRANS) LE CROCHET DES ÉCRANS D'AVANT ET D'APRÈS : dbgMuEcrans() l'état ; dbgMuEcrans('recherche',{joueurs:[…],enLigne,classe}) dessine
+     une recherche avec une fausse salle (ping, blason, REVANCHE) ; dbgMuEcrans('quitte') fait partir le dernier arrivé ; dbgMuEcrans('fin',{rang,n,raison,dernier}) l'écran de fin
+     avec ses gains (PILOTE.dernier remplacé) ; dbgMuEcrans('rival','PSEUDO') le note comme m'ayant battu. */
+  window.dbgMuEcrans=function(k,o){
+    o=o||{};
+    if(k==='recherche'){
+      const moi=MULTI.moi&&MULTI.moi.id||'jMOI'; if(!MULTI.moi)MULTI.moi={id:moi};
+      const J=o.joueurs||[{id:moi,pseudo:'TOI'},{id:'b1',pseudo:'THEFALCON',ping:38,classe:'D'},{id:'b2',pseudo:'XX_LEA_XX',ping:112,classe:'C'},{id:'b3',pseudo:'GREG-PRO',ping:176,classe:'D'}];
+      E.classee=true; E.rech=E.rech||{t0:Date.now()-7000,vus:{},trouve:false,prepaT:0,prepa:0}; E.salle={code:'ESSA',classe:o.classe||'D',publique:true,phase:'attente',max:8,joueurs:J,enLigne:o.enLigne||1234};
+      E.montre('muRecherche'); E.rechSuite(); E.rechQ(''); return {ouvert:E.ouvert,lignes:el('muPlaces').querySelectorAll('.muLg:not(.muVide)').length,revanche:el('muPlaces').querySelectorAll('.muRev').length,ping:el('muPlaces').querySelectorAll('.muPing').length,q:el('muRechQ').textContent,annulerCache:el('muAnnuler').hidden};
+    }
+    if(k==='quitte'){ const m=E.salle; if(!m)return null; m.joueurs=m.joueurs.slice(0,-1); E.rechSuite(); return el('muRechQ').textContent; }
+    if(k==='trouve'){ const m=E.salle; if(!m)return null; while(m.joueurs.length<8)m.joueurs.push({id:'b'+(9+m.joueurs.length),pseudo:'PILOTE'+m.joueurs.length,ping:60}); E.rechSuite(); return {trouve:!!(E.rech&&E.rech.trouve),annulerCache:el('muAnnuler').hidden}; }
+    if(k==='rival'){ E.rivalNote([{id:'x',pseudo:String(o||'THEFALCON'),rang:1},{id:'moi',pseudo:'TOI',rang:2}],'moi'); return E.rivaux(); }
+    if(k==='fin'){
+      const n=o.n||8,rang=o.rang||4,moi='jMOI'; MULTI.moi=MULTI.moi||{id:moi};
+      const cl=[]; for(let r=1;r<=n;r++)cl.push(r===rang?{id:MULTI.moi.id,pseudo:'TOI',rang:r,cause:'couperet',dist:900}:{id:'b'+r,pseudo:'PILOTE'+r,rang:r,cause:r===1?null:'chute',dist:2000-r*100});
+      E.jgT0=Date.now()-60000; if(o.dernier)try{ PILOTE.dernier=Object.assign({rang:rang,n:n,prime:0,d:0,c0:1,p0:40,c:1,p:44,saut:0,t:Date.now(),defis:[]},o.dernier); }catch(e){}
+      E.finRaison=o.raison||'bots_seuls';
+      E.titreFin(rang===1?'VICTOIRE !':'COURSE TERMINEE',rang===1?'#ffd75e':'#fff'); texte(el('muFinS'),'Tu finis '+E.rang(rang)+' sur '+n+'.'+(rang===4&&n>=5?' À une place du podium !':''));
+      el('muClassement').innerHTML=cl.map(function(c){ return E.ligne(c,MULTI.moi.id,c.rang===1); }).join('');
+      E.montre('muFin'); E.jaugeFin(); E.gains();
+      return {titre:el('muFinT').textContent,sous:el('muFinS').textContent,gains:el('muGains').textContent,premier:(el('muClassement').querySelector('.muGagne small')||{}).textContent||''};
+    }
+    return {ouvert:E.ouvert,finRaison:E.finRaison||'',enLigne:E.enLigne||0,classee:E.classee,rech:E.rech?{trouve:!!E.rech.trouve,tps:el('muRechTps').textContent}:null,
+      stats:el('muStats').textContent,defis:el('muDefis').textContent,info:el('muCoupInfo').textContent,jauge:el('muJgE').textContent,err:el('muErr1').textContent,gains:el('muGains').textContent,nCourses:MULTI.nCourses|0};
+  };
   /* le crochet de test : ouvrir un panneau tel quel (sans serveur) pour le regarder */
   window.dbgMultiEcran=function(id){
     E.poseClasse();
