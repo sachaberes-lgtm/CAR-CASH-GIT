@@ -44,8 +44,24 @@ MULTI.image varie bien plus, c'est probablement plus (non mesuré : l'iPhone ét
   au lieu de 0,15).
 
 ## Ce qui reste
-- 20 à 23 arrêts par course après, contre 4 à 6 sans `presentsur` : la borne bite encore parfois (poses perdues à 2 %, gels de 0,2 à 0,45 s VOULUS par le
-  serveur pour imiter un humain en 4G, piste 14). Retirer la borne en vol tout à fait (l'accélération suit déjà la gravité) gagnerait encore ; à mesurer.
-- Les gels simulés des bots (`serveur.cjs`, « LE FAUX LAG ») font, par construction, une saccade visible : à Sacha de dire s'il les garde.
+- (vague 2, voir plus bas) les arrêts restants venaient des gels simulés des bots : retirés.
 - Test `serveur-multi/tests/clients-reels.cjs --clients 3` (seul) : 13/13 verts, M22 médiane 0,30 m, p95 2,62 m, max 20,5 m (hier, 23 h 29 : 0,36 / 0,93 / 1,79 m, fenêtre sans vol ; non comparable ligne à ligne).
 - Non vérifié sur l’iPhone.
+
+## Vague 2 (14/12, v1747) : les arrêts restants = les gels simulés des bots, retirés
+Sacha (relayé par la session « Optimisation ultime ») : « Non, enlève-les ».
+- `serveur-multi/serveur.cjs` : le gel de 0,18 à 0,45 s (0,2 % des envois de chaque bot, « LE FAUX LAG », piste 14) ne part plus. `GELS_BOTS=1` (ou
+  `REGLAGES.gelsBots=true`) = comme avant. Le faux ping (pose datée ~ping/2 plus tôt) et les envois perdus (2 %) restent. Aucun test ni l'anti-triche ne
+  lisent ces gels (`contrat.cjs` ne lit que le ping annoncé, inchangé).
+- Le relevé dit maintenant, pour chaque rival à chaque image, l'âge de sa trajectoire, sa borne, sa vitesse coupée ou non (`dbgBotsTrace('x')`). Classement
+  des arrêts d'une course AVEC les gels (`GELS_BOTS=1`) : 25 arrêts = 17 trous de 330 à 625 ms sans pose (le gel lui-même), 5 sur la borne de vol (juste
+  après un gel), 3 vitesses nulles. Ni pose en double, ni tampon vide, ni pas d'horloge.
+
+| course | arrêts / 4137 pas | irr p95 | sauts / 1000 |
+|---|---|---|---|
+| avec gels (`GELS_BOTS=1`) | 25 | 1,03 m (30 %) | 5,1 |
+| sans gels | 1 | 0,81 m (22 %) | 2,4 |
+| sans gels | 0 | 0,86 m (24 %) | 3,9 |
+
+Aucun changement du client n'est nécessaire. Tests (seuls) : `bots-traces` 17/17 et `--vivants` 16/16, `clients-reels --clients 3` 13/13 (M22 médiane
+0,28 m, p95 1,23 m, max 6,1 m), `contrat` 22/22. Non vérifié sur l'iPhone. ⚠ Le serveur publié (Render) ne change qu'une fois cette branche livrée.

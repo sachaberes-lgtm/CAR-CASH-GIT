@@ -59,8 +59,8 @@ async function main(){
   const tR=Date.now();
   while(Date.now()-tR<NI/30*1000*1.6+4000){ await dort(1000); const k=await ev("(window.dbgBotsTrace()||[]).length"); if(k>=NI)break; }
   const L=await ev("window.dbgBotsTrace()");
-  const cad=await ev("window.dbgCadence?window.dbgCadence():null"),E=await ev("window.dbgBotsTrace('e')");
-  fs.writeFileSync(path.join(SORTIE,'saccades-'+TAG+'.json'),JSON.stringify({url,cad,L,E}));
+  const cad=await ev("window.dbgCadence?window.dbgCadence():null"),E=await ev("window.dbgBotsTrace('e')"),X=await ev("window.dbgBotsTrace('x')");
+  fs.writeFileSync(path.join(SORTIE,'saccades-'+TAG+'.json'),JSON.stringify({url,cad,L,E,X}));
   console.log(JSON.stringify(require('./saccades-analyse.cjs')(L),null,1));
 }
 main().then(()=>{tueTout();process.exit(0);},e=>{console.error('ÉCHEC :',e.message);tueTout();process.exit(1);});

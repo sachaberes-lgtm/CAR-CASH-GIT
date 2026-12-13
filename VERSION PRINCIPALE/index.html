@@ -107681,8 +107681,8 @@ MULTI.image=function(){
   if(!MULTI._mortDite&&!MULTI._retenue&&t-MULTI._envoiA>=1000/MULTI.HZ-8){
     MULTI._envoiA=t; if(MUO_ALLOC){ const o9=MULTI._etatO||(MULTI._etatO={t:'etat',ts:0,e:new Array(12)}); o9.ts=Math.round(t); MULTI.pose(o9.e); MULTI.dire(o9); } else MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); /* l'état envoyé est réutilisé (dire l'écrit tout de suite, ne garde jamais un 'etat') */ MULTI.mes.envoyes++;
   }
-  MULTI.montrer(MULTI.heureImage(t));
-  if(MULTI._rel&&MULTI._rel.l.length<MULTI._rel.n){ const r9=[Math.round(last*10)/10,t,camera.position.x,camera.position.y,camera.position.z]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vu&&A.maille)r9.push(id,A.maille.position.x,A.maille.position.y,A.maille.position.z); } MULTI._rel.l.push(r9); } /* (14/12, bots-saccades) le relevé image par image : window.dbgBotsTrace */
+  MULTI._tA=MULTI.heureImage(t); MULTI.montrer(MULTI._tA);
+  if(MULTI._rel&&MULTI._rel.l.length<MULTI._rel.n){ const r9=[Math.round(last*10)/10,t,camera.position.x,camera.position.y,camera.position.z]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vu&&A.maille){ r9.push(id,A.maille.position.x,A.maille.position.y,A.maille.position.z); const R9=A.traj,L9=A.tampon[A.tampon.length-1]; if(R9&&MULTI._rel.x.length<40000)MULTI._rel.x.push([MULTI._rel.l.length,id,Math.round(MULTI._tA-R9.ts),R9.cap|0,R9.k?1:0,L9?L9.ts:0,L9&&L9.e[10]?1:0,A.tampon.length]); } } MULTI._rel.l.push(r9); } /* (14/12, bots-saccades) le relevé image par image : window.dbgBotsTrace */
   { const dt9=MULTI._imgT?Math.max(0,Math.min(.1,(t-MULTI._imgT)/1000)):0; MULTI._imgT=t; try{ MULTI.aspirer(dt9); }catch(e){} }
 };
 /* ===== PAS DE PAUSE, ET LE SPECTATEUR (2026-12-12, Sacha : « oui » aux règles proposées) =====
@@ -107859,7 +107859,7 @@ window.dbgBotsHabits=function(classe,n){
 };
 /* (14/12/2026, bots-saccades) LE RELEVÉ DES RIVAUX IMAGE PAR IMAGE (banc : outils/multi/banc-bots-saccades.cjs) : dbgBotsTrace(n) arme n images ;
    dbgBotsTrace() rend [[heure rAF de l'image, heure commune, caméra x y z, puis id x y z de chaque rival montré]…] */
-window.dbgBotsTrace=function(n){ if(n>0){ MULTI._rel={n:n,l:[],e:[]}; return true; } if(n==='e')return MULTI._rel?MULTI._rel.e:null; return MULTI._rel?MULTI._rel.l:null; };
+window.dbgBotsTrace=function(n){ if(n>0){ MULTI._rel={n:n,l:[],e:[],x:[]}; return true; } if(n==='e'||n==='x')return MULTI._rel?MULTI._rel[n]:null; return MULTI._rel?MULTI._rel.l:null; };
 window.dbgMulti=function(){
   if(arguments[0]==='images')return {loop:MULTI._nLoop|0,filet:MULTI._nFilet|0,rappels:MULTI._nRaf|0};
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff&&A.aff.slice()}; }

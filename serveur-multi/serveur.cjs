@@ -89,6 +89,10 @@ const REGLAGES={
   chocProtegeMs:1000,     /* (2026-12-12) une voiture qui vient d'être choquée ne l'est plus pendant ce temps, par personne (MULTI.C.PROTEGE) */
   chocPortee:20,          /* m : au-delà de cet écart entre les deux dernières poses connues, le choc est refusé */
   finSansHumain:true,     /* tous les humains éliminés : la course s'arrête (les bots restants classés devant, à la distance) */
+  /* (14/12/2026, bots-saccades, Sacha : « Non, enlève-les ») LES GELS SIMULÉS DES BOTS (0,18 à 0,45 s, 0,2 % des envois, piste 14) sont RETIRÉS : ils se
+     voyaient comme une saccade (la caisse figée puis qui bondit). Le faux ping (pose datée ~ping/2 plus tôt) et les envois perdus (2 %) restent.
+     GELS_BOTS=1 (ou REGLAGES.gelsBots=true) : comme avant. */
+  gelsBots:process.env.GELS_BOTS==='1',
   bots:process.env.BOTS||null,  /* le dossier des traces de bots (vide : serveur-multi/bots) — voir bots.cjs */
   journal:null,           /* (jalon 6) le dossier du journal de répétition (null : rien n'est écrit). Lancé à la main, le serveur écrit dans serveur-multi/journal (JOURNAL=0 l'en empêche) */
   mesureMs:1000,          /* (jalon 6) un aller-retour mesuré par joueur à ce rythme (un « ping » de la prise, auquel le navigateur répond tout seul) */
@@ -609,7 +613,7 @@ function demarrer(options){
           if(L&&R.botsVivants){
             (L.h=L.h||[]).push([t,r.e]); if(L.h.length>14)L.h.shift();
             if(t<L.gelA)return;
-            if(Math.random()<.002){ L.gelA=t+180+270*Math.random(); return; }
+            if(R.gelsBots&&Math.random()<.002){ L.gelA=t+180+270*Math.random(); return; } /* (14/12) les gels : seulement avec GELS_BOTS=1 (voir REGLAGES.gelsBots) */
             if(Math.random()<.02)return;
             const vise=t-L.ping*.5*(.7+.6*Math.random()); let x=L.h[0]; for(const h of L.h)if(h[0]<=vise)x=h;
             j.envoi=[x[0],x[1]];
