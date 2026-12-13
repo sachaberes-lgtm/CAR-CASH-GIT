@@ -130,6 +130,7 @@ window.dbgBancPlus=function(){const B=window.__bcP||(window.__bcP={h:[0,0,0,0,0,
   try{o.K=PILO.K;}catch(e){}
   try{if(PRF.on)o.N=PRF.n;}catch(e){}
   try{o.th=MOB_S.thermo;}catch(e){}
+  try{o.bloc=(CHARGEMENT.fini?'':'C')+(PVE.ph?'P'+PVE.ph:'')+(LIER.dem!==2?'L':'')+(DENSE.ok&&denseActif()?'D':'')+(window.__introCouvre?'I':'')+(paused?'p':'')+(document.hidden?'h':'');}catch(e){o.bloc='?';}
   try{if(MULTI.on){let v=0,t=0;for(const id in MULTI.autres){t++;if(MULTI.autres[id].vivant)v++;}o.mu=v+'/'+t+(MULTI.spect?'s':'');}}catch(e){}
   return o;};
 window.dbgCodeTest=function(v){if(v!=null&&!!v!==TEST_PAL.on)codeTest('test');return {on:TEST_PAL.on,palier:TEST_PAL.n,moteur:engTier};};
