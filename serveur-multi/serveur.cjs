@@ -18,10 +18,16 @@
                         · annuler (je ne cherche plus ; `quitter` fait pareil, sans réponse)
                         serveur → joueur : bienvenue, comme pour une salle privée, puis salle{…,publique:true,hote:null,departDans:ms} à chaque arrivée · annule (réponse à annuler)
      Le serveur range le joueur dans une salle PUBLIQUE de sa classe qui attend (ou en ouvre une). Elle n'a PAS d'hôte : elle part seule quand 8 humains y sont, ou
-     `publiqueAttenteMs` (20 s) après le premier arrivé ; les places vides sont prises par des bots de la classe, qui arrivent un par un pendant l'attente (un humain
+     `publiqueAttenteMs` (11 s ± 45 %, donc 6 à 16 s) après le premier arrivé ; les places vides sont prises par des bots de la classe, qui arrivent un par un pendant l'attente (un humain
      qui arrive dans une salle pleine prend la place d'un bot). `bot`, `lancer` et `retour` y sont refusés (erreur « refuse »). Sans humain avant le départ, elle disparaît ;
      après la fin, chacun la quitte et relance `chercher`. `publique:true|false` est dit dans salle, dans depart et dans bienvenue.course : le jeu ne verse la prime et
      les points de pilote que si la salle est publique (code/multi/multi-recompenses.js, PILOTE.publique). LES BOTS ONT LA CLASSE DE LEUR SALLE, privée comme publique.
+   LES AJOUTS DES PISTES SURVIVANT (13/12/2026, passation/CHANTIER-PISTES-SURVIVANT.md ; proto reste 1, un vieux jeu ignore ce qu'il ne connaît pas) :
+     joueur → serveur : chercher{…,graine,court} (graine : le joueur, pour ses rivaux récurrents ; court : il a déjà couru dans la session) · mort{cause,par} ·
+                        emote{k : salut|grr|mdr|gg} (une toutes les 2 s)
+     serveur → joueur : salle.joueurs[i]{…,ping,classe,connecte} (plus de « bot » : un bot a un `alea`) · salle.enLigne · depart{…,decompteMs} · feu{t0,decompteMs} ·
+                        elimine{…,par,prochain} (prochain : l'heure du prochain couperet, en ms de course, répit compris) · emote{id,k} · lien{id,ok} ·
+                        fin{raison : survivant (un seul en vie) | bots_seuls (5 s après la mort du dernier humain) | tous | temps, classement[{…,alea si bot}]}
    LE JOURNAL DE RÉPÉTITION (jalon 6) : à la fin de chaque course, ce que le serveur a MESURÉ de chaque joueur (cadence de ses poses, trous, retard,
    aller-retour, coupures, temps de construction de sa piste) est dit dans la console et écrit dans journal/AAAA-MM-JJ.jsonl ; `node bilan.cjs` le relit. */
 'use strict';
@@ -47,7 +53,11 @@ const REGLAGES={
   /* ===== LE COUPERET ET LES CLASSES (2026-12-12, Sacha : « plus tu montes de grade, plus les courses durent longtemps et les éliminations sont espacées »)
      Le dernier en vie (le moins loin) explose à `premier` ms de course, puis toutes les `pas` ms. Table validée par Sacha le 12/12 (note de passation 21,
      « Fin de course et classes ») : à 8 voitures, 7 explosions au plus = premier + 6 × pas = E 4 min, D 4:30, C 5, B 6, A 10, S 20. */
-  classes:{E:{premier:60000,pas:30000},D:{premier:60000,pas:35000},C:{premier:60000,pas:40000},B:{premier:90000,pas:45000},A:{premier:120000,pas:80000},S:{premier:300000,pas:150000}},
+  /* (13/12/2026, pistes SURVIVANT 11/B7 : « Fais tout ce que tu as trouvé ») A et S RACCOURCIES : les traces de bots ne couvrent la route que jusqu'à ~6:40
+     (les plus longues courses enregistrées, sur nuages) ; avec la table du 12/12 (A 10 min, S 20 min) tous les bots mouraient seuls avant le couperet et la
+     fiche promettait « 20 MIN ». Nouvelle table : E 4:00 · D 4:30 · C 5:00 · B 6:00 (inchangées) · A 6:12 · S 6:40 (tests/relais.cjs dit jusqu'où les bots
+     tiennent). Pour allonger A et S : enregistrer des courses plus longues (outils/multi/enregistrer-bot.cjs, --tmax). */
+  classes:{E:{premier:60000,pas:30000},D:{premier:60000,pas:35000},C:{premier:60000,pas:40000},B:{premier:90000,pas:45000},A:{premier:90000,pas:47000},S:{premier:100000,pas:50000}},
   classeDefaut:'E',
   salleVideMs:60000,      /* une salle sans personne de connecté disparaît */
   /* ===== LES PARTIES PUBLIQUES (2026-12-12, session PUBLIQUES : « partie rapide » par classe, sans hôte — voir le protocole en tête) ===== */
@@ -85,11 +95,24 @@ const REGLAGES={
   bouclierMs:16000,       /* l'ananas encaisse un coup pendant ce temps (15 s au jeu, plus la marge du réseau) ; un « pare » hors de là est refusé */
   flaqueMs:11000,         /* une flaque de pastèque vit 10 s au jeu (plus la marge) : un « glisse » sur une flaque plus vieille est refusé */
   botChuteMs:900,         /* (2026-12-12, choix de la session des règles, note 21) un bot touché par la grenade ou entré dans une flaque TOMBE : on le voit partir, puis il est éliminé (« chute ») */
+  /* ===== LES PISTES SURVIVANT (13/12/2026, Sacha : « Fais tout ce que tu as trouvé là, c'est très bien » — passation/PISTES-SURVIVANT.md) ===== */
+  decompteCourtMs:6500,   /* (piste 12) le décompte quand tous les humains de la salle ont déjà couru dans cette session (chercher{court:true}) */
+  finApresHumainMs:5000,  /* (piste 1) le dernier humain est éliminé : la course roule encore ce temps (il regarde en spectateur) avant le classement */
+  couperetRepitMs:5000,   /* (piste 40) après une mort qui n'est pas le couperet, le prochain couperet attend au moins ce temps */
+  mortEcartMs:6000,       /* (relais de traces) deux morts « naturelles » de bots jamais à moins de ce temps l'une de l'autre, ni d'un couperet */
+  publiqueSeptAlea:.125,  /* (piste 9) une partie publique sur 8 part à 7 */
+  publiqueQuitteAlea:.25, /* (pistes 9 et 24) dans une salle publique sur 4, un pilote s'en va pendant la recherche (un autre arrive) */
+  emoteReposMs:2000,      /* (piste 22) une emote toutes les 2 s au plus, par joueur */
+  botsCaches:true,        /* (piste 19) plus de « bot:true » dans salle ni fin, ni d'id « b… » : le jeu reconnaît un bot à son `alea` */
+  histoBots:false,        /* (tests) garde chaque pose de bot calculée ([tc, e]) dans j.histo : tests/bots-traces.cjs compare l'affiché à la vérité */
+  botsVivants:true,       /* (pistes 10, 13, 14, 16, 22, 23) les bots réagissent, laguent, partent, saluent, se déconnectent ; false : comme avant (les tests d'arbitrage) */
   distMax:6000,           /* (13/12, session DEBUG MULTI 2) m/s : le crédit de distance d'un joueur se remplit à ce rythme (voir « etat ») */
   distRafale:30000,       /* m : …et n'en garde pas plus que ça */
   maxPrisesParIp:16,      /* (13/12) prises ouvertes au plus par adresse (chez l'hébergeur : X-Forwarded-For). 16 : une famille ou une classe derrière une seule box passent */
   silence:false
 };
+const EMOTES={salut:1,grr:1,mdr:1,gg:1};
+const ECH_CL='EDCBAS';
 const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ'; /* sans I ni O : pas de confusion avec 1 et 0 */
 const FRUITS={grenade:1,ananas:1,pasteque:1,mure:1,durian:1};
 /* (2026-12-12, relecture) LES FRUITS D'UNE RANGÉE, recalculés ici comme le jeu les sème (multi/multi-pouvoirs.js : P.h, P.tire, P.semer) : un joueur ne
@@ -146,14 +169,41 @@ function demarrer(options){
   function diffuser(S,o){ const txt=JSON.stringify(o); S.joueurs.forEach(function(j){ if(j.ws&&j.ws.readyState===1){ j.ws.send(txt); stats.envoyes++; } }); }
   function vue(S){
     const v={t:'salle',code:S.code,hote:S.hote,classe:S.classe,publique:!!S.publique,phase:S.phase,max:R.maxVoitures,palier:S.palier||1,joueurs:Array.from(S.joueurs.values()).map(function(j){
-      const o={id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,bot:j.bot,vivant:j.vivant,connecte:j.connecte,rang:j.rang};
+      const o={id:j.id,pseudo:j.pseudo,voiture:j.voiture,pret:j.pret,vivant:j.vivant,connecte:j.connecte,rang:j.rang,ping:pingDe(j)};
+      if(!R.botsCaches)o.bot=j.bot;
       if(j.bot){ o.classe=j.classe||'C'; o.alea=j.alea>>>0; } /* le jeu en tire la voiture du bot ; la session DA sa couleur et sa traînée */
+      else if(j.classe)o.classe=j.classe;
       if(!j.vivant&&j.cause)o.cause=j.cause; /* (13/12, session DEBUG MULTI 2) la cause d'une élimination : un joueur revenu d'une coupure apprend ainsi la sienne */
       return o; })};
     if(S.publique&&S.phase==='attente')v.departDans=Math.max(0,S.departA-Date.now()); /* ms avant le départ automatique */
+    if(S.publique)v.enLigne=enLigne();
     return v;
   }
   function maj(S){ diffuser(S,vue(S)); }
+  /* (piste 50) le ping d'un pilote : mesuré pour un humain (médiane de ses derniers allers-retours), celui de son profil pour un bot (± 12 %) */
+  function pingDe(j){
+    if(j.bot)return j.lag?Math.round(j.lag.ping*(.88+.24*Math.random())):null;
+    const L=j.mes&&j.mes.rtt; if(!L||!L.length)return null;
+    const D=L.slice(-15).sort(function(a,b){ return a-b; }); return Math.round(D[D.length>>1]);
+  }
+  /* (piste 51) LES PILOTES EN LIGNE : un nombre plausible qui suit l'heure de Paris (creux la nuit, pic le soir), ondule doucement, plus les vrais humains connectés */
+  const COURBE=[620,430,280,190,150,140,160,210,260,320,380,450,560,600,560,540,620,820,1050,1280,1400,1350,1150,880];
+  function enLigne(){
+    const d=new Date(); let h=d.getUTCHours()+1,mn=d.getUTCMinutes();
+    try{ const f=new Intl.DateTimeFormat('fr-FR',{hour:'numeric',minute:'numeric',hour12:false,timeZone:'Europe/Paris'}).formatToParts(d); h=+f.find(function(x){ return x.type==='hour'; }).value; mn=+f.find(function(x){ return x.type==='minute'; }).value; }catch(e){}
+    h=((h%24)+24)%24; const a=COURBE[h],b=COURBE[(h+1)%24],t=Date.now(),base=a+(b-a)*mn/60;
+    let vrais=0; salles.forEach(function(S){ S.joueurs.forEach(function(j){ if(!j.bot&&j.connecte)vrais++; }); });
+    return Math.round(base*(1+.05*Math.sin(t/97000)+.025*Math.sin(t/23000+1.3)))+vrais;
+  }
+  /* LES ÉVÉNEMENTS PLANIFIÉS D'UNE SALLE (emotes et réactions de bots, déconnexions simulées) : rejoués par tick(), oubliés si la course a changé */
+  function planifier(S,dans,fn){ (S.planifs=S.planifs||[]).push({a:Date.now()+dans,n:S.nCourse|0,fn:fn}); }
+  function emoteBot(S,b,k,dans){
+    if(!R.botsVivants||!b||!b.bot)return;
+    if((b.emotes|0)>=3)return; b.emotes=(b.emotes|0)+1;
+    planifier(S,dans,function(){ if(S.joueurs.get(b.id)===b)diffuser(S,{t:'emote',id:b.id,k:k}); });
+  }
+  function botsVivantsDe(S){ return Array.from(S.joueurs.values()).filter(function(x){ return x.bot&&x.vivant; }); }
+  const auHasard=function(L){ return L.length?L[Math.floor(Math.random()*L.length)]:null; };
   function vivants(S){ let n=0; S.joueurs.forEach(function(j){ if(j.vivant)n++; }); return n; }
   function humainsVivants(S){ let n=0; S.joueurs.forEach(function(j){ if(!j.bot&&j.vivant)n++; }); return n; }
   function humainsConnectes(S){ let n=0; S.joueurs.forEach(function(j){ if(!j.bot&&j.connecte)n++; }); return n; }
@@ -167,8 +217,9 @@ function demarrer(options){
     return null;
   }
   function nouveauJoueur(S,ws,m,bot){
-    const id=(bot?'b':'j')+(++S.seq);
-    const j={id:id,pseudo:bot?'BOT':propre(m.pseudo),voiture:bot?0:entier(m.voiture,0,999),pret:!!bot,bot:!!bot,vivant:true,connecte:true,
+    const id=(bot&&!R.botsCaches?'b':'j')+(++S.seq);
+    const j={id:id,pseudo:bot?'BOT':propre(m.pseudo),voiture:bot?0:entier(m.voiture,0,999),pret:!!bot&&!R.botsVivants,bot:!!bot,vivant:true,connecte:true,
+             pretA:bot?Date.now()+800+3200*Math.random():0,classe:bot?null:(R.classes[m.classe]?m.classe:null),graine:bot?0:(entier(m.graine,0,4294967295)>>>0),court:!bot&&m.court===true,
              ws:bot?null:ws,jeton:bot?null:crypto.randomBytes(12).toString('hex'),e:null,ts:0,neuf:false,prog:0,progA:0,rang:0,cause:null,coupeA:0,pilote:null,
              mes:bot?null:mesuresNeuves(ws)};
     S.joueurs.set(id,j);
@@ -179,7 +230,18 @@ function demarrer(options){
      (12/12, session PUBLIQUES) SA CLASSE EST CELLE DE LA SALLE, privée comme publique : on roule entre pilotes de la même classe. */
   function nommerBots(S){
     const pris=new Set(); S.joueurs.forEach(function(j){ if(!j.bot||j.alea)pris.add(String(j.pseudo||'').toUpperCase()); });
-    S.joueurs.forEach(function(j){ if(j.bot&&!j.alea){ const x=IDENT.identite(crypto.randomInt(1,4294967295),pris,S.classe); j.pseudo=x.pseudo; j.classe=x.classe; j.alea=x.alea; j.niveau=x.niveau; pris.add(x.pseudo); } });
+    /* (13/12, piste 20) LES RIVAUX RÉCURRENTS : en partie publique, 4 bots sur 10 sont tirés d'une réserve de 20 identités propre au joueur (sa graine) et à la
+       classe : on recroise THEFALCON trois parties plus tard (le jeu dit « REVANCHE ! » s'il nous avait battu). (piste 9) Le blason d'un bot : sa classe, ou une
+       voisine (±1, 3 sur 10) : tout le monde n'a pas le même. */
+    let g=0; S.joueurs.forEach(function(j){ if(!g&&!j.bot&&j.graine)g=j.graine; });
+    const vus=new Set(); S.joueurs.forEach(function(j){ if(j.alea)vus.add(j.alea>>>0); });
+    S.joueurs.forEach(function(j){ if(j.bot&&!j.alea){
+      let a=0;
+      if(S.publique&&g&&R.botsVivants&&Math.random()<.4){ for(let essai=0;essai<6&&!a;essai++){ const k=crypto.randomInt(20),x=(Math.imul(g^0x9E3779B9,2654435761)^Math.imul(ECH_CL.indexOf(S.classe)+7,40503)^Math.imul(k+1,374761393))>>>0; if(x&&!vus.has(x))a=x; } }
+      if(!a)a=crypto.randomInt(1,4294967295);
+      const x=IDENT.identite(a,pris,S.classe); j.pseudo=x.pseudo; j.classe=x.classe; j.alea=x.alea; j.niveau=x.niveau; j.style=x.style; j.lag={ping:x.ping,gelA:0};
+      if(R.botsVivants&&S.publique){ const k=ECH_CL.indexOf(S.classe),u=Math.random(); if(k>=0&&u<.15&&k>0)j.classe=ECH_CL[k-1]; else if(k>=0&&u>.85&&k<5)j.classe=ECH_CL[k+1]; }
+      pris.add(x.pseudo); vus.add(a>>>0); } });
   }
   function choisirHote(S){
     if(S.publique)return; /* une salle publique n'a pas d'hôte */
@@ -190,7 +252,7 @@ function demarrer(options){
   function fermerSalle(S,pourquoi){ clearTimeout(S.minuterie); salles.delete(S.code); dire(S.code,'salle fermée',pourquoi); }
   function bienvenue(ws,S,j,reprise){
     const m={t:'bienvenue',id:j.id,jeton:j.jeton,salle:vue(S),reprise:!!reprise,maintenant:Date.now()};
-    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={n:S.nCourse|0,graine:S.graine,carte:S.carte,palier:S.palier,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,t0:S.t0,ordre:S.ordre,classe:S.classe,publique:!!S.publique,couperet:S.coup?{premier:S.coup.premier,pas:S.coup.pas}:null};
+    if(S.phase==='chargement'||S.phase==='decompte'||S.phase==='course')m.course={n:S.nCourse|0,graine:S.graine,carte:S.carte,palier:S.palier,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,t0:S.t0,ordre:S.ordre,classe:S.classe,publique:!!S.publique,couperet:S.coup?{premier:S.coup.premier,pas:S.coup.pas}:null,decompteMs:S.decompte||R.decompteMs,prochain:S.coup?prochainCouperet(S):null};
     /* (13/12, session DEBUG MULTI 2) LA FIN MANQUÉE : un joueur coupé au moment de la « fin » ne l'a jamais reçue (le jeu restait en course, MULTI.on vrai).
        Le dernier « fin » de la salle est redonné à la reprise, tant qu'aucune course neuve n'est partie ; le jeu ne le lit que s'il était dans CETTE course (n). */
     if(reprise&&S.fin)m.fin=S.fin;
@@ -229,6 +291,9 @@ function demarrer(options){
       S={classe:classe,publique:true,code:code,hote:null,phase:'attente',joueurs:new Map(),seq:0,graine:0,carte:null,t0:0,ordre:[],nDepart:0,minuterie:null,videA:0,creeA:t,
          departA:0,botA:0,faible:montant}; /* faible : ouverte par un montant, ses bots sont les plus faibles de la classe */
       const att=R.publiqueAttenteMs*(1+(R.publiqueAttenteAlea||0)*(Math.random()*2-1)); S.departA=t+att; S.botA=t+att*(.08+.14*Math.random());
+      /* (13/12, pistes 9 et 24) une salle sur 8 part à 7 ; dans une sur 4, un pilote arrivé s'en va pendant la recherche (le jeu dit « X A QUITTÉ ») */
+      S.cible=R.maxVoitures-(R.publiqueAttenteAlea>0&&Math.random()<R.publiqueSeptAlea?1:0);
+      S.quitteA=R.publiqueAttenteAlea>0&&Math.random()<R.publiqueQuitteAlea?t+att*(.35+.35*Math.random()):0;
       salles.set(code,S);
     }else if(S.joueurs.size>=R.maxVoitures){ let dernier=null; S.joueurs.forEach(function(x){ if(x.bot)dernier=x; }); if(dernier)S.joueurs.delete(dernier.id); } /* un humain prend la place d'un bot */
     const j=nouveauJoueur(S,ws,m,false);
@@ -239,19 +304,24 @@ function demarrer(options){
   /* le battement d'une salle publique qui attend : les bots arrivent un par un, puis elle part seule (pleine d'humains, ou à l'heure dite) */
   function publiqueBat(S,t){
     if(humainsConnectes(S)>=R.maxVoitures||t>=S.departA)return publiqueLance(S);
-    if(R.publiqueBotsUnParUn&&t>=S.botA&&S.joueurs.size<R.maxVoitures){
+    const cible=S.cible||R.maxVoitures;
+    if(S.quitteA&&t>=S.quitteA&&t<S.departA-1500){ /* un pilote s'en va : un bot arrivé, pas le dernier venu */
+      S.quitteA=0; const L=Array.from(S.joueurs.values()).filter(function(x){ return x.bot; });
+      if(L.length>=2){ S.joueurs.delete(L[Math.floor(Math.random()*(L.length-1))].id); S.botA=Math.min(S.botA,t+900+1800*Math.random()); maj(S); }
+    }
+    if(R.publiqueBotsUnParUn&&t>=S.botA&&S.joueurs.size<cible){
       nouveauJoueur(S,null,{},true);
-      if(R.publiqueAttenteAlea>0&&S.joueurs.size<R.maxVoitures&&Math.random()<.22)nouveauJoueur(S,null,{},true); /* parfois deux d'un coup, comme de vrais joueurs */
+      if(R.publiqueAttenteAlea>0&&S.joueurs.size<cible&&Math.random()<.22)nouveauJoueur(S,null,{},true); /* parfois deux d'un coup, comme de vrais joueurs */
       nommerBots(S);
-      S.botA=t+(S.departA-t)/(R.maxVoitures-S.joueurs.size+1)*(.3+1.4*Math.random()); maj(S);
+      S.botA=t+(S.departA-t)/(cible-S.joueurs.size+1)*(.3+1.4*Math.random()); maj(S);
       /* pleine : elle part peu après sa dernière arrivée, sans attendre l'heure dite */
-      if(S.joueurs.size>=R.maxVoitures&&R.publiqueAttenteAlea>0)S.departA=Math.min(S.departA,t+R.publiquePleineMs);
+      if(S.joueurs.size>=cible&&R.publiqueAttenteAlea>0)S.departA=Math.min(S.departA,t+R.publiquePleineMs);
     }
   }
   function publiqueLance(S){
     S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte)S.joueurs.delete(id); });
     if(!humains(S))return fermerSalle(S,'publique sans joueur');
-    while(S.joueurs.size<R.maxVoitures)nouveauJoueur(S,null,{},true);
+    while(S.joueurs.size<(S.cible||R.maxVoitures))nouveauJoueur(S,null,{},true);
     nommerBots(S);
     const refus=lancer(S,{palier:R.publiquePalier}); if(refus){ diffuser(S,{t:'erreur',code:refus}); fermerSalle(S,'publique : '+refus); }
   }
@@ -282,9 +352,10 @@ function demarrer(options){
     choisirHote(S);
     dire(S.code,'revient',j.pseudo,absent!=null?'après '+absent+' ms':''); noter({quoi:'reprise',salle:S.code,pseudo:j.pseudo,phase:S.phase,apresMs:absent});
     bienvenue(ws,S,j,true); maj(S);
+    if(S.phase==='course')diffuser(S,{t:'lien',id:j.id,ok:true});
   }
   function sortir(S,j){ /* le joueur quitte pour de bon */
-    if(S.phase==='course'||S.phase==='decompte'||S.phase==='chargement'){ if(S.phase==='course')eliminer(S,j,'abandon'); else j.vivant=false; j.connecte=false; j.coupeA=Infinity; }
+    if(S.phase==='course'||S.phase==='decompte'||S.phase==='chargement'){ if(S.phase==='course')eliminer(S,j,'abandon'); else{ j.vivant=false; j.parti=true; } j.connecte=false; j.coupeA=Infinity; }
     else S.joueurs.delete(j.id);
     if(j.ws){ j.ws.j=null; j.ws.S=null; j.ws=null; }
     if(!salles.has(S.code))return;
@@ -300,6 +371,7 @@ function demarrer(options){
     j.ws=null; j.connecte=false; j.coupeA=Date.now();
     if(j.mes&&j.mes.c)j.mes.c.coupures++;
     dire(S.code,'coupure',j.pseudo); noter({quoi:'coupure',salle:S.code,pseudo:j.pseudo,phase:S.phase});
+    if(S.phase==='course')diffuser(S,{t:'lien',id:j.id,ok:false}); /* (piste 23) les autres voient son lien rompu */
     choisirHote(S); maj(S); verifierCharge(S);
   }
 
@@ -309,10 +381,17 @@ function demarrer(options){
     S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte)S.joueurs.delete(id); });
     if(S.joueurs.size<R.minVoitures)return 'pas_assez';
     let nBots=0; S.joueurs.forEach(function(j){ if(j.bot)nBots++; });
-    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue,classe:S.classe,faible:!!S.faible}); /* (12/12) classe : les courses enregistrées de la classe de la salle */
+    const K=R.classes[S.classe]||R.classes[R.classeDefaut],finTable=K.premier+(R.maxVoitures-2)*K.pas;
+    /* (13/12) longue : une course de plus de 5 min se joue sur la route dont les traces vont le plus loin (les bots tiennent jusqu'au bout) */
+    const p=BOTS.plan({graine:crypto.randomInt(1,2147483647),carte:R.cartes?R.cartes[crypto.randomInt(R.cartes.length)]:null,nBots:nBots,cartes:R.cartes,palier:S.palier,voulue:voulue,classe:S.classe,faible:!!S.faible,longue:finTable>300000}); /* (12/12) classe : les courses enregistrées de la classe de la salle */
+    if(nBots&&p.palier)S.palier=p.palier; /* (13/12, B13) pas de traces à ce palier : celui, plus bas, qui en a (sinon des bots « factices » roulaient dans le vide) */
     S.graine=p.graine; S.carte=p.carte; S.t0=0; S.phase='chargement'; S.nDepart=S.joueurs.size; S.chocs={}; S.nCourse=(S.nCourse|0)+1; S.lanceA=Date.now(); S.fin=null;
-    const K=R.classes[S.classe]||R.classes[R.classeDefaut]; S.coup={premier:K.premier,pas:K.pas,n:0};
-    S.ordre=Array.from(S.joueurs.keys()); let ib=0;
+    S.coup={premier:K.premier,pas:K.pas,n:0,retard:0}; S.finA=0; S.mortsTc=[]; S.planifs=[];
+    /* (piste 12) le décompte court : tous les humains de la salle ont déjà couru dans cette session */
+    { let hum=0,courts=0; S.joueurs.forEach(function(j){ if(!j.bot){ hum++; if(j.court)courts++; } }); S.decompte=hum&&courts===hum?Math.min(R.decompteMs,R.decompteCourtMs):R.decompteMs; }
+    /* (piste 18) la grille est tirée au sort : le joueur n'est plus toujours en pole */
+    S.ordre=Array.from(S.joueurs.keys()); if(R.botsVivants)for(let i=S.ordre.length-1;i>0;i--){ const k=crypto.randomInt(i+1),x=S.ordre[i]; S.ordre[i]=S.ordre[k]; S.ordre[k]=x; }
+    let ib=0;
     /* LES MEILLEURES COURSES AUX MIEUX CLASSÉS : p.ordre range les courses enregistrées de la plus courte à la plus longue. (12/12, session PUBLIQUES) Tous les bots
        ont la classe de la salle : c'est leur NIVEAU (0 à 1, tiré de leur alea — pseudos.cjs) qui les range : le bot de plus haut niveau a la course la plus
        longue, et ainsi de suite, sans jamais deux fois la même tant qu'il y en a assez. Sans p.ordre (pas de traces) : comme avant. */
@@ -323,17 +402,28 @@ function demarrer(options){
       L.forEach(function(j,i){ traces[j.id]=p.ordre[Math.min(n-1,Math.floor((i+u)*n/nb))]; });
     }
     const traceDe=function(j){ return traces[j.id]!=null?traces[j.id]:null; };
+    /* (13/12) LA COURSE DE BOTS À RELAIS (bots.cjs, course) : chaque bot part après SON temps de réaction, roule à sa cadence, et ne meurt seul que quand le
+       serveur l'autorise (jamais deux morts à moins de mortEcartMs, ni contre un couperet). Sans traces pour la route : le pilote factice, comme avant. */
+    S.bc=R.botsVivants?BOTS.course({graine:S.graine,carte:S.carte,palier:S.palier,classe:S.classe,autorise:function(tm){ return mortPermise(S,tm); }}):null;
     /* (2026-12-13, Sacha : « certains doivent spammer les figures, d'autres ne pas en faire du tout, certains doivent faire des faux départs (surtout dans les
        premières ligues), d'autres des départs parfaits ») LE TEMPÉRAMENT de chaque bot pour cette course (temperament.cjs) : il fixe l'heure de son lâcher,
-       et part dans depart{bots} pour que chaque jeu le montre sur la grille. */
+       et part dans depart{bots} pour que chaque jeu le montre sur la grille. Il remplace les temps de réaction des pistes 4 et 16. */
     S.temps=TEMP.lachers(Array.from(S.joueurs.values()).filter(function(j){ return j.bot; }).map(function(j){ return {id:j.id,alea:j.alea,classe:j.classe}; }),S.graine,S.classe);
+    const lacher=function(j){ return S.temps[j.id]?S.temps[j.id].r:null; };
     S.joueurs.forEach(function(j){
       j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.prog=0; j.progA=0; j.charge=!!j.bot; j.chocA=0; j.zFr=null; j.zDer=0; j.zBase=0; j.tombe=0; j.credit=null; j.distA=0;
-      j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p,trace:traceDe(j),retard:S.temps[j.id]?S.temps[j.id].r:null}):null;
+      j.parti=false; j.belierTue=false; j.chocsRecus=0; j.emotes=0; j.deco=null;
+      if(j.bot&&S.bc){ const st=j.style||'normal',k=ECH_CL.indexOf(S.classe);
+        const cad=(st==='prudent'?.965+.025*Math.random():st==='kamikaze'?1.01+.02*Math.random():.975+.045*Math.random())*(S.classe==='A'?.96:1);
+        const pCh=[.5,.4,.3,.25,.2,.15][k<0?2:k]*(st==='kamikaze'?1.6:st==='prudent'?.5:1);
+        const chuteA=Math.random()<pCh?20000+Math.random()*Math.max(30000,finTable-20000):Infinity;
+        j.pilote=S.bc.pilote({id:j.id,trace:traceDe(j)!=null?traceDe(j):(ib++)%S.bc.route.bots.length,retard:lacher(j),cadence:cad,chuteA:chuteA,style:st});
+      }else j.pilote=j.bot?BOTS.pilote({graine:S.graine,carte:S.carte,palier:S.palier,index:ib++,plan:p,trace:traceDe(j),retard:lacher(j)}):null;
       if(j.mes){ j.mes.c=mesuresCourse(); j.mes.rtt=[]; }
     });
+    if(S.bc&&R.botsVivants)planDeconnexion(S,finTable);
     dire(S.code,'chargement — palier',S.palier,'— graine',S.graine,(S.carte?'('+S.carte+') ':'')+'—',S.nDepart,'voitures dont',nBots,'bots'+(nBots?' ('+p.source+')':'')+(S.publique?' — PUBLIQUE classe '+S.classe:''));
-    diffuser(S,{t:'depart',n:S.nCourse,graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,classe:S.classe,publique:!!S.publique,couperet:{premier:S.coup.premier,pas:S.coup.pas},bots:S.temps}); maj(S);
+    diffuser(S,{t:'depart',n:S.nCourse,graine:S.graine,carte:S.carte,palier:S.palier,t0:0,ordre:S.ordre,chocs:!!R.chocs,pouvoirs:!!R.pouvoirs,classe:S.classe,publique:!!S.publique,couperet:{premier:S.coup.premier,pas:S.coup.pas},decompteMs:S.decompte,bots:S.temps}); maj(S);
     clearTimeout(S.minuterie);
     S.minuterie=setTimeout(function(){ feu(S); },R.chargeMaxMs);
     return null;
@@ -347,23 +437,55 @@ function demarrer(options){
   }
   function feu(S){
     if(S.phase!=='chargement'||!salles.has(S.code))return;
-    S.t0=Date.now()+R.decompteMs; S.phase='decompte';
+    const dec=S.decompte||R.decompteMs;
+    S.t0=Date.now()+dec; S.phase='decompte';
     S.joueurs.forEach(function(j){ j.progA=S.t0; });
-    dire(S.code,'départ dans',R.decompteMs,'ms');
-    diffuser(S,{t:'feu',t0:S.t0}); maj(S);
+    dire(S.code,'départ dans',dec,'ms');
+    diffuser(S,{t:'feu',t0:S.t0,decompteMs:dec}); maj(S);
+    /* (piste 22) un ou deux pilotes saluent pendant la présentation de la grille */
+    if(R.botsVivants){ let n=0; botsVivantsDe(S).forEach(function(b){ if(n<2&&Math.random()<.13){ n++; emoteBot(S,b,'salut',600+Math.random()*Math.max(800,dec-2500)); } }); }
     clearTimeout(S.minuterie);
-    S.minuterie=setTimeout(function(){ if(S.phase==='decompte'){ S.phase='course'; maj(S); finSiPersonne(S); } },R.decompteMs);
+    S.minuterie=setTimeout(function(){ if(S.phase==='decompte'){ S.phase='course'; maj(S);
+      /* (B9) parti pendant la préparation : classé ABANDON, à la dernière place (il ne s'en sort plus sans rien) */
+      S.joueurs.forEach(function(j){ if(j.parti&&!j.bot){ j.vivant=true; j.parti=false; eliminer(S,j,'abandon'); } }); finSiPersonne(S); } },dec); /* finSiPersonne : la session DEBUG MULTI (une course sans humain ne tourne pas à vide) */
+  }
+  /* ----- (13/12) LES AIDES DE LA COURSE DE BOTS ----- */
+  /* l'heure (ms de course) du prochain couperet, répit compris (piste 40) */
+  function prochainCouperet(S){ return S.coup.premier+S.coup.n*S.coup.pas+(S.coup.retard|0); }
+  /* une mort « naturelle » de bot à l'heure tm est-elle permise ? jamais à moins de mortEcartMs d'une autre mort (faite ou prévue), ni d'un couperet */
+  function mortPermise(S,tm){
+    const E=R.mortEcartMs,L=(S.mortsTc||[]).concat(S.bc?S.bc.morts:[]);
+    for(const x of L)if(Math.abs(x-tm)<E)return false;
+    if(S.coup){ for(let n=S.coup.n;n<S.coup.n+3;n++){ const c=S.coup.premier+n*S.coup.pas+(S.coup.retard|0); if(Math.abs(c-tm)<E)return false; } }
+    return true;
+  }
+  /* (piste 23) LA DÉCONNEXION SIMULÉE : dans une course sur 8, un bot perd son lien quelques secondes (sa caisse se fige chez tous, icône de lien rompu),
+     puis revient (4 fois sur 5) ou sort « COUPÉ » comme un vrai joueur dont le téléphone a perdu le réseau */
+  function planDeconnexion(S,finTable){
+    if(Math.random()>=.125)return;
+    const L=botsVivantsDe(S); if(!L.length)return;
+    const b=auHasard(L),a=25000+Math.random()*Math.max(10000,Math.min(150000,finTable*.6)-25000);
+    const fb=a+2000+5000*Math.random(); b.deco={a:a,b:fb,c:fb+4000+6000*Math.random(),revient:Math.random()<.8,fin:0};
   }
   function eliminer(S,j,cause,plus){
     if(S.phase!=='course'||!j.vivant)return;
+    const t=Date.now(),tc=t-S.t0;
     j.vivant=false; j.rang=vivants(S)+1; j.cause=cause;
-    diffuser(S,Object.assign({t:'elimine',id:j.id,rang:j.rang,cause:cause,vivants:vivants(S)},plus||{}));
-    dire(S.code,'éliminé',j.pseudo,'('+cause+') rang',j.rang);
+    (S.mortsTc=S.mortsTc||[]).push(tc);
+    /* (piste 40) une mort qui n'est pas le couperet : le prochain couperet attend au moins couperetRepitMs (deux morts à 1 s d'écart, c'était illisible) */
+    if(S.coup&&cause!=='couperet'){ const pc=prochainCouperet(S); if(pc-tc<R.couperetRepitMs)S.coup.retard=(S.coup.retard|0)+(R.couperetRepitMs-(pc-tc)); }
+    const o=Object.assign({t:'elimine',id:j.id,rang:j.rang,cause:cause,vivants:vivants(S)},plus||{});
+    if(S.coup)o.prochain=prochainCouperet(S); /* (piste 40) l'heure du prochain couperet (ms de course), répit compris : le jeu recale son compte à rebours */
+    diffuser(S,o);
+    dire(S.code,'éliminé',j.pseudo,'('+cause+') rang',j.rang+(o.par?' — par '+o.par:''));
+    /* (piste 22) un humain tombe tout seul : un bot se moque, parfois */
+    if(R.botsVivants&&!j.bot&&cause!=='couperet'&&cause!=='abandon'&&Math.random()<.12)emoteBot(S,auHasard(botsVivantsDe(S)),'mdr',900+1200*Math.random());
     const v=vivants(S);
-    if(v===0||(S.nDepart>=2&&v<=1))finir(S,'survivant');
-    /* plus un seul humain en vie : personne ne regarde les bots finir. La course s'arrête ; les bots restants sont classés devant, à la distance
-       (VU À L'ÉCRAN, 10/12 : classés par l'heure de mort de leur enregistrement, le 1er affichait moins de mètres que le 2e). */
-    else if(R.finSansHumain&&humainsVivants(S)===0)finir(S,'bots_seuls');
+    if(v===1&&S.nDepart>=2)finir(S,'survivant');
+    else if(v===0)finir(S,S.nDepart>=2?'tous':'survivant'); /* (B3) « survivant » seulement s'il en reste un */
+    /* plus un seul humain en vie : personne ne regarde les bots finir. (13/12, piste 1) La course roule encore finApresHumainMs (il la regarde en spectateur,
+       le jeu ne coupe plus net), puis s'arrête ; les bots restants sont classés devant, à la distance. */
+    else if(R.finSansHumain&&humainsVivants(S)===0&&!S.finA)S.finA=t+R.finApresHumainMs;
   }
   /* (13/12, session DEBUG MULTI) QUITTER PENDANT LE CHARGEMENT OU LE DÉCOMPTE marque le joueur mort sans passer par eliminer() : au feu vert, on refait donc
      le même contrôle qu'à une élimination. Avant : deux humains en salle privée, l'un quitte au décompte, l'autre roulait seul sans jamais recevoir « fin »
@@ -379,7 +501,10 @@ function demarrer(options){
     Array.from(S.joueurs.values()).filter(function(j){return j.vivant;}).sort(function(a,b){return b.prog-a.prog;}).forEach(function(j,i){ j.rang=i+1; });
     S.phase='fin';
     const cl=Array.from(S.joueurs.values()).filter(function(j){return j.rang>0;}).sort(function(a,b){return a.rang-b.rang;})
-      .map(function(j){ return {id:j.id,pseudo:j.pseudo,bot:j.bot,rang:j.rang,dist:Math.max(0,Math.round(j.prog)),cause:j.cause}; });
+      .map(function(j){ const c={id:j.id,pseudo:j.pseudo,rang:j.rang,dist:Math.max(0,Math.round(j.prog)),cause:j.cause}; if(!R.botsCaches)c.bot=j.bot; if(j.bot)c.alea=j.alea>>>0; return c; });
+    S.finA=0;
+    /* (piste 22) GG : les bots du podium le disent parfois */
+    if(R.botsVivants)Array.from(S.joueurs.values()).forEach(function(j){ if(j.bot&&j.rang>=1&&j.rang<=3&&Math.random()<.35)emoteBot(S,j,'gg',1000+2000*Math.random()); });
     dire(S.code,'fin ('+raison+') :',cl.map(function(c){return c.rang+'.'+c.pseudo;}).join(' '));
     S.fin={t:'fin',n:S.nCourse|0,raison:raison,classement:cl};
     diffuser(S,S.fin); maj(S);
@@ -393,7 +518,7 @@ function demarrer(options){
     S.phase='attente'; clearTimeout(S.minuterie);
     S.joueurs.forEach(function(j,id){
       if(!j.bot&&!j.connecte){ S.joueurs.delete(id); return; }
-      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.pret=!!j.bot; j.pilote=null;
+      j.vivant=true; j.rang=0; j.cause=null; j.e=null; j.neuf=false; j.pret=!!j.bot&&!R.botsVivants; j.pretA=j.bot?Date.now()+800+3200*Math.random():0; j.pilote=null;
     });
     choisirHote(S); maj(S);
   }
@@ -405,30 +530,55 @@ function demarrer(options){
     salles.forEach(function(S){ try{ tickSalle(S,t); }catch(e){ dire(S.code,'ERREUR battement',e&&e.stack||e); } });
   }
   function tickSalle(S,t){
+      /* (13/12) les événements planifiés de la salle (emotes, réactions des bots) */
+      if(S.planifs&&S.planifs.length){ const P=S.planifs; S.planifs=[]; for(const x of P){ if(x.n!==(S.nCourse|0))continue; if(t>=x.a){ try{ x.fn(); }catch(e){ dire('ERREUR planif',e&&e.stack||e); } } else S.planifs.push(x); } }
       if(S.phase==='course'){
         const tc=t-S.t0;
         S.joueurs.forEach(function(j){ /* les bots roulent ici */
           if(!j.bot||!j.vivant||!j.pilote)return;
           const r=j.pilote.etat(tc);
           if(r.mort){ eliminer(S,j,r.mort); return; }
-          j.e=r.e; j.ts=t; j.neuf=true; if(r.e[1]>j.prog){ j.prog=r.e[1]; j.progA=t; }
+          j.e=r.e; if(r.e[1]>j.prog){ j.prog=r.e[1]; j.progA=t; }
+          /* (piste 23) la déconnexion simulée : plus rien n'est envoyé (sa caisse se fige chez tous), puis il revient ou sort « deconnexion » */
+          const D=j.deco;
+          if(D&&tc>=D.a&&!D.fin){
+            if(j.connecte){ j.connecte=false; diffuser(S,{t:'lien',id:j.id,ok:false}); }
+            if(tc>=D.b){ if(D.revient){ D.fin=1; j.connecte=true; diffuser(S,{t:'lien',id:j.id,ok:true}); } else if(tc>=D.c){ D.fin=1; eliminer(S,j,'deconnexion'); return; } }
+            if(!D.fin)return;
+          }
+          /* (piste 14) LE FAUX LAG : la pose d'un bot n'est plus datée à la milliseconde du serveur (personne ne joue avec un ping nul) ; parfois un envoi
+             manque, et de loin en loin sa caisse se fige 0,2 à 0,45 s, comme un humain en 4G */
+          /* la pose envoyée est celle d'il y a ~ping/2, avec SA date : comme celle d'un humain qui arrive en retard (le jeu la place au bon instant) */
+          j.ts=t; j.envoi=null; if(R.histoBots)(j.histo=j.histo||[]).push([tc,r.e]);
+          const L=j.lag;
+          if(L&&R.botsVivants){
+            (L.h=L.h||[]).push([t,r.e]); if(L.h.length>14)L.h.shift();
+            if(t<L.gelA)return;
+            if(Math.random()<.002){ L.gelA=t+180+270*Math.random(); return; }
+            if(Math.random()<.02)return;
+            const vise=t-L.ping*.5*(.7+.6*Math.random()); let x=L.h[0]; for(const h of L.h)if(h[0]<=vise)x=h;
+            j.envoi=[x[0],x[1]];
+          }
+          j.neuf=true;
         });
         if(S.phase!=='course')return;
         const l=[];
-        S.joueurs.forEach(function(j){ if(j.neuf&&j.vivant&&j.e){ l.push([j.id,j.ts].concat(j.e)); j.neuf=false; } });
+        S.joueurs.forEach(function(j){ if(j.neuf&&j.vivant&&j.e){ l.push(j.envoi?[j.id,j.envoi[0]].concat(j.envoi[1]):[j.id,j.ts].concat(j.e)); j.neuf=false; } });
         if(l.length)diffuser(S,{t:'etats',ts:t,l:l});
         Array.from(S.joueurs.values()).forEach(function(j){
           if(!j.vivant||S.phase!=='course')return;
           if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs)eliminer(S,j,'deconnexion');
           else if(tc>R.inactifMs&&t-j.progA>R.inactifMs)eliminer(S,j,'inactif');
         });
+        /* (piste 1) le dernier humain est tombé il y a finApresHumainMs : on classe */
+        if(S.phase==='course'&&S.finA&&t>=S.finA){ finir(S,'bots_seuls'); return; }
         /* LE COUPERET : à l'heure dite, le vivant le moins loin explose (à égalité de distance : celui qui y est arrivé le plus tard) */
-        if(S.phase==='course'&&S.coup&&tc>=S.coup.premier+S.coup.n*S.coup.pas){
+        if(S.phase==='course'&&S.coup&&tc>=prochainCouperet(S)){
           S.coup.n++;
           let der=null; S.joueurs.forEach(function(j){ if(j.vivant&&(!der||j.prog<der.prog||(j.prog===der.prog&&j.progA>der.progA)))der=j; });
           if(der&&vivants(S)>1){ dire(S.code,'couperet n°'+S.coup.n,'→',der.pseudo,Math.round(der.prog)+' m'); eliminer(S,der,'couperet'); }
         }
-        const fin9=S.coup?S.coup.premier+(R.maxVoitures-2)*S.coup.pas+60000:R.dureeMaxMs;
+        const fin9=S.coup?S.coup.premier+(R.maxVoitures-2)*S.coup.pas+(S.coup.retard|0)+60000:R.dureeMaxMs;
         if(S.phase==='course'&&tc>Math.max(R.dureeMaxMs,fin9))finir(S,'temps');
       }else{
         let change=false;
@@ -436,6 +586,8 @@ function demarrer(options){
            retiré dès repriseMs passé, sa reprise était refusée (jeton_refuse) et il ne voyait jamais le classement. Il part au retour en salle (retour) ou quand la salle ferme. */
         S.joueurs.forEach(function(j,id){ if(!j.bot&&!j.connecte&&t-j.coupeA>R.repriseMs&&S.phase!=='decompte'&&S.phase!=='chargement'&&S.phase!=='fin'){ S.joueurs.delete(id); change=true; } });
         if(change){ choisirHote(S); maj(S); }
+        /* (piste 17) en salle privée, un bot n'est pas « prêt » à la seconde où il entre */
+        if(S.phase==='attente'&&!S.publique){ let pr=false; S.joueurs.forEach(function(j){ if(j.bot&&!j.pret&&t>=j.pretA){ j.pret=true; pr=true; } }); if(pr)maj(S); }
         /* (12/12) une salle publique : sans humain elle disparaît ; en attente, ses bots arrivent et elle part seule */
         if(S.publique&&(S.phase==='attente'||S.phase==='fin')){ if(!humains(S)){ fermerSalle(S,'publique sans joueur'); return; } if(S.phase==='attente')publiqueBat(S,t); }
       }
@@ -446,7 +598,7 @@ function demarrer(options){
   /* ----- LES FRUITS-POUVOIRS (2026-12-12) : le jeu sème la même rangée de fruits chez tous (graine de la salle) ; le 1er qui en touche un le prend.
      Le serveur ne voit pas la route : il garde qui a pris quel fruit (un id par fruit, unique dans la course), choisit les cibles et le dit à toute la salle.
      Les bots enregistrés ne prennent rien et ne sont pas touchés (leur course est jouée d'avance). Rien ne tue : le jeu pousse, ralentit, fait glisser, tache. ----- */
-  function fruitsDe(S){ if(!S.fruits||S.fruitsN!==S.nCourse){ S.fruits={}; S.nFruits=0; S.fruitsA={}; S.boucliers={}; S.flaques={}; S.rangs={}; S.fruitsN=S.nCourse; } return S; }
+  function fruitsDe(S){ if(!S.fruits||S.fruitsN!==S.nCourse){ S.fruits={}; S.prisN={}; S.nFruits=0; S.fruitsA={}; S.boucliers={}; S.flaques={}; S.rangs={}; S.fruitsN=S.nCourse; } return S; }
   function fruit(S,j,m,t){
     if(S.phase!=='course'||!j.vivant)return;
     if(!R.pouvoirs){ stats.fruitsRefuses++; return; }
@@ -483,6 +635,20 @@ function demarrer(options){
     F.fruits[id]=j.id; F.nFruits++; F.fruitsA[j.id]=t; stats.pouvoirs++;
     diffuser(S,o);
     for(const b of bots)botTombe(S,b);
+  }
+  /* ===== LES FRUITS DE NITRO PARTAGÉS (13/12/2026, pistes SURVIVANT 44 : « le premier qui passe prend ») =====
+     Pouvoirs éteints, le jeu sème des fruits de nitro aux mêmes places chez tous (id « n<piste>.<s×10>.<place> »). Celui qui en prend un le dit (« fruitN ») ;
+     le PREMIER est gardé et dit aux autres (« prisN ») : chez eux le fruit disparaît. Rien d'autre n'est vérifié qu'un id bien formé, sur la piste du joueur et près
+     de lui (un fruit de nitro ne fait de mal à personne). Bornés par course comme les fruits-pouvoirs. */
+  function fruitN(S,j,m){
+    if(S.phase!=='course'||!j.vivant||R.pouvoirs)return;
+    const id=typeof m.id==='string'?m.id:'',mm=/^n(\d{1,3})\.(\d{1,8})\.([0-2])$/.exec(id),F=fruitsDe(S);
+    if(!mm||F.prisN[id]||F.nFruits>=R.fruitsMax){ stats.fruitsRefuses++; return; }
+    const zj=j.e&&j.e.length>=2?j.e[0]:-1,sj=j.e&&j.e.length>=2?j.e[1]-(j.zBase||0):-1e9;
+    if(+mm[1]!==zj||Math.abs(+mm[2]/10-sj)>R.fruitEcartM){ stats.fruitsRefuses++; return; }
+    F.prisN[id]=j.id; F.nFruits++;
+    const txt=JSON.stringify({t:'prisN',id:id,de:j.id});
+    S.joueurs.forEach(function(x){ if(x!==j&&x.ws&&x.ws.readyState===1){ x.ws.send(txt); stats.envoyes++; } });
   }
   /* un bot qui tombe : marqué tout de suite (une seule chute), éliminé « chute » un instant plus tard — le temps que tout le monde le voie partir */
   function botTombe(S,b){
@@ -557,12 +723,35 @@ function demarrer(options){
         if(m.belier===1&&S.classe!=='E'){ const arr=c.long>0?j:k; if(!arr.bot&&arr.e&&arr.e.length>11&&arr.e[11]>=R.belierNitro)c.belier=1; }
         envoyer(j.ws,c); if(!k.bot)envoyer(k.ws,c);
         /* (2026-12-12, DA, M24) UN BÉLIER CONTRE UN BOT : sa course enregistrée ne peut pas être poussée ; il est jeté dans le vide comme un joueur le serait :
-           éliminé, cause « chute », et chaque jeu le montre tomber du côté opposé à celui qui l'a frappé (ejecte.par) */
-        if(c.belier){ const dev=c.long>0?k:j,arr=dev===k?j:k; if(dev.bot)eliminer(S,dev,'chute',{ejecte:{par:arr.id}}); }
+           éliminé, cause « chute », et chaque jeu le montre tomber du côté opposé à celui qui l'a frappé (ejecte.par)
+           (13/12, piste 39, question 3 tranchée) UN SEUL bélier mortel par attaquant et par course : les suivants font vaciller le bot (il lève le pied). */
+        const dev=c.belier?(c.long>0?k:j):null,arr=dev?(dev===k?j:k):null;
+        if(dev&&dev.bot&&!(arr.belierTue&&R.botsVivants)){ arr.belierTue=true; eliminer(S,dev,'chute',{ejecte:{par:arr.id},par:arr.id}); return; }
+        /* (piste 10) UN BOT RÉAGIT AU CHOC : il ralentit un instant sur sa ligne ; parfois il râle ; s'il en prend trop, il lui arrive de quitter la partie */
+        if(R.botsVivants)[j,k].forEach(function(b){
+          if(!b.bot||!b.vivant||!b.pilote||!b.pilote.secoue)return;
+          const fort=!!(dev===b); b.pilote.secoue(t-S.t0,fort?1000:550,fort?.6:.82); b.chocsRecus=(b.chocsRecus|0)+1;
+          if(Math.random()<(b.style==='kamikaze'?.45:.28))emoteBot(S,b,'grr',500+1000*Math.random());
+          if((fort||b.chocsRecus>=3)&&Math.random()<(fort?.15:.08)&&!b.rage){ b.rage=true;
+            planifier(S,1200+1500*Math.random(),function(){ if(b.vivant&&S.phase==='course'&&mortPermise(S,Date.now()-S.t0))eliminer(S,b,'abandon'); else b.rage=false; }); }
+        });
         return;
       }
-      case 'mort': return eliminer(S,j,propre(m.cause||'chute'));
+      case 'mort': { /* (13/12, piste 31) mort{cause,par} : `par` = qui m'a choqué il y a moins de 3 s ; retenu seulement si le serveur a bien arbitré ce choc */
+        let plus=null; const par=typeof m.par==='string'?m.par.slice(0,12):'';
+        if(par&&par!==j.id&&S.joueurs.has(par)&&S.chocs){ const cle=j.id<par?j.id+'|'+par:par+'|'+j.id; if(S.chocs[cle]&&t-S.chocs[cle]<3500)plus={par:par}; }
+        return eliminer(S,j,propre(m.cause||'chute'),plus); }
+      case 'emote': { /* (13/12, piste 22) une emote à toute la salle : 4 pictos, une toutes les emoteReposMs au plus ; les bots répondent parfois */
+        const k=typeof m.k==='string'?m.k:'';
+        if(!EMOTES[k]||t-(j.emoteA||0)<R.emoteReposMs)return; j.emoteA=t;
+        diffuser(S,{t:'emote',id:j.id,k:k});
+        if(R.botsVivants){ const b=auHasard(S.phase==='fin'||S.phase==='attente'?Array.from(S.joueurs.values()).filter(function(x){ return x.bot; }):botsVivantsDe(S));
+          if(k==='salut'&&S.phase!=='course'&&Math.random()<.3)emoteBot(S,b,'salut',800+1700*Math.random());
+          else if(k==='gg'&&S.phase==='fin'&&Math.random()<.4)emoteBot(S,b,'gg',700+1500*Math.random());
+          else if(k==='grr'&&Math.random()<.15)emoteBot(S,b,'mdr',900+1500*Math.random()); }
+        return; }
       case 'fruit': return fruit(S,j,m,t);
+      case 'fruitN': return fruitN(S,j,m);
       case 'glisse': return glisse(S,j,m,t);
       case 'pare': { /* mon ananas a encaissé un coup : toute la salle voit les écailles voler. Un seul « pare » par ananas donné, et dans son temps */
         const F=fruitsDe(S),b=F.boucliers[j.id];
@@ -644,6 +833,9 @@ function demarrer(options){
       let n=0; salles.forEach(function(S){ n+=S.joueurs.size; });
       res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});
       let np=0; salles.forEach(function(S){ if(S.publique)np++; });
+      /* (13/12, piste 19) chez l'hébergeur (le jeu n'est pas servi d'ici), /sante ne dit plus combien de prises tiennent combien de voitures : 1 prise pour
+         8 voitures disait les bots à qui la lisait */
+      if(!R.jeu)return res.end(JSON.stringify({ok:true,salles:salles.size,publiques:np,depuisS:Math.round((Date.now()-stats.depuis)/1000)}));
       return res.end(JSON.stringify({ok:true,salles:salles.size,publiques:np,voitures:n,prises:wss.clients.size,depuisS:Math.round((Date.now()-stats.depuis)/1000),recus:stats.recus,envoyes:stats.envoyes,refuses:stats.refuses,distBornees:stats.distBornees,ipRefusees:stats.ipRefusees}));
     }
     /* (12/12, Sacha : « une page avec un bouton palier 1, palier 2, palier 3 ») LA PAGE D'ESSAI et la liste des routes de bots qu'elle affiche */
