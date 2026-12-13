@@ -14828,6 +14828,79 @@ if(typeof THREE==='undefined'){ // CDN indisponible : un message clair plutôt q
   document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#12081f;color:#ffd75e;font:10px var(--pix);text-align:center;padding:20px;z-index:99">'+((function(){var l='';try{l=localStorage.ccLang;}catch(e){}/* (2026-12-09, passe debug Vercel) stockage refusé (cookies bloqués) : on passe quand même à la langue de l'appareil, comme LANG du jeu, au lieu du français d'office */if(l==='fr'||l==='en')return l==='en';try{var L=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];for(var i=0;i<L.length;i++){var k=String(L[i]).toLowerCase().slice(0,2);if(k==='fr')return false;if(k==='en')return true;}}catch(e){}return true;/* (2026-12-09, passe debug Vercel) la langue comme langAuto du jeu : ccLang seulement s'il vaut fr ou en (un ancien 'zh' n'y compte plus), sinon la 1re langue de l'appareil que le jeu parle, l'anglais à défaut (un appareil allemand puis français jouait en français avec ce texte en anglais) */})()?'CASH CAR couldn&#39;t load its 3D engine.<br>Check your internet connection, then reload the page.':'CASH CAR n&#39;a pas pu charger son moteur 3D.<br>V&eacute;rifie ta connexion internet puis recharge la page.')+'</div>'); // (2026-10-14, textes) bilingue
   return;
 }
+/* ===== LE TÉMOIN DES GELS (2026-12-13, optimisation ultime, tâche 6 — la boîte noire de l'iPhone de Sacha en Survivant : « 155 s de gels », des trous hors boucle jusqu'à 197 ms
+   alors que la boucle prend 14 à 26 ms ; le pilote comptait ces trous (pilImg) mais rien ne disait CE QUI VENAIT DE SE PASSER) =====
+   Un journal tournant des ACTIONS RARES ET LOURDES du jeu (48 cases de nombres, aucune allocation) : chaque crochet appelle `tgAct(TGK.xxx, valeur, détail)` au moment où
+   l'action se fait. Quand un gel est compté, on relit ce qui s'est passé PENDANT le trou et dans les TG.AV (300) ms qui le précèdent :
+     · TOUJOURS (vraie app comprise) : la ligne « gel · n trous hors boucle … » du pilote dans la boîte noire (`cashcarErr`, genre « pilote ») se termine par
+       « · avant : liaison lancée ×3, textures neuves ×2, rien ×4 » — pour chaque action, le nombre de gels qui l'avaient dans leur fenêtre ; « rien » : aucune action notée ;
+     · BUILD DE MESURE (`?perfrec=2`, avec le mouchard) : par course, `c.GA` — une ligne par gel de `c.G` : [indice de la ligne dans c.G, puis par action 4 nombres :
+       code (indice dans c.GAN), ms depuis le DÉBUT du trou (négatif : avant lui), valeur ×10, détail (-1 : aucun ; pour « appel GL lent », l'indice du nom dans c.GAY)] ;
+       `c.GAN` les noms ; `c.GAT` le nombre d'actions de chaque code sur toute la course (le taux de base : une action présente avant 80 % des gels mais qui arrive à chaque
+       seconde ne prouve rien) ; `c.GAY` les noms des appels GL ; `c.GAC` les « #id.classe » des classes posées ; `c.GH` les animations CSS nées juste avant chaque gel.
+       Lecture : `node outils/banc-gels/lire.cjs` (et `outils/banc-gels/gels.cjs` : le banc Chrome qui la produit, avec la trace de Chrome en option).
+   LES ACTIONS : liaison lancée (programmes lancés sans être lus : compileDoux, lierAttend ; valeur = combien) · liaison lue (lierPret : ms passés à questionner, détail = programmes
+   liés) · travailleur grotte (le creusement revient : ms de creusement) · mailles du travailleur (un tronçon revient) · envoi au travailleur (la copie de la grille : ms) ·
+   pré-bâti fini (ms de calcul) · pré-bâti pris (au portail) · tranche de pré-bâti (> 12 ms dans l'image) · construction (newTrack : ms actifs) · programmes / textures /
+   géométries neufs (renderer.info relu à la fin de chaque image : combien de plus — le premier envoi à la puce) · toile refaite (changement de résolution) · ramasse-miettes
+   (un appât par seconde dans un FinalizationRegistry : son ramassage ; sous `?perfrec=2` dans Chrome aussi une chute du tas de plus de 1,5 Mo, valeur = Mo rendus, détail 1) ·
+   décodage musique (ms) · cran du pilote (K neuf, détail = l'ancien) · et, avec le mouchard seulement : classe posée (voir tgMesure) · appel GL lent (un seul appel ≥ 4 ms : texImage2D, bufferData, getProgramParameter…), envois de textures et
+   programmes compilés (le nombre d'appels tex*Image* / compileShader + linkProgram depuis l'image d'avant).
+   Coût éteint comme allumé : trois comparaisons d'entiers par image, un objet par seconde (l'appât). `?sans=temoingels` coupe tout (ni journal, ni « avant : », ni c.GA).
+   `dbgTemoinGels()` : le journal et les comptes. */
+const TGK={lance:0,lue:1,trav:2,maille:3,envoiTrav:4,prebFini:5,prebPris:6,prebTranche:7,constr:8,prog:9,tex:10,geo:11,toile:12,gc:13,musique:14,glLent:15,glTex:16,glProg:17,classe:18,cran:19};
+const TG={on:!/[?&]sans=[^&]*\btemoingels\b/.test(location.search),AV:300,N:48,i:0,
+  t:new Float64Array(48),k:new Int8Array(48).fill(-1),v:new Float32Array(48),x:new Int16Array(48),
+  NOM:['liaison lancée','liaison lue','travailleur grotte','mailles du travailleur','envoi au travailleur','pré-bâti fini','pré-bâti pris','tranche de pré-bâti','construction','programmes neufs','textures neuves','géométries neuves','toile refaite','ramasse-miettes','décodage musique','appel GL lent','envois de textures','programmes compilés','classe posée','cran du pilote'],
+  K:20,n:new Uint32Array(20),c:new Uint16Array(21),tot:new Uint32Array(21),vu:new Uint8Array(20),gels:0,cls:[],clsI:{},clsT:[],
+  np:-1,nt:-1,ng:-1,yq:new Uint8Array(96),cy:new Uint16Array(3),apT:0,fr:null,tas:0,mem:false};
+function tgAct(k,v,x){if(!TG.on)return;const i=TG.i;TG.t[i]=performance.now();TG.k[i]=k;TG.v[i]=v||0;TG.x[i]=x==null?-1:x;TG.i=(i+1)%TG.N;TG.n[k]++;}
+function tgImage(){ /* (fin de loop, chaque image calculée) ce que le dessin de cette image a fait naître à la puce ; l'appât du ramasse-miettes, un par seconde */
+  if(!TG.on)return;
+  try{const I=renderer.info,np=I.programs?I.programs.length:0,nt=I.memory.textures,ng=I.memory.geometries;
+    if(TG.np>=0){if(np>TG.np)tgAct(TGK.prog,np-TG.np);if(nt>TG.nt)tgAct(TGK.tex,nt-TG.nt);if(ng>TG.ng)tgAct(TGK.geo,ng-TG.ng);}
+    TG.np=np;TG.nt=nt;TG.ng=ng;}catch(e){}
+  const Y=TG.cy;if(Y[1]){tgAct(TGK.glTex,Y[1]);Y[1]=0;}if(Y[2]){tgAct(TGK.glProg,Y[2]);Y[2]=0;}
+  const now=performance.now();
+  if(now-TG.apT>1000){TG.apT=now;if(TG.fr)try{TG.fr.register({t:now},now);}catch(e){}}
+  if(TG.mem)try{const u=performance.memory.usedJSHeapSize;if(TG.tas-u>1.5e6)tgAct(TGK.gc,(TG.tas-u)/1048576,1);TG.tas=u;}catch(e){TG.mem=false;}}
+function tgFenetre(t0){ /* les codes vus depuis t0 → TG.vu (0/1 par code) ; rend combien de codes différents */
+  let n=0;TG.vu.fill(0);for(let j=0;j<TG.N;j++){const k=TG.k[j];if(k>=0&&TG.t[j]>=t0&&!TG.vu[k]){TG.vu[k]=1;n++;}}return n;}
+function tgGel(now,d){ /* (pilImg) un gel vient d'être compté : l'intervalle d qui finit à now */
+  if(!TG.on)return;TG.gels++;
+  if(!tgFenetre(now-d-TG.AV)){TG.c[TG.K]++;TG.tot[TG.K]++;return;}
+  for(let k=0;k<TG.K;k++)if(TG.vu[k]){TG.c[k]++;TG.tot[k]++;}}
+function tgTexte(){ /* (pilNoteGels) la fin de la ligne du journal, puis les comptes de la période repartent */
+  if(!TG.on)return '';const a=[];for(let k=0;k<=TG.K;k++)if(TG.c[k])a.push([TG.c[k],k]);TG.c.fill(0);if(!a.length)return '';
+  a.sort(function(p,q){return q[0]-p[0];});let s='';for(let j=0;j<a.length&&j<5;j++)s+=(j?', ':'')+(a[j][1]<TG.K?TG.NOM[a[j][1]]:'rien')+' ×'+a[j][0];
+  return ' · avant : '+s;}
+function tgDepart(){TG.c.fill(0);TG.tot.fill(0);TG.n.fill(0);TG.gels=0;} /* une course neuve (pilMoment 'depart', bvNeuve) */
+function tgLigne(c,g0,t1){ /* (MG.apres, boîte de vol) la ligne c.GA du gel qui s'écrit dans c.G : les actions depuis g0 − TG.AV, dans l'ordre du journal */
+  if(!TG.on||!c.GA)return;const r=[c.G.length],lim=g0-TG.AV;
+  for(let q=0;q<TG.N;q++){const j=(TG.i+q)%TG.N,k=TG.k[j];if(k<0||TG.t[j]<lim||TG.t[j]>t1)continue;r.push(k,Math.round(TG.t[j]-g0),Math.round(TG.v[j]*10),TG.x[j]);}
+  c.GA.push(r);if(c.GH&&c.GH.length<400){const h=tgAnims();if(h)c.GH.push([c.G.length,h]);}}
+if(TG.on)try{
+  if(typeof FinalizationRegistry==='function')TG.fr=new FinalizationRegistry(function(t9){tgAct(TGK.gc,performance.now()-t9,0);});
+}catch(e){}
+/* (build de mesure seulement, posé par le mouchard : tgMesure) LES CLASSES ET LES ANIMATIONS DU HUD — MESURÉ au banc Chrome (trace) : un trou « fil libre » de 315 ms était le
+   processus de la puce occupé à peindre une couche de la PAGE (pas la 3D) pour la première fois. Pour nommer l'élément : chaque classe posée sur un élément de la page entre au
+   journal (« classe posée », détail = l'indice de « #id.classe » dans c.GAC ; la même à moins de 0,5 s n'est pas répétée ; 120 noms au plus), et chaque gel note les animations
+   et transitions CSS nées depuis moins de 1,5 s (c.GH : [indice dans c.G, « cible:animation … »]). */
+function tgMesure(){if(!TG.on)return;try{
+  const O=window.MutationObserver;if(!O)return;
+  new O(function(L){for(let i=0;i<L.length;i++){const m=L[i],e=m.target;if(!e||!e.classList)continue;const av=m.oldValue||'';
+    for(let j=0;j<e.classList.length;j++){const cl=e.classList[j];if((' '+av+' ').indexOf(' '+cl+' ')>=0)continue;
+      const nm=(e.id?'#'+e.id:e===document.body?'body':e===document.documentElement?'html':e.tagName.toLowerCase())+'.'+cl;let k=TG.clsI[nm];
+      if(k===undefined){if(TG.cls.length>=120)continue;k=TG.cls.length;TG.cls.push(nm);TG.clsI[nm]=k;TG.clsT.push(-1e9);}
+      const n=performance.now();if(n-TG.clsT[k]<500)continue;TG.clsT[k]=n;tgAct(TGK.classe,0,k);}}})
+    .observe(document.documentElement,{attributes:true,attributeFilter:['class'],attributeOldValue:true,subtree:true});}catch(e){}}
+function tgAnims(){ /* les animations et transitions CSS nées depuis moins de 1,5 s : « cible:nom » (8 au plus), puis « /n » le nombre de celles qui tournent */
+  try{const A=document.getAnimations(),o=[];let n=0;for(let i=0;i<A.length;i++){const a=A[i],e=a.effect&&a.effect.target;if(a.playState!=='running'||!e)continue;n++;
+    if(o.length<8&&a.currentTime!=null&&a.currentTime<1500)o.push((e.id?'#'+e.id:(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:e.tagName.toLowerCase()))+(a.effect.pseudoElement||'')+':'+(a.animationName||a.transitionProperty||'?'));}
+    return o.length?o.join(' ')+' /'+n:'';}catch(e){return '';}}
+window.dbgTemoinGels=function(){const J=[],now=performance.now();for(let q=0;q<TG.N;q++){const j=(TG.i+q)%TG.N;if(TG.k[j]>=0)J.push([TG.NOM[TG.k[j]],Math.round(TG.t[j]-now),+TG.v[j].toFixed(1),TG.x[j]]);}
+  const cpt=function(A){const o={};for(let k=0;k<A.length;k++)if(A[k])o[k<TG.K?TG.NOM[k]:'rien']=A[k];return o;};
+  return {on:TG.on,gels:TG.gels,avant:cpt(TG.tot),actions:cpt(TG.n),journal:J};};
 /* ===== LE MOUCHARD DES GELS (2026-11-15, lot GELS — Sacha, build 117 : « quelques freezes » ; la boîte de vol voyait des images de 150-250 ms une fois par seconde
    dont la plupart avec 15-25 ms de travail DANS loop() : le temps partait AILLEURS, et rien ne disait où) =====
    Actif SEULEMENT dans un build de mesure (`?perfrec=2`, ou localStorage `ccPerfRecOn`='2' comme la boîte de vol) ; `?sans=mouchard` le coupe. Éteint : rien n'est enveloppé,
@@ -14942,7 +15015,7 @@ if(MG.on)try{
 function mgImageEcran(ts,estLoop){if(ts!==MG.fTs){MG.fTs=ts;MG.fN=0;MG.fL=0;}MG.fN++;if(estLoop)MG.fL++;const s=MG.sec;if(MG.fN>s.fMax)s.fMax=MG.fN;if(MG.fL>s.lMax)s.lMax=MG.fL;}
 function mgPoulsGuet(){MG.pArm=false;const n=performance.now();
   if(n-MG.l1<38){const d9=Math.max(4,40-(n-MG.l1));MG.pArm=true;MG.pDue=n+d9;MG.sT.call(window,mgPoulsGuet,d9);return;} /* une image est passée entre-temps : on se recale sur elle */
-  if(MG.pOn)return;MG.pOn=true;MG.pDeb=MG.l1;MG.pT=n;if(MG.pMax<0)MG.pMax=0;mgPoulsBat();}
+  if(MG.pOn)return;MG.pOn=true;MG.pDeb=MG.l1;MG.pT=n;if(MG.pMax<0)MG.pMax=0;{const r9=n-MG.pDue;if(r9>MG.pMax)MG.pMax=r9;} /* (2026-12-13, tâche 6 — MESURÉ au banc) le RETARD du guet compte comme silence : après un fil pris dès la fin de l'image, la minuterie du guet passait AVANT l'image suivante et le trou se lisait « fil libre » (silence 0) */mgPoulsBat();}
 function mgPoulsBat(){MG.sT.call(window,mgPoulsPoste,5);}
 function mgPoulsPoste(){try{MG.pc.port1.postMessage(0);}catch(e){MG.pOn=false;}}
 function mgPoulsRecu(){const n=performance.now(),s=n-MG.pT;MG.pT=n;if(s>MG.pMax)MG.pMax=s;
@@ -15041,8 +15114,8 @@ function mgPasses(){const R=MGR;if(!R.on)return;try{if(!composer||composer.passe
     p.render=function(){const t=performance.now();try{return r.apply(this,arguments);}finally{mgAj(nm,performance.now()-t);}};});
   if(typeof LOUPE!=='undefined'&&LOUPE.quad&&!LOUPE.quad.__mg){const q=LOUPE.quad,r=q.render;q.__mg=1;q.render=function(){const t=performance.now();try{return r.apply(this,arguments);}finally{mgAj('dont loupe (quad)',performance.now()-t);}};}
   }catch(e){}}
-function mgYId(nm,fam){const R=MGR,k=fam+nm;let i=R.yI[k];if(i===undefined){i=R.yN.length;if(i>=R.yMs.length)return -1;R.yN.push(nm);R.yF.push(fam);R.yI[k]=i;}return i;}
-function mgY(id,fam,d){const R=MGR;if(id>=0){R.yMs[id]+=d;R.yC[id]++;if(d>R.yMx[id])R.yMx[id]=d;}
+function mgYId(nm,fam){const R=MGR,k=fam+nm;let i=R.yI[k];if(i===undefined){i=R.yN.length;if(i>=R.yMs.length)return -1;R.yN.push(nm);R.yF.push(fam);R.yI[k]=i;TG.yq[i]=fam!==2?0:/[tT]ex(Sub)?Image/.test(nm)?1:/^(compileShader|linkProgram)$/.test(nm)?2:0;}return i;} /* (2026-12-13, le témoin des gels) TG.yq : 1 un envoi de texture · 2 un programme compilé ou lié */
+function mgY(id,fam,d){const R=MGR;if(id>=0){R.yMs[id]+=d;R.yC[id]++;if(d>R.yMx[id])R.yMx[id]=d;const q9=TG.yq[id];if(q9)TG.cy[q9]++;if(d>=4)tgAct(TGK.glLent,d,id);}
   if(MG.dansBoucle){R.im[fam]+=d;R.imN[fam]++;}else R.hors+=d;R.sec[fam]+=d;R.secN[fam]++;}
 /* (3e tour, vu au banc) LE GUET DU DÉMARRAGE (page/debut-corps.html, « serpent ») enveloppe ~45 appels WebGL AVANT nous, et à sa fin REMET les originaux qu'il avait gardés :
    nos enveloppes de getError, drawElements, bufferData… disparaissaient avec (banc J : 0 envoi compté après la fin du guet, en pleine course). Une fois par seconde
@@ -15080,7 +15153,7 @@ function mgYParQui(nm,fam,d){const R=MGR;let q=mgYQui(),k=fam+nm+' ← '+q;
   if(R.yI[k]===undefined)R.quiN=(R.quiN|0)+1;
   const i=mgYId(nm+' ← '+q,fam);if(i<0)return;R.yMs[i]+=d;R.yC[i]++;if(d>R.yMx[i])R.yMx[i]=d;}
 if(MG.on)try{const q=location.search;
-  if(!/[?&]sans=[^&]*rafales/.test(q)){MGR.on=true;MGR.senDOn=MG.sen&&!/[?&]sans=[^&]*sendebut/.test(q);mgYPose();}
+  if(!/[?&]sans=[^&]*rafales/.test(q)){MGR.on=true;MGR.senDOn=MG.sen&&!/[?&]sans=[^&]*sendebut/.test(q);mgYPose();try{TG.mem=TG.on&&!!(performance.memory&&performance.memory.usedJSHeapSize);tgMesure();}catch(e9){}} /* (2026-12-13, le témoin des gels) la chute du tas lue à chaque image : build de mesure seulement */
 }catch(e){MGR.on=false;MGR.senDOn=false;}
 function mgRSec(M){ /* (enregistreur-perf.js, bvSec) les 10 colonnes de la seconde, M[17…26], puis remise à zéro */
   const R=MGR;if(!R.on){for(let i=0;i<10;i++)M.push(-1);return;}
@@ -26276,7 +26349,7 @@ function prebTravaille(lim){ // une tranche de travail, jusqu'à l'échéance li
       else do{const t9=performance.now();r=g.next();const d9=performance.now()-t9;if(d9>20&&lim!==Infinity){const P9=PREB.pas||(PREB.pas=[]);P9.push([Math.round(d9),PREB.carte,PREB.img]);if(P9.length>12)P9.shift();}}while(!r.done&&r.value!=='attente'&&performance.now()<lim);}finally{JF.lim=l0;} /* PREB.pas (banc) : les pas de plus de 20 ms */});}
   catch(e){console.warn('pré-bâti',e);window.__prebErr=e;try{window.__ccNote('panne','pré-bâti · '+(e&&e.message||e));}catch(_){}PREB.echecs++;prebAnnule('erreur');return;}
   PREB.cpu+=performance.now()-t0;PREB.img++;
-  if(r&&r.done){PREB.fait=true;PREB.tFin=performance.now();if(W.rv)W.rv.fait=rvHache(W.pts,W.T,W.Nn,W.B,W.L,W.NP,W.tab.MODMARK);
+  if(r&&r.done){PREB.fait=true;PREB.tFin=performance.now();tgAct(TGK.prebFini,PREB.cpu);if(W.rv)W.rv.fait=rvHache(W.pts,W.T,W.Nn,W.B,W.L,W.NP,W.tab.MODMARK);
     if(W.jade&&W.jadeFait){if(JADE_GARDE.m)jadeJette(JADE_GARDE.m);JADE_GARDE.m=W.jade;PREB.jadeM=W.jade;W.jade=null;}}} // la jade bâtie rejoint la CARTE GARDÉE : buildJade la reprendra
 function prebAnnule(r){ // le travail en cours est jeté (la map d'en face a changé, un newTrack d'ailleurs, la fin de la partie, une erreur)
   if(!PREB.W)return;
@@ -26304,7 +26377,7 @@ function prebGraine(niv){ // (newTrack0, après lvlChoisir) la piste d'en face e
   PREB.prend=true;return PREB.sd;}
 function prebPrend(seed){ // (buildTrack) la route bâtie d'avance, si c'est elle qu'on construit
   if(!(PREB.prend&&PREB.W&&PREB.fait&&PREB.sd===seed))return null;
-  const W=PREB.W;PREB.W=null;PREB.g=null;PREB.prend=false;PREB.fait=false;PREB.pris++;if(PREB.dep)PREB.depPris++;PREB.der=PREB.dep?'pris au départ':'pris';PREB.dep=false;return W;}
+  const W=PREB.W;PREB.W=null;PREB.g=null;PREB.prend=false;PREB.fait=false;PREB.pris++;tgAct(TGK.prebPris,0);if(PREB.dep)PREB.depPris++;PREB.der=PREB.dep?'pris au départ':'pris';PREB.dep=false;return W;}
 function prebPalier(){ // (newTrack0) la piste bâtie d'avance l'a été à SON palier moteur : son décor se bâtit au même (le temps de buildTrack)
   if(!PREB.prend||PREB.eng===engTier)return null;const e=engTier;engTier=PREB.eng;return e;}
 const PREB_AVANCE=20; // (s) la map d'en face commence quand le portail est à moins de 20 s de route : son palier moteur (l'échelle de la piste) est celui de ce moment-là
@@ -26416,7 +26489,7 @@ function prebLie(c){ // (prebTick) vrai : ce pas a travaillé, le pré-bâti att
     PLIE.log.push([Math.round(now),Math.round(d9*10)/10,p9,LIER.att.length]);if(PLIE.log.length>16)PLIE.log.shift();}
   return w;}
 window.dbgPrelie=function(){return {lourd:PLIE.lourd,sansCible:PLIE.sansCible,on:PLIE.on,err:PLIE.err,pas:PLIE.n,ms:Math.round(PLIE.ms),max:Math.round(PLIE.max),lots:PLIE.lots,jade:JADE_CHP.fait,objets:PLIE.objets,reste:PLIE.Q?PLIE.Q.length-PLIE.i:0,fait:PLIE.fait,enCours:LIER.att.length,log:PLIE.log};};
-function prebTick(now){const t9=performance.now();try{prebTick0(now);}finally{const d9=performance.now()-t9;if(started&&!gameOver){if(d9>PVM.trMx)PVM.trMx=d9;if(d9>30&&PVM.trL.length<40)PVM.trL.push([Math.round(t9),Math.round(d9),PREB.carte,PREB.W?(PREB.fait?'pret':'cours'):'']);}}} /* (lot portv) la plus longue tranche de pré-bâti d'une image, en course (dbgPortv) */
+function prebTick(now){const t9=performance.now();try{prebTick0(now);}finally{const d9=performance.now()-t9;if(d9>12)tgAct(TGK.prebTranche,d9);if(started&&!gameOver){if(d9>PVM.trMx)PVM.trMx=d9;if(d9>30&&PVM.trL.length<40)PVM.trL.push([Math.round(t9),Math.round(d9),PREB.carte,PREB.W?(PREB.fait?'pret':'cours'):'']);}}} /* (lot portv) la plus longue tranche de pré-bâti d'une image, en course (dbgPortv) */
 function prebTick0(now){ // à chaque image (fin de loop) : commencer, vérifier, travailler
   PREB.cam=false; // (voir sous9 : resetGame l'a lu dans cette image, ou rien ne l'a lu)
   pvCourse(now);
@@ -26490,7 +26563,7 @@ function pvDebut(){const t=performance.now();PVM.cur={t0:t,m:{},o:[],z:runStats.
 function pvMq(nom){const c=PVM.cur;if(!c)return;const t=performance.now(),d=t-PVM.tA;PVM.tA=t;if(!(nom in c.m)){c.m[nom]=0;c.o.push(nom);}c.m[nom]+=d;}
 function pvFin(){const c=PVM.cur;if(!c)return;pvMq('fin');PVM.cur=null;let a=0;const m={};for(const k of c.o){m[k]=Math.round(c.m[k]*10)/10;a+=c.m[k];}
   const o={carte:LVL.cur?(LVL.cur.carte||LVL.cur.id)+'-'+(LVL.cur.meteo||''):'',z:c.z,st:c.st,actif:Math.round(a),duree:Math.round(performance.now()-c.t0),etale:c.etale,pas:c.pas,pasMx:Math.round(c.pasMx),m:m};
-  PVM.der=o;PVM.l.push(o);if(PVM.l.length>8)PVM.l.shift();}
+  PVM.der=o;PVM.l.push(o);if(PVM.l.length>8)PVM.l.shift();tgAct(TGK.constr,a);}
 window.dbgPortv=function(r){if(r){PVM.trMx=0;PVM.trL.length=0;PVM.l.length=0;}return {on:PORTV_ON,trMx:Math.round(PVM.trMx*10)/10,trL:PVM.trL.slice(),l:PVM.l.slice()};};
 /* L'ÉTALEMENT (allumé ; `?sans=portv` : le passage d'un bloc, comme avant). Au passage, newTrack (déjà un générateur, newTrackG) n'est plus mené d'un trait dans le rappel du portail :
    le voile posé, la caisse tenue (PORTV.att reste posé), la BOUCLE EST GELÉE (pveTick, en tête de loop : ni physique, ni dessin, ni HUD — comme le chargement sous la boule)
@@ -35087,7 +35160,7 @@ function grwTravailleur(){
       "postMessage({job:m.job,n:n,P:P,D:D,SI:SI,SD:SD,dir:V.dir,chS:V.chS,cle:V.cle,nAir:V.nAir,ms:Math.round(performance.now()-t0),plat:GRW_PLAT},[P.buffer,D.buffer,SI.buffer,SD.buffer,V.dir.buffer]);};";
     GRW.code=code; /* (2026-11-15, banc : dbgGrotte('capture')) */
     const W=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
-    W.onmessage=function(e){const r=e.data;if(r.t==='maille'){const J=GRW.maille;if(J&&r.job===J.job&&!J.fait.has(r.c)){J.res.set(r.c,r);}return;}const c=GRW.cur;if(!c||r.job!==c.job||c.annule)return;c.r=r;c.fini=true;};
+    W.onmessage=function(e){const r=e.data;if(r.t==='maille'){tgAct(TGK.maille,r.nt||0);const J=GRW.maille;if(J&&r.job===J.job&&!J.fait.has(r.c)){J.res.set(r.c,r);}return;}tgAct(TGK.trav,r.ms||0); /* (2026-12-13, le témoin des gels) le retour du travailleur */const c=GRW.cur;if(!c||r.job!==c.job||c.annule)return;c.r=r;c.fini=true;};
     W.onerror=function(e){GRW.err=String(e&&e.message||e);GRW.on=false;GRW.w=null;if(GRW.maille)GRW.maille.annule=true;const c=GRW.cur;if(c)c.echec=true;try{W.terminate();}catch(e2){}};
     GRW.w=W;}catch(e){GRW.err=String(e&&e.message||e);GRW.w=null;GRW.on=false;}
   return GRW.w;}
@@ -35114,6 +35187,7 @@ const GRW_AVANCE=12;
 function grwMailleInit(V,R,ord){
   if(!GRW.on||!GROTTE.LL)return;
   try{const W=grwTravailleur();if(!W)return;
+    const tg9=performance.now(); /* (2026-12-13, le témoin des gels) la copie de la grille et son envoi */
     const n=V.pool.length,P=new Uint8Array(n*4096),D=new Int8Array(n*4096),SI=new Int32Array(n*64);
     for(let c=0;c<n;c++){P.set(V.pool[c],c*4096);D.set(V.dn[c],c*4096);SI.set(V.si[c],c*64);}
     const LL=[];for(const e of GROTTE.LL){const t=[],p=[];for(const o of e[1].t)t.push({x:o.x,y:o.y,z:o.z});for(const o of e[1].p)p.push({x:o.x,y:o.y,z:o.z,r2:o.r2,I:o.I,c:[o.c[0],o.c[1],o.c[2]]});LL.push([e[0],{t:t,p:p}]);}
@@ -35121,7 +35195,7 @@ function grwMailleInit(V,R,ord){
     const J={job:++GRW.job,V:V,ord:ord,pos:new Map(),res:new Map(),dem:new Set(),fait:new Set(),annule:false,t0:performance.now()};for(let i=0;i<ord.length;i++)J.pos.set(ord[i],i);
     W.postMessage({t:'init',n:n,Vb:V.B,ox:V.ox,oy:V.oy,oz:V.oz,CX:V.CX,CY:V.CY,CZ:V.CZ,NX:V.NX,NY:V.NY,NZ:V.NZ,dir:V.dir.slice(),cle:V.cle.slice(),P:P,D:D,SI:SI,GT:GT,AMB:GRT_AMB,amb:GRV.amb,tR2:GRV.tR2,tF:GRV.tF,lavL:GRV.lavL,lumN:GRV.lumN,lumG:GRV.lumG,lacFus:GRV.lacFus,nuls:GRV.nuls,
       SAL:R.SAL.slice(),lac:GROTTE.lac?{y:GROTTE.lac.y}:null,eau:GROTTE.eau?{y:GROTTE.eau.y}:null,piliers:pil,lavLum:GROTTE.lavLum||null,gal:GROTTE.galeries?GROTTE.galeries.map(function(g){return {P:g.P,r:g.r,dS:g.dS,bb:g.bb};}):null,LL:LL},[P.buffer,D.buffer,SI.buffer]);
-    GRW.maille=J;}catch(e){GRW.err=String(e&&e.message||e);GRW.maille=null;grwNote('repli mailles : '+GRW.err);}}
+    GRW.maille=J;tgAct(TGK.envoiTrav,performance.now()-tg9);}catch(e){GRW.err=String(e&&e.message||e);GRW.maille=null;grwNote('repli mailles : '+GRW.err);}}
 function grwMailleTire(J,c){const i=J.pos.get(c);if(i==null)return;const l=[];for(let k=i;k<Math.min(J.ord.length,i+GRW_AVANCE);k++){const cc=J.ord[k];if(!J.dem.has(cc)&&!J.fait.has(cc)){J.dem.add(cc);l.push(cc);}}
   if(l.length&&GRW.w)try{GRW.w.postMessage({t:'pull',job:J.job,list:l});}catch(e){J.annule=true;}}
 function* grwMailleDe(V,c,LL){ /* les tableaux de maille du tronçon c : ceux du travailleur s'ils sont prêts (ou si l'on peut attendre), sinon calculés ici */
@@ -62859,7 +62933,7 @@ const LIER={X:null,T:false,bar:null,barT:0,barOk:0,mes:0,mesT:0,mesN:0,cMin:120,
 const LIERC={on:!/[?&]garde=0\b/.test(location.search),enC:false,tImg:0,tQ:0,bud:0,nes:0,sautes:0,refus:0,refusC:0,images:0};
 function lierAttend(p){ /* (three, setProgram) faux : ce programme n'est pas encore lié, l'objet n'est pas dessiné cette image */
   if(p.__ccAtt===1){LIERC.sautes++;return false;}
-  if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=performance.now();LIERC.nes++;return false;} /* né dans ce dessin : lancé, pas lu */
+  if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=performance.now();LIERC.nes++;tgAct(TGK.lance,1);return false;} /* né dans ce dessin : lancé, pas lu */
   p.__ccPret=true;return true;}
 function lierImage(){ /* une fois par IMAGE du jeu (QLR.t0 : le début de l'image, posé par loop) : le budget de naissances est remis, les liaisons en cours sont suivies */
   const t0=(typeof QLR!=='undefined'&&QLR.t0)||0,now=performance.now();
@@ -62909,9 +62983,13 @@ function compileDoux(s,c){
   const lim=LIERC.on&&started&&!gameOver;if(lim){lierImage();renderer.__ccBudget=function(cle){if(lierBudget(cle))return true;LIERC.refusC++;return false;};}
   try{LIER.compile0.call(renderer,s,c);}finally{renderer.__ccLier=false;d.checkShaderErrors=v;if(lim)renderer.__ccBudget=undefined;}
   const P=renderer.info.programs||[];
-  const t9=performance.now();
-  for(let i=0;i<P.length;i++){const p=P[i];if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=t9;}}}
-function lierPret(){
+  const t9=performance.now();let tg9=0;
+  for(let i=0;i<P.length;i++){const p=P[i];if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=t9;tg9++;}}
+  if(tg9)tgAct(TGK.lance,tg9);} /* (2026-12-13, le témoin des gels) */
+function lierPret(){ /* (2026-12-13, le témoin des gels) la question à la puce chronométrée : ms passés, programmes liés */
+  if(!LIER.att.length)return true;
+  const n0=LIER.lies,t0=performance.now(),r=lierPret0(),d=performance.now()-t0;if(LIER.lies>n0||d>2)tgAct(TGK.lue,d,LIER.lies-n0);return r;}
+function lierPret0(){
   if(!LIER.att.length)return true;
   if(!LIER.X){ /* (2026-11-10, LIER.T) sans l'extension : UN programme par appel, le plus ancien, une fois son délai passé — la lecture est chronométrée, le délai suit (voir LIERC) */
     const p=LIER.att[0],g1=renderer.getContext();
@@ -100260,7 +100338,7 @@ function pilVerrouV(){ /* (étape 2) 0 : tout est permis · 1 : la résolution e
   if(!PIL_ON||!PIL_VERROU||!pilOn())return 0;if(PILO.mom==='portail')return 1;if(PILO.mom==='course')return 2;if(PILO.mom)return 0;
   try{if(VHD.on)return 0;}catch(e){}const o=pilOu();return o==='course'||o==='depart'?2:0;} /* (corrections) les 2,5 premières secondes de course sont verrouillées aussi : le départ a déjà tout posé */
 const PIL_VERROU=!/[?&]sans=[^&]*\bpilverrou\b/.test(PIL_Q);
-function pilRetaille(neuve){if(!pilOn())return;const o=neuve?'rotation':pilOu();PILO.nRet[o]=(PILO.nRet[o]|0)+1;if(pilOn())pilNote('retaille · '+o+' · DPR '+(+curDPR).toFixed(2).replace('.',','));} /* appelé par applyDPR (init.js) */
+function pilRetaille(neuve){tgAct(TGK.toile,curDPR*100);if(!pilOn())return;const o=neuve?'rotation':pilOu();PILO.nRet[o]=(PILO.nRet[o]|0)+1;if(pilOn())pilNote('retaille · '+o+' · DPR '+(+curDPR).toFixed(2).replace('.',','));} /* appelé par applyDPR (init.js) */
 function pilAppliquer(K,mom,raison,nForce){ /* LE SEUL ÉCRIVAIN : pose le cran K (et son niveau) en un seul imgRegle ; nForce : le niveau tel quel (la reprise de la seconde chance) */
   if(PIL_GEL)return;const K0=PILO.K,n0=PRF.n,voile=mom!=='course'&&mom!=='portail';PILO.mom=mom;
   try{
@@ -100277,7 +100355,7 @@ function pilAppliquer(K,mom,raison,nForce){ /* LE SEUL ÉCRIVAIN : pose le cran 
     if(voile){pilPrechauffe();if(!PIV_ON||mom!=='urgence')PILO.lpOff=pilLoupeOff(K,cB);} /* (LA VOITURE EN DERNIER) cran 13 ou critical ; jamais à l'urgence (la toile visible ne change pas en course) */
   }catch(e){try{window.__ccNote('pilote','erreur '+String(e&&e.message).slice(0,120));}catch(x){}}
   PILO.mom='';
-  if(K!==K0||PRF.n!==n0){PILO.chg++;const c=PILO.c||pilCond(),v=PILO.vraiT&&performance.now()-PILO.vraiT<15000?' · vrai '+PILO.vrai.toFixed(1).replace('.',',')+' ms':'',r=pilRates(10);
+  if(K!==K0||PRF.n!==n0){PILO.chg++;tgAct(TGK.cran,K,K0); /* (2026-12-13, le témoin des gels) */const c=PILO.c||pilCond(),v=PILO.vraiT&&performance.now()-PILO.vraiT<15000?' · vrai '+PILO.vrai.toFixed(1).replace('.',',')+' ms':'',r=pilRates(10);
     pilNote('K'+K0+'→'+K+' ('+PIL_NOM[K]+') · N'+PRF.n+' · '+(raison||'?')+(r?' · ratés '+(r.r*100).toFixed(1).replace('.',',')+' %':'')+v+' / tic '+PILO.per.toFixed(1).replace('.',',')+' · '+pilCondTx(c)+(function(){try{return LVL.cur?' · map '+LVL.cur.id:'';}catch(e){return '';}})()+' · '+mom);}}
 function pilRates(s){const F=PILO.fen,n=Math.min(s,F.length);if(!n)return null;let i=0,r=0;for(let j=F.length-n;j<F.length;j++){i+=F[j][0];r+=F[j][1];}return i?{i:i,r:r/i}:null;}
 function pilCons(now){let r=0;try{r=loop._rebuildT||0;}catch(e){}return (PILO.consEn&&now-PILO.consDeb<20000)||now-Math.max(PILO.consT,r)<1500;}
@@ -100286,9 +100364,9 @@ function pilImg(now){ /* (cadSaute) chaque image CALCULÉE : l'intervalle depuis
   if(!pilOn())return;const d=now-PILO.lastImg;PILO.lastImg=now;if(PILO.urg)pilUrgVoit(now);if(!PILO.crs)return;
   const cons=pilCons(now);
   if(cons){if(d>PIL_GEL_MS&&d>=1.5*PILO.per){PILO.nCons++;PILO.consC++;if(d>PILO.consMax)PILO.consMax=d;}return;} /* (5e tour, M2) pendant une construction (du début à la fin, + 1,5 s) : ni gels, ni ratés, ni images comptées */
-  if(d>400){if(now-PILO.depT>2500){PILO.gels++;PILO.gelsC++;PILO.gS++;if(d>PILO.gelMax)PILO.gelMax=d;}return;}PILO.nI++;
+  if(d>400){if(now-PILO.depT>2500){PILO.gels++;PILO.gelsC++;PILO.gS++;if(d>PILO.gelMax)PILO.gelMax=d;tgGel(now,d);}return;}PILO.nI++;
   if(d>=1.5*PILO.per){ /* (GELS ≠ CHARGE) le coût vrai de l'image d'avant (CAD.w : boucle + envoi du rendu) contre le tic d'écran */
-    if(!PIL_GELS||PILO.wDer>=PIL_WC*pilTic())PILO.nR++;else if(d>PIL_GEL_MS){PILO.gels++;PILO.gelsC++;PILO.gS++;if(d>PILO.gelMax)PILO.gelMax=d;}else{PILO.nT++;PILO.gS++;}}}
+    if(!PIL_GELS||PILO.wDer>=PIL_WC*pilTic())PILO.nR++;else if(d>PIL_GEL_MS){PILO.gels++;PILO.gelsC++;PILO.gS++;if(d>PILO.gelMax)PILO.gelMax=d;tgGel(now,d);}else{PILO.nT++;PILO.gS++;}}} /* (2026-12-13) tgGel : le témoin des gels relit ce qui précède (moteur/temoin-gels.js) */
 function pilCout(w){if(pilOn())PILO.wDer=w;} /* (cadFin) le travail vrai de l'image calculée qui s'achève */
 function pilRaf(d){if(PILO.crs&&d>0&&d<400&&pilOn())PILO.h[Math.min(15,(d/8)|0)]++;} /* (cadSaute) chaque image d'ÉCRAN : l'histogramme en cases de 8 ms */
 function pilMoment(m){ /* les moments invisibles : 'depart' (resetGame, start), 'portail' (portailPasse) ; 'mort', 'pause', 'menu' sont vus par pilTick */
@@ -100298,7 +100376,7 @@ function pilMoment(m){ /* les moments invisibles : 'depart' (resetGame, start), 
     {let vu=false;for(const k9 in PILO.seg){vu=true;break;} /* (7e tour, mineur 4 du contrôle) une course quittée SANS fin (la mort n'a pas payé : offre de seconde chance ou machine encore ouvertes, puis on rejoue) : sa fin de course d'abord — l'échec, le cumul des courses courtes, la mémoire — puis la séance garde le cran tenu */
       if(vu){pilFinCourse('départ sans fin de course');if(PILO.cle&&!PIL_FIGE&&PIL_KF<0)PILO.sess[PILO.cle]={k:PILO.Kv,cap:PILO.capN};}}
     PILO.nDep++;PILO.depT=now;PILO.h.fill(0);PILO.fen.length=0;PILO.rw=[];PILO.rgSuite=0;PILO.nI=PILO.nR=PILO.nT=0;PILO.bleuS=0;PILO.bleuK='';PILO.monte=null;PILO.rgT0=0;PILO.mort=false;PILO.mortP=false;PILO.avMort=null;PILO.seg={};
-    PILO.urg=null;PILO.urgFait=false;PILO.urgD=false;PILO.gels=PILO.gelsC=PILO.gelMax=0;
+    PILO.urg=null;PILO.urgFait=false;PILO.urgD=false;PILO.gels=PILO.gelsC=PILO.gelMax=0;tgDepart();
     PILO.vraiT=PILO.vraiPT=0;if(PILO.sim)PILO.sim.vsT=0; /* (6e tour, mineur 4) la sonde confirmée n'apparie que des échantillons de CETTE course */
     if(PIL_FIGE&&PILO.fait)return;const c0=pilCond(),c=pilCondDep(c0);PILO.c=c0;if(c===c0){PILO.cle=c.cle;PILO.cand='';}PILO.tPrev=c0.t;
     const k=pilDepartK(c),n0=PRF.n;PILO.Kv=k;PILO.fait=true;pilAppliquer(k,'depart','départ');
@@ -100424,7 +100502,7 @@ function pilNoteGels(now,fin){ /* (GELS ≠ CHARGE) les trous hors boucle, au jo
   if((!PILO.gelsC&&!PILO.consC)||(!fin&&now-PILO.gelNT<10000))return;PILO.gelNT=now;
   if(PILO.consC){pilNote('construction · '+PILO.consC+' accroc'+(PILO.consC>1?'s':'')+' après un portail ou une reconstruction (max '+Math.round(PILO.consMax)+' ms) · pas un gel · '+PILO.nCons+' dans la séance');PILO.consC=0;PILO.consMax=0;}
   if(!PILO.gelsC)return;
-  pilNote('gel · '+PILO.gelsC+' trou'+(PILO.gelsC>1?'s':'')+' hors boucle (max '+Math.round(PILO.gelMax)+' ms, boucle '+PILO.wDer.toFixed(1).replace('.',',')+' ms) · K'+PILO.K+' inchangé · '+PILO.gels+' dans la course');PILO.gelsC=0;}
+  pilNote('gel · '+PILO.gelsC+' trou'+(PILO.gelsC>1?'s':'')+' hors boucle (max '+Math.round(PILO.gelMax)+' ms, boucle '+PILO.wDer.toFixed(1).replace('.',',')+' ms) · K'+PILO.K+' inchangé · '+PILO.gels+' dans la course'+tgTexte());PILO.gelsC=0;}
 function pilDeCle(cle){const m=/^B(\d)E(\d)T(-?\d)$/.exec(cle||'');return m?{B:m[1]==='1',E:m[2]==='1',t:+m[3]}:{};}
 window.dbgPilote=function(o){if(o==='oubli'){try{pilOubli();}catch(e){}}
   const c=pilCond();return {on:pilOn(),pv:PIV_ON,lpOff:PILO.lpOff,loupe:(function(){try{return {on:LOUPE.on,toile:LOUPE.on?[LOUPE.bw,LOUPE.bh]:[renderer.domElement.width,renderer.domElement.height]};}catch(e){return null;}})(),nUrgD:PILO.nUrgD|0,force:PIL_F||null,gel:PIL_GEL,K:PILO.K,nom:PIL_NOM[PILO.K],vise:PILO.Kv,dette:PILO.Kv-PILO.K,niveau:PRF.n,plafond:(function(){try{return pilPlafEff();}catch(e){return null;}})(),plafondJoueur:(function(){try{return pilPlafond();}catch(e){return null;}})(), /* (M5) l'ordinateur n'a pas de classe : dbgPilote ne lève plus */auto:PIL_AUTO&&!pilChoisi(),src:PILO.src,cond:c,cle:(PRF.modele||'?')+'|'+c.cle,
@@ -102682,7 +102760,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   // la déformation de l'image. ⚠ APRÈS le composer, jamais avant : il écrase le framebuffer.
   if(MG.on)mgSt('engVigRender');try{engVigRender(dt);}catch(e){if(!loop._vigWarn){console.warn('vignette moteur',e);loop._vigWarn=1;}}
   if(MG.on)mgSt('prebTick');if(PREB.on||PREB.mu){ /* (2026-12-13) PREB.mu : la piste d'en face du Survivant (voir PREB.mu) */if(BV.on){const t9=performance.now();prebTick(now);PREB.imgMs=performance.now()-t9;}else prebTick(now);} // (2026-10-17) LE PRÉ-BÂTI : la piste d'en face, quelques ms par image (voir PREB) · (2026-11-13) sa part de l'image, pour la boîte de vol
-  if(MG.on)mgSt('mesure (bvImage)');if(BV.on)bvImage(now,speedKmh); /* (2026-11-12, ios-ultime) LA BOÎTE DE VOL : chaque image calculée de course, par phase et par vitesse — voir BV (enregistreur-perf.js) ; éteinte : ce test, rien d'autre */
+  if(MG.on)mgSt('mesure (bvImage)');tgImage();if(BV.on)bvImage(now,speedKmh); /* (2026-11-12, ios-ultime) LA BOÎTE DE VOL : chaque image calculée de course, par phase et par vitesse — voir BV (enregistreur-perf.js) ; éteinte : ce test, rien d'autre */
   if(MG.on)mgSt('HUD calme, endormi, couches');hudCalmeTick(now); /* (2026-11-12, Sacha) le HUD contemplatif et l'écriture allégée — voir cadence.js */
   hudDortTick(now); /* (2026-11-12, interface-opti) LE HUD ENDORMI : ses boucles CSS gelées tant qu'il est invisible — voir cadence.js */
   hudBruleTick(); /* (2026-11-23) LA BARRE DE NITRO FIGÉE à l'état thermique critique — voir cadence.js */
@@ -106075,7 +106153,7 @@ function bvNeuve(now){let lev='base';
   if(SDCALME){CAD.rN=1;CAD.rMin=99;} /* (2026-11-18, lot sondecalme) …ni les images d'ÉCRAN du menu : R[0] de la 1re seconde comptait tous les rAF depuis la course d'avant (jusqu'à 12 256 après 8 min de menu, « 75 i/s au sol »). 1 : l'image de cette loop, déjà comptée par cadSaute */
   const mgo=MG.on; /* sans mouchard, la course ne porte ni G ni M : l'analyse retombe sur la table « dans / hors boucle » */
   const o={d:new Date().toISOString(),ses:BV.ses,tl:Math.round(now/1000),lev:lev,gv:0,v:(typeof CC_VER==='string'?CC_VER:'?'),pal:(typeof PAL!=='undefined'?PAL.n:-1),
-    ecr:screen.width+'x'+screen.height+'@'+(window.devicePixelRatio||1),app:String(window.__ccAppareil||''),eco:(window.__ccEco|0),cartes:[],mot:0,th:[0,0,0,0,0],prf:bvPrf(),mg:mgEtat(),G:mgo?[]:null,GN:mgo?[]:null,Q:mgo?{}:null,M:mgo?[]:null,Mw:mgo?27:undefined,LH:mgo?[]:undefined,SR:mgo?[0]:undefined,SY:mgo?[0,0,0,0,0,0,0]:undefined,x0:mgo?mgSeance():undefined,D:mgo?[]:undefined,TR:mgo?[0,0,0,0,0,0,0,0,0]:undefined,prfN:0,cadE:CAD.entrees,cadS:CAD.sorties,B:{},L:[],S:[],n:0,t0:now,der:0,fin:now,sec:null};if(!mgo){delete o.mg;delete o.G;delete o.GN;delete o.Q;delete o.M;delete o.Mw;delete o.x0;delete o.D;delete o.TR;delete o.H;delete o.SR;delete o.SY;}return o;}
+    ecr:screen.width+'x'+screen.height+'@'+(window.devicePixelRatio||1),app:String(window.__ccAppareil||''),eco:(window.__ccEco|0),cartes:[],mot:0,th:[0,0,0,0,0],prf:bvPrf(),mg:mgEtat(),G:mgo?[]:null,GN:mgo?[]:null,Q:mgo?{}:null,M:mgo?[]:null,Mw:mgo?27:undefined,LH:mgo?[]:undefined,SR:mgo?[0]:undefined,SY:mgo?[0,0,0,0,0,0,0]:undefined,x0:mgo?mgSeance():undefined,D:mgo?[]:undefined,TR:mgo?[0,0,0,0,0,0,0,0,0]:undefined,prfN:0,cadE:CAD.entrees,cadS:CAD.sorties,B:{},L:[],S:[],n:0,t0:now,der:0,fin:now,sec:null};if(mgo&&TG.on){o.GA=[];o.GH=[];tgDepart();} /* (2026-12-13) le témoin des gels : voir moteur/temoin-gels.js */if(!mgo){delete o.mg;delete o.G;delete o.GN;delete o.Q;delete o.M;delete o.Mw;delete o.x0;delete o.D;delete o.TR;delete o.H;delete o.SR;delete o.SY;}return o;}
 function bvSec(c,e){ /* une seconde finie : la ligne, la carte, le palier du moteur, l'état thermique */
   let th=4;try{if(MOB_S.capteur)th=Math.max(0,Math.min(3,MOB_S.thermo|0));}catch(x){}
   c.th[th]++;bvPrfSuit(c);
@@ -106167,7 +106245,7 @@ MG.apres=function(t1){const c=BV.c;if(!c||!c.G)return;if(c.G.length>=1200){c.Gp=
    if(R.on)r.push(c100(R.senDAv),c100(R.senRAv),c100(R.senFAv),Math.round(R.imAv[0]*10),R.imNAv[0],Math.round(R.imAv[1]*10),R.imNAv[1],Math.round(R.imAv[2]*10),R.imNAv[2],R.hAv,Math.round(R.hors*10));
    else r.push(-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1);}
   if(SDCALME){const g0=MG.l0-MG.dw;r.push(BVSW.t>=g0&&BVSW.t<=t1?Math.round(BVSW.t-g0):-1);} /* (lot sondecalme) [51] un battement natif est-il tombé dans ce trou ? ms depuis le début de l'image calculée d'avant jusqu'à son arrivée dans la page (jusqu'à la fin de CETTE loop), -1 aucun — voir « LES BATTEMENTS NATIFS HORODATÉS » */
-  c.G.push(r);};
+  tgLigne(c,MG.l0-MG.dw,t1);c.G.push(r);};
 /* ===== LES BATTEMENTS NATIFS HORODATÉS (2026-11-18, lot sondecalme — la preuve directe qui manquait au vol 1118-0416 : le battement natif tombe-t-il dans les gels ?) =====
    Le natif (SondeNatif) pose chaque seconde `window.__ccSw` puis `window.__ccSwN` : un accesseur sur __ccSwN note l'instant où la page l'exécute (performance.now). Rien à changer
    côté natif : marche aussi avec l'ancien battement (`?sondemain=1`). Par course (mouchard allumé), c.SW : 5 nombres par battement — [ms depuis le début de la course,
@@ -106197,14 +106275,14 @@ MG.lourde=function(t0){const c=BV.c;if(!c||!c.LH||!MGR.on)return;if(c.LH.length>
 function mgRFinit(c){const R=MGR;if(!R.on||!c.LH)return;c.LHN=R.spN.slice();if(R.spPn){c.LHNp=R.spPn;c.LHNpN=R.spP.slice();}
   if(c.SY)for(let i=0;i<7;i++)c.SY[i]=i===6||!(i&1)?Math.round(c.SY[i]*10):c.SY[i];
   if(c.SR)for(let i=0;i<c.SR.length;i++)c.SR[i]=Math.round((c.SR[i]||0)*10);
-  const y={};for(let i=0;i<R.yN.length;i++)if(R.yC[i])y[['gl ','2d ','envoi '][R.yF[i]]+R.yN[i]]=[R.yC[i],Math.round(R.yMs[i]*10),Math.round(R.yMx[i]*10)];c.Y=y;if(R.repose)c.YR=R.repose;} /* (3e tour) c.YR : nos enveloppes reposées après la fin du guet du démarrage (voir mgYGarde) */
+  if(c.GA){c.GAN=TG.NOM;c.GAT=Array.from(TG.n);c.GAC=TG.cls.slice();c.GAY=R.yN.map(function(nm,i){return ['gl ','2d ','envoi '][R.yF[i]]+nm;});}const y={};for(let i=0;i<R.yN.length;i++)if(R.yC[i])y[['gl ','2d ','envoi '][R.yF[i]]+R.yN[i]]=[R.yC[i],Math.round(R.yMs[i]*10),Math.round(R.yMx[i]*10)];c.Y=y;if(R.repose)c.YR=R.repose;} /* (3e tour) c.YR : nos enveloppes reposées après la fin du guet du démarrage (voir mgYGarde) */
 /* ===== LA SÉANCE ET LES DÉCODAGES DANS LA COURSE (2026-11-16, lot SENTINELLE) — boîte de vol + mouchard seulement =====
    c.x0 / c.x1 (départ / fin) : [âge de la vue web (s), durée du dernier arrière-plan (s), textures, géométries, programmes] (sur une séance de 25 min : 128 → 156 textures, 155 → 186 programmes, sans plateau).
    c.D : la fin de chaque décodage d'un segment de musique (assets/audio/pouce-bleu-jeu.js) pendant la course : [t (s ×10), durée (ms), Ko] (120 au plus).
    c.TR : la référence des tranches — somme des 8 tranches (b1…b6, rendu, après) sur les images de loop LÉGÈRES (loop < 25 ms), et leur nombre en [8] (analyse-vol.py en fait la MOYENNE par tranche : la référence d’une image légère). */
 function mgSeance(){let t=-1,g=-1,p=-1;try{const I=renderer.info;t=I.memory.textures;g=I.memory.geometries;p=I.programs?I.programs.length:-1;}catch(e){}
   return [Math.round(performance.now()/1000),Math.round(MG.bgD/1000),t,g,p];}
-if(MG.on&&BV.on)window.__ccDecode=function(ms,ko){const c=BV.c;if(!c||!c.D||c.D.length>=360)return;c.D.push(Math.round((performance.now()-(c.t0||0))/100),Math.round(ms),ko|0);};
+if(MG.on&&BV.on)window.__ccDecode=function(ms,ko){tgAct(TGK.musique,ms);const c=BV.c;if(!c||!c.D||c.D.length>=360)return;c.D.push(Math.round((performance.now()-(c.t0||0))/100),Math.round(ms),ko|0);};
 MG.ref=function(){const c=BV.c;if(!c||!c.TR||MG.lDur>=25)return;const T=c.TR;for(let i=0;i<8;i++)T[i]+=MG.tr[i];T[8]++;
   if(c.SR&&MGR.on){const S=c.SR,R=MGR;for(let i=1;i<R.spN.length;i++)S[i]=(S[i]||0)+R.sd[i];c.SRn=(c.SRn|0)+1;
     if(c.SY){const Y=c.SY;for(let f=0;f<3;f++){Y[2*f]+=R.im[f];Y[2*f+1]+=R.imN[f];}Y[6]+=MG.lDur;}}}; /* (contrôle MESURE-RAFALES) c.SY : la référence des appels à la puce sur les MÊMES images légères — [ms ×10, nombre] × (synchrones, 2D, envois), puis la somme des loops (ms ×10) ; nombre d'images = c.SRn */ /* (lot MESURE-RAFALES) la référence des sous-tranches (c.SR) */
