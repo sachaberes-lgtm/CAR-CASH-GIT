@@ -387,6 +387,7 @@ function* prebJob(sd,W){yield* pisteRoute(sd,W);if(PARK.on)return;
   else if(W.piste==='dunes'){W.dunes=prebDunes(sd,W);const a=W.dunes;if(a){yield;const K9=DN_AV_MON?Object.keys(DN_MOD):[];let k9=0;
     while(!a.R){if(jfDirect()||!DN.w)break;while(k9<K9.length&&performance.now()<JF.lim)dnMod(K9[k9++]);yield k9>=K9.length?'attente':undefined;} /* (2026-11-13) plus rien à faire ici : 'attente' (la tranche rend la main, voir prebDecorG) */ /* (2026-11-01) en attendant le travailleur : les modèles des monuments, un par un */
     if(a.R)while(!dnMonuPas(a))yield;}}} /* (2026-11-01) puis LES MONUMENTS D'AVANCE (voir dnMonuAvanceG) */ // (2026-10-24) LES DUNES D'AVANCE : la préparation puis le calcul du monde chez le travailleur, attendu image après image (voir prebDunes)
+const PREB_TR9=+((/[?&]prebtr=([\d.]+)/.exec(location.search)||[])[1])||0;
 const PREB_PISTES=['','jade','canyon','banquise','grotte','dunes']; // les pistes dont on sait ce que la génération écrit (prebChampsDe) — une map NEUVE n'est pas bâtie d'avance tant qu'elle n'y est pas
 function prebPart(c){ // on commence la piste d'en face
   const W=pisteTravail(c);
@@ -399,6 +400,7 @@ function prebPart(c){ // on commence la piste d'en face
   PREB.fait=false;PREB.prend=false;PREB.t0=performance.now();PREB.tFin=0;PREB.cpu=0;PREB.img=0;PREB.jadeM=null;
   PREB.g=prebJob(PREB.sd,W);PREB.mem=rmPrend(); /* (lot portv, 2e tour) la mémoire des routes avant ce travail : remise s'il est annulé (route-memoire.js) */if(RV.on)rvRef(c,W,PREB.sd,'avance');} /* (lot portv) RV : la même route d'un trait, aux mêmes entrées (mémoire des grottes comprise), pour la comparer à celle bâtie en tranches */
 function prebTravaille(lim){ // une tranche de travail, jusqu'à l'échéance lim (Infinity : jusqu'au bout)
+  if(PREB_TR9&&lim!==Infinity)lim=performance.now()+PREB_TR9; /* (2026-12-13, opti-grotte) `?prebtr=0.3` (banc) : toutes les tranches réduites à presque rien — une tranche mesurée = le plus long morceau sans rendez-vous qui commence là (outils/banc-grotte-fine/tranches.cjs) */
   const W=PREB.W,g=PREB.g,t0=performance.now();let r=null;
   try{prebAvec(W,function(){const l0=JF.lim;JF.lim=lim;try{if(GV_HORL){let t9=performance.now();do{r=g.next();const t1=performance.now(),d9=t1-t9;t9=t1;if(d9>20&&lim!==Infinity){const P9=PREB.pas||(PREB.pas=[]);P9.push([Math.round(d9),PREB.carte,PREB.img]);if(P9.length>12)P9.shift();}}while(!r.done&&r.value!=='attente'&&t9<lim);} /* (2026-11-12, grande vitesse) UNE horloge par pas au lieu de trois (`?sans=gvhorloge` : trois) — la boucle et ses performance.now() faisaient ~1/3 du pré-bâti de la grotte au profil */
       else do{const t9=performance.now();r=g.next();const d9=performance.now()-t9;if(d9>20&&lim!==Infinity){const P9=PREB.pas||(PREB.pas=[]);P9.push([Math.round(d9),PREB.carte,PREB.img]);if(P9.length>12)P9.shift();}}while(!r.done&&r.value!=='attente'&&performance.now()<lim);}finally{JF.lim=l0;} /* PREB.pas (banc) : les pas de plus de 20 ms */});}
@@ -480,6 +482,17 @@ const PB_CAP=+((/[?&]pbcap=(\d+)/.exec(location.search)||[])[1])||0,PB_CAP_R=3;
      ms (rien ne se dessine dessous). La boîte noire note chaque attente : `portail | attente … ms sous le voile`. */
 const GV_PORT=!/[?&]sans=gvportail\b/.test(location.search);
 Object.assign(PREBF,{voileTrav:60,serpent:.4,voileGros:45,grtRoute:10});const GV_GRT=!/[?&]sans=gvgrotte\b/.test(location.search),GV_VITE=!/[?&]sans=gvvite\b/.test(location.search),GV_HORL=!/[?&]sans=gvhorloge\b/.test(location.search);
+/* ===== LA GROTTE FINE (2026-12-13, opti-grotte — passation/TACHES-PARALLELES.md, tâche 11 : « aucune tranche au-dessus de ~12 ms sur téléphone ») =====
+   MESURÉ (outils/banc-grotte-fine/tranches.cjs, Chrome format iPhone ?tel=1, nuages → grotte en solo, 7 passages) : la pire tranche de pré-bâti d'une image en course
+   faisait 13 à 24 ms. Avec des tranches réduites à presque rien (`?prebtr=0.3`), elle tombe à 5-10 ms : les morceaux SANS rendez-vous du pré-bâti (le tracé, `pente`,
+   les décors d'un tronçon, l'envoi de la grille au travailleur) font au plus ~7 ms à chaud, ~10 à froid. Le reste, c'était le BUDGET : 10 ms tant que la route n'est pas
+   partie au travailleur (PREBF.grtRoute), jusqu'à 16 ms quand le travail se croit en retard — plus le morceau qui déborde de l'échéance. Sur TÉLÉPHONE (ALLEGE), la
+   tranche de la grotte est plafonnée à GRTF.tr ms (6) — sauf à moins de GRTF.urg s (3) du portail, où la règle d'avant reprend (mieux vaut une image lourde qu'un bloc au
+   passage). La grotte part 75 s avant le portail et ne coûte que ~0,5-0,7 s de calcul au fil principal (le creusement est au travailleur) : la marge reste large. Rien sous
+   le voile (rien ne s'y dessine), rien en pause, rien sur l'ordinateur. `?sans=grottefine` = comme avant. */
+const GRT_FINE=!!ALLEGE&&!/[?&]sans=[^&]*\bgrottefine\b/.test(location.search),GRTF={tr:6,urg:3,n:0};
+function grtFine(u,r9){if(GRT_FINE&&u>GRTF.tr&&r9>GRTF.urg&&PREB.W&&PREB.W.piste==='grotte'){GRTF.n++;return GRTF.tr;}return u;} /* GRTF.n : les tranches rabotées (dbgGrotteFine) */
+window.dbgGrotteFine=function(){return {on:GRT_FINE,tr:GRTF.tr,urg:GRTF.urg,rabotees:GRTF.n};};
 function prebAttendTravailleur(){try{return !!(GRW.cur&&!GRW.cur.fini&&!GRW.cur.echec&&!GRW.cur.annule);}catch(e){return false;}}
 function prebRetient(tok,suite,vol){ /* le passage du portail : le travail d'avance n'est pas fini → il se poursuit par tranches DERRIÈRE LE VOILE (la caisse est tenue, PORTV.att), puis `suite` fait le passage */
   if(!PREBFIN||!PREB.W||PREB.fait||PREB.dep||PREB.echecs>=3)return false;
@@ -578,8 +591,8 @@ function prebTick0(now){ // à chaque image (fin de loop) : commencer, vérifier
      sa route bâtie ; tant qu'il n'est pas parti, la tranche monte à `PREBF.grtRoute` ms (dans ce que l'image laisse) — le travailleur creuse ensuite EN PARALLÈLE des tranches
      ordinaires. À grande vitesse la grotte part ainsi plusieurs secondes plus tôt vers son travailleur. `?sans=gvgrotte` : comme avant. */
   if(PREBFIN&&GV_GRT&&PREB.W.piste==='grotte'&&!PREB.W.trav){let a9=false;try{a9=GRW.on&&!GRW.cur;if(GRW.cur)PREB.W.trav=true;}catch(e){}
-    if(a9){prebTravaille(performance.now()+(PORTV_ON&&pvLent()?prebTranche(tr,r9):Math.max(prebTranche(tr,r9),Math.min(PREBF.grtRoute,24-tr)))); /* (lot portv) à 20 i/s ou moins, la route de la grotte suit la tranche plafonnée (elle grandit seule si le reste l'exige) */if(PREB.fait&&!PREB.dep)PREB_CPU[PREB.t.carte]=PREB.cpu;return;}}
-  if(PREBFIN){prebTravaille(performance.now()+prebTranche(tr,r9));if(PREB.fait&&!PREB.dep)PREB_CPU[PREB.t.carte]=PREB.cpu;return;} /* (2026-11-07) LA TRANCHE PLAFONNÉE — voir LE PRÉ-BÂTI LISSÉ */
+    if(a9){prebTravaille(performance.now()+grtFine(PORTV_ON&&pvLent()?prebTranche(tr,r9):Math.max(prebTranche(tr,r9),Math.min(PREBF.grtRoute,24-tr)),r9)); /* (lot portv) à 20 i/s ou moins, la route de la grotte suit la tranche plafonnée (elle grandit seule si le reste l'exige) */if(PREB.fait&&!PREB.dep)PREB_CPU[PREB.t.carte]=PREB.cpu;return;}}
+  if(PREBFIN){prebTravaille(performance.now()+grtFine(prebTranche(tr,r9),r9));if(PREB.fait&&!PREB.dep)PREB_CPU[PREB.t.carte]=PREB.cpu;return;} /* (2026-11-07) LA TRANCHE PLAFONNÉE — voir LE PRÉ-BÂTI LISSÉ */
   prebTravaille(performance.now()+Math.max(u9,3,Math.min(6,14-tr)));
   if(PREB.fait&&!PREB.dep)PREB_CPU[PREB.t.carte]=PREB.cpu;}
 const PREB_CPU={},PREB_CPU_DEF={grotte:8000,jade:2500}; /* (ms de calcul) la dernière préparation d'avance de chaque map, en tranches — et une estimation large avant la 1re */
