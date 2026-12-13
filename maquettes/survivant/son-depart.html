@@ -61,7 +61,7 @@ kbd{font:400 9px 'PS2P',monospace;background:#05060f;border:2px solid #3b347a;pa
   </div>
 
   <h2>1 · TOUT LE DÉPART, AU BON RYTHME</h2>
-  <p class="note">Présentation courte, 5 feux (un par seconde), puis le GO. NITRO est tenue toute seule au bon moment.</p>
+  <p class="note">Les moteurs démarrent (la piste se charge), présentation courte, 5 feux (un par seconde), puis le GO. NITRO est tenue toute seule au bon moment.</p>
   <div class="rang">
     <button class="grand" data-seq="parfait">DÉPART PARFAIT<small>NITRO tenue dès le 3e feu</small></button>
     <button class="or" data-seq="bon">DÉPART BON<small>NITRO tenue au 5e feu</small></button>
@@ -86,7 +86,8 @@ kbd{font:400 9px 'PS2P',monospace;background:#05060f;border:2px solid #3b347a;pa
 
   <h2>4 · UN SON À LA FOIS</h2>
   <div class="rang">
-    <button data-ev="presentation">PRÉSENTATION<small>l'ambiance de la grille</small></button>
+    <button data-ev="moteurs">LES MOTEURS DÉMARRENT<small>pendant que la piste se charge</small></button>
+    <button data-ev="presentation">PRÉSENTATION<small>la grille chauffe : coups de gaz</small></button>
     <button data-ev="plan" data-x="tour">PLAN<small>coupe de caméra</small></button>
     <button data-ev="figure" data-x="0">TOUPIE</button>
     <button data-ev="figure" data-x="1">TONNEAU</button>
@@ -165,7 +166,8 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
   /* ----- un événement du contrat, et ce qu'il montre à l'écran ----- */
   const ev=function(nom,x){
     D.son(nom,x); note(nom+(x!=null?' '+x:''));
-    if(nom==='presentation'){ FEUX.forEach(function(f){ f.classList.remove('on'); }); P.feu=0; e.avant=true; dit('PRÉSENTATION','Les voitures alignées, les plans de caméra.'); }
+    if(nom==='moteurs')dit('LES MOTEURS DÉMARRENT','La piste se charge : la grille tourne et chauffe.');
+    else if(nom==='presentation'){ FEUX.forEach(function(f){ f.classList.remove('on'); }); P.feu=0; e.avant=true; dit('PRÉSENTATION','Les voitures alignées, les plans de caméra.'); }
     else if(nom==='plan')dit('PLAN '+x,'Coupe franche de caméra.');
     else if(nom==='feu'){ P.feu=x; e.avant=true; FEUX.forEach(function(f,i){ f.classList.toggle('on',i<x); }); dit('FEU '+x,x<3?'Trop tôt pour NITRO.':x===3?'Maintenant : tiens NITRO.':'Tiens NITRO.'); }
     else if(nom==='faux')dit('FAUX DÉPART','NITRO avant le 3e feu : le moteur s\'étouffe.');
@@ -177,12 +179,13 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
   };
 
   /* ----- le déroulé d'un départ : [seconde, action] ; NITRO tenue par la page (auto) ou par toi (moi) ----- */
-  const T_FEU1=6.2, T_GO=T_FEU1+4.9;
+  const T_PRE=3.4, T_FEU1=T_PRE+6.2, T_GO=T_FEU1+4.9; /* (2026-12-13) les moteurs démarrent d'abord : 3,4 s de « chargement » */
   const sequence=function(mode){
     ev('fin'); P.seq=[]; P.i=0; P.t0=performance.now(); P.moi=mode==='moi'; P.appui=0; P.faux=false; P.autoA=-1; P.autoB=-1;
     const S=P.seq, a=function(t,f){ S.push([t,f]); };
-    a(0,function(){ ev('presentation'); });
-    a(2.0,function(){ ev('plan',1); }); a(3.3,function(){ ev('plan',2); }); a(4.6,function(){ ev('plan',3); });
+    a(0,function(){ ev('moteurs'); });
+    a(T_PRE,function(){ ev('presentation'); });
+    a(T_PRE+2.0,function(){ ev('plan',1); }); a(T_PRE+3.3,function(){ ev('plan',2); }); a(T_PRE+4.6,function(){ ev('plan',3); });
     for(let i=1;i<=5;i++)a(T_FEU1+i-1,function(){ ev('feu',i); });
     if(mode==='parfait'){ P.autoA=T_FEU1+2.12; P.autoB=T_GO; }
     else if(mode==='bon'){ P.autoA=T_FEU1+4.1; P.autoB=T_GO; }

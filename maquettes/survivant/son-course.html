@@ -115,13 +115,11 @@ input[type=range]{width:260px;accent-color:#ff8a3c}
   </div>
 
   <h2>LE PODIUM</h2>
-  <p class="note">Le sol gronde, les trois blocs sortent du sol (3e, 2e, 1er), puis les confettis et le plan large. Ma fanfare part quand MON bloc arrive.</p>
+  <p class="note">Seulement quand je gagne. Le sol gronde, les blocs du 3e et du 2e sortent, puis le mien : la victoire, les confettis, les feux d'artifice, et le plan large. Perdu : pas de podium, la fin sonne tout de suite avec le classement (les boutons « FIN » plus haut).</p>
   <div class="rang">
     <button class="or" data-s="podiumJoue" data-o='{"place":1,"n":6}'>LE PODIUM : JE GAGNE<small>10 secondes — la victoire sur le bloc du 1er</small></button>
-    <button data-s="podiumJoue" data-o='{"place":2,"n":6}'>LE PODIUM : JE SUIS 2e<small>le cha-ching sur mon bloc</small></button>
-    <button data-s="podiumJoue" data-o='{"place":5,"n":6}'>LE PODIUM : JE SUIS 5e<small>la bannière avec le titre</small></button>
-    <button data-s="podiumJoue" data-o='{"place":1,"n":2}'>LE PODIUM À DEUX VOITURES<small>deux blocs, 8 secondes</small></button>
-    <button data-s="podiumJoue" data-o='{"place":2,"n":6,"passe":1300}'>PODIUM PASSÉ D'UN TOUCHER<small>la fanfare part avec le classement</small></button>
+    <button data-s="podiumJoue" data-o='{"place":1,"n":2}'>LE PODIUM À DEUX VOITURES<small>deux blocs, 10 secondes</small></button>
+    <button data-s="podiumJoue" data-o='{"place":1,"n":6,"passe":1300}'>PODIUM PASSÉ D'UN TOUCHER<small>la victoire part avec le classement</small></button>
   </div>
   <div class="rang">
     <button data-s="podium" data-o='{"etape":"monte","rang":2}'>LA PIERRE MONTE</button>
@@ -226,9 +224,9 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
     else if(nom==='couperet3'){ son('couperet',3); plus(1000,function(){ son('couperet',2); }); plus(2000,function(){ son('couperet',1); }); }
     else if(nom==='recherche3'){ son('recherche',true); plus(6000,function(){ son('recherche',false); }); }
     else if(nom==='podiumJoue'){
-      /* le podium, aux instants où le jeu annonce ses étapes (multi-podium.js) : blocs à 0,80 / 2,38 / 4,17 s, plan large à 5,65 s, fin à 9,55 s (à deux voitures : 0,78 / 2,57 / 4,05 / 7,95 s).
+      /* le podium, aux instants où le jeu annonce ses étapes (multi-podium.js) : blocs à 0,8 / 2,2 / 4,2 s, plan large à 7,4 s, fin à 10 s (à deux voitures : pas de bloc du 3e).
          Le grondement du bloc suivant part tout seul (la minuterie du morceau), comme dans le jeu. */
-      const deux=o.n<3, T=deux?[null,780,2570,4050,7950]:[800,2380,4170,5650,9550], ap=function(et,rg){ MULTI.appel('podium',{etape:et,rang:rg||0}); note('podium : '+et+(rg?' '+rg:'')); };
+      const deux=o.n<3, T=deux?[null,2200,4200,7400,10000]:[800,2200,4200,7400,10000], ap=function(et,rg){ MULTI.appel('podium',{etape:et,rang:rg||0}); note('podium : '+et+(rg?' '+rg:'')); };
       podiumRaz(); window.dbgMultiSon('podium',{etape:'debut',rang:o.place,n:o.n}); note('podium : début (je suis '+o.place+(o.place===1?'er':'e')+' sur '+o.n+')');
       if(T[0]!=null)plusP(T[0],function(){ ap('bloc',3); });
       plusP(T[1],function(){ ap('bloc',2); }); plusP(T[2],function(){ ap('bloc',1); ap('confettis',1); }); plusP(T[3],function(){ ap('large'); }); plusP(T[4],function(){ ap('fin'); });
@@ -270,8 +268,7 @@ function sfx(id,o){try{return window.CCSON?window.CCSON.play(id,o):null;}catch(e
       plus(25600,function(){ son('spectateur'); note('voiture : la voiture suivie'); passe(0,4.2,9,7,1,80,false,1.7); });
       plus(27500,function(){ son('suivant',1); });
       plus(28500,function(){ son('elimine',{cause:'chute',vivants:2,prox:.5}); });
-      plus(29800,function(){ son('podium',{etape:'debut',rang:5,n:8}); }); plus(30500,function(){ son('podium',{etape:'bloc',rang:1}); son('podium',{etape:'confettis'}); });
-      plus(31300,function(){ MULTI.appel('podium',{etape:'fin'}); note('fin (podium raccourci : la bannière avec le classement)'); });
+      plus(30300,function(){ son('fin',{rang:5,n:8}); note('fin (je ne gagne pas : pas de podium, la bannière avec le classement)'); });
       plus(31900,function(){ son('jauge',{d:12,prime:0,saut:0}); });
     });
   });
