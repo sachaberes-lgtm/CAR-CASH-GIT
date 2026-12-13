@@ -84,3 +84,10 @@ Ryzen : tâches 6, 7, 12, 13, 14, 17, 18 de `passation/TACHES-PARALLELES.md` (le
 - Tests multi sur la branche finale, chacun seul : pouvoirs 12/12, clients 13/13, bots-traces 17/17 (`passation/VERIF-FINALE-TESTS.md`). Lancés ensemble ils rougissent par saturation du Mac, pas par faute du jeu.
 - Relectures : `presentsur`, `meuteloin`, `murelente`, `guettefruits` sans bug grave.
 - RESTE : rien n'est mesuré sur le vrai iPhone depuis ce soir ; à faire avant de fusionner sur main (avec l'accord de Sacha).
+
+## iPhone 13 Pro, 23 h 51 – 23 h 53 (v1743, app de test CC BANC, Survivant à 8, nuages, midi, chalbat=5)
+| | rendu ms/image | appels | géométries | pire image | i/s |
+|---|---|---|---|---|---|
+| AVEC tout | 4,9 – 6,3 | 113 – 214 | ~685 | 56 – 132 ms | 20 stable |
+| SANS (`&sans=` toute la liste) | 15,9 – 43,5 | 132 – 249 | ~760 | 83 – **572** ms | 11 – 35, irrégulier |
+Rendu ~3× moins cher, plus de gros gel. MAIS les i/s AVEC sont plafonnés à 20 (cad=30) : pas expliqué (chaleur du tel juste après l'installation ? ordre des passes ? `chalbat=5`). À refaire en premier : B puis A, tel froid, sans `chalbat`.
