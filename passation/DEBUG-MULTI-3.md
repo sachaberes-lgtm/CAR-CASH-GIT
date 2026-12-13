@@ -77,3 +77,14 @@ Worktree : `C:\code\CASH-CAR-debug-multi-3`.
   mesuré dans un worktree témoin) : ce n'est pas cette passe. Les max de 46 à 80 m sont les bots qui glissent de leur case vers leur trace au départ.
   À regarder avec la session `bots-realistes`.
 - `clients-reels` : « mort annoncée en moins de 300 ms » rate selon la charge du PC (médiane 0-1 ms, un pic de 1,5 à 5,5 s) ; vert une fois sur trois.
+
+## Optimisation du multi, début (branche `optimisation-multi-3`, v1735), arrêtée à la demande de Sacha (« je fais l'opti ailleurs »)
+Mesure au banc de perf (`outils/multi/banc-perf-multi.cjs`, format iPhone, 7 bots, `--profil=1`). La fonction du multi la plus chère était
+`D.etiquettes` (9,9 ms/s de temps propre), puis `surEcran` des emotes (5,1 ms/s). Leur coût venait surtout de la lecture de `innerWidth` / `innerHeight`
+juste après avoir bougé les étiquettes : la page a un viewport, et le navigateur refait alors sa mise en page sur-le-champ.
+- Les étiquettes des rivaux et les bulles / la bombe des emotes lisent `VP` (la taille gardée du jeu, `rendu/palier-appareil.js`). Après : `D.etiquettes` 3,7 ms/s,
+  `surEcran` sort des 30 plus chères.
+- La bombe et les bulles ne réécrivent leur position que quand elle change d'un pixel. Une bulle expirée est rangée une seule fois.
+- `E.calerCarte` (la place de la carte du pouvoir) mesure une fois par seconde au lieu de quatre.
+- Banc : `--inclus=MULTI.image,loop,…` donne le temps TOTAL passé dans ces fonctions (pas encore mesuré).
+Le temps de script total ne bouge pas de façon mesurable sur ce PC chargé (l'évolution ML à 97 %) : juger sur le temps propre des fonctions.
