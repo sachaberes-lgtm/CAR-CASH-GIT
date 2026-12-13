@@ -1,0 +1,587 @@
+{
+ "carte": "ville",
+ "courses": 14,
+ "sansEngages": 5,
+ "minutesAuSol": 3.29,
+ "raccourcis": [
+  {
+   "graine": 93000043,
+   "image": 6012,
+   "s": 6427,
+   "vitesse": 495.9,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.22,
+   "chocMin": 0.17,
+   "nChocs": 4,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.85 gain91"
+   ],
+   "issue": "MORT dans ce vol",
+   "racineMort": true,
+   "duree_s": 0.15,
+   "capPose": null,
+   "chaine": 1,
+   "cause": "tour"
+  },
+  {
+   "graine": 93000946,
+   "image": 5835,
+   "s": 5496,
+   "vitesse": 484.6,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.23,
+   "chocMin": 0.15,
+   "nChocs": 4,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.73 gain81"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 3.5,
+   "capPose": 0.08,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93000946,
+   "image": 6129,
+   "s": 7636,
+   "vitesse": 412.4,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.35,
+   "chocMin": 0.23,
+   "nChocs": 4,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@2.33 gain110"
+   ],
+   "issue": "MORT dans ce vol",
+   "racineMort": true,
+   "duree_s": 0.2,
+   "capPose": null,
+   "chaine": 1,
+   "cause": "tour"
+  },
+  {
+   "graine": 93001118,
+   "image": 933,
+   "s": 1563,
+   "vitesse": 130,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.63,
+   "chocMin": 0.3,
+   "nChocs": 2,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.2 gain16",
+    "viser:pose@2.58 gain1271",
+    "viserPlane:pose@2.08 gain1275"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 2.35,
+   "capPose": 0.42,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93001118,
+   "image": 1131,
+   "s": 1955,
+   "vitesse": 78.9,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.73,
+   "chocMin": null,
+   "nChocs": 0,
+   "nRayons": 5,
+   "promis": [
+    "viser:pose@1.85 gain1241",
+    "viserPlane:pose@1.5 gain1241"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 1.55,
+   "capPose": 0.07,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93001118,
+   "image": 2436,
+   "s": 5788,
+   "vitesse": 105.2,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.62,
+   "chocMin": 2.12,
+   "nChocs": 2,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.42 gain9",
+    "viser:pose@2.33 gain88",
+    "viserPlane:pose@1.93 gain87"
+   ],
+   "issue": "pose, 1 rebond(s), tenue",
+   "racineMort": false,
+   "duree_s": 2,
+   "capPose": -0.56,
+   "chaine": 2,
+   "cause": null
+  },
+  {
+   "graine": 93001118,
+   "image": 2613,
+   "s": 6245,
+   "vitesse": 151.1,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.65,
+   "chocMin": 0.47,
+   "nChocs": 2,
+   "nRayons": 3,
+   "promis": [
+    "versRoute:portail@3.47"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 3.25,
+   "capPose": 0,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93001118,
+   "image": 8793,
+   "s": 1526,
+   "vitesse": 481.8,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.22,
+   "chocMin": 0.88,
+   "nChocs": 3,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.85 gain89",
+    "viser:pose@0.8 gain17"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 0.85,
+   "capPose": 0.08,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93001118,
+   "image": 9354,
+   "s": 6200,
+   "vitesse": 525,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.33,
+   "chocMin": 0.18,
+   "nChocs": 4,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.67 gain97"
+   ],
+   "issue": "MORT dans ce vol",
+   "racineMort": true,
+   "duree_s": 0.13,
+   "capPose": null,
+   "chaine": 1,
+   "cause": "tour"
+  },
+  {
+   "graine": 93001247,
+   "image": 7116,
+   "s": 7741,
+   "vitesse": 487.5,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.33,
+   "chocMin": 0.13,
+   "nChocs": 3,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@2.25 gain124",
+    "viser:pose@0.98 gain35"
+   ],
+   "issue": "MORT apres 1 rebond(s)",
+   "racineMort": true,
+   "duree_s": 0.85,
+   "capPose": 0.74,
+   "chaine": 2,
+   "cause": "tour"
+  },
+  {
+   "graine": 93001333,
+   "image": 678,
+   "s": 1000,
+   "vitesse": 129.2,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.73,
+   "chocMin": 2.57,
+   "nChocs": 1,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.73 gain-7",
+    "viser:pose@1.92 gain1193",
+    "viserPlane:pose@1.77 gain1189"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 2.1,
+   "capPose": -0.49,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93001333,
+   "image": 1191,
+   "s": 3140,
+   "vitesse": 134.5,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.57,
+   "chocMin": 1.05,
+   "nChocs": 2,
+   "nRayons": 5,
+   "promis": [
+    "viser:pose@2.73 gain512",
+    "viserPlane:pose@2.17 gain515"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 2.3,
+   "capPose": 0.68,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93001333,
+   "image": 1923,
+   "s": 5219,
+   "vitesse": 143.6,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.65,
+   "chocMin": null,
+   "nChocs": 0,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.67 gain-14",
+    "viser:portail@2.95",
+    "viserPlane:portail@2.43"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 3.65,
+   "capPose": -0.09,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93001333,
+   "image": 8193,
+   "s": 6954,
+   "vitesse": 505.5,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.38,
+   "chocMin": 0.35,
+   "nChocs": 2,
+   "nRayons": 3,
+   "promis": [
+    "versRoute:portail@3.52"
+   ],
+   "issue": "MORT dans ce vol",
+   "racineMort": true,
+   "duree_s": 12,
+   "capPose": null,
+   "chaine": 1,
+   "cause": "air"
+  },
+  {
+   "graine": 93001763,
+   "image": 4407,
+   "s": 756,
+   "vitesse": 462.3,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.32,
+   "chocMin": 0.92,
+   "nChocs": 2,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@2.47 gain163"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 2.5,
+   "capPose": 0.03,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93001763,
+   "image": 4974,
+   "s": 5526,
+   "vitesse": 552,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.28,
+   "chocMin": 0.12,
+   "nChocs": 2,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.88 gain118"
+   ],
+   "issue": "MORT apres 1 rebond(s)",
+   "racineMort": true,
+   "duree_s": 1.75,
+   "capPose": 0.69,
+   "chaine": 2,
+   "cause": "vide"
+  },
+  {
+   "graine": 93002193,
+   "image": 6783,
+   "s": 4185,
+   "vitesse": 519.4,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.27,
+   "chocMin": 0.13,
+   "nChocs": 4,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.73 gain94"
+   ],
+   "issue": "MORT dans ce vol",
+   "racineMort": true,
+   "duree_s": 0.08,
+   "capPose": null,
+   "chaine": 1,
+   "cause": "tour"
+  },
+  {
+   "graine": 93002580,
+   "image": 8988,
+   "s": 5184,
+   "vitesse": 508.6,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.28,
+   "chocMin": 0.38,
+   "nChocs": 4,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.73 gain81"
+   ],
+   "issue": "MORT dans ce vol",
+   "racineMort": true,
+   "duree_s": 0.72,
+   "capPose": null,
+   "chaine": 1,
+   "cause": "tour"
+  },
+  {
+   "graine": 93002709,
+   "image": 492,
+   "s": 610,
+   "vitesse": 130.9,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.62,
+   "chocMin": 0.63,
+   "nChocs": 2,
+   "nRayons": 7,
+   "promis": [
+    "versRoute:pose@1.65 gain-2",
+    "viser:pose@4.23 gain1454",
+    "viserPlane:pose@3.22 gain1451"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 3.1,
+   "capPose": 0.73,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93002709,
+   "image": 1653,
+   "s": 4646,
+   "vitesse": 135.8,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.53,
+   "chocMin": 1.05,
+   "nChocs": 2,
+   "nRayons": 7,
+   "promis": [
+    "versRoute:pose@0.43 gain10",
+    "viser:pose@1.88 gain1168",
+    "viserPlane:pose@1.27 gain1162",
+    "viser:pose@1.88 gain1167",
+    "viserPlane:pose@1.27 gain1162"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 1.5,
+   "capPose": 0.06,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93002709,
+   "image": 5829,
+   "s": 623,
+   "vitesse": 578.6,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.3,
+   "chocMin": null,
+   "nChocs": 0,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@2.6 gain300",
+    "viser:pose@2.12 gain525",
+    "viserPlane:pose@1.85 gain536"
+   ],
+   "issue": "pose tenue",
+   "racineMort": false,
+   "duree_s": 1.9,
+   "capPose": 0.01,
+   "chaine": 1,
+   "cause": null
+  },
+  {
+   "graine": 93002709,
+   "image": 6216,
+   "s": 3977,
+   "vitesse": 542.7,
+   "dessous": 0,
+   "cote": "gauche",
+   "bord_s": 0.27,
+   "chocMin": 0.6,
+   "nChocs": 4,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.82 gain115"
+   ],
+   "issue": "pose, 1 rebond(s), tenue",
+   "racineMort": false,
+   "duree_s": 0.55,
+   "capPose": -0.36,
+   "chaine": 2,
+   "cause": null
+  },
+  {
+   "graine": 93002709,
+   "image": 6528,
+   "s": 6092,
+   "vitesse": 443.8,
+   "dessous": 0,
+   "cote": "droite",
+   "bord_s": 0.3,
+   "chocMin": 0.27,
+   "nChocs": 2,
+   "nRayons": 5,
+   "promis": [
+    "versRoute:pose@1.73 gain85"
+   ],
+   "issue": "pose, 1 rebond(s), tenue",
+   "racineMort": false,
+   "duree_s": 0.7,
+   "capPose": 0.52,
+   "chaine": 2,
+   "cause": null
+  },
+  {
+   "graine": 93002709,
+   "image": 6759,
+   "s": 7779,
+   "vitesse": 460.4,
+   "dessous": 1,
+   "cote": "droite",
+   "bord_s": 0.33,
+   "chocMin": 0.17,
+   "nChocs": 2,
+   "nRayons": 3,
+   "promis": [
+    "versRoute:pose@2.75 gain4"
+   ],
+   "issue": "MORT dans ce vol",
+   "racineMort": true,
+   "duree_s": 0.12,
+   "capPose": null,
+   "chaine": 1,
+   "cause": "tour"
+  }
+ ],
+ "parTourT": [
+  {
+   "tourT": 0.5,
+   "refuses": 13,
+   "refusesMortels": 9,
+   "gardes": 11,
+   "gardesMortels": 0
+  },
+  {
+   "tourT": 1,
+   "refuses": 17,
+   "refusesMortels": 9,
+   "gardes": 7,
+   "gardesMortels": 0
+  },
+  {
+   "tourT": 1.5,
+   "refuses": 19,
+   "refusesMortels": 9,
+   "gardes": 5,
+   "gardesMortels": 0
+  },
+  {
+   "tourT": 2,
+   "refuses": 19,
+   "refusesMortels": 9,
+   "gardes": 5,
+   "gardesMortels": 0
+  },
+  {
+   "tourT": 3,
+   "refuses": 21,
+   "refusesMortels": 9,
+   "gardes": 3,
+   "gardesMortels": 0
+  }
+ ],
+ "parPromesse": {
+  "pose sans portail ; choc annonce a moins de 1,5 s": {
+   "engages": 17,
+   "mortels": 8
+  },
+  "pose sans portail ; aucun choc a moins de 1,5 s": {
+   "engages": 4,
+   "mortels": 0
+  },
+  "portail, rayon « vers la route » seul ; choc annonce a moins de 1,5 s": {
+   "engages": 2,
+   "mortels": 1
+  },
+  "portail, par un autre rayon ; aucun choc a moins de 1,5 s": {
+   "engages": 1,
+   "mortels": 0
+  }
+ }
+}

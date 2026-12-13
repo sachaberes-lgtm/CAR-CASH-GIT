@@ -1,0 +1,88 @@
+{
+ "voltige-3": {
+  "graines": 48,
+  "mesures": {
+   "racc": {
+    "pilote": 0.88,
+    "temoin": 0.88,
+    "diff": 0,
+    "ic99": [
+     -0.16,
+     0.16
+    ]
+   },
+   "payees": {
+    "pilote": 2.12,
+    "temoin": 1.89,
+    "diff": 0.23,
+    "ic99": [
+     -0.08,
+     0.53
+    ]
+   },
+   "palier": {
+    "pilote": 6.33,
+    "temoin": 7.54,
+    "diff": -1.21,
+    "ic99": [
+     -2.27,
+     -0.15
+    ]
+   },
+   "mortsVol": {
+    "pilote": 0.88,
+    "temoin": 0.79,
+    "diff": 0.08,
+    "ic99": [
+     -0.05,
+     0.22
+    ]
+   }
+  },
+  "verdict": "coute du palier",
+  "erreurs": 0
+ },
+ "voltige-3-1fig": {
+  "graines": 48,
+  "mesures": {
+   "racc": {
+    "pilote": 0.92,
+    "temoin": 0.88,
+    "diff": 0.04,
+    "ic99": [
+     -0.14,
+     0.21
+    ]
+   },
+   "payees": {
+    "pilote": 2.27,
+    "temoin": 1.89,
+    "diff": 0.38,
+    "ic99": [
+     -0.05,
+     0.81
+    ]
+   },
+   "palier": {
+    "pilote": 6.46,
+    "temoin": 7.54,
+    "diff": -1.08,
+    "ic99": [
+     -2.32,
+     0.16
+    ]
+   },
+   "mortsVol": {
+    "pilote": 0.87,
+    "temoin": 0.79,
+    "diff": 0.08,
+    "ic99": [
+     -0.07,
+     0.23
+    ]
+   }
+  },
+  "verdict": "rien de net",
+  "erreurs": 0
+ }
+}

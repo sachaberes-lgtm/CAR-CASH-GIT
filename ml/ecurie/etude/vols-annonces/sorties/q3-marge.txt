@@ -1,0 +1,6 @@
+== premieres figures des sorties voulues tracees : 30 (marge = air restant - duree restante, a la vue d'avant le 1er appui)
+   marge 0–1.2 s : n 1 ; bascule au reacteur 1 sur 1 (100 %, 21–100) ; morts 0 ; depassement median 3.24
+   marge 1.2–1.6 s : n 5 ; bascule au reacteur 2 sur 5 (40 %, 12–77) ; morts 0 ; depassement median 1.45
+   marge 1.6–2 s : n 11 ; bascule au reacteur 5 sur 11 (45 %, 21–72) ; morts 1 ; depassement median 1.17
+   marge 2–9 s : n 13 ; bascule au reacteur 3 sur 13 (23 %, 8–50) ; morts 0 ; depassement median 0.32
+   marge mediane 1.9 s ; avec bascule 1.78 ; sans 2.07

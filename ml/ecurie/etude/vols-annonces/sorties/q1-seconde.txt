@@ -1,0 +1,39 @@
+== SORTIES VOULUES (V|E), voltige-3 + voltige-8 + voltige-3-1fig : 240 vols ; morts 18 sur 240 (8 %, 5–12) dont jauge vide 0
+   annonce 2.99 s -> vrai 3.75 s ; depassement median 0.73 s (p25 0.26, p75 1.39) ; 1 s de plus : 96 sur 240 (40 %, 34–46)
+   decollage : retard sur l'annonce median -0.02 s (p75 0.04) ; reacteur tenu au decollage 50 sur 240 (21 %, 16–26)
+   hauteur max (pose) 49 m ; ecart a l'axe au plus loin 101.7 m a 0.9 s ; au-dessus de la route a 2.27 s ; puis 1.28 s jusqu'a la pose
+   main en vol : volant exterieur lache a 0.15 s ; part du vol volant exterieur 0.24, vers la route 0.39, reacteur 0.07 ; figures par vol 1.07 (1re a 1.01 s)
+   facons annoncees {"versRoute":238,"viser":2}
+== RACCOURCIS (V|R), les quatre pilotes : 403 vols ; morts 42 sur 403 (10 %, 8–14) dont jauge vide 4
+   annonce 2.57 s -> vrai 2.72 s ; depassement median 0.09 s (p25 -0.25, p75 0.75) ; 1 s de plus : 89 sur 403 (22 %, 18–26)
+   decollage : retard sur l'annonce median -0.01 s (p75 0.04) ; reacteur tenu au decollage 76 sur 403 (19 %, 15–23)
+   hauteur max (pose) 45 m ; ecart a l'axe au plus loin 94.7 m a 0.83 s ; au-dessus de la route a 1.93 s ; puis 0.81 s jusqu'a la pose
+   main en vol : volant exterieur lache a 0.15 s ; part du vol volant exterieur 0.22, vers la route 0.39, reacteur 0.06 ; figures par vol 0.29 (1re a 1.12 s)
+   facons annoncees {"viser":110,"viserPlane":58,"rien":32,"versRoute":198,"plane":5}
+== RACCOURCIS (V|R) hors ville : 229 vols ; morts 14 sur 229 (6 %, 4–10) dont jauge vide 3
+   annonce 2.62 s -> vrai 2.65 s ; depassement median 0.05 s (p25 -0.21, p75 0.48) ; 1 s de plus : 40 sur 229 (17 %, 13–23)
+   decollage : retard sur l'annonce median -0.02 s (p75 0.03) ; reacteur tenu au decollage 50 sur 229 (22 %, 17–28)
+   hauteur max (pose) 43 m ; ecart a l'axe au plus loin 99.6 m a 0.83 s ; au-dessus de la route a 1.87 s ; puis 0.83 s jusqu'a la pose
+   main en vol : volant exterieur lache a 0.15 s ; part du vol volant exterieur 0.22, vers la route 0.37, reacteur 0.05 ; figures par vol 0.3 (1re a 1.1 s)
+   facons annoncees {"viserPlane":23,"rien":26,"versRoute":156,"viser":19,"plane":5}
+
+== DEPASSEMENT DES SORTIES VOULUES, PAR CLASSE (mediane du depassement, n)
+   decollage en retard de plus de 0,2 s : oui 0.6 s (n 3) / non 0.74 s (n 237)
+   au moins une figure : oui 0.8 s (n 207) / non 0.29 s (n 33)
+   deux figures ou plus : oui 1.37 s (n 50) / non 0.59 s (n 190)
+   reacteur plus de 20 % du vol : oui 1.73 s (n 42) / non 0.64 s (n 198)
+   facon annoncee plane (reacteur) : oui null s (n 0) / non 0.73 s (n 240)
+   volant exterieur tenu plus de 0,3 s apres le decollage : oui null s (n 0) / non 0.73 s (n 240)
+   ecart a l'axe au plus loin > 2 demi-largeurs : oui 0.74 s (n 238) / non -0.17 s (n 2)
+   pose loin du centre (|lat| > demi-largeur/2) : oui 0.85 s (n 94) / non 0.65 s (n 146)
+   descente apres le retour > 1 s : oui 0.93 s (n 150) / non 0.36 s (n 90)
+
+== PHASES (sorties voulues, poses, n 217) : au plus loin a 0.9 s, retour au-dessus a 2.25 s, pose a 3.65 s ; annonce 2.98 s
+   aller 0.9 s ; revenir 1.3 s ; descendre 1.21 s ; ecart au plus loin 101.2 m ; hauteur 49 m
+== PHASES (raccourcis hors ville, poses, n 181) : au plus loin a 0.83 s, retour au-dessus a 1.87 s, pose a 2.8 s ; annonce 2.67 s
+   aller 0.83 s ; revenir 1.05 s ; descendre 0.81 s ; ecart au plus loin 100.2 m ; hauteur 47 m
+== DEPASSEMENT SELON L'ANNONCE (sorties voulues)
+   annonce 2.6–2.8 s : n 47 ; depassement median 0.55 ; morts jauge vide 0 sur 47 (0 %, 0–8)
+   annonce 2.8–3 s : n 73 ; depassement median 0.84 ; morts jauge vide 0 sur 73 (0 %, 0–5)
+   annonce 3–3.15 s : n 57 ; depassement median 0.87 ; morts jauge vide 0 sur 57 (0 %, 0–6)
+   annonce 3.15–3.31 s : n 63 ; depassement median 0.83 ; morts jauge vide 0 sur 63 (0 %, 0–6)

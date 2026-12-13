@@ -1,0 +1,142 @@
+{
+ "ville": {
+  "paires": 12,
+  "mesures": {
+   "mur": {
+    "temoin": 0.24096385542168675,
+    "variante": 0.22458692048553552,
+    "rapport": 0.9320357200149725,
+    "ic95": [
+     0.2546416451365243,
+     3.72417125406131
+    ],
+    "ic95_poisson": null,
+    "variante_plus_bas": 4,
+    "variante_plus_haut": 4,
+    "comptes": [
+     5,
+     7
+    ]
+   },
+   "bords": {
+    "temoin": 5.879518072289157,
+    "variante": 4.299235335008823,
+    "rapport": 0.731222403290435,
+    "ic95": [
+     0.5807271811882487,
+     0.8839037706917754
+    ],
+    "ic95_poisson": [
+     0.5678847240579674,
+     0.9422797574287184
+    ],
+    "variante_plus_bas": 10,
+    "variante_plus_haut": 2,
+    "comptes": [
+     122,
+     134
+    ]
+   },
+   "trav": {
+    "temoin": 0.11657258198675816,
+    "variante": 0.0815370314541252,
+    "rapport": 0.6994529079178091,
+    "ic95": [
+     0.5817946996659337,
+     0.8637315059789764
+    ],
+    "ic95_poisson": null,
+    "variante_plus_bas": 10,
+    "variante_plus_haut": 2,
+    "comptes": null
+   },
+   "pieces": {
+    "temoin": 226.6024096385542,
+    "variante": 256.1574247366451,
+    "rapport": 1.130426746764225,
+    "ic95": [
+     0.9557040329448204,
+     1.4003562790477095
+    ],
+    "ic95_poisson": null,
+    "variante_plus_bas": 3,
+    "variante_plus_haut": 9,
+    "comptes": null
+   }
+  },
+  "minutes": [
+   20.75,
+   31.168333333333333
+  ]
+ },
+ "grotte": {
+  "paires": 12,
+  "mesures": {
+   "mur": {
+    "temoin": 0.18886732070720322,
+    "variante": 0.2824360105913504,
+    "rapport": 1.4954202216338135,
+    "ic95": [
+     0.4550162031176645,
+     5.228914672492135
+    ],
+    "ic95_poisson": null,
+    "variante_plus_bas": 3,
+    "variante_plus_haut": 7,
+    "comptes": [
+     6,
+     8
+    ]
+   },
+   "bords": {
+    "temoin": 3.557001206652327,
+    "variante": 4.6954986760812,
+    "rapport": 1.3200722752917957,
+    "ic95": [
+     0.9117456362535101,
+     1.8783816777731674
+    ],
+    "ic95_poisson": [
+     1.019544772925716,
+     1.7116266770642476
+    ],
+    "variante_plus_bas": 3,
+    "variante_plus_haut": 9,
+    "comptes": [
+     113,
+     133
+    ]
+   },
+   "trav": {
+    "temoin": 0.0782574582722922,
+    "variante": 0.07622411421348123,
+    "rapport": 0.974017248915291,
+    "ic95": [
+     0.8378452122985113,
+     1.1109809352603586
+    ],
+    "ic95_poisson": null,
+    "variante_plus_bas": 6,
+    "variante_plus_haut": 6,
+    "comptes": null
+   },
+   "pieces": {
+    "temoin": 234.6046902051309,
+    "variante": 223.54810238305382,
+    "rapport": 0.9528714118528084,
+    "ic95": [
+     0.7785166462005441,
+     1.1147388809387015
+    ],
+    "ic95_poisson": null,
+    "variante_plus_bas": 7,
+    "variante_plus_haut": 5,
+    "comptes": null
+   }
+  },
+  "minutes": [
+   31.76833333333333,
+   28.325000000000003
+  ]
+ }
+}

@@ -1,0 +1,546 @@
+{
+ "format": "banc-resultat-1",
+ "date": "2026-11-28T17:50:04.126Z",
+ "vague": "v001-confirmation-gestes",
+ "numero": 1,
+ "question": "Sur des graines neuves, les pistes du banc d etude du 28/11 tiennent-elles ? bord, bord-slalom, suit et fuir-vite sont juges sur la note F de la selection (palier - 4 E) ; slalom est juge sur E (la distance aux joueurs), avec une garde annoncee ici : un « net » de slalom ne vaudra candidat que si son palier moyen, lu sur toutes ses graines, ne perd pas plus de 0,75 palier sur le temoin.",
+ "epoque": {
+  "courses": "ad6cc000299a",
+  "note": "639a09244a3b"
+ },
+ "temoin": {
+  "genome": "19e3767cc346",
+  "shaPilote": "6d76492dc893f368c66e53324314b209f8c13d9b"
+ },
+ "k": 5,
+ "alphaBras": 0.01,
+ "c": 2.645203,
+ "bras": {
+  "bord": {
+   "critere": {
+    "type": "F",
+    "sens": "haut"
+   },
+   "verdict": "futilite",
+   "regard": 4,
+   "graines": 96,
+   "m": 96,
+   "d": 0.088141,
+   "se": 0.324315,
+   "z": 0.271776,
+   "borne": 3.740882,
+   "biaiseParLArret": false,
+   "dPremier": 0.71859,
+   "sePremier": 0.580229,
+   "candidat": false,
+   "f": 0.489583,
+   "identiques": 49,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 96,
+    "dPalier": -0.104167,
+    "se_dPalier": 0.292987,
+    "dF": 0.088141,
+    "se_dF": 0.349939,
+    "dE": -0.048077,
+    "se_dE": 0.024555,
+    "f": 0.489583,
+    "partVuesDifferentes": 0.489583,
+    "compteurs": {
+     "bras": {
+      "bordOn": {
+       "moyenneParCourse": 7.489583,
+       "partGrainesPlusDeZero": 0.489583
+      }
+     },
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 25,
+       "eau": 4,
+       "lave": 1,
+       "paroi": 7,
+       "pic": 6,
+       "roche": 17,
+       "tour": 29,
+       "vide": 13
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 17,
+       "canyon": 1,
+       "eau": 2,
+       "lave": 2,
+       "paroi": 11,
+       "pic": 10,
+       "roche": 19,
+       "tour": 25,
+       "vide": 18
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 118.567708,
+     "temoin": 119.227083
+    },
+    "palier": {
+     "bras": 6.520833,
+     "temoin": 6.625
+    },
+    "cartes": {
+     "bras": {
+      "jade": 42,
+      "ville": 52,
+      "grotte": 44,
+      "nuages": 36,
+      "espace": 34,
+      "canyon": 8
+     },
+     "temoin": {
+      "jade": 44,
+      "ville": 49,
+      "grotte": 46,
+      "nuages": 33,
+      "espace": 30,
+      "canyon": 10
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.0625,
+     "temoin": 0.09375
+    }
+   }
+  },
+  "slalom": {
+   "critere": {
+    "type": "E",
+    "sens": "bas"
+   },
+   "verdict": "net-aide",
+   "regard": 6,
+   "graines": 144,
+   "m": 144,
+   "d": -0.129231,
+   "se": 0.034028,
+   "z": -3.797817,
+   "borne": 3.054417,
+   "biaiseParLArret": true,
+   "dPremier": -0.038846,
+   "sePremier": 0.059418,
+   "candidat": true,
+   "f": 0.993056,
+   "identiques": 1,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 144,
+    "dPalier": -0.8125,
+    "se_dPalier": 0.363121,
+    "dF": -0.295577,
+    "se_dF": 0.407841,
+    "dE": -0.129231,
+    "se_dE": 0.03471,
+    "f": 0.993056,
+    "partVuesDifferentes": 0.993056,
+    "compteurs": {
+     "bras": {
+      "slalomOn": {
+       "moyenneParCourse": 503.277778,
+       "partGrainesPlusDeZero": 0.993056
+      }
+     },
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 38,
+       "canyon": 2,
+       "lave": 2,
+       "paroi": 18,
+       "pic": 5,
+       "roche": 40,
+       "tour": 30,
+       "vide": 14
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 25,
+       "canyon": 1,
+       "eau": 3,
+       "lave": 2,
+       "paroi": 24,
+       "pic": 13,
+       "roche": 30,
+       "tour": 33,
+       "vide": 25
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 118.777778,
+     "temoin": 119.490972
+    },
+    "palier": {
+     "bras": 5.847222,
+     "temoin": 6.659722
+    },
+    "cartes": {
+     "bras": {
+      "jade": 52,
+      "ville": 66,
+      "grotte": 70,
+      "espace": 45,
+      "nuages": 51,
+      "canyon": 19
+     },
+     "temoin": {
+      "jade": 64,
+      "ville": 66,
+      "grotte": 65,
+      "nuages": 50,
+      "espace": 48,
+      "canyon": 23
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.034722,
+     "temoin": 0.083333
+    }
+   }
+  },
+  "bord-slalom": {
+   "critere": {
+    "type": "F",
+    "sens": "haut"
+   },
+   "verdict": "futilite",
+   "regard": 2,
+   "graines": 48,
+   "m": 48,
+   "d": 0.284744,
+   "se": 0.7456,
+   "z": 0.381899,
+   "borne": 5.290406,
+   "biaiseParLArret": false,
+   "dPremier": -0.109359,
+   "sePremier": 0.881221,
+   "candidat": false,
+   "f": 1,
+   "identiques": 0,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 48,
+    "dPalier": -0.458333,
+    "se_dPalier": 0.619914,
+    "dF": 0.284744,
+    "se_dF": 0.749355,
+    "dE": -0.185769,
+    "se_dE": 0.057115,
+    "f": 1,
+    "partVuesDifferentes": 1,
+    "compteurs": {
+     "bras": {
+      "bordOn": {
+       "moyenneParCourse": 7.041667,
+       "partGrainesPlusDeZero": 0.4375
+      },
+      "slalomOn": {
+       "moyenneParCourse": 472.4375,
+       "partGrainesPlusDeZero": 1
+      }
+     },
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 6,
+       "paroi": 8,
+       "pic": 3,
+       "roche": 18,
+       "tour": 11,
+       "vide": 5
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 9,
+       "canyon": 1,
+       "eau": 2,
+       "lave": 1,
+       "paroi": 6,
+       "pic": 4,
+       "roche": 8,
+       "tour": 11,
+       "vide": 8
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 115.339583,
+     "temoin": 111.04375
+    },
+    "palier": {
+     "bras": 5.8125,
+     "temoin": 6.270833
+    },
+    "cartes": {
+     "bras": {
+      "jade": 17,
+      "ville": 22,
+      "grotte": 25,
+      "espace": 11,
+      "nuages": 17,
+      "canyon": 6
+     },
+     "temoin": {
+      "jade": 21,
+      "ville": 22,
+      "grotte": 23,
+      "nuages": 15,
+      "espace": 10,
+      "canyon": 7
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.0625,
+     "temoin": 0.041667
+    }
+   }
+  },
+  "suit": {
+   "critere": {
+    "type": "F",
+    "sens": "haut"
+   },
+   "verdict": "futilite",
+   "regard": 3,
+   "graines": 72,
+   "m": 72,
+   "d": 0.239231,
+   "se": 0.489149,
+   "z": 0.489075,
+   "borne": 4.319598,
+   "biaiseParLArret": false,
+   "dPremier": 0.494872,
+   "sePremier": 0.861274,
+   "candidat": false,
+   "f": 0.875,
+   "identiques": 9,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 72,
+    "dPalier": 0.25,
+    "se_dPalier": 0.428453,
+    "dF": 0.239231,
+    "se_dF": 0.474883,
+    "dE": 0.002692,
+    "se_dE": 0.030862,
+    "f": 0.875,
+    "partVuesDifferentes": 0.875,
+    "compteurs": {
+     "bras": {
+      "suitOn": {
+       "moyenneParCourse": 49.638889,
+       "partGrainesPlusDeZero": 0.888889
+      },
+      "suitOn.ensuite": {
+       "moyenneParCourse": 137.152778,
+       "partGrainesPlusDeZero": 0.930556
+      }
+     },
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 13,
+       "eau": 3,
+       "glace": 1,
+       "lave": 1,
+       "paroi": 10,
+       "pic": 5,
+       "roche": 20,
+       "tour": 13,
+       "vide": 10
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 11,
+       "canyon": 1,
+       "eau": 2,
+       "lave": 1,
+       "paroi": 9,
+       "pic": 7,
+       "roche": 12,
+       "tour": 18,
+       "vide": 16
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 125.095833,
+     "temoin": 115.380556
+    },
+    "palier": {
+     "bras": 6.708333,
+     "temoin": 6.458333
+    },
+    "cartes": {
+     "bras": {
+      "jade": 36,
+      "ville": 36,
+      "grotte": 39,
+      "espace": 21,
+      "nuages": 27,
+      "canyon": 9
+     },
+     "temoin": {
+      "jade": 33,
+      "ville": 35,
+      "grotte": 32,
+      "nuages": 23,
+      "espace": 21,
+      "canyon": 9
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.055556,
+     "temoin": 0.069444
+    }
+   }
+  },
+  "fuir-vite": {
+   "critere": {
+    "type": "F",
+    "sens": "haut"
+   },
+   "verdict": "futilite",
+   "regard": 2,
+   "graines": 48,
+   "m": 48,
+   "d": 0.024487,
+   "se": 0.286758,
+   "z": 0.085393,
+   "borne": 5.290406,
+   "biaiseParLArret": false,
+   "dPremier": 0.232949,
+   "sePremier": 0.26708,
+   "candidat": false,
+   "f": 0.208333,
+   "identiques": 38,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 48,
+    "dPalier": -0.041667,
+    "se_dPalier": 0.253671,
+    "dF": 0.024487,
+    "se_dF": 0.289728,
+    "dE": -0.016538,
+    "se_dE": 0.015796,
+    "f": 0.208333,
+    "partVuesDifferentes": 0.208333,
+    "compteurs": {
+     "bras": {
+      "fuirVite": {
+       "moyenneParCourse": 0.291667,
+       "partGrainesPlusDeZero": 0.208333
+      }
+     },
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 11,
+       "canyon": 1,
+       "eau": 2,
+       "lave": 1,
+       "paroi": 7,
+       "pic": 5,
+       "roche": 6,
+       "tour": 9,
+       "vide": 7
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 9,
+       "canyon": 1,
+       "eau": 2,
+       "lave": 1,
+       "paroi": 6,
+       "pic": 4,
+       "roche": 8,
+       "tour": 11,
+       "vide": 8
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 110.85,
+     "temoin": 111.04375
+    },
+    "palier": {
+     "bras": 6.229167,
+     "temoin": 6.270833
+    },
+    "cartes": {
+     "bras": {
+      "jade": 21,
+      "ville": 22,
+      "grotte": 22,
+      "nuages": 15,
+      "espace": 10,
+      "canyon": 8
+     },
+     "temoin": {
+      "jade": 21,
+      "ville": 22,
+      "grotte": 23,
+      "nuages": 15,
+      "espace": 10,
+      "canyon": 7
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.020833,
+     "temoin": 0.041667
+    }
+   }
+  }
+ },
+ "courses": 552,
+ "nonMesurees": [],
+ "confirmation": false
+}

@@ -1,0 +1,187 @@
+{
+ "date": "2026-11-25T03:12:22.571Z",
+ "fenetre_s": 10,
+ "humains": {
+  "qui": "clavier",
+  "parties": 10,
+  "fenetres": 147,
+  "etalon": 14,
+  "recollees": 2,
+  "doublons": 3
+ },
+ "bot": {
+  "sources": [
+   "note-essai-main-allege-t120-parties.json"
+  ],
+  "parties": 8,
+  "fenetres": 83
+ },
+ "auc": 0.993,
+ "verdict": "DISCERNABLE A COUP SUR",
+ "temoin": {
+  "auc": [
+   0.439,
+   0.534,
+   0.471,
+   0.391,
+   0.467,
+   0.318,
+   0.189,
+   0.414,
+   0.697,
+   0.683,
+   0.654,
+   0.384,
+   0.503,
+   0.497,
+   0.779,
+   0.175,
+   0.607,
+   0.336,
+   0.41,
+   0.414,
+   0.686,
+   0.399,
+   0.628,
+   0.514,
+   0.353,
+   0.29,
+   0.475,
+   0.338,
+   0.716,
+   0.348
+  ],
+  "moyenne": 0.47,
+  "ecart_max": 0.311
+ },
+ "mesures": [
+  {
+   "mesure": "decollages par 10 s",
+   "auc": 0.832,
+   "ecart": 0.332,
+   "z": -3.12,
+   "humains": 1.295,
+   "bot": 0.21
+  },
+  {
+   "mesure": "part du temps en l'air",
+   "auc": 0.841,
+   "ecart": 0.341,
+   "z": -2.84,
+   "humains": 0.283,
+   "bot": 0.04
+  },
+  {
+   "mesure": "vol moyen (s)",
+   "auc": 0.847,
+   "ecart": 0.347,
+   "z": -2.41,
+   "humains": 1.649,
+   "bot": 0.104
+  },
+  {
+   "mesure": "part du temps nitro",
+   "auc": 0.971,
+   "ecart": 0.471,
+   "z": -2.19,
+   "humains": 0.631,
+   "bot": 0.146
+  },
+  {
+   "mesure": "hauteur max (m)",
+   "auc": 0.828,
+   "ecart": 0.328,
+   "z": -2.04,
+   "humains": 56.68,
+   "bot": 1.723
+  },
+  {
+   "mesure": "ondulation (ecart-type de la vitesse laterale / vitesse au sol)",
+   "auc": 0.375,
+   "ecart": 0.125,
+   "z": 1.91,
+   "humains": 0.168,
+   "bot": 0.189
+  },
+  {
+   "mesure": "part du temps pres du bord (> 80 %)",
+   "auc": 0.726,
+   "ecart": 0.226,
+   "z": -1.91,
+   "humains": 0.045,
+   "bot": 0.015
+  },
+  {
+   "mesure": "vitesse : ecart-type / moyenne",
+   "auc": 0.728,
+   "ecart": 0.228,
+   "z": -1.21,
+   "humains": 0.195,
+   "bot": 0.14
+  },
+  {
+   "mesure": "figures par 10 s",
+   "auc": 0.605,
+   "ecart": 0.105,
+   "z": -1.2,
+   "humains": 0.373,
+   "bot": 0
+  },
+  {
+   "mesure": "pieces par seconde",
+   "auc": 0.744,
+   "ecart": 0.244,
+   "z": -1.15,
+   "humains": 7.193,
+   "bot": 3.194
+  },
+  {
+   "mesure": "bascules de nitro par 10 s",
+   "auc": 0.778,
+   "ecart": 0.278,
+   "z": -1.06,
+   "humains": 9.756,
+   "bot": 4.85
+  },
+  {
+   "mesure": "ecart-type de l'ecart",
+   "auc": 0.646,
+   "ecart": 0.146,
+   "z": -0.65,
+   "humains": 0.337,
+   "bot": 0.289
+  },
+  {
+   "mesure": "part du temps en drift",
+   "auc": 0.52,
+   "ecart": 0.02,
+   "z": -0.55,
+   "humains": 0.001,
+   "bot": 0
+  },
+  {
+   "mesure": "acceleration laterale (ecart-type, / vitesse au sol, 1/s)",
+   "auc": 0.68,
+   "ecart": 0.18,
+   "z": -0.38,
+   "humains": 0.693,
+   "bot": 0.586
+  },
+  {
+   "mesure": "ecart au milieu (part de la demi-route)",
+   "auc": 0.631,
+   "ecart": 0.131,
+   "z": -0.23,
+   "humains": 0.287,
+   "bot": 0.243
+  },
+  {
+   "mesure": "changements de cote par seconde",
+   "auc": 0.572,
+   "ecart": 0.072,
+   "z": -0.02,
+   "humains": 0.948,
+   "bot": 0.851
+  }
+ ]
+}

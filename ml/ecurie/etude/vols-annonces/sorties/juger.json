@@ -1,0 +1,194 @@
+{
+ "voltige-marge-20": {
+  "graines": 48,
+  "contreV3": {
+   "payees": {
+    "pilote": 2.34,
+    "autre": 2.62,
+    "diff": -0.27,
+    "ic99": [
+     -0.73,
+     0.18
+    ]
+   },
+   "palier": {
+    "pilote": 6.4,
+    "autre": 6.58,
+    "diff": -0.19,
+    "ic99": [
+     -1.34,
+     0.97
+    ]
+   },
+   "racc": {
+    "pilote": 0.65,
+    "autre": 0.73,
+    "diff": -0.08,
+    "ic99": [
+     -0.24,
+     0.08
+    ]
+   },
+   "mortsVol": {
+    "pilote": 0.77,
+    "autre": 0.74,
+    "diff": 0.04,
+    "ic99": [
+     -0.17,
+     0.24
+    ]
+   }
+  },
+  "contreTemoin": {
+   "payees": {
+    "pilote": 2.34,
+    "autre": 1.96,
+    "diff": 0.38,
+    "ic99": [
+     -0.21,
+     0.97
+    ]
+   },
+   "palier": {
+    "pilote": 6.4,
+    "autre": 7.17,
+    "diff": -0.77,
+    "ic99": [
+     -1.9,
+     0.35
+    ]
+   },
+   "racc": {
+    "pilote": 0.65,
+    "autre": 0.69,
+    "diff": -0.04,
+    "ic99": [
+     -0.25,
+     0.17
+    ]
+   },
+   "mortsVol": {
+    "pilote": 0.77,
+    "autre": 0.74,
+    "diff": 0.04,
+    "ic99": [
+     -0.1,
+     0.17
+    ]
+   }
+  },
+  "sorties": {
+   "pilote": [
+    6,
+    95,
+    47
+   ],
+   "voltige3": [
+    7,
+    88,
+    106
+   ],
+   "fisher": 0.442
+  },
+  "verdictA": "rien de net",
+  "mortsA": "pas montre",
+  "verdictB": "rien de net",
+  "erreurs": 0
+ },
+ "voltige-marge-16": {
+  "graines": 48,
+  "contreV3": {
+   "payees": {
+    "pilote": 2.59,
+    "autre": 2.62,
+    "diff": -0.02,
+    "ic99": [
+     -0.46,
+     0.41
+    ]
+   },
+   "palier": {
+    "pilote": 6.67,
+    "autre": 6.58,
+    "diff": 0.08,
+    "ic99": [
+     -0.75,
+     0.92
+    ]
+   },
+   "racc": {
+    "pilote": 0.73,
+    "autre": 0.73,
+    "diff": -0.01,
+    "ic99": [
+     -0.1,
+     0.09
+    ]
+   },
+   "mortsVol": {
+    "pilote": 0.72,
+    "autre": 0.74,
+    "diff": -0.02,
+    "ic99": [
+     -0.14,
+     0.1
+    ]
+   }
+  },
+  "contreTemoin": {
+   "payees": {
+    "pilote": 2.59,
+    "autre": 1.96,
+    "diff": 0.63,
+    "ic99": [
+     0.05,
+     1.22
+    ]
+   },
+   "palier": {
+    "pilote": 6.67,
+    "autre": 7.17,
+    "diff": -0.5,
+    "ic99": [
+     -1.78,
+     0.78
+    ]
+   },
+   "racc": {
+    "pilote": 0.73,
+    "autre": 0.69,
+    "diff": 0.04,
+    "ic99": [
+     -0.16,
+     0.24
+    ]
+   },
+   "mortsVol": {
+    "pilote": 0.72,
+    "autre": 0.74,
+    "diff": -0.02,
+    "ic99": [
+     -0.13,
+     0.09
+    ]
+   }
+  },
+  "sorties": {
+   "pilote": [
+    5,
+    91,
+    71
+   ],
+   "voltige3": [
+    7,
+    88,
+    106
+   ],
+   "fisher": 0.36
+  },
+  "verdictA": "rien de net",
+  "mortsA": "pas montre",
+  "verdictB": "passe",
+  "erreurs": 0
+ }
+}

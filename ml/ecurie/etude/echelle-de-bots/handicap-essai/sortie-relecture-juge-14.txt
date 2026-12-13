@@ -1,0 +1,31 @@
+LA RELECTURE DU JUGE — 2026-11-28 17:57 (temps universel) ; juge extrait de ml/bot/discerner.js, troncature faite ici
+exports lus : cashcar-parties-2026-11-23-1950.json, cashcar-parties-2026-11-23-2020.json, cashcar-parties-2026-11-24-11-05.json, cashcar-parties-2026-11-24-1213.json ; partiesJoueurs : 14 parties (3 doublons, 2 recollees, 2 ecartees)
+  seance Sacha-2026-11-23T19:29 : Sacha, 5 parties, version(s) 60aa15e, export(s) cashcar-parties-2026-11-23-1950.json ; durees 194 63 545 65 170 s ; pas median 0.1100 0.1100 0.1100 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45 0/45 0/45 0/45
+  seance Sacha-2026-11-23T20:15 : Sacha, 3 parties, version(s) 60aa15e, export(s) cashcar-parties-2026-11-23-2020.json ; durees 153 52 157 s ; pas median 0.1100 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45 0/45
+  seance Leo-2026-11-24T10:46 : Leo, 4 parties, version(s) ccdca9b, export(s) cashcar-parties-2026-11-24-11-05.json ; durees 130 237 14 262 s ; pas median 0.1100 0.1100 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45 0/45 0/45
+  seance Sacha-2026-11-24T12:05 : Sacha, 2 parties, version(s) ccdca9b, export(s) cashcar-parties-2026-11-24-1213.json ; durees 12 396 s ; pas median 0.1100 0.1100 s ; 1er echantillon (t s, km/h) 0/45 0/45
+lot c0025 : 40 courses du tri (choisies : paliers 4 a 8) ; pas median 0.1 s (de 0.1 a 0.11) ; joueurs 0.11 s ; 1er echantillon c0025 (t, km/h) 0/46 0/46 0/46 0/46 0/46 ; version LOCALE
+
+===== T = 60 s =====
+Sacha : 10 parties, seances 5 + 3 + 2 ; 1 partages ; W = [60aa15e 5p | 5p] 0.772
+  W : mediane 0.772, min 0.772, max 0.772 ; |AUC(A|B)-AUC(B|A)| au plus 0
+  200 coupes au hasard (5 | 5, seances melangees) : moyenne 0.434, q05 0.198, q95 0.738 ; mediane de W au-dessus de 99 % des coupes
+  stabilite (une partie retiree, 0 fois) : max(W) de Infinity a -Infinity ; mediane de W de Infinity a -Infinity ; partages restants 
+  B1 c0025 (2 partages orientes, 60 tirages chacun) : AUC_v mediane 0.863 [de 0.858 a 0.869] ; Delta mediane 0.091 [etendue 0.086 ; 0.097] ; AUC_v <= max(W) 0/2 ; AUC_v > AUC_w 2/2 -> aucun verdict
+  largeur des tirages d'un partage (q05-q95 de AUC_v), mediane 0.15
+  juge entier : Sacha (10) contre c0025 (40) 0.908 ; Sacha contre Leo (4) 0.971
+  juge a UNE mesure, Sacha contre c0025 (les 5 plus fortes) : part du temps en drift 0.195 ; bascules de nitro par 10 s 0.716 ; changements de cote par seconde 0.685 ; ondulation 0.671 ; part du temps nitro 0.664
+  la version : 60aa15e | 60aa15e+ccdca9b 0.772
+
+===== T = 120 s =====
+Sacha : 10 parties, seances 5 + 3 + 2 ; 1 partages ; W = [60aa15e 5p | 5p] 0.681
+  W : mediane 0.681, min 0.681, max 0.681 ; |AUC(A|B)-AUC(B|A)| au plus 0
+  200 coupes au hasard (5 | 5, seances melangees) : moyenne 0.463, q05 0.281, q95 0.681 ; mediane de W au-dessus de 96 % des coupes
+  stabilite (une partie retiree, 0 fois) : max(W) de Infinity a -Infinity ; mediane de W de Infinity a -Infinity ; partages restants 
+  B1 c0025 (2 partages orientes, 60 tirages chacun) : AUC_v mediane 0.844 [de 0.791 a 0.897] ; Delta mediane 0.163 [etendue 0.11 ; 0.215] ; AUC_v <= max(W) 0/2 ; AUC_v > AUC_w 2/2 -> aucun verdict
+  largeur des tirages d'un partage (q05-q95 de AUC_v), mediane 0.112
+  juge entier : Sacha (10) contre c0025 (40) 0.909 ; Sacha contre Leo (4) 0.929
+  juge a UNE mesure, Sacha contre c0025 (les 5 plus fortes) : part du temps nitro 0.709 ; acceleration laterale 0.346 ; ondulation 0.651 ; changements de cote par seconde 0.644 ; hauteur max 0.63
+  la version : 60aa15e | 60aa15e+ccdca9b 0.681
+
+calcul : 39 s

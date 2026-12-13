@@ -348,9 +348,9 @@ function objRenderV2(el){const flot9=!/[?&]mort=ancien\b/.test(location.search);
         pose=function(k){const e=1-Math.pow(1-k,3);i.style.width=(W0+(W1-W0)*e).toFixed(2)+'%';const x=q.a+(q.v-q.a)*e;b.innerHTML=m2Prog(q.m,iv?Math.round(x):x,q.t);};
       if(!go){pose(1);return;}pose(0);
       setTimeout(function(){const t0=performance.now();(function f(){if(!i.isConnected)return;const k=Math.min(1,(performance.now()-t0)/1000);pose(k);if(k<1)requestAnimationFrame(f);else{i.classList.add('m6Fin');}})();},1450+j*200);});
-    if(go&&el.querySelector('.obM6'))setTimeout(function(){try{if(started&&gameOver&&overlay.style.display!=='none'&&el.isConnected)sfx('ui.jauge');}catch(e){}},1450);
+    if(go&&el.querySelector('.obM6'))setTimeout(function(){try{if(started&&gameOver&&overlay.style.display!=='none'&&el.isConnected&&!multiCache())sfx('ui.jauge');}catch(e){}},1450);
     m2RevAuto(3000);return;}
-  if(bars.length&&!REDUCED_MOTION&&TCTL.mortT&&objRenderV2._k!==TCTL.mortT){objRenderV2._k=TCTL.mortT;setTimeout(function(){try{if(started&&gameOver&&overlay.style.display!=='none'&&el.isConnected)sfx('ui.jauge');}catch(e){}},520);}
+  if(bars.length&&!REDUCED_MOTION&&TCTL.mortT&&objRenderV2._k!==TCTL.mortT){objRenderV2._k=TCTL.mortT;setTimeout(function(){try{if(started&&gameOver&&overlay.style.display!=='none'&&el.isConnected&&!multiCache())sfx('ui.jauge');}catch(e){}},520);}
   setTimeout(function(){requestAnimationFrame(function(){bars.forEach(function(i){i.style.width=i.getAttribute('data-w')+'%';});});},REDUCED_MOTION?0:520);
   m2RevAuto(1400);} // une SECRÈTE trouvée pendant la partie : sa révélation, par-dessus l'écran de mort
 /* ===== LES MISSIONS v2 — LA BOUTIQUE ET LE GARAGE (2026-10-16, Sacha : « une voiture ou un habillage qui se gagne par mission affiche, à
@@ -406,42 +406,47 @@ document.addEventListener('click',function(e){const t=e.target&&e.target.closest
    ===== L'AVANT-PREMIÈRE (2026-11-05, Sacha : « plus la voiture débloquée est rare, plus il doit y avoir une animation stylée ; les bandes à
    l'arrière en mode le cirque, c'est pas stylé ; beaucoup plus épique, beaucoup plus solennel ») =====
    Une avant-première dans le noir, en six temps ; plus la caisse est rare, plus la scène en joue (M2RV_PAL : commune 0 · rare 1 · épique 2 ·
-   légendaire 3 · mythique 4 · infinie 5 ; M2RV_T dit ce que chaque palier ajoute). Les secrètes donnent aujourd'hui des RARES et des
+   légendaire 3 · infinie 4 ; M2RV_T dit ce que chaque palier ajoute). Les secrètes donnent aujourd'hui des RARES et des
    ÉPIQUES : ce sont elles qu'on voit le plus, elles ont déjà le noir, les bandes, la charge et les projecteurs ; au-dessus, ça monte :
    1. LE NOIR — l'encre tombe, « MISSION SECRÈTE » entre deux filets ; dès la rare, les bandes du cinéma se ferment (haut et bas).
    2. LA SILHOUETTE — un projecteur grésille et s'allume au-dessus de la caisse, encore NOIRE, cernée d'un liseré à la couleur de sa rareté ;
       de la poussière flotte dans le faisceau.
    3. LA CHARGE (rare et plus) — la caméra avance ; des battements de cœur (1 à 4) font flamber le liseré ; l'énergie converge vers la caisse ;
-      mythique : la foudre frappe à chaque battement ; infinie : les étoiles tournent en spirale vers elle.
+      infinie : les étoiles tournent en spirale vers elle.
    4. L'ÉCLAT — commune : la couleur monte de bas en haut sous une ligne de lumière (la scène d'avant) ; au-dessus : le flash, les ondes, la
       gerbe d'étincelles, la secousse, les bandes qui se rouvrent, et derrière la caisse les PROJECTEURS d'une avant-première qui balaient
       le ciel (ils remplacent les rayons tournants « de cirque »).
    5. LE NOM — la rareté et son logo s'espacent, le NOM tombe et frappe, l'intitulé s'écrit lettre à lettre, RÉCUPÈRE.
    6. LA VIE — la caisse respire, un reflet passe sur la carrosserie ; braises (rare, plus denses à l'épique), pluie d'or et éclats
-      (légendaire), cendres rouges
-      et éclairs lointains (mythique), poussière d'étoiles et projecteurs arc-en-ciel (infinie).
+      (légendaire), poussière d'étoiles et projecteurs arc-en-ciel (infinie).
    La lumière qui bouge vit dans UNE toile 2D (RVX, en `lighter`) ; le reste est en CSS (opacités, transformations). (2026-11-22) Toucher avant la fin ne fait
    plus rien : seul RÉCUPÈRE ferme (voir m2RevFerme) ; Entrée / Espace / Échap aussi. « Réduire les animations » : tout est posé d'un coup, sans toile.
-   VOIR CHAQUE RARETÉ sans rien gagner : `?revelation=legendaire` (commun · rare · epique · legendaire · mythique · infini, ou le nom d'une
-   caisse) — ou dbgRevelation('mythique') à la console. RÉCUPÈRE n'y donne rien.
+   VOIR CHAQUE RARETÉ sans rien gagner : `?revelation=legendaire` (commun · rare · epique · legendaire · infini, ou le nom d'une
+   caisse) — ou dbgRevelation('infini') à la console. RÉCUPÈRE n'y donne rien.
    LA FILE (m2RevFile) : les secrètes réussies dont la caisse n'est pas encore à toi, et déjà au garage (une retirée qui n'est pas encore
    revenue attend). Elle se joue sur l'écran de mort (1,4 s après lui), en ouvrant l'écran MISSIONS, en touchant une secrète qui brille,
    ou à la console (dbgMissions('gagne',id)). Une à la fois ; la suivante enchaîne. */
 const M2REV={on:false,id:null,t:0,demo:false,tm:[],tx:'',n:0,t0:0,btT:0}; /* (2026-11-22) t0 : l'ouverture · btT : l'instant où le bouton RÉCUPÈRE est apparu (voir m2RevFerme) */
 Object.assign(I18N,{'CONTINUER':'CONTINUE'});
-const M2RV_PAL={commun:0,rare:1,exotique:1,epique:2,legendaire:3,mythique:4,infini:5};
+const M2RV_PAL={commun:0,rare:1,exotique:1,epique:2,legendaire:3,infini:4};
 /* par palier : ch = la charge (ms) · bat = ses battements (où, en part de la charge) · on = les ondes · ge = la gerbe · se = la secousse (px) · ph = les projecteurs */
 const M2RV_T=[
   {ch:0,   bat:[],                 on:0,ge:0,  se:0, ph:0},
   {ch:1300,bat:[.4,.8],            on:1,ge:64, se:6, ph:2},
   {ch:1800,bat:[.28,.6,.86],       on:2,ge:96, se:9, ph:3},
   {ch:2200,bat:[.26,.58,.86],      on:2,ge:130,se:11,ph:4},
-  {ch:2300,bat:[.24,.54,.82],      on:2,ge:150,se:14,ph:4},
   {ch:2700,bat:[.2,.43,.64,.86],   on:3,ge:170,se:14,ph:5}];
 const M2RV_ARC=['#ff4d6d','#ffb03a','#ffe85e','#5ee37a','#5ec8ff','#b07dff','#ff8af0'];
 function m2RevFile(){const s=m2Etat();return M2.filter(function(m){return (m.f==='secret'||m.f==='multi')&&!!(m.r&&m.r.car)&&s.ok.indexOf(m.id)>=0&&s.pr.indexOf(m.id)<0&&m2Pret(m.id);}).map(function(m){return m.id;});}
 function m2RevAuto(delai){if(M2REV.on||!m2RevFile().length)return;clearTimeout(M2REV.t);
-  M2REV.t=setTimeout(function(){if(M2REV.on||m2EnC()||m2RevVolet())return;if(m2RevAttend()){m2RevAuto(400);return;}const L=m2RevFile();if(L.length)m2Revele(L[0]);},delai||0);}
+  M2REV.t=setTimeout(function(){if(M2REV.on||m2EnC())return;const mu9=m2RevMulti();if(m2RevVolet()){if(mu9)m2RevAuto(400);return;}if(mu9===2||m2RevAttend()){m2RevAuto(400);return;}const L=m2RevFile();if(L.length)m2Revele(L[0]);},delai||0);}
+/* ===== LA RÉVÉLATION ATTEND AUSSI LE MULTI (2026-12-13, Sacha : « surveille bien tous les sons entre le jeu de base et le multi, il y a plein de bug ») =====
+   La 1re course à plusieurs réussit la mission « LANCE UNE PARTIE MULTIJOUEUR » : la cérémonie de sa caisse s'ouvrait 3 s après la fin, z-index 93, DERRIÈRE le podium et le
+   classement du multi (z-index 2147483000) — invisible, mais son volet, son compte, son GO, son logo, son tampon et ses lettres s'entendaient sous le podium (trace des sons :
+   outils/multi/son-depart-en-jeu.cjs --sons=1), et quand le multi rendait l'écran elle était déjà jouée. m2RevMulti : 2 = le multi tient l'écran (une course à plusieurs finie
+   dont on n'est pas revenu au menu, ou un écran du multi ouvert) : elle attend ; 1 = on revient d'une course à plusieurs : elle repasse aussi sous le volet du retour au menu
+   (qui, en solo, l'annule), et s'ouvre une fois l'accueil rendu ; 0 = le solo, inchangé. */
+function m2RevMulti(){try{const ec9=!!(MULTI.E&&MULTI.E.ouvert);if(!(multiCache()&&started&&gameOver))return ec9?2:0;return (!MENUV.retour||ec9)?2:1;}catch(e){return 0;}}
 /* ===== LA RÉVÉLATION ATTEND SON TOUR (24/10, relecture : « une secrète réussie pendant la partie couvrait l'offre de seconde chance ») =====
    Ouverte 1,4 s après l'écran de fin, plein écran (z-index 95), elle passait PAR-DESSUS la plaque CONTINUER de la seconde chance, qui n'a que
    5,5 s : le joueur regardait la caisse se remplir de couleur pendant que l'offre filait. La machine FINAL SPIN attendait déjà l'offre
@@ -457,7 +462,7 @@ function m2RevScene(i,texte,id,rf){ /* rf : une rareté imposée (l'essai d'un p
   let el=document.getElementById('m2Rev');if(!el){el=document.createElement('div');el.id='m2Rev';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
   const r=rf||carRar(i),ri=rarInfo(r),n=M2RV_PAL[r]!=null?M2RV_PAL[r]:1,lg=ligueDeCaisse(i),P=lg?ligRevT(M2RV_T[n]):M2RV_T[n];M2REV.n=n;M2REV.lg=lg;M2REV.i=i;
   el.style.setProperty('--rc',lg?lg.c:ri.c);el.style.setProperty('--rr',ri.c);el.style.setProperty('--ch',(P.ch||900)+'ms');const hd9=lg?[pxi('trophee'),sansAcc(TR('LIGUE % ATTEINTE')).replace('%',lg.l)]:[pxi('oeil'),sansAcc(TR('MISSION SECRÈTE'))]; /* (2026-12-12) une japonaise des LIGUES : « LIGUE A ATTEINTE » et le trophée, pas « mission secrète » */el.setAttribute('aria-label',hd9[1]);
-  let ph='';for(let k=0;k<P.ph;k++)ph+='<i class="m2RvPhare" style="--k:'+k+';--pc:'+(n===5?M2RV_ARC[(k*3)%7]:'var(--rc)')+'"></i>';
+  let ph='';for(let k=0;k<P.ph;k++)ph+='<i class="m2RvPhare" style="--k:'+k+';--pc:'+(n===4?M2RV_ARC[(k*3)%7]:'var(--rc)')+'"></i>';
   el.innerHTML='<div class="m2RvFond"></div>'
     +'<div class="m2RvCadre"><div class="m2RvBloc"><div class="m2RvHd"><span>'+hd9[0]+' '+hd9[1]+'</span>'+(lg?'<span class="m2RvFeux" aria-hidden="true"><i></i><i></i><i></i></span>':'')+'</div>'
     +'<div class="m2RvScene"><div class="m2RvPhares">'+ph+'</div>'+(lg?ligRevHtml(lg):'')+'<i class="m2RvHalo"></i><i class="m2RvFaisceau"></i><i class="m2RvSol"></i>'
@@ -513,8 +518,7 @@ function m2RevCadre(el){const b=RVX.bx,pc=function(v){return (v*100).toFixed(1)+
 function m2RevBat(el,k,n){ /* un battement de cœur : le liseré flambe, la caisse bat, la caméra frémit */
   el.classList.remove('bat');void el.offsetWidth;el.classList.add('bat');
   if(M2REV.lg){el.classList.add('f'+(k+1));m2RevSon('ui.compte',{vol:2+k});}else m2RevSon('fig.battement',{var:0,st:k*2,vol:2+k}); /* (2026-12-12) les ligues : un battement = un feu du départ */hap(28+k*12);
-  RVX.se=Math.max(RVX.se,2+k*1.5);rvxOnde(0,.55,2,.5);
-  if(n===4&&(!M2REV.lg||k===2)){rvxFoudre(1+(k>0?1:0));m2RevSon('foudre.eclair',{vol:-6+k*2});el.classList.remove('eclair');void el.offsetWidth;el.classList.add('eclair');}}
+  RVX.se=Math.max(RVX.se,2+k*1.5);rvxOnde(0,.55,2,.5);}
 function m2RevEclat(el,n,P){
   el.classList.remove('charge','bat','eclair');el.classList.add('eclat','plein');
   RVX.ch=0;rvxEclat(n,P);
@@ -522,7 +526,6 @@ function m2RevEclat(el,n,P){
   if(n===1){m2RevSon('depart.logo');m2RevSon('ui.debloque',{t:.12});}
   else if(n===2){m2RevSon('combo.sceau',{var:1});m2RevSon('caisse.debloquee',{t:.3});}
   else if(n===3){m2RevSon('depart.logo');m2RevSon('pose.divin',{t:.06});}
-  else if(n===4){m2RevSon('combo.sceau',{var:2});m2RevSon('pose.divin',{t:.12});m2RevSon('foudre.eclair',{vol:-2});}
   else{m2RevSon('frenesie.entre');m2RevSon('pose.divin',{t:.3});}
   hap(n>=3?[60,40,90,50,140]:[40,40,80]);}
 function m2RevNom(el,n){el.classList.add('nom');m2RevSon('ui.tampon',{vol:n>=3?3:0});hap(n>=2?40:20);
@@ -561,8 +564,8 @@ function rvxAl(){try{return !!ALLEGE;}catch(e){return false;}}
 function rvxDemarre(el,n){const R=RVX;R.P.length=0;R.O.length=0;R.F.length=0;R.G.length=0;R.n=n;R.t=0;R.ch=0;R.se=0;R.pou=false;R.vie=false;R.gT=1;R.fT=3;R.last=0;
   R.cv=el.querySelector('.m2RvCv');R.cadre=el.querySelector('.m2RvCadre');R.ph=el.querySelector('.m2RvPh');if(!R.cv||REDUCED_MOTION){R.cv=null;return;}
   R.cx=R.cv.getContext('2d');const rc=getComputedStyle(el).getPropertyValue('--rc').trim()||'#fff';
-  R.col=n===5?M2RV_ARC:n===4?[rc,'#ff8a3d','#ffd0a0']:n===3?[rc,'#fff3c4','#ffb81f']:[rc,'#ffffff'];
-  rvxMesure();if(n===5)rvxEtoiles();if(!R.raf)R.raf=requestAnimationFrame(rvxBoucle);}
+  R.col=n===4?M2RV_ARC:n===3?[rc,'#fff3c4','#ffb81f']:[rc,'#ffffff'];
+  rvxMesure();if(n===4)rvxEtoiles();if(!R.raf)R.raf=requestAnimationFrame(rvxBoucle);}
 function rvxMesure(){const R=RVX;if(!R.cv)return;const W=innerWidth,H=innerHeight,d=Math.min(window.devicePixelRatio||1,rvxAl()?1.5:3); /* (2026-12-10, passe debug Vercel) LA RÉVÉLATION NETTE SUR L'ORDINATEUR : dans la colonne zoomée la densité vaut l'écran × le zoom du cadre (2,27 à 4,5) ; plafonnée à 2, la toile des particules était étirée. Hors ALLEGE elle monte jusqu'à 3 ; le téléphone (ALLEGE : 1,5) est inchangé */
   if(W!==R.W||H!==R.H||d!==R.dpr){R.W=W;R.H=H;R.dpr=d;R.cv.width=Math.round(W*d);R.cv.height=Math.round(H*d);}
   const a=R.ph.getBoundingClientRect(),b=R.cadre.getBoundingClientRect(),x=R.bx;
@@ -581,8 +584,8 @@ function rvxEclat(n,P){const R=RVX;if(!R.cv)return;rvxMesure();
     rvxNe({k:'eti',x:R.x+Math.cos(a)*R.w*.08,y:R.y+Math.sin(a)*R.h*.08,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8-90*k9,v:.7+Math.random()*.9,V:1.6,s:2+Math.random()*2.2,c:q%4?rvxCoul():'#fff'});}
   for(let q=0;q<P.on;q++)rvxOnde(q*.14,.75+q*.2,5-q*1.2,.85-q*.2);
   for(const p of R.P)if(p.k==='eto'){const a=Math.atan2(p.y-R.y,p.x-R.x),v=(500+Math.random()*900)*k9;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;p.lib=1;p.v=Math.min(p.v,1.4);}
-  if(n===3||n===5){const nb=rvxAl()?44:80;for(let q=0;q<nb;q++)rvxNe({k:'or',x:Math.random()*R.W,y:-10-Math.random()*R.H*.7,vx:(Math.random()*2-1)*14,vy:(70+Math.random()*80)*k9,v:9,V:9,
-    s:3+Math.random()*3,a:Math.random()*6.3,w:4+Math.random()*7,c:n===5?M2RV_ARC[q%7]:(q%3?'#ffd75e':q%2?'#fff3c4':'#ffb81f')});}
+  if(n===3||n===4){const nb=rvxAl()?44:80;for(let q=0;q<nb;q++)rvxNe({k:'or',x:Math.random()*R.W,y:-10-Math.random()*R.H*.7,vx:(Math.random()*2-1)*14,vy:(70+Math.random()*80)*k9,v:9,V:9,
+    s:3+Math.random()*3,a:Math.random()*6.3,w:4+Math.random()*7,c:n===4?M2RV_ARC[q%7]:(q%3?'#ffd75e':q%2?'#fff3c4':'#ffb81f')});}
   R.se=P.se;R.vie=true;R.gT=.6;}
 function rvxEtoiles(){const R=RVX,N=rvxAl()?70:120,M=Math.hypot(R.W,R.H)*.55;
   for(let q=0;q<N;q++)R.P.push({k:'eto',r:R.w*.5+Math.random()*M,a:Math.random()*6.2832,om:(.25+Math.random()*.3)*(q%5?1:-1),v:99,V:99,s:1+Math.random()*2,c:M2RV_ARC[q%7],x:0,y:0,vx:0,vy:0});}
@@ -595,12 +598,10 @@ function rvxNaissances(dt){const R=RVX,al=rvxAl();
     let q=taux*dt;while(q>0){if(Math.random()<q){const a=Math.random()*6.2832,d=Math.max(R.W,R.H)*(.32+Math.random()*.3);
       rvxNe({k:'imp',x:R.x+Math.cos(a)*d,y:R.y+Math.sin(a)*d*.75,v:1.6,V:1.6,s:1.5+Math.random()*1.5,c:Math.random()<.35?'#fff':rvxCoul(),sp:120+Math.random()*120});}q-=1;}}
   if(R.vie){
-    if(R.n>=1){let nb=0;for(const p of R.P)if(p.k==='bra')nb++;const cible=al?[0,6,10,12,18,14][R.n]:[0,10,16,20,30,24][R.n];
+    if(R.n>=1){let nb=0;for(const p of R.P)if(p.k==='bra')nb++;const cible=al?[0,6,10,12,14][R.n]:[0,10,16,20,24][R.n];
       if(nb<cible&&Math.random()<dt*9)rvxNe({k:'bra',x:R.x+(Math.random()*2-1)*Math.min(R.W*.48,R.w*1.1),y:R.y+R.h*(.25+Math.random()*.4),vx:0,vy:-(18+Math.random()*44),v:2.6+Math.random()*2.8,V:5,s:2+Math.random()*1.6,c:rvxCoul(),ph:Math.random()*6.3});}
     if(R.n>=3){R.gT-=dt;if(R.gT<=0){R.gT=.7+Math.random()*1.1;R.G.push({t:0,d:.55,x:R.x+(Math.random()*2-1)*R.w*.3,y:R.y+(Math.random()*.5-.32)*R.h,s:7+Math.random()*9});}}
-    if(R.n===4){R.fT-=dt;if(R.fT<=0){R.fT=2.6+Math.random()*3;const x0=Math.random()<.5?R.W*(.04+Math.random()*.2):R.W*(.76+Math.random()*.2),pts=[];
-      for(let k=0;k<=9;k++)pts.push([x0+(Math.random()*2-1)*(k?24:0),-10+k*R.H*.06]);R.F.push({t:0,d:.2,pts:pts,loin:1});}}
-    if(R.n===5){let nb=0;for(const p of R.P)if(p.k==='eto')nb++;if(nb<(al?40:70)&&Math.random()<dt*12)R.P.push({k:'eto',x:Math.random()*R.W,y:Math.random()*R.H,fixe:1,v:2+Math.random()*3,V:5,s:1+Math.random()*1.5,c:M2RV_ARC[(Math.random()*7)|0],vx:0,vy:0});}}}
+    if(R.n===4){let nb=0;for(const p of R.P)if(p.k==='eto')nb++;if(nb<(al?40:70)&&Math.random()<dt*12)R.P.push({k:'eto',x:Math.random()*R.W,y:Math.random()*R.H,fixe:1,v:2+Math.random()*3,V:5,s:1+Math.random()*1.5,c:M2RV_ARC[(Math.random()*7)|0],vx:0,vy:0});}}}
 function rvxBoucle(ts){const R=RVX;
   if(!R.cv||!R.cv.isConnected){R.raf=0;R.P.length=0;R.O.length=0;R.F.length=0;R.G.length=0;R.cv=null;return;}
   const dt=Math.min(.05,R.last?(ts-R.last)/1000:.016);R.last=ts;R.t+=dt;

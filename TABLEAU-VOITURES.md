@@ -56,7 +56,7 @@ Source vivante : https://claude.ai/artifact/8ARY7pWNmWxXP4rVvNSEkw · retirées 
 | 94 | LA ROTATIVE | épique | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE C (mission `ligue3`) — le coupé rotatif jaune (RX-7) |
 | 95 | L'INDESTRUCTIBLE | épique | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE B (mission `ligue4`) — la GT orange (Supra) |
 | 96 | LA FOUDRE BLEUE | légendaire | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE A (mission `ligue5`) — la GT de course bleue (GT-R R34) |
-| 97 | LA SYMPHONIE | mythique | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE S (mission `ligue6`) — la supercar rose et or (LFA), la seule mythique |
+| 97 | LA SYMPHONIE | légendaire | Défi officiel (multijoueur) |  | (12/12) ATTEINS LA LIGUE S (mission `ligue6`) — la supercar rose et or (LFA) |
 
 ## (2026-11-21) Ce qui ne se gagnait plus — lot `qa/defispossibles`
 

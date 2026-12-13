@@ -77,7 +77,7 @@ const TRX_EMET={
   foudre:function(T,C,k,dt,on,debut){ // FOUDRE DIVINE — des éclairs tordus le long du chemin, une branche à chaque coup, accrochés à la tuyère
     const v=T.v1;
     if(on&&debut){let B=null;for(const b of T.bolts)if(!b.on){B=b;break;} /* (2026-10-17, TRAÎNÉES) LA FRAPPE : à l'appui, la foudre TOMBE DU CIEL sur la caisse — un éclair épais de 14 m,
-       une branche, un éclair blanc-violet qui inonde la poupe et une gerbe d'étincelles au sol. La mythique a enfin son coup de tonnerre. */
+       une branche, un éclair blanc-violet qui inonde la poupe et une gerbe d'étincelles au sol. L'éclair a enfin son coup de tonnerre. */
       if(B){B.on=true;B.a=0;B.l=.42;B.n=11;B.wk=2.4;T.boltT=.2;const H=C.pv?4.2:8; /* à l'aperçu, la frappe tombe du haut du CADRE (9 m sortaient de l'image) */
         for(let i=0;i<11;i++){const h=.35+H*(1-i/10),ox=(i&&i<10)?(Math.random()-.5)*1.6:0,oz=(i&&i<10)?(Math.random()-.5)*1.2:0,o=i*3;
           B.p[o]=C.R.x*ox+C.U.x*h-C.F.x*(.4+oz);B.p[o+1]=C.R.y*ox+C.U.y*h-C.F.y*(.4+oz);B.p[o+2]=C.R.z*ox+C.U.z*h-C.F.z*(.4+oz);}

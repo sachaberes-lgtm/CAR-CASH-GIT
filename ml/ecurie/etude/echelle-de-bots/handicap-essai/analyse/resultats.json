@@ -1,0 +1,1368 @@
+{
+ "date": "2026-11-28T23:05:55.727Z",
+ "provisoire": false,
+ "grainesCompletes": 48,
+ "graines": [
+  6000000,
+  6000037,
+  6000074,
+  6000111,
+  6000148,
+  6000185,
+  6000222,
+  6000259,
+  6000296,
+  6000333,
+  6000370,
+  6000407,
+  6000444,
+  6000481,
+  6000518,
+  6000555,
+  6000592,
+  6000629,
+  6000666,
+  6000703,
+  6000740,
+  6000777,
+  6000814,
+  6000851,
+  6000888,
+  6000925,
+  6000962,
+  6000999,
+  6001036,
+  6001073,
+  6001110,
+  6001147,
+  6001184,
+  6001221,
+  6001258,
+  6001295,
+  6001332,
+  6001369,
+  6001406,
+  6001443,
+  6001480,
+  6001517,
+  6001554,
+  6001591,
+  6001628,
+  6001665,
+  6001702,
+  6001739
+ ],
+ "jouees": {
+  "temoin": {
+   "jouees": 48
+  },
+  "main-lente": {
+   "jouees": 48
+  },
+  "fautes": {
+   "jouees": 48
+  },
+  "nitro-decor": {
+   "jouees": 48
+  },
+  "insiste": {
+   "jouees": 48
+  },
+  "machine": {
+   "jouees": 48
+  }
+ },
+ "incidents": [],
+ "lignesIllisibles": 0,
+ "tirages": {
+  "a": 2000,
+  "b1": 200,
+  "b1Prediction": 200
+ },
+ "a": {
+  "variantes": {
+   "temoin": {
+    "palierMoyen": 6.9,
+    "survieMediane": 100.4,
+    "survieMoyenne": 123.4
+   },
+   "main-lente": {
+    "palierMoyen": 4.9,
+    "survieMediane": 83.3,
+    "survieMoyenne": 86.7,
+    "diff": {
+     "pal": {
+      "est": -2,
+      "ic99": [
+       -3.56,
+       -0.54
+      ]
+     },
+     "survDM": {
+      "est": -17.2,
+      "ic99": [
+       -75.3,
+       11.5
+      ]
+     },
+     "survMD": {
+      "est": -5.7,
+      "ic99": [
+       -59.2,
+       11.9
+      ]
+     }
+    },
+    "descendPalier": true,
+    "descendSurvie": false,
+    "descend": true,
+    "descendMemeALaBorne": false,
+    "memeEmpreinte": 0,
+    "tropRare": false,
+    "significativementPlusBas": true,
+    "significativementPlusHaut": false
+   },
+   "fautes": {
+    "palierMoyen": 5.56,
+    "survieMediane": 98.3,
+    "survieMoyenne": 112,
+    "diff": {
+     "pal": {
+      "est": -1.33,
+      "ic99": [
+       -2.92,
+       0.44
+      ]
+     },
+     "survDM": {
+      "est": -2.1,
+      "ic99": [
+       -52.5,
+       43.6
+      ]
+     },
+     "survMD": {
+      "est": -15.9,
+      "ic99": [
+       -44.5,
+       16.8
+      ]
+     }
+    },
+    "descendPalier": false,
+    "descendSurvie": false,
+    "descend": false,
+    "descendMemeALaBorne": false,
+    "memeEmpreinte": 0,
+    "tropRare": false,
+    "significativementPlusBas": false,
+    "significativementPlusHaut": false
+   },
+   "nitro-decor": {
+    "palierMoyen": 6.92,
+    "survieMediane": 112.5,
+    "survieMoyenne": 120.8,
+    "diff": {
+     "pal": {
+      "est": 0.02,
+      "ic99": [
+       -1.27,
+       1.33
+      ]
+     },
+     "survDM": {
+      "est": 12.1,
+      "ic99": [
+       -29.5,
+       42.9
+      ]
+     },
+     "survMD": {
+      "est": 0,
+      "ic99": [
+       -14.6,
+       5
+      ]
+     }
+    },
+    "descendPalier": false,
+    "descendSurvie": false,
+    "descend": false,
+    "descendMemeALaBorne": false,
+    "memeEmpreinte": 9,
+    "tropRare": false,
+    "significativementPlusBas": false,
+    "significativementPlusHaut": false
+   },
+   "insiste": {
+    "palierMoyen": 6.1,
+    "survieMediane": 91.5,
+    "survieMoyenne": 105.6,
+    "diff": {
+     "pal": {
+      "est": -0.79,
+      "ic99": [
+       -2.13,
+       0.58
+      ]
+     },
+     "survDM": {
+      "est": -8.9,
+      "ic99": [
+       -53.6,
+       40.8
+      ]
+     },
+     "survMD": {
+      "est": 0,
+      "ic99": [
+       -37.3,
+       0
+      ]
+     }
+    },
+    "descendPalier": false,
+    "descendSurvie": false,
+    "descend": false,
+    "descendMemeALaBorne": false,
+    "memeEmpreinte": 10,
+    "tropRare": false,
+    "significativementPlusBas": false,
+    "significativementPlusHaut": false
+   },
+   "machine": {
+    "palierMoyen": 22.31,
+    "survieMediane": 310.9,
+    "survieMoyenne": 281.2,
+    "diff": {
+     "pal": {
+      "est": 15.42,
+      "ic99": [
+       11.54,
+       18.77
+      ]
+     },
+     "survDM": {
+      "est": 210.5,
+      "ic99": [
+       146.2,
+       253.3
+      ]
+     },
+     "survMD": {
+      "est": 194.4,
+      "ic99": [
+       112.6,
+       233.1
+      ]
+     }
+    },
+    "descendPalier": false,
+    "descendSurvie": false,
+    "descend": false,
+    "descendMemeALaBorne": false,
+    "memeEmpreinte": 0,
+    "tropRare": false,
+    "significativementPlusBas": false,
+    "significativementPlusHaut": true
+   }
+  },
+  "ordre": {
+   "machineGeTemoin": true,
+   "temoinGtFautesSevere": false,
+   "temoinGtFautesFaible": false,
+   "tenuSevere": false,
+   "tenuFaible": false
+  },
+  "milieu": [
+   {
+    "V": "nitro-decor",
+    "T": "insiste",
+    "pal": {
+     "est": 0.81,
+     "ic99": [
+      -0.6,
+      2.27
+     ]
+    },
+    "surv": {
+     "est": 21,
+     "ic99": [
+      -30.7,
+      57.4
+     ]
+    },
+    "range": false
+   },
+   {
+    "V": "nitro-decor",
+    "T": "main-lente",
+    "pal": {
+     "est": 2.02,
+     "ic99": [
+      0.81,
+      3.17
+     ]
+    },
+    "surv": {
+     "est": 29.3,
+     "ic99": [
+      -6.2,
+      79
+     ]
+    },
+    "range": true
+   },
+   {
+    "V": "insiste",
+    "T": "main-lente",
+    "pal": {
+     "est": 1.21,
+     "ic99": [
+      0.04,
+      2.6
+     ]
+    },
+    "surv": {
+     "est": 8.3,
+     "ic99": [
+      -28,
+      66.2
+     ]
+    },
+    "range": true
+   }
+  ]
+ },
+ "b": {
+  "T": {
+   "60": {
+    "maxW": 0.815,
+    "partages": 11,
+    "porte": {
+     "positifs": [
+      {
+       "nom": "(temoin positif) Leo",
+       "auc": 0.988,
+       "depasse": true
+      },
+      {
+       "nom": "machine contre temoin (aux tailles des partages)",
+       "auc": 0.97,
+       "depasse": true
+      }
+     ],
+     "machineJouee": true,
+     "ouverte": true
+    },
+    "nulTemoin": {
+     "taille": "24 | 24",
+     "auc": 0.483
+    },
+    "lots": {
+     "(temoin positif) Leo": {
+      "parties": 4,
+      "aucEntier": 0.984,
+      "delta": 0.418,
+      "etendue": [
+       0.177,
+       0.706
+      ],
+      "sousMaxW": 0,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "temoin": {
+      "parties": 48,
+      "aucEntier": 0.9,
+      "delta": 0.309,
+      "etendue": [
+       0.048,
+       0.585
+      ],
+      "sousMaxW": 3,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "main-lente": {
+      "parties": 48,
+      "aucEntier": 0.9,
+      "delta": 0.288,
+      "etendue": [
+       0.026,
+       0.559
+      ],
+      "sousMaxW": 5,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "fautes": {
+      "parties": 48,
+      "aucEntier": 0.897,
+      "delta": 0.307,
+      "etendue": [
+       0.052,
+       0.573
+      ],
+      "sousMaxW": 3,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "nitro-decor": {
+      "parties": 48,
+      "aucEntier": 0.886,
+      "delta": 0.292,
+      "etendue": [
+       0.03,
+       0.559
+      ],
+      "sousMaxW": 4,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "insiste": {
+      "parties": 48,
+      "aucEntier": 0.908,
+      "delta": 0.316,
+      "etendue": [
+       0.05,
+       0.592
+      ],
+      "sousMaxW": 2,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "machine": {
+      "parties": 48,
+      "aucEntier": 0.938,
+      "delta": 0.363,
+      "etendue": [
+       0.106,
+       0.66
+      ],
+      "sousMaxW": 0,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     }
+    },
+    "b2": {
+     "main-lente": {
+      "V": "main-lente",
+      "T": "temoin",
+      "auc": 0.534,
+      "nulQ95": 0.557,
+      "seVoit": false,
+      "distanceV": 0.511,
+      "distanceT": 0.562,
+      "ecart": -0.051,
+      "ic95": [
+       -0.122,
+       0.043
+      ],
+      "apparie": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
+      "cas": "ne se voit pas"
+     },
+     "fautes": {
+      "V": "fautes",
+      "T": "temoin",
+      "auc": 0.682,
+      "nulQ95": 0.558,
+      "seVoit": true,
+      "distanceV": 0.697,
+      "distanceT": 0.562,
+      "ecart": 0.135,
+      "ic95": [
+       0.018,
+       0.317
+      ],
+      "apparie": true,
+      "sens": "s'eloigne de Sacha",
+      "cas": "s'éloigne"
+     },
+     "nitro-decor": {
+      "V": "nitro-decor",
+      "T": "temoin",
+      "auc": 0.399,
+      "nulQ95": 0.555,
+      "seVoit": false,
+      "distanceV": 0.553,
+      "distanceT": 0.562,
+      "ecart": -0.009,
+      "ic95": [
+       -0.055,
+       0.036
+      ],
+      "apparie": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
+      "cas": "ne se voit pas"
+     },
+     "insiste": {
+      "V": "insiste",
+      "T": "temoin",
+      "auc": 0.402,
+      "nulQ95": 0.559,
+      "seVoit": false,
+      "distanceV": 0.56,
+      "distanceT": 0.562,
+      "ecart": -0.002,
+      "ic95": [
+       -0.037,
+       0.048
+      ],
+      "apparie": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
+      "cas": "ne se voit pas"
+     },
+     "machine": {
+      "V": "machine",
+      "T": "temoin",
+      "auc": 0.986,
+      "nulQ95": 0.571,
+      "seVoit": true,
+      "distanceV": 1.239,
+      "distanceT": 0.562,
+      "ecart": 0.677,
+      "ic95": [
+       0.572,
+       0.778
+      ],
+      "apparie": true,
+      "sens": "s'eloigne de Sacha",
+      "cas": "s'éloigne"
+     }
+    },
+    "nulTient": true,
+    "positifsDepassent": true,
+    "assezDePartages": true
+   },
+   "120": {
+    "maxW": 0.769,
+    "partages": 11,
+    "porte": {
+     "positifs": [
+      {
+       "nom": "(temoin positif) Leo",
+       "auc": 0.942,
+       "depasse": true
+      },
+      {
+       "nom": "machine contre temoin (aux tailles des partages)",
+       "auc": 0.972,
+       "depasse": true
+      }
+     ],
+     "machineJouee": true,
+     "ouverte": true
+    },
+    "nulTemoin": {
+     "taille": "24 | 24",
+     "auc": 0.54
+    },
+    "lots": {
+     "(temoin positif) Leo": {
+      "parties": 4,
+      "aucEntier": 0.953,
+      "delta": 0.313,
+      "etendue": [
+       0.16,
+       0.667
+      ],
+      "sousMaxW": 0,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "temoin": {
+      "parties": 48,
+      "aucEntier": 0.916,
+      "delta": 0.278,
+      "etendue": [
+       0.125,
+       0.621
+      ],
+      "sousMaxW": 0,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "main-lente": {
+      "parties": 48,
+      "aucEntier": 0.917,
+      "delta": 0.269,
+      "etendue": [
+       0.115,
+       0.616
+      ],
+      "sousMaxW": 0,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "fautes": {
+      "parties": 48,
+      "aucEntier": 0.925,
+      "delta": 0.286,
+      "etendue": [
+       0.142,
+       0.632
+      ],
+      "sousMaxW": 0,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "nitro-decor": {
+      "parties": 48,
+      "aucEntier": 0.903,
+      "delta": 0.266,
+      "etendue": [
+       0.117,
+       0.603
+      ],
+      "sousMaxW": 0,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "insiste": {
+      "parties": 48,
+      "aucEntier": 0.92,
+      "delta": 0.278,
+      "etendue": [
+       0.128,
+       0.614
+      ],
+      "sousMaxW": 0,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     },
+     "machine": {
+      "parties": 48,
+      "aucEntier": 0.949,
+      "delta": 0.314,
+      "etendue": [
+       0.151,
+       0.664
+      ],
+      "sousMaxW": 0,
+      "auDessusW": 22,
+      "orientes": 22,
+      "verdict": "trahi",
+      "cas": "trahi"
+     }
+    },
+    "b2": {
+     "main-lente": {
+      "V": "main-lente",
+      "T": "temoin",
+      "auc": 0.549,
+      "nulQ95": 0.551,
+      "seVoit": false,
+      "distanceV": 0.712,
+      "distanceT": 0.772,
+      "ecart": -0.06,
+      "ic95": [
+       -0.156,
+       0.05
+      ],
+      "apparie": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
+      "cas": "ne se voit pas"
+     },
+     "fautes": {
+      "V": "fautes",
+      "T": "temoin",
+      "auc": 0.699,
+      "nulQ95": 0.559,
+      "seVoit": true,
+      "distanceV": 0.813,
+      "distanceT": 0.772,
+      "ecart": 0.041,
+      "ic95": [
+       -0.071,
+       0.201
+      ],
+      "apparie": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
+      "cas": "se voit, sans sens"
+     },
+     "nitro-decor": {
+      "V": "nitro-decor",
+      "T": "temoin",
+      "auc": 0.461,
+      "nulQ95": 0.543,
+      "seVoit": false,
+      "distanceV": 0.785,
+      "distanceT": 0.772,
+      "ecart": 0.013,
+      "ic95": [
+       -0.056,
+       0.068
+      ],
+      "apparie": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
+      "cas": "ne se voit pas"
+     },
+     "insiste": {
+      "V": "insiste",
+      "T": "temoin",
+      "auc": 0.462,
+      "nulQ95": 0.539,
+      "seVoit": false,
+      "distanceV": 0.792,
+      "distanceT": 0.772,
+      "ecart": 0.02,
+      "ic95": [
+       -0.046,
+       0.089
+      ],
+      "apparie": true,
+      "sens": "ni l'un ni l'autre (l'intervalle contient 0)",
+      "cas": "ne se voit pas"
+     },
+     "machine": {
+      "V": "machine",
+      "T": "temoin",
+      "auc": 0.982,
+      "nulQ95": 0.571,
+      "seVoit": true,
+      "distanceV": 1.615,
+      "distanceT": 0.772,
+      "ecart": 0.843,
+      "ic95": [
+       0.723,
+       0.953
+      ],
+      "apparie": true,
+      "sens": "s'eloigne de Sacha",
+      "cas": "s'éloigne"
+     }
+    },
+    "nulTient": true,
+    "positifsDepassent": true,
+    "assezDePartages": true
+   }
+  },
+  "note": [
+   "principal 5651 s",
+   "b2-main-lente 1293 s",
+   "b2-fautes 1136 s",
+   "b2-nitro-decor 1158 s",
+   "b2-insiste 1192 s",
+   "b2-machine 1520 s"
+  ],
+  "porte": {
+   "nul": true,
+   "positifs": true,
+   "partages": true
+  },
+  "temoinB1": "trahi",
+  "temoinTrahi": true,
+  "valide": true,
+  "machineB2": "s'éloigne",
+  "b2Valide": true,
+  "variantes": {
+   "temoin": {
+    "B1": "trahi",
+    "B2": null
+   },
+   "main-lente": {
+    "B1": "trahi",
+    "B2": "ne se voit pas"
+   },
+   "fautes": {
+    "B1": "trahi",
+    "B2": "indécis (s'éloigne à 60 s, se voit, sans sens à 120 s)"
+   },
+   "nitro-decor": {
+    "B1": "trahi",
+    "B2": "ne se voit pas"
+   },
+   "insiste": {
+    "B1": "trahi",
+    "B2": "ne se voit pas"
+   },
+   "machine": {
+    "B1": "trahi",
+    "B2": "s'éloigne"
+   }
+  },
+  "leo": {
+   "60": {
+    "parties": 4,
+    "aucEntier": 0.984,
+    "delta": 0.418,
+    "etendue": [
+     0.177,
+     0.706
+    ],
+    "sousMaxW": 0,
+    "auDessusW": 22,
+    "orientes": 22,
+    "verdict": "trahi",
+    "cas": "trahi"
+   },
+   "120": {
+    "parties": 4,
+    "aucEntier": 0.953,
+    "delta": 0.313,
+    "etendue": [
+     0.16,
+     0.667
+    ],
+    "sousMaxW": 0,
+    "auDessusW": 22,
+    "orientes": 22,
+    "verdict": "trahi",
+    "cas": "trahi"
+   }
+  }
+ },
+ "c": {
+  "Sacha": {
+   "nom": "Sacha",
+   "n": 16,
+   "avant66": 4,
+   "part66": 0.25,
+   "ic95": [
+    0.102,
+    0.495
+   ],
+   "volCourtDecor": 9,
+   "vol5sEtPlus": 3,
+   "figuresDansLeDernierVol": 2,
+   "enVol": 15,
+   "causesParMap": {
+    "grotte": {
+     "glace": 1,
+     "roche": 2
+    },
+    "jade": {
+     "pic": 3
+    },
+    "canyon": {
+     "paroi": 4
+    },
+    "nuages": {
+     "air": 1
+    },
+    "ville": {
+     "air": 1,
+     "tour": 3
+    },
+    "espace": {
+     "air": 1
+    }
+   }
+  },
+  "Leo": {
+   "nom": "Leo",
+   "n": 4,
+   "avant66": 1,
+   "part66": 0.25,
+   "ic95": [
+    0.046,
+    0.699
+   ],
+   "volCourtDecor": 1,
+   "vol5sEtPlus": 2,
+   "figuresDansLeDernierVol": 0,
+   "enVol": 4,
+   "causesParMap": {
+    "grotte": {
+     "roche": 2
+    },
+    "nuages": {
+     "vide": 1
+    },
+    "espace": {
+     "air": 1
+    }
+   }
+  },
+  "temoin": {
+   "nom": "temoin",
+   "n": 48,
+   "avant66": 13,
+   "part66": 0.271,
+   "ic95": [
+    0.166,
+    0.41
+   ],
+   "volCourtDecor": 28,
+   "vol5sEtPlus": 14,
+   "figuresDansLeDernierVol": 9,
+   "enVol": 48,
+   "causesParMap": {
+    "espace": {
+     "air": 4
+    },
+    "jade": {
+     "vide": 1,
+     "pic": 3
+    },
+    "grotte": {
+     "roche": 15,
+     "air": 1
+    },
+    "canyon": {
+     "paroi": 7
+    },
+    "ville": {
+     "tour": 11,
+     "air": 2
+    },
+    "nuages": {
+     "vide": 1,
+     "air": 3
+    }
+   },
+   "horsIntervalleSacha": false,
+   "icDisjoint": false
+  },
+  "main-lente": {
+   "nom": "main-lente",
+   "n": 48,
+   "avant66": 20,
+   "part66": 0.417,
+   "ic95": [
+    0.288,
+    0.557
+   ],
+   "volCourtDecor": 19,
+   "vol5sEtPlus": 22,
+   "figuresDansLeDernierVol": 7,
+   "enVol": 47,
+   "causesParMap": {
+    "espace": {
+     "air": 4
+    },
+    "nuages": {
+     "air": 4,
+     "vide": 3
+    },
+    "jade": {
+     "air": 1,
+     "vide": 2,
+     "pic": 3
+    },
+    "ville": {
+     "tour": 11,
+     "paroi": 1,
+     "vide": 2,
+     "air": 1
+    },
+    "grotte": {
+     "air": 3,
+     "roche": 7,
+     "eau": 1
+    },
+    "canyon": {
+     "paroi": 5
+    }
+   },
+   "horsIntervalleSacha": false,
+   "icDisjoint": false
+  },
+  "fautes": {
+   "nom": "fautes",
+   "n": 48,
+   "avant66": 18,
+   "part66": 0.375,
+   "ic95": [
+    0.252,
+    0.516
+   ],
+   "volCourtDecor": 26,
+   "vol5sEtPlus": 18,
+   "figuresDansLeDernierVol": 4,
+   "enVol": 48,
+   "causesParMap": {
+    "nuages": {
+     "air": 6,
+     "vide": 1
+    },
+    "grotte": {
+     "roche": 13,
+     "eau": 1,
+     "vide": 1
+    },
+    "jade": {
+     "pic": 2,
+     "air": 2,
+     "vide": 5
+    },
+    "canyon": {
+     "paroi": 6
+    },
+    "ville": {
+     "tour": 7,
+     "vide": 1,
+     "air": 1
+    },
+    "espace": {
+     "air": 2
+    }
+   },
+   "horsIntervalleSacha": false,
+   "icDisjoint": false
+  },
+  "nitro-decor": {
+   "nom": "nitro-decor",
+   "n": 48,
+   "avant66": 11,
+   "part66": 0.229,
+   "ic95": [
+    0.133,
+    0.365
+   ],
+   "volCourtDecor": 30,
+   "vol5sEtPlus": 13,
+   "figuresDansLeDernierVol": 10,
+   "enVol": 48,
+   "causesParMap": {
+    "espace": {
+     "air": 4,
+     "vide": 3
+    },
+    "grotte": {
+     "roche": 14,
+     "lave": 3,
+     "air": 1
+    },
+    "canyon": {
+     "paroi": 6,
+     "vide": 1
+    },
+    "nuages": {
+     "vide": 1
+    },
+    "ville": {
+     "tour": 10,
+     "air": 1
+    },
+    "jade": {
+     "pic": 2,
+     "vide": 1,
+     "air": 1
+    }
+   },
+   "horsIntervalleSacha": false,
+   "icDisjoint": false
+  },
+  "insiste": {
+   "nom": "insiste",
+   "n": 48,
+   "avant66": 17,
+   "part66": 0.354,
+   "ic95": [
+    0.234,
+    0.496
+   ],
+   "volCourtDecor": 19,
+   "vol5sEtPlus": 27,
+   "figuresDansLeDernierVol": 8,
+   "enVol": 48,
+   "causesParMap": {
+    "espace": {
+     "air": 5,
+     "vide": 5
+    },
+    "grotte": {
+     "roche": 9,
+     "vide": 1,
+     "air": 1
+    },
+    "nuages": {
+     "air": 6,
+     "vide": 1
+    },
+    "canyon": {
+     "paroi": 6,
+     "canyon": 1
+    },
+    "ville": {
+     "tour": 5,
+     "air": 2
+    },
+    "jade": {
+     "air": 4,
+     "vide": 1,
+     "pic": 1
+    }
+   },
+   "horsIntervalleSacha": false,
+   "icDisjoint": false
+  },
+  "machine": {
+   "nom": "machine",
+   "n": 48,
+   "avant66": 3,
+   "part66": 0.063,
+   "ic95": [
+    0.021,
+    0.168
+   ],
+   "volCourtDecor": 33,
+   "vol5sEtPlus": 15,
+   "figuresDansLeDernierVol": 1,
+   "enVol": 48,
+   "causesParMap": {
+    "ville": {
+     "tour": 11,
+     "air": 3,
+     "vide": 2
+    },
+    "grotte": {
+     "roche": 7,
+     "air": 1,
+     "lave": 1,
+     "vide": 1
+    },
+    "espace": {
+     "air": 2,
+     "vide": 1
+    },
+    "jade": {
+     "vide": 2,
+     "air": 1
+    },
+    "canyon": {
+     "paroi": 13,
+     "canyon": 1
+    },
+    "nuages": {
+     "vide": 2
+    }
+   },
+   "horsIntervalleSacha": true,
+   "icDisjoint": false
+  },
+  "controle": {
+   "sacha16": true,
+   "volCourt9": true,
+   "vol5s3": true,
+   "avant66_4": true
+  }
+ },
+ "verdicts": {
+  "main-lente": {
+   "passe": false,
+   "raisons": [
+    "B1 : trahi (il faut « pas trahi » aux deux T)"
+   ],
+   "texte": "NE PASSE PAS"
+  },
+  "fautes": {
+   "passe": false,
+   "raisons": [
+    "ne descend pas (a)",
+    "B1 : trahi (il faut « pas trahi » aux deux T)",
+    "B2 : indécis (s'éloigne à 60 s, se voit, sans sens à 120 s)"
+   ],
+   "texte": "NE PASSE PAS"
+  },
+  "nitro-decor": {
+   "passe": false,
+   "raisons": [
+    "ne descend pas (a)",
+    "B1 : trahi (il faut « pas trahi » aux deux T)"
+   ],
+   "texte": "NE PASSE PAS"
+  },
+  "insiste": {
+   "passe": false,
+   "raisons": [
+    "ne descend pas (a)",
+    "B1 : trahi (il faut « pas trahi » aux deux T)"
+   ],
+   "texte": "NE PASSE PAS"
+  }
+ },
+ "d": [
+  {
+   "n": 1,
+   "regle": "Ni main-lente ni fautes ne descend",
+   "joue": false,
+   "detail": "main-lente descend, fautes ne descend pas"
+  },
+  {
+   "n": 2,
+   "regle": "Tout ce qui descend se voit et s'éloigne (« l'expert saboté »)",
+   "joue": false,
+   "detail": "main-lente : B2 ne se voit pas"
+  },
+  {
+   "n": 3,
+   "regle": "Sacha répond « fantômes »",
+   "joue": false,
+   "detail": "ne joue pas : Sacha a choisi des bots en direct (../LISEZ-MOI.md § 9.1)"
+  },
+  {
+   "n": 4,
+   "regle": "Étape 2 : réponse aux crans non monotone, ou 4e cran manqué",
+   "joue": null,
+   "detail": "sans objet : l'étape 2 n'est pas jouée dans cet essai"
+  },
+  {
+   "n": 5,
+   "regle": "L'instrument rate ses témoins : (b) nul",
+   "joue": false,
+   "detail": "témoin nul tient ; témoins positifs dépassent max(W) ; partages au moins 5"
+  },
+  {
+   "n": 6,
+   "regle": "Le témoin de l'essai n'est pas « trahi » en (b)",
+   "joue": false,
+   "detail": "témoin, B1 : trahi"
+  }
+ ],
+ "paris": {
+  "variantes": {
+   "main-lente": {
+    "survie": {
+     "pari": [
+      -35,
+      -15
+     ],
+     "mesure": -17.2,
+     "tenu": true
+    },
+    "palier": {
+     "pari": [
+      -1.5,
+      -0.5
+     ],
+     "mesure": -2,
+     "tenu": false
+    },
+    "b2": {
+     "pari": "ne se voit pas",
+     "mesure": "ne se voit pas",
+     "tenu": true
+    }
+   },
+   "fautes": {
+    "survie": {
+     "pari": [
+      -50,
+      -25
+     ],
+     "mesure": -2.1,
+     "tenu": false
+    },
+    "palier": {
+     "pari": [
+      -2,
+      -1
+     ],
+     "mesure": -1.33,
+     "tenu": true
+    },
+    "b2": {
+     "pari": "s'éloigne",
+     "mesure": "indécis (s'éloigne à 60 s, se voit, sans sens à 120 s)",
+     "tenu": null
+    }
+   },
+   "nitro-decor": {
+    "survie": {
+     "pari": [
+      -30,
+      -10
+     ],
+     "mesure": 12.1,
+     "tenu": false
+    },
+    "palier": {
+     "pari": [
+      -1,
+      0
+     ],
+     "mesure": 0.02,
+     "tenu": false
+    },
+    "b2": {
+     "pari": "se rapproche",
+     "mesure": "ne se voit pas",
+     "tenu": false
+    }
+   },
+   "insiste": {
+    "survie": {
+     "pari": [
+      -30,
+      -10
+     ],
+     "mesure": -8.9,
+     "tenu": true
+    },
+    "palier": {
+     "pari": [
+      -1.5,
+      -0.5
+     ],
+     "mesure": -0.79,
+     "tenu": true
+    },
+    "b2": {
+     "pari": "ne se voit pas",
+     "mesure": "ne se voit pas",
+     "tenu": true
+    }
+   },
+   "machine": {
+    "survie": {
+     "pari": [
+      20,
+      60
+     ],
+     "mesure": 210.5,
+     "tenu": false
+    },
+    "palier": {
+     "pari": [
+      1,
+      3
+     ],
+     "mesure": 15.42,
+     "tenu": false
+    },
+    "b2": {
+     "pari": "se voit",
+     "mesure": "s'éloigne",
+     "tenu": true
+    }
+   }
+  },
+  "autres": {
+   "sixTrahis": true,
+   "pasDeMoinsDeux": false,
+   "fautesDescendEnSEloignant": false,
+   "ordreHautBas": false,
+   "milieuNonRangeable": false
+  }
+ }
+}

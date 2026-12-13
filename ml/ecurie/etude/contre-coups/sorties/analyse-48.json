@@ -1,0 +1,112 @@
+{
+ "pilotes": {
+  "copie-15": {
+   "graines": 48,
+   "complet": true,
+   "palier": {
+    "pilote": 8.4,
+    "temoin": 6.9,
+    "difference": 1.5,
+    "ic99": [
+     -0.33,
+     3.33
+    ],
+    "verdict": "ne compte pas"
+   },
+   "travers": {
+    "pilote": 7.51,
+    "temoin": 11.93,
+    "difference": -4.42,
+    "ic99": [
+     -5.86,
+     -3.18
+    ],
+    "verdict": "LA REGLE REDUIT LE TRAVERS"
+   },
+   "sortiesParMin": {
+    "pilote": 8.5,
+    "temoin": 9.42,
+    "difference": -0.92,
+    "ic99": [
+     -2.42,
+     0.63
+    ],
+    "verdict": null
+   },
+   "partMortelle": {
+    "pilote": 9.13,
+    "temoin": 9.66,
+    "difference": -0.54,
+    "ic99": [
+     -3.62,
+     2.59
+    ],
+    "verdict": null
+   },
+   "mortelles": 47,
+   "sorties": 515,
+   "mortellesFermees": 36,
+   "sortiesFermees": 231,
+   "minutesSol": 60.59
+  },
+  "copie-30": {
+   "graines": 48,
+   "complet": true,
+   "palier": {
+    "pilote": 6.63,
+    "temoin": 6.9,
+    "difference": -0.27,
+    "ic99": [
+     -2.1,
+     1.46
+    ],
+    "verdict": "ne compte pas"
+   },
+   "travers": {
+    "pilote": 7.86,
+    "temoin": 11.93,
+    "difference": -4.07,
+    "ic99": [
+     -6.14,
+     -2.31
+    ],
+    "verdict": "LA REGLE REDUIT LE TRAVERS"
+   },
+   "sortiesParMin": {
+    "pilote": 9.11,
+    "temoin": 9.42,
+    "difference": -0.31,
+    "ic99": [
+     -2.51,
+     1.98
+    ],
+    "verdict": null
+   },
+   "partMortelle": {
+    "pilote": 9.75,
+    "temoin": 9.66,
+    "difference": 0.09,
+    "ic99": [
+     -4.24,
+     5.49
+    ],
+    "verdict": null
+   },
+   "mortelles": 39,
+   "sorties": 400,
+   "mortellesFermees": 23,
+   "sortiesFermees": 195,
+   "minutesSol": 43.91
+  }
+ },
+ "temoin": {
+  "parties": 48,
+  "palier": 6.9,
+  "travers": 11.93,
+  "sortiesParMin": 9.42,
+  "mortelles": 43,
+  "sorties": 445,
+  "mortellesFermees": 32,
+  "sortiesFermees": 200
+ }
+}

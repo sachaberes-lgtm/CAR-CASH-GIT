@@ -188,6 +188,12 @@ RUNX.coins=RUNX.fruits=RUNX.perfect=0;RUNX.t=RUNX.nitro=0;RUNX.fren=RUNX.frenMax
   RUNX.pwr=RUNX.miracles=RUNX.sfMax=0;RAM.n.fill(0);RAM.ok=false;/* (2026-09-30) le ramassage (dbgRamasse) */try{grisantRaz();}catch(e){} // (2026-09-28) pouvoirs v2 et petits trucs grisants
   try{RUNX.engAvant=(SAVE.d.ex&&SAVE.d.ex.eng)|0;}catch(e){RUNX.engAvant=0;} // le meilleur moteur AVANT la partie : l'écran de fin dit « RECORD ! » s'il est battu
   try{RUNX.bank0=bank();}catch(e){RUNX.bank0=0;}RUNX.verse=null;chanceRaz();dblRaz();} /* (2026-10-14) une partie neuve, une SECONDE CHANCE neuve */ // la banque AVANT la partie : l'écran de mort remplit la barre depuis là
+/* ===== LES SONS DU SOLO CACHÉS PAR LE MULTI (2026-12-13, Sacha : « surveille bien tous les sons entre le jeu de base et le multi, il y a plein de bug ») =====
+   En course à plusieurs, l'écran de mort du solo est bâti puis RANGÉ sous les écrans du multi (ÉLIMINÉ, le spectateur, le podium, le classement : #multi et #muPodium sont
+   au-dessus de tout). Sa voix (l'enseigne, le compte des billets, le record), la jauge des missions et la cérémonie d'une caisse gagnée jouaient derrière, SANS IMAGE, par-dessus
+   les sons de l'élimination et du podium. `multiCache()` : cette partie est une course à plusieurs dont le multi tient l'écran. Faux en solo (RUNX.multi, posé par runxReset),
+   et faux dès que le serveur est perdu et que la partie « continue en solo » (MULTI.sonSolo, posé par multi/multi-sons.js) : là, l'écran de mort du solo est vu, il parle. */
+function multiCache(){try{return !!(RUNX.multi&&!MULTI.sonSolo);}catch(e){return false;}}
 function ecoRond(v){if(v<100)return Math.max(10,Math.round(v/10)*10);const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p;} // 2 chiffres qui se lisent : 3 125 → 3 100 (le cadeau de l'accueil, CADO)
 /* (2026-10-14) LES CARNETS POP (10 à 12) sont arrivés APRÈS la suite sans fin : un joueur déjà au-delà les a relevés avec d'autres défis —
    on lui remet leur habillage, une fois (sinon il ne pourrait plus jamais l'avoir). */

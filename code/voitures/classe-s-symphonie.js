@@ -1,7 +1,7 @@
 // <<< SHAPES.symphonie (LA SYMPHONIE, classe S) — début >>>
 /* ===== LA SYMPHONIE, LA SUPERCAR DE LA CLASSE S (2026-12-12, Sacha : récompense de la classe S du multijoueur, voir classes-atelier.js) =====
    La supercar japonaise à V10 de 2010, tirée à cinq cents exemplaires (4,51 m, empattement 2,61 m, roues de 20 pouces), EN VERSION CIRCUIT — le sommet
-   de l'échelle, la seule MYTHIQUE du jeu. Ce qui la fait reconnaître : le long capot, la cabine reculée, la grande prise d'air creusée dans les hanches,
+   de l'échelle, LÉGENDAIRE. Ce qui la fait reconnaître : le long capot, la cabine reculée, la grande prise d'air creusée dans les hanches,
    le capot moteur vitré, les phares en lame, les feux en lame, LE TRIANGLE DES TROIS SORTIES. La nacre rose, le carbone, L'OR.
    (2026-12-12, 3e passe, Sacha : « moins de facettes […] chaque voiture doit avoir des éléments de tuning un peu différents […] plus extravagantes ») la coque
    au STYLE POLI (arches en trapèze, 7 pans par section), et LE KIT LE PLUS FOU DES SIX : l'aileron à DEUX PLANS en col de cygne, le plus haut et le plus
@@ -90,5 +90,5 @@ SHAPES.symphonie=function(K){
           lpw:{R:R,w:.31,style:'plis',n:7,jante:0xe2b04a,accent:0x17181c}};   /* (5e passe) LES JANTES À TURBINE des prototypes : sept pales or et noir */
 };
 ECH_POTS.symphonie={p:[{t:'cloche',r:.085,n:12,k:'x',kb:'o',lueur:'Y',pts:[[0,.62,-2.30],[.17,.47,-2.30],[-.17,.47,-2.30]]}]};   /* (6e passe) TROIS TUYÈRES d'or, le cœur doré */
-Object.assign(I18N,{'LA SYMPHONIE':'THE SYMPHONY','Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.':'Five hundred made, a V10 tuned like an orchestra. Pink, black and gold: the only mythic one, and you have to earn her.'});
+Object.assign(I18N,{'LA SYMPHONIE':'THE SYMPHONY','Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : elle se mérite.':'Five hundred made, a V10 tuned like an orchestra. Pink, black and gold: you have to earn her.'});
 // >>> fin SHAPES.symphonie (LA SYMPHONIE)

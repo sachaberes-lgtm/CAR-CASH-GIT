@@ -1,0 +1,51 @@
+/* ===== LE JOURNAL DES DECISIONS (30/11/2026, etude « figures et raccourcis » : « combien de sorties passent chacun des filtres ») =====
+   Bloc colle par fabriquer-journal.js juste avant module.exports. N'ecrit que DECL (par tic) et ses propres variables J* ; ne change aucun
+   ordre du temoin, sauf la demande des sorties (voir fabriquer-journal.js, LE CACHE). */
+let JDEM=false,JS=null,JF=null,JEP=Object.create(null);
+const JPERM={nuages:1,ville:1,espace:1};
+const jg=v=>JPERM[v.carte]?'P':'I';
+function journalAvant(v,m){try{
+  JS=v.sorties||null;
+  if(v.mode==='sol'&&!JDEM&&v.sorties!==undefined)v.sorties=undefined;   /* LE CACHE : le temoin n'avait pas demande les sorties */
+  const g=jg(v),f=+v.flow||0,lv=v.flowNiveau|0;
+  tic('D:'+g+':'+v.mode);tic('F:'+g+':lv'+lv);if(f>=99.5||lv===4)tic('F:'+g+':plein');tic('F:'+g+':v'+Math.min(9,Math.floor(f/10)));
+  if(JF){const d=f-JF.f;
+    if(d<-.01){tic('Fp:'+g+':'+JF.mode+(JF.nitro?':nitro':''));if(d<-20)tic('Fchute:'+g+':'+JF.mode+'>'+v.mode);}
+    if(d>.01)tic('Fg:'+g+':'+JF.mode);
+    if(lv<JF.lv)tic('Fniv:'+g+':'+JF.mode+'>'+v.mode);}
+  JF={f:f,lv:lv,mode:v.mode,nitro:!!v.nitroOn};
+}catch(e){}}
+function journalSol(v,m,couloir,permis,regarde,tourneLoin,sortir,offre,kGain){try{
+  const R=REGLAGES,g=jg(v),p='S:'+g+':',vir=tourneLoin>R.raccVirage;
+  tic('S:'+g);
+  if(R.raccCartes[v.carte]===0)tic(p+'carteInterdite');if(v.dessous)tic(p+'dessous');if(couloir)tic(p+'couloir');
+  if(v.rebond)tic(p+'rebond');if(v.glisse)tic(p+'glisse');if(v.invulnerable>0)tic(p+'invulnerable');
+  if(permis)tic(p+'permis');if(vir)tic(p+'virage');if(offre)tic(p+'offre');if(regarde)tic(p+'regarde');if(m.sortie)tic(p+'engageEnCours');
+  const ctx=permis?((vir||offre)?'virage':'calme'):'nonpermis',q='R:'+g+':'+ctx+':',on=Object.create(null);
+  const S=JS;
+  if(!S)tic(p+'sansSorties');
+  else{let pose=false,passe=false,plaisir=false;const E=Object.create(null),Seul=Object.create(null);
+    for(const nom of ['gauche','droite']){const X=S[nom];if(!X||!Array.isArray(X.rayons))continue;const att=X.t<=R.raccAttente;
+      for(const r of X.rayons){if(!r||r.issue!=='pose'||r.propre===false||r.dessous)continue;pose=true;
+        const gain=+r.gain||0,axe=Math.abs(+r.axe||0),t=+r.t||0,F=[];
+        if(!att)F.push('Attente');if(r.chute!=null&&r.chute>R.raccChute)F.push('Chute');if(gain<R.raccGain*kGain)F.push('Gain');
+        if(axe>R.raccAxe)F.push('Axe');if(t<R.raccTmin)F.push('Tmin');if(t>R.raccTmax)F.push('Tmax');
+        if(Math.abs(+r.lat||0)>v.demi-R.raccBord)F.push('Bord');if(r.air!=null&&r.air<R.raccAir)F.push('Air');
+        if(R.raccJumeau[v.carte]&&typeof r.cible==='number'){const j=X.rayons.find(z=>z&&z!==r&&z.cible===r.cible&&(z.m==='viser'||z.m==='viserPlane'));if(!j||j.issue!=='pose')F.push('Jumeau');}
+        for(const f of F)E[f]=1;if(F.length===1)Seul[F[0]]=1;if(!F.length)passe=true;
+        /* une sortie « pour le plaisir » possible : un vol d'au moins 2 s qui se pose propre et droit, loin du bord, sans manquer d'air, quel que soit le gain */
+        if(att&&t>=2&&axe<=R.raccAxe&&Math.abs(+r.lat||0)<=v.demi-R.raccBord&&!(r.air!=null&&r.air<R.raccAir)&&!(r.chute!=null&&r.chute>R.raccChute))plaisir=true;}}
+    if(pose){tic(q+'pose');on[q+'pose']=1;}
+    if(passe){tic(q+'passe');on[q+'passe']=1;}
+    if(plaisir){tic(q+'plaisir');on[q+'plaisir']=1;}
+    for(const f in E)tic(q+'echoue:'+f);
+    for(const f in Seul){tic(q+'seul:'+f);on[q+'seul:'+f]=1;}}
+  for(const k in on)if(!JEP[k])tic('ep:'+k);
+  JEP=on;
+}catch(e){}}
+function journalApres(v,m,o){try{
+  JDEM=!!o&&o.regarder==='sorties';
+  if(v.mode==='sol'){
+    if(m.sortie&&m.sortie.t0===v.t&&!m.sortie.dessous){const vir=Math.abs(tourne(v,400))>REGLAGES.raccVirage;tic('S:'+jg(v)+':engage');tic('S:'+jg(v)+':engage:'+(vir?'virage':'autre'));}
+    if(o&&o.regarder===undefined)o.regarder='sorties';}
+}catch(e){}}

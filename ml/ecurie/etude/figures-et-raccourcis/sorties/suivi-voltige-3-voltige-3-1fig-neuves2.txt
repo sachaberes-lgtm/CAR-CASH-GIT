@@ -1,0 +1,64 @@
+== voltige-3 (graines neuves) : 48 courses, 0 identiques a l'original, 0 differentes (ecartees) ; 89.3 min
+   vols SUBIS (premiere decision en vol sans engagement) : morts 35 sur 259 (14 %, 10–18)
+   TOUS LES VOLS, ranges une fois chacun : autre vol voulu (retour de sous la route) : morts 4 sur 45 (9 %, 4–21) ; raccourci engage : morts 3 sur 55 (5 %, 2–15) ; sortie de la regle : morts 5 sur 62 (8 %, 3–18) ; vol sans decision en vol : morts 4 sur 27 (15 %, 6–32) ; vol subi : morts 35 sur 259 (14 %, 10–18)
+   RACCOURCIS engages · toutes maps : 73 (0.82 /min) ; abandonnes avant le decollage 17 ; voles 55 ; vol introuvable 1
+      morts 3 sur 55 (5 %, 2–15) {"vide":1,"air":1,"tour":1} ; poses 52
+      duree annoncee mediane 2.55 s ; duree vraie mediane 2.82 s (poses : 2.68 s ; morts : 6 s) ; vols d'1 s de plus qu'annonce 13 sur 55 (24 %, 14–36) ; d'1 s de moins 4 sur 55 (7 %, 3–17)
+      gain annonce median 442 m ; gain vrai median des poses 195 m ; poses qui gagnent 60 m ou plus 32 sur 52 (62 %, 48–74) ; figures par vol pose 0.29
+   RACCOURCIS engages · espace : 7 (0.08 /min) ; abandonnes avant le decollage 0 ; voles 7
+      morts 0 sur 7 (0 %, 0–35) {} ; poses 7
+      duree annoncee mediane 3.18 s ; duree vraie mediane 3.18 s (poses : 3.18 s ; morts : null s) ; vols d'1 s de plus qu'annonce 0 sur 7 (0 %, 0–35) ; d'1 s de moins 0 sur 7 (0 %, 0–35)
+      gain annonce median 0 m ; gain vrai median des poses -27 m ; poses qui gagnent 60 m ou plus 2 sur 7 (29 %, 8–64) ; figures par vol pose 0.14
+   RACCOURCIS engages · nuages : 28 (0.31 /min) ; abandonnes avant le decollage 5 ; voles 23
+      morts 2 sur 23 (9 %, 2–27) {"vide":1,"air":1} ; poses 21
+      duree annoncee mediane 2.53 s ; duree vraie mediane 2.55 s (poses : 2.52 s ; morts : 6.01 s) ; vols d'1 s de plus qu'annonce 4 sur 23 (17 %, 7–37) ; d'1 s de moins 1 sur 23 (4 %, 1–21)
+      gain annonce median 630 m ; gain vrai median des poses 606 m ; poses qui gagnent 60 m ou plus 16 sur 21 (76 %, 55–89) ; figures par vol pose 0.33
+   RACCOURCIS engages · ville : 38 (0.43 /min) ; abandonnes avant le decollage 12 ; voles 25 ; vol introuvable 1
+      morts 1 sur 25 (4 %, 1–20) {"tour":1} ; poses 24
+      duree annoncee mediane 2.47 s ; duree vraie mediane 2.98 s (poses : 2.95 s ; morts : 3.8 s) ; vols d'1 s de plus qu'annonce 9 sur 25 (36 %, 20–55) ; d'1 s de moins 3 sur 25 (12 %, 4–30)
+      gain annonce median 1146 m ; gain vrai median des poses 829 m ; poses qui gagnent 60 m ou plus 14 sur 24 (58 %, 39–76) ; figures par vol pose 0.29
+   SORTIES VOULUES de la regle · toutes maps : 92 (1.03 /min) ; abandonnes avant le decollage 30 ; voles 62
+      morts 5 sur 62 (8 %, 3–18) {"air":5} ; poses 57
+      duree annoncee mediane 2.99 s ; duree vraie mediane 3.75 s (poses : 3.65 s ; morts : 5.02 s) ; vols d'1 s de plus qu'annonce 27 sur 62 (44 %, 32–56) ; d'1 s de moins 2 sur 62 (3 %, 1–11)
+      gain annonce median 7.5 m ; gain vrai median des poses 14 m ; poses qui gagnent 60 m ou plus 4 sur 57 (7 %, 3–17) ; figures par vol pose 1.11
+   SORTIES VOULUES de la regle · espace : 85 (0.95 /min) ; abandonnes avant le decollage 29 ; voles 56
+      morts 3 sur 56 (5 %, 2–15) {"air":3} ; poses 53
+      duree annoncee mediane 3.01 s ; duree vraie mediane 3.75 s (poses : 3.67 s ; morts : 5.02 s) ; vols d'1 s de plus qu'annonce 24 sur 56 (43 %, 31–56) ; d'1 s de moins 2 sur 56 (4 %, 1–12)
+      gain annonce median 8 m ; gain vrai median des poses 14 m ; poses qui gagnent 60 m ou plus 4 sur 53 (8 %, 3–18) ; figures par vol pose 1.09
+   SORTIES VOULUES de la regle · nuages : 7 (0.08 /min) ; abandonnes avant le decollage 1 ; voles 6
+      morts 2 sur 6 (33 %, 10–70) {"air":2} ; poses 4
+      duree annoncee mediane 2.9 s ; duree vraie mediane 3.9 s (poses : 3.33 s ; morts : 6 s) ; vols d'1 s de plus qu'annonce 3 sur 6 (50 %, 19–81) ; d'1 s de moins 0 sur 6 (0 %, 0–39)
+      gain annonce median 5 m ; gain vrai median des poses 11 m ; poses qui gagnent 60 m ou plus 0 sur 4 (0 %, 0–49) ; figures par vol pose 1.25
+
+== voltige-3-1fig (graines neuves) : 48 courses, 0 identiques a l'original, 0 differentes (ecartees) ; 93.7 min
+   vols SUBIS (premiere decision en vol sans engagement) : morts 32 sur 287 (11 %, 8–15)
+   TOUS LES VOLS, ranges une fois chacun : autre vol voulu (retour de sous la route) : morts 5 sur 57 (9 %, 4–19) ; raccourci engage : morts 6 sur 57 (11 %, 5–21) ; sortie de la regle : morts 4 sur 61 (7 %, 3–16) ; vol sans decision en vol : morts 3 sur 38 (8 %, 3–21) ; vol subi : morts 32 sur 287 (11 %, 8–15)
+   RACCOURCIS engages · toutes maps : 79 (0.84 /min) ; abandonnes avant le decollage 21 ; voles 57 ; vol introuvable 1
+      morts 6 sur 57 (11 %, 5–21) {"tour":3,"vide":1,"air":2} ; poses 51
+      duree annoncee mediane 2.53 s ; duree vraie mediane 2.65 s (poses : 2.63 s ; morts : 4.9 s) ; vols d'1 s de plus qu'annonce 14 sur 57 (25 %, 15–37) ; d'1 s de moins 6 sur 57 (11 %, 5–21)
+      gain annonce median 630 m ; gain vrai median des poses 267 m ; poses qui gagnent 60 m ou plus 31 sur 51 (61 %, 47–73) ; figures par vol pose 0.27
+   RACCOURCIS engages · espace : 8 (0.09 /min) ; abandonnes avant le decollage 2 ; voles 6
+      morts 0 sur 6 (0 %, 0–39) {} ; poses 6
+      duree annoncee mediane 3.04 s ; duree vraie mediane 2.63 s (poses : 2.63 s ; morts : null s) ; vols d'1 s de plus qu'annonce 0 sur 6 (0 %, 0–39) ; d'1 s de moins 0 sur 6 (0 %, 0–39)
+      gain annonce median 0 m ; gain vrai median des poses -40 m ; poses qui gagnent 60 m ou plus 1 sur 6 (17 %, 3–56) ; figures par vol pose 0.17
+   RACCOURCIS engages · nuages : 25 (0.27 /min) ; abandonnes avant le decollage 4 ; voles 21
+      morts 2 sur 21 (10 %, 3–29) {"vide":1,"air":1} ; poses 19
+      duree annoncee mediane 2.53 s ; duree vraie mediane 2.55 s (poses : 2.52 s ; morts : 6.01 s) ; vols d'1 s de plus qu'annonce 4 sur 21 (19 %, 8–40) ; d'1 s de moins 1 sur 21 (5 %, 1–23)
+      gain annonce median 633 m ; gain vrai median des poses 632 m ; poses qui gagnent 60 m ou plus 15 sur 19 (79 %, 57–91) ; figures par vol pose 0.32
+   RACCOURCIS engages · ville : 46 (0.49 /min) ; abandonnes avant le decollage 15 ; voles 30 ; vol introuvable 1
+      morts 4 sur 30 (13 %, 5–30) {"tour":3,"air":1} ; poses 26
+      duree annoncee mediane 2.44 s ; duree vraie mediane 2.88 s (poses : 2.88 s ; morts : 2.85 s) ; vols d'1 s de plus qu'annonce 10 sur 30 (33 %, 19–51) ; d'1 s de moins 5 sur 30 (17 %, 7–34)
+      gain annonce median 1153.5 m ; gain vrai median des poses 829 m ; poses qui gagnent 60 m ou plus 15 sur 26 (58 %, 39–74) ; figures par vol pose 0.27
+   SORTIES VOULUES de la regle · toutes maps : 90 (0.96 /min) ; abandonnes avant le decollage 27 ; voles 61 ; vol introuvable 2
+      morts 4 sur 61 (7 %, 3–16) {"air":4} ; poses 57
+      duree annoncee mediane 2.97 s ; duree vraie mediane 3.82 s (poses : 3.72 s ; morts : 5.51 s) ; vols d'1 s de plus qu'annonce 28 sur 61 (46 %, 34–58) ; d'1 s de moins 3 sur 61 (5 %, 2–13)
+      gain annonce median 3 m ; gain vrai median des poses 11 m ; poses qui gagnent 60 m ou plus 3 sur 57 (5 %, 2–14) ; figures par vol pose 0.86
+   SORTIES VOULUES de la regle · espace : 83 (0.89 /min) ; abandonnes avant le decollage 26 ; voles 55 ; vol introuvable 2
+      morts 2 sur 55 (4 %, 1–12) {"air":2} ; poses 53
+      duree annoncee mediane 2.97 s ; duree vraie mediane 3.82 s (poses : 3.77 s ; morts : 5.01 s) ; vols d'1 s de plus qu'annonce 25 sur 55 (45 %, 33–58) ; d'1 s de moins 3 sur 55 (5 %, 2–15)
+      gain annonce median 3 m ; gain vrai median des poses 11 m ; poses qui gagnent 60 m ou plus 3 sur 53 (6 %, 2–15) ; figures par vol pose 0.85
+   SORTIES VOULUES de la regle · nuages : 7 (0.07 /min) ; abandonnes avant le decollage 1 ; voles 6
+      morts 2 sur 6 (33 %, 10–70) {"air":2} ; poses 4
+      duree annoncee mediane 2.9 s ; duree vraie mediane 3.9 s (poses : 3.33 s ; morts : 6 s) ; vols d'1 s de plus qu'annonce 3 sur 6 (50 %, 19–81) ; d'1 s de moins 0 sur 6 (0 %, 0–39)
+      gain annonce median 5 m ; gain vrai median des poses 11 m ; poses qui gagnent 60 m ou plus 0 sur 4 (0 %, 0–49) ; figures par vol pose 1
+

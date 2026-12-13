@@ -364,7 +364,7 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 .m2RvPhare:nth-child(2n){animation-direction:alternate-reverse}
 .m2RvPhare:nth-child(1){--x:-15vmin}.m2RvPhare:nth-child(2){--x:15vmin}.m2RvPhare:nth-child(3){--x:-6vmin}.m2RvPhare:nth-child(4){--x:6vmin}
 @keyframes m2RvBalaie{from{transform:rotate(-36deg)}to{transform:rotate(36deg)}}
-#m2Rev.p5 .m2RvPhare{opacity:.4}
+#m2Rev.p4 .m2RvPhare{opacity:.4}
 /* LA CAISSE : g = son liseré de lumière (sous la silhouette), c = sa photo en couleur, n = la silhouette noire */
 .m2RvPh{position:absolute;inset:0;z-index:2;opacity:0;transform:translateY(8px);transition:opacity 1s var(--ease),transform 1.3s var(--ease)}
 #m2Rev.scene .m2RvPh{opacity:1;transform:none}
@@ -405,13 +405,13 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 .m2RvNom{font-size:var(--f7);line-height:1.2;color:#fff;text-shadow:0 4px 0 #000;opacity:0;transform:scale(2.3)}
 #m2Rev.nom .m2RvNom{opacity:1;transform:none;animation:m2RvTombe .3s cubic-bezier(.6,0,.9,.4)}
 @keyframes m2RvTombe{0%{opacity:0;transform:scale(2.3)}55%{opacity:1}100%{opacity:1;transform:scale(1)}}
-#m2Rev:is(.p3,.p4) .m2RvNom{text-shadow:0 4px 0 #000,0 0 26px color-mix(in srgb,var(--rc) 65%,transparent)}
-#m2Rev.p5 :is(.m2RvNom,.m2RvRar span){color:transparent;text-shadow:none;background:linear-gradient(90deg,var(--neoR),var(--neoA),#ffe85e,var(--neoV),var(--dol),var(--neoL),var(--aura),var(--neoR));
+#m2Rev.p3 .m2RvNom{text-shadow:0 4px 0 #000,0 0 26px color-mix(in srgb,var(--rc) 65%,transparent)}
+#m2Rev.p4 :is(.m2RvNom,.m2RvRar span){color:transparent;text-shadow:none;background:linear-gradient(90deg,var(--neoR),var(--neoA),#ffe85e,var(--neoV),var(--dol),var(--neoL),var(--aura),var(--neoR));
   background-size:200% 100%;-webkit-background-clip:text;background-clip:text}
-#m2Rev.p5 .m2RvNom{filter:drop-shadow(0 4px 0 #000)}
-#m2Rev.p5.nom .m2RvNom{animation:m2RvTombe .3s cubic-bezier(.6,0,.9,.4),m2RvArc 3s linear infinite}
-#m2Rev.p5 .m2RvRar span{animation:m2RvArc 3s linear infinite}
-#m2Rev.p5 .m2RvRar .pxi{background:linear-gradient(90deg,var(--neoR),var(--neoA),#ffe85e,var(--neoV),var(--dol),var(--neoL),var(--aura))}
+#m2Rev.p4 .m2RvNom{filter:drop-shadow(0 4px 0 #000)}
+#m2Rev.p4.nom .m2RvNom{animation:m2RvTombe .3s cubic-bezier(.6,0,.9,.4),m2RvArc 3s linear infinite}
+#m2Rev.p4 .m2RvRar span{animation:m2RvArc 3s linear infinite}
+#m2Rev.p4 .m2RvRar .pxi{background:linear-gradient(90deg,var(--neoR),var(--neoA),#ffe85e,var(--neoV),var(--dol),var(--neoL),var(--aura))}
 @keyframes m2RvArc{to{background-position:-200% 0}}
 .m2RvTx{min-height:3.2em;max-width:min(86vw,520px);font-size:var(--f1);line-height:1.6;letter-spacing:1px;color:rgba(255,255,255,.7)}
 .m2RvBt{min-width:220px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .35s var(--ease),transform .35s var(--ease)}

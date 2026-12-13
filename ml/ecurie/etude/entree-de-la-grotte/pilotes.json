@@ -1,0 +1,39 @@
+{
+ "reference": {
+  "nom": "machine",
+  "shaPilote": "9e5db1c8cc4028c44508e60e522d0283fac8839b"
+ },
+ "pilotes": [
+  {
+   "nom": "avance-douce",
+   "genes": {
+    "capAvance": 0.08
+   },
+   "shaPilote": "ec74566081f627f859c6e8aef934645cea0828da",
+   "fichier": "pilotes/avance-douce.js"
+  },
+  {
+   "nom": "avance-nulle",
+   "genes": {
+    "avanceCap": 0
+   },
+   "shaPilote": "b18c7dc1b655b52b3569958d31c20f5d4e8ab210",
+   "fichier": "pilotes/avance-nulle.js"
+  },
+  {
+   "nom": "cap-doux",
+   "genes": {
+    "capAvance": 0.08,
+    "capLigne": 0.15
+   },
+   "shaPilote": "1b8e18fd379fd20253b027a01cf5afc052ecea31",
+   "fichier": "pilotes/cap-doux.js"
+  },
+  {
+   "nom": "cap-vitesse",
+   "regle": "VLAT 50 m/s",
+   "shaPilote": "867ecc2be1f147dbe99152be2cd0a841665dbf8b",
+   "fichier": "pilotes/cap-vitesse.js"
+  }
+ ]
+}

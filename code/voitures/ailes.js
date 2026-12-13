@@ -27,7 +27,7 @@
    ========================================================================== */
 /* LES AILES QU'ON VEUT (2026-10-15 soir, Sacha : « retravaille toutes les traînées, il faut qu'elles soient toutes désirables, pareil pour les ailes »)
    — VU sur les photos de la boutique (dbgAile) et en vol : plusieurs ailes se perdaient à côté de la caisse — le PIGEON minuscule, la FÉE grise et
-   pâle, le PHÉNIX (la mythique !) deux baguettes, les HÉLICES maigres, les PANNEAUX (l'aile offerte) deux planches mates à la couleur de la caisse,
+   pâle, le PHÉNIX deux baguettes, les HÉLICES maigres, les PANNEAUX (l'aile offerte) deux planches mates à la couleur de la caisse,
    les PLUMES des marches blanches sans éclat. `AILE_K` : la taille de chaque aile (posée au pivot ; le déploiement en vol et la photo de la
    boutique la gardent), et les matières des plus faibles relevées : un filet de néon aux PANNEAUX, la lumière d'ange et l'or des PLUMES, les
    voiles irisés de la FÉE, le halo du PHÉNIX. `?ailes=avant` = les ailes d'avant. */

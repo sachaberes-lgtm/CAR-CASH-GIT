@@ -21,7 +21,7 @@ function DANS_LA_PAGE(){
     const attend=ms=>new Promise(r=>setTimeout(r,ms));
     for(let i=0;i<900;i++){const e=CCSON.etat();if(e.total>0&&e.decodes>=e.total)break;await attend(100);}
     const banque=CCSON.etat();
-    const SR=48000,FIN=73.5,oac=new OfflineAudioContext(2,SR*FIN,SR);
+    const SR=48000,FIN=116,oac=new OfflineAudioContext(2,SR*FIN,SR);
     AC=oac;MASTER=oac.createGain();
     /* le bus du jeu (mix doux) */
     const epaule=function(g,kn){const n=4097,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1,a=Math.abs(x)*g;c[i]=(x<0?-1:1)*(a<=kn?a:kn+(1-kn)*Math.tanh((a-kn)/(1-kn)));}return c;};
@@ -61,6 +61,17 @@ function DANS_LA_PAGE(){
     ev(63.9,'banc');TENU.push([64,67]);fen('chauffe seule qui monte',64,66.2);fen('chauffe seule à fond',66.3,66.95);fen('chauffe relâchée (retombe)',67,67.7);photo(66.7,'chauffe seule à fond');sil('chauffe retombée (voix rendue)',68.4,68.9);photo(68.6,'voix rendue');
     /* fin en pleine chauffe */
     ev(69,'presentation');TENU.push([69.2,72.5]);ev(71.7,'fin');fen('fin en pleine chauffe (le fondu)',71.7,71.95);sil('après fin (pleine chauffe)',71.95,73.3);photo(72.1,'après fin 3');
+    /* ----- LA GRILLE QUI CHAUFFE (2026-12-13) : les moteurs démarrent au chargement (la ligne de départ n'existe pas encore : D.actif faux, MULTI.on faux),
+       tournent, donnent des coups de gaz ; la présentation, les cinq feux (sans NITRO), le GO ; puis un départ entier AVEC ma chauffe ; puis un chargement abandonné ----- */
+    const hors=(t,v)=>E.push({t:t,f:()=>{D.actif=!v;MULTI.on=!v;}});
+    hors(73.9,true);ev(74,'moteurs');fen('grille : les trois démarreurs',74.2,76);fen('grille : au ralenti et coups de gaz rares (chargement)',76.5,82.9);photo(80,'grille : chargement');
+    hors(82.95,false);ev(83,'presentation');fen('grille : la présentation (coups de gaz)',84.5,89.9);photo(86,'grille : présentation');
+    for(let i=1;i<=5;i++){ev(90+i-1,'feu',i);fen('grille : feu '+i,90+i-1,90+i-.05);}
+    fen('grille : le 5e feu, tout le monde tient',94.35,94.95);
+    ev(95,'go','normal');APRES.push([95,97.7]);fen('grille : elle s élance',95,96.9);photo(95.6,'grille : 0,6 s après le go');photo(97.2,'grille : rendue');ev(97.6,'fin');sil('après fin (grille)',97.9,98.6);
+    ev(99,'presentation');for(let i=1;i<=5;i++)ev(100+i-1,'feu',i);TENU.push([102.05,104.9]);
+    fen('avec la grille : ma chauffe à fond',104.3,104.85);photo(104.6,'grille : sous ma chauffe');ev(104.9,'go','parfait');APRES.push([104.9,107.6]);fen('avec la grille : go parfait',104.9,107.5);ev(107.5,'fin');sil('après fin (départ entier avec la grille)',107.8,108.4);
+    hors(108.9,true);ev(109,'moteurs');fen('grille : chargement abandonné (avant)',110.5,111.4);ev(111.5,'coupe');sil('grille : après un chargement abandonné',111.8,112.6);photo(112.2,'grille : coupée');hors(113,false);
     E.sort((a,b)=>a.t-b.t);
     const dans=(L,t)=>{for(const x of L)if(t>=x[0]&&t<x[1])return true;return false;};
     const e={chauffe:0,tenu:false,avant:true};let iE=0,coupsMax=0,voixImages=0;const DT=1/60;
@@ -68,7 +79,7 @@ function DANS_LA_PAGE(){
     const image=function(i){const t=i*DT;
       try{
         while(iE<E.length&&E[iE].t<=t+1e-6){E[iE].f();iE++;}
-        e.tenu=dans(TENU,t)&&t<71.7;e.avant=!dans(APRES,t);
+        e.tenu=dans(TENU,t)&&(t<71.7||t>74);e.avant=!dans(APRES,t);
         if(!e.avant)e.chauffe=0;else e.chauffe=Math.max(0,Math.min(1,e.chauffe+(e.tenu?DT/2.2:-DT/.5)));
         D.sonImage(DT,e);
         const s=window.dbgDepartSon();if(s.coups>coupsMax)coupsMax=s.coups;if(s.voix)voixImages++;
@@ -132,7 +143,7 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
     if(r.exceptionDetails)throw new Error('banc : '+String((r.exceptionDetails.exception&&r.exceptionDetails.exception.description)||r.exceptionDetails.text).slice(0,400));
     const R=r.result.value;if(opt.json)fs.writeFileSync(opt.json,JSON.stringify(R,null,1));
     const col=(s,w)=>{s=String(s);return s.length>=w?s:s+' '.repeat(w-s.length);};
-    console.log('banque décodée : '+R.banque.decodes+'/'+R.banque.total+' · rendu de 73,5 s en '+R.msRendu+' ms · '+R.images+' images · erreurs levées : '+R.erreurs+' · bip du jeu : '+R.bipHz+' Hz · raies : '+R.raiesBip.join(', '));
+    console.log('banque décodée : '+R.banque.decodes+'/'+R.banque.total+' · rendu de 116 s en '+R.msRendu+' ms · '+R.images+' images · erreurs levées : '+R.erreurs+' · bip du jeu : '+R.bipHz+' Hz · raies : '+R.raiesBip.join(', '));
     console.log(col('fenêtre',46)+col('début',8)+col('durée',8)+col('crête',9)+col('crête bus',11)+col('K 200 ms',10)+'K moyen');
     for(const f of R.fenetres)console.log(col(f.nom,46)+col(f.debutMs==null?'—':f.debutMs+' ms',8)+col(f.dureeS+' s',8)+col(f.creteAvant,9)+col(f.creteApres,11)+col(f.lufs200,10)+f.lufs);
     console.log('--- silences (crête avant le bus, dBFS)');
@@ -146,6 +157,21 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
     console.log('--- coups simultanés au plus : '+R.coupsMax+' (3 nœuds chacun) + la voix (9 nœuds) · images avec la voix : '+R.voixImages+'/'+R.images);
     for(const p of R.photos)console.log('  état à '+p.t+' s ('+p.nom+') : sortie '+p.e.sortie+' · voix '+p.e.voix+' · coups '+p.e.coups+' · cran '+p.e.cran+(p.e.niveaux?' · '+JSON.stringify(p.e.niveaux):''));
     console.log('--- reçus : '+JSON.stringify(R.fin.recus));
+    /* la grille */
+    {const F=n=>R.fenetres.find(f=>f.nom.indexOf(n)===0)||{lufs200:-200,lufs:-200},ph=n=>R.photos.find(q=>q.nom===n),dit=(c,t,d)=>{console.log((c?'  OK   ':'  RATÉ ')+t+(d?' — '+d:''));if(!c)ok=false;};
+      console.log('--- la grille qui chauffe');
+      const ral=F('grille : au ralenti').lufs,pre=F('grille : la présentation'),f5=F('grille : le 5e feu').lufs200,ch=F('avec la grille : ma chauffe à fond').lufs200,seule=F('chauffe seule à fond').lufs200;
+      dit(F('grille : les trois démarreurs').lufs200>-40,'les démarreurs s entendent',F('grille : les trois démarreurs').lufs200+'');
+      dit(ral>-46&&ral<-30,'pendant le chargement, la grille s entend sans forcer (K moyen entre -46 et -30)',ral+'');
+      dit(pre.lufs>-42&&pre.lufs200<-24,'la présentation n est plus muette : la grille chauffe (K moyen > -42, coups de gaz < -24)','moyen '+pre.lufs+' · au plus fort '+pre.lufs200);
+      dit(f5>pre.lufs+3,'la grille monte avec les feux (au 5e, 3 dB au-dessus de la présentation)','5e feu '+f5+' · présentation '+pre.lufs);
+      const rt=ph('grille : sous ma chauffe')?ph('grille : sous ma chauffe').e.retrait:1,gr=Math.round((f5+20*Math.log10(rt))*10)/10;
+      dit(seule>=gr+4&&ch-seule<=1.5,'MA chauffe à fond passe 4 dB au-dessus de la grille en retrait, qui ne la change pas de plus de 1,5 dB','ma chauffe seule '+seule+' · avec la grille '+ch+' · la grille au 5e feu '+f5+', en retrait '+gr);
+      dit(F('avec la grille : go parfait').lufs200>=ch,'le GO parfait reste le plus fort',F('avec la grille : go parfait').lufs200+'');
+      dit(ph('grille : chargement')&&ph('grille : chargement').e.grille===3&&ph('grille : chargement').e.avantLigne,'pendant le chargement : trois moteurs, avant la ligne de départ');
+      dit(ph('grille : sous ma chauffe')&&ph('grille : sous ma chauffe').e.retrait<.75,'la grille recule sous ma chauffe',ph('grille : sous ma chauffe')&&ph('grille : sous ma chauffe').e.retrait+'');
+      dit(ph('grille : rendue')&&ph('grille : rendue').e.grille===0,'après le GO, les moteurs de la grille sont rendus');
+      dit(ph('grille : coupée')&&!ph('grille : coupée').e.sortie&&ph('grille : coupée').e.grille===0,'chargement abandonné : tout est rendu');}
     if(fautes.length){console.log('--- EXCEPTIONS dans la page :');for(const f of fautes)console.log('  '+f);}
     }
     if(opt.page){
@@ -161,7 +187,7 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
       const alerte=await ev("getComputedStyle(document.getElementById('alerte')).display!=='none'?document.getElementById('alerte').textContent:''");
       console.log('--- LA PAGE D ÉCOUTE'+(alerte?' · ALERTE affichée : '+alerte:' · chargée sans alerte'));if(alerte)ok=false;
       const releve="window.__niv=[];window.__t0=performance.now();clearInterval(window.__iv);window.__iv=setInterval(function(){if(!window.AC||!window.MASTER)return;if(!window.__an){window.__an=AC.createAnalyser();__an.fftSize=4096;MASTER.connect(__an);window.__buf=new Float32Array(4096);}__an.getFloatTimeDomainData(__buf);let m=0;for(let i=0;i<__buf.length;i++){const a=Math.abs(__buf[i]);if(a>m)m=a;}__niv.push([Math.round((performance.now()-__t0)/100)/10,m>1e-6?Math.round(20*Math.log10(m)):-120]);},100);";
-      for(const [sel,nom,duree] of [['button[data-seq="parfait"]','DÉPART PARFAIT',15000],['button[data-seq="faux"]','FAUX DÉPART',15000]]){
+      for(const [sel,nom,duree] of [['button[data-seq="parfait"]','DÉPART PARFAIT',18500],['button[data-seq="faux"]','FAUX DÉPART',18500]]){
         await ev("document.getElementById('journal').textContent='';"+releve+"0");
         await clic(sel);await dort(duree);
         const j=await ev("document.getElementById('journal').textContent"),niv=await ev("window.__niv"),e=await ev("window.dbgDepartSon()"),ctx=await ev("AC?AC.state:'aucun'");
@@ -171,7 +197,7 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
         console.log('  crête par seconde à la sortie du morceau (dBFS) : '+tr.join(' '));
         const fin=niv.filter(x=>x[0]>duree/1000-.8).map(x=>x[1]),muet=fin.length&&Math.max.apply(null,fin)<=-90,entendu=tr.filter(x=>x!=null&&x>-60).length;
         console.log('  après fin : sortie '+e.sortie+' · voix '+e.voix+' · coups '+e.coups+' · '+(muet?'silence':'ENCORE DU SON')+' · secondes avec du son : '+entendu);
-        if(!muet||e.sortie||e.voix||entendu<8||!/go /.test(j)||!/fin/.test(j))ok=false;
+        if(!muet||e.sortie||e.voix||e.grille||entendu<14||!/moteurs/.test(j)||!/go /.test(j)||!/fin/.test(j))ok=false;
       }
       await ev("clearInterval(window.__iv);0");
       if(fautes.length){ok=false;console.log('--- EXCEPTIONS dans la page d écoute :');for(const f of fautes)console.log('  '+f);}

@@ -221,7 +221,7 @@ voitures/classe-d-speciale.js        # LA SPÉCIALE (classe D) : la berline de r
 voitures/classe-c-rotative.js        # LA ROTATIVE (classe C) : le coupé rotatif jaune en street drift : pots en bambou, élargisseurs rivetés, jantes à grand bol
 voitures/classe-b-indestructible.js  # L'INDESTRUCTIBLE (classe B) : la GT orange en drag : petites roues devant, gros pneus, compresseur, parachute
 voitures/classe-a-foudre.js          # LA FOUDRE BLEUE (classe A) : la GT bleue en time attack : l'aileron le plus haut, capot carbone, lame géante
-voitures/classe-s-symphonie.js       # LA SYMPHONIE (classe S) : la supercar rose, noire et or en prototype du Mans : jantes à turbine, prise de toit, aileron entre deux dérives — la seule mythique
+voitures/classe-s-symphonie.js       # LA SYMPHONIE (classe S) : la supercar rose, noire et or en prototype du Mans : jantes à turbine, prise de toit, aileron entre deux dérives
 voitures/buildcar.js                 # buildCar : construire une voiture
 voitures/plaque.js                   # la plaque d'immatriculation, le profil
 interface/vignette-moteur.js         # vignette moteur, étapes de chauffe
