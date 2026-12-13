@@ -294,6 +294,8 @@ body.touch #multi .muTouche{display:none}
 #multi .muQui small{font-size:var(--f0);letter-spacing:2px;color:var(--tx3)}
 #multi .muQui b{max-width:100%;font-weight:400;font-size:var(--f4);color:var(--tc,var(--neoC));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #multi .muSpectS{text-align:center}
+/* (13/12, test du spectateur) « TA PLACE » sur une plaque sombre : au téléphone couché, sur le ciel clair des nuages, le texte violet pâle ne se lisait plus */
+#multi .muSpectS>.muPl{display:inline-block;padding:3px 12px;background:rgba(7,5,15,.78);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 #multi .muLoin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(7,5,15,.45);pointer-events:none}
 #multi .muLoin[hidden]{display:none}
 #multi .muLoin .muEcp{font-size:var(--f1)}

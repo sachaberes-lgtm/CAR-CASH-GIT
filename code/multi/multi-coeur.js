@@ -543,7 +543,16 @@ MULTI.spectSuivre=function(sens){ /* 0 : le premier ; ±1 : le suivant ou le pr�
   if(sens)MULTI.spect.manuel=true; /* le joueur a choisi qui regarder : la caméra ne change plus seule pour le duel (47) */
   const l=MULTI.suivables(); if(!l.length){ MULTI.spect.id=null; return null; }
   let i=l.findIndex(function(A){ return A.id===MULTI.spect.id; });
-  i=(sens===0||i<0)?0:(i+sens+l.length)%l.length;
+  if(sens===0||i<0)i=0;
+  else{
+    /* (13/12, test du spectateur) LES FLÈCHES SAUTENT CEUX QU'ON NE VOIT PAS : une voiture plus loin que la piste bâtie (A.vu faux) était choisie, puis
+       MULTI.camSpect revenait aussitôt au plus avancé qu'on voit — ◀ ne menait nulle part (le nom clignotait, la vue restait). Si personne n'est en vue,
+       on passe de nom en nom comme avant (l'écran TROP LOIN DEVANT montre le classement). */
+    const n=l.length,vu9=function(A){ return !!(A&&A.vu&&A.maille); };
+    let j=(i+sens+n)%n;
+    if(l.some(vu9))for(let k=0;k<n&&j!==i&&!vu9(l[j]);k++)j=(j+sens+n)%n;
+    i=j;
+  }
   if(l[i].id!==MULTI.spect.id){ MULTI.spect.id=l[i].id; MULTI.spect.snap=true; }
   return l[i];
 };
