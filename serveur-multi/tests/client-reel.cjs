@@ -100,7 +100,7 @@ M.sur.depart=function(m){
   dire({t:'depart',msPartir:msPartir,empreinte:empreinte(),graine:m.graine,tuto:!!J.ev('TUTO.on'),pause:!!J.ev('paused')});
 };
 M.sur.feu=function(){ noter('feu'); };
-M.sur.elimine=function(m){ annonces.push({id:m.id,rang:m.rang,cause:m.cause,a:M.heure()}); };
+M.sur.elimine=function(m){ annonces.push({id:m.id,rang:m.rang,cause:m.cause,a:M.heure(),gel:tourA?Math.max(0,Date.now()-tourA):0}); }; /* gel : (13/12 soir, tests-multi-rouges) depuis combien de ms ce processus n'a pas rendu la main (sa dernière image commencée) — l'annonce a attendu ce temps-là chez lui, pas sur le réseau */
 /* (jalon 5) un choc retenu par le serveur : sa place en travers au choc, puis 0,5 s après (a-t-il été poussé du bon côté ?) */
 const chocs=[];
 M.sur.choc=function(m){ lignePause=Date.now()+1000; const c={a:M.heure(),avec:M.C.dernier&&M.C.dernier.avec,signe:M.C.dernier&&M.C.dernier.signe,long:M.C.dernier&&M.C.dernier.long,lat0:+J.ev('lat'),lat1:null,v0:+J.ev('vA')}; chocs.push(c); setTimeout(function(){ c.lat1=+J.ev('lat'); },500); };
@@ -122,7 +122,7 @@ process.on('message',function(c){
     const t9=Date.now(); J.ev('engTier='+(c.palier|0)); J.ev('window.dbgSaut()');
     dire({t:'saut',ms:Date.now()-t9,empreinte:empreinte(),palierApres:J.ev('engTier')|0,zone:J.ev('runStats.zones')|0});
   }
-  else if(c.c==='mourir'){ if(!mort)J.ev("explode('test')"); }
+  else if(c.c==='mourir'){ if(!mort)J.ev("MULTI._chanceMu=true;CHANCE.inv=0;explode('test')"); } /* (13/12 soir, tests-multi-rouges) la mort forcée passe le bouclier : la seconde chance du multi (multi-coeur.js, si le témoin tombait à ce moment) ou sa reprise de 1,2 s l'ignorait, le témoin roulait encore et « fin » n'arrivait jamais */
   /* (2026-12-12, les règles de course) l'accélération auto, la pause refusée, ABANDONNER, le spectateur */
   else if(c.c==='regles'){ let dit=false; const ab0=M.sur.abandon; M.sur.abandon=function(){ dit=true; };
     const refusee=M.pauseRefusee(); M.sur.abandon=ab0;

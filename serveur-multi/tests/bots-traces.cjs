@@ -75,14 +75,17 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
     if(seul)console.log('  (le témoin est mort tout seul après '+(vus.mort?Math.round(vus.mort.apres/100)/10+' s, « '+vus.mort.cause+' »':'?')+')');
     delete vus.bilan; c.send({c:'bilan'}); const bil=await quand('bilan',20000);
     /* l'écart affiché ↔ trace : chaque pose affichée d'un bot, contre sa trace au même instant */
+    /* (13/12 soir, tests-multi-rouges) les poses montrées APRÈS la mort du témoin ne comptent pas : il passe en spectateur (finApresHumainMs), la caméra et l'affichage
+       des autres changent de régime (sauts de 25-30 m vus 2 s après la mort), ce n'est plus la caisse vue en course */
+    const finVue=vus.mort?vus.mort.a:Infinity;
     const salle=Array.from(S.salles.values())[0],ecarts=[]; let points=0; const parBot=[];
     if(route&&salle){ salle.joueurs.forEach(function(j){
       if(!j.bot||!j.pilote||!bil.aff[j.id])return;
       const liste=bil.aff[j.id]; let n=0,max=0;
       const H=j.histo||[]; let k=0;
-      if(j.pilote.source==='trace'){ for(const x of liste){ const u=x[0]-lib.t0; if(u<200)continue; const r=j.pilote.etat(u); if(!r.e)continue; /* la règle stricte : la trace elle-même, comme avant */
+      if(j.pilote.source==='trace'){ for(const x of liste){ const u=x[0]-lib.t0; if(u<200||x[4]>=finVue)continue; const r=j.pilote.etat(u); if(!r.e)continue; /* la règle stricte : la trace elle-même, comme avant */
         const d=Math.hypot(x[1]-r.e[2],x[2]-r.e[3],x[3]-r.e[4]); ecarts.push(d); n++; if(d>max)max=d; } points+=n; parBot.push(j.pseudo+' '+n+' poses, max '+max.toFixed(1)+' m'); return; }
-      for(const x of liste){ const u=x[0]-lib.t0; if(u<200)continue; while(k<H.length-2&&H[k+1][0]<=u)k++; if(!H.length||u<H[0][0]||u>H[H.length-1][0]+100)continue;
+      for(const x of liste){ const u=x[0]-lib.t0; if(u<200||x[4]>=finVue)continue; while(k<H.length-2&&H[k+1][0]<=u)k++; if(!H.length||u<H[0][0]||u>H[H.length-1][0]+100)continue;
         const A=H[k][1],B=H[Math.min(k+1,H.length-1)][1],f=H[k+1]&&H[k+1][0]>H[k][0]?Math.max(0,Math.min(1,(u-H[k][0])/(H[k+1][0]-H[k][0]))):0; if(A[0]!==B[0])continue;
         const d=Math.hypot(x[1]-(A[2]+(B[2]-A[2])*f),x[2]-(A[3]+(B[3]-A[3])*f),x[3]-(A[4]+(B[4]-A[4])*f)); ecarts.push(d); n++; if(d>max)max=d; }
       points+=n; parBot.push(j.pseudo+' '+n+' poses, max '+max.toFixed(1)+' m');
@@ -102,7 +105,7 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
     const enVie=Array.from(salle.joueurs.values()).filter(function(j){ return j.bot&&j.vivant; }).sort(function(a,b){ return b.prog-a.prog; }).map(function(j){ return j.id; });
     controle('plus d\'humain en vie : la course s\'arrête, les bots restants devant, classés à la distance',ordre.length===NB+1&&enVie.every(function(id,i){ return ordre[i]===id; })&&ordre[enVie.length]===moi,'classement '+ordre.join(' > ')+' · joueur '+moi+' · bots en vie '+enVie.join(','));
     controle('aucune panne dans le client',!vus.panne,vus.panne?String(vus.panne.m||'').slice(0,160):'');
-  }catch(e){ ok2=false; console.log('  INTERROMPU : '+e.message+(err?' · '+err.slice(-300):'')); }
+  }catch(e){ ok2=false; console.log('  INTERROMPU : '+e.message+' · vus : '+Object.keys(vus).join(',')+(vus.mort?' (mort '+JSON.stringify(vus.mort)+')':'')+(err?' · '+err.slice(-300):'')); }
   try{ c.send({c:'fin'}); }catch(e){}
   await attendre(500); try{ c.kill(); }catch(e){}
   await S.fermer();

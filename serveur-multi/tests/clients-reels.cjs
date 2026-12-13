@@ -109,7 +109,7 @@ function auTemps(v,T){ /* la vraie position d'une caisse à l'instant T, entre d
   const Bq=Promise.all(vivants.map(function(c){ return c.attendre('bilan',20000); }));
   vivants.forEach(function(c){ c.dire({c:'bilan'}); }); const B=await Bq;
   const parId={}; vivants.forEach(function(c,k){ parId[c.id]={c:c,b:B[k]}; });
-  const ecarts=[],presents=[],delais=[],vit=[],cad=[]; let affiches=0;
+  const ecarts=[],presents=[],delais=[],delaisBruts=[],vit=[],cad=[]; let affiches=0;
   B.forEach(function(b,k){
     const f0=t0+1000,f1=b.fen?b.fen.a:t0+FEN,fenV=b.vrai.filter(function(v){ return v[0]>=f0&&v[0]<=f1; });
     if(b.fen&&b.libere&&!(vivants[k].mort&&vivants[k].mort.a<b.fen.a))cad.push(b.fen.envoyes/((b.fen.a-b.libere.a)/1000));
@@ -117,7 +117,7 @@ function auTemps(v,T){ /* la vraie position d'une caisse à l'instant T, entre d
     for(const id in b.aff){ const cible=parId[id]; if(!cible)continue; for(const a of b.aff[id]){ if(a[0]<f0||a[0]>f1)continue; affiches++; const v=auTemps(cible.b.vrai,a[0]); if(v)ecarts.push(Math.hypot(a[1]-v[0],a[2]-v[1],a[3]-v[2]));
       /* M22 : la caisse montrée contre la vraie place de l'autre À L'INSTANT OÙ ON LA MONTRE (ce que voit le joueur au moment d'un contact) */
       const w=a[4]!=null?auTemps(cible.b.vrai,a[4]):null; if(w)presents.push(Math.hypot(a[1]-w[0],a[2]-w[1],a[3]-w[2])); } }
-    for(const an of b.annonces){ const cible=parId[an.id]; if(cible&&cible.c.mort&&an.cause!=='deconnexion')delais.push(an.a-cible.c.mort.a); }
+    for(const an of b.annonces){ const cible=parId[an.id]; if(cible&&cible.c.mort&&an.cause!=='deconnexion'){ const brut=an.a-cible.c.mort.a; delaisBruts.push(brut); delais.push(brut-Math.max(0,(an.gel|0)-20)); } }
   });
   const vMed=centile(vit,.5);
   /* --sortie fichier.json : les bilans bruts (vraies positions, positions montrées, états reçus), pour étudier l'affichage hors ligne */
@@ -131,7 +131,7 @@ function auTemps(v,T){ /* la vraie position d'une caisse à l'instant T, entre d
   console.log('  écart affiché ↔ vrai à l\'instant qu\'elle représente : moyenne '+(ecarts.reduce(function(a,b){ return a+b; },0)/Math.max(1,ecarts.length)).toFixed(2)+' m · p95 '+centile(ecarts,.95).toFixed(2)+' m · max '+Math.max.apply(null,ecarts.length?ecarts:[NaN]).toFixed(2)+' m (120 ms de retard voulu = '+(vMed*.12).toFixed(1)+' m derrière le direct)');
   const moy=function(a){ return a.reduce(function(x,y){ return x+y; },0)/Math.max(1,a.length); };
   console.log('  M22, écart montré ↔ vrai AU PRÉSENT (à l\'instant où on la voit) : médiane '+centile(presents,.5).toFixed(2)+' m · moyenne '+moy(presents).toFixed(2)+' m · p95 '+centile(presents,.95).toFixed(2)+' m · max '+Math.max.apply(null,presents.length?presents:[NaN]).toFixed(2)+' m ('+presents.length+' points)');
-  console.log('  mort annoncée aux autres : médiane '+Math.round(centile(delais,.5))+' ms · max '+Math.round(Math.max.apply(null,delais.length?delais:[NaN]))+' ms sur '+delais.length+' annonces');
+  console.log('  mort annoncée aux autres : médiane '+Math.round(centile(delais,.5))+' ms · max '+Math.round(Math.max.apply(null,delais.length?delais:[NaN]))+' ms sur '+delais.length+' annonces'+' (brut, gel du client qui reçoit compris : médiane '+Math.round(centile(delaisBruts,.5))+' ms · max '+Math.round(Math.max.apply(null,delaisBruts.length?delaisBruts:[NaN]))+' ms)');
   controle('les caisses roulent pendant la mesure (plus de 20 m/s)',vMed>20);
   controle('poses à 13–16 par seconde',cad.length>0&&cad.every(function(x){ return x>13&&x<16.5; }));
   /* (2026-12-12, M22) les autres sont montrés AU PRÉSENT : on juge la caisse montrée contre la vraie place de l'autre à l'instant où on la voit (avant : 7 m
@@ -139,7 +139,9 @@ function auTemps(v,T){ /* la vraie position d'une caisse à l'instant T, entre d
      Le seuil grandit avec le réseau lent simulé (--latence). */
   const sMed=1.5+LATENCE/50,sP95=3+LATENCE/25;
   controle('M22 : la caisse montrée près de sa vraie place du moment (médiane sous '+sMed.toFixed(1)+' m, p95 sous '+sP95.toFixed(1)+' m)',presents.length>200&&centile(presents,.5)<sMed&&centile(presents,.95)<sP95,presents.length+' points');
-  controle('mort annoncée en moins de 300 ms',delais.length>0&&Math.max.apply(null,delais)<300);
+  /* (13/12 soir, tests-multi-rouges) hors gel du processus qui la reçoit : chaque client fait tourner tout le jeu dans Node, une machine chargée le gèle 1 à 4 s
+     (le portail bâtit sa piste) et l'annonce attendait derrière — 4,3 s vus, alors que le serveur la diffuse dans la même tâche que la mort (eliminer → diffuser) */
+  controle('mort annoncée en moins de 300 ms (hors gel du client qui la reçoit)',delais.length>0&&Math.max.apply(null,delais)<300);
   const pannes=C.reduce(function(a,c){ return a.concat(c.pannes.map(function(p){ return c.nom+' : '+p; })); },[]);
   if(pannes.length)console.log('  PANNES : '+pannes.slice(0,3).join(' | '));
   controle('aucune panne dans les clients',pannes.length===0);
