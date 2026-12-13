@@ -86,7 +86,7 @@ document.documentElement.classList.add('misV2');
 
 
 
-const CC_BUILD='a92e904c9';
+const CC_BUILD='5e304d3a3';
 
 
 const CC_PHOTOS='21e09ab75c60637cbbb7f2c5b5868657e1cb220a';
@@ -1958,7 +1958,7 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px}
 <style id="appStore">
 #setBtn,#settings{display:none!important}
 </style>
-<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.cc0c5fc059.js">');else['vendor/three.min.js','jeu.cc0c5fc059.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
+<script>if(!window.CC_COLONNE)document.write('<link rel="preload" as="script" href="jeu.adc915c744.js">');else['vendor/three.min.js','jeu.adc915c744.js'].forEach(function(u){try{(window.caches?caches.match(u).catch(function(){}):Promise.resolve()).then(function(h){if(!h)return fetch(u).then(function(r){return r.arrayBuffer();});}).catch(function(){});}catch(_){}});</script></head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#07050f;color:#ffd75e;font:14px/1.8 monospace;text-align:center">CASH CAR a besoin de JavaScript pour tourner. Active-le puis recharge la page.<br>CASH CAR needs JavaScript to run. Turn it on and reload the page.</div></noscript>
 <script>
@@ -13421,6 +13421,9 @@ body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 body.muVerdictOn #slam9{visibility:hidden!important}
 
 
+html body.muVerdictOn :is(#hud,#touchCtl,#nitroWrap,#pwrChip,#tSet){opacity:0!important;pointer-events:none!important;transition:opacity .25s linear!important}
+
+
 
 
 #multi #muVerdict{display:none;position:absolute;inset:0;z-index:3;align-items:center;justify-content:center;pointer-events:none}
@@ -13488,8 +13491,8 @@ body.muEnCourse #plq{display:none!important}
 
 body.muEnCourse #flowHud{display:none!important}
 
-#multi .mdPt{position:absolute;left:0;top:0;width:8px;height:8px;margin-top:-2px;box-shadow:0 0 0 2px #05060f;will-change:transform;pointer-events:none}
-#multi .mdPt.mdLoin{width:6px;height:6px}
+#multi .mdPt{position:absolute;left:0;top:0;width:5px;height:5px;margin-top:-2px;box-shadow:0 0 0 1px #05060f;will-change:transform;pointer-events:none}
+#multi .mdPt.mdLoin{width:4px;height:4px} 
 #multi .mdEtiq small{font-size:.7em;opacity:.75;color:#ffd75e} 
 #multi .mdEtiq i{font-style:normal;font-size:.75em;padding:1px 3px;background:#ffd75e;color:#141d3a}
 @media (min-width:700px) and (min-height:600px){#multi .mdEtiq{font-size:10px;padding:4px 6px}}
@@ -13582,6 +13585,12 @@ html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a
 body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} 
 body.mdAvant #hud{opacity:0;pointer-events:none}
 body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
+
+
+
+
+html body.mdAvant #touchCtl,html body.mdAvant #pcTouches,html body.mdCine #touchCtl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html body.mdSwap #touchCtl{transition:none!important}
 @keyframes mdPop{from{opacity:0;transform:scale(.5)}}
 @keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}
 @keyframes mdFlash{from{opacity:.6}to{opacity:0}}
@@ -13665,6 +13674,43 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 #multi .muEmChoix button{width:44px;height:44px;border:0;background:rgba(14,10,30,.88);box-shadow:inset 0 0 0 1px rgba(200,184,255,.3),inset 0 1px 0 rgba(255,255,255,.14);font-size:20px;line-height:1;
   clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 #multi .muEmChoix button:active{background:rgba(255,62,200,.3)}
+
+
+
+
+#voileSerpent .muPFx{display:none;position:absolute;left:50%;top:calc(46% + 52px + 16px);transform:translateX(-50%);gap:calc(var(--u)*2);--u:6px}
+#voileSerpent.muPF .muPFx{display:flex}
+#voileSerpent .muPFx i{position:relative;display:block;flex:none;width:calc(var(--u)*5);height:calc(var(--u)*5);background:#0b0b0b;
+  clip-path:polygon(20% 0,80% 0,80% 20%,100% 20%,100% 80%,80% 80%,80% 100%,20% 100%,20% 80%,0 80%,0 20%,20% 20%)}
+#voileSerpent .muPFx i::before,#voileSerpent .muPFx i::after{content:"";position:absolute;inset:20%}
+#voileSerpent .muPFx i::before{background:#cfcfd6}
+#voileSerpent .muPFx i::after{opacity:0;will-change:opacity;background:linear-gradient(#fff,#fff) 0 0/33.4% 33.4% no-repeat,var(--c)}
+#voileSerpent .muPFx i:nth-child(1){--c:#ff4a64}
+#voileSerpent .muPFx i:nth-child(2){--c:#ffb81e}
+#voileSerpent .muPFx i:nth-child(3){--c:#34d660}
+#voileSerpent.muPFgo .muPFx i::after{animation:muPFa .6s steps(1,end) both}
+#voileSerpent.muPFgo .muPFx i:nth-child(2)::after{animation-delay:1s}
+#voileSerpent.muPFgo .muPFx i:nth-child(3)::after{animation-delay:2s}
+@keyframes muPFa{0%{opacity:0}1%{opacity:1}20%{opacity:.2}40%{opacity:1}60%{opacity:.2}80%,100%{opacity:1}}
+@keyframes muPFs{0%{opacity:0}100%{opacity:1}}
+@media (min-width:900px) and (min-height:560px){#voileSerpent .muPFx{--u:8px}}
+@media (prefers-reduced-motion:reduce){#voileSerpent.muPFgo .muPFx i::after{animation-name:muPFs;animation-duration:.02s}}
+html[data-reduced-motion="1"] #voileSerpent.muPFgo .muPFx i::after{animation-name:muPFs;animation-duration:.02s}
+
+#multi .muTete #muRang{font-size:14px;margin-left:2px}
+#multi .muTete #muRang:empty{display:none}
+#multi .muTete #muVie.muHorsL{--tc:#b58cff!important;animation:muTic 1s steps(1) infinite}
+@media (max-height:540px){#multi .muTete #muRang{font-size:12px}}
+@media (min-width:900px) and (min-height:560px){#multi .muTete #muRang{font-size:17px}}
+
+
+
+
+
+
+html.muLeger #multi #muVign{animation-name:muPoulsO;will-change:opacity}
+@keyframes muPoulsO{50%{opacity:.5}}
+html.muLeger #multi .mdEtiq,html.muLeger #muBulles .muBombeCar{will-change:transform}
 </style>
 <style id="multi-pouvoirs-css">
 
@@ -14342,6 +14388,24 @@ body.touch #multi .muTouche{display:none}
   #multi .muSpectT>#muSpectNouv{flex:1.45 1 0}
   #multi .muSpectT>#muSpectNouv .pxi{display:none}
 }
+
+
+
+#multi .muCases,#multi #muClN{display:none}
+#multi #muClassement .muLg>.muBl{display:none}
+
+
+
+
+
+@media (min-width:1000px) and (min-height:620px){#multi #muFin .muOver{font-size:var(--f5)}} 
+@media (min-width:1250px) and (min-height:780px){#multi .muFond{zoom:1.25}}
+@media (min-width:1560px) and (min-height:960px){#multi .muFond{zoom:1.5}}
+
+@media (orientation:portrait) and (max-width:560px){
+  #multi #muEntree .muHaut{position:relative}
+  #multi #muEntree .muEnLigneE{position:absolute;right:0;bottom:-8px;padding:2px 6px;font-size:var(--f0)}
+}
 </style>
 <!--
 
@@ -14523,7 +14587,7 @@ body.touch #multi .muTouche{display:none}
       <div class="modB"><button class="pbtn pb-gold wide" id="muPerduOk">OK</button></div>
     </div>
   </div>
-  <div id="muCourse"><div class="muTete" id="muTete"><i class="muIco muBombe"></i><span class="muEcr" id="muCoup"></span><span class="muEcp" id="muVie"></span></div>
+  <div id="muCourse"><div class="muTete" id="muTete"><i class="muIco muBombe"></i><span class="muEcr" id="muCoup"></span><span class="muEcr" id="muRang"></span><span class="muEcp" id="muVie"></span></div>
     <div id="muLignes"></div><div class="muFil" id="muFil"><span class="muEcp"></span></div></div>
   <div id="muVign"></div>
   <!---->
@@ -14567,6 +14631,6 @@ body.touch #multi .muTouche{display:none}
 -->
 <script defer src="sons-banque.js?v=42"></script>
 <script defer src="sfx.js?v=17"></script>
-<script src="jeu.cc0c5fc059.js"></script>
+<script src="jeu.adc915c744.js"></script>
 </body>
 </html>

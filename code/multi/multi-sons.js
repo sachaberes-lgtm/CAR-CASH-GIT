@@ -41,7 +41,8 @@
    window.dbgMultiSon() : l'état (voix, niveaux, événements reçus et leur heure, même son coupé) ; dbgMultiSon(nom,o) joue un son à la main :
    'choc' {genre,role,intensite,pan} · 'frotte' {k,pan} · 'ejecte' {pan,prox,parMoi} · 'elimine' {moi,cause,vivants,pan,prox} · 'spectateur' · 'suivant' ±1 ·
    'couperet' sec · 'fin' {rang} · 'jauge' {d,prime,saut,protege} · 'refus' · 'recherche' vrai/faux · 'joueur' n · 'lancement' · 'annule' · 'erreur' ·
-   'podium' {etape:'debut'|'bloc'|'confettis'|'large'|'fin'|'monte', rang, n} (à 'debut', rang = ma place et n = le nombre de voitures) ·
+   'podium' {etape:'debut'|'bloc'|'confettis'|'feu'|'couronne'|'medaille'|'large'|'saut'|'fin'|'monte', rang, n, heros, suivant} (à 'debut', rang = ma place et n = le nombre de voitures) ·
+   les gains du podium : 'podium' {etape:'gains'|'compte'|'x2'|'encaisse'|'envol'|'piece'|'points'|'serie'|'classe'|'descente', ms, d, i, gros} ·
    'rival' {i,d,pan,v,nitro,vr} (une voix adverse tenue à la main) · 'stop' (tout éteindre) · 'journal0'. */
 (function(){
   if(typeof MULTI==='undefined'||!MULTI||typeof MULTI.appel!=='function')return;
@@ -307,42 +308,74 @@
     for(let k=0;k<n;k++)ton(t+.14+k*.11+(k%3)*.02,'sine',POD_G[k],POD_G[k]*.99,.17,N.tinte*.5*(1-k/(n*1.7)),.002,0,bus(POD_P[k&3]));
   };
   /* (2026-12-13 soir) LE PODIUM REFAIT (multi-podium.js : seulement quand je gagne, P.T = blocs à 0,8 / 2,2 / 4,2 s, plan large à 7,4 s, fin à 10 s) : l'écart jusqu'au
-     bloc suivant est lu dans son rythme, et ses FEUX D'ARTIFICE ont leur son — il tire une gerbe toutes les 0,7 s de 0,5 s après le bloc du 1er jusqu'à 1 s avant la
-     fin, sans l'annoncer : un « pof » sourd et lointain puis son crépitement, à gauche, à droite, écrits d'avance sur l'horloge audio (un toucher qui passe le
-     podium les coupe avec le reste : coupeVifs). Les trois premiers passent sous la fanfare de la victoire, à mi-voix. */
+     bloc suivant est lu dans son rythme. Les trois premiers passent sous la fanfare de la victoire, à mi-voix.
+     (2026-12-13 nuit, UNE CÉRÉMONIE PAR PLACE) le podium dit lui-même l'écart jusqu'à la marche suivante ('bloc' {suivant, suivantHeros}) : MA marche sort toujours
+     en dernier, quelle que soit ma place ; podEcart ne sert plus qu'aux annonces sans `suivant` (le banc son-course-mesure). Les FEUX D'ARTIFICE ne sont plus écrits
+     d'avance : chaque gerbe tirée est annoncée ('feu' {x}) et sonne à son heure, à sa place gauche-droite. */
   const podT=function(){ try{ const T=MULTI.PODIUM&&MULTI.PODIUM.T; if(T&&T.b1>T.b2&&T.b2>T.b3&&T.fin>T.b1)return T; }catch(e){} return {b3:.8,b2:2.2,b1:4.2,large:7.4,fin:10}; };
   const podEcart=function(r){ const T=podT(); return r===3?T.b2-T.b3:T.b1-T.b2; };
-  const podFeux=function(){
-    const T=podT(), t0=S.ac.currentTime+.5, n=Math.max(0,Math.min(allege()?4:7,Math.floor((T.fin-1-T.b1-.5)/.7)+1)), pas=allege()?1.4:.7;
-    for(let k=0;k<n;k++){ const t=t0+k*pas, v=k<3?.5:1, d=bus(POD_P[(k*3+1)&3]), h=[1,1.19,.89,1.33,1.06,.94,1.26][k%7];
-      ton(t,'sine',150*h,52*h,.2,N.coup*.3*v,.004,0,d); souffle(t+.05,.5,N.froisse*.3*v,'highpass',2400*h,6500,.8,.01,d); }
+  const podFeu=function(x){ /* une gerbe : un « pof » sourd et lointain puis son crépitement */
+    const t=S.ac.currentTime+.02, d=bus(Math.max(-.8,Math.min(.8,+x||0))), h=.85+Math.random()*.5;
+    ton(t,'sine',150*h,52*h,.2,N.coup*.3,.004,0,d); souffle(t+.05,.5,N.froisse*.3,'highpass',2400*h,6500,.8,.01,d);
+  };
+  /* le scintillement d'un trophée : des notes hautes qui montent, une cloche douce dessous */
+  const podScintille=function(notes,vol){
+    const t=S.ac.currentTime+.01;
+    notes.forEach(function(f,i){ ton(t+i*.07,'sine',f,f*.995,.32,N.tinte*vol*(1-i*.08),.002,0,bus(i&1?.35:-.35)); });
+    ton(t,'triangle',523.3,523.3,.9,N.montee*.7*vol,.004,3000,S.out);
   };
   const podLarge=function(){ const t=S.ac.currentTime+.01; souffle(t,.9,N.spect,'bandpass',1700,260,.8,.3,S.out); };
   /* le podium se ferme (fini, ou passé d'un toucher) : ce qui sonnait encore s'efface en 60 ms, ce qui était prévu plus tard ne part pas */
   const coupeVifs=function(){ try{ if(!S.out||!S.vifs.length)return; const t=S.ac.currentTime, g=S.out.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0,t,.012); for(const x of S.vifs)try{ x.stop(t+.07); }catch(e){} g.setTargetAtTime(1,t+.08,.01); }catch(e){} };
   const coupeAVenir=function(){ try{ const t=S.ac?S.ac.currentTime:0; for(const h of S.poign)try{ if(h&&h.t0>t+.02)h.stop(.005); }catch(e){} }catch(e){} };
+  /* (2026-12-13 nuit) TES GAINS (multi-podium-gains.js) : un compteur qui monte (des crans de plus en plus hauts, au rythme du chiffre), l'argent qui tombe,
+     le tampon « ×2 », les pièces qui volent dans la banque (une note chacune, de plus en plus haute), le rail des points, la montée de classe */
+  const crans=function(ms,n,monte,vol){ for(let k=0;k<n;k++)banque('ui.compte',{t:k*(ms/n)/1000,st:monte?Math.min(12,k):Math.max(0,11-k),vol:vol}); };
+  const gains=function(et,o){
+    if(et==='gains')banque('ui.volet',{vol:-3});
+    else if(et==='compte'){ const ms=Math.max(200,+o.ms||600); crans(ms,Math.max(5,Math.min(14,Math.round(ms/55))),true,2); }
+    else if(et==='x2'){ banque('ui.tampon',{vol:3}); banque('combo.frappe',{var:2,st:7,vol:-3}); }
+    else if(et==='encaisse'){ if(o.gros)banque('argent.gros',{vol:-3}); else banque('argent.palier',{vol:-5}); }
+    else if(et==='envol')banque('pluie.billets',{vol:-8});
+    else if(et==='piece')banque('piece.recolte',{st:Math.min(14,o.i|0),vol:-9});
+    else if(et==='points'){ const d=+o.d||0,ms=Math.max(300,+o.ms||900); if(d)crans(ms,Math.max(3,Math.min(14,Math.round(Math.abs(d)/4)+3)),d>0,3); }
+    else if(et==='serie')banque('ui.tampon',{vol:2,st:5});
+    else if(et==='classe'){ banque('ui.banniere',{vol:0}); const t=S.ac.currentTime+.12; [523.3,659.3,784,1046.5].forEach(function(f,i){ ton(t+i*.09,'triangle',f,f,i===3?.55:.14,N.montee,.005,4200,S.out); });
+      podScintille([2093,2637,3136,4186],1); }
+    else if(et==='descente'){ const t=S.ac.currentTime+.05; ton(t,'triangle',261.6,261.6,.2,N.montee,.006,1400,S.out); ton(t+.2,'triangle',196,185,.5,N.montee,.006,1200,S.out); }
+  };
+  const ETAPES_GAINS={gains:1,compte:1,x2:1,encaisse:1,envol:1,piece:1,points:1,serie:1,classe:1,descente:1};
   const podium=function(o){
     const et=o&&o.etape, r=o?o.rang|0:0, Pd=S.pod;
-    note('podium',(et||'')+(r?' '+r:''));
+    if(et!=='piece'&&et!=='compte')note('podium',(et||'')+(r?' '+r:'')); /* les crans et les pièces : trop nombreux pour le journal */
     if(et==='debut'){
       Pd.on=true; Pd.sonne=S.finDeja; S.finDeja=false; Pd.place=r||S.finRang||0; Pd.n=(o&&o.n|0)||(S.finAttend?S.finN:0); clearTimeout(S.podT); S.podT=0;
       if(pret()){ try{ if(aDesVoix())taire(); }catch(e){} podMonte(.75,false); banque('ui.volet',{vol:-2}); }
     }else if(et==='monte'){ if(pret())podMonte(r===1?1.1:.9,r===1); }
     else if(et==='bloc'){
       clearTimeout(S.podT); S.podT=0;
-      /* le bloc suivant sort plus tard (le rythme du podium : MULTI.PODIUM.T — 1,4 s jusqu'au 2e, 2 s jusqu'au 1er) : son grondement part 0,45 s (0,6 s pour le 1er)
-         avant, et c'est son choc qui le coupe */
-      if(r>1&&Pd.on){ const ec=podEcart(r); S.podT=setTimeout(function(){ S.podT=0; try{ if(S.pod.on&&pret())podMonte(r===2?1.1:.9,r===2); }catch(e){ rate(e); } },Math.max(200,Math.round((ec-(r===2?.6:.45))*1000))); }
+      /* la marche suivante sort plus tard : son grondement part 0,45 s (0,6 s pour la mienne) avant, et c'est son choc qui le coupe */
+      const heros=o.heros!=null?!!o.heros:r===1, sv=o.suivant!=null?+o.suivant:(r>1?podEcart(r):0), svH=o.suivant!=null?!!o.suivantHeros:r===2;
+      if(sv>0&&Pd.on){ S.podT=setTimeout(function(){ S.podT=0; try{ if(S.pod.on&&pret())podMonte(svH?1.1:.9,svH); }catch(e){ rate(e); } },Math.max(200,Math.round((sv-(svH?.6:.45))*1000))); }
       if(!pret())return;
-      podBloc(r,r===1);
+      podBloc(r,heros);
       if(Pd.on&&!Pd.sonne&&r>0&&r===Pd.place&&finType(Pd.place,Pd.n)!=='termine'){ Pd.sonne=true; fin(Pd.place,.16,Pd.n); } /* MON bloc : ma fanfare */
-      if(r===1&&Pd.on)podFeux(); /* les feux d'artifice de la victoire */
     }else if(et==='confettis'){ if(pret())podConfettis(); }
+    else if(et==='feu'){ if(Pd.on&&pret()&&!(allege()&&S.feuA&&performance.now()-S.feuA<1200)){ S.feuA=performance.now(); podFeu(o.x); } }
+    else if(et==='couronne'){ if(pret()){ podScintille([1568,2093,2637,3136,4186],1); banque('ui.tampon',{vol:-6,st:7}); } }
+    else if(et==='medaille'){ if(pret()){ podScintille(r===2?[1760,2349,2960]:[1397,1865,2349],.8); banque('ui.tampon',{vol:-5}); } }
     else if(et==='large'){
       if(!pret())return;
       podLarge();
       if(Pd.on&&!Pd.sonne){ Pd.sonne=true; fin(Pd.place,1,Pd.n); } /* hors du podium : la bannière, avec le titre (1 s après le début du plan large) */
-    }else if(et==='fin'){
+    }else if(et==='saut'){ /* un toucher : la cérémonie passée (droit aux gains), ou le comptage posé d'un coup */
+      clearTimeout(S.podT); S.podT=0;
+      if(S.ac&&S.out){ podMonteStop(.03); coupeVifs(); coupeAVenir(); }
+      if(!pret())return;
+      if(o.gains){ banque('argent.gros',{vol:-2}); return; }
+      if(Pd.on&&!Pd.sonne&&finType(Pd.place,Pd.n)!=='termine'){ Pd.sonne=true; fin(Pd.place,.05,Pd.n); } /* passé avant mon bloc : ma fanfare tout de suite */
+    }else if(ETAPES_GAINS[et]){ if(Pd.on&&pret())gains(et,o||{}); }
+    else if(et==='fin'){
       const du=(Pd.on||S.finAttend)&&!Pd.sonne, etait=Pd.on;
       clearTimeout(S.podT); S.podT=0; clearTimeout(S.finT); S.finT=0; Pd.on=false; S.finAttend=false;
       if(S.ac&&S.out){ podMonteStop(.03); coupeVifs(); coupeAVenir(); }
@@ -384,7 +417,7 @@
 
   /* les sons de la banque dont la course se sert, décodés pendant que la piste se bâtit : un choc ne doit pas partir en retard à son 1er appel */
   const chauffeBanque=function(){
-    const L=['pose.choc','pose.lourde','garage.tole','debris.tole','rival.boum','explosion.loin','ui.compte','ui.banniere','ui.volet','ui.fleche','alerte.dernier','nitro.vide','ui.record','verdict.1','argent.gros','pluie.billets','ui.valide','combo.frappe','combo.sceau'];
+    const L=['pose.choc','pose.lourde','garage.tole','debris.tole','rival.boum','explosion.loin','ui.compte','ui.banniere','ui.volet','ui.fleche','alerte.dernier','nitro.vide','ui.record','verdict.1','argent.gros','pluie.billets','ui.valide','combo.frappe','combo.sceau','ui.tampon','piece.recolte','argent.palier'];
     try{ if(typeof sonsChauffe==='function')sonsChauffe(L); else if(typeof window!=='undefined'&&window.CCSON&&window.CCSON.chauffe)window.CCSON.chauffe(L,false); }catch(e){}
   };
 
@@ -555,7 +588,8 @@
     if(typeof E0.montre==='function'){ const f0=E0.montre; E0.montre=function(id){ const av=E0.ouvert, r=f0.apply(E0,arguments);
       try{ if(id==='muRecherche'&&av!=='muRecherche'){ note('recherche'); recherche(true); } else if(id!=='muRecherche'&&S.rechI)recherche(false);
         if(av==='muFin'&&id!=='muFin')coupeBanque(); }catch(e){ rate(e); } return r; }; }
-    if(typeof E0.jaugeJoue==='function'){ const f0=E0.jaugeJoue; E0.jaugeJoue=function(H,d){ const r=f0.apply(E0,arguments);
+    if(typeof E0.jaugeJoue==='function'){ const f0=E0.jaugeJoue; E0.jaugeJoue=function(H,d,deja){ const r=f0.apply(E0,arguments);
+      if(deja===true)return r; /* (13/12 nuit) la jauge posée à sa valeur après les gains du podium : elle a déjà sonné là-bas */
       try{ note('jauge',d?(d.saut===1?'montee':d.saut===-1?'descente':'')+(d.prime>0?' prime':''):'');
         if(pret())jauge(d,!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.getAttribute('data-reduced-motion')==='1'); }catch(e){ rate(e); } return r; }; }
     if(typeof E0.spectPas==='function'){ const f0=E0.spectPas; E0.spectPas=function(s){ const r=f0.apply(E0,arguments); try{ note('suivant',s); if(pret())banque('ui.fleche',{vol:3,pan:s<0?-.4:.4}); }catch(e){ rate(e); } return r; }; }

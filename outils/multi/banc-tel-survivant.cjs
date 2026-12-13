@@ -82,6 +82,12 @@ async function main(){
   note('sonde',await ev("window.dbgSonde?window.dbgSonde():null"));
   await tape('#muJouerClasse','JOUER (classée)');
   await attend(ouvert+"==='muRecherche'",5000);await dort(1500);note('recherche',await photo('recherche'));
+  /* (13/12, SURVIVANT FINITIONS TÉL, Sacha : « le bouton nitro pour faire une figure par-dessus un autre bouton nitro ») LES BOUTONS NITRO à l'écran :
+     ceux qui se voient vraiment (affichés, opacité cumulée > 0,05), leur cadre, et s'ils se chevauchent. Noté à chaque changement, puis toutes les 100 ms autour du GO. */
+  const NITRO_VIS="(function(){function vis(e){if(!e)return 0;var r=e.getBoundingClientRect();if(r.width<2||r.height<2)return 0;if(getComputedStyle(e).visibility==='hidden')return 0;var o=1;for(var p=e;p&&p.nodeType===1;p=p.parentElement){var c=getComputedStyle(p);if(c.display==='none')return 0;o*=+c.opacity;}return o;}"+
+    "var out={};['mdGaz','tNitro','gbNitro'].forEach(function(id){var e=document.getElementById(id);var o=vis(e);if(o>.05){var r=e.getBoundingClientRect();out[id]={op:+o.toFixed(2),r:[Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]};}});"+
+    "var k=Object.keys(out),chev=false;for(var i=0;i<k.length;i++)for(var j=i+1;j<k.length;j++){var a=out[k[i]].r,b=out[k[j]].r;if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3])chev=k[i]+'+'+k[j];}return {vis:k.join(',')||'aucun',chev:chev,d:out};})()";
+  let nitroAvant='';const nitroNote=async(qui)=>{const v=await ev(NITRO_VIS).catch(()=>null);if(!v)return v;if(v.vis+'|'+v.chev!==nitroAvant){nitroAvant=v.vis+'|'+v.chev;note('nitro · '+qui,v);if(v.chev)note('nitro-chevauche',await photo('nitro-chevauche'));}return v;};
   /* jusqu'au départ : la recherche, la préparation, la grille */
   const tR=Date.now();let vuCharge=false,vuDepart=false;const feuxVus={};
   while(Date.now()-tR<90000){const o=await ev(ouvert),d=await ev("(function(){var e=document.getElementById('muDepart');return e&&!e.hidden;})()");
@@ -96,13 +102,20 @@ async function main(){
     /* (13/12, SURVIVANT FINITIONS TÉL) les feux du HUD : une photo au 1er et au 3e feu, et l'état du 3e (cadre, couleur) avant et après son allumage */
     const fx=await ev("(function(){var F=document.getElementById('mdFeux');if(!F||!F.offsetParent)return null;var I=F.querySelectorAll('i'),n=0;I.forEach(function(i){if(i.classList.contains('on'))n++;});var c=getComputedStyle(I[2]);return {n:n,guide:F.classList.contains('mdGuide'),f3:{fond:c.backgroundColor,cadre:c.boxShadow.slice(0,90)}};})()").catch(()=>null);
     if(fx&&(fx.n===0||fx.n===1||fx.n===3)&&!feuxVus[fx.n]){feuxVus[fx.n]=1;note('feux '+fx.n,fx);note('feux-'+fx.n,await photo('feux-'+fx.n));}
+    if(d)await nitroNote(fx?'feux '+fx.n:'grille');
     /* (13/12, DEBUG MULTI 3) le doigt posé sur NITRO au 3e feu et TENU jusqu'après le GO : la nitro du départ doit tenir en course (comme Espace au clavier) */
     if(fx&&fx.n===3&&!feuxVus.gaz){feuxVus.gaz=1;note('gaz tenu au 3e feu',await ev("(function(){var g=document.getElementById('mdGaz');if(!g||!g.offsetParent)return 'pas de bouton';g.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:7,pointerType:'touch'}));return 'appui';})()"));}
     if(await ev("(function(){var m=window.dbgMulti();return !!(m.on&&m.retenue===false&&m.jeu&&m.jeu.parti&&!m.jeu.fini);})()").catch(()=>false))break;
     await dort(500);}
   note('attente avant GO (s)',Math.round((Date.now()-tR)/1000));
-  if(feuxVus.gaz){await dort(500);note('GAZ tenu : nitro en course 0,5 s après le GO',await ev("(function(){var d=window.dbgDepart?window.dbgDepart():null;return {nitro:window.dbgHudCalme().nitro,depart:d&&d.dep};})()").catch(e=>String(e)));
-    await ev("window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,pointerType:'touch'}))");await dort(400);note('GAZ relâché : nitro',await ev("window.dbgHudCalme().nitro").catch(e=>String(e)));}
+  /* (13/12, SURVIVANT FINITIONS TÉL) le bouton NITRO vu toutes les 100 ms autour du GO (jamais deux, jamais aucun) ; le relevé du gaz tenu à 0,5 s s'y glisse */
+  { const seq=[];const t9=Date.now();let gaz9=false;while(Date.now()-t9<3200){const v=await ev(NITRO_VIS).catch(()=>null);if(v)seq.push(v.vis+(v.chev?'(CHEVAUCHE)':''));
+      if(feuxVus.gaz&&!gaz9&&Date.now()-t9>=500){gaz9=true;note('GAZ tenu : nitro en course 0,5 s après le GO',await ev("(function(){var d=window.dbgDepart?window.dbgDepart():null;return {nitro:window.dbgHudCalme().nitro,depart:d&&d.dep};})()").catch(e=>String(e)));}
+      await dort(100);}
+    const vides=seq.filter(x=>x==='aucun').length,chev=seq.filter(x=>/CHEVAUCHE/.test(x)).length;const comp=[];seq.forEach(x=>{if(!comp.length||comp[comp.length-1][0]!==x)comp.push([x,1]);else comp[comp.length-1][1]++;});
+    note('nitro autour du GO (100 ms)',{suite:comp.map(c=>c[0]+'×'+c[1]).join(' → '),vides:vides,chevauche:chev}); await nitroNote('après le GO'); }
+  if(feuxVus.gaz){await ev("window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,pointerType:'touch'}))");await dort(400);note('GAZ relâché : nitro',await ev("window.dbgHudCalme().nitro").catch(e=>String(e)));}
+  note('tailles des caisses',await ev("window.dbgTailles?window.dbgTailles():null"));
   const etat0=await ev("(function(){var m=window.dbgMulti();return {on:m.on,phase:m.phase,carte:m.carte,autres:Object.keys(m.autres).length,rtt:m.rtt,jeu:m.jeu};})()");note('course',etat0);
   await ev("window.dbgAuto&&window.dbgAuto(true,0,{vol:true})");
   await dort(1500);note('après le GO',await ev("(function(){var d=window.dbgState();return {paused:d.paused,pan:!!document.querySelector('#tPanel.open'),kmh:window.dbgMulti().jeu.kmh};})()"));
@@ -122,6 +135,7 @@ async function main(){
   const c0=await ev("({a:window.__imgN,b:window.__imagesJeu|0,t:performance.now()})");await dort(5000);const c1=await ev("({a:window.__imgN,b:window.__imagesJeu|0,t:performance.now()})");
   note('cadence',{ecran:Math.round((c1.a-c0.a)/((c1.t-c0.t)/1000)),dessinees:Math.round((c1.b-c0.b)/((c1.t-c0.t)/1000))});
   note('course-12s',await photo('course-12s'));
+  note('tailles en course',await ev("window.dbgTailles?window.dbgTailles():null"));
   /* ---- le retour d'arrière-plan sur téléphone (visibilitychange) et la pause de l'app (Capacitor « pause ») ---- */
   const avant=await ev("(function(){var m=window.dbgMulti(),d=window.dbgState();return {paused:d.paused,started:d.started,gameOver:d.gameOver,pan:!!document.querySelector('#tPanel.open'),on:m.on};})()");
   await ev("(function(){Object.defineProperty(document,'hidden',{configurable:true,get:function(){return true;}});Object.defineProperty(document,'visibilityState',{configurable:true,get:function(){return 'hidden';}});document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('visibilitychange'));})()");

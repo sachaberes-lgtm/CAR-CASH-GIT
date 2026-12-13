@@ -110,7 +110,7 @@ function DANS_LA_PAGE(){
     son(B0+10.3,'stop');sil('après la vraie boucle',B0+10.6,B0+10.95);photo(B0+10.8,'après la boucle');
     /* ----- LE PODIUM (multi-podium.js) : ses annonces, aux instants où il les fait (blocs à 0,8 / 2,2 / 4,2 s, plan large à 7,4 s, fin à 10 s ; le podium ne se joue que quand je gagne), par
        MULTI.appel comme dans le jeu. Les grondements « du bloc suivant » partent d'une minuterie dans le jeu : ici on les déclenche à la main, à leur heure.
-       1) je gagne ; 2) je suis 3e : pas de podium, la fin sonne tout de suite ; 3) je gagne et je passe le podium d'un toucher avant mon bloc. ----- */
+       1) je gagne ; 2) je suis 3e sur 3, dernier : pas de podium (le 2e et le 3e ont le leur depuis le 13/12, à 3 et à 4 au moins ; un 4e, lui, a déjà eu la bannière de son élimination), la fin sonne tout de suite ; 3) je gagne et je passe le podium d'un toucher avant mon bloc. ----- */
     const pod=(t,et,rg)=>E.push({t:t,f:()=>MULTI.appel('podium',{etape:et,rang:rg||0})}),mon=(t,rg)=>son(t,'podium',{etape:'monte',rang:rg});
     const cls=(moi,n)=>{const L=[];for(let k=1;k<=n;k++)L.push({id:k===moi?'j1':'p'+k,rang:k});return {classement:L};};
     const P0=109,P1=122.5,P2=132;
@@ -119,10 +119,12 @@ function DANS_LA_PAGE(){
     pod(P0+1.8,'bloc',3);fen('podium : le bloc du 3e',P0+1.8,P0+2.7);mon(P0+2.75,2);
     pod(P0+3.2,'bloc',2);fen('podium : le bloc du 2e',P0+3.2,P0+4.5);mon(P0+4.6,1);fen('podium : le grondement avant le 1er',P0+4.65,P0+5.18);
     pod(P0+5.2,'bloc',1);pod(P0+5.2,'confettis',1);fen('podium : le 1er, ma victoire, les confettis',P0+5.2,P0+6.6);fen('podium : après le choc du 1er, je gagne',P0+5.78,P0+6.6);photo(P0+5.35,'podium : ma fanfare');fen('podium : les feux d artifice (après la fanfare)',P0+7.75,P0+8.38);
+    /* (2026-12-13, podium par place) les gerbes ne partent plus d'une minuterie des sons : le podium annonce chaque fusée qui éclate ('feu', x = son côté) */
+    E.push({t:P0+7.76,f:()=>MULTI.appel('podium',{etape:'feu',x:-4})});E.push({t:P0+8.05,f:()=>MULTI.appel('podium',{etape:'feu',x:3})});
     pod(P0+8.4,'large');fen('podium : le plan large',P0+8.4,P0+10.6);
     pod(P0+11,'fin');fen('podium : le classement s ouvre',P0+11,P0+11.75);photo(P0+12,'podium : fini');sil('après le podium',P0+12,P0+12.45);
-    E.push({t:P1,f:()=>{MULTI.appel('fin',cls(3,6));}});
-    fen('fin sans podium, je suis 3e : la bannière tout de suite',P1,P1+2);photo(P1+.5,'fin 3e : rien n attend');sil('après la fin sans podium',P1+7,P1+8);
+    E.push({t:P1,f:()=>{MULTI.appel('fin',cls(3,3));}});
+    fen('fin sans podium, je suis 3e sur 3 : la bannière tout de suite',P1,P1+2);photo(P1+.5,'fin 3e sur 3 : rien n attend');sil('après la fin sans podium',P1+7,P1+8);
     E.push({t:P2,f:()=>{MULTI.appel('fin',cls(1,6));}});
     pod(P2+1,'debut',1);pod(P2+1.8,'bloc',3);pod(P2+2.3,'fin');fen('podium passé d un toucher : ma fanfare avec le classement',P2+2.3,P2+4.4);photo(P2+2.4,'podium : passé');
     sil('après le podium passé',P2+6,P2+6.9);son(P2+7,'stop');photo(P2+7.5,'podium : rendu');
@@ -246,7 +248,7 @@ function tueChrome(){if(!chrome)return;try{spawnSync('taskkill',['/F','/T','/PID
     dit(ph('podium : ma fanfare')&&ph('podium : ma fanfare').e.podium.sonne&&f1>=-34,'podium : MA fanfare part sur MON bloc (0,58 s après le choc du 1er, la victoire sonne : au moins -34)',f1+'');
     dit(fx>-52&&fx<b3,'podium : les feux d artifice s entendent après la fanfare, sous les chocs des blocs','feux '+fx+' · bloc du 3e '+b3);
     dit(b1<=F('repère GO parfait').lufs200+3,'podium : la victoire ne dépasse pas le GO parfait de plus de 3 dB','victoire '+b1+' · GO parfait '+F('repère GO parfait').lufs200);
-    dit(F('fin sans podium, je suis 3e').lufs200>-50&&ph('fin 3e : rien n attend')&&!ph('fin 3e : rien n attend').e.podium.attend,'je ne gagne pas : pas de podium, la bannière de fin sonne TOUT DE SUITE (elle n attend plus 2,5 s un podium qui ne vient pas)',F('fin sans podium, je suis 3e').lufs200+'');
+    dit(F('fin sans podium, je suis 3e sur 3').lufs200>-50&&ph('fin 3e sur 3 : rien n attend')&&!ph('fin 3e sur 3 : rien n attend').e.podium.attend,'je finis 3e sur 3 : pas de podium, la bannière de fin sonne TOUT DE SUITE (elle n attend plus 2,5 s un podium qui ne vient pas)',F('fin sans podium, je suis 3e sur 3').lufs200+'');
     dit(F('podium passé d un toucher').lufs200>-40&&ph('podium : passé')&&ph('podium : passé').e.podium.sonne&&!ph('podium : passé').e.podium.on,'podium passé d un toucher avant mon bloc : ma victoire part avec le classement',F('podium passé d un toucher').lufs200+'');
     dit(ph('podium : fini')&&!ph('podium : fini').e.podium.on&&!ph('podium : fini').e.podium.monte&&!ph('podium : fini').e.podium.attend,'podium : à la fin, plus rien d armé');
     dit(rc.podium>=12,'podium : toutes les étapes sont vues',rc.podium+' annonces');

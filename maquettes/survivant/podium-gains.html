@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette : le podium, TES GAINS (2026-12-13)</title>
+<!-- Maquette du panneau des gains de fin de podium. Elle charge le VRAI fichier du jeu (code/multi/multi-podium-gains.js) ; MULTI, PILOTE, bank sont bouchés.
+     ?cas=1|2|3|prive|s  ·  ?g=secondes (image figée, pour les photos du banc)  ·  le fond imite le plan large du podium. -->
+<style>
+  html,body{margin:0;height:100%;background:#000;font-family:ui-monospace,monospace;color:#fff;overflow:hidden}
+  #muPodium{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#3a2a7a 0,#140c33 45%,#07051a 80%);font-family:ui-monospace,monospace}
+  .fauxPod{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:4px;transition:transform .8s ease}
+  .fauxPod i{display:block;width:70px;border-radius:3px 3px 0 0}
+  #muPodium.mpGainsOn .fauxPod{transform:translateX(-95%)}
+  @media (orientation:portrait){ #muPodium.mpGainsOn .fauxPod{transform:translate(-50%,-110%)} }
+  .mpTitre{position:absolute;left:0;right:0;top:8%;text-align:center;font-size:clamp(26px,8vmin,60px);color:#ffd75e;text-shadow:0 4px 0 #8a4a00,0 0 30px #ffb020}
+  .mpReste{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:#aab4d8;font-size:12px}
+  #cas{position:fixed;left:8px;top:8px;z-index:9;display:flex;gap:4px}
+  #cas button{font:inherit;font-size:11px;background:#141d3a;color:#fff;border:1px solid #3b347a;border-radius:6px;padding:4px 7px;cursor:pointer}
+  .muBl{display:inline-block;width:calc(21px * var(--bt));height:calc(24px * var(--bt));border-radius:3px 3px 50% 50%;background:var(--c);box-shadow:inset 0 0 0 2px #0006}
+</style></head><body>
+<div id="muPodium"><div class="fauxPod"><i style="height:90px;background:#b9c4dc"></i><i style="height:130px;background:#ffc93a"></i><i style="height:60px;background:#c9783e"></i></div>
+  <div class="mpTitre">VICTOIRE !</div><div class="mpReste">4E MAXRACER · 5E ZORGLUB</div></div>
+<div id="cas"><button data-c="1">1ER</button><button data-c="2">2E</button><button data-c="3">3E</button><button data-c="prive">PRIVEE</button><button data-c="s">CLASSE S</button></div>
+<script>
+  /* les bouchons du jeu */
+  var MULTI={appel:function(n,o){ console.log(n,JSON.stringify(o)); },
+    blason:function(c,t){ var C={E:'#d08a4e',D:'#c9d3e6',C:'#ffd75e',B:'#7fe3ff',A:'#a45cff',S:'#ff7a2e'}; return '<i class="muBl muBl'+c+'" style="--bt:'+(t||2)+';--c:'+C[c]+'"></i>'; }};
+  var ALLEGE=false,PILOTE={MONTEE:100,dernier:null},SAVE={d:{bank:0}};
+  function bank(){ return SAVE.d.bank; }
+  function commitExploits(){} commitExploits._vire=0;
+  var CAS={
+    '1':{pieces:18420,bank:1284560,d:{rang:1,n:8,prime:100000,x2:true,cS:0,c0:0,p0:72,c:1,p:20,d:45,base:30,mult:1.5,serie:2,saut:1,surclasse:false,defis:[{t:'GAGNE UNE COURSE',r:10000}],t:Date.now()}},
+    '2':{pieces:9310,bank:512300,d:{rang:2,n:8,prime:20000,x2:false,cS:0,c0:0,p0:30,c:0,p:52,d:22,base:22,mult:1,serie:0,saut:0,defis:[],t:Date.now()}},
+    '3':{pieces:4120,bank:98000,d:{rang:3,n:6,prime:25000,x2:false,cS:2,c0:2,p0:44,c:2,p:56,d:12,base:12,mult:1,serie:0,saut:0,defis:[{t:'FINIS SUR LE PODIUM',r:25000}],t:Date.now()}},
+    'prive':{pieces:7250,bank:60000,d:{rang:1,n:4,prive:true,t:Date.now()}},
+    's':{pieces:52000,bank:9800000,d:{rang:1,n:8,prime:500000,x2:false,cS:5,c0:5,p0:412,c:5,p:432,d:20,base:20,mult:1,serie:3,saut:0,defis:[],t:Date.now()}}
+  };
+</script>
+<script src="../../code/multi/multi-podium-gains.js"></script>
+<script>
+  var st=document.createElement('style'); st.textContent=MULTI.GAINS.css(); document.head.appendChild(st);
+  var R=document.getElementById('muPodium'),t0=0,raf=0,figer=null;
+  function joue(c){
+    var K=CAS[c]; SAVE.d.bank=K.bank; commitExploits._vire=K.pieces; PILOTE.dernier=Object.assign({},K.d,{t:Date.now()});
+    var place=K.d.rang; R.classList.remove('mpGainsOn');
+    document.querySelector('.mpTitre').textContent=place===1?'VICTOIRE !':place+'E PLACE !';
+    MULTI.GAINS.bati(R,place,K.d.n); t0=performance.now(); cancelAnimationFrame(raf);
+    (function im(now){ var g=figer!=null?figer:(now-t0)/1000-.3; MULTI.GAINS.pas(g); if(figer==null&&g<MULTI.GAINS.duree)raf=requestAnimationFrame(im); })(performance.now());
+  }
+  document.getElementById('cas').onclick=function(e){ var c=e.target.dataset.c; if(c)joue(c); };
+  R.onpointerdown=function(){ MULTI.GAINS.toutDeSuite(); };
+  var q=new URLSearchParams(location.search); if(q.get('g'))figer=+q.get('g');
+  joue(q.get('cas')||'1');
+</script>
+</body></html>

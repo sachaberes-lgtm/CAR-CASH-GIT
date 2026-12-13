@@ -583,7 +583,10 @@ MULTI.montrerPasse=function(t){
     A.vu=vis;
     /* (12/12, VU à l'essai) une caisse posée SUR LA CAMÉRA n'est pas dessinée : au départ, les bots qui attendent leur tour sont au point de départ, juste
        derrière la voiture du joueur, donc sur la caméra — leur boîte bouchait la moitié de l'écran. Provisoire, jusqu'à la grille de départ (session DA). */
-    if(A.maille)A.maille.visible=vis&&A.maille.position.distanceToSquared(camera.position)>MULTI.PRES*MULTI.PRES;
+    /* (13/12, SURVIVANT FINITIONS TÉL) en spectateur, la voiture regardée reste dessinée (la caméra est maintenant à ~6 m, comme en course) ; une autre caisse plus
+       près de la caméra qu'elle (celle qui la suit de près passait ENTRE la caméra et elle, VU au banc : « TU REGARDES LEA_974 », l'image montrait POUPOUU94) ne l'est pas */
+    if(A.maille){ const sp9=gameOver&&MULTI.spect?MULTI.spect.id:null,rP=sp9&&MULTI.spect.dist?Math.max(MULTI.PRES,MULTI.spect.dist-1):MULTI.PRES;
+      A.maille.visible=vis&&(id===sp9||A.maille.position.distanceToSquared(camera.position)>rP*rP); }
   }
 };
 MULTI.image=function(){
@@ -676,15 +679,26 @@ MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une
   S.nk=(S.nk||0)+((nit9?1:0)-(S.nk||0))*Math.min(1,d9t*(nit9?7:3));
   if(!S.fov0)S.fov0=camera.fov;
   { const f9=S.fov0+9*S.nk+3*Math.min(1,v9/140); if(Math.abs(camera.fov-f9)>.02){ camera.fov=f9; camera.updateProjectionMatrix(); } }
-  V.c.copy(p).addScaledVector(V.d,11+2.6*S.nk).y+=4.2;
+  /* ===== LA VOITURE SUIVIE À LA TAILLE DE LA MIENNE (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « pourquoi les robots sont tout petits par rapport aux joueurs ? Change ça ») =====
+     MESURÉ (dbgTailles, banc téléphone) : les caisses des autres ont EXACTEMENT les cotes de leur fiche, comme la mienne (aucune échelle dans le multi). Ce qui les
+     rapetissait : la caméra. En course, la caméra est à ~6,5 m de ma caisse (mesuré ; boucle-3-physique.js : recul 3,6 + 0,42 × longueur, resserré en portrait) et elle prend la moitié de la largeur ; en
+     spectateur, la voiture regardée était filmée de 11 m derrière et 4,2 m au-dessus (jamais moins de 9 m) : deux à trois fois plus petite à l'écran.
+     Le spectateur prend maintenant le même cadrage que la course, calculé sur la longueur et la hauteur de la voiture suivie. */
+  const f9c=CARS[A.bot&&MULTI.D?MULTI.D.voitureBot(A.id):A.voiture]||CARS[0]||{},hC9s=Math.max(0,(f9c.h||1.3)-1.5);
+  let por9=0,pr9=1; try{ por9=POR; pr9=camProche('sol'); }catch(e){}
+  const rec9=(3.6+(f9c.l||4.2)*.42+hC9s*1.6)*(1-por9*.28)*pr9,hau9=(rec9*.4+hC9s*.9)*(1+por9*.7)*pr9;
+  S.dMin=Math.hypot(rec9,hau9)*.8;
+  V.c.copy(p).addScaledVector(V.d,rec9+1.6*S.nk).y+=hau9;
   if(S.nk>.05){ const t9=performance.now()*.001; V.c.x+=Math.sin(t9*47)*.05*S.nk; V.c.y+=Math.sin(t9*61+1.3)*.04*S.nk; }
   if(S.snap||camera.position.distanceTo(V.c)>80){ camera.position.copy(V.c); S.snap=false; }
   else{ /* (12/12) la caméra AVANCE d'abord avec la voiture, puis rattrape le reste : avant, elle traînait de (vitesse / 6) mètres — 70 m derrière un bolide à 1500 km/h, qui n'était plus qu'un point, et encore plus loin dès qu'il prenait la nitro */
     if(S.pp){ V.v.copy(p).sub(S.pp); if(V.v.lengthSq()<60*60)camera.position.add(V.v); } /* du même pas que la voiture À L'ÉCRAN (pas de sa vitesse annoncée : entre deux nouvelles, elle peut ne pas avancer) */
     camera.position.lerp(V.c,Math.min(1,d9t*6)); }
   if(!S.pp)S.pp=new THREE.Vector3(); S.pp.copy(p); S.dist=camera.position.distanceTo(p);
-  { const d9=camera.position.distanceTo(p); if(d9<9){ camera.position.sub(p).multiplyScalar(9/Math.max(.01,d9)).add(p); } } /* jamais plus près que 9 m : la caisse ne se cache pas sous la caméra (MULTI.PRES) */
-  V.v.copy(p).addScaledVector(V.d,-8).y+=1.2;
+  { const d9=camera.position.distanceTo(p),m9=S.dMin||4; if(d9<m9){ camera.position.sub(p).multiplyScalar(m9/Math.max(.01,d9)).add(p); } } /* jamais plus près que le cadrage de course (−20 %) ; la suivie n'est jamais cachée par MULTI.PRES (plus bas) */
+  /* (13/12, SURVIVANT FINITIONS TÉL) le point visé suit le nouveau cadrage : la voiture à ~60 % de la hauteur de l'écran, au-dessus des boutons du spectateur (avant :
+     8 m devant elle et 1,2 m au-dessus, réglé pour une caméra à 11 m ; à 6 m la caisse tombait sous « TU REGARDES ») */
+  V.v.copy(p).addScaledVector(V.d,-rec9*.4).y+=hau9*.25;
   camera.up.set(0,1,0); camera.lookAt(V.v);
   return true;
 };
