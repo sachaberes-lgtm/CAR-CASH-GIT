@@ -13,6 +13,7 @@ Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n
 Fusion 87a30f608 de `main` 1ea63cf17 (intégration multi du 13/12, v1729), puis 3ae7803a1 de `main` 28b8941bf (multi-esthétique, v1730,
 arrivée pendant les contrôles ; seul conflit : la ligne de sw.js). Poussée sur `main` en avance rapide : **95bb09ad5, v1731**, publiée par Vercel
 (sw.js v1731 et le jeu publié contiennent les deux correctifs). Banc téléphone portrait et paysage refait sur la fusion : multi, solo, garage, 0 erreur.
+Revérifié sur `main` 95bb09ad5 (opti-dessin-multi compris : caisses des autres soudées + ombres `MOBA_MODS`) : banc à deux joueurs vert, regles 9/9, clients-reels 13/13, reprise 10/10, lien-muet 5/5, depart-nitro 11/11, chocs-reels 9/9.
 Deux de mes correctifs avaient été faits en parallèle par la session REPARER LE BANC, la version de `main` est gardée :
 - le JSON des ombres des rivaux : `MOBA_MODS` (une table à part) au lieu de mon `userData.mobaModele` non énumérable (bd0942d2a) ;
 - le banc sans écran : l'option `tempsReel` au lieu de mes minuteries allumées par défaut (13d200ae9).
