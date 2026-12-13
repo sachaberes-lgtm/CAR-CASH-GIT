@@ -231,7 +231,7 @@ function campChauffe(){ // compile la caisse-nuage et une voiture de police AU M
   let pc=null;try{pc=mkPolice(0);pc.g.visible=true;pc.g.position.copy(GH.g.position);pc.g.updateMatrixWorld(true);}catch(e){}
   try{renderer.compile(scene,camera);}catch(e){}
   GH.g.visible=v;
-  if(pc){scene.remove(pc.g);pc.g.traverse(o=>{if(o.userData&&o.userData.sol){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();}});}
+  if(pc){scene.remove(pc.g);meuteLibere(pc.g);pc.g.traverse(o=>{if(o.userData&&o.userData.sol){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();}});}
 }
 function ghIdx(sv){return Math.max(0,Math.min(NP-1,Math.round(sv/L*(NP-1))));}
 function fantomeLigne(){ // LA LIGNE GRAVÉE : la corde de chaque virage, lissée sur ±60 m
