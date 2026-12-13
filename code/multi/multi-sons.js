@@ -375,6 +375,7 @@
   };
 
   /* ----- CE QUE LE JEU DIT (MULTI.appel) : chaque événement est noté, puis sonne si le son est prêt ----- */
+  const grilleCoupe=function(){ try{ if(MULTI.D&&typeof MULTI.D.son==='function')MULTI.D.son('coupe'); }catch(e){} };
   const evenement=function(n,a){
     if(n==='choc'){
       const o=a||{}; note('choc',(o.genre||'')+' '+(o.role||'')+' '+(o.intensite!=null?o.intensite:''));
@@ -412,9 +413,10 @@
       const m=a||{}, nb=m.joueurs?m.joueurs.length:0, att=m.phase==='attente';
       if(att&&S.nJ>0&&nb>S.nJ){ note('joueur',nb); if(pret())joueur(nb); }
       S.nJ=att?nb:0;
-    }else if(n==='chargement'){ note('lancement'); recherche(false); S.nJ=0; S.coupSec=-1; clearTimeout(S.finT); S.finT=0; S.finAttend=false; S.pod.on=false; chauffeBanque(); if(pret())lancement(); }
-    else if(n==='annule'){ note('annule'); recherche(false); S.nJ=0; if(pret())banque('ui.retour',{vol:-3}); }
-    else if(n==='erreur'||n==='perdu'){ note('erreur',a||''); recherche(false); if(pret())banque('ui.erreur',{vol:-2}); }
+    }else if(n==='chargement'){ MULTI.sonSolo=false; note('lancement'); recherche(false); S.nJ=0; S.coupSec=-1; clearTimeout(S.finT); S.finT=0; S.finAttend=false; S.pod.on=false; chauffeBanque(); if(pret())lancement();
+      try{ if(MULTI.D&&typeof MULTI.D.son==='function')MULTI.D.son('moteurs'); }catch(e){} } /* (2026-12-13) la grille démarre et chauffe pendant que la piste se bâtit (multi-depart-sons.js) */
+    else if(n==='annule'){ note('annule'); recherche(false); S.nJ=0; grilleCoupe(); if(pret())banque('ui.retour',{vol:-3}); }
+    else if(n==='erreur'||n==='perdu'){ if(n==='perdu')try{ MULTI.sonSolo=!!(started&&!gameOver); }catch(e){} /* (2026-12-13) « ta partie continue en solo » : l'écran de mort du solo reparle (multiCache, gameplay/frole-contrats.js) */ note('erreur',a||''); recherche(false); grilleCoupe(); if(pret())banque('ui.erreur',{vol:-2}); }
   };
 
   /* ----- À CHAQUE IMAGE D'UNE COURSE (MULTI.image) : la nitro refusée, le couperet, le frottement, les moteurs des plus proches ----- */

@@ -348,9 +348,9 @@ function objRenderV2(el){const flot9=!/[?&]mort=ancien\b/.test(location.search);
         pose=function(k){const e=1-Math.pow(1-k,3);i.style.width=(W0+(W1-W0)*e).toFixed(2)+'%';const x=q.a+(q.v-q.a)*e;b.innerHTML=m2Prog(q.m,iv?Math.round(x):x,q.t);};
       if(!go){pose(1);return;}pose(0);
       setTimeout(function(){const t0=performance.now();(function f(){if(!i.isConnected)return;const k=Math.min(1,(performance.now()-t0)/1000);pose(k);if(k<1)requestAnimationFrame(f);else{i.classList.add('m6Fin');}})();},1450+j*200);});
-    if(go&&el.querySelector('.obM6'))setTimeout(function(){try{if(started&&gameOver&&overlay.style.display!=='none'&&el.isConnected)sfx('ui.jauge');}catch(e){}},1450);
+    if(go&&el.querySelector('.obM6'))setTimeout(function(){try{if(started&&gameOver&&overlay.style.display!=='none'&&el.isConnected&&!multiCache())sfx('ui.jauge');}catch(e){}},1450);
     m2RevAuto(3000);return;}
-  if(bars.length&&!REDUCED_MOTION&&TCTL.mortT&&objRenderV2._k!==TCTL.mortT){objRenderV2._k=TCTL.mortT;setTimeout(function(){try{if(started&&gameOver&&overlay.style.display!=='none'&&el.isConnected)sfx('ui.jauge');}catch(e){}},520);}
+  if(bars.length&&!REDUCED_MOTION&&TCTL.mortT&&objRenderV2._k!==TCTL.mortT){objRenderV2._k=TCTL.mortT;setTimeout(function(){try{if(started&&gameOver&&overlay.style.display!=='none'&&el.isConnected&&!multiCache())sfx('ui.jauge');}catch(e){}},520);}
   setTimeout(function(){requestAnimationFrame(function(){bars.forEach(function(i){i.style.width=i.getAttribute('data-w')+'%';});});},REDUCED_MOTION?0:520);
   m2RevAuto(1400);} // une SECRÈTE trouvée pendant la partie : sa révélation, par-dessus l'écran de mort
 /* ===== LES MISSIONS v2 — LA BOUTIQUE ET LE GARAGE (2026-10-16, Sacha : « une voiture ou un habillage qui se gagne par mission affiche, à
@@ -441,7 +441,14 @@ const M2RV_T=[
 const M2RV_ARC=['#ff4d6d','#ffb03a','#ffe85e','#5ee37a','#5ec8ff','#b07dff','#ff8af0'];
 function m2RevFile(){const s=m2Etat();return M2.filter(function(m){return (m.f==='secret'||m.f==='multi')&&!!(m.r&&m.r.car)&&s.ok.indexOf(m.id)>=0&&s.pr.indexOf(m.id)<0&&m2Pret(m.id);}).map(function(m){return m.id;});}
 function m2RevAuto(delai){if(M2REV.on||!m2RevFile().length)return;clearTimeout(M2REV.t);
-  M2REV.t=setTimeout(function(){if(M2REV.on||m2EnC()||m2RevVolet())return;if(m2RevAttend()){m2RevAuto(400);return;}const L=m2RevFile();if(L.length)m2Revele(L[0]);},delai||0);}
+  M2REV.t=setTimeout(function(){if(M2REV.on||m2EnC())return;const mu9=m2RevMulti();if(m2RevVolet()){if(mu9)m2RevAuto(400);return;}if(mu9===2||m2RevAttend()){m2RevAuto(400);return;}const L=m2RevFile();if(L.length)m2Revele(L[0]);},delai||0);}
+/* ===== LA RÉVÉLATION ATTEND AUSSI LE MULTI (2026-12-13, Sacha : « surveille bien tous les sons entre le jeu de base et le multi, il y a plein de bug ») =====
+   La 1re course à plusieurs réussit la mission « LANCE UNE PARTIE MULTIJOUEUR » : la cérémonie de sa caisse s'ouvrait 3 s après la fin, z-index 93, DERRIÈRE le podium et le
+   classement du multi (z-index 2147483000) — invisible, mais son volet, son compte, son GO, son logo, son tampon et ses lettres s'entendaient sous le podium (trace des sons :
+   outils/multi/son-depart-en-jeu.cjs --sons=1), et quand le multi rendait l'écran elle était déjà jouée. m2RevMulti : 2 = le multi tient l'écran (une course à plusieurs finie
+   dont on n'est pas revenu au menu, ou un écran du multi ouvert) : elle attend ; 1 = on revient d'une course à plusieurs : elle repasse aussi sous le volet du retour au menu
+   (qui, en solo, l'annule), et s'ouvre une fois l'accueil rendu ; 0 = le solo, inchangé. */
+function m2RevMulti(){try{const ec9=!!(MULTI.E&&MULTI.E.ouvert);if(!(multiCache()&&started&&gameOver))return ec9?2:0;return (!MENUV.retour||ec9)?2:1;}catch(e){return 0;}}
 /* ===== LA RÉVÉLATION ATTEND SON TOUR (24/10, relecture : « une secrète réussie pendant la partie couvrait l'offre de seconde chance ») =====
    Ouverte 1,4 s après l'écran de fin, plein écran (z-index 95), elle passait PAR-DESSUS la plaque CONTINUER de la seconde chance, qui n'a que
    5,5 s : le joueur regardait la caisse se remplir de couleur pendant que l'offre filait. La machine FINAL SPIN attendait déjà l'offre
