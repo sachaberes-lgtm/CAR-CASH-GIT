@@ -90,7 +90,7 @@ async function scenarioA(){
 
 async function scenarioB(){
   console.log('B. LA FIN PENDANT LA COUPURE — 1 vrai jeu + 2 bots, sa prise coupée 6 s (reprise laissée : 3 s) : la course finit sans lui');
-  const S=await demarrer({port:0,coeurMs:30000,chargeMaxMs:90000,repriseMs:3000,cartes:CARTES,silence:true}),R=await relais(S.port);
+  const S=await demarrer({port:0,coeurMs:30000,chargeMaxMs:90000,repriseMs:3000,finApresHumainMs:0,cartes:CARTES,silence:true}),R=await relais(S.port);
   const c1=client(R.url,'COUPE',0);
   try{
     await preparer(c1);
