@@ -77,3 +77,10 @@ Ryzen : tâches 6, 7, 12, 13, 14, 17, 18 de `passation/TACHES-PARALLELES.md` (le
 - Banc Chrome Survivant à 8 (`?tel=1`), avec / sans toutes les optimisations : appels de dessin au départ 207 / 223 (le gain grandit quand le peloton s'étire), réveils rAF 610 / 3630, 0 erreur JS des deux côtés.
 - Relecture d'ensemble (Opus) : solo, aucun bug grave (le film ne peut pas bloquer le jeu). Multi : UN bug grave trouvé et CORRIGÉ (`horspiste` vidait la grille de départ au bout de 1,5 s pendant le décompte ; correction `multi-coeur.js` : seulement après un 1er état reçu). Mineur non corrigé : `vignette-moteur.js:142-143`, petite scène `FD.sq` jamais libérée si la tâche est abandonnée.
 - Toujours NON vérifié sur l'iPhone (le téléphone était verrouillé aux dernières tentatives). Première chose à faire à la reprise : `sh app-ios/outils/app-banc.sh --installer`, puis le Survivant à 8 avec `CC_QS="&chaleur=multi&essai=1&bots=7&carte=nuages&chalbat=5"`, avec et sans `&sans=…` (liste dans `passation/TACHES-PARALLELES.md`, tâche 18).
+
+## Vérifications finales (23 h 36 – 23 h 50, v1743)
+- Réunis : tout le Ryzen (verif-globale-avant, bots-photos-habit, verif-toutes-cartes, verif-interrupteurs, opti-demarrage-froid, test-chocs-reels), opti-grotte (`grottefine` : tranche du pré-bâti de la grotte plafonnée à 6 ms au téléphone ; au banc solo, pire tranche 13–24 ms → 8,6–13 ms), petite fuite `FD.sq` corrigée.
+- Grille de départ (bug `horspiste` trouvé à la relecture, corrigé) : VERT au banc Chrome, 7/7 rivales pendant tout le décompte, 20 s de course, 0 erreur JS (`passation/VERIF-FINALE-GRILLE.md`).
+- Tests multi sur la branche finale, chacun seul : pouvoirs 12/12, clients 13/13, bots-traces 17/17 (`passation/VERIF-FINALE-TESTS.md`). Lancés ensemble ils rougissent par saturation du Mac, pas par faute du jeu.
+- Relectures : `presentsur`, `meuteloin`, `murelente`, `guettefruits` sans bug grave.
+- RESTE : rien n'est mesuré sur le vrai iPhone depuis ce soir ; à faire avant de fusionner sur main (avec l'accord de Sacha).
