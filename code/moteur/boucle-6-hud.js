@@ -326,7 +326,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   // la déformation de l'image. ⚠ APRÈS le composer, jamais avant : il écrase le framebuffer.
   if(MG.on)mgSt('engVigRender');try{engVigRender(dt);}catch(e){if(!loop._vigWarn){console.warn('vignette moteur',e);loop._vigWarn=1;}}
   if(MG.on)mgSt('prebTick');if(PREB.on||PREB.mu){ /* (2026-12-13) PREB.mu : la piste d'en face du Survivant (voir PREB.mu) */if(BV.on){const t9=performance.now();prebTick(now);PREB.imgMs=performance.now()-t9;}else prebTick(now);} // (2026-10-17) LE PRÉ-BÂTI : la piste d'en face, quelques ms par image (voir PREB) · (2026-11-13) sa part de l'image, pour la boîte de vol
-  if(MG.on)mgSt('mesure (bvImage)');if(BV.on)bvImage(now,speedKmh); /* (2026-11-12, ios-ultime) LA BOÎTE DE VOL : chaque image calculée de course, par phase et par vitesse — voir BV (enregistreur-perf.js) ; éteinte : ce test, rien d'autre */
+  if(MG.on)mgSt('mesure (bvImage)');tgImage();if(BV.on)bvImage(now,speedKmh); /* (2026-11-12, ios-ultime) LA BOÎTE DE VOL : chaque image calculée de course, par phase et par vitesse — voir BV (enregistreur-perf.js) ; éteinte : ce test, rien d'autre */
   if(MG.on)mgSt('HUD calme, endormi, couches');hudCalmeTick(now); /* (2026-11-12, Sacha) le HUD contemplatif et l'écriture allégée — voir cadence.js */
   hudDortTick(now); /* (2026-11-12, interface-opti) LE HUD ENDORMI : ses boucles CSS gelées tant qu'il est invisible — voir cadence.js */
   hudBruleTick(); /* (2026-11-23) LA BARRE DE NITRO FIGÉE à l'état thermique critique — voir cadence.js */

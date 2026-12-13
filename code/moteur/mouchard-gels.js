@@ -112,7 +112,7 @@ if(MG.on)try{
 function mgImageEcran(ts,estLoop){if(ts!==MG.fTs){MG.fTs=ts;MG.fN=0;MG.fL=0;}MG.fN++;if(estLoop)MG.fL++;const s=MG.sec;if(MG.fN>s.fMax)s.fMax=MG.fN;if(MG.fL>s.lMax)s.lMax=MG.fL;}
 function mgPoulsGuet(){MG.pArm=false;const n=performance.now();
   if(n-MG.l1<38){const d9=Math.max(4,40-(n-MG.l1));MG.pArm=true;MG.pDue=n+d9;MG.sT.call(window,mgPoulsGuet,d9);return;} /* une image est passée entre-temps : on se recale sur elle */
-  if(MG.pOn)return;MG.pOn=true;MG.pDeb=MG.l1;MG.pT=n;if(MG.pMax<0)MG.pMax=0;mgPoulsBat();}
+  if(MG.pOn)return;MG.pOn=true;MG.pDeb=MG.l1;MG.pT=n;if(MG.pMax<0)MG.pMax=0;{const r9=n-MG.pDue;if(r9>MG.pMax)MG.pMax=r9;} /* (2026-12-13, tâche 6 — MESURÉ au banc) le RETARD du guet compte comme silence : après un fil pris dès la fin de l'image, la minuterie du guet passait AVANT l'image suivante et le trou se lisait « fil libre » (silence 0) */mgPoulsBat();}
 function mgPoulsBat(){MG.sT.call(window,mgPoulsPoste,5);}
 function mgPoulsPoste(){try{MG.pc.port1.postMessage(0);}catch(e){MG.pOn=false;}}
 function mgPoulsRecu(){const n=performance.now(),s=n-MG.pT;MG.pT=n;if(s>MG.pMax)MG.pMax=s;
@@ -211,8 +211,8 @@ function mgPasses(){const R=MGR;if(!R.on)return;try{if(!composer||composer.passe
     p.render=function(){const t=performance.now();try{return r.apply(this,arguments);}finally{mgAj(nm,performance.now()-t);}};});
   if(typeof LOUPE!=='undefined'&&LOUPE.quad&&!LOUPE.quad.__mg){const q=LOUPE.quad,r=q.render;q.__mg=1;q.render=function(){const t=performance.now();try{return r.apply(this,arguments);}finally{mgAj('dont loupe (quad)',performance.now()-t);}};}
   }catch(e){}}
-function mgYId(nm,fam){const R=MGR,k=fam+nm;let i=R.yI[k];if(i===undefined){i=R.yN.length;if(i>=R.yMs.length)return -1;R.yN.push(nm);R.yF.push(fam);R.yI[k]=i;}return i;}
-function mgY(id,fam,d){const R=MGR;if(id>=0){R.yMs[id]+=d;R.yC[id]++;if(d>R.yMx[id])R.yMx[id]=d;}
+function mgYId(nm,fam){const R=MGR,k=fam+nm;let i=R.yI[k];if(i===undefined){i=R.yN.length;if(i>=R.yMs.length)return -1;R.yN.push(nm);R.yF.push(fam);R.yI[k]=i;TG.yq[i]=fam!==2?0:/[tT]ex(Sub)?Image/.test(nm)?1:/^(compileShader|linkProgram)$/.test(nm)?2:0;}return i;} /* (2026-12-13, le témoin des gels) TG.yq : 1 un envoi de texture · 2 un programme compilé ou lié */
+function mgY(id,fam,d){const R=MGR;if(id>=0){R.yMs[id]+=d;R.yC[id]++;if(d>R.yMx[id])R.yMx[id]=d;const q9=TG.yq[id];if(q9)TG.cy[q9]++;if(d>=4)tgAct(TGK.glLent,d,id);}
   if(MG.dansBoucle){R.im[fam]+=d;R.imN[fam]++;}else R.hors+=d;R.sec[fam]+=d;R.secN[fam]++;}
 /* (3e tour, vu au banc) LE GUET DU DÉMARRAGE (page/debut-corps.html, « serpent ») enveloppe ~45 appels WebGL AVANT nous, et à sa fin REMET les originaux qu'il avait gardés :
    nos enveloppes de getError, drawElements, bufferData… disparaissaient avec (banc J : 0 envoi compté après la fin du guet, en pleine course). Une fois par seconde
@@ -250,7 +250,7 @@ function mgYParQui(nm,fam,d){const R=MGR;let q=mgYQui(),k=fam+nm+' ← '+q;
   if(R.yI[k]===undefined)R.quiN=(R.quiN|0)+1;
   const i=mgYId(nm+' ← '+q,fam);if(i<0)return;R.yMs[i]+=d;R.yC[i]++;if(d>R.yMx[i])R.yMx[i]=d;}
 if(MG.on)try{const q=location.search;
-  if(!/[?&]sans=[^&]*rafales/.test(q)){MGR.on=true;MGR.senDOn=MG.sen&&!/[?&]sans=[^&]*sendebut/.test(q);mgYPose();}
+  if(!/[?&]sans=[^&]*rafales/.test(q)){MGR.on=true;MGR.senDOn=MG.sen&&!/[?&]sans=[^&]*sendebut/.test(q);mgYPose();try{TG.mem=TG.on&&!!(performance.memory&&performance.memory.usedJSHeapSize);tgMesure();}catch(e9){}} /* (2026-12-13, le témoin des gels) la chute du tas lue à chaque image : build de mesure seulement */
 }catch(e){MGR.on=false;MGR.senDOn=false;}
 function mgRSec(M){ /* (enregistreur-perf.js, bvSec) les 10 colonnes de la seconde, M[17…26], puis remise à zéro */
   const R=MGR;if(!R.on){for(let i=0;i<10;i++)M.push(-1);return;}

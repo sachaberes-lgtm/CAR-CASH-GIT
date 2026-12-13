@@ -404,7 +404,7 @@ function prebTravaille(lim){ // une tranche de travail, jusqu'à l'échéance li
       else do{const t9=performance.now();r=g.next();const d9=performance.now()-t9;if(d9>20&&lim!==Infinity){const P9=PREB.pas||(PREB.pas=[]);P9.push([Math.round(d9),PREB.carte,PREB.img]);if(P9.length>12)P9.shift();}}while(!r.done&&r.value!=='attente'&&performance.now()<lim);}finally{JF.lim=l0;} /* PREB.pas (banc) : les pas de plus de 20 ms */});}
   catch(e){console.warn('pré-bâti',e);window.__prebErr=e;try{window.__ccNote('panne','pré-bâti · '+(e&&e.message||e));}catch(_){}PREB.echecs++;prebAnnule('erreur');return;}
   PREB.cpu+=performance.now()-t0;PREB.img++;
-  if(r&&r.done){PREB.fait=true;PREB.tFin=performance.now();if(W.rv)W.rv.fait=rvHache(W.pts,W.T,W.Nn,W.B,W.L,W.NP,W.tab.MODMARK);
+  if(r&&r.done){PREB.fait=true;PREB.tFin=performance.now();tgAct(TGK.prebFini,PREB.cpu);if(W.rv)W.rv.fait=rvHache(W.pts,W.T,W.Nn,W.B,W.L,W.NP,W.tab.MODMARK);
     if(W.jade&&W.jadeFait){if(JADE_GARDE.m)jadeJette(JADE_GARDE.m);JADE_GARDE.m=W.jade;PREB.jadeM=W.jade;W.jade=null;}}} // la jade bâtie rejoint la CARTE GARDÉE : buildJade la reprendra
 function prebAnnule(r){ // le travail en cours est jeté (la map d'en face a changé, un newTrack d'ailleurs, la fin de la partie, une erreur)
   if(!PREB.W)return;
@@ -432,7 +432,7 @@ function prebGraine(niv){ // (newTrack0, après lvlChoisir) la piste d'en face e
   PREB.prend=true;return PREB.sd;}
 function prebPrend(seed){ // (buildTrack) la route bâtie d'avance, si c'est elle qu'on construit
   if(!(PREB.prend&&PREB.W&&PREB.fait&&PREB.sd===seed))return null;
-  const W=PREB.W;PREB.W=null;PREB.g=null;PREB.prend=false;PREB.fait=false;PREB.pris++;if(PREB.dep)PREB.depPris++;PREB.der=PREB.dep?'pris au départ':'pris';PREB.dep=false;return W;}
+  const W=PREB.W;PREB.W=null;PREB.g=null;PREB.prend=false;PREB.fait=false;PREB.pris++;tgAct(TGK.prebPris,0);if(PREB.dep)PREB.depPris++;PREB.der=PREB.dep?'pris au départ':'pris';PREB.dep=false;return W;}
 function prebPalier(){ // (newTrack0) la piste bâtie d'avance l'a été à SON palier moteur : son décor se bâtit au même (le temps de buildTrack)
   if(!PREB.prend||PREB.eng===engTier)return null;const e=engTier;engTier=PREB.eng;return e;}
 const PREB_AVANCE=20; // (s) la map d'en face commence quand le portail est à moins de 20 s de route : son palier moteur (l'échelle de la piste) est celui de ce moment-là
@@ -544,7 +544,7 @@ function prebLie(c){ // (prebTick) vrai : ce pas a travaillé, le pré-bâti att
     PLIE.log.push([Math.round(now),Math.round(d9*10)/10,p9,LIER.att.length]);if(PLIE.log.length>16)PLIE.log.shift();}
   return w;}
 window.dbgPrelie=function(){return {lourd:PLIE.lourd,sansCible:PLIE.sansCible,on:PLIE.on,err:PLIE.err,pas:PLIE.n,ms:Math.round(PLIE.ms),max:Math.round(PLIE.max),lots:PLIE.lots,jade:JADE_CHP.fait,objets:PLIE.objets,reste:PLIE.Q?PLIE.Q.length-PLIE.i:0,fait:PLIE.fait,enCours:LIER.att.length,log:PLIE.log};};
-function prebTick(now){const t9=performance.now();try{prebTick0(now);}finally{const d9=performance.now()-t9;if(started&&!gameOver){if(d9>PVM.trMx)PVM.trMx=d9;if(d9>30&&PVM.trL.length<40)PVM.trL.push([Math.round(t9),Math.round(d9),PREB.carte,PREB.W?(PREB.fait?'pret':'cours'):'']);}}} /* (lot portv) la plus longue tranche de pré-bâti d'une image, en course (dbgPortv) */
+function prebTick(now){const t9=performance.now();try{prebTick0(now);}finally{const d9=performance.now()-t9;if(d9>12)tgAct(TGK.prebTranche,d9);if(started&&!gameOver){if(d9>PVM.trMx)PVM.trMx=d9;if(d9>30&&PVM.trL.length<40)PVM.trL.push([Math.round(t9),Math.round(d9),PREB.carte,PREB.W?(PREB.fait?'pret':'cours'):'']);}}} /* (lot portv) la plus longue tranche de pré-bâti d'une image, en course (dbgPortv) */
 function prebTick0(now){ // à chaque image (fin de loop) : commencer, vérifier, travailler
   PREB.cam=false; // (voir sous9 : resetGame l'a lu dans cette image, ou rien ne l'a lu)
   pvCourse(now);
@@ -618,7 +618,7 @@ function pvDebut(){const t=performance.now();PVM.cur={t0:t,m:{},o:[],z:runStats.
 function pvMq(nom){const c=PVM.cur;if(!c)return;const t=performance.now(),d=t-PVM.tA;PVM.tA=t;if(!(nom in c.m)){c.m[nom]=0;c.o.push(nom);}c.m[nom]+=d;}
 function pvFin(){const c=PVM.cur;if(!c)return;pvMq('fin');PVM.cur=null;let a=0;const m={};for(const k of c.o){m[k]=Math.round(c.m[k]*10)/10;a+=c.m[k];}
   const o={carte:LVL.cur?(LVL.cur.carte||LVL.cur.id)+'-'+(LVL.cur.meteo||''):'',z:c.z,st:c.st,actif:Math.round(a),duree:Math.round(performance.now()-c.t0),etale:c.etale,pas:c.pas,pasMx:Math.round(c.pasMx),m:m};
-  PVM.der=o;PVM.l.push(o);if(PVM.l.length>8)PVM.l.shift();}
+  PVM.der=o;PVM.l.push(o);if(PVM.l.length>8)PVM.l.shift();tgAct(TGK.constr,a);}
 window.dbgPortv=function(r){if(r){PVM.trMx=0;PVM.trL.length=0;PVM.l.length=0;}return {on:PORTV_ON,trMx:Math.round(PVM.trMx*10)/10,trL:PVM.trL.slice(),l:PVM.l.slice()};};
 /* L'ÉTALEMENT (allumé ; `?sans=portv` : le passage d'un bloc, comme avant). Au passage, newTrack (déjà un générateur, newTrackG) n'est plus mené d'un trait dans le rappel du portail :
    le voile posé, la caisse tenue (PORTV.att reste posé), la BOUCLE EST GELÉE (pveTick, en tête de loop : ni physique, ni dessin, ni HUD — comme le chargement sous la boule)

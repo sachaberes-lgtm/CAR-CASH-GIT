@@ -429,7 +429,7 @@ const LIER={X:null,T:false,bar:null,barT:0,barOk:0,mes:0,mesT:0,mesN:0,cMin:120,
 const LIERC={on:!/[?&]garde=0\b/.test(location.search),enC:false,tImg:0,tQ:0,bud:0,nes:0,sautes:0,refus:0,refusC:0,images:0};
 function lierAttend(p){ /* (three, setProgram) faux : ce programme n'est pas encore lié, l'objet n'est pas dessiné cette image */
   if(p.__ccAtt===1){LIERC.sautes++;return false;}
-  if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=performance.now();LIERC.nes++;return false;} /* né dans ce dessin : lancé, pas lu */
+  if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=performance.now();LIERC.nes++;tgAct(TGK.lance,1);return false;} /* né dans ce dessin : lancé, pas lu */
   p.__ccPret=true;return true;}
 function lierImage(){ /* une fois par IMAGE du jeu (QLR.t0 : le début de l'image, posé par loop) : le budget de naissances est remis, les liaisons en cours sont suivies */
   const t0=(typeof QLR!=='undefined'&&QLR.t0)||0,now=performance.now();
@@ -479,9 +479,13 @@ function compileDoux(s,c){
   const lim=LIERC.on&&started&&!gameOver;if(lim){lierImage();renderer.__ccBudget=function(cle){if(lierBudget(cle))return true;LIERC.refusC++;return false;};}
   try{LIER.compile0.call(renderer,s,c);}finally{renderer.__ccLier=false;d.checkShaderErrors=v;if(lim)renderer.__ccBudget=undefined;}
   const P=renderer.info.programs||[];
-  const t9=performance.now();
-  for(let i=0;i<P.length;i++){const p=P[i];if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=t9;}}}
-function lierPret(){
+  const t9=performance.now();let tg9=0;
+  for(let i=0;i<P.length;i++){const p=P[i];if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=t9;tg9++;}}
+  if(tg9)tgAct(TGK.lance,tg9);} /* (2026-12-13, le témoin des gels) */
+function lierPret(){ /* (2026-12-13, le témoin des gels) la question à la puce chronométrée : ms passés, programmes liés */
+  if(!LIER.att.length)return true;
+  const n0=LIER.lies,t0=performance.now(),r=lierPret0(),d=performance.now()-t0;if(LIER.lies>n0||d>2)tgAct(TGK.lue,d,LIER.lies-n0);return r;}
+function lierPret0(){
   if(!LIER.att.length)return true;
   if(!LIER.X){ /* (2026-11-10, LIER.T) sans l'extension : UN programme par appel, le plus ancien, une fois son délai passé — la lecture est chronométrée, le délai suit (voir LIERC) */
     const p=LIER.att[0],g1=renderer.getContext();

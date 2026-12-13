@@ -96,7 +96,7 @@ function bvNeuve(now){let lev='base';
   if(SDCALME){CAD.rN=1;CAD.rMin=99;} /* (2026-11-18, lot sondecalme) …ni les images d'ÉCRAN du menu : R[0] de la 1re seconde comptait tous les rAF depuis la course d'avant (jusqu'à 12 256 après 8 min de menu, « 75 i/s au sol »). 1 : l'image de cette loop, déjà comptée par cadSaute */
   const mgo=MG.on; /* sans mouchard, la course ne porte ni G ni M : l'analyse retombe sur la table « dans / hors boucle » */
   const o={d:new Date().toISOString(),ses:BV.ses,tl:Math.round(now/1000),lev:lev,gv:0,v:(typeof CC_VER==='string'?CC_VER:'?'),pal:(typeof PAL!=='undefined'?PAL.n:-1),
-    ecr:screen.width+'x'+screen.height+'@'+(window.devicePixelRatio||1),app:String(window.__ccAppareil||''),eco:(window.__ccEco|0),cartes:[],mot:0,th:[0,0,0,0,0],prf:bvPrf(),mg:mgEtat(),G:mgo?[]:null,GN:mgo?[]:null,Q:mgo?{}:null,M:mgo?[]:null,Mw:mgo?27:undefined,LH:mgo?[]:undefined,SR:mgo?[0]:undefined,SY:mgo?[0,0,0,0,0,0,0]:undefined,x0:mgo?mgSeance():undefined,D:mgo?[]:undefined,TR:mgo?[0,0,0,0,0,0,0,0,0]:undefined,prfN:0,cadE:CAD.entrees,cadS:CAD.sorties,B:{},L:[],S:[],n:0,t0:now,der:0,fin:now,sec:null};if(!mgo){delete o.mg;delete o.G;delete o.GN;delete o.Q;delete o.M;delete o.Mw;delete o.x0;delete o.D;delete o.TR;delete o.H;delete o.SR;delete o.SY;}return o;}
+    ecr:screen.width+'x'+screen.height+'@'+(window.devicePixelRatio||1),app:String(window.__ccAppareil||''),eco:(window.__ccEco|0),cartes:[],mot:0,th:[0,0,0,0,0],prf:bvPrf(),mg:mgEtat(),G:mgo?[]:null,GN:mgo?[]:null,Q:mgo?{}:null,M:mgo?[]:null,Mw:mgo?27:undefined,LH:mgo?[]:undefined,SR:mgo?[0]:undefined,SY:mgo?[0,0,0,0,0,0,0]:undefined,x0:mgo?mgSeance():undefined,D:mgo?[]:undefined,TR:mgo?[0,0,0,0,0,0,0,0,0]:undefined,prfN:0,cadE:CAD.entrees,cadS:CAD.sorties,B:{},L:[],S:[],n:0,t0:now,der:0,fin:now,sec:null};if(mgo&&TG.on){o.GA=[];o.GH=[];tgDepart();} /* (2026-12-13) le témoin des gels : voir moteur/temoin-gels.js */if(!mgo){delete o.mg;delete o.G;delete o.GN;delete o.Q;delete o.M;delete o.Mw;delete o.x0;delete o.D;delete o.TR;delete o.H;delete o.SR;delete o.SY;}return o;}
 function bvSec(c,e){ /* une seconde finie : la ligne, la carte, le palier du moteur, l'état thermique */
   let th=4;try{if(MOB_S.capteur)th=Math.max(0,Math.min(3,MOB_S.thermo|0));}catch(x){}
   c.th[th]++;bvPrfSuit(c);
@@ -188,7 +188,7 @@ MG.apres=function(t1){const c=BV.c;if(!c||!c.G)return;if(c.G.length>=1200){c.Gp=
    if(R.on)r.push(c100(R.senDAv),c100(R.senRAv),c100(R.senFAv),Math.round(R.imAv[0]*10),R.imNAv[0],Math.round(R.imAv[1]*10),R.imNAv[1],Math.round(R.imAv[2]*10),R.imNAv[2],R.hAv,Math.round(R.hors*10));
    else r.push(-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1);}
   if(SDCALME){const g0=MG.l0-MG.dw;r.push(BVSW.t>=g0&&BVSW.t<=t1?Math.round(BVSW.t-g0):-1);} /* (lot sondecalme) [51] un battement natif est-il tombé dans ce trou ? ms depuis le début de l'image calculée d'avant jusqu'à son arrivée dans la page (jusqu'à la fin de CETTE loop), -1 aucun — voir « LES BATTEMENTS NATIFS HORODATÉS » */
-  c.G.push(r);};
+  tgLigne(c,MG.l0-MG.dw,t1);c.G.push(r);};
 /* ===== LES BATTEMENTS NATIFS HORODATÉS (2026-11-18, lot sondecalme — la preuve directe qui manquait au vol 1118-0416 : le battement natif tombe-t-il dans les gels ?) =====
    Le natif (SondeNatif) pose chaque seconde `window.__ccSw` puis `window.__ccSwN` : un accesseur sur __ccSwN note l'instant où la page l'exécute (performance.now). Rien à changer
    côté natif : marche aussi avec l'ancien battement (`?sondemain=1`). Par course (mouchard allumé), c.SW : 5 nombres par battement — [ms depuis le début de la course,
@@ -218,14 +218,14 @@ MG.lourde=function(t0){const c=BV.c;if(!c||!c.LH||!MGR.on)return;if(c.LH.length>
 function mgRFinit(c){const R=MGR;if(!R.on||!c.LH)return;c.LHN=R.spN.slice();if(R.spPn){c.LHNp=R.spPn;c.LHNpN=R.spP.slice();}
   if(c.SY)for(let i=0;i<7;i++)c.SY[i]=i===6||!(i&1)?Math.round(c.SY[i]*10):c.SY[i];
   if(c.SR)for(let i=0;i<c.SR.length;i++)c.SR[i]=Math.round((c.SR[i]||0)*10);
-  const y={};for(let i=0;i<R.yN.length;i++)if(R.yC[i])y[['gl ','2d ','envoi '][R.yF[i]]+R.yN[i]]=[R.yC[i],Math.round(R.yMs[i]*10),Math.round(R.yMx[i]*10)];c.Y=y;if(R.repose)c.YR=R.repose;} /* (3e tour) c.YR : nos enveloppes reposées après la fin du guet du démarrage (voir mgYGarde) */
+  if(c.GA){c.GAN=TG.NOM;c.GAT=Array.from(TG.n);c.GAC=TG.cls.slice();c.GAY=R.yN.map(function(nm,i){return ['gl ','2d ','envoi '][R.yF[i]]+nm;});}const y={};for(let i=0;i<R.yN.length;i++)if(R.yC[i])y[['gl ','2d ','envoi '][R.yF[i]]+R.yN[i]]=[R.yC[i],Math.round(R.yMs[i]*10),Math.round(R.yMx[i]*10)];c.Y=y;if(R.repose)c.YR=R.repose;} /* (3e tour) c.YR : nos enveloppes reposées après la fin du guet du démarrage (voir mgYGarde) */
 /* ===== LA SÉANCE ET LES DÉCODAGES DANS LA COURSE (2026-11-16, lot SENTINELLE) — boîte de vol + mouchard seulement =====
    c.x0 / c.x1 (départ / fin) : [âge de la vue web (s), durée du dernier arrière-plan (s), textures, géométries, programmes] (sur une séance de 25 min : 128 → 156 textures, 155 → 186 programmes, sans plateau).
    c.D : la fin de chaque décodage d'un segment de musique (assets/audio/pouce-bleu-jeu.js) pendant la course : [t (s ×10), durée (ms), Ko] (120 au plus).
    c.TR : la référence des tranches — somme des 8 tranches (b1…b6, rendu, après) sur les images de loop LÉGÈRES (loop < 25 ms), et leur nombre en [8] (analyse-vol.py en fait la MOYENNE par tranche : la référence d’une image légère). */
 function mgSeance(){let t=-1,g=-1,p=-1;try{const I=renderer.info;t=I.memory.textures;g=I.memory.geometries;p=I.programs?I.programs.length:-1;}catch(e){}
   return [Math.round(performance.now()/1000),Math.round(MG.bgD/1000),t,g,p];}
-if(MG.on&&BV.on)window.__ccDecode=function(ms,ko){const c=BV.c;if(!c||!c.D||c.D.length>=360)return;c.D.push(Math.round((performance.now()-(c.t0||0))/100),Math.round(ms),ko|0);};
+if(MG.on&&BV.on)window.__ccDecode=function(ms,ko){tgAct(TGK.musique,ms);const c=BV.c;if(!c||!c.D||c.D.length>=360)return;c.D.push(Math.round((performance.now()-(c.t0||0))/100),Math.round(ms),ko|0);};
 MG.ref=function(){const c=BV.c;if(!c||!c.TR||MG.lDur>=25)return;const T=c.TR;for(let i=0;i<8;i++)T[i]+=MG.tr[i];T[8]++;
   if(c.SR&&MGR.on){const S=c.SR,R=MGR;for(let i=1;i<R.spN.length;i++)S[i]=(S[i]||0)+R.sd[i];c.SRn=(c.SRn|0)+1;
     if(c.SY){const Y=c.SY;for(let f=0;f<3;f++){Y[2*f]+=R.im[f];Y[2*f+1]+=R.imN[f];}Y[6]+=MG.lDur;}}}; /* (contrôle MESURE-RAFALES) c.SY : la référence des appels à la puce sur les MÊMES images légères — [ms ×10, nombre] × (synchrones, 2D, envois), puis la somme des loops (ms ×10) ; nombre d'images = c.SRn */ /* (lot MESURE-RAFALES) la référence des sous-tranches (c.SR) */

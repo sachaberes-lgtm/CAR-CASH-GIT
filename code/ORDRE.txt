@@ -75,6 +75,7 @@ css/multi-ecrans.css                 # <style id="multi-ecrans"> : les écrans d
 page/ecrans-multi.html               # HTML : #multi, les écrans du multijoueur (2026-12-10)
 page/bibliotheques.html              # <script src> : three.js, figures, sons, post-traitement — et l'ouverture du <script> du jeu
 interface/icones-fenetre.js          # ouverture du jeu (function, 'use strict'), icônes pixel, la fenêtre du jeu
+moteur/temoin-gels.js                # le témoin des gels (13/12) : le journal des actions lourdes (liaison, travailleur, textures, ramasse-miettes), relu à chaque gel — boîte noire et boîte de vol ; ?sans=temoingels
 moteur/mouchard-gels.js              # le mouchard des gels (?perfrec=2) : minuteries, écouteurs, rAF et tranches de loop chronométrés — lu par la boîte de vol
 rendu/scene-ciel.js                  # scène three.js, grade du ciel, dôme du ciel (skyDome)
 rendu/soleil-planete.js              # soleil 1.61, lueur d'horizon, rayons, la planète
