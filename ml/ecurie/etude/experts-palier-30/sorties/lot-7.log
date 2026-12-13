@@ -1,0 +1,27 @@
+2026-11-28T18:14:41.554Z DEPART palier 7 graine 6000082
+2026-11-28T18:16:20.797Z FIN graine 6000082 valide true tenu 145.58 s cause ["air"] palier final 14 calcul 93 s
+2026-11-28T18:16:20.798Z DEPART palier 7 graine 6000123
+2026-11-28T18:17:29.095Z FIN graine 6000123 valide true tenu 5.17 s cause ["roche"] palier final 7 calcul 62 s
+2026-11-28T18:17:29.096Z DEPART palier 7 graine 6000164
+2026-11-28T18:18:48.763Z FIN graine 6000164 valide true tenu 13.13 s cause ["air"] palier final 7 calcul 73 s
+2026-11-28T18:18:48.764Z DEPART palier 7 graine 6000205
+2026-11-28T18:20:47.442Z FIN graine 6000205 valide true tenu 97.28 s cause ["roche"] palier final 10 calcul 112 s
+2026-11-28T18:20:47.445Z DEPART palier 7 graine 6000246
+2026-11-28T18:22:03.535Z FIN graine 6000246 valide true tenu 6.98 s cause ["roche"] palier final 7 calcul 69 s
+2026-11-28T18:22:03.538Z DEPART palier 7 graine 6000287
+2026-11-28T18:23:59.346Z FIN graine 6000287 valide true tenu 45.38 s cause ["roche"] palier final 9 calcul 109 s
+2026-11-28T18:23:59.347Z DEPART palier 7 graine 6000328
+2026-11-28T18:24:21.757Z FIN graine 6000328 valide false tenu undefined s cause ["air"] palier final 2 calcul 16 s | jamais imposee (morte ou coupee avant le premier portail)
+2026-11-28T18:24:21.758Z DEPART palier 7 graine 6000369
+2026-11-28T18:24:46.263Z FIN graine 6000369 valide false tenu undefined s cause ["paroi"] palier final 2 calcul 18 s | jamais imposee (morte ou coupee avant le premier portail)
+2026-11-28T18:24:46.264Z DEPART palier 7 graine 6000410
+2026-11-28T18:25:40.883Z FIN graine 6000410 valide true tenu 72.85 s cause ["air"] palier final 11 calcul 48 s
+2026-11-28T18:25:40.884Z DEPART palier 7 graine 6000451
+2026-11-28T18:25:56.957Z FIN graine 6000451 valide false tenu undefined s cause ["air"] palier final 1 calcul 9 s | jamais imposee (morte ou coupee avant le premier portail)
+2026-11-28T18:25:56.957Z DEPART palier 7 graine 6000492
+2026-11-28T18:27:51.941Z FIN graine 6000492 valide true tenu 145.18 s cause ["vide"] palier final 11 calcul 108 s
+2026-11-28T18:27:51.945Z DEPART palier 7 graine 6000533
+2026-11-28T18:29:59.200Z FIN graine 6000533 valide true tenu 159.73 s cause ["vide"] palier final 13 calcul 121 s
+2026-11-28T18:29:59.201Z DEPART palier 7 graine 6000574
+2026-11-28T18:30:48.239Z FIN graine 6000574 valide true tenu 29.1 s cause ["paroi"] palier final 9 calcul 42 s
+2026-11-28T18:30:48.239Z LOT FINI : palier 7 ; lancees (ou relues) 13 ; valides 10

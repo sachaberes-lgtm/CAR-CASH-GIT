@@ -1,0 +1,366 @@
+{
+ "source": "courses.jsonl",
+ "courses": 30,
+ "bras": {
+  "impose-7": {
+   "lancees": 4,
+   "deduites": 1,
+   "mortesAvantLePortail": 1,
+   "epreuves": 3,
+   "invalides": [],
+   "mortesPendantLaMontee": {
+    "n": 0,
+    "dont_transition": 0,
+    "part": 0,
+    "bas": 0,
+    "haut": 0.56
+   },
+   "montee_s": {
+    "mediane": 0,
+    "finies": [
+     0,
+     0,
+     0
+    ],
+    "mortes": []
+   },
+   "vSeuil": 94.2,
+   "routeBatieAuPalier": [
+    7
+   ],
+   "palierRelu": {
+    "min": 7,
+    "max": 7,
+    "remisesDuPalier": 0
+   },
+   "tenue": {
+    "courses": 3,
+    "morts": 3,
+    "tempsTotal_s": 206,
+    "vieMoyenne_s": {
+     "moyenne": 68.7,
+     "bas": 23.5,
+     "haut": 332.9
+    },
+    "mortsParMinute": {
+     "parMin": 0.87,
+     "bas": 0.18,
+     "haut": 2.55
+    },
+    "mediane_s": 98.3,
+    "vivantesA300s": 0,
+    "coupeesAvant300s": 0,
+    "temps": [
+     105.23,
+     98.25,
+     2.5
+    ],
+    "causes": {
+     "paroi": 1,
+     "tour": 1,
+     "pic": 1
+    }
+   },
+   "calcul_s": {
+    "total": 283,
+    "mediane": 112
+   }
+  },
+  "impose-10": {
+   "lancees": 12,
+   "deduites": 1,
+   "mortesAvantLePortail": 4,
+   "epreuves": 8,
+   "invalides": [],
+   "mortesPendantLaMontee": {
+    "n": 0,
+    "dont_transition": 0,
+    "part": 0,
+    "bas": 0,
+    "haut": 0.32
+   },
+   "montee_s": {
+    "mediane": 0,
+    "finies": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "mortes": []
+   },
+   "vSeuil": 123,
+   "routeBatieAuPalier": [
+    10
+   ],
+   "palierRelu": {
+    "min": 10,
+    "max": 10,
+    "remisesDuPalier": 0
+   },
+   "tenue": {
+    "courses": 8,
+    "morts": 8,
+    "tempsTotal_s": 500.9,
+    "vieMoyenne_s": {
+     "moyenne": 62.6,
+     "bas": 31.8,
+     "haut": 145
+    },
+    "mortsParMinute": {
+     "parMin": 0.96,
+     "bas": 0.41,
+     "haut": 1.89
+    },
+    "mediane_s": 51.5,
+    "vivantesA300s": 0,
+    "coupeesAvant300s": 0,
+    "temps": [
+     12.4,
+     100.88,
+     54.49,
+     41.98,
+     48.5,
+     10.89,
+     107.98,
+     123.82
+    ],
+    "causes": {
+     "tour": 5,
+     "air": 2,
+     "vide": 1
+    }
+   },
+   "calcul_s": {
+    "total": 777,
+    "mediane": 60
+   }
+  },
+  "impose-30": {
+   "lancees": 2,
+   "deduites": 0,
+   "mortesAvantLePortail": 1,
+   "epreuves": 1,
+   "invalides": [],
+   "mortesPendantLaMontee": {
+    "n": 0,
+    "dont_transition": 0,
+    "part": 0,
+    "bas": 0,
+    "haut": 0.79
+   },
+   "montee_s": {
+    "mediane": 7.3,
+    "finies": [
+     7.25
+    ],
+    "mortes": []
+   },
+   "vSeuil": 373.1,
+   "routeBatieAuPalier": [
+    30
+   ],
+   "palierRelu": {
+    "min": 30,
+    "max": 30,
+    "remisesDuPalier": 0
+   },
+   "tenue": {
+    "courses": 1,
+    "morts": 1,
+    "tempsTotal_s": 12.1,
+    "vieMoyenne_s": {
+     "moyenne": 12.1,
+     "bas": 2.2,
+     "haut": 477.1
+    },
+    "mortsParMinute": {
+     "parMin": 4.97,
+     "bas": 0.13,
+     "haut": 27.67
+    },
+    "mediane_s": 12.1,
+    "vivantesA300s": 0,
+    "coupeesAvant300s": 0,
+    "temps": [
+     12.08
+    ],
+    "causes": {
+     "tour": 1
+    }
+   },
+   "calcul_s": {
+    "total": 115,
+    "mediane": 57.5
+   }
+  },
+  "naturel-10": {
+   "lancees": 12,
+   "deduites": 0,
+   "atteignentLaCible": 12,
+   "mortesAvant": 0,
+   "cibleAtteinteA_s": [
+    147.9,
+    167.48,
+    189.15,
+    158.32,
+    185.58,
+    199.9,
+    202.97,
+    166.7,
+    141.05,
+    209.05,
+    189.3,
+    180.2
+   ],
+   "paliersGagnesApres": [
+    1,
+    1,
+    1,
+    1,
+    2,
+    0,
+    3,
+    0,
+    0,
+    3,
+    2,
+    3
+   ],
+   "installeApres_s": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2.22,
+    0,
+    0,
+    0.78,
+    0,
+    4.22,
+    0
+   ],
+   "empreintes": [
+    {
+     "graine": 4000074,
+     "empreinte": "428550529487"
+    },
+    {
+     "graine": 4000629,
+     "empreinte": "45bc0c3233c3"
+    },
+    {
+     "graine": 4001332,
+     "empreinte": "fc3861e2c41b"
+    },
+    {
+     "graine": 4001998,
+     "empreinte": "c4b09882d493"
+    },
+    {
+     "graine": 4002331,
+     "empreinte": "e1baeef1389c"
+    },
+    {
+     "graine": 4003219,
+     "empreinte": "04afb4203823"
+    },
+    {
+     "graine": 4003367,
+     "empreinte": "9654d6b217ba"
+    },
+    {
+     "graine": 4003996,
+     "empreinte": "cfa28780e92b"
+    },
+    {
+     "graine": 4004366,
+     "empreinte": "01dddd1732b7"
+    },
+    {
+     "graine": 4037000,
+     "empreinte": "f8693f2db1bd"
+    },
+    {
+     "graine": 4037370,
+     "empreinte": "f6d768e8c25d"
+    },
+    {
+     "graine": 4037851,
+     "empreinte": "7fe79419b487"
+    }
+   ],
+   "tenue": {
+    "courses": 12,
+    "morts": 12,
+    "tempsTotal_s": 384.8,
+    "vieMoyenne_s": {
+     "moyenne": 32.1,
+     "bas": 18.4,
+     "haut": 62.1
+    },
+    "mortsParMinute": {
+     "parMin": 1.87,
+     "bas": 0.97,
+     "haut": 3.27
+    },
+    "mediane_s": 23.6,
+    "vivantesA300s": 0,
+    "coupeesAvant300s": 0,
+    "temps": [
+     27.03,
+     16.97,
+     20.1,
+     42.51,
+     73.47,
+     19.83,
+     34.33,
+     18.73,
+     4.2,
+     18.72,
+     63.88,
+     45.05
+    ],
+    "causes": {
+     "vide": 2,
+     "canyon": 1,
+     "tour": 2,
+     "pic": 1,
+     "air": 3,
+     "roche": 1,
+     "paroi": 2
+    }
+   },
+   "calcul_s": {
+    "total": 1713,
+    "mediane": 150
+   }
+  }
+ },
+ "temoins": {
+  "grandSaut": {
+   "regle": "passe si vie(impose-10)/vie(naturel-10) entre 0,4 et 2,5, au moins 6 courses par bras",
+   "coursesImpose": 8,
+   "coursesNaturel": 12,
+   "vieImpose_s": 62.6,
+   "vieNaturel_s": 32.1,
+   "rapport": 1.95,
+   "intervalleBootstrap": [
+    0.99,
+    3.32
+   ],
+   "verdict": "passe"
+  },
+  "petitSaut": {
+   "regle": "passe si la vie au palier 7 impose est entre 26 et 162 s (reference naturelle 65 s, banc), au moins 6 courses",
+   "courses": 3,
+   "vie_s": 68.7,
+   "verdict": "non concluant"
+  }
+ }
+}

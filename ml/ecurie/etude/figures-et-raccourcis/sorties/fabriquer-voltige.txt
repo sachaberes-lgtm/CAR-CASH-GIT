@@ -1,0 +1,3 @@
+== voltige-3 : 684 lignes (684 pour ennui) ; lignes changees contre ennui 6 ; profil de la main IDENTIQUE a celui du temoin (bb745b50cdb1)
+== voltige-8 : 684 lignes (684 pour ennui) ; lignes changees contre ennui 6 ; profil de la main IDENTIQUE a celui du temoin (bb745b50cdb1)
+RESULTAT : deux pilotes ecrits ; la main est celle du temoin

@@ -8,7 +8,7 @@
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const CHROME=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const opt={};for(const a of process.argv.slice(2)){const m=/^--([a-zA-Z0-9]+)=(.*)$/.exec(a);if(m)opt[m[1]]=m[2];}
-const BASE=opt.base||'http://localhost:8787',CDP=+(opt.cdp||9547),OUT=path.resolve(opt.sortie||path.join(os.tmpdir(),'cc-telephone-survivant'));fs.mkdirSync(OUT,{recursive:true});
+const BASE=opt.base||'http://localhost:8787',CDP=+(opt.cdp||9710),OUT=path.resolve(opt.sortie||path.join(os.tmpdir(),'cc-telephone-survivant'));fs.mkdirSync(OUT,{recursive:true});
 const COURSE=opt.course!=='0',ENCOCHE=opt.encoche!=='0';
 const dort=ms=>new Promise(r=>setTimeout(r,ms));
 const getJson=u=>new Promise((ok,ko)=>http.get(u,r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});}).on('error',ko));

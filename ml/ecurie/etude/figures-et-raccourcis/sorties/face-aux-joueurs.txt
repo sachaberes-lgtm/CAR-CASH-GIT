@@ -1,0 +1,61 @@
+JOUEURS (clavier) : 14 parties de plus de 60 s
+  figures      3.372 +- 2.133
+  raccourcis   3.076 +- 1.122
+  air          0.288 +- 0.057
+  vols         7.514 +- 1.342
+  volDuree     2.163 +- 0.324
+  volHaut      40.536 +- 16.459
+  nitro        0.620 +- 0.093
+  dessous      0.023 +- 0.031
+  ondulation   0.182 +- 0.027
+  vitesse      451.036 +- 67.655
+  un evenement des joueurs : [10.97,"figure_payee",1]
+  figures payees : {"parMin":4.96,"minutes":48}
+
+temoin : 48 courses, 37 de plus de 60 s, ecart classique 1.506 ; figures payees {"parMin":2.38,"minutes":92.7}
+  figures      bot    0.745  joueurs    3.372  z -1.23
+  raccourcis   bot    0.775  joueurs    3.076  z -2.05
+  air          bot    0.196  joueurs    0.288  z -1.60
+  vols         bot    5.205  joueurs    7.514  z -1.72
+  volDuree     bot    1.972  joueurs    2.163  z -0.59
+  volHaut      bot    7.806  joueurs   40.536  z -1.99
+  nitro        bot    0.539  joueurs     0.62  z -0.87
+  dessous      bot     0.04  joueurs    0.023  z +0.53
+  ondulation   bot    0.228  joueurs    0.182  z +1.69
+  vitesse      bot  410.972  joueurs  451.036  z -0.59
+
+copie-15 : 48 courses, 42 de plus de 60 s, ecart classique 1.236 ; figures payees {"parMin":2.35,"minutes":118.6}
+  figures      bot    0.751  joueurs    3.372  z -1.23
+  raccourcis   bot     0.75  joueurs    3.076  z -2.07
+  air          bot    0.185  joueurs    0.288  z -1.79
+  vols         bot    4.814  joueurs    7.514  z -2.01
+  volDuree     bot    2.007  joueurs    2.163  z -0.48
+  volHaut      bot   11.805  joueurs   40.536  z -1.75
+  nitro        bot    0.557  joueurs     0.62  z -0.69
+  dessous      bot    0.032  joueurs    0.023  z +0.27
+  ondulation   bot    0.197  joueurs    0.182  z +0.55
+  vitesse      bot  423.318  joueurs  451.036  z -0.41
+
+machine : 48 courses, 45 de plus de 60 s, ecart classique 1.565 ; figures payees {"parMin":2.13,"minutes":224}
+  figures      bot    0.418  joueurs    3.372  z -1.39
+  raccourcis   bot    0.919  joueurs    3.076  z -1.92
+  air          bot    0.122  joueurs    0.288  z -2.89
+  vols         bot    4.382  joueurs    7.514  z -2.33
+  volDuree     bot    1.439  joueurs    2.163  z -2.23
+  volHaut      bot    8.375  joueurs   40.536  z -1.95
+  nitro        bot    0.668  joueurs     0.62  z +0.52
+  dessous      bot    0.012  joueurs    0.023  z -0.36
+  ondulation   bot    0.116  joueurs    0.182  z -2.42
+  vitesse      bot   514.12  joueurs  451.036  z +0.93
+
+sans-coups : 48 courses, 44 de plus de 60 s, ecart classique 1.235 ; figures payees {"parMin":1.55,"minutes":130.2}
+  figures      bot     0.74  joueurs    3.372  z -1.23
+  raccourcis   bot    0.734  joueurs    3.076  z -2.09
+  air          bot    0.142  joueurs    0.288  z -2.54
+  vols         bot    3.274  joueurs    7.514  z -3.16
+  volDuree     bot    2.211  joueurs    2.163  z +0.15
+  volHaut      bot    15.23  joueurs   40.536  z -1.54
+  nitro        bot     0.65  joueurs     0.62  z +0.32
+  dessous      bot    0.019  joueurs    0.023  z -0.16
+  ondulation   bot     0.13  joueurs    0.182  z -1.90
+  vitesse      bot  485.565  joueurs  451.036  z +0.51

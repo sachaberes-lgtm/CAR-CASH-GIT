@@ -1,0 +1,23 @@
+== SORTIES VOULUES (n 240)
+   appuis 0 : n 18 ; annonce 2.9 -> vrai 2.73 ; depassement 0 s (p25 -0.84, p75 0.57) ; 1 s de plus 0 sur 18 (0 %, 0–18) ; morts 0 sur 18 (0 %, 0–18) ; figures 0 ; hauteur 18
+   appuis 1 : n 4 ; annonce 2.81 -> vrai 3.01 ; depassement 0.14 s (p25 -0.62, p75 0.9) ; 1 s de plus 1 sur 4 (25 %, 5–70) ; morts 0 sur 4 (0 %, 0–49) ; figures 0 ; hauteur 24
+   appuis 2 : n 136 ; annonce 2.98 -> vrai 3.48 ; depassement 0.56 s (p25 0.22, p75 1.02) ; 1 s de plus 37 sur 136 (27 %, 20–35) ; morts 4 sur 136 (3 %, 1–7) ; figures 0.92 ; hauteur 46
+   appuis 3–4 : n 55 ; annonce 3.1 -> vrai 4.45 ; depassement 1.25 s (p25 0.62, p75 1.94) ; 1 s de plus 36 sur 55 (65 %, 52–77) ; morts 7 sur 55 (13 %, 6–24) ; figures 1.45 ; hauteur 59.5
+   appuis 5–+ : n 27 ; annonce 3.08 -> vrai 4.88 ; depassement 1.78 s (p25 1.32, p75 2.15) ; 1 s de plus 22 sur 27 (81 %, 63–92) ; morts 7 sur 27 (26 %, 13–45) ; figures 1.93 ; hauteur 109
+   droite des moindres carres : 0.38 s de plus par appui ; a zero appui -0.06 s
+== RACCOURCIS hors ville (n 229)
+   appuis 0 : n 116 ; annonce 2.57 -> vrai 2.37 ; depassement 0 s (p25 -0.17, p75 0.13) ; 1 s de plus 3 sur 116 (3 %, 1–7) ; morts 0 sur 116 (0 %, 0–3) ; figures 0 ; hauteur 28
+   appuis 1 : n 42 ; annonce 2.3 -> vrai 2.65 ; depassement -0.1 s (p25 -0.5, p75 1.75) ; 1 s de plus 16 sur 42 (38 %, 25–53) ; morts 6 sur 42 (14 %, 7–28) ; figures 0 ; hauteur 47.5
+   appuis 2 : n 46 ; annonce 3.13 -> vrai 3.13 ; depassement 0.03 s (p25 -0.27, p75 0.25) ; 1 s de plus 3 sur 46 (7 %, 2–18) ; morts 1 sur 46 (2 %, 0–11) ; figures 0.85 ; hauteur 50
+   appuis 3–4 : n 23 ; annonce 2.78 -> vrai 4.57 ; depassement 1.47 s (p25 0.75, p75 3.22) ; 1 s de plus 16 sur 23 (70 %, 49–84) ; morts 7 sur 23 (30 %, 16–51) ; figures 1.13 ; hauteur 44
+   appuis 5–+ : n 2 ; annonce 2.6 -> vrai 4.35 ; depassement 1.75 s (p25 1.14, p75 2.36) ; 1 s de plus 2 sur 2 (100 %, 34–100) ; morts 0 sur 2 (0 %, 0–66) ; figures 2 ; hauteur 104.5
+   droite des moindres carres : 0.39 s de plus par appui ; a zero appui -0.01 s
+== RACCOURCIS hors ville, facon versRoute (n 156)
+   appuis 0 : n 89 ; annonce 2.57 -> vrai 2.37 ; depassement -0.01 s (p25 -0.19, p75 0.15) ; 1 s de plus 3 sur 89 (3 %, 1–9) ; morts 0 sur 89 (0 %, 0–4) ; figures 0 ; hauteur 2
+   appuis 1 : n 15 ; annonce 2.67 -> vrai 2.65 ; depassement -0.18 s (p25 -0.35, p75 1.37) ; 1 s de plus 4 sur 15 (27 %, 11–52) ; morts 0 sur 15 (0 %, 0–20) ; figures 0 ; hauteur 36
+   appuis 2 : n 38 ; annonce 3.17 -> vrai 3.14 ; depassement 0.03 s (p25 -0.08, p75 0.25) ; 1 s de plus 2 sur 38 (5 %, 1–17) ; morts 0 sur 38 (0 %, 0–9) ; figures 0.87 ; hauteur 48
+   appuis 3–4 : n 14 ; annonce 2.79 -> vrai 3.83 ; depassement 1.4 s (p25 0.75, p75 3.04) ; 1 s de plus 9 sur 14 (64 %, 39–84) ; morts 4 sur 14 (29 %, 12–55) ; figures 0.86 ; hauteur 67.5
+   appuis 5–+ : n 0 ; annonce null -> vrai null ; depassement null s (p25 null, p75 null) ; 1 s de plus 0 sur 0 ; morts 0 sur 0 ; figures 0 ; hauteur null
+   droite des moindres carres : 0.3 s de plus par appui ; a zero appui -0.06 s
+== sorties voulues sans aucun appui (n 18) : graines 14 ; pilotes {"voltige-3":10,"voltige-8":4,"voltige-3-1fig":4}
+== sorties voulues mortes (n 18) : appuis median 4 ; figures 1.28 ; annonce 3.02 ; contre les posees : appuis 2

@@ -1,0 +1,417 @@
+{
+ "format": "handicap-variantes-1",
+ "date": "2026-11-28T17:19:54.257Z",
+ "temoin": {
+  "genome": "19e3767cc346",
+  "shaPilote": "6d76492dc893f368c66e53324314b209f8c13d9b",
+  "identiqueAuBanc": true,
+  "source": "ml/evolution/banc/etat/pilotes/6d76492dc893.js"
+ },
+ "variantes": [
+  {
+   "nom": "temoin",
+   "dit": "c0025 tel que la selection l'ecrit",
+   "genes": {},
+   "profilEcrit": null,
+   "genome": "19e3767cc346",
+   "shaPilote": "6d76492dc893f368c66e53324314b209f8c13d9b",
+   "fichier": "pilotes/temoin.js",
+   "profilSha": "bb745b50cdb1",
+   "ecarts": {
+    "genes": [],
+    "profil": [],
+    "lignes": 0
+   },
+   "seuleMolette": null
+  },
+  {
+   "nom": "main-lente",
+   "dit": "la reaction des quatre canaux, p10-p50-p90 en ms (clavier : volant 120-200-320, nitro 110-180-300, manche 150-240-380, geste 180-260-420)",
+   "genes": {},
+   "profilEcrit": "const PROFIL={\n  modele:'clavier',graine:1,\n  reaction:{volant:[180,300,480],nitro:[165,270,450],manche:[225,360,570],geste:[270,390,630]},\n  chance:{prend:1,palierMin:REGLAGES.chancePalierMin}\n};",
+   "genome": "19e3767cc346",
+   "shaPilote": "5496b5626f1d2ef2c86a4b6ca8604b6b7bd9bac2",
+   "fichier": "pilotes/main-lente.js",
+   "profilSha": "c0631f7cc721",
+   "ecarts": {
+    "genes": [],
+    "profil": [
+     {
+      "champ": "reaction.geste",
+      "temoin": [
+       8,
+       11,
+       16,
+       25,
+       35
+      ],
+      "variante": [
+       13,
+       16,
+       23,
+       38,
+       52
+      ]
+     },
+     {
+      "champ": "reaction.manche",
+      "temoin": [
+       6,
+       9,
+       14,
+       23,
+       31
+      ],
+      "variante": [
+       9,
+       14,
+       22,
+       34,
+       47
+      ]
+     },
+     {
+      "champ": "reaction.nitro",
+      "temoin": [
+       5,
+       7,
+       11,
+       18,
+       25
+      ],
+      "variante": [
+       7,
+       10,
+       16,
+       27,
+       38
+      ]
+     },
+     {
+      "champ": "reaction.volant",
+      "temoin": [
+       5,
+       7,
+       12,
+       19,
+       26
+      ],
+      "variante": [
+       7,
+       11,
+       18,
+       29,
+       40
+      ]
+     }
+    ],
+    "lignes": 5
+   },
+   "seuleMolette": true
+  },
+  {
+   "nom": "fautes",
+   "dit": "un coup de volant sur cinq tenu 1,5 a 2,5 fois trop longtemps (erreur.sur ; clavier : 0)",
+   "genes": {},
+   "profilEcrit": "const PROFIL={\n  modele:'clavier',graine:1,\n  erreur:{sur:0.2},\n  chance:{prend:1,palierMin:REGLAGES.chancePalierMin}\n};",
+   "genome": "19e3767cc346",
+   "shaPilote": "71bfd8238583f024b17ee09894715db7ef16a7e6",
+   "fichier": "pilotes/fautes.js",
+   "profilSha": "88199fc68cf0",
+   "ecarts": {
+    "genes": [],
+    "profil": [
+     {
+      "champ": "erreur.sur",
+      "temoin": 0,
+      "variante": 0.2
+     }
+    ],
+    "lignes": 5
+   },
+   "seuleMolette": true
+  },
+  {
+   "nom": "nitro-decor",
+   "dit": "la nitro gardee plus volontiers sur les maps a decor (gene nitroDecor, 1 chez c0025, borne haute 1,5)",
+   "genes": {
+    "nitroDecor": 1.5
+   },
+   "profilEcrit": null,
+   "genome": "669909ee0d52",
+   "shaPilote": "611bada9e7674df57317dbeb921a1229d0bc2f7f",
+   "fichier": "pilotes/nitro-decor.js",
+   "profilSha": "bb745b50cdb1",
+   "ecarts": {
+    "genes": [
+     {
+      "champ": "nitroDecor",
+      "temoin": 1,
+      "variante": 1.5
+     }
+    ],
+    "profil": [],
+    "lignes": 4
+   },
+   "seuleMolette": true
+  },
+  {
+   "nom": "insiste",
+   "dit": "en vol, une facon qui ne sauve pas est tenue plus longtemps avant d'en changer (gene tenirFacon, 0,35 s chez c0025)",
+   "genes": {
+    "tenirFacon": 1.2
+   },
+   "profilEcrit": null,
+   "genome": "d87b5a21e46e",
+   "shaPilote": "879d572623870e93635f66dd8ca30de3a471447f",
+   "fichier": "pilotes/insiste.js",
+   "profilSha": "bb745b50cdb1",
+   "ecarts": {
+    "genes": [
+     {
+      "champ": "tenirFacon",
+      "temoin": 0.35,
+      "variante": 1.2
+     }
+    ],
+    "profil": [],
+    "lignes": 4
+   },
+   "seuleMolette": true
+  },
+  {
+   "nom": "machine",
+   "dit": "la main d'avant : aucune reaction, ni suivi, ni coups tires, nitro tenue (modele machine) ; la seconde chance reste",
+   "genes": {},
+   "profilEcrit": "const PROFIL={\n  modele:'machine',graine:1,\n  chance:{prend:1,palierMin:REGLAGES.chancePalierMin}\n};",
+   "genome": "19e3767cc346",
+   "shaPilote": "9e5db1c8cc4028c44508e60e522d0283fac8839b",
+   "fichier": "pilotes/machine.js",
+   "profilSha": "2ea109a467da",
+   "ecarts": {
+    "genes": [],
+    "profil": [
+     {
+      "champ": "coups.actif",
+      "temoin": true,
+      "variante": false
+     },
+     {
+      "champ": "coups.duree",
+      "temoin": [
+       4,
+       4,
+       8,
+       18,
+       28
+      ],
+      "variante": [
+       4,
+       6,
+       12,
+       24,
+       36
+      ]
+     },
+     {
+      "champ": "coups.inversion",
+      "temoin": [
+       2,
+       3,
+       5,
+       12,
+       19
+      ],
+      "variante": null
+     },
+     {
+      "champ": "coups.repos",
+      "temoin": [
+       4,
+       5,
+       8,
+       15,
+       22
+      ],
+      "variante": [
+       4,
+       4,
+       7,
+       12,
+       17
+      ]
+     },
+     {
+      "champ": "coups.seuil",
+      "temoin": 0.4,
+      "variante": 0.5
+     },
+     {
+      "champ": "drift.avance",
+      "temoin": [
+       2,
+       2,
+       4,
+       9,
+       12
+      ],
+      "variante": [
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     {
+      "champ": "geste.entre",
+      "temoin": [
+       4,
+       4,
+       5,
+       8,
+       10
+      ],
+      "variante": [
+       5,
+       5,
+       5,
+       5,
+       5
+      ]
+     },
+     {
+      "champ": "geste.tap",
+      "temoin": [
+       4,
+       4,
+       5,
+       8,
+       10
+      ],
+      "variante": [
+       5,
+       5,
+       5,
+       5,
+       5
+      ]
+     },
+     {
+      "champ": "modele",
+      "temoin": "clavier",
+      "variante": "machine"
+     },
+     {
+      "champ": "nitro.pause",
+      "temoin": [
+       4,
+       7,
+       13,
+       27,
+       41
+      ],
+      "variante": [
+       5,
+       8,
+       13,
+       30,
+       47
+      ]
+     },
+     {
+      "champ": "nitro.tenue",
+      "temoin": [
+       4,
+       19,
+       60,
+       246,
+       432
+      ],
+      "variante": null
+     },
+     {
+      "champ": "reaction.geste",
+      "temoin": [
+       8,
+       11,
+       16,
+       25,
+       35
+      ],
+      "variante": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "champ": "reaction.manche",
+      "temoin": [
+       6,
+       9,
+       14,
+       23,
+       31
+      ],
+      "variante": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "champ": "reaction.nitro",
+      "temoin": [
+       5,
+       7,
+       11,
+       18,
+       25
+      ],
+      "variante": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "champ": "reaction.volant",
+      "temoin": [
+       5,
+       7,
+       12,
+       19,
+       26
+      ],
+      "variante": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "champ": "suivi.actif",
+      "temoin": true,
+      "variante": false
+     },
+     {
+      "champ": "suivi.retard",
+      "temoin": 9,
+      "variante": 0
+     }
+    ],
+    "lignes": 4
+   },
+   "seuleMolette": true
+  }
+ ]
+}

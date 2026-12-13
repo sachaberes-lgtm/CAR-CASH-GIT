@@ -1,0 +1,291 @@
+[
+ {
+  "nom": "naturel 6000037/9",
+  "palier": 30,
+  "virage_m": 1520.7600000000002,
+  "lat300": -5.6,
+  "lat150": -1.5,
+  "lat0": 20.3,
+  "maxInterieur": 10.1,
+  "decol": {
+   "s": 1569,
+   "relatif_m": 48,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "naturel 6000481/11",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -15.4,
+  "lat150": -10,
+  "lat0": 8.3,
+  "maxInterieur": -1.4,
+  "decol": {
+   "s": 2033,
+   "relatif_m": 513,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "naturel 6000518/8",
+  "palier": 29,
+  "virage_m": 1520,
+  "lat300": 12.5,
+  "lat150": 18.4,
+  "lat0": 25.8,
+  "maxInterieur": 25.3,
+  "decol": {
+   "s": 1808,
+   "relatif_m": 288,
+   "cote": "exterieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": false,
+  "passe": true
+ },
+ {
+  "nom": "naturel 6000814/6",
+  "palier": 28,
+  "virage_m": 1520,
+  "lat300": -11.5,
+  "lat150": -10.2,
+  "lat0": 14.8,
+  "maxInterieur": 5.5,
+  "decol": {
+   "s": 1620,
+   "relatif_m": 100,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "naturel 6000888/10",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -18.2,
+  "lat150": -9.4,
+  "lat0": 25.6,
+  "maxInterieur": 20,
+  "decol": {
+   "s": 1539,
+   "relatif_m": 19,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": false,
+  "passe": true
+ },
+ {
+  "nom": "naturel 6000925/8",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": 7.2,
+  "lat150": 14.8,
+  "lat0": 26.1,
+  "maxInterieur": 27.3,
+  "decol": {
+   "s": 1521,
+   "relatif_m": 1,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "naturel 6001184/8",
+  "palier": 30,
+  "virage_m": 1520.7600000000002,
+  "lat300": 6,
+  "lat150": 12.9,
+  "lat0": -1.9,
+  "maxInterieur": 25.3,
+  "decol": {
+   "s": 1550,
+   "relatif_m": 29,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "naturel 6001258/8",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -8.5,
+  "lat150": -5.8,
+  "lat0": 21.5,
+  "maxInterieur": 11.6,
+  "decol": {
+   "s": 1602,
+   "relatif_m": 82,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": false,
+  "passe": true
+ },
+ {
+  "nom": "naturel 6001480/6",
+  "palier": 30,
+  "virage_m": 1520.7600000000002,
+  "lat300": 6,
+  "lat150": 4.1,
+  "lat0": 16.2,
+  "maxInterieur": 11,
+  "decol": {
+   "s": 2089,
+   "relatif_m": 568,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": false,
+  "passe": true
+ },
+ {
+  "nom": "epreuve bande-10-7000645/1",
+  "palier": 30,
+  "virage_m": 1519.2399999999998,
+  "lat300": 2.4,
+  "lat150": -0.8,
+  "lat0": 15.1,
+  "maxInterieur": 4.6,
+  "decol": {
+   "s": 1597,
+   "relatif_m": 78,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve machine-7000301/2",
+  "palier": 30,
+  "virage_m": 1519.2399999999998,
+  "lat300": 3.9,
+  "lat150": 14.6,
+  "lat0": 16.2,
+  "maxInterieur": 22.6,
+  "decol": {
+   "s": 1498,
+   "relatif_m": -21,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve machine-7000430/3",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -12.4,
+  "lat150": -13.2,
+  "lat0": 12.4,
+  "maxInterieur": 2.8,
+  "decol": {
+   "s": 1972,
+   "relatif_m": 452,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve machine-7000602/1",
+  "palier": 30,
+  "virage_m": 1520.7600000000002,
+  "lat300": 1.2,
+  "lat150": 9.8,
+  "lat0": 24.3,
+  "maxInterieur": 22,
+  "decol": {
+   "s": 1490,
+   "relatif_m": -31,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve machine-7000645/1",
+  "palier": 30,
+  "virage_m": 1519.2399999999998,
+  "lat300": 2.4,
+  "lat150": -0.8,
+  "lat0": 14,
+  "maxInterieur": 4,
+  "decol": {
+   "s": 1597,
+   "relatif_m": 78,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": true,
+  "passe": false
+ },
+ {
+  "nom": "epreuve nitro-decor-0-7000473/4",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -8.8,
+  "lat150": -1.4,
+  "lat0": 17.9,
+  "maxInterieur": 7.9,
+  "decol": {
+   "s": 1581,
+   "relatif_m": 61,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": false,
+  "passe": true
+ },
+ {
+  "nom": "epreuve nitro-decor-05-7000258/2",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": 14.9,
+  "lat150": 20.5,
+  "lat0": 20.3,
+  "maxInterieur": 21,
+  "decol": {
+   "s": 1806,
+   "relatif_m": 286,
+   "cote": "exterieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": false,
+  "passe": true
+ },
+ {
+  "nom": "epreuve sans-racc-7000430/3",
+  "palier": 30,
+  "virage_m": 1520,
+  "lat300": -13.8,
+  "lat150": -8.2,
+  "lat0": 9.2,
+  "maxInterieur": 1.7,
+  "decol": {
+   "s": 2087,
+   "relatif_m": 567,
+   "cote": "interieur",
+   "genre": "bord"
+  },
+  "mortDansLeS": false,
+  "passe": true
+ }
+]

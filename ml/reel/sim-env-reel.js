@@ -5,9 +5,17 @@
 const fs=require('fs');
 const path=require('path');
 const vm=require('vm');
-const THREE=require('../sim/node_modules/three');
+/* three : celui de ml/sim s'il est installe, sinon LA COPIE DU JEU (vendor/three.min.js, meme r128) — rien a telecharger (2026-11-22, etape 0 BOTS-ML) */
+const THREE=(function(){ try{ return require('../sim/node_modules/three'); }catch(e){ return require(path.join(__dirname,'..','..','VERSION PRINCIPALE','vendor','three.min.js')); } })();
 
-function loadGame(search){
+/* LES PORTES DE LECTURE posees a la fin du script du jeu (dans sa fonction : elles voient ses variables). (2026-11-24) sorties d'ici pour que la salle
+   de projection (ml/labo/projection.js) pose EXACTEMENT les memes dans le vrai navigateur. */
+const PORTES='window.__EV=function(e){return eval(e);};\nwindow.__TRK=function(){return{pts:pts,T:T,B:B,Nn:Nn,NP:NP,L:L};};\nwindow.__S=function(){return{mode:mode,s:s,lat:lat,psi:psi,vA:vA,nitroR:nitroR,nitroX:nitroX,nitroOn:nitroOn,gameOver:gameOver,started:started,hopY:hopY,graceT:graceT,fvx:fallVel.x,fvy:fallVel.y,fvz:fallVel.z,fpx:fallPos.x,fpy:fallPos.y,fpz:fallPos.z,eta:CAMV.eta,lmvu:LM.vu,lmx:landMark.position.x,lmy:landMark.position.y,lmz:landMark.position.z,chaPts:CHA.pts,chaN:CHA.n,fx2n:FX2.n,fx2pts:FX2.pts,tricks:runStats.tricks,NP:NP,L:L,rh:ROAD_HALF,airT:fallTR};};\n';
+/* (2026-11-24, etape 1 bis) `Math.random.__etat()` lit l'etat du generateur, `__etat(v)` le pose : le rejeu note ou en est le hasard, la salle de
+   projection (vrai navigateur) s'y recale. Tant que personne ne l'appelle, la suite tiree est exactement celle d'avant. */
+const SEED_CODE=n=>'(function(a){Math.random=function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};Math.random.__etat=function(v){if(v!==undefined)a=v|0;return a|0;};})('+(n|0)+')';
+/* graineChargement (2026-11-22) : le hasard du CHARGEMENT (decors, boutique du jour...) est tire lui aussi d'une graine fixe : deux processus = le meme jeu */
+function loadGame(search,graineChargement){
   const html=fs.readFileSync(path.join(__dirname,'..','..','VERSION PRINCIPALE','index.html'),'utf8');
   const blocks=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
   const code=blocks.find(b=>b.includes('survTick')&&b.includes('buildTrack'));
@@ -45,7 +53,7 @@ function loadGame(search){
     body:fakeEl('body'),head:fakeEl('head'),documentElement:fakeEl('html'),
     createTreeWalker(){return{nextNode(){return null;}};},createTextNode(t){return fakeEl('text');},createDocumentFragment(){return fakeEl('frag');},createRange(){return{selectNodeContents(){},getBoundingClientRect(){return{left:0,top:0,width:1,height:1};}};},
     createElement(tag){return fakeEl(tag);},
-    getElementById(id){if(!els[id])els[id]=fakeEl(id);return els[id];},
+    getElementById(id){if(id==='splash')return null; /* (2026-11-22) pas d'ecran titre, des le chargement : l'intro ne guette aucune touche */ if(!els[id])els[id]=fakeEl(id);return els[id];},
     querySelector(sel){return null;},
     querySelectorAll(){return [];},
     addEventListener(){},removeEventListener(){},
@@ -59,16 +67,36 @@ function loadGame(search){
   };
   const LISTENERS={};
   const CLK={t:1000};
+  /* ===== L'HORLOGE VIRTUELLE (2026-11-22, etape 0 BOTS-ML : « meme graine = meme course ») =====
+     Le jeu ne lit AUCUNE horloge de l'ordinateur : Date suit l'horloge du jeu (une image = 1/60 s), et les minuteries
+     (setTimeout / setInterval) partent a l'heure DU JEU, dans l'ordre, a chaque image (tick, appele par jeu-reel avant loop). */
+  const DATE0=Date.UTC(2026,10,22,12,0,0);
+  const VDate=class extends Date{ constructor(...a){ if(a.length) super(...a); else super(DATE0+CLK.t); } static now(){ return DATE0+CLK.t; } };
+  const TIM={q:[],id:1};
+  const vPose=(f,ms,a,rep)=>{ if(typeof f!=='function') return 0; ms=Math.max(0,+ms||0); const id=TIM.id++; TIM.q.push({id:id,f:f,a:a,ms:rep?Math.max(ms,1000/60):ms,t:CLK.t+ms,rep:rep}); return id; };
+  const vSetTimeout=(f,ms,...a)=>vPose(f,ms,a,false), vSetInterval=(f,ms,...a)=>vPose(f,ms,a,true);
+  const vClear=id=>{ const i=TIM.q.findIndex(x=>x.id===id); if(i>=0) TIM.q.splice(i,1); };
+  /* une minuterie posee PENDANT ce tick (une chaine setTimeout(f,0) qui se relance) attend l'image suivante : sinon elle tournait
+     des milliers de fois dans la meme image (MESURE : 60 images en 86 s). Un navigateur ne la passe que quelques fois par image. */
+  function tick(){ const id0=TIM.id; for(let n=0;n<5000;n++){ let b=null; for(const x of TIM.q) if(x.t<=CLK.t&&x.id<id0&&(!b||x.t<b.t||(x.t===b.t&&x.id<b.id))) b=x; if(!b) return;
+      if(b.rep){ b.t+=b.ms; if(b.t<=CLK.t) b.t=CLK.t+b.ms; } else TIM.q.splice(TIM.q.indexOf(b),1); try{ b.f.apply(null,b.a); }catch(e){} } }
+  /* ===== L'IMAGE D'ECRAN, SEULEMENT QUAND LE JEU EN A BESOIN POUR AVANCER (2026-11-23, etape 1 BOTS-ML) =====
+     requestAnimationFrame ne bat pas ici (c'est jeu-reel qui appelle loop()). Mais au PORTAIL de fin de piste, le jeu attend deux images
+     d'ecran avant de bâtir la piste suivante (portPasseNiveau) : sans elles la caisse restait tenue a la bouche du portail, pour toujours
+     (MESURE : plus un metre ni un sou apres ~110 s de course ; l'etape 0 s'arretait a 60 s). `RAF.porte(f)` (pose par jeu-reel) dit quand
+     une demande compte : elle part alors a l'image de jeu suivante, comme une minuterie. Hors de ce cas : rien, comme avant. */
+  const RAF={porte:null};
+  const vRaf=f=>{ if(typeof f!=='function'||!RAF.porte)return 0; let ok=false; try{ok=!!RAF.porte(f);}catch(e){} return ok?vPose(()=>f(CLK.t),0,[],false):0; };
   const windowStub={
     innerWidth:1280,innerHeight:720,devicePixelRatio:1,
     addEventListener(t,f,o){(LISTENERS[t]=LISTENERS[t]||[]).push(f);},removeEventListener(){},dispatchEvent(){return true;},
     matchMedia(){return{matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}};},
-    requestAnimationFrame(){return 0;},cancelAnimationFrame(){},
+    requestAnimationFrame:vRaf,cancelAnimationFrame(){},
     getComputedStyle(){return{display:'block',opacity:1};},
     location:{search:'?train=1&sim=1',href:'http://localhost/train.html?train=1&sim=1'},
     navigator:{hardwareConcurrency:8,maxTouchPoints:0,userAgent:'sim'},
     AudioContext:function(){return{currentTime:0,state:'running',createGain(){return fakeNode();},createOscillator(){return fakeNode();},createBufferSource(){return fakeNode();},createDelay(){return fakeNode();},createFilter(){return fakeNode();},createPanner(){return fakeNode();},createStereoPanner(){return fakeNode();},createAnalyser(){return fakeNode();},createConvolver(){return fakeNode();},createBuffer(){return{getChannelData(){return new Float32Array(2);}};},destination:fakeNode(),resume(){return Promise.resolve();}};},
-    setTimeout,clearTimeout,setInterval,clearInterval,
+    setTimeout:vSetTimeout,clearTimeout:vClear,setInterval:vSetInterval,clearInterval:vClear,
     performance:{now:()=>CLK.t,mark(){},measure(){},timeOrigin:0},
     requestIdleCallback(){return 0;},cancelIdleCallback(){},
     scrollTo(){},alert(){},confirm(){return true;},prompt(){return null;},
@@ -85,17 +113,17 @@ function loadGame(search){
 
   // ---------- contexte ----------
   const sandbox={
-    console,THREE,Math,JSON,Date,Array,Object,String,Number,Boolean,
+    console,THREE,Math:Object.create(Math)/* (2026-11-22) le jeu a SON Math : la graine ne se partage plus avec three.js (4 tirages par objet cree, pour ses identifiants) */,JSON,Date:VDate,Array,Object,String,Number,Boolean,
     Promise,RegExp,Error,Uint8Array,Uint16Array,Uint32Array,Int8Array,Int16Array,Int32Array,
     Float32Array,Float64Array,ArrayBuffer,Map,Set,WeakMap,WeakSet,Symbol,Proxy,Reflect,
     parseInt,parseFloat,isNaN,isFinite,encodeURIComponent,decodeURIComponent,encodeURI,decodeURI,
-    TextDecoder,TextEncoder,setTimeout,clearTimeout,setInterval,clearInterval,queueMicrotask,
+    TextDecoder,TextEncoder,setTimeout:vSetTimeout,clearTimeout:vClear,setInterval:vSetInterval,clearInterval:vClear,queueMicrotask,
     document:documentStub,window:windowStub,navigator:windowStub.navigator,
     innerWidth:1280,innerHeight:720,devicePixelRatio:1,screen:{width:1280,height:720},
     localStorage:{getItem(){return null;},setItem(){},removeItem(){}},
     sessionStorage:{getItem(){return null;},setItem(){},removeItem(){}},
     location:windowStub.location,performance:windowStub.performance,
-    addEventListener(t,f,o){(LISTENERS[t]=LISTENERS[t]||[]).push(f);},removeEventListener(){},requestAnimationFrame(){return 0;},cancelAnimationFrame(){},
+    addEventListener(t,f,o){(LISTENERS[t]=LISTENERS[t]||[]).push(f);},removeEventListener(){},requestAnimationFrame:vRaf,cancelAnimationFrame(){},
     matchMedia:windowStub.matchMedia,AudioContext:windowStub.AudioContext,webkitAudioContext:windowStub.AudioContext,
     atob:(s)=>Buffer.from(s,'base64').toString('binary'),btoa:(s)=>Buffer.from(s,'binary').toString('base64'),
     // HEADLESS : pas de serveur d'enregistrement. `fetch('/train-save', POST)` est intercepté ici et
@@ -129,18 +157,36 @@ function loadGame(search){
   sandbox.window=new Proxy(sandbox,{get(t,p){ if(p in t)return t[p]; return windowStub[p]; },set(t,p,v){ t[p]=v; return true; }});
   sandbox.location=windowStub.location={search:search,href:'http://localhost/train.html'+search};
   for(const n of ['MutationObserver','ResizeObserver','IntersectionObserver','PerformanceObserver']) if(!sandbox[n]) sandbox[n]=function(){return{observe(){},disconnect(){},unobserve(){},takeRecords(){return[];}};};
+  /* (2026-11-22) UN OUVRIER QUI NE REPOND JAMAIS : dans un navigateur, le modele des nuages (nuage8Calc, pur decor) part dans un Web Worker.
+     Sans Worker, le jeu le calcule par tranches de « 8 ms » sur le fil principal — et l'horloge ne bouge pas pendant une image : 82 s d'un bloc
+     (MESURE, cotonTrancheSuite). Ici l'ouvrier prend le travail et ne rend rien : les nuages gardent leur ebauche, comme avant l'horloge virtuelle. */
+  /* ===== LE FAUX TRAVAILLEUR COMPTE CE QU'IL AVALE (2026-11-25, relecture du simulateur, trouvaille simulateur-4 : « le faux travailleur avale les
+     messages sans rien dire, et aucun controle ne verifie que le decor dur d'une map existe ») =====
+     Deux fois deja un calcul qui porte des REGLES est parti dans un travailleur muet : la grotte (23/11, grotteworker=0) et le relief du canyon
+     (25/11, cyw=0). Chaque creation note desormais QUI l'a demandee (les fonctions du jeu dans la pile, « cyTravailleur < cyBatitG ») et combien
+     de messages elle a recus sans reponse. Le compte vit ICI, hors du bac a sable et de tout objet rendu au jeu : ni la photo de jeu-reel.js ni
+     le marcheur du controle 6e ne le voient, et compter ne change aucune course. loadGame le rend : travailleurs(). verifier.js (controle 6c)
+     refuse un travailleur qui a des messages en attente hors d'une liste permise (le decor : nuages, ciel reflete sur la carrosserie). */
+  const TRAV=[];
+  sandbox.Worker=function(){
+    let qui='?'; try{ const L9=String(new Error().stack||'').split('\n').slice(2).filter(l=>l.indexOf('index.html')>=0).slice(0,3)
+      .map(l=>{ const m=/at (?:new )?([\w$.<>]+) \(/.exec(l); return m?m[1]:'(anonyme)'; }); if(L9.length) qui=L9.join(' < '); }catch(e){}
+    const t={qui:qui,messages:0}; TRAV.push(t);
+    return {postMessage(){ t.messages++; },terminate(){},addEventListener(){},removeEventListener(){},onmessage:null,onerror:null}; };
+  sandbox.Blob=Blob; sandbox.URL=URL;
   if(!sandbox['requestIdleCallback']) sandbox['requestIdleCallback']=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:(typeof k==='symbol'?undefined:t[k]||function(){return{};}),construct:()=>({observe(){},disconnect(){}}),apply:()=>({})});
   if(!sandbox['apresPolice']) sandbox['apresPolice']=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:(typeof k==='symbol'?undefined:t[k]||function(){return{};}),construct:()=>({observe(){},disconnect(){}}),apply:()=>({})});
   if(!sandbox['Image']) sandbox['Image']=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:(typeof k==='symbol'?undefined:t[k]||function(){return{};}),construct:()=>({observe(){},disconnect(){}}),apply:()=>({})});
   if(!sandbox['NodeFilter']) sandbox['NodeFilter']=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:(typeof k==='symbol'?undefined:t[k]||function(){return{};}),construct:()=>({observe(){},disconnect(){}}),apply:()=>({})});
   if(!sandbox.getComputedStyle) sandbox.getComputedStyle=()=>new Proxy({},{get:(t,k)=>k==='getPropertyValue'?()=>'':''});
-  if(!sandbox.requestIdleCallback) sandbox.requestIdleCallback=f=>setTimeout(f,0);
+  if(!sandbox.requestIdleCallback) sandbox.requestIdleCallback=f=>vSetTimeout(f,0);
   vm.createContext(sandbox);
+  vm.runInContext(SEED_CODE(graineChargement==null?1:graineChargement),sandbox);
   try{
     const RP=path.join(__dirname,'..','..','VERSION PRINCIPALE')+path.sep;
     for(const b of blocks){ if(b===code)continue; try{ vm.runInContext(b,sandbox,{filename:'preambule'}); }catch(e){ console.error('preambule:',e.message); } }
     for(const f of ['figures.js']){ try{ vm.runInContext(fs.readFileSync(RP+f,'utf8'),sandbox,{filename:f}); }catch(e){ console.error('script externe',f,':',e.message); } }
-    const k9=code.lastIndexOf('})();'); const code2=code.slice(0,k9)+'window.__EV=function(e){return eval(e);};\nwindow.__TRK=function(){return{pts:pts,T:T,B:B,Nn:Nn,NP:NP,L:L};};\nwindow.__S=function(){return{mode:mode,s:s,lat:lat,psi:psi,vA:vA,nitroR:nitroR,nitroX:nitroX,nitroOn:nitroOn,gameOver:gameOver,started:started,hopY:hopY,graceT:graceT,fvx:fallVel.x,fvy:fallVel.y,fvz:fallVel.z,fpx:fallPos.x,fpy:fallPos.y,fpz:fallPos.z,eta:CAMV.eta,lmvu:LM.vu,lmx:landMark.position.x,lmy:landMark.position.y,lmz:landMark.position.z,chaPts:CHA.pts,chaN:CHA.n,fx2n:FX2.n,fx2pts:FX2.pts,tricks:runStats.tricks,NP:NP,L:L,rh:ROAD_HALF,airT:fallTR};};\n'+code.slice(k9);
+    const k9=code.lastIndexOf('})();'); const code2=code.slice(0,k9)+PORTES+code.slice(k9);
     vm.runInContext(code2,sandbox,{filename:'index.html'});
   }catch(e){
     console.error('ERREUR AU CHARGEMENT:',e.message);
@@ -151,9 +197,10 @@ function loadGame(search){
     sandbox:sandbox, THREE:THREE,
     get:function(expr){ return vm.runInContext(expr,sandbox); },
     ev:function(expr){ return sandbox.__EV(expr); },
-    clk:CLK,
+    clk:CLK, tick:tick, minuteries:TIM, raf:RAF,
+    travailleurs:function(){ return TRAV.map(t=>({qui:t.qui,messages:t.messages})); }, /* (2026-11-25) les travailleurs crees, et leurs messages restes sans reponse */
     fire:function(type,evt){ const e=Object.assign({preventDefault(){},stopPropagation(){},repeat:false},evt); for(const f of (LISTENERS[type]||[])){ try{f(e);}catch(x){} } },
-    seed:function(n){ vm.runInContext('(function(a){Math.random=function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};})('+(n|0)+')',sandbox); }
+    seed:function(n){ vm.runInContext(SEED_CODE(n),sandbox); }
   };
 }
-module.exports={loadGame:loadGame,THREE:THREE};
+module.exports={loadGame:loadGame,THREE:THREE,PORTES:PORTES};

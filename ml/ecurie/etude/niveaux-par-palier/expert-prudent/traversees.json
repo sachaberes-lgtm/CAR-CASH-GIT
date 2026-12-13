@@ -1,0 +1,409 @@
+{
+ "16": {
+  "parMap": {},
+  "morts": []
+ },
+ "22": {
+  "parMap": {
+   "espace": {
+    "visites": 10,
+    "traversees": 8,
+    "mortes": 2,
+    "coupees": 0
+   },
+   "ville": {
+    "visites": 12,
+    "traversees": 11,
+    "mortes": 1,
+    "coupees": 0
+   },
+   "grotte": {
+    "visites": 11,
+    "traversees": 2,
+    "mortes": 8,
+    "coupees": 1
+   },
+   "jade": {
+    "visites": 8,
+    "traversees": 8,
+    "mortes": 0,
+    "coupees": 0
+   },
+   "canyon": {
+    "visites": 7,
+    "traversees": 4,
+    "mortes": 2,
+    "coupees": 1
+   },
+   "nuages": {
+    "visites": 8,
+    "traversees": 7,
+    "mortes": 0,
+    "coupees": 1
+   }
+  },
+  "morts": [
+   {
+    "pilote": "prudent",
+    "graine": 7000000,
+    "carte": "espace",
+    "cause": "air",
+    "s": 6570,
+    "L": 13711,
+    "depuisEntree_s": 15.92,
+    "v": 379,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000043,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 2202,
+    "L": 16069,
+    "depuisEntree_s": 5.27,
+    "v": 394,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000086,
+    "carte": "canyon",
+    "cause": "paroi",
+    "s": 18847,
+    "L": 41713,
+    "depuisEntree_s": 50.73,
+    "v": 416,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000172,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 11086,
+    "L": 15801,
+    "depuisEntree_s": 22.47,
+    "v": 334,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000215,
+    "carte": "ville",
+    "cause": "tour",
+    "s": 3107,
+    "L": 9673,
+    "depuisEntree_s": 4.28,
+    "v": 363,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000258,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 8130,
+    "L": 15533,
+    "depuisEntree_s": 21.27,
+    "v": 341,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000301,
+    "carte": "espace",
+    "cause": "air",
+    "s": 1941,
+    "L": 13788,
+    "depuisEntree_s": 15.03,
+    "v": 224,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000344,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 1424,
+    "L": 15421,
+    "depuisEntree_s": 1.98,
+    "v": 344,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000387,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 12909,
+    "L": 15422,
+    "depuisEntree_s": 35.93,
+    "v": 369,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000430,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 6370,
+    "L": 15458,
+    "depuisEntree_s": 14.92,
+    "v": 269,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000516,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 1704,
+    "L": 15515,
+    "depuisEntree_s": 3.25,
+    "v": 420,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000559,
+    "carte": "canyon",
+    "cause": "paroi",
+    "s": 18771,
+    "L": 40463,
+    "depuisEntree_s": 48.43,
+    "v": 410,
+    "vPalier": 360
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000602,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 12833,
+    "L": 15679,
+    "depuisEntree_s": 33.28,
+    "v": 379,
+    "vPalier": 360
+   }
+  ]
+ },
+ "30": {
+  "parMap": {
+   "espace": {
+    "visites": 7,
+    "traversees": 7,
+    "mortes": 0,
+    "coupees": 0
+   },
+   "jade": {
+    "visites": 9,
+    "traversees": 7,
+    "mortes": 2,
+    "coupees": 0
+   },
+   "ville": {
+    "visites": 8,
+    "traversees": 8,
+    "mortes": 0,
+    "coupees": 0
+   },
+   "nuages": {
+    "visites": 6,
+    "traversees": 6,
+    "mortes": 0,
+    "coupees": 0
+   },
+   "grotte": {
+    "visites": 10,
+    "traversees": 0,
+    "mortes": 10,
+    "coupees": 0
+   },
+   "canyon": {
+    "visites": 4,
+    "traversees": 0,
+    "mortes": 4,
+    "coupees": 0
+   }
+  },
+  "morts": [
+   {
+    "pilote": "prudent",
+    "graine": 7000000,
+    "carte": "jade",
+    "cause": "pic",
+    "s": 15382,
+    "L": 24684,
+    "depuisEntree_s": 35.53,
+    "v": 342,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000043,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 1687,
+    "L": 14268,
+    "depuisEntree_s": 1.75,
+    "v": 529,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000086,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 2383,
+    "L": 18327,
+    "depuisEntree_s": 5.4,
+    "v": 530,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000129,
+    "carte": "canyon",
+    "cause": "air",
+    "s": 18170,
+    "L": 48292,
+    "depuisEntree_s": 47.63,
+    "v": 523,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000172,
+    "carte": "jade",
+    "cause": "air",
+    "s": 9752,
+    "L": 22213,
+    "depuisEntree_s": 11.85,
+    "v": 643,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000215,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 2045,
+    "L": 14529,
+    "depuisEntree_s": 2.82,
+    "v": 633,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000258,
+    "carte": "canyon",
+    "cause": "paroi",
+    "s": 1756,
+    "L": 44738,
+    "depuisEntree_s": 3.58,
+    "v": 490,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000301,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 1989,
+    "L": 14629,
+    "depuisEntree_s": 3.12,
+    "v": 510,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000344,
+    "carte": "canyon",
+    "cause": "paroi",
+    "s": 23594,
+    "L": 46595,
+    "depuisEntree_s": 51.02,
+    "v": 376,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000387,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 13234,
+    "L": 14273,
+    "depuisEntree_s": 33.85,
+    "v": 388,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000430,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 7767,
+    "L": 14906,
+    "depuisEntree_s": 14.68,
+    "v": 498,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000473,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 2076,
+    "L": 14175,
+    "depuisEntree_s": 4.08,
+    "v": 406,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000516,
+    "carte": "canyon",
+    "cause": "paroi",
+    "s": 20561,
+    "L": 41331,
+    "depuisEntree_s": 42.45,
+    "v": 590,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000559,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 1791,
+    "L": 15146,
+    "depuisEntree_s": 3.28,
+    "v": 515,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000602,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 2055,
+    "L": 14518,
+    "depuisEntree_s": 2.5,
+    "v": 492,
+    "vPalier": 439
+   },
+   {
+    "pilote": "prudent",
+    "graine": 7000645,
+    "carte": "grotte",
+    "cause": "roche",
+    "s": 5350,
+    "L": 14962,
+    "depuisEntree_s": 7.62,
+    "v": 476,
+    "vPalier": 439
+   }
+  ]
+ }
+}

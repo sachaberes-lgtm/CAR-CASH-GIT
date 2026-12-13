@@ -1,0 +1,188 @@
+{
+ "source": "courses.jsonl",
+ "courses": 32,
+ "bras": {
+  "impose-22": {
+   "lancees": 16,
+   "deduites": 1,
+   "mortesAvantLePortail": 1,
+   "epreuves": 15,
+   "invalides": [],
+   "mortesPendantLaMontee": {
+    "n": 0,
+    "dont_transition": 0,
+    "part": 0,
+    "bas": 0,
+    "haut": 0.2
+   },
+   "montee_s": {
+    "mediane": 3.1,
+    "finies": [
+     1.57,
+     3.38,
+     3.58,
+     4.7,
+     5.87,
+     17.29,
+     1.58,
+     3.03,
+     4.02,
+     1.71,
+     1.27,
+     2.13,
+     2.08,
+     3.14,
+     3.74
+    ],
+    "mortes": []
+   },
+   "vSeuil": 305.6,
+   "routeBatieAuPalier": [
+    22
+   ],
+   "palierRelu": {
+    "min": 22,
+    "max": 22,
+    "remisesDuPalier": 0
+   },
+   "tenue": {
+    "courses": 15,
+    "morts": 13,
+    "tempsTotal_s": 1767.3,
+    "vieMoyenne_s": {
+     "moyenne": 135.9,
+     "bas": 79.5,
+     "haut": 255.3
+    },
+    "mortsParMinute": {
+     "parMin": 0.44,
+     "bas": 0.24,
+     "haut": 0.75
+    },
+    "mediane_s": 77.9,
+    "vivantesA300s": 2,
+    "coupeesAvant300s": 0,
+    "temps": [
+     66.83,
+     49.15,
+     122.23,
+     300,
+     24.98,
+     54.85,
+     99.42,
+     40.77,
+     77.9,
+     28.17,
+     300,
+     188.7,
+     150.4,
+     261.08,
+     2.81
+    ],
+    "causes": {
+     "vide": 2,
+     "roche": 5,
+     "air": 2,
+     "tour": 2,
+     "paroi": 2
+    }
+   },
+   "calcul_s": {
+    "total": 2241,
+    "mediane": 118
+   }
+  },
+  "impose-30": {
+   "lancees": 16,
+   "deduites": 0,
+   "mortesAvantLePortail": 1,
+   "epreuves": 15,
+   "invalides": [],
+   "mortesPendantLaMontee": {
+    "n": 0,
+    "dont_transition": 0,
+    "part": 0,
+    "bas": 0,
+    "haut": 0.2
+   },
+   "montee_s": {
+    "mediane": 2.1,
+    "finies": [
+     1.32,
+     9.61,
+     4.5,
+     5.05,
+     13.88,
+     2.09,
+     1.36,
+     1.85,
+     2.77,
+     1.4,
+     1.18,
+     1.85,
+     1.85,
+     2.69,
+     3.12
+    ],
+    "mortes": []
+   },
+   "vSeuil": 373.1,
+   "routeBatieAuPalier": [
+    30
+   ],
+   "palierRelu": {
+    "min": 30,
+    "max": 30,
+    "remisesDuPalier": 0
+   },
+   "tenue": {
+    "courses": 15,
+    "morts": 15,
+    "tempsTotal_s": 786.2,
+    "vieMoyenne_s": {
+     "moyenne": 52.4,
+     "bas": 31.8,
+     "haut": 93.7
+    },
+    "mortsParMinute": {
+     "parMin": 1.14,
+     "bas": 0.64,
+     "haut": 1.89
+    },
+    "mediane_s": 40,
+    "vivantesA300s": 0,
+    "coupeesAvant300s": 0,
+    "temps": [
+     39.95,
+     155.4,
+     111.72,
+     12.58,
+     12.53,
+     31.36,
+     49.64,
+     43.4,
+     119.68,
+     18.36,
+     120.87,
+     56.82,
+     7.7,
+     3.05,
+     3.17
+    ],
+    "causes": {
+     "air": 3,
+     "paroi": 3,
+     "roche": 6,
+     "pic": 1,
+     "vide": 1,
+     "tour": 1
+    }
+   },
+   "calcul_s": {
+    "total": 2003,
+    "mediane": 103
+   }
+  }
+ },
+ "temoins": {}
+}

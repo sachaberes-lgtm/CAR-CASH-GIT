@@ -187,7 +187,7 @@ const JDM={
    la mission, c'est atteindre la Ligue E, atteindre la Ligue B… la voiture E, tu la débloques lors de ta première partie en rang E ») =====
    Chaque japonaise est la récompense d'une MISSION (missions/table.js, famille MULTIJOUEUR) : `ligue1` LANCE UNE PARTIE MULTIJOUEUR → LA GAMINE, `ligue2` à
    `ligue6` ATTEINS LA LIGUE D… S → la caisse de la ligue. Comme toute caisse de mission : la boutique la montre avec VOIR LA MISSION, le garage la range dans
-   sa famille de rareté (E et D rares, C et B épiques, A légendaire, S la seule MYTHIQUE), la mission réussie se RÉCUPÈRE et l'écran de révélation la fête à
+   sa famille de rareté (E et D rares, C et B épiques, A et S légendaires), la mission réussie se RÉCUPÈRE et l'écran de révélation la fête à
    sa rareté. Elle ne s'achète jamais ; ni le vieil étage (`floor`) ni la collection « toutes les voitures » ne la comptent (une récompense de mission).
    Le record du joueur : `SAVE.d.ex.classe`, la plus haute ligue jamais atteinte (0 = aucune, 1 = E … 6 = S ; borné à 6 par la sauvegarde). Il ne baisse jamais.
    ⚠ LE BRANCHEMENT, CÔTÉ MULTIJOUEUR : la ligue E tombe seule au départ de la 1re course à plusieurs (multi/multi-ligue.js). Les suivantes : quand le
@@ -210,7 +210,7 @@ function ligueAtteinte(l){
    · la charge = trois FEUX qui s'allument au rouge dans le bandeau du haut, un par battement (le son du compte à rebours) ;
    · l'éclat = tous les feux au VERT (« GO ») puis « LIGUE A ATTEINTE » s'écrit à leur place, la PLAQUE de la ligue (sa lettre dans un carré de course au néon) tombe en tournant et frappe le coin de la caisse, le néon s'allume sous elle,
      des FILÉS de vitesse traversent l'écran ;
-   · puis le nom, l'intitulé, RÉCUPÈRE (l'avant-première de sa rareté : la S, mythique, a la foudre au dernier feu).
+   · puis le nom, l'intitulé, RÉCUPÈRE (l'avant-première de sa rareté).
    Banc : dbgRevelation('ligue a') (… 'ligue e' ; 'ligue' seul = la S), sans rien gagner. CSS : « LA MONTÉE DE LIGUE », css/missions.css. */
 const LIGUE_NEON={E:'#ff3ea0',D:'#ffa21a',C:'#a64dff',B:'#5cff4a',A:'#2ee6ff',S:'#ffc84a'}; /* le néon sous chaque caisse (JDM.neon de son dessin) */
 Object.assign(I18N,{'LIGUE % ATTEINTE':'LEAGUE % REACHED'});

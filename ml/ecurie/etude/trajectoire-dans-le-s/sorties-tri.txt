@@ -1,0 +1,45 @@
+2026-12-01T10:30:33.528Z 32 epreuve(s) a jouer, 3 a la fois
+2026-12-01T10:32:33.669Z sans-avance@7000000 : 5 s au palier, roche a s=1948 (route 1)
+2026-12-01T10:32:53.568Z anticipe-12@7000000 : 3 s au palier, roche a s=1981 (route 1)
+2026-12-01T10:33:08.420Z champion@7000000 : 27 s au palier, lave a s=11748 (route 1)
+2026-12-01T10:34:38.186Z sans-avance@7000043 : 5 s au palier, roche a s=1992 (route 1)
+2026-12-01T10:35:49.415Z champion@7000043 : 70 s au palier, roche a s=9193 (route 2)
+2026-12-01T10:36:00.231Z anticipe-20@7000000 : 61 s au palier, roche a s=11224 (route 2)
+2026-12-01T10:37:27.326Z anticipe-20@7000043 : 21 s au palier, roche a s=8832 (route 1)
+2026-12-01T10:38:11.573Z champion@7000086 : 6 s au palier, roche a s=2091 (route 1)
+2026-12-01T10:39:08.235Z anticipe-12@7000043 : 92 s au palier, roche a s=13241 (route 3)
+2026-12-01T10:39:39.582Z sans-avance@7000086 : 6 s au palier, roche a s=2013 (route 1)
+2026-12-01T10:40:14.704Z anticipe-12@7000086 : 23 s au palier, lave a s=11119 (route 1)
+2026-12-01T10:41:48.377Z champion@7000129 : 14 s au palier, roche a s=5633 (route 1)
+2026-12-01T10:42:17.432Z sans-avance@7000129 : 5 s au palier, roche a s=1991 (route 1)
+2026-12-01T10:42:19.700Z anticipe-20@7000086 : 36 s au palier, roche a s=2084 (route 2)
+2026-12-01T10:43:36.940Z anticipe-12@7000129 : 9 s au palier, roche a s=3464 (route 1)
+2026-12-01T10:45:31.863Z sans-avance@7000172 : 6 s au palier, roche a s=1960 (route 1)
+2026-12-01T10:45:46.990Z anticipe-20@7000129 : 46 s au palier, roche a s=5627 (route 2)
+2026-12-01T10:47:05.598Z champion@7000172 : 102 s au palier, eau a s=10723 (route 3)
+2026-12-01T10:48:20.677Z anticipe-12@7000172 : 34 s au palier, roche a s=1981 (route 2)
+2026-12-01T10:48:24.195Z anticipe-20@7000172 : 47 s au palier, roche a s=5817 (route 2)
+2026-12-01T10:48:45.319Z champion@7000215 : 5 s au palier, roche a s=2093 (route 1)
+2026-12-01T10:49:33.165Z sans-avance@7000215 : 12 s au palier, roche a s=5405 (route 1)
+2026-12-01T10:50:11.875Z anticipe-12@7000215 : 23 s au palier, roche a s=11652 (route 1)
+2026-12-01T10:50:24.079Z anticipe-20@7000215 : 5 s au palier, roche a s=2113 (route 1)
+2026-12-01T10:51:15.859Z champion@7000258 : 8 s au palier, roche a s=3662 (route 1)
+2026-12-01T10:51:49.057Z sans-avance@7000258 : 6 s au palier, roche a s=2043 (route 1)
+2026-12-01T10:53:03.476Z anticipe-20@7000258 : 4 s au palier, roche a s=1571 (route 1)
+2026-12-01T10:53:22.981Z anticipe-12@7000258 : 42 s au palier, roche a s=5300 (route 2)
+2026-12-01T10:54:42.148Z sans-avance@7000301 : 7 s au palier, roche a s=2480 (route 1)
+2026-12-01T10:54:53.473Z anticipe-12@7000301 : 14 s au palier, roche a s=6397 (route 1)
+2026-12-01T10:55:20.694Z champion@7000301 : 50 s au palier, roche a s=5454 (route 2)
+2026-12-01T10:57:33.152Z anticipe-20@7000301 : 57 s au palier, roche a s=10138 (route 2)
+2026-12-01T10:57:33.152Z fini
+champion     8 epreuves ; 8 morts en 4,69 min = 1,70 mort/min (vie 35 s) ; i 0-7 : 1,70 ; i 8-15 : ? ; 1res mines passees 6 sur 8 ; vitesse 437 m/s
+             0:27s@11748 1:70s@9193(r2) 2:6s@2091 3:14s@5633 4:102s@10723(r3) 5:5s@2093 6:8s@3662 7:50s@5454(r2)
+sans-avance  8 epreuves ; 8 morts en 0,87 min = 9,19 mort/min (vie 7 s) ; i 0-7 : 9,19 ; i 8-15 : ? ; 1res mines passees 1 sur 8 ; vitesse 410 m/s
+             contre champion sur les 8 memes graines : 9,19 contre 1,70 mort/min, rapport 5,39 ; p (moins de morts) = 0.9998 ; p (plus de morts) = 0.0014
+             0:5s@1948 1:5s@1992 2:6s@2013 3:5s@1991 4:6s@1960 5:12s@5405 6:6s@2043 7:7s@2480
+anticipe-12  8 epreuves ; 8 morts en 3,99 min = 2,01 mort/min (vie 30 s) ; i 0-7 : 2,01 ; i 8-15 : ? ; 1res mines passees 7 sur 8 ; vitesse 457 m/s
+             contre champion sur les 8 memes graines : 2,01 contre 1,70 mort/min, rapport 1,18 ; p (moins de morts) = 0.7191 ; p (plus de morts) = 0.4671
+             0:3s@1981 1:92s@13241(r3) 2:23s@11119 3:9s@3464 4:34s@1981(r2) 5:23s@11652 6:42s@5300(r2) 7:14s@6397
+anticipe-20  8 epreuves ; 8 morts en 4,62 min = 1,73 mort/min (vie 35 s) ; i 0-7 : 1,73 ; i 8-15 : ? ; 1res mines passees 6 sur 8 ; vitesse 447 m/s
+             contre champion sur les 8 memes graines : 1,73 contre 1,70 mort/min, rapport 1,02 ; p (moins de morts) = 0.6112 ; p (plus de morts) = 0.5851
+             0:61s@11224(r2) 1:21s@8832 2:36s@2084(r2) 3:46s@5627(r2) 4:47s@5817(r2) 5:5s@2113 6:4s@1571 7:57s@10138(r2)

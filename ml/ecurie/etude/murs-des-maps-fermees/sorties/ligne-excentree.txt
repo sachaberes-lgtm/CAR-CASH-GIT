@@ -1,0 +1,6 @@
+machine canyon   decisions au sol 4834 : ligne >= 15 m 29.4 %, |cap|>0,3 0.5 % | dans la seconde avant une sortie (189) : ligne >= 15 m 52.9 %, |cap|>0,3 5.8 %
+machine grotte   decisions au sol 3916 : ligne >= 15 m 31.1 %, |cap|>0,3 1.1 % | dans la seconde avant une sortie (165) : ligne >= 15 m 61.8 %, |cap|>0,3 17.0 %
+machine ville    decisions au sol 1979 : ligne >= 15 m 25.4 %, |cap|>0,3 0.9 % | dans la seconde avant une sortie (176) : ligne >= 15 m 49.4 %, |cap|>0,3 1.1 %
+temoin canyon    decisions au sol 2844 : ligne >= 15 m 13.7 %, |cap|>0,3 16.0 % | dans la seconde avant une sortie (195) : ligne >= 15 m 20.0 %, |cap|>0,3 57.9 %
+temoin grotte    decisions au sol 3656 : ligne >= 15 m 12.6 %, |cap|>0,3 12.5 % | dans la seconde avant une sortie (226) : ligne >= 15 m 32.7 %, |cap|>0,3 50.0 %
+temoin ville     decisions au sol 2380 : ligne >= 15 m 14.2 %, |cap|>0,3 13.5 % | dans la seconde avant une sortie (145) : ligne >= 15 m 23.4 %, |cap|>0,3 51.7 %
