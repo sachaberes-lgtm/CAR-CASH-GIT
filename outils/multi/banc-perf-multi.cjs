@@ -69,9 +69,9 @@ async function main(){
   let prof=null;if(opt.profil==='1'){prof=(await call('Profiler.stop')).profile;}
   const etapes={};for(const f of frise){const e=etapes[f.et]=etapes[f.et]||{s:0,dessinees:0,ecran:0,rafs:0,script:0,tache:0,style:0};e.s++;for(const k of ['dessinees','ecran','rafs','script','tache','style'])e[k]+=f[k];}
   for(const k in etapes){const e=etapes[k];for(const c of ['dessinees','ecran','rafs','script','tache','style'])e[c]=Math.round(e[c]/e.s*10)/10;}
-  const fin=await ev("({images:(function(){try{return window.dbgMulti('images');}catch(e){return null;}})(),trainees:(function(){try{var t=window.dbgTrainees();return {images:t.images,ms:t.msParImage};}catch(e){return null;}})(),noeuds:document.getElementsByTagName('*').length,tas:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null})");
+  const fin=await ev("({images:(function(){try{return window.dbgMulti('images');}catch(e){return null;}})(),trainees:(function(){try{var t=window.dbgTrainees();return {images:t.images,ms:t.msParImage};}catch(e){return null;}})(),cpusurv:window.dbgCpuSurv?window.dbgCpuSurv():null,noeuds:document.getElementsByTagName('*').length,tas:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null})");
   const s=frise.length;
-  const res={tag:TAG,lent:LENT,par_seconde_par_etape:etapes,tas_Mo:fin.tas,appels,images_multi:fin.images,trainees:fin.trainees,noeuds:fin.noeuds,erreurs:erreurs.slice(0,8),frise};
+  const res={tag:TAG,lent:LENT,cpusurv:fin.cpusurv,par_seconde_par_etape:etapes,tas_Mo:fin.tas,appels,images_multi:fin.images,trainees:fin.trainees,noeuds:fin.noeuds,erreurs:erreurs.slice(0,8),frise};
   if(prof){const parId={};for(const nd of prof.nodes)parId[nd.id]=nd;const dt=prof.timeDeltas;const cnt={};for(let i=0;i<prof.samples.length;i++){cnt[prof.samples[i]]=(cnt[prof.samples[i]]||0)+(dt[i]||0);}
     const self={};for(const id in cnt){const nd=parId[id],cf=nd.callFrame;const k=(cf.functionName||'(anonyme)')+' '+(cf.url||'').split('/').pop().split('?')[0]+':'+(cf.lineNumber+1);self[k]=(self[k]||0)+cnt[id];}
     if(opt.qui){const par={};for(const nd of prof.nodes)for(const c of (nd.children||[]))par[c]=nd.id;const ch={};
@@ -80,6 +80,11 @@ async function main(){
     /* (13/12, OPTIMISATION MULTI 3) --inclus=MULTI.image,loop : le temps TOTAL passé dans ces fonctions et tout ce qu'elles appellent (ms/s), chaque échantillon compté une fois */
     if(opt.inclus){const par={};for(const nd of prof.nodes)for(const c of (nd.children||[]))par[c]=nd.id;res.inclus={};
       for(const nom of String(opt.inclus).split(',')){let tot=0;for(const id in cnt){let p=+id,dedans=false;while(p!=null){if(parId[p].callFrame.functionName===nom){dedans=true;break;}p=par[p];}if(dedans)tot+=cnt[id];}res.inclus[nom]=Math.round(tot/1000/s*10)/10+' ms/s';}}
+    /* (14/12, cpu-survivant) le ramasse-miettes à part, et les 15 plus chères en temps TOTAL (elles et tout ce qu'elles appellent, chaque échantillon compté une fois par fonction) */
+    {let gc=0,idle=0,tout=0;for(const id in cnt){const fn=parId[id].callFrame.functionName;tout+=cnt[id];if(fn==='(garbage collector)')gc+=cnt[id];if(fn==='(idle)')idle+=cnt[id];}res.gc_ms_s=Math.round(gc/1000/s*10)/10;res.occupe_ms_s=Math.round((tout-idle)/1000/s*10)/10;
+     const par={};for(const nd of prof.nodes)for(const c of (nd.children||[]))par[c]=nd.id;const tot={};
+     for(const id in cnt){const vus=new Set();let p=+id;while(p!=null){const cf=parId[p].callFrame;const k=(cf.functionName||'(anonyme)')+' '+(cf.url||'').split('/').pop().split('?')[0]+':'+(cf.lineNumber+1);if(!vus.has(k)){vus.add(k);tot[k]=(tot[k]||0)+cnt[id];}p=par[p];}}
+     res.profil_total=Object.entries(tot).filter(([k])=>!/^\((idle|program|garbage collector|root)\)/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,40).map(([k,v])=>[k,Math.round(v/1000/s*10)/10+' ms/s']);}
     res.profil=Object.entries(self).filter(([k])=>!/^\((idle|program|garbage collector)\)/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([k,v])=>[k,Math.round(v/1000/s*10)/10+' ms/s']);}
   fs.writeFileSync(path.join(SORTIE,TAG+'.json'),JSON.stringify(res,null,1));
   console.log(JSON.stringify(res,null,1));
