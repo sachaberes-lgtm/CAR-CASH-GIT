@@ -283,7 +283,7 @@ MULTI.D=(function(){
   };
   /* LA FUMÉE (la mienne : celle du jeu est figée tant que la partie est en pause) */
   const FUM=[];
-  const fumeeCree=function(par){ FUM.length=0; const n=allege()?18:30;
+  const fumeeCree=function(par){ FUM.length=0; const n=allege()?32:64; /* (13/12) 18/30 → 32/64 : les bots fument aussi (chauffe, faux départ) */
     for(let i=0;i<n;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({color:0xe6eaf0,transparent:true,opacity:0,depthWrite:false})); /* (12/12) des bouffées CARRÉES, gris clair : la tache floue lavande n'était pas dans le style du jeu */ s.visible=false; par.add(s); FUM.push({s:s,v:V(),vie:0,t0:1,tail:1}); } };
   let fumI=0;
   const fumer=function(pos,q,dense){ /* deux bouffées aux roues arrière de la caisse (pos, q) */
@@ -308,6 +308,92 @@ MULTI.D=(function(){
     g.add(sol(R)); portique(R,rep); g.add(fete(R)); dirigeables(rep); D.conf=confettis(R,rep); fumeeCree(g);
     D.eclat(g,D.ECLAT);
     return g;
+  };
+
+  /* ===== LE TEMPÉRAMENT DES BOTS SUR LA LIGNE DE DÉPART (2026-12-13, Sacha : « le comportement des bots est pas réaliste sur la ligne de départ, certains
+     doivent spammer les figures, d'autres ne pas en faire du tout, certains doivent faire des faux départs (surtout dans les premières ligues), d'autres
+     doivent avoir des départs parfaits ») =====
+     AVANT : tous pareils — immobiles sur leur case, une figure seulement pendant leur gros plan, lâchés à la file (0,35 s × leur rang).
+     MAINTENANT chaque bot a deux traits (serveur-multi/temperament.cjs, qui DÉCIDE) :
+       · ses FIGURES (f) : 'spam' (à la chaîne jusqu'au 2e feu, comme un joueur qui flex), 'parfois' (une ou deux), 'jamais' — un trait de caractère,
+         le même d'une course à l'autre ;
+       · son DÉPART de cette course (d) : 'faux' | 'normal' | 'bon' | 'parfait', tiré selon la LIGUE (la classe de la salle) : 30 % de faux départs en E,
+         2 % en S ; 15 % de parfaits en E, 58 % en S ; un bot garde un peu son habitude (pied lourd ou bon réflexe).
+     Le serveur les donne dans depart{bots:{id:{d,f,r}}} ; r = l'heure de son LÂCHER après le GO (les parfaits au GO, un faux départ 1,2 s plus tard) : ce
+     qu'on montre ici suit donc sa vraie course. Un serveur d'avant ne les donne pas : le jeu tire ici le même tempérament (TEMP_DEP / TEMP_FIG, recopiées
+     de temperament.cjs : les changer aux deux endroits) et garde le lâcher d'avant (0,35 s × son rang ; au moins 1 s pour un faux départ, la caisse rattrape
+     ensuite sa trace en glissant).
+     À L'ÉCRAN — D.botCase, à chaque image tant qu'il est sur sa case (avant le GO, et après tant que le serveur ne l'a pas lâché) ; D.botElan, juste après :
+       · figures : celles du joueur (FIGS), sur place, plus après le 2e feu ni dans la dernière seconde (la règle du joueur) ; pendant son gros plan,
+         un bot qui en fait en fait une ;
+       · parfait : la nitro dès le 3e feu (le moteur chauffe : cabré, tremblement, fumée), il part le premier, cabré et fumée au lâcher ;
+       · bon : chauffe plus tard, part un peu après, un plus petit cabré ;
+       · normal : rien avant le GO ;
+       · faux : la nitro tenue pendant le 1er ou le 2e feu (le burnout), il CALE au 3e : il se dandine dans une fumée épaisse jusqu'à son lâcher.
+     dbgDepart().bots : le tempérament de chacun. */
+  const TEMP_DEP={E:[.30,.30,.25,.15],D:[.22,.30,.30,.18],C:[.14,.30,.33,.23],B:[.09,.26,.35,.30],A:[.05,.18,.35,.42],S:[.02,.10,.30,.58]}; /* faux, normal, bon, parfait */
+  const TEMP_FIG={E:[.40,.30,.30],D:[.38,.30,.32],C:[.35,.30,.35],B:[.32,.30,.38],A:[.30,.28,.42],S:[.28,.27,.45]}; /* spam, parfois, jamais */
+  const DEPS=['faux','normal','bon','parfait'],FIGT=['spam','parfois','jamais'];
+  const u01=function(t){ return hache(t)/4294967296; };
+  const choisir=function(x,P,N){ let c=0; for(let i=0;i<P.length;i++){ c+=P[i]; if(x<c)return N[i]; } return N[N.length-1]; };
+  D.temperamentLocal=function(alea,graine,classe){
+    const c=TEMP_DEP[classe]?classe:'C', a=alea>>>0, g=graine>>>0;
+    const x=u01('fid/'+a+'/'+g)<.55?u01('hab/'+a):u01('dep/'+a+'/'+g);
+    return {d:choisir(x,TEMP_DEP[c],DEPS),f:choisir(u01('fig/'+a),TEMP_FIG[c],FIGT)};
+  };
+  D.botTemperament=function(G,id,A){
+    const C=MULTI.course||{}, B=C.bots&&C.bots[id], graine=(C.graine||MULTI.graine||0)>>>0;
+    let tp;
+    if(B&&DEPS.indexOf(B.d)>=0)tp={d:B.d,f:FIGT.indexOf(B.f)>=0?B.f:'parfois',r:Math.max(0,+B.r||0),serveur:true};
+    else{ tp=D.temperamentLocal(A.alea,graine,A.classe||C.classe); tp.r=(G.ib+1)*D.DEC; if(tp.d==='faux')tp.r=Math.max(tp.r,1000); tp.serveur=false; }
+    G.tp=tp; G.ret=tp.r;
+    let r=hache('bot/'+id+'/'+graine)||1; G.rnd=function(){ r=Math.imul(r^(r>>>15),2246822519)>>>0; r=(r^(r>>>13))>>>0; return (r%10000)/10000; };
+    G.figA=0; G.figK=Math.floor(G.rnd()*3); G.figN=0; G.figProch=0; G.figMax=tp.f==='spam'?99:tp.f==='parfois'?1+(G.rnd()<.5?1:0):0;
+    G.chD=0; G.chR=G.rnd(); G.elanFait=false; G.qx=new THREE.Quaternion(); G.qxOn=false;
+  };
+  /* sur sa case (M déjà posée sur G.p / G.q) : figures, chauffe, calage */
+  D.botCase=function(G,M,h,t0,f,now,dt,avant){
+    const tp=G.tp; if(!tp)return;
+    const fum=allege()?.5:1; G.etat='';
+    /* LES FIGURES */
+    if(G.figA&&now-G.figA>=1100)G.figA=0;
+    const figOk=avant&&D.prete&&(!t0||(h<t0-1300&&(h<f.L1||f.n<3)));
+    if(figOk&&!G.figA&&tp.f!=='jamais'){
+      if(!G.figProch)G.figProch=now+(tp.f==='spam'?300+G.rnd()*1200:1800+G.rnd()*5000);
+      const gros=!!(D.plan&&D.plan.p.carte!=null&&D.rivaux[D.plan.p.carte]===G.id&&D.plan.u>.08&&D.plan.u<.3);
+      if(gros||(now>=G.figProch&&G.figN<G.figMax)){ G.figA=now; G.figK=(G.figK+1)%3; G.figN++; G.figProch=now+1100+(tp.f==='spam'?100+G.rnd()*700:2500+G.rnd()*4000); }
+    }
+    if(G.figA){ const F=FIGS[G.figK], u=borne((now-G.figA)/1100);
+      ax.set(F.ax==='x'?1:0,F.ax==='y'?1:0,F.ax==='z'?1:0); q1.setFromAxisAngle(ax,(F.ax==='x'?-1:1)*doux(u)*Math.PI*2*F.tours); M.quaternion.multiply(q1);
+      M.position.addScaledVector(CA.n,Math.sin(u*Math.PI)*F.saut); if(F.ax==='y'&&Math.random()<.35*fum)fumer(G.p,G.q,false); G.etat='figure'; }
+    /* LA NITRO DU DÉPART : l'heure où il appuie (horloge du serveur), une fois l'heure du GO connue */
+    if(!t0)return;
+    const L3=f.L1+2000;
+    if(!G.chD)G.chD=tp.d==='parfait'?L3+60+G.chR*280:tp.d==='bon'?L3+800+G.chR*Math.max(300,t0-L3-1300):tp.d==='faux'?f.L1+200+G.chR*1500:-1;
+    const cale=tp.d==='faux'&&h>=L3-100; /* le burnout tenu jusqu'au 3e feu : il cale (la règle du joueur, 0,1 s de grâce) */
+    let cab=0;
+    if(G.chD>0&&h>=G.chD&&!cale){ const ch=tp.d==='faux'?.75:borne((h-G.chD)/(D.CHAUFFE_S*1000));
+      cab=(.02+.035*ch)+Math.sin(now*.041+G.ib)*(.006+.012*ch);
+      M.position.addScaledVector(CA.b,Math.sin(now*.083+G.ib*1.7)*.035*ch);
+      if(Math.random()<dt*(3+8*ch)*fum)fumer(G.p,G.q,tp.d==='faux'); G.etat=tp.d==='faux'?'burnout':'chauffe'; }
+    if(cale){ const t=now/1000+G.ib*.37;
+      M.position.addScaledVector(CA.b,Math.sin(t*13)*.45); q1.setFromAxisAngle(CA.n,Math.sin(t*9.5)*.16); M.quaternion.premultiply(q1); cab=Math.sin(t*23)*.025;
+      if(Math.random()<dt*12*fum)fumer(G.p,G.q,true); G.etat='cale'; }
+    if(cab){ q1.setFromAxisAngle(ax.set(1,0,0),-cab); M.quaternion.multiply(q1); if(cab>0)M.position.addScaledVector(CA.n,cab*2.2); /* le nez se lève, l'arrière reste sur la route */ }
+  };
+  /* juste après son lâcher (la course tourne, MULTI.montrer le pose) : le cabré et la fumée du départ ; rend la hauteur à ajouter. Le cabré de l'image d'avant
+     est d'abord retiré (MULTI.montrer ne fait que rejoindre l'orientation reçue, il ne la recopie pas). */
+  D.botElan=function(G,M,h,t0){
+    if(G.qxOn){ M.quaternion.multiply(q2.copy(G.qx).invert()); G.qxOn=false; }
+    const tp=G.tp; if(!tp)return 0;
+    const u=(h-(t0+G.ret))/650; G.etat=u>=1?'parti':'elan'; if(u<0||u>=1)return 0;
+    const k=tp.d==='parfait'?1:tp.d==='bon'?.55:0;
+    if(!G.elanFait){ G.elanFait=true; if(k||tp.d==='faux')for(let i=0;i<(k?2:1);i++)fumer(M.position,M.quaternion,true); }
+    if(!k)return 0;
+    const a=.2*k*Math.sin(Math.min(1,u*2.2)*Math.PI*.5)*(1-doux(u)); /* monte vite, retombe en 0,65 s */
+    G.qx.setFromAxisAngle(ax.set(1,0,0),-a); M.quaternion.multiply(G.qx); G.qxOn=true;
+    if(Math.random()<.5*k)fumer(M.position,M.quaternion,false);
+    return a*2.2;
   };
 
   /* ----- LA GRILLE : ma caisse sur sa case, les autres sur les leurs ----- */
@@ -340,10 +426,12 @@ MULTI.D=(function(){
       if(j){ A.pseudo=j.pseudo; A.bot=j.bot; if(!(A.bot&&A.classe))A.voiture=j.voiture; } /* un bot à classe garde la voiture choisie par multi-coeur */
       if(!A.maille)try{ A.maille=MULTI.maille(A); }catch(e){ A.maille=null; }
       const G={id:id,bot:!!A.bot,ib:A.bot?ib++:0,p:V(),q:new THREE.Quaternion(),off:null,mis:V(),apres:null,fini:false,fig:null};
-      const o={position:G.p,quaternion:G.q}; poser(o,D.S_CAR-(D.rangs[id]||0)*D.RANG,D.places[id]); D.grille[id]=G; });
-    /* les rivaux des gros plans : deux autres (les humains d'abord) */
+      const o={position:G.p,quaternion:G.q}; poser(o,D.S_CAR-(D.rangs[id]||0)*D.RANG,D.places[id]); D.grille[id]=G;
+      if(G.bot)try{ D.botTemperament(G,id,A); }catch(e){ G.tp=null; G.ret=(G.ib+1)*D.DEC; } });
+    /* les rivaux des gros plans : deux autres (les humains d'abord ; parmi les bots, (13/12) ceux qui font des figures d'abord : le gros plan en montre une) */
     const autres=ordre.filter(function(id){ return id!==moi; });
-    D.rivaux=autres.filter(function(id){ return !D.grille[id].bot; }).concat(autres.filter(function(id){ return D.grille[id].bot; })).slice(0,2);
+    const sansFig=function(id){ const T=D.grille[id].tp; return T&&T.f==='jamais'?1:0; };
+    D.rivaux=autres.filter(function(id){ return !D.grille[id].bot; }).concat(autres.filter(function(id){ return D.grille[id].bot; }).sort(function(a,b){ return sansFig(a)-sansFig(b); })).slice(0,2);
     try{ D.decor=D.batir(); scene.add(D.decor); }catch(e){ console.warn('ligne de départ : décor',e); D.decor=null; }
     D.dom(true);
   };
@@ -542,19 +630,20 @@ MULTI.D=(function(){
 
     /* --- les autres --- */
     for(const id in D.grille){ const G=D.grille[id], A=MULTI.autres[id]; if(!A||!A.maille)continue; const M=A.maille;
-      if(avant||(!A.vu&&!G.off&&h<t0+4000)){
-        /* sur sa case (pas encore d'état reçu) : posée, un frisson de moteur ; un bot fait sa figure pendant son gros plan */
+      /* (13/12) un bot reste sur sa case jusqu'à SON lâcher (G.ret, son tempérament) : avant, il y restait par le décalage de la glissade, sans rien faire */
+      if(avant||(G.bot&&G.tp&&h<t0+G.ret)||(!A.vu&&!G.off&&h<t0+4000)){
+        /* sur sa case : posée, un frisson de moteur ; un bot y vit son tempérament (figures, chauffe, faux départ : D.botCase) */
         M.position.copy(G.p); M.quaternion.copy(G.q); M.visible=A.vivant!==false;
         M.position.addScaledVector(CA.n,Math.abs(Math.sin(now*.038+G.ib))*.02);
-        if(avant&&G.bot&&D.plan&&D.plan.p.carte!=null&&D.rivaux[D.plan.p.carte]===id){ const u=borne((D.plan.u-.18)/.7); if(u>0&&u<1){ const k=hache(id)%3,F=FIGS[k];
-          ax.set(F.ax==='x'?1:0,F.ax==='y'?1:0,F.ax==='z'?1:0); q1.setFromAxisAngle(ax,(F.ax==='x'?-1:1)*doux(u)*Math.PI*2*F.tours); M.quaternion.multiply(q1); M.position.addScaledVector(CA.n,Math.sin(u*Math.PI)*F.saut); } }
+        if(G.bot)try{ D.botCase(G,M,h,t0,f,now,dt,avant); }catch(e){}
         G.apres=null; continue; }
-      if(G.bot&&!G.fini){ /* le bot glisse de sa case vers sa trace, après son départ (le serveur les lâche un par un, toutes les 0,35 s) */
+      if(G.bot&&!G.fini){ /* le bot glisse de sa case vers sa trace, après son lâcher (G.ret : son tempérament ; un serveur d'avant, toutes les 0,35 s) */
         if(G.apres&&M.position.equals(G.apres))M.position.sub(G.mis); /* l'image précédente n'a pas été reposée par MULTI.montrer : on retire notre décalage */
         if(!G.off){ G.off=V().subVectors(G.p,M.position); if(G.off.lengthSq()>900)G.off.set(0,0,0); }
-        const w=1-doux((h-(t0+(G.ib+1)*D.DEC))/D.GLISSE);
-        if(w<=0){ G.fini=true; G.apres=null; continue; }
-        G.mis.copy(G.off).multiplyScalar(w); M.position.add(G.mis); G.apres=M.position.clone(); }
+        let lev=0; try{ lev=D.botElan(G,M,h,t0); }catch(e){}
+        const w=1-doux((h-(t0+(G.ret!=null?G.ret:(G.ib+1)*D.DEC)))/D.GLISSE);
+        if(w<=0&&!lev){ G.fini=true; G.apres=null; continue; }
+        G.mis.copy(G.off).multiplyScalar(Math.max(0,w)).addScaledVector(CA.n,lev); M.position.add(G.mis); G.apres=M.position.clone(); }
     }
 
     /* --- le décor : feux, drapeaux, confettis, fumée --- */
@@ -723,7 +812,8 @@ MULTI.D=(function(){
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
-      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,elan:+(+startBoostT).toFixed(2)};
+      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,elan:+(+startBoostT).toFixed(2),
+      bots:Object.keys(D.grille).filter(function(id){ return D.grille[id].bot&&D.grille[id].tp; }).map(function(id){ const G=D.grille[id],T=G.tp; return D.nom(id,'?')+' '+T.d+'/'+T.f+' lâché à '+T.r+' ms'+(T.serveur?'':' (tiré ici)')+' · figures '+G.figN+(G.etat?' · '+G.etat:''); })};
   };
   window.dbgDepartFige=function(t){ D.figeT=(t==null?null:+t); return D.figeT; }; /* fige la présentation à t secondes (les captures) ; sans argument : la relâche */
   window.dbgDepartSans=function(q,on){ if(q==='air'){ D.dbgSansAir=!!on; return q; } if(q==='eclat')return D.decor?D.eclat(D.decor,+on):null; if(!D.decor)return null; if(q==null){ const r=[]; D.decor.children.forEach(function(c,i){ r.push(i+':'+c.type+(c.name?' '+c.name:'')+' v'+(+c.visible)); if(c===D.repere)c.children.forEach(function(k,j){ r.push(' '+i+'.'+j+':'+k.type+' v'+(+k.visible)); }); }); return r; }
