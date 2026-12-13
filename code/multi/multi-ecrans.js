@@ -727,7 +727,7 @@ MULTI.choix=null;
     if(duel&&!E.duelDit){ E.duelDit=true; E.grand('DUEL FINAL','#ffd75e'); MULTI.appel('duel',l.map(function(x){ return x.id; })); }
     /* (36) celui qui me colle : une flèche en bas de l'écran, son nom et l'écart, sous 30 m */
     E.derriere(l,iMoi);
-    E.calerCarte();
+    { const n0=performance.now(); if(n0-(E._carteA||0)>1000){ E._carteA=n0; E.calerCarte(); } } /* (13/12, OPTIMISATION MULTI 3) une fois par seconde, comme calerHud : la mesure refaisait la mise en page 4 fois par seconde */
   };
   E.derriere=function(l,iMoi){
     let D=el('muDerr'); if(!D){ D=document.createElement('div'); D.id='muDerr'; D.className='muDerr'; R.appendChild(D); }

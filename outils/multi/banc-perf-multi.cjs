@@ -77,6 +77,9 @@ async function main(){
     if(opt.qui){const par={};for(const nd of prof.nodes)for(const c of (nd.children||[]))par[c]=nd.id;const ch={};
       for(const id in cnt){const nd=parId[id];if(nd.callFrame.functionName!==opt.qui)continue;let p=par[id],k='';for(let j=0;j<4&&p!=null;j++){const cf=parId[p].callFrame;k+=(cf.functionName||'?')+':'+(cf.lineNumber+1)+' < ';p=par[p];}ch[k]=(ch[k]||0)+cnt[id];}
       res.qui=Object.entries(ch).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>[k,Math.round(v/1000/s*10)/10]);}
+    /* (13/12, OPTIMISATION MULTI 3) --inclus=MULTI.image,loop : le temps TOTAL passé dans ces fonctions et tout ce qu'elles appellent (ms/s), chaque échantillon compté une fois */
+    if(opt.inclus){const par={};for(const nd of prof.nodes)for(const c of (nd.children||[]))par[c]=nd.id;res.inclus={};
+      for(const nom of String(opt.inclus).split(',')){let tot=0;for(const id in cnt){let p=+id,dedans=false;while(p!=null){if(parId[p].callFrame.functionName===nom){dedans=true;break;}p=par[p];}if(dedans)tot+=cnt[id];}res.inclus[nom]=Math.round(tot/1000/s*10)/10+' ms/s';}}
     res.profil=Object.entries(self).filter(([k])=>!/^\((idle|program|garbage collector)\)/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([k,v])=>[k,Math.round(v/1000/s*10)/10+' ms/s']);}
   fs.writeFileSync(path.join(SORTIE,TAG+'.json'),JSON.stringify(res,null,1));
   console.log(JSON.stringify(res,null,1));
