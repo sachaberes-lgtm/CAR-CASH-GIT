@@ -63,6 +63,7 @@ setTimeout(()=>{console.log('DÉLAI DÉPASSÉ');process.exit(3);},11*60*1000);
   res.ombres={};
   for(let k=0;k<12;k++){await dort(1500);try{const o=await ev(ombre);Object.assign(res.ombres,o);}catch(e){console.log('sonde',e.message);break;}}
   for(const v in res.ombres)console.log('OMBRE voiture',v,res.ombres[v].n,JSON.stringify(res.ombres[v].ombres));
+  try{console.log('MANDATAIRES multi',JSON.stringify(await ev('window.dbgMobaOmbre().multi')));}catch(e){console.log('MANDATAIRES ?',e.message);}
   if(OMBRE_SEULE)process.exit(0);
   try{await ev("window.dbgAuto(true,400)");}catch(e){}
   t1=Date.now();while(Date.now()-t1<90000){phase=await ev(etat);if(/:fin$/.test(phase))break;await dort(500);}
