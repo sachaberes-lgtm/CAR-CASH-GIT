@@ -1,7 +1,7 @@
 # Débogage du mode multi (SURVIVANT), 3e passe — 13/12/2026
 
 Demande de Sacha : « lance une grosse session de debugging ultime pour le mode multi ; Vercel et mobile doivent avoir les changements ».
-Branche : `debug-multi-3`, partie d'`origin/main` 95bb09ad5 (v1731), avec `main` 06f5638f2 (v1732) fusionné. Version du cache : **v1733**.
+Branche : `debug-multi-3`, partie d'`origin/main` 95bb09ad5 (v1731), avec `main` 06f5638f2 (v1732) puis 5868ae58b (bots-realistes, v1733) fusionnés. Version du cache : **v1734**.
 Worktree : `C:\code\CASH-CAR-debug-multi-3`.
 
 ## Méthode
@@ -48,6 +48,13 @@ Worktree : `C:\code\CASH-CAR-debug-multi-3`.
   (`z-index:6`). Avant, on le voyait mais le toucher tombait sur le panneau.
 - **Bancs** (`outils/multi/banc-tel-survivant.cjs`, `banc-deux-joueurs.cjs`) : Chrome et l'arrêt des processus marchent sous Windows.
 
+## Tests après les corrections
+- En vrai jeu sans écran : reprise 10/10, regles 9/9, lien-muet 5/5, depart-nitro 11/11, clients-reels 13/13, chocs-reels 9/9.
+- Banc téléphone, portrait et paysage : 0 erreur de page, 0 erreur de console. Nouveau contrôle : le doigt posé sur NITRO au 3e feu et tenu
+  jusqu'après le GO donne bien la nitro en course (`nitro:true`, départ parfait). Elle s'éteint quand on relâche.
+- Banc deux joueurs : coupure de 7 s, reprise en 0,3 s. Les deux joueurs voient la fin et le menu.
+- Le banc téléphone défile maintenant jusqu'à un bouton sous le pli avant de le taper. Sur l'écran de fin, la ligne DÉFI RÉUSSI pousse ACCUEIL sous le pli.
+
 ## Vérifié, pas un bug
 - `contrat` : « des rivaux reviennent » a échoué 1 fois sur 2. C'est un tirage (40 % pris dans 20 identités), vert au 2e passage.
 - `clients-reels` : « mort annoncée en moins de 300 ms » a pris 2,7 s. Le jeu sans écran était gelé par le processeur à 97 % (l'évolution ML tournait).
@@ -63,3 +70,10 @@ Worktree : `C:\code\CASH-CAR-debug-multi-3`.
 - **Mise à jour à chaud de l'app** (`node app-ios/publier-maj.js --envoyer`) : pas envoyée. Il faut le OUI de Sacha. Sinon, l'app aura ces corrections au prochain build envoyé à Apple.
 - **Podium du 2e et du 3e** : il est gardé (pistes 60). Mais un commentaire de `multi-sons.js` dit « le podium ne se joue plus que quand je gagne ».
   À trancher.
+
+## Après la fusion de `bots-realistes` (v1734)
+- reprise 10/10, chocs-reels 9/9, banc téléphone portrait : 0 erreur, nitro tenue au GO OK, retour à l'accueil depuis la fin OK.
+- `bots-traces` : « caisse affichée ↔ trace : p95 sous 1,5 m » rate (p95 2 m). **Il rate aussi sur `main` 5868ae58b sans mes corrections** (p95 2,34 m,
+  mesuré dans un worktree témoin) : ce n'est pas cette passe. Les max de 46 à 80 m sont les bots qui glissent de leur case vers leur trace au départ.
+  À regarder avec la session `bots-realistes`.
+- `clients-reels` : « mort annoncée en moins de 300 ms » rate selon la charge du PC (médiane 0-1 ms, un pic de 1,5 à 5,5 s) ; vert une fois sur trois.
