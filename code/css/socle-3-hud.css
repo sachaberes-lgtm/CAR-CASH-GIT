@@ -270,6 +270,22 @@
   body.touch #nitroBar::after{inset:3px;border-radius:9px;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat!important;
     background-size:300% 100%!important;animation:nbReflet 3.6s ease-in-out infinite}
   @keyframes nbReflet{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
+  /* ===== LE REFLET DE LA NITRO EN TRANSLATEX (2026-12-13, optimisation ultime · AUDIT-PERF-SOLO piste 3) =====
+     Les reflets du flow et les rayures de l'air infini glissent déjà en transform (html.han). Restait celui-ci : #nitroBar::after, nbReflet 3,6 s en
+     background-position, une repeinte du HUD à CHAQUE image de toute la course dès le palier 2. Sur le téléphone (TEL_NATIF → html.hudGlisse, cadence.js),
+     le MÊME dégradé est peint une fois sur .hgNb::before, de la taille de son image d'origine (300 % de la boîte), et glisse en translateX, coupé par .hgNb
+     (la boîte de l'::after : inset 3 px, angles droits comme le veut charte-4) : position p % → décalage −2p·W, soit 150 % → −100 % du calque et
+     −50 % → +⅓, mêmes temps, même courbe (les images clés hanFlowReflet du flow, socle-4-aura.css). .hgNb est le dernier enfant de #nitroBar : il se
+     peint où se peignait l'::after. Au repos (paliers 0-1, « Réduire les animations ») : le calque à 0, la bande hors de la boîte, comme avant.
+     Les gels du HUD endormi (.hudDortP, cible = .hgNb) et du téléphone brûlant (interface-opti.css §8) le suivent. `?sans=hudglisse` = avant. */
+  #nitroBar>.hgNb{display:none}
+  html.hudGlisse body.touch #nitroBar::after{animation:none!important;background:none!important}
+  html.hudGlisse body.touch #nitroBar>.hgNb{display:block;position:absolute;inset:3px;overflow:hidden;pointer-events:none;border-radius:0}
+  html.hudGlisse body.touch #nitroBar>.hgNb::before{content:'';position:absolute;left:0;top:0;bottom:0;width:300%;will-change:transform;
+    background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat;background-size:100% 100%;
+    animation:hanFlowReflet 3.6s ease-in-out infinite}
+  html[data-palier="0"].hudGlisse body.touch #nitroBar>.hgNb::before,html[data-palier="1"].hudGlisse body.touch #nitroBar>.hgNb::before{animation:none!important}
+  @media (prefers-reduced-motion:reduce){html.hudGlisse body.touch #nitroBar>.hgNb::before{animation:none!important}}
   body.touch #nitroR,body.touch #nitroX{position:relative;transition:width .14s linear!important}
   body.touch #nitroR::after{content:'';position:absolute;right:-2px;top:-3px;bottom:-3px;width:6px;border-radius:3px;background:var(--au0);box-shadow:0 0 10px #ffb35c,0 0 18px var(--nS)}
   body.touch #nitroR[style*="width: 0%"]::after{display:none}

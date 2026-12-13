@@ -284,6 +284,7 @@ const HCC_IDS=['launchLogo','launchGlow','cloudFx','gFade','flash','flash9','flo
 if(HCC.ok)try{document.documentElement.classList.add('hudCouches');}catch(e){}
 /* LES VOILES AU TIERS (2026-11-17, qualité · voiles) : les voiles plein écran en dégradé (vignette de vitesse, voile du haut, annonce, nuage) peints au tiers et agrandis ×3 (css/interface-opti.css §7). Vrai téléphone ; ?sans=voiles */
 if(TEL_NATIF&&!/[?&]sans=[^&]*voiles/.test(location.search))try{document.documentElement.classList.add('voiles');}catch(e){}
+if(TEL_NATIF&&!/[?&]sans=[^&]*hudglisse/.test(location.search))try{document.documentElement.classList.add('hudGlisse');}catch(e){} /* (2026-12-13, AUDIT-PERF-SOLO piste 3) le reflet de la barre nitro glisse en transform : socle-3-hud.css */
 if(TEL_NATIF&&/[?&]plus=[^&]*voilesombres/.test(location.search))try{document.documentElement.classList.add('voilesOmbres');}catch(e){} /* les lueurs en ombre interne au tiers : écart 6-9/255 sur leur flou, éteint (?plus=voilesombres) */
 const VOILES_GL=TEL_NATIF&&/[?&]plus=[^&]*voilesgl/.test(location.search); /* piste d : la vignette de vitesse dans la passe de sortie WebGL (boucle-6-hud.js, triptyque-bloom.js) ; ÉTEINT : elle passe sous les traits de vitesse */
 /* peut-on voiler e ? (pt : contrôler aussi qu'il ne prend aucun toucher — seulement à la pose : pointer-events ne change pas l'image) */
@@ -381,10 +382,15 @@ function hcoCherche(){for(let i=0;i<HCC_IDS.length;i++){const e=document.getElem
   if(HCC.hud)for(let i=0;i<HCC.hud.children.length;i++){const e=HCC.hud.children[i];if(!/^(triade|cashHud|money|feverGlow)$/.test(e.id)&&HCC.el.indexOf(e)<0)hcoAjoute(e);}}
 /* la pose étalée : K éléments par passage, au tour par tour ; toutes les lectures d'abord, puis les écritures */
 const HCO_POSE=[];
+/* ===== LA POSE 1×/S SUR TÉLÉPHONE (2026-12-13, optimisation ultime · AUDIT-PERF-SOLO piste 5) =====
+   Toutes les 300 ms, la pose relisait getComputedStyle + getAnimations après les écritures du HUD : un recalcul de style forcé 3,3×/s.
+   Sur le téléphone (TEL_NATIF), 1×/s, comme hudDortTick. Le réveil ne change pas (l'observateur lève le voile tout de suite, la relecture
+   des réveillés reste à 100 ms) : un élément devenu invisible garde seulement sa couche jusqu'à 1 s de plus, aucun pixel ne change. `?sans=hcclent` = avant. */
+const HCO_LENT=(TEL_NATIF&&!/[?&]sans=[^&]*hcclent/.test(location.search))?1000:300;
 function hcoTick(now){if(!HCC.el)hcoInit();
   if(!started||garageOn){if(HCC.poses)hccLeveTout();HCO.der=now;return;}
   const dt=now-HCO.der;HCO.der=now;
-  if(now-HCC.scan<(HCO.file.size?100:300))return; /* des voiles viennent de tomber : on les relit plus tôt */
+  if(now-HCC.scan<(HCO.file.size?100:HCO_LENT))return; /* des voiles viennent de tomber : on les relit plus tôt */
   if((dt>70||performance.now()-now>10)&&HCO.suite<4){HCO.sautes++;HCO.suite++;return;} /* image longue (ou déjà chargée) : on repasse à la suivante — au plus 4 fois de suite */
   HCO.suite=0;
   HCC.scan=now;HCO.passes++;

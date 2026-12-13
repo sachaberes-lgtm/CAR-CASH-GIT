@@ -1395,6 +1395,22 @@ html.pcClavier:not(.colonne){--ccT:6px;--ccB:8px;--ccL:16px;--ccR:16px} /* (2026
   body.touch #nitroBar::after{inset:3px;border-radius:9px;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat!important;
     background-size:300% 100%!important;animation:nbReflet 3.6s ease-in-out infinite}
   @keyframes nbReflet{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
+  /* ===== LE REFLET DE LA NITRO EN TRANSLATEX (2026-12-13, optimisation ultime · AUDIT-PERF-SOLO piste 3) =====
+     Les reflets du flow et les rayures de l'air infini glissent déjà en transform (html.han). Restait celui-ci : #nitroBar::after, nbReflet 3,6 s en
+     background-position, une repeinte du HUD à CHAQUE image de toute la course dès le palier 2. Sur le téléphone (TEL_NATIF → html.hudGlisse, cadence.js),
+     le MÊME dégradé est peint une fois sur .hgNb::before, de la taille de son image d'origine (300 % de la boîte), et glisse en translateX, coupé par .hgNb
+     (la boîte de l'::after : inset 3 px, angles droits comme le veut charte-4) : position p % → décalage −2p·W, soit 150 % → −100 % du calque et
+     −50 % → +⅓, mêmes temps, même courbe (les images clés hanFlowReflet du flow, socle-4-aura.css). .hgNb est le dernier enfant de #nitroBar : il se
+     peint où se peignait l'::after. Au repos (paliers 0-1, « Réduire les animations ») : le calque à 0, la bande hors de la boîte, comme avant.
+     Les gels du HUD endormi (.hudDortP, cible = .hgNb) et du téléphone brûlant (interface-opti.css §8) le suivent. `?sans=hudglisse` = avant. */
+  #nitroBar>.hgNb{display:none}
+  html.hudGlisse body.touch #nitroBar::after{animation:none!important;background:none!important}
+  html.hudGlisse body.touch #nitroBar>.hgNb{display:block;position:absolute;inset:3px;overflow:hidden;pointer-events:none;border-radius:0}
+  html.hudGlisse body.touch #nitroBar>.hgNb::before{content:'';position:absolute;left:0;top:0;bottom:0;width:300%;will-change:transform;
+    background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat;background-size:100% 100%;
+    animation:hanFlowReflet 3.6s ease-in-out infinite}
+  html[data-palier="0"].hudGlisse body.touch #nitroBar>.hgNb::before,html[data-palier="1"].hudGlisse body.touch #nitroBar>.hgNb::before{animation:none!important}
+  @media (prefers-reduced-motion:reduce){html.hudGlisse body.touch #nitroBar>.hgNb::before{animation:none!important}}
   body.touch #nitroR,body.touch #nitroX{position:relative;transition:width .14s linear!important}
   body.touch #nitroR::after{content:'';position:absolute;right:-2px;top:-3px;bottom:-3px;width:6px;border-radius:3px;background:var(--au0);box-shadow:0 0 10px #ffb35c,0 0 18px var(--nS)}
   body.touch #nitroR[style*="width: 0%"]::after{display:none}
@@ -9554,7 +9570,7 @@ html.portesHaut:not(.garLeo):not(.poki) body #garage#garage#garage.on.consoleCac
   <div id="cpInfo" class="panel">Prochaine voiture à <span id="cpDist"></span><div id="cpBar"><div id="cpFill"></div></div></div>
   <div id="feverGlow"></div>
   <div id="flash"></div>
-  <div id="nitroWrap"><div id="pwrChip"></div><div id="styleBar"><div id="styleFill"></div></div><div id="nitroLbl">NITRO (ESPACE)</div><div id="nitroBar"><div id="nitroR"></div><div id="nitroX"></div></div></div>
+  <div id="nitroWrap"><div id="pwrChip"></div><div id="styleBar"><div id="styleFill"></div></div><div id="nitroLbl">NITRO (ESPACE)</div><div id="nitroBar"><div id="nitroR"></div><div id="nitroX"></div><i class="hgNb"></i></div></div>
   <div id="msg"></div>
   <div id="trickBox"></div>
   <div id="chainHud"></div>
@@ -12241,7 +12257,8 @@ html.voilesOmbres #pwrFx{box-shadow:inset 0 0 calc(50px / 3) calc(8px / 3) var(-
       `animation-play-state` seulement : la classe retirée, tout repart, rien ne rejoue. Pas pendant le boost, ni « à sec », ni pendant l'éclat d'un gain (une animation à un coup
       resterait figée à sa 1re image). MESURÉ dans Chrome : −28 % de fil principal par image d'écran au processeur ×4, +20 % d'images au ×8. */
 html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas),html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas)::before,html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas)::after,
-html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas) #nitroR,html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas) #nitroX{animation-play-state:paused!important}
+html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas) #nitroR,html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas) #nitroX
+,html body.hudBrule #nitroBar.plein:not(.boost):not(.gain):not(.bas)>.hgNb::before{animation-play-state:paused!important} /* (2026-12-13) + le reflet glissé (html.hudGlisse, socle-3-hud.css) */
 </style>
 <style id="etalonnage">
 /* ===== L'ÉTALONNAGE (2026-11-07, Sacha : « fais une session de finition d'étalonnage pour que toutes les couleurs soient jolies entre elles et forment un jeu complet pensé pour mobile ») =====
@@ -68561,7 +68578,7 @@ const EC_FLG='....oo....|...owo....|..owwooooo|.owwwwwwwo|owwwwwwwwo|.owwwwwwwo|
 const EC_CHEV='oo......|owo.....|owwo....|oywwo...|.oywwo..|..oywwo.|...oywwo|..oywwo.|.oywwo..|oywwo...|owwo....|owo.....|oo......';
 function ecMiroir(G){return G.split('|').map(function(l){return l.split('').reverse().join('');}).join('|');}
 const EC={el:null,n:{},ph:'',g:'',gen:0,pos:{},calme:0,rel:0,j:-1,okL:0,okR:0};
-function ecK(){return Math.min(innerWidth,innerHeight)<500?5:6;} /* la taille d'un pixel du pouce : 120 × 140 sur un téléphone, 144 × 168 au-delà */
+function ecK(){return Math.min(ecW(),ecH())<500?5:6;} /* la taille d'un pixel du pouce : 120 × 140 sur un téléphone, 144 × 168 au-delà */
 function ecMonte(){
   if(EC.el&&EC.el.isConnected)return EC.el;
   const e=document.createElement('div');e.id='ecole';e.setAttribute('role','status');e.setAttribute('aria-live','polite');
@@ -68592,11 +68609,11 @@ function ecMonte(){
 function ecRetire(){if(EC.el){EC.el.remove();}EC.el=null;EC.n={};EC.ph='';EC.g='';}
 /* LE MOT GÉANT : lettre par lettre (--i : le retard de chaque lettre), sa taille selon sa longueur et la largeur de l'écran */
 function ecMot(el,mot,max){
-  mot=String(mot);const n=Math.max(4,mot.length),w=Math.min(innerWidth,780)-36;
+  mot=String(mot);const n=Math.max(4,mot.length),w=Math.min(ecW(),780)-36;
   el.style.fontSize=Math.max(18,Math.min(max,Math.floor(w/(n*1.06))))+'px';
   el.innerHTML=mot.split('').map(function(ch,i){return ch===' '?'<span class="l e"></span>':'<span class="l" style="--i:'+i+'">'+ch.replace(/[&<>]/g,'')+'</span>';}).join('');
   el.setAttribute('aria-label',mot);}
-function ecGrand(){return innerHeight>=520;} /* debout (ou un grand écran) : les grandes tailles ; couché sur un téléphone : on tient dans 390 px de haut */
+function ecGrand(){return ecH()>=520;} /* debout (ou un grand écran) : les grandes tailles ; couché sur un téléphone : on tient dans 390 px de haut */
 function ecProg(vient){ /* les six tuiles : faites (vert, coche), celle en cours (or), à venir (sombres) ; `vient` = celle qui vient de se remplir */
   if(!EC.n.e3Prog)return;
   EC.n.e3Prog.innerHTML=TUTO_ETAPES.map(function(x,j){return '<span class="e3Pp'+(j<TUTO.i?' ok':j===TUTO.i?' on':'')+(j===vient?' vient':'')+'">'+(j<TUTO.i?pxi('coche'):pxi(x.ico))+'</span>';}).join('');}
@@ -68613,39 +68630,55 @@ function ecGeste(E){
   ecPlace(true);}
 /* LES ENDROITS RÉELS DES COMMANDES : le volant (le stick sous le doigt, sinon le cercle en pointillés), le bouton NITRO, les flèches du pavé, la caisse à l'écran */
 const EC_V=new THREE.Vector3();
-function ecRect(id){const x=document.getElementById(id);if(!x)return null;const r=x.getBoundingClientRect();if(r.width<4||r.height<4)return null;return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};}
-function ecVolant(){
+/* ===== L'AUTO-ÉCOLE SANS MESURE 4×/S (2026-12-13, optimisation ultime · AUDIT-PERF-SOLO piste 7) =====
+   Pendant toute la leçon (la 1re course de chaque joueur), ecPlace relisait 4×/s getBoundingClientRect, getComputedStyle(…,'::after') et innerWidth,
+   après les écritures du HUD : un recalcul forcé à chaque fois. Sur le téléphone (TEL_NATIF) : la taille de l'écran vient de VP (tenu par resize),
+   les rectangles des commandes, du rappel et de la toile sont relus 1×/s au plus, et tout de suite quand l'étape change (ecPlace(true)), à un
+   redimensionnement, ou quand le doigt se pose ou se lève. Le suivi de la caisse reste à 4×/s, par projection. `?sans=ecolelente` = avant. */
+const EC_LENT=TEL_NATIF&&!/[?&]sans=[^&]*ecolelente/.test(location.search);
+const EC_MES={t:-1e9,m:new Map()};
+function ecMes(cle,f,a){if(!EC_LENT)return f(a);const n=performance.now();if(n-EC_MES.t>1000){EC_MES.m.clear();EC_MES.t=n;}
+  if(EC_MES.m.has(cle))return EC_MES.m.get(cle);const v=f(a);EC_MES.m.set(cle,v);return v;}
+function ecW(){return EC_LENT?VP.w:innerWidth;}
+function ecH(){return EC_LENT?VP.h:innerHeight;}
+function ecCv0(){return renderer.domElement.getBoundingClientRect();}
+function ecCv(){return ecMes('cv',ecCv0);}
+function ecRappel0(){try{return EC.el.querySelector('.e3Rappel').getBoundingClientRect().bottom;}catch(x){return 0;}}
+function ecRect(id){return ecMes(id,ecRect0,id);}
+function ecVolant(){return ecMes('vol',ecVolant0);}
+function ecRect0(id){const x=document.getElementById(id);if(!x)return null;const r=x.getBoundingClientRect();if(r.width<4||r.height<4)return null;return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};}
+function ecVolant0(){
   const st=document.getElementById('tStick'),sv=document.getElementById('tSteer');
   if(st&&+getComputedStyle(st).opacity>.05){const r=st.getBoundingClientRect();if(r.width>4)return {x:r.left+r.width/2,y:r.top+r.height/2};}
   if(sv){const r=sv.getBoundingClientRect(),a=getComputedStyle(sv,'::after'),w=parseFloat(a.width),h=parseFloat(a.height),l=parseFloat(a.left),tp=parseFloat(a.top);
     if(r.width>4&&a.content!=='none'&&isFinite(w)&&isFinite(l)&&isFinite(tp))return {x:r.left+l+w/2,y:r.top+tp+h/2};
     /* (2026-11-22, contrôle au doigt) #tSteer couvre TOUT l'écran : « 40 % de sa largeur » posait la piste sur la caisse (couché) et sur NITRO (gaucher). La zone du
        pouce qui conduit : 22 % de la largeur couché, 35 % debout — de l'autre côté en main gauche. */
-    if(r.width>4){const f=innerWidth>innerHeight&&innerHeight<=540?.22:.35;return {x:r.left+r.width*(document.body.classList.contains('gaucher')?1-f:f),y:r.top+r.height*(innerHeight>innerWidth?.8:.72)};}} /* debout, sous la caisse (à 72 % la piste barrait ses feux) */
-  return {x:innerWidth*.3,y:innerHeight*.76};}
+    if(r.width>4){const f=ecW()>ecH()&&ecH()<=540?.22:.35;return {x:r.left+r.width*(document.body.classList.contains('gaucher')?1-f:f),y:r.top+r.height*(ecH()>ecW()?.8:.72)};}} /* debout, sous la caisse (à 72 % la piste barrait ses feux) */
+  return {x:ecW()*.3,y:ecH()*.76};}
 function ecCaisse(){
-  try{EC_V.copy(carGroup.position).project(camera);const r=renderer.domElement.getBoundingClientRect();
+  try{EC_V.copy(carGroup.position).project(camera);const r=ecCv();
     if(EC_V.z<1&&isFinite(EC_V.x))return {x:r.left+(EC_V.x+1)/2*r.width,y:r.top+(1-EC_V.y)/2*r.height};}catch(x){}
-  return {x:innerWidth/2,y:innerHeight*.62};}
+  return {x:ecW()/2,y:ecH()*.62};}
 function ecTrans(el,x,y,cle){const k=Math.round(x)+','+Math.round(y);if(EC.pos[cle]===k)return;EC.pos[cle]=k;el.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';}
 function ecPlace(force){
-  if(!EC.el||!EC.g)return;if(force)EC.pos={};
+  if(!EC.el||!EC.g)return;if(force){EC.pos={};EC_MES.t=-1e9;} /* (piste 7) tout est remesuré */
   const g=EC.g,e=EC.el;
   const C=ecCaisse();
   /* DÉCOLLE : vers le bord le plus proche de la caisse à l'écran ; les chevrons restent dans l'écran */
-  if(force||!EC.bd){EC.bd=C.x>=innerWidth/2?1:-1;e.classList.toggle('bG',EC.bd<0);e.style.setProperty('--sgn',EC.bd);} /* fixé à l'entrée de l'étape : le pouce ne change pas de sens en route */
+  if(force||!EC.bd){EC.bd=C.x>=ecW()/2?1:-1;e.classList.toggle('bG',EC.bd<0);e.style.setProperty('--sgn',EC.bd);} /* fixé à l'entrée de l'étape : le pouce ne change pas de sens en route */
   const bd=EC.bd;
-  const cx=g==='bord'?(bd>0?Math.min(C.x,innerWidth-225):Math.max(C.x,225)):C.x;
+  const cx=g==='bord'?(bd>0?Math.min(C.x,ecW()-225):Math.max(C.x,225)):C.x;
   /* VOLE / POSE-TOI : les chevrons au-dessus de la caisse ne montent jamais sur le rappel (une caisse haute à l'écran les y poussait) */
   let cy=g==='bord'?C.y-50:C.y,cxv=cx;
-  if(g==='vole'||g==='pose'){let rb=0;try{const r=EC.el.querySelector('.e3Rappel').getBoundingClientRect();rb=r.bottom;}catch(x){}
+  if(g==='vole'||g==='pose'){const rb=ecMes('rap',ecRappel0);
     /* (2026-11-22, contrôle au doigt) POSE-TOI : les chevrons montrent LA ROUTE (le point de bitume le plus proche, projeté à l'écran), plus « le bas de l'écran » :
        pour le débutant qui vole à côté, ils pointaient le vide. Au-dessus du bitume (ou sans radar) : vers le bas, comme avant. Par pas de 15°. */
     let ang=90;
     if(g==='pose'){try{const bi=tryLand._bi;
       if(mode==='fall'&&curNear&&bi>=0&&Nn[bi]&&B[bi]&&(Math.abs(curLatOff)>ROAD_HALF||curHOff<0)){
         EC_V.copy(fallPos).addScaledVector(Nn[bi],-curHOff).addScaledVector(B[bi],-curLatOff).project(camera);
-        const r=renderer.domElement.getBoundingClientRect(),dx=r.left+(EC_V.x+1)/2*r.width-C.x,dy=r.top+(1-EC_V.y)/2*r.height-C.y;
+        const r=ecCv(),dx=r.left+(EC_V.x+1)/2*r.width-C.x,dy=r.top+(1-EC_V.y)/2*r.height-C.y;
         if(EC_V.z<1&&isFinite(dx)&&isFinite(dy)&&dx*dx+dy*dy>900)ang=Math.round(Math.atan2(dy,dx)*180/Math.PI/15)*15;}}catch(x){}
       const a0=EC.ang==null||force?90:EC.ang;EC.ang=a0+((((ang-a0)%360)+540)%360-180); /* le plus court chemin : jamais un tour complet pour 15° */
       if(EC.pos.an!==EC.ang){EC.pos.an=EC.ang;e.style.setProperty('--ang',EC.ang+'deg');}}
@@ -68654,15 +68687,15 @@ function ecPlace(force){
     const droit=g==='vole'||ang===90;
     /* (2026-11-22, finitions) l'ORDINATEUR au clavier aussi : la caisse y est grande, les chevrons tombaient dessus et mordaient la consigne — à côté d'elle, d'un cinquième de la fenêtre */
     const pc=!tutoTouche();
-    if((!ecGrand()||pc)&&droit){const N0=ecRect('tNitro');cxv=C.x+(N0&&N0.x<innerWidth/2?1:-1)*(pc?Math.max(150,innerWidth*.2):Math.min(150,innerWidth*.2));cy=Math.max(cy,rb+(g==='vole'?(pc?215:200):(pc?255:240)));}
+    if((!ecGrand()||pc)&&droit){const N0=ecRect('tNitro');cxv=C.x+(N0&&N0.x<ecW()/2?1:-1)*(pc?Math.max(150,ecW()*.2):Math.min(150,ecW()*.2));cy=Math.max(cy,rb+(g==='vole'?(pc?215:200):(pc?255:240)));}
     else if(droit)cy=Math.max(cy,rb+(g==='vole'?185:245));}
   if(!tutoTouche()){ecTrans(EC.n.e3Chevs,cxv,cy,'ch');return;} /* au clavier : les touches ont leur place fixe (CSS), seules les traînées suivent la caisse */
-  const S=ecVolant(),N=ecRect('tNitro')||{x:innerWidth-70,y:innerHeight-90,w:90,h:90};
-  const k=ecK();let demi=Math.max(60,Math.min(ecGrand()?150:104,innerWidth*.28)); /* (2026-11-22) couché sur un téléphone : 104 (120 : la flèche du côté de la caisse, qui bat de 8 px, mordait encore sa boîte de 6 px — mesuré) */
+  const S=ecVolant(),N=ecRect('tNitro')||{x:ecW()-70,y:ecH()-90,w:90,h:90};
+  const k=ecK();let demi=Math.max(60,Math.min(ecGrand()?150:104,ecW()*.28)); /* (2026-11-22) couché sur un téléphone : 104 (120 : la flèche du côté de la caisse, qui bat de 8 px, mordait encore sa boîte de 6 px — mesuré) */
   /* (2026-11-22, finitions) LA PISTE TIENT ENTIÈRE DANS L'ÉCRAN, FLÈCHES COMPRISES : on bornait le RAIL à 12 px du bord, mais ses flèches sont posées 9 cases plus loin et battent de
      8 px (.e3Fl) — celle du côté du bord sortait de l'écran (debout : x −21 ; gaucher : 427 sur 390). La place libre : de 8 px du bord à 8 px du bord, moins le bouton NITRO s'il
      est à la hauteur de la piste ; si elle manque, c'est le rail qui raccourcit (la course du pouce avec lui), jamais une flèche qui sort. */
-  const fl=k*9+8;let lo=8,hi=innerWidth-8;
+  const fl=k*9+8;let lo=8,hi=ecW()-8;
   if(N.y+N.h/2>S.y-k*5&&N.y-N.h/2<S.y+k*5){if(N.x>S.x)hi=Math.min(hi,N.x-N.w/2-8);else lo=Math.max(lo,N.x+N.w/2+8);}
   demi=Math.max(36,Math.min(demi,(hi-lo)/2-fl));
   e.style.setProperty('--k',k);e.style.setProperty('--nw',Math.round(Math.max(60,Math.min(130,N.w)))+'px');
@@ -68673,9 +68706,9 @@ function ecPlace(force){
   /* le volant ne déborde jamais de l'écran : la piste reste entière, le pouce à l'intérieur */
   const sx=Math.max(lo+demi+fl,Math.min(hi-demi-fl,S.x));
   /* NITRO d'un côté ou de l'autre (le mode gaucher le met à gauche) : le pouce arrive du côté de l'écran, la jauge et le ×2 restent dans l'écran */
-  const nD=N.x>innerWidth/2;e.classList.toggle('nD',nD);e.classList.toggle('nG',!nD);
-  e.classList.toggle('mG',M===N?!nD:S.x<innerWidth/2); /* le pouce vient du côté de SA commande : la paume vers ce bord (le dessin se retourne) */
-  e.style.setProperty('--jx',Math.round(Math.max(14-N.x,Math.min(-62,innerWidth-14-N.x-124)))+'px');
+  const nD=N.x>ecW()/2;e.classList.toggle('nD',nD);e.classList.toggle('nG',!nD);
+  e.classList.toggle('mG',M===N?!nD:S.x<ecW()/2); /* le pouce vient du côté de SA commande : la paume vers ce bord (le dessin se retourne) */
+  e.style.setProperty('--jx',Math.round(Math.max(14-N.x,Math.min(-62,ecW()-14-N.x-124)))+'px');
   ecTrans(EC.n.e3Piste,sx,S.y,'pi');
   ecTrans(EC.n.e3Main,g==='glisse'||g==='bord'||g==='pose'?sx:M.x,M.y,'ma');
   ecTrans(EC.n.e3Nit,N.x,N.y,'ni');
@@ -68833,8 +68866,8 @@ function tutoTick(dt){
   if(EC.ph==='bravo'||EC.ph==='fin')return;
   /* (2026-11-07) LE POUCE S'EFFACE PENDANT LE GESTE : le doigt est sur le volant ou NITRO → le grand pouce s'estompe ; 0,8 s sans rien faire → il revient */
   {const j=!!((typeof TCTL!=='undefined'&&TCTL.act)||nitroOn||Math.abs(steer)>.05);
-    if(j){EC.calme=0;if(!EC.el.classList.contains('joue'))EC.el.classList.add('joue');}
-    else if(EC.el.classList.contains('joue')){EC.calme+=dt;if(EC.calme>.8)EC.el.classList.remove('joue');}}
+    if(j){EC.calme=0;if(!EC.el.classList.contains('joue')){EC.el.classList.add('joue');EC_MES.t=-1e9;}} /* (piste 7) le doigt se pose : le stick a bougé, on remesure */
+    else if(EC.el.classList.contains('joue')){EC.calme+=dt;if(EC.calme>.8){EC.el.classList.remove('joue');EC_MES.t=-1e9;}}}
   EC.mT=(EC.mT||0)+dt;if(EC.mT>.25){EC.mT=0;ecPlace(false);} /* le calque suit ses commandes (rotation, clavier qui sort, réglage COMMANDES) et la caisse */
   /* (2026-09-26, audit UX) aux deux premières étapes, une sortie de route (plus d'une demi-seconde en l'air) remet la caisse sur la piste tout de suite, en DISANT
      pourquoi — mais (2026-10-14) jamais un reproche avant le premier geste du joueur, ni dans les 3 premières secondes d'une étape. */
@@ -77142,11 +77175,14 @@ const skullTex=(function(){
 const skulls=[];
 const bills=[];
 let billT=0;
+const BILL_V=new THREE.Vector3(); /* (2026-12-13, piste 8) la vitesse d'un billet craché par la caisse, recopiée par spawnBill */
 function spawnBill(pos,v,life){
   if(bills.length>=BILL_N)return;
   let b=null;for(const o of BILL_O)if(!o.userData.pris){b=o;break;}if(!b)return; // un repère libre (jamais de `new` ici)
   b.userData.pris=true;b.position.copy(pos);b.rotation.set(0,0,0);b.scale.setScalar(1);
-  bills.push({m:b,v:v,rx:(Math.random()-.5)*9,ry:(Math.random()-.5)*9,life:life,ph:Math.random()*6.2832}); // ph : la phase de son VOLETTEMENT
+  let e=b.userData.e;if(!e)e=b.userData.e={m:b,v:new THREE.Vector3(),rx:0,ry:0,life:0,ph:0}; /* (2026-12-13, AUDIT-PERF-SOLO piste 8) la fiche du billet vit sur son repère : plus d'objet ni de vecteur neuf par billet */
+  e.v.copy(v);e.rx=(Math.random()-.5)*9;e.ry=(Math.random()-.5)*9;e.life=life;e.ph=Math.random()*6.2832; // ph : la phase de son VOLETTEMENT
+  bills.push(e);
 }
 function billsTick(dt){
   let n=0;
@@ -80600,6 +80636,13 @@ const CAM_HEROS={on:true,ref:86,dMin:.88,dMax:1,kick:16,accK:200,tau:.6,acc:0,v0
   leveApplique:function(dt,cible){this.lk+=((this.on?cible:0)-this.lk)*Math.min(1,dt*3);const d=this.leve*POR*this.lk;if(Math.abs(d)<1e-4)return;
     camera.projectionMatrix.elements[9]-=d;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();},
   dolly:function(f){if(!(f>0))return 1;const r=Math.tan(fovPor(this.ref)*Math.PI/360)/Math.tan(Math.min(170,f)*Math.PI/360);return THREE.MathUtils.clamp(r,this.dMin,this.dMax);}};
+/* ===== LE CHAMP DE CAM_HEROS SANS FLÉCHÉE (2026-12-13, optimisation ultime · AUDIT-PERF-SOLO piste 8) =====
+   La boucle créait et appelait une fonction fléchée `(()=>{…})()` à CHAQUE image de conduite (CAM_HEROS.on, le défaut) : une allocation par image.
+   Le même calcul, mot pour mot, dans une fonction nommée créée une seule fois (v = speedKmh, r9 = vitesse / croisière). Identique au bit près : pas d'interrupteur. */
+function camHerosFb(dt,v,r9){const H=CAM_HEROS;if(H.v0<0||Math.abs(v-H.v0)>400)H.v0=v;
+  H.v0+=(v-H.v0)*(1-Math.exp(-dt/H.tau));const a9=v-H.v0;
+  H.acc+=(THREE.MathUtils.clamp(a9/H.accK,0,1)-H.acc)*(1-Math.exp(-dt*(a9>H.acc*H.accK?8:2)));
+  return 72+FLOW.lv*1.1+Math.min(16,r9*10+Math.max(0,r9-1)*4)+(boost>0?4:0)+(nitroOn?(nitroBlue?10:7):0)+H.kick*H.acc*FOVP_K;}
 /* ===== LA CAMÉRA DE PRÈS EN PORTRAIT (2026-11-07, Sacha : « en mode vertical mobile rapproche la caméra de la voiture, pareil quand elle vole ») =====
    Debout, le champ est élargi (fovPor) pour que la route tienne en largeur : la caisse y est plus petite qu'en paysage. On rapproche donc la
    caméra, au SOL (`sol`) et EN VOL (`vol`), du même facteur sur le recul ET la hauteur — l'angle de vue ne change pas, seule la distance. Le facteur
@@ -99386,6 +99429,7 @@ const HCC_IDS=['launchLogo','launchGlow','cloudFx','gFade','flash','flash9','flo
 if(HCC.ok)try{document.documentElement.classList.add('hudCouches');}catch(e){}
 /* LES VOILES AU TIERS (2026-11-17, qualité · voiles) : les voiles plein écran en dégradé (vignette de vitesse, voile du haut, annonce, nuage) peints au tiers et agrandis ×3 (css/interface-opti.css §7). Vrai téléphone ; ?sans=voiles */
 if(TEL_NATIF&&!/[?&]sans=[^&]*voiles/.test(location.search))try{document.documentElement.classList.add('voiles');}catch(e){}
+if(TEL_NATIF&&!/[?&]sans=[^&]*hudglisse/.test(location.search))try{document.documentElement.classList.add('hudGlisse');}catch(e){} /* (2026-12-13, AUDIT-PERF-SOLO piste 3) le reflet de la barre nitro glisse en transform : socle-3-hud.css */
 if(TEL_NATIF&&/[?&]plus=[^&]*voilesombres/.test(location.search))try{document.documentElement.classList.add('voilesOmbres');}catch(e){} /* les lueurs en ombre interne au tiers : écart 6-9/255 sur leur flou, éteint (?plus=voilesombres) */
 const VOILES_GL=TEL_NATIF&&/[?&]plus=[^&]*voilesgl/.test(location.search); /* piste d : la vignette de vitesse dans la passe de sortie WebGL (boucle-6-hud.js, triptyque-bloom.js) ; ÉTEINT : elle passe sous les traits de vitesse */
 /* peut-on voiler e ? (pt : contrôler aussi qu'il ne prend aucun toucher — seulement à la pose : pointer-events ne change pas l'image) */
@@ -99483,10 +99527,15 @@ function hcoCherche(){for(let i=0;i<HCC_IDS.length;i++){const e=document.getElem
   if(HCC.hud)for(let i=0;i<HCC.hud.children.length;i++){const e=HCC.hud.children[i];if(!/^(triade|cashHud|money|feverGlow)$/.test(e.id)&&HCC.el.indexOf(e)<0)hcoAjoute(e);}}
 /* la pose étalée : K éléments par passage, au tour par tour ; toutes les lectures d'abord, puis les écritures */
 const HCO_POSE=[];
+/* ===== LA POSE 1×/S SUR TÉLÉPHONE (2026-12-13, optimisation ultime · AUDIT-PERF-SOLO piste 5) =====
+   Toutes les 300 ms, la pose relisait getComputedStyle + getAnimations après les écritures du HUD : un recalcul de style forcé 3,3×/s.
+   Sur le téléphone (TEL_NATIF), 1×/s, comme hudDortTick. Le réveil ne change pas (l'observateur lève le voile tout de suite, la relecture
+   des réveillés reste à 100 ms) : un élément devenu invisible garde seulement sa couche jusqu'à 1 s de plus, aucun pixel ne change. `?sans=hcclent` = avant. */
+const HCO_LENT=(TEL_NATIF&&!/[?&]sans=[^&]*hcclent/.test(location.search))?1000:300;
 function hcoTick(now){if(!HCC.el)hcoInit();
   if(!started||garageOn){if(HCC.poses)hccLeveTout();HCO.der=now;return;}
   const dt=now-HCO.der;HCO.der=now;
-  if(now-HCC.scan<(HCO.file.size?100:300))return; /* des voiles viennent de tomber : on les relit plus tôt */
+  if(now-HCC.scan<(HCO.file.size?100:HCO_LENT))return; /* des voiles viennent de tomber : on les relit plus tôt */
   if((dt>70||performance.now()-now>10)&&HCO.suite<4){HCO.sautes++;HCO.suite++;return;} /* image longue (ou déjà chargée) : on repasse à la suivante — au plus 4 fois de suite */
   HCO.suite=0;
   HCC.scan=now;HCO.passes++;
@@ -101408,7 +101457,7 @@ if(MG.on)mgTs(3); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 3
             billT=.28+Math.random()*.4;
             const sd9=Math.random()<.5?-1:1;
             tmp2.copy(carGroup.position).addScaledVector(tmp,sd9*spec.w*.55).addScaledVector(F.n,spec.h+.4);
-            spawnBill(tmp2,new THREE.Vector3(tmp.x*sd9*2.5-fwdW.x*5+(Math.random()-.5)*3,1.5+Math.random()*2,tmp.z*sd9*2.5-fwdW.z*5+(Math.random()-.5)*3),1.4);
+            spawnBill(tmp2,BILL_V.set(tmp.x*sd9*2.5-fwdW.x*5+(Math.random()-.5)*3,1.5+Math.random()*2,tmp.z*sd9*2.5-fwdW.z*5+(Math.random()-.5)*3),1.4);
           }
         }
         // caméra COLLÉE à la caisse hors boost (elle remplit l'écran) → RECULE quand on boost (le monde s'ouvre)
@@ -101512,10 +101561,7 @@ if(MG.on)mgTs(3); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 3
         villeCamPlafond(camera.position);camera.lookAt(tmp2);camVieMemo(); /* (2026-11-13) sous le plafond d'un couloir de la ville */
         fovPunch=Math.max(0,fovPunch-dt*18);
         const r9=CAM_VIE.r=speedKmh/Math.max(1,vCroisiere()), // (2026-09-25) le champ s'ouvre sur la CROISIÈRE réelle : il continue de réagir au momentum, au pad, au FLOW au lieu d'être collé au plafond
-              fb9=H9?(()=>{const H=CAM_HEROS;if(H.v0<0||Math.abs(speedKmh-H.v0)>400)H.v0=speedKmh; /* (CAM_HEROS) « ça pousse » = la PRISE DE VITESSE : l'écart entre la vitesse et sa moyenne lente (≈1,2 s) — un pad, la nitro, une relance ouvrent le champ ; une vitesse stable ou une pente qui accélère doucement le laissent se refermer (la piste descend presque toujours : une accélération brute le tenait ouvert en permanence, mesuré) */
-                H.v0+=(speedKmh-H.v0)*(1-Math.exp(-dt/H.tau));const a9=speedKmh-H.v0;
-                H.acc+=(THREE.MathUtils.clamp(a9/H.accK,0,1)-H.acc)*(1-Math.exp(-dt*(a9>H.acc*H.accK?8:2)));
-                return 72+FLOW.lv*1.1+Math.min(16,r9*10+Math.max(0,r9-1)*4)+(boost>0?4:0)+(nitroOn?(nitroBlue?10:7):0)+H.kick*H.acc*FOVP_K;})() /* (« Réduire les animations » : le coup à 30 %, comme fovPunch) */
+              fb9=H9?camHerosFb(dt,speedKmh,r9) /* (CAM_HEROS) « ça pousse » = la PRISE DE VITESSE, voir camHerosFb (camera.js) ; le coup à 30 % sous « Réduire les animations », comme fovPunch */
                :FLOW.lv*2.2+72+Math.min(38,r9*28+Math.max(0,r9-1)*10)+(boost>0?8:0)+(nitroOn?(nitroBlue?22:15):0); // le tunnel s'ouvre : part RELATIVE + part absolue + GROS coup de FOV au boost (Sacha)
         CAM_HEROS.fb=fb9;CAM_HEROS.pu=fovPunch; // (banc) lus par dbgCamRoute
         let fovT=Math.min(160,fovPor(fovPunch*FOVP_K+fb9)); // (portrait : élargi par la tangente, voir fovPor)
