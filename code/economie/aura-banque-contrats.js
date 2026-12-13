@@ -61,15 +61,14 @@ function carPrice(i){const u=CAR_UNLOCK[i];return (!carRetiree(i)&&u&&u.p)||0;} 
    condition : boutique = LÉGENDAIRE, contrat/rang d'aura = DÉFI, prix ≥ 1 M = ÉPIQUE, ≥ 20 000 = RARE, sinon COMMUNE.
    ⚠ LÉGENDAIRE = en BOUTIQUE seulement (vrai argent) : c'était la règle du joueur ; (2026-11-05, jury ECO-12) elle n'est plus tenue — LE LOUP (50 M$) et POSTER 84 sont LÉGENDAIRES à l'argent du jeu : c'est le `rar` de la fiche qui prime sur la déduction. */
 const RARETES=[
-  /* LES SEPT RARETÉS (2026-10-10, Léo : « les voitures DÉFI n'existent plus : il y en aura de plusieurs raretés, selon la difficulté du défi ;
-     les principales : communes, rares, exotiques, épiques, légendaires, MYTHIQUE, INFINI » — on pourra en créer d'autres). DÉFI n'est plus une
+  /* LES SIX RARETÉS (2026-10-10, Léo : « les voitures DÉFI n'existent plus : il y en aura de plusieurs raretés, selon la difficulté du défi ;
+     les principales : communes, rares, exotiques, épiques, légendaires, INFINI » — on pourra en créer d'autres). DÉFI n'est plus une
      famille : une caisse qui se gagne prend la rareté de la difficulté de son défi (rarDefi). LA HONTE est la seule COMMUNE. */
   {id:'commun',    n:'COMMUNES',   n1:'COMMUNE',   c:'#b9c4d6'},
   {id:'rare',      n:'RARES',      n1:'RARE',      c:'#4db8ff'},
   {id:'exotique',  n:'EXOTIQUES',  n1:'EXOTIQUE',  c:'#3ee8a8'},
   {id:'epique',    n:'ÉPIQUES',    n1:'ÉPIQUE',    c:'#c77dff'},
   {id:'legendaire',n:'LÉGENDAIRES',n1:'LÉGENDAIRE',c:'#ffd75e'},
-  {id:'mythique',  n:'MYTHIQUES',  n1:'MYTHIQUE',  c:'#ff4a64'},
   {id:'infini',    n:'INFINIS',    n1:'INFINI',    c:'#ff8af0'}];
 const RAR_FAM=RARETES.filter(function(x){return x.id!=='exotique';}); /* (2026-10-18, Sacha) les familles du garage : EXOTIQUE n'a plus d'objet (tout est passé RARE) — elle reste dans RARETES pour le BUMP x3 de la course */
 /* la rareté d'une caisse qui se GAGNE = la difficulté de son défi (2026-10-10, posée par Claude, à revoir par Léo dans la salle blanche) :
@@ -84,7 +83,7 @@ function carPrixOrdre(i){ // blanche, `ordre` sur la fiche) passe devant le prix
   const u=CAR_UNLOCK[i];if(!u)return -1;if(u.p)return u.p;if(u.eur)return parseFloat(String(u.eur).replace(',','.'))||0;
   if(u.k==='carnet')return u.v;if(u.k==='aura')return 100+u.v;if(u.k==='classe')return 200+u.v;return 1e9;} // dans une famille : du plus accessible au plus dur (2026-12-12 : les japonaises du multijoueur, de E à S)
 function rarListe(r){const L=[];for(let i=0;i<CARS.length;i++)if(carRar(i)===r&&!carRetiree(i)&&!(COHERENCE&&!carEnVente(i)&&!(function(){try{return carUnlockedVrai(i);}catch(e){return false;}})()))L.push(i); /* (2026-11-21, qa/coherence) une caisse qui ne se vend plus (le CHAT POP-TART) quitte les familles du garage, sauf pour qui l'a */return L.sort(function(a,b){return carOrdre(a)-carOrdre(b);});}
-const RAR_LOGO={commun:'rond',rare:'gemme',exotique:'palmier',epique:'flamme',legendaire:'couronne',mythique:'dragon',infini:'infini',defi:'cible'}; // (2026-10-10, Léo : « trouve les pictogrammes adaptés pour que les gens comprennent exactement ce que c'est ») COMMUNE un simple rond · RARE la gemme · LÉGENDAIRE la couronne · MYTHIQUE le dragon · INFINI le signe ∞ (la roue et la cible étaient le même dessin) // (2026-10-09, Léo : « enlève les nombres de voitures dans chaque rareté, fais des logotypes ») — DÉFI : la cible des missions
+const RAR_LOGO={commun:'rond',rare:'gemme',exotique:'palmier',epique:'flamme',legendaire:'couronne',infini:'infini',defi:'cible'}; // (2026-10-10, Léo : « trouve les pictogrammes adaptés pour que les gens comprennent exactement ce que c'est ») COMMUNE un simple rond · RARE la gemme · LÉGENDAIRE la couronne · INFINI le signe ∞ (la roue et la cible étaient le même dessin) // (2026-10-09, Léo : « enlève les nombres de voitures dans chaque rareté, fais des logotypes ») — DÉFI : la cible des missions
 function rarInfo(r){return RARETES.find(function(x){return x.id===r;})||RARETES[0];}
 function carOwned(i){return !!(SAVE.d.owned&&SAVE.d.owned.indexOf(i)>=0);}
 /* LE CODE COUSIN (2026-10-14, Léo : « dans les réglages, tout en bas, un bouton ENTRER UN CODE ; quand quelqu'un tape cousin, il débloque toutes

@@ -4,7 +4,7 @@
      · « audit » (anglais) : chaque nom, phrase et défi de CARS, COSM, M2 sans traduction anglaise ; les textes passés à TR sans clé pendant qu'on ouvre garage, boutique,
        inventaire, missions, réglages et une course ;
      · « possède » (français, une sauvegarde avec des caisses de chaque famille) : le rayon VOITURES (intertitres « à toi / total »), l'inventaire (« x / y » de chaque onglet,
-       atteignable), le profil (CAISSES x / y), la barre des familles du garage (pas de MYTHIQUES ni d'INFINIS), une course ; la même chose sous ?sans=coherence (avant) ;
+       atteignable), le profil (CAISSES x / y), la barre des familles du garage (pas d'INFINIS), une course ; la même chose sous ?sans=coherence (avant) ;
      · 0 exception partout.
    ⚠ UN Chrome à la fois : lancer sous ~/cash-car/verrou-banc.sh prendre "<qui>" … rendre. Le profil Chrome est effacé à la fin.
    node outils/banc-coherence/banc.cjs [--http 9993] [--cdp 9994] [--photos <dossier>] [--sortie <fichier.json>]     Dernière ligne : BANC OK / BANC KO. */
@@ -194,7 +194,7 @@ async function missions(c, tag, en) {
       await attend(c, GARAGE_ON, 15000); await dormir(4000);
       const f = await c.ev("[...document.querySelectorAll('#gRar .gR[data-r]')].map(b=>b.getAttribute('data-r')+(b.getBoundingClientRect().width>1?'':'(caché)'))");
       R[tag] = f; console.log('  familles du garage : ' + J(f)); await photo(c, tag + '-garage');
-      if (tag === 'pc-apres') dit(f.every(x => !/^(mythique|infini)/.test(x)), 'ordinateur : pas de MYTHIQUES ni d\'INFINIS dans la barre', f);
+      if (tag === 'pc-apres') dit(f.every(x => !/^infini/.test(x)), 'ordinateur : pas d\'INFINIS dans la barre', f);
     });
   }
   /* 2. une sauvegarde qui possède des caisses de chaque famille, avec et sans le lot */
@@ -206,7 +206,7 @@ async function missions(c, tag, en) {
       const v = await visite(c, tag, false); R[tag] = v;
       console.log('  ' + tag + ' : ' + J(v.familles) + ' | ' + J(v.intertitres) + ' | ' + J(v.inventaire) + ' | atteignable ' + J(v.atteignable) + ' | ' + J(v.profil && v.profil.filter && v.profil.filter(x => /CAISSES|MISSIONS/.test(x))) + ' | intertitre à l\'écran ' + J(v.intertitreVu));
       if (tag === 'apres' || tag === 'pc-possede-apres') {
-        dit(v.familles.indexOf('mythique') < 0 && v.familles.indexOf('infini') < 0, 'la barre des familles n\'a plus MYTHIQUES ni INFINIS', v.familles);
+        dit(v.familles.indexOf('infini') < 0, 'la barre des familles n\'a plus INFINIS', v.familles);
         dit(v.intertitres.length && v.intertitres.every(x => !/^\S+ 0\//.test(x) || x.startsWith('secret')), 'les intertitres du rayon VOITURES comptent les caisses à toi', v.intertitres);
         const m = /(\d+) \/ (\d+)/.exec(v.inventaire.voiture || '');
         dit(m && +m[2] === v.atteignable.voiture, 'inventaire VOITURES : le total = ce qui s\'obtient encore', [v.inventaire.voiture, v.atteignable]);

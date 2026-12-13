@@ -8670,7 +8670,7 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 .m2RvPhare:nth-child(2n){animation-direction:alternate-reverse}
 .m2RvPhare:nth-child(1){--x:-15vmin}.m2RvPhare:nth-child(2){--x:15vmin}.m2RvPhare:nth-child(3){--x:-6vmin}.m2RvPhare:nth-child(4){--x:6vmin}
 @keyframes m2RvBalaie{from{transform:rotate(-36deg)}to{transform:rotate(36deg)}}
-#m2Rev.p5 .m2RvPhare{opacity:.4}
+#m2Rev.p4 .m2RvPhare{opacity:.4}
 /* LA CAISSE : g = son liseré de lumière (sous la silhouette), c = sa photo en couleur, n = la silhouette noire */
 .m2RvPh{position:absolute;inset:0;z-index:2;opacity:0;transform:translateY(8px);transition:opacity 1s var(--ease),transform 1.3s var(--ease)}
 #m2Rev.scene .m2RvPh{opacity:1;transform:none}
@@ -8711,13 +8711,13 @@ html #gBqPan .bqK.m2sec .bqKp.sec{white-space:normal;line-height:1.5;padding-lef
 .m2RvNom{font-size:var(--f7);line-height:1.2;color:#fff;text-shadow:0 4px 0 #000;opacity:0;transform:scale(2.3)}
 #m2Rev.nom .m2RvNom{opacity:1;transform:none;animation:m2RvTombe .3s cubic-bezier(.6,0,.9,.4)}
 @keyframes m2RvTombe{0%{opacity:0;transform:scale(2.3)}55%{opacity:1}100%{opacity:1;transform:scale(1)}}
-#m2Rev:is(.p3,.p4) .m2RvNom{text-shadow:0 4px 0 #000,0 0 26px color-mix(in srgb,var(--rc) 65%,transparent)}
-#m2Rev.p5 :is(.m2RvNom,.m2RvRar span){color:transparent;text-shadow:none;background:linear-gradient(90deg,var(--neoR),var(--neoA),#ffe85e,var(--neoV),var(--dol),var(--neoL),var(--aura),var(--neoR));
+#m2Rev.p3 .m2RvNom{text-shadow:0 4px 0 #000,0 0 26px color-mix(in srgb,var(--rc) 65%,transparent)}
+#m2Rev.p4 :is(.m2RvNom,.m2RvRar span){color:transparent;text-shadow:none;background:linear-gradient(90deg,var(--neoR),var(--neoA),#ffe85e,var(--neoV),var(--dol),var(--neoL),var(--aura),var(--neoR));
   background-size:200% 100%;-webkit-background-clip:text;background-clip:text}
-#m2Rev.p5 .m2RvNom{filter:drop-shadow(0 4px 0 #000)}
-#m2Rev.p5.nom .m2RvNom{animation:m2RvTombe .3s cubic-bezier(.6,0,.9,.4),m2RvArc 3s linear infinite}
-#m2Rev.p5 .m2RvRar span{animation:m2RvArc 3s linear infinite}
-#m2Rev.p5 .m2RvRar .pxi{background:linear-gradient(90deg,var(--neoR),var(--neoA),#ffe85e,var(--neoV),var(--dol),var(--neoL),var(--aura))}
+#m2Rev.p4 .m2RvNom{filter:drop-shadow(0 4px 0 #000)}
+#m2Rev.p4.nom .m2RvNom{animation:m2RvTombe .3s cubic-bezier(.6,0,.9,.4),m2RvArc 3s linear infinite}
+#m2Rev.p4 .m2RvRar span{animation:m2RvArc 3s linear infinite}
+#m2Rev.p4 .m2RvRar .pxi{background:linear-gradient(90deg,var(--neoR),var(--neoA),#ffe85e,var(--neoV),var(--dol),var(--neoL),var(--aura))}
 @keyframes m2RvArc{to{background-position:-200% 0}}
 .m2RvTx{min-height:3.2em;max-width:min(86vw,520px);font-size:var(--f1);line-height:1.6;letter-spacing:1px;color:rgba(255,255,255,.7)}
 .m2RvBt{min-width:220px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .35s var(--ease),transform .35s var(--ease)}
@@ -10549,7 +10549,7 @@ html body #gEquip:focus-visible,html body #gBuy:focus-visible,html body #gShopBa
    Une photo de studio posée sur du gris pâle, petite, la même pour une commune et une légendaire : rien ne fait envie. Chaque carte devient une
    SCÈNE (.bqKph.scene) : un plateau de nuit teinté par la RARETÉ (--rc), une flaque de lumière au sol sous la caisse, un projecteur qui tombe du haut,
    et la photo plus GRANDE (la case gagne en hauteur, la caisse est recadrée et posée sur son ombre). La rareté se VOIT :
-   · ÉPIQUE : l'aura violette respire ;  · LÉGENDAIRE / MYTHIQUE / INFINI : des rayons tournent lentement derrière la caisse, le filet de la carte luit ;
+   · ÉPIQUE : l'aura violette respire ;  · LÉGENDAIRE / INFINI : des rayons tournent lentement derrière la caisse, le filet de la carte luit ;
    · une MISSION SECRÈTE garde sa silhouette noire sur un plateau rose pâle (le noir sur la nuit ne se lirait plus). */
 #gBqPan.grille .bqK .bqKph.scene,#gBqPan.grille .bqK.off .bqKph.scene{height:82px}
 #gBqPan.grille.cote .bqK .bqKph.scene,#gBqPan.grille.cote .bqK.off .bqKph.scene{height:64px}
@@ -10565,12 +10565,12 @@ html body #gEquip:focus-visible,html body #gBuy:focus-visible,html body #gShopBa
 #gBqPan .bqK.r-epique .bqKph.scene::after{background:radial-gradient(55% 60% at 50% 55%,color-mix(in srgb,var(--rc) 45%,transparent),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.2),transparent 75%);
   inset:0;clip-path:none;animation:scAura 2.6s ease-in-out infinite alternate}
 @keyframes scAura{from{opacity:.55}to{opacity:1}}
-#gBqPan .bqK:is(.r-legendaire,.r-mythique,.r-infini) .bqKph.scene::after{inset:-60% -20%;clip-path:none;opacity:.55;
+#gBqPan .bqK:is(.r-legendaire,.r-infini) .bqKph.scene::after{inset:-60% -20%;clip-path:none;opacity:.55;
   background:repeating-conic-gradient(from 0deg at 50% 50%,color-mix(in srgb,var(--rc) 70%,transparent) 0 7deg,transparent 7deg 22deg);
   -webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent 100%);mask-image:radial-gradient(closest-side,#000 30%,transparent 100%);animation:scRayons 14s linear infinite}
 @keyframes scRayons{to{rotate:360deg}}
 #gBqPan .bqK.vo.r-epique:not(.sel){box-shadow:0 0 0 1px #d6b6f2,0 8px 20px rgba(30,40,55,.07)}
-#gBqPan .bqK.vo:is(.r-legendaire,.r-mythique,.r-infini):not(.sel),#gBqPan .bqK.hab:is(.r-mythique,.r-infini):not(.sel){box-shadow:0 0 0 1.5px var(--rc),0 0 14px -2px var(--rc),0 8px 22px rgba(30,40,55,.12)}
+#gBqPan .bqK.vo:is(.r-legendaire,.r-infini):not(.sel),#gBqPan .bqK.hab:is(.r-infini):not(.sel){box-shadow:0 0 0 1.5px var(--rc),0 0 14px -2px var(--rc),0 8px 22px rgba(30,40,55,.12)}
 /* la mission secrète : sa silhouette noire sur un plateau rose pâle */
 #gBqPan .bqK.m2sec .bqKph.scene{background:radial-gradient(46% 17% at 50% 82%,rgba(255,62,200,.35) 0,transparent 72%),radial-gradient(75% 70% at 50% 38%,#fff2fb 0,#f8dcef 70%,#efc9e4 100%)}
 #gBqPan .bqK.m2sec .bqKph.scene::after{display:none}
@@ -10810,8 +10810,7 @@ html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKn{background:linear-
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKp{background:linear-gradient(#24160a,#3a2400);box-shadow:0 3px 0 var(--or)}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKph::after{left:-40%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);animation:bqBal 3.4s ease-in-out infinite}
 @keyframes bqBal{0%{left:-40%}55%,100%{left:130%}}
-/* MYTHIQUE (braise) et INFINI (arc-en-ciel) : seul le liseré change */
-html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-mythique{background:linear-gradient(155deg,rgba(255,200,205,.6),rgba(255,77,109,.2) 50%,rgba(255,200,205,.4))}
+/* INFINI (arc-en-ciel) : seul le liseré change */
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-infini{border-top-color:#8a7cff;background:linear-gradient(155deg,rgba(255,200,250,.55),rgba(138,124,255,.2) 40%,rgba(62,232,168,.25))}
 /* LA SECRÈTE : verre fumé, socle noir, ruban « scellé » en travers de la vitrine */
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-secrete{background:linear-gradient(155deg,rgba(60,60,72,.82),rgba(25,25,32,.9));box-shadow:0 0 0 1px #000,inset 0 0 0 2px rgba(255,255,255,.18),0 12px 18px -6px rgba(0,0,0,.4)}
@@ -10845,10 +10844,9 @@ html:not(.c6):not(.ux8g):not(.zz) #gBqPan .bqK:where(:not(.fgK)).sel .bqKv .f{bo
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKv .f{background:linear-gradient(150deg,rgba(255,244,200,.7),rgba(255,215,94,.24) 55%,rgba(255,244,200,.45));border-color:#d9a21b}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKv .tp{background:linear-gradient(135deg,rgba(255,250,225,.9),rgba(255,215,94,.5))}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-secrete .bqKv .f{background:linear-gradient(150deg,rgba(70,70,84,.82),rgba(25,25,32,.9));border-color:var(--neoM)}
-html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-mythique .bqKv .f{background:linear-gradient(150deg,rgba(255,200,205,.6),rgba(255,77,109,.2) 55%,rgba(255,200,205,.4))}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-infini .bqKv .f{background:linear-gradient(150deg,rgba(255,200,250,.55),rgba(138,124,255,.2) 45%,rgba(62,232,168,.25))}
 /* la BANDEROLE de rareté : une petite étiquette de couleur sur le coin du verre, seulement pour les plus hautes (le gros texte reste banni, 25/10) */
-html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKr,html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-mythique .bqKr,html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-infini .bqKr{display:block;position:absolute;top:calc(100cqw * .47);bottom:auto;left:-4px;z-index:4;padding:2px 6px 1px;font:800 7px/1 var(--pix,system-ui);letter-spacing:.06em;background:var(--rc);color:#1a1200;box-shadow:0 1px 0 rgba(0,0,0,.35);transform:rotate(-4deg);pointer-events:none}
+html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKr,html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-infini .bqKr{display:block;position:absolute;top:calc(100cqw * .47);bottom:auto;left:-4px;z-index:4;padding:2px 6px 1px;font:800 7px/1 var(--pix,system-ui);letter-spacing:.06em;background:var(--rc);color:#1a1200;box-shadow:0 1px 0 rgba(0,0,0,.35);transform:rotate(-4deg);pointer-events:none}
 html:not(.c6):not(.ux8g):not(.zz) #gBqPan .b-legendaire .bqKr{background:linear-gradient(#fff2b0,var(--or))}
 
 /* le prix se lit sur le socle noir (avant : texte sombre sur noir) */
@@ -10992,7 +10990,7 @@ html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKp .jg u{display:block;hei
    un liseré lumineux sur le verre de devant. */
 html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKv .bqKph[data-ph] img{transform:scaleX(-1)}
 html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKv .fl{background:radial-gradient(ellipse 46% 40% at 50% 52%,rgba(20,30,45,.26),rgba(20,30,45,0) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 6cqw),repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1px,transparent 1px 6cqw),linear-gradient(180deg,color-mix(in srgb,var(--rc) 24%,var(--bqFond2)),color-mix(in srgb,var(--rc) 40%,#c6d0de))}
-html #gBq #gBqPan .bqK:where(:not(.fgK)):is(.b-epique,.b-legendaire,.b-mythique,.b-infini):not(.pnt) .bqKv .bk{background:radial-gradient(circle,#fff 0 .5cqw,transparent .9cqw) 16% 24%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .7cqw,transparent 1.1cqw) 84% 30%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .45cqw,transparent .8cqw) 72% 14%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .6cqw,transparent 1cqw) 28% 74%/1px 1px no-repeat,radial-gradient(ellipse 62% 70% at 50% 64%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%),linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#fff),color-mix(in srgb,var(--rc) 55%,#8a97aa))}
+html #gBq #gBqPan .bqK:where(:not(.fgK)):is(.b-epique,.b-legendaire,.b-infini):not(.pnt) .bqKv .bk{background:radial-gradient(circle,#fff 0 .5cqw,transparent .9cqw) 16% 24%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .7cqw,transparent 1.1cqw) 84% 30%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .45cqw,transparent .8cqw) 72% 14%/1px 1px no-repeat,radial-gradient(circle,#fff 0 .6cqw,transparent 1cqw) 28% 74%/1px 1px no-repeat,radial-gradient(ellipse 62% 70% at 50% 64%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%),linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#fff),color-mix(in srgb,var(--rc) 55%,#8a97aa))}
 html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKv .fr{box-shadow:inset 0 0 1.6cqw color-mix(in srgb,var(--rim) 70%,transparent)}
 html #gBq #gBqPan .bqK:where(:not(.fgK)):not(.pnt) .bqKv{--D:42cqw} /* (le .bqKv porte ses propres --W --H --D : c'est ICI qu'on règle l'épaisseur, 30 → 42 cqw) */
 /* ===== LA VOITURE EN TRANCHES (2026-11-06, Léo : « une voiture pas plate dans le cube, essaie avec une petite et une grande ») =====
@@ -11739,13 +11737,12 @@ html body #garage #gBq #gBqPan.bcOn .bqRail::-webkit-scrollbar{display:none}
 #gBqPan.bcOn .bcA.r-exotique .bcSc{--c0:#c8fbe8;--c1:#1fa983;--c2:#06352b}
 #gBqPan.bcOn .bcA.r-epique .bcSc{--c0:#efd8ff;--c1:#8b47d9;--c2:#230a4a}
 #gBqPan.bcOn .bcA.r-legendaire .bcSc{--c0:#fff3c4;--c1:#e6a51e;--c2:#5c2a04}
-#gBqPan.bcOn .bcA.r-mythique .bcSc{--c0:#ffd3da;--c1:#d93450;--c2:#430619}
 #gBqPan.bcOn .bcA.r-infini .bcSc{--c0:#ffd9fb;--c1:#d55bd0;--c2:#380b44}
 /* les rayons du spot, en éventail depuis le haut */
 #gBqPan.bcOn .bcA .bcRay{position:absolute;left:-35%;right:-35%;top:-6%;height:118%;z-index:0;pointer-events:none;transform-origin:50% 0;
   background:repeating-conic-gradient(from 180deg at 50% 0%,rgba(255,255,255,.17) 0deg 4deg,rgba(255,255,255,0) 4deg 13deg);
   -webkit-mask-image:radial-gradient(55% 75% at 50% 0%,#000 0%,rgba(0,0,0,.4) 45%,transparent 78%);mask-image:radial-gradient(55% 75% at 50% 0%,#000 0%,rgba(0,0,0,.4) 45%,transparent 78%)}
-#gBqPan.bcOn .bcA:is(.sel,.r-legendaire,.r-mythique,.r-infini) .bcRay{animation:bcRay 9s ease-in-out infinite alternate}
+#gBqPan.bcOn .bcA:is(.sel,.r-legendaire,.r-infini) .bcRay{animation:bcRay 9s ease-in-out infinite alternate}
 @keyframes bcRay{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 /* le sol éclairé : le disque du plateau sous la caisse */
 #gBqPan.bcOn .bcA .bcSol{position:absolute;left:10%;right:10%;bottom:5%;height:30%;z-index:1;border-radius:50%;pointer-events:none;
@@ -11760,12 +11757,12 @@ html body #garage #gBq #gBqPan.bcOn .bqRail::-webkit-scrollbar{display:none}
 @keyframes bcAtt{to{opacity:.12}}
 /* l'éclat : des étoiles qui scintillent (épiques et plus), le reflet qui passe (légendaires et plus) */
 #gBqPan.bcOn .bcA .bcEcl{position:absolute;inset:0;z-index:3;pointer-events:none;display:none}
-#gBqPan.bcOn .bcA:is(.r-epique,.r-legendaire,.r-mythique,.r-infini) .bcEcl{display:block;
+#gBqPan.bcOn .bcA:is(.r-epique,.r-legendaire,.r-infini) .bcEcl{display:block;
   background:radial-gradient(1.6px 1.6px at 16% 24%,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 80% 16%,#fff 98%,transparent),radial-gradient(1.6px 1.6px at 70% 62%,#fff 98%,transparent),
     radial-gradient(1.2px 1.2px at 28% 72%,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 90% 46%,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 46% 12%,#fff 98%,transparent);
   animation:bcScint 2.8s ease-in-out infinite}
 @keyframes bcScint{0%,100%{opacity:.2}50%{opacity:1}}
-#gBqPan.bcOn .bcA:is(.r-legendaire,.r-mythique,.r-infini) .bcSc::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;mix-blend-mode:screen;
+#gBqPan.bcOn .bcA:is(.r-legendaire,.r-infini) .bcSc::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;mix-blend-mode:screen;
   background:linear-gradient(112deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.34) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:260% 100%;animation:bcLuit 4.2s ease-in-out infinite}
 @keyframes bcLuit{0%{background-position:140% 0}55%,100%{background-position:-40% 0}}
 
@@ -11812,7 +11809,7 @@ html body #garage #gBq #gBqPan.bcOn .bqRail::-webkit-scrollbar{display:none}
 #gBqPan.bcOn .bcT .bcTc{position:absolute;right:3%;top:50%;z-index:3;translate:0 -50%;font-style:normal;line-height:0}
 #gBqPan.bcOn .bcT .bcTc .pxi{--pxs:2;margin:0;color:#fff;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--tc) 80%,transparent)) drop-shadow(1px 1px 0 rgba(0,0,0,.8))}
 /* l'éclat qui passe sur une légendaire */
-#gBqPan.bcOn .bcT:is(.r-legendaire,.r-mythique,.r-infini) .bcTv::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;mix-blend-mode:screen;
+#gBqPan.bcOn .bcT:is(.r-legendaire,.r-infini) .bcTv::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;mix-blend-mode:screen;
   background:linear-gradient(112deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.3) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:260% 100%;animation:bcLuit 4.2s ease-in-out infinite}
 /* un liseré de la rareté au bord gauche de la ligne */
 #gBqPan.bcOn .bcT::before{content:'';position:absolute;left:-1px;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--rc);z-index:5}
@@ -12526,7 +12523,6 @@ html body #gBqPan .pN.pC .pCe.e-defi b{flex:none}
 #gBqPan.bcOn .bcA.r-exotique .bcSc{--s0:#14937a;--s1:#6fd8bb;--s2:#e2fbf3}
 #gBqPan.bcOn .bcA.r-epique .bcSc{--s0:#3d2384;--s1:#9a6fdc;--s2:#f3dcf6}
 #gBqPan.bcOn .bcA.r-legendaire .bcSc{--s0:#d2611a;--s1:#f8b450;--s2:#fff0c6}
-#gBqPan.bcOn .bcA.r-mythique .bcSc{--s0:#8e1530;--s1:#e65a6e;--s2:#ffe0e4}
 #gBqPan.bcOn .bcA.r-infini .bcSc{--s0:#7a2a8e;--s1:#e58ae0;--s2:#ffe6fb}
 /* la mer de nuages, sous la caisse (le sol éclairé d'avant devient le dessus des nuages) */
 #gBqPan.bcOn .bcA .bcSol{left:-6%;right:-6%;bottom:-8%;height:34%;border-radius:0;box-shadow:none;opacity:.95;
@@ -14275,7 +14271,6 @@ PXI_G.roue='..#####..|.#.....#.|#..###..#|#.#...#.#|#.#.#.#.#|#.#...#.#|#..###..
 PXI_G.gemme='.........|..#####..|.#..#..#.|#########|.#.....#.|..#...#..|...#.#...|....#....|.........'; // (2026-10-09) la famille RARE : la gemme taillée
 PXI_G.couronne='.........|#...#...#|#..###..#|##.###.##|#########|#########|.........|#########|.........'; // (2026-10-09) la famille LÉGENDAIRE : la couronne
 PXI_G.rond='.........|...###...|..#####..|.#######.|.#######.|.#######.|..#####..|...###...|.........'; // (2026-10-10) COMMUNE : un simple rond
-PXI_G.dragon='##.......|.##......|.######..|###.####.|#########|###..#...|####.....|.#######.|..##.....'; // (2026-10-10) MYTHIQUE : la tête de dragon, de profil (cornes, œil, gueule ouverte, croc)
 PXI_G.infini='.........|.........|.##...##.|#..#.#..#|#...#...#|#..#.#..#|.##...##.|.........|.........'; // (2026-10-10) INFINI : le signe ∞
 PXI_G.palmier='.###.###.|#...#...#|...###...|..#.#.#..|.#..#..#.|....#....|....#....|...#.....|.#####...'; // (2026-10-10) EXOTIQUE : le palmier
 PXI_G.oeil='.........|.........|..#####..|.#.....#.|#..###..#|#..###..#|.#.....#.|..#####..|.........'; // (2026-10-09) CACHER / VOIR la console — (2026-10-11, Léo : « remets comme avant ») le dessin d'origine revient ; de la passe UX de Sacha, l'œil ne garde que le recentrage de la vue
@@ -41075,9 +41070,9 @@ const CARS=[
  /* · */
  /* · */
  /* · */
- {name:'LA SYMPHONIE',shape:'symphonie',color:0xb0145f,accent:0xe0b04a,maxKmh:600,accel:66,turn:3.5,h:1.19,w:2.02,l:4.50,spoiler:0,rar:'mythique',classe:'S', // 97 — CLASSE S : la supercar à V10 de 2010, nacre rose, carbone et OR — la seule MYTHIQUE du jeu (classe-s-symphonie.js)
+ {name:'LA SYMPHONIE',shape:'symphonie',color:0xb0145f,accent:0xe0b04a,maxKmh:600,accel:66,turn:3.5,h:1.19,w:2.02,l:4.50,spoiler:0,rar:'legendaire',classe:'S', // 97 — CLASSE S : la supercar à V10 de 2010, nacre rose, carbone et OR (classe-s-symphonie.js)
   fx:{jet:0xff3ec8,core:0xffe7a0,trail:[1.65,.50,1.30],light:0xff4ab0},
-  desc:'Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.'},
+  desc:'Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : elle se mérite.'},
 ];
 // ---- VALEUR D'UNE PIÈCE — UNE ENTRÉE PAR PALIER MOTEUR (30) ---------------------------------
 // ⚠ Cette table est indexée par `engTier` depuis que les PIÈCES portent la progression, mais elle
@@ -41389,7 +41384,7 @@ Object.assign(I18N,{'FRÔLÉ':'CLOSE CALL','RÉCOLTE':'COIN RUSH','RAFALE':'FRUI
   'POSÉ LOURD — AÏE… ':'HEAVY LANDING — OUCH… ','PARFAIT (BOOST ×2) ! ':'PERFECT (BOOST ×2)! ','🐬 LE DAUPHIN !':'🐬 THE DOLPHIN!',
   'VRILLE 360 — LAVE-LINGE !':'360 SPIN — WASHING MACHINE!','TRIPLE BUMP — LA DALLE EN PLEURE':'TRIPLE BUMP — THE ROAD IS CRYING'});
 // ---- la charte v4 (2026-09-26) : les libellés neufs de l'interface (et ceux qui retombaient en français) ----
-Object.assign(I18N,{"LÉGENDAIRES":"LEGENDARIES","EXOTIQUES":"EXOTICS","EXOTIQUE":"EXOTIC","MYTHIQUES":"MYTHICS","MYTHIQUE":"MYTHIC","INFINIS":"INFINITE","INFINI":"INFINITE","BIENTÔT":"SOON"}); // (2026-10-10) les sept raretés
+Object.assign(I18N,{"LÉGENDAIRES":"LEGENDARIES","EXOTIQUES":"EXOTICS","EXOTIQUE":"EXOTIC","INFINIS":"INFINITE","INFINI":"INFINITE","BIENTÔT":"SOON"}); // (2026-10-10) les six raretés
 Object.assign(I18N,{"MISSIONS SECRÈTES":"SECRET MISSIONS","COMMUNES":"COMMONS","COMMUNE":"COMMON","RARES":"RARE","ÉPIQUES":"EPICS","ÉPIQUE":"EPIC","LÉGENDES":"LEGENDS","LÉGENDAIRE":"LEGENDARY","DÉFIS":"MISSIONS","TOUT":"ALL","À MOI":"MINE","À ACHETER":"FOR SALE","TRAÎNÉE":"TRAIL","PEINTURE":"PAINT","AILES":"WINGS"});
 Object.assign(I18N,{"PIÈCE":"COIN","RETOUR":"BACK","EN BOUTIQUE":"IN THE SHOP","VERROUILLÉE":"LOCKED","ÉQUIPÉE":"EQUIPPED","IL MANQUE":"SHORT BY","LES LEGENDAIRES":"LEGENDARIES","DÉFI":"CHALLENGE","MISSION":"MISSION","FAITES":"DONE"});
 // (2026-09-28, pouvoirs v2) les six pouvoirs, leurs durées, le cumul, le bouclier qui sauve
@@ -46408,7 +46403,7 @@ const TRX_EMET={
   foudre:function(T,C,k,dt,on,debut){ // FOUDRE DIVINE — des éclairs tordus le long du chemin, une branche à chaque coup, accrochés à la tuyère
     const v=T.v1;
     if(on&&debut){let B=null;for(const b of T.bolts)if(!b.on){B=b;break;} /* (2026-10-17, TRAÎNÉES) LA FRAPPE : à l'appui, la foudre TOMBE DU CIEL sur la caisse — un éclair épais de 14 m,
-       une branche, un éclair blanc-violet qui inonde la poupe et une gerbe d'étincelles au sol. La mythique a enfin son coup de tonnerre. */
+       une branche, un éclair blanc-violet qui inonde la poupe et une gerbe d'étincelles au sol. L'éclair a enfin son coup de tonnerre. */
       if(B){B.on=true;B.a=0;B.l=.42;B.n=11;B.wk=2.4;T.boltT=.2;const H=C.pv?4.2:8; /* à l'aperçu, la frappe tombe du haut du CADRE (9 m sortaient de l'image) */
         for(let i=0;i<11;i++){const h=.35+H*(1-i/10),ox=(i&&i<10)?(Math.random()-.5)*1.6:0,oz=(i&&i<10)?(Math.random()-.5)*1.2:0,o=i*3;
           B.p[o]=C.R.x*ox+C.U.x*h-C.F.x*(.4+oz);B.p[o+1]=C.R.y*ox+C.U.y*h-C.F.y*(.4+oz);B.p[o+2]=C.R.z*ox+C.U.z*h-C.F.z*(.4+oz);}
@@ -58486,7 +58481,7 @@ window.dbgMobaOmbre=function(on){
    ========================================================================== */
 /* LES AILES QU'ON VEUT (2026-10-15 soir, Sacha : « retravaille toutes les traînées, il faut qu'elles soient toutes désirables, pareil pour les ailes »)
    — VU sur les photos de la boutique (dbgAile) et en vol : plusieurs ailes se perdaient à côté de la caisse — le PIGEON minuscule, la FÉE grise et
-   pâle, le PHÉNIX (la mythique !) deux baguettes, les HÉLICES maigres, les PANNEAUX (l'aile offerte) deux planches mates à la couleur de la caisse,
+   pâle, le PHÉNIX deux baguettes, les HÉLICES maigres, les PANNEAUX (l'aile offerte) deux planches mates à la couleur de la caisse,
    les PLUMES des marches blanches sans éclat. `AILE_K` : la taille de chaque aile (posée au pivot ; le déploiement en vol et la photo de la
    boutique la gardent), et les matières des plus faibles relevées : un filet de néon aux PANNEAUX, la lumière d'ange et l'or des PLUMES, les
    voiles irisés de la FÉE, le halo du PHÉNIX. `?ailes=avant` = les ailes d'avant. */
@@ -60603,7 +60598,7 @@ const JDM={
    la mission, c'est atteindre la Ligue E, atteindre la Ligue B… la voiture E, tu la débloques lors de ta première partie en rang E ») =====
    Chaque japonaise est la récompense d'une MISSION (missions/table.js, famille MULTIJOUEUR) : `ligue1` LANCE UNE PARTIE MULTIJOUEUR → LA GAMINE, `ligue2` à
    `ligue6` ATTEINS LA LIGUE D… S → la caisse de la ligue. Comme toute caisse de mission : la boutique la montre avec VOIR LA MISSION, le garage la range dans
-   sa famille de rareté (E et D rares, C et B épiques, A légendaire, S la seule MYTHIQUE), la mission réussie se RÉCUPÈRE et l'écran de révélation la fête à
+   sa famille de rareté (E et D rares, C et B épiques, A et S légendaires), la mission réussie se RÉCUPÈRE et l'écran de révélation la fête à
    sa rareté. Elle ne s'achète jamais ; ni le vieil étage (`floor`) ni la collection « toutes les voitures » ne la comptent (une récompense de mission).
    Le record du joueur : `SAVE.d.ex.classe`, la plus haute ligue jamais atteinte (0 = aucune, 1 = E … 6 = S ; borné à 6 par la sauvegarde). Il ne baisse jamais.
    ⚠ LE BRANCHEMENT, CÔTÉ MULTIJOUEUR : la ligue E tombe seule au départ de la 1re course à plusieurs (multi/multi-ligue.js). Les suivantes : quand le
@@ -60626,7 +60621,7 @@ function ligueAtteinte(l){
    · la charge = trois FEUX qui s'allument au rouge dans le bandeau du haut, un par battement (le son du compte à rebours) ;
    · l'éclat = tous les feux au VERT (« GO ») puis « LIGUE A ATTEINTE » s'écrit à leur place, la PLAQUE de la ligue (sa lettre dans un carré de course au néon) tombe en tournant et frappe le coin de la caisse, le néon s'allume sous elle,
      des FILÉS de vitesse traversent l'écran ;
-   · puis le nom, l'intitulé, RÉCUPÈRE (l'avant-première de sa rareté : la S, mythique, a la foudre au dernier feu).
+   · puis le nom, l'intitulé, RÉCUPÈRE (l'avant-première de sa rareté).
    Banc : dbgRevelation('ligue a') (… 'ligue e' ; 'ligue' seul = la S), sans rien gagner. CSS : « LA MONTÉE DE LIGUE », css/missions.css. */
 const LIGUE_NEON={E:'#ff3ea0',D:'#ffa21a',C:'#a64dff',B:'#5cff4a',A:'#2ee6ff',S:'#ffc84a'}; /* le néon sous chaque caisse (JDM.neon de son dessin) */
 Object.assign(I18N,{'LIGUE % ATTEINTE':'LEAGUE % REACHED'});
@@ -61044,7 +61039,7 @@ Object.assign(I18N,{'LA FOUDRE BLEUE':'THE BLUE LIGHTNING','Quatre roues motrice
 // <<< SHAPES.symphonie (LA SYMPHONIE, classe S) — début >>>
 /* ===== LA SYMPHONIE, LA SUPERCAR DE LA CLASSE S (2026-12-12, Sacha : récompense de la classe S du multijoueur, voir classes-atelier.js) =====
    La supercar japonaise à V10 de 2010, tirée à cinq cents exemplaires (4,51 m, empattement 2,61 m, roues de 20 pouces), EN VERSION CIRCUIT — le sommet
-   de l'échelle, la seule MYTHIQUE du jeu. Ce qui la fait reconnaître : le long capot, la cabine reculée, la grande prise d'air creusée dans les hanches,
+   de l'échelle, LÉGENDAIRE. Ce qui la fait reconnaître : le long capot, la cabine reculée, la grande prise d'air creusée dans les hanches,
    le capot moteur vitré, les phares en lame, les feux en lame, LE TRIANGLE DES TROIS SORTIES. La nacre rose, le carbone, L'OR.
    (2026-12-12, 3e passe, Sacha : « moins de facettes […] chaque voiture doit avoir des éléments de tuning un peu différents […] plus extravagantes ») la coque
    au STYLE POLI (arches en trapèze, 7 pans par section), et LE KIT LE PLUS FOU DES SIX : l'aileron à DEUX PLANS en col de cygne, le plus haut et le plus
@@ -61133,7 +61128,7 @@ SHAPES.symphonie=function(K){
           lpw:{R:R,w:.31,style:'plis',n:7,jante:0xe2b04a,accent:0x17181c}};   /* (5e passe) LES JANTES À TURBINE des prototypes : sept pales or et noir */
 };
 ECH_POTS.symphonie={p:[{t:'cloche',r:.085,n:12,k:'x',kb:'o',lueur:'Y',pts:[[0,.62,-2.30],[.17,.47,-2.30],[-.17,.47,-2.30]]}]};   /* (6e passe) TROIS TUYÈRES d'or, le cœur doré */
-Object.assign(I18N,{'LA SYMPHONIE':'THE SYMPHONY','Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : la seule mythique, et elle se mérite.':'Five hundred made, a V10 tuned like an orchestra. Pink, black and gold: the only mythic one, and you have to earn her.'});
+Object.assign(I18N,{'LA SYMPHONIE':'THE SYMPHONY','Cinq cents exemplaires, un V10 accordé comme un orchestre. Rose, noire et or : elle se mérite.':'Five hundred made, a V10 tuned like an orchestra. Pink, black and gold: you have to earn her.'});
 // >>> fin SHAPES.symphonie (LA SYMPHONIE)
 // (2026-10-20) UNE FICHE SANS COTES NE SE CONSTRUIT PAS. Les caisses retirées sont réduites à `{retire:1,name}` (voir cars.js) : montées
 // quand même (dbgEquipe des bancs), le repli `gt` recevait une largeur `undefined` — coque, ancrages et gabarit en NaN, le cadrage du
@@ -64270,7 +64265,7 @@ const CAR_UNLOCK=[
   /* · */
   /* · */
   /* · */
-  {k:'classe',v:6}, // 97 — CLASSE S : LA SYMPHONIE (mythique)
+  {k:'classe',v:6}, // 97 — CLASSE S : LA SYMPHONIE
 ]
 /* ===== LES MISSIONS v2 — LA TABLE (2026-10-16, Sacha : « on remplace tout le système actuel de défis en carnets / groupes de 3 par des
    MISSIONS libres ; toutes les missions sont ouvertes en même temps, sans ordre imposé ») =====
@@ -64651,15 +64646,14 @@ function carPrice(i){const u=CAR_UNLOCK[i];return (!carRetiree(i)&&u&&u.p)||0;} 
    condition : boutique = LÉGENDAIRE, contrat/rang d'aura = DÉFI, prix ≥ 1 M = ÉPIQUE, ≥ 20 000 = RARE, sinon COMMUNE.
    ⚠ LÉGENDAIRE = en BOUTIQUE seulement (vrai argent) : c'était la règle du joueur ; (2026-11-05, jury ECO-12) elle n'est plus tenue — LE LOUP (50 M$) et POSTER 84 sont LÉGENDAIRES à l'argent du jeu : c'est le `rar` de la fiche qui prime sur la déduction. */
 const RARETES=[
-  /* LES SEPT RARETÉS (2026-10-10, Léo : « les voitures DÉFI n'existent plus : il y en aura de plusieurs raretés, selon la difficulté du défi ;
-     les principales : communes, rares, exotiques, épiques, légendaires, MYTHIQUE, INFINI » — on pourra en créer d'autres). DÉFI n'est plus une
+  /* LES SIX RARETÉS (2026-10-10, Léo : « les voitures DÉFI n'existent plus : il y en aura de plusieurs raretés, selon la difficulté du défi ;
+     les principales : communes, rares, exotiques, épiques, légendaires, INFINI » — on pourra en créer d'autres). DÉFI n'est plus une
      famille : une caisse qui se gagne prend la rareté de la difficulté de son défi (rarDefi). LA HONTE est la seule COMMUNE. */
   {id:'commun',    n:'COMMUNES',   n1:'COMMUNE',   c:'#b9c4d6'},
   {id:'rare',      n:'RARES',      n1:'RARE',      c:'#4db8ff'},
   {id:'exotique',  n:'EXOTIQUES',  n1:'EXOTIQUE',  c:'#3ee8a8'},
   {id:'epique',    n:'ÉPIQUES',    n1:'ÉPIQUE',    c:'#c77dff'},
   {id:'legendaire',n:'LÉGENDAIRES',n1:'LÉGENDAIRE',c:'#ffd75e'},
-  {id:'mythique',  n:'MYTHIQUES',  n1:'MYTHIQUE',  c:'#ff4a64'},
   {id:'infini',    n:'INFINIS',    n1:'INFINI',    c:'#ff8af0'}];
 const RAR_FAM=RARETES.filter(function(x){return x.id!=='exotique';}); /* (2026-10-18, Sacha) les familles du garage : EXOTIQUE n'a plus d'objet (tout est passé RARE) — elle reste dans RARETES pour le BUMP x3 de la course */
 /* la rareté d'une caisse qui se GAGNE = la difficulté de son défi (2026-10-10, posée par Claude, à revoir par Léo dans la salle blanche) :
@@ -64674,7 +64668,7 @@ function carPrixOrdre(i){ // blanche, `ordre` sur la fiche) passe devant le prix
   const u=CAR_UNLOCK[i];if(!u)return -1;if(u.p)return u.p;if(u.eur)return parseFloat(String(u.eur).replace(',','.'))||0;
   if(u.k==='carnet')return u.v;if(u.k==='aura')return 100+u.v;if(u.k==='classe')return 200+u.v;return 1e9;} // dans une famille : du plus accessible au plus dur (2026-12-12 : les japonaises du multijoueur, de E à S)
 function rarListe(r){const L=[];for(let i=0;i<CARS.length;i++)if(carRar(i)===r&&!carRetiree(i)&&!(COHERENCE&&!carEnVente(i)&&!(function(){try{return carUnlockedVrai(i);}catch(e){return false;}})()))L.push(i); /* (2026-11-21, qa/coherence) une caisse qui ne se vend plus (le CHAT POP-TART) quitte les familles du garage, sauf pour qui l'a */return L.sort(function(a,b){return carOrdre(a)-carOrdre(b);});}
-const RAR_LOGO={commun:'rond',rare:'gemme',exotique:'palmier',epique:'flamme',legendaire:'couronne',mythique:'dragon',infini:'infini',defi:'cible'}; // (2026-10-10, Léo : « trouve les pictogrammes adaptés pour que les gens comprennent exactement ce que c'est ») COMMUNE un simple rond · RARE la gemme · LÉGENDAIRE la couronne · MYTHIQUE le dragon · INFINI le signe ∞ (la roue et la cible étaient le même dessin) // (2026-10-09, Léo : « enlève les nombres de voitures dans chaque rareté, fais des logotypes ») — DÉFI : la cible des missions
+const RAR_LOGO={commun:'rond',rare:'gemme',exotique:'palmier',epique:'flamme',legendaire:'couronne',infini:'infini',defi:'cible'}; // (2026-10-10, Léo : « trouve les pictogrammes adaptés pour que les gens comprennent exactement ce que c'est ») COMMUNE un simple rond · RARE la gemme · LÉGENDAIRE la couronne · INFINI le signe ∞ (la roue et la cible étaient le même dessin) // (2026-10-09, Léo : « enlève les nombres de voitures dans chaque rareté, fais des logotypes ») — DÉFI : la cible des missions
 function rarInfo(r){return RARETES.find(function(x){return x.id===r;})||RARETES[0];}
 function carOwned(i){return !!(SAVE.d.owned&&SAVE.d.owned.indexOf(i)>=0);}
 /* LE CODE COUSIN (2026-10-14, Léo : « dans les réglages, tout en bas, un bouton ENTRER UN CODE ; quand quelqu'un tape cousin, il débloque toutes
@@ -82173,37 +82167,35 @@ document.addEventListener('click',function(e){const t=e.target&&e.target.closest
    ===== L'AVANT-PREMIÈRE (2026-11-05, Sacha : « plus la voiture débloquée est rare, plus il doit y avoir une animation stylée ; les bandes à
    l'arrière en mode le cirque, c'est pas stylé ; beaucoup plus épique, beaucoup plus solennel ») =====
    Une avant-première dans le noir, en six temps ; plus la caisse est rare, plus la scène en joue (M2RV_PAL : commune 0 · rare 1 · épique 2 ·
-   légendaire 3 · mythique 4 · infinie 5 ; M2RV_T dit ce que chaque palier ajoute). Les secrètes donnent aujourd'hui des RARES et des
+   légendaire 3 · infinie 4 ; M2RV_T dit ce que chaque palier ajoute). Les secrètes donnent aujourd'hui des RARES et des
    ÉPIQUES : ce sont elles qu'on voit le plus, elles ont déjà le noir, les bandes, la charge et les projecteurs ; au-dessus, ça monte :
    1. LE NOIR — l'encre tombe, « MISSION SECRÈTE » entre deux filets ; dès la rare, les bandes du cinéma se ferment (haut et bas).
    2. LA SILHOUETTE — un projecteur grésille et s'allume au-dessus de la caisse, encore NOIRE, cernée d'un liseré à la couleur de sa rareté ;
       de la poussière flotte dans le faisceau.
    3. LA CHARGE (rare et plus) — la caméra avance ; des battements de cœur (1 à 4) font flamber le liseré ; l'énergie converge vers la caisse ;
-      mythique : la foudre frappe à chaque battement ; infinie : les étoiles tournent en spirale vers elle.
+      infinie : les étoiles tournent en spirale vers elle.
    4. L'ÉCLAT — commune : la couleur monte de bas en haut sous une ligne de lumière (la scène d'avant) ; au-dessus : le flash, les ondes, la
       gerbe d'étincelles, la secousse, les bandes qui se rouvrent, et derrière la caisse les PROJECTEURS d'une avant-première qui balaient
       le ciel (ils remplacent les rayons tournants « de cirque »).
    5. LE NOM — la rareté et son logo s'espacent, le NOM tombe et frappe, l'intitulé s'écrit lettre à lettre, RÉCUPÈRE.
    6. LA VIE — la caisse respire, un reflet passe sur la carrosserie ; braises (rare, plus denses à l'épique), pluie d'or et éclats
-      (légendaire), cendres rouges
-      et éclairs lointains (mythique), poussière d'étoiles et projecteurs arc-en-ciel (infinie).
+      (légendaire), poussière d'étoiles et projecteurs arc-en-ciel (infinie).
    La lumière qui bouge vit dans UNE toile 2D (RVX, en `lighter`) ; le reste est en CSS (opacités, transformations). (2026-11-22) Toucher avant la fin ne fait
    plus rien : seul RÉCUPÈRE ferme (voir m2RevFerme) ; Entrée / Espace / Échap aussi. « Réduire les animations » : tout est posé d'un coup, sans toile.
-   VOIR CHAQUE RARETÉ sans rien gagner : `?revelation=legendaire` (commun · rare · epique · legendaire · mythique · infini, ou le nom d'une
-   caisse) — ou dbgRevelation('mythique') à la console. RÉCUPÈRE n'y donne rien.
+   VOIR CHAQUE RARETÉ sans rien gagner : `?revelation=legendaire` (commun · rare · epique · legendaire · infini, ou le nom d'une
+   caisse) — ou dbgRevelation('infini') à la console. RÉCUPÈRE n'y donne rien.
    LA FILE (m2RevFile) : les secrètes réussies dont la caisse n'est pas encore à toi, et déjà au garage (une retirée qui n'est pas encore
    revenue attend). Elle se joue sur l'écran de mort (1,4 s après lui), en ouvrant l'écran MISSIONS, en touchant une secrète qui brille,
    ou à la console (dbgMissions('gagne',id)). Une à la fois ; la suivante enchaîne. */
 const M2REV={on:false,id:null,t:0,demo:false,tm:[],tx:'',n:0,t0:0,btT:0}; /* (2026-11-22) t0 : l'ouverture · btT : l'instant où le bouton RÉCUPÈRE est apparu (voir m2RevFerme) */
 Object.assign(I18N,{'CONTINUER':'CONTINUE'});
-const M2RV_PAL={commun:0,rare:1,exotique:1,epique:2,legendaire:3,mythique:4,infini:5};
+const M2RV_PAL={commun:0,rare:1,exotique:1,epique:2,legendaire:3,infini:4};
 /* par palier : ch = la charge (ms) · bat = ses battements (où, en part de la charge) · on = les ondes · ge = la gerbe · se = la secousse (px) · ph = les projecteurs */
 const M2RV_T=[
   {ch:0,   bat:[],                 on:0,ge:0,  se:0, ph:0},
   {ch:1300,bat:[.4,.8],            on:1,ge:64, se:6, ph:2},
   {ch:1800,bat:[.28,.6,.86],       on:2,ge:96, se:9, ph:3},
   {ch:2200,bat:[.26,.58,.86],      on:2,ge:130,se:11,ph:4},
-  {ch:2300,bat:[.24,.54,.82],      on:2,ge:150,se:14,ph:4},
   {ch:2700,bat:[.2,.43,.64,.86],   on:3,ge:170,se:14,ph:5}];
 const M2RV_ARC=['#ff4d6d','#ffb03a','#ffe85e','#5ee37a','#5ec8ff','#b07dff','#ff8af0'];
 function m2RevFile(){const s=m2Etat();return M2.filter(function(m){return (m.f==='secret'||m.f==='multi')&&!!(m.r&&m.r.car)&&s.ok.indexOf(m.id)>=0&&s.pr.indexOf(m.id)<0&&m2Pret(m.id);}).map(function(m){return m.id;});}
@@ -82231,7 +82223,7 @@ function m2RevScene(i,texte,id,rf){ /* rf : une rareté imposée (l'essai d'un p
   let el=document.getElementById('m2Rev');if(!el){el=document.createElement('div');el.id='m2Rev';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
   const r=rf||carRar(i),ri=rarInfo(r),n=M2RV_PAL[r]!=null?M2RV_PAL[r]:1,lg=ligueDeCaisse(i),P=lg?ligRevT(M2RV_T[n]):M2RV_T[n];M2REV.n=n;M2REV.lg=lg;M2REV.i=i;
   el.style.setProperty('--rc',lg?lg.c:ri.c);el.style.setProperty('--rr',ri.c);el.style.setProperty('--ch',(P.ch||900)+'ms');const hd9=lg?[pxi('trophee'),sansAcc(TR('LIGUE % ATTEINTE')).replace('%',lg.l)]:[pxi('oeil'),sansAcc(TR('MISSION SECRÈTE'))]; /* (2026-12-12) une japonaise des LIGUES : « LIGUE A ATTEINTE » et le trophée, pas « mission secrète » */el.setAttribute('aria-label',hd9[1]);
-  let ph='';for(let k=0;k<P.ph;k++)ph+='<i class="m2RvPhare" style="--k:'+k+';--pc:'+(n===5?M2RV_ARC[(k*3)%7]:'var(--rc)')+'"></i>';
+  let ph='';for(let k=0;k<P.ph;k++)ph+='<i class="m2RvPhare" style="--k:'+k+';--pc:'+(n===4?M2RV_ARC[(k*3)%7]:'var(--rc)')+'"></i>';
   el.innerHTML='<div class="m2RvFond"></div>'
     +'<div class="m2RvCadre"><div class="m2RvBloc"><div class="m2RvHd"><span>'+hd9[0]+' '+hd9[1]+'</span>'+(lg?'<span class="m2RvFeux" aria-hidden="true"><i></i><i></i><i></i></span>':'')+'</div>'
     +'<div class="m2RvScene"><div class="m2RvPhares">'+ph+'</div>'+(lg?ligRevHtml(lg):'')+'<i class="m2RvHalo"></i><i class="m2RvFaisceau"></i><i class="m2RvSol"></i>'
@@ -82287,8 +82279,7 @@ function m2RevCadre(el){const b=RVX.bx,pc=function(v){return (v*100).toFixed(1)+
 function m2RevBat(el,k,n){ /* un battement de cœur : le liseré flambe, la caisse bat, la caméra frémit */
   el.classList.remove('bat');void el.offsetWidth;el.classList.add('bat');
   if(M2REV.lg){el.classList.add('f'+(k+1));m2RevSon('ui.compte',{vol:2+k});}else m2RevSon('fig.battement',{var:0,st:k*2,vol:2+k}); /* (2026-12-12) les ligues : un battement = un feu du départ */hap(28+k*12);
-  RVX.se=Math.max(RVX.se,2+k*1.5);rvxOnde(0,.55,2,.5);
-  if(n===4&&(!M2REV.lg||k===2)){rvxFoudre(1+(k>0?1:0));m2RevSon('foudre.eclair',{vol:-6+k*2});el.classList.remove('eclair');void el.offsetWidth;el.classList.add('eclair');}}
+  RVX.se=Math.max(RVX.se,2+k*1.5);rvxOnde(0,.55,2,.5);}
 function m2RevEclat(el,n,P){
   el.classList.remove('charge','bat','eclair');el.classList.add('eclat','plein');
   RVX.ch=0;rvxEclat(n,P);
@@ -82296,7 +82287,6 @@ function m2RevEclat(el,n,P){
   if(n===1){m2RevSon('depart.logo');m2RevSon('ui.debloque',{t:.12});}
   else if(n===2){m2RevSon('combo.sceau',{var:1});m2RevSon('caisse.debloquee',{t:.3});}
   else if(n===3){m2RevSon('depart.logo');m2RevSon('pose.divin',{t:.06});}
-  else if(n===4){m2RevSon('combo.sceau',{var:2});m2RevSon('pose.divin',{t:.12});m2RevSon('foudre.eclair',{vol:-2});}
   else{m2RevSon('frenesie.entre');m2RevSon('pose.divin',{t:.3});}
   hap(n>=3?[60,40,90,50,140]:[40,40,80]);}
 function m2RevNom(el,n){el.classList.add('nom');m2RevSon('ui.tampon',{vol:n>=3?3:0});hap(n>=2?40:20);
@@ -82335,8 +82325,8 @@ function rvxAl(){try{return !!ALLEGE;}catch(e){return false;}}
 function rvxDemarre(el,n){const R=RVX;R.P.length=0;R.O.length=0;R.F.length=0;R.G.length=0;R.n=n;R.t=0;R.ch=0;R.se=0;R.pou=false;R.vie=false;R.gT=1;R.fT=3;R.last=0;
   R.cv=el.querySelector('.m2RvCv');R.cadre=el.querySelector('.m2RvCadre');R.ph=el.querySelector('.m2RvPh');if(!R.cv||REDUCED_MOTION){R.cv=null;return;}
   R.cx=R.cv.getContext('2d');const rc=getComputedStyle(el).getPropertyValue('--rc').trim()||'#fff';
-  R.col=n===5?M2RV_ARC:n===4?[rc,'#ff8a3d','#ffd0a0']:n===3?[rc,'#fff3c4','#ffb81f']:[rc,'#ffffff'];
-  rvxMesure();if(n===5)rvxEtoiles();if(!R.raf)R.raf=requestAnimationFrame(rvxBoucle);}
+  R.col=n===4?M2RV_ARC:n===3?[rc,'#fff3c4','#ffb81f']:[rc,'#ffffff'];
+  rvxMesure();if(n===4)rvxEtoiles();if(!R.raf)R.raf=requestAnimationFrame(rvxBoucle);}
 function rvxMesure(){const R=RVX;if(!R.cv)return;const W=innerWidth,H=innerHeight,d=Math.min(window.devicePixelRatio||1,rvxAl()?1.5:3); /* (2026-12-10, passe debug Vercel) LA RÉVÉLATION NETTE SUR L'ORDINATEUR : dans la colonne zoomée la densité vaut l'écran × le zoom du cadre (2,27 à 4,5) ; plafonnée à 2, la toile des particules était étirée. Hors ALLEGE elle monte jusqu'à 3 ; le téléphone (ALLEGE : 1,5) est inchangé */
   if(W!==R.W||H!==R.H||d!==R.dpr){R.W=W;R.H=H;R.dpr=d;R.cv.width=Math.round(W*d);R.cv.height=Math.round(H*d);}
   const a=R.ph.getBoundingClientRect(),b=R.cadre.getBoundingClientRect(),x=R.bx;
@@ -82355,8 +82345,8 @@ function rvxEclat(n,P){const R=RVX;if(!R.cv)return;rvxMesure();
     rvxNe({k:'eti',x:R.x+Math.cos(a)*R.w*.08,y:R.y+Math.sin(a)*R.h*.08,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8-90*k9,v:.7+Math.random()*.9,V:1.6,s:2+Math.random()*2.2,c:q%4?rvxCoul():'#fff'});}
   for(let q=0;q<P.on;q++)rvxOnde(q*.14,.75+q*.2,5-q*1.2,.85-q*.2);
   for(const p of R.P)if(p.k==='eto'){const a=Math.atan2(p.y-R.y,p.x-R.x),v=(500+Math.random()*900)*k9;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;p.lib=1;p.v=Math.min(p.v,1.4);}
-  if(n===3||n===5){const nb=rvxAl()?44:80;for(let q=0;q<nb;q++)rvxNe({k:'or',x:Math.random()*R.W,y:-10-Math.random()*R.H*.7,vx:(Math.random()*2-1)*14,vy:(70+Math.random()*80)*k9,v:9,V:9,
-    s:3+Math.random()*3,a:Math.random()*6.3,w:4+Math.random()*7,c:n===5?M2RV_ARC[q%7]:(q%3?'#ffd75e':q%2?'#fff3c4':'#ffb81f')});}
+  if(n===3||n===4){const nb=rvxAl()?44:80;for(let q=0;q<nb;q++)rvxNe({k:'or',x:Math.random()*R.W,y:-10-Math.random()*R.H*.7,vx:(Math.random()*2-1)*14,vy:(70+Math.random()*80)*k9,v:9,V:9,
+    s:3+Math.random()*3,a:Math.random()*6.3,w:4+Math.random()*7,c:n===4?M2RV_ARC[q%7]:(q%3?'#ffd75e':q%2?'#fff3c4':'#ffb81f')});}
   R.se=P.se;R.vie=true;R.gT=.6;}
 function rvxEtoiles(){const R=RVX,N=rvxAl()?70:120,M=Math.hypot(R.W,R.H)*.55;
   for(let q=0;q<N;q++)R.P.push({k:'eto',r:R.w*.5+Math.random()*M,a:Math.random()*6.2832,om:(.25+Math.random()*.3)*(q%5?1:-1),v:99,V:99,s:1+Math.random()*2,c:M2RV_ARC[q%7],x:0,y:0,vx:0,vy:0});}
@@ -82369,12 +82359,10 @@ function rvxNaissances(dt){const R=RVX,al=rvxAl();
     let q=taux*dt;while(q>0){if(Math.random()<q){const a=Math.random()*6.2832,d=Math.max(R.W,R.H)*(.32+Math.random()*.3);
       rvxNe({k:'imp',x:R.x+Math.cos(a)*d,y:R.y+Math.sin(a)*d*.75,v:1.6,V:1.6,s:1.5+Math.random()*1.5,c:Math.random()<.35?'#fff':rvxCoul(),sp:120+Math.random()*120});}q-=1;}}
   if(R.vie){
-    if(R.n>=1){let nb=0;for(const p of R.P)if(p.k==='bra')nb++;const cible=al?[0,6,10,12,18,14][R.n]:[0,10,16,20,30,24][R.n];
+    if(R.n>=1){let nb=0;for(const p of R.P)if(p.k==='bra')nb++;const cible=al?[0,6,10,12,14][R.n]:[0,10,16,20,24][R.n];
       if(nb<cible&&Math.random()<dt*9)rvxNe({k:'bra',x:R.x+(Math.random()*2-1)*Math.min(R.W*.48,R.w*1.1),y:R.y+R.h*(.25+Math.random()*.4),vx:0,vy:-(18+Math.random()*44),v:2.6+Math.random()*2.8,V:5,s:2+Math.random()*1.6,c:rvxCoul(),ph:Math.random()*6.3});}
     if(R.n>=3){R.gT-=dt;if(R.gT<=0){R.gT=.7+Math.random()*1.1;R.G.push({t:0,d:.55,x:R.x+(Math.random()*2-1)*R.w*.3,y:R.y+(Math.random()*.5-.32)*R.h,s:7+Math.random()*9});}}
-    if(R.n===4){R.fT-=dt;if(R.fT<=0){R.fT=2.6+Math.random()*3;const x0=Math.random()<.5?R.W*(.04+Math.random()*.2):R.W*(.76+Math.random()*.2),pts=[];
-      for(let k=0;k<=9;k++)pts.push([x0+(Math.random()*2-1)*(k?24:0),-10+k*R.H*.06]);R.F.push({t:0,d:.2,pts:pts,loin:1});}}
-    if(R.n===5){let nb=0;for(const p of R.P)if(p.k==='eto')nb++;if(nb<(al?40:70)&&Math.random()<dt*12)R.P.push({k:'eto',x:Math.random()*R.W,y:Math.random()*R.H,fixe:1,v:2+Math.random()*3,V:5,s:1+Math.random()*1.5,c:M2RV_ARC[(Math.random()*7)|0],vx:0,vy:0});}}}
+    if(R.n===4){let nb=0;for(const p of R.P)if(p.k==='eto')nb++;if(nb<(al?40:70)&&Math.random()<dt*12)R.P.push({k:'eto',x:Math.random()*R.W,y:Math.random()*R.H,fixe:1,v:2+Math.random()*3,V:5,s:1+Math.random()*1.5,c:M2RV_ARC[(Math.random()*7)|0],vx:0,vy:0});}}}
 function rvxBoucle(ts){const R=RVX;
   if(!R.cv||!R.cv.isConnected){R.raf=0;R.P.length=0;R.O.length=0;R.F.length=0;R.G.length=0;R.cv=null;return;}
   const dt=Math.min(.05,R.last?(ts-R.last)/1000:.016);R.last=ts;R.t+=dt;
@@ -89345,7 +89333,7 @@ function garageFamilles(r){
   const md=gModeM();if(md==='shop'){gShopJour();return;} /* (2026-10-10) la BOUTIQUE est devenue LA BOUTIQUE DU JOUR (gShopJour) */if(md==='inv'||md==='tous'){gStripModeVoitures();return;} // (2026-10-10) SEE ALL ITEMS (`tous`) : la page de l'inventaire, tout ce qui s'achète — (2026-10-09) INVENTAIRE : voir « LA CONSOLE À TROIS MODES » — la BOUTIQUE garde les familles (Léo : « remets les raretés dans la boutique »)
   const bar=$('gRar'),st=$('gStrip');if(!bar||!st)return;try{gModeBoutons();}catch(e){}bar.classList.remove('gModeBar');
   const eq=SAVE.d.equipped|0,shop=md==='shop';
-  const FAM=COHERENCE?RAR_FAM.filter(function(x){return x.id===r||rarListe(x.id).length>0;}):RAR_FAM; /* (2026-11-21, qa/coherence) une famille SANS caisse (MYTHIQUES, INFINIS : aucune n'existe) n'a plus son bouton : il ouvrait une bande vide */
+  const FAM=COHERENCE?RAR_FAM.filter(function(x){return x.id===r||rarListe(x.id).length>0;}):RAR_FAM; /* (2026-11-21, qa/coherence) une famille SANS caisse (INFINIS : aucune n'existe) n'a plus son bouton : il ouvrait une bande vide */
   const nbV=function(L){let n=0;for(const i of L)if(gAVendre(i))n++;return n;}; // BOUTIQUE : chaque famille dit combien il en reste à ACHETER
   const cles=md+':'+FAM.map(function(x){const L=rarListe(x.id);let a=0;for(const i of L)if(carUnlockedVrai(i))a++;return x.id+a+'/'+L.length+(shop?'v'+nbV(L):'');}).join('|')+'#'+r;
   if(bar._k!==cles){bar._k=cles;
@@ -89355,7 +89343,7 @@ function garageFamilles(r){
   {const ro=bar.querySelector('.gR.on');if(ro&&bar._on!==r){bar._on=r;const x=ro.offsetLeft-(bar.clientWidth-ro.offsetWidth)/2;try{bar.scrollTo({left:x,behavior:REDUCED_MOTION?'auto':'smooth'});}catch(e){bar.scrollLeft=x;}}} // la famille active vient se montrer
   const L=shop?rarListe(r).filter(gAVendre):rarListe(r),ri=rarInfo(r),own=L.filter(carUnlockedVrai).length; // (charte v4) posséder une caisse de plus REFAIT la bande (elle gardait son cadenas après l'achat) — (2026-10-09) en BOUTIQUE, celles à vendre seulement
   if(st._r!==r||st._n!==L.length||st._eq!==eq||st._o!==own||st._md!==md){st._r=r;st._n=L.length;st._eq=eq;st._o=own;st._md=md;
-    const lu9={commun:.35,rare:.6,exotique:.7,epique:.82,defi:.7,legendaire:1,mythique:1,infini:1}[r]||.5, // (2026-10-07, Léo) LA LUEUR de la famille : plus elle est rare, plus elle brille — les crans de l'inventaire (INV_LUEUR)
+    const lu9={commun:.35,rare:.6,exotique:.7,epique:.82,defi:.7,legendaire:1,infini:1}[r]||.5, // (2026-10-07, Léo) LA LUEUR de la famille : plus elle est rare, plus elle brille — les crans de l'inventaire (INV_LUEUR)
       lg9=';--rg:'+invRgba(ri.c,.22+.28*lu9)+';--rg2:'+invRgba(ri.c,.55+.4*lu9); // en rgba, pas de color-mix (les vieux iPhone, voir hudDA §7)
     st.innerHTML=(shop&&!L.length)?'<div class="gVide">'+sansAcc(TR('TOUT EST A TOI'))+'</div>':L.map(function(i){const u=CAR_UNLOCK[i],ouv=carUnlockedVrai(i);
       const et=ouv?(i===eq?'':pxi('coche')):(u&&u.p?fmtC(u.p):u&&u.eur?prixTxt(i,u.eur):u&&u.k==='mis'?sansAcc(TR(m2Secrete(i)?'SECRÈTE':'MISSION')):''); // (la police pixel n'a pas de ✓ : l'icône pixel) · (2026-09-29) la caisse des MISSIONS en cours dit où on en est : « 1 / 3 »
@@ -89456,7 +89444,7 @@ function bqCos(k){const p=k.indexOf(':'),cat=k.slice(0,p);if(cat==='figure')retu
 function bqA(k){if(k[0]==='v'){const i=+k.slice(2);return carUnlockedVrai(i)||i===equippedCar();} /* (2026-11-05, Opus : ECO-15) la caisse équipée VÉRIFIÉE */const o=bqCos(k);return !!o.d&&shopOwned(o.cat,o.d.id);}
 function bqValide(k){if(typeof k!=='string')return false;if(k[0]==='v'){const i=+k.slice(2);return !!CARS[i]&&!carRetiree(i)&&!!CAR_UNLOCK[i]&&CAR_UNLOCK[i].p>0;}const o=bqCos(k);return !!o.d&&o.d.p>0;} /* (24/10, relecture) …et toujours EN VENTE (un prix en dollars, comme au tirage, bqCles) : une vitrine tirée avant une mise à jour qui a retiré le prix d'un objet (passé en euros, devenu récompense de mission) était gardée jusqu'à minuit UTC, sa carte disait « $ NaN » ou « $ 0 » — elle est retirée */
 function bqRar(k){if(k[0]==='v')return carRar(+k.slice(2));const o=bqCos(k);return cosmRar(o.cat,o.d);}
-function bqTire(j){const r=mulberry32(Math.imul(j,2654435761)^0x5B0071C),{V,C}=bqCles(),rg={commun:0,rare:1,exotique:1,defi:1,epique:2,legendaire:3,mythique:3,infini:3};
+function bqTire(j){const r=mulberry32(Math.imul(j,2654435761)^0x5B0071C),{V,C}=bqCles(),rg={commun:0,rare:1,exotique:1,defi:1,epique:2,legendaire:3,infini:3};
   const mel=function(L){L=L.slice();for(let i=L.length-1;i>0;i--){const k=Math.floor(r()*(i+1)),t=L[i];L[i]=L[k];L[k]=t;}return L;};
   const neuf=function(L){return mel(L.filter(function(k){return !bqA(k);})).concat(mel(L.filter(bqA)));}; // ce qui n'est pas à toi d'abord
   const Vn=neuf(V),une=Vn.filter(function(k){return !bqA(k)&&rg[bqRar(k)]>=1;}).slice(0,2);
@@ -90372,7 +90360,6 @@ const FETE_CFG={ /* k=charge ms · d=durée totale ms · r=rayons · c=confettis
   exotique:  {k:450, d:3000,r:10,c:50, e:40, o:1,f:1,b:0, n:4, s:.18,st:2},
   epique:    {k:800, d:4300,r:16,c:110,e:90, o:2,f:2,b:5, n:6, s:.4, st:3},
   legendaire:{k:1200,d:6000,r:24,c:200,e:170,o:3,f:3,b:9, n:8, s:.7, st:4},
-  mythique:  {k:1500,d:7000,r:32,c:280,e:240,o:4,f:3,b:13,n:10,s:.9, st:5},
   infini:    {k:1800,d:8000,r:40,c:360,e:320,o:5,f:4,b:17,n:12,s:1.1,st:6}};
 const FETE_CSS='#feteCaisse{position:fixed;inset:0;z-index:99990;pointer-events:none;overflow:hidden;--fc:#ffd75e}'
  +'#feteCaisse.sort{animation:feteOut .6s ease-in forwards}'
@@ -95545,9 +95532,9 @@ try{const b9=document.querySelector('#gOutils [data-go="set"]'),s9=b9&&b9.queryS
    · FERMER : la croix, un tap dans la scène, Échap ; tout changement de mode (`garMode`, SHOP, HOME, JOUER, closeGarage) le referme.
    `dbgInv()` : état · `dbgInv('ouvre'|'ferme')` · `dbgInv('cat','peinture')`. */
 var INV={on:false,cat:'voiture',hold:null,mange:null,raf:0,D0:.12,D:.45};
-const INV_RANG={infini:6,mythique:5,legendaire:4,epique:3,exotique:2,defi:2,rare:1,commun:0},INV_LUEUR={commun:.35,rare:.6,exotique:.7,epique:.82,defi:.7,legendaire:1,mythique:1,infini:1};
+const INV_RANG={infini:5,legendaire:4,epique:3,exotique:2,defi:2,rare:1,commun:0},INV_LUEUR={commun:.35,rare:.6,exotique:.7,epique:.82,defi:.7,legendaire:1,infini:1};
 function cosmRar(cat,d){if(!d)return 'commun';if(d.r)return d.r;if(cat==='figure')return !d.p?'commun':d.p<=120000?'rare':d.p<=250000?'epique':'legendaire'; /* (2026-10-14) une figure : sa rareté suit son prix — (2026-10-25, Sacha) seuils ×10 comme les prix de v899 : rare ≤ 120 k, épique ≤ 250 k */
-if(d.mis)return d.mis>=8?'epique':'rare';if(!d.p)return 'commun';return d.p<4000?'commun':d.p<60000?'rare':d.p<250000?'epique':d.p<900000?'legendaire':'mythique';} /* (2026-10-14) la grille de l'équilibrage : commune < 4 k · rare < 60 k (l'ex-tranche EXOTIQUE 16-60 k est RARE depuis le 2026-10-18, Sacha) · épique < 250 k · légendaire < 900 k (`r` sur la fiche a le dernier mot) */
+if(d.mis)return d.mis>=8?'epique':'rare';if(!d.p)return 'commun';return d.p<4000?'commun':d.p<60000?'rare':d.p<250000?'epique':'legendaire';} /* (2026-10-14) la grille de l'équilibrage : commune < 4 k · rare < 60 k (l'ex-tranche EXOTIQUE 16-60 k est RARE depuis le 2026-10-18, Sacha) · épique < 250 k · légendaire au-delà (`r` sur la fiche a le dernier mot) */
 function invListe(cat,brut){ /* brut : sans le filtre ni le tri du sélecteur de figures (les compteurs, la progression) */
   if(cat==='voiture'){const eq=equippedCar(),L=[];for(let i=0;i<CARS.length;i++)if(!carRetiree(i)&&(i===eq||carUnlockedVrai(i)))L.push({cat:cat,i:i,r:carRar(i),eq:i===eq});
     return L.sort(function(a,b){return (INV_RANG[b.r]-INV_RANG[a.r])||(carOrdre(b.i)-carOrdre(a.i));});}
