@@ -71,3 +71,9 @@ Réuni (chaque optimisation a son `?sans=`, les pertes d'image sont sous `ALLEGE
 - Constats sans changement : menu à 15 i/s au repos = voulu ; pas de fuite de géométries ; vitres déjà soudées ; boucles CSS du HUD déjà coupées.
 NON vérifié sur l'iPhone : les optimisations de ce soir (seulement banc Chrome `?tel=1`). À faire : mesurer avec CC BANC (`chaleur=multi` réparé), puis `npm run sync`, build, archive (session suivante).
 Ryzen : tâches 6, 7, 12, 13, 14, 17, 18 de `passation/TACHES-PARALLELES.md` (leurs branches sont à fusionner ici).
+
+## Ajouts 23 h 20 – 23 h 40 (v1742)
+- Réunis aussi : témoin des gels (`temoingels`), démarrage à froid (`filmdessine` : gel du film 1,85 → 0,72 s, du menu 0,9 → 0,17 s au banc), test chocs-reels (Ryzen) ; meute solo au loin (`meuteloin`) ; rivaux « au présent » sans saut (`presentsur`) ; constat des replis d'ombre (pièces vraiment cachées, rien évité).
+- Banc Chrome Survivant à 8 (`?tel=1`), avec / sans toutes les optimisations : appels de dessin au départ 207 / 223 (le gain grandit quand le peloton s'étire), réveils rAF 610 / 3630, 0 erreur JS des deux côtés.
+- Relecture d'ensemble (Opus) : solo, aucun bug grave (le film ne peut pas bloquer le jeu). Multi : UN bug grave trouvé et CORRIGÉ (`horspiste` vidait la grille de départ au bout de 1,5 s pendant le décompte ; correction `multi-coeur.js` : seulement après un 1er état reçu). Mineur non corrigé : `vignette-moteur.js:142-143`, petite scène `FD.sq` jamais libérée si la tâche est abandonnée.
+- Toujours NON vérifié sur l'iPhone (le téléphone était verrouillé aux dernières tentatives). Première chose à faire à la reprise : `sh app-ios/outils/app-banc.sh --installer`, puis le Survivant à 8 avec `CC_QS="&chaleur=multi&essai=1&bots=7&carte=nuages&chalbat=5"`, avec et sans `&sans=…` (liste dans `passation/TACHES-PARALLELES.md`, tâche 18).
