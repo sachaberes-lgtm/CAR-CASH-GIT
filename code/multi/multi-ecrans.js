@@ -1047,10 +1047,14 @@ MULTI.choix=null;
       el('muPseudo').value='ESSAI'; texte(el('muErr1'),''); E.classee=false; E.poseClasse(); E.montre('muEntree'); E.entrer(null);
     },400);
     const salle0=MULTI.sur.salle;
+    /* (2026-12-13, session OPTI MÉMOIRE MULTI) le banc enchaîne les parties dans la même page : la partie finie, dbgEssaiEncore() (l'hôte) remet la salle en
+       attente, y remplace les bots par des neufs (autres voitures, autres habits, comme une nouvelle recherche) et relance ; dbgEssaiEncore('menu') = MENU */
+    window.dbgEssaiEncore=function(q){ if(q==='menu'){ E.sortir(); return 'menu'; } if(!MULTI.moi||!E.salle||E.salle.hote!==MULTI.moi.id)return 'pas hote'; X.lance=false; X.neufs=true; MULTI.retour(); return 'ok'; };
     MULTI.sur.salle=function(m){
       salle0(m);
       if(X.entre&&!X.lance&&m.phase==='attente'&&MULTI.moi&&m.hote===MULTI.moi.id){
         X.lance=true;
+        if(X.neufs){ X.neufs=false; for(let i=0;i<8;i++)MULTI.bot(0); }
         for(let i=0;i<X.bots;i++)MULTI.bot(1);
         setTimeout(function(){ if(MULTI.moi&&!MULTI.on)MULTI.lancer(); },700);
       }
