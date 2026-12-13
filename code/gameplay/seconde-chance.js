@@ -476,6 +476,7 @@ function finSonsCoupe(){
   try{window.CCSON.annuleFutur(0);for(let i9=0;i9<FIN_SONS.length;i9++)window.CCSON.stop(FIN_SONS[i9]);}catch(e){}
 }
 function resetGame(){
+  try{MULTI.gazRend();}catch(e){} /* (2026-12-13, audit B2) une partie continuée en solo après la perte du serveur rend ici le gaz d'avant le Survivant */
   if(started&&!gameOver&&CHANCE.used&&CHANCE.lb!=null&&lbQualifies(CHANCE.lb)){leaders.push({n:SAVE.d.pseudo||'TOI',s:CHANCE.lb});leaders.sort(function(a,b){return b.s-a.s;});if(leaders.length>10)leaders.length=10;saveLeaders();} /* (2026-12-09, passe debug Vercel) une reprise abandonnée sans endGame (RECOMMENCER, bouton reset) rend au Top 10 la ligne de sa 1re fin, retirée par chancePrend : ce score-là est versé */
   try{pilMoment('raz');}catch(e){} /* (2026-11-17, LE PILOTE, M1) la piste que resetGame refait n'est pas un moment de paiement */
   calgRaz(); /* (2026-11-15) la garde du calme repart à zéro avec la partie (cadence.js) */
@@ -582,8 +583,8 @@ function commitExploits(){
   /* (2026-10-25) LE GRAPHE D'AURA de l'écran de mort : la MOYENNE et le RECORD d'AVANT cette partie (une reprise garde ceux de sa 1re fin),
      puis la partie entre dans la moyenne — une seule fois par partie, la reprise n'ajoute que son surplus, comme SAVE.d.aura. */
   if(!lecon){const h9=SAVE.d.auraH||(SAVE.d.auraH={s:0,n:0}),a9=Math.max(0,Math.round(auraRun));
-    if(!CHANCE.used){commitExploits._moy=h9.n>0?h9.s/h9.n:0;commitExploits._recAvant=SAVE.d.auraMax||0;h9.n++;h9.s+=a9;}
-    else h9.s+=Math.max(0,a9-(CHANCE.a0||0));}
+    if(!CHANCE.used){commitExploits._moy=h9.n>0?h9.s/h9.n:0;commitExploits._recAvant=SAVE.d.auraMax||0;if(!RUNX.multi){h9.n++;h9.s+=a9;}}
+    else if(!RUNX.multi)h9.s+=Math.max(0,a9-(CHANCE.a0||0));} /* (2026-12-13, audit B3 : « la moyenne d'aura du solo mélange les courses Survivant ») une course SURVIVANT (sans flow ni frénésie) n'entre pas dans la moyenne du graphe d'aura ; le total SAVE.d.aura (les rangs) la compte toujours */
   if(!lecon){SAVE.d.aura=(SAVE.d.aura||0)+Math.max(0,Math.round(auraRun)-(CHANCE.used?CHANCE.a0:0)); // (SECONDE CHANCE : l'aura d'avant la reprise est déjà versée)
   if(!RUNX.multi)SAVE.d.auraMax=Math.max(SAVE.d.auraMax||0,Math.round(auraRun));} /* (2026-12-12) une course SURVIVANT ne bat pas le record d'aura du solo */ // le MAX d'une partie : c'est LUI qu'on affiche comme objectif
   commitExploits._vire=CHANCE.used?Math.max(0,vire+CHANCE.v1-CHANCE.prix):vire; // relus par l'écran de fin (après une reprise : toute la partie, prix déduit)
@@ -624,6 +625,7 @@ function enCoursRetire(){try{if(SAVE.d&&SAVE.d.enCours){delete SAVE.d.enCours;if
    `?mortmusique=1` = avant. */
 const MORT_MUSIQUE=/[?&]mortmusique=1\b/.test(location.search);
 function endGame(){
+  try{MULTI.gazRend();}catch(e){} /* (2026-12-13, audit B2) idem à la fin de la partie */
   try{dmtCoupe();}catch(e){} /* (2026-11-07, chasse GP-N01) QUITTER pendant un demi-tour : le panneau MAUVAIS SENS restait sur l'écran de fin */
   nitroOn=false;nitroBlue=false; // (2026-10-14, revue des idées de Léo) mort nitro tenue : nitroOn restait vrai au garage et au ciel — le DOGE gardait sa gueule de nitro, grande ouverte, jusqu'à la partie suivante
   try{busPlein();}catch(e){} // (2026-09-28) même filet : QUITTER depuis la pause (sortie en fondu) ne doit pas rendre le menu muet

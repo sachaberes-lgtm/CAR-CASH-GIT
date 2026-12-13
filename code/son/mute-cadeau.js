@@ -39,6 +39,7 @@ function jourMaj(){ // UNE fois par partie, juste après ecoDebutMaj (runxReset)
   cadeauRecale(); /* l'horloge du cadeau, rangée une fois par partie (elle n'a rien à voir avec ?jour=0) */
   try{
     if(!J.on||BALADE||SANDBOX||PARK.on)return 1;
+    if(RUNX.multi)return 1; /* (2026-12-13, audit B1 : « le ×2 du jour mangé par une course Survivant ») une course SURVIVANT ne prend pas le ×2 (il se perdait dans son plafond) et ne marque pas le jour : J.cmp reste faux, jourCommit ne touche à rien, le 1er SOLO du jour garde son ×2 */
     const a=jourAuj();if(!a)return 1;const e=jourEtat(a);if(!e.ok)return 1;
     J.cmp=true;J.dep=a; // la partie COMPTE pour le jour (l'auto-école aussi : elle marque le jour, mais sans ×2)
     if(e.dispo&&!TUTO.on){J.k=J.x2;if(J.k>ECOD.k)ECOD.k=J.k;}

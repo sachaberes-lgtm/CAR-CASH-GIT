@@ -79466,6 +79466,7 @@ function jourMaj(){ // UNE fois par partie, juste après ecoDebutMaj (runxReset)
   cadeauRecale(); /* l'horloge du cadeau, rangée une fois par partie (elle n'a rien à voir avec ?jour=0) */
   try{
     if(!J.on||BALADE||SANDBOX||PARK.on)return 1;
+    if(RUNX.multi)return 1; /* (2026-12-13, audit B1 : « le ×2 du jour mangé par une course Survivant ») une course SURVIVANT ne prend pas le ×2 (il se perdait dans son plafond) et ne marque pas le jour : J.cmp reste faux, jourCommit ne touche à rien, le 1er SOLO du jour garde son ×2 */
     const a=jourAuj();if(!a)return 1;const e=jourEtat(a);if(!e.ok)return 1;
     J.cmp=true;J.dep=a; // la partie COMPTE pour le jour (l'auto-école aussi : elle marque le jour, mais sans ×2)
     if(e.dispo&&!TUTO.on){J.k=J.x2;if(J.k>ECOD.k)ECOD.k=J.k;}
@@ -86846,6 +86847,7 @@ function finSonsCoupe(){
   try{window.CCSON.annuleFutur(0);for(let i9=0;i9<FIN_SONS.length;i9++)window.CCSON.stop(FIN_SONS[i9]);}catch(e){}
 }
 function resetGame(){
+  try{MULTI.gazRend();}catch(e){} /* (2026-12-13, audit B2) une partie continuée en solo après la perte du serveur rend ici le gaz d'avant le Survivant */
   if(started&&!gameOver&&CHANCE.used&&CHANCE.lb!=null&&lbQualifies(CHANCE.lb)){leaders.push({n:SAVE.d.pseudo||'TOI',s:CHANCE.lb});leaders.sort(function(a,b){return b.s-a.s;});if(leaders.length>10)leaders.length=10;saveLeaders();} /* (2026-12-09, passe debug Vercel) une reprise abandonnée sans endGame (RECOMMENCER, bouton reset) rend au Top 10 la ligne de sa 1re fin, retirée par chancePrend : ce score-là est versé */
   try{pilMoment('raz');}catch(e){} /* (2026-11-17, LE PILOTE, M1) la piste que resetGame refait n'est pas un moment de paiement */
   calgRaz(); /* (2026-11-15) la garde du calme repart à zéro avec la partie (cadence.js) */
@@ -86952,8 +86954,8 @@ function commitExploits(){
   /* (2026-10-25) LE GRAPHE D'AURA de l'écran de mort : la MOYENNE et le RECORD d'AVANT cette partie (une reprise garde ceux de sa 1re fin),
      puis la partie entre dans la moyenne — une seule fois par partie, la reprise n'ajoute que son surplus, comme SAVE.d.aura. */
   if(!lecon){const h9=SAVE.d.auraH||(SAVE.d.auraH={s:0,n:0}),a9=Math.max(0,Math.round(auraRun));
-    if(!CHANCE.used){commitExploits._moy=h9.n>0?h9.s/h9.n:0;commitExploits._recAvant=SAVE.d.auraMax||0;h9.n++;h9.s+=a9;}
-    else h9.s+=Math.max(0,a9-(CHANCE.a0||0));}
+    if(!CHANCE.used){commitExploits._moy=h9.n>0?h9.s/h9.n:0;commitExploits._recAvant=SAVE.d.auraMax||0;if(!RUNX.multi){h9.n++;h9.s+=a9;}}
+    else if(!RUNX.multi)h9.s+=Math.max(0,a9-(CHANCE.a0||0));} /* (2026-12-13, audit B3 : « la moyenne d'aura du solo mélange les courses Survivant ») une course SURVIVANT (sans flow ni frénésie) n'entre pas dans la moyenne du graphe d'aura ; le total SAVE.d.aura (les rangs) la compte toujours */
   if(!lecon){SAVE.d.aura=(SAVE.d.aura||0)+Math.max(0,Math.round(auraRun)-(CHANCE.used?CHANCE.a0:0)); // (SECONDE CHANCE : l'aura d'avant la reprise est déjà versée)
   if(!RUNX.multi)SAVE.d.auraMax=Math.max(SAVE.d.auraMax||0,Math.round(auraRun));} /* (2026-12-12) une course SURVIVANT ne bat pas le record d'aura du solo */ // le MAX d'une partie : c'est LUI qu'on affiche comme objectif
   commitExploits._vire=CHANCE.used?Math.max(0,vire+CHANCE.v1-CHANCE.prix):vire; // relus par l'écran de fin (après une reprise : toute la partie, prix déduit)
@@ -86994,6 +86996,7 @@ function enCoursRetire(){try{if(SAVE.d&&SAVE.d.enCours){delete SAVE.d.enCours;if
    `?mortmusique=1` = avant. */
 const MORT_MUSIQUE=/[?&]mortmusique=1\b/.test(location.search);
 function endGame(){
+  try{MULTI.gazRend();}catch(e){} /* (2026-12-13, audit B2) idem à la fin de la partie */
   try{dmtCoupe();}catch(e){} /* (2026-11-07, chasse GP-N01) QUITTER pendant un demi-tour : le panneau MAUVAIS SENS restait sur l'écran de fin */
   nitroOn=false;nitroBlue=false; // (2026-10-14, revue des idées de Léo) mort nitro tenue : nitroOn restait vrai au garage et au ciel — le DOGE gardait sa gueule de nitro, grande ouverte, jusqu'à la partie suivante
   try{busPlein();}catch(e){} // (2026-09-28) même filet : QUITTER depuis la pause (sortie en fondu) ne doit pas rendre le menu muet
@@ -106711,6 +106714,7 @@ MULTI.partir=function(){ /* bâtit la piste de la salle et lance la partie, rete
   if(!MULTI._tour){ MULTI._tour=true; try{ requestAnimationFrame(MULTI._rAF); }catch(e){} }
   return null;
 };
+MULTI.gazRend=function(){ if(MULTI._gazFin!=null){ AUTO_GAS=MULTI._gazFin; MULTI._gazFin=null; } }; /* (2026-12-13, audit B2) le gaz d'avant le Survivant, gardé jusqu'à la fin d'une partie qui a continué en solo (multi-ecrans.js : sur.perdu) */
 MULTI.arreter=function(){ /* la course est finie (ou quittée) : le jeu redevient le solo */
   if(MULTI._retenue){ MULTI._retenue=false; paused=false; }
   if(MULTI._gazAvant!=null){ AUTO_GAS=MULTI._gazAvant; MULTI._gazAvant=null; }
@@ -111247,9 +111251,19 @@ MULTI.choix=null;
   MULTI.sur.perdu=function(){
     try{ E.spectStop(); }catch(e){} /* (13/12, DEBUG MULTI 3) perdu en regardant la course : l'écran de mort du solo revient (avant : caché, et réaffiché à tort à la fin d'une course suivante) */
     clearInterval(E.minuterie); clearTimeout(E.delai); E.attente=false; E.parti=false; E.salle=null; E.classee=false;
-    texte(el('muPerduS'),(started&&!gameOver)?'Le serveur ne répond plus. Ta partie continue en solo.':'Le serveur ne répond plus.');
+    /* ===== LA COURSE CONTINUE SANS VOILE (2026-12-13, audit B2 : « le panneau muPerdu bloque les doigts pendant que la course continue ») =====
+       Le panneau plein écran avalait gestes et touches pendant que la caisse roulait : on tombait sans pouvoir tourner. En course, un simple message,
+       et le gaz automatique du Survivant reste jusqu'à la fin de CETTE partie (rendu par resetGame / endGame : MULTI.gazRend). */
+    if(started&&!gameOver){
+      E.montre(null);
+      try{ showMsg('CONNEXION PERDUE — TU CONTINUES EN SOLO'); }catch(e){}
+      if(!AUTO_GAS&&MULTI._gazFin==null){ MULTI._gazFin=AUTO_GAS; AUTO_GAS=true; }
+      return;
+    }
+    texte(el('muPerduS'),'Le serveur ne répond plus.');
     E.montre('muPerdu');
   };
+  Object.assign(I18N,{'CONNEXION PERDUE — TU CONTINUES EN SOLO':'CONNECTION LOST — YOU CARRY ON SOLO'});
 
   /* ----- (2026-12-12) PAS DE PAUSE : « ABANDONNER ? », la course continue derrière ----- */
   MULTI.sur.abandon=function(){ if(!E.ouvert&&!E.mort)E.montre('muAband'); };
