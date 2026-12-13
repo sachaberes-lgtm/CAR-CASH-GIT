@@ -567,6 +567,8 @@ function demarrer(options){
   function servirJeu(req,res){
     if(!R.jeu||(req.method!=='GET'&&req.method!=='HEAD')){ res.writeHead(404); return res.end(); }
     let chemin; try{ chemin=decodeURIComponent(String(req.url).split('?')[0]); }catch(e){ res.writeHead(400); return res.end(); }
+    /* un octet nul (%00) dans l'adresse faisait LEVER fs.stat et tombait tout le serveur, courses comprises (2026-12-13) */
+    if(chemin.indexOf('\0')>=0){ res.writeHead(400); return res.end(); }
     if(chemin.charAt(chemin.length-1)==='/')chemin+='index.html';
     const fichier=path.normalize(path.join(R.jeu,chemin));
     if(fichier.indexOf(R.jeu+path.sep)!==0||(!R.avecSW&&path.basename(fichier)==='sw.js')){ res.writeHead(404); return res.end(); }
