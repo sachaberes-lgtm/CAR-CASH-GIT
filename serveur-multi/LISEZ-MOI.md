@@ -193,6 +193,7 @@ node tests/depart-nitro.cjs          le départ à la NITRO (3 vrais jeux) : fau
 node tests/chocs.cjs                 l'arbitrage des chocs (faux clients) : protections 3 s / 1 s, coup de bélier, CHOCS=0
 node tests/publiques.cjs             les parties publiques (faux clients, ≈ 10 s) : même classe = même salle, départ automatique, bots de la classe, annulation, reprise
 node tests/matchmaking.cjs           le matchmaking entre humains (faux clients, ≈ 15 s) : deux humains au même instant = la même course, classes voisines mélangées, préférences, match de montée à part
+node tests/portail-bots.cjs         les 3 s du portail (hors ligne, 5 s) : chaque bot figé 3,0 s à chaque changement de zone, comme les joueurs ; fichiers de traces intacts
 node tests/couperet.cjs              le couperet par classe : le moins loin explose à l'heure, classe de la salle, table des durées
 node tests/chocs-reels.cjs           2 vrais jeux qui se touchent (sensible à la charge du PC : à relancer seul s'il rate)
 node tests/lien-muet.cjs             1 vrai jeu dont le lien devient muet en pleine course : il le refait seul (--sans : le témoin, qui doit rater)
