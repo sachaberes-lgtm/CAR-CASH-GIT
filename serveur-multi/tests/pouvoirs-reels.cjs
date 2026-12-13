@@ -62,8 +62,12 @@ function Jeu(url,nom){
     const gA=await A.json(pos),gB=await B.json(pos);
     B.dire({c:'ligne',v:null}); await B.ev('lat');
     const latB0=gB.lat,suite=[]; let latMax=latB0;
+    /* (13/12 soir, tests-multi-rouges) la poussée se juge À L'ÉCART DE A, de quel côté qu'il soit : en 700 ms B n'a pas toujours rejoint sa ligne à +1,5 m (il part
+       parfois de −4 m), il est alors à gauche de A et la grenade le pousse à gauche (−2,30 → −4,59 m vu le 13/12) — l'ancien test ne regardait que la droite */
+    let sens=(latB0-gA.lat)<0?-1:1,sensVu=0; const lats=[]; /* le côté : celui de la poussée que B a reçue (MULTI.P.pousse), sinon B par rapport à A */
     await A.ev('dbgPouvoir("grenade")');
-    for(let k=0;k<8;k++){ await attendre(150); const e=await B.json('{lat:+lat.toFixed(2),p:+MULTI.P.pousse.toFixed(2),m:mode,c:MULTI.P.mes.coups}'); suite.push(e.lat+'/'+e.p+(e.m!=='drive'?'/'+e.m:'')); latMax=Math.max(latMax,e.lat); }
+    for(let k=0;k<8;k++){ await attendre(150); const e=await B.json('{lat:+lat.toFixed(2),p:+MULTI.P.pousse.toFixed(2),m:mode,c:MULTI.P.mes.coups}'); suite.push(e.lat+'/'+e.p+(e.m!=='drive'?'/'+e.m:'')); lats.push(e.lat); if(!sensVu&&e.p)sensVu=e.p<0?-1:1; }
+    if(sensVu)sens=sensVu; for(const l of lats)latMax=Math.max(latMax,latB0+sens*(l-latB0));
     const gb1=await B.json('dbgPouvoirs()'),latB1=gb1.lat;
     const d3=Math.hypot(gA.x-gB.x,gA.y-gB.y,gA.z3-gB.z3);
     controle('GRENADE de A, B à côté : B est poussé à l\'écart (de 1,5 à 5 m), sans tomber',gb1.mes.coups===1&&latMax-latB0>1.5&&latMax-latB0<6&&gb1.kmh>0,'B poussé de '+(latMax-latB0).toFixed(2)+' m (le pilote du test le ramène ensuite au milieu) · écart '+d3.toFixed(1)+' m (s '+gA.s.toFixed(0)+'/'+gB.s.toFixed(0)+') · B en travers '+latB0.toFixed(2)+' → '+latB1.toFixed(2)+' m (bord à '+gB.rh.toFixed(1)+') · suite '+suite.join(' '));
