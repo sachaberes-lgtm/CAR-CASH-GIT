@@ -1,0 +1,28 @@
+# Tâches en parallèle — optimisation ultime (13/12/2026, 22 h 30)
+
+Chaque tâche se fait dans sa PROPRE copie, sur sa PROPRE branche, partie de `optimisation-ultime` :
+```
+git fetch origin && git worktree add -b opti-<nom> ../opti-<nom> origin/optimisation-ultime
+```
+(Sur ce Mac, les quatre copies existent déjà : `~/cash-car/opti-bugs-survivant-solo`, `opti-petites-multi`, `opti-petites-solo`, `opti-menu-lent`.)
+
+Règles pour toutes : lire `CLAUDE.md` ; `VERSION PRINCIPALE/index.html` est GÉNÉRÉ (`node code/assembler.cjs` puis `--verifier`), commiter `code/` + index.html ensemble ; un `?sans=xxx` par optimisation ; perte d'image gardée par `ALLEGE` (jamais `IS_MOBILE`), même image gardée par `TEL_NATIF` ; en-tête de section daté ; vérifier `node outils/garde-demarrage.cjs`, `sh garde-allege.sh`, `sh garde-charte.sh` ; ne PAS monter sw.js ; ne JAMAIS pousser sur main ; ne pas toucher `code/multi/multi-depart.js` (session Fable) ; pas d'agents secondaires ; banc Chrome lourd seulement sous `~/cash-car/verrou-banc.sh prendre "<nom>"` … `rendre-qui "<nom>"`, jamais de son. Pousser sa branche `opti-<nom>` à la fin, réponse en 5 lignes en français.
+
+## 1. `opti-bugs-survivant-solo` — les 3 bugs Survivant → solo
+Voir `passation/audits/AUDIT-REGRESSIONS-SOLO.md`. B1 : le ×2 du jour perdu après une course Survivant (`son/mute-cadeau.js:44` ; choix prudent : une course Survivant ne consomme pas le ×2 et ne marque pas le jour). B2 : le panneau `#muPerdu` bloque les doigts pendant que la course continue. B3 : la moyenne d'aura du solo faussée par les courses Survivant (`seconde-chance.js:584-586`).
+
+## 2. `opti-petites-multi` — petites pistes du multi
+Voir `passation/audits/AUDIT-PERF-MULTI.md`, pistes 4 (`multi-coeur.js:548-556`, `?sans=horspiste`, + `matrixAutoUpdate=false`), 6 (`multi-trainees.js`, `?sans=flammesvues`), 8 (`?sans=allocmulti`, `?sans=guettefruits`, `?sans=murelente`, `?sans=filetraf`). Tests `serveur-multi/tests/*` (module `ws` manquant : `NODE_PATH` vers le `node_modules` d'un autre worktree).
+
+## 3. `opti-petites-solo` — petites pistes du solo
+Voir `passation/audits/AUDIT-PERF-SOLO.md`, pistes 3 (`nbReflet`, `daFile` : background-position → translateX), 5 (`hccTick` 1×/s), 7 (auto-école : `VP` au lieu d'`innerWidth`, mesure au changement), 8 (`CAM_HEROS`, allocations des billets). Ne pas toucher `code/multi/`.
+
+## 4. `opti-menu-lent` — menu à 14 i/s sur iPhone chaud
+Mesuré sur l'iPhone 13 Pro (th=2, K=5) : au menu, ~70 ms entre deux images, 50–60 appels ; en course 30 i/s. Chercher dans `code/moteur/boucle-1.js` (`hcSaute`, `cadSauteH`, `HC`, `PFR_ON`) et `pilote-qualite.js`. Si voulu, le dire et ne rien changer ; si deux limiteurs se cumulent, corriger avec `?sans=xxx` et vérifier au banc Chrome `?tel=1`.
+**Résultat (13/12, session opti-menu-lent) : VOULU, rien changé.** Un seul limiteur : `hcRepos` (`moteur/cadence.js:472`) rend `reposLongMs` = 66,7 ms (15 i/s) au menu quand aucun geste depuis 60 s (un banc qui ne touche jamais l'écran y est d'office) ou, au garage/boutique, téléphone SERIOUS (th ≥ 2, `mchVoulu`) après 10 s sans geste (LE MENU AU CHAUD, 18/11). L'écran chaud ne livre que ~30 images/s irrégulières : avec la tolérance `CAD.tol` = 16,7 ms, une image sur deux passe → 60–70 ms (simulé : 59 ms à 36 Hz, 66,7 à 30 Hz). Deux limiteurs cumulés donneraient ~100 ms. `cadSauteH` ne joue pas (CAD.on faux au menu, sinon `hcSaute` se coupe) ; le plafond `fpsSaute` est coupé quand `HC.on`. Le premier toucher rend 60 puis 30 i/s ; l'écran-titre reste à 30 à SERIOUS (`ACC_SOUPLE`). Pour mesurer le menu « vu par un joueur », le banc doit toucher l'écran (ou `?repos=0`).
+
+## 5. (si un ordi est libre) `opti-banc-multi` — le banc iPhone du Survivant
+`app-ios/natif/natif.js`, mode `chaleur=multi` : avec une sauvegarde neuve (`__ccBancChaleur`), l'essai `&essai=1&bots=7` ne part pas (course d'apprentissage puis écran de fin). Marquer l'auto-école faite (`SAVE.d.tuto`, `permis`) avant l'essai. Outil : `sh app-ios/outils/app-banc.sh`. Pas d'iPhone sans l'accord de Sacha.
+
+## Rassemblement
+Quand une tâche est finie, sa branche est fusionnée dans `optimisation-ultime` (par la session principale, index.html réassemblé après fusion). Puis : sw.js +1, gardes, tests multi, `npm run sync`, build Release prêt (sans archive), passation.
