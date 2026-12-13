@@ -231,7 +231,11 @@ MULTI.autre=function(id){
   return A;
 };
 MULTI.viderAutres=function(){
-  for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.maille){ try{ scene.remove(A.maille); A.maille.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); }catch(e){} } }
+  /* (2026-12-13, optimisation multi mobile) ce qui appartient au modèle gardé d'une vraie voiture (userData.multiGarde, multi-depart.js : D.vraie) est partagé
+     par ses copies et resservira : on ne le libère plus (chaque départ renvoyait au GPU toutes les caisses, et pouvait recompiler leurs programmes) */
+  const garde=function(r){ return !!(r&&r.userData&&r.userData.multiGarde); };
+  for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.maille){ try{ scene.remove(A.maille); A.maille.traverse(function(o){ if(o.geometry&&!garde(o.geometry))o.geometry.dispose(); if(o.material){ if(Array.isArray(o.material))o.material.forEach(function(m){ if(!garde(m))m.dispose(); }); else if(!garde(o.material))o.material.dispose(); } }); }catch(e){} } }
+  try{ if(typeof MOBA_oublie==='function')MOBA_oublie(null); }catch(e){}
   MULTI.autres={};
 };
 MULTI.recu=function(m){
@@ -386,6 +390,13 @@ MULTI.montrer=function(t){
       }
     }else{ A.disp=false; A.dispT=0; A.traj=null; A.trajTs=null; }
     A.vu=vis; if(A.maille)A.maille.visible=vis;
+    /* (2026-12-13, optimisation multi mobile) L'ÉLIMINÉ SORT DE LA SCÈNE : caché, sa caisse restait dans `scene` jusqu'au départ suivant, et three r128 recalcule
+       quand même chaque image les matrices de toute sa hiérarchie (pièces, roues, mandataires, flammes) — en Survivant, la plupart des autres sont éliminés tôt.
+       Mort pour de bon (vivant faux), plus de chute ni de tonneau en cours (MULTI.C, MULTI.P), 1,5 s après : retirée (pas libérée : viderAutres s'en charge). */
+    if(A.maille&&!vis&&A.vivant===false&&A.maille.parent){
+      if(!A.horsT)A.horsT=t;
+      else if(t-A.horsT>1500&&!(MULTI.C&&MULTI.C.chutes&&MULTI.C.chutes[id])&&!(MULTI.P&&MULTI.P.tombes&&MULTI.P.tombes[id]))A.maille.parent.remove(A.maille);
+    }else if(vis){ A.horsT=0; if(A.maille&&!A.maille.parent)scene.add(A.maille); } /* revenu (reprise après coupure) : remis en scène */
   }
 };
 /* le temps (s) de trajectoire prolongée à l'heure t : depuis l'état R, borné à PROLONGE (une heure un peu plus vieille que l'état, à cause du calage des horloges, recule un peu) */
@@ -495,12 +506,23 @@ MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une
   camera.up.set(0,1,0); camera.lookAt(V.v);
   return true;
 };
-MULTI._rAF=function(){ /* sa propre cadence : la boucle du jeu n'est pas touchée ; elle ne tourne que pendant une course */
+MULTI._rAF=function(){ /* sa propre cadence : elle ne tourne que pendant une course */
   if(!MULTI.on){ MULTI._tour=false; return; }
+  MULTI._nRaf=(MULTI._nRaf|0)+1;
   try{ requestAnimationFrame(MULTI._rAF); }catch(e){ MULTI._tour=false; }
+  /* (2026-12-13, optimisation multi mobile : « tout optimiser aussi bien que le reste du jeu ») LE FILET SEULEMENT. MULTI.image tournait ici à CHAQUE
+     rafraîchissement d'écran, alors que la boucle du jeu, calée à 30 i/s sur le téléphone qui chauffe (CAD, HC), saute une image sur deux (une sur quatre
+     à 120 Hz) : poses, flammes, traînées, chocs et sons des 7 autres calculés deux fois par image montrée, et la puce réveillée tous les 16 ms. Et comme
+     loop passe avant ce rappel, le rendu prenait les poses de l'image d'écran d'avant. Désormais loop l'appelle juste avant la ligne de départ et le
+     rendu (moteur/boucle-6-hud.js) ; ici, il ne part que si loop ne l'a pas fait depuis 120 ms (chargement, voile, portail : la mesure « charge »,
+     la retenue du départ, la mort et la pose envoyée continuent). `?multiraf=1` = comme avant (à chaque rafraîchissement). */
+  if(!MULTI_RAF_AVANT&&performance.now()-(MULTI._imgLoop||0)<120)return;
+  MULTI._nFilet=(MULTI._nFilet|0)+1;
   try{ MULTI.image(); }catch(e){ console.warn('MULTI.image',e); }
 };
+const MULTI_RAF_AVANT=/[?&]multiraf=1\b/.test(location.search);
 window.dbgMulti=function(){
+  if(arguments[0]==='images')return {loop:MULTI._nLoop|0,filet:MULTI._nFilet|0,rappels:MULTI._nRaf|0};
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff}; }
   return {on:MULTI.on,spect:MULTI.spect?{id:MULTI.spect.id,nitro:+(MULTI.spect.nk||0).toFixed(2),fov:+camera.fov.toFixed(1),dist:Math.round(MULTI.spect.dist||0)}:null,lien:MULTI.etatLien,url:MULTI.url,moi:MULTI.moi,phase:MULTI.salle&&MULTI.salle.phase,graine:MULTI.graine,zone:runStats.zones|0,palier:(MULTI.palier0|0)+1,moteur:engTier+1,essai:(MULTI.E&&MULTI.E.essai)||null,
           carte:MULTI.tirage[0]&&MULTI.tirage[0].carte,decalage:Math.round(MULTI.decalage),rtt:MULTI.rtt,retenue:MULTI._retenue,envoyes:MULTI.mes.envoyes,etats:MULTI.mes.etats,muets:MULTI.mes.muets|0,autres:a,

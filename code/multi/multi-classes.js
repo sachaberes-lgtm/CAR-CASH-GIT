@@ -79,6 +79,10 @@ MULTI.blason=function(c,t){ c=MULTI.CL_COUL[c]?c:'E'; return '<i class="muBl muB
     for(let pass=0;pass<2;pass++)for(let j=0;j<7;j++)for(let i=0;i<5;i++)if(G[j][i]==='1')p(8+i,y0+2+j+(pass?0:1),pass?P[5]:P[6]);
     return g;
   };
+  /* (2026-12-13, optimisation multi mobile) LES BLASONS À LA DEMANDE : 6 toiles, 24 dessins point par point, 6 PNG encodés et un <style> se faisaient AU LANCEMENT du jeu,
+     même sans jamais ouvrir le Survivant ; ils se font au 1er MULTI.blason (le 1er écran du mode qui en montre un). Même image. */
+  let poses=false;
+  const poser=function(){ if(poses)return; poses=true;
   let css='';
   try{
     for(const cl in PAL){
@@ -88,5 +92,7 @@ MULTI.blason=function(c,t){ c=MULTI.CL_COUL[c]?c:'E'; return '<i class="muBl muB
     }
     const s=document.createElement('style'); s.id='muBlasons'; s.textContent=css; document.head.appendChild(s);
   }catch(e){ console.warn('MULTI blasons',e); }
+  };
+  const blason0=MULTI.blason; MULTI.blason=function(c,t){ poser(); return blason0(c,t); };
   window.dbgBlasons=function(t){ return ['E','D','C','B','A','S'].map(function(c){ return MULTI.blason(c,t||4); }).join(''); };
 })();

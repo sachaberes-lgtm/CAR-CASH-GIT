@@ -22,7 +22,7 @@ MULTI.choix=null;
   const E=MULTI.E={ouvert:null,suite:null,solo:false,salle:null,sortis:[],mort:false,parti:false,total:0,vivants:0,minuterie:0,delai:0,filT:0,attente:false,
     classee:false,rech:null,lancerPlein:false,verdictA:0,hudCle:'',fil:null};
   const el=function(id){ return document.getElementById(id); };
-  const texte=function(n,s){ n.textContent=s; };
+  const texte=function(n,s){ if(n.textContent!==s)n.textContent=s; }; /* (2026-12-13, optimisation multi mobile) n'écrit que ce qui change : E.hud passe 4 fois par seconde et réécrivait le chrono, « n / 8 EN VIE » et l'annonce, lettres à 5 ombres portées comprises (repeinte entière) */
   const q=function(n){ const r=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search); return r?decodeURIComponent(r[1]):null; };
   E.botsDits=/[?&]botsdits=1\b/.test(location.search);
   /* (2026-12-12 nuit, Sacha : « enlève les salons privés ») plus de SALLE PRIVÉE pour le joueur. Le code reste ; `?prive=1` en DEV rend le bouton (les tests passent par CRÉER → LANCER). */
@@ -459,7 +459,7 @@ MULTI.choix=null;
   };
   E.hud=function(){
     if(!(MULTI.on&&E.parti))return;
-    E.calerHud();
+    { const n0=performance.now(); if(n0-(E._calA||0)>1000){ E._calA=n0; E.calerHud(); } } /* (2026-12-13, optimisation multi mobile) une fois par seconde au lieu de quatre : 8 lectures de boîte et de style (mise en page forcée) ; elle ne garde que le plus bas vu */
     const moi=MULTI.moi&&MULTI.moi.id,l=[];
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vivant)l.push({id:id,d:MULTI.distDe(A)}); }
     if(!E.mort&&moi)l.push({id:moi,d:(MULTI._base||0)+(MULTI._sMax||0)});
@@ -623,7 +623,7 @@ MULTI.choix=null;
   E.spectTexte=function(){
     const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; }),l=MULTI.suivables();
     const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1,A=i<0?null:l[i];
-    el('muSpectS').innerHTML=mien?'TA PLACE : <span style="color:#ffd75e">'+E.rang(mien.rang)+'</span> SUR '+E.total:'EN VIE : '+E.vivants+' / '+E.total;
+    { const h9=mien?'TA PLACE : <span style="color:#ffd75e">'+E.rang(mien.rang)+'</span> SUR '+E.total:'EN VIE : '+E.vivants+' / '+E.total; if(E._spectS!==h9){ E._spectS=h9; el('muSpectS').innerHTML=h9; } } /* (2026-12-13, optimisation multi mobile) seulement quand il change */
     const N=el('muSpectNom'); N.style.setProperty('--tc',A?E.couleur(A.id):'#00eaff'); texte(N,A?E.nom(A.id)+' · '+E.rang(i+1):'...');
     const loin=!!(A&&!A.vu),Lo=el('muLoin');
     if(Lo.hidden===loin){ Lo.hidden=!loin; if(loin)Lo.innerHTML=ecp(E.nom(A.id)+' EST TROP LOIN DEVANT','#fff')+ecp('LA COURSE CONTINUE','#c9bdf0'); }

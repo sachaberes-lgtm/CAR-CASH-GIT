@@ -8,7 +8,7 @@
 #mpfBord.on{display:block}
 #mpfTache{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:none;image-rendering:pixelated;image-rendering:crisp-edges}
 #mpfTache.on{display:block}
-html body.hudCalme #mpfBord{opacity:0!important}
+html body.hudCalme #mpfBord{opacity:0!important;animation-play-state:paused} /* (2026-12-13, optimisation multi mobile) invisible sous le HUD calme : le souffle s'y gèle (comme #pwrFx par HUD_DORT), jamais animation:none (rien ne rejoue) */
 @media (prefers-reduced-motion:reduce){#mpfBord{animation:none}}
 html[data-reduced-motion="1"] #mpfBord{animation:none}
 </style>
