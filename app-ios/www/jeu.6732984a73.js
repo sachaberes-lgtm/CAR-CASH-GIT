@@ -68530,6 +68530,10 @@ document.addEventListener('keydown',function(e){if(!SERIEW.on)return;if(e.code==
 setInterval(function(){try{
   const f=JOUR.fin;if(MVW.on||SERIEW.on||!f||!f.s||MVW.vu===f){MVW.t0=0;return;}
   if(!(started&&gameOver)||garageOn||SANDBOX||!document.querySelector('#mDead.on')||M2REV.on||ecranWipe._on||(typeof chanceAttend==='function'&&chanceAttend())||(typeof SPIN!=='undefined'&&SPIN.ouvert)){MVW.t0=0;return;}
+
+
+
+  if(typeof MULTI!=='undefined'&&MULTI&&MULTI.on&&!(MULTI.E&&MULTI.E.ouvert==='muFin')){MVW.t0=0;return;}
   if(!MVW.t0)MVW.t0=performance.now();else if(performance.now()-MVW.t0>900){MVW.t0=0;mvwOuvre(f);}
 }catch(e){}},200);
 Object.assign(I18N,{'EN BONUS':'BONUS','DEMAIN !':'TOMORROW!','ENCORE {n} JOURS':'{n} MORE DAYS','SÉRIE DE CONNEXION':'LOGIN STREAK','REVIENS DEMAIN':'COME BACK TOMORROW','VOITURE ÉPIQUE':'EPIC CAR','TRAÎNÉE':'TRAIL','NOUVELLE TRAÎNÉE':'NEW TRAIL','UNE TRAÎNÉE':'A TRAIL','UNE COULEUR':'A PAINT'});
