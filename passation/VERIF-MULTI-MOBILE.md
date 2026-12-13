@@ -10,8 +10,11 @@ Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n
 
 ## DEUX NITRO, BOTS « TOUT PETITS », ÉCRAN ÉPURÉ (13/12 au soir, branche `survivant-finitions-tel`, v1733, PAS sur `main`)
 
-`main` = 06f5638f2 (v1732) poussé sur le « push sur main » de Sacha. Ce qui suit est sur la branche seulement : un NOUVEAU oui de Sacha est
-nécessaire pour le pousser sur `main`.
+`main` = 06f5638f2 (v1732) poussé sur le « push sur main » de Sacha (depuis, une autre session a poussé `main` à 5868ae58b). Ce qui suit est
+sur la branche seulement (576f86e83, app comprise) : un NOUVEAU oui de Sacha est nécessaire pour le fusionner sur `main` (fusion, pas d'avance
+rapide : `main` a bougé ; `--verifier` puis compiler les <script> avant de pousser). VU au simulateur iPhone (build Debug sur Render) : la
+recherche sans cases ni ping, une voiture par bot identique de la recherche au classement (XX_KIKOU_XX cabriolet rouge, ALEX2K13 taxi), un
+seul bouton NITRO, la fin sans blasons.
 - **Deux boutons NITRO au départ** (« le bouton nitro pour faire une figure par-dessus un autre bouton nitro ») : MESURÉ au banc (au 4e feu,
   `#mdGaz` du départ et `#tNitro` de la course visibles ensemble, décalés de 8 px). La règle `body.mdAvant #touchCtl{opacity:0}` perdait contre
   `body.touch.play #touchCtl{opacity:1}`. Corrigé (`css/multi.css`) : celui du départ jusqu'au GO, celui de la course après, échangés dans la
@@ -21,8 +24,12 @@ nécessaire pour le pousser sur `main`.
   ~6,5 m de la caméra et prend ~50 % de la largeur (portrait, champ 106-120°) ; les bots sont 25 à 300 m devant (1 à 6 %). En spectateur, la
   voiture regardée était filmée de 11 m derrière + 4,2 m au-dessus (jamais moins de 9 m) : deux à trois fois plus petite que la mienne en course.
   Corrigé (`multi-coeur.js`, `MULTI.camSpect`) : le spectateur prend le cadrage de la course, calculé sur la longueur et la hauteur de la voiture
-  suivie ; elle n'est plus jamais cachée par `MULTI.PRES` (caisse à moins de 5 m de la caméra). En course, rien n'est grossi : ce serait mentir
-  sur leur taille.
+  suivie ; elle n'est plus jamais cachée par `MULTI.PRES` (caisse à moins de 5 m de la caméra), et une AUTRE caisse plus près de la caméra
+  qu'elle l'est (VU au banc : « TU REGARDES LEA_974 » quand celle qui la suivait de près passait entre la caméra et elle) ; le point visé
+  remonte la voiture au-dessus des boutons du spectateur. Banc à deux : la suivie à 5,6-7,3 m, 42 à 90 % de la largeur, toujours la plus
+  proche (10 relevés sur 5 s). En course, rien n'est grossi : ce serait mentir sur leur taille. Au podium, chaque caisse est posée à 2,5 m
+  (2,8 m le 1er), même règle pour tous.
+- **« INVITE EST TROP LOIN DEVANT » pour le 7e** : « devant » seulement pour le 1er ; les autres « EST HORS DE VUE ».
 - **Voitures des bots à la recherche** (VU au simulateur : ANAISGTR en voiture orange à la recherche, en combi au classement) : pendant la
   recherche, `D.voitureBot` retombait sur le tirage de secours. `E.voitureJ` tire maintenant par classe + `alea`, comme la course et le podium.
 - **Écran épuré**, écran par écran (rien d'ajouté) :
