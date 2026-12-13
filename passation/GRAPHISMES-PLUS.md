@@ -36,28 +36,39 @@ Les deux gains ne valent que pour un **téléphone profilé de classe 1** (famil
 1. **Résolution au budget du N2 de la famille.** B : 0,74 Mpx, soit DPR 1,5 au lieu de 1,25. A : 0,55 Mpx, soit environ 1,3. Le plancher NETTE reste 1,25. L'échelle QL a donc maintenant 4 crans de résolution entre 1,5 et 1,25 (`kNet` passe de 5 à 9) : elle **redescend seule** quand les images ralentissent, comme aux autres niveaux. Le gouverneur de chaleur garde la main sur `DPR_CAP` (`imgRegle`).
 2. **Ombre 1024** aux crans QL 0 à 3, au lieu de 768. Aux crans 4 et plus, 768 au lieu de 512. Le gouverneur la borne toujours, par `QL.ombre0` et le `min` de `qlOmbN1`. Les cartes de 1024 et 768 sont déjà gardées par taille, donc une bascule ne réalloue rien.
 
-## 3. Mesure au banc Chrome (`outils/banc-graphismes/banc.cjs --tel=1`, nuages·midi, graine 7)
+## 3. Vague 2 (même jour, v1746) : le banc mesure vraiment
 
-Le banc de la maison est écrit pour Windows : il lance Chrome avec `--use-angle=d3d11`. Sur le Mac, WebGL ne démarre pas avec ce réglage (« Error creating WebGL context »).
-Pour le contourner, j'ai lancé Chrome par une enveloppe qui remplace ce réglage par `--use-angle=metal`. L'enveloppe est hors du dépôt, mais le réglage est à corriger dans le banc.
+**Pourquoi l'A/B de la vague 1 ne mesurait rien.** Le téléphone du banc était bien profilé (classe 1, famille B), mais **le PILOTE DE QUALITÉ** (`moteur/pilote-qualite.js`) le mettait au **N2**. Un réglage jamais choisi vaut AUTO, c'est-à-dire le niveau HAUTE de la classe quand les conditions sont libres : c'est le cas au banc, qui n'a ni chaleur ni batterie. Le N2 a déjà un DPR de 1,5 et une ombre de 1280.
+**Recette** : `?tel=1&appareil=iPhone14,2&sans=pilauto` met le banc au N1 en BASSE, comme le 13 Pro branché ou en économie d'énergie. Pour l'avant, ajouter `,graphplus` à `sans=`.
+Le banc `outils/banc-graphismes/banc.cjs` lance Chrome avec `--use-angle=d3d11`, ce qui empêche WebGL de démarrer sur le Mac. Il faut passer par une enveloppe `CHROME=` qui remplace ce réglage par `--use-angle=metal`. C'est à corriger dans le banc.
 
-| `appareil=iPhone14,2` | appels | triangles | image figée (GPU, médiane) | images en course (médiane / moy / p99) | toile | ombre |
-|---|---|---|---|---|---|---|
-| `&sans=graphplus` (avant) | 71 | 258 k | 7,5 ms (vue 2 : 8,8) | 33,4 / 38,7 / 39,2 ms | 585×1266 (DPR 1,5) | 1280 |
-| graphplus (après) | 71 | 258 k | 7,9 ms (vue 2 : 8,4) | 33,3 / 38,4 / 36,3 ms | 585×1266 (DPR 1,5) | 1280 |
+**Deux corrections de la vague 2 :**
+- **Le pilote descendu N2 → N1** (cran K ≥ 9, `PILO.N0 > 1`) n'est plus un N1 de base : graphplus ne lui rend rien (`gpPiloteDescend`). Avant cette correction, graphplus lui rendait le DPR du N2 et annulait la descente.
+- **Le gouverneur fixait le départ du N1** (`MOB_P0N1` : halo ½, ombre 768) par-dessus `ombreTel`. Avec graphplus, il part de `MOB_P0N1_GP` (halo entier, ombre 1024) et ses paliers de chaleur descendent à partir de là, comme avant.
 
-**⚠ Ce A/B ne prouve rien sur le changement.** Dans les deux passes, Chrome sans fenêtre est resté hors du régime N1 du téléphone : DPR 1,5 et ombre 1280, soit les valeurs « avant levier ». Le code de GRAPHPLUS ne s'est donc pas armé, et les deux passes dessinent la même image.
+**Le gain ajouté : le HALO en pleine résolution** au lieu de ½. Il ne coûte que du GPU : mêmes passes, mêmes appels, plus de pixels dans les cibles du halo. Il redescend seul de trois façons :
+- l'échelle QL le passe à ×0,75 au cran 3 et plus (règle d'avant) ;
+- le gouverneur de chaleur le règle depuis le départ ;
+- `qlPose` ne double le halo qu'aux crans 0 à 2, et seulement si le gouverneur n'a pas réglé le halo lui-même.
 
-Le banc confirme seulement deux choses : le changement ne casse rien (aucune erreur, mêmes appels) ; et dans le cas où l'iPhone sera après le changement (DPR 1,5), on reste à 71 appels avec environ 8 ms de GPU figé sur le Mac.
+### Mesures (Chrome sans fenêtre du Mac, 390×844 ×3, `nuages:midi` et `ville:orage:violet`, graine 7, cran QL 1)
 
-Captures (vue du joueur et caisse) : `passation/captures-graphplus/{avant,apres}/`.
+| | DPR / toile | ombre | halo | appels (nuages / ville) | triangles | image figée GPU, médiane vue A / B (nuages) | (ville) | images en course, médiane / p99 |
+|---|---|---|---|---|---|---|---|---|
+| avant `sans=pilauto,graphplus` | 1,25 / 487×1055 | 768 | ½ | 68 / 43 | 254 k / 142 k | 7,4 / 4,5 ms | 4,2 / 2,4 ms | 33,4 / 50,9 · 33,3 / 36,7 |
+| après `sans=pilauto` | 1,5 / 585×1266 | 1024 | 1 | 69 / 40 | 258 k / 139 k | 5,7 / 5,6 ms | 3,4 / 5,0 ms | 33,4 / 35,8 · 33,4 / 36,7 |
 
-Je n'ai pas eu le temps (40 min) de trouver pourquoi `PAL.imgOn` / `PRF` ne s'arment pas sous ce banc. Pistes : `PAL.n` (palier) en Chrome sans fenêtre, ou `TEL_NATIF`.
+Ce qu'on peut en lire :
+- Les **appels de dessin** et les **triangles** ne bougent pas : l'écart de 1 à 3 vient de la course, qui n'est pas exactement la même.
+- La **course** reste à 30 i/s (médiane 33,4 ms), avant comme après.
+- Le **temps GPU** sur une image figée reste entre 3 et 7 ms dans les deux cas. Sur le GPU du Mac, l'écart est noyé dans le bruit : il ne prédit pas l'iPhone. Il y a 44 % de pixels en plus et un halo 4× plus grand en pixels, donc il faut **attendre de +30 à +50 % de GPU sur le 13 Pro**, soit environ 8 à 9 ms au lieu de 5 à 6.
+- **À l'œil** (`ab-ville-orage-violet-tel-jeu.jpg`, avant à gauche, après à droite) : les tours, les arêtes et les lignes de la route sont nettement plus fines, et le halo garde son caractère.
+
+Captures : `passation/captures-graphplus/{avant,apres}/*.jpg` et les planches `ab-*.jpg`.
 
 ## 4. À vérifier sur l'iPhone 13 Pro (A/B : `?sans=graphplus`)
 
-1. `dbgGraphPlus()` doit donner `n1:true`, `dprCap:1.5`, `kNet:9`, `ombre0:1024`. Avec `?sans=graphplus` : `dprCap:1.25`, `kNet:5`, `ombre0:768`.
-2. Survivant à 8 : relever le rendu GPU par image (5-6 ms avant) et les i/s. Attendu : +30 à +45 % de GPU, soit environ 8 ms, avec un processeur inchangé (~33 ms). Les appels de dessin ne doivent pas bouger.
-3. Course longue au chaud. L'échelle QL doit redescendre seule de 1,5 à 1,25 (crans 6 à 9) si les images ralentissent. À serious, le gouverneur doit encore baisser `DPR_CAP` et l'ombre. Vérifier que le téléphone ne chauffe pas plus vite qu'avant : même temps avant serious.
-4. À l'œil : la netteté de la caisse et des bords de route, et le bord de l'ombre. Sacha tranche avec les captures du téléphone.
-5. Si le GPU monte trop, il y a un repli simple : ne garder que l'ombre (retirer la branche DPR de `prfDprDe`) ou viser 1,4.
+1. `dbgGraphPlus()` en course, au N1 (BASSE choisie, ou branché / en économie d'énergie) : `n1:true`, `dprCap:1.5`, `ombre0:1024`, `kNet:9`. Avec `?sans=graphplus` : 1,25, 768, `kNet` 5. Au N2 (AUTO, conditions libres), rien ne change, et c'est voulu.
+2. Survivant à 8 : relever le rendu GPU par image (5-6 ms avant) et les i/s. Attendu : environ 8 à 9 ms de GPU, avec le même processeur (~33 ms) et les mêmes appels.
+3. Au chaud : le gouverneur doit descendre depuis le halo entier et l'ombre 1024, et l'échelle QL de 1,5 à 1,25 (crans 6 à 9). Le téléphone ne doit pas atteindre serious plus tôt qu'avant.
+4. Si le GPU monte trop, deux replis simples : retirer le halo entier (`MOB_P0N1_GP.halo='demi'`) ou viser un DPR de 1,4.

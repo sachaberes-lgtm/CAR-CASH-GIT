@@ -545,9 +545,11 @@ const PRF=(function(){
      · la RÉSOLUTION du N2 de sa famille (B : 0,74 Mpx = DPR 1,5 au lieu de 1,25 ; A : 0,55 Mpx ≈ 1,3), voir prfDprDe (palier-appareil.js) ; le plancher NETTE reste 1,25 :
        l'échelle QL a donc des crans de résolution 1,5 → 1,25 et redescend seule si les images ralentissent ; le gouverneur de chaleur garde la main sur DPR_CAP ;
      · l'OMBRE en carte 1024 au lieu de 768 (cran QL 0-3), 768 aux crans 4+ (au lieu de 512) ; le gouverneur la borne toujours (qlOmbN1, triptyque-bloom.js ombreTel).
-   Jamais : hors profil, en HAUTE (déjà N2), sous un plafond appris au N1, une séance brûlante, ou un niveau forcé. `?sans=graphplus` = comme avant ; `dbgGraphPlus()`. */
+        · (vague 2) le HALO en pleine résolution au lieu de ½ aux crans QL 0-2, ½ au-delà (×0,75 au cran 3+, comme avant), tant que le gouverneur n'a pas réglé le halo lui-même (IMG_REGLE0.ok), voir qlPose ;
+   Jamais : hors profil, en HAUTE (déjà N2), après une descente du pilote N2 → N1, sous un plafond appris au N1, une séance brûlante, ou un niveau forcé. `?sans=graphplus` = comme avant ; `dbgGraphPlus()`. */
 const GRAPHPLUS=TEL_NATIF&&!/[?&]sans=[^&]*\bgraphplus\b/.test(location.search);
-function gpN1(n){if(n===undefined)n=PRF.n;return GRAPHPLUS&&PRF.on&&PRF.c===1&&n<=1&&PRF.q!=='haute'&&!PRF.T.chaudK&&!PRF.T.nivForce&&(PRF.plaf|0)>=2&&!!PRF.fam;}
+function gpN1(n){if(n===undefined)n=PRF.n;return GRAPHPLUS&&PRF.on&&PRF.c===1&&n<=1&&PRF.q!=='haute'&&!PRF.T.chaudK&&!PRF.T.nivForce&&(PRF.plaf|0)>=2&&!!PRF.fam&&!gpPiloteDescend();}
+function gpPiloteDescend(){try{return pilOn()&&PILO.N0>1;}catch(e){return false;}} /* (2026-12-14, vague 2) le N1 où le PILOTE est descendu depuis le N2 (cran K ≥ 9) n'est pas un N1 « de base » : graphplus ne lui rend rien, sinon il annulerait la descente (le pilote n'est pas encore déclaré au tout premier appel : faux) */
 window.dbgGraphPlus=function(){let b=null;try{b=qlBornes();}catch(e){}return {on:GRAPHPLUS,n1:gpN1(),classe:PRF.c,fam:PRF.fam,n:PRF.n,q:PRF.q,plaf:PRF.plaf,dprCap:+DPR_CAP.toFixed(3),curDPR:+curDPR.toFixed(3),cran:QL.k,pl:b&&+b.pl.toFixed(3),kNet:b&&b.kNet,ombre:sun.shadow.mapSize.x,ombre0:QL.ombre0,toile:[renderer.domElement.width,renderer.domElement.height]};};
 function prfFam(m){const x=/^iPhone(\d+),(\d+)$/.exec(m||'');if(!x)return '';const g=+x[1],k=+x[2]; /* (2026-11-15) la FAMILLE de puce d'un modèle exact (voir LA TABLE DES PROFILS RECALÉE) ; '' = hors profil */
   return g<=12?'':g===13?'A':g===14?([2,3,7,8].indexOf(k)>=0?'B':'A'):g===15?'C':g===16?'D':g===17?(k===5?'C':'E'):'F';}

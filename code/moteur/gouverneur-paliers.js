@@ -134,9 +134,10 @@ function gdxLourdTick(now,enC){ /* une fois par seconde (mobPalTick) */
 window.dbgGouvVrai=function(ms){GDX_L.sim=Math.max(0,+ms||0);GDX_L.simD=curDPR;GDX_L.simT=-1e9;return GDX_L.sim;}; /* (banc) la sonde simulée : ms au DPR de cet instant (0 = la vraie sonde) */
 function mobPalTable(){if(gdxOn())return MOB_S.capteur?MOB_PDX:MOB_PPDX; /* LE GOUVERNEUR DOUX */const k=mobNiv()>=2;return MOB_S.capteur?(k?MOB_PNK:MOB_PN):(k?MOB_PPK:MOB_PP);}
 const MOB_P0N1=Object.freeze({halo:'demi',mips:3,ombre:768,ciel:0,stries:null}); /* le départ de P2 au N1 (et hors profil) */
+const MOB_P0N1_GP=Object.freeze({halo:'tout',mips:3,ombre:1024,ciel:0,stries:null}); /* (2026-12-14, GRAPHPLUS, rendu/soleil-planete.js) le départ du N1 de la classe 1 : halo entier, ombre 1024 ; les paliers de chaleur descendent à partir de là comme avant (`?sans=graphplus` = MOB_P0N1) */
 const MOB_OMB=[512,768,1024,1280]; /* les tailles d'ombre que qlPose garde en réserve (QL.ombres) : descendre d'un cran ne réalloue rien */
 function mobOmbreBas(om,n){let i=MOB_OMB.length-1;while(i>0&&MOB_OMB[i]>om)i--;return MOB_OMB[Math.max(0,i-n)];}
-function mobP0Niv(nn){let n=1;try{n=nn||(PRF.on&&PRF.n>=2?PRF.n:1);}catch(e){}if(n<2)return MOB_P0N1;
+function mobP0Niv(nn){let n=1;try{n=nn||(PRF.on&&PRF.n>=2?PRF.n:1);}catch(e){}if(n<2){let g9=false;try{g9=gpN1(1);}catch(e){}return g9?MOB_P0N1_GP:MOB_P0N1;}
   try{if(nn&&nn!==PRF.n){const t=PRF.T.n[nn];return {halo:/a/.test(t.eteints||'')?'tout':'demi',mips:Math.min(t.mips,PAL.bT('imgBloomMips2',5,'j')),ombre:t.ombre,ciel:0,stries:null};}}catch(e){} /* (2026-11-17, LE PILOTE, borne S3) le départ d'un AUTRE niveau, lu dans la table des profils (le budget « a » éteint = halo entier) */ /* (même sous ?sans=prfgouv : le départ du niveau, comme le rattrapage du lot 1) */let h=1,m=5,om=1024;try{h=PAL.bT('imgBloomRes',1,'a');m=bloomNM();om=ombreTel();}catch(e){}return {halo:h===.5?'demi':h===1?'tout':h,mips:m,ombre:om,ciel:0,stries:null};}
 const MOB_P0={};['halo','mips','ombre','ciel','stries'].forEach(function(k){Object.defineProperty(MOB_P0,k,{enumerable:true,get:function(){return mobP0Niv()[k];},set:function(){}});}); /* la VUE du départ (voir plus haut) */
 const MOB_RA=[null,{dpr:'cap'},{dpr:'cap',halo:'tout',mips:5,ombre:1024}]; /* la remontée, par cran (palier −1, −2) */
