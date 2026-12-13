@@ -1,20 +1,20 @@
 /* ===== LE MULTIJOUEUR, LES EMOTES ET LA BOMBE AU-DESSUS DES CAISSES (13/12/2026, pistes SURVIVANT 22/34 et 37 — Sacha : « fais tout ce que tu as trouvé ») =====
-   · LES EMOTES : quatre pictos (👋 salut, 😡 grr, 😂 mdr, 👍 GG ; dessinés en pixel dans CC Symboles, le 13/12 au soir : la police unique les rendait vides). Un petit bouton rond de verre, à droite au milieu de l'écran, les ouvre ; un toucher en envoie un
+   · LES EMOTES : quatre pictos (👋 salut, 😡 grr, 😂 mdr, 🤝 GG). Un petit bouton rond de verre, à droite au milieu de l'écran, les ouvre ; un toucher en envoie un
      (« emote{k} » au serveur, une fois toutes les 2 s au plus) et le referme. Le bouton est là à la présentation de la grille, en course et en spectateur.
      Une emote reçue (« emote{id,k} », les bots en envoient aussi) monte en bulle au-dessus de la caisse de son pilote ; s'il n'est pas à l'écran, elle passe
      dans le fil des annonces. La mienne monte au-dessus de ma caisse.
    · LA BOMBE (piste 37) : le dernier en vie (le moins loin) porte une petite bombe pixel au-dessus de sa caisse, qui bat en rouge dans les 10 dernières secondes
      du couperet. Moi aussi quand c'est moi.
    Tout vit dans #muBulles (sous #multi, à côté des étiquettes de multi-depart.js), redessiné à chaque image par MULTI.image ; inerte hors course.
-   `?emotes=0` coupe les emotes (la bombe reste). Banc : window.dbgEmote(k,id) montre une bulle, window.dbgEmotes() rend l'état. */
+   ⚠ (13/12 au soir, Sacha : « enlève le truc des emote c'est nul ») les emotes sont RETIRÉES du jeu ; `?emotes=1` les remet pour un essai (la bombe reste toujours). Banc : window.dbgEmote(k,id) montre une bulle, window.dbgEmotes() rend l'état. */
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
 const EM=MULTI.EM={
-  K:{salut:'\u{1F44B}',grr:'\u{1F621}',mdr:'\u{1F602}',gg:'\u{1F44D}'},
+  K:{salut:'\u{1F44B}',grr:'\u{1F621}',mdr:'\u{1F602}',gg:'\u{1F91D}'},
   ORDRE:['salut','grr','mdr','gg'],
   REPOS:2000,              /* ms entre deux emotes envoyées */
   VIE:2600,                /* ms : une bulle reste ce temps */
-  on:!/[?&]emotes=0\b/.test(location.search),
+  on:/[?&]emotes=1\b/.test(location.search), /* (2026-12-13 au soir, Sacha : « enlève le truc des emote c'est nul ») RETIRÉES : plus de bouton ni de bulles, celles des bots sont ignorées (multi-coeur.js) ; ?emotes=1 les remet pour un essai. La bombe reste. */
   bulles:{},envoiA:0,ouvert:false,mes:{envoyes:0,recues:0,fil:0}
 };
 const v3=new THREE.Vector3();

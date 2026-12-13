@@ -235,7 +235,7 @@ const CC_VER=(/^__/.test(CC_BUILD)?'LOCALE':CC_BUILD.slice(0,7))+(/[?&]chute=0\b
       if(/^(Space|Arrow|Shift|Escape|Enter)/.test(e.code))e.preventDefault();donne();});});
   });
 })();
-</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=2" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) LES DEUX POLICES AUSSI : posées sans condition en tête de page, elles étaient préchargées par la page-cadre de l'ordi, qui ne dessine aucun texte (FontFace « unloaded » dans son document) ; Chrome et Firefox écrivaient deux « preloaded but not used » en console à chaque visite. Le jeu (l'iframe, l'app, le téléphone) les précharge toujours, au même endroit que three.js. */ /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
+</script><script>if(!window.CC_COLONNE)document.write('<link rel="preload" href="assets/fonts/pressstart2p.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/ccsymboles.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/three.min.js" as="script">'); /* (2026-12-10, passe debug Vercel) LES DEUX POLICES AUSSI : posées sans condition en tête de page, elles étaient préchargées par la page-cadre de l'ordi, qui ne dessine aucun texte (FontFace « unloaded » dans son document) ; Chrome et Firefox écrivaient deux « preloaded but not used » en console à chaque visite. Le jeu (l'iframe, l'app, le téléphone) les précharge toujours, au même endroit que three.js. */ /* (2026-12-10, passe debug Vercel) le préchargement de three.js posé APRÈS la décision du cadre : la page-cadre de l'ordi (CC_COLONNE) ne lit jamais ses scripts (corps inerte), son preload restait inutilisé et Chrome l'écrivait en jaune dans la console de quiconque ouvrait les outils de développement. Le cadre chauffe le cache autrement (voir publie-script-externe) */</script>
 <script>
 /* LA RÉGIE ADSENSE (2026-10-15 soir, Sacha : « branche les vraies pubs sur le site web avec Google AdSense (jeux H5) ») — le chargeur de
    l'Ad Placement API de Google (« H5 Games Ads »), côté page ; le côté jeu (adBreak de type reward → la SECONDE CHANCE) est le bloc
@@ -308,7 +308,7 @@ html.colonne.pcPlein #tel{box-shadow:none;background:#000}
 <style>
 @font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;font-display:block;src:url('./assets/fonts/pressstart2p.woff2') format('woff2');}
 /* (ios-ultime, POLICES) LES SYMBOLES ET LES ÉMOJIS EN PIXEL : Press Start 2P n'a ni → ← ★ ✓ ▲ ▶ ⚙ ∞ ⚠… ni émojis ; ils tombaient dans Apple Symbols / Apple Color Emoji (couleur, hors grille). CC Symboles les dessine sur la même grille (trait de 2 px) : 🏆 🔒 ⚡ 🔑 🏁 🚀 🎯 💥 💸 📋 ⏱ ☠ 🏎 ; tout autre émoji = glyphe vide de largeur nulle (voir majPix pour l'espace qui le suit). Fabrique : outils/polices/fabrique-ccsymboles.py */
-@font-face{font-family:'CC Symboles';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/ccsymboles.woff2?v=2') format('woff2');}
+@font-face{font-family:'CC Symboles';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/ccsymboles.woff2?v=1') format('woff2');}
 /* LES POLICES DES RARETÉS (2026-10-18, Sacha : « en fonction de la rareté de la figure, écris-la dans une couleur et une police différente » — choisi au quiz :
    une police PIXEL par rareté, pour le NOM des figures en course seulement ; voir <style id="policeUnique"> et <style id="figuresHud"> v5). Licence OFL : assets/fonts/OFL.txt */
 @font-face{font-family:'CC Silkscreen';font-style:normal;font-weight:400;font-display:swap;src:url('./assets/fonts/silkscreen.woff2') format('woff2');}
@@ -13647,7 +13647,6 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 #multi #muSpectNouv[hidden]{display:none}
 #muBulles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #muBulles .muBulle{position:absolute;left:0;top:0;padding:3px 6px;font-size:20px;line-height:1;background:rgba(12,9,25,.78);border:2px solid #fff;opacity:0}
-#multi .muEmBtn,#multi .muEmChoix button{color:#fff} /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU au simulateur : sans couleur, WebKit iOS peint le texte d'un bouton en bleu système — les emotes en pixel sortaient bleues) */
 #muBulles .muBulle.on{animation:muBulle 2.6s steps(13) forwards}
 @keyframes muBulle{0%{opacity:0;margin-top:8px}10%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-12px}}
 #muBulles .muBombeCar{position:absolute;left:0;top:0;color:#ffd75e;display:none;filter:drop-shadow(0 2px 0 #05060f)}
@@ -106826,7 +106825,7 @@ MULTI.recu=function(m){
       return;
     }
     /* (13/12/2026, pistes SURVIVANT 22/34, 23) les emotes et le lien d'un pilote : multi-emotes.js et multi-ecrans.js s'y abonnent */
-    case 'emote': MULTI.appel('emote',m); return;
+    case 'emote': if(MULTI.EM&&MULTI.EM.on)MULTI.appel('emote',m); return; /* (13/12 au soir, Sacha : « enlève le truc des emote ») le serveur en diffuse encore (bots) : ignorées, ni bulle, ni ligne au fil, ni bip */
     case 'lien': { const A=MULTI.autres[m.id]; if(A)A.connecte=!!m.ok; MULTI.appel('lienPilote',m); return; }
     case 'annule': MULTI._annule=false; MULTI.moi=null; MULTI.salle=null; MULTI.appel('annule',m); return; /* (12/12) la recherche d'une partie publique est rendue : MULTI.sur.annule */
     case 'feu': if(MULTI._annule)return; if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
@@ -112008,22 +112007,22 @@ function ligueDuPilote(){try{const P=PILOTE.etat();ligueAtteinte(PILOTE.nom(P.ma
   };
 })();
 /* ===== LE MULTIJOUEUR, LES EMOTES ET LA BOMBE AU-DESSUS DES CAISSES (13/12/2026, pistes SURVIVANT 22/34 et 37 — Sacha : « fais tout ce que tu as trouvé ») =====
-   · LES EMOTES : quatre pictos (👋 salut, 😡 grr, 😂 mdr, 👍 GG ; dessinés en pixel dans CC Symboles, le 13/12 au soir : la police unique les rendait vides). Un petit bouton rond de verre, à droite au milieu de l'écran, les ouvre ; un toucher en envoie un
+   · LES EMOTES : quatre pictos (👋 salut, 😡 grr, 😂 mdr, 🤝 GG). Un petit bouton rond de verre, à droite au milieu de l'écran, les ouvre ; un toucher en envoie un
      (« emote{k} » au serveur, une fois toutes les 2 s au plus) et le referme. Le bouton est là à la présentation de la grille, en course et en spectateur.
      Une emote reçue (« emote{id,k} », les bots en envoient aussi) monte en bulle au-dessus de la caisse de son pilote ; s'il n'est pas à l'écran, elle passe
      dans le fil des annonces. La mienne monte au-dessus de ma caisse.
    · LA BOMBE (piste 37) : le dernier en vie (le moins loin) porte une petite bombe pixel au-dessus de sa caisse, qui bat en rouge dans les 10 dernières secondes
      du couperet. Moi aussi quand c'est moi.
    Tout vit dans #muBulles (sous #multi, à côté des étiquettes de multi-depart.js), redessiné à chaque image par MULTI.image ; inerte hors course.
-   `?emotes=0` coupe les emotes (la bombe reste). Banc : window.dbgEmote(k,id) montre une bulle, window.dbgEmotes() rend l'état. */
+   ⚠ (13/12 au soir, Sacha : « enlève le truc des emote c'est nul ») les emotes sont RETIRÉES du jeu ; `?emotes=1` les remet pour un essai (la bombe reste toujours). Banc : window.dbgEmote(k,id) montre une bulle, window.dbgEmotes() rend l'état. */
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
 const EM=MULTI.EM={
-  K:{salut:'\u{1F44B}',grr:'\u{1F621}',mdr:'\u{1F602}',gg:'\u{1F44D}'},
+  K:{salut:'\u{1F44B}',grr:'\u{1F621}',mdr:'\u{1F602}',gg:'\u{1F91D}'},
   ORDRE:['salut','grr','mdr','gg'],
   REPOS:2000,              /* ms entre deux emotes envoyées */
   VIE:2600,                /* ms : une bulle reste ce temps */
-  on:!/[?&]emotes=0\b/.test(location.search),
+  on:/[?&]emotes=1\b/.test(location.search), /* (2026-12-13 au soir, Sacha : « enlève le truc des emote c'est nul ») RETIRÉES : plus de bouton ni de bulles, celles des bots sont ignorées (multi-coeur.js) ; ?emotes=1 les remet pour un essai. La bombe reste. */
   bulles:{},envoiA:0,ouvert:false,mes:{envoyes:0,recues:0,fil:0}
 };
 const v3=new THREE.Vector3();
