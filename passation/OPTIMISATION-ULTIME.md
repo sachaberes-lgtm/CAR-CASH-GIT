@@ -91,3 +91,6 @@ Ryzen : tâches 6, 7, 12, 13, 14, 17, 18 de `passation/TACHES-PARALLELES.md` (le
 | AVEC tout | 4,9 – 6,3 | 113 – 214 | ~685 | 56 – 132 ms | 20 stable |
 | SANS (`&sans=` toute la liste) | 15,9 – 43,5 | 132 – 249 | ~760 | 83 – **572** ms | 11 – 35, irrégulier |
 Rendu ~3× moins cher, plus de gros gel. MAIS les i/s AVEC sont plafonnés à 20 (cad=30) : pas expliqué (chaleur du tel juste après l'installation ? ordre des passes ? `chalbat=5`). À refaire en premier : B puis A, tel froid, sans `chalbat`.
+
+## Branche `bots-saccades` (14/12, v1744) : `?sans=botslisses` (et `?sans=botsacc`)
+Rivaux sans saccade : la borne de vol de `presentsur` comptée depuis l'arrivée de la pose, trajectoire prolongée avec l'accélération, heure de l'image. Irrégularité p95 1,8–2,9 m → 0,9–1,0 m au banc. Détails : `passation/BOTS-SACCADES.md`.

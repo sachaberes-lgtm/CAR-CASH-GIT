@@ -107501,19 +107501,31 @@ MULTI.montrer=function(t){
           if(P){ nv.qa=nv.qa0; nv.qa[0]=P.e[5]; nv.qa[1]=P.e[6]; nv.qa[2]=P.e[7]; nv.qa[3]=P.e[8]; } else nv.qa=null;
           nv.qb[0]=e[5]; nv.qb[1]=e[6]; nv.qb[2]=e[7]; nv.qb[3]=e[8];
         }else nv={ts:L.ts,x:e[2],y:e[3],z:e[4],vx:vx,vy:vy,vz:vz,qa:P?[P.e[5],P.e[6],P.e[7],P.e[8]]:null,qb:[e[5],e[6],e[7],e[8]],k:k,cap:MUO_PSUR&&e[10]?MULTI.PROLONGE_CHUTE:0};
+        /* (14/12, bots-saccades : botslisses) L'ACCÉLÉRATION DES TROIS DERNIÈRES POSES : prolongée en ligne droite, la trajectoire ratait la pose suivante de
+           1,1 m en médiane (p95 6,6 m : virages, bosses, mesuré au banc) ; avec la vitesse AU MOMENT de la pose (et non au milieu des deux dernières) et la
+           courbure, elle la rate beaucoup moins. Accélération bornée à ACC_MAX, appliquée sur 0,2 s au plus (MULTI.trajP). */
+        /* (botslisses) LA CHUTE BORNÉE APRÈS L'ARRIVÉE : PROLONGE_CHUTE se comptait depuis l'heure de la pose, or une pose arrive déjà vieille de ~85 ms
+           (p95 150 : le retard simulé des bots, le réseau) ; en vol (e[10] : le « fall » du jeu, pas seulement la chute mortelle) la caisse s'arrêtait net
+           puis bondissait de 10 m à chaque pose (mesuré au banc : pas de 0,00 m une image sur quatre). La borne court maintenant depuis l'arrivée, plus une période de pose. */
+        if(MUO_LISSES&&nv.cap)nv.cap=Math.min(MULTI.PROLONGE,Math.max(0,t-L.ts)+MULTI.PROLONGE_CHUTE+1000/MULTI.HZ); /* une pose perdue (2 %) ne la fige pas non plus */
+        nv.a=null;
+        if(MUO_BACC&&nv.k&&n>2){ const Q=B[n-3],d1=(P.ts-Q.ts)/1000;
+          if(Q.e[0]===e[0]&&d1>.02&&d1<.4){ const g=2/(d1+d),a9=[(vx-(P.e[2]-Q.e[2])/d1)*g,(vy-(P.e[3]-Q.e[3])/d1)*g,(vz-(P.e[4]-Q.e[4])/d1)*g],m9=Math.hypot(a9[0],a9[1],a9[2]);
+            if(m9<MULTI.ACC_MAX*4){ const r9=m9>MULTI.ACC_MAX?MULTI.ACC_MAX/m9:1; a9[0]*=r9; a9[1]*=r9; a9[2]*=r9; nv.a=a9; nv.vx=vx+a9[0]*d/2; nv.vy=vy+a9[1]*d/2; nv.vz=vz+a9[2]*d/2; } } }
         /* la continuité : là où l'ancienne trajectoire (et son écart pas encore fondu) mettait la caisse À CETTE IMAGE, la nouvelle la met aussi */
         if(A.traj&&A.disp){
           const h0=MULTI.prolonge(A.traj,t),h1=MULTI.prolonge(nv,t);
-          const ex=A.traj.x+A.traj.vx*h0+A.err[0]-(nv.x+nv.vx*h1),ey=A.traj.y+A.traj.vy*h0+A.err[1]-(nv.y+nv.vy*h1),ez=A.traj.z+A.traj.vz*h0+A.err[2]-(nv.z+nv.vz*h1);
+          const ex=MULTI.trajP(A.traj,h0,0)+A.err[0]-MULTI.trajP(nv,h1,0),ey=MULTI.trajP(A.traj,h0,1)+A.err[1]-MULTI.trajP(nv,h1,1),ez=MULTI.trajP(A.traj,h0,2)+A.err[2]-MULTI.trajP(nv,h1,2); /* trajP : tout droit sans accélération (R.a nul), comme avant */
+          if(MULTI._rel&&MULTI._rel.e.length<4000)MULTI._rel.e.push([id,Math.round(t),nv.ts,ex,ey,ez,nv.vx,nv.vy,nv.vz,A.traj.vx,A.traj.vy,A.traj.vz,P?L.ts-P.ts:0,nv.k?1:0,+e[9]||0]); /* (bots-saccades) l'écart à chaque pose neuve */
           if(ex*ex+ey*ey+ez*ez<MULTI.SAUT*MULTI.SAUT){ A.err[0]=ex; A.err[1]=ey; A.err[2]=ez; } else{ A.err[0]=A.err[1]=A.err[2]=0; A.qOk=false; }
         }else{ if(MUO_ALLOC&&A.err){ A.err[0]=A.err[1]=A.err[2]=0; } else A.err=[0,0,0]; A.qOk=false; }
         A.traj=nv; A.trajTs=L.ts;
       }
       /* l'écart fond */
       const dtI=A.dispT?Math.max(0,Math.min(.25,(t-A.dispT)/1000)):0,f=Math.exp(-dtI*1000/MULTI.LISSE);
-      A.err[0]*=f; A.err[1]*=f; A.err[2]*=f;
       const R=A.traj,h=MULTI.prolonge(R,t);
-      let x=R.x+R.vx*h+A.err[0],y=R.y+R.vy*h+A.err[1],w=R.z+R.vz*h+A.err[2];
+      A.err[0]*=f; A.err[1]*=f; A.err[2]*=f;
+      let x=MULTI.trajP(R,h,0)+A.err[0],y=MULTI.trajP(R,h,1)+A.err[1],w=MULTI.trajP(R,h,2)+A.err[2]; /* trajP : tout droit quand R.a est nul (sans botslisses), comme avant */
       /* (12/12 soir, Sacha : « toujours des problèmes de collision ») LES BOTS NE SE ROULENT PLUS DESSUS. Un bot rejoue une course enregistrée SEUL : deux bots
          sur la même ligne passaient l'un à travers l'autre. À l'affichage, un bot au sol qui chevauche une voiture déjà posée à cette image s'écarte de côté
          (au plus ECART_MAX, en douceur), puis revient sur sa ligne. Les chocs se jugent sur cette place montrée (A.aff) : ce qu'on voit reste ce qui touche. */
@@ -107555,6 +107567,9 @@ MULTI.montrer=function(t){
     }else if(vis){ A.horsT=0; if(A.maille&&!A.maille.parent)scene.add(A.maille); } /* revenu (reprise après coupure) : remis en scène */
   }
 };
+/* (botslisses) la place de la trajectoire R à h s : avec son accélération (sur 0,2 s au plus, puis tout droit) */
+MULTI.ACC_MAX=150;    /* m/s² : l'accélération estimée au plus (une vraie caisse : virage serré à 100 m/s ≈ 50 ; plus = bruit, choc, réception) */
+MULTI.trajP=function(R,h,i){ const p=i===0?R.x:i===1?R.y:R.z,v=i===0?R.vx:i===1?R.vy:R.vz; if(!R.a)return p+v*h; const hA=Math.max(0,Math.min(h,.2)); return p+v*h+R.a[i]*hA*(h-hA/2); };
 /* le temps (s) de trajectoire prolongée à l'heure t : depuis l'état R, borné à PROLONGE (une heure un peu plus vieille que l'état, à cause du calage des horloges, recule un peu) */
 MULTI.prolonge=function(R,t){ return Math.max(-.066,Math.min(R.cap||MULTI.PROLONGE,t-R.ts)/1000); }; /* R.cap : la borne d'une caisse en chute (presentsur) */
 /* L'AFFICHAGE D'AVANT (jusqu'au 12/12) : 120 ms en retard, entre deux états reçus. Gardé pour `?present=0` (comparer) */
@@ -107589,6 +107604,23 @@ MULTI.montrerPasse=function(t){
       A.maille.visible=vis&&(id===sp9||A.maille.position.distanceToSquared(camera.position)>rP*rP); }
   }
 };
+/* ===== LES BOTS LISSES (14/12/2026, bots-saccades, Sacha : « les bots et les rivaux saccadent, c'est chiant ») =====
+   Les rivaux étaient placés à l'heure commune lue AU MOMENT où le code tourne (Date.now() + décalage), pas à l'heure de l'IMAGE : le travail fait avant
+   dans la boucle varie de quelques ms d'une image à l'autre (et Date.now() n'a que la ms), et chaque « pong » recale le décalage d'un coup. À 100-500 m/s,
+   chaque ms d'écart = 0,1 à 0,5 m de trop ou de moins sur ce pas-là, alors que l'image, elle, s'affiche à l'heure régulière de l'écran (rAF).
+   MAINTENANT : l'heure des rivaux = l'heure rAF de l'image (`last`, la même que le dt du jeu) + un écart vers l'heure commune LISSÉ (il suit en douceur,
+   au plus 1 ms par image ; un recalage de plus de 250 ms est pris d'un coup). Seulement quand la boucle du jeu appelle (le filet garde l'heure brute).
+   L'heure des poses ENVOYÉES ne change pas. Deux autres morceaux, dans MULTI.montrer : la trajectoire prolongée avec l'accélération des trois dernières
+   poses (`?sans=botsacc` la retire seule), et la borne de prolongation en vol comptée depuis l'arrivée de la pose. Mesures : passation/BOTS-SACCADES.md.
+   `?sans=botslisses` : tout comme avant. */
+const MUO_LISSES=!/[?&]sans=[^&]*botslisses/.test(location.search),MUO_BACC=MUO_LISSES&&!/[?&]sans=[^&]*botsacc/.test(location.search); /* sous-interrupteur : `?sans=botsacc` = sans l'accélération (le reste de botslisses gardé) */
+MULTI.heureImage=function(t){
+  if(!MUO_LISSES||!(last>0)||performance.now()-(MULTI._imgLoop||0)>20){ MULTI._ecI=null; return t; }
+  const ec=t-last;
+  if(MULTI._ecI==null||Math.abs(ec-MULTI._ecI)>250)MULTI._ecI=ec;
+  else MULTI._ecI+=Math.max(-1,Math.min(1,(ec-MULTI._ecI)*.08));
+  return last+MULTI._ecI;
+};
 MULTI.image=function(){
   if(!MULTI.on)return;
   const t=MULTI.heure();
@@ -107606,7 +107638,8 @@ MULTI.image=function(){
   if(!MULTI._mortDite&&!MULTI._retenue&&t-MULTI._envoiA>=1000/MULTI.HZ-8){
     MULTI._envoiA=t; if(MUO_ALLOC){ const o9=MULTI._etatO||(MULTI._etatO={t:'etat',ts:0,e:new Array(12)}); o9.ts=Math.round(t); MULTI.pose(o9.e); MULTI.dire(o9); } else MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); /* l'état envoyé est réutilisé (dire l'écrit tout de suite, ne garde jamais un 'etat') */ MULTI.mes.envoyes++;
   }
-  MULTI.montrer(t);
+  MULTI.montrer(MULTI.heureImage(t));
+  if(MULTI._rel&&MULTI._rel.l.length<MULTI._rel.n){ const r9=[Math.round(last*10)/10,t,camera.position.x,camera.position.y,camera.position.z]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vu&&A.maille)r9.push(id,A.maille.position.x,A.maille.position.y,A.maille.position.z); } MULTI._rel.l.push(r9); } /* (14/12, bots-saccades) le relevé image par image : window.dbgBotsTrace */
   { const dt9=MULTI._imgT?Math.max(0,Math.min(.1,(t-MULTI._imgT)/1000)):0; MULTI._imgT=t; try{ MULTI.aspirer(dt9); }catch(e){} }
 };
 /* ===== PAS DE PAUSE, ET LE SPECTATEUR (2026-12-12, Sacha : « oui » aux règles proposées) =====
@@ -107781,6 +107814,9 @@ window.dbgBotsHabits=function(classe,n){
   return J.filter(function(j){ return j.bot; }).map(function(j){ const v=MULTI.voitureDeClasse(j.classe,j.alea>>>0);
     return Object.assign({nom:MULTI.D&&MULTI.D.nom?MULTI.D.nom(j.id,j.pseudo):j.pseudo,classe:j.classe},dit(v,MULTI.habitDe(j.id))); });
 };
+/* (14/12/2026, bots-saccades) LE RELEVÉ DES RIVAUX IMAGE PAR IMAGE (banc : outils/multi/banc-bots-saccades.cjs) : dbgBotsTrace(n) arme n images ;
+   dbgBotsTrace() rend [[heure rAF de l'image, heure commune, caméra x y z, puis id x y z de chaque rival montré]…] */
+window.dbgBotsTrace=function(n){ if(n>0){ MULTI._rel={n:n,l:[],e:[]}; return true; } if(n==='e')return MULTI._rel?MULTI._rel.e:null; return MULTI._rel?MULTI._rel.l:null; };
 window.dbgMulti=function(){
   if(arguments[0]==='images')return {loop:MULTI._nLoop|0,filet:MULTI._nFilet|0,rappels:MULTI._nRaf|0};
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff&&A.aff.slice()}; }
