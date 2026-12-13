@@ -7,7 +7,7 @@ conduit sa propre voiture. Il sert aussi le jeu lui-même, donc **une seule adre
 ## Jouer sur ce PC
 
 Double-clic sur `LANCER-SERVEUR.cmd` (ou `node serveur-multi/serveur.cjs`), puis ouvrir http://localhost:8787
-JOUER → SURVIVANT → créer une salle → ajouter des bots → LANCER. Sur ordinateur, tenir ↑ pour accélérer.
+JOUER → SURVIVANT → JOUER : une partie publique de ta classe se remplit de pilotes (des bots si personne d'autre n'est en ligne) et part seule. L'accélération est automatique ; NITRO au départ (au 3e feu). La salle privée (code à 4 lettres, LANCER) n'est visible qu'en DEV (`?prive=1`).
 Deux onglets du même navigateur ne peuvent pas jouer ensemble (le jeu n'accepte qu'un onglet actif) : prendre deux
 navigateurs, ou un téléphone.
 
@@ -33,6 +33,27 @@ Seule une course **publique** verse la prime et les points de pilote ; une priv�
 - **Les bots, partout** (salle privée aussi) : leur classe est celle de la salle ; `alea` varie toujours leur voiture dans la tranche de la classe. Les courses enregistrées vont aux bots selon leur *niveau* (tiré de leur `alea`) : la plus longue au plus haut niveau.
 - Réglages (`REGLAGES`) : `publiqueAttenteMs` (11000), `publiqueAttenteAlea` (.45), `publiquePleineMs` (1600), `publiqueZoneHaute` (true), `inactifMs` (30000), `publiqueBotsUnParUn` (true ; false : tous les bots au moment du départ), `publiquePalier` (1). `/sante` dit le nombre de salles publiques.
 - **Pas encore durci** : le serveur croit la classe que le joueur annonce, et c'est le jeu qui se verse la prime (voir « À durcir » dans la note de passation de la session).
+
+## Les bots à relais et le contrat des pistes SURVIVANT (13/12/2026)
+Note du chantier : `passation/CHANTIER-PISTES-SURVIVANT.md` (les messages ajoutés, tous lisibles par un vieux jeu).
+- **Le relais de traces** (`bots.cjs`, `course()`) : un bot n'est plus UNE course rejouée du feu à sa mort. Quand sa trace va finir, il enchaîne sur une autre
+  trace de la même route qui passe au même endroit (≤ 10 m, même distance, même zone), en fondant les deux poses pendant 1 s. Il ne meurt « tout seul » que si le
+  serveur le veut et l'autorise : jamais deux morts à moins de 6 s (`mortEcartMs`), ni contre un couperet ; il meurt alors sur la vraie fin d'une trace (on le voit
+  tomber). Plus aucune trace ne couvre sa distance : il finit sur la sienne. `node tests/relais.cjs` mesure tout ça hors ligne (sauts, nitro, clones, jusqu'où les
+  bots tiennent par classe et par route).
+- **Des bots qui ont l'air humains** (`botsVivants`, vrai par défaut) : chacun son temps de réaction au départ (parfois raté, parfois AFK), sa cadence (style
+  prudent / normal / kamikaze / frimeur, `pseudos.cjs`), un ralenti quand on les percute, une emote de temps en temps (salut, grr, mdr, GG), un faux lag (pose
+  envoyée avec ~ping/2 de retard et sa vraie date, quelques trous), une déconnexion simulée dans une course sur 8, un départ pendant la recherche dans une salle
+  sur 4, une salle sur 8 à 7 pilotes, des blasons voisins (±1), des rivaux qui reviennent (graine du joueur), une place sur la grille tirée au sort.
+- **Le coup de bélier** sur un bot : un seul mortel par attaquant et par course ; les suivants le font vaciller.
+- **La fin** : le dernier humain éliminé, la course roule encore 5 s (`finApresHumainMs`, il regarde) puis s'arrête (`bots_seuls`). Après une mort qui n'est pas
+  le couperet, le prochain couperet attend au moins 5 s (`couperetRepitMs`) ; `elimine{prochain}` donne la nouvelle heure.
+- **Durées A et S raccourcies** (A 6:12, S 6:40) : les traces ne couvrent pas plus loin ; B, A et S se jouent sur la route dont les traces vont le plus loin
+  (nuages). Pour les allonger : enregistrer des courses plus longues (`outils/multi/enregistrer-bot.cjs --tmax`).
+- **Plus discret pour un curieux** : plus de `bot:true` ni d'id `b…` (`botsCaches`), `/routes` n'existe que là où le jeu est servi, `/sante` chez l'hébergeur
+  ne dit plus le nombre de prises. Le jeu reconnaît un bot à son `alea`.
+- Tests : `tests/contrat.cjs` (le contrat, faux clients, ≈ 30 s), `tests/relais.cjs` (hors ligne), `tests/bots-traces.cjs [--vivants]` (un vrai jeu ; sans
+  `--vivants` : la règle stricte d'avant, bots rejoués tels quels).
 
 ## La page d'essai (12/12) : un bouton par palier
 Double-clic sur `LANCER-ESSAI.cmd` : le serveur démarre s'il ne tourne pas et http://localhost:8787/essai s'ouvre.
