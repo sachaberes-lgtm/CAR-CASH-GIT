@@ -304,14 +304,45 @@ MULTI.choix=null;
      JAMAIS PENDANT UNE COURSE : seulement sur les écrans d'avant (JOUER, l'entrée, la recherche tant que la partie n'est pas trouvée, la salle) ; la fin et la
      montée prennent ce qui est déjà en cache (sauf la japonaise de la montée, demandée exprès : `force`). */
   const PH={file:[],en:false,t:0};
-  E.phCache=function(i){ try{ return (typeof PHOTO!=='undefined'&&PHOTO.cache&&PHOTO.cache[i])||null; }catch(e){ return null; } };
-  E.phHtml=function(i,c,cls){
-    const u=i!=null&&i>=0?E.phCache(i):null;
-    return '<span class="muPh'+(cls?' '+cls:'')+'" data-ph="'+(i|0)+'">'+(u?'<img alt="" src="'+esc(u)+'">':'<span class="muSil">'+profil(c||'#8f84c8')+'</span>')+'</span>';
+  /* ===== LA PHOTO DANS SON HABIT (2026-12-13, session Ryzen bots-photos-habit, tâche 14 : « sur les photos de la recherche et du classement, les bots sont en
+     peinture d'usine ; en course ils portent leur habit ») =====
+     Une case photo porte une CLÉ : l'index de la caisse (la photo d'usine, comme avant) ou, pour un bot habillé, 'hb<caisse>_<peinture>_<aile>' (carPhoto, 5e
+     argument : la caisse bâtie dans cet habit, rangée sous cette clé). E.habitJ(j) / E.habitId(id) : l'habit d'un pilote de la salle (MULTI.habitDe ; à la fin, quand
+     MULTI.autres est vidé et que le bot n'a plus sa classe, celle de la salle avec son alea). `?sans=photohabit` : les photos d'usine, comme avant. */
+  const PH_HABIT=!/[?&]sans=[^&]*\bphotohabit\b/.test(location.search);
+  const PH_H={};
+  E.habitJ=function(j){
+    if(!PH_HABIT||!j||!j.bot)return null;
+    try{ const h=MULTI.habitDe(j.id); if(h)return h; const c=j.classe||(E.salle&&E.salle.classe); if(c&&j.alea!=null)return MULTI.habitBot(c,j.alea>>>0); }catch(e){}
+    return null;
   };
-  E.phPose=function(i,u){
+  E.habitId=function(id){
+    const m=E.salle,j=m&&m.joueurs&&m.joueurs.find(function(x){ return x.id===id; }); if(j)return E.habitJ(j);
+    if(!PH_HABIT)return null; try{ const A=MULTI.autres&&MULTI.autres[id]; if(A&&A.bot)return MULTI.habitDe(id); }catch(e){}
+    return null;
+  };
+  E.phCle=function(i,h){
+    if(i==null||i<0)return i;
+    if(!h||!(h.peinture||h.aile))return i|0;
+    const k='hb'+(i|0)+'_'+(h.peinture|0)+'_'+(h.aile|0); PH_H[k]={i:i|0,h:{peinture:h.peinture|0,aile:h.aile|0}}; return k;
+  };
+  E.phCache=function(k){ try{ return (typeof PHOTO!=='undefined'&&PHOTO.cache&&PHOTO.cache[k])||null; }catch(e){ return null; } };
+  /* LA GRILLE DU DÉPART (multi-depart.js, D.charge) appelle E.phHtml(v, couleur, 'mdPh') sans dire QUI : sans habit donné (h absent) et sans photo d'usine prise,
+     la caisse v reprend l'habit de son pilote s'il n'y a qu'UN bot de la salle dans cette caisse (et que je ne la conduis pas). ⚠ Le vrai remède est dans
+     multi-depart.js (passer MULTI.E.habitId(id) en 4e argument) : ce fichier est tenu par une autre session, on n'y touche pas. */
+  E.habitSeul=function(i){
+    try{ const m=E.salle,J=m&&m.joueurs||[],moi=MULTI.moi&&MULTI.moi.id; let k=null,n=0;
+      for(const j of J){ if(E.voitureJ(j)!==i)continue; if(!j.bot||j.id===moi)return null; const h=E.habitJ(j),c=E.phCle(i,h); if(n&&c!==k)return null; k=c; n++; }
+      return n&&typeof k==='string'?PH_H[k].h:null; }catch(e){ return null; }
+  };
+  E.phHtml=function(i,c,cls,h){
+    if(h===undefined&&PH_HABIT&&i!=null&&i>=0&&!E.phCache(i|0))h=E.habitSeul(i|0);
+    const ok=i!=null&&i>=0,k=ok?E.phCle(i,h):(i|0),u=ok?E.phCache(k):null;
+    return '<span class="muPh'+(cls?' '+cls:'')+'" data-ph="'+esc(String(k))+'">'+(u?'<img alt="" src="'+esc(u)+'">':'<span class="muSil">'+profil(c||'#8f84c8')+'</span>')+'</span>';
+  };
+  E.phPose=function(k,u){
     if(!u)return;
-    R.querySelectorAll('.muPh[data-ph="'+(i|0)+'"]').forEach(function(n){ if(n.querySelector('img'))return; n.innerHTML='<img alt="" src="'+esc(u)+'">'; n.classList.add('muPhNeuf'); });
+    R.querySelectorAll('.muPh[data-ph="'+String(k)+'"]').forEach(function(n){ if(n.querySelector('img'))return; n.innerHTML='<img alt="" src="'+esc(u)+'">'; n.classList.add('muPhNeuf'); });
   };
   E.phPermis=function(){
     /* l'écran de fin : une fois la course finie pour de bon et l'entrée jouée (E.finPhT), les caisses du classement qui manquent encore */
@@ -321,22 +352,25 @@ MULTI.choix=null;
     if(E.ouvert==='muRecherche')return !(E.rech&&E.rech.trouve);
     return E.ouvert==='muChoix'||E.ouvert==='muEntree'||E.ouvert==='muSalle';
   };
-  E.phDemande=function(i,force){
-    if(i==null||i<0)return; try{ if(!CARS[i])return; }catch(e){ return; }
-    const u=E.phCache(i); if(u){ E.phPose(i,u); return; }
+  /* k : un index de CARS, ou la clé d'un habit (E.phCle) ; le data-ph d'une case s'y passe tel quel */
+  E.phDemande=function(k,force){
+    if(k==null)return; if(typeof k==='string'&&/^-?\d+$/.test(k))k=+k;
+    const H=typeof k==='string'?PH_H[k]:null,i=H?H.i:k; if(i==null||i<0)return; try{ if(!CARS[i])return; }catch(e){ return; }
+    const u=E.phCache(k); if(u){ E.phPose(k,u); return; }
     if(typeof carPhoto!=='function')return;
-    if(PH.file.indexOf(i)<0)PH.file.push(i);
-    if(force)PH.force=i;
+    if(PH.file.indexOf(k)<0)PH.file.push(k);
+    if(force)PH.force=k;
     if(!PH.en)E.phTour();
   };
   E.phTour=function(){
     if(!PH.file.length){ PH.en=false; return; }
-    const i=PH.file[0];
-    if(!(E.phPermis()||PH.force===i)){ PH.en=false; PH.file.length=0; return; } /* plus d'écran d'avant : on ne photographie plus (la file repartira à la prochaine demande) */
+    const k=PH.file[0];
+    if(!(E.phPermis()||PH.force===k)){ PH.en=false; PH.file.length=0; return; } /* plus d'écran d'avant : on ne photographie plus (la file repartira à la prochaine demande) */
     PH.en=true; PH.file.shift();
-    let fini=false; const suite=function(u){ if(fini)return; fini=true; clearTimeout(PH.t); if(PH.force===i)PH.force=null; if(u)E.phPose(i,u); setTimeout(E.phTour,60); };
+    const H=typeof k==='string'?PH_H[k]:null;
+    let fini=false; const suite=function(u){ if(fini)return; fini=true; clearTimeout(PH.t); if(PH.force===k)PH.force=null; if(u)E.phPose(k,u); setTimeout(E.phTour,60); };
     PH.t=setTimeout(function(){ suite(null); },2500); /* une photo qui ne répond pas ne bloque pas les suivantes */
-    setTimeout(function(){ try{ const r=carPhoto(i,suite); if(r)suite(r); }catch(e){ suite(null); } },30);
+    setTimeout(function(){ try{ const r=H?carPhoto(H.i,suite,null,null,H.h):carPhoto(k,suite); if(r)suite(r); }catch(e){ suite(null); } },30);
   };
   window.dbgMuPhotos=function(){ return {file:PH.file.slice(),en:PH.en,permis:E.phPermis(),cache:Object.keys((typeof PHOTO!=='undefined'&&PHOTO.cache)||{}).length}; };
   /* la caisse d'un pilote : celle que le serveur donne (un bot de classe porte la sienne), sinon celle que multi-depart.js lui prête ; comme la grille du départ */
@@ -527,7 +561,7 @@ MULTI.choix=null;
     if(!j)return '<div class="muPl muVide'+(o.libre?' muLibre':'')+'" style="--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span><span class="muPts3"><i></i><i></i><i></i></span><small>'+(o.libre?'PLACE LIBRE':'RECHERCHE')+'</small></div>';
     const moi=MULTI.moi&&MULTI.moi.id,m=j.id===moi,v=E.voitureJ(j),pg=o.ping|0;
     return '<div class="muPl'+(m?' muMoi':'')+(m||o.rev||o.etat?' muCoin':'')+'" style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
-      E.phHtml(v,E.couleurCar(v))+(m?'<span class="muToi">TOI</span>':o.rev?'<span class="muRev">REVANCHE !</span>':(o.etat||''))+
+      E.phHtml(v,E.couleurCar(v),null,m?null:E.habitJ(j))+(m?'<span class="muToi">TOI</span>':o.rev?'<span class="muRev">REVANCHE !</span>':(o.etat||''))+
       '<span class="muPlNom"><span class="muPlP">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
       /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») le ping ne s'écrit plus que quand il gêne (150 ms et plus, en rouge) */
       (pg>=150?'<span class="muPing" style="--pc:#ff4a64">'+pg+' MS</span>':'')+blason(E.classeDe(j.id),1)+'</span></div>';
@@ -540,7 +574,7 @@ MULTI.choix=null;
       const t=document.createElement('div'); t.innerHTML=x.h; const nn=t.firstChild; nn._h=x.h;
       if(x.neuf)nn.classList.add('muArrive');
       if(n)L.replaceChild(nn,n); else L.appendChild(nn);
-      const ph=nn.querySelector('.muPh'); if(ph&&!ph.querySelector('img'))E.phDemande(+ph.dataset.ph);
+      const ph=nn.querySelector('.muPh'); if(ph&&!ph.querySelector('img'))E.phDemande(ph.dataset.ph);
     });
   };
   /* la salle publique a changé (une arrivée, un départ) : la liste ; pleine = « PARTIE TROUVÉE ! » */
@@ -799,7 +833,7 @@ MULTI.choix=null;
     const di=(c.dist!=null&&!vainqueur)?c.dist+' M':'',sous=caM?esc(caM)+(di?'<span class="muDi"> · '+di+'</span>':''):di;
     const v=E.voitureId(c.id),r=c.rang|0;
     return '<div class="muLg'+(r>=1&&r<=3?' muR'+r:'')+(c.id===moi?' muMoi':'')+(vainqueur?' muGagne':'')+'" style="--j:'+Math.max(0,r-1)+'"><span class="muNo">'+E.rang(c.rang)+'</span>'+
-      E.phHtml(v,v>=0?E.couleurCar(v):E.couleur(c.id),'muCar')+'<span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+(sous?'<span class="muSous">'+sous+'</span>':'')+blason(E.classeDe(c.id),1)+'</div>';
+      E.phHtml(v,v>=0?E.couleurCar(v):E.couleur(c.id),'muCar',c.id===moi?null:E.habitId(c.id))+'<span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+(sous?'<span class="muSous">'+sous+'</span>':'')+blason(E.classeDe(c.id),1)+'</div>';
   };
   E.boutonRejouer=function(){
     const b=el('muRejouer'),hote=!!(E.salle&&MULTI.moi&&E.salle.hote===MULTI.moi.id),ok=E.classee||hote;
@@ -828,7 +862,7 @@ MULTI.choix=null;
   const COUL_RANG={1:'#ffd75e',2:'#dfe6f5',3:'#e09a5e'};
   E.phFin=function(){
     if(E.ouvert!=='muFin')return;
-    R.querySelectorAll('#muClassement .muPh').forEach(function(n){ if(!n.querySelector('img'))E.phDemande(+n.dataset.ph); });
+    R.querySelectorAll('#muClassement .muPh').forEach(function(n){ if(!n.querySelector('img'))E.phDemande(n.dataset.ph); });
   };
   E.finPose=function(o){
     E.finPhT=Date.now()+1200; clearTimeout(E.finPhTo); E.finPhTo=setTimeout(E.phFin,1250);
