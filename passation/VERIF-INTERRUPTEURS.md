@@ -33,4 +33,32 @@ le serveur de salles local (`serveur-multi/serveur.cjs`, port 18501) qui sert au
 | hudglisse | moteur/cadence.js:287 | solo | TEL_NATIF |
 
 ## Résultats
-RESULTATS_ICI
+**Les 15 interrupteurs passent : 0 exception JS, 0 `console.error`, aucun écart avec la référence.**
+
+| cas | mode | page charge | course 30 s | erreurs JS | état à la fin |
+|---|---|---|---|---|---|
+| (référence, sans rien) | Survivant | oui | oui | 0 | en course, 7 rivales, 358 km/h |
+| (référence, sans rien) | solo | oui | oui | 0 | en course (drive) |
+| lodloin | Survivant | oui | oui | 0 | en course, 7 rivales |
+| lodbrume | Survivant | oui | oui | 0 | en course, 7 rivales |
+| ombreloin | Survivant | oui | oui | 0 | en course, 7 rivales |
+| etiqlegere | Survivant | oui | oui | 0 | en course, 7 rivales |
+| horspiste | Survivant | oui | oui | 0 | en course, 7 rivales |
+| flammesvues | Survivant | oui | oui | 0 | en course, 7 rivales |
+| allocmulti | Survivant | oui | oui | 0 | en course, 7 rivales |
+| guettefruits | Survivant | oui | oui | 0 | en course, 7 rivales |
+| murelente | Survivant | oui | oui | 0 | en course, 7 rivales |
+| filetraf | Survivant | oui | oui | 0 | en course, 7 rivales |
+| partagebots | Survivant | oui | oui | 0 | en course, 7 rivales |
+| videbots | Survivant | oui | oui | 0 | en course, 7 rivales |
+| hcclent | solo | oui | oui | 0 | en course (drive) |
+| ecolelente | solo | oui | oui | 0 | en course (drive) |
+| hudglisse | solo | oui | oui | 0 | en course (drive) |
+
+## Ce qui n'a PAS été vérifié
+- `opti-grotte` : pas fusionné, pas vu.
+- Seulement « ça charge et ça tourne 30 s sans erreur ». L'image n'a pas été comparée avec et sans l'interrupteur, et le gain n'a pas été mesuré (PC saturé par l'évolution des bots : i/s non fiables).
+- Survivant : une seule carte (nuages, palier 1). Personne n'a été éliminé et la partie n'a pas été finie en 30 s : la fin de partie, le retour au menu et le vidage d'après la partie (`videbots`) n'ont pas été parcourus. `lodbrume` (au-delà de 220 m) et `ombreloin` (au-delà de 60 m) ne jouent que si des rivales s'éloignent assez, ce que 30 s n'assure pas.
+- `ecolelente` ne joue qu'à l'auto-école : une course solo ne passe pas par son code. Il faudrait une leçon de l'auto-école pour le vérifier vraiment.
+- `hcclent`/`hudglisse` : Chrome émulé (tactile, écran 390×844, donc TEL_NATIF vrai), pas un vrai iPhone ni l'app.
+- `console.warn` non compté ; pas de photo d'écran.
