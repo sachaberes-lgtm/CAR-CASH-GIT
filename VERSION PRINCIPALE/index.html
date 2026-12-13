@@ -13395,6 +13395,20 @@ html.bqA body #garage #gBq #gBqPan.bqaB .bqRail .bcK.bcA .bcN.deux{white-space:n
 #multi .muFil.on{opacity:1}
 /* peu de hauteur (téléphone couché, cadre 844 x 475) : les lignes se serrent pour que les 8 tiennent au-dessus des commandes */
 @media (max-height:540px){#multi .muLig{height:15px;font-size:9px}#multi .muTete #muCoup{font-size:14px}}
+/* ===== LE CLASSEMENT EN COURSE, CACHÉ HORS DU DANGER (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « beaucoup trop gros [...] en transparent seulement quand
+   il y a un joueur qui est sur le point de se faire exploser ») : multi-ecrans.js (E.hud) pose .muListe dans les 10 s qui précèdent une explosion et 2,5 s après.
+   Les lignes sont alors plus petites (8 px, 14 px de haut, le pseudo sur 100 px) et transparentes ; le reste du temps, la tête et le fil seuls. ===== */
+#multi #muLignes{display:none}
+#multi #muCourse.muListe #muLignes{display:flex;opacity:.86;animation:muListeV .3s steps(3) both}
+@keyframes muListeV{from{opacity:0;transform:translateX(-10px)}}
+#multi #muCourse.muListe .muLig{height:14px;gap:5px;padding:0 6px 0 3px;font-size:8px;background:rgba(12,9,25,.42)}
+#multi #muCourse.muListe .muLig .muR{width:11px}
+#multi #muCourse.muListe .muLig .muC{width:3px;height:9px}
+#multi #muCourse.muListe .muLig .muN{min-width:100px;max-width:100px} /* 12 caractères (la limite du serveur, propre()) à 8 px : aucune lettre coupée en deux (VU au banc : « BAPTISTE_TT\ ») */
+#multi #muCourse.muListe .muLig .muM{min-width:38px;font-size:8px}
+#multi #muCourse.muListe .muLig .muEc{font-size:8px;min-width:34px}
+#multi #muCourse.muListe .muLig.muMoi{background:rgba(26,6,26,.62)}
+@media (min-width:900px) and (min-height:560px){#multi #muCourse.muListe .muLig{height:17px;font-size:10px}#multi #muCourse.muListe .muLig .muM{font-size:9px}}
 #multi #muVign{display:none;position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 10px rgba(255,40,70,.5);animation:muPouls 1s steps(2) infinite}
 #multi #muVign.on{display:block}
 @keyframes muPouls{50%{box-shadow:inset 0 0 40px 2px rgba(255,40,70,.25)}}
@@ -13610,7 +13624,9 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 }
 /* le départ : le message neutre (52) et le 3e feu qui clignote en or tant qu'aucun bon départ n'a été réussi (53) */
 #multi #mdMsg.normal{color:#fff;text-shadow:4px 4px 0 #141d3a}
-#multi #mdFeux.mdGuide i:nth-child(3){box-shadow:inset 0 0 0 var(--u) #05060f,0 0 0 var(--u) #ffd75e}
+/* (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « le feu rouge, quand tu démarres, il doit pas être affiché en jaune [...] ça doit être un peu caché. On doit
+   le découvrir après que c'est affiché en jaune ») le 3e feu n'est plus cerclé d'or AVANT de s'allumer (le cadre jaune se voyait dès l'apparition des feux) : éteint,
+   il est sombre comme les quatre autres ; on ne le découvre qu'au moment où il s'allume, en or au lieu du rouge (la règle d'en dessous, inchangée). */
 #multi #mdFeux.mdGuide i:nth-child(3).on{background:#ffd75e;box-shadow:inset 0 0 0 var(--u) #05060f,inset 0 calc(var(--u)*-2) 0 #c99a1c,0 0 0 var(--u) #fff3b0;animation:mdGuideOr .3s steps(2) infinite}
 @keyframes mdGuideOr{from{filter:brightness(1)}to{filter:brightness(1.6)}}
 /* ===== LOT COURSE (13/12/2026, pistes SURVIVANT : « la course plus lisible : couleurs, fil, écarts, emotes, la bombe au-dessus du dernier ») ===== */
@@ -13750,7 +13766,7 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
 #multi .muTrio>.muT2>img,#multi .muTrio>.muT2>.muSil{animation-delay:-1.2s}
 #multi .muTrio>.muT3>img,#multi .muTrio>.muT3>.muSil{animation-delay:-2.4s}
 #multi .muTrio>.muSocle{left:6%;right:6%;bottom:4%;height:30%}
-#multi .muBombeT{position:absolute;left:calc(56% + 15%);bottom:calc(44% + 32%);z-index:4;line-height:0;translate:-50% 0;animation:muTic2 1s steps(1) infinite}
+#multi .muBombeT{position:absolute;left:calc(56% + 15%);bottom:calc(44% + 27%);z-index:4;line-height:0;translate:-50% 0;animation:muTic2 1s steps(1) infinite} /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU au simulateur iPhone : la bombe passait à moitié sous le badge EN LIGNE) posée plus bas, sur le toit de la dernière */
 #multi .muModeTx{position:relative;display:flex;flex-direction:column;gap:10px;padding:2px 52px 18px 22px}
 #multi .muModeTx>b{align-self:flex-start;font-weight:400;font-size:var(--f7);line-height:1.15;letter-spacing:2px;transform:skewX(var(--sk));transform-origin:0 100%;
   color:color-mix(in srgb,var(--mc) 35%,#fff);text-shadow:0 3px 0 var(--txO),0 0 18px color-mix(in srgb,var(--mc) 70%,transparent)}
@@ -13953,6 +13969,7 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
 #multi .muPl.muMoi{box-shadow:inset 0 0 0 2px var(--neoM),var(--levre),inset 4px 0 0 var(--neoM)}
 #multi .muPl.muMoi .muPlNom{background:rgba(60,8,50,.7)}
 #multi .muToi{position:absolute;right:8px;top:6px;padding:3px 6px;font-size:var(--f0);letter-spacing:1px;color:#fff;background:var(--neoM);transform:skewX(var(--sk))}
+#multi .muPl.muCoin .muPing{top:31px;z-index:2;text-shadow:0 1px 0 #05060f,0 0 3px #05060f} /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU au simulateur avec le vrai serveur : le ping s'écrivait sur TOI, sur REVANCHE !, sur PRÊT) il passe dessous dès qu'une étiquette tient le coin */
 /* l'arrivée : la carte claque et s'allume */
 #multi .muPl.muArrive{animation:muArrive .5s steps(5) both}
 @keyframes muArrive{0%{opacity:0;scale:1.18;filter:brightness(2.6)}40%{opacity:1;scale:.97}70%{scale:1.02;filter:brightness(1.5)}100%{scale:1;filter:none}}
@@ -14053,7 +14070,7 @@ html[data-reduced-motion="1"] #mpfBord{animation:none}
 #multi .muLg.muR1{--rc:#ffd75e;background:linear-gradient(90deg,rgba(255,215,94,.16),rgba(7,5,15,.35) 70%)}
 #multi .muLg.muR2{--rc:#dfe6f5}
 #multi .muLg.muR3{--rc:#e09a5e}
-#multi .muLg.muGagne .muSous{color:var(--neoV)}
+#multi .muLg.muGagne .muSous{color:var(--neoV);flex:none} /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU debout : « EN TE… ») le mot du 1er entier ; c'est le pseudo qui cède */
 #multi .muLg.muMoi{background:linear-gradient(90deg,rgba(255,62,200,.26),rgba(7,5,15,.35) 75%);box-shadow:inset 3px 0 0 var(--neoM)}
 #multi .muLg.muMoi .muN{color:#ffc2ee}
 #multi #muFin.muEntre #muClassement .muLg{animation:k6Monte var(--t-in) var(--ease) backwards;animation-delay:calc(var(--j,0) * 45ms + 260ms)}
@@ -14149,6 +14166,7 @@ body.touch #multi .muTouche{display:none}
   #multi #muPlq{max-width:220px}
   #multi .muJg{padding:7px 10px 8px}
   #multi .muJgM{gap:10px}
+  #multi .muJgR>.muJgC{top:-7px} /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU couché : le curseur touchait le « 0 » de « 0 / 100 ») 10 px d'écart ici, le curseur suit */
   #multi .muProg{padding-bottom:12px}
   #multi .muProg::before{bottom:32px}
   #multi .muCran .muBl{--bt:2!important}
@@ -14243,8 +14261,14 @@ body.touch #multi .muTouche{display:none}
   #multi .muCl>.muListe{flex:none}
   #multi .muSpectB{flex-direction:column;align-items:stretch;gap:10px}
   #multi .muSpectT>.pbtn{flex:1;min-width:0}
+  /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU au simulateur iPhone 17 Pro : « NOUVELLE PARTIE » sortait de son bouton, l'icône à gauche, le E à droite ;
+     MESURÉ à 402 px : 187 px de texte pour 181) le bouton doré prend plus de place que QUITTER, et les deux se serrent un peu */
+  #multi .muSpectT>.pbtn{padding:0 12px;gap:8px}
+  #multi .muSpectT>#muSpectNouv{flex:1.45 1 0}
   #multi .muSuivi{width:100%}
-  #multi .muOeil{left:auto;right:calc(var(--sR,0px) + 10px);transform:none;top:max(var(--muY,0px),calc(var(--sT,0px) + 112px))}
+  /* (2026-12-13, session SURVIVANT FINITIONS TÉL, VU au banc à deux joueurs : l'étiquette se posait sur la 3e ligne du classement) debout, elle quitte le haut
+     de l'écran, où vit la colonne de course : elle se range au-dessus de la barre du bas, au milieu (#muSpect est une colonne calée en bas) */
+  #multi .muOeil{position:relative;left:auto;right:auto;top:auto;transform:none;align-self:center;margin-bottom:10px;max-width:calc(100% - 8px)}
 }
 /* debout, peu de hauteur (375 x 667, 360 x 640) : les compteurs, la table des points et les défis se cachent ; tout se serre */
 @media (orientation:portrait) and (max-height:760px){
@@ -106870,7 +106894,7 @@ MULTI.recu=function(m){
       return;
     }
     /* (13/12/2026, pistes SURVIVANT 22/34, 23) les emotes et le lien d'un pilote : multi-emotes.js et multi-ecrans.js s'y abonnent */
-    case 'emote': MULTI.appel('emote',m); return;
+    case 'emote': if(MULTI.EM&&MULTI.EM.on)MULTI.appel('emote',m); return; /* (13/12 au soir, Sacha : « enlève le truc des emote ») le serveur en diffuse encore (bots) : ignorées, ni bulle, ni ligne au fil, ni bip */
     case 'lien': { const A=MULTI.autres[m.id]; if(A)A.connecte=!!m.ok; MULTI.appel('lienPilote',m); return; }
     case 'annule': MULTI._annule=false; MULTI.moi=null; MULTI.salle=null; MULTI.appel('annule',m); return; /* (12/12) la recherche d'une partie publique est rendue : MULTI.sur.annule */
     case 'feu': if(MULTI._annule)return; if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
@@ -110491,7 +110515,7 @@ MULTI.choix=null;
     o=o||{};
     if(!j)return '<div class="muPl muVide'+(o.libre?' muLibre':'')+'" style="--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span><span class="muPts3"><i></i><i></i><i></i></span><small>'+(o.libre?'PLACE LIBRE':'RECHERCHE')+'</small></div>';
     const moi=MULTI.moi&&MULTI.moi.id,m=j.id===moi,v=E.voitureJ(j),pg=o.ping|0;
-    return '<div class="muPl'+(m?' muMoi':'')+'" style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
+    return '<div class="muPl'+(m?' muMoi':'')+(m||o.rev||o.etat?' muCoin':'')+'" style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
       E.phHtml(v,E.couleurCar(v))+(m?'<span class="muToi">TOI</span>':o.rev?'<span class="muRev">REVANCHE !</span>':(o.etat||''))+
       '<span class="muPlNom"><span class="muPlP">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
       (pg?'<span class="muPing" style="--pc:'+(pg<80?'#5ee37a':pg<150?'#ffd75e':'#ff4a64')+'">'+pg+' MS</span>':'')+blason(E.classeDe(j.id),1)+'</span></div>';
@@ -110640,6 +110664,13 @@ MULTI.choix=null;
     const duel=l.length===2&&E.total>2;
     { const V9=el('muVie'),tv9=duel?'#ffd75e':'#c9bdf0'; if(V9._tc!==tv9){ V9._tc=tv9; V9.style.setProperty('--tc',tv9); } texte(V9,duel?'DUEL · '+Math.round(Math.abs(l[0].d-l[1].d))+' M':E.vivants+' / '+E.total+' EN VIE'); }
     const n=Date.now(),recents=E.sortis.filter(function(s){ return n-s.t<6000; }).slice(-3);
+    /* ===== LE CLASSEMENT, CACHÉ HORS DU DANGER (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « le leaderboard, là, il est beaucoup trop gros. Faut qu'il
+       s'affiche en transparent seulement quand il y a un joueur qui est sur le point de se faire exploser ») =====
+       La tête (la bombe, le compte à rebours, « n / 8 EN VIE » ou le DUEL) et le fil restent ; les lignes n'apparaissent, plus petites et transparentes
+       (css/multi.css, #muCourse.muListe), que dans les 10 dernières secondes avant une explosion (dg : le seuil du compte à rebours rouge) et 2,5 s après,
+       le temps de voir barré le nom de celui qui a sauté. En spectateur aussi : la même règle. */
+    if(dg)E.listeFin=n+2500;
+    { const v9=n<(E.listeFin||0),C9=el('muCourse'); if(C9._l!==v9){ C9._l=v9; C9.classList.toggle('muListe',v9); } }
     const pfx=E.placeFx&&E.placeFx.fin>n?E.placeFx.sens:0;
     const coupe=l.filter(function(x){ const A=MULTI.autres[x.id]; return A&&A.connecte===false; }).map(function(x){ return x.id; }).join(',');
     const cle=l.map(function(x){ return x.id; }).join(',')+'|'+der+'|'+dg+'|'+recents.map(function(s){ return s.id; }).join(',')+'|'+pfx+'|'+coupe;
@@ -110803,6 +110834,10 @@ MULTI.choix=null;
     if(c==='couperet')return 'Le couperet t\'a eu.';
     if(c==='abandon')return 'Abandon.';
     if(c==='vide'||c==='chute'||c==='air')return 'Tombé dans le vide.';
+    /* (2026-12-13, session SURVIVANT FINITIONS TÉL, VU au banc : « éliminé : tour. ») les obstacles des cartes dits en une phrase ; les autres causes comme avant */
+    const OBST={tour:'Contre une tour.',facade:'Contre une façade.',paroi:'Contre la paroi.',pic:'Sur un pic.',sol:'Écrasé au sol.',police:'La police t\'a eu.',arret:'Resté à l\'arrêt.',
+      eau:'À l\'eau.',lave:'Dans la lave.',roche:'Contre la roche.',arbre:'Contre un arbre.',glace:'Sur la glace.',inactif:'Resté sans bouger.',deconnexion:'Connexion perdue.'};
+    if(OBST[c])return OBST[c];
     return 'Éliminé : '+(CAUSES[c]||c)+'.';
   };
   E.attenteFin=function(){
@@ -112065,7 +112100,7 @@ function ligueDuPilote(){try{const P=PILOTE.etat();ligueAtteinte(PILOTE.nom(P.ma
    · LA BOMBE (piste 37) : le dernier en vie (le moins loin) porte une petite bombe pixel au-dessus de sa caisse, qui bat en rouge dans les 10 dernières secondes
      du couperet. Moi aussi quand c'est moi.
    Tout vit dans #muBulles (sous #multi, à côté des étiquettes de multi-depart.js), redessiné à chaque image par MULTI.image ; inerte hors course.
-   `?emotes=0` coupe les emotes (la bombe reste). Banc : window.dbgEmote(k,id) montre une bulle, window.dbgEmotes() rend l'état. */
+   ⚠ (13/12 au soir, Sacha : « enlève le truc des emote c'est nul ») les emotes sont RETIRÉES du jeu ; `?emotes=1` les remet pour un essai (la bombe reste toujours). Banc : window.dbgEmote(k,id) montre une bulle, window.dbgEmotes() rend l'état. */
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
 const EM=MULTI.EM={
@@ -112073,7 +112108,7 @@ const EM=MULTI.EM={
   ORDRE:['salut','grr','mdr','gg'],
   REPOS:2000,              /* ms entre deux emotes envoyées */
   VIE:2600,                /* ms : une bulle reste ce temps */
-  on:!/[?&]emotes=0\b/.test(location.search),
+  on:/[?&]emotes=1\b/.test(location.search), /* (2026-12-13 au soir, Sacha : « enlève le truc des emote c'est nul ») RETIRÉES : plus de bouton ni de bulles, celles des bots sont ignorées (multi-coeur.js) ; ?emotes=1 les remet pour un essai. La bombe reste. */
   bulles:{},envoiA:0,ouvert:false,mes:{envoyes:0,recues:0,fil:0}
 };
 const v3=new THREE.Vector3();

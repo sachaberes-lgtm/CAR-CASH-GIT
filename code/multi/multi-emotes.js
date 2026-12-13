@@ -6,7 +6,7 @@
    · LA BOMBE (piste 37) : le dernier en vie (le moins loin) porte une petite bombe pixel au-dessus de sa caisse, qui bat en rouge dans les 10 dernières secondes
      du couperet. Moi aussi quand c'est moi.
    Tout vit dans #muBulles (sous #multi, à côté des étiquettes de multi-depart.js), redessiné à chaque image par MULTI.image ; inerte hors course.
-   `?emotes=0` coupe les emotes (la bombe reste). Banc : window.dbgEmote(k,id) montre une bulle, window.dbgEmotes() rend l'état. */
+   ⚠ (13/12 au soir, Sacha : « enlève le truc des emote c'est nul ») les emotes sont RETIRÉES du jeu ; `?emotes=1` les remet pour un essai (la bombe reste toujours). Banc : window.dbgEmote(k,id) montre une bulle, window.dbgEmotes() rend l'état. */
 (function(){
 if(typeof MULTI!=='object'||!MULTI||!MULTI.recu)return;
 const EM=MULTI.EM={
@@ -14,7 +14,7 @@ const EM=MULTI.EM={
   ORDRE:['salut','grr','mdr','gg'],
   REPOS:2000,              /* ms entre deux emotes envoyées */
   VIE:2600,                /* ms : une bulle reste ce temps */
-  on:!/[?&]emotes=0\b/.test(location.search),
+  on:/[?&]emotes=1\b/.test(location.search), /* (2026-12-13 au soir, Sacha : « enlève le truc des emote c'est nul ») RETIRÉES : plus de bouton ni de bulles, celles des bots sont ignorées (multi-coeur.js) ; ?emotes=1 les remet pour un essai. La bombe reste. */
   bulles:{},envoiA:0,ouvert:false,mes:{envoyes:0,recues:0,fil:0}
 };
 const v3=new THREE.Vector3();

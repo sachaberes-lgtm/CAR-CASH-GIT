@@ -386,7 +386,7 @@ MULTI.recu=function(m){
       return;
     }
     /* (13/12/2026, pistes SURVIVANT 22/34, 23) les emotes et le lien d'un pilote : multi-emotes.js et multi-ecrans.js s'y abonnent */
-    case 'emote': MULTI.appel('emote',m); return;
+    case 'emote': if(MULTI.EM&&MULTI.EM.on)MULTI.appel('emote',m); return; /* (13/12 au soir, Sacha : « enlève le truc des emote ») le serveur en diffuse encore (bots) : ignorées, ni bulle, ni ligne au fil, ni bip */
     case 'lien': { const A=MULTI.autres[m.id]; if(A)A.connecte=!!m.ok; MULTI.appel('lienPilote',m); return; }
     case 'annule': MULTI._annule=false; MULTI.moi=null; MULTI.salle=null; MULTI.appel('annule',m); return; /* (12/12) la recherche d'une partie publique est rendue : MULTI.sur.annule */
     case 'feu': if(MULTI._annule)return; if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;

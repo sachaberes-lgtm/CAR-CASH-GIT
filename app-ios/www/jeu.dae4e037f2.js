@@ -1,4 +1,4 @@
-/* extrait de index.html ligne 14544 : ajouter 14543 aux numéros de ligne des erreurs (ligne L du fichier = ligne L+14543 de index.html) */
+/* extrait de index.html ligne 14568 : ajouter 14567 aux numéros de ligne des erreurs (ligne L du fichier = ligne L+14567 de index.html) */
 (function(){
 'use strict';
 if(window.CC_COLONNE)return;
@@ -92261,7 +92261,7 @@ MULTI.recu=function(m){
       return;
     }
  
-    case 'emote': MULTI.appel('emote',m); return;
+    case 'emote': if(MULTI.EM&&MULTI.EM.on)MULTI.appel('emote',m); return; 
     case 'lien': { const A=MULTI.autres[m.id]; if(A)A.connecte=!!m.ok; MULTI.appel('lienPilote',m); return; }
     case 'annule': MULTI._annule=false; MULTI.moi=null; MULTI.salle=null; MULTI.appel('annule',m); return; 
     case 'feu': if(MULTI._annule)return; if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
@@ -95865,7 +95865,7 @@ MULTI.choix=null;
     o=o||{};
     if(!j)return '<div class="muPl muVide'+(o.libre?' muLibre':'')+'" style="--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span><span class="muPts3"><i></i><i></i><i></i></span><small>'+(o.libre?'PLACE LIBRE':'RECHERCHE')+'</small></div>';
     const moi=MULTI.moi&&MULTI.moi.id,m=j.id===moi,v=E.voitureJ(j),pg=o.ping|0;
-    return '<div class="muPl'+(m?' muMoi':'')+'" style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
+    return '<div class="muPl'+(m?' muMoi':'')+(m||o.rev||o.etat?' muCoin':'')+'" style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
       E.phHtml(v,E.couleurCar(v))+(m?'<span class="muToi">TOI</span>':o.rev?'<span class="muRev">REVANCHE !</span>':(o.etat||''))+
       '<span class="muPlNom"><span class="muPlP">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
       (pg?'<span class="muPing" style="--pc:'+(pg<80?'#5ee37a':pg<150?'#ffd75e':'#ff4a64')+'">'+pg+' MS</span>':'')+blason(E.classeDe(j.id),1)+'</span></div>';
@@ -96014,6 +96014,13 @@ MULTI.choix=null;
     const duel=l.length===2&&E.total>2;
     { const V9=el('muVie'),tv9=duel?'#ffd75e':'#c9bdf0'; if(V9._tc!==tv9){ V9._tc=tv9; V9.style.setProperty('--tc',tv9); } texte(V9,duel?'DUEL · '+Math.round(Math.abs(l[0].d-l[1].d))+' M':E.vivants+' / '+E.total+' EN VIE'); }
     const n=Date.now(),recents=E.sortis.filter(function(s){ return n-s.t<6000; }).slice(-3);
+
+
+
+
+
+    if(dg)E.listeFin=n+2500;
+    { const v9=n<(E.listeFin||0),C9=el('muCourse'); if(C9._l!==v9){ C9._l=v9; C9.classList.toggle('muListe',v9); } }
     const pfx=E.placeFx&&E.placeFx.fin>n?E.placeFx.sens:0;
     const coupe=l.filter(function(x){ const A=MULTI.autres[x.id]; return A&&A.connecte===false; }).map(function(x){ return x.id; }).join(',');
     const cle=l.map(function(x){ return x.id; }).join(',')+'|'+der+'|'+dg+'|'+recents.map(function(s){ return s.id; }).join(',')+'|'+pfx+'|'+coupe;
@@ -96177,6 +96184,10 @@ MULTI.choix=null;
     if(c==='couperet')return 'Le couperet t\'a eu.';
     if(c==='abandon')return 'Abandon.';
     if(c==='vide'||c==='chute'||c==='air')return 'Tombé dans le vide.';
+ 
+    const OBST={tour:'Contre une tour.',facade:'Contre une façade.',paroi:'Contre la paroi.',pic:'Sur un pic.',sol:'Écrasé au sol.',police:'La police t\'a eu.',arret:'Resté à l\'arrêt.',
+      eau:'À l\'eau.',lave:'Dans la lave.',roche:'Contre la roche.',arbre:'Contre un arbre.',glace:'Sur la glace.',inactif:'Resté sans bouger.',deconnexion:'Connexion perdue.'};
+    if(OBST[c])return OBST[c];
     return 'Éliminé : '+(CAUSES[c]||c)+'.';
   };
   E.attenteFin=function(){
@@ -97447,7 +97458,7 @@ const EM=MULTI.EM={
   ORDRE:['salut','grr','mdr','gg'],
   REPOS:2000, 
   VIE:2600, 
-  on:!/[?&]emotes=0\b/.test(location.search),
+  on:/[?&]emotes=1\b/.test(location.search), 
   bulles:{},envoiA:0,ouvert:false,mes:{envoyes:0,recues:0,fil:0}
 };
 const v3=new THREE.Vector3();

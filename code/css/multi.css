@@ -80,6 +80,20 @@
 #multi .muFil.on{opacity:1}
 /* peu de hauteur (téléphone couché, cadre 844 x 475) : les lignes se serrent pour que les 8 tiennent au-dessus des commandes */
 @media (max-height:540px){#multi .muLig{height:15px;font-size:9px}#multi .muTete #muCoup{font-size:14px}}
+/* ===== LE CLASSEMENT EN COURSE, CACHÉ HORS DU DANGER (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « beaucoup trop gros [...] en transparent seulement quand
+   il y a un joueur qui est sur le point de se faire exploser ») : multi-ecrans.js (E.hud) pose .muListe dans les 10 s qui précèdent une explosion et 2,5 s après.
+   Les lignes sont alors plus petites (8 px, 14 px de haut, le pseudo sur 100 px) et transparentes ; le reste du temps, la tête et le fil seuls. ===== */
+#multi #muLignes{display:none}
+#multi #muCourse.muListe #muLignes{display:flex;opacity:.86;animation:muListeV .3s steps(3) both}
+@keyframes muListeV{from{opacity:0;transform:translateX(-10px)}}
+#multi #muCourse.muListe .muLig{height:14px;gap:5px;padding:0 6px 0 3px;font-size:8px;background:rgba(12,9,25,.42)}
+#multi #muCourse.muListe .muLig .muR{width:11px}
+#multi #muCourse.muListe .muLig .muC{width:3px;height:9px}
+#multi #muCourse.muListe .muLig .muN{min-width:100px;max-width:100px} /* 12 caractères (la limite du serveur, propre()) à 8 px : aucune lettre coupée en deux (VU au banc : « BAPTISTE_TT\ ») */
+#multi #muCourse.muListe .muLig .muM{min-width:38px;font-size:8px}
+#multi #muCourse.muListe .muLig .muEc{font-size:8px;min-width:34px}
+#multi #muCourse.muListe .muLig.muMoi{background:rgba(26,6,26,.62)}
+@media (min-width:900px) and (min-height:560px){#multi #muCourse.muListe .muLig{height:17px;font-size:10px}#multi #muCourse.muListe .muLig .muM{font-size:9px}}
 #multi #muVign{display:none;position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 10px rgba(255,40,70,.5);animation:muPouls 1s steps(2) infinite}
 #multi #muVign.on{display:block}
 @keyframes muPouls{50%{box-shadow:inset 0 0 40px 2px rgba(255,40,70,.25)}}
@@ -295,7 +309,9 @@ html:not(.pcClavier) body.touch #multi #mdCmd small{font-size:8px;line-height:1.
 }
 /* le départ : le message neutre (52) et le 3e feu qui clignote en or tant qu'aucun bon départ n'a été réussi (53) */
 #multi #mdMsg.normal{color:#fff;text-shadow:4px 4px 0 #141d3a}
-#multi #mdFeux.mdGuide i:nth-child(3){box-shadow:inset 0 0 0 var(--u) #05060f,0 0 0 var(--u) #ffd75e}
+/* (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « le feu rouge, quand tu démarres, il doit pas être affiché en jaune [...] ça doit être un peu caché. On doit
+   le découvrir après que c'est affiché en jaune ») le 3e feu n'est plus cerclé d'or AVANT de s'allumer (le cadre jaune se voyait dès l'apparition des feux) : éteint,
+   il est sombre comme les quatre autres ; on ne le découvre qu'au moment où il s'allume, en or au lieu du rouge (la règle d'en dessous, inchangée). */
 #multi #mdFeux.mdGuide i:nth-child(3).on{background:#ffd75e;box-shadow:inset 0 0 0 var(--u) #05060f,inset 0 calc(var(--u)*-2) 0 #c99a1c,0 0 0 var(--u) #fff3b0;animation:mdGuideOr .3s steps(2) infinite}
 @keyframes mdGuideOr{from{filter:brightness(1)}to{filter:brightness(1.6)}}
 /* ===== LOT COURSE (13/12/2026, pistes SURVIVANT : « la course plus lisible : couleurs, fil, écarts, emotes, la bombe au-dessus du dernier ») ===== */
