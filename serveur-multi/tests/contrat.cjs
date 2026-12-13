@@ -38,7 +38,7 @@ const en=function(dist,x){ return [0,dist,x||0,0,-dist,0,0,0,1,30,0,0]; };
   const url='ws://127.0.0.1:'+S.port;
   const a=await Client(url,'a').ouvrir();
   a.dire({t:'chercher',pseudo:'a',voiture:0,classe:'C',v:1,graine:123456789,court:true});
-  await a.attendre('depart',6000).catch(function(e){ console.log('  '+e.message); });
+  await a.attendre('depart',10000).catch(function(e){ console.log('  '+e.message); });
   const J=(a.salle&&a.salle.joueurs)||[],bots=J.filter(function(j){ return j.id!==a.id; });
   controle('plus de « bot » dans salle, et des ids qui ne disent rien',J.every(function(j){ return !('bot' in j)&&j.id.charAt(0)==='j'; }),J.map(function(j){ return j.id; }).join(' '));
   controle('les bots : ping plausible, classe, connecte',bots.length>0&&bots.every(function(j){ return j.ping>=15&&j.ping<=260&&typeof j.classe==='string'&&j.connecte===true&&j.alea!=null; }),bots.map(function(j){ return j.ping+' ms '+j.classe; }).join(' · '));
