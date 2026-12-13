@@ -10,7 +10,19 @@
    Une course Survivant ne compte NI pour le record d'argent du solo, NI pour son Top 10, NI pour le record d'aura (RUNX.multi, posé par runxReset).
    Elle compte pour les missions, les exploits, l'aura totale et le ×2 du jour, comme une partie solo.
    Tout passe par les rappels MULTI.sur.elimine et MULTI.sur.fin (enveloppés ici, après multi-ecrans.js) : rien ne tourne hors d'une course à plusieurs.
-   window.dbgPilote() rend l'état ; dbgPilote({c:2,p:80}) le pose (banc). */
+   window.dbgPilote() rend l'état ; dbgPilote({c:2,p:80}) le pose (banc).
+   ===== LA SÉRIE ET LE SURCLASSEMENT (2026-12-13, Sacha : « fais un système où si le joueur est très bon, trop bon pour sa ligue, il peut progresser plus vite ») =====
+     Un pilote trop fort pour sa classe ne doit pas y moudre 4 ou 5 victoires avant de monter. Deux leviers, seulement en salle PUBLIQUE et sous la S :
+     · LA SÉRIE (SAVE.d.pilote.s) : les victoires d'affilée, toutes classes confondues. Les points d'une victoire sont multipliés par PILOTE.SERIE
+       (1re ×1, 2e ×1,5, 3e ×2, 4e ×2,5, 5e et plus ×3). Toute place autre que 1re la remet à 0. Une victoire à moins de PILOTE.SERIE_MIN voitures
+       ne compte pas (ni ne casse la série) : trop facile.
+     · LE SURCLASSEMENT (SAVE.d.pilote.sc) : PILOTE.SURCLASSE victoires d'affilée DANS LA MÊME CLASSE = montée immédiate, même sous 100 points,
+       avec PILOTE.ARRIVEE_SURCL points dans la classe neuve (et le bouclier, comme une montée normale). sc repart de 0 à chaque changement de classe ;
+       la série, elle, continue : le pilote qui gagne encore en haut garde son multiplicateur.
+     · À une victoire du surclassement, le pilote passe en ZONE DE MONTÉE (PILOTE.zone) : sa 3e victoire se joue contre les plus faibles de la classe
+       du dessus. Trop fort ? On vérifie.
+     Effet : un pilote qui gagne tout va de E à S en ~7 victoires (au lieu de ~18) ; un pilote moyen ne voit aucune différence.
+     En S, pas de multiplicateur : les points y font le classement, ils doivent rester comparables. */
 var PILOTE={
   CLASSES:['E','D','C','B','A','S'],
   /* la prime de podium en € : [1er, 2e, 3e] par classe (E : les chiffres de Sacha) */
@@ -20,6 +32,10 @@ var PILOTE={
   MONTEE:100,ARRIVEE:20,CHUTE:60,PLAFOND_S:1e6,
   ZONE:75,                 /* (12/12, Sacha) à partir de ces points : LA ZONE DE MONTÉE, on joue contre les plus faibles de la classe du dessus */
   BOUCLIER:3,              /* (12/12, Sacha : « oui, avec un bouclier ») courses protégées après une montée : on ne peut pas redescendre pendant ce temps (SAVE.d.pilote.b) */
+  SERIE:[1,1.5,2,2.5,3],   /* (13/12, Sacha : « trop bon pour sa ligue ») le multiplicateur des points d'une victoire, selon la série de victoires d'affilée (SAVE.d.pilote.s) */
+  SERIE_MIN:4,             /* (13/12) une victoire à moins de 4 voitures ne fait ni monter ni casser la série */
+  SURCLASSE:3,             /* (13/12) victoires d'affilée dans la même classe (SAVE.d.pilote.sc) = montée immédiate : le SURCLASSEMENT */
+  ARRIVEE_SURCL:40,        /* (13/12) les points avec lesquels un surclassé arrive dans la classe du dessus (une montée normale : ARRIVEE) */
   dernier:null             /* ce que la dernière course a donné (l'écran de fin le lit) */
 };
 PILOTE.etat=function(){
@@ -36,7 +52,11 @@ PILOTE.etat=function(){
      pendant la course (à ma mort) ne relève pas le plafond de cette course-là. */
 PILOTE.publique=function(){ return !!(MULTI.salle&&MULTI.salle.publique===true)||(DEV&&/[?&]publique=1\b/.test(location.search)); };
 PILOTE.plafond=function(c){ return PILOTE.PRIME[Math.max(0,Math.min(5,c|0))][1]; };
-PILOTE.zone=function(){ const P=PILOTE.etat(); return (P.c|0)<5&&(P.p|0)>=PILOTE.ZONE; };
+PILOTE.zone=function(){ const P=PILOTE.etat(); return (P.c|0)<5&&((P.p|0)>=PILOTE.ZONE||PILOTE.auBord()); };
+/* (13/12) à UNE victoire du surclassement : la prochaine victoire (publique, sous la S) fait monter tout de suite */
+PILOTE.auBord=function(){ const P=PILOTE.etat(); return (P.c|0)<5&&(P.sc|0)>=PILOTE.SURCLASSE-1; };
+/* (13/12) le multiplicateur de la n-ième victoire d'affilée (n ≥ 1) */
+PILOTE.mult=function(n){ const L=PILOTE.SERIE; return L[Math.max(0,Math.min(L.length-1,(n|0)-1))]; };
 PILOTE.nom=function(c){ return PILOTE.CLASSES[Math.max(0,Math.min(5,c|0))]; };
 PILOTE.points=function(c,rang,n){
   const L=PILOTE.POINTS[Math.max(0,Math.min(5,c|0))];
@@ -51,18 +71,25 @@ PILOTE.juger=function(rang,n){
   if(RUNX.prive){ const P0=PILOTE.etat(); /* SALLE PRIVÉE : les pièces seulement, le niveau de pilote ne bouge pas */
     PILOTE.dernier={rang:rang,n:n,prime:0,d:0,c0:P0.c|0,p0:P0.p|0,c:P0.c|0,p:P0.p|0,saut:0,neuves:[],prive:true,plafond:RUNX.plafond,t:Date.now()};
     MULTI.appel('recompense',PILOTE.dernier); return PILOTE.dernier; }
-  const P=PILOTE.etat(),c0=P.c|0,p0=P.p|0,prime=PILOTE.prime(c0,rang,n),d=PILOTE.points(c0,rang,n);
-  let c=c0,p=p0+d,saut=0,protege=false; const b0=P.b|0;
+  const P=PILOTE.etat(),c0=P.c|0,p0=P.p|0,prime=PILOTE.prime(c0,rang,n),base=PILOTE.points(c0,rang,n);
+  /* (13/12) LA SÉRIE : une victoire à SERIE_MIN voitures ou plus l'allonge, toute autre place la casse, une victoire à trop peu la laisse telle quelle */
+  const compte=(n|0)>=PILOTE.SERIE_MIN,s0=P.s|0,sc0=P.sc|0;
+  if(rang===1){ if(compte){ P.s=s0+1; P.sc=sc0+1; } } else { P.s=0; P.sc=0; }
+  P.smx=Math.max(P.smx|0,P.s|0); /* la plus longue série jamais faite */
+  const mult=(rang===1&&compte&&c0<5&&base>0)?PILOTE.mult(P.s):1,d=Math.round(base*mult);
+  let c=c0,p=p0+d,saut=0,protege=false,surclasse=false; const b0=P.b|0;
   if(b0>0)P.b=b0-1; /* une course protégée de moins */
   if(p>=PILOTE.MONTEE&&c<5){ c++; p=PILOTE.ARRIVEE+(p-PILOTE.MONTEE); saut=1; P.b=PILOTE.BOUCLIER; }
+  else if(c<5&&rang===1&&compte&&(P.sc|0)>=PILOTE.SURCLASSE){ c++; p=PILOTE.ARRIVEE_SURCL; saut=1; surclasse=true; P.b=PILOTE.BOUCLIER; } /* (13/12) TROP FORT POUR LA CLASSE : on monte sans attendre les 100 points */
   else if(p<0&&c>0&&p0<=0&&b0>0){ p=0; protege=true; } /* le bouclier a tenu : pas de descente */
   else if(p<0&&c>0&&p0<=0){ c--; p=PILOTE.CHUTE; saut=-1; }
   else if(p<0)p=0;
   if(c===5)p=Math.min(PILOTE.PLAFOND_S,p); else p=Math.min(PILOTE.MONTEE-1,p);
+  if(c!==c0)P.sc=0; /* (13/12) classe neuve : le compte du surclassement repart (la série, elle, continue) */
   P.c=c; P.p=p; P.max=Math.max(P.max|0,c); P.n=(P.n|0)+1; if(rang===1)P.v=(P.v|0)+1; if(rang<=3)P.pod=(P.pod|0)+1;
   if(prime>0){ SAVE.d.bank=Math.min(1e30,bank()+prime); try{ gagneAjoute(prime); bankMaxMaj(); }catch(e){} }
   let neuves=[]; try{ neuves=carScan(); }catch(e){} /* une classe neuve peut ouvrir une voiture-trophée */
-  PILOTE.dernier={rang:rang,n:n,prime:prime,d:d,c0:c0,p0:p0,c:c,p:p,saut:saut,bouclier:P.b|0,protege:protege,zone0:c0<5&&p0>=PILOTE.ZONE,zone:c<5&&p>=PILOTE.ZONE,neuves:neuves,prive:false,plafond:RUNX.plafond,t:Date.now()}; /* les pièces : l'écran de fin les lit après la fin de partie (commitExploits._vire), qui peut tomber après ce jugement */
+  PILOTE.dernier={rang:rang,n:n,prime:prime,d:d,base:base,mult:mult,serie:P.s|0,surclasse:surclasse,bord:PILOTE.auBord(),c0:c0,p0:p0,c:c,p:p,saut:saut,bouclier:P.b|0,protege:protege,zone0:c0<5&&p0>=PILOTE.ZONE,zone:PILOTE.zone(),neuves:neuves,prive:false,plafond:RUNX.plafond,t:Date.now()}; /* les pièces : l'écran de fin les lit après la fin de partie (commitExploits._vire), qui peut tomber après ce jugement */
   SAVE.flush();
   MULTI.appel('recompense',PILOTE.dernier);
   return PILOTE.dernier;
@@ -81,7 +108,7 @@ PILOTE.juger=function(rang,n){
 })();
 window.dbgPilote=function(o){
   const P=PILOTE.etat();
-  if(o&&typeof o==='object'){ if(o.c!=null)P.c=Math.max(0,Math.min(5,o.c|0)); if(o.p!=null)P.p=Math.max(0,o.p|0); if(o.b!=null)P.b=Math.max(0,o.b|0); P.max=Math.max(P.max|0,P.c); SAVE.flush(); }
+  if(o&&typeof o==='object'){ if(o.c!=null)P.c=Math.max(0,Math.min(5,o.c|0)); if(o.p!=null)P.p=Math.max(0,o.p|0); if(o.b!=null)P.b=Math.max(0,o.b|0); if(o.s!=null)P.s=Math.max(0,o.s|0); if(o.sc!=null)P.sc=Math.max(0,o.sc|0); P.max=Math.max(P.max|0,P.c); SAVE.flush(); }
   if(DEV&&o&&o.argent>0&&RUNX.multi&&started&&!gameOver)money=START_CASH+(+o.argent); /* banc : une course Survivant riche, pour voir le plafond */
-  return {classe:PILOTE.nom(P.c),points:P.p,bouclier:P.b|0,zone:PILOTE.zone(),max:PILOTE.nom(P.max),courses:P.n|0,victoires:P.v|0,podiums:P.pod|0,prive:!!RUNX.prive,plafond:RUNX.plafond,dernier:PILOTE.dernier,vire:commitExploits._vire,brut:commitExploits._brut};
+  return {classe:PILOTE.nom(P.c),points:P.p,bouclier:P.b|0,serie:P.s|0,serieClasse:P.sc|0,serieRecord:P.smx|0,auBord:PILOTE.auBord(),zone:PILOTE.zone(),max:PILOTE.nom(P.max),courses:P.n|0,victoires:P.v|0,podiums:P.pod|0,prive:!!RUNX.prive,plafond:RUNX.plafond,dernier:PILOTE.dernier,vire:commitExploits._vire,brut:commitExploits._brut};
 };
