@@ -43,7 +43,7 @@ Mesuré sur l'iPhone ce soir : juste après l'installation, « prêt en 30,1 s :
   | tout fini (chauffe terminée) | 44,8 s | 40,3 / 40,7 s |
   | boule prête | 37,2 / 37,8 s | 40,3 / 40,7 s |
 - **Prix** : la boule est prête ~3 s plus tard (`FD_TARD` = 4 s laissées aux lots avant les vraies images). À régler sur iPhone si gênant (baisser `FD_TARD`).
-- **Cache chaud (2e lancement)** : la correction ne s'arme que si la liaison est lente (`FROID.on`) ; série chaude alternée lancée mais pas finie (banc occupé par d'autres sessions) — À VÉRIFIER.
+- **Cache chaud (2e lancement)** : la correction ne s'arme pas (`FROID.on` faux dans les 4 passages). `--cpu 4`, même carte, après un passage de chauffe : boule prête 35,6 / 28,3 s avec, 27,2 / 35,2 s sans ; pire image du menu 0,20 / 0,37 s avec, 0,18 / 0,37 s sans → pas plus lent (l'écart vient du PC chargé).
 - **Pas prouvé** : rien sur iPhone (lignes brutes du 1er lancement restées sur le Mac, `~/cash-car/ios-ultime-mesures`) ; le banc SIMULE la liaison lente et le coût du 1er dessin. Le gel restant de 0,7 s est la 1re vraie image composée (profil : travail GPU + drawImage du film).
 - Gardes : `garde-demarrage`, `garde-allege`, `garde-charte`, `assembler --verifier` OK. sw.js NON monté (au rassemblement).
 
