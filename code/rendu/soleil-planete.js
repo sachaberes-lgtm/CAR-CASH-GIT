@@ -549,8 +549,16 @@ const PRF=(function(){
    Jamais : hors profil, en HAUTE (déjà N2), après une descente du pilote N2 → N1, sous un plafond appris au N1, une séance brûlante, ou un niveau forcé. `?sans=graphplus` = comme avant ; `dbgGraphPlus()`. */
 const GRAPHPLUS=TEL_NATIF&&!/[?&]sans=[^&]*\bgraphplus\b/.test(location.search);
 function gpN1(n){if(n===undefined)n=PRF.n;return GRAPHPLUS&&PRF.on&&PRF.c===1&&n<=1&&PRF.q!=='haute'&&!PRF.T.chaudK&&!PRF.T.nivForce&&(PRF.plaf|0)>=2&&!!PRF.fam&&!gpPiloteDescend();}
+/* ===== LES CAISSES BELLES (2026-12-14, vague 3 de GRAPHPLUS : « un gain visible sur les voitures, la tienne et les rivales proches ») =====
+   Les reflets du ciel sur la carrosserie passent par `fstuHdr` (voitures/finition.js) : au garage et au menu, la partie claire du reflet « éclate » (×(1+4,5·uStuHdr)),
+   puis le halo la ramasse. En course, `FSTU.uHdr` valait 0 : la tôle renvoyait un ciel terne. Au N1 de la classe 1 (gpN1), en course, il vaut maintenant `hdr` (0,35 :
+   un reflet clair ×2,6 au plus, sous le 1 du garage, pour ne pas semer de taches blanches sur les petites facettes). Toutes les matières de caisse qui passent par rimify
+   ou lpMat (la tienne et les rivales) partagent cet uniforme : AUCUN appel, aucun programme de plus, le calcul existait déjà (multiplié par 0).
+   Redescend seul : à 0 dès que le cran QL atteint 3, ou que le gouverneur de chaleur retire le halo entier (BLOOM_BASE < 1), hors course, à la vitrine, au garage.
+   `?sans=caissesbelles` (ou `?sans=graphplus`) = comme avant ; `?caisseshdr=0.5` règle la force. Appliqué chaque image dans moteur/boucle-6-hud.js. */
+const CAISSES_BELLES={on:GRAPHPLUS&&!/[?&]sans=[^&]*\bcaissesbelles\b/.test(location.search),hdr:Math.max(0,Math.min(1,+((/[?&]caisseshdr=([\d.]+)/.exec(location.search)||[0,.35])[1]))),pose:false};
 function gpPiloteDescend(){try{return pilOn()&&PILO.N0>1;}catch(e){return false;}} /* (2026-12-14, vague 2) le N1 où le PILOTE est descendu depuis le N2 (cran K ≥ 9) n'est pas un N1 « de base » : graphplus ne lui rend rien, sinon il annulerait la descente (le pilote n'est pas encore déclaré au tout premier appel : faux) */
-window.dbgGraphPlus=function(){let b=null;try{b=qlBornes();}catch(e){}return {on:GRAPHPLUS,n1:gpN1(),classe:PRF.c,fam:PRF.fam,n:PRF.n,q:PRF.q,plaf:PRF.plaf,dprCap:+DPR_CAP.toFixed(3),curDPR:+curDPR.toFixed(3),cran:QL.k,pl:b&&+b.pl.toFixed(3),kNet:b&&b.kNet,ombre:sun.shadow.mapSize.x,ombre0:QL.ombre0,toile:[renderer.domElement.width,renderer.domElement.height]};};
+window.dbgGraphPlus=function(){let b=null;try{b=qlBornes();}catch(e){}return {on:GRAPHPLUS,n1:gpN1(),classe:PRF.c,fam:PRF.fam,n:PRF.n,q:PRF.q,plaf:PRF.plaf,dprCap:+DPR_CAP.toFixed(3),curDPR:+curDPR.toFixed(3),cran:QL.k,pl:b&&+b.pl.toFixed(3),kNet:b&&b.kNet,ombre:sun.shadow.mapSize.x,ombre0:QL.ombre0,toile:[renderer.domElement.width,renderer.domElement.height],caissesBelles:CAISSES_BELLES.on,uHdr:FSTU.uHdr.value,halo:BLOOM_BASE};};
 function prfFam(m){const x=/^iPhone(\d+),(\d+)$/.exec(m||'');if(!x)return '';const g=+x[1],k=+x[2]; /* (2026-11-15) la FAMILLE de puce d'un modèle exact (voir LA TABLE DES PROFILS RECALÉE) ; '' = hors profil */
   return g<=12?'':g===13?'A':g===14?([2,3,7,8].indexOf(k)>=0?'B':'A'):g===15?'C':g===16?'D':g===17?(k===5?'C':'E'):'F';}
 function prfClasseFam(f){return f==='A'||f==='B'?1:f==='C'||f==='D'?2:f==='E'?3:f==='F'?4:0;}

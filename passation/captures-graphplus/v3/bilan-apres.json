@@ -1,0 +1,92 @@
+[
+ {
+  "tag": "nuages-soir-tel",
+  "s": 321,
+  "mort": false,
+  "jeu": "nuages-soir-tel-jeu.png",
+  "images": {
+   "n": 155,
+   "moy": 40.43,
+   "med": 33.3,
+   "p99": 148.8,
+   "max": 1017.8
+  },
+  "L": 6265,
+  "caisse": "nuages-soir-tel-caisse.png",
+  "decorA": "nuages-soir-tel-decorA.png",
+  "decorB": "nuages-soir-tel-decorB.png",
+  "figee": {
+   "med": 8.7,
+   "moy": 9.53,
+   "p10": 6.5,
+   "p90": 13.9
+  },
+  "figee2": {
+   "med": 7.2,
+   "moy": 7.4,
+   "p10": 6.2,
+   "p90": 9.2
+  },
+  "releve": {
+   "appels": 68,
+   "tri": "254k",
+   "geo": 544,
+   "tex": 122,
+   "prog": 144,
+   "tasMo": 234,
+   "cran": 1,
+   "dpr": 1.5,
+   "ombre": 1024,
+   "bloom": 1,
+   "poste": 3,
+   "toile": "585x1266"
+  },
+  "err": [],
+  "dur": 22
+ },
+ {
+  "tag": "ville-orage-violet-tel",
+  "s": 322,
+  "mort": false,
+  "jeu": "ville-orage-violet-tel-jeu.png",
+  "images": {
+   "n": 154,
+   "moy": 39.72,
+   "med": 33.3,
+   "p99": 37.9,
+   "max": 1015
+  },
+  "L": 6437,
+  "caisse": "ville-orage-violet-tel-caisse.png",
+  "decorA": "ville-orage-violet-tel-decorA.png",
+  "decorB": "ville-orage-violet-tel-decorB.png",
+  "figee": {
+   "med": 7.1,
+   "moy": 7.24,
+   "p10": 5.5,
+   "p90": 9.3
+  },
+  "figee2": {
+   "med": 7.7,
+   "moy": 8.25,
+   "p10": 6,
+   "p90": 11.2
+  },
+  "releve": {
+   "appels": 40,
+   "tri": "139k",
+   "geo": 476,
+   "tex": 124,
+   "prog": 144,
+   "tasMo": 207,
+   "cran": 1,
+   "dpr": 1.5,
+   "ombre": 1024,
+   "bloom": 1,
+   "poste": 3,
+   "toile": "585x1266"
+  },
+  "err": [],
+  "dur": 23
+ }
+]
