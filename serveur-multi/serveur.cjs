@@ -235,7 +235,7 @@ function demarrer(options){
       if(S.publique&&g&&R.botsVivants&&Math.random()<.4){ for(let essai=0;essai<6&&!a;essai++){ const k=crypto.randomInt(20),x=(Math.imul(g^0x9E3779B9,2654435761)^Math.imul(ECH_CL.indexOf(S.classe)+7,40503)^Math.imul(k+1,374761393))>>>0; if(x&&!vus.has(x))a=x; } }
       if(!a)a=crypto.randomInt(1,4294967295);
       const x=IDENT.identite(a,pris,S.classe); j.pseudo=x.pseudo; j.classe=x.classe; j.alea=x.alea; j.niveau=x.niveau; j.style=x.style; j.lag={ping:x.ping,gelA:0};
-      if(R.botsVivants){ const k=ECH_CL.indexOf(S.classe),u=Math.random(); if(k>=0&&u<.15&&k>0)j.classe=ECH_CL[k-1]; else if(k>=0&&u>.85&&k<5)j.classe=ECH_CL[k+1]; }
+      if(R.botsVivants&&S.publique){ const k=ECH_CL.indexOf(S.classe),u=Math.random(); if(k>=0&&u<.15&&k>0)j.classe=ECH_CL[k-1]; else if(k>=0&&u>.85&&k<5)j.classe=ECH_CL[k+1]; }
       pris.add(x.pseudo); vus.add(a>>>0); } });
   }
   function choisirHote(S){
@@ -523,15 +523,15 @@ function demarrer(options){
             if(!D.fin)return;
           }
           /* (piste 14) LE FAUX LAG : la pose d'un bot n'est plus datée à la milliseconde du serveur (personne ne joue avec un ping nul) ; parfois un envoi
-             manque, et de loin en loin sa caisse se fige 0,25 à 0,7 s, comme un humain en 4G */
+             manque, et de loin en loin sa caisse se fige 0,2 à 0,45 s, comme un humain en 4G */
           /* la pose envoyée est celle d'il y a ~ping/2, avec SA date : comme celle d'un humain qui arrive en retard (le jeu la place au bon instant) */
           j.ts=t; j.envoi=null; if(R.histoBots)(j.histo=j.histo||[]).push([tc,r.e]);
           const L=j.lag;
           if(L&&R.botsVivants){
             (L.h=L.h||[]).push([t,r.e]); if(L.h.length>14)L.h.shift();
             if(t<L.gelA)return;
-            if(Math.random()<.004){ L.gelA=t+250+450*Math.random(); return; }
-            if(Math.random()<.03)return;
+            if(Math.random()<.002){ L.gelA=t+180+270*Math.random(); return; }
+            if(Math.random()<.02)return;
             const vise=t-L.ping*.5*(.7+.6*Math.random()); let x=L.h[0]; for(const h of L.h)if(h[0]<=vise)x=h;
             j.envoi=[x[0],x[1]];
           }

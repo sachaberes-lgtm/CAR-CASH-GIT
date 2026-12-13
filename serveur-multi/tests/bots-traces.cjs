@@ -10,6 +10,7 @@
 const path=require('path'),os=require('os'),{fork}=require('child_process');
 const BOTS=require('../bots.cjs'),{demarrer}=require('../serveur.cjs');
 const arg=function(n,d){ const i=process.argv.indexOf('--'+n); return i>0?process.argv[i+1]:d; };
+const VIVANTS=process.argv.indexOf('--vivants')>0; /* (13/12) --vivants : les bots à relais (départs, cadence, faux lag, morts étalées) ; sans : rejoués tels quels (fidélité stricte) */
 const PALIER=Math.max(1,+arg('palier',1)|0),CARTE=arg('carte',null),NB=Math.max(1,+arg('bots',3)|0),VIE=Math.max(8,+arg('vie',25)|0),DOSSIER=path.resolve(__dirname,'..',arg('dossier','bots'));
 try{ os.setPriority(process.pid,os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
 let verts=0,total=0;
@@ -48,10 +49,10 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
    const b=d.bots[0],n=b.t.findIndex(function(x){ return x>8000; }); if(n>2){ b.t=b.t.slice(0,n); b.e=b.e.slice(0,n); b.duree=8000; }
    fs.writeFileSync(path.join(COPIE,r0.fichier),JSON.stringify(d));}
   BOTS.dossier(COPIE);
-  const S=await demarrer({port:0,bots:COPIE,coeurMs:30000,chargeMaxMs:90000,silence:true});
+  const S=await demarrer({port:0,bots:COPIE,coeurMs:30000,chargeMaxMs:90000,silence:true,botsVivants:VIVANTS,botsCaches:VIVANTS,histoBots:true});
   const c=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:'ws://127.0.0.1:'+S.port,nom:'TEMOIN',ips:30,cible:0,palier:PALIER})],{stdio:['ignore','ignore','pipe','ipc']});
   try{ os.setPriority(c.pid,os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
-  let err=''; c.stderr.on('data',function(d){ err+=d; });
+  let err=''; c.stderr.on('data',function(d){ err+=d; }); c.on('error',function(){});
   const vus={},attente={};
   const quand=function(t,ms){ if(vus[t])return Promise.resolve(vus[t]); return new Promise(function(ok,non){ attente[t]=ok; setTimeout(function(){ non(new Error('pas de « '+t+' » en '+ms+' ms')); },ms); }); };
   c.on('message',function(m){ vus[m.t]=m; if(attente[m.t]){ const f=attente[m.t]; delete attente[m.t]; f(m); } });
@@ -78,19 +79,24 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
     if(route&&salle){ salle.joueurs.forEach(function(j){
       if(!j.bot||!j.pilote||!bil.aff[j.id])return;
       const liste=bil.aff[j.id]; let n=0,max=0;
-      for(const x of liste){ const u=x[0]-lib.t0; if(u<200)continue; const r=j.pilote.etat(u); if(!r.e)continue;
-        const d=Math.hypot(x[1]-r.e[2],x[2]-r.e[3],x[3]-r.e[4]); ecarts.push(d); n++; if(d>max)max=d; }
+      const H=j.histo||[]; let k=0;
+      if(j.pilote.source==='trace'){ for(const x of liste){ const u=x[0]-lib.t0; if(u<200)continue; const r=j.pilote.etat(u); if(!r.e)continue; /* la règle stricte : la trace elle-même, comme avant */
+        const d=Math.hypot(x[1]-r.e[2],x[2]-r.e[3],x[3]-r.e[4]); ecarts.push(d); n++; if(d>max)max=d; } points+=n; parBot.push(j.pseudo+' '+n+' poses, max '+max.toFixed(1)+' m'); return; }
+      for(const x of liste){ const u=x[0]-lib.t0; if(u<200)continue; while(k<H.length-2&&H[k+1][0]<=u)k++; if(!H.length||u<H[0][0]||u>H[H.length-1][0]+100)continue;
+        const A=H[k][1],B=H[Math.min(k+1,H.length-1)][1],f=H[k+1]&&H[k+1][0]>H[k][0]?Math.max(0,Math.min(1,(u-H[k][0])/(H[k+1][0]-H[k][0]))):0; if(A[0]!==B[0])continue;
+        const d=Math.hypot(x[1]-(A[2]+(B[2]-A[2])*f),x[2]-(A[3]+(B[3]-A[3])*f),x[3]-(A[4]+(B[4]-A[4])*f)); ecarts.push(d); n++; if(d>max)max=d; }
       points+=n; parBot.push(j.pseudo+' '+n+' poses, max '+max.toFixed(1)+' m');
     }); }
     console.log('  écart caisse affichée ↔ trace : médiane '+centile(ecarts,.5).toFixed(2)+' m · p95 '+centile(ecarts,.95).toFixed(2)+' m · '+parBot.join(' · '));
     const vecu=Math.max(1,((vus.mort?vus.mort.a:Date.now())-lib.t0)/1000);
     controle('les bots sont affichés chez le joueur',points>=Math.min(NB,6)*Math.min(VIE,vecu-1.5)*5,points+' poses affichées en '+vecu.toFixed(0)+' s');
-    controle('caisse affichée ↔ trace : p95 sous 1,5 m',ecarts.length>0&&centile(ecarts,.95)<1.5);
+    controle('caisse affichée ↔ trace : p95 sous '+(VIVANTS?'3':'1,5')+' m',ecarts.length>0&&centile(ecarts,.95)<(VIVANTS?3:1.5));
     /* les morts des bots annoncées pendant la fenêtre : à la seconde de leur trace */
     const morts=bil.annonces.filter(function(x){ return x.cause!=='test'&&salle&&salle.joueurs.get(x.id)&&salle.joueurs.get(x.id).bot; });
-    const justes=morts.every(function(x){ const j=salle.joueurs.get(x.id); return Math.abs((x.a-lib.t0)-j.pilote.fin)<400&&x.cause===j.pilote.mort; });
-    controle('un bot qui meurt pendant l\'essai sort à la seconde de sa trace, avec sa cause',justes,morts.length?morts.map(function(x){ const j=salle.joueurs.get(x.id); return 'annoncé à '+((x.a-lib.t0)/1000).toFixed(2)+' s, trace '+(j.pilote.fin/1000).toFixed(2)+' s, « '+x.cause+' »'; }).join(' · '):'aucun bot n\'est mort (rien à comparer)');
-    controle('au moins un bot est mort pendant l\'essai',morts.length>=1);
+    const justes=VIVANTS?morts.every(function(x,i){ return !i||x.a-morts[i-1].a>=5000||salle.joueurs.get(x.id).pilote.force; })
+      :morts.every(function(x){ const j=salle.joueurs.get(x.id); return Math.abs((x.a-lib.t0)-j.pilote.fin)<400&&x.cause===j.pilote.mort; });
+    controle(VIVANTS?'les bots morts pendant l\'essai : jamais deux à moins de 5 s (sauf faute de trace)':'un bot qui meurt pendant l\'essai sort à la seconde de sa trace, avec sa cause',justes,morts.length?morts.map(function(x){ const j=salle.joueurs.get(x.id); return 'annoncé à '+((x.a-lib.t0)/1000).toFixed(2)+' s, trace '+(j.pilote.fin!=null?(j.pilote.fin/1000).toFixed(2):'relais')+' s, « '+x.cause+' »'; }).join(' · '):'aucun bot n\'est mort (rien à comparer)');
+    if(!VIVANTS)controle('au moins un bot est mort pendant l\'essai',morts.length>=1);
     /* le classement : le joueur mort, il ne reste que des bots → la course s'arrête ; les bots en vie classés devant, à la distance */
     const ordre=String(fin.classement).split(','),moi=vus.salle&&vus.salle.id;
     const enVie=Array.from(salle.joueurs.values()).filter(function(j){ return j.bot&&j.vivant; }).sort(function(a,b){ return b.prog-a.prog; }).map(function(j){ return j.id; });
