@@ -53,3 +53,10 @@ Bugs B1–B3 d'AUDIT-REGRESSIONS-SOLO ; pistes multi 2–6 et 8 ; pistes solo 3,
 4. Gels 100–200 ms (piste solo 1) : pas commencé.
 
 **Banc** : `serveur-multi` n'a pas son module `ws` dans ce worktree (« le multi ne part pas », page en erreur réseau). Lancer avec `NODE_PATH=/Users/sachaberes/cash-car/multi-mobile/serveur-multi/node_modules` et des ports à soi (`--port=8917 --cdp=9577`). Le banc rend maintenant aussi `appels.lod`, `appels.dessin`, `appels.detail`, `appels.anims`, et un diagnostic si la course ne part pas.
+
+## LOD lointain vu à l'œil (13/12, session opti-verif-lod, tâche 10) — rien corrigé, sw.js non monté
+1. Banc `outils/multi/banc-lod-captures.cjs` (`?tel=1`, 7 bots, nuages, sous le verrou) : pour chaque rivale entre 88 et 135 m, LA MÊME image rendue avec le détail (= `?sans=lodloin`) puis avec le maillage du lointain, détourée sur le fond ; gros plan à 12 m ; frise des vraies bascules (images -2..+2). Captures dans `passation/captures-lod/` (`lod-planche-*`, `lod-gros-*`, `lod-frise-*`, `lod-mesures.json`).
+2. Teinte : la peinture est la bonne sur les 6 caisses vues (rouge 84 et 83, jaune 18, vert pâle 92, rose 1, noire) ; jamais blanche. Le lointain est un peu plus sombre et plus saturé (Lambert sans reflet) : luminance −2 à −17 % au gros plan, −5 en moyenne à 100 m où la caisse ne fait que 15 à 30 pixels du canevas.
+3. Saut : invisible dans les 4 frises (bascule vers 103–106 m, écart de quelques pixels sur une caisse de ~30 px) ; l'écart moyen détail/lointain est de 10 à 18 niveaux sur les pixels de la caisse.
+4. Pas clairement faux, donc pas de correction ; `?lodteinte=` laissé à 1 (le monter éclaircirait aussi les vitres et les pneus cuits). Si Sacha trouve le lointain un peu sombre sur l'iPhone, essayer `?lodteinte=1.1`.
+5. Non vérifié : l'iPhone lui-même (WebKit) et la nuit ; le banc refait la planche avec `--plus=lodteinte=1.1` pour comparer.
