@@ -22,6 +22,15 @@ Rien du jeu n'est modifié ; chaque mise à jour du jeu est reprise automatiquem
 Le jeu tourne environ 3 à 4 fois plus vite que le temps réel (certaines maps lourdes, moins). Les scripts décoratifs
 `creatures/singe.js`, `dauphin.js`, `vitrail.js` ne sont pas chargés : ils coûtaient 70 % du temps pour rien.
 
+## 13/12/2026 — l'option `tempsReel`, pour les clients du multi
+
+`creer({tempsReel:true})` donne au jeu les minuteries (`setTimeout`, `setInterval`) et la `Date` de Node, et tire un hasard propre à chaque
+processus. C'est ce qu'utilisent les vrais clients du mode SURVIVANT (`serveur-multi/tests/client-reel.cjs`). Ils jouent en temps réel contre un vrai
+serveur, et leur prise, leur ping, leur veille du lien et leur « je suis chargé » passent par ces minuteries. Avec l'horloge virtuelle (ci-dessous),
+ils ne disaient jamais « chargé » : `regles`, `clients-reels` et `lien-muet` s'arrêtaient sans départ.
+**Sans l'option, rien ne change** : une course témoin (graine 910000, 3600 images, puis une 2e course) donne la même empreinte avant et après.
+`requestAnimationFrame` reste virtuel dans les deux cas (la porte du portail).
+
 ## Depuis le 23/11/2026 — étape 1 : les bots vivent dans `ml/bot`
 
 Le contrat du bot (ses yeux, ses gestes, ses doigts, sa note) est dans **`ml/bot/README.md`**. `cerveau.js`, `worker.js` et `entrainer.js`
