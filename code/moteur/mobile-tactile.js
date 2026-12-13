@@ -801,6 +801,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
        la pose — sauf sur une fin de monde, qui a déjà sa fanfare · une caisse gagnée à la fin de la partie sonne quand tout est posé.
        0 $ versés : pas de compte (mCount affiche d'un coup), donc ni crans ni pose. La jauge des missions et le carnet : objRender. */
     if(SONV2){
+      if(multiCache())return; /* (2026-12-13, les sons entre le solo et le multi) en course à plusieurs cet écran est rangé sous ÉLIMINÉ, le spectateur ou le podium : son enseigne, son compte et son record jouaient sans image, par-dessus les sons du multi (voir multiCache) */
       /* (2026-11-13, son-solide) LA VOIX DE L'ÉCRAN DE MORT SUR L'HORLOGE AUDIO : les sons s'empilent dans S9 et partent ensemble par sfxSuite (console-son.js) — un minuteur retardé
          par l'écran qui se bâtit et le morceau du menu qui se monte lâchait plusieurs crans d'un coup. `?sans=suitehorloge` : les minuteurs d'avant. */
       const S9=[],s9=function(ms,id,o){S9.push([ms,id,o]);};

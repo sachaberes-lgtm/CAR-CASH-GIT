@@ -1,0 +1,55 @@
+PAR MAP (minutes passees sur la map ; raccourcis/min ; figures payees/min ; vols tentes = bord interieur d'un virage ; morts parmi eux)
+== nuages
+  joueurs       7 min | racc 26 (3.69/min) gain 767 m, 2.97 s, 91 m | payees 4.26/min | morts vol 0.28/min | tentes 3.27/min, 1/23 morts [1,21] %, 43 % coupent
+  temoin     11.6 min | racc 23 (1.97/min) gain 558 m, 3.55 s, 54 m | payees 3/min | morts vol 0.34/min | tentes 3.18/min, 3/37 morts [3,21] %, 35 % coupent
+  machine    30.3 min | racc 74 (2.44/min) gain 191 m, 2.42 s, 81 m | payees 3.14/min | morts vol 0.13/min | tentes 3.8/min, 0/115 morts [0,3] %, 41 % coupent
+  copie-15   17.7 min | racc 32 (1.81/min) gain 662 m, 3.28 s, 65 m | payees 4.25/min | morts vol 0.45/min | tentes 3.28/min, 2/58 morts [1,12] %, 31 % coupent
+== ville
+  joueurs     5.6 min | racc 24 (4.31/min) gain 1263 m, 2.47 s, 70 m | payees 4.13/min | morts vol 0.54/min | tentes 6.65/min, 1/37 morts [0,14] %, 49 % coupent
+  temoin     13.1 min | racc 20 (1.53/min) gain 1284 m, 2.38 s, 44 m | payees 2.98/min | morts vol 1.22/min | tentes 4.66/min, 7/61 morts [6,22] %, 25 % coupent
+  machine    22.9 min | racc 66 (2.88/min) gain 1242 m, 2.1 s, 47 m | payees 3.19/min | morts vol 1/min | tentes 4.63/min, 9/106 morts [5,15] %, 38 % coupent
+  copie-15   15.9 min | racc 28 (1.76/min) gain 1220 m, 2.67 s, 61 m | payees 2.51/min | morts vol 0.44/min | tentes 2.64/min, 1/42 morts [0,12] %, 38 % coupent
+== grotte (interdite au bot : raccCartes=0)
+  joueurs     9.3 min | racc 47 (5.05/min) gain 772 m, 2.72 s, 72 m | payees 5.15/min | morts vol 0.32/min | tentes 4.4/min, 1/41 morts [0,13] %, 66 % coupent
+  temoin     23.3 min | racc 18 (0.77/min) gain 735 m, 3.2 s, 40 m | payees 1.46/min | morts vol 0.82/min | tentes 2.06/min, 7/48 morts [7,27] %, 17 % coupent
+  machine    51.7 min | racc 10 (0.19/min) gain 191 m, 2.4 s, 42 m | payees 1.51/min | morts vol 0.46/min | tentes 1.97/min, 9/102 morts [5,16] %, 4 % coupent
+  copie-15   30.6 min | racc 20 (0.65/min) gain 620 m, 3.32 s, 36 m | payees 1.67/min | morts vol 0.72/min | tentes 1.24/min, 6/38 morts [7,30] %, 24 % coupent
+== jade (interdite au bot : raccCartes=0)
+  joueurs     8.9 min | racc 36 (4.05/min) gain 143 m, 3.1 s, 80 m | payees 5.74/min | morts vol 0.23/min | tentes 4.84/min, 1/43 morts [0,12] %, 47 % coupent
+  temoin     22.9 min | racc 7 (0.31/min) gain 514 m, 4.63 s, 59 m | payees 2.45/min | morts vol 0.17/min | tentes 1.79/min, 1/41 morts [0,13] %, 5 % coupent
+  machine      50 min | racc 32 (0.64/min) gain 164 m, 3.07 s, 14 m | payees 2.12/min | morts vol 0.1/min | tentes 2.72/min, 4/136 morts [1,7] %, 13 % coupent
+  copie-15   25.3 min | racc 18 (0.71/min) gain 300 m, 5.48 s, 47 m | payees 2.06/min | morts vol 0.2/min | tentes 1.94/min, 3/49 morts [2,17] %, 14 % coupent
+== canyon (interdite au bot : raccCartes=0)
+  joueurs     5.9 min | racc 9 (1.51/min) gain 951 m, 2.55 s, 70 m | payees 2.52/min | morts vol 0.67/min | tentes 2.19/min, 3/13 morts [8,50] %, 46 % coupent
+  temoin      5.7 min | racc 2 (0.35/min) gain 694 m, 4 s, 32 m | payees 1.74/min | morts vol 1.22/min | tentes 2.79/min, 4/16 morts [10,49] %, 13 % coupent
+  machine    31.8 min | racc 8 (0.25/min) gain 1542 m, 2.42 s, 47 m | payees 1.19/min | morts vol 0.72/min | tentes 2.01/min, 7/64 morts [5,21] %, 11 % coupent
+  copie-15   10.5 min | racc 1 (0.09/min) gain 62 m, 4.23 s, 59 m | payees 1.9/min | morts vol 1.23/min | tentes 1.99/min, 7/21 morts [17,55] %, 5 % coupent
+== espace
+  joueurs    11.2 min | racc 22 (1.96/min) gain 121 m, 3.14 s, 98 m | payees 5.17/min | morts vol 0.09/min | tentes 3.39/min, 0/38 morts [0,9] %, 32 % coupent
+  temoin       22 min | racc 6 (0.27/min) gain 116 m, 4.62 s, 171 m | payees 2.41/min | morts vol 0.18/min | tentes 1.63/min, 2/36 morts [2,18] %, 3 % coupent
+  machine    38.2 min | racc 28 (0.73/min) gain 127 m, 2.77 s, 81 m | payees 2.09/min | morts vol 0.18/min | tentes 2.49/min, 5/95 morts [2,12] %, 21 % coupent
+  copie-15   23.1 min | racc 5 (0.22/min) gain 74 m, 3.07 s, 148 m | payees 2.08/min | morts vol 0.13/min | tentes 1.73/min, 1/40 morts [0,13] %, 5 % coupent
+== TOUTES
+  joueurs      48 min | racc 3.42/min (bord 91 %, interieur 63 %, route droite 6 %, 691 km/h) | payees 4.69/min | poses 96 % | morts vol 15, 0.31/min | 0.35 fig/vol
+  temoin     98.6 min | racc 0.77/min (bord 100 %, interieur 54 %, route droite 9 %, 425 km/h) | payees 2.3/min | poses 90 % | morts vol 54, 0.55/min | 0.15 fig/vol
+  machine   224.9 min | racc 0.97/min (bord 89 %, interieur 68 %, route droite 5 %, 1018 km/h) | payees 2.09/min | poses 92 % | morts vol 86, 0.38/min | 0.09 fig/vol
+  copie-15  123.1 min | racc 0.84/min (bord 99 %, interieur 52 %, route droite 4 %, 482 km/h) | payees 2.32/min | poses 91 % | morts vol 58, 0.47/min | 0.18 fig/vol
+== PERMISES (nuages ville espace)
+  joueurs    23.8 min | racc 3.02/min (bord 93 %, interieur 60 %, route droite 8 %, 797 km/h) | payees 4.66/min | poses 97 % | morts vol 6, 0.25/min | 0.36 fig/vol
+  temoin     46.8 min | racc 1.05/min (bord 100 %, interieur 59 %, route droite 8 %, 402 km/h) | payees 2.72/min | poses 92 % | morts vol 24, 0.51/min | 0.16 fig/vol
+  machine    91.4 min | racc 1.84/min (bord 90 %, interieur 71 %, route droite 3 %, 768 km/h) | payees 2.71/min | poses 94 % | morts vol 34, 0.37/min | 0.12 fig/vol
+  copie-15   56.7 min | racc 1.15/min (bord 98 %, interieur 57 %, route droite 6 %, 433 km/h) | payees 2.88/min | poses 95 % | morts vol 18, 0.32/min | 0.26 fig/vol
+== INTERDITES (grotte jade canyon)
+  joueurs    24.1 min | racc 3.81/min (bord 90 %, interieur 65 %, route droite 4 %, 675 km/h) | payees 4.72/min | poses 95 % | morts vol 9, 0.37/min | 0.34 fig/vol
+  temoin     51.9 min | racc 0.52/min (bord 100 %, interieur 44 %, route droite 11 %, 479 km/h) | payees 1.93/min | poses 88 % | morts vol 30, 0.58/min | 0.13 fig/vol
+  machine   133.5 min | racc 0.37/min (bord 86 %, interieur 60 %, route droite 10 %, 1457 km/h) | payees 1.66/min | poses 90 % | morts vol 52, 0.39/min | 0.06 fig/vol
+  copie-15   66.4 min | racc 0.59/min (bord 100 %, interieur 44 %, route droite 0 %, 557 km/h) | payees 1.85/min | poses 86 % | morts vol 40, 0.6/min | 0.09 fig/vol
+== DECOMPOSITION DE L'ECART DES RACCOURCIS (taux du bot remis au melange de maps des joueurs)
+  temoin   ecart 2.64 racc/min : maps interdites 1.67 (63 %), maps permises 0.97 (37 %)
+  machine  ecart 2.37 racc/min : maps interdites 1.73 (73 %), maps permises 0.64 (27 %)
+  copie-15 ecart 2.63 racc/min : maps interdites 1.65 (63 %), maps permises 0.98 (37 %)
+== PAR TRANCHE DE PALIER AU DECOLLAGE (vols ; raccourcis ; % des vols qui coupent ; morts en vol)
+  joueurs  1-8: 163 vols 69 racc (42 %) 5 morts | 9-16: 121 vols 55 racc (45 %) 7 morts | 17-24: 73 vols 29 racc (40 %) 2 morts | 25-30: 33 vols 11 racc (33 %) 1 morts
+  temoin   1-8: 369 vols 62 racc (17 %) 32 morts | 9-16: 174 vols 14 racc (8 %) 20 morts | 17-24: 3 vols 0 racc (0 %) 2 morts | 25-30: 0 vols 0 racc (0 %) 0 morts
+  machine  1-8: 133 vols 64 racc (48 %) 6 morts | 9-16: 173 vols 55 racc (32 %) 14 morts | 17-24: 365 vols 43 racc (12 %) 25 morts | 25-30: 432 vols 56 racc (13 %) 41 morts
+  copie-15 1-8: 383 vols 68 racc (18 %) 25 morts | 9-16: 223 vols 34 racc (15 %) 27 morts | 17-24: 18 vols 2 racc (11 %) 6 morts | 25-30: 0 vols 0 racc (0 %) 0 morts

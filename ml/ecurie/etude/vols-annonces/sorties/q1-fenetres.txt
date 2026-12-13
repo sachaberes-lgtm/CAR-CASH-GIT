@@ -1,0 +1,8 @@
+== RECUL DE LA POSE PREVUE AUTOUR D'UN GROUPE D'APPUIS NITRO (sorties voulues, voltige-3-trace)
+   un appui seul : n 8 ; recul median 0.27 s (p25 0.09, p75 0.72) ; moyen 0.35 s
+   deux appuis (une figure) : n 41 ; recul median 0.26 s (p25 0.11, p75 0.49) ; moyen 0.33 s
+   trois ou plus : n 0 ; recul median null s (p25 null, p75 null) ; moyen 0 s
+   TEMOIN : sans appui a moins de 0,7 s : n 134 ; recul median 0.04 s (p25 -0.02, p75 0.23) ; moyen 0.13 s
+== LA PREMIERE VUE EN VOL (mediane des 0,35 premieres secondes), sur 34 vols
+   depassement total median 1.03 s = deja la a la premiere vue 0.19 s + apres 0.83 s (medianes : la somme n'est pas exacte)
+   moyennes : total 0.92 = premiere vue 0.12 + apres 0.79

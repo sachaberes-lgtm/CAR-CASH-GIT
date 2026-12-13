@@ -157,22 +157,29 @@ MULTI.choix=null;
     const I=s('muJgI'); if(I._h!==(o.info||'')){ I._h=o.info||''; I.innerHTML=I._h; }
   };
   const bouclierHtml=function(n,t){ return '<span class="muJgB">'+pix('bouclier','#7fe3ff',2)+(t||('× '+n))+'</span>'; };
+  /* (13/12, Sacha : « trop bon pour sa ligue ») LA SÉRIE (multi-recompenses.js : PILOTE.SERIE, PILOTE.SURCLASSE) : « SERIE 3 · POINTS ×2 » en flamme,
+     et « 1 VICTOIRE = MONTEE DIRECTE » quand le pilote est au bord du surclassement */
+  const xf=function(m){ return '×'+String(m).replace('.',','); };
+  const serieHtml=function(n,m){ return n>=2?'<span class="muJgSe">SERIE '+n+(m>1?' · POINTS '+xf(m):'')+'</span>':''; };
+  const bordHtml=function(){ return '<span class="muJgSe">1 VICTOIRE = MONTEE DIRECTE</span>'; };
   E.jaugeFixe=function(){
     const H=el('muJgE'); let P={c:0,p:0,b:0},zone=false;
-    try{ const e=PILOTE.etat(); P={c:e.c|0,p:Math.max(0,e.p|0),b:e.b|0}; zone=PILOTE.zone(); }catch(e){}
+    let se='';
+    try{ const e=PILOTE.etat(); P={c:e.c|0,p:Math.max(0,e.p|0),b:e.b|0}; zone=PILOTE.zone();
+      if(P.c<5){ const s=e.s|0; se=(s>=1?'<span class="muJgSe">SERIE '+s+' · PROCHAINE VICTOIRE '+xf(PILOTE.mult(s+1))+'</span>':'')+(PILOTE.auBord()?bordHtml():''); } }catch(e){}
     /* (13/12/2026, pistes SURVIVANT 57) ce qu'il manque pour la ZONE DE MONTÉE, et le danger de descente à 0 point (au-dessus de E, sans bouclier) */
     const manque=P.c<5&&!zone?Math.max(0,P_ZONE()-P.p):0,danger=P.c>0&&P.p<=0&&!(P.b>0);
-    E.jaugePose(H,{c:P.c,p:P.p,info:(P.b>0?bouclierHtml(P.b):'')+(zone?'<span class="muJgZt">ZONE DE MONTEE</span>':'')+(danger?'<span class="muJgRg">DANGER : DESCENTE</span>':manque?'<span class="muJgEn">ENCORE '+manque+' PTS → ZONE DE MONTEE</span>':'')});
+    E.jaugePose(H,{c:P.c,p:P.p,info:(P.b>0?bouclierHtml(P.b):'')+(zone?'<span class="muJgZt">ZONE DE MONTEE</span>':'')+se+(danger?'<span class="muJgRg">DANGER : DESCENTE</span>':manque?'<span class="muJgEn">ENCORE '+manque+' PTS → ZONE DE MONTEE</span>':'')});
   };
   E.jaugeJoue=function(H,d){
     const M=P_MONTEE(),calme=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||document.documentElement.getAttribute('data-reduced-motion')==='1';
-    const fin=(d.prime>0?'<span class="muJgOr">+'+euros(d.prime)+'</span>':'')+
-      (d.saut===1?'<span class="muJgZt">CLASSE '+ORD_CLASSE[d.c]+' !</span>'+(d.bouclier>0?bouclierHtml(d.bouclier):''):d.saut===-1?'<span class="muJgRg">RETOUR EN CLASSE '+ORD_CLASSE[d.c]+'</span>':
+    const fin=(d.prime>0?'<span class="muJgOr">+'+euros(d.prime)+'</span>':'')+serieHtml(d.serie|0,d.mult||1)+
+      (d.saut===1?'<span class="muJgZt">'+(d.surclasse?'SURCLASSE ! ':'')+'CLASSE '+ORD_CLASSE[d.c]+' !</span>'+(d.bouclier>0?bouclierHtml(d.bouclier):''):d.saut===-1?'<span class="muJgRg">RETOUR EN CLASSE '+ORD_CLASSE[d.c]+'</span>':
        d.protege?bouclierHtml(0,'BOUCLIER : DESCENTE EVITEE'):((d.bouclier>0?bouclierHtml(d.bouclier):'')+(d.zone?'<span class="muJgZt">ZONE DE MONTEE</span>':
        /* (13/12/2026, pistes SURVIVANT 57) après la course aussi : ce qu'il manque pour la zone, ou le danger de descente */
-       (d.c>0&&d.p<=0&&!(d.bouclier>0))?'<span class="muJgRg">DANGER : DESCENTE</span>':(d.c<5?'<span class="muJgEn">ENCORE '+Math.max(0,P_ZONE()-d.p)+' PTS → ZONE DE MONTEE</span>':''))));
+       (d.c>0&&d.p<=0&&!(d.bouclier>0))?'<span class="muJgRg">DANGER : DESCENTE</span>':(d.c<5?'<span class="muJgEn">ENCORE '+Math.max(0,P_ZONE()-d.p)+' PTS → ZONE DE MONTEE</span>':''))+(d.bord?bordHtml():'')));
     /* les étapes : {c : la classe du rail, de, a : les points, ms, d : le chiffre à côté, avant : ce qui se passe en y entrant} */
-    const et=d.saut===1?[{c:d.c0,de:d.p0,a:M,ms:800,d:d.d},{c:d.c,de:0,a:d.p,ms:700,d:d.d,avant:function(){ E.monteeAnnonce(H,d.c); },attente:1500}]:
+    const et=d.saut===1?[{c:d.c0,de:d.p0,a:M,ms:800,d:d.d},{c:d.c,de:0,a:d.p,ms:700,d:d.d,avant:function(){ E.monteeAnnonce(H,d.c,d.surclasse); },attente:1500}]:
       d.saut===-1?[{c:d.c0,de:d.p0,a:0,ms:900,d:d.d},{c:d.c,de:d.p,a:d.p,ms:0,d:0,attente:500}]:[{c:d.c0,de:d.p0,a:d.p,ms:1200,d:d.d}];
     clearInterval(E.jgA); clearTimeout(E.jgB);
     const derniere=function(){ const x=et[et.length-1]; E.jaugePose(H,{c:x.c,p:x.a,p0:d.saut?x.a:d.p0,d:d.d,info:fin}); };
@@ -193,10 +200,10 @@ MULTI.choix=null;
     E.jgB=setTimeout(function(){ joue(0); },600);
   };
   /* la montée : flash sur la jauge, le blason de la classe neuve en grand au milieu de l'écran */
-  E.monteeAnnonce=function(H,c){
+  E.monteeAnnonce=function(H,c,surcl){
     const cl=ORD_CLASSE[c],Mo=el('muMonte');
     H.classList.remove('muFlash'); void H.offsetWidth; H.classList.add('muFlash');
-    Mo.style.setProperty('--cl',COUL_CLASSE[cl]); el('muMonteB').innerHTML=blason(cl,6); texte(el('muMonteT'),'CLASSE '+cl+' !');
+    Mo.style.setProperty('--cl',COUL_CLASSE[cl]); el('muMonteB').innerHTML=blason(cl,6); texte(el('muMonteT'),(surcl?'TROP FORT ! ':'')+'CLASSE '+cl+' !'); /* (13/12) le SURCLASSEMENT : montée avant les 100 points */
     /* (13/12, Sacha) la voiture que cette classe ouvre, sous le blason */
     const V=el('muMonteV'); if(V){ V.innerHTML=E.voitureHtml(cl,'muMoV','NOUVELLE VOITURE A DEBLOQUER !'); E.voiturePhoto(V,cl); }
     Mo.classList.remove('on'); void Mo.offsetWidth; Mo.classList.add('on');
@@ -210,7 +217,7 @@ MULTI.choix=null;
     E.jgVu=d.t; E.jaugeJoue(H,d);
   };
   window.dbgJauge=function(d){
-    d=Object.assign({rang:1,n:8,prime:0,d:0,c0:0,p0:0,c:0,p:0,saut:0,bouclier:0,protege:false,zone:false},d||{});
+    d=Object.assign({rang:1,n:8,prime:0,d:0,c0:0,p0:0,c:0,p:0,saut:0,bouclier:0,protege:false,zone:false,serie:0,mult:1,surclasse:false,bord:false},d||{});
     const H=el('muJgFin'); H.hidden=false; if(E.ouvert!=='muFin')E.montre('muFin'); E.jaugeJoue(H,d); return d;
   };
 
@@ -676,7 +683,7 @@ MULTI.choix=null;
       if(d.x2)L.push('<span class="muG muOr">1ER PODIUM DU JOUR : PRIME ×2</span>');
       if(d.prime>0&&d.cS>d.c0)L.push('<span class="muG muOr">PRIME DE LA CLASSE '+ORD_CLASSE[d.cS]+'</span>');
       if(d.survie>0)L.push('<span class="muG">PRIME DE SURVIE <b>+'+euros(d.survie)+'</b></span>');
-      if(d.bonus>0)L.push('<span class="muG muOr">'+d.serie+' PODIUMS D\'AFFILEE : +'+d.bonus+' PTS</span>');
+      if(d.bonus>0)L.push('<span class="muG muOr">'+d.seriePod+' PODIUMS D\'AFFILEE : +'+d.bonus+' PTS</span>');
       for(const x of d.defis||[])L.push('<span class="muG muVert">DEFI REUSSI : '+esc(x.t)+' <b>+'+euros(x.r)+'</b></span>');
     }
     G.innerHTML=L.join('');

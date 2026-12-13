@@ -1,0 +1,26 @@
+== SORTIES VOULUES (n 240) : depassement 0.73 s ; manche pique 0.27 cabre 0 du vol ; coups de reacteur par vol 2.55 ; vols avec un coup 222 sur 240 (93 %, 88–95)
+   apres le retour au-dessus : part du temps au-dessus 1 ; repasse de l'autre cote de plus d'une demi-largeur 44 sur 240 (18 %, 14–24) ; hauteur 49 m
+== RACCOURCIS hors ville (n 229) : depassement 0.05 s ; manche pique 0 cabre 0 du vol ; coups de reacteur par vol 0.96 ; vols avec un coup 113 sur 229 (49 %, 43–56)
+   apres le retour au-dessus : part du temps au-dessus 1 ; repasse de l'autre cote de plus d'une demi-largeur 42 sur 229 (18 %, 14–24) ; hauteur 43 m
+== RACCOURCIS hors ville sans figure (n 168) : depassement 0 s ; manche pique 0 cabre 0 du vol ; coups de reacteur par vol 0.39 ; vols avec un coup 52 sur 168 (31 %, 24–38)
+   apres le retour au-dessus : part du temps au-dessus 1 ; repasse de l'autre cote de plus d'une demi-largeur 23 sur 168 (14 %, 9–20) ; hauteur 36 m
+== SORTIES VOULUES sans figure (n 33) : depassement 0.29 s ; manche pique 0.23 cabre 0 du vol ; coups de reacteur par vol 0.79 ; vols avec un coup 15 sur 33 (45 %, 30–62)
+   apres le retour au-dessus : part du temps au-dessus 1 ; repasse de l'autre cote de plus d'une demi-largeur 5 sur 33 (15 %, 7–31) ; hauteur 22 m
+
+== FIGURES DES SORTIES VOULUES (depassement median des vols qui la contiennent)
+   tailwhip : 227 vols, depassement 0.92 s, cabre 0, pique 0.28
+   salto : 30 vols, depassement 1.29 s, cabre 0.08, pique 0.38
+
+== CLASSES EXCLUSIVES (sorties voulues ; chaque vol dans la premiere qui lui va) : n, depassement median, 1 s de plus, morts
+   reacteur (un coup ou plus, ou tenu 20 % du vol) : 222 ; 0.8 s ; 96 sur 222 (43 %, 37–50) ; morts 18 sur 222 (8 %, 5–12)
+   repasse de l'autre cote (> demi-largeur) : 1 ; 0.55 s ; 0 sur 1 (0 %, 0–79) ; morts 0 sur 1 (0 %, 0–79)
+   deux figures ou plus : 0 ; null s ; 0 sur 0 ; morts 0 sur 0
+   une figure : 0 ; null s ; 0 sur 0 ; morts 0 sur 0
+   rien de cela : 17 ; -0.07 s ; 0 sur 17 (0 %, 0–18) ; morts 0 sur 17 (0 %, 0–18)
+
+   part des secondes perdues (somme des depassements positifs) : reacteur (un coup ou plus, ou tenu 20 % du vol) 98 %
+   part des secondes perdues (somme des depassements positifs) : repasse de l'autre cote (> demi-largeur) 0 %
+   part des secondes perdues (somme des depassements positifs) : deux figures ou plus 0 %
+   part des secondes perdues (somme des depassements positifs) : une figure 0 %
+   part des secondes perdues (somme des depassements positifs) : rien de cela 2 %
+   causes des morts : {"air":18}

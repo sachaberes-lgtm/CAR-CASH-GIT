@@ -1,0 +1,1274 @@
+{
+ "epreuves": [
+  {
+   "pilote": "machine",
+   "graine": 7000129,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 668.4,
+   "vPalier": 438.9,
+   "vAvant1600": 638.5,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000301,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 550.7,
+   "vPalier": 438.9,
+   "vAvant1600": 537.4,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000387,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 370,
+   "vPalier": 438.9,
+   "vAvant1600": 472.8,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000430,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 394.3,
+   "vPalier": 438.9,
+   "vAvant1600": 537,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000602,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 144.1,
+   "vPalier": 438.9,
+   "vAvant1600": 524.1,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000645,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 127.7,
+   "vPalier": 438.9,
+   "vAvant1600": 459.9,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000172,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 506.6,
+   "vPalier": 438.9,
+   "vAvant1600": 507.7,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000301,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 355.7,
+   "vPalier": 438.9,
+   "vAvant1600": 466,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000602,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 137.2,
+   "vPalier": 438.9,
+   "vAvant1600": 506,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000645,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 159.1,
+   "vPalier": 438.9,
+   "vAvant1600": 456.2,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000000,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 609.4,
+   "vPalier": 438.9,
+   "vAvant1600": 610.9,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000258,
+   "palier": 30,
+   "issue": "morte-ailleurs",
+   "vEntree": 303.8,
+   "vPalier": 438.9,
+   "vAvant1600": 448.1,
+   "nitroAvant1600": "1/1"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000301,
+   "palier": 30,
+   "issue": "morte-ailleurs",
+   "vEntree": 541,
+   "vPalier": 438.9,
+   "vAvant1600": 536.1,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000387,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 543.1,
+   "vPalier": 438.9,
+   "vAvant1600": 577.1,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000430,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 435.1,
+   "vPalier": 438.9,
+   "vAvant1600": 509.4,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000559,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 504,
+   "vPalier": 438.9,
+   "vAvant1600": 552.6,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000602,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 144.1,
+   "vPalier": 438.9,
+   "vAvant1600": 524.4,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000645,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 127.7,
+   "vPalier": 438.9,
+   "vAvant1600": 459.9,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000258,
+   "palier": 30,
+   "issue": "traversee",
+   "vEntree": 611,
+   "vPalier": 438.9,
+   "vAvant1600": 564.5,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000301,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 493.4,
+   "vPalier": 438.9,
+   "vAvant1600": 509.6,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000559,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 421.6,
+   "vPalier": null,
+   "vAvant1600": null,
+   "nitroAvant1600": null
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000602,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 144.1,
+   "vPalier": 438.9,
+   "vAvant1600": 524.1,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000645,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 127.7,
+   "vPalier": 438.9,
+   "vAvant1600": 459.9,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000086,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 766.7,
+   "vPalier": 438.9,
+   "vAvant1600": 628.9,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000301,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 374.4,
+   "vPalier": 438.9,
+   "vAvant1600": 446,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000344,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 305.6,
+   "vPalier": 438.9,
+   "vAvant1600": 337.8,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000387,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 492.3,
+   "vPalier": 438.9,
+   "vAvant1600": 542.2,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000473,
+   "palier": 30,
+   "issue": "traversee",
+   "vEntree": 547.2,
+   "vPalier": 438.9,
+   "vAvant1600": 554,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000602,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 144.1,
+   "vPalier": 438.9,
+   "vAvant1600": 456.3,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000645,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 127.7,
+   "vPalier": 438.9,
+   "vAvant1600": 440.1,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000086,
+   "palier": 30,
+   "issue": "morte-ailleurs",
+   "vEntree": 590.5,
+   "vPalier": 438.9,
+   "vAvant1600": 568.4,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000129,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 668.4,
+   "vPalier": 438.9,
+   "vAvant1600": 638.5,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000215,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 441.2,
+   "vPalier": 438.9,
+   "vAvant1600": 540.6,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000301,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 612.7,
+   "vPalier": 438.9,
+   "vAvant1600": 565.2,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000387,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 370,
+   "vPalier": 438.9,
+   "vAvant1600": 472.8,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000430,
+   "palier": 30,
+   "issue": "traversee",
+   "vEntree": 490.9,
+   "vPalier": 438.9,
+   "vAvant1600": 494.8,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000602,
+   "palier": 30,
+   "issue": "morte-S",
+   "vEntree": 223.9,
+   "vPalier": 438.9,
+   "vAvant1600": 496.4,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000645,
+   "palier": 30,
+   "issue": "morte-ailleurs",
+   "vEntree": 175.9,
+   "vPalier": 438.9,
+   "vAvant1600": 430.5,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000086,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 407.3,
+   "vPalier": 359.5,
+   "vAvant1600": 421.3,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000129,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 448.8,
+   "vPalier": 359.5,
+   "vAvant1600": 434.8,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000215,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 445.2,
+   "vPalier": 359.5,
+   "vAvant1600": 436.3,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000301,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 487.5,
+   "vPalier": 359.5,
+   "vAvant1600": 437.5,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000430,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 489.8,
+   "vPalier": 359.5,
+   "vAvant1600": 485,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000602,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 144.1,
+   "vPalier": 359.5,
+   "vAvant1600": 409.9,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "machine",
+   "graine": 7000645,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 127.7,
+   "vPalier": 359.5,
+   "vAvant1600": 375.8,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000000,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 367.5,
+   "vPalier": 359.5,
+   "vAvant1600": 417.5,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000043,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 397.2,
+   "vPalier": 359.5,
+   "vAvant1600": 410.8,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000086,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 316.3,
+   "vPalier": 359.5,
+   "vAvant1600": 369.5,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000129,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 462.9,
+   "vPalier": 359.5,
+   "vAvant1600": 461.5,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000215,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 445.5,
+   "vPalier": 359.5,
+   "vAvant1600": 444.4,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000301,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 199.6,
+   "vPalier": 359.5,
+   "vAvant1600": 367.7,
+   "nitroAvant1600": "2/3"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000430,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 478.8,
+   "vPalier": 359.5,
+   "vAvant1600": 437.4,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000602,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 137.2,
+   "vPalier": 359.5,
+   "vAvant1600": 373.8,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "suit",
+   "graine": 7000645,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 138.2,
+   "vPalier": 359.5,
+   "vAvant1600": 346.4,
+   "nitroAvant1600": "1/1"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000129,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 446.3,
+   "vPalier": 359.5,
+   "vAvant1600": 440.8,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000172,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 433.7,
+   "vPalier": 359.5,
+   "vAvant1600": 438.8,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000258,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 392.9,
+   "vPalier": 359.5,
+   "vAvant1600": 422.8,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000301,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 446.6,
+   "vPalier": 359.5,
+   "vAvant1600": 459.1,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000344,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 499.7,
+   "vPalier": 359.5,
+   "vAvant1600": 408.7,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000387,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 404.4,
+   "vPalier": 359.5,
+   "vAvant1600": 424.6,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000387,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 444.6,
+   "vPalier": 359.5,
+   "vAvant1600": 448.1,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000430,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 401.3,
+   "vPalier": 359.5,
+   "vAvant1600": 422.5,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000602,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 144.1,
+   "vPalier": 359.5,
+   "vAvant1600": 388.6,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "bande-10",
+   "graine": 7000645,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 127.7,
+   "vPalier": 359.5,
+   "vAvant1600": 401,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000215,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 531.7,
+   "vPalier": 359.5,
+   "vAvant1600": 511.4,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000258,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 263.7,
+   "vPalier": 359.5,
+   "vAvant1600": 379.6,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000301,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 265.7,
+   "vPalier": 359.5,
+   "vAvant1600": 331,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000430,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 354.9,
+   "vPalier": 359.5,
+   "vAvant1600": 384.3,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000602,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 144.1,
+   "vPalier": 359.5,
+   "vAvant1600": 409.9,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000602,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 414.9,
+   "vPalier": 359.5,
+   "vAvant1600": 421.6,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "nitro-decor-05",
+   "graine": 7000645,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 127.7,
+   "vPalier": 359.5,
+   "vAvant1600": 375.8,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000086,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 451.4,
+   "vPalier": 359.5,
+   "vAvant1600": 448.8,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000129,
+   "palier": 22,
+   "issue": "coupee",
+   "vEntree": 375,
+   "vPalier": 359.5,
+   "vAvant1600": 413.5,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000301,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 368.9,
+   "vPalier": 359.5,
+   "vAvant1600": 399.1,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000344,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 414.4,
+   "vPalier": 359.5,
+   "vAvant1600": 370.9,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000473,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 275.6,
+   "vPalier": 359.5,
+   "vAvant1600": 331,
+   "nitroAvant1600": "1/3"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000516,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 358.7,
+   "vPalier": 359.5,
+   "vAvant1600": 368.3,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000602,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 144.1,
+   "vPalier": 359.5,
+   "vAvant1600": 328.1,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "nitro-decor-0",
+   "graine": 7000645,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 127.7,
+   "vPalier": 359.5,
+   "vAvant1600": 335,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000301,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 487.5,
+   "vPalier": 359.5,
+   "vAvant1600": 437.5,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000344,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 373.3,
+   "vPalier": 359.5,
+   "vAvant1600": 417.2,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000387,
+   "palier": 22,
+   "issue": "morte-S",
+   "vEntree": 430,
+   "vPalier": 359.5,
+   "vAvant1600": 449.3,
+   "nitroAvant1600": "1/2"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000430,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 488.8,
+   "vPalier": 359.5,
+   "vAvant1600": 482.1,
+   "nitroAvant1600": "0/2"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000559,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 436.3,
+   "vPalier": 359.5,
+   "vAvant1600": 448.8,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000602,
+   "palier": 22,
+   "issue": "morte-ailleurs",
+   "vEntree": 198.2,
+   "vPalier": 359.5,
+   "vAvant1600": 381.4,
+   "nitroAvant1600": "0/1"
+  },
+  {
+   "pilote": "sans-racc",
+   "graine": 7000645,
+   "palier": 22,
+   "issue": "traversee",
+   "vEntree": 153.9,
+   "vPalier": 359.5,
+   "vAvant1600": 367,
+   "nitroAvant1600": "0/1"
+  }
+ ],
+ "naturel": [
+  {
+   "graine": 6000037,
+   "route": 9,
+   "palier": 30,
+   "issue": "morte-S",
+   "v1000": 1.08,
+   "v1500": 1.13,
+   "vmaxS": 1.14,
+   "nitro": "0/13",
+   "sommets": [
+    [
+     1692,
+     22
+    ]
+   ]
+  },
+  {
+   "graine": 6000481,
+   "route": 11,
+   "palier": 30,
+   "issue": "morte-S",
+   "v1000": 1.2,
+   "v1500": 1.24,
+   "vmaxS": 1.27,
+   "nitro": "0/11",
+   "sommets": [
+    [
+     1103,
+     8
+    ],
+    [
+     1316,
+     18
+    ],
+    [
+     1638,
+     -25
+    ],
+    [
+     1859,
+     -3
+    ]
+   ]
+  },
+  {
+   "graine": 6000518,
+   "route": 8,
+   "palier": 29,
+   "issue": "passe",
+   "v1000": 1.26,
+   "v1500": 1.22,
+   "vmaxS": 1.22,
+   "nitro": "0/12",
+   "sommets": [
+    [
+     1068,
+     12
+    ],
+    [
+     1122,
+     10
+    ],
+    [
+     1546,
+     26
+    ],
+    [
+     1799,
+     -25
+    ],
+    [
+     2098,
+     23
+    ]
+   ]
+  },
+  {
+   "graine": 6000740,
+   "route": 4,
+   "palier": 22,
+   "issue": "passe",
+   "v1000": 1.34,
+   "v1500": 1.57,
+   "vmaxS": 1.61,
+   "nitro": "1/12",
+   "sommets": [
+    [
+     1253,
+     24
+    ],
+    [
+     1671,
+     -18
+    ],
+    [
+     1834,
+     25
+    ]
+   ]
+  },
+  {
+   "graine": 6000814,
+   "route": 6,
+   "palier": 28,
+   "issue": "morte-S",
+   "v1000": 1.12,
+   "v1500": 1.22,
+   "vmaxS": 1.51,
+   "nitro": "0/13",
+   "sommets": [
+    [
+     1049,
+     15
+    ],
+    [
+     1194,
+     10
+    ],
+    [
+     1343,
+     14
+    ],
+    [
+     1594,
+     -24
+    ],
+    [
+     1901,
+     27
+    ],
+    [
+     2058,
+     -9
+    ],
+    [
+     2158,
+     4
+    ],
+    [
+     2409,
+     -9
+    ]
+   ]
+  },
+  {
+   "graine": 6000888,
+   "route": 10,
+   "palier": 30,
+   "issue": "passe",
+   "v1000": 1.17,
+   "v1500": 1.23,
+   "vmaxS": 1.27,
+   "nitro": "0/11",
+   "sommets": [
+    [
+     1094,
+     -12
+    ],
+    [
+     1304,
+     -20
+    ],
+    [
+     1683,
+     26
+    ],
+    [
+     1890,
+     -15
+    ],
+    [
+     2160,
+     22
+    ],
+    [
+     2492,
+     -15
+    ]
+   ]
+  },
+  {
+   "graine": 6000925,
+   "route": 8,
+   "palier": 30,
+   "issue": "morte-S",
+   "v1000": 1.19,
+   "v1500": 1.23,
+   "vmaxS": 1.24,
+   "nitro": "0/11",
+   "sommets": [
+    [
+     1512,
+     27
+    ]
+   ]
+  },
+  {
+   "graine": 6001036,
+   "route": 6,
+   "palier": 21,
+   "issue": "passe",
+   "v1000": 1.34,
+   "v1500": 1.29,
+   "vmaxS": 1.35,
+   "nitro": "3/15",
+   "sommets": [
+    [
+     1267,
+     -18
+    ],
+    [
+     1532,
+     11
+    ],
+    [
+     1762,
+     -12
+    ],
+    [
+     2115,
+     20
+    ],
+    [
+     2268,
+     19
+    ],
+    [
+     2380,
+     17
+    ],
+    [
+     2417,
+     18
+    ],
+    [
+     2454,
+     17
+    ]
+   ]
+  },
+  {
+   "graine": 6001147,
+   "route": 5,
+   "palier": 22,
+   "issue": "passe",
+   "v1000": 2.36,
+   "v1500": 2.13,
+   "vmaxS": 2.16,
+   "nitro": "24/36",
+   "sommets": [
+    [
+     1425,
+     -27
+    ],
+    [
+     1621,
+     -5
+    ],
+    [
+     1853,
+     5
+    ],
+    [
+     1975,
+     4
+    ],
+    [
+     2176,
+     20
+    ],
+    [
+     2394,
+     14
+    ]
+   ]
+  },
+  {
+   "graine": 6001184,
+   "route": 8,
+   "palier": 30,
+   "issue": "morte-S",
+   "v1000": 1.24,
+   "v1500": 1.26,
+   "vmaxS": 1.26,
+   "nitro": "0/11",
+   "sommets": [
+    [
+     1513,
+     -25
+    ],
+    [
+     1731,
+     22
+    ],
+    [
+     1957,
+     14
+    ],
+    [
+     2155,
+     3
+    ],
+    [
+     2346,
+     14
+    ]
+   ]
+  },
+  {
+   "graine": 6001258,
+   "route": 8,
+   "palier": 30,
+   "issue": "passe",
+   "v1000": 1.25,
+   "v1500": 1.26,
+   "vmaxS": 1.27,
+   "nitro": "0/11",
+   "sommets": [
+    [
+     1127,
+     11
+    ],
+    [
+     1237,
+     9
+    ],
+    [
+     1347,
+     10
+    ],
+    [
+     1566,
+     -21
+    ],
+    [
+     1937,
+     10
+    ],
+    [
+     2164,
+     -16
+    ],
+    [
+     2465,
+     12
+    ]
+   ]
+  },
+  {
+   "graine": 6001480,
+   "route": 6,
+   "palier": 30,
+   "issue": "passe",
+   "v1000": 1.17,
+   "v1500": 1.23,
+   "vmaxS": 1.32,
+   "nitro": "0/11",
+   "sommets": [
+    [
+     1228,
+     -6
+    ],
+    [
+     1387,
+     -4
+    ],
+    [
+     1602,
+     -20
+    ],
+    [
+     1873,
+     9
+    ]
+   ]
+  },
+  {
+   "graine": 6001554,
+   "route": 5,
+   "palier": 21,
+   "issue": "passe",
+   "v1000": 1.34,
+   "v1500": 1.36,
+   "vmaxS": 1.36,
+   "nitro": "1/15",
+   "sommets": [
+    [
+     1277,
+     -20
+    ],
+    [
+     1517,
+     7
+    ],
+    [
+     1754,
+     -21
+    ],
+    [
+     2024,
+     14
+    ],
+    [
+     2224,
+     12
+    ]
+   ]
+  }
+ ]
+}

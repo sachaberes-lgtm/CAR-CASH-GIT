@@ -1,0 +1,46 @@
+RECOMPTE DE LA SESSION PRINCIPALE (sans les scripts de l'agent)
+JOUEURS au clavier : 16 parties, 49.1 min (fin.t), 48.9 min comptees par map
+  raccourcis 167 (3.42 /min) ; maps interdites 95 en 24.9 min (3.81 /min) ; maps permises 72 en 24.0 min (3.01 /min)
+  morts en vol 17 (0.35 /min) ; figures payees 241 (4.91 /min)
+    canyon     5.9 min     9 raccourcis (1.5 /min)    4 morts en vol  26 vols
+    espace    11.2 min    22 raccourcis (2.0 /min)    1 morts en vol  84 vols
+    grotte     9.3 min    47 raccourcis (5.1 /min)    3 morts en vol  83 vols
+    jade       9.7 min    39 raccourcis (4.0 /min)    3 morts en vol  94 vols
+    nuages     7.0 min    26 raccourcis (3.7 /min)    2 morts en vol  55 vols
+    ville      5.7 min    24 raccourcis (4.2 /min)    4 morts en vol  54 vols
+TEMOIN : 48 parties, 98.7 min (fin.t), 98.6 min comptees par map
+  raccourcis 76 (0.77 /min) ; maps interdites 27 en 51.8 min (0.52 /min) ; maps permises 49 en 46.7 min (1.05 /min)
+  morts en vol 54 (0.55 /min) ; figures payees 227 (2.30 /min)
+    canyon     5.7 min     2 raccourcis (0.3 /min)    7 morts en vol  29 vols
+    espace    22.0 min     6 raccourcis (0.3 /min)    4 morts en vol  116 vols
+    grotte    23.3 min    18 raccourcis (0.8 /min)   19 morts en vol  105 vols
+    jade      22.8 min     7 raccourcis (0.3 /min)    4 morts en vol  113 vols
+    nuages    11.6 min    23 raccourcis (2.0 /min)    4 morts en vol  71 vols
+    ville     13.1 min    20 raccourcis (1.5 /min)   16 morts en vol  112 vols
+MAIN MACHINE : 48 parties, 224.9 min (fin.t), 224.4 min comptees par map
+  raccourcis 218 (0.97 /min) ; maps interdites 50 en 133.3 min (0.38 /min) ; maps permises 168 en 91.1 min (1.84 /min)
+  morts en vol 86 (0.38 /min) ; figures payees 477 (2.12 /min)
+    canyon    31.8 min     8 raccourcis (0.3 /min)   23 morts en vol  104 vols
+    espace    38.1 min    28 raccourcis (0.7 /min)    7 morts en vol  166 vols
+    grotte    51.6 min    10 raccourcis (0.2 /min)   24 morts en vol  188 vols
+    jade      49.9 min    32 raccourcis (0.6 /min)    5 morts en vol  234 vols
+    nuages    30.2 min    74 raccourcis (2.4 /min)    4 morts en vol  220 vols
+    ville     22.8 min    66 raccourcis (2.9 /min)   23 morts en vol  191 vols
+PILOTE ennui : 48 parties, 94.3 min (fin.t), 94.2 min comptees par map
+  raccourcis 80 (0.85 /min) ; maps interdites 30 en 48.7 min (0.62 /min) ; maps permises 50 en 45.5 min (1.10 /min)
+  morts en vol 55 (0.58 /min) ; figures payees 234 (2.48 /min)
+    canyon     6.0 min     2 raccourcis (0.3 /min)    9 morts en vol  34 vols
+    espace    22.2 min    10 raccourcis (0.5 /min)    5 morts en vol  151 vols
+    grotte    23.4 min    24 raccourcis (1.0 /min)   15 morts en vol  120 vols
+    jade      19.3 min     4 raccourcis (0.2 /min)    6 morts en vol  88 vols
+    nuages    11.0 min    21 raccourcis (1.9 /min)    3 morts en vol  67 vols
+    ville     12.3 min    19 raccourcis (1.5 /min)   17 morts en vol  89 vols
+PILOTE flow : 48 parties, 102.4 min (fin.t), 102.3 min comptees par map
+  raccourcis 80 (0.78 /min) ; maps interdites 30 en 52.9 min (0.57 /min) ; maps permises 50 en 49.3 min (1.01 /min)
+  morts en vol 54 (0.53 /min) ; figures payees 260 (2.54 /min)
+    canyon     5.7 min     2 raccourcis (0.3 /min)    7 morts en vol  29 vols
+    espace    22.2 min     5 raccourcis (0.2 /min)    1 morts en vol  120 vols
+    grotte    24.1 min    20 raccourcis (0.8 /min)   18 morts en vol  109 vols
+    jade      23.0 min     8 raccourcis (0.3 /min)    5 morts en vol  114 vols
+    nuages    13.3 min    22 raccourcis (1.7 /min)    5 morts en vol  92 vols
+    ville     13.9 min    23 raccourcis (1.7 /min)   18 morts en vol  115 vols

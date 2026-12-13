@@ -1,0 +1,46 @@
+2026-12-01T11:10:25.995Z 32 epreuve(s) a jouer, 3 a la fois
+2026-12-01T11:13:12.073Z sans-orbe@7000000 : 27 s au palier, lave a s=11748 (route 1)
+2026-12-01T11:14:03.053Z plafond-13@7000000 : 60 s au palier, roche a s=8398 (route 2)
+2026-12-01T11:14:07.877Z discipline-13@7000000 : 60 s au palier, roche a s=8398 (route 2)
+2026-12-01T11:15:39.562Z sans-orbe@7000043 : 16 s au palier, roche a s=6542 (route 1)
+2026-12-01T11:15:53.226Z plafond-13@7000043 : 21 s au palier, roche a s=7017 (route 1)
+2026-12-01T11:17:04.350Z discipline-13@7000043 : 19 s au palier, roche a s=7251 (route 1)
+2026-12-01T11:18:17.862Z discipline-11@7000000 : 70 s au palier, roche a s=2264 (route 3)
+2026-12-01T11:18:46.334Z discipline-11@7000043 : 52 s au palier, roche a s=3329 (route 2)
+2026-12-01T11:19:12.246Z sans-orbe@7000086 : 28 s au palier, lave a s=10618 (route 1)
+2026-12-01T11:20:42.892Z discipline-13@7000086 : 9 s au palier, roche a s=3642 (route 1)
+2026-12-01T11:20:48.511Z plafond-13@7000086 : 6 s au palier, roche a s=1907 (route 1)
+2026-12-01T11:22:44.001Z sans-orbe@7000129 : 14 s au palier, roche a s=5998 (route 1)
+2026-12-01T11:22:50.837Z plafond-13@7000129 : 6 s au palier, roche a s=2065 (route 1)
+2026-12-01T11:23:19.827Z discipline-11@7000086 : 71 s au palier, roche a s=2437 (route 3)
+2026-12-01T11:24:32.538Z sans-orbe@7000172 : 31 s au palier, roche a s=13364 (route 1)
+2026-12-01T11:24:46.099Z discipline-13@7000129 : 6 s au palier, roche a s=2065 (route 1)
+2026-12-01T11:26:18.154Z plafond-13@7000172 : 21 s au palier, roche a s=8646 (route 1)
+2026-12-01T11:26:29.022Z discipline-13@7000172 : 21 s au palier, roche a s=8646 (route 1)
+2026-12-01T11:26:36.288Z discipline-11@7000172 : ECHEC code 0
+2026-12-01T11:28:03.187Z sans-orbe@7000215 : 5 s au palier, roche a s=2093 (route 1)
+2026-12-01T11:28:12.661Z plafond-13@7000215 : 5 s au palier, roche a s=2093 (route 1)
+2026-12-01T11:28:48.977Z discipline-11@7000129 : 119 s au palier, roche a s=1800 (route 4)
+2026-12-01T11:29:39.509Z discipline-13@7000215 : 5 s au palier, roche a s=2093 (route 1)
+2026-12-01T11:29:47.972Z discipline-11@7000215 : 5 s au palier, roche a s=2022 (route 1)
+2026-12-01T11:31:15.040Z plafond-13@7000258 : 13 s au palier, roche a s=6218 (route 1)
+2026-12-01T11:31:19.022Z discipline-13@7000258 : 14 s au palier, roche a s=6224 (route 1)
+2026-12-01T11:32:46.266Z discipline-11@7000258 : 16 s au palier, roche a s=6571 (route 1)
+2026-12-01T11:34:10.234Z sans-orbe@7000258 : 110 s au palier, eau a s=8305 (route 4)
+2026-12-01T11:34:53.272Z sans-orbe@7000301 : 50 s au palier, roche a s=5454 (route 2)
+2026-12-01T11:36:10.304Z plafond-13@7000301 : 47 s au palier, roche a s=5397 (route 2)
+2026-12-01T11:36:42.120Z discipline-11@7000301 : 41 s au palier, roche a s=11567 (route 1)
+2026-12-01T11:37:18.192Z discipline-13@7000301 : 47 s au palier, roche a s=5397 (route 2)
+2026-12-01T11:37:18.192Z fini
+sans-orbe    8 epreuves ; 8 morts en 4,69 min = 1,71 mort/min (vie 35 s) ; i 0-7 : 1,71 ; i 8-15 : ? ; 1res mines passees 7 sur 8 ; vitesse 448 m/s
+             contre champion sur les 8 memes graines : 1,71 contre 1,70 mort/min, rapport 1,00 ; p (moins de morts) = 0.5995 ; p (plus de morts) = 0.5968
+             0:27s@11748 1:16s@6542 2:28s@10618 3:14s@5998 4:31s@13364 5:5s@2093 6:110s@8305(r4) 7:50s@5454(r2)
+plafond-13   8 epreuves ; 8 morts en 2,96 min = 2,70 mort/min (vie 22 s) ; i 0-7 : 2,70 ; i 8-15 : ? ; 1res mines passees 5 sur 8 ; vitesse 413 m/s
+             contre champion sur les 8 memes graines : 2,70 contre 1,70 mort/min, rapport 1,58 ; p (moins de morts) = 0.8809 ; p (plus de morts) = 0.2483
+             0:60s@8398(r2) 1:21s@7017 2:6s@1907 3:6s@2065 4:21s@8646 5:5s@2093 6:13s@6218 7:47s@5397(r2)
+discipline-13 8 epreuves ; 8 morts en 2,99 min = 2,67 mort/min (vie 22 s) ; i 0-7 : 2,67 ; i 8-15 : ? ; 1res mines passees 6 sur 8 ; vitesse 404 m/s
+             contre champion sur les 8 memes graines : 2,67 contre 1,70 mort/min, rapport 1,57 ; p (moins de morts) = 0.8771 ; p (plus de morts) = 0.2542
+             0:60s@8398(r2) 1:19s@7251 2:9s@3642 3:6s@2065 4:21s@8646 5:5s@2093 6:14s@6224 7:47s@5397(r2)
+discipline-11 7 epreuves ; 7 morts en 6,24 min = 1,12 mort/min (vie 53 s) ; i 0-7 : 1,12 ; i 8-15 : ? ; 1res mines passees 6 sur 7 ; vitesse 428 m/s
+             contre champion sur les 7 memes graines : 1,12 contre 2,34 mort/min, rapport 0,48 ; p (moins de morts) = 0.1327 ; p (plus de morts) = 0.9506
+             0:70s@2264(r3) 1:52s@3329(r2) 2:71s@2437(r3) 3:119s@1800(r4) 5:5s@2022 6:16s@6571 7:41s@11567

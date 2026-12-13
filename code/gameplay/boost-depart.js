@@ -134,7 +134,7 @@ function fireLaunchBoost(){
   // classe `.on` et le MÊME minuteur — un flash sans le mot, ou le mot sans le flash, ferait deux
   // demi-effets au lieu d'un seul coup net.
   const ll9=$('launchLogo'),lg9=$('launchGlow');
-  if(ll9){relanceAnim(ll9,'on');try{sfx('depart.logo',{vol:-4});}catch(e){}} /* (console de son) le logo CLAQUE : sub + accord d'or — (2026-10-16) −4 dB : il remettait un coup de sub juste après le piqué */
+  if(ll9){relanceAnim(ll9,'on');try{if(!MULTI.on)sfx('depart.logo',{vol:-4});}catch(e){}} /* (2026-12-13, les sons entre le solo et le multi) PAS en course à plusieurs : la partie y « démarre » au chargement de la piste, tenue en pause jusqu'au GO — le logo claquait (sub + accord) 20 s avant le départ, sous l'écran de chargement ; le GO du multi a ses sons (multi/multi-depart-sons.js) */ /* (console de son) le logo CLAQUE : sub + accord d'or — (2026-10-16) −4 dB : il remettait un coup de sub juste après le piqué */
   if(lg9)relanceAnim(lg9,'on');
   clearTimeout(fireLaunchBoost._t);fireLaunchBoost._t=setTimeout(function(){
     if(ll9)ll9.classList.remove('on');if(lg9)lg9.classList.remove('on');

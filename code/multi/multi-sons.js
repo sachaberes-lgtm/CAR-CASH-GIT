@@ -305,6 +305,17 @@
     souffle(t,.3,N.froisse*.45,'highpass',2500,7000,.7,.004,S.out);
     for(let k=0;k<n;k++)ton(t+.14+k*.11+(k%3)*.02,'sine',POD_G[k],POD_G[k]*.99,.17,N.tinte*.5*(1-k/(n*1.7)),.002,0,bus(POD_P[k&3]));
   };
+  /* (2026-12-13 soir) LE PODIUM REFAIT (multi-podium.js : seulement quand je gagne, P.T = blocs à 0,8 / 2,2 / 4,2 s, plan large à 7,4 s, fin à 10 s) : l'écart jusqu'au
+     bloc suivant est lu dans son rythme, et ses FEUX D'ARTIFICE ont leur son — il tire une gerbe toutes les 0,7 s de 0,5 s après le bloc du 1er jusqu'à 1 s avant la
+     fin, sans l'annoncer : un « pof » sourd et lointain puis son crépitement, à gauche, à droite, écrits d'avance sur l'horloge audio (un toucher qui passe le
+     podium les coupe avec le reste : coupeVifs). Les trois premiers passent sous la fanfare de la victoire, à mi-voix. */
+  const podT=function(){ try{ const T=MULTI.PODIUM&&MULTI.PODIUM.T; if(T&&T.b1>T.b2&&T.b2>T.b3&&T.fin>T.b1)return T; }catch(e){} return {b3:.8,b2:2.2,b1:4.2,large:7.4,fin:10}; };
+  const podEcart=function(r){ const T=podT(); return r===3?T.b2-T.b3:T.b1-T.b2; };
+  const podFeux=function(){
+    const T=podT(), t0=S.ac.currentTime+.5, n=Math.max(0,Math.min(allege()?4:7,Math.floor((T.fin-1-T.b1-.5)/.7)+1)), pas=allege()?1.4:.7;
+    for(let k=0;k<n;k++){ const t=t0+k*pas, v=k<3?.5:1, d=bus(POD_P[(k*3+1)&3]), h=[1,1.19,.89,1.33,1.06,.94,1.26][k%7];
+      ton(t,'sine',150*h,52*h,.2,N.coup*.3*v,.004,0,d); souffle(t+.05,.5,N.froisse*.3*v,'highpass',2400*h,6500,.8,.01,d); }
+  };
   const podLarge=function(){ const t=S.ac.currentTime+.01; souffle(t,.9,N.spect,'bandpass',1700,260,.8,.3,S.out); };
   /* le podium se ferme (fini, ou passé d'un toucher) : ce qui sonnait encore s'efface en 60 ms, ce qui était prévu plus tard ne part pas */
   const coupeVifs=function(){ try{ if(!S.out||!S.vifs.length)return; const t=S.ac.currentTime, g=S.out.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0,t,.012); for(const x of S.vifs)try{ x.stop(t+.07); }catch(e){} g.setTargetAtTime(1,t+.08,.01); }catch(e){} };
@@ -318,11 +329,13 @@
     }else if(et==='monte'){ if(pret())podMonte(r===1?1.1:.9,r===1); }
     else if(et==='bloc'){
       clearTimeout(S.podT); S.podT=0;
-      /* le bloc suivant sort ~1,6 s (le 2e) ou ~1,8 s (le 1er) plus tard : son grondement part un peu avant, et c'est son choc qui le coupe */
-      if(r>1&&Pd.on)S.podT=setTimeout(function(){ S.podT=0; try{ if(S.pod.on&&pret())podMonte(r===2?1.1:.9,r===2); }catch(e){ rate(e); } },r===2?1250:1150);
+      /* le bloc suivant sort plus tard (le rythme du podium : MULTI.PODIUM.T — 1,4 s jusqu'au 2e, 2 s jusqu'au 1er) : son grondement part 0,45 s (0,6 s pour le 1er)
+         avant, et c'est son choc qui le coupe */
+      if(r>1&&Pd.on){ const ec=podEcart(r); S.podT=setTimeout(function(){ S.podT=0; try{ if(S.pod.on&&pret())podMonte(r===2?1.1:.9,r===2); }catch(e){ rate(e); } },Math.max(200,Math.round((ec-(r===2?.6:.45))*1000))); }
       if(!pret())return;
       podBloc(r,r===1);
       if(Pd.on&&!Pd.sonne&&r>0&&r===Pd.place&&finType(Pd.place,Pd.n)!=='termine'){ Pd.sonne=true; fin(Pd.place,.16,Pd.n); } /* MON bloc : ma fanfare */
+      if(r===1&&Pd.on)podFeux(); /* les feux d'artifice de la victoire */
     }else if(et==='confettis'){ if(pret())podConfettis(); }
     else if(et==='large'){
       if(!pret())return;
@@ -375,6 +388,7 @@
   };
 
   /* ----- CE QUE LE JEU DIT (MULTI.appel) : chaque événement est noté, puis sonne si le son est prêt ----- */
+  const grilleCoupe=function(){ try{ if(MULTI.D&&typeof MULTI.D.son==='function')MULTI.D.son('coupe'); }catch(e){} };
   const evenement=function(n,a){
     if(n==='choc'){
       const o=a||{}; note('choc',(o.genre||'')+' '+(o.role||'')+' '+(o.intensite!=null?o.intensite:''));
@@ -398,9 +412,10 @@
       try{ if(S.ac)taire(); }catch(e){}
       let dl=0; try{ const E=MULTI.E; if(E&&E.verdictA)dl=Math.max(0,E.verdictA+1800-Date.now())/1000; }catch(e){}
       S.finRang=rang; S.finN=nC;
-      if(typeof MULTI.podiumPuis==='function'&&nC>=2){
+      if(typeof MULTI.podiumPuis==='function'&&nC>=2&&rang===1){
         /* (2026-12-13) LE PODIUM vient d'abord (après le verdict) : la fanfare l'attend — elle sonnera sur mon bloc. Le secours : si aucun podium ne s'est
-           ouvert 2,5 s après le moment prévu (pas de WebGL…), elle part quand même */
+           ouvert 2,5 s après le moment prévu (pas de WebGL…), elle part quand même. (2026-12-13 soir) Le podium ne se joue plus que QUAND JE GAGNE
+           (multi-podium.js refait) : perdu, la fin sonne tout de suite avec le classement, comme avant le podium — elle n'attend plus 2,5 s un podium qui ne vient pas */
         S.finAttend=true; S.finDeja=false; S.pod.sonne=false; clearTimeout(S.finT);
         S.finT=setTimeout(function(){ S.finT=0; try{ if(S.finAttend&&!S.pod.on){ S.finAttend=false; S.finDeja=true; note('fin:secours'); if(pret())fin(S.finRang,0,S.finN); } }catch(e){ rate(e); } },dl*1000+2500);
         return;
@@ -413,7 +428,8 @@
       const m=a||{}, nb=m.joueurs?m.joueurs.length:0, att=m.phase==='attente';
       if(att&&S.nJ>0&&nb>S.nJ){ note('joueur',nb); if(pret())joueur(nb); }
       S.nJ=att?nb:0;
-    }else if(n==='chargement'){ tempo(true); note('lancement'); recherche(false); S.nJ=0; S.coupSec=-1; clearTimeout(S.finT); S.finT=0; S.finAttend=false; S.pod.on=false; chauffeBanque(); if(pret())lancement(); }
+    }else if(n==='chargement'){ MULTI.sonSolo=false; tempo(true); note('lancement'); recherche(false); S.nJ=0; S.coupSec=-1; clearTimeout(S.finT); S.finT=0; S.finAttend=false; S.pod.on=false; chauffeBanque(); if(pret())lancement();
+      try{ if(MULTI.D&&typeof MULTI.D.son==='function')MULTI.D.son('moteurs'); }catch(e){} } /* (2026-12-13) la grille démarre et chauffe pendant que la piste se bâtit (multi-depart-sons.js) */
     /* (13/12/2026, pistes SURVIVANT 7, 33, 35, 42, 45, 22) les retours des moments clés */
     else if(n==='place'){ note('place',a); if(pret()&&enVie())banque((a|0)>0?'flow.1':'flow.perdu',{vol:(a|0)>0?-5:-9}); }
     else if(n==='plusDernier'){ note('plusDernier'); if(pret())banque('ui.ok',{vol:-3}); try{ hap(12); }catch(e){} }
@@ -421,8 +437,8 @@
     else if(n==='chanceMu'){ note('chanceMu'); if(pret())banque('triade.renait',{vol:-4}); }
     else if(n==='aspiration'){ note('aspiration'); if(pret())banque('plus.vite',{vol:-10}); }
     else if(n==='emote'){ note('emote',a&&a.k); if(pret())banque('ui.bip',{vol:-12}); }
-    else if(n==='annule'){ note('annule'); recherche(false); S.nJ=0; if(pret())banque('ui.retour',{vol:-3}); }
-    else if(n==='erreur'||n==='perdu'){ note('erreur',a||''); recherche(false); if(pret())banque('ui.erreur',{vol:-2}); }
+    else if(n==='annule'){ note('annule'); recherche(false); S.nJ=0; grilleCoupe(); if(pret())banque('ui.retour',{vol:-3}); }
+    else if(n==='erreur'||n==='perdu'){ if(n==='perdu')try{ MULTI.sonSolo=!!(started&&!gameOver); }catch(e){} /* (2026-12-13) « ta partie continue en solo » : l'écran de mort du solo reparle (multiCache, gameplay/frole-contrats.js) */ note('erreur',a||''); recherche(false); grilleCoupe(); if(pret())banque('ui.erreur',{vol:-2}); }
   };
 
   /* ===== LA MUSIQUE MONTE (13/12/2026, pistes SURVIVANT 35 : « tempo plus rapide à 4, encore à 2 ») =====

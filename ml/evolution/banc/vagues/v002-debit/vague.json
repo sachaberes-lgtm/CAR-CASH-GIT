@@ -1,0 +1,18 @@
+{
+ "format": "banc-vague-1",
+ "numero": 2,
+ "nom": "v002-debit",
+ "question": "Les cinq reglages tires de l etude des pieces du 28/11 (nitro-sol, vise-large, racc-fermes, fig3, nitro-decor) font-ils ramasser plus de pieces par minute a c0025, sans le faire mourir plus tot ? Chaque bras est juge sur le debit (pieces de la course / survie x 60), avec une garde lue par le banc : sa survie moyenne ne doit pas perdre plus de 10 s sur le temoin. Limite connue et ecrite avant de jouer : le debit d une course grandit avec sa duree (toute partie commence lentement ; les six parties de Sacha du 28/11 le montrent), donc un bras qui fait vivre plus longtemps peut gagner du debit sans ramasser mieux a temps egal : un net ici se relit sur le palier et sur la survie avant toute suite.",
+ "temoin": "c0025",
+ "tmax": 900,
+ "carte": null,
+ "fixes": {},
+ "plan": { "premier": 24, "pas": 24, "plafond": 192, "alpha": 0.05, "futilite": 0.5, "fMin": 0.1 },
+ "bras": [
+  { "nom": "nitro-sol",   "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 10 } ] },
+  { "nom": "vise-large",  "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 10 } ] },
+  { "nom": "racc-fermes", "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 10 } ] },
+  { "nom": "fig3",        "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 10 } ] },
+  { "nom": "nitro-decor", "critere": { "type": "debit", "sens": "haut" }, "gardes": [ { "type": "survie", "sens": "haut", "pasPire": 10 } ] }
+ ]
+}

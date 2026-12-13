@@ -1,0 +1,228 @@
+{
+ "nom": "machine",
+ "dossier": "ml/ecurie/etude/echelle-de-bots/handicap-essai/parties/machine",
+ "courses": 48,
+ "morts": 86,
+ "tranches": {
+  "30": [
+   {
+    "carte": "espace",
+    "minutes": 3.14,
+    "morts": 1,
+    "morts_par_min": 0.32,
+    "causes": {
+     "vide": 1
+    }
+   },
+   {
+    "carte": "jade",
+    "minutes": 3.12,
+    "morts": 2,
+    "morts_par_min": 0.64,
+    "causes": {
+     "vide": 2
+    }
+   },
+   {
+    "carte": "canyon",
+    "minutes": 2.53,
+    "morts": 9,
+    "morts_par_min": 3.56,
+    "causes": {
+     "paroi": 9
+    }
+   },
+   {
+    "carte": "ville",
+    "minutes": 1.79,
+    "morts": 0,
+    "morts_par_min": 0,
+    "causes": {}
+   },
+   {
+    "carte": "grotte",
+    "minutes": 1.47,
+    "morts": 10,
+    "morts_par_min": 6.82,
+    "causes": {
+     "roche": 9,
+     "lave": 1
+    }
+   },
+   {
+    "carte": "nuages",
+    "minutes": 1.2,
+    "morts": 0,
+    "morts_par_min": 0,
+    "causes": {}
+   }
+  ],
+  "1-9": [
+   {
+    "carte": "grotte",
+    "minutes": 26.24,
+    "morts": 0,
+    "morts_par_min": 0,
+    "causes": {}
+   },
+   {
+    "carte": "jade",
+    "minutes": 19.6,
+    "morts": 0,
+    "morts_par_min": 0,
+    "causes": {}
+   },
+   {
+    "carte": "espace",
+    "minutes": 17.61,
+    "morts": 0,
+    "morts_par_min": 0,
+    "causes": {}
+   },
+   {
+    "carte": "nuages",
+    "minutes": 13.84,
+    "morts": 0,
+    "morts_par_min": 0,
+    "causes": {}
+   },
+   {
+    "carte": "canyon",
+    "minutes": 11.83,
+    "morts": 0,
+    "morts_par_min": 0,
+    "causes": {}
+   },
+   {
+    "carte": "ville",
+    "minutes": 9.01,
+    "morts": 6,
+    "morts_par_min": 0.67,
+    "causes": {
+     "tour": 5,
+     "vide": 1
+    }
+   }
+  ],
+  "10-20": [
+   {
+    "carte": "jade",
+    "minutes": 17.71,
+    "morts": 1,
+    "morts_par_min": 0.06,
+    "causes": {
+     "vide": 1
+    }
+   },
+   {
+    "carte": "grotte",
+    "minutes": 16.29,
+    "morts": 3,
+    "morts_par_min": 0.18,
+    "causes": {
+     "roche": 3
+    }
+   },
+   {
+    "carte": "canyon",
+    "minutes": 14.04,
+    "morts": 5,
+    "morts_par_min": 0.36,
+    "causes": {
+     "paroi": 5
+    }
+   },
+   {
+    "carte": "espace",
+    "minutes": 11.92,
+    "morts": 2,
+    "morts_par_min": 0.17,
+    "causes": {
+     "air": 2
+    }
+   },
+   {
+    "carte": "nuages",
+    "minutes": 10.91,
+    "morts": 3,
+    "morts_par_min": 0.27,
+    "causes": {
+     "vide": 3
+    }
+   },
+   {
+    "carte": "ville",
+    "minutes": 8.29,
+    "morts": 10,
+    "morts_par_min": 1.21,
+    "causes": {
+     "tour": 9,
+     "vide": 1
+    }
+   }
+  ],
+  "21-29": [
+   {
+    "carte": "jade",
+    "minutes": 9.58,
+    "morts": 2,
+    "morts_par_min": 0.21,
+    "causes": {
+     "pic": 1,
+     "air": 1
+    }
+   },
+   {
+    "carte": "grotte",
+    "minutes": 7.7,
+    "morts": 11,
+    "morts_par_min": 1.43,
+    "causes": {
+     "roche": 8,
+     "air": 1,
+     "vide": 1,
+     "eau": 1
+    }
+   },
+   {
+    "carte": "espace",
+    "minutes": 5.52,
+    "morts": 4,
+    "morts_par_min": 0.73,
+    "causes": {
+     "air": 3,
+     "vide": 1
+    }
+   },
+   {
+    "carte": "nuages",
+    "minutes": 4.36,
+    "morts": 1,
+    "morts_par_min": 0.23,
+    "causes": {
+     "vide": 1
+    }
+   },
+   {
+    "carte": "ville",
+    "minutes": 3.8,
+    "morts": 7,
+    "morts_par_min": 1.84,
+    "causes": {
+     "tour": 3,
+     "air": 4
+    }
+   },
+   {
+    "carte": "canyon",
+    "minutes": 3.44,
+    "morts": 9,
+    "morts_par_min": 2.61,
+    "causes": {
+     "paroi": 8,
+     "canyon": 1
+    }
+   }
+  ]
+ }
+}

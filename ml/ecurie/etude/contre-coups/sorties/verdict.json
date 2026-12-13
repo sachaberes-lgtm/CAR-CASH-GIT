@@ -1,0 +1,144 @@
+{
+ "pilotes": {
+  "copie-15": {
+   "graines": 48,
+   "complet": true,
+   "travers": {
+    "pilote": 7.51,
+    "temoin": 11.93,
+    "difference": -4.42,
+    "ic99": [
+     -5.77,
+     -3.1
+    ],
+    "verdict": "LA REGLE REDUIT LE TRAVERS"
+   },
+   "contresJournal": {
+    "pilote": 27.56,
+    "temoin": 24.89,
+    "difference": 2.67,
+    "ic99": [
+     0.76,
+     4.61
+    ],
+    "verdict": "A BOUGE"
+   },
+   "palier": {
+    "pilote": 8.4,
+    "temoin": 6.9,
+    "difference": 1.5,
+    "ic99": [
+     -0.29,
+     3.38
+    ],
+    "verdict": "ne compte pas"
+   },
+   "main": {
+    "journal": {
+     "pilote": {
+      "coupsParMinSol": 109.84,
+      "dureeMed": 0.15,
+      "ecartMed": 0.2,
+      "contres": 27.56
+     },
+     "temoin": {
+      "coupsParMinSol": 116.23,
+      "dureeMed": 0.15,
+      "ecartMed": 0.2,
+      "contres": 24.89
+     }
+    },
+    "lu": {
+     "pilote": {
+      "coupsParMinSol": 89.69,
+      "dureeMed": 0.25,
+      "ecartMed": 0.19,
+      "contres": 30.97
+     },
+     "temoin": {
+      "coupsParMinSol": 91.49,
+      "dureeMed": 0.25,
+      "ecartMed": 0.17,
+      "contres": 28.65
+     },
+     "sacha": {
+      "contres": 57.2,
+      "dureeMed": 0.228,
+      "coupsParMinSol": 93.53,
+      "ecartMed": 0.21
+     }
+    }
+   }
+  },
+  "copie-30": {
+   "graines": 48,
+   "complet": true,
+   "travers": {
+    "pilote": 7.86,
+    "temoin": 11.93,
+    "difference": -4.07,
+    "ic99": [
+     -6.05,
+     -2.25
+    ],
+    "verdict": "LA REGLE REDUIT LE TRAVERS"
+   },
+   "contresJournal": {
+    "pilote": 30.6,
+    "temoin": 24.89,
+    "difference": 5.72,
+    "ic99": [
+     3.39,
+     8.14
+    ],
+    "verdict": "A BOUGE"
+   },
+   "palier": {
+    "pilote": 6.63,
+    "temoin": 6.9,
+    "difference": -0.27,
+    "ic99": [
+     -1.94,
+     1.54
+    ],
+    "verdict": "ne compte pas"
+   },
+   "main": {
+    "journal": {
+     "pilote": {
+      "coupsParMinSol": 114.53,
+      "dureeMed": 0.15,
+      "ecartMed": 0.2,
+      "contres": 30.6
+     },
+     "temoin": {
+      "coupsParMinSol": 116.23,
+      "dureeMed": 0.15,
+      "ecartMed": 0.2,
+      "contres": 24.89
+     }
+    },
+    "lu": {
+     "pilote": {
+      "coupsParMinSol": 92.19,
+      "dureeMed": 0.25,
+      "ecartMed": 0.18,
+      "contres": 36.12
+     },
+     "temoin": {
+      "coupsParMinSol": 91.49,
+      "dureeMed": 0.25,
+      "ecartMed": 0.17,
+      "contres": 28.65
+     },
+     "sacha": {
+      "contres": 57.2,
+      "dureeMed": 0.228,
+      "coupsParMinSol": 93.53,
+      "ecartMed": 0.21
+     }
+    }
+   }
+  }
+ }
+}
