@@ -1,0 +1,6 @@
+reference : machine refabrique = le fichier de l essai du handicap, octet pour octet ; pilote 9e5db1c8cc40
+avance-douce : genes changes capAvance 0.25 -> 0.08 (ATTENDU) ; lignes du texte changees 52,53
+avance-nulle : genes changes avanceCap 0.25 -> 0 (ATTENDU) ; lignes du texte changees 52,53
+cap-doux : genes changes capAvance 0.25 -> 0.08 ; capLigne 0.3 -> 0.15 (ATTENDU) ; lignes du texte changees 52,53
+cap-vitesse : regle nouvelle, lignes du texte changees 277,284 (le cap voulu, avec son commentaire, et la borne totale) ; pilote 867ecc2be1f1
+RESULTAT : 4 pilotes ecrits dans pilotes/

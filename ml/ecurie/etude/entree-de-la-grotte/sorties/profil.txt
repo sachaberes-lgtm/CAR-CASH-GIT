@@ -1,0 +1,93 @@
+
+=== GROTTE : les 3 premiers km, une case = 100 m (0 a gauche) ===
+
+paliers 1-10 : 130 routes ; premier virage franc apres 600 m : mediane 700 m (min 600, max 900) ; routes sans virage franc avant 3 km : 0
+          0         1 km      2 km      3 km
+p1 fautes .dgGDD...GGGGGGvGGDGGDGGGdDDD@
+p1 fautes .dGGDDdDDvGGDDDdGGG@@@@@@@@@G
+p1 fautes .dgGDD.GGGGGGGGdDGGGDDDDDDDDd.
+p1 fautes .dGGD.DD.GG.dDDD@@@@@@@@GGGGGG
+p1 fautes .dDDgG.GGG.DDGDgGGDGGGGGGGdDDD
+p1 fautes .dDDGG.GGGGGGGG.gGgg@@@@@@@@.d
+p1 fautes .gdDGgGG.DDG.DDgdDDdGGG@@@@@@@
+p1 fautes .gDDGG.DDDDDDDDDD....GGg...DDD
+p1 fautes .gdDGG.DDDDDDDvv.GGGDDD@@@@@@@
+p1 fautes .dDDGGdDDDDDDDDdvGGGDDGGGGG.dd
+p1 fautes .gdDGGDDDDDDDDDGDDDDGGDD.gggg
+p1 fautes .dgGDDDDvGGgD.GGG.dddd@@@@@@@@
+
+paliers 11-20 : 25 routes ; premier virage franc apres 600 m : mediane 700 m (min 600, max 1000) ; routes sans virage franc avant 3 km : 0
+          0         1 km      2 km      3 km
+p11 machin...ddDDGG..DDDDDDDDDDD......GG
+p11 machin...ggDDGGgDDDd.gGGvv...DDDD..v
+p12 fautes...gggGGDD.GGgvvDDDvvvGGGGG..
+p12 machin...gggG.DD.DDDDDDDDDDDDDDDDDD
+p12 machin...gggDDGG.DDDDDDDDDDDDDDGGDDG
+p12 machin...gggGgDDdDDDDd.vgGGvvvDDdGDG
+p12 machin...dddDDGG..GGGGGGGGGGGg..v...
+p12 nitro-...dddGdDDdDDD.vGGGvDDDGGDDDD.
+p12 temoin...dddGdDDdDDD.vGGGvDDDGGDDDD.
+p13 fautes...dddGGDDdgGGGGGG..vDDdv.....
+p13 machin...dddDDgGG.DDDDDDDDDDDD.....
+p13 temoin...dddGGDD..DDDDDDDDDDDD....G
+
+paliers 21-25 : 4 routes ; premier virage franc apres 600 m : mediane 1250 m (min 1200, max 1300) ; routes sans virage franc avant 3 km : 0
+          0         1 km      2 km      3 km
+p21 machin........ddd.DDGGG..GGGGGGGGGGG
+p21 machin........g.g.DDGGG..GGGGGGGGGGG
+p22 machin........g.g.gGGDDD.DDDDDDDDd.
+p22 machin........d.d..GGdDD..gGGGGGGGGG
+
+paliers 26-30 : 9 routes ; premier virage franc apres 600 m : mediane 1600 m (min 1600, max 1600) ; routes sans virage franc avant 3 km : 0
+          0         1 km      2 km      3 km
+p28 machin.............g.dDdGGG.DDDDD..v
+p29 machin..........g....gGGDDD......v.D
+p30 machin..........d..d.gGGDDD..gGGGGG
+p30 machin..........g....dDDGGG.....v.dD
+p30 machin..........d....gGgDDD.DDDDDDd.
+p30 machin...............gGgDDd.GGGGGG..
+p30 machin...............dDdGGg.GGGGGG.
+p30 machin.............g.dDdGGg..GGGGGGG
+p30 machin...............dDdGGg..GGGGGG
+
+=== CANYON : les 3 premiers km, une case = 100 m (0 a gauche) ===
+
+paliers 1-10 : 45 routes ; premier virage franc apres 600 m : mediane 600 m (min 600, max 800) ; routes sans virage franc avant 3 km : 0
+          0         1 km      2 km      3 km
+p1 fautes .vvdddGGGGvDDDDGGDDGGGvvDDGGDD
+p1 fautes .vvgggDDDDvGGGGDDGGvvDDDDDdDDD
+p1 fautes .vvddGGGvdDDvvvDDGGGgDDDDDvvvG
+p1 fautes .vvddGGGDdDDDGGGGvgGGGGGGGgvvv
+p1 insist .vvdddGGGGvDDDDGGDDGGGvvDDGGDD
+p1 insist .vvgggDDDDvGGGGDDGGvvDDDDDdDDD
+p1 insist .vvddGGGvdDDvvvDDGGGgDDDDDvvvG
+p1 insist .vvddGGGDdDDDGGGGvgGGGGGGGgvvv
+p1 machin .vvdddGGGGvDDDDGGDDGGGvvDDGGDD
+p1 machin .vvgggDDDDvGGGGDDGGvvDDDDDdDDD
+p1 machin .vvddGGGvdDDvvvDDGGGgDDDDDvvvG
+p1 machin .vvddGGGDdDDDGGGGvgGGGGGGGgvvv
+
+paliers 11-20 : 6 routes ; premier virage franc apres 600 m : mediane 850 m (min 800, max 1200) ; routes sans virage franc avant 3 km : 0
+          0         1 km      2 km      3 km
+p11 machin..vvddddGGGGGgvDDDDdGGGgDgGdDD
+p11 machin..vvddddvGGGGGvdDDvvvvvvvDDGG
+p12 machin..vvddddGGGGGgvDDDDDD.vvvvvGG
+p15 machin..vvvgggDDDDGGGvGGGDDDdGGGGDDD
+p15 machin..vvvgggggdDDDDGGgdDDdGGgGGDDD
+p19 machin...vvvgggggvDDDDDDDdvvGGGGgv.v
+
+paliers 21-25 : 3 routes ; premier virage franc apres 600 m : mediane 1000 m (min 900, max 1500) ; routes sans virage franc avant 3 km : 0
+          0         1 km      2 km      3 km
+p22 machin...vvvddvGGGGGDDDvvv.vvvvv
+p23 machin...vvvgggvDDDDDgGGvgGGgGGv
+p25 machin...vvvvvggggggvDDDDDDDDdvvGGGGG
+
+paliers 26-30 : 7 routes ; premier virage franc apres 600 m : mediane 1200 m (min 1100, max 1500) ; routes sans virage franc avant 3 km : 0
+          0         1 km      2 km      3 km
+p27 machin...vvvvddddvGggggggGgvdDDDDvDDD
+p27 machin...vvgggggvDDDDDDDvvgGGGGG
+p30 machin....vvvvgggvdDDDDDDdvvvvgGGGGGGgdD
+p30 machin...vvvvdddvgGGGGGGgvvvdDDDDdddd
+p30 machin...vvvdvdddddvgGGGGGGGvvvvDDDDD
+p30 machin...vvvdddddddvvGGggggGggvdDDDD
+p30 machin...vvvvddddvGGGGGGvvvvDDDDD

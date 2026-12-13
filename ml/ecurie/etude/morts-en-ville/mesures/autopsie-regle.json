@@ -1,0 +1,2430 @@
+[
+ {
+  "graine": 136000000,
+  "tFin": 77.83,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.43,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.43,
+    "vitesse": 1205,
+    "vSurCroisiere": 2.75,
+    "cap": -0.25,
+    "lat": -26.07,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 151,
+     "rayonSigne": -289,
+     "vSure": 1656.7
+    },
+    "pouvoirVitesse": 6.3
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.43,
+   "s": 5990,
+   "vitesse": 1205,
+   "vSurCroisiere": 2.75,
+   "lat": -26.07,
+   "cap": -0.25,
+   "dessous": 0,
+   "radar": {
+    "vues": 9,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136000043,
+  "tFin": 202.2,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 10.8,
+   "vols": 1,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 1,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 5.8,
+   "racineVoulue": false,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 5.8,
+    "vitesse": 1007.8,
+    "vSurCroisiere": 2.3,
+    "cap": 0.11,
+    "lat": 25.89,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 134,
+     "rayonSigne": 374,
+     "vSure": 2229.2
+    },
+    "pouvoirVitesse": 6
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 5.8,
+   "s": 6327,
+   "vitesse": 1007.8,
+   "vSurCroisiere": 2.3,
+   "lat": 25.89,
+   "cap": 0.11,
+   "dessous": 0,
+   "radar": {
+    "vues": 117,
+    "unRayonSauve": 2
+   }
+  }
+ },
+ {
+  "graine": 136000086,
+  "tFin": 502.5,
+  "cause": "air",
+  "carte": "nuages",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 19.9,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 13.2,
+   "racineVoulue": false,
+   "racineCarte": "nuages",
+   "racine": {
+    "duree_s": 0.05,
+    "vitesse": 1039.2,
+    "vSurCroisiere": 2.37,
+    "cap": -0.07,
+    "lat": -25.95,
+    "dessous": 0,
+    "capPose": 0.06,
+    "latPose": -27.23,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 16,
+     "rayonSigne": -544,
+     "vSure": 3358.1
+    },
+    "pouvoirVitesse": 6.7
+   },
+   "poses": [
+    {
+     "duree_s": 0.05,
+     "capPose": 0.06,
+     "latPose": -27.23
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 12.8,
+   "s": 6810,
+   "vitesse": 970.7,
+   "vSurCroisiere": 2.21,
+   "lat": 25.16,
+   "cap": 0.16,
+   "dessous": 0,
+   "radar": {
+    "vues": 257,
+    "unRayonSauve": 31
+   }
+  }
+ },
+ {
+  "graine": 136000129,
+  "tFin": 320.18,
+  "cause": "vide",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 32.05,
+   "vols": 1,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 3,
+   "duree_s": 21.63,
+   "racineVoulue": false,
+   "racineCarte": "jade",
+   "racine": {
+    "duree_s": 2.3,
+    "vitesse": 936.2,
+    "vSurCroisiere": 2.13,
+    "cap": 0.1,
+    "lat": 23.74,
+    "dessous": 0,
+    "capPose": 0.98,
+    "latPose": -3.59,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 61,
+     "rayonSigne": 358,
+     "vSure": 2109.1
+    },
+    "pouvoirVitesse": null
+   },
+   "poses": [
+    {
+     "duree_s": 2.3,
+     "capPose": 0.98,
+     "latPose": -3.59
+    },
+    {
+     "duree_s": 5.35,
+     "capPose": 0.88,
+     "latPose": -4.05
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 13.73,
+   "s": 23793,
+   "vitesse": 711.8,
+   "vSurCroisiere": 1.62,
+   "lat": 26.18,
+   "cap": 0.94,
+   "dessous": 1,
+   "radar": {
+    "vues": 275,
+    "unRayonSauve": 2
+   }
+  }
+ },
+ {
+  "graine": 136000172,
+  "tFin": 179.8,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 0.65,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.55,
+    "vitesse": 749,
+    "vSurCroisiere": 1.71,
+    "cap": -0.21,
+    "lat": -22.29,
+    "dessous": 0,
+    "capPose": -0.37,
+    "latPose": -2.12,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 19,
+     "rayonSigne": -280,
+     "vSure": 1598.9
+    },
+    "pouvoirVitesse": 7
+   },
+   "poses": [
+    {
+     "duree_s": 0.55,
+     "capPose": -0.37,
+     "latPose": -2.12
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0,
+   "s": 8141,
+   "vitesse": 640.7,
+   "vSurCroisiere": 1.46,
+   "lat": -15.84,
+   "cap": -0.51,
+   "dessous": 1,
+   "radar": {
+    "vues": 1,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136000215,
+  "tFin": 521.13,
+  "cause": "paroi",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 51.2,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.03,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 0.03,
+    "vitesse": 535.5,
+    "vSurCroisiere": 1.22,
+    "cap": -0.23,
+    "lat": -25.56,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 499,
+     "vSure": 1529.5
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.03,
+   "s": 30310,
+   "vitesse": 535.5,
+   "vSurCroisiere": 1.22,
+   "lat": -25.56,
+   "cap": -0.23,
+   "dessous": 0,
+   "radar": {
+    "vues": 1,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136000258,
+  "tFin": 568.98,
+  "cause": "vide",
+  "carte": "nuages",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 75.2,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 19.68,
+   "racineVoulue": true,
+   "racineCarte": "nuages",
+   "racine": {
+    "duree_s": 19.68,
+    "vitesse": 520.2,
+    "vSurCroisiere": 1.19,
+    "cap": -0.59,
+    "lat": -26.05,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 122,
+     "rayonSigne": -498,
+     "vSure": 1527.4
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.4,
+    "cote": -1,
+    "lat": 14.21,
+    "cap": 0.01,
+    "vitesse": 503.9,
+    "dessous": 0,
+    "virage": {
+     "d": 294,
+     "rayonSigne": -498
+    },
+    "versInterieur": true,
+    "bord_s": 0.37,
+    "promesse": "rien:libre@3 | plane:pose@1.88 axe0.69 gain126 | versRoute:levre@0.5",
+    "chocMin": null,
+    "nChocs": 0,
+    "nRayons": 3,
+    "rayonPromis": "plane:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 19.68,
+   "s": 5496,
+   "vitesse": 520.2,
+   "vSurCroisiere": 1.19,
+   "lat": -26.05,
+   "cap": -0.59,
+   "dessous": 0,
+   "radar": {
+    "vues": 394,
+    "unRayonSauve": 58
+   }
+  }
+ },
+ {
+  "graine": 136000301,
+  "tFin": 117.08,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 17.4,
+   "vols": 4,
+   "voulus": 3,
+   "voulusPoses": 3,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.73,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.73,
+    "vitesse": 545.1,
+    "vSurCroisiere": 1.24,
+    "cap": 0.06,
+    "lat": 26.95,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 418,
+     "vSure": 1259.8
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.73,
+   "s": 7472,
+   "vitesse": 545.1,
+   "vSurCroisiere": 1.24,
+   "lat": 26.95,
+   "cap": 0.06,
+   "dessous": 0,
+   "radar": {
+    "vues": 15,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 136000344,
+  "tFin": 272.88,
+  "cause": "air",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 18.8,
+   "vols": 2,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 2,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 6.38,
+   "racineVoulue": false,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.15,
+    "vitesse": 779.5,
+    "vSurCroisiere": 1.78,
+    "cap": -0.12,
+    "lat": -25.24,
+    "dessous": 0,
+    "capPose": 0.2,
+    "latPose": -24.43,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 115,
+     "rayonSigne": -312,
+     "vSure": 1816.2
+    },
+    "pouvoirVitesse": 0.6
+   },
+   "poses": [
+    {
+     "duree_s": 0.15,
+     "capPose": 0.2,
+     "latPose": -24.43
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 5.98,
+   "s": 1307,
+   "vitesse": 775.3,
+   "vSurCroisiere": 1.77,
+   "lat": 20.46,
+   "cap": 0.32,
+   "dessous": 0,
+   "radar": {
+    "vues": 120,
+    "unRayonSauve": 24
+   }
+  }
+ },
+ {
+  "graine": 136000387,
+  "tFin": 360.73,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 19.2,
+   "vols": 1,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 3.68,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.25,
+    "vitesse": 805.9,
+    "vSurCroisiere": 1.84,
+    "cap": 0.07,
+    "lat": 25.12,
+    "dessous": 0,
+    "capPose": -0.34,
+    "latPose": 24.67,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 142,
+     "rayonSigne": 309,
+     "vSure": 1790.9
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.25,
+     "capPose": -0.34,
+     "latPose": 24.67
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 3.13,
+   "s": 12291,
+   "vitesse": 561.2,
+   "vSurCroisiere": 1.28,
+   "lat": -26.49,
+   "cap": -0.28,
+   "dessous": 0,
+   "radar": {
+    "vues": 63,
+    "unRayonSauve": 5
+   }
+  }
+ },
+ {
+  "graine": 136000430,
+  "tFin": 144.9,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 17.1,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.4,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.4,
+    "vitesse": 1178.8,
+    "vSurCroisiere": 2.69,
+    "cap": -0.11,
+    "lat": -26.33,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 336,
+     "vSure": 1921.2
+    },
+    "pouvoirVitesse": 7.5
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.4,
+   "s": 6094,
+   "vitesse": 1178.8,
+   "vSurCroisiere": 2.69,
+   "lat": -26.33,
+   "cap": -0.11,
+   "dessous": 0,
+   "radar": {
+    "vues": 9,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136000516,
+  "tFin": 331.62,
+  "cause": "lave",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 28.8,
+   "vols": 4,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 3,
+   "subisPoses": 3
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 5.57,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.05,
+    "vitesse": 585,
+    "vSurCroisiere": 1.33,
+    "cap": 0.1,
+    "lat": 26.88,
+    "dessous": 0,
+    "capPose": -0.05,
+    "latPose": 27.75,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 8,
+     "rayonSigne": 560,
+     "vSure": 1733.3
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.05,
+     "capPose": -0.05,
+     "latPose": 27.75
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 4.87,
+   "s": 12214,
+   "vitesse": 539.8,
+   "vSurCroisiere": 1.23,
+   "lat": -27.52,
+   "cap": -0.12,
+   "dessous": 0,
+   "radar": {
+    "vues": 98,
+    "unRayonSauve": 24
+   }
+  }
+ },
+ {
+  "graine": 136000559,
+  "tFin": 145.5,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 17.35,
+   "vols": 3,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 3,
+   "subisPoses": 2
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 6,
+   "racineVoulue": false,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 6,
+    "vitesse": 930.5,
+    "vSurCroisiere": 2.12,
+    "cap": 0.12,
+    "lat": 24.35,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 197,
+     "rayonSigne": 430,
+     "vSure": 2598.6
+    },
+    "pouvoirVitesse": 8.3
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 6,
+   "s": 948,
+   "vitesse": 930.5,
+   "vSurCroisiere": 2.12,
+   "lat": 24.35,
+   "cap": 0.12,
+   "dessous": 0,
+   "radar": {
+    "vues": 121,
+    "unRayonSauve": 4
+   }
+  }
+ },
+ {
+  "graine": 136000688,
+  "tFin": 452.15,
+  "cause": "canyon",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 17,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 0.7,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 0.4,
+    "vitesse": 355.1,
+    "vSurCroisiere": 0.81,
+    "cap": -0.06,
+    "lat": -27.59,
+    "dessous": 0,
+    "capPose": 0.42,
+    "latPose": 6.03,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -276,
+     "vSure": 785.8
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.4,
+     "capPose": 0.42,
+     "latPose": 6.03
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.1,
+   "s": 18875,
+   "vitesse": 272.8,
+   "vSurCroisiere": 0.62,
+   "lat": 24.53,
+   "cap": 0.41,
+   "dessous": 0,
+   "radar": {
+    "vues": 3,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 136000731,
+  "tFin": 211.42,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 11.65,
+   "vols": 4,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 4,
+   "subisPoses": 4
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.02,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.02,
+    "vitesse": 424.6,
+    "vSurCroisiere": 0.97,
+    "cap": -0.4,
+    "lat": -25.4,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 235,
+     "vSure": 648.7
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.02,
+   "s": 12726,
+   "vitesse": 424.6,
+   "vSurCroisiere": 0.97,
+   "lat": -25.4,
+   "cap": -0.4,
+   "dessous": 0,
+   "radar": {
+    "vues": 1,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136000774,
+  "tFin": 138.55,
+  "cause": "air",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 9.55,
+   "racineVoulue": false,
+   "racineCarte": "jade",
+   "racine": {
+    "duree_s": 9.55,
+    "vitesse": 856.2,
+    "vSurCroisiere": 1.95,
+    "cap": -0.26,
+    "lat": -21.11,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 213,
+     "vSure": 1009.7
+    },
+    "pouvoirVitesse": 7.8
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 9.55,
+   "s": 4239,
+   "vitesse": 856.2,
+   "vSurCroisiere": 1.95,
+   "lat": -21.11,
+   "cap": -0.26,
+   "dessous": 0,
+   "radar": {
+    "vues": 192,
+    "unRayonSauve": 20
+   }
+  }
+ },
+ {
+  "graine": 136000817,
+  "tFin": 485.65,
+  "cause": "air",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 19.25,
+   "vols": 1,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 5.95,
+   "racineVoulue": true,
+   "racineCarte": "jade",
+   "racine": {
+    "duree_s": 5.95,
+    "vitesse": 496.6,
+    "vSurCroisiere": 1.13,
+    "cap": 0.64,
+    "lat": 26.95,
+    "dessous": 1,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 643,
+     "rayonSigne": -542,
+     "vSure": 1673.4
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.4,
+    "cote": 1,
+    "lat": -19.26,
+    "cap": 0,
+    "vitesse": 496,
+    "dessous": 1,
+    "virage": {
+     "d": 808,
+     "rayonSigne": -542
+    },
+    "versInterieur": false,
+    "bord_s": 0.37,
+    "promesse": "rien:libre@3 | plane:libre@3 | versRoute:pose@3.47 axe-0.09 gain193",
+    "chocMin": null,
+    "nChocs": 0,
+    "nRayons": 3,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 5.95,
+   "s": 21940,
+   "vitesse": 496.6,
+   "vSurCroisiere": 1.13,
+   "lat": 26.95,
+   "cap": 0.64,
+   "dessous": 1,
+   "radar": {
+    "vues": 120,
+    "unRayonSauve": 18
+   }
+  }
+ },
+ {
+  "graine": 136000860,
+  "tFin": 192.1,
+  "cause": "air",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 17.8,
+   "vols": 2,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 3,
+   "duree_s": 11.9,
+   "racineVoulue": false,
+   "racineCarte": "jade",
+   "racine": {
+    "duree_s": 1.7,
+    "vitesse": 589.9,
+    "vSurCroisiere": 1.34,
+    "cap": -0.09,
+    "lat": -27.74,
+    "dessous": 0,
+    "capPose": 0.16,
+    "latPose": 16.1,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 499,
+     "vSure": 1529.9
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 1.7,
+     "capPose": 0.16,
+     "latPose": 16.1
+    },
+    {
+     "duree_s": 3.6,
+     "capPose": -0.15,
+     "latPose": -1.7
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 6,
+   "s": 21585,
+   "vitesse": 302.5,
+   "vSurCroisiere": 0.69,
+   "lat": -24.03,
+   "cap": -0.38,
+   "dessous": 0,
+   "radar": {
+    "vues": 121,
+    "unRayonSauve": 56
+   }
+  }
+ },
+ {
+  "graine": 136000903,
+  "tFin": 52.67,
+  "cause": "paroi",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 26,
+   "vols": 4,
+   "voulus": 4,
+   "voulusPoses": 4,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 0.47,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 0.1,
+    "vitesse": 663.5,
+    "vSurCroisiere": 1.51,
+    "cap": 0.05,
+    "lat": 27.88,
+    "dessous": 0,
+    "capPose": -0.16,
+    "latPose": 25.18,
+    "tenue_s": 0.02,
+    "virage": null,
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.1,
+     "capPose": -0.16,
+     "latPose": 25.18
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.07,
+   "s": 9468,
+   "vitesse": 638,
+   "vSurCroisiere": 1.45,
+   "lat": -20.5,
+   "cap": -0.31,
+   "dessous": 0,
+   "radar": {
+    "vues": 2,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136000946,
+  "tFin": 232.43,
+  "cause": "vide",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 15.65,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 19.18,
+   "racineVoulue": false,
+   "racineCarte": "jade",
+   "racine": {
+    "duree_s": 19.18,
+    "vitesse": 1066.2,
+    "vSurCroisiere": 2.43,
+    "cap": -0.12,
+    "lat": -26.9,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 671,
+     "rayonSigne": -218,
+     "vSure": 1162.9
+    },
+    "pouvoirVitesse": 7.5
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 19.18,
+   "s": 6218,
+   "vitesse": 1066.2,
+   "vSurCroisiere": 2.43,
+   "lat": -26.9,
+   "cap": -0.12,
+   "dessous": 0,
+   "radar": {
+    "vues": 384,
+    "unRayonSauve": 66
+   }
+  }
+ },
+ {
+  "graine": 136000989,
+  "tFin": 200.28,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.33,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.33,
+    "vitesse": 485.6,
+    "vSurCroisiere": 1.11,
+    "cap": -0.07,
+    "lat": -27.82,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 555,
+     "rayonSigne": -359,
+     "vSure": 1063.5
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.33,
+   "s": 6973,
+   "vitesse": 485.6,
+   "vSurCroisiere": 1.11,
+   "lat": -27.82,
+   "cap": -0.07,
+   "dessous": 0,
+   "radar": {
+    "vues": 7,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 136001075,
+  "tFin": 201.43,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 32.85,
+   "vols": 2,
+   "voulus": 2,
+   "voulusPoses": 2,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 1.08,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.6,
+    "vitesse": 788.9,
+    "vSurCroisiere": 1.8,
+    "cap": 0.25,
+    "lat": 25.87,
+    "dessous": 0,
+    "capPose": -0.32,
+    "latPose": -22.26,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -376,
+     "vSure": 2238.2
+    },
+    "pouvoirVitesse": 3.4
+   },
+   "poses": [
+    {
+     "duree_s": 0.6,
+     "capPose": -0.32,
+     "latPose": -22.26
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.43,
+   "s": 8732,
+   "vitesse": 901.7,
+   "vSurCroisiere": 2.05,
+   "lat": -22.26,
+   "cap": -0.32,
+   "dessous": 1,
+   "radar": {
+    "vues": 9,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136001161,
+  "tFin": 236.8,
+  "cause": "lave",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 1.95,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 1.6,
+    "vitesse": 616.1,
+    "vSurCroisiere": 1.4,
+    "cap": 0.18,
+    "lat": 24.37,
+    "dessous": 0,
+    "capPose": 0.68,
+    "latPose": 26.02,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 50,
+     "rayonSigne": 382,
+     "vSure": 1139.9
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 1.6,
+     "capPose": 0.68,
+     "latPose": 26.02
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.3,
+   "s": 10336,
+   "vitesse": 521.9,
+   "vSurCroisiere": 1.19,
+   "lat": 26.02,
+   "cap": 0.68,
+   "dessous": 1,
+   "radar": {
+    "vues": 7,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136001204,
+  "tFin": 91.67,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.67,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.67,
+    "vitesse": 1145.1,
+    "vSurCroisiere": 2.61,
+    "cap": -0.18,
+    "lat": -19.86,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 37,
+     "rayonSigne": 514,
+     "vSure": 3014.9
+    },
+    "pouvoirVitesse": 7.6
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.67,
+   "s": 12589,
+   "vitesse": 1145.1,
+   "vSurCroisiere": 2.61,
+   "lat": -19.86,
+   "cap": -0.18,
+   "dessous": 0,
+   "radar": {
+    "vues": 14,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136001247,
+  "tFin": 174.48,
+  "cause": "paroi",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 55.25,
+   "vols": 3,
+   "voulus": 3,
+   "voulusPoses": 3,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 3,
+   "duree_s": 2.13,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 0.25,
+    "vitesse": 484,
+    "vSurCroisiere": 1.1,
+    "cap": -0.09,
+    "lat": -27.58,
+    "dessous": 0,
+    "capPose": 0.05,
+    "latPose": -27.95,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 78,
+     "rayonSigne": -253,
+     "vSure": 711.5
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.25,
+     "capPose": 0.05,
+     "latPose": -27.95
+    },
+    {
+     "duree_s": 0.7,
+     "capPose": 0.13,
+     "latPose": -10.78
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.03,
+   "s": 11118,
+   "vitesse": 443.1,
+   "vSurCroisiere": 1.01,
+   "lat": 20.59,
+   "cap": 0.45,
+   "dessous": 1,
+   "radar": {
+    "vues": 1,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136001290,
+  "tFin": 203.53,
+  "cause": "vide",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 17.75,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 11.98,
+   "racineVoulue": false,
+   "racineCarte": "jade",
+   "racine": {
+    "duree_s": 11.98,
+    "vitesse": 1321.3,
+    "vSurCroisiere": 3.01,
+    "cap": 0.17,
+    "lat": 27.8,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 211,
+     "rayonSigne": 580,
+     "vSure": 3591
+    },
+    "pouvoirVitesse": 7.1
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 11.98,
+   "s": 502,
+   "vitesse": 1321.3,
+   "vSurCroisiere": 3.01,
+   "lat": 27.8,
+   "cap": 0.17,
+   "dessous": 0,
+   "radar": {
+    "vues": 240,
+    "unRayonSauve": 22
+   }
+  }
+ },
+ {
+  "graine": 136001333,
+  "tFin": 293.62,
+  "cause": "air",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 48.25,
+   "vols": 4,
+   "voulus": 4,
+   "voulusPoses": 4,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 11.97,
+   "racineVoulue": false,
+   "racineCarte": "jade",
+   "racine": {
+    "duree_s": 11.97,
+    "vitesse": 1236.2,
+    "vSurCroisiere": 2.82,
+    "cap": 0.06,
+    "lat": 25.5,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 693,
+     "rayonSigne": 460,
+     "vSure": 2787.2
+    },
+    "pouvoirVitesse": 7.2
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 11.97,
+   "s": 3709,
+   "vitesse": 1236.2,
+   "vSurCroisiere": 2.82,
+   "lat": 25.5,
+   "cap": 0.06,
+   "dessous": 0,
+   "radar": {
+    "vues": 240,
+    "unRayonSauve": 29
+   }
+  }
+ },
+ {
+  "graine": 136001376,
+  "tFin": 357.8,
+  "cause": "pic",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 19.25,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 1.05,
+   "racineVoulue": false,
+   "racineCarte": "jade",
+   "racine": {
+    "duree_s": 0.65,
+    "vitesse": 1079.7,
+    "vSurCroisiere": 2.46,
+    "cap": 0.34,
+    "lat": 26.24,
+    "dessous": 0,
+    "capPose": -0.57,
+    "latPose": 19.33,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -399,
+     "vSure": 2390.4
+    },
+    "pouvoirVitesse": 9.3
+   },
+   "poses": [
+    {
+     "duree_s": 0.65,
+     "capPose": -0.57,
+     "latPose": 19.33
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.3,
+   "s": 3691,
+   "vitesse": 1013.7,
+   "vSurCroisiere": 2.31,
+   "lat": -9.8,
+   "cap": -0.67,
+   "dessous": 0,
+   "radar": {
+    "vues": 7,
+    "unRayonSauve": 5
+   }
+  }
+ },
+ {
+  "graine": 136001462,
+  "tFin": 520.37,
+  "cause": "paroi",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 15.95,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.37,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 0.37,
+    "vitesse": 446.6,
+    "vSurCroisiere": 1.02,
+    "cap": 0.09,
+    "lat": 27.83,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 93,
+     "rayonSigne": 275,
+     "vSure": 784.4
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.37,
+   "s": 11471,
+   "vitesse": 446.6,
+   "vSurCroisiere": 1.02,
+   "lat": 27.83,
+   "cap": 0.09,
+   "dessous": 0,
+   "radar": {
+    "vues": 8,
+    "unRayonSauve": 7
+   }
+  }
+ },
+ {
+  "graine": 136001505,
+  "tFin": 316.37,
+  "cause": "paroi",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 35,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 0.62,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 0.45,
+    "vitesse": 479.5,
+    "vSurCroisiere": 1.09,
+    "cap": 0.17,
+    "lat": 26.96,
+    "dessous": 0,
+    "capPose": -0.43,
+    "latPose": -3.79,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -364,
+     "vSure": 1079.9
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.45,
+     "capPose": -0.43,
+     "latPose": -3.79
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.02,
+   "s": 23835,
+   "vitesse": 401.1,
+   "vSurCroisiere": 0.91,
+   "lat": -23.49,
+   "cap": -0.46,
+   "dessous": 0,
+   "radar": {
+    "vues": 1,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136001548,
+  "tFin": 259.95,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 50.5,
+   "vols": 3,
+   "voulus": 3,
+   "voulusPoses": 3,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 1.05,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.1,
+    "vitesse": 545.5,
+    "vSurCroisiere": 1.24,
+    "cap": -0.07,
+    "lat": -26.73,
+    "dessous": 0,
+    "capPose": 0.06,
+    "latPose": -27.48,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 88,
+     "rayonSigne": -279,
+     "vSure": 797
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.1,
+     "capPose": 0.06,
+     "latPose": -27.48
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.55,
+   "s": 6269,
+   "vitesse": 516,
+   "vSurCroisiere": 1.18,
+   "lat": 22.62,
+   "cap": 0.3,
+   "dessous": 0,
+   "radar": {
+    "vues": 12,
+    "unRayonSauve": 6
+   }
+  }
+ },
+ {
+  "graine": 136001591,
+  "tFin": 56.17,
+  "cause": "paroi",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 0.62,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 0.25,
+    "vitesse": 543,
+    "vSurCroisiere": 1.24,
+    "cap": -0.14,
+    "lat": -25.01,
+    "dessous": 0,
+    "capPose": 0.19,
+    "latPose": -27.95,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 296,
+     "vSure": 851.8
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.25,
+     "capPose": 0.19,
+     "latPose": -27.95
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.07,
+   "s": 4252,
+   "vitesse": 584.3,
+   "vSurCroisiere": 1.33,
+   "lat": 21.42,
+   "cap": 0.42,
+   "dessous": 0,
+   "radar": {
+    "vues": 2,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136001634,
+  "tFin": 208.57,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 1.02,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.1,
+    "vitesse": 900.1,
+    "vSurCroisiere": 2.05,
+    "cap": -0.02,
+    "lat": -26.66,
+    "dessous": 0,
+    "capPose": 0.13,
+    "latPose": -25.44,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -456,
+     "vSure": 2749.6
+    },
+    "pouvoirVitesse": 7.3
+   },
+   "poses": [
+    {
+     "duree_s": 0.1,
+     "capPose": 0.13,
+     "latPose": -25.44
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.37,
+   "s": 6932,
+   "vitesse": 873.6,
+   "vSurCroisiere": 1.99,
+   "lat": -21.02,
+   "cap": -0.14,
+   "dessous": 0,
+   "radar": {
+    "vues": 8,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136001677,
+  "tFin": 144.98,
+  "cause": "roche",
+  "carte": "grotte",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.03,
+   "racineVoulue": false,
+   "racineCarte": "grotte",
+   "racine": {
+    "duree_s": 0.03,
+    "vitesse": 706,
+    "vSurCroisiere": 1.61,
+    "cap": -0.25,
+    "lat": -23.52,
+    "dessous": 1,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 201,
+     "vSure": 1075.8
+    },
+    "pouvoirVitesse": 1.7
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.03,
+   "s": 14107,
+   "vitesse": 706,
+   "vSurCroisiere": 1.61,
+   "lat": -23.52,
+   "cap": -0.25,
+   "dessous": 1,
+   "radar": {
+    "vues": 1,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136001720,
+  "tFin": 317.63,
+  "cause": "paroi",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 32.95,
+   "vols": 1,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.18,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 0.18,
+    "vitesse": 568.4,
+    "vSurCroisiere": 1.3,
+    "cap": -0.22,
+    "lat": -26.42,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 391,
+     "vSure": 1171.1
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.18,
+   "s": 45953,
+   "vitesse": 568.4,
+   "vSurCroisiere": 1.3,
+   "lat": -26.42,
+   "cap": -0.22,
+   "dessous": 0,
+   "radar": {
+    "vues": 4,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 136001806,
+  "tFin": 83.03,
+  "cause": "vide",
+  "carte": "nuages",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 3,
+   "duree_s": 7.33,
+   "racineVoulue": true,
+   "racineCarte": "nuages",
+   "racine": {
+    "duree_s": 2.75,
+    "vitesse": 544.9,
+    "vSurCroisiere": 1.24,
+    "cap": 0.2,
+    "lat": 26.3,
+    "dessous": 1,
+    "capPose": -1,
+    "latPose": -20.65,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 1520,
+     "rayonSigne": 527,
+     "vSure": 1624.2
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 2.75,
+     "capPose": -1,
+     "latPose": -20.65
+    },
+    {
+     "duree_s": 1,
+     "capPose": 1.37,
+     "latPose": 21.7
+    }
+   ],
+   "engage": {
+    "tAvantDecollage": 0.25,
+    "cote": 1,
+    "lat": 17.01,
+    "cap": 0.01,
+    "vitesse": 539.9,
+    "dessous": 1,
+    "virage": {
+     "d": 1628,
+     "rayonSigne": 527
+    },
+    "versInterieur": true,
+    "bord_s": 0.22,
+    "promesse": "rien:libre@3 | plane:pose@1.82 axe0.62 gain52 | versRoute:pose@0.35 axe-0.51 gain0",
+    "chocMin": null,
+    "nChocs": 0,
+    "nRayons": 3,
+    "rayonPromis": "plane:pose, versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 3.48,
+   "s": 7522,
+   "vitesse": 619.9,
+   "vSurCroisiere": 1.41,
+   "lat": 21.7,
+   "cap": 1.37,
+   "dessous": 0,
+   "radar": {
+    "vues": 70,
+    "unRayonSauve": 29
+   }
+  }
+ },
+ {
+  "graine": 136001849,
+  "tFin": 467.97,
+  "cause": "air",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 47.6,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 14.12,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 14.12,
+    "vitesse": 614.7,
+    "vSurCroisiere": 1.4,
+    "cap": -0.11,
+    "lat": -25.57,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 10,
+     "rayonSigne": -590,
+     "vSure": 1831.9
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 14.12,
+   "s": 7312,
+   "vitesse": 614.7,
+   "vSurCroisiere": 1.4,
+   "lat": -25.57,
+   "cap": -0.11,
+   "dessous": 0,
+   "radar": {
+    "vues": 283,
+    "unRayonSauve": 58
+   }
+  }
+ },
+ {
+  "graine": 136001892,
+  "tFin": 164.92,
+  "cause": "pic",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 18.5,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 3,
+   "duree_s": 4.07,
+   "racineVoulue": false,
+   "racineCarte": "espace",
+   "racine": {
+    "duree_s": 0.55,
+    "vitesse": 941.2,
+    "vSurCroisiere": 2.14,
+    "cap": 0.03,
+    "lat": 26.46,
+    "dessous": 0,
+    "capPose": 0,
+    "latPose": 0,
+    "tenue_s": 0.05,
+    "virage": null,
+    "pouvoirVitesse": 4.2
+   },
+   "poses": [
+    {
+     "duree_s": 0.55,
+     "capPose": 0,
+     "latPose": 0
+    },
+    {
+     "duree_s": 2.4,
+     "capPose": 0.94,
+     "latPose": 5.56
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.37,
+   "s": 1096,
+   "vitesse": 1011.4,
+   "vSurCroisiere": 2.3,
+   "lat": 5.56,
+   "cap": 0.94,
+   "dessous": 0,
+   "radar": {
+    "vues": 8,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 136001935,
+  "tFin": 158.3,
+  "cause": "vide",
+  "carte": "espace",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 16.95,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 10.8,
+   "racineVoulue": false,
+   "racineCarte": "espace",
+   "racine": {
+    "duree_s": 0.5,
+    "vitesse": 1209.7,
+    "vSurCroisiere": 2.76,
+    "cap": 0.13,
+    "lat": 27.88,
+    "dessous": 0,
+    "capPose": -0.07,
+    "latPose": 11.56,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 3819,
+     "rayonSigne": -537,
+     "vSure": 3241.3
+    },
+    "pouvoirVitesse": 7.5
+   },
+   "poses": [
+    {
+     "duree_s": 0.5,
+     "capPose": -0.07,
+     "latPose": 11.56
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 10,
+   "s": 6453,
+   "vitesse": 861.8,
+   "vSurCroisiere": 1.96,
+   "lat": -25.78,
+   "cap": -0.1,
+   "dessous": 0,
+   "radar": {
+    "vues": 201,
+    "unRayonSauve": 21
+   }
+  }
+ },
+ {
+  "graine": 136001978,
+  "tFin": 182.98,
+  "cause": "air",
+  "carte": "jade",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 3,
+   "duree_s": 10.93,
+   "racineVoulue": false,
+   "racineCarte": "jade",
+   "racine": {
+    "duree_s": 3.75,
+    "vitesse": 1312.3,
+    "vSurCroisiere": 2.99,
+    "cap": -0.05,
+    "lat": -27.77,
+    "dessous": 0,
+    "capPose": 0.06,
+    "latPose": -18.87,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 225,
+     "rayonSigne": -491,
+     "vSure": 3006
+    },
+    "pouvoirVitesse": 6.4
+   },
+   "poses": [
+    {
+     "duree_s": 3.75,
+     "capPose": 0.06,
+     "latPose": -18.87
+    },
+    {
+     "duree_s": 0.5,
+     "capPose": 0.04,
+     "latPose": -13.73
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 5.98,
+   "s": 17647,
+   "vitesse": 700.5,
+   "vSurCroisiere": 1.6,
+   "lat": -23.52,
+   "cap": -0.21,
+   "dessous": 1,
+   "radar": {
+    "vues": 120,
+    "unRayonSauve": 24
+   }
+  }
+ },
+ {
+  "graine": 136002021,
+  "tFin": 94.47,
+  "cause": "paroi",
+  "carte": "canyon",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 0,
+   "vols": 0,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 0.72,
+   "racineVoulue": false,
+   "racineCarte": "canyon",
+   "racine": {
+    "duree_s": 0.6,
+    "vitesse": 606.8,
+    "vSurCroisiere": 1.38,
+    "cap": 0.04,
+    "lat": 27.36,
+    "dessous": 0,
+    "capPose": -0.54,
+    "latPose": -22.34,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 458,
+     "vSure": 1394.3
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.6,
+     "capPose": -0.54,
+     "latPose": -22.34
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.07,
+   "s": 14513,
+   "vitesse": 468.3,
+   "vSurCroisiere": 1.07,
+   "lat": -22.34,
+   "cap": -0.54,
+   "dessous": 0,
+   "radar": {
+    "vues": 2,
+    "unRayonSauve": 0
+   }
+  }
+ }
+]

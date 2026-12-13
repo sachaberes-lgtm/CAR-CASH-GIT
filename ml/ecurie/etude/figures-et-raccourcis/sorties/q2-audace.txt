@@ -1,0 +1,8 @@
+joueurs  maps permises 23.8 min, 3.02 racc/min | 98 tentatives : coupent 40 [32,51] %, meurent 2 [1,7] % ; 0.05 mort par raccourci reussi
+         parmi les 58 tentatives qui ne coupent pas : 2 morts [1,12] % | morts en vol (toutes origines) 6 : 0 avant 0,5 s, 6 apres, dont 2 jauge d'air vide
+temoin   maps permises 46.8 min, 1.05 racc/min | 134 tentatives : coupent 29 [16,29] %, meurent 12 [5,15] % ; 0.41 mort par raccourci reussi
+         parmi les 105 tentatives qui ne coupent pas : 12 morts [7,19] % | morts en vol (toutes origines) 24 : 7 avant 0,5 s, 17 apres, dont 9 jauge d'air vide
+machine  maps permises 91.4 min, 1.84 racc/min | 316 tentatives : coupent 107 [29,39] %, meurent 14 [3,7] % ; 0.13 mort par raccourci reussi
+         parmi les 209 tentatives qui ne coupent pas : 14 morts [4,11] % | morts en vol (toutes origines) 34 : 9 avant 0,5 s, 25 apres, dont 9 jauge d'air vide
+SI temoin coupait comme les joueurs dans les maps permises : +1.97 raccourci/min ; a son cout (0.41 mort par raccourci) +0.81 mort/min de map permise ; au cout des joueurs +0.1
+SI machine coupait comme les joueurs dans les maps permises : +1.18 raccourci/min ; a son cout (0.13 mort par raccourci) +0.15 mort/min de map permise ; au cout des joueurs +0.06

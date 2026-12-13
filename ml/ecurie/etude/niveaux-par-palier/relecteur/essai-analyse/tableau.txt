@@ -1,0 +1,6 @@
+impose-7    | lancees  4 | sans epreuve 1 | epreuves 3 | mortes en montee 0/3 (0 %, 0-56 %) | tenue : 3 courses, 3 morts, vie 68.7 s (23.5-332.9), 0.87 morts/min (0.18-2.55), mediane 98.3 s | causes {"paroi":1,"tour":1,"pic":1}
+impose-10   | lancees 12 | sans epreuve 4 | epreuves 8 | mortes en montee 0/8 (0 %, 0-32 %) | tenue : 8 courses, 8 morts, vie 62.6 s (31.8-145), 0.96 morts/min (0.41-1.89), mediane 51.5 s | causes {"tour":5,"air":2,"vide":1}
+impose-30   | lancees  2 | sans epreuve 1 | epreuves 1 | mortes en montee 0/1 (0 %, 0-79 %) | tenue : 1 courses, 1 morts, vie 12.1 s (2.2-477.1), 4.97 morts/min (0.13-27.67), mediane 12.1 s | causes {"tour":1}
+naturel-10  | lancees 12 | atteignent le palier 10 : 12 | tenue : 12 courses, 12 morts, vie 32.1 s (18.4-62.1), 1.87 morts/min (0.97-3.27), mediane 23.6 s | causes {"vide":2,"canyon":1,"tour":2,"pic":1,"air":3,"roche":1,"paroi":2}
+TEMOIN GRAND SAUT (palier 10) : impose 62.6 s (8 courses) / naturel 32.1 s (12) = 1.95 ; bootstrap [0.99,3.32] -> passe
+TEMOIN PETIT SAUT (palier 7) : 68.7 s (3 courses) -> non concluant

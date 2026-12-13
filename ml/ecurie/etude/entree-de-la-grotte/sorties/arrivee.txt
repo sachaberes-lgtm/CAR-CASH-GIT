@@ -1,0 +1,46 @@
+
+EPREUVES palier 30 (six pilotes) : visites de la grotte
+  morte-S : 31 visites ; vitesse a l entree mediane 374.4 m/s (1er-3e quart 144.1-506.6) ; lectures avant 1 600 m nitro allumee 10 sur 45
+  morte-ailleurs : 4 visites ; vitesse a l entree mediane 422.4 m/s (1er-3e quart 303.8-590.5) ; lectures avant 1 600 m nitro allumee 1 sur 5
+  traversee : 3 visites ; vitesse a l entree mediane 547.2 m/s (1er-3e quart 490.9-611) ; lectures avant 1 600 m nitro allumee 0 sur 4
+    traversee : nitro-decor-05 graine 7000258 vEntree 611 ; v max lue avant 1 600 m 564.5 ; nitro 0/1
+    traversee : nitro-decor-0 graine 7000473 vEntree 547.2 ; v max lue avant 1 600 m 554 ; nitro 0/2
+    traversee : sans-racc graine 7000430 vEntree 490.9 ; v max lue avant 1 600 m 494.8 ; nitro 0/1
+
+EPREUVES palier 22 (six pilotes) : visites de la grotte
+  morte-S : 13 visites ; vitesse a l entree mediane 414.9 m/s (1er-3e quart 358.7-451.4) ; lectures avant 1 600 m nitro allumee 5 sur 24
+  morte-ailleurs : 18 visites ; vitesse a l entree mediane 405.79999999999995 m/s (1er-3e quart 316.3-446.6) ; lectures avant 1 600 m nitro allumee 9 sur 31
+  traversee : 16 visites ; vitesse a l entree mediane 269.65 m/s (1er-3e quart 144.1-433.7) ; lectures avant 1 600 m nitro allumee 8 sur 26
+  coupee : 1 visites ; vitesse a l entree mediane 375 m/s (1er-3e quart 375-375) ; lectures avant 1 600 m nitro allumee 0 sur 2
+    traversee : machine graine 7000602 vEntree 144.1 ; v max lue avant 1 600 m 409.9 ; nitro 0/1
+    traversee : machine graine 7000645 vEntree 127.7 ; v max lue avant 1 600 m 375.8 ; nitro 1/2
+    traversee : suit graine 7000430 vEntree 478.8 ; v max lue avant 1 600 m 437.4 ; nitro 1/2
+    traversee : suit graine 7000645 vEntree 138.2 ; v max lue avant 1 600 m 346.4 ; nitro 1/1
+    traversee : bande-10 graine 7000172 vEntree 433.7 ; v max lue avant 1 600 m 438.8 ; nitro 1/2
+    traversee : bande-10 graine 7000344 vEntree 499.7 ; v max lue avant 1 600 m 408.7 ; nitro 0/1
+    traversee : bande-10 graine 7000387 vEntree 404.4 ; v max lue avant 1 600 m 424.6 ; nitro 0/2
+    traversee : bande-10 graine 7000430 vEntree 401.3 ; v max lue avant 1 600 m 422.5 ; nitro 0/2
+    traversee : bande-10 graine 7000645 vEntree 127.7 ; v max lue avant 1 600 m 401 ; nitro 1/2
+    traversee : nitro-decor-05 graine 7000258 vEntree 263.7 ; v max lue avant 1 600 m 379.6 ; nitro 1/2
+    traversee : nitro-decor-05 graine 7000430 vEntree 354.9 ; v max lue avant 1 600 m 384.3 ; nitro 1/2
+    traversee : nitro-decor-05 graine 7000602 vEntree 144.1 ; v max lue avant 1 600 m 409.9 ; nitro 0/1
+    traversee : nitro-decor-0 graine 7000473 vEntree 275.6 ; v max lue avant 1 600 m 331 ; nitro 1/3
+    traversee : nitro-decor-0 graine 7000602 vEntree 144.1 ; v max lue avant 1 600 m 328.1 ; nitro 0/1
+    traversee : sans-racc graine 7000559 vEntree 436.3 ; v max lue avant 1 600 m 448.8 ; nitro 0/1
+    traversee : sans-racc graine 7000645 vEntree 153.9 ; v max lue avant 1 600 m 367 ; nitro 0/1
+
+PARTIES NATURELLES DU PILOTE MACHINE : grottes baties au palier 21 ou plus ; tronçon 1000 a 2 600 m
+graine/route | palier | issue | v/croisiere a 1 000 m, 1 500 m, max 1 500-2 400 | nitro 1 000-1 600 m | sommets de |lat| (m, signe) de 1 000 m a la fin du troncon
+6000037/9 | 30 | morte-S | 1.08, 1.13, 1.14 | 0/13 | 1692:22
+6000481/11 | 30 | morte-S | 1.2, 1.24, 1.27 | 0/11 | 1103:8 1316:18 1638:-25 1859:-3
+6000518/8 | 29 | passe | 1.26, 1.22, 1.22 | 0/12 | 1068:12 1122:10 1546:26 1799:-25 2098:23
+6000740/4 | 22 | passe | 1.34, 1.57, 1.61 | 1/12 | 1253:24 1671:-18 1834:25
+6000814/6 | 28 | morte-S | 1.12, 1.22, 1.51 | 0/13 | 1049:15 1194:10 1343:14 1594:-24 1901:27 2058:-9 2158:4 2409:-9
+6000888/10 | 30 | passe | 1.17, 1.23, 1.27 | 0/11 | 1094:-12 1304:-20 1683:26 1890:-15 2160:22 2492:-15
+6000925/8 | 30 | morte-S | 1.19, 1.23, 1.24 | 0/11 | 1512:27
+6001036/6 | 21 | passe | 1.34, 1.29, 1.35 | 3/15 | 1267:-18 1532:11 1762:-12 2115:20 2268:19 2380:17 2417:18 2454:17
+6001147/5 | 22 | passe | 2.36, 2.13, 2.16 | 24/36 | 1425:-27 1621:-5 1853:5 1975:4 2176:20 2394:14
+6001184/8 | 30 | morte-S | 1.24, 1.26, 1.26 | 0/11 | 1513:-25 1731:22 1957:14 2155:3 2346:14
+6001258/8 | 30 | passe | 1.25, 1.26, 1.27 | 0/11 | 1127:11 1237:9 1347:10 1566:-21 1937:10 2164:-16 2465:12
+6001480/6 | 30 | passe | 1.17, 1.23, 1.32 | 0/11 | 1228:-6 1387:-4 1602:-20 1873:9
+6001554/5 | 21 | passe | 1.34, 1.36, 1.36 | 1/15 | 1277:-20 1517:7 1754:-21 2024:14 2224:12

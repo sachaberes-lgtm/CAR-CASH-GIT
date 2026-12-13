@@ -1,0 +1,34 @@
+== LES 48 GRAINES NEUVES (i = 144 a 191) ; figMin = figures EN L'AIR par minute, bumpMin = bumps par minute
+   palier   voltige-marge-20 6.40  voltige-3 6.58  difference -0.19  [-1.34 ; 0.97]  (48 graines)
+   figMin   voltige-marge-20 1.20  voltige-3 1.93  difference -0.73  [-1.27 ; -0.19]  (48 graines)
+   bumpMin  voltige-marge-20 1.44  voltige-3 1.28  difference 0.16  [-0.42 ; 0.75]  (48 graines)
+   survie   voltige-marge-20 127.80  voltige-3 126.53  difference 1.27  [-28.18 ; 30.72]  (48 graines)
+   palier   voltige-marge-20 6.40  suivi-temoin 7.17  difference -0.77  [-1.90 ; 0.35]  (48 graines)
+   figMin   voltige-marge-20 1.20  suivi-temoin 0.87  difference 0.32  [-0.10 ; 0.74]  (48 graines)
+   bumpMin  voltige-marge-20 1.44  suivi-temoin 1.31  difference 0.14  [-0.54 ; 0.81]  (48 graines)
+   survie   voltige-marge-20 127.80  suivi-temoin 130.55  difference -2.75  [-25.22 ; 19.72]  (48 graines)
+
+   palier   voltige-marge-16 6.67  voltige-3 6.58  difference 0.08  [-0.75 ; 0.92]  (48 graines)
+   figMin   voltige-marge-16 1.53  voltige-3 1.93  difference -0.40  [-0.81 ; 0.01]  (48 graines)
+   bumpMin  voltige-marge-16 1.28  voltige-3 1.28  difference 0.00  [-0.38 ; 0.37]  (48 graines)
+   survie   voltige-marge-16 133.29  voltige-3 126.53  difference 6.76  [-13.42 ; 26.93]  (48 graines)
+   palier   voltige-marge-16 6.67  suivi-temoin 7.17  difference -0.50  [-1.78 ; 0.78]  (48 graines)
+   figMin   voltige-marge-16 1.53  suivi-temoin 0.87  difference 0.65  [0.20 ; 1.11]  (48 graines)
+   bumpMin  voltige-marge-16 1.28  suivi-temoin 1.31  difference -0.03  [-0.36 ; 0.30]  (48 graines)
+   survie   voltige-marge-16 133.29  suivi-temoin 130.55  difference 2.74  [-26.51 ; 31.99]  (48 graines)
+
+== voltige-3 CONTRE LE TEMOIN, sur ce lot puis sur toutes les graines neuves jouees (i = 48 a 191)
+   palier   voltige-3 6.58  suivi-temoin 7.17  difference -0.58  [-1.94 ; 0.78]  (48 graines)
+   figMin   voltige-3 1.93  suivi-temoin 0.87  difference 1.05  [0.45 ; 1.65]  (48 graines)
+   bumpMin  voltige-3 1.28  suivi-temoin 1.31  difference -0.03  [-0.40 ; 0.35]  (48 graines)
+   survie   voltige-3 126.53  suivi-temoin 130.55  difference -4.02  [-33.69 ; 25.66]  (48 graines)
+   palier   voltige-3 6.24  suivi-temoin 7.09  difference -0.85  [-1.52 ; -0.19]  (144 graines)
+   figMin   voltige-3 1.66  suivi-temoin 0.74  difference 0.91  [0.57 ; 1.26]  (144 graines)
+   bumpMin  voltige-3 1.22  suivi-temoin 1.35  difference -0.13  [-0.38 ; 0.12]  (144 graines)
+   survie   voltige-3 115.37  suivi-temoin 128.68  difference -13.31  [-28.05 ; 1.43]  (144 graines)
+
+== morts jauge d'air vide, par course (toutes causes de vol confondues) sur les 48 graines neuves
+   voltige-marge-20  19 sur 48
+   voltige-marge-16  15 sur 48
+   voltige-3         17 sur 48
+   suivi-temoin      13 sur 48

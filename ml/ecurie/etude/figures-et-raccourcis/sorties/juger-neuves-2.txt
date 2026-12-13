@@ -1,0 +1,14 @@
+== voltige-3 : 48 graines (moyennes par course ; difference graine par graine, intervalle a 99 %)
+  racc      pilote 0.88  temoin 0.88  difference 0  [-0.16 ; 0.16]
+  payees    pilote 2.12  temoin 1.89  difference 0.23  [-0.08 ; 0.53]
+  palier    pilote 6.33  temoin 7.54  difference -1.21  [-2.27 ; -0.15]
+  mortsVol  pilote 0.88  temoin 0.79  difference 0.08  [-0.05 ; 0.22]
+  VERDICT : coute du palier
+== voltige-3-1fig : 48 graines (moyennes par course ; difference graine par graine, intervalle a 99 %)
+  racc      pilote 0.92  temoin 0.88  difference 0.04  [-0.14 ; 0.21]
+  payees    pilote 2.27  temoin 1.89  difference 0.38  [-0.05 ; 0.81]
+  palier    pilote 6.46  temoin 7.54  difference -1.08  [-2.32 ; 0.16]
+  mortsVol  pilote 0.87  temoin 0.79  difference 0.08  [-0.07 ; 0.23]
+  VERDICT : rien de net
+
+La part du temps ou la barre de flow est pleine ne se mesure pas depuis une partie (la barre n'y est pas gardee) : non jugee.

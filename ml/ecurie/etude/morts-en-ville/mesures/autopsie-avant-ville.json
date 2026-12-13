@@ -1,0 +1,2287 @@
+[
+ {
+  "graine": 140300000,
+  "tFin": 103.23,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 43.85,
+   "vols": 8,
+   "voulus": 5,
+   "voulusPoses": 4,
+   "subis": 3,
+   "subisPoses": 3
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 5.98,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 5.98,
+    "vitesse": 533.8,
+    "vSurCroisiere": 1.22,
+    "cap": 0.48,
+    "lat": 17.49,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -400,
+     "vSure": 1201.6
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.3,
+    "cote": 1,
+    "lat": -6.17,
+    "cap": 0.03,
+    "vitesse": 536.7,
+    "dessous": 0,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -400
+    },
+    "versInterieur": false,
+    "bord_s": 0.3,
+    "promesse": "rien:libre@3 | plane:libre@3 | versRoute:portail@1.82",
+    "chocMin": null,
+    "nChocs": 0,
+    "nRayons": 3,
+    "rayonPromis": "versRoute:portail"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 5.98,
+   "s": 8067,
+   "vitesse": 533.8,
+   "vSurCroisiere": 1.22,
+   "lat": 17.49,
+   "cap": 0.48,
+   "dessous": 0,
+   "radar": {
+    "vues": 120,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 140300043,
+  "tFin": 161.8,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 88.85,
+   "vols": 10,
+   "voulus": 5,
+   "voulusPoses": 5,
+   "subis": 5,
+   "subisPoses": 4
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 15.35,
+   "racineVoulue": false,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.25,
+    "vitesse": 1017.7,
+    "vSurCroisiere": 2.32,
+    "cap": 0.14,
+    "lat": 23.84,
+    "dessous": 0,
+    "capPose": -0.22,
+    "latPose": 27.95,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 196,
+     "rayonSigne": 384,
+     "vSure": 2294.5
+    },
+    "pouvoirVitesse": 6.1
+   },
+   "poses": [
+    {
+     "duree_s": 0.25,
+     "capPose": -0.22,
+     "latPose": 27.95
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 14.85,
+   "s": 5816,
+   "vitesse": 971.4,
+   "vSurCroisiere": 2.21,
+   "lat": -24.27,
+   "cap": -0.34,
+   "dessous": 0,
+   "radar": {
+    "vues": 298,
+    "unRayonSauve": 8
+   }
+  }
+ },
+ {
+  "graine": 140300086,
+  "tFin": 136.32,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 40.2,
+   "vols": 7,
+   "voulus": 3,
+   "voulusPoses": 2,
+   "subis": 4,
+   "subisPoses": 4
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 15.32,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 15.32,
+    "vitesse": 504.5,
+    "vSurCroisiere": 1.15,
+    "cap": -0.52,
+    "lat": -15.33,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 370,
+     "vSure": 1098.9
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.35,
+    "cote": -1,
+    "lat": 0.13,
+    "cap": 0.12,
+    "vitesse": 494.7,
+    "dessous": 0,
+    "virage": {
+     "d": 88,
+     "rayonSigne": 370
+    },
+    "versInterieur": false,
+    "bord_s": 0.35,
+    "promesse": "rien:choc(tour)@0.35 | plane:choc(tour)@0.28 | versRoute:portail@2.52",
+    "chocMin": 0.28,
+    "nChocs": 2,
+    "nRayons": 3,
+    "rayonPromis": "versRoute:portail"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 15.32,
+   "s": 7925,
+   "vitesse": 504.5,
+   "vSurCroisiere": 1.15,
+   "lat": -15.33,
+   "cap": -0.52,
+   "dessous": 0,
+   "radar": {
+    "vues": 307,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 140300129,
+  "tFin": 113.27,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 34.2,
+   "vols": 6,
+   "voulus": 6,
+   "voulusPoses": 5,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.12,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.12,
+    "vitesse": 520,
+    "vSurCroisiere": 1.18,
+    "cap": 0.47,
+    "lat": 27.41,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 185,
+     "rayonSigne": 395,
+     "vSure": 1182.8
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.35,
+    "cote": 1,
+    "lat": -0.7,
+    "cap": 0,
+    "vitesse": 525.3,
+    "dessous": 0,
+    "virage": {
+     "d": 338,
+     "rayonSigne": 395
+    },
+    "versInterieur": true,
+    "bord_s": 0.32,
+    "promesse": "rien:choc(tour)@0.15 | plane:choc(tour)@0.13 | versRoute:pose@1.75 axe-0.46 gain99 | viser:pose@2.1 axe-0.8 gain1127 | viserPlane:choc(tour)@0.68",
+    "chocMin": 0.13,
+    "nChocs": 3,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose, viser:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.12,
+   "s": 3966,
+   "vitesse": 520,
+   "vSurCroisiere": 1.18,
+   "lat": 27.41,
+   "cap": 0.47,
+   "dessous": 0,
+   "radar": {
+    "vues": 3,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 140300172,
+  "tFin": 12.38,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 1,
+  "phase": "avantImposition",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 11.55,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.83,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.83,
+    "vitesse": 116.5,
+    "vSurCroisiere": 1.49,
+    "cap": -1.1,
+    "lat": -22.91,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 152,
+     "vSure": 374.9
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.7,
+    "cote": -1,
+    "lat": 11.19,
+    "cap": -0.01,
+    "vitesse": 125.9,
+    "dessous": 0,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 152
+    },
+    "versInterieur": false,
+    "bord_s": 0.68,
+    "promesse": "rien:libre@3 | plane:libre@3 | versRoute:air@6 | viser:pose@2.58 axe-0.66 gain1130 | viserPlane:pose@2.18 axe-0.6 gain1130",
+    "chocMin": null,
+    "nChocs": 0,
+    "nRayons": 5,
+    "rayonPromis": "viser:pose, viserPlane:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.83,
+   "s": 1013,
+   "vitesse": 116.5,
+   "vSurCroisiere": 1.49,
+   "lat": -22.91,
+   "cap": -1.1,
+   "dessous": 0,
+   "radar": {
+    "vues": 17,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 140300215,
+  "tFin": 172.93,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 78.65,
+   "vols": 16,
+   "voulus": 7,
+   "voulusPoses": 6,
+   "subis": 9,
+   "subisPoses": 9
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.23,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.23,
+    "vitesse": 505.4,
+    "vSurCroisiere": 1.15,
+    "cap": 0.71,
+    "lat": 20.68,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -377,
+     "vSure": 1122.2
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.3,
+    "cote": 1,
+    "lat": -20.62,
+    "cap": 0,
+    "vitesse": 497.4,
+    "dessous": 0,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -319
+    },
+    "versInterieur": false,
+    "bord_s": 0.28,
+    "promesse": "rien:choc(tour)@0.28 | plane:choc(tour)@0.22 | versRoute:portail@2.45",
+    "chocMin": 0.22,
+    "nChocs": 2,
+    "nRayons": 3,
+    "rayonPromis": "versRoute:portail"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.23,
+   "s": 7512,
+   "vitesse": 505.4,
+   "vSurCroisiere": 1.15,
+   "lat": 20.68,
+   "cap": 0.71,
+   "dessous": 0,
+   "radar": {
+    "vues": 5,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 140300258,
+  "tFin": 99.12,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 16.9,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.17,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.17,
+    "vitesse": 446.3,
+    "vSurCroisiere": 1.02,
+    "cap": -0.47,
+    "lat": -19.9,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 122,
+     "rayonSigne": -336,
+     "vSure": 985.3
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.35,
+    "cote": -1,
+    "lat": 5.68,
+    "cap": -0.02,
+    "vitesse": 437.6,
+    "dessous": 0,
+    "virage": {
+     "d": 251,
+     "rayonSigne": -336
+    },
+    "versInterieur": true,
+    "bord_s": 0.35,
+    "promesse": "rien:choc(tour)@0.18 | plane:choc(tour)@0.15 | versRoute:pose@1.85 axe0.47 gain98 | viser:choc(tour)@0.2 | viserPlane:choc(tour)@0.17",
+    "chocMin": 0.15,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.17,
+   "s": 7832,
+   "vitesse": 446.3,
+   "vSurCroisiere": 1.02,
+   "lat": -19.9,
+   "cap": -0.47,
+   "dessous": 0,
+   "radar": {
+    "vues": 4,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 140300301,
+  "tFin": 62.02,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 39.55,
+   "vols": 6,
+   "voulus": 5,
+   "voulusPoses": 5,
+   "subis": 1,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 11.22,
+   "racineVoulue": false,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 11.22,
+    "vitesse": 889.3,
+    "vSurCroisiere": 2.03,
+    "cap": 0,
+    "lat": -27.83,
+    "dessous": 0,
+    "tenue_s": 0.42,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 350,
+     "vSure": 1963.7
+    },
+    "pouvoirVitesse": 7.6
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 11.22,
+   "s": 2953,
+   "vitesse": 889.3,
+   "vSurCroisiere": 2.03,
+   "lat": -27.83,
+   "cap": 0,
+   "dessous": 0,
+   "radar": {
+    "vues": 225,
+    "unRayonSauve": 26
+   }
+  }
+ },
+ {
+  "graine": 140300344,
+  "tFin": 181.4,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 50.3,
+   "vols": 9,
+   "voulus": 3,
+   "voulusPoses": 3,
+   "subis": 6,
+   "subisPoses": 5
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 5.9,
+   "racineVoulue": false,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 5.9,
+    "vitesse": 956.5,
+    "vSurCroisiere": 2.18,
+    "cap": -0.15,
+    "lat": -27.8,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 361,
+     "vSure": 2138.9
+    },
+    "pouvoirVitesse": 3.2
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 5.9,
+   "s": 2832,
+   "vitesse": 956.5,
+   "vSurCroisiere": 2.18,
+   "lat": -27.8,
+   "cap": -0.15,
+   "dessous": 0,
+   "radar": {
+    "vues": 119,
+    "unRayonSauve": 10
+   }
+  }
+ },
+ {
+  "graine": 140300387,
+  "tFin": 96.62,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 23.25,
+   "vols": 4,
+   "voulus": 3,
+   "voulusPoses": 2,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.67,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.67,
+    "vitesse": 563.8,
+    "vSurCroisiere": 1.28,
+    "cap": -0.39,
+    "lat": -22.45,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 604,
+     "rayonSigne": -429,
+     "vSure": 1296.8
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.3,
+    "cote": -1,
+    "lat": -2.76,
+    "cap": 0.02,
+    "vitesse": 566.2,
+    "dessous": 0,
+    "virage": {
+     "d": 743,
+     "rayonSigne": -429
+    },
+    "versInterieur": true,
+    "bord_s": 0.28,
+    "promesse": "rien:choc(tour)@0.85 | plane:choc(tour)@0.78 | versRoute:pose@2.38 axe0.39 gain100 | viser:pose@1.98 axe0.77 gain1827 | viserPlane:pose@1.72 axe0.78 gain1830",
+    "chocMin": 0.78,
+    "nChocs": 2,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose, viser:pose, viserPlane:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.67,
+   "s": 4466,
+   "vitesse": 563.8,
+   "vSurCroisiere": 1.28,
+   "lat": -22.45,
+   "cap": -0.39,
+   "dessous": 0,
+   "radar": {
+    "vues": 14,
+    "unRayonSauve": 11
+   }
+  }
+ },
+ {
+  "graine": 140300430,
+  "tFin": 87.9,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 3.8,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.25,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.25,
+    "vitesse": 759.7,
+    "vSurCroisiere": 1.73,
+    "cap": -0.42,
+    "lat": -14.92,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 360,
+     "vSure": 1653.4
+    },
+    "pouvoirVitesse": 7.9
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.2,
+    "cote": -1,
+    "lat": 6.11,
+    "cap": -0.07,
+    "vitesse": 485.4,
+    "dessous": 0,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 360
+    },
+    "versInterieur": false,
+    "bord_s": 0.27,
+    "promesse": "rien:choc(tour)@2.55 | plane:choc(tour)@1.8 | versRoute:pose@1.78 axe0.42 gain82 | viser:choc(tour)@0.43 | viserPlane:choc(tour)@0.35",
+    "chocMin": 0.35,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.25,
+   "s": 1578,
+   "vitesse": 759.7,
+   "vSurCroisiere": 1.73,
+   "lat": -14.92,
+   "cap": -0.42,
+   "dessous": 0,
+   "radar": {
+    "vues": 6,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 140300473,
+  "tFin": 66.27,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 57.2,
+   "vols": 6,
+   "voulus": 6,
+   "voulusPoses": 5,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.27,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.27,
+    "vitesse": 521.8,
+    "vSurCroisiere": 1.19,
+    "cap": -0.35,
+    "lat": -23.7,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 113,
+     "rayonSigne": -386,
+     "vSure": 1154.5
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.3,
+    "cote": -1,
+    "lat": -5.84,
+    "cap": 0,
+    "vitesse": 520.2,
+    "dessous": 0,
+    "virage": {
+     "d": 241,
+     "rayonSigne": -386
+    },
+    "versInterieur": true,
+    "bord_s": 0.28,
+    "promesse": "rien:choc(tour)@0.22 | plane:choc(tour)@0.2 | versRoute:pose@1.88 axe0.33 gain110 | viser:choc(tour)@1.08 | viserPlane:choc(tour)@1",
+    "chocMin": 0.2,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.27,
+   "s": 6170,
+   "vitesse": 521.8,
+   "vSurCroisiere": 1.19,
+   "lat": -23.7,
+   "cap": -0.35,
+   "dessous": 0,
+   "radar": {
+    "vues": 6,
+    "unRayonSauve": 2
+   }
+  }
+ },
+ {
+  "graine": 140300516,
+  "tFin": 51.12,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 9.05,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.22,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.22,
+    "vitesse": 551.4,
+    "vSurCroisiere": 1.26,
+    "cap": -0.38,
+    "lat": -21.37,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 104,
+     "rayonSigne": -410,
+     "vSure": 1232.3
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.3,
+    "cote": -1,
+    "lat": 0.83,
+    "cap": 0,
+    "vitesse": 549.5,
+    "dessous": 0,
+    "virage": {
+     "d": 238,
+     "rayonSigne": -410
+    },
+    "versInterieur": true,
+    "bord_s": 0.27,
+    "promesse": "rien:choc(tour)@0.67 | plane:choc(tour)@0.53 | versRoute:pose@1.8 axe0.51 gain112 | viser:choc(tour)@0.85 | viserPlane:choc(tour)@0.75",
+    "chocMin": 0.53,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.22,
+   "s": 4108,
+   "vitesse": 551.4,
+   "vSurCroisiere": 1.26,
+   "lat": -21.37,
+   "cap": -0.38,
+   "dessous": 0,
+   "radar": {
+    "vues": 5,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 140300559,
+  "tFin": 72.02,
+  "cause": "air",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 2.45,
+   "vols": 2,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 2,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 6.27,
+   "racineVoulue": false,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.1,
+    "vitesse": 847,
+    "vSurCroisiere": 1.93,
+    "cap": 0.09,
+    "lat": 26.38,
+    "dessous": 0,
+    "capPose": -0.15,
+    "latPose": 27.95,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 115,
+     "rayonSigne": 330,
+     "vSure": 1896.9
+    },
+    "pouvoirVitesse": 7.4
+   },
+   "poses": [
+    {
+     "duree_s": 0.1,
+     "capPose": -0.15,
+     "latPose": 27.95
+    }
+   ]
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 5.97,
+   "s": 1250,
+   "vitesse": 835.9,
+   "vSurCroisiere": 1.9,
+   "lat": -17.88,
+   "cap": -0.48,
+   "dessous": 0,
+   "radar": {
+    "vues": 120,
+    "unRayonSauve": 6
+   }
+  }
+ },
+ {
+  "graine": 140300602,
+  "tFin": 82.17,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 12.85,
+   "vols": 3,
+   "voulus": 2,
+   "voulusPoses": 1,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.47,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.47,
+    "vitesse": 354.7,
+    "vSurCroisiere": 0.81,
+    "cap": 0.56,
+    "lat": 26.73,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 357,
+     "vSure": 1056.1
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.55,
+    "cote": 1,
+    "lat": -9.39,
+    "cap": -0.05,
+    "vitesse": 331.7,
+    "dessous": 0,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 357
+    },
+    "versInterieur": true,
+    "bord_s": 0.53,
+    "promesse": "rien:choc(tour)@0.6 | plane:choc(tour)@0.53 | versRoute:pose@2 axe-0.3 gain61 | viser:pose@2.93 axe0.06 gain102 | viserPlane:portail@2.27",
+    "chocMin": 0.53,
+    "nChocs": 2,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose, viser:pose, viserPlane:portail"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.47,
+   "s": 7658,
+   "vitesse": 354.7,
+   "vSurCroisiere": 0.81,
+   "lat": 26.73,
+   "cap": 0.56,
+   "dessous": 0,
+   "radar": {
+    "vues": 10,
+    "unRayonSauve": 8
+   }
+  }
+ },
+ {
+  "graine": 140300645,
+  "tFin": 73.43,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 64.75,
+   "vols": 6,
+   "voulus": 6,
+   "voulusPoses": 5,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.13,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.13,
+    "vitesse": 535.6,
+    "vSurCroisiere": 1.22,
+    "cap": 0.31,
+    "lat": 21.14,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 175,
+     "rayonSigne": 403,
+     "vSure": 1210.7
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.25,
+    "cote": 1,
+    "lat": 4.13,
+    "cap": 0.07,
+    "vitesse": 537.1,
+    "dessous": 0,
+    "virage": {
+     "d": 281,
+     "rayonSigne": 403
+    },
+    "versInterieur": true,
+    "bord_s": 0.25,
+    "promesse": "rien:choc(tour)@0.15 | plane:choc(tour)@0.13 | versRoute:pose@1.75 axe-0.5 gain100 | viser:choc(tour)@0.15 | viserPlane:choc(tour)@0.15",
+    "chocMin": 0.13,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.13,
+   "s": 3822,
+   "vitesse": 535.6,
+   "vSurCroisiere": 1.22,
+   "lat": 21.14,
+   "cap": 0.31,
+   "dessous": 0,
+   "radar": {
+    "vues": 3,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 140300688,
+  "tFin": 78.52,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 10.75,
+   "vols": 3,
+   "voulus": 2,
+   "voulusPoses": 1,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.12,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.12,
+    "vitesse": 481,
+    "vSurCroisiere": 1.1,
+    "cap": -0.44,
+    "lat": -24.47,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 141,
+     "rayonSigne": -366,
+     "vSure": 1087.6
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.35,
+    "cote": -1,
+    "lat": -1.43,
+    "cap": 0.02,
+    "vitesse": 482,
+    "dessous": 0,
+    "virage": {
+     "d": 282,
+     "rayonSigne": -366
+    },
+    "versInterieur": true,
+    "bord_s": 0.32,
+    "promesse": "rien:choc(tour)@0.17 | plane:choc(tour)@0.13 | versRoute:pose@1.78 axe0.39 gain85 | viser:choc(tour)@0.17 | viserPlane:choc(tour)@0.13",
+    "chocMin": 0.13,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.12,
+   "s": 6008,
+   "vitesse": 481,
+   "vSurCroisiere": 1.1,
+   "lat": -24.47,
+   "cap": -0.44,
+   "dessous": 0,
+   "radar": {
+    "vues": 3,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 140300731,
+  "tFin": 101.27,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 32.6,
+   "vols": 4,
+   "voulus": 2,
+   "voulusPoses": 1,
+   "subis": 2,
+   "subisPoses": 2
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.32,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.32,
+    "vitesse": 555.7,
+    "vSurCroisiere": 1.27,
+    "cap": -0.33,
+    "lat": -22.74,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": null,
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.4,
+    "cote": -1,
+    "lat": -2.98,
+    "cap": 0.01,
+    "vitesse": 560.6,
+    "dessous": 0,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -457
+    },
+    "versInterieur": true,
+    "bord_s": 0.38,
+    "promesse": "rien:choc(tour)@2.13 | plane:choc(tour)@1.8 | versRoute:portail@3.32",
+    "chocMin": 1.8,
+    "nChocs": 2,
+    "nRayons": 3,
+    "rayonPromis": "versRoute:portail"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.32,
+   "s": 7164,
+   "vitesse": 555.7,
+   "vSurCroisiere": 1.27,
+   "lat": -22.74,
+   "cap": -0.33,
+   "dessous": 0,
+   "radar": {
+    "vues": 7,
+    "unRayonSauve": 5
+   }
+  }
+ },
+ {
+  "graine": 140300774,
+  "tFin": 87.75,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 20.85,
+   "vols": 3,
+   "voulus": 3,
+   "voulusPoses": 2,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.35,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.35,
+    "vitesse": 537.4,
+    "vSurCroisiere": 1.22,
+    "cap": -0.27,
+    "lat": -19.37,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 202,
+     "rayonSigne": -402,
+     "vSure": 1207.9
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.25,
+    "cote": -1,
+    "lat": -5.71,
+    "cap": -0.03,
+    "vitesse": 542.2,
+    "dessous": 0,
+    "virage": {
+     "d": 309,
+     "rayonSigne": -402
+    },
+    "versInterieur": true,
+    "bord_s": 0.25,
+    "promesse": "rien:choc(tour)@0.5 | plane:choc(tour)@0.42 | versRoute:pose@1.73 axe0.49 gain93 | viser:choc(tour)@0.85 | viserPlane:choc(tour)@0.68",
+    "chocMin": 0.42,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.35,
+   "s": 4140,
+   "vitesse": 537.4,
+   "vSurCroisiere": 1.22,
+   "lat": -19.37,
+   "cap": -0.27,
+   "dessous": 0,
+   "radar": {
+    "vues": 8,
+    "unRayonSauve": 6
+   }
+  }
+ },
+ {
+  "graine": 140300817,
+  "tFin": 78.25,
+  "cause": "air",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 8.75,
+   "vols": 3,
+   "voulus": 2,
+   "voulusPoses": 2,
+   "subis": 1,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 9.1,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 3.05,
+    "vitesse": 521.5,
+    "vSurCroisiere": 1.19,
+    "cap": 0.28,
+    "lat": 27.29,
+    "dessous": 0,
+    "capPose": 0.8,
+    "latPose": -4.63,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 400,
+     "vSure": 1199
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 3.05,
+     "capPose": 0.8,
+     "latPose": -4.63
+    }
+   ],
+   "engage": {
+    "tAvantDecollage": 0.3,
+    "cote": 1,
+    "lat": 9.45,
+    "cap": -0.01,
+    "vitesse": 526.1,
+    "dessous": 0,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 400
+    },
+    "versInterieur": true,
+    "bord_s": 0.27,
+    "promesse": "rien:choc(tour)@1.38 | plane:choc(tour)@1.07 | versRoute:pose@3.33 axe0.09 gain114 | viser:pose@3.58 axe0.91 gain746 | viserPlane:choc(tour)@2.6",
+    "chocMin": 1.07,
+    "nChocs": 3,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose, viser:pose"
+   }
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 5.95,
+   "s": 8156,
+   "vitesse": 803.2,
+   "vSurCroisiere": 1.83,
+   "lat": 23.64,
+   "cap": 0.7,
+   "dessous": 0,
+   "radar": {
+    "vues": 120,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 140300860,
+  "tFin": 83.55,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 2.8,
+   "vols": 2,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 1,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 16.35,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 4.35,
+    "vitesse": 462.7,
+    "vSurCroisiere": 1.05,
+    "cap": -0.51,
+    "lat": -22.28,
+    "dessous": 0,
+    "capPose": 0.67,
+    "latPose": 26.9,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 9,
+     "rayonSigne": 331,
+     "vSure": 969
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 4.35,
+     "capPose": 0.67,
+     "latPose": 26.9
+    }
+   ],
+   "engage": {
+    "tAvantDecollage": 0.4,
+    "cote": -1,
+    "lat": 1.58,
+    "cap": 0.08,
+    "vitesse": 440,
+    "dessous": 0,
+    "virage": {
+     "d": 164,
+     "rayonSigne": 331
+    },
+    "versInterieur": false,
+    "bord_s": 0.38,
+    "promesse": "rien:choc(tour)@0.35 | plane:choc(tour)@0.33 | versRoute:pose@2.43 axe0.17 gain88 | viser:choc(tour)@2.65 | viserPlane:choc(tour)@2.07",
+    "chocMin": 0.33,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 11.95,
+   "s": 4510,
+   "vitesse": 733.6,
+   "vSurCroisiere": 1.67,
+   "lat": 26.9,
+   "cap": 0.67,
+   "dessous": 0,
+   "radar": {
+    "vues": 240,
+    "unRayonSauve": 7
+   }
+  }
+ },
+ {
+  "graine": 140300903,
+  "tFin": 111.8,
+  "cause": "air",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 25.9,
+   "vols": 4,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 3,
+   "subisPoses": 2
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 14.65,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 4.45,
+    "vitesse": 521.5,
+    "vSurCroisiere": 1.19,
+    "cap": -0.28,
+    "lat": -24.82,
+    "dessous": 0,
+    "capPose": 0.34,
+    "latPose": -16.19,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 29,
+     "rayonSigne": -426,
+     "vSure": 1287.8
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 4.45,
+     "capPose": 0.34,
+     "latPose": -16.19
+    }
+   ],
+   "engage": {
+    "tAvantDecollage": 0.25,
+    "cote": -1,
+    "lat": -8.9,
+    "cap": -0.05,
+    "vitesse": 518,
+    "dessous": 0,
+    "virage": {
+     "d": 132,
+     "rayonSigne": -426
+    },
+    "versInterieur": true,
+    "bord_s": 0.23,
+    "promesse": "rien:choc(tour)@0.42 | plane:choc(tour)@0.4 | versRoute:pose@2.55 axe-0.05 gain247 | viser:choc(tour)@0.47 | viserPlane:choc(tour)@0.45",
+    "chocMin": 0.4,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 10,
+   "s": 4986,
+   "vitesse": 671.7,
+   "vSurCroisiere": 1.53,
+   "lat": 21.7,
+   "cap": 0.36,
+   "dessous": 0,
+   "radar": {
+    "vues": 201,
+    "unRayonSauve": 67
+   }
+  }
+ },
+ {
+  "graine": 140300946,
+  "tFin": 87.15,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 2.6,
+   "vols": 2,
+   "voulus": 1,
+   "voulusPoses": 1,
+   "subis": 1,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 17.6,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 5.9,
+    "vitesse": 514.2,
+    "vSurCroisiere": 1.17,
+    "cap": 0.47,
+    "lat": 27.78,
+    "dessous": 0,
+    "capPose": 0.72,
+    "latPose": 2.78,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 132,
+     "rayonSigne": 424,
+     "vSure": 1279.6
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 5.9,
+     "capPose": 0.72,
+     "latPose": 2.78
+    }
+   ],
+   "engage": {
+    "tAvantDecollage": 0.35,
+    "cote": 1,
+    "lat": -0.16,
+    "cap": 0,
+    "vitesse": 499.4,
+    "dessous": 0,
+    "virage": {
+     "d": 281,
+     "rayonSigne": 424
+    },
+    "versInterieur": true,
+    "bord_s": 0.32,
+    "promesse": "rien:choc(tour)@0.52 | plane:choc(tour)@0.48 | versRoute:pose@2.4 axe-0.1 gain208 | viser:choc(tour)@0.38 | viserPlane:choc(tour)@0.37",
+    "chocMin": 0.37,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 11.6,
+   "s": 2352,
+   "vitesse": 675.4,
+   "vSurCroisiere": 1.54,
+   "lat": 25.79,
+   "cap": 0.72,
+   "dessous": 0,
+   "radar": {
+    "vues": 233,
+    "unRayonSauve": 8
+   }
+  }
+ },
+ {
+  "graine": 140300989,
+  "tFin": 76.98,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 12.65,
+   "vols": 1,
+   "voulus": 1,
+   "voulusPoses": 0,
+   "subis": 0,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.28,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.28,
+    "vitesse": 536.5,
+    "vSurCroisiere": 1.22,
+    "cap": -0.38,
+    "lat": -19.07,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 75,
+     "rayonSigne": -352,
+     "vSure": 1039.1
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.3,
+    "cote": -1,
+    "lat": 0.14,
+    "cap": 0.01,
+    "vitesse": 525.3,
+    "dessous": 0,
+    "virage": {
+     "d": 206,
+     "rayonSigne": -352
+    },
+    "versInterieur": true,
+    "bord_s": 0.3,
+    "promesse": "rien:choc(tour)@0.77 | plane:choc(tour)@0.62 | versRoute:pose@1.88 axe0.5 gain141 | viser:choc(tour)@0.15 | viserPlane:choc(tour)@0.12",
+    "chocMin": 0.12,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.28,
+   "s": 6477,
+   "vitesse": 536.5,
+   "vSurCroisiere": 1.22,
+   "lat": -19.07,
+   "cap": -0.38,
+   "dessous": 0,
+   "radar": {
+    "vues": 6,
+    "unRayonSauve": 4
+   }
+  }
+ },
+ {
+  "graine": 140301032,
+  "tFin": 89.1,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 79.5,
+   "vols": 7,
+   "voulus": 6,
+   "voulusPoses": 5,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 0.15,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.15,
+    "vitesse": 461.8,
+    "vSurCroisiere": 1.05,
+    "cap": 0.4,
+    "lat": 21.49,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 62,
+     "rayonSigne": -349,
+     "vSure": 1031.6
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.35,
+    "cote": 1,
+    "lat": 3.35,
+    "cap": -0.03,
+    "vitesse": 459.4,
+    "dessous": 0,
+    "virage": {
+     "d": 198,
+     "rayonSigne": -349
+    },
+    "versInterieur": false,
+    "bord_s": 0.33,
+    "promesse": "rien:choc(tour)@0.17 | plane:choc(tour)@0.13 | versRoute:pose@1.28 axe0.38 gain18 | viser:portail@2.93 | viserPlane:choc(tour)@0.23",
+    "chocMin": 0.13,
+    "nChocs": 3,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose, viser:portail"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 0.15,
+   "s": 7855,
+   "vitesse": 461.8,
+   "vSurCroisiere": 1.05,
+   "lat": 21.49,
+   "cap": 0.4,
+   "dessous": 0,
+   "radar": {
+    "vues": 4,
+    "unRayonSauve": 0
+   }
+  }
+ },
+ {
+  "graine": 140301075,
+  "tFin": 142.72,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 50.45,
+   "vols": 5,
+   "voulus": 2,
+   "voulusPoses": 2,
+   "subis": 3,
+   "subisPoses": 2
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 4.02,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 3.85,
+    "vitesse": 516.8,
+    "vSurCroisiere": 1.18,
+    "cap": 0.66,
+    "lat": 16.77,
+    "dessous": 0,
+    "capPose": 0.65,
+    "latPose": 16.37,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -380,
+     "vSure": 1134.4
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 3.85,
+     "capPose": 0.65,
+     "latPose": 16.37
+    }
+   ],
+   "engage": {
+    "tAvantDecollage": 0.35,
+    "cote": 1,
+    "lat": -20.06,
+    "cap": -0.05,
+    "vitesse": 499,
+    "dessous": 0,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -380
+    },
+    "versInterieur": false,
+    "bord_s": 0.35,
+    "promesse": "rien:libre@3 | plane:libre@3 | versRoute:pose@2.85 axe0.02 gain116",
+    "chocMin": null,
+    "nChocs": 0,
+    "nRayons": 3,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 0.12,
+   "s": 8666,
+   "vitesse": 729.9,
+   "vSurCroisiere": 1.66,
+   "lat": 16.37,
+   "cap": 0.65,
+   "dessous": 0,
+   "radar": {
+    "vues": 3,
+    "unRayonSauve": 1
+   }
+  }
+ },
+ {
+  "graine": 140301118,
+  "tFin": 83.22,
+  "cause": "tour",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 65.35,
+   "vols": 10,
+   "voulus": 6,
+   "voulusPoses": 5,
+   "subis": 4,
+   "subisPoses": 4
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 1.07,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 1.07,
+    "vitesse": 467.5,
+    "vSurCroisiere": 1.07,
+    "cap": -0.73,
+    "lat": -22.23,
+    "dessous": 0,
+    "tenue_s": 0.03,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 351,
+     "vSure": 1037.7
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.4,
+    "cote": -1,
+    "lat": 17.25,
+    "cap": 0.08,
+    "vitesse": 461,
+    "dessous": 0,
+    "virage": {
+     "d": 0,
+     "rayonSigne": 351
+    },
+    "versInterieur": false,
+    "bord_s": 0.38,
+    "promesse": "rien:choc(tour)@0.27 | plane:choc(tour)@0.22 | versRoute:pose@3.15 axe-0.06 gain178",
+    "chocMin": 0.22,
+    "nChocs": 2,
+    "nRayons": 3,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 1.07,
+   "s": 6500,
+   "vitesse": 467.5,
+   "vSurCroisiere": 1.07,
+   "lat": -22.23,
+   "cap": -0.73,
+   "dessous": 0,
+   "radar": {
+    "vues": 22,
+    "unRayonSauve": 8
+   }
+  }
+ },
+ {
+  "graine": 140301161,
+  "tFin": 53.97,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 39.15,
+   "vols": 6,
+   "voulus": 5,
+   "voulusPoses": 4,
+   "subis": 1,
+   "subisPoses": 1
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 5.27,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 5.27,
+    "vitesse": 537.6,
+    "vSurCroisiere": 1.22,
+    "cap": -0.13,
+    "lat": -27.28,
+    "dessous": 0,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 332,
+     "rayonSigne": -331,
+     "vSure": 970
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [],
+   "engage": {
+    "tAvantDecollage": 0.2,
+    "cote": -1,
+    "lat": -20.89,
+    "cap": -0.02,
+    "vitesse": 535.7,
+    "dessous": 0,
+    "virage": {
+     "d": 413,
+     "rayonSigne": -331
+    },
+    "versInterieur": true,
+    "bord_s": 0.17,
+    "promesse": "rien:libre@3 | plane:libre@3 | versRoute:levre@0.23 | viser:pose@2.48 axe0.71 gain366 | viserPlane:pose@1.77 axe0.69 gain368",
+    "chocMin": null,
+    "nChocs": 0,
+    "nRayons": 5,
+    "rayonPromis": "viser:pose, viserPlane:pose"
+   }
+  },
+  "fatal": {
+   "voulu": true,
+   "duree_s": 5.27,
+   "s": 5760,
+   "vitesse": 537.6,
+   "vSurCroisiere": 1.22,
+   "lat": -27.28,
+   "cap": -0.13,
+   "dessous": 0,
+   "radar": {
+    "vues": 106,
+    "unRayonSauve": 24
+   }
+  }
+ },
+ {
+  "graine": 140301204,
+  "tFin": 56.02,
+  "cause": "air",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 40.95,
+   "vols": 6,
+   "voulus": 5,
+   "voulusPoses": 5,
+   "subis": 1,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 6.67,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.65,
+    "vitesse": 517.5,
+    "vSurCroisiere": 1.18,
+    "cap": 0.35,
+    "lat": 18.05,
+    "dessous": 0,
+    "capPose": -0.75,
+    "latPose": -22.96,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 190,
+     "rayonSigne": 384,
+     "vSure": 1147.4
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.65,
+     "capPose": -0.75,
+     "latPose": -22.96
+    }
+   ],
+   "engage": {
+    "tAvantDecollage": 0.3,
+    "cote": 1,
+    "lat": 0.76,
+    "cap": 0,
+    "vitesse": 516.5,
+    "dessous": 0,
+    "virage": {
+     "d": 317,
+     "rayonSigne": 384
+    },
+    "versInterieur": true,
+    "bord_s": 0.3,
+    "promesse": "rien:choc(tour)@0.82 | plane:choc(tour)@0.75 | versRoute:pose@1.73 axe-0.45 gain87 | viser:choc(tour)@0.8 | viserPlane:choc(tour)@0.73",
+    "chocMin": 0.73,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 5.97,
+   "s": 5570,
+   "vitesse": 497.7,
+   "vSurCroisiere": 1.13,
+   "lat": -22.96,
+   "cap": -0.75,
+   "dessous": 0,
+   "radar": {
+    "vues": 120,
+    "unRayonSauve": 29
+   }
+  }
+ },
+ {
+  "graine": 140301247,
+  "tFin": 98.03,
+  "cause": "air",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 8.2,
+   "vols": 3,
+   "voulus": 0,
+   "voulusPoses": 0,
+   "subis": 3,
+   "subisPoses": 2
+  },
+  "chaine": {
+   "vols": 1,
+   "duree_s": 5.98,
+   "racineVoulue": false,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 5.98,
+    "vitesse": 931.9,
+    "vSurCroisiere": 2.12,
+    "cap": 0.39,
+    "lat": 15.39,
+    "dessous": 0,
+    "tenue_s": 0.05,
+    "virage": {
+     "d": 0,
+     "rayonSigne": -448,
+     "vSure": 2718.5
+    },
+    "pouvoirVitesse": 7
+   },
+   "poses": []
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 5.98,
+   "s": 6957,
+   "vitesse": 931.9,
+   "vSurCroisiere": 2.12,
+   "lat": 15.39,
+   "cap": 0.39,
+   "dessous": 0,
+   "radar": {
+    "vues": 120,
+    "unRayonSauve": 3
+   }
+  }
+ },
+ {
+  "graine": 140301290,
+  "tFin": 68.38,
+  "cause": "vide",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 40.55,
+   "vols": 6,
+   "voulus": 5,
+   "voulusPoses": 5,
+   "subis": 1,
+   "subisPoses": 0
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 17.43,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 0.65,
+    "vitesse": 521.3,
+    "vSurCroisiere": 1.19,
+    "cap": 0.49,
+    "lat": 26.52,
+    "dessous": 0,
+    "capPose": -0.81,
+    "latPose": -24.82,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 108,
+     "rayonSigne": 384,
+     "vSure": 1147.3
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 0.65,
+     "capPose": -0.81,
+     "latPose": -24.82
+    }
+   ],
+   "engage": {
+    "tAvantDecollage": 0.35,
+    "cote": 1,
+    "lat": -3.84,
+    "cap": -0.01,
+    "vitesse": 510.3,
+    "dessous": 0,
+    "virage": {
+     "d": 258,
+     "rayonSigne": 384
+    },
+    "versInterieur": true,
+    "bord_s": 0.3,
+    "promesse": "rien:choc(tour)@1.1 | plane:choc(tour)@0.85 | versRoute:pose@1.75 axe-0.47 gain100 | viser:choc(tour)@0.77 | viserPlane:choc(tour)@0.65",
+    "chocMin": 0.65,
+    "nChocs": 4,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose"
+   }
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 16.73,
+   "s": 5838,
+   "vitesse": 485.9,
+   "vSurCroisiere": 1.11,
+   "lat": -24.82,
+   "cap": -0.81,
+   "dessous": 0,
+   "radar": {
+    "vues": 335,
+    "unRayonSauve": 42
+   }
+  }
+ },
+ {
+  "graine": 140301333,
+  "tFin": 99.7,
+  "cause": "air",
+  "carte": "ville",
+  "palier": 30,
+  "phase": "tenue",
+  "surCarte": {
+   "carte": "ville",
+   "sol_s": 20.5,
+   "vols": 7,
+   "voulus": 2,
+   "voulusPoses": 2,
+   "subis": 5,
+   "subisPoses": 4
+  },
+  "chaine": {
+   "vols": 2,
+   "duree_s": 8.35,
+   "racineVoulue": true,
+   "racineCarte": "ville",
+   "racine": {
+    "duree_s": 2.25,
+    "vitesse": 504.4,
+    "vSurCroisiere": 1.15,
+    "cap": 0.47,
+    "lat": 27.58,
+    "dessous": 0,
+    "capPose": -0.73,
+    "latPose": 22.98,
+    "tenue_s": 0.02,
+    "virage": {
+     "d": 867,
+     "rayonSigne": 315,
+     "vSure": 915.5
+    },
+    "pouvoirVitesse": 0
+   },
+   "poses": [
+    {
+     "duree_s": 2.25,
+     "capPose": -0.73,
+     "latPose": 22.98
+    }
+   ],
+   "engage": {
+    "tAvantDecollage": 0.35,
+    "cote": 1,
+    "lat": 0,
+    "cap": 0,
+    "vitesse": 498.4,
+    "dessous": 0,
+    "virage": {
+     "d": 1014,
+     "rayonSigne": 315
+    },
+    "versInterieur": true,
+    "bord_s": 0.32,
+    "promesse": "rien:choc(tour)@2.23 | plane:choc(tour)@1.62 | versRoute:pose@1.3 axe0.19 gain-3 | viser:pose@3.12 axe-0.76 gain579 | viserPlane:pose@2.2 axe-0.69 gain572",
+    "chocMin": 1.62,
+    "nChocs": 2,
+    "nRayons": 5,
+    "rayonPromis": "versRoute:pose, viser:pose, viserPlane:pose"
+   }
+  },
+  "fatal": {
+   "voulu": false,
+   "duree_s": 5.95,
+   "s": 2492,
+   "vitesse": 683.9,
+   "vSurCroisiere": 1.56,
+   "lat": -24.81,
+   "cap": -0.54,
+   "dessous": 0,
+   "radar": {
+    "vues": 120,
+    "unRayonSauve": 34
+   }
+  }
+ }
+]

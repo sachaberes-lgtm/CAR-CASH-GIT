@@ -1,0 +1,10 @@
+machine : 59 morts ; vols dans les 10 s d'avant (mediane) 2 ; morts a moins de 1 s d'une pose : 29
+  le vol d'avant (apres pose, n=29) : parti du bord 28, saut 1 ; duree mediane 0.35 s ; pose a |lat|/demi mediane 0.87 ; pose > 0,8 demi : 17 ; ressort du MEME cote que la pose 10, cote oppose 19
+   grotte : 11 (vol d'avant parti du bord 11, saut 0)
+   canyon : 15 (vol d'avant parti du bord 15, saut 0)
+   ville : 3 (vol d'avant parti du bord 2, saut 1)
+temoin : 38 morts ; vols dans les 10 s d'avant (mediane) 2 ; morts a moins de 1 s d'une pose : 10
+  le vol d'avant (apres pose, n=10) : parti du bord 10, saut 0 ; duree mediane 1.42 s ; pose a |lat|/demi mediane 0.79 ; pose > 0,8 demi : 4 ; ressort du MEME cote que la pose 3, cote oppose 7
+   grotte : 4 (vol d'avant parti du bord 4, saut 0)
+   canyon : 1 (vol d'avant parti du bord 1, saut 0)
+   ville : 5 (vol d'avant parti du bord 5, saut 0)

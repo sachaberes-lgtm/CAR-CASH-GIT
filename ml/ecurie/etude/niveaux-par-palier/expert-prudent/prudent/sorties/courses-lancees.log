@@ -1,0 +1,66 @@
+2026-11-29T05:54:16.516Z DEPART impose-30 graine 7000000 (lot)
+2026-11-29T05:56:04.666Z FIN impose-30 graine 7000000 valide true phase tenue tenu 59.13 cause pic montee 1.18 s calcul 102 s
+2026-11-29T05:56:04.667Z DEPART impose-30 graine 7000043 (lot)
+2026-11-29T05:59:16.897Z FIN impose-30 graine 7000043 valide true phase tenue tenu 124.92 cause roche montee 1.86 s calcul 187 s
+2026-11-29T05:59:16.899Z DEPART impose-30 graine 7000086 (lot)
+2026-11-29T06:03:11.858Z FIN impose-30 graine 7000086 valide true phase tenue tenu 152.17 cause roche montee 2.9 s calcul 229 s
+2026-11-29T06:03:11.860Z DEPART impose-30 graine 7000129 (lot)
+2026-11-29T06:06:35.042Z FIN impose-30 graine 7000129 valide true phase tenue tenu 172.31 cause air montee 3.6 s calcul 198 s
+2026-11-29T06:06:35.044Z DEPART impose-30 graine 7000172 (lot)
+2026-11-29T06:07:20.393Z FIN impose-30 graine 7000172 valide true phase tenue tenu 13.07 cause air montee 5.38 s calcul 40 s
+2026-11-29T06:07:20.396Z DEPART impose-30 graine 7000215 (lot)
+2026-11-29T06:08:57.940Z FIN impose-30 graine 7000215 valide true phase tenue tenu 20.9 cause roche montee 2.72 s calcul 92 s
+2026-11-29T06:08:57.942Z DEPART impose-30 graine 7000258 (lot)
+2026-11-29T06:10:23.584Z FIN impose-30 graine 7000258 valide true phase tenue tenu 34.45 cause paroi montee 1.2 s calcul 80 s
+2026-11-29T06:10:23.585Z DEPART impose-30 graine 7000301 (lot)
+2026-11-29T06:12:38.653Z FIN impose-30 graine 7000301 valide true phase tenue tenu 27.79 cause roche montee 1.65 s calcul 130 s
+2026-11-29T06:12:38.654Z DEPART impose-30 graine 7000344 (lot)
+2026-11-29T06:14:09.671Z FIN impose-30 graine 7000344 valide true phase tenue tenu 69.65 cause paroi montee 1.37 s calcul 86 s
+2026-11-29T06:14:09.672Z DEPART impose-30 graine 7000387 (lot)
+2026-11-29T06:16:58.545Z FIN impose-30 graine 7000387 valide true phase tenue tenu 99.7 cause roche montee 3 s calcul 164 s
+2026-11-29T06:16:58.546Z DEPART impose-30 graine 7000430 (lot)
+2026-11-29T06:19:11.144Z FIN impose-30 graine 7000430 valide true phase tenue tenu 56.16 cause roche montee 1.22 s calcul 127 s
+2026-11-29T06:19:11.147Z DEPART impose-30 graine 7000473 (lot)
+2026-11-29T06:23:02.368Z FIN impose-30 graine 7000473 valide true phase tenue tenu 112.65 cause roche montee 1.56 s calcul 226 s
+2026-11-29T06:23:02.369Z DEPART impose-30 graine 7000516 (lot)
+2026-11-29T06:25:14.333Z FIN impose-30 graine 7000516 valide true phase tenue tenu 133.85 cause paroi montee 1.77 s calcul 126 s
+2026-11-29T06:25:14.334Z DEPART impose-30 graine 7000559 (lot)
+2026-11-29T06:28:38.231Z FIN impose-30 graine 7000559 valide true phase tenue tenu 102.26 cause roche montee 1.85 s calcul 199 s
+2026-11-29T06:28:38.232Z DEPART impose-30 graine 7000602 (lot)
+2026-11-29T06:29:54.403Z FIN impose-30 graine 7000602 valide true phase tenue tenu 3.13 cause roche montee 2.4 s calcul 72 s
+2026-11-29T06:29:54.404Z DEPART impose-30 graine 7000645 (lot)
+2026-11-29T06:31:09.710Z FIN impose-30 graine 7000645 valide true phase tenue tenu 9.1 cause roche montee 3.92 s calcul 71 s
+2026-11-29T06:31:09.710Z FINI (lot) : 16 courses ecrites dans courses.jsonl, dont 16 lancees par cet appel
+2026-11-29T06:31:09.819Z DEPART impose-22 graine 7000000 (lot)
+2026-11-29T06:32:04.920Z FIN impose-22 graine 7000000 valide true phase tenue tenu 17.4 cause air montee 1.25 s calcul 51 s
+2026-11-29T06:32:04.922Z DEPART impose-22 graine 7000043 (lot)
+2026-11-29T06:33:32.629Z FIN impose-22 graine 7000043 valide true phase tenue tenu 30.15 cause roche montee 2.1 s calcul 83 s
+2026-11-29T06:33:32.631Z DEPART impose-22 graine 7000086 (lot)
+2026-11-29T06:35:54.881Z FIN impose-22 graine 7000086 valide true phase tenue tenu 160.96 cause paroi montee 3.39 s calcul 138 s
+2026-11-29T06:35:54.883Z DEPART impose-22 graine 7000129 (lot)
+2026-11-29T06:39:55.967Z FIN impose-22 graine 7000129 valide true phase tenue tenu 300 (coupee) cause roche montee 2.88 s calcul 237 s
+2026-11-29T06:39:55.968Z DEPART impose-22 graine 7000172 (lot)
+2026-11-29T06:41:57.719Z FIN impose-22 graine 7000172 valide true phase tenue tenu 114.15 cause roche montee 2.87 s calcul 118 s
+2026-11-29T06:41:57.721Z DEPART impose-22 graine 7000215 (lot)
+2026-11-29T06:42:15.986Z FIN impose-22 graine 7000215 valide true phase tenue tenu 6.03 cause tour montee 3.02 s calcul 14 s
+2026-11-29T06:42:15.987Z DEPART impose-22 graine 7000258 (lot)
+2026-11-29T06:45:05.260Z FIN impose-22 graine 7000258 valide true phase tenue tenu 192.02 cause roche montee 1.28 s calcul 165 s
+2026-11-29T06:45:05.261Z DEPART impose-22 graine 7000301 (lot)
+2026-11-29T06:47:24.566Z FIN impose-22 graine 7000301 valide true phase tenue tenu 223.36 cause air montee 1.94 s calcul 135 s
+2026-11-29T06:47:24.568Z DEPART impose-22 graine 7000344 (lot)
+2026-11-29T06:48:34.091Z FIN impose-22 graine 7000344 valide true phase tenue tenu 24.71 cause roche montee 1.25 s calcul 65 s
+2026-11-29T06:48:34.093Z DEPART impose-22 graine 7000387 (lot)
+2026-11-29T06:50:39.964Z FIN impose-22 graine 7000387 valide true phase tenue tenu 122.31 cause roche montee 4.4 s calcul 122 s
+2026-11-29T06:50:39.966Z DEPART impose-22 graine 7000430 (lot)
+2026-11-29T06:52:03.430Z FIN impose-22 graine 7000430 valide true phase tenue tenu 44.24 cause roche montee 1.33 s calcul 79 s
+2026-11-29T06:52:03.434Z DEPART impose-22 graine 7000473 (lot)
+2026-11-29T06:56:21.030Z FIN impose-22 graine 7000473 valide true phase tenue tenu 300 (coupee) cause null montee 1.86 s calcul 253 s
+2026-11-29T06:56:21.031Z DEPART impose-22 graine 7000516 (lot)
+2026-11-29T06:57:58.260Z FIN impose-22 graine 7000516 valide true phase tenue tenu 85.93 cause roche montee 2.45 s calcul 93 s
+2026-11-29T06:57:58.261Z DEPART impose-22 graine 7000559 (lot)
+2026-11-29T06:59:44.606Z FIN impose-22 graine 7000559 valide true phase tenue tenu 105.16 cause paroi montee 2.07 s calcul 102 s
+2026-11-29T06:59:44.608Z DEPART impose-22 graine 7000602 (lot)
+2026-11-29T07:00:54.917Z FIN impose-22 graine 7000602 valide true phase tenue tenu 33.6 cause roche montee 2.68 s calcul 66 s
+2026-11-29T07:00:54.919Z DEPART impose-22 graine 7000645 (lot)
+2026-11-29T07:06:01.447Z FIN impose-22 graine 7000645 valide true phase tenue tenu 300 (coupee) cause roche montee 4.59 s calcul 303 s
+2026-11-29T07:06:01.447Z FINI (lot) : 16 courses ecrites dans courses.jsonl, dont 16 lancees par cet appel

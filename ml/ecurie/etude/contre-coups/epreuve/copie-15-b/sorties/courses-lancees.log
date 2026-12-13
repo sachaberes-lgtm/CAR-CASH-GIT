@@ -1,0 +1,117 @@
+2026-11-30T00:09:47.488Z DEPART impose-5 graine 7001376 (copie-15-b)
+2026-11-30T00:12:19.057Z FIN impose-5 graine 7001376 valide true phase tenue tenu 118.18 cause paroi montee 0 s calcul 146 s
+2026-11-30T00:12:19.060Z DEPART impose-7 graine 7001376 (copie-15-b)
+2026-11-30T00:14:26.141Z FIN impose-7 graine 7001376 valide true phase tenue tenu 93.76 cause roche montee 0 s calcul 119 s
+2026-11-30T00:14:26.143Z DEPART impose-9 graine 7001376 (copie-15-b)
+2026-11-30T00:16:22.684Z FIN impose-9 graine 7001376 valide true phase tenue tenu 103.27 cause roche montee 0 s calcul 110 s
+2026-11-30T00:16:22.688Z DEPART impose-11 graine 7001376 (copie-15-b)
+2026-11-30T00:17:17.041Z FIN impose-11 graine 7001376 valide true phase tenue tenu 31.26 cause air montee 0.67 s calcul 49 s
+2026-11-30T00:17:17.042Z DEPART impose-5 graine 7001419 (copie-15-b)
+2026-11-30T00:18:21.132Z FIN impose-5 graine 7001419 valide true phase tenue tenu 61.36 cause roche montee 0 s calcul 59 s
+2026-11-30T00:18:21.134Z DEPART impose-7 graine 7001419 (copie-15-b)
+2026-11-30T00:19:21.285Z FIN impose-7 graine 7001419 valide true phase tenue tenu 5.08 cause roche montee 1.03 s calcul 55 s
+2026-11-30T00:19:21.287Z DEPART impose-9 graine 7001419 (copie-15-b)
+2026-11-30T00:22:35.355Z FIN impose-9 graine 7001419 valide true phase tenue tenu 300 (coupee) cause tour montee 2.13 s calcul 189 s
+2026-11-30T00:22:35.357Z DEPART impose-11 graine 7001419 (copie-15-b)
+2026-11-30T00:24:36.268Z FIN impose-11 graine 7001419 valide true phase tenue tenu 126.33 cause vide montee 3 s calcul 116 s
+2026-11-30T00:24:36.269Z DEPART impose-5 graine 7001462 (copie-15-b)
+2026-11-30T00:25:10.009Z FIN impose-5 graine 7001462 valide false phase avantImposition tenu undefined cause paroi calcul 29 s | morte avant le premier portail : pas d epreuve
+2026-11-30T00:25:10.011Z DEDUITE impose-7 graine 7001462 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:25:10.013Z DEDUITE impose-9 graine 7001462 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:25:10.014Z DEDUITE impose-11 graine 7001462 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:25:10.015Z DEPART impose-5 graine 7001505 (copie-15-b)
+2026-11-30T00:29:25.170Z FIN impose-5 graine 7001505 valide true phase tenue tenu 300 (coupee) cause null montee 0 s calcul 250 s
+2026-11-30T00:29:25.172Z DEPART impose-7 graine 7001505 (copie-15-b)
+2026-11-30T00:30:59.925Z FIN impose-7 graine 7001505 valide true phase tenue tenu 57.71 cause air montee 0 s calcul 89 s
+2026-11-30T00:30:59.928Z DEPART impose-9 graine 7001505 (copie-15-b)
+2026-11-30T00:33:15.045Z FIN impose-9 graine 7001505 valide true phase tenue tenu 177.9 cause tour montee 0 s calcul 130 s
+2026-11-30T00:33:15.049Z DEPART impose-11 graine 7001505 (copie-15-b)
+2026-11-30T00:34:57.985Z FIN impose-11 graine 7001505 valide true phase tenue tenu 75.1 cause vide montee 0 s calcul 98 s
+2026-11-30T00:34:57.986Z DEPART impose-5 graine 7001548 (copie-15-b)
+2026-11-30T00:35:14.941Z FIN impose-5 graine 7001548 valide false phase avantImposition tenu undefined cause air calcul 12 s | morte avant le premier portail : pas d epreuve
+2026-11-30T00:35:14.942Z DEDUITE impose-7 graine 7001548 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:35:14.944Z DEDUITE impose-9 graine 7001548 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:35:14.945Z DEDUITE impose-11 graine 7001548 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:35:14.946Z DEPART impose-5 graine 7001591 (copie-15-b)
+2026-11-30T00:36:11.855Z FIN impose-5 graine 7001591 valide true phase tenue tenu 78.71 cause paroi montee 0 s calcul 52 s
+2026-11-30T00:36:11.857Z DEPART impose-7 graine 7001591 (copie-15-b)
+2026-11-30T00:36:59.656Z FIN impose-7 graine 7001591 valide true phase tenue tenu 42.73 cause paroi montee 0 s calcul 42 s
+2026-11-30T00:36:59.660Z DEPART impose-9 graine 7001591 (copie-15-b)
+2026-11-30T00:37:38.565Z FIN impose-9 graine 7001591 valide true phase tenue tenu 11.75 cause paroi montee 0 s calcul 34 s
+2026-11-30T00:37:38.567Z DEPART impose-11 graine 7001591 (copie-15-b)
+2026-11-30T00:38:20.978Z FIN impose-11 graine 7001591 valide true phase tenue tenu 8.31 cause paroi montee 0 s calcul 37 s
+2026-11-30T00:38:20.979Z DEPART impose-5 graine 7001634 (copie-15-b)
+2026-11-30T00:40:45.456Z FIN impose-5 graine 7001634 valide true phase tenue tenu 174.37 cause pic montee 0 s calcul 139 s
+2026-11-30T00:40:45.458Z DEPART impose-7 graine 7001634 (copie-15-b)
+2026-11-30T00:42:21.725Z FIN impose-7 graine 7001634 valide true phase tenue tenu 93.85 cause vide montee 0 s calcul 91 s
+2026-11-30T00:42:21.728Z DEPART impose-9 graine 7001634 (copie-15-b)
+2026-11-30T00:44:35.439Z FIN impose-9 graine 7001634 valide true phase tenue tenu 160.38 cause paroi montee 0 s calcul 128 s
+2026-11-30T00:44:35.442Z DEPART impose-11 graine 7001634 (copie-15-b)
+2026-11-30T00:46:11.954Z FIN impose-11 graine 7001634 valide true phase tenue tenu 76.43 cause roche montee 0.05 s calcul 91 s
+2026-11-30T00:46:11.954Z DEPART impose-5 graine 7001677 (copie-15-b)
+2026-11-30T00:46:47.714Z FIN impose-5 graine 7001677 valide false phase avantImposition tenu undefined cause paroi calcul 30 s | morte avant le premier portail : pas d epreuve
+2026-11-30T00:46:47.715Z DEDUITE impose-7 graine 7001677 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:46:47.716Z DEDUITE impose-9 graine 7001677 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:46:47.717Z DEDUITE impose-11 graine 7001677 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:46:47.717Z DEPART impose-5 graine 7001720 (copie-15-b)
+2026-11-30T00:48:14.888Z FIN impose-5 graine 7001720 valide true phase tenue tenu 80.78 cause roche montee 0.64 s calcul 82 s
+2026-11-30T00:48:14.889Z DEPART impose-7 graine 7001720 (copie-15-b)
+2026-11-30T00:48:47.446Z FIN impose-7 graine 7001720 valide true phase tenue tenu 28.4 cause air montee 1.07 s calcul 27 s
+2026-11-30T00:48:47.448Z DEPART impose-9 graine 7001720 (copie-15-b)
+2026-11-30T00:49:29.258Z FIN impose-9 graine 7001720 valide true phase tenue tenu 62.98 cause vide montee 1.74 s calcul 37 s
+2026-11-30T00:49:29.260Z DEPART impose-11 graine 7001720 (copie-15-b)
+2026-11-30T00:51:18.939Z FIN impose-11 graine 7001720 valide true phase tenue tenu 82.49 cause roche montee 2.15 s calcul 104 s
+2026-11-30T00:51:18.940Z DEPART impose-5 graine 7001763 (copie-15-b)
+2026-11-30T00:51:35.842Z FIN impose-5 graine 7001763 valide false phase avantImposition tenu undefined cause tour calcul 12 s | morte avant le premier portail : pas d epreuve
+2026-11-30T00:51:35.843Z DEDUITE impose-7 graine 7001763 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:51:35.845Z DEDUITE impose-9 graine 7001763 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:51:35.846Z DEDUITE impose-11 graine 7001763 : morte avant le premier portail dans impose-5 (non rejouee)
+2026-11-30T00:51:35.847Z DEPART impose-5 graine 7001806 (copie-15-b)
+2026-11-30T00:54:51.049Z FIN impose-5 graine 7001806 valide true phase tenue tenu 300 (coupee) cause air montee 0 s calcul 190 s
+2026-11-30T00:54:51.051Z DEPART impose-7 graine 7001806 (copie-15-b)
+2026-11-30T00:56:15.897Z FIN impose-7 graine 7001806 valide true phase tenue tenu 160.56 cause vide montee 0 s calcul 80 s
+2026-11-30T00:56:15.901Z DEPART impose-9 graine 7001806 (copie-15-b)
+2026-11-30T00:57:07.322Z FIN impose-9 graine 7001806 valide true phase tenue tenu 100.5 cause air montee 0.38 s calcul 46 s
+2026-11-30T00:57:07.325Z DEPART impose-11 graine 7001806 (copie-15-b)
+2026-11-30T00:58:05.958Z FIN impose-11 graine 7001806 valide true phase tenue tenu 126.74 cause air montee 1.16 s calcul 53 s
+2026-11-30T00:58:05.959Z DEPART impose-5 graine 7001849 (copie-15-b)
+2026-11-30T00:58:40.626Z FIN impose-5 graine 7001849 valide true phase tenue tenu 27.5 cause paroi montee 0 s calcul 30 s
+2026-11-30T00:58:40.628Z DEPART impose-7 graine 7001849 (copie-15-b)
+2026-11-30T00:59:23.119Z FIN impose-7 graine 7001849 valide true phase tenue tenu 34.19 cause paroi montee 0 s calcul 37 s
+2026-11-30T00:59:23.121Z DEPART impose-9 graine 7001849 (copie-15-b)
+2026-11-30T01:00:01.437Z FIN impose-9 graine 7001849 valide true phase tenue tenu 28.74 cause paroi montee 0 s calcul 33 s
+2026-11-30T01:00:01.440Z DEPART impose-11 graine 7001849 (copie-15-b)
+2026-11-30T01:00:52.499Z FIN impose-11 graine 7001849 valide true phase tenue tenu 43.18 cause air montee 0.44 s calcul 46 s
+2026-11-30T01:00:52.501Z DEPART impose-5 graine 7001892 (copie-15-b)
+2026-11-30T01:02:06.017Z FIN impose-5 graine 7001892 valide true phase tenue tenu 85.91 cause paroi montee 0 s calcul 68 s
+2026-11-30T01:02:06.018Z DEPART impose-7 graine 7001892 (copie-15-b)
+2026-11-30T01:04:20.130Z FIN impose-7 graine 7001892 valide true phase tenue tenu 168.07 cause tour montee 0 s calcul 128 s
+2026-11-30T01:04:20.133Z DEPART impose-9 graine 7001892 (copie-15-b)
+2026-11-30T01:06:27.707Z FIN impose-9 graine 7001892 valide true phase tenue tenu 123.05 cause roche montee 0.07 s calcul 123 s
+2026-11-30T01:06:27.710Z DEPART impose-11 graine 7001892 (copie-15-b)
+2026-11-30T01:07:10.549Z FIN impose-11 graine 7001892 valide true phase tenue tenu 15.14 cause air montee 0.95 s calcul 38 s
+2026-11-30T01:07:10.550Z DEPART impose-5 graine 7001935 (copie-15-b)
+2026-11-30T01:08:47.774Z FIN impose-5 graine 7001935 valide true phase tenue tenu 123.15 cause air montee 0 s calcul 92 s
+2026-11-30T01:08:47.775Z DEPART impose-7 graine 7001935 (copie-15-b)
+2026-11-30T01:10:26.025Z FIN impose-7 graine 7001935 valide true phase tenue tenu 152.14 cause roche montee 0 s calcul 93 s
+2026-11-30T01:10:26.026Z DEPART impose-9 graine 7001935 (copie-15-b)
+2026-11-30T01:12:00.196Z FIN impose-9 graine 7001935 valide true phase tenue tenu 93.79 cause roche montee 0 s calcul 89 s
+2026-11-30T01:12:00.199Z DEPART impose-11 graine 7001935 (copie-15-b)
+2026-11-30T01:13:43.468Z FIN impose-11 graine 7001935 valide true phase tenue tenu 123.52 cause roche montee 0 s calcul 98 s
+2026-11-30T01:13:43.470Z DEPART impose-5 graine 7001978 (copie-15-b)
+2026-11-30T01:15:19.528Z FIN impose-5 graine 7001978 valide true phase tenue tenu 237.4 cause tour montee 2.02 s calcul 91 s
+2026-11-30T01:15:19.530Z DEPART impose-7 graine 7001978 (copie-15-b)
+2026-11-30T01:15:49.472Z FIN impose-7 graine 7001978 valide true phase tenue tenu 13.53 cause air montee 2.37 s calcul 26 s
+2026-11-30T01:15:49.474Z DEPART impose-9 graine 7001978 (copie-15-b)
+2026-11-30T01:16:23.657Z FIN impose-9 graine 7001978 valide true phase tenue tenu 34 cause air montee 3.53 s calcul 30 s
+2026-11-30T01:16:23.659Z DEPART impose-11 graine 7001978 (copie-15-b)
+2026-11-30T01:16:57.343Z FIN impose-11 graine 7001978 valide true phase tenue tenu 24.88 cause air montee 3.8 s calcul 29 s
+2026-11-30T01:16:57.344Z DEPART impose-5 graine 7002021 (copie-15-b)
+2026-11-30T01:20:11.526Z FIN impose-5 graine 7002021 valide true phase tenue tenu 300 (coupee) cause null montee 0 s calcul 190 s
+2026-11-30T01:20:11.527Z DEPART impose-7 graine 7002021 (copie-15-b)
+2026-11-30T01:22:45.892Z FIN impose-7 graine 7002021 valide true phase tenue tenu 208.28 cause roche montee 0 s calcul 150 s
+2026-11-30T01:22:45.896Z DEPART impose-9 graine 7002021 (copie-15-b)
+2026-11-30T01:23:50.608Z FIN impose-9 graine 7002021 valide true phase tenue tenu 53.37 cause air montee 0 s calcul 60 s
+2026-11-30T01:23:50.610Z DEPART impose-11 graine 7002021 (copie-15-b)
+2026-11-30T01:26:30.772Z FIN impose-11 graine 7002021 valide true phase tenue tenu 228.87 cause roche montee 0 s calcul 156 s
+2026-11-30T01:26:30.772Z FINI (copie-15-b) : 64 courses ecrites dans courses.jsonl, dont 52 lancees par cet appel

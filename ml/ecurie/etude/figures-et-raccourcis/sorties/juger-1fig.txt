@@ -1,0 +1,4 @@
+ESSAI A UNE FIGURE (graines i = 96 a 143)
+  voltige-3      : 48 courses ; sorties voulues de la regle volees 62 ; mortes 5 ; depassement median 0.79 s ; figures par vol pose 1.11 ; vols a 2 figures ou plus 15
+  voltige-3-1fig : 48 courses ; sorties voulues de la regle volees 61 ; mortes 4 ; depassement median 0.84 s ; figures par vol pose 0.86 ; vols a 2 figures ou plus 0
+  Fisher, un cote : p = 0.51 -> PAS MONTRE

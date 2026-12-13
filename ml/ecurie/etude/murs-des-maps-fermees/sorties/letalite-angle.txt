@@ -1,0 +1,21 @@
+== grotte (sorties par le bord ; mortelles / sorties)
+  angle 0-0.15 : machine 1/31  temoin 0/3  sacha 0/5  | tous 1/39 (3 %)
+  angle 0.15-0.3 : machine 4/83  temoin 1/21  sacha 0/21  | tous 5/125 (4 %)
+  angle 0.3-0.45 : machine 5/28  temoin 6/33  sacha 0/26  | tous 11/87 (13 %)
+  angle 0.45-0.6 : machine 4/16  temoin 2/22  sacha 0/13  | tous 6/51 (12 %)
+  angle 0.6-+ : machine 2/8  temoin 7/22  sacha 1/6  | tous 10/36 (28 %)
+  angle median : machine 0.238  temoin 0.421  sacha 0.344 | part > 0,45 rad : machine 24/166  temoin 44/102  sacha 19/72
+== canyon (sorties par le bord ; mortelles / sorties)
+  angle 0-0.15 : machine 3/30  temoin 0/1  sacha 0/1  | tous 3/32 (9 %)
+  angle 0.15-0.3 : machine 7/50  temoin 0/2  sacha 3/9  | tous 10/61 (16 %)
+  angle 0.3-0.45 : machine 4/9  temoin 3/12  sacha 1/6  | tous 8/27 (30 %)
+  angle 0.45-0.6 : machine 2/5  temoin 3/9  sacha 0/6  | tous 5/20 (25 %)
+  angle 0.6-+ : machine 0/0  temoin 1/4  sacha 0/3  | tous 1/7 (14 %)
+  angle median : machine 0.183  temoin 0.435  sacha 0.318 | part > 0,45 rad : machine 5/95  temoin 13/28  sacha 9/25
+== ville (sorties par le bord ; mortelles / sorties)
+  angle 0-0.15 : machine 0/32  temoin 0/3  sacha 0/5  | tous 0/40 (0 %)
+  angle 0.15-0.3 : machine 3/57  temoin 0/15  sacha 0/12  | tous 3/84 (4 %)
+  angle 0.3-0.45 : machine 3/44  temoin 2/29  sacha 2/20  | tous 7/93 (8 %)
+  angle 0.45-0.6 : machine 3/24  temoin 7/38  sacha 0/11  | tous 10/73 (14 %)
+  angle 0.6-+ : machine 3/12  temoin 3/22  sacha 1/5  | tous 7/39 (18 %)
+  angle median : machine 0.274  temoin 0.487  sacha 0.388 | part > 0,45 rad : machine 36/172  temoin 60/108  sacha 16/53

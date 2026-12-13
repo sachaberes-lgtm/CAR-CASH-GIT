@@ -1,0 +1,29 @@
+population du Ryzen : generation 24, format de genome 3 ; format d'ici : 4
+controle : le temoin du Ryzen migre est, octet pour octet, le temoin d'ici (pilote 6d76492dc893)
+champion f2eca54ee99c : genome f2eca54ee99c, pilote 2c832c775a2a ; 26 genes different du temoin ; reseaux identiques a ceux du temoin
+    nitroDecor 1 -> 0.8385
+    glisseUrgence 0.3 -> 0.4056
+    ligneLoin 320 -> 265.6136
+    piecesLoin 180 -> 245.7638
+    capAvance 0.25 -> 0.3374
+    margeTenir 0 -> -0.0292
+    capMax 0.35 -> 0.4595
+    raccVirage 0.2 -> 0.3513
+    raccChute 120 -> 121.7464
+    raccBord 5 -> 6.3555
+    figEcart 0.55 -> 0.9413
+    dessousPose 25 -> 36.2634
+    volAvance 0.25 -> 0.1923
+    figDepuis 0.4 -> 0.5721
+    raccCartes_ville 1 -> 0
+    raccJumeau_ville 1 -> 0
+    raccJumeau_espace 0 -> 1
+    dessousNitro 0 -> 1
+    axePoids 20 -> 16.8228
+    vTemps 3 -> 1.0404
+    rLourde 40 -> 55.7406
+    bVersRoute 3 -> 3.1149
+    slalomCap 0.35 -> 0.3082
+    coupDuree 0.15 -> 0.1211
+    coupPoseMin 0.8 -> 0.6394
+    relacheT 0.25 -> 0.2756

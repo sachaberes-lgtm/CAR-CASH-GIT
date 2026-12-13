@@ -1,0 +1,39 @@
+== COURSES (graine : survie s, palier ; le temoin sur la meme graine ; cause de fin)
+   6000259 : 127.8 s, palier 6 ; temoin 238.7 s, palier 10 ; fin roche
+   6000370 : 106.7 s, palier 5 ; temoin 225.7 s, palier 11 ; fin air
+   6000999 : 281.4 s, palier 14 ; temoin 340.7 s, palier 17 ; fin air
+   6001036 : 18.9 s, palier 3 ; temoin 151.2 s, palier 8 ; fin pic
+   6001739 : 15.4 s, palier 2 ; temoin 249.8 s, palier 13 ; fin roche
+   6002257 : 111.3 s, palier 8 ; temoin 335.1 s, palier 15 ; fin vide
+   6002294 : 92.9 s, palier 5 ; temoin 248.1 s, palier 11 ; fin air
+   6003663 : 132.5 s, palier 6 ; temoin 275.7 s, palier 14 ; fin pic
+   6003922 : 73.5 s, palier 3 ; temoin 300.7 s, palier 14 ; fin roche
+   6004329 : 167.4 s, palier 7 ; temoin 180.9 s, palier 8 ; fin pic
+   6004588 : 43.3 s, palier 3 ; temoin 149.4 s, palier 8 ; fin paroi
+   6005217 : 43.8 s, palier 3 ; temoin 317.2 s, palier 14 ; fin air
+   survie mediane 99.8 s contre 248.95 s ; palier median 5 contre 12
+== GROTTE : engages 28 ; abandonnes avant le bord 9 ; voles 19 ; morts en vol 5 sur 19 (26 %, 12–49) ; morts dans les 2 s apres la pose 0 sur 14 (0 %, 0–22)
+   annonce 2.6 s -> vrai (poses) 2.43 s ; depassement median des poses 0.1 s ; gain annonce 356 m, vrai des poses 172 m ; appuis par vol 1.74
+   facons {"viser":9,"versRoute":3,"viserPlane":7}
+   MORTS : causes {"air":3,"roche":2} ; mort AVANT la fin annoncee du vol 1 sur 5 (20 %, 4–62) ; a 1.95 de l'annonce en mediane
+   le radar de la facon tenue annoncait la mort sans interruption depuis 1.03 s avant (mediane) ; 0 s (jamais vue) : 0 sur 5 (0 %, 0–43) ; vue a moins de 0,5 s : 0 sur 5 (0 %, 0–43)
+     6000370 t0 99.80 viser : annonce 2.15 s, gain 356, air a la pose 3.85 ; mort air a 6 s ; radar : libre depuis 2.38 s ; appuis 2 ; haut 125.2
+     6001739 t0 14.00 viserPlane : annonce 2.82 s, gain 105, air a la pose 3.18 ; mort roche a 0.9 s ; radar : - depuis 0.85 s ; appuis 0 ; haut 17.7
+     6002294 t0 86.00 viserPlane : annonce 3.08 s, gain 180, air a la pose 2.92 ; mort air a 6 s ; radar : air depuis 1.03 s ; appuis 5 ; haut 170.3
+     6003922 t0 68.80 viserPlane : annonce 3.47 s, gain 161, air a la pose 2.53 ; mort roche a 3.8 s ; radar : choc:roche depuis 0.73 s ; appuis 1 ; haut 113.4
+     6005217 t0 36.70 viserPlane : annonce 1.87 s, gain 737, air a la pose 4.13 ; mort air a 6.01 s ; radar : air depuis 1.88 s ; appuis 6 ; haut 127.8
+== JADE : engages 5 ; abandonnes avant le bord 2 ; voles 3 ; morts en vol 1 sur 3 (33 %, 6–79) ; morts dans les 2 s apres la pose 0 sur 2 (0 %, 0–66)
+   annonce 3 s -> vrai (poses) 3.9 s ; depassement median des poses 1.08 s ; gain annonce 124 m, vrai des poses 894.5 m ; appuis par vol 0.67
+   facons {"versRoute":3}
+   MORTS : causes {"pic":1} ; mort AVANT la fin annoncee du vol 1 sur 1 (100 %, 21–100) ; a 0.2 de l'annonce en mediane
+   le radar de la facon tenue annoncait la mort sans interruption depuis 0.37 s avant (mediane) ; 0 s (jamais vue) : 0 sur 1 (0 %, 0–79) ; vue a moins de 0,5 s : 1 sur 1 (100 %, 21–100)
+     6001036 t0 17.60 versRoute : annonce 3 s, gain 124, air a la pose 3 ; mort pic a 0.6 s ; radar : choc:pic depuis 0.37 s ; appuis 0 ; haut 3.4
+== CANYON : engages 4 ; abandonnes avant le bord 0 ; voles 4 ; morts en vol 0 sur 4 (0 %, 0–49) ; morts dans les 2 s apres la pose 0 sur 4 (0 %, 0–49)
+   annonce 2.7 s -> vrai (poses) 4.19 s ; depassement median des poses 1.24 s ; gain annonce 708.5 m, vrai des poses 715.5 m ; appuis par vol 1.25
+   facons {"viserPlane":2,"versRoute":2}
+== (MAPS PERMISES) : engages 9 ; abandonnes avant le bord 4 ; voles 5 ; morts en vol 1 sur 5 (20 %, 4–62) ; morts dans les 2 s apres la pose 0 sur 4 (0 %, 0–49)
+   annonce 2.85 s -> vrai (poses) 3.16 s ; depassement median des poses 0.23 s ; gain annonce 696 m, vrai des poses 979 m ; appuis par vol 1.8
+   facons {"versRoute":3,"viser":1,"rien":1}
+   MORTS : causes {"air":1} ; mort AVANT la fin annoncee du vol 0 sur 1 (0 %, 0–79) ; a 3.18 de l'annonce en mediane
+   le radar de la facon tenue annoncait la mort sans interruption depuis 4.58 s avant (mediane) ; 0 s (jamais vue) : 0 sur 1 (0 %, 0–79) ; vue a moins de 0,5 s : 0 sur 1 (0 %, 0–79)
+     6000999 t0 235.10 versRoute : annonce 2.85 s, gain 100, air a la pose 6.33 ; mort air a 9.05 s ; radar : air depuis 4.58 s ; appuis 3 ; haut 100.6

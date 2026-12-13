@@ -1,0 +1,33 @@
+2026-11-29T05:14:19.005Z DEPART cap-doux grotte p30 graine 7000000
+2026-11-29T05:14:19.016Z DEPART cap-doux grotte p30 graine 7000043
+2026-11-29T05:15:52.098Z FIN cap-doux graine 7000000 : valide true phase tenue tenu 3.53 cause roche s 2031 calcul 89 s
+2026-11-29T05:15:52.098Z DEPART cap-doux grotte p30 graine 7000086
+2026-11-29T05:15:59.644Z FIN cap-doux graine 7000043 : valide true phase tenue tenu 3.24 cause roche s 2015 calcul 96 s
+2026-11-29T05:15:59.644Z DEPART cap-doux grotte p30 graine 7000129
+2026-11-29T05:16:39.952Z FIN cap-doux graine 7000086 : valide false phase avantImposition tenu undefined cause roche s 7998 calcul 44 s | morte avant le premier portail : pas d epreuve
+2026-11-29T05:16:39.955Z DEPART cap-doux grotte p30 graine 7000172
+2026-11-29T05:17:46.952Z FIN cap-doux graine 7000129 : valide true phase tenue tenu 3.3 cause roche s 2044 calcul 103 s
+2026-11-29T05:17:46.952Z DEPART cap-doux grotte p30 graine 7000215
+2026-11-29T05:18:05.352Z FIN cap-doux graine 7000172 : valide true phase tenue tenu 3.38 cause roche s 2009 calcul 81 s
+2026-11-29T05:18:05.352Z DEPART cap-doux grotte p30 graine 7000258
+2026-11-29T05:19:07.971Z FIN cap-doux graine 7000215 : valide true phase tenue tenu 3.54 cause roche s 2058 calcul 77 s
+2026-11-29T05:19:07.972Z DEPART cap-doux grotte p30 graine 7000301
+2026-11-29T05:19:34.927Z FIN cap-doux graine 7000258 : valide true phase montee tenu undefined cause roche s 1730 calcul 85 s
+2026-11-29T05:19:34.927Z DEPART cap-doux grotte p30 graine 7000344
+2026-11-29T05:20:50.079Z FIN cap-doux graine 7000301 : valide true phase tenue tenu 3.56 cause roche s 1991 calcul 98 s
+2026-11-29T05:20:50.079Z DEPART cap-doux grotte p30 graine 7000387
+2026-11-29T05:21:09.884Z FIN cap-doux graine 7000344 : valide true phase tenue tenu 4.01 cause roche s 2063 calcul 91 s
+2026-11-29T05:21:09.884Z DEPART cap-doux grotte p30 graine 7000430
+2026-11-29T05:22:21.776Z FIN cap-doux graine 7000430 : valide true phase tenue tenu 3.28 cause roche s 2036 calcul 68 s
+2026-11-29T05:22:21.776Z DEPART cap-doux grotte p30 graine 7000473
+2026-11-29T05:23:43.268Z FIN cap-doux graine 7000387 : valide true phase tenue tenu 43.48 cause roche s 1998 calcul 169 s
+2026-11-29T05:23:43.268Z DEPART cap-doux grotte p30 graine 7000516
+2026-11-29T05:24:25.702Z FIN cap-doux graine 7000473 : valide true phase tenue tenu 3.5 cause roche s 1997 calcul 120 s
+2026-11-29T05:24:25.702Z DEPART cap-doux grotte p30 graine 7000559
+2026-11-29T05:25:17.053Z FIN cap-doux graine 7000516 : valide true phase tenue tenu 3.5 cause roche s 1997 calcul 89 s
+2026-11-29T05:25:17.053Z DEPART cap-doux grotte p30 graine 7000602
+2026-11-29T05:26:27.843Z FIN cap-doux graine 7000602 : valide true phase tenue tenu 3.3 cause roche s 2007 calcul 67 s
+2026-11-29T05:26:27.843Z DEPART cap-doux grotte p30 graine 7000645
+2026-11-29T05:26:37.618Z FIN cap-doux graine 7000559 : valide true phase tenue tenu 13.13 cause roche s 4612 calcul 128 s
+2026-11-29T05:27:30.150Z FIN cap-doux graine 7000645 : valide true phase tenue tenu 2.95 cause roche s 1742 calcul 58 s
+2026-11-29T05:27:30.151Z FINI cap-doux grotte : 16 courses lancees
