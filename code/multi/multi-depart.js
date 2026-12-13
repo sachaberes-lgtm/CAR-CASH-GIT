@@ -202,8 +202,78 @@ MULTI.D=(function(){
       try{ D.souder(PV); }catch(e){ D.soudeErr=String(e&&e.message||e).slice(0,160); } { const q=D.soude.modeles[D.soude.modeles.length-1]; if(q&&q.id==null)q.id=id; } /* AVANT les mandataires d'ombre : ils sont cuits sur les pièces soudées */
       try{ if(typeof MOBA_modele==='function')MOBA_modele(G); }catch(e){} /* l'ombre de ses copies en un minimum de dessins (voitures/moba-ombre.js) */
       try{ lodBatir(PV); }catch(e){ D.lodErr=String(e&&e.message||e).slice(0,160); } /* (13/12, optimisation ultime) son maillage unique du lointain, APRÈS les mandataires d'ombre : aucun n'est cuit dessus */
+      try{ partager(G); }catch(e){ D.partErr=String(e&&e.message||e).slice(0,160); } /* (13/12, OPTI MÉMOIRE MULTI) EN DERNIER : ses géométries identiques à celles d'un modèle gardé deviennent les mêmes objets */
     }catch(e){ G=null; D.vraieErr=String(e&&e.message||e).slice(0,160); }
     VRAIES[cle]=G; return G;
+  };
+  /* ===== LES CAISSES DES BOTS PARTAGÉES, PUIS RENDUES APRÈS LA PARTIE (2026-12-13, session OPTI MÉMOIRE MULTI : « mémoire du Survivant ») =====
+     MESURÉ (iPhone) : ~860 géométries en Survivant contre ~560 en solo. Chaque modèle gardé (VRAIES : une voiture ET un habit) a SES géométries, clonées pièce par
+     pièce de buildCar : les quatre roues d'une caisse en faisaient quatre, deux bots dans la même voiture mais pas la même peinture en avaient deux jeux.
+     · LE PARTAGE (`?sans=partagebots` = comme avant) : en fin de D.vraie, chaque géométrie du modèle est comparée à celles des modèles gardés (empreinte, puis
+       octet par octet : attributs, index, groupes, userData) ; identique, il prend la gardée (même image au bit près) et libère la sienne, jamais envoyée au GPU.
+       Chaque géométrie partagée compte ses modèles : un modèle qui part ne libère que ce que plus aucun autre ne porte.
+     · LE VIDAGE (téléphone, ALLEGE ; `?sans=videbots` = comme avant) : au chargement, les modèles qui ne sont pas dans la salle partent (au lieu d'en garder 12),
+       et tous partent quand on quitte la salle (MULTI.quitter) : après trois parties de suite, la mémoire revient au même. L'ordinateur garde son cache de 12.
+     `dbgMemoireMulti()` : renderer.info.memory, modèles gardés, leurs géométries et textures, ce qui a été partagé et vidé. */
+  const PART={on:!/[?&]sans=[^&]*partagebots/.test(location.search),geos:new Map(),cle:new WeakMap(),n:new Map(),gagne:0,octets:0,ms:0};
+  const VIDE={on:allege()&&!/[?&]sans=[^&]*videbots/.test(location.search),liberes:0};
+  const octetsDe=function(a){ return new Uint8Array(a.buffer,a.byteOffset,a.byteLength); };
+  const melange=function(h,a){ /* h : [h1,h2] ; FNV-1a et murmur, par mots de 32 bits quand c'est aligné */
+    let h1=h[0],h2=h[1]; const n=a.byteLength, n4=(a.byteOffset&3)?0:n>>2;
+    if(n4){ const u=new Uint32Array(a.buffer,a.byteOffset,n4); for(let i=0;i<n4;i++){ const w=u[i]; h1=Math.imul(h1^w,16777619); h2=Math.imul(h2^w,0x5bd1e995); h2^=h2>>>15; } }
+    const b=octetsDe(a); for(let i=n4*4;i<n;i++){ h1=Math.imul(h1^b[i],16777619); h2=Math.imul(h2^b[i],0x5bd1e995); h2^=h2>>>15; }
+    h[0]=h1>>>0; h[1]=h2>>>0;
+  };
+  const empreinte=function(g){
+    if(!g||!g.isBufferGeometry||g.morphAttributes&&Object.keys(g.morphAttributes).length)return null;
+    const noms=Object.keys(g.attributes).sort(), h=[0x811c9dc5,0x9e3779b9]; let k='';
+    for(const nm of noms){ const a=g.attributes[nm]; if(!a||a.isInterleavedBufferAttribute||!a.array||!a.array.buffer)return null; melange(h,a.array); k+=nm+':'+a.itemSize+(a.normalized?'n':'')+a.array.constructor.name+a.array.length+';'; }
+    if(g.index){ if(!g.index.array||!g.index.array.buffer)return null; melange(h,g.index.array); k+='i'+g.index.array.constructor.name+g.index.array.length+';'; }
+    return k+h[0].toString(36)+'.'+h[1].toString(36)+'|'+JSON.stringify(g.groups)+'|'+g.drawRange.start+','+g.drawRange.count+'|'+JSON.stringify(g.userData);
+  };
+  const memes=function(a,b){ if(a.byteLength!==b.byteLength)return false; const al=!(a.byteOffset&3)&&!(b.byteOffset&3)&&!(a.byteLength&3), x=al?new Uint32Array(a.buffer,a.byteOffset,a.byteLength>>2):octetsDe(a), y=al?new Uint32Array(b.buffer,b.byteOffset,b.byteLength>>2):octetsDe(b); for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false; return true; };
+  const pareil=function(a,b){ /* l'empreinte est déjà la même : on vérifie octet par octet (une collision ne doit JAMAIS changer l'image) */
+    for(const nm in a.attributes)if(!b.attributes[nm]||!memes(a.attributes[nm].array,b.attributes[nm].array))return false;
+    return !a.index||memes(a.index.array,b.index.array);
+  };
+  const partager=function(G){
+    if(!PART.on||!G)return; const t0=performance.now();
+    const vus=new Map(), comptees=new Set(); /* comptees : une géométrie gardée compte CE modèle une seule fois (ses quatre roues identiques n'en font qu'une : oublier la lâche une fois) */
+    G.traverse(function(o){
+      if(!o.isMesh||!o.geometry||o.geometry===jetGeo)return;
+      const g=o.geometry; let r=vus.get(g);
+      if(r===undefined){
+        r=g; const k=empreinte(g);
+        if(k){ let L=PART.geos.get(k), t=null; if(L)for(const x of L)if(x===g||pareil(x,g)){ t=x; break; }
+          if(!t){ if(!L)PART.geos.set(k,L=[]); L.push(g); PART.cle.set(g,k); }
+          else if(t!==g){ r=t; PART.gagne++; for(const nm in g.attributes)PART.octets+=g.attributes[nm].array.byteLength; if(g.index)PART.octets+=g.index.array.byteLength; }
+          if(!comptees.has(r)){ comptees.add(r); PART.n.set(r,(PART.n.get(r)||0)+1); } }
+        vus.set(g,r); if(r!==g)g.dispose(); }
+      if(r!==g)o.geometry=r;
+    });
+    PART.ms+=performance.now()-t0;
+  };
+  const lacher=function(g){ /* une géométrie d'un modèle qui part : libérée si plus aucun modèle ne la porte */
+    const n=PART.n.get(g); if(n==null){ g.dispose(); return; }
+    if(n>1){ PART.n.set(g,n-1); return; }
+    PART.n.delete(g); const k=PART.cle.get(g), L=k&&PART.geos.get(k); if(L){ const i=L.indexOf(g); if(i>=0)L.splice(i,1); if(!L.length)PART.geos.delete(k); }
+    g.dispose();
+  };
+  const oublier=function(k){ /* un modèle gardé part pour de bon (géométries, matières, mandataires d'ombre) */
+    const T=VRAIES[k]; delete VRAIES[k]; if(!T)return; VIDE.liberes++;
+    try{ const vus=new Set(); T.traverse(function(o){ if(o.geometry&&!vus.has(o.geometry)){ vus.add(o.geometry); lacher(o.geometry); } if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ if(m.userData&&m.userData.lodCommun)return; m.dispose(); }); }); ((typeof MOBA_mods==='function'&&MOBA_mods(T))||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){}
+  };
+  D.viderVraies=function(){ /* tous les modèles, sauf ceux qu'une caisse encore là porte (aucune hors d'une course : viderAutres les a retirées) */
+    const prises={}; for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(g&&g.userData&&g.userData.cleVraie!=null)prises[g.userData.cleVraie]=1; }
+    Object.keys(VRAIES).forEach(function(k){ if(!prises[k])oublier(k); });
+  };
+  { const q0=MULTI.quitter; MULTI.quitter=function(){ const r=q0.apply(this,arguments); if(VIDE.on)try{ D.viderVraies(); }catch(e){} return r; }; }
+  window.dbgMemoireMulti=function(){
+    const m=renderer.info.memory, ks=Object.keys(VRAIES), G9=new Set(), X9=new Set();
+    ks.forEach(function(k){ const T=VRAIES[k]; if(T)T.traverse(function(o){ if(o.geometry)G9.add(o.geometry); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(mt){ for(const p in mt){ const v=mt[p]; if(v&&v.isTexture)X9.add(v); } }); }); });
+    const S9=new Set(); scene.traverse(function(o){ if(o.geometry)S9.add(o.geometry); });
+    return {geometries:m.geometries,textures:m.textures,enScene:S9.size,programmes:renderer.info.programs?renderer.info.programs.length:null,modeles:ks.length,geoModeles:G9.size,texModeles:X9.size,
+      partagees:PART.gagne,msPartage:Math.round(PART.ms),koEvites:Math.round(PART.octets/1024),registre:PART.n.size,liberes:VIDE.liberes,partage:PART.on,vide:VIDE.on,err:D.partErr||''};
   };
   D.vraies=function(ids){ /* appelé par D.prepare : bâtit ce qui manque, puis rend ma caisse */
     if(SILH)return; let n=0;
@@ -211,15 +281,14 @@ MULTI.D=(function(){
        gardées, celles qui ne sont pas dans cette salle partent pour de bon (géométries, matières, mandataires d'ombre) — la mémoire de l'app reste bornée */
     /* (13/12) ids : [{v, h}] (la voiture et l'habit) — ou de simples index de CARS (un appel d'avant) */
     ids=ids.map(function(x){ return (x&&typeof x==='object')?x:{v:x,h:null}; }); const cles=ids.map(function(x){ return MULTI.cleHabit(x.v,x.h); });
-    { const k9=Object.keys(VRAIES); if(k9.length>12)k9.forEach(function(k){ if(cles.indexOf(k)>=0)return; const T=VRAIES[k]; delete VRAIES[k];
-      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ if(m.userData&&m.userData.lodCommun)return; m.dispose(); }); }); ((typeof MOBA_mods==='function'&&MOBA_mods(T))||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
+    { const k9=Object.keys(VRAIES); if(k9.length>(VIDE.on?0:12))k9.forEach(function(k){ if(cles.indexOf(k)<0)oublier(k); }); } /* (13/12, OPTI MÉMOIRE MULTI) au téléphone, rien de plus que la salle ; oublier : les géométries partagées comptées */
     ids.forEach(function(x,i){ if(CARS[x.v]&&!CARS[x.v].retire&&VRAIES[cles[i]]===undefined){ D.vraie(x.v,x.h); n++; } });
     if(n)try{ buildCar(CARS[level]); }catch(e){}
   };
   MULTI.maille=function(A){
-    const id=A.bot?D.voitureBot(A.id):A.voiture, T=VRAIES[MULTI.cleHabit(id,A.bot?D.habit(A.id):null)];
+    const id=A.bot?D.voitureBot(A.id):A.voiture, cle=MULTI.cleHabit(id,A.bot?D.habit(A.id):null), T=VRAIES[cle];
     if(!T){ A.pivot=null; return silhouette(A); }
-    const g=T.clone(true); try{ if(typeof MOBA_copie==='function')MOBA_copie(T,g); }catch(e){} A.pivot=(g.children[0]&&g.children[0].userData.pivotMulti)?g.children[0]:null; g.userData.pots=T.userData.pots; g.userData.feux=T.userData.feux; g.userData.couleur=A.bot?D.couleur(A.id,id):(CARS[id]||{}).color; g.userData.vraie=id; g.visible=false; try{ lodPrepare(g); }catch(e){ g.userData.lodDet=null; } scene.add(g); return g;
+    const g=T.clone(true); try{ if(typeof MOBA_copie==='function')MOBA_copie(T,g); }catch(e){} A.pivot=(g.children[0]&&g.children[0].userData.pivotMulti)?g.children[0]:null; g.userData.pots=T.userData.pots; g.userData.feux=T.userData.feux; g.userData.couleur=A.bot?D.couleur(A.id,id):(CARS[id]||{}).color; g.userData.vraie=id; g.userData.cleVraie=cle; g.visible=false; try{ lodPrepare(g); }catch(e){ g.userData.lodDet=null; } scene.add(g); return g;
   };
   /* ===== LES AUTRES, AU LOIN, SANS LEURS MIETTES (2026-12-13, Sacha : « le multi au téléphone […] c'est des faux bots, trouve des moyens de les optimiser ») =====
      Une caisse d'un autre, même soudée par matière (D.souder), garde à part ses petites pièces : les plaques et tout ce qui est minuscule (logos, rétroviseurs,
