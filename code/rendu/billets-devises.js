@@ -24,11 +24,14 @@ const skullTex=(function(){
 const skulls=[];
 const bills=[];
 let billT=0;
+const BILL_V=new THREE.Vector3(); /* (2026-12-13, piste 8) la vitesse d'un billet craché par la caisse, recopiée par spawnBill */
 function spawnBill(pos,v,life){
   if(bills.length>=BILL_N)return;
   let b=null;for(const o of BILL_O)if(!o.userData.pris){b=o;break;}if(!b)return; // un repère libre (jamais de `new` ici)
   b.userData.pris=true;b.position.copy(pos);b.rotation.set(0,0,0);b.scale.setScalar(1);
-  bills.push({m:b,v:v,rx:(Math.random()-.5)*9,ry:(Math.random()-.5)*9,life:life,ph:Math.random()*6.2832}); // ph : la phase de son VOLETTEMENT
+  let e=b.userData.e;if(!e)e=b.userData.e={m:b,v:new THREE.Vector3(),rx:0,ry:0,life:0,ph:0}; /* (2026-12-13, AUDIT-PERF-SOLO piste 8) la fiche du billet vit sur son repère : plus d'objet ni de vecteur neuf par billet */
+  e.v.copy(v);e.rx=(Math.random()-.5)*9;e.ry=(Math.random()-.5)*9;e.life=life;e.ph=Math.random()*6.2832; // ph : la phase de son VOLETTEMENT
+  bills.push(e);
 }
 function billsTick(dt){
   let n=0;

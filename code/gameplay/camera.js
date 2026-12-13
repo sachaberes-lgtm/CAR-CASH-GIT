@@ -181,6 +181,13 @@ const CAM_HEROS={on:true,ref:86,dMin:.88,dMax:1,kick:16,accK:200,tau:.6,acc:0,v0
   leveApplique:function(dt,cible){this.lk+=((this.on?cible:0)-this.lk)*Math.min(1,dt*3);const d=this.leve*POR*this.lk;if(Math.abs(d)<1e-4)return;
     camera.projectionMatrix.elements[9]-=d;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();},
   dolly:function(f){if(!(f>0))return 1;const r=Math.tan(fovPor(this.ref)*Math.PI/360)/Math.tan(Math.min(170,f)*Math.PI/360);return THREE.MathUtils.clamp(r,this.dMin,this.dMax);}};
+/* ===== LE CHAMP DE CAM_HEROS SANS FLÉCHÉE (2026-12-13, optimisation ultime · AUDIT-PERF-SOLO piste 8) =====
+   La boucle créait et appelait une fonction fléchée `(()=>{…})()` à CHAQUE image de conduite (CAM_HEROS.on, le défaut) : une allocation par image.
+   Le même calcul, mot pour mot, dans une fonction nommée créée une seule fois (v = speedKmh, r9 = vitesse / croisière). Identique au bit près : pas d'interrupteur. */
+function camHerosFb(dt,v,r9){const H=CAM_HEROS;if(H.v0<0||Math.abs(v-H.v0)>400)H.v0=v;
+  H.v0+=(v-H.v0)*(1-Math.exp(-dt/H.tau));const a9=v-H.v0;
+  H.acc+=(THREE.MathUtils.clamp(a9/H.accK,0,1)-H.acc)*(1-Math.exp(-dt*(a9>H.acc*H.accK?8:2)));
+  return 72+FLOW.lv*1.1+Math.min(16,r9*10+Math.max(0,r9-1)*4)+(boost>0?4:0)+(nitroOn?(nitroBlue?10:7):0)+H.kick*H.acc*FOVP_K;}
 /* ===== LA CAMÉRA DE PRÈS EN PORTRAIT (2026-11-07, Sacha : « en mode vertical mobile rapproche la caméra de la voiture, pareil quand elle vole ») =====
    Debout, le champ est élargi (fovPor) pour que la route tienne en largeur : la caisse y est plus petite qu'en paysage. On rapproche donc la
    caméra, au SOL (`sol`) et EN VOL (`vol`), du même facteur sur le recul ET la hauteur — l'angle de vue ne change pas, seule la distance. Le facteur
