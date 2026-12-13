@@ -8,16 +8,22 @@ Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n
 `serveur-public`, rien n'est envoyé à Apple, `MARKETING_VERSION` (1.1.0) et le numéro de build (134) sont inchangés.
 ⚠ Le build installé = `main` + ces correctifs, **sans** la branche `pistes-design-survivant` (18 commits non fusionnés, pas touchée).
 
-## DEUX NITRO, BOTS « TOUT PETITS », ÉCRAN ÉPURÉ (13/12 au soir, branche `survivant-finitions-tel`, fusionnée dans `main` en v1738)
+## DEUX NITRO, BOTS « TOUT PETITS », ÉCRAN ÉPURÉ (13/12 au soir, branche `survivant-finitions-tel`, fusionnée dans `main` en v1739)
 
 Sacha : « Oui, fusionne » (pour CE push sur `main`). La branche a été fusionnée avec `main` deux fois, car `main` avançait pendant les vérifications :
 d'abord `bots-realistes` (v1733, sw.js → v1734), puis `debug-multi-3`, `optimisation-multi-3` et `multi-tel-fluide` (v1736, sw.js → v1737), enfin
-`multi-jouabilite` (portail à trois feux, ma place dans le HUD, le grand écran, v1737 ; sw.js → v1738). Le fil reste épuré, mais l'annonce de MA
+`multi-jouabilite` (portail à trois feux, ma place dans le HUD, le grand écran, v1737 ; sw.js → v1738), et `podium-fierte` (une cérémonie
+par place, TES GAINS animés, v1738 ; sw.js → v1739 ; chaque caisse du podium reste posée à la même longueur pour tous : 2,8 m la place fêtée,
+2,5 m les autres). Le fil reste épuré, mais l'annonce de MA
 coupure réseau (« CONNEXION PERDUE · ON TE RECONNECTE », `MULTI.sur.lien`, jouabilité) est gardée : celle des AUTRES pilotes reste retirée.
 Conflits réglés en gardant les deux côtés : les mètres des étiquettes (ralentis au téléphone ET sans « 0 M »), mon cadre de voiture avec `MT_LENT`,
 `E.voitureJ` de DEBUG MULTI 3 (il fait ce que faisait le mien, plus la voiture des bots à la fin), le banc téléphone (doigt tenu sur NITRO ET relevés
 autour du GO). `index.html` de `main` vérifié contre ses morceaux avant d'être refait. VU au simulateur iPhone (build Debug sur Render) : la
 recherche sans cases ni ping, une voiture par bot identique de la recherche au classement, un seul bouton NITRO, la fin sans blasons.
+⚠ `chocs-reels` (serveur-multi/tests) INTERMITTENT depuis `multi-jouabilite` : « chacun sur sa ligne, écartés de plus de 2,9 m : aucun choc »
+rate (2 chocs pendant l'écartement, une caisse poussée à ±3,8 m). 5/9, 8/9, 9/9 sur la fusion ; 8/9 sur `main` SEUL (8aee48e88, son index.html,
+même serveur) ; 9/9 à chaque passage avant cette arrivée. Cause probable : le gel de 3 s au portail (`multi-portail.js`, PVE.ph 4) tombe pendant
+la phase où les deux voitures s'écartent. À revoir par la session de la jouabilité (le test à adapter, ou de faux chocs au portail).
 ⚠ Reste : les photos de la recherche et du classement final montrent les bots en peinture d'usine (`carPhoto`), alors qu'en course ils portent
 leur habit (`bots-realistes`) ; la voiture est la bonne, pas la peinture.
 - **Deux boutons NITRO au départ** (« le bouton nitro pour faire une figure par-dessus un autre bouton nitro ») : MESURÉ au banc (au 4e feu,
