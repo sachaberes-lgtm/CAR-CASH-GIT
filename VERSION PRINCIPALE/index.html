@@ -107229,7 +107229,7 @@ window.dbgBanc=function(){ return {id:SP.id,lien:SP.ws?SP.ws.readyState:-1,t0:SP
    Les autres crochets : moteur/boucle-1.js (la nitro n'est plus offerte pendant l'élan du départ à plusieurs ; MULTI.nitroBloque) ;
    multi-ecrans.js (chargement, présentation, noms des bots) ; serveur-multi/serveur.cjs (decompteMs : 7 s, le temps des cinq feux).
    LES CAISSES DES AUTRES (MULTI.maille, remplacée ici) : une silhouette basse à la couleur et aux cotes de leur voiture (le vrai modèle reste à faire).
-   Les bots enregistrés partent tous du même point : on les montre sur leur case, puis ils glissent vers leur trace en 2,5 s après leur départ.
+   Les bots enregistrés partent tous du même point : on les montre sur leur case, puis ils glissent vers leur trace en 6,5 s après leur départ (D.GLISSE), même ceux des cases du bord.
    window.dbgDepart() : l'état ; dbgDepart('route') : la forme des 250 premiers mètres (cap et dénivelé) ; dbgDepart('air') : brume, exposition, bloom, ciel, nuages, lumières ;
    dbgDepartSans() : la liste des pièces du décor, dbgDepartSans('1',true) en cache une, dbgDepartSans('decor',true) tout, dbgDepartSans('eclat',k) règle leur valeur (D.ECLAT).
    (2026-12-12, passe PIXELS, Sacha : « pas en pixels… les feux rouges, ils sont ronds et ils sont en superposition » — « FIGURE et GAZ en gros, c'est nul » — « du violet dans
@@ -107865,12 +107865,20 @@ MULTI.D=(function(){
         G.apres=null; continue; }
       if(G.bot&&!G.fini){ /* le bot glisse de sa case vers sa trace, après son lâcher (G.ret : son tempérament ; un serveur d'avant, toutes les 0,35 s) */
         if(G.apres&&M.position.equals(G.apres))M.position.sub(G.mis); /* l'image précédente n'a pas été reposée par MULTI.montrer : on retire notre décalage */
-        if(!G.off){ G.off=V().subVectors(G.p,M.position); if(G.off.lengthSq()>900)G.off.set(0,0,0); }
+        /* (2026-12-13, passation DEBUG-MULTI : « les bots des cases extérieures sautent au lieu de glisser ») le plafond était de 30 m : une case du bord est
+           à 31-34 m de la trace (24 m en travers, 23 m en long), son bot y SAUTAIT d'un coup au lâcher (mesuré : 31,6 m en une image). 80 m : toutes les
+           cases glissent ; au-delà, ce n'est plus la grille (une trace sur une autre piste), on ne glisse pas. G.offH : la glissade part de là où il quitte sa case. */
+        if(!G.off){ G.off=V().subVectors(G.p,M.position); G.off0=G.off.length(); G.offH=h; if(G.off.lengthSq()>6400){ G.off.set(0,0,0); G.offCoupe=true; } }
         let lev=0; try{ lev=D.botElan(G,M,h,t0); }catch(e){}
-        const w=1-doux((h-(t0+(G.ret!=null?G.ret:(G.ib+1)*D.DEC)))/D.GLISSE);
+        const w=1-doux((h-Math.max(G.offH,t0+(G.ret!=null?G.ret:(G.ib+1)*D.DEC)))/D.GLISSE);
         if(w<=0&&!lev){ G.fini=true; G.apres=null; continue; }
         G.mis.copy(G.off).multiplyScalar(Math.max(0,w)).addScaledVector(CA.n,lev); M.position.add(G.mis); G.apres=M.position.clone(); }
     }
+    /* dbgDepart('glisse') : ses 12 premières secondes après le GO, le plus grand bond d'une image à l'autre de l'ÉCART entre la caisse montrée et sa trace
+       (une caisse qui SAUTE au lieu de glisser ; la vitesse de la trace et les images lentes du navigateur n'y comptent pas) */
+    if(t0&&h<t0+12000)for(const id in D.grille){ const G=D.grille[id], A=MULTI.autres[id]; if(!G.bot||!A||!A.maille||!A.maille.visible||!A.aff)continue;
+      const P=A.maille.position; v1.set(P.x-A.aff[0],P.y-A.aff[1],P.z-A.aff[2]); const d=G.vuP?v1.distanceTo(G.vuP):0; if(!G.vuP)G.vuP=V(); G.vuP.copy(v1);
+      if(h>t0&&d>(G.bond||0)){ G.bond=d; G.bondH=h-t0; } }
 
     /* --- le décor : feux, drapeaux, confettis, fumée --- */
     if(D.decor){
@@ -108040,6 +108048,8 @@ MULTI.D=(function(){
       scene.traverse(function(o){ if(o.isLight)r.lum.push(o.type.slice(0,4)+' '+o.color.getHexString()+' '+(+o.intensity).toFixed(2)+(o.groundColor?' '+o.groundColor.getHexString():'')); });
       return r; }
     const h=MULTI.heure(),t0=(MULTI.course&&MULTI.course.t0)||0,f=feux(h,t0);
+    if(q==='glisse')return Object.keys(D.grille).filter(function(id){ return D.grille[id].bot; }).map(function(id){ const G=D.grille[id];
+      return D.nom(id,'?')+' · case à '+(G.off0!=null?G.off0.toFixed(1)+' m de sa trace':'?')+(G.offCoupe?' (COUPÉ)':'')+' · plus grand bond '+(G.bond||0).toFixed(2)+' m à '+Math.round(G.bondH||0)+' ms'; });
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
       decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,elan:+(+startBoostT).toFixed(2),
