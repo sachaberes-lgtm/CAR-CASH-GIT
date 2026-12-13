@@ -218,8 +218,46 @@ MULTI.D=(function(){
   MULTI.maille=function(A){
     const id=A.bot?D.voitureBot(A.id):A.voiture, T=VRAIES[MULTI.cleHabit(id,A.bot?D.habit(A.id):null)];
     if(!T){ A.pivot=null; return silhouette(A); }
-    const g=T.clone(true); try{ if(typeof MOBA_copie==='function')MOBA_copie(T,g); }catch(e){} A.pivot=(g.children[0]&&g.children[0].userData.pivotMulti)?g.children[0]:null; g.userData.pots=T.userData.pots; g.userData.feux=T.userData.feux; g.userData.couleur=A.bot?D.couleur(A.id,id):(CARS[id]||{}).color; g.userData.vraie=id; g.visible=false; scene.add(g); return g;
+    const g=T.clone(true); try{ if(typeof MOBA_copie==='function')MOBA_copie(T,g); }catch(e){} A.pivot=(g.children[0]&&g.children[0].userData.pivotMulti)?g.children[0]:null; g.userData.pots=T.userData.pots; g.userData.feux=T.userData.feux; g.userData.couleur=A.bot?D.couleur(A.id,id):(CARS[id]||{}).color; g.userData.vraie=id; g.visible=false; try{ lodPrepare(g); }catch(e){ g.userData.lodDet=null; } scene.add(g); return g;
   };
+  /* ===== LES AUTRES, AU LOIN, SANS LEURS MIETTES (2026-12-13, Sacha : « le multi au téléphone […] c'est des faux bots, trouve des moyens de les optimiser ») =====
+     Une caisse d'un autre, même soudée par matière (D.souder), garde à part ses petites pièces : les plaques et tout ce qui est minuscule (logos, rétroviseurs,
+     phares, écrous…), chacune son appel de dessin. Au-delà de LOD.LOIN mètres de la caméra, la caisse fait moins de ~40 pixels de long sur un téléphone : ces
+     pièces y font un ou deux pixels. Les LUEURS (additives : la lueur au sol, les halos des feux, les flammes) ne sont jamais écartées : de loin, et la nuit,
+     c'est elles qu'on voit. Elles sortent du dessin (leur `layers` à 0 : ni couleur, ni ombre ; leur
+     `visible` reste aux autres modules : ailes, mandataires d'ombre) et reviennent en deçà de LOD.PRES (l'écart évite le clignotement à la limite).
+     Au téléphone seulement (ALLEGE) ; la caméra qui suit un pilote (spectateur, gros plans de la grille) reste près : tout y est. `?lodautres=0` = comme avant ;
+     `dbgLodAutres()` : les pièces écartées par caisse, les bascules. */
+  const LOD={on:allege()&&!/[?&]lodautres=0\b/.test(location.search),R:.3,PRES:62,LOIN:72,bascules:0};
+  const lodPrepare=function(g){
+    if(!LOD.on)return;
+    g.updateMatrixWorld(true); const s0=g.matrixWorld.getMaxScaleOnAxis()||1, L=[];
+    g.traverse(function(o){
+      if(!o.isMesh||o.isInstancedMesh||o.geometry===jetGeo)return; const u=o.userData||{};
+      if(u.mobaOmbre||u.aileMulti||u.aileronMulti)return;
+      const m=Array.isArray(o.material)?o.material[0]:o.material, gg=o.geometry;
+      if(u.sol||(m&&m.blending===THREE.AdditiveBlending))return; /* les lueurs (au sol, halos des feux, flammes) restent : c'est ce qu'on voit encore d'une caisse au loin, la nuit surtout */
+      let det=!!u.plaque;
+      if(!det&&gg&&gg.attributes&&gg.attributes.position){ if(!gg.boundingSphere)gg.computeBoundingSphere(); det=gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0<LOD.R; }
+      if(det){ L.push(o); o.userData.lodM=o.layers.mask; }
+    });
+    g.userData.lodDet=L; g.userData.lodLoin=false;
+  };
+  const lodImage=function(){
+    if(!LOD.on)return; const cp=camera.position;
+    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g||!g.visible||!g.parent)continue; const L=g.userData.lodDet; if(!L||!L.length)continue;
+      const d2=g.position.distanceToSquared(cp), loin=g.userData.lodLoin?d2>LOD.PRES*LOD.PRES:d2>LOD.LOIN*LOD.LOIN;
+      if(loin!==g.userData.lodLoin){ g.userData.lodLoin=loin; LOD.bascules++; for(let i=0;i<L.length;i++){ const o=L[i]; o.layers.mask=loin?0:o.userData.lodM; } } }
+  };
+  { const image0=MULTI.image; MULTI.image=function(){ image0.apply(this,arguments); try{ lodImage(); }catch(e){} }; }
+  window.dbgLodAutres=function(q){
+    if(q==='pieces'){ const o9={}; for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g||!g.userData.lodDet)continue; g.updateMatrixWorld(true); const s0=g.matrixWorld.getMaxScaleOnAxis()||1;
+      o9[id+':'+g.userData.vraie]=g.userData.lodDet.map(function(o){ const m=Array.isArray(o.material)?o.material[0]:o.material,gg=o.geometry; if(!gg.boundingSphere)gg.computeBoundingSphere();
+        return [o.name||'',Object.keys(o.userData||{}).filter(function(k){ return k!=='lodM'; }).join(','),(m&&m.type||'').replace('Material',''),m&&m.blending===THREE.AdditiveBlending?'ADD':'',+(gg.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()/s0).toFixed(2),Math.round((gg.index?gg.index.count:gg.attributes.position.count)/3)]; }); }
+      return o9; }
+    const r={on:LOD.on,R:LOD.R,pres:LOD.PRES,loin:LOD.LOIN,bascules:LOD.bascules,autres:{}};
+    for(const id in MULTI.autres){ const g=MULTI.autres[id].maille; if(!g)continue; const d=Math.round(g.position.distanceTo(camera.position)); r.autres[id]={voiture:g.userData.vraie,pieces:g.userData.lodDet?g.userData.lodDet.length:null,loin:!!g.userData.lodLoin,m:d,vu:g.visible}; }
+    return r; };
   /* ----- LE CHARGEMENT : l'écran du Survivant, la carte, la grille des pilotes ----- */
   D.charge=function(m){
     D.fin(); CACHE={};
@@ -506,6 +544,11 @@ MULTI.D=(function(){
     const sansFig=function(id){ const T=D.grille[id].tp; return T&&T.f==='jamais'?1:0; };
     D.rivaux=autres.filter(function(id){ return !D.grille[id].bot; }).concat(autres.filter(function(id){ return D.grille[id].bot; }).sort(function(a,b){ return sansFig(a)-sansFig(b); })).slice(0,2);
     try{ D.decor=D.batir(); scene.add(D.decor); }catch(e){ console.warn('ligne de départ : décor',e); D.decor=null; }
+    /* (2026-12-13, multi au téléphone : « plein de freeze ») LES PROGRAMMES DE LA GRILLE LIÉS SOUS L'ÉCRAN DE CHARGEMENT. Les caisses des autres (posées cachées) et la fumée
+       du départ (32 bouffées cachées, une SpriteMaterial sans texture : un programme à elle) ne se compilaient qu'à leur 1re apparition : pendant les plans de la
+       présentation, et pour la fumée au 3e feu, en pleine chauffe (un gel de 50 à 300 ms sur iPhone). renderer.compile parcourt toute la scène, cachés compris.
+       Au téléphone (ALLEGE) ; `?sans=grillecompile` = comme avant. */
+    if(allege()&&!/[?&]sans=[^&]*grillecompile/.test(location.search))try{ const t9=performance.now(); renderer.compile(scene,camera); D.compileMs=Math.round(performance.now()-t9); }catch(e){}
     D.dom(true);
   };
 
@@ -648,7 +691,7 @@ MULTI.D=(function(){
     if(!MULTI.on){ D.fin(); return; }
     dt=Math.min(.05,dt||.016);
     const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, now=performance.now(), f=feux(h,t0), L=camera.aspect>1;
-    if(!D.prete&&!MULTI._aCharger){ D.prete=true; D.tP0=now; MULTI.appel('presente'); son('presentation'); }
+    if(!D.prete&&!MULTI._aCharger){ D.prete=true; D.tP0=now; MULTI.appel('presente'); if(!D.lache)son('presentation'); } /* (13/12, DEBUG MULTI 3) pas de fanfare de présentation au milieu d'une course rattrapée */
     const avant=!t0||h<t0;
     /* les feux qui s'allument, et LA CHAUFFE : elle monte tant que la NITRO est tenue depuis un appui au 3e feu ou après, elle retombe sinon (au temps vrai :
        dt est plafonné, une image lente ne doit pas ralentir la chauffe) */
@@ -728,8 +771,11 @@ MULTI.D=(function(){
            à 31-34 m de la trace (24 m en travers, 23 m en long), son bot y SAUTAIT d'un coup au lâcher (mesuré : 31,6 m en une image). 80 m : toutes les
            cases glissent ; au-delà, ce n'est plus la grille (une trace sur une autre piste), on ne glisse pas. G.offH : la glissade part de là où il quitte sa case. */
         if(!G.off){ G.off=V().subVectors(G.p,M.position); G.off0=G.off.length(); G.offH=h; if(G.off.lengthSq()>6400){ G.off.set(0,0,0); G.offCoupe=true; } }
-        let lev=0; try{ lev=D.botElan(G,M,h,t0); }catch(e){}
         const w=1-doux((h-Math.max(G.offH,t0+(G.ret!=null?G.ret:(G.ib+1)*D.DEC)))/D.GLISSE);
+        /* (13/12, DEBUG MULTI 3) la fumée du lâcher (D.botElan) part de la caisse DESSINÉE (sa trace + le reste de la glissade) : avant, de sa trace, jusqu'à 30 m devant */
+        const wm=Math.max(0,w); M.position.addScaledVector(G.off,wm);
+        let lev=0; try{ lev=D.botElan(G,M,h,t0); }catch(e){}
+        M.position.addScaledVector(G.off,-wm);
         if(w<=0&&!lev){ G.fini=true; G.apres=null; continue; }
         G.mis.copy(G.off).multiplyScalar(Math.max(0,w)).addScaledVector(CA.n,lev); M.position.add(G.mis); G.apres=M.position.clone(); }
     }
@@ -761,15 +807,18 @@ MULTI.D=(function(){
   /* ----- les étiquettes au-dessus des autres : pseudo à leur couleur, BOT en petit ----- */
   D.etiq={};
   const EQ=[],POSES=[]; let feuxR=null,feuxRA=0,colR=null,colRA=-1e9;
+  /* (2026-12-13, multi au téléphone : « plein de freeze, il est très chaud ») LES MÈTRES DES ÉTIQUETTES 5 FOIS PAR SECONDE au téléphone (ALLEGE) : à 100 km/h le
+     nombre change à chaque image, pour chacune des 7 étiquettes — un texte refait, une étiquette remise en page et repeinte à chaque image. `?sans=metreslents` = à chaque image. */
+  const MT_LENT=allege()&&!/[?&]sans=[^&]*metreslents/.test(location.search);
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
-    const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
+    const W=VP.w,H=VP.h, cache=D.cine||!D.prete, nE=performance.now(); /* ni pendant les plans, ni sous l'écran de chargement ; (13/12, OPTIMISATION MULTI 3) la taille gardée (VP, rendu/palier-appareil.js) : lire innerWidth refaisait la mise en page à chaque image */
     EQ.length=0;
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; let e=D.etiq[id];
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); const sm=document.createElement('small'); e.appendChild(sm); e._m=''; if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
       const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; e._w=0; }
       /* (2026-12-12, Sacha : « un compteur de mètre en petit à côté du pseudo ») sa distance (MULTI.distDe, la même qu'au classement) ; la largeur se remesure quand le nombre de chiffres change */
-      const mn=Math.max(0,Math.round(MULTI.distDe(A))); if(e._mn!==mn){ e._mn=mn; const mt=mn+' M'; if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; } /* (13/12, optimisation multi mobile) le nombre comparé d'abord : plus de chaîne neuve par étiquette et par image */
+      const mn=Math.max(0,Math.round(MULTI.distDe(A))); if(e._mn!==mn&&(!MT_LENT||nE-(e._mA||0)>=200)){ e._mn=mn; e._mA=nE; const mt=mn+' M'; if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; } /* (13/12, optimisation multi mobile) le nombre comparé d'abord : plus de chaîne neuve par étiquette et par image */
       const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false); e._pt=false;
       if(vu){ v3.set(0,2.7,0).applyQuaternion(M.quaternion).add(M.position); const loin=camera.position.distanceTo(v3); v3.project(camera);
         const ecran=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1;
@@ -891,8 +940,16 @@ MULTI.D=(function(){
   (function(){
     /* le doigt : le bouton NITRO de la ligne de départ. Le clavier (Espace, Maj) arrive par veqDoigt (gameplay/vol-equilibre.js), comme en course. */
     const g=el('mdGaz');
-    if(g){ g.addEventListener('pointerdown',function(e){ e.preventDefault(); D.nitro(true); });
-      for(const t of ['pointerup','pointercancel','pointerleave'])g.addEventListener(t,function(){ if(D.nTenu)D.nitro(false); }); }
+    /* (13/12, DEBUG MULTI 3) le doigt tenu sur NITRO jusqu'au GO garde la nitro en course, comme Espace tenue au clavier (keys.Space, comme le bouton NITRO
+       du jeu) : avant, au téléphone, il fallait relâcher et réappuyer. Le relâcher se guette sur toute la page : au GO, le bouton disparaît sous le doigt.
+       L'appli qui passe derrière (appel, centre de contrôle) relâche aussi : un doigt « tenu » au 3e feu était un FAUX DÉPART. */
+    let gazT=false;
+    const lache9=function(){ if(gazT){ gazT=false; try{ keys.Space=false; }catch(e){} } if(D.nTenu)D.nitro(false); };
+    if(g){ g.addEventListener('pointerdown',function(e){ e.preventDefault(); D.nitro(true); if(D.actif&&!D.lache){ gazT=true; try{ keys.Space=true; }catch(e9){} } });
+      for(const t of ['pointerup','pointercancel','pointerleave'])g.addEventListener(t,function(){ if(D.nTenu)D.nitro(false); });
+      for(const t of ['pointerup','pointercancel'])addEventListener(t,function(){ if(gazT)lache9(); },true); }
+    addEventListener('blur',lache9);
+    document.addEventListener('visibilitychange',function(){ if(document.hidden)lache9(); });
   })();
 
   window.dbgDepart=function(q){
@@ -913,7 +970,7 @@ MULTI.D=(function(){
       return D.nom(id,'?')+' · case à '+(G.off0!=null?G.off0.toFixed(1)+' m de sa trace':'?')+(G.offCoupe?' (COUPÉ)':'')+' · plus grand bond '+(G.bond||0).toFixed(2)+' m à '+Math.round(G.bondH||0)+' ms (image de '+Math.round(G.bondI||0)+' ms)'; });
     return {actif:D.actif,prete:D.prete,lache:D.lache,dep:D.dep,feux:f.n,avantGo:t0?Math.round(t0-h):null,ext:+D.ext.toFixed(2),places:D.places,moiLat:D.moiLat,rivaux:D.rivaux,
       plan:D.plan?D.plan.i:null,cine:!!D.cine,nitro:+(+nitroR).toFixed(2),nitroMax:NRMAX(),bloque:MULTI.nitroBloque,etourdi:!!D.stunFin,s:+s.toFixed(1),lat:+lat.toFixed(1),vA:+vA.toFixed(1),
-      decor:!!D.decor,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,elan:+(+startBoostT).toFixed(2),
+      decor:!!D.decor,compileMs:D.compileMs,noms:D.noms,vraies:Object.keys(VRAIES).map(function(k){ return k+(VRAIES[k]?'':'!'); }).join(' '),vraieErr:D.vraieErr||'',allege:allege(),figures:D.figs.length,chauffe:+D.chauffe.toFixed(2),tenu:D.nTenu,elan:+(+startBoostT).toFixed(2),
       bots:Object.keys(D.grille).filter(function(id){ return D.grille[id].bot&&D.grille[id].tp; }).map(function(id){ const G=D.grille[id],T=G.tp; return D.nom(id,'?')+' '+T.d+'/'+T.f+' lâché à '+T.r+' ms'+(T.serveur?'':' (tiré ici)')+' · figures '+G.figN+(G.etat?' · '+G.etat:''); })};
   };
   window.dbgDepartFige=function(t){ D.figeT=(t==null?null:+t); return D.figeT; }; /* fige la présentation à t secondes (les captures) ; sans argument : la relâche */

@@ -53,7 +53,7 @@ const surEcran=function(o,haut){
   v3.set(0,haut,0).applyQuaternion(o.quaternion).add(o.position);
   const d=camera.position.distanceTo(v3); v3.project(camera);
   if(!(v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05)||d>220)return null;
-  return {x:(v3.x+1)/2*innerWidth,y:(1-v3.y)/2*innerHeight,d:d};
+  return {x:(v3.x+1)/2*VP.w,y:(1-v3.y)/2*VP.h,d:d}; /* (13/12, OPTIMISATION MULTI 3) la taille gardée (VP, rendu/palier-appareil.js) : lire innerWidth refaisait la mise en page à chaque image */
 };
 EM.montrer=function(id,k){
   if(!id||!EM.K[k]||!creer())return;
@@ -85,14 +85,16 @@ EM.image=function(){
     if(btn._vu!==vu){ btn._vu=vu; btn.classList.toggle('on',vu); if(!vu)EM.ouvre(false); } }
   /* les bulles */
   for(const id in EM.bulles){ const B=EM.bulles[id];
-    if(n>B.fin){ B.el.classList.remove('on'); B.el.style.display='none'; continue; }
+    if(n>B.fin){ if(B.el._vu!==false){ B.el._vu=false; B.el.classList.remove('on'); B.el.style.display='none'; } continue; } /* (13/12, OPTIMISATION MULTI 3) rangée une fois, plus à chaque image */
     const o=caisse(id),p=o?surEcran(o,2.7):null;
-    if(!p){ B.el.style.display='none'; continue; }
-    B.el.style.display=''; B.el.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y-30)+'px) translate(-50%,-100%)';
+    if(!p){ if(B.el._vu!==false){ B.el._vu=false; B.el.style.display='none'; } continue; }
+    if(B.el._vu!==true){ B.el._vu=true; B.el.style.display=''; }
+    { const x9=Math.round(p.x),y9=Math.round(p.y-30); if(x9!==B.el._x||y9!==B.el._y){ B.el._x=x9; B.el._y=y9; B.el.style.transform='translate('+x9+'px,'+y9+'px) translate(-50%,-100%)'; } } /* (13/12, OPTIMISATION MULTI 3) écrit seulement quand elle bouge */
   }
   /* la bombe (37) */
   const r=E&&E.coupS?E.coupS():null,id=r!=null?dernier():null,o=id?caisse(id):null,p=o?surEcran(o,2.7):null;
-  if(p){ bombe.style.display=''; bombe.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y-(EM.bulles[id]&&n<EM.bulles[id].fin?62:26))+'px) translate(-50%,-100%)';
+  if(p){ if(bombe.style.display==='none')bombe.style.display='';
+    { const x9=Math.round(p.x),y9=Math.round(p.y-(EM.bulles[id]&&n<EM.bulles[id].fin?62:26)); if(x9!==bombe._x||y9!==bombe._y){ bombe._x=x9; bombe._y=y9; bombe.style.transform='translate('+x9+'px,'+y9+'px) translate(-50%,-100%)'; } } /* (13/12, OPTIMISATION MULTI 3) écrite seulement quand elle bouge */
     const dg=r<10; if(bombe._dg!==dg){ bombe._dg=dg; bombe.classList.toggle('muDanger',dg); } bombeId=id; }
   else if(bombe.style.display!=='none'){ bombe.style.display='none'; bombeId=null; }
 };
