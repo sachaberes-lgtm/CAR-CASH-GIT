@@ -8,6 +8,23 @@ Branche : `debug-multi`, partie de `mode-survivant` à v1717, avec `main` fusion
 Avec l'ancien banc (`git checkout 931b62573 -- ml/reel`), les deux passent sur le même jeu.
 `clients-reels` signale aussi « THREE.Texture: Unable to serialize Texture », sur `main` seul comme avec ces changements.
 
+## Fusion du 13/12 après-midi (v1724, Sacha : « finis tout push tout »)
+Branche `rangement-multi`, depuis `main` 597c27d1a. Une seule session pousse sur `main` à la fois.
+- **`survivant-bots-depart` fusionné** : le tempérament des bots au départ. Le correctif `/%00` y était en double avec celui de `main` : celui de `main` est gardé.
+- **`debug-multi-2` fusionné** (la 2e passe : reprise après coupure, points non esquivables, fuites, serveur durci). Elle avait corrigé en parallèle
+  les mêmes choses que l'optimisation téléphone (b66dc35e1). Ce que `main` avait déjà mesuré est gardé :
+  - `multiGarde` ;
+  - `MULTI.image` appelé par `loop` ;
+  - le cache `VRAIES` borné ;
+  - les confettis, les étiquettes, le décor libéré et les sons.
+  Le second cache de `debug-multi-2` (`VORDRE`, `libereVraie`) est retiré, puisqu'il faisait doublon. `texte()` vient de `debug-multi-2`.
+  Dans `serveur.cjs`, les deux côtés sont gardés : `credit`, `distA` et `n:S.nCourse` d'un côté, `retard` et `bots:S.temps` du tempérament de l'autre.
+- Vérifié sur la fusion :
+  - l'assembleur et les trois gardes ;
+  - les tests `publiques`, `charge`, `couperet`, `chocs`, `pouvoirs`, `durcir` et `reprise` (10/10, avec un vrai jeu sans écran) ;
+  - une course d'essai à 8 dans le navigateur jusqu'à l'écran de fin, puis REJOUER, sans erreur du jeu.
+  `lien-muet` s'arrête (« pas de depart »), comme les autres tests qui passent par le banc `ml/reel`.
+
 ## Ce qui a été vérifié
 - `node code/assembler.cjs --verifier`, `garde-allege.sh`, `garde-charte.sh`, `garde-burnout.sh` : verts.
 - Toute la batterie `serveur-multi/tests/` et `outils/multi/solo-identique.cjs --ref mode-survivant` (le solo reste identique au chiffre près).
