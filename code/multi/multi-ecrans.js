@@ -549,6 +549,7 @@ MULTI.choix=null;
     else if(E.ouvert==='muFin'&&!MULTI.on)E.boutonRejouer();
   };
   MULTI.sur.chargement=function(m){
+    try{ if(MULTI.podiumFermer)MULTI.podiumFermer(); }catch(e){} /* (13/12) une nouvelle course part : le podium de la précédente se referme, sans son écran de fin */
     clearInterval(E.minuterie); E.mort=false; E.parti=false; E.sortis=[]; E.total=m.ordre.length; E.vivants=E.total; E.hudCle=''; E.hudBas=0; E.hudGauche=0; E.jgT0=Date.now(); el('muMonte').classList.remove('on'); E.lancerPlein=false; E.verdictA=0;
     texte(el('muCompte'),'');
     try{ if(MULTI.D)MULTI.D.charge(m); }catch(e){ console.warn('MULTI grille',e); } /* (2026-12-12) la grille des pilotes de l'écran de chargement, les noms des bots (multi-depart.js) */
@@ -586,6 +587,9 @@ MULTI.choix=null;
   MULTI.sur.fin=function(m){
     clearInterval(E.minuterie); E.spectStop(); el('muVign').classList.remove('on');
     E.apresVerdict(function(){ (MULTI.podiumPuis||function(m9,f9){ f9(); })(m,function(){ /* (12/12 nuit) le PODIUM d'abord (multi-podium.js), puis ce classement */
+      /* (13/12, session DEBUG MULTI) pendant la cérémonie, l'hôte a pu revenir en salle (REJOUER) voire relancer : ce classement-ci ne recouvre alors ni
+         la salle, ni le chargement, ni la course qui roule */
+      if(MULTI.on||E.ouvert==='muSalle'||E.ouvert==='muCharge'||E.ouvert==='muRecherche')return;
       const moi=MULTI.moi&&MULTI.moi.id,cl=m.classement,mien=cl.find(function(c){ return c.id===moi; });
       if(mien&&mien.rang===1)E.titreFin('VICTOIRE !','#ffd75e'); else E.titreFin('COURSE TERMINEE','#fff');
       texte(el('muFinS'),mien?'Tu finis '+E.rang(mien.rang)+' sur '+cl.length+'.':'');
@@ -679,7 +683,8 @@ MULTI.choix=null;
     muJouerClasse:function(){ E.jouerClasse(); },
     muPriveOuvre:function(){ if(E.priveVu)E.feuille(true); },
     muFeuilleX:function(){ E.feuille(false); },
-    muAnnuler:function(){ E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
+    muAnnuler:function(){ if(MULTI.on||(E.rech&&E.rech.trouve))return; /* (13/12, session DEBUG MULTI) PARTIE TROUVÉE : la piste se bâtit déjà, ANNULER (caché) n'est plus possible — Échap y passait et laissait MULTI.on vrai, la course figée */
+      E.rechStop(); E.attente=false; clearTimeout(E.delai); E.classee=false; if(MULTI.moi&&E.salle&&E.salle.publique)MULTI.annuler(); else MULTI.quitter(); E.salle=null; E.montre('muEntree'); }, /* la place est rendue au serveur (réponse : MULTI.sur.annule) */
     muCreer:function(){ E.classee=false; E.entrer(null); },
     muRejoindre:function(){ const c=String(el('muCode').value||'').toUpperCase().replace(/[^A-Z]/g,''); if(c.length!==4){ texte(el('muErrF'),'Le code fait 4 lettres.'); return; } E.classee=false; E.entrer(c); },
     muPartage:function(){ E.partage(); },

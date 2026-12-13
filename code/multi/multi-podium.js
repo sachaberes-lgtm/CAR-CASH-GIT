@@ -73,7 +73,10 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
       if(!o.isMesh||o.isInstancedMesh||!o.geometry||!visibleJusqua(o,carGroup))return;
       const ms=Array.isArray(o.material)?o.material:[o.material];
       if(ms.some(function(m){ return !m||m.colorWrite===false||m.visible===false; }))return; /* les mandataires d'ombre, les pièces éteintes */
-      const mat=Array.isArray(o.material)?o.material.map(function(m){ return m.clone(); }):o.material.clone();
+      /* (13/12, session DEBUG MULTI) three r128 : Material.copy ne recopie PAS onBeforeCompile ; or le motif, la livrée (motGreffe), le vernis et le liseré
+         (rimify, lpMat) passent par là : une peinture à motif montait BLANCHE sur le podium. On les recopie avec la clé de cache des programmes. */
+      const cl9=function(m){ const c=m.clone(); if(m.onBeforeCompile){ c.onBeforeCompile=m.onBeforeCompile; if(m.customProgramCacheKey)c.customProgramCacheKey=m.customProgramCacheKey; } return c; };
+      const mat=Array.isArray(o.material)?o.material.map(cl9):cl9(o.material);
       const p=new THREE.Mesh(o.geometry.clone(),mat);
       p.matrixAutoUpdate=false; p.matrix.multiplyMatrices(inv,o.matrixWorld); p.renderOrder=o.renderOrder; g.add(p); n++;
     });
@@ -287,7 +290,13 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
 
   /* ----- jouer, finir ----- */
   const nomDe=function(c){ try{ if(c.bot&&MULTI.D&&MULTI.D.nom)return MULTI.D.nom(c.id,c.pseudo); }catch(e){} try{ return c.pseudo||(MULTI.E&&MULTI.E.nom(c.id))||'?'; }catch(e){ return c.pseudo||'?'; } };
-  const voitureDe=function(id){ try{ const A=MULTI.autres&&MULTI.autres[id]; return A&&A.voiture>=0?A.voiture|0:-1; }catch(e){ return -1; } };
+  /* (13/12, session DEBUG MULTI) À la réception de « fin », MULTI.arreter() a déjà vidé MULTI.autres : en vraie course, le 2e et le 3e montaient sur le podium
+     en caisse de secours. La salle (MULTI.salle.joueurs, gardée jusqu'au départ suivant) dit encore la voiture de chacun, comme en course. */
+  const voitureDe=function(id){
+    try{ const A=MULTI.autres&&MULTI.autres[id]; if(A&&A.voiture>=0)return A.voiture|0; }catch(e){}
+    try{ const J=MULTI.salle&&MULTI.salle.joueurs, j=J&&J.find(function(x){ return x.id===id; }); if(!j)return -1;
+      const v=(j.bot&&j.classe&&MULTI.voitureDeClasse)?MULTI.voitureDeClasse(j.classe,j.alea>>>0):j.voiture; return v>=0?v|0:-1; }catch(e){ return -1; }
+  };
   const finir=function(){
     if(!P.on)return;
     P.on=false; cancelAnimationFrame(P.raf); for(const m of P.minuteurs)clearTimeout(m); P.minuteurs=[];
@@ -342,10 +351,14 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],conf:
       return true;
     }catch(e){ P.derErreur=String(e&&e.message||e); console.warn('MULTI.PODIUM',e); P.on=true; finir(); return false; }
   };
+  /* (13/12, session DEBUG MULTI) appelée par MULTI.sur.chargement : une nouvelle course part, le podium se referme sans appeler sa suite */
+  MULTI.podiumFermer=function(){ if(P.on){ P.suite=null; finir(); } };
   /* appelée par MULTI.sur.fin (multi-ecrans.js) */
   MULTI.podiumPuis=function(m,suite){
     const moi=MULTI.moi&&MULTI.moi.id;
-    if(!m||!m.classement||m.classement.length<2||!P.jouer(m.classement,moi,suite)){ if(!P.on&&suite)suite(); }
+    /* (13/12, session DEBUG MULTI) la suite (l'écran de fin) une seule fois : P.jouer l'appelait déjà quand je ne gagne pas, puis on la rappelait ici */
+    let faite=false; const une=function(){ if(faite)return; faite=true; if(suite)suite(); };
+    if(!m||!m.classement||m.classement.length<2||!P.jouer(m.classement,moi,une)){ if(!P.on)une(); }
   };
 
   window.dbgPodium=function(o){

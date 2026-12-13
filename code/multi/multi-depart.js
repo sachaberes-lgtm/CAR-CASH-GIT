@@ -125,7 +125,11 @@ MULTI.D=(function(){
   D.vraie=function(id){
     if(VRAIES[id]!==undefined)return VRAIES[id];
     let G=null;
+    /* (13/12, session DEBUG MULTI) la caisse d'un AUTRE, comme au podium et au studio photo : sa teinte d'origine (PHOTO_USINE) et les ailes de série.
+       Avant, buildCar l'habillait de MA peinture, MES ailes et MA traînée (cosmSur lit les objets équipés de la sauvegarde) : tous les rivaux étaient peints comme moi */
+    const aShop9=typeof SHOP!=='undefined',pv9=aShop9?SHOP.prev:null,pu9=PHOTO_USINE;
     try{
+      if(aShop9)SHOP.prev={cat:'aile',i:0}; PHOTO_USINE=true;
       buildCar(CARS[id]);
       /* au repos : les ailes rentrées (la boucle ne les anime que pour MA caisse : copiées telles quelles, elles restaient grandes ouvertes au sol), l'aileron couché */
       if(carWingL)carWingL.visible=false; if(carWingR)carWingR.visible=false; for(const f9 of carFins)f9.scale.y=.07;
@@ -138,10 +142,16 @@ MULTI.D=(function(){
       const dehors=[];
       G.traverse(function(o){
         if(o.isSprite||o.isPoints||o.isInstancedMesh||o.isLight||o.isLine||(o.isMesh&&o.geometry===jetGeo)){ dehors.push(o); return; }
-        if(o.isMesh){ o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(function(m){ return m.clone(); }):o.material.clone(); }
+        if(o.isMesh){
+          /* (13/12, session DEBUG MULTI) la plaque : sa matière clonée partageait PLQ.tex, peinte avec MON pseudo — tous les rivaux le portaient (lisible dans les gros
+             plans de la présentation). Leur plaque reste, vierge. */
+          const cl9=function(m){ const c=m.clone(); if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
+          o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(cl9):cl9(o.material);
+        }
       });
       dehors.forEach(function(o){ if(o.parent)o.parent.remove(o); });
     }catch(e){ G=null; D.vraieErr=String(e&&e.message||e).slice(0,160); }
+    finally{ if(aShop9)SHOP.prev=pv9; PHOTO_USINE=pu9; }
     VRAIES[id]=G; return G;
   };
   D.vraies=function(ids){ /* appelé par D.prepare : bâtit ce qui manque, puis rend ma caisse */

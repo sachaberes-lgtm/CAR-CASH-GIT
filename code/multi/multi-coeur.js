@@ -169,7 +169,7 @@ MULTI.perteLien=function(w,delai){
   clearInterval(MULTI._ping); MULTI.lien=null; MULTI.etat('coupe');
   if(MULTI.moi&&MULTI._essais<8){ MULTI._essais++; MULTI._reprise=true; setTimeout(function(){ if(MULTI.moi&&!MULTI.lien)MULTI.connecter(); },delai); }
   /* 8 essais (12 s) sans retrouver le serveur : la place est perdue, on le DIT (sans ça la salle restait figée à l'écran, sans un mot) */
-  else if(MULTI.moi){ MULTI.moi=null; MULTI._reprise=false; MULTI._essais=0; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu','injoignable'); }
+  else if(MULTI.moi){ MULTI.moi=null; MULTI._reprise=false; MULTI._essais=0; MULTI._file=[]; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu','injoignable'); } /* (13/12) la file vidée : un « mort » ou « charge » périmé partait en tête de la recherche suivante (hors_salle) */
   /* pas encore de place (CRÉER ou REJOINDRE attend dans la file) : une 2e tentative, une seule, avant que l'écran ne dise « injoignable » */
   else if(MULTI._file.length&&MULTI._ouvN<1){ MULTI._ouvN++; setTimeout(function(){ if(!MULTI.lien&&MULTI._file.length)MULTI.connecter(); },delai); }
 };
@@ -188,14 +188,18 @@ MULTI.veille=function(){
   if(n-MULTI._recuA>(MULTI.on?MULTI.MUET:MULTI.MUET_SALLE)){ MULTI.mes.muets=(MULTI.mes.muets|0)+1; try{ w.close(); }catch(e){} MULTI.perteLien(w,50); }
 };
 MULTI.creer=function(pseudo,classe){ /* classe : E à S (2026-12-12, le couperet par classe ; la session RÉCOMPENSES la donnera) — `?classe=S` pour essayer */
-  const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:classe}); };
+  const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI._annule=false; MULTI.connecter(); MULTI.dire({t:'creer',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:q9?q9[1]:classe}); };
 /* ===== LA PARTIE PUBLIQUE (2026-12-12, serveur : « chercher » / « annuler », voir serveur-multi/LISEZ-MOI.md) =====
    MULTI.chercher(pseudo,classe) : le serveur range le joueur dans une salle publique de sa classe (bienvenue puis salle{publique:true,departDans}) ; elle part seule
    à 8 humains ou 20 s après le premier arrivé, complétée par des bots. Ni bot+ ni lancer dans une salle publique. MULTI.annuler() rend la place (réponse « annule »). */
-MULTI.chercher=function(pseudo,classe){ const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI.connecter(); /* (12/12) montee : je suis dans mes 25 derniers points (PILOTE.zone, multi-recompenses.js) et je joue MA classe (pas un essai d'une autre) : le serveur me met dans la classe du dessus, contre ses plus faibles */
+MULTI.chercher=function(pseudo,classe){ const q9=/[?&]classe=([EDCBAS])\b/.exec(location.search); MULTI._annule=false; MULTI.connecter(); /* (12/12) montee : je suis dans mes 25 derniers points (PILOTE.zone, multi-recompenses.js) et je joue MA classe (pas un essai d'une autre) : le serveur me met dans la classe du dessus, contre ses plus faibles */
   const cl9=q9?q9[1]:(classe||'E'); let mt9=false; try{ mt9=!q9&&PILOTE.zone()&&PILOTE.nom(PILOTE.etat().c)===cl9; }catch(e){}
   MULTI.dire({t:'chercher',pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO,classe:cl9,montee:mt9}); };
-MULTI.annuler=function(){ MULTI.dire({t:'annuler'}); };
+MULTI.annuler=function(){ MULTI._annule=true; MULTI.dire({t:'annuler'}); };
+/* (13/12, session DEBUG MULTI) ANNULER QUI CROISE LE DÉPART : le serveur a pu lancer la salle juste avant de lire « annuler ». Le « depart » (et le « feu ») qui
+   arrivent alors sont ignorés jusqu'à la réponse « annule » ; avant, la course se bâtissait derrière l'écran du SURVIVANT et MULTI.on restait vrai.
+   Toute nouvelle demande (creer, rejoindre, chercher) remet le drapeau à zéro. */
+MULTI._annule=false;
 /* ===== LE CHOIX PROVISOIRE DE LA CLASSE (2026-12-12, Sacha : « rajoute un bouton provisoire au début pour pouvoir choisir le niveau de classe des bots E, D, C… ») =====
    (2026-12-12 nuit, Sacha : « ça marche pas pour moi ») LA BARRE #muClasseEssai N'EXISTE PLUS : elle passait sur le titre et l'écran ne suivait pas le clic.
    Le choix se fait sur l'écran d'entrée du SURVIVANT, en touchant un des 6 BLASONS de la progression (multi-ecrans.js : E.choisirClasse, qui écrit
@@ -204,7 +208,7 @@ MULTI.annuler=function(){ MULTI.dire({t:'annuler'}); };
 /* (12/12 nuit, Sacha : « on doit pas pouvoir choisir sa classe, ça doit être un rang qu'on gagne ») LE CHOIX PROVISOIRE EST RETIRÉ : la classe est celle du pilote ;
    toucher un blason n'en montre que la fiche. L'ancien choix gardé en mémoire est effacé. */
 try{ localStorage.removeItem('cashcarMultiClasseEssai'); }catch(e){}
-MULTI.rejoindre=function(code,pseudo){ MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
+MULTI.rejoindre=function(code,pseudo){ MULTI._annule=false; MULTI.connecter(); MULTI.dire({t:'rejoindre',code:code,pseudo:pseudo,voiture:equippedCar(),v:MULTI.PROTO}); };
 MULTI.pret=function(v){ MULTI.dire({t:'pret',v:!!v}); };
 MULTI.bot=function(n){ MULTI.dire({t:'bot',n:n}); };
 MULTI.lancer=function(){ const o={t:'lancer',palier:MULTI.palierSalle|0}; if(MULTI.carteSalle)o.carte=MULTI.carteSalle; MULTI.dire(o); };
@@ -234,6 +238,12 @@ MULTI.viderAutres=function(){
   for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.maille){ try{ scene.remove(A.maille); A.maille.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); }catch(e){} } }
   MULTI.autres={};
 };
+/* ce que la salle dit de chacun (pseudo, bot, classe, alea, voiture) — (13/12, session DEBUG MULTI) relu aussi juste après le vidage du « depart » : sans ça la grille
+   du chargement (D.charge, appelé tout de suite) ne savait plus la classe des bots et montrait une autre voiture que celle de la course */
+MULTI.relireSalle=function(m){
+  if(!m||!Array.isArray(m.joueurs))return;
+  for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.bot=j.bot; A.classe=j.classe||null; A.alea=j.alea>>>0; A.voiture=(j.bot&&j.classe)?MULTI.voitureDeClasse(j.classe,A.alea):j.voiture; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant; }
+};
 MULTI.recu=function(m){
   switch(m.t){
     case 'pong': { const n=Date.now(),r=n-m.c; if(r>=0&&r<=MULTI.rtt*1.25){ MULTI.decalage=m.s+r/2-n; if(r<MULTI.rtt)MULTI.rtt=r; } return; }
@@ -242,11 +252,11 @@ MULTI.recu=function(m){
       if(m.course&&MULTI.course&&m.course.t0)MULTI.course.t0=m.course.t0; /* revenu après une coupure : l'heure du départ a pu être donnée entre-temps */
       MULTI.appel('salle',m.salle); return;
     case 'salle':
-      MULTI.salle=m;
-      for(const j of m.joueurs){ if(MULTI.moi&&j.id===MULTI.moi.id)continue; const A=MULTI.autre(j.id); A.pseudo=j.pseudo; A.bot=j.bot; A.classe=j.classe||null; A.alea=j.alea>>>0; A.voiture=(j.bot&&j.classe)?MULTI.voitureDeClasse(j.classe,A.alea):j.voiture; if(m.phase!=='course'||!j.vivant)A.vivant=j.vivant; }
+      MULTI.salle=m; MULTI.relireSalle(m);
       MULTI.appel('salle',m); return;
     case 'depart': {
-      MULTI.course=m; MULTI.viderAutres();
+      if(MULTI._annule)return; /* (13/12) ANNULER est parti avant ce départ : on attend « annule », sans rien bâtir */
+      MULTI.course=m; MULTI.viderAutres(); MULTI.relireSalle(MULTI.salle);
       /* bâtir la piste gèle l'image 1 à 10 s : s'il y a des écrans (sur.chargement), on leur laisse le temps de dessiner leur voile d'abord */
       const bati9=function(){
       if(MULTI.course!==m)return;
@@ -262,8 +272,8 @@ MULTI.recu=function(m){
       if(typeof MULTI.sur.chargement==='function'){ MULTI.appel('chargement',m); setTimeout(bati9,80); } else bati9();
       return;
     }
-    case 'annule': MULTI.moi=null; MULTI.salle=null; MULTI.appel('annule',m); return; /* (12/12) la recherche d'une partie publique est rendue : MULTI.sur.annule */
-    case 'feu': if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
+    case 'annule': MULTI._annule=false; MULTI.moi=null; MULTI.salle=null; MULTI.appel('annule',m); return; /* (12/12) la recherche d'une partie publique est rendue : MULTI.sur.annule */
+    case 'feu': if(MULTI._annule)return; if(MULTI.course)MULTI.course.t0=m.t0; MULTI.appel('feu',m); return;
     case 'etats':
       for(const x of m.l){
         if(MULTI.moi&&x[0]===MULTI.moi.id)continue;
@@ -283,7 +293,10 @@ MULTI.recu=function(m){
       MULTI.arreter(); MULTI.appel('fin',m); return;
     case 'erreur':
       /* ma place n'existe plus (revenu trop tard, salle fermée) : on arrête d'envoyer, le jeu redevient le solo, l'écran le dira */
-      if(MULTI.moi&&(m.code==='jeton_refuse'||m.code==='hors_salle'||(MULTI._reprise&&m.code==='salle_inconnue'))){ MULTI.moi=null; MULTI._reprise=false; if(MULTI.on)MULTI.arreter(); MULTI.appel('perdu',m.code); return; }
+      if(MULTI.moi&&(m.code==='jeton_refuse'||m.code==='hors_salle'||(MULTI._reprise&&m.code==='salle_inconnue'))){ MULTI.moi=null; MULTI._reprise=false; MULTI._file=[]; if(MULTI.on)MULTI.arreter();
+        /* (13/12, session DEBUG MULTI) la prise se ferme aussi : sans place, la veille pinguait toutes les 4 s jusqu'à la fin de la session (et tenait éveillé le serveur gratuit) */
+        { const w9=MULTI.lien; MULTI.lien=null; clearInterval(MULTI._ping); if(w9)try{ w9.close(); }catch(e){} MULTI.etatLien='ferme'; }
+        MULTI.appel('perdu',m.code); return; }
       MULTI.appel('erreur',m.code); return;
   }
 };
