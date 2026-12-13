@@ -51,7 +51,7 @@
         <div class="muStats" id="muStats"></div>
       </div>
       <div class="muCarte muClasses" style="--fc:var(--vu,var(--cl))">
-        <div class="muTeteC"><span class="muLb"><i class="pxi pxi-trophee" aria-hidden="true"></i>LES CLASSES</span><span class="muEssai" id="muEssai">VOIR LES RECOMPENSES</span></div>
+        <div class="muTeteC"><span class="muLb"><i class="pxi pxi-trophee" aria-hidden="true"></i>LES CLASSES</span><span class="muEssai" id="muEssai"><span class="muLong">VOIR LES </span>RECOMPENSES</span></div>
         <div class="muProg" id="muProg"></div>
         <!-- (12/12, Sacha) la classe touchée : la japonaise qu'elle ouvre, ce que rapporte la 1re place, combien dure la course (multi-ecrans.js : E.voirClasse) -->
         <div class="muFiche" id="muFiche" aria-live="polite"></div>
@@ -62,6 +62,8 @@
     <div class="muBas">
       <!-- (13/12/2026, pistes SURVIVANT 65) les trois défis du jour -->
       <div class="muDefis" id="muDefis"></div>
+      <!-- (2026-12-13, MULTI ESTHÉTIQUE) là où les défis ne tiennent pas (petit écran) : une touche « DÉFIS » et ses trois pastilles ; la toucher montre les défis en carte au-dessus de JOUER -->
+      <button class="pbtn muDefMini" id="muDefMini" aria-label="Défis du jour" aria-expanded="false" hidden></button>
       <button class="pbtn muPrive" id="muPriveOuvre" hidden><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
       <button class="pbtn pb-gold big" id="muJouerClasse" aria-label="Jouer une partie classée">JOUER<i class="mChev" aria-hidden="true"><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i><i class="pxi pxi-droite"></i></i></button>
     </div>
@@ -154,7 +156,8 @@
   </div>
   <!-- 5. LE SPECTATEUR : la course prend l'écran ; une seule barre en bas — ◀ QUI JE REGARDE ▶, ma place, NOUVELLE PARTIE (le lingot, en classée) et QUITTER -->
   <div class="muP muSpect" id="muSpect">
-    <div class="mmS muOeil"><i class="pxi pxi-oeil" aria-hidden="true"></i>SPECTATEUR</div>
+    <!-- (VU en vraie course : « TA PLACE » passait sous la flèche du bas) ma place monte dans l'étiquette SPECTATEUR ; la barre du bas ne garde que le suivi et les touches -->
+    <div class="mmS muOeil"><i class="pxi pxi-oeil" aria-hidden="true"></i>SPECTATEUR<span class="muSpectS" id="muSpectS"></span></div>
     <div class="muLoin" id="muLoin" hidden></div>
     <div class="muSpectB">
       <div class="muSuivi">
@@ -162,7 +165,6 @@
         <div class="muQui"><small>TU REGARDES</small><b id="muSpectNom"></b></div>
         <button class="pbtn pbCarre" id="muSpectD" aria-label="Pilote suivant"><i class="pxi pxi-droite" aria-hidden="true"></i></button>
       </div>
-      <div class="muSpectS" id="muSpectS"></div>
       <div class="muSpectT">
         <button class="pbtn pb-gold" id="muSpectNouv" hidden><i class="pxi pxi-rejouer" aria-hidden="true"></i>NOUVELLE PARTIE</button>
         <button class="pbtn" id="muSpectQuit"><i class="pxi pxi-quitter" aria-hidden="true"></i>QUITTER</button>

@@ -92,7 +92,11 @@ MULTI.choix=null;
   /* (13/12/2026, pistes SURVIVANT 65) LES DÉFIS DU JOUR (PILOTE.defisDuJour, multi-recompenses.js) : trois pastilles, la coche quand c'est fait, le prix une fois */
   E.defis=function(){
     const B=el('muDefis'); if(!B)return; let D=null,prix=0; try{ D=PILOTE.defisDuJour(); prix=PILOTE.defiPrix(); }catch(e){}
+    const M=el('muDefMini'); if(M)M.hidden=!D;
     if(!D){ B.innerHTML=''; return; }
+    if(M){ const f=D.l.filter(function(d){ return d.ok; }).length;
+      M.innerHTML='<small>DEFIS</small><span class="muPips">'+D.l.map(function(d){ return '<i'+(d.ok?' class="muOk"':'')+'></i>'; }).join('')+'</span>';
+      M.classList.toggle('muTout',f>0&&f===D.l.length); M.setAttribute('aria-label','Défis du jour : '+f+' sur '+D.l.length); }
     B.innerHTML='<small>DEFIS DU JOUR · '+euros(prix)+' CHACUN</small>'+D.l.map(function(d){ const t=(PILOTE.DEFIS[d.k]||{}).t||d.k;
       return '<span class="muDefi'+(d.ok?' muFait':'')+'">'+(d.ok?pix('coche','#5ee37a',2):'<i>'+(d.v|0)+'/'+(d.n|0)+'</i>')+esc(t)+'</span>'; }).join('');
   };
@@ -364,6 +368,7 @@ MULTI.choix=null;
   E.montre=function(id){
     /* (2026-12-13, MULTI ESTHÉTIQUE) un panneau qui S'OUVRE porte .muEntre 1,6 s : ce qui s'y redessine ensuite (le classement pendant l'attente) ne rejoue pas son entrée */
     if(id&&id!==E.ouvert){ const P0=el(id); P0.classList.add('muEntre'); clearTimeout(E.entreT); E.entreT=setTimeout(function(){ P0.classList.remove('muEntre'); },1600); }
+    el('muEntree').classList.remove('muDefOuv');
     E.ouvert=id||null; for(const p of PANNEAUX)el(p).classList.toggle('on',p===id);
     if(id!=='muEntree')E.feuille(false);
     if(id&&id!=='muCharge')E.verdict(null);
@@ -560,7 +565,7 @@ MULTI.choix=null;
   E.conseil=function(){
     const clJ=(E.salle&&COUL_CLASSE[E.salle.classe])?E.salle.classe:E.classe(),cp=COUPERET[clJ],L=[ /* (13/12/2026, pistes SURVIVANT B10) le couperet de la classe où je JOUE : en match de montée, celle du dessus */
       '<b>LE COUPERET</b> · toutes les '+mmss(cp[1])+', le dernier explose. Ne traîne jamais en queue !',
-      '<b>LE BÉLIER</b> · nitro tenue, fonce dans un pilote pour le pousser hors de la route.',
+      '<b>LE BELIER</b> · nitro tenue, fonce dans un pilote pour le pousser hors de la route.',
       '<b>LES RACCOURCIS</b> · couper dans le vide fait gagner des places… si tu te poses.'];
     el('muConseilT').innerHTML=L[Math.floor(Math.random()*L.length)];
   };
@@ -767,7 +772,8 @@ MULTI.choix=null;
     /* (2026-12-13, MULTI ESTHÉTIQUE) une ligne serrée : le rang à la couleur du podium, la caisse (sa photo si elle a été prise à la recherche), le pseudo, comment il a
        fini à droite, son blason ; la cause en capitales passe par sansAcc (« EXPLOS£ ») */
     let caM=''; if(ca){ try{ caM=sansAcc(ca); }catch(e){ caM=ca; } caM=caM.toUpperCase(); }
-    const sous=[caM?esc(caM):'',(c.dist!=null&&!vainqueur)?c.dist+' M':''].filter(Boolean).join(' · ');
+    /* la distance est en .muDi : sur un écran étroit elle s'efface, la cause reste */
+    const di=(c.dist!=null&&!vainqueur)?c.dist+' M':'',sous=caM?esc(caM)+(di?'<span class="muDi"> · '+di+'</span>':''):di;
     const v=E.voitureId(c.id),r=c.rang|0;
     return '<div class="muLg'+(r>=1&&r<=3?' muR'+r:'')+(c.id===moi?' muMoi':'')+(vainqueur?' muGagne':'')+'" style="--j:'+Math.max(0,r-1)+'"><span class="muNo">'+E.rang(c.rang)+'</span>'+
       E.phHtml(v,v>=0?E.couleurCar(v):E.couleur(c.id),'muCar')+'<span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+(sous?'<span class="muSous">'+sous+'</span>':'')+blason(E.classeDe(c.id),1)+'</div>';
@@ -1013,6 +1019,7 @@ MULTI.choix=null;
     muChoixRetour:function(){ E.suite=null; E.montre(null); },
     muEntreeRetour:function(){ E.attente=false; clearTimeout(E.delai); E.classee=false; MULTI.quitter(); E.montre('muChoix'); },
     muJouerClasse:function(){ E.jouerClasse(); },
+    muDefMini:function(){ const P=el('muEntree'),o=!P.classList.contains('muDefOuv'); P.classList.toggle('muDefOuv',o); el('muDefMini').setAttribute('aria-expanded',o?'true':'false'); },
     muPriveOuvre:function(){ if(E.priveVu)E.feuille(true); },
     muFeuilleX:function(){ E.feuille(false); },
     muAnnuler:function(){ if(MULTI.on||(E.rech&&E.rech.trouve))return; /* (13/12, session DEBUG MULTI) PARTIE TROUVÉE : la piste se bâtit déjà, ANNULER (caché) n'est plus possible — Échap y passait et laissait MULTI.on vrai, la course figée */
@@ -1040,6 +1047,7 @@ MULTI.choix=null;
     const t=e.target,b=t&&t.closest?t.closest('button'):null;
     e.stopPropagation();
     if(t&&t.id==='muFeuille'){ E.feuille(false); return; } /* un toucher hors de la feuille la referme */
+    if(!(b&&b.id==='muDefMini')&&el('muEntree').classList.contains('muDefOuv')){ el('muEntree').classList.remove('muDefOuv'); el('muDefMini').setAttribute('aria-expanded','false'); } /* la carte des défis se referme au moindre autre toucher */
     const k=t&&t.closest?t.closest('[data-cl]'):null; if(k&&k.tagName==='BUTTON'){ E.voirClasse(k.dataset.cl); return; } /* un blason de la progression : sa fiche (gains, durée), la classe ne change pas */
     if(b&&!b.disabled&&!b.classList.contains('off')&&ACTIONS[b.id])ACTIONS[b.id]();
   });
