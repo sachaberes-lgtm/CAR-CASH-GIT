@@ -43,14 +43,22 @@
   var CHAL=null;try{CHAL=(/[?&]chaleur=(\w+)/.exec(location.search)||[])[1]||null;}catch(e){}
   /* (2026-11-17, banc fiable) LE BATTEMENT : toutes les 10 s, une ligne « CCBANC … » part dans le journal du téléphone (JeuViewController.swift, BancBattement, Debug + CC_QS : NSLog,
      le côté natif y ajoute th= eco= branché= batterie= autreSon=, et écrit « CCBANC état=muet » si la page se tait 25 s : page morte). Le Mac la lit par `pymobiledevice3 syslog live`. */
-  var bat=function(o){var t='';for(var k in o)t+=k+'='+String(o[k]).replace(/\s+/g,'_')+' ';try{window.webkit.messageHandlers.ccBanc.postMessage(t);}catch(e){}};
+  /* (2026-12-13, optimisation-ultime) LE MÊME BATTEMENT DANS LA CONSOLE : `devicectl device process launch --console` rend la console de l'app au Mac, même quand l'iPhone n'est joint
+     que par le réseau (pas de usbmux, donc pas de `pymobiledevice3 syslog`). `chalbat=5` : la période en secondes (10 par défaut). `dbgBancPlus` (le jeu) y ajoute les images lentes
+     (h= : intervalles entre images dessinées ≤20/≤36/≤52/≤70/≤110/>110 ms), la pire image, les appels de dessin par image, la mémoire GPU, le cran du pilote, l'état thermique, le multi. */
+  var bat=function(o){var t='';for(var k in o)t+=k+'='+String(o[k]).replace(/\s+/g,'_')+' ';try{window.webkit.messageHandlers.ccBanc.postMessage(t);}catch(e){}if(DEBUG)try{console.log('CCBANC '+t);}catch(e){}};
+  var BAT_S=10;try{BAT_S=Math.max(2,Math.min(60,+((/[?&]chalbat=(\d+)/.exec(location.search)||[])[1]||10)));}catch(e){}
   if(CHAL)setInterval(function(){try{
     if(CHAL==='vide'){bat({'état':'vide'});return;}
     var e=typeof window.dbgBancEtat==='function'?window.dbgBancEtat():null;if(!e){bat({'état':'charge'});return;}
     var fr0=bat.fr==null?e.fr:bat.fr,t0=bat.t||Date.now();bat.fr=e.fr;bat.t=Date.now();
     var ips=Math.round((e.fr-fr0)*1000/Math.max(1,Date.now()-t0)*10)/10;
-    bat({'état':e.etat,mode:e.mode,carte:e.carte,'météo':e.meteo,moteur:e.moteur,'km/h':e.kmh,ips:ips,ms:e.ms,rendu_ms:Math.round(e.rendu_ms/Math.max(1,(e.fr-fr0))*10)/10,QL:e.ql,DPR:e.dpr,cad:e.cad,zones:e.zones});
-  }catch(x){bat({'état':'erreur',x:String(x&&x.message||x).slice(0,60)});}},10000);
+    var o={'état':e.etat,mode:e.mode,carte:e.carte,'météo':e.meteo,moteur:e.moteur,'km/h':e.kmh,ips:ips,ms:e.ms,rendu_ms:Math.round(e.rendu_ms/Math.max(1,(e.fr-fr0))*10)/10,QL:e.ql,DPR:e.dpr,cad:e.cad,zones:e.zones};
+    try{var pl=typeof window.dbgBancPlus==='function'?window.dbgBancPlus():null;if(pl)for(var kp in pl)o[kp]=pl[kp];}catch(x){}
+    bat(o);
+  }catch(x){bat({'état':'erreur',x:String(x&&x.message||x).slice(0,60)});}},BAT_S*1000);
+  if(CHAL&&DEBUG){addEventListener('error',function(e){try{console.log('CCBANC état=erreur-js x='+String(e&&e.message||'?').slice(0,120).replace(/\s+/g,'_')+' l='+((e&&e.lineno)|0));}catch(x){}});
+    addEventListener('unhandledrejection',function(e){try{console.log('CCBANC état=promesse-rejetée x='+String(e&&e.reason&&(e.reason.message||e.reason)||'?').slice(0,120).replace(/\s+/g,'_'));}catch(x){}});}
   if(CHAL==='pub'){ /* (2026-11-24) le banc de la pub : son état au journal, et les pubs de test muettes (voir plus bas, CHAL==='pub') */
     addEventListener('error',function(e){bat({'état':'erreur-js',x:String(e&&e.message||'?').slice(0,90),l:(e&&e.lineno)|0,f:String(e&&e.filename||'').split('/').pop().slice(0,24)});});
     addEventListener('unhandledrejection',function(e){bat({'état':'promesse-rejetée',x:String(e&&e.reason&&(e.reason.message||e.reason)||'?').slice(0,90)});});
@@ -91,11 +99,24 @@
         if(Date.now()-chT0>qM*1000){chT0=Date.now();try{window.dbgChance('t',qT);window.dbgChance('$',800);window.dbgChance('mort');}catch(e){}}
         return;}
       try{window.dbgTuto('permis');}catch(e){}
+      if(CHAL==='multi'){ /* (2026-12-13, optimisation-ultime) LE BANC DU SURVIVANT SUR LE VRAI iPHONE (Debug + CC_QS « &chaleur=multi&essai=1&bots=7 », jamais une app normale) :
+           l'intro passée toute seule, l'essai en un clic de multi-ecrans.js crée la salle au pseudo ESSAI, y met les bots et lance ; ici le pilote automatique conduit
+           dès que la course est là (immortel aux obstacles sauf `chalmortel=1` : le couperet du serveur, lui, élimine toujours le dernier). UNE course par lancement de l'app. */
+        try{var I9=window.__ccIntroAuto;if(I9&&!I9.fini()){if(!I9.lance())I9.lancer();else if(I9.pret())I9.tapBoule();}}catch(e){}
+        var m9=null;try{m9=window.dbgMulti&&window.dbgMulti();}catch(e){}
+        if(m9&&m9.on&&m9.jeu&&m9.jeu.parti&&!m9.jeu.fini){
+          try{if(!/[?&]chalmortel=1/.test(location.search))window.dbgImmortel(true);}catch(e){}
+          if(m9.jeu.mode==='drive'||m9.jeu.mode==='fly')window.dbgAuto(true,0,{vol:true,nit:2});
+        }
+        return;}
       try{window.dbgImmortel(true);}catch(e){}
       try{if(/[?&]chalpal=1/.test(location.search)&&typeof window.dbgBancPal==='function')window.dbgBancPal(true);}catch(e){}
       var st=window.dbgState();
       if(!st.started||st.gameOver){chT0=0;chP=0;window.dbgJouer();return;}
       if(!chT0)chT0=Date.now();
+      /* (2026-12-13) `chalmort=150` : la course finit toute seule au bout de 150 s (une vraie mort), puis repart : la boîte de vol (`perfrec=2`) ne range une course qu'à sa fin,
+         et un lancement suivant par `--terminate-existing` tue l'app sans la laisser ranger. Chaque tour de 150 s donne donc une course relue par outils/banc-perf/lire-vol.sh. */
+      try{var mM9=+((/[?&]chalmort=(\d+)/.exec(location.search)||[])[1]||0);if(mM9>=20&&Date.now()-chT0>mM9*1000&&st.mode==='drive'){chT0=Date.now();window.dbgAuto(false);window.dbgImmortel(false);if(typeof window.dbgBoom==='function')window.dbgBoom();return;}}catch(e){}
       if(CHAL==='pause'){if(!st.paused&&!chP&&Date.now()-chT0>25000){chP=1;window.__panBascule();}return;}
       if(/[?&]challent=1/.test(location.search))window.dbgAuto(true,0,{}); /* la conduite calme : ni nitro ni vol */
       else window.dbgAuto(true,0,{vol:true,nit:2});

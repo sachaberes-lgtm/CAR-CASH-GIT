@@ -113,6 +113,25 @@ window.dbgBancCarte=function(c,m){try{if(!c||!SF_CARTES[c])return 0;const F={car
   for(let i=0;i<SF.tirage.length;i++){const t=SF.tirage[i];if(t&&(t.carte!==c||(m&&t.meteo!==m)))SF.tirage[i]={carte:c,meteo:m||t.meteo,teinte:null};}}catch(e){return 0;}return 1;};
 window.dbgBancSansHud=function(on){try{const h=document.getElementById('hud');if(h)h.style.display=on?'none':'';}catch(e){}return !!on;};
 window.dbgBancSansRendu=function(){try{renderer.render=function(){};}catch(e){}try{composer.render=function(){};}catch(e){}return 1;};
+/* (2026-12-13, optimisation-ultime, Sacha : « teste le jeu […] sur mon iPhone 13 Pro ») dbgBancPlus : LE BATTEMENT DÉTAILLÉ du banc sur le vrai téléphone (natif.js l'ajoute à la ligne CCBANC,
+   build Debug + CC_QS seulement ; rien ne tourne tant que personne ne l'appelle). Au 1er appel il pose deux sondes : un compteur sur renderer.renderBufferDirect (tous les appels de dessin :
+   couleur, ombre, post) et un guet rAF qui date chaque image 3D vraiment dessinée (window.__imagesJeu). Ensuite, à chaque appel, depuis l'appel d'avant :
+   h = les intervalles entre images dessinées rangés ≤20 / ≤36 / ≤52 / ≤70 / ≤110 / >110 ms (au-delà de 2 s : une pause, pas une image), pire = le plus long, appels = appels de dessin par image,
+   geo / tex / prog = la mémoire GPU de three, K / N = le cran et le niveau du pilote de qualité, th = l'état thermique d'iOS, mu = « vivants / autres » en course SURVIVANT (s : spectateur). */
+window.dbgBancPlus=function(){const B=window.__bcP||(window.__bcP={h:[0,0,0,0,0,0],pire:0,ap:0,im:0,pose:0});
+  if(!B.pose){B.pose=1;
+    try{const r0=renderer.renderBufferDirect;renderer.renderBufferDirect=function(){B.ap++;return r0.apply(this,arguments);};}catch(e){}
+    let der=0,vu=window.__imagesJeu|0;const HB=[20,36,52,70,110];
+    (function pas(t){try{const n=window.__imagesJeu|0;if(n!==vu){vu=n;if(der){const d=t-der;if(d<2000){let i=0;while(i<5&&d>HB[i])i++;B.h[i]++;if(d>B.pire)B.pire=d;}}der=t;}}catch(e){}requestAnimationFrame(pas);})(performance.now());
+    B.im=window.__imagesJeu|0;return null;}
+  const im=(window.__imagesJeu|0)-B.im;B.im=window.__imagesJeu|0;
+  const o={h:B.h.join('/'),pire:Math.round(B.pire),appels:im>0?Math.round(B.ap/im):0};B.h=[0,0,0,0,0,0];B.pire=0;B.ap=0;
+  try{const I=renderer.info;o.geo=I.memory.geometries;o.tex=I.memory.textures;o.prog=I.programs?I.programs.length:0;}catch(e){}
+  try{o.K=PILO.K;}catch(e){}
+  try{if(PRF.on)o.N=PRF.n;}catch(e){}
+  try{o.th=MOB_S.thermo;}catch(e){}
+  try{if(MULTI.on){let v=0,t=0;for(const id in MULTI.autres){t++;if(MULTI.autres[id].vivant)v++;}o.mu=v+'/'+t+(MULTI.spect?'s':'');}}catch(e){}
+  return o;};
 window.dbgCodeTest=function(v){if(v!=null&&!!v!==TEST_PAL.on)codeTest('test');return {on:TEST_PAL.on,palier:TEST_PAL.n,moteur:engTier};};
 function codeCousin(t){const k=String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   if(k!=='cousin'&&k!=='cousin161'&&k!=='cousintout')return false;SAVE.d.cousin=1;if(k==='cousintout')SAVE.d.cousinTout=1; /* (2026-11-05, Léo : « remets code cousin pour que je puisse tout essayer » — les caisses payantes en € aussi) « cousin tout » : en plus, les caisses et peintures en €, pour essayer toute la boutique ; « cousin » seul garde la règle de Sacha */SAVE.flush();try{GBQ.rk='';GBQ.uk='';}catch(e){}
