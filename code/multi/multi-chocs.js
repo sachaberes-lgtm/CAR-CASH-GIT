@@ -62,6 +62,9 @@ const C=MULTI.C={
   /* (2026-12-12, DA, M24) UN BOT ÉJECTÉ PAR UN BÉLIER : le serveur l'élimine (« chute ») et chaque jeu le montre partir dans le vide */
   CHUTE_LAT:24,             /* m/s : il file en travers, à l'opposé de celui qui l'a frappé (le bord est à 28 m du milieu)… */
   CHUTE_MS:2200,            /* …décolle, retombe sous la route et disparaît au bout de ce temps */
+  BOT_K:.5,                 /* (13/12/2026, pistes SURVIVANT 38) la poussée d'un coup ordinaire contre un bot, chez moi (×) */
+  BOT_REACT:.6,             /* (38) le déport montré du bot touché, en part d'un coup ordinaire */
+  CLIGNE:!/[?&]cligne=0\b/.test(location.search), /* (41) la caisse protégée après un choc clignote (`?cligne=0` coupe) */
   classe:'',                /* la classe de la salle (dite au départ) : en E, pas de bélier (le serveur fait la même règle) */
   hist:[],paires:{},pousse:0,dits:0,recus:0,traverses:0,dernier:null,dernierA:0,_imgA:0,F:null,chutes:{}
 };
@@ -232,7 +235,9 @@ C.recu=function(m){
   const vu=C.paires[autre]&&C.paires[autre].vu,point=vu&&t-vu.t<1500?vu.point:A&&A.aff?[(A.aff[0]+carGroup.position.x)/2,(A.aff[1]+carGroup.position.y)/2,(A.aff[2]+carGroup.position.z)/2]:[carGroup.position.x,carGroup.position.y,carGroup.position.z];
   /* le genre du choc : un coup de BÉLIER (dit par le serveur), un coup par l'ARRIÈRE, un coup d'ÉPAULE ; et mon rôle : celle qui frappe (derrière) ou qui est frappée */
   const belier=!!m.belier&&Math.abs(lg)>1.5,genre=belier?'belier':Math.abs(lg)>1.5?'arriere':'epaule',role=lg>1.5?'frappe':lg<-1.5?'frappee':'cote';
-  const victime=belier&&role==='frappee',fF=victime?C.BELIER_FORCE:belier?force*.5:force;
+  const victime=belier&&role==='frappee';
+  /* (13/12/2026, pistes SURVIVANT 38 : « contre un bot, le choc est injuste : le bot ne bouge pas ») un coup ordinaire contre un BOT pousse ma caisse moitié moins (C.BOT_K) */
+  let fF=victime?C.BELIER_FORCE:belier?force*.5:force; if(A&&A.bot&&!victime)fF*=C.BOT_K;
   C.dernier={avec:autre,signe:signe,long:lg,genre:genre,role:role,force:Math.round(fF*100)/100,intensite:victime?1:belier?.9:Math.min(1,fF/5),dv:Math.round((vAutre-vMoi)*10)/10,point:point,bot:!!(A&&A.bot),a:t};
   if(mode==='drive'&&!gameOver&&!MULTI._mortDite){
     const P0=fF*C.AMORTI; /* déport total = vitesse de travers ÷ amorti */
@@ -249,6 +254,13 @@ C.recu=function(m){
     }
     try{ hap(victime?[20,30,40]:30); }catch(e){}
   }
+  /* (38) …et le bot BOUGE à l'image : il part de son côté, un peu, puis revient sur sa ligne (sa course est enregistrée) */
+  if(A&&A.bot&&A.aff&&!A.coup&&eA&&!victime){ try{
+    if(!C.F)C.F={p:new THREE.Vector3(),t:new THREE.Vector3(),n:new THREE.Vector3(),b:new THREE.Vector3()};
+    frameAt(s,C.F); if(side<0){ C.F.n.multiplyScalar(-1); C.F.b.multiplyScalar(-1); }
+    C.coup(A,-signe,lg,false,eA,C.F,t); if(A.coup){ A.coup.F*=C.BOT_REACT; A.coup.D=.6; }
+  }catch(e){} }
+  if(A)A.protA=t; /* (41) il est protégé lui aussi : il clignote */
   MULTI.appel('choc',C.dernier);
 };
 
@@ -287,9 +299,41 @@ MULTI.recu=function(m){
   if(m.t==='choc'){ try{ C.recu(m); }catch(e){ console.warn('MULTI.C.recu',e); } return; }
   if(m.t==='depart'){ C.remise(m.chocs); C.classe=m.classe||''; }
   if(m.t==='elimine'&&m.ejecte&&C.on)try{ C.ejecte(m); }catch(e){ console.warn('MULTI.C.ejecte',e); }
+  else if(m.t==='elimine'&&(m.cause==='couperet'||m.cause==='abandon'))try{ const A=MULTI.autres[m.id]; if(A&&A.vu&&A.aff&&!(MULTI.moi&&m.id===MULTI.moi.id))C.boum(A.aff.slice(),A.maille&&A.maille.userData.couleur); }catch(e){}
   return recu0(m);
 };
-MULTI.image=function(){ image0(); try{ C.image(); }catch(e){ console.warn('MULTI.C.image',e); } };
+MULTI.image=function(){ image0(); try{ C.image(); }catch(e){ console.warn('MULTI.C.image',e); } try{ C.cligner(); C.boums(); }catch(e){} };
+/* ===== LA PROTECTION SE VOIT (13/12/2026, pistes SURVIVANT 41 : « on comprend pourquoi le 2e coup ne passe pas ») =====
+   Pendant la seconde de protection après un choc, ma caisse et celle que j'ai touchée clignotent (vite, discrètement : 2 images sur 3 visibles). */
+C._cligne=false;
+C.cligner=function(){
+  if(!C.CLIGNE)return;
+  const t=MULTI.heure(),ph=((t/55)|0)%3!==0;
+  const moiP=C.on&&C.dernierA&&t-C.dernierA<C.PROTEGE&&mode==='drive'&&!gameOver&&!(CHANCE.inv>0);
+  if(moiP){ carGroup.visible=ph; C._cligne=true; } else if(C._cligne){ C._cligne=false; if(mode==='drive'&&!(CHANCE.inv>0))carGroup.visible=true; }
+  for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.protA&&t-A.protA<C.PROTEGE&&A.maille&&A.maille.visible&&!ph)A.maille.visible=false; }
+};
+/* ===== UN RIVAL EXPLOSE À L'IMAGE (13/12/2026, pistes SURVIVANT 5 : « aujourd'hui ils disparaissent d'un coup ») =====
+   Le couperet (ou un abandon) : là où on le voyait, une boule de lumière à la couleur de sa caisse grossit et s'éteint en 0,7 s, avec une gerbe d'or et de rose.
+   Une seule sphère partagée (géométrie), une matière par explosion, rangée à la fin. */
+C.leger=function(){ return typeof ALLEGE!=='undefined'&&!!ALLEGE; };
+C.BOUMS=[]; C._boumG=null;
+C.boum=function(p,coul){
+  if(!p)return;
+  try{ sparkBurst(sparkGold,new THREE.Vector3(p[0],p[1]+.8,p[2]),C.leger()?18:36,26); sparkBurst(sparkPink,new THREE.Vector3(p[0],p[1]+.8,p[2]),C.leger()?8:16,20); }catch(e){}
+  try{
+    if(!C._boumG)C._boumG=new THREE.SphereGeometry(1,C.leger()?10:16,C.leger()?8:12);
+    const m=new THREE.MeshBasicMaterial({color:coul!=null?coul:0xffb04a,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending});
+    const g=new THREE.Mesh(C._boumG,m); g.position.set(p[0],p[1]+1,p[2]); g.scale.setScalar(.5); scene.add(g); C.BOUMS.push({g:g,m:m,t0:performance.now()});
+  }catch(e){}
+};
+C.boums=function(){
+  const n=performance.now();
+  for(let i=C.BOUMS.length-1;i>=0;i--){ const b=C.BOUMS[i],u=(n-b.t0)/700;
+    if(u>=1||!MULTI.on){ scene.remove(b.g); b.m.dispose(); C.BOUMS.splice(i,1); continue; }
+    b.g.scale.setScalar(.5+7.5*Math.sqrt(u)); b.m.opacity=.9*(1-u)*(1-u); }
+};
+window.dbgBoumRival=function(id){ const A=id?MULTI.autres[id]:Object.values(MULTI.autres).find(function(X){ return X.aff&&X.vu; }); if(!A||!A.aff)return 'personne en vue'; C.boum(A.aff,A.maille&&A.maille.userData.couleur); return A.id; };
 /* (12/12 nuit, banc) LE CHOC À GRANDE VITESSE : dbgChocsEssai(450) pose ma caisse 14 m derrière l'adversaire le plus proche, dans sa ligne, lancée à 450 km/h
    (vitesse tenue 0,2 s, puis la conduite du jeu), et rend, image par image, l'écart en long avec lui (lg > 0 : il est devant) — une traversée se voit à un lg qui passe sous 0. */
 window.dbgChocsEssai=function(kmh){
