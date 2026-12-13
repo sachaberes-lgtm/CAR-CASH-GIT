@@ -36,6 +36,23 @@ const FROID = LIEN ? `(function(){var D=${LIEN},fin=0,F=new WeakMap(),S=window._
     P.getProgramParameter=function(p,k){if(k===0x91B1){var f=F.get(p);if(f&&performance.now()<f)return false;return g0.apply(this,arguments);}att(p,'getProgramParameter');return g0.apply(this,arguments);};
     ['getProgramInfoLog','getActiveUniform','getActiveAttrib','getUniformLocation','getAttribLocation','useProgram','getActiveUniformBlockName','getUniformBlockIndex'].forEach(function(m){var o=P[m];if(!o)return;P[m]=function(p){if(p)att(p,m);return o.apply(this,arguments);};});});})();` : '';
 
+/* --pipe <ms> (2026-12-13, opti-demarrage-froid) : L'ÉTAT DE PIPELINE simulé — sur un iPhone dont Metal n'a rien en cache, le PREMIER DESSIN de chaque programme fabrique le vrai programme de la puce
+   (10 à 50 ms, voir « LA CHAUFFE DE LA PUCE », interface/vignette-moteur.js) : ici le 1er appel de dessin de chaque programme bloque <ms>. window.__PF : n, ms, et par image longue combien de premiers dessins.
+   --gl 1 : dans chaque image de plus de 80 ms, les appels WebGL les plus longs (nom, ms, nombre) — window.__GLF. */
+const PIPE = +(A.pipe || 0), GLF = !!A.gl;
+/* --profil 1 : le profil du processeur, du départ du film à l'ouverture du menu ; rend, pour les 3 plus longs trous du film, les fonctions qui y ont coûté le plus (temps propre) — sortie.profil */
+const PROFIL = !!A.profil; let PROF_T0 = 0, PROF_ON = false;
+const PIPE_JS = PIPE ? `(function(){var D=${PIPE},V=new WeakSet(),S=window.__PF={n:0,ms:0,img:0,L:[]},cur=new WeakMap();
+  var raf=window.requestAnimationFrame.bind(window);(function c(t){if(S.img>=3&&S.L.length<60)S.L.push([Math.round(performance.now()),S.img]);S.img=0;raf(c);})();
+  [window.WebGL2RenderingContext,window.WebGLRenderingContext].forEach(function(C){if(!C)return;var P=C.prototype,u0=P.useProgram;
+    P.useProgram=function(p){cur.set(this,p);return u0.apply(this,arguments);};
+    ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements'].forEach(function(m){var o=P[m];if(!o)return;P[m]=function(){var p=cur.get(this);if(p&&!V.has(p)){V.add(p);var f=performance.now()+D;while(performance.now()<f){}S.n++;S.ms+=D;S.img++;}return o.apply(this,arguments);};});});})();` : '';
+const GL_JS = GLF ? `(function(){var T={},N={},S=window.__GLF={L:[]};var raf=window.requestAnimationFrame.bind(window),p=0;
+  (function c(t){var n=performance.now();if(p&&n-p>80&&S.L.length<80){var K=Object.keys(T).sort(function(a,b){return T[b]-T[a];}).slice(0,5).map(function(k){return k+' '+Math.round(T[k])+' ms ×'+N[k];});var tot=0,nb=0;for(var k in T){tot+=T[k];nb+=N[k];}S.L.push([Math.round(p),Math.round(n-p),Math.round(tot),nb,K.join(' · ')]);}
+    p=n;T={};N={};raf(c);})();
+  [window.WebGL2RenderingContext,window.WebGLRenderingContext].forEach(function(C){if(!C)return;var P=C.prototype;Object.getOwnPropertyNames(P).forEach(function(m){var d=Object.getOwnPropertyDescriptor(P,m);if(!d||typeof d.value!=='function'||m==='constructor')return;var o=d.value;
+    P[m]=function(){var a=performance.now();try{return o.apply(this,arguments);}finally{var e=performance.now()-a;T[m]=(T[m]||0)+e;N[m]=(N[m]||0)+1;}};});});})();` : '';
+
 (async () => {
   for (const p of [P_HTTP, P_CDP]) if (!portLibre(p)) { console.error('port occupé :', p); process.exit(2); }
   fs.mkdirSync(PROF, { recursive: true });
@@ -52,7 +69,7 @@ const FROID = LIEN ? `(function(){var D=${LIEN},fin=0,F=new WeakMap(),S=window._
     await c.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await c.send('Emulation.setUserAgentOverride', { userAgent: UA, platform: 'iPhone' });
     await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] });
-    await c.send('Page.addScriptToEvaluateOnNewDocument', { source: 'try{localStorage.setItem("cashcarSave",' + JSON.stringify(JSON.stringify(SAVE)) + ');localStorage.removeItem("cashcarErr");}catch(e){}\n' + SONDE + '\n' + FROID });
+    await c.send('Page.addScriptToEvaluateOnNewDocument', { source: 'try{localStorage.setItem("cashcarSave",' + JSON.stringify(JSON.stringify(SAVE)) + ');localStorage.removeItem("cashcarErr");}catch(e){}\n' + SONDE + '\n' + FROID + '\n' + PIPE_JS + '\n' + GL_JS });
     if (CPU > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: CPU });
     const url = `http://127.0.0.1:${P_HTTP}/index.html?tel=1&palier=2&colonne=0&garde=1&attente=0&chute=0&introapres=1` + (A.q ? '&' + A.q : '');
     await c.send('Page.navigate', { url });
@@ -61,9 +78,17 @@ const FROID = LIEN ? `(function(){var D=${LIEN},fin=0,F=new WeakMap(),S=window._
     const ETAT = `(function(){try{var c=dbgChargement(),l=dbgLier(),h=dbgChauffe(),p=dbgPrebati();return Math.round(performance.now()/100)/10+' s · étapes '+(c.fini?'ok':c.reste.length)+' · lier '+l.demarrage+'/'+l.enCours+' · atelier '+(h.atelier?1:0)+' divers '+h.divers+' moteurs '+h.moteurs+'/'+h.sur+' rendu '+(h.rendu?1:0)+' tôles '+h.apres+' · préb '+(p.etat||'-')+' '+p.ms+' ms'+(p.dep?' dep':'')+' · photos '+dbgPhotoFile().file+(window.__introPause?' · PAUSE':'')+(window.dbgFroid&&dbgFroid().on?' · '+JSON.stringify(dbgFroid().depart):'');}catch(e){return 'x '+e.message;}})()`;
     for (let i = 0; i < 400; i++) { await dormir(1000);
       try { rev = await c.ev('(window.__BD&&__BD.rev)|0', 8000); if (rev) break; ETATS.push(await c.ev(ETAT, 8000));
+        if (PROFIL && !PROF_ON && await c.ev("!!(window.__BD&&__BD.notes.some(function(n){return /prêt en/.test(n[2]);}))", 8000)) { PROF_ON = true; await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 1000 }); const a9 = await c.ev('performance.now()'); await c.send('Profiler.start'); PROF_T0 = (a9 + await c.ev('performance.now()')) / 2; }
         if (await c.ev("!!(window.__BD&&__BD.notes.some(function(n){return /prêt en/.test(n[2]);}))&&!!window.__ccIntroAuto&&__ccIntroAuto.lance()&&performance.now()-__BD.notes.filter(function(n){return /prêt en/.test(n[2]);})[0][0]>9000", 8000))
           await c.ev("(function(){var s=document.getElementById('splash');if(!s)return 0;try{s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));s.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));s.click();}catch(e){}return 1})()");
       } catch (e) {} if (Date.now() - T0 > 170000) break; }
+    let PROFIL_R = null;
+    if (PROF_ON) { try { const P = (await c.send('Profiler.stop', {}, 120000)).profile, N = new Map(); P.nodes.forEach(n => N.set(n.id, n));
+        const T = []; let t = P.startTime; for (let i = 0; i < P.samples.length; i++) { t += P.timeDeltas[i]; T.push((t - P.startTime) / 1000 + PROF_T0); }
+        const trous = (await c.ev('__BD.trous.filter(function(x){return x[0]>' + Math.round(PROF_T0) + ';}).sort(function(a,b){return b[1]-a[1];}).slice(0,3)', 8000)) || [];
+        PROFIL_R = trous.map(tr => { const S = {}; let tot = 0; for (let i = 0; i < T.length; i++) if (T[i] >= tr[0] && T[i] <= tr[0] + tr[1]) { const n = N.get(P.samples[i]), cf = n.callFrame, k = (cf.functionName || '(anonyme)') + ':' + (cf.lineNumber + 1), d = (P.timeDeltas[i + 1] || 1000) / 1000; S[k] = (S[k] || 0) + d; tot += d; }
+          return { trou: tr, ms: Math.round(tot), top: Object.keys(S).sort((a, b) => S[b] - S[a]).slice(0, 22).map(k => k + ' ' + Math.round(S[k])) }; });
+      } catch (e) { PROFIL_R = String(e && e.message || e); } }
     await dormir(MENU_S * 1000);
     const B = await c.ev(`(function(){var B=__BD,pret=0,n=B.notes;for(var i=0;i<n.length;i++)if(n[i][1]==='chargement'&&/prêt en/.test(n[i][2])){pret=n[i][0];break;}
       var rev=B.rev||1e9,ph=function(t){return t<pret?'avant':t<rev?'film':'menu';},L={avant:[],film:[],menu:[]},TR={avant:[],film:[],menu:[]};
@@ -72,11 +97,11 @@ const FROID = LIEN ? `(function(){var D=${LIEN},fin=0,F=new WeakMap(),S=window._
       var r={pret:pret,menu:B.rev,images:B.img,
         longues:{avant:{n:L.avant.length,ms:som(L.avant),pire:Math.max.apply(0,[0].concat(L.avant.map(function(x){return x[1];})))},film:{n:L.film.length,ms:som(L.film),liste:L.film},menu:{n:L.menu.length,ms:som(L.menu),liste:L.menu}},
         trous:{avant:{n:TR.avant.length,pire:Math.max.apply(0,[0].concat(TR.avant.map(function(x){return x[1];})))},film:{n:TR.film.length,liste:TR.film},menu:{n:TR.menu.length,liste:TR.menu}},
-        notes:n.filter(function(x){return /chargement|attente|intro|serpent|panne|erreur/.test(x[1]);}).map(function(x){return (x[0]/1000).toFixed(1)+' '+x[1]+' | '+x[2];})};
+        notes:n.filter(function(x){return /chargement|attente|intro|serpent|panne|erreur|gel/.test(x[1]);}).map(function(x){return (x[0]/1000).toFixed(1)+' '+x[1]+' | '+x[2];})};
       try{r.chargement=dbgChargement().ms;}catch(e){}try{r.dense=dbgDense();}catch(e){}try{var p9=dbgPrebati();r.preb={carte:p9.carte,ms:p9.ms,cpu:p9.cpu,images:p9.images,pasLongs:p9.pasLongs,prisAuDepart:p9.prisAuDepart};}catch(e){}try{r.lier=dbgLier();delete r.lier.attendus;}catch(e){}try{r.chauffe=dbgChauffe();}catch(e){}try{r.photos=dbgPhotoFile();}catch(e){}
       try{r.cartes=[].slice.call(document.querySelectorAll('img')).filter(function(i){return /^blob:|^data:/.test(i.src)&&i.getBoundingClientRect().width>0;}).length;}catch(e){}
       return r;})()`, 30000);
-    sortie = B; sortie.etats = ETATS;
+    sortie = B; sortie.etats = ETATS; if (PROFIL_R) sortie.profil = PROFIL_R;
     /* --suite 1 : après le menu, ouvrir le GARAGE (la bande et ses photos), puis une COURSE (dbgJouer) */
     if (A.suite) { const S = {};
       await c.ev("(function(){var b=document.querySelector('#mDuo .mvGar')||document.querySelector('[data-m=garage]');if(b)b.click();return !!b;})()");
@@ -99,7 +124,8 @@ const FROID = LIEN ? `(function(){var D=${LIEN},fin=0,F=new WeakMap(),S=window._
       sortie.suite = S; }
     if (A.photo) { const sh = await c.send('Page.captureScreenshot', { format: 'png' }, 30000); fs.writeFileSync(A.photo, Buffer.from(sh.data, 'base64')); }
   } catch (e) { sortie.echec = String(e && e.message || e); }
-  try { if (LIEN) sortie.lien = await c.ev('JSON.parse(JSON.stringify(window.__LF))'); } catch (e) {} sortie.erreurs = erreurs; sortie.cpu = CPU; sortie.froid = !!A.froid; sortie.q = A.q || '';
+  try { if (LIEN) sortie.lien = await c.ev('JSON.parse(JSON.stringify(window.__LF))'); } catch (e) {}
+  try { if (PIPE) sortie.pipe = await c.ev('JSON.parse(JSON.stringify(window.__PF))'); } catch (e) {} try { if (GLF) sortie.gl = await c.ev('JSON.parse(JSON.stringify(window.__GLF))'); } catch (e) {} try { sortie.froid9 = await c.ev('JSON.parse(JSON.stringify(dbgFroid()))'); } catch (e) {} sortie.erreurs = erreurs; sortie.cpu = CPU; sortie.froid = !!A.froid; sortie.q = A.q || '';
   console.log(JSON.stringify(sortie, null, 1));
   c.close(); tueChrome(ch); srv.close();
   if (A.froid) try { fs.rmSync(PROF, { recursive: true, force: true }); } catch (e) {}

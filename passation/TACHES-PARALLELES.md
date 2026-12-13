@@ -32,5 +32,20 @@ AUDIT-PERF-SOLO piste 1. Boîte noire de la vraie app : trous jusqu'à 197 ms ho
 ## 7. `opti-demarrage-froid` — premier lancement après installation (FABLE conseillé)
 Mesuré sur l'iPhone ce soir : juste après l'installation, « prêt en 30,1 s : lier 11 351 ms » (plafond de 30 s atteint), 144 programmes à 142 ms chacun, puis un gel de 4,2 s (getProgramParameter 929 ms). Au 2e lancement : prêt en 7,4 s. Fichiers : `code/interface/vignette-moteur.js` (`lierDemarrage`, `FROID`, `froidVraie`), `code/moteur/intro-161.js`. But : que le tout premier lancement (celui des nouveaux joueurs) ne fige pas. Mesurer au banc Chrome avec cache vidé ; ne pas toucher l'iPhone sans l'accord de Sacha.
 
+### Fait (13/12/2026, session opti-demarrage-froid, branche `opti-demarrage-froid`)
+- **Cause trouvée au banc** : la liaison ne bloque plus, mais les PREMIERS DESSINS de chaque programme (Metal fabrique alors son « pipeline », 10 à 50 ms chacun) tombent en paquets : 36 dans la 1re vraie image sous le film (gel 1,7 s), puis la scène entière d'un bloc au menu (0,9 s). Le banc ne le voyait pas : nouvelle option `--pipe <ms>` (le 1er dessin de chaque programme coûte <ms>), plus `--gl 1` (appels GL des images longues) et `--profil 1` (profil processeur des 3 pires trous) dans `outils/banc-demarrage/lancement-froid.cjs`.
+- **Correction « LE FILM DESSINE LE RESTE »** (`code/interface/vignette-moteur.js`, appel dans `code/moteur/intro-161.js`, `code/rendu/ciel2.js`) : pendant le film, à froid seulement (`FROID.on`), le jeu dessine hors écran ce que la puce vient de lier, peu à la fois (passes, ciel, scène par lots, étapes rejouées), avec un budget qui suit le pas du film ; au menu, le reste au même budget. Interrupteur : **`?sans=filmdessine`**. Mesures : `dbgFroid().dessin`.
+- **Mesuré** (`--froid 1 --cpu 4 --lien 142 --pipe 30`, `?carte=espace&meteo=matin&pistegraine=777`, 2 avec + 2 sans, alternés, PC chargé) :
+  | | sans (avant) | avec |
+  |---|---|---|
+  | pire image du film | 1,85 / 1,89 s | 0,72 / 0,73 s |
+  | pire image du menu | 0,90 / 0,88 s | 0,17 / 0,40 s |
+  | tout fini (chauffe terminée) | 44,8 s | 40,3 / 40,7 s |
+  | boule prête | 37,2 / 37,8 s | 40,3 / 40,7 s |
+- **Prix** : la boule est prête ~3 s plus tard (`FD_TARD` = 4 s laissées aux lots avant les vraies images). À régler sur iPhone si gênant (baisser `FD_TARD`).
+- **Cache chaud (2e lancement)** : la correction ne s'arme que si la liaison est lente (`FROID.on`) ; série chaude alternée lancée mais pas finie (banc occupé par d'autres sessions) — À VÉRIFIER.
+- **Pas prouvé** : rien sur iPhone (lignes brutes du 1er lancement restées sur le Mac, `~/cash-car/ios-ultime-mesures`) ; le banc SIMULE la liaison lente et le coût du 1er dessin. Le gel restant de 0,7 s est la 1re vraie image composée (profil : travail GPU + drawImage du film).
+- Gardes : `garde-demarrage`, `garde-allege`, `garde-charte`, `assembler --verifier` OK. sw.js NON monté (au rassemblement).
+
 ## 8. `opti-outils-banc` — petits outils (Opus, rapide)
 `outils/banc-perf/lire-banc.sh` et `lire-vol.sh` prennent le premier dossier localStorage de l'app, qui est maintenant celui d'AdMob : choisir celui qui contient `cashcarErr`, et accepter aussi l'app de mesure `com.sachaberes.carcash.banc`. Puis la tâche 5 (banc iPhone du Survivant) si personne ne l'a prise.
