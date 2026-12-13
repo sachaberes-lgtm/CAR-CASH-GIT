@@ -87,7 +87,7 @@ window.dbgMobaOmbre=function(on){
   if(on!=null){MOBA_OMBRE.on=!!on;if(MOBA_OMBRE.on&&!MOBA_OMBRE.L.length)MOBA_ombreBatit();}
   return {on:MOBA_OMBRE.on,mandataires:MOBA_OMBRE.L.filter(function(E){return E.mesh;}).map(function(E){
     return {groupe:E.C.name||E.C.type,cote:E.mt.shadowSide,pieces:E.ps.length,tri:E.mesh.geometry.attributes.position.count/3};}),
-    replis:MOBA_OMBRE.replis,recuits:MOBA_OMBRE.recuits,passes:MOBA_OMBRE.passes,multi:{copies:MOBA_OMBRE.M.length,mortes:MOBA_OMBRE.mortes,replis:MOBA_OMBRE.replisM|0,pivots:MOBA_OMBRE.M.filter(function(E){return E.piv&&!E.mort;}).length,replisPivot:MOBA_OMBRE.replisP|0,mortsPivot:MOBA_OMBRE.mortsP|0,pourquoi:MOBA_OMBRE.pourquoi||''}};};
+    replis:MOBA_OMBRE.replis,recuits:MOBA_OMBRE.recuits,passes:MOBA_OMBRE.passes,multi:{copies:MOBA_OMBRE.M.length,mortes:MOBA_OMBRE.mortes,replis:MOBA_OMBRE.replisM|0,pivots:MOBA_OMBRE.M.filter(function(E){return E.piv&&!E.mort;}).length,replisPivot:MOBA_OMBRE.replisP|0,mortsPivot:MOBA_OMBRE.mortsP|0,pourquoi:MOBA_OMBRE.pourquoi||'',repliQ:MOBA_OMBRE.repliQ||{}}};};
 /* ===== LES CAISSES DES AUTRES AUSSI (2026-12-13, optimisation multi mobile : « tout optimiser aussi bien que le reste du jeu ») =====
    MESURÉ au banc téléphone du Survivant (outils/multi/banc-perf-multi.cjs --appels) : 363 appels de dessin par image en course, dont ~78
    « MeshDepthMaterial » pour l'ombre des 7 adversaires, pièce par pièce — leurs caisses sont des copies du vrai buildCar (multi-depart.js, D.vraie),
@@ -139,12 +139,13 @@ function MOBA_copie(modele,copie){
     m.frustumCulled=true;m.visible=false;
     MOBA_OMBRE.M.push({C:C,mesh:m,ps:ps,racine:copie,mort:false,pv:pv});n++;}
   return n;}
+function MOBA_repliNote(q){const R=MOBA_OMBRE.repliQ||(MOBA_OMBRE.repliQ={});R[q]=(R[q]|0)+1;}
 function MOBA_oublie(copie){const M=MOBA_OMBRE.M;for(let i=M.length-1;i>=0;i--)if(!copie||M[i].racine===copie)M.splice(i,1);}
 function MOBA_pretCopie(E){
   if(E.mort||!E.racine.visible||!E.racine.parent)return false; /* caisse cachée (éliminée, autre zone) : rien à dessiner, rien à vérifier */
   if(E.mesh.parent!==E.C){E.mort=true;MOBA_OMBRE.mortes++;return false;}
   for(const p of E.ps){const o=p.o;
-    if(!o.visible||!o.castShadow){MOBA_OMBRE.replisM=(MOBA_OMBRE.replisM|0)+1;return false;} /* une pièce éteinte (un réglage du jeu la cache par moments) : l'ancien chemin POUR CETTE PASSE, le mandataire reprend quand elle revient */
+    if(!o.visible||!o.castShadow){MOBA_OMBRE.replisM=(MOBA_OMBRE.replisM|0)+1;MOBA_repliNote('groupe '+(o.visible?'sansOmbre ':'cache ')+(o.name||o.type));return false;} /* une pièce éteinte (un réglage du jeu la cache par moments) : l'ancien chemin POUR CETTE PASSE, le mandataire reprend quand elle revient */
     if(o.parent!==E.C||o.material!==p.m||!MOBA_meme(o.matrix,p.L)){E.mort=true;MOBA_OMBRE.mortes++;MOBA_OMBRE.pourquoi=(o.parent!==E.C?'parent':o.material!==p.m?'matiere':'repere')+' '+(o.name||'?');return false;}}
   return true;}
 
@@ -192,8 +193,8 @@ function MOBA_pretPivot(E){
   if(E.mesh.parent!==E.C){E.mort=true;MOBA_OMBRE.mortsP=(MOBA_OMBRE.mortsP|0)+1;return false;}
   for(const g of E.gr){const o=g.o;
     if(o.parent!==g.par||!MOBA_meme(o.matrix,g.L)){E.mort=true;MOBA_OMBRE.mortsP=(MOBA_OMBRE.mortsP|0)+1;MOBA_OMBRE.pourquoi='pivot groupe '+(o.name||'?');return false;}
-    if(!o.visible){MOBA_OMBRE.replisP=(MOBA_OMBRE.replisP|0)+1;return false;}}
+    if(!o.visible){MOBA_OMBRE.replisP=(MOBA_OMBRE.replisP|0)+1;MOBA_repliNote('pivot groupe cache '+(o.name||o.type));return false;}}
   for(const p of E.ps){const o=p.o;
     if(o.parent!==p.par||o.material!==p.m||!MOBA_meme(o.matrix,p.L)){E.mort=true;MOBA_OMBRE.mortsP=(MOBA_OMBRE.mortsP|0)+1;MOBA_OMBRE.pourquoi='pivot '+(o.name||'?');return false;}
-    if(!o.visible||!o.castShadow||!p.m.visible){MOBA_OMBRE.replisP=(MOBA_OMBRE.replisP|0)+1;return false;}}
+    if(!o.visible||!o.castShadow||!p.m.visible){MOBA_OMBRE.replisP=(MOBA_OMBRE.replisP|0)+1;MOBA_repliNote('pivot '+(!o.visible?'cache ':!o.castShadow?'sansOmbre ':'matiereCachee ')+(o.name||o.type));return false;}}
   return true;}

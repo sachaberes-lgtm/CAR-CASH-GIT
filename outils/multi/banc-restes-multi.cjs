@@ -13,6 +13,10 @@
      Seulement ~8 nées PENDANT la partie restent hors scène (3 BoxGeometry n24, 2 × n2070, 2 × n822, 1 × n366) : propriétaires non trouvés, pas libérées.
      (Les géométries `fin9` d'une passe précédente étaient les moteurs gardés ENG_PRET, déjà là au menu neuf ; leur copie JS est jetée à l'envoi
      (engLeger) : un dispose les perdrait — ne jamais les libérer.)
+   · REPLIS (13/12, session opti-ombres-replis, après le mandataire du pivot) : sur UNE partie entière, 3 passes de groupe + 1 de pivot replient
+     (dbgMobaOmbre().multi.repliQ) : « groupe cache Mesh » ×2, « groupe cache soude autres » ×1, « pivot cache Mesh » ×1 — des pièces que le jeu CACHE
+     vraiment (visible=false), dont la soudure « soude autres » (multi/multi-depart.js). Les ignorer laisserait leurs triangles dans le mandataire : l'ombre
+     d'une pièce cachée, silhouette changée. Non corrigé : coût ≈ 4 passes sur ~des milliers (chaque repli ne dure qu'une passe). Une passe `ombre` seule : 0.
    ⚠ Sur le Mac partagé : sous le verrou (`~/cash-car/verrou-banc.sh prendre "<qui>"` … `rendre-qui "<qui>"`). */
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
 const RACINE=path.resolve(__dirname,'..','..'),PORT=+(process.argv[2]||8977),CDP=+(process.argv[3]||9677),SANS=process.argv[4]||'';const OMBRE_SEULE=process.argv[5]==='ombre';
@@ -78,6 +82,7 @@ setTimeout(()=>{console.log('DÉLAI DÉPASSÉ');process.exit(3);},11*60*1000);
   try{await ev("window.dbgAuto(true,400)");}catch(e){}
   t1=Date.now();while(Date.now()-t1<90000){phase=await ev(etat);if(/:fin$/.test(phase))break;await dort(500);}
   await dort(3000);try{await ev("window.dbgPodium&&window.dbgPodium('passer')");}catch(e){}await dort(3000);
+  try{console.log('MANDATAIRES multi (fin)',JSON.stringify(await ev('window.dbgMobaOmbre().multi')));}catch(e){}
   await ev("window.__phase='apres'");
   await ev("window.dbgEssaiEncore('menu')");await dort(6000);
   res.menuApres=await ev(mem);console.log('menu apres',JSON.stringify(res.menuApres));
