@@ -107443,6 +107443,15 @@ MULTI.LISSE_ROT=60;        /* ms : l'orientation montrée rejoint celle visée �
 MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre */
 MULTI.VMAX=250;            /* m/s : une « vitesse » plus grande entre deux états est un saut (portail, réapparition), pas un mouvement — au moins ; le seuil monte avec la vitesse annoncée (B14) */
 MULTI.VMAX_HAUT=1500;      /* m/s : jamais au-delà (une réapparition fait des milliers de m/s) */
+/* ===== LE PRÉSENT SANS SAUT (13/12/2026, opti-present-sauts : « des écarts de pointe de 8 à 75 m entre le rival affiché et sa vraie trace ») =====
+   Deux cas prolongeaient une trajectoire fausse : (1) un saut de position plus petit que le seuil ci-dessus (qui monte à 1,7 × la vitesse annoncée + 40 m/s,
+   plus de 900 m/s en nitro) était pris pour une vitesse, puis prolongé jusqu'à 300 ms : des dizaines de mètres devant la vraie caisse ; (2) une caisse en chute
+   (e[10]) était prolongée en ligne droite 300 ms après sa dernière pose : la chute qui finit en mort s'arrête net, la gravité courbe la trajectoire.
+   MAINTENANT, au sol (aucune des deux poses en chute), une vitesse calculée plus grande que 1,25 × la vitesse ANNONCÉE (e[9], celle du monde à 1 % près) + 20 m/s
+   est un saut : la caisse est recalée net à sa nouvelle place, sans prolongation jusqu'à la pose suivante ; en chute, la prolongation s'arrête à PROLONGE_CHUTE.
+   `?sans=presentsur` : comme avant. */
+const MUO_PSUR=!/[?&]sans=[^&]*presentsur/.test(location.search);
+MULTI.PROLONGE_CHUTE=120;  /* ms : au plus ce temps de prolongation pour une caisse en chute (la pose suivante arrive en 67 ms) */
 MULTI.montrer=function(t){
   if(!MULTI.PRESENT)return MULTI.montrerPasse(t);
   const z=runStats.zones|0;
@@ -107463,16 +107472,18 @@ MULTI.montrer=function(t){
           /* (13/12/2026, pistes SURVIVANT B14, MESURÉ dans les traces : la vitesse d'une pose, e[9], est celle du monde à 1 % près et monte à 516 m/s en nitro) le seuil
              d'un saut suit la vitesse annoncée : 250 m/s fixes coupaient la prolongation au-delà de 900 km/h, les rivaux en nitro avançaient par bonds */
           const vl9=Math.min(MULTI.VMAX_HAUT,Math.max(MULTI.VMAX,1.7*Math.max(+e[9]||0,+P.e[9]||0)+40));
-          if(vx*vx+vy*vy+vz*vz>vl9*vl9){ vx=vy=vz=0; } else k=1/d;
+          let saut9=vx*vx+vy*vy+vz*vz>vl9*vl9;
+          if(!saut9&&MUO_PSUR&&!e[10]&&!P.e[10]){ const va9=1.25*Math.max(+e[9]||0,+P.e[9]||0)+20; saut9=vx*vx+vy*vy+vz*vz>va9*va9; } /* (presentsur) au sol, plus vite que la vitesse annoncée : un saut */
+          if(saut9){ vx=vy=vz=0; } else k=1/d;
         }
         let nv;
         if(MUO_ALLOC){ /* (13/12, petites pistes multi : allocmulti) deux trajectoires par rivale, en alternance : l'ancienne reste lisible pour la continuité */
           if(!A._tj)A._tj=[{qa0:[0,0,0,0],qb:[0,0,0,0]},{qa0:[0,0,0,0],qb:[0,0,0,0]}];
           nv=A._tj[0]===A.traj?A._tj[1]:A._tj[0];
-          nv.ts=L.ts; nv.x=e[2]; nv.y=e[3]; nv.z=e[4]; nv.vx=vx; nv.vy=vy; nv.vz=vz; nv.k=k;
+          nv.ts=L.ts; nv.x=e[2]; nv.y=e[3]; nv.z=e[4]; nv.vx=vx; nv.vy=vy; nv.vz=vz; nv.k=k; nv.cap=MUO_PSUR&&e[10]?MULTI.PROLONGE_CHUTE:0;
           if(P){ nv.qa=nv.qa0; nv.qa[0]=P.e[5]; nv.qa[1]=P.e[6]; nv.qa[2]=P.e[7]; nv.qa[3]=P.e[8]; } else nv.qa=null;
           nv.qb[0]=e[5]; nv.qb[1]=e[6]; nv.qb[2]=e[7]; nv.qb[3]=e[8];
-        }else nv={ts:L.ts,x:e[2],y:e[3],z:e[4],vx:vx,vy:vy,vz:vz,qa:P?[P.e[5],P.e[6],P.e[7],P.e[8]]:null,qb:[e[5],e[6],e[7],e[8]],k:k};
+        }else nv={ts:L.ts,x:e[2],y:e[3],z:e[4],vx:vx,vy:vy,vz:vz,qa:P?[P.e[5],P.e[6],P.e[7],P.e[8]]:null,qb:[e[5],e[6],e[7],e[8]],k:k,cap:MUO_PSUR&&e[10]?MULTI.PROLONGE_CHUTE:0};
         /* la continuité : là où l'ancienne trajectoire (et son écart pas encore fondu) mettait la caisse À CETTE IMAGE, la nouvelle la met aussi */
         if(A.traj&&A.disp){
           const h0=MULTI.prolonge(A.traj,t),h1=MULTI.prolonge(nv,t);
@@ -107528,7 +107539,7 @@ MULTI.montrer=function(t){
   }
 };
 /* le temps (s) de trajectoire prolongée à l'heure t : depuis l'état R, borné à PROLONGE (une heure un peu plus vieille que l'état, à cause du calage des horloges, recule un peu) */
-MULTI.prolonge=function(R,t){ return Math.max(-.066,Math.min(MULTI.PROLONGE,t-R.ts)/1000); };
+MULTI.prolonge=function(R,t){ return Math.max(-.066,Math.min(R.cap||MULTI.PROLONGE,t-R.ts)/1000); }; /* R.cap : la borne d'une caisse en chute (presentsur) */
 /* L'AFFICHAGE D'AVANT (jusqu'au 12/12) : 120 ms en retard, entre deux états reçus. Gardé pour `?present=0` (comparer) */
 MULTI.montrerPasse=function(t){
   const T=t-MULTI.RETARD,z=runStats.zones|0;
