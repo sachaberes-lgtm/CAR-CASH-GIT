@@ -54,10 +54,11 @@ function resoudre(barreau,index){
 }
 /* un tirage repetable (meme graine = memes bots) */
 function alea(graine){var s=(graine>>>0)||1;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
-/* n bots autour du joueur. o : {difficulte:'facile'|'normal'|'difficile', cible:0..1, graine, sansRobot:true} */
+/* n bots autour du joueur. o : {difficulte:'facile'|'normal'|'difficile', cible:0..1, graine, avecRobot:true} */
 function choisir(echelle,index,etat,n,o){
   o=o||{};n=Math.max(0,n|0);
-  var B=barreaux(echelle);if(o.sansRobot)B=B.filter(function(b){return !(b.main&&b.main.type==='robot');});
+  /* (12/12, Sacha) la main de robot n'est pas un adversaire : ses barreaux ne sont proposes que si on les demande ({avecRobot:true}) */
+  var B=barreaux(echelle);if(!o.avecRobot||o.sansRobot)B=B.filter(function(b){return !(b.main&&b.main.type==='robot');});
   if(!B.length)throw new Error('choisir : aucun barreau mesure dans l\'echelle');
   var L=niveauJoueur(etat),cible=typeof o.cible==='number'?o.cible:(REGLAGES.cibles[o.difficulte]||REGLAGES.cibles.normal);
   var P=B.map(function(b){return chance(b,L);}),choix=[];
@@ -77,7 +78,7 @@ function choisir(echelle,index,etat,n,o){
 /* les barreaux mesures, ranges par classe (E la plus faible, puis D, C, B, A, S) : {E:[{rang,nom,classe,id,pilote,main,palierMoyen,aJour}], …} */
 function parClasse(echelle,index){
   var R={};
-  barreaux(echelle).forEach(function(b){var r=resoudre(b,index),c=b.classe||'?';(R[c]=R[c]||[]).push({rang:b.rang,nom:b.nom,classe:b.classe||null,id:r.id,pilote:r.pilote,main:r.main,palierMoyen:b.mesure.palierMoyen,aJour:r.aJour});});
+  barreaux(echelle).forEach(function(b){if(!b.classe)return;var r=resoudre(b,index),c=b.classe;(R[c]=R[c]||[]).push({rang:b.rang,nom:b.nom,classe:b.classe||null,id:r.id,pilote:r.pilote,main:r.main,palierMoyen:b.mesure.palierMoyen,aJour:r.aJour});});
   return R;
 }
 /* apres une course. r : {palier (celui du joueur a sa mort), place (1 = premier), bots (combien de bots dans la course), difficulte ou cible} */

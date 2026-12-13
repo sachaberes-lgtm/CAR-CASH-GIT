@@ -194,7 +194,8 @@
   const tue=function(i){
     const V=S.V[i]; if(!V)return; S.V[i]=null;
     try{ const t=S.ac.currentTime; V.g.gain.setTargetAtTime(0,t,.03); if(V.ng)V.ng.gain.setTargetAtTime(0,t,.03); V.o.stop(t+.2);
-      V.o.onended=function(){ try{ V.o.disconnect(); V.lp.disconnect(); V.g.disconnect(); V.p.disconnect(); if(V.bp){ V.bp.disconnect(); V.ng.disconnect(); } }catch(e){} }; }catch(e){}
+      const nz9=S.nz; /* (2026-12-13, optimisation multi mobile) la source de bruit partagée garde sinon une sortie morte vers chaque voix rendue */
+      V.o.onended=function(){ try{ V.o.disconnect(); V.lp.disconnect(); V.g.disconnect(); V.p.disconnect(); if(V.bp){ try{ if(nz9)nz9.disconnect(V.bp); }catch(e){} V.bp.disconnect(); V.ng.disconnect(); } }catch(e){} }; }catch(e){}
   };
   const aDesVoix=function(){ return !!(S.V[0]||S.V[1]||S.V[2]||S.F); };
 
@@ -213,9 +214,9 @@
     if(F.p.pan&&Math.abs(pan-F.pan)>.05){ F.pan=pan; F.p.pan.setTargetAtTime(pan,t,.06); }
   };
   const tueFrotte=function(){
-    const F=S.F; if(!F)return; S.F=null;
+    const F=S.F; if(!F)return; S.F=null; const nz9=S.nz;
     try{ const t=S.ac.currentTime; F.g.gain.setTargetAtTime(0,t,.03); F.lg.gain.setTargetAtTime(0,t,.03); F.lfo.stop(t+.2);
-      F.lfo.onended=function(){ try{ F.lfo.disconnect(); F.lg.disconnect(); F.b1.disconnect(); F.b2.disconnect(); F.g.disconnect(); F.p.disconnect(); }catch(e){} }; }catch(e){}
+      F.lfo.onended=function(){ try{ if(nz9){ try{ nz9.disconnect(F.b1); }catch(e){} try{ nz9.disconnect(F.b2); }catch(e){} } F.lfo.disconnect(); F.lg.disconnect(); F.b1.disconnect(); F.b2.disconnect(); F.g.disconnect(); F.p.disconnect(); }catch(e){} }; }catch(e){}
   };
   /* tout ce qui est tenu se tait (la course s'arrête, la pause) : les voix sont rendues */
   const taire=function(){ for(let i=0;i<NV;i++)tue(i); tueFrotte(); S.frotOn=false; for(let i=0;i<NV;i++)S.pid[i]=null; };
@@ -489,6 +490,7 @@
       if(!S.frotOn){ S.frotOn=true; note('frotte'); if(S.ac.currentTime-S.chocA>.25&&n-S.frotFin>400)banque('garage.tole',{vol:-10,pan:cote,st:-4}); } /* le 1er contact : un toc, s'il n'y a pas déjà eu le choc */
       frotte(Math.min(1,.35+v/90),cote);
     }else if(S.frotOn){ S.frotOn=false; S.frotFin=n; frotte(0,0); }
+    else if(S.F&&n-S.frotFin>1500)tueFrotte(); /* (2026-12-13, optimisation multi mobile) muet depuis 1,5 s : le frottement (2 résonances, l'onde à 43 Hz, 3 gains) est rendu au lieu de tourner jusqu'à la fin de la course ; il se rebâtit au contact suivant, comme les voix */
   };
 
   /* tout s'éteint : la sortie en fondu, les voix et les sources arrêtées, les sons de la banque encore à venir coupés, la matière rendue */

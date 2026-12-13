@@ -4,28 +4,69 @@
   "Fait par ml/usine/echelle.js (ne pas ecrire a la main) : l'echelle a plat. « pilote » est un fichier de ml/paquet. Mode d'emploi : ml/paquet/LISEZ-MOI.md."
  ],
  "classes": {
-  "E": [],
-  "D": [
-   "debutant",
-   "apprenti"
+  "E": [
+   "premiers-pas",
+   "novice",
+   "debutant"
   ],
-  "C": [
+  "D": [
+   "apprenti",
    "amateur"
   ],
-  "B": [
+  "C": [
    "confirme",
-   "tout-public"
+   "tout-public",
+   "solide"
   ],
-  "A": [],
+  "B": [
+   "habile",
+   "rapide"
+  ],
+  "A": [
+   "tenace",
+   "affute",
+   "chevronne",
+   "avance",
+   "aguerri"
+  ],
   "S": [
-   "expert"
+   "redoutable",
+   "virtuose"
   ]
  },
  "bots": [
   {
-   "niveau": "debutant",
-   "classe": "D",
+   "niveau": "premiers-pas",
+   "classe": "E",
    "rang": 1,
+   "id": "07b5656561d3",
+   "palierVise": 3,
+   "palierMoyen": 3.13,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/premiers-pas-07b56565.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "novice",
+   "classe": "E",
+   "rang": 2,
+   "id": "3ed56cdadec1",
+   "palierVise": 4,
+   "palierMoyen": 3.84,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/novice-3ed56cda.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "debutant",
+   "classe": "E",
+   "rang": 3,
    "id": "5496b5626f1d",
    "palierVise": 5,
    "palierMoyen": 4.84,
@@ -39,7 +80,7 @@
   {
    "niveau": "apprenti",
    "classe": "D",
-   "rang": 2,
+   "rang": 4,
    "id": "6d76492dc893",
    "palierVise": 7,
    "palierMoyen": 6.78,
@@ -52,8 +93,8 @@
   },
   {
    "niveau": "amateur",
-   "classe": "C",
-   "rang": 3,
+   "classe": "D",
+   "rang": 5,
    "id": "cf8ab8961b2c",
    "palierVise": 9,
    "palierMoyen": 8.59,
@@ -66,8 +107,8 @@
   },
   {
    "niveau": "confirme",
-   "classe": "B",
-   "rang": 4,
+   "classe": "C",
+   "rang": 6,
    "id": "b023a4927394",
    "palierVise": 10,
    "palierMoyen": 10.19,
@@ -80,8 +121,8 @@
   },
   {
    "niveau": "tout-public",
-   "classe": "B",
-   "rang": 5,
+   "classe": "C",
+   "rang": 7,
    "id": "81d95bc8ff16",
    "palierVise": 11,
    "palierMoyen": 11.41,
@@ -93,20 +134,145 @@
    "aJour": true
   },
   {
-   "niveau": "expert",
-   "classe": "S",
-   "rang": 7,
+   "niveau": "solide",
+   "classe": "C",
+   "rang": 8,
+   "id": "d79c75c04d7f",
+   "palierVise": 14,
+   "palierMoyen": 13.94,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/solide-d79c75c0.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "habile",
+   "classe": "B",
+   "rang": 9,
+   "id": "50079f5b6051",
+   "palierVise": 16,
+   "palierMoyen": 16.22,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/habile-50079f5b.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "rapide",
+   "classe": "B",
+   "rang": 10,
+   "id": "077d1d427368",
+   "palierVise": 19,
+   "palierMoyen": 18.59,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/rapide-077d1d42.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "tenace",
+   "classe": "A",
+   "rang": 11,
+   "id": "b5016a47d89f",
+   "palierVise": 22,
+   "palierMoyen": 21.63,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/tenace-b5016a47.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "affute",
+   "classe": "A",
+   "rang": 12,
+   "id": "5160d2d52b71",
+   "palierVise": 22,
+   "palierMoyen": 21.75,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/affute-5160d2d5.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "chevronne",
+   "classe": "A",
+   "rang": 13,
+   "id": "cc54f9ac25fc",
+   "palierVise": 24,
+   "palierMoyen": 23.75,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/chevronne-cc54f9ac.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "avance",
+   "classe": "A",
+   "rang": 14,
    "id": "892c70a351e4",
-   "palierVise": 30,
-   "palierMoyen": 30,
-   "main": "robot",
-   "decision": 3,
-   "appui": 2,
+   "palierVise": 24,
+   "palierMoyen": 23.81,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
    "pilote": "pilotes/expert-892c70a351e4.js",
    "suit": "expert",
-   "suppose": true,
+   "aJour": true
+  },
+  {
+   "niveau": "aguerri",
+   "classe": "A",
+   "rang": 15,
+   "id": "0f42028b2e7d",
+   "palierVise": 24,
+   "palierMoyen": 24.16,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/aguerri-0f42028b.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "redoutable",
+   "classe": "S",
+   "rang": 16,
+   "id": "f9cc2f0ae33d",
+   "palierVise": 25,
+   "palierMoyen": 25.06,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/redoutable-f9cc2f0a.js",
+   "suit": null,
+   "aJour": true
+  },
+  {
+   "niveau": "virtuose",
+   "classe": "S",
+   "rang": 17,
+   "id": "2d912712f11f",
+   "palierVise": 28,
+   "palierMoyen": 28.47,
+   "main": "humain",
+   "decision": 6,
+   "appui": 4,
+   "pilote": "echelle/pilotes/virtuose-2d912712.js",
+   "suit": null,
    "aJour": true
   }
  ],
- "ecrit": "2026-12-12T11:38:10.120Z"
+ "ecrit": "2026-12-12T18:59:22.282Z"
 }

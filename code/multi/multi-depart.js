@@ -135,34 +135,42 @@ MULTI.D=(function(){
       if(carWingL)carWingL.visible=false; if(carWingR)carWingR.visible=false; for(const f9 of carFins)f9.scale.y=.07;
       /* (12/12, multi-trainees.js) marqués pour être retrouvés dans chaque copie : MULTI.T les ressort en vol */
       if(carWingL&&carWingR){ carWingL.userData.aileMulti=1; carWingR.userData.aileMulti=2; } for(const f9 of carFins)f9.userData.aileronMulti=1;
-      G=new THREE.Group(); for(const ch of carGroup.children)G.add(ch.clone(true));
+      /* (2026-12-13, optimisation multi mobile) le PIVOT des chocs (multi-chocs.js : coup de cap, roulis, tonneau) est posé dès le modèle, entre la racine et la caisse :
+         avant, le 1er choc le glissait en route sous la racine, ce qui changeait le parent des pièces (et cassait les mandataires d'ombre de la copie, voir MOBA_modele) */
+      G=new THREE.Group(); const PV=new THREE.Group(); PV.userData.pivotMulti=1; G.add(PV); for(const ch of carGroup.children)PV.add(ch.clone(true));
       /* d'où sortent ses flammes (un pot par côté, ou un seul au milieu ; aucun si la caisse ne crache pas de feu) et d'où part sa traînée (ses feux arrière) */
       G.userData.pots=(JETS.shells.length?(CAR_POT_1?[CAR_POT_C]:[CAR_POT_L,CAR_POT_R]):[]).map(function(v){ return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]; });
       G.userData.feux=CAR_FEUX.slice(0,2).map(function(v){ return [+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)]; });
       const dehors=[];
       G.traverse(function(o){
-        if(o.isSprite||o.isPoints||o.isInstancedMesh||o.isLight||o.isLine||(o.isMesh&&o.geometry===jetGeo)){ dehors.push(o); return; }
+        if(o.isSprite||o.isPoints||o.isInstancedMesh||o.isLight||o.isLine||(o.isMesh&&o.geometry===jetGeo)||(o.userData&&o.userData.mobaOmbre)){ dehors.push(o); return; } /* (13/12) les mandataires d'ombre de MA caisse, copiés cachés : refaits plus bas pour CE modèle */
         if(o.isMesh){
           /* (13/12, session DEBUG MULTI) la plaque : sa matière clonée partageait PLQ.tex, peinte avec MON pseudo — tous les rivaux le portaient (lisible dans les gros
              plans de la présentation). Leur plaque reste, vierge. */
           const cl9=function(m){ const c=m.clone(); if(o.userData&&o.userData.plaque&&PLQ.tex&&c.map===PLQ.tex){ c.map=null; if(c.color)c.color.set(0xe4e4ea); c.needsUpdate=true; } return c; };
           o.geometry=o.geometry.clone(); o.material=Array.isArray(o.material)?o.material.map(cl9):cl9(o.material);
-        }
+          /* (2026-12-13, optimisation multi mobile) à ce modèle, partagées par toutes ses copies : viderAutres ne les libère plus à chaque course (tout repartait au GPU au départ suivant) */
+          o.geometry.userData.multiGarde=1; (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.userData.multiGarde=1; }); }
       });
       dehors.forEach(function(o){ if(o.parent)o.parent.remove(o); });
+      try{ if(typeof MOBA_modele==='function')MOBA_modele(G); }catch(e){} /* l'ombre de ses copies en un minimum de dessins (voitures/moba-ombre.js) */
     }catch(e){ G=null; D.vraieErr=String(e&&e.message||e).slice(0,160); }
     finally{ if(aShop9)SHOP.prev=pv9; PHOTO_USINE=pu9; }
     VRAIES[id]=G; return G;
   };
   D.vraies=function(ids){ /* appelé par D.prepare : bâtit ce qui manque, puis rend ma caisse */
     if(SILH)return; let n=0;
+    /* (2026-12-13, optimisation multi mobile) LE CACHE BORNÉ : les modèles ne sont plus libérés à chaque course (viderAutres les garde) ; au-delà de 12 voitures
+       gardées, celles qui ne sont pas dans cette salle partent pour de bon (géométries, matières, mandataires d'ombre) — la mémoire de l'app reste bornée */
+    { const k9=Object.keys(VRAIES); if(k9.length>12)k9.forEach(function(k){ if(ids.indexOf(+k)>=0||ids.indexOf(k)>=0)return; const T=VRAIES[k]; delete VRAIES[k];
+      if(T)try{ T.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); }); (T.userData.mobaModele||[]).forEach(function(E){ E.mt.dispose(); }); }catch(e){} }); }
     ids.forEach(function(id){ if(CARS[id]&&!CARS[id].retire&&VRAIES[id]===undefined){ D.vraie(id); n++; } });
     if(n)try{ buildCar(CARS[level]); }catch(e){}
   };
   MULTI.maille=function(A){
     const id=A.bot?D.voitureBot(A.id):A.voiture, T=VRAIES[id];
-    if(!T)return silhouette(A);
-    const g=T.clone(true); g.userData.pots=T.userData.pots; g.userData.feux=T.userData.feux; g.userData.couleur=(CARS[id]||{}).color; g.userData.vraie=id; g.visible=false; scene.add(g); return g;
+    if(!T){ A.pivot=null; return silhouette(A); }
+    const g=T.clone(true); try{ if(typeof MOBA_copie==='function')MOBA_copie(T,g); }catch(e){} A.pivot=(g.children[0]&&g.children[0].userData.pivotMulti)?g.children[0]:null; g.userData.pots=T.userData.pots; g.userData.feux=T.userData.feux; g.userData.couleur=(CARS[id]||{}).color; g.userData.vraie=id; g.visible=false; scene.add(g); return g;
   };
   /* ----- LE CHARGEMENT : l'écran du Survivant, la carte, la grille des pilotes ----- */
   D.charge=function(m){
@@ -284,12 +292,15 @@ MULTI.D=(function(){
   };
   const o9=new THREE.Object3D();
   const animConfettis=function(m,tAmb,tau){
-    const d=m.userData.d;
+    const d=m.userData.d; let ecrit=false;
     for(let i=0;i<d.length;i++){ const p=d[i]; let x,y,z,vu=true;
       if(p.salve){ if(tau<0){ vu=false; x=y=z=0; } else{ const k=1.3,f=(1-Math.exp(-k*tau))/k; x=p.x+p.vx*f+Math.sin(tau*p.w+p.r)*.4; y=p.y+(p.vy+p.ch)*f-p.ch*tau; z=p.z+p.vz*f; if(y<.1)y=.1; } }
       else{ vu=tau<1.5; x=p.x+Math.sin(tAmb*1.3+p.r)*.8; y=16-((p.y+tAmb*p.ch)%16); z=p.z; }
+      /* (2026-12-13, optimisation multi mobile) un confetti caché (la salve avant le GO, 72 % du nuage ; l'ambiance une fois retombée) déjà posé à l'échelle 0 ne se recalcule plus :
+         sa matrice reste celle d'avant, la même. Avant : 760 matrices (320 sur ALLEGE) refaites et renvoyées à chaque image */
+      if(!vu&&p.zero)continue; p.zero=!vu; ecrit=true;
       o9.position.set(x,y,z); o9.rotation.set(p.r+tAmb*p.w,p.r*2+tAmb*p.w*.7,p.r); o9.scale.setScalar(vu?1:0); o9.updateMatrix(); m.setMatrixAt(i,o9.matrix); }
-    m.instanceMatrix.needsUpdate=true;
+    if(ecrit)m.instanceMatrix.needsUpdate=true;
   };
   /* LA FUMÉE (la mienne : celle du jeu est figée tant que la partie est en pause) */
   const FUM=[];
@@ -573,7 +584,11 @@ MULTI.D=(function(){
       /* UN SEUL jeu de feux à l'écran : pendant le décompte, ceux du HUD (#mdFeux) ; ceux du portique, que la caméra de départ cadre juste derrière eux, s'effacent (ils restent pour les plans de la présentation et après le GO) */
       if(D.feuxG)D.feuxG.visible=!(avant&&t0&&h>=f.L1-700);
       const tw=now/1000; D.drapeaux.forEach(function(m){ q1.setFromAxisAngle(ax.set(0,1,0),Math.sin(tw*3+m.userData.k*1.7)*.3*m.userData.sg); m.quaternion.copy(m.userData.q0).multiply(q1); });
-      if(D.conf)animConfettis(D.conf,tw-(D.tP0||now)/1000,D.lache?(now-D.confT0)/1000:-1);
+      if(D.conf){ /* (2026-12-13, optimisation multi mobile) caméra à plus de 220 m de la grille : les confettis (des éclats de quelques centimètres) ne font plus un pixel ;
+           ils ne se recalculent plus (760 matrices et 48 Ko envoyés par image, 320 sur ALLEGE) et ne se dessinent plus, jusqu'au ménage du décor */
+        const loin9=!!(D.lache&&D.baseP&&camera.position.distanceToSquared(D.baseP)>48400);
+        if(D.conf.visible===loin9)D.conf.visible=!loin9;
+        if(!loin9)animConfettis(D.conf,tw-(D.tP0||now)/1000,D.lache?(now-D.confT0)/1000:-1); }
       fumeeTick(dt);
       if(D.lache&&h>t0+25000)D.nettoyer(true); /* tout le monde est loin : le décor part */
     }
@@ -592,13 +607,13 @@ MULTI.D=(function(){
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); const sm=document.createElement('small'); e.appendChild(sm); e._m=''; if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
       const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; e._w=0; }
       /* (2026-12-12, Sacha : « un compteur de mètre en petit à côté du pseudo ») sa distance (MULTI.distDe, la même qu'au classement) ; la largeur se remesure quand le nombre de chiffres change */
-      const mt=Math.max(0,Math.round(MULTI.distDe(A)))+' M'; if(e._m!==mt){ if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; }
+      const mn=Math.max(0,Math.round(MULTI.distDe(A))); if(e._mn!==mn){ e._mn=mn; const mt=mn+' M'; if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; } /* (13/12, optimisation multi mobile) le nombre comparé d'abord : plus de chaîne neuve par étiquette et par image */
       const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false); e._pt=false;
       if(vu){ v3.set(0,2.7,0).applyQuaternion(M.quaternion).add(M.position); const loin=camera.position.distanceTo(v3); v3.project(camera);
         const ecran=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1;
         vu=ecran&&loin<140;
         if(ecran){ e._x=(v3.x+1)/2*W; e._y=(1-v3.y)/2*H; e._d=loin; e._pt=true; /* sur l'écran, à toute distance : au moins le point */
-          const c=hex(M.userData.couleur||0xff3ec8); if(e._c!==c){ e._c=c; e.style.borderColor=c; if(e._p)e._p.style.background=c; } }
+          const cn=M.userData.couleur||0xff3ec8; const c=e._cn===cn?e._c:hex(cn); e._cn=cn; if(e._c!==c){ e._c=c; e.style.borderColor=c; if(e._p)e._p.style.background=c; } }
         if(vu)EQ.push(e); }
       if(!vu&&e._v!==false){ e._v=false; e.style.display='none'; } }
     /* (2026-12-12, Sacha : « en superposition ») de la plus proche à la plus lointaine : une étiquette qui en toucherait une autre, ou les feux du départ, monte d'un cran,
@@ -617,7 +632,7 @@ MULTI.D=(function(){
         if(ok&&colR&&x1>colR.left&&x0<colR.right+4&&y1>colR.top&&y0<colR.bottom+4)ok=false;
         for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
-      if(ok){ e.style.transform='translate('+Math.round(e._x)+'px,'+Math.round(y)+'px) translate(-50%,-100%)'; e.style.opacity=e._d>90?((140-e._d)/50).toFixed(2):'1'; }
+      if(ok){ const xr=Math.round(e._x),yr=Math.round(y); if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?((140-e._d)/50).toFixed(2):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
       if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
     /* (2026-12-12 nuit, Sacha : « des petits points de couleur, à leur couleur de base, au-dessus des joueurs, même de ceux à grande distance »)
        chaque autre caisse sur l'écran porte un point à la couleur de sa voiture (CARS[].color, celle du cadre de l'étiquette). L'étiquette, quand elle est là,
@@ -627,7 +642,7 @@ MULTI.D=(function(){
       for(let j=0;on&&j<POSES.length;j+=4)if(e._x>POSES[j]-5&&e._x<POSES[j+1]+5&&e._y>POSES[j+2]-2&&e._y<POSES[j+3]+12)on=false; /* jamais sur une étiquette posée (vu au contrôle : « W■SSIMYT ») */
       if(on&&!e._p){ const p=e._p=document.createElement('i'); p.className='mdPt'; p.style.background=e._c||'#ff3ec8'; box.appendChild(p); p._v=true; }
       if(!e._p)continue;
-      if(on){ e._p.style.transform='translate('+Math.round(e._x)+'px,'+Math.round(e._y)+'px) translate(-50%,-100%)'; if(e._d>300)e._p.classList.add('mdLoin'); else e._p.classList.remove('mdLoin'); }
+      if(on){ const xr=Math.round(e._x),yr=Math.round(e._y),P9=e._p; if(xr!==P9._tx||yr!==P9._ty){ P9._tx=xr; P9._ty=yr; P9.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const lo=e._d>300; if(P9._lo!==lo){ P9._lo=lo; P9.classList.toggle('mdLoin',lo); } }
       if(e._p._v!==on){ e._p._v=on; e._p.style.display=on?'':'none'; } }
   };
 
@@ -669,7 +684,7 @@ MULTI.D=(function(){
     const G=el('mdGaz'), auxFeux=!!(t0&&h>=f.L1);
     R.classList.toggle('cmd',!!(avant&&D.prete));
     G.classList.toggle('tenu',!!D.nTenu); G.classList.toggle('chaud',auxFeux); G.disabled=D.dep==='mauvais';
-    const pt=auxFeux?'AU\u00a03e FEU':'x2 FIGURE'; /* deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
+    const pt=auxFeux?'':'x2 FIGURE'; /* (13/12, Sacha : \u00ab enl\u00e8ve le texte \u00bb) aux feux, plus de \u00ab AU 3e FEU \u00bb sur le bouton : le d\u00e9part se d\u00e9couvre en jouant. Deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
     el('mdAide').classList.remove('on');
     const nb=el('mdNitroI'); if(nb)nb.style.width=(borne(auxFeux?D.chauffe:nitroR/NRMAX())*100).toFixed(1)+'%';
     /* les messages qui s'effacent */
@@ -694,7 +709,7 @@ MULTI.D=(function(){
 
   /* ----- le ménage ----- */
   D.nettoyer=function(garderEtiq){
-    if(D.decor){ try{ scene.remove(D.decor); D.decor.traverse(function(o){ if(o.geometry)o.geometry.dispose(); if(o.material){ if(o.material.map)o.material.map.dispose(); o.material.dispose(); } }); }catch(e){} D.decor=null; D.repere=null; D.conf=null; D.feuxG=null; D.feux=[]; D.halos=[]; D.drapeaux=[]; FUM.length=0; }
+    if(D.decor){ try{ scene.remove(D.decor); D.decor.traverse(function(o){ if(o.isInstancedMesh&&o.dispose)o.dispose(); /* (2026-12-13, optimisation multi mobile) leurs tampons d'instances (treillis, ballons, mâts, guirlandes, confettis) restaient au GPU à chaque course */ if(o.geometry)o.geometry.dispose(); if(o.material){ if(o.material.map)o.material.map.dispose(); o.material.dispose(); } }); }catch(e){} D.decor=null; D.repere=null; D.conf=null; D.feuxG=null; D.feux=[]; D.halos=[]; D.drapeaux=[]; FUM.length=0; }
     if(!garderEtiq){ const b=el('muEtiq'); if(b)b.textContent=''; D.etiq={}; }
   };
   D.fin=function(){

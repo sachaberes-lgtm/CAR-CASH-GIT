@@ -52,4 +52,25 @@ try{const P=path.join(__dirname,'..','..','paquet'),V=JSON.parse(fs.readFileSync
   if(Ch.barreaux(V).length){for(const L of [3,8,12,20]){const B=Ch.choisir(V,X,L,7);ok(B.length===7&&B.every(b=>fs.existsSync(path.join(P,...b.pilote.split('/')))),'vraie echelle, joueur de palier '+L+' : 7 bots dont le pilote existe ('+B.map(b=>b.nom).sort().join(', ')+')');}
     ok(moy(Ch.choisir(V,X,4,7),'palierMoyen')<moy(Ch.choisir(V,X,20,7),'palierMoyen'),'vraie echelle : des bots plus forts pour un joueur plus fort');}
 }catch(x){if(x.code!=='ENOENT')ok(false,'vraie echelle : '+x.message);}
+/* 7. (12/12, Sacha : « B couvre 15-20, A 20-25, S 25 a 30 », sans le mode expert) la classe se lit dans la mesure, le robot reste dehors */
+{const Ec=require(path.join(__dirname,'..','echelle.js')),Es=require(path.join(__dirname,'..','essai-niveaux.js')),Co=require(path.join(__dirname,'..','completer-mesure.js'));
+  const b=m=>({main:{type:'humain'},mesure:{palierMoyen:m,paliers:[Math.round(m)]}});
+  ok([[3.1,'E'],[4.99,'E'],[5,'D'],[11.4,'C'],[15,'B'],[19.99,'B'],[20,'A'],[23.8,'A'],[25,'S'],[30,'S']].every(x=>Ec.classeDe({},b(x[0]))===x[1]),'la classe suit la tranche de palier : E 0-5, D 5-10, C 10-15, B 15-20, A 20-25, S 25-30');
+  ok(Ec.classeDe({},{main:{type:'robot'},mesure:{palierMoyen:30,paliers:[30]}})===null&&Ec.classeDe({},{main:{type:'humain'}})===null,'ni la main de robot ni un barreau sans mesure n\'ont de classe');
+  ok(Ec.classeDe({classes:{A:[20,26],S:[26,31]}},b(25.5))==='A','les bornes ecrites dans l\'echelle (« classes ») passent avant celles du code');
+  const M=JSON.parse(JSON.stringify(E));M.barreaux.reverse();Ec.ranger(M);const R=M.barreaux.filter(x=>x.classe);
+  ok(R.map(x=>x.nom).join('')==='abcde'&&R.map(x=>x.classe).join('')==='EDDCA'&&R.every((x,i)=>x.rang===i+1),'ranger : du plus faible au plus fort, rangs refaits, classes posees ('+R.map(x=>x.nom+x.classe).join(' ')+')');
+  ok(!M.barreaux.find(x=>x.nom==='robot').classe,'ranger : le barreau a main de robot reste sans classe');
+  ok(Ch.choisir(E,I,28,7).every(x=>x.main.type!=='robot'),'meme pour un joueur de palier 28, aucun bot a main de robot n\'est propose');
+  ok(Ch.choisir(E,I,28,7,{avecRobot:true}).some(x=>x.main.type==='robot'),'… sauf si on le demande (avecRobot)');
+  const C=Ch.parClasse(M,I);ok(C.D.length===2&&C.A.length===1&&!(C.S||[]).length&&!(C.B||[]).length,'parClasse : les barreaux de chaque classe, une classe vide rend une liste vide');
+  /* la boucle fermee : un joueur de milieu d'echelle finit au milieu du peloton */
+  const S=Es.essai(E,I,{joueurs:60,parties:40,niveaux:[6,9,12]});
+  ok(S.lignes.every(l=>Math.abs(l.installe-0.5)<0.08),'boucle fermee : joueurs de palier 6, 9 et 12 installes pres de 50 % de bots devant ('+S.lignes.map(l=>Math.round(l.installe*100)).join(', ')+')');
+  /* completer une mesure : les graines qui manquent, remises a leur place */
+  const v={graines:{n:4,depart:100,pas:37},courses:[{graine:100,palier:3},{graine:211,palier:5}],echecs:2,ecartees:[]};
+  ok(Co.manquantes(v).join(' ')==='137 174','completer : les graines qui manquent ('+Co.manquantes(v).join(' ')+')');
+  const w=Co.fondre(v,[{graine:174,palier:9},{graine:137,palier:7}]);
+  ok(w.echecs===0&&w.courses.map(c=>c.palier).join('')==='3795'&&w.completee.length===2&&v.courses.length===2,'completer : les courses rejouees reprennent leur place, la mesure d\'origine n\'est pas touchee');
+}
 console.log(passes+' controle(s) passe(s), '+rates+' rate(s)');process.exit(rates?1:0);
