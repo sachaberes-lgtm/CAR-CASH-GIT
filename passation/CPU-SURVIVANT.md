@@ -33,3 +33,23 @@ Hors multi : le code de three d'avant, inchangé.
 - Moins d'appels de dessin des nuages en multi (66/200) et des matières distinctes : c'est là que sont les 65 %.
 - 56 % des repères bougent encore à chaque image (caisses, roues, nuages qui défilent ?) : lister lesquels avec un compteur par nom.
 - MULTI.D.image / D.etiquettes (départ) : 40 ms/s au total à ×4, surtout DOM et projections.
+
+## Vague 2 — les appels de dessin des nuages (14/12, 40 min) : AUCUN changement du jeu, voici pourquoi
+Demande : réduire les 66 appels des nuages (36 `coton` instanciés + 30 `nuages v8`) sans changer l'image, sous `?sans=nuagesmoins`, en solo et en Survivant.
+Lecture du code (`maps/nuages-vitrail.js`, `cotonInit`, `cotonTick`, `updateClouds`) :
+- **Le coton est déjà instancié et déjà trié au champ.** Un appel = un couple (gabarit × finesse) qui a au moins un nuage visible : 25 gabarits × 4 finesses,
+  chacun avec SA géométrie (ébauche puis surface de l'ouvrier). `cotonTick` coupe déjà au cône de vue (sphère au rayon vrai + boîte serrée), à la brume (orage, Jade),
+  trie du plus loin au plus près et rend invisible un lot vide. Les fusionner demanderait une seule géométrie pour plusieurs gabarits : en WebGL 1 / three r128
+  (pas de multi-draw), une instance dessine toute la géométrie → ×25 sommets par nuage, ou une finesse unique → image changée. Rien d'exact à gagner.
+- **Les nuages v8 (bancs de route, coussins, tours) : un maillage par nuage, géométrie sculptée unique**, déjà coupée au cône par three (sphère exacte).
+  Chacun vit seul à chaque image : dérive x/z (`updateClouds`), matière qui change quand la caméra entre dedans (`CLOUD_MAT_IN8`), échelle quand il est défoncé,
+  géométrie remplacée par l'ouvrier puis par son LOD (`nuLodDemande`), peau et vitrail en enfants, test « dedans » sur son groupe.
+  Les souder en un lot = une géométrie commune + un indice de nuage par sommet + un tableau d'uniformes (décalage de dérive, échelle, « dedans ») injecté
+  dans le programme `nuage8Solo`, la position locale gardée en attribut (le bruit de la ouate la lit à l'échelle du nuage), et refaire le lot à chaque
+  arrivée de l'ouvrier / bascule de LOD. Plus la perte du tri au cône par nuage (tout le lot dessiné). **C'est un chantier de plusieurs heures** avec un vrai
+  risque sur l'image (et le « dedans »), pas une passe de 40 min.
+- « Trier » : three trie déjà les opaques par programme puis matière ; le coton partage UNE matière, les uniformes ne repartent qu'au changement de matière.
+- « Hors champ » : déjà fait des deux côtés (voir plus haut).
+Ce qui resterait de plus sûr pour la suite : (1) le lot v8 décrit ci-dessus, en commençant par les bancs de route LOINTAINS seulement (pas de « dedans » possible,
+pas de LOD qui bouge) ; (2) mesurer d'abord combien des 30 v8 sont lointains (`dbgAppels` + un compte par distance) pour savoir si ça vaut le chantier.
+Pas de montée de `sw.js` : aucun octet du jeu n'a changé dans cette vague.
