@@ -131,7 +131,14 @@ const SAVE={
     c.aura=Math.max(0,Math.min(1e12,Math.round(+d.aura)||0));
     c.auraMax=Math.max(0,Math.min(1e12,Math.round(+d.auraMax)||0));
     /* (2026-12-12) LE NIVEAU DE PILOTE du Survivant : classe 0-5 (E à S), points, plus haute classe atteinte (elle ouvre les voitures-trophées), courses, victoires, podiums — bornés */
-    if(d.pilote&&typeof d.pilote==='object'){const p9=d.pilote,n9=function(k,hi){return Math.max(0,Math.min(hi,Math.round(+p9[k])||0));};c.pilote={c:n9('c',5),p:n9('p',1e6),max:0,n:n9('n',1e7),v:n9('v',1e7),pod:n9('pod',1e7),b:n9('b',9)/* (12/12) b : les courses de bouclier après une montée */};c.pilote.max=Math.max(c.pilote.c,n9('max',5));}
+    if(d.pilote&&typeof d.pilote==='object'){const p9=d.pilote,n9=function(k,hi){return Math.max(0,Math.min(hi,Math.round(+p9[k])||0));};c.pilote={c:n9('c',5),p:n9('p',1e6),max:0,n:n9('n',1e7),v:n9('v',1e7),pod:n9('pod',1e7),b:n9('b',9)/* (12/12) b : les courses de bouclier après une montée */};c.pilote.max=Math.max(c.pilote.c,n9('max',5));
+      /* (13/12/2026, pistes SURVIVANT) g : la graine du pilote (ses rivaux récurrents) ; mp : sa meilleure place par classe (0 = jamais courue) ; dp : départs parfaits d'affilée ;
+         sp : podiums d'affilée ; jp : le jour de son dernier 1er podium du jour ; ec : la course publique en cours (jugée au prochain lancement si l'appli a été fermée) ; dj : les défis du jour */
+      c.pilote.g=n9('g',2147483647);c.pilote.dp=n9('dp',1e6);c.pilote.sp=n9('sp',1e6);c.pilote.s=n9('s',1e6);c.pilote.sc=n9('sc',1e6);c.pilote.smx=n9('smx',1e6);/* (13/12/2026, intégration) la SÉRIE de victoires et le surclassement (multi-recompenses.js) : sans ces trois lignes, la série repartait de 0 à chaque lancement */
+      c.pilote.mp=[0,1,2,3,4,5].map(function(i){const v=Array.isArray(p9.mp)?Math.round(+p9.mp[i])||0:0;return Math.max(0,Math.min(8,v));});
+      c.pilote.jp=typeof p9.jp==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p9.jp)?p9.jp:'';
+      const ec9=p9.ec;c.pilote.ec=ec9&&typeof ec9==='object'&&+ec9.t>0?{t:Math.round(+ec9.t),n:Math.max(2,Math.min(8,Math.round(+ec9.n)||8)),c:Math.max(0,Math.min(5,Math.round(+ec9.c)||0))}:0;
+      const dj9=p9.dj;c.pilote.dj=dj9&&typeof dj9==='object'&&typeof dj9.j==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(dj9.j)&&Array.isArray(dj9.l)?{j:dj9.j,l:dj9.l.slice(0,3).map(function(x){x=x||{};return {k:String(x.k||'').replace(/[^a-z]/g,'').slice(0,12),v:Math.max(0,Math.min(99,Math.round(+x.v)||0)),n:Math.max(1,Math.min(99,Math.round(+x.n)||1)),ok:!!x.ok,pa:!!x.pa};})}:null;}
     /* (2026-10-25, Sacha : « un graphe bougie : l'aura de la partie, la moyenne et le record ») LA MOYENNE D'AURA. Une sauvegarde d'avant n'a pas
        ce compteur : on l'amorce sur le total à vie et le nombre de parties (la meilleure estimation qu'elle porte). */
     if(d.auraH&&typeof d.auraH==='object'&&isFinite(+d.auraH.s)&&isFinite(+d.auraH.n))c.auraH={s:Math.max(0,Math.min(1e12,Math.round(+d.auraH.s)||0)),n:Math.max(0,Math.min(1e7,Math.round(+d.auraH.n)||0))};

@@ -36,11 +36,15 @@
       <span class="muPilP"><small>TA PLAQUE</small><canvas id="muPlq" width="512" height="128" aria-hidden="true"></canvas></span></label>
     <!-- la jauge de classe du VRAI pilote (multi-ecrans.js : E.jaugeFixe) -->
     <div class="muJg" id="muJgE"></div>
+    <!-- (13/12/2026, pistes SURVIVANT 61) courses, victoires, podiums, meilleure place de la classe -->
+    <div class="muStats" id="muStats"></div>
     <div class="mSec muProgT">LES CLASSES<span class="muEssai" id="muEssai"><i>VOIR LES RECOMPENSES</i></span></div>
     <div class="muProg" id="muProg"></div>
     <!-- (12/12, Sacha) la classe touchée : ce que rapporte la 1re place et combien dure la course (multi-ecrans.js : E.poseClasse) -->
     <div class="muFiche" id="muFiche" aria-live="polite"></div>
     <div class="muRegle" id="muCoupInfo"></div>
+    <!-- (13/12/2026, pistes SURVIVANT 65) les trois défis du jour -->
+    <div class="muDefis" id="muDefis"></div>
     <div class="muErr" id="muErr1" role="status"></div>
     <div class="muBas">
       <button class="pbtn muPrive" id="muPriveOuvre" hidden><i class="pxi pxi-verrou" aria-hidden="true"></i>SALLE PRIVEE</button>
@@ -65,9 +69,11 @@
          tant que la salle se remplit : « RECHERCHE DE PILOTES… n / 8 » et 8 cases qui s'allument, AUCUN compte à rebours ; pleine : « PARTIE TROUVÉE ! » -->
     <div class="mHead"><h3 id="muRechT">RECHERCHE DE PILOTES...</h3></div>
     <div class="mPanel muRechP" style="--fc:var(--cl)"><span class="muRechB" id="muRechB"></span>
-      <span class="muRechC"><b id="muRechN"></b><small id="muRechS"></small></span>
+      <span class="muRechC"><b id="muRechN"></b><small id="muRechS"></small><small class="muRechTps" id="muRechTps"></small></span>
       <span class="muCases" id="muCases" aria-hidden="true"></span></div>
     <div class="mPanel muListe" id="muPlaces" style="--fc:var(--neoC)"></div>
+    <!-- (13/12/2026, pistes SURVIVANT 24 / 51) « X A QUITTÉ », « N PILOTES EN LIGNE » -->
+    <div class="muRechQ" id="muRechQ" aria-live="polite"></div>
     <div class="muPrepa" id="muPrepa"><div class="mSec" id="muPrepaT">PREPARATION DE LA COURSE...</div><div class="muRail"><b id="muPrepaB"></b></div></div>
     <div class="muConseil" id="muConseil"><i class="muIco muBombe"></i><span id="muConseilT"></span></div>
     <div class="mDock"><button class="pbtn mBack" id="muAnnuler"><i class="pxi pxi-gauche" aria-hidden="true"></i>ANNULER</button></div>
@@ -95,6 +101,8 @@
     <div class="muCause" id="muFinS"></div>
     <!-- la jauge de classe après la course : le gain en vert, la perte en rouge (multi-ecrans.js : E.jaugeFin) ; #muMonte = la classe neuve en grand -->
     <div class="muJg" id="muJgFin" hidden></div>
+    <!-- (13/12/2026, pistes SURVIVANT 56-59, 65-67) ce que la course a rapporté : pièces (plafond), primes, défis, séries -->
+    <div class="muGains" id="muGains"></div>
     <div id="muMonte" aria-hidden="true"><span id="muMonteB"></span><b id="muMonteT"></b><span id="muMonteV"></span></div>
     <div class="mSec">CLASSEMENT</div>
     <div class="mPanel muListe" id="muClassement" style="--fc:var(--au2)"></div>

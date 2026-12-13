@@ -1,7 +1,7 @@
 # Optimisation du dessin des autres voitures en multi (SURVIVANT) — 13/12/2026
 
 Demande (reprise d'une tâche en suspens, `passation/MULTI-OPTI-MOBILE.md`, « Pas fait ») : « les flammes et les caisses des autres voitures ».
-Branche `opti-dessin-multi`, partie d'`origin/main` 5bce81f6d (v1724). Worktree `C:\code\CASH-CAR-opti-dessin-multi`. Cache **v1725**.
+Branche `opti-dessin-multi`, partie d'`origin/main` 5bce81f6d (v1724). Worktree `C:\code\CASH-CAR-opti-dessin-multi`. Cache **v1727** (fusionnée avec main 33b5214f9).
 Rien n'est sur `main`.
 
 ## Ce qui change
