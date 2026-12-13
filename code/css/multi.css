@@ -102,6 +102,9 @@ body.muEnCourse #auraV2{visibility:hidden!important}
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 /* (2026-12-12 nuit, VU) ÉLIMINÉ s'écrit au milieu de l'écran, là où le jeu écrit « CHAÎNE PERDUE -n AURA » (#slam9) : les deux se lisaient l'un sur l'autre */
 body.muVerdictOn #slam9{visibility:hidden!important}
+/* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « beaucoup d'informations à l'écran, essaie de simplifier ») ÉLIMINÉ seul à l'écran : la jauge de nitro, l'argent,
+   le bouton de pouvoir et le ⏸ de la course (vus au banc par-dessus ÉLIMINÉ) partent avec la voiture */
+html body.muVerdictOn :is(#hud,#touchCtl,#nitroWrap,#pwrChip,#tSet){opacity:0!important;pointer-events:none!important;transition:opacity .25s linear!important}
 
 /* ---------- ÉLIMINÉ : les lettres du HUD, en rouge, pas de plaque ----------
    (2026-12-13, MULTI ESTHÉTIQUE : « peu marquant ») une BANDE DE CINÉMA en travers de l'image : un voile sombre aux bords fondus (pas une plaque), deux filets
@@ -265,6 +268,12 @@ html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a
 body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} /* rien ici ne touche le solo : ces classes ne sont posées que par multi-depart.js */
 body.mdAvant #hud{opacity:0;pointer-events:none}
 body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
+/* (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « quand tu démarres, il y a le bouton nitro pour faire une figure qui est par-dessus un autre bouton nitro, c'est nul »)
+   MESURÉ au banc téléphone (outils/multi/banc-tel-survivant.cjs, « nitro · feux ») : la règle juste au-dessus perdait contre body.touch.play #touchCtl{opacity:1}
+   (socle-4-aura.css, plus précise) : la touche NITRO de course (#tNitro) restait affichée SOUS celle du départ (#mdGaz), décalée de 8 px. UN seul bouton :
+   celui du départ jusqu'au GO (et rien pendant les plans), celui de la course après ; au GO l'un remplace l'autre dans la même image, sans fondu (body.mdSwap). */
+html body.mdAvant #touchCtl,html body.mdAvant #pcTouches,html body.mdCine #touchCtl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html body.mdSwap #touchCtl{transition:none!important}
 @keyframes mdPop{from{opacity:0;transform:scale(.5)}}
 @keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}
 @keyframes mdFlash{from{opacity:.6}to{opacity:0}}

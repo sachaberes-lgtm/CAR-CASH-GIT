@@ -13417,6 +13417,9 @@ body.muEnCourse #auraV2{visibility:hidden!important}
 body.muEnCourse #tPanel [data-a="reset"]{display:none!important}
 /* (2026-12-12 nuit, VU) ÉLIMINÉ s'écrit au milieu de l'écran, là où le jeu écrit « CHAÎNE PERDUE -n AURA » (#slam9) : les deux se lisaient l'un sur l'autre */
 body.muVerdictOn #slam9{visibility:hidden!important}
+/* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « beaucoup d'informations à l'écran, essaie de simplifier ») ÉLIMINÉ seul à l'écran : la jauge de nitro, l'argent,
+   le bouton de pouvoir et le ⏸ de la course (vus au banc par-dessus ÉLIMINÉ) partent avec la voiture */
+html body.muVerdictOn :is(#hud,#touchCtl,#nitroWrap,#pwrChip,#tSet){opacity:0!important;pointer-events:none!important;transition:opacity .25s linear!important}
 
 /* ---------- ÉLIMINÉ : les lettres du HUD, en rouge, pas de plaque ----------
    (2026-12-13, MULTI ESTHÉTIQUE : « peu marquant ») une BANDE DE CINÉMA en travers de l'image : un voile sombre aux bords fondus (pas une plaque), deux filets
@@ -13580,6 +13583,12 @@ html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a
 body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} /* rien ici ne touche le solo : ces classes ne sont posées que par multi-depart.js */
 body.mdAvant #hud{opacity:0;pointer-events:none}
 body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
+/* (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « quand tu démarres, il y a le bouton nitro pour faire une figure qui est par-dessus un autre bouton nitro, c'est nul »)
+   MESURÉ au banc téléphone (outils/multi/banc-tel-survivant.cjs, « nitro · feux ») : la règle juste au-dessus perdait contre body.touch.play #touchCtl{opacity:1}
+   (socle-4-aura.css, plus précise) : la touche NITRO de course (#tNitro) restait affichée SOUS celle du départ (#mdGaz), décalée de 8 px. UN seul bouton :
+   celui du départ jusqu'au GO (et rien pendant les plans), celui de la course après ; au GO l'un remplace l'autre dans la même image, sans fondu (body.mdSwap). */
+html body.mdAvant #touchCtl,html body.mdAvant #pcTouches,html body.mdCine #touchCtl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html body.mdSwap #touchCtl{transition:none!important}
 @keyframes mdPop{from{opacity:0;transform:scale(.5)}}
 @keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}
 @keyframes mdFlash{from{opacity:.6}to{opacity:0}}
@@ -14338,6 +14347,11 @@ body.touch #multi .muTouche{display:none}
   #multi .muSpectT>#muSpectNouv{flex:1.45 1 0}
   #multi .muSpectT>#muSpectNouv .pxi{display:none}
 }
+/* ===== LE SURVIVANT ÉPURÉ (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, il se passe beaucoup de trucs, beaucoup d'informations à l'écran, essaie de simplifier tout ça ») =====
+   Retirés, rien d'ajouté : les huit cases à côté du chrono de la recherche (« 7 / 8 » le dit déjà) ; « 8 PILOTES » au-dessus du classement final (huit lignes
+   le disent) ; le blason de chaque pilote sur les lignes du classement final (ta classe reste en tête du résultat et sur ta jauge). */
+#multi .muCases,#multi #muClN{display:none}
+#multi #muClassement .muLg>.muBl{display:none}
 </style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
      Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css
@@ -107003,7 +107017,10 @@ MULTI.montrerPasse=function(t){
     A.vu=vis;
     /* (12/12, VU à l'essai) une caisse posée SUR LA CAMÉRA n'est pas dessinée : au départ, les bots qui attendent leur tour sont au point de départ, juste
        derrière la voiture du joueur, donc sur la caméra — leur boîte bouchait la moitié de l'écran. Provisoire, jusqu'à la grille de départ (session DA). */
-    if(A.maille)A.maille.visible=vis&&A.maille.position.distanceToSquared(camera.position)>MULTI.PRES*MULTI.PRES;
+    /* (13/12, SURVIVANT FINITIONS TÉL) en spectateur, la voiture regardée reste dessinée (la caméra est maintenant à ~6 m, comme en course) ; une autre caisse plus
+       près de la caméra qu'elle (celle qui la suit de près passait ENTRE la caméra et elle, VU au banc : « TU REGARDES LEA_974 », l'image montrait POUPOUU94) ne l'est pas */
+    if(A.maille){ const sp9=gameOver&&MULTI.spect?MULTI.spect.id:null,rP=sp9&&MULTI.spect.dist?Math.max(MULTI.PRES,MULTI.spect.dist-1):MULTI.PRES;
+      A.maille.visible=vis&&(id===sp9||A.maille.position.distanceToSquared(camera.position)>rP*rP); }
   }
 };
 MULTI.image=function(){
@@ -107093,15 +107110,26 @@ MULTI.camSpect=function(dt){ /* appelée par la boucle juste avant le rendu, une
   S.nk=(S.nk||0)+((nit9?1:0)-(S.nk||0))*Math.min(1,d9t*(nit9?7:3));
   if(!S.fov0)S.fov0=camera.fov;
   { const f9=S.fov0+9*S.nk+3*Math.min(1,v9/140); if(Math.abs(camera.fov-f9)>.02){ camera.fov=f9; camera.updateProjectionMatrix(); } }
-  V.c.copy(p).addScaledVector(V.d,11+2.6*S.nk).y+=4.2;
+  /* ===== LA VOITURE SUIVIE À LA TAILLE DE LA MIENNE (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « pourquoi les robots sont tout petits par rapport aux joueurs ? Change ça ») =====
+     MESURÉ (dbgTailles, banc téléphone) : les caisses des autres ont EXACTEMENT les cotes de leur fiche, comme la mienne (aucune échelle dans le multi). Ce qui les
+     rapetissait : la caméra. En course, la caméra est à ~6,5 m de ma caisse (mesuré ; boucle-3-physique.js : recul 3,6 + 0,42 × longueur, resserré en portrait) et elle prend la moitié de la largeur ; en
+     spectateur, la voiture regardée était filmée de 11 m derrière et 4,2 m au-dessus (jamais moins de 9 m) : deux à trois fois plus petite à l'écran.
+     Le spectateur prend maintenant le même cadrage que la course, calculé sur la longueur et la hauteur de la voiture suivie. */
+  const f9c=CARS[A.bot&&MULTI.D?MULTI.D.voitureBot(A.id):A.voiture]||CARS[0]||{},hC9s=Math.max(0,(f9c.h||1.3)-1.5);
+  let por9=0,pr9=1; try{ por9=POR; pr9=camProche('sol'); }catch(e){}
+  const rec9=(3.6+(f9c.l||4.2)*.42+hC9s*1.6)*(1-por9*.28)*pr9,hau9=(rec9*.4+hC9s*.9)*(1+por9*.7)*pr9;
+  S.dMin=Math.hypot(rec9,hau9)*.8;
+  V.c.copy(p).addScaledVector(V.d,rec9+1.6*S.nk).y+=hau9;
   if(S.nk>.05){ const t9=performance.now()*.001; V.c.x+=Math.sin(t9*47)*.05*S.nk; V.c.y+=Math.sin(t9*61+1.3)*.04*S.nk; }
   if(S.snap||camera.position.distanceTo(V.c)>80){ camera.position.copy(V.c); S.snap=false; }
   else{ /* (12/12) la caméra AVANCE d'abord avec la voiture, puis rattrape le reste : avant, elle traînait de (vitesse / 6) mètres — 70 m derrière un bolide à 1500 km/h, qui n'était plus qu'un point, et encore plus loin dès qu'il prenait la nitro */
     if(S.pp){ V.v.copy(p).sub(S.pp); if(V.v.lengthSq()<60*60)camera.position.add(V.v); } /* du même pas que la voiture À L'ÉCRAN (pas de sa vitesse annoncée : entre deux nouvelles, elle peut ne pas avancer) */
     camera.position.lerp(V.c,Math.min(1,d9t*6)); }
   if(!S.pp)S.pp=new THREE.Vector3(); S.pp.copy(p); S.dist=camera.position.distanceTo(p);
-  { const d9=camera.position.distanceTo(p); if(d9<9){ camera.position.sub(p).multiplyScalar(9/Math.max(.01,d9)).add(p); } } /* jamais plus près que 9 m : la caisse ne se cache pas sous la caméra (MULTI.PRES) */
-  V.v.copy(p).addScaledVector(V.d,-8).y+=1.2;
+  { const d9=camera.position.distanceTo(p),m9=S.dMin||4; if(d9<m9){ camera.position.sub(p).multiplyScalar(m9/Math.max(.01,d9)).add(p); } } /* jamais plus près que le cadrage de course (−20 %) ; la suivie n'est jamais cachée par MULTI.PRES (plus bas) */
+  /* (13/12, SURVIVANT FINITIONS TÉL) le point visé suit le nouveau cadrage : la voiture à ~60 % de la hauteur de l'écran, au-dessus des boutons du spectateur (avant :
+     8 m devant elle et 1,2 m au-dessus, réglé pour une caméra à 11 m ; à 6 m la caisse tombait sous « TU REGARDES ») */
+  V.v.copy(p).addScaledVector(V.d,-rec9*.4).y+=hau9*.25;
   camera.up.set(0,1,0); camera.lookAt(V.v);
   return true;
 };
@@ -108424,7 +108452,12 @@ MULTI.D=(function(){
 
   /* ----- les étiquettes au-dessus des autres : pseudo à leur couleur, BOT en petit ----- */
   D.etiq={};
-  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0,colR=null,colRA=-1e9;
+  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0,colR=null,colRA=-1e9,moiR=null;
+  /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») le cadre de MA voiture à l'écran (sa boîte de fiche : largeur, 1,6 m de haut, longueur, posée sous carGroup), relu 2,5 fois par seconde avec la colonne */
+  const CM={p:null};
+  D.cadreMoi=function(W,H){ try{ if(!carGroup||!carGroup.visible)return null; const f=CARS[level]||CARS[0]||{},w=(f.w||1.9)/2,l=(f.l||4.2)/2; if(!CM.p)CM.p=new THREE.Vector3(); carGroup.updateMatrixWorld();
+      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(let k=0;k<8;k++){ CM.p.set(k&1?w:-w,k&2?1.6:0,k&4?l:-l).applyMatrix4(carGroup.matrixWorld).project(camera); if(CM.p.z>=1)return null; const x=(CM.p.x+1)/2*W,y=(1-CM.p.y)/2*H; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+      return [x0,y0,x1,y1]; }catch(e){ return null; } };
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
     const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
@@ -108433,7 +108466,7 @@ MULTI.D=(function(){
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); const sm=document.createElement('small'); e.appendChild(sm); e._m=''; if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
       const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; e._w=0; }
       /* (2026-12-12, Sacha : « un compteur de mètre en petit à côté du pseudo ») sa distance (MULTI.distDe, la même qu'au classement) ; la largeur se remesure quand le nombre de chiffres change */
-      const mn=Math.max(0,Math.round(MULTI.distDe(A))); if(e._mn!==mn){ e._mn=mn; const mt=mn+' M'; if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; } /* (13/12, optimisation multi mobile) le nombre comparé d'abord : plus de chaîne neuve par étiquette et par image */
+      const mn=Math.max(0,Math.round(MULTI.distDe(A))); if(e._mn!==mn){ e._mn=mn; const mt=mn>0?mn+' M':''; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») « 0 M » sur la grille ne dit rien : le compteur paraît au premier mètre */ if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; } /* (13/12, optimisation multi mobile) le nombre comparé d'abord : plus de chaîne neuve par étiquette et par image */
       const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false); e._pt=false;
       if(vu){ v3.set(0,2.7,0).applyQuaternion(M.quaternion).add(M.position); const loin=camera.position.distanceTo(v3); v3.project(camera);
         const ecran=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1;
@@ -108449,13 +108482,14 @@ MULTI.D=(function(){
     if(fx){ const n=performance.now(); if(!feuxR||n-feuxRA>400){ feuxR=el('mdFeux').getBoundingClientRect(); feuxRA=n; } }
     /* (2026-12-12 nuit, vu au contrôle téléphone : « EVAN_35 134 M » posé sur la ligne 6 de la colonne, les mètres du classement cachés) la colonne de course
        (#muCourse, en haut à gauche) est un obstacle comme les feux : l'étiquette monte, et sans place s'efface. Relue 2,5 fois par seconde. */
-    { const n=performance.now(); if(n-colRA>400){ colRA=n; const C=el('muCourse'); const r=C&&C.offsetParent!==null?C.getBoundingClientRect():null; colR=r&&r.width>0&&r.height>0?r:null; } }
+    { const n=performance.now(); if(n-colRA>400){ colRA=n; const C=el('muCourse'); const r=C&&C.offsetParent!==null?C.getBoundingClientRect():null; colR=r&&r.width>0&&r.height>0?r:null; moiR=D.cadreMoi(W,H); } }
     for(let q=0;q<EQ.length;q++){ const e=EQ[q];
       if(!e._w){ if(e._v!==true){ e.style.display=''; e._v=true; } e._w=e.offsetWidth||80; e._h=e.offsetHeight||18; }
       let ok=false,y=e._y;
       for(let k=0;k<3&&!ok;k++){ const x0=e._x-e._w/2-3,x1=e._x+e._w/2+3,y0=y-e._h-2,y1=y+1; ok=true;
         if(fx&&x1>feuxR.left&&x0<feuxR.right&&y1>feuxR.top&&y0<feuxR.bottom+18)ok=false;
         if(ok&&colR&&x1>colR.left&&x0<colR.right+4&&y1>colR.top&&y0<colR.bottom+4)ok=false;
+        if(ok&&moiR&&e._x>moiR[0]&&e._x<moiR[2]&&e._y>moiR[1]&&e._y<moiR[3])ok=false; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») sa caisse est cachée derrière la mienne : pas d'étiquette sur ma voiture */
         for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
       if(ok){ const xr=Math.round(e._x),yr=Math.round(y); if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?((140-e._d)/50).toFixed(2):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
@@ -108465,6 +108499,7 @@ MULTI.D=(function(){
        le remplace ; au-delà de 140 m, ou quand elle n'a pas trouvé de place, le point reste. Il ne se pose pas sur la colonne de course. */
     for(const id in D.etiq){ const e=D.etiq[id]; let on=!!(e._pt&&!e._v&&MULTI.autres[id]);
       if(on&&colR&&e._x>colR.left-6&&e._x<colR.right+6&&e._y>colR.top-6&&e._y<colR.bottom+6)on=false;
+      if(on&&moiR&&e._x>moiR[0]&&e._x<moiR[2]&&e._y>moiR[1]&&e._y<moiR[3])on=false; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») ni de point de couleur sur ma voiture */
       for(let j=0;on&&j<POSES.length;j+=4)if(e._x>POSES[j]-5&&e._x<POSES[j+1]+5&&e._y>POSES[j+2]-2&&e._y<POSES[j+3]+12)on=false; /* jamais sur une étiquette posée (vu au contrôle : « W■SSIMYT ») */
       if(on&&!e._p){ const p=e._p=document.createElement('i'); p.className='mdPt'; p.style.background=e._c||'#ff3ec8'; box.appendChild(p); p._v=true; }
       if(!e._p)continue;
@@ -108486,6 +108521,8 @@ MULTI.D=(function(){
   };
   D.hud=function(h,t0,f,now,avant,cine){
     const R=el('muDepart'); if(!R||R.hidden)return;
+    /* (13/12, SURVIVANT FINITIONS TÉL) au GO, la touche NITRO de course remplace celle du départ dans la même image : sans fondu pendant 0,7 s (css/multi.css, body.mdSwap) */
+    { const av9=!!(avant&&D.prete); if(D._av9&&!av9){ document.body.classList.add('mdSwap'); clearTimeout(D._swT); D._swT=setTimeout(function(){ document.body.classList.remove('mdSwap'); },700); } D._av9=av9; }
     document.body.classList.toggle('mdCine',!!cine); document.body.classList.toggle('mdAvant',!!(avant&&D.prete));
     R.classList.toggle('cine',!!cine);
     /* les cartes de pilote, le titre, les coupes */
@@ -108559,6 +108596,24 @@ MULTI.D=(function(){
       for(const t of ['pointerup','pointercancel','pointerleave'])g.addEventListener(t,function(){ if(D.nTenu)D.nitro(false); }); }
   })();
 
+  /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « pourquoi les robots sont tout petits par rapport aux joueurs ? ») LA TAILLE DES CAISSES, en mètres du monde :
+     ma caisse et chaque autre (bot ou humain), pièces visibles seulement (ni lueur au sol, ni sprites, ni mandataires d'ombre), et l'échelle de leurs parents. */
+  window.dbgTailles=function(){
+    const B=new THREE.Box3(),b=new THREE.Box3(),s=new THREE.Vector3(),W=new THREE.Vector3(),I=new THREE.Matrix4(),M9=new THREE.Matrix4();
+    /* la boîte dans le repère de la caisse (sa racine sans son échelle) : ni la pente ni le cap ne la gonflent ; hautes = les pièces qui dépassent 2 m */
+    const taille=function(R){ B.makeEmpty(); R.updateMatrixWorld(true); R.getWorldScale(W); I.copy(R.matrixWorld).scale(new THREE.Vector3(1/W.x,1/W.y,1/W.z)).invert(); const hautes=[];
+      R.traverse(function(o){ if(!o.isMesh||o.isSprite)return; for(let p=o;p;p=p.parent)if(!p.visible&&p!==R)return; if(o.userData&&o.userData.mobaOmbre)return;
+        const m=o.material,m0=Array.isArray(m)?m[0]:m; if(m0&&(m0.blending===THREE.AdditiveBlending||m0.depthWrite===false&&m0.transparent))return;
+        if(!o.geometry.boundingBox)o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(M9.multiplyMatrices(I,o.matrixWorld)); B.union(b); if(b.max.y>2&&hautes.length<4)hautes.push((o.name||o.geometry.type)+'@'+b.max.y.toFixed(1)); });
+      if(B.isEmpty())return null; B.getSize(s);
+      /* à l'écran : la part de la largeur de l'écran qu'elle prend (ses 8 coins projetés), et sa distance à la caméra */
+      let x0=9,x1=-9,dv=null; if(R.visible!==false){ const P=new THREE.Vector3(); for(let k=0;k<8;k++){ P.set(k&1?B.max.x:B.min.x,k&2?B.max.y:B.min.y,k&4?B.max.z:B.min.z).applyMatrix4(R.matrixWorld.clone().scale(new THREE.Vector3(1/W.x,1/W.y,1/W.z))).project(camera); if(P.z<1){ x0=Math.min(x0,P.x); x1=Math.max(x1,P.x); } } dv=+camera.position.distanceTo(R.getWorldPosition(P)).toFixed(1); }
+      return {l:+s.z.toFixed(2),w:+s.x.toFixed(2),h:+s.y.toFixed(2),echMonde:+W.x.toFixed(3),hautes:hautes,ecran:x1>x0?+((Math.min(1,x1)-Math.max(-1,x0))/2).toFixed(3):0,dCam:dv}; };
+    const r={fov:+camera.fov.toFixed(1),aspect:+camera.aspect.toFixed(2),spect:!!(MULTI.spect&&MULTI.spect.id),suivi:MULTI.spect&&MULTI.spect.id||null,moi:{voiture:typeof equippedCar==='function'?equippedCar():null,t:taille(carGroup),fiche:(function(c){ return c?{l:c.l,w:c.w,h:c.h}:null; })(CARS[equippedCar()])},autres:[]};
+    for(const id in (MULTI.autres||{})){ const A=MULTI.autres[id]; if(!A||!A.maille)continue; const v=A.bot?D.voitureBot(id):A.voiture,c=CARS[v];
+      r.autres.push({id:id,bot:!!A.bot,voiture:v,nom:c&&c.name,vraie:!!A.pivot,t:taille(A.maille),fiche:c?{l:c.l,w:c.w,h:c.h}:null}); }
+    return r;
+  };
   window.dbgDepart=function(q){
     if(q==='route'){ const r=[]; try{ frameAt(0,F1); const t0=F1.t.clone(),p0=F1.p.clone(),n0=F1.n.clone();
       for(let k=0;k<=250;k+=25){ frameAt(k,F1); v1.copy(F1.t).addScaledVector(n0,-F1.t.dot(n0)).normalize(); v2.copy(t0).addScaledVector(n0,-t0.dot(n0)).normalize();
@@ -110249,7 +110304,10 @@ MULTI.choix=null;
   };
   window.dbgMuPhotos=function(){ return {file:PH.file.slice(),en:PH.en,permis:E.phPermis(),cache:Object.keys((typeof PHOTO!=='undefined'&&PHOTO.cache)||{}).length}; };
   /* la caisse d'un pilote : celle que le serveur donne (un bot de classe porte la sienne), sinon celle que multi-depart.js lui prête ; comme la grille du départ */
-  E.voitureJ=function(j){ try{ const v=j.bot&&MULTI.D&&MULTI.D.voitureBot?MULTI.D.voitureBot(j.id):j.voiture; return CARS[v]?v:0; }catch(e){ return 0; } };
+  /* (2026-12-13, SURVIVANT FINITIONS TÉL, VU au simulateur : ANAISGTR en voiture orange à la recherche, en combi au classement final) la voiture d'un bot se tire
+     sur sa CLASSE et son `alea` (MULTI.relireSalle, la même règle que la course et le podium). Pendant la recherche il n'est pas encore dans MULTI.autres :
+     D.voitureBot retombait sur le tirage de secours (le hachage de son id), une AUTRE voiture que celle qu'il conduit ensuite. */
+  E.voitureJ=function(j){ try{ const v=j.bot?((j.classe&&MULTI.voitureDeClasse)?MULTI.voitureDeClasse(j.classe,j.alea>>>0):(MULTI.D&&MULTI.D.voitureBot?MULTI.D.voitureBot(j.id):0)):j.voiture; return CARS[v]?v:0; }catch(e){ return 0; } };
   E.voitureId=function(id){
     const m=E.salle,j=m&&m.joueurs&&m.joueurs.find(function(x){ return x.id===id; }); if(j)return E.voitureJ(j);
     try{ const A=MULTI.autres&&MULTI.autres[id]; if(A)return A.bot&&MULTI.D?MULTI.D.voitureBot(id):(CARS[A.voiture]?A.voiture:0); }catch(e){}
@@ -110432,7 +110490,8 @@ MULTI.choix=null;
     return '<div class="muPl'+(m?' muMoi':'')+(m||o.rev||o.etat?' muCoin':'')+'" style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
       E.phHtml(v,E.couleurCar(v))+(m?'<span class="muToi">TOI</span>':o.rev?'<span class="muRev">REVANCHE !</span>':(o.etat||''))+
       '<span class="muPlNom"><span class="muPlP">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
-      (pg?'<span class="muPing" style="--pc:'+(pg<80?'#5ee37a':pg<150?'#ffd75e':'#ff4a64')+'">'+pg+' MS</span>':'')+blason(E.classeDe(j.id),1)+'</span></div>';
+      /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») le ping ne s'écrit plus que quand il gêne (150 ms et plus, en rouge) */
+      (pg>=150?'<span class="muPing" style="--pc:#ff4a64">'+pg+' MS</span>':'')+blason(E.classeDe(j.id),1)+'</span></div>';
   };
   /* les places se reposent UNE à UNE (seule celle qui change est refaite) : une arrivée claque sans que les autres cartes rejouent leur entrée ni perdent leur photo */
   E.poserPlaces=function(L,P){
@@ -110616,25 +110675,28 @@ MULTI.choix=null;
     if(moiDer&&dg&&E.derDit!==k){ E.derDit=k; E.annonce('TU ES DERNIER !',2600,'#ff4a64'); }
     /* (7) « TU N'ES PLUS DERNIER ! » quand je quitte la bombe, couperet en marche */
     /* (13/12/2026, intégration : VU au banc, « TU ES DERNIER / TU N'ES PLUS DERNIER » clignotait au coude à coude) on ne le dit qu'avec 6 m d'avance sur le nouveau dernier, et une fois toutes les 5 s */
-    if(E.etaitDer&&!moiDer&&!E.mort&&iMoi>=l.length-4&&l.length>1&&r!=null&&l[iMoi].d-l[l.length-1].d>=6&&n-(E.plusDerA||0)>5000){ E.plusDerA=n; E.annonce('TU N\'ES PLUS DERNIER !',2000,'#5ee37a'); MULTI.appel('plusDernier',null); }
-    if(moiDer&&r!=null)E.etaitDer=true; else if(!moiDer&&(n-(E.plusDerA||0)<=5000||r==null))E.etaitDer=false; /* on reste « dernier » tant que l'annonce n'a pas pu être faite */
+    /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») seulement quand la bombe approche (12 s et moins) : au départ, la tête de course change de main dix fois et l'annonce tombait pour rien */
+    const fen9=r!=null&&r<=12;
+    if(E.etaitDer&&fen9&&!moiDer&&!E.mort&&iMoi>=l.length-4&&l.length>1&&l[iMoi].d-l[l.length-1].d>=6&&n-(E.plusDerA||0)>5000){ E.plusDerA=n; E.annonce('TU N\'ES PLUS DERNIER !',2000,'#5ee37a'); MULTI.appel('plusDernier',null); }
+    if(moiDer&&fen9)E.etaitDer=true; else if(!fen9||(!moiDer&&n-(E.plusDerA||0)<=5000))E.etaitDer=false; /* on reste « dernier » tant que l'annonce n'a pas pu être faite */
     /* (7, 32) une place gagnée ou perdue : flèche, couleur, petit son (multi-sons.js : 'place') ; un rival devant qui tombe compte aussi */
     if(iMoi>=0&&!E.mort){
       /* un saut de plus de 3 places (la grille qui se lance, une réapparition, un recalage réseau) n'est pas annoncé ; une annonce toutes les 1,5 s au plus */
       if(E.iMoi!=null&&iMoi!==E.iMoi&&Math.abs(E.iMoi-iMoi)<=3&&n-(E.placeA||0)>3000&&MULTI.course&&MULTI.course.t0&&MULTI.heure()-MULTI.course.t0>8000){ /* (intégration, VU au banc) 3 s entre deux annonces, et rien pendant le départ groupé */ const g=E.iMoi-iMoi; E.placeA=n; E.placeFx={sens:g>0?1:-1,fin:n+900};
-        E.annonce((g>0?'+':'-')+Math.abs(g)+' PLACE'+(Math.abs(g)>1?'S':'')+' · '+E.rang(iMoi+1),1500,g>0?'#5ee37a':'#ff8a9c',g>0?'haut':'bas'); MULTI.appel('place',g); E.hudCle=''; }
+        /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») plus de « +1 PLACE · 3e » au fil : le petit son reste */ MULTI.appel('place',g); E.hudCle=''; }
       E.iMoi=iMoi;
     }
     /* (43) la NITRO DE SURVIE : je porte la bombe à 15 s ou moins, une fois par explosion (multi-coeur.js) */
     if(moiDer&&r!=null&&r<=15&&E.nitroK!==k){ E.nitroK=k; if(MULTI.nitroSurvie&&MULTI.nitroSurvie())E.annonce('NITRO DE SURVIE !',1800,'#5ee6ff'); }
     /* (33) le DUEL FINAL (2 en vie), puis la dernière explosion, celle qui désigne le survivant (intégration, VU au banc : elle s'annonçait à 3 en vie, une explosion trop tôt) */
-    if(l.length===2&&r!=null&&r<=10&&E.derniereK!==k&&E.total>2){ E.derniereK=k; E.annonce('DERNIERE EXPLOSION !',2600,'#ffd75e'); }
+    /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») « DERNIERE EXPLOSION ! » retirée : DUEL FINAL (en grand) et « DUEL » dans la tête le disent déjà */
     if(duel&&!E.duelDit){ E.duelDit=true; E.grand('DUEL FINAL','#ffd75e'); MULTI.appel('duel',l.map(function(x){ return x.id; })); }
     /* (36) celui qui me colle : une flèche en bas de l'écran, son nom et l'écart, sous 30 m */
     E.derriere(l,iMoi);
     E.calerCarte();
   };
   E.derriere=function(l,iMoi){
+    if(!E.POURSUIVANT){ const D0=el('muDerr'); if(D0&&D0._t){ D0._t=''; D0.innerHTML=''; D0.classList.remove('on'); } return; } /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») « ▼ NOM · 26 M » sous ma caisse retiré (E.POURSUIVANT=true le remet) */
     let D=el('muDerr'); if(!D){ D=document.createElement('div'); D.id='muDerr'; D.className='muDerr'; R.appendChild(D); }
     let t='',c='#fff';
     if(iMoi>=0&&iMoi<l.length-1&&!E.mort){ const x=l[iMoi+1],g=l[iMoi].d-x.d; if(g>=0&&g<30){ c=E.couleur(x.id); t=pix('bas',c,2)+ecp(E.nom(x.id)+' · '+Math.max(1,Math.round(g))+' M',c); } }
@@ -110815,10 +110877,10 @@ MULTI.choix=null;
     else{
       /* (29, 31) la ligne du fil dit comment : EXPLOSE (rouge), SORTI PAR X (or), TOMBE (gris), ABANDON / COUPE (violet) */
       const nm=E.nom(m.id),c=m.cause,par=m.par?(m.par===moi?'TOI':E.nom(m.par)):'';
-      if(par&&c!=='couperet')E.annonce(nm+' SORTI PAR '+par,2800,'#ffd75e');
-      else if(c==='couperet')E.annonce(nm+' EXPLOSE',2800,'#ff4a64','bombe');
-      else if(c==='abandon'||c==='inactif'||c==='coupe'||c==='deconnexion')E.annonce(nm+(c==='abandon'?' ABANDONNE':' A QUITTE'),2600,'#b58cff');
-      else E.annonce(nm+' TOMBE',2400,'#9aa3c7');
+      /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») au fil, seulement l'EXPLOSION (la règle du mode) et celui que TU as sorti ; les chutes, abandons et départs des autres ne s'écrivent plus
+         (« n / 8 EN VIE » baisse, et dans la fenêtre du danger le classement montre son nom barré) */
+      if(c==='couperet')E.annonce(nm+' EXPLOSE',2800,'#ff4a64','bombe');
+      else if(m.par&&m.par===moi)E.annonce(nm+' SORTI PAR TOI',2800,'#ffd75e');
       if(E.ouvert==='muFin'&&MULTI.on)E.attenteFin();
     }
     E.vie();
@@ -110874,7 +110936,7 @@ MULTI.choix=null;
     const loin=!!(A&&!A.vu),Lo=el('muLoin');
     if(Lo.hidden===loin)Lo.hidden=!loin;
     /* (13/12/2026, pistes SURVIVANT 48 : « une vue classement animée au lieu de l'image figée ») trop loin pour être vu : le classement en direct, les mètres de chacun */
-    if(loin){ const h=ecp(E.nom(A.id)+' EST TROP LOIN DEVANT','#fff')+'<div class="muLoinCl">'+l.slice(0,4).map(function(X,j){ return '<div>'+ecp((j+1)+'. '+E.nom(X.id)+' · '+Math.max(0,Math.round(MULTI.distDe(X)))+' M',E.couleur(X.id))+'</div>'; }).join('')+'</div>'+ecp('LA COURSE CONTINUE','#c9bdf0');
+    if(loin){ const h=ecp(E.nom(A.id)+(i===0?' EST TROP LOIN DEVANT':' EST HORS DE VUE'),'#fff') /* (13/12, SURVIVANT FINITIONS TÉL, VU au banc : « INVITE EST TROP LOIN DEVANT » pour le 7e) « devant » pour le premier seulement */+'<div class="muLoinCl">'+l.slice(0,4).map(function(X,j){ return '<div>'+ecp((j+1)+'. '+E.nom(X.id)+' · '+Math.max(0,Math.round(MULTI.distDe(X)))+' M',E.couleur(X.id))+'</div>'; }).join('')+'</div>'+ecp('LA COURSE CONTINUE','#c9bdf0');
       if(Lo._h!==h){ Lo._h=h; Lo.innerHTML=h; } }
     const Nv=el('muSpectNouv'); if(Nv)Nv.hidden=!E.classee;
   };
@@ -110884,6 +110946,7 @@ MULTI.choix=null;
   (function(){ try{ const Q=el('muSpectQuit'); if(!Q||el('muSpectNouv'))return; const b=document.createElement('button'); b.className='pbtn wide pb-gold'; b.id='muSpectNouv'; b.textContent='NOUVELLE PARTIE'; b.hidden=true; Q.parentNode.insertBefore(b,Q); }catch(e){} })();
   /* ===== CE QUI ARRIVE EN COURSE, DANS LE FIL (13/12/2026, pistes SURVIVANT 30, 45, 42, 23) ===== */
   E.bandeauChoc=function(d){
+    if(!E.FIL_CHOCS)return; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») les chocs ne s'écrivent plus (on les sent : secousse, son) ; E.FIL_CHOCS=true les remet */
     if(!d||!d.avec||E.mort||!MULTI.on)return; const n=Date.now(); if(n-(E.chocA||0)<1500&&E.chocAvec===d.avec)return; E.chocA=n; E.chocAvec=d.avec;
     const nm=E.nom(d.avec),c=E.couleur(d.avec);
     const t=d.genre==='belier'?(d.role==='frappe'?'COUP DE BELIER SUR '+nm:nm+' T\'A ENVOYE VOLER'):d.role==='frappee'?nm+' T\'A PERCUTE':d.role==='frappe'?'TU AS PERCUTE '+nm:'COUP D\'EPAULE · '+nm;
@@ -110891,8 +110954,8 @@ MULTI.choix=null;
   };
   MULTI.sur.choc=(function(av){ return function(d){ if(typeof av==='function')try{ av(d); }catch(e){} try{ E.bandeauChoc(d); }catch(e){} }; })(MULTI.sur.choc);
   MULTI.sur.chanceMu=function(){ E.annonce('SECONDE CHANCE !',2400,'#5ee6ff'); };
-  MULTI.sur.aspiration=function(id){ const n=Date.now(); if(n-(E.aspA||0)<6000)return; E.aspA=n; E.annonce('ASPIRATION · '+E.nom(id),1100,'#9fe8ff'); };
-  MULTI.sur.lienPilote=function(m){ if(!m||!MULTI.on)return; const A=MULTI.autres[m.id]; if(!A||!A.vivant)return; E.hudCle=''; E.annonce(E.nom(m.id)+(m.ok?' EST REVENU':' : CONNEXION PERDUE'),2200,m.ok?'#9fe8ff':'#b58cff'); };
+  MULTI.sur.aspiration=function(id){ /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») « ASPIRATION · NOM » ne s'écrit plus */ };
+  MULTI.sur.lienPilote=function(m){ if(!m||!MULTI.on)return; const A=MULTI.autres[m.id]; if(!A||!A.vivant)return; E.hudCle=''; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») plus de « CONNEXION PERDUE / EST REVENU » au fil : l'icône de lien coupé reste sur sa ligne du classement */ };
   E.spectPas=function(s){ MULTI.spectSuivre(s); el('muLoin').hidden=true; E.spectTexte(); };
 
   /* ===== L'ESSAI EN UN CLIC (2026-12-12, Sacha : « une page avec un bouton pour voir palier 1, palier 2, palier 3 et voir comment ça se lance à chaque fois ») =====

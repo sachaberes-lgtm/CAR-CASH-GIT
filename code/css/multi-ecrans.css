@@ -660,4 +660,9 @@ body.touch #multi .muTouche{display:none}
   #multi .muSpectT>#muSpectNouv{flex:1.45 1 0}
   #multi .muSpectT>#muSpectNouv .pxi{display:none}
 }
+/* ===== LE SURVIVANT ÉPURÉ (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, il se passe beaucoup de trucs, beaucoup d'informations à l'écran, essaie de simplifier tout ça ») =====
+   Retirés, rien d'ajouté : les huit cases à côté du chrono de la recherche (« 7 / 8 » le dit déjà) ; « 8 PILOTES » au-dessus du classement final (huit lignes
+   le disent) ; le blason de chaque pilote sur les lignes du classement final (ta classe reste en tête du résultat et sur ta jauge). */
+#multi .muCases,#multi #muClN{display:none}
+#multi #muClassement .muLg>.muBl{display:none}
 </style>

@@ -753,7 +753,12 @@ MULTI.D=(function(){
 
   /* ----- les étiquettes au-dessus des autres : pseudo à leur couleur, BOT en petit ----- */
   D.etiq={};
-  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0,colR=null,colRA=-1e9;
+  const EQ=[],POSES=[]; let feuxR=null,feuxRA=0,colR=null,colRA=-1e9,moiR=null;
+  /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») le cadre de MA voiture à l'écran (sa boîte de fiche : largeur, 1,6 m de haut, longueur, posée sous carGroup), relu 2,5 fois par seconde avec la colonne */
+  const CM={p:null};
+  D.cadreMoi=function(W,H){ try{ if(!carGroup||!carGroup.visible)return null; const f=CARS[level]||CARS[0]||{},w=(f.w||1.9)/2,l=(f.l||4.2)/2; if(!CM.p)CM.p=new THREE.Vector3(); carGroup.updateMatrixWorld();
+      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(let k=0;k<8;k++){ CM.p.set(k&1?w:-w,k&2?1.6:0,k&4?l:-l).applyMatrix4(carGroup.matrixWorld).project(camera); if(CM.p.z>=1)return null; const x=(CM.p.x+1)/2*W,y=(1-CM.p.y)/2*H; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+      return [x0,y0,x1,y1]; }catch(e){ return null; } };
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
     const W=innerWidth,H=innerHeight, cache=D.cine||!D.prete; /* ni pendant les plans, ni sous l'écran de chargement */
@@ -762,7 +767,7 @@ MULTI.D=(function(){
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); const sm=document.createElement('small'); e.appendChild(sm); e._m=''; if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
       const nom=A.bot?D.nom(id,A.pseudo||'?'):(A.pseudo||'?'); if(e._t!==nom){ e._t=nom; e.firstChild.textContent=nom; e._w=0; }
       /* (2026-12-12, Sacha : « un compteur de mètre en petit à côté du pseudo ») sa distance (MULTI.distDe, la même qu'au classement) ; la largeur se remesure quand le nombre de chiffres change */
-      const mn=Math.max(0,Math.round(MULTI.distDe(A))); if(e._mn!==mn){ e._mn=mn; const mt=mn+' M'; if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; } /* (13/12, optimisation multi mobile) le nombre comparé d'abord : plus de chaîne neuve par étiquette et par image */
+      const mn=Math.max(0,Math.round(MULTI.distDe(A))); if(e._mn!==mn){ e._mn=mn; const mt=mn>0?mn+' M':''; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») « 0 M » sur la grille ne dit rien : le compteur paraît au premier mètre */ if(e._m.length!==mt.length)e._w=0; e._m=mt; e.children[1].textContent=mt; } /* (13/12, optimisation multi mobile) le nombre comparé d'abord : plus de chaîne neuve par étiquette et par image */
       const M=A.maille; let vu=!!(M&&M.visible&&!cache&&A.vivant!==false); e._pt=false;
       if(vu){ v3.set(0,2.7,0).applyQuaternion(M.quaternion).add(M.position); const loin=camera.position.distanceTo(v3); v3.project(camera);
         const ecran=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1;
@@ -778,13 +783,14 @@ MULTI.D=(function(){
     if(fx){ const n=performance.now(); if(!feuxR||n-feuxRA>400){ feuxR=el('mdFeux').getBoundingClientRect(); feuxRA=n; } }
     /* (2026-12-12 nuit, vu au contrôle téléphone : « EVAN_35 134 M » posé sur la ligne 6 de la colonne, les mètres du classement cachés) la colonne de course
        (#muCourse, en haut à gauche) est un obstacle comme les feux : l'étiquette monte, et sans place s'efface. Relue 2,5 fois par seconde. */
-    { const n=performance.now(); if(n-colRA>400){ colRA=n; const C=el('muCourse'); const r=C&&C.offsetParent!==null?C.getBoundingClientRect():null; colR=r&&r.width>0&&r.height>0?r:null; } }
+    { const n=performance.now(); if(n-colRA>400){ colRA=n; const C=el('muCourse'); const r=C&&C.offsetParent!==null?C.getBoundingClientRect():null; colR=r&&r.width>0&&r.height>0?r:null; moiR=D.cadreMoi(W,H); } }
     for(let q=0;q<EQ.length;q++){ const e=EQ[q];
       if(!e._w){ if(e._v!==true){ e.style.display=''; e._v=true; } e._w=e.offsetWidth||80; e._h=e.offsetHeight||18; }
       let ok=false,y=e._y;
       for(let k=0;k<3&&!ok;k++){ const x0=e._x-e._w/2-3,x1=e._x+e._w/2+3,y0=y-e._h-2,y1=y+1; ok=true;
         if(fx&&x1>feuxR.left&&x0<feuxR.right&&y1>feuxR.top&&y0<feuxR.bottom+18)ok=false;
         if(ok&&colR&&x1>colR.left&&x0<colR.right+4&&y1>colR.top&&y0<colR.bottom+4)ok=false;
+        if(ok&&moiR&&e._x>moiR[0]&&e._x<moiR[2]&&e._y>moiR[1]&&e._y<moiR[3])ok=false; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») sa caisse est cachée derrière la mienne : pas d'étiquette sur ma voiture */
         for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
       if(ok){ const xr=Math.round(e._x),yr=Math.round(y); if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?((140-e._d)/50).toFixed(2):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
@@ -794,6 +800,7 @@ MULTI.D=(function(){
        le remplace ; au-delà de 140 m, ou quand elle n'a pas trouvé de place, le point reste. Il ne se pose pas sur la colonne de course. */
     for(const id in D.etiq){ const e=D.etiq[id]; let on=!!(e._pt&&!e._v&&MULTI.autres[id]);
       if(on&&colR&&e._x>colR.left-6&&e._x<colR.right+6&&e._y>colR.top-6&&e._y<colR.bottom+6)on=false;
+      if(on&&moiR&&e._x>moiR[0]&&e._x<moiR[2]&&e._y>moiR[1]&&e._y<moiR[3])on=false; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») ni de point de couleur sur ma voiture */
       for(let j=0;on&&j<POSES.length;j+=4)if(e._x>POSES[j]-5&&e._x<POSES[j+1]+5&&e._y>POSES[j+2]-2&&e._y<POSES[j+3]+12)on=false; /* jamais sur une étiquette posée (vu au contrôle : « W■SSIMYT ») */
       if(on&&!e._p){ const p=e._p=document.createElement('i'); p.className='mdPt'; p.style.background=e._c||'#ff3ec8'; box.appendChild(p); p._v=true; }
       if(!e._p)continue;
@@ -815,6 +822,8 @@ MULTI.D=(function(){
   };
   D.hud=function(h,t0,f,now,avant,cine){
     const R=el('muDepart'); if(!R||R.hidden)return;
+    /* (13/12, SURVIVANT FINITIONS TÉL) au GO, la touche NITRO de course remplace celle du départ dans la même image : sans fondu pendant 0,7 s (css/multi.css, body.mdSwap) */
+    { const av9=!!(avant&&D.prete); if(D._av9&&!av9){ document.body.classList.add('mdSwap'); clearTimeout(D._swT); D._swT=setTimeout(function(){ document.body.classList.remove('mdSwap'); },700); } D._av9=av9; }
     document.body.classList.toggle('mdCine',!!cine); document.body.classList.toggle('mdAvant',!!(avant&&D.prete));
     R.classList.toggle('cine',!!cine);
     /* les cartes de pilote, le titre, les coupes */
@@ -888,6 +897,24 @@ MULTI.D=(function(){
       for(const t of ['pointerup','pointercancel','pointerleave'])g.addEventListener(t,function(){ if(D.nTenu)D.nitro(false); }); }
   })();
 
+  /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « pourquoi les robots sont tout petits par rapport aux joueurs ? ») LA TAILLE DES CAISSES, en mètres du monde :
+     ma caisse et chaque autre (bot ou humain), pièces visibles seulement (ni lueur au sol, ni sprites, ni mandataires d'ombre), et l'échelle de leurs parents. */
+  window.dbgTailles=function(){
+    const B=new THREE.Box3(),b=new THREE.Box3(),s=new THREE.Vector3(),W=new THREE.Vector3(),I=new THREE.Matrix4(),M9=new THREE.Matrix4();
+    /* la boîte dans le repère de la caisse (sa racine sans son échelle) : ni la pente ni le cap ne la gonflent ; hautes = les pièces qui dépassent 2 m */
+    const taille=function(R){ B.makeEmpty(); R.updateMatrixWorld(true); R.getWorldScale(W); I.copy(R.matrixWorld).scale(new THREE.Vector3(1/W.x,1/W.y,1/W.z)).invert(); const hautes=[];
+      R.traverse(function(o){ if(!o.isMesh||o.isSprite)return; for(let p=o;p;p=p.parent)if(!p.visible&&p!==R)return; if(o.userData&&o.userData.mobaOmbre)return;
+        const m=o.material,m0=Array.isArray(m)?m[0]:m; if(m0&&(m0.blending===THREE.AdditiveBlending||m0.depthWrite===false&&m0.transparent))return;
+        if(!o.geometry.boundingBox)o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(M9.multiplyMatrices(I,o.matrixWorld)); B.union(b); if(b.max.y>2&&hautes.length<4)hautes.push((o.name||o.geometry.type)+'@'+b.max.y.toFixed(1)); });
+      if(B.isEmpty())return null; B.getSize(s);
+      /* à l'écran : la part de la largeur de l'écran qu'elle prend (ses 8 coins projetés), et sa distance à la caméra */
+      let x0=9,x1=-9,dv=null; if(R.visible!==false){ const P=new THREE.Vector3(); for(let k=0;k<8;k++){ P.set(k&1?B.max.x:B.min.x,k&2?B.max.y:B.min.y,k&4?B.max.z:B.min.z).applyMatrix4(R.matrixWorld.clone().scale(new THREE.Vector3(1/W.x,1/W.y,1/W.z))).project(camera); if(P.z<1){ x0=Math.min(x0,P.x); x1=Math.max(x1,P.x); } } dv=+camera.position.distanceTo(R.getWorldPosition(P)).toFixed(1); }
+      return {l:+s.z.toFixed(2),w:+s.x.toFixed(2),h:+s.y.toFixed(2),echMonde:+W.x.toFixed(3),hautes:hautes,ecran:x1>x0?+((Math.min(1,x1)-Math.max(-1,x0))/2).toFixed(3):0,dCam:dv}; };
+    const r={fov:+camera.fov.toFixed(1),aspect:+camera.aspect.toFixed(2),spect:!!(MULTI.spect&&MULTI.spect.id),suivi:MULTI.spect&&MULTI.spect.id||null,moi:{voiture:typeof equippedCar==='function'?equippedCar():null,t:taille(carGroup),fiche:(function(c){ return c?{l:c.l,w:c.w,h:c.h}:null; })(CARS[equippedCar()])},autres:[]};
+    for(const id in (MULTI.autres||{})){ const A=MULTI.autres[id]; if(!A||!A.maille)continue; const v=A.bot?D.voitureBot(id):A.voiture,c=CARS[v];
+      r.autres.push({id:id,bot:!!A.bot,voiture:v,nom:c&&c.name,vraie:!!A.pivot,t:taille(A.maille),fiche:c?{l:c.l,w:c.w,h:c.h}:null}); }
+    return r;
+  };
   window.dbgDepart=function(q){
     if(q==='route'){ const r=[]; try{ frameAt(0,F1); const t0=F1.t.clone(),p0=F1.p.clone(),n0=F1.n.clone();
       for(let k=0;k<=250;k+=25){ frameAt(k,F1); v1.copy(F1.t).addScaledVector(n0,-F1.t.dot(n0)).normalize(); v2.copy(t0).addScaledVector(n0,-t0.dot(n0)).normalize();

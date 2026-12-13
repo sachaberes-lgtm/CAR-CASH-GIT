@@ -8,6 +8,35 @@ Branche `verif-multi-mobile`, partie d'`origin/main` 5bce81f6d (v1724). **Rien n
 `serveur-public`, rien n'est envoyé à Apple, `MARKETING_VERSION` (1.1.0) et le numéro de build (134) sont inchangés.
 ⚠ Le build installé = `main` + ces correctifs, **sans** la branche `pistes-design-survivant` (18 commits non fusionnés, pas touchée).
 
+## DEUX NITRO, BOTS « TOUT PETITS », ÉCRAN ÉPURÉ (13/12 au soir, branche `survivant-finitions-tel`, v1733, PAS sur `main`)
+
+`main` = 06f5638f2 (v1732) poussé sur le « push sur main » de Sacha. Ce qui suit est sur la branche seulement : un NOUVEAU oui de Sacha est
+nécessaire pour le pousser sur `main`.
+- **Deux boutons NITRO au départ** (« le bouton nitro pour faire une figure par-dessus un autre bouton nitro ») : MESURÉ au banc (au 4e feu,
+  `#mdGaz` du départ et `#tNitro` de la course visibles ensemble, décalés de 8 px). La règle `body.mdAvant #touchCtl{opacity:0}` perdait contre
+  `body.touch.play #touchCtl{opacity:1}`. Corrigé (`css/multi.css`) : celui du départ jusqu'au GO, celui de la course après, échangés dans la
+  même image sans fondu (`body.mdSwap`, `multi-depart.js`). Banc : un seul bouton à chaque relevé, 17 relevés sur 100 ms autour du GO, aucun vide.
+- **Bots « tout petits »** : MESURÉ (`dbgTailles()`, la boîte de chaque caisse dans son propre repère) : toutes les caisses ont la longueur de
+  leur fiche, la mienne comme celles des bots (aucune échelle dans le multi). Ce qui les rapetissait : la CAMÉRA. En course, ma caisse est à
+  ~6,5 m de la caméra et prend ~50 % de la largeur (portrait, champ 106-120°) ; les bots sont 25 à 300 m devant (1 à 6 %). En spectateur, la
+  voiture regardée était filmée de 11 m derrière + 4,2 m au-dessus (jamais moins de 9 m) : deux à trois fois plus petite que la mienne en course.
+  Corrigé (`multi-coeur.js`, `MULTI.camSpect`) : le spectateur prend le cadrage de la course, calculé sur la longueur et la hauteur de la voiture
+  suivie ; elle n'est plus jamais cachée par `MULTI.PRES` (caisse à moins de 5 m de la caméra). En course, rien n'est grossi : ce serait mentir
+  sur leur taille.
+- **Voitures des bots à la recherche** (VU au simulateur : ANAISGTR en voiture orange à la recherche, en combi au classement) : pendant la
+  recherche, `D.voitureBot` retombait sur le tirage de secours. `E.voitureJ` tire maintenant par classe + `alea`, comme la course et le podium.
+- **Écran épuré**, écran par écran (rien d'ajouté) :
+  · RECHERCHE : le ping de chaque carte ne s'écrit plus que s'il gêne (150 ms et plus, rouge) ; les 8 cases à côté du chrono retirées (« 7 / 8 »).
+  · GRILLE : plus de « 0 M » à côté des pseudos (le compteur paraît au premier mètre).
+  · COURSE : au fil, plus que l'essentiel (TU ES DERNIER, NITRO DE SURVIE, X EXPLOSE, X SORTI PAR TOI, SECONDE CHANCE, les pouvoirs) ; retirés :
+    « +1 PLACE · 3e » (le petit son reste), DERNIÈRE EXPLOSION (DUEL FINAL le dit), les chocs (COUP D'ÉPAULE, T'A PERCUTÉ…), ASPIRATION,
+    CONNEXION PERDUE / EST REVENU, TOMBE / ABANDONNE / A QUITTÉ des autres ; « TU N'ES PLUS DERNIER » seulement dans les 12 s avant une
+    explosion ; plus de « ▼ NOM · 26 M » sous ma caisse (`E.POURSUIVANT=true` le remet) ; plus d'étiquette ni de point de couleur posés SUR
+    ma voiture (une caisse cachée derrière elle).
+  · ÉLIMINÉ : seul à l'écran (la jauge de nitro, l'argent, le bouton de pouvoir et le ⏸ partent).
+  · FIN : plus de blason sur chaque ligne du classement (ta classe reste en tête et sur ta jauge), plus de « 8 PILOTES ».
+  · Gardés : feux, compte à rebours, « n / 8 EN VIE », classement en danger, étiquettes des autres (pseudo + mètres, demande de Sacha du 12/12).
+
 ## FINITIONS DU SURVIVANT AU TÉLÉPHONE (13/12 au soir, branche `survivant-finitions-tel`, v1732)
 
 Retour de Sacha sur l'iPhone (v1731) : feu « jaune » visible trop tôt, classement en course trop gros, « plein de petits bugs », puis
