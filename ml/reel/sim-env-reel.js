@@ -15,7 +15,16 @@ const PORTES='window.__EV=function(e){return eval(e);};\nwindow.__TRK=function()
    projection (vrai navigateur) s'y recale. Tant que personne ne l'appelle, la suite tiree est exactement celle d'avant. */
 const SEED_CODE=n=>'(function(a){Math.random=function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};Math.random.__etat=function(v){if(v!==undefined)a=v|0;return a|0;};})('+(n|0)+')';
 /* graineChargement (2026-11-22) : le hasard du CHARGEMENT (decors, boutique du jour...) est tire lui aussi d'une graine fixe : deux processus = le meme jeu */
-function loadGame(search,graineChargement){
+/* ===== LE TEMPS REEL, POUR LES CLIENTS DU MULTI (2026-12-13, session REPARER LE BANC : « le banc sans ecran casse les tests multi regles,
+   clients-reels et lien-muet ») =====
+   L'horloge virtuelle (ci-dessous) est faite pour les bots : meme graine = meme course. Un client du multi (serveur-multi/tests/client-reel.cjs)
+   joue au contraire EN TEMPS REEL contre un vrai serveur : sa prise, son ping, sa veille du lien, son « je suis charge » et ses horloges calees
+   sur celle du serveur passent par setTimeout et Date. Avec l'horloge virtuelle, ces minuteries ne partaient plus avant le depart (personne
+   n'appelait tick) et Date vivait au 22/11/2026 : le client ne disait jamais « charge », le serveur l'eliminait et finissait la salle sans lui.
+   `opts.tempsReel` rend au jeu les minuteries et la Date de Node, comme avant le 22/11. Sans l'option : RIEN ne change (les bots, leurs
+   empreintes et leurs rejeux restent au bit pres). requestAnimationFrame reste la porte virtuelle du portail (jeu-reel.js). */
+function loadGame(search,graineChargement,opts){
+  const REEL=!!(opts&&opts.tempsReel);
   const html=fs.readFileSync(path.join(__dirname,'..','..','VERSION PRINCIPALE','index.html'),'utf8');
   const blocks=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
   const code=blocks.find(b=>b.includes('survTick')&&b.includes('buildTrack'));
@@ -76,6 +85,8 @@ function loadGame(search,graineChargement){
   const vPose=(f,ms,a,rep)=>{ if(typeof f!=='function') return 0; ms=Math.max(0,+ms||0); const id=TIM.id++; TIM.q.push({id:id,f:f,a:a,ms:rep?Math.max(ms,1000/60):ms,t:CLK.t+ms,rep:rep}); return id; };
   const vSetTimeout=(f,ms,...a)=>vPose(f,ms,a,false), vSetInterval=(f,ms,...a)=>vPose(f,ms,a,true);
   const vClear=id=>{ const i=TIM.q.findIndex(x=>x.id===id); if(i>=0) TIM.q.splice(i,1); };
+  /* (2026-12-13) ce que le jeu recoit : les minuteries et la Date virtuelles, ou celles de Node en temps reel (opts.tempsReel, voir loadGame) */
+  const jSetTimeout=REEL?setTimeout:vSetTimeout, jSetInterval=REEL?setInterval:vSetInterval, jClearTimeout=REEL?clearTimeout:vClear, jClearInterval=REEL?clearInterval:vClear, JDate=REEL?Date:VDate;
   /* une minuterie posee PENDANT ce tick (une chaine setTimeout(f,0) qui se relance) attend l'image suivante : sinon elle tournait
      des milliers de fois dans la meme image (MESURE : 60 images en 86 s). Un navigateur ne la passe que quelques fois par image. */
   function tick(){ const id0=TIM.id; for(let n=0;n<5000;n++){ let b=null; for(const x of TIM.q) if(x.t<=CLK.t&&x.id<id0&&(!b||x.t<b.t||(x.t===b.t&&x.id<b.id))) b=x; if(!b) return;
@@ -96,7 +107,7 @@ function loadGame(search,graineChargement){
     location:{search:'?train=1&sim=1',href:'http://localhost/train.html?train=1&sim=1'},
     navigator:{hardwareConcurrency:8,maxTouchPoints:0,userAgent:'sim'},
     AudioContext:function(){return{currentTime:0,state:'running',createGain(){return fakeNode();},createOscillator(){return fakeNode();},createBufferSource(){return fakeNode();},createDelay(){return fakeNode();},createFilter(){return fakeNode();},createPanner(){return fakeNode();},createStereoPanner(){return fakeNode();},createAnalyser(){return fakeNode();},createConvolver(){return fakeNode();},createBuffer(){return{getChannelData(){return new Float32Array(2);}};},destination:fakeNode(),resume(){return Promise.resolve();}};},
-    setTimeout:vSetTimeout,clearTimeout:vClear,setInterval:vSetInterval,clearInterval:vClear,
+    setTimeout:jSetTimeout,clearTimeout:jClearTimeout,setInterval:jSetInterval,clearInterval:jClearInterval,
     performance:{now:()=>CLK.t,mark(){},measure(){},timeOrigin:0},
     requestIdleCallback(){return 0;},cancelIdleCallback(){},
     scrollTo(){},alert(){},confirm(){return true;},prompt(){return null;},
@@ -113,11 +124,11 @@ function loadGame(search,graineChargement){
 
   // ---------- contexte ----------
   const sandbox={
-    console,THREE,Math:Object.create(Math)/* (2026-11-22) le jeu a SON Math : la graine ne se partage plus avec three.js (4 tirages par objet cree, pour ses identifiants) */,JSON,Date:VDate,Array,Object,String,Number,Boolean,
+    console,THREE,Math:Object.create(Math)/* (2026-11-22) le jeu a SON Math : la graine ne se partage plus avec three.js (4 tirages par objet cree, pour ses identifiants) */,JSON,Date:JDate,Array,Object,String,Number,Boolean,
     Promise,RegExp,Error,Uint8Array,Uint16Array,Uint32Array,Int8Array,Int16Array,Int32Array,
     Float32Array,Float64Array,ArrayBuffer,Map,Set,WeakMap,WeakSet,Symbol,Proxy,Reflect,
     parseInt,parseFloat,isNaN,isFinite,encodeURIComponent,decodeURIComponent,encodeURI,decodeURI,
-    TextDecoder,TextEncoder,setTimeout:vSetTimeout,clearTimeout:vClear,setInterval:vSetInterval,clearInterval:vClear,queueMicrotask,
+    TextDecoder,TextEncoder,setTimeout:jSetTimeout,clearTimeout:jClearTimeout,setInterval:jSetInterval,clearInterval:jClearInterval,queueMicrotask,
     document:documentStub,window:windowStub,navigator:windowStub.navigator,
     innerWidth:1280,innerHeight:720,devicePixelRatio:1,screen:{width:1280,height:720},
     localStorage:{getItem(){return null;},setItem(){},removeItem(){}},
@@ -179,7 +190,7 @@ function loadGame(search,graineChargement){
   if(!sandbox['Image']) sandbox['Image']=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:(typeof k==='symbol'?undefined:t[k]||function(){return{};}),construct:()=>({observe(){},disconnect(){}}),apply:()=>({})});
   if(!sandbox['NodeFilter']) sandbox['NodeFilter']=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:(typeof k==='symbol'?undefined:t[k]||function(){return{};}),construct:()=>({observe(){},disconnect(){}}),apply:()=>({})});
   if(!sandbox.getComputedStyle) sandbox.getComputedStyle=()=>new Proxy({},{get:(t,k)=>k==='getPropertyValue'?()=>'':''});
-  if(!sandbox.requestIdleCallback) sandbox.requestIdleCallback=f=>vSetTimeout(f,0);
+  if(!sandbox.requestIdleCallback) sandbox.requestIdleCallback=f=>jSetTimeout(f,0);
   vm.createContext(sandbox);
   vm.runInContext(SEED_CODE(graineChargement==null?1:graineChargement),sandbox);
   try{

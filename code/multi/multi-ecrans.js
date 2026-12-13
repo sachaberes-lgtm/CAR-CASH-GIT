@@ -946,7 +946,7 @@ MULTI.choix=null;
   E.spectTexte=function(){
     const moi=MULTI.moi&&MULTI.moi.id,mien=E.sortis.find(function(s){ return s.id===moi; }),l=MULTI.suivables();
     const S=MULTI.spect,i=S?l.findIndex(function(A){ return A.id===S.id; }):-1,A=i<0?null:l[i];
-    { const h9=mien?'TA PLACE : <span style="color:#ffd75e">'+E.rang(mien.rang)+'</span> SUR '+E.total:'EN VIE : '+E.vivants+' / '+E.total; if(E._spectS!==h9){ E._spectS=h9; el('muSpectS').innerHTML=h9; } } /* (2026-12-13, optimisation multi mobile) seulement quand il change */
+    { const h9=mien?'TA PLACE : <span style="color:#ffd75e">'+E.rang(mien.rang)+'</span> SUR '+E.total:'EN VIE : '+E.vivants+' / '+E.total; if(E._spectS!==h9){ E._spectS=h9; el('muSpectS').innerHTML=h9; } } /* (2026-12-13, optimisation multi mobile) seulement quand il change ; (13/12, MULTI ESTHÉTIQUE) « TA PLACE » est dans l'étiquette du haut, au fond opaque : lisible sur le ciel clair sans la plaque de main (sa classe .muPl est celle des cartes de pilotes) */
     const N=el('muSpectNom'),cS=A?E.couleur(A.id):'#00eaff'; if(N._c!==cS){ N._c=cS; N.parentNode.style.setProperty('--tc',cS); } texte(N,A?E.nom(A.id)+' · '+E.rang(i+1):'...');
     const loin=!!(A&&!A.vu),Lo=el('muLoin');
     if(Lo.hidden===loin)Lo.hidden=!loin;

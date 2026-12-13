@@ -1,6 +1,6 @@
 # Passation — le mode multi (SURVIVANT) à la hauteur du jeu (13/12/2026)
 
-Branche : `multi-esthetique` (poussée sur GitHub, **pas sur main**). Base : `origin/main` v1725 fusionné (aucun conflit) → v1726+.
+Branche : `multi-esthetique`, **sur main depuis v1730** (13/12, accord de Sacha : « Oui, pousse sur main »). Base : `origin/main` v1725 fusionné, puis l'intégration multi du 13/12 (v1729).
 Demande de Sacha : « le mode multi est largement en dessous du reste du jeu en termes d'esthétique, de design, d'expérience utilisateur…
 il faut que ça soit à la même hauteur que le reste du jeu ».
 
@@ -51,6 +51,12 @@ les entrées k6Monte / k6Carte / k6Surgit de `charte-7-details.css`. Et surtout 
 - Vraies parties classées contre les bots (couché et debout) : recherche → trouvée → départ → course → ÉLIMINÉ → spectateur → fin,
   aucune erreur JS ; toutes les photos du classement arrivent.
 - Gardes : charte, burn-out, allègement OK.
+
+## La fusion avec l'intégration multi du 13/12 (v1729 → v1730)
+- La session du spectateur avait mis « TA PLACE » sur une plaque sombre (`.muSpectS>.muPl`, `<span class="muPl">` dans `E.spectTexte`) :
+  NON reprise. Ici « TA PLACE » est dans l'étiquette du haut (`.muOeil`, fond opaque `#04222a`), lisible sur le ciel clair ; et `.muPl`
+  est la classe des cartes de pilotes de la recherche : la plaque aurait pris le style d'une carte. Vérifié à l'image (844×390).
+- Après fusion : banc 844×390, 390×844, 375×667 (39 mesures, rien) ; une vraie partie classée jusqu'à la fin, zéro erreur ; gardes OK.
 
 ## Pas vérifié
 - Sur un vrai iPhone (le toucher, la fluidité pendant les photos sur l'écran de fin — elles attendent 1,2 s après l'entrée).
