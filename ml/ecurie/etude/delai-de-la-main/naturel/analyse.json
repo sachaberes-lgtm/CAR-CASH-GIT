@@ -1,0 +1,112 @@
+{
+ "pilotes": {
+  "prevoit-20": {
+   "graines": 48,
+   "complet": true,
+   "palier": {
+    "pilote": 6.69,
+    "temoin": 6.9,
+    "difference": -0.21,
+    "ic99": [
+     -1.73,
+     1.42
+    ],
+    "verdict": "ne compte pas"
+   },
+   "travers": {
+    "pilote": 11.88,
+    "temoin": 11.93,
+    "difference": -0.05,
+    "ic99": [
+     -1.85,
+     2.13
+    ],
+    "verdict": "rien de net"
+   },
+   "sortiesParMin": {
+    "pilote": 9.11,
+    "temoin": 9.42,
+    "difference": -0.32,
+    "ic99": [
+     -2.44,
+     1.91
+    ],
+    "verdict": null
+   },
+   "partMortelle": {
+    "pilote": 10.68,
+    "temoin": 9.66,
+    "difference": 1.02,
+    "ic99": [
+     -1.99,
+     4.5
+    ],
+    "verdict": null
+   },
+   "mortelles": 44,
+   "sorties": 412,
+   "mortellesFermees": 33,
+   "sortiesFermees": 204,
+   "minutesSol": 45.25
+  },
+  "prevoit-40": {
+   "graines": 48,
+   "complet": true,
+   "palier": {
+    "pilote": 6.65,
+    "temoin": 6.9,
+    "difference": -0.25,
+    "ic99": [
+     -1.98,
+     1.42
+    ],
+    "verdict": "ne compte pas"
+   },
+   "travers": {
+    "pilote": 14.24,
+    "temoin": 11.93,
+    "difference": 2.31,
+    "ic99": [
+     -0.09,
+     4.46
+    ],
+    "verdict": "rien de net"
+   },
+   "sortiesParMin": {
+    "pilote": 9.74,
+    "temoin": 9.42,
+    "difference": 0.31,
+    "ic99": [
+     -2.39,
+     3.52
+    ],
+    "verdict": null
+   },
+   "partMortelle": {
+    "pilote": 8.79,
+    "temoin": 9.66,
+    "difference": -0.87,
+    "ic99": [
+     -5.62,
+     4.72
+    ],
+    "verdict": null
+   },
+   "mortelles": 40,
+   "sorties": 455,
+   "mortellesFermees": 29,
+   "sortiesFermees": 159,
+   "minutesSol": 46.74
+  }
+ },
+ "temoin": {
+  "parties": 48,
+  "palier": 6.9,
+  "travers": 11.93,
+  "sortiesParMin": 9.42,
+  "mortelles": 43,
+  "sorties": 445,
+  "mortellesFermees": 32,
+  "sortiesFermees": 200
+ }
+}

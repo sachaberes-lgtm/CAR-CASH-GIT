@@ -1,0 +1,12 @@
+6001850 : 151 s, palier 8, fin roche ; sorties voulues volees 7 (posees 7, mortes 0, 8 figures) ; figures payees 7 ; raccourcis 2 ; espace>ville>grotte
+6003959 : 140.5 s, palier 6, fin roche ; sorties voulues volees 7 (posees 7, mortes 0, 7 figures) ; figures payees 7 ; raccourcis 1 ; espace>grotte
+6002775 : 213.4 s, palier 10, fin roche ; sorties voulues volees 6 (posees 6, mortes 0, 7 figures) ; figures payees 17 ; raccourcis 1 ; espace>jade>grotte
+6002183 : 198.7 s, palier 9, fin roche ; sorties voulues volees 6 (posees 6, mortes 0, 7 figures) ; figures payees 10 ; raccourcis 1 ; espace>ville>grotte
+6004144 : 229.7 s, palier 12, fin canyon ; sorties voulues volees 6 (posees 6, mortes 0, 6 figures) ; figures payees 10 ; raccourcis 0 ; espace>jade>canyon
+6002479 : 202 s, palier 9, fin vide ; sorties voulues volees 6 (posees 6, mortes 0, 7 figures) ; figures payees 7 ; raccourcis 1 ; espace>grotte>nuages
+6004625 : 175.4 s, palier 9, fin roche ; sorties voulues volees 5 (posees 5, mortes 0, 6 figures) ; figures payees 8 ; raccourcis 0 ; jade>espace>grotte
+6002442 : 133.8 s, palier 5, fin roche ; sorties voulues volees 5 (posees 5, mortes 0, 8 figures) ; figures payees 7 ; raccourcis 0 ; espace>grotte
+6003256 : 123.7 s, palier 6, fin roche ; sorties voulues volees 5 (posees 5, mortes 0, 4 figures) ; figures payees 7 ; raccourcis 0 ; espace>grotte
+6004773 : 114.5 s, palier 5, fin tour ; sorties voulues volees 5 (posees 5, mortes 0, 5 figures) ; figures payees 6 ; raccourcis 1 ; espace>ville
+6003996 : 95.3 s, palier 3, fin paroi ; sorties voulues volees 5 (posees 5, mortes 0, 5 figures) ; figures payees 5 ; raccourcis 1 ; espace>canyon
+6003700 : 141.1 s, palier 7, fin air ; sorties voulues volees 5 (posees 5, mortes 0, 5 figures) ; figures payees 4 ; raccourcis 1 ; espace>jade

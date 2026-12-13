@@ -1,0 +1,12 @@
+6002294 code 0 survie 92.9 palier 5 empreinte b3ec95222ebb touches d3542706c77b
+6004329 code 0 survie 167.4 palier 7 empreinte 6f9499b56d74 touches f073e7758d48
+6004588 code 0 survie 43.3 palier 3 empreinte 75b3a0f8fed9 touches 87a71f90568d
+6002257 code 0 survie 111.3 palier 8 empreinte 431ce15a3de5 touches a90b9838600a
+6000999 code 0 survie 281.4 palier 14 empreinte 365adb667cb4 touches 9d2f1bc761ed
+6003663 code 0 survie 132.5 palier 6 empreinte f6d5d310c860 touches 98429ce08630
+6001739 code 0 survie 15.4 palier 2 empreinte 28b4f3ab4386 touches a47f73c8cba3
+6003922 code 0 survie 73.5 palier 3 empreinte c8a69cbd3087 touches 720fd320dabb
+6005217 code 0 survie 43.8 palier 3 empreinte fd44545aef5b touches 12ef84548306
+6001036 code 0 survie 18.9 palier 3 empreinte a362e0450284 touches 5c9487d776f8
+6000370 code 0 survie 106.7 palier 5 empreinte 03d7ee46a669 touches e5a44bcd0c0f
+6000259 code 0 survie 127.8 palier 6 empreinte f366177bb292 touches aebb6182d21a

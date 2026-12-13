@@ -1,0 +1,67 @@
+{
+ "format": "expert-une-molette-1",
+ "reference": {
+  "nom": "machine",
+  "shaPilote": "9e5db1c8cc4028c44508e60e522d0283fac8839b",
+  "genome": "19e3767cc346"
+ },
+ "variantes": [
+  {
+   "nom": "suit",
+   "dit": "apres une pose, la ligne suit la caisse au lieu de la ramener d'un coup (suitOn 0 -> 1) : vise le rebond",
+   "genes": {
+    "suitOn": 1
+   },
+   "genome": "4ef9295c8796",
+   "shaPilote": "6c6f44394ce244f71b5214cec4b9c8a0ad227ed0",
+   "fichier": "pilotes/suit.js",
+   "seuleMolette": true
+  },
+  {
+   "nom": "bande-10",
+   "dit": "sur les maps a decor, la ligne visee reste a 10 m de l'axe au plus (bandeDecor 99 -> 10 ; la demi-largeur est de 28 m) : vise la ligne excentree",
+   "genes": {
+    "bandeDecor": 10
+   },
+   "genome": "1393f759e1d3",
+   "shaPilote": "931ea3b1f418ae2f2bb6bdc170c7e94c43416390",
+   "fichier": "pilotes/bande-10.js",
+   "seuleMolette": true
+  },
+  {
+   "nom": "nitro-decor-05",
+   "dit": "sur les maps a decor, la nitro est coupee des que le volant depasse la moitie du seuil habituel (nitroDecor 1 -> 0,5) : vise la vitesse en virage",
+   "genes": {
+    "nitroDecor": 0.5
+   },
+   "genome": "fdfd0be7e85f",
+   "shaPilote": "a52bfb76e9afa2fc88202c51817d9c0854030ee6",
+   "fichier": "pilotes/nitro-decor-05.js",
+   "seuleMolette": true
+  },
+  {
+   "nom": "nitro-decor-0",
+   "dit": "sur les maps a decor, la nitro n'est gardee que volant droit (nitroDecor 1 -> 0) : le meme reglage, a fond",
+   "genes": {
+    "nitroDecor": 0
+   },
+   "genome": "ca863425f922",
+   "shaPilote": "708da9eba21f5b0c726367068968d8b6f2a35626",
+   "fichier": "pilotes/nitro-decor-0.js",
+   "seuleMolette": true
+  },
+  {
+   "nom": "sans-racc",
+   "dit": "aucun raccourci voulu par le bord, sur aucune map (raccCartes nuages, ville, espace 1 -> 0 ; jade, grotte, canyon y sont deja) : vise les sorties voulues",
+   "genes": {
+    "raccCartes_nuages": 0,
+    "raccCartes_ville": 0,
+    "raccCartes_espace": 0
+   },
+   "genome": "d7884a24e760",
+   "shaPilote": "760d605de21381eeae1f4e859753312428acc0ec",
+   "fichier": "pilotes/sans-racc.js",
+   "seuleMolette": true
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+2026-11-29T05:41:34.649Z DEPART machine canyon p30 graine 7000000
+2026-11-29T05:41:34.660Z DEPART machine canyon p30 graine 7000043
+2026-11-29T05:42:29.443Z FIN machine graine 7000043 : valide true phase tenue tenu 2.19 cause paroi s 1462 calcul 50 s
+2026-11-29T05:42:29.443Z DEPART machine canyon p30 graine 7000086
+2026-11-29T05:43:06.826Z FIN machine graine 7000000 : valide true phase tenue tenu 24.58 cause paroi s 13885 calcul 87 s
+2026-11-29T05:43:06.827Z DEPART machine canyon p30 graine 7000129
+2026-11-29T05:43:57.681Z FIN machine graine 7000086 : valide true phase tenue tenu 4.62 cause paroi s 2535 calcul 82 s
+2026-11-29T05:43:57.683Z DEPART machine canyon p30 graine 7000172
+2026-11-29T05:44:39.575Z FIN machine graine 7000129 : valide true phase tenue tenu 49.61 cause paroi s 23249 calcul 88 s
+2026-11-29T05:44:39.576Z DEPART machine canyon p30 graine 7000215
+2026-11-29T05:44:44.142Z FIN machine graine 7000172 : valide true phase tenue tenu 0.39 cause paroi s 1191 calcul 42 s
+2026-11-29T05:44:44.142Z DEPART machine canyon p30 graine 7000258
+2026-11-29T05:45:26.312Z FIN machine graine 7000215 : valide true phase tenue tenu 1.47 cause paroi s 1546 calcul 42 s
+2026-11-29T05:45:26.312Z DEPART machine canyon p30 graine 7000301
+2026-11-29T05:45:31.632Z FIN machine graine 7000258 : valide true phase tenue tenu 0.92 cause paroi s 1368 calcul 43 s
+2026-11-29T05:45:31.632Z DEPART machine canyon p30 graine 7000344
+2026-11-29T05:46:30.025Z FIN machine graine 7000301 : valide true phase tenue tenu 4.36 cause paroi s 2419 calcul 59 s
+2026-11-29T05:46:30.025Z DEPART machine canyon p30 graine 7000387
+2026-11-29T05:46:31.218Z FIN machine graine 7000344 : valide true phase tenue tenu 10.31 cause canyon s 4930 calcul 55 s
+2026-11-29T05:46:31.218Z DEPART machine canyon p30 graine 7000430
+2026-11-29T05:47:29.372Z FIN machine graine 7000387 : valide true phase tenue tenu 8.91 cause paroi s 4682 calcul 55 s
+2026-11-29T05:47:29.373Z DEPART machine canyon p30 graine 7000473
+2026-11-29T05:47:35.279Z FIN machine graine 7000430 : valide true phase tenue tenu 28.15 cause paroi s 16087 calcul 60 s
+2026-11-29T05:47:35.279Z DEPART machine canyon p30 graine 7000516
+2026-11-29T05:48:28.117Z FIN machine graine 7000516 : valide true phase tenue tenu 41.11 cause paroi s 18663 calcul 48 s
+2026-11-29T05:48:28.117Z DEPART machine canyon p30 graine 7000559
+2026-11-29T05:48:57.930Z FIN machine graine 7000473 : valide true phase tenue tenu 23.55 cause paroi s 11661 calcul 84 s
+2026-11-29T05:48:57.931Z DEPART machine canyon p30 graine 7000602
+2026-11-29T05:49:45.023Z FIN machine graine 7000602 : valide true phase tenue tenu 1.84 cause paroi s 1279 calcul 43 s
+2026-11-29T05:49:45.023Z DEPART machine canyon p30 graine 7000645
+2026-11-29T05:49:49.754Z FIN machine graine 7000559 : valide true phase tenue tenu 2.38 cause paroi s 1425 calcul 77 s
+2026-11-29T05:50:36.649Z FIN machine graine 7000645 : valide true phase tenue tenu 32.14 cause paroi s 17354 calcul 47 s
+2026-11-29T05:50:36.649Z FINI machine canyon : 16 courses lancees

@@ -1,0 +1,629 @@
+{
+ "22": {
+  "machine": {
+   "espace": {
+    "s": 244,
+    "morts": 1,
+    "causes": {
+     "air": 1
+    }
+   },
+   "nuages": {
+    "s": 150,
+    "morts": 0,
+    "causes": {}
+   },
+   "canyon": {
+    "s": 150,
+    "morts": 1,
+    "causes": {
+     "paroi": 1
+    }
+   },
+   "ville": {
+    "s": 188,
+    "morts": 5,
+    "causes": {
+     "air": 1,
+     "tour": 3,
+     "vide": 1
+    }
+   },
+   "jade": {
+    "s": 412,
+    "morts": 3,
+    "causes": {
+     "pic": 2,
+     "vide": 1
+    }
+   },
+   "grotte": {
+    "s": 118,
+    "morts": 5,
+    "causes": {
+     "roche": 5
+    }
+   }
+  },
+  "suit": {
+   "espace": {
+    "s": 178,
+    "morts": 0,
+    "causes": {}
+   },
+   "nuages": {
+    "s": 196,
+    "morts": 2,
+    "causes": {
+     "vide": 2
+    }
+   },
+   "ville": {
+    "s": 202,
+    "morts": 4,
+    "causes": {
+     "vide": 1,
+     "tour": 3
+    }
+   },
+   "grotte": {
+    "s": 248,
+    "morts": 7,
+    "causes": {
+     "roche": 7
+    }
+   },
+   "jade": {
+    "s": 238,
+    "morts": 2,
+    "causes": {
+     "air": 1,
+     "vide": 1
+    }
+   },
+   "canyon": {
+    "s": 10,
+    "morts": 1,
+    "causes": {
+     "paroi": 1
+    }
+   }
+  },
+  "bande-10": {
+   "espace": {
+    "s": 352,
+    "morts": 1,
+    "causes": {
+     "air": 1
+    }
+   },
+   "ville": {
+    "s": 200,
+    "morts": 6,
+    "causes": {
+     "tour": 4,
+     "vide": 1,
+     "air": 1
+    }
+   },
+   "jade": {
+    "s": 364,
+    "morts": 1,
+    "causes": {
+     "pic": 1
+    }
+   },
+   "nuages": {
+    "s": 194,
+    "morts": 0,
+    "causes": {}
+   },
+   "grotte": {
+    "s": 282,
+    "morts": 5,
+    "causes": {
+     "roche": 4,
+     "air": 1
+    }
+   },
+   "canyon": {
+    "s": 108,
+    "morts": 3,
+    "causes": {
+     "paroi": 3
+    }
+   }
+  },
+  "nitro-decor-05": {
+   "espace": {
+    "s": 242,
+    "morts": 0,
+    "causes": {}
+   },
+   "ville": {
+    "s": 270,
+    "morts": 4,
+    "causes": {
+     "tour": 4
+    }
+   },
+   "jade": {
+    "s": 334,
+    "morts": 3,
+    "causes": {
+     "air": 2,
+     "vide": 1
+    }
+   },
+   "canyon": {
+    "s": 178,
+    "morts": 4,
+    "causes": {
+     "paroi": 4
+    }
+   },
+   "nuages": {
+    "s": 150,
+    "morts": 0,
+    "causes": {}
+   },
+   "grotte": {
+    "s": 172,
+    "morts": 4,
+    "causes": {
+     "roche": 4
+    }
+   }
+  },
+  "nitro-decor-0": {
+   "espace": {
+    "s": 292,
+    "morts": 1,
+    "causes": {
+     "vide": 1
+    }
+   },
+   "ville": {
+    "s": 336,
+    "morts": 5,
+    "causes": {
+     "vide": 1,
+     "air": 2,
+     "tour": 2
+    }
+   },
+   "jade": {
+    "s": 412,
+    "morts": 0,
+    "causes": {}
+   },
+   "grotte": {
+    "s": 142,
+    "morts": 5,
+    "causes": {
+     "roche": 5
+    }
+   },
+   "nuages": {
+    "s": 234,
+    "morts": 0,
+    "causes": {}
+   },
+   "canyon": {
+    "s": 354,
+    "morts": 2,
+    "causes": {
+     "paroi": 2
+    }
+   }
+  },
+  "sans-racc": {
+   "espace": {
+    "s": 178,
+    "morts": 2,
+    "causes": {
+     "air": 2
+    }
+   },
+   "nuages": {
+    "s": 168,
+    "morts": 0,
+    "causes": {}
+   },
+   "canyon": {
+    "s": 294,
+    "morts": 3,
+    "causes": {
+     "paroi": 3
+    }
+   },
+   "ville": {
+    "s": 238,
+    "morts": 3,
+    "causes": {
+     "air": 2,
+     "tour": 1
+    }
+   },
+   "jade": {
+    "s": 392,
+    "morts": 2,
+    "causes": {
+     "vide": 1,
+     "pic": 1
+    }
+   },
+   "grotte": {
+    "s": 128,
+    "morts": 5,
+    "causes": {
+     "roche": 5
+    }
+   }
+  },
+  "tous": {
+   "espace": {
+    "s": 1486,
+    "morts": 5,
+    "causes": {
+     "air": 4,
+     "vide": 1
+    }
+   },
+   "nuages": {
+    "s": 1092,
+    "morts": 2,
+    "causes": {
+     "vide": 2
+    }
+   },
+   "canyon": {
+    "s": 1094,
+    "morts": 14,
+    "causes": {
+     "paroi": 14
+    }
+   },
+   "ville": {
+    "s": 1434,
+    "morts": 27,
+    "causes": {
+     "air": 6,
+     "tour": 17,
+     "vide": 4
+    }
+   },
+   "jade": {
+    "s": 2152,
+    "morts": 11,
+    "causes": {
+     "pic": 4,
+     "vide": 4,
+     "air": 3
+    }
+   },
+   "grotte": {
+    "s": 1090,
+    "morts": 31,
+    "causes": {
+     "roche": 30,
+     "air": 1
+    }
+   }
+  }
+ },
+ "30": {
+  "machine": {
+   "espace": {
+    "s": 136,
+    "morts": 1,
+    "causes": {
+     "vide": 1
+    }
+   },
+   "ville": {
+    "s": 116,
+    "morts": 6,
+    "causes": {
+     "tour": 3,
+     "air": 1,
+     "vide": 2
+    }
+   },
+   "jade": {
+    "s": 238,
+    "morts": 1,
+    "causes": {
+     "pic": 1
+    }
+   },
+   "grotte": {
+    "s": 24,
+    "morts": 6,
+    "causes": {
+     "roche": 6
+    }
+   },
+   "canyon": {
+    "s": 6,
+    "morts": 2,
+    "causes": {
+     "paroi": 2
+    }
+   },
+   "nuages": {
+    "s": 54,
+    "morts": 0,
+    "causes": {}
+   }
+  },
+  "suit": {
+   "espace": {
+    "s": 98,
+    "morts": 2,
+    "causes": {
+     "vide": 1,
+     "air": 1
+    }
+   },
+   "ville": {
+    "s": 88,
+    "morts": 6,
+    "causes": {
+     "air": 3,
+     "tour": 3
+    }
+   },
+   "jade": {
+    "s": 238,
+    "morts": 2,
+    "causes": {
+     "air": 1,
+     "vide": 1
+    }
+   },
+   "grotte": {
+    "s": 16,
+    "morts": 4,
+    "causes": {
+     "roche": 4
+    }
+   },
+   "nuages": {
+    "s": 42,
+    "morts": 1,
+    "causes": {
+     "vide": 1
+    }
+   },
+   "canyon": {
+    "s": 18,
+    "morts": 1,
+    "causes": {
+     "paroi": 1
+    }
+   }
+  },
+  "bande-10": {
+   "espace": {
+    "s": 120,
+    "morts": 0,
+    "causes": {}
+   },
+   "ville": {
+    "s": 126,
+    "morts": 6,
+    "causes": {
+     "tour": 3,
+     "air": 1,
+     "vide": 2
+    }
+   },
+   "jade": {
+    "s": 278,
+    "morts": 1,
+    "causes": {
+     "air": 1
+    }
+   },
+   "grotte": {
+    "s": 48,
+    "morts": 8,
+    "causes": {
+     "roche": 8
+    }
+   },
+   "nuages": {
+    "s": 60,
+    "morts": 0,
+    "causes": {}
+   },
+   "canyon": {
+    "s": 24,
+    "morts": 1,
+    "causes": {
+     "paroi": 1
+    }
+   }
+  },
+  "nitro-decor-05": {
+   "espace": {
+    "s": 154,
+    "morts": 0,
+    "causes": {}
+   },
+   "jade": {
+    "s": 254,
+    "morts": 4,
+    "causes": {
+     "vide": 3,
+     "air": 1
+    }
+   },
+   "ville": {
+    "s": 108,
+    "morts": 6,
+    "causes": {
+     "tour": 3,
+     "vide": 2,
+     "air": 1
+    }
+   },
+   "grotte": {
+    "s": 52,
+    "morts": 4,
+    "causes": {
+     "roche": 4
+    }
+   },
+   "nuages": {
+    "s": 66,
+    "morts": 0,
+    "causes": {}
+   },
+   "canyon": {
+    "s": 6,
+    "morts": 1,
+    "causes": {
+     "paroi": 1
+    }
+   }
+  },
+  "nitro-decor-0": {
+   "espace": {
+    "s": 210,
+    "morts": 0,
+    "causes": {}
+   },
+   "ville": {
+    "s": 118,
+    "morts": 2,
+    "causes": {
+     "air": 1,
+     "tour": 1
+    }
+   },
+   "nuages": {
+    "s": 94,
+    "morts": 1,
+    "causes": {
+     "air": 1
+    }
+   },
+   "jade": {
+    "s": 256,
+    "morts": 3,
+    "causes": {
+     "air": 1,
+     "pic": 1,
+     "vide": 1
+    }
+   },
+   "canyon": {
+    "s": 40,
+    "morts": 3,
+    "causes": {
+     "paroi": 3
+    }
+   },
+   "grotte": {
+    "s": 64,
+    "morts": 6,
+    "causes": {
+     "roche": 6
+    }
+   }
+  },
+  "sans-racc": {
+   "espace": {
+    "s": 176,
+    "morts": 0,
+    "causes": {}
+   },
+   "ville": {
+    "s": 146,
+    "morts": 3,
+    "causes": {
+     "tour": 3
+    }
+   },
+   "jade": {
+    "s": 248,
+    "morts": 3,
+    "causes": {
+     "air": 2,
+     "pic": 1
+    }
+   },
+   "canyon": {
+    "s": 64,
+    "morts": 3,
+    "causes": {
+     "paroi": 3
+    }
+   },
+   "nuages": {
+    "s": 66,
+    "morts": 0,
+    "causes": {}
+   },
+   "grotte": {
+    "s": 66,
+    "morts": 7,
+    "causes": {
+     "roche": 7
+    }
+   }
+  },
+  "tous": {
+   "espace": {
+    "s": 894,
+    "morts": 3,
+    "causes": {
+     "vide": 2,
+     "air": 1
+    }
+   },
+   "ville": {
+    "s": 702,
+    "morts": 29,
+    "causes": {
+     "tour": 16,
+     "air": 7,
+     "vide": 6
+    }
+   },
+   "jade": {
+    "s": 1512,
+    "morts": 14,
+    "causes": {
+     "pic": 3,
+     "air": 6,
+     "vide": 5
+    }
+   },
+   "grotte": {
+    "s": 270,
+    "morts": 35,
+    "causes": {
+     "roche": 35
+    }
+   },
+   "canyon": {
+    "s": 158,
+    "morts": 11,
+    "causes": {
+     "paroi": 11
+    }
+   },
+   "nuages": {
+    "s": 382,
+    "morts": 2,
+    "causes": {
+     "vide": 1,
+     "air": 1
+    }
+   }
+  }
+ }
+}

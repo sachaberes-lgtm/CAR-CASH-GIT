@@ -1,0 +1,9 @@
+{"palier":7,"routesIntermediaires":0,"paliers":[],"secondes":0,"survie_vie78s":1,"survie_vie32s":1,"coursesPourUneEpreuve_vie78s":1,"coursesPourUneEpreuve_vie32s":1}
+{"palier":9,"routesIntermediaires":1,"paliers":[7],"secondes":39,"survie_vie78s":0.607,"survie_vie32s":0.2956,"coursesPourUneEpreuve_vie78s":1.6,"coursesPourUneEpreuve_vie32s":3}
+{"palier":11,"routesIntermediaires":2,"paliers":[7,10],"secondes":75,"survie_vie78s":0.382,"survie_vie32s":0.096,"coursesPourUneEpreuve_vie78s":2.6,"coursesPourUneEpreuve_vie32s":10}
+{"palier":13,"routesIntermediaires":2,"paliers":[7,10],"secondes":75,"survie_vie78s":0.382,"survie_vie32s":0.096,"coursesPourUneEpreuve_vie78s":2.6,"coursesPourUneEpreuve_vie32s":10}
+{"palier":16,"routesIntermediaires":3,"paliers":[7,10,13],"secondes":108,"survie_vie78s":0.25,"survie_vie32s":0.0342,"coursesPourUneEpreuve_vie78s":4,"coursesPourUneEpreuve_vie32s":29}
+{"palier":19,"routesIntermediaires":4,"paliers":[7,10,13,16],"secondes":138,"survie_vie78s":0.17,"survie_vie32s":0.0134,"coursesPourUneEpreuve_vie78s":5.9,"coursesPourUneEpreuve_vie32s":75}
+{"palier":22,"routesIntermediaires":5,"paliers":[7,10,13,16,19],"secondes":165,"survie_vie78s":0.121,"survie_vie32s":0.0058,"coursesPourUneEpreuve_vie78s":8.3,"coursesPourUneEpreuve_vie32s":174}
+{"palier":26,"routesIntermediaires":7,"paliers":[7,10,13,16,19,22,25],"secondes":210,"survie_vie78s":0.068,"survie_vie32s":0.0014,"coursesPourUneEpreuve_vie78s":14.8,"coursesPourUneEpreuve_vie32s":708}
+{"palier":30,"routesIntermediaires":8,"paliers":[7,10,13,16,19,22,25,28],"secondes":230,"survie_vie78s":0.052,"survie_vie32s":0.0008,"coursesPourUneEpreuve_vie78s":19.1,"coursesPourUneEpreuve_vie32s":1323}

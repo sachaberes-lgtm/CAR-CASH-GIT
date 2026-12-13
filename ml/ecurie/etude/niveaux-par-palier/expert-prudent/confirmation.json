@@ -1,0 +1,30 @@
+{
+ "machine": {
+  "lancees": 32,
+  "avecHorloge": 29,
+  "mortesEnMontee": 0,
+  "sansEpreuve": 3,
+  "morts": 29,
+  "secondes": 1037.37,
+  "vivantesA300s": 0,
+  "minutes": 17.29,
+  "parMin": 1.68
+ },
+ "prudent": {
+  "lancees": 32,
+  "avecHorloge": 32,
+  "mortesEnMontee": 0,
+  "sansEpreuve": 0,
+  "morts": 32,
+  "secondes": 1553.52,
+  "vivantesA300s": 0,
+  "minutes": 25.89,
+  "parMin": 1.24
+ },
+ "rapport": 0.74,
+ "p": 0.14,
+ "tientPlusLongtemps": 14,
+ "grainesCommunes": 29,
+ "complet": true,
+ "confirme": false
+}

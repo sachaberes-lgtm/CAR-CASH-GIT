@@ -1,0 +1,2 @@
+== voltige-3-1fig : lignes changees contre voltige-3 3 ; profil de la main IDENTIQUE a celui du temoin (bb745b50cdb1)
+RESULTAT : pilote ecrit ; la main est celle du temoin

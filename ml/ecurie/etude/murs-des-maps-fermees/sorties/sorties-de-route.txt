@@ -1,0 +1,45 @@
+machine grotte paliers 1-20 : 42.5 min sur la map, 76 sorties par le bord (1.8 / min), 6 sauts
+  bord                       sorties   76 | mortelles   3 (4 %) | angle med mortelle 0.566 / survie 0.249 | v/croisiere 2.06 / 1.46 | apres pose 1/3 contre 16/73 | volant vers le bord 1/3 contre 7/73
+  bord, angle > 0,3 rad      sorties   27 | mortelles   2 (7 %) | angle med mortelle 0.909 / survie 0.424 | v/croisiere 2.83 / 1.36 | apres pose 1/2 contre 10/25 | volant vers le bord 0/2 contre 7/25
+  bord, angle <= 0,3 rad     sorties   48 | mortelles   1 (2 %) | angle med mortelle 0.096 / survie 0.19 | v/croisiere 1.16 / 1.46 | apres pose 0/1 contre 5/47 | volant vers le bord 1/1 contre 0/47
+  saut                       sorties    6 | mortelles   0 (0 %) | angle med mortelle null / survie 0.574 | v/croisiere null / 2.31 | apres pose 0/0 contre 2/6 | volant vers le bord 0/0 contre 0/6
+machine grotte paliers 21+ : 9.2 min sur la map, 96 sorties par le bord (10.5 / min), 10 sauts
+  bord                       sorties   96 | mortelles  13 (14 %) | angle med mortelle 0.398 / survie 0.204 | v/croisiere 1.18 / 1.2 | apres pose 7/13 contre 31/83 | volant vers le bord 1/13 contre 9/83
+  bord, angle > 0,3 rad      sorties   25 | mortelles   9 (36 %) | angle med mortelle 0.419 / survie 0.44 | v/croisiere 1.19 / 1.08 | apres pose 6/9 contre 13/16 | volant vers le bord 1/9 contre 3/16
+  bord, angle <= 0,3 rad     sorties   66 | mortelles   4 (6 %) | angle med mortelle 0.222 / survie 0.179 | v/croisiere 1.12 / 1.24 | apres pose 1/4 contre 13/62 | volant vers le bord 0/4 contre 6/62
+  saut                       sorties   10 | mortelles   4 (40 %) | angle med mortelle 0.539 / survie 0.574 | v/croisiere 1.34 / 1.19 | apres pose 3/4 contre 6/6 | volant vers le bord 0/4 contre 2/6
+machine canyon paliers 1-20 : 25.9 min sur la map, 26 sorties par le bord (1.0 / min), 4 sauts
+  bord                       sorties   26 | mortelles   3 (12 %) | angle med mortelle 0.162 / survie 0.197 | v/croisiere 1.38 / 1.39 | apres pose 2/3 contre 2/23 | volant vers le bord 0/3 contre 1/23
+  bord, angle > 0,3 rad      sorties    4 | mortelles   1 (25 %) | angle med mortelle 0.474 / survie 0.423 | v/croisiere 1.38 / 0.85 | apres pose 1/1 contre 2/3 | volant vers le bord 0/1 contre 1/3
+  bord, angle <= 0,3 rad     sorties   22 | mortelles   2 (9 %) | angle med mortelle 0.162 / survie 0.193 | v/croisiere 1.56 / 1.52 | apres pose 1/2 contre 0/20 | volant vers le bord 0/2 contre 0/20
+  saut                       sorties    4 | mortelles   2 (50 %) | angle med mortelle 0.694 / survie 0.568 | v/croisiere 1.42 / 0.92 | apres pose 2/2 contre 2/2 | volant vers le bord 0/2 contre 1/2
+machine canyon paliers 21+ : 6.0 min sur la map, 71 sorties par le bord (11.9 / min), 3 sauts
+  bord                       sorties   71 | mortelles  14 (20 %) | angle med mortelle 0.246 / survie 0.159 | v/croisiere 1.09 / 1.18 | apres pose 8/14 contre 13/57 | volant vers le bord 0/14 contre 4/57
+  bord, angle > 0,3 rad      sorties   10 | mortelles   5 (50 %) | angle med mortelle 0.37 / survie 0.46 | v/croisiere 1.09 / 0.89 | apres pose 4/5 contre 4/5 | volant vers le bord 0/5 contre 2/5
+  bord, angle <= 0,3 rad     sorties   59 | mortelles   9 (15 %) | angle med mortelle 0.177 / survie 0.151 | v/croisiere 1.03 / 1.23 | apres pose 4/9 contre 7/50 | volant vers le bord 0/9 contre 2/50
+  saut                       sorties    3 | mortelles   3 (100 %) | angle med mortelle 0.414 / survie null | v/croisiere 1.17 / null | apres pose 3/3 contre 0/0 | volant vers le bord 0/3 contre 0/0
+machine ville paliers 1-20 : 17.3 min sur la map, 98 sorties par le bord (5.7 / min), 10 sauts
+  bord                       sorties   98 | mortelles  10 (10 %) | angle med mortelle 0.511 / survie 0.394 | v/croisiere 1.77 / 1.53 | apres pose 1/10 contre 15/88 | volant vers le bord 9/10 contre 67/88
+  bord, angle > 0,3 rad      sorties   68 | mortelles   8 (12 %) | angle med mortelle 0.543 / survie 0.482 | v/croisiere 1.78 / 1.62 | apres pose 0/8 contre 9/60 | volant vers le bord 8/8 contre 50/60
+  bord, angle <= 0,3 rad     sorties   30 | mortelles   2 (7 %) | angle med mortelle 0.206 / survie 0.208 | v/croisiere 1.51 / 1.5 | apres pose 1/2 contre 6/28 | volant vers le bord 1/2 contre 17/28
+  saut                       sorties   10 | mortelles   4 (40 %) | angle med mortelle 0.431 / survie 0.537 | v/croisiere 1.54 / 1.65 | apres pose 1/4 contre 0/6 | volant vers le bord 3/4 contre 5/6
+machine ville paliers 21+ : 5.6 min sur la map, 74 sorties par le bord (13.2 / min), 9 sauts
+  bord                       sorties   74 | mortelles   2 (3 %) | angle med mortelle 0.485 / survie 0.16 | v/croisiere 1.32 / 1.26 | apres pose 0/2 contre 24/72 | volant vers le bord 2/2 contre 9/72
+  bord, angle > 0,3 rad      sorties   11 | mortelles   1 (9 %) | angle med mortelle 0.485 / survie 0.385 | v/croisiere 1.32 / 1.13 | apres pose 0/1 contre 5/10 | volant vers le bord 1/1 contre 4/10
+  bord, angle <= 0,3 rad     sorties   63 | mortelles   1 (2 %) | angle med mortelle 0.196 / survie 0.154 | v/croisiere 1.21 / 1.29 | apres pose 0/1 contre 19/62 | volant vers le bord 1/1 contre 5/62
+  saut                       sorties    9 | mortelles   1 (11 %) | angle med mortelle 0.009 / survie 0.274 | v/croisiere 1.2 / 1.46 | apres pose 1/1 contre 5/8 | volant vers le bord 0/1 contre 2/8
+temoin grotte paliers 1-20 : 23.3 min sur la map, 104 sorties par le bord (4.5 / min), 1 sauts
+  bord                       sorties  104 | mortelles  16 (15 %) | angle med mortelle 0.544 / survie 0.414 | v/croisiere 1.28 / 1.39 | apres pose 3/16 contre 27/88 | volant vers le bord 3/16 contre 14/88
+  bord, angle > 0,3 rad      sorties   76 | mortelles  15 (20 %) | angle med mortelle 0.544 / survie 0.461 | v/croisiere 1.23 / 1.35 | apres pose 3/15 contre 22/61 | volant vers le bord 3/15 contre 10/61
+  bord, angle <= 0,3 rad     sorties   26 | mortelles   1 (4 %) | angle med mortelle 0.196 / survie 0.228 | v/croisiere 1.36 / 1.45 | apres pose 0/1 contre 3/25 | volant vers le bord 0/1 contre 3/25
+  saut                       sorties    1 | mortelles   1 (100 %) | angle med mortelle 0.628 / survie null | v/croisiere 0.88 / null | apres pose 1/1 contre 0/0 | volant vers le bord 1/1 contre 0/0
+temoin canyon paliers 1-20 : 5.7 min sur la map, 29 sorties par le bord (5.1 / min), 0 sauts
+  bord                       sorties   29 | mortelles   7 (24 %) | angle med mortelle 0.537 / survie 0.425 | v/croisiere 1.53 / 1.43 | apres pose 1/7 contre 6/22 | volant vers le bord 2/7 contre 2/22
+  bord, angle > 0,3 rad      sorties   25 | mortelles   7 (28 %) | angle med mortelle 0.537 / survie 0.456 | v/croisiere 1.53 / 1.47 | apres pose 1/7 contre 5/18 | volant vers le bord 2/7 contre 2/18
+  bord, angle <= 0,3 rad     sorties    3 | mortelles   0 (0 %) | angle med mortelle null / survie 0.152 | v/croisiere null / 1.41 | apres pose 0/0 contre 0/3 | volant vers le bord 0/0 contre 0/3
+  saut                       sorties    0 | mortelles   0 (- %) | angle med mortelle null / survie null | v/croisiere null / null | apres pose 0/0 contre 0/0 | volant vers le bord 0/0 contre 0/0
+temoin ville paliers 1-20 : 13.1 min sur la map, 112 sorties par le bord (8.6 / min), 0 sauts
+  bord                       sorties  112 | mortelles  14 (13 %) | angle med mortelle 0.537 / survie 0.467 | v/croisiere 1.29 / 1.31 | apres pose 5/14 contre 43/98 | volant vers le bord 8/14 contre 30/98
+  bord, angle > 0,3 rad      sorties   89 | mortelles  12 (13 %) | angle med mortelle 0.537 / survie 0.506 | v/croisiere 1.34 / 1.26 | apres pose 3/12 contre 34/77 | volant vers le bord 8/12 contre 26/77
+  bord, angle <= 0,3 rad     sorties   19 | mortelles   0 (0 %) | angle med mortelle null / survie 0.202 | v/croisiere null / 1.37 | apres pose 0/0 contre 7/19 | volant vers le bord 0/0 contre 3/19
+  saut                       sorties    0 | mortelles   0 (- %) | angle med mortelle null / survie null | v/croisiere null / null | apres pose 0/0 contre 0/0 | volant vers le bord 0/0 contre 0/0

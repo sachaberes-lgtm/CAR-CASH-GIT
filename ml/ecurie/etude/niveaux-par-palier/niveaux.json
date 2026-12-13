@@ -1,0 +1,627 @@
+{
+ "seuilDeLecture": 0.4,
+ "seuilChoisiApresLesChiffres": true,
+ "paliers": [
+  {
+   "palier": 1,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 11,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 0,
+     "morts": 9,
+     "minutes": 25.57,
+     "parMin": 0.35,
+     "bas": 0.16,
+     "haut": 0.67,
+     "vie_s": 170.4
+    },
+    "naturel": {
+     "tranche": "1-3",
+     "minutes": 33.55,
+     "morts": 9,
+     "parMin": 0.27,
+     "bas": 0.12,
+     "haut": 0.51
+    },
+    "lecture": "oui (la borne haute depasse)"
+   },
+   "machine": {
+    "epreuve": null,
+    "naturel": {
+     "tranche": "1-3",
+     "minutes": 32.83,
+     "morts": 3,
+     "parMin": 0.09,
+     "bas": 0.02,
+     "haut": 0.27
+    },
+    "lecture": null
+   },
+   "sacha": {
+    "tranche": "1-3",
+    "minutes": 11.5,
+    "morts": 1,
+    "parMin": 0.09,
+    "bas": 0,
+    "haut": 0.48
+   }
+  },
+  {
+   "palier": 3,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 11,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 0,
+     "morts": 7,
+     "minutes": 38.63,
+     "parMin": 0.18,
+     "bas": 0.07,
+     "haut": 0.37,
+     "vie_s": 331.1
+    },
+    "naturel": {
+     "tranche": "1-3",
+     "minutes": 33.55,
+     "morts": 9,
+     "parMin": 0.27,
+     "bas": 0.12,
+     "haut": 0.51
+    },
+    "lecture": "oui, meme a la borne haute"
+   },
+   "machine": {
+    "epreuve": null,
+    "naturel": {
+     "tranche": "1-3",
+     "minutes": 32.83,
+     "morts": 3,
+     "parMin": 0.09,
+     "bas": 0.02,
+     "haut": 0.27
+    },
+    "lecture": null
+   },
+   "sacha": {
+    "tranche": "1-3",
+    "minutes": 11.5,
+    "morts": 1,
+    "parMin": 0.09,
+    "bas": 0,
+    "haut": 0.48
+   }
+  },
+  {
+   "palier": 5,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 11,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 0,
+     "morts": 11,
+     "minutes": 13,
+     "parMin": 0.85,
+     "bas": 0.42,
+     "haut": 1.51,
+     "vie_s": 70.9
+    },
+    "naturel": {
+     "tranche": "4-6",
+     "minutes": 35.87,
+     "morts": 18,
+     "parMin": 0.5,
+     "bas": 0.3,
+     "haut": 0.79
+    },
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": null,
+    "naturel": {
+     "tranche": "4-6",
+     "minutes": 35.98,
+     "morts": 1,
+     "parMin": 0.03,
+     "bas": 0,
+     "haut": 0.15
+    },
+    "lecture": null
+   },
+   "sacha": {
+    "tranche": "4-6",
+    "minutes": 10.83,
+    "morts": 4,
+    "parMin": 0.37,
+    "bas": 0.1,
+    "haut": 0.95
+   }
+  },
+  {
+   "palier": 7,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 11,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 0,
+     "morts": 11,
+     "minutes": 15.02,
+     "parMin": 0.73,
+     "bas": 0.37,
+     "haut": 1.31,
+     "vie_s": 81.9
+    },
+    "naturel": {
+     "tranche": "7-9",
+     "minutes": 17.71,
+     "morts": 8,
+     "parMin": 0.45,
+     "bas": 0.19,
+     "haut": 0.89
+    },
+    "lecture": "non (la borne basse est dessous)"
+   },
+   "machine": {
+    "epreuve": null,
+    "naturel": {
+     "tranche": "7-9",
+     "minutes": 29.35,
+     "morts": 2,
+     "parMin": 0.07,
+     "bas": 0.01,
+     "haut": 0.25
+    },
+    "lecture": null
+   },
+   "sacha": {
+    "tranche": "7-9",
+    "minutes": 7.95,
+    "morts": 2,
+    "parMin": 0.25,
+    "bas": 0.03,
+    "haut": 0.91
+   }
+  },
+  {
+   "palier": 9,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 11,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 0,
+     "morts": 11,
+     "minutes": 9.81,
+     "parMin": 1.12,
+     "bas": 0.56,
+     "haut": 2.01,
+     "vie_s": 53.5
+    },
+    "naturel": {
+     "tranche": "7-9",
+     "minutes": 17.71,
+     "morts": 8,
+     "parMin": 0.45,
+     "bas": 0.19,
+     "haut": 0.89
+    },
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": null,
+    "naturel": {
+     "tranche": "7-9",
+     "minutes": 29.35,
+     "morts": 2,
+     "parMin": 0.07,
+     "bas": 0.01,
+     "haut": 0.25
+    },
+    "lecture": null
+   },
+   "sacha": {
+    "tranche": "7-9",
+    "minutes": 7.95,
+    "morts": 2,
+    "parMin": 0.25,
+    "bas": 0.03,
+    "haut": 0.91
+   }
+  },
+  {
+   "palier": 10,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 8,
+     "lancees": 12,
+     "sansEpreuve": 4,
+     "mortesEnMontee": 0,
+     "morts": 8,
+     "minutes": 8.35,
+     "parMin": 0.96,
+     "bas": 0.41,
+     "haut": 1.89,
+     "vie_s": 62.6
+    },
+    "naturel": {
+     "tranche": "10-12",
+     "minutes": 9.55,
+     "morts": 10,
+     "parMin": 1.05,
+     "bas": 0.5,
+     "haut": 1.93
+    },
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": null,
+    "naturel": {
+     "tranche": "10-12",
+     "minutes": 25.39,
+     "morts": 6,
+     "parMin": 0.24,
+     "bas": 0.09,
+     "haut": 0.51
+    },
+    "lecture": null
+   },
+   "sacha": {
+    "tranche": "10-12",
+    "minutes": 5.41,
+    "morts": 1,
+    "parMin": 0.19,
+    "bas": 0,
+    "haut": 1.03
+   }
+  },
+  {
+   "palier": 11,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 11,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 0,
+     "morts": 11,
+     "minutes": 12.81,
+     "parMin": 0.86,
+     "bas": 0.43,
+     "haut": 1.54,
+     "vie_s": 69.9
+    },
+    "naturel": {
+     "tranche": "10-12",
+     "minutes": 9.55,
+     "morts": 10,
+     "parMin": 1.05,
+     "bas": 0.5,
+     "haut": 1.93
+    },
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": null,
+    "naturel": {
+     "tranche": "10-12",
+     "minutes": 25.39,
+     "morts": 6,
+     "parMin": 0.24,
+     "bas": 0.09,
+     "haut": 0.51
+    },
+    "lecture": null
+   },
+   "sacha": {
+    "tranche": "10-12",
+    "minutes": 5.41,
+    "morts": 1,
+    "parMin": 0.19,
+    "bas": 0,
+    "haut": 1.03
+   }
+  },
+  {
+   "palier": 13,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 11,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 0,
+     "morts": 11,
+     "minutes": 6.59,
+     "parMin": 1.67,
+     "bas": 0.83,
+     "haut": 2.99,
+     "vie_s": 36
+    },
+    "naturel": {
+     "tranche": "13-15",
+     "minutes": 1.46,
+     "morts": 7,
+     "parMin": 4.8,
+     "bas": 1.92,
+     "haut": 9.9
+    },
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": null,
+    "naturel": {
+     "tranche": "13-15",
+     "minutes": 25,
+     "morts": 8,
+     "parMin": 0.32,
+     "bas": 0.14,
+     "haut": 0.63
+    },
+    "lecture": null
+   },
+   "sacha": {
+    "tranche": "13-15",
+    "minutes": 5.36,
+    "morts": 4,
+    "parMin": 0.75,
+    "bas": 0.2,
+    "haut": 1.91
+   }
+  },
+  {
+   "palier": 16,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 11,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 0,
+     "morts": 11,
+     "minutes": 5.13,
+     "parMin": 2.14,
+     "bas": 1.07,
+     "haut": 3.84,
+     "vie_s": 28
+    },
+    "naturel": {
+     "tranche": "16-20",
+     "minutes": 0.58,
+     "morts": 2,
+     "parMin": 3.45,
+     "bas": 0.39,
+     "haut": 12.47
+    },
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": {
+     "epreuves": 16,
+     "lancees": 16,
+     "sansEpreuve": 0,
+     "mortesEnMontee": 0,
+     "morts": 13,
+     "minutes": 43.05,
+     "parMin": 0.3,
+     "bas": 0.16,
+     "haut": 0.52,
+     "vie_s": 198.7
+    },
+    "naturel": {
+     "tranche": "16-20",
+     "minutes": 28.77,
+     "morts": 10,
+     "parMin": 0.35,
+     "bas": 0.17,
+     "haut": 0.64
+    },
+    "lecture": "oui (la borne haute depasse)"
+   },
+   "sacha": {
+    "tranche": "16-20",
+    "minutes": 3.54,
+    "morts": 3,
+    "parMin": 0.85,
+    "bas": 0.17,
+    "haut": 2.47
+   }
+  },
+  {
+   "palier": 19,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 9,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 2,
+     "morts": 9,
+     "minutes": 2.13,
+     "parMin": 4.22,
+     "bas": 1.93,
+     "haut": 8,
+     "vie_s": 14.2
+    },
+    "naturel": {
+     "tranche": "16-20",
+     "minutes": 0.58,
+     "morts": 2,
+     "parMin": 3.45,
+     "bas": 0.39,
+     "haut": 12.47
+    },
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": null,
+    "naturel": {
+     "tranche": "16-20",
+     "minutes": 28.77,
+     "morts": 10,
+     "parMin": 0.35,
+     "bas": 0.17,
+     "haut": 0.64
+    },
+    "lecture": null
+   },
+   "sacha": {
+    "tranche": "16-20",
+    "minutes": 3.54,
+    "morts": 3,
+    "parMin": 0.85,
+    "bas": 0.17,
+    "haut": 2.47
+   }
+  },
+  {
+   "palier": 22,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 7,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 4,
+     "morts": 7,
+     "minutes": 1.33,
+     "parMin": 5.26,
+     "bas": 2.11,
+     "haut": 10.83,
+     "vie_s": 11.4
+    },
+    "naturel": null,
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": {
+     "epreuves": 16,
+     "lancees": 16,
+     "sansEpreuve": 0,
+     "mortesEnMontee": 0,
+     "morts": 15,
+     "minutes": 21.04,
+     "parMin": 0.71,
+     "bas": 0.4,
+     "haut": 1.18,
+     "vie_s": 84.2
+    },
+    "naturel": {
+     "tranche": "21-25",
+     "minutes": 23.36,
+     "morts": 23,
+     "parMin": 0.98,
+     "bas": 0.62,
+     "haut": 1.48
+    },
+    "lecture": "non (la borne basse est dessous)"
+   },
+   "sacha": {
+    "tranche": "21-30",
+    "minutes": 4.46,
+    "morts": 3,
+    "parMin": 0.67,
+    "bas": 0.14,
+    "haut": 1.97
+   }
+  },
+  {
+   "palier": 26,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 7,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 4,
+     "morts": 7,
+     "minutes": 2.73,
+     "parMin": 2.56,
+     "bas": 1.03,
+     "haut": 5.28,
+     "vie_s": 23.4
+    },
+    "naturel": null,
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": {
+     "epreuves": 16,
+     "lancees": 16,
+     "sansEpreuve": 0,
+     "mortesEnMontee": 0,
+     "morts": 16,
+     "minutes": 20,
+     "parMin": 0.8,
+     "bas": 0.46,
+     "haut": 1.3,
+     "vie_s": 75
+    },
+    "naturel": {
+     "tranche": "26-29",
+     "minutes": 11.02,
+     "morts": 11,
+     "parMin": 1,
+     "bas": 0.5,
+     "haut": 1.79
+    },
+    "lecture": "non, meme a la borne basse"
+   },
+   "sacha": {
+    "tranche": "21-30",
+    "minutes": 4.46,
+    "morts": 3,
+    "parMin": 0.67,
+    "bas": 0.14,
+    "haut": 1.97
+   }
+  },
+  {
+   "palier": 30,
+   "c0025": {
+    "epreuve": {
+     "epreuves": 10,
+     "lancees": 16,
+     "sansEpreuve": 5,
+     "mortesEnMontee": 1,
+     "morts": 10,
+     "minutes": 4.19,
+     "parMin": 2.39,
+     "bas": 1.15,
+     "haut": 4.39,
+     "vie_s": 25.1
+    },
+    "naturel": null,
+    "lecture": "non, meme a la borne basse"
+   },
+   "machine": {
+    "epreuve": {
+     "epreuves": 16,
+     "lancees": 16,
+     "sansEpreuve": 0,
+     "mortesEnMontee": 0,
+     "morts": 16,
+     "minutes": 9.58,
+     "parMin": 1.67,
+     "bas": 0.95,
+     "haut": 2.71,
+     "vie_s": 35.9
+    },
+    "naturel": {
+     "tranche": "30",
+     "minutes": 13.24,
+     "morts": 22,
+     "parMin": 1.66,
+     "bas": 1.04,
+     "haut": 2.52
+    },
+    "lecture": "non, meme a la borne basse"
+   },
+   "sacha": {
+    "tranche": "21-30",
+    "minutes": 4.46,
+    "morts": 3,
+    "parMin": 0.67,
+    "bas": 0.14,
+    "haut": 1.97
+   }
+  }
+ ]
+}

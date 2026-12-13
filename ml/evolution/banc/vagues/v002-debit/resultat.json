@@ -1,0 +1,646 @@
+{
+ "format": "banc-resultat-1",
+ "date": "2026-11-28T22:54:46.288Z",
+ "vague": "v002-debit",
+ "numero": 2,
+ "question": "Les cinq reglages tires de l etude des pieces du 28/11 (nitro-sol, vise-large, racc-fermes, fig3, nitro-decor) font-ils ramasser plus de pieces par minute a c0025, sans le faire mourir plus tot ? Chaque bras est juge sur le debit (pieces de la course / survie x 60), avec une garde lue par le banc : sa survie moyenne ne doit pas perdre plus de 10 s sur le temoin. Limite connue et ecrite avant de jouer : le debit d une course grandit avec sa duree (toute partie commence lentement ; les six parties de Sacha du 28/11 le montrent), donc un bras qui fait vivre plus longtemps peut gagner du debit sans ramasser mieux a temps egal : un net ici se relit sur le palier et sur la survie avant toute suite.",
+ "epoque": {
+  "courses": "ad6cc000299a",
+  "note": "639a09244a3b"
+ },
+ "temoin": {
+  "genome": "19e3767cc346",
+  "shaPilote": "6d76492dc893f368c66e53324314b209f8c13d9b"
+ },
+ "k": 5,
+ "alphaBras": 0.01,
+ "c": 2.645203,
+ "bras": {
+  "nitro-sol": {
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "verdict": "futilite",
+   "regard": 4,
+   "graines": 96,
+   "m": 90,
+   "d": -1.556102,
+   "se": 8.099451,
+   "z": -0.192124,
+   "borne": 3.863566,
+   "biaiseParLArret": false,
+   "dPremier": -5.355249,
+   "sePremier": 15.509402,
+   "candidat": false,
+   "f": 1,
+   "identiques": 0,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 96,
+    "dPalier": -0.375,
+    "se_dPalier": 0.484785,
+    "dF": 0.043462,
+    "se_dF": 0.550632,
+    "dE": -0.104615,
+    "se_dE": 0.037536,
+    "f": 1,
+    "partVuesDifferentes": 1,
+    "compteurs": {
+     "bras": {},
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 24,
+       "eau": 2,
+       "lave": 2,
+       "paroi": 13,
+       "pic": 8,
+       "roche": 25,
+       "tour": 18,
+       "vide": 15
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 27,
+       "paroi": 20,
+       "pic": 2,
+       "roche": 26,
+       "tour": 22,
+       "vide": 17
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 134.141667,
+     "temoin": 140.327083
+    },
+    "palier": {
+     "bras": 7.114583,
+     "temoin": 7.489583
+    },
+    "cartes": {
+     "bras": {
+      "nuages": 43,
+      "jade": 41,
+      "grotte": 50,
+      "ville": 48,
+      "canyon": 14,
+      "espace": 39
+     },
+     "temoin": {
+      "nuages": 40,
+      "jade": 46,
+      "espace": 42,
+      "canyon": 19,
+      "ville": 48,
+      "grotte": 48
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.114583,
+     "temoin": 0.1875
+    },
+    "debit": {
+     "dit": "pieces de la fin par minute de survie (null sous 20 s) ; une seconde chance prise en retire un palier",
+     "bras": 214.749782,
+     "temoin": 216.491985,
+     "m": 90,
+     "d": -1.556102,
+     "se": 8.099451,
+     "sansChance": {
+      "m": 67,
+      "d": 4.244564,
+      "se": 8.021294
+     }
+    }
+   },
+   "decisionArret": "futilite",
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10,
+     "m": 96,
+     "d": -6.185417,
+     "se": 11.780339,
+     "tenue": true,
+     "borne95": -25.564074,
+     "sure": false
+    }
+   ],
+   "gardeTenue": true
+  },
+  "vise-large": {
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "verdict": "futilite",
+   "regard": 3,
+   "graines": 72,
+   "m": 69,
+   "d": 2.247907,
+   "se": 8.954061,
+   "z": 0.251049,
+   "borne": 4.412503,
+   "biaiseParLArret": false,
+   "dPremier": 1.675121,
+   "sePremier": 14.840304,
+   "candidat": false,
+   "f": 0.972222,
+   "identiques": 2,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 72,
+    "dPalier": -0.361111,
+    "se_dPalier": 0.594324,
+    "dF": -0.07188,
+    "se_dF": 0.654705,
+    "dE": -0.072308,
+    "se_dE": 0.046474,
+    "f": 0.972222,
+    "partVuesDifferentes": 0.972222,
+    "compteurs": {
+     "bras": {},
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 18,
+       "eau": 2,
+       "lave": 1,
+       "paroi": 11,
+       "pic": 2,
+       "roche": 21,
+       "tour": 16,
+       "vide": 10
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 22,
+       "paroi": 12,
+       "pic": 2,
+       "roche": 24,
+       "tour": 17,
+       "vide": 11
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 130.677778,
+     "temoin": 141.258333
+    },
+    "palier": {
+     "bras": 7.166667,
+     "temoin": 7.527778
+    },
+    "cartes": {
+     "bras": {
+      "nuages": 35,
+      "jade": 33,
+      "ville": 33,
+      "espace": 27,
+      "grotte": 36,
+      "canyon": 11
+     },
+     "temoin": {
+      "nuages": 30,
+      "jade": 38,
+      "espace": 33,
+      "canyon": 11,
+      "ville": 32,
+      "grotte": 37
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.125,
+     "temoin": 0.222222
+    },
+    "debit": {
+     "dit": "pieces de la fin par minute de survie (null sous 20 s) ; une seconde chance prise en retire un palier",
+     "bras": 220.442068,
+     "temoin": 216.576076,
+     "m": 69,
+     "d": 2.247907,
+     "se": 8.954061,
+     "sansChance": {
+      "m": 46,
+      "d": 7.965902,
+      "se": 10.196704
+     }
+    }
+   },
+   "decisionArret": "futilite",
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10,
+     "m": 72,
+     "d": -10.580556,
+     "se": 13.554416,
+     "tenue": false,
+     "borne95": -32.877569,
+     "sure": false
+    }
+   ],
+   "gardeTenue": false
+  },
+  "racc-fermes": {
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "verdict": "net-nuit",
+   "regard": 4,
+   "graines": 96,
+   "m": 91,
+   "d": -22.33469,
+   "se": 4.839591,
+   "z": -4.614996,
+   "borne": 3.842279,
+   "biaiseParLArret": true,
+   "dPremier": -18.630802,
+   "sePremier": 7.104505,
+   "candidat": false,
+   "f": 0.614583,
+   "identiques": 37,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 96,
+    "dPalier": -1.739583,
+    "se_dPalier": 0.403959,
+    "dF": -1.150353,
+    "se_dF": 0.412604,
+    "dE": -0.147308,
+    "se_dE": 0.03617,
+    "f": 0.614583,
+    "partVuesDifferentes": 0.770833,
+    "compteurs": {
+     "bras": {
+      "raccCartes": {
+       "moyenneParCourse": 1.375,
+       "partGrainesPlusDeZero": 0.614583
+      },
+      "raccJumeau": {
+       "moyenneParCourse": 0.489583,
+       "partGrainesPlusDeZero": 0.1875
+      }
+     },
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 31,
+       "canyon": 1,
+       "eau": 3,
+       "lave": 3,
+       "paroi": 13,
+       "pic": 3,
+       "riviere": 1,
+       "roche": 26,
+       "tour": 12,
+       "vide": 13
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 27,
+       "paroi": 20,
+       "pic": 2,
+       "roche": 26,
+       "tour": 22,
+       "vide": 17
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 104.615625,
+     "temoin": 140.327083
+    },
+    "palier": {
+     "bras": 5.75,
+     "temoin": 7.489583
+    },
+    "cartes": {
+     "bras": {
+      "nuages": 37,
+      "jade": 36,
+      "espace": 31,
+      "canyon": 14,
+      "ville": 37,
+      "grotte": 41
+     },
+     "temoin": {
+      "nuages": 40,
+      "jade": 46,
+      "espace": 42,
+      "canyon": 19,
+      "ville": 48,
+      "grotte": 48
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.104167,
+     "temoin": 0.1875
+    },
+    "debit": {
+     "dit": "pieces de la fin par minute de survie (null sous 20 s) ; une seconde chance prise en retire un palier",
+     "bras": 194.985887,
+     "temoin": 216.491985,
+     "m": 91,
+     "d": -22.33469,
+     "se": 4.839591,
+     "sansChance": {
+      "m": 70,
+      "d": -20.036158,
+      "se": 4.010438
+     }
+    }
+   },
+   "decisionArret": "net-nuit",
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10,
+     "m": 96,
+     "d": -35.711458,
+     "se": 9.314724,
+     "tenue": false,
+     "borne95": -51.03418,
+     "sure": false
+    }
+   ],
+   "gardeTenue": false
+  },
+  "fig3": {
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "verdict": "rare",
+   "regard": 1,
+   "graines": 24,
+   "m": 23,
+   "d": -0.652302,
+   "se": 2.118543,
+   "z": -0.307901,
+   "borne": 7.64268,
+   "biaiseParLArret": false,
+   "dPremier": -0.652302,
+   "sePremier": 2.118543,
+   "candidat": false,
+   "f": 0.083333,
+   "identiques": 22,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 24,
+    "dPalier": 0,
+    "se_dPalier": 0.114075,
+    "dF": 0.101538,
+    "se_dF": 0.156739,
+    "dE": -0.025385,
+    "se_dE": 0.017186,
+    "f": 0.083333,
+    "partVuesDifferentes": 0.083333,
+    "compteurs": {
+     "bras": {},
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 5,
+       "paroi": 7,
+       "roche": 8,
+       "tour": 9
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 5,
+       "paroi": 8,
+       "roche": 8,
+       "tour": 9
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 138.408333,
+     "temoin": 136.1875
+    },
+    "palier": {
+     "bras": 7.291667,
+     "temoin": 7.291667
+    },
+    "cartes": {
+     "bras": {
+      "nuages": 8,
+      "jade": 14,
+      "espace": 8,
+      "canyon": 6,
+      "ville": 11,
+      "grotte": 13
+     },
+     "temoin": {
+      "nuages": 7,
+      "jade": 14,
+      "espace": 8,
+      "canyon": 6,
+      "ville": 11,
+      "grotte": 13
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.208333,
+     "temoin": 0.25
+    },
+    "debit": {
+     "dit": "pieces de la fin par minute de survie (null sous 20 s) ; une seconde chance prise en retire un palier",
+     "bras": 209.110669,
+     "temoin": 209.762971,
+     "m": 23,
+     "d": -0.652302,
+     "se": 2.118543,
+     "sansChance": {
+      "m": 17,
+      "d": 1.495579,
+      "se": 1.495579
+     }
+    }
+   },
+   "decisionArret": "rare",
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10,
+     "m": 24,
+     "d": 2.220833,
+     "se": 2.614452,
+     "tenue": true,
+     "borne95": -2.079941,
+     "sure": true
+    }
+   ],
+   "gardeTenue": true
+  },
+  "nitro-decor": {
+   "critere": {
+    "type": "debit",
+    "sens": "haut"
+   },
+   "verdict": "futilite",
+   "regard": 6,
+   "graines": 144,
+   "m": 138,
+   "d": -0.289569,
+   "se": 4.678061,
+   "z": -0.061899,
+   "borne": 3.120111,
+   "biaiseParLArret": false,
+   "dPremier": -17.028527,
+   "sePremier": 12.105605,
+   "candidat": false,
+   "f": 0.763889,
+   "identiques": 34,
+   "secondaires": {
+    "nonCorrigees": true,
+    "dit": "mesures secondaires : elles ne decident rien (aucune correction pour leur nombre)",
+    "graines": 144,
+    "dPalier": -0.597222,
+    "se_dPalier": 0.296812,
+    "dF": -0.446453,
+    "se_dF": 0.337303,
+    "dE": -0.037692,
+    "se_dE": 0.025254,
+    "f": 0.763889,
+    "partVuesDifferentes": 0.763889,
+    "compteurs": {
+     "bras": {},
+     "temoin": {},
+     "lignesSansCompteurs": 0
+    },
+    "sortiesFinissantMal": null,
+    "causesMorts": {
+     "bras": {
+      "morts": {
+       "air": 31,
+       "eau": 2,
+       "glace": 1,
+       "lave": 3,
+       "paroi": 32,
+       "pic": 7,
+       "roche": 34,
+       "tour": 34,
+       "vide": 19
+      },
+      "lignesSansCausesMorts": 0
+     },
+     "temoin": {
+      "morts": {
+       "air": 37,
+       "canyon": 1,
+       "lave": 1,
+       "paroi": 35,
+       "pic": 4,
+       "roche": 42,
+       "tour": 27,
+       "vide": 21
+      },
+      "lignesSansCausesMorts": 0
+     }
+    },
+    "survie_s": {
+     "bras": 124.886806,
+     "temoin": 137.713889
+    },
+    "palier": {
+     "bras": 6.861111,
+     "temoin": 7.458333
+    },
+    "cartes": {
+     "bras": {
+      "nuages": 57,
+      "jade": 55,
+      "ville": 68,
+      "espace": 56,
+      "grotte": 71,
+      "canyon": 28
+     },
+     "temoin": {
+      "nuages": 54,
+      "jade": 64,
+      "espace": 63,
+      "canyon": 34,
+      "ville": 63,
+      "grotte": 75
+     }
+    },
+    "partChancesPrises": {
+     "bras": 0.131944,
+     "temoin": 0.166667
+    },
+    "debit": {
+     "dit": "pieces de la fin par minute de survie (null sous 20 s) ; une seconde chance prise en retire un palier",
+     "bras": 219.060017,
+     "temoin": 218.915158,
+     "m": 138,
+     "d": -0.289569,
+     "se": 4.678061,
+     "sansChance": {
+      "m": 103,
+      "d": 2.108009,
+      "se": 4.867859
+     }
+    }
+   },
+   "decisionArret": "futilite",
+   "gardes": [
+    {
+     "type": "survie",
+     "sens": "haut",
+     "pasPire": 10,
+     "m": 144,
+     "d": -12.827083,
+     "se": 6.686423,
+     "tenue": false,
+     "borne95": -23.82625,
+     "sure": false
+    }
+   ],
+   "gardeTenue": false
+  }
+ },
+ "courses": 576,
+ "nonMesurees": [],
+ "confirmation": false
+}

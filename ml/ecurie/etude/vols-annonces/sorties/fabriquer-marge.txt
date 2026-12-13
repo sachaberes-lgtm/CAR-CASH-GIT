@@ -1,0 +1,3 @@
+== voltige-marge-20 : 685 lignes (684 pour voltige-3-trace) ; profil de la main IDENTIQUE (bb745b50cdb1)
+== voltige-marge-16 : 685 lignes (684 pour voltige-3-trace) ; profil de la main IDENTIQUE (bb745b50cdb1)
+RESULTAT : deux pilotes ecrits ; la main est celle de voltige-3

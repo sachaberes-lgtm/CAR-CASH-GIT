@@ -1,0 +1,23 @@
+  /* ===== @@TITRE@@ (30/11/2026, etude « figures et raccourcis » ; Sacha : « @@CITATION@@ ») =====
+     UNE REGLE : @@REGLE@@
+     La sortie choisie : un rayon des yeux qui se pose propre, droit (axe <= raccAxe), loin du bord (raccBord), sans manquer d'air (raccAir), sans
+     plonger (raccChute), en @@TMIN@@ a raccTmax secondes de vol (assez pour une figure : un vol voulu lance sa figure a figPlongeon = 2,2 s
+     de la pose) ; AUCUN gain de piste exige. Le meilleur : le plus long, le plus droit, sans reacteur de preference (il coute la jauge des
+     figures). Comme un raccourci : deux vues de suite du meme cote, puis l'engagement (m.sortie) que le temoin sait deja conduire ; en vol,
+     il est « voulu » et lance ses figures comme apres un raccourci. Seulement aux nuages et dans l'espace (pas de decor contre lequel finir),
+     jauge >= 0,5, hors frenesie, 3 s au moins apres la derniere pose, jamais dessous, en couloir, en glisse, en rebond. La main ne change pas. */
+  if(ENNUI_MODE&&!DECOR[v.carte]&&R.raccCartes[v.carte]!==0&&permis&&!sortir&&!m.sortie&&!lache&&jauge>=.5&&(v.flowNiveau|0)<4
+     &&m.ePose!=null&&v.t-m.ePose>=3&&!(m.tAbandon!=null&&v.t-m.tAbandon<R.raccRepos)&&(@@CONDITION@@)){
+    let b=null;const S=v.sorties;
+    if(S)for(const nom of ['gauche','droite']){const X=S[nom];if(!X||!Array.isArray(X.rayons)||!(X.t<=R.raccAttente))continue;
+      for(const r of X.rayons){if(!r||r.issue!=='pose'||r.propre===false||r.dessous)continue;
+        const axe=Math.abs(+r.axe||0),t=+r.t||0;
+        if(t<@@TMIN@@||t>R.raccTmax||axe>R.raccAxe||Math.abs(+r.lat||0)>v.demi-R.raccBord||(r.air!=null&&r.air<R.raccAir)||(r.chute!=null&&r.chute>R.raccChute))continue;
+        const s=10*t-100*axe-(/plane/i.test(r.m)?20:0);
+        if(!b||s>b.s)b={s:s,cote:nom==='gauche'?1:-1,facon:r.m,cible:typeof r.cible==='number'?r.cible:null,gain:+r.gain||0,attente:+X.t||0};}}
+    if(b&&m.vuE&&m.vuE.cote===b.cote&&v.t-m.vuE.t<=.25){m.vuE=null;m.vu=null;
+      m.sortie={cote:b.cote,facon:b.facon,cible:b.cible,gain:b.gain,attente:b.attente,t0:v.t};m.nRacc=(m.nRacc|0)+1;m.nEnnui=(m.nEnnui|0)+1;
+      return {volant:b.cote,nitro:(R.retours.length?avecNitro(b.facon):b.facon==='plane')||m.nitro,ensuite:{volant:0},regarder:'sorties'};}
+    m.vuE=b?{cote:b.cote,t:v.t}:null;
+    return {ligne:ligne,nitro:m.nitro,regarder:'sorties'};}   /* on demande les sorties pour la vue suivante */
+
