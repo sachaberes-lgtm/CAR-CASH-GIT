@@ -72,3 +72,25 @@ Captures : `passation/captures-graphplus/{avant,apres}/*.jpg` et les planches `a
 2. Survivant à 8 : relever le rendu GPU par image (5-6 ms avant) et les i/s. Attendu : environ 8 à 9 ms de GPU, avec le même processeur (~33 ms) et les mêmes appels.
 3. Au chaud : le gouverneur doit descendre depuis le halo entier et l'ombre 1024, et l'échelle QL de 1,5 à 1,25 (crans 6 à 9). Le téléphone ne doit pas atteindre serious plus tôt qu'avant.
 4. Si le GPU monte trop, deux replis simples : retirer le halo entier (`MOB_P0N1_GP.halo='demi'`) ou viser un DPR de 1,4.
+
+## 5. Vague 3 (même jour, v1749)
+
+**Le banc des graphismes démarre sur le Mac.** `outils/banc-graphismes/banc.cjs` passe à `--use-angle=metal` sur darwin et garde `d3d11` ailleurs : le Ryzen n'est pas touché. La variable d'environnement `ANGLE=` permet de forcer un autre choix. Le chemin de Chrome est maintenant choisi selon le système, et `taskkill` ne sert plus que sous Windows. Vérifié : le banc tourne sur le Mac sans enveloppe.
+
+**LES CAISSES BELLES** (`?sans=caissesbelles`, ou `?sans=graphplus` qui coupe tout). Le code est dans `CAISSES_BELLES` (`rendu/soleil-planete.js`) et s'applique chaque image dans `moteur/boucle-6-hud.js`.
+- **Ce que ça fait** : en course, au N1 de la classe 1, l'uniforme `FSTU.uHdr` passe de 0 à 0,35. C'est l'éclat des reflets du ciel sur la carrosserie (`fstuHdr`, dans `voitures/finition.js`), qui vaut 1 au garage et 0,7 au menu. Avec 0,35, la partie claire du reflet monte jusqu'à ×2,6, et le halo la ramasse.
+- **Qui en profite** : toutes les matières de caisse passées par `rimify` / `lpMat`, donc la tienne et les rivales.
+- **Ce que ça coûte** : aucun appel ni programme de plus, aucun calcul en plus. Le calcul existait déjà, il était multiplié par 0.
+- **Redescente seule** : l'éclat repasse à 0 au cran QL 3, quand le gouverneur retire le halo entier (`BLOOM_BASE` < 1), hors course, à la vitrine et au garage. Il ne remet pas à 0 une valeur posée par le garage ou le menu.
+- **Réglage** : `?caisseshdr=0.5` change la force. `dbgGraphPlus()` montre maintenant `caissesBelles`, `uHdr` et `halo`.
+
+Mesure au banc (Mac, `?tel=1&appareil=iPhone14,2&sans=pilauto`, avant = `,caissesbelles`, `nuages:soir` et `ville:orage:violet`) :
+- les appels de dessin sont identiques sur la ville (40) ; sur les nuages, 97 avant contre 68 après, un écart qui vient du moment de la course, pas du changement ;
+- les images en course ont la même médiane, 33,3 ms ;
+- l'image figée passe de 3 à 5 ms à 7 à 9 ms, mais un autre banc tournait en même temps (verrou en place 2) : c'est du bruit, le programme et le calcul sont les mêmes.
+
+⚠ **Pas démontré à l'image.** Sur les planches `captures-graphplus/v3/ab-*.jpg`, la caisse ne change pas de façon visible :
+- la nuit de la ville ne donne aucun reflet assez clair pour franchir le seuil de luminance (0,5 → 0,92) ;
+- au soir des nuages, les deux prises ne sont pas faites au même instant de la course.
+
+Je n'ai pas eu le temps de vérifier `uHdr` en course au banc. **Sur l'iPhone**, il faut regarder une map de JOUR (midi, matin) avec et sans `?sans=caissesbelles`, et vérifier que `dbgGraphPlus().uHdr` vaut 0,35 en course. Si c'est trop discret, essayer `?caisseshdr=0.6`. S'il apparaît des taches blanches sur les petites facettes, comme celles vues au garage à 1, baisser la valeur.

@@ -13,7 +13,9 @@
         [--port=8231] [--cdp=9431] [--profil=graph] [--n=120] [--sansmesure=1] [--bilan=nom] [--jsfile=essai.js]
    Sortie : <out>/<carte>-<meteo>[-tel]-{jeu,caisse,decorA,decorB}.png et <out>/bilan[-tel].json (une entrée par couple). */
 const {spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),http=require('http');
-const CHROME=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const CHROME=process.env.CHROME||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'google-chrome');
+/* (2026-12-14, graphismes-plus) sur le Mac, --use-angle=d3d11 empêche WebGL de démarrer (« Error creating WebGL context ») : metal sur darwin, d3d11 ailleurs (le Ryzen, inchangé). `ANGLE=…` force un autre moteur. */
+const ANGLE=process.env.ANGLE||(process.platform==='darwin'?'metal':'d3d11');
 const opt={};for(const a of process.argv.slice(2)){const m=/^--([a-zA-Z]+)=(.*)$/.exec(a);if(m)opt[m[1]]=m[2];}
 const PORT=+(opt.port||8231),CDP=+(opt.cdp||9431),TEL=opt.tel==='1',GRAINE=opt.graine||'7',PAUSE=+(opt.pause||320),N=+(opt.n||120);
 const TOUTES='nuages:matin,nuages:midi,nuages:soir,nuages:nuit,nuages:pluie,nuages:orage,ville:orage:violet,ville:orage:vert,ville:orage:jaune,jade:matin,jade:midi,jade:soir,jade:nuit,jade:pluie,jade:orage,crypto:matin,crypto:midi,crypto:soir,espace:matin,grotte:matin,grotte:midi,grotte:soir,grotte:nuit,grotte:glace,canyon:matin,canyon:soir,canyon:nuit';
@@ -25,10 +27,10 @@ const putJson=u=>new Promise((ok,ko)=>{const r=http.request(u,{method:'PUT'},r=>
 let chrome=null;
 async function lanceChrome(){const udd=path.join(os.tmpdir(),'cc-banc-'+(opt.profil||'graph'));fs.mkdirSync(udd,{recursive:true});
   chrome=spawn(CHROME,['--headless=new','--remote-debugging-port='+CDP,'--user-data-dir='+udd,'--no-first-run','--no-default-browser-check','--window-size=1600,900','--mute-audio',
-    '--autoplay-policy=no-user-gesture-required','--enable-precise-memory-info','--use-angle=d3d11','--ignore-gpu-blocklist','--enable-gpu-rasterization',
+    '--autoplay-policy=no-user-gesture-required','--enable-precise-memory-info','--use-angle='+ANGLE,'--ignore-gpu-blocklist','--enable-gpu-rasterization',
     '--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','about:blank'],{stdio:'ignore'});
   for(let i=0;i<150;i++){try{await getJson('http://127.0.0.1:'+CDP+'/json/version');return;}catch(e){await dort(200);}}throw new Error('Chrome ne répond pas sur '+CDP);}
-function tueChrome(){if(!chrome)return;try{chrome.kill();}catch(e){}try{spawnSync('taskkill',['/F','/T','/PID',String(chrome.pid)],{stdio:'ignore'});}catch(e){}chrome=null;}
+function tueChrome(){if(!chrome)return;try{chrome.kill();}catch(e){}if(process.platform==='win32')try{spawnSync('taskkill',['/F','/T','/PID',String(chrome.pid)],{stdio:'ignore'});}catch(e){}chrome=null;}
 class Page{constructor(ws){this.ws=ws;this.n=0;this.att={};this.err=[];
   ws.onmessage=m=>{const r=JSON.parse(m.data);if(r.id&&this.att[r.id]){const a=this.att[r.id];delete this.att[r.id];r.error?a.ko(new Error(JSON.stringify(r.error))):a.ok(r.result);}
     else if(r.method==='Runtime.exceptionThrown'){const d=r.params.exceptionDetails;this.err.push('EXCEPTION '+String((d.exception&&d.exception.description)||d.text).split('\n')[0].slice(0,240));}
