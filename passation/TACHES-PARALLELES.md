@@ -20,6 +20,8 @@ Voir `passation/audits/AUDIT-PERF-SOLO.md`, pistes 3 (`nbReflet`, `daFile` : bac
 ## 4. `opti-menu-lent` — menu à 14 i/s sur iPhone chaud
 Mesuré sur l'iPhone 13 Pro (th=2, K=5) : au menu, ~70 ms entre deux images, 50–60 appels ; en course 30 i/s. Chercher dans `code/moteur/boucle-1.js` (`hcSaute`, `cadSauteH`, `HC`, `PFR_ON`) et `pilote-qualite.js`. Si voulu, le dire et ne rien changer ; si deux limiteurs se cumulent, corriger avec `?sans=xxx` et vérifier au banc Chrome `?tel=1`.
 
+**Résultat (13/12, session opti-menu-lent) : VOULU, rien changé.** Un seul limiteur : `hcRepos` (`moteur/cadence.js:472`) rend `reposLongMs` = 66,7 ms (15 i/s) au menu quand aucun geste depuis 60 s (un banc qui ne touche jamais l'écran y est d'office) ou, au garage/boutique, téléphone SERIOUS (th ≥ 2, `mchVoulu`) après 10 s sans geste (LE MENU AU CHAUD, 18/11). L'écran chaud ne livre que ~30 images/s irrégulières : avec la tolérance `CAD.tol` = 16,7 ms, une image sur deux passe → 60–70 ms (simulé : 59 ms à 36 Hz, 66,7 à 30 Hz). Deux limiteurs cumulés donneraient ~100 ms. `cadSauteH` ne joue pas (CAD.on faux au menu, sinon `hcSaute` se coupe) ; le plafond `fpsSaute` est coupé quand `HC.on`. Le premier toucher rend 60 puis 30 i/s ; l'écran-titre reste à 30 à SERIOUS (`ACC_SOUPLE`). Pour mesurer le menu « vu par un joueur », le banc doit toucher l'écran (ou `?repos=0`).
+
 ## 5. (si un ordi est libre) `opti-banc-multi` — le banc iPhone du Survivant
 `app-ios/natif/natif.js`, mode `chaleur=multi` : avec une sauvegarde neuve (`__ccBancChaleur`), l'essai `&essai=1&bots=7` ne part pas (course d'apprentissage puis écran de fin). Marquer l'auto-école faite (`SAVE.d.tuto`, `permis`) avant l'essai. Outil : `sh app-ios/outils/app-banc.sh`. Pas d'iPhone sans l'accord de Sacha.
 
