@@ -48,7 +48,7 @@ async function main(){
     try{phase=await ev("(function(){try{var d=window.dbgMulti&&window.dbgMulti();return d?(d.on?'on:':'off:')+(d.phase||''):'';}catch(e){return 'err';}})()");}catch(e){phase='?';}
     if(/^on:/.test(phase))break;
   }
-  if(!/^on:/.test(phase))throw new Error('le multi ne part pas (phase '+phase+')');
+  if(!/^on:/.test(phase)){let diag='';try{diag=await ev("(function(){return JSON.stringify({pret:!!window.__gameReady,multi:typeof window.dbgMulti,url:location.href.slice(0,60),titre:document.title,ecr:(document.body&&document.body.className||'').slice(0,120)});})()");}catch(e){diag=String(e);}throw new Error('le multi ne part pas (phase '+phase+') '+diag+' erreurs: '+JSON.stringify(erreurs.slice(0,4)));}
   if(opt.mourir!=='1')try{await ev("window.dbgAuto&&window.dbgAuto(true,0,{vol:true})");}catch(e){}
   if(opt.cad)try{await ev("window.dbgCadence("+(+opt.cad)+")");}catch(e){}
   /* LA FRISE : chaque seconde, de l'entrée en course à la fin du podium : images 3D vraiment dessinées (__imagesJeu), images d'écran, ms de script / tâche,
@@ -64,7 +64,7 @@ async function main(){
     frise.push({s:Math.round((Date.now()-tF)/1000),et:p1.et,dessinees:p1.im-p0.im,ecran:p1.img-p0.img,rafs:p1.raf-p0.raf,mi_rappels:p1.rp-p0.rp,mi_loop:p1.lp-p0.lp,mi_filet:p1.ft-p0.ft,script:Math.round((q1.ScriptDuration-q0.ScriptDuration)*1000),tache:Math.round((q1.TaskDuration-q0.TaskDuration)*1000),style:Math.round((q1.RecalcStyleDuration-q0.RecalcStyleDuration)*1000),cad:p1.cad});
     p0=p1;q0=q1;
     if(opt.mourir==='1'&&frise.length===15)try{await ev("window.dbgAuto(true,400)");}catch(e){} /* le pilote vise 400 m hors de la route : la chute, la mort, le spectateur */
-    if(opt.appels&&frise.length===+opt.appels){try{appels=await ev("(function(){var a=window.dbgAppels(70);try{a.moba=window.dbgMobaOmbre().multi;a.morts=window.__mobaMorts;}catch(e){a.moba=String(e);}return a;})()");}catch(e){appels={err:e.message};}}
+    if(opt.appels&&frise.length===+opt.appels){try{appels=await ev("(function(){var a=window.dbgAppels(70);try{a.moba=window.dbgMobaOmbre().multi;a.morts=window.__mobaMorts;}catch(e){a.moba=String(e);}try{a.lod=window.dbgLodAutres();a.dessin=window.dbgDessinAutres(1);a.detail=window.dbgDessinAutres('detail');}catch(e){a.lod=String(e);}try{var G={};document.getAnimations().forEach(function(x){if(x.playState!=='running'||!x.animationName)return;var t=x.effect&&x.effect.target,k=x.animationName+' @ '+(t?(t.id?'#'+t.id:'.'+String(t.className).split(' ')[0]):'?')+(x.effect&&x.effect.pseudoElement||'');G[k]=(G[k]||0)+1;});a.anims=G;a.classes=document.documentElement.className+' | '+document.body.className;}catch(e){a.anims=String(e);}return a;})()");}catch(e){appels={err:e.message};}}
   }
   let prof=null;if(opt.profil==='1'){prof=(await call('Profiler.stop')).profile;}
   const etapes={};for(const f of frise){const e=etapes[f.et]=etapes[f.et]||{s:0,dessinees:0,ecran:0,rafs:0,script:0,tache:0,style:0};e.s++;for(const k of ['dessinees','ecran','rafs','script','tache','style'])e[k]+=f[k];}

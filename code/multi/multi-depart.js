@@ -141,7 +141,16 @@ MULTI.D=(function(){
      transparentes ou additives (leur ordre de dessin compte), les multi-matières, les plaques. Les matières restent les mêmes objets.
      `?soudeautres=0` : l'ancien chemin. `dbgDessinAutres()` compte les appels. */
   const SOUDE_AUTRES=!/[?&]soudeautres=0\b/.test(location.search);
-  D.soude={lots:0,pieces:0,modeles:[]};
+  /* ===== LEURS VITRES ET LEURS PLAQUES SOUDÉES AUSSI (2026-12-13, Sacha : « optimisation ultime » ; AUDIT-PERF-MULTI piste 7) =====
+     La soudure laissait à part les pièces transparentes (vitres teintées, feux) et les deux plaques : 3 à 5 appels par rivale de près. Les pièces
+     transparentes de MÊME matière d'une même caisse (mélange normal seulement : les lueurs additives restent à part) deviennent un maillage, et les deux
+     plaques vierges (même matière à la copie près) une seule, qui reste marquée `plaque` (le LOD l'écarte au loin comme avant). L'ordre entre caisses ne
+     change pas (three trie par objet) ; seul l'ordre entre deux vitres d'une même caisse peut changer. Au téléphone seulement (ALLEGE).
+     `?sans=vitressoudees` = comme avant ; `D.soude.vitres` compte les lots. */
+  const VITRES_SOUDEES=allege()&&!/[?&]sans=[^&]*vitressoudees/.test(location.search);
+  /* deux matières « pareilles » : buildCar en refait une par vitre, de mêmes réglages (mesuré : aucun lot par uuid). Une matière à programme retouché ne se confond avec aucune autre */
+  const sigMat=function(m){ return m.type+'|'+(m.color?m.color.getHex():'')+'|'+m.opacity+'|'+(m.transparent?1:0)+m.side+(m.depthWrite?1:0)+(m.depthTest?1:0)+(m.vertexColors?1:0)+(m.flatShading?1:0)+(m.fog?1:0)+'|'+(m.map?m.map.uuid:'')+(m.alphaMap?m.alphaMap.uuid:'')+(m.envMap?m.envMap.uuid:'')+'|'+(m.emissive?m.emissive.getHex()+'x'+m.emissiveIntensity:'')+'|'+(m.specular?m.specular.getHex()+'x'+m.shininess:'')+'|'+(m.reflectivity!=null?m.reflectivity:'')+'|'+(m.polygonOffset?m.polygonOffsetFactor+','+m.polygonOffsetUnits:'')+'|'+(m.alphaTest||0)+'|'+((m.isShaderMaterial||m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile)?m.uuid:''); };
+  D.soude={lots:0,pieces:0,vitres:0,modeles:[]};
   const dessins=function(R){ let n=0; const v=function(o){ if(!o.visible)return; if(o.isMesh&&!(o.userData&&o.userData.mobaOmbre))n+=Array.isArray(o.material)?Math.max(1,o.geometry.groups.length):1; o.children.forEach(v); }; v(R); return n; }; /* les appels d'une caisse entière en vue (passe de couleur) */
   D.souder=function(PV){
     if(!PV)return; const n0=dessins(PV); if(!SOUDE_AUTRES){ D.soude.modeles.push({avant:n0,apres:n0}); return; }
@@ -154,6 +163,10 @@ MULTI.D=(function(){
         const m=o.material;
         if(!m.transparent&&m.blending===THREE.NormalBlending&&m.depthWrite!==false&&o.geometry!==jetGeo&&!u.mobaOmbre&&!u.sol&&!u.plaque){
           const k=fusCle(o)+'|'+(u.noShadow?1:0)+'|'+o.layers.mask; let L=lots.get(k); if(!L)lots.set(k,L=[]);
+          L.push([o.geometry,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),o]); }
+        else if(VITRES_SOUDEES&&m.blending===THREE.NormalBlending&&o.geometry!==jetGeo&&!u.mobaOmbre&&!u.sol){ /* une vitre, un feu transparent, une plaque */
+          const k=(u.plaque?'P':'T')+fusCle(o).replace(m.uuid,sigMat(m))+'|'+(u.noShadow?1:0)+'|'+o.layers.mask;
+          let L=lots.get(k); if(!L){ lots.set(k,L=[]); L.vitres=1; }
           L.push([o.geometry,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),o]); } }
       for(const ch of o.children.slice())visite(ch);
     };
@@ -162,6 +175,8 @@ MULTI.D=(function(){
       if(L.length<2)continue;
       const m=fusMaillage(L); if(L[0][2].userData.noShadow)m.userData.noShadow=true; m.name='soude autres'; m.geometry.userData.multiGarde=1;
       for(const e of L){ if(e[2].parent)e[2].parent.remove(e[2]); e[0].dispose(); } /* la géométrie copiée de la pièce n'est qu'à ce modèle, jamais dessinée */
+      if(L.vitres){ D.soude.vitres++; const p0=L[0][2];
+        if(p0.userData.plaque){ m.userData.plaque=p0.userData.plaque; for(const e of L)if(e[2].material!==m.material)e[2].material.dispose(); } } /* la matière de l'autre plaque (une copie identique) ne sert plus */
       PV.add(m); D.soude.lots++; D.soude.pieces+=L.length;
     }
     D.soude.modeles.push({avant:n0,apres:dessins(PV)});
