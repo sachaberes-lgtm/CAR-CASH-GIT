@@ -103,6 +103,7 @@ function engViveCree(){
     const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,premultipliedAlpha:false,powerPreference:CTX3D_PREF,stencil:false,precision:PAL.bT('imgPrec','highp','g')});
     r.setPixelRatio(1);r.setSize(ENG_RES_W,ENG_RES_H,false);r.setClearColor(0x000000,0);
     guichetPose(r);if(SANS_ERR_SHADER)r.debug.checkShaderErrors=false; /* (2026-12-14, LE GUICHET DE LA PUCE) le second contexte passe par la même puce : même guichet */
+    if(GUI.on){r.debug.checkShaderErrors=false;r.__ccLier=true;r.__ccAttend=function(p){if(p.program&&!guichetPret(p.program)){guichetDevant(p.program);return false;}p.__ccPret=true;return true;};} /* (lot 3) TOUJOURS doux : un programme pas prêt n'est ni lu ni dessiné, il passe devant — MESURÉ au banc : engViveEnvoie dessinait pendant que ses programmes attendaient au rang 2, 1 040 ms de lecture forcée */
     cv.addEventListener('webglcontextlost',function(e){e.preventDefault();engViveRend();});
     ENG_VIVE.r=r;ENG_VIVE.cv=cv;return true;
   }catch(e){ENG_VIVE.ko=true;try{window.__ccNote('moteurvif','contexte refusé : '+(e&&e.message));}catch(e2){}return false;}
@@ -185,8 +186,8 @@ function engViveChauffe(){ /* au menu (et à l'écran de mort), une fois la chau
 function engViveCompile(){ /* (2026-12-10, LE FILM LIE LE RESTE) à froid, sous le serpent : les programmes du second contexte sont LANCÉS sans être lus (le même crochet de three que la liaison douce), la puce les lie pendant le film ; sinon comme avant */
   const r=ENG_VIVE.r;
   if(!GUI.on&&!(FROID.lance&&!FROID.fini)){r.compile(engVigScene,engVigCam);return;} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone : toujours lancés sans être lus, le guichet les lit quand la puce les rend */
-  const d=r.debug,v=d.checkShaderErrors;d.checkShaderErrors=false;r.__ccLier=true;
-  try{r.compile(engVigScene,engVigCam);}finally{r.__ccLier=false;d.checkShaderErrors=v;}
+  const d=r.debug,v=d.checkShaderErrors,l9=r.__ccLier;d.checkShaderErrors=false;r.__ccLier=true;
+  try{r.compile(engVigScene,engVigCam);}finally{r.__ccLier=l9;d.checkShaderErrors=v;}
 }
 function engHorsChamp(g,f){ /* `f` avec la pièce dans la scène du moteur, sans élagage (hors du champ, three n'enverrait rien), puis tout remis */
   const dedans=!!g.parent,fc=[];g.traverse(function(o){if(o.isMesh){fc.push(o,o.frustumCulled);o.frustumCulled=false;}});
@@ -199,7 +200,10 @@ function engViveEnvoie(g){ /* (MOTEURVIF2) la pièce dessinée par le SECOND ren
   const t0=r.getRenderTarget();
   engHorsChamp(g,function(){ENG_VIVE.up=true;try{r.setRenderTarget(ENG_VIVE.rtV);r.render(engVigScene,engVigCam);}finally{ENG_VIVE.up=false;r.setRenderTarget(t0);}});
 }
+function engVivePret(){ /* (lot 3) les programmes du second contexte sont-ils tous prêts au guichet ? Ceux qui ne le sont pas passent devant */
+  let ok=true;try{const P=(ENG_VIVE.r&&ENG_VIVE.r.info.programs)||[];for(let i=0;i<P.length;i++)if(P[i].program&&!guichetPret(P[i].program)){ok=false;guichetDevant(P[i].program);}}catch(e){}return ok;}
 function engViveFile(){
+  if(GUI.on&&!engVivePret())return; /* (lot 3) pas d'envoi croisé tant que ses programmes se lient : le dessin serait sauté et l'envoi perdu */
   const it=ENG_VIVE.file.values().next();if(it.done)return;const g=it.value;ENG_VIVE.file.delete(g);
   let aV=false,aP=false;engAttrs(g,function(a){if(a.onUploadCallback!==engLibereCb||!a.array)return;if(a.__p&&!a.__v)aV=true;if(a.__v&&!a.__p)aP=true;});
   try{if(aV)engViveEnvoie(g);else if(aP)engHorsChamp(g,function(){engVigRendRT(engRT);}); /* le principal : comme les premières fois du menu (premMoteurUn) */
@@ -409,7 +413,7 @@ function chauffeGrace(){loop._rebuildT=performance.now();}
    · LA CHAUFFE (`engChauffe`) : ses `renderer.compile` sont doux ; l'étape suivante attend que les programmes de la précédente soient liés, le menu tourne ;
      `chauffeRendu` lance d'abord ses programmes ensemble (ils se lient en parallèle) puis dessine.
    Sans l'extension (vieux Safari, Chrome bureau qui l'a aussi), rien ne change. `?lier=0` : tout comme avant. `dbgLier()` : l'état. */
-const LIER={X:null,T:false,bar:null,barT:0,barOk:0,mes:0,mesT:0,mesN:0,cMin:120,c:160,tTete:0,tLance:0,blocMax:0,init:false,caches:0,passes:0,cam:null,hors:[],doux:false,att:[],vus:new WeakSet(),dem:0,t0:0,n:0,lies:0,rates:0,msDem:0,compile0:null};
+const LIER={attR:[0,0,0],X:null,T:false,bar:null,barT:0,barOk:0,mes:0,mesT:0,mesN:0,cMin:120,c:160,tTete:0,tLance:0,blocMax:0,init:false,caches:0,passes:0,cam:null,hors:[],doux:false,att:[],vus:new WeakSet(),dem:0,t0:0,n:0,lies:0,rates:0,msDem:0,compile0:null};
 /* ===== LE GARDE DE COURSE (2026-11-10, Sacha : « un joueur neuf, cache de shaders vide, ne subit aucun gel de plus de 120 ms en course, premier portail compris ») =====
    MESURÉ (banc pilote.cjs + sonde-gels.js, joueur neuf, cache de shaders vide, vraie puce) : en course, une matière dessinée pour la 1re fois fait naître son programme DANS le dessin ;
    three le lie puis lit aussitôt son état (getProgramInfoLog, getProgramParameter) et le fil ATTEND la puce : 132 à 501 ms figées (6 programmes à 51 s de course, 4 au 1er portail vers
@@ -429,13 +433,13 @@ const LIER={X:null,T:false,bar:null,barT:0,barOk:0,mes:0,mesT:0,mesN:0,cMin:120,
    Hors course rien ne change. `?garde=0` : la course comme avant. `dbgLier().garde` : l'état. */
 const LIERC={on:!/[?&]garde=0\b/.test(location.search),enC:false,tImg:0,tQ:0,bud:0,nes:0,sautes:0,refus:0,refusC:0,images:0};
 function lierAttend(p){ /* (three, setProgram) faux : ce programme n'est pas encore lié, l'objet n'est pas dessiné cette image */
-  if(p.__ccAtt===1){LIERC.sautes++;return false;}
+  if(p.__ccAtt===1){LIERC.sautes++;if(GUI.on&&p.program)guichetDevant(p.program);return false;} /* (lot 3) un dessin l'attend : il passe en tête du guichet, au rang 0 */
   if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=performance.now();LIERC.nes++;if(!GUI.on)tgAct(TGK.lance,1);return false;} /* né dans ce dessin : lancé, pas lu */
   if(GUI.on&&lierGuichetAttend(p))return false; /* (2026-12-14, LE GUICHET DE LA PUCE) connu de la liaison, mais la puce ne l'a pas encore rendu : pas dessiné cette fois */
   p.__ccPret=true;return true;}
 function lierGuichetAttend(p){ /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) vrai : ce programme n'est pas prêt au guichet (ni lié, ni lu) — il rejoint les attendus, son objet n'est pas dessiné */
   if(!p.program||guichetPret(p.program))return false;
-  if(LIER.att.indexOf(p)<0)LIER.att.push(p);p.__ccAtt=1;LIERC.sautes++;return true;}
+  if(LIER.att.indexOf(p)<0)LIER.att.push(p);p.__ccAtt=1;LIERC.sautes++;guichetDevant(p.program);return true;} /* (lot 3) ce qu'un dessin attend passe en tête du guichet (et sort du fond) */
 function lierImage(){ /* une fois par IMAGE du jeu (QLR.t0 : le début de l'image, posé par loop) : le budget de naissances est remis, les liaisons en cours sont suivies */
   const t0=(typeof QLR!=='undefined'&&QLR.t0)||0,now=performance.now();
   if(t0?t0===LIERC.tImg:now-LIERC.tImg<8)return;
@@ -456,8 +460,8 @@ function lierCourseRendu(r,sc,cam){
   const now=performance.now();
   if(!LIERC.enC){LIERC.enC=true;const P=renderer.info.programs||[];for(let i=0;i<P.length;i++)if(!LIER.vus.has(P[i])){LIER.vus.add(P[i]);LIER.hors.push(P[i]);}} /* l'entrée en course : ce qui existe déjà a été lié et lu hors course */
   lierImage();
-  const d=renderer.debug,v=d.checkShaderErrors;d.checkShaderErrors=false;renderer.__ccLier=true;renderer.__ccAttend=lierAttend;renderer.__ccBudget=lierBudget;
-  try{return r.call(renderer,sc,cam);}finally{renderer.__ccLier=false;d.checkShaderErrors=v;renderer.__ccAttend=renderer.__ccBudget=undefined;}}
+  const d=renderer.debug,v=d.checkShaderErrors,r9=GUI.rang,l9=renderer.__ccLier,a9=renderer.__ccAttend,b9=renderer.__ccBudget;d.checkShaderErrors=false;renderer.__ccLier=true;renderer.__ccAttend=lierAttend;renderer.__ccBudget=lierBudget;GUI.rang=0; /* (lot 3) né dans un dessin : rang 0 */
+  try{return r.call(renderer,sc,cam);}finally{renderer.__ccLier=l9;d.checkShaderErrors=v;renderer.__ccAttend=a9;renderer.__ccBudget=b9;GUI.rang=r9;}} /* (lot 3) les drapeaux RENDUS à leur valeur d'avant (un dessin imbriqué dans un dessin doux ne l'éteint plus) */
 function lierInit(){
   if(LIER.init)return;LIER.init=true;
   if(/[?&]lier=0\b/.test(location.search)){LIERC.on=false;return;}
@@ -473,16 +477,16 @@ function lierInit(){
   const r0=renderer.render; /* hors course, une scène dessinée attend la liaison de ses programmes neufs sans figer (voir lierScene) — ni en course, ni pour un carré de passe (pas une scène) */
   renderer.render=function(sc,cam){if(started&&!gameOver){if(LIERC.on&&lierGardee(sc))return lierCourseRendu(r0,sc,cam);return r0.call(renderer,sc,cam);}LIERC.enC=false; /* (2026-11-10) en course : le garde (voir LIERC) */
     if((LIER.dem!==2&&!froidLanceur()&&!FD.passe)||!sc||!sc.isScene)return r0.call(renderer,sc,cam); /* (2026-12-10) à froid, la chauffe dessine déjà pendant que la 1re image se lie : même garde */ /* (2026-12-13, LE FILM DESSINE LE RESTE) FD.passe : les dessins du film aussi */
-    LIER.cam=cam;let H=null;try{H=lierScene(sc);}catch(e){}try{return (GUI.on&&lierGardee(sc))||(FROID.on&&!FROID.fini&&(lierGardee(sc)||(FD.budget&&sc.__ccFD===1)))?froidRendu(r0,sc,cam):r0.call(renderer,sc,cam);}finally{lierMenuFin(H);}};} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone, le dessin d'une scène gardée ne lit plus jamais un programme né dans ce dessin (les ombres) : lancé, dessiné quand il est prêt */ /* (LE FILM LIE LE RESTE) à froid, un programme né DANS le dessin (les matières de profondeur des ombres) est lancé sans être lu : voir froidRendu */ /* hors course, tout renderer.compile est doux (nuages, orbite, fruits…) ; en course, comme avant */
+    LIER.cam=cam;let H=null;try{if(!(PAQ.on&&sc===scene))H=lierScene(sc);else lierPret();}catch(e){}try{return (GUI.on&&lierGardee(sc))|| /* (2026-12-14, LES PAQUETS) la scène du jeu, au téléphone : plus de lierScene (elle cachait tout le VISIBLE qui se lie, hors champ compris, et le compilait) — le dessin doux (froidRendu) saute ce qui n'est pas prêt, objet par objet, et ne fait passer devant que ce qui est DESSINÉ */(FROID.on&&!FROID.fini&&(lierGardee(sc)||(FD.budget&&sc.__ccFD===1)))?froidRendu(r0,sc,cam):r0.call(renderer,sc,cam);}finally{lierMenuFin(H);}};} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone, le dessin d'une scène gardée ne lit plus jamais un programme né dans ce dessin (les ombres) : lancé, dessiné quand il est prêt */ /* (LE FILM LIE LE RESTE) à froid, un programme né DANS le dessin (les matières de profondeur des ombres) est lancé sans être lu : voir froidRendu */ /* hors course, tout renderer.compile est doux (nuages, orbite, fruits…) ; en course, comme avant */
 function compileDoux(s,c){
   lierInit();if(!LIER.X&&!(LIER.T&&started&&!gameOver)){(LIER.compile0||renderer.compile).call(renderer,s,c);return;}
   const P0=renderer.info.programs||[];
   for(let i=0;i<P0.length;i++){const p=P0[i];if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.hors.push(p);}} /* liés en attendant, hors d'ici (relevé : dbgLier().attendus) */
-  const d=renderer.debug,v=d.checkShaderErrors;d.checkShaderErrors=false;renderer.__ccLier=true;
+  const d=renderer.debug,v=d.checkShaderErrors,l9=renderer.__ccLier,b9=renderer.__ccBudget;d.checkShaderErrors=false;renderer.__ccLier=true;
   /* (2026-11-10, LE GARDE DE COURSE) en course, FABRIQUER les programmes coûte aussi (MESURÉ : 19 programmes nés dans un seul compile au 1er portail vers la jade, une image de ~0,5 s sans
      aucune attente de la puce) : le compile partage le budget du dessin (3 naissances par image, lierBudget), le reste naît au dessin des images suivantes — rien n'est perdu, tout est étalé */
   const lim=LIERC.on&&started&&!gameOver;if(lim){lierImage();renderer.__ccBudget=function(cle){if(lierBudget(cle))return true;LIERC.refusC++;return false;};}
-  try{LIER.compile0.call(renderer,s,c);}finally{renderer.__ccLier=false;d.checkShaderErrors=v;if(lim)renderer.__ccBudget=undefined;}
+  try{LIER.compile0.call(renderer,s,c);}finally{renderer.__ccLier=l9;d.checkShaderErrors=v;if(lim)renderer.__ccBudget=b9;} /* (lot 3) rendus à leur valeur d'avant : un compile lancé PENDANT un dessin doux (un onBeforeRender) éteignait le doux pour la fin de ce dessin, et three relisait de force (MESURÉ au banc du Survivant) */
   const P=renderer.info.programs||[];
   const t9=performance.now();let tg9=0;
   for(let i=0;i<P.length;i++){const p=P[i];if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=t9;tg9++;}}
@@ -490,11 +494,13 @@ function compileDoux(s,c){
 function lierPret(){ /* (2026-12-13, le témoin des gels) la question à la puce chronométrée : ms passés, programmes liés */
   if(!LIER.att.length)return true;
   const n0=LIER.lies,t0=performance.now(),r=lierPret0(),d=performance.now()-t0;if(LIER.lies>n0||d>2)tgAct(TGK.lue,d,LIER.lies-n0);return r;}
+function lierPretRang(k){ /* (2026-12-14, LES PAQUETS) vrai : plus rien n'est attendu aux rangs 0 à k (le film n'attend que le rang 0, le JOUER les rangs 0 et 1) — hors des paquets tout est au rang 0 */
+  if(lierPret())return true;if(!GUI.on)return false;let n=0;for(let i=0;i<=k;i++)n+=LIER.attR[i];return n===0;}
 function lierPret0(){
   if(!LIER.att.length)return true;
   if(GUI.on){ /* (2026-12-14, LE GUICHET DE LA PUCE) le résultat GARDÉ du guichet : plus aucune question à la puce d'ici (elle attendait la file entière, voir rendu/guichet-puce.js) */
-    const R=[];for(const p of LIER.att){if(!p.program){p.__ccAtt=0;continue;}if(!guichetPret(p.program)){R.push(p);continue;}LIER.lies++;p.__ccAtt=0;}
-    LIER.att=R;return !R.length;}
+    const R=[],N=LIER.attR;N[0]=N[1]=N[2]=0;for(const p of LIER.att){if(!p.program){p.__ccAtt=0;continue;}if(!guichetPret(p.program)){R.push(p);N[guichetRang(p.program)]++;continue;}LIER.lies++;p.__ccAtt=0;}
+    LIER.att=R;return !R.length;} /* (lot 3) LIER.attR : les attendus par rang (0 l'écran, 1 la course, 2 le reste) — voir lierPretRang */
   if(!LIER.X){ /* (2026-11-10, LIER.T) sans l'extension : UN programme par appel, le plus ancien, une fois son délai passé — la lecture est chronométrée, le délai suit (voir LIERC) */
     const p=LIER.att[0],g1=renderer.getContext();
     if(!p.program){LIER.att.shift();p.__ccAtt=0;return !LIER.att.length;}
@@ -543,12 +549,17 @@ function lierPasses(){ /* les matières des passes de l'image (bloom, ACES…), 
   const sc=new THREE.Scene(),geo=new THREE.PlaneGeometry(2,2),vu=new Set(),ex=lierPassesInutiles();
   const prend=function(m){if(m&&m.isMaterial&&!vu.has(m)&&!(ex&&ex.has(m))){vu.add(m);sc.add(new THREE.Mesh(geo,m));}};
   for(const p of (composer&&composer.passes)||[])for(const k in p){const x=p[k];if(Array.isArray(x))x.forEach(prend);else prend(x);if(x&&x.material)prend(x.material);}
-  if(sc.children.length)compileDoux(sc,camera);
+  if(sc.children.length){const r9=GUI.rang;GUI.rang=0;try{compileDoux(sc,camera);}finally{GUI.rang=r9;}} /* (lot 3) les passes de l'image : rang 0 */
   geo.dispose();}
 function lierDemarrage(now){ /* (loop) vrai : cette image ne dessine pas, les programmes de la 1re image se lient encore */
   if(LIER.dem===2)return false;
   if(LIER.dem===0){LIER.dem=1;lierInit();if(!LIER.X){LIER.dem=2;cielChauffe();return false;}
     LIER.t0=performance.now();
+    if(PAQ.on){ /* (2026-12-14, LES PAQUETS) le paquet « menu » : les passes de l'image et la caisse (l'écran titre ne s'ouvre pas sans elle : audit P7), lancées ici ; le reste naît AU DESSIN des vraies images du menu,
+         en doux (froidRendu) — donc seulement ce que le menu dessine vraiment : ni le caché, ni le hors-champ, ni ce que la première mise à jour de la boucle cache aussitôt */
+      try{if(POST_ON)lierPasses();}catch(e){console.warn('lierPasses',e);}
+      try{const rt=renderer.getRenderTarget(),r9=GUI.rang;GUI.rang=0;if(POST_ON&&composer&&composer.renderTarget1)renderer.setRenderTarget(composer.renderTarget1);try{paqCompileSous([carGroup]);}finally{GUI.rang=r9;}renderer.setRenderTarget(rt);}catch(e){console.warn('paqCompileSous',e);}
+      LIER.dem=2;LIER.msDem=0;return false;}
     try{const rt=renderer.getRenderTarget();if(POST_ON&&composer&&composer.renderTarget1)renderer.setRenderTarget(composer.renderTarget1);compileDoux(scene,camera);renderer.setRenderTarget(rt);}catch(e){console.warn('lierDemarrage',e);}
     try{if(POST_ON)lierPasses();}catch(e){console.warn('lierPasses',e);}
     cielChauffeLance(); /* (2026-11-05) les 7 programmes du ciel, lancés avec le reste : ils se lient à côté (voir ciel2.js) */
@@ -559,9 +570,9 @@ function lierScene(sc){ /* (renderer.render d'une SCÈNE, HORS COURSE) un objet 
      ce qui n'est pas encore lié n'est pas dessiné cette fois (il apparaît une ou deux images plus tard) au lieu de figer l'écran. Rend les matières cachées, que `lierMenuFin` remet. */
   lierPret();let neuf=false;const H=[];
   const tour=function(P){sc.traverseVisible(function(o){const L=o.material?(Array.isArray(o.material)?o.material:[o.material]):null;if(!L)return;
-    for(const m of L){if(!m||!m.visible)continue;const p=renderer.properties.get(m).currentProgram;if(!p){neuf=true;continue;}if(P&&P.has(p)){m.visible=false;H.push(m);}}});};
+    for(const m of L){if(!m||!m.visible)continue;const p=renderer.properties.get(m).currentProgram;if(!p){neuf=true;continue;}if(P&&P.has(p)){m.visible=false;H.push(m);if(GUI.on&&p.program)guichetDevant(p.program);}}});};
   tour(LIER.att.length?new Set(LIER.att):null);
-  if(neuf){for(const m of H)m.visible=true;H.length=0;compileDoux(sc,LIER.cam||camera);if(LIER.att.length)tour(new Set(LIER.att));}
+  if(neuf&&!(PAQ.on&&sc===scene)){for(const m of H)m.visible=true;H.length=0;compileDoux(sc,LIER.cam||camera);if(LIER.att.length)tour(new Set(LIER.att));} /* (2026-12-14, LES PAQUETS) la scène du jeu : plus de compile d'avance (il prenait tout le caché) — ses programmes naissent au dessin, en doux */
   LIER.caches+=H.length;return H.length?H:null;}
 function lierPassesPretes(){ /* (avant composer.render, HORS COURSE) les passes de l'image (bloom, ACES…) : une matière neuve est lancée en doux ; tant qu'une passe se lie, l'image n'est pas redessinée (l'écran garde la précédente, le fil reste libre) */
   if(!LIER.X||LIER.dem!==2||!POST_ON||!composer)return true;
@@ -610,7 +621,7 @@ const SANS_CHAUFFE=/[?&]chauffe=0\b/.test(location.search)||CTX_RELANCE; /* (202
 function departAttend(G){ /* vrai : cette image, la course ne part pas encore (le voile reste) */
   if(!G||SANS_CHAUFFE||/[?&]attente=0\b/.test(location.search))return false;
   const now=performance.now();if(!G.att0)G.att0=now;
-  const chaud=engChaudI>ENGINE_TIERS.length&&CHAUFFE_R.fait&&lierPret();
+  const chaud=PAQ.on?PAQ.course:(engChaudI>ENGINE_TIERS.length&&CHAUFFE_R.fait&&lierPret()); /* (2026-12-14, LES PAQUETS) au téléphone : le paquet « course » lié suffit ; le reste se compile au repos */
   let pb=true;try{pb=!PREB.on||!PREB.W||PREB.fait||!prebDepCible();}catch(e){} /* le départ d'avance n'est attendu que s'il est DÉJÀ en route (MESURÉ, iPhone à froid : pas commencé avant le JOUER, il ne démarre pas sous le voile — le voile tenait jusqu'aux 20 s pour rien ; la piste se bâtit alors au départ, ~0,6 s de JS, sans compilation) */
   if(chaud&&pb||now-G.att0>20000){if(G.attend){DEPART_ATT.n++;DEPART_ATT.ms=Math.round(now-G.att0);DEPART_ATT.sortie=chaud&&pb?'prêt':'20 s';G.attend=false;
     if(TEL_NATIF&&DEPART_ATT.ms>1500)try{window.__ccNote('attente','départ attendu '+DEPART_ATT.ms+' ms ('+DEPART_ATT.sortie+') · map '+((typeof SF!=='undefined'&&SF.tirage&&SF.tirage[0]&&SF.tirage[0].carte)||'?'));}catch(e){}} /* (2026-11-12, ios-ultime) la boîte noire dit combien de temps le voile a tenu */
@@ -619,8 +630,9 @@ function departAttend(G){ /* vrai : cette image, la course ne part pas encore (l
 window.dbgDepart=function(){return Object.assign({},DEPART_ATT);};
 function engChauffe(){ /* (LA LIAISON EN ARRIÈRE-PLAN) l'étape d'avant se lie encore : le menu tourne, la suivante attend ; l'étape compile en doux */
   if(SANS_CHAUFFE)return;
-  if(!froidLanceur()&&!lierPret()&&!denseMoteur())return; /* (LE FILM LIE LE RESTE) à froid, sous le serpent : l'étape suivante n'attend pas la liaison de la précédente */
-  LIER.doux=true;try{engChauffe1();}finally{LIER.doux=false;if(FROID.on)froidCompte();}}
+  if(PAQ.on&&!paqChauffeTour())return; /* (2026-12-14, LES PAQUETS) rien sous le serpent ni pendant le film ; au menu, une étape à la fois, le reste au repos */
+  if(!froidLanceur()&&!(PAQ.on&&!PAQ.course?lierPretRang(1):lierPret())&&!denseMoteur())return; /* (LE FILM LIE LE RESTE) à froid, sous le serpent : l'étape suivante n'attend pas la liaison de la précédente */
+  const r9=GUI.rang;LIER.doux=true;if(PAQ.on)GUI.rang=PAQ.course?2:1;try{engChauffe1();}finally{LIER.doux=false;GUI.rang=r9;if(FROID.on)froidCompte();}} /* (LES PAQUETS) le rang de ce que l'étape lance : 1 la course, 2 le reste, qui attend le repos (rendu/guichet-puce.js) */
 /* ===== LE CHARGEMENT DENSE (2026-11-13, demarrage-vite : « le lancement prend 13 à 20 s sur le 13 Pro, avec des trous ») =====
    MESURÉ (banc outils/banc-demarrage/lancement.cjs, Chrome iPhone émulé, processeur ×4, ?introapres=1 = le chemin du téléphone) : sous le serpent, AVANT le film, tout le
    travail se fait en série et au rythme du MENU : (1) la boucle redessine le menu 3D entier (bloom, ACES, vignette du moteur) à chaque image alors que le voile noir
@@ -636,6 +648,52 @@ function engChauffe(){ /* (LA LIAISON EN ARRIÈRE-PLAN) l'étape d'avant se lie 
    Mêmes pas, mêmes objets, même ordre de ce qui s'affiche : seul le moment change. Le film et le menu ne bougent pas. `?sans=dense` : comme avant. `dbgDense()`. */
 const DENSE={ok:!!INTRO_APRES&&(TEL_NATIF||ALLEGE)&&!/[?&]sans=[^&]*dense/.test(location.search),rendu:0,img:0,pas:0,toles:0,ms:0,t0:0,tFin:0,prebFin:0};
 const DENSE_MS=28,DENSE_RENDU=1000;
+/* ===== LES PAQUETS (2026-12-14, demarrage-iphone-fable, lot 3 — passation/AUDIT-DEMARRAGE-IPHONE.md, P4 : « trop de programmes : la cause de fond ») =====
+   MESURÉ sur l'iPhone 13 Pro : 93 à 134 programmes liés AVANT le film, 145 à la fin, jusqu'à 400 ms chacun — 50 s, quelle que soit la façon de les ranger. Le guichet (lot 1) a retiré les gels,
+   pas la durée : au banc (puce d'iPhone, 350 ms par programme) la boule arrivait encore à 36 s, le film tournait pendant que la puce compilait (19 i/s).
+   MESURÉ au banc (`?chauffe=0`, aucune chauffe) : le menu SEUL liait déjà 101 programmes, dont 48 seulement pour ce qu'il montre — `renderer.compile` prend aussi tout le CACHÉ de la scène
+   (les effets de course en réserve : 22 programmes), le ciel en lançait 9 pour 2 affichés.
+   Désormais, au téléphone (le guichet allumé), TROIS PAQUETS, et la puce n'en reçoit qu'un avant la boule :
+   · LE PAQUET « MENU » (sous le serpent) : ce que le menu DESSINE. Les passes de l'image et la caisse sont lancées d'abord ; le reste naît au dessin des vraies images du menu, en doux — donc ni le caché,
+     ni le hors-champ, ni les réserves que la première mise à jour de la boucle cache aussitôt (un premier essai par « tout le visible » en gardait 76). Rien d'autre. Pendant ce temps le fil fait le
+     calcul pur : les tôles des voitures, les gabarits de la jade, le départ d'avance. Le film part quand ce paquet est lié (`introPrete`) : il tourne SEUL, la puce au repos ;
+   · LE PAQUET « COURSE » (au menu, dès qu'il paraît) : le caché de la scène, l'atelier, puis les étapes de chauffe dont la première course a besoin (CHAUFFE_PAQ : « c », et la map tirée pour
+     la première course). Le JOUER n'attend plus que lui (`departAttend`) ;
+   · LE RESTE (au menu, AU REPOS) : les autres maps, la boutique, le ciel, les moteurs, la scène entière redessinée, le second contexte. Une étape à la fois, et seulement si l'écran n'a pas été
+     touché depuis 1,5 s ; ses programmes sont au rang 2 du guichet (LES RANGS, rendu/guichet-puce.js) : dès que le joueur touche ou joue, la puce ne reçoit plus que ce que l'écran attend.
+   Ce que d'autres morceaux compilent sous le serpent (nuageChauffe compile toute la scène ; la ville, les fruits, le burn-out) n'est pas retiré : mis en file au rang 1, envoyé à l'ouverture du menu.
+   Mêmes étapes, mêmes objets, mêmes programmes au bout : seuls l'ordre et le moment changent. `?sans=paquets` : comme avant (le guichet reste). `dbgPaq()`. La boîte noire : ligne « paquets ».
+   ⚠ « Le film lie le reste » et « le film dessine le reste » (FROID, FD) s'éteignent sous les paquets : plus rien ne se compile pendant le film. */
+const PAQ={on:GUI.on&&!!INTRO_APRES&&!SANS_CHAUFFE&&!/[?&]sans=[^&]*(dense|paquets)/.test(location.search),stable:0,vraie:false,c0:-1,niveau:0,course:false,caches:0,ciel:0,tPas:0,tLie:0,tCourse:0,tFini:0,nMenu:0,nCourse:0,pas:0,ord:null};
+const PAQ_PAS=100,PAQ_MENU_MAX=45000;
+if(PAQ.on){GUI.rang=1;GUI.ouvert=false; /* sous le serpent : tout ce qui se compile hors de ce que le menu montre (les chauffes des maps, des fruits, du burn-out : MESURÉ au banc, 50 programmes pour la seule nuageChauffe) attend au rang 1, le menu d'abord */
+  const ouvre=function(){if(GUI.ouvert)return;GUI.ouvert=true;GUI.rang=0;try{guichetVeille();}catch(e){}};
+  document.addEventListener('cc:revele',ouvre);setTimeout(ouvre,90000);} /* le menu paraît : la course puis le reste peuvent partir (filet : 90 s) */
+function paqCompileVisibles(sc,cam){ /* renderer.compile, sans le caché : la matière des objets cachés est ôtée le temps du compile (three ne compile que ce qui en porte) */
+  const H=[];(function tour(o,cache){const h=cache||!o.visible;if(h&&o.material){H.push(o,o.material);o.material=null;}const E=o.children;for(let i=0;i<E.length;i++)tour(E[i],h);})(sc,false);
+  try{compileDoux(sc,cam);}finally{for(let i=0;i<H.length;i+=2)H[i].material=H[i+1];}}
+function paqCompileSous(L){ /* le VISIBLE de ces sous-arbres de la scène, sous son éclairage (les lumières sont des enfants directs de la scène : leur nombre est écrit dans les programmes) */
+  const kids=scene.children;scene.children=kids.filter(function(o){return o.isLight||L.indexOf(o)>=0;});try{paqCompileVisibles(scene,camera);}finally{scene.children=kids;}}
+function paqMenuVu(){ /* (denseTick, à chaque passage sous le serpent) le paquet « menu » est-il complet ? Oui quand deux vraies images de suite n'ont rien fait naître ni rien sauté, et que plus rien ne se lie */
+  const c=LIERC.nes+LIERC.sautes+LIER.caches+LIER.passes;
+  lierPret();if(PAQ.vraie){PAQ.vraie=false;if(c!==PAQ.c0||LIER.attR[0])PAQ.stable=0;else if(++PAQ.stable===2&&!PAQ.tLie){PAQ.tLie=performance.now();try{PAQ.nMenu=dbgGuichet().lus;}catch(e){}}}
+  PAQ.c0=c;return PAQ.stable>=2;}
+function paqMenuPret(){return PAQ.stable>=2&&lierPretRang(0);} /* (introPrete) le film peut partir : le menu est lié ET dessiné en entier */
+function paqChauffeTour(){ /* (engChauffe) vrai : une étape de chauffe peut tourner à cette image */
+  const t=performance.now();
+  if(!CHAUFFE_R.tMenu||denseActif())return false; /* le menu n'est pas encore là : ni sous le serpent, ni pendant le film */
+  if(t-PAQ.tPas<PAQ_PAS)return false; /* une étape toutes les 100 ms au plus (chacune bâtit ses objets : du calcul) */
+  if(PAQ.course&&t-GUI.tTouche<GUI_REPOS)return false; /* le reste : au repos seulement */
+  PAQ.tPas=t;PAQ.pas++;return true;}
+function paqOrdre(n){ /* l'ordre des étapes de chauffeDivers sous les paquets : d'abord ce que la première course demande (CHAUFFE_PAQ), puis le reste, dans l'ordre d'avant */
+  if(PAQ.ord&&PAQ.ord.n===n)return PAQ.ord;
+  let carte='';try{carte=(SF.tirage&&SF.tirage[0]&&SF.tirage[0].carte)||'';}catch(e){}
+  const T=CHAUFFE_PAQ.length===n?CHAUFFE_PAQ:null,C=[],R=[];
+  for(let i=0;i<n;i++){const k=T?T[i]:'';if(k==='c'||(k&&k!=='r'&&carte&&(','+k+',').indexOf(','+carte+',')>=0))C.push(i);else R.push(i);}
+  return PAQ.ord={n:n,o:C.concat(R),nc:T?C.length:n,carte:carte};} /* (la table n'a plus la taille de la liste : quelqu'un a ajouté une étape sans son paquet — l'ordre d'avant, tout est « course ») */
+function paqCoursePrete(){PAQ.course=true;PAQ.tCourse=performance.now();try{PAQ.nCourse=dbgGuichet().lus;}catch(e){}
+  try{if(window.__ccNote)window.__ccNote('paquets','menu '+PAQ.nMenu+' programmes liés à '+(Math.round(PAQ.tLie/100)/10)+' s · course '+PAQ.nCourse+' à '+(Math.round(PAQ.tCourse/100)/10)+' s (map '+((PAQ.ord&&PAQ.ord.carte)||'?')+')');}catch(e){}}
+window.dbgPaq=function(){return {on:PAQ.on,menu:{programmes:PAQ.nMenu,t:Math.round(PAQ.tLie)},course:{pret:PAQ.course,programmes:PAQ.nCourse,t:Math.round(PAQ.tCourse)},reste:{fini:!!CHAUFFE_R.fait,t:Math.round(PAQ.tFini)},pas:PAQ.pas,ordre:PAQ.ord?{carte:PAQ.ord.carte,course:PAQ.ord.nc,etapes:PAQ.ord.n}:null,divers:CHAUFFE_R.div,moteurs:engChaudI};};
 const FILM_TR={fin:0}; /* (2026-11-15, qualité · lot lancement2) l'échéance de la tranche de chargement en cours pendant le film d'intro (0 : hors du film) — voir filmTranche, moteur/intro-161.js */
 function denseActif(){return DENSE.ok&&!started&&!SANS_CHAUFFE&&!window.__introCouvre&&!window.__ccFilmPart&&!CHAUFFE_R.tMenu&&!!document.getElementById('splash');} /* filets : le menu révélé (cc:revele) ou le voile retiré — une intro sautée, plantée ou l'ancienne (?intro=ancien) ne laisse jamais le menu à une image par seconde */
 function denseMoteur(){return denseActif()&&!!GAR.chaud&&engChaudI>=0&&engChaudI<=ENGINE_TIERS.length&&!ENG_BB.length;} /* un palier de moteur (ou la flamme) : compilé, pas dessiné — il n'attend pas la liaison du précédent */
@@ -645,7 +703,14 @@ function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fai
   if(!DENSE.t0)DENSE.t0=now;
   if(now-DENSE.rendu>=DENSE_RENDU){DENSE.rendu=now;return false;} /* une vraie image du menu par seconde (ses tampons, son ciel, ce que la boucle prépare en dessinant) */
   const t0=performance.now();DENSE.img++;
-  if(CHAUFFE_R.t&&now>CHAUFFE_R.t&&LIER.dem!==2&&froidLanceur()){CHAUFFE_R.t=0;LIER.doux=true;try{jadeChauffeNiveau();chauffeRendu();ccConstr('chauffe');}catch(e){console.warn('froid niveau',e);}finally{LIER.doux=false;froidCompte();}} /* (2026-12-10, LE FILM LIE LE RESTE) à froid, la 1re image se lie encore : la passe du niveau neuf (boucle-6-hud.js, une vraie image la faisait) est LANCÉE ici, en doux — le départ d'avance l'attend ; la scène entière repasse par la puce au menu, liée */
+  if(PAQ.on){ /* (2026-12-14, LES PAQUETS) sous le serpent la puce ne reçoit que le paquet « menu » ; le fil fait le calcul pur : une tôle par image, les gabarits de la jade, le départ d'avance */
+    const pret9=paqMenuVu();
+    if(LIER.dem===2&&now-DENSE.rendu>=(pret9?DENSE_RENDU:LIER.attR[0]?250:60)){DENSE.rendu=now;PAQ.vraie=true;return false;} /* une VRAIE image du menu (en doux : ce qui n'est pas lié n'est pas dessiné) : c'est elle qui fait naître les programmes du paquet — 4 par seconde tant qu'il se lie, d'affilée quand tout est lié, jusqu'à deux images complètes */
+    if(CHAUFFE_R.ap>=0){chauffeGrace();if(!chauffeApres(CHAUFFE_R.ap++))CHAUFFE_R.ap=-1;DENSE.toles++;}
+    if(!JADE.geos)for(let k=0;k<40&&!JADE.geos&&performance.now()-t0<DENSE_MS;k++){const n9=GAB_FOND.n;try{froidFait(jadeGabFond);}catch(e){break;}if(GAB_FOND.n===n9)break;}
+    if(PREB.on&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{froidFait(function(){prebTick(now);});}finally{DENSE.prebFin=0;}}
+    DENSE.ms+=performance.now()-t0;return true;}
+  if(CHAUFFE_R.t&&now>CHAUFFE_R.t&&LIER.dem!==2&&(froidLanceur()||PAQ.on)){CHAUFFE_R.t=0;LIER.doux=true;try{jadeChauffeNiveau();chauffeRendu();ccConstr('chauffe');}catch(e){console.warn('froid niveau',e);}finally{LIER.doux=false;froidCompte();}} /* (2026-12-10, LE FILM LIE LE RESTE) à froid, la 1re image se lie encore : la passe du niveau neuf (boucle-6-hud.js, une vraie image la faisait) est LANCÉE ici, en doux — le départ d'avance l'attend ; la scène entière repasse par la puce au menu, liée */
   for(let k=0;k<40&&performance.now()-t0<DENSE_MS;k++){
     const a=denseCle();engChauffe();
     if(denseCle()!==a){DENSE.pas++;continue;}
@@ -677,7 +742,7 @@ window.dbgDense=function(){return {ok:DENSE.ok,actif:denseActif(),images:DENSE.i
    · au menu, la chauffe reprend comme elle le fait déjà après un plafond : les rejeux un par image (`froidRejoue`), puis la scène entière, liés ; le JOUER attend la fin comme avant
      (`departAttend` : CHAUFFE_R.fait ne passe à vrai qu'au bout) ; tant que ce n'est pas fini, un programme né DANS un dessin de la scène (les ombres) est lancé sans être lu (`froidRendu`).
    Mêmes étapes, mêmes objets, mêmes programmes, mêmes dessins hors écran : seul le moment change, et seulement à froid. `?sans=froid` : comme avant. `?froid=1` : forcer (banc). `dbgFroid()`. */
-const FROID={ok:DENSE.ok&&!/[?&]sans=[^&]*froid/.test(location.search),force:/[?&]froid=1\b/.test(location.search),on:false,fini:false,lance:false,msP:0,n0:0,fin:0,finFilm:0,R:[],nR:0,vu:false,tOn:0,tLance:0,tFini:0,reste:0,vraies:-1,tQ:0,tVraie:0};
+const FROID={ok:DENSE.ok&&!PAQ.on&&!/[?&]sans=[^&]*froid/.test(location.search), /* (2026-12-14, LES PAQUETS) éteint sous les paquets : plus rien ne se compile pendant le film */force:/[?&]froid=1\b/.test(location.search),on:false,fini:false,lance:false,msP:0,n0:0,fin:0,finFilm:0,R:[],nR:0,vu:false,tOn:0,tLance:0,tFini:0,reste:0,vraies:-1,tQ:0,tVraie:0};
 const FROID_MS=45,FROID_T=1200,FROID_EXPLO=2500,FROID_VRAIES=3;
 function froidJuge(finie){ /* (lierDemarrage) pendant que la 1re image se lie : la puce est-elle lente ? `finie` : la 1re image est liée — la durée d'un programme est figée */
   if(!FROID.ok||!LIER.X)return;
@@ -690,12 +755,12 @@ function froidCompte(){ /* (après chaque étape) la file de la puce : les progr
   let n=LIER.n;try{if(ENG_VIVE.r)n+=(ENG_VIVE.r.info.programs||[]).length;}catch(e){} /* le second contexte passe par la même puce */
   if(n>FROID.n0){const t=performance.now();FROID.fin=Math.max(t,FROID.fin)+(n-FROID.n0)*FROID.msP;FROID.n0=n;}}
 function froidFait(f){ /* le départ d'avance et les gabarits de la jade attendent la fin de la chauffe (CHAUFFE_R.fait) : à froid, tout LANCÉ leur suffit (du calcul pur, la puce lie à côté) */
-  if(!FROID.lance||CHAUFFE_R.fait)return f();
+  if(!(FROID.lance||PAQ.on)||CHAUFFE_R.fait)return f(); /* (LES PAQUETS) sous les paquets aussi : la chauffe ne tourne qu'au menu, le calcul pur n'a pas à l'attendre */
   CHAUFFE_R.fait=true;try{return f();}finally{CHAUFFE_R.fait=false;}}
 function froidRendu(r,sc,cam){ /* un dessin de la scène, à froid, hors course : comme le garde de course (lierCourseRendu), sans son budget — né dans le dessin = lancé, pas lu, pas dessiné cette fois */
   if(!FROID.vu){FROID.vu=true;const P=renderer.info.programs||[];for(let i=0;i<P.length;i++)if(!LIER.vus.has(P[i])){LIER.vus.add(P[i]);LIER.hors.push(P[i]);}} /* ce qui existe déjà hors de la liaison douce a été lié et lu */
-  const d=renderer.debug,v=d.checkShaderErrors;d.checkShaderErrors=false;renderer.__ccLier=true;renderer.__ccAttend=FD.budget&&(sc===scene||sc.__ccFD===1)?froidAttendB:lierAttend; /* (2026-12-13, LE FILM DESSINE LE RESTE) au budget : la scène du jeu et les scènes de carrés du film, rien d'autre (une photo, une vignette ne doivent pas manquer d'objets) */
-  try{return r.call(renderer,sc,cam);}finally{renderer.__ccLier=false;d.checkShaderErrors=v;renderer.__ccAttend=undefined;froidCompte();}}
+  const d=renderer.debug,v=d.checkShaderErrors,r9=GUI.rang,l9=renderer.__ccLier,a9=renderer.__ccAttend;GUI.rang=0;d.checkShaderErrors=false;renderer.__ccLier=true;renderer.__ccAttend=FD.budget&&(sc===scene||sc.__ccFD===1)?froidAttendB:lierAttend; /* (lot 3) né dans un dessin : rang 0 */ /* (2026-12-13, LE FILM DESSINE LE RESTE) au budget : la scène du jeu et les scènes de carrés du film, rien d'autre (une photo, une vignette ne doivent pas manquer d'objets) */
+  try{return r.call(renderer,sc,cam);}finally{renderer.__ccLier=l9;d.checkShaderErrors=v;renderer.__ccAttend=a9;GUI.rang=r9;froidCompte();}}
 function froidRejoue(){ /* (engChauffe1, après le film, tout lié) une étape de la file, redessinée */
   const k=FROID.R.shift();FROID.nR++;froidRejoueK(k);}
 function froidRejoueK(k){
@@ -845,11 +910,14 @@ function froidVraieFin(){ /* (après une vraie image sous le film) comptée si e
 function engChauffe1(){
   if(ENG_BB.length){const g=ENG_BB.shift();try{if(!g.userData.bb&&!g.parent)g.userData.bb=new THREE.Box3().setFromObject(g);}catch(e){}chauffeGrace();return;} /* (2026-10-31) la boîte de cadrage d'un moteur gardé, dans SA propre image (voir ENG_BB) */
   if(atelierChauffe()){chauffeGrace();return;} // (chasse aux gels) L'ATELIER D'ABORD : c'est lui que JOUER montre dans la seconde
+  if(PAQ.on&&!PAQ.caches){PAQ.caches=1;chauffeGrace();try{compileDoux(scene,camera);if(PAQ.niveau){PAQ.niveau=0;jadeChauffeNiveau();ccConstr('chauffe');}}catch(e){}return;} /* (2026-12-14, LES PAQUETS) le caché de la scène (les effets de course en réserve), que le paquet « menu » a laissé : en tête du paquet « course » */
+  if(PAQ.on&&!PAQ.course&&engChaudI<0&&CHAUFFE_R.div>=paqOrdre(CHAUFFE_PAQ.length).nc)paqCoursePrete(); /* tout ce que la première course demande est lié (engChauffe n'arrive ici que tout lié) : le JOUER n'attend plus */
+  if(PAQ.on&&PAQ.course&&PAQ.ciel<2){chauffeGrace();if(!PAQ.ciel){PAQ.ciel=1;cielChauffeLance();}else{PAQ.ciel=2;cielChauffe();}return;} /* le ciel (ses 9 programmes, 2 affichés au menu) : avec le reste */
   if(FROID.R.length&&!froidLanceur()){chauffeGrace();if(FD.ok&&FD.F){FD.np=1;froidEtape();}else froidRejoue();return;} /* (2026-12-13, LE FILM DESSINE LE RESTE) ce que le film n'a pas eu le temps de rejouer : au menu, au budget d'un programme neuf par image */ /* (LE FILM LIE LE RESTE) après le film : les étapes dont le dessin avait sauté des programmes pas encore liés, une par image, liées (engChauffe a attendu lierPret) */
   if(engChaudI<0){chauffeGrace();const k9=CHAUFFE_R.div;CHAUFFE_R.saute=0;const r9=chauffeDivers(k9);if(CHAUFFE_R.encore){CHAUFFE_R.encore=0;return;} /* (2026-11-01) une étape en plusieurs images : rejouée tant qu'il en reste */if(CHAUFFE_R.saute&&froidLanceur())FROID.R.push(k9); /* (LE FILM LIE LE RESTE) à froid : rejouée au menu, liée — pas tout de suite */else if(CHAUFFE_R.saute&&CHAUFFE_R.rejoue!==k9){CHAUFFE_R.rejoue=k9;return;}CHAUFFE_R.div=k9+1;if(!r9)engChaudI=0;return;} /* (LA LIAISON EN ARRIÈRE-PLAN) une étape dont le dessin a sauté des programmes en cours de liaison est rejouée une fois, liée */ // d'abord ce qui peut naître à N'IMPORTE quel moment de la course (pigeons, trace, ville) — (chasse aux gels) une étape par image
   if(engChaudI>ENGINE_TIERS.length){if(!CHAUFFE_R.fait){if(froidLanceur()){if(!FROID.lance){FROID.lance=true;FROID.tLance=performance.now();}return;} /* (LE FILM LIE LE RESTE) à froid : tout est LANCÉ ; la scène entière passe par la puce au menu, liée */
     if(FD.ok&&FD.F&&FROID.on&&!FROID.fini&&FD.fin<FD_FIN){chauffeGrace();const l9=froidLot();FD.fin++;if(l9.n||l9.reste)return;CHAUFFE_R.fait=true;CHAUFFE_R.tFait=performance.now();FROID.fini=true;FROID.tFini=CHAUFFE_R.tFait;froidNote();return;} /* (2026-12-13, LE FILM DESSINE LE RESTE) le film a déjà dessiné la scène par lots : au menu, seulement ce qui manque encore, par lots aussi — plus la scène entière d'un bloc */
-    chauffeGrace();CHAUFFE_R.saute=0;const n9=LIERC.nes+LIERC.sautes;chauffeRendu();if((CHAUFFE_R.saute||(FROID.on&&!FROID.fini&&LIERC.nes+LIERC.sautes!==n9))&&!CHAUFFE_R.refait){CHAUFFE_R.refait=1;return;}CHAUFFE_R.fait=true;CHAUFFE_R.tFait=performance.now();if(FROID.on&&!FROID.fini){FROID.fini=true;FROID.tFini=CHAUFFE_R.tFait;froidNote();}return;} // (tour 2) les moteurs prêts : toute la scène passe une fois par la puce
+    chauffeGrace();CHAUFFE_R.saute=0;const n9=LIERC.nes+LIERC.sautes;chauffeRendu();if((CHAUFFE_R.saute||(FROID.on&&!FROID.fini&&LIERC.nes+LIERC.sautes!==n9))&&!CHAUFFE_R.refait){CHAUFFE_R.refait=1;return;}CHAUFFE_R.fait=true;CHAUFFE_R.tFait=performance.now();if(PAQ.on){if(!PAQ.course)paqCoursePrete();PAQ.tFini=CHAUFFE_R.tFait;}if(FROID.on&&!FROID.fini){FROID.fini=true;FROID.tFini=CHAUFFE_R.tFait;froidNote();}return;} // (tour 2) les moteurs prêts : toute la scène passe une fois par la puce
     if(CHAUFFE_R.ap>=0&&!ecranWipe._on&&!GAR.go&&!CHUTE.go&&(PREB.W?PREB.fait:(!PREB.on||!prebDepCible()||performance.now()-CHAUFFE_R.tFait>15000))){chauffeGrace();if(!chauffeApres(CHAUFFE_R.ap++))CHAUFFE_R.ap=-1;} // (2026-10-24) les tôles des voitures, une par image, le départ d'avance prêt (voir chauffeApres) — (2026-10-28) jamais pendant un lâcher ou un piqué (LE DÉPART ATTEND LA CHAUFFE : une tôle de 1,9 s sous le voile retarderait la course)
     return;}
   chauffeGrace();
@@ -1006,9 +1074,17 @@ function chauffeDivers(k){ // (2026-09-28, chasse aux gels) UNE étape par image
   function(){engCarteQuad.visible=engHalo.visible=true;renderer.compile(engVigQuadScene,engVigQuadCam);engCarteQuad.visible=engHalo.visible=false; // (vague 2) le recollage de la carte MOTEUR (sinon son programme naît au 1er palier)
     renderer.initTexture(engHaloMat.map);renderer.setRenderTarget(engRTc);renderer.setRenderTarget(null);}, // …et son halo et son tampon montent au GPU dès le menu
   function(){loupeChauffe();}]; /* (2026-12-14, LE GUICHET DE LA PUCE) les deux programmes de la loupe, qui naissaient à la 1re image de course (voir loupeChauffe, rendu/loupe-caisse.js) */
-  if(k<E.length)try{E[k]();}catch(e){}
+  const k9=PAQ.on?paqOrdre(E.length).o[k]:k; /* (2026-12-14, LES PAQUETS) au téléphone : d'abord ce que la première course demande (CHAUFFE_PAQ), puis le reste */
+  if(k9<E.length)try{E[k9]();}catch(e){}
   return k+1<E.length;
 }
+/* (2026-12-14, LES PAQUETS) LE PAQUET DE CHAQUE ÉTAPE DE chauffeDivers, DANS L'ORDRE DE SA LISTE `E` — ⚠ une étape ajoutée à E s'ajoute ICI à la même place (sinon paqOrdre garde l'ordre d'avant).
+   'c' : la première course en a besoin, quelle que soit la map · 'r' : le reste · un nom de carte (ou plusieurs, séparés par des virgules) : « course » si c'est la map tirée pour la première course. */
+const CHAUFFE_PAQ=['r','r','r','r', /* les photos du ciel (×4) */
+  'orbite','ville,vitree','c' /* le jeton du final spin */,'canyon,dunes' /* leurs bruits */,'canyon','dunes','r' /* camp */,'c' /* l'autoroute vivante */,'crypto','ville,vitree','grotte','glacier,banquise',
+  'c' /* les ailes de la caisse */,'r','r','r', /* la boutique (×3) */
+  'c','c','c' /* le feu du burn-out, les traînées WOW et POP */,'c' /* la trace de gomme, le pigeon */,'c' /* les fruits, les pads */,'c','c','c','c','c','c','c', /* les premières fois (×7) */
+  'jade','jade','jade','jade','c' /* la carte MOTEUR */,'c' /* la loupe */];
 /* (2026-10-24, passe perf 2e tour) LES TÔLES DES VOITURES APRÈS LE DÉPART. MESURÉ (banc processeur ×4, MOYEN) : la Perle 1,9 s (deux étapes), les japonaises
    2,0 s, les rondes 0,5 s — chacune UNE image du menu, et toutes AVANT le départ d'avance (qui attend la fin de la chauffe). Elles ne servent qu'au garage et à
    la boutique (la tôle gardée sur le gabarit : sa 1re construction est instantanée) : elles passent après la chauffe utile à la course, quand le départ

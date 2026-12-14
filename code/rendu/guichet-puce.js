@@ -21,19 +21,20 @@
 /* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
 const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
   K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
-  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:250,appris:false,calme:0,pause:0,tQ:0,tFin:0,minuteur:0,dedans:false,
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tFin:0,minuteur:0,dedans:false,
   n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
 function guichetReste(){return (GUI.file.length+GUI.vol.length)*GUI.ms+GUI.lire.length*20;} /* les ms que la puce mettra encore, à peu près */
-function guichetDevant(p){const r=GUI.E.get(p);if(!r||r.e!==0)return;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* ce programme passe en tête de la file d'attente (ce que l'écran attend) */
+function guichetDevant(p){const r=GUI.E.get(p);if(!r||r.e!==0)return;r.rang=0;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* (et il passe au rang 0 : voir LES RANGS) */
+function guichetRang(p){const r=GUI.E.get(p);return r&&r.e<3?r.rang:0;} /* le rang d'un programme encore attendu (0 s'il est prêt ou inconnu) */ /* ce programme passe en tête de la file d'attente (ce que l'écran attend) */
 function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON contexte — téléphone seulement */
   if(!GUI.on)return;
   let gl=null,X=null;try{gl=r.getContext();X=gl.getExtension('KHR_parallel_shader_compile');}catch(e){}
   if(!gl||!X){if(!GUI.ctx.length)GUI.on=false;return;} /* sans l'extension on ne peut pas demander « as-tu fini ? » : tout comme avant (le garde de course au délai, LIER.T) */
   const C={gl:gl,r:r,X:X,K:X.COMPLETION_STATUS_KHR,lie:gl.linkProgram,param:gl.getProgramParameter,W:null,wn:0};GUI.ctx.push(C);
   gl.linkProgram=function(p){if(!GUI.on||!p)return C.lie.call(gl,p);
-    let x=GUI.E.get(p);if(x){guichetOte(x);}x={p:p,C:C,e:0,t:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;guichetPompe(performance.now());guichetVeille();};
+    let x=GUI.E.get(p);if(x){guichetOte(x);}x={p:p,C:C,e:0,t:0,rang:GUI.rang,r0:GUI.rang,tF:performance.now(),tP:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;GUI.nRang[x.rang]++;if(GUI.L.length<600)GUI.L.push(x);if(GUI.qui)guichetQui();guichetPompe(performance.now());guichetVeille();};
   gl.getProgramParameter=function(p,k){const x=p&&GUI.E.get(p);
     if(x&&x.e<3){if(k===C.K)return false; /* « as-tu fini ? » : la réponse gardée, sans rien demander à la puce */
       if(!GUI.dedans)guichetForce(x,'getProgramParameter');}
@@ -44,20 +45,36 @@ function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON c
   const up=gl.useProgram;gl.useProgram=function(p){const x=p&&GUI.E.get(p);if(x&&x.e===0){guichetOte(x);guichetEnvoie(x,performance.now());}return up.call(gl,p);}; /* un programme jamais envoyé ne peut pas servir : envoyé (sans attendre) */
   const del=gl.deleteProgram;gl.deleteProgram=function(p){const x=p&&GUI.E.get(p);if(x){guichetOte(x);x.e=4;GUI.E.delete(p);}return del.call(gl,p);};
   try{gl.canvas.addEventListener('webglcontextlost',function(){for(const L of [GUI.file,GUI.vol,GUI.lire])for(let i=L.length-1;i>=0;i--)if(L[i].C===C){L[i].e=4;L.splice(i,1);}},false);}catch(e){}}
+/* (banc) `?guichetqui=1` : QUI met chaque programme en file — la pile de l'appel, ramenée aux fonctions du jeu, comptée (dbgGuichet().qui). Rien sans le paramètre. */
+function guichetQui(){try{const st=String(new Error().stack).split('\n').slice(3,40).map(function(l){const m=/at (?:async )?(?:Object\.|Array\.)?([\w$.<>]+)/.exec(l.trim());return m?m[1]:'';}).filter(function(n){return n&&!/^(new|Pt|It|Ct|Rt|ws\.|Wn\.|Ts\.|gs\.|la\.|Jr\.|<anonymous>|acquireProgram|gl\.linkProgram|traverse|renderBufferDirect)/.test(n)&&n.length>2;}).slice(0,7).join(' < ');
+    const k=(typeof started!=='undefined'&&started?'course':document.documentElement.__rev||window.__ccFilmPart?'menu':'serpent')+' · '+st;GUI.qui[k]=(GUI.qui[k]||0)+1;}catch(e){}}
 function guichetOte(x){for(const L of [GUI.file,GUI.vol,GUI.lire]){const i=L.indexOf(x);if(i>=0)L.splice(i,1);}}
 function guichetEnvoie(x,now){ /* le programme part à la puce */
   x.e=1;x.t=now;x.t0=Math.max(now,GUI.tFin);GUI.tFin=x.t0+GUI.ms;GUI.vol.push(x);if(GUI.vol.length>GUI.volMax)GUI.volMax=GUI.vol.length;
   try{x.C.lie.call(x.C.gl,x.p);}catch(e){}
   try{tgAct(TGK.lance,1);}catch(e){}}
+/* (2026-12-14, lot 3, LES PAQUETS — interface/vignette-moteur.js) LES RANGS. Chaque programme mis en file prend le rang du moment (GUI.rang) :
+   · 0 : CE QUE L'ÉCRAN ATTEND (les passes, la caisse, ce qu'une image dessine) — envoyé tout de suite, toujours ;
+   · 1 : LA COURSE (ce qui se compile sous le serpent hors de ce que le menu montre, puis les étapes de chauffe de la première course) — retenu tant que le menu n'est pas ouvert
+     (GUI.ouvert) : le film tourne seul ; envoyé ensuite, sauf en course ;
+   · 2 : LE RESTE (les autres maps, la boutique, les moteurs…) — envoyé seulement AU REPOS : menu ouvert, pas en course, l'écran pas touché depuis GUI_REPOS ms.
+   Tout programme qu'une image attend passe au rang 0 et en tête (guichetDevant). Ainsi la puce est libre dès que le joueur touche ou joue, et le reste se compile quand il regarde le menu.
+   Hors des paquets (PAQ.on faux) : tout est au rang 0, GUI.ouvert vrai — comme au lot 1. */
+const GUI_REPOS=1500;
+function guichetRangMax(now){try{if(started&&!gameOver)return 0;}catch(e){}return !GUI.ouvert?0:now-GUI.tTouche>GUI_REPOS?2:1;}
+try{for(const k of ['pointerdown','touchstart','keydown','wheel'])addEventListener(k,function(){GUI.tTouche=performance.now();},{capture:true,passive:true});}catch(e){}
 function guichetPause(ms){GUI.pause=Math.max(GUI.pause,performance.now()+ms);guichetVeille();return !GUI.vol.length;} /* le guichet n'envoie plus rien pendant `ms` : ce qui est en vol finit, puis la puce est au repos — pour une LECTURE DE PIXELS (une photo : readPixels attend elle aussi la file de la puce ; MESURÉ au banc : 564 ms dans readRenderTargetPixels avec 2 programmes en vol). Rend vrai si plus rien n'est en vol */
 function guichetPompe(now){ /* envoyer ce qui attend, GUI.K en vol au plus — jamais tant qu'il reste une première lecture à faire (elle se fait la puce au repos) */
   if(GUI.lire.length||now<GUI.pause)return;
-  let C=null;while(GUI.vol.length<GUI.K&&GUI.file.length){const x=GUI.file.shift();guichetEnvoie(x,now);C=x.C;}
+  let C=null;const rm=guichetRangMax(now);
+  while(GUI.vol.length<GUI.K&&GUI.file.length){let i=0;if(rm<2){while(i<GUI.file.length&&GUI.file[i].rang>rm)i++;if(i>=GUI.file.length)break;} /* les rangs retenus attendent : on prend le premier programme permis */
+    const x=GUI.file.splice(i,1)[0];guichetEnvoie(x,now);C=x.C;}
   if(C)try{C.gl.flush();}catch(e){}} /* l'envoi part tout de suite : sans cela la commande attend dans le tampon du navigateur la prochaine image dessinée (MESURÉ au banc, Chrome : sous le serpent et pendant le film, où le jeu ne dessine presque rien, 11 programmes liés en 55 s) */
 function guichetTrois(x){ /* l'objet programme de three.js qui porte ce programme WebGL (renderer.info.programs) */
   const C=x.C,P=(C.r&&C.r.info&&C.r.info.programs)||[];
-  if(!C.W||C.wn!==P.length){C.W=new Map();for(let i=0;i<P.length;i++)if(P[i].program)C.W.set(P[i].program,P[i]);C.wn=P.length;}
-  return C.W.get(x.p)||null;}
+  let w=(C.W&&C.wn===P.length)?C.W.get(x.p):undefined;
+  if(!w){C.W=new Map();for(let i=0;i<P.length;i++)if(P[i].program)C.W.set(P[i].program,P[i]);C.wn=P.length;w=C.W.get(x.p);} /* absent de la table gardée : refaite (three détruit et crée des programmes — la liste peut garder sa longueur en changeant de contenu ; MESURÉ au banc du Survivant : un programme lu sans passer par three, relu au 1er dessin de la vignette du moteur, 694 ms) */
+  return w||null;}
 function guichetLit(x){ /* la PREMIÈRE LECTURE d'un programme fini, la puce au repos : son état, puis ses uniformes et ses attributs (three les garde : son premier dessin ne lira plus rien) */
   const C=x.C,gl=C.gl,a=performance.now();GUI.dedans=true;
   try{let ok=true;try{ok=C.param.call(gl,x.p,gl.LINK_STATUS);}catch(e){}
@@ -66,7 +83,7 @@ function guichetLit(x){ /* la PREMIÈRE LECTURE d'un programme fini, la puce au 
       if(w){try{w.getUniforms();w.getAttributes();}catch(e){}}
       else{try{C.param.call(gl,x.p,gl.ACTIVE_UNIFORMS);}catch(e){}}}}
   finally{GUI.dedans=false;}
-  const d=performance.now()-a;GUI.lMs+=d;if(d>GUI.lMax)GUI.lMax=d;GUI.lus++;x.e=3;
+  const d=performance.now()-a;GUI.lMs+=d;if(d>GUI.lMax)GUI.lMax=d;GUI.lus++;x.e=3;x.tP=performance.now();
   try{tgAct(TGK.lue,d,1);}catch(e){}}
 function guichetForce(x,quoi){ /* un chemin lit un programme pas prêt : il passe devant, la lecture attendra la puce (GUI.K + 1 programmes au pire) — compté, avec sa pile */
   const now=performance.now();
@@ -104,9 +121,12 @@ function guichetVeille(){ /* la boucle du jeu ne tourne pas toujours (le film, u
   if(GUI.minuteur||!GUI.on)return;
   GUI.minuteur=setInterval(function(){if(guichetRepos()){clearInterval(GUI.minuteur);GUI.minuteur=0;return;}try{guichetTic();}catch(e){}},40);}
 function guichetNote(){GUI.note=GUI.n;try{if(window.__ccNote)window.__ccNote('guichet',GUI.n+' programmes · '+GUI.K+' en vol · '+Math.round(GUI.ms)+' ms par programme · questions '+GUI.questions+' (non '+GUI.non+', pire '+Math.round(GUI.qMax)+' ms) · lectures '+GUI.lus+' (pire '+Math.round(GUI.lMax)+' ms, '+Math.round(GUI.lMs)+' ms) · forcées '+GUI.forces+' (pire '+Math.round(GUI.fMax)+' ms, '+Math.round(GUI.fMs)+' ms)');}catch(e){}}
-window.dbgGuichet=function(){return {on:GUI.on,K:GUI.K,ms:Math.round(GUI.ms),file:GUI.file.length,vol:GUI.vol.length,lire:GUI.lire.length,volMax:GUI.volMax,programmes:GUI.n,lies:GUI.lies,lus:GUI.lus,rates:GUI.rates,
+window.dbgGuichet=function(quoi){
+  if(quoi==='liste')return GUI.L.map(function(x){const w=guichetTrois(x)||{};let h=5381;const k=String(w.cacheKey||'');for(let i=0;i<k.length;i++)h=(h*33+k.charCodeAt(i))|0; /* (banc, PROGRAMMES.md) chaque programme : son nom three, l'empreinte de sa clé, le rang où il est né, celui où il est parti, quand */
+    return {id:w.id,nom:w.name||'?',cle:(h>>>0).toString(36),rangNe:x.r0,rang:x.rang,file_s:Math.round(x.tF/100)/10,envoye_s:x.t?Math.round(x.t/100)/10:null,pret_s:x.tP?Math.round(x.tP/100)/10:null,contexte:GUI.ctx.indexOf(x.C)};});
+  return {on:GUI.on,K:GUI.K,ms:Math.round(GUI.ms),rangs:GUI.nRang.slice(),enFile:[0,1,2].map(function(k){return GUI.file.filter(function(x){return x.rang===k;}).length;}),ouvert:GUI.ouvert,file:GUI.file.length,vol:GUI.vol.length,lire:GUI.lire.length,volMax:GUI.volMax,programmes:GUI.n,lies:GUI.lies,lus:GUI.lus,rates:GUI.rates,
   questions:GUI.questions,non:GUI.non,questionPire:Math.round(GUI.qMax),questionsMs:Math.round(GUI.qMs),lecturePire:Math.round(GUI.lMax),lecturesMs:Math.round(GUI.lMs),
-  forcees:GUI.forces,forceePire:Math.round(GUI.fMax),forceesMs:Math.round(GUI.fMs),forces:GUI.F.slice().sort(function(a,b){return b[1]-a[1];})};};
+  forcees:GUI.forces,forceePire:Math.round(GUI.fMax),forceesMs:Math.round(GUI.fMs),forces:GUI.F.slice().sort(function(a,b){return b[1]-a[1];}),qui:GUI.qui?Object.keys(GUI.qui).map(function(k){return [GUI.qui[k],k];}).sort(function(a,b){return b[0]-a[0];}):undefined};};
 guichetPose(renderer);
 /* LES ERREURS DE SHADER NE SONT PLUS LUES AU TÉLÉPHONE (même lot). `renderer.debug.checkShaderErrors` fait lire à three le journal et l'état de CHAQUE programme juste après l'avoir lancé
    (getProgramInfoLog, getProgramParameter) : sur l'iPhone, autant d'attentes de la puce (audit P9 : 29,2 s pour 11 programmes à l'ouverture du Survivant). Coupé sur TEL_NATIF, pour les

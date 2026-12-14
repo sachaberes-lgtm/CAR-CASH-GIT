@@ -15,6 +15,8 @@
 //               ⚠ AVEC --iphone, PAS de --froid : le profil Chrome doit être CHAUD (--profil <dossier>, un passage d'amorce d'abord). MESURÉ sur le PC Xeon : Chrome compile pour de bon
 //               chaque programme (D3D11, des centaines de ms pour les gros), en parallèle quand le jeu les lance tous d'un coup, l'un après l'autre quand il les lance deux par deux — ce coût
 //               du PC n'existe pas sur l'iPhone et faussait la comparaison. Profil chaud = programmes déjà dans le cache de Chrome : seule la puce simulée compte.
+//   --reel 1 : l'adresse du VRAI jeu — l'écran titre d'aujourd'hui (la caisse dans le ciel) et le départ qui attend la chauffe. Sans elle : `attente=0&chute=0`, hérités du banc du lancement
+//              (l'ancien accueil dans l'atelier, plus chargé : 55 programmes au menu au lieu de 36) ; gardés par défaut pour comparer avec les mesures d'avant.
 //   --duree 170 : secondes avant d'abandonner l'attente du menu. · --eval <expression ou fichier .js> : évaluée dans la page à la fin, rendue dans sortie.eval.
 // Sortie : un JSON sur la sortie standard.
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -83,7 +85,7 @@ const GL_JS = GLF ? `(function(){var T={},N={},S=window.__GLF={L:[]};var raf=win
     await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] });
     await c.send('Page.addScriptToEvaluateOnNewDocument', { source: 'try{localStorage.setItem("cashcarSave",' + JSON.stringify(JSON.stringify(SAVE)) + ');if(!sessionStorage.getItem("bancPhases"))localStorage.removeItem("cashcarErr");}catch(e){}\n' + SONDE + '\n' + (IPHONE ? PHASES + '\n' + PUCE : '') + '\n' + FROID + '\n' + PIPE_JS + '\n' + GL_JS });
     if (CPU > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: CPU });
-    const url = `http://127.0.0.1:${P_HTTP}/index.html?tel=1&palier=2&colonne=0&garde=1&attente=0&chute=0&introapres=1` + (A.q ? '&' + A.q : '');
+    const url = `http://127.0.0.1:${P_HTTP}/index.html?tel=1&palier=2&colonne=0&garde=1${A.reel ? '' : '&attente=0&chute=0'}&introapres=1` + (A.q ? '&' + A.q : '');
     await c.send('Page.navigate', { url });
     let rev = 0; const T0 = Date.now(), ETATS = [];
     /* chaque seconde : où en est le chargement (ce que la boule attend) ; le film fini, le logo attend un toucher : on touche */

@@ -170,6 +170,56 @@ Mesures (banc : `--perte 10 --indispo 4000`, une coupure provoquée à 10 s, auc
 Pas fait : « scène de menu réduite ». La relance ne compile déjà que ce que le menu montre (pas de chauffe) ; réduire le menu lui-même est l'objet du lot 3 (le paquet « menu »).
 Limite du banc : la 3D « absente » y est un contexte refusé ; sur l'iPhone l'absence peut prendre d'autres formes (un contexte qui s'ouvre puis se perd). À regarder dans la boîte noire.
 
+### Lot 3. Moins de programmes avant la boule : les paquets — fait (v1762, interrupteur `?sans=paquets`)
+
+Deux constats de mesure ont guidé ce lot :
+- **même sans aucune chauffe, le menu seul liait 101 programmes**, dont 48 pour ce qu'il montre : `renderer.compile` prend aussi tout le caché de la scène, et d'autres morceaux compilent la scène entière sous le serpent (`nuageChauffe` : une cinquantaine de programmes à elle seule ; la ville, les fruits, le burn-out) ;
+- **le banc hérité ne mesurait pas le vrai écran titre** : `lancement-froid.cjs` passait `chute=0&attente=0`, l'ancien accueil dans l'atelier (55 programmes à l'écran). Le vrai (la caisse dans le ciel) en dessine 36. Option `--reel 1` ajoutée ; les deux adresses sont mesurées ci-dessous.
+
+Ce qui change, au téléphone seulement (`code/interface/vignette-moteur.js`, « LES PAQUETS » ; `code/rendu/guichet-puce.js`, « LES RANGS ») :
+- **paquet « menu »** (rang 0) : les passes de l'image et la caisse sont lancées d'abord ; le reste naît au dessin des vraies images du menu, en doux — donc seulement ce que l'écran titre dessine. Le film part quand ce paquet est lié **et** dessiné en entier (deux images complètes) : **il tourne seul**, la puce au repos ;
+- **paquet « course »** (rang 1) : ce que les autres morceaux compilent sous le serpent n'est pas retiré, il attend dans la file ; envoyé dès que le menu est ouvert, avec le caché de la scène, l'atelier et les étapes de chauffe dont la première course a besoin (`CHAUFFE_PAQ`). Le JOUER n'attend plus que lui ;
+- **le reste** (rang 2) : autres maps, boutique, ciel, 31 paliers de moteur, scène entière redessinée, second contexte, studio photo. Une étape à la fois, **au repos** (écran pas touché depuis 1,5 s, pas en course) ;
+- tout programme qu'une image attend passe en tête du guichet ; sous le serpent, le fil fait le calcul pur (tôles, départ d'avance, gabarits de la jade) ;
+- `INTRO_PLAFOND` ne lance plus le film quand le menu n'est pas lié (47 s au plus au lieu de 30) ;
+- « le film lie le reste » et « le film dessine le reste » (FROID, FD) s'éteignent sous les paquets : plus rien ne se compile pendant le film ;
+- deux défauts trouvés au passage et corrigés : les drapeaux de three (`__ccLier`…) étaient remis à faux au lieu d'être rendus (un compile lancé pendant un dessin doux l'éteignait) ; le second renderer (moteur vif) est toujours doux au téléphone.
+
+La liste de tous les programmes, par paquet, avec qui s'en sert : `passation/PROGRAMMES.md`.
+
+Mesures, pessimiste, 3 passages (médiane · pire) :
+
+| Vrai écran titre (`--reel 1`) | v1759 | Lot 3 | Cible |
+|---|---|---|---|
+| Programmes liés avant la boule | 96 | **36** | ≤ 50 ✔ |
+| Programmes en vol en même temps | 79 | **2** | |
+| Film à (s) / Boule à (s) / Menu à (s) | 40,4 / 47,3 / 52,6 | **20,2 / 27,2 / 32,5** | boule < 20 ✘ |
+| Film (i/s), gels du film de plus de 150 ms | 28,1 (après 35 s de gel) | **32,1, aucun** | ≥ 28, aucun ✔ |
+| Pire gel hors lecture du script (s) | 35,1 | **0,2** | |
+| Pire appel bloquant (ms) | 350 (43 s bloquées en tout) | **162 · 180** | < 250 ✔ |
+| Hasard : pire appel (ms) / boule (s) | 14 918 / 51,9 | **30 / 28** | |
+
+| Adresse héritée (ancien accueil) | v1759 | Lot 1 | Lot 3 |
+|---|---|---|---|
+| Programmes liés avant la boule | 91 | 77 | **60** |
+| Boule à (s) | 45,9 | 36,5 | 37,4 |
+| Film (i/s) | 28,1 | 18,9 | **32,1** |
+
+| Survivant (pessimiste, 2 passages) | v1759 | Lot 1 | Lot 3 |
+|---|---|---|---|
+| Menu à (s) | 52,6 | 42,5 | **31,6** |
+| Course (i/s) | 30 | 22,9 | **29,5** |
+| Gel en course (s) | 1,4 | 0,1 | 0,2 |
+| Pire appel bloquant (ms) | 1 725 | 98 | 168 |
+
+`?sans=paquets` retrouve le lot 1 (boule à 36,3 s, film à 18,8 i/s). L'ordinateur n'est pas touché (`ordi-sain.cjs`).
+
+**Pas atteint : la boule en moins de 20 s.** À 350 ms par programme, 36 programmes font 12,6 s ; s'y ajoutent le chargement (4,7 s au banc) et le film lui-même (la boule n'est prête que 7 s après son départ : `BOULE_PRET_T`). Plancher : 4,7 + 12,6 + 7 = 24 s ; mesuré 27,2 s. Pour passer sous 20 s il faut soit raccourcir le film au premier lancement (lot 4, à l'essai), soit descendre sous 15 programmes au menu.
+
+**Pas fait : fusionner des programmes.** Aucune matière n'a été touchée, aucune image ne change. Les jumeaux qui restent (78 programmes en 21 groupes de « mêmes sources, defines différents ») demandent chacun une retouche de matière et sa preuve au pixel ; le détail et les raisons sont à la fin de `PROGRAMMES.md`.
+
+**Ce que ce lot déplace** : le temps total de compilation est le même (≈ 170 programmes). Après l'ouverture du menu, le paquet « course » (76 programmes) met encore ≈ 30 s à passer ; un JOUER tapé avant attend sous le voile (20 s au plus, comme avant), puis la course part et ce qui manque paraît quand son programme est prêt. Au menu, pendant que le reste se compile, le banc compte 26 i/s (une image coûte plus cher quand la puce compile) ; il s'arrête dès qu'on touche.
+
 ## 3. À VÉRIFIER SUR L'IPHONE
 
 (rempli au fil des lots)

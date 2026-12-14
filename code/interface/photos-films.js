@@ -118,7 +118,7 @@ function photoPrechauffe(){if(PHPRE.k>=3)return;const t0=performance.now();
   PHPRE.k++;PHPRE.ms.push(Math.round(performance.now()-t0));}
 setInterval(function(){try{if(PHPRE.k>=3||!BQGEL||MENU_MAX)return;lierInit();if(!LIER.X){PHPRE.pq='sansX';return;}
   const t=performance.now(),pq=document.hidden?'cache':(started&&!gameOver)?'course':!CHAUFFE_R.fait?'chauffe':ecranWipe._on?'volet':(typeof GAR!=='undefined'&&(GAR.go||GAR.sw))?'garage':(SHCH&&SHCH.on)||SHQ.q.length?'boutique':(PHOTO.att&&Object.keys(PHOTO.att).length)?'photo':t-HC.gT<1500?'geste':!photoCalme()?'calme':'';
-  PHPRE.pq=pq;if(pq)return;photoPrechauffe();}catch(e){PHPRE.pq=String(e);}},700);
+  PHPRE.pq=pq;if(pq)return;const r9=GUI.rang;if(PAQ.on)GUI.rang=2;try{photoPrechauffe();}finally{GUI.rang=r9;}}catch(e){PHPRE.pq=String(e);}},700); /* (2026-12-14, LES PAQUETS) ses 15 programmes sont « le reste » : au rang 2 du guichet, envoyés au repos */
 window.dbgPhotoPre=function(){return {etape:PHPRE.k,ms:PHPRE.ms,attend:PHPRE.pq||''};}; /* (banc) */
 function photoDevPrep(){ /* (2026-10-18) le programme de la pellicule, seul : photoDev le lance sur une photo, figFilm sur chaque image d'un film */
   if(!PHOTO.dev){const m=new THREE.ShaderMaterial({uniforms:{t:{value:null},px:{value:new THREE.Vector2()}},depthTest:false,depthWrite:false,blending:THREE.NoBlending,toneMapped:false,
