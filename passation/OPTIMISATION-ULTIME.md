@@ -94,3 +94,6 @@ Rendu ~3× moins cher, plus de gros gel. MAIS les i/s AVEC sont plafonnés à 20
 
 ## Branche `bots-saccades` (14/12, v1744) : `?sans=botslisses` (et `?sans=botsacc`)
 Rivaux sans saccade : la borne de vol de `presentsur` comptée depuis l'arrivée de la pose, trajectoire prolongée avec l'accélération, heure de l'image. Irrégularité p95 1,8–2,9 m → 0,9–1,0 m au banc. Détails : `passation/BOTS-SACCADES.md`.
+
+## Branche `bots-saccades` (14/12, v1757) : `?sans=ventleger`
+Sur téléphone (`ALLEGE`), le vent est dessiné dans la passe WebGL (un appel après le composer) au lieu de la toile 2D plein écran. Captures identiques à l oeil, Commit ÷2 au banc ×4, script dans le bruit ; gain GPU à confirmer sur iPhone. Détails : `passation/VENT-LEGER.md`.
