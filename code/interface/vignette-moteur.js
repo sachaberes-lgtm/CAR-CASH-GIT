@@ -589,21 +589,24 @@ function lierMenuFin(H){if(H)for(const m of H)m.visible=true;}
    outils/multi/banc-iphone-survivant.cjs : acesPass.render → FullScreenQuad.render → acquireProgram). Désormais elle est lancée en doux et, tant qu'elle n'est pas prête, l'image d'avant
    reste à l'écran — le jeu continue (physique, réseau, son), le fil ne s'arrête pas. 1,5 s au plus ; au-delà on dessine quand même (lecture forcée, bornée par le guichet).
    La liste des matières des passes est gardée (refaite quand le nombre de passes change, et toutes les 32 images). `dbgLier().passesCourse`. */
-const LPC={M:null,n:-1,img:0,t:0,tenues:0,forcees:0};
+const LPC={M:null,n:-1,img:0,t:0,tenues:0,forcees:0,V:new WeakMap(),relances:0};
 function lierPassesCourse(){
   if(!GUI.on||!POST_ON||!composer)return true;
   const P=composer.passes||[];
   if(!LPC.M||LPC.n!==P.length||(++LPC.img&31)===0){LPC.n=P.length;const ex=lierPassesInutiles(),M=[],prend=function(m){if(m&&m.isMaterial&&M.indexOf(m)<0&&!(ex&&ex.has(m)))M.push(m);};
     for(const p of P)for(const k in p){const x=p[k];if(Array.isArray(x))x.forEach(prend);else prend(x);if(x&&x.material)prend(x.material);}LPC.M=M;}
-  const attend=function(){let a=0;for(const m of LPC.M){const X=renderer.properties.get(m),p=X.currentProgram;if(!p||X.__version!==m.version)a|=2;else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}return a;}; /* ce que l'écran attend passe en tête du guichet (MESURÉ au banc du Survivant : derrière les 60 programmes nés à l'entrée en course, la passe attendait plus que le plafond de 1,5 s) */
+  const attend=function(){let a=0;for(const m of LPC.M){const X=renderer.properties.get(m),p=X.currentProgram;if(!p||X.__version!==m.version){if(!p||LPC.V.get(m)!==m.version)a|=2;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}return a;}; /* ce que l'écran attend passe en tête du guichet (MESURÉ au banc du Survivant : derrière les 60 programmes nés à l'entrée en course, la passe attendait plus que le plafond de 1,5 s) */
   let a=attend();
-  if(a&2){try{lierPasses();}catch(e){}a=attend()&1;} /* une matière neuve (ou retouchée) : lancée en doux, comme au menu */
+  if(a&2){LPC.relances++;try{lierPasses();}catch(e){}for(const m of LPC.M)LPC.V.set(m,m.version);a=attend()&1;} /* une matière neuve (ou retouchée) : lancée en doux, comme au menu */
+  /* (2026-12-14, lot 7 — MESURÉ au profil d'une course à 8, outils/multi/banc-perf-multi.cjs : lierPasses relancé à CHAQUE image, 6 % du temps de la boucle) three ne pose `__version` qu'au premier DESSIN
+     d'une matière, pas à sa compilation : une passe compilée mais jamais dessinée (un étage de halo que ce réglage n'utilise pas, hors profil) restait « neuve » pour toujours. LPC.V retient la version
+     déjà lancée : une matière n'est relancée que si elle a changé depuis ; jamais dessinée, elle n'est ni relancée ni attendue. `dbgLier().passesCourse.relances`. */
   try{if(LOUPE.ok&&LOUPE.quad){const p=renderer.properties.get(LOUPE.quad.material).currentProgram;if(!p){loupeChauffe();a|=1;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}}catch(e){} /* le carré de la loupe n'est pas une passe du composer (rendu/loupe-caisse.js) : gardé ici aussi — MESURÉ au banc du Survivant, la course partie avant que la chauffe du menu l'ait lancé : 350 ms figées */
   if(!a){LPC.t=0;return true;}
   lierPret();const now=performance.now();if(!LPC.t)LPC.t=now;
   if(now-LPC.t<1500){LPC.tenues++;return false;}
   LPC.forcees++;return true;}
-window.dbgLier=function(){return {ext:!!LIER.X,guichet:GUI.on,passesCourse:{tenues:LPC.tenues,forcees:LPC.forcees},garde:{on:LIERC.on,temps:LIER.T,delai:Math.round(LIER.c),etalon:Math.round(LIER.mes),blocMax:Math.round(LIER.blocMax),nes:LIERC.nes,sautes:LIERC.sautes,refus:LIERC.refus,refusCompile:LIERC.refusC,images:LIERC.images},enCours:LIER.att.length,lances:LIER.n,lies:LIER.lies,cachesMenu:LIER.caches,imagesAttendues:LIER.passes,rates:LIER.rates,demarrage:LIER.dem===2?LIER.msDem+' ms':LIER.dem?'en cours':'—',
+window.dbgLier=function(){return {ext:!!LIER.X,guichet:GUI.on,passesCourse:{tenues:LPC.tenues,forcees:LPC.forcees,relances:LPC.relances},garde:{on:LIERC.on,temps:LIER.T,delai:Math.round(LIER.c),etalon:Math.round(LIER.mes),blocMax:Math.round(LIER.blocMax),nes:LIERC.nes,sautes:LIERC.sautes,refus:LIERC.refus,refusCompile:LIERC.refusC,images:LIERC.images},enCours:LIER.att.length,lances:LIER.n,lies:LIER.lies,cachesMenu:LIER.caches,imagesAttendues:LIER.passes,rates:LIER.rates,demarrage:LIER.dem===2?LIER.msDem+' ms':LIER.dem?'en cours':'—',
   attendus:LIER.hors.concat((renderer.info.programs||[]).filter(function(p){return !LIER.vus.has(p);})).map(function(p){return p.name+'#'+p.id+(p.cacheKey?':'+String(p.cacheKey).slice(0,60).replace(/\s+/g,' '):'');})};}; /* attendus : les programmes liés en attendant (hors de la liaison douce) */
 const ENG_GARDE=new Map();let engChaudI=-1;
 window.dbgChauffe=function(){return {atelier:!!GAR.chaud,divers:CHAUFFE_R.div,moteurs:engChaudI,sur:ENGINE_TIERS.length+1,rendu:!!CHAUFFE_R.fait,apres:CHAUFFE_R.ap,lier:LIER.att.length,programmes:(renderer.info.programs||[]).length,appels:CHAUFFE_R.appels,ms:CHAUFFE_R.ms};}; /* (2026-10-28) où en est la chauffe du menu (banc du JOUER à froid) */

@@ -16744,7 +16744,8 @@ const PRF=(function(){
         · (vague 2) le HALO en pleine résolution au lieu de ½ aux crans QL 0-2, ½ au-delà (×0,75 au cran 3+, comme avant), tant que le gouverneur n'a pas réglé le halo lui-même (IMG_REGLE0.ok), voir qlPose ;
    Jamais : hors profil, en HAUTE (déjà N2), après une descente du pilote N2 → N1, sous un plafond appris au N1, une séance brûlante, ou un niveau forcé. `?sans=graphplus` = comme avant ; `dbgGraphPlus()`. */
 const GRAPHPLUS=TEL_NATIF&&!/[?&]sans=[^&]*\bgraphplus\b/.test(location.search);
-function gpN1(n){if(n===undefined)n=PRF.n;return GRAPHPLUS&&PRF.on&&PRF.c===1&&n<=1&&PRF.q!=='haute'&&!PRF.T.chaudK&&!PRF.T.nivForce&&(PRF.plaf|0)>=2&&!!PRF.fam&&!gpPiloteDescend()&&!(function(){try{return MOB_S.thermo>=3;}catch(e){return false;}})();} /* (14/12, relecture) au critique, le N1 reprend son budget d'avant (DPR 1,25 × 0,8) */
+const GP_MULTI_CHAUD=!/[?&]sans=[^&]*\bgpmulti\b/.test(location.search);
+function gpN1(n){if(n===undefined)n=PRF.n;return GRAPHPLUS&&PRF.on&&PRF.c===1&&n<=1&&PRF.q!=='haute'&&!PRF.T.chaudK&&!PRF.T.nivForce&&(PRF.plaf|0)>=2&&!!PRF.fam&&!gpPiloteDescend()&&!(function(){try{return MOB_S.thermo>=3||(MOB_S.thermo>=2&&GP_MULTI_CHAUD&&MULTI.on);}catch(e){return false;}})();} /* (2026-12-14, lot 7 — audit P11) en SURVIVANT, dès serious (thermique 2) : la résolution, l'ombre et le halo rendus le 13/12 sont les premiers à s'éteindre (le N1 reprend son budget d'avant). Le solo ne les perd qu'au critique, comme avant. `?sans=gpmulti` : comme avant */ /* (14/12, relecture) au critique, le N1 reprend son budget d'avant (DPR 1,25 × 0,8) */
 /* ===== LES CAISSES BELLES — RETIRÉ (2026-12-14, vague 4 de GRAPHPLUS) =====
    La vague 3 posait `FSTU.uHdr` (l'éclat des reflets du ciel sur la carrosserie, voitures/finition.js `fstuHdr`) à 0,35 en course, en croyant qu'il y valait 0.
    MESURÉ au banc (course, nuages midi, N1 classe 1) : il y vaut DÉJÀ 0,7 × le jour du niveau, téléphone comme ordinateur — LA FINITION EN COURSE (20/10, passe-textes.js :
@@ -16760,7 +16761,7 @@ window.dbgCaissesBelles=function(v){try{if(v!=null)FSTU.uHdr.value=Math.max(0,Ma
        en HAUTE) au N1, tant que l'échelle QL est à son départ (cran ≤ 1) : elles sautent au premier cran qui descend, et la loupe entière tombe au chaud (son propre garde).
    `?sans=graphplus` coupe tout. */
 const GP_ARETES=GRAPHPLUS&&!/[?&]sans=[^&]*\bgparetes\b/.test(location.search);
-function gpPiloteDescend(){try{return pilOn()&&PILO.N0>1;}catch(e){return false;}} /* (2026-12-14, vague 2) le N1 où le PILOTE est descendu depuis le N2 (cran K ≥ 9) n'est pas un N1 « de base » : graphplus ne lui rend rien, sinon il annulerait la descente (le pilote n'est pas encore déclaré au tout premier appel : faux) */
+function gpPiloteDescend(){try{return pilOn()&&(PILO.N0>1||!!PILO.gpOff);}catch(e){return false;}} /* (lot 7) PILO.gpOff : le premier ROUGE de la course a éteint les ajouts (moteur/pilote-qualite.js) */ /* (2026-12-14, vague 2) le N1 où le PILOTE est descendu depuis le N2 (cran K ≥ 9) n'est pas un N1 « de base » : graphplus ne lui rend rien, sinon il annulerait la descente (le pilote n'est pas encore déclaré au tout premier appel : faux) */
 window.dbgGraphPlus=function(o){if(o&&o.aniso){try{for(const t9 of [ASPH_TEX,LIGNE_TEX])if(t9&&t9.anisotropy!==(o.aniso|0)){t9.anisotropy=o.aniso|0;t9.needsUpdate=true;}}catch(e){}} /* (vague 5, banc) {aniso:n} : l'anisotropie de la route à chaud */let b=null;try{b=qlBornes();}catch(e){}return {on:GRAPHPLUS,n1:gpN1(),classe:PRF.c,fam:PRF.fam,n:PRF.n,q:PRF.q,plaf:PRF.plaf,dprCap:+DPR_CAP.toFixed(3),curDPR:+curDPR.toFixed(3),cran:QL.k,pl:b&&+b.pl.toFixed(3),kNet:b&&b.kNet,ombre:sun.shadow.mapSize.x,ombre0:QL.ombre0,toile:[renderer.domElement.width,renderer.domElement.height],uHdr:FSTU.uHdr.value,halo:BLOOM_BASE,aniso:typeof ASPH_TEX!=='undefined'&&ASPH_TEX?ASPH_TEX.anisotropy:null,aretes:typeof LOUPE!=='undefined'&&LOUPE.U&&LOUPE.U.uAr?LOUPE.U.uAr.value.x:null,loupe:typeof LOUPE!=='undefined'?LOUPE.on:null};};
 function prfFam(m){const x=/^iPhone(\d+),(\d+)$/.exec(m||'');if(!x)return '';const g=+x[1],k=+x[2]; /* (2026-11-15) la FAMILLE de puce d'un modèle exact (voir LA TABLE DES PROFILS RECALÉE) ; '' = hors profil */
   return g<=12?'':g===13?'A':g===14?([2,3,7,8].indexOf(k)>=0?'B':'A'):g===15?'C':g===16?'D':g===17?(k===5?'C':'E'):'F';}
@@ -63413,21 +63414,24 @@ function lierMenuFin(H){if(H)for(const m of H)m.visible=true;}
    outils/multi/banc-iphone-survivant.cjs : acesPass.render → FullScreenQuad.render → acquireProgram). Désormais elle est lancée en doux et, tant qu'elle n'est pas prête, l'image d'avant
    reste à l'écran — le jeu continue (physique, réseau, son), le fil ne s'arrête pas. 1,5 s au plus ; au-delà on dessine quand même (lecture forcée, bornée par le guichet).
    La liste des matières des passes est gardée (refaite quand le nombre de passes change, et toutes les 32 images). `dbgLier().passesCourse`. */
-const LPC={M:null,n:-1,img:0,t:0,tenues:0,forcees:0};
+const LPC={M:null,n:-1,img:0,t:0,tenues:0,forcees:0,V:new WeakMap(),relances:0};
 function lierPassesCourse(){
   if(!GUI.on||!POST_ON||!composer)return true;
   const P=composer.passes||[];
   if(!LPC.M||LPC.n!==P.length||(++LPC.img&31)===0){LPC.n=P.length;const ex=lierPassesInutiles(),M=[],prend=function(m){if(m&&m.isMaterial&&M.indexOf(m)<0&&!(ex&&ex.has(m)))M.push(m);};
     for(const p of P)for(const k in p){const x=p[k];if(Array.isArray(x))x.forEach(prend);else prend(x);if(x&&x.material)prend(x.material);}LPC.M=M;}
-  const attend=function(){let a=0;for(const m of LPC.M){const X=renderer.properties.get(m),p=X.currentProgram;if(!p||X.__version!==m.version)a|=2;else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}return a;}; /* ce que l'écran attend passe en tête du guichet (MESURÉ au banc du Survivant : derrière les 60 programmes nés à l'entrée en course, la passe attendait plus que le plafond de 1,5 s) */
+  const attend=function(){let a=0;for(const m of LPC.M){const X=renderer.properties.get(m),p=X.currentProgram;if(!p||X.__version!==m.version){if(!p||LPC.V.get(m)!==m.version)a|=2;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}return a;}; /* ce que l'écran attend passe en tête du guichet (MESURÉ au banc du Survivant : derrière les 60 programmes nés à l'entrée en course, la passe attendait plus que le plafond de 1,5 s) */
   let a=attend();
-  if(a&2){try{lierPasses();}catch(e){}a=attend()&1;} /* une matière neuve (ou retouchée) : lancée en doux, comme au menu */
+  if(a&2){LPC.relances++;try{lierPasses();}catch(e){}for(const m of LPC.M)LPC.V.set(m,m.version);a=attend()&1;} /* une matière neuve (ou retouchée) : lancée en doux, comme au menu */
+  /* (2026-12-14, lot 7 — MESURÉ au profil d'une course à 8, outils/multi/banc-perf-multi.cjs : lierPasses relancé à CHAQUE image, 6 % du temps de la boucle) three ne pose `__version` qu'au premier DESSIN
+     d'une matière, pas à sa compilation : une passe compilée mais jamais dessinée (un étage de halo que ce réglage n'utilise pas, hors profil) restait « neuve » pour toujours. LPC.V retient la version
+     déjà lancée : une matière n'est relancée que si elle a changé depuis ; jamais dessinée, elle n'est ni relancée ni attendue. `dbgLier().passesCourse.relances`. */
   try{if(LOUPE.ok&&LOUPE.quad){const p=renderer.properties.get(LOUPE.quad.material).currentProgram;if(!p){loupeChauffe();a|=1;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}}catch(e){} /* le carré de la loupe n'est pas une passe du composer (rendu/loupe-caisse.js) : gardé ici aussi — MESURÉ au banc du Survivant, la course partie avant que la chauffe du menu l'ait lancé : 350 ms figées */
   if(!a){LPC.t=0;return true;}
   lierPret();const now=performance.now();if(!LPC.t)LPC.t=now;
   if(now-LPC.t<1500){LPC.tenues++;return false;}
   LPC.forcees++;return true;}
-window.dbgLier=function(){return {ext:!!LIER.X,guichet:GUI.on,passesCourse:{tenues:LPC.tenues,forcees:LPC.forcees},garde:{on:LIERC.on,temps:LIER.T,delai:Math.round(LIER.c),etalon:Math.round(LIER.mes),blocMax:Math.round(LIER.blocMax),nes:LIERC.nes,sautes:LIERC.sautes,refus:LIERC.refus,refusCompile:LIERC.refusC,images:LIERC.images},enCours:LIER.att.length,lances:LIER.n,lies:LIER.lies,cachesMenu:LIER.caches,imagesAttendues:LIER.passes,rates:LIER.rates,demarrage:LIER.dem===2?LIER.msDem+' ms':LIER.dem?'en cours':'—',
+window.dbgLier=function(){return {ext:!!LIER.X,guichet:GUI.on,passesCourse:{tenues:LPC.tenues,forcees:LPC.forcees,relances:LPC.relances},garde:{on:LIERC.on,temps:LIER.T,delai:Math.round(LIER.c),etalon:Math.round(LIER.mes),blocMax:Math.round(LIER.blocMax),nes:LIERC.nes,sautes:LIERC.sautes,refus:LIERC.refus,refusCompile:LIERC.refusC,images:LIERC.images},enCours:LIER.att.length,lances:LIER.n,lies:LIER.lies,cachesMenu:LIER.caches,imagesAttendues:LIER.passes,rates:LIER.rates,demarrage:LIER.dem===2?LIER.msDem+' ms':LIER.dem?'en cours':'—',
   attendus:LIER.hors.concat((renderer.info.programs||[]).filter(function(p){return !LIER.vus.has(p);})).map(function(p){return p.name+'#'+p.id+(p.cacheKey?':'+String(p.cacheKey).slice(0,60).replace(/\s+/g,' '):'');})};}; /* attendus : les programmes liés en attendant (hors de la liaison douce) */
 const ENG_GARDE=new Map();let engChaudI=-1;
 window.dbgChauffe=function(){return {atelier:!!GAR.chaud,divers:CHAUFFE_R.div,moteurs:engChaudI,sur:ENGINE_TIERS.length+1,rendu:!!CHAUFFE_R.fait,apres:CHAUFFE_R.ap,lier:LIER.att.length,programmes:(renderer.info.programs||[]).length,appels:CHAUFFE_R.appels,ms:CHAUFFE_R.ms};}; /* (2026-10-28) où en est la chauffe du menu (banc du JOUER à froid) */
@@ -100969,6 +100973,7 @@ const PILO={K:0,Kv:0,N0:0,capN:0,src:'',cle:'',c:null,tPrev:-9,mom:'',depT:-1e9,
   dDpr:0,dBloom:0,lpOff:false,nRet:{},nBloom:{},nOmb:{},jr:[],sim:null,chg:0};
 const PIL_CAD=!/[?&]sans=[^&]*\bpilcad33\b/.test(PIL_Q); /* (2026-11-22, Sacha : « des gros gros freez des le debut […] regle ca ») LA MESURE SUR TÉLÉPHONE EST FAITE (vol-1122-2042, build 128, téléphone critique + mode économie : 30 tops d'écran par seconde mais 18,4 images calculées, 704 images à 33 ms pour 1468 entre 50 et 100 ms ; le même téléphone nominal : 29,7 images/s) : le 33 régulier devient le défaut sur un écran à 30 ; `?sans=pilcad33` = les 50 ms visés d'avant. · (cadPer, cadence.js) (3e tour, S3) au critique : le comportement de la base (50 ms visés) par défaut, la mesure sur téléphone n'étant pas faite ; ?plus=pilcad33 = 33 régulier sur un écran à 30 */
 const PIL_GELS=!/[?&]sans=[^&]*\bpilgels\b/.test(PIL_Q); /* ?sans=pilgels = tout tic raté est une charge, comme avant (banc A-B) */
+const PIL_MULTI=!/[?&]sans=[^&]*\bpilmulti\b/.test(PIL_Q),PIL_EFF=!/[?&]sans=[^&]*\bpileff\b/.test(PIL_Q); /* (2026-12-14, lot 7) le Survivant au chaud ; l'effondrement (moins de 15 i/s pendant 2 s) */
 const PIL_URG=!/[?&]sans=[^&]*\bpilurgence\b/.test(PIL_Q),PIL_HYST=!/[?&]sans=[^&]*\bpilhyst\b/.test(PIL_Q),PIL_WC=.7,PIL_GEL_MS=80;
 function pilOn(){try{return PIL_ON&&MOB_PALS&&!!PRF.on;}catch(e){return false;}}
 function pilTic(){try{const S=PILO.sim;if(((S&&S.eM!=null)?S.eM:(CAD.eM||0))>=24||mobEco())return 1000/30;return CAD.ecran||1000/60;}catch(e){return 1000/60;}} /* la période des images d'écran : 33,3 si le rAF est mesuré à 30 (économie, ou la mitigation thermique de WebKit, que CAD.ecran ne voit pas) */
@@ -100979,12 +100984,13 @@ function pilCond(){const S=PILO.sim||{};let t=-1,B=false,E=false,bat=-1;
   try{B=(window.__ccBranche|0)>=2;}catch(e){}if(S.B!=null)B=!!S.B;
   try{E=mobEco();}catch(e){}if(S.E!=null)E=!!S.E;
   try{const b=window.__ccBatterie;if(b!=null&&b>=0)bat=+b;}catch(e){}if(S.bat!=null)bat=+S.bat;
-  return {t:t,B:B,E:E,bat:bat,cle:'B'+(B?1:0)+'E'+(E?1:0)+'T'+t};}
+  let M=false;try{M=PIL_MULTI&&!!MULTI.on;}catch(e){}if(S.M!=null)M=PIL_MULTI&&!!S.M; /* (2026-12-14, demarrage-iphone-fable, lot 7) M : une course du SURVIVANT (8 caisses) — une condition à part : sa clé finit par « M », la séance et la mémoire du solo ne sont ni lues ni écrites par elle */
+  return {t:t,B:B,E:E,bat:bat,M:M,cle:'B'+(B?1:0)+'E'+(E?1:0)+'T'+t+(M?'M':'')};}
 function pilCondTx(c){return 'th '+c.t+' éco '+(c.E?1:0)+' br '+(c.B?1:0)+(c.bat>=0?' bat '+c.bat:'');}
 function pilTableC(c){ /* {cap : départ au niveau BASSE de la classe, k : le cran sur ce niveau} — voir LE DÉPART en tête */
   const bas=c.bat>=0&&c.bat<20,BE=c.B&&c.E;let k,cap=true;
   if(!c.B&&!c.E&&c.t<=0&&!bas){cap=false;k=0;}
-  else if(c.t>=3)k=10;else if(c.t===2)k=BE?6:5;else if(c.t===1)k=BE?2:1;else k=BE?1:0;
+  else if(c.t>=3)k=10;else if(c.t===2)k=c.M?(BE?9:8):(BE?6:5);else if(c.t===1)k=BE?2:1;else k=BE?1:0; /* (2026-12-14, lot 7 — audit P11) LE SURVIVANT AU CHAUD PART OÙ IL FINIT. MESURÉ sur l'iPhone 13 Pro (thermique 2 dès le départ, 8 caisses) : le pilote partait à K5 et mettait 25 s à descendre à K10, à 8-11 i/s. En Survivant (c.M), serious part à K8 (K9 branché + économie) ; il remonte ensuite comme toujours (BLEU : 60 s de marge par cran). Le solo garde K5 / K6. `?sans=pilmulti` : comme avant */
   if(bas)k+=2;return {cap:cap,k:Math.min(12,k)};}
 function pilTable(c){return pilTableC(c).k;}
 function pilPire(a,b){return (a.cap&&!b.cap)||(a.cap===b.cap&&a.k>b.k);} /* a plus lourd à tenir que b */
@@ -101014,7 +101020,7 @@ function pilDepartCalc(c){const T=pilTableC(c);let pl=4,nb=1;try{pl=pilPlafond()
 function pilDepartK(c){if(PIL_KF>=0){PILO.capN=0;PILO.src='forcé (?pilote='+PIL_F+')';return PIL_KF;}
   const d=pilDepartCalc(c);PILO.src=d.src;PILO.capN=d.cap;return d.k;}
 function pilCondDep(c){ /* (anti-pompage) une condition MEILLEURE que la référence ne compte qu'après 60 s stables : avant, le départ garde la référence */
-  if(!PIL_HYST||!PILO.cle||c.cle===PILO.cle)return c;const r=Object.assign({},c,pilDeCle(PILO.cle));r.cle=PILO.cle;
+  if(!PIL_HYST||!PILO.cle||c.cle===PILO.cle)return c;const r=Object.assign({},c,pilDeCle(PILO.cle));r.cle=PILO.cle;if(!!r.M!==!!c.M)return c; /* (lot 7) solo ⇄ Survivant : un mode, pas un capteur — la condition vraie tout de suite */
   return pilPire(pilTableC(r),pilTableC(c))?r:c;}
 function pilVoulu(K){ /* la recette du cran K sur le niveau COURANT (PRF.n) : toutes les clés d'imgRegle en un appel, le plancher QL, la polyphonie, le vent et l'émission */
   const P0=mobP0Niv(),o={dpr:mobPalCapJoueur(),halo:P0.halo,mips:P0.mips,ombre:P0.ombre,ciel:0,stries:null};let ql=0,poly=false,kv=1;
@@ -101054,10 +101060,11 @@ function pilBorne(V,b){const o=V.o,p=b.o;let n=0; /* chaque levier au plus lége
 function pilPlusLeger(V,b){const o=V.o,p=b.o; /* vrai : un levier au moins de V retire plus d'image que la base b */
   return o.dpr<p.dpr-.01||(p.mips!=null&&o.mips<p.mips)||(p.ombre!=null&&o.ombre<p.ombre)||pilHaloR(o.halo)<pilHaloR(p.halo)||(o.ciel||0)>(p.ciel||0)||
     (o.stries!=null&&(p.stries==null||o.stries<p.stries-.001))||V.ql>b.ql||V.kv<b.kv-.001;}
-function pilCapGel(c){const ck='B'+(c.B?1:0)+'E'+(c.E?1:0)+'T'+c.t+'|'+PRF.n+'|'+(c.bat>=0&&c.bat<20?1:0);if(PILO.capGK===ck)return PILO.capGV;let k=Math.min(11,pilTable(c));
+function pilCapGel(c){const ck='B'+(c.B?1:0)+'E'+(c.E?1:0)+'T'+c.t+(c.M?'M':'')+'|'+PRF.n+'|'+(c.bat>=0&&c.bat<20?1:0);if(PILO.capGK===ck)return PILO.capGV;let k=Math.min(11,pilTable(c));
   try{const b=pilBase(c);while(k>0&&pilPlusLeger(pilVoulu(k),b))k--;}catch(e){k=Math.min(k,9);}PILO.capGK=ck;PILO.capGV=k;return k;}
-function pilTableK(c){const k=pilTable(c);if(!pilBorneOn(c)||c.t<2)return k;try{return Math.min(k,pilCapGel(c));}catch(e){return k;}} /* (7e tour) le cran de table, borné à la base à chaud */
+function pilTableK(c){const k=pilTable(c);if(!pilBorneOn(c)||c.t<2||(c.M&&c.t===2))return k; /* (lot 7) le départ du Survivant à serious n'est PAS borné à la base : la borne dit « sans vrais ratés, jamais plus léger que ?sans=pilote » — ici les ratés sont mesurés (audit P11) */try{return Math.min(k,pilCapGel(c));}catch(e){return k;}} /* (7e tour) le cran de table, borné à la base à chaud */
 function pilNivCible(K,c){let n=pilNivDe(K,pilPlafEff());if(c&&pilBorneOn(c)&&c.t>=1)n=Math.min(n,Math.max(1,pilNivBase()));return n;}
+const PIL_GPR=!/[?&]sans=[^&]*\bgprouge\b/.test(PIL_Q);function pilGpArme(){try{return gpN1();}catch(e){return false;}} /* (lot 7) le N1 dessine-t-il en ce moment avec les ajouts du 13/12 ? */
 function pilNote(m){PILO.jr.push(Math.round(performance.now()/1000)+' s · '+m);if(PILO.jr.length>40)PILO.jr.shift();try{window.__ccNote('pilote',m);}catch(e){}}
 function pilEnCourse(){try{return started&&running&&!gameOver&&!garageOn&&!paused;}catch(e){return false;}}
 function pilOu(){if(PILO.mom)return PILO.mom;try{if(!started||garageOn)return 'menu';if(gameOver)return 'mort';if(paused)return 'pause';}catch(e){return 'menu';}
@@ -101104,7 +101111,7 @@ function pilMoment(m){ /* les moments invisibles : 'depart' (resetGame, start), 
     {let vu=false;for(const k9 in PILO.seg){vu=true;break;} /* (7e tour, mineur 4 du contrôle) une course quittée SANS fin (la mort n'a pas payé : offre de seconde chance ou machine encore ouvertes, puis on rejoue) : sa fin de course d'abord — l'échec, le cumul des courses courtes, la mémoire — puis la séance garde le cran tenu */
       if(vu){pilFinCourse('départ sans fin de course');if(PILO.cle&&!PIL_FIGE&&PIL_KF<0)PILO.sess[PILO.cle]={k:PILO.Kv,cap:PILO.capN};}}
     PILO.nDep++;PILO.depT=now;PILO.h.fill(0);PILO.fen.length=0;PILO.rw=[];PILO.rgSuite=0;PILO.nI=PILO.nR=PILO.nT=0;PILO.bleuS=0;PILO.bleuK='';PILO.monte=null;PILO.rgT0=0;PILO.mort=false;PILO.mortP=false;PILO.avMort=null;PILO.seg={};
-    PILO.urg=null;PILO.urgFait=false;PILO.urgD=false;PILO.gels=PILO.gelsC=PILO.gelMax=0;tgDepart();
+    PILO.urg=null;PILO.urgFait=false;PILO.urgD=false;PILO.gels=PILO.gelsC=PILO.gelMax=0;tgDepart();PILO.gpOff=false;PILO.effT=0; /* (lot 7) les ajouts du 13/12 se rallument à chaque départ */
     PILO.vraiT=PILO.vraiPT=0;if(PILO.sim)PILO.sim.vsT=0; /* (6e tour, mineur 4) la sonde confirmée n'apparie que des échantillons de CETTE course */
     if(PIL_FIGE&&PILO.fait)return;const c0=pilCond(),c=pilCondDep(c0);PILO.c=c0;if(c===c0){PILO.cle=c.cle;PILO.cand='';}PILO.tPrev=c0.t;
     const k=pilDepartK(c),n0=PRF.n;PILO.Kv=k;PILO.fait=true;pilAppliquer(k,'depart','départ');
@@ -101152,7 +101159,7 @@ function pilTick(now,enC){ /* une fois par seconde (mobPalTick) : LE PILOTE */
   let menu=false,mort=false;try{menu=!started||garageOn;mort=!menu&&gameOver;}catch(e){}
   /* la condition change : l'anticipation (dette) — même hors course. (corrections, ANTI-POMPAGE) le PIRE compte tout de suite ; le MIEUX seulement après 60 s stables (fair ↔ serious qui oscille) */
   if(c.cle!==PILO.cle){const oc=PILO.cle?Object.assign({},c,pilDeCle(PILO.cle)):null,tn=pilTableC(c),to=oc?pilTableC(oc):tn,pire=pilPire(tn,to),mieux=pilPire(to,tn);let va=true;
-    if(mieux&&PIL_HYST&&PILO.cle){if(PILO.cand!==c.cle){PILO.cand=c.cle;PILO.candT=now;pilNote('hystérésis · '+PILO.cle+' → '+c.cle+' : meilleur, attendu 60 s stables');}va=now-PILO.candT>=60000;}
+    if(mieux&&PIL_HYST&&PILO.cle&&!(oc&&!!oc.M!==!!c.M)){if(PILO.cand!==c.cle){PILO.cand=c.cle;PILO.candT=now;pilNote('hystérésis · '+PILO.cle+' → '+c.cle+' : meilleur, attendu 60 s stables');}va=now-PILO.candT>=60000;}
     if(va){if(PIL_ANT&&!PIL_FIGE&&PIL_KF<0&&!PIL_GEL&&(pire||mieux))pilAnticipe(c,tn,to,oc);PILO.cle=c.cle;PILO.cand='';PILO.tPrev=c.t;}}
   else PILO.cand='';
   if(PIL_GEL)return;
@@ -101209,7 +101216,21 @@ function pilTick(now,enC){ /* une fois par seconde (mobPalTick) : LE PILOTE */
     if(r8||cr){PILO.urg={t:now,deco:PIV_ON&&PILO.K<8&&!PILO.urgD,pq:r8?'ROUGE tenu '+Math.round((now-PILO.rgT0)/1000)+' s à K'+PILO.K+' (crans [C] dépensés)':'critical en course, dette de résolution (visé K'+PILO.Kv+(pilDescend()?', niveau dû':'')+')'};pilNote('urgence armée'+(PILO.urg.deco?' (décor d\'abord)':'')+' · '+PILO.urg.pq);}}
   if(PILO.monte&&now-PILO.monte.t<30000&&(rouge||orange)){const M=PILO.mur[c.cle],d=M&&now<M.fin+600000?Math.min(960000,M.d*2):120000;
     PILO.mur[c.cle]={k:PILO.monte.k,fin:now+d,d:d};PILO.Kv=Math.max(PILO.Kv,PILO.monte.k+1);pilNote('mur · K'+PILO.monte.k+' rate dans les 30 s ('+PILO.zone+') · '+Math.round(d/60000)+' min · '+c.cle);PILO.monte=null;}
+  /* ===== L'EFFONDREMENT (2026-12-14, demarrage-iphone-fable, lot 7 — audit P11 : « 8 à 11 i/s ; 25 s pour aller de K5 à K10 ») =====
+     Le ROUGE ordinaire descend d'UN cran toutes les 3 s : à 10 i/s il lui faut une demi-minute. Quand les deux dernières secondes calmes ont chacune compté moins de 15 images calculées,
+     le pilote ne monte plus l'escalier : tous les crans de course d'un coup (K6), trois crans de plus en dette pour le prochain moment sous voile, et l'urgence armée tout de suite
+     (la résolution se paie en course, une fois, au moment le moins visible) au lieu d'attendre 8 s de ROUGE. Une fois toutes les 6 s au plus. Vaut en solo comme en Survivant
+     (un solo ne passe sous 15 i/s que s'il s'effondre). `?sans=pileff` : comme avant. `dbgPilote().nEff`. */
+  {const F9=PILO.fen,n9=F9.length;
+   if(PIL_EFF&&n9>=2&&F9[n9-1][0]>0&&F9[n9-1][0]<15&&F9[n9-2][0]>0&&F9[n9-2][0]<15&&now-(PILO.effT||0)>=6000&&PILO.K<12&&(PILO.K<6||Math.min(pilKPlaf(PILO.K),Math.max(PILO.K,6)+3)>PILO.Kv||(PIL_URG&&!PILO.urg&&!PILO.urgFait))){PILO.effT=now;PILO.nEff=(PILO.nEff|0)+1; /* … et seulement s'il reste quelque chose à faire (un cran de course, une dette à poser, l'urgence à armer) : sinon il ne redit rien */
+     const k0=PILO.K,ips=Math.round((F9[n9-1][0]+F9[n9-2][0])/2);PILO.Kv=Math.max(PILO.Kv,Math.min(pilKPlaf(PILO.K),Math.max(PILO.K,6)+3));
+     const g9=PIL_GPR&&!PILO.gpOff&&pilGpArme();if(g9)PILO.gpOff=true;
+     if(PILO.K<6){PILO.cT=now;pilAppliquer(6,'course','effondrement');}else if(g9)pilAppliquer(PILO.K,'course','effondrement : ajouts du 13/12 éteints');
+     pilNote('effondrement · '+ips+' i/s pendant 2 s à K'+k0+' · K'+PILO.K+' tout de suite, visé K'+PILO.Kv);
+     if(PIL_URG&&!PILO.urg&&!PILO.urgFait){PILO.urg={t:now,deco:PIV_ON&&PILO.K<8&&!PILO.urgD,pq:'effondrement : '+ips+' i/s pendant 2 s'};pilNote('urgence armée'+(PILO.urg.deco?' (décor d\'abord)':'')+' · '+PILO.urg.pq);}}}
   if(rouge){PILO.rougeT=now;PILO.bleuS=0;PILO.bleuC[PILO.bleuK]=0;
+    /* (2026-12-14, lot 7 — « les ajouts du 13/12 sont les premiers à éteindre au rouge ») au premier ROUGE d'une course, le N1 rend d'abord ce que GRAPHPLUS lui avait donné (résolution 1,5 → 1,25, ombre 1024 → 768, halo entier → ½ : gpN1 devient faux, rendu/soleil-planete.js gpPiloteDescend) ; l'ombre change tout de suite (carte préchauffée), la résolution et le halo sont une dette payée au moment sous voile, comme tout cran. Le départ suivant les rallume. `?sans=gprouge` : comme avant */
+    if(PIL_GPR&&!PILO.gpOff&&pilGpArme()){PILO.gpOff=true;pilNote('rouge · les ajouts du 13/12 (résolution, ombre, halo du N1) s\'éteignent d\'abord');if(PILO.K>=6||now-PILO.cT<3000)pilAppliquer(PILO.K,'course','rouge : ajouts du 13/12 éteints');}
     if(PILO.K<6){if(now-PILO.cT>=3000){PILO.cT=now;PILO.Kv=Math.max(PILO.Kv,PILO.K+1);pilAppliquer(PILO.K+1,'course','rouge');}}
     else if(now-PILO.oT>=10000&&PILO.Kv<Math.min(pilKPlaf(PILO.K),PILO.K+3)){PILO.oT=now;PILO.Kv=Math.max(PILO.Kv,PILO.K)+1;pilNote('dette · rouge, crans [C] épuisés · visé K'+PILO.Kv);}}
   else if(orange){PILO.bleuS=0;PILO.bleuC[PILO.bleuK]=0;if(now-PILO.oT>=10000&&PILO.Kv<Math.min(pilKPlaf(PILO.K),PILO.K+3)){PILO.oT=now;PILO.Kv=Math.max(PILO.Kv,PILO.K)+1;pilNote('dette · orange'+(chaudGel?' (gels au chaud : '+PILO.glS+' s, th '+c.t+')':'')+' · visé K'+PILO.Kv+(r10?' · ratés '+(r10.r*100).toFixed(1).replace('.',',')+' %':'')+(v!=null?' · vrai '+v.toFixed(1).replace('.',','):'')+' / '+T.toFixed(1).replace('.',','));}}
@@ -101231,12 +101252,13 @@ function pilNoteGels(now,fin){ /* (GELS ≠ CHARGE) les trous hors boucle, au jo
   if(PILO.consC){pilNote('construction · '+PILO.consC+' accroc'+(PILO.consC>1?'s':'')+' après un portail ou une reconstruction (max '+Math.round(PILO.consMax)+' ms) · pas un gel · '+PILO.nCons+' dans la séance');PILO.consC=0;PILO.consMax=0;}
   if(!PILO.gelsC)return;
   pilNote('gel · '+PILO.gelsC+' trou'+(PILO.gelsC>1?'s':'')+' hors boucle (max '+Math.round(PILO.gelMax)+' ms, boucle '+PILO.wDer.toFixed(1).replace('.',',')+' ms) · K'+PILO.K+' inchangé · '+PILO.gels+' dans la course'+tgTexte());PILO.gelsC=0;}
-function pilDeCle(cle){const m=/^B(\d)E(\d)T(-?\d)$/.exec(cle||'');return m?{B:m[1]==='1',E:m[2]==='1',t:+m[3]}:{};}
+function pilDeCle(cle){const m=/^B(\d)E(\d)T(-?\d)(M?)$/.exec(cle||'');return m?{B:m[1]==='1',E:m[2]==='1',t:+m[3],M:m[4]==='M'}:{};}
 window.dbgPilote=function(o){if(o==='oubli'){try{pilOubli();}catch(e){}}
-  const c=pilCond();return {on:pilOn(),pv:PIV_ON,lpOff:PILO.lpOff,loupe:(function(){try{return {on:LOUPE.on,toile:LOUPE.on?[LOUPE.bw,LOUPE.bh]:[renderer.domElement.width,renderer.domElement.height]};}catch(e){return null;}})(),nUrgD:PILO.nUrgD|0,force:PIL_F||null,gel:PIL_GEL,K:PILO.K,nom:PIL_NOM[PILO.K],vise:PILO.Kv,dette:PILO.Kv-PILO.K,niveau:PRF.n,plafond:(function(){try{return pilPlafEff();}catch(e){return null;}})(),plafondJoueur:(function(){try{return pilPlafond();}catch(e){return null;}})(), /* (M5) l'ordinateur n'a pas de classe : dbgPilote ne lève plus */auto:PIL_AUTO&&!pilChoisi(),src:PILO.src,cond:c,cle:(PRF.modele||'?')+'|'+c.cle,
+  const c=pilCond();return {multi:!!c.M,nEff:PILO.nEff|0,gpOff:!!PILO.gpOff,on:pilOn(),pv:PIV_ON,lpOff:PILO.lpOff,loupe:(function(){try{return {on:LOUPE.on,toile:LOUPE.on?[LOUPE.bw,LOUPE.bh]:[renderer.domElement.width,renderer.domElement.height]};}catch(e){return null;}})(),nUrgD:PILO.nUrgD|0,force:PIL_F||null,gel:PIL_GEL,K:PILO.K,nom:PIL_NOM[PILO.K],vise:PILO.Kv,dette:PILO.Kv-PILO.K,niveau:PRF.n,plafond:(function(){try{return pilPlafEff();}catch(e){return null;}})(),plafondJoueur:(function(){try{return pilPlafond();}catch(e){return null;}})(), /* (M5) l'ordinateur n'a pas de classe : dbgPilote ne lève plus */auto:PIL_AUTO&&!pilChoisi(),src:PILO.src,cond:c,cle:(PRF.modele||'?')+'|'+c.cle,
     table:pilTable(c),tableBornee:(function(){try{return pilTableK(c);}catch(e){return null;}})(),tic:+pilTic().toFixed(1),per:+PILO.per.toFixed(1),eM:CAD.eM||0,zone:PILO.zone,rates3:pilRates(3),rates10:pilRates(10),vrai:PILO.vraiT?+PILO.vrai.toFixed(1):null,bleu:PILO.bleuS,
     mur:PILO.mur,seance:PILO.sess,retailles:PILO.nRet,halo:PILO.nBloom,ombresNeuves:PILO.nOmb,dettes:{dpr:PILO.dDpr,halo:PILO.dBloom},capN:PILO.capN,descend:pilDescend(),gels:PILO.gels,trous:PILO.nT,geleux:PILO.geleux,glS:PILO.glS,constructions:PILO.nCons,borne:PILO.borne,nBorne:PILO.nBorne,jeton:PILO.jeton,razIgnores:PILO.razIgn,wDer:+PILO.wDer.toFixed(1),urgence:PILO.urg?PILO.urg.pq:PILO.urgFait?'payée':null,nUrg:PILO.nUrg,nEchec:PILO.nEchec|0,rgSuite:PILO.rgSuite|0,consEn:!!PILO.consEn,capGel:(function(){try{return pilCapGel(c);}catch(e){return null;}})(),court:PILO.court||{},nVrai:PILO.nVrai|0,vraiP:PILO.vraiPT?+PILO.vraiP.toFixed(1):null,seg:(function(){const o={};for(const k in PILO.seg){const g=PILO.seg[k];o[k]={s:g.s,rS:g.rS|0,ep:g.ep|0,rsMax:g.rsMax|0,rgMax:g.rgMax|0,ro:g.ro,kv:g.kv,k0:g.k0};}return o;})(),jetonExp:PILO.jetonExp|0,bleuCumul:PILO.bleuC,portails:{payes:PILO.nPort,ignores:PILO.portIgn,raz:PILO.razIgn},departs:{notes:PILO.nDep,ignores:PILO.depIgn},cand:PILO.cand||null,mort:PILO.mort,mortP:PILO.mortP,reprise:(function(){try{return pilRepriseQui();}catch(e){return '?';}})(),fenRates:(PILO.rw||[]).slice(),histo:Array.from(PILO.h),changements:PILO.chg,journal:PILO.jr.slice(-15),
     img:window.imgRegle(),qlMin:PAL.b('qlMin',0),poly:MOB_POLY?window.__ccPoly.on:null,cadPer:(function(){try{return +cadPer().toFixed(1);}catch(e){return null;}})(),memoire:(function(){try{return pilMemLit();}catch(e){return null;}})()};};
+window.dbgPiloteQualite=window.dbgPilote; /* (2026-12-14, lot 7) l'alias qui ne se fait pas écraser : depuis le 12/12, multi/multi-recompenses.js pose un autre window.dbgPilote (le joueur classé) par-dessus celui-ci */
 window.dbgPiloteOu=function(){return pilOu();};
 window.dbgPisteTranches=function(pas){ /* (6e tour, banc M2) une piste refaite EN COURSE par le générateur, une tranche toutes les `pas` ms (comme le chargement sous le serpent, mais étalée sur plusieurs secondes) : la construction dure plusieurs images */
   if(!started||gameOver)return 'pas de course';const g=newTrackG(),t0=performance.now();let n=0;window.__pisteTr={n:0,fini:false};
@@ -101247,7 +101269,7 @@ window.dbgPiloteSim=function(o){ /* (banc) simule les capteurs : t (thermique iO
   if(o.t!=null)try{mobThermo(+o.t);}catch(e){}
   if(o.B!=null)window.__ccBranche=o.B?2:1;if(o.E!=null)window.__ccEco=o.E?1:0;if(o.bat!=null)window.__ccBatterie=+o.bat;
   if(o.K!=null)pilAppliquer(Math.max(0,Math.min(8,+o.K)),'course','banc : K posé');if(o.Kv!=null)PILO.Kv=Math.max(0,Math.min(PIV_ON?13:12,+o.Kv)); /* (banc) un cran posé en course, un cran visé */
-  const S=PILO.sim||(PILO.sim={});if('vrai' in o){S.vrai=o.vrai;S.vN=1;}if(o.vrai1!=null)S.vrai1=+o.vrai1;if(o.constr!=null){pilConstr(1);setTimeout(function(){pilConstr(0);},+o.constr);} /* (6e tour) vrai1 : un échantillon isolé ; constr : une construction de constr ms */if('eM' in o)S.eM=o.eM;if(S.eM==null)delete S.eM;if('rates' in o)S.rates=o.rates;if('ni' in o)S.ni=o.ni;if('motif' in o){S.motif=o.motif;S.mi=0;if(S.motif==null)delete S.motif;}if(o.nr1!=null)S.nr1=+o.nr1; /* (8e tour) motif : ratés par seconde, en boucle ; nr1 : n ratés dans la seconde qui vient, une fois */if('gels' in o)S.gels=o.gels;if(S.gels==null)delete S.gels;if(S.vrai==null)delete S.vrai;if(S.rates==null)delete S.rates;return Object.assign({},S);};
+  const S=PILO.sim||(PILO.sim={});if('vrai' in o){S.vrai=o.vrai;S.vN=1;}if(o.vrai1!=null)S.vrai1=+o.vrai1;if(o.constr!=null){pilConstr(1);setTimeout(function(){pilConstr(0);},+o.constr);} /* (6e tour) vrai1 : un échantillon isolé ; constr : une construction de constr ms */if('eM' in o)S.eM=o.eM;if(S.eM==null)delete S.eM;if('rates' in o)S.rates=o.rates;if('ni' in o)S.ni=o.ni;if('motif' in o){S.motif=o.motif;S.mi=0;if(S.motif==null)delete S.motif;}if(o.nr1!=null)S.nr1=+o.nr1; /* (8e tour) motif : ratés par seconde, en boucle ; nr1 : n ratés dans la seconde qui vient, une fois */if('gels' in o)S.gels=o.gels;if(S.gels==null)delete S.gels;if('M' in o)S.M=o.M;if(S.M==null)delete S.M; /* (lot 7, banc) M : joue une course du Survivant (la condition, pas la course) */if(S.vrai==null)delete S.vrai;if(S.rates==null)delete S.rates;return Object.assign({},S);};
 function pilPrechauffe(){ /* (étape 2) LES CARTES D'OMBRE PRÉCHAUFFÉES : les tailles que les crans [C] et [P] peuvent poser sur ce niveau (un cran plus bas, 512) sont allouées SOUS VOILE ; en course, un cran d'ombre
      ne fait plus que changer de carte (QL.ombres, rendu/nettete-qualite.js qlPose). Coût : ~10 Mo de mémoire graphique au N2 (1024 + 512). Comme three le ferait (WebGLShadowMap : RGBA, filtres au plus proche). */
   if(!PIL_PRECH)return;let P0=null;try{P0=mobP0Niv();}catch(e){return;}const C=QL.ombres||(QL.ombres={}),cur=sun.shadow.mapSize.x;
@@ -101318,7 +101340,7 @@ function pilFinCourse(quoi){ /* à la mort, au retour au menu : les segments de 
   const G=PILO.seg;PILO.seg={};const c=PILO.c||pilCond();if(!PIL_MEM||(c.bat>=0&&c.bat<20))return;let nb=1;try{nb=pilNivBas();}catch(e){}
   for(const cle in G){const g=G[cle];if(g.s<30||g.echec)continue;
     pilApprend(cle,g.kv,g.s+' s de course'+(g.ro?', '+g.ro+' s orange/rouge':'')+(g.rg?', '+g.rg+' s rouge':'')+(g.urg?', urgence':'')+(g.gl?', '+g.gl+' s de gels':''),g.N>nb&&(g.n>nb||g.kv>=9),!g.ro&&!g.gl&&!g.kmax&&!g.kv,false);}} /* (S2) des gels sur la fenêtre : pas de marge ; (6e tour, mineur 5) l'échelle du cran est celle du PLAFOND (g.N) : à K ≥ 9 le niveau descend d'un cran, mais le cran appris reste celui de N2 (k2), celui que le départ lit */
-function pilApprendChaud(){if(!pilOn())return;const c=pilCond(),cle='B'+(c.B?1:0)+'E'+(c.E?1:0)+'T2';pilApprend(cle,Math.min(12,PILO.K+2),'course brûlante : critical vu à K'+PILO.K,false,false,false);}
+function pilApprendChaud(){if(!pilOn())return;const c=pilCond(),cle='B'+(c.B?1:0)+'E'+(c.E?1:0)+'T2'+(c.M?'M':'');pilApprend(cle,Math.min(12,PILO.K+2),'course brûlante : critical vu à K'+PILO.K,false,false,false);}
 try{const vu=function(){try{if(pilOn()&&!PIL_GEL&&(document.visibilityState==='hidden'||this===window))pilVerifEchec(true,'page cachée');}catch(e){}};document.addEventListener('visibilitychange',vu);window.addEventListener('pagehide',vu);window.addEventListener('pagehide',function(){try{if(pilOn()&&!PIL_GEL){let vu2=false;for(const k9 in PILO.seg){vu2=true;break;}if(vu2)pilFinCourse('page quittée');}}catch(e){}});}catch(e){} /* (7e tour, mineur 4) la page quittée (rechargement, fermeture) au milieu d'une course : sa fin de course, comme au départ suivant */ /* (4e tour) l'échec ne se perd pas si iOS tue la page */
 function pilOubli(){try{localStorage.removeItem('cashcarPilote');}catch(e){}try{const Pr=pilPrefs();if(Pr){const p9=Pr.remove({key:'cashcarPilote'});if(p9&&p9.catch)p9.catch(function(){});}}catch(e){}PILO.sess={};PILO.mur={};}
 if(PIL_MEM&&pilOn())try{if(localStorage.getItem('cashcarPilote')==null){const Pr=pilPrefs();if(Pr){const p9=Pr.get({key:'cashcarPilote'});if(p9&&p9.then)p9.then(function(r){try{if(r&&r.value&&localStorage.getItem('cashcarPilote')==null)localStorage.setItem('cashcarPilote',r.value);}catch(e){}}).catch(function(){});}}}catch(e){} /* le miroir natif rend la mémoire qu'iOS aurait vidée (lue au départ suivant) */

@@ -1,0 +1,2638 @@
+{
+ "essais": {
+  "lot7-ouverture-profil": {
+   "q": "",
+   "carte": "nuages",
+   "resume": {
+    "menu_s": 23.5,
+    "salle_s": 28.8,
+    "depart_s": 32,
+    "course_s": 52,
+    "pireGel": {
+     "serpent": 1528,
+     "film": 27,
+     "boule": 25,
+     "menu": 491,
+     "salle": 1123,
+     "depart": 56,
+     "course": 205
+    },
+    "pireAppel_ms": 30
+   },
+   "pilote": {
+    "K": 0,
+    "vise": 0,
+    "niveau": 1,
+    "cle": "?|B0E0T-1M",
+    "multi": true,
+    "nEff": 0,
+    "gpOff": false,
+    "urgence": null
+   },
+   "graphplus": {
+    "n1": false,
+    "on": true,
+    "n": 1,
+    "dpr": 1.25,
+    "dprCap": 1.25,
+    "ombre": 512,
+    "halo": 0.5,
+    "cran": 5
+   },
+   "journal_pilote": [],
+   "cpuprofil": {
+    "total_ms": 8378,
+    "haut": [
+     "2641 ms · (idle)",
+     "2306 ms · now",
+     "662 ms · (program)",
+     "161 ms · envCielCalc :60136",
+     "120 ms · getBoundingClientRect",
+     "109 ms · set width",
+     "92 ms · (anonyme) :26520",
+     "58 ms · pisteRoute :27084",
+     "52 ms · attendre :40",
+     "50 ms · (anonyme) :110",
+     "47 ms · fillRect",
+     "47 ms · (anonyme) :56970",
+     "40 ms · (anonyme) :6",
+     "36 ms · buildCar :62065",
+     "35 ms · court :91",
+     "35 ms · (garbage collector)",
+     "34 ms · (anonyme) :18",
+     "32 ms · It :6",
+     "32 ms · fromBufferAttribute :6",
+     "31 ms · toDataURL",
+     "29 ms · nuCompacte :20624",
+     "28 ms · At :6",
+     "28 ms · applyMatrix4 :6",
+     "27 ms · getProgramCacheKey :6",
+     "27 ms · fusGeo :58967",
+     "26 ms · M :6",
+     "25 ms · fabT :25397",
+     "25 ms · normales9 :27218",
+     "25 ms · update :6",
+     "24 ms · renderBufferDirect :6"
+    ]
+   },
+   "erreurs": 0
+  },
+  "lot7-t1-chaud": {
+   "q": "appareil=iPhone14,2",
+   "carte": "nuages",
+   "resume": {
+    "menu_s": 27.1,
+    "salle_s": 32.5,
+    "depart_s": 39.5,
+    "course_s": 59.5,
+    "pireGel": {
+     "serpent": 1679,
+     "film": 38,
+     "boule": 28,
+     "menu": 173,
+     "salle": 1105,
+     "depart": 126,
+     "course": 262
+    },
+    "pireAppel_ms": 30
+   },
+   "pilote": {
+    "K": 8,
+    "vise": 9,
+    "niveau": 1,
+    "cle": "iPhone14,2|B0E0T2M",
+    "multi": true,
+    "nEff": 0,
+    "gpOff": false,
+    "urgence": null
+   },
+   "graphplus": {
+    "n1": false,
+    "on": true,
+    "n": 1,
+    "dpr": 1.25,
+    "dprCap": 1.25,
+    "ombre": 512,
+    "halo": 0.5,
+    "cran": 2
+   },
+   "journal_pilote": [
+    "4.6 pilote | K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th -1 éco 0 br 0 · menu",
+    "4.6 pilote | chargement · N1 → N2 K0 · iPhone14,2|B0E0T-1 · source table · plafond AUTO",
+    "7.2 pilote | retaille · menu · DPR 2,00",
+    "7.8 pilote | anticipation · B0E0T-1 → B0E0T2 · visé K0 → K5 · départ N1",
+    "7.8 pilote | K0→5 (ombre −1) · N1 · dette payée au menu / tic 16,7 · th 2 éco 0 br 0 · map nuages · menu",
+    "34.0 pilote | K5→8 (recette critique) · N1 · départ / tic 16,7 · th 2 éco 0 br 0 · map nuages · depart",
+    "34.0 pilote | départ N1 K8 · clé iPhone14,2|B0E0T2M · source table · N1 (pas N2 : th 2 éco 0 br 0) · th 2 éco 0 br 0 · plafond AUTO",
+    "34.9 pilote | retaille · pause · DPR 1,25",
+    "66.4 pilote | dette · orange · visé K9 · ratés 0,0 % · vrai 31,0 / 33,3"
+   ],
+   "erreurs": 0
+  },
+  "lot7-t2-chaud-sans": {
+   "q": "appareil=iPhone14,2&sans=pilmulti,gpmulti",
+   "carte": "nuages",
+   "resume": {
+    "menu_s": 24.7,
+    "salle_s": 30.3,
+    "depart_s": 33.2,
+    "course_s": 53.2,
+    "pireGel": {
+     "serpent": 1593,
+     "film": 33,
+     "boule": 20,
+     "menu": 87,
+     "salle": 1181,
+     "depart": 522,
+     "course": 223
+    },
+    "pireAppel_ms": 30
+   },
+   "pilote": {
+    "K": 5,
+    "vise": 5,
+    "niveau": 1,
+    "cle": "iPhone14,2|B0E0T2",
+    "multi": false,
+    "nEff": 0,
+    "gpOff": false,
+    "urgence": null
+   },
+   "graphplus": {
+    "n1": true,
+    "on": true,
+    "n": 1,
+    "dpr": 1.5,
+    "dprCap": 1.5,
+    "ombre": 768,
+    "halo": 0.5,
+    "cran": 2
+   },
+   "journal_pilote": [
+    "4.6 pilote | K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th -1 éco 0 br 0 · menu",
+    "4.6 pilote | chargement · N1 → N2 K0 · iPhone14,2|B0E0T-1 · source table · plafond AUTO",
+    "6.9 pilote | retaille · menu · DPR 2,00",
+    "7.4 pilote | anticipation · B0E0T-1 → B0E0T2 · visé K0 → K5 · départ N1",
+    "7.4 pilote | K0→5 (ombre −1) · N1 · dette payée au menu / tic 16,7 · th 2 éco 0 br 0 · map nuages · menu",
+    "31.9 pilote | départ N1 K5 · clé iPhone14,2|B0E0T2 · source séance · th 2 éco 0 br 0 · plafond AUTO",
+    "32.7 pilote | retaille · pause · DPR 1,50"
+   ],
+   "erreurs": 0
+  },
+  "lot7-t3-eff": {
+   "q": "appareil=iPhone14,2",
+   "carte": "nuages",
+   "encourse": "{\"rates\":0.6,\"ni\":10}",
+   "resume": {
+    "menu_s": 24.7,
+    "salle_s": 29.6,
+    "depart_s": 34.1,
+    "course_s": 54,
+    "pireGel": {
+     "serpent": 1835,
+     "film": 34,
+     "boule": 22,
+     "menu": 87,
+     "salle": 859,
+     "depart": 470,
+     "course": 207
+    },
+    "pireAppel_ms": 30
+   },
+   "pilote": {
+    "K": 11,
+    "vise": 12,
+    "niveau": 1,
+    "cle": "iPhone14,2|B0E0T-1M",
+    "multi": true,
+    "nEff": 6,
+    "gpOff": true,
+    "urgence": "payée"
+   },
+   "graphplus": {
+    "n1": false,
+    "on": true,
+    "n": 1,
+    "dpr": 1.2,
+    "dprCap": 1,
+    "ombre": 512,
+    "halo": 0.5,
+    "cran": 2
+   },
+   "journal_pilote": [
+    "3.8 pilote | K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th -1 éco 0 br 0 · menu",
+    "3.8 pilote | chargement · N1 → N2 K0 · iPhone14,2|B0E0T-1 · source table · plafond AUTO",
+    "5.8 pilote | retaille · menu · DPR 2,00",
+    "30.0 pilote | départ N2 K0 · clé iPhone14,2|B0E0T-1M · source table · th -1 éco 0 br 0 · plafond AUTO",
+    "30.6 pilote | retaille · pause · DPR 1,50",
+    "49.6 pilote | K0→6 (ciel ¼ · traits ¾) · N2 · effondrement · ratés 60,0 % · vrai 29,4 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · course",
+    "49.6 pilote | effondrement · 10 i/s pendant 2 s à K0 · K6 tout de suite, visé K9",
+    "49.6 pilote | urgence armée (décor d'abord) · effondrement : 10 i/s pendant 2 s",
+    "50.6 pilote | échec N2 · ROUGE 3 s de suite (vrais ratés) (sans mémoire)",
+    "50.6 pilote | dette · rouge, crans [C] épuisés · visé K7",
+    "52.6 pilote | K6→8 (recette critique) · N2 · urgence décor · effondrement : 10 i/s pendant 2 s · tout de suite (3 s) · ratés 60,0 % · vrai 29,4 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · portail",
+    "55.7 pilote | effondrement · 10 i/s pendant 2 s à K8 · K8 tout de suite, visé K11",
+    "55.7 pilote | urgence armée · effondrement : 10 i/s pendant 2 s",
+    "58.7 pilote | retaille · urgence · DPR 1,20",
+    "58.7 pilote | K8→11 (résolution ×0,8) · N1 · urgence · effondrement : 10 i/s pendant 2 s · tout de suite (3 s) · ratés 60,0 % · vrai 29,4 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · urgence",
+    "58.7 pilote | rouge · les ajouts du 13/12 (résolution, ombre, halo du N1) s'éteignent d'abord",
+    "60.7 pilote | dette · rouge, crans [C] épuisés · visé K12",
+    "61.7 pilote | effondrement · 10 i/s pendant 2 s à K11 · K11 tout de suite, visé K12",
+    "69.8 pilote | effondrement · 10 i/s pendant 2 s à K11 · K11 tout de suite, visé K12",
+    "75.9 pilote | effondrement · 10 i/s pendant 2 s à K11 · K11 tout de suite, visé K12",
+    "81.9 pilote | effondrement · 10 i/s pendant 2 s à K11 · K11 tout de suite, visé K12"
+   ],
+   "erreurs": 0
+  },
+  "lot7-t3b-eff": {
+   "q": "appareil=iPhone14,2",
+   "carte": "nuages",
+   "encourse": "{\"rates\":0.6,\"ni\":10}",
+   "resume": {
+    "menu_s": 23.5,
+    "salle_s": 28.4,
+    "depart_s": 30.6,
+    "course_s": 50.6,
+    "pireGel": {
+     "serpent": 1577,
+     "film": 26,
+     "boule": 26,
+     "menu": 85,
+     "salle": 972,
+     "depart": 56,
+     "course": 227
+    },
+    "pireAppel_ms": 30
+   },
+   "pilote": {
+    "K": 11,
+    "vise": 12,
+    "niveau": 1,
+    "cle": "iPhone14,2|B0E0T-1M",
+    "multi": true,
+    "nEff": 2,
+    "gpOff": true,
+    "urgence": "payée"
+   },
+   "graphplus": {
+    "n1": false,
+    "on": true,
+    "n": 1,
+    "dpr": 1.2,
+    "dprCap": 1,
+    "ombre": 512,
+    "halo": 0.5,
+    "cran": 2
+   },
+   "journal_pilote": [
+    "2.7 pilote | K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th -1 éco 0 br 0 · menu",
+    "2.7 pilote | chargement · N1 → N2 K0 · iPhone14,2|B0E0T-1 · source table · plafond AUTO",
+    "4.6 pilote | retaille · menu · DPR 2,00",
+    "28.5 pilote | départ N2 K0 · clé iPhone14,2|B0E0T-1M · source table · th -1 éco 0 br 0 · plafond AUTO",
+    "29.2 pilote | retaille · pause · DPR 1,50",
+    "45.4 pilote | K0→6 (ciel ¼ · traits ¾) · N2 · effondrement · ratés 60,0 % · vrai 26,7 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · course",
+    "45.4 pilote | effondrement · 10 i/s pendant 2 s à K0 · K6 tout de suite, visé K9",
+    "45.4 pilote | urgence armée (décor d'abord) · effondrement : 10 i/s pendant 2 s",
+    "46.4 pilote | échec N2 · ROUGE 3 s de suite (vrais ratés) (sans mémoire)",
+    "46.4 pilote | dette · rouge, crans [C] épuisés · visé K7",
+    "48.4 pilote | K6→8 (recette critique) · N2 · urgence décor · effondrement : 10 i/s pendant 2 s · tout de suite (3 s) · ratés 60,0 % · vrai 26,7 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · portail",
+    "51.4 pilote | effondrement · 10 i/s pendant 2 s à K8 · K8 tout de suite, visé K11",
+    "51.4 pilote | urgence armée · effondrement : 10 i/s pendant 2 s",
+    "54.4 pilote | retaille · urgence · DPR 1,20",
+    "54.5 pilote | K8→11 (résolution ×0,8) · N1 · urgence · effondrement : 10 i/s pendant 2 s · tout de suite (3 s) · ratés 60,0 % · vrai 26,7 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · urgence",
+    "54.5 pilote | rouge · les ajouts du 13/12 (résolution, ombre, halo du N1) s'éteignent d'abord",
+    "56.5 pilote | dette · rouge, crans [C] épuisés · visé K12"
+   ],
+   "erreurs": 0
+  },
+  "lot7-t4-eff-sans": {
+   "q": "appareil=iPhone14,2&sans=pileff,gprouge",
+   "carte": "nuages",
+   "encourse": "{\"rates\":0.6,\"ni\":10}",
+   "resume": {
+    "menu_s": 28,
+    "salle_s": 32.9,
+    "depart_s": 35.9,
+    "course_s": 55.9,
+    "pireGel": {
+     "serpent": 1693,
+     "film": 28,
+     "boule": 27,
+     "menu": 84,
+     "salle": 891,
+     "depart": 53,
+     "course": 230
+    },
+    "pireAppel_ms": 30
+   },
+   "pilote": {
+    "K": 8,
+    "vise": 8,
+    "niveau": 2,
+    "cle": "iPhone14,2|B0E0T-1M",
+    "multi": true,
+    "nEff": 0,
+    "gpOff": false,
+    "urgence": null
+   },
+   "graphplus": {
+    "n1": false,
+    "on": true,
+    "n": 2,
+    "dpr": 1.5,
+    "dprCap": 1.5,
+    "ombre": 512,
+    "halo": 0.5,
+    "cran": 2
+   },
+   "journal_pilote": [
+    "4.0 pilote | K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th -1 éco 0 br 0 · menu",
+    "4.0 pilote | chargement · N1 → N2 K0 · iPhone14,2|B0E0T-1 · source table · plafond AUTO",
+    "9.3 pilote | retaille · menu · DPR 2,00",
+    "34.2 pilote | départ N2 K0 · clé iPhone14,2|B0E0T-1M · source table · th -1 éco 0 br 0 · plafond AUTO",
+    "34.8 pilote | retaille · pause · DPR 1,50",
+    "52.2 pilote | K0→1 (ombre en vol ½) · N2 · rouge · ratés 60,0 % · vrai 28,0 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · course",
+    "53.2 pilote | échec N2 · ROUGE 3 s de suite (vrais ratés) (sans mémoire)",
+    "55.3 pilote | K1→2 (ciel ½) · N2 · rouge · ratés 60,0 % · vrai 28,0 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · course",
+    "58.3 pilote | K2→3 (polyphonie ½) · N2 · rouge · ratés 60,0 % · vrai 28,0 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · course",
+    "61.3 pilote | K3→4 (halo −1 étage) · N2 · rouge · ratés 60,0 % · vrai 28,0 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · course",
+    "64.3 pilote | K4→5 (ombre −1) · N2 · rouge · ratés 60,0 % · vrai 36,1 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · course",
+    "67.4 pilote | K5→6 (ciel ¼ · traits ¾) · N2 · rouge · ratés 60,0 % · vrai 36,1 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · course",
+    "70.4 pilote | dette · rouge, crans [C] épuisés · visé K7",
+    "78.5 pilote | urgence armée (décor d'abord) · ROUGE tenu 8 s à K6 (crans [C] dépensés)",
+    "80.5 pilote | gel · 1 trou hors boucle (max 90 ms, boucle 6,7 ms) · K6 inchangé · 1 dans la course · avant : liaison lancée ×1, liaison lue ×1, programmes neufs ×1, textures neuves ×1, géométries neuves ×1",
+    "80.5 pilote | dette · rouge, crans [C] épuisés · visé K8",
+    "81.5 pilote | K6→8 (recette critique) · N2 · urgence décor · ROUGE tenu 8 s à K6 (crans [C] dépensés) · tout de suite (3 s) · ratés 60,0 % · vrai 32,3 ms / tic 33,3 · th -1 éco 0 br 0 · map nuages · portail"
+   ],
+   "erreurs": 0
+  },
+  "lot7-t5-chaud-eff": {
+   "q": "appareil=iPhone14,2",
+   "carte": "ville",
+   "encourse": "{\"vsT\":0,\"rates\":0.6,\"ni\":10}",
+   "resume": {
+    "menu_s": 23.5,
+    "salle_s": 29,
+    "depart_s": 31,
+    "course_s": 51,
+    "pireGel": {
+     "serpent": 1532,
+     "film": 25,
+     "boule": 25,
+     "menu": 86,
+     "salle": 1275,
+     "depart": 50,
+     "course": 256
+    },
+    "pireAppel_ms": 30
+   },
+   "pilote": {
+    "K": 11,
+    "vise": 12,
+    "niveau": 1,
+    "cle": "iPhone14,2|B0E0T2M",
+    "multi": true,
+    "nEff": 1,
+    "gpOff": false,
+    "urgence": "payée"
+   },
+   "graphplus": {
+    "n1": false,
+    "on": true,
+    "n": 1,
+    "dpr": 1,
+    "dprCap": 1,
+    "ombre": 512,
+    "halo": 0.5,
+    "cran": 2
+   },
+   "journal_pilote": [
+    "2.5 pilote | K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th -1 éco 0 br 0 · menu",
+    "2.5 pilote | chargement · N1 → N2 K0 · iPhone14,2|B0E0T-1 · source table · plafond AUTO",
+    "4.4 pilote | retaille · menu · DPR 2,00",
+    "4.8 pilote | anticipation · B0E0T-1 → B0E0T2 · visé K0 → K5 · départ N1",
+    "4.8 pilote | K0→5 (ombre −1) · N1 · dette payée au menu / tic 16,7 · th 2 éco 0 br 0 · map nuages · menu",
+    "28.7 pilote | K5→8 (recette critique) · N1 · départ / tic 16,7 · th 2 éco 0 br 0 · map nuages · depart",
+    "28.7 pilote | départ N1 K8 · clé iPhone14,2|B0E0T2M · source table · N1 (pas N2 : th 2 éco 0 br 0) · th 2 éco 0 br 0 · plafond AUTO",
+    "29.7 pilote | retaille · pause · DPR 1,25",
+    "46.1 pilote | effondrement · 10 i/s pendant 2 s à K8 · K8 tout de suite, visé K11",
+    "46.1 pilote | urgence armée · effondrement : 10 i/s pendant 2 s",
+    "49.1 pilote | retaille · urgence · DPR 1,00",
+    "49.1 pilote | K8→11 (résolution ×0,8) · N1 · urgence · effondrement : 10 i/s pendant 2 s · tout de suite (3 s) · ratés 60,0 % · vrai 29,2 ms / tic 33,3 · th 2 éco 0 br 0 · map nuages · urgence",
+    "49.1 pilote | dette · rouge, crans [C] épuisés · visé K12",
+    "73.3 pilote | gel · 1 trou hors boucle (max 90 ms, boucle 7,1 ms) · K11 inchangé · 1 dans la course · avant : liaison lancée ×1, liaison lue ×1, programmes neufs ×1, textures neuves ×1, géométries neuves ×1"
+   ],
+   "erreurs": 0
+  }
+ },
+ "pilote_solo": {
+  "borne_avant": {
+   "B0E0T0": {
+    "n": 2,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 4,
+    "ombre": 1280,
+    "ciel": 0,
+    "stries": null,
+    "ql": 1,
+    "qlMin": 0,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 0,
+    "vise": 0,
+    "borne": null,
+    "src": "séance",
+    "cle": "iPhone14,2|B0E0T0"
+   },
+   "B0E0T1": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 0,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 1,
+    "vise": 1,
+    "borne": {
+     "cle": "B0E0T1",
+     "mom": "depart",
+     "K": 1,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 1,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E0T1"
+   },
+   "B0E0T2": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 4,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 5,
+    "vise": 5,
+    "borne": {
+     "cle": "B0E0T2",
+     "mom": "depart",
+     "K": 5,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 2,
+      "o": {
+       "dpr": 1.5,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 4,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E0T2"
+   },
+   "B0E1T0": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 3,
+    "ombre": 1024,
+    "ciel": 0,
+    "stries": null,
+    "ql": 1,
+    "qlMin": 0,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 0,
+    "vise": 0,
+    "borne": {
+     "cle": "B0E1T0",
+     "mom": "depart",
+     "K": 0,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 0,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 3,
+       "ombre": 1024,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 0,
+      "kv": 1
+     },
+     "leviers": 0
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E1T0"
+   },
+   "B0E1T1": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 0,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 1,
+    "vise": 1,
+    "borne": {
+     "cle": "B0E1T1",
+     "mom": "depart",
+     "K": 1,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 1,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E1T1"
+   },
+   "B0E1T2": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 4,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 5,
+    "vise": 5,
+    "borne": {
+     "cle": "B0E1T2",
+     "mom": "depart",
+     "K": 5,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 2,
+      "o": {
+       "dpr": 1.5,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 4,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E1T2"
+   },
+   "B0E1T3": {
+    "n": 1,
+    "dpr": 1,
+    "cap": 1,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 512,
+    "ciel": 8,
+    "stries": 0.5,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 0.5,
+    "emiK": 0.5,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 10,
+    "vise": 10,
+    "borne": {
+     "cle": "B0E1T3",
+     "mom": "depart",
+     "K": 10,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 4,
+      "o": {
+       "dpr": 1,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 512,
+       "ciel": 8,
+       "stries": 0.5
+      },
+      "ql": 2,
+      "kv": 0.5
+     },
+     "leviers": 1
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E1T3"
+   },
+   "B1E0T0": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 3,
+    "ombre": 1024,
+    "ciel": 0,
+    "stries": null,
+    "ql": 1,
+    "qlMin": 0,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 0,
+    "vise": 0,
+    "borne": {
+     "cle": "B1E0T0",
+     "mom": "depart",
+     "K": 0,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 0,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 3,
+       "ombre": 1024,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 0,
+      "kv": 1
+     },
+     "leviers": 0
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E0T0"
+   },
+   "B1E0T1": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 0,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 1,
+    "vise": 1,
+    "borne": {
+     "cle": "B1E0T1",
+     "mom": "depart",
+     "K": 1,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 1,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E0T1"
+   },
+   "B1E0T2": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 4,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 5,
+    "vise": 5,
+    "borne": {
+     "cle": "B1E0T2",
+     "mom": "depart",
+     "K": 5,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 2,
+      "o": {
+       "dpr": 1.5,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 4,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E0T2"
+   },
+   "B1E0T3": {
+    "n": 1,
+    "dpr": 1,
+    "cap": 1,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 512,
+    "ciel": 8,
+    "stries": 0.5,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 0.5,
+    "emiK": 0.5,
+    "palier": 0,
+    "cadPer": 50,
+    "pil": true,
+    "K": 10,
+    "vise": 10,
+    "borne": {
+     "cle": "B1E0T3",
+     "mom": "depart",
+     "K": 10,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 4,
+      "o": {
+       "dpr": 1,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 512,
+       "ciel": 8,
+       "stries": 0.5
+      },
+      "ql": 2,
+      "kv": 0.5
+     },
+     "leviers": 1
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E0T3"
+   },
+   "B1E1T0": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 3,
+    "ombre": 1024,
+    "ciel": 0,
+    "stries": null,
+    "ql": 1,
+    "qlMin": 1,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 1,
+    "vise": 1,
+    "borne": {
+     "cle": "B1E1T0",
+     "mom": "depart",
+     "K": 1,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 0,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 3,
+       "ombre": 1024,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 0,
+      "kv": 1
+     },
+     "leviers": 0
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E1T0"
+   },
+   "B1E1T1": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 2,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 2,
+    "vise": 2,
+    "borne": {
+     "cle": "B1E1T1",
+     "mom": "depart",
+     "K": 2,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 1,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E1T1"
+   },
+   "B1E1T2": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 4,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 5,
+    "vise": 5,
+    "borne": {
+     "cle": "B1E1T2",
+     "mom": "depart",
+     "K": 5,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 2,
+      "o": {
+       "dpr": 1.5,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 4,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E1T2"
+   },
+   "B1E1T3": {
+    "n": 1,
+    "dpr": 1,
+    "cap": 1,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 512,
+    "ciel": 8,
+    "stries": 0.5,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 0.5,
+    "emiK": 0.5,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 10,
+    "vise": 10,
+    "borne": {
+     "cle": "B1E1T3",
+     "mom": "depart",
+     "K": 10,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 4,
+      "o": {
+       "dpr": 1,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 512,
+       "ciel": 8,
+       "stries": 0.5
+      },
+      "ql": 2,
+      "kv": 0.5
+     },
+     "leviers": 1
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E1T3"
+   }
+  },
+  "rouge_avant": [
+   "K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th 0 éco 0 br 0 bat 80 · menu",
+   "chargement · N1 → N2 K0 · iPhone14,2|B0E0T0 · source table · plafond AUTO",
+   "retaille · menu · DPR 2,00",
+   "retaille · menu · DPR 1,50",
+   "départ N2 K0 · clé iPhone14,2|B0E0T0 · source séance · th 0 éco 0 br 0 bat 80 · plafond AUTO ×2",
+   "construction · 2 accrocs après un portail ou une reconstruction (max 329 ms) · pas un gel · 2 dans la séance",
+   "K0→1 (ombre en vol ½) · N2 · rouge · ratés 3,6 % · vrai 21,5 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map nuages · course",
+   "échec N2 · ROUGE 3 s de suite (vrais ratés) (sans mémoire)",
+   "K1→2 (ciel ½) · N2 · rouge · ratés 7,8 % · vrai 34,6 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map nuages · course",
+   "K2→3 (polyphonie ½) · N2 · rouge · ratés 12,8 % · vrai 34,6 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map nuages · course",
+   "K3→4 (halo −1 étage) · N2 · rouge · ratés 16,7 % · vrai 34,6 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map nuages · course",
+   "K4→5 (ombre −1) · N2 · rouge · ratés 16,7 % · vrai 34,6 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map nuages · course",
+   "K5→6 (ciel ¼ · traits ¾) · N2 · rouge · ratés 16,7 % · vrai 33,1 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map nuages · course",
+   "dette · rouge, crans [C] épuisés · visé K7",
+   "urgence armée (décor d'abord) · ROUGE tenu 8 s à K6 (crans [C] dépensés)",
+   "K6→8 (recette critique) · N2 · urgence décor · ROUGE tenu 8 s à K6 (crans [C] dépensés) · nitro · ratés 16,7 % · vrai 29,9 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map nuages · portail",
+   "dette · rouge, crans [C] épuisés · visé K9",
+   "piste refaite sans portail : un moment",
+   "construction · 1 accroc après un portail ou une reconstruction (max 1001 ms) · pas un gel · 3 dans la séance",
+   "urgence armée · ROUGE tenu 9 s à K8 (crans [C] dépensés)",
+   "K8→9 (niveau −1) · N1 · urgence · ROUGE tenu 9 s à K8 (crans [C] dépensés) · nitro · ratés 16,7 % · vrai 29,9 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map jade · urgence",
+   "dette · rouge, crans [C] épuisés · visé K10",
+   "dette · rouge, crans [C] épuisés · visé K11",
+   "K9→0 (ULTIME) · N2 · mieux payée au menu · ROUGE · ratés 16,7 % / tic 16,7 · th 0 éco 0 br 0 bat 80 · map espace · menu",
+   "construction · 1 accroc après un portail ou une reconstruction (max 471 ms) · pas un gel · 4 dans la séance",
+   "gel · 1 trou hors boucle (max 92 ms, boucle 4,9 ms) · K0 inchangé · 1 dans la course · avant : ramasse-miettes ×1",
+   "construction · 2 accrocs après un portail ou une reconstruction (max 4132 ms) · pas un gel · 6 dans la séance"
+  ],
+  "borne_apres": {
+   "B0E0T0": {
+    "n": 2,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 4,
+    "ombre": 1280,
+    "ciel": 0,
+    "stries": null,
+    "ql": 1,
+    "qlMin": 0,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 0,
+    "vise": 0,
+    "borne": null,
+    "src": "séance",
+    "cle": "iPhone14,2|B0E0T0"
+   },
+   "B0E0T1": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 0,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 1,
+    "vise": 1,
+    "borne": {
+     "cle": "B0E0T1",
+     "mom": "depart",
+     "K": 1,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 1,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E0T1"
+   },
+   "B0E0T2": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 4,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 5,
+    "vise": 5,
+    "borne": {
+     "cle": "B0E0T2",
+     "mom": "depart",
+     "K": 5,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 2,
+      "o": {
+       "dpr": 1.5,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 4,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E0T2"
+   },
+   "B0E0T3": {
+    "n": 1,
+    "dpr": 1,
+    "cap": 1,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 512,
+    "ciel": 8,
+    "stries": 0.5,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 0.5,
+    "emiK": 0.5,
+    "palier": 0,
+    "cadPer": 50,
+    "pil": true,
+    "K": 10,
+    "vise": 10,
+    "borne": {
+     "cle": "B0E0T3",
+     "mom": "depart",
+     "K": 10,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 4,
+      "o": {
+       "dpr": 1,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 512,
+       "ciel": 8,
+       "stries": 0.5
+      },
+      "ql": 2,
+      "kv": 0.5
+     },
+     "leviers": 1
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E0T3"
+   },
+   "B0E1T0": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 3,
+    "ombre": 1024,
+    "ciel": 0,
+    "stries": null,
+    "ql": 1,
+    "qlMin": 0,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 0,
+    "vise": 0,
+    "borne": {
+     "cle": "B0E1T0",
+     "mom": "depart",
+     "K": 0,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 0,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 3,
+       "ombre": 1024,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 0,
+      "kv": 1
+     },
+     "leviers": 0
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E1T0"
+   },
+   "B0E1T1": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 0,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 1,
+    "vise": 1,
+    "borne": {
+     "cle": "B0E1T1",
+     "mom": "depart",
+     "K": 1,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 1,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E1T1"
+   },
+   "B0E1T2": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 4,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 5,
+    "vise": 5,
+    "borne": {
+     "cle": "B0E1T2",
+     "mom": "depart",
+     "K": 5,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 2,
+      "o": {
+       "dpr": 1.5,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 4,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E1T2"
+   },
+   "B0E1T3": {
+    "n": 1,
+    "dpr": 1,
+    "cap": 1,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 512,
+    "ciel": 8,
+    "stries": 0.5,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 0.5,
+    "emiK": 0.5,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 10,
+    "vise": 10,
+    "borne": {
+     "cle": "B0E1T3",
+     "mom": "depart",
+     "K": 10,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 4,
+      "o": {
+       "dpr": 1,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 512,
+       "ciel": 8,
+       "stries": 0.5
+      },
+      "ql": 2,
+      "kv": 0.5
+     },
+     "leviers": 1
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B0E1T3"
+   },
+   "B1E0T0": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 3,
+    "ombre": 1024,
+    "ciel": 0,
+    "stries": null,
+    "ql": 1,
+    "qlMin": 0,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 0,
+    "vise": 0,
+    "borne": {
+     "cle": "B1E0T0",
+     "mom": "depart",
+     "K": 0,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 0,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 3,
+       "ombre": 1024,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 0,
+      "kv": 1
+     },
+     "leviers": 0
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E0T0"
+   },
+   "B1E0T1": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 0,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 1,
+    "vise": 1,
+    "borne": {
+     "cle": "B1E0T1",
+     "mom": "depart",
+     "K": 1,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 1,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E0T1"
+   },
+   "B1E0T2": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 4,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 5,
+    "vise": 5,
+    "borne": {
+     "cle": "B1E0T2",
+     "mom": "depart",
+     "K": 5,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 2,
+      "o": {
+       "dpr": 1.5,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 4,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E0T2"
+   },
+   "B1E0T3": {
+    "n": 1,
+    "dpr": 1,
+    "cap": 1,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 512,
+    "ciel": 8,
+    "stries": 0.5,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 0.5,
+    "emiK": 0.5,
+    "palier": 0,
+    "cadPer": 50,
+    "pil": true,
+    "K": 10,
+    "vise": 10,
+    "borne": {
+     "cle": "B1E0T3",
+     "mom": "depart",
+     "K": 10,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 4,
+      "o": {
+       "dpr": 1,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 512,
+       "ciel": 8,
+       "stries": 0.5
+      },
+      "ql": 2,
+      "kv": 0.5
+     },
+     "leviers": 1
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E0T3"
+   },
+   "B1E1T0": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 3,
+    "ombre": 1024,
+    "ciel": 0,
+    "stries": null,
+    "ql": 1,
+    "qlMin": 1,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 1,
+    "vise": 1,
+    "borne": {
+     "cle": "B1E1T0",
+     "mom": "depart",
+     "K": 1,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 0,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 3,
+       "ombre": 1024,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 0,
+      "kv": 1
+     },
+     "leviers": 0
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E1T0"
+   },
+   "B1E1T1": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 1,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 2,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 2,
+    "vise": 2,
+    "borne": {
+     "cle": "B1E1T1",
+     "mom": "depart",
+     "K": 2,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 1,
+      "o": {
+       "dpr": 1.5,
+       "halo": "tout",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 0,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E1T1"
+   },
+   "B1E1T2": {
+    "n": 1,
+    "dpr": 1.5,
+    "cap": 1.5,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 768,
+    "ciel": 4,
+    "stries": null,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 1,
+    "emiK": 1,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 5,
+    "vise": 5,
+    "borne": {
+     "cle": "B1E1T2",
+     "mom": "depart",
+     "K": 5,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 2,
+      "o": {
+       "dpr": 1.5,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 768,
+       "ciel": 4,
+       "stries": null
+      },
+      "ql": 2,
+      "kv": 1
+     },
+     "leviers": 3
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E1T2"
+   },
+   "B1E1T3": {
+    "n": 1,
+    "dpr": 1,
+    "cap": 1,
+    "halo": 0.5,
+    "mips": 2,
+    "ombre": 512,
+    "ciel": 8,
+    "stries": 0.5,
+    "ql": 2,
+    "qlMin": 2,
+    "ventK": 0.5,
+    "emiK": 0.5,
+    "palier": 0,
+    "cadPer": 33.3,
+    "pil": true,
+    "K": 10,
+    "vise": 10,
+    "borne": {
+     "cle": "B1E1T3",
+     "mom": "depart",
+     "K": 10,
+     "n": 1,
+     "base": {
+      "n": 1,
+      "palier": 4,
+      "o": {
+       "dpr": 1,
+       "halo": "demi",
+       "mips": 2,
+       "ombre": 512,
+       "ciel": 8,
+       "stries": 0.5
+      },
+      "ql": 2,
+      "kv": 0.5
+     },
+     "leviers": 1
+    },
+    "src": "séance",
+    "cle": "iPhone14,2|B1E1T3"
+   }
+  },
+  "rouge_apres": [
+   "K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th 0 éco 0 br 0 bat 80 · menu",
+   "chargement · N1 → N2 K0 · iPhone14,2|B0E0T0 · source table · plafond AUTO",
+   "retaille · menu · DPR 2,00",
+   "retaille · menu · DPR 1,50",
+   "départ N2 K0 · clé iPhone14,2|B0E0T0 · source séance · th 0 éco 0 br 0 bat 80 · plafond AUTO ×2",
+   "dette · orange · visé K1 · ratés 2,8 % / 33,3",
+   "K0→1 (ombre en vol ½) · N2 · rouge · ratés 4,4 % · vrai 21,0 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map orage · course",
+   "échec N2 · ROUGE 3 s de suite (vrais ratés) (sans mémoire)",
+   "K1→2 (ciel ½) · N2 · rouge · ratés 9,2 % · vrai 31,7 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map orage · course",
+   "K2→3 (polyphonie ½) · N2 · rouge · ratés 14,1 % · vrai 31,7 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map orage · course",
+   "K3→4 (halo −1 étage) · N2 · rouge · ratés 16,7 % · vrai 31,7 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map orage · course",
+   "K4→5 (ombre −1) · N2 · rouge · ratés 16,7 % · vrai 30,0 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map orage · course",
+   "K5→6 (ciel ¼ · traits ¾) · N2 · rouge · ratés 16,7 % · vrai 30,0 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map orage · course",
+   "dette · rouge, crans [C] épuisés · visé K7",
+   "urgence armée (décor d'abord) · ROUGE tenu 8 s à K6 (crans [C] dépensés)",
+   "K6→8 (recette critique) · N2 · urgence décor · ROUGE tenu 8 s à K6 (crans [C] dépensés) · nitro · ratés 16,7 % · vrai 26,5 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map orage · portail",
+   "dette · rouge, crans [C] épuisés · visé K9",
+   "piste refaite sans portail : un moment",
+   "construction · 1 accroc après un portail ou une reconstruction (max 525 ms) · pas un gel · 1 dans la séance",
+   "urgence armée · ROUGE tenu 8 s à K8 (crans [C] dépensés)",
+   "K8→9 (niveau −1) · N1 · urgence · ROUGE tenu 8 s à K8 (crans [C] dépensés) · nitro · ratés 16,7 % · vrai 34,1 ms / tic 33,3 · th 0 éco 0 br 0 bat 80 · map ville · urgence",
+   "rouge · les ajouts du 13/12 (résolution, ombre, halo du N1) s'éteignent d'abord",
+   "dette · rouge, crans [C] épuisés · visé K10",
+   "dette · rouge, crans [C] épuisés · visé K11",
+   "K9→0 (ULTIME) · N2 · mieux payée au menu · ROUGE · ratés 16,7 % / tic 16,7 · th 0 éco 0 br 0 bat 80 · map espace · menu",
+   "construction · 1 accroc après un portail ou une reconstruction (max 453 ms) · pas un gel · 2 dans la séance",
+   "gel · 1 trou hors boucle (max 110 ms, boucle 4,9 ms) · K0 inchangé · 1 dans la course · avant : rien ×1",
+   "construction · 2 accrocs après un portail ou une reconstruction (max 3914 ms) · pas un gel · 4 dans la séance"
+  ],
+  "note": "avant = v1765 (commit 3d1e26959), après = v1766. B0E0T3 avant : la passe de la série avait échoué (course pas lancée), refaite seule : identique à après."
+ },
+ "profil_8_voitures": {
+  "avant_correction_lierPassesCourse": {
+   "lent": 4,
+   "par_seconde_par_etape": {
+    "depart apres GO": {
+     "s": 44,
+     "dessinees": 28,
+     "ecran": 28.2,
+     "rafs": 56.3,
+     "script": 275,
+     "tache": 320.2,
+     "style": 10.6
+    },
+    "depart avant GO": {
+     "s": 12,
+     "dessinees": 38,
+     "ecran": 38,
+     "rafs": 76,
+     "script": 261.6,
+     "tache": 293.7,
+     "style": 5.7
+    }
+   },
+   "appels": 156,
+   "triangles": "606k",
+   "liste": [
+    [
+     36,
+     "267k",
+     "ShaderMaterial[I] <coton>"
+    ],
+    [
+     14,
+     "73k",
+     "ShaderMaterial <nuages v8>"
+    ],
+    [
+     11,
+     "2k",
+     "MeshPhongMaterial <carrosserie>"
+    ],
+    [
+     11,
+     "0k",
+     "MeshBasicMaterial <ligneDepart>"
+    ],
+    [
+     10,
+     "11k",
+     "MeshPhongMaterial (scène)"
+    ],
+    [
+     6,
+     "121k",
+     "MeshDepthMaterial <moba ombre pivot>"
+    ],
+    [
+     6,
+     "0k",
+     "MeshBasicMaterial <carrosserie>"
+    ],
+    [
+     6,
+     "1k",
+     "MeshBasicMaterial (scène)"
+    ],
+    [
+     5,
+     "18k",
+     "MeshLambertMaterial <piste flancs> (scène)"
+    ],
+    [
+     4,
+     "6k",
+     "MeshDepthMaterial <moba ombre>"
+    ],
+    [
+     4,
+     "4k",
+     "MeshPhongMaterial"
+    ],
+    [
+     4,
+     "0k",
+     "MeshLambertMaterial <ligneDepart>"
+    ],
+    [
+     3,
+     "16k",
+     "MeshPhongMaterial <piste bitume moyen> (scène)"
+    ],
+    [
+     3,
+     "2k",
+     "MeshLambertMaterial[I] <ligneDepart>"
+    ],
+    [
+     3,
+     "5k",
+     "MeshBasicMaterial <piste rails néon moyen> (scène)"
+    ],
+    [
+     3,
+     "5k",
+     "MeshBasicMaterial <piste nappe néon moyen> (scène)"
+    ],
+    [
+     3,
+     "0k",
+     "MeshBasicMaterial"
+    ],
+    [
+     2,
+     "3k",
+     "ShaderMaterial"
+    ],
+    [
+     2,
+     "3k",
+     "ShaderMaterial[I] (scène)"
+    ],
+    [
+     2,
+     "1k",
+     "MeshBasicMaterial[I] <ligneDepart>"
+    ],
+    [
+     2,
+     "3k",
+     "ShaderMaterial (scène)"
+    ],
+    [
+     2,
+     "0k",
+     "SpriteMaterial <carrosserie>"
+    ],
+    [
+     2,
+     "10k",
+     "MeshBasicMaterial <pays traits> (scène)"
+    ],
+    [
+     1,
+     "5k",
+     "MeshPhongMaterial[I] <pièces 1 €> (scène)"
+    ],
+    [
+     1,
+     "3k",
+     "MeshPhongMaterial[I] <pièces 2 €> (scène)"
+    ],
+    [
+     1,
+     "22k",
+     "MeshPhongMaterial <piste bitume> (scène)"
+    ],
+    [
+     1,
+     "4k",
+     "MeshPhongMaterial <piste bitume maigre> (scène)"
+    ],
+    [
+     1,
+     "7k",
+     "MeshBasicMaterial <piste rails néon> (scène)"
+    ],
+    [
+     1,
+     "1k",
+     "MeshBasicMaterial <piste rails néon maigre> (scène)"
+    ],
+    [
+     1,
+     "7k",
+     "MeshBasicMaterial <piste nappe néon> (scène)"
+    ],
+    [
+     1,
+     "1k",
+     "MeshBasicMaterial <piste nappe néon maigre> (scène)"
+    ],
+    [
+     1,
+     "1k",
+     "MeshBasicMaterial <pays traits moyen> (scène)"
+    ],
+    [
+     1,
+     "0k",
+     "ShaderMaterial <nuEmbLumiere>"
+    ],
+    [
+     1,
+     "0k",
+     "ShaderMaterial <nuEmbOiseaux>"
+    ],
+    [
+     1,
+     "3k",
+     "ShaderMaterial[I]"
+    ]
+   ],
+   "dessin": {
+    "total": 156,
+    "caisses": 3,
+    "flammes": 1,
+    "ombresAutres": 6,
+    "soude": {
+     "lots": 18,
+     "pieces": 53
+    }
+   },
+   "trainees": {
+    "images": 1706,
+    "ms": 0.1166
+   },
+   "profil_total": [
+    [
+     "loop :101647",
+     "864.7 ms/s"
+    ],
+    [
+     "render EffectComposer.js:106",
+     "546.5 ms/s"
+    ],
+    [
+     "renderer.render :63303",
+     "542.3 ms/s"
+    ],
+    [
+     "render three.min.js:6",
+     "539.5 ms/s"
+    ],
+    [
+     "lierCourseRendu :63284",
+     "510.4 ms/s"
+    ],
+    [
+     "render RenderPass.js:20",
+     "505.9 ms/s"
+    ],
+    [
+     "Rt three.min.js:6",
+     "327.5 ms/s"
+    ],
+    [
+     "Ct three.min.js:6",
+     "318.9 ms/s"
+    ],
+    [
+     "renderBufferDirect three.min.js:6",
+     "312.2 ms/s"
+    ],
+    [
+     "It three.min.js:6",
+     "201.1 ms/s"
+    ],
+    [
+     "Cr.upload three.min.js:6",
+     "84 ms/s"
+    ],
+    [
+     "At three.min.js:6",
+     "80.2 ms/s"
+    ],
+    [
+     "(anonyme) three.min.js:6",
+     "67.2 ms/s"
+    ],
+    [
+     "lierPassesCourse :63418",
+     "53 ms/s"
+    ],
+    [
+     "prebTick :26756",
+     "51.7 ms/s"
+    ],
+    [
+     "prebTick0 :26757",
+     "51 ms/s"
+    ],
+    [
+     "scene.updateMatrixWorld :15199",
+     "51 ms/s"
+    ],
+    [
+     "lierPasses :63372",
+     "50.5 ms/s"
+    ],
+    [
+     "setup three.min.js:6",
+     "50.4 ms/s"
+    ],
+    [
+     "prebTravaille :26598",
+     "49.2 ms/s"
+    ],
+    [
+     "prebAvec :26517",
+     "49 ms/s"
+    ],
+    [
+     "P9.updateMatrixWorld :15217",
+     "46.9 ms/s"
+    ],
+    [
+     "(anonyme) :26601",
+     "45.5 ms/s"
+    ],
+    [
+     "prebJob :26578",
+     "45.2 ms/s"
+    ],
+    [
+     "sm.render :59198",
+     "41.8 ms/s"
+    ],
+    [
+     "Pt three.min.js:6",
+     "37.2 ms/s"
+    ],
+    [
+     "compileDoux :63306",
+     "36.7 ms/s"
+    ],
+    [
+     "Cr.setValue three.min.js:6",
+     "35.6 ms/s"
+    ],
+    [
+     "update three.min.js:6",
+     "34.4 ms/s"
+    ],
+    [
+     "THREE.UnrealBloomPass.render :17877",
+     "32.8 ms/s"
+    ]
+   ],
+   "profil_propre": [
+    [
+     "loop :101647",
+     "35.6 ms/s"
+    ],
+    [
+     "At three.min.js:6",
+     "31.3 ms/s"
+    ],
+    [
+     "renderBufferDirect three.min.js:6",
+     "29.7 ms/s"
+    ],
+    [
+     "It three.min.js:6",
+     "27.2 ms/s"
+    ],
+    [
+     "P9.updateMatrixWorld :15217",
+     "22.5 ms/s"
+    ],
+    [
+     "getProgramCacheKey three.min.js:6",
+     "21.5 ms/s"
+    ],
+    [
+     "nxfDessine :99686",
+     "20.2 ms/s"
+    ],
+    [
+     "setup three.min.js:6",
+     "18.8 ms/s"
+    ],
+    [
+     "(anonyme) three.min.js:6",
+     "18.5 ms/s"
+    ],
+    [
+     "M three.min.js:6",
+     "18.3 ms/s"
+    ],
+    [
+     "multiplyMatrices three.min.js:6",
+     "17.3 ms/s"
+    ],
+    [
+     "update three.min.js:6",
+     "15.1 ms/s"
+    ],
+    [
+     "bindVertexArray :0",
+     "14.2 ms/s"
+    ],
+    [
+     "uniformMatrix4fv :0",
+     "12.5 ms/s"
+    ],
+    [
+     "Cr.upload three.min.js:6",
+     "12.4 ms/s"
+    ],
+    [
+     "setFromEuler three.min.js:6",
+     "12.4 ms/s"
+    ],
+    [
+     "Wi three.min.js:6",
+     "11.9 ms/s"
+    ],
+    [
+     "bufferSubData :0",
+     "10.9 ms/s"
+    ],
+    [
+     "updateMatrixWorld three.min.js:6",
+     "10.4 ms/s"
+    ],
+    [
+     "Er.setValue three.min.js:6",
+     "9.8 ms/s"
+    ],
+    [
+     "Pt three.min.js:6",
+     "9.4 ms/s"
+    ],
+    [
+     "now :2147",
+     "9.3 ms/s"
+    ],
+    [
+     "Ct three.min.js:6",
+     "9.1 ms/s"
+    ],
+    [
+     "Oi three.min.js:6",
+     "8.8 ms/s"
+    ],
+    [
+     "render three.min.js:6",
+     "8.7 ms/s"
+    ]
+   ]
+  },
+  "apres_correction": {
+   "lent": 4,
+   "par_seconde_par_etape": {
+    "depart apres GO": {
+     "s": 45,
+     "dessinees": 29.3,
+     "ecran": 34.5,
+     "rafs": 68.9,
+     "script": 261.3,
+     "tache": 309.1,
+     "style": 10.6
+    },
+    "depart avant GO": {
+     "s": 11,
+     "dessinees": 41.8,
+     "ecran": 41.8,
+     "rafs": 83.6,
+     "script": 250.3,
+     "tache": 281.8,
+     "style": 5.3
+    }
+   },
+   "appels": 153,
+   "triangles": "530k",
+   "liste": [
+    [
+     36,
+     "265k",
+     "ShaderMaterial[I] <coton>"
+    ],
+    [
+     12,
+     "0k",
+     "MeshBasicMaterial <ligneDepart>"
+    ],
+    [
+     12,
+     "62k",
+     "ShaderMaterial <nuages v8>"
+    ],
+    [
+     11,
+     "2k",
+     "MeshPhongMaterial <carrosserie>"
+    ],
+    [
+     10,
+     "10k",
+     "MeshPhongMaterial (scène)"
+    ],
+    [
+     6,
+     "60k",
+     "MeshDepthMaterial <moba ombre pivot>"
+    ],
+    [
+     6,
+     "0k",
+     "MeshBasicMaterial <carrosserie>"
+    ],
+    [
+     5,
+     "18k",
+     "MeshLambertMaterial <piste flancs> (scène)"
+    ],
+    [
+     5,
+     "1k",
+     "MeshBasicMaterial (scène)"
+    ],
+    [
+     4,
+     "6k",
+     "MeshDepthMaterial <moba ombre>"
+    ],
+    [
+     4,
+     "4k",
+     "MeshPhongMaterial"
+    ],
+    [
+     4,
+     "0k",
+     "MeshLambertMaterial <ligneDepart>"
+    ],
+    [
+     3,
+     "16k",
+     "MeshPhongMaterial <piste bitume moyen> (scène)"
+    ],
+    [
+     3,
+     "2k",
+     "MeshLambertMaterial[I] <ligneDepart>"
+    ],
+    [
+     3,
+     "5k",
+     "MeshBasicMaterial <piste rails néon moyen> (scène)"
+    ],
+    [
+     3,
+     "5k",
+     "MeshBasicMaterial <piste nappe néon moyen> (scène)"
+    ],
+    [
+     3,
+     "0k",
+     "MeshBasicMaterial"
+    ],
+    [
+     2,
+     "3k",
+     "ShaderMaterial"
+    ],
+    [
+     2,
+     "1k",
+     "MeshBasicMaterial[I] <ligneDepart>"
+    ],
+    [
+     2,
+     "3k",
+     "ShaderMaterial (scène)"
+    ],
+    [
+     2,
+     "0k",
+     "SpriteMaterial <carrosserie>"
+    ],
+    [
+     2,
+     "10k",
+     "MeshBasicMaterial <pays traits> (scène)"
+    ],
+    [
+     1,
+     "5k",
+     "MeshPhongMaterial[I] <pièces 1 €> (scène)"
+    ],
+    [
+     1,
+     "3k",
+     "MeshPhongMaterial[I] <pièces 2 €> (scène)"
+    ],
+    [
+     1,
+     "3k",
+     "ShaderMaterial[I] (scène)"
+    ],
+    [
+     1,
+     "22k",
+     "MeshPhongMaterial <piste bitume> (scène)"
+    ],
+    [
+     1,
+     "4k",
+     "MeshPhongMaterial <piste bitume maigre> (scène)"
+    ],
+    [
+     1,
+     "7k",
+     "MeshBasicMaterial <piste rails néon> (scène)"
+    ],
+    [
+     1,
+     "1k",
+     "MeshBasicMaterial <piste rails néon maigre> (scène)"
+    ],
+    [
+     1,
+     "7k",
+     "MeshBasicMaterial <piste nappe néon> (scène)"
+    ],
+    [
+     1,
+     "1k",
+     "MeshBasicMaterial <piste nappe néon maigre> (scène)"
+    ],
+    [
+     1,
+     "1k",
+     "MeshBasicMaterial <pays traits moyen> (scène)"
+    ],
+    [
+     1,
+     "0k",
+     "ShaderMaterial <nuEmbLumiere>"
+    ],
+    [
+     1,
+     "0k",
+     "ShaderMaterial <nuEmbOiseaux>"
+    ],
+    [
+     1,
+     "3k",
+     "ShaderMaterial[I]"
+    ]
+   ],
+   "dessin": {
+    "total": 153,
+    "caisses": 3,
+    "flammes": 0,
+    "ombresAutres": 6,
+    "soude": {
+     "lots": 13,
+     "pieces": 38
+    }
+   },
+   "trainees": {
+    "images": 1795,
+    "ms": 0.1305
+   },
+   "profil_total": [
+    [
+     "loop :101650",
+     "830.5 ms/s"
+    ],
+    [
+     "render EffectComposer.js:106",
+     "561.2 ms/s"
+    ],
+    [
+     "renderer.render :63303",
+     "556.8 ms/s"
+    ],
+    [
+     "render three.min.js:6",
+     "552.3 ms/s"
+    ],
+    [
+     "lierCourseRendu :63284",
+     "525.4 ms/s"
+    ],
+    [
+     "render RenderPass.js:20",
+     "521.2 ms/s"
+    ],
+    [
+     "Rt three.min.js:6",
+     "323.6 ms/s"
+    ],
+    [
+     "Ct three.min.js:6",
+     "314.5 ms/s"
+    ],
+    [
+     "renderBufferDirect three.min.js:6",
+     "308.5 ms/s"
+    ],
+    [
+     "It three.min.js:6",
+     "197 ms/s"
+    ],
+    [
+     "At three.min.js:6",
+     "85.3 ms/s"
+    ],
+    [
+     "Cr.upload three.min.js:6",
+     "80.6 ms/s"
+    ],
+    [
+     "scene.updateMatrixWorld :15199",
+     "57 ms/s"
+    ],
+    [
+     "prebTick :26756",
+     "54 ms/s"
+    ],
+    [
+     "prebTick0 :26757",
+     "53.1 ms/s"
+    ],
+    [
+     "P9.updateMatrixWorld :15217",
+     "51.8 ms/s"
+    ],
+    [
+     "prebTravaille :26598",
+     "51.2 ms/s"
+    ],
+    [
+     "prebAvec :26517",
+     "51 ms/s"
+    ],
+    [
+     "setup three.min.js:6",
+     "50.6 ms/s"
+    ],
+    [
+     "(anonyme) :26601",
+     "47.2 ms/s"
+    ],
+    [
+     "prebJob :26578",
+     "47.1 ms/s"
+    ],
+    [
+     "sm.render :59198",
+     "44.4 ms/s"
+    ],
+    [
+     "(anonyme) three.min.js:6",
+     "38.4 ms/s"
+    ],
+    [
+     "Cr.setValue three.min.js:6",
+     "36.7 ms/s"
+    ],
+    [
+     "MULTI.D.D.image :109742",
+     "36.2 ms/s"
+    ],
+    [
+     "update three.min.js:6",
+     "34.7 ms/s"
+    ],
+    [
+     "M three.min.js:6",
+     "32.3 ms/s"
+    ],
+    [
+     "THREE.UnrealBloomPass.render :17877",
+     "31.7 ms/s"
+    ],
+    [
+     "render EffectComposer.js:260",
+     "31.1 ms/s"
+    ],
+    [
+     "MULTI.T.scene.onBeforeRender :110546",
+     "30.4 ms/s"
+    ]
+   ],
+   "profil_propre": [
+    [
+     "At three.min.js:6",
+     "35.5 ms/s"
+    ],
+    [
+     "loop :101650",
+     "34.5 ms/s"
+    ],
+    [
+     "renderBufferDirect three.min.js:6",
+     "31.6 ms/s"
+    ],
+    [
+     "It three.min.js:6",
+     "28.4 ms/s"
+    ],
+    [
+     "P9.updateMatrixWorld :15217",
+     "23.7 ms/s"
+    ],
+    [
+     "nxfDessine :99689",
+     "21.6 ms/s"
+    ],
+    [
+     "M three.min.js:6",
+     "20.3 ms/s"
+    ],
+    [
+     "setup three.min.js:6",
+     "18.8 ms/s"
+    ],
+    [
+     "multiplyMatrices three.min.js:6",
+     "18.6 ms/s"
+    ],
+    [
+     "(anonyme) three.min.js:6",
+     "16.4 ms/s"
+    ],
+    [
+     "update three.min.js:6",
+     "16.4 ms/s"
+    ],
+    [
+     "bindVertexArray :0",
+     "14.9 ms/s"
+    ],
+    [
+     "setFromEuler three.min.js:6",
+     "13.3 ms/s"
+    ],
+    [
+     "updateMatrixWorld three.min.js:6",
+     "12.6 ms/s"
+    ],
+    [
+     "Wi three.min.js:6",
+     "12.5 ms/s"
+    ],
+    [
+     "uniformMatrix4fv :0",
+     "12.4 ms/s"
+    ],
+    [
+     "Cr.upload three.min.js:6",
+     "11.9 ms/s"
+    ],
+    [
+     "Er.setValue three.min.js:6",
+     "10.9 ms/s"
+    ],
+    [
+     "render three.min.js:6",
+     "10.9 ms/s"
+    ],
+    [
+     "bufferSubData :0",
+     "10.4 ms/s"
+    ],
+    [
+     "Gi three.min.js:6",
+     "9.8 ms/s"
+    ],
+    [
+     "now :2147",
+     "8.7 ms/s"
+    ],
+    [
+     "MULTI.D.D.etiquettes :109876",
+     "8.2 ms/s"
+    ],
+    [
+     "Ct three.min.js:6",
+     "8.2 ms/s"
+    ],
+    [
+     "nuPouTick :21070",
+     "8.1 ms/s"
+    ]
+   ]
+  }
+ }
+}

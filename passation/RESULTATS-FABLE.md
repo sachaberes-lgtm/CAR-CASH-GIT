@@ -286,6 +286,48 @@ Mesures (pessimiste, 3 passages nuages + 3 ville, un seul banc à la fois ; méd
 
 Les résumés : `passation/mesures-fable/lot6-v1765.json`.
 
+### Lot 7. Survivant : la course — fait pour le pilote, profil fait, pas de levier de plus (v1766, interrupteurs `?sans=pilmulti`, `?sans=pileff`, `?sans=gpmulti`, `?sans=gprouge`)
+
+Le banc ne chauffe pas et ne rame pas comme l'iPhone : ici le pilote de qualité est essayé avec ses capteurs **simulés** (`dbgPiloteSim` : état thermique, images par seconde). Ce lot prouve la logique, pas le résultat à l'écran.
+
+| Demande | Ce qui est fait | Essai au banc |
+|---|---|---|
+| Thermique 2 au départ : partir au cran où il finit | Le Survivant est une **condition à part** du pilote (`moteur/pilote-qualite.js`) : sa clé finit par « M » (`B0E0T2M`), donc sa séance et sa mémoire ne se mélangent pas à celles du solo. À thermique 2 il part à **K8** (K9 branché + économie) au lieu de K5 / K6, sans la borne « jamais plus léger que la base » (elle vaut « sans vrais ratés » : ici ils sont mesurés). Il remonte comme toujours (60 s de marge par cran). `?sans=pilmulti` | `--tot "dbgPiloteSim({t:2})"` : « départ N1 K8 · clé iPhone14,2\|B0E0T2M ». Avec `sans=pilmulti,gpmulti` : « départ N1 K5 · clé …B0E0T2 » |
+| Sous 15 i/s pendant 2 s : sauter plusieurs crans | **L'effondrement** : deux secondes calmes de suite à moins de 15 images calculées → tous les crans de course d'un coup (K6), trois crans de plus en dette, et l'urgence armée tout de suite (elle paie la résolution en course, une fois) au lieu d'attendre 8 s de ROUGE. Une fois toutes les 6 s au plus, et seulement s'il reste quelque chose à faire. Vaut aussi en solo. `?sans=pileff` | 10 i/s simulées : **K0 → K6 tout de suite, K8 à 3 s, K11 à 9 s**. Avec `sans=pileff` : K6 à 15 s, K8 à 29 s, jamais K11 dans la course |
+| Les ajouts du 13/12, premiers à s'éteindre « au rouge » | Deux lectures, les deux faites. (1) **Téléphone au rouge = thermique 2, en Survivant** : `gpN1()` devient faux (résolution 1,5 → 1,25, ombre 1024 → 768 puis 512 au cran, halo entier → ½). Le solo ne les perd qu'au critique, comme avant. `?sans=gpmulti`. (2) **Zone ROUGE du pilote (vrais ratés), solo ou Survivant** : au premier ROUGE d'une course les ajouts s'éteignent d'abord ; le départ suivant les rallume. `?sans=gprouge` | Thermique 2 en Survivant : `dbgGraphPlus().n1` faux, DPR 1,25, ombre 512. Sans : n1 vrai, DPR 1,5 |
+| Le vent léger (`VENT-LEGER.md`) | **rien changé.** C'est un allègement (un appel WebGL au lieu d'une toile plein écran), pas un ajout d'image : l'éteindre remettrait la toile. Le vent lui-même est divisé par deux à K8 (`ventK`), comme avant | — |
+| Vérifier que le solo ne perd rien | `outils/banc-pilote/pilote.cjs --mode borne` (les 16 conditions branché × économie × thermique), v1765 contre v1766 : **16 sur 16 identiques**, levier par levier (cran, niveau, DPR, ombre, halo, ciel, traits, vent). `--mode rouge` : le même escalier, à la seconde près ; seule ligne en plus : « rouge · les ajouts du 13/12 s'éteignent d'abord » | commandes ci-dessous |
+
+**Un bug d'avant ma session, trouvé en route.** Depuis le 12/12, `multi/multi-recompenses.js` pose un autre `window.dbgPilote` (le pilote = le joueur classé) **par-dessus** celui du pilote de qualité : `outils/banc-pilote/pilote.cjs` lisait donc l'état du classement et ne testait plus rien. Le jeu garde maintenant l'alias `window.dbgPiloteQualite` (il porte aussi `multi`, `nEff`, `gpOff`), et le banc du pilote relit le bon crochet. Sur l'iPhone, c'est `dbgPiloteQualite()` qu'il faut appeler.
+
+**Le profil d'une image à 8 voitures** (`node outils/multi/banc-perf-multi.cjs --carte=nuages --profil=1 --lent=4 --appels=18 --duree=20`, processeur ralenti ×4, nuages, 7 bots) :
+
+| Poste | Mesure |
+|---|---|
+| Appels de dessin de la scène | **156**, 606 000 triangles |
+| Le décor | coton des nuages : 36 appels, 267 000 triangles ; nappe de nuages : 14 appels, 73 000 ; piste : 20 appels, 86 000 |
+| Les 7 adversaires | **3 appels** pour les caisses (soudées par modèle : 53 pièces en 18 lots), **1 appel** pour toutes les flammes (576 triangles), 17 appels pour les carrosseries non soudées (la mienne et les proches) |
+| Leurs ombres | **6 appels, 121 000 triangles** dans la carte d'ombre (« moba ombre pivot ») : un cinquième des triangles de l'image. Coupées au-delà de 60 m |
+| Les traînées | 0,12 ms par image : négligeable |
+| Le temps | 865 ms de boucle par seconde (×4), dont 546 pour le rendu de la scène ; `prebTick` (la piste bâtie d'avance) 52 ; `scene.updateMatrixWorld` 51 |
+| **Trouvé et corrigé** | `lierPassesCourse` → `lierPasses` : **53 ms/s, 6 % de la boucle, à chaque image** — une vérification ajoutée au lot 1 qui relançait pour toujours les passes compilées mais jamais dessinées (three ne note la version d'une matière qu'à son premier dessin). Après correction : absent du profil, script 275 → 261 ms/s |
+| Les passes plein écran | **pas comptées** : aucun outil du dépôt ne les liste, je n'en ai pas ajouté |
+
+Ce que le profil suggère, **sans que je l'aie fait** (il faudrait le voir sur l'iPhone, où c'est le processeur qui limite : 33 ms de calcul pour 5 à 6 ms de puce d'après `GRAPHISMES-PLUS.md`) : couper les ombres des autres caisses à partir de K8 en Survivant (6 appels et 121 000 triangles de moins).
+
+**L'ouverture du Survivant, la seconde qui reste** (lot 6) : le profil du processeur entre le menu et le décompte (`--cpuprofil menu:depart`) ne montre pas de coupable unique — le ciel de la carte (`envCielCalc`, 0,16 s), la mise en page de la salle (0,12 s), la toile redimensionnée (0,11 s), la piste, une caisse. Pas découpé.
+
+Le banc du Survivant a gagné trois options : `--tot "expr"` (une condition posée dès le chargement), `--encourse "s:expr"` (posée s secondes après le départ), `--cpuprofil phase:phase`. Le pilote de qualité n'y tourne qu'avec un profil : `--q "appareil=iPhone14,2"`.
+
+Commandes des essais :
+```
+node outils/multi/banc-iphone-survivant.cjs --carte nuages --lien 20 --q "appareil=iPhone14,2" --tot "dbgPiloteSim({t:2})"
+node outils/multi/banc-iphone-survivant.cjs --carte nuages --lien 20 --q "appareil=iPhone14,2" --encourse "10:dbgPiloteSim({ni:10,rates:.6})"
+node outils/banc-pilote/pilote.cjs --mode borne            (puis --jeu <copie de v1765>)
+node outils/banc-pilote/pilote.cjs --mode rouge
+```
+Les résumés : `passation/mesures-fable/lot7-v1766.json` (le journal du pilote de chaque essai est dans `notes`).
+
 ## 3. À VÉRIFIER SUR L'IPHONE
 
 (rempli au fil des lots)

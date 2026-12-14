@@ -79,6 +79,9 @@ const PIL = `(function(){try{var p=dbgPilote();return JSON.stringify({on:p.on,K:
     await c.send('Emulation.setUserAgentOverride', { userAgent: UA, platform: 'iPhone' });
     await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] }); }
     await c.send('Page.addScriptToEvaluateOnNewDocument', { source: COMPTEUR });
+    /* (2026-12-14, demarrage-iphone-fable, lot 7) depuis le 12/12, multi/multi-recompenses.js pose un AUTRE window.dbgPilote (le pilote = le joueur classé) par-dessus celui du pilote de qualité :
+       ce banc lisait donc l'état du classement. Ici la PREMIÈRE pose gagne (celle de moteur/pilote-qualite.js, plus tôt dans ORDRE.txt) ; le jeu garde aussi l'alias window.dbgPiloteQualite. */
+    await c.send('Page.addScriptToEvaluateOnNewDocument', { source: "(function(){var q=null;try{Object.defineProperty(window,'dbgPilote',{configurable:true,get:function(){return window.dbgPiloteQualite||q;},set:function(v){if(!q)q=v;}});}catch(e){}})();" });
     let idScript = null;
     for (const E of ESSAIS) {
       exc = []; cons = [];
