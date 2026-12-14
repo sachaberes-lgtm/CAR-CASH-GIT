@@ -153,9 +153,13 @@ function gomChant(ch,n,sr,dec){ /* un canal de la boucle : la note de la gomme (
     ch[i]=v;const a=v<0?-v:v;if(a>m)m=a;}
   for(let i=0;i<n;i++)ch[i]/=m||1;
 }
+/* (2026-12-14, L'ORDINATEUR CHARGE AUSSI AVANT LE FILM) LA NOTE DE LA GOMME CALCULÉE D'AVANCE : ses deux canaux (2,9 s, ~60 ms de calcul) se font sous le serpent ; sans clic, le son du jeu
+   ne naît qu'après l'explosion de la boule et ce calcul faisait la moitié de son accroc (155 ms). Même tirage au hasard, même boucle ; prise une fois, à la bonne cadence (sr), sinon refaite. */
+let GOM_AVANCE=null;
+function gomAvance(sr){if(GOM_AVANCE||GOM_SOUFFLE||GOM.ok)return;const n=Math.floor(sr*2.9),A=[new Float32Array(n),new Float32Array(n)];gomChant(A[0],n,sr,1);gomChant(A[1],n,sr,1.013);GOM_AVANCE={sr:sr,A:A};}
 function gomBatit(ac,dest,o){
-  const sr=ac.sampleRate,nS=Math.floor(sr*2.9),bS=ac.createBuffer(2,nS,sr);
-  for(let c=0;c<2;c++){const ch=bS.getChannelData(c);if(!GOM_SOUFFLE){gomChant(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
+  const sr=ac.sampleRate,nS=Math.floor(sr*2.9),bS=ac.createBuffer(2,nS,sr),av9=GOM_AVANCE&&GOM_AVANCE.sr===sr?GOM_AVANCE.A:null;GOM_AVANCE=null;
+  for(let c=0;c<2;c++){const ch=bS.getChannelData(c);if(!GOM_SOUFFLE){if(av9)ch.set(av9[c]);else gomChant(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
     for(let i=0;i<nS;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.0990460;b1=.96300*b1+w*.2965164;b2=.57000*b2+w*1.0526913;
       const v=b0+b1+b2+w*.1848;ch[i]=v;const a=Math.abs(v);if(a>m)m=a;}
     const d0=ch[0]/(m||1),d1=ch[nS-1]/(m||1);for(let i=0;i<nS;i++)ch[i]=ch[i]/(m||1)-(d0+(d1-d0)*i/nS);} // normalisé + boucle sans couture

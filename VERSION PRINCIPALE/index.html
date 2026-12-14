@@ -16819,8 +16819,14 @@ const SIMU_JEU=/[?&]simu=1\b/.test(location.search);
 /* ===== L'INTRO NE COMMENCE QUE QUAND TOUT EST PRÊT (2026-11-08, Sacha, sur le 13 Pro : « l'animation du début a toujours des latences, c'est pas acceptable ; rallonge le temps de chargement s'il le faut ») =====
    INTRO_APRES : 0 = l'ancien (le film part tout de suite, le chargement se fait SOUS la boule) ; 1 = TÉLÉPHONE (TEL_NATIF) : tout le travail se fait AVANT le film, sous le serpent (script, étapes, liaison des programmes, chauffe du menu,
    textures, vignettes de la boule, photos, départ d'avance, son), le film part tout seul dès que tout est prêt, et RIEN ne travaille pendant qu'il joue (`window.__introPause` : la boucle du jeu, les photos, le pré-bâti se taisent ;
-   ils reprennent au menu) ; 2 = comme 1, mais le film attend un toucher (retenu s'il est venu avant). `?intro=sous` = l'ancien ; `?introapres=0|1|2` règle (banc : sur le Mac, ?tel=1 ne suffit pas, il faut ?introapres=1). Ordinateur : 0. */
-const INTRO_APRES=(function(){const m=/[?&]introapres=([012])\b/.exec(location.search);if(BALADE||SIMU_JEU||/[?&]depart=toucher\b/.test(location.search))return 0;if(m)return +m[1];if(/[?&]intro=sous\b/.test(location.search))return 0;return TEL_NATIF?1:0;})();
+   ils reprennent au menu) ; 2 = comme 1, mais le film attend un toucher (retenu s'il est venu avant). `?intro=sous` = l'ancien ; `?introapres=0|1|2` règle (banc : sur le Mac, ?tel=1 ne suffit pas, il faut ?introapres=1). Ordinateur : 1 depuis le 14/12/2026 (voir CHARGE_ORDI). */
+/* ===== L'ORDINATEUR CHARGE AUSSI AVANT LE FILM (2026-12-14, Sacha : « il y a plein de petits lags, notamment au démarrage ») =====
+   MESURÉ sur la copie publiée (outils/banc-demarrage/ordi.cjs, RX 6600) : l'ordinateur gardait l'ancien chemin — le film partait tout de suite et la chauffe du menu (moteurs, scène entière,
+   tôles), les photos des caisses et la piste de la 1re course se payaient AU MENU par blocs de 130 à 400 ms, et au JOUER d'un seul bloc de 2 s. Il prend désormais le chemin du téléphone,
+   rodé depuis le 8/11 : le chargement dense sous le serpent, le départ d'avance par tranches pendant la boule, les photos quand leur carte est en vue.
+   Rien de l'image ne change (ni résolution, ni ombres, ni halo) : seul le MOMENT du travail change. `?sans=chargeordi` : l'ancien chemin. */
+const CHARGE_ORDI=!TEL_NATIF&&!/[?&]sans=([^&]*,)?chargeordi(,|&|$)/.test(location.search);
+const INTRO_APRES=(function(){const m=/[?&]introapres=([012])\b/.exec(location.search);if(BALADE||SIMU_JEU||/[?&]depart=toucher\b/.test(location.search))return 0;if(m)return +m[1];if(/[?&]intro=sous\b/.test(location.search))return 0;return TEL_NATIF||CHARGE_ORDI?1:0;})();
 /* (2026-10-12, le simulateur) la page des maps pose ce jeu en PETIT sur une image puis en PLEIN ÉCRAN : son cadre change de zoom, donc de
    devicePixelRatio — le plafond de résolution (DPR_CAP), pris une fois au démarrage, restait celui de la petite image (plein écran flou).
    En ?simu=1 seulement, il suit le zoom du cadre (même calcul qu'au démarrage). */
@@ -26804,7 +26810,8 @@ function prebDepTick(now){ // (prebTick, hors course) commencer, vérifier, trav
      n'avait bâti qu'une petite part du départ suivant. Désormais le travail commence DÈS L'EXPLOSION (prebTick, mode 'boom' : 1,8 s avant l'écran de fin),
      continue à 3 ms pendant que l'écran de fin s'installe (il ne s'arrête plus), puis prend jusqu'à 8 ms par image pendant l'explosion et 10 ms à
      l'écran de fin (rien ne s'y joue) ; au menu, rien ne change (3-6 ms). */
-  const bud9=(GAR.go&&GAR.go.attend)||(CHUTE.go&&CHUTE.go.attend)?10:ins9?3:mode==='boom'&&!gameOver?Math.max(3,Math.min(8,16-tr)):started&&gameOver?((MORT_FL&&MORT_IMG.t>0&&MORT_IMG.t<3)?3:Math.max(4,Math.min(10,20-tr))):Math.max(3,Math.min(6,14-tr)); /* (2026-11-13, LA MORT FLUIDE) 3 ms tant que les compteurs de l'écran de mort défilent */
+  const att9=GAR.go&&GAR.go.attend?GAR.go:CHUTE.go&&CHUTE.go.attend?CHUTE.go:null,bud9=att9?(CHARGE_ORDI&&performance.now()-att9.att0>400?60:10): /* (2026-12-14) l'ordinateur, une fois le voile blanc posé : 60 ms par image — rien ne bouge que le serpent ; à 10 ms, un PC 4 fois plus lent tenait le voile 19 s après le JOUER */
+    ins9?3:mode==='boom'&&!gameOver?Math.max(3,Math.min(8,16-tr)):started&&gameOver?((MORT_FL&&MORT_IMG.t>0&&MORT_IMG.t<3)?3:Math.max(4,Math.min(10,20-tr))):Math.max(3,Math.min(6,14-tr)); /* (2026-11-13, LA MORT FLUIDE) 3 ms tant que les compteurs de l'écran de mort défilent */
   if(FILM_TR.fin){prebTravaille(FILM_TR.fin);return;} /* (2026-11-15, qualité · lot lancement2) pendant le film d'intro : l'échéance est celle de la tranche du film, rien de plus (voir filmTranche, moteur/intro-161.js) */
   prebTravaille(performance.now()+(DENSE.prebFin?Math.max(bud9,DENSE.prebFin-performance.now()):bud9));} /* (2026-11-13) LE CHARGEMENT DENSE : sous le serpent, toute la tranche qui reste */
 /* (2026-10-31, Léo : « l'image ne doit plus couper quand je joue sur téléphone ») LE REJOUER FINIT SON DÉPART SOUS LE VOLET. MESURÉ (banc iPhone ×4) : mort, REJOUER
@@ -62774,7 +62781,7 @@ function engViveChauffe(){ /* au menu (et à l'écran de mort), une fois la chau
 }
 function engViveCompile(){ /* (2026-12-10, LE FILM LIE LE RESTE) à froid, sous le serpent : les programmes du second contexte sont LANCÉS sans être lus (le même crochet de three que la liaison douce), la puce les lie pendant le film ; sinon comme avant */
   const r=ENG_VIVE.r;
-  if(!(FROID.lance&&!FROID.fini)){r.compile(engVigScene,engVigCam);return;}
+  if(!(FROID.lance&&!FROID.fini)&&!ordiVif()){r.compile(engVigScene,engVigCam);return;}
   const d=r.debug,v=d.checkShaderErrors;d.checkShaderErrors=false;r.__ccLier=true;
   try{r.compile(engVigScene,engVigCam);}finally{r.__ccLier=false;d.checkShaderErrors=v;}
 }
@@ -63198,8 +63205,18 @@ function engChauffe(){ /* (LA LIAISON EN ARRIÈRE-PLAN) l'étape d'avant se lie 
    · quand la chauffe attend une liaison, une TÔLE se découpe pendant ce temps (du calcul pur, la puce lie à côté) ;
    · le départ d'avance prend toute la tranche qui reste (`DENSE.prebFin`).
    Mêmes pas, mêmes objets, même ordre de ce qui s'affiche : seul le moment change. Le film et le menu ne bougent pas. `?sans=dense` : comme avant. `dbgDense()`. */
-const DENSE={ok:!!INTRO_APRES&&(TEL_NATIF||ALLEGE)&&!/[?&]sans=[^&]*dense/.test(location.search),rendu:0,img:0,pas:0,toles:0,ms:0,t0:0,tFin:0,prebFin:0};
-const DENSE_MS=28,DENSE_RENDU=1000;
+const DENSE={ok:!!INTRO_APRES&&(TEL_NATIF||ALLEGE||CHARGE_ORDI)&&!/[?&]sans=[^&]*dense/.test(location.search),rendu:0,img:0,pas:0,toles:0,ms:0,t0:0,tFin:0,prebFin:0};
+const DENSE_MS=CHARGE_ORDI?60:28,DENSE_RENDU=1000; /* (2026-12-14) l'ordinateur : des tranches de 60 ms — sous le serpent (une bande CSS que le compositeur fait glisser seul), rien d'autre ne bouge */
+/* (2026-12-14, L'ORDINATEUR CHARGE AUSSI AVANT LE FILM) L'ATTENTE DE LA PUCE SERT. MESURÉ : 1,9 s de travail étalées sur 4,6 s de serpent — chaque étape de chauffe attendait l'image suivante pour savoir si
+   ses programmes étaient liés. Pendant que la puce lie (la 1re image comprise), l'ordinateur taille les gabarits de la jade (du calcul pur, fait de toute façon avant le film), puis redemande dans la même image.
+   Rend vrai si la liaison est finie avant l'échéance `lim`. `?sans=ordiattente` : une étape par image, comme avant. */
+const ORDI_ATT=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?ordiattente(,|&|$)/.test(location.search);
+function ordiAttente(lim){
+  while(performance.now()<lim){
+    if(!JADE.geos&&!GAB_FOND.fini){const f9=CHAUFFE_R.fait,n9=GAB_FOND.n;CHAUFFE_R.fait=true;try{jadeGabFond();}catch(e){}finally{CHAUFFE_R.fait=f9;}if(GAB_FOND.n===n9&&!lierPret()){break;}}
+    else{const t9=performance.now();while(performance.now()-t9<1.5);} /* plus rien à calculer : la puce n'est pas harcelée */
+    if(lierPret())return true;}
+  return false;}
 const FILM_TR={fin:0}; /* (2026-11-15, qualité · lot lancement2) l'échéance de la tranche de chargement en cours pendant le film d'intro (0 : hors du film) — voir filmTranche, moteur/intro-161.js */
 function denseActif(){return DENSE.ok&&!started&&!SANS_CHAUFFE&&!window.__introCouvre&&!window.__ccFilmPart&&!CHAUFFE_R.tMenu&&!!document.getElementById('splash');} /* filets : le menu révélé (cc:revele) ou le voile retiré — une intro sautée, plantée ou l'ancienne (?intro=ancien) ne laisse jamais le menu à une image par seconde */
 function denseMoteur(){return denseActif()&&!!GAR.chaud&&engChaudI>=0&&engChaudI<=ENGINE_TIERS.length&&!ENG_BB.length;} /* un palier de moteur (ou la flamme) : compilé, pas dessiné — il n'attend pas la liaison du précédent */
@@ -63210,13 +63227,15 @@ function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fai
   if(now-DENSE.rendu>=DENSE_RENDU){DENSE.rendu=now;return false;} /* une vraie image du menu par seconde (ses tampons, son ciel, ce que la boucle prépare en dessinant) */
   const t0=performance.now();DENSE.img++;
   if(CHAUFFE_R.t&&now>CHAUFFE_R.t&&LIER.dem!==2&&froidLanceur()){CHAUFFE_R.t=0;LIER.doux=true;try{jadeChauffeNiveau();chauffeRendu();ccConstr('chauffe');}catch(e){console.warn('froid niveau',e);}finally{LIER.doux=false;froidCompte();}} /* (2026-12-10, LE FILM LIE LE RESTE) à froid, la 1re image se lie encore : la passe du niveau neuf (boucle-6-hud.js, une vraie image la faisait) est LANCÉE ici, en doux — le départ d'avance l'attend ; la scène entière repasse par la puce au menu, liée */
-  for(let k=0;k<40&&performance.now()-t0<DENSE_MS;k++){
+  for(let k=0;k<(ORDI_ATT?400:40)&&performance.now()-t0<DENSE_MS;k++){
     const a=denseCle();engChauffe();
     if(denseCle()!==a){DENSE.pas++;continue;}
     /* rien n'a bougé : la chauffe attend une liaison (ou elle a fini ce qu'elle fait avant le départ d'avance) — une tôle pendant ce temps */
     if(CHAUFFE_R.ap>=0&&GAR.chaud&&engChaudI>=0){chauffeGrace();if(!chauffeApres(CHAUFFE_R.ap++))CHAUFFE_R.ap=-1;DENSE.toles++;}
+    if(ORDI_ATT&&!FROID.on&&LIER.att.length&&ordiAttente(t0+DENSE_MS))continue; /* ⚠ pas à froid (1re visite) : plus rien n'y attend la puce, et cette attente mangeait la tranche du moteur vif et du départ d'avance (MESURÉ : le film à 26 s au lieu de 16) */
     break;}
-  for(let k=0;k<40&&froidVif()&&performance.now()-t0<DENSE_MS;k++)try{froidFait(engViveChauffe);}catch(e){break;} /* (LE FILM LIE LE RESTE) à froid : les programmes du second contexte (la toile du moteur vif) sont lancés sous le serpent, sans être lus (engViveCompile) — ils ne tomberont pas au menu */
+  for(let k=0;k<40&&(froidVif()||ordiVif())&&performance.now()-t0<DENSE_MS;k++)try{froidFait(engViveChauffe);}catch(e){break;} /* (LE FILM LIE LE RESTE) à froid : les programmes du second contexte (la toile du moteur vif) sont lancés sous le serpent, sans être lus (engViveCompile) — ils ne tomberont pas au menu */
+  if(CHARGE_ORDI&&FROID.lance&&!RICH.pret)try{richInit();}catch(e){console.warn('pluie de richesse',e);} /* (2026-12-14) à froid, sur l'ordinateur : la pluie d'argent du titre (~100 ms de toiles et de formes) naissait dans la 1re vraie image, en pleine boule */
   if(!JADE.geos&&(CHAUFFE_R.fait||FROID.lance))for(let k=0;k<40&&!JADE.geos&&performance.now()-t0<DENSE_MS;k++){const n9=GAB_FOND.n;try{froidFait(jadeGabFond);}catch(e){break;}if(GAB_FOND.n===n9)break;} /* les gabarits de la jade (le départ d'avance de la jade les attend) : tranche après tranche, dans la même image */
   if(PREB.on&&(CHAUFFE_R.fait||FROID.lance)&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{froidFait(function(){prebTick(now);});}finally{DENSE.prebFin=0;}}
   DENSE.ms+=performance.now()-t0;
@@ -63265,6 +63284,7 @@ function froidRejoue(){ /* (engChauffe1, après le film, tout lié) une étape d
 function froidRejoueK(k){
   try{if(k==='atelier'){if(GAR.root&&!garageOn){let q9=[GAR.root];try{q9=q9.concat(burnPools());}catch(e){}chauffeRendu(q9);}}
     else{CHAUFFE_R.saute=0;chauffeDivers(k);}}catch(e){console.warn('froidRejoue',k,e);}}
+function ordiVif(){return CHARGE_ORDI&&DENSE.ok&&CHAUFFE_R.fait&&!window.__ccFilmPart&&!CHAUFFE_R.tMenu&&!started&&ENG_VIVE.ok&&!ENG_VIVE.ko&&ENG_VIVE.ch>=0&&performance.now()<25000;} /* (2026-12-14, L'ORDINATEUR CHARGE AUSSI AVANT LE FILM) cache chaud, l'ordinateur compilait les programmes de la toile du moteur vif AU MENU, un moteur par image, lus tout de suite : 4 à 6 images de 45 à 120 ms à l'arrivée. Ils sont lancés sous le serpent, comme à froid */
 function froidVif(){return FROID.lance&&!CHAUFFE_R.fait&&ENG_VIVE.ok&&!ENG_VIVE.ko&&ENG_VIVE.ch>=0&&performance.now()-FROID.tLance<6000;} /* le second contexte a encore des moteurs à compiler (6 s au plus après « tout lancé ») */
 function froidReste(){ /* les ms que la puce mettra encore à tout lier : ce qui attend × la durée mesurée d'un programme. Une question à la puce, sans attente (COMPLETION_STATUS) */
   let n=0,v=0;try{lierPret();n=LIER.att.length;if(ENG_VIVE.r)v=(ENG_VIVE.r.info.programs||[]).length;}catch(e){} /* le second contexte passe par la même file */
@@ -63460,7 +63480,7 @@ function chargementPas(){ if(!CHARGEMENT.lay&&window.__ccSondeTache){CHARGEMENT.
 function chargeTranches(nom,mk,ms){
   chargeEtape(nom,function(){
     const g=mk();
-    if(CHARGEMENT.fini||!CHARGEMENT.on||!(ALLEGE||TEL_NATIF)||/[?&]tranches=0\b/.test(location.search)){while(!g.next().done);return;}
+    if(CHARGEMENT.fini||!CHARGEMENT.on||!(ALLEGE||TEL_NATIF||CHARGE_ORDI)||/[?&]tranches=0\b/.test(location.search)){while(!g.next().done);return;}
     const ms9=DENSE.ok?Math.max(ms,DENSE_MS):ms; /* (2026-11-13, LE CHARGEMENT DENSE) sous le serpent (téléphone, INTRO_APRES : rien d'autre ne bouge à l'écran que le serpent, dessiné hors de la page), des tranches de DENSE_MS au lieu de 6-8 ms : ~3 fois moins d'images pour la même piste */
     const suite=function(){let r;PISTE_TRANCHE=ms9;try{const t0=performance.now();do{r=g.next();}while(!r.done&&performance.now()-t0<ms9);}finally{PISTE_TRANCHE=Infinity;}
       if(!r.done)CHARGEMENT.E.unshift([nom,suite]);};
@@ -63489,8 +63509,8 @@ function chargementTick(now){ if(CHARGEMENT.fini)return false;
    8 photos sous le serpent (140 à 700 ms chacune, avec la liaison de leurs programmes), alors que l'accueil n'en montre AUCUNE. Désormais (téléphone : ALLEGE), la
    bande donne sa carte : la photo attend que la carte soit EN VUE (garage ouvert : la rafale sous le volet la prend, ou la file au repos) ; et sous le serpent du
    lancement (le chargement dense) aucune photo n'est prise. Les photos gardées (PHDB) arrivent comme avant, sans rien prendre. `?sans=photovue` : comme avant. */
-const PHOTO_VUE=ALLEGE&&!/[?&]sans=[^&]*photovue/.test(location.search);
-const PHOTO_APRES=ALLEGE&&!/[?&]photoapres=0\b/.test(location.search);document.addEventListener('cc:revele',function(){CHAUFFE_R.tMenu=performance.now();}); /* (A2.d) l'instant où le menu paraît : les photos de caisses attendent la fin de la chauffe, 12 s au plus (voir photoCalme) */
+const PHOTO_VUE=(ALLEGE||CHARGE_ORDI)&&!/[?&]sans=[^&]*photovue/.test(location.search);
+const PHOTO_APRES=(ALLEGE||CHARGE_ORDI)&&!/[?&]photoapres=0\b/.test(location.search);document.addEventListener('cc:revele',function(){CHAUFFE_R.tMenu=performance.now();}); /* (A2.d) l'instant où le menu paraît : les photos de caisses attendent la fin de la chauffe, 12 s au plus (voir photoCalme) */
 function photoInvVu(){try{const e=document.getElementById('gInv');return !!(e&&e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility!=='hidden');}catch(x){return false;}}
 window.__ccCharge=function(){return CHARGEMENT.fini;};window.__ccChargeTout=chargementTout;window.dbgChargement=function(){return {on:CHARGEMENT.on,fini:CHARGEMENT.fini,reste:CHARGEMENT.E.map(function(e){return e[0];}),ms:CHARGEMENT.ms};};
 function chauffeRendu(que){ try{ // `que` (chasse aux gels) : ne dessiner QUE ces sous-arbres, sous l'éclairage de la scène (l'atelier, au menu)
@@ -67994,7 +68014,8 @@ function motPrepare(){if(!MOT_PRE.L){const V={};MOT_PRE.L=[];try{peintOrdre().fo
   MOT_PRE.enCours++;try{cv.toBlob(function(b){MOT_PRE.enCours--;if(!b||MOT_URL[id]!=null)return;try{MOT_URL[id]=URL.createObjectURL(b);MOT_PRE.n++;}catch(e){}},'image/jpeg',.86);}catch(e){MOT_PRE.enCours--;}
   MOT_PRE.ms.push(Math.round(performance.now()-t0));return true;}
 setInterval(function(){try{if(!BQFLUIDE||MOT_PRE.fini)return;const t=performance.now();
-  const pq=document.hidden?'cache':(started&&!gameOver)?'course':!garageOn?'garage':!CHAUFFE_R.fait?'chauffe':ecranWipe._on?'volet':(typeof GAR!=='undefined'&&(GAR.go||GAR.sw))?'garage':
+  const pq=document.hidden?'cache':CHARGE_ORDI&&DENSE.ok&&!CHAUFFE_R.tMenu&&document.getElementById('splash')?'lancement': /* (2026-12-14) ni juste avant le film (ses 24 images calmes repartaient de zéro) ni pendant */
+    (started&&!gameOver)?'course':!garageOn?'garage':!CHAUFFE_R.fait?'chauffe':ecranWipe._on?'volet':(typeof GAR!=='undefined'&&(GAR.go||GAR.sw))?'garage':
     (typeof GBQ!=='undefined'&&GBQ.on&&SHOP.tab==='peinture')?'rayon':MOT_PRE.enCours?'encode':!photoCalme()?'calme':'';
   MOT_PRE.pq=pq;if(pq)return;if(!motPrepare())MOT_PRE.fini=true;}catch(e){MOT_PRE.pq=String(e);}},200);
 window.dbgMotEgal=function(){ /* (banc) chaque motif : la data: d'avant (toDataURL) et le blob: d'après (toBlob) ont-ils les mêmes octets ? */
@@ -68407,8 +68428,8 @@ function livCrayon(x,W,H,flip,R){
     x.fillStyle=sc;x.beginPath();x.ellipse(-.36,-.18,.17,.26,0,0,6.2832);x.ellipse(.36,-.18,.17,.26,0,0,6.2832);x.fill();x.beginPath();x.ellipse(0,.3,.2,.14,0,0,6.2832);x.fill();x.restore();return g;};
   return g;}
 /* les trois toiles d'une livrée, au zoom z (1 = pleine, .5 = la pastille ou un téléphone) */
-function livToiles(id,z){const M=MOTIFS[id],R=motAlea(livGraine(id));
-  const mk=function(w,h){const cv=document.createElement('canvas');cv.width=Math.round(w*z);cv.height=Math.round(h*z);const x=cv.getContext('2d');x.scale(z,z);x.fillStyle=M.base;x.fillRect(0,0,w,h);return {cv:cv,x:x};};
+function livToiles(id,z,lue){const M=MOTIFS[id],R=motAlea(livGraine(id));
+  const mk=function(w,h){const cv=document.createElement('canvas');cv.width=Math.round(w*z);cv.height=Math.round(h*z);const x=cv.getContext('2d',lue?{willReadFrequently:true}:undefined);x.scale(z,z);x.fillStyle=M.base;x.fillRect(0,0,w,h);return {cv:cv,x:x};};
   const zone=function(o,X0,Y0,W,H,flip,f,ex){o.x.save();o.x.translate(X0,Y0);o.x.beginPath();o.x.rect(0,0,W,H);o.x.clip();if(f)try{f(livCrayon(o.x,W,H,flip,R),ex);}catch(e){console.warn('livrée',id,e);}o.x.restore();};
   const S=mk(1024,512),T=mk(256,512),F=mk(256,256);
   zone(S,0,0,1024,256,false,M.fl);zone(S,0,256,1024,256,true,M.fl);zone(T,0,0,256,512,false,M.ds);zone(F,0,0,256,128,false,M.fa,false);zone(F,0,128,256,128,false,M.fa,true);
@@ -68423,7 +68444,7 @@ const LIV_GLSL='vec3 lvN=normalize(vMotN),lvA=pow(abs(lvN),vec3(10.));lvA/=max(1
   'float lvFz=lvN.z*uLvN>0.?1.:-1.;vec3 lvCf=texture2D(uLvF,vec2(clamp(.5+lvFz*lvX/lvW,.004,.996),lvFz>0.?.5+.5*lvY:.5*lvY)).rgb;\n'+
   'vec3 motC=pow(lvCs*lvA.x+lvCt*lvA.y+lvCf*lvA.z,vec3(1.7));diffuseColor.rgb*=motC;\n'; /* ^1,7 : la laque et le vernis éclaircissent — les teintes reprennent de la profondeur, le blanc reste blanc */
 /* la pastille : la caisse de profil (le nez à gauche), vêtue de sa livrée, sur un cadre de nuit — dessinée dans les 512 px de motToile */
-function livVignette(id,x){const M=MOTIFS[id],C=livToiles(id,.5),S=C.S,bg=M.bg||['#2a3358','#0d1020'];
+function livVignette(id,x){const M=MOTIFS[id],C=livToiles(id,.5,true) /* (2026-12-14) la pastille est RELUE (toBlob) : des toiles en mémoire, pas sur la puce — la relecture attendait toute la file graphique, 25 à 540 ms par pastille au menu de l'ordinateur */,S=C.S,bg=M.bg||['#2a3358','#0d1020'];
   const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,bg[0]);g.addColorStop(1,bg[1]);x.fillStyle=g;x.fillRect(0,0,512,512);
   const r=x.createRadialGradient(256,270,10,256,270,300);r.addColorStop(0,'rgba(255,255,255,.28)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,512,512);
   x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(256,382,214,17,0,0,6.2832);x.fill();
@@ -78659,9 +78680,13 @@ function gomChant(ch,n,sr,dec){ /* un canal de la boucle : la note de la gomme (
     ch[i]=v;const a=v<0?-v:v;if(a>m)m=a;}
   for(let i=0;i<n;i++)ch[i]/=m||1;
 }
+/* (2026-12-14, L'ORDINATEUR CHARGE AUSSI AVANT LE FILM) LA NOTE DE LA GOMME CALCULÉE D'AVANCE : ses deux canaux (2,9 s, ~60 ms de calcul) se font sous le serpent ; sans clic, le son du jeu
+   ne naît qu'après l'explosion de la boule et ce calcul faisait la moitié de son accroc (155 ms). Même tirage au hasard, même boucle ; prise une fois, à la bonne cadence (sr), sinon refaite. */
+let GOM_AVANCE=null;
+function gomAvance(sr){if(GOM_AVANCE||GOM_SOUFFLE||GOM.ok)return;const n=Math.floor(sr*2.9),A=[new Float32Array(n),new Float32Array(n)];gomChant(A[0],n,sr,1);gomChant(A[1],n,sr,1.013);GOM_AVANCE={sr:sr,A:A};}
 function gomBatit(ac,dest,o){
-  const sr=ac.sampleRate,nS=Math.floor(sr*2.9),bS=ac.createBuffer(2,nS,sr);
-  for(let c=0;c<2;c++){const ch=bS.getChannelData(c);if(!GOM_SOUFFLE){gomChant(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
+  const sr=ac.sampleRate,nS=Math.floor(sr*2.9),bS=ac.createBuffer(2,nS,sr),av9=GOM_AVANCE&&GOM_AVANCE.sr===sr?GOM_AVANCE.A:null;GOM_AVANCE=null;
+  for(let c=0;c<2;c++){const ch=bS.getChannelData(c);if(!GOM_SOUFFLE){if(av9)ch.set(av9[c]);else gomChant(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
     for(let i=0;i<nS;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.0990460;b1=.96300*b1+w*.2965164;b2=.57000*b2+w*1.0526913;
       const v=b0+b1+b2+w*.1848;ch[i]=v;const a=Math.abs(v);if(a>m)m=a;}
     const d0=ch[0]/(m||1),d1=ch[nS-1]/(m||1);for(let i=0;i<nS;i++)ch[i]=ch[i]/(m||1)-(d0+(d1-d0)*i/nS);} // normalisé + boucle sans couture
@@ -101197,7 +101222,7 @@ function loop(now){
   loop._raf=requestAnimationFrame(loop); /* (2026-11-07, finition) l'identifiant : dbgStep annule l'image qu'un appel manuel programme (il empilait n boucles) */
   if(chargementTick(now)){loop._pn=now;last=now;return;} if(PVE.ph&&pveTick(now)){loop._pn=now;last=now;return;}if(PVE.lib.length||PVE.apres.length)pveLib(now); /* (2026-11-17, lot portv) LE PORTAIL ÉTALÉ : sous le voile, l'image ne fait que la construction — voir piste-prebati.js */ /* (2026-11-05, passe perf mobile 2, A2.a) le chargement sous la boule : une étape par image, sans dessiner — voir CHARGEMENT */
   if(window.__introCouvre&&!froidVraie()){loop._pn=now;last=now;return;} /* (2026-12-10, LE FILM LIE LE RESTE) froidVraie : à froid, trois vraies images du menu sous le film, tout lié — voir interface/vignette-moteur.js */ // (2026-10-22, Léo : « ça bug ») l'INTRO DU STUDIO couvre tout l'écran : dessous, le jeu ne calcule ni ne dessine rien (il faisait saccader le film, surtout sur un Mac chargé) — voir moteur/intro-161.js
-  if(lierDemarrage(now)){if(froidLanceur())denseTick(now);loop._pn=now;last=now;return;} /* (2026-12-10) à froid : la chauffe se lance PENDANT que la 1re image se lie */
+  if(lierDemarrage(now)){if(froidLanceur())denseTick(now);else if(ORDI_ATT&&denseActif())ordiAttente(performance.now()+DENSE_MS);loop._pn=now;last=now;return;} /* (2026-12-10) à froid : la chauffe se lance PENDANT que la 1re image se lie */
   if(DENSE.ok&&denseTick(now)){loop._pn=now;last=now;return;} /* (2026-11-13, demarrage-vite) LE CHARGEMENT DENSE : sous le serpent, l'image ne fait que du chargement — voir interface/vignette-moteur.js */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : les programmes de la 1re image se lient à côté, le jeu ne dessine pas encore — voir interface/vignette-moteur.js */
   if(CAD.ok&&cadSauteH(now))return; // (2026-10-14, passe perf mobile) LA CADENCE STABLE : cette image d'écran se saute, sans RIEN toucher — voir CAD — (2026-11-17, lot lenteur) par l'horloge du calage (cadSauteH, cadence.js)
   if((CAD.ok||PFR_ON)&&hcSaute(now))return; /* (2026-10-24) le téléphone au frais aussi (voir PFR_ON) */ /* (2026-10-23, audit mobile) hors course (accueil, garage) : 30 i/s sur les vieux paliers — voir HC */
@@ -104630,6 +104655,7 @@ const FILMW=(function(){
     /* (2026-11-02 nuit, Léo : « la musique commence trop tôt et se coupe direct, puis une autre démarre au ciel » puis « elle ne se lance qu'en fondu à partir du moment où le menu ciel a chargé ») la musique ne part plus pendant « PRESENTS » :
        là, seuls les morceaux en fichiers pouvaient partir, les autres étaient mis en attente (pbjLobby, `fixes`) puis un autre partait à l'accueil. Elle part UNE fois, au ciel (`reveler`), avec le fondu du lobby (4 s) et la montée d'INTROSON. */
     if(!INTRO_AP)setTimeout(function(){try{ouvrir();}catch(e){}window.__introCouvre=false;},950); /* (2026-11-08, Sacha : « surtout l'explosion de la planète ») le jeu ne reprend la main (ni son réveil, ni le garage) qu'APRÈS l'explosion (0,7 s) : avant, il se remettait à dessiner à 150 ms, en plein dedans */
+    else if(!ouvert)setTimeout(function(){if(!fini)try{ouvrir();}catch(e){}},950); /* (2026-12-14, CHARGE_ORDI) le son du jeu n'a pas pu naître avant le film (aucun clic) : après l'explosion, comme avant */
     ouvreQuandPret();
   }
   /* (2026-11-02, Léo : « ça saccade ») LE VOILE S'OUVRE QUAND LE JEU EST CALME. Mesuré sur son Mac (Safari, cadre 1226 × 566) : de l'appui à +10 s, le ciel se construit sous le voile par images de 0,2 à 1,3 s, puis ~20 i/s ;
@@ -104770,7 +104796,7 @@ const FILMW=(function(){
     try{irPret();const b0=performance.now(),A=new OfflineAudioContext(2,4800,48000),r=construitSon(A,0,A.destination);r.suite();r.acte3();dSon=Math.min(.6,Math.max(.12,(performance.now()-b0)/1000*.8));}catch(e){} /* (la 1re construction est la plus lente : la marge en tient compte) */
     if(!chauffeOk&&!chauffeEnCours){chauffeEnCours=true;bouleChauffe(function(){chauffeOk=true;});}else if(!chauffeEnCours)chauffeOk=true;
     if(INTRO_AP){ /* (2026-11-08) ce que le film paierait à son départ se paie ICI, sous le serpent : le contexte audio (créé d'avance), le coup de l'appui (rendu hors ligne) */
-      try{if(!preAC&&!SANS_SON&&SND.sfx&&VOL.sfx>0)preAC=crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){preAC=null;}
+      try{if(!preAC&&!SANS_SON&&SND.sfx&&VOL.sfx>0&&!(CHARGE_ORDI&&sansGesteSon()))preAC=crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){preAC=null;}
       try{bumPrerend();}catch(e){BUM.err=true;}
     }
   }
@@ -104847,7 +104873,7 @@ const FILMW=(function(){
      `introPrete` rend le nom de ce qui manque (« » si tout est prêt) : la chauffe de l'intro (`chauffeOk` : son, boule, de main), les étapes du chargement, la liaison des programmes, la chauffe du menu (moteurs, scène entière, tôles des voitures),
      le départ d'avance, la file des photos, le coup de l'appui pré-rendu. Plafond : 30 s (une chauffe qui ne finit jamais ne retient pas le joueur : la boîte noire dit ce qui manquait). Les lignes de la boîte noire : « chargement | mode N · prêt en … »,
      « attente | … » toutes les 5 s, « intro | … ». Le film part ensuite par `essaiAuto` (donc `pageCalme`, de main). */
-  const INTRO_PLAFOND=30000;
+  const INTRO_PLAFOND=CHARGE_ORDI?20000:30000; /* (2026-12-14) l'ordinateur : 20 s — un PC lent ne reste pas plus longtemps devant le serpent ; ce qui manque se finit au menu, comme avant */
   const INTRO_DRAIN=(function(){const m=/[?&]introdrain=(\d+)/.exec(location.search);return m?+m[1]:400;})();
   function introPrete(){
     try{
@@ -104856,7 +104882,7 @@ const FILMW=(function(){
       if(!(FROID.on&&!FROID.fini)&&(LIER.dem!==2||(LIER.X&&!lierPret())))return 'lier'; /* (2026-12-10, LE FILM LIE LE RESTE, vignette-moteur.js) à froid : la 1re image liée suffit, la puce lie le reste pendant le film */
       if(!(engChaudI>ENGINE_TIERS.length&&(CHAUFFE_R.fait||FROID.lance)))return 'chauffe'; /* à froid : tout LANCÉ (FROID.lance) ; la scène entière passe par la puce au menu */
       if(CHAUFFE_R.ap>=0)return 'tôles';
-      if(froidVif())return 'moteur-vif'; /* à froid : le second contexte (liaison synchrone) finit sous le serpent */
+      if(froidVif()||ordiVif())return 'moteur-vif'; /* à froid : le second contexte (liaison synchrone) finit sous le serpent */
       if(!FILM_CH&&PREB.on&&PREB.W&&PREB.dep&&!PREB.fait)return 'depart-avance'; /* (2026-11-15, LE FILM CHARGE LE RESTE) en route : le film le finit lui-même, par tranches (filmTranche) ; pas encore commencé : toujours attendu ici (son début est un bloc) */
       if(FILM_CH&&filmPasLong())return 'depart-avance'; /* (2026-11-16, 3e passe) le pas long connu du départ d'avance se fait encore sous le serpent (voir filmPasLong) */
       if(DENSE.ok&&PREB.on&&!PREB.W&&!PREB.fait&&PREB.echecs<3){const c9=prebDepCible();if(c9&&c9.t!==PREB.non)return 'depart-avance';} /* (2026-11-13, LE CHARGEMENT DENSE) les tôles n'attendent plus le départ d'avance : c'est le film qui l'attend (avant, il partait après les tôles, donc après lui) */
@@ -104957,7 +104983,7 @@ const FILMW=(function(){
   }
   function introPartir(manque){
     if(lance||fini||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */window.__ccFilmPart=true;introNote(manque); /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
-    try{ouvrir();}catch(e){} /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
+    if(CHARGE_ORDI&&sansGesteSon()){try{gomAvance(48000);}catch(e){}}else try{ouvrir();}catch(e){} /* (2026-12-14) sur l'ordinateur, personne n'a encore cliqué : le son attend le clic sur la boule (tapBoule), sinon Chrome le fait naître endormi et l'écrit dans la console */ /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
     if(FILM_CH&&FILM_BANQUE){try{if(window.CCSON&&window.CCSON.filmDebut)FC.banque=window.CCSON.filmDebut()?1:0;}catch(e){}} /* (2026-11-15, LE FILM CHARGE LE RESTE) la 2e banque de sons : son fichier est LU ici (l'arrêt d'avant-film, sous le serpent : rien d'autre ne travaille), le film n'aura qu'à relever ses sons, par tranches */
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :
        400-500 ms d'intervalle entre la 1re et la 2e image du film (rendu d'avant : 3 ms ; sans le son : le même), le temps que la file graphique se vide. `?introdrain=0` = sans cet arrêt. */

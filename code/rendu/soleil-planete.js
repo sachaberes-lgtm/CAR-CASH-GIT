@@ -650,8 +650,14 @@ const SIMU_JEU=/[?&]simu=1\b/.test(location.search);
 /* ===== L'INTRO NE COMMENCE QUE QUAND TOUT EST PRÊT (2026-11-08, Sacha, sur le 13 Pro : « l'animation du début a toujours des latences, c'est pas acceptable ; rallonge le temps de chargement s'il le faut ») =====
    INTRO_APRES : 0 = l'ancien (le film part tout de suite, le chargement se fait SOUS la boule) ; 1 = TÉLÉPHONE (TEL_NATIF) : tout le travail se fait AVANT le film, sous le serpent (script, étapes, liaison des programmes, chauffe du menu,
    textures, vignettes de la boule, photos, départ d'avance, son), le film part tout seul dès que tout est prêt, et RIEN ne travaille pendant qu'il joue (`window.__introPause` : la boucle du jeu, les photos, le pré-bâti se taisent ;
-   ils reprennent au menu) ; 2 = comme 1, mais le film attend un toucher (retenu s'il est venu avant). `?intro=sous` = l'ancien ; `?introapres=0|1|2` règle (banc : sur le Mac, ?tel=1 ne suffit pas, il faut ?introapres=1). Ordinateur : 0. */
-const INTRO_APRES=(function(){const m=/[?&]introapres=([012])\b/.exec(location.search);if(BALADE||SIMU_JEU||/[?&]depart=toucher\b/.test(location.search))return 0;if(m)return +m[1];if(/[?&]intro=sous\b/.test(location.search))return 0;return TEL_NATIF?1:0;})();
+   ils reprennent au menu) ; 2 = comme 1, mais le film attend un toucher (retenu s'il est venu avant). `?intro=sous` = l'ancien ; `?introapres=0|1|2` règle (banc : sur le Mac, ?tel=1 ne suffit pas, il faut ?introapres=1). Ordinateur : 1 depuis le 14/12/2026 (voir CHARGE_ORDI). */
+/* ===== L'ORDINATEUR CHARGE AUSSI AVANT LE FILM (2026-12-14, Sacha : « il y a plein de petits lags, notamment au démarrage ») =====
+   MESURÉ sur la copie publiée (outils/banc-demarrage/ordi.cjs, RX 6600) : l'ordinateur gardait l'ancien chemin — le film partait tout de suite et la chauffe du menu (moteurs, scène entière,
+   tôles), les photos des caisses et la piste de la 1re course se payaient AU MENU par blocs de 130 à 400 ms, et au JOUER d'un seul bloc de 2 s. Il prend désormais le chemin du téléphone,
+   rodé depuis le 8/11 : le chargement dense sous le serpent, le départ d'avance par tranches pendant la boule, les photos quand leur carte est en vue.
+   Rien de l'image ne change (ni résolution, ni ombres, ni halo) : seul le MOMENT du travail change. `?sans=chargeordi` : l'ancien chemin. */
+const CHARGE_ORDI=!TEL_NATIF&&!/[?&]sans=([^&]*,)?chargeordi(,|&|$)/.test(location.search);
+const INTRO_APRES=(function(){const m=/[?&]introapres=([012])\b/.exec(location.search);if(BALADE||SIMU_JEU||/[?&]depart=toucher\b/.test(location.search))return 0;if(m)return +m[1];if(/[?&]intro=sous\b/.test(location.search))return 0;return TEL_NATIF||CHARGE_ORDI?1:0;})();
 /* (2026-10-12, le simulateur) la page des maps pose ce jeu en PETIT sur une image puis en PLEIN ÉCRAN : son cadre change de zoom, donc de
    devicePixelRatio — le plafond de résolution (DPR_CAP), pris une fois au démarrage, restait celui de la petite image (plein écran flou).
    En ?simu=1 seulement, il suit le zoom du cadre (même calcul qu'au démarrage). */
