@@ -70,7 +70,7 @@ function premMoteursTic(){
   if(!PREM_ON||PREMM.fini||++PREMM.n>700){if(PREMM.rt){PREMM.rt.dispose();PREMM.rt=null;}return;} /* (2026-12-09, passe debug Vercel, relecture finale) plafond atteint : le tampon de travail est libéré aussi */
   let libre=false;
   try{
-    libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go; /* (2026-12-09, passe debug Vercel) plus de !garageOn : l'accueil EST le garage, la chaîne attendait un écran qui n'existe pas avant la 1re partie et ne tournait jamais */
+    libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go&&!(typeof MULTI!=='undefined'&&(MULTI.on||(MULTI.E&&MULTI.E.ouvert))); /* (2026-12-14, lot 6 — audit P9 : premMoteursTic → engVigRendRT, 5,4 s à l'ouverture du Survivant) pas pendant que l'on entre en salle : la chaîne reprend au retour au menu */ /* (2026-12-09, passe debug Vercel) plus de !garageOn : l'accueil EST le garage, la chaîne attendait un écran qui n'existe pas avant la 1re partie et ne tournait jamais */
     if(libre&&premMoteurUn()){PREMM.fini=true;if(PREMM.rt){PREMM.rt.dispose();PREMM.rt=null;}return;}
   }catch(e){console.warn('premMoteursTic',e);}
   setTimeout(premMoteursTic,libre?250:900);

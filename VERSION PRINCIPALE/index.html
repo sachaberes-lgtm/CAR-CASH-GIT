@@ -67190,8 +67190,8 @@ function photoReprend(ck,i,cb,aile,az9,hab){ /* la photo `ck` sera prise quand l
     let calme=true;try{calme=typeof photoCalme!=='function'||photoCalme();}catch(e){}
     let pret=true;for(const p of r.P)if(p.program&&(p.__ccAtt===1||!guichetPret(p.program))){pret=false;break;}
     if(!pret)try{lierPret();}catch(e){} /* la liste des attendus de la liaison se vide au passage */
-    else if(!guichetPause(500))pret=false; /* prête, mais la puce compile encore : le guichet se tait, on reprend dès que plus rien n'est en vol */
     if((started&&!gameOver)||!pret||!calme||PHOTO.chaine||(CTX_RELANCE&&!guichetRepos())){setTimeout(essai,150);return;} /* (lot 2) relancé après une coupure de la 3D : aucune photo tant que le guichet travaille */
+    if(!guichetPause(500)){setTimeout(essai,60);return;} /* prête, mais la puce compile encore : le guichet se tait, on reprend dès que plus rien n'est en vol. ⚠ (lot 6) seulement ICI, une fois sûr de prendre la photo : posé plus haut, une reprise en attente pendant une course (elle repasse toutes les 150 ms) faisait taire le guichet pendant TOUTE la course — MESURÉ au banc du Survivant à cache chaud : « chargé » jamais dit avant le plafond, des programmes attendus 13 s */
     r.n++;let u;try{u=carPhoto(i,fin,aile,az9,hab,true);}catch(e){fin(null);return;}
     if(u===undefined){r.P=(PHOTO.manque||[]).slice();setTimeout(essai,200);} /* toujours pas prête (un programme de plus est né) : on attend ceux-là */
     try{PHQ.pret=performance.now()+150;}catch(e){}};
@@ -89148,7 +89148,7 @@ function premMoteursTic(){
   if(!PREM_ON||PREMM.fini||++PREMM.n>700){if(PREMM.rt){PREMM.rt.dispose();PREMM.rt=null;}return;} /* (2026-12-09, passe debug Vercel, relecture finale) plafond atteint : le tampon de travail est libéré aussi */
   let libre=false;
   try{
-    libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go; /* (2026-12-09, passe debug Vercel) plus de !garageOn : l'accueil EST le garage, la chaîne attendait un écran qui n'existe pas avant la 1re partie et ne tournait jamais */
+    libre=!started&&!gameOver&&CHAUFFE_R.fait&&!ecranWipe._on&&!GAR.go&&!CHUTE.go&&!(typeof MULTI!=='undefined'&&(MULTI.on||(MULTI.E&&MULTI.E.ouvert))); /* (2026-12-14, lot 6 — audit P9 : premMoteursTic → engVigRendRT, 5,4 s à l'ouverture du Survivant) pas pendant que l'on entre en salle : la chaîne reprend au retour au menu */ /* (2026-12-09, passe debug Vercel) plus de !garageOn : l'accueil EST le garage, la chaîne attendait un écran qui n'existe pas avant la 1re partie et ne tournait jamais */
     if(libre&&premMoteurUn()){PREMM.fini=true;if(PREMM.rt){PREMM.rt.dispose();PREMM.rt=null;}return;}
   }catch(e){console.warn('premMoteursTic',e);}
   setTimeout(premMoteursTic,libre?250:900);
@@ -108074,11 +108074,16 @@ MULTI.heureImage=function(t){
   else MULTI._ecI+=Math.max(-1,Math.min(1,(ec-MULTI._ecI)*.08));
   return last+MULTI._ecI;
 };
+const MU_CHARGE_PRET=GUI.on&&!/[?&]sans=[^&]*chargepret/.test(location.search);
 MULTI.image=function(){
   if(!MULTI.on)return;
   const t=MULTI.heure();
   if(MULTI._aCharger){ const n9=Date.now(); MULTI._fluide=(MULTI._imgA&&n9-MULTI._imgA<100)?MULTI._fluide+1:0; MULTI._imgA=n9;
-    if(MULTI._fluide>=8||n9-MULTI._chargeA>10000){ MULTI._aCharger=false; MULTI.dire({t:'charge'}); } }
+    /* (2026-12-14, demarrage-iphone-fable, lot 6 — audit P10 : « 9 à 20 s figées après le lancement ; la partie est déjà commencée pour les autres ») au téléphone, « chargé » attend AUSSI que
+       plus aucun programme demandé par les images de la course ne soit en attente au guichet (lierPretRang(0)) : le décompte ne part pas sur une course dont la moitié des objets n'est pas
+       encore à l'écran. Plafond : 13 s au lieu de 10 (le serveur, lui, part sans les retardataires à 15 s — chargeMaxMs : rien ne change dans le protocole). `?sans=chargepret` : comme avant. */
+    const pr9=!MU_CHARGE_PRET||lierPretRang(0);
+    if((MULTI._fluide>=8&&pr9)||n9-MULTI._chargeA>(MU_CHARGE_PRET?13000:10000)){ MULTI._aCharger=false; MULTI.dire({t:'charge'}); try{ if(MU_CHARGE_PRET&&window.__ccNote)window.__ccNote('multi','chargé en '+(n9-MULTI._chargeA)+' ms'+(pr9?'':' (plafond : des programmes attendent encore)')); }catch(e){} } }
   if(MULTI._retenue){ if(!MULTI.course||(MULTI.course.t0>0&&t>=MULTI.course.t0)){ MULTI._retenue=false; paused=false; } else paused=true; }
   if(!MULTI._mortDite&&!MULTI._retenue&&started&&(mode==='boom'||gameOver)){
     MULTI._mortDite=true;
@@ -111699,6 +111704,13 @@ MULTI.choix=null;
      JAMAIS PENDANT UNE COURSE : seulement sur les écrans d'avant (JOUER, l'entrée, la recherche tant que la partie n'est pas trouvée, la salle) ; la fin et la
      montée prennent ce qui est déjà en cache (sauf la japonaise de la montée, demandée exprès : `force`). */
   const PH={file:[],en:false,t:0};
+  /* ===== LES PHOTOS ATTENDENT LE REPOS DE LA PUCE (2026-12-14, demarrage-iphone-fable, lot 6 — audit P9 : « Survivant, l'ouverture : 10 à 32 s figées ; coupable : les photos des voitures des bots ») =====
+     Depuis le lot 1 une photo ne fige plus (elle est reprise quand ses programmes sont prêts), mais chacune bâtit deux caisses, lance ses programmes en tête du guichet et fait taire
+     la compilation le temps de lire ses pixels — pendant que le joueur entre en salle et que la puce doit préparer la course. Désormais, au téléphone, une photo du Survivant n'est prise
+     que si le guichet n'a plus rien à faire (ni en file, ni en vol) : sinon la case garde la SILHOUETTE (E.phHtml), la file attend, et la photo vient quand la puce est libre — au plus tard
+     à l'écran de fin, après la course. Les photos déjà prises (PHOTO.cache, et la base de l'appareil d'un lancement à l'autre) s'affichent tout de suite, comme avant.
+     Pas fait : des images toutes faites livrées avec le jeu (une par caisse et par habit) — voir passation/RESULTATS-FABLE.md. `?sans=photorepos` : comme avant. */
+  const PH_REPOS=GUI.on&&!/[?&]sans=[^&]*photorepos/.test(location.search);
   /* ===== LA PHOTO DANS SON HABIT (2026-12-13, session Ryzen bots-photos-habit, tâche 14 : « sur les photos de la recherche et du classement, les bots sont en
      peinture d'usine ; en course ils portent leur habit ») =====
      Une case photo porte une CLÉ : l'index de la caisse (la photo d'usine, comme avant) ou, pour un bot habillé, 'hb<caisse>_<peinture>_<aile>' (carPhoto, 5e
@@ -111761,6 +111773,7 @@ MULTI.choix=null;
     if(!PH.file.length){ PH.en=false; return; }
     const k=PH.file[0];
     if(!(E.phPermis()||PH.force===k)){ PH.en=false; PH.file.length=0; return; } /* plus d'écran d'avant : on ne photographie plus (la file repartira à la prochaine demande) */
+    if(PH_REPOS&&PH.force!==k&&!guichetRepos()){ PH.en=true; clearTimeout(PH.tR); PH.tR=setTimeout(E.phTour,600); return; } /* (lot 6) la puce travaille : la silhouette reste, la file attend */
     PH.en=true; PH.file.shift();
     const H=typeof k==='string'?PH_H[k]:null;
     let fini=false; const suite=function(u){ if(fini){ if(u)E.phPose(k,u); return; } /* (2026-12-14, LE GUICHET DE LA PUCE) une photo reprise après le délai (ses programmes n'étaient pas prêts) est posée quand elle arrive */ fini=true; clearTimeout(PH.t); if(PH.force===k)PH.force=null; if(u)E.phPose(k,u); setTimeout(E.phTour,60); };

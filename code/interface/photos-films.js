@@ -51,8 +51,8 @@ function photoReprend(ck,i,cb,aile,az9,hab){ /* la photo `ck` sera prise quand l
     let calme=true;try{calme=typeof photoCalme!=='function'||photoCalme();}catch(e){}
     let pret=true;for(const p of r.P)if(p.program&&(p.__ccAtt===1||!guichetPret(p.program))){pret=false;break;}
     if(!pret)try{lierPret();}catch(e){} /* la liste des attendus de la liaison se vide au passage */
-    else if(!guichetPause(500))pret=false; /* prête, mais la puce compile encore : le guichet se tait, on reprend dès que plus rien n'est en vol */
     if((started&&!gameOver)||!pret||!calme||PHOTO.chaine||(CTX_RELANCE&&!guichetRepos())){setTimeout(essai,150);return;} /* (lot 2) relancé après une coupure de la 3D : aucune photo tant que le guichet travaille */
+    if(!guichetPause(500)){setTimeout(essai,60);return;} /* prête, mais la puce compile encore : le guichet se tait, on reprend dès que plus rien n'est en vol. ⚠ (lot 6) seulement ICI, une fois sûr de prendre la photo : posé plus haut, une reprise en attente pendant une course (elle repasse toutes les 150 ms) faisait taire le guichet pendant TOUTE la course — MESURÉ au banc du Survivant à cache chaud : « chargé » jamais dit avant le plafond, des programmes attendus 13 s */
     r.n++;let u;try{u=carPhoto(i,fin,aile,az9,hab,true);}catch(e){fin(null);return;}
     if(u===undefined){r.P=(PHOTO.manque||[]).slice();setTimeout(essai,200);} /* toujours pas prête (un programme de plus est né) : on attend ceux-là */
     try{PHQ.pret=performance.now()+150;}catch(e){}};

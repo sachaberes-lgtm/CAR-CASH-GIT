@@ -304,6 +304,13 @@ MULTI.choix=null;
      JAMAIS PENDANT UNE COURSE : seulement sur les écrans d'avant (JOUER, l'entrée, la recherche tant que la partie n'est pas trouvée, la salle) ; la fin et la
      montée prennent ce qui est déjà en cache (sauf la japonaise de la montée, demandée exprès : `force`). */
   const PH={file:[],en:false,t:0};
+  /* ===== LES PHOTOS ATTENDENT LE REPOS DE LA PUCE (2026-12-14, demarrage-iphone-fable, lot 6 — audit P9 : « Survivant, l'ouverture : 10 à 32 s figées ; coupable : les photos des voitures des bots ») =====
+     Depuis le lot 1 une photo ne fige plus (elle est reprise quand ses programmes sont prêts), mais chacune bâtit deux caisses, lance ses programmes en tête du guichet et fait taire
+     la compilation le temps de lire ses pixels — pendant que le joueur entre en salle et que la puce doit préparer la course. Désormais, au téléphone, une photo du Survivant n'est prise
+     que si le guichet n'a plus rien à faire (ni en file, ni en vol) : sinon la case garde la SILHOUETTE (E.phHtml), la file attend, et la photo vient quand la puce est libre — au plus tard
+     à l'écran de fin, après la course. Les photos déjà prises (PHOTO.cache, et la base de l'appareil d'un lancement à l'autre) s'affichent tout de suite, comme avant.
+     Pas fait : des images toutes faites livrées avec le jeu (une par caisse et par habit) — voir passation/RESULTATS-FABLE.md. `?sans=photorepos` : comme avant. */
+  const PH_REPOS=GUI.on&&!/[?&]sans=[^&]*photorepos/.test(location.search);
   /* ===== LA PHOTO DANS SON HABIT (2026-12-13, session Ryzen bots-photos-habit, tâche 14 : « sur les photos de la recherche et du classement, les bots sont en
      peinture d'usine ; en course ils portent leur habit ») =====
      Une case photo porte une CLÉ : l'index de la caisse (la photo d'usine, comme avant) ou, pour un bot habillé, 'hb<caisse>_<peinture>_<aile>' (carPhoto, 5e
@@ -366,6 +373,7 @@ MULTI.choix=null;
     if(!PH.file.length){ PH.en=false; return; }
     const k=PH.file[0];
     if(!(E.phPermis()||PH.force===k)){ PH.en=false; PH.file.length=0; return; } /* plus d'écran d'avant : on ne photographie plus (la file repartira à la prochaine demande) */
+    if(PH_REPOS&&PH.force!==k&&!guichetRepos()){ PH.en=true; clearTimeout(PH.tR); PH.tR=setTimeout(E.phTour,600); return; } /* (lot 6) la puce travaille : la silhouette reste, la file attend */
     PH.en=true; PH.file.shift();
     const H=typeof k==='string'?PH_H[k]:null;
     let fini=false; const suite=function(u){ if(fini){ if(u)E.phPose(k,u); return; } /* (2026-12-14, LE GUICHET DE LA PUCE) une photo reprise après le délai (ses programmes n'étaient pas prêts) est posée quand elle arrive */ fini=true; clearTimeout(PH.t); if(PH.force===k)PH.force=null; if(u)E.phPose(k,u); setTimeout(E.phTour,60); };

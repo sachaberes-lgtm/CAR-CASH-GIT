@@ -656,11 +656,16 @@ MULTI.heureImage=function(t){
   else MULTI._ecI+=Math.max(-1,Math.min(1,(ec-MULTI._ecI)*.08));
   return last+MULTI._ecI;
 };
+const MU_CHARGE_PRET=GUI.on&&!/[?&]sans=[^&]*chargepret/.test(location.search);
 MULTI.image=function(){
   if(!MULTI.on)return;
   const t=MULTI.heure();
   if(MULTI._aCharger){ const n9=Date.now(); MULTI._fluide=(MULTI._imgA&&n9-MULTI._imgA<100)?MULTI._fluide+1:0; MULTI._imgA=n9;
-    if(MULTI._fluide>=8||n9-MULTI._chargeA>10000){ MULTI._aCharger=false; MULTI.dire({t:'charge'}); } }
+    /* (2026-12-14, demarrage-iphone-fable, lot 6 — audit P10 : « 9 à 20 s figées après le lancement ; la partie est déjà commencée pour les autres ») au téléphone, « chargé » attend AUSSI que
+       plus aucun programme demandé par les images de la course ne soit en attente au guichet (lierPretRang(0)) : le décompte ne part pas sur une course dont la moitié des objets n'est pas
+       encore à l'écran. Plafond : 13 s au lieu de 10 (le serveur, lui, part sans les retardataires à 15 s — chargeMaxMs : rien ne change dans le protocole). `?sans=chargepret` : comme avant. */
+    const pr9=!MU_CHARGE_PRET||lierPretRang(0);
+    if((MULTI._fluide>=8&&pr9)||n9-MULTI._chargeA>(MU_CHARGE_PRET?13000:10000)){ MULTI._aCharger=false; MULTI.dire({t:'charge'}); try{ if(MU_CHARGE_PRET&&window.__ccNote)window.__ccNote('multi','chargé en '+(n9-MULTI._chargeA)+' ms'+(pr9?'':' (plafond : des programmes attendent encore)')); }catch(e){} } }
   if(MULTI._retenue){ if(!MULTI.course||(MULTI.course.t0>0&&t>=MULTI.course.t0)){ MULTI._retenue=false; paused=false; } else paused=true; }
   if(!MULTI._mortDite&&!MULTI._retenue&&started&&(mode==='boom'||gameOver)){
     MULTI._mortDite=true;

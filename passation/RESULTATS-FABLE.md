@@ -257,6 +257,35 @@ Le PC ne chronomètre pas ces coûts comme l'iPhone ; le banc les **compte et no
 | `chargeTexturesG` : 4,6 s ; `texImage2D` jusqu'à 7,4 s | 43 envois, 2,7 mégapixels en tout, déjà un par pas (deux images de 1000 × 500, une de 512 × 512, le reste petit). Les longues durées de l'iPhone ne viennent pas de la taille : ce sont des attentes de la puce occupée à compiler | **rien de plus** : le guichet ne laisse plus que 2 programmes en vol, l'envoi d'une texture n'attend plus 100 programmes. `createImageBitmap` pas tenté (three r128 retourne ces images autrement : risque sur l'image, sans mesure possible ici) |
 | Le « coup de l'appui pré-rendu », 1,1 à 6,7 s (22 s une fois) | Rendu audio hors ligne (`bumPrerend`, moteur/intro-161.js) que le film attend avant de partir. Le banc tourne sans son : **non mesurable ici** | **pas fait.** Piste : le film n'en a besoin qu'au toucher de la boule, 7 s après son départ ; ne plus l'attendre ferait gagner ce temps au relancement, au prix d'un rendu audio pendant le film (à écouter sur l'iPhone) |
 
+### Lot 6. Survivant : ouverture et départ — fait, sauf les images toutes faites (v1765, interrupteurs `?sans=photorepos`, `?sans=chargepret`)
+
+| Demande | Ce qui est fait |
+|---|---|
+| Les photos des bots (P9 : 10 à 32 s figées à l'ouverture) | Depuis le lot 1 une photo ne fige plus (elle est reprise quand ses propres programmes sont prêts). Ce lot ajoute : au téléphone, **une photo du Survivant n'est prise que si le guichet n'a plus rien à faire**. Sinon la case garde la silhouette et la file attend — au plus tard jusqu'à l'écran de fin. Les photos déjà en cache (mémoire, et base de l'appareil d'un lancement à l'autre) s'affichent tout de suite, comme avant. `?sans=photorepos` |
+| Des images toutes faites, livrées avec le jeu | **pas fait.** Une image par caisse et par habit, c'est un lot d'images à produire, à peser et à tenir à jour à chaque nouvelle caisse : un choix de Sacha (partie 4). La silhouette + la photo au repos donnent déjà l'ouverture sans gel au banc |
+| La chauffe des vignettes de moteur pendant l'ouverture (P9 : `premMoteursTic`, 5,4 s) | elle ne tourne plus tant que l'écran du Survivant est ouvert ou la course lancée ; la chaîne reprend au retour au menu |
+| P10 : 9 à 20 s figées après le lancement, « la partie est déjà commencée pour les autres » | Le message « chargé » (celui que le serveur attend pour lancer le décompte) ne part plus dès que 8 images sont fluides : il attend **aussi** que plus aucun programme demandé par les images de la course ne soit en attente au guichet. Plafond 13 s (le serveur, lui, part sans les retardataires à 15 s : le protocole ne change pas). La boîte noire le dit : « multi \| chargé en … ms ». `?sans=chargepret` |
+| Un bug du lot 1, trouvé ici | Une photo en attente de reprise repassait toutes les 150 ms et faisait **taire le guichet à chaque passage** : pendant une course, plus aucun programme ne passait. Vu au banc à cache chaud (« chargé » jamais dit avant le plafond). Corrigé : le guichet ne se tait qu'au moment de prendre la photo (`photoReprend`, interface/photos-films.js) |
+
+Mesures (pessimiste, 3 passages nuages + 3 ville, un seul banc à la fois ; médiane · pire) :
+
+| | v1759 (lot 0) | Lot 6 | Lot 6, cache chaud (20 ms) |
+|---|---|---|---|
+| Pire gel au menu (avant l'ouverture) | 4,8 s · 4,8 s | **0,1 s** · 0,1 s | 0,1 s |
+| Pire gel, ouverture et salle | 2,6 s · 2,6 s | **0,9 s** · 1,3 s | 0,8 s |
+| Durée de la salle (entrée → décompte) | 4,3 s | 10,9 s · 11,8 s (« chargé en 10,0 à 11,8 s ») | **2,7 à 3,4 s** |
+| Programmes déjà compilés au décompte | 142 (tout le jeu, dans le désordre) | 82 (ceux de cette course) | 92 |
+| Pire gel au départ (décompte + 8 s) | 0,14 s · 0,59 s | **0,06 s** · 0,10 s | 0,06 s |
+| Pire gel en course (30 s) | 1,4 s · 1,4 s | **0,22 s** · 0,22 s | 0,21 s |
+| Pire appel bloquant, tout le passage | 1 725 ms · 1 772 ms | **148 ms** · 185 ms | 30 ms |
+| Coupures de la 3D, mode hasard (graine 161), nuages / ville | 4 / 1 | **0 / 0** (pire appel 30 ms) | |
+
+- **La salle dure plus longtemps au premier lancement** (11 s au lieu de 4) : c'est voulu. Avec `?sans=photorepos,chargepret` le décompte part 0,5 s après l'entrée en salle avec 48 programmes prêts sur les 88 de la course : les objets manquants apparaissent pendant le décompte et les premières secondes, avec un gel de 0,7 s au départ et 25 images/s au lieu de 51 pendant cette phase. À cache chaud la différence tombe à 3 s.
+- **Ce qui reste à l'ouverture : 0,8 à 1,3 s** au moment où l'on touche SURVIVANT. Ce n'est plus une attente de la puce (pire appel 148 ms) : c'est du calcul d'un seul bloc (la route de la salle, la grille). Pas découpé dans ce lot.
+- ⚠ **Les images par seconde de ce tableau ne se comparent pas d'un lot à l'autre** : les séries des lots 0 à 3 faisaient tourner deux bancs à la fois (le PC tombait à 30 images/s), celles du lot 6 un seul (60). Le contrôle final (lot 8) remesure v1759 dans les mêmes conditions que la version finale.
+
+Les résumés : `passation/mesures-fable/lot6-v1765.json`.
+
 ## 3. À VÉRIFIER SUR L'IPHONE
 
 (rempli au fil des lots)
