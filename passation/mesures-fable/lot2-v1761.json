@@ -1,0 +1,1356 @@
+{
+ "lot2-absente9-1": {
+  "resume": {
+   "film_s": 12.2,
+   "boule_s": null,
+   "menu_s": 35,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 1547,
+   "pireGel": {
+    "serpent": 1547,
+    "film": 573,
+    "menu": 460
+   },
+   "ips": {
+    "serpent": 17.5,
+    "film": 44.2,
+    "menu": 45
+   },
+   "filmGelsPlus150": 2,
+   "pireAppel_ms": 94,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 79,
+   "bloque_s": 2.5,
+   "par": {
+    "COMPLETION_STATUS": 378,
+    "uniformes": 2100
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 21,
+    "avantMenu": 28,
+    "fin": 58
+   },
+   "contextesRefuses": 38,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": true,
+     "pertes": 1,
+     "depuis": 37869
+    },
+    "cale": false,
+    "notes": [
+     "perdu 10.2 s · post figDir bvF touch inGarage garMenuH · tas 198 Mo · textures 58 géométries 385 programmes 133 · partie n°0",
+     "3D revenue après 8253 ms (20 essais) : relance",
+     "relance douce après une coupure de la 3D (n° 1) : 1 programme en vol, ni film ni chauffe du menu"
+    ]
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 1,
+   "ms": 356,
+   "file": 41,
+   "vol": 1,
+   "lire": 0,
+   "volMax": 1,
+   "programmes": 99,
+   "lies": 57,
+   "lus": 57,
+   "rates": 0,
+   "questions": 69,
+   "non": 12,
+   "questionPire": 70,
+   "questionsMs": 256,
+   "lecturePire": 86,
+   "lecturesMs": 1789,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 69,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   },
+   {
+    "ms": 69,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "menu",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-absente9-2": {
+  "resume": {
+   "film_s": 13.3,
+   "boule_s": null,
+   "menu_s": 35.1,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 1645,
+   "pireGel": {
+    "serpent": 1645,
+    "film": 48,
+    "menu": 334
+   },
+   "ips": {
+    "serpent": 17.6,
+    "film": 51.7,
+    "menu": 46.7
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 95,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 81,
+   "bloque_s": 2.4,
+   "par": {
+    "COMPLETION_STATUS": 323,
+    "uniformes": 2070
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 29,
+    "avantMenu": 28,
+    "fin": 57
+   },
+   "contextesRefuses": 36,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": true,
+     "pertes": 1,
+     "depuis": 37541
+    },
+    "cale": false,
+    "notes": [
+     "perdu 10.4 s · post figDir bvF touch inGarage garMenuH · tas 176 Mo · textures 60 géométries 401 programmes 134 · partie n°0",
+     "3D revenue après 8203 ms (19 essais) : relance",
+     "relance douce après une coupure de la 3D (n° 1) : 1 programme en vol, ni film ni chauffe du menu"
+    ]
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 1,
+   "ms": 356,
+   "file": 44,
+   "vol": 1,
+   "lire": 0,
+   "volMax": 1,
+   "programmes": 101,
+   "lies": 56,
+   "lus": 56,
+   "rates": 0,
+   "questions": 69,
+   "non": 13,
+   "questionPire": 65,
+   "questionsMs": 197,
+   "lecturePire": 31,
+   "lecturesMs": 1702,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 65,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-absente9sans-1": {
+  "resume": {
+   "film_s": 37.6,
+   "boule_s": 57.7,
+   "menu_s": 62.8,
+   "pages": 4,
+   "coupures": 1,
+   "pireGel_ms": 1583,
+   "pireGel": {
+    "serpent": 1583,
+    "film": 314,
+    "boule": 147,
+    "menu": 168
+   },
+   "ips": {
+    "serpent": 14.1,
+    "film": 22.4,
+    "boule": 34.3,
+    "menu": 30.7
+   },
+   "filmGelsPlus150": 2,
+   "pireAppel_ms": 65,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 140,
+   "bloque_s": 4.1,
+   "par": {
+    "COMPLETION_STATUS": 487,
+    "uniformes": 3660
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 29,
+    "avantBoule": 77,
+    "avantMenu": 83,
+    "fin": 111
+   },
+   "contextesRefuses": 12,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": false,
+     "relance": false,
+     "pertes": 1,
+     "depuis": 65233
+    },
+    "cale": false,
+    "notes": [
+     "perdu 10.5 s · post figDir bvF touch inGarage garMenuH · tas 171 Mo · textures 58 géométries 391 programmes 134 · partie n°0",
+     "3D indisponible au démarrage, essai 1 : Error creating WebGL context.",
+     "3D indisponible au démarrage, essai 2 : Error creating WebGL context."
+    ]
+   }
+  },
+  "q": "sans=ctxdoux",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 390,
+   "file": 40,
+   "vol": 2,
+   "lire": 0,
+   "volMax": 2,
+   "programmes": 153,
+   "lies": 111,
+   "lus": 111,
+   "rates": 0,
+   "questions": 160,
+   "non": 49,
+   "questionPire": 65,
+   "questionsMs": 476,
+   "lecturePire": 34,
+   "lecturesMs": 3377,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 65,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   },
+   {
+    "ms": 65,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "menu",
+    "pile": "guichetTic:17388 < loop:101523"
+   },
+   {
+    "ms": 64,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "menu",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-absente9sans-2": {
+  "resume": {
+   "film_s": 37,
+   "boule_s": 57,
+   "menu_s": 62.3,
+   "pages": 4,
+   "coupures": 1,
+   "pireGel_ms": 1688,
+   "pireGel": {
+    "serpent": 1688,
+    "film": 641,
+    "boule": 247,
+    "menu": 117
+   },
+   "ips": {
+    "serpent": 13.9,
+    "film": 23.7,
+    "boule": 35.6,
+    "menu": 31.7
+   },
+   "filmGelsPlus150": 2,
+   "pireAppel_ms": 96,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 141,
+   "bloque_s": 4.2,
+   "par": {
+    "COMPLETION_STATUS": 494,
+    "uniformes": 3720
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 29,
+    "avantBoule": 77,
+    "avantMenu": 85,
+    "fin": 113
+   },
+   "contextesRefuses": 12,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": false,
+     "relance": false,
+     "pertes": 1,
+     "depuis": 65401
+    },
+    "cale": false,
+    "notes": [
+     "perdu 10.5 s · post figDir bvF touch inGarage garMenuH · tas 179 Mo · textures 58 géométries 412 programmes 134 · partie n°0",
+     "3D indisponible au démarrage, essai 1 : Error creating WebGL context.",
+     "3D indisponible au démarrage, essai 2 : Error creating WebGL context."
+    ]
+   }
+  },
+  "q": "sans=ctxdoux",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 335,
+   "file": 40,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 153,
+   "lies": 112,
+   "lus": 111,
+   "rates": 0,
+   "questions": 153,
+   "non": 41,
+   "questionPire": 86,
+   "questionsMs": 380,
+   "lecturePire": 33,
+   "lecturesMs": 3370,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 85,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   },
+   {
+    "ms": 73,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-normal-1": {
+  "resume": {
+   "film_s": 16.2,
+   "boule_s": 36.2,
+   "menu_s": 41,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1686,
+   "pireGel": {
+    "serpent": 1686,
+    "film": 137,
+    "boule": 260,
+    "menu": 132
+   },
+   "ips": {
+    "serpent": 11.6,
+    "film": 20.3,
+    "boule": 40.3,
+    "menu": 35.4
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 57,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 112,
+   "bloque_s": 3.3,
+   "par": {
+    "COMPLETION_STATUS": 294,
+    "uniformes": 2972
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 27,
+    "avantBoule": 75,
+    "avantMenu": 81,
+    "fin": 101
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 501,
+   "file": 52,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 153,
+   "lies": 100,
+   "lus": 99,
+   "rates": 0,
+   "questions": 151,
+   "non": 51,
+   "questionPire": 57,
+   "questionsMs": 306,
+   "lecturePire": 33,
+   "lecturesMs": 3008,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": []
+ },
+ "lot2-normal-2": {
+  "resume": {
+   "film_s": 16.2,
+   "boule_s": 36.3,
+   "menu_s": 41.1,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1545,
+   "pireGel": {
+    "serpent": 1545,
+    "film": 155,
+    "boule": 246,
+    "menu": 118
+   },
+   "ips": {
+    "serpent": 12.8,
+    "film": 21.5,
+    "boule": 33.6,
+    "menu": 35.3
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 73,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 113,
+   "bloque_s": 3.4,
+   "par": {
+    "COMPLETION_STATUS": 348,
+    "uniformes": 3030
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 27,
+    "avantBoule": 75,
+    "avantMenu": 81,
+    "fin": 103
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 469,
+   "file": 50,
+   "vol": 2,
+   "lire": 0,
+   "volMax": 2,
+   "programmes": 153,
+   "lies": 101,
+   "lus": 101,
+   "rates": 0,
+   "questions": 144,
+   "non": 43,
+   "questionPire": 84,
+   "questionsMs": 361,
+   "lecturePire": 34,
+   "lecturesMs": 3069,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 73,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   },
+   {
+    "ms": 61,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-perte10-1": {
+  "resume": {
+   "film_s": 32.4,
+   "boule_s": null,
+   "menu_s": 48.2,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 21003,
+   "pireGel": {
+    "serpent": 21003,
+    "film": 25,
+    "menu": 351
+   },
+   "ips": {
+    "serpent": 11.1,
+    "film": null,
+    "menu": 45.4
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 89,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 60,
+   "bloque_s": 1.9,
+   "par": {
+    "COMPLETION_STATUS": 234,
+    "uniformes": 1625
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 7,
+    "avantMenu": 25,
+    "fin": 54
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": true,
+     "pertes": 1,
+     "depuis": 29619
+    },
+    "cale": false,
+    "notes": [
+     "perdu 31.5 s · post figDir bvF touch inGarage garMenuH · tas 226 Mo · textures 56 géométries 366 programmes 134 · partie n°0",
+     "3D revenue après 0 ms (1 essai) : relance",
+     "relance douce après une coupure de la 3D (n° 1) : 1 programme en vol, ni film ni chauffe du menu"
+    ]
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 1,
+   "ms": 302,
+   "file": 47,
+   "vol": 1,
+   "lire": 0,
+   "volMax": 1,
+   "programmes": 101,
+   "lies": 53,
+   "lus": 53,
+   "rates": 0,
+   "questions": 73,
+   "non": 20,
+   "questionPire": 68,
+   "questionsMs": 146,
+   "lecturePire": 37,
+   "lecturesMs": 1619,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 68,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-perte10-2": {
+  "resume": {
+   "film_s": 14.4,
+   "boule_s": null,
+   "menu_s": 30.9,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 1681,
+   "pireGel": {
+    "serpent": 1681,
+    "film": 18,
+    "menu": 755
+   },
+   "ips": {
+    "serpent": 19.7,
+    "film": null,
+    "menu": 42.2
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 88,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 83,
+   "bloque_s": 2.5,
+   "par": {
+    "COMPLETION_STATUS": 344,
+    "uniformes": 2160
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 34,
+    "avantMenu": 29,
+    "fin": 60
+   },
+   "contextesRefuses": 14,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": true,
+     "pertes": 1,
+     "depuis": 33812
+    },
+    "cale": false,
+    "notes": [
+     "perdu 10.4 s · post figDir bvF touch inGarage garMenuH · tas 222 Mo · textures 58 géométries 420 programmes 134 · partie n°0",
+     "3D revenue après 3194 ms (8 essais) : relance",
+     "relance douce après une coupure de la 3D (n° 1) : 1 programme en vol, ni film ni chauffe du menu"
+    ]
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 1,
+   "ms": 378,
+   "file": 41,
+   "vol": 1,
+   "lire": 0,
+   "volMax": 1,
+   "programmes": 102,
+   "lies": 60,
+   "lus": 60,
+   "rates": 0,
+   "questions": 73,
+   "non": 13,
+   "questionPire": 80,
+   "questionsMs": 234,
+   "lecturePire": 31,
+   "lecturesMs": 1822,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 80,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-perte10-3": {
+  "resume": {
+   "film_s": 12.9,
+   "boule_s": null,
+   "menu_s": 30.5,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 1576,
+   "pireGel": {
+    "serpent": 1576,
+    "film": 42,
+    "menu": 446
+   },
+   "ips": {
+    "serpent": 17.5,
+    "film": 49.5,
+    "menu": 45.4
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 96,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 81,
+   "bloque_s": 2.4,
+   "par": {
+    "COMPLETION_STATUS": 300,
+    "uniformes": 2138
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 23,
+    "avantMenu": 28,
+    "fin": 58
+   },
+   "contextesRefuses": 14,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": true,
+     "pertes": 1,
+     "depuis": 33383
+    },
+    "cale": false,
+    "notes": [
+     "perdu 10.3 s · post figDir bvF touch inGarage garMenuH · tas 203 Mo · textures 58 géométries 406 programmes 134 · partie n°0",
+     "3D revenue après 3440 ms (8 essais) : relance",
+     "relance douce après une coupure de la 3D (n° 1) : 1 programme en vol, ni film ni chauffe du menu"
+    ]
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 1,
+   "ms": 345,
+   "file": 41,
+   "vol": 1,
+   "lire": 0,
+   "volMax": 1,
+   "programmes": 99,
+   "lies": 57,
+   "lus": 57,
+   "rates": 0,
+   "questions": 69,
+   "non": 12,
+   "questionPire": 97,
+   "questionsMs": 228,
+   "lecturePire": 100,
+   "lecturesMs": 1809,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 96,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-perte10sans-1": {
+  "resume": {
+   "film_s": 51.7,
+   "boule_s": 71.8,
+   "menu_s": 76.4,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 20905,
+   "pireGel": {
+    "serpent": 20905,
+    "film": 138,
+    "boule": 199,
+    "menu": 129
+   },
+   "ips": {
+    "serpent": 8.4,
+    "film": 26.4,
+    "boule": 36.5,
+    "menu": 37.1
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 91,
+   "pireAppel": "uniformes",
+   "appelsBloques": 116,
+   "bloque_s": 3.4,
+   "par": {
+    "COMPLETION_STATUS": 324,
+    "uniformes": 3121
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 27,
+    "avantBoule": 75,
+    "avantMenu": 81,
+    "fin": 103
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": false,
+     "relance": false,
+     "pertes": 1,
+     "depuis": 58124
+    },
+    "cale": false,
+    "notes": [
+     "perdu 31.5 s · post figDir bvF touch inGarage garMenuH · tas 225 Mo · textures 56 géométries 388 programmes 134 · partie n°0"
+    ]
+   }
+  },
+  "q": "sans=ctxdoux",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 480,
+   "file": 50,
+   "vol": 2,
+   "lire": 0,
+   "volMax": 2,
+   "programmes": 153,
+   "lies": 101,
+   "lus": 101,
+   "rates": 0,
+   "questions": 151,
+   "non": 50,
+   "questionPire": 50,
+   "questionsMs": 236,
+   "lecturePire": 92,
+   "lecturesMs": 3127,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 91,
+    "appel": "uniformes",
+    "enVol": 0,
+    "phase": "menu",
+    "pile": "gl.getProgramParameter:17342 < guichetLit:17368 < guichetTic:17401 < loop:101523"
+   }
+  ]
+ },
+ "lot2-perte10sans-2": {
+  "resume": {
+   "film_s": 30.5,
+   "boule_s": 50.5,
+   "menu_s": 55.1,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 1562,
+   "pireGel": {
+    "serpent": 1562,
+    "film": 530,
+    "boule": 146,
+    "menu": 130
+   },
+   "ips": {
+    "serpent": 14.5,
+    "film": 23.6,
+    "boule": 36.7,
+    "menu": 27.2
+   },
+   "filmGelsPlus150": 2,
+   "pireAppel_ms": 93,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 135,
+   "bloque_s": 4.1,
+   "par": {
+    "COMPLETION_STATUS": 494,
+    "uniformes": 3603
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 27,
+    "avantBoule": 75,
+    "avantMenu": 81,
+    "fin": 109
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": false,
+     "relance": false,
+     "pertes": 1,
+     "depuis": 57435
+    },
+    "cale": false,
+    "notes": [
+     "perdu 10.2 s · post figDir bvF touch inGarage garMenuH · tas 175 Mo · textures 59 géométries 407 programmes 134 · partie n°0"
+    ]
+   }
+  },
+  "q": "sans=ctxdoux",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 423,
+   "file": 44,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 153,
+   "lies": 108,
+   "lus": 107,
+   "rates": 0,
+   "questions": 162,
+   "non": 54,
+   "questionPire": 85,
+   "questionsMs": 391,
+   "lecturePire": 34,
+   "lecturesMs": 3257,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 84,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388"
+   },
+   {
+    "ms": 81,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-perte10sans-3": {
+  "resume": {
+   "film_s": 30.6,
+   "boule_s": 50.6,
+   "menu_s": 55.3,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 1547,
+   "pireGel": {
+    "serpent": 1547,
+    "film": 228,
+    "boule": 103,
+    "menu": 117
+   },
+   "ips": {
+    "serpent": 16.6,
+    "film": 20.9,
+    "boule": 37,
+    "menu": 34.1
+   },
+   "filmGelsPlus150": 3,
+   "pireAppel_ms": 91,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 131,
+   "bloque_s": 4,
+   "par": {
+    "COMPLETION_STATUS": 499,
+    "uniformes": 3498
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 29,
+    "avantBoule": 75,
+    "avantMenu": 81,
+    "fin": 105
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": false,
+     "relance": false,
+     "pertes": 1,
+     "depuis": 58284
+    },
+    "cale": false,
+    "notes": [
+     "perdu 10.3 s · post figDir bvF touch inGarage garMenuH · tas 225 Mo · textures 59 géométries 399 programmes 134 · partie n°0"
+    ]
+   }
+  },
+  "q": "sans=ctxdoux",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 318,
+   "file": 48,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 153,
+   "lies": 104,
+   "lus": 103,
+   "rates": 0,
+   "questions": 155,
+   "non": 51,
+   "questionPire": 80,
+   "questionsMs": 344,
+   "lecturePire": 47,
+   "lecturesMs": 3145,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 80,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   },
+   {
+    "ms": 70,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 2,
+    "phase": "menu",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-perte25-1": {
+  "resume": {
+   "film_s": 16.1,
+   "boule_s": 25.7,
+   "menu_s": 45.3,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 1538,
+   "pireGel": {
+    "serpent": 1538,
+    "film": 126,
+    "boule": 384,
+    "menu": 330
+   },
+   "ips": {
+    "serpent": 14.8,
+    "film": 19.6,
+    "boule": 50.5,
+    "menu": 44.5
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 99,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 135,
+   "bloque_s": 4,
+   "par": {
+    "COMPLETION_STATUS": 569,
+    "uniformes": 3390
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 29,
+    "avantBoule": 53,
+    "avantMenu": 32,
+    "fin": 65
+   },
+   "contextesRefuses": 18,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": true,
+     "pertes": 1,
+     "depuis": 33386
+    },
+    "cale": false,
+    "notes": [
+     "perdu 25.2 s · post figDir bvF touch inGarage garMenuH · tas 287 Mo · textures 72 géométries 369 programmes 137 · partie n°0",
+     "3D revenue après 3616 ms (10 essais) : relance",
+     "relance douce après une coupure de la 3D (n° 1) : 1 programme en vol, ni film ni chauffe du menu"
+    ]
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 1,
+   "ms": 367,
+   "file": 36,
+   "vol": 1,
+   "lire": 0,
+   "volMax": 1,
+   "programmes": 101,
+   "lies": 64,
+   "lus": 64,
+   "rates": 0,
+   "questions": 65,
+   "non": 1,
+   "questionPire": 69,
+   "questionsMs": 293,
+   "lecturePire": 31,
+   "lecturesMs": 1944,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 69,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ },
+ "lot2-perte25sans-1": {
+  "resume": {
+   "film_s": 45.8,
+   "boule_s": 65.9,
+   "menu_s": 70.6,
+   "pages": 2,
+   "coupures": 1,
+   "pireGel_ms": 1741,
+   "pireGel": {
+    "serpent": 1741,
+    "film": 161,
+    "boule": 499,
+    "menu": 136
+   },
+   "ips": {
+    "serpent": 13.8,
+    "film": 22.3,
+    "boule": 41.4,
+    "menu": 36.3
+   },
+   "filmGelsPlus150": 2,
+   "pireAppel_ms": 95,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 174,
+   "bloque_s": 5.1,
+   "par": {
+    "COMPLETION_STATUS": 621,
+    "uniformes": 4500
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 31,
+    "avantBoule": 77,
+    "avantMenu": 83,
+    "fin": 105
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 1,
+    "essais": 0,
+    "relance": {
+     "doux": false,
+     "relance": false,
+     "pertes": 1,
+     "depuis": 58183
+    },
+    "cale": false,
+    "notes": [
+     "perdu 25.2 s · post figDir bvF touch inGarage garMenuH · tas 275 Mo · textures 61 géométries 402 programmes 137 · partie n°0"
+    ]
+   }
+  },
+  "q": "sans=ctxdoux",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 523,
+   "file": 48,
+   "vol": 2,
+   "lire": 0,
+   "volMax": 2,
+   "programmes": 153,
+   "lies": 103,
+   "lus": 103,
+   "rates": 0,
+   "questions": 148,
+   "non": 45,
+   "questionPire": 80,
+   "questionsMs": 369,
+   "lecturePire": 34,
+   "lecturesMs": 3133,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 79,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "film",
+    "pile": "guichetTic:17388 < loop:101523"
+   }
+  ]
+ }
+}

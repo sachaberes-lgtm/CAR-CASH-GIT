@@ -52,7 +52,7 @@ function photoReprend(ck,i,cb,aile,az9,hab){ /* la photo `ck` sera prise quand l
     let pret=true;for(const p of r.P)if(p.program&&(p.__ccAtt===1||!guichetPret(p.program))){pret=false;break;}
     if(!pret)try{lierPret();}catch(e){} /* la liste des attendus de la liaison se vide au passage */
     else if(!guichetPause(500))pret=false; /* prête, mais la puce compile encore : le guichet se tait, on reprend dès que plus rien n'est en vol */
-    if((started&&!gameOver)||!pret||!calme||PHOTO.chaine){setTimeout(essai,150);return;}
+    if((started&&!gameOver)||!pret||!calme||PHOTO.chaine||(CTX_RELANCE&&!guichetRepos())){setTimeout(essai,150);return;} /* (lot 2) relancé après une coupure de la 3D : aucune photo tant que le guichet travaille */
     r.n++;let u;try{u=carPhoto(i,fin,aile,az9,hab,true);}catch(e){fin(null);return;}
     if(u===undefined){r.P=(PHOTO.manque||[]).slice();setTimeout(essai,200);} /* toujours pas prête (un programme de plus est né) : on attend ceux-là */
     try{PHQ.pret=performance.now()+150;}catch(e){}};
@@ -148,6 +148,7 @@ function carPhoto(i,cb,aile,az9,hab,rep){ /* (2026-12-14, LE GUICHET DE LA PUCE)
   if(PHOTO.cache[ck]){if(cb)cb(PHOTO.cache[ck]);return PHOTO.cache[ck];}
   if(started&&!gameOver){if(cb)cb(null);return null;}
   if(cb&&PHOTO.att&&PHOTO.att[ck]){PHOTO.att[ck].push(cb);return null;}
+  if(CTX_RELANCE&&GUI.on&&!rep&&!guichetRepos()){PHOTO.manque=[];photoReprend(ck,i,cb,aile,az9,hab);return null;} /* (2026-12-14, lot 2) relancé après une coupure de la 3D : la photo attend que le guichet soit au repos (photoReprend) */
   photoHorsChaine(); /* (2026-11-19, boutiquegel) voir LA BOUTIQUE SANS À-COUPS (boutique.js) */
   const T9=PHOTO.ms={i:i,t0:performance.now()};
   const W=PHOTO_W,H=PHOTO_H,SS=PHOTO_SS,RW=W*SS,RH=H*SS;

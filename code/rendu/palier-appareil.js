@@ -177,6 +177,25 @@ PAL.B.imgPrec=['highp','highp','mediump']; /* (2026-11-08, levier g, À DEMANDER
    · `?gpupref=default|low-power` (essai, rien sans le paramètre) : la préférence de puissance du contexte, 'high-performance' depuis toujours. WebKit bug 276959 rapporte un iPhone
      bien plus lent avec 'high-performance' : à mesurer sur le 13 Pro (watts, budget thermique) avant de rien décider. */
 const CTX3D_POCHOIR=!(ALLEGE&&!/[?&]sans=[^&]*pochoir0/.test(location.search)),CTX3D_PREF=(/[?&]gpupref=(default|low-power)\b/.exec(location.search)||[])[1]||'high-performance';
+/* ===== LA RELANCE APRÈS UNE COUPURE DE LA 3D (2026-12-14, demarrage-iphone-fable, lot 2 — passation/AUDIT-DEMARRAGE-IPHONE.md, P1) =====
+   MESURÉ sur l'iPhone 13 Pro (4 passages sur 19) : un appel WebGL bloqué 15 s, iOS coupe la 3D, `ctxRecharge` recharge la page — qui REFAISAIT LE MÊME DÉMARRAGE (film, chauffe entière,
+   photos) et pouvait recouper ; et la page rechargée retombait parfois sur une 3D pas encore revenue (« getShaderPrecisionFormat de null », deuxième rechargement).
+   REPRODUIT au banc (lancement-froid.cjs --iphone 1 --mode hasard, v1759) : 4 coupures d'affilée, puis l'écran « a calé ». Le guichet (rendu/guichet-puce.js) retire la cause connue ;
+   mais iOS coupe aussi pour d'autres raisons (mémoire, autre app, chaleur). Désormais, au téléphone :
+   · AVANT de recharger, on attend que la 3D soit revenue (`ctx3DAttend` : un contexte d'essai toutes les 0,4 s, 8 s au plus) — la page neuve ne tombe plus sur une 3D absente ;
+   · la page rechargée dans les 2 minutes qui suivent une coupure (`CTX_RELANCE`, lu dans sessionStorage) démarre AU MINIMUM : UN programme en vol au guichet, PAS de film (le menu
+     s'ouvre par un fondu dès que sa première image est liée), PAS de chauffe du menu (rien n'est compilé d'avance : chaque programme naît quand on en a besoin, en doux, sous le garde
+     de course), PAS de photo tant que le guichet travaille. Le joueur retrouve son menu au plus vite, et la puce ne reçoit qu'un filet de travail.
+   Le lancement suivant (ou 2 minutes plus tard) redémarre normalement. L'ordinateur : rien ne change. `?sans=ctxdoux` : comme avant. `?ctxrelance=1` : forcer la relance douce (banc).
+   `dbgCtx()` : l'état. La boîte noire : lignes « contexte ». */
+/* TEL_PUCE : le vrai téléphone (TEL_NATIF) ou l'ordinateur qui joue le téléphone pour un banc (`?tel=1`) — PAS l'ordinateur lent passé en ALLÉGÉ (POSTE.allege). MESURÉ (outils/banc-demarrage/ordi-sain.cjs, PC à
+   puce intégrée, régime ALLÉGÉ) : Chrome compile pour de bon chaque programme (D3D11), en parallèle quand on les lui donne tous d'un coup ; deux par deux, le menu arrivait à 42 s. Le guichet de la puce
+   (rendu/guichet-puce.js) et la relance douce n'ont de sens que là où une question à la puce attend la file : l'iPhone. */
+const TEL_PUCE=TEL_NATIF||/[?&](tel|mobile)=1\b/.test(location.search);
+const CTX_DOUX=TEL_PUCE&&!/[?&]sans=[^&]*ctxdoux/.test(location.search);
+const CTX_RELANCE=CTX_DOUX&&(/[?&]ctxrelance=1\b/.test(location.search)||(function(){try{return (+sessionStorage.ccCtxPerdu||0)>0&&Date.now()-(+sessionStorage.ccCtxT||0)<120000;}catch(e){return false;}})());
+if(CTX_RELANCE)try{window.__ccNote('contexte','relance douce après une coupure de la 3D (n° '+(+sessionStorage.ccCtxPerdu||0)+') : 1 programme en vol, ni film ni chauffe du menu');}catch(e){}
+window.dbgCtx=function(){let n=0,t=0;try{n=+sessionStorage.ccCtxPerdu||0;t=+sessionStorage.ccCtxT||0;}catch(e){}return {doux:CTX_DOUX,relance:CTX_RELANCE,pertes:n,depuis:t?Date.now()-t:null};};
 let renderer9=null;
 try{const m9=/[?&]rendpanne=(\d)\b/.exec(location.search);let k8=0;try{k8=+sessionStorage.ccRendEssai||0;}catch(e){}if(m9&&k8<+m9[1])throw new Error('rendpanne (banc)');
   renderer9=new THREE.WebGLRenderer({antialias:!ALLEGE&&!IS_LOW_END&&MSAA_TOILE,powerPreference:CTX3D_PREF,stencil:CTX3D_POCHOIR,precision:PAL.bT('imgPrec','highp','g')});
@@ -214,8 +233,18 @@ renderer.domElement.addEventListener('webglcontextrestored',function(){mgNoteToi
 /* (même passe, intégration) PAS DE RECHARGEMENT EN BOUCLE : si la carte graphique reprend le contexte juste après chaque relance (mémoire
    saturée), le filet relançait toutes les ~20 s sans fin. À la 4e perte de la session (sessionStorage.ccCtxPerdu, compté plus haut), on pose
    l écran « CASH CAR a calé » (window.__crash) : le joueur touche RELANCER quand il veut, sa progression est sauvegardée. */
-renderer.domElement.addEventListener('webglcontextlost',function(){setTimeout(function(){try{if(!document.hidden&&renderer.getContext().isContextLost()){ctxRecharge();}}catch(e){}},5000);},false);
-function ctxRecharge(){let n9=0;try{n9=+sessionStorage.ccCtxPerdu||0;}catch(e){}if(n9>3&&typeof window.__crash==='function')window.__crash((ccCtxEn()?'3D context lost ':'contexte 3D perdu ')+'×'+n9,'');else location.reload();} /* LE rechargement après un contexte 3D perdu, pour les trois chemins : à la 4e perte de la session, l'écran « a calé » au lieu d'une boucle */
+renderer.domElement.addEventListener('webglcontextlost',function(){setTimeout(function(){try{if(!document.hidden&&renderer.getContext().isContextLost()){ctxRecharge();}}catch(e){}},CTX_DOUX?700:5000);},false); /* (2026-12-14, lot 2) au téléphone : 0,7 s (la sauvegarde est écrite à la perte), puis ctxRecharge guette le retour de la 3D — plus 5 s de noir d'office */
+function ctxRecharge(){let n9=0;try{n9=+sessionStorage.ccCtxPerdu||0;}catch(e){}if(n9>3&&typeof window.__crash==='function')window.__crash((ccCtxEn()?'3D context lost ':'contexte 3D perdu ')+'×'+n9,'');else if(CTX_DOUX)ctx3DAttend(function(){location.reload();});else location.reload();}
+/* (2026-12-14, lot 2) LA 3D EST-ELLE REVENUE ? Un contexte d'essai sur une toile de 1 px, rendu aussitôt : vrai s'il s'ouvre, n'est pas perdu et répond (getShaderPrecisionFormat non nul :
+   c'est sur cette lecture que la page rechargée trop tôt tombait). ctx3DAttend rappelle `f` dès que c'est vrai, 8 s au plus (une seule attente à la fois). */
+function ctx3DDispo(){let g=null;try{const c=document.createElement('canvas');c.width=c.height=1;g=c.getContext('webgl2')||c.getContext('webgl');
+    if(!g||g.isContextLost())return false;return !!g.getShaderPrecisionFormat(g.FRAGMENT_SHADER,g.HIGH_FLOAT);}catch(e){return false;}
+  finally{try{if(g){const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}}catch(e){}}}
+let ctxAtt=0;
+function ctx3DAttend(f){if(ctxAtt)return;ctxAtt=1;const t0=performance.now();let n=0;
+  (function essai(){n++;const d=performance.now()-t0,ok=ctx3DDispo();
+    if(ok||d>8000){try{window.__ccNote('contexte','3D '+(ok?'revenue':'toujours absente')+' après '+Math.round(d)+' ms ('+n+' essai'+(n>1?'s':'')+') : relance');}catch(e){}f();return;}
+    setTimeout(essai,400);})();} /* LE rechargement après un contexte 3D perdu, pour les trois chemins : à la 4e perte de la session, l'écran « a calé » au lieu d'une boucle */
 function ccCtxEn(){/* (2026-12-09, passe debug Vercel) la langue comme langAuto du jeu : ccLang seulement s'il vaut fr ou en (un ancien 'zh' n'y compte plus), sinon la 1re langue de l'appareil que le jeu parle, l'anglais à défaut (un appareil allemand puis français jouait en français avec ce texte en anglais) */let l9='';try{l9=localStorage.ccLang||'';}catch(e){}if(l9==='fr'||l9==='en')return l9==='en';try{var L=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];for(var i=0;i<L.length;i++){var k=String(L[i]).toLowerCase().slice(0,2);if(k==='fr')return false;if(k==='en')return true;}}catch(e){}return true;}
 // (2026-09-29, audit de sortie) iOS peut garder le contexte PERDU au retour d'arrière-plan sans jamais le rendre : écran noir pour toujours.
 // Au retour, s'il est encore perdu 1,5 s plus tard, on relance (la sauvegarde a été écrite à la perte).

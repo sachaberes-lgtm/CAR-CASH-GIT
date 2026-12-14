@@ -150,6 +150,26 @@ Le témoin `?sans=guichet` retrouve v1759 (une image de 32,6 s). 1, 2, 3 ou 4 pr
 - le temps total de compilation n'a pas changé (≈ 150 programmes à 350 ms) : il n'est plus dans un gel, il est étalé. La boule arrive encore à 36 s. Ce sont les lots 3 et 4 ;
 - au Survivant, la course tourne à 22,9 i/s pendant ses 20 premières secondes : le reste de la chauffe du menu et les programmes nés à l'entrée en course se compilent pendant la course. Ce sont les lots 4 et 6.
 
+### Lot 2. Perdre la 3D sans tout perdre — fait (v1761, interrupteur `?sans=ctxdoux`)
+
+Le guichet retire la cause connue des coupures, mais iOS coupe aussi la 3D pour d'autres raisons (mémoire, autre app, chaleur). `code/rendu/palier-appareil.js` :
+- **avant de recharger, on attend que la 3D soit revenue** (`ctx3DAttend` : un contexte d'essai toutes les 0,4 s, 8 s au plus). La page neuve ne tombe plus sur une 3D absente. Au premier plan, l'attente commence 0,7 s après la perte (avant : 5 s de noir d'office) ;
+- **la page rechargée dans les 2 minutes démarre au minimum** (`CTX_RELANCE`) : un seul programme en vol au guichet, pas de film (un fondu dès que la première image du menu est liée, 15 s au plus), pas de chauffe du menu (chaque programme naît à son heure, en doux), pas de photo tant que le guichet travaille. Le lancement suivant redémarre normalement ;
+- `?ctxrelance=1` force la relance douce (banc), `dbgCtx()` dit l'état, la boîte noire écrit « contexte : 3D revenue après … ms », « relance douce … ».
+
+Mesures (banc : `--perte 10 --indispo 4000`, une coupure provoquée à 10 s, aucun contexte pendant 4 s ; 3 passages) :
+
+| Coupure à 10 s | Sans (`sans=ctxdoux`) | Lot 2 |
+|---|---|---|
+| Menu de nouveau là (s depuis l'ouverture) | 55,2 | **30,7** |
+| Programmes compilés après la relance | 105 à 109 | **58 à 60** |
+| Coupure à 25 s : menu de nouveau là | 70,6 | **45,3** |
+| 3D absente 9 s : rechargements | 3 (deux tombés sur « 3D indisponible au démarrage ») | **1** (« 3D revenue après 8,2 s ») |
+| 3D absente 9 s : menu de nouveau là | 62,5 | **35** |
+
+Pas fait : « scène de menu réduite ». La relance ne compile déjà que ce que le menu montre (pas de chauffe) ; réduire le menu lui-même est l'objet du lot 3 (le paquet « menu »).
+Limite du banc : la 3D « absente » y est un contexte refusé ; sur l'iPhone l'absence peut prendre d'autres formes (un contexte qui s'ouvre puis se perd). À regarder dans la boîte noire.
+
 ## 3. À VÉRIFIER SUR L'IPHONE
 
 (rempli au fil des lots)

@@ -17062,6 +17062,25 @@ PAL.B.imgPrec=['highp','highp','mediump']; /* (2026-11-08, levier g, À DEMANDER
    · `?gpupref=default|low-power` (essai, rien sans le paramètre) : la préférence de puissance du contexte, 'high-performance' depuis toujours. WebKit bug 276959 rapporte un iPhone
      bien plus lent avec 'high-performance' : à mesurer sur le 13 Pro (watts, budget thermique) avant de rien décider. */
 const CTX3D_POCHOIR=!(ALLEGE&&!/[?&]sans=[^&]*pochoir0/.test(location.search)),CTX3D_PREF=(/[?&]gpupref=(default|low-power)\b/.exec(location.search)||[])[1]||'high-performance';
+/* ===== LA RELANCE APRÈS UNE COUPURE DE LA 3D (2026-12-14, demarrage-iphone-fable, lot 2 — passation/AUDIT-DEMARRAGE-IPHONE.md, P1) =====
+   MESURÉ sur l'iPhone 13 Pro (4 passages sur 19) : un appel WebGL bloqué 15 s, iOS coupe la 3D, `ctxRecharge` recharge la page — qui REFAISAIT LE MÊME DÉMARRAGE (film, chauffe entière,
+   photos) et pouvait recouper ; et la page rechargée retombait parfois sur une 3D pas encore revenue (« getShaderPrecisionFormat de null », deuxième rechargement).
+   REPRODUIT au banc (lancement-froid.cjs --iphone 1 --mode hasard, v1759) : 4 coupures d'affilée, puis l'écran « a calé ». Le guichet (rendu/guichet-puce.js) retire la cause connue ;
+   mais iOS coupe aussi pour d'autres raisons (mémoire, autre app, chaleur). Désormais, au téléphone :
+   · AVANT de recharger, on attend que la 3D soit revenue (`ctx3DAttend` : un contexte d'essai toutes les 0,4 s, 8 s au plus) — la page neuve ne tombe plus sur une 3D absente ;
+   · la page rechargée dans les 2 minutes qui suivent une coupure (`CTX_RELANCE`, lu dans sessionStorage) démarre AU MINIMUM : UN programme en vol au guichet, PAS de film (le menu
+     s'ouvre par un fondu dès que sa première image est liée), PAS de chauffe du menu (rien n'est compilé d'avance : chaque programme naît quand on en a besoin, en doux, sous le garde
+     de course), PAS de photo tant que le guichet travaille. Le joueur retrouve son menu au plus vite, et la puce ne reçoit qu'un filet de travail.
+   Le lancement suivant (ou 2 minutes plus tard) redémarre normalement. L'ordinateur : rien ne change. `?sans=ctxdoux` : comme avant. `?ctxrelance=1` : forcer la relance douce (banc).
+   `dbgCtx()` : l'état. La boîte noire : lignes « contexte ». */
+/* TEL_PUCE : le vrai téléphone (TEL_NATIF) ou l'ordinateur qui joue le téléphone pour un banc (`?tel=1`) — PAS l'ordinateur lent passé en ALLÉGÉ (POSTE.allege). MESURÉ (outils/banc-demarrage/ordi-sain.cjs, PC à
+   puce intégrée, régime ALLÉGÉ) : Chrome compile pour de bon chaque programme (D3D11), en parallèle quand on les lui donne tous d'un coup ; deux par deux, le menu arrivait à 42 s. Le guichet de la puce
+   (rendu/guichet-puce.js) et la relance douce n'ont de sens que là où une question à la puce attend la file : l'iPhone. */
+const TEL_PUCE=TEL_NATIF||/[?&](tel|mobile)=1\b/.test(location.search);
+const CTX_DOUX=TEL_PUCE&&!/[?&]sans=[^&]*ctxdoux/.test(location.search);
+const CTX_RELANCE=CTX_DOUX&&(/[?&]ctxrelance=1\b/.test(location.search)||(function(){try{return (+sessionStorage.ccCtxPerdu||0)>0&&Date.now()-(+sessionStorage.ccCtxT||0)<120000;}catch(e){return false;}})());
+if(CTX_RELANCE)try{window.__ccNote('contexte','relance douce après une coupure de la 3D (n° '+(+sessionStorage.ccCtxPerdu||0)+') : 1 programme en vol, ni film ni chauffe du menu');}catch(e){}
+window.dbgCtx=function(){let n=0,t=0;try{n=+sessionStorage.ccCtxPerdu||0;t=+sessionStorage.ccCtxT||0;}catch(e){}return {doux:CTX_DOUX,relance:CTX_RELANCE,pertes:n,depuis:t?Date.now()-t:null};};
 let renderer9=null;
 try{const m9=/[?&]rendpanne=(\d)\b/.exec(location.search);let k8=0;try{k8=+sessionStorage.ccRendEssai||0;}catch(e){}if(m9&&k8<+m9[1])throw new Error('rendpanne (banc)');
   renderer9=new THREE.WebGLRenderer({antialias:!ALLEGE&&!IS_LOW_END&&MSAA_TOILE,powerPreference:CTX3D_PREF,stencil:CTX3D_POCHOIR,precision:PAL.bT('imgPrec','highp','g')});
@@ -17099,8 +17118,18 @@ renderer.domElement.addEventListener('webglcontextrestored',function(){mgNoteToi
 /* (même passe, intégration) PAS DE RECHARGEMENT EN BOUCLE : si la carte graphique reprend le contexte juste après chaque relance (mémoire
    saturée), le filet relançait toutes les ~20 s sans fin. À la 4e perte de la session (sessionStorage.ccCtxPerdu, compté plus haut), on pose
    l écran « CASH CAR a calé » (window.__crash) : le joueur touche RELANCER quand il veut, sa progression est sauvegardée. */
-renderer.domElement.addEventListener('webglcontextlost',function(){setTimeout(function(){try{if(!document.hidden&&renderer.getContext().isContextLost()){ctxRecharge();}}catch(e){}},5000);},false);
-function ctxRecharge(){let n9=0;try{n9=+sessionStorage.ccCtxPerdu||0;}catch(e){}if(n9>3&&typeof window.__crash==='function')window.__crash((ccCtxEn()?'3D context lost ':'contexte 3D perdu ')+'×'+n9,'');else location.reload();} /* LE rechargement après un contexte 3D perdu, pour les trois chemins : à la 4e perte de la session, l'écran « a calé » au lieu d'une boucle */
+renderer.domElement.addEventListener('webglcontextlost',function(){setTimeout(function(){try{if(!document.hidden&&renderer.getContext().isContextLost()){ctxRecharge();}}catch(e){}},CTX_DOUX?700:5000);},false); /* (2026-12-14, lot 2) au téléphone : 0,7 s (la sauvegarde est écrite à la perte), puis ctxRecharge guette le retour de la 3D — plus 5 s de noir d'office */
+function ctxRecharge(){let n9=0;try{n9=+sessionStorage.ccCtxPerdu||0;}catch(e){}if(n9>3&&typeof window.__crash==='function')window.__crash((ccCtxEn()?'3D context lost ':'contexte 3D perdu ')+'×'+n9,'');else if(CTX_DOUX)ctx3DAttend(function(){location.reload();});else location.reload();}
+/* (2026-12-14, lot 2) LA 3D EST-ELLE REVENUE ? Un contexte d'essai sur une toile de 1 px, rendu aussitôt : vrai s'il s'ouvre, n'est pas perdu et répond (getShaderPrecisionFormat non nul :
+   c'est sur cette lecture que la page rechargée trop tôt tombait). ctx3DAttend rappelle `f` dès que c'est vrai, 8 s au plus (une seule attente à la fois). */
+function ctx3DDispo(){let g=null;try{const c=document.createElement('canvas');c.width=c.height=1;g=c.getContext('webgl2')||c.getContext('webgl');
+    if(!g||g.isContextLost())return false;return !!g.getShaderPrecisionFormat(g.FRAGMENT_SHADER,g.HIGH_FLOAT);}catch(e){return false;}
+  finally{try{if(g){const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}}catch(e){}}}
+let ctxAtt=0;
+function ctx3DAttend(f){if(ctxAtt)return;ctxAtt=1;const t0=performance.now();let n=0;
+  (function essai(){n++;const d=performance.now()-t0,ok=ctx3DDispo();
+    if(ok||d>8000){try{window.__ccNote('contexte','3D '+(ok?'revenue':'toujours absente')+' après '+Math.round(d)+' ms ('+n+' essai'+(n>1?'s':'')+') : relance');}catch(e){}f();return;}
+    setTimeout(essai,400);})();} /* LE rechargement après un contexte 3D perdu, pour les trois chemins : à la 4e perte de la session, l'écran « a calé » au lieu d'une boucle */
 function ccCtxEn(){/* (2026-12-09, passe debug Vercel) la langue comme langAuto du jeu : ccLang seulement s'il vaut fr ou en (un ancien 'zh' n'y compte plus), sinon la 1re langue de l'appareil que le jeu parle, l'anglais à défaut (un appareil allemand puis français jouait en français avec ce texte en anglais) */let l9='';try{l9=localStorage.ccLang||'';}catch(e){}if(l9==='fr'||l9==='en')return l9==='en';try{var L=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];for(var i=0;i<L.length;i++){var k=String(L[i]).toLowerCase().slice(0,2);if(k==='fr')return false;if(k==='en')return true;}}catch(e){}return true;}
 // (2026-09-29, audit de sortie) iOS peut garder le contexte PERDU au retour d'arrière-plan sans jamais le rendre : écran noir pour toujours.
 // Au retour, s'il est encore perdu 1,5 s plus tard, on relance (la sauvegarde a été écrite à la perte).
@@ -17291,12 +17320,9 @@ const kick=new THREE.DirectionalLight(0xff3d9e,.20);kick.position.set(-520,260,4
    Le second contexte (le moteur vif) et celui du podium passent par le même guichet : c'est la même puce.
    L'ordinateur n'est pas touché, même lent (ni l'enveloppe, ni la file : GUI.on est faux, les fonctions du contexte restent celles du navigateur ; voir TEL_PUCE). Sans KHR_parallel_shader_compile : rien non plus.
    `?sans=guichet` : comme avant. `?guichet=N` : N programmes en vol (1 à 8). `dbgGuichet()` : l'état. La boîte noire : ligne « guichet ». */
-/* TEL_PUCE : le vrai téléphone (TEL_NATIF) ou l'ordinateur qui joue le téléphone pour un banc (`?tel=1`) — PAS l'ordinateur lent passé en ALLÉGÉ (POSTE.allege). MESURÉ (outils/banc-demarrage/ordi-sain.cjs, PC à
-   puce intégrée, régime ALLÉGÉ) : Chrome compile pour de bon chaque programme (D3D11), en parallèle quand on les lui donne tous d'un coup ; deux par deux, le menu arrivait à 42 s. Le guichet n'a de sens que là
-   où une question à la puce attend la file : l'iPhone. */
-const TEL_PUCE=TEL_NATIF||/[?&](tel|mobile)=1\b/.test(location.search);
+/* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
 const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
-  K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):2;})(),
+  K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
   E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:250,appris:false,calme:0,pause:0,tQ:0,tFin:0,minuteur:0,dedans:false,
   n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
@@ -63379,7 +63405,7 @@ window.dbgChauffe=function(){return {atelier:!!GAR.chaud,divers:CHAUFFE_R.div,mo
    course part quand tout est prêt — 20 s au plus (MESURÉ à froid : JOUER tapé à 15 s, la chauffe finit vers 27-29 s). Cache chaud ou ordinateur : la chauffe est finie bien avant, rien ne change.
    `?attente=0` : comme avant. `dbgDepart()` : la dernière attente. */
 const DEPART_ATT={n:0,ms:0,sortie:''};
-const SANS_CHAUFFE=/[?&]chauffe=0\b/.test(location.search); /* (2026-11-10, banc du garde de course) `?chauffe=0` : le menu ne chauffe RIEN et le départ n'attend pas — tout naît en course, le pire cas */
+const SANS_CHAUFFE=/[?&]chauffe=0\b/.test(location.search)||CTX_RELANCE; /* (2026-12-14, lot 2) relancé après une coupure de la 3D (CTX_RELANCE, rendu/palier-appareil.js) : le menu ne chauffe rien, chaque programme naît à son heure, en doux */ /* (2026-11-10, banc du garde de course) `?chauffe=0` : le menu ne chauffe RIEN et le départ n'attend pas — tout naît en course, le pire cas */
 function departAttend(G){ /* vrai : cette image, la course ne part pas encore (le voile reste) */
   if(!G||SANS_CHAUFFE||/[?&]attente=0\b/.test(location.search))return false;
   const now=performance.now();if(!G.att0)G.att0=now;
@@ -67064,7 +67090,7 @@ function photoReprend(ck,i,cb,aile,az9,hab){ /* la photo `ck` sera prise quand l
     let pret=true;for(const p of r.P)if(p.program&&(p.__ccAtt===1||!guichetPret(p.program))){pret=false;break;}
     if(!pret)try{lierPret();}catch(e){} /* la liste des attendus de la liaison se vide au passage */
     else if(!guichetPause(500))pret=false; /* prête, mais la puce compile encore : le guichet se tait, on reprend dès que plus rien n'est en vol */
-    if((started&&!gameOver)||!pret||!calme||PHOTO.chaine){setTimeout(essai,150);return;}
+    if((started&&!gameOver)||!pret||!calme||PHOTO.chaine||(CTX_RELANCE&&!guichetRepos())){setTimeout(essai,150);return;} /* (lot 2) relancé après une coupure de la 3D : aucune photo tant que le guichet travaille */
     r.n++;let u;try{u=carPhoto(i,fin,aile,az9,hab,true);}catch(e){fin(null);return;}
     if(u===undefined){r.P=(PHOTO.manque||[]).slice();setTimeout(essai,200);} /* toujours pas prête (un programme de plus est né) : on attend ceux-là */
     try{PHQ.pret=performance.now()+150;}catch(e){}};
@@ -67160,6 +67186,7 @@ function carPhoto(i,cb,aile,az9,hab,rep){ /* (2026-12-14, LE GUICHET DE LA PUCE)
   if(PHOTO.cache[ck]){if(cb)cb(PHOTO.cache[ck]);return PHOTO.cache[ck];}
   if(started&&!gameOver){if(cb)cb(null);return null;}
   if(cb&&PHOTO.att&&PHOTO.att[ck]){PHOTO.att[ck].push(cb);return null;}
+  if(CTX_RELANCE&&GUI.on&&!rep&&!guichetRepos()){PHOTO.manque=[];photoReprend(ck,i,cb,aile,az9,hab);return null;} /* (2026-12-14, lot 2) relancé après une coupure de la 3D : la photo attend que le guichet soit au repos (photoReprend) */
   photoHorsChaine(); /* (2026-11-19, boutiquegel) voir LA BOUTIQUE SANS À-COUPS (boutique.js) */
   const T9=PHOTO.ms={i:i,t0:performance.now()};
   const W=PHOTO_W,H=PHOTO_H,SS=PHOTO_SS,RW=W*SS,RH=H*SS;
@@ -105150,8 +105177,9 @@ const FILMW=(function(){
   const INTRO_DRAIN=(function(){const m=/[?&]introdrain=(\d+)/.exec(location.search);return m?+m[1]:400;})();
   function introPrete(){
     try{
-      if(!chauffeOk)return 'chauffe-intro';
+      if(!chauffeOk&&!CTX_RELANCE)return 'chauffe-intro';
       if(!CHARGEMENT.fini)return 'etapes';
+      if(CTX_RELANCE)return (LIER.dem!==2&&performance.now()<15000)?'lier':''; /* (2026-12-14, lot 2) relancé après une coupure de la 3D : ni film ni chauffe à attendre — la première image du menu liée (15 s au plus), on ouvre */
       if(!(FROID.on&&!FROID.fini)&&(LIER.dem!==2||(LIER.X&&!lierPret())))return 'lier'; /* (2026-12-10, LE FILM LIE LE RESTE, vignette-moteur.js) à froid : la 1re image liée suffit, la puce lie le reste pendant le film */
       if(!(engChaudI>ENGINE_TIERS.length&&(CHAUFFE_R.fait||FROID.lance)))return 'chauffe'; /* à froid : tout LANCÉ (FROID.lance) ; la scène entière passe par la puce au menu */
       if(CHAUFFE_R.ap>=0)return 'tôles';
@@ -105260,7 +105288,8 @@ const FILMW=(function(){
     if(FILM_CH&&FILM_BANQUE){try{if(window.CCSON&&window.CCSON.filmDebut)FC.banque=window.CCSON.filmDebut()?1:0;}catch(e){}} /* (2026-11-15, LE FILM CHARGE LE RESTE) la 2e banque de sons : son fichier est LU ici (l'arrêt d'avant-film, sous le serpent : rien d'autre ne travaille), le film n'aura qu'à relever ses sons, par tranches */
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :
        400-500 ms d'intervalle entre la 1re et la 2e image du film (rendu d'avant : 3 ms ; sans le son : le même), le temps que la file graphique se vide. `?introdrain=0` = sans cet arrêt. */
-    const go=function(){if(INTRO_AP===2&&!touchRetenu)return; /* mode 2 : le film attend le toucher (le clic ou une touche appelle lancer) */
+    const go=function(){if(CTX_RELANCE){try{finRapide();}catch(e){try{secours();}catch(e2){}}return;} /* (2026-12-14, lot 2) relancé après une coupure de la 3D : pas de film, le menu par un fondu court */
+      if(INTRO_AP===2&&!touchRetenu)return; /* mode 2 : le film attend le toucher (le clic ou une touche appelle lancer) */
       if(touchRetenu)lancer(!!(preAC&&preAC.state==='running'));else essaiAuto(0);}; /* (2026-11-09, debug) hors du geste : « avec son » seulement si le contexte tourne vraiment ; sinon le film passe muet et la casse sonne au toucher (son(false)) */
     if(INTRO_DRAIN>0){window.__introCouvre=true;setTimeout(go,INTRO_DRAIN);}else go();
   }

@@ -91,7 +91,7 @@ function MODELE(O) {
   /* le film d'intro est une toile 2D : sur l'iPhone elle passe par la même puce (les 11,3 s de trous du film de b-froid-detail sont hors de tout appel WebGL) — une image qui dessine en 2D compte aussi */
   try { var C2 = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (C2) ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'putImageData', 'fillText', 'strokeText'].forEach(function (m) { var o = C2[m]; if (!o) return; C2[m] = function () { dessine = true; return o.apply(this, arguments); }; }); } catch (e) {}
   /* (lot 2) `perte` : une coupure provoquée `perte` secondes après l'ouverture de la PREMIÈRE page (iOS reprend la puce : mémoire, autre app) */
-  S.perdre = perdre; if (O.perte > 0) { var deja = 0; try { deja = +sessionStorage.getItem('bancPertes') || 0; } catch (e) {} if (!deja) setTimeout(perdre, O.perte * 1000); }
+  S.perdre = perdre; if (O.perte > 0) { var deja = 0; try { deja = +sessionStorage.getItem('bancPertes') || 0; } catch (e) {} if (!deja) setTimeout(function tente() { if (!CTX.length) { setTimeout(tente, 500); return; } perdre(); }, O.perte * 1000); } /* pas avant que le jeu ait ouvert son contexte (une page lente à démarrer : la coupure tombait dans le vide) */
   /* présenter une image dessinée pendant que la puce compile : `present` ms de plus (une fois par image) */
   if (PRESENT > 0) { var raf0 = window.requestAnimationFrame;
     window.requestAnimationFrame = function (f) { return raf0.call(window, function (t) { try { return f(t); } finally { if (dessine) { dessine = false; var n = pn(); if (!perdu && n < fin) { var c = Math.min(fin, n + PRESENT); while (pn() < c) {} S.presentMs += pn() - n; S.presentN++; } } } }); }; }
