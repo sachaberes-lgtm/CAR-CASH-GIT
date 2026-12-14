@@ -1,0 +1,109 @@
+# 1759-chaud1 · v1759 · chaud · 14:43:42 · qs 
+SDEM {"ev":"page","t":145,"eco":1,"app":"iPhone14,2","origine":1797255824672,"url":"?sondedem=1"}
+SDEM {"ev":"phase","de":"","a":"script","t":544,"eco":1}
+SDEM {"ev":"trou","t":145,"d":399,"js":0,"p":"script","g":{}}
+SDEM {"ev":"phase","de":"script","a":"serpent","t":3630,"eco":1}
+SDEM {"ev":"trou","t":544,"d":3086,"js":1,"p":"serpent","g":{"2d.getImageData":[19,4],"2d.putImageData":[7,8],"texImage2D":[6,11]}}
+SDEM {"ev":"trou","t":3630,"d":5830,"js":46,"p":"serpent","g":{"2d.putImageData":[1832,70],"2d.drawImage":[8,716]}}
+SDEM {"ev":"note","t":3633,"g":"gel","m":"3.1 s"}
+SDEM {"ev":"note","t":3634,"g":"serpent","m":"0.5 s : trou 3084 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"DOMContentLoaded","t":10245}
+SDEM {"ev":"ressources","R":[]}
+SDEM {"ev":"trou","t":9460,"d":793,"js":163,"p":"serpent","g":{"2d.drawImage":[202,4]}}
+SDEM {"ev":"trou","t":10253,"d":375,"js":32,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":9461,"g":"gel","m":"5.8 s"}
+SDEM {"ev":"note","t":9462,"g":"serpent","m":"3.6 s : trou 5832 ms · JS minuteur chauffe 2396 + minuteur irPret 96 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":9891,"g":"attente","m":"mode 1 · attend « etapes » à 9.9 s"}
+SDEM {"ev":"note","t":9981,"g":"chargement","m":"jeu fichier · origine→DCL ? ms · origine→prêt 3511 ms · DCL→prêt ? ms · jeu.js : aucune entrée resource"}
+SDEM {"ev":"note","t":10245,"g":"contexte","m":"page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 22 s"}
+SDEM {"ev":"note","t":10255,"g":"serpent","m":"9.5 s : trou 794 ms · JS image loop 160 + étape piste 157 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":11070,"d":98,"js":29,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":10541,"g":"chargement","m":"coup de l'appui pré-rendu en 4450 ms (6.0 s)"}
+SDEM {"ev":"note","t":10629,"g":"serpent","m":"10.3 s : trou 375 ms · JS - · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":11408,"d":294,"js":283,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":11782,"d":230,"js":29,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":12012,"d":82,"js":31,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":11703,"g":"serpent","m":"11.4 s : trou 295 ms · JS étape piste 282 + image loop 282 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":12013,"g":"serpent","m":"11.8 s : trou 230 ms · JS minuteur fruitsChauffe 166 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":12832,"d":262,"js":127,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":13094,"d":88,"js":32,"p":"serpent","g":{"texImage2D":[16,1]}}
+SDEM {"ev":"trou","t":13241,"d":127,"js":82,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":13368,"d":108,"js":4,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":13554,"d":116,"js":68,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":13096,"g":"serpent","m":"12.8 s : trou 262 ms · JS étape piste 127 + image loop 127 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":13369,"g":"serpent","m":"13.2 s : trou 127 ms · JS étape piste 82 + image loop 82 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":13716,"d":375,"js":30,"p":"serpent","g":{"texImage2D":[29,2]}}
+SDEM {"ev":"trou","t":14149,"d":397,"js":139,"p":"serpent","g":{"texImage2D":[138,9]}}
+SDEM {"ev":"note","t":14092,"g":"serpent","m":"13.7 s : trou 375 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":14872,"d":86,"js":78,"p":"serpent","g":{}}
+SDEM {"ev":"bilan","q":"en cours","t":15147,"H":{"script":{"n":1,"ms":399,"i":[0,0,0,0,0,1],"pire":399},"serpent":{"n":62,"ms":14581,"i":[1,8,22,20,5,6],"pire":5830}},"gl":{"2d.drawImage":[210,759,73],"2d.getImageData":[19,4,10],"2d.putImageData":[1840,79,1825],"texImage2D":[389,67,116],"getProgramParameter":[14,541,1]},"progs":0}
+SDEM {"ev":"note","t":14547,"g":"serpent","m":"14.1 s : trou 397 ms · JS étape textures 139 + image loop 139 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":14959,"g":"attente","m":"mode 1 · attend « lier » à 15 s"}
+SDEM {"ev":"trou","t":15889,"d":156,"js":2,"p":"serpent","g":{"getProgramParameter":[2,77]}}
+SDEM {"ev":"trou","t":16045,"d":248,"js":2,"p":"serpent","g":{"getProgramParameter":[2,77]}}
+SDEM {"ev":"trou","t":16293,"d":177,"js":4,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":16047,"g":"serpent","m":"15.9 s : trou 156 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"note","t":16295,"g":"serpent","m":"16 s : trou 248 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":16470,"d":4027,"js":3960,"p":"serpent","g":{"getProgramParameter":[3396,261],"bufferData":[229,1488],"texImage2D":[91,9]}}
+SDEM {"ev":"trou","t":20535,"d":111,"js":70,"p":"serpent","g":{"texImage2D":[64,2]}}
+SDEM {"ev":"trou","t":20646,"d":86,"js":42,"p":"serpent","g":{"texImage2D":[40,1]}}
+SDEM {"ev":"trou","t":20799,"d":163,"js":34,"p":"serpent","g":{"texImage2D":[16,1],"2d.putImageData":[9,1],"getProgramParameter":[2,75]}}
+SDEM {"ev":"note","t":16471,"g":"serpent","m":"16.3 s : trou 177 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"note","t":20456,"g":"attente","m":"mode 1 · attend « chauffe » à 20.5 s"}
+SDEM {"ev":"note","t":20499,"g":"gel","m":"4 s"}
+SDEM {"ev":"note","t":20499,"g":"serpent","m":"16.5 s : trou 4027 ms · JS image loop 3959 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":20964,"g":"serpent","m":"20.8 s : trou 163 ms · JS minuteur function(){try{nuagesTerre();if(render 123 · GL - · fil libre"}
+SDEM {"ev":"trou","t":20962,"d":369,"js":121,"p":"serpent","g":{"2d.getImageData":[112,1],"2d.putImageData":[36,1],"getProgramParameter":[3,166]}}
+SDEM {"ev":"trou","t":21331,"d":155,"js":42,"p":"serpent","g":{"getProgramParameter":[2,170]}}
+SDEM {"ev":"trou","t":21486,"d":119,"js":84,"p":"serpent","g":{"getProgramParameter":[2,83]}}
+SDEM {"ev":"note","t":21332,"g":"serpent","m":"21 s : trou 369 ms · JS minuteur terre 125 + minuteur function(){try{nuagesTerre();if(render 123 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":21488,"g":"serpent","m":"21.3 s : trou 155 ms · JS minuteur terre 79 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":21857,"d":138,"js":68,"p":"serpent","g":{"getProgramParameter":[6,274]}}
+SDEM {"ev":"trou","t":22143,"d":241,"js":204,"p":"serpent","g":{"texImage2D":[134,9],"getProgramParameter":[5,206]}}
+SDEM {"ev":"note","t":21996,"g":"serpent","m":"21.9 s : trou 138 ms · JS image loop 68 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":22385,"g":"serpent","m":"22.1 s : trou 241 ms · JS image loop 203 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":22384,"d":5761,"js":5680,"p":"serpent","g":{"getProgramParameter":[5672,422]}}
+SDEM {"ev":"note","t":28094,"g":"attente","m":"mode 1 · attend « chauffe » à 28.1 s"}
+SDEM {"ev":"trou","t":28317,"d":686,"js":601,"p":"serpent","g":{"2d.putImageData":[248,18],"getProgramParameter":[3,103]}}
+SDEM {"ev":"trou","t":29003,"d":134,"js":102,"p":"serpent","g":{"getProgramParameter":[3,107]}}
+SDEM {"ev":"trou","t":29137,"d":147,"js":58,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":29435,"d":81,"js":31,"p":"serpent","g":{"getProgramParameter":[3,108]}}
+SDEM {"ev":"trou","t":29587,"d":107,"js":81,"p":"serpent","g":{"getProgramParameter":[2,108]}}
+SDEM {"ev":"trou","t":29694,"d":84,"js":41,"p":"serpent","g":{"getProgramParameter":[2,108]}}
+SDEM {"ev":"trou","t":29778,"d":99,"js":61,"p":"serpent","g":{"getProgramParameter":[2,109]}}
+SDEM {"ev":"trou","t":29877,"d":110,"js":51,"p":"serpent","g":{"getProgramParameter":[2,109]}}
+SDEM {"ev":"trou","t":30050,"d":331,"js":61,"p":"serpent","g":{"getProgramParameter":[3,218]}}
+SDEM {"ev":"bilan","q":"en cours","t":30408,"H":{"script":{"n":1,"ms":399,"i":[0,0,0,0,0,1],"pire":399},"serpent":{"n":119,"ms":29837,"i":[3,17,28,44,16,11],"pire":5830}},"gl":{"2d.drawImage":[210,759,73],"2d.getImageData":[131,5,112],"2d.putImageData":[2133,99,1825],"texImage2D":[783,93,116],"getProgramParameter":[9213,7640,5663],"bufferData":[231,1625,33]},"progs":0}
+SDEM {"ev":"trou","t":30381,"d":115,"js":3,"p":"serpent","g":{}}
+SDEM {"ev":"phase","de":"serpent","a":"film","t":30873,"th":2,"eco":1}
+SDEM {"ev":"note","t":30128,"g":"natif","m":"processus→vue 1332 ms · vue→page 610 ms (processus→lancé 217, lancé→web 156, web→prête 425, prête→vue 534)"}
+SDEM {"ev":"note","t":30129,"g":"chargement","m":"mode 1 · PLAFOND 30 s, manque « chauffe » · prêt en 30.1 s : lier 0 ms, chauffe 3 ms, photos 3 restantes, étapes 55 · FROID 353 ms/programme, reste 43.8 s au film · libérés : etapes 15, lier 16.4 · programmes 152"}
+SDEM {"ev":"trou","t":31496,"d":126,"js":0,"p":"film","g":{"texImage2D":[32,2],"2d.putImageData":[31,2]}}
+SDEM {"ev":"trou","t":32160,"d":92,"js":1,"p":"film","g":{}}
+SDEM {"ev":"note","t":32291,"g":"serpent","m":"fin du guet à 32.3 s : 25 trou(s) > 120 ms, le pire 5832 ms · créations : #renderer 28 ms à 1.9 s · #clear-1er 0 ms à 1.9 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 3.3 s · son 46 ms à 30.8 s · #paint first-contentful-paint à 0.55 s"}
+SDEM {"ev":"trou","t":37957,"d":1612,"js":1514,"p":"film","g":{"getProgramParameter":[948,314],"texImage2D":[106,36],"2d.putImageData":[15,5],"2d.getImageData":[11,3],"bufferData":[8,173],"getActiveUniform":[2,1061]}}
+SDEM {"ev":"trou","t":39569,"d":235,"js":36,"p":"film","g":{"2d.drawImage":[3,1259]}}
+SDEM {"ev":"phase","de":"film","a":"boule","t":39893,"th":2,"eco":1}
+SDEM {"ev":"boule prête","t":40129}
+SDEM {"ev":"note","t":39880,"g":"intro","m":"mode 1 · à la boule prête : 208 images, pire 1611 ms, images > 20 ms : 200 (0.8s 35 (rendu d'avant 0) · 0.9s 47 (rendu d'avant 0) · 0.9s 42 (rendu d'avant 1) · 1.0s 29 (rendu d'avant 0) · 1.0s 33 (rendu d'avant 1) · 1.0s 41 (rendu d'avant 1"}
+SDEM {"ev":"cc:revele","t":45038}
+SDEM {"ev":"phase","de":"boule","a":"menu","t":45057,"th":2,"eco":1}
+SDEM {"ev":"bilan","q":"en cours","t":45406,"H":{"script":{"n":1,"ms":399,"i":[0,0,0,0,0,1],"pire":399},"serpent":{"n":128,"ms":30263,"i":[6,19,29,46,17,11],"pire":5830},"film":{"n":209,"ms":9070,"i":[8,180,9,9,2,1],"pire":1612},"boule":{"n":155,"ms":5157,"i":[3,147,3,2,0,0],"pire":67},"menu":{"n":10,"ms":364,"i":[0,7,3,0,0,0],"pire":50}},"gl":{"2d.drawImage":[354,56180,73],"2d.getImageData":[142,8,112],"2d.putImageData":[2187,107,1825],"texImage2D":[939,142,116],"getProgramParameter":[10170,7987,5663],"bufferData":[241,1817,33]},"progs":0}
+SDEM {"ev":"note","t":44974,"g":"intro","m":"mode 1 · à l'ouverture du menu : 361 images, pire 1611 ms, images > 20 ms : 350 (0.8s 35 (rendu d'avant 0) · 0.9s 47 (rendu d'avant 0) · 0.9s 42 (rendu d'avant 1) · 1.0s 29 (rendu d'avant 0) · 1.0s 33 (rendu d'avant 1) · 1.0s 41 (rendu d'av"}
+SDEM {"ev":"note","t":44975,"g":"chargement2","m":"film parti à 30.8 s · restait rien+banque2 · tout prêt 30.8 · boule prête 39.9, toucher 40.8 · images 361 : >20 ms 350 (noir 19), >34 ms 28 (noir 7), pire 1611 · éco 1, thermique 2, branché en charge · gab menu · banque2 finie"}
+SDEM {"ev":"trou","t":46069,"d":536,"js":481,"p":"menu","g":{"getProgramParameter":[462,15]}}
+SDEM {"ev":"trou","t":46605,"d":158,"js":73,"p":"menu","g":{"texImage2D":[55,1],"getProgramParameter":[5,3]}}
+SDEM {"ev":"trou","t":46763,"d":271,"js":172,"p":"menu","g":{"getProgramParameter":[155,13]}}
+SDEM {"ev":"trou","t":47034,"d":467,"js":284,"p":"menu","g":{"getProgramParameter":[261,6],"getUniformLocation":[2,138]}}
+SDEM {"ev":"trou","t":47501,"d":129,"js":117,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":47630,"d":87,"js":11,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":47717,"d":139,"js":80,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":47856,"d":93,"js":25,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":47949,"d":154,"js":96,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":48103,"d":82,"js":15,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":48247,"d":120,"js":84,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":48433,"d":113,"js":84,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":48624,"d":144,"js":56,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":48768,"d":86,"js":16,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":48854,"d":87,"js":77,"p":"menu","g":{}}
+SDEM {"ev":"trou","t":49700,"d":99,"js":46,"p":"menu","g":{}}

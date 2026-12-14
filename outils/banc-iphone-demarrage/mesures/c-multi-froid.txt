@@ -1,0 +1,297 @@
+# c-multi-froid · v1759c · froid · 15:33:49 · qs &essai=1&bots=7&carte=nuages&sdmulti=1&sdfin=160000
+SDEM {"ev":"page","t":99,"eco":0,"app":"iPhone14,2","origine":1797258830981,"url":"?sondedem=1&essai=1&bots=7&carte=nuages&sdmulti=1&sdfin=160000"}
+SDEM {"ev":"phase","de":"","a":"script","t":371,"eco":0}
+SDEM {"ev":"trou","t":99,"d":272,"js":0,"p":"script","g":{}}
+SDEM {"ev":"bloc","t":2307,"d":101,"n":"texImage2D","p":"script","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < @jeu.a299261a29.js:49299:25 < global code@jeu.a299261a29.js:100071:3"}
+SDEM {"ev":"phase","de":"script","a":"serpent","t":3127,"eco":0}
+SDEM {"ev":"trou","t":371,"d":2756,"js":0,"p":"serpent","g":{"2d.getImageData":[356,4],"texImage2D":[102,11],"2d.putImageData":[9,8]}}
+SDEM {"ev":"DOMContentLoaded","t":5406}
+SDEM {"ev":"ressources","R":[]}
+SDEM {"ev":"trou","t":3127,"d":5385,"js":31,"p":"serpent","g":{"2d.putImageData":[1696,70],"2d.drawImage":[190,720]}}
+SDEM {"ev":"note","t":1690,"g":"profil","m":"chargement · classe 1 (famille B) · BASSE → N1 (statique N2) · 30 i/s · DPR 1.5 · 0.74 Mpx · modèle iPhone14,2"}
+SDEM {"ev":"note","t":1694,"g":"profil","m":"ombre : PCF9"}
+SDEM {"ev":"note","t":2826,"g":"profil","m":"pilote : N1 → N2 (menu) · classe 1 (famille B) · BASSE → N2 (statique N2) · 30 i/s · DPR 1.5 · 0.74 Mpx · ombre PCF9 · modèle iPhone14,2"}
+SDEM {"ev":"note","t":2828,"g":"pilote","m":"K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th -1 éco 0 br 0 · menu"}
+SDEM {"ev":"note","t":2828,"g":"pilote","m":"chargement · N1 → N2 K0 · iPhone14,2|B0E0T-1 · source table · plafond AUTO"}
+SDEM {"ev":"note","t":2863,"g":"chargement","m":"introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 1"}
+SDEM {"ev":"note","t":3129,"g":"gel","m":"2.8 s"}
+SDEM {"ev":"note","t":3130,"g":"serpent","m":"0.4 s : trou 2755 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":8512,"d":1150,"js":187,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":9662,"d":256,"js":43,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":9918,"d":98,"js":30,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":10016,"d":215,"js":36,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":8514,"g":"gel","m":"5.4 s"}
+SDEM {"ev":"note","t":8514,"g":"serpent","m":"3.1 s : trou 5381 ms · JS minuteur chauffe 1918 + minuteur irPret 60 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":9263,"g":"attente","m":"mode 1 · attend « etapes » à 9.3 s"}
+SDEM {"ev":"note","t":9265,"g":"chargement","m":"jeu fichier · origine→DCL 5406 ms · origine→prêt 3037 ms · DCL→prêt -2369 ms · jeu.js : aucune entrée resource"}
+SDEM {"ev":"note","t":9663,"g":"gel","m":"1.2 s"}
+SDEM {"ev":"note","t":9663,"g":"serpent","m":"8.5 s : trou 1156 ms · JS étape piste 185 + image loop 185 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":9919,"g":"serpent","m":"9.7 s : trou 256 ms · JS - · GL - · fil bloqué"}
+SDEM {"ev":"note","t":10062,"g":"chargement","m":"coup de l'appui pré-rendu en 4747 ms (6.0 s)"}
+SDEM {"ev":"note","t":10233,"g":"serpent","m":"10 s : trou 215 ms · JS - · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":10905,"d":409,"js":337,"p":"serpent","g":{"2d.putImageData":[4,1]}}
+SDEM {"ev":"trou","t":11314,"d":116,"js":34,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":11430,"d":293,"js":34,"p":"serpent","g":{"liens":[102,51]}}
+SDEM {"ev":"note","t":11315,"g":"serpent","m":"10.9 s : trou 408 ms · JS étape piste 337 + image loop 337 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":11724,"g":"serpent","m":"11.4 s : trou 294 ms · JS minuteur fruitsChauffe 216 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":11723,"d":342,"js":30,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":12065,"d":88,"js":28,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":12153,"d":218,"js":31,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":12371,"d":91,"js":40,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":12537,"d":100,"js":31,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":12066,"g":"serpent","m":"11.7 s : trou 342 ms · JS minuteur fruitsChauffe 216 · GL - · fil libre"}
+SDEM {"ev":"note","t":12372,"g":"serpent","m":"12.2 s : trou 218 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":12871,"d":87,"js":30,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":13305,"d":324,"js":151,"p":"serpent","g":{"liens":[2,1]}}
+SDEM {"ev":"trou","t":13629,"d":170,"js":37,"p":"serpent","g":{"texImage2D":[18,1]}}
+SDEM {"ev":"trou","t":13799,"d":273,"js":40,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":13630,"g":"serpent","m":"13.3 s : trou 324 ms · JS étape piste 151 + image loop 151 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":13800,"g":"serpent","m":"13.6 s : trou 170 ms · JS - · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":14072,"d":176,"js":131,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":14364,"d":201,"js":82,"p":"serpent","g":{}}
+SDEM {"ev":"bloc","t":14588,"d":111,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < @jeu.a299261a29.js:48873:10 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTick@jeu.a299261a29.js:48892:16 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"note","t":14073,"g":"serpent","m":"13.8 s : trou 273 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"note","t":14249,"g":"serpent","m":"14.1 s : trou 176 ms · JS étape piste 129 + image loop 129 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":14326,"g":"attente","m":"mode 1 · attend « etapes » à 14.3 s"}
+SDEM {"ev":"bilan","q":"en cours","t":15101,"H":{"script":{"n":1,"ms":272,"i":[0,0,0,0,1,0],"pire":272},"serpent":{"n":48,"ms":14194,"i":[0,5,12,16,9,6],"pire":5385}},"gl":{"2d.drawImage":[191,759,65],"2d.getImageData":[356,4,303],"2d.putImageData":[1709,79,1691],"texImage2D":[231,13,111],"liens":[260,52,0]},"progs":0}
+SDEM {"ev":"trou","t":14565,"d":860,"js":135,"p":"serpent","g":{"texImage2D":[111,1]}}
+SDEM {"ev":"trou","t":15493,"d":123,"js":36,"p":"serpent","g":{"texImage2D":[35,3]}}
+SDEM {"ev":"note","t":14566,"g":"serpent","m":"14.4 s : trou 201 ms · JS étape caisse 81 + image loop 81 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":15682,"d":131,"js":36,"p":"serpent","g":{"texImage2D":[35,3]}}
+SDEM {"ev":"trou","t":15868,"d":121,"js":52,"p":"serpent","g":{"texImage2D":[50,3]}}
+SDEM {"ev":"trou","t":15989,"d":120,"js":66,"p":"serpent","g":{"texImage2D":[64,2]}}
+SDEM {"ev":"trou","t":16109,"d":111,"js":69,"p":"serpent","g":{"texImage2D":[66,5]}}
+SDEM {"ev":"bloc","t":16221,"d":74,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTick@jeu.a299261a29.js:48892:16 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"note","t":15427,"g":"serpent","m":"14.6 s : trou 860 ms · JS étape textures 134 + image loop 134 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":15617,"g":"serpent","m":"15.5 s : trou 124 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"note","t":15814,"g":"serpent","m":"15.7 s : trou 130 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"note","t":15990,"g":"serpent","m":"15.9 s : trou 121 ms · JS étape textures 52 + image loop 52 · GL - · fil libre"}
+SDEM {"ev":"trou","t":16220,"d":942,"js":76,"p":"serpent","g":{"texImage2D":[74,1]}}
+SDEM {"ev":"bloc","t":17167,"d":79,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTick@jeu.a299261a29.js:48892:16 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"trou","t":17162,"d":376,"js":84,"p":"serpent","g":{"texImage2D":[79,1]}}
+SDEM {"ev":"note","t":17164,"g":"serpent","m":"16.2 s : trou 942 ms · JS étape textures 75 + image loop 75 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":17538,"d":584,"js":58,"p":"serpent","g":{"texImage2D":[56,1]}}
+SDEM {"ev":"bloc","t":18195,"d":63,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":18306,"d":166,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":18473,"d":172,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":18647,"d":1670,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":20329,"d":374,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":20704,"d":528,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":21233,"d":873,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":22127,"d":102,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":22230,"d":90,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":22321,"d":336,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314814 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":22659,"d":85,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":22746,"d":92,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:359479 < chargeTexturesG@jeu.a299261a29.js:48887:45 < suite@jeu.a299261a29.js:48871:94 < chargementPas@jeu.a299261a29.js:48862:38 < chargementTout@jeu.a299261a29.js:48889:64 < chargementTick@jeu.a299261a29.js:48891:81 < loop@jeu.a299261a29.js:86657:20 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"trou","t":18190,"d":5306,"js":4778,"p":"serpent","g":{"texImage2D":[4627,30],"liens":[98,49]}}
+SDEM {"ev":"note","t":22992,"g":"attente","m":"mode 1 · attend « lier » à 23 s"}
+SDEM {"ev":"trou","t":23496,"d":267,"js":24,"p":"serpent","g":{"getProgramParameter":[16,110],"gpp.LINK_STATUS":[10,9],"gpp.COMPLETION":[6,101]}}
+SDEM {"ev":"trou","t":23763,"d":591,"js":52,"p":"serpent","g":{"getProgramParameter":[50,92],"gpp.COMPLETION":[50,92]}}
+SDEM {"ev":"note","t":23498,"g":"gel","m":"5.3 s"}
+SDEM {"ev":"trou","t":24354,"d":640,"js":34,"p":"serpent","g":{"getProgramParameter":[32,92],"gpp.COMPLETION":[32,92]}}
+SDEM {"ev":"bloc","t":25521,"d":109,"n":"bufferData","p":"serpent","st":"@three.min.js:6:122340 < update@three.min.js:6:122917 < update@three.min.js:6:253115 < update@three.min.js:6:255904 < At@three.min.js:6:346789 < At@three.min.js:6:347040 < @three.min.js:6:354574 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":28904,"d":196,"n":"bufferData","p":"serpent","st":"@three.min.js:6:122340 < update@three.min.js:6:122917 < update@three.min.js:6:256075 < At@three.min.js:6:346789 < At@three.min.js:6:347040 < At@three.min.js:6:347040 < @three.min.js:6:354574 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":29165,"d":1684,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":30865,"d":90,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:320985 < ir@three.min.js:6:259915 < @three.min.js:6:263946 < It@three.min.js:6:352986 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":30958,"d":4091,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":35053,"d":130,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:320985 < ir@three.min.js:6:259915 < @three.min.js:6:263946 < It@three.min.js:6:352986 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":35190,"d":1531,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":36778,"d":1801,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":38601,"d":137,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":38770,"d":133,"n":"COMPLETION","p":"serpent","st":"lierPret0@jeu.a299261a29.js:48507:45 < lierPret@jeu.a299261a29.js:48484:54 < froidReste@jeu.a299261a29.js:48676:27 < froidFilm@jeu.a299261a29.js:48682:36 < introPartir@jeu.a299261a29.js:90418:66 < introPoll@jeu.a299261a29.js:90432:52 < @:2177:54"}
+SDEM {"ev":"bilan","q":"en cours","t":39447,"H":{"script":{"n":1,"ms":272,"i":[0,0,0,0,1,0],"pire":272},"serpent":{"n":65,"ms":24623,"i":[0,5,12,20,15,13],"pire":5385}},"gl":{"2d.drawImage":[191,759,65],"2d.getImageData":[356,4,303],"2d.putImageData":[1709,79,1691],"texImage2D":[5753,74,1670],"liens":[505,101,0],"getProgramParameter":[9501,658,4091],"gpp.COMPLETION":[241,623,133],"gpp.LINK_STATUS":[12,19,10],"bufferData":[500,1434,196],"gpp.UNIFORMES":[9245,8,4091]},"progs":0}
+SDEM {"ev":"trou","t":24994,"d":14454,"js":13748,"p":"serpent","g":{"getProgramParameter":[9403,364],"gpp.UNIFORMES":[9245,8],"bufferData":[500,1434],"texImage2D":[287,7],"gpp.COMPLETION":[153,338],"gpp.ATTRIBUTS":[3,8]}}
+SDEM {"ev":"trou","t":39448,"d":416,"js":6,"p":"serpent","g":{}}
+SDEM {"ev":"phase","de":"serpent","a":"film","t":39998,"th":2,"eco":0}
+SDEM {"ev":"trou","t":39864,"d":134,"js":3,"p":"film","g":{}}
+SDEM {"ev":"note","t":38912,"g":"natif","m":"processus→vue 1235 ms · vue→page 193 ms (processus→lancé 445, lancé→web 112, web→prête 252, prête→vue 426)"}
+SDEM {"ev":"note","t":38913,"g":"chargement","m":"mode 1 · PLAFOND 30 s, manque « chauffe » · prêt en 38.9 s : lier 0 ms, chauffe 13688 ms, photos 3 restantes, étapes 75 · FROID 216 ms/programme, reste 17.7 s au film · libérés : etapes 23, lier 24.5 · programmes 101"}
+SDEM {"ev":"note","t":39449,"g":"gel","m":"14.5 s"}
+SDEM {"ev":"trou","t":40074,"d":112,"js":6,"p":"film","g":{}}
+SDEM {"ev":"trou","t":40186,"d":83,"js":5,"p":"film","g":{}}
+SDEM {"ev":"trou","t":40269,"d":83,"js":4,"p":"film","g":{}}
+SDEM {"ev":"trou","t":41868,"d":107,"js":1,"p":"film","g":{}}
+SDEM {"ev":"note","t":41345,"g":"serpent","m":"fin du guet à 41.3 s : 28 trou(s) > 120 ms, le pire 14454 ms · créations : #renderer 52 ms à 1.6 s · #clear-1er 0 ms à 1.7 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 2.9 s · son 96 ms à 39.9 s · #paint first-contentful-paint à 0.37 s"}
+SDEM {"ev":"trou","t":42102,"d":276,"js":1,"p":"film","g":{}}
+SDEM {"ev":"trou","t":42825,"d":96,"js":0,"p":"film","g":{}}
+SDEM {"ev":"trou","t":42956,"d":99,"js":1,"p":"film","g":{}}
+SDEM {"ev":"trou","t":43055,"d":86,"js":1,"p":"film","g":{}}
+SDEM {"ev":"trou","t":43141,"d":111,"js":0,"p":"film","g":{}}
+SDEM {"ev":"trou","t":43252,"d":84,"js":1,"p":"film","g":{}}
+SDEM {"ev":"trou","t":43336,"d":91,"js":1,"p":"film","g":{}}
+SDEM {"ev":"trou","t":43427,"d":100,"js":1,"p":"film","g":{}}
+SDEM {"ev":"trou","t":43527,"d":101,"js":4,"p":"film","g":{}}
+SDEM {"ev":"trou","t":43939,"d":97,"js":1,"p":"film","g":{}}
+SDEM {"ev":"trou","t":44628,"d":86,"js":3,"p":"film","g":{}}
+SDEM {"ev":"trou","t":45100,"d":248,"js":3,"p":"film","g":{}}
+SDEM {"ev":"trou","t":46717,"d":87,"js":5,"p":"film","g":{}}
+SDEM {"ev":"trou","t":47044,"d":93,"js":13,"p":"film","g":{"getProgramParameter":[4,82],"gpp.COMPLETION":[4,82]}}
+SDEM {"ev":"trou","t":48063,"d":313,"js":6,"p":"film","g":{"2d.drawImage":[2,525]}}
+SDEM {"ev":"trou","t":49155,"d":108,"js":7,"p":"film","g":{"2d.drawImage":[3,525]}}
+SDEM {"ev":"trou","t":50033,"d":99,"js":10,"p":"film","g":{"gpp.COMPLETION":[4,80],"getProgramParameter":[3,80]}}
+SDEM {"ev":"trou","t":51089,"d":228,"js":6,"p":"film","g":{"2d.drawImage":[2,525]}}
+SDEM {"ev":"trou","t":53481,"d":86,"js":6,"p":"film","g":{"2d.drawImage":[2,525]}}
+SDEM {"ev":"trou","t":53950,"d":103,"js":6,"p":"film","g":{}}
+SDEM {"ev":"trou","t":54106,"d":248,"js":9,"p":"film","g":{"2d.drawImage":[5,525]}}
+SDEM {"ev":"bilan","q":"en cours","t":54446,"H":{"script":{"n":1,"ms":272,"i":[0,0,0,0,1,0],"pire":272},"serpent":{"n":67,"ms":39493,"i":[0,5,12,20,15,15],"pire":14454},"film":{"n":265,"ms":14537,"i":[9,47,101,100,7,1],"pire":313}},"gl":{"2d.drawImage":[590,95950,65],"2d.getImageData":[356,4,303],"2d.putImageData":[1709,79,1691],"texImage2D":[5753,74,1670],"liens":[505,101,0],"getProgramParameter":[9606,3140,4091],"gpp.COMPLETION":[346,3102,133],"gpp.LINK_STATUS":[13,22,10],"bufferData":[500,1434,196],"gpp.UNIFORMES":[9245,8,4091]},"progs":0}
+SDEM {"ev":"trou","t":54612,"d":85,"js":8,"p":"film","g":{"2d.drawImage":[3,525]}}
+SDEM {"ev":"trou","t":54971,"d":110,"js":6,"p":"film","g":{}}
+SDEM {"ev":"trou","t":55225,"d":130,"js":6,"p":"film","g":{"2d.drawImage":[2,525]}}
+SDEM {"ev":"trou","t":56141,"d":92,"js":7,"p":"film","g":{"2d.drawImage":[2,525]}}
+SDEM {"ev":"trou","t":58726,"d":186,"js":10,"p":"film","g":{"getProgramParameter":[2,79],"gpp.COMPLETION":[2,79],"2d.drawImage":[2,525]}}
+SDEM {"ev":"trou","t":59609,"d":84,"js":10,"p":"film","g":{"getProgramParameter":[4,79],"gpp.COMPLETION":[4,79],"2d.drawImage":[3,525]}}
+SDEM {"ev":"phase","de":"film","a":"boule","t":60147,"th":2,"eco":0}
+SDEM {"ev":"boule prête","t":60345}
+SDEM {"ev":"trou","t":60825,"d":120,"js":3,"p":"boule","g":{"2d.drawImage":[2,525]}}
+SDEM {"ev":"note","t":60084,"g":"intro","m":"mode 1 · à la boule prête : 380 images, pire 314 ms, images > 20 ms : 359 (0.9s 48 (rendu d'avant 2) · 0.9s 61 (rendu d'avant 2) · 1.0s 46 (rendu d'avant 0) · 1.0s 57 (rendu d'avant 1) · 1.1s 71 (rendu d'avant 1) · 1.1s 41 (rendu d'avant 1)"}
+SDEM {"ev":"trou","t":61407,"d":114,"js":5,"p":"boule","g":{}}
+SDEM {"ev":"trou","t":63944,"d":83,"js":4,"p":"boule","g":{}}
+SDEM {"ev":"bloc","t":65241,"d":5449,"n":"COMPLETION","p":"boule","st":"lierPret0@jeu.a299261a29.js:48507:45 < lierPret@jeu.a299261a29.js:48484:54 < lierScene@jeu.a299261a29.js:48549:11 < @jeu.a299261a29.js:48468:44 < cielChauffe@jeu.a299261a29.js:49078:119 < lierDemarrage@jeu.a299261a29.js:48545:138 < loop@jeu.a299261a29.js:86659:19 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":70697,"d":2108,"n":"COMPLETION","p":"boule","st":"lierPret0@jeu.a299261a29.js:48507:45 < lierPret@jeu.a299261a29.js:48484:54 < lierScene@jeu.a299261a29.js:48549:11 < @jeu.a299261a29.js:48468:44 < cielChauffe@jeu.a299261a29.js:49078:119 < lierDemarrage@jeu.a299261a29.js:48545:138 < loop@jeu.a299261a29.js:86659:19 < @natif.js:524:140"}
+SDEM {"ev":"cc:revele","t":74144}
+SDEM {"ev":"bilan","q":"en cours","t":74155,"H":{"script":{"n":1,"ms":272,"i":[0,0,0,0,1,0],"pire":272},"serpent":{"n":67,"ms":39493,"i":[0,5,12,20,15,15],"pire":14454},"film":{"n":381,"ms":20218,"i":[20,67,147,137,9,1],"pire":313},"boule":{"n":131,"ms":5114,"i":[4,60,52,13,2,0],"pire":120}},"gl":{"2d.drawImage":[875,167348,65],"2d.getImageData":[622,7,303],"2d.putImageData":[1709,79,1691],"texImage2D":[5753,74,1670],"liens":[560,112,0],"getProgramParameter":[17302,5960,5449],"gpp.COMPLETION":[8043,5909,5449],"gpp.LINK_STATUS":[14,33,10],"bufferData":[500,1435,196],"gpp.UNIFORMES":[9245,9,4091]},"progs":0}
+SDEM {"ev":"note","t":65190,"g":"intro","m":"mode 1 · à l'ouverture du menu : 510 images, pire 314 ms, images > 20 ms : 485 (0.9s 48 (rendu d'avant 2) · 0.9s 61 (rendu d'avant 2) · 1.0s 46 (rendu d'avant 0) · 1.0s 57 (rendu d'avant 1) · 1.1s 71 (rendu d'avant 1) · 1.1s 41 (rendu d'ava"}
+SDEM {"ev":"note","t":65192,"g":"chargement2","m":"film parti à 39.9 s · restait rien+banque2 · tout prêt 39.9 · boule prête 60.1, toucher 61 · images 510 : >20 ms 485 (noir 13), >34 ms 380 (noir 13), pire 314 · éco 0, thermique 2, branché en charge · gab menu · banque2 finie"}
+SDEM {"ev":"note","t":72845,"g":"pilote","m":"retaille · menu · DPR 2,00"}
+SDEM {"ev":"phase","de":"boule","a":"menu","t":77932,"th":2,"eco":0}
+SDEM {"ev":"trou","t":65196,"d":12736,"js":8931,"p":"menu","g":{"getProgramParameter":[7612,845],"gpp.COMPLETION":[7610,832],"2d.getImageData":[266,3],"liens":[22,11]}}
+SDEM {"ev":"note","t":77934,"g":"gel","m":"12.7 s"}
+SDEM {"ev":"note","t":77943,"g":"pilote","m":"anticipation · B0E0T-1 → B1E0T2 · visé K0 → K5 · départ N1"}
+SDEM {"ev":"note","t":77944,"g":"profil","m":"pilote : N2 → N1 (menu) · classe 1 (famille B) · BASSE → N1 (statique N2) · 30 i/s · DPR 1.5 · 0.74 Mpx · ombre PCF9 · modèle iPhone14,2"}
+SDEM {"ev":"note","t":77945,"g":"pilote","m":"K0→5 (ombre −1) · N1 · dette payée au menu / tic 16,7 · th 2 éco 0 br 1 bat 70 · map nuages · menu"}
+SDEM {"ev":"bloc","t":82726,"d":15002,"n":"getProgramInfoLog","p":"menu","st":"Jr@three.min.js:6:276899 < acquireProgram@three.min.js:6:284626 < Pt@three.min.js:6:348439 < @three.min.js:6:345900 < traverse@three.min.js:6:62877 < traverse@three.min.js:6:62950 < traverse@three.min.js:6:62950 < @three.min.js:6:345794 < photoLie@jeu.a299261a29.js:52237:41 < carPhoto@jeu.a299261a29.js:52367:13 < @jeu.a299261a29.js:96785:85"}
+THREE.WebGLRenderer: Context Lost.
+SDEM {"ev":"bilan","q":"en cours","t":97955,"H":{"script":{"n":1,"ms":272,"i":[0,0,0,0,1,0],"pire":272},"serpent":{"n":67,"ms":39493,"i":[0,5,12,20,15,15],"pire":14454},"film":{"n":381,"ms":20218,"i":[20,67,147,137,9,1],"pire":313},"boule":{"n":131,"ms":5114,"i":[4,60,52,13,2,0],"pire":120},"menu":{"n":1,"ms":12736,"i":[0,0,0,0,0,1],"pire":12736}},"gl":{"2d.drawImage":[875,167351,65],"2d.getImageData":[622,7,303],"2d.putImageData":[1717,80,1691],"texImage2D":[5753,76,1670],"liens":[630,126,0],"getProgramParameter":[17310,6296,5449],"gpp.COMPLETION":[8051,6155,5449],"gpp.LINK_STATUS":[14,123,10],"bufferData":[500,1492,196],"gpp.UNIFORMES":[9245,9,4091],"getProgramInfoLog":[15002,2,15002]},"progs":0}
+SDEM {"ev":"trou","t":77932,"d":20035,"js":41,"p":"menu","g":{"getProgramInfoLog":[15002,2],"liens":[28,14],"getProgramParameter":[8,336],"gpp.COMPLETION":[8,246],"2d.putImageData":[8,1]}}
+SDEM {"ev":"trou","t":97967,"d":15207,"js":79,"p":"menu","g":{}}
+SDEM {"ev":"note","t":97920,"g":"contexte","m":"perdu 97.9 s · post figDir bvF touch inGarage garMenuH titreCiel · tas - · textures 57 géométries 342 programmes 124 · partie n°0 · map matin · DPR 2"}
+SDEM {"ev":"note","t":97922,"g":"profil","m":"juge : contexte 3D perdu hors course : ne compte pas"}
+SDEM {"ev":"note","t":113177,"g":"gel","m":"15.2 s"}
+SDEM {"ev":"bilan","q":"en cours","t":113244,"H":{"script":{"n":1,"ms":272,"i":[0,0,0,0,1,0],"pire":272},"serpent":{"n":67,"ms":39493,"i":[0,5,12,20,15,15],"pire":14454},"film":{"n":381,"ms":20218,"i":[20,67,147,137,9,1],"pire":313},"boule":{"n":131,"ms":5114,"i":[4,60,52,13,2,0],"pire":120},"menu":{"n":3,"ms":47978,"i":[0,0,0,0,0,3],"pire":20035}},"gl":{"2d.drawImage":[875,167351,65],"2d.getImageData":[622,7,303],"2d.putImageData":[1717,80,1691],"texImage2D":[5753,84,1670],"liens":[630,126,0],"getProgramParameter":[17310,6298,5449],"gpp.COMPLETION":[8051,6156,5449],"gpp.LINK_STATUS":[14,124,10],"bufferData":[500,1492,196],"gpp.UNIFORMES":[9245,9,4091],"getProgramInfoLog":[15002,2,15002]},"progs":0}
+SDEM {"ev":"page","t":1393,"eco":0,"app":"iPhone14,2","origine":1797258944878,"url":"?sondedem=1&essai=1&bots=7&carte=nuages&sdmulti=1&sdfin=160000"}
+SDEM {"ev":"phase","de":"","a":"script","t":1558,"eco":0}
+SDEM {"ev":"trou","t":1393,"d":165,"js":0,"p":"script","g":{}}
+SDEM {"ev":"erreur","m":"TypeError: null is not an object (evaluating 't.getShaderPrecisionFormat(35633,36338).precision')","l":2424}
+SDEM {"ev":"trou","t":1558,"d":16116,"js":0,"p":"script","g":{"2d.getImageData":[343,1]}}
+THREE.WebGLRenderer: Context Lost.
+SDEM {"ev":"note","t":-717,"g":"gel","m":"15.2 s"}
+SDEM {"ev":"bilan","q":"en cours","t":17692,"H":{"script":{"n":2,"ms":16281,"i":[0,0,0,0,1,1],"pire":16116}},"gl":{"2d.getImageData":[343,1,343]},"progs":0}
+SDEM {"ev":"DOMContentLoaded","t":17710}
+SDEM {"ev":"ressources","R":[]}
+THREE.WebGLRenderer: Context Restored.
+SDEM {"ev":"erreur","m":"TypeError: undefined is not an object (evaluating 'Y.autoReset')","l":6}
+SDEM {"ev":"note","t":17654,"g":"contexte","m":"3D indisponible au démarrage, essai 1 : null is not an object (evaluating 't.getShaderPrecisionFormat(35633,36338).precision')"}
+SDEM {"ev":"note","t":17658,"g":"erreur","m":"TypeError: null is not an object (evaluating 't.getShaderPrecisionFormat(35633,36338).precision')"}
+SDEM {"ev":"note","t":17676,"g":"serpent","m":"1.6 s : trou 16117 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"note","t":23921,"g":"erreur","m":"TypeError: undefined is not an object (evaluating 'Y.autoReset')"}
+SDEM {"ev":"trou","t":17674,"d":6261,"js":1,"p":"script","g":{}}
+SDEM {"ev":"page","t":105,"eco":0,"app":"iPhone14,2","origine":1797258968830,"url":"?sondedem=1&essai=1&bots=7&carte=nuages&sdmulti=1&sdfin=160000"}
+SDEM {"ev":"phase","de":"","a":"script","t":258,"eco":0}
+SDEM {"ev":"trou","t":105,"d":153,"js":0,"p":"script","g":{}}
+SDEM {"ev":"phase","de":"script","a":"serpent","t":1809,"th":2,"eco":0}
+SDEM {"ev":"trou","t":258,"d":1551,"js":0,"p":"serpent","g":{"2d.getImageData":[77,4],"2d.putImageData":[5,8],"texImage2D":[5,11]}}
+SDEM {"ev":"note","t":-32,"g":"erreur","m":"TypeError: undefined is not an object (evaluating 'Y.autoReset')"}
+SDEM {"ev":"note","t":-17,"g":"serpent","m":"17.7 s : trou 6260 ms · JS - · GL - · fil bloqué"}
+SDEM {"ev":"DOMContentLoaded","t":4217}
+SDEM {"ev":"ressources","R":[]}
+SDEM {"ev":"trou","t":1809,"d":6421,"js":8,"p":"serpent","g":{"2d.drawImage":[243,720],"2d.putImageData":[3,70]}}
+SDEM {"ev":"note","t":1811,"g":"gel","m":"1.5 s"}
+SDEM {"ev":"note","t":1811,"g":"serpent","m":"0.3 s : trou 1540 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":8230,"d":953,"js":151,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":9183,"d":450,"js":32,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":9633,"d":90,"js":32,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":9723,"d":128,"js":29,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":8231,"g":"gel","m":"6.4 s"}
+SDEM {"ev":"note","t":8232,"g":"serpent","m":"1.8 s : trou 6426 ms · JS minuteur chauffe 2199 + minuteur irPret 89 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":9137,"g":"attente","m":"mode 1 · attend « etapes » à 9.1 s"}
+SDEM {"ev":"note","t":9139,"g":"chargement","m":"jeu fichier · origine→DCL 4217 ms · origine→prêt 1721 ms · DCL→prêt -2496 ms · jeu.js : aucune entrée resource"}
+SDEM {"ev":"note","t":9183,"g":"serpent","m":"8.2 s : trou 960 ms · JS étape piste 150 + image loop 150 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":9851,"d":198,"js":35,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":10105,"d":114,"js":33,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":10262,"d":304,"js":31,"p":"serpent","g":{"liens":[102,51]}}
+SDEM {"ev":"note","t":9598,"g":"chargement","m":"coup de l'appui pré-rendu en 5474 ms (6.0 s)"}
+SDEM {"ev":"note","t":9634,"g":"serpent","m":"9.2 s : trou 450 ms · JS - · GL - · fil bloqué"}
+SDEM {"ev":"note","t":9852,"g":"serpent","m":"9.7 s : trou 128 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"note","t":10050,"g":"serpent","m":"9.9 s : trou 198 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":10628,"d":142,"js":31,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":10770,"d":111,"js":39,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":10941,"d":81,"js":35,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":11022,"d":91,"js":30,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":11113,"d":103,"js":37,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":11216,"d":87,"js":30,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":10567,"g":"serpent","m":"10.3 s : trou 304 ms · JS minuteur fruitsChauffe 249 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":10771,"g":"serpent","m":"10.6 s : trou 141 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":11303,"d":182,"js":39,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":11485,"d":480,"js":302,"p":"serpent","g":{"2d.putImageData":[39,1]}}
+SDEM {"ev":"trou","t":11965,"d":95,"js":40,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":11486,"g":"serpent","m":"11.3 s : trou 181 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":12060,"d":277,"js":37,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":12337,"d":131,"js":29,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":12527,"d":87,"js":34,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":11966,"g":"serpent","m":"11.5 s : trou 481 ms · JS étape piste 302 + image loop 302 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":12338,"g":"serpent","m":"12.1 s : trou 277 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":12839,"d":89,"js":30,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":13014,"d":100,"js":28,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":13114,"d":115,"js":28,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":13291,"d":104,"js":30,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":12469,"g":"serpent","m":"12.3 s : trou 131 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"trou","t":13550,"d":154,"js":129,"p":"serpent","g":{"liens":[2,1]}}
+SDEM {"ev":"trou","t":13704,"d":178,"js":124,"p":"serpent","g":{"texImage2D":[27,1]}}
+SDEM {"ev":"trou","t":13944,"d":126,"js":1,"p":"serpent","g":{}}
+SDEM {"ev":"trou","t":14070,"d":158,"js":99,"p":"serpent","g":{}}
+SDEM {"ev":"note","t":13704,"g":"serpent","m":"13.6 s : trou 153 ms · JS étape piste 128 + image loop 128 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":13884,"g":"serpent","m":"13.7 s : trou 179 ms · JS étape piste 128 + image loop 128 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":14071,"g":"serpent","m":"13.9 s : trou 126 ms · JS - · GL - · fil libre"}
+SDEM {"ev":"note","t":14180,"g":"attente","m":"mode 1 · attend « etapes » à 14.2 s"}
+SDEM {"ev":"trou","t":14228,"d":144,"js":41,"p":"serpent","g":{"texImage2D":[19,1]}}
+SDEM {"ev":"trou","t":14372,"d":93,"js":43,"p":"serpent","g":{"texImage2D":[43,2]}}
+SDEM {"ev":"trou","t":14465,"d":133,"js":74,"p":"serpent","g":{"texImage2D":[73,4]}}
+SDEM {"ev":"trou","t":14755,"d":83,"js":47,"p":"serpent","g":{"texImage2D":[44,2]}}
+SDEM {"ev":"note","t":14229,"g":"serpent","m":"14.1 s : trou 158 ms · JS étape caisse 96 + image loop 96 · GL - · fil bloqué"}
+SDEM {"ev":"note","t":14373,"g":"serpent","m":"14.2 s : trou 144 ms · JS étape textures 41 · GL - · fil libre"}
+SDEM {"ev":"note","t":14599,"g":"serpent","m":"14.5 s : trou 133 ms · JS étape textures 74 + image loop 74 · GL - · fil bloqué"}
+SDEM {"ev":"bilan","q":"en cours","t":15106,"H":{"script":{"n":1,"ms":153,"i":[0,0,0,0,1,0],"pire":153},"serpent":{"n":54,"ms":14809,"i":[0,0,7,26,15,6],"pire":6421}},"gl":{"2d.drawImage":[244,759,85],"2d.getImageData":[77,4,65],"2d.putImageData":[47,79,39],"texImage2D":[439,40,50],"liens":[260,52,0]},"progs":0}
+SDEM {"ev":"trou","t":15258,"d":320,"js":122,"p":"serpent","g":{"liens":[94,47]}}
+SDEM {"ev":"note","t":15579,"g":"serpent","m":"15.3 s : trou 320 ms · JS image loop 122 · GL - · fil bloqué"}
+SDEM {"ev":"trou","t":17123,"d":166,"js":3,"p":"serpent","g":{"getProgramParameter":[2,47],"gpp.COMPLETION":[2,47]}}
+SDEM {"ev":"trou","t":17289,"d":110,"js":12,"p":"serpent","g":{"getProgramParameter":[2,47],"gpp.COMPLETION":[2,47]}}
+SDEM {"ev":"bloc","t":17938,"d":193,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":18167,"d":83,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":18253,"d":72,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":18334,"d":161,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":18521,"d":68,"n":"ATTRIBUTS","p":"serpent","st":"@three.min.js:6:277632 < @three.min.js:6:277738 < @three.min.js:6:245058 < setup@three.min.js:6:246421 < @three.min.js:6:344859 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":18590,"d":473,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":19071,"d":106,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":19179,"d":125,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < Z@three.min.js:6:314896 < V@three.min.js:6:309672 < @three.min.js:6:320985 < ir@three.min.js:6:259915 < @three.min.js:6:263946 < It@three.min.js:6:352986 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":19311,"d":158,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":19473,"d":124,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":19602,"d":130,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":19738,"d":96,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":19867,"d":162,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":20035,"d":79,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":20122,"d":146,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":20272,"d":200,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":20474,"d":87,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":20594,"d":351,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":20948,"d":147,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":21097,"d":85,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":21184,"d":212,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":21401,"d":90,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354940 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < chauffeRendu@jeu.a299261a29.js:48942:128 < denseTick@jeu.a299261a29.js:48618:131 < loop@jeu.a299261a29.js:86659:53 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"trou","t":17654,"d":3976,"js":3843,"p":"serpent","g":{"getProgramParameter":[3266,224],"gpp.UNIFORMES":[3188,34],"texImage2D":[189,18],"gpp.ATTRIBUTS":[74,34],"bufferData":[50,1377],"gpp.COMPLETION":[5,156]}}
+SDEM {"ev":"bloc","t":21658,"d":1165,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < Pt@three.min.js:6:349709 < It@three.min.js:6:350820 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < @jeu.a299261a29.js:48468:168 < cielChauffe@jeu.a299261a29.js:49077:101 < lierDemarrage@jeu.a299261a29.js:48545:138 < loop@jeu.a299261a29.js:86659:19 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":22826,"d":252,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < Pt@three.min.js:6:349709 < It@three.min.js:6:350820 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < @jeu.a299261a29.js:48468:168 < cielChauffe@jeu.a299261a29.js:49077:101 < lierDemarrage@jeu.a299261a29.js:48545:138 < loop@jeu.a299261a29.js:86659:19 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":23081,"d":460,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < Pt@three.min.js:6:349709 < It@three.min.js:6:350820 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < @jeu.a299261a29.js:48468:168 < cielChauffe@jeu.a299261a29.js:49078:119 < lierDemarrage@jeu.a299261a29.js:48545:138 < loop@jeu.a299261a29.js:86659:19 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":23543,"d":422,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < Pt@three.min.js:6:349709 < It@three.min.js:6:350820 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < @jeu.a299261a29.js:48468:168 < cielChauffe@jeu.a299261a29.js:49078:119 < lierDemarrage@jeu.a299261a29.js:48545:138 < loop@jeu.a299261a29.js:86659:19 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":23969,"d":357,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < Pt@three.min.js:6:349709 < It@three.min.js:6:350820 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < @jeu.a299261a29.js:48468:168 < cielChauffe@jeu.a299261a29.js:49078:119 < lierDemarrage@jeu.a299261a29.js:48545:138 < loop@jeu.a299261a29.js:86659:19 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":24329,"d":717,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < Pt@three.min.js:6:349709 < It@three.min.js:6:350820 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < @jeu.a299261a29.js:48468:168 < cielChauffe@jeu.a299261a29.js:49078:119 < lierDemarrage@jeu.a299261a29.js:48545:138 < loop@jeu.a299261a29.js:86659:19 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":25049,"d":479,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < Pt@three.min.js:6:349709 < It@three.min.js:6:350820 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < @jeu.a299261a29.js:48468:168 < cielChauffe@jeu.a299261a29.js:49078:119 < lierDemarrage@jeu.a299261a29.js:48545:138 < loop@jeu.a299261a29.js:86659:19 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":26135,"d":100,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < M@three.min.js:6:298154 < M@three.min.js:6:298226 < M@three.min.js:6:298226 < M@three.min.js:6:298226 < @three.min.js:6:299605 < @jeu.a299261a29.js:44379:24 < @three.min.js:6:354703 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":26240,"d":79,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":26324,"d":450,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":26779,"d":532,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":27317,"d":129,"n":"texImage2D","p":"serpent","st":"texImage2D@three.min.js:6:305225 < @three.min.js:6:311065 < W@three.min.js:6:311282 < @three.min.js:6:321228 < sr@three.min.js:6:260185 < @three.min.js:6:263946 < It@three.min.js:6:352986 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":27496,"d":676,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":28176,"d":653,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":28834,"d":421,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":29259,"d":607,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
+SDEM {"ev":"bloc","t":29870,"d":609,"n":"UNIFORMES","p":"serpent","st":"Cr@three.min.js:6:263453 < @three.min.js:6:277522 < It@three.min.js:6:350977 < @three.min.js:6:344569 < Ct@three.min.js:6:347776 < Rt@three.min.js:6:347408 < @three.min.js:6:354918 < froidRendu@jeu.a299261a29.js:48668:20 < @jeu.a299261a29.js:48468:149 < render@RenderPass.js:52:19 < render@EffectComposer.js:123:16 < loop@jeu.a299261a29.js:88498:75 < @:2177:54 < @natif.js:524:140"}
