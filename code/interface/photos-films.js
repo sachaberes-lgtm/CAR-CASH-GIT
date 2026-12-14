@@ -39,6 +39,9 @@ function photoLieDoux(sc,cam){
       if(p.__ccAtt===1||!guichetPret(p.program)){ok=false;if(!T.has(p)){T.add(p);p.usedTimes++;}guichetDevant(p.program);if(PHOTO.manque&&PHOTO.manque.indexOf(p)<0)PHOTO.manque.push(p);}}});
   if(ok&&!guichetPause(500))ok=false; /* ses programmes sont prêts, mais la puce compile autre chose : la photo LIT des pixels (readPixels attend la file) — le guichet se tait, la photo est reprise dès que plus rien n'est en vol */
   return ok;}
+/* (2026-12-14, lot 8, relecture du diff) carPhotoFilet : comme carPhoto(i,cb), mais cb est appelé UNE fois, au plus tard après `ms` (avec null) — pour un écran qui attend la photo avant de montrer son bouton.
+   Avec le guichet la photo attend ses programmes (photoReprend, 30 s au plus) : sans filet, un écran ouvert sans caisse ni bouton. À l'ordinateur : carPhoto tel quel. */
+function carPhotoFilet(i,cb,ms){if(!GUI.on)return carPhoto(i,cb);let f9=false;const une=function(u){if(f9)return;f9=true;cb(u);};setTimeout(function(){une(null);},ms||6000);try{return carPhoto(i,une);}catch(e){une(null);return null;}}
 const PHOTO_TOT={}; /* (carPhoto) la photo n'est pas prise : ses programmes ne sont pas prêts */
 function photoReprend(ck,i,cb,aile,az9,hab){ /* la photo `ck` sera prise quand le guichet aura rendu SES programmes (PHOTO.manque : ceux qu'elle attend, passés en tête du guichet — pas la file entière : au 1er lancement la chauffe du menu en a pour 50 s) ; 30 s au plus, jamais en course ; `cb` est gardé et rappelé avec elle */
   const R=PHOTO.rep||(PHOTO.rep={});let r=R[ck];

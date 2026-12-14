@@ -1108,7 +1108,7 @@
     try{
       if(!chauffeOk&&!CTX_RELANCE)return 'chauffe-intro';
       if(!CHARGEMENT.fini)return 'etapes';
-      if(CTX_RELANCE)return (LIER.dem!==2&&performance.now()<15000)?'lier':''; /* (2026-12-14, lot 2) relancé après une coupure de la 3D : ni film ni chauffe à attendre — la première image du menu liée (15 s au plus), on ouvre */
+      if(CTX_RELANCE)return (PAQ.on?(!paqMenuPret()&&performance.now()<25000):(LIER.dem!==2&&performance.now()<15000))?'lier':''; /* (lot 8) avec les paquets (une coupure isolée : la chauffe est gardée), le menu attend d'être lié ET dessiné en entier, comme au lancement — 25 s au plus : un seul programme en vol */ /* (2026-12-14, lot 2) relancé après une coupure de la 3D : ni film ni chauffe à attendre — la première image du menu liée (15 s au plus), on ouvre */
       if(!(FROID.on&&!FROID.fini)&&(LIER.dem!==2||(LIER.X&&!(PAQ.on?lierPretRang(0):lierPret()))||(PAQ.on&&!paqMenuPret())))return 'lier'; /* (2026-12-14, LES PAQUETS) au téléphone : le paquet « menu » lié ET dessiné en entier (deux vraies images complètes) */ /* (2026-12-10, LE FILM LIE LE RESTE, vignette-moteur.js) à froid : la 1re image liée suffit, la puce lie le reste pendant le film */
       if(!PAQ.on&&!(engChaudI>ENGINE_TIERS.length&&(CHAUFFE_R.fait||FROID.lance)))return 'chauffe'; /* (2026-12-14, LES PAQUETS, interface/vignette-moteur.js) au téléphone : la chauffe se fait au menu ; le film n'attend que le paquet « menu » (« lier », au-dessus) */ /* à froid : tout LANCÉ (FROID.lance) ; la scène entière passe par la puce au menu */
       if(CHAUFFE_R.ap>=0)return 'tôles';

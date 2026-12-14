@@ -222,7 +222,7 @@ function serieWOuvre(fin){ // fin = ce que jourCommit a versé ({n, casse, s:{c,
         T(function(){el.classList.add('nom');try{pixBurst(el.querySelector('.swNom'),12);}catch(e){}},3400);
         T(function(){gain();},3900);T(function(){el.classList.add('bt');SERIEW.btT=performance.now();},5500);}
       else{T(function(){gain();},400);T(function(){el.classList.add('bt');SERIEW.btT=performance.now();},2100);}};
-    T(function(){try{carPhoto(car,go);}catch(e){go(null);}},jourCar?1100:900);
+    T(function(){try{carPhotoFilet(car,go,6000);}catch(e){go(null);}},jourCar?1100:900); /* (lot 8) 6 s au plus au téléphone */
   }else{T(gain,1300);T(function(){el.classList.add('bt');SERIEW.btT=performance.now();},2900);}
   if(!jourCar&&car>=0)T(function(){el.classList.add('plein');},1500); /* la carte du jour se remplit d'or avec le gain */
   return true;}

@@ -4,6 +4,14 @@ Branche `demarrage-iphone-fable`, partie d'`origin/audit-demarrage-iphone` (v175
 À lire avec `passation/AUDIT-DEMARRAGE-IPHONE.md` (les mesures sur le vrai iPhone) et `passation/FABLE-GROSSE-SESSION.md` (le plan).
 **Tout ce qui suit est mesuré au banc, sur un PC. Rien n'a été vu sur un iPhone : « réglé au banc, à confirmer ».**
 
+## En bref
+
+- **Les neuf lots (0 à 8) sont faits**, un commit par lot, tous poussés sur `demarrage-iphone-fable`. Version finale : **v1767**.
+- **Au banc** (une puce d'iPhone simulée : chaque lecture de programme attend la file) : le gel de 35 s sous le serpent tombe à 1,6 s ; le film part à 22,7 s au lieu de 40,3 au premier lancement, à 7,9 s au lieu de 19,4 relancé ; plus aucun appel ne bloque plus de 0,2 s ; plus aucune coupure de la 3D en mode hasard (jusqu'à 4 par passage avant) ; le Survivant, de l'ouverture à la course, n'a plus de gel de plus de 1,3 s (7 s avant).
+- **Pas atteint** : la boule prête en moins de 20 s au premier lancement (29,7 s) et en moins de 8 s relancé (14,8 s).
+- **Rien n'a été vu sur un iPhone.** La liste des essais à refaire est en partie 3 ; les choix à trancher en partie 4.
+- **L'ordinateur n'est pas touché** : le guichet ne s'allume que sur un vrai iPhone ou iPad (et au banc).
+
 ## 0. Le banc, et les chiffres de départ (lot 0)
 
 ### Ce que le banc simule
@@ -89,9 +97,124 @@ Les résumés de chaque passage, avec les trois pires blocages et leur pile : `p
 
 ## 1. Tableau avant / après
 
-(rempli au contrôle final, lot 8)
+Le contrôle final (lot 8) : **35 passages de banc en une seule série**, v1759 (une copie montée depuis le commit de l'audit, `--jeu`) et v1767 **en alternance**, un seul banc à la fois, le même profil Chrome chaud, la même puce simulée (file unique, toute lecture de programme attend, coupure à 15 s, image en retard quand la puce compile). Les chiffres des lots 0 à 6, plus haut, viennent de séries faites une par une au fil de la journée, parfois à deux bancs en même temps : ceux d'ici font foi.
+
+« Médiane · pire » sur 3 passages. Le mode « hasard » (la puce répond le plus souvent « pas encore » sans faire attendre ; seule une petite part des lectures, tirée au sort avec une graine fixe, attend la file) n'est pas le critère : il montre seulement ce qui arrive quand une lecture tombe mal.
+
+**Premier lancement (350 ms par programme, toute lecture attend la file)** — 3 passages « avant » (v1759), 3 « après » (v1767), en alternance, un seul banc à la fois. Médiane · pire.
+
+`node outils/banc-demarrage/lancement-froid.cjs --iphone 1 --reel 1 --profil <dossier> [--jeu <copie de v1759>]`
+
+| | v1759 | v1767 |
+|---|---|---|
+| Le film part (s) | 40,3 · 41,6 | 22,7 · 22,9 |
+| Boule prête : on peut toucher (s) | 47,2 · 48,6 | 29,7 · 29,9 |
+| Le menu (s) | 52,3 · 53,5 | 34,8 · 34,9 |
+| Pire gel sous le serpent (s) | 35,3 · 36,0 | 1,6 · 2,3 |
+| Pire gel pendant le film et la boule (s) | 0,07 · 0,71 | 0,04 · 0,05 |
+| Images par seconde pendant le film | 51,0 · 46,5 | 53,5 · 52,9 |
+| Gels de plus de 150 ms pendant le film | 0 · 1 | 0 · 0 |
+| Pire appel bloquant (ms) | 350 · 350 | 148 · 164 |
+| Temps passé bloqué (s) | 43,4 · 46,9 | 2,7 · 2,8 |
+| Programmes avant la boule | 97 · 99 | 44 · 45 |
+| Programmes en vol, au plus | 80 · 82 | 2 · 2 |
+| Coupures de la 3D | 0 · 0 | 0 · 0 |
+
+**Relancé (cache chaud : 20 ms par programme)** — 3 passages « avant » (v1759), 3 « après » (v1767), en alternance, un seul banc à la fois. Médiane · pire.
+
+`node outils/banc-demarrage/lancement-froid.cjs --iphone 1 --reel 1 --lien 20 --profil <dossier> [--jeu …]`
+
+| | v1759 | v1767 |
+|---|---|---|
+| Le film part (s) | 19,4 · 20,4 | 7,9 · 9,5 |
+| Boule prête : on peut toucher (s) | 26,4 · 27,4 | 14,8 · 16,4 |
+| Le menu (s) | 31,6 · 32,8 | 19,9 · 21,4 |
+| Pire gel sous le serpent (s) | 3,3 · 3,3 | 1,7 · 1,9 |
+| Pire gel pendant le film et la boule (s) | 0,08 · 0,59 | 0,53 · 0,60 |
+| Images par seconde pendant le film | 50,5 · 50,1 | 48,2 · 47,9 |
+| Gels de plus de 150 ms pendant le film | 0 · 1 | 1 · 1 |
+| Pire appel bloquant (ms) | 30 · 30 | 30 · 30 |
+| Programmes avant la boule | 169 · 170 | 37 · 37 |
+
+**Premier lancement, mode « hasard » (graines 161, 162, 163 : une illustration, pas le critère)** — 3 passages « avant » (v1759), 3 « après » (v1767), en alternance, un seul banc à la fois. Médiane · pire.
+
+`node outils/banc-demarrage/lancement-froid.cjs --iphone 1 --reel 1 --mode hasard --graine 161|162|163 --profil <dossier> [--jeu …]`
+
+| | v1759 | v1767 |
+|---|---|---|
+| Coupures de la 3D (par passage) | 2 · 4 | 0 · 0 |
+| Pire appel bloquant (ms) | 15000 · 15000 | 30 · 30 |
+| Le menu (s) | 111,5 · 156,9 | 31,3 · 35,2 |
+| Images par seconde pendant le film | 16,4 · 3,2 | 53,1 · 48,9 |
+
+**Survivant nuages, 7 bots, du lancement à 30 s de course** — 3 passages « avant » (v1759), 3 « après » (v1767), en alternance, un seul banc à la fois. Médiane · pire.
+
+`node outils/multi/banc-iphone-survivant.cjs --carte nuages --profil <dossier> [--jeu …]`
+
+| | v1759 | v1767 |
+|---|---|---|
+| Pire gel au menu, avant l'ouverture (s) | 5,08 · 6,66 | 0,11 · 0,18 |
+| Pire gel, ouverture et salle (s) | 2,58 · 2,59 | 0,91 · 1,02 |
+| Durée de la salle, de l'entrée au décompte (s) | 4,2 · 4,2 | 11,1 · 11,8 |
+| « chargé » dit après (s) | — | 11,1 · 11,7 |
+| Programmes prêts au décompte | 141 · 142 | 83 · 85 |
+| Pire gel au départ, décompte + 8 s (s) | 0,40 · 0,40 | 0,09 · 0,11 |
+| Pire gel en course, 30 s (s) | 1,43 · 1,43 | 0,21 · 0,22 |
+| Images par seconde au départ | 51,1 · 51,0 | 50,7 · 50,5 |
+| Images par seconde en course | 49,5 · 48,9 | 49,3 · 49,0 |
+| Pire appel bloquant, tout le passage (ms) | 1762 · 1772 | 153 · 164 |
+
+**Survivant ville, 7 bots, du lancement à 30 s de course** — 3 passages « avant » (v1759), 3 « après » (v1767), en alternance, un seul banc à la fois. Médiane · pire.
+
+`node outils/multi/banc-iphone-survivant.cjs --carte ville --profil <dossier> [--jeu …]`
+
+| | v1759 | v1767 |
+|---|---|---|
+| Pire gel au menu, avant l'ouverture (s) | 7,13 · 7,42 | 0,15 · 0,16 |
+| Pire gel, ouverture et salle (s) | 2,57 · 2,58 | 0,88 · 1,00 |
+| Durée de la salle, de l'entrée au décompte (s) | 3,7 · 4,4 | 11,2 · 11,5 |
+| « chargé » dit après (s) | — | 11,2 · 11,4 |
+| Programmes prêts au décompte | 140 · 144 | 82 · 83 |
+| Pire gel au départ, décompte + 8 s (s) | 0,40 · 0,56 | 0,06 · 0,09 |
+| Pire gel en course, 30 s (s) | 1,43 · 1,44 | 0,21 · 0,21 |
+| Images par seconde au départ | 50,9 · 50,1 | 50,7 · 50,6 |
+| Images par seconde en course | 49,5 · 49,5 | 49,0 · 47,6 |
+| Pire appel bloquant, tout le passage (ms) | 1761 · 1771 | 179 · 187 |
+
+**Survivant, mode « hasard » (graine 161, nuages puis ville)** — 2 passages « avant » (v1759), 2 « après » (v1767), en alternance, un seul banc à la fois. Médiane · pire.
+
+`node outils/multi/banc-iphone-survivant.cjs --carte nuages|ville --mode hasard --graine 161 --profil <dossier> [--jeu …]`
+
+| | v1759 | v1767 |
+|---|---|---|
+| Coupures de la 3D (par passage) | 0 · 4 | 0 · 0 |
+| Pire appel bloquant (ms) | 14190 · 15000 | 30 · 30 |
+| Entrée en course (s) | 87,1 · 204,1 | 70,0 · 72,4 |
+
+**Comment lire ces tableaux.**
+- **Ce qui est gagné au banc** : le gel de 35 s sous le serpent n'existe plus (1,6 s : l'évaluation du script, pas la puce) ; le film part 17,6 s plus tôt au premier lancement, 11,5 s plus tôt relancé ; plus aucun appel ne bloque plus de 0,2 s (0,35 s puis 1,8 s en Survivant avant) ; en mode hasard, plus aucune coupure de la 3D (jusqu'à 4 par passage avant) ; le Survivant n'a plus de gel de plus de 1 s, de l'ouverture à la course.
+- **Ce qui n'est pas atteint** : la boule prête au premier lancement en moins de 20 s (29,7 s ; plancher : 4,7 s de chargement, 44 programmes × 0,35 s, 7 s de film) ; la boule prête relancé en moins de 8 s (14,8 s : le film part à 7,9 s, la boule vient 7 s après, c'est la durée du film).
+- **Ce qui est plus long qu'avant, et voulu** : la salle du Survivant au premier lancement (11 s au lieu de 4 : elle attend que la course soit prête, voir lot 6).
+- **Le trou de 0,5 à 0,7 s au lancement du film** existe dans les deux versions, à chaque passage : selon l'instant où il tombe, le banc le compte sous le serpent ou dans le film. C'est lui, le « 0,53 » de la ligne « pire gel pendant le film » du relancé ; ce n'est ni la puce ni du JavaScript mesurable (la boîte noire dit « JS - · GL - »). Pas traité.
+- **Les images par seconde ne disent rien ici** : ce PC n'est pas ralenti, les deux versions tournent à 50 images/s. Sur l'iPhone c'est le processeur qui limite (audit P11) ; le banc ne le simule pas.
+- La série a été mesurée **avant** la dernière correction du lot 8 (les photos de vitrine de la boutique, qui ne tournent pas dans ces passages). Six passages de confirmation ont été refaits après : voir le lot 8.
+
+Les résumés de chaque passage : `passation/mesures-fable/final-v1759-v1767.json`.
+
 
 ## 2. Par lot
+
+| Lot | Version | Commit | État | Interrupteurs (`?sans=…` : comme avant) |
+|---|---|---|---|---|
+| 0. Le banc | v1759 | `b675cf848` | fait | — (outils seulement) |
+| 1. Le guichet de la puce | v1760 | `43e37f23c` | fait | `guichet` ; réglage `?guichet=1…8` |
+| 2. La relance douce | v1761 | `1fea0a043` | fait | `ctxdoux` |
+| 3. Les paquets | v1762 | `fb53b66e9` | fait ; aucune fusion de programmes | `paquets` |
+| 4. Un démarrage simple | v1763 | `313eae0ed` | fait pour l'essentiel ; Swift non compilé | essai `?premier=fondu` (éteint) |
+| 5. Les autres coûts | v1764 | `60452653e` | fait en partie (1 coût sur 4) | `feupose` |
+| 6. Survivant, ouverture et départ | v1765 | `3d1e26959` | fait, sauf les images toutes faites | `photorepos`, `chargepret` |
+| 7. Survivant, la course | v1766 | `b2be26b21` | pilote fait, profil fait | `pilmulti`, `pileff`, `gpmulti`, `gprouge` |
+| 8. Contrôle final | v1767 | le commit qui porte ce fichier | fait | `ctxchauffe`, `passevite`, `vitdoux` ; `?puce=1` |
 
 ### Lot 0. Un banc qui dit la vérité — fait
 - `outils/banc-demarrage/puce-iphone.cjs` (le modèle, les phases, le résumé), `lancement-froid.cjs --iphone 1`, `outils/multi/banc-iphone-survivant.cjs`, `tableau-iphone.cjs`.
@@ -328,10 +451,100 @@ node outils/banc-pilote/pilote.cjs --mode rouge
 ```
 Les résumés : `passation/mesures-fable/lot7-v1766.json` (le journal du pilote de chaque essai est dans `notes`).
 
+### Lot 8. Contrôle final — fait (v1767, interrupteurs `?sans=ctxchauffe`, `?sans=passevite`, `?sans=vitdoux`, `?puce=1`)
+
+**La relecture du diff.** Tout le diff du jeu (`git diff 240f22b14 -- code app-ios`) a été relu par un relecteur indépendant (un second agent, sans mes conclusions), avec une seule question : qu'est-ce qui peut casser un ordinateur ou un vieux téléphone ? Verdict : à l'ordinateur sans écran tactile, aucun chemin n'allume le guichet, les paquets ou la relance douce. Les défauts étaient ailleurs. J'ai vérifié chaque point dans le code avant d'y toucher :
+
+| # | Ce que la relecture a trouvé | Décision |
+|---|---|---|
+| 1 | Le guichet s'allumait sur **tout appareil tactile** (`TEL_NATIF`) : Android, tablette Windows, portable tactile. Or le défaut qu'il soigne n'est mesuré que sur l'iPhone, et ailleurs deux programmes en vol ralentissent Chrome | **corrigé** : `TEL_PUCE` = un vrai iPhone / iPad (`TEL_IOS`, le test de `moteur/cadence.js`), ou le banc (`?tel=1`). `?puce=1` l'allume ailleurs pour l'essayer. **Android garde donc le démarrage de v1759** : voir partie 4 |
+| 2 | Après **une seule** coupure de la 3D (un appel, une autre app), toute la session restait sans chauffe : pas de départ d'avance, pas de photos d'avance, tout naît en course | **corrigé** : une coupure isolée garde « pas de film, 1 programme en vol » mais chauffe au menu, par paquets. À partir de la 2e coupure de suite : plus de chauffe. Mesuré : le menu revient à 32,7 s au lieu de 30,3 (il attend d'être dessiné en entier), puis 131 programmes compilés en 45 s de menu, pire appel 187 ms, pas de 2e coupure. `?sans=ctxchauffe` : comme au lot 2 |
+| 3 | `lierPassesCourse` relançait `lierPasses` à chaque image de course | **corrigé au lot 7** (vu aussi au profil : 6 % de la boucle) |
+| 4 | Le guichet retenait pour toujours le contexte WebGL de chaque podium fermé (WebKit plafonne les contextes vivants et coupe le plus ancien : celui du jeu) | **corrigé** : un contexte secondaire perdu sort du guichet. Le plafond de WebKit n'est pas vérifié, la rétention l'était |
+| 5 | Vue tournante d'une caisse dans la boutique, à froid : 32 poses reprises hors de la ronde, deux caisses rebâties par pose dans la même fenêtre de 150 ms | **corrigé** : la pose pas prête est refaite dans la ronde (30 s au plus). **Pas rejoué au banc** : lu seulement |
+| 6 | Deux écrans (la révélation d'une voiture, la récompense du jour) attendaient le rappel de la photo pour montrer leur bouton : jusqu'à 30 s d'écran sans caisse ni bouton | **corrigé** : un filet de 6 s au téléphone (`carPhotoFilet`), l'écran part sans la photo. **Pas rejoué au banc** |
+| 7 | Dans la table des paquets, la carte EN ORBITE s'appelait « orbite » ; son vrai nom est « espace » : sa chauffe restait dans « le reste » | **corrigé** |
+| 8 | En course, l'image d'avant restait jusqu'à 1,5 s pendant que la voiture avançait : conduire à l'aveugle | **corrigé** : l'image n'est tenue que sous 60 km/h (la grille, le décompte : c'est là que la passe naît). En roulant, on dessine tout de suite : une lecture forcée, bornée par le guichet, pendant laquelle tout s'arrête ensemble. Au banc du Survivant : 83 images tenues sur la grille, 1 forcée à 0 ms. `?sans=passevite` |
+| 9 | Aucun plafond sur un programme en vol qui ne répondrait jamais « fini » | **filet** : lu de force après 20 s |
+| — | `guichetTic()` sans garde dans la boucle ; `paqChauffeTour` suspendu à un seul événement | **filets** posés |
+| — | La chauffe d'un niveau neuf sautée si la course part avant la fin du paquet « course » | **laissé** : la faire en course forcerait des lectures ; les objets du niveau naissent en doux |
+| — | Les photos du Survivant attendent le repos complet du guichet : au premier lancement les silhouettes peuvent rester plusieurs minutes | **laissé**, c'est le choix du lot 6 (`?sans=photorepos`) : voir partie 4 |
+| — | `PHOTO.tenus` : des programmes de photo jamais rendus (fuite bornée) | **laissé** |
+| — | Le serpent natif (120 s) n'est pas retiré par l'écran « a calé » | **laissé** : c'est du Swift, non compilable ici. Voir partie 4 |
+
+**Les contrôles.**
+
+| Contrôle | Commande | Résultat |
+|---|---|---|
+| Tous les bancs du lot 0, trois passages par version, avant / après en alternance | la série de la partie 1 (35 passages) | voir partie 1 |
+| **L'ordinateur** (1280 × 720, ni tactile ni `?tel`) : intro, menu, une course | `node outils/banc-demarrage/ordi-sain.cjs` | **SAIN** à chaque lot : guichet éteint, aucune exception, aucune panne |
+| **Menu → garage → inventaire → boutique → course en solo**, premier lancement | `node outils/banc-demarrage/lancement-froid.cjs --iphone 1 --reel 1 --suite 1`, v1759 puis v1767 | aucune exception, aucune panne, aucune lecture forcée, pire appel 188 ms (350 en v1759). La course part. **La boutique** : voir ci-dessous |
+| **Un Survivant entier**, jusqu'au classement et au retour au menu (cache chaud) | `node outils/multi/banc-iphone-survivant.cjs --carte nuages --lien 20 --course 200 --duree 420` | « chargé en 1,7 s », la course finie à 105 s, retour au menu, les 196 programmes du jeu compilés au repos ; 0 exception, 0 coupure, pire appel 30 ms, 27 images tenues sur la grille, 0 forcée |
+| La perte de la 3D à 10 s | `… --reel 1 --perte 10 --indispo 4000` | 1 rechargement, menu de nouveau là à 32,5 s, chauffe gardée |
+| Le pilote en solo | `node outils/banc-pilote/pilote.cjs --mode borne`, v1765 puis v1766 | 16 conditions sur 16 identiques (lot 7) |
+| Les quatre gardes du dépôt | `node code/assembler.cjs --verifier`, `node outils/garde-demarrage.cjs`, `sh garde-allege.sh`, `sh garde-charte.sh` | passent à chaque commit |
+| Six passages de confirmation sur la version commitée (après la correction des vitrines) | froid, relancé, Survivant nuages, ville, perte, Survivant entier | dans les fourchettes de la partie 1 : film à 19,1 s (36 programmes ce passage-là) et 9,1 s, Survivant sans gel de plus de 1,2 s, pire appel 151 ms |
+
+**Ce que le contrôle a trouvé : la première ouverture de la boutique.** En v1759 comme en v1767 d'avant correction, ouvrir la boutique 25 s après un premier lancement figeait **2,3 à 2,5 s** : les photos de VITRINE lisaient encore la puce de force (le lot 1 n'avait mis au guichet que les photos des caisses). Corrigé (`interface/vitrine-miniature.js`, `vitDoux` / `vitReprend`, `?sans=vitdoux`) : la photo n'est prise que quand ses programmes sont prêts, la boîte de verre vide attend.
+
+| Première ouverture de la boutique | v1759 | v1767 |
+|---|---|---|
+| Plus longue tâche à l'ouverture | 2,49 s | **0,26 s** |
+| Lectures forcées | (pas de guichet) | 0 |
+| Les 3 vitrines en vue ont leur photo après | 2 s | **9 à 10 s** |
+| La photo de la carte en vue dans l'inventaire | 5 s | plus de 8 s (10 à 11 s aux lots 3 et 4) |
+
+C'est un compromis : plus de gel, mais des photos plus tardives la première fois (ensuite elles sont gardées). Voir partie 4.
+
+**Pas rejoué au banc** : la vue tournante d'une caisse dans la boutique, l'écran de révélation d'une voiture, la récompense du jour (corrections de la relecture, lues et non jouées) ; rien sur un vrai Android, un vrai iPad, un iPhone ancien.
+
+Les résumés : `passation/mesures-fable/lot8-v1767.json`, `passation/mesures-fable/final-v1759-v1767.json`.
+
+
 ## 3. À VÉRIFIER SUR L'IPHONE
 
-(rempli au fil des lots)
+Rien de ce qui précède n'a été vu sur un iPhone. Tout est « réglé au banc, à confirmer ». Le banc simule l'attente de la puce ; il ne simule ni sa chaleur, ni sa mémoire, ni son temps de dessin.
+
+Outil : `outils/banc-iphone-demarrage/` (la sonde du vrai iPhone, celle de l'audit). Même téléphone (13 Pro), **même état thermique pour l'avant et pour l'après** (noter `th` au départ de chaque passage), débranché, sans économie d'énergie.
+« Avant » = la même version, tout éteint : `?sans=guichet,paquets,ctxdoux,feupose,photorepos,chargepret,pilmulti,pileff,gpmulti,gprouge,vitdoux` (au plus près de v1759 ; ou v1759 elle-même).
+
+| # | Essai | Passages | Ce qu'on lit | Attendu (banc) | Si ça ne va pas, comparer avec |
+|---|---|---|---|---|---|
+| 1 | **Premier lancement à froid** (app supprimée puis réinstallée) | 3 + 3 « avant » | instants du film, de la boule prête, du menu ; pire gel par phase ; ligne « guichet » de la boîte noire (lectures forcées, pire attente) ; la 3D est-elle coupée | film vers 20 s sans gel, boule vers 27 s, aucun appel de plus de 0,3 s, 0 coupure | `?sans=paquets` (l'ordre d'avant, guichet gardé), puis `?sans=guichet` |
+| 2 | **Relancé** (app tuée puis rouverte) | 3 + 3 « avant » | instant « prêt » (le film part), boule prête | film vers 12 s au banc (7,4 s mesurés le 13/12 sur l'iPhone, à relire) | `?guichet=4` (plus de programmes en vol), `?sans=paquets` |
+| 3 | **Survivant nuages**, 7 bots (`sdmulti=1`) | 3 + 3 « avant » | gel en touchant SURVIVANT, durée de la salle, ligne « multi \| chargé en … ms », gel au départ, i/s des 30 premières secondes | ouverture sans gel de plus de 1,5 s ; « chargé » en 3 à 12 s ; départ sans gel | `?sans=photorepos`, `?sans=chargepret` |
+| 4 | **Survivant ville**, 7 bots | 3 + 3 « avant » | comme 3 | comme 3 | comme 3 |
+| 5 | **Survivant, téléphone chaud** (thermique 2 au départ : après 10 min de jeu) | 3 | ligne « pilote » : cran de départ, « effondrement », « urgence » ; i/s des 30 premières secondes ; l'image à K8 est-elle acceptable ; remonte-t-il (« bleu ») | « départ N1 K8 · clé …T2M » ; plus de 25 s à 8-11 i/s | `?sans=pilmulti` (départ K5 comme avant), `?sans=pileff`, `?sans=gpmulti` |
+| 6 | **Solo chaud** (thermique 2) | 2 | cran de départ, image | K5 ou K6 comme avant : rien ne doit avoir changé | — |
+| 7 | **Premier lancement sans film** : `?premier=fondu` | 3 | le menu arrive-t-il plus tôt ; le fondu est-il propre ; la voiture est-elle là | menu vers 20 s | sans le paramètre : c'est un choix (partie 4) |
+| 8 | **Perte de la 3D** : app en arrière-plan 30 s pendant le serpent, puis retour ; puis une 2e fois dans la minute | 3 | ligne « contexte » ; nombre de rechargements ; le menu revient-il sans film, avec la voiture ; la 2e fois : « pas de chauffe du menu » | 1 seul rechargement par coupure, menu direct | `?sans=ctxdoux`, `?sans=ctxchauffe` |
+| 9 | **Menu, garage, boutique** juste après un premier lancement | 2 | un gel en ouvrant la boutique ; le temps que mettent les photos des vitrines et de l'inventaire ; une voiture absente, un moteur sans image ; **la vue tournante d'une caisse** (l'ouvrir tout de suite) | pas de gel ; boîtes de verre vides puis photos en 10 s au plus ; le « reste » se compile au repos et s'arrête dès qu'on touche | `?sans=vitdoux` (les vitrines comme avant), `?sans=paquets` |
+| 10 | **Gagner une voiture** (écran de révélation) et **la récompense du jour**, juste après un premier lancement | 1 | l'écran montre-t-il la caisse et son bouton sans attendre | au pire 6 s, puis l'écran part sans la photo | — |
+| 11 | **Première course sur EN ORBITE** (`?carte=espace` si le tirage ne la donne pas) | 1 | la lune et les rochers sont-ils là au départ | oui | — |
+| 12 | **En course, un changement de cran du pilote** (jouer jusqu'à un « K3→4 » dans la boîte noire) | 1 | un gel de tout (court) et non une image figée pendant que la voiture avance | moins de 1 s | `?sans=passevite` |
+| 13 | **Build iOS** | 1 | le Swift compile ; le serpent natif reste jusqu'à ce que la page le retire | — | la constante de `JeuViewController.swift` |
+
+Les lignes à lire dans la boîte noire : « guichet » (programmes passés, en vol, ms par programme, lectures forcées), « paquets » (menu / course / reste, instants), « contexte » (perte, relance douce), « multi | chargé en », « pilote » (départ, effondrement, urgence). Dans la console : `dbgGuichet()`, `dbgPaq()`, `dbgCtx()`, `dbgLier().passesCourse`, `dbgPiloteQualite()` (pas `dbgPilote()` : voir lot 7).
+
+Réglages à essayer si un chiffre déçoit : `?guichet=1`, `2` (défaut), `4` (programmes en vol) ; `?guichetqui=1` (nomme qui demande chaque programme).
+
 
 ## 4. Les choix qui attendent Sacha
 
-(rempli au fil des lots)
+Rien de ce qui suit n'est fait d'office. Pour chacun : ce que j'ai choisi par prudence, et ce que ça coûte.
+
+1. **Fusionner sur `main`.** Pas fait, pas poussé sur `main`, rien envoyé aux stores. La branche `demarrage-iphone-fable` porte un commit par lot. À faire seulement après les essais de la partie 3.
+2. **Le premier lancement sans film** (`?premier=fondu`). Éteint. Allumé, le menu arrive environ 7 s plus tôt au tout premier lancement (pas de boule : un fondu), et le film revient dès le 2e lancement. C'est un choix d'image, pas de technique.
+3. **Le guichet sur Android.** Limité à l'iPhone et à l'iPad, parce que c'est là que le défaut est mesuré. Android garde le démarrage de v1759. Si un Android montre les mêmes gels, `?puce=1` allume tout pour l'essayer ; l'ouvrir d'office demande une mesure sur un vrai Android.
+4. **Le Swift non compilé.** `app-ios/ios/App/App/JeuViewController.swift` : le filet du serpent natif passe de 45 s à 120 s. Une constante, jamais compilée (pas de Mac ici). Et l'écran « a calé » (`window.__crash`) ne retire pas ce serpent : il tournerait par-dessus jusqu'à 120 s. À corriger et à compiler au prochain build.
+5. **Des photos de voitures toutes faites, livrées avec le jeu** (lot 6). Pas fait : une image par caisse et par habit à produire, peser et tenir à jour. Aujourd'hui : la silhouette, puis la photo quand la puce est libre. Au premier lancement la photo peut arriver après la course.
+6. **La salle du Survivant qui attend que la course soit prête** (lot 6). Au premier lancement elle dure 11 s au lieu de 4 ; ensuite 3 s. Sans cette attente (`?sans=chargepret`) le décompte part tout de suite mais la course commence à moitié vide. À juger sur l'iPhone, avec de vrais adversaires qui attendent.
+7. **Le cran de départ du Survivant chaud** (lot 7). K8 à thermique 2. L'audit dit que le pilote finissait à K10 : si K8 rame encore, monter la table à K9 ou K10 (une ligne dans `pilTableC`) ; si l'image est trop pauvre, redescendre. À régler à l'œil.
+8. **Couper les ombres des autres caisses à partir de K8** (lot 7). Le profil dit : 6 appels et 121 000 triangles, un cinquième de l'image. Pas fait sans mesure sur l'iPhone.
+9. **Après une coupure de la 3D** (lot 8). Une coupure isolée : le menu revient 2,4 s plus tard qu'au lot 2, mais la session garde sa chauffe. `?sans=ctxchauffe` pour l'inverse.
+10. **Les fusions de programmes** (lot 3, `passation/PROGRAMMES.md`). Aucune faite : les paquets ont atteint l'objectif (37 à 45 programmes avant la boule au lieu de 97) sans toucher une matière. Il reste 78 programmes « jumeaux » en 21 groupes ; chaque fusion change une matière et demande sa preuve au pixel.
+11. **Ce que je n'ai pas pu faire au banc** (lot 5) : découper le bloc de préparation du film d'intro (5 à 6 s sur un iPhone chaud) ; ne plus attendre le « coup de l'appui pré-rendu » (du son : le banc est muet) ; `createImageBitmap` pour les textures. Les trois demandent l'iPhone en main.
+12. **Les objectifs non atteints, avec la mesure.** Boule prête au premier lancement : 29,7 s au banc pour un objectif de 20 (plancher : 4,7 s de chargement + 44 programmes × 0,35 s + 7 s de film). Boule prête relancé : 14,8 s pour un objectif de 8 (le film part à 7,9 s ; la boule vient 7 s après, quoi qu'on fasse). Le seul moyen restant de gagner gros est le point 2.
+13. **La boutique à sa première ouverture** (lot 8). Avant : 2,5 s figées, puis les vitrines tout de suite. Maintenant : pas de gel, une boîte de verre vide, et les photos des vitrines en vue arrivent en 9 à 10 s au banc (elles attendent leurs programmes). Ensuite elles sont gardées d'un lancement à l'autre. `?sans=vitdoux` pour l'inverse. Même compromis pour les photos de l'inventaire depuis le lot 1.
+14. **`window.dbgPilote`** désigne deux choses depuis le 12/12 (le pilote de qualité et le joueur classé). J'ai ajouté l'alias `dbgPiloteQualite` sans renommer l'autre : à trancher.
+

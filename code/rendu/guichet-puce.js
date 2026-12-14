@@ -44,7 +44,9 @@ function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON c
     gl[m]=function(p){const x=p&&GUI.E.get(p);if(x&&x.e<3&&!GUI.dedans)guichetForce(x,m);return f.apply(gl,arguments);};}
   const up=gl.useProgram;gl.useProgram=function(p){const x=p&&GUI.E.get(p);if(x&&x.e===0){guichetOte(x);guichetEnvoie(x,performance.now());}return up.call(gl,p);}; /* un programme jamais envoyé ne peut pas servir : envoyé (sans attendre) */
   const del=gl.deleteProgram;gl.deleteProgram=function(p){const x=p&&GUI.E.get(p);if(x){guichetOte(x);x.e=4;GUI.E.delete(p);}return del.call(gl,p);};
-  try{gl.canvas.addEventListener('webglcontextlost',function(){for(const L of [GUI.file,GUI.vol,GUI.lire])for(let i=L.length-1;i>=0;i--)if(L[i].C===C){L[i].e=4;L.splice(i,1);}},false);}catch(e){}}
+  try{gl.canvas.addEventListener('webglcontextlost',function(){for(const L of [GUI.file,GUI.vol,GUI.lire])for(let i=L.length-1;i>=0;i--)if(L[i].C===C){L[i].e=4;L.splice(i,1);}
+    const i9=GUI.ctx.indexOf(C);if(i9>0){GUI.ctx.splice(i9,1);GUI.L=GUI.L.filter(function(x){return x.C!==C;});} /* (lot 8, relecture) un contexte secondaire fermé (le podium du Survivant : dispose + forceContextLoss) n'est plus retenu par le guichet — WebKit plafonne les contextes vivants et coupe le plus ancien : celui du jeu */
+  },false);}catch(e){}}
 /* (banc) `?guichetqui=1` : QUI met chaque programme en file — la pile de l'appel, ramenée aux fonctions du jeu, comptée (dbgGuichet().qui). Rien sans le paramètre. */
 function guichetQui(){try{const st=String(new Error().stack).split('\n').slice(3,40).map(function(l){const m=/at (?:async )?(?:Object\.|Array\.)?([\w$.<>]+)/.exec(l.trim());return m?m[1]:'';}).filter(function(n){return n&&!/^(new|Pt|It|Ct|Rt|ws\.|Wn\.|Ts\.|gs\.|la\.|Jr\.|<anonymous>|acquireProgram|gl\.linkProgram|traverse|renderBufferDirect)/.test(n)&&n.length>2;}).slice(0,7).join(' < ');
     const k=(typeof started!=='undefined'&&started?'course':document.documentElement.__rev||window.__ccFilmPart?'menu':'serpent')+' · '+st;GUI.qui[k]=(GUI.qui[k]||0)+1;}catch(e){}}
@@ -112,6 +114,7 @@ function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille
        « non » (c'est elle qui crée la requête — MESURÉ au banc : 31 « non » sur 37 questions, la durée gonflée à 3 s par programme tant qu'un « non » la faisait monter). */
     /* Elle ne monte jamais de plus de moitié d'un coup : UN programme très long (MESURÉ au banc : un programme absent du cache de Chrome, 2 s) ne ralentit pas les trente suivants. */
     if(d>4){GUI.ms=Math.min(4000,Math.max(GUI.ms,Math.min(GUI.ms*1.5+8,(n2-x.t0)*1.08)));GUI.appris=true;GUI.calme=0;}
+    if(!ok&&n2-x.t0>20000){guichetForce(x,'plafond 20 s');GUI.tQ=n2+16;break;} /* (lot 8, filet) « pas fini » depuis 20 s : on ne laisse pas la file derrière lui attendre pour toujours */
     if(!ok){GUI.non++;x.non=(x.non|0)+1;if(x.non===2){GUI.ms=Math.min(4000,Math.max(GUI.ms,Math.min(GUI.ms*1.5+8,(n2-x.t0)*1.1)));GUI.appris=true;GUI.calme=0;}GUI.tQ=n2+Math.max(16,Math.min(60,GUI.ms*.15));break;} /* pas fini : on repose la question un peu plus tard */
     if(d<=4&&!(x.non>=2)){GUI.calme++;GUI.ms=Math.max(6,GUI.ms*(!GUI.appris?.6:GUI.calme>6?.88:.97));} /* doucement juste après une attente, plus vite quand tout répond depuis un moment */
     GUI.vol.shift();x.e=2;GUI.lies++;GUI.lire.push(x);if(n2-x.t0<GUI.msMin)GUI.msMin=n2-x.t0; /* le programme le plus vite rendu : la puce est « lente » si même lui a pris du temps (voir PREMIER_FONDU, moteur/intro-161.js) */

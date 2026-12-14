@@ -502,7 +502,7 @@ function m2RevScene(i,texte,id,rf){ /* rf : une rareté imposée (l'essai d'un p
       T(function(){el.classList.add('tx');m2RevTape(el.querySelector('.m2RvTx span'),texte,id);},t+2050);
       T(function(){el.classList.add('bt','vit');M2REV.btT=performance.now();},t+2700);
     }};
-  try{carPhoto(i,go);}catch(e){go(null);} /* la photo de studio (asynchrone) : la scène part quand elle est prête */
+  try{carPhotoFilet(i,go,6000);}catch(e){go(null);} /* la photo de studio (asynchrone) : la scène part quand elle est prête — (lot 8) 6 s au plus au téléphone */
   return true;}
 /* LA CAISSE DANS SA PHOTO : sa boîte (les pixels presque opaques ; le reflet du sol verni, translucide, n'y entre pas), pour poser le
    sol, le projecteur, les phares et la toile sur ELLE et pas sur le cadre — une caisse longue et basse n'a pas ses roues où en a un camion */

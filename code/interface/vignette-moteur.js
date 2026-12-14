@@ -589,6 +589,7 @@ function lierMenuFin(H){if(H)for(const m of H)m.visible=true;}
    outils/multi/banc-iphone-survivant.cjs : acesPass.render → FullScreenQuad.render → acquireProgram). Désormais elle est lancée en doux et, tant qu'elle n'est pas prête, l'image d'avant
    reste à l'écran — le jeu continue (physique, réseau, son), le fil ne s'arrête pas. 1,5 s au plus ; au-delà on dessine quand même (lecture forcée, bornée par le guichet).
    La liste des matières des passes est gardée (refaite quand le nombre de passes change, et toutes les 32 images). `dbgLier().passesCourse`. */
+const CTX_SECHE=/[?&]sans=[^&]*ctxchauffe/.test(location.search),PASSE_VITE=!/[?&]sans=[^&]*passevite/.test(location.search);
 const LPC={M:null,n:-1,img:0,t:0,tenues:0,forcees:0,V:new WeakMap(),relances:0};
 function lierPassesCourse(){
   if(!GUI.on||!POST_ON||!composer)return true;
@@ -604,7 +605,11 @@ function lierPassesCourse(){
   try{if(LOUPE.ok&&LOUPE.quad){const p=renderer.properties.get(LOUPE.quad.material).currentProgram;if(!p){loupeChauffe();a|=1;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}}catch(e){} /* le carré de la loupe n'est pas une passe du composer (rendu/loupe-caisse.js) : gardé ici aussi — MESURÉ au banc du Survivant, la course partie avant que la chauffe du menu l'ait lancé : 350 ms figées */
   if(!a){LPC.t=0;return true;}
   lierPret();const now=performance.now();if(!LPC.t)LPC.t=now;
-  if(now-LPC.t<1500){LPC.tenues++;return false;}
+  /* (2026-12-14, lot 8, relecture du diff) TENIR L'IMAGE, SEULEMENT À PETITE VITESSE. L'image d'avant qui reste pendant que la physique continue, c'est conduire à l'aveugle : sans danger sur la grille
+     ou au décompte (c'est là que la passe naît : MESURÉ, audit P10), pas à 300 km/h. En roulant (plus de 60 km/h) on dessine tout de suite : une lecture forcée, bornée par le guichet
+     (les programmes en vol + celui-ci), pendant laquelle tout s'arrête ensemble — comme avant le lot 1, en bien plus court. `?sans=passevite` : tenue à toute vitesse (lots 1 à 7). */
+  let lent9=true;try{lent9=!PASSE_VITE||vKmh()<60;}catch(e){}
+  if(lent9&&now-LPC.t<1500){LPC.tenues++;return false;}
   LPC.forcees++;return true;}
 window.dbgLier=function(){return {ext:!!LIER.X,guichet:GUI.on,passesCourse:{tenues:LPC.tenues,forcees:LPC.forcees,relances:LPC.relances},garde:{on:LIERC.on,temps:LIER.T,delai:Math.round(LIER.c),etalon:Math.round(LIER.mes),blocMax:Math.round(LIER.blocMax),nes:LIERC.nes,sautes:LIERC.sautes,refus:LIERC.refus,refusCompile:LIERC.refusC,images:LIERC.images},enCours:LIER.att.length,lances:LIER.n,lies:LIER.lies,cachesMenu:LIER.caches,imagesAttendues:LIER.passes,rates:LIER.rates,demarrage:LIER.dem===2?LIER.msDem+' ms':LIER.dem?'en cours':'—',
   attendus:LIER.hors.concat((renderer.info.programs||[]).filter(function(p){return !LIER.vus.has(p);})).map(function(p){return p.name+'#'+p.id+(p.cacheKey?':'+String(p.cacheKey).slice(0,60).replace(/\s+/g,' '):'');})};}; /* attendus : les programmes liés en attendant (hors de la liaison douce) */
@@ -620,7 +625,7 @@ window.dbgChauffe=function(){return {atelier:!!GAR.chaud,divers:CHAUFFE_R.div,mo
    course part quand tout est prêt — 20 s au plus (MESURÉ à froid : JOUER tapé à 15 s, la chauffe finit vers 27-29 s). Cache chaud ou ordinateur : la chauffe est finie bien avant, rien ne change.
    `?attente=0` : comme avant. `dbgDepart()` : la dernière attente. */
 const DEPART_ATT={n:0,ms:0,sortie:''};
-const SANS_CHAUFFE=/[?&]chauffe=0\b/.test(location.search)||CTX_RELANCE; /* (2026-12-14, lot 2) relancé après une coupure de la 3D (CTX_RELANCE, rendu/palier-appareil.js) : le menu ne chauffe rien, chaque programme naît à son heure, en doux */ /* (2026-11-10, banc du garde de course) `?chauffe=0` : le menu ne chauffe RIEN et le départ n'attend pas — tout naît en course, le pire cas */
+const SANS_CHAUFFE=/[?&]chauffe=0\b/.test(location.search)||(CTX_RELANCE&&GUI.on&&(CTX_SECHE||(function(){try{return (+sessionStorage.ccCtxPerdu||0)>=2;}catch(e){return false;}})())); /* (2026-12-14, lot 8, relecture du diff) SANS_CHAUFFE vaut pour toute la vie de la page : après UNE coupure (un appel, une autre app) la session entière restait sans chauffe, sans départ d'avance, sans photos d'avance. Désormais une coupure isolée garde « pas de film, 1 programme en vol » mais chauffe au menu, par paquets ; à partir de la 2e coupure de suite : plus de chauffe (`?sans=ctxchauffe` : dès la 1re, comme au lot 2). Sans guichet (un iPhone trop ancien pour l'extension) : la chauffe d'avant, comme en v1759. */ /* (2026-12-14, lot 2) relancé après une coupure de la 3D (CTX_RELANCE, rendu/palier-appareil.js) : le menu ne chauffe rien, chaque programme naît à son heure, en doux */ /* (2026-11-10, banc du garde de course) `?chauffe=0` : le menu ne chauffe RIEN et le départ n'attend pas — tout naît en course, le pire cas */
 function departAttend(G){ /* vrai : cette image, la course ne part pas encore (le voile reste) */
   if(!G||SANS_CHAUFFE||/[?&]attente=0\b/.test(location.search))return false;
   const now=performance.now();if(!G.att0)G.att0=now;
@@ -684,7 +689,7 @@ function paqMenuVu(){ /* (denseTick, à chaque passage sous le serpent) le paque
 function paqMenuPret(){return PAQ.stable>=2&&lierPretRang(0);} /* (introPrete) le film peut partir : le menu est lié ET dessiné en entier */
 function paqChauffeTour(){ /* (engChauffe) vrai : une étape de chauffe peut tourner à cette image */
   const t=performance.now();
-  if(!CHAUFFE_R.tMenu||denseActif())return false; /* le menu n'est pas encore là : ni sous le serpent, ni pendant le film */
+  if((!CHAUFFE_R.tMenu&&!!document.getElementById('splash'))||denseActif())return false; /* le menu n'est pas encore là : ni sous le serpent, ni pendant le film — (lot 8, filet) sans cc:revele mais le voile d'accueil retiré : le menu est là */
   if(t-PAQ.tPas<PAQ_PAS)return false; /* une étape toutes les 100 ms au plus (chacune bâtit ses objets : du calcul) */
   if(PAQ.course&&t-GUI.tTouche<GUI_REPOS)return false; /* le reste : au repos seulement */
   PAQ.tPas=t;PAQ.pas++;return true;}
@@ -1084,7 +1089,7 @@ function chauffeDivers(k){ // (2026-09-28, chasse aux gels) UNE étape par image
 /* (2026-12-14, LES PAQUETS) LE PAQUET DE CHAQUE ÉTAPE DE chauffeDivers, DANS L'ORDRE DE SA LISTE `E` — ⚠ une étape ajoutée à E s'ajoute ICI à la même place (sinon paqOrdre garde l'ordre d'avant).
    'c' : la première course en a besoin, quelle que soit la map · 'r' : le reste · un nom de carte (ou plusieurs, séparés par des virgules) : « course » si c'est la map tirée pour la première course. */
 const CHAUFFE_PAQ=['r','r','r','r', /* les photos du ciel (×4) */
-  'orbite','ville,vitree','c' /* le jeton du final spin */,'canyon,dunes' /* leurs bruits */,'canyon','dunes','r' /* camp */,'c' /* l'autoroute vivante */,'crypto','ville,vitree','grotte','glacier,banquise',
+  'espace,orbite' /* (lot 8, relecture) la carte EN ORBITE s'appelle « espace » (maps/niveaux.js) */,'ville,vitree','c' /* le jeton du final spin */,'canyon,dunes' /* leurs bruits */,'canyon','dunes','r' /* camp */,'c' /* l'autoroute vivante */,'crypto','ville,vitree','grotte','glacier,banquise',
   'c' /* les ailes de la caisse */,'r','r','r', /* la boutique (×3) */
   'c','c','c' /* le feu du burn-out, les traînées WOW et POP */,'c' /* la trace de gomme, le pigeon */,'c' /* les fruits, les pads */,'c','c','c','c','c','c','c', /* les premières fois (×7) */
   'jade','jade','jade','jade','c' /* la carte MOTEUR */,'c' /* la loupe */];

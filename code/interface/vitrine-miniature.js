@@ -43,6 +43,31 @@ function vitObjectif(W,H){
     const tV=Math.tan(cam.fov*Math.PI/360),tH=tV*cam.aspect;
     tg.addScaledVector(rt9,(x0+x1)/2*tH*D).addScaledVector(up9,((y0+y1)/2+.025)*tV*D);} /* calé sur le BAS : le socle touche le bas de l'image (la plaque du nom est dessous) */
   cam.position.copy(tg).addScaledVector(fw,-D);cam.updateMatrixWorld();VITM.fit=cle;return cam;}
+/* ===== LES PHOTOS DE VITRINE PASSENT PAR LE GUICHET (2026-12-14, demarrage-iphone-fable, lot 8) =====
+   MESURÉ au contrôle final (outils/banc-demarrage/lancement-froid.cjs --iphone 1 --suite 1, puce à 350 ms par programme) : la PREMIÈRE ouverture de la boutique, 30 s après un premier lancement,
+   figeait 2,3 s — cinq lectures forcées (vitRend → photoLie → compile → getUniforms : 921 + 3 × 350 ms) puis un readPixels derrière deux programmes en vol (475 ms). Le lot 1 avait mis les photos
+   des CAISSES au guichet (carPhoto, photoReprend), pas celles des vitrines. Désormais, au téléphone : avant la première prise, les programmes de tout ce que la vitrine va dessiner (le bloc de
+   route, la caisse, les lampes, la pellicule) sont lancés en doux (vitDoux) ; s'ils ne sont pas tous prêts, la photo n'est pas prise — la boîte de verre vide reste (vitrineVide) — et elle est
+   REPRISE quand ils le sont (vitReprend : une reprise à la fois, 30 s au plus, jamais en course). Ordinateur : comme avant. `?sans=vitdoux` : comme avant. */
+const VIT_DOUX=!/[?&]sans=[^&]*vitdoux/.test(location.search);
+function vitCible(W,H){const SS=PHOTO_SS;if(!VITM.rt||VITM.rt.width!==W*SS||VITM.rt.height!==H*SS){if(VITM.rt)VITM.rt.dispose();VITM.rt=new THREE.WebGLRenderTarget(W*SS,H*SS);}return VITM.rt;}
+function vitDoux(sc,cam,W,H){ /* vrai : tout est prêt (et le guichet se tait le temps de la prise) — compilé sur la MÊME cible que la prise (la clé d'un programme dépend de la cible) */
+  const prt=renderer.getRenderTarget();let ok=false;renderer.setRenderTarget(vitCible(W,H));
+  try{PHOTO.manque=[];ok=photoLie(sc,cam,true);if(ok&&!PHOTO_DEV_JS){const D9=photoDevPrep();if(!D9.lie){if(photoLie(D9.sc,D9.cam,true))D9.lie=true;else ok=false;}}}catch(e){ok=true;}finally{renderer.setRenderTarget(prt);}
+  return ok;}
+function vitReprend(o,cb,ck){const R=VITM.rep||(VITM.rep={});let r=R[ck];
+  if(r){if(cb)r.cbs.push(cb);return;}
+  r=R[ck]={cbs:cb?[cb]:[],t0:performance.now(),P:(PHOTO.manque||[]).slice()};VITM.nRep=(VITM.nRep|0)+1;
+  const fin=function(u){delete R[ck];for(const f of r.cbs)try{f(u);}catch(e){console.warn('vitrine',e);}};
+  const essai=function(){
+    if(PHOTO.cache[ck]){fin(PHOTO.cache[ck]);return;}
+    if(performance.now()-r.t0>30000){fin(null);return;}
+    let pret=true;for(const p of r.P)if(p.program&&(p.__ccAtt===1||!guichetPret(p.program))){pret=false;break;}
+    if(!pret)try{lierPret();}catch(e){}
+    if((started&&!gameOver)||!pret||performance.now()<(VITM.repT||0)){setTimeout(essai,150);return;} /* une reprise à la fois : chacune bâtit deux caisses */
+    VITM.repT=performance.now()+160;VITM.enRep=true;let u;try{u=vitrinePhoto(o,fin);}catch(e){VITM.enRep=false;fin(null);return;}VITM.enRep=false;
+    if(u===undefined){r.P=(PHOTO.manque||[]).slice();setTimeout(essai,200);}}; /* toujours pas prête : on attend ceux-là */
+  setTimeout(essai,200);}
 function vitRend(sc,cam,W,H){ /* une prise dans la pellicule de la vitrine, développée (photoDev) : la toile W × H revient */
   const SS=PHOTO_SS;if(!VITM.rt||VITM.rt.width!==W*SS||VITM.rt.height!==H*SS){if(VITM.rt)VITM.rt.dispose();VITM.rt=new THREE.WebGLRenderTarget(W*SS,H*SS);}
   const prt=renderer.getRenderTarget();renderer.setRenderTarget(VITM.rt);renderer.setClearColor(0x000000,0);renderer.clear();
@@ -194,7 +219,7 @@ function vitrinePhoto(o,cb){const i=o.i|0,sec=!!o.sec,own=false,ck=vitrineCle(i,
   photoStudio();
   const par=carGroup.parent,pos=carGroup.position.clone(),rot=carGroup.rotation.clone(),sc0=carGroup.scale.clone(),vis=carGroup.visible;
   if(!PHOTO.chaine)PHOTO.avant=carGroup.userData.lvl;
-  PHOTO_USINE=true;const sig9=phdbSig();let asy=false,url=null,blocR=null,cvB=null,blocLampes=null;
+  PHOTO_USINE=true;const sig9=phdbSig();let asy=false,url=null,blocR=null,cvB=null,blocLampes=null,tot=false;
   try{
     buildCar(CARS[i]);T9.caisse=performance.now()-T9.t0;
     PHOTO.scene.add(carGroup);carGroup.position.set(0,0,0);carGroup.rotation.set(0,Math.PI/2,0);carGroup.scale.set(1,1,1);carGroup.visible=true;photoPropre(); /* le nez (+z de la caisse) vers +x : vers la droite de la boîte */
@@ -213,7 +238,8 @@ function vitrinePhoto(o,cb){const i=o.i|0,sec=!!o.sec,own=false,ck=vitrineCle(i,
     const rcL=(sec?'#ff3ec8':(rarInfo(carRar(i)).c||'#b9c4d6')),lSpot=new THREE.SpotLight(0xfff1d8,.75,18,.62,.6,1.4),lRim=new THREE.DirectionalLight(new THREE.Color(rcL).lerp(new THREE.Color(0xffffff),.35),.7);
     lSpot.position.set(-.6,5.2,1.2);lSpot.target.position.set(0,0,0);lRim.position.set(-4.5,3.2,-5.5);PHOTO.scene.add(lSpot,lSpot.target,lRim);blocLampes=[lSpot,lSpot.target,lRim];
     /* 0. (style route) le BLOC DE ROUTE, rendu seul (la caisse cachée) : il passe sous la caisse au montage */
-    if(VITM.style==='route'){blocR=vitBloc(sec?'#ff3ec8':(rarInfo(carRar(i)).c||'#b9c4d6'));PHOTO.scene.add(blocR);const v0=carGroup.visible;carGroup.visible=false;cvB=vitRend(PHOTO.scene,cam,W,H);carGroup.visible=v0;blocR.visible=false;}
+    if(VITM.style==='route'){blocR=vitBloc(sec?'#ff3ec8':(rarInfo(carRar(i)).c||'#b9c4d6'));PHOTO.scene.add(blocR);if(GUI.on&&VIT_DOUX&&!vitDoux(PHOTO.scene,cam,W,H)){tot=true;throw PHOTO_TOT;}const v0=carGroup.visible;carGroup.visible=false;cvB=vitRend(PHOTO.scene,cam,W,H);carGroup.visible=v0;blocR.visible=false;}
+    else if(GUI.on&&VIT_DOUX&&!vitDoux(PHOTO.scene,cam,W,H)){tot=true;throw PHOTO_TOT;} /* (lot 8) au téléphone, des programmes pas prêts : la photo n'est pas prise maintenant (vitReprend) */
     /* 1. le REFLET : la caisse en miroir sous le plan du socle (y = 0) — le moteur retourne lui-même le sens des faces (déterminant négatif) */
     let cvR=null;if(!sec&&VITM.style!=='route'){ /* le béton est mat : pas de reflet sur un bloc de route */carGroup.scale.set(s,-s,s);carGroup.position.y=-py;carGroup.updateMatrixWorld(true);cvR=vitRend(PHOTO.scene,cam,W,H);
       carGroup.scale.set(s,s,s);carGroup.position.y=py;carGroup.updateMatrixWorld(true);}
@@ -227,11 +253,12 @@ function vitrinePhoto(o,cb){const i=o.i|0,sec=!!o.sec,own=false,ck=vitrineCle(i,
         if(u9){if(PHOTO.cache[ck]){try{URL.revokeObjectURL(u9);}catch(e){}u9=PHOTO.cache[ck];}else{PHOTO.cache[ck]=u9;phdbEcrit(ck,bl,sig9);photoGarde(ck,u9,bl.size);const v9=PHOTO.vieux[ck];if(v9){delete PHOTO.vieux[ck];setTimeout(function(){try{URL.revokeObjectURL(v9);}catch(e){}},4000);}}}
         const L9=PHOTO.att[ck]||[];delete PHOTO.att[ck];for(const f of L9)try{f(u9);}catch(e){console.warn('vitrine',e);}},'image/png');}
     else{url=cv.toDataURL('image/png');toileRend(cv);}
-  }catch(e){console.warn('vitrine',e);if(asy&&PHOTO.att)delete PHOTO.att[ck];asy=false;}
+  }catch(e){if(e!==PHOTO_TOT)console.warn('vitrine',e);if(asy&&PHOTO.att)delete PHOTO.att[ck];asy=false;}
   PHOTO_USINE=false;vitBlocJette(blocR);if(blocLampes)blocLampes.forEach(function(l){if(l.parent)l.parent.remove(l);if(l.dispose)l.dispose();});
   if(par)par.add(carGroup);carGroup.position.copy(pos);carGroup.rotation.copy(rot);carGroup.scale.copy(sc0);carGroup.visible=vis;
   if(!PHOTO.chaine){const av=PHOTO.avant;buildCar(CARS[(av!=null&&av>=0&&av<CARS.length)?av:equippedCar()]);}
   T9.total=performance.now()-T9.t0;
+  if(tot){if(VITM.enRep)return undefined;vitReprend(o,cb,ck);return null;} /* (lot 8) reprise quand ses programmes seront prêts ; cb sera rappelé avec la photo */
   if(url)PHOTO.cache[ck]=url;
   if(cb&&!asy)cb(url);
   return url;}

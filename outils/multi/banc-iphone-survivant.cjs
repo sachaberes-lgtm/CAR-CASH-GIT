@@ -72,6 +72,7 @@ process.on('exit', tue);
     try { sortie.multi = await c.ev("(function(){var m=window.dbgMulti();return {on:m.on,phase:m.phase,carte:m.carte,parti:m.jeu.parti,fini:m.jeu.fini,kmh:m.jeu.kmh,autres:Object.keys(m.autres).length};})()"); } catch (e) { sortie.multi = String(e.message || e); }
     try { sortie.pilote = await c.ev("(function(){try{var f=window.dbgPiloteQualite;if(!f)return null;var p=JSON.parse(JSON.stringify(f()));return {on:p.on,K:p.K,vise:p.vise,niveau:p.niveau,multi:p.multi,cle:p.cle,nEff:p.nEff,gpOff:p.gpOff,urgence:p.urgence,zone:p.zone,journal:p.journal};}catch(e){return String(e);}})()"); } catch (e) {} /* (lot 7) le pilote de QUALITÉ (window.dbgPilote est, depuis le 12/12, celui du classement) */
     try { sortie.graphplus = await c.ev("(function(){try{var g=window.dbgGraphPlus&&dbgGraphPlus();return g?{n1:g.n1,on:g.on,n:g.n,dpr:g.curDPR,dprCap:g.dprCap,ombre:g.ombre,halo:g.halo,cran:g.cran}:null;}catch(e){return String(e);}})()"); } catch (e) {}
+    try { sortie.lier = await c.ev('window.dbgLier?JSON.parse(JSON.stringify(dbgLier().passesCourse||null)):null'); } catch (e) {} /* (lot 8) les images tenues ou forcées en course pendant qu'une passe se lie */
     try { sortie.guichet = await c.ev('window.dbgGuichet?JSON.parse(JSON.stringify(dbgGuichet())):null'); } catch (e) {} /* (lot 1) l'état du guichet de la puce, s'il existe dans cette version */
     try { sortie.programmes = await c.ev("(window.dbgProgs?window.dbgProgs().length:null)"); } catch (e) {}
   } catch (e) { sortie.echec = String(e && e.message || e); }

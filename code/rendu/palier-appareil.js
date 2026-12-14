@@ -191,10 +191,14 @@ const CTX3D_POCHOIR=!(ALLEGE&&!/[?&]sans=[^&]*pochoir0/.test(location.search)),C
 /* TEL_PUCE : le vrai téléphone (TEL_NATIF) ou l'ordinateur qui joue le téléphone pour un banc (`?tel=1`) — PAS l'ordinateur lent passé en ALLÉGÉ (POSTE.allege). MESURÉ (outils/banc-demarrage/ordi-sain.cjs, PC à
    puce intégrée, régime ALLÉGÉ) : Chrome compile pour de bon chaque programme (D3D11), en parallèle quand on les lui donne tous d'un coup ; deux par deux, le menu arrivait à 42 s. Le guichet de la puce
    (rendu/guichet-puce.js) et la relance douce n'ont de sens que là où une question à la puce attend la file : l'iPhone. */
-const TEL_PUCE=TEL_NATIF||/[?&](tel|mobile)=1\b/.test(location.search);
+/* (2026-12-14, lot 8, relecture du diff) TEL_NATIF, c'est tout appareil tactile : Android, une tablette Windows, un portable tactile à forte mise à l'échelle. Le défaut que le guichet soigne
+   (toute question à la puce attend la file) est MESURÉ sur l'iPhone seulement ; ailleurs Chrome compile en parallèle et deux programmes en vol le ralentiraient (voir ci-dessus : 42 s).
+   Donc : un vrai iPhone / iPad (le même test que l'interface allégée, moteur/cadence.js), ou le banc (`?tel=1`, `?mobile=1`), ou `?puce=1` pour l'essayer sur un autre appareil. */
+const TEL_IOS=TEL_NATIF&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)));
+const TEL_PUCE=TEL_IOS||/[?&](tel|mobile|puce)=1\b/.test(location.search);
 const CTX_DOUX=TEL_PUCE&&!/[?&]sans=[^&]*ctxdoux/.test(location.search);
 const CTX_RELANCE=CTX_DOUX&&(/[?&]ctxrelance=1\b/.test(location.search)||(function(){try{return (+sessionStorage.ccCtxPerdu||0)>0&&Date.now()-(+sessionStorage.ccCtxT||0)<120000;}catch(e){return false;}})());
-if(CTX_RELANCE)try{window.__ccNote('contexte','relance douce après une coupure de la 3D (n° '+(+sessionStorage.ccCtxPerdu||0)+') : 1 programme en vol, ni film ni chauffe du menu');}catch(e){}
+if(CTX_RELANCE)try{window.__ccNote('contexte','relance douce après une coupure de la 3D (n° '+(+sessionStorage.ccCtxPerdu||0)+') : 1 programme en vol, pas de film'+((+sessionStorage.ccCtxPerdu||0)>=2?', pas de chauffe du menu':''));}catch(e){}
 window.dbgCtx=function(){let n=0,t=0;try{n=+sessionStorage.ccCtxPerdu||0;t=+sessionStorage.ccCtxT||0;}catch(e){}return {doux:CTX_DOUX,relance:CTX_RELANCE,pertes:n,depuis:t?Date.now()-t:null};};
 let renderer9=null;
 try{const m9=/[?&]rendpanne=(\d)\b/.exec(location.search);let k8=0;try{k8=+sessionStorage.ccRendEssai||0;}catch(e){}if(m9&&k8<+m9[1])throw new Error('rendpanne (banc)');

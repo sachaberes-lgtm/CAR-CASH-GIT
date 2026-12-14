@@ -113,7 +113,8 @@ function shopTourne(i,el){
   const ro=photoRonde(i);
   let q=0;(function suite(){ /* les poses déjà gardées (2e ouverture) arrivent d'un coup ; une neuve se prend, puis on rend la main */
     while(vit()&&q<STN){const n=(q++*7)%STN;let sync=false;
-      try{carPhoto(i,function(u){sync=true;if(u)recoit(n,u);},null,az(n));}catch(e){sync=false;}
+      let r9=null;try{r9=carPhoto(i,function(u){sync=true;if(u)recoit(n,u);},null,az(n),null,GUI.on?true:undefined);}catch(e){sync=false;}
+      if(r9===undefined&&!sync&&GUI.on&&(T.tot=(T.tot|0)+1)<200){q--;setTimeout(suite,150);return;} /* (2026-12-14, lot 8, relecture du diff) au téléphone, les programmes de la pose pas encore prêts (carPhoto en mode « reprise » : rend undefined sans rien programmer) : la MÊME pose est refaite dans 150 ms, dans la ronde. Avant : chacune des 32 poses partait en photoReprend, la ronde se fermait, puis 32 reprises rebâtissaient deux caisses chacune dans la même fenêtre de 150 ms. 30 s au plus */
       if(!sync){setTimeout(suite,40);return;}}
     photoRondeFin(ro); /* toutes prises, ou fenêtre fermée : la caisse d'avant revient */
   })();
