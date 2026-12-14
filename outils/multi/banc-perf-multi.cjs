@@ -16,11 +16,11 @@ const getJson=u=>new Promise((ok,ko)=>http.get(u,r=>{let b='';r.on('data',d=>b+=
 const putJson=u=>new Promise((ok,ko)=>{const r=http.request(u,{method:'PUT'},r=>{let b='';r.on('data',d=>b+=d);r.on('end',()=>{try{ok(JSON.parse(b));}catch(e){ko(e);}});});r.on('error',ko);r.end();});
 const enfants=[];
 function tueTout(){for(const c of enfants){try{if(process.platform==='win32')require('child_process').spawnSync('taskkill',['/F','/T','/PID',String(c.pid)],{stdio:'ignore'});else process.kill(-c.pid,'SIGKILL');}catch(e){}}enfants.length=0;}
-process.on('exit',tueTout);process.on('SIGINT',()=>{tueTout();process.exit(2);});
+let UDD=null;process.on('exit',function(){tueTout();if(UDD)try{fs.rmSync(UDD,{recursive:true,force:true});}catch(e){}}); /* (14/12) le profil Chrome du banc s'efface en sortant (disque plein) */process.on('SIGINT',()=>{tueTout();process.exit(2);});
 async function main(){
   const serveur=spawn(process.execPath,[path.join(RACINE,'serveur-multi','serveur.cjs')],{env:Object.assign({},process.env,{PORT:String(PORT),JOURNAL:'0'}),stdio:'ignore',detached:true});enfants.push(serveur);
   for(let i=0;i<50;i++){try{await getJson('http://127.0.0.1:'+PORT+'/sante');break;}catch(e){await dort(200);}}
-  const udd=fs.mkdtempSync(path.join(os.tmpdir(),'cc-multi-perf-'));
+  const udd=fs.mkdtempSync(path.join(os.tmpdir(),'cc-multi-perf-'));UDD=udd;
   const chrome=spawn(CHROME,['--headless=new','--remote-debugging-port='+CDP,'--user-data-dir='+udd,'--no-first-run','--no-default-browser-check','--mute-audio',
     '--window-size=390,844','--ignore-gpu-blocklist','--enable-gpu','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','about:blank'],{stdio:'ignore',detached:true});enfants.push(chrome);
   for(let i=0;i<150;i++){try{await getJson('http://127.0.0.1:'+CDP+'/json/version');break;}catch(e){await dort(200);}}
@@ -57,12 +57,15 @@ async function main(){
   const sonde="(function(){try{var m=window.dbgMulti(),x=window.dbgDepart?window.dbgDepart():null;var et=!m.on?'hors multi ('+(m.phase||'')+')':m.spect?'spectateur':(x&&x.actif)?(x.avantGo!=null&&x.avantGo>0?'depart avant GO':'depart apres GO'):'course '+(m.phase||'');"+
     "var ii=window.dbgMulti('images')||{};return {rp:ii.rappels|0,im:window.__imagesJeu|0,img:window.__imgN,raf:window.__rafN,lp:ii.loop|0,ft:ii.filet|0,et:et,cad:window.dbgCadence?!!window.dbgCadence().on:null};}catch(e){return {err:e.message};}})()";
   if(opt.profil==='1'){await call('Profiler.enable');await call('Profiler.setSamplingInterval',{interval:200});await call('Profiler.start');}
-  let appels=null;const frise=[];let p0=await ev(sonde),q0=await metr(),tF=Date.now(),t0p=performance.now?0:0;
+  let appels=null,sondeR=null;const frise=[];let p0=await ev(sonde),q0=await metr(),tF=Date.now(),t0p=performance.now?0:0;
   while(Date.now()-tF<(+(opt.frise||60))*1000){
     await dort(1000);
     const p1=await ev(sonde),q1=await metr();
     frise.push({s:Math.round((Date.now()-tF)/1000),et:p1.et,dessinees:p1.im-p0.im,ecran:p1.img-p0.img,rafs:p1.raf-p0.raf,mi_rappels:p1.rp-p0.rp,mi_loop:p1.lp-p0.lp,mi_filet:p1.ft-p0.ft,script:Math.round((q1.ScriptDuration-q0.ScriptDuration)*1000),tache:Math.round((q1.TaskDuration-q0.TaskDuration)*1000),style:Math.round((q1.RecalcStyleDuration-q0.RecalcStyleDuration)*1000),cad:p1.cad});
     p0=p1;q0=q1;
+    /* (14/12, vague 3 nuages) --chaque=f.js : un script du banc évalué à chaque seconde (ex. cacher des nuages pour mesurer un gain maximal) ; --sonde=f.js : évalué avec --appels, rendu dans res.sonde */
+    if(opt.chaque)try{await ev(fs.readFileSync(opt.chaque,'utf8'));}catch(e){}
+    if(opt.sonde&&frise.length===+(opt.appels||10))try{sondeR=await ev(fs.readFileSync(opt.sonde,'utf8'));}catch(e){sondeR=String(e).slice(0,200);}
     if(opt.mourir==='1'&&frise.length===15)try{await ev("window.dbgAuto(true,400)");}catch(e){} /* le pilote vise 400 m hors de la route : la chute, la mort, le spectateur */
     if(opt.appels&&frise.length===+opt.appels){try{appels=await ev("(function(){var a=window.dbgAppels(70);try{a.moba=window.dbgMobaOmbre().multi;a.morts=window.__mobaMorts;}catch(e){a.moba=String(e);}try{a.lod=window.dbgLodAutres();a.dessin=window.dbgDessinAutres(1);a.detail=window.dbgDessinAutres('detail');}catch(e){a.lod=String(e);}try{var G={};document.getAnimations().forEach(function(x){if(x.playState!=='running'||!x.animationName)return;var t=x.effect&&x.effect.target,k=x.animationName+' @ '+(t?(t.id?'#'+t.id:'.'+String(t.className).split(' ')[0]):'?')+(x.effect&&x.effect.pseudoElement||'');G[k]=(G[k]||0)+1;});a.anims=G;a.classes=document.documentElement.className+' | '+document.body.className;}catch(e){a.anims=String(e);}return a;})()");}catch(e){appels={err:e.message};}}
   }
@@ -71,7 +74,7 @@ async function main(){
   for(const k in etapes){const e=etapes[k];for(const c of ['dessinees','ecran','rafs','script','tache','style'])e[c]=Math.round(e[c]/e.s*10)/10;}
   const fin=await ev("({images:(function(){try{return window.dbgMulti('images');}catch(e){return null;}})(),trainees:(function(){try{var t=window.dbgTrainees();return {images:t.images,ms:t.msParImage};}catch(e){return null;}})(),cpusurv:window.dbgCpuSurv?window.dbgCpuSurv():null,noeuds:document.getElementsByTagName('*').length,tas:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null})");
   const s=frise.length;
-  const res={tag:TAG,lent:LENT,cpusurv:fin.cpusurv,par_seconde_par_etape:etapes,tas_Mo:fin.tas,appels,images_multi:fin.images,trainees:fin.trainees,noeuds:fin.noeuds,erreurs:erreurs.slice(0,8),frise};
+  const res={tag:TAG,lent:LENT,sonde:sondeR,cpusurv:fin.cpusurv,par_seconde_par_etape:etapes,tas_Mo:fin.tas,appels,images_multi:fin.images,trainees:fin.trainees,noeuds:fin.noeuds,erreurs:erreurs.slice(0,8),frise};
   if(prof){const parId={};for(const nd of prof.nodes)parId[nd.id]=nd;const dt=prof.timeDeltas;const cnt={};for(let i=0;i<prof.samples.length;i++){cnt[prof.samples[i]]=(cnt[prof.samples[i]]||0)+(dt[i]||0);}
     const self={};for(const id in cnt){const nd=parId[id],cf=nd.callFrame;const k=(cf.functionName||'(anonyme)')+' '+(cf.url||'').split('/').pop().split('?')[0]+':'+(cf.lineNumber+1);self[k]=(self[k]||0)+cnt[id];}
     if(opt.qui){const par={};for(const nd of prof.nodes)for(const c of (nd.children||[]))par[c]=nd.id;const ch={};
