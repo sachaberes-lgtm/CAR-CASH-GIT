@@ -122,7 +122,7 @@ C.contacts=function(){
   const p=carGroup.position;
   for(const id in MULTI.autres){
     const A=MULTI.autres[id],B=A.tampon;
-    if(!A.vivant||!A.vu||!A.aff||Math.abs(A.affT-t)>60||!B.length)continue;
+    if(!A.vivant||!A.vu||!A.aff||Math.abs(A.affT-(MULTI._tA!=null?MULTI._tA:t))>60||!B.length)continue; /* (14/12, relecture) A.affT est l'heure de l'IMAGE (botslisses, lissée de 1 ms par image) : la comparer à l'heure brute coupait les chocs 1 à 8 s après un recalage d'horloge (4G) */
     /* (13/12, DEBUG MULTI 3) au départ, un bot encore sur sa case ou qui glisse vers sa trace est DESSINÉ ailleurs que sa trace (A.aff) : on le traversait,
        et on butait sur une caisse invisible là où roule sa trace. Pas de choc avec lui tant qu'il n'a pas rejoint sa trace (le serveur juge sur la trace). */
     { const G9=MULTI.D&&MULTI.D.grille&&MULTI.D.grille[id]; if(G9&&G9.bot&&!G9.fini)continue; }

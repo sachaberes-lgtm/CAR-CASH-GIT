@@ -548,7 +548,7 @@ const PRF=(function(){
         · (vague 2) le HALO en pleine résolution au lieu de ½ aux crans QL 0-2, ½ au-delà (×0,75 au cran 3+, comme avant), tant que le gouverneur n'a pas réglé le halo lui-même (IMG_REGLE0.ok), voir qlPose ;
    Jamais : hors profil, en HAUTE (déjà N2), après une descente du pilote N2 → N1, sous un plafond appris au N1, une séance brûlante, ou un niveau forcé. `?sans=graphplus` = comme avant ; `dbgGraphPlus()`. */
 const GRAPHPLUS=TEL_NATIF&&!/[?&]sans=[^&]*\bgraphplus\b/.test(location.search);
-function gpN1(n){if(n===undefined)n=PRF.n;return GRAPHPLUS&&PRF.on&&PRF.c===1&&n<=1&&PRF.q!=='haute'&&!PRF.T.chaudK&&!PRF.T.nivForce&&(PRF.plaf|0)>=2&&!!PRF.fam&&!gpPiloteDescend();}
+function gpN1(n){if(n===undefined)n=PRF.n;return GRAPHPLUS&&PRF.on&&PRF.c===1&&n<=1&&PRF.q!=='haute'&&!PRF.T.chaudK&&!PRF.T.nivForce&&(PRF.plaf|0)>=2&&!!PRF.fam&&!gpPiloteDescend()&&!(function(){try{return MOB_S.thermo>=3;}catch(e){return false;}})();} /* (14/12, relecture) au critique, le N1 reprend son budget d'avant (DPR 1,25 × 0,8) */
 /* ===== LES CAISSES BELLES — RETIRÉ (2026-12-14, vague 4 de GRAPHPLUS) =====
    La vague 3 posait `FSTU.uHdr` (l'éclat des reflets du ciel sur la carrosserie, voitures/finition.js `fstuHdr`) à 0,35 en course, en croyant qu'il y valait 0.
    MESURÉ au banc (course, nuages midi, N1 classe 1) : il y vaut DÉJÀ 0,7 × le jour du niveau, téléphone comme ordinateur — LA FINITION EN COURSE (20/10, passe-textes.js :
