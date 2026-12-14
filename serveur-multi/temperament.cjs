@@ -15,8 +15,10 @@
 'use strict';
 /* les probabilités, par classe : faux, normal, bon, parfait */
 const DEP={E:[.30,.30,.25,.15],D:[.22,.30,.30,.18],C:[.14,.30,.33,.23],B:[.09,.26,.35,.30],A:[.05,.18,.35,.42],S:[.02,.10,.30,.58]};
-/* spam, parfois, jamais */
-const FIG={E:[.40,.30,.30],D:[.38,.30,.32],C:[.35,.30,.35],B:[.32,.30,.38],A:[.30,.28,.42],S:[.28,.27,.45]};
+/* spam, parfois, jamais — (2026-12-14, Sacha : « au départ ils font tous des figures, c'est nul… on peut faire des figures, mais beaucoup plus rares ») :
+   avant 40/30/30 en E, une dizaine de figures sur la grille ; maintenant les trois quarts n'en font aucune, un sur cinq une seule, un rare frimeur trois au plus.
+   Le jeu (multi-depart.js, TEMP_FIG) tire ce trait LUI-MÊME avec la même table (un serveur d'avant envoyait l'ancienne) : changer l'un, c'est changer l'autre. */
+const FIG={E:[.03,.20,.77],D:[.03,.19,.78],C:[.03,.18,.79],B:[.02,.17,.81],A:[.02,.16,.82],S:[.02,.15,.83]};
 const DEPS=['faux','normal','bon','parfait'],FIGT=['spam','parfois','jamais'];
 const RANG={parfait:0,bon:1,normal:2,faux:3},EN_PLUS={parfait:0,bon:150,normal:400,faux:1200},DECALAGE=350,FIDELE=.55;
 

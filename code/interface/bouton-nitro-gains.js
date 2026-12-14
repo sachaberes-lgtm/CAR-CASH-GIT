@@ -93,6 +93,7 @@ function nx3Dessine(d,pal,a,g,clig){
   NX3.cx.putImageData(NX3.img,0,0);
 }
 function nx3Tick(dt,kmh){
+  NX3.vuA=performance.now(); /* (2026-12-14) l'heure du dernier passage : la ligne de départ du Survivant (multi-depart.js, D.image) le fait vivre quand la boucle est retenue */
   if(!NX3.el&&!nx3Monte())return;
   if(!document.body.classList.contains('play')){if(NX3.flame)nxfRepos();return;} /* (2026-11-10) hors course la boule de feu revient au repos : elle renaîtra au départ */
   const inf=pwrNitroT>0,res=(ENGINE_TIERS[engTier]||ENGINE_TIERS[0]).res||2,plein=inf||(nitroR+nitroX)>=res-.01,sec=!inf&&(nitroR+nitroX)<.35;NX3.t+=dt;

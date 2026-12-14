@@ -274,6 +274,15 @@ body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
    celui du départ jusqu'au GO (et rien pendant les plans), celui de la course après ; au GO l'un remplace l'autre dans la même image, sans fondu (body.mdSwap). */
 html body.mdAvant #touchCtl,html body.mdAvant #pcTouches,html body.mdCine #touchCtl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 html body.mdSwap #touchCtl{transition:none!important}
+/* (2026-12-14, Sacha : « le bouton nitro, il est super moche, faut que ce soit le même bouton que d'habitude ») AU DOIGT, le bouton orange du départ (#mdGaz)
+   laisse la place à LA touche NITRO de la course (#tNitro, son disque et sa jauge) : elle seule de #touchCtl reste visible pendant les feux (body.mdCmd, posé par
+   multi-depart.js), le reste des commandes reste caché. Pendant les plans de la présentation (mdCine), rien ; au clavier, les rappels de touches ne changent pas. */
+html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz{display:none!important}
+html:not(.pcClavier) body.touch.mdCmd:not(.mdCine) #touchCtl{opacity:1!important;visibility:visible!important;pointer-events:none!important}
+html:not(.pcClavier) body.touch.mdCmd:not(.mdCine) #touchCtl>*:not(#tNitro):not(#tNitroZone){visibility:hidden!important;pointer-events:none!important}
+html:not(.pcClavier) body.touch.mdCmd:not(.mdCine) #tNitro,html:not(.pcClavier) body.touch.mdCmd:not(.mdCine) #tNitroZone{visibility:visible!important;pointer-events:auto!important}
+html:not(.pcClavier) body.touch.mdCmd.mdBloque #tNitro{opacity:.4}
+html:not(.pcClavier) body.touch.mdCmd.mdBloque #tNitro,html:not(.pcClavier) body.touch.mdCmd.mdBloque #tNitroZone{pointer-events:none!important}
 @keyframes mdPop{from{opacity:0;transform:scale(.5)}}
 @keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}
 @keyframes mdFlash{from{opacity:.6}to{opacity:0}}

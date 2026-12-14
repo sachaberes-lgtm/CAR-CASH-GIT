@@ -606,7 +606,7 @@ MULTI.D=(function(){
        · faux : la nitro tenue pendant le 1er ou le 2e feu (le burnout), il CALE au 3e : il se dandine dans une fumée épaisse jusqu'à son lâcher.
      dbgDepart().bots : le tempérament de chacun. */
   const TEMP_DEP={E:[.30,.30,.25,.15],D:[.22,.30,.30,.18],C:[.14,.30,.33,.23],B:[.09,.26,.35,.30],A:[.05,.18,.35,.42],S:[.02,.10,.30,.58]}; /* faux, normal, bon, parfait */
-  const TEMP_FIG={E:[.40,.30,.30],D:[.38,.30,.32],C:[.35,.30,.35],B:[.32,.30,.38],A:[.30,.28,.42],S:[.28,.27,.45]}; /* spam, parfois, jamais */
+  const TEMP_FIG={E:[.03,.20,.77],D:[.03,.19,.78],C:[.03,.18,.79],B:[.02,.17,.81],A:[.02,.16,.82],S:[.02,.15,.83]}; /* spam, parfois, jamais — (2026-12-14, Sacha : « ils font tous des figures, c'est nul… beaucoup plus rares ») avant 40/30/30 en E ; la même table que serveur-multi/temperament.cjs */
   const DEPS=['faux','normal','bon','parfait'],FIGT=['spam','parfois','jamais'];
   const u01=function(t){ return hache(t)/4294967296; };
   const choisir=function(x,P,N){ let c=0; for(let i=0;i<P.length;i++){ c+=P[i]; if(x<c)return N[i]; } return N[N.length-1]; };
@@ -618,11 +618,11 @@ MULTI.D=(function(){
   D.botTemperament=function(G,id,A){
     const C=MULTI.course||{}, B=C.bots&&C.bots[id], graine=(C.graine||MULTI.graine||0)>>>0;
     let tp;
-    if(B&&DEPS.indexOf(B.d)>=0)tp={d:B.d,f:FIGT.indexOf(B.f)>=0?B.f:'parfois',r:Math.max(0,+B.r||0),serveur:true};
+    if(B&&DEPS.indexOf(B.d)>=0)tp={d:B.d,f:D.temperamentLocal(A.alea,graine,A.classe||C.classe).f,r:Math.max(0,+B.r||0),serveur:true}; /* (14/12) les figures : tirées ICI (la nouvelle table, rare), pas lues du serveur — le même tirage chez tous, sur l'alea du bot */
     else{ tp=D.temperamentLocal(A.alea,graine,A.classe||C.classe); tp.r=(G.ib+1)*D.DEC; if(tp.d==='faux')tp.r=Math.max(tp.r,1000); tp.serveur=false; }
     G.tp=tp; G.ret=tp.r;
     let r=hache('bot/'+id+'/'+graine)||1; G.rnd=function(){ r=Math.imul(r^(r>>>15),2246822519)>>>0; r=(r^(r>>>13))>>>0; return (r%10000)/10000; };
-    G.figA=0; G.figK=Math.floor(G.rnd()*3); G.figN=0; G.figProch=0; G.figMax=tp.f==='spam'?99:tp.f==='parfois'?1+(G.rnd()<.5?1:0):0;
+    G.figA=0; G.figK=Math.floor(G.rnd()*3); G.figN=0; G.figProch=0; G.figMax=tp.f==='spam'?3:tp.f==='parfois'?1:0; /* (14/12) avant : 99 à la chaîne, ou une à deux */
     G.chD=0; G.chR=G.rnd(); G.elanFait=false; G.qx=new THREE.Quaternion(); G.qxOn=false;
   };
   /* sur sa case (M déjà posée sur G.p / G.q) : figures, chauffe, calage */
@@ -633,9 +633,9 @@ MULTI.D=(function(){
     if(G.figA&&now-G.figA>=1100)G.figA=0;
     const figOk=avant&&D.prete&&(!t0||(h<t0-1300&&(h<f.L1||f.n<3)));
     if(figOk&&!G.figA&&tp.f!=='jamais'){
-      if(!G.figProch)G.figProch=now+(tp.f==='spam'?300+G.rnd()*1200:1800+G.rnd()*5000);
+      if(!G.figProch)G.figProch=now+(tp.f==='spam'?800+G.rnd()*2000:1800+G.rnd()*5000);
       const gros=!!(D.plan&&D.plan.p.carte!=null&&D.rivaux[D.plan.p.carte]===G.id&&D.plan.u>.08&&D.plan.u<.3);
-      if(gros||(now>=G.figProch&&G.figN<G.figMax)){ G.figA=now; G.figK=(G.figK+1)%3; G.figN++; G.figProch=now+1100+(tp.f==='spam'?100+G.rnd()*700:2500+G.rnd()*4000); }
+      if(G.figN<G.figMax&&(gros||now>=G.figProch)){ G.figA=now; G.figK=(G.figK+1)%3; G.figN++; G.figProch=now+1100+(tp.f==='spam'?1200+G.rnd()*1800:2500+G.rnd()*4000); } /* (14/12) le gros plan n'en fait plus faire au-delà de son compte */
     }
     if(G.figA){ const F=FIGS[G.figK], u=borne((now-G.figA)/1100);
       ax.set(F.ax==='x'?1:0,F.ax==='y'?1:0,F.ax==='z'?1:0); q1.setFromAxisAngle(ax,(F.ax==='x'?-1:1)*doux(u)*Math.PI*2*F.tours); M.quaternion.multiply(q1);
@@ -854,6 +854,10 @@ MULTI.D=(function(){
     if(!MULTI.on){ D.fin(); return; }
     dt=Math.min(.05,dt||.016);
     const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, now=performance.now(), f=feux(h,t0), L=camera.aspect>1;
+    /* (2026-12-14) LA TOUCHE NITRO AU DÉPART (body.mdCmd, voir css/multi.css) : c'est la boule de feu de la course, dessinée par nx3Tick (interface/bouton-nitro-gains.js)
+       que la boucle n'appelle pas tant que la course est retenue — sa toile restait vide, et sa boîte à la taille d'avant son 1er dessin. On la fait vivre d'ici
+       (l'appui, la chaleur qui monte), sauf si la boucle l'a déjà fait dans cette image. */
+    if(document.body.classList.contains('mdCmd')&&now-(NX3.vuA||0)>25)try{ nx3Tick(dt,0); }catch(e){}
     if(!D.prete&&!MULTI._aCharger){ D.prete=true; D.tP0=now; MULTI.appel('presente'); if(!D.lache)son('presentation'); } /* (13/12, DEBUG MULTI 3) pas de fanfare de présentation au milieu d'une course rattrapée */
     const avant=!t0||h<t0;
     /* les feux qui s'allument, et LA CHAUFFE : elle monte tant que la NITRO est tenue depuis un appui au 3e feu ou après, elle retombe sinon (au temps vrai :
@@ -1039,7 +1043,7 @@ MULTI.D=(function(){
   D.sous=function(t,ms){ const m=el('mdSous'); if(!m)return; m.textContent=t; m.classList.toggle('on',!!t); D.sousA=performance.now(); D.sousMs=ms; };
   D.dom=function(on){
     const R=el('muDepart'); if(!R)return; R.hidden=!on;
-    if(!on)document.body.classList.remove('mdAvant');
+    if(!on){ document.body.classList.remove('mdAvant'); document.body.classList.remove('mdCmd'); document.body.classList.remove('mdBloque'); }
     if(on){ D.message('','',0); D.sous('',0); el('mdGo').classList.remove('on'); el('mdCarte').classList.remove('on');
       el('mdAide').textContent=''; /* (13/12, Sacha : « on doit pas voir écrit 4e feu = bon départ en haut ») plus d'aide écrite sous les feux */
       el('mdFeux').querySelectorAll('i').forEach(function(i){ i.classList.remove('on'); }); R._n=-1; }
@@ -1071,6 +1075,10 @@ MULTI.D=(function(){
     /* UN bouton, NITRO : avant les feux deux tapes = une figure (sa jauge : la nitro qui reste) ; aux feux, tenu dès le 3e = la chauffe (sa jauge la montre) */
     const G=el('mdGaz'), auxFeux=!!(t0&&h>=f.L1);
     R.classList.toggle('cmd',!!(avant&&D.prete));
+    /* (2026-12-14, Sacha : « le bouton nitro, il est super moche, faut que ce soit le même bouton que d'habitude ») au doigt, le bouton du départ EST la touche NITRO
+       de la course (#tNitro) : elle seule reste affichée (css/multi.css, body.mdCmd), ses appuis passent déjà par veqDoigt → D.nitro (chauffe, faux départ, figure).
+       mdBloque : après un faux départ, elle s'éteint comme l'ancien bouton désactivé. */
+    document.body.classList.toggle('mdCmd',!!(avant&&D.prete)); document.body.classList.toggle('mdBloque',D.dep==='mauvais');
     G.classList.toggle('tenu',!!D.nTenu); G.classList.toggle('chaud',auxFeux); G.disabled=D.dep==='mauvais';
     const pt=auxFeux?'':'x2 FIGURE'; /* (13/12, Sacha : \u00ab enl\u00e8ve le texte \u00bb) aux feux, plus de \u00ab AU 3e FEU \u00bb sur le bouton : le d\u00e9part se d\u00e9couvre en jouant. Deux mots courts : au doigt le bouton fait 88 px, un mot par ligne */ /* (13/12/2026, pistes SURVIVANT 53) tant qu'aucun bon départ n'a été réussi, le 3e feu clignote en or : un repère sans texte */ el('mdFeux').classList.toggle('mdGuide',!!(auxFeux&&!D.dejaBon())); if(G._pt!==pt){ G._pt=pt; const sm=G.querySelector('small'); if(sm)sm.textContent=pt; }
     el('mdAide').classList.remove('on');
