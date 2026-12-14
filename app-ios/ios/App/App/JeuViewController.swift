@@ -376,7 +376,7 @@ enum ChronoLancement {
 /// Core Animation à valeurs DISCRÈTES sur `contentsRect` : elle tourne dans le serveur de rendu d'iOS, hors du processus de la page, donc fluide quoi que
 /// fasse le jeu. Même place que le serpent web (centré à 46 % de la hauteur, 104 pt), pixels nets (filtre « nearest »). La page cache son propre
 /// serpent quand ce plugin existe (`#spCharge`, debut-corps.html) et l'éteint en fondu au moment où la boule de l'intro commence (`SerpentNatif.fondu`,
-/// intro-161.js chCl) ; filet : retiré seul au bout de 45 s, ou par `SerpentNatif.retire` (natif.js, cc:revele).
+/// intro-161.js chCl) ; filet : retiré seul au bout de 120 s (45 s jusqu'au 14/12/2026), ou par `SerpentNatif.retire` (natif.js, cc:revele).
 final class SerpentVue {
     static let partage = SerpentVue()
     private var vue: UIView?
@@ -406,7 +406,10 @@ final class SerpentVue {
         calque = c
         lance()
         filet = DispatchWorkItem { [weak self] in self?.retire() }
-        if let w = filet { DispatchQueue.main.asyncAfter(deadline: .now() + 45, execute: w) }
+        // (2026-12-14, demarrage-iphone-fable, lot 4 — audit P6) 45 s → 120 s. MESURÉ sur l'iPhone 13 Pro : la boule arrivait souvent APRÈS 45 s (55 à 80 s à froid) ; le serpent parti,
+        // plus rien d'animé par iOS ne couvrait l'attente. La page le retire elle-même quand elle prend la suite (`fondu` au départ du film, `retire` à cc:revele) : ce filet ne sert
+        // que si elle ne le fait jamais. ⚠ Écrit sans Mac : NON COMPILÉ, à vérifier au prochain build (une constante changée, rien d'autre).
+        if let w = filet { DispatchQueue.main.asyncAfter(deadline: .now() + 120, execute: w) }
         if !abonne {
             abonne = true // Core Animation vide les animations quand l'app passe en arrière-plan : on la repose au retour
             NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.lance() }

@@ -220,6 +220,32 @@ Mesures, pessimiste, 3 passages (médiane · pire) :
 
 **Ce que ce lot déplace** : le temps total de compilation est le même (≈ 170 programmes). Après l'ouverture du menu, le paquet « course » (76 programmes) met encore ≈ 30 s à passer ; un JOUER tapé avant attend sous le voile (20 s au plus, comme avant), puis la course part et ce qui manque paraît quand son programme est prêt. Au menu, pendant que le reste se compile, le banc compte 26 i/s (une image coûte plus cher quand la puce compile) ; il s'arrête dès qu'on touche.
 
+### Lot 4. Un démarrage simple — fait pour l'essentiel (v1763)
+
+L'ordre demandé est en place depuis le lot 3 : serpent natif + paquet « menu » par petits morceaux, **film seul**, écran titre ; la course puis le reste au menu, le reste au repos et arrêté dès qu'on touche. Ce lot ajoute :
+
+| Demande | État |
+|---|---|
+| Le film et la compilation ne partagent plus la puce | fait (lot 3). Film : 32 i/s, aucun gel de plus de 150 ms au banc pessimiste |
+| `INTRO_PLAFOND` ne lance plus le film quand rien n'est prêt | fait (lot 3) : 47 s au plus tant que le menu n'est pas lié |
+| L'écran titre ne se montre pas sans la voiture | fait (lot 3) : la caisse est lancée en tête du paquet « menu », et le film n'attend plus seulement « lié » mais deux images du menu dessinées en entier. **Pas vérifié sur une image** : le banc ne regarde pas l'écran |
+| Le serpent natif tient tant que la page n'a pas pris la suite | `app-ios/ios/App/App/JeuViewController.swift` : le filet passe de 45 s à 120 s. **Une constante changée, NON COMPILÉE** (pas de Mac) : à vérifier au prochain build. La page le retire déjà elle-même (`fondu` au départ du film, `retire` à l'ouverture du menu) |
+| Un film court, ou une animation CSS, au premier lancement, derrière un interrupteur | `?premier=fondu`, **éteint par défaut**. Quand la puce est lente (même le programme le plus vite rendu a pris plus de 100 ms), le film ne passe pas : le voile s'efface en fondu (une transition CSS d'opacité, `fonduDoux`) dès que le menu est prêt. Cache chaud : le film d'origine, toujours (vérifié au banc à 20 ms par programme). C'est le choix de Sacha : voir la partie 4 |
+| Plus de programmes en vol quand la puce est rapide | le guichet passe à 3 puis 4 en vol quand il a appris moins de 80 puis 50 ms par programme (l'attente possible reste sous 250 ms) |
+
+Mesures (vrai écran titre, pessimiste, médiane) :
+
+| | v1759 | Lot 4 | Lot 4, `?premier=fondu` |
+|---|---|---|---|
+| **Premier lancement** (350 ms par programme) : on peut toucher | boule à 47,3 s | boule à 27,2 s | **menu à 20,3 s** (pas de boule) |
+| **Relancé** (20 ms par programme) : le film part | 19,3 s | **12,6 s** | 12,6 s (le film passe) |
+| Relancé : boule prête | 26,3 s | **19,6 s** | 19,6 s |
+| Relancé : programmes avant la boule / en vol | 158 / 75 | 36 / 4 | |
+
+Le paquet « menu » dépend de la map tirée pour la première course (elle se voit derrière la caisse) : **36 à 45 programmes** selon les passages, donc 20 à 29 s avant le film au premier lancement.
+
+**Pas atteint : « boule prête relancé < 8 s ».** Au banc, relancé, le film part à 12,6 s : 4 à 5 s de chargement des étapes (piste, caisse, textures), puis les tôles et le départ d'avance qui occupent le fil pendant que le guichet passe ses 36 programmes. La boule, elle, n'est prête que 7 s après le départ du film (`BOULE_PRET_T`), quoi qu'on fasse. Sur l'iPhone du 13/12 un 2e lancement avait été « prêt » (le film part) en 7,4 s : c'est ce chiffre-là qu'il faut relire, pas celui de la boule.
+
 ## 3. À VÉRIFIER SUR L'IPHONE
 
 (rempli au fil des lots)

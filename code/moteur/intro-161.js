@@ -1097,6 +1097,12 @@
      le départ d'avance, la file des photos, le coup de l'appui pré-rendu. Plafond : 30 s (une chauffe qui ne finit jamais ne retient pas le joueur : la boîte noire dit ce qui manquait). Les lignes de la boîte noire : « chargement | mode N · prêt en … »,
      « attente | … » toutes les 5 s, « intro | … ». Le film part ensuite par `essaiAuto` (donc `pageCalme`, de main). */
   const INTRO_PLAFOND=30000;
+  /* ===== LE PREMIER LANCEMENT SANS FILM (2026-12-14, demarrage-iphone-fable, lot 4 — à l'essai, ÉTEINT par défaut) =====
+     Au tout premier lancement (cache de la puce vide), le joueur attend d'abord le paquet « menu » sous le serpent (19 s au banc à 350 ms par programme), PUIS le film écrit sa boule
+     (BOULE_PRET_T, ~7 s) et attend son toucher. `?premier=fondu` : quand la puce est lente (même le programme le plus vite rendu a pris au moins PREMIER_MS ms : GUI.msMin, rendu/guichet-puce.js), le film ne passe pas — le voile
+     s'efface en fondu sur l'écran titre (fonduDoux : une transition CSS d'opacité, qu'iOS anime sans la page), dès que le menu est prêt. Cache chaud : le film d'origine, toujours.
+     ⚠ C'est un choix artistique de Sacha : rien ne change sans le paramètre. MESURÉ au banc : passation/RESULTATS-FABLE.md. */
+  const PREMIER_FONDU=/[?&]premier=fondu\b/.test(location.search),PREMIER_MS=100;
   const INTRO_DRAIN=(function(){const m=/[?&]introdrain=(\d+)/.exec(location.search);return m?+m[1]:400;})();
   function introPrete(){
     try{
@@ -1212,6 +1218,7 @@
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :
        400-500 ms d'intervalle entre la 1re et la 2e image du film (rendu d'avant : 3 ms ; sans le son : le même), le temps que la file graphique se vide. `?introdrain=0` = sans cet arrêt. */
     const go=function(){if(CTX_RELANCE){try{finRapide();}catch(e){try{secours();}catch(e2){}}return;} /* (2026-12-14, lot 2) relancé après une coupure de la 3D : pas de film, le menu par un fondu court */
+      if(PREMIER_FONDU&&GUI.on&&GUI.msMin<1e8&&GUI.msMin>=PREMIER_MS){try{if(window.__ccNote)window.__ccNote('intro','premier lancement (le programme le plus vite rendu : '+Math.round(GUI.msMin)+' ms) : pas de film, le menu par un fondu');}catch(e){}try{fonduDoux();}catch(e){try{secours();}catch(e2){}}return;} /* (2026-12-14, lot 4, `?premier=fondu`) voir LE PREMIER LANCEMENT SANS FILM */
       if(INTRO_AP===2&&!touchRetenu)return; /* mode 2 : le film attend le toucher (le clic ou une touche appelle lancer) */
       if(touchRetenu)lancer(!!(preAC&&preAC.state==='running'));else essaiAuto(0);}; /* (2026-11-09, debug) hors du geste : « avec son » seulement si le contexte tourne vraiment ; sinon le film passe muet et la casse sonne au toucher (son(false)) */
     if(INTRO_DRAIN>0){window.__introCouvre=true;setTimeout(go,INTRO_DRAIN);}else go();

@@ -1,0 +1,2483 @@
+{
+ "lot4reel-chaud-1": {
+  "resume": {
+   "film_s": 12.6,
+   "boule_s": 19.6,
+   "menu_s": 24.5,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1558,
+   "pireGel": {
+    "serpent": 1558,
+    "film": 31,
+    "boule": 251,
+    "menu": 94
+   },
+   "ips": {
+    "serpent": 22.8,
+    "film": 53,
+    "boule": 51.7,
+    "menu": 45.9
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 30,
+   "pireAppel": "uniformes",
+   "appelsBloques": 108,
+   "bloque_s": 3.2,
+   "par": {
+    "uniformes": 3180,
+    "COMPLETION_STATUS": 21
+   },
+   "enVolMax": 4,
+   "programmes": {
+    "avantFilm": 37,
+    "avantBoule": 37,
+    "avantMenu": 37,
+    "fin": 106
+   },
+   "textures": {
+    "envois": 90,
+    "megapixels": 8.12,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      70,
+      6.900820500000001
+     ],
+     "menu": [
+      11,
+      1.2047396
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 2,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      1.9000000953674316
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      1.6999998092651367
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.09999990463256836
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 20,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 48,
+   "rangs": [
+    35,
+    72,
+    0
+   ],
+   "enFile": [
+    0,
+    0,
+    0
+   ],
+   "ouvert": true,
+   "file": 0,
+   "vol": 1,
+   "lire": 0,
+   "volMax": 4,
+   "programmes": 107,
+   "lies": 106,
+   "lus": 106,
+   "rates": 0,
+   "questions": 364,
+   "non": 258,
+   "questionPire": 11,
+   "questionsMs": 29,
+   "lecturePire": 32,
+   "lecturesMs": 3215,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": []
+ },
+ "lot4reel-chaud-2": {
+  "resume": {
+   "film_s": 12.1,
+   "boule_s": 19,
+   "menu_s": 24.2,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1551,
+   "pireGel": {
+    "serpent": 1551,
+    "film": 30,
+    "boule": 22,
+    "menu": 138
+   },
+   "ips": {
+    "serpent": 21.4,
+    "film": 51.4,
+    "boule": 54.8,
+    "menu": 44
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 30,
+   "pireAppel": "uniformes",
+   "appelsBloques": 110,
+   "bloque_s": 3.3,
+   "par": {
+    "uniformes": 3270,
+    "COMPLETION_STATUS": 8
+   },
+   "enVolMax": 4,
+   "programmes": {
+    "avantFilm": 36,
+    "avantBoule": 36,
+    "avantMenu": 39,
+    "fin": 109
+   },
+   "textures": {
+    "envois": 100,
+    "megapixels": 8.3,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      71,
+      7.0482755
+     ],
+     "menu": [
+      20,
+      1.2320626
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 2,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      1.7999999523162842
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      2.0999996662139893
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.09999990463256836
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 20,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 48,
+   "rangs": [
+    34,
+    75,
+    0
+   ],
+   "enFile": [
+    0,
+    0,
+    0
+   ],
+   "ouvert": true,
+   "file": 0,
+   "vol": 0,
+   "lire": 0,
+   "volMax": 4,
+   "programmes": 109,
+   "lies": 109,
+   "lus": 109,
+   "rates": 0,
+   "questions": 378,
+   "non": 269,
+   "questionPire": 8,
+   "questionsMs": 18,
+   "lecturePire": 31,
+   "lecturesMs": 3306,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": []
+ },
+ "lot4reel-chaud-3": {
+  "resume": {
+   "film_s": 12.9,
+   "boule_s": 19.8,
+   "menu_s": 25,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1607,
+   "pireGel": {
+    "serpent": 1607,
+    "film": 713,
+    "boule": 27,
+    "menu": 98
+   },
+   "ips": {
+    "serpent": 26.7,
+    "film": 47.9,
+    "boule": 54.4,
+    "menu": 46.9
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 31,
+   "pireAppel": "uniformes",
+   "appelsBloques": 108,
+   "bloque_s": 3.2,
+   "par": {
+    "uniformes": 3211,
+    "COMPLETION_STATUS": 11
+   },
+   "enVolMax": 4,
+   "programmes": {
+    "avantFilm": 36,
+    "avantBoule": 36,
+    "avantMenu": 36,
+    "fin": 107
+   },
+   "textures": {
+    "envois": 89,
+    "megapixels": 8.12,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      69,
+      6.9008195
+     ],
+     "menu": [
+      11,
+      1.2047396
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.4000003337860107
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      2.1000006198883057
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.09999990463256836
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 20,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 99,
+   "rangs": [
+    34,
+    73,
+    0
+   ],
+   "enFile": [
+    0,
+    0,
+    0
+   ],
+   "ouvert": true,
+   "file": 0,
+   "vol": 0,
+   "lire": 0,
+   "volMax": 4,
+   "programmes": 107,
+   "lies": 107,
+   "lus": 107,
+   "rates": 0,
+   "questions": 426,
+   "non": 319,
+   "questionPire": 12,
+   "questionsMs": 21,
+   "lecturePire": 34,
+   "lecturesMs": 3251,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": []
+ },
+ "lot4reel-chaudfondu-1": {
+  "resume": {
+   "film_s": 12.3,
+   "boule_s": 19.2,
+   "menu_s": 24.4,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1542,
+   "pireGel": {
+    "serpent": 1542,
+    "film": 62,
+    "boule": 23,
+    "menu": 91
+   },
+   "ips": {
+    "serpent": 23.1,
+    "film": 52.1,
+    "boule": 54.7,
+    "menu": 44.7
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 30,
+   "pireAppel": "uniformes",
+   "appelsBloques": 111,
+   "bloque_s": 3.3,
+   "par": {
+    "uniformes": 3270,
+    "COMPLETION_STATUS": 11
+   },
+   "enVolMax": 4,
+   "programmes": {
+    "avantFilm": 36,
+    "avantBoule": 36,
+    "avantMenu": 36,
+    "fin": 109
+   },
+   "textures": {
+    "envois": 92,
+    "megapixels": 7.11,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      71,
+      7.0318925000000005
+     ],
+     "menu": [
+      12,
+      0.060155
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 2,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.0999996662139893
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      1.9999995231628418
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "premier=fondu",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 20,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 20,
+   "msMin": 20,
+   "rangs": [
+    35,
+    76,
+    0
+   ],
+   "enFile": [
+    0,
+    0,
+    0
+   ],
+   "ouvert": true,
+   "file": 0,
+   "vol": 0,
+   "lire": 0,
+   "volMax": 4,
+   "programmes": 111,
+   "lies": 111,
+   "lus": 111,
+   "rates": 0,
+   "questions": 360,
+   "non": 249,
+   "questionPire": 6,
+   "questionsMs": 15,
+   "lecturePire": 33,
+   "lecturesMs": 3367,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": []
+ },
+ "lot4reel-chaudfondu-2": {
+  "resume": {
+   "film_s": 12.2,
+   "boule_s": 19.1,
+   "menu_s": 24.4,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 2410,
+   "pireGel": {
+    "serpent": 2410,
+    "film": 650,
+    "boule": 22,
+    "menu": 96
+   },
+   "ips": {
+    "serpent": 21.6,
+    "film": 47.4,
+    "boule": 54.8,
+    "menu": 44.4
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 38,
+   "pireAppel": "uniformes",
+   "appelsBloques": 110,
+   "bloque_s": 3.3,
+   "par": {
+    "uniformes": 3227,
+    "COMPLETION_STATUS": 25
+   },
+   "enVolMax": 4,
+   "programmes": {
+    "avantFilm": 36,
+    "avantBoule": 36,
+    "avantMenu": 39,
+    "fin": 109
+   },
+   "textures": {
+    "envois": 90,
+    "megapixels": 8.12,
+    "parPhase": {
+     "page": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      70,
+      6.900820500000001
+     ],
+     "menu": [
+      11,
+      1.2047396
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "page": [
+      8,
+      0.025344,
+      2.200000286102295
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      1.9000000953674316
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.09999990463256836
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "premier=fondu",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 20,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 76,
+   "msMin": 20,
+   "rangs": [
+    34,
+    75,
+    0
+   ],
+   "enFile": [
+    0,
+    0,
+    0
+   ],
+   "ouvert": true,
+   "file": 0,
+   "vol": 0,
+   "lire": 0,
+   "volMax": 4,
+   "programmes": 109,
+   "lies": 109,
+   "lus": 109,
+   "rates": 0,
+   "questions": 367,
+   "non": 258,
+   "questionPire": 10,
+   "questionsMs": 36,
+   "lecturePire": 38,
+   "lecturesMs": 3323,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": []
+ },
+ "lot4reel-fondu-1": {
+  "resume": {
+   "film_s": null,
+   "boule_s": null,
+   "menu_s": 20.9,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1574,
+   "pireGel": {
+    "serpent": 1574,
+    "menu": 748
+   },
+   "ips": {
+    "serpent": 13.7,
+    "menu": 27.4
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 187,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 79,
+   "bloque_s": 2.5,
+   "par": {
+    "COMPLETION_STATUS": 453,
+    "uniformes": 2010
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantMenu": 39,
+    "fin": 69
+   },
+   "textures": {
+    "envois": 73,
+    "megapixels": 6.71,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      63,
+      6.689670499999999
+     ],
+     "menu": [
+      1,
+      0.000064
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.299999952316284
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      2.8999991416931152
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.09999990463256836
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "premier=fondu",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 361,
+   "rangs": [
+    34,
+    64,
+    0
+   ],
+   "enFile": [
+    0,
+    29,
+    0
+   ],
+   "ouvert": true,
+   "file": 29,
+   "vol": 2,
+   "lire": 0,
+   "volMax": 2,
+   "programmes": 98,
+   "lies": 67,
+   "lus": 67,
+   "rates": 0,
+   "questions": 67,
+   "non": 0,
+   "questionPire": 188,
+   "questionsMs": 455,
+   "lecturePire": 32,
+   "lecturesMs": 2034,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 187,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405"
+   },
+   {
+    "ms": 83,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405 < loop:101619"
+   }
+  ]
+ },
+ "lot4reel-fondu-2": {
+  "resume": {
+   "film_s": null,
+   "boule_s": null,
+   "menu_s": 20.1,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1536,
+   "pireGel": {
+    "serpent": 1536,
+    "menu": 730
+   },
+   "ips": {
+    "serpent": 13.9,
+    "menu": 26.9
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 145,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 76,
+   "bloque_s": 2.6,
+   "par": {
+    "COMPLETION_STATUS": 612,
+    "uniformes": 1980
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantMenu": 36,
+    "fin": 68
+   },
+   "textures": {
+    "envois": 73,
+    "megapixels": 6.72,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      63,
+      6.706053499999999
+     ],
+     "menu": [
+      1,
+      0.000064
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      2.1000006198883057
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.10000014305114746
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "premier=fondu",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 404,
+   "rangs": [
+    34,
+    65,
+    0
+   ],
+   "enFile": [
+    0,
+    31,
+    0
+   ],
+   "ouvert": true,
+   "file": 31,
+   "vol": 2,
+   "lire": 0,
+   "volMax": 2,
+   "programmes": 99,
+   "lies": 66,
+   "lus": 66,
+   "rates": 0,
+   "questions": 66,
+   "non": 0,
+   "questionPire": 146,
+   "questionsMs": 613,
+   "lecturePire": 32,
+   "lecturesMs": 2004,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 145,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405 < loop:101619"
+   },
+   {
+    "ms": 144,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405 < loop:101619"
+   },
+   {
+    "ms": 100,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405"
+   }
+  ]
+ },
+ "lot4reel-fondu-3": {
+  "resume": {
+   "film_s": null,
+   "boule_s": null,
+   "menu_s": 20.3,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1708,
+   "pireGel": {
+    "serpent": 1708,
+    "menu": 165
+   },
+   "ips": {
+    "serpent": 13.7,
+    "menu": 26.8
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 151,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 73,
+   "bloque_s": 2.4,
+   "par": {
+    "COMPLETION_STATUS": 559,
+    "uniformes": 1875
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantMenu": 36,
+    "fin": 64
+   },
+   "textures": {
+    "envois": 74,
+    "megapixels": 6.72,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      64,
+      6.706054499999999
+     ],
+     "menu": [
+      1,
+      0.000064
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.4000000953674316
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      2.1999998092651367
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.09999990463256836
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "premier=fondu",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 316,
+   "rangs": [
+    34,
+    66,
+    0
+   ],
+   "enFile": [
+    0,
+    36,
+    0
+   ],
+   "ouvert": true,
+   "file": 36,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 100,
+   "lies": 63,
+   "lus": 62,
+   "rates": 0,
+   "questions": 63,
+   "non": 0,
+   "questionPire": 152,
+   "questionsMs": 561,
+   "lecturePire": 52,
+   "lecturesMs": 1912,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 151,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405 < loop:101619"
+   },
+   {
+    "ms": 146,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405"
+   },
+   {
+    "ms": 82,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405 < loop:101619"
+   }
+  ]
+ },
+ "lot4reel-fondu-4": {
+  "resume": {
+   "film_s": null,
+   "boule_s": null,
+   "menu_s": 26.3,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1571,
+   "pireGel": {
+    "serpent": 1571,
+    "menu": 132
+   },
+   "ips": {
+    "serpent": 20.3,
+    "menu": 25.2
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 183,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 79,
+   "bloque_s": 2.6,
+   "par": {
+    "COMPLETION_STATUS": 521,
+    "uniformes": 2070
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantMenu": 45,
+    "fin": 71
+   },
+   "textures": {
+    "envois": 81,
+    "megapixels": 7.18,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      72,
+      7.1630285
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.4000000953674316
+     ],
+     "serpent": [
+      75,
+      0.45615599999999995,
+      2.3999998569488525
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "premier=fondu",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 335,
+   "msMin": 336,
+   "rangs": [
+    26,
+    73,
+    0
+   ],
+   "enFile": [
+    0,
+    28,
+    0
+   ],
+   "ouvert": true,
+   "file": 28,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 99,
+   "lies": 70,
+   "lus": 69,
+   "rates": 0,
+   "questions": 101,
+   "non": 31,
+   "questionPire": 183,
+   "questionsMs": 526,
+   "lecturePire": 31,
+   "lecturesMs": 2095,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 183,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17410"
+   },
+   {
+    "ms": 78,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17410 < loop:101624"
+   },
+   {
+    "ms": 77,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 2,
+    "phase": "menu",
+    "pile": "guichetTic:17410 < loop:101624"
+   }
+  ]
+ },
+ "lot4reel-fonduhasard-161": {
+  "resume": {
+   "film_s": null,
+   "boule_s": null,
+   "menu_s": 25.8,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1673,
+   "pireGel": {
+    "serpent": 1673,
+    "menu": 106
+   },
+   "ips": {
+    "serpent": 18.3,
+    "menu": 36.5
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 30,
+   "pireAppel": "uniformes",
+   "appelsBloques": 68,
+   "bloque_s": 2,
+   "par": {
+    "uniformes": 2040
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantMenu": 44,
+    "fin": 70
+   },
+   "textures": {
+    "envois": 88,
+    "megapixels": 8.11,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      70,
+      6.9008835
+     ],
+     "menu": [
+      9,
+      1.1882916
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      1.9000003337860107
+     ],
+     "serpent": [
+      75,
+      0.45615599999999995,
+      2.299999713897705
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "premier=fondu",
+  "puce": {
+   "mode": "hasard",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 335,
+   "rangs": [
+    26,
+    71,
+    0
+   ],
+   "enFile": [
+    0,
+    27,
+    0
+   ],
+   "ouvert": true,
+   "file": 27,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 97,
+   "lies": 69,
+   "lus": 68,
+   "rates": 0,
+   "questions": 136,
+   "non": 67,
+   "questionPire": 0,
+   "questionsMs": 3,
+   "lecturePire": 32,
+   "lecturesMs": 2067,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": []
+ },
+ "lot4reel-hasard-161": {
+  "resume": {
+   "film_s": 24.7,
+   "boule_s": 31.7,
+   "menu_s": 36.9,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1785,
+   "pireGel": {
+    "serpent": 1785,
+    "film": 725,
+    "boule": 30,
+    "menu": 130
+   },
+   "ips": {
+    "serpent": 18.1,
+    "film": 48.5,
+    "boule": 51.6,
+    "menu": 22.3
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 30,
+   "pireAppel": "uniformes",
+   "appelsBloques": 70,
+   "bloque_s": 2.1,
+   "par": {
+    "uniformes": 2100
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 44,
+    "avantBoule": 44,
+    "avantMenu": 44,
+    "fin": 72
+   },
+   "textures": {
+    "envois": 90,
+    "megapixels": 8.12,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      72,
+      6.9172685000000005
+     ],
+     "menu": [
+      9,
+      1.1882916
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.5
+     ],
+     "serpent": [
+      75,
+      0.45615599999999995,
+      1.5999996662139893
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "hasard",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 307,
+   "rangs": [
+    26,
+    73,
+    0
+   ],
+   "enFile": [
+    0,
+    25,
+    0
+   ],
+   "ouvert": true,
+   "file": 25,
+   "vol": 2,
+   "lire": 0,
+   "volMax": 2,
+   "programmes": 99,
+   "lies": 72,
+   "lus": 72,
+   "rates": 0,
+   "questions": 135,
+   "non": 63,
+   "questionPire": 0,
+   "questionsMs": 2,
+   "lecturePire": 32,
+   "lecturesMs": 2188,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": []
+ },
+ "lot4reel-pess-1": {
+  "resume": {
+   "film_s": 20,
+   "boule_s": 26.9,
+   "menu_s": 31.9,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1542,
+   "pireGel": {
+    "serpent": 1542,
+    "film": 593,
+    "boule": 39,
+    "menu": 151
+   },
+   "ips": {
+    "serpent": 14,
+    "film": 29.6,
+    "boule": 32,
+    "menu": 25.8
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 160,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 72,
+   "bloque_s": 2.3,
+   "par": {
+    "COMPLETION_STATUS": 480,
+    "uniformes": 1860
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 36,
+    "avantBoule": 36,
+    "avantMenu": 38,
+    "fin": 64
+   },
+   "textures": {
+    "envois": 75,
+    "megapixels": 7.76,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      63,
+      6.689670499999999
+     ],
+     "menu": [
+      3,
+      1.0533136
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 3,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      1.8999998569488525
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      2.1000003814697266
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.09999990463256836
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 366,
+   "rangs": [
+    35,
+    62,
+    0
+   ],
+   "enFile": [
+    0,
+    33,
+    0
+   ],
+   "ouvert": true,
+   "file": 33,
+   "vol": 0,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 97,
+   "lies": 64,
+   "lus": 63,
+   "rates": 0,
+   "questions": 64,
+   "non": 0,
+   "questionPire": 161,
+   "questionsMs": 483,
+   "lecturePire": 32,
+   "lecturesMs": 1912,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 160,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405 < loop:101619"
+   },
+   {
+    "ms": 101,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405 < loop:101619"
+   }
+  ]
+ },
+ "lot4reel-pess-2": {
+  "resume": {
+   "film_s": 20.2,
+   "boule_s": 27.2,
+   "menu_s": 32.2,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1645,
+   "pireGel": {
+    "serpent": 1645,
+    "film": 33,
+    "boule": 57,
+    "menu": 157
+   },
+   "ips": {
+    "serpent": 13,
+    "film": 32.1,
+    "boule": 32,
+    "menu": 26.4
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 170,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 76,
+   "bloque_s": 2.4,
+   "par": {
+    "COMPLETION_STATUS": 487,
+    "uniformes": 1920
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 36,
+    "avantBoule": 36,
+    "avantMenu": 36,
+    "fin": 66
+   },
+   "textures": {
+    "envois": 75,
+    "megapixels": 7.76,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      63,
+      6.689670499999999
+     ],
+     "menu": [
+      3,
+      1.0533136
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 1,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      1.7000000476837158
+     ],
+     "serpent": [
+      74,
+      0.39061999999999997,
+      0.9000000953674316
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.20000004768371582
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 356,
+   "rangs": [
+    34,
+    64,
+    0
+   ],
+   "enFile": [
+    0,
+    32,
+    0
+   ],
+   "ouvert": true,
+   "file": 32,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 98,
+   "lies": 65,
+   "lus": 64,
+   "rates": 0,
+   "questions": 65,
+   "non": 0,
+   "questionPire": 171,
+   "questionsMs": 490,
+   "lecturePire": 31,
+   "lecturesMs": 1941,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 170,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405 < loop:101619"
+   },
+   {
+    "ms": 82,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17405 < loop:101619"
+   }
+  ]
+ },
+ "lot4reel-pess-3": {
+  "resume": {
+   "film_s": 28.8,
+   "boule_s": 35.8,
+   "menu_s": 41.2,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1540,
+   "pireGel": {
+    "serpent": 1540,
+    "film": 31,
+    "boule": 45,
+    "menu": 140
+   },
+   "ips": {
+    "serpent": 22.2,
+    "film": 52.7,
+    "boule": 54,
+    "menu": 23.9
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 94,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 80,
+   "bloque_s": 2.4,
+   "par": {
+    "COMPLETION_STATUS": 278,
+    "uniformes": 2130
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 45,
+    "avantBoule": 45,
+    "avantMenu": 47,
+    "fin": 73
+   },
+   "textures": {
+    "envois": 89,
+    "megapixels": 8.11,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      71,
+      6.900884500000001
+     ],
+     "menu": [
+      9,
+      1.1882916
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 78,
+    "putMpx": 0.48,
+    "putMs": 2,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 2,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.1000001430511475
+     ],
+     "serpent": [
+      75,
+      0.45615599999999995,
+      1.7000000476837158
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 378,
+   "rangs": [
+    26,
+    72,
+    0
+   ],
+   "enFile": [
+    0,
+    25,
+    0
+   ],
+   "ouvert": true,
+   "file": 25,
+   "vol": 1,
+   "lire": 1,
+   "volMax": 2,
+   "programmes": 98,
+   "lies": 72,
+   "lus": 71,
+   "rates": 0,
+   "questions": 100,
+   "non": 28,
+   "questionPire": 95,
+   "questionsMs": 279,
+   "lecturePire": 32,
+   "lecturesMs": 2157,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 94,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17410 < loop:101624"
+   }
+  ]
+ },
+ "lot4reel-suite-1": {
+  "resume": {
+   "film_s": 27.9,
+   "boule_s": 34.9,
+   "menu_s": 40,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1781,
+   "pireGel": {
+    "serpent": 1781,
+    "film": 30,
+    "boule": 36,
+    "menu": 385
+   },
+   "ips": {
+    "serpent": 20.9,
+    "film": 54.7,
+    "boule": 52.4,
+    "menu": 25.5
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 142,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 163,
+   "bloque_s": 4.8,
+   "par": {
+    "COMPLETION_STATUS": 654,
+    "uniformes": 4112
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 45,
+    "avantBoule": 45,
+    "avantMenu": 47,
+    "fin": 137
+   },
+   "textures": {
+    "envois": 834,
+    "megapixels": 21.83,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      70,
+      6.9008835
+     ],
+     "menu": [
+      755,
+      14.909569600000081
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 776,
+    "putMpx": 4.56,
+    "putMs": 34,
+    "get": 27,
+    "getMpx": 0.37,
+    "getMs": 5,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.6000001430511475
+     ],
+     "serpent": [
+      75,
+      0.45615599999999995,
+      1.1999995708465576
+     ],
+     "menu": [
+      720,
+      4.440024000000045,
+      34.400001764297485
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 350,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 367,
+   "msMin": 349,
+   "rangs": [
+    43,
+    97,
+    0
+   ],
+   "enFile": [
+    0,
+    3,
+    0
+   ],
+   "ouvert": true,
+   "file": 3,
+   "vol": 0,
+   "lire": 0,
+   "volMax": 2,
+   "programmes": 140,
+   "lies": 137,
+   "lus": 137,
+   "rates": 0,
+   "questions": 167,
+   "non": 30,
+   "questionPire": 143,
+   "questionsMs": 656,
+   "lecturePire": 32,
+   "lecturesMs": 4154,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "pires": [
+   {
+    "ms": 142,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "serpent",
+    "pile": "guichetTic:17410 < loop:101624"
+   },
+   {
+    "ms": 62,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 1,
+    "phase": "menu",
+    "pile": "guichetTic:17410 < loop:101624"
+   }
+  ]
+ },
+ "v1759reel-chaud-1": {
+  "resume": {
+   "film_s": 19.2,
+   "boule_s": 26.2,
+   "menu_s": 31.8,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 3190,
+   "pireGel": {
+    "serpent": 3190,
+    "film": 726,
+    "boule": 31,
+    "menu": 278
+   },
+   "ips": {
+    "serpent": 9,
+    "film": 45.3,
+    "boule": 54.6,
+    "menu": 52.9
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 54,
+   "pireAppel": "uniformes",
+   "appelsBloques": 284,
+   "bloque_s": 7,
+   "par": {
+    "COMPLETION_STATUS": 2739,
+    "uniformes": 4056,
+    "getProgramInfoLog": 220
+   },
+   "enVolMax": 77,
+   "programmes": {
+    "avantFilm": 165,
+    "avantBoule": 165,
+    "avantMenu": 169,
+    "fin": 173
+   },
+   "textures": {
+    "envois": 199,
+    "megapixels": 20.26,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      171,
+      18.670606500000023
+     ],
+     "menu": [
+      19,
+      1.5728650000000004
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 107,
+    "putMpx": 2.18,
+    "putMs": 7,
+    "get": 9,
+    "getMpx": 1.71,
+    "getMs": 45,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.3999996185302734
+     ],
+     "serpent": [
+      103,
+      1.7351320000000003,
+      34.299999713897705
+     ],
+     "menu": [
+      5,
+      2.12992,
+      15.400000095367432
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": null,
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 20,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "pires": []
+ },
+ "v1759reel-chaud-2": {
+  "resume": {
+   "film_s": 20.6,
+   "boule_s": 27.6,
+   "menu_s": 34.5,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 1984,
+   "pireGel": {
+    "serpent": 1984,
+    "film": 123,
+    "boule": 1081,
+    "menu": 671
+   },
+   "ips": {
+    "serpent": 17,
+    "film": 49.9,
+    "boule": 40.4,
+    "menu": 49.6
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 286,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 227,
+   "bloque_s": 6.5,
+   "par": {
+    "COMPLETION_STATUS": 2129,
+    "uniformes": 4372
+   },
+   "enVolMax": 48,
+   "programmes": {
+    "avantFilm": 157,
+    "avantBoule": 157,
+    "avantMenu": 166,
+    "fin": 173
+   },
+   "textures": {
+    "envois": 218,
+    "megapixels": 21.68,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      140,
+      14.497926499999991
+     ],
+     "film": [
+      24,
+      1.875349
+     ],
+     "boule": [
+      35,
+      3.581633
+     ],
+     "menu": [
+      10,
+      1.7125795999999998
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 107,
+    "putMpx": 2.18,
+    "putMs": 6,
+    "get": 9,
+    "getMpx": 1.71,
+    "getMs": 27,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.0999999046325684
+     ],
+     "serpent": [
+      103,
+      1.7351320000000003,
+      10.899999856948853
+     ],
+     "menu": [
+      5,
+      2.12992,
+      20.899999856948853
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": null,
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 20,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "pires": [
+   {
+    "ms": 286,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 2,
+    "phase": "serpent",
+    "pile": "chauffeRendu:63584 < jadeChauffeProgs:40495 < Array.E:63621 < chauffeDivers:63624 < engChauffe1:63465 < engChauffe:63241"
+   },
+   {
+    "ms": 122,
+    "appel": "COMPLETION_STATUS",
+    "enVol": 7,
+    "phase": "serpent",
+    "pile": "chauffeRendu:63584 < villeChauffe:41078 < Array.E:63601 < chauffeDivers:63624 < engChauffe1:63465 < engChauffe:63241"
+   },
+   {
+    "ms": 89,
+    "appel": "uniformes",
+    "enVol": 0,
+    "phase": "boule",
+    "pile": "engHorsChamp:62838 < engViveEnvoie:62844 < engViveFile:62849 < engViveChauffe:62817 < loop:103155"
+   }
+  ]
+ },
+ "v1759reel-chaud-3": {
+  "resume": {
+   "film_s": 19.3,
+   "boule_s": 26.3,
+   "menu_s": 31.9,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 3309,
+   "pireGel": {
+    "serpent": 3309,
+    "film": 643,
+    "boule": 281,
+    "menu": 115
+   },
+   "ips": {
+    "serpent": 20.2,
+    "film": 46.7,
+    "boule": 52.3,
+    "menu": 52.9
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 30,
+   "pireAppel": "uniformes",
+   "appelsBloques": 289,
+   "bloque_s": 7.1,
+   "par": {
+    "COMPLETION_STATUS": 2707,
+    "uniformes": 4170,
+    "getProgramInfoLog": 220
+   },
+   "enVolMax": 75,
+   "programmes": {
+    "avantFilm": 158,
+    "avantBoule": 158,
+    "avantMenu": 162,
+    "fin": 173
+   },
+   "textures": {
+    "envois": 213,
+    "megapixels": 21.59,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      176,
+      18.81621950000002
+     ],
+     "menu": [
+      28,
+      2.761156600000001
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 107,
+    "putMpx": 2.18,
+    "putMs": 7,
+    "get": 9,
+    "getMpx": 1.71,
+    "getMs": 29,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      2.200000047683716
+     ],
+     "serpent": [
+      103,
+      1.7351320000000003,
+      18.499998807907104
+     ],
+     "menu": [
+      5,
+      2.12992,
+      15.700000047683716
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": null,
+    "cale": false,
+    "notes": []
+   }
+  },
+  "q": "",
+  "puce": {
+   "mode": "pessimiste",
+   "lien": 20,
+   "uni": 30,
+   "present": 50,
+   "lecture": "file",
+   "graine": 161
+  },
+  "pires": []
+ }
+}
