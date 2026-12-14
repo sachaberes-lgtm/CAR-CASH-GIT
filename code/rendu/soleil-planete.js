@@ -555,8 +555,17 @@ function gpN1(n){if(n===undefined)n=PRF.n;return GRAPHPLUS&&PRF.on&&PRF.c===1&&n
    chaque ciel de niveau repeint en reflets nets et `finLaque('menu')`). Le code ne s'armait donc jamais (FSTU.garage = 'menu') : retiré. Reste le crochet du banc :
    `dbgCaissesBelles(v)` pose l'éclat à v À CHAUD (caméra figée : la même image à plusieurs forces) ; `dbgCaissesBelles()` le lit. Le prochain ciel le repose. */
 window.dbgCaissesBelles=function(v){try{if(v!=null)FSTU.uHdr.value=Math.max(0,Math.min(2,+v||0));return {uHdr:FSTU.uHdr.value,garage:FSTU.garage,env:FSTU.env,menuW:FSTU.menuW};}catch(e){return {err:String(e)};}};
+/* ===== GRAPHPLUS, VAGUE 5 (2026-12-14) — LA ROUTE NETTE AU LOIN ET LES ARÊTES (N1 de la classe 1, gpN1) =====
+   Vu dans le code : le téléphone avait DÉJÀ l'anisotropie 4 sur la route (rendu/bitume-beton.js, autoroute.js ; l'ordinateur 8) et le FXAA de la passe finale (FXAA_ON, partout).
+   Ce que le N1 a de moins que l'ordinateur et le N2, et qui ne coûte que de la puce graphique (aucun appel, aucune passe de plus) :
+     · (essayé puis RETIRÉ, mesuré invisible) l'anisotropie 8 au lieu de 4 sur l'asphalte et les lignes : même image figée, 0,04-0,07 % de pixels changés = le bruit de la scène ;
+       `dbgGraphPlus({aniso:n})` la règle à chaud au banc ;
+     · GP_ARETES (`?sans=gparetes`) : les ARÊTES de la loupe (rendu/loupe-caisse.js, l'agrandissement qui suit les contours hors du disque de la caisse, réservé au N2+
+       en HAUTE) au N1, tant que l'échelle QL est à son départ (cran ≤ 1) : elles sautent au premier cran qui descend, et la loupe entière tombe au chaud (son propre garde).
+   `?sans=graphplus` coupe tout. */
+const GP_ARETES=GRAPHPLUS&&!/[?&]sans=[^&]*\bgparetes\b/.test(location.search);
 function gpPiloteDescend(){try{return pilOn()&&PILO.N0>1;}catch(e){return false;}} /* (2026-12-14, vague 2) le N1 où le PILOTE est descendu depuis le N2 (cran K ≥ 9) n'est pas un N1 « de base » : graphplus ne lui rend rien, sinon il annulerait la descente (le pilote n'est pas encore déclaré au tout premier appel : faux) */
-window.dbgGraphPlus=function(){let b=null;try{b=qlBornes();}catch(e){}return {on:GRAPHPLUS,n1:gpN1(),classe:PRF.c,fam:PRF.fam,n:PRF.n,q:PRF.q,plaf:PRF.plaf,dprCap:+DPR_CAP.toFixed(3),curDPR:+curDPR.toFixed(3),cran:QL.k,pl:b&&+b.pl.toFixed(3),kNet:b&&b.kNet,ombre:sun.shadow.mapSize.x,ombre0:QL.ombre0,toile:[renderer.domElement.width,renderer.domElement.height],uHdr:FSTU.uHdr.value,halo:BLOOM_BASE};};
+window.dbgGraphPlus=function(o){if(o&&o.aniso){try{for(const t9 of [ASPH_TEX,LIGNE_TEX])if(t9&&t9.anisotropy!==(o.aniso|0)){t9.anisotropy=o.aniso|0;t9.needsUpdate=true;}}catch(e){}} /* (vague 5, banc) {aniso:n} : l'anisotropie de la route à chaud */let b=null;try{b=qlBornes();}catch(e){}return {on:GRAPHPLUS,n1:gpN1(),classe:PRF.c,fam:PRF.fam,n:PRF.n,q:PRF.q,plaf:PRF.plaf,dprCap:+DPR_CAP.toFixed(3),curDPR:+curDPR.toFixed(3),cran:QL.k,pl:b&&+b.pl.toFixed(3),kNet:b&&b.kNet,ombre:sun.shadow.mapSize.x,ombre0:QL.ombre0,toile:[renderer.domElement.width,renderer.domElement.height],uHdr:FSTU.uHdr.value,halo:BLOOM_BASE,aniso:typeof ASPH_TEX!=='undefined'&&ASPH_TEX?ASPH_TEX.anisotropy:null,aretes:typeof LOUPE!=='undefined'&&LOUPE.U&&LOUPE.U.uAr?LOUPE.U.uAr.value.x:null,loupe:typeof LOUPE!=='undefined'?LOUPE.on:null};};
 function prfFam(m){const x=/^iPhone(\d+),(\d+)$/.exec(m||'');if(!x)return '';const g=+x[1],k=+x[2]; /* (2026-11-15) la FAMILLE de puce d'un modèle exact (voir LA TABLE DES PROFILS RECALÉE) ; '' = hors profil */
   return g<=12?'':g===13?'A':g===14?([2,3,7,8].indexOf(k)>=0?'B':'A'):g===15?'C':g===16?'D':g===17?(k===5?'C':'E'):'F';}
 function prfClasseFam(f){return f==='A'||f==='B'?1:f==='C'||f==='D'?2:f==='E'?3:f==='F'?4:0;}

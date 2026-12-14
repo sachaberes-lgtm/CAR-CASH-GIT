@@ -1,5 +1,6 @@
 /* LES CAISSES BELLES AU BANC (2026-12-14, vague 4 de graphismes-plus) — Chrome du Mac sans fenêtre et MUET, format iPhone 13 Pro (390×844 ×3, ?tel=1,
    appareil=iPhone14,2, sans=pilauto : le N1 de la classe 1). Une course au pilote auto sur une map de JOUR, puis la caméra figée sur la caisse (dbgView) :
+   (vague 5 : `--etats=nom:expr;…` photographie la même image après chaque expression, p. ex. dbgLoupe({arete:0}) ou dbgGraphPlus({aniso:4}).)
    la MÊME image photographiée à plusieurs forces de `dbgCaissesBelles(v)` ('base' = la valeur du jeu, 0 = sans éclat), et un diff de pixels contre 0.
      node outils/banc-graphismes/caisses-belles.cjs --out=dossier [--carte=nuages:midi] [--forces=0,0.35,0.6,1] [--port=8237] [--cdp=9438] [--q=a=b]
    Le serveur : node outils/banc-maps/serveur.cjs 8237. Sous le verrou commun (verrou-banc.sh). Sortie : <out>/<carte>-f<v>.png, bilan.json. */
@@ -35,7 +36,10 @@ const putJson=u=>new Promise((ok,ko)=>{const r=http.request(u,{method:'PUT'},r=>
     B.s=s;B.enCourse=await ev('dbgGraphPlus()');
     const ang=await ev('(function(){const R=dbgRoute(),i=Math.max(1,Math.min(R.NP-2,Math.round((R.s||0)/R.L*(R.NP-1)))),t=R.T[i],b=R.B[i];return Math.atan2(t.x*.8+b.x*.62,t.z*.8+b.z*.62);})()');
     await ev('dbgView('+ang+',5.2,1.6)');await ev("(function(){try{dbgFlou({s:0});}catch(e){}})()");await dort(500);await ev('dbgView('+ang+',5.2,1.6)');await dort(400);
-    B.base=await ev('dbgCaissesBelles()');for(const f of FORCES){B.etat=await ev(f==='base'?'dbgCaissesBelles()':'dbgCaissesBelles('+f+')');await dort(500);B.photos.push({f,png:await photo(path.join(OUT,CARTE+'-'+(METEO||'')+'-f'+f+'.png')),etat:B.etat});}
+    B.base=await ev('dbgCaissesBelles()');
+    if(opt.etats){ /* (vague 5) --etats=nom:expression;nom:expression… : une photo par état, la même image (caméra figée), chaque expression évaluée avant sa photo */
+      B.etats=[];for(const e of opt.etats.split(';')){const k=e.indexOf(':'),nom=e.slice(0,k),x=e.slice(k+1);await ev(x);await dort(700);B.etats.push({nom,png:await photo(path.join(OUT,CARTE+'-'+(METEO||'')+'-'+nom+'.png')),gp:await ev('dbgGraphPlus()')});}}
+    else for(const f of FORCES){B.etat=await ev(f==='base'?'dbgCaissesBelles()':'dbgCaissesBelles('+f+')');await dort(500);B.photos.push({f,png:await photo(path.join(OUT,CARTE+'-'+(METEO||'')+'-f'+f+'.png')),etat:B.etat});}
     B.apres=await ev('dbgGraphPlus()');await ev('dbgCaissesBelles('+((B.base&&B.base.uHdr)||0)+')');
   }catch(e){B.erreur=String(e.message||e);}
   finally{try{process.platform==='win32'?c.kill():process.kill(-c.pid,'SIGKILL');}catch(e){}await dort(600);try{fs.rmSync(udd,{recursive:true,force:true});}catch(e){}}

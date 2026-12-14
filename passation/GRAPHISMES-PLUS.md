@@ -120,3 +120,34 @@ Les planches `captures-graphplus/v4/*-caisse-0_07_1_14.jpg` montrent les éclats
 **Pas de changement de valeur** : 0,7 est le réglage de Léo et Sacha pour l'ordinateur ET le téléphone, et monter au-delà changerait l'image des deux. Pour essayer sur l'iPhone, `?menuhdr=1` (ou 1.4) existe déjà : c'est `FSTU_MENU_HDR`, qui sert aussi en course.
 
 **Survivant au N1** (`outils/multi/banc-tel-survivant.cjs --court=1 --plus=appareil=iPhone14,2&sans=pilauto`) : grille et feux sans artefact visible d'ombre 1024 ni de halo entier (`captures-graphplus/v4/survivant-n1-grille-feux.jpg`). Pendant cette passe, je n'ai pas relu `dbgGraphPlus()` : le N1 y est supposé à cause des mêmes paramètres, mais pas vérifié.
+
+## 7. Vague 5 (même jour, v1756) : LES ARÊTES au N1, et l'anisotropie essayée puis retirée
+
+**Constat dans le code** : le téléphone avait déjà l'**anisotropie 4** sur la route (`rendu/bitume-beton.js`, `autoroute.js`), et non 1. L'ordinateur est à 8. Il avait aussi déjà le **FXAA** de la passe finale (`FXAA_ON`, partout). Le N1 avait en moins deux choses : l'anisotropie 8 et les **arêtes de la loupe**, c'est-à-dire l'agrandissement qui suit les contours hors du disque de la caisse (`rendu/loupe-caisse.js`), réservé au N2+ en HAUTE.
+
+**GP_ARETES (`?sans=gparetes`, ou `?sans=graphplus`)** : `loupeArete()` les allume au N1 de la classe 1 tant que l'échelle QL est à son départ (cran ≤ 1).
+- Coût : rien pour le processeur, aucun appel ni passe en plus. C'est un uniforme dans la passe de la loupe, qui existe déjà, avec 4 lectures de texels au lieu d'une lecture bilinéaire hors du disque.
+- Redescente : elles sautent au premier cran QL qui descend, et la loupe entière tombe au chaud (son propre garde).
+
+**Anisotropie 8 : RETIRÉE.** Sur la même image figée, l'écart avec 4 est de 0,04 à 0,07 % des pixels, soit le bruit de la scène (0,01 à 0,07 %). Pour la bande lointaine de la route : 0,01 à 0,05 %. Le gain est invisible, alors que changer l'anisotropie renvoie la texture à la puce. Le crochet `dbgGraphPlus({aniso:n})` reste pour le banc.
+
+### Mesures (banc Mac, `?tel=1&appareil=iPhone14,2&sans=pilauto`, N1 armé en course)
+
+En course : `n1` vrai, DPR 1,5, cran 1, `aretes` 1, loupe allumée.
+
+Même image figée, diff de pixels (`caisses-belles.cjs --etats=…`) :
+
+| | crypto·midi | jade·midi |
+|---|---|---|
+| bruit (même état photographié deux fois) | 0,01 % | 0,07 % |
+| arêtes : avec ou sans | **0,50 %** (max 62/255) | **0,31 %** (max 50) |
+| anisotropie : 8 ou 4 | 0,04 % | 0,07 % |
+
+Le diff ×6 (`v5/*-diff-x6.jpg`) montre où ça change : les silhouettes du décor lointain (tours, temples), le bord de la route et ses tirets. La planche `v5/jade-midi-decor-avant-haut_apres-bas.jpg` le montre à l'œil, avant en haut et après en bas : bord de route, tirets et temple plus nets.
+
+`banc.cjs`, jade·midi, `sans=gparetes` (avant) puis sans interrupteur (après) :
+- images en course : médiane 33,3 ms des deux côtés ;
+- appels : 84 avant, 99 après, une différence qui vient du moment de la course (les arêtes ne sont qu'un uniforme, elles ne peuvent pas ajouter d'appel) ;
+- image figée : 8,3 / 7,7 ms avant, 8,9 / 9,3 ms après. ⚠ Cette image figée (`dbgAudit('vue')`) ne passe PAS par la loupe : elle ne mesure pas le coût des arêtes.
+
+**Sur l'iPhone** : comparer le GPU par image avec et sans `?sans=gparetes`. On attend peu : 3 lectures de plus par pixel hors du disque, dans une passe à la taille de l'écran (jusqu'à ×3). Vérifier aussi qu'elles s'éteignent au cran 2 (`dbgGraphPlus().aretes`).
