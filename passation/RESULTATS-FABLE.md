@@ -246,6 +246,17 @@ Le paquet « menu » dépend de la map tirée pour la première course (elle se 
 
 **Pas atteint : « boule prête relancé < 8 s ».** Au banc, relancé, le film part à 12,6 s : 4 à 5 s de chargement des étapes (piste, caisse, textures), puis les tôles et le départ d'avance qui occupent le fil pendant que le guichet passe ses 36 programmes. La boule, elle, n'est prête que 7 s après le départ du film (`BOULE_PRET_T`), quoi qu'on fasse. Sur l'iPhone du 13/12 un 2e lancement avait été « prêt » (le film part) en 7,4 s : c'est ce chiffre-là qu'il faut relire, pas celui de la boule.
 
+### Lot 5. Les autres coûts du démarrage — fait en partie (v1764, interrupteur `?sans=feupose`)
+
+Le PC ne chronomètre pas ces coûts comme l'iPhone ; le banc les **compte et nomme l'appelant** (`resume.textures`, `resume.toiles2D`, et `iphone.tex` / `iphone.d2` : les plus gros, par appelant, les premiers appels).
+
+| Coût de l'audit (P12) | Ce que le banc a trouvé | Ce qui est fait |
+|---|---|---|
+| Un `putImageData` isolé au début du serpent, 0,4 à 2,7 s, appelant non identifié | **Identifié : le feu de l'atelier.** 70 des 78 `putImageData` du démarrage viennent d'une boucle de `code/interface/garage-salle.js` : 70 pas d'avance du feu (`feuPixPas`), chacun calculant et posant ses 96 × 48 cases, pour une image dont seule la dernière se verra | **1 pose au lieu de 70** : les 69 premiers pas n'avancent que les braises. Au téléphone la toile du feu est en mémoire (`willReadFrequently`). Banc : 75 → 5 `putImageData` sous le serpent |
+| Le trou de 10,3 s au début du serpent (`b-froid-detail`), 2,3 s expliquées | Le reste est dans la note du jeu lui-même : « JS minuteur chauffe 5 671 ms » — la préparation du film d'intro (la boule, ses vignettes), d'un seul bloc, puis `irPret` (0,4 s) | **pas fait.** Sous le serpent natif ce bloc ne se voit pas, mais il retarde tout de 5 à 6 s sur un iPhone chaud. Le découper demande d'entrer dans le film : à faire avec l'iPhone en main |
+| `chargeTexturesG` : 4,6 s ; `texImage2D` jusqu'à 7,4 s | 43 envois, 2,7 mégapixels en tout, déjà un par pas (deux images de 1000 × 500, une de 512 × 512, le reste petit). Les longues durées de l'iPhone ne viennent pas de la taille : ce sont des attentes de la puce occupée à compiler | **rien de plus** : le guichet ne laisse plus que 2 programmes en vol, l'envoi d'une texture n'attend plus 100 programmes. `createImageBitmap` pas tenté (three r128 retourne ces images autrement : risque sur l'image, sans mesure possible ici) |
+| Le « coup de l'appui pré-rendu », 1,1 à 6,7 s (22 s une fois) | Rendu audio hors ligne (`bumPrerend`, moteur/intro-161.js) que le film attend avant de partir. Le banc tourne sans son : **non mesurable ici** | **pas fait.** Piste : le film n'en a besoin qu'au toucher de la boule, 7 s après son départ ; ne plus l'attendre ferait gagner ce temps au relancement, au prix d'un rendu audio pendant le film (à écouter sur l'iPhone) |
+
 ## 3. À VÉRIFIER SUR L'IPHONE
 
 (rempli au fil des lots)

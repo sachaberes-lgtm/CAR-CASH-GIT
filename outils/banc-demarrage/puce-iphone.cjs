@@ -90,18 +90,19 @@ function MODELE(O) {
   } catch (e) {}
   /* (lot 5) LE RELEVÉ DES TEXTURES ET DES TOILES 2D — ce que le PC ne peut pas chronométrer comme l'iPhone, il peut le COMPTER : chaque envoi de texture (texImage2D, texSubImage2D, texStorage2D) avec sa
      taille, et chaque putImageData / getImageData avec sa taille et sa durée ; par phase, les 12 plus gros avec la pile courte de l'appelant. window.__PI.tex, window.__PI.d2. */
-  try { var T9 = S.tex = { n: 0, mpx: 0, phase: {}, gros: [] }, D9 = S.d2 = { put: 0, putMpx: 0, putMs: 0, get: 0, getMpx: 0, getMs: 0, phase: {}, gros: [] };
+  try { var T9 = S.tex = { n: 0, mpx: 0, phase: {}, gros: [], qui: {} }, D9 = S.d2 = { put: 0, putMpx: 0, putMs: 0, get: 0, getMpx: 0, getMs: 0, phase: {}, gros: [], qui: {}, premiers: [] };
+    var compte = function (Q, k, px) { var q = Q[k] || (Q[k] = [0, 0]); q[0]++; q[1] = Math.round((q[1] + px) * 1000) / 1000; };
     var court = function () { try { return String(new Error().stack).split('\n').slice(3, 30).map(function (l) { var m = /at (?:async )?(?:Object\.|Array\.)?([\w$.<>]+)/.exec(l.trim()); return m ? m[1] : ''; }).filter(function (n) { return n && n.length > 2 && !/^(ws\.|Wn\.|Ts\.|la\.|Jr\.|<anonymous>|HTMLCanvasElement|CanvasRenderingContext2D|WebGL2RenderingContext)/.test(n); }).slice(0, 6).join(' < '); } catch (e) { return ''; } };
     var garde = function (L, x) { L.push(x); L.sort(function (a, b) { return b[0] - a[0]; }); if (L.length > 12) L.length = 12; };
     [window.WebGL2RenderingContext, window.WebGLRenderingContext].forEach(function (C) { if (!C) return; var P = C.prototype;
       ['texImage2D', 'texSubImage2D', 'texStorage2D', 'texImage3D', 'compressedTexImage2D'].forEach(function (m) { var o = P[m]; if (!o) return;
         P[m] = function () { var a = arguments, w = 0, h = 0; try { var src = a[a.length - 1]; if (m === 'texStorage2D') { w = a[3]; h = a[4]; } else if (src && typeof src === 'object' && !ArrayBuffer.isView(src) && (src.width || src.videoWidth)) { w = src.naturalWidth || src.videoWidth || src.width; h = src.naturalHeight || src.videoHeight || src.height; } else if (m === 'texSubImage2D') { w = a[4]; h = a[5]; } else { w = a[3]; h = a[4]; } } catch (e) {}
-          var px = (w * h) / 1e6 || 0, ph = window.__BPph || '?'; T9.n++; T9.mpx += px; var q = T9.phase[ph] || (T9.phase[ph] = [0, 0]); q[0]++; q[1] += px; if (px >= 0.06) garde(T9.gros, [+px.toFixed(2), w + '×' + h, m, ph, court()]);
+          var px = (w * h) / 1e6 || 0, ph = window.__BPph || '?'; T9.n++; T9.mpx += px; var q = T9.phase[ph] || (T9.phase[ph] = [0, 0]); q[0]++; q[1] += px; var qi = court(); if (px > 0.001) compte(T9.qui, (ph === 'script' || ph === 'serpent' ? 'avant le film' : ph) + ' · ' + m + ' · ' + qi, px); if (px >= 0.06) garde(T9.gros, [+px.toFixed(2), w + '×' + h, m, ph, qi]);
           return o.apply(this, arguments); }; }); });
     var C2D = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
     if (C2D) ['putImageData', 'getImageData'].forEach(function (m) { var o = C2D[m];
       C2D[m] = function () { var a = arguments, w = 0, h = 0; try { if (m === 'putImageData') { w = a[0].width; h = a[0].height; } else { w = a[2]; h = a[3]; } } catch (e) {} var t0 = pn(), r = o.apply(this, arguments), d = pn() - t0, px = Math.abs(w * h) / 1e6 || 0, ph = window.__BPph || '?', k = m === 'putImageData' ? 'put' : 'get';
-        D9[k]++; D9[k + 'Mpx'] += px; D9[k + 'Ms'] += d; var q = D9.phase[ph] || (D9.phase[ph] = [0, 0, 0]); q[0]++; q[1] += px; q[2] += d; if (px >= 0.03) garde(D9.gros, [+px.toFixed(2), w + '×' + h, m, ph, +d.toFixed(1), court()]);
+        D9[k]++; D9[k + 'Mpx'] += px; D9[k + 'Ms'] += d; var q = D9.phase[ph] || (D9.phase[ph] = [0, 0, 0]); q[0]++; q[1] += px; q[2] += d; var qi = court(); compte(D9.qui, (ph === 'script' || ph === 'serpent' ? 'avant le film' : ph) + ' · ' + m + ' · ' + qi, px); if (D9.premiers.length < 8) D9.premiers.push([Math.round(t0), m, w + '×' + h, +d.toFixed(1), qi]); if (px >= 0.03) garde(D9.gros, [+px.toFixed(2), w + '×' + h, m, ph, +d.toFixed(1), qi]);
         return r; }; });
   } catch (e) {}
   /* le film d'intro est une toile 2D : sur l'iPhone elle passe par la même puce (les 11,3 s de trous du film de b-froid-detail sont hors de tout appel WebGL) — une image qui dessine en 2D compte aussi */

@@ -63,7 +63,7 @@ function feuPixPas(F){
   for(let y=0;y<H;y++){const v=1-(y+.5)/H,s1=Math.sin(v*14+t*2.6+1.2*Math.sin(v*4.3-t)),s2=Math.sin(v*11-t*2.2+.8);
     sG[y]=(.08+.05*k)*(.8+.2*Math.sin(v*6+t))+(.07+.04*k)*(s1>0?s1*s1*s1:0);sD[y]=(.08+.05*k)*(.8+.2*Math.sin(v*5.3-t*1.2))+(.07+.04*k)*(s2>0?s2*s2*s2:0);}
   const D=.84+.16*k;                                                         // au repos un cran plus sombre : il est là, il ne crie pas — (brasier) les langues gardent leur éclat : elles se lisent SUR le brasier
-  for(let y=0;y<H;y++){const v=1-(y+.5)/H,o0=y*W;
+  for(let y=F.sansPose?H:0;y<H;y++){const v=1-(y+.5)/H,o0=y*W; /* (2026-12-14, lot 5) F.sansPose : un pas d'avance dont l'image ne sera pas posée (voir garage-salle.js) — ni les cases ni la pose, seulement les braises */
     const ond=v*(2.1*Math.sin(v*11-t*5.2)+1.1*Math.sin(v*23-t*8.3));        // la colonne lue ondule avec la hauteur
     for(let x=0;x<W;x++){const o=(o0+x)*4,u=x/(W-1);
       let xs=Math.round(x+ond+.8*Math.sin(x*.5+t*3.3)*v);xs=xs<0?0:xs>=W?W-1:xs;
@@ -84,8 +84,9 @@ function feuPixPas(F){
     E.push({x:x0,y:H*(1-hh[Math.min(W-1,x0|0)]*(.85+Math.random()*.2)),vy:-(H*(.22+Math.random()*.25)),ph:Math.random()*6.3,l:1});}
   for(let n=E.length-1;n>=0;n--){const e=E[n];e.y+=e.vy*dt;e.l-=dt*(.55+.3*Math.random());
     if(e.l<=0||e.y<1){E.splice(n,1);continue;}
-    const x=Math.round(e.x+1.4*Math.sin(e.ph+t*3)),y=e.y|0;if(x<0||x>=W||y<0||y>=H)continue;
+    if(F.sansPose)continue;const x=Math.round(e.x+1.4*Math.sin(e.ph+t*3)),y=e.y|0;if(x<0||x>=W||y<0||y>=H)continue;
     const o=(y*W+x)*4,a=e.l;px[o]=Math.max(px[o],255*a);px[o+1]=Math.max(px[o+1],(90+110*a)*a);px[o+2]=Math.max(px[o+2],40*a);}
+  if(F.sansPose)return;
   F.cx.putImageData(F.img,0,0);F.tex.needsUpdate=true;
 }
 function garPortePose(e){ // la porte le long de son RAIL : montée verticale (0 → 4,7 m), coude de 0,28 m, puis à plat sous le plafond (−z)

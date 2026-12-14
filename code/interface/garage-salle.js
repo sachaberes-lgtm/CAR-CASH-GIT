@@ -195,13 +195,18 @@ function buildGarageRoom(){
      (ses bords passent derrière les piles ±4,8 m et le linteau 4,7 m). Des FOYERS qui glissent le long du seuil font les langues ; des
      ÉTINCELLES (une case blanche jetée au hasard) montent et s'éteignent. `GAR.feu.k` suit le LÂCHER : le feu monte jusqu'au linteau.
      Coût : 3 200 cases à 30 images/s + une texture de 80 × 40 envoyée — rien ; seulement quand l'atelier est ouvert. */
-  {const W9=96,H9=48,cv=document.createElement('canvas');cv.width=W9;cv.height=H9; // (2026-09-30, v3) 80 × 40 → 96 × 48 : des cases de 10 cm
+  {const FEU_POSE1=!/[?&]sans=[^&]*feupose/.test(location.search);const W9=96,H9=48,cv=document.createElement('canvas');cv.width=W9;cv.height=H9; // (2026-09-30, v3) 80 × 40 → 96 × 48 : des cases de 10 cm
    const tex=new THREE.CanvasTexture(cv);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
    const fm=new THREE.MeshBasicMaterial({map:tex,fog:false,toneMapped:false,color:0xd6d1cc}); // (garage-lumiere) le rideau de flammes de Léo : −16 % de lumière, même forme
    const fl=add9(PL,fm,0,2.45,hd+.36,10,4.9,1);fl.rotation.y=Math.PI;
-   const F=GAR.feu={cv:cv,cx:cv.getContext('2d'),img:null,f:new Uint8Array(W9*H9),h:new Float32Array(W9),em:[],W:W9,H:H9,tex:tex,acc:0,t:0,k:0};
+   const F=GAR.feu={cv:cv,cx:FEU_POSE1&&TEL_PUCE?cv.getContext('2d',{willReadFrequently:true}):cv.getContext('2d'),img:null, /* (lot 5) au téléphone : une toile en mémoire (elle ne reçoit que des putImageData : même image), pas dans la puce */f:new Uint8Array(W9*H9),h:new Float32Array(W9),em:[],W:W9,H:H9,tex:tex,acc:0,t:0,k:0};
    F.img=F.cx.createImageData(W9,H9);GAR.feuM=fl;
-   for(let i=0;i<70;i++)feuPixPas(F); // il BRÛLE déjà quand la porte apparaît (sinon il naîtrait sous les yeux, du seuil vers le haut)
+   /* (2026-12-14, demarrage-iphone-fable, lot 5 — audit P12 : « un putImageData isolé au début du serpent, 0,4 à 2,7 s, appelant non identifié ») L'APPELANT, C'EST ICI. MESURÉ au banc (relevé des
+      toiles 2D, outils/banc-demarrage/puce-iphone.cjs) : 70 des 78 putImageData du démarrage viennent de cette boucle — 70 pas d'avance du feu, chacun posant ses 96 × 48 cases dans la toile, pour une
+      image dont seule la dernière se verra (sur l'iPhone : 70 appels, 2,3 s dont 2,3 dans un seul). Désormais 69 pas n'avancent que les braises (F.sansPose : ni les 4 608 cases, ni la pose), le 70e
+      calcule et pose l'image : UN putImageData. Le feu dépend du hasard (les braises) : la même sorte d'image, pas la même au pixel. `?sans=feupose` : comme avant. */
+   if(FEU_POSE1){F.sansPose=true;for(let i=0;i<69;i++)feuPixPas(F);F.sansPose=false;feuPixPas(F);}
+   else for(let i=0;i<70;i++)feuPixPas(F); // il BRÛLE déjà quand la porte apparaît (sinon il naîtrait sous les yeux, du seuil vers le haut)
    /* LES FLAMMES EN CUBES — voir FEU_CUBES (près de feuPixPas). Deux instanciations qui PARTAGENT leurs matrices et leurs couleurs : le
       CUBE plein (faces ombrées comme un bloc de jeu de cubes, couleurs au-delà de 1 : le halo du post les prend) et son HALO (le même cube
       ×1,9, additif, translucide) — 2 appels de dessin, 24 + 36 sommets par flamme. Compilés au menu avec l'atelier (atelierChauffe). */
