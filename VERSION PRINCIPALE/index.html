@@ -84291,6 +84291,47 @@ function ventPose(i,loin){ // (re)nait un trait : un point de l'écran (loin du 
 /* (2026-10-24, passe perf 2e tour) LE VENT SUR LES VIEUX TÉLÉPHONES : chaque trait est un drawImage tourné, en mélange additif, dans une toile 2D plein écran
    effacée à chaque image (mesuré : 3,3 % du processeur de la boucle au banc ×4, à grande vitesse nitro tenue). [ANCIEN, MOYEN, RÉCENT] : la moitié, 70 %, tous. */
 PAL.B.ventK=[.5,.7,1];
+/* ===== LE VENT DANS LA PASSE WEBGL (14/12/2026, session bots-saccades vague 4, AUDIT-PERF-SOLO piste 6 : « une couche plein écran de plus ») =====
+   Au téléphone (ALLEGE), la toile 2D plein écran #slCv était effacée puis redessinée à chaque image (clearRect + jusqu'à 46 drawImage en `lighter`), puis
+   mélangée par le système par-dessus la 3D : une couche de plus à composer. MAINTENANT, quand la passe de sortie tourne (POST_ON, composer) et que la
+   toile 3D n'a pas de filtre CSS (body.post), LES MÊMES TRAITS (mêmes places, mêmes comètes cuites, même alpha) partent en UN appel de dessin, juste
+   après le composer (comme la vignette du moteur) : des quads dans l'image déjà tonée, mélangés « par-dessus » comme la toile l'était (couleur × alpha
+   + fond × (1 − alpha)) ; #slCv reste cachée. L'ordre des couches ne change pas : #slCv était la première du HUD, sous la vignette et le reste.
+   Ailleurs (ordinateur, sans passe, filtre CSS) : la toile, comme avant. `?sans=ventleger` : la toile partout. */
+const VGL={on:ALLEGE&&!/[?&]sans=[^&]*ventleger/.test(location.search),sc:null,cam:null,geo:null,pos:null,uv:null,al:null,n:0,act:false};
+function ventGlActif(){ return VGL.on&&POST_ON&&!!composer&&document.body.classList.contains('post'); }
+function ventGlPrepare(){
+  const N=VENT_N,geo=new THREE.BufferGeometry(),pos=new Float32Array(N*4*3),uv=new Float32Array(N*4*2),al=new Float32Array(N*4),idx=new Uint16Array(N*6);
+  for(let i=0;i<N;i++){const v=i*4,k=i*6;idx[k]=v;idx[k+1]=v+1;idx[k+2]=v+2;idx[k+3]=v;idx[k+4]=v+2;idx[k+5]=v+3;}
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('aA',new THREE.BufferAttribute(al,1).setUsage(THREE.DynamicDrawUsage));geo.setIndex(new THREE.BufferAttribute(idx,1));geo.setDrawRange(0,0);
+  const spr=VENT.sp||(VENT.sp=ventSprites()),at=document.createElement('canvas');at.width=256;at.height=64;const x=at.getContext('2d');for(let i=0;i<spr.length;i++)x.drawImage(spr[i],0,i*8); /* l'atlas : les 6 comètes l'une sous l'autre */
+  const tx=new THREE.CanvasTexture(at);tx.flipY=false;tx.generateMipmaps=false; /* non retournée : v = la ligne de l'atlas comptée d'en haut */tx.minFilter=THREE.LinearFilter;tx.magFilter=THREE.LinearFilter;
+  const mat=new THREE.ShaderMaterial({uniforms:{map:{value:tx}},transparent:true,depthTest:false,depthWrite:false,blending:THREE.CustomBlending,
+    blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor, /* l'alpha de la toile 3D ne bouge pas */
+    vertexShader:'attribute float aA;varying vec2 vU;varying float vA;void main(){vU=uv;vA=aA;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:'uniform sampler2D map;varying vec2 vU;varying float vA;void main(){vec4 t=texture2D(map,vU);float a=t.a*vA;gl_FragColor=vec4(t.rgb*a,a);}'});
+  const me=new THREE.Mesh(geo,mat);me.frustumCulled=false;VGL.sc=new THREE.Scene();VGL.sc.add(me);VGL.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  VGL.geo=geo;VGL.pos=pos;VGL.uv=uv;VGL.al=al;
+}
+function ventGlQuad(qx,qy,co,si,L,w,pal,a,W,H){ /* le trait de drawImage(spr, 0, -w/2, L, w) sous setTransform(co, si, -si, co, qx, qy), en coordonnées d'écran −1…1 */
+  const i=VGL.n++,P=VGL.pos,U=VGL.uv,A=VGL.al,h=w*.5,v0=(pal*8+.5)/64,v1=(pal*8+7.5)/64;
+  const c=[[0,-h,0,v0],[L,-h,1,v0],[L,h,1,v1],[0,h,0,v1]];
+  for(let k=0;k<4;k++){const lx=c[k][0],ly=c[k][1],X=qx+co*lx-si*ly,Y=qy+si*lx+co*ly,o=(i*4+k);P[o*3]=X/W*2-1;P[o*3+1]=1-Y/H*2;P[o*3+2]=0;U[o*2]=c[k][2];U[o*2+1]=c[k][3];A[o]=a;}
+}
+/* (banc) dbgVentAB(gl) : FIGE la boucle, puis redessine la MÊME image (vent à dt ≈ 0 : mêmes traits) par la toile (gl faux) ou par la passe WebGL (gl vrai) —
+   deux captures au même instant (outils/banc-vent/vent.cjs). dbgVentAB() rend l'état ; dbgVentAB('relance') relance la boucle. */
+window.dbgVentAB=function(gl){ if(gl==='relance'){ VGL.on=ALLEGE&&!/[?&]sans=[^&]*ventleger/.test(location.search); requestAnimationFrame(loop); return true; }
+  if(gl===undefined)return {on:VGL.on,act:VGL.act,n:VGL.n,toile:!!drawSpeedLines._had,post:ventGlActif()};
+  for(let k9=(loop._raf|0)-40;k9<=(loop._raf|0)+2;k9++)cancelAnimationFrame(k9); /* toutes les chaînes d'images en attente (il peut y en avoir plus d'une) */ VGL.on=!!gl&&ALLEGE; VGL.liste=[]; ventDessine(vKmh(),nitroOn,1e-6); /* 1e-6 s : « dt||.016 » ferait de 0 un pas de 16 ms */ const l9=VGL.liste; VGL.liste=null;
+  if(POST_ON&&composer){ composer.render();
+    ventGlRendu(); } else renderer.render(scene,camera);
+  return {gl:VGL.act,n:VGL.act?VGL.n:l9.length,vivants:VENT.vivants,toile:!!drawSpeedLines._had,traits:l9}; };
+function ventGlRendu(){ /* boucle-6-hud.js, juste après composer.render() */
+  if(!VGL.act||!VGL.n||!VGL.sc)return;
+  if(!started||garageOn||REDUCED_MOTION){VGL.n=0;VGL.geo.setDrawRange(0,0);return;} /* hors course la toile était sous le HUD caché : rien */
+  const ac=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(null);try{renderer.render(VGL.sc,VGL.cam);}catch(e){VGL.on=false;} /* un échec : la toile reprend dès l'image suivante */renderer.autoClear=ac;
+}
 function ventDessine(kmh,nitro,dt){
   const K9=slCv._k||1,W=slCv.width/K9,H=slCv.height/K9;dt=Math.min(dt||.016,mobhChaud()?MOBH_R.ventCap:.05); /* (2026-12-10, passe debug Vercel) W, H en points : la toile peut être plus dense (SL_K) */ /* (2026-10-25, A6) régime chaud : le dt cumulé de deux images ne doit pas être rogné à 50 ms */
   const vcL=vCroisiere();
@@ -84304,8 +84345,10 @@ function ventDessine(kmh,nitro,dt){
   else if(dt>0){const g=1-Math.exp(-dt*10);VENT.vx+=((P.x-VENT.pxP)/dt-VENT.vx)*g;VENT.vy+=((P.y-VENT.pyP)/dt-VENT.vy)*g;VENT.vz+=((P.z-VENT.pzP)/dt-VENT.vz)*g;}
   VENT.pxP=P.x;VENT.pyP=P.y;VENT.pzP=P.z;
   k=Math.min(1.35,k);const cible=Math.min(VENT_N,(k*46+(VENT.pic>0?VENT.pic*18:0))*PAL.b('ventK',1)*(mobhChaud()?MOBH_R.vent:1)); // (2026-10-24, passe perf) ventK : moins de traits sur les vieux téléphones — (2026-10-25, A6) régime chaud : ×0,7 de plus
-  if(cible<=.05&&!VENT.vivants){if(drawSpeedLines._had){slCtx.clearRect(0,0,W,H);drawSpeedLines._had=false;slCv.style.visibility='hidden';}return;}
-  slCtx.clearRect(0,0,W,H);if(!drawSpeedLines._had){drawSpeedLines._had=true;slCv.style.visibility='visible';}
+  const gl9=VGL.act=ventGlActif(); /* (ventleger) les traits partent dans la passe WebGL : la toile reste cachée */
+  if(gl9){ if(!VGL.sc)ventGlPrepare(); VGL.n=0; if(drawSpeedLines._had){slCtx.clearRect(0,0,W,H);drawSpeedLines._had=false;slCv.style.visibility='hidden';} }
+  if(cible<=.05&&!VENT.vivants){if(drawSpeedLines._had){slCtx.clearRect(0,0,W,H);drawSpeedLines._had=false;slCv.style.visibility='hidden';}if(gl9)VGL.geo.setDrawRange(0,0);return;}
+  if(!gl9){slCtx.clearRect(0,0,W,H);if(!drawSpeedLines._had){drawSpeedLines._had=true;slCv.style.visibility='visible';}}
   const spr=VENT.sp||(VENT.sp=ventSprites());
   const pal=nitro?(nitroBlue?3:(pwrNitroT>0?4:2)):(FLOW.lv===4?5:(k>.95?1:0));
   const m=camera.matrixWorldInverse.elements,tf=Math.tan(camera.fov*.0087266),as=W/H,foc=H*.5/tf;
@@ -84315,7 +84358,7 @@ function ventDessine(kmh,nitro,dt){
   // la caisse à l'écran : rien ne passe SUR elle
   const cg=carGroup.position,cxw=m[0]*cg.x+m[4]*cg.y+m[8]*cg.z+m[12],cyw=m[1]*cg.x+m[5]*cg.y+m[9]*cg.z+m[13],czw=m[2]*cg.x+m[6]*cg.y+m[10]*cg.z+m[14];
   let carX=-9e3,carY=-9e3,carR=1;if(czw<-.5){carX=(.5+cxw/(-czw)/(tf*as)*.5)*W;carY=(.5-cyw/(-czw)/tf*.5)*H;carR=Math.max(40,foc*2.6/(-czw));}
-  slCtx.globalCompositeOperation='lighter';let viv=0;
+  if(!gl9)slCtx.globalCompositeOperation='lighter';let viv=0;
   for(let i=0;i<VENT_N;i++){
     const x=VENT.wx[i*3],y=VENT.wx[i*3+1],z=VENT.wx[i*3+2];
     const xv=m[0]*x+m[4]*y+m[8]*z+m[12],yv=m[1]*x+m[5]*y+m[9]*z+m[13],zv=m[2]*x+m[6]*y+m[10]*z+m[14];
@@ -84333,10 +84376,15 @@ function ventDessine(kmh,nitro,dt){
       cen=Math.min(1,Math.hypot(nxs,nys)*1.5-.35); // le milieu de l'écran reste net : on y vise
     let a=.5*fl*eloin*epr*Math.max(0,cen)*Math.min(1,k+.3);if(mk<1.25)a*=(mk-.7)/.55;if(a<.02)continue;
     const w=Math.max(.9,Math.min(3.2,.036*foc*VENT.ep[i]*inv))*2.4;
-    slCtx.globalAlpha=Math.min(.95,a);const ang=Math.atan2(dy,dx),co=Math.cos(ang),si=Math.sin(ang);
+    const ang=Math.atan2(dy,dx),co=Math.cos(ang),si=Math.sin(ang);
+    if(VGL.liste)VGL.liste.push([i,Math.round(qx),Math.round(qy),Math.round(L),VENT.pal[i],+Math.min(.95,a).toFixed(3)]);
+    if(gl9){ventGlQuad(qx,qy,co,si,L,w,VENT.pal[i],Math.min(.95,a),W,H);continue;}
+    slCtx.globalAlpha=Math.min(.95,a);
     slCtx.setTransform(co*K9,si*K9,-si*K9,co*K9,qx*K9,qy*K9);slCtx.drawImage(spr[VENT.pal[i]],0,-w*.5,L,w); /* (2026-12-10, passe debug Vercel) même trait, en points, sur la toile dense */
   }
-  VENT.vivants=viv;slCtx.setTransform(1,0,0,1,0,0);slCtx.globalAlpha=1;slCtx.globalCompositeOperation='source-over';
+  VENT.vivants=viv;
+  if(gl9){const g=VGL.geo;g.attributes.position.needsUpdate=true;g.attributes.uv.needsUpdate=true;g.attributes.aA.needsUpdate=true;g.setDrawRange(0,VGL.n*6);return;}
+  slCtx.setTransform(1,0,0,1,0,0);slCtx.globalAlpha=1;slCtx.globalCompositeOperation='source-over';
 }
 function drawSpeedLines(kmh,nitro,dt){ // speed lines façon anime : traits radiaux fuyant le centre — (2026-10-21) remplacées par LE VENT ci-dessus, sauf ?vent=ancien
   if(!VENT.ancien){if(mobhVentSaute(dt))return;ventDessine(kmh,nitro,mobhChaud()?(mobhVentDt()||dt):dt);return;} /* (2026-10-25, A6) régime chaud : une image sur deux, le calque garde l'image d'avant (rien n'est effacé), le dt s'accumule */
@@ -103094,7 +103142,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   if(mortS9){}else
   if(PCV.fen&&PORTV.att&&!PCV.copie){}else // (2026-10-17, 3e tour) l'image d'attente du passage : l'écran est COUVERT par la fenêtre recopiée — on ne dessine pas l'ancien monde pour rien
   if((started&&!gameOver)||(MULTI.on&&MULTI.camSpect(dt))||lierPassesPretes()){ /* (2026-12-12) MULTI.camSpect : éliminé, on regarde la course (multi/multi-coeur.js) ; faux en solo */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : hors course, tant qu'une passe de l'image se lie, l'image d'avant reste (voir interface/vignette-moteur.js) */
-  if(POST_ON&&composer)try{if(MG.on)mgSt('rendu composer');composer.render();}catch(e){loopWarnN('rendu',e);} // ACES + bloom
+  if(POST_ON&&composer)try{if(MG.on)mgSt('rendu composer');composer.render();if(VGL.act)ventGlRendu();}catch(e){loopWarnN('rendu',e);} // ACES + bloom — (14/12, ventleger) puis le vent, dans l'image tonée (gameplay/boost-depart.js)
   else try{if(MG.on)mgSt('rendu direct');renderer.render(scene,camera);}catch(e){loopWarnN('rendu (repli)',e);}
   flushTot(); /* (2026-11-18, lot flushtot) l'image part à la puce tout de suite, pas à la fin du rappel — voir moteur/flushtot.js ; ?sans=flushtot = comme avant */
   window.__imagesJeu=(window.__imagesJeu|0)+1;} /* (2026-11-05, Sacha : « des fois ce bug visuel sur Vercel » : le menu sur un écran NOIR) les images 3D vraiment dessinées : le voile de l'intro attend qu'il y en ait (voir `ouvreQuandPret`, moteur/intro-161.js) */     // repli si le post n'a pas pu se charger
