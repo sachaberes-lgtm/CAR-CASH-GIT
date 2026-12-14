@@ -164,8 +164,78 @@ MULTI.D=(function(){
       for(const e of L){ if(e[2].parent)e[2].parent.remove(e[2]); e[0].dispose(); } /* la géométrie copiée de la pièce n'est qu'à ce modèle, jamais dessinée */
       PV.add(m); D.soude.lots++; D.soude.pieces+=L.length;
     }
+    if(VIT_SOUDE)try{ vitresSouder(PV); }catch(e){ D.vitErr=String(e&&e.message||e).slice(0,160); }
     D.soude.modeles.push({avant:n0,apres:dessins(PV)});
   };
+  /* ===== LES LUEURS DES FEUX D'UNE RIVALE SOUDÉES EN UNE (2026-12-14, session cpu-survivant, vague 4 : « les vitres et feux transparents des rivales, jamais soudés ») =====
+     RECENSÉ (Survivant à 8, départ) : chez une rivale, D.souder écarte les transparents ; il en reste DEUX par caisse, chacun déjà seul dans sa matière
+     (buildCar les a soudés par matière, fusGroupe) : les verres des feux, MeshBasic ADDITIFS sans écriture de profondeur (a2b1bf, 990612), renderOrder 4,
+     dans la carrosserie, au même repère. Le LOD les garde à toute distance (les lueurs) : 2 appels par rivale sous 200 m. Les plaques (Phong + Basic) et la
+     lueur au sol (une carte, renderOrder 2) restent à part. Aucune paire de même matière à souder : on soude donc les additives de matières qui ne diffèrent
+     QUE par la couleur. L'addition ne dépend pas de l'ordre, et les deux pièces ont la même position (même rang dans le tri des transparents) : même image.
+     La couleur de chaque matière passe dans les couleurs de sommet (produit en float32, celui du GPU), la matière soudée est blanche.
+     `?sans=vitressoudees` : comme avant. `dbgVitresEgal()` (avec ?dev=1) : la même image avec et sans, pixel par pixel. */
+  const VIT_SOUDE=!/[?&]sans=[^&]*vitressoudees/.test(location.search), VIT_ORIG=/[?&]dev=1\b/.test(location.search)?new Map():null, VIT_FN=new Map();
+  D.vit={lots:0,pieces:0};
+  const vitFn=function(f){ if(!f)return 0; let i=VIT_FN.get(f); if(i==null)VIT_FN.set(f,i=VIT_FN.size+1); return i; };
+  const vitresSouder=function(PV){
+    const lots=new Map();
+    const visite=function(o){
+      const u=o.userData||{};
+      if(u.aileMulti||u.aileronMulti||!o.visible)return;
+      if(o!==PV&&o.isMesh&&fusSoudable(o)&&o.parent){
+        const m=o.material, g=o.geometry, c=g.attributes.color;
+        if(m.isMeshBasicMaterial&&m.blending===THREE.AdditiveBlending&&m.depthWrite===false&&m.transparent&&!m.map&&!m.alphaMap&&!m.envMap&&!m.lightMap&&!m.aoMap&&!m.specularMap&&m.vertexColors===true&&!m.wireframe
+          &&c&&c.itemSize===3&&g!==jetGeo&&!u.mobaOmbre&&!u.sol&&!u.plaque){
+          o.updateMatrix();
+          const k=[o.parent.uuid,o.matrix.elements.join(','),m.opacity,m.fog,m.side,m.depthTest,m.toneMapped,m.colorWrite,m.premultipliedAlpha,m.alphaTest,vitFn(m.onBeforeCompile),vitFn(m.customProgramCacheKey),
+            o.renderOrder,o.castShadow?1:0,o.receiveShadow?1:0,o.frustumCulled?1:0,o.layers.mask,u.noShadow?1:0,u.lp?1:0,Object.keys(g.attributes).sort().map(function(q){ return q+g.attributes[q].itemSize; }).join(',')].join('|');
+          let L=lots.get(k); if(!L)lots.set(k,L=[]); L.push(o); } }
+      for(const ch of o.children.slice())visite(ch);
+    };
+    visite(PV);
+    const I=new THREE.Matrix4();
+    for(const L of lots.values()){
+      if(L.length<2)continue;
+      const o0=L[0], par=o0.parent, G=fusGeo(L.map(function(o){ return [o.geometry,I,o]; })), C=G.attributes.color.array; let d=0;
+      for(const o of L){ const g=o.geometry, n=g.index?g.index.count:g.attributes.position.count, cr=Math.fround(o.material.color.r), cg=Math.fround(o.material.color.g), cb=Math.fround(o.material.color.b);
+        for(let i=0;i<n;i++,d+=3){ C[d]=Math.fround(cr*C[d]); C[d+1]=Math.fround(cg*C[d+1]); C[d+2]=Math.fround(cb*C[d+2]); } }
+      const m0=o0.material, mat=m0.clone(); if(m0.onBeforeCompile){ mat.onBeforeCompile=m0.onBeforeCompile; if(m0.customProgramCacheKey)mat.customProgramCacheKey=m0.customProgramCacheKey; } /* three r128 : clone() perd onBeforeCompile */
+      mat.color.setRGB(1,1,1); mat.userData.multiGarde=1;
+      const M=new THREE.Mesh(G,mat); M.name='feux soudes'; M.matrix.copy(o0.matrix); M.matrix.decompose(M.position,M.quaternion,M.scale); M.matrixAutoUpdate=false;
+      M.renderOrder=o0.renderOrder; M.castShadow=o0.castShadow; M.receiveShadow=o0.receiveShadow; M.frustumCulled=o0.frustumCulled; M.layers.mask=o0.layers.mask;
+      if(o0.userData.noShadow)M.userData.noShadow=true; if(o0.userData.lp)M.userData.lp=1; if(o0.userData.lodM!==undefined)M.userData.lodM=o0.userData.lodM; M.userData.soude=L.length; G.userData.multiGarde=1;
+      if(VIT_ORIG)VIT_ORIG.set(G,L.map(function(o){ return {g:o.geometry,m:o.material,M:o.matrix.clone()}; })); /* (banc) de quoi rendre l'image d'avant, au même instant */
+      const at=par.children.indexOf(o0); for(const o of L)par.remove(o); par.children.splice(Math.min(at,par.children.length),0,M); M.parent=par; /* à la place de la première : même ordre de parcours */
+      if(!VIT_ORIG)for(const o of L)o.geometry.dispose();
+      D.vit.lots++; D.vit.pieces+=L.length;
+    }
+  };
+  window.dbgVitresEgal=function(){ /* (banc, ?dev=1) chaque rivale rendue AU MÊME INSTANT avec ses feux soudés puis avec ses pièces d'avant ; vues : la caméra du jeu + 3 gros plans sur la plus proche */
+    if(!VIT_ORIG)return {err:'sans ?dev=1'}; if(!VIT_SOUDE)return {err:'sous ?sans=vitressoudees'};
+    const gl=renderer.getContext(), W=gl.drawingBufferWidth, H=gl.drawingBufferHeight;
+    const rivs=[]; for(const id in MULTI.autres){ const M=MULTI.autres[id].maille; if(M&&M.parent&&M.visible)rivs.push(M); }
+    const soudes=[]; for(const R of rivs)R.traverse(function(o){ if(o.isMesh&&VIT_ORIG.has(o.geometry))soudes.push(o); });
+    if(!soudes.length)return {err:'aucune soudure', vit:D.vit, vitErr:D.vitErr||null};
+    const tmp=[]; for(const o of soudes)for(const e of VIT_ORIG.get(o.geometry)){ const t=new THREE.Mesh(e.g,e.m); t.matrix.copy(e.M); t.matrixAutoUpdate=false; t.renderOrder=o.renderOrder; t.castShadow=o.castShadow; t.receiveShadow=o.receiveShadow; t.frustumCulled=o.frustumCulled; t.layers.mask=o.layers.mask; t.visible=false; o.parent.add(t); tmp.push([t,o]); }
+    const etat=function(avant){ for(const q of tmp){ q[0].visible=avant; q[1].visible=!avant; } };
+    const garde=new Set(rivs); const caches=[]; for(const o of scene.children)if(o.visible&&!garde.has(o)&&!o.isLight){ o.visible=false; caches.push(o); }
+    const bg=scene.background; scene.background=null;
+    let n=0; const o9=renderer.renderBufferDirect; renderer.renderBufferDirect=function(){ n++; return o9.apply(this,arguments); };
+    const lire=function(cam){ n=0; renderer.render(scene,cam); const px=new Uint8Array(W*H*4); gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px); return [px,n]; };
+    const cmp=function(a,b){ let d=0,mx=0,vu=0; for(let i=0;i<a.length;i+=4){ let e=0; for(let c=0;c<4;c++){ const x=Math.abs(a[i+c]-b[i+c]); if(x>e)e=x; } if(e){ d++; if(e>mx)mx=e; } if(a[i+3]||a[i]||a[i+1]||a[i+2])vu++; } return {diff:d,pct:+(d*100/(a.length/4)).toFixed(4),max:mx,pixels_non_vides:vu}; };
+    const jpg=function(px){ const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'), im=x.createImageData(W,H); for(let y=0;y<H;y++)im.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4); for(let i=3;i<im.data.length;i+=4)im.data[i]=255; x.putImageData(im,0,0); return c.toDataURL('image/jpeg',.6); };
+    const cp=camera.position; let R0=null,dm=1e9; for(const R of rivs){ const d=R.position.distanceTo(cp); if(d<dm){ dm=d; R0=R; } }
+    const vues=[['jeu',camera]];
+    if(R0){ R0.updateMatrixWorld(true); const c0=new THREE.Vector3().setFromMatrixPosition(R0.matrixWorld), q=new THREE.Quaternion(); R0.getWorldQuaternion(q);
+      const av=new THREE.Vector3(0,0,1).applyQuaternion(q), cote=new THREE.Vector3(1,0,0).applyQuaternion(q);
+      for(const v of [['derriere',av.clone().multiplyScalar(-7)],['cote',cote.clone().multiplyScalar(6)],['devant',av.clone().multiplyScalar(7)]]){
+        const c=camera.clone(); c.position.copy(c0).add(v[1]).add(new THREE.Vector3(0,1.6,0)); c.lookAt(c0.x,c0.y+.5,c0.z); c.updateMatrixWorld(true); vues.push([v[0],c]); } }
+    const res={rivales:rivs.length,soudures:soudes.length,distance_plus_proche:Math.round(dm),vues:{},images:{}};
+    try{ for(const V of vues){ etat(false); const A=lire(V[1]), A2=lire(V[1]); etat(true); const B=lire(V[1]); etat(false);
+        res.vues[V[0]]={appels_soude:A[1],appels_avant:B[1],bruit:cmp(A[0],A2[0]).diff,ecart:cmp(A[0],B[0])}; if(V[0]!=='jeu')res.images[V[0]]=jpg(A[0]); } }
+    finally{ renderer.renderBufferDirect=o9; for(const q of tmp){ q[0].parent.remove(q[0]); q[1].visible=true; } for(const o of caches)o.visible=true; scene.background=bg; }
+    return res; };
   D.vraie=function(id,h){
     const cle=MULTI.cleHabit(id,h);
     if(VRAIES[cle]!==undefined)return VRAIES[cle];

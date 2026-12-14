@@ -18,6 +18,8 @@ const enfants=[];
 function tueTout(){for(const c of enfants){try{if(process.platform==='win32')require('child_process').spawnSync('taskkill',['/F','/T','/PID',String(c.pid)],{stdio:'ignore'});else process.kill(-c.pid,'SIGKILL');}catch(e){}}enfants.length=0;}
 let UDD=null;process.on('exit',function(){tueTout();if(UDD)try{fs.rmSync(UDD,{recursive:true,force:true});}catch(e){}}); /* (14/12) le profil Chrome du banc s'efface en sortant (disque plein) */process.on('SIGINT',()=>{tueTout();process.exit(2);});
 async function main(){
+  /* (14/12) un port déjà pris = le serveur d'une AUTRE session, son jeu à lui : on refuse plutôt que de mesurer le mauvais code */
+  try{await getJson('http://127.0.0.1:'+PORT+'/sante');console.log('ÉCHEC : le port '+PORT+' est déjà pris (un autre serveur) : --port=');process.exit(3);}catch(e){}
   const serveur=spawn(process.execPath,[path.join(RACINE,'serveur-multi','serveur.cjs')],{env:Object.assign({},process.env,{PORT:String(PORT),JOURNAL:'0'}),stdio:'ignore',detached:true});enfants.push(serveur);
   for(let i=0;i<50;i++){try{await getJson('http://127.0.0.1:'+PORT+'/sante');break;}catch(e){await dort(200);}}
   const udd=fs.mkdtempSync(path.join(os.tmpdir(),'cc-multi-perf-'));UDD=udd;

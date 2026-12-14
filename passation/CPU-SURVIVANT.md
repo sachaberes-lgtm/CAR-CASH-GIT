@@ -72,3 +72,23 @@ partout où la frange d'un nuage lointain recouvre un autre nuage (v8 ou coton),
 tableau d'uniformes à injecter) et la perte du tri au cône (les nuages hors champ seraient dessinés).
 **Décision : rien dans le jeu** (pas de `?sans=nuagesmoins`, pas de v1751). Ni exact, ni mesurable même au gain maximal. Si un jour le CPU de l'iPhone
 l'exige : commencer par la PEAU (15 appels, renderOrder 1) qui suit le même nuage, et mesurer sur le vrai téléphone, pas sur le Mac.
+
+## Vague 4 — les feux transparents des rivales soudés (14/12, 45 min) : LIVRÉ, v1755, `?sans=vitressoudees` = avant
+**Le recensement (départ, 7 rivales, sonde sur chaque pivot) a corrigé la piste 7 de l'audit** : il ne reste AUCUNE paire de pièces transparentes de même
+matière dans une rivale (buildCar les a déjà soudées par matière, `fusGroupe`). Par caisse il reste : les deux verres des feux (MeshBasic ADDITIFS,
+sans écriture de profondeur, renderOrder 4, couleurs a2b1bf et 990612, opacité 1, même repère dans la carrosserie), la lueur au sol (une carte,
+renderOrder 2) et deux plaques (Phong 101014 + Basic e4e4ea : matières différentes, laissées). Pas de vitres teintées à part.
+**Le changement** (`code/multi/multi-depart.js`, `vitresSouder`, appelé en fin de `D.souder`, une fois par modèle) : les additives d'une même pièce-mère,
+au même repère, de matières qui ne diffèrent QUE par la couleur, deviennent UN maillage. La couleur de chaque matière passe dans ses couleurs de sommet
+(produit arrondi en float32, celui du GPU), la matière soudée est blanche. Exact par construction : l'addition ne dépend pas de l'ordre, et la pièce
+soudée a la position des deux d'avant (même rang dans le tri des transparents). Le LOD garde les lueurs à toute distance : **−1 appel par rivale sous 200 m**.
+**Diff de pixels au même instant** (`dbgVitresEgal()`, `?dev=1` : la même image rendue avec la soudure puis avec les pièces d'avant ; fond, nuages et
+décor cachés pour que rien d'autre ne bouge entre les deux) : vue du jeu 0 px ; gros plans à 6-7 m de la rivale la plus proche : de côté 0 px, de devant 0 px,
+de derrière 1 px sur 329 160 (0,0003 %, écart 1/255) alors que la même image rendue deux fois sans rien changer diffère déjà de 2 px (bruit du rendu).
+Captures : `passation/captures-vitres/{derriere,cote,devant}.jpg`.
+**Appels au départ, peloton groupé, même instant** : vue du jeu 21 → 20, de côté sur la grille (5 rivales) 99 → 94, de derrière 28 → 27, de devant 17 → 16.
+Gardes : `garde-allege` OK, `garde-demarrage` OK. Pas de mesure du script par image (−1 à −7 appels : sous le bruit du Mac, voir la vague 3).
+**⚠ Correction des bancs.** Ce worktree n'a pas `serveur-multi/node_modules` (le module `ws`) : son serveur de salles ne démarre pas. En vague 3, le banc
+sur `--port=8917` a parlé au serveur d'une AUTRE session (`opti-meute-solo`, même port) et donc mesuré SON jeu : les chiffres des nuages v8 de la vague 3
+viennent de ce code-là (la conclusion sur la transparence, tirée du code de ce worktree, ne change pas). Corrigé : le banc refuse un port déjà pris ;
+ici, lancer avec `NODE_PATH=/Users/sachaberes/cash-car/multi-mobile/serveur-multi/node_modules`. Les mesures de la vague 4 sont bien celles de ce worktree.
