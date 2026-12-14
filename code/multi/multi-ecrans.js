@@ -368,7 +368,7 @@ MULTI.choix=null;
     if(!(E.phPermis()||PH.force===k)){ PH.en=false; PH.file.length=0; return; } /* plus d'écran d'avant : on ne photographie plus (la file repartira à la prochaine demande) */
     PH.en=true; PH.file.shift();
     const H=typeof k==='string'?PH_H[k]:null;
-    let fini=false; const suite=function(u){ if(fini)return; fini=true; clearTimeout(PH.t); if(PH.force===k)PH.force=null; if(u)E.phPose(k,u); setTimeout(E.phTour,60); };
+    let fini=false; const suite=function(u){ if(fini){ if(u)E.phPose(k,u); return; } /* (2026-12-14, LE GUICHET DE LA PUCE) une photo reprise après le délai (ses programmes n'étaient pas prêts) est posée quand elle arrive */ fini=true; clearTimeout(PH.t); if(PH.force===k)PH.force=null; if(u)E.phPose(k,u); setTimeout(E.phTour,60); };
     PH.t=setTimeout(function(){ suite(null); },2500); /* une photo qui ne répond pas ne bloque pas les suivantes */
     setTimeout(function(){ try{ const r=H?carPhoto(H.i,suite,null,null,H.h):carPhoto(k,suite); if(r)suite(r); }catch(e){ suite(null); } },30);
   };

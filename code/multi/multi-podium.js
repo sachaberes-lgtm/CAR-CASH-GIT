@@ -211,6 +211,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     const L=leger(),St=PLACES[rg]||PLACES[1];
     P.toile=document.createElement('canvas');
     P.R=new THREE.WebGLRenderer({canvas:P.toile,antialias:!L,powerPreference:'high-performance'});
+    try{guichetPose(P.R);if(SANS_ERR_SHADER)P.R.debug.checkShaderErrors=false;}catch(e){} /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) le contexte du podium passe par la même puce */
     P.R.setPixelRatio(Math.min(L?1.5:2,window.devicePixelRatio||1));
     const S=P.S=new THREE.Scene(); S.background=new THREE.Color(0x07051a); S.fog=new THREE.Fog(0x07051a,26,70);
     P.C=new THREE.PerspectiveCamera(50,1,.1,200);

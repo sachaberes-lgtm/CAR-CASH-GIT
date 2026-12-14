@@ -80,6 +80,7 @@ moteur/mouchard-gels.js              # le mouchard des gels (?perfrec=2) : minut
 rendu/scene-ciel.js                  # scène three.js, grade du ciel, dôme du ciel (skyDome)
 rendu/soleil-planete.js              # soleil 1.61, lueur d'horizon, rayons, la planète
 rendu/palier-appareil.js             # PAL (palier de l'appareil), toiles 2D, fov du portrait
+rendu/guichet-puce.js                # le guichet de la puce (14/12) : au téléphone, UN seul endroit envoie les programmes à la puce (2 en vol) et lui pose des questions
 rendu/triptyque-bloom.js             # triptyque visuel : ACES, bloom, ombre de contact, caisse nette, flous, lumières de la caisse (pilote)
 rendu/loupe-caisse.js                # LA LOUPE : la toile à la résolution de l'écran en course, la caisse reconstruite le long de ses arêtes (téléphone froid)
 rendu/portails.js                    # le portail de cubes, cartes postales, map d'en face

@@ -17271,6 +17271,125 @@ const fill=new THREE.DirectionalLight(0x4f74e8,.24);fill.position.set(-200,-400,
 const kick=new THREE.DirectionalLight(0xff3d9e,.20);kick.position.set(-520,260,410);scene.add(kick); // baiser MAGENTA venu de la ville : le flanc opposé au soleil prend le néon
 /* Paris retiré — tout est misé sur le CIEL : couchant, nuages irisés, pigeons ramiers */
 
+/* ===== LE GUICHET DE LA PUCE (2026-12-14, demarrage-iphone-fable, lot 1 — Sacha : « le premier lancement et l'entrée dans le Survivant gèlent pendant des dizaines de secondes sur l'iPhone ») =====
+   MESURÉ sur l'iPhone 13 Pro (19 passages par câble, passation/AUDIT-DEMARRAGE-IPHONE.md) : le jeu gèle parce qu'il INTERROGE la puce pendant qu'elle compile. Chaque question
+   (getProgramParameter, getProgramInfoLog) attend que la puce ait fini ce qu'elle a en file — « as-tu fini ? » (COMPLETION_STATUS_KHR) COMPRIS, alors que tout le démarrage supposait
+   l'inverse : un seul appel a duré 12,9 s, une image 35 s, et au-delà de 15 s dans un appel iOS coupe la 3D (le jeu repart de zéro). Même « fini », la première lecture des uniformes
+   attend encore (15 s d'un coup). Le jeu lançait 93 à 134 programmes d'un trait, puis posait la question pour CHACUN, à chaque image, depuis quatre endroits.
+   REPRODUIT au banc (outils/banc-demarrage/lancement-froid.cjs --iphone 1 : file unique à 350 ms par programme, toute lecture attend) : une image de 33,7 s sous le serpent.
+   Désormais, au téléphone, UN SEUL endroit parle à la puce, et il ne lui donne jamais plus de GUI.K programmes à la fois :
+   · `linkProgram` n'est plus envoyé tout de suite : le programme entre dans une FILE D'ATTENTE (GUI.file). Le guichet en envoie GUI.K (2) au plus ; la pire attente possible d'une
+     question est donc GUI.K fois la durée d'un programme, plus jamais la file entière — et la coupure des 15 s est hors d'atteinte ;
+   · UNE question à la fois, sur le plus ancien programme en vol, pas avant la durée attendue (GUI.ms, apprise sur les précédents : une question qui a attendu la remonte, une réponse
+     immédiate la redescend) ; on s'arrête au premier « non » ;
+   · les programmes en vol finis, et RIEN d'autre en vol, le guichet fait lui-même la PREMIÈRE LECTURE de chacun (ses uniformes, ses attributs, son état : c'est three.js qui les garde),
+     un par passage : le coût que la puce fait payer à la première lecture tombe là, seul, et plus au premier dessin pendant qu'elle compile autre chose. Puis il envoie les suivants ;
+   · tout le reste du jeu LIT le résultat gardé : `gl.getProgramParameter(p, COMPLETION_STATUS_KHR)` répond depuis le guichet sans rien demander à la puce (lierPret0, froidReste,
+     lierPassesPretes, chauffeRendu passent par là), et `guichetPret(p)` dit si un programme est prêt (lié ET lu) ;
+   · une lecture FORCÉE (un chemin qui lit un programme pas prêt : une photo d'avant, une passe née dans son dessin…) reste juste : le programme passe devant la file et la lecture
+     attend, GUI.K + 1 programmes au pire. Elle est comptée avec sa pile (`dbgGuichet().forces`) : c'est l'inventaire des chemins qui échappent encore à la liaison douce.
+   Le second contexte (le moteur vif) et celui du podium passent par le même guichet : c'est la même puce.
+   L'ordinateur n'est pas touché, même lent (ni l'enveloppe, ni la file : GUI.on est faux, les fonctions du contexte restent celles du navigateur ; voir TEL_PUCE). Sans KHR_parallel_shader_compile : rien non plus.
+   `?sans=guichet` : comme avant. `?guichet=N` : N programmes en vol (1 à 8). `dbgGuichet()` : l'état. La boîte noire : ligne « guichet ». */
+/* TEL_PUCE : le vrai téléphone (TEL_NATIF) ou l'ordinateur qui joue le téléphone pour un banc (`?tel=1`) — PAS l'ordinateur lent passé en ALLÉGÉ (POSTE.allege). MESURÉ (outils/banc-demarrage/ordi-sain.cjs, PC à
+   puce intégrée, régime ALLÉGÉ) : Chrome compile pour de bon chaque programme (D3D11), en parallèle quand on les lui donne tous d'un coup ; deux par deux, le menu arrivait à 42 s. Le guichet n'a de sens que là
+   où une question à la puce attend la file : l'iPhone. */
+const TEL_PUCE=TEL_NATIF||/[?&](tel|mobile)=1\b/.test(location.search);
+const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
+  K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):2;})(),
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:250,appris:false,calme:0,pause:0,tQ:0,tFin:0,minuteur:0,dedans:false,
+  n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
+function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
+function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
+function guichetReste(){return (GUI.file.length+GUI.vol.length)*GUI.ms+GUI.lire.length*20;} /* les ms que la puce mettra encore, à peu près */
+function guichetDevant(p){const r=GUI.E.get(p);if(!r||r.e!==0)return;const i=GUI.file.indexOf(r);if(i>0){GUI.file.splice(i,1);GUI.file.unshift(r);}} /* ce programme passe en tête de la file d'attente (ce que l'écran attend) */
+function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON contexte — téléphone seulement */
+  if(!GUI.on)return;
+  let gl=null,X=null;try{gl=r.getContext();X=gl.getExtension('KHR_parallel_shader_compile');}catch(e){}
+  if(!gl||!X){if(!GUI.ctx.length)GUI.on=false;return;} /* sans l'extension on ne peut pas demander « as-tu fini ? » : tout comme avant (le garde de course au délai, LIER.T) */
+  const C={gl:gl,r:r,X:X,K:X.COMPLETION_STATUS_KHR,lie:gl.linkProgram,param:gl.getProgramParameter,W:null,wn:0};GUI.ctx.push(C);
+  gl.linkProgram=function(p){if(!GUI.on||!p)return C.lie.call(gl,p);
+    let x=GUI.E.get(p);if(x){guichetOte(x);}x={p:p,C:C,e:0,t:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;guichetPompe(performance.now());guichetVeille();};
+  gl.getProgramParameter=function(p,k){const x=p&&GUI.E.get(p);
+    if(x&&x.e<3){if(k===C.K)return false; /* « as-tu fini ? » : la réponse gardée, sans rien demander à la puce */
+      if(!GUI.dedans)guichetForce(x,'getProgramParameter');}
+    return C.param.call(gl,p,k);};
+  for(const m of ['getProgramInfoLog','getActiveUniform','getActiveAttrib','getUniformLocation','getAttribLocation','getUniformBlockIndex','getActiveUniformBlockName','getActiveUniformBlockParameter','getUniformIndices','getActiveUniforms','getFragDataLocation','validateProgram']){
+    const f=gl[m];if(typeof f!=='function')continue;
+    gl[m]=function(p){const x=p&&GUI.E.get(p);if(x&&x.e<3&&!GUI.dedans)guichetForce(x,m);return f.apply(gl,arguments);};}
+  const up=gl.useProgram;gl.useProgram=function(p){const x=p&&GUI.E.get(p);if(x&&x.e===0){guichetOte(x);guichetEnvoie(x,performance.now());}return up.call(gl,p);}; /* un programme jamais envoyé ne peut pas servir : envoyé (sans attendre) */
+  const del=gl.deleteProgram;gl.deleteProgram=function(p){const x=p&&GUI.E.get(p);if(x){guichetOte(x);x.e=4;GUI.E.delete(p);}return del.call(gl,p);};
+  try{gl.canvas.addEventListener('webglcontextlost',function(){for(const L of [GUI.file,GUI.vol,GUI.lire])for(let i=L.length-1;i>=0;i--)if(L[i].C===C){L[i].e=4;L.splice(i,1);}},false);}catch(e){}}
+function guichetOte(x){for(const L of [GUI.file,GUI.vol,GUI.lire]){const i=L.indexOf(x);if(i>=0)L.splice(i,1);}}
+function guichetEnvoie(x,now){ /* le programme part à la puce */
+  x.e=1;x.t=now;x.t0=Math.max(now,GUI.tFin);GUI.tFin=x.t0+GUI.ms;GUI.vol.push(x);if(GUI.vol.length>GUI.volMax)GUI.volMax=GUI.vol.length;
+  try{x.C.lie.call(x.C.gl,x.p);}catch(e){}
+  try{tgAct(TGK.lance,1);}catch(e){}}
+function guichetPause(ms){GUI.pause=Math.max(GUI.pause,performance.now()+ms);guichetVeille();return !GUI.vol.length;} /* le guichet n'envoie plus rien pendant `ms` : ce qui est en vol finit, puis la puce est au repos — pour une LECTURE DE PIXELS (une photo : readPixels attend elle aussi la file de la puce ; MESURÉ au banc : 564 ms dans readRenderTargetPixels avec 2 programmes en vol). Rend vrai si plus rien n'est en vol */
+function guichetPompe(now){ /* envoyer ce qui attend, GUI.K en vol au plus — jamais tant qu'il reste une première lecture à faire (elle se fait la puce au repos) */
+  if(GUI.lire.length||now<GUI.pause)return;
+  let C=null;while(GUI.vol.length<GUI.K&&GUI.file.length){const x=GUI.file.shift();guichetEnvoie(x,now);C=x.C;}
+  if(C)try{C.gl.flush();}catch(e){}} /* l'envoi part tout de suite : sans cela la commande attend dans le tampon du navigateur la prochaine image dessinée (MESURÉ au banc, Chrome : sous le serpent et pendant le film, où le jeu ne dessine presque rien, 11 programmes liés en 55 s) */
+function guichetTrois(x){ /* l'objet programme de three.js qui porte ce programme WebGL (renderer.info.programs) */
+  const C=x.C,P=(C.r&&C.r.info&&C.r.info.programs)||[];
+  if(!C.W||C.wn!==P.length){C.W=new Map();for(let i=0;i<P.length;i++)if(P[i].program)C.W.set(P[i].program,P[i]);C.wn=P.length;}
+  return C.W.get(x.p)||null;}
+function guichetLit(x){ /* la PREMIÈRE LECTURE d'un programme fini, la puce au repos : son état, puis ses uniformes et ses attributs (three les garde : son premier dessin ne lira plus rien) */
+  const C=x.C,gl=C.gl,a=performance.now();GUI.dedans=true;
+  try{let ok=true;try{ok=C.param.call(gl,x.p,gl.LINK_STATUS);}catch(e){}
+    if(ok===false){GUI.rates++;try{LIER.rates++;}catch(e){}try{console.error('LIER : programme non lié',(guichetTrois(x)||{}).name,gl.getProgramInfoLog(x.p));}catch(e){}}
+    else{const w=guichetTrois(x);
+      if(w){try{w.getUniforms();w.getAttributes();}catch(e){}}
+      else{try{C.param.call(gl,x.p,gl.ACTIVE_UNIFORMS);}catch(e){}}}}
+  finally{GUI.dedans=false;}
+  const d=performance.now()-a;GUI.lMs+=d;if(d>GUI.lMax)GUI.lMax=d;GUI.lus++;x.e=3;
+  try{tgAct(TGK.lue,d,1);}catch(e){}}
+function guichetForce(x,quoi){ /* un chemin lit un programme pas prêt : il passe devant, la lecture attendra la puce (GUI.K + 1 programmes au pire) — compté, avec sa pile */
+  const now=performance.now();
+  if(x.e===0){guichetOte(x);guichetEnvoie(x,now);}
+  GUI.dedans=true;let d=0;
+  try{const a=performance.now();try{x.C.param.call(x.C.gl,x.p,x.C.gl.LINK_STATUS);}catch(e){}d=performance.now()-a;}finally{GUI.dedans=false;}
+  guichetOte(x);x.e=3;GUI.lies++;GUI.forces++;GUI.fMs+=d;if(d>GUI.fMax)GUI.fMax=d;GUI.tFin=Math.max(GUI.tFin,performance.now());
+  if(GUI.F.length<24){let st='';try{st=String(new Error().stack).split('\n').slice(3,14).map(function(l){const m=/at (?:async )?(\S+)/.exec(l.trim());return m?m[1]:l.trim().slice(0,30);}).join(' < ');}catch(e){}
+    let k=-1;for(let i=0;i<GUI.F.length;i++)if(GUI.F[i][0]===st){k=i;break;}
+    if(k<0)GUI.F.push([st,1,Math.round(d),quoi]);else{GUI.F[k][1]++;if(d>GUI.F[k][2])GUI.F[k][2]=Math.round(d);}}}
+function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille quand la boucle ne tourne pas) questions, premières lectures, envois */
+  if(!GUI.on||guichetRepos())return;
+  const now=performance.now();
+  /* 1. UNE question, sur le plus ancien en vol, pas avant la durée attendue ; tant que la réponse est « fini » et que le suivant a eu son temps, on continue */
+  while(GUI.vol.length){const x=GUI.vol[0],n1=performance.now();
+    if(n1<x.t0+GUI.ms||n1<GUI.tQ)break;
+    let ok=true;GUI.dedans=true;try{ok=x.C.param.call(x.C.gl,x.p,x.C.K);}catch(e){ok=true;}finally{GUI.dedans=false;}
+    const n2=performance.now(),d=n2-n1;GUI.questions++;GUI.qMs+=d;if(d>GUI.qMax)GUI.qMax=d;
+    /* LA DURÉE D'UN PROGRAMME s'apprend ainsi : la question a ATTENDU → on la connaît, elle monte tout de suite ; un 2e « non » pour le même programme → il n'était vraiment pas fini, elle monte ;
+       « fini » sans attente → elle redescend (vite tant que la puce n'a jamais fait attendre). Un SEUL « non » ne prouve rien : dans Chrome la 1re question d'un programme répond toujours
+       « non » (c'est elle qui crée la requête — MESURÉ au banc : 31 « non » sur 37 questions, la durée gonflée à 3 s par programme tant qu'un « non » la faisait monter). */
+    /* Elle ne monte jamais de plus de moitié d'un coup : UN programme très long (MESURÉ au banc : un programme absent du cache de Chrome, 2 s) ne ralentit pas les trente suivants. */
+    if(d>4){GUI.ms=Math.min(4000,Math.max(GUI.ms,Math.min(GUI.ms*1.5+8,(n2-x.t0)*1.08)));GUI.appris=true;GUI.calme=0;}
+    if(!ok){GUI.non++;x.non=(x.non|0)+1;if(x.non===2){GUI.ms=Math.min(4000,Math.max(GUI.ms,Math.min(GUI.ms*1.5+8,(n2-x.t0)*1.1)));GUI.appris=true;GUI.calme=0;}GUI.tQ=n2+Math.max(16,Math.min(60,GUI.ms*.15));break;} /* pas fini : on repose la question un peu plus tard */
+    if(d<=4&&!(x.non>=2)){GUI.calme++;GUI.ms=Math.max(6,GUI.ms*(!GUI.appris?.6:GUI.calme>6?.88:.97));} /* doucement juste après une attente, plus vite quand tout répond depuis un moment */
+    GUI.vol.shift();x.e=2;GUI.lies++;GUI.lire.push(x);
+    if(GUI.vol.length)GUI.vol[0].t0=Math.max(GUI.vol[0].t0,Math.min(n2,x.t0+GUI.ms)); /* le suivant n'a commencé qu'à la fin de celui-ci (file unique) */
+    if(d>4)break;}
+  /* 2. la première lecture de ce qui est fini, la puce au repos : une par passage (12 ms de lectures rapides au plus) */
+  if(!GUI.vol.length&&GUI.lire.length){const a=performance.now();do{guichetLit(GUI.lire.shift());}while(GUI.lire.length&&performance.now()-a<12);}
+  /* 3. les suivants */
+  guichetPompe(performance.now());
+  if(guichetRepos()&&GUI.n>GUI.note+8)guichetNote();}
+function guichetVeille(){ /* la boucle du jeu ne tourne pas toujours (le film, un écran) : le guichet se réveille seul tant qu'il a du travail */
+  if(GUI.minuteur||!GUI.on)return;
+  GUI.minuteur=setInterval(function(){if(guichetRepos()){clearInterval(GUI.minuteur);GUI.minuteur=0;return;}try{guichetTic();}catch(e){}},40);}
+function guichetNote(){GUI.note=GUI.n;try{if(window.__ccNote)window.__ccNote('guichet',GUI.n+' programmes · '+GUI.K+' en vol · '+Math.round(GUI.ms)+' ms par programme · questions '+GUI.questions+' (non '+GUI.non+', pire '+Math.round(GUI.qMax)+' ms) · lectures '+GUI.lus+' (pire '+Math.round(GUI.lMax)+' ms, '+Math.round(GUI.lMs)+' ms) · forcées '+GUI.forces+' (pire '+Math.round(GUI.fMax)+' ms, '+Math.round(GUI.fMs)+' ms)');}catch(e){}}
+window.dbgGuichet=function(){return {on:GUI.on,K:GUI.K,ms:Math.round(GUI.ms),file:GUI.file.length,vol:GUI.vol.length,lire:GUI.lire.length,volMax:GUI.volMax,programmes:GUI.n,lies:GUI.lies,lus:GUI.lus,rates:GUI.rates,
+  questions:GUI.questions,non:GUI.non,questionPire:Math.round(GUI.qMax),questionsMs:Math.round(GUI.qMs),lecturePire:Math.round(GUI.lMax),lecturesMs:Math.round(GUI.lMs),
+  forcees:GUI.forces,forceePire:Math.round(GUI.fMax),forceesMs:Math.round(GUI.fMs),forces:GUI.F.slice().sort(function(a,b){return b[1]-a[1];})};};
+guichetPose(renderer);
+/* LES ERREURS DE SHADER NE SONT PLUS LUES AU TÉLÉPHONE (même lot). `renderer.debug.checkShaderErrors` fait lire à three le journal et l'état de CHAQUE programme juste après l'avoir lancé
+   (getProgramInfoLog, getProgramParameter) : sur l'iPhone, autant d'attentes de la puce (audit P9 : 29,2 s pour 11 programmes à l'ouverture du Survivant). Coupé sur TEL_NATIF, pour les
+   trois renderers (le jeu, le moteur vif, le podium). Un programme raté reste dit dans la console : le guichet lit son état à sa première lecture (guichetLit).
+   `?erreursshader=1` : three relit tout, comme avant (banc, mise au point d'un shader sur téléphone). L'ordinateur n'est pas touché. */
+const SANS_ERR_SHADER=TEL_NATIF&&!/[?&]erreursshader=1\b/.test(location.search);
+if(SANS_ERR_SHADER)renderer.debug.checkShaderErrors=false;
 /* ============ TRIPTYQUE VISUEL : ACES + BLOOM + OMBRES DE CONTACT ============ */
 // --- OMBRES LONGUES (golden hour) : une seule casteuse — le soleil — dans une fenêtre ortho serrée qui SUIT la caisse.
 // Soleil à ~5,9° → l'ombre fait ~9,7× la hauteur de l'objet : le rasant étire tout au sol.
@@ -18318,6 +18437,15 @@ if(LOUPE.ok&&POST_ON&&acesPass){ try{
     loupeDisque(LOUPE.U);if(LOUPE.rb)try{ /* (contrôle 2026-11-15) toujours appelée sous rubans : elle remet uSn à 0 d'elle-même quand RNET.long passe à faux à chaud */loupeRubans(LOUPE.U);}catch(e){LOUPE.U.uSn.value=0;}LOUPE.n++;
     rd.setRenderTarget(null);LOUPE.quad.render(rd);};
 }catch(e){LOUPE.ok=false;try{console.warn('loupe',e);}catch(e2){}} }
+/* (2026-12-14, LE GUICHET DE LA PUCE, lot 1 — rendu/guichet-puce.js) LES PROGRAMMES DE LA LOUPE NAISSAIENT À LA PREMIÈRE IMAGE DE COURSE. La loupe ne s'allume qu'en course : son carré
+   (LOUPE.quad) et l'ACES écrivant dans sa cible n'étaient jamais dessinés avant. REPRODUIT au banc (lancement-froid.cjs --iphone 1 --suite 1, et le Survivant) : la seule lecture forcée qui
+   restait après le guichet — acesPass.render → FullScreenQuad.render, 350 à 725 ms figées au départ de la course (audit P10 : « une passe de l'image, 2,5 s »). Désormais ils sont lancés
+   au menu, avec la chauffe (chauffeDivers, interface/vignette-moteur.js) : en doux au téléphone, le guichet les rend avant le premier JOUER. Aucune image ne change. */
+function loupeChauffe(){try{if(!LOUPE.ok||!LOUPE.quad||!LOUPE.rt||!acesPass||!acesPass.material)return;
+  const geo=new THREE.PlaneGeometry(2,2),c9=renderer.getRenderTarget();
+  try{const s1=new THREE.Scene();s1.add(new THREE.Mesh(geo,acesPass.material));renderer.setRenderTarget(LOUPE.rt);renderer.compile(s1,camera); /* l'ACES qui écrit dans la cible de la loupe */
+    const s2=new THREE.Scene();s2.add(new THREE.Mesh(geo,LOUPE.quad.material));renderer.setRenderTarget(null);renderer.compile(s2,camera);} /* la loupe, à l'écran */
+  finally{renderer.setRenderTarget(c9);geo.dispose();}}catch(e){}}
 window.dbgLoupe=function(o){if(o){if('on' in o)LOUPE.force=o.on==null?null:(o.on?1:0);if('voir' in o&&LOUPE.U)LOUPE.U.uVoir.value=o.voir?1:0;if(o.k)LOUPE.k=Math.min(3,Math.max(1,+o.k));if(o.r)LOUPE.r=+o.r;if(o.pique!=null&&LOUPE.U)LOUPE.U.uPq.value=+o.pique;
     if(o.caisse!=null){try{level=o.caisse|0;buildCar(CARS[level]);}catch(e){}} /* (banc) une autre caisse sur la même route */
     if(o.rendre){try{if(POST_ON&&composer)composer.render();}catch(e){}}
@@ -62747,6 +62875,7 @@ function engViveCree(){
     /* premultipliedAlpha:false : l'image se compose comme l'ancienne (putImageData pose des couleurs NON prémultipliées) — même bord, même flamme */
     const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,premultipliedAlpha:false,powerPreference:CTX3D_PREF,stencil:false,precision:PAL.bT('imgPrec','highp','g')});
     r.setPixelRatio(1);r.setSize(ENG_RES_W,ENG_RES_H,false);r.setClearColor(0x000000,0);
+    guichetPose(r);if(SANS_ERR_SHADER)r.debug.checkShaderErrors=false; /* (2026-12-14, LE GUICHET DE LA PUCE) le second contexte passe par la même puce : même guichet */
     cv.addEventListener('webglcontextlost',function(e){e.preventDefault();engViveRend();});
     ENG_VIVE.r=r;ENG_VIVE.cv=cv;return true;
   }catch(e){ENG_VIVE.ko=true;try{window.__ccNote('moteurvif','contexte refusé : '+(e&&e.message));}catch(e2){}return false;}
@@ -62828,7 +62957,7 @@ function engViveChauffe(){ /* au menu (et à l'écran de mort), une fois la chau
 }
 function engViveCompile(){ /* (2026-12-10, LE FILM LIE LE RESTE) à froid, sous le serpent : les programmes du second contexte sont LANCÉS sans être lus (le même crochet de three que la liaison douce), la puce les lie pendant le film ; sinon comme avant */
   const r=ENG_VIVE.r;
-  if(!(FROID.lance&&!FROID.fini)){r.compile(engVigScene,engVigCam);return;}
+  if(!GUI.on&&!(FROID.lance&&!FROID.fini)){r.compile(engVigScene,engVigCam);return;} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone : toujours lancés sans être lus, le guichet les lit quand la puce les rend */
   const d=r.debug,v=d.checkShaderErrors;d.checkShaderErrors=false;r.__ccLier=true;
   try{r.compile(engVigScene,engVigCam);}finally{r.__ccLier=false;d.checkShaderErrors=v;}
 }
@@ -63074,13 +63203,17 @@ const LIER={X:null,T:false,bar:null,barT:0,barOk:0,mes:0,mesT:0,mesN:0,cMin:120,
 const LIERC={on:!/[?&]garde=0\b/.test(location.search),enC:false,tImg:0,tQ:0,bud:0,nes:0,sautes:0,refus:0,refusC:0,images:0};
 function lierAttend(p){ /* (three, setProgram) faux : ce programme n'est pas encore lié, l'objet n'est pas dessiné cette image */
   if(p.__ccAtt===1){LIERC.sautes++;return false;}
-  if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=performance.now();LIERC.nes++;tgAct(TGK.lance,1);return false;} /* né dans ce dessin : lancé, pas lu */
+  if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=performance.now();LIERC.nes++;if(!GUI.on)tgAct(TGK.lance,1);return false;} /* né dans ce dessin : lancé, pas lu */
+  if(GUI.on&&lierGuichetAttend(p))return false; /* (2026-12-14, LE GUICHET DE LA PUCE) connu de la liaison, mais la puce ne l'a pas encore rendu : pas dessiné cette fois */
   p.__ccPret=true;return true;}
+function lierGuichetAttend(p){ /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) vrai : ce programme n'est pas prêt au guichet (ni lié, ni lu) — il rejoint les attendus, son objet n'est pas dessiné */
+  if(!p.program||guichetPret(p.program))return false;
+  if(LIER.att.indexOf(p)<0)LIER.att.push(p);p.__ccAtt=1;LIERC.sautes++;return true;}
 function lierImage(){ /* une fois par IMAGE du jeu (QLR.t0 : le début de l'image, posé par loop) : le budget de naissances est remis, les liaisons en cours sont suivies */
   const t0=(typeof QLR!=='undefined'&&QLR.t0)||0,now=performance.now();
   if(t0?t0===LIERC.tImg:now-LIERC.tImg<8)return;
   LIERC.tImg=t0||now;LIERC.images++;LIERC.bud=LIER.X?3:1;
-  if(LIER.att.length&&(!LIER.X||(now-LIER.tLance>400&&now-LIERC.tQ>100))){LIERC.tQ=now;lierPret();}} /* avec l'extension, la question n'est posée que 0,4 s après le dernier lancement (posée tout de suite, elle attend la file de la puce) */
+  if(LIER.att.length&&(GUI.on||!LIER.X||(now-LIER.tLance>400&&now-LIERC.tQ>100))){LIERC.tQ=now;lierPret();}} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone lierPret ne demande plus rien à la puce : lu à chaque image */ /* avec l'extension, la question n'est posée que 0,4 s après le dernier lancement (posée tout de suite, elle attend la file de la puce) */
 function lierBudget(cle){ /* (three, initMaterial) faux : assez de programmes neufs pour cette image — une clé déjà connue (le programme existe, une autre matière l'a fait naître) ne compte pas */
   if(cle!==undefined){const P=renderer.info.programs||[];for(let i=0;i<P.length;i++)if(P[i].cacheKey===cle)return true;}
   if(LIERC.bud>0&&(LIER.X||!LIER.att.length)){LIERC.bud--;return true;}LIERC.refus++;return false;} /* sans l'extension : jamais deux programmes en vol */
@@ -63091,7 +63224,7 @@ function lierEtalon(f,a,b){ /* (LIER.T, hors course) un dessin ou un compile syn
   const n0=(renderer.info.programs||[]).length,t0=performance.now();
   try{return f.call(renderer,a,b);}finally{const n=(renderer.info.programs||[]).length-n0;
     if(n>0){LIER.mesT+=performance.now()-t0;LIER.mesN+=n;LIER.mes=LIER.mesT/LIER.mesN;LIER.cMin=Math.min(900,Math.max(120,LIER.mes*1.3));LIER.c=Math.max(LIER.cMin,Math.min(LIER.c,LIER.cMin*1.5));}}} /* la MOYENNE (durée cumulée / programmes nés) : un dessin isolé très long ne la sature pas */
-function lierGardee(sc){return sc===scene||sc===engVigScene||sc===engVigQuadScene;}
+function lierGardee(sc){return sc===scene||sc===engVigScene||sc===engVigQuadScene||(GUI.on&&!!sc&&sc.__ccDoux===1);} /* (2026-12-14, LE GUICHET DE LA PUCE) `sc.__ccDoux=1` : une scène redessinée à chaque image (le vent) — au téléphone, son programme neuf est lancé sans être lu, elle paraît quand il est prêt */
 function lierCourseRendu(r,sc,cam){
   const now=performance.now();
   if(!LIERC.enC){LIERC.enC=true;const P=renderer.info.programs||[];for(let i=0;i<P.length;i++)if(!LIER.vus.has(P[i])){LIER.vus.add(P[i]);LIER.hors.push(P[i]);}} /* l'entrée en course : ce qui existe déjà a été lié et lu hors course */
@@ -63113,7 +63246,7 @@ function lierInit(){
   const r0=renderer.render; /* hors course, une scène dessinée attend la liaison de ses programmes neufs sans figer (voir lierScene) — ni en course, ni pour un carré de passe (pas une scène) */
   renderer.render=function(sc,cam){if(started&&!gameOver){if(LIERC.on&&lierGardee(sc))return lierCourseRendu(r0,sc,cam);return r0.call(renderer,sc,cam);}LIERC.enC=false; /* (2026-11-10) en course : le garde (voir LIERC) */
     if((LIER.dem!==2&&!froidLanceur()&&!FD.passe)||!sc||!sc.isScene)return r0.call(renderer,sc,cam); /* (2026-12-10) à froid, la chauffe dessine déjà pendant que la 1re image se lie : même garde */ /* (2026-12-13, LE FILM DESSINE LE RESTE) FD.passe : les dessins du film aussi */
-    LIER.cam=cam;let H=null;try{H=lierScene(sc);}catch(e){}try{return FROID.on&&!FROID.fini&&(lierGardee(sc)||(FD.budget&&sc.__ccFD===1))?froidRendu(r0,sc,cam):r0.call(renderer,sc,cam);}finally{lierMenuFin(H);}};} /* (LE FILM LIE LE RESTE) à froid, un programme né DANS le dessin (les matières de profondeur des ombres) est lancé sans être lu : voir froidRendu */ /* hors course, tout renderer.compile est doux (nuages, orbite, fruits…) ; en course, comme avant */
+    LIER.cam=cam;let H=null;try{H=lierScene(sc);}catch(e){}try{return (GUI.on&&lierGardee(sc))||(FROID.on&&!FROID.fini&&(lierGardee(sc)||(FD.budget&&sc.__ccFD===1)))?froidRendu(r0,sc,cam):r0.call(renderer,sc,cam);}finally{lierMenuFin(H);}};} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone, le dessin d'une scène gardée ne lit plus jamais un programme né dans ce dessin (les ombres) : lancé, dessiné quand il est prêt */ /* (LE FILM LIE LE RESTE) à froid, un programme né DANS le dessin (les matières de profondeur des ombres) est lancé sans être lu : voir froidRendu */ /* hors course, tout renderer.compile est doux (nuages, orbite, fruits…) ; en course, comme avant */
 function compileDoux(s,c){
   lierInit();if(!LIER.X&&!(LIER.T&&started&&!gameOver)){(LIER.compile0||renderer.compile).call(renderer,s,c);return;}
   const P0=renderer.info.programs||[];
@@ -63126,12 +63259,15 @@ function compileDoux(s,c){
   const P=renderer.info.programs||[];
   const t9=performance.now();let tg9=0;
   for(let i=0;i<P.length;i++){const p=P[i];if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=t9;tg9++;}}
-  if(tg9)tgAct(TGK.lance,tg9);} /* (2026-12-13, le témoin des gels) */
+  if(tg9&&!GUI.on)tgAct(TGK.lance,tg9);} /* (2026-12-13, le témoin des gels) — (2026-12-14) avec le guichet, c'est lui qui note chaque envoi */
 function lierPret(){ /* (2026-12-13, le témoin des gels) la question à la puce chronométrée : ms passés, programmes liés */
   if(!LIER.att.length)return true;
   const n0=LIER.lies,t0=performance.now(),r=lierPret0(),d=performance.now()-t0;if(LIER.lies>n0||d>2)tgAct(TGK.lue,d,LIER.lies-n0);return r;}
 function lierPret0(){
   if(!LIER.att.length)return true;
+  if(GUI.on){ /* (2026-12-14, LE GUICHET DE LA PUCE) le résultat GARDÉ du guichet : plus aucune question à la puce d'ici (elle attendait la file entière, voir rendu/guichet-puce.js) */
+    const R=[];for(const p of LIER.att){if(!p.program){p.__ccAtt=0;continue;}if(!guichetPret(p.program)){R.push(p);continue;}LIER.lies++;p.__ccAtt=0;}
+    LIER.att=R;return !R.length;}
   if(!LIER.X){ /* (2026-11-10, LIER.T) sans l'extension : UN programme par appel, le plus ancien, une fois son délai passé — la lecture est chronométrée, le délai suit (voir LIERC) */
     const p=LIER.att[0],g1=renderer.getContext();
     if(!p.program){LIER.att.shift();p.__ccAtt=0;return !LIER.att.length;}
@@ -63210,7 +63346,26 @@ function lierPassesPretes(){ /* (avant composer.render, HORS COURSE) les passes 
   if(!lierPret()){const P=new Set(LIER.att);for(const m of M){const p=renderer.properties.get(m).currentProgram;if(p&&P.has(p)){LIER.passes++;return false;}}}
   return true;}
 function lierMenuFin(H){if(H)for(const m of H)m.visible=true;}
-window.dbgLier=function(){return {ext:!!LIER.X,garde:{on:LIERC.on,temps:LIER.T,delai:Math.round(LIER.c),etalon:Math.round(LIER.mes),blocMax:Math.round(LIER.blocMax),nes:LIERC.nes,sautes:LIERC.sautes,refus:LIERC.refus,refusCompile:LIERC.refusC,images:LIERC.images},enCours:LIER.att.length,lances:LIER.n,lies:LIER.lies,cachesMenu:LIER.caches,imagesAttendues:LIER.passes,rates:LIER.rates,demarrage:LIER.dem===2?LIER.msDem+' ms':LIER.dem?'en cours':'—',
+/* (2026-12-14, LE GUICHET DE LA PUCE, lot 1) EN COURSE AUSSI, au téléphone. Une passe de l'image dont le programme n'existe pas encore (une variante née d'un réglage : le pilote de qualité,
+   l'entrée dans le Survivant) était liée ET lue dans son propre dessin : le fil attendait la puce (audit P10 : 2,5 s au départ du Survivant, par getProgramInfoLog ; REPRODUIT au banc
+   outils/multi/banc-iphone-survivant.cjs : acesPass.render → FullScreenQuad.render → acquireProgram). Désormais elle est lancée en doux et, tant qu'elle n'est pas prête, l'image d'avant
+   reste à l'écran — le jeu continue (physique, réseau, son), le fil ne s'arrête pas. 1,5 s au plus ; au-delà on dessine quand même (lecture forcée, bornée par le guichet).
+   La liste des matières des passes est gardée (refaite quand le nombre de passes change, et toutes les 32 images). `dbgLier().passesCourse`. */
+const LPC={M:null,n:-1,img:0,t:0,tenues:0,forcees:0};
+function lierPassesCourse(){
+  if(!GUI.on||!POST_ON||!composer)return true;
+  const P=composer.passes||[];
+  if(!LPC.M||LPC.n!==P.length||(++LPC.img&31)===0){LPC.n=P.length;const ex=lierPassesInutiles(),M=[],prend=function(m){if(m&&m.isMaterial&&M.indexOf(m)<0&&!(ex&&ex.has(m)))M.push(m);};
+    for(const p of P)for(const k in p){const x=p[k];if(Array.isArray(x))x.forEach(prend);else prend(x);if(x&&x.material)prend(x.material);}LPC.M=M;}
+  const attend=function(){let a=0;for(const m of LPC.M){const X=renderer.properties.get(m),p=X.currentProgram;if(!p||X.__version!==m.version)a|=2;else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}return a;}; /* ce que l'écran attend passe en tête du guichet (MESURÉ au banc du Survivant : derrière les 60 programmes nés à l'entrée en course, la passe attendait plus que le plafond de 1,5 s) */
+  let a=attend();
+  if(a&2){try{lierPasses();}catch(e){}a=attend()&1;} /* une matière neuve (ou retouchée) : lancée en doux, comme au menu */
+  try{if(LOUPE.ok&&LOUPE.quad){const p=renderer.properties.get(LOUPE.quad.material).currentProgram;if(!p){loupeChauffe();a|=1;}else if(p.__ccAtt===1||(p.program&&!guichetPret(p.program))){a|=1;guichetDevant(p.program);}}}catch(e){} /* le carré de la loupe n'est pas une passe du composer (rendu/loupe-caisse.js) : gardé ici aussi — MESURÉ au banc du Survivant, la course partie avant que la chauffe du menu l'ait lancé : 350 ms figées */
+  if(!a){LPC.t=0;return true;}
+  lierPret();const now=performance.now();if(!LPC.t)LPC.t=now;
+  if(now-LPC.t<1500){LPC.tenues++;return false;}
+  LPC.forcees++;return true;}
+window.dbgLier=function(){return {ext:!!LIER.X,guichet:GUI.on,passesCourse:{tenues:LPC.tenues,forcees:LPC.forcees},garde:{on:LIERC.on,temps:LIER.T,delai:Math.round(LIER.c),etalon:Math.round(LIER.mes),blocMax:Math.round(LIER.blocMax),nes:LIERC.nes,sautes:LIERC.sautes,refus:LIERC.refus,refusCompile:LIERC.refusC,images:LIERC.images},enCours:LIER.att.length,lances:LIER.n,lies:LIER.lies,cachesMenu:LIER.caches,imagesAttendues:LIER.passes,rates:LIER.rates,demarrage:LIER.dem===2?LIER.msDem+' ms':LIER.dem?'en cours':'—',
   attendus:LIER.hors.concat((renderer.info.programs||[]).filter(function(p){return !LIER.vus.has(p);})).map(function(p){return p.name+'#'+p.id+(p.cacheKey?':'+String(p.cacheKey).slice(0,60).replace(/\s+/g,' '):'');})};}; /* attendus : les programmes liés en attendant (hors de la liaison douce) */
 const ENG_GARDE=new Map();let engChaudI=-1;
 window.dbgChauffe=function(){return {atelier:!!GAR.chaud,divers:CHAUFFE_R.div,moteurs:engChaudI,sur:ENGINE_TIERS.length+1,rendu:!!CHAUFFE_R.fait,apres:CHAUFFE_R.ap,lier:LIER.att.length,programmes:(renderer.info.programs||[]).length,appels:CHAUFFE_R.appels,ms:CHAUFFE_R.ms};}; /* (2026-10-28) où en est la chauffe du menu (banc du JOUER à froid) */
@@ -63323,6 +63478,7 @@ function froidVif(){return FROID.lance&&!CHAUFFE_R.fait&&ENG_VIVE.ok&&!ENG_VIVE.
 function froidReste(){ /* les ms que la puce mettra encore à tout lier : ce qui attend × la durée mesurée d'un programme. Une question à la puce, sans attente (COMPLETION_STATUS) */
   let n=0,v=0;try{lierPret();n=LIER.att.length;if(ENG_VIVE.r)v=(ENG_VIVE.r.info.programs||[]).length;}catch(e){} /* le second contexte passe par la même file */
   if(!n)return 0;
+  if(GUI.on)return Math.max(guichetReste(),n*8); /* (2026-12-14, LE GUICHET DE LA PUCE) ce que le guichet doit encore envoyer et lire, à la durée qu'il a apprise */
   /* deux lectures, la plus longue gagne : ce que le jeu suit encore (LIER.att), et la file entière servie en série depuis le début (tous les programmes des deux contextes, +10 % pour ceux que le jeu ne suit pas : passes, ciel, ombres — MESURÉ au banc : 158 suivis pour 171 liés) */
   return Math.max((n+v)*FROID.msP,LIER.t0+((renderer.info.programs||[]).length+v)*1.1*FROID.msP-performance.now());}
 function froidFilm(){ /* (introPartir) le film part : rend les ms de liaison qui restent (pour la note) */
@@ -63368,6 +63524,7 @@ const FD_NP=4,FD_NC=40,FD_REJ=8,FD_ELIE=4,FD_VRAIES=8,FD_TARD=4000,FD_FIN=240;
 function froidAttendB(p){ /* (three, setProgram) comme lierAttend, avec un budget : FD.b programmes dessinés pour la 1re fois dans ce dessin, les autres attendent le suivant (FD.s : combien ont attendu) */
   if(p.__ccAtt===1){LIERC.sautes++;FD.sL++;return false;} /* FD.sL : ceux qui se lient encore */
   if(!LIER.vus.has(p)){LIER.vus.add(p);LIER.att.push(p);LIER.n++;p.__ccAtt=1;p.__ccT=LIER.tLance=performance.now();LIERC.nes++;FD.sL++;return false;}
+  if(GUI.on&&lierGuichetAttend(p)){FD.sL++;return false;} /* (2026-12-14, LE GUICHET DE LA PUCE) */
   if(FD.b<=0){FD.s++;return false;}
   FD.b--;p.__ccPret=true;return true;}
 function froidLotRefuse(lot,o,pr,cle){ /* (chauffeRendu, mode lot) vrai : cet objet n'est pas de ce lot */
@@ -63620,7 +63777,8 @@ function chauffeDivers(k){ // (2026-09-28, chasse aux gels) UNE étape par image
   function(){premiereFoisEtape(0);},function(){premiereFoisEtape(1);},function(){premiereFoisEtape(2);},function(){premiereFoisEtape(3);},function(){premiereFoisEtape(4);},function(){premiereFoisEtape(5);},function(){premiereFoisEtape(6);}, /* (2026-11-07, passe perf 3, P6) LES NAISSANCES DE COURSE dessinées une fois : billets et panneaux du cratère (instanciés à ZÉRO instance, donc jamais dessinés avant la 1re mort), pigeon (compilé seulement) — voir gameplay/premiere-fois.js */
   function(){jadeChauffeProgs(0);},function(){jadeChauffeProgs(1);},function(){jadeChauffeProgs(2);},function(){jadeChauffeProgs(3);}, // (2026-10-14, passe perf mobile) LE SOLEIL DE JADE : ses 17 programmes compilés au menu, ~4 par étape (jadeChauffeProgs) — plus rien ne naît au portail vers le jade ni au REJOUER tiré sur lui
   function(){engCarteQuad.visible=engHalo.visible=true;renderer.compile(engVigQuadScene,engVigQuadCam);engCarteQuad.visible=engHalo.visible=false; // (vague 2) le recollage de la carte MOTEUR (sinon son programme naît au 1er palier)
-    renderer.initTexture(engHaloMat.map);renderer.setRenderTarget(engRTc);renderer.setRenderTarget(null);}]; // …et son halo et son tampon montent au GPU dès le menu
+    renderer.initTexture(engHaloMat.map);renderer.setRenderTarget(engRTc);renderer.setRenderTarget(null);}, // …et son halo et son tampon montent au GPU dès le menu
+  function(){loupeChauffe();}]; /* (2026-12-14, LE GUICHET DE LA PUCE) les deux programmes de la loupe, qui naissaient à la 1re image de course (voir loupeChauffe, rendu/loupe-caisse.js) */
   if(k<E.length)try{E[k]();}catch(e){}
   return k+1<E.length;
 }
@@ -66880,13 +67038,45 @@ window.dbgPhotoMem=function(mo){if(mo!=null)PHOTO_MEM.max=mo*1048576;return {pho
    — bien pour le menu vivant, faux pour une photo qu'on prend UNE fois et qu'on garde : la caisse (ou le programme de la pellicule) neuve était
    photographiée cachée. La photo lie donc ses programmes pour de bon (`compile` d'avant la liaison douce) juste avant de se rendre ; déjà liés, ça ne
    coûte presque rien. Sur l'iPhone, un programme neuf met ~110 ms à se lier : ces 110 ms-là sont dans la photo, plus dans une image du menu. */
-function photoLie(sc,cam){try{
+/* (2026-12-14, LE GUICHET DE LA PUCE, lot 1 — audit P1 et P9) AU TÉLÉPHONE, LA PHOTO NE COMPILE PLUS DE FORCE. MESURÉ sur l'iPhone : ce `compile` « pour de bon » lit chaque programme
+   juste après l'avoir lancé — 29,2 s pour 11 programmes à l'ouverture du Survivant (les photos des bots), et une fois plus de 15 s dans un seul appel : la 3D coupée, le jeu reparti de zéro.
+   La raison d'être de photoLie ne change pas (une photo prise sur un programme pas lié sort vide) : avec `doux` (carPhoto), les programmes de la scène sont LANCÉS (compileDoux, le guichet
+   les envoie à la puce deux par deux) et photoLie rend FAUX tant qu'ils ne sont pas tous prêts — la photo n'est pas prise, elle est REPRISE plus tard (photoReprend). Les programmes attendus
+   passent en tête du guichet et sont retenus (usedTimes : la caisse du studio est rebâtie entre deux essais, ses matières jetées — sans cette retenue three détruirait le programme avant
+   la reprise, qui le relancerait sans fin). Sans `doux` (les films des figures) : comme avant, une lecture forcée que le guichet borne. Ordinateur : comme avant. */
+function photoLieDoux(sc,cam){
+  compileDoux(sc,cam);lierPret();let ok=true;const T=PHOTO.tenus||(PHOTO.tenus=new Set());
+  sc.traverseVisible(function(o){const L=o.material?(Array.isArray(o.material)?o.material:[o.material]):null;if(!L)return;
+    for(const m of L){if(!m||!m.visible)continue;const p=renderer.properties.get(m).currentProgram;if(!p||!p.program){ok=false;continue;}
+      if(p.__ccAtt===1||!guichetPret(p.program)){ok=false;if(!T.has(p)){T.add(p);p.usedTimes++;}guichetDevant(p.program);if(PHOTO.manque&&PHOTO.manque.indexOf(p)<0)PHOTO.manque.push(p);}}});
+  if(ok&&!guichetPause(500))ok=false; /* ses programmes sont prêts, mais la puce compile autre chose : la photo LIT des pixels (readPixels attend la file) — le guichet se tait, la photo est reprise dès que plus rien n'est en vol */
+  return ok;}
+const PHOTO_TOT={}; /* (carPhoto) la photo n'est pas prise : ses programmes ne sont pas prêts */
+function photoReprend(ck,i,cb,aile,az9,hab){ /* la photo `ck` sera prise quand le guichet aura rendu SES programmes (PHOTO.manque : ceux qu'elle attend, passés en tête du guichet — pas la file entière : au 1er lancement la chauffe du menu en a pour 50 s) ; 30 s au plus, jamais en course ; `cb` est gardé et rappelé avec elle */
+  const R=PHOTO.rep||(PHOTO.rep={});let r=R[ck];
+  if(r){if(cb)r.cbs.push(cb);return;}
+  r=R[ck]={cbs:cb?[cb]:[],t0:performance.now(),n:0,P:(PHOTO.manque||[]).slice()};
+  const fin=function(u){delete R[ck];for(const f of r.cbs)try{f(u);}catch(e){console.warn('photo',e);}};
+  const essai=function(){
+    if(PHOTO.cache[ck]){fin(PHOTO.cache[ck]);return;}
+    if(performance.now()-r.t0>30000){fin(null);return;}
+    let calme=true;try{calme=typeof photoCalme!=='function'||photoCalme();}catch(e){}
+    let pret=true;for(const p of r.P)if(p.program&&(p.__ccAtt===1||!guichetPret(p.program))){pret=false;break;}
+    if(!pret)try{lierPret();}catch(e){} /* la liste des attendus de la liaison se vide au passage */
+    else if(!guichetPause(500))pret=false; /* prête, mais la puce compile encore : le guichet se tait, on reprend dès que plus rien n'est en vol */
+    if((started&&!gameOver)||!pret||!calme||PHOTO.chaine){setTimeout(essai,150);return;}
+    r.n++;let u;try{u=carPhoto(i,fin,aile,az9,hab,true);}catch(e){fin(null);return;}
+    if(u===undefined){r.P=(PHOTO.manque||[]).slice();setTimeout(essai,200);} /* toujours pas prête (un programme de plus est né) : on attend ceux-là */
+    try{PHQ.pret=performance.now()+150;}catch(e){}};
+  setTimeout(essai,200);}
+function photoLie(sc,cam,doux){try{
+  if(doux&&GUI.on)return photoLieDoux(sc,cam);
   (LIER.compile0||renderer.compile).call(renderer,sc,cam); // les programmes neufs de la scène : liés pour de bon
   if(LIER.att&&LIER.att.length){const g=renderer.getContext(),P=new Set(LIER.att); // ceux d'une liaison douce encore en cours (lancée par le menu) et qui servent ICI : on les attend
     sc.traverseVisible(function(o){const L=o.material?(Array.isArray(o.material)?o.material:[o.material]):null;if(!L)return;
       for(const m of L){const p=m&&renderer.properties.get(m).currentProgram;if(p&&P.has(p)&&p.program)g.getProgramParameter(p.program,g.LINK_STATUS);}});
     lierPret();} // lus liés : la liste des attendus se vide, `lierScene` ne cachera rien
-}catch(e){}}
+}catch(e){}return true;}
 // le studio (pellicule, scène, objectif, lumières), monté à la première photo — caisse, aile ou figure (2026-10-15 soir : sorti de carPhoto pour figPhoto)
 /* (2026-11-07) LA CAISSE DU JOUEUR QUI PORTE L'AILE (cartes des AILES, boutique-classique.js) : trois-quarts arrière, en plongée douce — on voit l'aile déployée ET la caisse qui la porte */
 const PHOTO_AILE_AVEC={el:.46,az:2.55};
@@ -66964,7 +67154,7 @@ function photoDev(W,H){
   if(!D.lie){photoLie(D.sc,D.cam);D.lie=true;} // le programme de la pellicule : lié une fois pour toutes (voir photoLie)
   renderer.setRenderTarget(D.rt);renderer.render(D.sc,D.cam);renderer.readRenderTargetPixels(D.rt,0,0,W,H,D.buf);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.putImageData(new ImageData(D.buf,W,H),0,0);return cv;}
-function carPhoto(i,cb,aile,az9,hab){ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR HABIT, session Ryzen : « sur les photos les bots sont en peinture d'usine ») hab = {peinture, aile} (MULTI.habitBot) : la caisse photographiée DANS cet habit (COSM_IMPOSE pendant qu'elle se bâtit), rangée sous sa clé 'hb<i>_<peinture>_<aile>' ; la photo d'usine (clé i) ne change pas */ /* (2026-10-25) az9 : une pose de la VUE GARAGE de la fenêtre d'achat (shopTourne) — la caisse vue sous cet azimut, cadrée pour TOUS les azimuts (le cadre ne respire pas), rangée sous sa clé */
+function carPhoto(i,cb,aile,az9,hab,rep){ /* (2026-12-14, LE GUICHET DE LA PUCE) rep : la REPRISE d'une photo dont les programmes n'étaient pas prêts (photoReprend) — toujours pas prête : rend undefined, sans rappeler cb */ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR HABIT, session Ryzen : « sur les photos les bots sont en peinture d'usine ») hab = {peinture, aile} (MULTI.habitBot) : la caisse photographiée DANS cet habit (COSM_IMPOSE pendant qu'elle se bâtit), rangée sous sa clé 'hb<i>_<peinture>_<aile>' ; la photo d'usine (clé i) ne change pas */ /* (2026-10-25) az9 : une pose de la VUE GARAGE de la fenêtre d'achat (shopTourne) — la caisse vue sous cet azimut, cadrée pour TOUS les azimuts (le cadre ne respire pas), rangée sous sa clé */
   if(hab&&(!(hab.peinture||hab.aile)||aile||az9!=null))hab=null;
   const ck=hab?'hb'+i+'_'+(hab.peinture|0)+'_'+(hab.aile|0):aile?aile.k:(az9!=null?'r'+i+'_'+az9.toFixed(2):i); // (2026-10-15) LA PHOTO D'UNE AILE (aileFile) : la caisse i qui la porte, ailes déployées — rangée sous SA clé
   if(PHOTO.cache[ck]){if(cb)cb(PHOTO.cache[ck]);return PHOTO.cache[ck];}
@@ -66982,7 +67172,7 @@ function carPhoto(i,cb,aile,az9,hab){ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR 
   const rd=(az9!=null&&!aile&&PHOTO.ronde&&PHOTO.ronde.i===i)?PHOTO.ronde:null,saute=!!(rd&&rd.kids&&rd.kids.length===carGroup.children.length&&rd.kids.every(function(o,k){return o===carGroup.children[k];}));
   if(!PHOTO.chaine&&!rd)PHOTO.avant=carGroup.userData.lvl; // la caisse montée avant la photo (voir la fin) — (2026-10-16) en RAFALE, posée une fois par photoRafale
   PHOTO_USINE=!(aile&&aile.avec); /* (2026-11-02) la caisse photographiée en teinte D'ORIGINE (voir cosm) — (2026-11-07) sauf la caisse du JOUEUR qui porte une aile (aile.avec) : sa peinture à lui */
-  const sig9=phdbSig();let url=null,asy=false;
+  const sig9=phdbSig();let url=null,asy=false,tot=false;
   try{
     if(aile&&aile.peint){const pv=SHOP.prev;SHOP.prev={cat:'peinture',i:aile.j};try{buildCar(CARS[i]);}finally{SHOP.prev=pv;}aile=null;} /* (2026-11-07, Sacha : « les peintures en boule, c'est nul, trouve autre chose ») LA CAISSE DU JOUEUR DANS UNE PEINTURE (boutique-peinture.js, bqPeintFile) : la même photo qu'une caisse du catalogue (son angle, son reflet), sous SA clé */
     else if(aile){const pv=SHOP.prev;SHOP.prev={cat:'aile',i:aile.j};try{buildCar(CARS[i]);if(!carWingL&&i)buildCar(CARS[0]);}finally{SHOP.prev=pv;}} // une caisse sans ailes (gabarit `none`) : la 1re de la gamme les porte
@@ -67011,7 +67201,9 @@ function carPhoto(i,cb,aile,az9,hab){ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR 
     {v9.set(ctr.x,bx.min.y,ctr.z).project(cam);ymin=v9.y;} // le sol SOUS le centre de la caisse, à l'écran (le coin avant de la boîte tombait plus bas : l'ombre se décollait)
     const cc=new THREE.Color();renderer.getClearColor(cc);const ca=renderer.getClearAlpha(),prt=renderer.getRenderTarget();
     renderer.setRenderTarget(PHOTO.rt);renderer.setClearColor(0x000000,0);renderer.clear();
-    photoLie(PHOTO.scene,cam);{const h9=FSTU.uHdr.value;FSTU.uHdr.value=Math.min(h9,BQ_HDR);try{renderer.render(PHOTO.scene,cam);}finally{FSTU.uHdr.value=h9;}} // (voir photoLie : les shaders de cette caisse sont liés AVANT la prise) — (2026-11-05, Sacha : « les voitures buggent visuellement ») la photo de vente se prend avec les reflets ADOUCIS (BQ_HDR), d'où qu'on la prenne : au garage, ils semaient des taches blanches sur les petites facettes des toits et des capots
+    {PHOTO.manque=[];let pr9=photoLie(PHOTO.scene,cam,true);if(pr9&&GUI.on&&!PHOTO_DEV_JS){const D9=photoDevPrep();if(!D9.lie){if(photoLie(D9.sc,D9.cam,true))D9.lie=true;else pr9=false;}} /* la pellicule aussi : son programme lancé avec ceux de la caisse */
+      if(!pr9){renderer.setRenderTarget(prt);renderer.setClearColor(cc,ca);tot=true;throw PHOTO_TOT;}} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone, des programmes pas prêts : la photo n'est pas prise maintenant (voir photoLieDoux) */
+    {const h9=FSTU.uHdr.value;FSTU.uHdr.value=Math.min(h9,BQ_HDR);try{renderer.render(PHOTO.scene,cam);}finally{FSTU.uHdr.value=h9;}} // (voir photoLie : les shaders de cette caisse sont liés AVANT la prise) — (2026-11-05, Sacha : « les voitures buggent visuellement ») la photo de vente se prend avec les reflets ADOUCIS (BQ_HDR), d'où qu'on la prenne : au garage, ils semaient des taches blanches sur les petites facettes des toits et des capots
     let gros=null;if(!PHOTO_DEV_JS)try{gros=photoDev(W,H);}catch(e){console.warn('photoDev',e);gros=null;PHOTO_DEV_JS=true;} // (2026-10-16) LA PELLICULE SUR LA PUCE (photoDev) : la toile sort déjà développée, retournée et réduite
     let buf=null;if(!gros){buf=new Uint8Array(RW*RH*4);renderer.readRenderTargetPixels(PHOTO.rt,0,0,RW,RH,buf);}
     renderer.setRenderTarget(prt);renderer.setClearColor(cc,ca);T9.rendu=performance.now()-T9.t0;
@@ -67042,11 +67234,12 @@ function carPhoto(i,cb,aile,az9,hab){ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR 
         const L9=PHOTO.att[ck]||[];delete PHOTO.att[ck];for(const f of L9)try{f(u);}catch(e){console.warn('photo',e);}},'image/png');}
     else{url=cv.toDataURL('image/png');toileRend(cv);}
     T9.montage=performance.now()-T9.t0;
-  }catch(e){console.warn('photo',e);if(asy&&PHOTO.att)delete PHOTO.att[ck];asy=false;}
+  }catch(e){if(e!==PHOTO_TOT)console.warn('photo',e);if(asy&&PHOTO.att)delete PHOTO.att[ck];asy=false;}
   PHOTO_USINE=false; /* la caisse qu'on rend après la photo reprend sa peinture */
   if(par)par.add(carGroup);carGroup.position.copy(pos);carGroup.rotation.copy(rot);carGroup.scale.copy(sc);carGroup.visible=vis;
   if(!PHOTO.chaine&&!rd){const av=PHOTO.avant;buildCar(CARS[(av!=null&&av>=0&&av<CARS.length)?av:equippedCar()]);} // on rend la caisse qu'on regardait (au garage : la feuilletée) — (2026-10-16) en RAFALE, photoRafale la rend une fois à la fin
   T9.total=performance.now()-T9.t0;
+  if(tot){if(rep)return undefined;photoReprend(ck,i,cb,aile,az9,hab);return null;} /* (2026-12-14, LE GUICHET DE LA PUCE) reprise quand ses programmes seront prêts ; cb sera rappelé avec la photo */
   if(url)PHOTO.cache[ck]=url;
   if(cb&&!asy)cb(url);
   return url;
@@ -84311,7 +84504,7 @@ function ventGlPrepare(){
     blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor, /* l'alpha de la toile 3D ne bouge pas */
     vertexShader:'attribute float aA;varying vec2 vU;varying float vA;void main(){vU=uv;vA=aA;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:'uniform sampler2D map;varying vec2 vU;varying float vA;void main(){vec4 t=texture2D(map,vU);float a=t.a*vA;gl_FragColor=vec4(t.rgb*a,a);}'});
-  const me=new THREE.Mesh(geo,mat);me.frustumCulled=false;VGL.sc=new THREE.Scene();VGL.sc.add(me);VGL.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const me=new THREE.Mesh(geo,mat);me.frustumCulled=false;VGL.sc=new THREE.Scene();VGL.sc.__ccDoux=1; /* (2026-12-14, LE GUICHET DE LA PUCE) son programme naît en course : lancé sans être lu, le vent paraît quand il est prêt (audit P10 : ventGlRendu, 2,2 s au départ du Survivant) */VGL.sc.add(me);VGL.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   VGL.geo=geo;VGL.pos=pos;VGL.uv=uv;VGL.al=al;
 }
 function ventGlQuad(qx,qy,co,si,L,w,pal,a,W,H){ /* le trait de drawImage(spr, 0, -w/2, L, w) sous setTransform(co, si, -si, co, qx, qy), en coordonnées d'écran −1…1 */
@@ -101300,7 +101493,7 @@ luneVoile=function(dt9,lunOk){
   try{return LUNE_ENT.voile(dt9,lunOk);}finally{LUNE_ENT.bloque=false;}};
 function loop(now){
   if(MG.on)mgSt('b1 entrée (chargement, cadence)'); /* (lot MESURE-RAFALES) sous-tranche, ?perfrec=2 seulement ; sur sa ligne (fusion avec qa/portv) */
-  loop._raf=requestAnimationFrame(loop); /* (2026-11-07, finition) l'identifiant : dbgStep annule l'image qu'un appel manuel programme (il empilait n boucles) */
+  loop._raf=requestAnimationFrame(loop);if(GUI.on)guichetTic(); /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) questions, premières lectures, envois : une fois par image */ /* (2026-11-07, finition) l'identifiant : dbgStep annule l'image qu'un appel manuel programme (il empilait n boucles) */
   if(chargementTick(now)){loop._pn=now;last=now;return;} if(PVE.ph&&pveTick(now)){loop._pn=now;last=now;return;}if(PVE.lib.length||PVE.apres.length)pveLib(now); /* (2026-11-17, lot portv) LE PORTAIL ÉTALÉ : sous le voile, l'image ne fait que la construction — voir piste-prebati.js */ /* (2026-11-05, passe perf mobile 2, A2.a) le chargement sous la boule : une étape par image, sans dessiner — voir CHARGEMENT */
   if(window.__introCouvre&&!froidVraie()){loop._pn=now;last=now;return;} /* (2026-12-10, LE FILM LIE LE RESTE) froidVraie : à froid, trois vraies images du menu sous le film, tout lié — voir interface/vignette-moteur.js */ // (2026-10-22, Léo : « ça bug ») l'INTRO DU STUDIO couvre tout l'écran : dessous, le jeu ne calcule ni ne dessine rien (il faisait saccader le film, surtout sur un Mac chargé) — voir moteur/intro-161.js
   if(lierDemarrage(now)){if(froidLanceur())denseTick(now);loop._pn=now;last=now;return;} /* (2026-12-10) à froid : la chauffe se lance PENDANT que la 1re image se lie */
@@ -103141,7 +103334,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   if(MG.on){mgTs(7);mgPasses();} /* (lot GELS) avant le rendu */
   if(mortS9){}else
   if(PCV.fen&&PORTV.att&&!PCV.copie){}else // (2026-10-17, 3e tour) l'image d'attente du passage : l'écran est COUVERT par la fenêtre recopiée — on ne dessine pas l'ancien monde pour rien
-  if((started&&!gameOver)||(MULTI.on&&MULTI.camSpect(dt))||lierPassesPretes()){ /* (2026-12-12) MULTI.camSpect : éliminé, on regarde la course (multi/multi-coeur.js) ; faux en solo */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : hors course, tant qu'une passe de l'image se lie, l'image d'avant reste (voir interface/vignette-moteur.js) */
+  if(((started&&!gameOver)||(MULTI.on&&MULTI.camSpect(dt)))?lierPassesCourse():lierPassesPretes()){ /* (2026-12-14, LE GUICHET DE LA PUCE) en course aussi, au téléphone : une passe qui se lie ne fige plus le fil, l'image d'avant reste (lierPassesCourse, interface/vignette-moteur.js ; vrai tout de suite ailleurs) */ /* (2026-12-12) MULTI.camSpect : éliminé, on regarde la course (multi/multi-coeur.js) ; faux en solo */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : hors course, tant qu'une passe de l'image se lie, l'image d'avant reste (voir interface/vignette-moteur.js) */
   if(POST_ON&&composer)try{if(MG.on)mgSt('rendu composer');composer.render();if(VGL.act)ventGlRendu();}catch(e){loopWarnN('rendu',e);} // ACES + bloom — (14/12, ventleger) puis le vent, dans l'image tonée (gameplay/boost-depart.js)
   else try{if(MG.on)mgSt('rendu direct');renderer.render(scene,camera);}catch(e){loopWarnN('rendu (repli)',e);}
   flushTot(); /* (2026-11-18, lot flushtot) l'image part à la puce tout de suite, pas à la fin du rappel — voir moteur/flushtot.js ; ?sans=flushtot = comme avant */
@@ -111427,7 +111620,7 @@ MULTI.choix=null;
     if(!(E.phPermis()||PH.force===k)){ PH.en=false; PH.file.length=0; return; } /* plus d'écran d'avant : on ne photographie plus (la file repartira à la prochaine demande) */
     PH.en=true; PH.file.shift();
     const H=typeof k==='string'?PH_H[k]:null;
-    let fini=false; const suite=function(u){ if(fini)return; fini=true; clearTimeout(PH.t); if(PH.force===k)PH.force=null; if(u)E.phPose(k,u); setTimeout(E.phTour,60); };
+    let fini=false; const suite=function(u){ if(fini){ if(u)E.phPose(k,u); return; } /* (2026-12-14, LE GUICHET DE LA PUCE) une photo reprise après le délai (ses programmes n'étaient pas prêts) est posée quand elle arrive */ fini=true; clearTimeout(PH.t); if(PH.force===k)PH.force=null; if(u)E.phPose(k,u); setTimeout(E.phTour,60); };
     PH.t=setTimeout(function(){ suite(null); },2500); /* une photo qui ne répond pas ne bloque pas les suivantes */
     setTimeout(function(){ try{ const r=H?carPhoto(H.i,suite,null,null,H.h):carPhoto(k,suite); if(r)suite(r); }catch(e){ suite(null); } },30);
   };
@@ -113942,6 +114135,7 @@ MULTI.PODIUM={on:false,toile:null,R:null,S:null,C:null,blocs:null,autos:[],faisc
     const L=leger(),St=PLACES[rg]||PLACES[1];
     P.toile=document.createElement('canvas');
     P.R=new THREE.WebGLRenderer({canvas:P.toile,antialias:!L,powerPreference:'high-performance'});
+    try{guichetPose(P.R);if(SANS_ERR_SHADER)P.R.debug.checkShaderErrors=false;}catch(e){} /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) le contexte du podium passe par la même puce */
     P.R.setPixelRatio(Math.min(L?1.5:2,window.devicePixelRatio||1));
     const S=P.S=new THREE.Scene(); S.background=new THREE.Color(0x07051a); S.fog=new THREE.Fog(0x07051a,26,70);
     P.C=new THREE.PerspectiveCamera(50,1,.1,200);

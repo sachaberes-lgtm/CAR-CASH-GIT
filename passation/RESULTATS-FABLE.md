@@ -98,6 +98,58 @@ Les résumés de chaque passage, avec les trois pires blocages et leur pile : `p
 - `outils/banc-trainees/cdp.cjs` : Chrome sans fenêtre accepte WebGL sur un PC à carte en liste noire.
 - Pas fait : le temps que la puce met à dessiner, la chaleur, la mémoire. Les envois de textures ont une option (`--tex`, ms par mégapixel) qui servira au lot 5.
 
+### Lot 1. Plus aucun blocage long — fait (v1760, interrupteur `?sans=guichet`)
+
+**Le guichet de la puce** (`code/rendu/guichet-puce.js`). Au téléphone, un seul endroit envoie les programmes à la puce et lui pose des questions :
+- `linkProgram` n'est plus envoyé tout de suite : file d'attente, **2 programmes en vol au plus** (`?guichet=N`, 1 à 8). La pire attente d'une question vaut donc 2 programmes, plus jamais la file entière ; la coupure des 15 s est hors d'atteinte par construction ;
+- une seule question à la fois, sur le plus ancien, pas avant la durée attendue (apprise sur les précédents) ; on s'arrête au premier « non » ;
+- la **première lecture** de chaque programme (uniformes, attributs, état) est faite par le guichet, la puce au repos ; le premier dessin ne lit plus rien ;
+- `lierPret0`, `froidReste`, `lierPassesPretes`, `chauffeRendu` lisent le résultat gardé : `getProgramParameter(…, COMPLETION_STATUS_KHR)` répond depuis le guichet sans rien demander à la puce ;
+- le second contexte (moteur vif) et celui du podium passent par le même guichet.
+
+Les chemins qui échappaient au garde, trouvés au banc par leur pile (`dbgGuichet().forces`) et couverts :
+| Chemin | Ce qui a changé |
+|---|---|
+| `photoLie` sous `carPhoto` (garage, boutique, photos des bots) | lance en doux ; la photo est **reprise** quand ses programmes sont prêts (`photoReprend`) ; ils passent en tête du guichet et sont retenus entre deux essais |
+| lecture des pixels d'une photo pendant que la puce compile | le guichet se tait le temps de la photo (`guichetPause`) |
+| une passe de l'image née dans son dessin, en course | lancée en doux ; l'image d'avant reste à l'écran, 1,5 s au plus (`lierPassesCourse`) |
+| la loupe (ACES vers sa cible + son carré), née à la première image de course | lancée au menu avec la chauffe (`loupeChauffe`), et gardée en course |
+| le vent en WebGL (`ventGlRendu`) | sa scène est « douce » : il paraît quand son programme est prêt |
+| `checkShaderErrors` | coupé sur `TEL_NATIF` pour les trois renderers ; `?erreursshader=1` le remet ; un programme raté reste dit dans la console par le guichet |
+| les films des figures (`photoLie` sans reprise) | pas converti : lecture forcée, bornée par le guichet (3 programmes au pire). Non vu au banc |
+
+Mesures (médiane · pire ; mêmes commandes qu'au lot 0) :
+
+| Démarrage | v1759 pessimiste | Lot 1 pessimiste | v1759 hasard | Lot 1 hasard |
+|---|---|---|---|---|
+| Pire appel bloquant (ms) | 356 · 364 | **98 · 118** | 15 000 | **30 · 30** |
+| Temps bloqué dans des appels (s) | 44,9 | **3,7** | 87,5 | **3,3** |
+| Pire gel (s) | 33,3 · 33,9 | **1,7 · 1,8** (*) | 15,2 (coupure) | **1,7 · 1,8** (*) |
+| Coupures de la 3D | 0 | 0 | 4 dans 2 passages sur 3 | **0 sur 3** |
+| Programmes en vol en même temps | 80 | **2** | 102 | **2** |
+| Film (s) / Boule (s) / Menu (s) | 38,9 / 45,9 / 51,1 | 16,4 / 36,5 / 41,3 | 124,7 / 144,8 / 149,6 | 16,4 / 36,5 / 41,2 |
+| Film (i/s) | 28,1 | **18,9** | 18,8 (pire 7,1) | 19 |
+
+(*) Ce 1,7 s n'est pas une attente de la puce : c'est la lecture du script, à 1 s du lancement, sous le serpent natif. Hors serpent, le pire gel est de 0,2 s (film) et 0,1 s (menu).
+
+| Survivant (pessimiste) | v1759 nuages | Lot 1 nuages | v1759 ville | Lot 1 ville |
+|---|---|---|---|---|
+| Gel au menu, la salle se crée (s) | 4,8 | **0,2** | 4,8 | **0,1** |
+| Gel en salle (s) | 2,6 | 1,1 (du calcul, pas la puce) | 2,6 | 1,0 |
+| Gel en course (s) | 1,4 | **0,1** | 1,4 | **0,1** |
+| Pire appel bloquant (ms) | 1 725 | **98** | 1 722 | **100** |
+| Coupures (hasard) | 4 | **0** | 1 | **0** |
+| Course (i/s) | 30 | **22,9** | 30 | **22,9** |
+
+Le témoin `?sans=guichet` retrouve v1759 (une image de 32,6 s). 1, 2, 3 ou 4 programmes en vol : mêmes durées au banc (sa file est unique) ; le pire appel monte avec le nombre (99, 98, 75, 192 ms).
+
+**L'ordinateur.** Le guichet est réservé au vrai téléphone (`TEL_PUCE` : `TEL_NATIF`, ou `?tel=1` pour le banc). Un PC lent passé seul en ALLÉGÉ ne le prend pas : vérifié avec `outils/banc-demarrage/ordi-sain.cjs` (édition ordinateur, menu puis course, aucune erreur, `guichet: false`). Au premier essai il s'allumait sur ce PC (régime ALLÉGÉ) et le menu arrivait à 42 s au lieu de 32, parce que Chrome compile en parallèle quand on lui donne tout d'un coup.
+
+**Ce que le lot 1 ne règle pas, et qui se voit dans ces chiffres :**
+- le film tourne encore pendant que la puce compile : **18,9 i/s** au lieu de 28 (le film d'avant ne « tenait » ses 28 i/s au banc pessimiste que parce que tout avait gelé avant lui). C'est le lot 4 ;
+- le temps total de compilation n'a pas changé (≈ 150 programmes à 350 ms) : il n'est plus dans un gel, il est étalé. La boule arrive encore à 36 s. Ce sont les lots 3 et 4 ;
+- au Survivant, la course tourne à 22,9 i/s pendant ses 20 premières secondes : le reste de la chauffe du menu et les programmes nés à l'entrée en course se compilent pendant la course. Ce sont les lots 4 et 6.
+
 ## 3. À VÉRIFIER SUR L'IPHONE
 
 (rempli au fil des lots)

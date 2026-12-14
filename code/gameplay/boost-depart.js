@@ -231,7 +231,7 @@ function ventGlPrepare(){
     blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor, /* l'alpha de la toile 3D ne bouge pas */
     vertexShader:'attribute float aA;varying vec2 vU;varying float vA;void main(){vU=uv;vA=aA;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:'uniform sampler2D map;varying vec2 vU;varying float vA;void main(){vec4 t=texture2D(map,vU);float a=t.a*vA;gl_FragColor=vec4(t.rgb*a,a);}'});
-  const me=new THREE.Mesh(geo,mat);me.frustumCulled=false;VGL.sc=new THREE.Scene();VGL.sc.add(me);VGL.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const me=new THREE.Mesh(geo,mat);me.frustumCulled=false;VGL.sc=new THREE.Scene();VGL.sc.__ccDoux=1; /* (2026-12-14, LE GUICHET DE LA PUCE) son programme naît en course : lancé sans être lu, le vent paraît quand il est prêt (audit P10 : ventGlRendu, 2,2 s au départ du Survivant) */VGL.sc.add(me);VGL.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   VGL.geo=geo;VGL.pos=pos;VGL.uv=uv;VGL.al=al;
 }
 function ventGlQuad(qx,qy,co,si,L,w,pal,a,W,H){ /* le trait de drawImage(spr, 0, -w/2, L, w) sous setTransform(co, si, -si, co, qx, qy), en coordonnées d'écran −1…1 */

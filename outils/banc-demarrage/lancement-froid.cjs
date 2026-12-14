@@ -15,7 +15,7 @@
 //               ⚠ AVEC --iphone, PAS de --froid : le profil Chrome doit être CHAUD (--profil <dossier>, un passage d'amorce d'abord). MESURÉ sur le PC Xeon : Chrome compile pour de bon
 //               chaque programme (D3D11, des centaines de ms pour les gros), en parallèle quand le jeu les lance tous d'un coup, l'un après l'autre quand il les lance deux par deux — ce coût
 //               du PC n'existe pas sur l'iPhone et faussait la comparaison. Profil chaud = programmes déjà dans le cache de Chrome : seule la puce simulée compte.
-//   --duree 170 : secondes avant d'abandonner l'attente du menu.
+//   --duree 170 : secondes avant d'abandonner l'attente du menu. · --eval <expression ou fichier .js> : évaluée dans la page à la fin, rendue dans sortie.eval.
 // Sortie : un JSON sur la sortie standard.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { serveur, portLibre, lanceChrome, tueChrome, CDP, dormir } = require('../banc-trainees/cdp.cjs');
@@ -135,12 +135,14 @@ const GL_JS = GLF ? `(function(){var T={},N={},S=window.__GLF={L:[]};var raf=win
       S.pannes = await c.ev("(function(){try{return JSON.parse(localStorage.getItem('cashcarErr')||'[]').filter(function(x){return /panne|erreur|promesse|boucle/.test(x.g);}).map(function(x){return x.g+' '+x.m;}).slice(-8);}catch(e){return String(e);}})()");
       sortie.suite = S; }
     if (A.photo) { const sh = await c.send('Page.captureScreenshot', { format: 'png' }, 30000); fs.writeFileSync(A.photo, Buffer.from(sh.data, 'base64')); }
+    if (A.eval) { try { sortie.eval = await c.ev(fs.existsSync(A.eval) ? fs.readFileSync(A.eval, 'utf8') : A.eval, 60000); } catch (e) { sortie.eval = 'ERREUR ' + (e && e.message || e); } } /* --eval <expression ou fichier .js> : évaluée dans la page à la fin (après le menu, ou après --suite), rendue dans sortie.eval */
   } catch (e) { sortie.echec = String(e && e.message || e); }
   try { if (LIEN) sortie.lien = await c.ev('JSON.parse(JSON.stringify(window.__LF))'); } catch (e) {}
   if (IPHONE) { try { const I = await c.ev('JSON.parse(JSON.stringify(window.__PI))', 30000), P = await c.ev('JSON.parse(JSON.stringify(window.__BP))', 30000), pertes = await c.ev("+sessionStorage.getItem('bancPertes')||0");
       let AV = []; try { AV = JSON.parse(await c.ev("sessionStorage.getItem('bancPuces')||'[]'")); } catch (e) {}
       sortie.iphone = I; sortie.phases = P; sortie.pagesPerdues = AV; /* les pages d'avant une coupure : leurs blocages */
       sortie.resume = require('./puce-iphone.cjs').resume(I, P, AV, pertes);
+      try { sortie.resume.contextesRefuses = await c.ev("+sessionStorage.getItem('bancRefus')||0"); sortie.resume.ctx = await c.ev("(function(){try{return {perdu:+sessionStorage.ccCtxPerdu||0,essais:+sessionStorage.ccRendEssai||0,relance:window.dbgCtx?dbgCtx():null,cale:!!document.getElementById('ccCrash')||/a calé|stalled/i.test(document.body.innerText.slice(0,4000))};}catch(e){return String(e);}})()"); } catch (e) {} /* (lot 2) après une coupure : contextes refusés, compteurs du jeu, l'écran « a calé » */
     } catch (e) { sortie.iphoneEchec = String(e && e.message || e); } }
   try { sortie.guichet = await c.ev('window.dbgGuichet?JSON.parse(JSON.stringify(dbgGuichet())):null'); } catch (e) {} /* (lot 1) l'état du guichet de la puce, s'il existe dans cette version */
   try { if (PIPE) sortie.pipe = await c.ev('JSON.parse(JSON.stringify(window.__PF))'); } catch (e) {} try { if (GLF) sortie.gl = await c.ev('JSON.parse(JSON.stringify(window.__GLF))'); } catch (e) {} try { sortie.froid9 = await c.ev('JSON.parse(JSON.stringify(dbgFroid()))'); } catch (e) {} sortie.erreurs = erreurs; sortie.cpu = CPU; sortie.froid = !!A.froid; sortie.q = A.q || '';

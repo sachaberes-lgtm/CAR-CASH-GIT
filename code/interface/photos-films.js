@@ -26,13 +26,45 @@ window.dbgPhotoMem=function(mo){if(mo!=null)PHOTO_MEM.max=mo*1048576;return {pho
    — bien pour le menu vivant, faux pour une photo qu'on prend UNE fois et qu'on garde : la caisse (ou le programme de la pellicule) neuve était
    photographiée cachée. La photo lie donc ses programmes pour de bon (`compile` d'avant la liaison douce) juste avant de se rendre ; déjà liés, ça ne
    coûte presque rien. Sur l'iPhone, un programme neuf met ~110 ms à se lier : ces 110 ms-là sont dans la photo, plus dans une image du menu. */
-function photoLie(sc,cam){try{
+/* (2026-12-14, LE GUICHET DE LA PUCE, lot 1 — audit P1 et P9) AU TÉLÉPHONE, LA PHOTO NE COMPILE PLUS DE FORCE. MESURÉ sur l'iPhone : ce `compile` « pour de bon » lit chaque programme
+   juste après l'avoir lancé — 29,2 s pour 11 programmes à l'ouverture du Survivant (les photos des bots), et une fois plus de 15 s dans un seul appel : la 3D coupée, le jeu reparti de zéro.
+   La raison d'être de photoLie ne change pas (une photo prise sur un programme pas lié sort vide) : avec `doux` (carPhoto), les programmes de la scène sont LANCÉS (compileDoux, le guichet
+   les envoie à la puce deux par deux) et photoLie rend FAUX tant qu'ils ne sont pas tous prêts — la photo n'est pas prise, elle est REPRISE plus tard (photoReprend). Les programmes attendus
+   passent en tête du guichet et sont retenus (usedTimes : la caisse du studio est rebâtie entre deux essais, ses matières jetées — sans cette retenue three détruirait le programme avant
+   la reprise, qui le relancerait sans fin). Sans `doux` (les films des figures) : comme avant, une lecture forcée que le guichet borne. Ordinateur : comme avant. */
+function photoLieDoux(sc,cam){
+  compileDoux(sc,cam);lierPret();let ok=true;const T=PHOTO.tenus||(PHOTO.tenus=new Set());
+  sc.traverseVisible(function(o){const L=o.material?(Array.isArray(o.material)?o.material:[o.material]):null;if(!L)return;
+    for(const m of L){if(!m||!m.visible)continue;const p=renderer.properties.get(m).currentProgram;if(!p||!p.program){ok=false;continue;}
+      if(p.__ccAtt===1||!guichetPret(p.program)){ok=false;if(!T.has(p)){T.add(p);p.usedTimes++;}guichetDevant(p.program);if(PHOTO.manque&&PHOTO.manque.indexOf(p)<0)PHOTO.manque.push(p);}}});
+  if(ok&&!guichetPause(500))ok=false; /* ses programmes sont prêts, mais la puce compile autre chose : la photo LIT des pixels (readPixels attend la file) — le guichet se tait, la photo est reprise dès que plus rien n'est en vol */
+  return ok;}
+const PHOTO_TOT={}; /* (carPhoto) la photo n'est pas prise : ses programmes ne sont pas prêts */
+function photoReprend(ck,i,cb,aile,az9,hab){ /* la photo `ck` sera prise quand le guichet aura rendu SES programmes (PHOTO.manque : ceux qu'elle attend, passés en tête du guichet — pas la file entière : au 1er lancement la chauffe du menu en a pour 50 s) ; 30 s au plus, jamais en course ; `cb` est gardé et rappelé avec elle */
+  const R=PHOTO.rep||(PHOTO.rep={});let r=R[ck];
+  if(r){if(cb)r.cbs.push(cb);return;}
+  r=R[ck]={cbs:cb?[cb]:[],t0:performance.now(),n:0,P:(PHOTO.manque||[]).slice()};
+  const fin=function(u){delete R[ck];for(const f of r.cbs)try{f(u);}catch(e){console.warn('photo',e);}};
+  const essai=function(){
+    if(PHOTO.cache[ck]){fin(PHOTO.cache[ck]);return;}
+    if(performance.now()-r.t0>30000){fin(null);return;}
+    let calme=true;try{calme=typeof photoCalme!=='function'||photoCalme();}catch(e){}
+    let pret=true;for(const p of r.P)if(p.program&&(p.__ccAtt===1||!guichetPret(p.program))){pret=false;break;}
+    if(!pret)try{lierPret();}catch(e){} /* la liste des attendus de la liaison se vide au passage */
+    else if(!guichetPause(500))pret=false; /* prête, mais la puce compile encore : le guichet se tait, on reprend dès que plus rien n'est en vol */
+    if((started&&!gameOver)||!pret||!calme||PHOTO.chaine){setTimeout(essai,150);return;}
+    r.n++;let u;try{u=carPhoto(i,fin,aile,az9,hab,true);}catch(e){fin(null);return;}
+    if(u===undefined){r.P=(PHOTO.manque||[]).slice();setTimeout(essai,200);} /* toujours pas prête (un programme de plus est né) : on attend ceux-là */
+    try{PHQ.pret=performance.now()+150;}catch(e){}};
+  setTimeout(essai,200);}
+function photoLie(sc,cam,doux){try{
+  if(doux&&GUI.on)return photoLieDoux(sc,cam);
   (LIER.compile0||renderer.compile).call(renderer,sc,cam); // les programmes neufs de la scène : liés pour de bon
   if(LIER.att&&LIER.att.length){const g=renderer.getContext(),P=new Set(LIER.att); // ceux d'une liaison douce encore en cours (lancée par le menu) et qui servent ICI : on les attend
     sc.traverseVisible(function(o){const L=o.material?(Array.isArray(o.material)?o.material:[o.material]):null;if(!L)return;
       for(const m of L){const p=m&&renderer.properties.get(m).currentProgram;if(p&&P.has(p)&&p.program)g.getProgramParameter(p.program,g.LINK_STATUS);}});
     lierPret();} // lus liés : la liste des attendus se vide, `lierScene` ne cachera rien
-}catch(e){}}
+}catch(e){}return true;}
 // le studio (pellicule, scène, objectif, lumières), monté à la première photo — caisse, aile ou figure (2026-10-15 soir : sorti de carPhoto pour figPhoto)
 /* (2026-11-07) LA CAISSE DU JOUEUR QUI PORTE L'AILE (cartes des AILES, boutique-classique.js) : trois-quarts arrière, en plongée douce — on voit l'aile déployée ET la caisse qui la porte */
 const PHOTO_AILE_AVEC={el:.46,az:2.55};
@@ -110,7 +142,7 @@ function photoDev(W,H){
   if(!D.lie){photoLie(D.sc,D.cam);D.lie=true;} // le programme de la pellicule : lié une fois pour toutes (voir photoLie)
   renderer.setRenderTarget(D.rt);renderer.render(D.sc,D.cam);renderer.readRenderTargetPixels(D.rt,0,0,W,H,D.buf);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.putImageData(new ImageData(D.buf,W,H),0,0);return cv;}
-function carPhoto(i,cb,aile,az9,hab){ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR HABIT, session Ryzen : « sur les photos les bots sont en peinture d'usine ») hab = {peinture, aile} (MULTI.habitBot) : la caisse photographiée DANS cet habit (COSM_IMPOSE pendant qu'elle se bâtit), rangée sous sa clé 'hb<i>_<peinture>_<aile>' ; la photo d'usine (clé i) ne change pas */ /* (2026-10-25) az9 : une pose de la VUE GARAGE de la fenêtre d'achat (shopTourne) — la caisse vue sous cet azimut, cadrée pour TOUS les azimuts (le cadre ne respire pas), rangée sous sa clé */
+function carPhoto(i,cb,aile,az9,hab,rep){ /* (2026-12-14, LE GUICHET DE LA PUCE) rep : la REPRISE d'une photo dont les programmes n'étaient pas prêts (photoReprend) — toujours pas prête : rend undefined, sans rappeler cb */ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR HABIT, session Ryzen : « sur les photos les bots sont en peinture d'usine ») hab = {peinture, aile} (MULTI.habitBot) : la caisse photographiée DANS cet habit (COSM_IMPOSE pendant qu'elle se bâtit), rangée sous sa clé 'hb<i>_<peinture>_<aile>' ; la photo d'usine (clé i) ne change pas */ /* (2026-10-25) az9 : une pose de la VUE GARAGE de la fenêtre d'achat (shopTourne) — la caisse vue sous cet azimut, cadrée pour TOUS les azimuts (le cadre ne respire pas), rangée sous sa clé */
   if(hab&&(!(hab.peinture||hab.aile)||aile||az9!=null))hab=null;
   const ck=hab?'hb'+i+'_'+(hab.peinture|0)+'_'+(hab.aile|0):aile?aile.k:(az9!=null?'r'+i+'_'+az9.toFixed(2):i); // (2026-10-15) LA PHOTO D'UNE AILE (aileFile) : la caisse i qui la porte, ailes déployées — rangée sous SA clé
   if(PHOTO.cache[ck]){if(cb)cb(PHOTO.cache[ck]);return PHOTO.cache[ck];}
@@ -128,7 +160,7 @@ function carPhoto(i,cb,aile,az9,hab){ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR 
   const rd=(az9!=null&&!aile&&PHOTO.ronde&&PHOTO.ronde.i===i)?PHOTO.ronde:null,saute=!!(rd&&rd.kids&&rd.kids.length===carGroup.children.length&&rd.kids.every(function(o,k){return o===carGroup.children[k];}));
   if(!PHOTO.chaine&&!rd)PHOTO.avant=carGroup.userData.lvl; // la caisse montée avant la photo (voir la fin) — (2026-10-16) en RAFALE, posée une fois par photoRafale
   PHOTO_USINE=!(aile&&aile.avec); /* (2026-11-02) la caisse photographiée en teinte D'ORIGINE (voir cosm) — (2026-11-07) sauf la caisse du JOUEUR qui porte une aile (aile.avec) : sa peinture à lui */
-  const sig9=phdbSig();let url=null,asy=false;
+  const sig9=phdbSig();let url=null,asy=false,tot=false;
   try{
     if(aile&&aile.peint){const pv=SHOP.prev;SHOP.prev={cat:'peinture',i:aile.j};try{buildCar(CARS[i]);}finally{SHOP.prev=pv;}aile=null;} /* (2026-11-07, Sacha : « les peintures en boule, c'est nul, trouve autre chose ») LA CAISSE DU JOUEUR DANS UNE PEINTURE (boutique-peinture.js, bqPeintFile) : la même photo qu'une caisse du catalogue (son angle, son reflet), sous SA clé */
     else if(aile){const pv=SHOP.prev;SHOP.prev={cat:'aile',i:aile.j};try{buildCar(CARS[i]);if(!carWingL&&i)buildCar(CARS[0]);}finally{SHOP.prev=pv;}} // une caisse sans ailes (gabarit `none`) : la 1re de la gamme les porte
@@ -157,7 +189,9 @@ function carPhoto(i,cb,aile,az9,hab){ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR 
     {v9.set(ctr.x,bx.min.y,ctr.z).project(cam);ymin=v9.y;} // le sol SOUS le centre de la caisse, à l'écran (le coin avant de la boîte tombait plus bas : l'ombre se décollait)
     const cc=new THREE.Color();renderer.getClearColor(cc);const ca=renderer.getClearAlpha(),prt=renderer.getRenderTarget();
     renderer.setRenderTarget(PHOTO.rt);renderer.setClearColor(0x000000,0);renderer.clear();
-    photoLie(PHOTO.scene,cam);{const h9=FSTU.uHdr.value;FSTU.uHdr.value=Math.min(h9,BQ_HDR);try{renderer.render(PHOTO.scene,cam);}finally{FSTU.uHdr.value=h9;}} // (voir photoLie : les shaders de cette caisse sont liés AVANT la prise) — (2026-11-05, Sacha : « les voitures buggent visuellement ») la photo de vente se prend avec les reflets ADOUCIS (BQ_HDR), d'où qu'on la prenne : au garage, ils semaient des taches blanches sur les petites facettes des toits et des capots
+    {PHOTO.manque=[];let pr9=photoLie(PHOTO.scene,cam,true);if(pr9&&GUI.on&&!PHOTO_DEV_JS){const D9=photoDevPrep();if(!D9.lie){if(photoLie(D9.sc,D9.cam,true))D9.lie=true;else pr9=false;}} /* la pellicule aussi : son programme lancé avec ceux de la caisse */
+      if(!pr9){renderer.setRenderTarget(prt);renderer.setClearColor(cc,ca);tot=true;throw PHOTO_TOT;}} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone, des programmes pas prêts : la photo n'est pas prise maintenant (voir photoLieDoux) */
+    {const h9=FSTU.uHdr.value;FSTU.uHdr.value=Math.min(h9,BQ_HDR);try{renderer.render(PHOTO.scene,cam);}finally{FSTU.uHdr.value=h9;}} // (voir photoLie : les shaders de cette caisse sont liés AVANT la prise) — (2026-11-05, Sacha : « les voitures buggent visuellement ») la photo de vente se prend avec les reflets ADOUCIS (BQ_HDR), d'où qu'on la prenne : au garage, ils semaient des taches blanches sur les petites facettes des toits et des capots
     let gros=null;if(!PHOTO_DEV_JS)try{gros=photoDev(W,H);}catch(e){console.warn('photoDev',e);gros=null;PHOTO_DEV_JS=true;} // (2026-10-16) LA PELLICULE SUR LA PUCE (photoDev) : la toile sort déjà développée, retournée et réduite
     let buf=null;if(!gros){buf=new Uint8Array(RW*RH*4);renderer.readRenderTargetPixels(PHOTO.rt,0,0,RW,RH,buf);}
     renderer.setRenderTarget(prt);renderer.setClearColor(cc,ca);T9.rendu=performance.now()-T9.t0;
@@ -188,11 +222,12 @@ function carPhoto(i,cb,aile,az9,hab){ /* (2026-12-13, PHOTOS DES BOTS DANS LEUR 
         const L9=PHOTO.att[ck]||[];delete PHOTO.att[ck];for(const f of L9)try{f(u);}catch(e){console.warn('photo',e);}},'image/png');}
     else{url=cv.toDataURL('image/png');toileRend(cv);}
     T9.montage=performance.now()-T9.t0;
-  }catch(e){console.warn('photo',e);if(asy&&PHOTO.att)delete PHOTO.att[ck];asy=false;}
+  }catch(e){if(e!==PHOTO_TOT)console.warn('photo',e);if(asy&&PHOTO.att)delete PHOTO.att[ck];asy=false;}
   PHOTO_USINE=false; /* la caisse qu'on rend après la photo reprend sa peinture */
   if(par)par.add(carGroup);carGroup.position.copy(pos);carGroup.rotation.copy(rot);carGroup.scale.copy(sc);carGroup.visible=vis;
   if(!PHOTO.chaine&&!rd){const av=PHOTO.avant;buildCar(CARS[(av!=null&&av>=0&&av<CARS.length)?av:equippedCar()]);} // on rend la caisse qu'on regardait (au garage : la feuilletée) — (2026-10-16) en RAFALE, photoRafale la rend une fois à la fin
   T9.total=performance.now()-T9.t0;
+  if(tot){if(rep)return undefined;photoReprend(ck,i,cb,aile,az9,hab);return null;} /* (2026-12-14, LE GUICHET DE LA PUCE) reprise quand ses programmes seront prêts ; cb sera rappelé avec la photo */
   if(url)PHOTO.cache[ck]=url;
   if(cb&&!asy)cb(url);
   return url;

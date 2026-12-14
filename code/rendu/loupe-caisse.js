@@ -189,6 +189,15 @@ if(LOUPE.ok&&POST_ON&&acesPass){ try{
     loupeDisque(LOUPE.U);if(LOUPE.rb)try{ /* (contrôle 2026-11-15) toujours appelée sous rubans : elle remet uSn à 0 d'elle-même quand RNET.long passe à faux à chaud */loupeRubans(LOUPE.U);}catch(e){LOUPE.U.uSn.value=0;}LOUPE.n++;
     rd.setRenderTarget(null);LOUPE.quad.render(rd);};
 }catch(e){LOUPE.ok=false;try{console.warn('loupe',e);}catch(e2){}} }
+/* (2026-12-14, LE GUICHET DE LA PUCE, lot 1 — rendu/guichet-puce.js) LES PROGRAMMES DE LA LOUPE NAISSAIENT À LA PREMIÈRE IMAGE DE COURSE. La loupe ne s'allume qu'en course : son carré
+   (LOUPE.quad) et l'ACES écrivant dans sa cible n'étaient jamais dessinés avant. REPRODUIT au banc (lancement-froid.cjs --iphone 1 --suite 1, et le Survivant) : la seule lecture forcée qui
+   restait après le guichet — acesPass.render → FullScreenQuad.render, 350 à 725 ms figées au départ de la course (audit P10 : « une passe de l'image, 2,5 s »). Désormais ils sont lancés
+   au menu, avec la chauffe (chauffeDivers, interface/vignette-moteur.js) : en doux au téléphone, le guichet les rend avant le premier JOUER. Aucune image ne change. */
+function loupeChauffe(){try{if(!LOUPE.ok||!LOUPE.quad||!LOUPE.rt||!acesPass||!acesPass.material)return;
+  const geo=new THREE.PlaneGeometry(2,2),c9=renderer.getRenderTarget();
+  try{const s1=new THREE.Scene();s1.add(new THREE.Mesh(geo,acesPass.material));renderer.setRenderTarget(LOUPE.rt);renderer.compile(s1,camera); /* l'ACES qui écrit dans la cible de la loupe */
+    const s2=new THREE.Scene();s2.add(new THREE.Mesh(geo,LOUPE.quad.material));renderer.setRenderTarget(null);renderer.compile(s2,camera);} /* la loupe, à l'écran */
+  finally{renderer.setRenderTarget(c9);geo.dispose();}}catch(e){}}
 window.dbgLoupe=function(o){if(o){if('on' in o)LOUPE.force=o.on==null?null:(o.on?1:0);if('voir' in o&&LOUPE.U)LOUPE.U.uVoir.value=o.voir?1:0;if(o.k)LOUPE.k=Math.min(3,Math.max(1,+o.k));if(o.r)LOUPE.r=+o.r;if(o.pique!=null&&LOUPE.U)LOUPE.U.uPq.value=+o.pique;
     if(o.caisse!=null){try{level=o.caisse|0;buildCar(CARS[level]);}catch(e){}} /* (banc) une autre caisse sur la même route */
     if(o.rendre){try{if(POST_ON&&composer)composer.render();}catch(e){}}

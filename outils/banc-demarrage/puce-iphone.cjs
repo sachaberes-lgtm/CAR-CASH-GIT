@@ -18,6 +18,8 @@
 // toujours au moins son programme ; la PREMIÈRE lecture des uniformes ou des attributs d'un programme attend une part de la file (tirée au sort) une fois sur `1/qu` (qu = 0,03 : l'audit compte
 // 1 lecture bloquée sur 34 dans b-chaud-detail, 2 ou 3 sur 7 dans b-froid2, presque toutes sur 11 dans b-froid-sansfroid ; 3 à 8 s d'attente, 15 s une fois).
 // ⚠ Ce mode est une ILLUSTRATION, calé à la main sur 19 passages : la part de hasard de l'iPhone n'est pas connue. Le critère est le mode pessimiste. ; les lectures suivantes du même programme n'attendent plus.
+// (lot 2) `perte: s` : une coupure provoquée s secondes après l'ouverture de la première page ; `indispo: ms` : après une coupure, aucun contexte WebGL ne s'ouvre pendant ms
+// (la 3D pas encore revenue : « getShaderPrecisionFormat de null » de l'audit). sessionStorage : bancPertes, bancRefus (contextes refusés).
 // Ce que le modèle NE fait PAS : le temps de la puce pour dessiner, la chaleur, la mémoire. Les envois de textures : `tex` ms par mégapixel (0 = rien), pour le lot 5.
 // Usage : require('./puce-iphone.cjs')({lien:350,mode:'pessimiste',uni:30,present:50}) rend le JS à injecter (Page.addScriptToEvaluateOnNewDocument).
 'use strict';
@@ -35,7 +37,7 @@ function MODELE(O) {
   try { Error.stackTraceLimit = 80; } catch (e) {}
   var pile = function () { try { return String(new Error().stack).split('\n').slice(4, 70).map(function (l) { var m = /at (?:async )?(\S+) .*?:(\d+):\d+\)?$/.exec(l.trim()); return m ? m[1] + ':' + m[2] : l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '').slice(0, 70); }).join(' < '); } catch (e) { return ''; } };
   var enVol = function (n) { var k = 0; for (var i = VOL.length - 1; i >= 0; i--) { if (VOL[i] > n) k++; else VOL.splice(i, 1); } return k; };
-  var perdre = function () { if (perdu) return; perdu = true; S.pertes++; try { sessionStorage.setItem('bancPertes', String((+sessionStorage.getItem('bancPertes') || 0) + 1)); } catch (e) {}
+  var perdre = function () { if (perdu) return; perdu = true; S.pertes++; if (O.indispo > 0) try { sessionStorage.setItem('bancIndispo', String(Date.now() + O.indispo)); } catch (e) {} try { sessionStorage.setItem('bancPertes', String((+sessionStorage.getItem('bancPertes') || 0) + 1)); } catch (e) {}
     try { var L = JSON.parse(sessionStorage.getItem('bancPuces') || '[]'); L.push({ n: S.n, nb: S.nb, ms: Math.round(S.ms), pire: Math.round(S.pire), pireQuoi: S.pireQuoi, par: S.par, enVolMax: S.enVolMax, blocs: S.blocs.filter(function (b) { return b[1] > 1000; }).slice(-12) }); sessionStorage.setItem('bancPuces', JSON.stringify(L)); } catch (e) {} /* la page va se recharger : ses blocages sont gardés pour le relevé */
     CTX.forEach(function (c) { try { var x = c.__piPerte || (c.__piPerte = c.getExtension('WEBGL_lose_context')); if (x) x.loseContext(); } catch (e) {} }); };
   /* attendre jusqu'à l'instant `t` (fil bloqué) ; rend les ms attendus */
@@ -80,12 +82,16 @@ function MODELE(O) {
   });
   /* une PHOTO de la toile 3D (toDataURL, toBlob, drawImage de la toile WebGL dans une toile 2D) relit la puce : elle attend la file, comme readPixels */
   try { var estGL = function (c) { try { return !!(c && c.tagName === 'CANVAS' && c.__piGL); } catch (e) { return false; } };
-    var gc0 = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { var r = gc0.apply(this, arguments); if (r && /^webgl|^experimental-webgl/.test(String(t))) this.__piGL = 1; return r; };
+    var gc0 = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) {
+      if (/^webgl|^experimental-webgl/.test(String(t))) { var j = 0; try { j = +sessionStorage.getItem('bancIndispo') || 0; } catch (e) {} if (Date.now() < j) { try { sessionStorage.setItem('bancRefus', String((+sessionStorage.getItem('bancRefus') || 0) + 1)); } catch (e) {} return null; } } /* (lot 2) la 3D indisponible après une coupure : aucun contexte pendant `indispo` ms */
+      var r = gc0.apply(this, arguments); if (r && /^webgl|^experimental-webgl/.test(String(t))) this.__piGL = 1; return r; };
     ['toDataURL', 'toBlob'].forEach(function (m) { var o = HTMLCanvasElement.prototype[m]; HTMLCanvasElement.prototype[m] = function () { if (estGL(this)) { S.autres++; attendre(fin, m); } return o.apply(this, arguments); }; });
     var d0 = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (src) { if (estGL(src)) { S.autres++; attendre(fin, 'drawImage(toile 3D)'); } return d0.apply(this, arguments); };
   } catch (e) {}
   /* le film d'intro est une toile 2D : sur l'iPhone elle passe par la même puce (les 11,3 s de trous du film de b-froid-detail sont hors de tout appel WebGL) — une image qui dessine en 2D compte aussi */
   try { var C2 = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (C2) ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'putImageData', 'fillText', 'strokeText'].forEach(function (m) { var o = C2[m]; if (!o) return; C2[m] = function () { dessine = true; return o.apply(this, arguments); }; }); } catch (e) {}
+  /* (lot 2) `perte` : une coupure provoquée `perte` secondes après l'ouverture de la PREMIÈRE page (iOS reprend la puce : mémoire, autre app) */
+  S.perdre = perdre; if (O.perte > 0) { var deja = 0; try { deja = +sessionStorage.getItem('bancPertes') || 0; } catch (e) {} if (!deja) setTimeout(perdre, O.perte * 1000); }
   /* présenter une image dessinée pendant que la puce compile : `present` ms de plus (une fois par image) */
   if (PRESENT > 0) { var raf0 = window.requestAnimationFrame;
     window.requestAnimationFrame = function (f) { return raf0.call(window, function (t) { try { return f(t); } finally { if (dessine) { dessine = false; var n = pn(); if (!perdu && n < fin) { var c = Math.min(fin, n + PRESENT); while (pn() < c) {} S.presentMs += pn() - n; S.presentN++; } } } }); }; }
@@ -132,7 +138,7 @@ module.exports = function puceIphone(o) {
 };
 module.exports.phases = function (o) { return '(' + PHASES.toString() + ')(' + JSON.stringify(o || {}) + ');'; };
 module.exports.resume = resume;
-module.exports.options = function (A) { /* les options de ligne de commande communes aux bancs : --iphone 1 [--lien 350] [--mode pessimiste|hasard] [--uni 30] [--present 50] [--proba 0.0001] [--probauni 0.03] [--graine 161] [--lecture file|programme] [--tex 0] */
+module.exports.options = function (A) { /* les options de ligne de commande communes aux bancs : --iphone 1 [--lien 350] [--mode pessimiste|hasard] [--uni 30] [--present 50] [--proba 0.0001] [--probauni 0.03] [--graine 161] [--lecture file|programme] [--tex 0] [--perte s] [--indispo ms] */
   const o = {}; if (A.lien !== undefined) o.lien = +A.lien; if (A.mode) o.mode = A.mode; if (A.uni !== undefined) o.uni = +A.uni; if (A.present !== undefined) o.present = +A.present;
-  if (A.proba !== undefined) o.q = +A.proba; if (A.probauni !== undefined) o.qu = +A.probauni; if (A.graine !== undefined) o.graine = +A.graine; if (A.lecture) o.lecture = A.lecture; if (A.tex !== undefined) o.tex = +A.tex; if (A.coupe !== undefined) o.coupe = +A.coupe; return o;
+  if (A.proba !== undefined) o.q = +A.proba; if (A.probauni !== undefined) o.qu = +A.probauni; if (A.graine !== undefined) o.graine = +A.graine; if (A.lecture) o.lecture = A.lecture; if (A.tex !== undefined) o.tex = +A.tex; if (A.coupe !== undefined) o.coupe = +A.coupe; if (A.perte !== undefined) o.perte = +A.perte; if (A.indispo !== undefined) o.indispo = +A.indispo; return o;
 };
