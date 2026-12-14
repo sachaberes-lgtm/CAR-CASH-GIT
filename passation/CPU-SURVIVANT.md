@@ -53,3 +53,22 @@ Lecture du code (`maps/nuages-vitrail.js`, `cotonInit`, `cotonTick`, `updateClou
 Ce qui resterait de plus sûr pour la suite : (1) le lot v8 décrit ci-dessus, en commençant par les bancs de route LOINTAINS seulement (pas de « dedans » possible,
 pas de LOD qui bouge) ; (2) mesurer d'abord combien des 30 v8 sont lointains (`dbgAppels` + un compte par distance) pour savoir si ça vaut le chantier.
 Pas de montée de `sw.js` : aucun octet du jeu n'a changé dans cette vague.
+
+## Vague 3 — le lot des nuages v8 lointains (14/12, 60 min) : MESURÉ, rien livré dans le jeu
+Banc : `banc-perf-multi.cjs --lent=4 --frise=26 --appels=18` (Survivant, 7 bots, `?tel=1`, carte nuages), avec deux options neuves du banc :
+`--sonde=f.js` (un script évalué à l'image des appels, rendu dans `res.sonde`) et `--chaque=f.js` (évalué chaque seconde). Le banc efface maintenant son
+profil Chrome en sortant. Sondes : `dbgScene()` → chaque maillage `nuages v8` (champ, distance / rayon, LOD `u.lod`, échelle du groupe, matière, enfants).
+**1. Le compte (image 18, après GO).** 18 nuages v8 dans la scène, **15 dans le champ, chacun avec sa PEAU** (enfant `nuSkinGeo`, renderOrder 1) :
+les 30 appels = 15 corps + 15 peaux. **14 des 15 sont lointains et stables** (plus de 3 rayons de la caméra, échelle 1, matière solo, surface finie,
+LOD léger à plus de 2× de son seuil de bascule) : 11 bancs de route, 3 coussins/tours. 1 seul est en LOD fin, de près.
+**2. Le gain MAXIMAL (sans les souder : ces 14 nuages CACHÉS par le banc, `--chaque`).** Appels « nuages v8 » 30 → 2 (−28, triangles −60 k).
+Script par image (×4) : avant GO 13,3 → 15,0 ms ; après GO 25,9 → 24,0 ms. **Écart dans le bruit du Mac partagé, dans les deux sens** :
+supprimer complètement ces 28 appels ne se mesure pas. Ordre de grandeur attendu : ≈ 0,05 ms par appel à ×4 → ≈ 1,4 ms/image à ×4 (≈ 0,35 ms sans ralenti).
+**3. Pourquoi l'image ne peut pas être la même avec un lot.** `nuage8Solo` est **transparente** (`transparent:true`, bords à alpha < 1 : la frange
+`pow(fr,6)·0,45`, la vapeur qui s'effiloche, `uFondu`) et, contrairement au coton (`NUAGE8_INST` + trame : opaque en pratique), elle MÉLANGE.
+three trie donc chaque nuage du plus loin au plus près, intercalé avec les lots de coton et les autres transparents. Un lot = un seul rang dans ce tri :
+partout où la frange d'un nuage lointain recouvre un autre nuage (v8 ou coton), l'ordre de mélange change → pixels différents. S'y ajoutent le shader
+(position locale du bouillonnement, taille de cellule de vapeur `length(modelMatrix[0])`, dérive x/z de chaque groupe à chaque image → attributs et
+tableau d'uniformes à injecter) et la perte du tri au cône (les nuages hors champ seraient dessinés).
+**Décision : rien dans le jeu** (pas de `?sans=nuagesmoins`, pas de v1751). Ni exact, ni mesurable même au gain maximal. Si un jour le CPU de l'iPhone
+l'exige : commencer par la PEAU (15 appels, renderOrder 1) qui suit le même nuage, et mesurer sur le vrai téléphone, pas sur le Mac.
