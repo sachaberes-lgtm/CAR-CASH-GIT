@@ -55,7 +55,7 @@ const attendre=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }
      voulus mettent la caisse montrée à 1,8-3,5 m de la trace au p95 (MESURÉ : défaut 3,16 m, ?ecartbots=0 2,40 m, avec ?sans=horspiste,allocmulti,filetraf 3,53 m : les
      optimisations du soir n'y sont pour rien) ; ?present=0&ecartbots=0 : p95 0,41 m. Le seuil de 1,5 m (10/12) jugeait le rejeu de la trace, pas la prolongation : le
      témoin la montre donc à l'ancienne. La justesse de l'affichage au présent se mesure dans clients-reels.cjs (M22) ; --vivants garde l'affichage du jeu (seuil 3 m). */
-  const c=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:'ws://127.0.0.1:'+S.port,nom:'TEMOIN',ips:30,cible:0,palier:PALIER,query:VIVANTS?'':'&present=0&ecartbots=0'})],{stdio:['ignore','ignore','pipe','ipc']});
+  const c=fork(path.join(__dirname,'client-reel.cjs'),[JSON.stringify({url:'ws://127.0.0.1:'+S.port,nom:'TEMOIN',ips:30,cible:0,palier:PALIER,query:(VIVANTS?'':'&present=0&ecartbots=0')+arg('query','')}) /* (14/12) --query '&sans=x' : comparer un interrupteur */],{stdio:['ignore','ignore','pipe','ipc']});
   try{ os.setPriority(c.pid,os.constants.priority.PRIORITY_BELOW_NORMAL); }catch(e){}
   let err=''; c.stderr.on('data',function(d){ err+=d; }); c.on('error',function(){});
   const vus={},attente={};

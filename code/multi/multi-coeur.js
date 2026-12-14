@@ -534,7 +534,7 @@ MULTI.montrer=function(t){
         if(MUO_LISSES&&nv.cap)nv.cap=Math.min(MULTI.PROLONGE,Math.max(0,t-L.ts)+MULTI.PROLONGE_CHUTE+1000/MULTI.HZ); /* une pose perdue (2 %) ne la fige pas non plus */
         nv.a=null;
         if(MUO_BACC&&nv.k&&n>2){ const Q=B[n-3],d1=(P.ts-Q.ts)/1000;
-          if(Q.e[0]===e[0]&&d1>.02&&d1<.4){ const g=2/(d1+d),a9=[(vx-(P.e[2]-Q.e[2])/d1)*g,(vy-(P.e[3]-Q.e[3])/d1)*g,(vz-(P.e[4]-Q.e[4])/d1)*g],m9=Math.hypot(a9[0],a9[1],a9[2]);
+          if(Q.e[0]===e[0]&&d1>.02&&d1<.4&&(!MUO_ATTER||(!Q.e[10]===!e[10]&&!P.e[10]===!e[10]))){ /* (botsatterrit) pas d'accélération à cheval sur un décollage ou un atterrissage */ const g=2/(d1+d),a9=[(vx-(P.e[2]-Q.e[2])/d1)*g,(vy-(P.e[3]-Q.e[3])/d1)*g,(vz-(P.e[4]-Q.e[4])/d1)*g],m9=Math.hypot(a9[0],a9[1],a9[2]);
             if(m9<MULTI.ACC_MAX*4){ const r9=m9>MULTI.ACC_MAX?MULTI.ACC_MAX/m9:1; a9[0]*=r9; a9[1]*=r9; a9[2]*=r9; nv.a=a9; nv.vx=vx+a9[0]*d/2; nv.vy=vy+a9[1]*d/2; nv.vz=vz+a9[2]*d/2; } } }
         /* la continuité : là où l'ancienne trajectoire (et son écart pas encore fondu) mettait la caisse À CETTE IMAGE, la nouvelle la met aussi */
         if(A.traj&&A.disp){
@@ -550,6 +550,17 @@ MULTI.montrer=function(t){
       const R=A.traj,h=MULTI.prolonge(R,t);
       A.err[0]*=f; A.err[1]*=f; A.err[2]*=f;
       let x=MULTI.trajP(R,h,0)+A.err[0],y=MULTI.trajP(R,h,1)+A.err[1],w=MULTI.trajP(R,h,2)+A.err[2]; /* trajP : tout droit quand R.a est nul (sans botslisses), comme avant */
+      /* (14/12/2026, bots-saccades vague 3 : botsatterrit) PAS SOUS LA ROUTE À L'ATTERRISSAGE. Un rival qui plonge (jusqu'à −120 m/s, mesuré au banc) était prolongé
+         8 à 13 m SOUS la dalle avant que la pose de l'atterrissage arrive (elle a ~85 ms de retard) ; l'écart dépassait SAUT : place et orientation recalées
+         d'un coup (+8 m, 20 à 36°). Maintenant, en vol et en descente, si sa DERNIÈRE pose était sur ou au-dessus de la dalle la plus proche (dalleProche, celle de
+         l'atterrissage du joueur) et que la place prolongée passe dessous, à l'aplomb du bitume, elle est remontée à la hauteur de cette pose (au plus sur la dalle) ; aussi juste après l'atterrissage.
+         Et l'accélération ne se calcule plus à cheval sur un décollage ou un atterrissage. `?sans=botsatterrit` : comme avant. */
+      if(MUO_ATTER&&R.vy<-3){ /* en vol, ET juste après l'atterrissage : la 1re pose posée garde la vitesse du piqué (calculée à cheval), elle replongeait sous la route */
+        const i9=dalleProche(x,y,w,1,2500,A._bi9!=null?A._bi9:-1); A._bi9=i9>=0?i9:null;
+        if(i9>=0){ const p9=pts[i9],n9=Nn[i9],t9=T[i9],dx=x-p9.x,dy=y-p9.y,dz=w-p9.z,h9=dx*n9.x+dy*n9.y+dz*n9.z,g9=dx*t9.x+dy*t9.y+dz*t9.z; /* B (les binormales) est caché ici par le tampon : l'écart de côté se tire de T et Nn */
+          const hL9=(R.x-p9.x)*n9.x+(R.y-p9.y)*n9.y+(R.z-p9.z)*n9.z,b9=Math.min(0,hL9); /* b9 : le plancher = la hauteur de sa dernière pose sur la dalle, au plus 0 */
+          if(hL9>-.5&&h9<b9-.3&&h9>-THICK-30&&dx*dx+dy*dy+dz*dz-h9*h9-g9*g9<(ROAD_HALF+1.5)*(ROAD_HALF+1.5)){ const k9=b9-h9; x+=n9.x*k9; y+=n9.y*k9; w+=n9.z*k9; MULTI.mes.poses9=(MULTI.mes.poses9|0)+1; } }
+      }
       /* (12/12 soir, Sacha : « toujours des problèmes de collision ») LES BOTS NE SE ROULENT PLUS DESSUS. Un bot rejoue une course enregistrée SEUL : deux bots
          sur la même ligne passaient l'un à travers l'autre. À l'affichage, un bot au sol qui chevauche une voiture déjà posée à cette image s'écarte de côté
          (au plus ECART_MAX, en douceur), puis revient sur sa ligne. Les chocs se jugent sur cette place montrée (A.aff) : ce qu'on voit reste ce qui touche. */
@@ -637,7 +648,7 @@ MULTI.montrerPasse=function(t){
    L'heure des poses ENVOYÉES ne change pas. Deux autres morceaux, dans MULTI.montrer : la trajectoire prolongée avec l'accélération des trois dernières
    poses (`?sans=botsacc` la retire seule), et la borne de prolongation en vol comptée depuis l'arrivée de la pose. Mesures : passation/BOTS-SACCADES.md.
    `?sans=botslisses` : tout comme avant. */
-const MUO_LISSES=!/[?&]sans=[^&]*botslisses/.test(location.search),MUO_BACC=MUO_LISSES&&!/[?&]sans=[^&]*botsacc/.test(location.search); /* sous-interrupteur : `?sans=botsacc` = sans l'accélération (le reste de botslisses gardé) */
+const MUO_ATTER=!/[?&]sans=[^&]*botsatterrit/.test(location.search),MUO_LISSES=!/[?&]sans=[^&]*botslisses/.test(location.search),MUO_BACC=MUO_LISSES&&!/[?&]sans=[^&]*botsacc/.test(location.search); /* sous-interrupteur : `?sans=botsacc` = sans l'accélération (le reste de botslisses gardé) */
 MULTI.heureImage=function(t){
   if(!MUO_LISSES||!(last>0)||performance.now()-(MULTI._imgLoop||0)>20){ MULTI._ecI=null; return t; }
   const ec=t-last;
@@ -663,7 +674,7 @@ MULTI.image=function(){
     MULTI._envoiA=t; if(MUO_ALLOC){ const o9=MULTI._etatO||(MULTI._etatO={t:'etat',ts:0,e:new Array(12)}); o9.ts=Math.round(t); MULTI.pose(o9.e); MULTI.dire(o9); } else MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); /* l'état envoyé est réutilisé (dire l'écrit tout de suite, ne garde jamais un 'etat') */ MULTI.mes.envoyes++;
   }
   MULTI._tA=MULTI.heureImage(t); MULTI.montrer(MULTI._tA);
-  if(MULTI._rel&&MULTI._rel.l.length<MULTI._rel.n){ const r9=[Math.round(last*10)/10,t,camera.position.x,camera.position.y,camera.position.z]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vu&&A.maille){ r9.push(id,A.maille.position.x,A.maille.position.y,A.maille.position.z); const R9=A.traj,L9=A.tampon[A.tampon.length-1]; if(R9&&MULTI._rel.x.length<40000)MULTI._rel.x.push([MULTI._rel.l.length,id,Math.round(MULTI._tA-R9.ts),R9.cap|0,R9.k?1:0,L9?L9.ts:0,L9&&L9.e[10]?1:0,A.tampon.length]); } } MULTI._rel.l.push(r9); } /* (14/12, bots-saccades) le relevé image par image : window.dbgBotsTrace */
+  if(MULTI._rel&&MULTI._rel.l.length<MULTI._rel.n){ const r9=[Math.round(last*10)/10,t,camera.position.x,camera.position.y,camera.position.z]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vu&&A.maille){ r9.push(id,A.maille.position.x,A.maille.position.y,A.maille.position.z); const R9=A.traj,L9=A.tampon[A.tampon.length-1]; if(R9&&MULTI._rel.x.length<40000)MULTI._rel.x.push([MULTI._rel.l.length,id,Math.round(MULTI._tA-R9.ts),R9.cap|0,R9.k?1:0,L9?L9.ts:0,L9&&L9.e[10]?1:0,A.tampon.length,A.maille.quaternion.x,A.maille.quaternion.y,A.maille.quaternion.z,A.maille.quaternion.w]); } } /* x[8..11] : l'orientation montrée (vague 3) */ MULTI._rel.l.push(r9); } /* (14/12, bots-saccades) le relevé image par image : window.dbgBotsTrace */
   { const dt9=MULTI._imgT?Math.max(0,Math.min(.1,(t-MULTI._imgT)/1000)):0; MULTI._imgT=t; try{ MULTI.aspirer(dt9); }catch(e){} }
 };
 /* ===== PAS DE PAUSE, ET LE SPECTATEUR (2026-12-12, Sacha : « oui » aux règles proposées) =====

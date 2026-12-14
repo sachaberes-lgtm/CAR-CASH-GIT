@@ -65,3 +65,30 @@ Sacha (relayé par la session « Optimisation ultime ») : « Non, enlève-les �
 
 Aucun changement du client n'est nécessaire. Tests (seuls) : `bots-traces` 17/17 et `--vivants` 16/16, `clients-reels --clients 3` 13/13 (M22 médiane
 0,28 m, p95 1,23 m, max 6,1 m), `contrat` 22/22. Non vérifié sur l'iPhone. ⚠ Le serveur publié (Render) ne change qu'une fois cette branche livrée.
+
+## Vague 3 (14/12, v1753) : l'orientation et la hauteur ; les rivaux passaient sous la route à l'atterrissage
+- Le relevé donne aussi l'orientation montrée (`dbgBotsTrace('x')`, x[8..11]) ; `outils/multi/saccades-rotation.cjs` mesure l'angle tourné et le pas en
+  hauteur d'une image à l'autre, AU SOL / EN VOL / À LA REPRISE (5 images de part et d'autre d'un passage vol → sol).
+- Cause trouvée : un rival en piqué (jusqu'à −120 m/s) était prolongé 8 à 13 m SOUS la dalle avant que la pose d'atterrissage arrive (~85 ms de retard) ;
+  puis la 1re pose posée gardait la vitesse du piqué, calculée à cheval sur l'atterrissage. L'écart dépassait SAUT (6 m) : place ET orientation
+  recalées d'un coup (+8 m, 20 à 36°).
+- Correctif `?sans=botsatterrit` (multi-coeur.js, dans MULTI.montrer) : une trajectoire qui descend ne passe plus sous la dalle la plus proche
+  (`dalleProche`, celle de l'atterrissage du joueur) si sa dernière pose était dessus ; l'accélération ne se calcule plus à cheval sur un décollage ou un
+  atterrissage. ⚠ Dans MULTI.montrer, `B` est le tampon local : il cache les binormales globales (l'écart de côté se tire de `T` et `Nn`).
+- ESSAYÉ ET RETIRÉ : prolonger la rotation 150 ms depuis l'arrivée de la pose au lieu de son heure (`botsrot`) : pas de gain net (rotation en vol p95 10,8 et
+  11° avec, 6,6 à 9,3° sans).
+- `passation/NOTE-VOL-CHUTE.md` (`e[10]=2` pour la chute perdue) : PAS fait. La borne de vol compte déjà depuis l'arrivée (vague 1) et ne fige plus rien
+  (0 à 1 arrêt par course) ; les bots enregistrés n'enverraient de toute façon que 1.
+
+| course | reprise : hauteur p95 / à-coups | reprise : rotation p95 | vol : rotation p95 | sol : rotation p95 | sauts de place / 1000 |
+|---|---|---|---|---|---|
+| avant (v1750) | 6,45 m / 18 | 31,1° | 9,3° | 1,6° | 3,4 |
+| `sans=botsatterrit` | 5,34 m / 38 | 24,0° | 7,2° | 1,8° | 6,3 |
+| après | 2,12 m / 11 | 22,8° | 7,3° | 1,6° | 0,5 |
+| après | 1,77 m / 3 | 23,0° | 9,1° | 1,7° | 0,7 |
+
+Reste : en vol, la rotation suit les figures avec ~7 à 9° d'écart au p95 (la cible saute à chaque pose quand une figure commence ou s'arrête) ;
+pas de correctif sûr trouvé dans le temps.
+Tests (seuls) : `bots-traces` 17/17 ; `clients-reels --clients 3` 13/13 (M22 médiane 0,24 m, p95 1,41 m) ; `bots-traces --vivants` 15/16, le contrôle
+« p95 sous 3 m » RATE AUSSI avec tout coupé (`--query '&sans=botslisses,botsatterrit'` : p95 7,0 m) : contrôle fragile d'une route à l'autre, pas ce changement.
+Médianes `--vivants` : 0,32–0,57 m après, 0,64–0,70 sans botsatterrit, 0,75 tout coupé. Nouvelle option du test : `--query '&sans=x'`.
