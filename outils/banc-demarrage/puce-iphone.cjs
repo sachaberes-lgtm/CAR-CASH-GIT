@@ -1,0 +1,138 @@
+// LA PUCE D'UN IPHONE, SIMULÉE (2026-12-14, demarrage-iphone-fable, lot 0 — passation/FABLE-GROSSE-SESSION.md, mesures : passation/AUDIT-DEMARRAGE-IPHONE.md).
+// L'ancien `--lien` de lancement-froid.cjs répondait « pas encore » SANS ATTENDRE à COMPLETION_STATUS_KHR : c'est faux sur l'iPhone (audit, P2 et P13), et les corrections
+// du 10/12 et du 13/12 ont été réglées sur ce banc sans pouvoir voir le problème. Ce modèle-ci est posé AVANT la 1re ligne du jeu (et de three.js) :
+//   · FILE UNIQUE : chaque programme lancé (linkProgram) occupe la puce `lien` ms, l'un après l'autre, tous contextes confondus (le second contexte passe par la même puce) ;
+//   · TOUTE lecture d'un programme attend la file — COMPLETION_STATUS_KHR (0x91B1) compris :
+//       COMPLETION_STATUS_KHR attend que la file soit vidée JUSQU'AU programme demandé, puis répond « fini » ;
+//       LINK_STATUS aussi (audit : lue juste après « fini », elle n'a jamais attendu — 46 lectures, 7 ms en tout) ;
+//       les autres lectures (journal, uniformes, attributs, emplacements) attendent TOUTE la file (`lecture:'file'`, le défaut pessimiste — audit P3 : une lecture d'uniformes a
+//       attendu 15 s alors que son programme était dit « fini » ; P9 : 29,2 s pour 11 getProgramInfoLog) ou seulement leur programme (`lecture:'programme'`) ;
+//   · les autres appels SYNCHRONES (readPixels, checkFramebufferStatus, getError, clientWaitSync, getBufferSubData, finish) attendent toute la file ;
+//   · après « fini », la PREMIÈRE lecture des uniformes ou des attributs d'un programme coûte encore `uni` ms (réglable) ;
+//   · un appel bloqué plus de `coupe` ms (15 000) perd le contexte : WEBGL_lose_context.loseContext() sur tous les contextes vus (iOS coupe la 3D de la page entière) ;
+//   · PRÉSENTER une image dessinée pendant que la file n'est pas vide coûte `present` ms (audit : b-froid-detail, film à 11,9 i/s avec 11,3 s de trous sur 11,6 HORS de tout
+//     appel du jeu — le fil n'attend aucune réponse, c'est la puce occupée qui rend les images en retard ; `sans=froid`, rien à compiler pendant le film : 38 i/s) ;
+//   · relevé (window.__PI) : chaque blocage de plus de 60 ms avec sa pile ENTIÈRE, le pire, le total, par appel ; le plus grand nombre de programmes en vol.
+// DEUX MODES. `pessimiste` (le critère) : toute question bloque. `hasard` (graine fixe) : comme sur l'iPhone, la plupart des questions répondent tout de suite et une sur
+// `1/q` attend (q = 0,0001 : l'audit compte 4 blocages sur 21 332 questions dans b-froid-detail, 9 sur 45 180 dans b-froid2) ; une lecture qui a besoin du programme attend
+// toujours au moins son programme ; la PREMIÈRE lecture des uniformes ou des attributs d'un programme attend une part de la file (tirée au sort) une fois sur `1/qu` (qu = 0,03 : l'audit compte
+// 1 lecture bloquée sur 34 dans b-chaud-detail, 2 ou 3 sur 7 dans b-froid2, presque toutes sur 11 dans b-froid-sansfroid ; 3 à 8 s d'attente, 15 s une fois).
+// ⚠ Ce mode est une ILLUSTRATION, calé à la main sur 19 passages : la part de hasard de l'iPhone n'est pas connue. Le critère est le mode pessimiste. ; les lectures suivantes du même programme n'attendent plus.
+// Ce que le modèle NE fait PAS : le temps de la puce pour dessiner, la chaleur, la mémoire. Les envois de textures : `tex` ms par mégapixel (0 = rien), pour le lot 5.
+// Usage : require('./puce-iphone.cjs')({lien:350,mode:'pessimiste',uni:30,present:50}) rend le JS à injecter (Page.addScriptToEvaluateOnNewDocument).
+'use strict';
+function MODELE(O) {
+  var pn = performance.now.bind(performance);
+  var D = O.lien, UNI = O.uni, PRESENT = O.present, COUPE = O.coupe, HASARD = O.mode === 'hasard', Q = O.q, QU = O.qu, TOUT = O.lecture !== 'programme', TEX = O.tex || 0;
+  var fin = 0;                    /* l'instant où la puce aura vidé sa file */
+  var F = new WeakMap();          /* programme → l'instant où il sera fini */
+  var U = new WeakSet();          /* programmes dont les uniformes / attributs ont déjà été lus une fois */
+  var CTX = [];                   /* les contextes vus (pour la coupure) */
+  var VOL = [];                   /* les instants de fin des programmes en vol (pour le relevé) */
+  var perdu = false, dessine = false;
+  var g = O.graine >>> 0; var alea = function () { g = (g + 0x6D2B79F5) >>> 0; var t = g; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  var S = window.__PI = { mode: O.mode, lien: D, uni: UNI, present: PRESENT, lecture: TOUT ? 'file' : 'programme', q: Q, graine: O.graine, n: 0, questions: 0, lectures: 0, autres: 0, nb: 0, ms: 0, pire: 0, pireQuoi: '', par: {}, blocs: [], enVolMax: 0, pertes: 0, presentMs: 0, presentN: 0, uniMs: 0, texMs: 0 };
+  try { Error.stackTraceLimit = 80; } catch (e) {}
+  var pile = function () { try { return String(new Error().stack).split('\n').slice(4, 70).map(function (l) { var m = /at (?:async )?(\S+) .*?:(\d+):\d+\)?$/.exec(l.trim()); return m ? m[1] + ':' + m[2] : l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '').slice(0, 70); }).join(' < '); } catch (e) { return ''; } };
+  var enVol = function (n) { var k = 0; for (var i = VOL.length - 1; i >= 0; i--) { if (VOL[i] > n) k++; else VOL.splice(i, 1); } return k; };
+  var perdre = function () { if (perdu) return; perdu = true; S.pertes++; try { sessionStorage.setItem('bancPertes', String((+sessionStorage.getItem('bancPertes') || 0) + 1)); } catch (e) {}
+    try { var L = JSON.parse(sessionStorage.getItem('bancPuces') || '[]'); L.push({ n: S.n, nb: S.nb, ms: Math.round(S.ms), pire: Math.round(S.pire), pireQuoi: S.pireQuoi, par: S.par, enVolMax: S.enVolMax, blocs: S.blocs.filter(function (b) { return b[1] > 1000; }).slice(-12) }); sessionStorage.setItem('bancPuces', JSON.stringify(L)); } catch (e) {} /* la page va se recharger : ses blocages sont gardés pour le relevé */
+    CTX.forEach(function (c) { try { var x = c.__piPerte || (c.__piPerte = c.getExtension('WEBGL_lose_context')); if (x) x.loseContext(); } catch (e) {} }); };
+  /* attendre jusqu'à l'instant `t` (fil bloqué) ; rend les ms attendus */
+  var attendre = function (t, quoi, plus) {
+    var n = pn(), cible = Math.max(t, n) + (plus || 0), coupe = false; if (perdu || cible <= n) return 0;
+    if (cible - n > COUPE) { cible = n + COUPE; coupe = true; }
+    while (pn() < cible) {}
+    var d = pn() - n; S.nb++; S.ms += d; S.par[quoi] = Math.round((S.par[quoi] || 0) + d);
+    if (d > S.pire) { S.pire = d; S.pireQuoi = quoi; }
+    if (d > 60 && S.blocs.length < 400) S.blocs.push([Math.round(n), Math.round(d), quoi, enVol(n), pile(), window.__BPph || '']);
+    if (coupe) perdre();
+    return d; };
+  var vu = function (c) { if (CTX.indexOf(c) < 0) CTX.push(c); };
+  [window.WebGL2RenderingContext, window.WebGLRenderingContext].forEach(function (C) {
+    if (!C) return; var P = C.prototype;
+    var l0 = P.linkProgram;
+    P.linkProgram = function (p) { vu(this); var r = l0.apply(this, arguments); var n = pn(); fin = Math.max(n, fin) + D; if (p) F.set(p, fin); VOL.push(fin); S.n++; var k = enVol(n); if (k > S.enVolMax) S.enVolMax = k; return r; };
+    var g0 = P.getProgramParameter;
+    P.getProgramParameter = function (p, k) {
+      vu(this); var f = p && F.get(p);
+      if (k === 0x91B1) { S.questions++;
+        if (f === undefined) return g0.apply(this, arguments);
+        if (HASARD && alea() >= Q) { if (pn() < f) return false; return g0.apply(this, arguments); }
+        attendre(f, 'COMPLETION_STATUS'); return g0.apply(this, arguments); }
+      S.lectures++;
+      if (f !== undefined) { var u = (k === 0x8B86 || k === 0x8B89) && !U.has(p); if (u) { U.add(p); S.uniMs += UNI; }
+        attendre(TOUT && k !== 0x8B82 && k !== 0x8B83 && k !== 0x8B80 && !(HASARD && !(u && alea() < QU)) ? (HASARD ? Math.max(f, pn() + (fin - pn()) * alea()) : Math.max(f, fin)) : f, k === 0x8B82 ? 'LINK_STATUS' : k === 0x8B86 ? 'uniformes' : k === 0x8B89 ? 'attributs' : 'getProgramParameter', u ? UNI : 0); }
+      return g0.apply(this, arguments); };
+    ['getProgramInfoLog', 'getActiveUniform', 'getActiveAttrib', 'getUniformLocation', 'getAttribLocation', 'getActiveUniformBlockName', 'getActiveUniformBlockParameter', 'getUniformBlockIndex', 'getUniformIndices', 'getActiveUniforms', 'getFragDataLocation', 'validateProgram'].forEach(function (m) {
+      var o = P[m]; if (!o) return;
+      P[m] = function (p) { vu(this); var f = p && F.get(p); if (f !== undefined) { S.lectures++; var u = m !== 'getProgramInfoLog' && m !== 'validateProgram' && !U.has(p); if (u) { U.add(p); S.uniMs += UNI; }
+          attendre(TOUT && !(HASARD && !(u && alea() < QU)) ? (HASARD ? Math.max(f, pn() + (fin - pn()) * alea()) : Math.max(f, fin)) : f, m, u ? UNI : 0); }
+        return o.apply(this, arguments); }; });
+    ['readPixels', 'checkFramebufferStatus', 'getError', 'clientWaitSync', 'getBufferSubData', 'finish', 'getSyncParameter'].forEach(function (m) {
+      var o = P[m]; if (!o) return;
+      P[m] = function () { vu(this); S.autres++; if (!(HASARD && alea() >= Q)) attendre(fin, m); return o.apply(this, arguments); }; });
+    ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'clear', 'blitFramebuffer'].forEach(function (m) {
+      var o = P[m]; if (!o) return; P[m] = function () { dessine = true; return o.apply(this, arguments); }; });
+    if (TEX) ['texImage2D', 'texSubImage2D'].forEach(function (m) { var o = P[m]; if (!o) return;
+      P[m] = function () { var a = arguments, s = a[a.length - 1], w = 0, h = 0; try { if (s && (s.width || s.videoWidth)) { w = s.naturalWidth || s.videoWidth || s.width; h = s.naturalHeight || s.videoHeight || s.height; } else if (typeof a[3] === 'number' && typeof a[4] === 'number' && a.length >= 9) { w = a[3]; h = a[4]; } } catch (e) {}
+        var d = w * h / 1e6 * TEX; if (d > 1) { S.texMs += d; attendre(pn(), m, d); } return o.apply(this, arguments); }; });
+  });
+  /* une PHOTO de la toile 3D (toDataURL, toBlob, drawImage de la toile WebGL dans une toile 2D) relit la puce : elle attend la file, comme readPixels */
+  try { var estGL = function (c) { try { return !!(c && c.tagName === 'CANVAS' && c.__piGL); } catch (e) { return false; } };
+    var gc0 = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { var r = gc0.apply(this, arguments); if (r && /^webgl|^experimental-webgl/.test(String(t))) this.__piGL = 1; return r; };
+    ['toDataURL', 'toBlob'].forEach(function (m) { var o = HTMLCanvasElement.prototype[m]; HTMLCanvasElement.prototype[m] = function () { if (estGL(this)) { S.autres++; attendre(fin, m); } return o.apply(this, arguments); }; });
+    var d0 = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (src) { if (estGL(src)) { S.autres++; attendre(fin, 'drawImage(toile 3D)'); } return d0.apply(this, arguments); };
+  } catch (e) {}
+  /* le film d'intro est une toile 2D : sur l'iPhone elle passe par la même puce (les 11,3 s de trous du film de b-froid-detail sont hors de tout appel WebGL) — une image qui dessine en 2D compte aussi */
+  try { var C2 = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (C2) ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'putImageData', 'fillText', 'strokeText'].forEach(function (m) { var o = C2[m]; if (!o) return; C2[m] = function () { dessine = true; return o.apply(this, arguments); }; }); } catch (e) {}
+  /* présenter une image dessinée pendant que la puce compile : `present` ms de plus (une fois par image) */
+  if (PRESENT > 0) { var raf0 = window.requestAnimationFrame;
+    window.requestAnimationFrame = function (f) { return raf0.call(window, function (t) { try { return f(t); } finally { if (dessine) { dessine = false; var n = pn(); if (!perdu && n < fin) { var c = Math.min(fin, n + PRESENT); while (pn() < c) {} S.presentMs += pn() - n; S.presentN++; } } } }); }; }
+}
+/* LES PHASES, comme la sonde du vrai iPhone (outils/banc-iphone-demarrage/sonde.js) : serpent → film → boule → menu, puis pour le Survivant (`multi`) salle (ouvert, la course pas partie) → depart (le décompte et les
+   8 premières secondes de la course) → course. Pour chacune : le nombre d'images, la durée, le pire trou, l'histogramme ≤20/36/52/110/300/+ ms. La boule est touchée 0,6 s après qu'elle est prête.
+   Tout est gardé d'une page à l'autre (sessionStorage) : une coupure du contexte recharge la page. window.__BP ; la phase en cours : window.__BPph. */
+function PHASES(O) {
+  var pn = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window);
+  var G = null; try { G = JSON.parse(sessionStorage.getItem('bancPhases') || 'null'); } catch (e) {}
+  if (!G) G = { t0: Date.now(), pages: 0, ev: [], H: {}, trous: [], progs: {} }; G.pages++;
+  var abs = function () { return Date.now() - G.t0; }, garde = function () { try { sessionStorage.setItem('bancPhases', JSON.stringify(G)); } catch (e) {} };
+  window.__BP = G; G.ev.push([abs(), 'page ' + G.pages]); garde();
+  var rev = 0, tPart = 0; document.addEventListener('cc:revele', function () { rev = 1; });
+  var jeu = function () { if (!O.multi) return ''; try { var m = window.dbgMulti && window.dbgMulti(); if (m && m.on) { var e = m.phase || ''; if (m.jeu && m.jeu.fini && tPart) return 'fin'; if (e === 'course') { if (!tPart) tPart = pn(); return pn() - tPart < 8000 ? 'depart' : 'course'; } return e === 'decompte' ? 'depart' : 'salle'; } /* salle : le Survivant ouvert (attente, chargement) · depart : le décompte et les 8 premières secondes de course */ } catch (e) {} return ''; };
+  var phase = function () { if (!document.body) return 'page'; if (rev) return jeu() || 'menu'; var I = window.__ccIntroAuto; if (!I) return 'script'; if (!I.lance()) return 'serpent'; if (!I.pret()) return 'film'; return I.fini() ? (jeu() || 'menu') : 'boule'; };
+  var ph = '', l = pn(), pretA = 0;
+  (function tour() { var n = pn(), d = n - l; l = n; var p = phase();
+    if (p !== ph) { G.ev.push([abs(), ph + ' → ' + p]); G.progs[p] = (window.__PI && window.__PI.n) | 0; ph = p; window.__BPph = p; garde(); }
+    var h = G.H[p] || (G.H[p] = { n: 0, ms: 0, i: [0, 0, 0, 0, 0, 0], pire: 0 }); h.n++; h.ms += d; h.i[d <= 20 ? 0 : d <= 36 ? 1 : d <= 52 ? 2 : d <= 110 ? 3 : d <= 300 ? 4 : 5]++; if (d > h.pire) h.pire = d;
+    if (d > 150 && G.trous.length < 400) { G.trous.push([abs() - Math.round(d), Math.round(d), p]); garde(); }
+    raf(tour); })();
+  setInterval(function () { try { var I = window.__ccIntroAuto, n = pn(); if (I && I.pret() && !I.fini()) { if (!pretA) pretA = n; else if (n - pretA > 600) I.tapBoule(); }
+      if (O.multi) { var m = window.dbgMulti && window.dbgMulti(); if (m && m.on && m.jeu && m.jeu.parti && !m.jeu.fini) { try { window.dbgImmortel(true); } catch (e) {} if (m.jeu.mode === 'drive' || m.jeu.mode === 'fly') try { window.dbgAuto(true, 0, { vol: true, nit: 2 }); } catch (e) {} } }
+      garde(); } catch (e) {} }, 300);
+}
+/* le résumé commun : I = window.__PI de la dernière page, P = window.__BP, AV = les pages d'avant une coupure (sessionStorage.bancPuces), pertes = sessionStorage.bancPertes */
+function resume(I, P, AV, pertes) {
+  for (const a of AV || []) { if (a.pire > I.pire) { I.pire = a.pire; I.pireQuoi = a.pireQuoi; } I.nb += a.nb; I.ms += a.ms; for (const k in a.par) I.par[k] = (I.par[k] || 0) + a.par[k]; I.enVolMax = Math.max(I.enVolMax, a.enVolMax); }
+  const quand = k => { const e = P.ev.filter(x => x[1].endsWith('→ ' + k)); return e.length ? +(e[e.length - 1][0] / 1000).toFixed(1) : null; }, H = P.H, ips = k => H[k] && H[k].ms > 500 ? +(H[k].n * 1000 / H[k].ms).toFixed(1) : null;
+  const pire = k => H[k] ? Math.round(H[k].pire) : 0, K = Object.keys(H).filter(k => k !== 'script' && k !== 'page');
+  const r = { film_s: quand('film'), boule_s: quand('boule'), menu_s: quand('menu'), pages: P.pages, coupures: pertes | 0,
+    pireGel_ms: Math.max(0, ...K.map(pire)), pireGel: {}, ips: {}, filmGelsPlus150: P.trous.filter(x => x[2] === 'film').length,
+    pireAppel_ms: Math.round(I.pire), pireAppel: I.pireQuoi, appelsBloques: I.nb, bloque_s: +(I.ms / 1000).toFixed(1), par: I.par, enVolMax: I.enVolMax,
+    programmes: { avantFilm: P.progs.film, avantBoule: P.progs.boule, avantMenu: P.progs.menu, fin: I.n } };
+  for (const k of K) { r.pireGel[k] = pire(k); r.ips[k] = ips(k); }
+  if (H.salle || H.depart || H.course) { r.salle_s = quand('salle'); r.depart_s = quand('depart'); r.course_s = quand('course'); r.programmes.avantSalle = P.progs.salle; r.programmes.avantDepart = P.progs.depart; r.programmes.avantCourse = P.progs.course;
+    const pa = {}; for (const b of I.blocs || []) { const k = b[5] || '?'; if (!pa[k] || b[1] > pa[k]) pa[k] = b[1]; } r.pireAppelParPhase = pa; }
+  return r;
+}
+module.exports = function puceIphone(o) {
+  const O = Object.assign({ lien: 350, mode: 'pessimiste', uni: 30, present: 50, coupe: 15000, q: 0.0001, qu: 0.03, graine: 161, lecture: 'file', tex: 0 }, o || {});
+  return '(' + MODELE.toString() + ')(' + JSON.stringify(O) + ');';
+};
+module.exports.phases = function (o) { return '(' + PHASES.toString() + ')(' + JSON.stringify(o || {}) + ');'; };
+module.exports.resume = resume;
+module.exports.options = function (A) { /* les options de ligne de commande communes aux bancs : --iphone 1 [--lien 350] [--mode pessimiste|hasard] [--uni 30] [--present 50] [--proba 0.0001] [--probauni 0.03] [--graine 161] [--lecture file|programme] [--tex 0] */
+  const o = {}; if (A.lien !== undefined) o.lien = +A.lien; if (A.mode) o.mode = A.mode; if (A.uni !== undefined) o.uni = +A.uni; if (A.present !== undefined) o.present = +A.present;
+  if (A.proba !== undefined) o.q = +A.proba; if (A.probauni !== undefined) o.qu = +A.probauni; if (A.graine !== undefined) o.graine = +A.graine; if (A.lecture) o.lecture = A.lecture; if (A.tex !== undefined) o.tex = +A.tex; if (A.coupe !== undefined) o.coupe = +A.coupe; return o;
+};

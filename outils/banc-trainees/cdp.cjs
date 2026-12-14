@@ -23,7 +23,9 @@ function portLibre(port) { /* (2026-11-07) Windows : netstat ; ailleurs lsof */
 
 const CHROME = process.env.CHROME || (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'); /* (2026-11-07) Windows aussi */
 async function lanceChrome(port, prof, w, h) {
-  const ch = cp.spawn(CHROME, ['--headless=new', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []), '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run',
+  /* (2026-12-14, demarrage-iphone-fable) Windows : `--ignore-gpu-blocklist` — sur un PC dont la carte est en liste noire (vieux pilote), Chrome sans fenêtre refuse WebGL (« Error creating WebGL context ») et le banc ne mesure rien.
+     `CHROME_OPTIONS="--a --b"` : des options en plus. */
+  const ch = cp.spawn(CHROME, ['--headless=new', ...(process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : []), ...(process.env.CHROME_OPTIONS ? process.env.CHROME_OPTIONS.split(/\s+/).filter(Boolean) : []), '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run',
     '--remote-debugging-port=' + port, '--user-data-dir=' + prof, `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore', detached: true });
   for (let i = 0; i < 240; i++) {
     await new Promise(r => setTimeout(r, 500));
