@@ -1,13 +1,13 @@
 # Le récit de la sélection naturelle des bots
 
-*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 15/12/2026 à 22 h 00.*
+*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 16/12/2026 à 00 h 00.*
 
 Les mots : le **palier** dit jusqu'où un pilote va dans une course ; l'**écart aux joueurs** dit à quel point il conduit autrement que les vrais joueurs (0 = comme eux) ; la **note F** = palier − 4 × écart décide qui reste. Le **témoin** est le pilote de départ, écrit à la main, jamais modifié. Le **champion** est le meilleur pilote prouvé sur des courses neuves ; au début, c'est le témoin. Le **coffre** : 40 courses qui ne servent jamais à l'entraînement, le seul vrai juge. Le **meneur** est le mieux noté des autres ; il tente parfois un **sacre** (rejouer contre le champion sur des courses neuves). Un **immigré** est une copie très changée du champion, ajoutée pour garder de la variété. Une **nouvelle époque** commence quand le jeu ou le bot change : les notes repartent de zéro et le champion doit se **revalider** face au témoin.
 
 ## Où on en est
 
-1. **404 générations finies** depuis le 28/11/2026 à 00 h 46 (17 jours et 20 h) ; phase C, 3e époque.
-2. 2 438 pilotes sont nés (dont 20 au départ), 2 418 ont été renvoyés, 20 vivent.
+1. **404 générations finies** depuis le 28/11/2026 à 00 h 46 (17 jours et 20 h) ; phase C, 3e époque ; la génération 404 est en cours.
+2. 2 444 pilotes sont nés (dont 20 au départ), 2 418 ont été renvoyés, 26 vivent.
 3. Le champion en titre est **`41253822`**, sacré à la génération 401 (palier 12,67, écart aux joueurs 1,50, note F 14,1, 84 courses).
 4. Le meneur de la dernière génération (le mieux noté après le champion) est `b5abc1ef` : palier 13,19, écart aux joueurs 1,41, note F 14,4, 132 courses.
 5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 6,96, écart aux joueurs 0,68, note F 9,4, 3900 courses.
@@ -2395,4 +2395,8 @@ Avant elle, 7 h 59 sans génération (arrêt, veille ou coupure). 6 naissances (
 6 naissances (1 immigré, 1 croisement, 4 mutations). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `7401198b` (raccCartes_grotte = 1, raccJumeau_grotte = 1). 6 renvois : les notes F les plus basses. Le meneur est `b5abc1ef` : palier 13,19, écart aux joueurs 1,41, note F 14,4, 132 courses. 312 courses jouées en 1 h 13.
 
 - Greffe : `7401198b` est né du champion `41253822`, copié tel quel, avec raccCartes_grotte = 1, raccJumeau_grotte = 1 (rien d'autre ne change).
+
+### Génération 404 — en cours
+
+6 naissances (1 immigré, 5 mutations). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `8bb5a7c6` (raccCartes_canyon = 1, raccJumeau_canyon = 1). Les courses sont en train de se jouer.
 
