@@ -153,10 +153,10 @@ function cryptoTick(dt,sim){
   const d=sim?dt:0,cam=camera.position;CRYPTO.uT.value+=d;const t=CRYPTO.uT.value;CRYPTO.uSun.value.copy(SUN_DIR);CRYPTO.uNuit.value=LVL.nuit||0;
   // la lune ₿
   {const L9=CRYPTO.lune;L9.visible=true;L9.position.copy(cam).addScaledVector(MOON_DIR,5200);L9.scale.setScalar(5200*.16);L9.material.rotation=Math.sin(t*.25)*.12;}
-  // les pièces géantes : elles tournent, elles flottent ; la traverser en vol = JACKPOT
+  // les pièces géantes : elles tournent, elles flottent ; la traverser en vol = 777
   if(CRYPTO.pieces){const im=CRYPTO.pieces,M4=CRYPTO.m4,q=CRYPTO.q,s=CRYPTO.s,pp=CRYPTO.v1,cp=carGroup.position;
     for(let k=0;k<CRYPTO.pInfo.length;k++){const p=CRYPTO.pInfo[k];p.a+=p.w*d;q.setFromAxisAngle(CRYPTO.ax,p.a);pp.set(p.x,p.y+Math.sin(t*.7+p.ph)*4,p.z);s.setScalar(p.r);M4.compose(pp,q,s);im.setMatrixAt(k,M4);
-      if(p.cd>0)p.cd-=d;else if(sim&&mode==='fall'&&cp.distanceToSquared(pp)<p.r*p.r*.8){p.cd=8;cryptoJackpot(pp);}}
+      if(p.cd>0)p.cd-=d;else if(sim&&mode==='fall'&&cp.distanceToSquared(pp)<p.r*p.r*.8){p.cd=8;cryptoSept(pp);}}
     im.instanceMatrix.needsUpdate=true;}
   if(CRYPTO.diam){const im=CRYPTO.diam,M4=CRYPTO.m4,q=CRYPTO.q,s=CRYPTO.s,pp=CRYPTO.v1;
     for(let k=0;k<CRYPTO.dInfo.length;k++){const p=CRYPTO.dInfo[k];p.a+=p.w*d;q.setFromAxisAngle(CRYPTO.ax,p.a);pp.set(p.x,p.y+Math.sin(t*.9+p.ph)*3,p.z);s.setScalar(p.r);M4.compose(pp,q,s);im.setMatrixAt(k,M4);}
@@ -173,9 +173,9 @@ function cryptoTick(dt,sim){
     CRYPTO.feuT-=d*(DZ9?DZ9.feu:1);if(CRYPTO.feuT<=0){CRYPTO.feuT=1.6+Math.random()*2.6;cryptoFeuDevant();}
     CRYPTO.ath.t-=d;if(CRYPTO.ath.t<=0&&mode!=='boom'){CRYPTO.ath.t=32+Math.random()*14;cryptoAth();}}
 }
-function cryptoJackpot(p){ // traverser une pièce ₿ géante en vol
-  try{chaineAura('JACKPOT',160);}catch(e){}
-  try{popTexte(TR('JACKPOT !'),'#ffd75e',2);}catch(e){}
+function cryptoSept(p){ // traverser une pièce ₿ géante en vol
+  try{chaineAura('777',160);}catch(e){}
+  try{popTexte(TR('777 !'),'#ffd75e',2);}catch(e){}
   plaSurge(3.5);try{cryptoFeu(p.x,p.y+20,p.z);}catch(e){}
   try{if(SONV2)sfx('argent.palier');}catch(e){}
 }

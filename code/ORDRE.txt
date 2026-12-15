@@ -26,7 +26,7 @@ css/ux-nitro-aura.css                # uxPasse, nitroEclair, auraJauge, passeMob
 css/figures.css                      # pagesPixel, figuresV2, figuresHud
 css/fil.css                          # le fil : la pastille unique des annonces de course
 css/ecole.css                        # ecoleV3 (l'auto-école plein écran : le calque #ecole, le permis #ecPermis), #figGl, sansCarriere
-css/final-spin.css                   # finalSpin (la machine à sous de fin)
+css/final-spin.css                   # finalSpin (la machine du FINAL SPIN de fin)
 css/ux8.css                          # ux8 (menus, partie, mouvement), clarté de la boutique, pub récompense, cadeau, HUD allégé
 css/accueil-boutique.css             # accueilDoigt, bqFigHex, policeUnique
 css/missions.css                     # missionsV2 (l'écran des missions)
@@ -253,7 +253,7 @@ voitures/moteurs-themes.js           # l'identité de chaque moteur : palette + 
 voitures/constructeur-moteur.js      # le constructeur (mkEngine)
 gameplay/pouvoirs-orbes.js           # les orbes de pouvoir
 gameplay/fruits-auras.js             # les fruits-pouvoirs : auras en shader, piment (nitro qui chauffe), citron (éclairs), dragon (×3, Genjutsu), raisin (double jauge), pomme dorée (aimant en spirale)
-economie/final-spin.js               # FINAL SPIN : la machine à sous
+economie/final-spin.js               # FINAL SPIN : la machine du FINAL SPIN
 gameplay/pieces-fil.js                # LE FIL DE PIÈCES : le générateur des motifs de pièces (fonction pure, banc outils/banc-pieces/fil.cjs)
 gameplay/pouvoirs-grisants.js        # pouvoirs v2, petits trucs grisants, pièces instanciées
 rendu/tirelire-reserves.js           # la tirelire, les réserves (makePool)
@@ -384,6 +384,7 @@ multi/multi-recompenses.js           # LE MULTIJOUEUR, les récompenses (2026-12
 multi/multi-ligue.js                 # LE MULTIJOUEUR, les ligues (2026-12-12) : au « feu » et après chaque course jugée (PILOTE.juger), ligueAtteinte(la plus haute classe de pilote, PILOTE.etat().max) → missions ligue1…ligue6 → les six japonaises
 multi/multi-sons.js                  # LE MULTIJOUEUR, les sons de la course (2026-12-13, session SON) : chocs (je cogne / on me cogne / coup d'épaule, la force et le côté), frottement tenu, éjection, moteurs des 3 voitures les plus proches (distance, côté, Doppler, nitro), élimination et compteur « en vie », spectateur, couperet, fin et fiche de classe, nitro bloquée, écrans — accroché en enveloppant MULTI.appel / recu / image / arreter et MULTI.E ; window.dbgMultiSon
 multi/multi-emotes.js                # LE MULTIJOUEUR, les emotes au-dessus des caisses et la bombe du dernier (13/12/2026, pistes SURVIVANT 22/34, 37)
+multi/multi-moderation.js            # LE MULTIJOUEUR, la modération (2026-12-15, règle 1.2 d'Apple) : MODER — les règles à accepter, le filtre des pseudos, SIGNALER · BLOQUER en touchant un pilote, l'exclusion
 multi/multi-portail.js               # LE MULTIJOUEUR, le portail à trois feux (2026-12-13, Sacha : « le même écran de chargement pour tout le monde ») : MULTI.PF — au portail, le voile du serpent + 3 feux en pixels + 3 notes qui montent, 3 s pour tous ; la caisse tenue jusque-là (pveTick, ph 4)
 multi/multi-podium-gains.js          # LE MULTIJOUEUR, le podium : TES GAINS (2026-12-13 nuit, Sacha : « qu'on voit bien l'argent animé, les rangs gagnés animés ») : le panneau qui compte l'argent, l'envoie dans la banque, remplit les points de pilote, fête la montée de classe
 multi/multi-podium.js                # LE MULTIJOUEUR, le podium (2026-12-13, Sacha : « nulle, pas les vraies voitures » ; nuit : « des animations différentes en fonction de ta place ») : vraies caisses, une cérémonie par place (or, argent, bronze ; ma marche en dernier), puis TES GAINS

@@ -65,7 +65,7 @@ function flowFaute(t,pts,part){
   flowTag(t,-1);
 }
 /* (v5) LA SÉRIE ENTIÈRE — Sacha : « NARCISSE récompense les séries de pièces entières ». Chaque motif de pièces (zigzag, arc, cercle,
-   jackpot — pas l'éparpillé) porte un numéro posé par spawnPickups sans toucher au `rnd` seedé ; la DERNIÈRE pièce du motif, sur la face
+   gros gain — pas l'éparpillé) porte un numéro posé par spawnPickups sans toucher au `rnd` seedé ; la DERNIÈRE pièce du motif, sur la face
    où on roule, le paie : un geste de style signé NARCISSE, à la mesure du motif. */
 function serieEtat(){return serieEtat.s||(serieEtat.s={n:0,g:0,tot:[],got:{}});}
 function coinSerie(p){

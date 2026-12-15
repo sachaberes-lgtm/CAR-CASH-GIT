@@ -1,6 +1,6 @@
 /* ===== LE FIL DE PIÈCES (2026-11-09, Sacha : « mets plus de pièces sur la route et retravaille la génération des pièces sans qu'il y ait aucun bug.
    Des générations fun et variées, pas toujours les mêmes motifs, mais qu'on puisse toutes les récupérer d'un coup ») =====
-   ⚠ L'ANCIEN GÉNÉRATEUR (zigzag, arc, cercle, jackpot, éparpillé) POSAIT DES MOTIFS QUE PERSONNE NE POUVAIT RAMASSER D'UN SEUL PASSAGE :
+   ⚠ L'ANCIEN GÉNÉRATEUR (zigzag, arc, cercle, gros gain, éparpillé) POSAIT DES MOTIFS QUE PERSONNE NE POUVAIT RAMASSER D'UN SEUL PASSAGE :
    un zigzag sautait de ±26 m en 10 m de route, un cercle de 11 m de rayon n'a que la moitié de ses pièces à portée de la caisse. La
    caisse ne tourne pas sur place : au volant plein pouce son rayon de braquage vaut 40 + 0,3 × vitesse (m, voir `lacetMax`), soit 55 m au
    départ et 120 m aux grands moteurs. Un motif n'est ramassable d'un coup que si son tracé est CONDUISIBLE à ce rayon-là.

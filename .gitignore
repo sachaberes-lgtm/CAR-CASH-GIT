@@ -85,3 +85,6 @@ ml/ecurie/agents/chaine-etat.json
 ml/ecurie/agents/STOP
 ml/ecurie/agents/tmp-*/
 ml/ecurie/agents/*.txt
+
+# --- Multijoueur : les signalements des joueurs (moderation.cjs) : des donnees de joueurs, jamais dans git ---
+serveur-multi/signalements.jsonl

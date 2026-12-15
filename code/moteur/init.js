@@ -113,7 +113,7 @@ const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
   if(BALADE||SIMU_JEU)T9(hide,80); // (atelier des nuages) droit à l'écran titre, sans l'intro ni son clic — (2026-10-12) le simulateur aussi
   // ---- SOUND DESIGN « 1.61 » : tout est accordé sur le NOMBRE D'OR φ=1,618 ----
   // Échelle inouïe (intervalles de φ : ni octaves ni quintes — le son littéral de 1.61),
-  // compteuse à billets en guise de riser, sub qui bat à 0,618 Hz, jackpot de pièces à la fission.
+  // compteuse à billets en guise de riser, sub qui bat à 0,618 Hz, cascade de pièces à la fission.
   /* (2026-10-07, Sacha : « pour l'animation 1.61 au début, il n'y a plus le son ») : la composition REVIENT — Léo l'avait coupée la nuit du
      6/10 (c135414, « plus aucune musique avant le ciel »). La musique du LOBBY, elle, part toujours avec le ciel (hide) ; ici, c'est
      le sound design de l'intro, qui s'éteint en fondu quand le voile s'ouvre. false = l'intro muette de Léo. */
@@ -223,7 +223,7 @@ const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
     tone(128,42,2.65,.8,.22);
     puffN(2.65,.9,.38,'lowpass',3800,140,1);
     for(let k=0;k<5;k++)tone(phi(k)*2,phi(k)*1.94,2.65,2.1-k*.22,.07,k%2?'triangle':'sine',(k-2)*.3);
-    // 8) JACKPOT : pluie de pièces qui descend l'échelle d'or (dense → clairsemée)
+    // 8) LA CASCADE : pluie de pièces qui descend l'échelle d'or (dense → clairsemée)
     for(let i=0;i<26;i++){
       const t=2.72+Math.pow(i/26,1.35)*1.5;
       const f=phi(6-Math.floor(i/5))*(1+(Math.random()-.5)*.06);

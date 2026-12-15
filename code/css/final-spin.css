@@ -1,5 +1,5 @@
 <style id="finalSpin">
-/* LE FINAL SPIN v2 (2026-10-14 soir, Sacha sur la v1 : « c'est ÇA la roulette, sérieux ? ») — la machine à sous de l'écran de fin, voir SPIN.
+/* LE FINAL SPIN v2 (2026-10-14 soir, Sacha sur la v1 : « c'est ÇA la machine, sérieux ? ») — la machine du FINAL SPIN de l'écran de fin, voir SPIN.
    Charte : police pixel, laque · or · néon ; l'or pour le seul geste (TIRER / CONTINUER) et les garnitures ; le fond est OPAQUE (plus rien de
    l'écran de mort ne transparaît) ; aucun flou d'arrière-plan. --spH = la hauteur d'un symbole : elle se règle sur la hauteur ET la largeur. */
 #spinM{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;
@@ -93,14 +93,14 @@
 #spinM .spGain b.bon{font-size:var(--f1);color:var(--neoC);text-shadow:none}
 #spinM .spGain.gros small,#spinM .spGain.lot small{color:var(--au1)}
 #spinM .spGain.gros b{font-size:var(--f9)}
-#spinM .spGain.gros b.bon,#spinM .spGain.lot b.bon,#spinM .spGain.jackpot b.bon{font-size:var(--f1);color:var(--neoC);text-shadow:none} /* un lot « bon » (UN TIRAGE DE PLUS…) gardait la taille d'un gros gain (24 px) : la règle .gros b passait devant */
-#spinM .spGain.jackpot small{color:var(--au1);font-size:var(--f3)}
-#spinM .spGain.jackpot b{font-size:var(--f7);color:var(--au1);text-shadow:0 3px 0 var(--auE),0 0 18px var(--auG);animation:spJack .5s var(--ease) 3}
+#spinM .spGain.gros b.bon,#spinM .spGain.lot b.bon,#spinM .spGain.sept b.bon{font-size:var(--f1);color:var(--neoC);text-shadow:none} /* un lot « bon » (UN TIRAGE DE PLUS…) gardait la taille d'un gros gain (24 px) : la règle .gros b passait devant */
+#spinM .spGain.sept small{color:var(--au1);font-size:var(--f3)}
+#spinM .spGain.sept b{font-size:var(--f7);color:var(--au1);text-shadow:0 3px 0 var(--auE),0 0 18px var(--auG);animation:spJack .5s var(--ease) 3}
 @keyframes spJack{40%{transform:scale(1.14)}}
 #spinM .spGain:not(.attente){animation:spMonte var(--t-slow) var(--ease)}
 @keyframes spMonte{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
 #spinM .spGIco{width:calc(var(--spH)*.7);height:calc(var(--spH)*.7)}
-/* (2026-10-19) LE JACKPOT = UNE VOITURE ÉPIQUE : son nom à la couleur de la famille (RARETES), sa photo de boutique à la place du 7 */
+/* (2026-10-19) LE 777 = UNE VOITURE ÉPIQUE : son nom à la couleur de la famille (RARETES), sa photo de boutique à la place du 7 */
 #spinM .spGain.voit b.voit{font-size:var(--f4);line-height:1.3;color:#c77dff;text-shadow:0 2px 0 #3a1260,0 0 14px rgba(199,125,255,.6);animation:spJack .5s var(--ease) 3}
 #spinM .spGain.voit small.rar{color:#c77dff;font-size:var(--f0)}
 #spinM .spGPh{display:block;flex:none;width:calc(var(--spH)*1.47);height:calc(var(--spH)*.9);object-fit:contain;animation:spMonte var(--t-slow) var(--ease)}
@@ -166,7 +166,7 @@
 @keyframes spSeptTitre{from{transform:scale(2.6);opacity:0}}
 @keyframes spSeptCaisse{from{transform:translateY(40px) scale(.25);opacity:0}}
 @media (prefers-reduced-motion:reduce){#spinM .spSept,#spinM .spSept *{animation:none!important}}
-/* LE JACKPOT : les éclats (3 par seconde au plus, voir spinFlash), la pluie de billets, les pièces */
+/* LE 777 : les éclats (3 par seconde au plus, voir spinFlash), la pluie de billets, les pièces */
 #spinM .spFlash{position:absolute;inset:0;background:var(--au0);opacity:0;pointer-events:none;z-index:7}
 #spinM .spPluie{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
 #spinM .spBillet{position:absolute;top:0;width:30px;height:16px;background:var(--neoV);box-shadow:inset 0 0 0 2px var(--cashO),inset 0 0 0 4px var(--cash)}

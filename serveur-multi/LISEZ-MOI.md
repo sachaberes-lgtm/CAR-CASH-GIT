@@ -208,3 +208,21 @@ node tests/qr.cjs                    le QR code de l'adresse, relu par un vrai l
 ## Le banc des chocs (12/12)
 `BANC-CHOCS.cmd` (double-clic) : serveur sur le port 8790 et le jeu ouvert en `?banc=chocs`. Crée une salle SURVIVANT : un 2e joueur, le SPARRING, entre tout seul.
 Le panneau en haut à gauche règle en direct la force, qui gagne, le réseau simulé, le sparring (ATTAQUE : coups d'épaule et une charge nitro par derrière ; CIBLE : il roule devant, tiens la nitro 1 s et rentre-lui dedans) et l'affichage des autres (au présent ou l'ancien, 120 ms en retard). Le journal montre chaque choc (genre, rôle, écart de vitesse, ta nitro).
+
+## La modération (2026-12-15, règle 1.2 d'Apple)
+
+Le pseudo est le seul texte qu'un joueur montre aux autres. Apple exige pour ce « contenu des joueurs » un filtre, un moyen de signaler,
+un moyen de bloquer, des règles acceptées et une réponse sous 24 h. Tout est dans `moderation.cjs` (serveur) et `code/multi/multi-moderation.js` (jeu).
+
+- **Le filtre** : les listes `MOTS` (racines) et `SEULS` (mots entiers) sont LES MÊMES dans les deux fichiers ; `node tests/moderation.cjs` le vérifie.
+  Un pseudo refusé ne passe pas au jeu, et le serveur l'affiche `JOUEUR`.
+- **Signaler** : `signaler{id,raison}` → une ligne `[SIGNALEMENT] {…}` dans les journaux de Render, une ligne dans `signalements.jsonl`
+  (hors git ; ⚠ sur Render ce fichier disparaît à chaque déploiement : les journaux et le webhook font foi) et un message au webhook.
+  Aucune adresse IP n'est écrite. Deux signaleurs dans une salle : le pseudo devient `JOUEUR` pour tous. Trois adresses en 24 h : exclusion de 24 h
+  (une empreinte salée de l'adresse, en mémoire seulement).
+- **Réglages (variables d'environnement sur Render)** :
+  - `SIGNALEMENT_WEBHOOK` : l'adresse d'un webhook Discord ou Slack ; chaque signalement y arrive tout de suite. **À poser pour tenir les 24 h.**
+  - `BANNIS` : des pseudos interdits, séparés par des virgules (`BANNIS=TOTO,MECHANT`) ; ils deviennent `JOUEUR`.
+  - `SIGNALEMENTS` : un autre chemin pour le fichier.
+- **Répondre sous 24 h** (la promesse faite au joueur et à Apple) : lire le webhook ; un pseudo fautif → l'ajouter à `BANNIS` ;
+  effacer les signalements traités après 90 jours au plus (promis dans la politique de confidentialité).
