@@ -1,0 +1,48 @@
+# Boîte noire de la vraie app CASH CAR (build 139, jeu ef241e2c1 = v1767), iPhone 13 Pro, 15/12/2026
+# Lu par : sh outils/banc-perf/lire-banc.sh com.sachaberes.carcash <appareil>  (la boîte garde 80 entrées : le début du 1er lancement est perdu)
+# « v a27ece7 » = v1759, la version d'avant (une partie Survivant/solo jouée juste avant l'installation).
+14/12 01:09:49 x1 son | retour dans l'app après 83 s : autre musique 1 · indice 0 |  | v 5e304d3
+14/12 01:10:54 x4 son | veilleur : fondu relevé · gain de sortie 0.00 → 1 · états running |  | v a27ece7
+14/12 01:12:29 x1 son | retour dans l'app après 94 s : autre musique 1 · indice 0 |  | v 5e304d3
+14/12 01:12:30 x4 son | veilleur : gain de sortie 0.00 → 1 · contexte 0 running mais horloge arrêtée : endormi puis réveillé · états running |  | v a27ece7
+14/12 01:12:31 x1 son | veilleur : gain de sortie 0.84 → 1 · états running |  | v 5e304d3
+14/12 01:12:34 x2 son | retour dans l'app après 1 s : autre musique 0 · indice 0 |  | v 5e304d3
+14/12 01:13:14 x1 son | retour dans l'app après 0 s : autre musique 0 · indice 0 |  | v 5e304d3
+14/12 01:14:46 x1 son | retour dans l'app après 22 s : autre musique 0 · indice 0 |  | v 5e304d3
+14/12 01:24:41 x1 son | retour dans l'app après 590 s : autre musique 0 · indice 0 |  | v 5e304d3
+14/12 01:24:55 x1 son | retour dans l'app après 10 s : autre musique 0 · indice 0 |  | v 5e304d3
+14/12 14:12:42 x2 son | veilleur : contexte 0 suspended relancé · états suspended |  | v a27ece7
+14/12 14:13:08 x1 son | retour dans l'app après 4 s : autre musique 0 · indice 0 |  | v 5e304d3
+14/12 14:13:09 x1 son | veilleur : gain de sortie 0.48 → 1 · gain de sortie 0.48 → 1 · états running,running |  | v 5e304d3
+14/12 14:13:10 x1 son | veilleur : gain de sortie 0.48 → 1 · contexte 0 running mais horloge arrêtée : endormi puis réveillé · gain de sortie 0.48 → 1 · contexte 1 running mais horloge arrêtée : endormi puis réveillé · états running,running |  | v 5e304d3
+14/12 14:15:14 x1 son | veilleur : gain de sortie 0.29 → 1 · gain de sortie 0.33 → 1 · états running,running |  | v 5e304d3
+14/12 14:15:15 x1 son | veilleur : gain de sortie 0.29 → 1 · contexte 0 running mais horloge arrêtée : endormi puis réveillé · gain de sortie 0.33 → 1 · contexte 1 running mais horloge arrêtée : endormi puis réveillé · états running,running |  | v 5e304d3
+14/12 14:38:37 x1 son | retour dans l'app après 263 s : autre musique 1 · indice 0 |  | v a27ece7
+14/12 14:38:41 x1 son | retour dans l'app après 3 s : autre musique 0 · indice 0 |  | v a27ece7
+14/12 14:38:46 x1 son | veilleur : contexte 0 suspended relancé · contexte du jeu endormi alors que le jeu veut du son : réveil · états suspended |  | v a27ece7
+14/12 14:38:46 x1 son | sortie audio à l'arrêt 9411 ms (contexte running, horloge immobile) : pas un décrochage, nouveau repère |  | v a27ece7
+14/12 14:40:53 x1 son | veilleur : fondu relevé · états suspended(veille) |  | v a27ece7
+14/12 14:40:54 x1 son | retour dans l'app après 88 s : autre musique 1 · indice 0 |  | v a27ece7
+15/12 18:38:13 x1 son | retour dans l'app après 44 s : autre musique 1 · indice 1 → jeu muet |  | v a27ece7
+15/12 18:39:19 x1 son | autre musique arrêtée : le son du jeu revient · contexte suspended |  | v a27ece7
+15/12 18:45:50 x1 son | autre musique détectée : la musique du jeu se tait, les effets restent · contexte aucun |  | v ef241e2
+15/12 18:45:52 x1 son | lancement : autre musique 1 · indice 1 → jeu muet |  | v ef241e2
+15/12 18:48:33 x1 gel | 4.4 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+15/12 18:48:33 x1 pilote | anticipation · B0E0T-1 → B1E0T2 · visé K0 → K5 · départ N1 |  | v ef241e2
+15/12 18:48:33 x1 profil | pilote : N2 → N1 (menu) · classe 1 (famille B) · BASSE → N1 (statique N2) · 30 i/s · DPR 1.5 · 0.74 Mpx · ombre PCF9 · modèle iPhone14,2 |  | v ef241e2
+15/12 18:48:33 x1 pilote | K0→5 (ombre −1) · N1 · dette payée au menu / tic 16,7 · th 2 éco 0 br 1 bat 45 · map nuages · menu |  | v ef241e2
+15/12 18:48:33 x1 serpent | 24 s : trou 280 ms · JS - · GL - · fil libre |  | v ef241e2
+15/12 18:48:35 x1 gel | 1.4 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+15/12 18:48:35 x1 serpent | 24.3 s : trou 1392 ms · JS image loop 124 · GL - · fil bloqué |  | v ef241e2
+15/12 18:48:35 x1 serpent | 25.7 s : trou 182 ms · JS - · GL - · fil libre |  | v ef241e2
+15/12 18:48:35 x1 serpent | 25.9 s : trou 328 ms · JS - · GL - · fil libre |  | v ef241e2
+15/12 18:48:37 x1 gel | 1.2 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+15/12 18:48:38 x1 attente | mode 1 · attend « lier » à 29.1 s |  | v ef241e2
+15/12 18:48:43 x1 attente | mode 1 · attend « lier » à 34.2 s |  | v ef241e2
+15/12 18:48:48 x1 attente | mode 1 · attend « lier » à 39.2 s |  | v ef241e2
+15/12 18:48:50 x1 chargement | mode 1 · prêt en 40.8 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 67 · libérés : etapes 23.4, lier 40.8 · programmes 105 · dense 158 im, 0 pas, 10 tôles, 4228 ms |  | v ef241e2
+15/12 18:48:52 x1 serpent | fin du guet à 43.3 s : 52 trou(s) > 120 ms, le pire 9661 ms · créations : #renderer 29 ms à 2.2 s · #clear-1er 0 ms à 2.3 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 4 s · son 101 ms à 41.8 s · #paint first-contentful-paint à 0.72 s |  | v ef241e2
+15/12 18:48:58 x1 gel | 1.8 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+15/12 18:48:58 x1 intro | mode 1 · à la boule prête : 193 images, pire 1838 ms, images > 20 ms : 106 (0.9s 23 (rendu d'avant 0) · 0.9s 44 (rendu d'avant 1) · 0.9s 33 (rendu d'avant 1) · 1.0s 34 (rendu d'avant 1) · 1.0s 27 (rendu d'avant 0) · 1.0s 36 (rendu d'avant 1 |  | v ef241e2
+15/12 18:49:00 x1 gel | 1.9 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v ef241e2
+15/12 18:49:47 x1 son | veilleur : contexte 1 interrupted relancé · contexte du jeu endormi alors que le jeu veut du son : réveil · états running,interrupted |  | v ef241e2
