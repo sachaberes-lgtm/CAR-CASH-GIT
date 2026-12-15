@@ -1192,18 +1192,21 @@
        vite quelques secondes vaut mieux qu'une boule qui attend treize secondes de plus ;
      · avant (le film qui s'écrit) : la règle d'avant, sauf quand aucune tranche n'est passée depuis FAIM_TROU ms — alors une, au budget normal (FILM_MS).
      L'ordinateur : comme avant. `?sans=filmfaim` : comme avant. Relevé : dbgIntro.film().faim, et « faim N » dans la ligne « chargement2 ». */
-  const FILM_FAIM=(TEL_NATIF||ALLEGE)&&!/[?&]sans=[^&]*filmfaim/.test(location.search),FAIM_MS=(function(){const m=/[?&]filmfaim=(\d+)/.exec(location.search);return m?Math.max(2,Math.min(40,+m[1])):14;})(),FAIM_TROU=180; /* `?filmfaim=20` : le budget d'une image de la boule qui attend, à régler sur l'iPhone sans refaire l'app */
+  const FILM_FAIM=(TEL_NATIF||ALLEGE)&&!/[?&]sans=[^&]*filmfaim/.test(location.search),FAIM_MS=(function(){const m=/[?&]filmfaim=(\d+)/.exec(location.search);return m?Math.max(2,Math.min(40,+m[1])):14;})(),FAIM_TROU=180, /* `?filmfaim=20` : le budget d'une image de la boule qui attend, à régler sur l'iPhone sans refaire l'app */
+    FAIM_AV=(function(){const m=/[?&]filmfaimavant=(\d+)/.exec(location.search);return m?Math.min(40,+m[1]):0;})(); /* (2026-12-15, lot F, le contrôle) `?filmfaimavant=14` : le film QUI S'ÉCRIT donne lui aussi N ms par image au départ d'avance, en retard ou non.
+       ÉTEINT par défaut (0) : c'est un choix d'image (le film perd des images par seconde, la boule attend moins sur une carte longue à bâtir, la grotte) — à essayer sur l'iPhone, voir RESULTATS-RETOUR-IPHONE.md, lot F */
   function filmTranche(now){ /* (boucle du film, APRÈS le dessin de l'image) une tranche du départ d'avance ; jamais dans une image déjà en retard (sauf la faim : voir ci-dessus) */
     const a=performance.now(),tf=(a-tLance)/1000-latV,noir=tf<NOIR_FIN;
     if(noir&&FC.banque===1)filmBanque(now,a+4); /* la 2e banque : quelques ms en tout, dans le noir si son fichier est déjà lu */
     if(!filmReste()){FC.fin=performance.now();return;}
     const attend=FILM_FAIM&&BOULE&&pretT===null&&tf>=BOULE_PRET_T; /* la boule est écrite : elle n'attend plus que le départ d'avance */
-    const ms=noir?Math.min(FILM_NOIR,(NOIR_FIN-tf)*1000):attend?FAIM_MS:FILM_MS;
+    const avant=FAIM_AV>0&&FILM_FAIM&&BOULE&&pretT===null&&!noir&&!attend; /* (`?filmfaimavant=`) le film s'écrit encore */
+    const ms=noir?Math.min(FILM_NOIR,(NOIR_FIN-tf)*1000):attend?FAIM_MS:avant?FAIM_AV:FILM_MS;
     if(!(ms>0))return;
     if(a<FC.repos){FC.sautees++;return;}
     if(!noir&&(a-now>FILM_MS+6||FC.long)){const lg9=FC.long;FC.long=0;
-      if(attend&&lg9&&FC.dernD>50){FC.sautees++;return;} /* un pas indécoupable vient de déborder de loin : cette image-ci reste libre, la boule tourne */
-      if(!(attend||(FILM_FAIM&&a-(FC.dernT||tLance)>FAIM_TROU))){FC.sautees++;return;}FC.faim=(FC.faim|0)+1;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
+      if((attend||avant)&&lg9&&FC.dernD>50){FC.sautees++;return;} /* un pas indécoupable vient de déborder de loin : cette image-ci reste libre, la boule tourne */
+      if(!(attend||avant||(FILM_FAIM&&a-(FC.dernT||tLance)>FAIM_TROU))){FC.sautees++;return;}FC.faim=(FC.faim|0)+1;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
     FILM_TR.fin=performance.now()+ms;try{froidFait(function(){prebTick(now);});}catch(x){}finally{FILM_TR.fin=0;}
     const d=performance.now()-a;FC.dernT=a+d;FC.dernD=d;
     if(d>ms+6&&FC.longs.length<16)FC.longs.push([+tf.toFixed(2),Math.round(d),filmPhase()]); /* (3e passe) les tranches qui débordent : quand, combien, dans quelle phase du départ d'avance (dbgIntro.film().longs) */
