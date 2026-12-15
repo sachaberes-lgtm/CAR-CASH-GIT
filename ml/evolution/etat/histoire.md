@@ -1,21 +1,21 @@
 # Le récit de la sélection naturelle des bots
 
-*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 15/12/2026 à 17 h 00.*
+*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 15/12/2026 à 19 h 00.*
 
 Les mots : le **palier** dit jusqu'où un pilote va dans une course ; l'**écart aux joueurs** dit à quel point il conduit autrement que les vrais joueurs (0 = comme eux) ; la **note F** = palier − 4 × écart décide qui reste. Le **témoin** est le pilote de départ, écrit à la main, jamais modifié. Le **champion** est le meilleur pilote prouvé sur des courses neuves ; au début, c'est le témoin. Le **coffre** : 40 courses qui ne servent jamais à l'entraînement, le seul vrai juge. Le **meneur** est le mieux noté des autres ; il tente parfois un **sacre** (rejouer contre le champion sur des courses neuves). Un **immigré** est une copie très changée du champion, ajoutée pour garder de la variété. Une **nouvelle époque** commence quand le jeu ou le bot change : les notes repartent de zéro et le champion doit se **revalider** face au témoin.
 
 ## Où on en est
 
-1. **401 générations finies** depuis le 28/11/2026 à 00 h 46 (17 jours et 15 h) ; phase C, 3e époque ; la génération 401 est en cours.
-2. 2 426 pilotes sont nés (dont 20 au départ), 2 400 ont été renvoyés, 26 vivent.
-3. Le champion en titre est **`81d95bc8`**, sacré à la génération 319 (palier 11,05, écart aux joueurs 1,48, note F 13,0, 1008 courses).
-4. Le meneur de la dernière génération (le mieux noté après le champion) est `41253822` : palier 13,02, écart aux joueurs 1,51, note F 14,5, 48 courses.
-5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 6,95, écart aux joueurs 0,68, note F 9,3, 3864 courses.
-6. 70 tentatives de sacre, 3 réussies. En moyenne, l'avance du meneur fondait de 1,37 point de note sur les courses neuves : c'est la part de chance qu'il avait eue à l'entraînement.
-7. Dernière mesure du coffre (génération 381) : sur les 40 courses qui ne servent jamais à l'entraînement, le champion `81d95bc8` va 4,05 paliers plus loin que le témoin (au-delà du bruit des courses (1,5 palier sur 40 courses)) et ressemble moins aux joueurs (écart +0,84).
-8. **La sélection apprend-elle vraiment ?** 3 champions autres que le témoin ont été mesurés au coffre. Le dernier, `81d95bc8`, y va 4,05 paliers plus loin que le témoin, au-delà du bruit des courses (1,5 palier sur 40 courses). 2 sur 3 vont plus loin que le témoin au-delà du bruit : sur des courses qui n'ont jamais servi à l'entraînement, la sélection a trouvé mieux que le pilote de départ.
-9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,077 (génération 400) (0 = tous pareils).
-10. La machine : 129 531 courses jouées, 0,0 % non mesurées ; 3 arrêts de plus d'une heure entre deux générations.
+1. **402 générations finies** depuis le 28/11/2026 à 00 h 46 (17 jours et 17 h) ; phase C, 3e époque ; la génération 402 est en cours.
+2. 2 432 pilotes sont nés (dont 20 au départ), 2 406 ont été renvoyés, 26 vivent.
+3. Le champion en titre est **`41253822`**, sacré à la génération 401 (palier 12,90, écart aux joueurs 1,49, note F 14,4, 60 courses).
+4. Le meneur de la dernière génération (le mieux noté après le champion) est `41253822` : palier 12,90, écart aux joueurs 1,49, note F 14,4, 60 courses.
+5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 6,96, écart aux joueurs 0,68, note F 9,4, 3876 courses.
+6. 71 tentatives de sacre, 4 réussies. En moyenne, l'avance du meneur fondait de 1,35 point de note sur les courses neuves : c'est la part de chance qu'il avait eue à l'entraînement.
+7. Dernière mesure du coffre (génération 401) : sur les 40 courses qui ne servent jamais à l'entraînement, le champion `41253822` va 4,97 paliers plus loin que le témoin (au-delà du bruit des courses (1,5 palier sur 40 courses)) et ressemble moins aux joueurs (écart +0,81).
+8. **La sélection apprend-elle vraiment ?** 4 champions autres que le témoin ont été mesurés au coffre. Le dernier, `41253822`, y va 4,97 paliers plus loin que le témoin, au-delà du bruit des courses (1,5 palier sur 40 courses). 3 sur 4 vont plus loin que le témoin au-delà du bruit : sur des courses qui n'ont jamais servi à l'entraînement, la sélection a trouvé mieux que le pilote de départ.
+9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,085 (génération 401) (0 = tous pareils).
+10. La machine : 130 075 courses jouées, 0,0 % non mesurées ; 3 arrêts de plus d'une heure entre deux générations.
 
 ## Les mutations comptent-elles ?
 
@@ -2377,7 +2377,14 @@ Avant elle, 7 h 59 sans génération (arrêt, veille ou coupure). 6 naissances (
 
 - Greffe : `9ed4ccf4` est né du champion `81d95bc8`, copié tel quel, avec loiFidele = 2 (le champion les portait déjà, ou cette copie existait déjà : une petite mutation ordinaire en plus).
 
-### Génération 401 — en cours
+### Génération 401 — 15/12/2026 à 18 h 42
 
-6 naissances (1 immigré, 4 mutations, 1 croisement). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `e3b41549` (figMax = 3). Les courses sont en train de se jouer.
+6 naissances (1 immigré, 4 mutations, 1 croisement). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `e3b41549` (figMax = 3). 6 renvois : les notes F les plus basses. Le meneur est `41253822` : palier 12,90, écart aux joueurs 1,49, note F 14,4, 60 courses. 544 courses jouées en 2 h 15. Validation : le meneur `41253822` rejoue contre le champion `81d95bc8` sur des courses neuves, 24 d'abord, puis 12 de plus tant qu'il semble devant, jusqu'à 96. Son avance de note à la fin est de +1,80 ± 0,69 (sur les 24 premières : +1,65) ; elle était de +1,42 à l'entraînement. **Il est sacré au 7e regard, sur 96 graines.** Coffre (après le sacre) : sur les 40 courses qui ne servent jamais à l'entraînement, le champion `41253822` va 4,97 paliers plus loin que le témoin (au-delà du bruit des courses (1,5 palier sur 40 courses)) et ressemble moins aux joueurs (écart +0,81).
+
+- Greffe : `e3b41549` est né du champion `81d95bc8`, copié tel quel, avec figMax = 3 (le champion les portait déjà, ou cette copie existait déjà : une petite mutation ordinaire en plus).
+- Sacre : `41253822` devient le champion, à la place de `81d95bc8`. Son pilote est rangé dans `champions/g0401-4b44b977.js`.
+
+### Génération 402 — en cours
+
+6 naissances (1 immigré, 2 croisements, 3 mutations). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `e89ca5eb` (raccCartes_jade = 1). Les courses sont en train de se jouer.
 
