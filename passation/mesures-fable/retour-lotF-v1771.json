@@ -1,5 +1,5 @@
 {
- "_note": "Lot F : controle avant / apres, banc ralenti x5, 60 Hz, le meme soir, en alternance. f-av-* et gr-av-* = v1767 (--jeu) ; ff-*, f-ap-* = v1771 (f-ap-l20-7 et gr-ap* = v1772) ; l20 = relance, l350 = premier lancement ; ff-28 = ?filmfaim=28 ; gr-* = ?carte=grotte ; gr-ap8, gr-ap14, gr-ap20 = ?filmfaimavant=8, 14, 20. Les autres passages avant du relance (b4-av-1, b4-av-2, d2-av-1) sont dans les fichiers des lots B et D.",
+ "_note": "Lot F : controle avant / apres, banc ralenti x5, 60 Hz, le meme soir, en alternance. f-av-* et gr-av-* = v1767 (--jeu) ; ff-*, f-ap-* = v1771 (f-ap-l20-7 et gr-ap* = v1772) ; l20 = relance, l350 = premier lancement ; ff-28 = ?filmfaim=28 ; gr-* = ?carte=grotte ; gr-ap8, gr-ap14, gr-ap20 = ?filmfaimavant=8, 14, 20. Les autres passages avant du relance (b4-av-1, b4-av-2, d2-av-1) sont dans les fichiers des lots B et D. carte = la carte tiree pour le depart d'avance, departAvance = sa duree, son calcul (ms) et ses images.",
  "f-av-l20-1": {
   "resume": {
    "film_s": 38.3,
@@ -380,6 +380,12 @@
     "ms": 6,
     "pire": 6
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 7105,
+   "cpu": 1945,
+   "images": 77
   }
  },
  "f-av-l20-2": {
@@ -721,6 +727,12 @@
     "ms": 6,
     "pire": 6
    }
+  },
+  "carte": "nuages-midi",
+  "departAvance": {
+   "ms": 6688,
+   "cpu": 1624,
+   "images": 69
   }
  },
  "f-av-l20-3": {
@@ -1104,6 +1116,12 @@
     "ms": 6,
     "pire": 6
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   }
  },
  "ff-14-1": {
@@ -1618,6 +1636,12 @@
     "ms": 27,
     "pire": 27
    }
+  },
+  "carte": "espace-midi",
+  "departAvance": {
+   "ms": 16087,
+   "cpu": 2322,
+   "images": 253
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -2291,6 +2315,12 @@
     "ms": 25,
     "pire": 25
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -3001,6 +3031,12 @@
     "ms": 23,
     "pire": 23
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 13048,
+   "cpu": 2047,
+   "images": 195
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -3718,6 +3754,12 @@
     "pire": 25
    }
   },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 12818,
+   "cpu": 1997,
+   "images": 205
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -4413,6 +4455,12 @@
     "pire": 26
    }
   },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 16600,
+   "cpu": 2182,
+   "images": 214
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -5106,6 +5154,12 @@
     "pire": 22
    }
   },
+  "carte": "canyon-soir",
+  "departAvance": {
+   "ms": 16191,
+   "cpu": 3136,
+   "images": 259
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -5731,6 +5785,12 @@
     "ms": 22,
     "pire": 22
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -6412,6 +6472,12 @@
     "pire": 25
    }
   },
+  "carte": "grotte-midi",
+  "departAvance": {
+   "ms": 24693,
+   "cpu": 5712,
+   "images": 473
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -7042,6 +7108,12 @@
     "ms": 24,
     "pire": 24
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 14520,
+   "cpu": 2191,
+   "images": 230
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -7795,6 +7867,12 @@
     "ms": 6,
     "pire": 6
    }
+  },
+  "carte": "canyon-matin",
+  "departAvance": {
+   "ms": 16464,
+   "cpu": 3350,
+   "images": 122
   }
  },
  "f-av-l350-2": {
@@ -8352,6 +8430,12 @@
     "ms": 6,
     "pire": 6
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 13594,
+   "cpu": 1955,
+   "images": 91
   }
  },
  "f-av-l350-3": {
@@ -8909,6 +8993,12 @@
     "ms": 7,
     "pire": 7
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 13201,
+   "cpu": 1993,
+   "images": 93
   }
  },
  "f-ap-l350-1": {
@@ -9472,6 +9562,12 @@
     "ms": 25,
     "pire": 25
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 19933,
+   "cpu": 2213,
+   "images": 150
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -10228,6 +10324,12 @@
     "pire": 25
    }
   },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 19328,
+   "cpu": 1969,
+   "images": 138
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -10981,6 +11083,12 @@
     "pire": 25
    }
   },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -11558,6 +11666,12 @@
     "ms": 7,
     "pire": 7
    }
+  },
+  "carte": "grotte-glace",
+  "departAvance": {
+   "ms": 43281,
+   "cpu": 3310,
+   "images": 347
   }
  },
  "gr-av-2": {
@@ -11940,6 +12054,12 @@
     "ms": 7,
     "pire": 7
    }
+  },
+  "carte": "grotte-soir",
+  "departAvance": {
+   "ms": 42886,
+   "cpu": 3242,
+   "images": 361
   }
  },
  "gr-ap0-1": {
@@ -12442,6 +12562,12 @@
     "ms": 26,
     "pire": 26
    }
+  },
+  "carte": "grotte-nuit",
+  "departAvance": {
+   "ms": 25756,
+   "cpu": 5910,
+   "images": 481
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -13159,6 +13285,12 @@
     "pire": 28
    }
   },
+  "carte": "grotte-glace",
+  "departAvance": {
+   "ms": 25666,
+   "cpu": 5913,
+   "images": 455
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -13875,6 +14007,12 @@
     "pire": 25
    }
   },
+  "carte": "grotte-matin",
+  "departAvance": {
+   "ms": 21552,
+   "cpu": 5931,
+   "images": 399
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -14573,6 +14711,12 @@
     "pire": 26
    }
   },
+  "carte": "grotte-soir",
+  "departAvance": {
+   "ms": 18719,
+   "cpu": 5505,
+   "images": 342
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -15227,6 +15371,12 @@
     "ms": 25,
     "pire": 25
    }
+  },
+  "carte": "grotte-midi",
+  "departAvance": {
+   "ms": 18741,
+   "cpu": 5325,
+   "images": 337
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -15949,6 +16099,12 @@
     "ms": 24,
     "pire": 24
    }
+  },
+  "carte": "grotte-nuit",
+  "departAvance": {
+   "ms": 20728,
+   "cpu": 5903,
+   "images": 356
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -16683,6 +16839,12 @@
     "ms": 24,
     "pire": 24
    }
+  },
+  "carte": "grotte-glace",
+  "departAvance": {
+   "ms": 20266,
+   "cpu": 6238,
+   "images": 341
   },
   "lancement": {
    "f": "cashcar-lancement-1",

@@ -1,5 +1,5 @@
 {
- "_note": "Lot B (v1768) : les trous sous le serpent. Banc ralenti x5, --lien 20, 60 Hz, relance. b4-av-* = v1767, b4-ap-* et b5-ap-1 = v1768, alternes ; b4-ap-prof = v1768 avec le profil du processeur (0 a 60 s) ; b-prof-cpu5 = v1767 avec le profil (0 a 48 s). b3-ap-1 = ma premiere version, le film plante (FILM_TR masque) : garde pour memoire.",
+ "_note": "Lot B (v1768) : les trous sous le serpent. Banc ralenti x5, --lien 20, 60 Hz, relance. b4-av-* = v1767, b4-ap-* et b5-ap-1 = v1768, alternes ; b4-ap-prof = v1768 avec le profil du processeur (0 a 60 s) ; b-prof-cpu5 = v1767 avec le profil (0 a 48 s). b3-ap-1 = ma premiere version, le film plante (FILM_TR masque) : garde pour memoire. carte = la carte tiree pour le depart d'avance, departAvance = sa duree, son calcul (ms) et ses images.",
  "b4-av-1": {
   "resume": {
    "film_s": 39.9,
@@ -332,6 +332,12 @@
     "ms": 6,
     "pire": 6
    }
+  },
+  "carte": "nuages-pluie",
+  "departAvance": {
+   "ms": 6325,
+   "cpu": 1506,
+   "images": 62
   }
  },
  "b4-ap-1": {
@@ -815,6 +821,12 @@
     "ms": 547,
     "pire": 547
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   }
  },
  "b4-av-2": {
@@ -1173,6 +1185,12 @@
     "ms": 7,
     "pire": 7
    }
+  },
+  "carte": "grotte-soir",
+  "departAvance": {
+   "ms": 46207,
+   "cpu": 5333,
+   "images": 403
   }
  },
  "b4-ap-2": {
@@ -1663,6 +1681,12 @@
     "ms": 511,
     "pire": 511
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   }
  },
  "b4-ap-prof": {
@@ -2170,6 +2194,12 @@
     "ms": 577,
     "pire": 577
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 12317,
+   "cpu": 2256,
+   "images": 189
   },
   "cpuprofil": {
    "echantillons": 30763,
@@ -3499,6 +3529,12 @@
     "ms": 550,
     "pire": 550
    }
+  },
+  "carte": "grotte-nuit",
+  "departAvance": {
+   "ms": 44679,
+   "cpu": 3193,
+   "images": 368
   }
  },
  "b-prof-cpu5": {
@@ -3869,6 +3905,12 @@
     "ms": 8,
     "pire": 8
    }
+  },
+  "carte": "espace-midi",
+  "departAvance": {
+   "ms": 8046,
+   "cpu": 2382,
+   "images": 92
   },
   "cpuprofil": {
    "echantillons": 31392,
@@ -4757,6 +4799,12 @@
     "ms": 572,
     "pire": 572
    }
+  },
+  "carte": "grotte-nuit",
+  "departAvance": {
+   "ms": 20221,
+   "cpu": 1321,
+   "images": 165
   }
  }
 }

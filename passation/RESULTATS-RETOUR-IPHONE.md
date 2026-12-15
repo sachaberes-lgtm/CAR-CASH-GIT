@@ -13,15 +13,16 @@ Le premier lancement des lots B à F n'est pas recomptable : la sonde du jeu ne 
 
 ## En bref
 
-- **Le banc sait maintenant ramer comme l'iPhone chaud.** Ralenti ×5 (`--cpu 5`), il retrouve le « prêt » vers 37 à 47 s, la boule vers 46 à 55 s, les 105 à 110 programmes au « prêt », et le pire pas de la piste à 2 ms près (lot A).
+- **Le banc sait maintenant ramer comme l'iPhone chaud.** Ralenti ×5 (`--cpu 5`), il retrouve le « prêt » vers 37 à 47 s, la boule vers 46 à 55 s, une centaine de programmes au « prêt » (110 au banc relancé, 116 à 118 en premier lancement, 105 sur l'iPhone), et le pire pas de la piste à 2 ms près (lot A).
 - **Moins de temps perdu sous le serpent, et plus aucun trou de plus d'une seconde.** Résultat final, de v1767 à v1773, au banc ralenti, relancé, après la lecture du script : 6 trous de plus de 250 ms au lieu de 10, 3,4 s perdues au lieu de 11 s, et plus aucun de plus d'une seconde (le pire fait 0,9 s au lieu de 3 s). En premier lancement : 7 trous au lieu de 12, 3,7 s au lieu de 11,9 s, le pire 0,9 s au lieu de 3,2 s (5,8 s dans le pire passage v1767). C'est au banc : à confirmer sur l'iPhone. La lecture du script elle-même (≈ 11 s au banc) n'est pas découpable, et la cible « aucun trou de plus de 250 ms » n'est pas atteinte (section G).
 - **Le démarrage n'est pas plus court.** Le film part vers 36 à 38 s, la boule est prête vers 45 s, le menu vers 50 s, comme en v1767. Les lots visaient les gels, pas la durée.
-- **La boule vers 49 s est comprise, et à moitié réglée.** Quand le film part avant la fin du « départ d'avance » (la première course bâtie d'avance), celui-ci ne recevait plus rien et la boule attendait son plafond de 20 s. Il avance maintenant sous le film : la course est bâtie quand la boule s'ouvre. Mais sur la carte la plus longue à bâtir, la grotte, la boule attend encore 19 à 20 s. Un réglage la ramène à 13 s (`?filmfaimavant=14`) ; il est éteint par défaut parce qu'il prend des images au film.
-- **Le lissage a un prix.** Le travail de fond coupé en tranches avance moins vite : le film part désormais à son plafond, les tôles pas finies, dans tous les passages.
-- **Les 105 programmes n'étaient pas un défaut.** La ligne `programmes` compte ceux que three a fait naître ; le banc comptait ceux envoyés à la puce (36 à 45). La boîte noire écrit maintenant les deux, avec le compte par demandeur (lot C).
-- **Les gels notés « menu » étaient ceux du serpent**, vus par un autre témoin : cet état est celui du jeu sous le serpent et sous le film (lot D).
-- **La boîte noire ne perd plus le début d'un lancement** : un résumé à part (`cashcarLancement`), affiché en tête par `lire-banc.sh`, et la page cachée ne compte plus dans les plafonds (lot E).
-- **L'ordinateur ne bouge pas** : `ordi-sain.cjs` SAIN avant et après, menu à 39,7 s les deux fois (et SAIN en v1773, menu à 35,5 s).
+- **La boule de l'iPhone à 49 s n'est pas une boule en retard.** Sur l'iPhone, le « prêt » est à 40,8 s, et la boule suit environ 8 s plus tard : c'est le cas normal. La boule y arrive tard parce que le « prêt » arrive tard (voir « Les choix », point 3).
+- **Au banc, la boule qui attend 20 s est comprise, et à moitié réglée.** Au banc, une boule sur deux ou trois arrivait 20 s après le film (57 à 60 s). Cause : quand le film part avant la fin du « départ d'avance » (la première course bâtie d'avance), celui-ci ne recevait plus rien. Il avance maintenant sous le film : la course est bâtie quand la boule s'ouvre, et le canyon revient à 8 à 12 s. Mais sur la carte la plus longue à bâtir, la grotte, la boule attend encore 19 à 20 s. Un réglage la ramène à 13 s (`?filmfaimavant=14`) ; il est éteint par défaut parce qu'il prend des images au film. Au banc : à confirmer sur l'iPhone.
+- **Le lissage a un prix.** Le travail de fond coupé en tranches avance moins vite : le film part désormais à son plafond dans tous les passages. En relancé, il manque les tôles ; en premier lancement, les tôles ou la liaison des programmes (les tôles 1 fois sur 3 en F, 3 fois sur 7 en G).
+- **Les 105 programmes ne sont sans doute pas un défaut.** La ligne `programmes` compte ceux que three a fait naître ; le banc comptait ceux envoyés à la puce (36 à 45). Au banc, l'écart s'explique ainsi. Sur l'iPhone, le nombre envoyé à la puce n'a pas été mesuré : à confirmer (passage 5 de la liste « À refaire »). La boîte noire écrit maintenant les deux, avec le compte par demandeur (lot C).
+- **Les gels notés « menu » seraient ceux du serpent**, vus par un autre témoin : cet état est celui du jeu sous le serpent et sous le film. C'est vrai pour trois des quatre gels de l'iPhone ; celui de 52 s tombe après la boule (lot D). Hypothèse, à confirmer sur l'iPhone.
+- **La boîte noire ne perd plus le début d'un lancement** : un résumé à part (`cashcarLancement`), affiché en tête par `lire-banc.sh`, et la page cachée ne compte plus dans les plafonds (lot E ; essayé au banc avec une page cachée simulée, à confirmer dans l'app).
+- **L'ordinateur ne bouge pas** : `ordi-sain.cjs` SAIN avant et après, menu à 39,7 s les deux fois (et SAIN en v1773, menu à 35,5 s). Les corrections des lots B, D et G sont au téléphone seulement ; celles du lot E (le résumé, le temps vu) tournent aussi sur l'ordinateur (voir F, « L'ordinateur ne bouge pas »).
 - **Deux choses n'ont jamais tourné** : rien n'a été vu sur un iPhone, et le python de `lire-banc.sh` n'a pas pu être lancé sur ce PC. Les deux sont en tête de la liste « À refaire sur l'iPhone », à la fin.
 
 Versions : v1768 (lot B), v1769 (C), v1770 (D), v1771 (E), v1772 (F), v1773 (G). Vingt-deux interrupteurs `?sans=`, un par correction, listés à la fin.
@@ -60,14 +61,14 @@ Tous les passages : v1767, puce simulée, profil Chrome chaud, 60 Hz, priorité 
 | Une image de `loop()` de plusieurs secondes | **3,6 s** | 0,34 | 1,3 | **1,5 à 2,0** (deux par passage) | 2,0 |
 | Trous de plus de 120 ms sous le serpent | **52** | 7 | 22 | **25 · 26** | 70 |
 | `programmes` au « prêt » | **105** | 91 | 107 | **110** | 118 |
-| Le pire pas de l'étape « piste » | **474 ms** | 105 | — | **472** | — |
+| Le pire pas de l'étape « piste » | **474 ms** | 119 | 336 | **472** | 455 |
 | Ligne `dense` | 158 im, 4228 ms | 299 im, 1458 ms | 124 im, 3279 ms | 103 im, 4052 ms | 157 im, 4907 ms |
 
 **Retenu : `--cpu 5`.** Le vrai iPhone (cache de la puce à moitié chaud) tombe entre le ×5 relancé et le ×5 à 350 ms : « prêt » 40,8 s entre 37,9 et 47,0 ; boule 49 s entre 46,2 et 55,3 ; 52 trous entre 25 et 70 ; 105 programmes pour 110 ; et le pire pas de la piste est le même à 2 ms près (474 contre 472), ce qui cale le calcul pur.
 
 **Ce que le ×5 reproduit :**
 - la durée d'ensemble (« prêt », boule) ;
-- **les 105 programmes au « prêt »** : 91 sans ralentissement, 107 à 110 dès que le démarrage est lent. Ce n'est donc pas une différence entre le banc et l'iPhone, c'est un effet de la lenteur (voir le lot C) ;
+- **les 105 programmes au « prêt »** : 91 sans ralentissement, 107 à ×4, 108 à 111 à ×5 relancé, 116 à 120 à ×5 en premier lancement. Au banc, c'est donc un effet de la lenteur, pas une différence entre le banc et l'iPhone (voir le lot C) ; à confirmer sur l'iPhone ;
 - des images de `loop()` de 1,5 à 2 s juste à la fin des étapes ;
 - le filet des 15 s de `chargementTick` : à ×6 (trop lent, non retenu) il se déclenche et donne la même signature que l'iPhone, en plus fort : `trou 13312 ms · JS image loop 12957 + étape garage 2770`. À ×5 il passe à 2 s près (les étapes durent 12,6 à 13 s après la première image).
 
@@ -75,7 +76,7 @@ Tous les passages : v1767, puce simulée, profil Chrome chaud, 60 Hz, priorité 
 - **La lecture du script est trop lente au banc.** Le premier grand trou (12,9 à 13,4 s) est la lecture du script du jeu par Chrome ralenti, dont 4,5 s d'un seul `texImage2D` à la création du moteur de rendu : c'est Chrome sous Windows qui démarre sa carte graphique (`#renderer 4630 ms` au banc, **29 ms** sur l'iPhone). Sur l'iPhone la toile 3D existe à 4 s, au banc à 13,7 s.
 - **Ce qui suit est donc trop court au banc** : de la toile au « prêt », 24 s au banc contre 37 s sur l'iPhone. Les deux erreurs se compensent dans le total. Un N plus grand rapprocherait la suite mais éloignerait encore le début.
 - **Les gels du film et du menu** (1,2 à 1,9 s sur l'iPhone) : 0,1 à 0,4 s au banc.
-- **Le trou de 9,66 s de l'iPhone** n'est pas identifié (sa ligne est perdue). Au banc, le trou de cette taille est la lecture du script ; sur l'iPhone il tombe très probablement après (le filet des 15 s s'est déclenché à 19,7 s alors que les étapes ne demandent que 4 s de calcul à ×5 : le fil était pris ailleurs une dizaine de secondes).
+- **Le trou de 9,66 s de l'iPhone** n'est pas identifié (sa ligne est perdue). Au banc, le trou de cette taille est la lecture du script ; sur l'iPhone il tombe très probablement après. Hypothèse : le filet des 15 s se serait déclenché à 19,7 s (même signature qu'au banc à ×6), alors que les étapes ne demandent que 4 s de calcul à ×5 ; le fil aurait donc été pris ailleurs une dizaine de secondes. Non prouvé : à confirmer avec le résumé du lot E.
 - Le Survivant n'a pas de mesure sur l'iPhone en v1767 : rien à quoi le comparer.
 
 ### Le Survivant, ralenti ×5 (v1767, nuages, 7 bots, relancé)
@@ -120,7 +121,7 @@ Le profil du processeur au banc ralenti (`--cpu 5 --cpuprofil 0:48`, v1767) nomm
 | dans le trou de la lecture du script | `chauffe` du film 2,4 s : 660 vignettes de la boule, leur conversion en ImageBitmap, le son hors ligne | la chauffe du film est une suite de tâches de 24 ms (`?sans=filmtranches`) |
 | 0,57 s (minuteur à 9 s) | `fruitsChauffe` : cinq maillages + un compile de TOUTE la scène | une tâche par fruit, et un compile de ses seuls objets (`?sans=fruitstranches`, `?sans=compileseul`) |
 | compiles de scène (0,3 à 0,65 s chacun) | `nuageChauffe`, `fruitsChauffe` : toute la scène, caché compris, d'un bloc | le caché de la scène naît en tranches sous le serpent, un enfant de la scène après l'autre (`?sans=cachestranches`) |
-| image `loop` de 3,6 s sur l'iPhone (à 19,7 s) | le filet des 15 s de `chargementTick` : passé 15 s, il vidait tout le chargement restant d'un bloc (4,7 s + 15 s = 19,7 s) | au téléphone le filet ne vide plus rien : le chargement continue à son rythme (`?sans=filetdoux`) |
+| image `loop` de 3,6 s sur l'iPhone (à 19,7 s) | hypothèse, reproduite au banc à ×6 mais pas mesurée sur l'iPhone : le filet des 15 s de `chargementTick`. Passé 15 s, il vidait tout le chargement restant d'un bloc. L'instant de départ de ce filet sur l'iPhone n'est pas connu (le 4,7 s souvent cité est celui du banc du 14/12) | au téléphone le filet ne vide plus rien : le chargement continue à son rythme (`?sans=filetdoux`) |
 
 ### Ce qui reste, et pourquoi
 
@@ -166,7 +167,7 @@ Une relecture indépendante (sous-session Opus, lecture seule) a confirmé cette
 
 ### Les interrupteurs
 
-`?sans=filetdoux`, `?sans=ateliertranches`, `?sans=richessetranches`, `?sans=combitranches`, `?sans=filmtranches`, `?sans=fruitstranches`, `?sans=compileseul`, `?sans=cachestranches`. Ils se cumulent (`?sans=filetdoux,combitranches`). Tout est gardé sur `ALLEGE` ou `TEL_NATIF` : l'ordinateur garde le chemin de la v1767.
+`?sans=filetdoux`, `?sans=ateliertranches`, `?sans=richessetranches`, `?sans=combitranches`, `?sans=filmtranches`, `?sans=fruitstranches`, `?sans=compileseul`, `?sans=cachestranches`. Ils se cumulent (`?sans=filetdoux,combitranches`). Tout est au téléphone seulement : gardé sur `ALLEGE` ou `TEL_NATIF`, et pour `compileseul` et `cachestranches` sur `PAQ.on` (les paquets du guichet, `TEL_PUCE`). L'ordinateur garde le chemin de la v1767, sauf un ordinateur jugé lent (`POSTE.allege`), qui prend `ALLEGE` et donc le chemin du téléphone.
 
 Les passages sont rangés dans `passation/mesures-fable/retour-lotB-v1768.json`.
 
@@ -177,20 +178,20 @@ Les passages sont rangés dans `passation/mesures-fable/retour-lotB-v1768.json`.
 - **« programmes 105 »** dans la ligne `chargement` de la boîte noire, c'est `renderer.info.programs.length` : tous les programmes **nés** dans three, y compris ceux que le guichet de la puce garde en file sans les envoyer (rang « course » et rang « reste » : la puce ne les reçoit qu'une fois le menu ouvert).
 - **« 36 à 45 avant la boule »** dans mon tableau, c'était le nombre de programmes **envoyés à la puce** (`linkProgram`) avant la boule : le paquet « menu » seul.
 
-L'iPhone ne lie donc pas le double. Le banc le confirme dans les deux sens :
+L'iPhone ne lierait donc pas le double. C'est vrai au banc, dans les deux sens ; sur l'iPhone, le nombre envoyé à la puce n'a pas été mesuré, c'est à confirmer (passage 5 de « À refaire ») :
 
 | Banc | nés au « prêt » | envoyés à la puce avant la boule |
 |---|---|---|
 | v1767, sans ralentissement (lot 8) | 91 | 36 à 45 |
-| v1767, ralenti ×5 | 107 à 110 | 35 à 36 |
+| v1767, ralenti ×5 | 108 à 111 (116 à 120 au premier lancement) | 35 à 36 (36 à 44 au premier lancement) |
 | iPhone chaud, v1767 | 105 | non mesuré |
-| v1768 et v1769, ralenti ×5 | 90 à 93 (99 au premier lancement) | 36 à 38 (45 au premier lancement) |
+| v1768 et v1769, ralenti ×5 | 91 à 93 (99 au premier lancement) | 36 à 38 (45 au premier lancement) |
 
 ### D'où venaient les 15 à 20 de plus quand le démarrage est lent
 
 L'écart entre 105 et 36 à 45 a donc deux parts. La plus grosse (une cinquantaine) est la file du guichet : des programmes nés, pas encore envoyés. Le reste (15 à 20) ne paraît que sur un démarrage lent :
 
-`?guichetqui=1` au banc ralenti (v1767) nomme les demandeurs. Deux chauffes à heure fixe compilaient **toute la scène, caché compris** : `fruitsChauffe` (un minuteur à 9 s : 51 programmes) et `nuageChauffe` (35). Sur un démarrage rapide, elles passent quand la scène est encore presque vide ; sur un démarrage lent, la scène est déjà là, et tout son caché naît d'un coup sous le serpent. Aucune des pistes de la note n'est en cause : `TEL_PUCE`, la map tirée, la qualité N1 ou N2 ne changent pas ce compte au banc.
+`?guichetqui=1` au banc ralenti (v1767) nomme les demandeurs. Deux chauffes à heure fixe compilaient **toute la scène, caché compris** : `fruitsChauffe` (un minuteur à 9 s : 51 programmes) et `nuageChauffe` (35) (relevé pendant la session, non rangé). Sur un démarrage rapide, elles passent quand la scène est encore presque vide ; sur un démarrage lent, la scène est déjà là, et tout son caché naît d'un coup sous le serpent. Aucune des pistes de la note n'est en cause : `TEL_PUCE`, la map tirée, la qualité N1 ou N2 ne changent pas ce compte au banc.
 
 Depuis le lot B, ces deux chauffes ne compilent que leurs objets (`compileSeul`), et le caché naît par tranches. Ces programmes restent en file au rang « course » : ils ne coûtent rien à la puce avant le menu.
 
@@ -202,7 +203,7 @@ Chaque programme mis en file est compté pour son demandeur (`GUI.parQui`, posé
 36.8 programmes | prêt · nés 91 (three 91) · envoyés à la puce 36 · prêts 36 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 46, passes 12, menu 11, fruits 7, dessin 7, nuages 6, compile 2
 ```
 
-(banc ralenti ×5, relancé, passage c2-ap-l20). Lecture : 91 programmes existent, 36 sont partis à la puce et sont prêts, 55 attendent le menu. Les demandeurs : `caché` = le caché de la scène en tranches ; `passes` = les passes d'écran ; `menu` = la voiture du menu ; `fruits`, `nuages` = les deux chauffes ; `dessin` = nés dans le dessin d'une image ; `compile` = un compile sans nom. `caché (menu)` apparaît si le caché finit de naître au menu.
+(banc ralenti ×5, relancé, passage c2-ap-l20 ; relevé pendant la session, non rangé : le passage c2-ap-l20 du fichier du lot C n'a pas gardé cette ligne. Les passages des lots D et F en ont de toutes pareilles, par exemple d2-ap-2 : « nés 91 · envoyés à la puce 37 · en file 54 »). Lecture : 91 programmes existent, 36 sont partis à la puce et sont prêts, 55 attendent le menu. Les demandeurs : `caché` = le caché de la scène en tranches ; `passes` = les passes d'écran ; `menu` = la voiture du menu ; `fruits`, `nuages` = les deux chauffes ; `dessin` = nés dans le dessin d'une image ; `compile` = un compile sans nom. `caché (menu)` apparaît si le caché finit de naître au menu.
 
 Sur l'iPhone, **le chiffre à comparer aux 36 à 45 du banc est « envoyés à la puce »**, pas « nés ». Si « envoyés à la puce » dépasse 50 au « prêt » sur l'iPhone, la liste par demandeur dira qui.
 
@@ -214,16 +215,18 @@ Les passages sont rangés dans `passation/mesures-fable/retour-lotC-v1769.json`.
 
 ### Ce que cet état désigne
 
-Les quatre gels de 1,2 à 4,4 s de la note, entre 19 et 52 s, portent tous l'état `post figDir bvF touch inGarage garMenuH titreCiel`. Ce n'est pas le menu vu par le joueur : à ces instants l'iPhone est encore sous le serpent, puis sous le film. C'est l'état du jeu **dessous** : le menu y est déjà ouvert (l'atelier, le ciel du titre), parce que le chargement dense rend de vraies images du menu sous le serpent. Ces gels sont donc les mêmes que ceux du lot B, vus par un autre témoin. Au banc ralenti, une fois le menu réellement affiché, le pire gel est de 0,3 à 0,5 s, en v1767 comme après.
+Les quatre gels de 1,2 à 4,4 s de la note, entre 19 et 52 s, portent tous l'état `post figDir bvF touch inGarage garMenuH titreCiel`. Ce n'est pas le menu vu par le joueur, du moins pour trois des quatre gels : à ces instants l'iPhone est encore sous le serpent, puis sous le film. C'est l'état du jeu **dessous** : le menu y est déjà ouvert (l'atelier, le ciel du titre), parce que le chargement dense rend de vraies images du menu sous le serpent. Ces trois gels seraient donc les mêmes que ceux du lot B, vus par un autre témoin. Le gel de 52 s, lui, tombe après la boule (prête vers 49 s) : sous la boule ou au vrai menu. Hypothèse tirée du banc, à confirmer sur l'iPhone. Au banc ralenti, une fois le menu réellement affiché, le pire gel est de 0,3 à 0,5 s, en v1767 comme après.
 
 Ce qui tourne dans cet état, d'après le profil du processeur : la pluie de richesse, l'atelier, le combi, les compiles de scène (lot B), puis ce qui restait après le lot B et qui est traité ici.
 
 ### La boule qui attend 20 s : le départ d'avance mourait de faim sous le film
 
-C'est la cause la plus nette de « la boule vers 49 s ». Mesuré au banc ralenti, en v1767 comme en v1768 : un passage sur deux ou trois, la boule n'est prête que 20 s après le départ du film, au lieu de 7.
+Mesuré au banc ralenti, en v1767 comme en v1768 : un passage sur deux ou trois, la boule n'est prête que 20 s après le départ du film, au lieu de 7 (boule à 57 à 60 s, soit « prêt » + 21 s).
+
+Ce n'est pas ce qui arrive sur l'iPhone de la note : son « prêt » est à 40,8 s et sa boule vers 49 s, soit environ 8 s après. C'est le cas normal ; la boule y arrive tard parce que le « prêt » arrive tard. Ce lot règle la boule qui attend 20 s au banc, pas les 49 s de l'iPhone.
 
 - Sur un téléphone lent, le film part à son plafond (`INTRO_PLAFOND`, 30 s), le « départ d'avance » (la première course bâtie d'avance) pas fini.
-- Le film lui donne alors une tranche de 4 ms par image, **mais seulement si l'image n'est pas en retard** (`filmTranche`, `code/moteur/intro-161.js`). À ×5 elles le sont presque toutes (622 images sur 673 au-delà de 20 ms) : la ligne `chargement2` dit « tranches 4 ms : 0, sautées 97 ».
+- Le film lui donne alors une tranche de 4 ms par image, **mais seulement si l'image n'est pas en retard** (`filmTranche`, `code/moteur/intro-161.js`). À ×5 elles le sont presque toutes (622 images sur 673 au-delà de 20 ms, relevé pendant la session, non rangé ; dans les passages rangés, d1-sans-1 a 324 images sur 441 au-delà de 20 ms) : la ligne `chargement2` dit « tranches 4 ms : 0, sautées 97 ».
 - Le départ d'avance n'avance donc plus du tout, et la boule tourne jusqu'à son propre plafond (20 s de film). Le toucher ouvre ensuite le menu avec un départ d'avance « PAS FINI ».
 
 Correction (`?sans=filmfaim`, téléphone seulement) : une fois la boule écrite, si elle n'attend plus que le départ d'avance, chaque image lui donne 14 ms, en retard ou non ; avant, pendant que le film s'écrit, la règle d'avant reste, sauf si aucune tranche n'est passée depuis 180 ms.
@@ -238,7 +241,7 @@ Correction (`?sans=filmfaim`, téléphone seulement) : une fois la boule écrite
 
 Avec la correction, les trois passages donnent la boule 7 à 7,5 s après le film, départ d'avance fini. Sans elle, un passage sur deux retombe à 20 s (comme b4-av-2 en v1767, b5-ap-1 et c1-ap-l20 en v1768 et v1769). Le prix : une trentaine d'images de plus au-delà de 34 ms pendant que la boule attend (la boule tourne un peu moins vite pendant une à trois secondes).
 
-Le budget de la boule qui attend se règle sans refaire l'app : `?filmfaim=20` (14 par défaut). Quand le film part alors que le départ d'avance n'a presque rien fait (passage d2-ap-1 : film à 33,1 s, boule à 47,3 s), la boule attend encore 14 s : c'est le temps du travail lui-même, fait à 14 ms par image, et le départ d'avance est cette fois fini au toucher.
+Le budget de la boule qui attend se règle sans refaire l'app : `?filmfaim=20` (14 par défaut). Quand le film part alors que le départ d'avance n'a presque rien fait (passage d2-ap-1, sur la grotte : film à 33,1 s, boule à 47,3 s), la boule attend encore 14 s : c'est le temps du travail lui-même, fait à 14 ms par image, et le départ d'avance est cette fois fini au toucher.
 
 ### Les blocs de calcul restants (cinq corrections, préparées par un agent Opus, appliquées et mesurées ici)
 
@@ -281,7 +284,7 @@ Les passages sont rangés dans `passation/mesures-fable/retour-lotD-v1770.json`.
 
 Une seule clé, réécrite à chaque jalon du lancement en cours. Le lancement d'avant est gardé une fois dans `avant`. Elle ne passe pas par les 80 entrées de la boîte noire : une partie de 7 minutes ne l'efface plus.
 
-- **Le socle** (`code/page/debut-corps.html`, premier script du corps) ouvre l'objet : version, heure, app ou web, paramètres. Il existe même si le grand script ne se charge jamais.
+- **Le socle** (`code/page/debut-corps.html`, un des tout premiers scripts du corps, en tête de celui de la boîte noire) ouvre l'objet : version, heure, app ou web, paramètres. Il existe même si le grand script ne se charge jamais.
 - **Les jalons** (`code/moteur/resume-lancement.js`, nouveau morceau) : `etapes`, `lier`, `pret` (avec le plafond, ce qui manquait s'il a joué, les programmes, la ligne du guichet et le compte par demandeur du lot C), `film`, `boule`, `menu`.
 - À chaque écriture : **les 5 pires trous** avec leur ligne `JS … GL …`, leur nombre et leur somme ; **`th` et la batterie**, le premier relevé connu gardé à part (`etat0`, « au départ »).
 - Coût : une écriture par jalon, au plus une toutes les 5 s pendant l'attente. Rien à chaque image. 2 à 3 Ko.
@@ -297,11 +300,13 @@ Extrait du passage e1-ap-l20 (banc ralenti ×5) : `"j":{"etapes":30.1,"lier":37.
 
 `window.__ccTempsVu()` = le temps écoulé moins le temps passé `document.hidden`. Le plafond du film (`introPoll`) et le filet des 15 s du chargement comparent ce temps vu. Le résumé note les intervalles cachés (`cache`, `cacheS`, `cacheDebut`) et le lecteur écrit « LANCÉ CACHÉ … → passage à écarter ». Rien d'autre ne change au démarrage.
 
-Essai (Chrome sans fenêtre, page cachée simulée 8 s puis 3 s) : au « prêt », 32,7 s brutes mais 25,9 s vues, le plafond de 30 s n'a pas joué.
+Essai (Chrome sans fenêtre, page cachée simulée 8 s puis 3 s ; relevé pendant la session, non rangé) : au « prêt », 32,7 s brutes mais 25,9 s vues, le plafond de 30 s n'a pas joué.
 
 ### Les interrupteurs
 
 `?sans=resumelancement` (rien n'est écrit), `?sans=tempsvu` (les plafonds comme avant ; le caché est quand même noté).
+
+Contrairement aux lots B, D et G, ce lot n'est pas gardé sur le téléphone : le résumé et le temps vu tournent partout, ordinateur compris. Sur l'ordinateur, le temps vu ne change rien tant que la page reste visible ; si elle est cachée pendant le lancement, le plafond du film et le filet des 15 s ne comptent plus ce temps-là.
 
 ### Ce qui n'est pas vérifié
 
@@ -341,7 +346,7 @@ Banc ralenti du lot A : `--cpu 5 --hz 60`, puce simulée, profil Chrome chaud, p
 | Images par seconde pendant le film | 35,5 · 32,6 | 32,0 · 26,8 |
 | Pire appel bloquant (ms) | 30 · 30 | 30 · 33 |
 | Programmes nés au « prêt » (`programmes`) | 109 · 111 | 91 · 92 |
-| Programmes envoyés à la puce avant la boule | 36 · 36 | 37 · 37 |
+| Programmes envoyés à la puce avant la boule | 35,5 · 36 | 36,5 · 37 |
 | Programmes envoyés à la puce à la fin du relevé (quelques secondes de menu) | 38 · 39 | 56 · 59 |
 | Le film est parti à son plafond | 2 sur 6 (manquait le départ d'avance) | 6 sur 6 (manquaient les tôles) |
 | Le départ d'avance fini quand la boule s'ouvre | 5 sur 6 | 6 sur 6 |
@@ -380,36 +385,36 @@ Un passage sur trois, de chaque côté, n'a envoyé que 36 ou 37 programmes et a
 
 - **Le temps perdu dans les trous est divisé par deux, leur nombre ne baisse pas.** Après la lecture du script, en relancé, la somme passe de 11,6 s à 5,5 s (médianes), et le pire trou de 4 à 6 s à 1,2 s dans 5 passages sur 6. Mais il reste 8 à 13 trous de plus de 250 ms (médiane 10,5), contre 9 en v1767 : le travail est coupé en tranches, et à ×5 beaucoup dépassent encore 250 ms. C'est le lot G qui fait baisser le nombre. En premier lancement, les trous ne sont pas recomptables (voir plus haut).
 - **Les instants n'ont pas bougé.** Le film part vers 36 à 38 s, la boule est prête vers 45 s, le menu vers 50 s (48, 55 et 60 s en premier lancement). Les lots demandaient des trous plus courts, pas un démarrage plus court, et ce temps est tenu par trois choses que cette session n'a pas touchées : la lecture du script (11 s au banc), les étapes du chargement (une par image), et la liaison des programmes du menu.
-- **La boule en retard n'est qu'à moitié réglée** : voir ci-dessous.
+- **La boule en retard n'est qu'à moitié réglée au banc** : voir ci-dessous.
 
 ### Le prix du lissage : le film part avant la fin des tôles
 
-En v1767, les tôles (les caisses chauffées sous le serpent) et le départ d'avance passaient par gros blocs : c'étaient les trous de 2 à 6 s, mais le travail était fait quand la liaison se libérait. En v1771 ce travail passe par tranches de 28 ms, et il n'est plus fini à ce moment-là : **le film part à son plafond dans tous les passages**, « tôles » manquant. La faim du film (lot D) finit alors le départ d'avance sous le film ; les tôles finissent au menu.
+En v1767, les tôles (les caisses chauffées sous le serpent) et le départ d'avance passaient par gros blocs : c'étaient les trous de 2 à 6 s, mais le travail était fait quand la liaison se libérait. En v1771 ce travail passe par tranches de 28 ms, et il n'est plus fini à ce moment-là : **le film part à son plafond dans tous les passages** (en relancé, « tôles » manquant ; en premier lancement, les tôles ou la liaison). La faim du film (lot D) finit alors le départ d'avance sous le film ; les tôles finissent au menu.
 
-Pourquoi les tranches avancent si lentement n'a pas été profilé. Le chiffre de la ligne `dense` donne une piste : 50 images de chargement en 4,6 s pendant la liaison, à 22 ms de travail chacune, soit un quart du temps. Le reste part très probablement dans les vraies images du menu rendues sous le serpent (quatre par seconde tant que la liaison dure, `denseTick`), qui coûtent cher sur un processeur ralenti. En v1767 un bloc de tôle ne se laissait pas interrompre ; une tranche, si.
+Pourquoi les tranches avancent si lentement n'a pas été profilé. Le chiffre de la ligne `dense` donne une piste : dans trois passages (f-ap-l20-4, 5 et 6), 48 à 52 images de chargement en 4,1 à 4,6 s pendant la liaison, à 22 à 24 ms de travail chacune, soit un quart du temps ; dans les trois autres (ff-14-1, ff-14-2, f-ap-l20-3), 106 à 114 images en 7 à 11 s, à 24 ou 25 ms chacune. Le reste part très probablement dans les vraies images du menu rendues sous le serpent (`denseTick` : une toutes les 250 ms tant que des programmes de l'écran attendent leur liaison, toutes les 60 ms sinon, puis une par seconde une fois le paquet du menu complet), qui coûtent cher sur un processeur ralenti. Hypothèse, non profilée. En v1767 un bloc de tôle ne se laissait pas interrompre ; une tranche, si.
 
-Conséquence mesurée : la boule est prête 7 s après le film dans 4 passages sur 6, 10,8 s sur le canyon, **19 s sur la grotte**.
+Conséquence mesurée : la boule est prête 7 s après le film dans 4 passages sur 6 (ville, espace, et deux sans départ d'avance relevé), 10,8 s sur le canyon (f-ap-l20-4, canyon-soir), **19 s sur la grotte** (f-ap-l20-6, grotte-midi). La carte tirée est rangée dans chaque passage (champs `carte` et `departAvance`).
 
 ### La grotte : la carte la plus longue à bâtir
 
-Le départ d'avance de la grotte demande 5,5 à 5,9 s de calcul au banc ralenti, contre 1,5 à 3,1 s pour les autres cartes. Passages forcés sur la grotte (`?carte=grotte`, relancé) :
+Le départ d'avance de la grotte demande 5,3 à 6,2 s de calcul au banc ralenti quand il va jusqu'au bout (champ `departAvance.cpu`, v1771 et après), contre 3,1 à 3,9 s pour le canyon et 1,2 à 2,4 s pour la ville, l'espace, les nuages et la jade. Passages sur la grotte, relancé : la plupart forcés (`?carte=grotte`), deux tombés sur la grotte par le tirage.
 
 | | film | boule, après le film | départ d'avance au toucher | images par seconde du film |
 |---|---|---|---|---|
-| v1767 (3 passages) | 35,9 à 37,7 s | 20,0 · 20,1 · 20,1 s | **pas fini**, les trois fois | 33 |
-| v1771 et v1772, réglages par défaut (3 passages) | 33,9 à 35,9 s | 19,0 · 19,6 · 19,7 s | fini | 26 à 27 |
-| `?filmfaimavant=8` (1 passage) | 34,0 s | 15,8 s | fini | 25 |
-| **`?filmfaimavant=14`** (3 passages) | 34,2 à 35,1 s | **12,5 · 12,9 · 14,9 s** | fini | 23 à 24 |
-| `?filmfaimavant=20` (1 passage) | 34,5 s | 14,6 s | fini | 23 |
+| v1767 (3 passages : gr-av-1 et gr-av-2 forcés ; b4-av-2, tiré au hasard) | 35,9 à 37,7 s | 20,0 · 20,1 · 20,1 s | **pas fini**, les trois fois | 33 |
+| v1771 et v1772, réglages par défaut (3 passages : gr-ap0-1 et gr-ap0-2 forcés, en v1772 ; f-ap-l20-6, tiré au hasard, en v1771) | 33,9 à 35,9 s | 19,0 · 19,6 · 19,7 s | fini | 26 à 27 |
+| `?filmfaimavant=8` (1 passage, forcé) | 34,0 s | 15,8 s | fini | 25 |
+| **`?filmfaimavant=14`** (3 passages, forcés) | 34,2 à 35,1 s | **12,5 · 12,9 · 14,9 s** | fini | 23 à 24 |
+| `?filmfaimavant=20` (1 passage, forcé) | 34,5 s | 14,6 s | fini | 23 |
 
 - **En v1767 comme en v1771, la boule de la grotte attend son plafond de 20 s.** La différence : en v1771 la première course est bâtie quand la boule s'ouvre ; en v1767 elle ne l'est pas, et le reste se paie au premier départ.
 - **Un réglage existe, éteint par défaut : `?filmfaimavant=14`.** Le film qui s'écrit donne lui aussi 14 ms par image au départ d'avance, au lieu d'attendre que la boule soit écrite. Sur trois passages, la boule est prête 12,5 à 14,9 s après le film au lieu de 19 à 20 s, et le film tourne à 23 ou 24 images par seconde au lieu de 26 ou 27 (33 en v1767, où il ne donne presque rien au départ d'avance). À 8 ms le gain est moindre ; à 20 ms il n'est pas meilleur qu'à 14 (un seul passage de chaque). C'est un choix d'image, donc il est laissé à Sacha (voir « Les choix »).
 
 ### Un gel de 1,1 s pendant la boule, vu une fois
 
-Passage f-ap-l20-3 (v1771) : deux images séparées de 0,8 s puis de 1,1 s juste avant et juste après « boule prête ». Aucune tâche longue n'a été relevée à ces instants, aucun appel WebGL n'a attendu plus de 30 ms, la page n'était pas cachée (le résumé du lot E le dit : `cache` vide). Le fil de la page était donc libre et les images ne sont pas venues : très probablement le PC, occupé ailleurs. Non revu sur les 19 autres passages « après ».
+Passage f-ap-l20-3 (v1771) : deux images séparées de 0,8 s puis de 1,1 s juste avant et juste après « boule prête ». Aucune tâche longue n'a été relevée à ces instants, aucun appel WebGL n'a attendu plus de 30 ms, la page n'était pas cachée (le résumé du lot E le dit : `cache` vide). Le fil de la page était donc libre et les images ne sont pas venues : très probablement le PC, occupé ailleurs. Non revu sur les 18 autres passages « après » du lot F.
 
-Le même passage a, plus tôt, le trou de 3,4 s du tableau « Relancé » : à 27,4 s, sous le serpent, `JS - · GL getProgramParameter 30 · fil bloqué`. C'est le seul trou « sans tâche JS relevée » de tous les passages de la session. La cause n'est pas prouvée. Hypothèse : le PC occupé ailleurs, ou le ralentisseur de Chrome, plutôt que le jeu. Autre chose, à ne pas confondre : deux fois, un pas du départ d'avance qu'on ne peut pas couper a tenu une image du film 0,46 s (une tâche longue, visible au relevé). À surveiller sur l'iPhone (ligne `gel` de la boîte noire pendant la boule).
+Le même passage a, plus tôt, le trou de 3,4 s du tableau « Relancé » : à 27,4 s, sous le serpent, `JS - · GL getProgramParameter 30 · fil bloqué`. C'est le seul trou « sans tâche JS relevée » de tous les passages de la session. La cause n'est pas prouvée. Hypothèse : le PC occupé ailleurs, ou le ralentisseur de Chrome, plutôt que le jeu. Autre chose, à ne pas confondre : deux fois, un pas du départ d'avance qu'on ne peut pas couper a tenu une image du film 0,48 s (f-ap-l20-4 et gr-ap8-1 ; une tâche longue, visible au relevé). À surveiller sur l'iPhone (ligne `gel` de la boîte noire pendant la boule).
 
 ### L'ordinateur ne bouge pas
 
@@ -422,7 +427,7 @@ Le même passage a, plus tôt, le trou de 3,4 s du tableau « Relancé » : à 2
 | La course | partie après 4 s | partie après 5 s |
 | Pannes, erreurs, erreurs de console | aucune | aucune |
 
-Toutes les corrections sont gardées sur `ALLEGE` ou `TEL_NATIF` : l'ordinateur passe par le chemin d'avant. `garde-allege.sh` passe.
+Les corrections des lots B, D et G sont au téléphone seulement (`ALLEGE`, `TEL_NATIF`, ou `PAQ.on` / `TEL_PUCE` pour `compileseul` et `cachestranches`) : l'ordinateur passe par le chemin d'avant. Deux exceptions. Celles du lot E (le résumé du lancement, le temps vu) tournent partout, ordinateur compris. Et un ordinateur jugé lent (`POSTE.allege`) prend `ALLEGE`, donc le chemin du téléphone. `ordi-sain` reste SAIN, et `garde-allege.sh` passe.
 
 Les passages sont rangés dans `passation/mesures-fable/retour-lotF-v1771.json`.
 
@@ -529,7 +534,12 @@ La cible « aucun trou de plus de 250 ms » n'est donc toujours pas atteinte. «
 
 ### Ce que le lot G ne change pas
 
-- **La boule attend encore près de 20 s après le départ du film** dans 2 passages relancés sur 3, dans les deux versions. Cela dépend de la carte tirée : ce sont les cartes longues à bâtir.
+- **La boule attend encore près de 20 s après le départ du film sur la grotte.** Dans la série h (relancé), elle attend près de 20 s dans 2 passages sur 3 des deux côtés, mais pas sur les mêmes cartes :
+  - v1767 attend 20 s sur canyon-matin et espace-midi (h-av-l20-1 et 2) : le départ d'avance n'est pas fini quand le film part, il lui faut ≈ 35 s d'horloge ;
+  - v1773 attend 19 s sur grotte-nuit et grotte-matin (h-ap-l20-1 et 3), et 7 s dans le passage sans départ d'avance relevé (h-ap-l20-2) ;
+  - ailleurs en v1773 : canyon 8,0 et 11,8 s (h-ap-l350-3, g-ap-1), ville et espace 7 s, grotte 19 à 20 s (g-ap-2, g-ap-3).
+
+  Donc : en v1767, la boule attend son plafond dès que le départ d'avance n'est pas fini au départ du film (la grotte, mais aussi le canyon et l'espace). Depuis le lot D, il ne reste que la grotte (5,5 à 5,8 s de calcul dans ces passages, champ `departAvance.cpu` ; 5,3 à 6,2 s sur toute la session, voir F), et le canyon revient à 8 à 12 s. Les deux séries de 3 passages ne se comparent pas sur cette ligne : le tirage n'a pas donné les mêmes cartes.
 - **Les images par seconde du film baissent** (33 → 26), parce que le travail de fond continue pendant le film : c'est le prix du lissage, décrit en F.
 - **La durée totale ne bouge presque pas** : 2 à 3 s de mieux, dans le bruit.
 
@@ -548,9 +558,9 @@ Les passages sont rangés dans `passation/mesures-fable/retour-lotG-v1773.json` 
 ## Ce qui n'est pas atteint
 
 - **« Aucun trou de plus de 250 ms sous le serpent » : non.** En v1773, au banc ralenti, relancé, il en reste 6 (médiane, 5 à 7) après la lecture du script, pour 3,4 s. Aucun ne dépasse une seconde. Ce sont : la première tranche de la piste (0,76 à 0,91 s, dont ≈ 0,2 s de calcul relevé), la première vraie image du menu (0,65 à 0,74 s, attente de la puce), la création du son au départ du film (0,5 à 0,9 s), et une ou deux images de 0,4 à 0,5 s juste avant le menu (section G).
-- **La lecture du script** (11 s au banc, dont 4,5 s propres à Chrome sous Windows) ne se coupe pas : c'est le navigateur qui lit un seul fichier. Sur l'iPhone la toile 3D existe à 4 s ; le premier grand trou y est donc bien plus court qu'au banc.
+- **La lecture du script** (11 s au banc, dont 4,5 s propres à Chrome sous Windows) ne se coupe pas : c'est le navigateur qui lit un seul fichier. Sur l'iPhone la toile 3D existe à 4 s ; le premier grand trou y est donc probablement bien plus court qu'au banc.
 - **Le démarrage n'est pas plus court.** Film, boule et menu arrivent aux mêmes instants qu'en v1767 : 2 à 3 s de mieux en relancé, 1 s de moins bien en premier lancement, les deux dans le bruit (section G).
-- **La boule de la grotte attend toujours 20 s** avec les réglages par défaut, et la boule attend près de 20 s dans 2 passages relancés sur 3 de la série finale, en v1767 comme en v1773.
+- **La boule de la grotte attend toujours 19 à 20 s** avec les réglages par défaut. C'est la seule carte où elle attend encore autant au banc (le canyon revient à 8 à 12 s, les autres cartes à 7 s) ; en v1767, la boule attendait aussi 20 s sur le canyon et l'espace (section G, « Ce que le lot G ne change pas »).
 - **Le film peut partir à son plafond avant la fin des étapes** (vu une fois en v1773, premier lancement : section G, « Une anomalie »).
 - **Le trou de 9,66 s de l'iPhone n'est pas identifié.** Sa ligne était perdue ; le résumé du lot E la gardera la prochaine fois.
 - **Le Survivant ralenti** (la salle et le départ gèlent 6 s à ×5, lot A) n'a pas été traité : il n'était pas dans les lots B à E.
@@ -558,36 +568,58 @@ Les passages sont rangés dans `passation/mesures-fable/retour-lotG-v1773.json` 
 
 ## À refaire sur l'iPhone (liste courte)
 
-Sur l'app de mesure « CC BANC », par câble, v1767 puis la v1773 (cette branche) en alternance, en notant `th` au départ de chaque passage.
+Sur l'app de mesure « CC BANC », par câble, v1767 puis la v1773 (cette branche) en alternance, en notant `th` au départ de chaque passage. Pour passer un paramètre et pour alterner les versions, voir « Comment passer un paramètre dans CC BANC », sous le tableau.
 
 | # | Passage | Ce qu'on lit | Attendu d'après le banc |
 |---|---|---|---|
-| 1 | **Le lecteur d'abord, une fois** : `sh outils/banc-perf/lire-banc.sh banc \| head -30` après n'importe quel lancement | le résumé s'affiche en tête, sans erreur python | il n'a jamais tourné (pas de Python sur le PC de cette session) |
-| 2 | **Relancé, téléphone chaud (`th 2`)**, 3 + 3 « avant » | dans le résumé : `etapes`, `lier`, `pret`, `film`, `boule`, `menu` ; `nTrous`, `trousS`, les 5 pires trous | les instants ne bougent presque pas ; après la lecture du script, le temps perdu dans les trous est divisé par trois, et aucun trou ne dépasse une seconde |
+| 1 | **Le lecteur d'abord, une fois** : la commande `lire-banc.sh` donnée sous le tableau, après n'importe quel lancement | le résumé s'affiche en tête, sans erreur python | il n'a jamais tourné (pas de Python sur le PC de cette session) |
+| 2 | **Relancé, téléphone chaud (`th 2`)**, 3 + 3 « avant » | dans le résumé : `etapes`, `lier`, `pret`, `film`, `boule`, `menu` ; les 5 pires trous. (`nTrous` et `trousS` comptent les trous de plus de 120 ms, lecture du script comprise, et la liste est tronquée à 60 : ils ne se comparent pas aux tableaux de ce document.) | les instants ne bougent presque pas. Dans les 5 pires trous, hors le premier grand trou (la lecture du script), aucun ne devrait dépasser une seconde en v1773, contre 3 à 6 s en v1767 au banc |
 | 3 | **Relancé, téléphone reposé (`th 0` ou `1`)**, 3 + 3 | les mêmes | rien ne doit être pire qu'en v1767 |
 | 4 | **Premier lancement** (app de mesure supprimée puis réinstallée), **écran allumé, app au premier plan**, 3 + 3 | les mêmes, plus `cache` et la ligne « LANCÉ CACHÉ » | `cache` vide ; si la ligne apparaît, écarter le passage |
 | 5 | **La ligne `programmes`** de la boîte noire, sur un passage de 2 | « nés », « envoyés à la puce », le compte par demandeur | envoyés : 36 à 45 (c'est ce chiffre-là qui se compare au banc, pas les 105 « nés ») |
-| 6 | **La boule sur la grotte** : `?carte=grotte`, 2 passages, puis 2 avec `?carte=grotte&filmfaimavant=14` | `boule` − `film` ; la ligne `chargement2` (« tout prêt », « faim N ») ; le film est-il encore fluide à l'œil | sans le réglage, 20 s ; avec, 13 s au banc |
+| 6 | **La boule sur la grotte** : `CC_QS` = `&carte=grotte`, 2 passages, puis 2 avec `&carte=grotte&filmfaimavant=14` | `boule` − `film` ; la ligne `chargement2` (« tout prêt », « faim N ») ; le film est-il encore fluide à l'œil | sans le réglage, 20 s ; avec, 13 s au banc |
 | 7 | **Un lancement volontairement caché** (lancer l'app puis verrouiller l'écran 15 s) | `cache`, `cacheS`, « LANCÉ CACHÉ » ; le film ne part pas au plafond pendant que l'écran est éteint | si `cache` reste vide, la vue web ne dit pas « caché » : le signaler, le temps vu ne sert alors à rien |
 | 8 | **Le menu, le garage, la première course**, une fois, à l'œil | une caisse absente à l'accueil, des liasses qui manquent dans l'atelier, le son de la gomme en dérapant, le ciel de la première course | tout comme en v1767 (ces quatre points ont été touchés par le lot D) |
 | 9 | **Survivant nuages**, 7 bots, 3 passages | comme prévu dans la note | non traité ici : au banc ralenti la salle et le départ gèlent 6 s |
 
-Si un passage déçoit, couper une correction à la fois : `?sans=filetdoux`, `ateliertranches`, `richessetranches`, `combitranches`, `filmtranches`, `fruitstranches`, `compileseul`, `cachestranches` (lot B) ; `filmfaim`, `cieltot`, `gommeavance`, `argenttranches`, `caisseaccueil`, `menupret` (lot D) ; `resumelancement`, `tempsvu` (lot E) ; `pisteecheance`, `betontranches`, `decorecheance`, `richessefruits`, `fruitsimage`, `soltranches` (lot G). Tout couper d'un coup revient à v1767, au résumé près : `?sans=filetdoux,ateliertranches,richessetranches,combitranches,filmtranches,fruitstranches,compileseul,cachestranches,filmfaim,cieltot,gommeavance,argenttranches,caisseaccueil,menupret,pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches`. Pour revenir à la v1772 seulement (sans la deuxième passe) : `?sans=pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches`.
+**Le lecteur** (passage 1) :
 
-Réglages sans refaire l'app : `?filmfaim=NN` (ms par image pour la boule qui attend, 14 par défaut ; 28 n'a rien changé au banc), `?filmfaimavant=NN` (éteint par défaut), `?guichet=4` (programmes en vol, de la session d'avant).
+```
+sh outils/banc-perf/lire-banc.sh banc | head -30
+```
+
+**Comment passer un paramètre dans CC BANC.** Dans l'app, il n'y a pas de barre d'adresse : les paramètres passent par la variable `CC_QS`, donnée au lancement (build Debug, ce qu'est CC BANC). On l'écrit avec `&`, sans `?` (l'app refuse le `?`) :
+
+```
+xcrun devicectl device process launch --terminate-existing -e '{"CC_QS":"&carte=grotte&filmfaimavant=14"}' --device <id> <identifiant de l'app de mesure>
+```
+
+`<id>` est l'appareil branché ; l'identifiant de l'app de mesure est écrit dans `app-ios/outils/app-banc.sh`. Les paramètres de ce document écrits `?x=…` s'écrivent donc `&x=…` dans `CC_QS`.
+
+**Pour alterner v1767 et v1773** : ou bien rebâtir l'app depuis chaque version (`sh app-ios/outils/app-banc.sh --installer`, lancé depuis un dossier à la bonne version) ; ou bien, plus simple, garder la v1773 et couper toutes les corrections avec la liste `&sans=…` complète ci-dessous, qui revient à v1767.
+
+Si un passage déçoit, couper une correction à la fois : `sans=filetdoux`, `ateliertranches`, `richessetranches`, `combitranches`, `filmtranches`, `fruitstranches`, `compileseul`, `cachestranches` (lot B) ; `filmfaim`, `cieltot`, `gommeavance`, `argenttranches`, `caisseaccueil`, `menupret` (lot D) ; `resumelancement`, `tempsvu` (lot E) ; `pisteecheance`, `betontranches`, `decorecheance`, `richessefruits`, `fruitsimage`, `soltranches` (lot G). Tout couper d'un coup revient à v1767, résumé du lancement et temps vu compris ; seuls restent les compteurs sans interrupteur de la boîte noire (la ligne `programmes` du lot C). Pour revenir à v1767 en gardant le résumé, retirer `resumelancement` de la liste :
+
+```
+&sans=filetdoux,ateliertranches,richessetranches,combitranches,filmtranches,fruitstranches,compileseul,cachestranches,filmfaim,cieltot,gommeavance,argenttranches,caisseaccueil,menupret,resumelancement,tempsvu,pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches
+```
+
+Pour revenir à la v1772 seulement (sans la deuxième passe) : `&sans=pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches`.
+
+Réglages sans refaire l'app (par `CC_QS`) : `&filmfaim=NN` (ms par image pour la boule qui attend, 14 par défaut ; 28 n'a rien changé au banc), `&filmfaimavant=NN` (éteint par défaut), `&guichet=4` (programmes en vol, de la session d'avant).
 
 ## Les choix qui attendent Sacha
 
 1. **`?filmfaimavant` allumé par défaut ou non.** Allumé à 14 : sur la grotte la boule gagne 7 s au banc, et le film perd deux à trois images par seconde pendant qu'il s'écrit. À regarder sur le vrai téléphone (passage 6) avant de décider.
 2. **Finir le travail avant le film, ou le film à l'heure.** Aujourd'hui le film part à son plafond (30 s d'horloge, ou la fin de la liaison) même si les tôles et le départ d'avance ne sont pas finis. Relever le plafond donnerait une boule à l'heure et un film plus tard ; le laisser donne un film plus tôt et parfois une boule en retard. Le passage de l'anomalie (section G) montre l'autre bout du choix : quand le film part sans rien attendre, le menu arrive 12 à 16 s plus tôt, et c'est lui qui relie ses programmes sous les doigts. Non touché.
 3. **Aller chercher le temps total.** La piste la plus sérieuse vue dans cette session : faire lier les programmes du menu **pendant** les étapes du chargement, au lieu d'attendre leur fin (sur l'iPhone chaud, 17 s séparaient « etapes » de « prêt »). C'est un changement d'ordre du démarrage, donc un lot à part, avec son banc.
-4. **La deuxième passe de tranches : la garder ou non.** Elle est dans la v1773, avec ses six interrupteurs (section G). Au banc, elle retire les derniers trous de plus d'une seconde. Le choix qui reste dépend de l'iPhone : si un passage y déçoit, `?sans=pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches` la coupe sans refaire l'app. Chaque tranche de plus lisse un trou et ralentit un peu le chargement de fond (voir « Le prix du lissage »).
-5. **L'identifiant d'un iPhone est en clair** dans `outils/banc-perf/lire-banc.sh`, `iphone-auto.sh` et `outils/banc-chaleur/` (présent avant cette session ; le dépôt est public). Non touché : le retirer change la commande par défaut du Mac, et l'effacer de l'historique est une suppression, donc ta décision.
+4. **La deuxième passe de tranches : la garder ou non.** Elle est dans la v1773, avec ses six interrupteurs (section G). Au banc, elle retire les derniers trous de plus d'une seconde. Le choix qui reste dépend de l'iPhone : si un passage y déçoit, `&sans=pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches` (dans `CC_QS`, voir « À refaire ») la coupe sans refaire l'app. Chaque tranche de plus lisse un trou et ralentit un peu le chargement de fond (voir « Le prix du lissage »).
+5. **L'identifiant d'un iPhone est en clair** dans `outils/banc-perf/lire-banc.sh`, `iphone-auto.sh`, `lire-radio.sh`, `lire-vol.sh`, dans `outils/banc-chaleur/` (`essai.sh`, `essai2.sh`, `serie.sh`, `serie2.sh`, `serie3.sh`, `serie-v3.sh`, `serie-nuit.sh`), dans `app-ios/outils/app-banc.sh` et `app-prete.sh`, et dans `passation/EMBALLER-APP.md`, `passation/PUB-APP.md`, `passation/boutique-ios/RAPPORT.md`, `passation/ios-ultime/CRASH-CHARGEMENT.md`, `PASSATION-FABLE.md` et `PLAN-ULTIME.md` ; l'identifiant d'équipe Apple est aussi dans `app-ios/outils/app-banc.sh` (présent avant cette session ; le dépôt est public). Non touché : le retirer change la commande par défaut du Mac, et l'effacer de l'historique est une suppression, donc ta décision.
 
 ## Choix prudents pris en ton absence, et à savoir
 
 - **N = 5** pour le ralentissement, parce que le pire pas de la piste tombe à 2 ms près de celui de l'iPhone (lot A).
-- **Les corrections sont toutes au téléphone seulement** (`ALLEGE` ou `TEL_NATIF`), chacune avec son `?sans=`.
+- **Les corrections des lots B, D et G sont au téléphone seulement** (`ALLEGE`, `TEL_NATIF`, ou `PAQ.on` / `TEL_PUCE` pour `compileseul` et `cachestranches`), chacune avec son `?sans=`. Celles du lot E (le résumé du lancement, le temps vu) tournent partout, ordinateur compris. Un ordinateur jugé lent (`POSTE.allege`) prend aussi le chemin du téléphone. `ordi-sain` reste SAIN.
 - **`filmfaim` à 14 ms** : 28 ms n'a rien changé sur quatre passages alternés, le plus petit des deux est resté.
 - **`filmfaimavant` éteint** : il touche à l'image du film.
 - **Rien d'autre n'a été changé au démarrage pour la page cachée** (la sonde du serpent ferme toujours son guet à 60 s de temps brut ; le chien de garde des 8 s compte toujours le temps caché).

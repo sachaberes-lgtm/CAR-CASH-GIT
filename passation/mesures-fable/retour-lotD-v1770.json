@@ -1,5 +1,5 @@
 {
- "_note": "Lot D (v1770). Banc ralenti x5, --lien 20, 60 Hz, relance. d1-* = la faim du film seule (d1-sans-* : ?sans=filmfaim) ; d2-* = le lot D complet (d2-av-1 = v1767, d2-ap-prof = avec le profil du processeur de 0 a 60 s).",
+ "_note": "Lot D (v1770). Banc ralenti x5, --lien 20, 60 Hz, relance. d1-* = la faim du film seule (d1-sans-* : ?sans=filmfaim) ; d2-* = le lot D complet (d2-av-1 = v1767, d2-ap-prof = avec le profil du processeur de 0 a 60 s). carte = la carte tiree pour le depart d'avance, departAvance = sa duree, son calcul (ms) et ses images.",
  "d1-ap-1": {
   "resume": {
    "film_s": 38.5,
@@ -512,6 +512,12 @@
     "ms": 540,
     "pire": 540
    }
+  },
+  "carte": "espace-matin",
+  "departAvance": {
+   "ms": 17091,
+   "cpu": 2301,
+   "images": 245
   }
  },
  "d1-sans-1": {
@@ -1007,6 +1013,12 @@
     "ms": 490,
     "pire": 490
    }
+  },
+  "carte": "nuages-soir",
+  "departAvance": {
+   "ms": 11994,
+   "cpu": 1661,
+   "images": 119
   }
  },
  "d1-ap-2": {
@@ -1545,6 +1557,12 @@
     "ms": 536,
     "pire": 536
    }
+  },
+  "carte": "nuages-orage",
+  "departAvance": {
+   "ms": 13626,
+   "cpu": 1699,
+   "images": 201
   }
  },
  "d1-sans-2": {
@@ -2071,6 +2089,12 @@
     "ms": 542,
     "pire": 542
    }
+  },
+  "carte": "canyon-nuit",
+  "departAvance": {
+   "ms": 43688,
+   "cpu": 3892,
+   "images": 349
   }
  },
  "d1-ap-3": {
@@ -2585,6 +2609,12 @@
     "ms": 523,
     "pire": 523
    }
+  },
+  "carte": "espace-midi",
+  "departAvance": {
+   "ms": 16898,
+   "cpu": 2371,
+   "images": 252
   }
  },
  "d2-ap-prof": {
@@ -3093,6 +3123,12 @@
     "ms": 27,
     "pire": 27
    }
+  },
+  "carte": "espace-matin",
+  "departAvance": {
+   "ms": 10829,
+   "cpu": 2280,
+   "images": 208
   },
   "cpuprofil": {
    "echantillons": 29570,
@@ -4355,6 +4391,12 @@
     "ms": 25,
     "pire": 25
    }
+  },
+  "carte": "grotte-soir",
+  "departAvance": {
+   "ms": 22084,
+   "cpu": 4863,
+   "images": 405
   }
  },
  "d2-av-1": {
@@ -4707,6 +4749,12 @@
     "ms": 6,
     "pire": 6
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 7663,
+   "cpu": 2095,
+   "images": 84
   }
  },
  "d2-ap-2": {
@@ -5221,6 +5269,12 @@
     "ms": 25,
     "pire": 25
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 13158,
+   "cpu": 2154,
+   "images": 210
   }
  }
 }

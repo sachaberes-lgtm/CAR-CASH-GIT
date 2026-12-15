@@ -1,5 +1,5 @@
 {
- "_note": "Lot G : la deuxieme passe de tranches (v1773) et la serie finale. Banc ralenti x5, 60 Hz, en alternance. g-av-* = v1772 (--jeu), g-ap-* = v1773, relance (le 15/12 au soir) ; h-av-* et h2-av-* = v1767 (--jeu), h-ap-* et h2-ap-* = v1773, le 16/12 ; l20 = relance, l350 = premier lancement. serpentTous = la liste entiere de la sonde du jeu (ses 60 derniers trous), serpentComplet = 1 si elle les a tous ; trousBanc = les trous releves par le banc lui-meme (series h et h2 seulement), complets.",
+ "_note": "Lot G : la deuxieme passe de tranches (v1773) et la serie finale. Banc ralenti x5, 60 Hz, en alternance. g-av-* = v1772 (--jeu), g-ap-* = v1773, relance (le 15/12 au soir) ; h-av-* et h2-av-* = v1767 (--jeu), h-ap-* et h2-ap-* = v1773, le 16/12 ; l20 = relance, l350 = premier lancement. serpentTous = la liste entiere de la sonde du jeu (ses 60 derniers trous), serpentComplet = 1 si elle les a tous ; trousBanc = les trous releves par le banc lui-meme (series h et h2 seulement), complets. carte = la carte tiree pour le depart d'avance, departAvance = sa duree, son calcul (ms) et ses images.",
  "g-av-1": {
   "resume": {
    "film_s": 33.8,
@@ -482,6 +482,12 @@
     "ms": 27,
     "pire": 27
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -1187,6 +1193,12 @@
     "pire": 25
    }
   },
+  "carte": "nuages-soir",
+  "departAvance": {
+   "ms": 13174,
+   "cpu": 1692,
+   "images": 209
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -1886,6 +1898,12 @@
     "pire": 28
    }
   },
+  "carte": "canyon-nuit",
+  "departAvance": {
+   "ms": 17385,
+   "cpu": 3638,
+   "images": 277
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -2494,6 +2512,12 @@
     "pire": 27
    }
   },
+  "carte": "grotte-matin",
+  "departAvance": {
+   "ms": 25419,
+   "cpu": 5767,
+   "images": 457
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -3084,6 +3108,12 @@
     "pire": 25
    }
   },
+  "carte": "grotte-glace",
+  "departAvance": {
+   "ms": 31035,
+   "cpu": 5813,
+   "images": 484
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -3667,6 +3697,12 @@
     "ms": 16,
     "pire": 16
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 9541,
+   "cpu": 2222,
+   "images": 148
   },
   "cpuprofil": {
    "echantillons": 29059,
@@ -4825,6 +4861,12 @@
     "ms": 8,
     "pire": 8
    }
+  },
+  "carte": "canyon-matin",
+  "departAvance": {
+   "ms": 35423,
+   "cpu": 3566,
+   "images": 258
   }
  },
  "h-av-l20-2": {
@@ -5317,6 +5359,12 @@
     "ms": 7,
     "pire": 7
    }
+  },
+  "carte": "espace-midi",
+  "departAvance": {
+   "ms": 34602,
+   "cpu": 2406,
+   "images": 257
   }
  },
  "h-av-l20-3": {
@@ -5825,6 +5873,12 @@
     "ms": 8,
     "pire": 8
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   }
  },
  "h-ap-l20-1": {
@@ -6534,6 +6588,12 @@
     "ms": 28,
     "pire": 28
    }
+  },
+  "carte": "grotte-nuit",
+  "departAvance": {
+   "ms": 24798,
+   "cpu": 5519,
+   "images": 454
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -7330,6 +7390,12 @@
     "ms": 29,
     "pire": 29
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -8180,6 +8246,12 @@
     "ms": 26,
     "pire": 26
    }
+  },
+  "carte": "grotte-matin",
+  "departAvance": {
+   "ms": 24780,
+   "cpu": 5715,
+   "images": 465
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -9193,6 +9265,12 @@
     "ms": 7,
     "pire": 7
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 12993,
+   "cpu": 1975,
+   "images": 93
   }
  },
  "h-av-l350-2": {
@@ -10009,6 +10087,12 @@
     "ms": 8,
     "pire": 8
    }
+  },
+  "carte": "grotte-matin",
+  "departAvance": {
+   "ms": 53008,
+   "cpu": 4893,
+   "images": 402
   }
  },
  "h-av-l350-3": {
@@ -10841,6 +10925,12 @@
     "ms": 7,
     "pire": 7
    }
+  },
+  "carte": "jade-midi",
+  "departAvance": {
+   "ms": 10987,
+   "cpu": 1323,
+   "images": 145
   }
  },
  "h-ap-l350-1": {
@@ -11427,6 +11517,12 @@
     "ms": 25,
     "pire": 25
    }
+  },
+  "carte": "espace-soir",
+  "departAvance": {
+   "ms": 12175,
+   "cpu": 1223,
+   "images": 134
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -12561,6 +12657,12 @@
     "pire": 26
    }
   },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 20802,
+   "cpu": 2128,
+   "images": 185
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -13593,6 +13695,12 @@
     "pire": 23
    }
   },
+  "carte": "canyon-matin",
+  "departAvance": {
+   "ms": 24064,
+   "cpu": 3489,
+   "images": 289
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -14608,6 +14716,12 @@
     "ms": 8,
     "pire": 8
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 13411,
+   "cpu": 1980,
+   "images": 93
   }
  },
  "h2-av-l350-2": {
@@ -15456,6 +15570,12 @@
     "ms": 7,
     "pire": 7
    }
+  },
+  "carte": "espace-soir",
+  "departAvance": {
+   "ms": 15128,
+   "cpu": 2344,
+   "images": 109
   }
  },
  "h2-ap-l350-1": {
@@ -16428,6 +16548,12 @@
     "ms": 28,
     "pire": 28
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -17541,6 +17667,12 @@
     "ms": 26,
     "pire": 26
    }
+  },
+  "carte": "",
+  "departAvance": {
+   "ms": 0,
+   "cpu": 0,
+   "images": 0
   },
   "lancement": {
    "f": "cashcar-lancement-1",
@@ -18678,6 +18810,12 @@
     "pire": 26
    }
   },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 21619,
+   "cpu": 2241,
+   "images": 206
+  },
   "lancement": {
    "f": "cashcar-lancement-1",
    "v": "LOCALE",
@@ -19797,6 +19935,12 @@
     "ms": 25,
     "pire": 25
    }
+  },
+  "carte": "ville-orage",
+  "departAvance": {
+   "ms": 21587,
+   "cpu": 2069,
+   "images": 212
   },
   "lancement": {
    "f": "cashcar-lancement-1",
