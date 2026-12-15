@@ -149,3 +149,43 @@ Une relecture indépendante (sous-session Opus, lecture seule) a confirmé cette
 `?sans=filetdoux`, `?sans=ateliertranches`, `?sans=richessetranches`, `?sans=combitranches`, `?sans=filmtranches`, `?sans=fruitstranches`, `?sans=compileseul`, `?sans=cachestranches`. Ils se cumulent (`?sans=filetdoux,combitranches`). Tout est gardé sur `ALLEGE` ou `TEL_NATIF` : l'ordinateur garde le chemin de la v1767.
 
 Les passages sont rangés dans `passation/mesures-fable/retour-lotB-v1768.json`.
+
+## C. Pourquoi 105 programmes au « prêt », et pas 36 à 45 (v1769)
+
+### Les deux chiffres ne comptaient pas la même chose
+
+- **« programmes 105 »** dans la ligne `chargement` de la boîte noire, c'est `renderer.info.programs.length` : tous les programmes **nés** dans three, y compris ceux que le guichet de la puce garde en file sans les envoyer (rang « course » et rang « reste » : la puce ne les reçoit qu'une fois le menu ouvert).
+- **« 36 à 45 avant la boule »** dans mon tableau, c'était le nombre de programmes **envoyés à la puce** (`linkProgram`) avant la boule : le paquet « menu » seul.
+
+L'iPhone ne lie donc pas le double. Le banc le confirme dans les deux sens :
+
+| Banc | nés au « prêt » | envoyés à la puce avant la boule |
+|---|---|---|
+| v1767, sans ralentissement (lot 8) | 91 | 36 à 45 |
+| v1767, ralenti ×5 | 107 à 110 | 35 à 36 |
+| iPhone chaud, v1767 | 105 | non mesuré |
+| v1768 et v1769, ralenti ×5 | 90 à 93 (99 au premier lancement) | 36 à 38 (45 au premier lancement) |
+
+### D'où venaient les 15 à 20 de plus quand le démarrage est lent
+
+L'écart entre 105 et 36 à 45 a donc deux parts. La plus grosse (une cinquantaine) est la file du guichet : des programmes nés, pas encore envoyés. Le reste (15 à 20) ne paraît que sur un démarrage lent :
+
+`?guichetqui=1` au banc ralenti (v1767) nomme les demandeurs. Deux chauffes à heure fixe compilaient **toute la scène, caché compris** : `fruitsChauffe` (un minuteur à 9 s : 51 programmes) et `nuageChauffe` (35). Sur un démarrage rapide, elles passent quand la scène est encore presque vide ; sur un démarrage lent, la scène est déjà là, et tout son caché naît d'un coup sous le serpent. Aucune des pistes de la note n'est en cause : `TEL_PUCE`, la map tirée, la qualité N1 ou N2 ne changent pas ce compte au banc.
+
+Depuis le lot B, ces deux chauffes ne compilent que leurs objets (`compileSeul`), et le caché naît par tranches. Ces programmes restent en file au rang « course » : ils ne coûtent rien à la puce avant le menu.
+
+### La boîte noire le dit maintenant elle-même
+
+Chaque programme mis en file est compté pour son demandeur (`GUI.parQui`, posé par `guichetPour(nom, fn)` autour de chaque compile nommé ; `code/rendu/guichet-puce.js`). Deux lignes de genre `programmes` sont écrites, au « prêt » puis quand la course est prête :
+
+```
+36.8 programmes | prêt · nés 91 (three 91) · envoyés à la puce 36 · prêts 36 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 46, passes 12, menu 11, fruits 7, dessin 7, nuages 6, compile 2
+```
+
+(banc ralenti ×5, relancé, passage c2-ap-l20). Lecture : 91 programmes existent, 36 sont partis à la puce et sont prêts, 55 attendent le menu. Les demandeurs : `caché` = le caché de la scène en tranches ; `passes` = les passes d'écran ; `menu` = la voiture du menu ; `fruits`, `nuages` = les deux chauffes ; `dessin` = nés dans le dessin d'une image ; `compile` = un compile sans nom. `caché (menu)` apparaît si le caché finit de naître au menu.
+
+Sur l'iPhone, **le chiffre à comparer aux 36 à 45 du banc est « envoyés à la puce »**, pas « nés ». Si « envoyés à la puce » dépasse 50 au « prêt » sur l'iPhone, la liste par demandeur dira qui.
+
+`dbgGuichet()` rend les mêmes chiffres (`parQui`, `compte`). Le banc garde les lignes `programmes`. Rien d'autre ne change dans le jeu : c'est un compteur, téléphone seulement (le guichet), sans interrupteur.
+
+Les passages sont rangés dans `passation/mesures-fable/retour-lotC-v1769.json`.

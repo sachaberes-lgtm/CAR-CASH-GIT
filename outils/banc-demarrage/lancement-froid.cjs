@@ -41,7 +41,7 @@ const SONDE = `(function(){
   try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){B.lt.push([Math.round(e.startTime),Math.round(e.duration)]);});}).observe({entryTypes:['longtask']});}catch(e){}
   var raf=window.requestAnimationFrame.bind(window),p=0;(function c(t){B.img++;if(p&&t-p>50)B.trous.push([Math.round(p),Math.round(t-p)]);p=t;raf(c);})();
   document.addEventListener('cc:revele',function(){if(!B.rev)B.rev=Math.round(now());});
-  var f=null;Object.defineProperty(window,'__ccNote',{configurable:true,get:function(){return f;},set:function(v){f=function(g,m,x){try{B.notes.push([Math.round(now()),g,String(m).slice(0,400)]);}catch(e){}return v.apply(this,arguments);};}});
+  var f=null;Object.defineProperty(window,'__ccNote',{configurable:true,get:function(){return f;},set:function(v){f=function(g,m,x){try{B.notes.push([Math.round(now()),g,String(m).slice(0,600)]);}catch(e){}return v.apply(this,arguments);};}});
 })();`;
 
 /* (lot 0) LES PHASES (serpent → film → boule → menu, i/s et pire trou de chacune, la boule touchée seule) : puce-iphone.cjs, partagé avec le banc du Survivant */
@@ -143,7 +143,7 @@ const GL_JS = GLF ? `(function(){var T={},N={},S=window.__GLF={L:[]};var raf=win
       var r={pret:pret,menu:B.rev,images:B.img,
         longues:{avant:{n:L.avant.length,ms:som(L.avant),pire:Math.max.apply(0,[0].concat(L.avant.map(function(x){return x[1];})))},film:{n:L.film.length,ms:som(L.film),liste:L.film},menu:{n:L.menu.length,ms:som(L.menu),liste:L.menu}},
         trous:{avant:{n:TR.avant.length,pire:Math.max.apply(0,[0].concat(TR.avant.map(function(x){return x[1];})))},film:{n:TR.film.length,liste:TR.film},menu:{n:TR.menu.length,liste:TR.menu}},
-        notes:n.filter(function(x){return /chargement|attente|intro|serpent|panne|erreur|gel|paquets|guichet|pilote|profil|lancement|contexte/.test(x[1]);}).map(function(x){return (x[0]/1000).toFixed(1)+' '+x[1]+' | '+x[2];})};
+        notes:n.filter(function(x){return /chargement|attente|intro|serpent|panne|erreur|gel|paquets|guichet|programmes|pilote|profil|lancement|contexte/.test(x[1]);}).map(function(x){return (x[0]/1000).toFixed(1)+' '+x[1]+' | '+x[2];})};
       try{r.chargement=dbgChargement().ms;}catch(e){}try{r.dense=dbgDense();}catch(e){}try{var p9=dbgPrebati();r.preb={carte:p9.carte,ms:p9.ms,cpu:p9.cpu,images:p9.images,pasLongs:p9.pasLongs,prisAuDepart:p9.prisAuDepart};}catch(e){}try{r.lier=dbgLier();delete r.lier.attendus;}catch(e){}try{r.chauffe=dbgChauffe();}catch(e){}try{r.photos=dbgPhotoFile();}catch(e){}
       try{r.cartes=[].slice.call(document.querySelectorAll('img')).filter(function(i){return /^blob:|^data:/.test(i.src)&&i.getBoundingClientRect().width>0;}).length;}catch(e){}
       return r;})()`, 30000);

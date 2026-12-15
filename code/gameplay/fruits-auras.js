@@ -425,13 +425,13 @@ function fruitsChauffe(){
       try{if(K.length){g.add(mkPower(K.shift(),1));setTimeout(pas,0);return;}
         if(!ZAP.grp)zapBuild();if(!DRG_DEC)dragonDecorBuild();
         scene.add(g);ZAP.ring.visible=true;ZAP.grp.visible=true;DRG_DEC.m.visible=true;raisinAiles().visible=true;
-        compileSeul([g,ZAP.ring,ZAP.grp,DRG_DEC.m,raisinAiles()]);
+        compileSeul([g,ZAP.ring,ZAP.grp,DRG_DEC.m,raisinAiles()],'fruits');
         ZAP.ring.visible=false;ZAP.grp.visible=false;DRG_DEC.m.visible=false;raisinAiles().visible=false;scene.remove(g);}catch(e){}};
     pas();return;}
   try{const g=new THREE.Group();for(const k of ['n','v','x','a','m']){const m=mkPower(k,1);g.add(m);}
     if(!ZAP.grp)zapBuild();if(!DRG_DEC)dragonDecorBuild();
     scene.add(g);ZAP.ring.visible=true;ZAP.grp.visible=true;DRG_DEC.m.visible=true;raisinAiles().visible=true;
-    compileSeul([g,ZAP.ring,ZAP.grp,DRG_DEC.m,raisinAiles()]); /* (2026-12-15, lot B) au téléphone : ses objets seuls, plus toute la scène — voir compileSeul (interface/vignette-moteur.js) */ /* (2026-10-27, LA LIAISON EN ARRIÈRE-PLAN) les programmes se lient à côté : MESURÉ 1,2 s figées sur l'iPhone, cache froid */
+    compileSeul([g,ZAP.ring,ZAP.grp,DRG_DEC.m,raisinAiles()],'fruits'); /* (2026-12-15, lot B) au téléphone : ses objets seuls, plus toute la scène — voir compileSeul (interface/vignette-moteur.js) */ /* (2026-10-27, LA LIAISON EN ARRIÈRE-PLAN) les programmes se lient à côté : MESURÉ 1,2 s figées sur l'iPhone, cache froid */
     ZAP.ring.visible=false;ZAP.grp.visible=false;DRG_DEC.m.visible=false;raisinAiles().visible=false;scene.remove(g);}catch(e){}
 }
 setTimeout(fruitsChauffe,9000);

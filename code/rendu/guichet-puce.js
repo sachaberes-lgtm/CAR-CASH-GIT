@@ -21,7 +21,7 @@
 /* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
 const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
   K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
-  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tFin:0,minuteur:0,dedans:false,
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},
   n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
@@ -34,7 +34,7 @@ function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON c
   if(!gl||!X){if(!GUI.ctx.length)GUI.on=false;return;} /* sans l'extension on ne peut pas demander « as-tu fini ? » : tout comme avant (le garde de course au délai, LIER.T) */
   const C={gl:gl,r:r,X:X,K:X.COMPLETION_STATUS_KHR,lie:gl.linkProgram,param:gl.getProgramParameter,W:null,wn:0};GUI.ctx.push(C);
   gl.linkProgram=function(p){if(!GUI.on||!p)return C.lie.call(gl,p);
-    let x=GUI.E.get(p);if(x){guichetOte(x);}x={p:p,C:C,e:0,t:0,rang:GUI.rang,r0:GUI.rang,tF:performance.now(),tP:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;GUI.nRang[x.rang]++;if(GUI.L.length<600)GUI.L.push(x);if(GUI.qui)guichetQui();guichetPompe(performance.now());guichetVeille();};
+    let x=GUI.E.get(p);if(x){guichetOte(x);}x={p:p,C:C,e:0,t:0,rang:GUI.rang,r0:GUI.rang,tF:performance.now(),tP:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;GUI.nRang[x.rang]++;{const d9=GUI.dem||'dessin';GUI.parQui[d9]=(GUI.parQui[d9]||0)+1;}if(GUI.L.length<600)GUI.L.push(x);if(GUI.qui)guichetQui();guichetPompe(performance.now());guichetVeille();};
   gl.getProgramParameter=function(p,k){const x=p&&GUI.E.get(p);
     if(x&&x.e<3){if(k===C.K)return false; /* « as-tu fini ? » : la réponse gardée, sans rien demander à la puce */
       if(!GUI.dedans)guichetForce(x,'getProgramParameter');}
@@ -50,6 +50,18 @@ function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON c
 /* (banc) `?guichetqui=1` : QUI met chaque programme en file — la pile de l'appel, ramenée aux fonctions du jeu, comptée (dbgGuichet().qui). Rien sans le paramètre. */
 function guichetQui(){try{const st=String(new Error().stack).split('\n').slice(3,40).map(function(l){const m=/at (?:async )?(?:Object\.|Array\.)?([\w$.<>]+)/.exec(l.trim());return m?m[1]:'';}).filter(function(n){return n&&!/^(new|Pt|It|Ct|Rt|ws\.|Wn\.|Ts\.|gs\.|la\.|Jr\.|<anonymous>|acquireProgram|gl\.linkProgram|traverse|renderBufferDirect)/.test(n)&&n.length>2;}).slice(0,7).join(' < ');
     const k=(typeof started!=='undefined'&&started?'course':document.documentElement.__rev||window.__ccFilmPart?'menu':'serpent')+' · '+st;GUI.qui[k]=(GUI.qui[k]||0)+1;}catch(e){}}
+/* ===== QUI FAIT NAÎTRE LES PROGRAMMES (2026-12-15, retour-iphone-fable, lot C — Sacha : « 105 programmes au prêt sur l'iPhone, 36 à 45 au banc : trouve d'où viennent les 60 de plus ») =====
+   Les deux chiffres ne comptaient pas la même chose. « programmes N » (boîte noire) = renderer.info.programs.length : tous les programmes NÉS dans three, ceux que le guichet RETIENT en file compris
+   (rang 1 et 2 : la course, le reste — la puce ne les reçoit qu'au menu). Le banc comptait les linkProgram ENVOYÉS à la puce avant la boule : le paquet « menu » seul, 34 à 45.
+   Les ~60 de plus étaient le caché de la scène, né sous le serpent par deux chauffes à heure fixe qui compilaient toute la scène (fruitsChauffe : 51, nuageChauffe : 35 — relevé `?guichetqui=1`).
+   Désormais la boîte noire le dit elle-même, sans rien coûter : chaque programme mis en file est compté pour son DEMANDEUR (GUI.dem, posé par guichetPour autour de chaque compile nommé ;
+   « dessin » : né dans le dessin d'une image ; « compile » : un renderer.compile sans nom). La ligne « programmes » (au prêt, puis au menu ouvert) : nés, envoyés à la puce, prêts, en file
+   par rang, et le compte par demandeur. Téléphone seulement (le guichet) ; lecture seule. */
+function guichetPour(nom,fn){const a=GUI.dem;GUI.dem=nom;try{return fn();}finally{GUI.dem=a;}}
+function guichetCompte(){let three=0;try{three=(renderer.info.programs||[]).length;}catch(e){}
+  const F=[0,1,2].map(function(k){return GUI.file.filter(function(x){return x.rang===k;}).length;}),Q=Object.keys(GUI.parQui).sort(function(a,b){return GUI.parQui[b]-GUI.parQui[a];}).map(function(k){return k+' '+GUI.parQui[k];});
+  return 'nés '+GUI.n+' (three '+three+') · envoyés à la puce '+(GUI.n-GUI.file.length)+' · prêts '+GUI.lus+' · en file '+GUI.file.length+' (rang 0 : '+F[0]+', course : '+F[1]+', reste : '+F[2]+') · par demandeur : '+(Q.join(', ')||'-');}
+function guichetNoteProg(quand){try{if(GUI.on&&window.__ccNote)window.__ccNote('programmes',quand+' · '+guichetCompte());}catch(e){}}
 function guichetOte(x){for(const L of [GUI.file,GUI.vol,GUI.lire]){const i=L.indexOf(x);if(i>=0)L.splice(i,1);}}
 function guichetEnvoie(x,now){ /* le programme part à la puce */
   x.e=1;x.t=now;x.t0=Math.max(now,GUI.tFin);GUI.tFin=x.t0+GUI.ms;GUI.vol.push(x);if(GUI.vol.length>GUI.volMax)GUI.volMax=GUI.vol.length;
@@ -134,7 +146,7 @@ window.dbgGuichet=function(quoi){ /* msMin : le programme le plus vite rendu (ms
     return {id:w.id,nom:w.name||'?',cle:(h>>>0).toString(36),rangNe:x.r0,rang:x.rang,file_s:Math.round(x.tF/100)/10,envoye_s:x.t?Math.round(x.t/100)/10:null,pret_s:x.tP?Math.round(x.tP/100)/10:null,contexte:GUI.ctx.indexOf(x.C)};});
   return {on:GUI.on,K:GUI.K,ms:Math.round(GUI.ms),msMin:GUI.msMin<1e8?Math.round(GUI.msMin):null,rangs:GUI.nRang.slice(),enFile:[0,1,2].map(function(k){return GUI.file.filter(function(x){return x.rang===k;}).length;}),ouvert:GUI.ouvert,file:GUI.file.length,vol:GUI.vol.length,lire:GUI.lire.length,volMax:GUI.volMax,programmes:GUI.n,lies:GUI.lies,lus:GUI.lus,rates:GUI.rates,
   questions:GUI.questions,non:GUI.non,questionPire:Math.round(GUI.qMax),questionsMs:Math.round(GUI.qMs),lecturePire:Math.round(GUI.lMax),lecturesMs:Math.round(GUI.lMs),
-  forcees:GUI.forces,forceePire:Math.round(GUI.fMax),forceesMs:Math.round(GUI.fMs),forces:GUI.F.slice().sort(function(a,b){return b[1]-a[1];}),qui:GUI.qui?Object.keys(GUI.qui).map(function(k){return [GUI.qui[k],k];}).sort(function(a,b){return b[0]-a[0];}):undefined};};
+  parQui:Object.assign({},GUI.parQui),compte:guichetCompte(),forcees:GUI.forces,forceePire:Math.round(GUI.fMax),forceesMs:Math.round(GUI.fMs),forces:GUI.F.slice().sort(function(a,b){return b[1]-a[1];}),qui:GUI.qui?Object.keys(GUI.qui).map(function(k){return [GUI.qui[k],k];}).sort(function(a,b){return b[0]-a[0];}):undefined};};
 guichetPose(renderer);
 /* LES ERREURS DE SHADER NE SONT PLUS LUES AU TÉLÉPHONE (même lot). `renderer.debug.checkShaderErrors` fait lire à three le journal et l'état de CHAQUE programme juste après l'avoir lancé
    (getProgramInfoLog, getProgramParameter) : sur l'iPhone, autant d'attentes de la puce (audit P9 : 29,2 s pour 11 programmes à l'ouverture du Survivant). Coupé sur TEL_NATIF, pour les
