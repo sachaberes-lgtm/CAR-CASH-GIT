@@ -415,12 +415,23 @@ window.dbgRaisin=function(k){if(k==='vide')fallTR=airMax()+.05;return {stage:RAI
 /* ===== LA CHAUFFE DES SHADERS DES FRUITS (0 programme compilé en course) =====
    Quelques secondes après le chargement, au menu : un exemplaire de chaque fruit-pouvoir (et son aura), l'objet des éclairs, l'anneau de l'onde de choc et le disque du
    décor Genjutsu sont posés une fois dans la scène, compilés hors écran, puis retirés — le 1er citron de la partie ne fait pas saccader l'image. */
+const FRUITS_TR=!/[?&]sans=[^&]*fruitstranches/.test(location.search);
 function fruitsChauffe(){
   if(fruitsChauffe.ok)return;if(started&&!gameOver){setTimeout(fruitsChauffe,4000);return;}fruitsChauffe.ok=true; /* (2026-12-09, passe debug Vercel) une course en cours à T+9 s : on réessaie 4 s plus tard (avant, la chauffe était abandonnée pour toute la séance) */
+  if(FRUITS_TR&&(ALLEGE||TEL_NATIF)){ /* (2026-12-15, retour-iphone-fable, lot B) au téléphone : UNE TÂCHE PAR FRUIT, puis le compile — MESURÉ au banc ralenti (--cpu 5) : 0,57 s d'un bloc sous le serpent (le minuteur
+       de 9 s y tombe dès que le démarrage est lent), dont 0,25 s pour les cinq maillages. Une course partie entre deux tâches : la suite attend, comme la chauffe entière attendait. `?sans=fruitstranches` : d'un bloc. */
+    const g=new THREE.Group(),K=['n','v','x','a','m'];
+    const pas=function(){if(started&&!gameOver){setTimeout(pas,4000);return;}
+      try{if(K.length){g.add(mkPower(K.shift(),1));setTimeout(pas,0);return;}
+        if(!ZAP.grp)zapBuild();if(!DRG_DEC)dragonDecorBuild();
+        scene.add(g);ZAP.ring.visible=true;ZAP.grp.visible=true;DRG_DEC.m.visible=true;raisinAiles().visible=true;
+        compileSeul([g,ZAP.ring,ZAP.grp,DRG_DEC.m,raisinAiles()]);
+        ZAP.ring.visible=false;ZAP.grp.visible=false;DRG_DEC.m.visible=false;raisinAiles().visible=false;scene.remove(g);}catch(e){}};
+    pas();return;}
   try{const g=new THREE.Group();for(const k of ['n','v','x','a','m']){const m=mkPower(k,1);g.add(m);}
     if(!ZAP.grp)zapBuild();if(!DRG_DEC)dragonDecorBuild();
     scene.add(g);ZAP.ring.visible=true;ZAP.grp.visible=true;DRG_DEC.m.visible=true;raisinAiles().visible=true;
-    compileDoux(scene,camera); /* (2026-10-27, LA LIAISON EN ARRIÈRE-PLAN) les programmes se lient à côté : MESURÉ 1,2 s figées sur l'iPhone, cache froid */
+    compileSeul([g,ZAP.ring,ZAP.grp,DRG_DEC.m,raisinAiles()]); /* (2026-12-15, lot B) au téléphone : ses objets seuls, plus toute la scène — voir compileSeul (interface/vignette-moteur.js) */ /* (2026-10-27, LA LIAISON EN ARRIÈRE-PLAN) les programmes se lient à côté : MESURÉ 1,2 s figées sur l'iPhone, cache froid */
     ZAP.ring.visible=false;ZAP.grp.visible=false;DRG_DEC.m.visible=false;raisinAiles().visible=false;scene.remove(g);}catch(e){}
 }
 setTimeout(fruitsChauffe,9000);

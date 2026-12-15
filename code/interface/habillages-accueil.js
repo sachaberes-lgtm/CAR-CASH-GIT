@@ -55,7 +55,7 @@ function openGarage(quiet){
   try{if(SONV2&&!openGarage._feu)openGarage._feu=sfx('garage.feu',{loop:true});}catch(e){} // (2026-09-29) …et la porte BRÛLE : le rideau de flammes gronde et crépite (il monte pendant le lâcher, voir garFeu)
   garageOn=true;gEl.classList.add('on');gEl.classList.toggle('quiet',!!quiet);overlay.style.display='none';document.body.classList.add('inGarage');
   if(pigGroup)pigGroup.visible=false;
-  if(!GAR.root)buildGarageRoom();   // L'ATELIER se bâtit à la PREMIÈRE visite : zéro coût pour qui n'y entre jamais
+  if(!GAR.root||GAR.batG)buildGarageRoom(); /* (2026-12-15, lot B) GAR.batG : une construction en tranches est en cours (garage-salle.js) — elle se finit ici, d'un trait */   // L'ATELIER se bâtit à la PREMIÈRE visite : zéro coût pour qui n'y entre jamais
   GAR.root.visible=true;
   try{affichesMaj();}catch(e){} // (2026-09-30) les records du mur, à jour (chiffres ET langue)
   if(FSTU.on){paintEnvStudio();finLaque(true);}else paintEnvAtelier(); // (2026-10-20) `?finition=studio` : la lumière de studio et le vernis profond (voir finition.js) — (2026-09-26) la laque reflète l'ATELIER (tubes, clé chaude, contre-jour cyan), plus le ciel de la dernière course

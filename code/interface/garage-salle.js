@@ -1,4 +1,4 @@
-function buildGarageRoom(){
+function* buildGarageRoomG(){ /* (2026-12-15, retour-iphone-fable, lot B) un GÉNÉRATEUR : le même code, dans le même ordre, qui peut rendre la main entre deux sections (yield) — voir buildGarageRoom, au bas de ce morceau */
   const W=GAR.W,D=GAR.D,H=GAR.H,hw=W/2,hd=D/2;
   const g=new THREE.Group();g.visible=false;scene.add(g);GAR.root=g;
   // --- les SIX géométries : tout l'atelier est bâti par mise à l'échelle
@@ -24,6 +24,7 @@ function buildGarageRoom(){
   const cy=(x,y,z,r,h,mat)=>add9(CY,mat,x,y,z,r*2,h,r*2);
   const cvT=(w,h,f)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;f(cv.getContext('2d'),w,h);return new THREE.CanvasTexture(cv);};
 
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== LES TEXTURES PEINTES : sept canvas, et le décor cesse d'être un tas de cubes nus =====
   /* (2026-09-30, L'ATELIER v2) LE SOL : un ÉPOXY sombre en grandes dalles de 2,2 m (joint noir + arête claire), moucheté, deux ou trois traces
      de pneus — et BRILLANT (Phong) : les deux lampes qui suivent la caméra y courent en reflets. L'ancien béton tacheté, mat, faisait de la
@@ -83,6 +84,7 @@ function buildGarageRoom(){
       {map:tex,transparent:true,fog:false,depthWrite:false,blending:blend||THREE.NormalBlending}));
     m.position.set(x9,y9,z9);m.scale.set(w9,h9,1);if(ry)m.rotation.y=ry;g.add(m);return m;};
 
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== LA COQUE : sol, murs, plafond, charpente =====
   const sol=add9(PL,M.sol,0,0,0,W,D,1);sol.rotation.x=-Math.PI/2;sol.receiveShadow=true;
   bx(0,H/2,-hd-.15,W+.6,H,.3,murM((W+.6)/2.6));                                    // mur du fond (l'atelier)
@@ -186,6 +188,7 @@ function buildGarageRoom(){
      x.fillStyle=gf;x.fillRect(0,0,w,h);});
    const gl=add9(PL,new THREE.MeshBasicMaterial({map:glowTex,transparent:true,fog:false,depthWrite:false,
      blending:THREE.AdditiveBlending}),0,.03,hd+rL/2,rW,rL,1);gl.rotation.x=-Math.PI/2;gl.renderOrder=-1;}
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   /* ===== LE RIDEAU DE FLAMMES, v2 EN PIXELS (2026-09-29, Léo : « supprime ce design de flamme et recrée-en un inspiré complètement des
      flammes pixelisées de la jauge — une grosse, plus jolie, agrandie, mais pixelisée ») =====
      La porte relevée ne donne plus sur la nuit : elle BRÛLE d'un pilier à l'autre et du seuil au linteau (plus de vue dehors). C'est le
@@ -236,6 +239,7 @@ function buildGarageRoom(){
    const pt=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),vert);ci.add(pt);
    GAR.misSocle=g.children.slice(n9);GAR.misSocle.forEach(function(o){o.visible=false;});} // (2026-10-06, Léo : « l'ancien truc mission vert, à enlever ») : le BOUTON ROUGE prend sa place (voir atlBuild)
 
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== LE PLATEAU TOURNANT : la caisse est une PIÈCE D'EXPOSITION, pas une bagnole garée =====
   // ⚠ le plateau a SES géométries : mettre le tore unité à l'échelle 8,8 gonflait aussi son tube —
   // on obtenait un beignet cyan de 3 m de large au lieu d'un liseré. Un anneau fin, ça se déclare.
@@ -248,6 +252,7 @@ function buildGarageRoom(){
   anneau.rotation.x=-Math.PI/2;anneau.position.y=GAR.POD;pod.add(anneau);GAR.ring=anneau;
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2,pl=new THREE.Mesh(CY8,M.acier);
     pl.position.set(Math.sin(a)*4.05,GAR.POD+.02,Math.cos(a)*4.05);pl.scale.set(.1,.035,.1);pod.add(pl);}
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== LE SCANNER : c'est LUI qui fait passer une caisse pour une autre =====
   // ⚠ LE VRAI PROBLÈME N'EST PAS L'ANIMATION, C'EST LE REMPLACEMENT. Il n'y a qu'UNE caisse en
   // mémoire (`carGroup`) : changer de modèle, c'est `buildCar`, et ça se voit comme un clignement.
@@ -270,6 +275,7 @@ function buildGarageRoom(){
     add9(PL,new THREE.MeshBasicMaterial({map:oilTex,transparent:true,fog:false,depthWrite:false}),
          p[0],.008,p[1],p[2],p[2]*.8,1).rotation.x=-Math.PI/2;
 
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   /* ===== LES MEUBLES DU NIVEAU DE LA CAISSE (2026-09-30, Sacha : « retravaille le garage, notamment les objets : il faut que tous les
      objets et les meubles soient du niveau de la voiture ») =====
      Les meubles étaient des cubes Lambert mis à l'échelle — pas un reflet, pas une arête, trois cents appels de dessin — posés à côté
@@ -343,6 +349,7 @@ function buildGarageRoom(){
     cl('N',.045,.16,10,x+.46,y+.54,z);lt('R',[[.07,.62],[.07,.66],[.03,.69],[0,.69]],10,x+.46,y,z);   // l'allumeur
     cl('O',.055,.14,12,x+.12,y-.24,z+.32,Math.PI/2);cl('A',.07,.24,10,x+.3,y-.24,z-.33,0,0,Math.PI/2);}; // filtre à huile, démarreur
 
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   /* ===== MUR DU FOND : l'ENSEIGNE CASH CAR, or laqué (2026-11-08, Léo : « redesign du logo derrière la voiture, plus propre, pas de petit cube,
      immense, qui rentre pile sur l'arrière, presque compressé, cassé métallique, un élément fort du garage, effet de surprise : lumineux,
      shader cohérent avec le garage, doré laqué, optimisé ») — remplace les lettres en petits cubes. SEPT dessins en tout : une plaque de
@@ -408,6 +415,7 @@ function buildGarageRoom(){
      tr.forEach(function(t){let A=tous[t[0]].p,B2=tous[t[1]].p,C=tous[t[2]].p;if((B2[0]-A[0])*(C[1]-A[1])-(B2[1]-A[1])*(C[0]-A[0])<0){const x=B2;B2=C;C=x;}facette(A,B2,C);});});
   }
 
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== MUR GAUCHE : pneus, servante, compresseur, cric, et tout ce qui roule =====
   for(const st of [[-9.6,-7.2,5],[-9.6,-5.1,4],[-9.4,7.4,6]]){                        // les piles de pneus, une jante sur chacune
     for(let i=0;i<st[2];i++)pneu(st[0]+(i%2?.04:-.03),.118+i*.236,st[1],.37,.235,0,i*.4,0,st[1]>0);
@@ -450,6 +458,7 @@ function buildGarageRoom(){
    seg('D',.018,[ex-.04,2.86,ez],[ex-.16,2.6,ez+.12]);seg('D',.02,[ex-.16,2.6,ez+.12],[ex-.12,2.3,ez+.17]);cl('N',.03,.1,8,ex-.12,2.22,ez+.17);
    cb('R',.02,.34,.34,-10.97,3.25,ez,0,0,0,.01);cb('Wb',.022,.16,.1,-10.97,3.25,ez,0,0,0,0);}
 
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== MUR DROIT : le palan, le moteur sur pied, le rack, le distributeur =====
   // LE PALAN HYDRAULIQUE : colonne au pied du mur, jambes vers la salle sous la charge, vérin, chaîne maillon par maillon, palonnier, un V8 pendu
   {const hz=-6.4,cx=9.3,tx=5.8;
@@ -492,6 +501,7 @@ function buildGarageRoom(){
     cb('F',.05,1.3,.05,hw-.19,4.6,i*4.4,0,0,0,0);cb('F',.05,.05,2.6,hw-.19,4.6,i*4.4,0,0,0,0);}
   
 
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== LE PONT ÉLÉVATEUR : deux poteaux en U, chariots, quatre bras à tampons, traverse haute, groupe hydraulique =====
   {const lx=9.9,lz=-10.3;cb('F',.5,.04,3.0,lx,.02,lz,0,0,0,.01);
    for(const s of [-1,1]){const cz=lz+s*1.7;
@@ -505,6 +515,7 @@ function buildGarageRoom(){
    barre('J',.16,[lx,3.62,lz-1.9],[lx,3.62,lz+1.9]);cb('F',.05,.06,3.2,lx-.1,3.46,lz,0,0,0,.01);
    cl('N',.1,.3,12,lx+.44,1.25,lz-1.7,Math.PI/2);cb('R',.18,.34,.22,lx+.44,.9,lz-1.7,0,0,0,.02);cl('Or',.03,.05,6,lx+.44,1.1,lz-1.7);}
 
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== LE COULOIR DE LA CAMÉRA : que du RAS DU SOL =====
   // Entre le plateau (4,4 m) et les murs (8,5 m) s'étendait un désert de béton : la caméra passe
   // par là, on ne peut rien y poser de HAUT. Mais elle vole à 1 m minimum et regarde la caisse —
@@ -532,6 +543,7 @@ function buildGarageRoom(){
      P9.push(x0,.009,z1, x1,.009,z1, x1,.009,z0, x0,.009,z1, x1,.009,z0, x0,.009,z0);U9.push(0,0,1,0,1,1,0,0,1,1,0,1);}
    const gA=new THREE.BufferGeometry();gA.setAttribute('position',new THREE.Float32BufferAttribute(P9,3));gA.setAttribute('uv',new THREE.Float32BufferAttribute(U9,2));
    const mA=new THREE.Mesh(gA,new THREE.MeshBasicMaterial({map:blobTex,color:0x0a1226,transparent:true,opacity:.72,fog:false,depthWrite:false}));mA.renderOrder=-1;g.add(mA);}
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== LE PLAFOND QUI ÉCLAIRE : six tubes, leur cône de poussière, et la baladeuse =====
   // (2026-09-26, vague 2) les tubes à .62 de blanc (0xfff3d2 → 0x9e9682) et les cônes à .05 (.085) : plein blanc, les tubes passaient
   // au-dessus du seuil du bloom et BRÛLAIENT le haut de l'écran en taches laiteuses, et les six cônes additifs voilaient toute la moitié
@@ -568,6 +580,7 @@ function buildGarageRoom(){
    GAR.dust=new THREE.Points(gd,new THREE.PointsMaterial({color:0xffe4bb,size:.055,transparent:true,opacity:.5,
      depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
    g.add(GAR.dust);GAR.dustV=vel;}
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ---- LES BLOCS D'IMPACT (2026-09-05) : quand on TAPE la caisse (clic bref, pas un glissé), elle
   // encaisse — dix petits cubes giclent, comme des tessons, avant de retomber. Un seul geste, deux
   // aveux : recul de la caisse (voir garageRender) + cette pluie de blocs. Créés UNE fois ici,
@@ -577,6 +590,7 @@ function buildGarageRoom(){
      const m=new THREE.Mesh(IB,BA([0xffd75e,0xff8a3d,0xffef9e][i%3]));
      m.visible=false;g.add(m);GAR.impactMeshes.push(m);GAR.impactVel.push({x:0,y:0,z:0,rx:0,ry:0});}
   }
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   /* ===== L'ATELIER v2 — LA LUMIÈRE ET LA MATIÈRE (2026-09-30, Sacha : « améliore le modèle 3D du garage en le rendant plus beau ») =====
      Le garage est devenu le MENU : c'est la première image du jeu. Il était juste (tout y est) mais plat — un sol bleu nuit uni qui
      prenait la moitié basse de l'écran, des murs de la même couleur partout, un plafond noir, et le feu de la porte qui n'éclairait rien.
@@ -685,8 +699,20 @@ function buildGarageRoom(){
     B9.braises=add(new THREE.Points(gb,new THREE.PointsMaterial({color:0xff9a3c,size:.075,transparent:true,opacity:.85,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})));
     B9.braises.frustumCulled=false;B9.bv=v;}
   }
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   try{buildAffiches(g);}catch(e){console.warn('affiches',e);}
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   try{garArgent(g);}catch(e){console.warn('argent',e);} // (2026-10-01) les TAS DE BILLETS : le compte se voit dans l'atelier (voir « L'ARGENT DE L'ATELIER »)
+  yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   try{gmHoloBuild(g);}catch(e){console.warn('missions',e);} // (2026-09-30) les hologrammes des MISSIONS (invisibles hors de leur écran) // (2026-09-30) LES AFFICHES DE RECORDS, de part et d'autre de la porte
+  GAR.batG=null; /* fini : plus de construction en cours */
   return g;
 }
+/* ===== L'ATELIER SE BÂTIT EN TRANCHES SOUS LE SERPENT (2026-12-15, retour-iphone-fable, lot B — passation/RETOUR-IPHONE-V1767.md : « toute tâche de plus de 50 ms se coupe en tranches ») =====
+   MESURÉ au banc ralenti (outils/banc-demarrage/lancement-froid.cjs --iphone 1 --cpu 5 --cpuprofil 0:48, v1767) : juste après la lecture du script, UNE tâche de 2,4 s —
+   setInterval (le tic de 140 ms de la coque) → mGo → garAccueil → openGarage : buildGarageRoom 1 652 ms d'un trait, puis garageShow 641 ms. L'étape « garage » du chargement
+   (2026-11-05) devait la faire sous le serpent, après la piste : le tic de la coque rappelait garAccueil AVANT que l'étape passe, et l'atelier se bâtissait d'un bloc.
+   Désormais buildGarageRoomG est un générateur (les mêmes instructions, dans le même ordre ; il rend la main entre deux sections) : au téléphone le chargement le mène en
+   tranches (chargeTranches « atelier », missions/atelier.js) ; partout ailleurs buildGarageRoom le mène d'un trait, comme avant. `GAR.batG` : la construction en cours —
+   qui a besoin de l'atelier tout de suite (openGarage, garageRender, atelierChauffe) appelle buildGarageRoom, qui la finit d'un trait. */
+function buildGarageRoom(){const it=GAR.batG||buildGarageRoomG();try{let r;do{r=it.next();}while(!r.done);}finally{GAR.batG=null;}return GAR.root;}

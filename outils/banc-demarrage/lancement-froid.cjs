@@ -80,7 +80,7 @@ async function cpuFin(c) {
     const haut = O => Object.keys(O).sort((x, y) => O[y] - O[x]).slice(0, k9).map(k => Math.round(O[k]) + ' ms · ' + k);
     return { de_s: +(a / 1000).toFixed(2), a_s: +(b / 1000).toFixed(2), calcul_ms: Math.round(tot), propre: haut(S), total: haut(I) }; };
   const a0 = T.length ? T[0] : 0, b0 = T.length ? T[T.length - 1] : 0; let trous = [];
-  try { trous = await c.ev('__BD.trous.filter(function(x){return x[1]>250&&x[0]+x[1]>' + Math.round(a0) + '&&x[0]<' + Math.round(b0) + ';}).sort(function(a,b){return b[1]-a[1];}).slice(0,8)', 20000) || []; } catch (e) {}
+  try { trous = await c.ev('__BD.trous.filter(function(x){return x[1]>250&&x[0]+x[1]>' + Math.round(a0) + '&&x[0]<' + Math.round(b0) + ';}).sort(function(a,b){return b[1]-a[1];}).slice(0,20)', 20000) || []; } catch (e) {}
   return { echantillons: T.length, fenetre: fen(a0, b0, 40), trous: trous.map(x => Object.assign({ trou_ms: x[1] }, fen(x[0], x[0] + x[1], 14))) };
 }
 const PIPE_JS = PIPE ? `(function(){var D=${PIPE},V=new WeakSet(),S=window.__PF={n:0,ms:0,img:0,L:[]},cur=new WeakMap();
@@ -184,7 +184,8 @@ const GL_JS = GLF ? `(function(){var T={},N={},S=window.__GLF={L:[]};var raf=win
       try { sortie.resume.contextesRefuses = await c.ev("+sessionStorage.getItem('bancRefus')||0"); sortie.resume.ctx = await c.ev("(function(){try{return {perdu:+sessionStorage.ccCtxPerdu||0,essais:+sessionStorage.ccRendEssai||0,relance:window.dbgCtx?dbgCtx():null,cale:!!document.getElementById('ccCrash')||/a calé|stalled/i.test(document.body.innerText.slice(0,4000)),notes:JSON.parse(localStorage.getItem('cashcarErr')||'[]').filter(function(x){return x.g==='contexte';}).map(function(x){return x.m;}).slice(-12)};}catch(e){return String(e);}})()"); } catch (e) {} /* (lot 2) après une coupure : contextes refusés, compteurs du jeu, l'écran « a calé » */
     } catch (e) { sortie.iphoneEchec = String(e && e.message || e); } }
   try { sortie.lier = await c.ev('window.dbgLier?JSON.parse(JSON.stringify(dbgLier().passesCourse||null)):null'); } catch (e) {} /* (lot 8) les images tenues ou forcées en course pendant qu'une passe se lie */
-  try { sortie.guichet = await c.ev('window.dbgGuichet?JSON.parse(JSON.stringify(dbgGuichet())):null'); } catch (e) {} /* (lot 1) l'état du guichet de la puce, s'il existe dans cette version */
+  try { sortie.guichet = await c.ev('window.dbgGuichet?JSON.parse(JSON.stringify(dbgGuichet())):null'); } catch (e) {}
+  try { sortie.introErr = await c.ev('window.__introErr||null'); } catch (e) {} /* (retour-iphone-fable, lot B) une image du film qui a planté (le film s'ouvre alors sur le menu, sans erreur en console) */ /* (lot 1) l'état du guichet de la puce, s'il existe dans cette version */
   try { if (PIPE) sortie.pipe = await c.ev('JSON.parse(JSON.stringify(window.__PF))'); } catch (e) {} try { if (GLF) sortie.gl = await c.ev('JSON.parse(JSON.stringify(window.__GLF))'); } catch (e) {} try { sortie.froid9 = await c.ev('JSON.parse(JSON.stringify(dbgFroid()))'); } catch (e) {} sortie.erreurs = erreurs; sortie.hz = HZ; if (sortie.resume) sortie.resume.hz = HZ; sortie.cpu = CPU; sortie.pcRef_ms = PC_REF; if (sortie.resume) sortie.resume.pcRef_ms = PC_REF; sortie.froid = !!A.froid; sortie.q = A.q || '';
   console.log(JSON.stringify(sortie, null, 1));
   c.close(); tueChrome(ch); srv.close();

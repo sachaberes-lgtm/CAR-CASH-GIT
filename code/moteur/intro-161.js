@@ -279,16 +279,22 @@
       const z=ay>.89-.06*(nv[i]-.5)?1:nv[i]>=sTerre?(nd[i]>.62&&ay<.62?5:nd[i]>.38?4:3):nv[i]>=sCote?2:nn[i]>=sNuage?1:0; /* pôles en azur (plus de glace blanche), terres (forêt, prairie, terre dorée), côtes turquoise, océan (avec des plaques d'azur à la place des nuages) */
       gk[i]+=z*GLYPHES.length;} /* gk : zone × 11 + signe */
     const sprH=[]; /* la boule : NLUM paliers de lumière par signe et par zone, une teinte fixe par zone */
-    for(let z=0;z<ZONES.length;z++)for(let gi=0;gi<GLYPHES.length;gi++){const Lg=[];sprH.push(Lg);
+    for(let k9=0;k9<ZONES.length*GLYPHES.length;k9++)sprH.push([]);
+    let sk=0;const spr1=function(){const z=Math.floor(sk/GLYPHES.length),gi=sk%GLYPHES.length,Lg=sprH[sk++]; /* (2026-12-15, lot B) les vignettes d'UN signe d'une zone (ses NLUM paliers) — le même ordre qu'avant, voir sprFait plus bas */
       for(let st=0;st<NLUM;st++){const c=couleurPlanete(z,st),cc=document.createElement('canvas');cc.width=48;cc.height=64;const x=cc.getContext('2d'),d=x.createLinearGradient(0,8,0,56);
         d.addColorStop(0,'hsl('+c[0]+','+c[1]+'%,'+Math.min(70,c[2]+14)+'%)');d.addColorStop(1,'hsl('+c[0]+','+c[1]+'%,'+c[2]+'%)');
         x.font='44px "Press Start 2P",monospace';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=4;x.strokeStyle='hsl('+c[0]+','+c[1]+'%,'+Math.max(4,Math.round(c[2]*.35))+'%)';x.save();x.globalAlpha=.55;x.fillStyle=x.strokeStyle;x.strokeText(GLYPHES[gi],26,37);x.fillText(GLYPHES[gi],26,37);x.restore(); /* l'ombre portée, vers le bas à droite : le chiffre se détache */
         x.strokeText(GLYPHES[gi],24,34);x.fillStyle=d;x.fillText(GLYPHES[gi],24,34);
         x.globalCompositeOperation='source-atop';{const sh=x.createLinearGradient(6,8,34,50);sh.addColorStop(0,'rgba(255,255,255,.55)');sh.addColorStop(.38,'rgba(255,255,255,.08)');sh.addColorStop(.62,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.38)');x.fillStyle=sh;x.fillRect(0,0,48,64);} /* le reflet en haut à gauche et l'ombre en bas à droite, dans le chiffre : du volume, comme un métal poli */
-        x.globalCompositeOperation='source-over';Lg.push(cc); /* contour sombre de la teinte : le chiffre a du corps et de la forme (comme les dorés) */}}
+        x.globalCompositeOperation='source-over';Lg.push(cc); /* contour sombre de la teinte : le chiffre a du corps et de la forme (comme les dorés) */}};
     const th=F(),ca=F(),sa=F(); /* (2026-11-16) pour la glissade depuis le pôle du haut (0,−1,0) : l'angle au pôle de chaque point et la direction de son méridien */
     for(let i=0;i<n;i++){const r=Math.sqrt(Math.max(1e-9,1-py[i]*py[i]));th[i]=Math.acos(borne(-py[i],-1,1));ca[i]=px[i]/r;sa[i]=pz[i]/r;}
-    return{W:W,H:H,sprH:sprH,R:R,cx:cx,cy:cy,n:n,px:px,py:py,pz:pz,dl:dl,tf:tf,fx:fx,gk:gk,spr:[],gs:Math.max(9*ku,R*.2),th:th,ca:ca,sa:sa,t0:BOULE_ANCIEN?null:bouleDepart(n)};
+    const E9={W:W,H:H,sprH:sprH,R:R,cx:cx,cy:cy,n:n,px:px,py:py,pz:pz,dl:dl,tf:tf,fx:fx,gk:gk,spr:[],gs:Math.max(9*ku,R*.2),th:th,ca:ca,sa:sa,t0:BOULE_ANCIEN?null:bouleDepart(n)};
+    /* (2026-12-15, retour-iphone-fable, lot B) LES 660 VIGNETTES PAR PAQUETS. `sprFait(ms)` en dessine pendant `ms` millisecondes et rend vrai quand tout y est (puis s'efface : sprFait = null).
+       D'un trait par défaut (comme avant) ; la chauffe étalée du téléphone (chauffeEtalee) pose `geoEtale` et les mène tâche après tâche. Tout lecteur des vignettes finit d'abord (bouleInit, dBoule). */
+    E9.sprFait=function(ms){const t0=performance.now();while(sk<sprH.length&&performance.now()-t0<ms)spr1();if(sk<sprH.length)return false;E9.sprFait=null;return true;};
+    if(!geoEtale)E9.sprFait(1e9);
+    return E9;
   }
   /* 10. BOULE (2026-10-23 soir) : seulement la sphère de « 1.61 » ; elle tourne lentement tant que ça charge, s'arrête quand c'est prêt ; l'appui la fait exploser en CASH CAR (dActe3), puis le voile fond vers le jeu. */
   let pasSon=-1;
@@ -326,21 +332,42 @@
     g.setTransform(S,0,0,S,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);
   }
   function bouleInit(e){ /* (2026-11-08) sorti de dBoule pour pouvoir être fait AVANT le film (voir bouleChauffe) : les tableaux de la boule et ses vignettes en ImageBitmap */
+    if(e.sprFait)e.sprFait(1e9); /* (2026-12-15, lot B) des vignettes encore à dessiner (la chauffe étalée n'a pas fini) : d'un trait, maintenant */
     const T0=new Float64Array(e.n);for(let i=0;i<e.n;i++)T0[i]=e.t0?e.t0[i]:.8+Math.pow(Math.abs(e.py[i]),.9)*3.2;e.pciT0=T0;e.pciQ=new Float64Array(e.n*4);e.pciZ=new Int8Array(e.n);e.pciL=new Uint8Array(e.n);e.pciP=[];
-    if(typeof createImageBitmap==='function')e.sprH.forEach(function(L,ci){L.forEach(function(cc,st){try{e.pciP.push(createImageBitmap(cc).then(function(b){if(e.sprH[ci][st]===cc)e.sprH[ci][st]=b;},function(){}));}catch(x){}});});
+    if(typeof createImageBitmap==='function')e.sprH.forEach(function(L,ci){L.forEach(function(cc,st){if(typeof ImageBitmap==='function'&&cc instanceof ImageBitmap)return; /* (2026-12-15, lot B) déjà convertie par la chauffe étalée */try{e.pciP.push(createImageBitmap(cc).then(function(b){if(e.sprH[ci][st]===cc)e.sprH[ci][st]=b;},function(){}));}catch(x){}});});
+  }
+  function bouleInitEtale(e,fin){ /* (2026-12-15, lot B) la même chose, les 660 conversions en ImageBitmap par tâches de CHAUFFE_MS. RIEN n'est posé sur la boule avant la fin (pciT0, pciP) :
+       le film-ouvrier (film-worker.js, `attend`) démarre dès qu'il les voit, et il lui faut TOUTES les vignettes converties. Le film parti entre-temps, ou la boule initialisée par un
+       autre chemin (dBoule) : bouleInit d'un trait, comme avant. */
+    if(e.sprFait)e.sprFait(1e9);
+    if(typeof createImageBitmap!=='function'){bouleInit(e);fin();return;}
+    const P=[];let ci=0,st=0;
+    const pas=function(){
+      if(e.pciT0){fin();return;}
+      if(lance||fini||casse){bouleInit(e);fin();return;}
+      const t0=performance.now();
+      while(ci<e.sprH.length&&performance.now()-t0<CHAUFFE_MS){const L9=e.sprH[ci];if(st>=L9.length){ci++;st=0;continue;}const c9=ci,s9=st++,cc=L9[s9];
+        try{P.push(createImageBitmap(cc).then(function(b){if(e.sprH[c9][s9]===cc)e.sprH[c9][s9]=b;},function(){}));}catch(x){}}
+      if(ci<e.sprH.length){setTimeout(pas,0);return;}
+      const T0=new Float64Array(e.n);for(let i=0;i<e.n;i++)T0[i]=e.t0?e.t0[i]:.8+Math.pow(Math.abs(e.py[i]),.9)*3.2;
+      e.pciQ=new Float64Array(e.n*4);e.pciZ=new Int8Array(e.n);e.pciL=new Uint8Array(e.n);e.pciP=P;e.pciT0=T0;fin();};
+    pas();
   }
   function bouleChauffe(fin){ /* (2026-11-08, Sacha : « pas de latence au lancement ») les 660 vignettes de la boule passent en ImageBitmap puis sont dessinées UNE fois (envoi à la carte graphique), dans le noir de l'attente : au film, plus d'envoi ni de conversion à la volée */
     try{
-      const e=ETS.boule||(ETS.boule=geoLabSphere());if(!PCI_ON){fin();return;}if(!e.pciT0)bouleInit(e);
+      const e=ETS.boule||(ETS.boule=geoLabSphere());if(!PCI_ON){fin();return;}
+      const dessine=function(){ /* (2026-12-15, lot B : sorti pour passer après la conversion étalée) */
       Promise.all(e.pciP||[]).then(function(){try{
         if(lance||fini||casse){fin();return;}
         g.setTransform(1,0,0,1,0,0);g.globalAlpha=.02;
         e.sprH.forEach(function(L){L.forEach(function(sp9){g.drawImage(sp9,0,0,2,2);});});
         g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);
-      }catch(x){}fin();},function(){fin();});
+      }catch(x){}fin();},function(){fin();});};
+      if(!e.pciT0&&CHAUFFE_TR&&!lance)bouleInitEtale(e,function(){try{dessine();}catch(x){fin();}});else{if(!e.pciT0)bouleInit(e);dessine();}
     }catch(x){fin();}
   }
   function dBoule(c,t,e){
+    if(e.sprFait)e.sprFait(1e9); /* (2026-12-15, lot B) jamais une boule aux vignettes incomplètes */
     if(BOULE_PLACE&&(e.W!==W||e.H!==H)){const l9=W>H*1.15;e.R=Math.min(W*.24,H*(l9?.27:.19));e.cx=W/2;e.cy=H*(l9?.5:.46);e.gs=Math.max(9*ku,e.R*.2);e.W=W;e.H=H;} /* (LA PLANÈTE ENTIÈRE AU PIVOT) la place de la boule suit la taille de l'écran, dès cette image */
     const dtf=bTP===null?0:borne(t-bTP,0,.1);bTP=t;
     if(!bDown){bYaw+=bVy*dtf;bPit+=bVp*dtf;const f=Math.exp(-dtf*2.5);bVy*=f;bVp*=f;bPit*=Math.exp(-dtf*.8);}
@@ -981,7 +1008,7 @@
       if(!priseFaite&&t>=TL.noir+.14)crea('demanderPrise',demanderPrise); /* une photo du jeu, juste avant la casse : les tuiles en feront des loupes */ /* le jeu se remet à dessiner, juste avant que l'écran casse (il faut qu'il y ait une image dessous) */
       if(SON&&!filmMuet&&!SON.fait.acte3&&t>=TL.noir-.15)SON.acte3(); /* le claquement et la tension se fabriquent dans le noir complet */
       rendu(t);
-    }catch(e){window.__introErr=String(e&&e.stack||e).slice(0,400);if(++erreurs>2)secours();} /* une image qui plante ne doit jamais laisser l'écran noir : on ouvre le jeu */
+    }catch(e){window.__introErr=String(e&&e.stack||e).slice(0,400);if(!erreurs)console.warn('intro',e); /* (2026-12-15, lot B) dite une fois : une image du film qui plante ne se voyait nulle part */if(++erreurs>2)secours();} /* une image qui plante ne doit jamais laisser l'écran noir : on ouvre le jeu */
   }
   function eteintTitre(){ /* le titre faible de l'attente s'aplatit en trait, dans le trait de lumière de l'allumage */
     if(!ttl)return;
@@ -1005,16 +1032,37 @@
      nouvelle rotation ou un `prepare()` direct annule la série en cours (prepGen). Et AVANT le film (l'attente sous le serpent), une rotation refait la préparation tout de
      suite, étalée, au lieu de la laisser tomber d'un bloc au moment du toucher. `?sans=rotation` = comme avant. */
   const ROT_ETALE=TEL_NATIF&&!/[?&]sans=[^&]*rotation/.test(location.search);
+  /* ===== LA CHAUFFE DU FILM EN TRANCHES (2026-12-15, retour-iphone-fable, lot B) =====
+     MESURÉ au banc ralenti (--cpu 5, profil du processeur) : `chauffe` tenait le fil 2,4 s d'un bloc dans le plus long trou du démarrage (la lecture du script) — les 660 vignettes de la
+     boule 1,3 s (geoLabSphere), leur conversion en ImageBitmap 0,66 s (bouleInit), puis le son hors ligne et le coup de l'appui. Au téléphone la chauffe est une suite de TÂCHES : la
+     préparation étalée qui servait déjà au pivot (prepareEtale : ressources, étiquette, logo, fracture), les vignettes et leur conversion par tâches de CHAUFFE_MS, puis une tâche par
+     morceau (le son, la boule, le contexte audio, le coup de l'appui). Mêmes calculs, même ordre. Le film lancé avant la fin (le plafond) : la suite s'arrête, et le film fait ce qui
+     manque comme il l'a toujours fait quand la chauffe n'avait pas eu lieu (prepare dans lancer, bouleInit dans dBoule). `?sans=filmtranches` : d'un bloc, comme avant. L'ordinateur : comme avant. */
+  const CHAUFFE_TR=(TEL_NATIF||ALLEGE)&&!/[?&]sans=[^&]*filmtranches/.test(location.search),CHAUFFE_MS=24;
+  let geoEtale=false,chauffeEt=0;
+  function chauffeEtalee(){if(chauffeEt)return;chauffeEt=1;let tours=0;
+    const S9=[
+      function(){try{irPret();const b0=performance.now(),A=new OfflineAudioContext(2,4800,48000),r=construitSon(A,0,A.destination);r.suite();r.acte3();dSon=Math.min(.6,Math.max(.12,(performance.now()-b0)/1000*.8));}catch(e){}},
+      function(){if(!chauffeOk&&!chauffeEnCours){chauffeEnCours=true;bouleChauffe(function(){chauffeOk=true;});}else if(!chauffeEnCours)chauffeOk=true;},
+      function(){if(INTRO_AP)try{if(!preAC&&!SANS_SON&&SND.sfx&&VOL.sfx>0)preAC=crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){preAC=null;}},
+      function(){if(INTRO_AP)try{bumPrerend();}catch(e){BUM.err=true;}}];
+    const pas=function(){if(lance||fini){chauffeEt=0;return;}
+      if(prepVise&&prepEn!==W+'x'+H+'x'+S&&++tours<600){setTimeout(pas,0);return;} /* la préparation étalée n'a pas fini */
+      const q=S9.shift();if(!q){chauffeEt=0;return;}try{q();}catch(e){}setTimeout(pas,0);};
+    try{if(!SPR.bl||prepEn!==W+'x'+H+'x'+S)prepareEtale();}catch(e){}
+    setTimeout(pas,0);}
   function prepareEtale(){const k9=W+'x'+H+'x'+S;if(prepVise===k9)return; /* la même taille est déjà en préparation (iOS envoie deux `resize` par rotation) */prepVise=k9;const g=++prepGen;TPS=[];SNAP=null;SNAPPIX=null;PCI_N.prepares++;PCI_N.etalees=(PCI_N.etalees|0)+1;
     const L=[['ressources',function(){if(!SPR.bl)faitRessources();}],
-      ['etiquette',etiquettes],
+      ['etiquette',function(){geoEtale=CHAUFFE_TR&&!lance;try{etiquettes();}finally{geoEtale=false;}}], /* (2026-12-15, lot B) avant le film, au téléphone : les vignettes de la boule restent à dessiner… */
+      ['vignettes',function(){const e9=ETS.boule;if(e9&&e9.sprFait&&!lance&&!e9.sprFait(CHAUFFE_MS))encore=true;}], /* …par tâches de CHAUFFE_MS (la même étape rappelée) */
       ['logo',function(){try{apresPolice(function(){if(g===prepGen)faitLogo();});}catch(e){faitLogo();}}],
-      ['fracture',fracture]];let i=0;
+      ['fracture',fracture]];let i=0,encore=false;
     const pas=function(){if(g!==prepGen||fini||casse)return;
-      if(i<L.length){const q=L[i++];try{etape(q[0],q[1]);}catch(e){}setTimeout(pas,0);}else{prepEn=k9;prepVise='';PCI_N.tps=TPS.join(' · ');}};
+      if(i<L.length){const q=L[i++];try{etape(q[0],q[1]);}catch(e){}if(encore){encore=false;i--;}setTimeout(pas,0);}else{prepEn=k9;prepVise='';PCI_N.tps=TPS.join(' · ');}};
     setTimeout(pas,0);}
   function chauffe(){ /* pendant l'attente du toucher, hors de vue : tout ce qui est lourd la première fois (le calcul du film, le code du son) se fait maintenant, pas au toucher */
     if(lance||fini)return;
+    if(CHAUFFE_TR){chauffeEtalee();return;}
     try{if(!SPR.bl||prepEn!==W+'x'+H+'x'+S)prepare();}catch(e){}
     try{irPret();const b0=performance.now(),A=new OfflineAudioContext(2,4800,48000),r=construitSon(A,0,A.destination);r.suite();r.acte3();dSon=Math.min(.6,Math.max(.12,(performance.now()-b0)/1000*.8));}catch(e){} /* (la 1re construction est la plus lente : la marge en tient compte) */
     if(!chauffeOk&&!chauffeEnCours){chauffeEnCours=true;bouleChauffe(function(){chauffeOk=true;});}else if(!chauffeEnCours)chauffeOk=true;

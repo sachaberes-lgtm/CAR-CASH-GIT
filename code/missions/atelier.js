@@ -66,8 +66,22 @@ function garMissionsOuvre(){ // la porte des MISSIONS, d'où qu'on vienne : l'é
   GAR.aMis=true; // (l'écran de mort passe par le routeur de la coque : voir mTap 'mis')
   ecranWipe(function(){if(garageOn){garMode('missions');GAR.aMis=false;return;}GAR.aMenu=true;openGarage();});
 }
+/* (2026-12-15, retour-iphone-fable, lot B) L'ÉTAPE « GARAGE » TIENT, ET L'ATELIER PASSE EN TRANCHES. MESURÉ au banc ralenti (--cpu 5, profil du processeur) : le tic de 140 ms de la
+   coque (mobile-tactile.js : « le menu vient d'apparaître » → mGo → garAccueil) rappelait garAccueil juste après la lecture du script, AVANT que l'étape posée au premier appel
+   soit passée : `_diff` déjà posé, l'appel tombait tout droit sur openGarage — 2,4 s d'un bloc (l'atelier 1,65 s, la caisse et la fiche 0,64 s), l'étape ne faisait plus rien.
+   Désormais, au téléphone : tant que le chargement n'a pas mené l'étape (`_et`), les appels suivants ne font rien ; et l'atelier se bâtit AVANT elle, en tranches
+   (chargeTranches « atelier » : buildGarageRoomG, garage-salle.js). L'ordinateur : comme avant. `?sans=ateliertranches` : comme avant. */
+const ATELIER_TR=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*ateliertranches/.test(location.search);
+const RICH_TR=!/[?&]sans=[^&]*richessetranches/.test(location.search); /* (même lot) `?sans=richessetranches` : la pluie de richesse bâtie d'un bloc à la première image du menu, comme avant */
+function* VIDE_G(){} /* une étape en tranches qui n'a plus rien à faire */
 function garAccueil(){ // appelé par le routeur à chaque arrivée sur 'home'
-  if(!garAccueil._vu&&!garAccueil._diff&&!CHARGEMENT.fini){garAccueil._diff=1;chargeEtape('garage',garAccueil);return;} /* (2026-11-05, passe perf mobile 2, A2.a) le tout 1er atelier d'accueil (~0,6 s) se bâtit sous la boule, après la piste ; `?chargement=0` = tout de suite */
+  if(ATELIER_TR){if(!garAccueil._vu&&!garAccueil._et&&!CHARGEMENT.fini){
+      if(!garAccueil._diff){garAccueil._diff=1;
+        if(!GAR.root)chargeTranches('atelier',function(){return GAR.root&&!GAR.batG?VIDE_G():(GAR.batG=GAR.batG||buildGarageRoomG());},8); /* (bâti entre-temps par un autre chemin : rien à refaire) */
+        if(RICH_TR&&!RICH.pret)chargeTranches('richesse',function(){return RICH.pret?VIDE_G():(RICH.batG=RICH.batG||richInitG());},8); /* la pluie de richesse de l'écran titre : voir richInitG (interface/richesse-2.js) */
+        chargeEtape('garage',function(){garAccueil._et=1;garAccueil();});}
+      return;}}
+  else if(!garAccueil._vu&&!garAccueil._diff&&!CHARGEMENT.fini){garAccueil._diff=1;chargeEtape('garage',garAccueil);return;} /* (2026-11-05, passe perf mobile 2, A2.a) le tout 1er atelier d'accueil (~0,6 s) se bâtit sous la boule, après la piste ; `?chargement=0` = tout de suite */
   if((started&&!gameOver)||pendingScore!=null)return;               // une course tourne, ou un nom se saisit
   if(garageOn){if(!GAR.go)garMode('menu');return;}
   if(!garAccueil._vu||ecranWipe._on){garAccueil._vu=true;GAR.aMenu=true;openGarage();return;} // le 1er (sous l'écran de démarrage), ou déjà sous un voile

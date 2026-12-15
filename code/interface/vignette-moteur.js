@@ -386,6 +386,7 @@ function engPret(i){
    garage (voir atelierLampes), puis dessiné une fois hors écran (états de pipeline de la puce) — `chauffeRendu([GAR.root])`. Un joueur
    plus rapide que la chauffe ne casse rien : openGarage bâtit ce qui manque et la 1re image compile ce qui reste, comme avant. */
 function atelierChauffe(){ // vrai si elle a travaillé à cette image (la chauffe s'arrête là pour cette image)
+  if(GAR.batG){try{buildGarageRoom();}catch(e){console.warn('atelier',e);GAR.batG=null;}return true;} /* (2026-12-15, lot B) une construction en tranches restée en plan (le chargement vidé avant sa fin) : finie ici — voir garage-salle.js */
   if(GAR.chaud||garageOn){if(garageOn&&GAR.root)GAR.chaud=true;return false;} /* (2026-11-01) l'atelier déjà montré (JOUER avant la fin de la chauffe) : ses programmes sont nés — MESURÉ ×4 : sans ça, il était redessiné hors écran à l'écran de fin, 330 ms figées */
   if(!GAR.root){const f=document.fonts;atelierChauffe.n=(atelierChauffe.n|0)+1;
     if(f&&f.check&&atelierChauffe.n<150&&!f.check('26px "Press Start 2P"')){if(atelierChauffe.n===1&&f.load)f.load('26px "Press Start 2P"').catch(function(){});return false;} // 2,5 s au plus
@@ -672,7 +673,7 @@ const DENSE_MS=28,DENSE_RENDU=1000;
    Ce que d'autres morceaux compilent sous le serpent (nuageChauffe compile toute la scène ; la ville, les fruits, le burn-out) n'est pas retiré : mis en file au rang 1, envoyé à l'ouverture du menu.
    Mêmes étapes, mêmes objets, mêmes programmes au bout : seuls l'ordre et le moment changent. `?sans=paquets` : comme avant (le guichet reste). `dbgPaq()`. La boîte noire : ligne « paquets ».
    ⚠ « Le film lie le reste » et « le film dessine le reste » (FROID, FD) s'éteignent sous les paquets : plus rien ne se compile pendant le film. */
-const PAQ={on:GUI.on&&!!INTRO_APRES&&!SANS_CHAUFFE&&!/[?&]sans=[^&]*(dense|paquets)/.test(location.search),stable:0,vraie:false,c0:-1,niveau:0,course:false,caches:0,ciel:0,tPas:0,tLie:0,tCourse:0,tFini:0,nMenu:0,nCourse:0,pas:0,ord:null};
+const PAQ={on:GUI.on&&!!INTRO_APRES&&!SANS_CHAUFFE&&!/[?&]sans=[^&]*(dense|paquets)/.test(location.search),stable:0,vraie:false,c0:-1,niveau:0,course:false,caches:0,cachG:null,cachN:0,cachFin:0,cachT:0,ciel:0,tPas:0,tLie:0,tCourse:0,tFini:0,nMenu:0,nCourse:0,pas:0,ord:null};
 const PAQ_PAS=100,PAQ_MENU_MAX=45000;
 if(PAQ.on){GUI.rang=1;GUI.ouvert=false; /* sous le serpent : tout ce qui se compile hors de ce que le menu montre (les chauffes des maps, des fruits, du burn-out : MESURÉ au banc, 50 programmes pour la seule nuageChauffe) attend au rang 1, le menu d'abord */
   const ouvre=function(){if(GUI.ouvert)return;GUI.ouvert=true;GUI.rang=0;try{guichetVeille();}catch(e){}};
@@ -682,6 +683,31 @@ function paqCompileVisibles(sc,cam){ /* renderer.compile, sans le caché : la ma
   try{compileDoux(sc,cam);}finally{for(let i=0;i<H.length;i+=2)H[i].material=H[i+1];}}
 function paqCompileSous(L){ /* le VISIBLE de ces sous-arbres de la scène, sous son éclairage (les lumières sont des enfants directs de la scène : leur nombre est écrit dans les programmes) */
   const kids=scene.children;scene.children=kids.filter(function(o){return o.isLight||L.indexOf(o)>=0;});try{paqCompileVisibles(scene,camera);}finally{scene.children=kids;}}
+/* ===== LE CACHÉ DE LA SCÈNE NAÎT EN TRANCHES SOUS LE SERPENT (2026-12-15, retour-iphone-fable, lots B et C — Sacha : « 105 programmes au prêt sur l'iPhone, 36 à 45 au banc ») =====
+   MESURÉ au banc ralenti (--cpu 5, `?guichetqui=1` : qui met chaque programme en file) : sur 116 programmes nés avant la boule, 51 venaient de fruitsChauffe (un minuteur à 9 s) et 35 de
+   nuageChauffe (2,6 s après le chargement) — deux chauffes qui compilaient TOUTE la scène, caché compris, d'un bloc, pour une poignée d'objets à elles. Ces programmes restent en file au
+   guichet (rang 1 : la puce ne les reçoit qu'au menu), mais leur NAISSANCE est du calcul, payé sur place : 0,3 à 0,65 s d'un trait par compile au banc ralenti. Et c'est ce compte-là que la
+   boîte noire appelle « programmes N » (les programmes NÉS), quand le banc comptait les programmes ENVOYÉS à la puce avant la boule : les deux chiffres ne mesurent pas la même chose.
+   Désormais, sous les paquets (PAQ.on : le téléphone) :
+   · `compileSeul(L)` : une chauffe ne compile que SES objets (les enfants de la scène qui les portent, sous l'éclairage de la scène) — fruits (gameplay/fruits-auras.js), nuages (maps/nuages-coton.js) ;
+   · le caché de la scène naît quand même sous le serpent, là où personne ne le voit, mais EN TRANCHES (paqCachesG : un enfant de la scène après l'autre, DENSE_MS par image — denseTick), au
+     rang 1 comme avant. Ce qui resterait à l'ouverture du menu est pris par le compile de engChauffe1 (PAQ.caches), comme avant.
+   Hors des paquets (l'ordinateur) : rien ne change. `?sans=compileseul` : les chauffes compilent toute la scène, comme avant. `?sans=cachestranches` : plus de tranches sous le serpent. */
+const COMPILE_SEUL=!/[?&]sans=[^&]*compileseul/.test(location.search),CACHES_TR=!/[?&]sans=[^&]*cachestranches/.test(location.search);
+function compileSeul(L){ /* L : des objets posés dans la scène (à n'importe quelle profondeur) */
+  if(!(PAQ.on&&COMPILE_SEUL)){compileDoux(scene,camera);return;}
+  const R=[];for(let o of L){if(!o)continue;while(o.parent&&o.parent!==scene)o=o.parent;if(o.parent===scene&&R.indexOf(o)<0)R.push(o);}
+  const kids=scene.children;scene.children=kids.filter(function(o){return o.isLight||R.indexOf(o)>=0;});try{compileDoux(scene,camera);}finally{scene.children=kids;}}
+function* paqCachesG(){ /* toute la scène, caché compris, un enfant direct après l'autre (les lumières relues à chaque fois : leur nombre est écrit dans les programmes) */
+  const E=scene.children.slice();
+  for(let i=0;i<E.length;i++){const o=E[i];if(o.isLight||o.parent!==scene)continue;
+    const kids=scene.children;scene.children=kids.filter(function(x){return x.isLight||x===o;});try{compileDoux(scene,camera);}catch(e){}finally{scene.children=kids;}
+    PAQ.cachN++;yield;}}
+function paqCachesTick(t0){ /* (denseTick) DENSE_MS au plus, ce que l'image a déjà dépensé compris */
+  if(!CACHES_TR||PAQ.cachFin||LIER.dem!==2)return;
+  if(!PAQ.cachG){PAQ.cachG=paqCachesG();PAQ.cachT=performance.now();}
+  let r={done:true};try{do{r=PAQ.cachG.next();}while(!r.done&&performance.now()-t0<DENSE_MS);}catch(e){r={done:true};}
+  if(r.done){PAQ.cachFin=1;PAQ.cachG=null;PAQ.cachT=performance.now()-PAQ.cachT;}}
 function paqMenuVu(){ /* (denseTick, à chaque passage sous le serpent) le paquet « menu » est-il complet ? Oui quand deux vraies images de suite n'ont rien fait naître ni rien sauté, et que plus rien ne se lie */
   const c=LIERC.nes+LIERC.sautes+LIER.caches+LIER.passes;
   lierPret();if(PAQ.vraie){PAQ.vraie=false;if(c!==PAQ.c0||LIER.attR[0])PAQ.stable=0;else if(++PAQ.stable===2&&!PAQ.tLie){PAQ.tLie=performance.now();try{PAQ.nMenu=dbgGuichet().lus;}catch(e){}}}
@@ -715,6 +741,7 @@ function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fai
     const pret9=paqMenuVu();
     if(LIER.dem===2&&now-DENSE.rendu>=(pret9?DENSE_RENDU:LIER.attR[0]?250:60)){DENSE.rendu=now;PAQ.vraie=true;return false;} /* une VRAIE image du menu (en doux : ce qui n'est pas lié n'est pas dessiné) : c'est elle qui fait naître les programmes du paquet — 4 par seconde tant qu'il se lie, d'affilée quand tout est lié, jusqu'à deux images complètes */
     if(CHAUFFE_R.ap>=0){chauffeGrace();if(!chauffeApres(CHAUFFE_R.ap++))CHAUFFE_R.ap=-1;DENSE.toles++;}
+    if(performance.now()-t0<DENSE_MS)paqCachesTick(t0); /* (2026-12-15, lot B) le caché de la scène, en tranches — voir paqCachesG */
     if(!JADE.geos)for(let k=0;k<40&&!JADE.geos&&performance.now()-t0<DENSE_MS;k++){const n9=GAB_FOND.n;try{froidFait(jadeGabFond);}catch(e){break;}if(GAB_FOND.n===n9)break;}
     if(PREB.on&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{froidFait(function(){prebTick(now);});}finally{DENSE.prebFin=0;}}
     DENSE.ms+=performance.now()-t0;return true;}
@@ -730,7 +757,7 @@ function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fai
   if(PREB.on&&(CHAUFFE_R.fait||FROID.lance)&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{froidFait(function(){prebTick(now);});}finally{DENSE.prebFin=0;}}
   DENSE.ms+=performance.now()-t0;
   return true;}
-window.dbgDense=function(){return {ok:DENSE.ok,actif:denseActif(),images:DENSE.img,pas:DENSE.pas,toles:DENSE.toles,ms:Math.round(DENSE.ms),duree:DENSE.t0?Math.round((DENSE.tFin||performance.now())-DENSE.t0):0};};
+window.dbgDense=function(){return {ok:DENSE.ok,actif:denseActif(),images:DENSE.img,pas:DENSE.pas,toles:DENSE.toles,caches:PAQ.cachN,cachesFin:PAQ.cachFin,cachesMs:PAQ.cachFin?Math.round(PAQ.cachT):null,ms:Math.round(DENSE.ms),duree:DENSE.t0?Math.round((DENSE.tFin||performance.now())-DENSE.t0):0};};
 /* ===== LE FILM LIE LE RESTE (2026-12-10, Sacha : « la version mobile met trop de temps à se lancer ; au premier démarrage, ça met trop de temps ») =====
    MESURÉ (banc outils/banc-demarrage/lancement.cjs `--lien 110` : chaque programme met 110 ms à se lier, l'un après l'autre — ce que fait un iPhone dont Metal n'a rien en cache :
    le 1er lancement après une installation ou une mise à jour, relevé le 27/10 sur l'iPhone 15 de Léo ; processeur ×2) : « prêt » à 22,4-23,3 s contre ~7 s cache chaud. Les ~160
@@ -995,9 +1022,21 @@ function* chargeTexturesG(){
   for(const t of L){try{renderer.initTexture(t);}catch(e){}yield;}
 }
 function chargementTout(){ while(!CHARGEMENT.fini)chargementPas(); }
+/* ===== LE FILET DES 15 S NE VIDE PLUS D'UN BLOC (2026-12-15, retour-iphone-fable, lot B — passation/RETOUR-IPHONE-V1767.md : « JS image loop 3617 + étape piste 474, fil bloqué ») =====
+   MESURÉ sur l'iPhone 13 Pro chaud (v1767, état thermique 2) : la 1re image de la boucle tombe vers 4,7 s, et à 19,7 s — 15 s plus tard, pile — UNE image calcule 3,6 s : le filet
+   ci-dessous vidait tout ce qui restait des étapes d'un trait (la fin de la piste, la caisse, les textures, l'atelier), et la même image enchaînait sur le paquet « menu ».
+   REPRODUIT au banc (outils/banc-demarrage/lancement-froid.cjs --iphone 1 --cpu 6) : « trou 13312 ms · JS image loop 12957 + étape garage 2770 ». Sur un téléphone lent, 15 s
+   ne sont pas une panne : le fil est pris ailleurs (la lecture du script, la préparation du film, les minuteurs), les étapes avancent quand même, une par image.
+   Désormais, au téléphone (ALLEGE ou TEL_NATIF) : plus de vidage d'un bloc — les étapes continuent en tranches, à leur budget. Rien ne peut rester en plan : chaque image en fait
+   au moins une, et le film garde son propre plafond (INTRO_PLAFOND, moteur/intro-161.js), qui ouvre le jeu et vide ce qui reste (`__ccChargeTout`).
+   Et une image ne s'arrête plus à UNE étape quand elle n'a rien coûté : sous le serpent (le chargement dense), elle enchaîne les étapes légères (moins de 12 ms) jusqu'à DENSE_MS ms — les étapes
+   d'une milliseconde (polices, départ, atelier déjà prêt) ne prennent plus chacune une image entière. Même ordre, mêmes étapes. L'ordinateur : comme avant. `?sans=filetdoux` : comme avant. */
+const CHARGE_DOUX=!/[?&]sans=[^&]*filetdoux/.test(location.search);
 function chargementTick(now){ if(CHARGEMENT.fini)return false;
-  if(!CHARGEMENT.t0)CHARGEMENT.t0=now;if(now-CHARGEMENT.t0>15000){chargementTout();return false;}
-  chargementPas();return true; }
+  const doux=CHARGE_DOUX&&(ALLEGE||TEL_NATIF)&&!window.__ccFilmPart; /* le film décidé (son plafond, des étapes encore là) : ce qui reste se vide d'un bloc, dans le noir d'avant le film (INTRO_DRAIN), pas sous la boule */
+  if(!CHARGEMENT.t0)CHARGEMENT.t0=now;if(!doux&&now-CHARGEMENT.t0>15000){chargementTout();return false;}
+  const t9=performance.now();let d9=0;do{const a9=performance.now();chargementPas();d9=performance.now()-a9;}while(doux&&DENSE.ok&&d9<12&&!CHARGEMENT.fini&&performance.now()-t9<DENSE_MS); /* on n'enchaîne qu'après une étape légère : une étape lourde garde son image à elle */
+  return true; }
 /* ===== LES PHOTOS QU'ON VOIT (2026-11-13, demarrage-vite : « au lancement, photoTour 100 à 1 143 ms sous le serpent ») =====
    MESURÉ (banc du lancement, ×4) : la bande du GARAGE (#gStrip) demandait ses photos sans dire quelle carte les attend — la file les prenait donc toutes, en vue ou non :
    8 photos sous le serpent (140 à 700 ms chacune, avec la liaison de leurs programmes), alors que l'accueil n'en montre AUCUNE. Désormais (téléphone : ALLEGE), la
@@ -1101,10 +1140,11 @@ function chauffeApres(k){
   const E=[
   function(){try{perleTraits();}catch(e){console.warn('perleTraits',e);}},
   function(){try{perleTraits();   /* (la tôle découpée au plan) */}catch(e){console.warn('perleTraits',e);}},
-  function(){try{combiChauffe();}catch(e){}}, /* (2026-12-09, passe debug Vercel) le COMBI (voir combiChauffe) */
+  function(){try{return combiChauffe();}catch(e){}}, /* (2026-12-09, passe debug Vercel) le COMBI (voir combiChauffe) — (2026-12-15, lot B) en tranches au téléphone : elle rend 'encore' */
   function(){try{japChauffe();}catch(e){}},function(){try{japChauffe();}catch(e){}},function(){try{japChauffe();}catch(e){}},function(){try{japChauffe();}catch(e){}},function(){try{japChauffe();}catch(e){}}, // (2026-10-18, JAPONAISES) la tôle des japonaises découpée au plan, une caisse par étape (voir japChauffe)
   function(){try{if(typeof rondesChauffe==='function')rondesChauffe();}catch(e){console.warn('rondesChauffe',e);}},function(){try{if(typeof rondesChauffe==='function')rondesChauffe();}catch(e){console.warn('rondesChauffe',e);}}, // (2026-10-18, RONDES) la tôle de LA QUEUE DE CANARD puis de LA GRANDE ANGLAISE découpée au plan (~60-90 ms chacune) : au menu, une caisse par étape, pas au premier garage
   ];
-  if(k<E.length)try{E[k]();}catch(e){}
+  let r9;if(k<E.length)try{r9=E[k]();}catch(e){}
+  if(r9==='encore'&&CHAUFFE_R.ap===k+1){CHAUFFE_R.ap=k;return true;} /* (2026-12-15, lot B) une étape en tranches (le combi) : la même au prochain passage — l'appelant a déjà avancé CHAUFFE_R.ap d'un cran */
   return k+1<E.length;
 }

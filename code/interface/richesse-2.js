@@ -308,37 +308,41 @@ function richJetonGeo(){const g=new THREE.CylinderGeometry(1,1,.17,32,1),uv=g.at
   for(const G9 of g.groups)for(let k=G9.start;k<G9.start+G9.count;k++){const i=g.index.getX(k),u=uv.getX(i),v=uv.getY(i);
     if(G9.materialIndex===0)uv.setXY(i,u,v*.097);else if(G9.materialIndex===1)uv.setXY(i,u*.5,.111+v*.889);else uv.setXY(i,.5+u*.5,.111+v*.889);}
   g.clearGroups();return g;}
-function richInit(){
-  if(RICH.pret)return;RICH.pret=true;
+/* (2026-12-15, retour-iphone-fable, lot B) LA PLUIE DE RICHESSE SE BÂTIT EN TRANCHES SOUS LE SERPENT. MESURÉ au banc ralenti (--cpu 5, profil du processeur) : richInit tenait 1,19 s
+   dans la PREMIÈRE vraie image du menu (garageRender → chuteRender → chuteEntre → chuteMonte), une image de 2,4 s. La fabrique est un générateur (richInitG) : au téléphone, une étape du
+   chargement le mène par tranches (chargeTranches « richesse », posée par garAccueil — missions/atelier.js) AVANT la première image du menu ; chuteMonte appelle toujours richInit, qui
+   finit d'un trait ce qui resterait (RICH.batG : la construction en cours). Même code, même ordre. L'ordinateur, `?sans=richessetranches` : d'un trait à l'écran titre, comme avant. */
+function richInit(){if(RICH.pret)return;RICH.pret=true;const it=RICH.batG||richInitG();RICH.batG=null;let r;do{r=it.next();}while(!r.done);}
+function* richInitG(){
   const M={},Gm={};
   const metal=function(tex,shin){return richMat(RICH_FS_METAL,{uMap:{value:tex},uShin:{value:shin||90}});};
   const piece=function(T,shin){const m9=richMat(RICH_FS_METAL,{uMap:{value:T[0]},uBump:{value:T[1]},uBumpK:{value:RICH_BOSSE},uShin:{value:shin}},{PIECE:1});m9.extensions.derivatives=true;return m9;}; // (2026-10-10) les pièces : le métal + le relief frappé (un 4e programme, compilé lui aussi sous l'écran titre)
-  M.piece2=piece(richTexPiece('2'),120);M.piece1=piece(richTexPiece('1'),120);M.piece50=piece(richTexPiece('50'),120);M.btc=piece(richTexBtc(),110);
+  yield; M.piece2=piece(richTexPiece('2'),120);M.piece1=piece(richTexPiece('1'),120);M.piece50=piece(richTexPiece('50'),120);M.btc=piece(richTexBtc(),110);
   M.or=metal(richTexUni('#ffb52e'),140);M.lingot=metal(richTexUni('#ffbd3d'),170); // l'or : un jaune profond (F0 de l'or ≈ 1 · .71 · .29), c'est le reflet qui l'éclaire
   M.diamant=richMat(RICH_FS_GEMME,{uTint:{value:new THREE.Color(1,1,1)}});
-  RICH.texBillet=richTexBillet(RICH_BILLETS[RICH_B100]);RICH.texBillets=RICH_BILLETS.map(function(){return RICH.texBillet;}); /* (2026-12-09, passe debug Vercel) les billets éjectés sont dessinés en cubes (tcBilletMesh, richesse-3.js) et leur maillage reste caché : seule la toile du 100 sert encore (la liasse) ; les six autres valeurs étaient peintes pour rien */ // (2026-10-10) la série des sept valeurs ; le 100 (sarcelle) habille aussi la liasse
+  yield; RICH.texBillet=richTexBillet(RICH_BILLETS[RICH_B100]);RICH.texBillets=RICH_BILLETS.map(function(){return RICH.texBillet;}); /* (2026-12-09, passe debug Vercel) les billets éjectés sont dessinés en cubes (tcBilletMesh, richesse-3.js) et leur maillage reste caché : seule la toile du 100 sert encore (la liasse) ; les six autres valeurs étaient peintes pour rien */ // (2026-10-10) la série des sept valeurs ; le 100 (sarcelle) habille aussi la liasse
   M.billets=RICH_BILLETS.map(function(B,i){return richMat(RICH_FS_SOUPLE,{uMap:{value:RICH.texBillets[i]},uSheen:{value:new THREE.Color(B.sh[0],B.sh[1],B.sh[2])},uSheenK:{value:.5},uBend:{value:2.3},uLum:{value:.6}},{SOUPLE:1},THREE.DoubleSide);}); // (même programme : 0 compilé de plus)
   M.billet=M.billets[RICH_B100];
-  M.trefle=richMat(RICH_FS_SOUPLE,{uMap:{value:richTexTrefle()},uSheen:{value:new THREE.Color(.55,1,.5)},uSheenK:{value:.35},uBend:{value:.7}},{SOUPLE:1},THREE.DoubleSide);
+  yield; M.trefle=richMat(RICH_FS_SOUPLE,{uMap:{value:richTexTrefle()},uSheen:{value:new THREE.Color(.55,1,.5)},uSheenK:{value:.35},uBend:{value:.7}},{SOUPLE:1},THREE.DoubleSide);
   M.rubis=richMat(RICH_FS_GEMME,{uTint:{value:new THREE.Color(1,.06,.16)}});M.emeraude=richMat(RICH_FS_GEMME,{uTint:{value:new THREE.Color(.08,.9,.38)}}); // les gemmes de couleur : le programme du diamant, teinté
-  M.montre=metal(richTexMontre(),150);M.montreArg=metal(richTexMontreArg(),230);M.argent=metal(richTexUni('#dfe4ec'),230);M.cigare=metal(richTexUni('#5a3418'),35);M.cendre=metal(richTexUni('#8d8a85'),12); // (2026-10-21, Léo : « une montre argentée, Rolex ») la même montre en acier, cadran argent soleillé, bracelet Oyster — une sur deux
+  yield; M.montre=metal(richTexMontre(),150);M.montreArg=metal(richTexMontreArg(),230);M.argent=metal(richTexUni('#dfe4ec'),230);M.cigare=metal(richTexUni('#5a3418'),35);M.cendre=metal(richTexUni('#8d8a85'),12); // (2026-10-21, Léo : « une montre argentée, Rolex ») la même montre en acier, cadran argent soleillé, bracelet Oyster — une sur deux
   M.cranes=[['#fbf9ff',[1,1,1]]].map(function(P){const m9=metal(richTexUni(P[0]),190);m9.userData.gc=P[1];return m9;}); // (2026-10-21, Léo : « enlève les crânes colorés, garde la blanche, plus stylée ») UN SEUL crâne : blanc nacré, vernis serré — plus de pastels
-  M.jetons=[['#c61b2c','5'],['#1d8f3a','25'],['#18181d','100'],['#6a2a9a','500'],['#e09a12','1000']].map(function(J){return richMat(RICH_FS_SOUPLE,{uMap:{value:richTexJeton(J[0],J[1])},uSheen:{value:new THREE.Color(1,1,1)},uSheenK:{value:.28},uBend:{value:0}},{SOUPLE:1},THREE.DoubleSide);}); // la terre cuite des jetons : mate, un peu de lustre
-  M.carte=metal(richTexCarte(),130);M.champagne=metal(richTexChampagne(),90);M.vins=[M.champagne].concat(RICH_VINS.map(function(V9){return metal(richTexVin(V9),V9.shin||100);})); /* (2026-10-16) les vins : le programme du métal, comme le champagne (0 compilé de plus) */
+  yield; M.jetons=[['#c61b2c','5'],['#1d8f3a','25'],['#18181d','100'],['#6a2a9a','500'],['#e09a12','1000']].map(function(J){return richMat(RICH_FS_SOUPLE,{uMap:{value:richTexJeton(J[0],J[1])},uSheen:{value:new THREE.Color(1,1,1)},uSheenK:{value:.28},uBend:{value:0}},{SOUPLE:1},THREE.DoubleSide);}); // la terre cuite des jetons : mate, un peu de lustre
+  yield; M.carte=metal(richTexCarte(),130);M.champagne=metal(richTexChampagne(),90);M.vins=[M.champagne].concat(RICH_VINS.map(function(V9){return metal(richTexVin(V9),V9.shin||100);})); /* (2026-10-16) les vins : le programme du métal, comme le champagne (0 compilé de plus) */
   M.noir=metal(richTexUni('#16121c'),60); /* (2026-12-09, passe debug Vercel) sortie du commentaire // qui l'avalait : les creux des crânes prenaient la matière blanche par défaut de three */
-  M.liasse=richMat(RICH_FS_SOUPLE,{uMap:{value:richTexLiasse()},uSheen:{value:new THREE.Color(.49,1,.62)},uSheenK:{value:.2},uBend:{value:0}},{SOUPLE:1},THREE.DoubleSide); // la liasse ne plie pas
-  Gm.piece=richPiece();Gm.billet=new THREE.PlaneGeometry(1,.46,16,4);Gm.trefle=new THREE.PlaneGeometry(1,1,6,6);
-  M.coeur=new THREE.ShaderMaterial({uniforms:Object.assign({},RICH_U,{uRouge:{value:new THREE.Color(.95,.12,.3)},uFuch:{value:new THREE.Color(1,.38,.74)},uBlanc:{value:1},uA:{value:.2},uPop:{value:0}}),vertexShader:RICH_VS_COEUR,fragmentShader:RICH_FS_COEUR,
+  yield; M.liasse=richMat(RICH_FS_SOUPLE,{uMap:{value:richTexLiasse()},uSheen:{value:new THREE.Color(.49,1,.62)},uSheenK:{value:.2},uBend:{value:0}},{SOUPLE:1},THREE.DoubleSide); // la liasse ne plie pas
+  yield; Gm.piece=richPiece();Gm.billet=new THREE.PlaneGeometry(1,.46,16,4);Gm.trefle=new THREE.PlaneGeometry(1,1,6,6);
+  yield; M.coeur=new THREE.ShaderMaterial({uniforms:Object.assign({},RICH_U,{uRouge:{value:new THREE.Color(.95,.12,.3)},uFuch:{value:new THREE.Color(1,.38,.74)},uBlanc:{value:1},uA:{value:.2},uPop:{value:0}}),vertexShader:RICH_VS_COEUR,fragmentShader:RICH_FS_COEUR,
     transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,fog:false,lights:false}); // (2026-10-16) le cœur fantôme (voir RICH_FS_COEUR) : transparent, prémultiplié
-  M.fleur=new THREE.ShaderMaterial({uniforms:RICH_U,vertexShader:RICH_VS_FLEUR,fragmentShader:RICH_FS_FLEUR,transparent:true,depthWrite:true,side:THREE.DoubleSide,
+  yield; M.fleur=new THREE.ShaderMaterial({uniforms:RICH_U,vertexShader:RICH_VS_FLEUR,fragmentShader:RICH_FS_FLEUR,transparent:true,depthWrite:true,side:THREE.DoubleSide,
     blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,fog:false,lights:false}); // (2026-10-16) les pétales (voir RICH_FS_FLEUR)
-  M.aura=new THREE.SpriteMaterial({map:richCv(64,64,function(x){const G=x.createRadialGradient(32,32,0,32,32,32);G.addColorStop(0,'rgba(255,215,228,.46)');G.addColorStop(.42,'rgba(255,170,200,.2)');G.addColorStop(1,'rgba(255,140,180,0)');x.fillStyle=G;x.fillRect(0,0,64,64);}),
+  yield; M.aura=new THREE.SpriteMaterial({map:richCv(64,64,function(x){const G=x.createRadialGradient(32,32,0,32,32,32);G.addColorStop(0,'rgba(255,215,228,.46)');G.addColorStop(.42,'rgba(255,170,200,.2)');G.addColorStop(1,'rgba(255,140,180,0)');x.fillStyle=G;x.fillRect(0,0,64,64);}),
     transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}); // l'aura des cœurs : un halo blanc rosé additif (2026-10-16 : rouge ET blanc) (le programme des éclats : 0 compilé de plus)
-  Gm.carte=richCarteGeo();Gm.liasse=richLiasseGeo();Gm.champagne=richChampagneGeo();Gm.vins=[Gm.champagne].concat(RICH_VINS.map(function(V9){return richVinGeo(V9.p);}));Gm.emeraude=richEmeraude();Gm.crane=richCraneGeo();Gm.montre=richMontreGeo();Gm.jeton=richJetonGeo();Gm.coeur=richCoeurCubes();Gm.fleurs=richFleurs();
-  Gm.or=[richPepite(1),richPepite(2),richPepite(3)];Gm.lingot=richLingot();Gm.diamant=richDiamant();Gm.bague=richBagueGeo();Gm.cigare=richCigareGeo();Gm.cles=richClesGeo();
-  RICH.M=M;RICH.G=Gm;
+  yield; Gm.carte=richCarteGeo();yield;Gm.liasse=richLiasseGeo();yield;Gm.champagne=richChampagneGeo();Gm.vins=[Gm.champagne].concat(RICH_VINS.map(function(V9){return richVinGeo(V9.p);}));yield;Gm.emeraude=richEmeraude();yield;Gm.crane=richCraneGeo();yield;Gm.montre=richMontreGeo();yield;Gm.jeton=richJetonGeo();yield;Gm.coeur=richCoeurCubes();yield;Gm.fleurs=richFleurs();
+  yield; Gm.or=[richPepite(1),richPepite(2),richPepite(3)];yield;Gm.lingot=richLingot();yield;Gm.diamant=richDiamant();yield;Gm.bague=richBagueGeo();yield;Gm.cigare=richCigareGeo();yield;Gm.cles=richClesGeo();
+  yield; RICH.M=M;RICH.G=Gm;
   for(const k9 in M)for(const m9 of [].concat(M[k9]))if(m9&&m9.uniforms)for(const u9 in m9.uniforms){const v9=m9.uniforms[u9].value;if(v9&&v9.isCanvasTexture)texLibere(v9);} // (2026-10-14, passe perf mobile) les ~30 toiles de la pluie de richesse (pièces, billets, jetons, carte, montre, liasse : ~14 Mo), peintes UNE fois ici et plus jamais relues (la liasse a déjà recopié son billet) : rendues après l'envoi (paliers 0-1)
-  for(const t in RICH_CAP){RICH.libres[t]=[];for(let i=0;i<RICH_CAP[t];i++){let m;
+  yield; for(const t in RICH_CAP){yield;RICH.libres[t]=[];for(let i=0;i<RICH_CAP[t];i++){let m;
       if(t==='fruit'){const fg=fruitGeo(i%FRUIT_DEFS.length);m=new THREE.Mesh(fg,FRUIT_MAT);} // les fruits de la piste, leur matière (déjà compilée)
       else if(t==='cigare'){m=new THREE.Group();m.add(new THREE.Mesh(Gm.cigare.corps,M.cigare),new THREE.Mesh(Gm.cigare.bague,M.or),new THREE.Mesh(Gm.cigare.cendre,M.cendre)); // le cigare : la feuille, la bague d'or, la cendre
         m.traverse(function(c){c.frustumCulled=false;c.castShadow=c.receiveShadow=false;});}
@@ -358,22 +362,23 @@ function richInit(){
       RICH.libres[t].push({m:m,t:t,v:new THREE.Vector3(),w:new THREE.Vector3(),age:0,vie:1,s:1,ph:0,fd:0,nl:null,gl:null,on:false,
         pa:new THREE.Vector3(),pw:0,fv:.4,ec:0,mode:0,ax:new THREE.Vector3(),gd:new THREE.Vector3(),om:0,A:0,G:0,yr:0,kb:0});}} // (2026-10-10) pa/pw : la précession de la pièce · fv : son fondu de sortie · ec : l'heure où la liasse craque · mode… : le papier qui tombe (richPapier)
   // LES CHAÎNES D'OR : 9 nœuds, 8 maillons (des tores étirés, un sur deux tourné d'un quart), la physique d'une vraie chaîne (richChaine)
-  const tg=new THREE.TorusGeometry(1,.36,6,14);tg.scale(1.4,1,1);RICH.ch=[];
+  yield; const tg=new THREE.TorusGeometry(1,.36,6,14);tg.scale(1.4,1,1);RICH.ch=[];
   for(let c=0;c<3;c++){const K=9,L=[];for(let j=0;j<K-1;j++){const m=new THREE.Mesh(tg,M.or);m.visible=false;m.frustumCulled=false;m.castShadow=m.receiveShadow=false;scene.add(m);L.push(m);}
     RICH.ch.push({K:K,links:L,P:new Float32Array(K*3),Pp:new Float32Array(K*3),V:new Float32Array(K*3),kd:new Float32Array(K),on:false,age:0,vie:1,L:.15,gl:null});}
   // les éclats (bling) et la flamme : des sprites (programme déjà là), chacun sa matière (son opacité, sa teinte, sa rotation)
-  const st=richTexEtoile(),ft=richTexFlamme();RICH.texEt=st;
-  for(let i=0;i<36;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:st,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.visible=false;s.renderOrder=6;scene.add(s);RICH.gl.push({s:s,o:null});}
-  for(let i=0;i<18;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ft,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.visible=false;s.renderOrder=5;scene.add(s);
+  yield; const st=richTexEtoile(),ft=richTexFlamme();RICH.texEt=st;
+  yield; for(let i=0;i<36;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:st,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.visible=false;s.renderOrder=6;scene.add(s);RICH.gl.push({s:s,o:null});}
+  yield; for(let i=0;i<18;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:ft,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.visible=false;s.renderOrder=5;scene.add(s);
     RICH.fl.push({s:s,p:new THREE.Vector3(),v:new THREE.Vector3(),age:9,vie:1,r0:.2,r1:1,c:new THREE.Color()});}
   // LES ÉTINCELLES v2 : un maillage de traits (le programme des filets de vent)
-  const N=200,g=new THREE.BufferGeometry(),pos=new Float32Array(N*12),col=new Float32Array(N*12),idx=[];
+  yield; const N=200,g=new THREE.BufferGeometry(),pos=new Float32Array(N*12),col=new Float32Array(N*12),idx=[];
   for(let i=0;i<N;i++){const a=i*4;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);
   const sm=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
   sm.frustumCulled=false;sm.renderOrder=7;sm.visible=false;scene.add(sm);
   RICH.sp={m:sm,pos:pos,col:col,n:N,P:new Float32Array(N*3),V:new Float32Array(N*3),L:new Float32Array(N),L0:new Float32Array(N),Hh:new Float32Array(N),Wd:new Float32Array(N),K:new Uint8Array(N),i:0,vivant:0};
   RICH.chauffe=3; // trois images : un exemplaire de chaque, minuscule, devant la caméra — les programmes se compilent sous l'écran titre
+  RICH.pret=true;RICH.batG=null;
 }
 /* (2026-10-30, Léo : « fluidifie l'éjection, que le menu ciel ne bug plus ») L'ÉCHAUFFEMENT PROGRESSIF : jusqu'ici chaque fruit (sa géométrie se bâtissait au lancer),
    chaque fleur, chaque vin, chaque cœur (sa matière à lui) n'était envoyé à la carte graphique qu'au PREMIER coup qui le sortait : un à-coup au milieu de la gerbe.

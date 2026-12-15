@@ -85,3 +85,67 @@ BANC_PRIORITE=haute node outils/multi/banc-iphone-survivant.cjs --carte nuages -
 ```
 
 Les passages du calage sont rangés dans `passation/mesures-fable/retour-lotA-v1767.json`.
+
+## B. Les trous sous le serpent (v1768)
+
+### D'où ils venaient
+
+Le profil du processeur au banc ralenti (`--cpu 5 --cpuprofil 0:48`, v1767) nomme les fonctions qui tiennent le fil principal pendant chaque trou. Les plus longs, hors lecture du script :
+
+| Trou (v1767, ×5) | Qui tenait le fil | Ce qui a été fait |
+|---|---|---|
+| 3,4 s juste après la lecture du script | `openGarage` 2,4 s : le tic de 140 ms de la coque rappelait `garAccueil` avant que l'étape « garage » soit passée, et l'atelier se bâtissait d'un bloc | l'étape tient ; l'atelier est un générateur mené par tranches (`?sans=ateliertranches`) |
+| image `loop` de 2,4 s (première vraie image du menu) | `richInit` 1,2 s (la pluie de richesse de l'écran titre) + un compile de scène 0,65 s | `richInit` est un générateur mené par une étape du chargement (`?sans=richessetranches`) |
+| image `loop` de 1,6 s | `combiChauffe` 1,56 s : la découpe de la tôle du combi | la fabrique du combi est un générateur ; sa préchauffe rend la main toutes les 28 ms (`?sans=combitranches`) |
+| dans le trou de la lecture du script | `chauffe` du film 2,4 s : 660 vignettes de la boule, leur conversion en ImageBitmap, le son hors ligne | la chauffe du film est une suite de tâches de 24 ms (`?sans=filmtranches`) |
+| 0,57 s (minuteur à 9 s) | `fruitsChauffe` : cinq maillages + un compile de TOUTE la scène | une tâche par fruit, et un compile de ses seuls objets (`?sans=fruitstranches`, `?sans=compileseul`) |
+| compiles de scène (0,3 à 0,65 s chacun) | `nuageChauffe`, `fruitsChauffe` : toute la scène, caché compris, d'un bloc | le caché de la scène naît en tranches sous le serpent, un enfant de la scène après l'autre (`?sans=cachestranches`) |
+| image `loop` de 3,6 s sur l'iPhone (à 19,7 s) | le filet des 15 s de `chargementTick` : passé 15 s, il vidait tout le chargement restant d'un bloc (4,7 s + 15 s = 19,7 s) | au téléphone le filet ne vide plus rien : le chargement continue à son rythme (`?sans=filetdoux`) |
+
+### Ce qui reste, et pourquoi
+
+Mesuré au banc ralenti (`--cpu 5 --lien 20`, 60 Hz, relancé), passages alternés v1767 / v1768, puis le profil du processeur de la v1768 :
+
+| Trou restant (v1768, ×5) | Qui tient le fil | Pourquoi il reste |
+|---|---|---|
+| 6,7 s (10,6 à 11,7 s sans le profileur) | la lecture du script : le jeu est UNE fonction de 14 Mo, que le navigateur lit puis exécute d'un trait (3,6 s d'exécution, 2,9 s de lecture) ; au banc s'y ajoutent 4,4 s de démarrage de la carte graphique de Chrome sous Windows, que l'iPhone n'a pas | indivisible sans couper le script en plusieurs fichiers : hors de ce lot |
+| 1,2 s | `envCielCalc` (0,96 s) : le ciel d'ambiance du premier biome calculé sur le fil principal, son calcul d'avance par le travailleur n'étant pas demandé au lancement | repris au lot D |
+| 1,2 s (0,8 s de calcul) | la première tranche de la piste : `pisteRoute` 0,49 s | une tranche du générateur de la piste, pas recoupée |
+| 1,1 s | `initAudio` au départ du film (le banc de sons : `gomBatit` 0,43 s, `gomChant` 0,37 s) | voulu à cet instant (lot 6 de la v1765 : dans le noir d'avant le film) ; repris au lot D |
+| 0,8 s | la première vraie image du menu : `garageRender` 0,24 s, `chuteRender` 0,22 s, un compile 0,17 s | repris au lot D |
+| 0,7 s | l'étape « garage » : `garageShow` 0,53 s (`garageFamilles` 0,26 s, `buildCar` 0,22 s) | repris au lot D |
+| 0,5 s | `garArgent` 0,42 s : les liasses de l'atelier, un seul pas du générateur de l'atelier | repris au lot D |
+| 0,3 à 0,45 s | `buildCloudsG` 0,38 s, `pisteRoute` 0,33 s, un pas de `richInitG` 0,27 s (`fruitGeo`), `spawnPickupsG` 0,22 s | des pas de générateurs déjà en tranches, un peu gros à ×5 |
+
+### Les chiffres (banc ralenti ×5, relancé)
+
+| | v1767 | v1767 | v1768 | v1768 | v1768 (profil) |
+|---|---|---|---|---|---|
+| Passage | b4-av-1 | b4-av-2 | b4-ap-1 | b4-ap-2 | b4-ap-prof |
+| Étapes finies | 29,9 s | 27,7 s | 29,2 s | 27,6 s | 25,0 s |
+| « Prêt » | 39,2 s | 36,0 s | 38,2 s | 36,2 s | 33,0 s |
+| Film · boule · menu | 39,9 · 46,9 · 52,1 | 37,4 · 57,4 · 62,7 | 39,5 · 46,5 · 51,5 | 37,5 · 44,5 · 49,9 | 34,5 · 41,5 · 46,9 |
+| Lecture du script (le premier trou) | 11,1 s | 12,6 s | 11,7 s | 10,6 s | 6,7 s |
+| Ensuite, trous de plus de 250 ms : nombre · somme | 10 · 13,7 s | 9 · 9,8 s | 4 · 2,3 s | 5 · 3,1 s | 6 · 3,4 s |
+| Ensuite, trous de plus de 1 s | 4 | 3 | 1 | 1 | 1 |
+| Ensuite, les pires | 5,6 · 2,2 · 1,6 · 1,2 s | 3,0 · 2,2 · 1,5 s | 1,3 · 0,5 · 0,3 s | 1,1 · 0,7 · 0,7 s | 1,2 · 0,7 · 0,6 s |
+| Programmes nés au « prêt » | 109 | 109 | 91 | 93 | 91 |
+| Programmes envoyés à la puce avant la boule | 36 | 35 | 36 | 36 | 36 |
+
+Lecture :
+- **Les trous après la lecture du script passent de 10 à 14 s cumulés à 2 à 3,5 s**, et il n'en reste qu'un de plus d'une seconde (contre trois ou quatre). La cible « moins de 250 ms » n'est pas atteinte : il reste 4 à 6 trous au-dessus, nommés dans le tableau précédent.
+- **La durée totale ne bouge pas** (boule à 44,5 à 46,5 s contre 46,9 s) : le même travail est fait, en tranches. Au banc, c'est la lecture du script et la liaison des programmes qui fixent la durée. Le serpent, lui, n'est plus figé : 46 à 50 trous de plus de 120 ms contre 22 à 26, parce que le fil rend la main entre les tranches.
+- Le passage b4-av-2 (boule à 57,4 s) est le cas, déjà vu au lot A, où la boule attend 20 s après le film. Il existe aussi en v1768 (passage b5-ap-1 : film à 37,7 s, boule à 57,8 s). La cause est trouvée et ne tient pas à ce lot : quand le film part avant la fin du « départ d'avance », celui-ci ne reçoit une tranche que si l'image du film n'est pas en retard, et à ×5 toutes le sont. Il n'avance plus, et la boule attend son plafond de 20 s. Repris au lot D.
+- Le profil du processeur allège la lecture du script (pas de 4,4 s de `texImage2D` : le profileur démarre la carte graphique plus tôt). Les passages « profil » ne se comparent qu'entre eux.
+
+### Un défaut de ma première version, trouvé au banc
+
+Trois passages sur cinq de ma première version ouvraient le menu 0,2 s après le départ du film, sans la boule. Cause : j'avais nommé `FILM_TR` l'interrupteur de la chauffe en tranches, et ce nom masquait, dans la fonction de l'intro, l'objet `FILM_TR` du film (`interface/vignette-moteur.js`). Le film plantait à chaque image (`Cannot create property 'fin' on boolean`), et son filet ouvrait le jeu à la troisième. Corrigé (l'interrupteur s'appelle `CHAUFFE_TR`), et une image du film qui plante le dit désormais une fois dans la console (`console.warn('intro', …)`) : jusque-là elle ne laissait aucune trace. Le banc rend aussi `introErr`. Cinq passages après la correction : la boule à chaque fois, `introErr` vide.
+
+Une relecture indépendante (sous-session Opus, lecture seule) a confirmé cette cause et relevé quatre points, tous intégrés : le chargement qui restait au départ du film se vide d'un bloc dans le noir d'avant le film, au lieu de continuer sous la boule ; une image n'enchaîne les étapes qu'après une étape légère (moins de 12 ms) ; une exception pendant la construction de l'atelier ne laisse plus un générateur fermé ; la découpe du combi ne prend qu'une demi-image.
+
+### Les interrupteurs
+
+`?sans=filetdoux`, `?sans=ateliertranches`, `?sans=richessetranches`, `?sans=combitranches`, `?sans=filmtranches`, `?sans=fruitstranches`, `?sans=compileseul`, `?sans=cachestranches`. Ils se cumulent (`?sans=filetdoux,combitranches`). Tout est gardé sur `ALLEGE` ou `TEL_NATIF` : l'ordinateur garde le chemin de la v1767.
+
+Les passages sont rangés dans `passation/mesures-fable/retour-lotB-v1768.json`.
