@@ -1037,7 +1037,7 @@ function chargementTout(){ while(!CHARGEMENT.fini)chargementPas(); }
 const CHARGE_DOUX=!/[?&]sans=[^&]*filetdoux/.test(location.search);
 function chargementTick(now){ if(CHARGEMENT.fini)return false;
   const doux=CHARGE_DOUX&&(ALLEGE||TEL_NATIF)&&!window.__ccFilmPart; /* le film décidé (son plafond, des étapes encore là) : ce qui reste se vide d'un bloc, dans le noir d'avant le film (INTRO_DRAIN), pas sous la boule */
-  if(!CHARGEMENT.t0)CHARGEMENT.t0=now;if(!doux&&now-CHARGEMENT.t0>15000){chargementTout();return false;}
+  if(!CHARGEMENT.t0)CHARGEMENT.t0=now;if(!doux&&now-CHARGEMENT.t0-(window.__ccCacheEntre?window.__ccCacheEntre(CHARGEMENT.t0,now):0)>15000){chargementTout();return false;} /* (2026-12-15, lot E, ?sans=tempsvu) le filet des 15 s sans le temps passé page cachée : voir LE TEMPS VU, page/debut-corps.html */
   const t9=performance.now();let d9=0;do{const a9=performance.now();chargementPas();d9=performance.now()-a9;}while(doux&&DENSE.ok&&d9<12&&!CHARGEMENT.fini&&performance.now()-t9<DENSE_MS); /* on n'enchaîne qu'après une étape légère : une étape lourde garde son image à elle */
   return true; }
 /* ===== LES PHOTOS QU'ON VOIT (2026-11-13, demarrage-vite : « au lancement, photoTour 100 à 1 143 ms sous le serpent ») =====

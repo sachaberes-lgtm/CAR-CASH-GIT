@@ -92,6 +92,40 @@ function apresPolice(f){f();try{const F=document.fonts;if(F&&F.load&&(!F.check('
      erreur tardive (hors du try/catch de la boucle) ou une promesse rejetée — `AC.resume()` au retour d'arrière-plan sur iPhone, un
      `Preferences.set` — posait l'écran plein « N'A PAS PU DÉMARRER » PAR-DESSUS une partie en cours, sans bouton pour en sortir.
      Une fois le jeu démarré (`__gameReady`), l'erreur est notée (`__loopErr`, console) et la partie continue. */
+  /* ===== LE TEMPS VU ET LE RÉSUMÉ DU LANCEMENT (2026-12-15, lot E du retour iPhone v1767 : « la boîte noire : ne plus perdre le début d'un lancement ») =====
+     LE TEMPS VU. Le premier lancement de v1767 sur l'iPhone est parti page cachée (app pas au premier plan) : pas d'image, donc pas de chargement, mais les
+     minuteries tournaient et le plafond de 30 s du film a joué sur un chargement qui n'avait pas avancé. `__ccTempsVu(t)` = t (défaut : performance.now())
+     MOINS le temps passé caché (document.hidden) depuis ce script ; `__ccCacheEntre(a,b)` = les ms cachées entre a et b. Les plafonds du démarrage les prennent
+     (introPoll, le filet des 15 s de chargementTick). `?sans=tempsvu` : comme avant (performance.now(), 0 ms caché).
+     LE RÉSUMÉ. La boîte noire (`cashcarErr`, 80 lignes) mélange tout : une partie de 7 min chasse les lignes du lancement. Le dernier lancement a sa clé à lui,
+     `cashcarLancement` : UN objet réécrit à chaque jalon, le lancement précédent gardé une fois (champ `avant`). Le socle est ici, dès le 1er script : la version,
+     l'heure, le temps caché (« lancé caché » : de quand à quand) ; les jalons (étapes, lier, prêt, film, boule, menu, trous, guichet) sont remplis par
+     moteur/resume-lancement.js. LIRE : `dbgLancement()`, ou par câble `sh outils/banc-perf/lire-banc.sh` (en tête). `?sans=resumelancement` : rien n'est écrit.
+     Lecture seule pour le jeu : rien ne change à l'écran ; quelques écritures localStorage par lancement, jamais à chaque image. */
+  (function(){
+    var Q=location.search,SANS_TV=/[?&]sans=[^&]*tempsvu/.test(Q),SANS_RL=/[?&]sans=[^&]*resumelancement/.test(Q),PF=window.performance,
+        now=function(){return PF&&PF.now?PF.now():0;},C=[],vieux=0,deb=-1,cacheDebut=false; /* C : les intervalles cachés finis [de, à] en ms ; deb : le début de celui en cours (-1 : visible) */
+    try{if(document.hidden){deb=now();cacheDebut=true;}}catch(_){}
+    var cache=function(a,b){var s=a<=0?vieux:0,i,x,y;for(i=0;i<C.length;i++){x=Math.max(a,C[i][0]);y=Math.min(b,C[i][1]);if(y>x)s+=y-x;}if(deb>=0){x=Math.max(a,deb);if(b>x)s+=b-x;}return s;};
+    window.__ccCacheEntre=function(a,b){if(SANS_TV)return 0;if(b==null)b=now();return cache(a||0,b);};
+    window.__ccTempsVu=function(t){if(t==null)t=now();return SANS_TV?t:t-cache(0,t);};
+    var CLE='cashcarLancement',R=null,sec=function(t){return Math.round(t/100)/10;};
+    var ecrit=function(){if(!R)return;try{
+      var L=[],tot=0,i,lim=R.tFin||1e15,ajoute=function(a,b,ouvert){if(a>=lim)return;tot+=b-a;if(L.length<8)L.push({de:sec(a),a:ouvert?null:sec(b),s:sec(b-a)});};
+      for(i=0;i<C.length;i++)ajoute(C[i][0],C[i][1],false);if(deb>=0)ajoute(deb,now(),true);
+      R.cache=L;R.cacheS=sec(tot);R.cacheDebut=cacheDebut?1:0;R.maj=sec(now());
+      localStorage.setItem(CLE,JSON.stringify(R));}catch(_){}};
+    document.addEventListener('visibilitychange',function(){var t=now(),h=document.hidden,ouvre=deb;if(!h===(deb<0))return; /* pas de changement réel (un événement en double) : rien */
+      if(h)deb=t;else{C.push([deb,t]);deb=-1;if(C.length>100)vieux+=C[0][1]-C.shift()[0];}
+      if(R&&(!R.tFin||(ouvre>=0&&ouvre<R.tFin)))ecrit();}); /* le lancement passe derrière ou revient : noté tout de suite (une app tuée en arrière-plan garde sa ligne « lancé caché ») ; après le menu, seul compte un intervalle ouvert avant lui */
+    if(SANS_RL){window.dbgLancement=function(){return null;};return;}
+    try{var a9=null;try{a9=JSON.parse(localStorage.getItem(CLE)||'null');}catch(_){}
+      if(a9&&typeof a9==='object'&&!Array.isArray(a9))delete a9.avant;else a9=null; /* le précédent, gardé UNE fois : on compare deux lancements de suite */
+      R={f:'cashcar-lancement-1',v:(typeof CC_VER==='string'?CC_VER:'?'),d:Date.now(),app:window.Capacitor?1:0,q:Q.slice(0,120),j:{},cache:[],cacheS:0,dernier:'ouverture',avant:a9};}catch(_){R=null;}
+    window.__ccLanceR=R;window.__ccLanceEcrit=ecrit;
+    window.dbgLancement=function(){try{return R?JSON.parse(JSON.stringify(R)):JSON.parse(localStorage.getItem(CLE)||'null');}catch(_){return null;}};
+    ecrit();
+  })();
   /* ===== LA BOÎTE NOIRE (2026-10-27, Léo : « utilise les techniques Cloudflare pour soigner notre jeu, et fais en sorte que mon jeu ne bugge
      plus du tout » — choisi : « leur méthode anti-bugs ») =====
      On ne corrige que ce qu'on voit. Une erreur en pleine partie ne laissait qu'une ligne dans une console que personne ne lit sur un

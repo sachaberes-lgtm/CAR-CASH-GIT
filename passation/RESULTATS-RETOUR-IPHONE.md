@@ -251,3 +251,45 @@ Le budget de la boule qui attend se règle sans refaire l'app : `?filmfaim=20` (
 La cible « moins de 250 ms » n'est donc pas atteinte partout : 4 à 6 trous la dépassent encore, pour 2,6 à 3,1 s cumulées, contre 9 à 11 trous et 10 à 14 s en v1767.
 
 Les passages sont rangés dans `passation/mesures-fable/retour-lotD-v1770.json`.
+
+## E. La boîte noire : le résumé du dernier lancement, et la page cachée (v1771)
+
+Écrit par une sous-session Opus, relu par une autre, appliqué et passé au banc ici.
+
+### Le résumé : `localStorage.cashcarLancement`
+
+Une seule clé, réécrite à chaque jalon du lancement en cours. Le lancement d'avant est gardé une fois dans `avant`. Elle ne passe pas par les 80 entrées de la boîte noire : une partie de 7 minutes ne l'efface plus.
+
+- **Le socle** (`code/page/debut-corps.html`, premier script du corps) ouvre l'objet : version, heure, app ou web, paramètres. Il existe même si le grand script ne se charge jamais.
+- **Les jalons** (`code/moteur/resume-lancement.js`, nouveau morceau) : `etapes`, `lier`, `pret` (avec le plafond, ce qui manquait s'il a joué, les programmes, la ligne du guichet et le compte par demandeur du lot C), `film`, `boule`, `menu`.
+- À chaque écriture : **les 5 pires trous** avec leur ligne `JS … GL …`, leur nombre et leur somme ; **`th` et la batterie**, le premier relevé connu gardé à part (`etat0`, « au départ »).
+- Coût : une écriture par jalon, au plus une toutes les 5 s pendant l'attente. Rien à chaque image. 2 à 3 Ko.
+- `window.dbgLancement()` rend l'objet ; le banc le range dans sa sortie (`lancement`).
+
+Extrait du passage e1-ap-l20 (banc ralenti ×5) : `"j":{"etapes":30.1,"lier":37.3,"pret":37.3,"film":38.3,"boule":55.9,"menu":60.8}`, `"retenu":["chauffe-intro","etapes","lier","tôles"]`, `"nTrous":52,"trousS":25`, puis les cinq pires trous, le premier étant la lecture du script (`11277 ms · JS tâche longue 10612 · GL texImage2D 4505`).
+
+### Le lecteur
+
+`sh outils/banc-perf/lire-banc.sh` affiche ce résumé **en tête**, avant les entrées de la boîte noire : une ligne par jalon, le guichet, les programmes par demandeur, l'état du téléphone au départ, les 5 pires trous, « LANCÉ CACHÉ » s'il y a lieu, et le lancement précédent sur une ligne. Toutes ses lignes commencent par `#` : `garde-iphone.cjs` et `iphone-auto.sh`, qui ne lisent que les lignes datées, ne voient rien changer. Une valeur inattendue dans le résumé n'empêche pas la suite de sortir.
+
+### La page cachée au lancement
+
+`window.__ccTempsVu()` = le temps écoulé moins le temps passé `document.hidden`. Le plafond du film (`introPoll`) et le filet des 15 s du chargement comparent ce temps vu. Le résumé note les intervalles cachés (`cache`, `cacheS`, `cacheDebut`) et le lecteur écrit « LANCÉ CACHÉ … → passage à écarter ». Rien d'autre ne change au démarrage.
+
+Essai (Chrome sans fenêtre, page cachée simulée 8 s puis 3 s) : au « prêt », 32,7 s brutes mais 25,9 s vues, le plafond de 30 s n'a pas joué.
+
+### Les interrupteurs
+
+`?sans=resumelancement` (rien n'est écrit), `?sans=tempsvu` (les plafonds comme avant ; le caché est quand même noté).
+
+### Ce qui n'est pas vérifié
+
+- **Le bloc python du lecteur n'a jamais tourné** : il n'y a pas de Python sur ce PC. Il a été relu deux fois, ligne à ligne. À lancer une fois sur le Mac avant de s'y fier : `sh outils/banc-perf/lire-banc.sh banc | head -30`.
+- **Le vrai « caché »** : l'essai simule `document.hidden`. Si la vue web de l'app ne dit pas « caché » quand elle est lancée en arrière-plan, le temps vu ne retire rien et le plafond joue comme avant. Signe à guetter : `cache` vide alors que `attend` stagne sur « etapes ».
+- La sonde du serpent ferme toujours son guet à 60 s de temps brut, et le chien de garde des 8 s compte aussi le temps caché : non touchés (la note demandait de ne rien changer d'autre).
+
+### Deux retouches du lot D faites ici, après relecture
+
+Dans la « faim » du film : après un pas indécoupable qui a débordé de plus de 50 ms, l'image suivante reste libre (la boule ne se fige pas en enchaînant de gros pas) ; et le compteur de débordement suit le budget de la tranche.
+
+Le passage est rangé dans `passation/mesures-fable/retour-lotE-v1771.json`.

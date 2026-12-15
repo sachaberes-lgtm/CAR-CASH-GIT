@@ -1,0 +1,307 @@
+{
+ "_note": "Lot E (v1771) : le resume du dernier lancement. Banc ralenti x5, --lien 20, 60 Hz, relance. e1-ap-l20 : la cle lancement est l'objet cashcarLancement tel que le jeu l'a ecrit (mesure avant les deux retouches de la faim du film).",
+ "e1-ap-l20": {
+  "resume": {
+   "film_s": 38.2,
+   "boule_s": 55.9,
+   "menu_s": 60.8,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 11277,
+   "pireGel": {
+    "serpent": 11277,
+    "film": 122,
+    "boule": 54,
+    "menu": 319
+   },
+   "ips": {
+    "serpent": 7,
+    "film": 27,
+    "boule": 40.3,
+    "menu": 24
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 30,
+   "pireAppel": "uniformes",
+   "appelsBloques": 57,
+   "bloque_s": 1.7,
+   "par": {
+    "uniformes": 1680,
+    "COMPLETION_STATUS": 19
+   },
+   "enVolMax": 4,
+   "programmes": {
+    "avantFilm": 36,
+    "avantBoule": 36,
+    "avantMenu": 36,
+    "fin": 58
+   },
+   "vrai": {
+    "etapes_s": 30.1,
+    "lier_s": 37.3,
+    "pret_s": 37.3,
+    "plafond": "tôles",
+    "programmesPret": 93,
+    "etapes": 136,
+    "dense": {
+     "images": 102,
+     "pas": 0,
+     "toles": 77,
+     "ms": 2518
+    },
+    "guetFin_s": 39.6,
+    "trousSerpent": 52,
+    "pireTrouSerpent_ms": 11277,
+    "trous250": 15,
+    "pires": [
+     "3.2 s : 11277 ms · JS tâche longue 10612 + tâche longue 506 · GL texImage2D 4505 · fil bloqué",
+     "14.5 s : 1295 ms · JS tâche longue 548 + image loop 536 · GL - · fil bloqué",
+     "0.9 s : 899 ms · JS - · GL - · fil bloqué",
+     "2.4 s : 814 ms · JS tâche longue 639 + tâche longue 134 · GL - · fil bloqué",
+     "29.4 s : 757 ms · JS tâche longue 588 + image loop 587 · GL getProgramParameter 31 · fil bloqué",
+     "37.3 s : 595 ms · JS tâche longue 541 + minuteur introPoll 540 · GL - · fil bloqué"
+    ],
+    "gels": [
+     [
+      14.5,
+      11.3
+     ],
+     [
+      15.8,
+      1.3
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 52,
+    "megapixels": 5.72,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      40,
+      4.652229499999999
+     ],
+     "menu": [
+      3,
+      1.0533136
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 15,
+    "putMpx": 0.26,
+    "putMs": 13,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 11,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      13.40000033378601
+     ],
+     "serpent": [
+      11,
+      0.17097200000000004,
+      8.499999761581421
+     ],
+     "menu": [
+      1,
+      0.065536,
+      1.1000001430511475
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   },
+   "hz": 60,
+   "pcRef_ms": 265.9
+  },
+  "pcRef_ms": 265.9,
+  "hz": 60,
+  "notes": [
+   "14.0 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "14.5 gel | 11.3 s",
+   "15.8 gel | 1.3 s",
+   "37.3 chargement | mode 1 · PLAFOND 30 s, manque « tôles » · prêt en 37.3 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 136 · libérés : chauffe-intro 21, etapes 30.1, lier 37.3 · programmes 93 · dense 102 im, 0 pas, 77 tôles, 2518 ms",
+   "37.3 programmes | prêt · nés 93 (three 93) · envoyés à la puce 36 · prêts 36 · en file 57 (rang 0 : 0, course : 57, reste : 0) · par demandeur : caché 48, passes 12, menu 11, fruits 7, dessin 7, nuages 6, compile 2",
+   "60.8 chargement2 | film parti à 38.3 s · restait depart-avance · tout prêt 55.9 · boule prête 55.9, toucher 56.6 · images 671 : >20 ms 557 (noir 17), >34 ms 260 (noir 13), pire 122 · éco ?, thermique ?, branché ? · gab menu"
+  ],
+  "serpent": [
+   "3.2 s : 11277 ms · JS tâche longue 10612 + tâche longue 506 · GL texImage2D 4505 · fil bloqué",
+   "14.5 s : 1295 ms · JS tâche longue 548 + image loop 536 · GL - · fil bloqué",
+   "0.9 s : 899 ms · JS - · GL - · fil bloqué",
+   "2.4 s : 814 ms · JS tâche longue 639 + tâche longue 134 · GL - · fil bloqué",
+   "29.4 s : 757 ms · JS tâche longue 588 + image loop 587 · GL getProgramParameter 31 · fil bloqué",
+   "37.3 s : 595 ms · JS tâche longue 541 + minuteur introPoll 540 · GL - · fil bloqué",
+   "1.8 s : 545 ms · JS tâche longue 447 · GL - · fil bloqué",
+   "28.9 s : 465 ms · JS tâche longue 351 + image loop 350 · GL - · fil bloqué"
+  ],
+  "etapes": {
+   "polices": {
+    "pas": 1,
+    "ms": 6,
+    "pire": 6
+   },
+   "piste": {
+    "pas": 80,
+    "ms": 4410,
+    "pire": 447
+   },
+   "depart": {
+    "pas": 1,
+    "ms": 3,
+    "pire": 3
+   },
+   "caisse": {
+    "pas": 1,
+    "ms": 197,
+    "pire": 197
+   },
+   "textures": {
+    "pas": 3,
+    "ms": 92,
+    "pire": 57
+   },
+   "atelier": {
+    "pas": 17,
+    "ms": 1583,
+    "pire": 235
+   },
+   "richesse": {
+    "pas": 14,
+    "ms": 1113,
+    "pire": 180
+   },
+   "gomme": {
+    "pas": 17,
+    "ms": 585,
+    "pire": 55
+   },
+   "garage": {
+    "pas": 1,
+    "ms": 350,
+    "pire": 350
+   },
+   "menu-pret": {
+    "pas": 1,
+    "ms": 25,
+    "pire": 25
+   }
+  },
+  "lancement": {
+   "f": "cashcar-lancement-1",
+   "v": "LOCALE",
+   "d": 1797363841677,
+   "app": 0,
+   "q": "?tel=1&palier=2&colonne=0&garde=1&introapres=1",
+   "j": {
+    "etapes": 30.1,
+    "lier": 37.3,
+    "pret": 37.3,
+    "film": 38.3,
+    "boule": 55.9,
+    "menu": 60.8
+   },
+   "cache": [],
+   "cacheS": 0,
+   "dernier": "menu",
+   "avant": null,
+   "cacheDebut": 0,
+   "maj": 60.8,
+   "lib": {
+    "chauffe-intro": 21,
+    "etapes": 30.1,
+    "lier": 37.3,
+    "chauffe": 37.3
+   },
+   "retenu": [
+    "chauffe-intro",
+    "etapes",
+    "lier",
+    "tôles"
+   ],
+   "attend": null,
+   "etat": {
+    "th": null,
+    "eco": null,
+    "br": null,
+    "bat": null
+   },
+   "nTrous": 52,
+   "trousS": 25,
+   "trous": [
+    {
+     "t": 3.2,
+     "d": 11277,
+     "js": "tâche longue 10612 + tâche longue 506",
+     "gl": "texImage2D 4505",
+     "fil": "bloqué",
+     "pile": "N (three.min.js:6:301855) < new ds (three.min.js:6:302019) < gt (three.min.js:6:339660) < new ws (three.min.js:6:340104)"
+    },
+    {
+     "t": 14.5,
+     "d": 1295,
+     "js": "tâche longue 548 + image loop 536",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    },
+    {
+     "t": 0.9,
+     "d": 899,
+     "js": "-",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    },
+    {
+     "t": 2.4,
+     "d": 814,
+     "js": "tâche longue 639 + tâche longue 134",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    },
+    {
+     "t": 29.4,
+     "d": 757,
+     "js": "tâche longue 588 + image loop 587",
+     "gl": "getProgramParameter 31",
+     "fil": "bloqué",
+     "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+    }
+   ],
+   "pret": {
+    "manque": "tôles",
+    "joue": 1,
+    "plafond": 30,
+    "vu": 37.3,
+    "programmes": 93,
+    "guichet": "93 programmes · liés 36 · lus 36 · 2 en vol · 117 ms par programme · questions 125 (pire 20 ms) · pire lecture 41 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 93 (three 93) · envoyés à la puce 36 · prêts 36 · en file 57 (rang 0 : 0, course : 57, reste : 0) · par demandeur : caché 48, passes 12, menu 11, fruits 7, dessin 7, nuages 6, compile 2"
+   },
+   "menu": {
+    "programmes": 93,
+    "guichet": "93 programmes · liés 36 · lus 36 · 2 en vol · 117 ms par programme · questions 125 (pire 20 ms) · pire lecture 41 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 93 (three 93) · envoyés à la puce 36 · prêts 36 · en file 57 (rang 0 : 0, course : 57, reste : 0) · par demandeur : caché 48, passes 12, menu 11, fruits 7, dessin 7, nuages 6, compile 2"
+   },
+   "tFin": 60792.89999985695
+  }
+ }
+}

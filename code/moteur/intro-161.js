@@ -852,7 +852,7 @@
   }
   function reveler(){ /* à l'instant où l'écran noir casse : le voile n'est plus l'écran titre, il ne prend plus les touchers */
     window.__introCouvre=false;window.__introPause=false;window.__guetTient=false;if(revele)return;revele=true;
-    introLigne('à l\'ouverture du menu'); /* (2026-11-08) le critère de Sacha : K = 0 */
+    try{if(window.__ccLance)window.__ccLance('menu');}catch(e){} /* (2026-12-15, lot E) le résumé du lancement : le menu s'ouvre */ introLigne('à l\'ouverture du menu'); /* (2026-11-08) le critère de Sacha : K = 0 */
     filmLigne();
     if(FILM_CH&&!/[?&]sans=[^&]*filmentree/.test(location.search))window.__ccEntree={t:-1e9,n:0,t1:0,ok:0,dur:670,K:['lune','eng','vif']}; /* (2026-11-16) l'entrée du menu étalée : voir entreeTour (boucle-1.js) */
     try{if(window.__ccChargeTout)window.__ccChargeTout();}catch(e){} /* (2026-11-05, passe perf mobile 2, A2.b) ce qui reste du chargement se fait d'un trait avant que le jeu paraisse */
@@ -1201,11 +1201,13 @@
     const ms=noir?Math.min(FILM_NOIR,(NOIR_FIN-tf)*1000):attend?FAIM_MS:FILM_MS;
     if(!(ms>0))return;
     if(a<FC.repos){FC.sautees++;return;}
-    if(!noir&&(a-now>FILM_MS+6||FC.long)){FC.long=0;if(!(attend||(FILM_FAIM&&a-(FC.dernT||tLance)>FAIM_TROU))){FC.sautees++;return;}FC.faim=(FC.faim|0)+1;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
+    if(!noir&&(a-now>FILM_MS+6||FC.long)){const lg9=FC.long;FC.long=0;
+      if(attend&&lg9&&FC.dernD>50){FC.sautees++;return;} /* un pas indécoupable vient de déborder de loin : cette image-ci reste libre, la boule tourne */
+      if(!(attend||(FILM_FAIM&&a-(FC.dernT||tLance)>FAIM_TROU))){FC.sautees++;return;}FC.faim=(FC.faim|0)+1;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
     FILM_TR.fin=performance.now()+ms;try{froidFait(function(){prebTick(now);});}catch(x){}finally{FILM_TR.fin=0;}
-    const d=performance.now()-a;FC.dernT=a+d;
+    const d=performance.now()-a;FC.dernT=a+d;FC.dernD=d;
     if(d>ms+6&&FC.longs.length<16)FC.longs.push([+tf.toFixed(2),Math.round(d),filmPhase()]); /* (3e passe) les tranches qui débordent : quand, combien, dans quelle phase du départ d'avance (dbgIntro.film().longs) */
-    if(noir){FC.nN++;FC.msN+=d;}else{FC.n++;FC.ms+=d;if(d>FC.pire)FC.pire=d;if(d>FILM_MS+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;}
+    if(noir){FC.nN++;FC.msN+=d;}else{FC.n++;FC.ms+=d;if(d>FC.pire)FC.pire=d;if(d>ms+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;}
     if(!filmReste())FC.fin=performance.now();
   }
   /* (2026-11-16, lot lancement2, 2e passe) LES GABARITS DE LA JADE PENDANT LA BOULE. MESURÉ (profil, banc ×4, grotte) : avec le lot, le film part avant la fin du départ d'avance, et les gabarits de la jade
@@ -1267,7 +1269,7 @@
       return 'éco '+(e==null?'?':(e|0))+', thermique '+(th==null?'?':(th|0))+', branché '+(b===1?'non':b===2?'en charge':b===3?'plein':'?');}catch(x){return '';}}
   function introNote(manque){try{if(window.ccNatifNote)window.ccNatifNote();}catch(x){} /* (2026-11-15, lot natif) le chrono du lancement de l'app, sur SA ligne « natif » (natif-lancement.js) : rien hors de l'app */
     try{if(!window.__ccNote)return;const t=performance.now();
-      FC.serp=t;etatTel=introEtat();
+      FC.serp=t;etatTel=introEtat();if(window.__ccLance)window.__ccLance('pret',{t:t,manque:manque,plafond:(PAQ.on&&manque==='lier'?PAQ_MENU_MAX+2000:INTRO_PLAFOND),lib:INTRO_LIB,vu:INTRO_VU}); /* (2026-12-15, lot E) le résumé du lancement */
       window.__ccNote('chargement',ligneTient(['mode '+INTRO_AP+(manque?' · PLAFOND '+Math.round(INTRO_PLAFOND/1000)+' s, manque « '+manque+' »':'')+' · prêt en '+(Math.round(t/100)/10)+' s : lier '+(LIER.msDem|0)+' ms, chauffe '+(CHAUFFE_R.ms|0)+' ms, photos '+((typeof PHQ!=='undefined'&&PHQ.q)?PHQ.q.length:'-')+' restantes, étapes '+(CHARGEMENT.ms.length),touchRetenu?'toucher retenu':''].concat(introDetail())));}catch(x){}
   }
   function introPartir(manque){
@@ -1285,9 +1287,9 @@
   function introPoll(){
     if(lance||fini||pretIntro)return;
     const manque=introPrete();
-    try{introLibere(manque,performance.now());}catch(x){}
+    try{introLibere(manque,performance.now());if(window.__ccLance)window.__ccLance('lib',{lib:INTRO_LIB,vu:INTRO_VU,manque:manque});}catch(x){} /* (2026-12-15, lot E) le résumé du lancement : moteur/resume-lancement.js */
     if(!manque){introPartir('');return;}
-    if(performance.now()>(PAQ.on&&manque==='lier'?PAQ_MENU_MAX+2000:INTRO_PLAFOND)){introPartir(manque);return;} /* (2026-12-14, LES PAQUETS) le film ne part plus au plafond quand le menu n'est pas lié : il tournerait sur une puce qui compile (audit P5). Le serpent tient jusque-là (47 s au plus) */
+    if((window.__ccTempsVu?window.__ccTempsVu():performance.now())>(PAQ.on&&manque==='lier'?PAQ_MENU_MAX+2000:INTRO_PLAFOND)){introPartir(manque);return;} /* (2026-12-15, lot E, ?sans=tempsvu) le temps passé page cachée ne compte plus dans le plafond : voir LE TEMPS VU, page/debut-corps.html */ /* (2026-12-14, LES PAQUETS) le film ne part plus au plafond quand le menu n'est pas lié : il tournerait sur une puce qui compile (audit P5). Le serpent tient jusque-là (47 s au plus) */
     const t9=performance.now();if(t9-IK.pn>5000){IK.pn=t9;try{if(window.__ccNote)window.__ccNote('attente','mode '+INTRO_AP+' · attend « '+manque+' » à '+(Math.round(t9/100)/10)+' s');}catch(e){}} /* où en est le chargement, toutes les 5 s : si l'app est tuée avant « prêt », la dernière ligne dit ce qui retenait le film */
     setTimeout(introPoll,100);
   }
