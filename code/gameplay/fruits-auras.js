@@ -416,13 +416,20 @@ window.dbgRaisin=function(k){if(k==='vide')fallTR=airMax()+.05;return {stage:RAI
    Quelques secondes après le chargement, au menu : un exemplaire de chaque fruit-pouvoir (et son aura), l'objet des éclairs, l'anneau de l'onde de choc et le disque du
    décor Genjutsu sont posés une fois dans la scène, compilés hors écran, puis retirés — le 1er citron de la partie ne fait pas saccader l'image. */
 const FRUITS_TR=!/[?&]sans=[^&]*fruitstranches/.test(location.search);
+/* ===== UNE IMAGE ENTRE DEUX FRUITS (2026-12-15, retour-iphone-fable, lot D2 — passation/RETOUR-IPHONE-V1767.md : « toute tâche de plus de 50 ms se coupe en tranches ») =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1770) : le lot B avait mis une tâche par fruit, mais enchaînées par setTimeout(pas,0) — des tâches prêtes
+   tout de suite, que le navigateur passe l'une derrière l'autre sans dessiner d'image entre elles. Le trou de 0,35 s à ~17 s en porte plusieurs d'affilée (pas 0,30 s :
+   mkPower 0,20 s, fruitPowGeo 0,19 s, puis compileSeul 0,08 s). Au téléphone (FRUITS_IMG), la tâche suivante attend l'image suivante (requestAnimationFrame, puis
+   setTimeout 0 : elle part après le dessin de cette image). Page cachée : setTimeout 0, comme avant (une image ne viendrait pas). Mêmes fruits, même ordre, même compile.
+   `?sans=fruitsimage` = comme avant. */
+const FRUITS_IMG=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*fruitsimage/.test(location.search);
 function fruitsChauffe(){
   if(fruitsChauffe.ok)return;if(started&&!gameOver){setTimeout(fruitsChauffe,4000);return;}fruitsChauffe.ok=true; /* (2026-12-09, passe debug Vercel) une course en cours à T+9 s : on réessaie 4 s plus tard (avant, la chauffe était abandonnée pour toute la séance) */
   if(FRUITS_TR&&(ALLEGE||TEL_NATIF)){ /* (2026-12-15, retour-iphone-fable, lot B) au téléphone : UNE TÂCHE PAR FRUIT, puis le compile — MESURÉ au banc ralenti (--cpu 5) : 0,57 s d'un bloc sous le serpent (le minuteur
        de 9 s y tombe dès que le démarrage est lent), dont 0,25 s pour les cinq maillages. Une course partie entre deux tâches : la suite attend, comme la chauffe entière attendait. `?sans=fruitstranches` : d'un bloc. */
     const g=new THREE.Group(),K=['n','v','x','a','m'];
     const pas=function(){if(started&&!gameOver){setTimeout(pas,4000);return;}
-      try{if(K.length){g.add(mkPower(K.shift(),1));setTimeout(pas,0);return;}
+      try{if(K.length){g.add(mkPower(K.shift(),1));if(FRUITS_IMG&&!document.hidden)requestAnimationFrame(function(){setTimeout(pas,0);});else setTimeout(pas,0);return;} /* (2026-12-15, lot D2) une image entre deux fruits : voir UNE IMAGE ENTRE DEUX FRUITS */
         if(!ZAP.grp)zapBuild();if(!DRG_DEC)dragonDecorBuild();
         scene.add(g);ZAP.ring.visible=true;ZAP.grp.visible=true;DRG_DEC.m.visible=true;raisinAiles().visible=true;
         compileSeul([g,ZAP.ring,ZAP.grp,DRG_DEC.m,raisinAiles()],'fruits');

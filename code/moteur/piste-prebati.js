@@ -319,9 +319,20 @@ function prebEchange(W,entrees){ // l'état de la piste vivante ⇄ celui du tra
 }
 function prebObj(O,S){const ks=new Set(Object.keys(O).concat(Object.keys(S)));for(const k of ks){const a=k in O,b=k in S,x=O[k];if(b)O[k]=S[k];else delete O[k];if(a)S[k]=x;else delete S[k];}} // deux états d'un module ⇄ (toutes ses clés)
 function prebAvec(W,fn){prebEchange(W,true);try{return fn();}finally{prebEchange(W,true);}} // une tranche : le travail sur l'état de W, puis la piste vivante revient
+/* ===== LA ROUTE DU CHARGEMENT REND LA MAIN À L'ÉCHÉANCE (2026-12-15, retour-iphone-fable, lot D2 — passation/RETOUR-IPHONE-V1767.md : « toute tâche de plus de 50 ms se coupe en tranches ») =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1770) : la 1re tranche de la piste sous le serpent tenait le fil 0,51 s, dont pisteRoute 0,46 s d'un seul g.next()
+   (genCtrlG → rythmeMeilleurG : les six essais du directeur de rythme, rythmeMesure 0,15 s en propre). Cause : chargeTranches (vignette-moteur.js) ne pose que PISTE_TRANCHE,
+   jamais l'échéance JF.lim ; tous les rendez-vous « à l'échéance » de la route (rythmeMeilleurG, pisteTordPropreG, genCtrlG et son malus de ville, jpbEch dans pisteRoute) restaient
+   donc muets, et seuls les yield fixes (tous les 1 024 points) coupaient. Désormais, au téléphone, chaque tranche de pisteDirecteG pose JF.lim = son début + PISTE_TRANCHE, le temps
+   de la tranche, et la remet ensuite — exactement ce que fait déjà pvePas (le passage étalé, en course) et prebJob (le pré-bâti) sur la même route, sous le même prebAvec.
+   JF.d est compté (+1) pendant la tranche : jfDirect() reste vrai, donc rien ne change de chemin (la grotte ne part pas au travailleur, jadeFini et la Jade restent d'un trait) ;
+   seules s'ajoutent des pauses, aux rendez-vous déjà écrits pour le pré-bâti (mêmes appels, même ordre, mêmes tirages). Si JF.lim est déjà finie (pvePas), rien n'est touché.
+   Ordinateur (PISTE_TRANCHE reste Infinity : la route d'un trait) et `?sans=pisteecheance` : comme avant. */
+const PISTE_ECH=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*pisteecheance/.test(location.search);
 let PISTE_TRANCHE=Infinity; // (2026-11-07) ms par tranche quand le chargement bâtit la 1re piste sous le serpent (chargeTranches) ; Infinity : la route d'un trait, partout ailleurs
 function* pisteDirecteG(seed){const W=pisteTravail(null);if(RV.on&&started&&!gameOver)rvRef(null,W,seed,'direct');const g=pisteRoute(seed,W);let fini=false; // la même route que pisteDirecte, rendue en tranches de PISTE_TRANCHE ms : la piste vivante revient entre deux tranches (prebAvec) · (lot portv) RV : la même d'un trait, pour comparer
-  while(!fini){prebAvec(W,function(){const t9=performance.now();do{fini=g.next().done;}while(!fini&&performance.now()-t9<PISTE_TRANCHE);});if(!fini)yield;}
+  while(!fini){prebAvec(W,function(){const t9=performance.now(),l0=JF.lim,e9=PISTE_ECH&&PISTE_TRANCHE!==Infinity&&JF.lim===Infinity;if(e9){JF.lim=t9+PISTE_TRANCHE;JF.d++;} /* (2026-12-15, lot D2) l'échéance de la tranche : voir PISTE_ECH */
+    try{do{fini=g.next().done;}while(!fini&&performance.now()-t9<PISTE_TRANCHE);}finally{if(e9){JF.lim=l0;JF.d--;}}});if(!fini)yield;}
   return W;}
 function pisteDirecte(seed){const W=pisteTravail(null),g=pisteRoute(seed,W);prebAvec(W,function(){while(!g.next().done);});return W;} // la route d'un trait (tout newTrack qui n'a rien de bâti d'avance)
 function pisteInstalle(W){ // la route bâtie (d'un trait ou d'avance) devient LA route : l'ancienne sort de la scène, la neuve y entre dans l'ordre où elle a été bâtie

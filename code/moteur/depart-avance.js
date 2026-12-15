@@ -303,6 +303,7 @@ function* pisteRoute(seed,W){ // (LE PRÉ-BÂTI) la route de buildTrack, en tran
     // COPIE des teintes de la session (TEINTE9) : la nier ne touche pas au cache.
     const N9=yield* normales9(P9,I9),inv9=BITUME.face?[false,true]:null;
     if(inv9)for(let q=nF*3;q<2*nF*3;q++){if((q&131071)===0||((q&4095)===0&&jpbEch()))yield;N9[q]=-N9[q];C9[q]=-C9[q];}
+    if(BETON_TR&&!ASPH_TEX)yield* asphTexG(); /* (2026-12-15, lot D2) au téléphone, la tuile du béton peinte en tranches avant roadMat() : voir LA TUILE DE BÉTON EN TRANCHES (rendu/bitume-beton.js) */
     yield* pisteTranches({position:[P9,3],normal:[N9,3],color:[C9,3],uv:[UV9,2]},
       {blocs:2,pr:COLS,np:NP,pas:1,inv:inv9},roadMat(),{ombre:true,nom:'piste bitume',loin:{blocs:2,pr:COLS,cols:[0,COLS-1],inv:inv9}}); // le bitume reçoit les OMBRES LONGUES
   }
@@ -444,6 +445,21 @@ function* pisteRoute(seed,W){ // (LE PRÉ-BÂTI) la route de buildTrack, en tran
   W.rnd=rnd;W.gen9=gen9;W.vC9=vC9;W.accC=accC;
 }
 function buildTrack(seed){const g=buildTrackG(seed);while(!g.next().done);} // (2026-11-07) d'un trait, comme avant : le même code que buildTrackG
+/* ===== LES NUAGES ET LES PIÈCES DU CHARGEMENT RENDENT LA MAIN À L'ÉCHÉANCE (2026-12-15, retour-iphone-fable, lot D2 — passation/RETOUR-IPHONE-V1767.md : « toute tâche de plus de 50 ms se coupe en tranches ») =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1770) : sous le serpent, buildCloudsG tenait le fil 0,35 s d'un seul pas (mkCloud 0,18 s, buildCoton 0,15 s) et
+   spawnPickupsG 0,22 s (place, filPlan, pieceNeuve). Ces deux générateurs ne rendent la main qu'à l'échéance JF.lim (lot portv : « une pause possible entre deux nuages »,
+   « toutes les 32 pièces ») ; or chargeTranches (vignette-moteur.js) ne pose que PISTE_TRANCHE, jamais JF.lim : au chargement leurs rendez-vous restaient muets.
+   decorEchG(g) mène g pas à pas en posant, le temps de chaque pas, JF.lim = maintenant + PISTE_TRANCHE (et JF.d +1 : jfDirect() reste vrai, aucun chemin ne change) ;
+   c'est ce que pvePas fait déjà au passage étalé, où ces mêmes générateurs bâtissent dans la scène vivante. Mêmes appels, même ordre, mêmes tirages (cr, rnd) : seules
+   s'ajoutent des pauses aux rendez-vous existants. Il ne touche à rien si JF.lim est déjà finie (pvePas) ou si PISTE_TRANCHE vaut Infinity (d'un trait).
+   Au téléphone seulement (DECOR_ECH) ; l'ordinateur et `?sans=decorecheance` mènent les générateurs directement, comme avant. buildCoton (0,15 s, dont nuEmbBati 0,11 s)
+   reste d'un bloc : il n'a pas de rendez-vous. */
+const DECOR_ECH=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*decorecheance/.test(location.search);
+function* decorEchG(g){let r,fini=false;
+  try{for(;;){const l0=JF.lim,e9=PISTE_TRANCHE!==Infinity&&JF.lim===Infinity;if(e9){JF.lim=performance.now()+PISTE_TRANCHE;JF.d++;}
+    try{r=g.next();}finally{if(e9){JF.lim=l0;JF.d--;}}
+    if(r.done){fini=true;return r.value;}yield r.value;}}
+  finally{if(!fini&&g.return)g.return();}} /* (abandonné en route : le générateur mené est refermé, comme le ferait yield*) */
 function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la route (par tranches : pisteDirecteG) et entre deux décors — seul le chargement sous le serpent s'en sert (PISTE_TRANCHE)
   /* (2026-10-17) LE PRÉ-BÂTI (voir PREB) : la route — génération, courbe, repères, bitume, flancs, rails, nappe, ligne, pads,
      flaques — sort du générateur `pisteRoute` : bâtie d'avance en roulant vers le portail, ou ici d'un trait (même code, mêmes tirages
@@ -452,7 +468,7 @@ function* buildTrackG(seed){ // (2026-11-07, OPTI ULTIME) rend la main entre la 
   pvMq('route');pisteInstalle(W);pvMq('installe');
   const rnd=W.rnd,gen9=W.gen9,vC9=W.vC9,accC=W.accC;
   // NUAGES : on roule DANS le ciel — grappes volumétriques traversables + couche lointaine diaphane
-  if(PORTV_ON)yield* buildCloudsG(rnd);else buildClouds(rnd);pvMq('nuages');yield; /* (lot portv) les nuages en tranches */
+  if(PORTV_ON)yield* (DECOR_ECH?decorEchG(buildCloudsG(rnd)):buildCloudsG(rnd));else buildClouds(rnd); /* (2026-12-15, lot D2) decorEchG : voir LES NUAGES ET LES PIÈCES DU CHARGEMENT */pvMq('nuages');yield; /* (lot portv) les nuages en tranches */
   /* (2026-09-30, revue GAMEPLAY) les 14 NUAGES D'HORIZON (sprites roses, fog:false) sont RETIRÉS : ils restaient en VILLE (où aucun nuage
      n'a sa place), perçaient la brume de l'ORAGE (650-1850 m contre une brume à 70/660) et la moitié tombait sous l'horizon dans l'abîme
      des NUAGES. Aucun tirage `rnd` n'avait lieu après eux dans buildTrack : la piste ne bouge pas. Le ciel lointain, c'est COTON. */

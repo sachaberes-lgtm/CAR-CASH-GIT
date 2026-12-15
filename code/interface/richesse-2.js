@@ -313,6 +313,12 @@ function richJetonGeo(){const g=new THREE.CylinderGeometry(1,1,.17,32,1),uv=g.at
    chargement le mène par tranches (chargeTranches « richesse », posée par garAccueil — missions/atelier.js) AVANT la première image du menu ; chuteMonte appelle toujours richInit, qui
    finit d'un trait ce qui resterait (RICH.batG : la construction en cours). Même code, même ordre. L'ordinateur, `?sans=richessetranches` : d'un trait à l'écran titre, comme avant. */
 function richInit(){if(RICH.pret)return;RICH.pret=true;const it=RICH.batG||richInitG();RICH.batG=null;let r;do{r=it.next();}while(!r.done);}
+/* ===== LES FRUITS DE LA PLUIE, UN PAR TRANCHE (2026-12-15, retour-iphone-fable, lot D2 — passation/RETOUR-IPHONE-V1767.md : « toute tâche de plus de 50 ms se coupe en tranches ») =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1770) : un pas de richInitG tenait le fil 0,24 s, dont fruitGeo 0,22 s — le pool des fruits (RICH_CAP.fruit) coule
+   la géométrie de CHAQUE fruit à sa première demande (lpKit, ~25 ms ×5 l'un), tous dans le même pas. Au téléphone (RICH_FRUIT_TR), la boucle du pool rend la main avant
+   chaque fruit dont la géométrie n'existe pas encore (FRUIT_GEO) : un fruit neuf par tranche. Mêmes appels, même ordre ; rien n'est lu avant RICH.pret (posé au dernier pas) :
+   la liste RICH.libres.fruit à moitié remplie entre deux tranches n'est vue de personne. richInit() le finit d'un trait comme avant. `?sans=richessefruits` = comme avant. */
+const RICH_FRUIT_TR=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*richessefruits/.test(location.search);
 function* richInitG(){
   const M={},Gm={};
   const metal=function(tex,shin){return richMat(RICH_FS_METAL,{uMap:{value:tex},uShin:{value:shin||90}});};
@@ -342,7 +348,7 @@ function* richInitG(){
   yield; Gm.or=[richPepite(1),richPepite(2),richPepite(3)];yield;Gm.lingot=richLingot();yield;Gm.diamant=richDiamant();yield;Gm.bague=richBagueGeo();yield;Gm.cigare=richCigareGeo();yield;Gm.cles=richClesGeo();
   yield; RICH.M=M;RICH.G=Gm;
   for(const k9 in M)for(const m9 of [].concat(M[k9]))if(m9&&m9.uniforms)for(const u9 in m9.uniforms){const v9=m9.uniforms[u9].value;if(v9&&v9.isCanvasTexture)texLibere(v9);} // (2026-10-14, passe perf mobile) les ~30 toiles de la pluie de richesse (pièces, billets, jetons, carte, montre, liasse : ~14 Mo), peintes UNE fois ici et plus jamais relues (la liasse a déjà recopié son billet) : rendues après l'envoi (paliers 0-1)
-  yield; for(const t in RICH_CAP){yield;RICH.libres[t]=[];for(let i=0;i<RICH_CAP[t];i++){let m;
+  yield; for(const t in RICH_CAP){yield;RICH.libres[t]=[];for(let i=0;i<RICH_CAP[t];i++){if(RICH_FRUIT_TR&&i&&t==='fruit'&&!FRUIT_GEO[i%FRUIT_DEFS.length])yield; /* (2026-12-15, lot D2) un fruit neuf par tranche : voir LES FRUITS DE LA PLUIE */let m;
       if(t==='fruit'){const fg=fruitGeo(i%FRUIT_DEFS.length);m=new THREE.Mesh(fg,FRUIT_MAT);} // les fruits de la piste, leur matière (déjà compilée)
       else if(t==='cigare'){m=new THREE.Group();m.add(new THREE.Mesh(Gm.cigare.corps,M.cigare),new THREE.Mesh(Gm.cigare.bague,M.or),new THREE.Mesh(Gm.cigare.cendre,M.cendre)); // le cigare : la feuille, la bague d'or, la cendre
         m.traverse(function(c){c.frustumCulled=false;c.castShadow=c.receiveShadow=false;});}

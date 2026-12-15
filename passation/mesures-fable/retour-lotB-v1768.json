@@ -166,6 +166,141 @@
    "2.7 s : 782 ms · JS tâche longue 613 + tâche longue 128 · GL - · fil bloqué",
    "22.0 s : 750 ms · JS tâche longue 577 + minuteur fruitsChauffe 577 · GL - · fil bloqué"
   ],
+  "serpentTous": [
+   [
+    1242,
+    1160,
+    "-",
+    "-"
+   ],
+   [
+    2402,
+    218,
+    "tâche longue 69 + tâche longue 51",
+    "-"
+   ],
+   [
+    2669,
+    782,
+    "tâche longue 613 + tâche longue 128",
+    "-"
+   ],
+   [
+    3451,
+    11061,
+    "tâche longue 10415 + tâche longue 477",
+    "texImage2D 4381"
+   ],
+   [
+    14512,
+    5555,
+    "tâche longue 2355 + minuteur chauffe 2323",
+    "-"
+   ],
+   [
+    20067,
+    628,
+    "tâche longue 455 + image loop 450",
+    "-"
+   ],
+   [
+    21026,
+    160,
+    "tâche longue 115",
+    "-"
+   ],
+   [
+    21186,
+    162,
+    "tâche longue 115 + tâche longue 61",
+    "-"
+   ],
+   [
+    21832,
+    127,
+    "-",
+    "-"
+   ],
+   [
+    21959,
+    750,
+    "tâche longue 577 + minuteur fruitsChauffe 577",
+    "-"
+   ],
+   [
+    23844,
+    415,
+    "image loop 398 + tâche longue 398",
+    "-"
+   ],
+   [
+    26499,
+    376,
+    "tâche longue 362 + image loop 361",
+    "-"
+   ],
+   [
+    26934,
+    138,
+    "tâche longue 62 + tâche longue 55",
+    "texImage2D 60"
+   ],
+   [
+    27072,
+    229,
+    "tâche longue 199 + image loop 199",
+    "texImage2D 60"
+   ],
+   [
+    27344,
+    196,
+    "tâche longue 175 + image loop 175",
+    "-"
+   ],
+   [
+    27759,
+    2190,
+    "tâche longue 1903 + image loop 1902",
+    "getProgramParameter 31"
+   ],
+   [
+    30301,
+    1605,
+    "tâche longue 1480 + image loop 1445",
+    "getProgramParameter 30"
+   ],
+   [
+    32549,
+    286,
+    "tâche longue 271 + image loop 220",
+    "getProgramParameter 30"
+   ],
+   [
+    33116,
+    177,
+    "tâche longue 131 + image loop 130",
+    "getProgramParameter 31"
+   ],
+   [
+    38811,
+    126,
+    "tâche longue 82 + image loop 81",
+    "-"
+   ],
+   [
+    39135,
+    1129,
+    "minuteur introPoll 1066 + tâche longue 1066",
+    "-"
+   ],
+   [
+    40263,
+    170,
+    "minuteur introPoll 1066 + tâche longue 1066",
+    "-"
+   ]
+  ],
+  "serpentComplet": 1,
   "etapes": {
    "polices": {
     "pas": 1,
@@ -360,6 +495,285 @@
    "28.6 s : 663 ms · JS tâche longue 560 + image loop 558 · GL - · fil bloqué",
    "19.9 s : 463 ms · JS tâche longue 415 + étape piste 414 · GL - · fil bloqué"
   ],
+  "serpentTous": [
+   [
+    503,
+    167,
+    "tâche longue 90",
+    "-"
+   ],
+   [
+    870,
+    1278,
+    "tâche longue 524 + tâche longue 429",
+    "-"
+   ],
+   [
+    2319,
+    11727,
+    "tâche longue 10464 + tâche longue 649",
+    "texImage2D 4431"
+   ],
+   [
+    14046,
+    1299,
+    "tâche longue 587 + image loop 576",
+    "-"
+   ],
+   [
+    15426,
+    126,
+    "-",
+    "-"
+   ],
+   [
+    15552,
+    120,
+    "tâche longue 56",
+    "-"
+   ],
+   [
+    15672,
+    226,
+    "-",
+    "-"
+   ],
+   [
+    15898,
+    161,
+    "tâche longue 119",
+    "-"
+   ],
+   [
+    16060,
+    123,
+    "tâche longue 62",
+    "-"
+   ],
+   [
+    16183,
+    157,
+    "tâche longue 62 + image loop 61",
+    "-"
+   ],
+   [
+    16547,
+    182,
+    "étape piste 40",
+    "-"
+   ],
+   [
+    16830,
+    191,
+    "image loop 74 + étape piste 74",
+    "-"
+   ],
+   [
+    17209,
+    170,
+    "-",
+    "-"
+   ],
+   [
+    17476,
+    144,
+    "tâche longue 80 + étape piste 79",
+    "-"
+   ],
+   [
+    19286,
+    254,
+    "minuteur pas 206 + tâche longue 206",
+    "-"
+   ],
+   [
+    19619,
+    274,
+    "minuteur pas 183 + tâche longue 71",
+    "-"
+   ],
+   [
+    19893,
+    463,
+    "tâche longue 415 + étape piste 414",
+    "-"
+   ],
+   [
+    21590,
+    154,
+    "minuteur pas 63 + étape piste 42",
+    "-"
+   ],
+   [
+    21744,
+    180,
+    "minuteur pas 72 + minuteur pas 63",
+    "-"
+   ],
+   [
+    22707,
+    438,
+    "tâche longue 416 + étape piste 415",
+    "-"
+   ],
+   [
+    23216,
+    153,
+    "tâche longue 64 + image loop 56",
+    "texImage2D 61"
+   ],
+   [
+    23369,
+    1262,
+    "tâche longue 1154 + image loop 1153",
+    "texImage2D 61"
+   ],
+   [
+    24631,
+    255,
+    "tâche longue 232 + image loop 230",
+    "-"
+   ],
+   [
+    24886,
+    244,
+    "tâche longue 232 + image loop 230",
+    "-"
+   ],
+   [
+    25273,
+    302,
+    "tâche longue 245 + image loop 245",
+    "-"
+   ],
+   [
+    25647,
+    144,
+    "tâche longue 120 + image loop 120",
+    "-"
+   ],
+   [
+    25792,
+    282,
+    "tâche longue 211 + étape atelier 211",
+    "-"
+   ],
+   [
+    26074,
+    200,
+    "tâche longue 182 + image loop 181",
+    "-"
+   ],
+   [
+    26273,
+    205,
+    "tâche longue 182 + image loop 181",
+    "-"
+   ],
+   [
+    26478,
+    165,
+    "tâche longue 181 + image loop 181",
+    "-"
+   ],
+   [
+    26780,
+    413,
+    "tâche longue 381 + image loop 381",
+    "-"
+   ],
+   [
+    27193,
+    231,
+    "tâche longue 157 + image loop 156",
+    "-"
+   ],
+   [
+    27424,
+    137,
+    "tâche longue 121 + étape richesse 121",
+    "-"
+   ],
+   [
+    27937,
+    132,
+    "tâche longue 119 + image loop 119",
+    "-"
+   ],
+   [
+    28069,
+    187,
+    "tâche longue 181 + image loop 181",
+    "-"
+   ],
+   [
+    28381,
+    193,
+    "tâche longue 175 + image loop 175",
+    "-"
+   ],
+   [
+    28573,
+    663,
+    "tâche longue 560 + image loop 558",
+    "-"
+   ],
+   [
+    29236,
+    826,
+    "tâche longue 656 + image loop 653",
+    "getProgramParameter 31"
+   ],
+   [
+    30245,
+    134,
+    "tâche longue 97 + image loop 97",
+    "getProgramParameter 30"
+   ],
+   [
+    31300,
+    309,
+    "tâche longue 290 + image loop 258",
+    "texImage2D 11"
+   ],
+   [
+    31984,
+    150,
+    "tâche longue 77 + image loop 76",
+    "getProgramParameter 30"
+   ],
+   [
+    32134,
+    150,
+    "tâche longue 133 + image loop 132",
+    "getProgramParameter 30"
+   ],
+   [
+    32362,
+    121,
+    "tâche longue 61 + image loop 60",
+    "getProgramParameter 30"
+   ],
+   [
+    32791,
+    125,
+    "tâche longue 69 + image loop 68",
+    "getProgramParameter 30"
+   ],
+   [
+    38171,
+    1007,
+    "tâche longue 949 + minuteur introPoll 948",
+    "-"
+   ],
+   [
+    39178,
+    167,
+    "tâche longue 949 + minuteur introPoll 948",
+    "-"
+   ]
+  ],
+  "serpentComplet": 1,
   "etapes": {
    "polices": {
     "pas": 1,
@@ -569,6 +983,165 @@
    "2.0 s : 708 ms · JS tâche longue 549 + tâche longue 122 · GL - · fil libre",
    "2.7 s : 671 ms · JS tâche longue 122 · GL - · fil bloqué"
   ],
+  "serpentTous": [
+   [
+    776,
+    1069,
+    "tâche longue 716 + tâche longue 50",
+    "-"
+   ],
+   [
+    1845,
+    121,
+    "-",
+    "-"
+   ],
+   [
+    1966,
+    708,
+    "tâche longue 549 + tâche longue 122",
+    "-"
+   ],
+   [
+    2674,
+    671,
+    "tâche longue 122",
+    "-"
+   ],
+   [
+    3345,
+    12580,
+    "tâche longue 10170 + tâche longue 2064",
+    "texImage2D 4375"
+   ],
+   [
+    15925,
+    3014,
+    "tâche longue 2119 + tâche longue 136",
+    "-"
+   ],
+   [
+    18939,
+    591,
+    "tâche longue 479 + étape piste 474",
+    "-"
+   ],
+   [
+    19778,
+    172,
+    "-",
+    "-"
+   ],
+   [
+    19950,
+    135,
+    "tâche longue 115",
+    "-"
+   ],
+   [
+    20675,
+    125,
+    "tâche longue 74",
+    "-"
+   ],
+   [
+    21139,
+    333,
+    "minuteur fruitsChauffe 284 + tâche longue 284",
+    "-"
+   ],
+   [
+    22056,
+    398,
+    "tâche longue 392 + image loop 392",
+    "-"
+   ],
+   [
+    24350,
+    347,
+    "tâche longue 336 + étape piste 335",
+    "-"
+   ],
+   [
+    24888,
+    236,
+    "tâche longue 204 + étape piste 204",
+    "-"
+   ],
+   [
+    25174,
+    200,
+    "image loop 179 + étape caisse 179",
+    "-"
+   ],
+   [
+    25566,
+    2174,
+    "tâche longue 1878 + image loop 1877",
+    "getProgramParameter 31"
+   ],
+   [
+    27740,
+    144,
+    "tâche longue 125 + image loop 123",
+    "getProgramParameter 30"
+   ],
+   [
+    27965,
+    166,
+    "tâche longue 107 + image loop 107",
+    "getProgramParameter 30"
+   ],
+   [
+    28226,
+    1515,
+    "tâche longue 1428 + image loop 1428",
+    "getProgramParameter 30"
+   ],
+   [
+    29741,
+    139,
+    "tâche longue 90 + image loop 87",
+    "getProgramParameter 30"
+   ],
+   [
+    30363,
+    176,
+    "image loop 145 + tâche longue 145",
+    "getProgramParameter 30"
+   ],
+   [
+    31219,
+    142,
+    "tâche longue 130 + image loop 80",
+    "getProgramParameter 30"
+   ],
+   [
+    35368,
+    141,
+    "tâche longue 98 + image loop 97",
+    "getProgramParameter 31"
+   ],
+   [
+    35509,
+    124,
+    "tâche longue 84 + image loop 83",
+    "getProgramParameter 31"
+   ],
+   [
+    35973,
+    1038,
+    "tâche longue 1017 + minuteur introPoll 1017",
+    "-"
+   ],
+   [
+    37011,
+    167,
+    "tâche longue 1017 + minuteur introPoll 1017",
+    "-"
+   ]
+  ],
+  "serpentComplet": 1,
   "etapes": {
    "polices": {
     "pas": 1,
@@ -758,6 +1331,297 @@
    "2.3 s : 675 ms · JS tâche longue 614 + tâche longue 131 · GL - · fil bloqué",
    "1.6 s : 668 ms · JS - · GL - · fil bloqué"
   ],
+  "serpentTous": [
+   [
+    615,
+    789,
+    "tâche longue 662 + tâche longue 54",
+    "-"
+   ],
+   [
+    1404,
+    205,
+    "-",
+    "-"
+   ],
+   [
+    1609,
+    668,
+    "-",
+    "-"
+   ],
+   [
+    2278,
+    675,
+    "tâche longue 614 + tâche longue 131",
+    "-"
+   ],
+   [
+    2953,
+    10550,
+    "tâche longue 10243 + tâche longue 508",
+    "texImage2D 4371"
+   ],
+   [
+    13503,
+    1120,
+    "tâche longue 556 + image loop 546",
+    "-"
+   ],
+   [
+    14623,
+    131,
+    "-",
+    "-"
+   ],
+   [
+    14754,
+    165,
+    "tâche longue 53",
+    "-"
+   ],
+   [
+    15001,
+    242,
+    "tâche longue 119",
+    "-"
+   ],
+   [
+    15243,
+    192,
+    "tâche longue 61 + étape piste 40",
+    "-"
+   ],
+   [
+    15436,
+    128,
+    "-",
+    "-"
+   ],
+   [
+    15563,
+    120,
+    "étape piste 46",
+    "-"
+   ],
+   [
+    15874,
+    163,
+    "tâche longue 77",
+    "-"
+   ],
+   [
+    16037,
+    155,
+    "tâche longue 54",
+    "-"
+   ],
+   [
+    16192,
+    122,
+    "tâche longue 70 + étape piste 69",
+    "-"
+   ],
+   [
+    16401,
+    160,
+    "-",
+    "-"
+   ],
+   [
+    18156,
+    251,
+    "tâche longue 200 + minuteur pas 198",
+    "-"
+   ],
+   [
+    18470,
+    223,
+    "minuteur pas 178",
+    "-"
+   ],
+   [
+    19051,
+    421,
+    "image loop 409 + tâche longue 409",
+    "-"
+   ],
+   [
+    20836,
+    150,
+    "-",
+    "-"
+   ],
+   [
+    20986,
+    155,
+    "tâche longue 61 + minuteur pas 61",
+    "-"
+   ],
+   [
+    21554,
+    375,
+    "tâche longue 358 + image loop 358",
+    "-"
+   ],
+   [
+    21929,
+    134,
+    "tâche longue 358 + image loop 358",
+    "texImage2D 60"
+   ],
+   [
+    22147,
+    1169,
+    "tâche longue 1073 + étape piste 1073",
+    "-"
+   ],
+   [
+    23316,
+    229,
+    "tâche longue 208 + image loop 206",
+    "-"
+   ],
+   [
+    23545,
+    219,
+    "tâche longue 208 + image loop 206",
+    "-"
+   ],
+   [
+    23843,
+    225,
+    "tâche longue 166 + image loop 164",
+    "texImage2D 130"
+   ],
+   [
+    24068,
+    282,
+    "tâche longue 230 + image loop 229",
+    "-"
+   ],
+   [
+    24633,
+    198,
+    "tâche longue 183 + image loop 183",
+    "-"
+   ],
+   [
+    24831,
+    218,
+    "tâche longue 183 + image loop 183",
+    "-"
+   ],
+   [
+    25049,
+    155,
+    "tâche longue 138 + image loop 138",
+    "-"
+   ],
+   [
+    25364,
+    384,
+    "tâche longue 367 + image loop 367",
+    "-"
+   ],
+   [
+    25748,
+    169,
+    "tâche longue 367 + image loop 367",
+    "-"
+   ],
+   [
+    26090,
+    135,
+    "image loop 116 + étape richesse 116",
+    "-"
+   ],
+   [
+    26384,
+    122,
+    "tâche longue 104 + étape richesse 104",
+    "-"
+   ],
+   [
+    26507,
+    184,
+    "tâche longue 176 + étape richesse 176",
+    "-"
+   ],
+   [
+    26808,
+    186,
+    "tâche longue 174 + image loop 173",
+    "-"
+   ],
+   [
+    26994,
+    629,
+    "tâche longue 523 + image loop 521",
+    "-"
+   ],
+   [
+    27623,
+    758,
+    "tâche longue 608 + image loop 606",
+    "getProgramParameter 31"
+   ],
+   [
+    28582,
+    155,
+    "tâche longue 97 + image loop 97",
+    "getProgramParameter 30"
+   ],
+   [
+    29120,
+    124,
+    "tâche longue 84",
+    "getProgramParameter 30"
+   ],
+   [
+    29622,
+    324,
+    "tâche longue 303 + image loop 266",
+    "texImage2D 12"
+   ],
+   [
+    30259,
+    182,
+    "tâche longue 129 + image loop 128",
+    "getProgramParameter 30"
+   ],
+   [
+    31126,
+    140,
+    "tâche longue 113 + image loop 82",
+    "getProgramParameter 30"
+   ],
+   [
+    31926,
+    125,
+    "tâche longue 76 + image loop 67",
+    "getProgramParameter 30"
+   ],
+   [
+    34253,
+    121,
+    "tâche longue 111 + image loop 111",
+    "-"
+   ],
+   [
+    36165,
+    994,
+    "tâche longue 936 + minuteur introPoll 936",
+    "-"
+   ],
+   [
+    37158,
+    167,
+    "tâche longue 936 + minuteur introPoll 936",
+    "-"
+   ]
+  ],
+  "serpentComplet": 1,
   "etapes": {
    "polices": {
     "pas": 1,
@@ -962,6 +1826,309 @@
    "1.8 s : 712 ms · JS tâche longue 561 + tâche longue 114 · GL - · fil libre",
    "24.3 s : 686 ms · JS tâche longue 592 + image loop 590 · GL - · fil bloqué"
   ],
+  "serpentTous": [
+   [
+    388,
+    150,
+    "tâche longue 74",
+    "-"
+   ],
+   [
+    703,
+    934,
+    "-",
+    "-"
+   ],
+   [
+    1637,
+    155,
+    "-",
+    "-"
+   ],
+   [
+    1791,
+    712,
+    "tâche longue 561 + tâche longue 114",
+    "-"
+   ],
+   [
+    2503,
+    617,
+    "tâche longue 114",
+    "-"
+   ],
+   [
+    3120,
+    6722,
+    "tâche longue 6377 + tâche longue 461",
+    "-"
+   ],
+   [
+    9842,
+    1195,
+    "tâche longue 628 + image loop 616",
+    "-"
+   ],
+   [
+    11037,
+    138,
+    "-",
+    "-"
+   ],
+   [
+    11289,
+    266,
+    "-",
+    "-"
+   ],
+   [
+    11555,
+    206,
+    "tâche longue 162",
+    "-"
+   ],
+   [
+    11761,
+    170,
+    "tâche longue 76",
+    "-"
+   ],
+   [
+    12119,
+    204,
+    "tâche longue 67 + image loop 66",
+    "-"
+   ],
+   [
+    12324,
+    156,
+    "tâche longue 80",
+    "-"
+   ],
+   [
+    12756,
+    219,
+    "tâche longue 78 + image loop 78",
+    "-"
+   ],
+   [
+    13364,
+    146,
+    "tâche longue 86 + étape piste 85",
+    "-"
+   ],
+   [
+    15011,
+    256,
+    "tâche longue 203 + minuteur pas 203",
+    "-"
+   ],
+   [
+    15318,
+    230,
+    "minuteur pas 187",
+    "-"
+   ],
+   [
+    15660,
+    124,
+    "image loop 86 + étape piste 85",
+    "-"
+   ],
+   [
+    15784,
+    400,
+    "tâche longue 341 + image loop 340",
+    "-"
+   ],
+   [
+    17102,
+    137,
+    "minuteur pas 57",
+    "-"
+   ],
+   [
+    17239,
+    248,
+    "tâche longue 88 + minuteur pas 88",
+    "-"
+   ],
+   [
+    17487,
+    125,
+    "minuteur pas 73 + tâche longue 72",
+    "-"
+   ],
+   [
+    18270,
+    436,
+    "étape piste 416 + image loop 416",
+    "-"
+   ],
+   [
+    18926,
+    1218,
+    "tâche longue 1109 + image loop 1109",
+    "-"
+   ],
+   [
+    20143,
+    273,
+    "tâche longue 250 + image loop 248",
+    "-"
+   ],
+   [
+    20416,
+    279,
+    "tâche longue 250 + image loop 248",
+    "-"
+   ],
+   [
+    20802,
+    308,
+    "tâche longue 258 + image loop 257",
+    "-"
+   ],
+   [
+    21164,
+    139,
+    "tâche longue 123 + image loop 122",
+    "-"
+   ],
+   [
+    21391,
+    205,
+    "tâche longue 189 + image loop 188",
+    "-"
+   ],
+   [
+    21596,
+    459,
+    "tâche longue 373 + image loop 371",
+    "-"
+   ],
+   [
+    22055,
+    163,
+    "tâche longue 144 + image loop 143",
+    "-"
+   ],
+   [
+    22337,
+    490,
+    "tâche longue 451 + étape atelier 450",
+    "-"
+   ],
+   [
+    22827,
+    186,
+    "tâche longue 152 + image loop 151",
+    "-"
+   ],
+   [
+    23013,
+    147,
+    "tâche longue 129 + image loop 128",
+    "-"
+   ],
+   [
+    23602,
+    129,
+    "tâche longue 116 + étape richesse 116",
+    "-"
+   ],
+   [
+    23730,
+    189,
+    "image loop 179 + tâche longue 179",
+    "-"
+   ],
+   [
+    24008,
+    300,
+    "tâche longue 279 + image loop 278",
+    "-"
+   ],
+   [
+    24308,
+    686,
+    "tâche longue 592 + image loop 590",
+    "-"
+   ],
+   [
+    24995,
+    814,
+    "tâche longue 651 + image loop 648",
+    "getProgramParameter 30"
+   ],
+   [
+    25808,
+    137,
+    "tâche longue 125 + image loop 124",
+    "getProgramParameter 31"
+   ],
+   [
+    26022,
+    156,
+    "tâche longue 104 + image loop 104",
+    "getProgramParameter 31"
+   ],
+   [
+    27090,
+    352,
+    "tâche longue 334 + image loop 294",
+    "-"
+   ],
+   [
+    27741,
+    210,
+    "tâche longue 115 + image loop 115",
+    "getProgramParameter 30"
+   ],
+   [
+    28059,
+    144,
+    "tâche longue 94 + image loop 92",
+    "getProgramParameter 31"
+   ],
+   [
+    28310,
+    135,
+    "tâche longue 106 + image loop 56",
+    "getProgramParameter 30"
+   ],
+   [
+    28602,
+    125,
+    "tâche longue 73 + image loop 73",
+    "getProgramParameter 30"
+   ],
+   [
+    29352,
+    126,
+    "image loop 61 + tâche longue 61",
+    "getProgramParameter 30"
+   ],
+   [
+    29478,
+    134,
+    "tâche longue 83 + image loop 82",
+    "getProgramParameter 31"
+   ],
+   [
+    33007,
+    1111,
+    "tâche longue 1056 + minuteur introPoll 1056",
+    "-"
+   ],
+   [
+    34118,
+    184,
+    "tâche longue 1056 + minuteur introPoll 1056",
+    "-"
+   ]
+  ],
+  "serpentComplet": 1,
   "etapes": {
    "polices": {
     "pas": 1,
@@ -1982,6 +3149,315 @@
    "27.4 s : 656 ms · JS tâche longue 551 + image loop 550 · GL - · fil bloqué",
    "1.7 s : 651 ms · JS - · GL - · fil bloqué"
   ],
+  "serpentTous": [
+   [
+    269,
+    230,
+    "tâche longue 143",
+    "-"
+   ],
+   [
+    692,
+    849,
+    "-",
+    "-"
+   ],
+   [
+    1660,
+    651,
+    "-",
+    "-"
+   ],
+   [
+    2311,
+    600,
+    "tâche longue 599 + tâche longue 118",
+    "-"
+   ],
+   [
+    2911,
+    10694,
+    "tâche longue 10358 + tâche longue 446",
+    "texImage2D 4480"
+   ],
+   [
+    13605,
+    1097,
+    "tâche longue 544 + image loop 533",
+    "-"
+   ],
+   [
+    14774,
+    161,
+    "-",
+    "-"
+   ],
+   [
+    14935,
+    220,
+    "tâche longue 61",
+    "-"
+   ],
+   [
+    15268,
+    201,
+    "étape piste 41",
+    "-"
+   ],
+   [
+    15469,
+    130,
+    "-",
+    "-"
+   ],
+   [
+    15884,
+    168,
+    "-",
+    "-"
+   ],
+   [
+    16052,
+    161,
+    "tâche longue 79",
+    "-"
+   ],
+   [
+    16213,
+    132,
+    "tâche longue 75 + image loop 74",
+    "-"
+   ],
+   [
+    16431,
+    184,
+    "-",
+    "-"
+   ],
+   [
+    18297,
+    243,
+    "minuteur pas 196 + tâche longue 195",
+    "-"
+   ],
+   [
+    18591,
+    241,
+    "minuteur pas 194",
+    "-"
+   ],
+   [
+    19050,
+    469,
+    "étape piste 412 + image loop 412",
+    "-"
+   ],
+   [
+    20982,
+    190,
+    "minuteur pas 59 + étape piste 41",
+    "-"
+   ],
+   [
+    21172,
+    194,
+    "minuteur pas 78 + tâche longue 78",
+    "-"
+   ],
+   [
+    21813,
+    380,
+    "image loop 364 + tâche longue 364",
+    "-"
+   ],
+   [
+    22193,
+    129,
+    "image loop 364 + tâche longue 364",
+    "texImage2D 63"
+   ],
+   [
+    22405,
+    1182,
+    "image loop 1076 + étape piste 1076",
+    "-"
+   ],
+   [
+    23587,
+    260,
+    "tâche longue 235 + image loop 232",
+    "-"
+   ],
+   [
+    23846,
+    230,
+    "tâche longue 235 + image loop 232",
+    "-"
+   ],
+   [
+    24183,
+    281,
+    "tâche longue 229 + image loop 229",
+    "-"
+   ],
+   [
+    24546,
+    121,
+    "tâche longue 110 + image loop 110",
+    "-"
+   ],
+   [
+    24744,
+    190,
+    "tâche longue 178 + image loop 178",
+    "-"
+   ],
+   [
+    24934,
+    192,
+    "tâche longue 178 + image loop 178",
+    "-"
+   ],
+   [
+    25126,
+    163,
+    "tâche longue 173 + étape atelier 172",
+    "-"
+   ],
+   [
+    25289,
+    257,
+    "tâche longue 176 + image loop 174",
+    "-"
+   ],
+   [
+    25619,
+    405,
+    "tâche longue 376 + étape atelier 376",
+    "-"
+   ],
+   [
+    26024,
+    177,
+    "tâche longue 376 + étape atelier 376",
+    "-"
+   ],
+   [
+    26200,
+    137,
+    "tâche longue 119 + image loop 119",
+    "-"
+   ],
+   [
+    26388,
+    134,
+    "étape richesse 112 + image loop 112",
+    "-"
+   ],
+   [
+    26734,
+    131,
+    "image loop 117 + tâche longue 117",
+    "-"
+   ],
+   [
+    26865,
+    153,
+    "tâche longue 144 + étape richesse 144",
+    "-"
+   ],
+   [
+    27132,
+    208,
+    "image loop 188 + tâche longue 188",
+    "-"
+   ],
+   [
+    27367,
+    656,
+    "tâche longue 551 + image loop 550",
+    "-"
+   ],
+   [
+    28024,
+    743,
+    "tâche longue 593 + image loop 591",
+    "getProgramParameter 31"
+   ],
+   [
+    28767,
+    130,
+    "image loop 110 + tâche longue 110",
+    "getProgramParameter 31"
+   ],
+   [
+    29133,
+    147,
+    "tâche longue 97 + image loop 95",
+    "getProgramParameter 31"
+   ],
+   [
+    29917,
+    343,
+    "tâche longue 321 + image loop 281",
+    "texImage2D 9"
+   ],
+   [
+    30549,
+    211,
+    "image loop 158 + tâche longue 158",
+    "getProgramParameter 30"
+   ],
+   [
+    30760,
+    133,
+    "tâche longue 71 + image loop 70",
+    "getProgramParameter 30"
+   ],
+   [
+    31132,
+    139,
+    "tâche longue 97 + tâche longue 61",
+    "-"
+   ],
+   [
+    31697,
+    178,
+    "tâche longue 116 + image loop 116",
+    "getProgramParameter 30"
+   ],
+   [
+    32963,
+    126,
+    "tâche longue 62 + image loop 61",
+    "getProgramParameter 30"
+   ],
+   [
+    33089,
+    134,
+    "tâche longue 91 + image loop 56",
+    "-"
+   ],
+   [
+    35538,
+    126,
+    "tâche longue 76",
+    "getProgramParameter 30"
+   ],
+   [
+    36131,
+    1204,
+    "minuteur introPoll 1152 + tâche longue 1152",
+    "-"
+   ],
+   [
+    37335,
+    166,
+    "minuteur introPoll 1152 + tâche longue 1152",
+    "-"
+   ]
+  ],
+  "serpentComplet": 1,
   "etapes": {
    "polices": {
     "pas": 1,
@@ -2191,6 +3667,177 @@
    "16.5 s : 659 ms · JS minuteur fruitsChauffe 574 + étape piste 48 · GL - · fil libre",
    "15.2 s : 653 ms · JS tâche longue 531 + étape piste 526 · GL - · fil bloqué"
   ],
+  "serpentTous": [
+   [
+    542,
+    634,
+    "-",
+    "-"
+   ],
+   [
+    1275,
+    667,
+    "tâche longue 515 + tâche longue 116",
+    "-"
+   ],
+   [
+    1942,
+    631,
+    "tâche longue 116",
+    "-"
+   ],
+   [
+    2572,
+    9222,
+    "tâche longue 6372 + tâche longue 2452",
+    "-"
+   ],
+   [
+    11795,
+    3379,
+    "tâche longue 2456 + tâche longue 150",
+    "-"
+   ],
+   [
+    15173,
+    653,
+    "tâche longue 531 + étape piste 526",
+    "-"
+   ],
+   [
+    16065,
+    193,
+    "-",
+    "-"
+   ],
+   [
+    16310,
+    138,
+    "tâche longue 68",
+    "-"
+   ],
+   [
+    16510,
+    659,
+    "minuteur fruitsChauffe 574 + étape piste 48",
+    "-"
+   ],
+   [
+    17169,
+    217,
+    "minuteur fruitsChauffe 574 + tâche longue 573",
+    "-"
+   ],
+   [
+    17489,
+    169,
+    "tâche longue 77 + image loop 76",
+    "-"
+   ],
+   [
+    19067,
+    351,
+    "tâche longue 340 + image loop 339",
+    "-"
+   ],
+   [
+    20764,
+    154,
+    "tâche longue 147 + image loop 147",
+    "-"
+   ],
+   [
+    21264,
+    172,
+    "tâche longue 119 + image loop 119",
+    "-"
+   ],
+   [
+    21436,
+    435,
+    "tâche longue 418 + image loop 417",
+    "-"
+   ],
+   [
+    22099,
+    314,
+    "tâche longue 269 + image loop 269",
+    "-"
+   ],
+   [
+    22455,
+    260,
+    "tâche longue 237 + étape caisse 237",
+    "-"
+   ],
+   [
+    22914,
+    2758,
+    "tâche longue 2381 + image loop 2381",
+    "getProgramParameter 69"
+   ],
+   [
+    25672,
+    394,
+    "tâche longue 308 + image loop 305",
+    "getProgramParameter 31"
+   ],
+   [
+    26234,
+    130,
+    "tâche longue 77 + tâche longue 69",
+    "getProgramParameter 30"
+   ],
+   [
+    26458,
+    1769,
+    "tâche longue 1671 + image loop 1620",
+    "getProgramParameter 31"
+   ],
+   [
+    28497,
+    275,
+    "image loop 255 + tâche longue 255",
+    "-"
+   ],
+   [
+    29060,
+    180,
+    "tâche longue 130 + image loop 129",
+    "getProgramParameter 31"
+   ],
+   [
+    29678,
+    121,
+    "tâche longue 114 + image loop 73",
+    "getProgramParameter 30"
+   ],
+   [
+    30768,
+    120,
+    "tâche longue 78 + image loop 77",
+    "getProgramParameter 30"
+   ],
+   [
+    31321,
+    125,
+    "tâche longue 73 + image loop 72",
+    "getProgramParameter 34"
+   ],
+   [
+    34367,
+    1081,
+    "tâche longue 1019 + minuteur introPoll 1019",
+    "-"
+   ],
+   [
+    35448,
+    188,
+    "tâche longue 1019 + minuteur introPoll 1019",
+    "-"
+   ]
+  ],
+  "serpentComplet": 1,
   "etapes": {
    "polices": {
     "pas": 1,
@@ -2754,6 +4401,321 @@
    "30.0 s : 812 ms · JS tâche longue 637 + image loop 635 · GL getProgramParameter 31 · fil bloqué",
    "29.3 s : 686 ms · JS tâche longue 585 + image loop 583 · GL - · fil bloqué"
   ],
+  "serpentTous": [
+   [
+    558,
+    239,
+    "-",
+    "-"
+   ],
+   [
+    994,
+    911,
+    "-",
+    "-"
+   ],
+   [
+    1905,
+    530,
+    "tâche longue 434",
+    "-"
+   ],
+   [
+    2504,
+    817,
+    "tâche longue 646 + tâche longue 132",
+    "-"
+   ],
+   [
+    3321,
+    11455,
+    "tâche longue 10787 + tâche longue 511",
+    "texImage2D 4599"
+   ],
+   [
+    14776,
+    1318,
+    "tâche longue 577 + image loop 563",
+    "-"
+   ],
+   [
+    16179,
+    125,
+    "-",
+    "-"
+   ],
+   [
+    16416,
+    240,
+    "-",
+    "-"
+   ],
+   [
+    16656,
+    156,
+    "tâche longue 135",
+    "-"
+   ],
+   [
+    16812,
+    127,
+    "tâche longue 63",
+    "-"
+   ],
+   [
+    16939,
+    151,
+    "image loop 62 + tâche longue 62",
+    "-"
+   ],
+   [
+    17399,
+    177,
+    "-",
+    "-"
+   ],
+   [
+    17576,
+    191,
+    "tâche longue 81 + tâche longue 75",
+    "-"
+   ],
+   [
+    17969,
+    184,
+    "-",
+    "-"
+   ],
+   [
+    18253,
+    159,
+    "tâche longue 98 + étape piste 97",
+    "-"
+   ],
+   [
+    20036,
+    256,
+    "minuteur pas 208 + tâche longue 208",
+    "-"
+   ],
+   [
+    20339,
+    273,
+    "minuteur pas 191 + tâche longue 190",
+    "-"
+   ],
+   [
+    20611,
+    130,
+    "minuteur pas 191 + tâche longue 190",
+    "-"
+   ],
+   [
+    20741,
+    473,
+    "tâche longue 425 + étape piste 424",
+    "-"
+   ],
+   [
+    22171,
+    126,
+    "étape piste 43",
+    "-"
+   ],
+   [
+    22297,
+    216,
+    "minuteur pas 65 + minuteur pas 62",
+    "-"
+   ],
+   [
+    22513,
+    133,
+    "tâche longue 85 + minuteur pas 85",
+    "-"
+   ],
+   [
+    23401,
+    412,
+    "étape piste 390 + image loop 390",
+    "-"
+   ],
+   [
+    24053,
+    1288,
+    "image loop 1172 + étape piste 1172",
+    "-"
+   ],
+   [
+    25341,
+    268,
+    "tâche longue 247 + image loop 245",
+    "-"
+   ],
+   [
+    25608,
+    241,
+    "tâche longue 247 + image loop 245",
+    "-"
+   ],
+   [
+    25959,
+    305,
+    "tâche longue 255 + image loop 255",
+    "-"
+   ],
+   [
+    26354,
+    129,
+    "tâche longue 114 + image loop 114",
+    "-"
+   ],
+   [
+    26560,
+    204,
+    "tâche longue 187 + étape atelier 186",
+    "-"
+   ],
+   [
+    26764,
+    441,
+    "tâche longue 359 + image loop 358",
+    "-"
+   ],
+   [
+    27205,
+    166,
+    "tâche longue 148 + image loop 146",
+    "-"
+   ],
+   [
+    27491,
+    456,
+    "tâche longue 425 + étape atelier 425",
+    "-"
+   ],
+   [
+    27948,
+    198,
+    "tâche longue 157 + image loop 156",
+    "-"
+   ],
+   [
+    28145,
+    151,
+    "tâche longue 134 + image loop 132",
+    "-"
+   ],
+   [
+    28803,
+    203,
+    "image loop 147 + tâche longue 147",
+    "-"
+   ],
+   [
+    29061,
+    248,
+    "image loop 229 + étape richesse 229",
+    "-"
+   ],
+   [
+    29310,
+    686,
+    "tâche longue 585 + image loop 583",
+    "-"
+   ],
+   [
+    29995,
+    812,
+    "tâche longue 637 + image loop 635",
+    "getProgramParameter 31"
+   ],
+   [
+    30807,
+    142,
+    "tâche longue 126 + image loop 125",
+    "getProgramParameter 31"
+   ],
+   [
+    31020,
+    148,
+    "tâche longue 94 + image loop 94",
+    "getProgramParameter 30"
+   ],
+   [
+    32074,
+    331,
+    "tâche longue 315 + image loop 273",
+    "texImage2D 10"
+   ],
+   [
+    32793,
+    129,
+    "tâche longue 61 + image loop 60",
+    "getProgramParameter 30"
+   ],
+   [
+    32922,
+    129,
+    "tâche longue 69 + image loop 68",
+    "getProgramParameter 31"
+   ],
+   [
+    33051,
+    232,
+    "tâche longue 163 + image loop 123",
+    "getProgramParameter 31"
+   ],
+   [
+    33385,
+    122,
+    "tâche longue 92",
+    "getProgramParameter 30"
+   ],
+   [
+    33621,
+    121,
+    "image loop 60 + tâche longue 60",
+    "getProgramParameter 30"
+   ],
+   [
+    34089,
+    465,
+    "-",
+    "getProgramParameter 30"
+   ],
+   [
+    34554,
+    167,
+    "tâche longue 105 + image loop 104",
+    "getProgramParameter 30"
+   ],
+   [
+    35100,
+    150,
+    "tâche longue 111 + image loop 111",
+    "getProgramParameter 30"
+   ],
+   [
+    36723,
+    145,
+    "tâche longue 109 + image loop 109",
+    "-"
+   ],
+   [
+    38467,
+    1081,
+    "minuteur introPoll 1028 + tâche longue 1028",
+    "-"
+   ],
+   [
+    39547,
+    176,
+    "minuteur introPoll 1028 + tâche longue 1028",
+    "-"
+   ]
+  ],
+  "serpentComplet": 1,
   "etapes": {
    "polices": {
     "pas": 1,

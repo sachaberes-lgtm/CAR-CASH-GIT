@@ -126,7 +126,7 @@ function* newTrack0G(){
   else if(nightFalls)pvAnn(function(){showMsg('LA NUIT TOMBE…','#9ac8ff');}); // le déblocage s'annonce
   pvMq('ciel');if(PORTV_ON)yield;if(!leger9)computeMinimap();pvMq('minicarte');if(PORTV_ON)yield;
   pvAnn(function(){try{musicSuitLieu();}catch(e){}}); /* (lot portv, 2e tour) le morceau du niveau entre à l'ouverture du voile */ // LA MUSIQUE PAR MONDE : change si le lieu en réclame une autre
-  if(!leger9){if(PORTV_ON)yield* spawnPickupsG(mulberry32(sd^0x9e3779b9));else spawnPickups(mulberry32(sd^0x9e3779b9));}pvMq('pieces');if(PORTV_ON)yield; /* (lot portv) les pièces en tranches */ /* (2026-11-05, LES SENTIERS DE LUCIOLES) les fils de la forêt : après les pièces */
+  if(!leger9){if(PORTV_ON){const g9=spawnPickupsG(mulberry32(sd^0x9e3779b9));yield* (DECOR_ECH?decorEchG(g9):g9);} /* (2026-12-15, lot D2) decorEchG : voir LES NUAGES ET LES PIÈCES DU CHARGEMENT (moteur/depart-avance.js) */else spawnPickups(mulberry32(sd^0x9e3779b9));}pvMq('pieces');if(PORTV_ON)yield; /* (lot portv) les pièces en tranches */ /* (2026-11-05, LES SENTIERS DE LUCIOLES) les fils de la forêt : après les pièces */
   dmtCoupe();POSE_F=null;hopY=0;hopV=0;try{frCoupe();}catch(e){}s=0;lat=0;psi=0;side=1;driveDir=1;prevTvalid=false;safeS=0;loop._camDriveT=0;if(pvFinPartie())return; /* (lot portv, 2e tour) l'étalement finit sur une partie finie (mort, QUITTER) : la caisse posée sur la piste neuve, rien de plus — ni sons, ni vitesse, ni mode='drive' */sonsChauffe(SONS_COURSE); // (2026-09-28) la caméra repart de sa place sur la NOUVELLE piste (la coupe se cache sous le flash du portail)
   if(vA<20)vA=20;
   mode='drive';

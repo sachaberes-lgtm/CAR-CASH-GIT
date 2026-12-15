@@ -16,7 +16,15 @@ const ROAD_U={uLift:{value:new THREE.Color(0,0,0)},uSheen:{value:.1},uSheenCol:{
 /* ================= LE BÉTON BRUT (2026-10-14, passe graphismes) — Sacha : « retravaille la texture de la route pour que ça soit un beau béton bien brut et bien, bien mat » =====
    GRATUIT pour la puce : la MÊME texture 256² (même lecture, même shader), REPEINTE en béton — granulat serré, laitance et coulures en paliers nets, micro-fissures, bullage,
    et les JOINTS DE DALLE sur les bords de la tuile. ASPH_K 1,7 → .57 : une tuile = une dalle de 7 m (la route de 56 m = 8 dalles pile, un joint sous la ligne centrale). */
-function betonPeint(N,plat){ /* (2026-11-12) plat (facultatif, N×N×4 octets) : reçoit la MÊME tuile sans ses larges plages — le grain, les fissures et le bullage seuls (voir LA ROUTE SANS ÉCAILLES AU LOIN) */ // PUR (aucun canvas) : les octets RGBA d'une tuile N×N de BÉTON BRUT qui se raccorde sur ses 4 bords — une tuile = UNE DALLE de 7 m (voir ASPH_K) ; rejoué tel quel par gfx/banc/route-beton/apercu.cjs
+/* ===== LA TUILE DE BÉTON EN TRANCHES (2026-12-15, retour-iphone-fable, lot D2 — passation/RETOUR-IPHONE-V1767.md : « toute tâche de plus de 50 ms se coupe en tranches ») =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1770) : un pas de pisteRoute tenait le fil 0,32 s, presque tout dans asphTex — la tuile de béton peinte la 1re fois
+   (betonPeint : `lit` 0,12 s, la peinture 0,06 s ; asphMips 0,05 s ; le canevas 0,03 s), demandée par roadMat() au milieu de la route. betonPeintG, asphMipsG, asphTexG : le même
+   code, dans le même ordre (betonPeint ne tire aucun Math.random : sa graine est à lui), qui rend la main toutes les 32 rangées de la tuile et entre deux niveaux de mipmaps.
+   betonPeint, asphMips et asphTex restent et les mènent d'un trait. Au téléphone (BETON_TR), pisteRoute fait peindre la tuile par asphTexG juste avant le bitume, si elle
+   n'existe pas encore : roadMat() la trouve alors en cache. La texture n'est publiée (ASPH_TEX) qu'à la fin ; si quelqu'un l'a créée entre deux tranches, la sienne est gardée.
+   Ordinateur et `?sans=betontranches` : d'un trait, dans roadMat(), comme avant. */
+const BETON_TR=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*betontranches/.test(location.search);
+function* betonPeintG(N,plat){ /* (2026-11-12) plat (facultatif, N×N×4 octets) : reçoit la MÊME tuile sans ses larges plages — le grain, les fissures et le bullage seuls (voir LA ROUTE SANS ÉCAILLES AU LOIN) */ // PUR (aucun canvas) : les octets RGBA d'une tuile N×N de BÉTON BRUT qui se raccorde sur ses 4 bords — une tuile = UNE DALLE de 7 m (voir ASPH_K) ; rejoué tel quel par gfx/banc/route-beton/apercu.cjs
   const d=new Uint8ClampedArray(N*N*4);let sd=20261014;
   const r=function(){sd=(sd*16807)%2147483647;return sd/2147483647;};
   const grille=function(px,py){const g=new Float32Array(px*py);for(let i=0;i<g.length;i++)g[i]=r();return {g:g,px:px,py:py};}; // bruit de valeur BOUCLÉ
@@ -25,9 +33,10 @@ function betonPeint(N,plat){ /* (2026-11-12) plat (facultatif, N×N×4 octets) :
     return (g[y0+x0]*(1-fx)+g[y0+x1]*fx)*(1-fy)+(g[y1+x0]*(1-fx)+g[y1+x1]*fx)*fy;};
   // LA LAITANCE (nuages de ciment, 3 échelles) et LES COULURES (étirées dans le sens de la route : elles ne scintillent pas quand on file), en PALIERS nets (pas un flou de photo)
   const A=grille(3,3),B=grille(7,7),C=grille(15,15),S1=grille(34,2),S2=grille(90,4),S3=grille(18,1),W=grille(2,2),V=new Float32Array(N*N);let mn=9,mx=-9;
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=(x+.5)/N,v=(y+.5)/N,
+  for(let y=0;y<N;y++){if(y&&(y&31)===0)yield; /* (lot D2) toutes les 32 rangées */for(let x=0;x<N;x++){const u=(x+.5)/N,v=(y+.5)/N,
       w=.60*(.50*lit(A,u,v)+.32*lit(B,u,v)+.18*lit(C,u,v))+.40*(.45*lit(S1,u,v)+.20*lit(S2,u,v)+.35*lit(S3,u,v));
-    V[y*N+x]=w;if(w<mn)mn=w;if(w>mx)mx=w;}
+    V[y*N+x]=w;if(w<mn)mn=w;if(w>mx)mx=w;}}
+  yield;
   let mV=0;for(let i=0;i<V.length;i++){const w=Math.round((V[i]-mn)/(mx-mn)*7)/7;V[i]=w;mV+=w;}mV/=V.length; // 8 paliers
   // LES MICRO-FISSURES (marches au hasard, un texel de large, qui bifurquent) et LE BULLAGE (trous d'air en grappes)
   const F=new Float32Array(N*N),pose=function(x,y,a){x=((Math.floor(x)%N)+N)%N;y=((Math.floor(y)%N)+N)%N;const k=y*N+x;if(a>F[k])F[k]=a;};
@@ -43,7 +52,8 @@ function betonPeint(N,plat){ /* (2026-11-12) plat (facultatif, N×N×4 octets) :
      le quadrillé de la route, c'étaient ces joints (en long et en travers, tous les 7 m), leur salissure et le chanfrein clair du bord de tuile. Retirés par défaut ; à la place,
      de larges plages plus claires / plus sombres qui se raccordent (la tuile reste bouclée), au-dessus du même grain de béton. `?joints=1` rend la route d'avant. */
   const JOINTS=/[?&]joints=1/.test(location.search),JL=JOINTS?.36:0,JT=JOINTS?.22:0,jd=function(p){return Math.min(p,N-1-p);}; // p : distance (texels) au bord ; joint = 2 texels à cheval sur le raccord
-  for(let i=0;i<N*N;i++){const x=i%N,y=(i-x)/N,o=i*4,u=(x+.5)/N,v=(y+.5)/N;
+  yield;
+  for(let i=0;i<N*N;i++){if(i&&(i&8191)===0)yield; /* (lot D2) toutes les 32 rangées */const x=i%N,y=(i-x)/N,o=i*4,u=(x+.5)/N,v=(y+.5)/N;
     let g=(r()-.5)*.20;const q=r();if(q<.045)g+=.10+r()*.10;else if(q<.075)g-=.20; // LE GRANULAT : grain serré, granulats clairs, petits trous
     let b=1+g+(V[i]-mV)*.30-F[i]*.34;
     const dx=jd(x),dy=jd(y);
@@ -56,6 +66,7 @@ function betonPeint(N,plat){ /* (2026-11-12) plat (facultatif, N×N×4 octets) :
     d[o]=k*(1+t*.035);d[o+1]=k;d[o+2]=k*(1-t*.05);d[o+3]=255;}
   return d;
 } // fin betonPeint
+function betonPeint(N,plat){const it=betonPeintG(N,plat);let r;do{r=it.next();}while(!r.done);return r.value;} /* (2026-12-15, lot D2) d'un trait : voir LA TUILE DE BÉTON EN TRANCHES */
 /* ===== LA ROUTE SANS ÉCAILLES AU LOIN (2026-11-12, Sacha : « améliorer les graphismes au global pour la version Vercel sans que ça coûte en performance ») =====
    MESURÉ au banc des graphismes (outils/banc-graphismes : la route vue de haut et de loin, toutes les maps sèches) : la dalle de 7 m porte de larges plages claires et
    sombres (la laitance et les coulures, voulues de près : « un mélange entre lisse et grain », Léo, 05/11). Vues de loin, ces plages reviennent tous les 7 m et dessinent
@@ -66,21 +77,24 @@ function betonPeint(N,plat){ /* (2026-11-12) plat (facultatif, N×N×4 octets) :
    Coût par image : ZÉRO (même texture 256², même lecture, même filtrage, même mémoire) ; au chargement : la pyramide (~3 ms sur l'ordi, la tuile sans plages sort de la
    même peinture). `?routemip=0` (ou `?joints=1`, la route d'avant) = les mipmaps de la carte graphique, l'image d'avant au bit près. */
 const ROUTE_MIP=/[?&](routemip=0|joints=1)\b/.test(location.search)?null:[1,1,.6,.3,.12,.04,0];
-function asphMips(cv,plein,plat,N){ /* la pyramide : le niveau k = la moyenne 2×2 du niveau k−1, pour la tuile PLEINE et pour la tuile SANS plages (ramenée à la même clarté moyenne) ; rendu = sans + a_k × (pleine − sans) */
+function asphMips(cv,plein,plat,N){const it=asphMipsG(cv,plein,plat,N);let r;do{r=it.next();}while(!r.done);return r.value;} /* (2026-12-15, lot D2) d'un trait : voir LA TUILE DE BÉTON EN TRANCHES */
+function* asphMipsG(cv,plein,plat,N){ /* la pyramide : le niveau k = la moyenne 2×2 du niveau k−1, pour la tuile PLEINE et pour la tuile SANS plages (ramenée à la même clarté moyenne) ; rendu = sans + a_k × (pleine − sans) */
   let P=new Float32Array(plein),Q=new Float32Array(plat),n=N;const L=[cv];
   {let mp=0,mq=0;for(let i=0;i<P.length;i+=4){mp+=P[i+1];mq+=Q[i+1];}const dm=(mp-mq)/(P.length/4);for(let i=0;i<Q.length;i++)if((i&3)!==3)Q[i]+=dm;}
-  for(let k=1;n>1;k++){const h=n>>1,P2=new Float32Array(h*h*4),Q2=new Float32Array(h*h*4),ak=ROUTE_MIP[Math.min(k,ROUTE_MIP.length-1)],d=new Uint8ClampedArray(h*h*4);
+  for(let k=1;n>1;k++){yield; /* (lot D2) un niveau par tranche */const h=n>>1,P2=new Float32Array(h*h*4),Q2=new Float32Array(h*h*4),ak=ROUTE_MIP[Math.min(k,ROUTE_MIP.length-1)],d=new Uint8ClampedArray(h*h*4);
     for(let y=0;y<h;y++)for(let x=0;x<h;x++){const o=(y*h+x)*4,a=(2*y*n+2*x)*4,c=a+n*4;
       for(let j=0;j<4;j++){const p=(P[a+j]+P[a+4+j]+P[c+j]+P[c+4+j])*.25,q=(Q[a+j]+Q[a+4+j]+Q[c+j]+Q[c+4+j])*.25;P2[o+j]=p;Q2[o+j]=q;d[o+j]=q+ak*(p-q);}}
     L.push(new ImageData(d,h,h));P=P2;Q=Q2;n=h;}
   return L;}
 let ASPH_TEX=null;const ASPH_K=.57; // (2026-10-14, passe graphismes) une tuile = une DALLE de 7 m (4 ÷ .57) — (vague 2) c'était 1,7 : la finesse du grain d'asphalte
-function asphTex(){ if(ASPH_TEX)return ASPH_TEX;
-  const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d'),im=c.createImageData(N,N),plat=ROUTE_MIP?new Uint8ClampedArray(N*N*4):null;im.data.set(betonPeint(N,plat));
+function asphTex(){if(ASPH_TEX)return ASPH_TEX;const it=asphTexG();let r;do{r=it.next();}while(!r.done);return r.value;} /* (2026-12-15, lot D2) d'un trait : voir LA TUILE DE BÉTON EN TRANCHES */
+function* asphTexG(){ if(ASPH_TEX)return ASPH_TEX;
+  const N=256,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d'),im=c.createImageData(N,N),plat=ROUTE_MIP?new Uint8ClampedArray(N*N*4):null;im.data.set(yield* betonPeintG(N,plat));
   c.putImageData(im,0,0);
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;
-  if(ROUTE_MIP){try{t.mipmaps=asphMips(cv,im.data,plat,N);}catch(e){t.mipmaps=[];}} /* (2026-11-12) ses propres mipmaps : voir LA ROUTE SANS ÉCAILLES AU LOIN */
+  if(ROUTE_MIP){try{t.mipmaps=yield* asphMipsG(cv,im.data,plat,N);}catch(e){t.mipmaps=[];}} /* (2026-11-12) ses propres mipmaps : voir LA ROUTE SANS ÉCAILLES AU LOIN */
   t.anisotropy=Math.min(IMG_TEL?4:8,renderer.capabilities.getMaxAnisotropy()); /* (2026-11-14, PROFIL) IMG_TEL : 8 sur l'image PC du profil */ // la route se regarde RASANTE : sans anisotropie le grain devient une bouillie
+  if(ASPH_TEX){t.dispose();return ASPH_TEX;} /* (lot D2) créée entre deux tranches par un autre appel : la sienne reste la seule */
   return (ASPH_TEX=t);
 }
 /* (2026-09-26, audit rendu) LES LUMIÈRES PONCTUELLES NE TOUCHENT QUE LA CAISSE. r128 fait tourner la boucle de CHAQUE PointLight dans

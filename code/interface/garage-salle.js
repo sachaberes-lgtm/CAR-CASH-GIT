@@ -1,3 +1,10 @@
+/* ===== LE SOL DE L'ATELIER PEINT EN TRANCHES (2026-12-15, retour-iphone-fable, lot D2 — passation/RETOUR-IPHONE-V1767.md : « toute tâche de plus de 50 ms se coupe en tranches ») =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1770) : un pas de buildGarageRoomG tenait le fil 0,21 s, dont 0,19 s pour peindre le sol (solTex : 512², les 9 000
+   mouchetures, les joints, les détails). Son peintre devient un générateur (cvTG le mène par yield*) : les mêmes instructions, dans le même ordre, qui rendent la main au
+   téléphone (SOL_TR) toutes les 2 048 mouchetures et avant les détails du sol. Le canevas n'est vu de personne avant la fin (la texture naît après le dernier trait).
+   Le sol est tiré par Math.random (non semé : il change à chaque lancement) ; seuls d'autres tirages peuvent tomber entre deux tranches, comme entre les autres pas de
+   l'atelier. Ordinateur et `?sans=soltranches` : le peintre ne rend jamais la main (d'un trait). */
+const SOL_TR=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*soltranches/.test(location.search);
 function* buildGarageRoomG(){ /* (2026-12-15, retour-iphone-fable, lot B) un GÉNÉRATEUR : le même code, dans le même ordre, qui peut rendre la main entre deux sections (yield) — voir buildGarageRoom, au bas de ce morceau */
   const W=GAR.W,D=GAR.D,H=GAR.H,hw=W/2,hd=D/2;
   const g=new THREE.Group();g.visible=false;scene.add(g);GAR.root=g;
@@ -23,6 +30,7 @@ function* buildGarageRoomG(){ /* (2026-12-15, retour-iphone-fable, lot B) un GÉ
   const bx=(x,y,z,w,h,d,mat)=>add9(BX,mat,x,y,z,w,h,d);
   const cy=(x,y,z,r,h,mat)=>add9(CY,mat,x,y,z,r*2,h,r*2);
   const cvT=(w,h,f)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;f(cv.getContext('2d'),w,h);return new THREE.CanvasTexture(cv);};
+  const cvTG=function*(w,h,f){const cv=document.createElement('canvas');cv.width=w;cv.height=h;yield* f(cv.getContext('2d'),w,h);return new THREE.CanvasTexture(cv);}; /* (2026-12-15, lot D2) cvT, avec un peintre générateur : voir LE SOL DE L'ATELIER PEINT EN TRANCHES */
 
   yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   // ===== LES TEXTURES PEINTES : sept canvas, et le décor cesse d'être un tas de cubes nus =====
@@ -33,16 +41,17 @@ function* buildGarageRoomG(){ /* (2026-12-15, retour-iphone-fable, lot B) un GÉ
      bleu-nuit saturé) s'adoucit — joints fins et discrets, plus d'arête claire, un graphite à peine bleuté, et de larges plages lisses (résine coulée) sous le grain. Même canvas, peint une fois :
      rien de plus à dessiner. `?salle=ancien` = la salle d'avant. */
   const SALLE_MURE=!/[?&]salle=ancien/.test(location.search);
-  const solTex=cvT(512,512,(x,w,h)=>{const T9=128;
+  const solTex=yield* cvTG(512,512,function*(x,w,h){const T9=128; /* (lot D2) un peintre générateur : voir LE SOL DE L'ATELIER PEINT EN TRANCHES */
     x.fillStyle=SALLE_MURE?'#1d2026':'#1c2029';x.fillRect(0,0,w,h);
     for(let i=0;i<4;i++)for(let j=0;j<4;j++){const l=(Math.random()*8-4)|0;x.fillStyle=SALLE_MURE?'rgb('+(31+l)+','+(34+l)+','+(41+l)+')':'rgb('+(30+l)+','+(35+l)+','+(46+l)+')';x.fillRect(i*T9+(SALLE_MURE?1:2),j*T9+(SALLE_MURE?1:2),T9-(SALLE_MURE?2:4),T9-(SALLE_MURE?2:4));}
     if(SALLE_MURE){for(let k=0;k<9;k++){const px=Math.random()*w,py=Math.random()*h,R=90+Math.random()*130,gp=x.createRadialGradient(px,py,0,px,py,R);const c9=Math.random()<.5?'255,255,255':'0,0,0';gp.addColorStop(0,'rgba('+c9+',.05)');gp.addColorStop(1,'rgba('+c9+',0)');x.fillStyle=gp;x.fillRect(px-R,py-R,2*R,2*R);}}
-    for(let i=0;i<9000;i++){const a=(Math.random()*.09).toFixed(3);x.fillStyle=(Math.random()<.5?'rgba(0,0,0,':'rgba(190,210,255,')+a+')';
+    for(let i=0;i<9000;i++){if(SOL_TR&&(i&2047)===2047)yield;const a=(Math.random()*.09).toFixed(3);x.fillStyle=(Math.random()<.5?'rgba(0,0,0,':'rgba(190,210,255,')+a+')';
       x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*1.4,1+Math.random()*1.4);}
     x.fillStyle=SALLE_MURE?'rgba(3,5,9,.38)':'rgba(3,5,9,.9)';for(let i=0;i<=4;i++){x.fillRect(i*T9-(SALLE_MURE?1:2),0,SALLE_MURE?2:3,h);x.fillRect(0,i*T9-(SALLE_MURE?1:2),w,SALLE_MURE?2:3);}          // le joint
     if(!SALLE_MURE){x.fillStyle='rgba(130,155,205,.13)';for(let i=0;i<4;i++){x.fillRect(i*T9+1,0,1,h);x.fillRect(0,i*T9+1,w,1);}}    // l'arête qui accroche la lumière (avant)
     x.lineWidth=7;for(let k=0;k<3;k++){x.strokeStyle='rgba(0,0,0,'+(.1+Math.random()*.1).toFixed(2)+')';x.beginPath();
       x.arc(Math.random()*w,Math.random()*h,70+Math.random()*140,Math.random()*6,Math.random()*6+1.3);x.stroke();}   // traces de gomme
+    if(SOL_TR)yield;
     if(SALLE_MURE){ /* (2026-11-05) LES DÉTAILS DU SOL : ce qui fait vivre un vrai atelier — taches d'huile à reflet, fissures fines, éclats de peinture, marquages au pochoir et, à qui sait
         regarder, trois clins d'œil (un 1.61 à la craie, le code des anciens jeux, un compteur de caisses). Tout est peint UNE fois dans le même canvas : zéro objet, zéro appel de dessin. */
       for(let k=0;k<7;k++){const px=Math.random()*w,py=Math.random()*h,R=14+Math.random()*30,go=x.createRadialGradient(px,py,0,px,py,R);
