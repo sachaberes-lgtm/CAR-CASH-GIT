@@ -4,35 +4,27 @@ Branche `retour-iphone-fable`, partie d'`origin/retour-iphone-v1767` (v1767 + la
 À lire avec `passation/RETOUR-IPHONE-V1767.md` (la demande, lots A à F) et `passation/RESULTATS-FABLE.md` (la session d'avant, lots 0 à 8).
 **Tout ce qui suit est mesuré au banc, sur un PC. Rien n'a été vu sur un iPhone : « réglé au banc, à confirmer ».**
 
-## ⚠ Correction (fin de session) : les comptes de trous de ce document sont faux
+## Note : les comptes de trous ont été refaits le 16/12
 
-Une relecture a trouvé l'erreur : mon outil comptait les trous dans les notes de la boîte noire, et la sonde du serpent n'écrit en note que ses **20 premiers** trous. Tout trou venu après (vers 20 s et plus) manquait, en v1767 comme après. **Les nombres, sommes et « pires » de trous des sections B, D, F et de « En bref » sont donc à refaire.** Les instants (film, boule, menu), les programmes, la grotte et l'ordinateur ne sont pas touchés.
-
-Recalculé pour le relancé du lot F depuis la liste complète de la sonde (`serpent` dans les sorties brutes), après la fin de la lecture du script et jusqu'au départ du film, 6 passages de chaque, médiane · pire :
-
-| | v1767 | v1771 |
-|---|---|---|
-| Trous de plus de 250 ms | 9 · 11 | 10,5 · 13 |
-| Leur somme (s) | 11,6 · 13,3 | 5,5 · 8,2 |
-| Dont plus de 1 s | 4 · 4 | 1 · 2 |
-| Le pire (s) | 4,3 · 5,8 | 1,2 · 3,4 |
-
-Ce qui tient : **le temps perdu dans les trous est divisé par deux, et le pire trou passe de 4 à 6 s à 1,2 s dans 5 passages sur 6.** Ce qui ne tient pas : **leur nombre ne baisse pas**, et un passage (f-ap-l20-3) garde un trou de 3,4 s à 27,4 s, sans tâche JS relevée (`GL getProgramParameter 30`), non expliqué. Le premier lancement n'a pas été recalculé (la sonde ne garde que ses 60 derniers trous, la lecture du script en sort). La relecture n'a couvert que ce tableau : les sections A à E, la grotte et la liste « À refaire » ne sont pas recoupées.
+Les comptes de trous sous le serpent de ce document ont été refaits le 16/12 avec `outils/banc-demarrage/trous-serpent.cjs`.
+La première version les sous-comptait : elle lisait les notes de la boîte noire, où la sonde n'écrit que ses 20 premiers trous. Tout trou venu après (vers 20 s et plus) manquait.
+**Les chiffres ci-dessous sont les bons.**
+Le premier lancement des lots B à F n'est pas recomptable : la sonde du jeu ne garde que ses 60 derniers trous, et il y en a 64 à 99. Il l'est au lot G, où le banc garde sa propre liste.
 
 ## En bref
 
 - **Le banc sait maintenant ramer comme l'iPhone chaud.** Ralenti ×5 (`--cpu 5`), il retrouve le « prêt » vers 37 à 47 s, la boule vers 46 à 55 s, les 105 à 110 programmes au « prêt », et le pire pas de la piste à 2 ms près (lot A).
-- **Les trous sous le serpent sont deux fois moins nombreux et trois à quatre fois plus courts.** Après la lecture du script, au banc ralenti : 5 trous de plus de 250 ms au lieu de 9, pour 3 s au lieu de 10 à 11 s ; le pire fait 1,2 à 1,3 s au lieu de 4 à 6 s. La cible « aucun trou de plus de 250 ms » n'est pas atteinte.
+- **Moins de temps perdu sous le serpent, et plus aucun trou de plus d'une seconde.** Résultat final, de v1767 à v1773, au banc ralenti, relancé, après la lecture du script : 6 trous de plus de 250 ms au lieu de 10, 3,4 s perdues au lieu de 11 s, et plus aucun de plus d'une seconde (le pire fait 0,9 s au lieu de 3 s). En premier lancement : 7 trous au lieu de 12, 3,7 s au lieu de 11,9 s, le pire 0,9 s au lieu de 3,2 s (5,8 s dans le pire passage v1767). C'est au banc : à confirmer sur l'iPhone. La lecture du script elle-même (≈ 11 s au banc) n'est pas découpable, et la cible « aucun trou de plus de 250 ms » n'est pas atteinte (section G).
 - **Le démarrage n'est pas plus court.** Le film part vers 36 à 38 s, la boule est prête vers 45 s, le menu vers 50 s, comme en v1767. Les lots visaient les gels, pas la durée.
 - **La boule vers 49 s est comprise, et à moitié réglée.** Quand le film part avant la fin du « départ d'avance » (la première course bâtie d'avance), celui-ci ne recevait plus rien et la boule attendait son plafond de 20 s. Il avance maintenant sous le film : la course est bâtie quand la boule s'ouvre. Mais sur la carte la plus longue à bâtir, la grotte, la boule attend encore 19 à 20 s. Un réglage la ramène à 13 s (`?filmfaimavant=14`) ; il est éteint par défaut parce qu'il prend des images au film.
 - **Le lissage a un prix.** Le travail de fond coupé en tranches avance moins vite : le film part désormais à son plafond, les tôles pas finies, dans tous les passages.
 - **Les 105 programmes n'étaient pas un défaut.** La ligne `programmes` compte ceux que three a fait naître ; le banc comptait ceux envoyés à la puce (36 à 45). La boîte noire écrit maintenant les deux, avec le compte par demandeur (lot C).
 - **Les gels notés « menu » étaient ceux du serpent**, vus par un autre témoin : cet état est celui du jeu sous le serpent et sous le film (lot D).
 - **La boîte noire ne perd plus le début d'un lancement** : un résumé à part (`cashcarLancement`), affiché en tête par `lire-banc.sh`, et la page cachée ne compte plus dans les plafonds (lot E).
-- **L'ordinateur ne bouge pas** : `ordi-sain.cjs` SAIN avant et après, menu à 39,7 s les deux fois.
+- **L'ordinateur ne bouge pas** : `ordi-sain.cjs` SAIN avant et après, menu à 39,7 s les deux fois (et SAIN en v1773, menu à 35,5 s).
 - **Deux choses n'ont jamais tourné** : rien n'a été vu sur un iPhone, et le python de `lire-banc.sh` n'a pas pu être lancé sur ce PC. Les deux sont en tête de la liste « À refaire sur l'iPhone », à la fin.
 
-Versions : v1768 (lot B), v1769 (C), v1770 (D), v1771 (E), v1772 (F). Seize interrupteurs `?sans=`, un par correction, listés à la fin.
+Versions : v1768 (lot B), v1769 (C), v1770 (D), v1771 (E), v1772 (F), v1773 (G). Vingt-deux interrupteurs `?sans=`, un par correction, listés à la fin.
 
 ## A. Un banc qui rame comme un iPhone chaud
 
@@ -154,14 +146,14 @@ Mesuré au banc ralenti (`--cpu 5 --lien 20`, 60 Hz, relancé), passages altern�
 | « Prêt » | 39,2 s | 36,0 s | 38,2 s | 36,2 s | 33,0 s |
 | Film · boule · menu | 39,9 · 46,9 · 52,1 | 37,4 · 57,4 · 62,7 | 39,5 · 46,5 · 51,5 | 37,5 · 44,5 · 49,9 | 34,5 · 41,5 · 46,9 |
 | Lecture du script (le premier trou) | 11,1 s | 12,6 s | 11,7 s | 10,6 s | 6,7 s |
-| Ensuite, trous de plus de 250 ms : nombre · somme | 10 · 13,7 s | 9 · 9,8 s | 4 · 2,3 s | 5 · 3,1 s | 6 · 3,4 s |
-| Ensuite, trous de plus de 1 s | 4 | 3 | 1 | 1 | 1 |
-| Ensuite, les pires | 5,6 · 2,2 · 1,6 · 1,2 s | 3,0 · 2,2 · 1,5 s | 1,3 · 0,5 · 0,3 s | 1,1 · 0,7 · 0,7 s | 1,2 · 0,7 · 0,6 s |
+| Ensuite, trous de plus de 250 ms : nombre · somme | 9 · 12,9 s | 8 · 9,4 s | 14 · 8,0 s | 11 · 6,7 s | 16 · 8,8 s |
+| Ensuite, trous de plus de 1 s | 4 | 4 | 3 | 2 | 3 |
+| Ensuite, les pires | 5,6 · 2,2 · 1,6 · 1,1 s | 3,0 · 2,2 · 1,5 · 1,0 s | 1,3 · 1,3 · 1,0 · 0,8 s | 1,2 · 1,1 · 0,99 · 0,8 s | 1,2 · 1,2 · 1,1 · 0,8 s |
 | Programmes nés au « prêt » | 109 | 109 | 91 | 93 | 91 |
 | Programmes envoyés à la puce avant la boule | 36 | 35 | 36 | 36 | 36 |
 
 Lecture :
-- **Les trous après la lecture du script passent de 10 à 14 s cumulés à 2 à 3,5 s**, et il n'en reste qu'un de plus d'une seconde (contre trois ou quatre). La cible « moins de 250 ms » n'est pas atteinte : il reste 4 à 6 trous au-dessus, nommés dans le tableau précédent.
+- **Le temps perdu dans les trous après la lecture du script baisse, leur nombre non.** La somme passe de 9 à 13 s à 7 à 9 s, et le pire trou de 3 à 5,6 s à 1,2 ou 1,3 s. Mais il reste 11 à 16 trous de plus de 250 ms (contre 8 et 9 en v1767), dont 2 ou 3 de plus d'une seconde (contre 4) : le travail est maintenant coupé en tranches, et à ×5 beaucoup de tranches dépassent encore 250 ms. Les trous restants sont nommés dans le tableau précédent. La cible « moins de 250 ms » n'est pas atteinte.
 - **La durée totale ne bouge pas** (boule à 44,5 à 46,5 s contre 46,9 s) : le même travail est fait, en tranches. Au banc, c'est la lecture du script et la liaison des programmes qui fixent la durée. Le serpent, lui, n'est plus figé : 46 à 50 trous de plus de 120 ms contre 22 à 26, parce que le fil rend la main entre les tranches.
 - Le passage b4-av-2 (boule à 57,4 s) est le cas, déjà vu au lot A, où la boule attend 20 s après le film. Il existe aussi en v1768 (passage b5-ap-1 : film à 37,7 s, boule à 57,8 s). La cause est trouvée et ne tient pas à ce lot : quand le film part avant la fin du « départ d'avance », celui-ci ne reçoit une tranche que si l'image du film n'est pas en retard, et à ×5 toutes le sont. Il n'avance plus, et la boule attend son plafond de 20 s. Repris au lot D.
 - Le profil du processeur allège la lecture du script (pas de 4,4 s de `texImage2D` : le profileur démarre la carte graphique plus tôt). Les passages « profil » ne se comparent qu'entre eux.
@@ -264,9 +256,9 @@ Le budget de la boule qui attend se règle sans refaire l'app : `?filmfaim=20` (
 |---|---|---|---|---|
 | Étapes finies | 27,6 s | 25,4 s | 29,8 s | 24,5 s |
 | Film · boule · menu | 37,4 · 44,4 · 49,6 | 33,1 · 47,3 · 52,4 | 38,1 · 45,1 · 50,3 | 32,3 · 39,3 · 44,2 |
-| Après la lecture du script, trous de plus de 250 ms : nombre · somme | 11 · 10,7 s | 6 · 3,1 s | 4 · 3,0 s | 4 · 2,6 s |
-| Trous de plus de 1 s | 3 | 1 | 1 | 1 |
-| Les pires | 3,1 · 2,3 · 1,6 s | 1,1 · 0,6 · 0,6 s | 1,3 · 0,7 · 0,5 s | 1,3 · 0,8 · 0,3 s |
+| Après la lecture du script, trous de plus de 250 ms : nombre · somme | 10 · 10,6 s | 11 · 5,2 s | 9 · 5,2 s | 15 · 6,4 s |
+| Trous de plus de 1 s | 4 | 1 | 1 | 1 |
+| Les pires | 3,1 · 2,3 · 1,6 · 1,2 s | 1,1 · 0,6 · 0,6 s | 1,3 · 0,8 · 0,7 s | 1,3 · 0,8 · 0,5 s |
 
 ### Ce qui reste au-dessus de 250 ms (profil v1770, ×5)
 
@@ -275,8 +267,9 @@ Le budget de la boule qui attend se règle sans refaire l'app : `?filmfaim=20` (
 - **0,53 s** : `initAudio` (la console de son 0,15 s, la création du contexte audio, native).
 - **0,45 s** : l'étape « garage » (`garageFamilles` 0,26 s : le HTML des deux bandes et sa mise en page ; le repousser décentrerait la barre des familles).
 - **0,3 à 0,4 s** : des pas de générateurs déjà en tranches (`buildCloudsG`, `pisteRoute`, un fruit, `spawnPickupsG`, `buildCar` de l'étape « caisse »).
+- **0,4 à 0,6 s**, plusieurs par passage : des images de `loop()` pendant la liaison des programmes et des tranches de la piste.
 
-La cible « moins de 250 ms » n'est donc pas atteinte partout : 4 à 6 trous la dépassent encore, pour 2,6 à 3,1 s cumulées, contre 9 à 11 trous et 10 à 14 s en v1767.
+La cible « moins de 250 ms » n'est donc pas atteinte : 9 à 15 trous la dépassent encore, pour 5,2 à 6,4 s cumulées, contre 10 trous et 10,6 s en v1767 (d2-av-1). Le nombre ne baisse pas : à ×5, beaucoup de tranches dépassent encore 250 ms. Ce qui baisse, c'est la somme (≈ 11 s en v1767, ≈ 8 s au lot B, 5 à 6 s au lot D) et le pire trou (3 à 6 s en v1767, 1,1 à 1,3 s ici).
 
 Les passages sont rangés dans `passation/mesures-fable/retour-lotD-v1770.json`.
 
@@ -339,10 +332,10 @@ Banc ralenti du lot A : `--cpu 5 --hz 60`, puce simulée, profil Chrome chaud, p
 | Boule prête, après le départ du film (s) | 7,0 · 20,0 | 7,2 · 19,0 |
 | Le menu (s) | 50,5 · 62,7 | 50,6 · 57,6 |
 | Lecture du script (le premier grand trou, s) | 12,2 · 12,6 | 11,1 · 11,7 |
-| **Ensuite, trous de plus de 250 ms sous le serpent** | **9 · 11** | **5 · 7** |
-| **… leur somme (s)** | **10,8 · 13,7** | **2,9 · 3,9** |
-| … dont plus de 1 s | 3 · 4 | 1 · 1 |
-| **… le pire (s)** | **4,3 · 5,8** | **1,2 · 1,3** |
+| **Ensuite, trous de plus de 250 ms sous le serpent** | **9 · 11** | **10,5 · 13** |
+| **… leur somme (s)** | **11,6 · 13,3** | **5,5 · 8,2** |
+| … dont plus de 1 s | 4 · 4 | 1 · 2 |
+| **… le pire (s)** | **4,3 · 5,8** | **1,2 · 3,4** (un passage, voir plus bas) |
 | Pire gel pendant le film et la boule (s) | 0,1 · 0,1 | 0,1 · 1,1 (un passage, voir plus bas) |
 | Pire gel au menu (s) | 0,3 · 0,3 | 0,3 · 0,4 |
 | Images par seconde pendant le film | 35,5 · 32,6 | 32,0 · 26,8 |
@@ -354,6 +347,8 @@ Banc ralenti du lot A : `--cpu 5 --hz 60`, puce simulée, profil Chrome chaud, p
 | Le départ d'avance fini quand la boule s'ouvre | 5 sur 6 | 6 sur 6 |
 | Coupures de la 3D, erreurs | 0 | 0 |
 
+Les passages : v1767 = b4-av-1, b4-av-2, d2-av-1, f-av-l20-1, f-av-l20-2, f-av-l20-3 (rangés dans les fichiers des lots B, D et F) ; v1771 = ff-14-1, ff-14-2, f-ap-l20-3, f-ap-l20-4, f-ap-l20-5, f-ap-l20-6.
+
 ### Premier lancement (`--lien 350`), 3 passages de chaque
 
 | | v1767 | v1771 |
@@ -364,10 +359,10 @@ Banc ralenti du lot A : `--cpu 5 --hz 60`, puce simulée, profil Chrome chaud, p
 | Boule prête (s) | 55,4 · 55,6 | 54,9 · 55,1 |
 | Le menu (s) | 60,4 · 60,8 | 60,1 · 60,5 |
 | Lecture du script (s) | 11,7 · 12,6 | 10,5 · 10,9 |
-| **Ensuite, trous de plus de 250 ms sous le serpent** | **9 · 9** | **5 · 5** |
-| **… leur somme (s)** | **10,1 · 10,8** | **3,1 · 3,6** |
-| … dont plus de 1 s | 2 · 2 | 1 · 1 |
-| **… le pire (s)** | **5,0 · 5,3** | **1,2 · 1,3** |
+| Ensuite, trous de plus de 250 ms sous le serpent | non recomptable (voir G) | non recomptable (voir G) |
+| … leur somme (s) | non recomptable (voir G) | non recomptable (voir G) |
+| … dont plus de 1 s | non recomptable (voir G) | non recomptable (voir G) |
+| … le pire (s) | non recomptable (voir G) | non recomptable (voir G) |
 | Pire gel pendant le film et la boule (s) | 0,2 · 0,2 | 0,2 · 0,2 |
 | Pire gel au menu (s) | 0,1 · 0,4 | 0,2 · 0,2 |
 | Images par seconde pendant le film | 34,3 · 31,0 | 30,8 · 30,1 |
@@ -377,11 +372,13 @@ Banc ralenti du lot A : `--cpu 5 --hz 60`, puce simulée, profil Chrome chaud, p
 | Le film est parti à son plafond | 2 sur 3 (la liaison, 47 s) | 3 sur 3 (la liaison ; une fois les tôles) |
 | Coupures de la 3D, erreurs | 0 | 0 |
 
+Les trous de ce tableau ne se recomptent pas : en premier lancement il y en a 64 à 99 de plus de 120 ms, et la sonde du jeu n'en garde que les 60 derniers. Le lot G les compte, le banc y gardant sa propre liste.
+
 Un passage sur trois, de chaque côté, n'a envoyé que 36 ou 37 programmes et a été « prêt » plus tôt (45,1 s en v1767, 40,9 s en v1771) : le paquet du menu dépend de ce que le tirage met à l'écran.
 
 ### Ce que ces tableaux disent
 
-- **Les trous sont deux fois moins nombreux et trois à quatre fois plus courts.** Après la lecture du script, il en reste 5 de plus de 250 ms au lieu de 9, pour 3 s au lieu de 10 à 11 s, et le pire fait 1,2 à 1,3 s au lieu de 4 à 6 s. C'est vrai en relancé comme en premier lancement.
+- **Le temps perdu dans les trous est divisé par deux, leur nombre ne baisse pas.** Après la lecture du script, en relancé, la somme passe de 11,6 s à 5,5 s (médianes), et le pire trou de 4 à 6 s à 1,2 s dans 5 passages sur 6. Mais il reste 8 à 13 trous de plus de 250 ms (médiane 10,5), contre 9 en v1767 : le travail est coupé en tranches, et à ×5 beaucoup dépassent encore 250 ms. C'est le lot G qui fait baisser le nombre. En premier lancement, les trous ne sont pas recomptables (voir plus haut).
 - **Les instants n'ont pas bougé.** Le film part vers 36 à 38 s, la boule est prête vers 45 s, le menu vers 50 s (48, 55 et 60 s en premier lancement). Les lots demandaient des trous plus courts, pas un démarrage plus court, et ce temps est tenu par trois choses que cette session n'a pas touchées : la lecture du script (11 s au banc), les étapes du chargement (une par image), et la liaison des programmes du menu.
 - **La boule en retard n'est qu'à moitié réglée** : voir ci-dessous.
 
@@ -410,7 +407,9 @@ Le départ d'avance de la grotte demande 5,5 à 5,9 s de calcul au banc ralenti,
 
 ### Un gel de 1,1 s pendant la boule, vu une fois
 
-Passage f-ap-l20-3 (v1771) : deux images séparées de 0,8 s puis de 1,1 s juste avant et juste après « boule prête ». Aucune tâche longue n'a été relevée à ces instants, aucun appel WebGL n'a attendu plus de 30 ms, la page n'était pas cachée (le résumé du lot E le dit : `cache` vide). Le fil de la page était donc libre et les images ne sont pas venues : très probablement le PC, occupé ailleurs. Non revu sur les 19 autres passages « après ». Autre chose, à ne pas confondre : deux fois, un pas du départ d'avance qu'on ne peut pas couper a tenu une image du film 0,46 s (une tâche longue, visible au relevé). À surveiller sur l'iPhone (ligne `gel` de la boîte noire pendant la boule).
+Passage f-ap-l20-3 (v1771) : deux images séparées de 0,8 s puis de 1,1 s juste avant et juste après « boule prête ». Aucune tâche longue n'a été relevée à ces instants, aucun appel WebGL n'a attendu plus de 30 ms, la page n'était pas cachée (le résumé du lot E le dit : `cache` vide). Le fil de la page était donc libre et les images ne sont pas venues : très probablement le PC, occupé ailleurs. Non revu sur les 19 autres passages « après ».
+
+Le même passage a, plus tôt, le trou de 3,4 s du tableau « Relancé » : à 27,4 s, sous le serpent, `JS - · GL getProgramParameter 30 · fil bloqué`. C'est le seul trou « sans tâche JS relevée » de tous les passages de la session. La cause n'est pas prouvée. Hypothèse : le PC occupé ailleurs, ou le ralentisseur de Chrome, plutôt que le jeu. Autre chose, à ne pas confondre : deux fois, un pas du départ d'avance qu'on ne peut pas couper a tenu une image du film 0,46 s (une tâche longue, visible au relevé). À surveiller sur l'iPhone (ligne `gel` de la boîte noire pendant la boule).
 
 ### L'ordinateur ne bouge pas
 
@@ -427,24 +426,144 @@ Toutes les corrections sont gardées sur `ALLEGE` ou `TEL_NATIF` : l'ordinateur 
 
 Les passages sont rangés dans `passation/mesures-fable/retour-lotF-v1771.json`.
 
+## G. La deuxième passe de tranches, et le recomptage (v1773)
+
+### Pourquoi
+
+Une fois les comptes de trous corrigés, il restait en v1771 et v1772 une dizaine de trous de plus de 250 ms après la lecture du script, dont un de 1,1 à 1,3 s : la première tranche de la piste.
+
+### La cause commune : l'échéance que le chargement ne posait pas
+
+Les générateurs de la piste, des nuages et des pièces ont des rendez-vous « je rends la main à l'échéance » : ils regardent l'heure limite `JF.lim` et rendent la main quand elle est passée. En course, deux chemins posent cette échéance. Pendant le chargement, aucune étape ne la posait : ces rendez-vous restaient muets, et seules quelques coupures fixes découpaient le travail.
+
+La deuxième passe (préparée par une sous-session Opus, appliquée et commitée ici) compte six corrections, un interrupteur chacune, toutes au téléphone seulement (`ALLEGE` ou `TEL_NATIF`) :
+
+| Correction | Fichier | Interrupteur |
+|---|---|---|
+| La route du chargement pose l'échéance (28 ms) le temps de chaque tranche : ses rendez-vous coupent enfin la première tranche | `code/moteur/piste-prebati.js` | `?sans=pisteecheance` |
+| La tuile de béton de la route est peinte en tranches, avant la route ; même tuile au bit près | `code/rendu/bitume-beton.js`, `code/moteur/depart-avance.js` | `?sans=betontranches` |
+| Les nuages et les pièces du chargement posent eux aussi l'échéance, et rendent la main entre deux nuages et toutes les 32 pièces | `code/moteur/depart-avance.js`, `code/rendu/traces-pneus.js` | `?sans=decorecheance` |
+| La pluie de richesse fabrique un fruit neuf par tranche, au lieu de tous d'un coup | `code/interface/richesse-2.js` | `?sans=richessefruits` |
+| La chauffe des fruits laisse passer une image entre deux fruits | `code/gameplay/fruits-auras.js` | `?sans=fruitsimage` |
+| Le sol de l'atelier est peint en tranches ; mêmes traits, dans le même ordre | `code/interface/garage-salle.js` | `?sans=soltranches` |
+
+Ce à quoi la sous-session a renoncé, et pourquoi :
+- **la caisse de l'étape « caisse »** (`buildCar`, 0,24 s) : la couper laisserait une caisse à moitié bâtie, lue à chaque image par beaucoup de fonctions ; la seule voie propre réécrit `buildCar` ;
+- **la première vraie image du menu** : son coût est surtout la naissance de programmes du ciel du titre, et le profil ne dit pas lesquels ; rien de sûr trouvé ;
+- **`garageFamilles`** (0,26 s) : le coût est surtout la mise en page faite par le navigateur, que rien d'avance ne déplace ;
+- **le ciel de coton des nuages** (`buildCoton`, 0,15 s) : déjà sous 250 ms à ×5, pour un gain de 0,1 s ;
+- **la ville, la jade, la grotte, les dunes au chargement** : pas de mesure qui les montre.
+
+### Les vérifications
+
+- Les quatre gardes passent.
+- `node outils/banc-demarrage/ordi-sain.cjs` : SAIN (menu à 35,5 s, course partie).
+- Aucune erreur, aucune coupure de la 3D dans les 14 passages v1773 (4 du 15/12, 10 du 16/12).
+
+### v1772 contre v1773 (banc ralenti ×5, relancé, le 15/12)
+
+v1772 : g-av-1, g-av-2 ; v1773 : g-ap-1, g-ap-2, g-ap-3, g-ap-prof. « Médiane · pire », après la lecture du script et jusqu'au départ du film.
+
+| | v1772 | v1773 |
+|---|---|---|
+| Trous de plus de 250 ms | 9 · 10 | **5 · 6** |
+| Leur somme (s) | 4,5 · 4,9 | **2,9 · 3,1** |
+| Dont plus de 1 s | 1 · 1 | **0 · 0** |
+| Le pire (s) | 1,1 · 1,1 | **0,9 · 0,9** |
+
+### La série finale : v1767 contre v1773 (le 16/12)
+
+Passages alternés, banc ralenti ×5, 60 Hz, puce simulée, profil Chrome chaud. « Médiane · pire ».
+
+**Relancé** (`--lien 20`), 3 + 3 passages (h-av-l20-1 à 3, h-ap-l20-1 à 3) :
+
+| | v1767 | v1773 |
+|---|---|---|
+| **Trous de plus de 250 ms** (après la lecture du script) | **10 · 11** | **6 · 7** |
+| **Leur somme (s)** | **10,9 · 11,2** | **3,4 · 3,5** |
+| Dont plus de 1 s | 4 · 4 | **0 · 0** |
+| **Le pire (s)** | **3,0 · 3,1** | **0,9 · 0,9** |
+| Lecture du script, non découpable (s) | 12,7 · 12,8 | 10,7 · 10,8 |
+| Étapes libérées (s) | 28,4 · 28,7 | 28,5 · 29,2 |
+| « Prêt » (s) | 34,3 · 34,9 | 33,0 · 33,8 |
+| Le film part (s) | 36,1 · 36,4 | 34,1 · 34,9 |
+| Boule prête (s) | 55,4 · 56,4 | 53,0 · 53,1 |
+| Boule prête, après le départ du film (s) | 20,0 · 20,1 | 18,9 · 19,2 |
+| Le menu (s) | 59,7 · 60,8 | 57,5 · 58,1 |
+| Images par seconde pendant le film | 33,4 · 32,6 | 26,5 · 26,4 |
+| Programmes nés au « prêt » | 110 · 110 | 91 · 91 |
+| Programmes envoyés à la puce avant la boule | 36 · 36 | 36 · 37 |
+| Coupures de la 3D, erreurs | 0 | 0 |
+| Le film est parti à son plafond | 1 sur 3 (départ d'avance) | 3 sur 3 (tôles) |
+
+**Premier lancement** (`--lien 350`), 5 + 7 passages (v1767 : h-av-l350-1 à 3, h2-av-l350-1 et 2 ; v1773 : h-ap-l350-1 à 3, h2-ap-l350-1 à 4 ; les `h2` ont été ajoutés pour l'anomalie décrite plus bas). Cette fois les trous se comptent : le banc garde sa propre liste.
+
+| | v1767 | v1773 |
+|---|---|---|
+| **Trous de plus de 250 ms** (après la lecture du script) | **12 · 12** | **7 · 9** |
+| **Leur somme (s)** | **11,9 · 14,7** | **3,7 · 4,9** |
+| Dont plus de 1 s | 4 · 4 | **0 · 1** |
+| **Le pire (s)** | **3,2 · 5,8** | **0,9 · 1,1** |
+| Étapes libérées (s) | 29,1 · 30,3 | 29,6 · 30,3 |
+| « Prêt » (s) | 44,2 · 45,6 | 45,8 · 47,1 |
+| Le film part (s) | 45,6 · 47,2 | 46,8 · 48,1 |
+| Boule prête (s) | 52,6 · 66,3 | 53,7 · 55,1 |
+| Le menu (s) | 58,4 · 71,5 | 59,0 · 60,4 |
+| Images par seconde pendant le film | 36,0 · 31,7 | 34,2 · 31,6 |
+| Pire appel bloquant (ms) | 270 · 287 | 87 · 323 |
+| Programmes nés au « prêt » | 109 · 111 | 98 · 100 |
+| Programmes envoyés à la puce avant la boule | 35 · 35 | 44 · 45 |
+| Le film est parti à son plafond | 2 sur 5 (départ d'avance) | 7 sur 7 (tôles 3, liaison 3, étapes 1) |
+
+En premier lancement le démarrage n'est pas plus court : le film part une seconde plus tard en médiane (46,8 s contre 45,6 s), parce que le serpent attend maintenant les tôles ou la liaison jusqu'à leur plafond. Ce sont les trous qui changent, pas la durée. Le seul trou de plus d'une seconde (1,1 s) est dans le passage de l'anomalie.
+
+### Ce qui reste au-dessus de 250 ms en v1773
+
+En relancé, 5 à 7 trous, 3 à 3,5 s en tout :
+- **la première tranche de la piste** : 0,76 à 0,91 s, dont seulement ≈ 0,2 s de calcul relevé par la sonde ; le reste n'est pas nommé ;
+- **la première vraie image du menu** : 0,65 à 0,74 s, l'attente de la puce (`getProgramParameter`) ;
+- **le départ du film** (`minuteur introPoll`) : 0,5 à 0,9 s, la création du son ;
+- une ou deux images de 0,4 à 0,5 s juste avant la première image du menu.
+
+La cible « aucun trou de plus de 250 ms » n'est donc toujours pas atteinte. « Aucun trou de plus d'une seconde » l'est, au banc, en relancé.
+
+### Ce que le lot G ne change pas
+
+- **La boule attend encore près de 20 s après le départ du film** dans 2 passages relancés sur 3, dans les deux versions. Cela dépend de la carte tirée : ce sont les cartes longues à bâtir.
+- **Les images par seconde du film baissent** (33 → 26), parce que le travail de fond continue pendant le film : c'est le prix du lissage, décrit en F.
+- **La durée totale ne bouge presque pas** : 2 à 3 s de mieux, dans le bruit.
+
+### Une anomalie, vue une fois
+
+Passage h-ap-l350-1 (v1773, premier lancement) : le film est parti à son plafond de 30 s alors que les étapes du chargement n'étaient pas finies (elles l'ont été ≈ 0,5 s après). Rien n'était encore relié (8 programmes). Film à 31,2 s, boule à 38,2 s, menu à 44,1 s ; la liaison des programmes s'est faite APRÈS l'arrivée au menu (pire gel au menu 0,8 s, contre 0,25 à 0,45 s dans les autres passages ; 15,8 images par seconde au menu). À ×5, les étapes finissent entre 27 et 30 s dans toutes les versions, v1767 comprise (29,9 s dans b4-av-1) : le banc est au bord de ce plafond.
+
+Pour savoir si c'est fréquent, six passages de plus en premier lancement (quatre en v1773, deux en v1767) : **il ne s'est pas reproduit**. Une fois sur 7 en v1773, zéro sur 5 en v1767 ; trop peu pour dire que la v1773 en est la cause, d'autant que les étapes y finissent aux mêmes instants (médiane 29,6 s contre 29,1 s, pire 30,3 s des deux côtés).
+
+Ce passage dit aussi autre chose, à garder en tête : c'est le plus rapide de toute la série (menu à 44 s au lieu de 56 à 60 s), avec le film le plus fluide (37 images par seconde), parce que rien ne se reliait pendant le film. Le prix est un menu qui relie ses programmes sous les doigts pendant ses premières secondes. Je n'ai pas touché à ce plafond : c'est un choix de Sacha (voir « Les choix qui attendent Sacha »).
+
+### Les mesures
+
+Les passages sont rangés dans `passation/mesures-fable/retour-lotG-v1773.json` (24 passages). Les trous se comptent avec `node outils/banc-demarrage/trous-serpent.cjs <fichier> --detail "titre=passage,passage"`.
+
 ## Ce qui n'est pas atteint
 
-- **« Aucun trou de plus de 250 ms sous le serpent » : non.** Il en reste 5 (médiane) après la lecture du script, pour 3 s. Dans l'ordre : la première tranche de la piste (1,2 à 1,3 s, le seul de plus d'une seconde), la première vraie image du menu (0,8 s), la création du son au départ du film (0,5 à 0,7 s), l'étape « garage » (0,45 s), et des pas de générateurs de 0,3 s. Une sous-session Opus a préparé une deuxième passe sur ces blocs (six scripts, dossier `.lot-d2/`, non suivi). Au moment de ce contrôle elle n'est ni appliquée ni mesurée ; si une section G suit, c'est elle.
+- **« Aucun trou de plus de 250 ms sous le serpent » : non.** En v1773, au banc ralenti, relancé, il en reste 6 (médiane, 5 à 7) après la lecture du script, pour 3,4 s. Aucun ne dépasse une seconde. Ce sont : la première tranche de la piste (0,76 à 0,91 s, dont ≈ 0,2 s de calcul relevé), la première vraie image du menu (0,65 à 0,74 s, attente de la puce), la création du son au départ du film (0,5 à 0,9 s), et une ou deux images de 0,4 à 0,5 s juste avant le menu (section G).
 - **La lecture du script** (11 s au banc, dont 4,5 s propres à Chrome sous Windows) ne se coupe pas : c'est le navigateur qui lit un seul fichier. Sur l'iPhone la toile 3D existe à 4 s ; le premier grand trou y est donc bien plus court qu'au banc.
-- **Le démarrage n'est pas plus court.** Film, boule et menu arrivent aux mêmes instants qu'en v1767.
-- **La boule de la grotte attend toujours 20 s** avec les réglages par défaut.
+- **Le démarrage n'est pas plus court.** Film, boule et menu arrivent aux mêmes instants qu'en v1767 : 2 à 3 s de mieux en relancé, 1 s de moins bien en premier lancement, les deux dans le bruit (section G).
+- **La boule de la grotte attend toujours 20 s** avec les réglages par défaut, et la boule attend près de 20 s dans 2 passages relancés sur 3 de la série finale, en v1767 comme en v1773.
+- **Le film peut partir à son plafond avant la fin des étapes** (vu une fois en v1773, premier lancement : section G, « Une anomalie »).
 - **Le trou de 9,66 s de l'iPhone n'est pas identifié.** Sa ligne était perdue ; le résumé du lot E la gardera la prochaine fois.
 - **Le Survivant ralenti** (la salle et le départ gèlent 6 s à ×5, lot A) n'a pas été traité : il n'était pas dans les lots B à E.
 - **Rien n'a été vu sur un iPhone.**
 
 ## À refaire sur l'iPhone (liste courte)
 
-Sur l'app de mesure « CC BANC », par câble, v1767 puis cette branche en alternance, en notant `th` au départ de chaque passage.
+Sur l'app de mesure « CC BANC », par câble, v1767 puis la v1773 (cette branche) en alternance, en notant `th` au départ de chaque passage.
 
 | # | Passage | Ce qu'on lit | Attendu d'après le banc |
 |---|---|---|---|
 | 1 | **Le lecteur d'abord, une fois** : `sh outils/banc-perf/lire-banc.sh banc \| head -30` après n'importe quel lancement | le résumé s'affiche en tête, sans erreur python | il n'a jamais tourné (pas de Python sur le PC de cette session) |
-| 2 | **Relancé, téléphone chaud (`th 2`)**, 3 + 3 « avant » | dans le résumé : `etapes`, `lier`, `pret`, `film`, `boule`, `menu` ; `nTrous`, `trousS`, les 5 pires trous | les instants ne bougent pas ; les trous d'après la lecture du script tombent de moitié, le pire sous 1,5 s |
+| 2 | **Relancé, téléphone chaud (`th 2`)**, 3 + 3 « avant » | dans le résumé : `etapes`, `lier`, `pret`, `film`, `boule`, `menu` ; `nTrous`, `trousS`, les 5 pires trous | les instants ne bougent presque pas ; après la lecture du script, le temps perdu dans les trous est divisé par trois, et aucun trou ne dépasse une seconde |
 | 3 | **Relancé, téléphone reposé (`th 0` ou `1`)**, 3 + 3 | les mêmes | rien ne doit être pire qu'en v1767 |
 | 4 | **Premier lancement** (app de mesure supprimée puis réinstallée), **écran allumé, app au premier plan**, 3 + 3 | les mêmes, plus `cache` et la ligne « LANCÉ CACHÉ » | `cache` vide ; si la ligne apparaît, écarter le passage |
 | 5 | **La ligne `programmes`** de la boîte noire, sur un passage de 2 | « nés », « envoyés à la puce », le compte par demandeur | envoyés : 36 à 45 (c'est ce chiffre-là qui se compare au banc, pas les 105 « nés ») |
@@ -453,16 +572,16 @@ Sur l'app de mesure « CC BANC », par câble, v1767 puis cette branche en alter
 | 8 | **Le menu, le garage, la première course**, une fois, à l'œil | une caisse absente à l'accueil, des liasses qui manquent dans l'atelier, le son de la gomme en dérapant, le ciel de la première course | tout comme en v1767 (ces quatre points ont été touchés par le lot D) |
 | 9 | **Survivant nuages**, 7 bots, 3 passages | comme prévu dans la note | non traité ici : au banc ralenti la salle et le départ gèlent 6 s |
 
-Si un passage déçoit, couper une correction à la fois : `?sans=filetdoux`, `ateliertranches`, `richessetranches`, `combitranches`, `filmtranches`, `fruitstranches`, `compileseul`, `cachestranches` (lot B) ; `filmfaim`, `cieltot`, `gommeavance`, `argenttranches`, `caisseaccueil`, `menupret` (lot D) ; `resumelancement`, `tempsvu` (lot E). Tout couper d'un coup revient à v1767, au résumé près : `?sans=filetdoux,ateliertranches,richessetranches,combitranches,filmtranches,fruitstranches,compileseul,cachestranches,filmfaim,cieltot,gommeavance,argenttranches,caisseaccueil,menupret`.
+Si un passage déçoit, couper une correction à la fois : `?sans=filetdoux`, `ateliertranches`, `richessetranches`, `combitranches`, `filmtranches`, `fruitstranches`, `compileseul`, `cachestranches` (lot B) ; `filmfaim`, `cieltot`, `gommeavance`, `argenttranches`, `caisseaccueil`, `menupret` (lot D) ; `resumelancement`, `tempsvu` (lot E) ; `pisteecheance`, `betontranches`, `decorecheance`, `richessefruits`, `fruitsimage`, `soltranches` (lot G). Tout couper d'un coup revient à v1767, au résumé près : `?sans=filetdoux,ateliertranches,richessetranches,combitranches,filmtranches,fruitstranches,compileseul,cachestranches,filmfaim,cieltot,gommeavance,argenttranches,caisseaccueil,menupret,pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches`. Pour revenir à la v1772 seulement (sans la deuxième passe) : `?sans=pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches`.
 
 Réglages sans refaire l'app : `?filmfaim=NN` (ms par image pour la boule qui attend, 14 par défaut ; 28 n'a rien changé au banc), `?filmfaimavant=NN` (éteint par défaut), `?guichet=4` (programmes en vol, de la session d'avant).
 
 ## Les choix qui attendent Sacha
 
 1. **`?filmfaimavant` allumé par défaut ou non.** Allumé à 14 : sur la grotte la boule gagne 7 s au banc, et le film perd deux à trois images par seconde pendant qu'il s'écrit. À regarder sur le vrai téléphone (passage 6) avant de décider.
-2. **Finir le travail avant le film, ou le film à l'heure.** Aujourd'hui le film part à son plafond (30 s d'horloge, ou la fin de la liaison) même si les tôles et le départ d'avance ne sont pas finis. Relever le plafond donnerait une boule à l'heure et un film plus tard ; le laisser donne un film plus tôt et parfois une boule en retard. Non touché.
+2. **Finir le travail avant le film, ou le film à l'heure.** Aujourd'hui le film part à son plafond (30 s d'horloge, ou la fin de la liaison) même si les tôles et le départ d'avance ne sont pas finis. Relever le plafond donnerait une boule à l'heure et un film plus tard ; le laisser donne un film plus tôt et parfois une boule en retard. Le passage de l'anomalie (section G) montre l'autre bout du choix : quand le film part sans rien attendre, le menu arrive 12 à 16 s plus tôt, et c'est lui qui relie ses programmes sous les doigts. Non touché.
 3. **Aller chercher le temps total.** La piste la plus sérieuse vue dans cette session : faire lier les programmes du menu **pendant** les étapes du chargement, au lieu d'attendre leur fin (sur l'iPhone chaud, 17 s séparaient « etapes » de « prêt »). C'est un changement d'ordre du démarrage, donc un lot à part, avec son banc.
-4. **La deuxième passe de tranches** (`.lot-d2/`, préparée par une sous-session Opus) : à appliquer et mesurer, ou non. Chaque tranche de plus lisse un trou et ralentit un peu le chargement de fond (voir « Le prix du lissage »).
+4. **La deuxième passe de tranches : la garder ou non.** Elle est dans la v1773, avec ses six interrupteurs (section G). Au banc, elle retire les derniers trous de plus d'une seconde. Le choix qui reste dépend de l'iPhone : si un passage y déçoit, `?sans=pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches` la coupe sans refaire l'app. Chaque tranche de plus lisse un trou et ralentit un peu le chargement de fond (voir « Le prix du lissage »).
 5. **L'identifiant d'un iPhone est en clair** dans `outils/banc-perf/lire-banc.sh`, `iphone-auto.sh` et `outils/banc-chaleur/` (présent avant cette session ; le dépôt est public). Non touché : le retirer change la commande par défaut du Mac, et l'effacer de l'historique est une suppression, donc ta décision.
 
 ## Choix prudents pris en ton absence, et à savoir
@@ -472,7 +591,8 @@ Réglages sans refaire l'app : `?filmfaim=NN` (ms par image pour la boule qui at
 - **`filmfaim` à 14 ms** : 28 ms n'a rien changé sur quatre passages alternés, le plus petit des deux est resté.
 - **`filmfaimavant` éteint** : il touche à l'image du film.
 - **Rien d'autre n'a été changé au démarrage pour la page cachée** (la sonde du serpent ferme toujours son guet à 60 s de temps brut ; le chien de garde des 8 s compte toujours le temps caché).
-- **Cinq sous-sessions Opus ont travaillé** : une relecture du lot B (cinq constats intégrés), les cinq tranches du lot D, le résumé du lancement du lot E, une relecture des lots C, D et E (deux corrections intégrées), et la deuxième passe de tranches (`.lot-d2/`). Leur travail a été appliqué, assemblé et mesuré ici ; aucune n'a commité.
+- **Huit sous-sessions Opus ont travaillé** : une relecture du lot B (cinq constats intégrés), les cinq tranches du lot D, le résumé du lancement du lot E, une relecture des lots C, D et E (deux corrections intégrées), la deuxième passe de tranches (`.lot-d2/`), une vérification des chiffres de ce document (c'est elle qui a trouvé l'erreur sur les trous), la réécriture des tableaux de trous et de la section G, et une dernière vérification du reste. Leur travail a été appliqué, assemblé et mesuré ici ; aucune n'a commité.
+- **L'erreur sur les trous** : mon premier outil de comptage lisait les notes de la boîte noire, où la sonde n'écrit que ses 20 premiers trous. Les versions de ce document d'avant le 16/12 annonçaient donc « deux fois moins de trous » dès le lot B, ce qui était faux. L'outil corrigé est dans le dépôt (`outils/banc-demarrage/trous-serpent.cjs`) et le banc range maintenant sa propre liste complète.
 - **Une session en arbre de travail séparé a été refusée par l'app** (bouton « Trust repository » en attente) : les sous-sessions ont donc travaillé dans le même dossier, en lecture seule ou par scripts.
 - **Dossiers non suivis laissés dans le dépôt local** : `.lot-d/`, `.lot-e/`, `.lot-d2/` (les scripts et les notes des sous-sessions). Rien n'en est commité.
 - **Les mesures du 14/12 avaient été faites avec le profileur de V8 allumé** (lot A) ; celles de ce document, non.

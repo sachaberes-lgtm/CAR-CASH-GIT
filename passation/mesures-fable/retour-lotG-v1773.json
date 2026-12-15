@@ -1,5 +1,5 @@
 {
- "_note": "Lot G : la deuxieme passe de tranches (v1773) et la serie finale. Banc ralenti x5, 60 Hz, en alternance. g-av-* = v1772 (--jeu), g-ap-* = v1773, relance (le 15/12 au soir) ; h-av-* = v1767 (--jeu), h-ap-* = v1773, le 16/12 ; l20 = relance, l350 = premier lancement. serpentTous = la liste entiere de la sonde du jeu (ses 60 derniers trous), serpentComplet = 1 si elle les a tous ; trousBanc = les trous releves par le banc lui-meme (series h seulement), complets.",
+ "_note": "Lot G : la deuxieme passe de tranches (v1773) et la serie finale. Banc ralenti x5, 60 Hz, en alternance. g-av-* = v1772 (--jeu), g-ap-* = v1773, relance (le 15/12 au soir) ; h-av-* et h2-av-* = v1767 (--jeu), h-ap-* et h2-ap-* = v1773, le 16/12 ; l20 = relance, l350 = premier lancement. serpentTous = la liste entiere de la sonde du jeu (ses 60 derniers trous), serpentComplet = 1 si elle les a tous ; trousBanc = les trous releves par le banc lui-meme (series h et h2 seulement), complets.",
  "g-av-1": {
   "resume": {
    "film_s": 33.8,
@@ -13788,6 +13788,6196 @@
     "qui": "nés 91 (three 91) · envoyés à la puce 36 · prêts 36 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 49, passes 12, menu 11, fruits 7, nuages 6, dessin 4, compile 2"
    },
    "tFin": 56395.799999952316
+  }
+ },
+ "h2-av-l350-1": {
+  "resume": {
+   "film_s": 45.2,
+   "boule_s": 52.2,
+   "menu_s": 58.1,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 12997,
+   "pireGel": {
+    "serpent": 12997,
+    "film": 63,
+    "boule": 152,
+    "menu": 323
+   },
+   "ips": {
+    "serpent": 4.9,
+    "film": 36,
+    "boule": 40.9,
+    "menu": 23.1
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 268,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 43,
+   "bloque_s": 1.7,
+   "par": {
+    "uniformes": 1058,
+    "COMPLETION_STATUS": 634
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 35,
+    "avantBoule": 35,
+    "avantMenu": 37,
+    "fin": 37
+   },
+   "vrai": {
+    "etapes_s": 29,
+    "lier_s": 43.8,
+    "pret_s": 43.8,
+    "plafond": null,
+    "programmesPret": 109,
+    "etapes": 85,
+    "dense": {
+     "images": 108,
+     "pas": 0,
+     "toles": 10,
+     "ms": 3632
+    },
+    "guetFin_s": 46.5,
+    "trousSerpent": 62,
+    "pireTrouSerpent_ms": 12997,
+    "trous250": 15,
+    "pires": [
+     "3.2 s : 12997 ms · JS tâche longue 10285 + minuteur chauffe 2321 · GL texImage2D 4645 · fil bloqué",
+     "16.2 s : 3153 ms · JS tâche longue 2527 + tâche longue 90 · GL - · fil bloqué",
+     "26.6 s : 2362 ms · JS tâche longue 2023 + image loop 2021 · GL getProgramParameter 39 · fil bloqué",
+     "30.0 s : 1706 ms · JS tâche longue 1613 + image loop 1563 · GL getProgramParameter 30 · fil bloqué",
+     "43.8 s : 1003 ms · JS minuteur introPoll 939 + tâche longue 939 · GL - · fil libre",
+     "2.4 s : 746 ms · JS tâche longue 607 + tâche longue 149 · GL - · fil bloqué"
+    ],
+    "gels": [
+     [
+      16.2,
+      13
+     ],
+     [
+      19.3,
+      3.2
+     ],
+     [
+      29,
+      2.4
+     ],
+     [
+      31.7,
+      1.7
+     ],
+     [
+      44.8,
+      1
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 75,
+    "megapixels": 7.78,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      63,
+      6.706053499999999
+     ],
+     "menu": [
+      3,
+      1.0533136
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 9,
+    "putMpx": 0.16,
+    "putMs": 6,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 10,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      11.200000286102295
+     ],
+     "serpent": [
+      5,
+      0.07266799999999998,
+      3.5
+     ],
+     "menu": [
+      1,
+      0.065536,
+      1
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   },
+   "hz": 60,
+   "pcRef_ms": 252.7
+  },
+  "pcRef_ms": 252.7,
+  "hz": 60,
+  "notes": [
+   "13.1 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "16.2 gel | 13 s",
+   "19.3 gel | 3.2 s",
+   "29.0 gel | 2.4 s",
+   "31.7 gel | 1.7 s",
+   "43.8 chargement | mode 1 · prêt en 43.8 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 85 · libérés : etapes 29, lier 43.8 · programmes 109 · dense 108 im, 0 pas, 10 tôles, 3632 ms",
+   "44.8 gel | 1 s",
+   "58.1 chargement2 | film parti à 45.3 s · restait rien · tout prêt 45.3 · boule prête 52.2, toucher 53.2 · images 491 : >20 ms 352 (noir 23), >34 ms 52 (noir 4), pire 152 · éco ?, thermique ?, branché ? · tranches 4 ms : 0 pire 41, noir 0, sautées 104"
+  ],
+  "serpent": [
+   "3.2 s : 12997 ms · JS tâche longue 10285 + minuteur chauffe 2321 · GL texImage2D 4645 · fil bloqué",
+   "16.2 s : 3153 ms · JS tâche longue 2527 + tâche longue 90 · GL - · fil bloqué",
+   "26.6 s : 2362 ms · JS tâche longue 2023 + image loop 2021 · GL getProgramParameter 39 · fil bloqué",
+   "30.0 s : 1706 ms · JS tâche longue 1613 + image loop 1563 · GL getProgramParameter 30 · fil bloqué",
+   "43.8 s : 1003 ms · JS minuteur introPoll 939 + tâche longue 939 · GL - · fil libre",
+   "2.4 s : 746 ms · JS tâche longue 607 + tâche longue 149 · GL - · fil bloqué",
+   "1.8 s : 658 ms · JS - · GL - · fil bloqué",
+   "21.1 s : 652 ms · JS minuteur fruitsChauffe 592 + tâche longue 77 · GL shaderSource 14 · fil libre"
+  ],
+  "serpentTous": [
+   [
+    1637,
+    128,
+    "tâche longue 53",
+    "-"
+   ],
+   [
+    1765,
+    658,
+    "-",
+    "-"
+   ],
+   [
+    2423,
+    746,
+    "tâche longue 607 + tâche longue 149",
+    "-"
+   ],
+   [
+    3169,
+    12997,
+    "tâche longue 10285 + minuteur chauffe 2321",
+    "texImage2D 4645"
+   ],
+   [
+    16166,
+    3153,
+    "tâche longue 2527 + tâche longue 90",
+    "-"
+   ],
+   [
+    19319,
+    573,
+    "tâche longue 465 + étape piste 461",
+    "-"
+   ],
+   [
+    20125,
+    192,
+    "-",
+    "-"
+   ],
+   [
+    20317,
+    137,
+    "tâche longue 118",
+    "-"
+   ],
+   [
+    21004,
+    129,
+    "tâche longue 77",
+    "-"
+   ],
+   [
+    21133,
+    652,
+    "minuteur fruitsChauffe 592 + tâche longue 77",
+    "shaderSource 14"
+   ],
+   [
+    21785,
+    193,
+    "tâche longue 592 + minuteur fruitsChauffe 592",
+    "-"
+   ],
+   [
+    23300,
+    418,
+    "tâche longue 410 + étape piste 408",
+    "-"
+   ],
+   [
+    25401,
+    389,
+    "étape piste 377 + image loop 377",
+    "-"
+   ],
+   [
+    25790,
+    129,
+    "étape piste 377 + image loop 377",
+    "texImage2D 68"
+   ],
+   [
+    25993,
+    255,
+    "tâche longue 222 + étape piste 222",
+    "-"
+   ],
+   [
+    26285,
+    175,
+    "tâche longue 161 + image loop 161",
+    "-"
+   ],
+   [
+    26647,
+    2362,
+    "tâche longue 2023 + image loop 2021",
+    "getProgramParameter 39"
+   ],
+   [
+    29009,
+    148,
+    "tâche longue 127 + image loop 124",
+    "getProgramParameter 30"
+   ],
+   [
+    29157,
+    636,
+    "tâche longue 302 + tâche longue 301",
+    "getProgramParameter 269"
+   ],
+   [
+    29967,
+    1706,
+    "tâche longue 1613 + image loop 1563",
+    "getProgramParameter 30"
+   ],
+   [
+    31851,
+    137,
+    "tâche longue 98 + tâche longue 93",
+    "-"
+   ],
+   [
+    33816,
+    124,
+    "tâche longue 81",
+    "-"
+   ],
+   [
+    34236,
+    128,
+    "tâche longue 79 + tâche longue 79",
+    "-"
+   ],
+   [
+    34364,
+    379,
+    "tâche longue 342 + image loop 241",
+    "texImage2D 11"
+   ],
+   [
+    34743,
+    328,
+    "tâche longue 228 + image loop 177",
+    "getProgramParameter 45"
+   ],
+   [
+    35071,
+    173,
+    "tâche longue 134",
+    "-"
+   ],
+   [
+    35349,
+    135,
+    "tâche longue 128 + tâche longue 80",
+    "-"
+   ],
+   [
+    35961,
+    148,
+    "tâche longue 127",
+    "-"
+   ],
+   [
+    36213,
+    137,
+    "tâche longue 130 + tâche longue 80",
+    "-"
+   ],
+   [
+    36852,
+    163,
+    "tâche longue 133 + tâche longue 81",
+    "-"
+   ],
+   [
+    37101,
+    137,
+    "tâche longue 81 + tâche longue 79",
+    "-"
+   ],
+   [
+    37238,
+    159,
+    "tâche longue 131",
+    "-"
+   ],
+   [
+    37396,
+    124,
+    "tâche longue 131 + tâche longue 83",
+    "getProgramParameter 30"
+   ],
+   [
+    37520,
+    131,
+    "tâche longue 119 + image loop 67",
+    "getProgramParameter 30"
+   ],
+   [
+    37855,
+    148,
+    "tâche longue 130 + tâche longue 81",
+    "-"
+   ],
+   [
+    38117,
+    174,
+    "tâche longue 131",
+    "getProgramParameter 30"
+   ],
+   [
+    38376,
+    160,
+    "tâche longue 152 + tâche longue 65",
+    "-"
+   ],
+   [
+    38536,
+    180,
+    "tâche longue 169 + tâche longue 152",
+    "getProgramParameter 89"
+   ],
+   [
+    38716,
+    135,
+    "tâche longue 169 + tâche longue 127",
+    "-"
+   ],
+   [
+    38851,
+    136,
+    "tâche longue 127 + tâche longue 80",
+    "-"
+   ],
+   [
+    39286,
+    171,
+    "tâche longue 131 + tâche longue 79",
+    "-"
+   ],
+   [
+    39555,
+    178,
+    "tâche longue 131 + tâche longue 80",
+    "-"
+   ],
+   [
+    40134,
+    163,
+    "tâche longue 134 + tâche longue 79",
+    "-"
+   ],
+   [
+    40468,
+    158,
+    "tâche longue 133 + tâche longue 80",
+    "-"
+   ],
+   [
+    40715,
+    138,
+    "tâche longue 98 + tâche longue 82",
+    "getProgramParameter 30"
+   ],
+   [
+    40852,
+    152,
+    "tâche longue 143",
+    "getProgramParameter 30"
+   ],
+   [
+    41202,
+    147,
+    "tâche longue 140 + tâche longue 79",
+    "getProgramParameter 15"
+   ],
+   [
+    41349,
+    134,
+    "tâche longue 140 + tâche longue 83",
+    "-"
+   ],
+   [
+    41484,
+    130,
+    "tâche longue 80",
+    "-"
+   ],
+   [
+    41835,
+    146,
+    "tâche longue 138",
+    "-"
+   ],
+   [
+    41981,
+    142,
+    "tâche longue 138 + tâche longue 128",
+    "-"
+   ],
+   [
+    42123,
+    155,
+    "tâche longue 128 + tâche longue 126",
+    "-"
+   ],
+   [
+    42278,
+    137,
+    "tâche longue 126 + tâche longue 86",
+    "-"
+   ],
+   [
+    42554,
+    121,
+    "tâche longue 79 + image loop 68",
+    "-"
+   ],
+   [
+    42676,
+    146,
+    "tâche longue 129",
+    "-"
+   ],
+   [
+    42934,
+    173,
+    "tâche longue 131",
+    "-"
+   ],
+   [
+    43431,
+    140,
+    "tâche longue 84",
+    "-"
+   ],
+   [
+    43571,
+    130,
+    "tâche longue 91",
+    "getProgramParameter 30"
+   ],
+   [
+    43792,
+    1003,
+    "minuteur introPoll 939 + tâche longue 939",
+    "-"
+   ],
+   [
+    44795,
+    176,
+    "minuteur introPoll 939 + tâche longue 939",
+    "-"
+   ]
+  ],
+  "serpentComplet": 0,
+  "trousBanc": [
+   [
+    269,
+    145
+   ],
+   [
+    414,
+    140
+   ],
+   [
+    745,
+    893
+   ],
+   [
+    1637,
+    128
+   ],
+   [
+    1765,
+    658
+   ],
+   [
+    2423,
+    746
+   ],
+   [
+    3169,
+    12997
+   ],
+   [
+    16166,
+    3153
+   ],
+   [
+    19319,
+    573
+   ],
+   [
+    20125,
+    192
+   ],
+   [
+    20317,
+    137
+   ],
+   [
+    21004,
+    129
+   ],
+   [
+    21133,
+    652
+   ],
+   [
+    21785,
+    193
+   ],
+   [
+    23300,
+    418
+   ],
+   [
+    25401,
+    389
+   ],
+   [
+    25790,
+    129
+   ],
+   [
+    25993,
+    255
+   ],
+   [
+    26285,
+    175
+   ],
+   [
+    26647,
+    2362
+   ],
+   [
+    29009,
+    148
+   ],
+   [
+    29157,
+    636
+   ],
+   [
+    29967,
+    1706
+   ],
+   [
+    31851,
+    137
+   ],
+   [
+    33816,
+    124
+   ],
+   [
+    34236,
+    128
+   ],
+   [
+    34364,
+    379
+   ],
+   [
+    34743,
+    328
+   ],
+   [
+    35071,
+    173
+   ],
+   [
+    35349,
+    135
+   ],
+   [
+    35961,
+    148
+   ],
+   [
+    36213,
+    137
+   ],
+   [
+    36852,
+    163
+   ],
+   [
+    37101,
+    137
+   ],
+   [
+    37238,
+    159
+   ],
+   [
+    37396,
+    124
+   ],
+   [
+    37520,
+    131
+   ],
+   [
+    37855,
+    148
+   ],
+   [
+    38117,
+    174
+   ],
+   [
+    38376,
+    160
+   ],
+   [
+    38536,
+    180
+   ],
+   [
+    38716,
+    135
+   ],
+   [
+    38851,
+    136
+   ],
+   [
+    39286,
+    171
+   ],
+   [
+    39555,
+    178
+   ],
+   [
+    40134,
+    163
+   ],
+   [
+    40468,
+    158
+   ],
+   [
+    40715,
+    138
+   ],
+   [
+    40852,
+    152
+   ],
+   [
+    41202,
+    147
+   ],
+   [
+    41349,
+    134
+   ],
+   [
+    41484,
+    130
+   ],
+   [
+    41835,
+    146
+   ],
+   [
+    41981,
+    142
+   ],
+   [
+    42123,
+    155
+   ],
+   [
+    42278,
+    137
+   ],
+   [
+    42554,
+    121
+   ],
+   [
+    42676,
+    146
+   ],
+   [
+    42934,
+    173
+   ],
+   [
+    43431,
+    140
+   ],
+   [
+    43571,
+    130
+   ],
+   [
+    43792,
+    1003
+   ],
+   [
+    44795,
+    176
+   ],
+   [
+    56553,
+    152
+   ]
+  ],
+  "etapes": {
+   "polices": {
+    "pas": 1,
+    "ms": 4,
+    "pire": 4
+   },
+   "piste": {
+    "pas": 78,
+    "ms": 4084,
+    "pire": 461
+   },
+   "depart": {
+    "pas": 1,
+    "ms": 3,
+    "pire": 3
+   },
+   "caisse": {
+    "pas": 1,
+    "ms": 160,
+    "pire": 160
+   },
+   "textures": {
+    "pas": 3,
+    "ms": 127,
+    "pire": 71
+   },
+   "garage": {
+    "pas": 1,
+    "ms": 8,
+    "pire": 8
+   }
+  }
+ },
+ "h2-av-l350-2": {
+  "resume": {
+   "film_s": 47.2,
+   "boule_s": 54.1,
+   "menu_s": 59.8,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 11374,
+   "pireGel": {
+    "serpent": 11374,
+    "film": 69,
+    "boule": 165,
+    "menu": 430
+   },
+   "ips": {
+    "serpent": 4.9,
+    "film": 35.7,
+    "boule": 38.9,
+    "menu": 23.7
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 260,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 43,
+   "bloque_s": 1.6,
+   "par": {
+    "uniformes": 1050,
+    "COMPLETION_STATUS": 549
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 35,
+    "avantBoule": 35,
+    "avantMenu": 37,
+    "fin": 37
+   },
+   "vrai": {
+    "etapes_s": 30.3,
+    "lier_s": 45.6,
+    "pret_s": 45.6,
+    "plafond": null,
+    "programmesPret": 111,
+    "etapes": 89,
+    "dense": {
+     "images": 114,
+     "pas": 0,
+     "toles": 10,
+     "ms": 3478
+    },
+    "guetFin_s": 48.6,
+    "trousSerpent": 69,
+    "pireTrouSerpent_ms": 11375,
+    "trous250": 10,
+    "pires": [
+     "28.0 s : 2382 ms · JS tâche longue 2066 + image loop 2064 · GL getProgramParameter 31 · fil bloqué",
+     "31.7 s : 1597 ms · JS tâche longue 1503 + image loop 1452 · GL getProgramParameter 30 · fil bloqué",
+     "45.6 s : 1188 ms · JS tâche longue 1131 + minuteur introPoll 1131 · GL - · fil bloqué",
+     "21.9 s : 671 ms · JS minuteur fruitsChauffe 574 + tâche longue 76 · GL - · fil libre",
+     "30.8 s : 437 ms · JS tâche longue 365 + image loop 313 · GL getProgramParameter 261 · fil bloqué",
+     "24.2 s : 426 ms · JS tâche longue 415 + étape piste 414 · GL - · fil bloqué"
+    ],
+    "gels": [
+     [
+      14.5,
+      11.4
+     ],
+     [
+      20.3,
+      5.8
+     ],
+     [
+      30.4,
+      2.4
+     ],
+     [
+      33.3,
+      1.6
+     ],
+     [
+      46.8,
+      1.2
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 76,
+    "megapixels": 7.91,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      64,
+      6.837125499999998
+     ],
+     "menu": [
+      3,
+      1.0533136
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 9,
+    "putMpx": 0.16,
+    "putMs": 7,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 11,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      13.400000095367432
+     ],
+     "serpent": [
+      5,
+      0.07266799999999998,
+      2.999999761581421
+     ],
+     "menu": [
+      1,
+      0.065536,
+      0.9000000953674316
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   },
+   "hz": 60,
+   "pcRef_ms": 259.9
+  },
+  "pcRef_ms": 259.9,
+  "hz": 60,
+  "notes": [
+   "14.0 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "14.5 gel | 11.4 s",
+   "20.3 gel | 5.8 s",
+   "30.4 gel | 2.4 s",
+   "33.3 gel | 1.6 s",
+   "45.7 chargement | mode 1 · prêt en 45.6 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 89 · libérés : etapes 30.3, lier 45.6 · programmes 111 · dense 114 im, 0 pas, 10 tôles, 3478 ms",
+   "46.8 gel | 1.2 s",
+   "59.8 chargement2 | film parti à 47.3 s · restait rien · tout prêt 47.3 · boule prête 54.2, toucher 55 · images 466 : >20 ms 331 (noir 25), >34 ms 70 (noir 3), pire 165 · éco ?, thermique ?, branché ? · tranches 4 ms : 0 pire 42, noir 0, sautées 100 · gab menu"
+  ],
+  "serpent": [
+   "28.0 s : 2382 ms · JS tâche longue 2066 + image loop 2064 · GL getProgramParameter 31 · fil bloqué",
+   "31.7 s : 1597 ms · JS tâche longue 1503 + image loop 1452 · GL getProgramParameter 30 · fil bloqué",
+   "45.6 s : 1188 ms · JS tâche longue 1131 + minuteur introPoll 1131 · GL - · fil bloqué",
+   "21.9 s : 671 ms · JS minuteur fruitsChauffe 574 + tâche longue 76 · GL - · fil libre",
+   "30.8 s : 437 ms · JS tâche longue 365 + image loop 313 · GL getProgramParameter 261 · fil bloqué",
+   "24.2 s : 426 ms · JS tâche longue 415 + étape piste 414 · GL - · fil bloqué",
+   "30.4 s : 423 ms · JS tâche longue 269 + image loop 267 · GL getProgramParameter 116 · fil bloqué",
+   "26.6 s : 415 ms · JS tâche longue 401 + étape piste 400 · GL - · fil bloqué"
+  ],
+  "serpentTous": [
+   [
+    21857,
+    671,
+    "minuteur fruitsChauffe 574 + tâche longue 76",
+    "-"
+   ],
+   [
+    22529,
+    203,
+    "minuteur fruitsChauffe 574 + tâche longue 574",
+    "-"
+   ],
+   [
+    22782,
+    122,
+    "-",
+    "-"
+   ],
+   [
+    24215,
+    426,
+    "tâche longue 415 + étape piste 414",
+    "-"
+   ],
+   [
+    26628,
+    415,
+    "tâche longue 401 + étape piste 400",
+    "-"
+   ],
+   [
+    27043,
+    139,
+    "tâche longue 401 + étape piste 400",
+    "texImage2D 64"
+   ],
+   [
+    27256,
+    267,
+    "tâche longue 232 + image loop 232",
+    "-"
+   ],
+   [
+    27557,
+    218,
+    "image loop 196 + tâche longue 196",
+    "-"
+   ],
+   [
+    27987,
+    2382,
+    "tâche longue 2066 + image loop 2064",
+    "getProgramParameter 31"
+   ],
+   [
+    30369,
+    423,
+    "tâche longue 269 + image loop 267",
+    "getProgramParameter 116"
+   ],
+   [
+    30792,
+    437,
+    "tâche longue 365 + image loop 313",
+    "getProgramParameter 261"
+   ],
+   [
+    31229,
+    123,
+    "tâche longue 99",
+    "-"
+   ],
+   [
+    31439,
+    151,
+    "tâche longue 137 + image loop 86",
+    "getProgramParameter 53"
+   ],
+   [
+    31683,
+    1597,
+    "tâche longue 1503 + image loop 1452",
+    "getProgramParameter 30"
+   ],
+   [
+    33356,
+    131,
+    "tâche longue 85 + tâche longue 63",
+    "-"
+   ],
+   [
+    33673,
+    128,
+    "tâche longue 82 + tâche longue 66",
+    "-"
+   ],
+   [
+    34324,
+    127,
+    "tâche longue 80 + tâche longue 79",
+    "-"
+   ],
+   [
+    35570,
+    157,
+    "tâche longue 112 + tâche longue 80",
+    "getProgramParameter 30"
+   ],
+   [
+    35727,
+    132,
+    "tâche longue 80",
+    "getProgramParameter 30"
+   ],
+   [
+    35859,
+    371,
+    "tâche longue 346 + image loop 245",
+    "texImage2D 11"
+   ],
+   [
+    36229,
+    176,
+    "tâche longue 346 + tâche longue 136",
+    "-"
+   ],
+   [
+    36545,
+    198,
+    "tâche longue 133 + image loop 133",
+    "getProgramParameter 30"
+   ],
+   [
+    36849,
+    159,
+    "tâche longue 132 + tâche longue 80",
+    "-"
+   ],
+   [
+    37105,
+    141,
+    "tâche longue 127 + tâche longue 80",
+    "-"
+   ],
+   [
+    37619,
+    156,
+    "tâche longue 128 + tâche longue 61",
+    "-"
+   ],
+   [
+    37895,
+    153,
+    "tâche longue 124",
+    "-"
+   ],
+   [
+    38152,
+    123,
+    "tâche longue 114 + tâche longue 80",
+    "-"
+   ],
+   [
+    38376,
+    122,
+    "tâche longue 81",
+    "getProgramParameter 30"
+   ],
+   [
+    38498,
+    141,
+    "tâche longue 134",
+    "-"
+   ],
+   [
+    38725,
+    125,
+    "tâche longue 81 + tâche longue 80",
+    "-"
+   ],
+   [
+    38850,
+    147,
+    "tâche longue 126",
+    "-"
+   ],
+   [
+    38997,
+    180,
+    "tâche longue 139 + tâche longue 126",
+    "getProgramParameter 30"
+   ],
+   [
+    39177,
+    159,
+    "tâche longue 131",
+    "getProgramParameter 30"
+   ],
+   [
+    39336,
+    136,
+    "tâche longue 131 + tâche longue 87",
+    "-"
+   ],
+   [
+    39472,
+    154,
+    "tâche longue 147",
+    "-"
+   ],
+   [
+    39744,
+    159,
+    "tâche longue 130",
+    "-"
+   ],
+   [
+    40094,
+    150,
+    "tâche longue 138",
+    "getProgramParameter 30"
+   ],
+   [
+    40353,
+    139,
+    "tâche longue 132 + tâche longue 81",
+    "-"
+   ],
+   [
+    40591,
+    125,
+    "tâche longue 93 + tâche longue 80",
+    "-"
+   ],
+   [
+    40943,
+    133,
+    "tâche longue 79",
+    "getProgramParameter 30"
+   ],
+   [
+    41076,
+    169,
+    "tâche longue 131",
+    "-"
+   ],
+   [
+    41338,
+    135,
+    "tâche longue 129 + tâche longue 80",
+    "-"
+   ],
+   [
+    41561,
+    128,
+    "tâche longue 79 + tâche longue 79",
+    "getProgramParameter 30"
+   ],
+   [
+    41689,
+    136,
+    "tâche longue 128 + image loop 77",
+    "getProgramParameter 30"
+   ],
+   [
+    41825,
+    131,
+    "tâche longue 128 + tâche longue 79",
+    "-"
+   ],
+   [
+    41956,
+    181,
+    "tâche longue 132",
+    "-"
+   ],
+   [
+    42223,
+    244,
+    "tâche longue 127 + tâche longue 110",
+    "getProgramParameter 74"
+   ],
+   [
+    42547,
+    145,
+    "tâche longue 139 + tâche longue 62",
+    "-"
+   ],
+   [
+    42693,
+    123,
+    "tâche longue 139 + tâche longue 80",
+    "-"
+   ],
+   [
+    42816,
+    149,
+    "tâche longue 129",
+    "-"
+   ],
+   [
+    43438,
+    175,
+    "tâche longue 134",
+    "getProgramParameter 30"
+   ],
+   [
+    43719,
+    157,
+    "tâche longue 138 + tâche longue 83",
+    "-"
+   ],
+   [
+    43971,
+    137,
+    "tâche longue 131 + tâche longue 88",
+    "-"
+   ],
+   [
+    44287,
+    168,
+    "tâche longue 138",
+    "getProgramParameter 30"
+   ],
+   [
+    44542,
+    162,
+    "tâche longue 137 + tâche longue 81",
+    "-"
+   ],
+   [
+    44876,
+    150,
+    "tâche longue 109 + tâche longue 80",
+    "getProgramParameter 30"
+   ],
+   [
+    45171,
+    135,
+    "tâche longue 127 + tâche longue 66",
+    "-"
+   ],
+   [
+    45306,
+    136,
+    "tâche longue 127 + tâche longue 87",
+    "getProgramParameter 30"
+   ],
+   [
+    45612,
+    1188,
+    "tâche longue 1131 + minuteur introPoll 1131",
+    "-"
+   ],
+   [
+    46799,
+    183,
+    "tâche longue 1131 + minuteur introPoll 1131",
+    "-"
+   ]
+  ],
+  "serpentComplet": 0,
+  "trousBanc": [
+   [
+    351,
+    145
+   ],
+   [
+    496,
+    155
+   ],
+   [
+    822,
+    879
+   ],
+   [
+    1701,
+    607
+   ],
+   [
+    2384,
+    712
+   ],
+   [
+    3096,
+    11375
+   ],
+   [
+    14471,
+    5802
+   ],
+   [
+    20273,
+    680
+   ],
+   [
+    21262,
+    213
+   ],
+   [
+    21474,
+    126
+   ],
+   [
+    21857,
+    671
+   ],
+   [
+    22529,
+    203
+   ],
+   [
+    22782,
+    122
+   ],
+   [
+    24215,
+    426
+   ],
+   [
+    26628,
+    415
+   ],
+   [
+    27043,
+    139
+   ],
+   [
+    27256,
+    267
+   ],
+   [
+    27557,
+    218
+   ],
+   [
+    27987,
+    2382
+   ],
+   [
+    30369,
+    423
+   ],
+   [
+    30792,
+    437
+   ],
+   [
+    31229,
+    123
+   ],
+   [
+    31439,
+    151
+   ],
+   [
+    31683,
+    1597
+   ],
+   [
+    33356,
+    131
+   ],
+   [
+    33673,
+    128
+   ],
+   [
+    34324,
+    127
+   ],
+   [
+    35570,
+    157
+   ],
+   [
+    35727,
+    132
+   ],
+   [
+    35859,
+    371
+   ],
+   [
+    36229,
+    176
+   ],
+   [
+    36545,
+    198
+   ],
+   [
+    36849,
+    159
+   ],
+   [
+    37105,
+    141
+   ],
+   [
+    37619,
+    156
+   ],
+   [
+    37895,
+    153
+   ],
+   [
+    38152,
+    123
+   ],
+   [
+    38376,
+    122
+   ],
+   [
+    38498,
+    141
+   ],
+   [
+    38725,
+    125
+   ],
+   [
+    38850,
+    147
+   ],
+   [
+    38997,
+    180
+   ],
+   [
+    39177,
+    159
+   ],
+   [
+    39336,
+    136
+   ],
+   [
+    39472,
+    154
+   ],
+   [
+    39744,
+    159
+   ],
+   [
+    40094,
+    150
+   ],
+   [
+    40353,
+    139
+   ],
+   [
+    40591,
+    125
+   ],
+   [
+    40943,
+    133
+   ],
+   [
+    41076,
+    169
+   ],
+   [
+    41338,
+    135
+   ],
+   [
+    41561,
+    128
+   ],
+   [
+    41689,
+    136
+   ],
+   [
+    41825,
+    131
+   ],
+   [
+    41956,
+    181
+   ],
+   [
+    42223,
+    244
+   ],
+   [
+    42547,
+    145
+   ],
+   [
+    42693,
+    123
+   ],
+   [
+    42816,
+    149
+   ],
+   [
+    43438,
+    175
+   ],
+   [
+    43719,
+    157
+   ],
+   [
+    43971,
+    137
+   ],
+   [
+    44287,
+    168
+   ],
+   [
+    44542,
+    162
+   ],
+   [
+    44876,
+    150
+   ],
+   [
+    45171,
+    135
+   ],
+   [
+    45306,
+    136
+   ],
+   [
+    45612,
+    1188
+   ],
+   [
+    46799,
+    183
+   ],
+   [
+    58179,
+    165
+   ]
+  ],
+  "etapes": {
+   "polices": {
+    "pas": 1,
+    "ms": 5,
+    "pire": 5
+   },
+   "piste": {
+    "pas": 81,
+    "ms": 4288,
+    "pire": 479
+   },
+   "depart": {
+    "pas": 1,
+    "ms": 3,
+    "pire": 3
+   },
+   "caisse": {
+    "pas": 1,
+    "ms": 196,
+    "pire": 196
+   },
+   "textures": {
+    "pas": 4,
+    "ms": 133,
+    "pire": 69
+   },
+   "garage": {
+    "pas": 1,
+    "ms": 7,
+    "pire": 7
+   }
+  }
+ },
+ "h2-ap-l350-1": {
+  "resume": {
+   "film_s": 46.8,
+   "boule_s": 53.7,
+   "menu_s": 59,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 10160,
+   "pireGel": {
+    "serpent": 10160,
+    "film": 85,
+    "boule": 142,
+    "menu": 169
+   },
+   "ips": {
+    "serpent": 7.5,
+    "film": 36.6,
+    "boule": 39.7,
+    "menu": 16.8
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 70,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 71,
+   "bloque_s": 2,
+   "par": {
+    "COMPLETION_STATUS": 333,
+    "uniformes": 1710
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 45,
+    "avantBoule": 45,
+    "avantMenu": 47,
+    "fin": 59
+   },
+   "vrai": {
+    "etapes_s": 27.8,
+    "lier_s": 45.8,
+    "pret_s": 45.8,
+    "plafond": "tôles",
+    "programmesPret": 100,
+    "etapes": 168,
+    "dense": {
+     "images": 157,
+     "pas": 0,
+     "toles": 94,
+     "ms": 3088
+    },
+    "guetFin_s": 48.1,
+    "trousSerpent": 103,
+    "pireTrouSerpent_ms": 10160,
+    "trous250": 2,
+    "pires": [
+     "45.8 s : 567 ms · JS minuteur introPoll 500 + tâche longue 499 · GL - · fil bloqué",
+     "42.0 s : 305 ms · JS tâche longue 290 + image loop 239 · GL getProgramParameter 30 · fil bloqué",
+     "35.7 s : 206 ms · JS tâche longue 123 + tâche longue 69 · GL getProgramParameter 35 · fil bloqué",
+     "39.0 s : 201 ms · JS tâche longue 123 + tâche longue 96 · GL getProgramParameter 57 · fil bloqué",
+     "41.0 s : 198 ms · JS tâche longue 139 + tâche longue 68 · GL - · fil bloqué",
+     "40.5 s : 181 ms · JS tâche longue 142 · GL - · fil bloqué"
+    ],
+    "gels": [
+     [
+      12.9,
+      10.2
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 50,
+    "megapixels": 5.57,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      39,
+      4.504837499999999
+     ],
+     "menu": [
+      2,
+      1.0532496
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 15,
+    "putMpx": 0.26,
+    "putMs": 9,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 7,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      8.399999856948853
+     ],
+     "serpent": [
+      12,
+      0.23650800000000005,
+      7.900000095367432
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   },
+   "hz": 60,
+   "pcRef_ms": 256.9
+  },
+  "pcRef_ms": 256.9,
+  "hz": 60,
+  "notes": [
+   "12.3 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "12.9 gel | 10.2 s",
+   "45.9 chargement | mode 1 · PLAFOND 30 s, manque « tôles » · prêt en 45.8 s : lier 0 ms, chauffe 1 ms, photos 3 restantes, étapes 168 · libérés : chauffe-intro 18.1, etapes 27.8, lier 45.8 · programmes 100 · dense 157 im, 0 pas, 94 tôles, 3088 ms",
+   "45.9 programmes | prêt · nés 100 (three 100) · envoyés à la puce 45 · prêts 45 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4",
+   "58.9 chargement2 | film parti à 46.8 s · restait rien · tout prêt 46.8 · boule prête 53.7, toucher 54.7 · images 461 : >20 ms 322 (noir 18), >34 ms 67 (noir 5), pire 142 · éco ?, thermique ?, branché ? · tranches 4 ms : 0 pire 32, noir 0, sautées 97"
+  ],
+  "serpent": [
+   "45.8 s : 567 ms · JS minuteur introPoll 500 + tâche longue 499 · GL - · fil bloqué",
+   "42.0 s : 305 ms · JS tâche longue 290 + image loop 239 · GL getProgramParameter 30 · fil bloqué",
+   "35.7 s : 206 ms · JS tâche longue 123 + tâche longue 69 · GL getProgramParameter 35 · fil bloqué",
+   "39.0 s : 201 ms · JS tâche longue 123 + tâche longue 96 · GL getProgramParameter 57 · fil bloqué",
+   "41.0 s : 198 ms · JS tâche longue 139 + tâche longue 68 · GL - · fil bloqué",
+   "40.5 s : 181 ms · JS tâche longue 142 · GL - · fil bloqué",
+   "46.4 s : 181 ms · JS minuteur suite 144 · GL - · fil bloqué",
+   "32.6 s : 174 ms · JS tâche longue 160 + image loop 109 · GL getProgramParameter 30 · fil bloqué"
+  ],
+  "serpentTous": [
+   [
+    32357,
+    163,
+    "tâche longue 392 + tâche longue 135",
+    "-"
+   ],
+   [
+    32520,
+    129,
+    "tâche longue 135 + tâche longue 81",
+    "getProgramParameter 30"
+   ],
+   [
+    32650,
+    174,
+    "tâche longue 160 + image loop 109",
+    "getProgramParameter 30"
+   ],
+   [
+    32908,
+    131,
+    "tâche longue 123 + tâche longue 80",
+    "-"
+   ],
+   [
+    33208,
+    142,
+    "tâche longue 121 + tâche longue 78",
+    "-"
+   ],
+   [
+    33822,
+    158,
+    "tâche longue 119 + tâche longue 90",
+    "-"
+   ],
+   [
+    34079,
+    125,
+    "tâche longue 119 + tâche longue 84",
+    "-"
+   ],
+   [
+    34205,
+    121,
+    "tâche longue 119 + tâche longue 84",
+    "getProgramParameter 30"
+   ],
+   [
+    34417,
+    153,
+    "tâche longue 127 + tâche longue 67",
+    "-"
+   ],
+   [
+    34776,
+    139,
+    "tâche longue 120",
+    "-"
+   ],
+   [
+    35007,
+    165,
+    "tâche longue 127 + tâche longue 83",
+    "getProgramParameter 30"
+   ],
+   [
+    35172,
+    136,
+    "tâche longue 124",
+    "getProgramParameter 30"
+   ],
+   [
+    35308,
+    136,
+    "tâche longue 124 + tâche longue 81",
+    "-"
+   ],
+   [
+    35444,
+    134,
+    "tâche longue 120",
+    "-"
+   ],
+   [
+    35578,
+    122,
+    "tâche longue 120 + tâche longue 82",
+    "-"
+   ],
+   [
+    35700,
+    206,
+    "tâche longue 123 + tâche longue 69",
+    "getProgramParameter 35"
+   ],
+   [
+    36019,
+    137,
+    "tâche longue 125",
+    "-"
+   ],
+   [
+    36156,
+    139,
+    "tâche longue 125 + tâche longue 84",
+    "-"
+   ],
+   [
+    36295,
+    149,
+    "tâche longue 139",
+    "-"
+   ],
+   [
+    36555,
+    124,
+    "tâche longue 88 + tâche longue 84",
+    "-"
+   ],
+   [
+    36859,
+    162,
+    "tâche longue 129 + image loop 63",
+    "-"
+   ],
+   [
+    37107,
+    130,
+    "tâche longue 84 + tâche longue 82",
+    "-"
+   ],
+   [
+    37237,
+    141,
+    "tâche longue 134",
+    "-"
+   ],
+   [
+    37811,
+    133,
+    "tâche longue 125",
+    "-"
+   ],
+   [
+    37944,
+    142,
+    "tâche longue 125 + tâche longue 79",
+    "-"
+   ],
+   [
+    38085,
+    140,
+    "tâche longue 130",
+    "-"
+   ],
+   [
+    38226,
+    133,
+    "tâche longue 130 + tâche longue 82",
+    "-"
+   ],
+   [
+    38647,
+    147,
+    "tâche longue 133 + tâche longue 83",
+    "-"
+   ],
+   [
+    38912,
+    133,
+    "tâche longue 123",
+    "-"
+   ],
+   [
+    39045,
+    201,
+    "tâche longue 123 + tâche longue 96",
+    "getProgramParameter 57"
+   ],
+   [
+    39246,
+    128,
+    "tâche longue 112 + tâche longue 96",
+    "getProgramParameter 30"
+   ],
+   [
+    39480,
+    124,
+    "tâche longue 82 + tâche longue 80",
+    "-"
+   ],
+   [
+    39603,
+    141,
+    "tâche longue 130",
+    "-"
+   ],
+   [
+    39745,
+    125,
+    "tâche longue 130 + tâche longue 82",
+    "-"
+   ],
+   [
+    39870,
+    148,
+    "tâche longue 111",
+    "-"
+   ],
+   [
+    40205,
+    142,
+    "tâche longue 125",
+    "-"
+   ],
+   [
+    40465,
+    181,
+    "tâche longue 142",
+    "-"
+   ],
+   [
+    41000,
+    198,
+    "tâche longue 139 + tâche longue 68",
+    "-"
+   ],
+   [
+    41296,
+    174,
+    "tâche longue 146 + tâche longue 88",
+    "-"
+   ],
+   [
+    41559,
+    122,
+    "tâche longue 84 + tâche longue 82",
+    "getProgramParameter 30"
+   ],
+   [
+    41755,
+    123,
+    "tâche longue 89 + tâche longue 67",
+    "-"
+   ],
+   [
+    41878,
+    132,
+    "tâche longue 127",
+    "-"
+   ],
+   [
+    42010,
+    305,
+    "tâche longue 290 + image loop 239",
+    "getProgramParameter 30"
+   ],
+   [
+    42315,
+    133,
+    "tâche longue 290 + image loop 239",
+    "-"
+   ],
+   [
+    42539,
+    125,
+    "tâche longue 83 + tâche longue 82",
+    "getProgramParameter 34"
+   ],
+   [
+    42664,
+    145,
+    "tâche longue 139",
+    "getProgramParameter 34"
+   ],
+   [
+    42809,
+    133,
+    "tâche longue 139 + tâche longue 83",
+    "-"
+   ],
+   [
+    43156,
+    146,
+    "tâche longue 85",
+    "getProgramParameter 31"
+   ],
+   [
+    43302,
+    137,
+    "tâche longue 129",
+    "-"
+   ],
+   [
+    43611,
+    129,
+    "tâche longue 120 + tâche longue 81",
+    "-"
+   ],
+   [
+    43740,
+    152,
+    "tâche longue 120 + tâche longue 83",
+    "-"
+   ],
+   [
+    44210,
+    149,
+    "tâche longue 132",
+    "-"
+   ],
+   [
+    44473,
+    153,
+    "tâche longue 121 + tâche longue 85",
+    "-"
+   ],
+   [
+    44626,
+    123,
+    "tâche longue 84",
+    "-"
+   ],
+   [
+    44968,
+    132,
+    "tâche longue 88 + tâche longue 83",
+    "-"
+   ],
+   [
+    45100,
+    157,
+    "tâche longue 128",
+    "-"
+   ],
+   [
+    45256,
+    126,
+    "tâche longue 82",
+    "-"
+   ],
+   [
+    45382,
+    166,
+    "tâche longue 142",
+    "-"
+   ],
+   [
+    45808,
+    567,
+    "minuteur introPoll 500 + tâche longue 499",
+    "-"
+   ],
+   [
+    46375,
+    181,
+    "minuteur suite 144",
+    "-"
+   ]
+  ],
+  "serpentComplet": 0,
+  "trousBanc": [
+   [
+    256,
+    148
+   ],
+   [
+    404,
+    728
+   ],
+   [
+    1132,
+    149
+   ],
+   [
+    1281,
+    665
+   ],
+   [
+    1946,
+    225
+   ],
+   [
+    2171,
+    585
+   ],
+   [
+    2756,
+    10160
+   ],
+   [
+    12916,
+    865
+   ],
+   [
+    13781,
+    161
+   ],
+   [
+    13943,
+    216
+   ],
+   [
+    14159,
+    232
+   ],
+   [
+    14391,
+    211
+   ],
+   [
+    14602,
+    144
+   ],
+   [
+    14914,
+    146
+   ],
+   [
+    15060,
+    126
+   ],
+   [
+    15423,
+    153
+   ],
+   [
+    15767,
+    160
+   ],
+   [
+    17332,
+    231
+   ],
+   [
+    17613,
+    238
+   ],
+   [
+    18675,
+    148
+   ],
+   [
+    21205,
+    134
+   ],
+   [
+    21425,
+    193
+   ],
+   [
+    21618,
+    127
+   ],
+   [
+    22156,
+    252
+   ],
+   [
+    22612,
+    226
+   ],
+   [
+    23058,
+    136
+   ],
+   [
+    23272,
+    209
+   ],
+   [
+    23481,
+    216
+   ],
+   [
+    23696,
+    130
+   ],
+   [
+    24246,
+    137
+   ],
+   [
+    24429,
+    161
+   ],
+   [
+    25057,
+    215
+   ],
+   [
+    26490,
+    477
+   ],
+   [
+    27012,
+    775
+   ],
+   [
+    28172,
+    157
+   ],
+   [
+    29264,
+    123
+   ],
+   [
+    30125,
+    163
+   ],
+   [
+    30441,
+    121
+   ],
+   [
+    30711,
+    121
+   ],
+   [
+    30891,
+    194
+   ],
+   [
+    31176,
+    125
+   ],
+   [
+    31955,
+    403
+   ],
+   [
+    32357,
+    163
+   ],
+   [
+    32520,
+    129
+   ],
+   [
+    32650,
+    174
+   ],
+   [
+    32908,
+    131
+   ],
+   [
+    33208,
+    142
+   ],
+   [
+    33822,
+    158
+   ],
+   [
+    34079,
+    125
+   ],
+   [
+    34205,
+    121
+   ],
+   [
+    34417,
+    153
+   ],
+   [
+    34776,
+    139
+   ],
+   [
+    35007,
+    165
+   ],
+   [
+    35172,
+    136
+   ],
+   [
+    35308,
+    136
+   ],
+   [
+    35444,
+    134
+   ],
+   [
+    35578,
+    122
+   ],
+   [
+    35700,
+    206
+   ],
+   [
+    36019,
+    137
+   ],
+   [
+    36156,
+    139
+   ],
+   [
+    36295,
+    149
+   ],
+   [
+    36555,
+    124
+   ],
+   [
+    36859,
+    162
+   ],
+   [
+    37107,
+    130
+   ],
+   [
+    37237,
+    141
+   ],
+   [
+    37811,
+    133
+   ],
+   [
+    37944,
+    142
+   ],
+   [
+    38085,
+    140
+   ],
+   [
+    38226,
+    133
+   ],
+   [
+    38647,
+    147
+   ],
+   [
+    38912,
+    133
+   ],
+   [
+    39045,
+    201
+   ],
+   [
+    39246,
+    128
+   ],
+   [
+    39480,
+    124
+   ],
+   [
+    39603,
+    141
+   ],
+   [
+    39745,
+    125
+   ],
+   [
+    39870,
+    148
+   ],
+   [
+    40205,
+    142
+   ],
+   [
+    40465,
+    181
+   ],
+   [
+    41000,
+    198
+   ],
+   [
+    41296,
+    174
+   ],
+   [
+    41559,
+    122
+   ],
+   [
+    41755,
+    123
+   ],
+   [
+    41878,
+    132
+   ],
+   [
+    42010,
+    305
+   ],
+   [
+    42315,
+    133
+   ],
+   [
+    42539,
+    125
+   ],
+   [
+    42664,
+    145
+   ],
+   [
+    42809,
+    133
+   ],
+   [
+    43156,
+    146
+   ],
+   [
+    43302,
+    137
+   ],
+   [
+    43611,
+    129
+   ],
+   [
+    43740,
+    152
+   ],
+   [
+    44210,
+    149
+   ],
+   [
+    44473,
+    153
+   ],
+   [
+    44626,
+    123
+   ],
+   [
+    44968,
+    132
+   ],
+   [
+    45100,
+    157
+   ],
+   [
+    45256,
+    126
+   ],
+   [
+    45382,
+    166
+   ],
+   [
+    45808,
+    567
+   ],
+   [
+    46375,
+    181
+   ],
+   [
+    55505,
+    142
+   ]
+  ],
+  "etapes": {
+   "polices": {
+    "pas": 1,
+    "ms": 5,
+    "pire": 5
+   },
+   "piste": {
+    "pas": 107,
+    "ms": 4034,
+    "pire": 162
+   },
+   "depart": {
+    "pas": 1,
+    "ms": 2,
+    "pire": 2
+   },
+   "caisse": {
+    "pas": 1,
+    "ms": 209,
+    "pire": 209
+   },
+   "textures": {
+    "pas": 3,
+    "ms": 83,
+    "pire": 51
+   },
+   "atelier": {
+    "pas": 21,
+    "ms": 1408,
+    "pire": 195
+   },
+   "richesse": {
+    "pas": 15,
+    "ms": 932,
+    "pire": 198
+   },
+   "gomme": {
+    "pas": 17,
+    "ms": 564,
+    "pire": 43
+   },
+   "garage": {
+    "pas": 1,
+    "ms": 345,
+    "pire": 345
+   },
+   "menu-pret": {
+    "pas": 1,
+    "ms": 28,
+    "pire": 28
+   }
+  },
+  "lancement": {
+   "f": "cashcar-lancement-1",
+   "v": "LOCALE",
+   "d": 1797378096352,
+   "app": 0,
+   "q": "?tel=1&palier=2&colonne=0&garde=1&introapres=1",
+   "j": {
+    "etapes": 27.8,
+    "lier": 45.8,
+    "pret": 45.8,
+    "film": 46.8,
+    "boule": 53.7,
+    "menu": 58.9
+   },
+   "cache": [],
+   "cacheS": 0,
+   "dernier": "menu",
+   "avant": {
+    "f": "cashcar-lancement-1",
+    "v": "LOCALE",
+    "d": 1797377678110,
+    "app": 0,
+    "q": "?tel=1&palier=2&colonne=0&garde=1&introapres=1",
+    "j": {
+     "etapes": 26.7,
+     "lier": 41.6,
+     "pret": 41.7,
+     "film": 42.6,
+     "boule": 50.6,
+     "menu": 56.4
+    },
+    "cache": [],
+    "cacheS": 0,
+    "dernier": "menu",
+    "cacheDebut": 0,
+    "maj": 56.4,
+    "lib": {
+     "chauffe-intro": 16.9,
+     "etapes": 26.7,
+     "lier": 41.6,
+     "chauffe": 41.6
+    },
+    "retenu": [
+     "chauffe-intro",
+     "etapes",
+     "lier",
+     "tôles"
+    ],
+    "attend": null,
+    "etat": {
+     "th": null,
+     "eco": null,
+     "br": null,
+     "bat": null
+    },
+    "nTrous": 60,
+    "trousS": 10.3,
+    "trous": [
+     {
+      "t": 26,
+      "d": 759,
+      "js": "tâche longue 566 + image loop 514",
+      "gl": "getProgramParameter 53",
+      "fil": "bloqué",
+      "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < index.html?tel=1&palier=2&colonne=0&garde=1&intr"
+     },
+     {
+      "t": 41.6,
+      "d": 552,
+      "js": "tâche longue 501 + minuteur introPoll 501",
+      "gl": "-",
+      "fil": "bloqué",
+      "pile": ""
+     },
+     {
+      "t": 25.5,
+      "d": 412,
+      "js": "tâche longue 322 + étape garage 321",
+      "gl": "-",
+      "fil": "bloqué",
+      "pile": ""
+     },
+     {
+      "t": 31,
+      "d": 357,
+      "js": "tâche longue 299 + image loop 199",
+      "gl": "texImage2D 9",
+      "fil": "bloqué",
+      "pile": "texImage2D (three.min.js:6:305220) < J (three.min.js:6:315196) < ps.setupRenderTarget (three.min.js:6:319900) < ws.setRe"
+     },
+     {
+      "t": 29.8,
+      "d": 223,
+      "js": "tâche longue 117 + tâche longue 96",
+      "gl": "getProgramParameter 59",
+      "fil": "bloqué",
+      "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < index.html?tel=1&palier=2&colonne=0&garde=1&intr"
+     }
+    ],
+    "pret": {
+     "manque": "tôles",
+     "joue": 1,
+     "plafond": 30,
+     "vu": 41.7,
+     "programmes": 91,
+     "guichet": "91 programmes · liés 36 · lus 36 · 2 en vol · 352 ms par programme · questions 39 (pire 91 ms) · pire lecture 40 ms · forcées 0 (pire 0 ms)",
+     "qui": "nés 91 (three 91) · envoyés à la puce 36 · prêts 36 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 49, passes 12, menu 11, fruits 7, nuages 6, dessin 4, compile 2"
+    },
+    "menu": {
+     "programmes": 91,
+     "guichet": "91 programmes · liés 36 · lus 36 · 2 en vol · 352 ms par programme · questions 39 (pire 91 ms) · pire lecture 40 ms · forcées 0 (pire 0 ms)",
+     "qui": "nés 91 (three 91) · envoyés à la puce 36 · prêts 36 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 49, passes 12, menu 11, fruits 7, nuages 6, dessin 4, compile 2"
+    },
+    "tFin": 56395.799999952316
+   },
+   "cacheDebut": 0,
+   "maj": 58.9,
+   "lib": {
+    "chauffe-intro": 18.1,
+    "etapes": 27.8,
+    "lier": 45.8,
+    "chauffe": 45.8
+   },
+   "retenu": [
+    "chauffe-intro",
+    "etapes",
+    "lier",
+    "tôles"
+   ],
+   "attend": null,
+   "etat": {
+    "th": null,
+    "eco": null,
+    "br": null,
+    "bat": null
+   },
+   "nTrous": 60,
+   "trousS": 9.2,
+   "trous": [
+    {
+     "t": 45.8,
+     "d": 567,
+     "js": "minuteur introPoll 500 + tâche longue 499",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    },
+    {
+     "t": 42,
+     "d": 305,
+     "js": "tâche longue 290 + image loop 239",
+     "gl": "getProgramParameter 30",
+     "fil": "bloqué",
+     "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+    },
+    {
+     "t": 35.7,
+     "d": 206,
+     "js": "tâche longue 123 + tâche longue 69",
+     "gl": "getProgramParameter 35",
+     "fil": "bloqué",
+     "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < index.html?tel=1&palier=2&colonne=0&garde=1&intr"
+    },
+    {
+     "t": 39,
+     "d": 201,
+     "js": "tâche longue 123 + tâche longue 96",
+     "gl": "getProgramParameter 57",
+     "fil": "bloqué",
+     "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < index.html?tel=1&palier=2&colonne=0&garde=1&intr"
+    },
+    {
+     "t": 41,
+     "d": 198,
+     "js": "tâche longue 139 + tâche longue 68",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    }
+   ],
+   "pret": {
+    "manque": "tôles",
+    "joue": 1,
+    "plafond": 30,
+    "vu": 45.8,
+    "programmes": 100,
+    "guichet": "100 programmes · liés 45 · lus 45 · 2 en vol · 346 ms par programme · questions 45 (pire 68 ms) · pire lecture 45 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 100 (three 100) · envoyés à la puce 45 · prêts 45 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4"
+   },
+   "menu": {
+    "programmes": 100,
+    "guichet": "100 programmes · liés 45 · lus 45 · 2 en vol · 346 ms par programme · questions 45 (pire 68 ms) · pire lecture 45 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 100 (three 100) · envoyés à la puce 45 · prêts 45 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4"
+   },
+   "tFin": 58920.10000014305
+  }
+ },
+ "h2-ap-l350-2": {
+  "resume": {
+   "film_s": 45.8,
+   "boule_s": 52.8,
+   "menu_s": 58.1,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 10697,
+   "pireGel": {
+    "serpent": 10697,
+    "film": 79,
+    "boule": 149,
+    "menu": 346
+   },
+   "ips": {
+    "serpent": 7.5,
+    "film": 36.4,
+    "boule": 38.8,
+    "menu": 11.9
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 120,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 66,
+   "bloque_s": 2.2,
+   "par": {
+    "COMPLETION_STATUS": 534,
+    "uniformes": 1710
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 37,
+    "avantBoule": 37,
+    "avantMenu": 39,
+    "fin": 59
+   },
+   "vrai": {
+    "etapes_s": 30.2,
+    "lier_s": 44.8,
+    "pret_s": 44.8,
+    "plafond": "tôles",
+    "programmesPret": 92,
+    "etapes": 178,
+    "dense": {
+     "images": 132,
+     "pas": 0,
+     "toles": 83,
+     "ms": 2762
+    },
+    "guetFin_s": 47.1,
+    "trousSerpent": 85,
+    "pireTrouSerpent_ms": 10697,
+    "trous250": 6,
+    "pires": [
+     "29.4 s : 798 ms · JS tâche longue 512 + image loop 460 · GL getProgramParameter 126 · fil bloqué",
+     "44.8 s : 674 ms · JS minuteur introPoll 616 + tâche longue 615 · GL - · fil bloqué",
+     "28.9 s : 444 ms · JS tâche longue 366 + image loop 365 · GL - · fil bloqué",
+     "34.5 s : 360 ms · JS tâche longue 350 + image loop 299 · GL getProgramParameter 30 · fil bloqué",
+     "30.8 s : 280 ms · JS tâche longue 228 + image loop 178 · GL getProgramParameter 115 · fil bloqué",
+     "25.7 s : 251 ms · JS tâche longue 140 + image loop 139 · GL - · fil libre"
+    ],
+    "gels": [
+     [
+      14.4,
+      10.7
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 50,
+    "megapixels": 5.57,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      38,
+      4.504773499999999
+     ],
+     "boule": [
+      1,
+      0.000064
+     ],
+     "menu": [
+      2,
+      1.0532496
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 15,
+    "putMpx": 0.26,
+    "putMs": 11,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 10,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      12.5
+     ],
+     "serpent": [
+      11,
+      0.17097200000000004,
+      7.000000238418579
+     ],
+     "boule": [
+      1,
+      0.065536,
+      1
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   },
+   "hz": 60,
+   "pcRef_ms": 263.5
+  },
+  "pcRef_ms": 263.5,
+  "hz": 60,
+  "notes": [
+   "13.8 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "14.4 gel | 10.7 s",
+   "44.8 chargement | mode 1 · PLAFOND 30 s, manque « tôles » · prêt en 44.8 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 178 · libérés : chauffe-intro 19.8, etapes 30.2, lier 44.8 · programmes 92 · dense 132 im, 0 pas, 83 tôles, 2762 ms",
+   "44.8 programmes | prêt · nés 92 (three 92) · envoyés à la puce 37 · prêts 37 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, fruits 7, nuages 6, dessin 4, compile 2",
+   "57.7 chargement2 | film parti à 45.9 s · restait rien · tout prêt 45.9 · boule prête 52.9, toucher 53.5 · images 443 : >20 ms 324 (noir 21), >34 ms 55 (noir 2), pire 149 · éco ?, thermique ?, branché ? · tranches 4 ms : 0 pire 41, noir 0, sautées 93"
+  ],
+  "serpent": [
+   "29.4 s : 798 ms · JS tâche longue 512 + image loop 460 · GL getProgramParameter 126 · fil bloqué",
+   "44.8 s : 674 ms · JS minuteur introPoll 616 + tâche longue 615 · GL - · fil bloqué",
+   "28.9 s : 444 ms · JS tâche longue 366 + image loop 365 · GL - · fil bloqué",
+   "34.5 s : 360 ms · JS tâche longue 350 + image loop 299 · GL getProgramParameter 30 · fil bloqué",
+   "30.8 s : 280 ms · JS tâche longue 228 + image loop 178 · GL getProgramParameter 115 · fil bloqué",
+   "25.7 s : 251 ms · JS tâche longue 140 + image loop 139 · GL - · fil libre",
+   "42.9 s : 226 ms · JS tâche longue 212 + image loop 112 · GL getProgramParameter 81 · fil bloqué",
+   "35.5 s : 222 ms · JS tâche longue 184 + tâche longue 95 · GL texImage2D 13 · fil bloqué"
+  ],
+  "serpentTous": [
+   [
+    25524,
+    157,
+    "tâche longue 175 + étape atelier 174",
+    "-"
+   ],
+   [
+    25681,
+    251,
+    "tâche longue 140 + image loop 139",
+    "-"
+   ],
+   [
+    26354,
+    149,
+    "image loop 132 + tâche longue 132",
+    "-"
+   ],
+   [
+    26544,
+    177,
+    "tâche longue 142 + image loop 142",
+    "-"
+   ],
+   [
+    26720,
+    136,
+    "tâche longue 126 + image loop 125",
+    "-"
+   ],
+   [
+    27292,
+    131,
+    "tâche longue 118 + étape richesse 118",
+    "-"
+   ],
+   [
+    27423,
+    201,
+    "tâche longue 186 + étape richesse 185",
+    "-"
+   ],
+   [
+    28905,
+    444,
+    "tâche longue 366 + image loop 365",
+    "-"
+   ],
+   [
+    29390,
+    798,
+    "tâche longue 512 + image loop 460",
+    "getProgramParameter 126"
+   ],
+   [
+    30252,
+    145,
+    "tâche longue 79 + tâche longue 50",
+    "-"
+   ],
+   [
+    30397,
+    125,
+    "tâche longue 85",
+    "-"
+   ],
+   [
+    30604,
+    152,
+    "tâche longue 142 + image loop 91",
+    "-"
+   ],
+   [
+    30757,
+    280,
+    "tâche longue 228 + image loop 178",
+    "getProgramParameter 115"
+   ],
+   [
+    32878,
+    161,
+    "tâche longue 133 + image loop 132",
+    "getProgramParameter 30"
+   ],
+   [
+    33102,
+    123,
+    "tâche longue 80 + tâche longue 57",
+    "-"
+   ],
+   [
+    34370,
+    127,
+    "tâche longue 79 + tâche longue 79",
+    "getProgramParameter 30"
+   ],
+   [
+    34496,
+    360,
+    "tâche longue 350 + image loop 299",
+    "getProgramParameter 30"
+   ],
+   [
+    34856,
+    144,
+    "tâche longue 350 + tâche longue 133",
+    "-"
+   ],
+   [
+    35467,
+    222,
+    "tâche longue 184 + tâche longue 95",
+    "texImage2D 13"
+   ],
+   [
+    35784,
+    131,
+    "tâche longue 125 + tâche longue 84",
+    "-"
+   ],
+   [
+    35915,
+    150,
+    "tâche longue 125 + tâche longue 83",
+    "getProgramParameter 30"
+   ],
+   [
+    36066,
+    120,
+    "tâche longue 109 + tâche longue 59",
+    "getProgramParameter 30"
+   ],
+   [
+    36285,
+    130,
+    "tâche longue 83 + tâche longue 81",
+    "-"
+   ],
+   [
+    36414,
+    147,
+    "tâche longue 123",
+    "-"
+   ],
+   [
+    37043,
+    150,
+    "tâche longue 129",
+    "-"
+   ],
+   [
+    37374,
+    129,
+    "tâche longue 123 + tâche longue 82",
+    "-"
+   ],
+   [
+    37503,
+    135,
+    "tâche longue 123 + tâche longue 81",
+    "-"
+   ],
+   [
+    37800,
+    130,
+    "tâche longue 82 + image loop 65",
+    "-"
+   ],
+   [
+    37930,
+    137,
+    "tâche longue 127",
+    "-"
+   ],
+   [
+    38286,
+    133,
+    "tâche longue 121",
+    "-"
+   ],
+   [
+    38419,
+    154,
+    "tâche longue 121 + tâche longue 113",
+    "getProgramParameter 30"
+   ],
+   [
+    38573,
+    170,
+    "tâche longue 126",
+    "getProgramParameter 30"
+   ],
+   [
+    38833,
+    132,
+    "tâche longue 124 + tâche longue 83",
+    "-"
+   ],
+   [
+    38966,
+    136,
+    "tâche longue 124 + tâche longue 83",
+    "-"
+   ],
+   [
+    39101,
+    203,
+    "tâche longue 124 + tâche longue 71",
+    "getProgramParameter 39"
+   ],
+   [
+    39393,
+    141,
+    "tâche longue 134 + tâche longue 66",
+    "-"
+   ],
+   [
+    39534,
+    122,
+    "tâche longue 134 + tâche longue 82",
+    "-"
+   ],
+   [
+    39656,
+    153,
+    "tâche longue 126",
+    "-"
+   ],
+   [
+    39901,
+    127,
+    "tâche longue 84 + tâche longue 83",
+    "-"
+   ],
+   [
+    40391,
+    149,
+    "tâche longue 129",
+    "-"
+   ],
+   [
+    40648,
+    135,
+    "tâche longue 129 + tâche longue 82",
+    "-"
+   ],
+   [
+    40783,
+    139,
+    "tâche longue 129 + tâche longue 82",
+    "-"
+   ],
+   [
+    41200,
+    170,
+    "tâche longue 133 + tâche longue 85",
+    "-"
+   ],
+   [
+    41370,
+    123,
+    "tâche longue 84",
+    "-"
+   ],
+   [
+    41493,
+    169,
+    "tâche longue 129",
+    "-"
+   ],
+   [
+    42035,
+    152,
+    "tâche longue 129 + tâche longue 81",
+    "-"
+   ],
+   [
+    42304,
+    146,
+    "tâche longue 133 + tâche longue 108",
+    "-"
+   ],
+   [
+    42450,
+    133,
+    "tâche longue 133 + tâche longue 82",
+    "-"
+   ],
+   [
+    42583,
+    127,
+    "tâche longue 88 + image loop 65",
+    "getProgramParameter 30"
+   ],
+   [
+    42800,
+    127,
+    "tâche longue 89 + tâche longue 83",
+    "-"
+   ],
+   [
+    42927,
+    226,
+    "tâche longue 212 + image loop 112",
+    "getProgramParameter 81"
+   ],
+   [
+    43261,
+    155,
+    "tâche longue 126 + tâche longue 83",
+    "-"
+   ],
+   [
+    43483,
+    133,
+    "tâche longue 65 + image loop 65",
+    "getProgramParameter 30"
+   ],
+   [
+    43616,
+    168,
+    "tâche longue 136",
+    "-"
+   ],
+   [
+    43891,
+    159,
+    "tâche longue 127 + tâche longue 87",
+    "-"
+   ],
+   [
+    44050,
+    129,
+    "tâche longue 83",
+    "-"
+   ],
+   [
+    44378,
+    140,
+    "tâche longue 88 + image loop 65",
+    "-"
+   ],
+   [
+    44519,
+    164,
+    "tâche longue 133",
+    "-"
+   ],
+   [
+    44752,
+    674,
+    "minuteur introPoll 616 + tâche longue 615",
+    "-"
+   ],
+   [
+    45427,
+    170,
+    "minuteur introPoll 616 + tâche longue 615",
+    "-"
+   ]
+  ],
+  "serpentComplet": 0,
+  "trousBanc": [
+   [
+    307,
+    175
+   ],
+   [
+    482,
+    175
+   ],
+   [
+    863,
+    1285
+   ],
+   [
+    2148,
+    123
+   ],
+   [
+    2270,
+    801
+   ],
+   [
+    3072,
+    631
+   ],
+   [
+    3702,
+    10697
+   ],
+   [
+    14399,
+    825
+   ],
+   [
+    15224,
+    166
+   ],
+   [
+    15389,
+    234
+   ],
+   [
+    15624,
+    235
+   ],
+   [
+    15859,
+    176
+   ],
+   [
+    16034,
+    180
+   ],
+   [
+    16566,
+    163
+   ],
+   [
+    16810,
+    146
+   ],
+   [
+    17216,
+    158
+   ],
+   [
+    17736,
+    136
+   ],
+   [
+    19000,
+    261
+   ],
+   [
+    19320,
+    230
+   ],
+   [
+    20720,
+    153
+   ],
+   [
+    23105,
+    160
+   ],
+   [
+    23356,
+    235
+   ],
+   [
+    23591,
+    133
+   ],
+   [
+    24167,
+    223
+   ],
+   [
+    25140,
+    189
+   ],
+   [
+    25330,
+    194
+   ],
+   [
+    25524,
+    157
+   ],
+   [
+    25681,
+    251
+   ],
+   [
+    26354,
+    149
+   ],
+   [
+    26544,
+    177
+   ],
+   [
+    26720,
+    136
+   ],
+   [
+    27292,
+    131
+   ],
+   [
+    27423,
+    201
+   ],
+   [
+    28905,
+    444
+   ],
+   [
+    29390,
+    798
+   ],
+   [
+    30252,
+    145
+   ],
+   [
+    30397,
+    125
+   ],
+   [
+    30604,
+    152
+   ],
+   [
+    30757,
+    280
+   ],
+   [
+    32878,
+    161
+   ],
+   [
+    33102,
+    123
+   ],
+   [
+    34370,
+    127
+   ],
+   [
+    34496,
+    360
+   ],
+   [
+    34856,
+    144
+   ],
+   [
+    35467,
+    222
+   ],
+   [
+    35784,
+    131
+   ],
+   [
+    35915,
+    150
+   ],
+   [
+    36285,
+    130
+   ],
+   [
+    36414,
+    147
+   ],
+   [
+    37043,
+    150
+   ],
+   [
+    37374,
+    129
+   ],
+   [
+    37503,
+    135
+   ],
+   [
+    37800,
+    130
+   ],
+   [
+    37930,
+    137
+   ],
+   [
+    38286,
+    133
+   ],
+   [
+    38419,
+    154
+   ],
+   [
+    38573,
+    170
+   ],
+   [
+    38833,
+    132
+   ],
+   [
+    38966,
+    136
+   ],
+   [
+    39101,
+    203
+   ],
+   [
+    39393,
+    141
+   ],
+   [
+    39534,
+    122
+   ],
+   [
+    39656,
+    153
+   ],
+   [
+    39901,
+    127
+   ],
+   [
+    40391,
+    149
+   ],
+   [
+    40648,
+    135
+   ],
+   [
+    40783,
+    139
+   ],
+   [
+    41200,
+    170
+   ],
+   [
+    41370,
+    123
+   ],
+   [
+    41493,
+    169
+   ],
+   [
+    42035,
+    152
+   ],
+   [
+    42304,
+    146
+   ],
+   [
+    42450,
+    133
+   ],
+   [
+    42583,
+    127
+   ],
+   [
+    42800,
+    127
+   ],
+   [
+    42927,
+    226
+   ],
+   [
+    43261,
+    155
+   ],
+   [
+    43483,
+    133
+   ],
+   [
+    43616,
+    168
+   ],
+   [
+    43891,
+    159
+   ],
+   [
+    44050,
+    129
+   ],
+   [
+    44378,
+    140
+   ],
+   [
+    44519,
+    164
+   ],
+   [
+    44752,
+    674
+   ],
+   [
+    45427,
+    170
+   ],
+   [
+    54980,
+    149
+   ],
+   [
+    57805,
+    346
+   ]
+  ],
+  "etapes": {
+   "polices": {
+    "pas": 1,
+    "ms": 4,
+    "pire": 4
+   },
+   "piste": {
+    "pas": 114,
+    "ms": 4392,
+    "pire": 195
+   },
+   "depart": {
+    "pas": 1,
+    "ms": 3,
+    "pire": 3
+   },
+   "caisse": {
+    "pas": 1,
+    "ms": 200,
+    "pire": 200
+   },
+   "textures": {
+    "pas": 3,
+    "ms": 92,
+    "pire": 57
+   },
+   "atelier": {
+    "pas": 21,
+    "ms": 1439,
+    "pire": 174
+   },
+   "richesse": {
+    "pas": 18,
+    "ms": 1107,
+    "pire": 185
+   },
+   "gomme": {
+    "pas": 17,
+    "ms": 582,
+    "pire": 66
+   },
+   "garage": {
+    "pas": 1,
+    "ms": 365,
+    "pire": 365
+   },
+   "menu-pret": {
+    "pas": 1,
+    "ms": 26,
+    "pire": 26
+   }
+  },
+  "lancement": {
+   "f": "cashcar-lancement-1",
+   "v": "LOCALE",
+   "d": 1797378241007,
+   "app": 0,
+   "q": "?tel=1&palier=2&colonne=0&garde=1&introapres=1",
+   "j": {
+    "etapes": 30.2,
+    "lier": 44.8,
+    "pret": 44.8,
+    "film": 45.9,
+    "boule": 52.9,
+    "menu": 57.7
+   },
+   "cache": [],
+   "cacheS": 0,
+   "dernier": "menu",
+   "avant": {
+    "f": "cashcar-lancement-1",
+    "v": "LOCALE",
+    "d": 1797378096352,
+    "app": 0,
+    "q": "?tel=1&palier=2&colonne=0&garde=1&introapres=1",
+    "j": {
+     "etapes": 27.8,
+     "lier": 45.8,
+     "pret": 45.8,
+     "film": 46.8,
+     "boule": 53.7,
+     "menu": 58.9
+    },
+    "cache": [],
+    "cacheS": 0,
+    "dernier": "menu",
+    "cacheDebut": 0,
+    "maj": 58.9,
+    "lib": {
+     "chauffe-intro": 18.1,
+     "etapes": 27.8,
+     "lier": 45.8,
+     "chauffe": 45.8
+    },
+    "retenu": [
+     "chauffe-intro",
+     "etapes",
+     "lier",
+     "tôles"
+    ],
+    "attend": null,
+    "etat": {
+     "th": null,
+     "eco": null,
+     "br": null,
+     "bat": null
+    },
+    "nTrous": 60,
+    "trousS": 9.2,
+    "trous": [
+     {
+      "t": 45.8,
+      "d": 567,
+      "js": "minuteur introPoll 500 + tâche longue 499",
+      "gl": "-",
+      "fil": "bloqué",
+      "pile": ""
+     },
+     {
+      "t": 42,
+      "d": 305,
+      "js": "tâche longue 290 + image loop 239",
+      "gl": "getProgramParameter 30",
+      "fil": "bloqué",
+      "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+     },
+     {
+      "t": 35.7,
+      "d": 206,
+      "js": "tâche longue 123 + tâche longue 69",
+      "gl": "getProgramParameter 35",
+      "fil": "bloqué",
+      "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < index.html?tel=1&palier=2&colonne=0&garde=1&intr"
+     },
+     {
+      "t": 39,
+      "d": 201,
+      "js": "tâche longue 123 + tâche longue 96",
+      "gl": "getProgramParameter 57",
+      "fil": "bloqué",
+      "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < index.html?tel=1&palier=2&colonne=0&garde=1&intr"
+     },
+     {
+      "t": 41,
+      "d": 198,
+      "js": "tâche longue 139 + tâche longue 68",
+      "gl": "-",
+      "fil": "bloqué",
+      "pile": ""
+     }
+    ],
+    "pret": {
+     "manque": "tôles",
+     "joue": 1,
+     "plafond": 30,
+     "vu": 45.8,
+     "programmes": 100,
+     "guichet": "100 programmes · liés 45 · lus 45 · 2 en vol · 346 ms par programme · questions 45 (pire 68 ms) · pire lecture 45 ms · forcées 0 (pire 0 ms)",
+     "qui": "nés 100 (three 100) · envoyés à la puce 45 · prêts 45 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4"
+    },
+    "menu": {
+     "programmes": 100,
+     "guichet": "100 programmes · liés 45 · lus 45 · 2 en vol · 346 ms par programme · questions 45 (pire 68 ms) · pire lecture 45 ms · forcées 0 (pire 0 ms)",
+     "qui": "nés 100 (three 100) · envoyés à la puce 45 · prêts 45 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4"
+    },
+    "tFin": 58920.10000014305
+   },
+   "cacheDebut": 0,
+   "maj": 57.7,
+   "lib": {
+    "chauffe-intro": 19.8,
+    "etapes": 30.2,
+    "lier": 44.8,
+    "chauffe": 44.8
+   },
+   "retenu": [
+    "chauffe-intro",
+    "etapes",
+    "lier",
+    "tôles"
+   ],
+   "attend": null,
+   "etat": {
+    "th": null,
+    "eco": null,
+    "br": null,
+    "bat": null
+   },
+   "nTrous": 60,
+   "trousS": 10.8,
+   "trous": [
+    {
+     "t": 29.4,
+     "d": 798,
+     "js": "tâche longue 512 + image loop 460",
+     "gl": "getProgramParameter 126",
+     "fil": "bloqué",
+     "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < index.html?tel=1&palier=2&colonne=0&garde=1&intr"
+    },
+    {
+     "t": 44.8,
+     "d": 674,
+     "js": "minuteur introPoll 616 + tâche longue 615",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    },
+    {
+     "t": 28.9,
+     "d": 444,
+     "js": "tâche longue 366 + image loop 365",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    },
+    {
+     "t": 34.5,
+     "d": 360,
+     "js": "tâche longue 350 + image loop 299",
+     "gl": "getProgramParameter 30",
+     "fil": "bloqué",
+     "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+    },
+    {
+     "t": 30.8,
+     "d": 280,
+     "js": "tâche longue 228 + image loop 178",
+     "gl": "getProgramParameter 115",
+     "fil": "bloqué",
+     "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < loop (index.html?tel=1&palier=2&colonne=0&garde= < a.<computed> (inde"
+    }
+   ],
+   "pret": {
+    "manque": "tôles",
+    "joue": 1,
+    "plafond": 30,
+    "vu": 44.8,
+    "programmes": 92,
+    "guichet": "92 programmes · liés 37 · lus 37 · 2 en vol · 336 ms par programme · questions 37 (pire 126 ms) · pire lecture 42 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 92 (three 92) · envoyés à la puce 37 · prêts 37 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, fruits 7, nuages 6, dessin 4, compile 2"
+   },
+   "menu": {
+    "programmes": 92,
+    "guichet": "92 programmes · liés 37 · lus 37 · 2 en vol · 336 ms par programme · questions 37 (pire 126 ms) · pire lecture 42 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 92 (three 92) · envoyés à la puce 37 · prêts 37 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, fruits 7, nuages 6, dessin 4, compile 2"
+   },
+   "tFin": 57727.299999952316
+  }
+ },
+ "h2-ap-l350-3": {
+  "resume": {
+   "film_s": 48,
+   "boule_s": 55,
+   "menu_s": 60.4,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 10334,
+   "pireGel": {
+    "serpent": 10334,
+    "film": 234,
+    "boule": 100,
+    "menu": 218
+   },
+   "ips": {
+    "serpent": 7.6,
+    "film": 32.4,
+    "boule": 41.1,
+    "menu": 16.8
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 46,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 65,
+   "bloque_s": 1.9,
+   "par": {
+    "COMPLETION_STATUS": 244,
+    "uniformes": 1680
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 44,
+    "avantBoule": 44,
+    "avantMenu": 44,
+    "fin": 58
+   },
+   "vrai": {
+    "etapes_s": 29.8,
+    "lier_s": null,
+    "pret_s": 47,
+    "plafond": "lier",
+    "programmesPret": 99,
+    "etapes": 177,
+    "dense": {
+     "images": 162,
+     "pas": 0,
+     "toles": 105,
+     "ms": 3236
+    },
+    "guetFin_s": 49.4,
+    "trousSerpent": 95,
+    "pireTrouSerpent_ms": 10334,
+    "trous250": 5,
+    "pires": [
+     "29.0 s : 804 ms · JS tâche longue 609 + image loop 557 · GL getProgramParameter 31 · fil bloqué",
+     "46.9 s : 687 ms · JS minuteur introPoll 594 + tâche longue 594 · GL getProgramParameter 30 · fil bloqué",
+     "44.6 s : 428 ms · JS tâche longue 409 + image loop 308 · GL - · fil bloqué",
+     "33.9 s : 378 ms · JS tâche longue 367 + image loop 316 · GL getProgramParameter 30 · fil bloqué",
+     "47.6 s : 277 ms · JS minuteur introPoll 594 + tâche longue 594 · GL getProgramParameter 30 · fil bloqué",
+     "48.3 s : 234 ms · JS tâche longue 98 + tâche longue 81 · GL getProgramParameter 36 · fil libre"
+    ],
+    "gels": [
+     [
+      13.9,
+      10.3
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 50,
+    "megapixels": 5.57,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      39,
+      4.504837499999999
+     ],
+     "menu": [
+      2,
+      1.0532496
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 15,
+    "putMpx": 0.26,
+    "putMs": 11,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 11,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      13.300000190734863
+     ],
+     "serpent": [
+      12,
+      0.23650800000000005,
+      8.300000190734863
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   },
+   "hz": 60,
+   "pcRef_ms": 268.8
+  },
+  "pcRef_ms": 268.8,
+  "hz": 60,
+  "notes": [
+   "13.2 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "13.9 gel | 10.3 s",
+   "47.0 chargement | mode 1 · PLAFOND 30 s, manque « lier » · prêt en 47 s : lier 0 ms, chauffe 10 ms, photos 3 restantes, étapes 177 · libérés : chauffe-intro 19.2, etapes 29.8 · programmes 99 · dense 162 im, 0 pas, 105 tôles, 3236 ms",
+   "47.0 programmes | prêt · nés 99 (three 99) · envoyés à la puce 42 · prêts 40 · en file 57 (rang 0 : 2, course : 55, reste : 0) · par demandeur : caché 49, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4",
+   "60.4 chargement2 | film parti à 48.1 s · restait depart-avance · tout prêt 51.2 · boule prête 55.1, toucher 56.2 · images 448 : >20 ms 324 (noir 11), >34 ms 68 (noir 7), pire 234 · éco ?, thermique ?, branché ? · gab menu"
+  ],
+  "serpent": [
+   "29.0 s : 804 ms · JS tâche longue 609 + image loop 557 · GL getProgramParameter 31 · fil bloqué",
+   "46.9 s : 687 ms · JS minuteur introPoll 594 + tâche longue 594 · GL getProgramParameter 30 · fil bloqué",
+   "44.6 s : 428 ms · JS tâche longue 409 + image loop 308 · GL - · fil bloqué",
+   "33.9 s : 378 ms · JS tâche longue 367 + image loop 316 · GL getProgramParameter 30 · fil bloqué",
+   "47.6 s : 277 ms · JS minuteur introPoll 594 + tâche longue 594 · GL getProgramParameter 30 · fil bloqué",
+   "48.3 s : 234 ms · JS tâche longue 98 + tâche longue 81 · GL getProgramParameter 36 · fil libre",
+   "45.1 s : 222 ms · JS tâche longue 409 + tâche longue 171 · GL getProgramParameter 42 · fil bloqué",
+   "38.5 s : 214 ms · JS tâche longue 127 + tâche longue 78 · GL getProgramParameter 46 · fil bloqué"
+  ],
+  "serpentTous": [
+   [
+    29023,
+    804,
+    "tâche longue 609 + image loop 557",
+    "getProgramParameter 31"
+   ],
+   [
+    29827,
+    131,
+    "tâche longue 122 + image loop 120",
+    "getProgramParameter 30"
+   ],
+   [
+    30140,
+    138,
+    "tâche longue 115 + tâche longue 79",
+    "getProgramParameter 21"
+   ],
+   [
+    30279,
+    166,
+    "tâche longue 146 + tâche longue 115",
+    "-"
+   ],
+   [
+    31227,
+    122,
+    "tâche longue 80 + tâche longue 79",
+    "-"
+   ],
+   [
+    32101,
+    139,
+    "tâche longue 89 + tâche longue 88",
+    "getProgramParameter 30"
+   ],
+   [
+    32330,
+    126,
+    "tâche longue 79",
+    "-"
+   ],
+   [
+    32915,
+    140,
+    "tâche longue 79 + tâche longue 63",
+    "getProgramParameter 30"
+   ],
+   [
+    33659,
+    192,
+    "tâche longue 153 + image loop 103",
+    "getProgramParameter 30"
+   ],
+   [
+    33851,
+    378,
+    "tâche longue 367 + image loop 316",
+    "getProgramParameter 30"
+   ],
+   [
+    34229,
+    151,
+    "tâche longue 367 + tâche longue 142",
+    "-"
+   ],
+   [
+    34485,
+    141,
+    "tâche longue 101 + tâche longue 80",
+    "getProgramParameter 30"
+   ],
+   [
+    34790,
+    203,
+    "tâche longue 188 + image loop 88",
+    "texImage2D 12"
+   ],
+   [
+    34993,
+    130,
+    "tâche longue 188 + tâche longue 79",
+    "-"
+   ],
+   [
+    35123,
+    175,
+    "tâche longue 132",
+    "-"
+   ],
+   [
+    35298,
+    173,
+    "tâche longue 133 + image loop 82",
+    "getProgramParameter 31"
+   ],
+   [
+    35471,
+    160,
+    "tâche longue 150",
+    "getProgramParameter 30"
+   ],
+   [
+    35723,
+    163,
+    "tâche longue 138 + tâche longue 81",
+    "-"
+   ],
+   [
+    35976,
+    133,
+    "tâche longue 127 + tâche longue 79",
+    "-"
+   ],
+   [
+    36393,
+    125,
+    "tâche longue 79 + tâche longue 62",
+    "-"
+   ],
+   [
+    36518,
+    138,
+    "tâche longue 133",
+    "-"
+   ],
+   [
+    36829,
+    154,
+    "tâche longue 130 + tâche longue 79",
+    "-"
+   ],
+   [
+    37310,
+    125,
+    "tâche longue 79 + tâche longue 78",
+    "-"
+   ],
+   [
+    37434,
+    178,
+    "tâche longue 137",
+    "-"
+   ],
+   [
+    37711,
+    131,
+    "tâche longue 124 + tâche longue 84",
+    "-"
+   ],
+   [
+    37842,
+    122,
+    "tâche longue 124 + tâche longue 79",
+    "getProgramParameter 30"
+   ],
+   [
+    37964,
+    161,
+    "tâche longue 126 + image loop 75",
+    "getProgramParameter 30"
+   ],
+   [
+    38125,
+    120,
+    "tâche longue 81",
+    "-"
+   ],
+   [
+    38245,
+    133,
+    "tâche longue 127",
+    "-"
+   ],
+   [
+    38378,
+    141,
+    "tâche longue 127 + tâche longue 79",
+    "-"
+   ],
+   [
+    38519,
+    214,
+    "tâche longue 127 + tâche longue 78",
+    "getProgramParameter 46"
+   ],
+   [
+    38810,
+    173,
+    "tâche longue 130 + tâche longue 70",
+    "-"
+   ],
+   [
+    39082,
+    140,
+    "tâche longue 129 + tâche longue 80",
+    "-"
+   ],
+   [
+    40066,
+    143,
+    "tâche longue 130",
+    "getProgramParameter 30"
+   ],
+   [
+    40316,
+    152,
+    "tâche longue 127 + tâche longue 80",
+    "-"
+   ],
+   [
+    40641,
+    157,
+    "tâche longue 120 + tâche longue 80",
+    "-"
+   ],
+   [
+    41192,
+    149,
+    "tâche longue 104 + image loop 103",
+    "getProgramParameter 30"
+   ],
+   [
+    41529,
+    159,
+    "tâche longue 130 + tâche longue 80",
+    "-"
+   ],
+   [
+    41860,
+    166,
+    "tâche longue 129 + tâche longue 79",
+    "-"
+   ],
+   [
+    42428,
+    136,
+    "tâche longue 117 + image loop 67",
+    "getProgramParameter 30"
+   ],
+   [
+    42779,
+    166,
+    "tâche longue 130",
+    "-"
+   ],
+   [
+    42944,
+    126,
+    "tâche longue 80",
+    "-"
+   ],
+   [
+    43559,
+    135,
+    "tâche longue 80",
+    "getProgramParameter 30"
+   ],
+   [
+    43694,
+    144,
+    "tâche longue 132",
+    "-"
+   ],
+   [
+    43925,
+    124,
+    "tâche longue 81 + tâche longue 80",
+    "-"
+   ],
+   [
+    44049,
+    146,
+    "tâche longue 133",
+    "-"
+   ],
+   [
+    44195,
+    125,
+    "tâche longue 133 + tâche longue 81",
+    "-"
+   ],
+   [
+    44638,
+    428,
+    "tâche longue 409 + image loop 308",
+    "-"
+   ],
+   [
+    45066,
+    222,
+    "tâche longue 409 + tâche longue 171",
+    "getProgramParameter 42"
+   ],
+   [
+    45288,
+    137,
+    "tâche longue 84",
+    "getProgramParameter 30"
+   ],
+   [
+    45424,
+    187,
+    "tâche longue 132",
+    "-"
+   ],
+   [
+    45711,
+    148,
+    "tâche longue 141 + tâche longue 85",
+    "-"
+   ],
+   [
+    45859,
+    128,
+    "tâche longue 141 + tâche longue 82",
+    "-"
+   ],
+   [
+    46238,
+    164,
+    "tâche longue 136",
+    "-"
+   ],
+   [
+    46494,
+    146,
+    "tâche longue 137 + tâche longue 84",
+    "-"
+   ],
+   [
+    46639,
+    125,
+    "tâche longue 137 + tâche longue 85",
+    "-"
+   ],
+   [
+    46943,
+    687,
+    "minuteur introPoll 594 + tâche longue 594",
+    "getProgramParameter 30"
+   ],
+   [
+    47629,
+    277,
+    "minuteur introPoll 594 + tâche longue 594",
+    "getProgramParameter 30"
+   ],
+   [
+    47907,
+    141,
+    "minuteur suite 135 + tâche longue 135",
+    "-"
+   ],
+   [
+    48250,
+    234,
+    "tâche longue 98 + tâche longue 81",
+    "getProgramParameter 36"
+   ]
+  ],
+  "serpentComplet": 0,
+  "trousBanc": [
+   [
+    325,
+    171
+   ],
+   [
+    496,
+    169
+   ],
+   [
+    858,
+    1226
+   ],
+   [
+    2151,
+    635
+   ],
+   [
+    2786,
+    178
+   ],
+   [
+    2963,
+    588
+   ],
+   [
+    3551,
+    10334
+   ],
+   [
+    13885,
+    758
+   ],
+   [
+    14643,
+    219
+   ],
+   [
+    14862,
+    175
+   ],
+   [
+    15037,
+    231
+   ],
+   [
+    15268,
+    150
+   ],
+   [
+    15417,
+    192
+   ],
+   [
+    15610,
+    131
+   ],
+   [
+    15829,
+    173
+   ],
+   [
+    16091,
+    145
+   ],
+   [
+    16499,
+    158
+   ],
+   [
+    16922,
+    121
+   ],
+   [
+    17243,
+    136
+   ],
+   [
+    18475,
+    261
+   ],
+   [
+    18804,
+    221
+   ],
+   [
+    20330,
+    188
+   ],
+   [
+    22720,
+    151
+   ],
+   [
+    22953,
+    214
+   ],
+   [
+    23166,
+    144
+   ],
+   [
+    23728,
+    242
+   ],
+   [
+    24487,
+    132
+   ],
+   [
+    24691,
+    181
+   ],
+   [
+    24872,
+    191
+   ],
+   [
+    25063,
+    287
+   ],
+   [
+    25988,
+    125
+   ],
+   [
+    26138,
+    184
+   ],
+   [
+    26322,
+    154
+   ],
+   [
+    26861,
+    131
+   ],
+   [
+    26992,
+    229
+   ],
+   [
+    28526,
+    455
+   ],
+   [
+    29023,
+    804
+   ],
+   [
+    29827,
+    131
+   ],
+   [
+    30140,
+    138
+   ],
+   [
+    30279,
+    166
+   ],
+   [
+    31227,
+    122
+   ],
+   [
+    32101,
+    139
+   ],
+   [
+    32330,
+    126
+   ],
+   [
+    32915,
+    140
+   ],
+   [
+    33659,
+    192
+   ],
+   [
+    33851,
+    378
+   ],
+   [
+    34229,
+    151
+   ],
+   [
+    34485,
+    141
+   ],
+   [
+    34790,
+    203
+   ],
+   [
+    34993,
+    130
+   ],
+   [
+    35123,
+    175
+   ],
+   [
+    35298,
+    173
+   ],
+   [
+    35471,
+    160
+   ],
+   [
+    35723,
+    163
+   ],
+   [
+    35976,
+    133
+   ],
+   [
+    36393,
+    125
+   ],
+   [
+    36518,
+    138
+   ],
+   [
+    36829,
+    154
+   ],
+   [
+    37310,
+    125
+   ],
+   [
+    37434,
+    178
+   ],
+   [
+    37711,
+    131
+   ],
+   [
+    37842,
+    122
+   ],
+   [
+    37964,
+    161
+   ],
+   [
+    38245,
+    133
+   ],
+   [
+    38378,
+    141
+   ],
+   [
+    38519,
+    214
+   ],
+   [
+    38810,
+    173
+   ],
+   [
+    39082,
+    140
+   ],
+   [
+    40066,
+    143
+   ],
+   [
+    40316,
+    152
+   ],
+   [
+    40641,
+    157
+   ],
+   [
+    41192,
+    149
+   ],
+   [
+    41529,
+    159
+   ],
+   [
+    41860,
+    166
+   ],
+   [
+    42428,
+    136
+   ],
+   [
+    42779,
+    166
+   ],
+   [
+    42944,
+    126
+   ],
+   [
+    43559,
+    135
+   ],
+   [
+    43694,
+    144
+   ],
+   [
+    43925,
+    124
+   ],
+   [
+    44049,
+    146
+   ],
+   [
+    44195,
+    125
+   ],
+   [
+    44638,
+    428
+   ],
+   [
+    45066,
+    222
+   ],
+   [
+    45288,
+    137
+   ],
+   [
+    45424,
+    187
+   ],
+   [
+    45711,
+    148
+   ],
+   [
+    45859,
+    128
+   ],
+   [
+    46238,
+    164
+   ],
+   [
+    46494,
+    146
+   ],
+   [
+    46639,
+    125
+   ],
+   [
+    46943,
+    687
+   ],
+   [
+    47629,
+    277
+   ],
+   [
+    47907,
+    141
+   ],
+   [
+    48250,
+    234
+   ]
+  ],
+  "etapes": {
+   "polices": {
+    "pas": 1,
+    "ms": 4,
+    "pire": 4
+   },
+   "piste": {
+    "pas": 112,
+    "ms": 4297,
+    "pire": 182
+   },
+   "depart": {
+    "pas": 1,
+    "ms": 2,
+    "pire": 2
+   },
+   "caisse": {
+    "pas": 1,
+    "ms": 195,
+    "pire": 195
+   },
+   "textures": {
+    "pas": 3,
+    "ms": 91,
+    "pire": 58
+   },
+   "atelier": {
+    "pas": 22,
+    "ms": 1511,
+    "pire": 218
+   },
+   "richesse": {
+    "pas": 18,
+    "ms": 1112,
+    "pire": 181
+   },
+   "gomme": {
+    "pas": 17,
+    "ms": 597,
+    "pire": 55
+   },
+   "garage": {
+    "pas": 1,
+    "ms": 360,
+    "pire": 360
+   },
+   "menu-pret": {
+    "pas": 1,
+    "ms": 26,
+    "pire": 26
+   }
+  },
+  "lancement": {
+   "f": "cashcar-lancement-1",
+   "v": "LOCALE",
+   "d": 1797378312688,
+   "app": 0,
+   "q": "?tel=1&palier=2&colonne=0&garde=1&introapres=1",
+   "j": {
+    "etapes": 29.8,
+    "pret": 47,
+    "film": 48.1,
+    "boule": 55.1,
+    "menu": 60.4
+   },
+   "cache": [],
+   "cacheS": 0,
+   "dernier": "menu",
+   "avant": {
+    "f": "cashcar-lancement-1",
+    "v": "LOCALE",
+    "d": 1797378241007,
+    "app": 0,
+    "q": "?tel=1&palier=2&colonne=0&garde=1&introapres=1",
+    "j": {
+     "etapes": 30.2,
+     "lier": 44.8,
+     "pret": 44.8,
+     "film": 45.9,
+     "boule": 52.9,
+     "menu": 57.7
+    },
+    "cache": [],
+    "cacheS": 0,
+    "dernier": "menu",
+    "cacheDebut": 0,
+    "maj": 57.7,
+    "lib": {
+     "chauffe-intro": 19.8,
+     "etapes": 30.2,
+     "lier": 44.8,
+     "chauffe": 44.8
+    },
+    "retenu": [
+     "chauffe-intro",
+     "etapes",
+     "lier",
+     "tôles"
+    ],
+    "attend": null,
+    "etat": {
+     "th": null,
+     "eco": null,
+     "br": null,
+     "bat": null
+    },
+    "nTrous": 60,
+    "trousS": 10.8,
+    "trous": [
+     {
+      "t": 29.4,
+      "d": 798,
+      "js": "tâche longue 512 + image loop 460",
+      "gl": "getProgramParameter 126",
+      "fil": "bloqué",
+      "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < index.html?tel=1&palier=2&colonne=0&garde=1&intr"
+     },
+     {
+      "t": 44.8,
+      "d": 674,
+      "js": "minuteur introPoll 616 + tâche longue 615",
+      "gl": "-",
+      "fil": "bloqué",
+      "pile": ""
+     },
+     {
+      "t": 28.9,
+      "d": 444,
+      "js": "tâche longue 366 + image loop 365",
+      "gl": "-",
+      "fil": "bloqué",
+      "pile": ""
+     },
+     {
+      "t": 34.5,
+      "d": 360,
+      "js": "tâche longue 350 + image loop 299",
+      "gl": "getProgramParameter 30",
+      "fil": "bloqué",
+      "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+     },
+     {
+      "t": 30.8,
+      "d": 280,
+      "js": "tâche longue 228 + image loop 178",
+      "gl": "getProgramParameter 115",
+      "fil": "bloqué",
+      "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < loop (index.html?tel=1&palier=2&colonne=0&garde= < a.<computed> (inde"
+     }
+    ],
+    "pret": {
+     "manque": "tôles",
+     "joue": 1,
+     "plafond": 30,
+     "vu": 44.8,
+     "programmes": 92,
+     "guichet": "92 programmes · liés 37 · lus 37 · 2 en vol · 336 ms par programme · questions 37 (pire 126 ms) · pire lecture 42 ms · forcées 0 (pire 0 ms)",
+     "qui": "nés 92 (three 92) · envoyés à la puce 37 · prêts 37 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, fruits 7, nuages 6, dessin 4, compile 2"
+    },
+    "menu": {
+     "programmes": 92,
+     "guichet": "92 programmes · liés 37 · lus 37 · 2 en vol · 336 ms par programme · questions 37 (pire 126 ms) · pire lecture 42 ms · forcées 0 (pire 0 ms)",
+     "qui": "nés 92 (three 92) · envoyés à la puce 37 · prêts 37 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 50, passes 12, menu 11, fruits 7, nuages 6, dessin 4, compile 2"
+    },
+    "tFin": 57727.299999952316
+   },
+   "cacheDebut": 0,
+   "maj": 60.4,
+   "lib": {
+    "chauffe-intro": 19.2,
+    "etapes": 29.8
+   },
+   "retenu": [
+    "chauffe-intro",
+    "etapes",
+    "lier"
+   ],
+   "attend": null,
+   "etat": {
+    "th": null,
+    "eco": null,
+    "br": null,
+    "bat": null
+   },
+   "nTrous": 60,
+   "trousS": 10.9,
+   "trous": [
+    {
+     "t": 29,
+     "d": 804,
+     "js": "tâche longue 609 + image loop 557",
+     "gl": "getProgramParameter 31",
+     "fil": "bloqué",
+     "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+    },
+    {
+     "t": 46.9,
+     "d": 687,
+     "js": "minuteur introPoll 594 + tâche longue 594",
+     "gl": "getProgramParameter 30",
+     "fil": "bloqué",
+     "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+    },
+    {
+     "t": 44.6,
+     "d": 428,
+     "js": "tâche longue 409 + image loop 308",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    },
+    {
+     "t": 33.9,
+     "d": 378,
+     "js": "tâche longue 367 + image loop 316",
+     "gl": "getProgramParameter 30",
+     "fil": "bloqué",
+     "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+    },
+    {
+     "t": 47.6,
+     "d": 277,
+     "js": "minuteur introPoll 594 + tâche longue 594",
+     "gl": "getProgramParameter 30",
+     "fil": "bloqué",
+     "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+    }
+   ],
+   "pret": {
+    "manque": "lier",
+    "joue": 1,
+    "plafond": 47,
+    "vu": 47,
+    "programmes": 99,
+    "guichet": "99 programmes · liés 40 · lus 40 · 2 en vol · 351 ms par programme · questions 42 (pire 46 ms) · pire lecture 42 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 99 (three 99) · envoyés à la puce 42 · prêts 40 · en file 57 (rang 0 : 2, course : 55, reste : 0) · par demandeur : caché 49, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4"
+   },
+   "menu": {
+    "programmes": 99,
+    "guichet": "99 programmes · liés 44 · lus 44 · 2 en vol · 400 ms par programme · questions 46 (pire 46 ms) · pire lecture 42 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 99 (three 99) · envoyés à la puce 44 · prêts 44 · en file 55 (rang 0 : 0, course : 55, reste : 0) · par demandeur : caché 49, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4"
+   },
+   "tFin": 60429.40000009537
+  }
+ },
+ "h2-ap-l350-4": {
+  "resume": {
+   "film_s": 48.1,
+   "boule_s": 55.1,
+   "menu_s": 60.4,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 11420,
+   "pireGel": {
+    "serpent": 11420,
+    "film": 181,
+    "boule": 101,
+    "menu": 153
+   },
+   "ips": {
+    "serpent": 7.1,
+    "film": 33.2,
+    "boule": 41.1,
+    "menu": 17.2
+   },
+   "filmGelsPlus150": 1,
+   "pireAppel_ms": 302,
+   "pireAppel": "COMPLETION_STATUS",
+   "appelsBloques": 66,
+   "bloque_s": 2.4,
+   "par": {
+    "uniformes": 1680,
+    "COMPLETION_STATUS": 688
+   },
+   "enVolMax": 2,
+   "programmes": {
+    "avantFilm": 44,
+    "avantBoule": 44,
+    "avantMenu": 46,
+    "fin": 58
+   },
+   "vrai": {
+    "etapes_s": 30.3,
+    "lier_s": null,
+    "pret_s": 47.1,
+    "plafond": "lier",
+    "programmesPret": 100,
+    "etapes": 175,
+    "dense": {
+     "images": 145,
+     "pas": 0,
+     "toles": 88,
+     "ms": 2721
+    },
+    "guetFin_s": 49.4,
+    "trousSerpent": 92,
+    "pireTrouSerpent_ms": 11420,
+    "trous250": 6,
+    "pires": [
+     "29.5 s : 812 ms · JS tâche longue 650 + image loop 598 · GL getProgramParameter 31 · fil bloqué",
+     "47.0 s : 711 ms · JS minuteur introPoll 545 + tâche longue 545 · GL - · fil bloqué",
+     "30.5 s : 657 ms · JS tâche longue 291 + image loop 240 · GL getProgramParameter 303 · fil bloqué",
+     "29.0 s : 459 ms · JS tâche longue 371 + image loop 370 · GL - · fil bloqué",
+     "34.5 s : 386 ms · JS tâche longue 374 + image loop 273 · GL texImage2D 10 · fil bloqué",
+     "45.0 s : 314 ms · JS image loop 294 + tâche longue 294 · GL getProgramParameter 30 · fil bloqué"
+    ],
+    "gels": [
+     [
+      14.3,
+      11.4
+     ]
+    ]
+   },
+   "cpu": 5,
+   "textures": {
+    "envois": 51,
+    "megapixels": 5.59,
+    "parPhase": {
+     "script": [
+      9,
+      0.016406999999999998
+     ],
+     "serpent": [
+      40,
+      4.5212214999999984
+     ],
+     "menu": [
+      2,
+      1.0532496
+     ]
+    }
+   },
+   "toiles2D": {
+    "put": 15,
+    "putMpx": 0.26,
+    "putMs": 12,
+    "get": 5,
+    "getMpx": 0,
+    "getMs": 12,
+    "parPhase": {
+     "script": [
+      8,
+      0.025344,
+      14.399999856948853
+     ],
+     "serpent": [
+      12,
+      0.23650800000000005,
+      9.600000619888306
+     ]
+    }
+   },
+   "contextesRefuses": 0,
+   "ctx": {
+    "perdu": 0,
+    "essais": 0,
+    "relance": {
+     "doux": true,
+     "relance": false,
+     "pertes": 0,
+     "depuis": null
+    },
+    "cale": false,
+    "notes": []
+   },
+   "hz": 60,
+   "pcRef_ms": 265.2
+  },
+  "pcRef_ms": 265.2,
+  "hz": 60,
+  "notes": [
+   "13.8 chargement | introapres 1 · TEL_NATIF 1 · ALLEGE 1 · Capacitor 0",
+   "14.3 gel | 11.4 s",
+   "47.1 chargement | mode 1 · PLAFOND 30 s, manque « lier » · prêt en 47.1 s : lier 0 ms, chauffe 10 ms, photos 3 restantes, étapes 175 · libérés : chauffe-intro 19.9, etapes 30.3 · programmes 100 · dense 145 im, 0 pas, 88 tôles, 2721 ms",
+   "47.1 programmes | prêt · nés 100 (three 100) · envoyés à la puce 42 · prêts 40 · en file 58 (rang 0 : 2, course : 56, reste : 0) · par demandeur : caché 50, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4",
+   "60.4 chargement2 | film parti à 48.1 s · restait depart-avance · tout prêt 51.7 · boule prête 55.1, toucher 56.2 · images 451 : >20 ms 319 (noir 12), >34 ms 60 (noir 9), pire 181 · éco ?, thermique ?, branché ? · gab menu"
+  ],
+  "serpent": [
+   "29.5 s : 812 ms · JS tâche longue 650 + image loop 598 · GL getProgramParameter 31 · fil bloqué",
+   "47.0 s : 711 ms · JS minuteur introPoll 545 + tâche longue 545 · GL - · fil bloqué",
+   "30.5 s : 657 ms · JS tâche longue 291 + image loop 240 · GL getProgramParameter 303 · fil bloqué",
+   "29.0 s : 459 ms · JS tâche longue 371 + image loop 370 · GL - · fil bloqué",
+   "34.5 s : 386 ms · JS tâche longue 374 + image loop 273 · GL texImage2D 10 · fil bloqué",
+   "45.0 s : 314 ms · JS image loop 294 + tâche longue 294 · GL getProgramParameter 30 · fil bloqué",
+   "47.7 s : 231 ms · JS minuteur introPoll 545 + tâche longue 545 · GL getProgramParameter 30 · fil bloqué",
+   "27.5 s : 200 ms · JS tâche longue 180 + image loop 180 · GL - · fil bloqué"
+  ],
+  "serpentTous": [
+   [
+    27470,
+    200,
+    "tâche longue 180 + image loop 180",
+    "-"
+   ],
+   [
+    29027,
+    459,
+    "tâche longue 371 + image loop 370",
+    "-"
+   ],
+   [
+    29525,
+    812,
+    "tâche longue 650 + image loop 598",
+    "getProgramParameter 31"
+   ],
+   [
+    30337,
+    129,
+    "tâche longue 111 + image loop 110",
+    "getProgramParameter 31"
+   ],
+   [
+    30466,
+    657,
+    "tâche longue 291 + image loop 240",
+    "getProgramParameter 303"
+   ],
+   [
+    31220,
+    125,
+    "tâche longue 80 + tâche longue 71",
+    "-"
+   ],
+   [
+    31345,
+    165,
+    "tâche longue 143 + image loop 92",
+    "-"
+   ],
+   [
+    32114,
+    125,
+    "tâche longue 118 + tâche longue 79",
+    "-"
+   ],
+   [
+    33421,
+    166,
+    "tâche longue 114 + tâche longue 73",
+    "getProgramParameter 30"
+   ],
+   [
+    33750,
+    123,
+    "tâche longue 96 + tâche longue 79",
+    "-"
+   ],
+   [
+    34374,
+    173,
+    "tâche longue 139 + image loop 138",
+    "getProgramParameter 30"
+   ],
+   [
+    34547,
+    386,
+    "tâche longue 374 + image loop 273",
+    "texImage2D 10"
+   ],
+   [
+    34932,
+    155,
+    "tâche longue 374 + tâche longue 141",
+    "-"
+   ],
+   [
+    35255,
+    197,
+    "tâche longue 189 + image loop 88",
+    "texImage2D 12"
+   ],
+   [
+    35538,
+    178,
+    "tâche longue 130 + tâche longue 80",
+    "-"
+   ],
+   [
+    35802,
+    153,
+    "tâche longue 114 + tâche longue 80",
+    "getProgramParameter 30"
+   ],
+   [
+    36063,
+    161,
+    "tâche longue 148",
+    "-"
+   ],
+   [
+    36324,
+    167,
+    "tâche longue 145 + tâche longue 79",
+    "-"
+   ],
+   [
+    36600,
+    192,
+    "tâche longue 150 + image loop 99",
+    "getProgramParameter 38"
+   ],
+   [
+    36891,
+    153,
+    "tâche longue 133 + tâche longue 80",
+    "-"
+   ],
+   [
+    37142,
+    169,
+    "tâche longue 128 + tâche longue 80",
+    "-"
+   ],
+   [
+    37697,
+    171,
+    "tâche longue 138",
+    "getProgramParameter 30"
+   ],
+   [
+    37954,
+    148,
+    "tâche longue 141 + tâche longue 79",
+    "-"
+   ],
+   [
+    38270,
+    130,
+    "tâche longue 124 + tâche longue 79",
+    "-"
+   ],
+   [
+    38588,
+    161,
+    "tâche longue 151 + tâche longue 70",
+    "-"
+   ],
+   [
+    38838,
+    134,
+    "tâche longue 127 + tâche longue 83",
+    "-"
+   ],
+   [
+    39091,
+    150,
+    "tâche longue 129",
+    "-"
+   ],
+   [
+    39383,
+    138,
+    "tâche longue 131 + image loop 66",
+    "-"
+   ],
+   [
+    39521,
+    136,
+    "tâche longue 131 + tâche longue 79",
+    "-"
+   ],
+   [
+    39657,
+    151,
+    "tâche longue 132",
+    "-"
+   ],
+   [
+    39917,
+    132,
+    "tâche longue 124 + tâche longue 80",
+    "-"
+   ],
+   [
+    40466,
+    140,
+    "tâche longue 128",
+    "getProgramParameter 30"
+   ],
+   [
+    40787,
+    183,
+    "tâche longue 130 + tâche longue 79",
+    "-"
+   ],
+   [
+    40970,
+    124,
+    "tâche longue 81",
+    "-"
+   ],
+   [
+    41685,
+    180,
+    "tâche longue 134 + tâche longue 79",
+    "-"
+   ],
+   [
+    41952,
+    132,
+    "tâche longue 125 + tâche longue 80",
+    "-"
+   ],
+   [
+    42503,
+    167,
+    "tâche longue 133",
+    "getProgramParameter 30"
+   ],
+   [
+    42669,
+    133,
+    "tâche longue 82",
+    "-"
+   ],
+   [
+    42802,
+    131,
+    "tâche longue 127",
+    "-"
+   ],
+   [
+    43103,
+    125,
+    "tâche longue 98 + tâche longue 79",
+    "-"
+   ],
+   [
+    43438,
+    169,
+    "tâche longue 131",
+    "getProgramParameter 30"
+   ],
+   [
+    43722,
+    183,
+    "tâche longue 130",
+    "-"
+   ],
+   [
+    43905,
+    127,
+    "tâche longue 80",
+    "-"
+   ],
+   [
+    44032,
+    145,
+    "tâche longue 104",
+    "getProgramParameter 30"
+   ],
+   [
+    44376,
+    187,
+    "tâche longue 134",
+    "getProgramParameter 45"
+   ],
+   [
+    44671,
+    133,
+    "tâche longue 127 + tâche longue 80",
+    "-"
+   ],
+   [
+    44804,
+    135,
+    "tâche longue 127 + tâche longue 79",
+    "-"
+   ],
+   [
+    45040,
+    314,
+    "image loop 294 + tâche longue 294",
+    "getProgramParameter 30"
+   ],
+   [
+    45354,
+    168,
+    "image loop 294 + tâche longue 294",
+    "-"
+   ],
+   [
+    45635,
+    136,
+    "tâche longue 130",
+    "-"
+   ],
+   [
+    45889,
+    175,
+    "tâche longue 130",
+    "-"
+   ],
+   [
+    46201,
+    137,
+    "tâche longue 130 + tâche longue 62",
+    "-"
+   ],
+   [
+    46338,
+    131,
+    "tâche longue 130 + tâche longue 81",
+    "-"
+   ],
+   [
+    46469,
+    179,
+    "tâche longue 131",
+    "-"
+   ],
+   [
+    46732,
+    168,
+    "tâche longue 130 + tâche longue 81",
+    "getProgramParameter 30"
+   ],
+   [
+    46984,
+    711,
+    "minuteur introPoll 545 + tâche longue 545",
+    "-"
+   ],
+   [
+    47695,
+    231,
+    "minuteur introPoll 545 + tâche longue 545",
+    "getProgramParameter 30"
+   ],
+   [
+    47926,
+    125,
+    "minuteur suite 138 + tâche longue 138",
+    "-"
+   ],
+   [
+    48152,
+    120,
+    "tâche longue 102 + image boucle 52",
+    "-"
+   ],
+   [
+    48273,
+    181,
+    "tâche longue 102 + tâche longue 90",
+    "-"
+   ]
+  ],
+  "serpentComplet": 0,
+  "trousBanc": [
+   [
+    303,
+    194
+   ],
+   [
+    497,
+    177
+   ],
+   [
+    824,
+    1026
+   ],
+   [
+    1928,
+    758
+   ],
+   [
+    2685,
+    197
+   ],
+   [
+    2882,
+    11420
+   ],
+   [
+    14302,
+    895
+   ],
+   [
+    15197,
+    184
+   ],
+   [
+    15381,
+    135
+   ],
+   [
+    15516,
+    191
+   ],
+   [
+    15707,
+    219
+   ],
+   [
+    15926,
+    186
+   ],
+   [
+    16112,
+    136
+   ],
+   [
+    16539,
+    169
+   ],
+   [
+    16708,
+    157
+   ],
+   [
+    17134,
+    166
+   ],
+   [
+    17482,
+    139
+   ],
+   [
+    17823,
+    136
+   ],
+   [
+    19166,
+    264
+   ],
+   [
+    19480,
+    230
+   ],
+   [
+    20818,
+    156
+   ],
+   [
+    22150,
+    123
+   ],
+   [
+    23204,
+    169
+   ],
+   [
+    23469,
+    209
+   ],
+   [
+    23678,
+    134
+   ],
+   [
+    24250,
+    215
+   ],
+   [
+    25030,
+    124
+   ],
+   [
+    25222,
+    201
+   ],
+   [
+    25423,
+    435
+   ],
+   [
+    25858,
+    159
+   ],
+   [
+    26487,
+    132
+   ],
+   [
+    26656,
+    180
+   ],
+   [
+    26837,
+    130
+   ],
+   [
+    27470,
+    200
+   ],
+   [
+    29027,
+    459
+   ],
+   [
+    29525,
+    812
+   ],
+   [
+    30337,
+    129
+   ],
+   [
+    30466,
+    657
+   ],
+   [
+    31220,
+    125
+   ],
+   [
+    31345,
+    165
+   ],
+   [
+    32114,
+    125
+   ],
+   [
+    33421,
+    166
+   ],
+   [
+    33750,
+    123
+   ],
+   [
+    34374,
+    173
+   ],
+   [
+    34547,
+    386
+   ],
+   [
+    34932,
+    155
+   ],
+   [
+    35255,
+    197
+   ],
+   [
+    35538,
+    178
+   ],
+   [
+    35802,
+    153
+   ],
+   [
+    36063,
+    161
+   ],
+   [
+    36324,
+    167
+   ],
+   [
+    36600,
+    192
+   ],
+   [
+    36891,
+    153
+   ],
+   [
+    37142,
+    169
+   ],
+   [
+    37697,
+    171
+   ],
+   [
+    37954,
+    148
+   ],
+   [
+    38270,
+    130
+   ],
+   [
+    38588,
+    161
+   ],
+   [
+    38838,
+    134
+   ],
+   [
+    39091,
+    150
+   ],
+   [
+    39383,
+    138
+   ],
+   [
+    39521,
+    136
+   ],
+   [
+    39657,
+    151
+   ],
+   [
+    39917,
+    132
+   ],
+   [
+    40466,
+    140
+   ],
+   [
+    40787,
+    183
+   ],
+   [
+    40970,
+    124
+   ],
+   [
+    41685,
+    180
+   ],
+   [
+    41952,
+    132
+   ],
+   [
+    42503,
+    167
+   ],
+   [
+    42669,
+    133
+   ],
+   [
+    42802,
+    131
+   ],
+   [
+    43103,
+    125
+   ],
+   [
+    43438,
+    169
+   ],
+   [
+    43722,
+    183
+   ],
+   [
+    43905,
+    127
+   ],
+   [
+    44032,
+    145
+   ],
+   [
+    44376,
+    187
+   ],
+   [
+    44671,
+    133
+   ],
+   [
+    44804,
+    135
+   ],
+   [
+    45040,
+    314
+   ],
+   [
+    45354,
+    168
+   ],
+   [
+    45635,
+    136
+   ],
+   [
+    45889,
+    175
+   ],
+   [
+    46201,
+    137
+   ],
+   [
+    46338,
+    131
+   ],
+   [
+    46469,
+    179
+   ],
+   [
+    46732,
+    168
+   ],
+   [
+    46984,
+    711
+   ],
+   [
+    47695,
+    231
+   ],
+   [
+    47926,
+    125
+   ],
+   [
+    48273,
+    181
+   ]
+  ],
+  "etapes": {
+   "polices": {
+    "pas": 1,
+    "ms": 2,
+    "pire": 2
+   },
+   "piste": {
+    "pas": 111,
+    "ms": 4247,
+    "pire": 172
+   },
+   "depart": {
+    "pas": 1,
+    "ms": 4,
+    "pire": 4
+   },
+   "caisse": {
+    "pas": 1,
+    "ms": 191,
+    "pire": 191
+   },
+   "textures": {
+    "pas": 3,
+    "ms": 86,
+    "pire": 53
+   },
+   "atelier": {
+    "pas": 21,
+    "ms": 1603,
+    "pire": 359
+   },
+   "richesse": {
+    "pas": 18,
+    "ms": 1091,
+    "pire": 180
+   },
+   "gomme": {
+    "pas": 17,
+    "ms": 594,
+    "pire": 62
+   },
+   "garage": {
+    "pas": 1,
+    "ms": 369,
+    "pire": 369
+   },
+   "menu-pret": {
+    "pas": 1,
+    "ms": 25,
+    "pire": 25
+   }
+  },
+  "lancement": {
+   "f": "cashcar-lancement-1",
+   "v": "LOCALE",
+   "d": 1797378460914,
+   "app": 0,
+   "q": "?tel=1&palier=2&colonne=0&garde=1&introapres=1",
+   "j": {
+    "etapes": 30.3,
+    "pret": 47.1,
+    "film": 48.1,
+    "boule": 55.1,
+    "menu": 60.4
+   },
+   "cache": [],
+   "cacheS": 0,
+   "dernier": "menu",
+   "avant": {
+    "f": "cashcar-lancement-1",
+    "v": "LOCALE",
+    "d": 1797378312688,
+    "app": 0,
+    "q": "?tel=1&palier=2&colonne=0&garde=1&introapres=1",
+    "j": {
+     "etapes": 29.8,
+     "pret": 47,
+     "film": 48.1,
+     "boule": 55.1
+    },
+    "cache": [],
+    "cacheS": 0,
+    "dernier": "boule",
+    "cacheDebut": 0,
+    "maj": 55.3,
+    "lib": {
+     "chauffe-intro": 19.2,
+     "etapes": 29.8
+    },
+    "retenu": [
+     "chauffe-intro",
+     "etapes",
+     "lier"
+    ],
+    "attend": null,
+    "etat": {
+     "th": null,
+     "eco": null,
+     "br": null,
+     "bat": null
+    },
+    "nTrous": 60,
+    "trousS": 10.9,
+    "trous": [
+     {
+      "t": 29,
+      "d": 804,
+      "js": "tâche longue 609 + image loop 557",
+      "gl": "getProgramParameter 31",
+      "fil": "bloqué",
+      "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+     },
+     {
+      "t": 46.9,
+      "d": 687,
+      "js": "minuteur introPoll 594 + tâche longue 594",
+      "gl": "getProgramParameter 30",
+      "fil": "bloqué",
+      "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+     },
+     {
+      "t": 44.6,
+      "d": 428,
+      "js": "tâche longue 409 + image loop 308",
+      "gl": "-",
+      "fil": "bloqué",
+      "pile": ""
+     },
+     {
+      "t": 33.9,
+      "d": 378,
+      "js": "tâche longue 367 + image loop 316",
+      "gl": "getProgramParameter 30",
+      "fil": "bloqué",
+      "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+     },
+     {
+      "t": 47.6,
+      "d": 277,
+      "js": "minuteur introPoll 594 + tâche longue 594",
+      "gl": "getProgramParameter 30",
+      "fil": "bloqué",
+      "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+     }
+    ],
+    "pret": {
+     "manque": "lier",
+     "joue": 1,
+     "plafond": 47,
+     "vu": 47,
+     "programmes": 99,
+     "guichet": "99 programmes · liés 40 · lus 40 · 2 en vol · 351 ms par programme · questions 42 (pire 46 ms) · pire lecture 42 ms · forcées 0 (pire 0 ms)",
+     "qui": "nés 99 (three 99) · envoyés à la puce 42 · prêts 40 · en file 57 (rang 0 : 2, course : 55, reste : 0) · par demandeur : caché 49, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4"
+    }
+   },
+   "cacheDebut": 0,
+   "maj": 60.4,
+   "lib": {
+    "chauffe-intro": 19.9,
+    "etapes": 30.3
+   },
+   "retenu": [
+    "chauffe-intro",
+    "etapes",
+    "lier"
+   ],
+   "attend": null,
+   "etat": {
+    "th": null,
+    "eco": null,
+    "br": null,
+    "bat": null
+   },
+   "nTrous": 60,
+   "trousS": 11.7,
+   "trous": [
+    {
+     "t": 29.5,
+     "d": 812,
+     "js": "tâche longue 650 + image loop 598",
+     "gl": "getProgramParameter 31",
+     "fil": "bloqué",
+     "pile": "gl.getProgramParameter (index.html?tel=1&palier= < new Cr (three.min.js:6:263434) < Jr.getUniforms (three.min.js:6:27751"
+    },
+    {
+     "t": 47,
+     "d": 711,
+     "js": "minuteur introPoll 545 + tâche longue 545",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    },
+    {
+     "t": 30.5,
+     "d": 657,
+     "js": "tâche longue 291 + image loop 240",
+     "gl": "getProgramParameter 303",
+     "fil": "bloqué",
+     "pile": "guichetTic (index.html?tel=1&palier=2&colonne=0& < index.html?tel=1&palier=2&colonne=0&garde=1&intr"
+    },
+    {
+     "t": 29,
+     "d": 459,
+     "js": "tâche longue 371 + image loop 370",
+     "gl": "-",
+     "fil": "bloqué",
+     "pile": ""
+    },
+    {
+     "t": 34.5,
+     "d": 386,
+     "js": "tâche longue 374 + image loop 273",
+     "gl": "texImage2D 10",
+     "fil": "bloqué",
+     "pile": "texImage2D (three.min.js:6:305220) < J (three.min.js:6:315196) < ps.setupRenderTarget (three.min.js:6:319900) < ws.setRe"
+    }
+   ],
+   "pret": {
+    "manque": "lier",
+    "joue": 1,
+    "plafond": 47,
+    "vu": 47.1,
+    "programmes": 100,
+    "guichet": "100 programmes · liés 40 · lus 40 · 2 en vol · 325 ms par programme · questions 44 (pire 303 ms) · pire lecture 42 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 100 (three 100) · envoyés à la puce 42 · prêts 40 · en file 58 (rang 0 : 2, course : 56, reste : 0) · par demandeur : caché 50, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4"
+   },
+   "menu": {
+    "programmes": 100,
+    "guichet": "100 programmes · liés 44 · lus 44 · 2 en vol · 368 ms par programme · questions 48 (pire 303 ms) · pire lecture 42 ms · forcées 0 (pire 0 ms)",
+    "qui": "nés 100 (three 100) · envoyés à la puce 44 · prêts 44 · en file 56 (rang 0 : 0, course : 56, reste : 0) · par demandeur : caché 50, passes 12, menu 11, compile 10, fruits 7, nuages 6, dessin 4"
+   },
+   "tFin": 60391.699999809265
   }
  }
 }
