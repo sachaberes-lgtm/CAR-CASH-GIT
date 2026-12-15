@@ -17,6 +17,13 @@
 //               du PC n'existe pas sur l'iPhone et faussait la comparaison. Profil chaud = programmes déjà dans le cache de Chrome : seule la puce simulée compte.
 //   --reel 1 : l'adresse du VRAI jeu — l'écran titre d'aujourd'hui (la caisse dans le ciel) et le départ qui attend la chauffe. Sans elle : `attente=0&chute=0`, hérités du banc du lancement
 //              (l'ancien accueil dans l'atelier, plus chargé : 55 programmes au menu au lieu de 36) ; gardés par défaut pour comparer avec les mesures d'avant.
+//   --cpu N avec --iphone 1 (2026-12-15, retour-iphone-fable, lot A) : LE PROCESSEUR D'UN IPHONE CHAUD. La puce simulée attend à l'horloge (ses attentes ne s'allongent pas), le calcul du jeu, lui, est N fois plus lent
+//              (Emulation.setCPUThrottlingRate). Calé contre passation/RETOUR-IPHONE-V1767.md : voir passation/RESULTATS-RETOUR-IPHONE.md. La sortie gagne `resume.vrai` : les chiffres que le vrai iPhone note lui-même
+//              (étapes et lier libérés, « prêt en », programmes au « prêt », trous de plus de 120 ms sous le serpent et le pire, avec leur colonne JS / GL / fil).
+//   --hz 60 : la cadence des images de la page, fixée (le défaut avec --iphone 1 ; --hz 0 = celle de l'écran du PC, 32 Hz dans une session de bureau à distance). Voir puce-iphone.cjs, CADENCE.
+//   --tot "expr" : une expression évaluée dès qu'elle ne jette plus (toutes les 200 ms, depuis le chargement) — ex. "dbgPiloteSim({t:2})" avec --q "appareil=iPhone14,2" : le téléphone à l'état thermique 2.
+//   --cpuprofil "a:b" : le profil du processeur de la seconde a à la seconde b depuis l'ouverture de la page (ex. "0:25" : tout le serpent) — sortie.cpuprofil : les fonctions les plus chères en temps propre,
+//              et pour chaque image de plus de 250 ms dans la fenêtre, les fonctions qui y ont coûté le plus (temps propre et temps total, enfants compris).
 //   --duree 170 : secondes avant d'abandonner l'attente du menu. · --eval <expression ou fichier .js> : évaluée dans la page à la fin, rendue dans sortie.eval.
 // Sortie : un JSON sur la sortie standard.
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -24,7 +31,7 @@ const { serveur, portLibre, lanceChrome, tueChrome, CDP, dormir } = require('../
 const A = {}; for (let i = 2; i < process.argv.length; i += 2) A[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 const JEU = path.resolve(A.jeu || path.join(__dirname, '..', '..', 'VERSION PRINCIPALE'));
 const P_HTTP = +(A.http || 9921), P_CDP = +(A.cdp || 9922);
-const PROF = A.profil ? path.resolve(A.profil) : A.froid ? fs.mkdtempSync(path.join(os.tmpdir(), 'banc-demarrage-froid-')) : path.join(os.tmpdir(), 'banc-demarrage-profil'); /* --profil <dossier> : CE profil Chrome, gardé d'un passage à l'autre (voir --iphone) */
+const PROF = A.profil && A.profil !== '1' ? path.resolve(A.profil) : A.froid ? fs.mkdtempSync(path.join(os.tmpdir(), 'banc-demarrage-froid-')) : path.join(os.tmpdir(), 'banc-demarrage-profil'); /* --profil <dossier> : CE profil Chrome, gardé d'un passage à l'autre (voir --iphone) */
 const W = 390, H = 844, CPU = +(A.cpu || 1), MENU_S = +(A.menu || 10);
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const SAVE = { v: 2, sfx: false, mus: false, vox: false, tuto: 1, permis: 1, bank: 48500, aura: 1200, auraMax: 3000, owned: [0, 1, 2, 3], ex: { runs: 12 }, plq: { m: 'fr', x: 'CC-161-RZ', ok: 1 } };
@@ -40,7 +47,8 @@ const SONDE = `(function(){
 /* (lot 0) LES PHASES (serpent → film → boule → menu, i/s et pire trou de chacune, la boule touchée seule) : puce-iphone.cjs, partagé avec le banc du Survivant */
 const PHASES = require('./puce-iphone.cjs').phases({});
 /* --lien <ms> : LE TÉLÉPHONE À FROID simulé — chaque programme WebGL met <ms> à se lier, l'un après l'autre (file de la puce) ; COMPLETION_STATUS_KHR dit « pas encore » sans attendre, toute autre question sur un programme pas lié ATTEND (fil bloqué), comme sur un iPhone dont Metal n'a rien en cache */
-const IPHONE = !!A.iphone, DUREE = +(A.duree || 170);
+const HZ = A.hz !== undefined ? +A.hz : (A.iphone ? 60 : 0), HZ_JS = require('./puce-iphone.cjs').cadence(HZ); /* (lot A) --hz 60 (le défaut avec --iphone 1) : requestAnimationFrame à 60 Hz quel que soit l'écran du PC ; --hz 0 : la cadence de l'écran */
+const IPHONE = !!A.iphone, DUREE = +(A.duree || 170), PC_REF = require('./puce-iphone.cjs').refPC(); /* (lot A) la vitesse du PC au moment du passage */
 const LIEN = IPHONE ? 0 : +(A.lien || 0);
 const PUCE = IPHONE ? require('./puce-iphone.cjs')(require('./puce-iphone.cjs').options(A)) : '';
 const FROID = LIEN ? `(function(){var D=${LIEN},fin=0,F=new WeakMap(),S=window.__LF={n:0,bloc:0,blocMs:0,pire:0,blocs:[]};
@@ -55,7 +63,26 @@ const FROID = LIEN ? `(function(){var D=${LIEN},fin=0,F=new WeakMap(),S=window._
    --gl 1 : dans chaque image de plus de 80 ms, les appels WebGL les plus longs (nom, ms, nombre) — window.__GLF. */
 const PIPE = +(A.pipe || 0), GLF = !!A.gl;
 /* --profil 1 : le profil du processeur, du départ du film à l'ouverture du menu ; rend, pour les 3 plus longs trous du film, les fonctions qui y ont coûté le plus (temps propre) — sortie.profil */
-const PROFIL = !!A.profil; let PROF_T0 = 0, PROF_ON = false;
+const CPUP = /^([\d.]+):([\d.]+)$/.exec(A.cpuprofil || ''); let cpupEtat = 0, CPUP_R = null;
+const PROFIL = A.profil === '1' && !CPUP; let PROF_T0 = 0, PROF_ON = false; /* (2026-12-15, lot A) ⚠ `--profil <dossier>` (le profil Chrome gardé) allumait AUSSI ce profil du processeur pendant tout le film (`!!A.profil`) : toutes les mesures du 14/12 ont été faites avec lui. Désormais `--profil 1` seulement. */
+/* (2026-12-15, retour-iphone-fable, lots A et B) --cpuprofil "a:b" : LE PROFIL DU PROCESSEUR d'une fenêtre du lancement. Les instants des échantillons sont ramenés à l'horloge de la page
+   (performance.now) par Performance.getMetrics (NavigationStart, même horloge que le profil). Rend les fonctions les plus chères de la fenêtre, et pour chaque image de plus de 250 ms
+   (les trous entre deux images, __BD.trous) celles qui y ont coûté le plus : temps PROPRE, et temps TOTAL (la fonction et tout ce qu'elle appelle). */
+async function cpuFin(c) {
+  const P = (await c.send('Profiler.stop', {}, 240000)).profile; let nav = 0;
+  try { const M = (await c.send('Performance.getMetrics')).metrics; nav = (M.find(x => x.name === 'NavigationStart') || {}).value || 0; } catch (e) {}
+  const N = new Map(), PAR = new Map(); for (const n of P.nodes) { N.set(n.id, n); for (const k of n.children || []) PAR.set(k, n.id); }
+  const nom = n => { const cf = n.callFrame; return (cf.functionName || '(anonyme)') + (cf.lineNumber >= 0 ? ':' + (cf.lineNumber + 1) : ''); };
+  const T = []; let t = P.startTime; for (let i = 0; i < P.samples.length; i++) { t += P.timeDeltas[i]; T.push(t / 1000 - nav * 1000); }
+  const fen = (a, b, k9) => { const S = {}, I = {}; let tot = 0;
+    for (let i = 0; i < T.length; i++) { if (T[i] < a || T[i] > b) continue; const d = (P.timeDeltas[i + 1] || 1000) / 1000; let n = N.get(P.samples[i]); const k0 = nom(n); if (/^\(idle\)/.test(k0)) continue;
+      tot += d; S[k0] = (S[k0] || 0) + d; const vus = new Set(); while (n) { const k = nom(n); if (!vus.has(k) && !/^\(root\)/.test(k)) { vus.add(k); I[k] = (I[k] || 0) + d; } n = N.get(PAR.get(n.id)); } }
+    const haut = O => Object.keys(O).sort((x, y) => O[y] - O[x]).slice(0, k9).map(k => Math.round(O[k]) + ' ms · ' + k);
+    return { de_s: +(a / 1000).toFixed(2), a_s: +(b / 1000).toFixed(2), calcul_ms: Math.round(tot), propre: haut(S), total: haut(I) }; };
+  const a0 = T.length ? T[0] : 0, b0 = T.length ? T[T.length - 1] : 0; let trous = [];
+  try { trous = await c.ev('__BD.trous.filter(function(x){return x[1]>250&&x[0]+x[1]>' + Math.round(a0) + '&&x[0]<' + Math.round(b0) + ';}).sort(function(a,b){return b[1]-a[1];}).slice(0,8)', 20000) || []; } catch (e) {}
+  return { echantillons: T.length, fenetre: fen(a0, b0, 40), trous: trous.map(x => Object.assign({ trou_ms: x[1] }, fen(x[0], x[0] + x[1], 14))) };
+}
 const PIPE_JS = PIPE ? `(function(){var D=${PIPE},V=new WeakSet(),S=window.__PF={n:0,ms:0,img:0,L:[]},cur=new WeakMap();
   var raf=window.requestAnimationFrame.bind(window);(function c(t){if(S.img>=3&&S.L.length<60)S.L.push([Math.round(performance.now()),S.img]);S.img=0;raf(c);})();
   [window.WebGL2RenderingContext,window.WebGLRenderingContext].forEach(function(C){if(!C)return;var P=C.prototype,u0=P.useProgram;
@@ -83,19 +110,24 @@ const GL_JS = GLF ? `(function(){var T={},N={},S=window.__GLF={L:[]};var raf=win
     await c.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await c.send('Emulation.setUserAgentOverride', { userAgent: UA, platform: 'iPhone' });
     await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] });
-    await c.send('Page.addScriptToEvaluateOnNewDocument', { source: 'try{localStorage.setItem("cashcarSave",' + JSON.stringify(JSON.stringify(SAVE)) + ');if(!sessionStorage.getItem("bancPhases"))localStorage.removeItem("cashcarErr");}catch(e){}\n' + SONDE + '\n' + (IPHONE ? PHASES + '\n' + PUCE : '') + '\n' + FROID + '\n' + PIPE_JS + '\n' + GL_JS });
+    if (A.tot) await c.send('Page.addScriptToEvaluateOnNewDocument', { source: '(function(){var n=0,t=setInterval(function(){try{(0,eval)(' + JSON.stringify(A.tot) + ');clearInterval(t);window.__bancTot=n;}catch(e){if(++n>900)clearInterval(t);}},200);})();' });
+    await c.send('Page.addScriptToEvaluateOnNewDocument', { source: 'try{localStorage.setItem("cashcarSave",' + JSON.stringify(JSON.stringify(SAVE)) + ');if(!sessionStorage.getItem("bancPhases"))localStorage.removeItem("cashcarErr");}catch(e){}\n' + HZ_JS + '\n' + SONDE + '\n' + (IPHONE ? PHASES + '\n' + PUCE : '') + '\n' + FROID + '\n' + PIPE_JS + '\n' + GL_JS });
     if (CPU > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+    if (CPUP) { try { await c.send('Performance.enable'); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 1000 }); if (+CPUP[1] <= 0) { await c.send('Profiler.start'); cpupEtat = 1; } } catch (e) { cpupEtat = 3; } }
     const url = `http://127.0.0.1:${P_HTTP}/index.html?tel=1&palier=2&colonne=0&garde=1${A.reel ? '' : '&attente=0&chute=0'}&introapres=1` + (A.q ? '&' + A.q : '');
     await c.send('Page.navigate', { url });
     let rev = 0; const T0 = Date.now(), ETATS = [];
     /* chaque seconde : où en est le chargement (ce que la boule attend) ; le film fini, le logo attend un toucher : on touche */
     const ETAT = `(function(){try{var c=dbgChargement(),l=dbgLier(),h=dbgChauffe(),p=dbgPrebati();return Math.round(performance.now()/100)/10+' s · étapes '+(c.fini?'ok':c.reste.length)+' · lier '+l.demarrage+'/'+l.enCours+' · atelier '+(h.atelier?1:0)+' divers '+h.divers+' moteurs '+h.moteurs+'/'+h.sur+' rendu '+(h.rendu?1:0)+' tôles '+h.apres+' · préb '+(p.etat||'-')+' '+p.ms+' ms'+(p.dep?' dep':'')+' · photos '+dbgPhotoFile().file+(window.__introPause?' · PAUSE':'')+(window.dbgFroid&&dbgFroid().on?' · '+JSON.stringify(dbgFroid().depart):'');}catch(e){return 'x '+e.message;}})()`;
     for (let i = 0; i < 400; i++) { await dormir(1000);
+      if (CPUP && cpupEtat === 0 && Date.now() - T0 >= +CPUP[1] * 1000) { cpupEtat = 1; try { await c.send('Profiler.start'); } catch (e) { cpupEtat = 3; } }
+      else if (CPUP && cpupEtat === 1 && Date.now() - T0 >= +CPUP[2] * 1000) { cpupEtat = 2; try { CPUP_R = await cpuFin(c); } catch (e) { CPUP_R = 'x ' + (e && e.message || e); } }
       try { rev = await c.ev('(window.__BD&&__BD.rev)|0', 8000); if (rev) break; ETATS.push(await c.ev(ETAT, 8000));
         if (PROFIL && !PROF_ON && await c.ev("!!(window.__BD&&__BD.notes.some(function(n){return /prêt en/.test(n[2]);}))", 8000)) { PROF_ON = true; await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 1000 }); const a9 = await c.ev('performance.now()'); await c.send('Profiler.start'); PROF_T0 = (a9 + await c.ev('performance.now()')) / 2; }
         if (await c.ev("!!(window.__BD&&__BD.notes.some(function(n){return /prêt en/.test(n[2]);}))&&!!window.__ccIntroAuto&&__ccIntroAuto.lance()&&performance.now()-__BD.notes.filter(function(n){return /prêt en/.test(n[2]);})[0][0]>9000", 8000))
           await c.ev("(function(){var s=document.getElementById('splash');if(!s)return 0;try{s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));s.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));s.click();}catch(e){}return 1})()");
       } catch (e) {} if (Date.now() - T0 > DUREE * 1000) break; }
+    if (cpupEtat === 1) { cpupEtat = 2; try { CPUP_R = await cpuFin(c); } catch (e) { CPUP_R = 'x ' + (e && e.message || e); } }
     let PROFIL_R = null;
     if (PROF_ON) { try { const P = (await c.send('Profiler.stop', {}, 120000)).profile, N = new Map(); P.nodes.forEach(n => N.set(n.id, n));
         const T = []; let t = P.startTime; for (let i = 0; i < P.samples.length; i++) { t += P.timeDeltas[i]; T.push((t - P.startTime) / 1000 + PROF_T0); }
@@ -111,11 +143,11 @@ const GL_JS = GLF ? `(function(){var T={},N={},S=window.__GLF={L:[]};var raf=win
       var r={pret:pret,menu:B.rev,images:B.img,
         longues:{avant:{n:L.avant.length,ms:som(L.avant),pire:Math.max.apply(0,[0].concat(L.avant.map(function(x){return x[1];})))},film:{n:L.film.length,ms:som(L.film),liste:L.film},menu:{n:L.menu.length,ms:som(L.menu),liste:L.menu}},
         trous:{avant:{n:TR.avant.length,pire:Math.max.apply(0,[0].concat(TR.avant.map(function(x){return x[1];})))},film:{n:TR.film.length,liste:TR.film},menu:{n:TR.menu.length,liste:TR.menu}},
-        notes:n.filter(function(x){return /chargement|attente|intro|serpent|panne|erreur|gel/.test(x[1]);}).map(function(x){return (x[0]/1000).toFixed(1)+' '+x[1]+' | '+x[2];})};
+        notes:n.filter(function(x){return /chargement|attente|intro|serpent|panne|erreur|gel|paquets|guichet|pilote|profil|lancement|contexte/.test(x[1]);}).map(function(x){return (x[0]/1000).toFixed(1)+' '+x[1]+' | '+x[2];})};
       try{r.chargement=dbgChargement().ms;}catch(e){}try{r.dense=dbgDense();}catch(e){}try{var p9=dbgPrebati();r.preb={carte:p9.carte,ms:p9.ms,cpu:p9.cpu,images:p9.images,pasLongs:p9.pasLongs,prisAuDepart:p9.prisAuDepart};}catch(e){}try{r.lier=dbgLier();delete r.lier.attendus;}catch(e){}try{r.chauffe=dbgChauffe();}catch(e){}try{r.photos=dbgPhotoFile();}catch(e){}
       try{r.cartes=[].slice.call(document.querySelectorAll('img')).filter(function(i){return /^blob:|^data:/.test(i.src)&&i.getBoundingClientRect().width>0;}).length;}catch(e){}
       return r;})()`, 30000);
-    sortie = B; sortie.etats = ETATS; if (PROFIL_R) sortie.profil = PROFIL_R;
+    sortie = B; sortie.etats = ETATS; if (PROFIL_R) sortie.profil = PROFIL_R; if (CPUP_R) sortie.cpuprofil = CPUP_R;
     /* --suite 1 : après le menu, ouvrir le GARAGE (la bande et ses photos), puis une COURSE (dbgJouer) */
     if (A.suite) { const S = {};
       await c.ev("(function(){var b=document.querySelector('#mDuo .mvGar')||document.querySelector('[data-m=garage]');if(b)b.click();return !!b;})()");
@@ -147,12 +179,13 @@ const GL_JS = GLF ? `(function(){var T={},N={},S=window.__GLF={L:[]};var raf=win
       let AV = []; try { AV = JSON.parse(await c.ev("sessionStorage.getItem('bancPuces')||'[]'")); } catch (e) {}
       sortie.iphone = I; sortie.phases = P; sortie.pagesPerdues = AV; /* les pages d'avant une coupure : leurs blocages */
       sortie.resume = require('./puce-iphone.cjs').resume(I, P, AV, pertes);
+      try { sortie.serpent = await c.ev('window.dbgSerpent?JSON.parse(JSON.stringify(dbgSerpent())):null', 30000); } catch (e) {} sortie.resume.vrai = require('./puce-iphone.cjs').vrai(sortie.notes, sortie.serpent); sortie.resume.cpu = CPU; /* (lot A) les chiffres que le vrai iPhone note lui-même */
       if (I.tex) { const a = x => Math.round(x * 100) / 100; sortie.resume.textures = { envois: I.tex.n, megapixels: a(I.tex.mpx), parPhase: I.tex.phase }; sortie.resume.toiles2D = { put: I.d2.put, putMpx: a(I.d2.putMpx), putMs: Math.round(I.d2.putMs), get: I.d2.get, getMpx: a(I.d2.getMpx), getMs: Math.round(I.d2.getMs), parPhase: I.d2.phase }; } /* (lot 5) les envois de textures et les toiles 2D : comptés (le PC ne les chronomètre pas comme l'iPhone) */
       try { sortie.resume.contextesRefuses = await c.ev("+sessionStorage.getItem('bancRefus')||0"); sortie.resume.ctx = await c.ev("(function(){try{return {perdu:+sessionStorage.ccCtxPerdu||0,essais:+sessionStorage.ccRendEssai||0,relance:window.dbgCtx?dbgCtx():null,cale:!!document.getElementById('ccCrash')||/a calé|stalled/i.test(document.body.innerText.slice(0,4000)),notes:JSON.parse(localStorage.getItem('cashcarErr')||'[]').filter(function(x){return x.g==='contexte';}).map(function(x){return x.m;}).slice(-12)};}catch(e){return String(e);}})()"); } catch (e) {} /* (lot 2) après une coupure : contextes refusés, compteurs du jeu, l'écran « a calé » */
     } catch (e) { sortie.iphoneEchec = String(e && e.message || e); } }
   try { sortie.lier = await c.ev('window.dbgLier?JSON.parse(JSON.stringify(dbgLier().passesCourse||null)):null'); } catch (e) {} /* (lot 8) les images tenues ou forcées en course pendant qu'une passe se lie */
   try { sortie.guichet = await c.ev('window.dbgGuichet?JSON.parse(JSON.stringify(dbgGuichet())):null'); } catch (e) {} /* (lot 1) l'état du guichet de la puce, s'il existe dans cette version */
-  try { if (PIPE) sortie.pipe = await c.ev('JSON.parse(JSON.stringify(window.__PF))'); } catch (e) {} try { if (GLF) sortie.gl = await c.ev('JSON.parse(JSON.stringify(window.__GLF))'); } catch (e) {} try { sortie.froid9 = await c.ev('JSON.parse(JSON.stringify(dbgFroid()))'); } catch (e) {} sortie.erreurs = erreurs; sortie.cpu = CPU; sortie.froid = !!A.froid; sortie.q = A.q || '';
+  try { if (PIPE) sortie.pipe = await c.ev('JSON.parse(JSON.stringify(window.__PF))'); } catch (e) {} try { if (GLF) sortie.gl = await c.ev('JSON.parse(JSON.stringify(window.__GLF))'); } catch (e) {} try { sortie.froid9 = await c.ev('JSON.parse(JSON.stringify(dbgFroid()))'); } catch (e) {} sortie.erreurs = erreurs; sortie.hz = HZ; if (sortie.resume) sortie.resume.hz = HZ; sortie.cpu = CPU; sortie.pcRef_ms = PC_REF; if (sortie.resume) sortie.resume.pcRef_ms = PC_REF; sortie.froid = !!A.froid; sortie.q = A.q || '';
   console.log(JSON.stringify(sortie, null, 1));
   c.close(); tueChrome(ch); srv.close();
   if (A.froid) try { fs.rmSync(PROF, { recursive: true, force: true }); } catch (e) {}

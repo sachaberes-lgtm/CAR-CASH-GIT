@@ -149,12 +149,49 @@ function resume(I, P, AV, pertes) {
     const pa = {}; for (const b of I.blocs || []) { const k = b[5] || '?'; if (!pa[k] || b[1] > pa[k]) pa[k] = b[1]; } r.pireAppelParPhase = pa; }
   return r;
 }
+/* (2026-12-15, retour-iphone-fable, lot A) LES CHIFFRES QUE LE VRAI IPHONE NOTE LUI-MÊME — passation/RETOUR-IPHONE-V1767.md compare le banc à la boîte noire de l'iPhone chaud : les instants où
+   `etapes` et `lier` se libèrent, « prêt en », les programmes au « prêt » (renderer.info.programs.length, PAS le compte de linkProgram du banc), les trous de plus de 120 ms sous le serpent et le pire,
+   la ligne « dense ». Le banc lit ces mêmes lignes dans les notes du jeu (`notes` : « 12.3 chargement | … ») et les trous de la sonde du serpent (`serpent` : dbgSerpent(), les 60 derniers avec leur
+   colonne JS / GL / fil). Rend aussi `gels` : les lignes « gel » (une image de plus d'une seconde) avec leur instant. */
+function vrai(notes, serpent) {
+  const r = { etapes_s: null, lier_s: null, pret_s: null, plafond: null, programmesPret: null, etapes: null, dense: null, guetFin_s: null, trousSerpent: null, pireTrouSerpent_ms: null, trous250: null, pires: [], gels: [] };
+  for (const n of notes || []) { const s = String(n); let m;
+    if (/^[\d.]+ chargement \| /.test(s) && (m = /prêt en ([\d.]+) s/.exec(s))) { r.pret_s = +m[1];
+      if ((m = /PLAFOND (\d+) s, manque « ([^»]+) »/.exec(s))) r.plafond = m[2];
+      if ((m = /libérés : ([^·]*)/.exec(s))) { const e = /etapes ([\d.]+)/.exec(m[1]), l = /lier ([\d.]+)/.exec(m[1]); if (e) r.etapes_s = +e[1]; if (l) r.lier_s = +l[1]; }
+      if ((m = /· programmes (\d+)/.exec(s))) r.programmesPret = +m[1];
+      if ((m = /étapes (\d+)/.exec(s))) r.etapes = +m[1];
+      if ((m = /dense (\d+) im, (\d+) pas, (\d+) tôles, (\d+) ms/.exec(s))) r.dense = { images: +m[1], pas: +m[2], toles: +m[3], ms: +m[4] }; }
+    if ((m = /^([\d.]+) serpent \| fin du guet à ([\d.]+) s : (\d+) trou\(s\) > 120 ms, le pire (\d+) ms/.exec(s))) { r.guetFin_s = +m[2]; r.trousSerpent = +m[3]; r.pireTrouSerpent_ms = +m[4]; }
+    if ((m = /^([\d.]+) gel \| ([\d.]+) s/.exec(s))) r.gels.push([+m[1], +m[2]]); }
+  if (Array.isArray(serpent)) { r.trous250 = serpent.filter(x => x.d > 250).length;
+    r.pires = serpent.slice().sort((a, b) => b.d - a.d).slice(0, 6).map(x => (x.t / 1000).toFixed(1) + ' s : ' + x.d + ' ms · JS ' + x.js + ' · GL ' + x.gl + ' · fil ' + x.fil); }
+  return r;
+}
 module.exports = function puceIphone(o) {
   const O = Object.assign({ lien: 350, mode: 'pessimiste', uni: 30, present: 50, coupe: 15000, q: 0.0001, qu: 0.03, graine: 161, lecture: 'file', tex: 0 }, o || {});
   return '(' + MODELE.toString() + ')(' + JSON.stringify(O) + ');';
 };
 module.exports.phases = function (o) { return '(' + PHASES.toString() + ')(' + JSON.stringify(o || {}) + ');'; };
 module.exports.resume = resume;
+module.exports.vrai = vrai;
+/* (lot A) LA CADENCE DE L'ÉCRAN, FIXÉE À 60 HZ. requestAnimationFrame suit l'écran du PC : 32 Hz dans une session de bureau à distance (MESURÉ le 15/12 : tout le banc tournait à 32 images/s, le film « à 32 i/s »
+   au lieu de 53 la veille au même code), 75 ou 144 Hz sur d'autres écrans — or le chargement fait UNE étape par image, et le guichet un passage par image. Un iPhone donne 60 images/s à la page.
+   Posé AVANT tout le reste (la sonde et les phases prennent requestAnimationFrame à leur naissance) : les rappels partent d'un minuteur calé sur 1000/hz ms, avec l'heure courante. Une erreur dans un rappel
+   est relancée hors de la tournée (elle arrive à window.onerror, comme avec le vrai). `--hz 0` : la cadence de l'écran, comme avant. */
+function CADENCE(HZ) {
+  var P = 1000 / HZ, q = [], id = 0, pn = performance.now.bind(performance), st = window.setTimeout.bind(window), prochain = pn() + P;
+  window.__bancHz = HZ;
+  window.requestAnimationFrame = function (f) { q.push([++id, f]); return id; };
+  window.cancelAnimationFrame = function (i) { for (var k = 0; k < q.length; k++) if (q[k][0] === i) { q.splice(k, 1); return; } };
+  (function tic() { var n = pn(), L = q; q = [];
+    for (var i = 0; i < L.length; i++) { try { L[i][1](n); } catch (e) { (function (x) { st(function () { throw x; }, 0); })(e); } }
+    var m = pn(); prochain += P; if (prochain < m) prochain = m + P - ((m - prochain) % P); st(tic, Math.max(0, prochain - m)); })();
+}
+module.exports.cadence = function (hz) { return hz > 0 ? '(' + CADENCE.toString() + ')(' + (+hz) + ');' : ''; };
+/* (lot A) LA VITESSE DU PC AU MOMENT DU PASSAGE : une boucle de calcul fixe, chronométrée dans le banc (pas dans la page), la meilleure de 5. Le N de --cpu est calé sur UN PC dans UN état de charge :
+   ce chiffre, écrit dans chaque sortie (`pcRef_ms`), dit si deux passages se comparent (le 15/12 ce PC faisait tourner un autre travail à 80 % du processeur : 1,6 fois plus lent que la veille au même banc). */
+module.exports.refPC = function () { let m = 1e9; for (let k = 0; k < 5; k++) { const t = process.hrtime.bigint(); let x = 0; for (let i = 0; i < 2e7; i++) x = (x + Math.sqrt(i * 1.0001) * 3.7) % 1000003; const d = Number(process.hrtime.bigint() - t) / 1e6; if (d < m) m = d; if (x < 0) m = 0; } return Math.round(m * 10) / 10; };
 module.exports.options = function (A) { /* les options de ligne de commande communes aux bancs : --iphone 1 [--lien 350] [--mode pessimiste|hasard] [--uni 30] [--present 50] [--proba 0.0001] [--probauni 0.03] [--graine 161] [--lecture file|programme] [--tex 0] [--perte s] [--indispo ms] */
   const o = {}; if (A.lien !== undefined) o.lien = +A.lien; if (A.mode) o.mode = A.mode; if (A.uni !== undefined) o.uni = +A.uni; if (A.present !== undefined) o.present = +A.present;
   if (A.proba !== undefined) o.q = +A.proba; if (A.probauni !== undefined) o.qu = +A.probauni; if (A.graine !== undefined) o.graine = +A.graine; if (A.lecture) o.lecture = A.lecture; if (A.tex !== undefined) o.tex = +A.tex; if (A.coupe !== undefined) o.coupe = +A.coupe; if (A.perte !== undefined) o.perte = +A.perte; if (A.indispo !== undefined) o.indispo = +A.indispo; return o;

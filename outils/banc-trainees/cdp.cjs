@@ -21,12 +21,21 @@ function portLibre(port) { /* (2026-11-07) Windows : netstat ; ailleurs lsof */
     return cp.execSync(`lsof -iTCP:${port} -sTCP:LISTEN -P -n || true`).toString().trim() === ''; } catch (e) { return true; }
 }
 
+/* (2026-12-15, retour-iphone-fable, lot A) `BANC_PRIORITE=haute` (Windows) : le Chrome du banc et ses fils (le processus de la puce, celui de la page) passent en priorité haute. MESURÉ le 15/12 sur le PC Xeon
+   pendant qu'un autre travail occupait 80 % du processeur : le film du banc tournait à 32 images/s au lieu de 53 la veille, et un programme WebGL mettait ~300 ms à revenir au lieu de 20 (le processus
+   graphique de Chrome attendait son tour) — le banc mesurait la charge du PC, pas le jeu. Ne touche que les processus que le banc a lancés ; les fils naissent au fil de l'eau : repassé cinq fois en 15 s. */
+function priorite(pid) {
+  if (process.platform !== 'win32' || process.env.BANC_PRIORITE !== 'haute') return;
+  const tour = () => { try { cp.exec('wmic process where "ParentProcessId=' + pid + '" get ProcessId', { windowsHide: true }, (e, out) => { for (const p of [pid].concat(String(out || '').split(/\r?\n/).map(x => +x.trim()).filter(Boolean))) { try { os.setPriority(p, os.constants.priority.PRIORITY_HIGH); } catch (x) {} } }); } catch (e) {} };
+  tour(); for (const d of [1500, 4000, 8000, 15000]) { const t = setTimeout(tour, d); if (t.unref) t.unref(); }
+}
 const CHROME = process.env.CHROME || (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'); /* (2026-11-07) Windows aussi */
 async function lanceChrome(port, prof, w, h) {
   /* (2026-12-14, demarrage-iphone-fable) Windows : `--ignore-gpu-blocklist` — sur un PC dont la carte est en liste noire (vieux pilote), Chrome sans fenêtre refuse WebGL (« Error creating WebGL context ») et le banc ne mesure rien.
      `CHROME_OPTIONS="--a --b"` : des options en plus. */
   const ch = cp.spawn(CHROME, ['--headless=new', ...(process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : []), ...(process.env.CHROME_OPTIONS ? process.env.CHROME_OPTIONS.split(/\s+/).filter(Boolean) : []), '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run',
     '--remote-debugging-port=' + port, '--user-data-dir=' + prof, `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore', detached: true });
+  priorite(ch.pid);
   for (let i = 0; i < 240; i++) {
     await new Promise(r => setTimeout(r, 500));
     try { const t = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); const pg = t.find(x => x.type === 'page'); if (pg) return { ch, pg }; } catch (e) {}
