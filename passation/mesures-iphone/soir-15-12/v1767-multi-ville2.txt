@@ -1,0 +1,104 @@
+# v1767-multi-ville2 · v1767 · chaud · 19:03:05 · qs &essai=1&bots=7&sdmulti=1&sdfin=140000&carte=ville
+⚡️  [log] - SDEM {"ev":"page","t":59,"eco":0,"app":"iPhone14,2","origine":1797357786760,"url":"?sondedem=1&essai=1&bots=7&sdmulti=1&sdfin=140000&carte=ville"}
+⚡️  [log] - SDEM {"ev":"phase","de":"","a":"script","t":120,"eco":0}
+⚡️  [log] - SDEM {"ev":"DOMContentLoaded","t":562}
+⚡️  [log] - SDEM {"ev":"ressources","R":[]}
+⚡️  [log] - SDEM {"ev":"phase","de":"script","a":"serpent","t":625,"eco":0}
+⚡️  [log] - SDEM {"ev":"trou","t":120,"d":505,"js":0,"p":"serpent","g":{"2d.drawImage":[46,43],"2d.getImageData":[5,4],"texImage2D":[2,11]}}
+⚡️  [log] - SDEM {"ev":"trou","t":625,"d":537,"js":7,"p":"serpent","g":{"2d.drawImage":[7,716]}}
+⚡️  [log] - SDEM {"ev":"note","t":625,"g":"serpent","m":"0.1 s : trou 503 ms · JS - · GL - · fil libre"}
+⚡️  [log] - SDEM {"ev":"note","t":1163,"g":"serpent","m":"0.6 s : trou 539 ms · JS minuteur chauffe 483 · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"trou","t":1162,"d":643,"js":63,"p":"serpent","g":{"2d.putImageData":[332,1]}}
+⚡️  [log] - SDEM {"ev":"note","t":1786,"g":"chargement","m":"jeu fichier · origine→DCL 562 ms · origine→prêt 556 ms · DCL→prêt -6 ms · jeu.js : aucune entrée resource"}
+⚡️  [log] - SDEM {"ev":"note","t":1805,"g":"serpent","m":"1.2 s : trou 643 ms · JS étape piste 62 + image loop 62 · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"note","t":1872,"g":"chargement","m":"coup de l'appui pré-rendu en 753 ms (6.0 s)"}
+⚡️  [log] - SDEM {"ev":"trou","t":2459,"d":170,"js":139,"p":"serpent","g":{"2d.getImageData":[10,3],"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"trou","t":2703,"d":176,"js":165,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":3206,"d":93,"js":29,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":2629,"g":"serpent","m":"2.5 s : trou 170 ms · JS image loop 139 · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"note","t":2880,"g":"serpent","m":"2.7 s : trou 176 ms · JS image loop 165 · GL - · fil bloqué"}
+ERROR MESSAGE:  {"errorMessage":"Request Error: No ad to show.","message":"Request Error: No ad to show.","code":"1"}
+ERROR MESSAGE:  {"message":"Request Error: No ad to show.","errorMessage":"Request Error: No ad to show.","code":"1"}
+⚡️  [log] - SDEM {"ev":"trou","t":4919,"d":93,"js":20,"p":"serpent","g":{"bufferData":[4,136]}}
+ERROR MESSAGE:  {"message":"Connexion au serveur impossible.","code":"NSURLErrorDomain","errorMessage":"Connexion au serveur impossible."}
+⚡️  [log] - SDEM {"ev":"trou","t":6669,"d":180,"js":3,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":5920,"g":"pilote","m":"K0→5 (ombre −1) · N1 · dette payée au menu / tic 16,7 · th 2 éco 0 br 1 bat 60 · map nuages · menu"}
+⚡️  [log] - SDEM {"ev":"trou","t":7419,"d":163,"js":3,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":6849,"g":"serpent","m":"6.7 s : trou 180 ms · JS - · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"note","t":7583,"g":"serpent","m":"7.4 s : trou 163 ms · JS - · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"trou","t":8919,"d":304,"js":2,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":9223,"g":"serpent","m":"8.9 s : trou 303 ms · JS - · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"trou","t":9986,"d":271,"js":2,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":10769,"d":121,"js":5,"p":"serpent","g":{"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"note","t":10251,"g":"attente","m":"mode 1 · attend « lier » à 10.3 s"}
+⚡️  [log] - SDEM {"ev":"note","t":10257,"g":"serpent","m":"10 s : trou 270 ms · JS - · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"note","t":10890,"g":"serpent","m":"10.8 s : trou 121 ms · JS - · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"trou","t":12403,"d":170,"js":3,"p":"serpent","g":{}}
+⚡️  [log] - SDEM {"ev":"phase","de":"serpent","a":"film","t":13182,"th":2,"eco":0}
+⚡️  [log] - SDEM {"ev":"note","t":12574,"g":"serpent","m":"12.4 s : trou 170 ms · JS - · GL - · fil bloqué"}
+⚡️  [log] - SDEM {"ev":"note","t":12686,"g":"natif","m":"processus→vue 196 ms · vue→page 65 ms (processus→lancé 47, lancé→web 29, web→prête 53, prête→vue 67)"}
+⚡️  [log] - SDEM {"ev":"note","t":12686,"g":"chargement","m":"mode 1 · prêt en 12.7 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 20 · libérés : etapes 2.6, lier 12.7 · programmes 88 · dense 478 im, 0 pas, 10 tôles, 1030 ms"}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":15060,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":114,"ms":1900,"i":[112,2,0,0,0,0],"pire":32}},"gl":{"2d.drawImage":[53,1077,16],"2d.getImageData":[15,7,4],"2d.putImageData":[333,10,332],"texImage2D":[55,88,9],"liens":[170,34,0]},"progs":0}
+⚡️  [log] - SDEM {"ev":"note","t":14605,"g":"serpent","m":"fin du guet à 14.6 s : 11 trou(s) > 120 ms, le pire 643 ms · créations : #renderer 14 ms à 0.3 s · #clear-1er 0 ms à 0.3 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 0.5 s · son 16 ms à 13.2 s · #paint first-contentful-paint à 0.12 s"}
+⚡️  [log] - SDEM {"ev":"phase","de":"film","a":"boule","t":20320,"th":2,"eco":0}
+⚡️  [log] - SDEM {"ev":"boule prête","t":20456}
+⚡️  [log] - SDEM {"ev":"note","t":20306,"g":"intro","m":"mode 1 · à la boule prête : 428 images, pire 32 ms, images > 20 ms : 1 (1.7s 32 (rendu d'avant 0))"}
+ERROR MESSAGE:  {"message":"Request Error: No ad to show.","errorMessage":"Request Error: No ad to show.","code":"1"}
+ERROR MESSAGE:  {"code":"1","message":"Request Error: No ad to show.","errorMessage":"Request Error: No ad to show."}
+⚡️  [log] - SDEM {"ev":"cc:revele","t":25361}
+⚡️  [log] - SDEM {"ev":"phase","de":"boule","a":"menu","t":25370,"th":2,"eco":0}
+⚡️  [log] - SDEM {"ev":"note","t":25298,"g":"intro","m":"mode 1 · à l'ouverture du menu : 727 images, pire 32 ms, images > 20 ms : 2 (1.7s 32 (rendu d'avant 0) · 11.0s 22 (rendu d'avant 0))"}
+⚡️  [log] - SDEM {"ev":"note","t":25298,"g":"chargement2","m":"film parti à 13.2 s · restait rien+banque2 · tout prêt 13.2 · boule prête 20.3, toucher 21.1 · images 727 : >20 ms 2 (noir 0), >34 ms 0 (noir 0), pire 32 · éco 0, thermique 2, branché en charge · tranches 4 ms : 0 pire 0, noir 0, sautées 0"}
+⚡️  [log] - SDEM {"ev":"trou","t":28304,"d":90,"js":4,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":30060,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":429,"ms":7150,"i":[427,2,0,0,0,0],"pire":32},"boule":{"n":302,"ms":5051,"i":[300,1,1,0,0,0],"pire":38},"menu":{"n":274,"ms":4700,"i":[261,10,1,2,0,0],"pire":90}},"gl":{"2d.drawImage":[174,105116,16],"2d.getImageData":[15,7,4],"2d.putImageData":[334,11,332],"texImage2D":[55,90,9],"liens":[260,52,0]},"progs":0}
+⚡️  [log] - SDEM {"ev":"phase","de":"menu","a":"multi-course","t":31131,"th":2,"eco":0}
+⚡️  [log] - SDEM {"ev":"trou","t":30687,"d":444,"js":1,"p":"multi-course","g":{"2d.getImageData":[10,21]}}
+⚡️  [log] - SDEM {"ev":"trou","t":31131,"d":206,"js":159,"p":"multi-course","g":{"2d.putImageData":[6,8],"liens":[4,2],"texImage2D":[4,2]}}
+⚡️  [log] - SDEM {"ev":"note","t":30883,"g":"pilote","m":"K5→8 (recette critique) · N1 · départ / tic 16,7 · th 2 éco 0 br 1 bat 60 · map ville · depart"}
+⚡️  [log] - SDEM {"ev":"note","t":30883,"g":"pilote","m":"départ N1 K8 · clé iPhone14,2|B1E0T2M · source table · N1 (pas N2 : th 2 éco 0 br 1 bat 60) · th 2 éco 0 br 1 bat 60 · plafond AUTO"}
+⚡️  [log] - SDEM {"ev":"note","t":31161,"g":"pilote","m":"retaille · pause · DPR 1,25"}
+⚡️  [log] - SDEM {"ev":"trou","t":32454,"d":854,"js":39,"p":"multi-course","g":{"texImage2D":[18,17],"liens":[8,4],"bufferData":[2,302]}}
+⚡️  [log] - SDEM {"ev":"trou","t":33308,"d":169,"js":8,"p":"multi-course","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":34221,"d":134,"js":3,"p":"multi-course","g":{"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"trou","t":35104,"d":104,"js":3,"p":"multi-course","g":{"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"trou","t":35938,"d":111,"js":4,"p":"multi-course","g":{"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"trou","t":38088,"d":394,"js":3,"p":"multi-course","g":{"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"trou","t":39055,"d":202,"js":3,"p":"multi-course","g":{"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"note","t":41141,"g":"multi","m":"chargé en 10028 ms"}
+⚡️  [log] - SDEM {"ev":"trou","t":42072,"d":93,"js":2,"p":"multi-course","g":{}}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":45060,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":429,"ms":7150,"i":[427,2,0,0,0,0],"pire":32},"boule":{"n":302,"ms":5051,"i":[300,1,1,0,0,0],"pire":38},"menu":{"n":310,"ms":5333,"i":[294,12,2,2,0,0],"pire":90},"multi-course":{"n":707,"ms":14368,"i":[688,5,3,3,5,3],"pire":854}},"gl":{"2d.drawImage":[174,105132,16],"2d.getImageData":[25,28,4],"2d.putImageData":[340,19,332],"texImage2D":[84,126,9],"clear":[9,7304,1],"liens":[400,80,0],"getProgramParameter":[6,440,1],"bufferData":[8,733,1],"bufferSubData":[7,848,1],"dessin":[33,82599,1]},"progs":0}
+⚡️  [log] - SDEM {"ev":"note","t":48523,"g":"pilote","m":"anticipation · B1E0T2M → B1E0T3M · visé K8 → K10"}
+⚡️  [log] - SDEM {"ev":"trou","t":53239,"d":83,"js":21,"p":"multi-course","g":{"texImage2D":[14,2]}}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":60065,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":429,"ms":7150,"i":[427,2,0,0,0,0],"pire":32},"boule":{"n":302,"ms":5051,"i":[300,1,1,0,0,0],"pire":38},"menu":{"n":310,"ms":5333,"i":[294,12,2,2,0,0],"pire":90},"multi-course":{"n":1593,"ms":29369,"i":[1506,66,8,5,5,3],"pire":854}},"gl":{"2d.drawImage":[174,105138,16],"2d.getImageData":[25,28,4],"2d.putImageData":[344,87,332],"texImage2D":[100,140,11],"clear":[18,13642,1],"liens":[415,83,0],"getProgramParameter":[6,452,1],"bufferData":[10,911,1],"bufferSubData":[14,3966,1],"dessin":[72,157087,1]},"progs":0}
+ERROR MESSAGE:  {"message":"Request Error: No ad to show.","code":"1","errorMessage":"Request Error: No ad to show."}
+ERROR MESSAGE:  {"message":"Request Error: No ad to show.","code":"1","errorMessage":"Request Error: No ad to show."}
+⚡️  [log] - SDEM {"ev":"trou","t":71957,"d":106,"js":96,"p":"multi-course","g":{"2d.putImageData":[9,10],"liens":[4,2]}}
+⚡️  [log] - SDEM {"ev":"trou","t":72907,"d":86,"js":12,"p":"multi-course","g":{"texImage2D":[7,9]}}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":75065,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":429,"ms":7150,"i":[427,2,0,0,0,0],"pire":32},"boule":{"n":302,"ms":5051,"i":[300,1,1,0,0,0],"pire":38},"menu":{"n":310,"ms":5333,"i":[294,12,2,2,0,0],"pire":90},"multi-course":{"n":2478,"ms":44354,"i":[2234,218,11,7,5,3],"pire":854}},"gl":{"2d.drawImage":[174,105138,16],"2d.getImageData":[25,28,4],"2d.putImageData":[356,245,332],"texImage2D":[107,150,11],"clear":[21,16709,1],"liens":[505,101,0],"getProgramParameter":[9,539,1],"bufferData":[10,1176,1],"bufferSubData":[24,10772,1],"dessin":[98,198850,1]},"progs":0}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":90085,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":429,"ms":7150,"i":[427,2,0,0,0,0],"pire":32},"boule":{"n":302,"ms":5051,"i":[300,1,1,0,0,0],"pire":38},"menu":{"n":310,"ms":5333,"i":[294,12,2,2,0,0],"pire":90},"multi-course":{"n":3376,"ms":59392,"i":[2914,433,14,7,5,3],"pire":854}},"gl":{"2d.drawImage":[174,105138,16],"2d.getImageData":[25,28,4],"2d.putImageData":[366,395,332],"texImage2D":[107,150,11],"clear":[26,19746,1],"liens":[505,101,0],"getProgramParameter":[9,539,1],"bufferData":[13,1302,1],"bufferSubData":[31,16527,1],"dessin":[117,229404,1]},"progs":0}
+⚡️  [log] - SDEM {"ev":"trou","t":97959,"d":110,"js":52,"p":"multi-course","g":{"liens":[2,1]}}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":105115,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":429,"ms":7150,"i":[427,2,0,0,0,0],"pire":32},"boule":{"n":302,"ms":5051,"i":[300,1,1,0,0,0],"pire":38},"menu":{"n":310,"ms":5333,"i":[294,12,2,2,0,0],"pire":90},"multi-course":{"n":4270,"ms":74423,"i":[3627,611,16,8,5,3],"pire":854}},"gl":{"2d.drawImage":[174,105138,16],"2d.getImageData":[25,28,4],"2d.putImageData":[373,545,332],"texImage2D":[108,154,11],"clear":[27,22810,1],"liens":[510,102,0],"getProgramParameter":[9,543,1],"bufferData":[14,1378,1],"bufferSubData":[40,22187,1],"dessin":[141,258903,1]},"progs":0}
+⚡️  [log] - SDEM {"ev":"phase","de":"multi-course","a":"menu","t":118437,"th":3,"eco":0}
+⚡️  [log] - SDEM {"ev":"trou","t":118437,"d":130,"js":17,"p":"menu","g":{"liens":[4,2],"texImage2D":[2,8]}}
+⚡️  [log] - SDEM {"ev":"note","t":118393,"g":"memoire","m":"fin 118.4 s · post figDir bvF touch play muEnCourse hudBrule muVerdictOn · tas - · textures 83 géométries 304 programmes 125 · partie n°1 · map villeOrage_vert · DPR 1.25"}
+⚡️  [log] - SDEM {"ev":"note","t":118745,"g":"pilote","m":"mémoire · B1E0T3M : N1 K10 tenu (64 s de course, 3 s de gels) → appris K10 (N1, n 1)"}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":120147,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":429,"ms":7150,"i":[427,2,0,0,0,0],"pire":32},"boule":{"n":302,"ms":5051,"i":[300,1,1,0,0,0],"pire":38},"menu":{"n":406,"ms":7116,"i":[385,14,3,3,1,0],"pire":130},"multi-course":{"n":5060,"ms":87674,"i":[4267,755,22,8,5,3],"pire":854}},"gl":{"2d.drawImage":[174,105138,16],"2d.getImageData":[25,28,4],"2d.putImageData":[377,677,332],"texImage2D":[110,169,11],"clear":[31,25938,1],"liens":[550,110,0],"getProgramParameter":[9,568,1],"bufferData":[15,1450,1],"bufferSubData":[46,27601,1],"dessin":[164,289397,1]},"progs":0}
+⚡️  [log] - SDEM {"ev":"note","t":120746,"g":"pilote","m":"retaille · mort · DPR 1,00"}
+⚡️  [log] - SDEM {"ev":"note","t":120746,"g":"pilote","m":"K8→10 (résolution ×0,9) · N1 · dette payée au mort · BLEU · ratés 0,0 % · vrai 24,0 ms / tic 16,7 · th 3 éco 0 br 1 bat 60 · map ville · mort"}
+ERROR MESSAGE:  {"code":"1","message":"Request Error: No ad to show.","errorMessage":"Request Error: No ad to show."}
+⚡️  [log] - SDEM {"ev":"note","t":129945,"g":"guichet","m":"135 programmes · 2 en vol · 496 ms par programme · questions 321 (non 186, pire 1 ms) · lectures 135 (pire 1 ms, 26 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+⚡️  [log] - SDEM {"ev":"note","t":133896,"g":"guichet","m":"144 programmes · 2 en vol · 343 ms par programme · questions 334 (non 190, pire 1 ms) · lectures 144 (pire 1 ms, 30 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+⚡️  [log] - SDEM {"ev":"bilan","q":"en cours","t":135176,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":429,"ms":7150,"i":[427,2,0,0,0,0],"pire":32},"boule":{"n":302,"ms":5051,"i":[300,1,1,0,0,0],"pire":38},"menu":{"n":1305,"ms":22134,"i":[1275,21,4,4,1,0],"pire":130},"multi-course":{"n":5060,"ms":87674,"i":[4267,755,22,8,5,3],"pire":854}},"gl":{"2d.drawImage":[174,105138,16],"2d.getImageData":[25,28,4],"2d.putImageData":[377,681,332],"texImage2D":[111,184,11],"clear":[32,26684,1],"liens":[730,146,0],"getProgramParameter":[18,773,1],"gpp.COMPLETION":[11,341,1],"gpp.UNIFORMES":[5,144,1],"bufferData":[15,1596,1],"bufferSubData":[46,27601,1],"dessin":[167,299666,1]},"progs":0}
+⚡️  [log] - SDEM {"ev":"bloc","t":135516,"d":151,"n":"checkFramebufferStatus","p":"menu","st":"@three.min.js:6:357156 < photoDev@jeu.193e3ac5ee.js:52654:93 < carPhoto@jeu.193e3ac5ee.js:52707:53 < essai@jeu.193e3ac5ee.js:52567:31"}
+⚡️  [log] - SDEM {"ev":"bloc","t":135702,"d":94,"n":"checkFramebufferStatus","p":"menu","st":"@three.min.js:6:357156 < photoDev@jeu.193e3ac5ee.js:52654:93 < carPhoto@jeu.193e3ac5ee.js:52707:53 < essai@jeu.193e3ac5ee.js:52567:31"}
+⚡️  [log] - SDEM {"ev":"trou","t":135495,"d":326,"js":1,"p":"menu","g":{"checkFramebufferStatus":[245,2],"readPixels":[8,2]}}
+⚡️  [log] - SDEM {"ev":"trou","t":135892,"d":237,"js":13,"p":"menu","g":{"bufferData":[2,236]}}
+⚡️  [log] - SDEM {"ev":"bilan","q":"fin","t":140095,"H":{"script":{"n":1,"ms":61,"i":[0,0,0,1,0,0],"pire":61},"serpent":{"n":526,"ms":13033,"i":[458,26,17,14,7,4],"pire":643},"film":{"n":429,"ms":7150,"i":[427,2,0,0,0,0],"pire":32},"boule":{"n":302,"ms":5051,"i":[300,1,1,0,0,0],"pire":38},"menu":{"n":1566,"ms":27051,"i":[1527,24,8,4,2,1],"pire":326},"multi-course":{"n":5060,"ms":87674,"i":[4267,755,22,8,5,3],"pire":854}},"gl":{"2d.drawImage":[174,105159,16],"2d.getImageData":[25,28,4],"2d.putImageData":[377,694,332],"texImage2D":[113,188,11],"clear":[33,26799,1],"checkFramebufferStatus":[247,8,151],"liens":[755,151,0],"getProgramParameter":[18,825,1],"gpp.COMPLETION":[11,378,1],"gpp.UNIFORMES":[5,149,1],"bufferData":[17,2321,1],"bufferSubData":[46,27601,1],"dessin":[168,301224,1],"readPixels":[31,7,7]},"progs":0}
+⚡️  [log] - SDEM {"ev":"trou","t":140896,"d":98,"js":5,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"note","t":143863,"g":"guichet","m":"156 programmes · 2 en vol · 442 ms par programme · questions 358 (non 202, pire 1 ms) · lectures 156 (pire 1 ms, 32 ms) · forcées 0 (pire 0 ms, 0 ms)"}
+ERROR MESSAGE:  {"errorMessage":"Request Error: No ad to show.","code":"1","message":"Request Error: No ad to show."}
+⚡️  [log] - SDEM {"ev":"trou","t":146932,"d":86,"js":67,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":147088,"d":84,"js":0,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":147930,"d":84,"js":24,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":148014,"d":96,"js":2,"p":"menu","g":{}}
+⚡️  [log] - SDEM {"ev":"trou","t":148469,"d":91,"js":10,"p":"menu","g":{}}
