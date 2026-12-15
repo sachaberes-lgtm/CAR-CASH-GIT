@@ -34,7 +34,10 @@
    (2026-12-12 nuit) LE DÉPART SE JOUE À LA NITRO, les figures au double tap : voir D.nitro plus bas (le déroulé ci-dessus dit encore GAZ et F : c'est l'ancienne règle).
    (13/12/2026, pistes SURVIVANT 52-55) après le GO, le jeu dit ce qui s'est passé (TROP TARD, DÉPART NORMAL) ; « AU 3e FEU » a quitté le bouton : au tout début
    (tant qu'aucun bon départ n'a été réussi) le 3e feu clignote en or ; LA SURCHAUFFE : nitro tenue sans lâcher plus de 1,2 s une fois le moteur chaud = départ BON seulement
-   (une tape au 3e feu suffit toujours au PARFAIT, règle de Sacha du 12/12) ; les départs parfaits d'affilée sont comptés (PILOTE.depart, multi-recompenses.js). */
+   (une tape au 3e feu suffit toujours au PARFAIT, règle de Sacha du 12/12) ; les départs parfaits d'affilée sont comptés (PILOTE.depart, multi-recompenses.js).
+   ⚠ (2026-12-15, Sacha : « complètement buggé, recommence… comme Mario Kart ») LA RÈGLE DU DÉPART A ÉTÉ REFAITE : plus de figures sur la grille, plus de
+   surchauffe, le bouton NITRO normal. Ce qui fait foi : la section « LE DÉPART REFAIT, COMME MARIO KART » plus bas (tout ce qui précède sur GAZ, F, figures et seuils
+   de chauffe est de l'histoire). */
 MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
@@ -631,7 +634,7 @@ MULTI.D=(function(){
     const fum=allege()?.5:1; G.etat='';
     /* LES FIGURES */
     if(G.figA&&now-G.figA>=1100)G.figA=0;
-    const figOk=avant&&D.prete&&(!t0||(h<t0-1300&&(h<f.L1||f.n<3)));
+    const figOk=D.FIGURES&&avant&&D.prete&&(!t0||(h<t0-1300&&(h<f.L1||f.n<3))); /* (2026-12-15, Sacha : « toutes les voitures qui font des figures, on enlève ça ») */
     if(figOk&&!G.figA&&tp.f!=='jamais'){
       if(!G.figProch)G.figProch=now+(tp.f==='spam'?300+G.rnd()*1200:1800+G.rnd()*5000);
       const gros=!!(D.plan&&D.plan.p.carte!=null&&D.rivaux[D.plan.p.carte]===G.id&&D.plan.u>.08&&D.plan.u<.3);
@@ -643,13 +646,13 @@ MULTI.D=(function(){
     /* LA NITRO DU DÉPART : l'heure où il appuie (horloge du serveur), une fois l'heure du GO connue */
     if(!t0)return;
     const L3=f.L1+2000;
-    if(!G.chD)G.chD=tp.d==='parfait'?L3+60+G.chR*280:tp.d==='bon'?L3+800+G.chR*Math.max(300,t0-L3-1300):tp.d==='faux'?f.L1+200+G.chR*1500:-1;
-    const cale=tp.d==='faux'&&h>=L3-100; /* le burnout tenu jusqu'au 3e feu : il cale (la règle du joueur, 0,1 s de grâce) */
+    if(!G.chD)G.chD=tp.d==='parfait'?L3+60+G.chR*600:tp.d==='bon'?L3+1000+G.chR*Math.max(300,t0-L3-1300):tp.d==='faux'?f.L1-600+G.chR*2300:-1; /* (2026-12-15) parfait : pendant le 3e feu ; bon : au 4e, au 5e ou dans l'attente ; faux : avant le 3e, tenu */
+    const cale=tp.d==='faux'&&h>=t0; /* (2026-12-15, la règle du joueur refaite comme Mario Kart) le burnout tenu jusqu'au 3e feu gronde jusqu'au vert, puis il cale */
     let cab=0;
-    if(G.chD>0&&h>=G.chD&&!cale){ const ch=tp.d==='faux'?.75:borne((h-G.chD)/(D.CHAUFFE_S*1000));
+    if(G.chD>0&&h>=G.chD&&!cale){ const ch=borne((h-G.chD)/(D.CHAUFFE_S*1000)); /* (2026-12-15) le faux départ gronde comme les autres : il ne se voit qu'au vert */
       cab=(.02+.035*ch)+Math.sin(now*.041+G.ib)*(.006+.012*ch);
       M.position.addScaledVector(CA.b,Math.sin(now*.083+G.ib*1.7)*.035*ch);
-      if(Math.random()<dt*(3+8*ch)*fum)fumer(G.p,G.q,tp.d==='faux'); G.etat=tp.d==='faux'?'burnout':'chauffe'; }
+      if(Math.random()<dt*(3+8*ch)*fum)fumer(G.p,G.q,false); G.etat=tp.d==='faux'?'burnout':'chauffe'; }
     if(cale){ const t=now/1000+G.ib*.37;
       M.position.addScaledVector(CA.b,Math.sin(t*13)*.45); q1.setFromAxisAngle(CA.n,Math.sin(t*9.5)*.16); M.quaternion.premultiply(q1); cab=Math.sin(t*23)*.025;
       if(Math.random()<dt*12*fum)fumer(G.p,G.q,true); G.etat='cale'; }
@@ -677,7 +680,7 @@ MULTI.D=(function(){
     try{ plaInit(); }catch(e){} /* (12/12 nuit) la pluie d'argent du GO (D.pluieBillets) bâtie pendant la grille : ses textures et ses shaders ne se paient pas au GO */
     const ordre=(MULTI.course.ordre||[]).slice(0,8), moi=MULTI.moi&&MULTI.moi.id, S=MULTI.salle;
     if(S&&S.joueurs)D.nommer(S.joueurs);
-    D.actif=true; D.surchauffe=false; D.chaudTenu=0; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
+    D.actif=true; D.grille9=false; D.appuiFeu=0; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
     MULTI.nitroBloque=false;
     D.n=Math.max(1,ordre.length); D.places={}; D.grille={};
     /* (2026-12-12, Sacha : « la piste de départ est mal gérée » → « oui, 2 rangées ») une seule rangée de 8 prenait toute la largeur : les places 1 et 8 partaient au bord du vide.
@@ -721,6 +724,7 @@ MULTI.D=(function(){
   const NRMAX=function(){ try{ return (ENGINE_TIERS[engTier]||ENGINE_TIERS[0]).res||2; }catch(e){ return 2; } };
   const FIGS=[{nom:'TOUPIE',ax:'y',tours:2,saut:0},{nom:'TONNEAU',ax:'z',tours:1,saut:3.4},{nom:'SALTO',ax:'x',tours:1,saut:3.6}];
   D.figure=function(){
+    if(!D.FIGURES)return; /* (2026-12-15, Sacha : « on enlève les figures au début de la course ») */
     if(!D.actif||!D.prete||D.lache)return;
     const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, now=performance.now();
     if(t0&&h>t0-1300)return;
@@ -750,28 +754,34 @@ MULTI.D=(function(){
      'go' ('parfait' | 'bon' | 'normal' | 'mauvais'), 'etourdiFin', 'fin'. */
   const son=function(ev,x){ if(D.son)try{ D.son(ev,x); }catch(e){} };
   const SE={chauffe:0,tenu:false,avant:true};
+  /* ===== LE DÉPART REFAIT, COMME MARIO KART (2026-12-15, Sacha : « refais le système de faux départ et de bon départ, inspiré de Mario Kart. À partir du
+     3e feu, si tu maintiens appuyé, tu fais un bon départ. Si tu maintiens appuyé avant le 3e feu, tu fais un mauvais départ » — « il se passe rien au début,
+     le moteur commence à gronder, et le faux départ arrive au feu vert » — « on enlève les figures au début de la course ») =====
+     UNE commande, la NITRO normale du jeu (le bouton NITRO de course au doigt, Espace / Maj au clavier : veqDoigt → D.nitro). Plus de figures sur la grille.
+       · NITRO TENUE AU MOMENT OÙ LE 3e FEU S'ALLUME, appuyée AVANT lui (avant les feux, au 1er ou au 2e) = FAUX DÉPART, décidé là (D.grille9) mais CACHÉ :
+         le moteur gronde comme pour un bon départ, et c'est au FEU VERT que la caisse cale (fumée, elle se dandine 1 s, la nitro bloquée 1 s de plus).
+         Une tape relâchée avant le 3e feu ne compte pas. 0,1 s d'avance sur la lampe est pardonnée (le pouce qui anticipe).
+       · APPUYÉE À PARTIR DU 3e FEU et TENUE JUSQU'AU FEU VERT = BON DÉPART ; appuyée pendant que le 3e feu est le dernier allumé = DÉPART PARFAIT (le plus fort).
+         Appuyée au 4e, au 5e ou dans l'attente du vert = BON DÉPART. Lâchée avant le vert = départ normal.
+       · Rien = départ normal.
+     La chauffe (D.chauffe, 0 → 1 en CHAUFFE_S s, retombe en 0,5 s lâchée) n'est plus que l'image et le son : le moteur gronde tant que la nitro est tenue aux feux,
+     bon départ ou faux départ à venir, sans rien dire. Plus de surchauffe ni de seuils de chauffe (règles du 12-13/12, retirées : « complètement buggé »). */
+  D.FIGURES=false;
   D.nitro=function(bas){
     if(!D.actif||D.lache)return;
     const now=performance.now();
     if(!bas){ D.nTenu=false; D.nUp=now; return; }
     if(D.nTenu)return;
-    D.nTenu=true; D.nTenuH=MULTI.heure();
+    const h=MULTI.heure();
+    D.nTenu=true; D.nTenuH=h;
     if(!D.prete)return;
-    const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, f=feux(h,t0);
+    const t0=(MULTI.course&&MULTI.course.t0)||0, f=feux(h,t0);
     if(t0&&h>=t0)return;
-    const deux=D.nDn>0&&now-D.nDn<DTAP.entre&&D.nUp>=D.nDn&&D.nUp-D.nDn<DTAP.appui; /* le 2e appui d'un double tap */
-    if(!t0||h<f.L1||(deux&&f.n<3)){ /* avant les feux (ou un double tap commencé juste avant le 1er feu : on ne le punit pas) */
-      if(deux){ D.nDn=0; D.figure(); } else D.nDn=now;
-      return; }
-    if(D.dep==='mauvais')return;
-    /* (2026-12-12 nuit, 3e passe, Sacha : « le faux départ est toujours aussi buggé, normalement ça doit être comme Mario Kart ») COMME MARIO KART : ce n'est pas
-       l'APPUI trop tôt qui fait caler, c'est la nitro TENUE trop tôt. Une tape pendant le 1er ou le 2e feu, relâchée avant le 3e, ne coûte rien (avant : faux départ
-       sur-le-champ, sans rattrapage possible) ; tenue jusqu'au 3e feu, c'est le BURNOUT = FAUX DÉPART (D.image, à chaque image). 0,1 s d'avance sur le 3e feu est
-       pardonnée (le pouce qui anticipe la lampe). */
-    if(h<f.L1+2000-100)return;
-    if(!D.nBon){ D.nBon=true; D.appui=h; D.sous('LE MOTEUR CHAUFFE',0); try{ hap(8); }catch(e){} }
+    if(!t0||h<f.L1+2000-100)return; /* avant le 3e feu : rien tout de suite (D.image juge, quand le 3e feu s'allume, si la nitro est encore tenue) */
+    if(D.grille9)return; /* le faux départ est déjà joué (il ne se montrera qu'au vert) */
+    D.nBon=true; D.appui=h; D.appuiFeu=h<f.L1+3000?3:f.n; try{ hap(8); }catch(e){}
   };
-  D.faux=function(h){ D.dep='mauvais'; D.appui=h; D.chauffe=0; D.nBon=false; D.message('FAUX DEPART','mauvais',0); D.sous('',0); son('faux'); try{ hap([20,30,20]); }catch(e){} };
+  D.faux=function(h){ D.grille9=true; D.appui=h; D.nBon=false; }; /* décidé au 3e feu, CACHÉ jusqu'au vert (D.lacher) */
   D.gaz=function(){ D.nitro(true); };
 
   /* ----- LES PLANS : (gauche, haut, avant) dans le repère de la ligne ; la grille est 5,2 m derrière elle ----- */
@@ -811,10 +821,14 @@ MULTI.D=(function(){
 
   /* ----- LE LÂCHER (t0) ----- */
   D.lacher=function(h,t0){
-    D.lache=true; const k=D.dep==='mauvais'?0:borne(D.chauffe);
-    if(D.dep!=='mauvais')D.dep=k>=.9?'parfait':k>=.2?'bon':'normal';
-    D.chauffe=0; D.nBon=false; if(D.dep!=='mauvais')D.sous('',0);
-    startBoostT=D.dep==='parfait'?3:D.dep==='bon'?3*k:0; /* l'élan du départ se mérite (voir D.nitro) */
+    D.lache=true;
+    /* (2026-12-15) LE VERDICT AU FEU VERT (voir LE DÉPART REFAIT, COMME MARIO KART) : le faux départ caché depuis le 3e feu se montre ici */
+    const relache=D.nBon&&!D.nTenu;
+    D.dep=D.grille9?'mauvais':(D.nBon&&D.nTenu)?(D.appuiFeu===3?'parfait':'bon'):'normal';
+    const k=D.dep==='parfait'?1:D.dep==='bon'?.6:0;
+    D.chauffe=0; D.nBon=false; D.sous('',0);
+    if(D.dep==='mauvais'){ son('faux'); try{ hap([20,30,20]); }catch(e){} }
+    startBoostT=D.dep==='parfait'?3:D.dep==='bon'?3*k:0; /* l'élan du départ se mérite */
     D.fig=null; D.confT0=performance.now(); D.goA=performance.now();
     try{ carBody.rotation.set(0,0,0); carBody.position.x=0; }catch(e){}
     if(D.dep==='parfait'){
@@ -838,10 +852,10 @@ MULTI.D=(function(){
     }else{
       try{ DMT.cabT=.38; DMT.cabA=.07; }catch(e){}
       /* (13/12/2026, pistes SURVIVANT 52 : « celui qui n'appuie pas part plus mou qu'en solo sans savoir pourquoi ») le jeu le dit */
-      D.message(D.appui?'TROP TARD':'DEPART NORMAL','normal',1500);
-      if(!D.appui&&!D.dejaBon())D.sous('LA NITRO AUX FEUX = ELAN',1800);
+      D.message(relache?'LACHEE TROP TOT':'DEPART NORMAL','normal',1500);
+      if(relache)D.sous('TIENS LA NITRO JUSQU\'AU VERT',1800);
+      else if(!D.dejaBon())D.sous('NITRO TENUE DES LE 3e FEU = ELAN',1800);
     }
-    if(D.surchauffe&&D.dep==='bon')D.message('SURCHAUFFE : BON DEPART','parfait',1500);
     /* (13/12/2026, pistes SURVIVANT 55) les départs parfaits d'affilée (et les défis du jour) */
     try{ const nP=PILOTE.depart(D.dep); if(D.dep==='parfait'&&nP>=2)D.sous(nP+' DEPARTS PARFAITS !',1800); if(D.dep==='parfait'||D.dep==='bon'){ D._bon0=true; try{ localStorage.setItem('cashcarMultiBonDep','1'); }catch(e){} } }catch(e){}
     D.pluieBillets(allege()?22:44);
@@ -861,16 +875,13 @@ MULTI.D=(function(){
     if(avant){
       if(f.n!==D._feuN){ D._feuN=f.n; if(f.n>0)son('feu',f.n); }
       const dR=D._imgA?Math.min(.25,(now-D._imgA)/1000):0;
-      /* LE BURNOUT (Mario Kart) : au 3e feu, la nitro est encore tenue depuis un appui d'AVANT (avant les feux, ou au 1er / 2e feu) = FAUX DÉPART */
-      if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=3&&D.nTenuH<f.L1+2000-100)D.faux(h);
-      D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
-      /* (13/12/2026, pistes SURVIVANT 54 : « le départ parfait est trop facile ») LA SURCHAUFFE : moteur chaud (≥ 1) et le doigt TENU sans lâcher plus de 1,2 s =
-         le moteur sature, le départ sera BON (chauffe 0,7) et plus PARFAIT. Une tape au 3e feu, relâchée, donne toujours le parfait. */
-      if(D.nBon&&D.dep!=='mauvais'&&!D.surchauffe){ if(D.chauffe>=1&&D.nTenu){ D.chaudTenu=(D.chaudTenu||0)+dR; if(D.chaudTenu>1.2){ D.surchauffe=true; D.sous('SURCHAUFFE !',0); try{ hap([12,20,12]); }catch(e){} } } else D.chaudTenu=0; }
-      if(D.surchauffe)D.chauffe=Math.min(D.chauffe,.7);
+      /* LE 3e FEU S'ALLUME et la nitro est encore tenue depuis un appui d'AVANT lui = FAUX DÉPART, gardé secret jusqu'au vert (voir LE DÉPART REFAIT) */
+      if(D.nTenu&&!D.nBon&&!D.grille9&&D.prete&&t0&&f.n>=3&&D.nTenuH<f.L1+2000-100)D.faux(h);
+      /* le moteur GRONDE tant que la nitro est tenue aux feux (dès le 1er : celui qui part trop tôt l'entend gronder lui aussi) ; il retombe quand on lâche */
+      D.chauffe=borne(D.chauffe+(D.nTenu&&D.prete&&t0&&f.n>=1?dR/D.CHAUFFE_S:-dR/.5));
     }
     D._imgA=now;
-    if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu||D.nBon; /* (12/12 nuit) la chauffe est lancée dès l'appui au 3e feu, doigt tenu ou non : pour les sons (crans, turbine) elle compte comme tenue */ SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
+    if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu; /* (2026-12-15) le moteur gronde tant que la nitro est tenue (voir LE DÉPART REFAIT) */ SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
     if(!avant&&!D.lache)D.lacher(h,t0);
     /* (2026-12-12, Sacha : « il y a marqué faux départ alors qu'il y a pas de faux départ ») tenir le gaz depuis avant les feux ne compte plus comme un appui au 1er feu
        (c'était un MAUVAIS DÉPART d'office pour qui garde le doigt sur la touche) : seul un NOUVEL appui décide ; gaz tenu sans rien d'autre = départ normal. */
@@ -893,6 +904,9 @@ MULTI.D=(function(){
       if(D.dep==='mauvais'&&D.appui){ camera.position.x+=(Math.random()-.5)*.08; camera.position.y+=(Math.random()-.5)*.08; }
     }
     D.cine=cine;
+    /* (2026-12-15, peigne fin) LE BOUTON NITRO VISIBLE AUX FEUX : sa flamme (nx3Tick, interface/bouton-nitro-gains.js) n'est dessinée que par la simulation,
+       en pause jusqu'au GO : le bouton était là, appuyable, mais VIDE (photo du banc au 3e feu). On l'anime ici ; tenu, il chauffe comme le moteur. */
+    if(avant&&paused&&!cine)try{ nx3Tick(dt,0); }catch(e){}
 
     /* --- ma caisse, avant le départ : figure, gaz tenu, mauvais départ --- */
     if(avant&&D.baseP){
@@ -963,7 +977,7 @@ MULTI.D=(function(){
       fumeeTick(dt);
       if(D.lache&&h>t0+25000)D.nettoyer(true); /* tout le monde est loin : le décor part */
     }
-    D.etiquettes();
+    if(!(gameOver&&MULTI.spect))D.etiquettes(); /* (2026-12-15) en spectateur, la caméra se pose APRÈS (MULTI.camSpect, juste avant le rendu) : les noms s'y placent alors (moteur/boucle-6-hud.js) */
     D.hud(h,t0,f,now,avant,cine);
   };
 
@@ -985,7 +999,11 @@ MULTI.D=(function(){
   const ET_LEG=allege()&&!/[?&]sans=[^&]*etiqlegere/.test(location.search);
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
-    const W=VP.w,H=VP.h, cache=D.cine||!D.prete, nE=performance.now(); /* ni pendant les plans, ni sous l'écran de chargement ; (13/12, OPTIMISATION MULTI 3) la taille gardée (VP, rendu/palier-appareil.js) : lire innerWidth refaisait la mise en page à chaque image */
+    const W=VP.w,H=VP.h, cache=D.cine||!D.prete, nE=performance.now();
+    /* (2026-12-15, Sacha : « leur nom, leur voiture, leur petit carré, c'est tout trop saccadé ») CAUSE des noms qui tremblent : la projection lisait les matrices de la
+       caméra de l'IMAGE D'AVANT (three ne les refait qu'au rendu) — chaque nom traînait d'une image derrière sa caisse, plus encore en virage. Refaites ici. */
+    try{ camera.updateMatrixWorld(); }catch(e){}
+    const dtE=D._etA?Math.min(.1,Math.max(0,(nE-D._etA)/1000)):0; D._etA=nE; /* ni pendant les plans, ni sous l'écran de chargement ; (13/12, OPTIMISATION MULTI 3) la taille gardée (VP, rendu/palier-appareil.js) : lire innerWidth refaisait la mise en page à chaque image */
     EQ.length=0;
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; let e=D.etiq[id];
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); const sm=document.createElement('small'); e.appendChild(sm); e._m=''; if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
@@ -1017,8 +1035,10 @@ MULTI.D=(function(){
         if(ok&&moiR&&e._x>moiR[0]&&e._x<moiR[2]&&e._y>moiR[1]&&e._y<moiR[3])ok=false; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») sa caisse est cachée derrière la mienne : pas d'étiquette sur ma voiture */
         for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
-      if(ok){ const xr=Math.round(e._x),yr=Math.round(y); if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?(ET_LEG?(Math.round((140-e._d)/5)/10).toFixed(1):((140-e._d)/50).toFixed(2)):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
-      if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
+      if(ok){ /* (2026-12-15) le cran pris pour ne pas chevaucher (monter d'une ou deux étiquettes) glisse en 0,1 s au lieu de sauter ; la place au quart de pixel (au pixel entier, un nom lent avançait par marches) */
+        const cib=y-e._y; e._dy=(e._dy==null||!e._okA)?cib:e._dy+(cib-e._dy)*Math.min(1,dtE*14); if(Math.abs(e._dy-cib)<.3)e._dy=cib;
+        const xr=Math.round(e._x*4)/4,yr=Math.round((e._y+e._dy)*4)/4; if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?(ET_LEG?(Math.round((140-e._d)/5)/10).toFixed(1):((140-e._d)/50).toFixed(2)):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
+      e._okA=ok; if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
     /* (2026-12-12 nuit, Sacha : « des petits points de couleur, à leur couleur de base, au-dessus des joueurs, même de ceux à grande distance »)
        chaque autre caisse sur l'écran porte un point à la couleur de sa voiture (CARS[].color, celle du cadre de l'étiquette). L'étiquette, quand elle est là,
        le remplace ; au-delà de 140 m, ou quand elle n'a pas trouvé de place, le point reste. Il ne se pose pas sur la colonne de course. */
@@ -1028,7 +1048,8 @@ MULTI.D=(function(){
       for(let j=0;on&&j<POSES.length;j+=4)if(e._x>POSES[j]-5&&e._x<POSES[j+1]+5&&e._y>POSES[j+2]-2&&e._y<POSES[j+3]+12)on=false; /* jamais sur une étiquette posée (vu au contrôle : « W■SSIMYT ») */
       if(on&&!e._p){ const p=e._p=document.createElement('i'); p.className='mdPt'; p.style.background=e._c||'#ff3ec8'; box.appendChild(p); p._v=true; }
       if(!e._p)continue;
-      if(on){ const xr=Math.round(e._x),yr=Math.round(e._y),P9=e._p; if(ET_LEG?(!P9._v||P9._tx===undefined||((Math.abs(xr-P9._tx)>=2||Math.abs(yr-P9._ty)>=2)&&(e._d<=140||nE-(P9._tA||0)>=66))):(xr!==P9._tx||yr!==P9._ty)){ P9._tx=xr; P9._ty=yr; P9._tA=nE; P9.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const lo=e._d>300; if(P9._lo!==lo){ P9._lo=lo; P9.classList.toggle('mdLoin',lo); } }
+      /* (2026-12-15, Sacha : « leur petit carré… trop saccadé ») le point suit sa caisse à chaque image, au quart de pixel : au téléphone il ne bougeait que d'au moins 2 px, et au-delà de 140 m 15 fois par seconde (piste 5 de l'audit perf) — des marches visibles. Un transform ne coûte presque rien. */
+      if(on){ const xr=Math.round(e._x*4)/4,yr=Math.round(e._y*4)/4,P9=e._p; if(!P9._v||xr!==P9._tx||yr!==P9._ty){ P9._tx=xr; P9._ty=yr; P9._tA=nE; P9.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const lo=e._d>300; if(P9._lo!==lo){ P9._lo=lo; P9.classList.toggle('mdLoin',lo); } }
       if(e._p._v!==on){ e._p._v=on; e._p.style.display=on?'':'none'; } }
   };
 
