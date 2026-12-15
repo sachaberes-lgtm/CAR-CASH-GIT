@@ -1,21 +1,21 @@
 # Le récit de la sélection naturelle des bots
 
-*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 15/12/2026 à 04 h 00.*
+*Écrit par la sélection elle-même (`ml/evolution/histoire.js`), à partir de ses journaux, à la fin de chaque génération. Rien n'y est ajouté à la main ; les identifiants entre guillemets inversés (`77ab12cd`) sont les huit premiers caractères du nom d'un pilote, comme dans l'arbre généalogique (`arbre.html`). Dernière mise à jour : 15/12/2026 à 05 h 00.*
 
 Les mots : le **palier** dit jusqu'où un pilote va dans une course ; l'**écart aux joueurs** dit à quel point il conduit autrement que les vrais joueurs (0 = comme eux) ; la **note F** = palier − 4 × écart décide qui reste. Le **témoin** est le pilote de départ, écrit à la main, jamais modifié. Le **champion** est le meilleur pilote prouvé sur des courses neuves ; au début, c'est le témoin. Le **coffre** : 40 courses qui ne servent jamais à l'entraînement, le seul vrai juge. Le **meneur** est le mieux noté des autres ; il tente parfois un **sacre** (rejouer contre le champion sur des courses neuves). Un **immigré** est une copie très changée du champion, ajoutée pour garder de la variété. Une **nouvelle époque** commence quand le jeu ou le bot change : les notes repartent de zéro et le champion doit se **revalider** face au témoin.
 
 ## Où on en est
 
-1. **390 générations finies** depuis le 28/11/2026 à 00 h 46 (17 jours et 2 h) ; phase C, 3e époque ; la génération 390 est en cours.
-2. 2 360 pilotes sont nés (dont 20 au départ), 2 334 ont été renvoyés, 26 vivent.
-3. Le champion en titre est **`81d95bc8`**, sacré à la génération 319 (palier 11,05, écart aux joueurs 1,48, note F 13,0, 876 courses).
-4. Le meneur de la dernière génération (le mieux noté après le champion) est `5e801efc` : palier 13,23, écart aux joueurs 1,43, note F 14,6, 116 courses.
-5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 6,95, écart aux joueurs 0,68, note F 9,3, 3732 courses.
+1. **391 générations finies** depuis le 28/11/2026 à 00 h 46 (17 jours et 3 h) ; phase C, 3e époque ; la génération 391 est en cours.
+2. 2 366 pilotes sont nés (dont 20 au départ), 2 340 ont été renvoyés, 26 vivent.
+3. Le champion en titre est **`81d95bc8`**, sacré à la génération 319 (palier 11,06, écart aux joueurs 1,48, note F 13,0, 888 courses).
+4. Le meneur de la dernière génération (le mieux noté après le champion) est `5e801efc` : palier 13,08, écart aux joueurs 1,44, note F 14,4, 128 courses.
+5. Le témoin, pilote-voltige (c0025), jamais modifié : palier 6,95, écart aux joueurs 0,68, note F 9,3, 3744 courses.
 6. 68 tentatives de sacre, 3 réussies. En moyenne, l'avance du meneur fondait de 1,38 point de note sur les courses neuves : c'est la part de chance qu'il avait eue à l'entraînement.
 7. Dernière mesure du coffre (génération 381) : sur les 40 courses qui ne servent jamais à l'entraînement, le champion `81d95bc8` va 4,05 paliers plus loin que le témoin (au-delà du bruit des courses (1,5 palier sur 40 courses)) et ressemble moins aux joueurs (écart +0,84).
 8. **La sélection apprend-elle vraiment ?** 3 champions autres que le témoin ont été mesurés au coffre. Le dernier, `81d95bc8`, y va 4,05 paliers plus loin que le témoin, au-delà du bruit des courses (1,5 palier sur 40 courses). 2 sur 3 vont plus loin que le témoin au-delà du bruit : sur des courses qui n'ont jamais servi à l'entraînement, la sélection a trouvé mieux que le pilote de départ.
-9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,081 (génération 389) (0 = tous pareils).
-10. La machine : 125 859 courses jouées, 0,0 % non mesurées ; 3 arrêts de plus d'une heure entre deux générations.
+9. Diversité : la distance moyenne entre les pilotes vivants est passée de 0,023 (génération 0) à 0,078 (génération 390) (0 = tous pareils).
+10. La machine : 126 171 courses jouées, 0,0 % non mesurées ; 3 arrêts de plus d'une heure entre deux générations.
 
 ## Les mutations comptent-elles ?
 
@@ -2313,7 +2313,11 @@ Avant elle, 7 h 59 sans génération (arrêt, veille ou coupure). 6 naissances (
 
 - Greffe : `939872f8` est né du champion `81d95bc8`, copié tel quel, avec raccCartes_canyon = 1, raccJumeau_canyon = 1 (le champion les portait déjà, ou cette copie existait déjà : une petite mutation ordinaire en plus).
 
-### Génération 390 — en cours
+### Génération 390 — 15/12/2026 à 04 h 30
 
-6 naissances (1 immigré, 1 croisement, 4 mutations). Les courses sont en train de se jouer.
+6 naissances (1 immigré, 1 croisement, 4 mutations). 6 renvois : les notes F les plus basses. Le meneur est `5e801efc` : palier 13,08, écart aux joueurs 1,44, note F 14,4, 128 courses. 312 courses jouées en 1 h 03.
+
+### Génération 391 — en cours
+
+6 naissances (1 immigré, 1 croisement, 4 mutations). Dont 1 né par greffe (le champion du moment, recopié avec des interrupteurs forcés) : `0f992b36` (bordOn = 1). Les courses sont en train de se jouer.
 
