@@ -79,7 +79,7 @@ function garAccueil(){ // appelé par le routeur à chaque arrivée sur 'home'
       if(!garAccueil._diff){garAccueil._diff=1;
         if(!GAR.root)chargeTranches('atelier',function(){return GAR.root&&!GAR.batG?VIDE_G():(GAR.batG=GAR.batG||buildGarageRoomG());},8); /* (bâti entre-temps par un autre chemin : rien à refaire) */
         if(RICH_TR&&!RICH.pret)chargeTranches('richesse',function(){return RICH.pret?VIDE_G():(RICH.batG=RICH.batG||richInitG());},8); /* la pluie de richesse de l'écran titre : voir richInitG (interface/richesse-2.js) */
-        chargeEtape('garage',function(){garAccueil._et=1;garAccueil();});}
+        if(GOM_AV)chargeTranches('gomme',function(){return (GOM.preFin||GOM.pre||GOM.preG||AC)?VIDE_G():(GOM.preG=gomPreG());},8); /* (2026-12-15, lot D) les boucles de la gomme, d'avance : voir gomTamponsG (son/graphe-audio.js) */chargeEtape('garage',function(){garAccueil._et=1;garAccueil();});if(MENU_PRET)chargeEtape('menu-pret',menuPret); /* (2026-12-15, lot D) la mise en page de l'accueil, d'avance : voir menuPret (interface/habillages-accueil.js) */}
       return;}}
   else if(!garAccueil._vu&&!garAccueil._diff&&!CHARGEMENT.fini){garAccueil._diff=1;chargeEtape('garage',garAccueil);return;} /* (2026-11-05, passe perf mobile 2, A2.a) le tout 1er atelier d'accueil (~0,6 s) se bâtit sous la boule, après la piste ; `?chargement=0` = tout de suite */
   if((started&&!gameOver)||pendingScore!=null)return;               // une course tourne, ou un nom se saisit

@@ -236,6 +236,16 @@ function envPrepare(B){ // (le pré-bâti) le ciel d'un biome à venir, calculé
   if(ENVC.cache.has(cle)||ENVC.att.has(cle))return;const W=envOuvrier();if(!W)return;
   const id=++ENVC.id;ENVC.att.set(cle,id);
   try{W.postMessage({id:id,cle:cle,a:[B.env,B.eS1,B.eS2,sh,{x:SUN_DIR.x,y:SUN_DIR.y,z:SUN_DIR.z}]});}catch(e){ENVC.att.delete(cle);}}
+/* ===== LE CIEL DU PREMIER BIOME D'AVANCE (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md) =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : un trou de 1,2 s sous le serpent, dont envCielCalc 0,96 s — newTrack0G → bioGo → paintEnv →
+   paintEnvCiel calculait sur le fil principal le ciel des reflets du biome de la piste du menu. Le travailleur des ciels (envPrepare) n'était demandé que pour la
+   piste d'en face (prebPart, en course) et les salles de la grotte : jamais pour la piste bâtie au lancement, dont le ciel n'était donc jamais en cache.
+   Désormais, au téléphone, dès que newTrack0G connaît le niveau (lvlChoisir, AVANT les tranches de la route), les ciels que lvlBiome peut tirer (sa liste,
+   sauf le biome en cours quand il y a le choix : lvlBiome ne le retire jamais) partent au travailleur. La clé porte tout ce dont l'image dépend (dégradé,
+   néons, halo, direction exacte du soleil) : si la réponse est là quand bioGo peint, c'est le même ciel au bit près ; sinon paintEnvCiel le calcule sur
+   place, comme avant. Aucun tirage de Math.random de plus (lvlBiome tire après, comme avant). `?sans=cieltot` = comme avant. */
+const ENV_TOT=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*cieltot/.test(location.search);
+function envTot(niv){try{const p=(niv&&niv.bio)||[];for(const b of p){if(p.length>1&&b===BIO.name)continue;envPrepare(BIOMES[b]||BIOMES.golden);}}catch(e){}}
 window.dbgEnvCiel=function(){return {on:ENVC.on,cache:ENVC.cache.size,enVol:ENVC.att.size,prisEnCache:ENVC.pris,prisProche:ENVC.proche|0,calculesIci:ENVC.calc,parLeTravailleur:ENVC.av,msDernierCalcul:ENVC.ms,travailleur:!!ENVC.w,rates:ENVC.rates||[],cles:[...ENVC.cache.keys()].map(function(k){return k.slice(-120);})};};
 function paintEnvCiel(stops,s1,s2,sunHalo){FSTU.env='ciel2';FSTU.envB=null;FSTU.garage=false;FSTU.menuW=1;
   const S=128,cle=ENVC.on?envCle(stops,s1,s2,sunHalo,SUN_DIR):null;let F=cle&&ENVC.cache.get(cle);

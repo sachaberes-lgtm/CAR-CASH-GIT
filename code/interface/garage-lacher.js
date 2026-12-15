@@ -105,10 +105,20 @@ function garageImpact(){
 // toutes : on les VOIT tourner sur le plateau (l'envie naît là) — leur bouton mène à la BOUTIQUE, seul endroit où elles s'achètent.
 function garageListe(){let L=[];for(const r of RAR_FAM)L=L.concat(rarListe(r.id));return L;}
 function garageVoisin(i,d){const L=garageListe();let k=L.indexOf(i);if(k<0)k=0;return L[((k+d)%L.length+L.length)%L.length];}
+/* ===== LA CAISSE DE L'ACCUEIL N'EST PAS BÂTIE DEUX FOIS (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md) =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : l'étape « garage » du chargement (garAccueil → openGarage → garageShow) tenait le fil
+   0,53 s, dont buildCar 0,22 s — la MÊME caisse que l'étape « caisse » (moteur/, `level=equippedCar();buildCar(CARS[level])`) venait de bâtir 4 s plus tôt
+   sous le serpent. Au téléphone, pendant le chargement, garageShow reprend donc LA CAISSE GARDÉE (carDejaBatie, voitures/buildcar.js : même fiche, même
+   peinture, même aile, même traînée, même vernis, même état de la partie — la signature que shopShow et l'atelier fermé utilisent déjà) au lieu de la
+   rebâtir. openGarage a déjà posé le vernis de l'atelier sur elle (finLaque(true)) ; la carrosserie est remise d'aplomb comme buildCar le fait.
+   Une signature qui diffère (une autre caisse, un essai, le vernis, une partie) : rebâtie, comme avant. Hors chargement, l'ordinateur,
+   `?sans=caisseaccueil` : rebâtie à chaque fois, comme avant. */
+const CAISSE_ACC=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*caisseaccueil/.test(location.search);
 function garageShow(i){
   i=((i%CARS.length)+CARS.length)%CARS.length;if(garageListe().indexOf(i)<0)i=garageVoisin(i,0);
   garageI=i;
-  buildCar(CARS[garageI]);
+  if(CAISSE_ACC&&garageOn&&!CHARGEMENT.fini&&carDejaBatie(CARS[garageI])){carBody.rotation.set(0,0,0);carBody.position.set(0,0,0);} /* (2026-12-15, lot D) la caisse de l'étape « caisse » : voir CAISSE_ACC */
+  else buildCar(CARS[garageI]);
   const c=CARS[garageI];
   gNomEntre(TR(c.name));
   {const L9=garageListe();gLvlEl.textContent=(L9.indexOf(garageI)+1)+' / '+L9.length;} // (garage v6) le rang seul — l'onglet dit déjà VOITURES

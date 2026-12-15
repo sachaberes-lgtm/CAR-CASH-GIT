@@ -702,7 +702,7 @@ function* buildGarageRoomG(){ /* (2026-12-15, retour-iphone-fable, lot B) un GÉ
   yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   try{buildAffiches(g);}catch(e){console.warn('affiches',e);}
   yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
-  try{garArgent(g);}catch(e){console.warn('argent',e);} // (2026-10-01) les TAS DE BILLETS : le compte se voit dans l'atelier (voir « L'ARGENT DE L'ATELIER »)
+  if(ARGENT_TR){try{yield* garArgentG(g);}catch(e){console.warn('argent',e);}}else{try{garArgent(g);}catch(e){console.warn('argent',e);}} /* (2026-12-15, lot D) au téléphone, les liasses en tranches : voir garArgentG (economie/argent-atelier.js) */ // (2026-10-01) les TAS DE BILLETS : le compte se voit dans l'atelier (voir « L'ARGENT DE L'ATELIER »)
   yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   try{gmHoloBuild(g);}catch(e){console.warn('missions',e);} // (2026-09-30) les hologrammes des MISSIONS (invisibles hors de leur écran) // (2026-09-30) LES AFFICHES DE RECORDS, de part et d'autre de la porte
   GAR.batG=null; /* fini : plus de construction en cours */

@@ -268,6 +268,15 @@ const MENU_ENT=800; /* (2026-11-12) ms : la durée de l'entrée de l'accueil (le
    taille, l'encoche change de côté) est couvert aussi. `?sans=pivotcadre` = comme avant. */
 const MENU_PIV=/[?&]sans=[^&]*pivotcadre/.test(location.search)?0:1500;
 if(MENU_PIV){const piv9=function(){MENUV.cadre.tP=performance.now();MENUV.cadre.fin=0;};addEventListener('resize',piv9);addEventListener('orientationchange',piv9);}
+/* ===== L'ACCUEIL MIS EN PAGE D'AVANCE (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md) =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : la première vraie image du menu tenait le fil 0,8 s (trou « @25 ») ; dans chuteRender,
+   menuCadre seul prenait 0,10 s EN PROPRE — ses getBoundingClientRect / getClientRects forcent la première mise en page du document entier depuis que
+   l'étape « garage » a tout changé (#garage allumé, `inGarage`, `garMenuH`, l'accueil #mHome) ; et titreLieu 22 ms (le premier Intl.DateTimeFormat).
+   menuPret, une étape du chargement posée juste après « garage » (missions/atelier.js), fait ces deux premières fois-là d'avance : une mise en page forcée
+   (rien n'est écrit, rien ne bouge) et une lecture du fuseau (titreLieu est pure). La première image du menu ne refait que ce qui a changé depuis
+   (chuteEntre pose `titreCiel`). Le compile de la première image (compileDoux, 0,17 s) n'est pas touché ici. `?sans=menupret` = comme avant. */
+const MENU_PRET=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*menupret/.test(location.search);
+function menuPret(){try{void document.body.getBoundingClientRect();}catch(e){}try{titreLieu(new Date());}catch(e){}}
 function menuCadre(){ // la zone de l'écran que l'interface laisse libre → où poser la caisse (NDC) et quelle place elle y prend
   const W=innerWidth,H=Math.max(1,innerHeight),C=MENUV.cadre,T0=performance.now();
   const piv9=T0-(C.tP||-9e9)<MENU_PIV; /* (LE PIVOT SE REMESURE) */ if(T0-C.t<1000&&T0<C.fin&&C.W===W&&C.H===H)return C;const mem9=!!C.vu&&C.W===W&&C.H===H;C.t=T0;C.W=W;C.H=H;C.fin=1e18; /* mem9 : une mesure de l'accueil visible, de CE format, est en mémoire */ // (2026-10-14, chasse aux bugs) le cache tient 1 s À TAILLE ÉGALE : iPhone tourné, la caisse gardait 1 s le cadrage de l'ancienne orientation

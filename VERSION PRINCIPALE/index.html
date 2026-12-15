@@ -60152,6 +60152,16 @@ function envPrepare(B){ // (le pré-bâti) le ciel d'un biome à venir, calculé
   if(ENVC.cache.has(cle)||ENVC.att.has(cle))return;const W=envOuvrier();if(!W)return;
   const id=++ENVC.id;ENVC.att.set(cle,id);
   try{W.postMessage({id:id,cle:cle,a:[B.env,B.eS1,B.eS2,sh,{x:SUN_DIR.x,y:SUN_DIR.y,z:SUN_DIR.z}]});}catch(e){ENVC.att.delete(cle);}}
+/* ===== LE CIEL DU PREMIER BIOME D'AVANCE (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md) =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : un trou de 1,2 s sous le serpent, dont envCielCalc 0,96 s — newTrack0G → bioGo → paintEnv →
+   paintEnvCiel calculait sur le fil principal le ciel des reflets du biome de la piste du menu. Le travailleur des ciels (envPrepare) n'était demandé que pour la
+   piste d'en face (prebPart, en course) et les salles de la grotte : jamais pour la piste bâtie au lancement, dont le ciel n'était donc jamais en cache.
+   Désormais, au téléphone, dès que newTrack0G connaît le niveau (lvlChoisir, AVANT les tranches de la route), les ciels que lvlBiome peut tirer (sa liste,
+   sauf le biome en cours quand il y a le choix : lvlBiome ne le retire jamais) partent au travailleur. La clé porte tout ce dont l'image dépend (dégradé,
+   néons, halo, direction exacte du soleil) : si la réponse est là quand bioGo peint, c'est le même ciel au bit près ; sinon paintEnvCiel le calcule sur
+   place, comme avant. Aucun tirage de Math.random de plus (lvlBiome tire après, comme avant). `?sans=cieltot` = comme avant. */
+const ENV_TOT=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*cieltot/.test(location.search);
+function envTot(niv){try{const p=(niv&&niv.bio)||[];for(const b of p){if(p.length>1&&b===BIO.name)continue;envPrepare(BIOMES[b]||BIOMES.golden);}}catch(e){}}
 window.dbgEnvCiel=function(){return {on:ENVC.on,cache:ENVC.cache.size,enVol:ENVC.att.size,prisEnCache:ENVC.pris,prisProche:ENVC.proche|0,calculesIci:ENVC.calc,parLeTravailleur:ENVC.av,msDernierCalcul:ENVC.ms,travailleur:!!ENVC.w,rates:ENVC.rates||[],cles:[...ENVC.cache.keys()].map(function(k){return k.slice(-120);})};};
 function paintEnvCiel(stops,s1,s2,sunHalo){FSTU.env='ciel2';FSTU.envB=null;FSTU.garage=false;FSTU.menuW=1;
   const S=128,cle=ENVC.on?envCle(stops,s1,s2,sunHalo,SUN_DIR):null;let F=cle&&ENVC.cache.get(cle);
@@ -63560,7 +63570,8 @@ function* paqCachesG(){ /* toute la scène, caché compris, un enfant direct apr
 function paqCachesTick(t0){ /* (denseTick) DENSE_MS au plus, ce que l'image a déjà dépensé compris */
   if(!CACHES_TR||PAQ.cachFin||LIER.dem!==2)return;
   if(!PAQ.cachG){PAQ.cachG=paqCachesG();PAQ.cachT=performance.now();}
-  let r={done:true};try{do{r=PAQ.cachG.next();}while(!r.done&&performance.now()-t0<DENSE_MS);}catch(e){r={done:true};}
+  const a9=performance.now();let r={done:true};try{do{r=PAQ.cachG.next();}while(!r.done&&performance.now()-t0<DENSE_MS);}catch(e){r={done:true};}
+  PAQ.cachMs=(PAQ.cachMs||0)+(performance.now()-a9); /* (lot D) le calcul réellement dépensé, à côté de la durée (cachT) */
   if(r.done){PAQ.cachFin=1;PAQ.cachG=null;PAQ.cachT=performance.now()-PAQ.cachT;}}
 function paqMenuVu(){ /* (denseTick, à chaque passage sous le serpent) le paquet « menu » est-il complet ? Oui quand deux vraies images de suite n'ont rien fait naître ni rien sauté, et que plus rien ne se lie */
   const c=LIERC.nes+LIERC.sautes+LIER.caches+LIER.passes;
@@ -63612,7 +63623,7 @@ function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fai
   if(PREB.on&&(CHAUFFE_R.fait||FROID.lance)&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{froidFait(function(){prebTick(now);});}finally{DENSE.prebFin=0;}}
   DENSE.ms+=performance.now()-t0;
   return true;}
-window.dbgDense=function(){return {ok:DENSE.ok,actif:denseActif(),images:DENSE.img,pas:DENSE.pas,toles:DENSE.toles,caches:PAQ.cachN,cachesFin:PAQ.cachFin,cachesMs:PAQ.cachFin?Math.round(PAQ.cachT):null,ms:Math.round(DENSE.ms),duree:DENSE.t0?Math.round((DENSE.tFin||performance.now())-DENSE.t0):0};};
+window.dbgDense=function(){return {ok:DENSE.ok,actif:denseActif(),images:DENSE.img,pas:DENSE.pas,toles:DENSE.toles,caches:PAQ.cachN,cachesFin:PAQ.cachFin,cachesCalculMs:Math.round(PAQ.cachMs||0),cachesMs:PAQ.cachFin?Math.round(PAQ.cachT):null,ms:Math.round(DENSE.ms),duree:DENSE.t0?Math.round((DENSE.tFin||performance.now())-DENSE.t0):0};};
 /* ===== LE FILM LIE LE RESTE (2026-12-10, Sacha : « la version mobile met trop de temps à se lancer ; au premier démarrage, ça met trop de temps ») =====
    MESURÉ (banc outils/banc-demarrage/lancement.cjs `--lien 110` : chaque programme met 110 ms à se lier, l'un après l'autre — ce que fait un iPhone dont Metal n'a rien en cache :
    le 1er lancement après une installation ou une mise à jour, relevé le 27/10 sur l'iPhone 15 de Léo ; processeur ×2) : « prêt » à 22,4-23,3 s contre ~7 s cache chaud. Les ~160
@@ -79114,12 +79125,12 @@ const GOM_SOUFFLE=/[?&]crisse=souffle/.test(location.search);
 const GOM_AIGU=/[?&]crisse=chant/.test(location.search);
 const GOM_NIV=GOM_SOUFFLE?{souffle:.11,grain:.4}:{souffle:.032,grain:.3};
 const GOM={ok:false,k:0,tc:.12,sG:null,gG:null,respG:null,lp1:null,lp2:null,gSrc:null,sSrc:null,stt:null};
-function gomChant(ch,n,sr,dec){ /* un canal de la boucle : la note de la gomme (dec = le désaccord de cette oreille) */
+function* gomChantG(ch,n,sr,dec){ /* un canal de la boucle : la note de la gomme (dec = le désaccord de cette oreille) — (2026-12-15, lot D) un générateur : voir gomTamponsG */
   const NT=2048,tb=new Float32Array(NT+1);
   for(let i=0;i<=NT;i++){let v=0;const ex=GOM_AIGU?1.6:2.3;for(let h=1;h<=7;h++)v+=Math.sin(6.2831853*h*i/NT)/Math.pow(h,ex)*(h%2?1:.6);tb[i]=v;}
   const nx=Math.floor(sr*.08),N=n+nx,tmp=new Float32Array(N),V=GOM_AIGU?[{f:420*dec,a:1},{f:629*dec,a:.5}]:[{f:210*dec,a:1},{f:314.5*dec,a:.42}],amD=GOM_AIGU?.38:.15;
   for(const o of V){let p=Math.random()*NT,w=0,wc=0,wn=0,j=0,cp=Math.random(),cf=30,cc=30;
-    for(let i=0;i<N;i++){
+    for(let i=0;i<N;i++){if((i&8191)===8191)yield; /* (lot D) une tranche */
       if(--wn<=0){wc=(Math.random()*2-1)*.035;cc=24+Math.random()*14;wn=Math.floor(sr*(.06+Math.random()*.12));} /* un nouveau cap de hauteur et de broutage */
       w+=(wc-w)*(18/sr);cf+=(cc-cf)*(10/sr);j+=((Math.random()*2-1)*.02-j)*.03;
       p+=o.f*(1+w+j)*NT/sr;if(p>=NT)p-=NT;
@@ -79131,19 +79142,44 @@ function gomChant(ch,n,sr,dec){ /* un canal de la boucle : la note de la gomme (
     ch[i]=v;const a=v<0?-v:v;if(a>m)m=a;}
   for(let i=0;i<n;i++)ch[i]/=m||1;
 }
-function gomBatit(ac,dest,o){
-  const sr=ac.sampleRate,nS=Math.floor(sr*2.9),bS=ac.createBuffer(2,nS,sr);
-  for(let c=0;c<2;c++){const ch=bS.getChannelData(c);if(!GOM_SOUFFLE){gomChant(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
+function gomChant(ch,n,sr,dec){const it=gomChantG(ch,n,sr,dec);while(!it.next().done);} /* (2026-12-15, lot D) d'un trait */
+/* ===== LA GOMME CALCULÉE D'AVANCE (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md) =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : initAudio tenait le fil 1,1 s au départ du film, dont gomBatit 0,43 s (gomChant 0,37 s) :
+   les deux boucles de la gomme (2,9 s de note, 3,3 s de grains, en stéréo) calculées échantillon par échantillon. Ce sont de purs calculs dans des
+   Float32Array, qui ne dépendent que de la cadence : gomTamponsG les écrit dans les tableaux qu'on lui donne — les mêmes instructions, dans le même ordre,
+   rendant la main (yield) toutes les 8 192 itérations. Au téléphone, une étape en tranches du chargement (« gomme », posée avant l'étape « garage » par
+   garAccueil, missions/atelier.js) les calcule à 48 000 Hz dans des Float32Array à part ; gomBatit, à la création du contexte, les recopie tels quels
+   (getChannelData().set) si le contexte tourne bien à 48 000 Hz, et sinon les jette et calcule sur place. Un calcul encore en cours au départ du film
+   est fini d'un trait (gomPret). Le son est le même calcul, au même format : seuls les tirages de Math.random tombent à un autre instant (ils
+   n'étaient de toute façon jamais les mêmes d'un lancement à l'autre). Partout ailleurs (ordinateur, `?sans=gommeavance`) : calculé dans initAudio,
+   directement dans les tampons du contexte, comme avant. ~2,4 Mo tenus du chargement au départ du film. */
+const GOM_AV=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*gommeavance/.test(location.search);
+function* gomTamponsG(sr,S,L,R){ /* S : les deux canaux de la note (2,9 s) · L, R : les grains (3,3 s) — des Float32Array à zéro */
+  const nS=S[0].length;
+  for(let c=0;c<2;c++){const ch=S[c];if(!GOM_SOUFFLE){yield* gomChantG(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
     for(let i=0;i<nS;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.0990460;b1=.96300*b1+w*.2965164;b2=.57000*b2+w*1.0526913;
       const v=b0+b1+b2+w*.1848;ch[i]=v;const a=Math.abs(v);if(a>m)m=a;}
     const d0=ch[0]/(m||1),d1=ch[nS-1]/(m||1);for(let i=0;i<nS;i++)ch[i]=ch[i]/(m||1)-(d0+(d1-d0)*i/nS);} // normalisé + boucle sans couture
-  const nG=Math.floor(sr*3.3),bG=ac.createBuffer(2,nG,sr),L=bG.getChannelData(0),R=bG.getChannelData(1);
+  yield;
+  const nG=L.length;
   let t=0,m=0;
-  for(;;){t+=-Math.log(1-Math.random()*.999)/240;const i0=Math.floor(t*sr);if(i0>=nG)break; // des grains au hasard (Poisson), surtout doux, quelques-uns plus francs
+  for(let k9=1;;k9++){if(!(k9&127))yield;t+=-Math.log(1-Math.random()*.999)/240;const i0=Math.floor(t*sr);if(i0>=nG)break; // des grains au hasard (Poisson), surtout doux, quelques-uns plus francs
     const n=Math.max(4,Math.floor(sr*(.0003+Math.random()*.0007))),a=.2+.8*Math.pow(Math.random(),2.5),p=Math.random()*Math.PI/2,aL=a*Math.cos(p),aR=a*Math.sin(p);
     for(let j=0;j<n;j++){const e=Math.exp(-4*j/n)*(Math.random()*2-1),i=(i0+j)%nG;L[i]+=aL*e;R[i]+=aR*e;}} // le modulo : la boucle tombe juste
   for(let i=0;i<nG;i++){const a=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(a>m)m=a;}
   for(let i=0;i<nG;i++){L[i]/=m||1;R[i]/=m||1;}
+}
+function* gomPreG(){const sr=48000,nS=Math.floor(sr*2.9),nG=Math.floor(sr*3.3),T={sr:sr,S:[new Float32Array(nS),new Float32Array(nS)],L:new Float32Array(nG),R:new Float32Array(nG)}; /* (lot D) l'étape « gomme » du chargement */
+  yield* gomTamponsG(sr,T.S,T.L,T.R);if(!GOM.preFin)GOM.pre=T;GOM.preG=null;}
+function gomPret(sr){ /* (lot D) les boucles calculées d'avance, si elles sont à la bonne cadence (finies d'un trait si l'étape n'a pas fini ; abandonnées sinon) */
+  const it=GOM.preG;GOM.preG=null;
+  if(it){if(sr===48000){let r;do{r=it.next();}while(!r.done);}else try{it.return();}catch(e){}}
+  GOM.preFin=true;const T=GOM.pre;GOM.pre=null;return T&&T.sr===sr?T:null;}
+function gomBatit(ac,dest,o){
+  const sr=ac.sampleRate,nS=Math.floor(sr*2.9),bS=ac.createBuffer(2,nS,sr),nG=Math.floor(sr*3.3),bG=ac.createBuffer(2,nG,sr);
+  const P9=GOM_AV?gomPret(sr):null;
+  if(P9){bS.getChannelData(0).set(P9.S[0]);bS.getChannelData(1).set(P9.S[1]);bG.getChannelData(0).set(P9.L);bG.getChannelData(1).set(P9.R);}
+  else{const it=gomTamponsG(sr,[bS.getChannelData(0),bS.getChannelData(1)],bG.getChannelData(0),bG.getChannelData(1));while(!it.next().done);}
   const sS=ac.createBufferSource();sS.buffer=bS;sS.loop=true;
   const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=GOM_SOUFFLE?260:190;hp.Q.value=.6;
   const hp2=ac.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=GOM_SOUFFLE?260:190;hp2.Q.value=.6;
@@ -86993,7 +87029,7 @@ function* newTrack0G(){
   loop._rebuildT=performance.now();loop._rebuildD=3500; // la construction d'une zone fait un pic : la qualité auto ne doit pas le prendre pour de la faiblesse
   CHAUFFE_R.t=performance.now()+120; // (tour 2) la nouvelle piste, sa ville, ses nuages : dessinés une fois hors écran dans la foulée (voir chauffeRendu)
   let sd=(Math.random()*1e9)|0;{const g9=+((/[?&]pistegraine=(\d+)/.exec(location.search)||[])[1])||0;if(g9)sd=g9;} // (banc, 2026-10-18) ?pistegraine=n : la MÊME piste à chaque chargement (comparer deux versions au pixel)
-  const niv=lvlChoisir();try{sonsChauffeCarte(niv);}catch(e){} /* (2026-11-10, refonte du son) les sons propres à cette map décodés pendant qu'on la bâtit */ // LE NIVEAU D'ABORD : buildClouds et buildVoxCity le lisent pendant la construction
+  const niv=lvlChoisir();if(ENV_TOT&&!started&&niv)envTot(niv); /* (2026-12-15, lot D) le ciel des reflets de ce niveau part au travailleur avant la route : voir envTot (voitures/finition.js) */try{sonsChauffeCarte(niv);}catch(e){} /* (2026-11-10, refonte du son) les sons propres à cette map décodés pendant qu'on la bâtit */ // LE NIVEAU D'ABORD : buildClouds et buildVoxCity le lisent pendant la construction
   try{flowLieu(niv&&niv.id==='ville'?'ville':'');}catch(e){} // (2026-09-28, FLOW2 loi 15) en VILLE, la triade se gagne sur la route
   {const id9=niv&&niv.id,av9=ORBFX.prev;ORBFX.prev=id9; // (2026-09-28) L'ORBITE A SES PORTES : tunnel en y entrant, feu en en sortant (portail franchi en course)
    if(started&&!gameOver&&runStats.zones>0&&!PARK.on&&av9&&id9&&av9!==id9)pvAnn(function(){if(id9==='espace')orbWarp();else if(av9==='espace')orbFeu();});} /* (lot portv, 2e tour) pvAnn : à l'ouverture du voile pendant l'étalement */
@@ -89697,7 +89733,12 @@ function garCasBouquet(n){if(n<5)return;try{sfx(n>=50?'argent.gros':'piece.recol
 window.dbgArgent=function(c){if(c!==undefined)GARG.force=c;
   return {force:GARG.force,bank:GARG.bank,cible:GARG.cible,n:GARG.n,max:GARG.offs?GARG.offs.length-1:0,places:GARG.places,ms:GARG.ms,types:GARG.types,
     cas:GARG.cas?{k0:GARG.cas.k0,sp:GARG.cas.sp,T:+GARG.cas.T.toFixed(2),dur:+GARG.cas.dur.toFixed(2),poses:GARG.cas.nfL}:null,pos:GARG.pos};};
-function garArgent(g){
+/* ===== LES LIASSES EN TRANCHES (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md : « toute tâche de plus de 50 ms se coupe en tranches ») =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : garArgent tenait le fil 0,42 s d'un seul pas de buildGarageRoomG (les normales 0,10 s, les places
+   `choisir` 0,07 s, les liasses de la file, les tas). garArgentG : le même code, dans le même ordre, avec les mêmes tirages (rn, rc), qui rend la main (yield) entre ses
+   sections et toutes les 64 places de la file. Au téléphone buildGarageRoomG le délègue (yield*) : le chargement le mène par tranches ; partout ailleurs garArgent le
+   mène d'un trait, comme avant. Rien n'est ajouté à l'atelier avant la dernière tranche (le mesh naît à la fin, comme avant). `?sans=argenttranches` = d'un trait. */
+function* garArgentG(g){
   const t00=performance.now(),T0=new THREE.BoxGeometry(1,1,1).toNonIndexed(),TP=T0.attributes.position.array;T0.dispose(); // le cube unité, 36 sommets
   let P=new Float32Array(480000),C=new Float32Array(480000),curP9=0;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E9=new THREE.Euler(0,0,0,'YXZ'),V=new THREE.Vector3(),S=new THREE.Vector3(),co=new THREE.Color();
   let sd=0x5eed51;const rn=()=>{sd=(sd+0x6D2B79F5)|0;let q=Math.imul(sd^sd>>>15,1|sd);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296;}; // à part : le rnd du jeu n'est pas touché
@@ -89802,8 +89843,10 @@ function garArgent(g){
     glissades(x0,z0,R,d,ng,it);
     return {it:it,a:0,ty:'tas'};};
   // LES TAS BAS du couloir de la caméra (3 couches : 33 cm, sous les 45 cm de la règle) — puis LES GROS TAS au pied des murs (5 couches)
+  yield; /* (2026-12-15, lot D) une tranche — voir garArgentG */
   const bas=choisir(5.1,8.1,.72,1.7,10,[]),gros=choisir(8.4,11.2,1.0,2.2,7,bas);
-  const TB=bas.map((c,i)=>tas(c[0],c[1],[[6,.55],[4,.4],[2,.22]],DB[i%DB.length],1+(i%2))),TG=gros.map((c,i)=>tas(c[0],c[1],[[9,.8],[7,.62],[5,.46],[3,.3],[1,.08]],DG[i%DG.length],2+(i%2)));
+  yield;
+  const TB=bas.map((c,i)=>tas(c[0],c[1],[[6,.55],[4,.4],[2,.22]],DB[i%DB.length],1+(i%2)));yield;const TG=gros.map((c,i)=>tas(c[0],c[1],[[9,.8],[7,.62],[5,.46],[3,.3],[1,.08]],DG[i%DG.length],2+(i%2)));
   // LES MEUBLES : des piles bien rangées sur ce qui est plat (colonnes [dx, dz], couches)
   let np=0;const pile=(x,y,z,ry,cols,couches)=>{const it=[],d=DM[np++%DM.length];for(let l=0;l<couches;l++)for(const c9 of cols){const d9=voisin(d,.72,.26);
       it.push(()=>liasse(x+c9[0]+(rn()-.5)*.02,y+l*LT,z+c9[1]+(rn()-.5)*.02,ry+(rn()-.5)*.08,0,0,d9));}return {it:it,a:0,ty:'pile'};};
@@ -89833,6 +89876,7 @@ function garArgent(g){
     return {it:it,a:0,ty:'tour'};};
   const haute=(x,z)=>!(z>8.2&&x>-9&&x<-4.1)&&!(z>8.2&&x>3.8&&x<8.2);
   /* deux tours de chaque côté de la caisse (à la 1re capture, les quatre s'alignaient sur le même mur) */
+  yield;
   const tg=choisir(8.6,11.6,.45,3,2,bas.concat(gros),(x,z)=>x<0&&haute(x,z)),tours=tg.concat(choisir(8.6,11.6,.45,3,2,bas.concat(gros,tg),(x,z)=>x>0&&haute(x,z)));
   const TT=tours.map((c,i)=>tour(c[0],c[1],[16,12,14,10][i%4],[4,5,3,6][i%4],rn()*1.5708));
   /* LES ÉVENTAILS (2026-11-07) : cinq à huit billets ouverts autour d'un même coin, chacun un peu au-dessus du précédent */
@@ -89842,6 +89886,7 @@ function garArgent(g){
     return {it:it,a:0,ty:'eventail'};};
   /* (après capture) rien d'épars au PREMIER PLAN : côté caméra (z < −1) et à moins de 8,5 m, un billet seul est énorme à l'écran */
   const devant=(x,z)=>z>-1||Math.hypot(x,z)>8.5;
+  yield;
   const evs=choisir(4.4,10.6,.5,1.8,9,bas.concat(gros,tours),devant);
   const TE=evs.map(c=>eventail(c[0]+(rc()-.5)*.3,c[1]+(rc()-.5)*.3,5+((rc()*4)|0),rc()*6.2832,(rc()*NC)|0));
   /* LE TAPIS (2026-11-07, riche) : des billets épars sur le sol libre, rangés du plus proche d'un tas au plus loin (bruité) — l'argent
@@ -89851,9 +89896,11 @@ function garArgent(g){
      le plus proche : l'argent coule de SES tas. Sur l'anneau où tourne la caméra (moins de 8 m), seulement près d'un tas : un billet
      isolé sous l'objectif faisait la moitié de l'écran. */
   const occ=[].concat(bas.map((c,i)=>[c[0],c[1],1.45,DB[i%DB.length]]),gros.map((c,i)=>[c[0],c[1],1.7,DG[i%DG.length]]),tours.map(c=>[c[0],c[1],.6,-1]),evs.map(c=>[c[0],c[1],.8,-1]));
+  yield;
   const tap=[];for(let x=-10.4;x<=10.4;x+=.52)for(let z=-12.4;z<=12.4;z+=.52){const px=x+(rc()-.5)*.36,pz=z+(rc()-.5)*.36;
     if(Math.hypot(px,pz)<3.4||!libre(px,pz,.14))continue;let dm=99,dp=3,ok=true;for(const o of occ){const d9=Math.hypot(px-o[0],pz-o[1]);if(d9<o[2]){ok=false;break;}if(d9<dm&&o[3]>=0){dm=d9;dp=o[3];}}
     if(ok&&(dm<2.2||Math.hypot(px,pz)>=8)&&devant(px,pz))tap.push([px,pz,dm+rc()*1.6,dp]);}
+  yield;
   tap.sort((a,b)=>a[2]-b[2]);
   const NT=Math.min(tap.length,260),TA=[0,1,2,3].map(()=>({it:[],a:0,ty:'tapis'}));
   for(let i=0;i<NT;i++){const q=tap[i],F={x:q[0],z:q[1],y:(i%5)*.0013,ry:rc()*6.2832,rx:(rc()-.5)*.05,rz:(rc()-.5)*.05,d:voisin(q[3],.45,.3)};
@@ -89869,12 +89916,14 @@ function garArgent(g){
   const A5=[330,450,600,780];TA.forEach((p9,i)=>{p9.a=A5[i];if(p9.it.length)ord.push(p9);});
   // ---- LA FILE : à chaque pas, la place ouverte la MOINS remplie reçoit l'objet suivant ----
   const offs=[0],fait=ord.map(()=>0);
-  for(let n=0;;n++){let best=-1,bf=2;
+  yield;
+  for(let n=0;;n++){if((n&63)===63)yield; /* (lot D) toutes les 64 places */let best=-1,bf=2;
     for(let k=0;k<ord.length;k++){const p9=ord[k];if(p9.a>n||fait[k]>=p9.it.length)continue;const f=fait[k]/p9.it.length;if(f<bf){bf=f;best=k;}}
     if(best<0){if(ord.every((p9,k)=>fait[k]>=p9.it.length))break;offs.push(curP9/3);continue;} // un seuil pas encore atteint : l'objet n (rien de neuf)
     ord[best].it[fait[best]++]();offs.push(curP9/3);}
+  yield;
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P.slice(0,curP9),3));geo.setAttribute('color',new THREE.BufferAttribute(C.slice(0,curP9),3));
-  geo.computeVertexNormals();lpOmbre(geo,.6); // l'ombre cuite au pied des tas (celle des meubles)
+  geo.computeVertexNormals();yield;lpOmbre(geo,.6); // l'ombre cuite au pied des tas (celle des meubles)
   let mt=null;for(const m9 of GAR.meubles||[])if(m9.material&&m9.material.userData&&m9.material.userData.g==='m'){mt=m9.material;break;}
   if(!mt){mt=lpMat('m');if(!mt.envMap){mt.envMap=envTex;mt.combine=THREE.MixOperation;mt.reflectivity=0;}}
   const me=new THREE.Mesh(geo,mt);me.matrixAutoUpdate=false;me.updateMatrix();me.visible=false;g.add(me);
@@ -89885,6 +89934,8 @@ function garArgent(g){
   GARG.offs=offs;GARG.n=-1;GARG.cible=-1;GARG.bank=-1;GARG.cas=null;GARG.places=ord.length;GARG.ms=Math.round(performance.now()-t00);
   GARG.pos={bas:bas.map(c=>[c[0],c[1]]),gros:gros.map(c=>[c[0],c[1]]),tours:tours.map(c=>[c[0],c[1]]),eventails:evs.map(c=>[c[0],c[1]])};garArgentMaj();
 }
+function garArgent(g){const it=garArgentG(g);let r;do{r=it.next();}while(!r.done);} /* (2026-12-15, lot D) d'un trait : l'ordinateur, ?sans=argenttranches */
+const ARGENT_TR=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*argenttranches/.test(location.search);
 function* buildGarageRoomG(){ /* (2026-12-15, retour-iphone-fable, lot B) un GÉNÉRATEUR : le même code, dans le même ordre, qui peut rendre la main entre deux sections (yield) — voir buildGarageRoom, au bas de ce morceau */
   const W=GAR.W,D=GAR.D,H=GAR.H,hw=W/2,hd=D/2;
   const g=new THREE.Group();g.visible=false;scene.add(g);GAR.root=g;
@@ -90589,7 +90640,7 @@ function* buildGarageRoomG(){ /* (2026-12-15, retour-iphone-fable, lot B) un GÉ
   yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   try{buildAffiches(g);}catch(e){console.warn('affiches',e);}
   yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
-  try{garArgent(g);}catch(e){console.warn('argent',e);} // (2026-10-01) les TAS DE BILLETS : le compte se voit dans l'atelier (voir « L'ARGENT DE L'ATELIER »)
+  if(ARGENT_TR){try{yield* garArgentG(g);}catch(e){console.warn('argent',e);}}else{try{garArgent(g);}catch(e){console.warn('argent',e);}} /* (2026-12-15, lot D) au téléphone, les liasses en tranches : voir garArgentG (economie/argent-atelier.js) */ // (2026-10-01) les TAS DE BILLETS : le compte se voit dans l'atelier (voir « L'ARGENT DE L'ATELIER »)
   yield; /* (2026-12-15, lot B) une tranche — voir buildGarageRoom, au bas de ce morceau */
   try{gmHoloBuild(g);}catch(e){console.warn('missions',e);} // (2026-09-30) les hologrammes des MISSIONS (invisibles hors de leur écran) // (2026-09-30) LES AFFICHES DE RECORDS, de part et d'autre de la porte
   GAR.batG=null; /* fini : plus de construction en cours */
@@ -90710,10 +90761,20 @@ function garageImpact(){
 // toutes : on les VOIT tourner sur le plateau (l'envie naît là) — leur bouton mène à la BOUTIQUE, seul endroit où elles s'achètent.
 function garageListe(){let L=[];for(const r of RAR_FAM)L=L.concat(rarListe(r.id));return L;}
 function garageVoisin(i,d){const L=garageListe();let k=L.indexOf(i);if(k<0)k=0;return L[((k+d)%L.length+L.length)%L.length];}
+/* ===== LA CAISSE DE L'ACCUEIL N'EST PAS BÂTIE DEUX FOIS (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md) =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : l'étape « garage » du chargement (garAccueil → openGarage → garageShow) tenait le fil
+   0,53 s, dont buildCar 0,22 s — la MÊME caisse que l'étape « caisse » (moteur/, `level=equippedCar();buildCar(CARS[level])`) venait de bâtir 4 s plus tôt
+   sous le serpent. Au téléphone, pendant le chargement, garageShow reprend donc LA CAISSE GARDÉE (carDejaBatie, voitures/buildcar.js : même fiche, même
+   peinture, même aile, même traînée, même vernis, même état de la partie — la signature que shopShow et l'atelier fermé utilisent déjà) au lieu de la
+   rebâtir. openGarage a déjà posé le vernis de l'atelier sur elle (finLaque(true)) ; la carrosserie est remise d'aplomb comme buildCar le fait.
+   Une signature qui diffère (une autre caisse, un essai, le vernis, une partie) : rebâtie, comme avant. Hors chargement, l'ordinateur,
+   `?sans=caisseaccueil` : rebâtie à chaque fois, comme avant. */
+const CAISSE_ACC=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*caisseaccueil/.test(location.search);
 function garageShow(i){
   i=((i%CARS.length)+CARS.length)%CARS.length;if(garageListe().indexOf(i)<0)i=garageVoisin(i,0);
   garageI=i;
-  buildCar(CARS[garageI]);
+  if(CAISSE_ACC&&garageOn&&!CHARGEMENT.fini&&carDejaBatie(CARS[garageI])){carBody.rotation.set(0,0,0);carBody.position.set(0,0,0);} /* (2026-12-15, lot D) la caisse de l'étape « caisse » : voir CAISSE_ACC */
+  else buildCar(CARS[garageI]);
   const c=CARS[garageI];
   gNomEntre(TR(c.name));
   {const L9=garageListe();gLvlEl.textContent=(L9.indexOf(garageI)+1)+' / '+L9.length;} // (garage v6) le rang seul — l'onglet dit déjà VOITURES
@@ -92181,6 +92242,15 @@ const MENU_ENT=800; /* (2026-11-12) ms : la durée de l'entrée de l'accueil (le
    taille, l'encoche change de côté) est couvert aussi. `?sans=pivotcadre` = comme avant. */
 const MENU_PIV=/[?&]sans=[^&]*pivotcadre/.test(location.search)?0:1500;
 if(MENU_PIV){const piv9=function(){MENUV.cadre.tP=performance.now();MENUV.cadre.fin=0;};addEventListener('resize',piv9);addEventListener('orientationchange',piv9);}
+/* ===== L'ACCUEIL MIS EN PAGE D'AVANCE (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md) =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : la première vraie image du menu tenait le fil 0,8 s (trou « @25 ») ; dans chuteRender,
+   menuCadre seul prenait 0,10 s EN PROPRE — ses getBoundingClientRect / getClientRects forcent la première mise en page du document entier depuis que
+   l'étape « garage » a tout changé (#garage allumé, `inGarage`, `garMenuH`, l'accueil #mHome) ; et titreLieu 22 ms (le premier Intl.DateTimeFormat).
+   menuPret, une étape du chargement posée juste après « garage » (missions/atelier.js), fait ces deux premières fois-là d'avance : une mise en page forcée
+   (rien n'est écrit, rien ne bouge) et une lecture du fuseau (titreLieu est pure). La première image du menu ne refait que ce qui a changé depuis
+   (chuteEntre pose `titreCiel`). Le compile de la première image (compileDoux, 0,17 s) n'est pas touché ici. `?sans=menupret` = comme avant. */
+const MENU_PRET=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*menupret/.test(location.search);
+function menuPret(){try{void document.body.getBoundingClientRect();}catch(e){}try{titreLieu(new Date());}catch(e){}}
 function menuCadre(){ // la zone de l'écran que l'interface laisse libre → où poser la caisse (NDC) et quelle place elle y prend
   const W=innerWidth,H=Math.max(1,innerHeight),C=MENUV.cadre,T0=performance.now();
   const piv9=T0-(C.tP||-9e9)<MENU_PIV; /* (LE PIVOT SE REMESURE) */ if(T0-C.t<1000&&T0<C.fin&&C.W===W&&C.H===H)return C;const mem9=!!C.vu&&C.W===W&&C.H===H;C.t=T0;C.W=W;C.H=H;C.fin=1e18; /* mem9 : une mesure de l'accueil visible, de CE format, est en mémoire */ // (2026-10-14, chasse aux bugs) le cache tient 1 s À TAILLE ÉGALE : iPhone tourné, la caisse gardait 1 s le cadrage de l'ancienne orientation
@@ -98609,7 +98679,7 @@ function garAccueil(){ // appelé par le routeur à chaque arrivée sur 'home'
       if(!garAccueil._diff){garAccueil._diff=1;
         if(!GAR.root)chargeTranches('atelier',function(){return GAR.root&&!GAR.batG?VIDE_G():(GAR.batG=GAR.batG||buildGarageRoomG());},8); /* (bâti entre-temps par un autre chemin : rien à refaire) */
         if(RICH_TR&&!RICH.pret)chargeTranches('richesse',function(){return RICH.pret?VIDE_G():(RICH.batG=RICH.batG||richInitG());},8); /* la pluie de richesse de l'écran titre : voir richInitG (interface/richesse-2.js) */
-        chargeEtape('garage',function(){garAccueil._et=1;garAccueil();});}
+        if(GOM_AV)chargeTranches('gomme',function(){return (GOM.preFin||GOM.pre||GOM.preG||AC)?VIDE_G():(GOM.preG=gomPreG());},8); /* (2026-12-15, lot D) les boucles de la gomme, d'avance : voir gomTamponsG (son/graphe-audio.js) */chargeEtape('garage',function(){garAccueil._et=1;garAccueil();});if(MENU_PRET)chargeEtape('menu-pret',menuPret); /* (2026-12-15, lot D) la mise en page de l'accueil, d'avance : voir menuPret (interface/habillages-accueil.js) */}
       return;}}
   else if(!garAccueil._vu&&!garAccueil._diff&&!CHARGEMENT.fini){garAccueil._diff=1;chargeEtape('garage',garAccueil);return;} /* (2026-11-05, passe perf mobile 2, A2.a) le tout 1er atelier d'accueil (~0,6 s) se bâtit sous la boule, après la piste ; `?chargement=0` = tout de suite */
   if((started&&!gameOver)||pendingScore!=null)return;               // une course tourne, ou un nom se saisit
@@ -105551,16 +105621,27 @@ const FILMW=(function(){
     return FILM_PAS===2?!V9.piliers:FILM_PAS>2?!V9.file:false;}catch(x){return false;}} /* les piliers pas encore posés (l'état de travail du module entre deux tranches : W.mods[0][1], voir prebObj) */
   function filmPhase(){try{const W=PREB.W;return W?(W.piste||'route')+(W.mods?':decor':':route'):'';}catch(x){return '?';}}
   function filmBanque(now,lim){try{if(FC.banque===1&&window.CCSON&&window.CCSON.filmTranche){if(performance.now()<lim-1&&!window.CCSON.filmTranche(lim))FC.banque=2;}}catch(x){FC.banque=3;}}
-  function filmTranche(now){ /* (boucle du film, APRÈS le dessin de l'image) une tranche du départ d'avance ; jamais dans une image déjà en retard */
+  /* ===== LE DÉPART D'AVANCE NE MEURT PLUS DE FAIM SOUS LE FILM (2026-12-15, retour-iphone-fable, lot D — Sacha : « la boule vers 49 s » sur l'iPhone chaud) =====
+     MESURÉ (banc ralenti ×5, v1767 comme v1768) : un passage sur trois, la boule n'est prête que 20 s après le départ du film, au lieu de 7. Le film était parti à son plafond
+     (INTRO_PLAFOND), le départ d'avance pas fini ; or filmTranche ne lui donne une tranche que si l'image du film n'est PAS en retard — et sur un téléphone chaud elles le sont
+     toutes (banc : 622 images sur 673 au-delà de 20 ms, « tranches 4 ms : 0 »). Il n'avançait plus du tout, et la boule tournait jusqu'à son propre plafond (20 s de film).
+     Désormais, au téléphone :
+     · la boule ÉCRITE (BOULE_PRET_T passé) qui n'attend plus que le départ d'avance : chaque image lui donne FAIM_MS ms, en retard ou non — une boule qui tourne un peu moins
+       vite quelques secondes vaut mieux qu'une boule qui attend treize secondes de plus ;
+     · avant (le film qui s'écrit) : la règle d'avant, sauf quand aucune tranche n'est passée depuis FAIM_TROU ms — alors une, au budget normal (FILM_MS).
+     L'ordinateur : comme avant. `?sans=filmfaim` : comme avant. Relevé : dbgIntro.film().faim, et « faim N » dans la ligne « chargement2 ». */
+  const FILM_FAIM=(TEL_NATIF||ALLEGE)&&!/[?&]sans=[^&]*filmfaim/.test(location.search),FAIM_MS=(function(){const m=/[?&]filmfaim=(\d+)/.exec(location.search);return m?Math.max(2,Math.min(40,+m[1])):14;})(),FAIM_TROU=180; /* `?filmfaim=20` : le budget d'une image de la boule qui attend, à régler sur l'iPhone sans refaire l'app */
+  function filmTranche(now){ /* (boucle du film, APRÈS le dessin de l'image) une tranche du départ d'avance ; jamais dans une image déjà en retard (sauf la faim : voir ci-dessus) */
     const a=performance.now(),tf=(a-tLance)/1000-latV,noir=tf<NOIR_FIN;
     if(noir&&FC.banque===1)filmBanque(now,a+4); /* la 2e banque : quelques ms en tout, dans le noir si son fichier est déjà lu */
     if(!filmReste()){FC.fin=performance.now();return;}
-    const ms=noir?Math.min(FILM_NOIR,(NOIR_FIN-tf)*1000):FILM_MS;
+    const attend=FILM_FAIM&&BOULE&&pretT===null&&tf>=BOULE_PRET_T; /* la boule est écrite : elle n'attend plus que le départ d'avance */
+    const ms=noir?Math.min(FILM_NOIR,(NOIR_FIN-tf)*1000):attend?FAIM_MS:FILM_MS;
     if(!(ms>0))return;
     if(a<FC.repos){FC.sautees++;return;}
-    if(!noir&&(a-now>FILM_MS+6||FC.long)){FC.long=0;FC.sautees++;return;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
+    if(!noir&&(a-now>FILM_MS+6||FC.long)){FC.long=0;if(!(attend||(FILM_FAIM&&a-(FC.dernT||tLance)>FAIM_TROU))){FC.sautees++;return;}FC.faim=(FC.faim|0)+1;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
     FILM_TR.fin=performance.now()+ms;try{froidFait(function(){prebTick(now);});}catch(x){}finally{FILM_TR.fin=0;}
-    const d=performance.now()-a;
+    const d=performance.now()-a;FC.dernT=a+d;
     if(d>ms+6&&FC.longs.length<16)FC.longs.push([+tf.toFixed(2),Math.round(d),filmPhase()]); /* (3e passe) les tranches qui débordent : quand, combien, dans quelle phase du départ d'avance (dbgIntro.film().longs) */
     if(noir){FC.nN++;FC.msN+=d;}else{FC.n++;FC.ms+=d;if(d>FC.pire)FC.pire=d;if(d>FILM_MS+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;}
     if(!filmReste())FC.fin=performance.now();
@@ -105598,7 +105679,7 @@ const FILMW=(function(){
         'boule prête '+s1(FC.pret)+', toucher '+s1(FC.tap),
         'images '+IK.n+' : >20 ms '+IK.k+' (noir '+FC.kN+'), >34 ms '+FC.k34+' (noir '+FC.k34N+'), pire '+Math.round(IK.mx),
         etatTel,
-        FILM_CH?'tranches '+FILM_MS+' ms : '+FC.n+' pire '+Math.round(FC.pire)+', noir '+FC.nN+', sautées '+FC.sautees:'',
+        FILM_CH?'tranches '+FILM_MS+' ms : '+FC.n+' pire '+Math.round(FC.pire)+', noir '+FC.nN+', sautées '+FC.sautees+(FC.faim?', faim '+FC.faim:''):'',
         FILM_GAB?'gab '+(FC.gFin>0?s1(FC.gFin):FC.gFin<0?'erreur':'menu'):'',
         FILM_CH&&FC.banque?'banque2 '+(['-','pas finie','finie','erreur'][FC.banque]||'-'):''
       ]));}catch(x){}
@@ -105662,7 +105743,7 @@ const FILMW=(function(){
       rendu(t);return{W:W,H:H,S:S};},
     mesure:function(){mesure();prepare();return{W:W,H:H,S:S,etapes:TPS};},
     calme:function(){return{bons:calmeBons,chauffeIntro:chauffeOk,rs:document.readyState,ms:Math.round(performance.now()-calmeT0)};}, /* (2026-11-08) pourquoi le film attend encore */
-    film:function(){return{on:FILM_CH,ms:FILM_MS,part:Math.round(FC.part),restait:FC.restait,fin:Math.round(FC.fin),pret:Math.round(FC.pret),tap:Math.round(FC.tap),noir:{tranches:FC.nN,ms:Math.round(FC.msN),sup20:FC.kN,sup34:FC.k34N},tranches:FC.n,msTranches:Math.round(FC.ms),pire:Math.round(FC.pire*10)/10,histo:FC.h.slice(),sansTranche:FC.sautees,gabarits:{on:FILM_GAB,tranches:FC.gN,ms:Math.round(FC.gMs),fin:Math.round(FC.gFin)},banque:FC.banque,images:IK.n,sup20:IK.k,sup34:FC.k34,pireImage:Math.round(IK.mx),reste:filmReste(),longs:FC.longs.slice()};}, /* (2026-11-15) LE FILM CHARGE LE RESTE */
+    film:function(){return{on:FILM_CH,ms:FILM_MS,part:Math.round(FC.part),restait:FC.restait,fin:Math.round(FC.fin),pret:Math.round(FC.pret),tap:Math.round(FC.tap),noir:{tranches:FC.nN,ms:Math.round(FC.msN),sup20:FC.kN,sup34:FC.k34N},tranches:FC.n,msTranches:Math.round(FC.ms),pire:Math.round(FC.pire*10)/10,histo:FC.h.slice(),sansTranche:FC.sautees,faim:FC.faim|0,gabarits:{on:FILM_GAB,tranches:FC.gN,ms:Math.round(FC.gMs),fin:Math.round(FC.gFin)},banque:FC.banque,images:IK.n,sup20:IK.k,sup34:FC.k34,pireImage:Math.round(IK.mx),reste:filmReste(),longs:FC.longs.slice()};}, /* (2026-11-15) LE FILM CHARGE LE RESTE */
     labels:Object.keys(LABELS),
     boule:function(o){if(o.pret!==undefined)pretT=o.pret;if(o.tap!==undefined)tapT=o.tap;}, /* (banc) l'instant où c'est prêt / où l'on appuie */
     toucher:function(x,y){TOUCH=x==null?null:{x:x,y:y};}, /* (banc) l'endroit où l'écran casse */

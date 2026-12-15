@@ -1183,16 +1183,27 @@
     return FILM_PAS===2?!V9.piliers:FILM_PAS>2?!V9.file:false;}catch(x){return false;}} /* les piliers pas encore posés (l'état de travail du module entre deux tranches : W.mods[0][1], voir prebObj) */
   function filmPhase(){try{const W=PREB.W;return W?(W.piste||'route')+(W.mods?':decor':':route'):'';}catch(x){return '?';}}
   function filmBanque(now,lim){try{if(FC.banque===1&&window.CCSON&&window.CCSON.filmTranche){if(performance.now()<lim-1&&!window.CCSON.filmTranche(lim))FC.banque=2;}}catch(x){FC.banque=3;}}
-  function filmTranche(now){ /* (boucle du film, APRÈS le dessin de l'image) une tranche du départ d'avance ; jamais dans une image déjà en retard */
+  /* ===== LE DÉPART D'AVANCE NE MEURT PLUS DE FAIM SOUS LE FILM (2026-12-15, retour-iphone-fable, lot D — Sacha : « la boule vers 49 s » sur l'iPhone chaud) =====
+     MESURÉ (banc ralenti ×5, v1767 comme v1768) : un passage sur trois, la boule n'est prête que 20 s après le départ du film, au lieu de 7. Le film était parti à son plafond
+     (INTRO_PLAFOND), le départ d'avance pas fini ; or filmTranche ne lui donne une tranche que si l'image du film n'est PAS en retard — et sur un téléphone chaud elles le sont
+     toutes (banc : 622 images sur 673 au-delà de 20 ms, « tranches 4 ms : 0 »). Il n'avançait plus du tout, et la boule tournait jusqu'à son propre plafond (20 s de film).
+     Désormais, au téléphone :
+     · la boule ÉCRITE (BOULE_PRET_T passé) qui n'attend plus que le départ d'avance : chaque image lui donne FAIM_MS ms, en retard ou non — une boule qui tourne un peu moins
+       vite quelques secondes vaut mieux qu'une boule qui attend treize secondes de plus ;
+     · avant (le film qui s'écrit) : la règle d'avant, sauf quand aucune tranche n'est passée depuis FAIM_TROU ms — alors une, au budget normal (FILM_MS).
+     L'ordinateur : comme avant. `?sans=filmfaim` : comme avant. Relevé : dbgIntro.film().faim, et « faim N » dans la ligne « chargement2 ». */
+  const FILM_FAIM=(TEL_NATIF||ALLEGE)&&!/[?&]sans=[^&]*filmfaim/.test(location.search),FAIM_MS=(function(){const m=/[?&]filmfaim=(\d+)/.exec(location.search);return m?Math.max(2,Math.min(40,+m[1])):14;})(),FAIM_TROU=180; /* `?filmfaim=20` : le budget d'une image de la boule qui attend, à régler sur l'iPhone sans refaire l'app */
+  function filmTranche(now){ /* (boucle du film, APRÈS le dessin de l'image) une tranche du départ d'avance ; jamais dans une image déjà en retard (sauf la faim : voir ci-dessus) */
     const a=performance.now(),tf=(a-tLance)/1000-latV,noir=tf<NOIR_FIN;
     if(noir&&FC.banque===1)filmBanque(now,a+4); /* la 2e banque : quelques ms en tout, dans le noir si son fichier est déjà lu */
     if(!filmReste()){FC.fin=performance.now();return;}
-    const ms=noir?Math.min(FILM_NOIR,(NOIR_FIN-tf)*1000):FILM_MS;
+    const attend=FILM_FAIM&&BOULE&&pretT===null&&tf>=BOULE_PRET_T; /* la boule est écrite : elle n'attend plus que le départ d'avance */
+    const ms=noir?Math.min(FILM_NOIR,(NOIR_FIN-tf)*1000):attend?FAIM_MS:FILM_MS;
     if(!(ms>0))return;
     if(a<FC.repos){FC.sautees++;return;}
-    if(!noir&&(a-now>FILM_MS+6||FC.long)){FC.long=0;FC.sautees++;return;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
+    if(!noir&&(a-now>FILM_MS+6||FC.long)){FC.long=0;if(!(attend||(FILM_FAIM&&a-(FC.dernT||tLance)>FAIM_TROU))){FC.sautees++;return;}FC.faim=(FC.faim|0)+1;} /* le rappel est arrivé tard, le dessin a été long, ou la tranche d'avant a débordé (un pas indécoupable) : cette image ne charge rien, le film reprend son pas */
     FILM_TR.fin=performance.now()+ms;try{froidFait(function(){prebTick(now);});}catch(x){}finally{FILM_TR.fin=0;}
-    const d=performance.now()-a;
+    const d=performance.now()-a;FC.dernT=a+d;
     if(d>ms+6&&FC.longs.length<16)FC.longs.push([+tf.toFixed(2),Math.round(d),filmPhase()]); /* (3e passe) les tranches qui débordent : quand, combien, dans quelle phase du départ d'avance (dbgIntro.film().longs) */
     if(noir){FC.nN++;FC.msN+=d;}else{FC.n++;FC.ms+=d;if(d>FC.pire)FC.pire=d;if(d>FILM_MS+6)FC.long=1;FC.h[d<8?0:d<12?1:d<20?2:d<34?3:4]++;}
     if(!filmReste())FC.fin=performance.now();
@@ -1230,7 +1241,7 @@
         'boule prête '+s1(FC.pret)+', toucher '+s1(FC.tap),
         'images '+IK.n+' : >20 ms '+IK.k+' (noir '+FC.kN+'), >34 ms '+FC.k34+' (noir '+FC.k34N+'), pire '+Math.round(IK.mx),
         etatTel,
-        FILM_CH?'tranches '+FILM_MS+' ms : '+FC.n+' pire '+Math.round(FC.pire)+', noir '+FC.nN+', sautées '+FC.sautees:'',
+        FILM_CH?'tranches '+FILM_MS+' ms : '+FC.n+' pire '+Math.round(FC.pire)+', noir '+FC.nN+', sautées '+FC.sautees+(FC.faim?', faim '+FC.faim:''):'',
         FILM_GAB?'gab '+(FC.gFin>0?s1(FC.gFin):FC.gFin<0?'erreur':'menu'):'',
         FILM_CH&&FC.banque?'banque2 '+(['-','pas finie','finie','erreur'][FC.banque]||'-'):''
       ]));}catch(x){}
@@ -1294,7 +1305,7 @@
       rendu(t);return{W:W,H:H,S:S};},
     mesure:function(){mesure();prepare();return{W:W,H:H,S:S,etapes:TPS};},
     calme:function(){return{bons:calmeBons,chauffeIntro:chauffeOk,rs:document.readyState,ms:Math.round(performance.now()-calmeT0)};}, /* (2026-11-08) pourquoi le film attend encore */
-    film:function(){return{on:FILM_CH,ms:FILM_MS,part:Math.round(FC.part),restait:FC.restait,fin:Math.round(FC.fin),pret:Math.round(FC.pret),tap:Math.round(FC.tap),noir:{tranches:FC.nN,ms:Math.round(FC.msN),sup20:FC.kN,sup34:FC.k34N},tranches:FC.n,msTranches:Math.round(FC.ms),pire:Math.round(FC.pire*10)/10,histo:FC.h.slice(),sansTranche:FC.sautees,gabarits:{on:FILM_GAB,tranches:FC.gN,ms:Math.round(FC.gMs),fin:Math.round(FC.gFin)},banque:FC.banque,images:IK.n,sup20:IK.k,sup34:FC.k34,pireImage:Math.round(IK.mx),reste:filmReste(),longs:FC.longs.slice()};}, /* (2026-11-15) LE FILM CHARGE LE RESTE */
+    film:function(){return{on:FILM_CH,ms:FILM_MS,part:Math.round(FC.part),restait:FC.restait,fin:Math.round(FC.fin),pret:Math.round(FC.pret),tap:Math.round(FC.tap),noir:{tranches:FC.nN,ms:Math.round(FC.msN),sup20:FC.kN,sup34:FC.k34N},tranches:FC.n,msTranches:Math.round(FC.ms),pire:Math.round(FC.pire*10)/10,histo:FC.h.slice(),sansTranche:FC.sautees,faim:FC.faim|0,gabarits:{on:FILM_GAB,tranches:FC.gN,ms:Math.round(FC.gMs),fin:Math.round(FC.gFin)},banque:FC.banque,images:IK.n,sup20:IK.k,sup34:FC.k34,pireImage:Math.round(IK.mx),reste:filmReste(),longs:FC.longs.slice()};}, /* (2026-11-15) LE FILM CHARGE LE RESTE */
     labels:Object.keys(LABELS),
     boule:function(o){if(o.pret!==undefined)pretT=o.pret;if(o.tap!==undefined)tapT=o.tap;}, /* (banc) l'instant où c'est prêt / où l'on appuie */
     toucher:function(x,y){TOUCH=x==null?null:{x:x,y:y};}, /* (banc) l'endroit où l'écran casse */

@@ -106,7 +106,12 @@ function garCasBouquet(n){if(n<5)return;try{sfx(n>=50?'argent.gros':'piece.recol
 window.dbgArgent=function(c){if(c!==undefined)GARG.force=c;
   return {force:GARG.force,bank:GARG.bank,cible:GARG.cible,n:GARG.n,max:GARG.offs?GARG.offs.length-1:0,places:GARG.places,ms:GARG.ms,types:GARG.types,
     cas:GARG.cas?{k0:GARG.cas.k0,sp:GARG.cas.sp,T:+GARG.cas.T.toFixed(2),dur:+GARG.cas.dur.toFixed(2),poses:GARG.cas.nfL}:null,pos:GARG.pos};};
-function garArgent(g){
+/* ===== LES LIASSES EN TRANCHES (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md : « toute tâche de plus de 50 ms se coupe en tranches ») =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : garArgent tenait le fil 0,42 s d'un seul pas de buildGarageRoomG (les normales 0,10 s, les places
+   `choisir` 0,07 s, les liasses de la file, les tas). garArgentG : le même code, dans le même ordre, avec les mêmes tirages (rn, rc), qui rend la main (yield) entre ses
+   sections et toutes les 64 places de la file. Au téléphone buildGarageRoomG le délègue (yield*) : le chargement le mène par tranches ; partout ailleurs garArgent le
+   mène d'un trait, comme avant. Rien n'est ajouté à l'atelier avant la dernière tranche (le mesh naît à la fin, comme avant). `?sans=argenttranches` = d'un trait. */
+function* garArgentG(g){
   const t00=performance.now(),T0=new THREE.BoxGeometry(1,1,1).toNonIndexed(),TP=T0.attributes.position.array;T0.dispose(); // le cube unité, 36 sommets
   let P=new Float32Array(480000),C=new Float32Array(480000),curP9=0;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E9=new THREE.Euler(0,0,0,'YXZ'),V=new THREE.Vector3(),S=new THREE.Vector3(),co=new THREE.Color();
   let sd=0x5eed51;const rn=()=>{sd=(sd+0x6D2B79F5)|0;let q=Math.imul(sd^sd>>>15,1|sd);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296;}; // à part : le rnd du jeu n'est pas touché
@@ -211,8 +216,10 @@ function garArgent(g){
     glissades(x0,z0,R,d,ng,it);
     return {it:it,a:0,ty:'tas'};};
   // LES TAS BAS du couloir de la caméra (3 couches : 33 cm, sous les 45 cm de la règle) — puis LES GROS TAS au pied des murs (5 couches)
+  yield; /* (2026-12-15, lot D) une tranche — voir garArgentG */
   const bas=choisir(5.1,8.1,.72,1.7,10,[]),gros=choisir(8.4,11.2,1.0,2.2,7,bas);
-  const TB=bas.map((c,i)=>tas(c[0],c[1],[[6,.55],[4,.4],[2,.22]],DB[i%DB.length],1+(i%2))),TG=gros.map((c,i)=>tas(c[0],c[1],[[9,.8],[7,.62],[5,.46],[3,.3],[1,.08]],DG[i%DG.length],2+(i%2)));
+  yield;
+  const TB=bas.map((c,i)=>tas(c[0],c[1],[[6,.55],[4,.4],[2,.22]],DB[i%DB.length],1+(i%2)));yield;const TG=gros.map((c,i)=>tas(c[0],c[1],[[9,.8],[7,.62],[5,.46],[3,.3],[1,.08]],DG[i%DG.length],2+(i%2)));
   // LES MEUBLES : des piles bien rangées sur ce qui est plat (colonnes [dx, dz], couches)
   let np=0;const pile=(x,y,z,ry,cols,couches)=>{const it=[],d=DM[np++%DM.length];for(let l=0;l<couches;l++)for(const c9 of cols){const d9=voisin(d,.72,.26);
       it.push(()=>liasse(x+c9[0]+(rn()-.5)*.02,y+l*LT,z+c9[1]+(rn()-.5)*.02,ry+(rn()-.5)*.08,0,0,d9));}return {it:it,a:0,ty:'pile'};};
@@ -242,6 +249,7 @@ function garArgent(g){
     return {it:it,a:0,ty:'tour'};};
   const haute=(x,z)=>!(z>8.2&&x>-9&&x<-4.1)&&!(z>8.2&&x>3.8&&x<8.2);
   /* deux tours de chaque côté de la caisse (à la 1re capture, les quatre s'alignaient sur le même mur) */
+  yield;
   const tg=choisir(8.6,11.6,.45,3,2,bas.concat(gros),(x,z)=>x<0&&haute(x,z)),tours=tg.concat(choisir(8.6,11.6,.45,3,2,bas.concat(gros,tg),(x,z)=>x>0&&haute(x,z)));
   const TT=tours.map((c,i)=>tour(c[0],c[1],[16,12,14,10][i%4],[4,5,3,6][i%4],rn()*1.5708));
   /* LES ÉVENTAILS (2026-11-07) : cinq à huit billets ouverts autour d'un même coin, chacun un peu au-dessus du précédent */
@@ -251,6 +259,7 @@ function garArgent(g){
     return {it:it,a:0,ty:'eventail'};};
   /* (après capture) rien d'épars au PREMIER PLAN : côté caméra (z < −1) et à moins de 8,5 m, un billet seul est énorme à l'écran */
   const devant=(x,z)=>z>-1||Math.hypot(x,z)>8.5;
+  yield;
   const evs=choisir(4.4,10.6,.5,1.8,9,bas.concat(gros,tours),devant);
   const TE=evs.map(c=>eventail(c[0]+(rc()-.5)*.3,c[1]+(rc()-.5)*.3,5+((rc()*4)|0),rc()*6.2832,(rc()*NC)|0));
   /* LE TAPIS (2026-11-07, riche) : des billets épars sur le sol libre, rangés du plus proche d'un tas au plus loin (bruité) — l'argent
@@ -260,9 +269,11 @@ function garArgent(g){
      le plus proche : l'argent coule de SES tas. Sur l'anneau où tourne la caméra (moins de 8 m), seulement près d'un tas : un billet
      isolé sous l'objectif faisait la moitié de l'écran. */
   const occ=[].concat(bas.map((c,i)=>[c[0],c[1],1.45,DB[i%DB.length]]),gros.map((c,i)=>[c[0],c[1],1.7,DG[i%DG.length]]),tours.map(c=>[c[0],c[1],.6,-1]),evs.map(c=>[c[0],c[1],.8,-1]));
+  yield;
   const tap=[];for(let x=-10.4;x<=10.4;x+=.52)for(let z=-12.4;z<=12.4;z+=.52){const px=x+(rc()-.5)*.36,pz=z+(rc()-.5)*.36;
     if(Math.hypot(px,pz)<3.4||!libre(px,pz,.14))continue;let dm=99,dp=3,ok=true;for(const o of occ){const d9=Math.hypot(px-o[0],pz-o[1]);if(d9<o[2]){ok=false;break;}if(d9<dm&&o[3]>=0){dm=d9;dp=o[3];}}
     if(ok&&(dm<2.2||Math.hypot(px,pz)>=8)&&devant(px,pz))tap.push([px,pz,dm+rc()*1.6,dp]);}
+  yield;
   tap.sort((a,b)=>a[2]-b[2]);
   const NT=Math.min(tap.length,260),TA=[0,1,2,3].map(()=>({it:[],a:0,ty:'tapis'}));
   for(let i=0;i<NT;i++){const q=tap[i],F={x:q[0],z:q[1],y:(i%5)*.0013,ry:rc()*6.2832,rx:(rc()-.5)*.05,rz:(rc()-.5)*.05,d:voisin(q[3],.45,.3)};
@@ -278,12 +289,14 @@ function garArgent(g){
   const A5=[330,450,600,780];TA.forEach((p9,i)=>{p9.a=A5[i];if(p9.it.length)ord.push(p9);});
   // ---- LA FILE : à chaque pas, la place ouverte la MOINS remplie reçoit l'objet suivant ----
   const offs=[0],fait=ord.map(()=>0);
-  for(let n=0;;n++){let best=-1,bf=2;
+  yield;
+  for(let n=0;;n++){if((n&63)===63)yield; /* (lot D) toutes les 64 places */let best=-1,bf=2;
     for(let k=0;k<ord.length;k++){const p9=ord[k];if(p9.a>n||fait[k]>=p9.it.length)continue;const f=fait[k]/p9.it.length;if(f<bf){bf=f;best=k;}}
     if(best<0){if(ord.every((p9,k)=>fait[k]>=p9.it.length))break;offs.push(curP9/3);continue;} // un seuil pas encore atteint : l'objet n (rien de neuf)
     ord[best].it[fait[best]++]();offs.push(curP9/3);}
+  yield;
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P.slice(0,curP9),3));geo.setAttribute('color',new THREE.BufferAttribute(C.slice(0,curP9),3));
-  geo.computeVertexNormals();lpOmbre(geo,.6); // l'ombre cuite au pied des tas (celle des meubles)
+  geo.computeVertexNormals();yield;lpOmbre(geo,.6); // l'ombre cuite au pied des tas (celle des meubles)
   let mt=null;for(const m9 of GAR.meubles||[])if(m9.material&&m9.material.userData&&m9.material.userData.g==='m'){mt=m9.material;break;}
   if(!mt){mt=lpMat('m');if(!mt.envMap){mt.envMap=envTex;mt.combine=THREE.MixOperation;mt.reflectivity=0;}}
   const me=new THREE.Mesh(geo,mt);me.matrixAutoUpdate=false;me.updateMatrix();me.visible=false;g.add(me);
@@ -294,3 +307,5 @@ function garArgent(g){
   GARG.offs=offs;GARG.n=-1;GARG.cible=-1;GARG.bank=-1;GARG.cas=null;GARG.places=ord.length;GARG.ms=Math.round(performance.now()-t00);
   GARG.pos={bas:bas.map(c=>[c[0],c[1]]),gros:gros.map(c=>[c[0],c[1]]),tours:tours.map(c=>[c[0],c[1]]),eventails:evs.map(c=>[c[0],c[1]])};garArgentMaj();
 }
+function garArgent(g){const it=garArgentG(g);let r;do{r=it.next();}while(!r.done);} /* (2026-12-15, lot D) d'un trait : l'ordinateur, ?sans=argenttranches */
+const ARGENT_TR=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*argenttranches/.test(location.search);

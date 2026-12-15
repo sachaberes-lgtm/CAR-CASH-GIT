@@ -707,7 +707,8 @@ function* paqCachesG(){ /* toute la scène, caché compris, un enfant direct apr
 function paqCachesTick(t0){ /* (denseTick) DENSE_MS au plus, ce que l'image a déjà dépensé compris */
   if(!CACHES_TR||PAQ.cachFin||LIER.dem!==2)return;
   if(!PAQ.cachG){PAQ.cachG=paqCachesG();PAQ.cachT=performance.now();}
-  let r={done:true};try{do{r=PAQ.cachG.next();}while(!r.done&&performance.now()-t0<DENSE_MS);}catch(e){r={done:true};}
+  const a9=performance.now();let r={done:true};try{do{r=PAQ.cachG.next();}while(!r.done&&performance.now()-t0<DENSE_MS);}catch(e){r={done:true};}
+  PAQ.cachMs=(PAQ.cachMs||0)+(performance.now()-a9); /* (lot D) le calcul réellement dépensé, à côté de la durée (cachT) */
   if(r.done){PAQ.cachFin=1;PAQ.cachG=null;PAQ.cachT=performance.now()-PAQ.cachT;}}
 function paqMenuVu(){ /* (denseTick, à chaque passage sous le serpent) le paquet « menu » est-il complet ? Oui quand deux vraies images de suite n'ont rien fait naître ni rien sauté, et que plus rien ne se lie */
   const c=LIERC.nes+LIERC.sautes+LIER.caches+LIER.passes;
@@ -759,7 +760,7 @@ function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fai
   if(PREB.on&&(CHAUFFE_R.fait||FROID.lance)&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{froidFait(function(){prebTick(now);});}finally{DENSE.prebFin=0;}}
   DENSE.ms+=performance.now()-t0;
   return true;}
-window.dbgDense=function(){return {ok:DENSE.ok,actif:denseActif(),images:DENSE.img,pas:DENSE.pas,toles:DENSE.toles,caches:PAQ.cachN,cachesFin:PAQ.cachFin,cachesMs:PAQ.cachFin?Math.round(PAQ.cachT):null,ms:Math.round(DENSE.ms),duree:DENSE.t0?Math.round((DENSE.tFin||performance.now())-DENSE.t0):0};};
+window.dbgDense=function(){return {ok:DENSE.ok,actif:denseActif(),images:DENSE.img,pas:DENSE.pas,toles:DENSE.toles,caches:PAQ.cachN,cachesFin:PAQ.cachFin,cachesCalculMs:Math.round(PAQ.cachMs||0),cachesMs:PAQ.cachFin?Math.round(PAQ.cachT):null,ms:Math.round(DENSE.ms),duree:DENSE.t0?Math.round((DENSE.tFin||performance.now())-DENSE.t0):0};};
 /* ===== LE FILM LIE LE RESTE (2026-12-10, Sacha : « la version mobile met trop de temps à se lancer ; au premier démarrage, ça met trop de temps ») =====
    MESURÉ (banc outils/banc-demarrage/lancement.cjs `--lien 110` : chaque programme met 110 ms à se lier, l'un après l'autre — ce que fait un iPhone dont Metal n'a rien en cache :
    le 1er lancement après une installation ou une mise à jour, relevé le 27/10 sur l'iPhone 15 de Léo ; processeur ×2) : « prêt » à 22,4-23,3 s contre ~7 s cache chaud. Les ~160

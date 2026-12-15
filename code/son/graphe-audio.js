@@ -136,12 +136,12 @@ const GOM_SOUFFLE=/[?&]crisse=souffle/.test(location.search);
 const GOM_AIGU=/[?&]crisse=chant/.test(location.search);
 const GOM_NIV=GOM_SOUFFLE?{souffle:.11,grain:.4}:{souffle:.032,grain:.3};
 const GOM={ok:false,k:0,tc:.12,sG:null,gG:null,respG:null,lp1:null,lp2:null,gSrc:null,sSrc:null,stt:null};
-function gomChant(ch,n,sr,dec){ /* un canal de la boucle : la note de la gomme (dec = le désaccord de cette oreille) */
+function* gomChantG(ch,n,sr,dec){ /* un canal de la boucle : la note de la gomme (dec = le désaccord de cette oreille) — (2026-12-15, lot D) un générateur : voir gomTamponsG */
   const NT=2048,tb=new Float32Array(NT+1);
   for(let i=0;i<=NT;i++){let v=0;const ex=GOM_AIGU?1.6:2.3;for(let h=1;h<=7;h++)v+=Math.sin(6.2831853*h*i/NT)/Math.pow(h,ex)*(h%2?1:.6);tb[i]=v;}
   const nx=Math.floor(sr*.08),N=n+nx,tmp=new Float32Array(N),V=GOM_AIGU?[{f:420*dec,a:1},{f:629*dec,a:.5}]:[{f:210*dec,a:1},{f:314.5*dec,a:.42}],amD=GOM_AIGU?.38:.15;
   for(const o of V){let p=Math.random()*NT,w=0,wc=0,wn=0,j=0,cp=Math.random(),cf=30,cc=30;
-    for(let i=0;i<N;i++){
+    for(let i=0;i<N;i++){if((i&8191)===8191)yield; /* (lot D) une tranche */
       if(--wn<=0){wc=(Math.random()*2-1)*.035;cc=24+Math.random()*14;wn=Math.floor(sr*(.06+Math.random()*.12));} /* un nouveau cap de hauteur et de broutage */
       w+=(wc-w)*(18/sr);cf+=(cc-cf)*(10/sr);j+=((Math.random()*2-1)*.02-j)*.03;
       p+=o.f*(1+w+j)*NT/sr;if(p>=NT)p-=NT;
@@ -153,19 +153,44 @@ function gomChant(ch,n,sr,dec){ /* un canal de la boucle : la note de la gomme (
     ch[i]=v;const a=v<0?-v:v;if(a>m)m=a;}
   for(let i=0;i<n;i++)ch[i]/=m||1;
 }
-function gomBatit(ac,dest,o){
-  const sr=ac.sampleRate,nS=Math.floor(sr*2.9),bS=ac.createBuffer(2,nS,sr);
-  for(let c=0;c<2;c++){const ch=bS.getChannelData(c);if(!GOM_SOUFFLE){gomChant(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
+function gomChant(ch,n,sr,dec){const it=gomChantG(ch,n,sr,dec);while(!it.next().done);} /* (2026-12-15, lot D) d'un trait */
+/* ===== LA GOMME CALCULÉE D'AVANCE (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md) =====
+   MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : initAudio tenait le fil 1,1 s au départ du film, dont gomBatit 0,43 s (gomChant 0,37 s) :
+   les deux boucles de la gomme (2,9 s de note, 3,3 s de grains, en stéréo) calculées échantillon par échantillon. Ce sont de purs calculs dans des
+   Float32Array, qui ne dépendent que de la cadence : gomTamponsG les écrit dans les tableaux qu'on lui donne — les mêmes instructions, dans le même ordre,
+   rendant la main (yield) toutes les 8 192 itérations. Au téléphone, une étape en tranches du chargement (« gomme », posée avant l'étape « garage » par
+   garAccueil, missions/atelier.js) les calcule à 48 000 Hz dans des Float32Array à part ; gomBatit, à la création du contexte, les recopie tels quels
+   (getChannelData().set) si le contexte tourne bien à 48 000 Hz, et sinon les jette et calcule sur place. Un calcul encore en cours au départ du film
+   est fini d'un trait (gomPret). Le son est le même calcul, au même format : seuls les tirages de Math.random tombent à un autre instant (ils
+   n'étaient de toute façon jamais les mêmes d'un lancement à l'autre). Partout ailleurs (ordinateur, `?sans=gommeavance`) : calculé dans initAudio,
+   directement dans les tampons du contexte, comme avant. ~2,4 Mo tenus du chargement au départ du film. */
+const GOM_AV=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*gommeavance/.test(location.search);
+function* gomTamponsG(sr,S,L,R){ /* S : les deux canaux de la note (2,9 s) · L, R : les grains (3,3 s) — des Float32Array à zéro */
+  const nS=S[0].length;
+  for(let c=0;c<2;c++){const ch=S[c];if(!GOM_SOUFFLE){yield* gomChantG(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
     for(let i=0;i<nS;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.0990460;b1=.96300*b1+w*.2965164;b2=.57000*b2+w*1.0526913;
       const v=b0+b1+b2+w*.1848;ch[i]=v;const a=Math.abs(v);if(a>m)m=a;}
     const d0=ch[0]/(m||1),d1=ch[nS-1]/(m||1);for(let i=0;i<nS;i++)ch[i]=ch[i]/(m||1)-(d0+(d1-d0)*i/nS);} // normalisé + boucle sans couture
-  const nG=Math.floor(sr*3.3),bG=ac.createBuffer(2,nG,sr),L=bG.getChannelData(0),R=bG.getChannelData(1);
+  yield;
+  const nG=L.length;
   let t=0,m=0;
-  for(;;){t+=-Math.log(1-Math.random()*.999)/240;const i0=Math.floor(t*sr);if(i0>=nG)break; // des grains au hasard (Poisson), surtout doux, quelques-uns plus francs
+  for(let k9=1;;k9++){if(!(k9&127))yield;t+=-Math.log(1-Math.random()*.999)/240;const i0=Math.floor(t*sr);if(i0>=nG)break; // des grains au hasard (Poisson), surtout doux, quelques-uns plus francs
     const n=Math.max(4,Math.floor(sr*(.0003+Math.random()*.0007))),a=.2+.8*Math.pow(Math.random(),2.5),p=Math.random()*Math.PI/2,aL=a*Math.cos(p),aR=a*Math.sin(p);
     for(let j=0;j<n;j++){const e=Math.exp(-4*j/n)*(Math.random()*2-1),i=(i0+j)%nG;L[i]+=aL*e;R[i]+=aR*e;}} // le modulo : la boucle tombe juste
   for(let i=0;i<nG;i++){const a=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(a>m)m=a;}
   for(let i=0;i<nG;i++){L[i]/=m||1;R[i]/=m||1;}
+}
+function* gomPreG(){const sr=48000,nS=Math.floor(sr*2.9),nG=Math.floor(sr*3.3),T={sr:sr,S:[new Float32Array(nS),new Float32Array(nS)],L:new Float32Array(nG),R:new Float32Array(nG)}; /* (lot D) l'étape « gomme » du chargement */
+  yield* gomTamponsG(sr,T.S,T.L,T.R);if(!GOM.preFin)GOM.pre=T;GOM.preG=null;}
+function gomPret(sr){ /* (lot D) les boucles calculées d'avance, si elles sont à la bonne cadence (finies d'un trait si l'étape n'a pas fini ; abandonnées sinon) */
+  const it=GOM.preG;GOM.preG=null;
+  if(it){if(sr===48000){let r;do{r=it.next();}while(!r.done);}else try{it.return();}catch(e){}}
+  GOM.preFin=true;const T=GOM.pre;GOM.pre=null;return T&&T.sr===sr?T:null;}
+function gomBatit(ac,dest,o){
+  const sr=ac.sampleRate,nS=Math.floor(sr*2.9),bS=ac.createBuffer(2,nS,sr),nG=Math.floor(sr*3.3),bG=ac.createBuffer(2,nG,sr);
+  const P9=GOM_AV?gomPret(sr):null;
+  if(P9){bS.getChannelData(0).set(P9.S[0]);bS.getChannelData(1).set(P9.S[1]);bG.getChannelData(0).set(P9.L);bG.getChannelData(1).set(P9.R);}
+  else{const it=gomTamponsG(sr,[bS.getChannelData(0),bS.getChannelData(1)],bG.getChannelData(0),bG.getChannelData(1));while(!it.next().done);}
   const sS=ac.createBufferSource();sS.buffer=bS;sS.loop=true;
   const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=GOM_SOUFFLE?260:190;hp.Q.value=.6;
   const hp2=ac.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=GOM_SOUFFLE?260:190;hp2.Q.value=.6;

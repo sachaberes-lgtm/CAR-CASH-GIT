@@ -189,3 +189,65 @@ Sur l'iPhone, **le chiffre à comparer aux 36 à 45 du banc est « envoyés à l
 `dbgGuichet()` rend les mêmes chiffres (`parQui`, `compte`). Le banc garde les lignes `programmes`. Rien d'autre ne change dans le jeu : c'est un compteur, téléphone seulement (le guichet), sans interrupteur.
 
 Les passages sont rangés dans `passation/mesures-fable/retour-lotC-v1769.json`.
+
+## D. Les gels notés « menu » (`titreCiel`, `inGarage`, `garMenuH`) et la boule en retard (v1770)
+
+### Ce que cet état désigne
+
+Les quatre gels de 1,2 à 4,4 s de la note, entre 19 et 52 s, portent tous l'état `post figDir bvF touch inGarage garMenuH titreCiel`. Ce n'est pas le menu vu par le joueur : à ces instants l'iPhone est encore sous le serpent, puis sous le film. C'est l'état du jeu **dessous** : le menu y est déjà ouvert (l'atelier, le ciel du titre), parce que le chargement dense rend de vraies images du menu sous le serpent. Ces gels sont donc les mêmes que ceux du lot B, vus par un autre témoin. Au banc ralenti, une fois le menu réellement affiché, le pire gel est de 0,3 à 0,5 s, en v1767 comme après.
+
+Ce qui tourne dans cet état, d'après le profil du processeur : la pluie de richesse, l'atelier, le combi, les compiles de scène (lot B), puis ce qui restait après le lot B et qui est traité ici.
+
+### La boule qui attend 20 s : le départ d'avance mourait de faim sous le film
+
+C'est la cause la plus nette de « la boule vers 49 s ». Mesuré au banc ralenti, en v1767 comme en v1768 : un passage sur deux ou trois, la boule n'est prête que 20 s après le départ du film, au lieu de 7.
+
+- Sur un téléphone lent, le film part à son plafond (`INTRO_PLAFOND`, 30 s), le « départ d'avance » (la première course bâtie d'avance) pas fini.
+- Le film lui donne alors une tranche de 4 ms par image, **mais seulement si l'image n'est pas en retard** (`filmTranche`, `code/moteur/intro-161.js`). À ×5 elles le sont presque toutes (622 images sur 673 au-delà de 20 ms) : la ligne `chargement2` dit « tranches 4 ms : 0, sautées 97 ».
+- Le départ d'avance n'avance donc plus du tout, et la boule tourne jusqu'à son propre plafond (20 s de film). Le toucher ouvre ensuite le menu avec un départ d'avance « PAS FINI ».
+
+Correction (`?sans=filmfaim`, téléphone seulement) : une fois la boule écrite, si elle n'attend plus que le départ d'avance, chaque image lui donne 14 ms, en retard ou non ; avant, pendant que le film s'écrit, la règle d'avant reste, sauf si aucune tranche n'est passée depuis 180 ms.
+
+| Banc ralenti ×5, relancé, v1770 | film | boule | boule − film | départ d'avance fini | images du film au-delà de 34 ms |
+|---|---|---|---|---|---|
+| d1-ap-1 | 38,5 s | 46,0 s | 7,5 s | 46,1 s | 76 sur 448 |
+| d1-ap-2 | 38,7 s | 45,7 s | 7,0 s | 43,6 s | 74 sur 438 |
+| d1-ap-3 | 39,1 s | 46,5 s | 7,4 s | 46,5 s | 80 sur 438 |
+| d1-sans-1 (`?sans=filmfaim`) | 40,4 s | 47,4 s | 7,0 s | 41,1 s (fini dans le noir) | 49 sur 441 |
+| d1-sans-2 (`?sans=filmfaim`) | 39,5 s | **59,5 s** | **20,0 s** | PAS FINI | 161 sur 877 |
+
+Avec la correction, les trois passages donnent la boule 7 à 7,5 s après le film, départ d'avance fini. Sans elle, un passage sur deux retombe à 20 s (comme b4-av-2 en v1767, b5-ap-1 et c1-ap-l20 en v1768 et v1769). Le prix : une trentaine d'images de plus au-delà de 34 ms pendant que la boule attend (la boule tourne un peu moins vite pendant une à trois secondes).
+
+Le budget de la boule qui attend se règle sans refaire l'app : `?filmfaim=20` (14 par défaut). Quand le film part alors que le départ d'avance n'a presque rien fait (passage d2-ap-1 : film à 33,1 s, boule à 47,3 s), la boule attend encore 14 s : c'est le temps du travail lui-même, fait à 14 ms par image, et le départ d'avance est cette fois fini au toucher.
+
+### Les blocs de calcul restants (cinq corrections, préparées par un agent Opus, appliquées et mesurées ici)
+
+| Correction | Interrupteur | Avant (v1768, profil ×5) | Après (v1770, profil ×5) |
+|---|---|---|---|
+| Le ciel d'ambiance du premier biome est demandé au travailleur dès que le niveau est connu (`envTot`, `code/voitures/finition.js`) : il n'était jamais demandé pour la piste bâtie au lancement | `?sans=cieltot` | un trou de 1,2 s (`envCielCalc` 0,96 s) | le trou a disparu |
+| Les deux boucles du son de la gomme sont calculées d'avance par tranches du chargement, puis recopiées à la création du son (`gomTamponsG`, `code/son/graphe-audio.js`) ; mêmes échantillons, vérifié au bit près sous node | `?sans=gommeavance` | 1,1 s au départ du film (`initAudio`) | 0,53 s |
+| Les liasses de l'atelier en tranches (`garArgentG`, `code/economie/argent-atelier.js`) ; même résultat au bit près | `?sans=argenttranches` | 0,49 s | 0,27 s, dont 0,14 s de ramasse-miettes |
+| L'étape « garage » reprend la caisse que l'étape « caisse » vient de bâtir, au lieu de la rebâtir (`garageShow`, `code/interface/garage-lacher.js`) | `?sans=caisseaccueil` | 0,69 s | 0,45 s (il reste `garageFamilles` 0,26 s) |
+| La mise en page de l'accueil est forcée une fois d'avance (`menuPret`, `code/interface/habillages-accueil.js`) | `?sans=menupret` | 0,81 s (première vraie image du menu) | 0,79 s : pas de gain mesurable |
+
+### Les chiffres (banc ralenti ×5, relancé)
+
+| | v1767 (d2-av-1) | v1770 (d2-ap-1) | v1770 (d2-ap-2) | v1770, profil (d2-ap-prof) |
+|---|---|---|---|---|
+| Étapes finies | 27,6 s | 25,4 s | 29,8 s | 24,5 s |
+| Film · boule · menu | 37,4 · 44,4 · 49,6 | 33,1 · 47,3 · 52,4 | 38,1 · 45,1 · 50,3 | 32,3 · 39,3 · 44,2 |
+| Après la lecture du script, trous de plus de 250 ms : nombre · somme | 11 · 10,7 s | 6 · 3,1 s | 4 · 3,0 s | 4 · 2,6 s |
+| Trous de plus de 1 s | 3 | 1 | 1 | 1 |
+| Les pires | 3,1 · 2,3 · 1,6 s | 1,1 · 0,6 · 0,6 s | 1,3 · 0,7 · 0,5 s | 1,3 · 0,8 · 0,3 s |
+
+### Ce qui reste au-dessus de 250 ms (profil v1770, ×5)
+
+- **1,3 s** (1,0 s de calcul) : la première tranche de la piste (`pisteRoute` 0,46 s et ce qui l'entoure). C'est maintenant le seul trou de plus d'une seconde après la lecture du script.
+- **0,8 s** : la première vraie image du menu (`garageRender` 0,21 s, `chuteRender` 0,20 s, un compile 0,18 s). `menuPret` ne l'a pas réduite.
+- **0,53 s** : `initAudio` (la console de son 0,15 s, la création du contexte audio, native).
+- **0,45 s** : l'étape « garage » (`garageFamilles` 0,26 s : le HTML des deux bandes et sa mise en page ; le repousser décentrerait la barre des familles).
+- **0,3 à 0,4 s** : des pas de générateurs déjà en tranches (`buildCloudsG`, `pisteRoute`, un fruit, `spawnPickupsG`, `buildCar` de l'étape « caisse »).
+
+La cible « moins de 250 ms » n'est donc pas atteinte partout : 4 à 6 trous la dépassent encore, pour 2,6 à 3,1 s cumulées, contre 9 à 11 trous et 10 à 14 s en v1767.
+
+Les passages sont rangés dans `passation/mesures-fable/retour-lotD-v1770.json`.
