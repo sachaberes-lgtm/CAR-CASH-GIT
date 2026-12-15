@@ -4,6 +4,21 @@ Branche `retour-iphone-fable`, partie d'`origin/retour-iphone-v1767` (v1767 + la
 À lire avec `passation/RETOUR-IPHONE-V1767.md` (la demande, lots A à F) et `passation/RESULTATS-FABLE.md` (la session d'avant, lots 0 à 8).
 **Tout ce qui suit est mesuré au banc, sur un PC. Rien n'a été vu sur un iPhone : « réglé au banc, à confirmer ».**
 
+## ⚠ Correction (fin de session) : les comptes de trous de ce document sont faux
+
+Une relecture a trouvé l'erreur : mon outil comptait les trous dans les notes de la boîte noire, et la sonde du serpent n'écrit en note que ses **20 premiers** trous. Tout trou venu après (vers 20 s et plus) manquait, en v1767 comme après. **Les nombres, sommes et « pires » de trous des sections B, D, F et de « En bref » sont donc à refaire.** Les instants (film, boule, menu), les programmes, la grotte et l'ordinateur ne sont pas touchés.
+
+Recalculé pour le relancé du lot F depuis la liste complète de la sonde (`serpent` dans les sorties brutes), après la fin de la lecture du script et jusqu'au départ du film, 6 passages de chaque, médiane · pire :
+
+| | v1767 | v1771 |
+|---|---|---|
+| Trous de plus de 250 ms | 9 · 11 | 10,5 · 13 |
+| Leur somme (s) | 11,6 · 13,3 | 5,5 · 8,2 |
+| Dont plus de 1 s | 4 · 4 | 1 · 2 |
+| Le pire (s) | 4,3 · 5,8 | 1,2 · 3,4 |
+
+Ce qui tient : **le temps perdu dans les trous est divisé par deux, et le pire trou passe de 4 à 6 s à 1,2 s dans 5 passages sur 6.** Ce qui ne tient pas : **leur nombre ne baisse pas**, et un passage (f-ap-l20-3) garde un trou de 3,4 s à 27,4 s, sans tâche JS relevée (`GL getProgramParameter 30`), non expliqué. Le premier lancement n'a pas été recalculé (la sonde ne garde que ses 60 derniers trous, la lecture du script en sort). La relecture n'a couvert que ce tableau : les sections A à E, la grotte et la liste « À refaire » ne sont pas recoupées.
+
 ## En bref
 
 - **Le banc sait maintenant ramer comme l'iPhone chaud.** Ralenti ×5 (`--cpu 5`), il retrouve le « prêt » vers 37 à 47 s, la boule vers 46 à 55 s, les 105 à 110 programmes au « prêt », et le pire pas de la piste à 2 ms près (lot A).
