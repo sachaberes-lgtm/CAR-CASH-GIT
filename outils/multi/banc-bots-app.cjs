@@ -52,7 +52,7 @@ const statique=http.createServer((req,res)=>{ let p=decodeURIComponent(req.url.s
   fs.readFile(f,(e,d)=>{ if(e){res.writeHead(404);return res.end();} res.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'}); res.end(d); }); });
 
 /* ----- Chrome et CDP ----- */
-let chrome=null,ws=null,idN=0;const att=new Map();
+let chrome=null,ws=null,idN=0;const ERREURS=[];const att=new Map();
 function cdp(method,params,ms){ return new Promise((ok,ko)=>{ const id=++idN,t=setTimeout(()=>{att.delete(id);ko(new Error('CDP '+method+' : délai'));},ms||60000);
   att.set(id,{ok:r=>{clearTimeout(t);ok(r);},ko:e=>{clearTimeout(t);ko(e);}}); ws.send(JSON.stringify({id,method,params:params||{}})); }); }
 async function ev(expr,ms){ const r=await cdp('Runtime.evaluate',{expression:expr,awaitPromise:true,returnByValue:true},ms||60000);
@@ -63,11 +63,11 @@ async function ouvrirChrome(pc){
   let cible=null; for(let i=0;i<120&&!cible;i++){ await attendre(500); try{ const l=await (await fetch('http://127.0.0.1:'+pc+'/json/list')).json(); cible=l.find(x=>x.type==='page'); }catch(e){} }
   if(!cible)throw new Error('Chrome ne répond pas');
   ws=new WebSocket(cible.webSocketDebuggerUrl); await new Promise((ok,ko)=>{ws.onopen=ok;ws.onerror=ko;});
-  ws.onmessage=m=>{ const d=JSON.parse(m.data); if(d.id&&att.has(d.id)){ const a=att.get(d.id); att.delete(d.id); d.error?a.ko(new Error(d.error.message)):a.ok(d.result); } };
+  ws.onmessage=m=>{ const d=JSON.parse(m.data); if(d.method==='Runtime.exceptionThrown'){ const x=d.params.exceptionDetails; ERREURS.push(String(x.exception&&x.exception.description||x.text).slice(0,300)); } if(d.id&&att.has(d.id)){ const a=att.get(d.id); att.delete(d.id); d.error?a.ko(new Error(d.error.message)):a.ok(d.result); } };
   await cdp('Page.enable'); await cdp('Runtime.enable');
 }
 function fermerChrome(){ try{ if(ws)ws.close(); }catch(e){} try{ if(chrome)process.kill(-chrome.pid,'SIGKILL'); }catch(e){} }
-async function charger(url){ await cdp('Page.navigate',{url}); for(let i=0;i<240;i++){ await attendre(250); try{ if(await ev('typeof window.dbgBotsMaj==="function"',5000))return; }catch(e){} } throw new Error('le jeu ne pose pas dbgBotsMaj'); }
+async function charger(url){ await cdp('Page.navigate',{url}); for(let i=0;i<240;i++){ await attendre(250); try{ if(await ev('typeof window.dbgBotsMaj==="function"',5000))return; }catch(e){} } throw new Error('le jeu ne pose pas dbgBotsMaj — erreurs de la page : '+JSON.stringify(ERREURS.slice(0,5))); }
 const etat=()=>ev('dbgBotsMaj()');
 async function verifier(){ const t0=Date.now(); const r=await ev('dbgBotsMaj.verifier()',30000); return {r,ms:Date.now()-t0,e:await etat()}; }
 
@@ -84,7 +84,7 @@ async function sondeVoiture(){ return ev('(function(){const o={};for(const c of 
   const vide=path.join(PAQ,'vide'); fs.mkdirSync(vide,{recursive:true}); BOTS_APP.dossier(vide);
   const srv=await SERVEUR.demarrer({port:pS,journal:null,jeu:'',botsApp:vide}); PORT_SRV=srv.port;
   await new Promise(ok=>relais.listen(pR,'127.0.0.1',ok)); await new Promise(ok=>statique.listen(pW,'127.0.0.1',ok));
-  const URL_JEU='http://127.0.0.1:'+pW+'/index.html?botsmaj='+encodeURIComponent('http://127.0.0.1:'+pR+'/bots-app/');
+  const URL_JEU='http://127.0.0.1:'+pW+'/index.html?colonne=0&botsmaj='+encodeURIComponent('http://127.0.0.1:'+pR+'/bots-app/');
   console.log('serveur '+pS+' · relais '+pR+' · jeu '+pW+' · Chrome '+pC);
   const servir=d=>BOTS_APP.dossier(d);
 
@@ -96,10 +96,9 @@ async function sondeVoiture(){ return ev('(function(){const o={};for(const c of 
   const P5=paquet('n5',{numero:5,source:source('n5',(lo,dn)=>({lo:lo.replace("return L[a+(API.hacher('voit/'+(alea>>>0))%(b-a))];","return 9999;"),dn}))});
   const P6=paquet('n6',{numero:6,source:source('n6',(lo,dn)=>({lo:lo.replace("const COSM=API.cosm;","throw new Error('bot cassé'); const COSM=API.cosm;"),dn}))});
   const P7=paquet('n7',{numero:7,source:s2}); resigner(P7.dir,c=>{c.contrat=2;});
-  const P8=paquet('n8',{numero:8,source:s2,pilotes:path.join(RAC,'ml','paquet')}); /* les poids d'un pilote abîmés APRÈS la mesure de l'étalon (empreintes refaites, signé) */
-  resigner(P8.dir,(c,dir)=>{ const p=c.pilotes.find(x=>/tout-public-81d95/.test(x.f)),f=c.fichiers.find(x=>x.f===p.f);
-    let t=fs.readFileSync(path.join(dir,'f',f.h),'utf8'); t=t.replace(/(const W[VS]=new Float64Array\(\[)([^\]]*)/g,(m,a,b)=>a+b.split(',').map(x=>String(-1.5*+x)).join(','));
-    const buf=Buffer.from(t,'utf8'),h=PUB.sha(buf); fs.writeFileSync(path.join(dir,'f',h),buf); f.h=h; f.o=buf.length; });
+  const P8=paquet('n8',{numero:8,source:s2,pilotes:path.join(RAC,'ml','paquet')}); /* les poids d'un pilote abîmés EN ROUTE (le fichier servi n'est plus celui signé) */
+  { const p=P8.corps.pilotes.find(x=>/tout-public-81d95/.test(x.f)),f=P8.corps.fichiers.find(x=>x.f===p.f),fp=path.join(P8.dir,'f',f.h);
+    fs.writeFileSync(fp,fs.readFileSync(fp,'utf8').replace(/(WS=new Float64Array\(\[)(-?)0\./,(m,a,b)=>a+b+'1.')); }
   const P9=paquet('n9',{numero:9,source:source('n9',(lo,dn)=>({lo:lo.replace("function voitureDeClasse(classe,alea){","function voitureDeClasse(classe,alea){ if(alea===777)return -1;"),dn}))});
   const P10=paquet('n13',{numero:13,source:SRC,retrait:true});
   const P11=paquet('n11',{numero:11,source:s2,version:'bots-11'});
@@ -144,9 +143,9 @@ async function sondeVoiture(){ return ev('(function(){const o={};for(const c of 
     await refus('4 · n° 5 logique qui rend une voiture inexistante → refusé (autotest)',P5,/autotest/);
     await refus('4 · n° 6 logique qui lève une erreur → refusé',P6,/bot cassé/);
     await refus('4 · n° 7 contrat 2 (app trop vieille) → ignoré',P7,/contrat/);
-    await refus('4 · n° 8 poids d\'un pilote abîmés (empreintes justes, signé) → refusé (étalon)',P8,/étalon/);
+    await refus('4 · n° 8 poids d\'un pilote ML abîmés en route (un chiffre) → refusé',P8,/empreinte|taille/);
     await refus('4 · n° 1 resservi (retour en arrière) → ignoré',P1,/à jour/);
-    { const e=await etat(); noter('4 · paquets signés qui ne se bâtissent pas notés (5, 6, 8) ; fichier abîmé, tronqué ou signature fausse NON notés (on relira)',[5,6,8].every(n=>e.refus.includes(n))&&![3,4,12].some(n=>e.refus.includes(n)),{refus:e.refus}); }
+    { const e=await etat(); noter('4 · paquets signés qui ne se bâtissent pas notés (5, 6) ; fichier abîmé, tronqué ou signature fausse NON notés (on relira)',[5,6].every(n=>e.refus.includes(n))&&![3,4,8,12].some(n=>e.refus.includes(n)),{refus:e.refus}); }
     { const w=await verifier(); noter('4 · relu : n° 1 toujours ignoré, n° 2 actif',num(w.e)===2,{r:w.r}); }
     servir(P5.dir); { const w=await verifier(); noter('4 · n° 5 resservi → pas retéléchargé',num(w.e)===2&&/déjà refusé/.test(w.r),{r:w.r}); }
 
@@ -177,7 +176,7 @@ async function sondeVoiture(){ return ev('(function(){const o={};for(const c of 
 
     /* 9. le jeu ne s'en porte pas plus mal : pas d'erreur de page, la course démarre */
     R.journal=(await etat()).journal;
-    R.erreursPage=await ev('(window.__loopErr||window.__banqErr||null)');
+    R.erreursPage=await ev('(window.__loopErr||window.__banqErr||null)'); R.exceptions=ERREURS.slice(0,20);
     noter('9 · aucune erreur de boucle du jeu',!R.erreursPage,{err:R.erreursPage});
   }finally{
     fermerChrome(); relais.close(); statique.close(); await srv.fermer();

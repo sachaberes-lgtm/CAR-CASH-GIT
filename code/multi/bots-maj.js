@@ -187,7 +187,7 @@ const BOTSMAJ={
             let pk; try{ pk=B.batir(c,textes); }catch(e){ refuser(c.numero,e&&e.message); throw e; }
             ls(B.LS_PLANCHER,String(c.numero));
             try{ localStorage.setItem(B.LS,JSON.stringify({n:c.numero,man:man,textes:textes})); }catch(e){ dit('pas gardé (place) : servi pour cette fois'); }
-            prendre(pk); return 'pris n° '+c.numero+' ('+pk.version+')';
+            prendre(pk); return (B.attente?'reçu (attend la fin de la salle) n° ':'pris n° ')+c.numero+' ('+pk.version+')';
           }); /* un fichier abîmé en route (empreinte, taille) n'est PAS mis sur la liste des refus : on réessaiera ; seul un paquet signé qui échoue à se bâtir l'est */
       });
     }).then(function(r){ B.mes.dernier={ok:true,r:r,ms:Math.round(performance.now()-t0)}; dit('serveur : '+r); return r; },

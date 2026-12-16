@@ -226,3 +226,8 @@ un moyen de bloquer, des règles acceptées et une réponse sous 24 h. Tout est 
   - `SIGNALEMENTS` : un autre chemin pour le fichier.
 - **Répondre sous 24 h** (la promesse faite au joueur et à Apple) : lire le webhook ; un pseudo fautif → l'ajouter à `BANNIS` ;
   effacer les signalements traités après 90 jours au plus (promis dans la politique de confidentialité).
+
+## Les bots de l'app, mis à jour par le serveur (16/12/2026)
+Le serveur sert aussi un **paquet de bots signé** que l'app lit sans passer par l'App Store : `GET /bots-app/manifeste.json` et
+`GET /bots-app/f/<sha256>` (`bots-app.cjs`, dossier `bots-app/publie`, ou `BOTS_APP=<dossier>`). Publier, revenir en arrière, la clé :
+`bots-app/LISEZ-MOI.md`. Test : `node tests/bots-app.cjs`.
