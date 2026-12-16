@@ -27818,7 +27818,7 @@ Object.assign(I18N,{"INCLINAISON":"TILT STEERING","MAIN":"HAND","GAUCHER":"LEFTY
 
 Object.assign(I18N,{"LES PIECES VIENNENT A TOI":"COINS COME TO YOU","AURA ×2, ×3 SI TU ENCHAINES":"AURA ×2, ×3 IF YOU CHAIN","AIRTIME ×2, 2 JAUGES":"AIRTIME ×2, 2 GAUGES",
   "DONUT":"DONUT","BOOST":"BOOST","RIEN ICI":"NOTHING HERE","BURN-OUT":"BURNOUT","SECONDE CHANCE":"SECOND CHANCE","PREMIER MATIN":"FIRST MORNING","THE DARK TRIAD":"THE DARK TRIAD",
-  "CAPTEUR REFUSÉ : RÉGLAGES › SAFARI":"SENSOR DENIED: SETTINGS > SAFARI","CAPTEUR REFUSÉ : RELANCE L'APPLI":"SENSOR DENIED: RESTART THE APP","CODE TEST : MOTEUR 15 AU DÉPART":"TEST CODE: ENGINE 15 AT START","CODE TEST ÉTEINT":"TEST CODE OFF","PENCHE LE TÉLÉPHONE POUR TOURNER":"TILT YOUR PHONE TO STEER","EARLY DEAD":"CHAIN LOST",
+  "CAPTEUR REFUSÉ : RÉGLAGES › SAFARI":"SENSOR DENIED: SETTINGS > SAFARI","CAPTEUR REFUSÉ : RELANCE L'APPLI":"SENSOR DENIED: RESTART THE APP","CODE TEST : MOTEUR 15 AU DÉPART":"TEST CODE: ENGINE 15 AT START","CODE TEST ÉTEINT":"TEST CODE OFF","CODE CLASSE : PILOTE CLASSE":"CLASS CODE: DRIVER CLASS","PENCHE LE TÉLÉPHONE POUR TOURNER":"TILT YOUR PHONE TO STEER","EARLY DEAD":"CHAIN LOST",
   "NOUVEAU":"NEW"}); 
 Object.assign(I18N,{"Final spin":"Final spin","Levier":"Lever","Achat":"Buy","Aura":"Aura","Vitesse de départ":"Starting speed","Plaque":"License plate","Cadeau":"Gift",
   "Volume du son":"Sound volume","Volume de la musique":"Music volume","Haut":"Up","Bas":"Down","Figures":"Tricks"}); 
@@ -59523,7 +59523,7 @@ function spinDepart(){
   try{spinSprites();toast(spinIco(4,'mini')+' '+sansAcc(TR('DÉPART BOOSTÉ')),true);}catch(e){}try{if(SONV2)sfx('nitro.pleine');}catch(e){}hap([10,30,20]);}
 setInterval(function(){try{
   if(!SPIN.on)return;
-  if(MULTI.on){if(SPIN.ouvert)spinFerme();return;} 
+  if(MULTI.on||(typeof RUNX!=='undefined'&&RUNX.multi)){if(SPIN.ouvert)spinFerme();return;}  
   const enCourse=started&&!gameOver;
   if(enCourse&&!SPIN.enCourse&&!(typeof CHANCE!=='undefined'&&CHANCE.used))spinDepart();SPIN.enCourse=enCourse;
   if(SPIN.ouvert){if(!(started&&gameOver)||garageOn)spinFerme();return;}
@@ -92502,6 +92502,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){}
         const t9=String(r.texte||'').trim();
         if(t9&&SAVE.neuf){let s9=false;try{s9=typeof JSON.parse(decodeURIComponent(escape(atob(t9)))).v==='number';}catch(e){}if(s9){toast(pxi('croix')+' '+TR('LE SITE NE RESTAURE PAS LES SAUVEGARDES'));return;}} 
         if(t9&&SAVE.import(t9)){SAVE.natif=2; toast(pxi('coche')+' '+TR('RESTAURE — RECHARGE…'));setTimeout(function(){location.reload();},900);return;}
+        {const cc9=typeof codeClasse==='function'?codeClasse(r.texte):'';if(cc9){toast(pxi('coche')+' '+TR('CODE CLASSE : PILOTE CLASSE')+' '+cc9,true);hap([20,40,20]);return;}} 
         {const ct9=codeTest(r.texte);if(ct9){toast(pxi('coche')+' '+TR(ct9===1?'CODE TEST : MOTEUR 15 AU DÉPART':'CODE TEST ÉTEINT'),true);hap([20,40,20]);return;}} 
         {const cu9=codeUhd(r.texte);if(cu9===3){toast(pxi('croix')+' '+TR('HUD CALME : SUR TÉLÉPHONE SEULEMENT'));return;} if(cu9){toast(pxi('coche')+' '+TR(cu9===1?'HUD CALME ALLUMÉ':'HUD CALME ÉTEINT'),true);hap([20,40,20]);return;}} 
         if(codeCousin(r.texte)){toast(pxi('coche')+' '+TR('TOUT EST DÉBLOQUÉ !'),true);try{if(SONV2)sfx('caisse.debloquee');}catch(e){}hap([20,40,20,40,60]);try{mFill();}catch(e){}}
@@ -98401,10 +98402,13 @@ MULTI.choix=null;
  
   MULTI.sur.abandon=function(){ if(!E.ouvert&&!E.mort)E.montre('muAband'); };
  
+  const SPECT_ON=/[?&]avec=[^&]*spectateur/.test(location.search); 
   E.spectateur=function(n){
     if(!MULTI.on||!E.mort)return;
     if(!gameOver){ if((n|0)<75)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } 
-    if(!MULTI.suivables().length){ E.apresVerdict(E.attenteFin); return; }
+
+
+    if(!SPECT_ON||!MULTI.suivables().length){ E.apresVerdict(E.attenteFin); return; }
     E.overlayAvant=overlay.style.display; overlay.style.display='none'; 
     MULTI.spectDebut(); E.spectTexte(); E.montre('muSpect');
   };
@@ -98765,6 +98769,13 @@ PILOTE.zone=function(){ const P=PILOTE.etat(); return (P.c|0)<5&&((P.p|0)>=PILOT
 PILOTE.auBord=function(){ const P=PILOTE.etat(); return (P.c|0)<5&&(P.sc|0)>=PILOTE.SURCLASSE-1; };
  
 PILOTE.mult=function(n){ const L=PILOTE.SERIE; return L[Math.max(0,Math.min(L.length-1,(n|0)-1))]; };
+
+
+
+
+function codeClasse(t){ const k=String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const m=/^classe([dba])$/.exec(k); if(!m)return ''; const c=PILOTE.CLASSES.indexOf(m[1].toUpperCase()); if(c<0)return '';
+  const P=PILOTE.etat(); P.c=c; P.p=0; P.sc=0; P.b=0; try{ SAVE.mark(); }catch(e){} return PILOTE.CLASSES[c]; }
 PILOTE.nom=function(c){ return PILOTE.CLASSES[Math.max(0,Math.min(5,c|0))]; };
 PILOTE.points=function(c,rang,n){
   const L=PILOTE.POINTS[Math.max(0,Math.min(5,c|0))];
