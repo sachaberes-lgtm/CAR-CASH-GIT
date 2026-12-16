@@ -58,7 +58,7 @@ publier-bots-app.cjs --numero N  →   GET /bots-app/manifeste.json  (no-store) 
 
 ## 4. Le banc (chiffres) — `node outils/multi/banc-bots-app.cjs`
 
-Montage : l'édition App Store fabriquée par `preparer-www.js --essai --jeu-fichier` (jeu `57977deda`), servie sur le Mac ; le **vrai**
+Montage : l'édition App Store fabriquée par `preparer-www.js --essai --jeu-fichier` (le code du commit `3efdf6da1`, estampillé `57977deda` car pas encore committé), servie sur le Mac ; le **vrai**
 `serveur.cjs` ; entre les deux un relais qui sait tomber en panne ; Chrome sans fenêtre et muet, piloté par CDP. Chiffres bruts :
 `passation/maj-bots/resultats-banc-2026-12-16.json`.
 
