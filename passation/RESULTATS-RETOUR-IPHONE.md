@@ -4,6 +4,19 @@ Branche `retour-iphone-fable`, partie d'`origin/retour-iphone-v1767` (v1767 + la
 À lire avec `passation/RETOUR-IPHONE-V1767.md` (la demande, lots A à F) et `passation/RESULTATS-FABLE.md` (la session d'avant, lots 0 à 8).
 **Tout ce qui suit est mesuré au banc, sur un PC. Rien n'a été vu sur un iPhone : « réglé au banc, à confirmer ».**
 
+## ⚠ v1779 (16/12 après-midi) : ce que Sacha a vu sur l'iPhone, et ce qui a changé
+
+La v1778 installée sur l'iPhone 13 Pro (build 140) a déçu. Ce que la boîte noire du téléphone et le banc en disent, et ce que fait la v1779 (`d4a299f43`, installée en build 141) :
+
+| Ce que Sacha a vu | Cause | v1779 |
+|---|---|---|
+| « écran noir, plus le serpent » | le lancement de 12:55 est passé en arrière-plan à 1,7 s pour 201 s ; le filet natif du serpent (120 s d'horloge) l'avait retiré ; au retour : 13 s de noir avant le film | le serpent est redemandé au retour dans l'app tant que le film n'est pas parti (`?sans=serpentretour`) |
+| « le film apparaît, mais quand tu tapes dessus il se passe rien » | lot H : film 20 s plus tôt, boule toujours à la même heure (19,4 s de film sans réponse) | **lot H éteint par défaut** (`?avec=filmtot`) ; banc : 47,7 / 54,7 / 60,1 s, comme avant le lot |
+| « des voitures 2D avant les vraies » (multi) | les photos gardées des voitures portent une empreinte (`code/rendu`, `code/voitures`…) : elle a changé, toutes ont été refaites ; en attendant, des silhouettes. Une seule fois par mise à jour qui touche ces dossiers | **lot K éteint** (`?avec=photofin`) : plus de silhouettes à l'écran de fin ; **lot J éteint** (`?avec=questiondouce`) : il retardait le repos du guichet que les photos attendent |
+| « plus de collisions entre les joueurs » | **pas reproduit** : au banc (Survivant nuages, 7 bots, ma voiture forcée sur les bots), 3 chocs en v1778 comme en v1767, à 60 et 30 i/s ; serveur en ligne : chocs allumés, inchangés. Rappel : pas de choc les 3 premières secondes, ni avec un bot qui n'a pas encore rejoint sa trace | rien de changé : à préciser par Sacha (au départ ? avec des bots ou de vrais joueurs ?) |
+
+Les interrupteurs H, J, K de la suite de ce document s'écrivent maintenant `?avec=` (ils sont éteints par défaut). Le lot I reste allumé.
+
 ## Dernière session avant l'envoi (16/12) : lots H à L, et la fusion avec `main`
 
 Demande : `passation/CONSIGNE-FABLE-DERNIERE-SESSION.md`. Mesures de départ : `passation/MESURES-IPHONE-V1772-V1773-NUIT.md`. Le détail de chaque lot est plus bas, sections H à L et « La fusion avec main ».
