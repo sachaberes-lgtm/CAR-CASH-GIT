@@ -925,3 +925,21 @@ window.dbgMulti=function(){
           carte:MULTI.tirage[0]&&MULTI.tirage[0].carte,decalage:Math.round(MULTI.decalage),rtt:MULTI.rtt,retenue:MULTI._retenue,envoyes:MULTI.mes.envoyes,etats:MULTI.mes.etats,muets:MULTI.mes.muets|0,autres:a,
           jeu:{parti:started,fini:gameOver,pause:paused,mode:mode,kmh:Math.round(vKmh()),pose:(started?MULTI.pose().slice(0,5).map(function(x){ return Math.round(x*10)/10; }):null)}};
 };
+/* (2026-12-16, observation) LA HAUTEUR AU-DESSUS DE LA DALLE, joueur et bots, sans rien changer à la course.
+   h = écart signé le long de la normale de la dalle la plus proche (dalleProche, la même que l'atterrissage).
+   0 = sur le bitume. Positif = au-dessus. Le joueur en conduite est posé sur cette dalle par la boucle ; un bot ne l'est pas. */
+window.dbgHautRoute=function(){
+  const h=function(x,y,z){
+    let i=-1; try{ i=dalleProche(x,y,z,1,4000,-1); }catch(e){ return null; }
+    if(!(i>=0)||!pts[i]||!Nn[i])return null;
+    const p=pts[i],n=Nn[i]; return Math.round(((x-p.x)*n.x+(y-p.y)*n.y+(z-p.z)*n.z)*100)/100;
+  };
+  const P=carGroup.position,moi={h:h(P.x,P.y,P.z),mode:mode,air:mode==='fall'?1:0};
+  const bots=[];
+  for(const id in MULTI.autres){
+    const A=MULTI.autres[id]; if(!A.aff)continue;
+    const e=A.tampon.length?A.tampon[A.tampon.length-1].e:null;
+    bots.push({id:id,pseudo:A.pseudo,vivant:A.vivant?1:0,vu:A.vu?1:0,h:h(A.aff[0],A.aff[1],A.aff[2]),air:e&&e[10]?1:0,y:Math.round(A.aff[1]*10)/10});
+  }
+  return {moi:moi,bots:bots};
+};
