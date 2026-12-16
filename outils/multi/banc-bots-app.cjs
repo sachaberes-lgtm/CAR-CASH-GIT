@@ -128,7 +128,7 @@ async function sondeVoiture(){ return ev('(function(){const o={};for(const c of 
     noter('2 · pilote ML du paquet (JS + poids) chargé et appelable',pil&&pil.id==='892c70a351e4'&&pil.r&&pil.r.nitro===true,pil);
 
     /* 3. relance hors ligne : le paquet gardé reste */
-    MODE='eteint'; await charger(URL_JEU); await attendre(1500); v=await verifier();
+    MODE='eteint'; await charger(URL_JEU); await attendre(4000); v=await verifier();
     noter('3 · relance, serveur éteint → n° 2 gardé, revérifié',num(v.e)===2&&/échec/.test(v.r),{r:v.r,ms:v.ms});
     MODE='muet'; v=await verifier();
     noter('3 · serveur muet → abandon au délai, n° 2 gardé',num(v.e)===2&&/échec/.test(v.r)&&v.ms<12000,{r:v.r,ms:v.ms});
@@ -151,7 +151,7 @@ async function sondeVoiture(){ return ev('(function(){const o={};for(const c of 
 
     /* 5. le paquet gardé abîmé dans le téléphone → écarté à la relance */
     await ev('(function(){const g=JSON.parse(localStorage.getItem("ccBotsMaj"));g.textes["donnees.json"]=g.textes["donnees.json"].replace("0.9","0.1");localStorage.setItem("ccBotsMaj",JSON.stringify(g));return 1;})()');
-    MODE='eteint'; await charger(URL_JEU); await attendre(1500);
+    MODE='eteint'; await charger(URL_JEU); await attendre(4000);
     { const e=await etat(); const s=await sondeVoiture(); const egal=Object.keys(emb).every(c=>emb[c].every((x,i)=>x===s[c][i]));
       noter('5 · paquet gardé modifié dans le téléphone → écarté, bots embarqués',e.etat==='embarque'&&!e.actif&&egal&&e.journal.some(l=>/écarté/.test(l)),{journal:e.journal.filter(l=>/écarté|actif/.test(l))}); }
     MODE='passe';
@@ -161,7 +161,7 @@ async function sondeVoiture(){ return ev('(function(){const o={};for(const c of 
     noter('6 · n° 9 pris (autotest passé)',num(v.e)===9,{r:v.r});
     const r777=await ev('dbgBotsMaj.voiture("C",777)'),e6=await etat();
     noter('6 · réponse fausse en jeu → voiture embarquée rendue, paquet écarté',r777===await ev('dbgBotsMaj.voiture("C",777)')&&e6.etat==='embarque'&&e6.refus.includes(9)&&r777>=0,{voiture:r777,etat:e6.etat,pannes:e6.mes.pannes});
-    await charger(URL_JEU); await attendre(1500); { const e=await etat(); noter('6 · relance → n° 9 ne revient pas',!e.actif,{etat:e.etat}); }
+    await charger(URL_JEU); await attendre(4000); { const e=await etat(); noter('6 · relance → n° 9 ne revient pas',!e.actif,{etat:e.etat}); }
 
     /* 7. jamais pendant une salle */
     servir(P11.dir); await ev('dbgBotsMaj.salle(true)'); v=await verifier();

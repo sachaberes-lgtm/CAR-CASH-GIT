@@ -1,0 +1,275 @@
+{
+ "date": "2026-12-16T13:04:56.387Z",
+ "www": "/Users/sachaberes/code/CASH-CAR-maj-bots-wt/.banc-botsmaj/www",
+ "lignes": [
+  {
+   "nom": "0 · serveur sans paquet → bots embarqués",
+   "ok": true,
+   "detail": {
+    "r": "échec : HTTP 404",
+    "ms": 406
+   }
+  },
+  {
+   "nom": "1 · n° 1 publié → pris",
+   "ok": true,
+   "detail": {
+    "r": "pris n° 1 (bots-1 copie)",
+    "ms": 149,
+    "autotestMs": 3.5,
+    "octets": 3915
+   }
+  },
+  {
+   "nom": "1 · n° 1 = bots embarqués (6 classes × 500 aleas)",
+   "ok": true,
+   "detail": {
+    "voitures": 3000,
+    "voituresEgales": 3000,
+    "habits": 3000,
+    "habitsEgaux": 3000
+   }
+  },
+  {
+   "nom": "2 · n° 2 publié → pris",
+   "ok": true,
+   "detail": {
+    "r": "pris n° 2 (bots-2 nouveaux)",
+    "ms": 621,
+    "autotestMs": 7.2,
+    "octets": 147735,
+    "pilotes": [
+     "tout-public",
+     "expert"
+    ]
+   }
+  },
+  {
+   "nom": "2 · le jeu SE SERT du n° 2 (réponses changées)",
+   "ok": true,
+   "detail": {
+    "voitures": "1251/3000 égales",
+    "habits": "2077/3000 égaux",
+    "sondeChangees": "35/48"
+   }
+  },
+  {
+   "nom": "2 · pilote ML du paquet (JS + poids) chargé et appelable",
+   "ok": true,
+   "detail": {
+    "id": "892c70a351e4",
+    "r": {
+     "ligne": 0,
+     "nitro": true
+    }
+   }
+  },
+  {
+   "nom": "3 · relance, serveur éteint → n° 2 gardé, revérifié",
+   "ok": true,
+   "detail": {
+    "r": "échec : Failed to fetch",
+    "ms": 5
+   }
+  },
+  {
+   "nom": "3 · serveur muet → abandon au délai, n° 2 gardé",
+   "ok": true,
+   "detail": {
+    "r": "échec : signal is aborted without reason",
+    "ms": 9011
+   }
+  },
+  {
+   "nom": "3 · serveur en erreur 500 → n° 2 gardé",
+   "ok": true,
+   "detail": {
+    "r": "échec : HTTP 500",
+    "ms": 4
+   }
+  },
+  {
+   "nom": "4 · n° 3 fichier abîmé (1 bit) → refusé",
+   "ok": true,
+   "detail": {
+    "r": "échec : logique.js : empreinte fausse",
+    "ms": 12
+   }
+  },
+  {
+   "nom": "4 · n° 12 fichier tronqué → refusé",
+   "ok": true,
+   "detail": {
+    "r": "échec : logique.js : taille 3080 au lieu de 3120",
+    "ms": 5
+   }
+  },
+  {
+   "nom": "4 · n° 4 signé par une autre clé → refusé",
+   "ok": true,
+   "detail": {
+    "r": "échec : signature fausse",
+    "ms": 2
+   }
+  },
+  {
+   "nom": "4 · n° 5 logique qui rend une voiture inexistante → refusé (autotest)",
+   "ok": true,
+   "detail": {
+    "r": "échec : autotest voiture E/0 → 9999",
+    "ms": 6
+   }
+  },
+  {
+   "nom": "4 · n° 6 logique qui lève une erreur → refusé",
+   "ok": true,
+   "detail": {
+    "r": "échec : bot cassé",
+    "ms": 4
+   }
+  },
+  {
+   "nom": "4 · n° 7 contrat 2 (app trop vieille) → ignoré",
+   "ok": true,
+   "detail": {
+    "r": "échec : contrat 2 (ce jeu : 1)",
+    "ms": 2
+   }
+  },
+  {
+   "nom": "4 · n° 8 poids d'un pilote ML abîmés en route (un chiffre) → refusé",
+   "ok": true,
+   "detail": {
+    "r": "échec : pilotes/tout-public-81d95bc8ff16.js : empreinte fausse",
+    "ms": 6
+   }
+  },
+  {
+   "nom": "4 · n° 1 resservi (retour en arrière) → ignoré",
+   "ok": true,
+   "detail": {
+    "r": "à jour (n° 1)",
+    "ms": 3
+   }
+  },
+  {
+   "nom": "4 · paquets signés qui ne se bâtissent pas notés (5, 6) ; fichier abîmé, tronqué ou signature fausse NON notés (on relira)",
+   "ok": true,
+   "detail": {
+    "refus": [
+     5,
+     6
+    ]
+   }
+  },
+  {
+   "nom": "4 · relu : n° 1 toujours ignoré, n° 2 actif",
+   "ok": true,
+   "detail": {
+    "r": "à jour (n° 1)"
+   }
+  },
+  {
+   "nom": "4 · n° 5 resservi → pas retéléchargé",
+   "ok": true,
+   "detail": {
+    "r": "n° 5 déjà refusé"
+   }
+  },
+  {
+   "nom": "5 · paquet gardé modifié dans le téléphone → écarté, bots embarqués",
+   "ok": true,
+   "detail": {
+    "journal": [
+     "3003 paquet gardé écarté : donnees.json : empreinte fausse"
+    ]
+   }
+  },
+  {
+   "nom": "6 · n° 9 pris (autotest passé)",
+   "ok": true,
+   "detail": {
+    "r": "pris n° 9 (bots-9)"
+   }
+  },
+  {
+   "nom": "6 · réponse fausse en jeu → voiture embarquée rendue, paquet écarté",
+   "ok": true,
+   "detail": {
+    "voiture": 48,
+    "etat": "embarque",
+    "pannes": 1
+   }
+  },
+  {
+   "nom": "6 · relance → n° 9 ne revient pas",
+   "ok": true,
+   "detail": {
+    "etat": "embarque"
+   }
+  },
+  {
+   "nom": "7 · salle ouverte → n° 11 attend",
+   "ok": true,
+   "detail": {
+    "r": "reçu (attend la fin de la salle) n° 11 (bots-11)",
+    "attente": 11
+   }
+  },
+  {
+   "nom": "7 · salle fermée → n° 11 appliqué",
+   "ok": true,
+   "detail": {
+    "actif": 11
+   }
+  },
+  {
+   "nom": "8 · retrait n° 13 publié → bots embarqués",
+   "ok": true,
+   "detail": {
+    "r": "retrait n° 13",
+    "plancher": 13
+   }
+  },
+  {
+   "nom": "8 · après le retrait, le vieux n° 2 ne revient pas",
+   "ok": true,
+   "detail": {
+    "r": "à jour (n° 2)"
+   }
+  },
+  {
+   "nom": "8 · le n° 11 resservi après le retrait n° 13 → ne revient pas",
+   "ok": true,
+   "detail": {
+    "r": "à jour (n° 11)"
+   }
+  },
+  {
+   "nom": "9 · aucune erreur de boucle du jeu",
+   "ok": true,
+   "detail": {
+    "err": null
+   }
+  }
+ ],
+ "tailles": {
+  "n1": 3915,
+  "n2": 147735
+ },
+ "journal": [
+  "4362 n° 11 attend la fin de la salle",
+  "4362 serveur : reçu (attend la fin de la salle) n° 11 (bots-11)",
+  "6349 actif : n° 11 (bots-11)",
+  "6968 actif : bots embarqués",
+  "6968 serveur : retrait n° 13",
+  "6972 serveur : à jour (n° 2)",
+  "6975 serveur : à jour (n° 11)"
+ ],
+ "erreursPage": null,
+ "exceptions": [],
+ "bilan": {
+  "ok": 30,
+  "ko": 0
+ }
+}

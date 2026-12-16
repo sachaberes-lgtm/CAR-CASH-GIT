@@ -23,7 +23,7 @@ const BOTSMAJ={
   CLE:'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE8hmlG0b9Y8mrJWDAq1NfIK7ziGNmKnDOcopQl8UEcWXXuqaCz9QlbdEgaFNyknp/5XjTy6DGng5zizcXdLPdhA==', /* clé publique (SPKI, base64) ; la privée : ~/.cashcar/bots-app/ sur le Mac de Sacha */
   MAX_OCTETS:3*1048576,    /* un paquet plus gros est refusé (localStorage) */
   ATTENTE_MS:9000,         /* une lecture du serveur plus longue est abandonnée (le serveur gratuit dort : on réessaiera plus tard) */
-  DELAI_MS:6000,RETOUR_MS:600000,TOUS_MS:1800000,
+  GARDE_MS:2500,DELAI_MS:6000,RETOUR_MS:600000,TOUS_MS:1800000,
   LS:'ccBotsMaj',LS_REFUS:'ccBotsMajRefus',LS_PLANCHER:'ccBotsMajPlancher',
   actif:null,attente:null,etat:'embarque',journal:[],mes:{lectures:0,echecs:0,pannes:0},_luA:0,_enCours:null
 };
@@ -213,7 +213,8 @@ const BOTSMAJ={
   window.dbgBotsMaj.voiture=function(c,a){ return MULTI.voitureDeClasse(c,a); }; window.dbgBotsMaj.habit=function(c,a){ return MULTI.habitBot(c,a); };
 
   if(coupe){ B.etat='coupe'; return; }
-  B.pret=relireGarde().then(function(){ return new Promise(function(ok){ setTimeout(ok,B.DELAI_MS); }); }).then(B.verifier);
+  /* (démarrage de l'iPhone) rien pendant le démarrage : le paquet gardé est revérifié 2,5 s après (≈ 10 ms de calcul, mesuré au banc), le serveur lu 6 s plus tard */
+  B.pret=new Promise(function(ok){ setTimeout(ok,B.GARDE_MS); }).then(relireGarde).then(function(){ return new Promise(function(ok){ setTimeout(ok,B.DELAI_MS); }); }).then(B.verifier);
   setInterval(function(){ if(!document.hidden)B.verifier(); },B.TOUS_MS);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden&&Date.now()-B._luA>B.RETOUR_MS)B.verifier(); });
 })();
