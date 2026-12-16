@@ -17501,7 +17501,9 @@ function guichetFilet(x,n2){ /* vrai : ce programme en vol dit « pas fini » de
    Un seul recul « image longue » à la fois, et aucun au sortir d'un repos du guichet ou d'une page cachée (l'écart n'y mesure pas le fil).
    Le prix : après un gel, un programme est dit prêt jusqu'à 1,5 s plus tard (ce qu'il dessine paraît d'autant plus tard). `?sans=questiondouce` : comme avant.
    Compté : dbgGuichet().douce (reculs après une image longue, après une question lente). */
-const Q_DOUCE=!/[?&]sans=[^&]*questiondouce/.test(location.search),Q_LONG=100,Q_LENTE=50;
+/* (16/12 après-midi, v1779) LE LOT J EST ÉTEINT PAR DÉFAUT : son gain n'a pas été vu sur l'iPhone, et il garde des programmes « en vol » plus longtemps,
+   donc le guichet au repos plus tard — or les photos des voitures du multi attendent ce repos (multi-ecrans.js, PH_REPOS). `?avec=questiondouce` le rallume. */
+const Q_DOUCE=/[?&]avec=[^&]*questiondouce/.test(location.search),Q_LONG=100,Q_LENTE=50;
 function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille quand la boucle ne tourne pas) questions, premières lectures, envois */
   if(!GUI.on)return;
   if(guichetRepos()){GUI.tTic=-1e9;return;} /* (lot J) au repos, l'écart entre deux passages ne dit rien du fil */
@@ -63694,7 +63696,10 @@ if(PAQ.on){GUI.rang=1;GUI.ouvert=false; /* sous le serpent : tout ce qui se comp
      (54 s : l'instant où la boule d'avant aurait été prête, plafond de 47 s plus son écriture) — le menu n'arrive donc jamais plus tard qu'avant.
    Puce rapide ou cache chaud (une relance) : le paquet est lié avant que la question se pose, rien ne change. `?sans=filmtot` : comme avant. `?filmtotmax=NN` : le plafond en secondes (5 à 47).
    La boîte noire : ligne « filmtot » à l'ouverture du menu. `dbgPaq().filmtot`. */
-const FILM_TOT={on:PAQ.on&&!/[?&]sans=[^&]*filmtot/.test(location.search),max:(function(){const m=/[?&]filmtotmax=(\d+)/.exec(location.search);return m?Math.max(5,Math.min(47,+m[1]))*1000:20000;})(),tient:PAQ_MENU_MAX+9000,
+/* (16/12 après-midi, v1779 — Sacha sur l'iPhone : « le film de la planète apparaît, mais quand tu tapes dessus il se passe rien ») LE LOT H EST ÉTEINT PAR DÉFAUT :
+   le film partait 20 s plus tôt, mais la boule attendait toujours le paquet « menu » — 19,4 s de film qui ne répond pas au toucher (boîte noire du téléphone,
+   lancement de 12:55). Sans lui : le serpent jusqu'au film, la boule juste après, comme la v1773. `?avec=filmtot` le rallume (app de mesure). */
+const FILM_TOT={on:PAQ.on&&/[?&]avec=[^&]*filmtot/.test(location.search),max:(function(){const m=/[?&]filmtotmax=(\d+)/.exec(location.search);return m?Math.max(5,Math.min(47,+m[1]))*1000:20000;})(),tient:PAQ_MENU_MAX+9000,
   parti:0,quoi:'',reste:0,boule:0,fini:0,plaf:0,rendu:0,lus:-1,nV:0,nVF:0};
 const FILM_TOT_PAS=400;if(FILM_TOT.on)GUI.essD=true; /* le guichet envoie l'indispensable d'abord (guichetPompe) */
 function paqVu(){return window.__ccTempsVu?window.__ccTempsVu():performance.now();}
@@ -104981,6 +104986,15 @@ const FILMW=(function(){
     if(window.__serpentNatif&&a<.999&&!chCl.nat){chCl.nat=1;try{window.Capacitor.Plugins.SerpentNatif.fondu({duree:.5});}catch(_){}} /* (2026-11-06) le serpent d'iOS fond à son tour (voir debut-corps.html) */
     if(a<=.004){chCl.fini=1;el.remove();return;}el.style.opacity=a;
   }
+  /* (16/12 après-midi, v1779 — Sacha sur l'iPhone : « le lancement c'est un écran noir et il y a plus le serpent ») LE SERPENT REVIENT AVEC L'APP. La boîte noire
+     du téléphone : le lancement de 12:55 est passé en arrière-plan à 1,7 s et y est resté 201 s ; le filet natif (JeuViewController.swift, SerpentVue : 120 s
+     d'horloge, temps caché compris) avait retiré le serpent, et le retour dans l'app a montré 13 s de NOIR avant le film. Au retour au premier plan, tant que le film
+     n'est pas parti et que la page n'a pas elle-même fondu le serpent, on le redemande (`SerpentNatif.montre` = remontre : sans effet s'il est encore là, et il
+     reprend un filet neuf de 120 s). `?sans=serpentretour` : comme avant. */
+  if(window.__serpentNatif&&!/[?&]sans=[^&]*serpentretour/.test(location.search))document.addEventListener('visibilitychange',function(){
+    if(document.hidden||chCl.nat||chCl.fini||window.__ccFilmPart)return;
+    try{const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SerpentNatif;if(P&&P.montre){const pm=P.montre();if(pm&&pm.catch)pm.catch(function(){});}}catch(_){}
+  });
   function attente(){ /* avant le départ du film (page en chargement, police, fenêtre) : du noir, et la graine qui respire */
     if(!W||!H)return;
     g.setTransform(S,0,0,S,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);
@@ -112376,7 +112390,7 @@ MULTI.choix=null;
      (non prouvé : le banc ne simule pas ce coût) ; le préparer plus tôt déplacerait ce gel, ne l'ôterait pas. Au téléphone (ALLEGE), l'écran de fin ne prend donc plus de photo NEUVE : les caisses déjà
      photographiées (PHOTO.cache, la base de l'appareil) s'affichent comme avant, les autres gardent leur SILHOUETTE ; elles seront prises à un écran d'avant (JOUER, l'entrée,
      la salle), au repos de la puce, comme le reste. La japonaise de la montée (`force`) est toujours prise. Ordinateur : rien ne change. `?sans=photofin` : comme avant. */
-  const PH_FIN_TEL=PH_REPOS&&ALLEGE&&!/[?&]sans=[^&]*photofin/.test(location.search);
+  const PH_FIN_TEL=PH_REPOS&&ALLEGE&&/[?&]avec=[^&]*photofin/.test(location.search); /* (16/12 après-midi, v1779, Sacha : « des voitures 2D de merde ») LE LOT K EST ÉTEINT PAR DÉFAUT : l'écran de fin reprend ses photos ; `?avec=photofin` = les silhouettes */
   /* ===== LA PHOTO DANS SON HABIT (2026-12-13, session Ryzen bots-photos-habit, tâche 14 : « sur les photos de la recherche et du classement, les bots sont en
      peinture d'usine ; en course ils portent leur habit ») =====
      Une case photo porte une CLÉ : l'index de la caisse (la photo d'usine, comme avant) ou, pour un bot habillé, 'hb<caisse>_<peinture>_<aile>' (carPhoto, 5e

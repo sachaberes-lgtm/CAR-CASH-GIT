@@ -143,7 +143,9 @@ function guichetFilet(x,n2){ /* vrai : ce programme en vol dit « pas fini » de
    Un seul recul « image longue » à la fois, et aucun au sortir d'un repos du guichet ou d'une page cachée (l'écart n'y mesure pas le fil).
    Le prix : après un gel, un programme est dit prêt jusqu'à 1,5 s plus tard (ce qu'il dessine paraît d'autant plus tard). `?sans=questiondouce` : comme avant.
    Compté : dbgGuichet().douce (reculs après une image longue, après une question lente). */
-const Q_DOUCE=!/[?&]sans=[^&]*questiondouce/.test(location.search),Q_LONG=100,Q_LENTE=50;
+/* (16/12 après-midi, v1779) LE LOT J EST ÉTEINT PAR DÉFAUT : son gain n'a pas été vu sur l'iPhone, et il garde des programmes « en vol » plus longtemps,
+   donc le guichet au repos plus tard — or les photos des voitures du multi attendent ce repos (multi-ecrans.js, PH_REPOS). `?avec=questiondouce` le rallume. */
+const Q_DOUCE=/[?&]avec=[^&]*questiondouce/.test(location.search),Q_LONG=100,Q_LENTE=50;
 function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille quand la boucle ne tourne pas) questions, premières lectures, envois */
   if(!GUI.on)return;
   if(guichetRepos()){GUI.tTic=-1e9;return;} /* (lot J) au repos, l'écart entre deux passages ne dit rien du fil */

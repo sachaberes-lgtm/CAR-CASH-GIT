@@ -702,7 +702,10 @@ if(PAQ.on){GUI.rang=1;GUI.ouvert=false; /* sous le serpent : tout ce qui se comp
      (54 s : l'instant où la boule d'avant aurait été prête, plafond de 47 s plus son écriture) — le menu n'arrive donc jamais plus tard qu'avant.
    Puce rapide ou cache chaud (une relance) : le paquet est lié avant que la question se pose, rien ne change. `?sans=filmtot` : comme avant. `?filmtotmax=NN` : le plafond en secondes (5 à 47).
    La boîte noire : ligne « filmtot » à l'ouverture du menu. `dbgPaq().filmtot`. */
-const FILM_TOT={on:PAQ.on&&!/[?&]sans=[^&]*filmtot/.test(location.search),max:(function(){const m=/[?&]filmtotmax=(\d+)/.exec(location.search);return m?Math.max(5,Math.min(47,+m[1]))*1000:20000;})(),tient:PAQ_MENU_MAX+9000,
+/* (16/12 après-midi, v1779 — Sacha sur l'iPhone : « le film de la planète apparaît, mais quand tu tapes dessus il se passe rien ») LE LOT H EST ÉTEINT PAR DÉFAUT :
+   le film partait 20 s plus tôt, mais la boule attendait toujours le paquet « menu » — 19,4 s de film qui ne répond pas au toucher (boîte noire du téléphone,
+   lancement de 12:55). Sans lui : le serpent jusqu'au film, la boule juste après, comme la v1773. `?avec=filmtot` le rallume (app de mesure). */
+const FILM_TOT={on:PAQ.on&&/[?&]avec=[^&]*filmtot/.test(location.search),max:(function(){const m=/[?&]filmtotmax=(\d+)/.exec(location.search);return m?Math.max(5,Math.min(47,+m[1]))*1000:20000;})(),tient:PAQ_MENU_MAX+9000,
   parti:0,quoi:'',reste:0,boule:0,fini:0,plaf:0,rendu:0,lus:-1,nV:0,nVF:0};
 const FILM_TOT_PAS=400;if(FILM_TOT.on)GUI.essD=true; /* le guichet envoie l'indispensable d'abord (guichetPompe) */
 function paqVu(){return window.__ccTempsVu?window.__ccTempsVu():performance.now();}

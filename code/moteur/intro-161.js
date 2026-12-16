@@ -327,6 +327,15 @@
     if(window.__serpentNatif&&a<.999&&!chCl.nat){chCl.nat=1;try{window.Capacitor.Plugins.SerpentNatif.fondu({duree:.5});}catch(_){}} /* (2026-11-06) le serpent d'iOS fond à son tour (voir debut-corps.html) */
     if(a<=.004){chCl.fini=1;el.remove();return;}el.style.opacity=a;
   }
+  /* (16/12 après-midi, v1779 — Sacha sur l'iPhone : « le lancement c'est un écran noir et il y a plus le serpent ») LE SERPENT REVIENT AVEC L'APP. La boîte noire
+     du téléphone : le lancement de 12:55 est passé en arrière-plan à 1,7 s et y est resté 201 s ; le filet natif (JeuViewController.swift, SerpentVue : 120 s
+     d'horloge, temps caché compris) avait retiré le serpent, et le retour dans l'app a montré 13 s de NOIR avant le film. Au retour au premier plan, tant que le film
+     n'est pas parti et que la page n'a pas elle-même fondu le serpent, on le redemande (`SerpentNatif.montre` = remontre : sans effet s'il est encore là, et il
+     reprend un filet neuf de 120 s). `?sans=serpentretour` : comme avant. */
+  if(window.__serpentNatif&&!/[?&]sans=[^&]*serpentretour/.test(location.search))document.addEventListener('visibilitychange',function(){
+    if(document.hidden||chCl.nat||chCl.fini||window.__ccFilmPart)return;
+    try{const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SerpentNatif;if(P&&P.montre){const pm=P.montre();if(pm&&pm.catch)pm.catch(function(){});}}catch(_){}
+  });
   function attente(){ /* avant le départ du film (page en chargement, police, fenêtre) : du noir, et la graine qui respire */
     if(!W||!H)return;
     g.setTransform(S,0,0,S,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);

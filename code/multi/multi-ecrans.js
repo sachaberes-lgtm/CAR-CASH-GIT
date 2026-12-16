@@ -318,7 +318,7 @@ MULTI.choix=null;
      (non prouvé : le banc ne simule pas ce coût) ; le préparer plus tôt déplacerait ce gel, ne l'ôterait pas. Au téléphone (ALLEGE), l'écran de fin ne prend donc plus de photo NEUVE : les caisses déjà
      photographiées (PHOTO.cache, la base de l'appareil) s'affichent comme avant, les autres gardent leur SILHOUETTE ; elles seront prises à un écran d'avant (JOUER, l'entrée,
      la salle), au repos de la puce, comme le reste. La japonaise de la montée (`force`) est toujours prise. Ordinateur : rien ne change. `?sans=photofin` : comme avant. */
-  const PH_FIN_TEL=PH_REPOS&&ALLEGE&&!/[?&]sans=[^&]*photofin/.test(location.search);
+  const PH_FIN_TEL=PH_REPOS&&ALLEGE&&/[?&]avec=[^&]*photofin/.test(location.search); /* (16/12 après-midi, v1779, Sacha : « des voitures 2D de merde ») LE LOT K EST ÉTEINT PAR DÉFAUT : l'écran de fin reprend ses photos ; `?avec=photofin` = les silhouettes */
   /* ===== LA PHOTO DANS SON HABIT (2026-12-13, session Ryzen bots-photos-habit, tâche 14 : « sur les photos de la recherche et du classement, les bots sont en
      peinture d'usine ; en course ils portent leur habit ») =====
      Une case photo porte une CLÉ : l'index de la caisse (la photo d'usine, comme avant) ou, pour un bot habillé, 'hb<caisse>_<peinture>_<aile>' (carPhoto, 5e
