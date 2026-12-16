@@ -95,7 +95,27 @@ Confiées à deux sessions Opus (demande de Sacha : « lance des sessions Opus p
 - hors ligne, les 5 fichiers de courses, les quatre cas (avant/après × propre/sale), les tests du serveur, et la vérification que la
   mémoire du solo ressort intacte (`outils/multi/verif-route-vierge.cjs`) : `passation/mesures-bots-route/HORS-LIGNE.md`.
 
-*(Synthèse à reporter ici quand elles ont fini.)*
+**Hors ligne (fini) :**
+- Après la correction, la route de la salle est retrouvée **partout** : 5 fichiers de courses, 23 zones. Avec la mémoire d'un appareil
+  qui a déjà joué, le jeu corrigé donne exactement les mêmes chiffres, à l'octet près, qu'un jeu neuf.
+- Avant la correction, sur un appareil qui a déjà joué, **13 zones sur 23** (toutes celles d'espace, de grotte et de Jade) bâtissaient
+  une autre route : 0 à 15,5 % des poses au sol sur la route, hauteur médiane 259 à 1 333 m. Deux zones de Jade faisaient exception,
+  à 60 et 61 % (une Jade différente, mais proche au début). Les zones nuages, canyon et ville étaient déjà justes.
+- Par classe, après correction, dans tous les fichiers : médiane 0 m, p95 de 0 à 5,2 m, **0 % à plus de 10 m, 0 % hors largeur**.
+- Arrêts de 2 s ou plus : **aucun**, dans aucune classe, dans aucun fichier.
+- Tests du serveur sur le jeu corrigé : `bots-traces` espace, nuages, ville 17/17 chacun ; `clients-reels` 13/13 ; `regles` 9/9 ;
+  `reprise` 10/10 ; `portail-bots` 14/14 ; `relais` 4/4 ; `matchmaking` 21/21 ; `contrat` 22/22 ; assembleur et `garde-allege.sh` verts.
+  Deux rouges, **déjà rouges sur le jeu d'avant avec les mêmes chiffres** : `bots-traces --vivants` 15/16 (écart entre la voiture
+  affichée et la course, p95 15 m) et `depart-nitro` 5/11. Ils ne viennent pas de la route ; je ne les ai pas traités.
+- La mémoire du solo ressort intacte (`outils/multi/verif-route-vierge.cjs`) : **5/5**. La mémoire est identique avant et après la
+  course, `cashcarRU` n'est écrit aucune fois pendant la course (deux fois avec l'ancien comportement), la zone 0 est la piste du
+  fichier, le solo suivant continue de remplir son sac, et `?sans=routevierge` retombe bien sur la mauvaise piste.
+- Ce que le hors ligne ne couvre pas : la reprise du tirage de l'espace sans borne d'horloge et l'annulation d'un pré-bâti
+  (le jeu sans écran n'a ni `MULTI.on` ni pré-bâti). C'est le vrai Chrome qui les exerce.
+
+**Vrai Chrome :** espace et nuages faits avant et après correction ; ville et appareil « qui a déjà joué » en cours.
+Après correction, espace et nuages : hauteur médiane au sol 0 m dans toutes les classes, aucune pointe « au sol » à plus de +10 m
+(nuages : pose reçue à 0,1–0,3 m de la route au p99).
 
 ### 4.4 Les pointes au-dessus de la route (outil `outils/multi/pointes-bots-route.cjs`)
 
