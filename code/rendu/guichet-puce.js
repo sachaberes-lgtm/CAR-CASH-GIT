@@ -21,7 +21,7 @@
 /* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
 const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
   K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
-  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
   n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
@@ -34,7 +34,7 @@ function guichetPose(r){ /* (à la création d'un renderer) l'enveloppe de SON c
   if(!gl||!X){if(!GUI.ctx.length)GUI.on=false;return;} /* sans l'extension on ne peut pas demander « as-tu fini ? » : tout comme avant (le garde de course au délai, LIER.T) */
   const C={gl:gl,r:r,X:X,K:X.COMPLETION_STATUS_KHR,lie:gl.linkProgram,param:gl.getProgramParameter,W:null,wn:0};GUI.ctx.push(C);
   gl.linkProgram=function(p){if(!GUI.on||!p)return C.lie.call(gl,p);
-    let x=GUI.E.get(p);if(x){guichetOte(x);}x={p:p,C:C,e:0,t:0,rang:GUI.rang,r0:GUI.rang,tF:performance.now(),tP:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;GUI.nRang[x.rang]++;{const d9=GUI.dem||'dessin';GUI.parQui[d9]=(GUI.parQui[d9]||0)+1;}if(GUI.L.length<600)GUI.L.push(x);if(GUI.qui)guichetQui();guichetPompe(performance.now());guichetVeille();};
+    let x=GUI.E.get(p);if(x){guichetOte(x);}x={p:p,C:C,e:0,t:0,rang:GUI.rang,r0:GUI.rang,tF:performance.now(),tP:0};GUI.E.set(p,x);GUI.file.push(x);GUI.n++;GUI.nRang[x.rang]++;{const d9=GUI.dem||'dessin';x.q=d9;GUI.parQui[d9]=(GUI.parQui[d9]||0)+1;}if(GUI.L.length<600)GUI.L.push(x);if(GUI.qui)guichetQui();guichetPompe(performance.now());guichetVeille();};
   gl.getProgramParameter=function(p,k){const x=p&&GUI.E.get(p);
     if(x&&x.e<3){if(k===C.K)return false; /* « as-tu fini ? » : la réponse gardée, sans rien demander à la puce */
       if(!GUI.dedans)guichetForce(x,'getProgramParameter');}
@@ -62,6 +62,10 @@ function guichetCompte(){let three=0;try{three=(renderer.info.programs||[]).leng
   const F=[0,1,2].map(function(k){return GUI.file.filter(function(x){return x.rang===k;}).length;}),Q=Object.keys(GUI.parQui).sort(function(a,b){return GUI.parQui[b]-GUI.parQui[a];}).map(function(k){return k+' '+GUI.parQui[k];});
   return 'nés '+GUI.n+' (three '+three+') · envoyés à la puce '+(GUI.n-GUI.file.length)+' · prêts '+GUI.lus+' · en file '+GUI.file.length+' (rang 0 : '+F[0]+', course : '+F[1]+', reste : '+F[2]+') · par demandeur : '+(Q.join(', ')||'-');}
 function guichetNoteProg(quand){try{if(GUI.on&&window.__ccNote)window.__ccNote('programmes',quand+' · '+guichetCompte());}catch(e){}}
+/* (2026-12-16, retour-iphone-fable, lot H — voir LE FILM N'ATTEND PLUS TOUT LE PAQUET « MENU », interface/vignette-moteur.js) L'INDISPENSABLE : les programmes demandés par « passes »
+   (les passes de l'image : sans elles aucune image) et par « menu » (la caisse de l'écran titre), ceux que lierDemarrage lance d'abord. Vrai : il y en a, et tous sont prêts (liés ET lus).
+   Aucune question à la puce : l'état gardé par le guichet. Un programme relancé ou détruit ne compte que par sa fiche en cours. */
+function guichetEssentiel(){let n=0;for(let i=0;i<GUI.L.length;i++){const x=GUI.L[i];if((x.q==='passes'||x.q==='menu')&&GUI.E.get(x.p)===x){if(x.e<3)return false;n++;}}return n>0;}
 function guichetOte(x){for(const L of [GUI.file,GUI.vol,GUI.lire]){const i=L.indexOf(x);if(i>=0)L.splice(i,1);}}
 function guichetEnvoie(x,now){ /* le programme part à la puce */
   x.e=1;x.t=now;x.t0=Math.max(now,GUI.tFin);GUI.tFin=x.t0+GUI.ms;GUI.vol.push(x);if(GUI.vol.length>GUI.volMax)GUI.volMax=GUI.vol.length;
@@ -86,7 +90,9 @@ function guichetPause(ms){GUI.pause=Math.max(GUI.pause,performance.now()+ms);gui
 function guichetPompe(now){ /* envoyer ce qui attend, GUI.K en vol au plus — jamais tant qu'il reste une première lecture à faire (elle se fait la puce au repos) */
   if(GUI.lire.length||now<GUI.pause)return;
   let C=null;const rm=guichetRangMax(now),K=guichetK();
-  while(GUI.vol.length<K&&GUI.file.length){let i=0;if(rm<2){while(i<GUI.file.length&&GUI.file[i].rang>rm)i++;if(i>=GUI.file.length)break;} /* les rangs retenus attendent : on prend le premier programme permis */
+  while(GUI.vol.length<K&&GUI.file.length){let i=0,e9=-1;
+    if(GUI.essD&&!GUI.ouvert)for(let k=0;k<GUI.file.length;k++){const q9=GUI.file[k].q;if(q9==='passes'||q9==='menu'){e9=k;break;}} /* (2026-12-16, lot H) avant le menu, l'INDISPENSABLE d'abord (guichetEssentiel) : sans cela, ce qu'une vraie image fait passer devant (guichetDevant : les nuages, les fruits) partait avant les passes et la caisse — MESURÉ au banc à 1 s par programme : le dernier indispensable était lié le dernier */
+    if(e9>=0)i=e9;else if(rm<2){while(i<GUI.file.length&&GUI.file[i].rang>rm)i++;if(i>=GUI.file.length)break;} /* les rangs retenus attendent : on prend le premier programme permis */
     const x=GUI.file.splice(i,1)[0];guichetEnvoie(x,now);C=x.C;}
   if(C)try{C.gl.flush();}catch(e){}} /* l'envoi part tout de suite : sans cela la commande attend dans le tampon du navigateur la prochaine image dessinée (MESURÉ au banc, Chrome : sous le serpent et pendant le film, où le jeu ne dessine presque rien, 11 programmes liés en 55 s) */
 function guichetTrois(x){ /* l'objet programme de three.js qui porte ce programme WebGL (renderer.info.programs) */

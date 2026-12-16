@@ -678,6 +678,49 @@ const PAQ_PAS=100,PAQ_MENU_MAX=45000;
 if(PAQ.on){GUI.rang=1;GUI.ouvert=false; /* sous le serpent : tout ce qui se compile hors de ce que le menu montre (les chauffes des maps, des fruits, du burn-out : MESURÉ au banc, 50 programmes pour la seule nuageChauffe) attend au rang 1, le menu d'abord */
   const ouvre=function(){if(GUI.ouvert)return;GUI.ouvert=true;GUI.rang=0;try{guichetVeille();}catch(e){}};
   document.addEventListener('cc:revele',ouvre);setTimeout(ouvre,90000);} /* le menu paraît : la course puis le reste peuvent partir (filet : 90 s) */
+/* ===== LE FILM N'ATTEND PLUS TOUT LE PAQUET « MENU » (2026-12-16, retour-iphone-fable, lot H — Sacha : « le film part à 48 s au premier lancement sur l'iPhone chaud ») =====
+   MESURÉ sur l'iPhone 13 Pro (passation/MESURES-IPHONE-V1772-V1773-NUIT.md) : les étapes du chargement finissent vers 3 s, puis le film attend que TOUT le paquet « menu » soit lié (34 à 42
+   programmes). La puce chaude en lie un en 1 à 3 s : le plafond joue à 47 s, le film part à 48 s, la boule à 55 s. Or le film est une toile 2D : il n'a besoin d'aucun programme, et dans ces
+   passages au plafond il a DÉJÀ tourné pendant que la puce liait (2 en vol) : 47 à 49 images par seconde au lieu de 60, pire image 170 à 190 ms.
+   Désormais, sous les paquets (PAQ.on : le téléphone) :
+   · le film part dès que L'INDISPENSABLE est prêt (guichetEssentiel, rendu/guichet-puce.js : les passes de l'image et la caisse de l'écran titre), deux vraies images du menu dessinées
+     (elles font naître le reste du paquet), ou à FILM_TOT.max (20 s de temps vu, au lieu de 47) ;
+   · le reste du paquet se lie pendant le film (rang 0 du guichet, comme sous le serpent : la course et le reste attendent toujours le menu) ;
+   · la boule écrite ATTEND le paquet (paqBouleAttend), comme elle attend déjà le départ d'avance : le jeu dessine alors, caché par le film, une vraie image du menu à chaque programme
+     rendu par la puce (paqVraieFilm : les premiers dessins, les naissances tardives — ce que les vraies images du serpent faisaient), puis deux images complètes ;
+   · passé le plafond de la boule (20 s de film), elle ne tient encore que si l'indispensable n'est pas lié (le menu s'ouvrirait noir), et jamais au-delà de FILM_TOT.tient de temps vu
+     (54 s : l'instant où la boule d'avant aurait été prête, plafond de 47 s plus son écriture) — le menu n'arrive donc jamais plus tard qu'avant.
+   Puce rapide ou cache chaud (une relance) : le paquet est lié avant que la question se pose, rien ne change. `?sans=filmtot` : comme avant. `?filmtotmax=NN` : le plafond en secondes (5 à 47).
+   La boîte noire : ligne « filmtot » à l'ouverture du menu. `dbgPaq().filmtot`. */
+const FILM_TOT={on:PAQ.on&&!/[?&]sans=[^&]*filmtot/.test(location.search),max:(function(){const m=/[?&]filmtotmax=(\d+)/.exec(location.search);return m?Math.max(5,Math.min(47,+m[1]))*1000:20000;})(),tient:PAQ_MENU_MAX+9000,
+  parti:0,quoi:'',reste:0,boule:0,fini:0,plaf:0,rendu:0,lus:-1,nV:0,nVF:0};
+const FILM_TOT_PAS=400;if(FILM_TOT.on)GUI.essD=true; /* le guichet envoie l'indispensable d'abord (guichetPompe) */
+function paqVu(){return window.__ccTempsVu?window.__ccTempsVu():performance.now();}
+function paqPlafond(){return FILM_TOT.on?FILM_TOT.max:PAQ_MENU_MAX+2000;} /* (introPoll) le plafond du film quand il manque « lier », en temps vu */
+function paqFilmPret(){ /* (introPrete) le film peut partir */
+  if(paqMenuPret())return true;
+  return FILM_TOT.on&&LIER.dem===2&&FILM_TOT.nV>=2&&guichetEssentiel();}
+function paqFilmPart(){ /* (introPartir) le film part : avant la fin du paquet ? */
+  if(!FILM_TOT.on||FILM_TOT.parti||paqMenuPret())return;
+  FILM_TOT.parti=performance.now();FILM_TOT.quoi=guichetEssentiel()?'indispensable prêt':'plafond '+Math.round(FILM_TOT.max/1000)+' s';FILM_TOT.reste=LIER.attR[0];}
+function paqBouleAttend(){ /* (la boule écrite, à chaque image du film, le départ d'avance fini) vrai : le toucher n'est pas encore accepté — le paquet « menu » finit de se lier */
+  if(!FILM_TOT.parti||FILM_TOT.fini)return false;
+  if(!FILM_TOT.boule)FILM_TOT.boule=performance.now();
+  if(paqMenuPret()){FILM_TOT.fini=performance.now();return false;}
+  return true;}
+function paqBouleTient(){ /* (la boule, passé son plafond de 20 s) vrai : elle tient encore — l'indispensable n'est pas lié */
+  if(!FILM_TOT.parti||FILM_TOT.fini)return false;
+  if(!FILM_TOT.boule)FILM_TOT.boule=performance.now();
+  if(guichetEssentiel()||paqVu()>FILM_TOT.tient){FILM_TOT.fini=performance.now();FILM_TOT.plaf=1;return false;}
+  return true;}
+function paqVraieFilm(now){ /* (loop, sous le film) vrai : cette image du jeu se calcule et se dessine quand même, cachée par le film */
+  if(!FILM_TOT.boule||FILM_TOT.fini)return false;
+  if(paqMenuVu()&&lierPretRang(0))return false; /* complet : la boule le voit à son image suivante (paqBouleAttend) */
+  const lus=GUI.lus;
+  if(LIER.attR[0]?(lus===FILM_TOT.lus||now-FILM_TOT.rendu<FILM_TOT_PAS):now-FILM_TOT.rendu<60)return false; /* tant qu'il se lie : une image par programme rendu, 400 ms au moins entre deux ; tout lié : d'affilée, jusqu'à deux images complètes */
+  FILM_TOT.rendu=now;FILM_TOT.lus=lus;FILM_TOT.nVF++;PAQ.vraie=true;return true;}
+if(FILM_TOT.on)document.addEventListener('cc:revele',function(){try{if(!FILM_TOT.parti||!window.__ccNote)return;const s9=function(x){return x?(Math.round(x/100)/10)+' s':'-';};lierPret();
+  window.__ccNote('filmtot','film parti à '+s9(FILM_TOT.parti)+' avant la fin du paquet « menu » ('+FILM_TOT.quoi+', '+FILM_TOT.reste+' programmes attendus) · la boule attend à '+s9(FILM_TOT.boule)+' · paquet '+(FILM_TOT.plaf?'PAS FINI (plafond de la boule à '+s9(FILM_TOT.fini)+')':FILM_TOT.fini?'fini à '+s9(FILM_TOT.fini):'PAS FINI')+' · vraies images sous la boule '+FILM_TOT.nVF+' · attendus au menu '+LIER.attR[0]);}catch(e){}});
 function paqCompileVisibles(sc,cam){ /* renderer.compile, sans le caché : la matière des objets cachés est ôtée le temps du compile (three ne compile que ce qui en porte) */
   const H=[];(function tour(o,cache){const h=cache||!o.visible;if(h&&o.material){H.push(o,o.material);o.material=null;}const E=o.children;for(let i=0;i<E.length;i++)tour(E[i],h);})(sc,false);
   try{compileDoux(sc,cam);}finally{for(let i=0;i<H.length;i+=2)H[i].material=H[i+1];}}
@@ -730,7 +773,7 @@ function paqOrdre(n){ /* l'ordre des étapes de chauffeDivers sous les paquets :
 function paqCoursePrete(){PAQ.course=true;PAQ.tCourse=performance.now();try{PAQ.nCourse=dbgGuichet().lus;}catch(e){}
   guichetNoteProg('course prête');
   try{if(window.__ccNote)window.__ccNote('paquets','menu '+PAQ.nMenu+' programmes liés à '+(Math.round(PAQ.tLie/100)/10)+' s · course '+PAQ.nCourse+' à '+(Math.round(PAQ.tCourse/100)/10)+' s (map '+((PAQ.ord&&PAQ.ord.carte)||'?')+')');}catch(e){}}
-window.dbgPaq=function(){return {on:PAQ.on,menu:{programmes:PAQ.nMenu,t:Math.round(PAQ.tLie)},course:{pret:PAQ.course,programmes:PAQ.nCourse,t:Math.round(PAQ.tCourse)},reste:{fini:!!CHAUFFE_R.fait,t:Math.round(PAQ.tFini)},pas:PAQ.pas,ordre:PAQ.ord?{carte:PAQ.ord.carte,course:PAQ.ord.nc,etapes:PAQ.ord.n}:null,divers:CHAUFFE_R.div,moteurs:engChaudI};};
+window.dbgPaq=function(){return {on:PAQ.on,filmtot:{on:FILM_TOT.on,max:FILM_TOT.max,parti:Math.round(FILM_TOT.parti),quoi:FILM_TOT.quoi,attendus:FILM_TOT.reste,boule:Math.round(FILM_TOT.boule),fini:Math.round(FILM_TOT.fini),plafondBoule:FILM_TOT.plaf,vraiesSerpent:FILM_TOT.nV,vraiesBoule:FILM_TOT.nVF,essentiel:GUI.on?guichetEssentiel():null},menu:{programmes:PAQ.nMenu,t:Math.round(PAQ.tLie)},course:{pret:PAQ.course,programmes:PAQ.nCourse,t:Math.round(PAQ.tCourse)},reste:{fini:!!CHAUFFE_R.fait,t:Math.round(PAQ.tFini)},pas:PAQ.pas,ordre:PAQ.ord?{carte:PAQ.ord.carte,course:PAQ.ord.nc,etapes:PAQ.ord.n}:null,divers:CHAUFFE_R.div,moteurs:engChaudI};};
 const FILM_TR={fin:0}; /* (2026-11-15, qualité · lot lancement2) l'échéance de la tranche de chargement en cours pendant le film d'intro (0 : hors du film) — voir filmTranche, moteur/intro-161.js */
 function denseActif(){return DENSE.ok&&!started&&!SANS_CHAUFFE&&!window.__introCouvre&&!window.__ccFilmPart&&!CHAUFFE_R.tMenu&&!!document.getElementById('splash');} /* filets : le menu révélé (cc:revele) ou le voile retiré — une intro sautée, plantée ou l'ancienne (?intro=ancien) ne laisse jamais le menu à une image par seconde */
 function denseMoteur(){return denseActif()&&!!GAR.chaud&&engChaudI>=0&&engChaudI<=ENGINE_TIERS.length&&!ENG_BB.length;} /* un palier de moteur (ou la flamme) : compilé, pas dessiné — il n'attend pas la liaison du précédent */
@@ -742,7 +785,7 @@ function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fai
   const t0=performance.now();DENSE.img++;
   if(PAQ.on){ /* (2026-12-14, LES PAQUETS) sous le serpent la puce ne reçoit que le paquet « menu » ; le fil fait le calcul pur : une tôle par image, les gabarits de la jade, le départ d'avance */
     const pret9=paqMenuVu();
-    if(LIER.dem===2&&now-DENSE.rendu>=(pret9?DENSE_RENDU:LIER.attR[0]?250:60)){DENSE.rendu=now;PAQ.vraie=true;return false;} /* une VRAIE image du menu (en doux : ce qui n'est pas lié n'est pas dessiné) : c'est elle qui fait naître les programmes du paquet — 4 par seconde tant qu'il se lie, d'affilée quand tout est lié, jusqu'à deux images complètes */
+    if(LIER.dem===2&&now-DENSE.rendu>=(pret9?DENSE_RENDU:LIER.attR[0]?250:60)){DENSE.rendu=now;PAQ.vraie=true;FILM_TOT.nV++;return false;} /* une VRAIE image du menu (en doux : ce qui n'est pas lié n'est pas dessiné) : c'est elle qui fait naître les programmes du paquet — 4 par seconde tant qu'il se lie, d'affilée quand tout est lié, jusqu'à deux images complètes */
     if(CHAUFFE_R.ap>=0){chauffeGrace();if(!chauffeApres(CHAUFFE_R.ap++))CHAUFFE_R.ap=-1;DENSE.toles++;}
     if(performance.now()-t0<DENSE_MS)paqCachesTick(t0); /* (2026-12-15, lot B) le caché de la scène, en tranches — voir paqCachesG */
     if(!JADE.geos)for(let k=0;k<40&&!JADE.geos&&performance.now()-t0<DENSE_MS;k++){const n9=GAB_FOND.n;try{froidFait(jadeGabFond);}catch(e){break;}if(GAB_FOND.n===n9)break;}
