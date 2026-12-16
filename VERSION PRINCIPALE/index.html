@@ -7657,7 +7657,7 @@ html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:1/3}
   html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:2/4}}
 </style>
 <style id="finalSpin">
-/* LE FINAL SPIN v2 (2026-10-14 soir, Sacha sur la v1 : « c'est ÇA la roulette, sérieux ? ») — la machine à sous de l'écran de fin, voir SPIN.
+/* LE FINAL SPIN v2 (2026-10-14 soir, Sacha sur la v1 : « c'est ÇA la machine, sérieux ? ») — la machine du FINAL SPIN de l'écran de fin, voir SPIN.
    Charte : police pixel, laque · or · néon ; l'or pour le seul geste (TIRER / CONTINUER) et les garnitures ; le fond est OPAQUE (plus rien de
    l'écran de mort ne transparaît) ; aucun flou d'arrière-plan. --spH = la hauteur d'un symbole : elle se règle sur la hauteur ET la largeur. */
 #spinM{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;
@@ -7751,14 +7751,14 @@ html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:1/3}
 #spinM .spGain b.bon{font-size:var(--f1);color:var(--neoC);text-shadow:none}
 #spinM .spGain.gros small,#spinM .spGain.lot small{color:var(--au1)}
 #spinM .spGain.gros b{font-size:var(--f9)}
-#spinM .spGain.gros b.bon,#spinM .spGain.lot b.bon,#spinM .spGain.jackpot b.bon{font-size:var(--f1);color:var(--neoC);text-shadow:none} /* un lot « bon » (UN TIRAGE DE PLUS…) gardait la taille d'un gros gain (24 px) : la règle .gros b passait devant */
-#spinM .spGain.jackpot small{color:var(--au1);font-size:var(--f3)}
-#spinM .spGain.jackpot b{font-size:var(--f7);color:var(--au1);text-shadow:0 3px 0 var(--auE),0 0 18px var(--auG);animation:spJack .5s var(--ease) 3}
+#spinM .spGain.gros b.bon,#spinM .spGain.lot b.bon,#spinM .spGain.sept b.bon{font-size:var(--f1);color:var(--neoC);text-shadow:none} /* un lot « bon » (UN TIRAGE DE PLUS…) gardait la taille d'un gros gain (24 px) : la règle .gros b passait devant */
+#spinM .spGain.sept small{color:var(--au1);font-size:var(--f3)}
+#spinM .spGain.sept b{font-size:var(--f7);color:var(--au1);text-shadow:0 3px 0 var(--auE),0 0 18px var(--auG);animation:spJack .5s var(--ease) 3}
 @keyframes spJack{40%{transform:scale(1.14)}}
 #spinM .spGain:not(.attente){animation:spMonte var(--t-slow) var(--ease)}
 @keyframes spMonte{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
 #spinM .spGIco{width:calc(var(--spH)*.7);height:calc(var(--spH)*.7)}
-/* (2026-10-19) LE JACKPOT = UNE VOITURE ÉPIQUE : son nom à la couleur de la famille (RARETES), sa photo de boutique à la place du 7 */
+/* (2026-10-19) LE 777 = UNE VOITURE ÉPIQUE : son nom à la couleur de la famille (RARETES), sa photo de boutique à la place du 7 */
 #spinM .spGain.voit b.voit{font-size:var(--f4);line-height:1.3;color:#c77dff;text-shadow:0 2px 0 #3a1260,0 0 14px rgba(199,125,255,.6);animation:spJack .5s var(--ease) 3}
 #spinM .spGain.voit small.rar{color:#c77dff;font-size:var(--f0)}
 #spinM .spGPh{display:block;flex:none;width:calc(var(--spH)*1.47);height:calc(var(--spH)*.9);object-fit:contain;animation:spMonte var(--t-slow) var(--ease)}
@@ -7824,7 +7824,7 @@ html.hub.hub:not(.c6) body #mHome.acc2 .mAccP>.mMisBarre{grid-column:1/3}
 @keyframes spSeptTitre{from{transform:scale(2.6);opacity:0}}
 @keyframes spSeptCaisse{from{transform:translateY(40px) scale(.25);opacity:0}}
 @media (prefers-reduced-motion:reduce){#spinM .spSept,#spinM .spSept *{animation:none!important}}
-/* LE JACKPOT : les éclats (3 par seconde au plus, voir spinFlash), la pluie de billets, les pièces */
+/* LE 777 : les éclats (3 par seconde au plus, voir spinFlash), la pluie de billets, les pièces */
 #spinM .spFlash{position:absolute;inset:0;background:var(--au0);opacity:0;pointer-events:none;z-index:7}
 #spinM .spPluie{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
 #spinM .spBillet{position:absolute;top:0;width:30px;height:16px;background:var(--neoV);box-shadow:inset 0 0 0 2px var(--cashO),inset 0 0 0 4px var(--cash)}
@@ -8090,7 +8090,7 @@ html:not(.c6) body.chOffre #mDead #mChanceNon:not([hidden]){animation:u8ChMonte 
 /* LA PUB QUI RESSUSCITE (2026-10-15 soir, Sacha : « au lieu de payer il faut regarder une pub pour ressusciter ») — la plaque dit CONTINUER ▶ PUB
    (plus de prix), et l'écran de la PUB MAISON (#pubR, voir pubMaison) : l'encre plein écran ; on LIT en haut — l'étiquette PUB (droite, coins
    coupés) et le compte ROND (une jauge) ; la caisse de la boutique au milieu, son nom dans la couleur de sa rareté ; la barre du temps au bas.
-   Rien ne se touche. Sous le volet (#wipe 300), au-dessus de la machine à sous (250) et des fenêtres (95). */
+   Rien ne se touche. Sous le volet (#wipe 300), au-dessus de la machine du FINAL SPIN (250) et des fenêtres (95). */
 html:not(.c6) #mDead #mChance .chP{display:inline-flex;align-items:center;gap:7px}
 html:not(.c6) #mDead #mChance .chP .pxi{--pxs:1.5}
 /* LE ×2 DU GAIN (2026-10-19, Sacha au quiz : « ×2 sur le gain ») — la plaque #mDouble : la touche de laque au néon VERT de l'argent (jamais
@@ -10511,7 +10511,7 @@ html.introAncien #spCharge{display:none} /* (2026-11-07, Sacha : « ce genre de 
 #shPop::-webkit-scrollbar,#setCard::-webkit-scrollbar{display:none;width:0;height:0}
 html body #gEquip:focus-visible,html body #gBuy:focus-visible,html body #gShopBas:focus-visible{outline:2px solid var(--nc,#00eaff)!important;outline-offset:4px} /* ÉQUIPER, ACHETER et la porte de la boutique posaient `outline:0` à forte spécificité : au clavier (Tab sur l'ordi), leur focus ne se voyait jamais */
 #modC:focus-visible{box-shadow:inset 0 0 0 2px var(--nc,#00eaff)} /* le champ du code de sauvegarde avait `outline:0` sans rien à la place */
-#toast{z-index:270} /* le toast (96) passait SOUS la machine à sous (250) et la pub récompense (260) : un message parti à ce moment-là n'était jamais lu — au-dessus de tout, sauf le rideau (#wipe, 300) */
+#toast{z-index:270} /* le toast (96) passait SOUS la machine du FINAL SPIN (250) et la pub récompense (260) : un message parti à ce moment-là n'était jamais lu — au-dessus de tout, sauf le rideau (#wipe, 300) */
 </style>
 <style id="peintures">
 /* ===== LE NUANCIER v3 — LES PASTILLES (2026-11-05, Sacha : « retravaille la présentation des peintures dans la boutique […] pro, fini, léché ») =====
@@ -13633,12 +13633,15 @@ html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a
    les commandes tactiles du jeu sont remplacées par GAZ et FIGURE */
 body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} /* rien ici ne touche le solo : ces classes ne sont posées que par multi-depart.js */
 body.mdAvant #hud{opacity:0;pointer-events:none}
-body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
 /* (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « quand tu démarres, il y a le bouton nitro pour faire une figure qui est par-dessus un autre bouton nitro, c'est nul »)
    MESURÉ au banc téléphone (outils/multi/banc-tel-survivant.cjs, « nitro · feux ») : la règle juste au-dessus perdait contre body.touch.play #touchCtl{opacity:1}
    (socle-4-aura.css, plus précise) : la touche NITRO de course (#tNitro) restait affichée SOUS celle du départ (#mdGaz), décalée de 8 px. UN seul bouton :
    celui du départ jusqu'au GO (et rien pendant les plans), celui de la course après ; au GO l'un remplace l'autre dans la même image, sans fondu (body.mdSwap). */
-html body.mdAvant #touchCtl,html body.mdAvant #pcTouches,html body.mdCine #touchCtl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* (2026-12-15, Sacha : « remettre le bouton normal de nitro, je sais pas pourquoi au démarrage de la course multijoueur il y a un autre bouton nitro ») LE BOUTON NORMAL :
+   la touche NITRO de la ligne de départ (#mdGaz) n'est plus montrée ; les commandes de course restent là dès que les plans de la présentation finissent (avant le
+   1er feu) — la NITRO normale joue le départ (veqDoigt → MULTI.D.nitro). Pendant les plans (body.mdCine), elles laissent l'image, comme avant. */
+#multi #mdCmd{display:none!important}
+html body.mdCine #touchCtl,html body.mdCine #pcTouches{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 html body.mdSwap #touchCtl{transition:none!important}
 @keyframes mdPop{from{opacity:0;transform:scale(.5)}}
 @keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}
@@ -14455,6 +14458,12 @@ body.touch #multi .muTouche{display:none}
   #multi #muEntree .muHaut{position:relative}
   #multi #muEntree .muEnLigneE{position:absolute;right:0;bottom:-8px;padding:2px 6px;font-size:var(--f0)}
 }
+/* (2026-12-15) LA MODÉRATION (code/multi/multi-moderation.js) : la fenêtre du jeu passe au-dessus des écrans du multi le temps d'une question ; ses règles gardent leurs
+   retours à la ligne ; un pilote qu'on peut toucher (SIGNALER · BLOQUER) le montre ; le bouton au cadenas de l'écran SURVIVANT rouvre les règles */
+html.muModale #modale{z-index:2147483600}
+html.muModale #modX{white-space:pre-line;text-align:left}
+#multi [data-mid]{cursor:pointer;pointer-events:auto}
+#multi #muRegles{flex:none}
 </style>
 <!-- ===== LE MULTIJOUEUR, LES ÉCRANS (2026-12-10, Sacha : « quand tu cliques sur le bouton jouer, il y a deux modes qui s'affichent : le mode solo à gauche, le mode survivant à droite ») =====
      Un seul calque, #multi, au-dessus de tout ; un seul panneau ouvert à la fois (.muP.on). La logique : code/multi/multi-ecrans.js. Le style : code/css/multi.css
@@ -14491,7 +14500,9 @@ body.touch #multi .muTouche{display:none}
        du jour et JOUER, le lingot. -->
   <div class="muP muFond" id="muEntree">
     <div class="muHaut"><button class="pbtn pbCarre" id="muEntreeRetour" aria-label="Retour"><i class="pxi pxi-gauche" aria-hidden="true"></i></button>
-      <div class="mHead"><h3>SURVIVANT</h3></div><span class="mmS muEnLigne muEnLigneE" hidden></span></div>
+      <div class="mHead"><h3>SURVIVANT</h3></div><span class="mmS muEnLigne muEnLigneE" hidden></span>
+      <!-- (2026-12-15) les règles du mode en ligne, signaler, les pilotes bloqués (multi-moderation.js) -->
+      <button class="pbtn pbCarre" id="muRegles" aria-label="Règles, signaler, pilotes bloqués"><i class="pxi pxi-verrou" aria-hidden="true"></i></button></div>
     <div class="muGrille">
       <div class="muCarte muPilote" style="--fc:var(--cl)">
         <div class="muTeteC"><span class="muLb"><i class="pxi pxi-volant" aria-hidden="true"></i>TON PILOTE</span><span class="muPilCl"><b data-classe-txt></b><span id="muPts"></span></span></div>
@@ -16908,8 +16919,14 @@ const SIMU_JEU=/[?&]simu=1\b/.test(location.search);
 /* ===== L'INTRO NE COMMENCE QUE QUAND TOUT EST PRÊT (2026-11-08, Sacha, sur le 13 Pro : « l'animation du début a toujours des latences, c'est pas acceptable ; rallonge le temps de chargement s'il le faut ») =====
    INTRO_APRES : 0 = l'ancien (le film part tout de suite, le chargement se fait SOUS la boule) ; 1 = TÉLÉPHONE (TEL_NATIF) : tout le travail se fait AVANT le film, sous le serpent (script, étapes, liaison des programmes, chauffe du menu,
    textures, vignettes de la boule, photos, départ d'avance, son), le film part tout seul dès que tout est prêt, et RIEN ne travaille pendant qu'il joue (`window.__introPause` : la boucle du jeu, les photos, le pré-bâti se taisent ;
-   ils reprennent au menu) ; 2 = comme 1, mais le film attend un toucher (retenu s'il est venu avant). `?intro=sous` = l'ancien ; `?introapres=0|1|2` règle (banc : sur le Mac, ?tel=1 ne suffit pas, il faut ?introapres=1). Ordinateur : 0. */
-const INTRO_APRES=(function(){const m=/[?&]introapres=([012])\b/.exec(location.search);if(BALADE||SIMU_JEU||/[?&]depart=toucher\b/.test(location.search))return 0;if(m)return +m[1];if(/[?&]intro=sous\b/.test(location.search))return 0;return TEL_NATIF?1:0;})();
+   ils reprennent au menu) ; 2 = comme 1, mais le film attend un toucher (retenu s'il est venu avant). `?intro=sous` = l'ancien ; `?introapres=0|1|2` règle (banc : sur le Mac, ?tel=1 ne suffit pas, il faut ?introapres=1). Ordinateur : 1 depuis le 14/12/2026 (voir CHARGE_ORDI). */
+/* ===== L'ORDINATEUR CHARGE AUSSI AVANT LE FILM (2026-12-14, Sacha : « il y a plein de petits lags, notamment au démarrage ») =====
+   MESURÉ sur la copie publiée (outils/banc-demarrage/ordi.cjs, RX 6600) : l'ordinateur gardait l'ancien chemin — le film partait tout de suite et la chauffe du menu (moteurs, scène entière,
+   tôles), les photos des caisses et la piste de la 1re course se payaient AU MENU par blocs de 130 à 400 ms, et au JOUER d'un seul bloc de 2 s. Il prend désormais le chemin du téléphone,
+   rodé depuis le 8/11 : le chargement dense sous le serpent, le départ d'avance par tranches pendant la boule, les photos quand leur carte est en vue.
+   Rien de l'image ne change (ni résolution, ni ombres, ni halo) : seul le MOMENT du travail change. `?sans=chargeordi` : l'ancien chemin. */
+const CHARGE_ORDI=!TEL_NATIF&&!/[?&]sans=([^&]*,)?chargeordi(,|&|$)/.test(location.search);
+const INTRO_APRES=(function(){const m=/[?&]introapres=([012])\b/.exec(location.search);if(BALADE||SIMU_JEU||/[?&]depart=toucher\b/.test(location.search))return 0;if(m)return +m[1];if(/[?&]intro=sous\b/.test(location.search))return 0;return TEL_NATIF||CHARGE_ORDI?1:0;})();
 /* (2026-10-12, le simulateur) la page des maps pose ce jeu en PETIT sur une image puis en PLEIN ÉCRAN : son cadre change de zoom, donc de
    devicePixelRatio — le plafond de résolution (DPR_CAP), pris une fois au démarrage, restait celui de la petite image (plein écran flou).
    En ?simu=1 seulement, il suit le zoom du cadre (même calcul qu'au démarrage). */
@@ -27152,7 +27169,8 @@ function prebDepTick(now){ // (prebTick, hors course) commencer, vérifier, trav
      n'avait bâti qu'une petite part du départ suivant. Désormais le travail commence DÈS L'EXPLOSION (prebTick, mode 'boom' : 1,8 s avant l'écran de fin),
      continue à 3 ms pendant que l'écran de fin s'installe (il ne s'arrête plus), puis prend jusqu'à 8 ms par image pendant l'explosion et 10 ms à
      l'écran de fin (rien ne s'y joue) ; au menu, rien ne change (3-6 ms). */
-  const bud9=(GAR.go&&GAR.go.attend)||(CHUTE.go&&CHUTE.go.attend)?10:ins9?3:mode==='boom'&&!gameOver?Math.max(3,Math.min(8,16-tr)):started&&gameOver?((MORT_FL&&MORT_IMG.t>0&&MORT_IMG.t<3)?3:Math.max(4,Math.min(10,20-tr))):Math.max(3,Math.min(6,14-tr)); /* (2026-11-13, LA MORT FLUIDE) 3 ms tant que les compteurs de l'écran de mort défilent */
+  const att9=GAR.go&&GAR.go.attend?GAR.go:CHUTE.go&&CHUTE.go.attend?CHUTE.go:null,bud9=att9?(CHARGE_ORDI&&performance.now()-att9.att0>400?60:10): /* (2026-12-14) l'ordinateur, une fois le voile blanc posé : 60 ms par image — rien ne bouge que le serpent ; à 10 ms, un PC 4 fois plus lent tenait le voile 19 s après le JOUER */
+    ins9?3:mode==='boom'&&!gameOver?Math.max(3,Math.min(8,16-tr)):started&&gameOver?((MORT_FL&&MORT_IMG.t>0&&MORT_IMG.t<3)?3:Math.max(4,Math.min(10,20-tr))):Math.max(3,Math.min(6,14-tr)); /* (2026-11-13, LA MORT FLUIDE) 3 ms tant que les compteurs de l'écran de mort défilent */
   if(FILM_TR.fin){prebTravaille(FILM_TR.fin);return;} /* (2026-11-15, qualité · lot lancement2) pendant le film d'intro : l'échéance est celle de la tranche du film, rien de plus (voir filmTranche, moteur/intro-161.js) */
   prebTravaille(performance.now()+(DENSE.prebFin?Math.max(bud9,DENSE.prebFin-performance.now()):bud9));} /* (2026-11-13) LE CHARGEMENT DENSE : sous le serpent, toute la tranche qui reste */
 /* (2026-10-31, Léo : « l'image ne doit plus couper quand je joue sur téléphone ») LE REJOUER FINIT SON DÉPART SOUS LE VOLET. MESURÉ (banc iPhone ×4) : mort, REJOUER
@@ -35995,7 +36013,7 @@ function villeMatNeonLoin(){ // une enseigne au-delà du brouillard : fogColor, 
    en lignes de balayage et, de temps en temps, un GLITCH les décale. Un appel de rendu pour toutes ; chaque panneau pioche sa case
    dans l'atlas d'après sa position (aucune donnée par instance). */
 const PUB_EN={'LA CAISSE QUI PAIE':'THE CAR PAYS','JPEG MILLIONAIRE':'JPEG MILLIONAIRE','PLEIN GAZ':'FULL THROTTLE','BANQUE OUVERTE':'BANK IS OPEN','BRILLE FORT':'SHINE BRIGHT','NE LACHE RIEN':'NEVER GIVE UP',
-  'VITE VITE':'QUICK QUICK','NUIT BLANCHE':'ALL NIGHTER','CHAUD':'HOT','PLUIE ET LUMIERE':'RAIN AND LIGHT','PLUS VITE':'FASTER','TOUT OU RIEN':'ALL OR NOTHING','OU CREVE':'OR DIE',
+  'VITE VITE':'QUICK QUICK','NUIT BLANCHE':'ALL NIGHTER','CHAUD':'HOT','PLUIE ET LUMIERE':'RAIN AND LIGHT','PLUS VITE':'FASTER','GLISSE TOUT':'DRIFT IT ALL','A FOND':'FLAT OUT','DECOLLE':'TAKE OFF','OUVERT LA NUIT':'OPEN ALL NIGHT','BATS LE TIEN':'BEAT YOURS','OU CREVE':'OR DIE',
   'VITESSE':'SPEED','ILLEGALE':'ILLEGAL','LEVIER MAX':'MAX LEVERAGE','QUEL DIP ?':'WHAT DIP?'};
 function pubLangue(P){if(typeof LANG==='undefined'||LANG==='fr')return;for(const p of P)for(let j=0;j<4;j++)if(PUB_EN[p[j]])p[j]=PUB_EN[p[j]];} // (2026-10-14, textes) peintes une fois, dans la langue du moment
 /* ===== LES RÉCLAMES SUIVENT LA LANGUE (24/10, relecture : « une ville en français, la langue passée en anglais, la ville suivante gardait ses
@@ -36007,11 +36025,11 @@ function villePubAtlas(){
   const N=512,C=128,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');
   const PUB=[['CASH CAR','#ffd75e','#ff2e8e','LA CAISSE QUI PAIE'],['1.61','#fff3be','#b86bff','GAME STUDIO'],['NITRO','#ff8d2e','#ff2e2e','PLEIN GAZ'],['€€€','#ffd75e','#7a1fb0','BANQUE OUVERTE'],
     ['AURA','#ff9ee6','#7a2fd0','BRILLE FORT'],['FLOW','#5ee6ff','#1d63c8','NE LACHE RIEN'],['GO !','#ffffff','#ff5e7a','VITE VITE'],['24/7','#ffe23e','#ff7a14','NUIT BLANCHE'],
-    ['HODL','#7df9ff','#7a2fd0','DIAMOND HANDS'],['NEON','#2ee6ff','#ff3ea5','PLUIE ET LUMIERE'],['TURBO','#ffffff','#ff2e8e','PLUS VITE'],['CASINO','#ffd75e','#b0106a','TOUT OU RIEN'],
-    ['MOON','#ffffff','#3a2fd0','NEXT STOP'],['WAGMI','#ff9ee6','#b0106a','WE ALL MAKE IT'],['ATH','#ffd75e','#ff2e8e','ALL TIME HIGH'],['\u20bf','#fff0b0','#c08a14','CASH CAR']]; /* (2026-10-20, VILLE EMBELLIE) L'OR : la 16e réclame (VITESSE ILLÉGALE) devient la pièce ₿, dorée — 1 panneau sur 16 */ /* (2026-11-03, passe maps cohérentes) CRYPTO CITY LA NUIT PARLE COMME LE JOUR : la ville au néon est la nuit de Crypto City (Léo, 25/10 et 03/11) — RAMEN, SUSHI, DRIVE et LUCKY (le cyberpunk générique) cèdent leur place à quatre réclames du bull run que le joueur a lues le jour (HODL, MOON, WAGMI, ATH), aux couleurs de la ville (jamais de vert : la teinte les remappe comme les autres) */
+    ['DRIFT','#7df9ff','#7a2fd0','GLISSE TOUT'],['NEON','#2ee6ff','#ff3ea5','PLUIE ET LUMIERE'],['TURBO','#ffffff','#ff2e8e','PLUS VITE'],['BOOST','#ffd75e','#b0106a','A FOND'],
+    ['ENVOL','#ffffff','#3a2fd0','DECOLLE'],['DRIVE','#ff9ee6','#b0106a','OUVERT LA NUIT'],['RECORD','#ffd75e','#ff2e8e','BATS LE TIEN'],['V8','#fff0b0','#c08a14','CASH CAR']]; /* (2026-12-15, Sacha : « tu nettoies le décor casino et crypto ») les six réclames de spéculation et de pari deviennent DRIFT, BOOST, ENVOL, DRIVE, RECORD, V8 : la course, pas le pari */ /* (2026-10-20, VILLE EMBELLIE) L'OR : la 16e réclame (VITESSE ILLÉGALE) devient la pièce ₿, dorée — 1 panneau sur 16 */ /* (2026-11-03, passe maps cohérentes) CRYPTO CITY LA NUIT PARLE COMME LE JOUR : la ville au néon est la nuit de Crypto City (Léo, 25/10 et 03/11) — RAMEN, SUSHI, DRIVE et LUCKY (le cyberpunk générique) cèdent leur place à quatre réclames du bull run que le joueur a lues le jour (HODL, MOON, WAGMI, ATH), aux couleurs de la ville (jamais de vert : la teinte les remappe comme les autres) */
   pubLangue(PUB); // (2026-10-14, textes) les réclames parlent la langue du joueur
   if(T9)for(const p of PUB){p[1]=vtHex(p[1],T9);p[2]=vtHex(p[2],T9);} // (teintes) le magenta et le violet des réclames → la couleur de la ville
-  x.imageSmoothingEnabled=false; // (2026-09-26, vague 2) plus de VERT dans la ville (il n'est nulle part dans la bible) : « $$$ » et « CASINO » passent à l'or sur violet et sur magenta
+  x.imageSmoothingEnabled=false; // (2026-09-26, vague 2) plus de VERT dans la ville (il n'est nulle part dans la bible) : « $$$ » et la 12e réclame passent à l'or sur violet et sur magenta
   PUB.forEach(function(p,k){const ox=(k%4)*C,oy=((k/4)|0)*C;
     const g=x.createLinearGradient(0,oy,0,oy+C);g.addColorStop(0,p[2]);g.addColorStop(1,vtHex('#08061a',T9));x.fillStyle=g;x.fillRect(ox+4,oy+4,C-8,C-8);
     x.strokeStyle=p[1];x.lineWidth=4;x.strokeRect(ox+8,oy+8,C-16,C-16);
@@ -36187,7 +36205,7 @@ window.dbgVillePortiques=function(){
    · LA PLUIE D'ARGENT v2 (`PLA`) : voir son bloc juste après.
    ⚠ (2026-11-05, Sacha : « Crypto City, la journée avec le taureau et les bougies dans le ciel : on enlève les bougies, on enlève le taureau, mais tu gardes,
      c'est la version journée ») PLUS DE TAUREAU NI DE BOUGIES — les taureaux, les rangées de bougies le long de la route, les bougies de la forêt et les
-     graphiques de l'horizon sont RETIRÉS, leur code aussi. Restent les pièces ₿ (le JACKPOT), les diamants, les dirigeables, les fusées, les feux, le NOUVEL
+     graphiques de l'horizon sont RETIRÉS, leur code aussi. Restent les pièces ₿ (le 777), les diamants, les dirigeables, les fusées, les feux, le NOUVEL
      ATH, la lune ₿ et la pluie d'argent. CRYPTO CITY est UNE ville : ce jour-ci, et la nuit sous la pluie (la carte `ville`) ; les GÉANTES DE VERRE de
      l'ancienne ville vitrée se dressent dans les deux — voir « CRYPTO CITY, UNE SEULE VILLE » (ville-verre.js).
    Lancement : une map du MODE CLASSIQUE AU HASARD (SF_CARTES.crypto, 2026-10-15) ; `?carte=crypto` / `?niveau=crypto`, `dbgNiveauCrypto(meteo)`. Console : `dbgCrypto()`. */
@@ -36540,10 +36558,10 @@ function cryptoTick(dt,sim){
   const d=sim?dt:0,cam=camera.position;CRYPTO.uT.value+=d;const t=CRYPTO.uT.value;CRYPTO.uSun.value.copy(SUN_DIR);CRYPTO.uNuit.value=LVL.nuit||0;
   // la lune ₿
   {const L9=CRYPTO.lune;L9.visible=true;L9.position.copy(cam).addScaledVector(MOON_DIR,5200);L9.scale.setScalar(5200*.16);L9.material.rotation=Math.sin(t*.25)*.12;}
-  // les pièces géantes : elles tournent, elles flottent ; la traverser en vol = JACKPOT
+  // les pièces géantes : elles tournent, elles flottent ; la traverser en vol = 777
   if(CRYPTO.pieces){const im=CRYPTO.pieces,M4=CRYPTO.m4,q=CRYPTO.q,s=CRYPTO.s,pp=CRYPTO.v1,cp=carGroup.position;
     for(let k=0;k<CRYPTO.pInfo.length;k++){const p=CRYPTO.pInfo[k];p.a+=p.w*d;q.setFromAxisAngle(CRYPTO.ax,p.a);pp.set(p.x,p.y+Math.sin(t*.7+p.ph)*4,p.z);s.setScalar(p.r);M4.compose(pp,q,s);im.setMatrixAt(k,M4);
-      if(p.cd>0)p.cd-=d;else if(sim&&mode==='fall'&&cp.distanceToSquared(pp)<p.r*p.r*.8){p.cd=8;cryptoJackpot(pp);}}
+      if(p.cd>0)p.cd-=d;else if(sim&&mode==='fall'&&cp.distanceToSquared(pp)<p.r*p.r*.8){p.cd=8;cryptoSept(pp);}}
     im.instanceMatrix.needsUpdate=true;}
   if(CRYPTO.diam){const im=CRYPTO.diam,M4=CRYPTO.m4,q=CRYPTO.q,s=CRYPTO.s,pp=CRYPTO.v1;
     for(let k=0;k<CRYPTO.dInfo.length;k++){const p=CRYPTO.dInfo[k];p.a+=p.w*d;q.setFromAxisAngle(CRYPTO.ax,p.a);pp.set(p.x,p.y+Math.sin(t*.9+p.ph)*3,p.z);s.setScalar(p.r);M4.compose(pp,q,s);im.setMatrixAt(k,M4);}
@@ -36560,9 +36578,9 @@ function cryptoTick(dt,sim){
     CRYPTO.feuT-=d*(DZ9?DZ9.feu:1);if(CRYPTO.feuT<=0){CRYPTO.feuT=1.6+Math.random()*2.6;cryptoFeuDevant();}
     CRYPTO.ath.t-=d;if(CRYPTO.ath.t<=0&&mode!=='boom'){CRYPTO.ath.t=32+Math.random()*14;cryptoAth();}}
 }
-function cryptoJackpot(p){ // traverser une pièce ₿ géante en vol
-  try{chaineAura('JACKPOT',160);}catch(e){}
-  try{popTexte(TR('JACKPOT !'),'#ffd75e',2);}catch(e){}
+function cryptoSept(p){ // traverser une pièce ₿ géante en vol
+  try{chaineAura('777',160);}catch(e){}
+  try{popTexte(TR('777 !'),'#ffd75e',2);}catch(e){}
   plaSurge(3.5);try{cryptoFeu(p.x,p.y+20,p.z);}catch(e){}
   try{if(SONV2)sfx('argent.palier');}catch(e){}
 }
@@ -37371,16 +37389,16 @@ function plaTexBillets(){ // l'atlas 4 × 3 : la série des sept billets (pluie 
   ['#2bff88','#ffd23e','#ffffff','#ff9a2e'].forEach(function(c,i){const g=x.createLinearGradient(i*512,512,i*512+512,768);g.addColorStop(0,c);g.addColorStop(1,'#ffffff');x.fillStyle=c;x.fillRect(i*512+40,552,432,176);x.globalAlpha=.35;x.fillStyle=g;x.fillRect(i*512+40,552,432,60);x.globalAlpha=1;});
   const t=new THREE.CanvasTexture(cv);t.anisotropy=4;t.minFilter=THREE.LinearMipmapLinearFilter;PLA.texB=texLibere(t);return t; // (2026-10-14, passe perf mobile) 2048 × 768 : 6,3 Mo rendus après l'envoi (paliers 0-1)
 }
-function plaBilletBtc(){ // le billet de CRYPTOCITY : vert billet et or, un ₿ dans la rosace, « 1 BITCOIN »
+function plaBilletBtc(){ // le billet de CRYPTOCITY : vert billet et or, un diamant dans la rosace, « 1 MILLION »
   return richCv(512,236,function(x,w,h){
     const G=x.createLinearGradient(0,0,w,h);G.addColorStop(0,'#0a3a1c');G.addColorStop(.55,'#127a3a');G.addColorStop(1,'#0c4f26');x.fillStyle=G;x.fillRect(0,0,w,h);
     x.strokeStyle='rgba(160,255,200,.12)';x.lineWidth=1;for(let k=0;k<26;k++){x.beginPath();for(let i=0;i<=w;i+=6)x.lineTo(i,h/2+Math.sin(i*.03+k*.5)*h*.42*Math.sin(k*.21+1));x.stroke();}
     x.strokeStyle='rgba(255,215,94,.6)';x.lineWidth=3;x.strokeRect(10,10,w-20,h-20);x.lineWidth=1;x.strokeRect(18,18,w-36,h-36);
     for(let i=0;i<14;i++){x.strokeStyle='rgba(255,215,94,'+(.07+i*.014)+')';x.beginPath();x.arc(118,118,62-i*4,0,6.2832);x.stroke();}
-    cryptoPicto(x,'btc',118,118,92,'#ffb347');
+    cryptoPicto(x,'diam',118,118,92,'#ffb347'); /* (2026-12-15) plus de ₿ ni de « TO THE MOON » sur le billet : un diamant, « 1 MILLION » */
     x.fillStyle='rgba(255,236,170,.9)';x.font='44px "Press Start 2P",monospace';x.textAlign='left';x.textBaseline='middle';x.fillText('1',30,48);x.textAlign='right';x.fillText('1',w-30,h-44);
     x.font='14px "Press Start 2P",monospace';x.textAlign='center';x.fillStyle='rgba(255,236,170,.85)';x.fillText('CASH CAR',w*.6,h*.42); /* (2026-10-14, revue des idées de Léo) le niveau CRYPTOCITY est retiré : le billet ₿ de la pluie d'argent, lui, pleut partout — il porte la marque du jeu */
-    x.font='7px "Press Start 2P",monospace';x.fillStyle='rgba(200,255,220,.6)';x.fillText('1 BITCOIN · TO THE MOON',w*.6,h*.56);
+    x.font='7px "Press Start 2P",monospace';x.fillStyle='rgba(200,255,220,.6)';x.fillText('1 MILLION · CASH CAR',w*.6,h*.56);
     const Bd=x.createLinearGradient(w*.78,0,w*.86,0);Bd.addColorStop(0,'rgba(255,215,94,0)');Bd.addColorStop(.5,'rgba(255,230,140,.55)');Bd.addColorStop(1,'rgba(255,215,94,0)');x.fillStyle=Bd;x.fillRect(w*.78,0,w*.08,h);});
 }
 function plaTexPieces(){ // l'atlas des pièces : en haut la ₿ (la pièce de la pluie de richesse), en bas l'Ξ d'argent bleuté
@@ -41902,7 +41920,7 @@ const CARS=[
  /* · */
  /* · */
  /* · */
- {retire:1,name:'LA ZAGAIE'}, /* 88 — (2026-11-23, Sacha : « enlève les voiture : baroudeur, dolce vita, caid, zagaie ») RETIRÉE : sa ligne reste (index de sauvegarde), son prix dans CAR_UNLOCK sert au remboursement (qui l'avait reçue de la machine à sous ou de la série de sept jours est remboursé aussi : la sauvegarde ne dit pas comment elle est venue) ; son dessin `zagato` reste dans SHAPES (zagato.js ; ses outils de travail-caisse.js servent au LOUP) */
+ {retire:1,name:'LA ZAGAIE'}, /* 88 — (2026-11-23, Sacha : « enlève les voiture : baroudeur, dolce vita, caid, zagaie ») RETIRÉE : sa ligne reste (index de sauvegarde), son prix dans CAR_UNLOCK sert au remboursement (qui l'avait reçue de la machine du FINAL SPIN ou de la série de sept jours est remboursé aussi : la sauvegarde ne dit pas comment elle est venue) ; son dessin `zagato` reste dans SHAPES (zagato.js ; ses outils de travail-caisse.js servent au LOUP) */
  /* · */
  /* · */
  /* · */
@@ -63159,7 +63177,7 @@ function engViveChauffe(){ /* au menu (et à l'écran de mort), une fois la chau
 }
 function engViveCompile(){ /* (2026-12-10, LE FILM LIE LE RESTE) à froid, sous le serpent : les programmes du second contexte sont LANCÉS sans être lus (le même crochet de three que la liaison douce), la puce les lie pendant le film ; sinon comme avant */
   const r=ENG_VIVE.r;
-  if(!GUI.on&&!(FROID.lance&&!FROID.fini)){r.compile(engVigScene,engVigCam);return;} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone : toujours lancés sans être lus, le guichet les lit quand la puce les rend */
+  if(!GUI.on&&!(FROID.lance&&!FROID.fini)&&!ordiVif()){r.compile(engVigScene,engVigCam);return;} /* (2026-12-14, LE GUICHET DE LA PUCE) au téléphone : toujours lancés sans être lus, le guichet les lit quand la puce les rend */ /* (2026-12-14, l'ordinateur : ordiVif) cache chaud, sous le serpent : lancés sans être lus, comme à froid */
   const d=r.debug,v=d.checkShaderErrors,l9=r.__ccLier;d.checkShaderErrors=false;r.__ccLier=true;
   try{r.compile(engVigScene,engVigCam);}finally{r.__ccLier=l9;d.checkShaderErrors=v;}
 }
@@ -63629,8 +63647,18 @@ function engChauffe(){ /* (LA LIAISON EN ARRIÈRE-PLAN) l'étape d'avant se lie 
    · quand la chauffe attend une liaison, une TÔLE se découpe pendant ce temps (du calcul pur, la puce lie à côté) ;
    · le départ d'avance prend toute la tranche qui reste (`DENSE.prebFin`).
    Mêmes pas, mêmes objets, même ordre de ce qui s'affiche : seul le moment change. Le film et le menu ne bougent pas. `?sans=dense` : comme avant. `dbgDense()`. */
-const DENSE={ok:!!INTRO_APRES&&(TEL_NATIF||ALLEGE)&&!/[?&]sans=[^&]*dense/.test(location.search),rendu:0,img:0,pas:0,toles:0,ms:0,t0:0,tFin:0,prebFin:0};
-const DENSE_MS=28,DENSE_RENDU=1000;
+const DENSE={ok:!!INTRO_APRES&&(TEL_NATIF||ALLEGE||CHARGE_ORDI)&&!/[?&]sans=[^&]*dense/.test(location.search),rendu:0,img:0,pas:0,toles:0,ms:0,t0:0,tFin:0,prebFin:0};
+const DENSE_MS=CHARGE_ORDI?60:28,DENSE_RENDU=1000; /* (2026-12-14) l'ordinateur : des tranches de 60 ms — sous le serpent (une bande CSS que le compositeur fait glisser seul), rien d'autre ne bouge */
+/* (2026-12-14, L'ORDINATEUR CHARGE AUSSI AVANT LE FILM) L'ATTENTE DE LA PUCE SERT. MESURÉ : 1,9 s de travail étalées sur 4,6 s de serpent — chaque étape de chauffe attendait l'image suivante pour savoir si
+   ses programmes étaient liés. Pendant que la puce lie (la 1re image comprise), l'ordinateur taille les gabarits de la jade (du calcul pur, fait de toute façon avant le film), puis redemande dans la même image.
+   Rend vrai si la liaison est finie avant l'échéance `lim`. `?sans=ordiattente` : une étape par image, comme avant. */
+const ORDI_ATT=CHARGE_ORDI&&!/[?&]sans=([^&]*,)?ordiattente(,|&|$)/.test(location.search);
+function ordiAttente(lim){
+  while(performance.now()<lim){
+    if(!JADE.geos&&!GAB_FOND.fini){const f9=CHAUFFE_R.fait,n9=GAB_FOND.n;CHAUFFE_R.fait=true;try{jadeGabFond();}catch(e){}finally{CHAUFFE_R.fait=f9;}if(GAB_FOND.n===n9&&!lierPret()){break;}}
+    else{const t9=performance.now();while(performance.now()-t9<1.5);} /* plus rien à calculer : la puce n'est pas harcelée */
+    if(lierPret())return true;}
+  return false;}
 /* ===== LES PAQUETS (2026-12-14, demarrage-iphone-fable, lot 3 — passation/AUDIT-DEMARRAGE-IPHONE.md, P4 : « trop de programmes : la cause de fond ») =====
    MESURÉ sur l'iPhone 13 Pro : 93 à 134 programmes liés AVANT le film, 145 à la fin, jusqu'à 400 ms chacun — 50 s, quelle que soit la façon de les ranger. Le guichet (lot 1) a retiré les gels,
    pas la durée : au banc (puce d'iPhone, 350 ms par programme) la boule arrivait encore à 36 s, le film tournait pendant que la puce compilait (19 i/s).
@@ -63766,13 +63794,15 @@ function denseTick(now){ /* (loop, avant tout dessin) vrai : cette image n'a fai
     if(PREB.on&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{froidFait(function(){prebTick(now);});}finally{DENSE.prebFin=0;}}
     DENSE.ms+=performance.now()-t0;return true;}
   if(CHAUFFE_R.t&&now>CHAUFFE_R.t&&LIER.dem!==2&&(froidLanceur()||PAQ.on)){CHAUFFE_R.t=0;LIER.doux=true;try{jadeChauffeNiveau();chauffeRendu();ccConstr('chauffe');}catch(e){console.warn('froid niveau',e);}finally{LIER.doux=false;froidCompte();}} /* (2026-12-10, LE FILM LIE LE RESTE) à froid, la 1re image se lie encore : la passe du niveau neuf (boucle-6-hud.js, une vraie image la faisait) est LANCÉE ici, en doux — le départ d'avance l'attend ; la scène entière repasse par la puce au menu, liée */
-  for(let k=0;k<40&&performance.now()-t0<DENSE_MS;k++){
+  for(let k=0;k<(ORDI_ATT?400:40)&&performance.now()-t0<DENSE_MS;k++){
     const a=denseCle();engChauffe();
     if(denseCle()!==a){DENSE.pas++;continue;}
     /* rien n'a bougé : la chauffe attend une liaison (ou elle a fini ce qu'elle fait avant le départ d'avance) — une tôle pendant ce temps */
     if(CHAUFFE_R.ap>=0&&GAR.chaud&&engChaudI>=0){chauffeGrace();if(!chauffeApres(CHAUFFE_R.ap++))CHAUFFE_R.ap=-1;DENSE.toles++;}
+    if(ORDI_ATT&&!FROID.on&&LIER.att.length&&ordiAttente(t0+DENSE_MS))continue; /* ⚠ pas à froid (1re visite) : plus rien n'y attend la puce, et cette attente mangeait la tranche du moteur vif et du départ d'avance (MESURÉ : le film à 26 s au lieu de 16) */
     break;}
-  for(let k=0;k<40&&froidVif()&&performance.now()-t0<DENSE_MS;k++)try{froidFait(engViveChauffe);}catch(e){break;} /* (LE FILM LIE LE RESTE) à froid : les programmes du second contexte (la toile du moteur vif) sont lancés sous le serpent, sans être lus (engViveCompile) — ils ne tomberont pas au menu */
+  for(let k=0;k<40&&(froidVif()||ordiVif())&&performance.now()-t0<DENSE_MS;k++)try{froidFait(engViveChauffe);}catch(e){break;} /* (LE FILM LIE LE RESTE) à froid : les programmes du second contexte (la toile du moteur vif) sont lancés sous le serpent, sans être lus (engViveCompile) — ils ne tomberont pas au menu */
+  if(CHARGE_ORDI&&FROID.lance&&!RICH.pret)try{richInit();}catch(e){console.warn('pluie de richesse',e);} /* (2026-12-14) à froid, sur l'ordinateur : la pluie d'argent du titre (~100 ms de toiles et de formes) naissait dans la 1re vraie image, en pleine boule */
   if(!JADE.geos&&(CHAUFFE_R.fait||FROID.lance))for(let k=0;k<40&&!JADE.geos&&performance.now()-t0<DENSE_MS;k++){const n9=GAB_FOND.n;try{froidFait(jadeGabFond);}catch(e){break;}if(GAB_FOND.n===n9)break;} /* les gabarits de la jade (le départ d'avance de la jade les attend) : tranche après tranche, dans la même image */
   if(PREB.on&&(CHAUFFE_R.fait||FROID.lance)&&performance.now()-t0<DENSE_MS){DENSE.prebFin=t0+DENSE_MS;try{froidFait(function(){prebTick(now);});}finally{DENSE.prebFin=0;}}
   DENSE.ms+=performance.now()-t0;
@@ -63821,6 +63851,7 @@ function froidRejoue(){ /* (engChauffe1, après le film, tout lié) une étape d
 function froidRejoueK(k){
   try{if(k==='atelier'){if(GAR.root&&!garageOn){let q9=[GAR.root];try{q9=q9.concat(burnPools());}catch(e){}chauffeRendu(q9);}}
     else{CHAUFFE_R.saute=0;chauffeDivers(k);}}catch(e){console.warn('froidRejoue',k,e);}}
+function ordiVif(){return CHARGE_ORDI&&DENSE.ok&&CHAUFFE_R.fait&&!window.__ccFilmPart&&!CHAUFFE_R.tMenu&&!started&&ENG_VIVE.ok&&!ENG_VIVE.ko&&ENG_VIVE.ch>=0&&performance.now()<25000;} /* (2026-12-14, L'ORDINATEUR CHARGE AUSSI AVANT LE FILM) cache chaud, l'ordinateur compilait les programmes de la toile du moteur vif AU MENU, un moteur par image, lus tout de suite : 4 à 6 images de 45 à 120 ms à l'arrivée. Ils sont lancés sous le serpent, comme à froid */
 function froidVif(){return FROID.lance&&!CHAUFFE_R.fait&&ENG_VIVE.ok&&!ENG_VIVE.ko&&ENG_VIVE.ch>=0&&performance.now()-FROID.tLance<6000;} /* le second contexte a encore des moteurs à compiler (6 s au plus après « tout lancé ») */
 function froidReste(){ /* les ms que la puce mettra encore à tout lier : ce qui attend × la durée mesurée d'un programme. Une question à la puce, sans attente (COMPLETION_STATUS) */
   let n=0,v=0;try{lierPret();n=LIER.att.length;if(ENG_VIVE.r)v=(ENG_VIVE.r.info.programs||[]).length;}catch(e){} /* le second contexte passe par la même file */
@@ -64021,7 +64052,7 @@ function chargementPas(){ if(!CHARGEMENT.lay&&window.__ccSondeTache){CHARGEMENT.
 function chargeTranches(nom,mk,ms){
   chargeEtape(nom,function(){
     const g=mk();
-    if(CHARGEMENT.fini||!CHARGEMENT.on||!(ALLEGE||TEL_NATIF)||/[?&]tranches=0\b/.test(location.search)){while(!g.next().done);return;}
+    if(CHARGEMENT.fini||!CHARGEMENT.on||!(ALLEGE||TEL_NATIF||CHARGE_ORDI)||/[?&]tranches=0\b/.test(location.search)){while(!g.next().done);return;}
     const ms9=DENSE.ok?Math.max(ms,DENSE_MS):ms; /* (2026-11-13, LE CHARGEMENT DENSE) sous le serpent (téléphone, INTRO_APRES : rien d'autre ne bouge à l'écran que le serpent, dessiné hors de la page), des tranches de DENSE_MS au lieu de 6-8 ms : ~3 fois moins d'images pour la même piste */
     const suite=function(){let r;PISTE_TRANCHE=ms9;try{const t0=performance.now();do{r=g.next();}while(!r.done&&performance.now()-t0<ms9);}finally{PISTE_TRANCHE=Infinity;}
       if(!r.done)CHARGEMENT.E.unshift([nom,suite]);};
@@ -64062,8 +64093,8 @@ function chargementTick(now){ if(CHARGEMENT.fini)return false;
    8 photos sous le serpent (140 à 700 ms chacune, avec la liaison de leurs programmes), alors que l'accueil n'en montre AUCUNE. Désormais (téléphone : ALLEGE), la
    bande donne sa carte : la photo attend que la carte soit EN VUE (garage ouvert : la rafale sous le volet la prend, ou la file au repos) ; et sous le serpent du
    lancement (le chargement dense) aucune photo n'est prise. Les photos gardées (PHDB) arrivent comme avant, sans rien prendre. `?sans=photovue` : comme avant. */
-const PHOTO_VUE=ALLEGE&&!/[?&]sans=[^&]*photovue/.test(location.search);
-const PHOTO_APRES=ALLEGE&&!/[?&]photoapres=0\b/.test(location.search);document.addEventListener('cc:revele',function(){CHAUFFE_R.tMenu=performance.now();}); /* (A2.d) l'instant où le menu paraît : les photos de caisses attendent la fin de la chauffe, 12 s au plus (voir photoCalme) */
+const PHOTO_VUE=(ALLEGE||CHARGE_ORDI)&&!/[?&]sans=[^&]*photovue/.test(location.search);
+const PHOTO_APRES=(ALLEGE||CHARGE_ORDI)&&!/[?&]photoapres=0\b/.test(location.search);document.addEventListener('cc:revele',function(){CHAUFFE_R.tMenu=performance.now();}); /* (A2.d) l'instant où le menu paraît : les photos de caisses attendent la fin de la chauffe, 12 s au plus (voir photoCalme) */
 function photoInvVu(){try{const e=document.getElementById('gInv');return !!(e&&e.getBoundingClientRect().width>0&&getComputedStyle(e).visibility!=='hidden');}catch(x){return false;}}
 window.__ccCharge=function(){return CHARGEMENT.fini;};window.__ccChargeTout=chargementTout;window.dbgChargement=function(){return {on:CHARGEMENT.on,fini:CHARGEMENT.fini,reste:CHARGEMENT.E.map(function(e){return e[0];}),ms:CHARGEMENT.ms};};
 function chauffeRendu(que){ try{ // `que` (chasse aux gels) : ne dessiner QUE ces sous-arbres, sous l'éclairage de la scène (l'atelier, au menu)
@@ -66778,7 +66809,7 @@ function flowFaute(t,pts,part){
   flowTag(t,-1);
 }
 /* (v5) LA SÉRIE ENTIÈRE — Sacha : « NARCISSE récompense les séries de pièces entières ». Chaque motif de pièces (zigzag, arc, cercle,
-   jackpot — pas l'éparpillé) porte un numéro posé par spawnPickups sans toucher au `rnd` seedé ; la DERNIÈRE pièce du motif, sur la face
+   gros gain — pas l'éparpillé) porte un numéro posé par spawnPickups sans toucher au `rnd` seedé ; la DERNIÈRE pièce du motif, sur la face
    où on roule, le paie : un geste de style signé NARCISSE, à la mesure du motif. */
 function serieEtat(){return serieEtat.s||(serieEtat.s={n:0,g:0,tot:[],got:{}});}
 function coinSerie(p){
@@ -68620,7 +68651,8 @@ function motPrepare(){if(!MOT_PRE.L){const V={};MOT_PRE.L=[];try{peintOrdre().fo
   MOT_PRE.enCours++;try{cv.toBlob(function(b){MOT_PRE.enCours--;if(!b||MOT_URL[id]!=null)return;try{MOT_URL[id]=URL.createObjectURL(b);MOT_PRE.n++;}catch(e){}},'image/jpeg',.86);}catch(e){MOT_PRE.enCours--;}
   MOT_PRE.ms.push(Math.round(performance.now()-t0));return true;}
 setInterval(function(){try{if(!BQFLUIDE||MOT_PRE.fini)return;const t=performance.now();
-  const pq=document.hidden?'cache':(started&&!gameOver)?'course':!garageOn?'garage':!CHAUFFE_R.fait?'chauffe':ecranWipe._on?'volet':(typeof GAR!=='undefined'&&(GAR.go||GAR.sw))?'garage':
+  const pq=document.hidden?'cache':CHARGE_ORDI&&DENSE.ok&&!CHAUFFE_R.tMenu&&document.getElementById('splash')?'lancement': /* (2026-12-14) ni juste avant le film (ses 24 images calmes repartaient de zéro) ni pendant */
+    (started&&!gameOver)?'course':!garageOn?'garage':!CHAUFFE_R.fait?'chauffe':ecranWipe._on?'volet':(typeof GAR!=='undefined'&&(GAR.go||GAR.sw))?'garage':
     (typeof GBQ!=='undefined'&&GBQ.on&&SHOP.tab==='peinture')?'rayon':MOT_PRE.enCours?'encode':!photoCalme()?'calme':'';
   MOT_PRE.pq=pq;if(pq)return;if(!motPrepare())MOT_PRE.fini=true;}catch(e){MOT_PRE.pq=String(e);}},200);
 window.dbgMotEgal=function(){ /* (banc) chaque motif : la data: d'avant (toDataURL) et le blob: d'après (toBlob) ont-ils les mêmes octets ? */
@@ -69033,8 +69065,8 @@ function livCrayon(x,W,H,flip,R){
     x.fillStyle=sc;x.beginPath();x.ellipse(-.36,-.18,.17,.26,0,0,6.2832);x.ellipse(.36,-.18,.17,.26,0,0,6.2832);x.fill();x.beginPath();x.ellipse(0,.3,.2,.14,0,0,6.2832);x.fill();x.restore();return g;};
   return g;}
 /* les trois toiles d'une livrée, au zoom z (1 = pleine, .5 = la pastille ou un téléphone) */
-function livToiles(id,z){const M=MOTIFS[id],R=motAlea(livGraine(id));
-  const mk=function(w,h){const cv=document.createElement('canvas');cv.width=Math.round(w*z);cv.height=Math.round(h*z);const x=cv.getContext('2d');x.scale(z,z);x.fillStyle=M.base;x.fillRect(0,0,w,h);return {cv:cv,x:x};};
+function livToiles(id,z,lue){const M=MOTIFS[id],R=motAlea(livGraine(id));
+  const mk=function(w,h){const cv=document.createElement('canvas');cv.width=Math.round(w*z);cv.height=Math.round(h*z);const x=cv.getContext('2d',lue?{willReadFrequently:true}:undefined);x.scale(z,z);x.fillStyle=M.base;x.fillRect(0,0,w,h);return {cv:cv,x:x};};
   const zone=function(o,X0,Y0,W,H,flip,f,ex){o.x.save();o.x.translate(X0,Y0);o.x.beginPath();o.x.rect(0,0,W,H);o.x.clip();if(f)try{f(livCrayon(o.x,W,H,flip,R),ex);}catch(e){console.warn('livrée',id,e);}o.x.restore();};
   const S=mk(1024,512),T=mk(256,512),F=mk(256,256);
   zone(S,0,0,1024,256,false,M.fl);zone(S,0,256,1024,256,true,M.fl);zone(T,0,0,256,512,false,M.ds);zone(F,0,0,256,128,false,M.fa,false);zone(F,0,128,256,128,false,M.fa,true);
@@ -69049,7 +69081,7 @@ const LIV_GLSL='vec3 lvN=normalize(vMotN),lvA=pow(abs(lvN),vec3(10.));lvA/=max(1
   'float lvFz=lvN.z*uLvN>0.?1.:-1.;vec3 lvCf=texture2D(uLvF,vec2(clamp(.5+lvFz*lvX/lvW,.004,.996),lvFz>0.?.5+.5*lvY:.5*lvY)).rgb;\n'+
   'vec3 motC=pow(lvCs*lvA.x+lvCt*lvA.y+lvCf*lvA.z,vec3(1.7));diffuseColor.rgb*=motC;\n'; /* ^1,7 : la laque et le vernis éclaircissent — les teintes reprennent de la profondeur, le blanc reste blanc */
 /* la pastille : la caisse de profil (le nez à gauche), vêtue de sa livrée, sur un cadre de nuit — dessinée dans les 512 px de motToile */
-function livVignette(id,x){const M=MOTIFS[id],C=livToiles(id,.5),S=C.S,bg=M.bg||['#2a3358','#0d1020'];
+function livVignette(id,x){const M=MOTIFS[id],C=livToiles(id,.5,true) /* (2026-12-14) la pastille est RELUE (toBlob) : des toiles en mémoire, pas sur la puce — la relecture attendait toute la file graphique, 25 à 540 ms par pastille au menu de l'ordinateur */,S=C.S,bg=M.bg||['#2a3358','#0d1020'];
   const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,bg[0]);g.addColorStop(1,bg[1]);x.fillStyle=g;x.fillRect(0,0,512,512);
   const r=x.createRadialGradient(256,270,10,256,270,300);r.addColorStop(0,'rgba(255,255,255,.28)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,512,512);
   x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(256,382,214,17,0,0,6.2832);x.fill();
@@ -73655,7 +73687,7 @@ function fauraCubes(kind,lev){
 
 // la POMME DORÉE : un peu plus de rouge dans l'or (contraste), toujours DORÉE
 FRUIT_PAL.go1={g:'f',c:0xc89012};FRUIT_PAL.go2={g:'f',c:0xf0bc30};FRUIT_PAL.go3={g:'f',c:0x8a3c0c};FRUIT_PAL.goH={g:'f',c:0xfff2b0};
-/* ===== LE FINAL SPIN v2 (2026-10-14 soir — Sacha, sur la v1 : « c'est ÇA la roulette, sérieux ? » ; l'ordre du matin : « le final spin [de
+/* ===== LE FINAL SPIN v2 (2026-10-14 soir — Sacha, sur la v1 : « c'est ÇA la machine, sérieux ? » ; l'ordre du matin : « le final spin [de
    Jetpack Joyride] … la bonne DA, HUD, lumières, bonnes animations et un vrai niveau de finition ; ça ne doit pas se déclencher à chaque
    partie ») — session IDEE. La v1 (une petite grille d'icônes sur l'écran de mort en transparence) est REFAITE :
    · UNE GRANDE MACHINE qui tient l'écran, en relief : enseigne lumineuse « FINAL SPIN », caisse en laque cerclée d'or, ampoules qui chassent,
@@ -73669,21 +73701,21 @@ FRUIT_PAL.go1={g:'f',c:0xc89012};FRUIT_PAL.go2={g:'f',c:0xf0bc30};FRUIT_PAL.go3=
    · LES LOTS SONT LES SYMBOLES (`SPIN.lots`, une ligne par lot, réglée par GENERAL) : trois PETITS SACS, trois SACS, trois GROS SACS (de
      l'argent du jeu), trois CŒURS = une SECONDE CHANCE GRATUITE (un bon `SAVE.d.chanceG`, servi TOUT SEUL à la prochaine explosion :
      réanimation automatique, voir seconde-chance.js), trois ÉCLAIRS = un DÉPART BOOSTÉ (`SAVE.d.spinBoost` : la partie suivante part nitro pleine, moteur au palier 1, les cinq pouvoirs), trois
-     JETONS = un tirage de plus, trois 7 = le JACKPOT (flash à 3 éclats par seconde au plus, pluie de billets, pièces, vibration). Sans
+     JETONS = un tirage de plus, trois 7 = le 777 (flash à 3 éclats par seconde au plus, pluie de billets, pièces, vibration). Sans
      brelan : un lot de consolation. Symboles en pixel art de couleur (`SPIN_SPR`, peints une fois dans des canvas).
-   · Sons de la session SON : spin.levier, spin.cran, spin.arret (une note par rouleau), spin.piece, spin.gain, spin.jackpot.
+   · Sons de la session SON : spin.levier, spin.cran, spin.arret (une note par rouleau), spin.piece, spin.gain, spin.sept.
    · INCHANGÉ depuis la v1 : les jetons rares sur la route (spinPose / spinPrend / mkJeton), gardés dans `SAVE.d.spinJ`, la machine qui
      s'ouvre sur l'écran de fin après l'offre de seconde chance (`chanceAttend()`), `?spin=0`, `dbgSpin(n,lot)` (lot = un id de SPIN.lots,
-     'rien', ou les anciens 'jackpot'/'brelan'/'paire'), `dbgJeton(d)`. */
-Object.assign(I18N,{'AJOUTÉE À TON GARAGE':'ADDED TO YOUR GARAGE','FINAL SPIN':'FINAL SPIN','JETON SPIN':'SPIN TOKEN','TIRER':'PULL','CONTINUER':'CONTINUE','JACKPOT !':'JACKPOT!',
+     'rien', ou les anciens 'brelan'/'paire'), `dbgJeton(d)`. */
+Object.assign(I18N,{'AJOUTÉE À TON GARAGE':'ADDED TO YOUR GARAGE','FINAL SPIN':'FINAL SPIN','JETON SPIN':'SPIN TOKEN','TIRER':'PULL','CONTINUER':'CONTINUE','777 !':'777!',
   'PETIT SAC':'SMALL BAG',"SAC D'ARGENT":'MONEY BAG','GROS SAC':'BIG BAG','SECONDE CHANCE GRATUITE':'FREE SECOND CHANCE','DÉPART BOOSTÉ':'BOOSTED START',
   '+1 JETON':'+1 TOKEN','LOT DE CONSOLATION':'CONSOLATION PRIZE','TIRE LE LEVIER':'PULL THE LEVER','À TA PROCHAINE CHUTE':'ON YOUR NEXT CRASH',
   'TOUS LES POUVOIRS · MOTEUR +1':'ALL POWER-UPS · ENGINE +1','UN TIRAGE DE PLUS':'ONE MORE PULL','GRATUIT':'FREE','À LA PROCHAINE PARTIE':'ON YOUR NEXT RUN',
-  'VOITURE ÉPIQUE':'EPIC CAR','TU REPARS TOUT DE SUITE':'YOU RESPAWN RIGHT NOW','TAPE POUR BLOQUER':'TAP TO LOCK','TAPE ENCORE':'TAP AGAIN','TAPE VITE':'TAP FAST','CLIQUE POUR BLOQUER':'CLICK TO LOCK','CLIQUE ENCORE':'CLICK AGAIN','CLIQUE VITE':'CLICK FAST'}); /* (2026-12-10, passe debug Vercel) les trois consignes de l'ORDINATEUR, qui clique (ou Entrée / Espace) au lieu de taper l'écran */ // (2026-10-19) le jackpot donne une caisse
+  'VOITURE ÉPIQUE':'EPIC CAR','TU REPARS TOUT DE SUITE':'YOU RESPAWN RIGHT NOW','TAPE POUR BLOQUER':'TAP TO LOCK','TAPE ENCORE':'TAP AGAIN','TAPE VITE':'TAP FAST','CLIQUE POUR BLOQUER':'CLICK TO LOCK','CLIQUE ENCORE':'CLICK AGAIN','CLIQUE VITE':'CLICK FAST'}); /* (2026-12-10, passe debug Vercel) les trois consignes de l'ORDINATEUR, qui clique (ou Entrée / Espace) au lieu de taper l'écran */ // (2026-10-19) le gros gain donne une caisse
 const SPIN={on:!qDev(/[?&]spin=0\b/), /* (2026-11-05, Opus : HYG-10) ?spin=0 en DEV seulement */pZone:.28,max:3,pose:0,ouvert:false,vu0:0,roule:false,force:null,total:0,el:null,N:20,
   /* LES LOTS — une ligne par lot, l'index = le symbole des rouleaux. p = probabilité par tirage (le reste : la consolation).
      (2026-10-19, Sacha : « seconde chance doit être plus probable ; les sacs d'argent doivent être plus rares mais ils rapportent 50× plus
-     d'argent ; le jackpot doit faire gagner une voiture épique ») — les sacs ×50 (120 → 6 000, 300 → 15 000, 1 000 → 50 000) et 2,5 à
+     d'argent ; le 777 doit faire gagner une voiture épique ») — les sacs ×50 (120 → 6 000, 300 → 15 000, 1 000 → 50 000) et 2,5 à
      3,3 fois plus rares (,20 → ,08 · ,12 → ,04 · ,04 → ,012) ; le CŒUR ,05 → ,15 ; le 7 donne une ÉPIQUE pas encore à toi (spinEpique),
      `cash` = ce qu'il verse quand elles le sont toutes. Argent ≈ 1 700 $ d'espérance par tirage (avant : ≈ 178 $, plafond de GENERAL
      « ≤ 10 % du gain d'une partie » levé par Sacha). (2026-11-05, jury ECO-31) le ×10 des prix du 25/10 n'avait pas touché les sacs : 6 000 / 15 000 / 50 000 → 60 000 / 150 000 / 500 000 (espérance ≈ 16 800 $ par tirage). */
@@ -73693,7 +73725,7 @@ const SPIN={on:!qDev(/[?&]spin=0\b/), /* (2026-11-05, Opus : HYG-10) ?spin=0 en 
         {id:'coeur',nm:'SECONDE CHANCE GRATUITE',p:.19,bon:'chanceG',sous:'TU REPARS TOUT DE SUITE',sous2:'À TA PROCHAINE CHUTE'}, // (2026-10-31, Sacha : « augmente un peu la probabilité d'avoir une seconde chance ») ,15 → ,19
         {id:'boost',nm:'DÉPART BOOSTÉ',p:.07,bon:'spinBoost',sous:'TOUS LES POUVOIRS · MOTEUR +1'},
         {id:'jeton',nm:'+1 JETON',p:.05,jeton:1,sous:'UN TIRAGE DE PLUS'},
-        {id:'sept',nm:'JACKPOT !',p:.012,voiture:'epique',cash:500000}],
+        {id:'sept',nm:'777 !',p:.012,voiture:'epique',cash:500000}],
   conso:{nm:'LOT DE CONSOLATION',cash:40},
   bandeN:[4,4,2,2,3,3,2]};                                          // combien de fois chaque symbole sur un rouleau de 20
 // LES SYMBOLES — pixel art 16 × 16, une palette par symbole (k = l'encre), `z` = la taille dans la fenêtre (les sacs grossissent avec le lot)
@@ -73885,7 +73917,7 @@ function spinPrend(p){ // le ramassage (boucle) : le jumeau de l'autre face part
 function spinTire(){ // le résultat, AVANT que les rouleaux ne tournent : un lot (brelan) ou la consolation (deux pareils au plus)
   const f=SPIN.force;SPIN.force=null;const R=function(n){return (Math.random()*n)|0;},Lo=SPIN.lots,N=Lo.length;
   let i=-1;
-  if(f!=null){const al={jackpot:'sept',brelan:'gros',paire:null,rien:null}[f];const id=al!==undefined?al:f;i=id==null?-1:Lo.findIndex(function(l){return l.id===id;});}
+  if(f!=null){const al={brelan:'gros',paire:null,rien:null}[f];const id=al!==undefined?al:f;i=id==null?-1:Lo.findIndex(function(l){return l.id===id;});}
   else{let r=Math.random();for(let k=0;k<N;k++){if(r<Lo[k].p){i=k;break;}r-=Lo[k].p;}}
   if(i>=0)return {i:i,lot:Lo[i],s:[i,i,i]};
   // la consolation : souvent un « presque » (deux gros symboles sur les deux premiers rouleaux, le 3e qui fait durer), sinon trois différents
@@ -73963,13 +73995,13 @@ function spinLabels(){const n=SAVE.d.spinJ|0;
   SPIN.btn.textContent=sansAcc(TR(n>0?'TIRER':'CONTINUER'));SPIN.btn.classList.toggle('fin',n<=0);SPIN.lev.classList.toggle('mort',n<=0);
   spinPlateau(false);}
 function spinOuvre(){
-  spinDom();SPIN.ouvert=true;sonsChauffe(SONS_SPIN); /* (2026-11-07, chasse) les sons de la machine décodés avant le levier */SPIN.total=0;SPIN.roule=false;SPIN.el.classList.remove('gagne','jackpot','tease','roule');
+  spinDom();SPIN.ouvert=true;sonsChauffe(SONS_SPIN); /* (2026-11-07, chasse) les sons de la machine décodés avant le levier */SPIN.total=0;SPIN.roule=false;SPIN.el.classList.remove('gagne','sept','tease','roule');
   SPIN.gEl.className='spGain attente';SPIN.gEl.innerHTML='<span>'+sansAcc(TR('TIRE LE LEVIER'))+'</span>';
   SPIN.el.classList.add('on');spinLabels();levierPose(0);
   SPIN.H=spinH();SPIN.el.style.setProperty('--spPx',(SPIN.H*.82).toFixed(0)+'px');spinPeint();
   requestAnimationFrame(function(){SPIN.el.classList.add('vu');});
-  try{if(SONV2&&!sfx('spin.ouvre'))sfx('ui.banniere');}catch(e){}hap(12);} /* (2026-10-15 soir, Sacha : « rajouter des sons pour la machine à sous ») elle S'ALLUME : relais, néon, ampoules en chenillard */
-function spinFerme(){if(!SPIN.el)return;if(SPIN.coeurT){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,0);} /* (2026-11-11) un cœur gagné attend : fermer la machine le sert tout de suite */if(SPIN.ouvert){spinSonsStop();try{if(SONV2)sfx('spin.ferme');}catch(e){}}SPIN.ouvert=false;SPIN.roule=false;SPIN.vu0=0;spinSeptFerme();spinDegele();SPIN.el.classList.remove('vu','roule','gagne','jackpot','tease');
+  try{if(SONV2&&!sfx('spin.ouvre'))sfx('ui.banniere');}catch(e){}hap(12);} /* (2026-10-15 soir, Sacha : « rajouter des sons pour la machine du FINAL SPIN ») elle S'ALLUME : relais, néon, ampoules en chenillard */
+function spinFerme(){if(!SPIN.el)return;if(SPIN.coeurT){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,0);} /* (2026-11-11) un cœur gagné attend : fermer la machine le sert tout de suite */if(SPIN.ouvert){spinSonsStop();try{if(SONV2)sfx('spin.ferme');}catch(e){}}SPIN.ouvert=false;SPIN.roule=false;SPIN.vu0=0;spinSeptFerme();spinDegele();SPIN.el.classList.remove('vu','roule','gagne','sept','tease');
   setTimeout(function(){if(!SPIN.ouvert)SPIN.el.classList.remove('on');},420);try{window.__mFill();}catch(e){}} /* (2026-10-18, débogage) mFill vit dans le bloc des menus : on passe par sa porte (le COMPTE de l'écran de fin restait d'avant les gains) */
 function spinAppui(){ // le tirage : un jeton du plateau part dans la fente, le levier a claqué, les rouleaux partent
   if(SPIN.roule)return;
@@ -73980,7 +74012,7 @@ function spinAppui(){ // le tirage : un jeton du plateau part dans la fente, le 
   spinPlateau(true);spinLabels();
   spinLance(spinTire());}
 function spinLance(R){SPIN.att=R; /* (2026-12-09, passe debug Vercel) le tirage en attente : versé par spinFilet si la page part pendant les rouleaux */ // les trois rouleaux : l'élan, la course, la pose — positions en SYMBOLES, vitesse en symboles par seconde
-  SPIN.roule=true;SPIN.el.classList.add('roule');SPIN.el.classList.remove('gagne','jackpot');SPIN.gEl.className='spGain attente';SPIN.gEl.innerHTML='<span>'+sansAcc(TR(PC_CLAVIER?'CLIQUE POUR BLOQUER':'TAPE POUR BLOQUER'))+'</span>'; /* (2026-11-10, Sacha : « quand on tape ça bloque une roue, en trois taps on a la récompense ») */spinDeverrouille();
+  SPIN.roule=true;SPIN.el.classList.add('roule');SPIN.el.classList.remove('gagne','sept');SPIN.gEl.className='spGain attente';SPIN.gEl.innerHTML='<span>'+sansAcc(TR(PC_CLAVIER?'CLIQUE POUR BLOQUER':'TAPE POUR BLOQUER'))+'</span>'; /* (2026-11-10, Sacha : « quand on tape ça bloque une roue, en trois taps on a la récompense ») */spinDeverrouille();
   const V=19,T0=performance.now(),tease=R.s[0]===R.s[1],N=SPIN.N;
   /* la POSE : passé son heure (stop[r]), un rouleau file jusqu'à ce que son symbole soit à 6-7,5 crans (9-11 pour le suspense), puis freine
      (easeOutBack raccordée à la vitesse : f'(0)=4) — jamais avant que son voisin de gauche ne soit posé depuis 0,3 s */
@@ -74051,7 +74083,7 @@ function spinVerrouille(r,k){
 function spinDeverrouille(){SPIN.rous.forEach(function(ro){ro.classList.remove('verr');});}
 /* ===== LA MACHINE QUI JOUE (2026-11-11, Sacha : « retravaille l'animation, mieux, plus fun, plus cool ») =====
    spinCalme : « réduire les animations » coupe les secousses, les éclats et les sauts. spinSaute : le symbole de la ligne SAUTE à la pose (gros, puis sa taille).
-   spinDanse : au gain les trois symboles de la ligne dansent en vague (plus longtemps au jackpot) ; deux pareils et le 3e à côté : le 3e rouleau fait NON. */
+   spinDanse : au gain les trois symboles de la ligne dansent en vague (plus longtemps au 777) ; deux pareils et le 3e à côté : le 3e rouleau fait NON. */
 function spinCalme(){try{return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(e){return false;}}
 function spinSymLigne(r,p){const N=SPIN.N;return SPIN.symEls[r][((Math.round(p)%N)+N)%N+1];}
 function spinSaute(r,pe){const e=spinSymLigne(r,pe);if(!e||!e.animate||spinCalme())return;
@@ -74063,7 +74095,7 @@ function spinTap(){if(!SPIN.ouvert||!SPIN.roule||!SPIN.tapF)return false;return 
 function spinSonsStop(){if(SPIN.mot){try{SPIN.mot.stop(.12);}catch(e){}SPIN.mot=null;}if(SPIN.tz){try{SPIN.tz.stop(.08);}catch(e){}SPIN.tz=null;}} // (2026-10-15 soir) les boucles de la machine se taisent (fin du tirage, fermeture)
 function spinMoteur(st,V,t){let h=SPIN.mot;if(!h){if(SONV2&&SPIN.roule&&!(spinMoteur.t>performance.now())){spinMoteur.t=performance.now()+300;try{h=SPIN.mot=sfx('spin.roule',{loop:true,force:true,vol:-16,rate:.7});}catch(e){}} /* (2026-11-07, chasse SON-N03) la boucle à la demande n'était pas prête au 1er appel et n'était jamais redemandée : rouleaux muets à presque chaque tirage */ if(!h)return;}let k=0;for(let r=0;r<3;r++){const S=st[r];k+=S.fin?0:S.ph===0?S.v/V:Math.max(0,1-(t-S.ts)/Math.max(.05,S.D));} /* la vitesse moyenne des rouleaux (0-1) : le moteur monte avec l'élan, ralentit à chaque pose */
   k/=3;if(Math.abs(k-(SPIN.motK||0))<.03)return;SPIN.motK=k;try{h.gain(-16+13*Math.min(1,k),.06);h.rate(.7+.45*Math.min(1,k),.06);}catch(e){}}
-/* (2026-10-19, Sacha : « le jackpot doit faire gagner une voiture épique ») LA VOITURE DU JACKPOT : une ÉPIQUE pas encore à toi, au hasard — de
+/* (2026-10-19, Sacha : « le 777 doit faire gagner une voiture épique ») LA VOITURE DU 777 : une ÉPIQUE pas encore à toi, au hasard — de
    celles qui se vendent à l'argent du jeu (ni défi, ni euros), ni retirée, ni promise par une MISSION (les secrètes restent à gagner). -1 : il n'en
    reste plus, le 7 verse son `cash`. */
 function spinEpiqueMis(){const mis={};try{M2.forEach(function(m){if(m.r&&m.r.car)mis[m.r.car]=1;});}catch(e){}return mis;}
@@ -74088,7 +74120,7 @@ function spinFilet(){try{if(SPIN.att)spinDonne(SPIN.att);}catch(e){}} /* (2026-1
 addEventListener('pagehide',spinFilet);document.addEventListener('visibilitychange',function(){if(document.hidden)spinFilet();});
 function spinPaye(R){ // le gain : donné TOUT DE SUITE, puis l'écran de la machine le raconte
   spinDonne(R);const L=R.lot,coeurDirect=L.id==='coeur'&&chanceCoeurOk(),gros=R.i>=2,jack=L.id==='sept',C=R.cash|0,V=R.car>=0; /* (2026-10-19) C = l'argent VERSÉ (0 quand le 7 donne une caisse), V = une caisse gagnée */
-  SPIN.gEl.className='spGain '+(jack?'jackpot':gros?'gros':R.i>=0?'lot':'conso')+(V?' voit':'');
+  SPIN.gEl.className='spGain '+(jack?'sept':gros?'gros':R.i>=0?'lot':'conso')+(V?' voit':'');
   SPIN.gEl.innerHTML=(R.i>=0?spinIco(R.i,'spGIco'):'')+'<div class="spGTx"><small>'+sansAcc(TR(L.nm))+'</small>'
     +(V?'<b class="voit">'+sansAcc(TR(CARS[R.car].name))+'</b><small class="rar">'+sansAcc(TR('VOITURE ÉPIQUE'))+'</small>'
        :C?'<b>+'+fmtC(0)+'</b>':'<b class="bon">'+sansAcc(TR((L.sous2&&!coeurDirect?L.sous2:L.sous)||''))+'</b>')+'</div>';
@@ -74101,15 +74133,15 @@ function spinPaye(R){ // le gain : donné TOUT DE SUITE, puis l'écran de la mac
       if(u<1&&now-last>70){last=now;try{if(SONV2)sfx('spin.piece');}catch(e){}} /* (session SON) les pièces qui tombent dans le bac */
       if(u<1&&SPIN.ouvert)requestAnimationFrame(monte);else b.textContent='+'+fmtC(C);})(T0);}
   spinDanse(R);
-  if(R.i>=0){SPIN.el.classList.add('gagne');if(jack)SPIN.el.classList.add('jackpot');
-    setTimeout(function(){if(SPIN.el)SPIN.el.classList.remove('gagne','jackpot');},jack?3200:1600);}
-  try{if(SONV2){if(jack)sfx('spin.jackpot');else if(R.i<0&&R.s[0]===R.s[1]){sfx('spin.presque');sfx('spin.gain',{var:0,vol:-11,t:.75});}else sfx('spin.gain',{var:gros?1:0,vol:R.i<0?-6:0});}}catch(e){} /* (session SON) les gains de la machine — (2026-10-15 soir) deux pareils et le 3e à côté : le PRESQUE, puis la consolation tout bas */
+  if(R.i>=0){SPIN.el.classList.add('gagne');if(jack)SPIN.el.classList.add('sept');
+    setTimeout(function(){if(SPIN.el)SPIN.el.classList.remove('gagne','sept');},jack?3200:1600);}
+  try{if(SONV2){if(jack)sfx('spin.sept');else if(R.i<0&&R.s[0]===R.s[1]){sfx('spin.presque');sfx('spin.gain',{var:0,vol:-11,t:.75});}else sfx('spin.gain',{var:gros?1:0,vol:R.i<0?-6:0});}}catch(e){} /* (session SON) les gains de la machine — (2026-10-15 soir) deux pareils et le 3e à côté : le PRESQUE, puis la consolation tout bas */
   if(jack){hap([30,60,40,80,60,120,90]);spinSept(R);}
   else if(gros){hap([20,40,30]);spinExplose(16);spinGele(1600);}
   else if(R.i>=0){hap(14);spinGele(1100);}
   spinLabels();try{window.__mFill();}catch(e){}SPIN.roule=false;
   if(coeurDirect){clearTimeout(SPIN.coeurT);SPIN.coeurT=setTimeout(spinCoeurVa,1500);}}
-/* ===== LE CŒUR REPART TOUT DE SUITE (2026-11-11, Sacha : « ça fait 15 fois je dis quand tu gagnes un cœur à la roulette tu peux ressusciter direct ») =====
+/* ===== LE CŒUR REPART TOUT DE SUITE (2026-11-11, Sacha : « ça fait 15 fois je dis quand tu gagnes un cœur à la machine tu peux ressusciter direct ») =====
    Le bandeau « TU REPARS TOUT DE SUITE » reste 1,5 s, puis la machine se ferme et la caisse repart (chanceCoeur → chancePrend : volet, résurrection, 3 · 2 · 1).
    LE TROU QUI LE CASSAIT : le joueur touche CONTINUER (ou la machine se ferme) PENDANT ces 1,5 s — la reprise exigeait la machine encore ouverte,
    elle tombait à l'eau et le cœur restait « pour la prochaine chute ». Maintenant, fermer la machine sert le cœur À L'INSTANT (spinFerme appelle
@@ -74121,7 +74153,7 @@ function spinCoeurVa(){clearTimeout(SPIN.coeurT);SPIN.coeurT=0;
 /* ===== LA RÉCOMPENSE NE SE SAUTE PLUS (2026-12-12, Sacha : « faut pas que en spammant tu puisses sauter la récompense… une vraie animation
    quand tu gagnes le 7 ») =====
    spinGele(ms) : pendant ms, ni TIRER, ni CONTINUER, ni levier, ni clavier (un brelan : 1,1 ou 1,6 s ; la consolation, rien).
-   LE 7 a sa scène plein écran (spinSept) : les trois 7 qui tombent, JACKPOT, la caisse gagnée. Elle ne se ferme que par SON bouton, qui
+   LE 7 a sa scène plein écran (spinSept) : les trois 7 qui tombent, 777, la caisse gagnée. Elle ne se ferme que par SON bouton, qui
    n'arrive qu'au bout de 3,2 s. Le lot est déjà versé (spinDonne) : la scène ne fait que le montrer. */
 function spinBloque(){return !!SPIN.sept||performance.now()<(SPIN.gele||0);}
 function spinGele(ms){SPIN.gele=performance.now()+ms;clearTimeout(SPIN.geleT);SPIN.el.classList.add('gele');SPIN.geleT=setTimeout(spinDegele,ms);}
@@ -74133,7 +74165,7 @@ function spinSept(R){
     const o=S.el=document.createElement('div');o.className='spSept';
     o.innerHTML='<i class="spRayons" aria-hidden="true"></i><div class="spSeptCol">'
       +'<div class="spTrois">'+spinIco(R.i)+spinIco(R.i)+spinIco(R.i)+'</div>'
-      +'<b class="spSTitre">'+sansAcc(TR('JACKPOT !'))+'</b>'
+      +'<b class="spSTitre">'+sansAcc(TR('777 !'))+'</b>'
       +(V?'<div class="spSPh">'+spinIco(R.i)+'</div><b class="spSNom">'+sansAcc(TR(CARS[R.car].name))+'</b><small class="spSSous">'+sansAcc(TR('VOITURE ÉPIQUE'))+'</small><small class="spSSous">'+sansAcc(TR('AJOUTÉE À TON GARAGE'))+'</small>'
          :'<b class="spSCash">+'+fmtC(R.cash|0)+'</b>')
       +'<div class="pbtn pb-gold big wide spSOk" role="button" tabindex="0">'+sansAcc(TR('CONTINUER'))+'</div></div>';
@@ -74149,7 +74181,7 @@ function spinSept(R){
 function spinSeptFerme(){const S=SPIN.sept;if(!S)return;SPIN.sept=null;S.t.forEach(clearTimeout);
   const o=S.el;if(o){const P=o.querySelector('.spPluie');if(P){P.textContent='';SPIN.el.insertBefore(P,SPIN.el.querySelector('.spBox'));}o.remove();}
   SPIN.el.classList.remove('sept','gele');if(SPIN.ouvert)spinGele(500); /* le 2e tap d'un double tap ne relance pas la machine */}
-function spinFlash(n){ // les éclats du jackpot : 3 PAR SECONDE AU PLUS (règle des flashs), de l'or pâle, jamais du blanc plein
+function spinFlash(n){ // les éclats du 777 : 3 PAR SECONDE AU PLUS (règle des flashs), de l'or pâle, jamais du blanc plein
   const fl=SPIN.el.querySelector('.spFlash');for(let i=0;i<n;i++)setTimeout(function(){try{fl.animate([{opacity:0},{opacity:.55},{opacity:0}],{duration:260,easing:'ease-out'});}catch(e){}},i*340);}
 function spinPluie(n){ // la pluie de billets : des liasses qui tombent sur tout l'écran en se balançant
   const P=SPIN.el.querySelector('.spPluie'),W=VP.w||innerWidth,Hh=VP.h||innerHeight;
@@ -74200,7 +74232,7 @@ window.dbgSpin=function(n,force){if(n!=null){SAVE.d.spinJ=Math.max(0,Math.min(9,
     bloque:(function(){const b=[];if(!started)b.push('started');if(!gameOver)b.push('gameOver');if(SANDBOX)b.push('sandbox');if(garageOn)b.push('garage');if(ecranWipe._on)b.push('wipe');if(chanceAttend())b.push('chanceAttend');if(M2REV.on)b.push('m2rev');if(serieWAttend())b.push('serieW'+(SERIEW.on?'-on':'')+(MVW.on?'-mvw':'')+(SERIEW.vu!==JOUR.fin?'-sVu':'')+(MVW.vu!==JOUR.fin?'-mVu':'')+(document.querySelector('#serieW.on')?'-dom':''));if(!document.querySelector('#mDead.on'))b.push('mDead');return b.join(',');})()};}; /* (2026-11-11) banc coeur.cjs : ce qui retient la machine */
 /* ===== LE FIL DE PIÈCES (2026-11-09, Sacha : « mets plus de pièces sur la route et retravaille la génération des pièces sans qu'il y ait aucun bug.
    Des générations fun et variées, pas toujours les mêmes motifs, mais qu'on puisse toutes les récupérer d'un coup ») =====
-   ⚠ L'ANCIEN GÉNÉRATEUR (zigzag, arc, cercle, jackpot, éparpillé) POSAIT DES MOTIFS QUE PERSONNE NE POUVAIT RAMASSER D'UN SEUL PASSAGE :
+   ⚠ L'ANCIEN GÉNÉRATEUR (zigzag, arc, cercle, gros gain, éparpillé) POSAIT DES MOTIFS QUE PERSONNE NE POUVAIT RAMASSER D'UN SEUL PASSAGE :
    un zigzag sautait de ±26 m en 10 m de route, un cercle de 11 m de rayon n'a que la moitié de ses pièces à portée de la caisse. La
    caisse ne tourne pas sur place : au volant plein pouce son rayon de braquage vaut 40 + 0,3 × vitesse (m, voir `lacetMax`), soit 55 m au
    départ et 120 m aux grands moteurs. Un motif n'est ramassable d'un coup que si son tracé est CONDUISIBLE à ce rayon-là.
@@ -78858,12 +78890,12 @@ const SON_PENTA={'jeu.sansFaute':9,'jeu.palierVitesse':7}; // le PLAFOND du degr
    les 5 pièces — MESURÉ au banc, 22 fois en 40 s : la musique pompait de −3 dB toutes les 1,8 s pendant qu'on ramassait. Elles sont devenues
    des sons graves et discrets (la pièce v2) : elles n'ont plus à passer DEVANT la musique. */
 const SIG_RECUL={'nitro.sec':1,'flow.perdu':1,'aura.perdue':1,'portail.proche':1,'alerte.dernier':1,
-  /* (2026-11-10, refonte du son, 2e passe) LES GRANDES RÉCOMPENSES DES ÉCRANS : la musique s'efface d'un souffle (−3 dB, 0,4 s) sous l'achat, le déblocage, le record, la mission accomplie, le jackpot —
+  /* (2026-11-10, refonte du son, 2e passe) LES GRANDES RÉCOMPENSES DES ÉCRANS : la musique s'efface d'un souffle (−3 dB, 0,4 s) sous l'achat, le déblocage, le record, la mission accomplie, le 777 —
      des moments rares, qu'on doit entendre EN ENTIER ; jamais sous un clic ni sous une pièce (décision du 15/10, inchangée) */
-  'ui.achat':1,'ui.debloque':1,'ui.record':1,'ui.mission':1,'caisse.debloquee':1,'spin.jackpot':1};
+  'ui.achat':1,'ui.debloque':1,'ui.record':1,'ui.mission':1,'caisse.debloquee':1,'spin.sept':1};
 function musRecul(){try{if(musWaTient()&&MUS_WA.bus)MUS_WA.bus.recul(-3,.4);if(window.POUCE_JEU)POUCE_JEU.recul();}catch(e){}}
 const SON_DUCK={'frenesie.entre':.6,'cratere':.6,'impact.immeuble':.6,'verdict.3':.5,'caisse.debloquee':.5,'orbite.entre':.5,
-  'moteur.palier':.45,'argent.palier':.45,'fig.jackpot':.45,'portail':.4,'jeu.miracule':.4,'aura.x10':.4,'verdict.2':.35,'pad':.3,'turbo.ultra':.3,
+  'moteur.palier':.45,'argent.palier':.45,'fig.enorme':.45,'portail':.4,'jeu.miracule':.4,'aura.x10':.4,'verdict.2':.35,'pad':.3,'turbo.ultra':.3,
   'victoire':.4,'defaite':.3,'fig.monstre':.25,'pwr.n':.25,'pwr.a':.25,'pwr.v':.25,'pwr.m':.25,'pwr.x':.25,'pwr.triple':.35,
   // (2026-10-15, Sacha : « que les figures fassent plus de bruit ») le DOUM des figures écarte le moteur et le vent un instant (pas la musique)
   'fig.explose':.12,'fig.signe':.18,'combo.sceau':.35,'pose.parfait':.15,'pose.divin':.25,
@@ -78908,7 +78940,7 @@ function pauseSon(id,o){const C=window.CCSON,n=++PSON.n;if(UI_SON)UI_SON.t=perfo
    retard (décodé au moment du play) : le logo du départ, le plein de nitro, les pouvoirs, l'entrée en frénésie, l'explosion… On les met en file dès que le
    son existe (SONS_TITRE au premier geste, pour la gerbe du titre) et avant chaque départ (SONS_COURSE : au lâcher, à resetGame, au portail). Déjà décodé : rien. */
 const SONS_FIXES=['explosion','explosion.loin','mort.vide','mort.enseigne','mort.compteFin','defaite','victoire','pwr.fin','pwr.bientot','frenesie.entre','frenesie.sort','triade.revele','triade.meurt','triade.renait','nitro.plein','nitro.sec','moteur.palier','moteur.cylindre','portail','portail.proche','depart.logo','pad']; /* le noyau d'une course, gardé décodé comme `pre:1` (une course de 3 min sans portail évinçait l'explosion avant la mort) */
-const SONS_COURSE=['nitro.vide','nitro.pleine','turbo.mini','pwr.a','pwr.m','pwr.n','pwr.double','pwr.x','frenesie.arme','frenesie.record','frenesie.pose','frenesie.cash','pose.lourde','pose.cheveu','aura.perdue','aura.record','aura.encaisse1','aura.encaisse2','flow.perdu','flow.1','piece.recolte','piece.serie','respawn','chute','decollage','debris.tole','cratere','drift.charge','virage','air.regain','plus.vite','argent.palier','argent.gros','citron.zap','foudre.eclair','tonnerre','fig.bigair','fig.monstre','fig.jackpot','fig.essoreuse','fig.slide','jeu.miracule','jeu.palierVitesse','raccourci','report','fronde','combo.frappe','garage.lacher','nuage.entre','fruit.peche','fruit.banane','fruit.grenade','fruit.orange','fruit.myrtille','fruit.pasteque','fruit.rafale','fig.maillon','fig.vrille','fig.signe','combo.sceau','pose.parfait','pose.nette','verdict.1','aura.geste','flow.2','flow.3','pluie.billets','aura.x5',
+const SONS_COURSE=['nitro.vide','nitro.pleine','turbo.mini','pwr.a','pwr.m','pwr.n','pwr.double','pwr.x','frenesie.arme','frenesie.record','frenesie.pose','frenesie.cash','pose.lourde','pose.cheveu','aura.perdue','aura.record','aura.encaisse1','aura.encaisse2','flow.perdu','flow.1','piece.recolte','piece.serie','respawn','chute','decollage','debris.tole','cratere','drift.charge','virage','air.regain','plus.vite','argent.palier','argent.gros','citron.zap','foudre.eclair','tonnerre','fig.bigair','fig.monstre','fig.enorme','fig.essoreuse','fig.slide','jeu.miracule','jeu.palierVitesse','raccourci','report','fronde','combo.frappe','garage.lacher','nuage.entre','fruit.peche','fruit.banane','fruit.grenade','fruit.orange','fruit.myrtille','fruit.pasteque','fruit.rafale','fig.maillon','fig.vrille','fig.signe','combo.sceau','pose.parfait','pose.nette','verdict.1','aura.geste','flow.2','flow.3','pluie.billets','aura.x5',
   'verdict.2','verdict.3','aura.x8','aura.x10','aura.encaisse3','pose.travers','pose.contresens','alerte.tac','turbo.super','turbo.ultra','pwr.v','pwr.triple','pwr.autre','jeu.sansFaute','nitrooo.palier','fig.palier','impact.immeuble','mort.arret','mort.air','mort.police','flaque.eau','flaque.huile','caisse.debloquee','arret.tic']; /* (2026-11-10, 2e passe : l'inventaire complet des sons de course — 24 n'étaient dans aucune liste) */
 /* (2026-11-10, refonte du son) LES SONS DE LA MAP : chaque map a les siens (les bêtes de la forêt, la glace, l'orbite…), décodés à la demande — le premier cri d'oiseau partait en retard ou se
    taisait (fumée : foret.pic 125 ms, perdu). `sonsChauffeCarte(niv)` est appelé quand la piste se bâtit (départ, portail : la map d'arrivée est connue avant qu'on y entre). */
@@ -78917,7 +78949,7 @@ const SONS_CARTE={foret:['foret.oiseau','foret.pic','foret.chouette','foret.corb
 function sonsChauffeCarte(niv){if(!niv)return;const L=SONS_CARTE[niv.carte]||SONS_CARTE[niv.id];if(L)sonsChauffe(L);if(niv.carte!=='espace'&&niv.id!=='espace')sonsChauffe(SONS_CARTE.espace.slice(1));
   try{if(typeof SURV!=='undefined'&&(SURV.on||SURV.armed))sonsChauffe(['alerte.dernier','rival.boum']);}catch(e){}} /* (2026-11-10, refonte du son) + les fruits, les figures et les poses : ils partaient en retard à leur premier appel de la course (fumée : 15 à 70 ms) */
 const SONS_TITRE=['riche.bon','riche.gemme','riche.verre','riche.piece','riche.petit','riche.fleurs','riche.coeur','riche.bouchon','riche.coup','riche.combo','fourgon.billets','pluie.billets','garage.tole','garage.bascule','ui.jouer'];
-const SONS_SPIN=['spin.levier','spin.jeton','spin.roule','spin.tease','spin.piece','spin.gain','spin.jackpot','spin.ouvre','spin.cran','spin.cliquet','spin.presque','spin.ferme','spin.arret']; /* à l'ouverture de la machine : son premier tirage n'avait ni levier ni jeton */
+const SONS_SPIN=['spin.levier','spin.jeton','spin.roule','spin.tease','spin.piece','spin.gain','spin.sept','spin.ouvre','spin.cran','spin.cliquet','spin.presque','spin.ferme','spin.arret']; /* à l'ouverture de la machine : son premier tirage n'avait ni levier ni jeton */
 function sonsChauffe(L,fixe){try{if(SONV2&&window.CCSON&&window.CCSON.chauffe){if(fixe||SND.sfx||SAVE.d.sfx!==false)window.CCSON.chauffe(L,!!fixe); /* (2026-12-09, passe debug Vercel) les effets coupés par le joueur : on ne décode plus le paquet de course (~110 tampons) pour rien ; le noyau (fixe) reste, et un son rallumé en pleine course passe par la demande */if(L===SONS_COURSE&&window.CCSON.enCourse)window.CCSON.enCourse();}}catch(e){}} /* (2026-11-10, refonte du son) chauffer les sons de la course = une course commence (ou continue, au portail) : le lecteur ne rend plus aucun tampon jusqu'à la mort — la PREMIÈRE course ne passait pas par resetGame, ses sons étaient évincés au bout de 60 s */
 function sfx(id,o){
   if(typeof id!=='string'){sonPanne('sfx sans identifiant',String(id));return null;} /* (2026-11-05, DEBUG-TOTAL) id.indexOf hors du try : un id absent LEVAIT chez l'appelant (souvent dans la boucle) */
@@ -79304,6 +79336,10 @@ function* gomChantG(ch,n,sr,dec){ /* un canal de la boucle : la note de la gomme
   for(let i=0;i<n;i++)ch[i]/=m||1;
 }
 function gomChant(ch,n,sr,dec){const it=gomChantG(ch,n,sr,dec);while(!it.next().done);} /* (2026-12-15, lot D) d'un trait */
+/* (2026-12-14, L'ORDINATEUR CHARGE AUSSI AVANT LE FILM) LA NOTE DE LA GOMME CALCULÉE D'AVANCE : ses deux canaux (2,9 s, ~60 ms de calcul) se font sous le serpent ; sans clic, le son du jeu
+   ne naît qu'après l'explosion de la boule et ce calcul faisait la moitié de son accroc (155 ms). Même tirage au hasard, même boucle ; prise une fois, à la bonne cadence (sr), sinon refaite. */
+let GOM_AVANCE=null;
+function gomAvance(sr){if(GOM_AVANCE||GOM_SOUFFLE||GOM.ok||GOM_AV)return; /* (fusion 16/12) le téléphone (GOM_AV) calcule déjà les deux boucles dans l'étape « gomme » du chargement : pas deux fois */ const n=Math.floor(sr*2.9),A=[new Float32Array(n),new Float32Array(n)];gomChant(A[0],n,sr,1);gomChant(A[1],n,sr,1.013);GOM_AVANCE={sr:sr,A:A};}
 /* ===== LA GOMME CALCULÉE D'AVANCE (2026-12-15, retour-iphone-fable, lot D — passation/RETOUR-IPHONE-V1767.md) =====
    MESURÉ au banc ralenti (--cpu 5, profil du processeur, v1768) : initAudio tenait le fil 1,1 s au départ du film, dont gomBatit 0,43 s (gomChant 0,37 s) :
    les deux boucles de la gomme (2,9 s de note, 3,3 s de grains, en stéréo) calculées échantillon par échantillon. Ce sont de purs calculs dans des
@@ -79315,9 +79351,9 @@ function gomChant(ch,n,sr,dec){const it=gomChantG(ch,n,sr,dec);while(!it.next().
    n'étaient de toute façon jamais les mêmes d'un lancement à l'autre). Partout ailleurs (ordinateur, `?sans=gommeavance`) : calculé dans initAudio,
    directement dans les tampons du contexte, comme avant. ~2,4 Mo tenus du chargement au départ du film. */
 const GOM_AV=(ALLEGE||TEL_NATIF)&&!/[?&]sans=[^&]*gommeavance/.test(location.search);
-function* gomTamponsG(sr,S,L,R){ /* S : les deux canaux de la note (2,9 s) · L, R : les grains (3,3 s) — des Float32Array à zéro */
+function* gomTamponsG(sr,S,L,R,sansNote){ /* S : les deux canaux de la note (2,9 s) · L, R : les grains (3,3 s) — des Float32Array à zéro · sansNote (fusion 16/12) : la note est déjà là (gomAvance, l'ordinateur) */
   const nS=S[0].length;
-  for(let c=0;c<2;c++){const ch=S[c];if(!GOM_SOUFFLE){yield* gomChantG(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
+  for(let c=0;c<2&&!sansNote;c++){const ch=S[c];if(!GOM_SOUFFLE){yield* gomChantG(ch,nS,sr,c?1.013:1);continue;}let b0=0,b1=0,b2=0,m=0; // le rose de Paul Kellett (comme pinkBuf), un tirage par canal
     for(let i=0;i<nS;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.0990460;b1=.96300*b1+w*.2965164;b2=.57000*b2+w*1.0526913;
       const v=b0+b1+b2+w*.1848;ch[i]=v;const a=Math.abs(v);if(a>m)m=a;}
     const d0=ch[0]/(m||1),d1=ch[nS-1]/(m||1);for(let i=0;i<nS;i++)ch[i]=ch[i]/(m||1)-(d0+(d1-d0)*i/nS);} // normalisé + boucle sans couture
@@ -79340,7 +79376,10 @@ function gomBatit(ac,dest,o){
   const sr=ac.sampleRate,nS=Math.floor(sr*2.9),bS=ac.createBuffer(2,nS,sr),nG=Math.floor(sr*3.3),bG=ac.createBuffer(2,nG,sr);
   const P9=GOM_AV?gomPret(sr):null;
   if(P9){bS.getChannelData(0).set(P9.S[0]);bS.getChannelData(1).set(P9.S[1]);bG.getChannelData(0).set(P9.L);bG.getChannelData(1).set(P9.R);}
-  else{const it=gomTamponsG(sr,[bS.getChannelData(0),bS.getChannelData(1)],bG.getChannelData(0),bG.getChannelData(1));while(!it.next().done);}
+  else{const av9=GOM_AVANCE&&GOM_AVANCE.sr===sr?GOM_AVANCE.A:null; /* (2026-12-14, l'ordinateur) la note calculée d'avance sous le serpent (gomAvance), prise si la cadence est la bonne */
+    if(av9){bS.getChannelData(0).set(av9[0]);bS.getChannelData(1).set(av9[1]);}
+    const it=gomTamponsG(sr,[bS.getChannelData(0),bS.getChannelData(1)],bG.getChannelData(0),bG.getChannelData(1),!!av9);while(!it.next().done);}
+  GOM_AVANCE=null;
   const sS=ac.createBufferSource();sS.buffer=bS;sS.loop=true;
   const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=GOM_SOUFFLE?260:190;hp.Q.value=.6;
   const hp2=ac.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=GOM_SOUFFLE?260:190;hp2.Q.value=.6;
@@ -83240,7 +83279,7 @@ window.dbgMissions=function(a,id){
    notamment les missions. Par exemple, le blanc de neige, il faut que tu le remettes payant parce qu'il n'y a plus de niveau sur les glaciers ») =====
    (banc) dbgDefisPossibles() rend TOUT ce qui se débloque, se gagne ou se demande, tel que le jeu l'a construit sur CET appareil : les voitures (CAR_UNLOCK après les patchs
    des missions), les missions (M2, avec m2Dispo), les habillages (COSM : défi, prix en dollars, prix en euros, mission, pack, série), le pass (inerte sans ?pass=1),
-   la semaine de série, la machine à sous, et les maps / météos que JOUER tire ici (SF_CARTES moins SF_HORS, poids 0 exclus). Rien n'est écrit.
+   la semaine de série, la machine du FINAL SPIN, et les maps / météos que JOUER tire ici (SF_CARTES moins SF_HORS, poids 0 exclus). Rien n'est écrit.
    Le juge vit hors du jeu (outils/defis-possibles/juge.cjs) : il croise ce relevé avec les compteurs que le code alimente encore. */
 window.dbgDefisPossibles=function(){const J=function(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return null;}};
   const cartes={};for(const k of Object.keys(SF_CARTES)){const M=SF_CARTES[k].m||{},m={};for(const x of Object.keys(M))m[x]=M[x].p==null?1:M[x].p;cartes[k]={hors:!!SF_HORS[k],map:sfMapDe(k),m:m};}
@@ -83957,7 +83996,7 @@ const NFX={ign:0,ignK:1,air:false,off:0,t0:-9,sT:-9,len:0,edge:0,col:new THREE.C
       1 JETON · et au 7e jour UNE PEINTURE EXCLUSIVE (quatre, une par semaine : elles ne s'achètent pas, ni en boutique ni à la boutique du
       jour ; toutes à toi → 2 jetons). Le jour se gagne comme avant : la 1re partie COMPTÉE du jour (jourCommit, ≥ 15 s de course). Après le 7e,
       le calendrier repart au 1er jour (la série, elle, continue de se compter) ; un jour sauté le remet au 1er jour. Un jeton = un tirage de la
-      machine FINAL SPIN (≈ 1 700 $ d'espérance, la seconde chance, le départ boosté, le jackpot) : c'est lui qui donne envie.
+      machine FINAL SPIN (≈ 1 700 $ d'espérance, la seconde chance, le départ boosté, le 777) : c'est lui qui donne envie.
       Mesuré au modèle de Sacha (outils/jour-modele.cjs) : un joueur moyen gagne 350 à 700 $ par jour ; la semaine pleine verse 1 400 $ + 2 jetons
       + la peinture, contre 375 $ avant. `?serie=ancien` rend la prime de Sacha (0 · 25 · … · 100, JOUR.prime, que le modèle lit toujours).
    2. LE DÉFI DU JOUR (`DJ`, SAVE.d.dj) — UN défi par jour, tiré au 1er regard du jour, gardé jusqu'à minuit (heure de l'appareil) :
@@ -85491,7 +85530,7 @@ function recSurplus(a){const t=avE('avRecT');if(!t)return;const s='+'+fmtAura(Ma
 // (vague 2) les libellés neufs du HUD de course (police pixel : capitales SANS accent)
 Object.assign(I18N,{'NOUVEAU SOMMET':'NEW PEAK','AU-DESSUS':'ABOVE','ASTUCE':'TIP'});
 Object.assign(I18N,{'AU PIED DES TOURS':'AT THE FOOT OF THE TOWERS','IL PLEUT ENTRE LES VILLES':'RAIN BETWEEN THE CITIES','VILLE VITRÉE':'GLASS CITY','LE CIEL DANS LES VITRES':'THE SKY IN THE GLASS','REFLETS DORES':'GOLDEN REFLECTIONS','LES TOURS S EMBRASENT':'THE TOWERS CATCH FIRE','LES BUREAUX BRILLENT':'THE OFFICES GLOW'}); // (2026-10-17) LA VILLE VITRÉE
-Object.assign(I18N,{'NOUVEL ATH !':'NEW ATH!','JACKPOT !':'JACKPOT!','CRYPTOCITY':'CRYPTOCITY','CRYPTO CITY':'CRYPTO CITY','BULL RUN':'BULL RUN','LA VILLE NE DORT JAMAIS':'THE CITY NEVER SLEEPS'}); // (2026-10-13) CRYPTOCITY — (2026-10-15) CRYPTO CITY, une map du tirage
+Object.assign(I18N,{'NOUVEL ATH !':'NEW ATH!','777 !':'777!','CRYPTOCITY':'CRYPTOCITY','CRYPTO CITY':'CRYPTO CITY','BULL RUN':'BULL RUN','LA VILLE NE DORT JAMAIS':'THE CITY NEVER SLEEPS'}); // (2026-10-13) CRYPTOCITY — (2026-10-15) CRYPTO CITY, une map du tirage
 Object.assign(I18N,{'PLUIE DE BILLETS':'CASH RAIN','AIMANT À PIÈCES':'COIN MAGNET','CAISSE EN FEU':'CAR ON FIRE'}); // (2026-09-30) les capacités moteur, dans le titre de la carte
 /* (2026-11-10, debug HUD H-06) LE « +N » À CÔTÉ DU COMPTEUR D'AURA EN COURT au-delà de 10 000 (« +17 k », « +1,2 M ») : en fin de partie (aura à 5 chiffres,
    argent à 7), « 19 229 AURA +17 217 » entrait dans la colonne de l'argent (176 px² sur « € 1 240 306 » en 393 × 852 au banc chevauche.cjs). */
@@ -85974,7 +86013,7 @@ const END_TOP=[ // fin de run AVEC record : là on s'incline
  '🏆 RECORD — LES AUTRES JOUENT À UN AUTRE JEU','🏆 LE LEADERBOARD A DEMANDÉ TON AUTOGRAPHE',
  '🏆 RECORD ÉCRASÉ — COMME TES SUSPENSIONS','🏆 HISTORIQUE. LA ROUTE S\'EN REMET À PEINE'];
 // ---- L'ÉCHELLE : chaque palier de multiplicateur se CRIE — le plafond ×6 devient un objectif nommé ----
-const LADDER=[[2,'ÇA CHAUFFE !'],[3,'EN FEU !!'],[4.5,'AURA EN FUSION'],[6,'MULTI MAX !!']]; // (2026-09-29, passe qualité) « IL PLEUT DES BILLETS » / « JACKPOT MAX » : les figures ne paient plus qu'en aura
+const LADDER=[[2,'ÇA CHAUFFE !'],[3,'EN FEU !!'],[4.5,'AURA EN FUSION'],[6,'MULTI MAX !!']]; // (2026-09-29, passe qualité) « IL PLEUT DES BILLETS » / « MULTI DORÉ » : les figures ne paient plus qu'en aura
 const flyV=new THREE.Vector3();
 function flyCash(worldPos,n){ // les billets VOLENT de la caisse vers le compteur — l'argent SE VOIT gagné
   flyV.copy(worldPos).project(camera);
@@ -86019,7 +86058,7 @@ function addTrick(id,txt,val,tier,raw,free){ // raw : échelles qui grimpent dé
     chainMult+=n===1?.5:.15;
     while(ladderI<LADDER.length&&Math.min(6,chainMult)>=LADDER[ladderI][0]){ // palier franchi : on le crie
       trickMsg('×'+LADDER[ladderI][0]+' — '+TR(LADDER[ladderI][1]),LADDER[ladderI][0]>=4.5?3:2);
-      if(SONV2){if(LADDER[ladderI][0]>=6)sfx('fig.jackpot');else sfx('fig.palier',{st:echSt()});}else chimeNote(noteP(ladderI+3,1),0,.12,.22); // l'échelle monte à l'oreille aussi (mi pentatonique)
+      if(SONV2){if(LADDER[ladderI][0]>=6)sfx('fig.enorme');else sfx('fig.palier',{st:echSt()});}else chimeNote(noteP(ladderI+3,1),0,.12,.22); // l'échelle monte à l'oreille aussi (mi pentatonique)
       ladderI++;
     }
   }
@@ -87006,7 +87045,7 @@ function tryLand(dt){
      désormais le contact (SCOUP.vp, joué par touche9). Posée tout de suite (sans descente) : rien ne change. `?sens=0` : comme avant. */
   const hapV9=SENS&&POSE_F?function(p){SCOUP.vp=p;SCOUP.vt=performance.now();}:hap;
   if(fallT>.7||chain>0||chainVal>0){ // (2026-09-26) chainVal>0 : le REPORT annoncé au décollage se paie même sur une courte sortie
-    // le grade juge tout le vol : pose soyeuse = jackpot, pose écrasée = décote
+    // le grade juge tout le vol : pose soyeuse = gros gain, pose écrasée = décote
     let g=1,gTxt='';
     if(poseRatee){g=.65;gTxt='';hapV9([24,40,24,40,24]);} /* (2026-10-28) POSE RATÉE (de travers, à contresens) : un grésillement, trois coups courts et secs */ // (v4) de travers ou à contresens : la décote du POSÉ LOURD, et c'est la chute du flow qui parle
     else if(impact<4.5){g=1.5;gTxt='PARFAIT ! ';hitT=.08;hapV9([10,45,24]);} // (2026-10-09, Sacha : « plus généreuse ») PARFAIT = douce ET dans l'axe, quelle que soit la durée du vol — `landLoss<.2` l'interdisait au-delà de ~2 s (AIR MONSTRE jamais PARFAIT) ; le remboursement de nitro reste au prorata du vol réacteur coupé
@@ -87540,16 +87579,16 @@ function chanceOuvre(boom,sc,q){ // fin de endGame : la partie est versée, l'é
   clearTimeout(CHANCE.tm);chanceCompteFin();CHANCE.offre=false;CHANCE.auto=false;
   const bon=(SAVE.d.chanceG|0)>0; // (FINAL SPIN d'IDEE) un BON de seconde chance GRATUITE gagné à la machine : pas de prix, pas de durée minimale — il faut toujours une explosion
   CHANCE.gratuit=false;
-  CHANCE.lb=q?sc:null;CHANCE.v1=commitExploits._vire||0;CHANCE.a0=commitExploits._aura||0; /* (2026-11-10) posés AVANT la porte : le CŒUR de la machine à sous (spinRevit) reprend après coup, même quand l'offre n'a pas eu lieu — sans ça `lb` restait celui de la mort d'avant */
+  CHANCE.lb=q?sc:null;CHANCE.v1=commitExploits._vire||0;CHANCE.a0=commitExploits._aura||0; /* (2026-11-10) posés AVANT la porte : le CŒUR de la machine du FINAL SPIN (spinRevit) reprend après coup, même quand l'offre n'a pas eu lieu — sans ça `lb` restait celui de la mort d'avant */
   if(!CHANCE.on||CHANCE.used||!boom||SANDBOX||TUTO.on||TUTO.quitte||PARK.on||SURV.on||BALADE||RUNX.multi||(!bon&&(RUNX.t||0)<CHANCE.tMin))return; /* (13/12, session DEBUG MULTI) RUNX.multi : la « fin » d'une course SURVIVANT arrivée pendant MON explosion rallumait CHANCE.on (MULTI.arreter) avant endGame, et un bon de la machine réanimait une partie solo fantôme sous l'écran de fin */
-  CHANCE.prix=0;CHANCE.gratuit=bon; /* (2026-10-15 soir, Sacha : « au lieu de payer il faut regarder une pub pour ressusciter ») plus de PRIX : la reprise se gagne en regardant une pub (chanceJoue → pubRecompense) ; le bon de la machine à sous s'en passe. Avant : */ /* le prix = bon?0:Math.max(1,Math.round(commitExploits._vire||0)) — (2026-10-15 soir, Sacha : « le bouton continuer quand on meurt doit couter au joueur tout ce qu'il a gagne dans la partie ») le prix = TOUT l'encaissé de la partie (commitExploits._vire, ce que endGame vient de verser), au dollar près ; 1 $ au moins, sinon la reprise s'afficherait GRATUIT. Avant : */ /* (2026-10-15, Sacha : « le prix doit être égal au nombre de pièces que tu as ramassées ») le prix = les PIÈCES ramassées de la partie, une pièce = 1 $ (RUNX.coins, compté au ramassage) ; 1 $ au moins, sinon la reprise s'afficherait GRATUIT. Avant : */ /* (2026-10-14 soir, Sacha : « continuer doit coûter la même somme que ce qu'il a gagné durant la partie ») le prix = 100 % de l'encaissé, au dollar près ; CHANCE.plancher seulement pour une partie qui n'a presque rien rapporté (sinon la reprise serait gratuite) */
+  CHANCE.prix=0;CHANCE.gratuit=bon; /* (2026-10-15 soir, Sacha : « au lieu de payer il faut regarder une pub pour ressusciter ») plus de PRIX : la reprise se gagne en regardant une pub (chanceJoue → pubRecompense) ; le bon de la machine du FINAL SPIN s'en passe. Avant : */ /* le prix = bon?0:Math.max(1,Math.round(commitExploits._vire||0)) — (2026-10-15 soir, Sacha : « le bouton continuer quand on meurt doit couter au joueur tout ce qu'il a gagne dans la partie ») le prix = TOUT l'encaissé de la partie (commitExploits._vire, ce que endGame vient de verser), au dollar près ; 1 $ au moins, sinon la reprise s'afficherait GRATUIT. Avant : */ /* (2026-10-15, Sacha : « le prix doit être égal au nombre de pièces que tu as ramassées ») le prix = les PIÈCES ramassées de la partie, une pièce = 1 $ (RUNX.coins, compté au ramassage) ; 1 $ au moins, sinon la reprise s'afficherait GRATUIT. Avant : */ /* (2026-10-14 soir, Sacha : « continuer doit coûter la même somme que ce qu'il a gagné durant la partie ») le prix = 100 % de l'encaissé, au dollar près ; CHANCE.plancher seulement pour une partie qui n'a presque rien rapporté (sinon la reprise serait gratuite) */
   if(bon){CHANCE.auto=true;chanceAuto();return;} /* (2026-11-06, Sacha : « deuxième chance doit réanimer automatiquement ») le BON de la machine ne se propose pas : il SERT, tout seul — pas de plaque, pas d'écran de mort */
   CHANCE.offre=true;CHANCE.fin=performance.now()+CHANCE.fen;
   if(!bon)pubPrepare('seconde-chance'); // (15/10 soir) la régie (AdSense) va chercher sa pub pendant que la plaque monte
   CHANCE.tm=setTimeout(function(){CHANCE.offre=false;chanceSignal();},CHANCE.fen+30);
   chanceSignal();
 }
-/* ===== LE CŒUR GAGNÉ À LA MACHINE RESSUSCITE DIRECT (2026-11-11, Sacha : « quand tu gagnes un cœur à la roulette tu peux ressusciter direct ») =====
+/* ===== LE CŒUR GAGNÉ À LA MACHINE RESSUSCITE DIRECT (2026-11-11, Sacha : « quand tu gagnes un cœur à la machine tu peux ressusciter direct ») =====
    Valable pour TOUTE mort (explosion, chute dans le vide, mer), pas de durée minimale ni de « une seule fois par partie » : seuls les modes sans
    enjeu (tuto, parc, survie, balade, atelier) l'excluent. `chanceCoeur()` sert le bon `chanceG` que la machine vient de verser, par le chemin
    de la plaque (chancePrend). */
@@ -87598,7 +87637,7 @@ function chanceJoue(){ // le toucher de la plaque : (15/10 soir) la PUB d'abord 
   if(ecranWipe._on)return false; // (2026-10-14, chasse aux bugs) un volet déjà en route (REJOUER, ⌂ touchés juste avant) n'appellerait jamais la reprise (ecranWipe sort sans `go`) : on paierait pour rester sur l'écran de mort, offre éteinte et ligne du Top 10 retirée — on ne débite rien
   clearTimeout(CHANCE.tm);CHANCE.offre=false; // la fenêtre de 5,5 s s'arrête : la pub prend le temps qu'il lui faut
   try{goImmersive();}catch(e){} // (le plein écran veut le geste : ici, pas au bout de la pub)
-  if(CHANCE.gratuit){chancePrend();return true;} // le BON de la machine à sous : pas de pub
+  if(CHANCE.gratuit){chancePrend();return true;} // le BON de la machine du FINAL SPIN : pas de pub
   CHANCE.pub=true;chanceSignal(); // la plaque s'efface ; le FINAL SPIN attend la fin de la pub (chanceAttend)
   uiClic('');hap(8);
   const lance=pubRecompense('seconde-chance',function(vue){CHANCE.pub=false;
@@ -87673,7 +87712,7 @@ function chanceProtege(cause){ // explode, pendant le bouclier
     chanceSafe();respawn();hopY=2.2;hopV=0;graceT=Math.max(graceT,2.2);loop._camDriveT=0;dnRelance();CHANCE.inv=Math.max(CHANCE.inv,1);}
   return true; // un choc : ignoré
 }
-function chanceRefuse(){if(!CHANCE.offre)return false;clearTimeout(CHANCE.tm);CHANCE.offre=false;chanceSignal();return true;} // l'offre se ferme tout de suite (un geste ailleurs, la machine à sous d'IDEE qui veut sa place)
+function chanceRefuse(){if(!CHANCE.offre)return false;clearTimeout(CHANCE.tm);CHANCE.offre=false;chanceSignal();return true;} // l'offre se ferme tout de suite (un geste ailleurs, la machine du FINAL SPIN d'IDEE qui veut sa place)
 function chanceAttend(){return !!(CHANCE.pub||PUBR.on)||!!(CHANCE.offre&&!CHANCE.used&&performance.now()<CHANCE.fin&&chanceEtat().ok);} // vrai tant que l'offre est à l'écran : ce qui vient APRÈS la mort (le FINAL SPIN) attend qu'elle tombe — l'événement cc:chance le dit
 /* LA RÉSURRECTION (2026-10-19, Sacha : « seconde chance doit ressusciter la voiture : une animation stylée où les pièces de la voiture se
    réassemblent par magie ») — la reprise ne pose plus la caisse d'un coup. Sous le volet, ses VRAIES pièces (`CAR_PIECES`, celles que
@@ -87688,7 +87727,7 @@ function chanceAttend(){return !!(CHANCE.pub||PUBR.on)||!!(CHANCE.offre&&!CHANCE
    · `RESU.g` vit dans la scène, calé sur la caisse AU RENDU (`scene.onBeforeRender`, chaîné) : les éclats suivent la caisse qui roule déjà
      (rien n'est figé, comme avant). Elle-même reste cachée tant qu'ils volent (chanceTick).
    · `?resu=0` = la reprise d'avant (la caisse posée d'un coup). Banc : `dbgResu()` (l'état), `dbgResu('lance')` (la rejouer en course). */
-/* ===== L'EXPLOSION À L'ENVERS (2026-11-11, Sacha : « retravaille l'animation de résurrection après avoir vu une pub ou gagné à la roulette » — son choix : « explosion à l'envers ») =====
+/* ===== L'EXPLOSION À L'ENVERS (2026-11-11, Sacha : « retravaille l'animation de résurrection après avoir vu une pub ou gagné à la machine » — son choix : « explosion à l'envers ») =====
    La résurrection n'est plus un tourbillon de pièces qui flottent : c'est la MORT REMBOBINÉE. Sous le volet, les éclats de la caisse (les mêmes, resuBatit)
    gisent sur la route là où une explosion les aurait jetés — chacun dans SA direction (roue gauche à gauche, capot devant), les roues couchées. Puis la bande
    repart en arrière : chaque éclat REMONTE sa trajectoire d'explosion (une vraie parabole : vitesse, gravité RESU.G, glissade au sol — resuTraj), en tournant à
@@ -87838,15 +87877,15 @@ window.dbgChance=function(k){ // banc : dbgChance() l'état · ('mort') explose 
   if(k==='t'&&arguments.length>1)RUNX.t=+arguments[1];
   if(k==='$'&&arguments.length>1){money=START_CASH+(+arguments[1]);try{paintMoney();}catch(e){}}
   if(k==='choc'&&started&&!gameOver)explode('tour'); // pendant le bouclier : rien ne doit se passer
-  if((k==='bon'||k==='boost')&&arguments.length>1){const c9=k==='bon'?'chanceG':'spinBoost';SAVE.d[c9]=Math.max(0,Math.min(3,+arguments[1]|0));SAVE.mark();} // (2026-11-06) ('bon',n) / ('boost',n) : les bons de la machine à sous (réanimation automatique, départ boosté)
+  if((k==='bon'||k==='boost')&&arguments.length>1){const c9=k==='bon'?'chanceG':'spinBoost';SAVE.d[c9]=Math.max(0,Math.min(3,+arguments[1]|0));SAVE.mark();} // (2026-11-06) ('bon',n) / ('boost',n) : les bons de la machine du FINAL SPIN (réanimation automatique, départ boosté)
   const e=chanceEtat();return {ok:e.ok,prix:e.prix,reste:e.reste,offre:CHANCE.offre,auto:CHANCE.auto,bons:{chanceG:SAVE.d.chanceG|0,spinBoost:SAVE.d.spinBoost|0},used:CHANCE.used,inv:+CHANCE.inv.toFixed(2),bank:Math.round(bank()),money:Math.round(money),t:+(RUNX.t||0).toFixed(1),gameOver:gameOver,mode:mode,base:chanceBase()};};
 /* LE ×2 DU GAIN (2026-10-19, Sacha au quiz : « ×2 sur le gain » ; « pub maison de 5 s » tant qu'AdMob n'est pas branché) — à l'écran de fin,
    la plaque ×2 · +$ N · ▶ PUB (#mDouble, voir « LE ×2 DU GAIN À L'ÉCRAN DE FIN ») : une pub vue jusqu'au bout, et ce que la partie a VERSÉ
    AU COMPTE (le grand chiffre vert, RUNX.verse) est versé une 2e fois. UNE fois par PARTIE (une seconde chance prise ne la rouvre pas : elle
-   n'est proposée qu'à la mort qui finit vraiment la partie), jamais pendant l'offre de seconde chance ni pendant la machine à sous (chacune
+   n'est proposée qu'à la mort qui finit vraiment la partie), jamais pendant l'offre de seconde chance ni pendant la machine du FINAL SPIN (chacune
    sa décision : elle attend qu'elles tombent), pas sous DBL.min $ ni au bac à sable, à l'auto-école, au parc, au Survivant, en balade.
    Sans régie (aujourd'hui : l'app v1 et le site), c'est la pub maison de 5 s qui la paie. Fermée avant la fin (vraie régie) : rien n'est
-   versé, la plaque revient — on peut réessayer. Ce que la machine à sous verse après la mort n'est PAS doublé (RUNX.verse est figé à la mort).
+   versé, la plaque revient — on peut réessayer. Ce que la machine du FINAL SPIN verse après la mort n'est PAS doublé (RUNX.verse est figé à la mort).
    `?double=0` éteint tout. Banc : dbgDouble() l'état · ('joue') la touche. */
 const DBL={on:(!EN_APP||PUBR.app)&&!/[?&]double=0\b/.test(location.search),min:50,used:false,pub:false,v:0}; /* (2026-11-23) le ×2 revient dans l'app qui a AdMob */
 function dblRaz(){DBL.used=false;DBL.pub=false;DBL.v=0;}
@@ -93131,7 +93170,7 @@ if(COULEURS_FINIES){
    · Fiorillo, Tobler & Schultz 2003 (Science) : l'activité soutenue des neurones à dopamine est MAXIMALE quand la récompense a une chance
      sur deux (l'incertitude la plus forte) → un coup seul paie une fois sur deux environ (mesuré), jamais à coup sûr.
    · Schultz 1997-98 : la dopamine suit l'ÉCART à la prédiction, une récompense prévisible ne fait plus rien → la TAILLE est tirée elle
-     aussi (petit / bon / gros / jackpot) et la composition change à chaque gerbe (un diamant, ça surprend).
+     aussi (petit / bon / gros / Ã©norme) et la composition change à chaque gerbe (un diamant, ça surprend).
    · Clark et al. 2009 (Neuron) : le PRESQUE (near-miss) recrute les circuits du gain et donne envie de rejouer, surtout quand c'est nous
      qui agissons → un coup sec sur trois laisse échapper une seule pièce, un éclat — presque.
    · Knutson et al. 2001 : l'ANTICIPATION d'un gain allume le noyau accumbens ; Inzlicht et al. 2018 (« effort paradox ») : l'EFFORT ajoute
@@ -93148,11 +93187,11 @@ if(COULEURS_FINIES){
    tournant, le diamant qui scintille.
    LES ÉTINCELLES v2 : des traits de métal en fusion qui REFROIDISSENT (blanc → jaune → orange → rouge sombre), allongés par leur vitesse,
    freinés par l'air, dont certains ÉCLATENT en deux (la meule) — même programme que les filets de vent (0 compilé).
-   LA FLAMME : un jet bref et léger au point d'impact — le signal du gain (dorée au jackpot).
-   Console : dbgRiche() l'état · dbgRiche('jackpot'|'gros'|'bon'|'petit'|'presque'|'rien') impose le prochain coup · dbgRiche('pluie',t)
+   LA FLAMME : un jet bref et léger au point d'impact — le signal du gain (dorée à l'énorme).
+   Console : dbgRiche() l'état · dbgRiche('enorme'|'gros'|'bon'|'petit'|'presque'|'rien') impose le prochain coup · dbgRiche('pluie',t)
    fait cracher la caisse sans coup (t = la taille). */
 const RICH={pret:false,chauffe:0,objs:[],libres:{},sp:null,fl:[],gl:[],sec:0,chance:0,force:null,attente:[],
-  n:{coups:0,gains:0,presque:0,jackpot:0},W:3,v1:new THREE.Vector3(),v2:new THREE.Vector3(),v3:new THREE.Vector3(),q:new THREE.Quaternion(),
+  n:{coups:0,gains:0,presque:0,enorme:0},W:3,v1:new THREE.Vector3(),v2:new THREE.Vector3(),v3:new THREE.Vector3(),q:new THREE.Quaternion(),
   H:new THREE.Vector3(),cam:new THREE.Vector3(),eu:new THREE.Euler(),
   v4:new THREE.Vector3(),v5:new THREE.Vector3(),v6:new THREE.Vector3(),q2:new THREE.Quaternion(),q3:new THREE.Quaternion(),mx:new THREE.Matrix4()}; // (2026-10-10) les vecteurs du papier qui tombe et de la liasse qui craque
 const RICH_UP=new THREE.Vector3(0,1,0),RICH_BOSSE=.0045; // le relief des pièces : la hauteur (m, à l'échelle de la pièce) que donne le blanc de leur carte de hauteur — exagéré (le vrai fait 0,1 mm), sinon il ne se lit pas
@@ -93177,7 +93216,7 @@ const RICH_T={
   piece2:{kd:.8,fl:.6,s:[.145,.15],w:[11,20],v:[4,8],vie:[2.4,3.2],flip:'y',nl:RICH_FACE_Y,gc:[.92,.96,1]},  // 2 € : Ø 25,75 mm → 0,39 m (s = son rayon) — l'éclat de l'argent, froid
   piece1:{kd:.8,fl:.6,s:[.135,.14],w:[11,20],v:[4,8],vie:[2.4,3.2],flip:'y',nl:RICH_FACE_Y,gc:[1,.9,.62]}, // 1 € : Ø 23,25 mm → 0,37 m — l'or nordique, chaud
   piece50:{kd:.8,fl:.6,s:[.14,.145],w:[11,20],v:[4,8],vie:[2.4,3.2],flip:'y',nl:RICH_FACE_Y,gc:[1,.86,.55]}, // 50 c : Ø 24,25 mm → 0,38 m
-  jeton:{kd:.85,fl:.6,s:[.18,.19],w:[10,18],v:[4,8],vie:[2.4,3.2],flip:'y'},                 // jeton de casino : Ø 39 mm → 0,49 m
+  jeton:{kd:.85,fl:.6,s:[.18,.19],w:[10,18],v:[4,8],vie:[2.4,3.2],flip:'y'},                 // jeton à couronne : Ø 39 mm → 0,49 m
   btc:{kd:.75,fl:.5,s:[.185,.195],w:[9,17],v:[4,8],vie:[2.6,3.4],flip:'y',nl:RICH_FACE_Y,gc:[1,.8,.5]},    // la pièce-souvenir : Ø 40 mm → 0,5 m
   montre:{kd:.7,fl:0,s:[.155,.165],w:[3,7],v:[4,8],vie:[2.6,3.4],nl:[[0,1,0],[0,.7,.7],[0,.7,-.7]],gc:[1,.95,.8]}, // la montre fermée : 6,5 cm de tour → 0,65 m
   or:{kd:.5,fl:0,s:[.09,.16],w:[3,9],v:[5,9],vie:[2.4,3.4],nl:RICH_OR_NL},                   // pépites de 1 à 3 cm → 0,23 à 0,42 m
@@ -93198,16 +93237,16 @@ const RICH_CAP={billet:30,liasse:6,carte:6,trefle:6,jeton:12,montre:4,bague:6,ci
 const RICH_PD=[0,2,4,7,9,12,14,16,19,21],RICH_MEL=[0,2,4,7,9,12,14,16,14,12,9,7,4,2]; // RICH_MEL : la mélodie des cœurs qui éclatent — elle monte puis redescend (un aller-retour, pas une chute)
 function richSon(){const B=window.CCSON_BANQUE;return !!(B&&B.m&&B.m['riche.coup']);} // richSon : la banque a-t-elle les sons de la pluie de richesse ? (sinon, l'ancien jeu de sons)
  // (2026-10-16) la pentatonique en demi-tons (degré → st) : la note du combo, la mélodie des cœurs
-const RICH_NUEE={petit:[.22,4,6],bon:[.35,6,9],gros:[.5,8,12],jackpot:[.75,12,16]}; // (2026-10-16) LA NUÉE DE CŒURS : la chance qu'une gerbe en porte une, combien de petits cœurs (min, max) // (la chaîne : son pool à elle, RICH.ch)
+const RICH_NUEE={petit:[.22,4,6],bon:[.35,6,9],gros:[.5,8,12],enorme:[.75,12,16]}; // (2026-10-16) LA NUÉE DE CŒURS : la chance qu'une gerbe en porte une, combien de petits cœurs (min, max) // (la chaîne : son pool à elle, RICH.ch)
 /* (2026-10-14, Léo : « diminue la quantité d'objets déversés lors des coups, garde la variété ; vise quelque chose d'addictif qui joue avec le
-   besoin d'effort et de récompense ») LES GERBES MAIGRISSENT (≈ ÷2,5 : petit 1-2, bon 3-5, gros 6-9, jackpot 14-19 ; les répliques aussi), les
-   MÉLANGES ne bougent pas (la variété reste) — et L'EFFORT DÉCIDE DE LA TAILLE : un coup isolé paie surtout PETIT (le jackpot n'y tombe
-   presque jamais), la RAFALE (le combo) fait monter gros et jackpot (voir richTire). La rareté rend le gros lot lisible : il se MÉRITE. */
+   besoin d'effort et de récompense ») LES GERBES MAIGRISSENT (≈ ÷2,5 : petit 1-2, bon 3-5, gros 6-9, énorme 14-19 ; les répliques aussi), les
+   MÉLANGES ne bougent pas (la variété reste) — et L'EFFORT DÉCIDE DE LA TAILLE : un coup isolé paie surtout PETIT (le énorme n'y tombe
+   presque jamais), la RAFALE (le combo) fait monter gros et énorme (voir richTire). La rareté rend le gros lot lisible : il se MÉRITE. */
 const RICH_TIER={ // la taille de la gerbe : combien, et quoi (poids)
   petit:  {n:[1,2],  fl:.75,w:{cles:1,billet:22,piece2:11,piece1:11,piece50:10,jeton:9,fruit:17,trefle:7,or:10,carte:4,rubis:6,emeraude:6,diamant:5,liasse:4,montre:1,fleur:9,champagne:2}},
   bon:    {n:[3,5],  fl:1,  w:{cles:2,cigare:1,bague:2,jeton:9,montre:3,billet:26,piece2:7,piece1:7,piece50:5,or:15,lingot:4,fruit:8,trefle:4,btc:6,diamant:9,rubis:9,emeraude:9,carte:6,liasse:6,champagne:7,chaine:3,fleur:9}},
   gros:   {n:[6,9],  fl:1.3,w:{cles:4,cigare:3,bague:4,jeton:8,montre:5,billet:20,or:16,lingot:6,piece2:5,piece1:5,piece50:3,btc:10,diamant:18,rubis:13,emeraude:13,carte:7,liasse:8,champagne:9,chaine:6,crane:2,trefle:3,fruit:3,fleur:9}},
-  jackpot:{n:[14,19],fl:1.8,w:{cles:5,cigare:5,bague:6,jeton:8,montre:6,billet:20,or:15,lingot:7,diamant:24,rubis:16,emeraude:16,btc:10,carte:6,liasse:8,champagne:11,chaine:6,crane:4,piece2:4,piece1:4,piece50:2,trefle:4,fruit:3,fleur:11}}}; // (2026-10-15) + les petits cœurs rouges, dans les quatre tailles · (2026-10-16, Léo : « plus de pierres précieuses en général ») diamants, rubis, émeraudes ≈ ×1,6 (et le diamant entre dans la petite gerbe) ; + les petites fleurs ; (2026-10-16) + les vins chers (le champagne a quatre cousins, plus souvent) ; les cœurs ne sont plus tirés ici : ils viennent en NUÉE (RICH_NUEE)
+  enorme:{n:[14,19],fl:1.8,w:{cles:5,cigare:5,bague:6,jeton:8,montre:6,billet:20,or:15,lingot:7,diamant:24,rubis:16,emeraude:16,btc:10,carte:6,liasse:8,champagne:11,chaine:6,crane:4,piece2:4,piece1:4,piece50:2,trefle:4,fruit:3,fleur:11}}}; // (2026-10-15) + les petits cœurs rouges, dans les quatre tailles · (2026-10-16, Léo : « plus de pierres précieuses en général ») diamants, rubis, émeraudes ≈ ×1,6 (et le diamant entre dans la petite gerbe) ; + les petites fleurs ; (2026-10-16) + les vins chers (le champagne a quatre cousins, plus souvent) ; les cœurs ne sont plus tirés ici : ils viennent en NUÉE (RICH_NUEE)
 
 // ---- LES PROGRAMMES ----
 const RICH_VS=['varying vec3 vN;varying vec3 vP;varying vec2 vUv;uniform float uT;uniform float uBend;',
@@ -93866,8 +93905,8 @@ function richTire(mu,combo){
   let p=.36+.07*(combo-1)+(R.chance>0?.18:0);if(R.chance>0)R.chance--;  // ~1 sur 2 AU FINAL (Fiorillo 2003 : base .36 + le filet des 3 coups secs + le trèfle ≈ .5 mesuré) ; l'effort (le combo) et le trèfle font monter
   if(R.sec>=3)p=1;                                                      // pas d'extinction : la 4e fois, ça paie
   if(Math.random()>=p){R.sec++;return Math.random()<.38?'presque':'rien';}
-  R.sec=0;const e=Math.min(1,(combo-1)/4),w=[.80-.48*e,.17+.17*e,.028+.20*e,.002+.11*e];// l'effort fait monter la TAILLE (14/10 : plus fort — un coup seul : petit 80 % · jackpot 0,2 % ; en rafale de 5 : petit 32 % · gros 23 % · jackpot 11 %)
-  let r=Math.random()*(w[0]+w[1]+w[2]+w[3]);const k=['petit','bon','gros','jackpot'];for(let i=0;i<4;i++){if(r<w[i])return k[i];r-=w[i];}return 'petit';
+  R.sec=0;const e=Math.min(1,(combo-1)/4),w=[.80-.48*e,.17+.17*e,.028+.20*e,.002+.11*e];// l'effort fait monter la TAILLE (14/10 : plus fort — un coup seul : petit 80 % · énorme 0,2 % ; en rafale de 5 : petit 32 % · gros 23 % · énorme 11 %)
+  let r=Math.random()*(w[0]+w[1]+w[2]+w[3]);const k=['petit','bon','gros','enorme'];for(let i=0;i<4;i++){if(r<w[i])return k[i];r-=w[i];}return 'petit';
 }
 function richPioche(W){let s=0;for(const k in W)s+=W[k];let r=Math.random()*s;for(const k in W){if(r<W[k])return k;r-=W[k];}return 'billet';}
 function richSort(t){const L=RICH.libres[t];let best=null;for(const o of L){if(!o.on)return o;if(!best||o.age/o.vie>best.age/best.vie)best=o;}return best;} // un libre, sinon le plus vieux
@@ -94009,28 +94048,28 @@ function richCoup(P,n,d,mu,combo){
   const P9=P.clone(),n9=n.clone(),d9=d.clone();
   if(r==='presque'){RICH.n.presque++;                                          // presque : une seule pièce s'échappe, mollement
     setTimeout(function(){try{if(!CHUTE.on)return;richLance(['piece2','piece1','piece50'][Math.floor(Math.random()*3)],P9,n9,d9,0,.55);if(SONV2){if(richSon())sfx('riche.piece',{st:RICH_PD[Math.floor(Math.random()*3)],vol:-6});else sfx('piece',{st:Math.floor(Math.random()*3),vol:-7});}}catch(e){}},90);return;}
-  const T9=RICH_TIER[r];RICH.n.gains++;if(r==='jackpot')RICH.n.jackpot++;
+  const T9=RICH_TIER[r];RICH.n.gains++;if(r==='enorme')RICH.n.enorme++;
   setTimeout(function(){try{if(!CHUTE.on)return;                              // 80 ms : le souffle, puis la flamme crache
-    richFlamme(P9,n9,T9.fl,r==='jackpot'||r==='gros');richEtincelles(P9,n9,d9,Math.round(12*T9.fl),1);
-    const nb=T9.n[0]+Math.floor(Math.random()*(T9.n[1]-T9.n[0]+1)),etal=r==='jackpot'?.38:r==='gros'?.22:.12;
+    richFlamme(P9,n9,T9.fl,r==='enorme'||r==='gros');richEtincelles(P9,n9,d9,Math.round(12*T9.fl),1);
+    const nb=T9.n[0]+Math.floor(Math.random()*(T9.n[1]-T9.n[0]+1)),etal=r==='enorme'?.38:r==='gros'?.22:.12;
     const M9=RICH.mat9={g:0,v:0,f:0};for(let i=0;i<nb;i++){const ty=richPioche(T9.w),D9=RICH_T[ty]||{},lourd=D9.flip==='y'||ty==='or'||ty==='lingot'; // (2026-10-10) LA GERBE EN DEUX TEMPS : le métal part d'abord, sec ; le papier suit et s'étale
       if(ty==='diamant'||ty==='rubis'||ty==='emeraude'||ty==='bague')M9.g=1;else if(ty==='champagne')M9.v=1;else if(ty==='fleur')M9.f=1; // (les matières de la gerbe, pour ses sons)
-      richLance(ty,P9,n9,d9,lourd?Math.random()*etal*.55:D9.papier||ty==='liasse'?.05+Math.random()*etal*1.25:Math.random()*etal,r==='jackpot'?1.2:1);}
+      richLance(ty,P9,n9,d9,lourd?Math.random()*etal*.55:D9.papier||ty==='liasse'?.05+Math.random()*etal*1.25:Math.random()*etal,r==='enorme'?1.2:1);}
     if(Math.random()<.04)richLance('crane',P9,n9,d9,etal*.5,1); // de temps en temps, un CRÂNE pastel
     {const NU=RICH_NUEE[r];if(NU&&Math.random()<NU[0]){RICH.popI=0;const nc=NU[1]+Math.floor(Math.random()*(NU[2]-NU[1]+1));let t9=.03;for(let i=0;i<nc;i++){t9+=.03+Math.pow(Math.random(),2.2)*.38; // (2026-10-16) LA NUÉE : de petits cœurs, en plus de la gerbe, qui éclatent un à un — et (Léo : « plus irréguliers, on les voit trop en groupe ») ils s'ÉCHAPPENT un par un, à intervalles irréguliers (parfois deux d'affilée, parfois un silence), chacun sa vitesse, sa direction et son point de départ autour de la caisse
-      const o9=richLance('coeur',P9,n9,d9,t9,(r==='jackpot'?1.15:.95)*(.55+Math.random()*.9));
+      const o9=richLance('coeur',P9,n9,d9,t9,(r==='enorme'?1.15:.95)*(.55+Math.random()*.9));
       if(o9){RICH.v1.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(1.5+Math.random()*2.5);o9.v.add(RICH.v1);richVise(o9.v);o9.m.position.add(RICH.v1.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(1.2));}}}}
-    if(SONV2){const ri=richSon();if(ri)sfx('riche.'+r); // (2026-10-16) LA GERBE PAIE : sa cascade à elle (petit → bon → gros → jackpot), au juste milieu — la course garde les pièces de Sacha
+    if(SONV2){const ri=richSon();if(ri)sfx('riche.'+r); // (2026-10-16) LA GERBE PAIE : sa cascade à elle (petit → bon → gros → énorme), au juste milieu — la course garde les pièces de Sacha
       if(r==='petit'){sfx('fourgon.billets',{vol:-1,t:.04});if(!ri)sfx('piece',{st:2,vol:-4,t:.05});}
       else if(r==='bon'){sfx('fourgon.billets',{vol:-1,t:.06});if(!ri)sfx('piece.recolte',{vol:-1});}
       else if(r==='gros'){if(!ri)sfx('argent.gros');sfx('fourgon.billets',{vol:-3,t:.1});}
-      else{if(!ri)sfx('fig.jackpot');sfx('pluie.billets',{t:.25,vol:-3});}
+      else{if(!ri)sfx('fig.enorme');sfx('pluie.billets',{t:.25,vol:-3});}
       const M9=RICH.mat9;if(M9.g)sfx('riche.gemme',{t:.1});if(M9.v){sfx('riche.verre',{t:.08});if(Math.random()<.5)sfx('riche.bouchon',{t:.02});}if(M9.f)sfx('riche.fleurs',{t:.12});} // et ses MATIÈRES : le cristal des gemmes, le verre des vins (et un bouchon qui saute), le souffle des fleurs
-    if(r==='jackpot'){CHUTE_TAP.sh=Math.min(1.8,CHUTE_TAP.sh+.8);try{hap([20,30,20,30,60]);}catch(e){}}else if(r==='gros'){try{hap([16,24,30]);}catch(e){}}
-    if(r==='jackpot'||r==='gros')setTimeout(function(){try{if(!CHUTE.on)return; // (2026-10-10) LA RÉPLIQUE : la caisse en recrache une poignée (pièces surtout), un temps après
-      richEtincelles(P9,n9,d9,r==='jackpot'?12:7,1);const m9=r==='jackpot'?4+Math.floor(Math.random()*2):1+Math.floor(Math.random()*2);
+    if(r==='enorme'){CHUTE_TAP.sh=Math.min(1.8,CHUTE_TAP.sh+.8);try{hap([20,30,20,30,60]);}catch(e){}}else if(r==='gros'){try{hap([16,24,30]);}catch(e){}}
+    if(r==='enorme'||r==='gros')setTimeout(function(){try{if(!CHUTE.on)return; // (2026-10-10) LA RÉPLIQUE : la caisse en recrache une poignée (pièces surtout), un temps après
+      richEtincelles(P9,n9,d9,r==='enorme'?12:7,1);const m9=r==='enorme'?4+Math.floor(Math.random()*2):1+Math.floor(Math.random()*2);
       for(let i=0;i<m9;i++)richLance(['piece2','piece1','piece50','piece2','piece1','billet','or'][Math.floor(Math.random()*7)],P9,n9,d9,Math.random()*.1,.8); /* (14/10) la réplique, plus maigre aussi */
-      if(SONV2){if(richSon())sfx('riche.petit',{vol:-5});else sfx('piece.recolte',{vol:-6});}}catch(e){}},r==='jackpot'?430:340);
+      if(SONV2){if(richSon())sfx('riche.petit',{vol:-5});else sfx('piece.recolte',{vol:-6});}}catch(e){}},r==='enorme'?430:340);
   }catch(e){}},80);
 }
 // ---- CHAQUE IMAGE (appelé par chuteTapeTick) ----
@@ -101342,7 +101381,7 @@ window.dbgGouvLong=function(s){if(s!=null)MOB_LONG.n=Math.max(0,+s||0);return MO
      · GELS : gels + trous > 0,5 % des images (ou ≥ 2 gels / 10 s) = ni BLEU, ni remontée, ni marge ; gels soutenus (10 s) ET serious ou plus = ORANGE (la chaleur) ;
      · BORNE : hors débranché + sans éco + nominal, aucun levier plus lourd que ?sans=pilote dans la même condition (pilBase, calculée par le gouverneur de base) ; à fair et plus, le niveau aussi ;
      · PORTAIL : un JETON posé par portailPasse, consommé par la fin de newTrackG ; la piste de resetGame ne paie rien ; les accrocs de 1,5 s après un portail ou une reconstruction = « construction » ;
-     · URGENCE au critical : ORANGE tenu 5 s exigé (4e tour : de VRAIS ratés ≥ 2 % ou un vrai coût > (budget + 0,05) × période ; les gels au chaud ne comptent pas) ; MORT : la reprise reste possible 1,5 s, et tant qu'un jeton de la machine à sous attend (machine pas encore vue).
+     · URGENCE au critical : ORANGE tenu 5 s exigé (4e tour : de VRAIS ratés ≥ 2 % ou un vrai coût > (budget + 0,05) × période ; les gels au chaud ne comptent pas) ; MORT : la reprise reste possible 1,5 s, et tant qu'un jeton de la machine du FINAL SPIN attend (machine pas encore vue).
    LES MOMENTS (`pilMoment`) : départ et menu (tout, d'un coup) ; mort et pause de plus d'1 s (tout ; un cran de mieux au plus) ; portail (crans 0-8 seulement, jamais le niveau ni la résolution).
    Jamais pendant le 3-2-1, une réanimation, le final spin : seuls ces moments-là appellent pilAppliquer.
    PRISE DE MAIN : sous `pilOn()` le gouverneur des paliers (mobPalTick), l'image lourde (gdxLourdTick), l'échelle QL automatique (boucle-1.js), le cran de plus du critique (mobThermo) et la séance
@@ -101535,7 +101574,7 @@ function pilMoment(m){ /* les moments invisibles : 'depart' (resetGame, start), 
     if(PILO.mortP&&A&&(A.K!==PILO.K||A.N!==PRF.n)){PILO.Kv=Math.max(PILO.Kv,A.K);pilAppliquer(A.K,'reprise','reprise : le rendu de la course',A.N);}
     else pilNote('reprise · rendu inchangé · N'+PRF.n+' K'+PILO.K);
     PILO.mortP=false;PILO.avMort=null;}}
-function pilReprisePossible(now){ /* l'écran de mort peut encore rendre la course : l'offre, la réanimation automatique, la pub, le volet, la machine à sous (le cœur) */
+function pilReprisePossible(now){ /* l'écran de mort peut encore rendre la course : l'offre, la réanimation automatique, la pub, le volet, la machine du FINAL SPIN (le cœur) */
   try{if(CHANCE.offre||CHANCE.auto||CHANCE.pub)return true;}catch(e){}try{if(ecranWipe._on)return true;}catch(e){}try{if(SPIN.ouvert){PILO.spinVu=true;return true;}}catch(e){}
   if(now-PILO.mortT<1500)return true; /* (M4) l'offre et la machine s'ouvrent après coup : 1,5 s au moins */
   try{if(SPIN.on&&(SAVE.d.spinJ|0)>0&&!PILO.spinVu&&now-PILO.mortT<20000)return true;}catch(e){} /* (M4) un jeton : la machine viendra (le cœur peut rendre la course) ; 20 s au plus si elle ne vient jamais */
@@ -101575,10 +101614,10 @@ function pilTick(now,enC){ /* une fois par seconde (mobPalTick) : LE PILOTE */
   PILO.menu=false;
   if(mort){PILO.crs=false;PILO.urg=null;if(!PILO.mort){PILO.mort=true;PILO.mortP=false;PILO.mortT=now;PILO.spinVu=false;PILO.jeton=false;PILO.avMort={K:PILO.K,N:PRF.n};pilNoteGels(now,true);
       /* (8e tour, mineur 3 du contrôle du 7e) LA MÉMOIRE S'ÉCRIT À LA MORT MÊME, pas quand la mort « paie ». La 1re course d'un chargement n'écrivait rien avant le rechargement (pagehide) :
-         sa mort restait retenue (pilReprisePossible : offre de seconde chance, jeton ou machine à sous, jusqu'à 20 s) et iOS peut tuer l'app avant. Le constat (échec N2, courses courtes, cran tenu)
+         sa mort restait retenue (pilReprisePossible : offre de seconde chance, jeton ou machine du FINAL SPIN, jusqu'à 20 s) et iOS peut tuer l'app avant. Le constat (échec N2, courses courtes, cran tenu)
          est fait tout de suite ; seul le PAIEMENT (le rendu qui change) attend la mort définitive. Une reprise continue la course dans des segments neufs */
       {let vu=false;for(const k9 in PILO.seg){vu=true;break;}if(vu)pilFinCourse('mort');}}
-    /* (corrections, SECONDE CHANCE) tant que la course peut reprendre (offre, réanimation, pub, volet, machine à sous), rien ne change : la mort définitive paie ; une reprise après coup rend le rendu d'avant (pilMoment('reprise')) */
+    /* (corrections, SECONDE CHANCE) tant que la course peut reprendre (offre, réanimation, pub, volet, machine du FINAL SPIN), rien ne change : la mort définitive paie ; une reprise après coup rend le rendu d'avant (pilMoment('reprise')) */
     if(!PILO.mortP&&!pilReprisePossible(now)){PILO.mortP=true;{let vu=false;for(const k9 in PILO.seg){vu=true;break;}if(vu)pilFinCourse('mort');}pilPaie('mort');}return;}
   if(!enC){PILO.crs=false;try{if(paused){if(!PILO.pauseT)PILO.pauseT=now;else if(now-PILO.pauseT>1000&&!PILO.pauseP){PILO.pauseP=1;pilPaie('pause');}}}catch(e){}return;}
   PILO.pauseT=0;PILO.pauseP=0;if(PILO.jeton&&now-PILO.jetonT>=5000){PILO.jeton=false;PILO.jetonExp=(PILO.jetonExp|0)+1;} /* (4e tour, 4) aucun jeton orphelin */
@@ -102060,7 +102099,7 @@ function loop(now){
   loop._raf=requestAnimationFrame(loop);if(GUI.on)try{guichetTic();}catch(e){} /* (2026-12-14, LE GUICHET DE LA PUCE, rendu/guichet-puce.js) questions, premières lectures, envois : une fois par image */ /* (2026-11-07, finition) l'identifiant : dbgStep annule l'image qu'un appel manuel programme (il empilait n boucles) */
   if(chargementTick(now)){loop._pn=now;last=now;return;} if(PVE.ph&&pveTick(now)){loop._pn=now;last=now;return;}if(PVE.lib.length||PVE.apres.length)pveLib(now); /* (2026-11-17, lot portv) LE PORTAIL ÉTALÉ : sous le voile, l'image ne fait que la construction — voir piste-prebati.js */ /* (2026-11-05, passe perf mobile 2, A2.a) le chargement sous la boule : une étape par image, sans dessiner — voir CHARGEMENT */
   if(window.__introCouvre&&!froidVraie()&&!paqVraieFilm(now)){loop._pn=now;last=now;return;} /* (2026-12-16, lot H) paqVraieFilm : la boule attend le paquet « menu », une vraie image cachée par programme rendu */ /* (2026-12-10, LE FILM LIE LE RESTE) froidVraie : à froid, trois vraies images du menu sous le film, tout lié — voir interface/vignette-moteur.js */ // (2026-10-22, Léo : « ça bug ») l'INTRO DU STUDIO couvre tout l'écran : dessous, le jeu ne calcule ni ne dessine rien (il faisait saccader le film, surtout sur un Mac chargé) — voir moteur/intro-161.js
-  if(lierDemarrage(now)){if(froidLanceur()||PAQ.on)denseTick(now);loop._pn=now;last=now;return;} /* (2026-12-14, LES PAQUETS) au téléphone : le calcul pur (tôles, départ d'avance) se fait PENDANT que le paquet « menu » se lie */ /* (2026-12-10) à froid : la chauffe se lance PENDANT que la 1re image se lie */
+  if(lierDemarrage(now)){if(froidLanceur()||PAQ.on)denseTick(now);else if(ORDI_ATT&&denseActif())ordiAttente(performance.now()+DENSE_MS); /* (fusion 16/12) l'ordinateur (CHARGE_ORDI, voir ordiAttente) ; le téléphone (PAQ.on) passe par denseTick */loop._pn=now;last=now;return;} /* (2026-12-14, LES PAQUETS) au téléphone : le calcul pur (tôles, départ d'avance) se fait PENDANT que le paquet « menu » se lie */ /* (2026-12-10) à froid : la chauffe se lance PENDANT que la 1re image se lie */
   if(DENSE.ok&&denseTick(now)){loop._pn=now;last=now;return;} /* (2026-11-13, demarrage-vite) LE CHARGEMENT DENSE : sous le serpent, l'image ne fait que du chargement — voir interface/vignette-moteur.js */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : les programmes de la 1re image se lient à côté, le jeu ne dessine pas encore — voir interface/vignette-moteur.js */
   if(CAD.ok&&cadSauteH(now))return; // (2026-10-14, passe perf mobile) LA CADENCE STABLE : cette image d'écran se saute, sans RIEN toucher — voir CAD — (2026-11-17, lot lenteur) par l'horloge du calage (cadSauteH, cadence.js)
   if((CAD.ok||PFR_ON)&&hcSaute(now))return; /* (2026-10-24) le téléphone au frais aussi (voir PFR_ON) */ /* (2026-10-23, audit mobile) hors course (accueil, garage) : 30 i/s sur les vieux paliers — voir HC */
@@ -103721,7 +103760,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
     }}catch(e2){console.error('loop secours',e2);}}
     /* (2026-11-08, GP-11) la PAUSE ne laisse pas la caisse éteinte : le clignotement du bouclier de la seconde chance (chanceTick, dans la porte de simulation) se figeait sur une image sans caisse */
     if(paused&&started&&!gameOver&&mode!=='boom'&&CHANCE.inv>0&&!RESU.actif&&!carGroup.visible)carGroup.visible=true;
-    if(MULTI.on&&MULTI._tour){MULTI._imgLoop=performance.now();MULTI._nLoop=(MULTI._nLoop|0)+1;try{MULTI.image();}catch(e){loopWarnN('multi image',e);}} /* (2026-12-13, optimisation multi mobile) LES AUTRES AU RYTHME DES IMAGES DESSINÉES : MULTI.image (poses, traînées, chocs, sons) part ici, une fois par image calculée et AVANT la ligne de départ et le rendu — voir MULTI._rAF (multi/multi-coeur.js) */
+    if(MULTI.on&&MULTI._tour){MULTI._imgLoop=performance.now();MULTI._nLoop=(MULTI._nLoop|0)+1;try{MULTI.image(now);}catch(e){loopWarnN('multi image',e);}} /* (2026-12-13, optimisation multi mobile) LES AUTRES AU RYTHME DES IMAGES DESSINÉES : MULTI.image (poses, traînées, chocs, sons) part ici, une fois par image calculée et AVANT la ligne de départ et le rendu — voir MULTI._rAF (multi/multi-coeur.js) */
     if(MULTI.on&&MULTI.D&&MULTI.D.actif)try{MULTI.D.image(dt,t);}catch(e){loopWarnN('multi depart',e);} /* (2026-12-12, LE MULTIJOUEUR) LA LIGNE DE DÉPART (multi/multi-depart.js) : la grille, les plans, les feux, en pause comme en course */
   if(MG.on)mgSt('b6 vitrine, garage, chat');// ciel : dôme, soleil « 1.61 », lueur d'horizon et rayons crépusculaires suivent la caméra
   try{vhdBascule((!garageOn||(!!gEl&&!gEl.classList.contains('quiet')&&!GAR.go))&&(!started||(gameOver&&!!PAL.b('vhdMort',1)&&!PCM_ON)||MENUV.retour)&&!(typeof stallOn!=='undefined'&&stallOn));}catch(e){loopWarnN('vitrine HD',e);} // (2026-09-28) l'ACCUEIL en haute définition — tant que la vitrine tourne (voir VHD) — (2026-10-10, Léo : « assure-toi que la voiture soit de bonne qualité dans le menu ciel et tout ») depuis le 30/09 l'accueil EST le garage (mode menu, le ciel) : `!garageOn` éteignait la HD sur tout l'accueil et le garage — mesuré : DPR 1, ombre 1024, aniso 4, la qualité de course. Allumée désormais au menu et à l'atelier, hors course (ni le garage « quiet » du départ rapide, ni l'envol GAR.go)
@@ -103899,6 +103938,7 @@ if(MG.on)mgTs(6); /* (2026-11-15, lot GELS) le mouchard : début de la tranche 6
   if(mortS9){}else
   if(PCV.fen&&PORTV.att&&!PCV.copie){}else // (2026-10-17, 3e tour) l'image d'attente du passage : l'écran est COUVERT par la fenêtre recopiée — on ne dessine pas l'ancien monde pour rien
   if(((started&&!gameOver)||(MULTI.on&&MULTI.camSpect(dt)))?lierPassesCourse():lierPassesPretes()){ /* (2026-12-14, LE GUICHET DE LA PUCE) en course aussi, au téléphone : une passe qui se lie ne fige plus le fil, l'image d'avant reste (lierPassesCourse, interface/vignette-moteur.js ; vrai tout de suite ailleurs) */ /* (2026-12-12) MULTI.camSpect : éliminé, on regarde la course (multi/multi-coeur.js) ; faux en solo */ /* (2026-10-27) LA LIAISON EN ARRIÈRE-PLAN : hors course, tant qu'une passe de l'image se lie, l'image d'avant reste (voir interface/vignette-moteur.js) */
+  if(MULTI.on&&gameOver&&MULTI.spect&&MULTI.D&&MULTI.D.actif)try{MULTI.D.etiquettes();}catch(e){} /* (2026-12-15) les noms des autres en spectateur, sur la caméra de CETTE image (MULTI.camSpect vient de la poser) */
   if(POST_ON&&composer)try{if(MG.on)mgSt('rendu composer');composer.render();if(VGL.act)ventGlRendu();}catch(e){loopWarnN('rendu',e);} // ACES + bloom — (14/12, ventleger) puis le vent, dans l'image tonée (gameplay/boost-depart.js)
   else try{if(MG.on)mgSt('rendu direct');renderer.render(scene,camera);}catch(e){loopWarnN('rendu (repli)',e);}
   flushTot(); /* (2026-11-18, lot flushtot) l'image part à la puce tout de suite, pas à la fin du rappel — voir moteur/flushtot.js ; ?sans=flushtot = comme avant */
@@ -104042,7 +104082,7 @@ const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
   if(BALADE||SIMU_JEU)T9(hide,80); // (atelier des nuages) droit à l'écran titre, sans l'intro ni son clic — (2026-10-12) le simulateur aussi
   // ---- SOUND DESIGN « 1.61 » : tout est accordé sur le NOMBRE D'OR φ=1,618 ----
   // Échelle inouïe (intervalles de φ : ni octaves ni quintes — le son littéral de 1.61),
-  // compteuse à billets en guise de riser, sub qui bat à 0,618 Hz, jackpot de pièces à la fission.
+  // compteuse à billets en guise de riser, sub qui bat à 0,618 Hz, cascade de pièces à la fission.
   /* (2026-10-07, Sacha : « pour l'animation 1.61 au début, il n'y a plus le son ») : la composition REVIENT — Léo l'avait coupée la nuit du
      6/10 (c135414, « plus aucune musique avant le ciel »). La musique du LOBBY, elle, part toujours avec le ciel (hide) ; ici, c'est
      le sound design de l'intro, qui s'éteint en fondu quand le voile s'ouvre. false = l'intro muette de Léo. */
@@ -104152,7 +104192,7 @@ const INTRO_NEUVE=!/[?&]intro=ancien\b/.test(location.search);
     tone(128,42,2.65,.8,.22);
     puffN(2.65,.9,.38,'lowpass',3800,140,1);
     for(let k=0;k<5;k++)tone(phi(k)*2,phi(k)*1.94,2.65,2.1-k*.22,.07,k%2?'triangle':'sine',(k-2)*.3);
-    // 8) JACKPOT : pluie de pièces qui descend l'échelle d'or (dense → clairsemée)
+    // 8) LA CASCADE : pluie de pièces qui descend l'échelle d'or (dense → clairsemée)
     for(let i=0;i<26;i++){
       const t=2.72+Math.pow(i/26,1.35)*1.5;
       const f=phi(6-Math.floor(i/5))*(1+(Math.random()-.5)*.06);
@@ -105520,6 +105560,7 @@ const FILMW=(function(){
     /* (2026-11-02 nuit, Léo : « la musique commence trop tôt et se coupe direct, puis une autre démarre au ciel » puis « elle ne se lance qu'en fondu à partir du moment où le menu ciel a chargé ») la musique ne part plus pendant « PRESENTS » :
        là, seuls les morceaux en fichiers pouvaient partir, les autres étaient mis en attente (pbjLobby, `fixes`) puis un autre partait à l'accueil. Elle part UNE fois, au ciel (`reveler`), avec le fondu du lobby (4 s) et la montée d'INTROSON. */
     if(!INTRO_AP)setTimeout(function(){try{ouvrir();}catch(e){}window.__introCouvre=false;},950); /* (2026-11-08, Sacha : « surtout l'explosion de la planète ») le jeu ne reprend la main (ni son réveil, ni le garage) qu'APRÈS l'explosion (0,7 s) : avant, il se remettait à dessiner à 150 ms, en plein dedans */
+    else if(!ouvert)setTimeout(function(){if(!fini)try{ouvrir();}catch(e){}},950); /* (2026-12-14, CHARGE_ORDI) le son du jeu n'a pas pu naître avant le film (aucun clic) : après l'explosion, comme avant */
     ouvreQuandPret();
   }
   /* (2026-11-02, Léo : « ça saccade ») LE VOILE S'OUVRE QUAND LE JEU EST CALME. Mesuré sur son Mac (Safari, cadre 1226 × 566) : de l'appui à +10 s, le ciel se construit sous le voile par images de 0,2 à 1,3 s, puis ~20 i/s ;
@@ -105681,7 +105722,7 @@ const FILMW=(function(){
     try{irPret();const b0=performance.now(),A=new OfflineAudioContext(2,4800,48000),r=construitSon(A,0,A.destination);r.suite();r.acte3();dSon=Math.min(.6,Math.max(.12,(performance.now()-b0)/1000*.8));}catch(e){} /* (la 1re construction est la plus lente : la marge en tient compte) */
     if(!chauffeOk&&!chauffeEnCours){chauffeEnCours=true;bouleChauffe(function(){chauffeOk=true;});}else if(!chauffeEnCours)chauffeOk=true;
     if(INTRO_AP){ /* (2026-11-08) ce que le film paierait à son départ se paie ICI, sous le serpent : le contexte audio (créé d'avance), le coup de l'appui (rendu hors ligne) */
-      try{if(!preAC&&!SANS_SON&&SND.sfx&&VOL.sfx>0)preAC=crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){preAC=null;}
+      try{if(!preAC&&!SANS_SON&&SND.sfx&&VOL.sfx>0&&!(CHARGE_ORDI&&sansGesteSon()))preAC=crea('AudioContext',function(){return new (window.AudioContext||window.webkitAudioContext)();});}catch(e){preAC=null;}
       try{bumPrerend();}catch(e){BUM.err=true;}
     }
   }
@@ -105758,7 +105799,7 @@ const FILMW=(function(){
      `introPrete` rend le nom de ce qui manque (« » si tout est prêt) : la chauffe de l'intro (`chauffeOk` : son, boule, de main), les étapes du chargement, la liaison des programmes, la chauffe du menu (moteurs, scène entière, tôles des voitures),
      le départ d'avance, la file des photos, le coup de l'appui pré-rendu. Plafond : 30 s (une chauffe qui ne finit jamais ne retient pas le joueur : la boîte noire dit ce qui manquait). Les lignes de la boîte noire : « chargement | mode N · prêt en … »,
      « attente | … » toutes les 5 s, « intro | … ». Le film part ensuite par `essaiAuto` (donc `pageCalme`, de main). */
-  const INTRO_PLAFOND=30000;
+  const INTRO_PLAFOND=CHARGE_ORDI?20000:30000; /* (2026-12-14) l'ordinateur : 20 s — un PC lent ne reste pas plus longtemps devant le serpent ; ce qui manque se finit au menu, comme avant */
   /* ===== LE PREMIER LANCEMENT SANS FILM (2026-12-14, demarrage-iphone-fable, lot 4 — à l'essai, ÉTEINT par défaut) =====
      Au tout premier lancement (cache de la puce vide), le joueur attend d'abord le paquet « menu » sous le serpent (19 s au banc à 350 ms par programme), PUIS le film écrit sa boule
      (BOULE_PRET_T, ~7 s) et attend son toucher. `?premier=fondu` : quand la puce est lente (même le programme le plus vite rendu a pris au moins PREMIER_MS ms : GUI.msMin, rendu/guichet-puce.js), le film ne passe pas — le voile
@@ -105774,7 +105815,7 @@ const FILMW=(function(){
       if(!(FROID.on&&!FROID.fini)&&(LIER.dem!==2||(PAQ.on?!paqFilmPret():(LIER.X&&!lierPret()))))return 'lier'; /* (2026-12-16, lot H) au téléphone : l'indispensable du paquet « menu » suffit (paqFilmPret, interface/vignette-moteur.js) ; `?sans=filmtot` : tout le paquet, comme avant */ /* (2026-12-14, LES PAQUETS) au téléphone : le paquet « menu » lié ET dessiné en entier (deux vraies images complètes) */ /* (2026-12-10, LE FILM LIE LE RESTE, vignette-moteur.js) à froid : la 1re image liée suffit, la puce lie le reste pendant le film */
       if(!PAQ.on&&!(engChaudI>ENGINE_TIERS.length&&(CHAUFFE_R.fait||FROID.lance)))return 'chauffe'; /* (2026-12-14, LES PAQUETS, interface/vignette-moteur.js) au téléphone : la chauffe se fait au menu ; le film n'attend que le paquet « menu » (« lier », au-dessus) */ /* à froid : tout LANCÉ (FROID.lance) ; la scène entière passe par la puce au menu */
       if(CHAUFFE_R.ap>=0)return 'tôles';
-      if(froidVif())return 'moteur-vif'; /* à froid : le second contexte (liaison synchrone) finit sous le serpent */
+      if(froidVif()||ordiVif())return 'moteur-vif'; /* à froid : le second contexte (liaison synchrone) finit sous le serpent */
       if(!FILM_CH&&PREB.on&&PREB.W&&PREB.dep&&!PREB.fait)return 'depart-avance'; /* (2026-11-15, LE FILM CHARGE LE RESTE) en route : le film le finit lui-même, par tranches (filmTranche) ; pas encore commencé : toujours attendu ici (son début est un bloc) */
       if(FILM_CH&&filmPasLong())return 'depart-avance'; /* (2026-11-16, 3e passe) le pas long connu du départ d'avance se fait encore sous le serpent (voir filmPasLong) */
       if(DENSE.ok&&PREB.on&&!PREB.W&&!PREB.fait&&PREB.echecs<3){const c9=prebDepCible();if(c9&&c9.t!==PREB.non)return 'depart-avance';} /* (2026-11-13, LE CHARGEMENT DENSE) les tôles n'attendent plus le départ d'avance : c'est le film qui l'attend (avant, il partait après les tôles, donc après lui) */
@@ -105891,7 +105932,7 @@ const FILMW=(function(){
   }
   function introPartir(manque){
     if(lance||fini||pretIntro)return;pretIntro=true;try{froidFilm();}catch(e){} /* (2026-12-10, LE FILM LIE LE RESTE) à froid : ce que la puce doit encore lier pendant le film (la dernière question qu'on lui pose avant le menu) */try{paqFilmPart();}catch(e){}window.__ccFilmPart=true;introNote(manque);try{guichetNoteProg('prêt');}catch(e){} /* (2026-12-15, lot C) la ligne « programmes » : nés, envoyés, en file, par demandeur (rendu/guichet-puce.js) */ /* (2026-11-13) __ccFilmPart : le chargement dense s'arrête (voir DENSE) */
-    try{ouvrir();}catch(e){} /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
+    if(CHARGE_ORDI&&sansGesteSon()){try{gomAvance(48000);}catch(e){}}else try{ouvrir();}catch(e){} /* (2026-12-14) sur l'ordinateur, personne n'a encore cliqué : le son attend le clic sur la boule (tapBoule), sinon Chrome le fait naître endormi et l'écrit dans la console */ /* le son du jeu (initAudio) se prépare ICI, sous le serpent : plus au toucher */
     if(FILM_CH&&FILM_BANQUE){try{if(window.CCSON&&window.CCSON.filmDebut)FC.banque=window.CCSON.filmDebut()?1:0;}catch(e){}} /* (2026-11-15, LE FILM CHARGE LE RESTE) la 2e banque de sons : son fichier est LU ici (l'arrêt d'avant-film, sous le serpent : rien d'autre ne travaille), le film n'aura qu'à relever ses sons, par tranches */
     /* LE JEU SE TAIT UN INSTANT AVANT LE FILM : sa boucle (donc ses rendus 3D, mis en file au processeur graphique) s'arrête INTRO_DRAIN ms avant que le film ne dessine sa 1re image — mesuré sur le Mac ×4 :
        400-500 ms d'intervalle entre la 1re et la 2e image du film (rendu d'avant : 3 ms ; sans le son : le même), le temps que la file graphique se vide. `?introdrain=0` = sans cet arrêt. */
@@ -107279,7 +107320,7 @@ try{if(window.POUCE_JEU&&POUCE_JEU.joue())POUCE_JEU.fin(true);}catch(e){} /* (20
   // `__mGo` — le garage envoie en BOUTIQUE au lever de son voile ; `__panBascule` — la touche P passe par le VRAI panneau
   // (la pause nue figeait le jeu sans rien à l'écran — #msg est masqué en coque — et P relançait la course SOUS le panneau).
   window.__mGo=function(id){if(mScr[id])mGo(id);};
-  window.__mFill=function(){mFill();}; // (2026-10-18, débogage) TROISIÈME PORTE : la machine à sous rafraîchit l'écran de fin (le COMPTE après un gain)
+  window.__mFill=function(){mFill();}; // (2026-10-18, débogage) TROISIÈME PORTE : la machine du FINAL SPIN rafraîchit l'écran de fin (le COMPTE après un gain)
   window.__panBascule=function(){
     const md=$t('modale');if(md&&md.classList.contains('on'))return; // une fenêtre ouverte (RECOMMENCER ?, QUITTER ?) garde la main
     if(window.__setPause)return; // (2026-10-14, charte 6) les réglages complets sont ouverts par-dessus la pause : P ne reprend pas la course dessous
@@ -108149,6 +108190,26 @@ MULTI.couleurHabit=function(v,h){
 
 /* ----- l'heure commune et le lien ----- */
 MULTI.heure=function(){ return Date.now()+MULTI.decalage; };
+/* ===== L'HEURE DE L'IMAGE (2026-12-15, Sacha : « les rendus des joueurs sont beaucoup trop saccadés, leur nom, leur voiture, leur petit carré ») =====
+   CAUSE 1 des saccades : les autres étaient posés à MULTI.heure(), lue au moment où le code passe dans l'image — tantôt tôt, tantôt tard selon la charge
+   (2 à 10 ms d'écart d'une image à l'autre au téléphone), alors que MA caisse et la caméra avancent d'un pas d'image régulier. À 200 km/h, 5 ms = 28 cm :
+   chaque rival tremblait d'avant en arrière par rapport à la caméra. Et chaque « pong » recalait l'horloge d'un coup (quelques ms : un sursaut de tous).
+   MAINTENANT : l'heure de l'image = l'horodatage de l'image d'écran (celui de requestAnimationFrame, régulier) + l'écart entre les deux horloges, qui glisse
+   en douceur (1,5 /s) vers sa valeur au lieu de sauter ; jamais en arrière. Elle date aussi les poses que J'envoie : chez les autres, l'écart entre deux
+   poses colle à la distance parcourue (vitesse estimée juste). `?sans=heureimage` = comme avant. */
+const MUO_HIMG=!/[?&]sans=[^&]*heureimage/.test(location.search);
+const MUO_GIGUE=Math.min(1000,+((/[?&]gigue=(\d+)/.exec(location.search)||[])[1]||0)); /* (bancs) voir w.onmessage */
+MULTI._hOff=null; MULTI._hOffA=0; MULTI._hDer=0;
+MULTI.heureImage=function(nr){
+  if(!MUO_HIMG)return MULTI.heure();
+  const p=performance.now(), cible=Date.now()+MULTI.decalage-p;
+  if(!(nr>0)||nr>p+40||nr<p-250)nr=p; /* hors d'une image de la boucle (le filet, un banc) : maintenant */
+  const dt=MULTI._hOffA?Math.min(.25,Math.max(0,(p-MULTI._hOffA)/1000)):0; MULTI._hOffA=p;
+  if(MULTI._hOff==null||Math.abs(cible-MULTI._hOff)>250)MULTI._hOff=cible; /* une vraie remise à l'heure (reprise, 1er pong) : d'un coup */
+  else MULTI._hOff+=(cible-MULTI._hOff)*Math.min(1,dt*1.5);
+  let t=nr+MULTI._hOff; if(t<MULTI._hDer&&MULTI._hDer-t<250)t=MULTI._hDer; MULTI._hDer=t;
+  return t;
+};
 /* la page vient-elle d'ailleurs que du serveur de salles ? (la page publique de Vercel, l'app) : c'est elle qui a besoin de l'adresse fixe */
 MULTI.pagePublique=function(){ let app=false; try{ app=!!EN_APP; }catch(e){} return app||/\.vercel\.app$/.test(location.hostname)||/[?&]pagepublique=1\b/.test(location.search); }; /* ?pagepublique=1 (banc) : cette page se comporte comme la page publique (adresse fixe, sonde du serveur) */
 MULTI.adresse=function(){
@@ -108183,7 +108244,10 @@ MULTI.connecter=function(url){
     if(MULTI._reprise&&MULTI.moi)w.send(JSON.stringify({t:'reprendre',code:MULTI.moi.code,jeton:MULTI.moi.jeton}));
     const f=MULTI._file; MULTI._file=[]; for(const o of f)w.send(JSON.stringify(o));
   };
-  w.onmessage=function(ev){ MULTI._recuA=Date.now(); let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(m&&typeof m.t==='string')MULTI.recu(m); };
+  w.onmessage=function(ev){ MULTI._recuA=Date.now(); let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(!(m&&typeof m.t==='string'))return;
+    /* (2026-12-15, banc des saccades) `?gigue=120` : chaque paquet de poses arrive avec 0 à 120 ms de retard tiré au hasard (le réseau d'un téléphone en 4G) ; l'ordre peut changer, comme en vrai */
+    if(MUO_GIGUE>0&&m.t==='etats'){ setTimeout(function(){ MULTI.recu(m); },Math.random()*MUO_GIGUE); return; }
+    MULTI.recu(m); };
   w.onerror=function(){};
   w.onclose=function(){ MULTI.perteLien(w,1500); };
 };
@@ -108430,11 +108494,11 @@ MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses
    téléportation). Un écart de plus de SAUT m (portail, chute, réapparition) n'est pas lissé. Sans état neuf, on prolonge PROLONGE ms au plus, puis la caisse
    s'arrête au bout de sa trajectoire. `?present=0` rend l'affichage d'avant (pour comparer). Mesuré par tests/clients-reels.cjs (« M22 »). */
 MULTI.PRESENT=!/[?&]present=0/.test(location.search);
-MULTI.PROLONGE=300;        /* ms : au plus ce temps de trajectoire prolongée au-delà du dernier état reçu */
-MULTI.LISSE=60;            /* ms : l'écart entre deux trajectoires successives fond à ce rythme (exponentielle). Rejoué hors ligne le 12/12 (60, 110, 200) : 60 garde la caisse fluide et perd le moins de justesse */
+MULTI.PROLONGE=450;        /* ms : au plus ce temps de trajectoire prolongée au-delà du dernier état reçu — (2026-12-15, saccades) 300 → 450 : une pose en retard (4G, le faux lag des bots : 0,2 à 0,45 s) ne fige plus la caisse puis ne la fait plus bondir */
+MULTI.LISSE=120;           /* ms : l'écart entre deux trajectoires successives fond à ce rythme (exponentielle). Rejoué hors ligne le 12/12 (60, 110, 200) : 60 perdait le moins de justesse — (2026-12-15, Sacha : « beaucoup trop saccadés ») 60 → 120 : à 60 la correction de chaque pose (15 par seconde) tenait en 1 ou 2 images, un à-coup à chaque fois */
 MULTI.ECART_MAX=/[?&]ecartbots=0\b/.test(location.search)?0:2.3; /* m : de combien un bot s'écarte au plus de sa ligne enregistrée pour ne pas rouler dans un autre (0 : coupé, ?ecartbots=0) */
-MULTI.LISSE_ROT=60;        /* ms : l'orientation montrée rejoint celle visée à ce rythme */
-MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre */
+MULTI.LISSE_ROT=90;        /* ms : l'orientation montrée rejoint celle visée à ce rythme — (2026-12-15) 60 → 90, même raison */
+MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre — (2026-12-15) au moins, ou 0,2 s de sa vitesse (à 200 km/h, 11 m : un retard de pose n'est plus un saut) */
 MULTI.VMAX=250;            /* m/s : une « vitesse » plus grande entre deux états est un saut (portail, réapparition), pas un mouvement — au moins ; le seuil monte avec la vitesse annoncée (B14) */
 MULTI.VMAX_HAUT=1500;      /* m/s : jamais au-delà (une réapparition fait des milliers de m/s) */
 /* ===== LE PRÉSENT SANS SAUT (13/12/2026, opti-present-sauts : « des écarts de pointe de 8 à 75 m entre le rival affiché et sa vraie trace ») =====
@@ -108445,6 +108509,7 @@ MULTI.VMAX_HAUT=1500;      /* m/s : jamais au-delà (une réapparition fait des 
    est un saut : la caisse est recalée net à sa nouvelle place, sans prolongation jusqu'à la pose suivante ; en chute, la prolongation s'arrête à PROLONGE_CHUTE.
    `?sans=presentsur` : comme avant. */
 const MUO_PSUR=!/[?&]sans=[^&]*presentsur/.test(location.search);
+const MUO_V2=!/[?&]sans=[^&]*vitesse2/.test(location.search); /* (2026-12-15) la vitesse sur deux intervalles et le saut à la vitesse ; `?sans=vitesse2` = comme avant */
 MULTI.PROLONGE_CHUTE=120;  /* ms : au plus ce temps de prolongation pour une caisse en chute (la pose suivante arrive en 67 ms) */
 MULTI.montrer=function(t){
   if(!MULTI.PRESENT)return MULTI.montrerPasse(t);
@@ -108469,6 +108534,12 @@ MULTI.montrer=function(t){
           let saut9=vx*vx+vy*vy+vz*vz>vl9*vl9;
           if(!saut9&&MUO_PSUR&&!e[10]&&!P.e[10]){ const va9=1.25*Math.max(+e[9]||0,+P.e[9]||0)+20; saut9=vx*vx+vy*vy+vz*vz>va9*va9; } /* (presentsur) au sol, plus vite que la vitesse annoncée : un saut */
           if(saut9){ vx=vy=vz=0; } else k=1/d;
+          /* (2026-12-15, saccades) LA VITESSE SUR DEUX INTERVALLES : la pose d'avant-avant, si elle est de la même piste et sans saut, entre pour moitié
+             (une pose datée un peu tôt ou un peu tard donnait une vitesse fausse de 5 à 10 %, prolongée jusqu'à la pose suivante : un à-coup à chaque pose) */
+          const P2=MUO_V2&&!saut9&&n>2?B[n-3]:null,d2=P2?(L.ts-P2.ts)/1000:0;
+          if(P2&&P2.e[0]===e[0]&&!e[10]&&!P2.e[10]&&d2>d+.02&&d2<.45){
+            const wx=(e[2]-P2.e[2])/d2,wy=(e[3]-P2.e[3])/d2,wz=(e[4]-P2.e[4])/d2,va9=1.25*Math.max(+e[9]||0,+P2.e[9]||0)+20;
+            if(wx*wx+wy*wy+wz*wz<=va9*va9){ vx=(vx+wx)*.5; vy=(vy+wy)*.5; vz=(vz+wz)*.5; } }
         }
         let nv;
         if(MUO_ALLOC){ /* (13/12, petites pistes multi : allocmulti) deux trajectoires par rivale, en alternance : l'ancienne reste lisible pour la continuité */
@@ -108494,7 +108565,7 @@ MULTI.montrer=function(t){
           const h0=MULTI.prolonge(A.traj,t),h1=MULTI.prolonge(nv,t);
           const ex=MULTI.trajP(A.traj,h0,0)+A.err[0]-MULTI.trajP(nv,h1,0),ey=MULTI.trajP(A.traj,h0,1)+A.err[1]-MULTI.trajP(nv,h1,1),ez=MULTI.trajP(A.traj,h0,2)+A.err[2]-MULTI.trajP(nv,h1,2); /* trajP : tout droit sans accélération (R.a nul), comme avant */
           if(MULTI._rel&&MULTI._rel.e.length<4000)MULTI._rel.e.push([id,Math.round(t),nv.ts,ex,ey,ez,nv.vx,nv.vy,nv.vz,A.traj.vx,A.traj.vy,A.traj.vz,P?L.ts-P.ts:0,nv.k?1:0,+e[9]||0]); /* (bots-saccades) l'écart à chaque pose neuve */
-          if(ex*ex+ey*ey+ez*ez<MULTI.SAUT*MULTI.SAUT){ A.err[0]=ex; A.err[1]=ey; A.err[2]=ez; } else{ A.err[0]=A.err[1]=A.err[2]=0; A.qOk=false; }
+          const sj9=MUO_V2?Math.max(MULTI.SAUT,.2*Math.sqrt(nv.vx*nv.vx+nv.vy*nv.vy+nv.vz*nv.vz)):MULTI.SAUT; if(ex*ex+ey*ey+ez*ez<sj9*sj9){ A.err[0]=ex; A.err[1]=ey; A.err[2]=ez; } else{ A.err[0]=A.err[1]=A.err[2]=0; A.qOk=false; }
         }else{ if(MUO_ALLOC&&A.err){ A.err[0]=A.err[1]=A.err[2]=0; } else A.err=[0,0,0]; A.qOk=false; }
         A.traj=nv; A.trajTs=L.ts;
       }
@@ -108600,19 +108671,19 @@ MULTI.montrerPasse=function(t){
    au plus 1 ms par image ; un recalage de plus de 250 ms est pris d'un coup). Seulement quand la boucle du jeu appelle (le filet garde l'heure brute).
    L'heure des poses ENVOYÉES ne change pas. Deux autres morceaux, dans MULTI.montrer : la trajectoire prolongée avec l'accélération des trois dernières
    poses (`?sans=botsacc` la retire seule), et la borne de prolongation en vol comptée depuis l'arrivée de la pose. Mesures : passation/BOTS-SACCADES.md.
-   `?sans=botslisses` : tout comme avant. */
-const MUO_ATTER=!/[?&]sans=[^&]*botsatterrit/.test(location.search),MUO_LISSES=!/[?&]sans=[^&]*botslisses/.test(location.search),MUO_BACC=MUO_LISSES&&!/[?&]sans=[^&]*botsacc/.test(location.search); /* sous-interrupteur : `?sans=botsacc` = sans l'accélération (le reste de botslisses gardé) */
-MULTI.heureImage=function(t){
-  if(!MUO_LISSES||!(last>0)||performance.now()-(MULTI._imgLoop||0)>20){ MULTI._ecI=null; return t; }
-  const ec=t-last;
-  if(MULTI._ecI==null||Math.abs(ec-MULTI._ecI)>250)MULTI._ecI=ec;
-  else MULTI._ecI+=Math.max(-1,Math.min(1,(ec-MULTI._ecI)*.08));
-  return last+MULTI._ecI;
-};
+   `?sans=botslisses` : tout comme avant.
+   ⚠ (FUSION avec main, 16/12) main a fait de son côté « L'HEURE DE L'IMAGE » (MULTI.heureImage(nr), plus haut, 15/12, en ligne) : la même idée (l'heure rAF
+   de l'image + un écart lissé), qui date AUSSI les poses envoyées. C'est elle qui est gardée ; l'heure lissée de botslisses (1 ms par image au plus) est retirée
+   (deux fonctions du même nom, l'une écrasait l'autre). `?sans=heureimage` coupe celle de main. Et main estime la vitesse sur deux intervalles (MUO_V2) :
+   l'accélération de botslisses se calcule sur la vitesse du DERNIER intervalle — les deux ensemble se contredisent (la moyenne de main recule la vitesse
+   d'un demi-intervalle, l'accélération la prolongeait jusqu'à la pose). Par défaut, MUO_V2 pilote la vitesse et l'accélération est éteinte ;
+   `?sans=vitesse2` rend la vitesse d'un intervalle ET l'accélération (botsacc). La borne de vol depuis l'arrivée (botslisses) et « pas sous la route »
+   (botsatterrit) restent allumées : elles ne touchent pas à la vitesse. */
+const MUO_ATTER=!/[?&]sans=[^&]*botsatterrit/.test(location.search),MUO_LISSES=!/[?&]sans=[^&]*botslisses/.test(location.search),MUO_BACC=MUO_LISSES&&!MUO_V2&&!/[?&]sans=[^&]*botsacc/.test(location.search); /* sous-interrupteur : `?sans=botsacc` = sans l'accélération (le reste de botslisses gardé) — (fusion 16/12) seulement avec `?sans=vitesse2` : voir plus haut */
 const MU_CHARGE_PRET=GUI.on&&!/[?&]sans=[^&]*chargepret/.test(location.search);
-MULTI.image=function(){
+MULTI.image=function(nr){
   if(!MULTI.on)return;
-  const t=MULTI.heure();
+  const t=MULTI.heure(), tI=MULTI.heureImage(nr); /* (2026-12-15) tI : l'heure de l'image (voir L'HEURE DE L'IMAGE) — les poses envoyées et les autres montrés */
   if(MULTI._aCharger){ const n9=Date.now(); MULTI._fluide=(MULTI._imgA&&n9-MULTI._imgA<100)?MULTI._fluide+1:0; MULTI._imgA=n9;
     /* (2026-12-14, demarrage-iphone-fable, lot 6 — audit P10 : « 9 à 20 s figées après le lancement ; la partie est déjà commencée pour les autres ») au téléphone, « chargé » attend AUSSI que
        plus aucun programme demandé par les images de la course ne soit en attente au guichet (lierPretRang(0)) : le décompte ne part pas sur une course dont la moitié des objets n'est pas
@@ -108628,12 +108699,12 @@ MULTI.image=function(){
   }
   /* −8 ms : à 30 images/s (téléphone au frais), deux images font 66,7 ms tout juste ; sans cette marge une image sur deux ratait le seuil
      et la pose ne partait que 10 fois par seconde au lieu de 15 */
-  if(!MULTI._mortDite&&!MULTI._retenue&&t-MULTI._envoiA>=1000/MULTI.HZ-8){
-    MULTI._envoiA=t; if(MUO_ALLOC){ const o9=MULTI._etatO||(MULTI._etatO={t:'etat',ts:0,e:new Array(12)}); o9.ts=Math.round(t); MULTI.pose(o9.e); MULTI.dire(o9); } else MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); /* l'état envoyé est réutilisé (dire l'écrit tout de suite, ne garde jamais un 'etat') */ MULTI.mes.envoyes++;
+  if(!MULTI._mortDite&&!MULTI._retenue&&tI-MULTI._envoiA>=1000/MULTI.HZ-8){
+    MULTI._envoiA=tI; if(MUO_ALLOC){ const o9=MULTI._etatO||(MULTI._etatO={t:'etat',ts:0,e:new Array(12)}); o9.ts=Math.round(tI); MULTI.pose(o9.e); MULTI.dire(o9); } else MULTI.dire({t:'etat',ts:Math.round(tI),e:MULTI.pose()}); /* l'état envoyé est réutilisé (dire l'écrit tout de suite, ne garde jamais un 'etat') */ MULTI.mes.envoyes++;
   }
-  MULTI._tA=MULTI.heureImage(t); MULTI.montrer(MULTI._tA);
+  MULTI._tA=tI; MULTI.montrer(tI); /* (fusion 16/12) MULTI._tA : l'heure de l'image, relue par les chocs (multi-chocs.js) et le relevé */
   if(MULTI._rel&&MULTI._rel.l.length<MULTI._rel.n){ const r9=[Math.round(last*10)/10,t,camera.position.x,camera.position.y,camera.position.z]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vu&&A.maille){ r9.push(id,A.maille.position.x,A.maille.position.y,A.maille.position.z); const R9=A.traj,L9=A.tampon[A.tampon.length-1]; if(R9&&MULTI._rel.x.length<40000)MULTI._rel.x.push([MULTI._rel.l.length,id,Math.round(MULTI._tA-R9.ts),R9.cap|0,R9.k?1:0,L9?L9.ts:0,L9&&L9.e[10]?1:0,A.tampon.length,A.maille.quaternion.x,A.maille.quaternion.y,A.maille.quaternion.z,A.maille.quaternion.w]); } } /* x[8..11] : l'orientation montrée (vague 3) */ MULTI._rel.l.push(r9); } /* (14/12, bots-saccades) le relevé image par image : window.dbgBotsTrace */
-  { const dt9=MULTI._imgT?Math.max(0,Math.min(.1,(t-MULTI._imgT)/1000)):0; MULTI._imgT=t; try{ MULTI.aspirer(dt9); }catch(e){} }
+  { const dt9=MULTI._imgT?Math.max(0,Math.min(.1,(tI-MULTI._imgT)/1000)):0; MULTI._imgT=tI; try{ MULTI.aspirer(dt9); }catch(e){} }
 };
 /* ===== PAS DE PAUSE, ET LE SPECTATEUR (2026-12-12, Sacha : « oui » aux règles proposées) =====
    · En course à plusieurs, rien ne s'arrête pour un joueur : le ⏸, Échap et P ouvrent « ABANDONNER ? » (multi-ecrans.js) au lieu de la feuille PAUSE.
@@ -108810,6 +108881,37 @@ window.dbgBotsHabits=function(classe,n){
 /* (14/12/2026, bots-saccades) LE RELEVÉ DES RIVAUX IMAGE PAR IMAGE (banc : outils/multi/banc-bots-saccades.cjs) : dbgBotsTrace(n) arme n images ;
    dbgBotsTrace() rend [[heure rAF de l'image, heure commune, caméra x y z, puis id x y z de chaque rival montré]…] */
 window.dbgBotsTrace=function(n){ if(n>0){ MULTI._rel={n:n,l:[],e:[],x:[]}; return true; } if(n==='e'||n==='x')return MULTI._rel?MULTI._rel[n]:null; return MULTI._rel?MULTI._rel.l:null; };
+/* (2026-12-15, saccades) window.dbgFluide(ms) : pendant ms (6000), à chaque image d'écran, chaque autre caisse (à moins de 250 m) dans l'espace de la caméra et à l'écran, son nom et son point ;
+   rend le « tremblé » = la 2e différence d'une image à l'autre (cm dans l'espace de la caméra, px à l'écran pour les caisses, les noms et les points), médiane et 95e centile, sur
+   ramenée à des images de 16,7 ms (les intervalles d'images varient). Une caisse qui glisse : ~0 ; une qui avance par à-coups : beaucoup.
+   window.dbgLisse({LISSE:60,…}) change les constantes du lissage (bancs) et les rend. */
+window.dbgLisse=function(o){ if(o)for(const k in o)if(/^(LISSE|LISSE_ROT|PROLONGE|SAUT)$/.test(k))MULTI[k]=+o[k]; return {LISSE:MULTI.LISSE,LISSE_ROT:MULTI.LISSE_ROT,PROLONGE:MULTI.PROLONGE,SAUT:MULTI.SAUT}; };
+window.dbgFluide=function(ms){ return new Promise(function(ok){
+  const T=new THREE.Matrix4(),v=new THREE.Vector3(),H={},CH=[],t0=performance.now(); let n=0;
+  let jeu9=-1;
+  const f=function(){ if((window.__imagesJeu|0)===jeu9){ if(performance.now()-t0<(ms||6000))requestAnimationFrame(f); else fin(); return; } jeu9=window.__imagesJeu|0; /* seulement les images que le jeu a vraiment dessinées (au téléphone, une image d'écran sur deux) */
+    camera.updateMatrixWorld(); T.copy(camera.matrixWorldInverse);
+    for(const id in MULTI.autres){ const A=MULTI.autres[id],M=A.maille; if(!M||!M.visible||!M.parent)continue; v.copy(M.position).applyMatrix4(T);
+      const e=MULTI.D&&MULTI.D.etiq&&MULTI.D.etiq[id], lb=e&&e.style.display!=='none'&&e._tx!=null?[e._tx,e._ty]:null, pt=e&&e._p&&e._p.style.display!=='none'&&e._p._tx!=null?[e._p._tx,e._p._ty]:null;
+      const sx=v.clone().applyMatrix4(camera.projectionMatrix), ec=v.z<0?[(sx.x+1)/2*VP.w,(1-sx.y)/2*VP.h]:null; /* la caisse à l'écran (px) */
+      (H[id]=H[id]||[]).push([performance.now(),v.x,v.y,v.z,lb,pt,ec,[M.position.x,M.position.y,M.position.z]]); }
+    CH.push([performance.now(),0,0,0,0,0,0,[camera.position.x,camera.position.y,camera.position.z]]);
+    n++; if(performance.now()-t0<(ms||6000))requestAnimationFrame(f); else fin(); };
+  const fin=function(){ const c=[],l=[],p=[],e9=[],w9=[],cam=[],nb={};
+    /* la 2e différence ramenée à une image de 16,7 ms : (v2 − v1) / Δt × 16,7² — juste même quand les intervalles d'images varient */
+    const acc=function(a,b,d,k,j,dim){ const t1=(b[0]-a[0])/16.7,t2=(d[0]-b[0])/16.7; if(t1<.5||t2<.5||t1>4.5||t2>4.5)return null; let s2=0;
+      for(let q=0;q<dim;q++){ const x0=j==null?a[k+q]:a[j][q],x1=j==null?b[k+q]:b[j][q],x2=j==null?d[k+q]:d[j][q]; const g=((x2-x1)/t2-(x1-x0)/t1)/((t1+t2)/2); s2+=g*g; } return Math.sqrt(s2); };
+    for(const id in H){ const L=H[id]; nb[id]=L.length; if(L.length<20)continue;
+      for(let i=2;i<L.length;i++){ const a=L[i-2],b=L[i-1],d=L[i]; if(Math.hypot(b[1],b[2],b[3])>250)continue;
+        let r=acc(a,b,d,1,null,3); if(r!=null)c.push(100*r);
+        r=acc(a,b,d,0,7,3); if(r!=null)w9.push(100*r);
+        if(a[6]&&b[6]&&d[6]){ r=acc(a,b,d,0,6,2); if(r!=null)e9.push(r); }
+        if(a[4]&&b[4]&&d[4]){ r=acc(a,b,d,0,4,2); if(r!=null)l.push(r); }
+        if(a[5]&&b[5]&&d[5]){ r=acc(a,b,d,0,5,2); if(r!=null)p.push(r); } } }
+    for(let i=2;i<CH.length;i++){ const r=acc(CH[i-2],CH[i-1],CH[i],0,7,3); if(r!=null)cam.push(100*r); }
+    const st=function(a){ if(!a.length)return null; const s=a.slice().sort(function(x,y){ return x-y; }); return {n:a.length,med:+s[s.length>>1].toFixed(2),p95:+s[Math.floor(s.length*.95)].toFixed(2)}; };
+    ok({images:n,suivies:nb,monde_cm:st(w9),camera_cm:st(cam),caisses_cm:st(c),caisses_px:st(e9),noms_px:st(l),points_px:st(p)}); };
+  requestAnimationFrame(f); }); };
 window.dbgMulti=function(){
   if(arguments[0]==='images')return {loop:MULTI._nLoop|0,filet:MULTI._nFilet|0,rappels:MULTI._nRaf|0};
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff&&A.aff.slice()}; }
@@ -109367,7 +109469,10 @@ window.dbgBanc=function(){ return {id:SP.id,lien:SP.ws?SP.ws.readyState:-1,t0:SP
    (2026-12-12 nuit) LE DÉPART SE JOUE À LA NITRO, les figures au double tap : voir D.nitro plus bas (le déroulé ci-dessus dit encore GAZ et F : c'est l'ancienne règle).
    (13/12/2026, pistes SURVIVANT 52-55) après le GO, le jeu dit ce qui s'est passé (TROP TARD, DÉPART NORMAL) ; « AU 3e FEU » a quitté le bouton : au tout début
    (tant qu'aucun bon départ n'a été réussi) le 3e feu clignote en or ; LA SURCHAUFFE : nitro tenue sans lâcher plus de 1,2 s une fois le moteur chaud = départ BON seulement
-   (une tape au 3e feu suffit toujours au PARFAIT, règle de Sacha du 12/12) ; les départs parfaits d'affilée sont comptés (PILOTE.depart, multi-recompenses.js). */
+   (une tape au 3e feu suffit toujours au PARFAIT, règle de Sacha du 12/12) ; les départs parfaits d'affilée sont comptés (PILOTE.depart, multi-recompenses.js).
+   ⚠ (2026-12-15, Sacha : « complètement buggé, recommence… comme Mario Kart ») LA RÈGLE DU DÉPART A ÉTÉ REFAITE : plus de figures sur la grille, plus de
+   surchauffe, le bouton NITRO normal. Ce qui fait foi : la section « LE DÉPART REFAIT, COMME MARIO KART » plus bas (tout ce qui précède sur GAZ, F, figures et seuils
+   de chauffe est de l'histoire). */
 MULTI.nitroBloque=false;
 MULTI.D=(function(){
   const D={actif:false,prete:false,lache:false,tP0:0,appui:0,dep:'',figs:[],stunFin:0,blocFin:0,sStun:0,sb0:3,decor:null,repere:null,places:{},grille:{},
@@ -110034,7 +110139,7 @@ MULTI.D=(function(){
     const fum=allege()?.5:1; G.etat='';
     /* LES FIGURES */
     if(G.figA&&now-G.figA>=1100)G.figA=0;
-    const figOk=avant&&D.prete&&(!t0||(h<t0-1300&&(h<f.L1||f.n<3)));
+    const figOk=D.FIGURES&&avant&&D.prete&&(!t0||(h<t0-1300&&(h<f.L1||f.n<3))); /* (2026-12-15, Sacha : « toutes les voitures qui font des figures, on enlève ça ») */
     if(figOk&&!G.figA&&tp.f!=='jamais'){
       if(!G.figProch)G.figProch=now+(tp.f==='spam'?300+G.rnd()*1200:1800+G.rnd()*5000);
       const gros=!!(D.plan&&D.plan.p.carte!=null&&D.rivaux[D.plan.p.carte]===G.id&&D.plan.u>.08&&D.plan.u<.3);
@@ -110046,13 +110151,13 @@ MULTI.D=(function(){
     /* LA NITRO DU DÉPART : l'heure où il appuie (horloge du serveur), une fois l'heure du GO connue */
     if(!t0)return;
     const L3=f.L1+2000;
-    if(!G.chD)G.chD=tp.d==='parfait'?L3+60+G.chR*280:tp.d==='bon'?L3+800+G.chR*Math.max(300,t0-L3-1300):tp.d==='faux'?f.L1+200+G.chR*1500:-1;
-    const cale=tp.d==='faux'&&h>=L3-100; /* le burnout tenu jusqu'au 3e feu : il cale (la règle du joueur, 0,1 s de grâce) */
+    if(!G.chD)G.chD=tp.d==='parfait'?L3+60+G.chR*600:tp.d==='bon'?L3+1000+G.chR*Math.max(300,t0-L3-1300):tp.d==='faux'?f.L1-600+G.chR*2300:-1; /* (2026-12-15) parfait : pendant le 3e feu ; bon : au 4e, au 5e ou dans l'attente ; faux : avant le 3e, tenu */
+    const cale=tp.d==='faux'&&h>=t0; /* (2026-12-15, la règle du joueur refaite comme Mario Kart) le burnout tenu jusqu'au 3e feu gronde jusqu'au vert, puis il cale */
     let cab=0;
-    if(G.chD>0&&h>=G.chD&&!cale){ const ch=tp.d==='faux'?.75:borne((h-G.chD)/(D.CHAUFFE_S*1000));
+    if(G.chD>0&&h>=G.chD&&!cale){ const ch=borne((h-G.chD)/(D.CHAUFFE_S*1000)); /* (2026-12-15) le faux départ gronde comme les autres : il ne se voit qu'au vert */
       cab=(.02+.035*ch)+Math.sin(now*.041+G.ib)*(.006+.012*ch);
       M.position.addScaledVector(CA.b,Math.sin(now*.083+G.ib*1.7)*.035*ch);
-      if(Math.random()<dt*(3+8*ch)*fum)fumer(G.p,G.q,tp.d==='faux'); G.etat=tp.d==='faux'?'burnout':'chauffe'; }
+      if(Math.random()<dt*(3+8*ch)*fum)fumer(G.p,G.q,false); G.etat=tp.d==='faux'?'burnout':'chauffe'; }
     if(cale){ const t=now/1000+G.ib*.37;
       M.position.addScaledVector(CA.b,Math.sin(t*13)*.45); q1.setFromAxisAngle(CA.n,Math.sin(t*9.5)*.16); M.quaternion.premultiply(q1); cab=Math.sin(t*23)*.025;
       if(Math.random()<dt*12*fum)fumer(G.p,G.q,true); G.etat='cale'; }
@@ -110080,7 +110185,7 @@ MULTI.D=(function(){
     try{ plaInit(); }catch(e){} /* (12/12 nuit) la pluie d'argent du GO (D.pluieBillets) bâtie pendant la grille : ses textures et ses shaders ne se paient pas au GO */
     const ordre=(MULTI.course.ordre||[]).slice(0,8), moi=MULTI.moi&&MULTI.moi.id, S=MULTI.salle;
     if(S&&S.joueurs)D.nommer(S.joueurs);
-    D.actif=true; D.surchauffe=false; D.chaudTenu=0; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
+    D.actif=true; D.grille9=false; D.appuiFeu=0; D.prete=false; D.lache=false; D.appui=0; D.dep=''; D.figs=[]; D.fig=null; D.stunFin=D.blocFin=0; D.goA=0; D.msgA=0; D.msg=''; D.camDe=null; D.cineFin=0; D.gazTenu=false; D.chauffe=0; D.nTenu=false; D.nBon=false; D.nDn=0; D.nUp=0; D._feuN=-1; D._sonFini=false; D._imgA=0;
     MULTI.nitroBloque=false;
     D.n=Math.max(1,ordre.length); D.places={}; D.grille={};
     /* (2026-12-12, Sacha : « la piste de départ est mal gérée » → « oui, 2 rangées ») une seule rangée de 8 prenait toute la largeur : les places 1 et 8 partaient au bord du vide.
@@ -110124,6 +110229,7 @@ MULTI.D=(function(){
   const NRMAX=function(){ try{ return (ENGINE_TIERS[engTier]||ENGINE_TIERS[0]).res||2; }catch(e){ return 2; } };
   const FIGS=[{nom:'TOUPIE',ax:'y',tours:2,saut:0},{nom:'TONNEAU',ax:'z',tours:1,saut:3.4},{nom:'SALTO',ax:'x',tours:1,saut:3.6}];
   D.figure=function(){
+    if(!D.FIGURES)return; /* (2026-12-15, Sacha : « on enlève les figures au début de la course ») */
     if(!D.actif||!D.prete||D.lache)return;
     const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, now=performance.now();
     if(t0&&h>t0-1300)return;
@@ -110153,28 +110259,34 @@ MULTI.D=(function(){
      'go' ('parfait' | 'bon' | 'normal' | 'mauvais'), 'etourdiFin', 'fin'. */
   const son=function(ev,x){ if(D.son)try{ D.son(ev,x); }catch(e){} };
   const SE={chauffe:0,tenu:false,avant:true};
+  /* ===== LE DÉPART REFAIT, COMME MARIO KART (2026-12-15, Sacha : « refais le système de faux départ et de bon départ, inspiré de Mario Kart. À partir du
+     3e feu, si tu maintiens appuyé, tu fais un bon départ. Si tu maintiens appuyé avant le 3e feu, tu fais un mauvais départ » — « il se passe rien au début,
+     le moteur commence à gronder, et le faux départ arrive au feu vert » — « on enlève les figures au début de la course ») =====
+     UNE commande, la NITRO normale du jeu (le bouton NITRO de course au doigt, Espace / Maj au clavier : veqDoigt → D.nitro). Plus de figures sur la grille.
+       · NITRO TENUE AU MOMENT OÙ LE 3e FEU S'ALLUME, appuyée AVANT lui (avant les feux, au 1er ou au 2e) = FAUX DÉPART, décidé là (D.grille9) mais CACHÉ :
+         le moteur gronde comme pour un bon départ, et c'est au FEU VERT que la caisse cale (fumée, elle se dandine 1 s, la nitro bloquée 1 s de plus).
+         Une tape relâchée avant le 3e feu ne compte pas. 0,1 s d'avance sur la lampe est pardonnée (le pouce qui anticipe).
+       · APPUYÉE À PARTIR DU 3e FEU et TENUE JUSQU'AU FEU VERT = BON DÉPART ; appuyée pendant que le 3e feu est le dernier allumé = DÉPART PARFAIT (le plus fort).
+         Appuyée au 4e, au 5e ou dans l'attente du vert = BON DÉPART. Lâchée avant le vert = départ normal.
+       · Rien = départ normal.
+     La chauffe (D.chauffe, 0 → 1 en CHAUFFE_S s, retombe en 0,5 s lâchée) n'est plus que l'image et le son : le moteur gronde tant que la nitro est tenue aux feux,
+     bon départ ou faux départ à venir, sans rien dire. Plus de surchauffe ni de seuils de chauffe (règles du 12-13/12, retirées : « complètement buggé »). */
+  D.FIGURES=false;
   D.nitro=function(bas){
     if(!D.actif||D.lache)return;
     const now=performance.now();
     if(!bas){ D.nTenu=false; D.nUp=now; return; }
     if(D.nTenu)return;
-    D.nTenu=true; D.nTenuH=MULTI.heure();
+    const h=MULTI.heure();
+    D.nTenu=true; D.nTenuH=h;
     if(!D.prete)return;
-    const h=MULTI.heure(), t0=(MULTI.course&&MULTI.course.t0)||0, f=feux(h,t0);
+    const t0=(MULTI.course&&MULTI.course.t0)||0, f=feux(h,t0);
     if(t0&&h>=t0)return;
-    const deux=D.nDn>0&&now-D.nDn<DTAP.entre&&D.nUp>=D.nDn&&D.nUp-D.nDn<DTAP.appui; /* le 2e appui d'un double tap */
-    if(!t0||h<f.L1||(deux&&f.n<3)){ /* avant les feux (ou un double tap commencé juste avant le 1er feu : on ne le punit pas) */
-      if(deux){ D.nDn=0; D.figure(); } else D.nDn=now;
-      return; }
-    if(D.dep==='mauvais')return;
-    /* (2026-12-12 nuit, 3e passe, Sacha : « le faux départ est toujours aussi buggé, normalement ça doit être comme Mario Kart ») COMME MARIO KART : ce n'est pas
-       l'APPUI trop tôt qui fait caler, c'est la nitro TENUE trop tôt. Une tape pendant le 1er ou le 2e feu, relâchée avant le 3e, ne coûte rien (avant : faux départ
-       sur-le-champ, sans rattrapage possible) ; tenue jusqu'au 3e feu, c'est le BURNOUT = FAUX DÉPART (D.image, à chaque image). 0,1 s d'avance sur le 3e feu est
-       pardonnée (le pouce qui anticipe la lampe). */
-    if(h<f.L1+2000-100)return;
-    if(!D.nBon){ D.nBon=true; D.appui=h; D.sous('LE MOTEUR CHAUFFE',0); try{ hap(8); }catch(e){} }
+    if(!t0||h<f.L1+2000-100)return; /* avant le 3e feu : rien tout de suite (D.image juge, quand le 3e feu s'allume, si la nitro est encore tenue) */
+    if(D.grille9)return; /* le faux départ est déjà joué (il ne se montrera qu'au vert) */
+    D.nBon=true; D.appui=h; D.appuiFeu=h<f.L1+3000?3:f.n; try{ hap(8); }catch(e){}
   };
-  D.faux=function(h){ D.dep='mauvais'; D.appui=h; D.chauffe=0; D.nBon=false; D.message('FAUX DEPART','mauvais',0); D.sous('',0); son('faux'); try{ hap([20,30,20]); }catch(e){} };
+  D.faux=function(h){ D.grille9=true; D.appui=h; D.nBon=false; }; /* décidé au 3e feu, CACHÉ jusqu'au vert (D.lacher) */
   D.gaz=function(){ D.nitro(true); };
 
   /* ----- LES PLANS : (gauche, haut, avant) dans le repère de la ligne ; la grille est 5,2 m derrière elle ----- */
@@ -110214,10 +110326,14 @@ MULTI.D=(function(){
 
   /* ----- LE LÂCHER (t0) ----- */
   D.lacher=function(h,t0){
-    D.lache=true; const k=D.dep==='mauvais'?0:borne(D.chauffe);
-    if(D.dep!=='mauvais')D.dep=k>=.9?'parfait':k>=.2?'bon':'normal';
-    D.chauffe=0; D.nBon=false; if(D.dep!=='mauvais')D.sous('',0);
-    startBoostT=D.dep==='parfait'?3:D.dep==='bon'?3*k:0; /* l'élan du départ se mérite (voir D.nitro) */
+    D.lache=true;
+    /* (2026-12-15) LE VERDICT AU FEU VERT (voir LE DÉPART REFAIT, COMME MARIO KART) : le faux départ caché depuis le 3e feu se montre ici */
+    const relache=D.nBon&&!D.nTenu;
+    D.dep=D.grille9?'mauvais':(D.nBon&&D.nTenu)?(D.appuiFeu===3?'parfait':'bon'):'normal';
+    const k=D.dep==='parfait'?1:D.dep==='bon'?.6:0;
+    D.chauffe=0; D.nBon=false; D.sous('',0);
+    if(D.dep==='mauvais'){ son('faux'); try{ hap([20,30,20]); }catch(e){} }
+    startBoostT=D.dep==='parfait'?3:D.dep==='bon'?3*k:0; /* l'élan du départ se mérite */
     D.fig=null; D.confT0=performance.now(); D.goA=performance.now();
     try{ carBody.rotation.set(0,0,0); carBody.position.x=0; }catch(e){}
     if(D.dep==='parfait'){
@@ -110241,10 +110357,10 @@ MULTI.D=(function(){
     }else{
       try{ DMT.cabT=.38; DMT.cabA=.07; }catch(e){}
       /* (13/12/2026, pistes SURVIVANT 52 : « celui qui n'appuie pas part plus mou qu'en solo sans savoir pourquoi ») le jeu le dit */
-      D.message(D.appui?'TROP TARD':'DEPART NORMAL','normal',1500);
-      if(!D.appui&&!D.dejaBon())D.sous('LA NITRO AUX FEUX = ELAN',1800);
+      D.message(relache?'LACHEE TROP TOT':'DEPART NORMAL','normal',1500);
+      if(relache)D.sous('TIENS LA NITRO JUSQU\'AU VERT',1800);
+      else if(!D.dejaBon())D.sous('NITRO TENUE DES LE 3e FEU = ELAN',1800);
     }
-    if(D.surchauffe&&D.dep==='bon')D.message('SURCHAUFFE : BON DEPART','parfait',1500);
     /* (13/12/2026, pistes SURVIVANT 55) les départs parfaits d'affilée (et les défis du jour) */
     try{ const nP=PILOTE.depart(D.dep); if(D.dep==='parfait'&&nP>=2)D.sous(nP+' DEPARTS PARFAITS !',1800); if(D.dep==='parfait'||D.dep==='bon'){ D._bon0=true; try{ localStorage.setItem('cashcarMultiBonDep','1'); }catch(e){} } }catch(e){}
     D.pluieBillets(allege()?22:44);
@@ -110264,16 +110380,13 @@ MULTI.D=(function(){
     if(avant){
       if(f.n!==D._feuN){ D._feuN=f.n; if(f.n>0)son('feu',f.n); }
       const dR=D._imgA?Math.min(.25,(now-D._imgA)/1000):0;
-      /* LE BURNOUT (Mario Kart) : au 3e feu, la nitro est encore tenue depuis un appui d'AVANT (avant les feux, ou au 1er / 2e feu) = FAUX DÉPART */
-      if(D.nTenu&&!D.nBon&&D.prete&&D.dep!=='mauvais'&&t0&&f.n>=3&&D.nTenuH<f.L1+2000-100)D.faux(h);
-      D.chauffe=borne(D.chauffe+(D.nBon&&D.dep!=='mauvais'&&f.n>=3?dR/D.CHAUFFE_S:-dR/.5));
-      /* (13/12/2026, pistes SURVIVANT 54 : « le départ parfait est trop facile ») LA SURCHAUFFE : moteur chaud (≥ 1) et le doigt TENU sans lâcher plus de 1,2 s =
-         le moteur sature, le départ sera BON (chauffe 0,7) et plus PARFAIT. Une tape au 3e feu, relâchée, donne toujours le parfait. */
-      if(D.nBon&&D.dep!=='mauvais'&&!D.surchauffe){ if(D.chauffe>=1&&D.nTenu){ D.chaudTenu=(D.chaudTenu||0)+dR; if(D.chaudTenu>1.2){ D.surchauffe=true; D.sous('SURCHAUFFE !',0); try{ hap([12,20,12]); }catch(e){} } } else D.chaudTenu=0; }
-      if(D.surchauffe)D.chauffe=Math.min(D.chauffe,.7);
+      /* LE 3e FEU S'ALLUME et la nitro est encore tenue depuis un appui d'AVANT lui = FAUX DÉPART, gardé secret jusqu'au vert (voir LE DÉPART REFAIT) */
+      if(D.nTenu&&!D.nBon&&!D.grille9&&D.prete&&t0&&f.n>=3&&D.nTenuH<f.L1+2000-100)D.faux(h);
+      /* le moteur GRONDE tant que la nitro est tenue aux feux (dès le 1er : celui qui part trop tôt l'entend gronder lui aussi) ; il retombe quand on lâche */
+      D.chauffe=borne(D.chauffe+(D.nTenu&&D.prete&&t0&&f.n>=1?dR/D.CHAUFFE_S:-dR/.5));
     }
     D._imgA=now;
-    if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu||D.nBon; /* (12/12 nuit) la chauffe est lancée dès l'appui au 3e feu, doigt tenu ou non : pour les sons (crans, turbine) elle compte comme tenue */ SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
+    if(D.sonImage&&!D._sonFini)try{ SE.chauffe=D.chauffe; SE.tenu=D.nTenu; /* (2026-12-15) le moteur gronde tant que la nitro est tenue (voir LE DÉPART REFAIT) */ SE.avant=avant; D.sonImage(dt,SE); }catch(e){}
     if(!avant&&!D.lache)D.lacher(h,t0);
     /* (2026-12-12, Sacha : « il y a marqué faux départ alors qu'il y a pas de faux départ ») tenir le gaz depuis avant les feux ne compte plus comme un appui au 1er feu
        (c'était un MAUVAIS DÉPART d'office pour qui garde le doigt sur la touche) : seul un NOUVEL appui décide ; gaz tenu sans rien d'autre = départ normal. */
@@ -110296,6 +110409,9 @@ MULTI.D=(function(){
       if(D.dep==='mauvais'&&D.appui){ camera.position.x+=(Math.random()-.5)*.08; camera.position.y+=(Math.random()-.5)*.08; }
     }
     D.cine=cine;
+    /* (2026-12-15, peigne fin) LE BOUTON NITRO VISIBLE AUX FEUX : sa flamme (nx3Tick, interface/bouton-nitro-gains.js) n'est dessinée que par la simulation,
+       en pause jusqu'au GO : le bouton était là, appuyable, mais VIDE (photo du banc au 3e feu). On l'anime ici ; tenu, il chauffe comme le moteur. */
+    if(avant&&paused&&!cine)try{ nx3Tick(dt,0); }catch(e){}
 
     /* --- ma caisse, avant le départ : figure, gaz tenu, mauvais départ --- */
     if(avant&&D.baseP){
@@ -110366,7 +110482,7 @@ MULTI.D=(function(){
       fumeeTick(dt);
       if(D.lache&&h>t0+25000)D.nettoyer(true); /* tout le monde est loin : le décor part */
     }
-    D.etiquettes();
+    if(!(gameOver&&MULTI.spect))D.etiquettes(); /* (2026-12-15) en spectateur, la caméra se pose APRÈS (MULTI.camSpect, juste avant le rendu) : les noms s'y placent alors (moteur/boucle-6-hud.js) */
     D.hud(h,t0,f,now,avant,cine);
   };
 
@@ -110388,7 +110504,11 @@ MULTI.D=(function(){
   const ET_LEG=allege()&&!/[?&]sans=[^&]*etiqlegere/.test(location.search);
   D.etiquettes=function(){
     const box=el('muEtiq'); if(!box)return;
-    const W=VP.w,H=VP.h, cache=D.cine||!D.prete, nE=performance.now(); /* ni pendant les plans, ni sous l'écran de chargement ; (13/12, OPTIMISATION MULTI 3) la taille gardée (VP, rendu/palier-appareil.js) : lire innerWidth refaisait la mise en page à chaque image */
+    const W=VP.w,H=VP.h, cache=D.cine||!D.prete, nE=performance.now();
+    /* (2026-12-15, Sacha : « leur nom, leur voiture, leur petit carré, c'est tout trop saccadé ») CAUSE des noms qui tremblent : la projection lisait les matrices de la
+       caméra de l'IMAGE D'AVANT (three ne les refait qu'au rendu) — chaque nom traînait d'une image derrière sa caisse, plus encore en virage. Refaites ici. */
+    try{ camera.updateMatrixWorld(); }catch(e){}
+    const dtE=D._etA?Math.min(.1,Math.max(0,(nE-D._etA)/1000)):0; D._etA=nE; /* ni pendant les plans, ni sous l'écran de chargement ; (13/12, OPTIMISATION MULTI 3) la taille gardée (VP, rendu/palier-appareil.js) : lire innerWidth refaisait la mise en page à chaque image */
     EQ.length=0;
     for(const id in MULTI.autres){ const A=MULTI.autres[id]; let e=D.etiq[id];
       if(!e){ e=D.etiq[id]=document.createElement('div'); e.className='mdEtiq'; const b=document.createElement('b'); e.appendChild(b); const sm=document.createElement('small'); e.appendChild(sm); e._m=''; if(A.bot&&BOTS_DITS){ const i=document.createElement('i'); i.textContent='BOT'; e.appendChild(i); } box.appendChild(e); e._t=''; }
@@ -110420,8 +110540,10 @@ MULTI.D=(function(){
         if(ok&&moiR&&e._x>moiR[0]&&e._x<moiR[2]&&e._y>moiR[1]&&e._y<moiR[3])ok=false; /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») sa caisse est cachée derrière la mienne : pas d'étiquette sur ma voiture */
         for(let j=0;ok&&j<POSES.length;j+=4)if(x1>POSES[j]&&x0<POSES[j+1]&&y1>POSES[j+2]&&y0<POSES[j+3])ok=false;
         if(ok)POSES.push(x0,x1,y0,y1); else y-=e._h+4; }
-      if(ok){ const xr=Math.round(e._x),yr=Math.round(y); if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?(ET_LEG?(Math.round((140-e._d)/5)/10).toFixed(1):((140-e._d)/50).toFixed(2)):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
-      if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
+      if(ok){ /* (2026-12-15) le cran pris pour ne pas chevaucher (monter d'une ou deux étiquettes) glisse en 0,1 s au lieu de sauter ; la place au quart de pixel (au pixel entier, un nom lent avançait par marches) */
+        const cib=y-e._y; e._dy=(e._dy==null||!e._okA)?cib:e._dy+(cib-e._dy)*Math.min(1,dtE*14); if(Math.abs(e._dy-cib)<.3)e._dy=cib;
+        const xr=Math.round(e._x*4)/4,yr=Math.round((e._y+e._dy)*4)/4; if(xr!==e._tx||yr!==e._ty){ e._tx=xr; e._ty=yr; e.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const op=e._d>90?(ET_LEG?(Math.round((140-e._d)/5)/10).toFixed(1):((140-e._d)/50).toFixed(2)):'1'; if(op!==e._op){ e._op=op; e.style.opacity=op; } } /* (13/12) style écrit seulement quand il change */
+      e._okA=ok; if(e._v!==ok){ e._v=ok; e.style.display=ok?'':'none'; } }
     /* (2026-12-12 nuit, Sacha : « des petits points de couleur, à leur couleur de base, au-dessus des joueurs, même de ceux à grande distance »)
        chaque autre caisse sur l'écran porte un point à la couleur de sa voiture (CARS[].color, celle du cadre de l'étiquette). L'étiquette, quand elle est là,
        le remplace ; au-delà de 140 m, ou quand elle n'a pas trouvé de place, le point reste. Il ne se pose pas sur la colonne de course. */
@@ -110431,7 +110553,8 @@ MULTI.D=(function(){
       for(let j=0;on&&j<POSES.length;j+=4)if(e._x>POSES[j]-5&&e._x<POSES[j+1]+5&&e._y>POSES[j+2]-2&&e._y<POSES[j+3]+12)on=false; /* jamais sur une étiquette posée (vu au contrôle : « W■SSIMYT ») */
       if(on&&!e._p){ const p=e._p=document.createElement('i'); p.className='mdPt'; p.style.background=e._c||'#ff3ec8'; box.appendChild(p); p._v=true; }
       if(!e._p)continue;
-      if(on){ const xr=Math.round(e._x),yr=Math.round(e._y),P9=e._p; if(ET_LEG?(!P9._v||P9._tx===undefined||((Math.abs(xr-P9._tx)>=2||Math.abs(yr-P9._ty)>=2)&&(e._d<=140||nE-(P9._tA||0)>=66))):(xr!==P9._tx||yr!==P9._ty)){ P9._tx=xr; P9._ty=yr; P9._tA=nE; P9.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const lo=e._d>300; if(P9._lo!==lo){ P9._lo=lo; P9.classList.toggle('mdLoin',lo); } }
+      /* (2026-12-15, Sacha : « leur petit carré… trop saccadé ») le point suit sa caisse à chaque image, au quart de pixel : au téléphone il ne bougeait que d'au moins 2 px, et au-delà de 140 m 15 fois par seconde (piste 5 de l'audit perf) — des marches visibles. Un transform ne coûte presque rien. */
+      if(on){ const xr=Math.round(e._x*4)/4,yr=Math.round(e._y*4)/4,P9=e._p; if(!P9._v||xr!==P9._tx||yr!==P9._ty){ P9._tx=xr; P9._ty=yr; P9._tA=nE; P9.style.transform='translate('+xr+'px,'+yr+'px) translate(-50%,-100%)'; } const lo=e._d>300; if(P9._lo!==lo){ P9._lo=lo; P9.classList.toggle('mdLoin',lo); } }
       if(e._p._v!==on){ e._p._v=on; e._p.style.display=on?'':'none'; } }
   };
 
@@ -112511,7 +112634,7 @@ MULTI.choix=null;
     o=o||{};
     if(!j)return '<div class="muPl muVide'+(o.libre?' muLibre':'')+'" style="--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span><span class="muPts3"><i></i><i></i><i></i></span><small>'+(o.libre?'PLACE LIBRE':'RECHERCHE')+'</small></div>';
     const moi=MULTI.moi&&MULTI.moi.id,m=j.id===moi,v=E.voitureJ(j),pg=o.ping|0;
-    return '<div class="muPl'+(m?' muMoi':'')+(m||o.rev||o.etat?' muCoin':'')+'" style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
+    return '<div class="muPl'+(m?' muMoi':'')+(m||o.rev||o.etat?' muCoin':'')+'"'+(m?'':' data-mid="'+esc(j.id)+'"')+' style="--c:'+E.couleur(j.id)+';--j:'+i+'"><span class="muPlNo">'+(i+1)+'</span>'+(o.hote?'<span class="muHote">'+pix('couronne','#ffd75e',2)+'</span>':'')+
       E.phHtml(v,E.couleurCar(v),null,m?null:E.habitJ(j))+(m?'<span class="muToi">TOI</span>':o.rev?'<span class="muRev">REVANCHE !</span>':(o.etat||''))+
       '<span class="muPlNom"><span class="muPlP">'+esc(E.pn(j))+(j.bot&&E.botsDits?' (BOT)':'')+'</span>'+
       /* (2026-12-13, SURVIVANT FINITIONS TÉL, Sacha : « c'est très cafouillon, beaucoup d'informations à l'écran, essaie de simplifier ») le ping ne s'écrit plus que quand il gêne (150 ms et plus, en rouge) */
@@ -112783,7 +112906,7 @@ MULTI.choix=null;
     /* la distance est en .muDi : sur un écran étroit elle s'efface, la cause reste */
     const di=(c.dist!=null&&!vainqueur)?c.dist+' M':'',sous=caM?esc(caM)+(di?'<span class="muDi"> · '+di+'</span>':''):di;
     const v=E.voitureId(c.id),r=c.rang|0;
-    return '<div class="muLg'+(r>=1&&r<=3?' muR'+r:'')+(c.id===moi?' muMoi':'')+(vainqueur?' muGagne':'')+'" style="--j:'+Math.max(0,r-1)+'"><span class="muNo">'+E.rang(c.rang)+'</span>'+
+    return '<div class="muLg'+(r>=1&&r<=3?' muR'+r:'')+(c.id===moi?' muMoi':'')+(vainqueur?' muGagne':'')+'"'+(c.id===moi?'':' data-mid="'+esc(c.id)+'"')+' style="--j:'+Math.max(0,r-1)+'"><span class="muNo">'+E.rang(c.rang)+'</span>'+
       E.phHtml(v,v>=0?E.couleurCar(v):E.couleur(c.id),'muCar',c.id===moi?null:E.habitId(c.id))+'<span class="muN">'+esc(p)+(c.bot&&E.botsDits?' (BOT)':'')+'</span>'+(sous?'<span class="muSous">'+sous+'</span>':'')+blason(E.classeDe(c.id),1)+'</div>';
   };
   E.boutonRejouer=function(){
@@ -114284,6 +114407,163 @@ MULTI.arreter=function(){ try{ EM.vider(); }catch(e){} return arret0.apply(this,
 window.dbgEmote=function(k,id){ k=EM.K[k]?k:'salut'; if(!id){ const A=Object.values(MULTI.autres).find(function(X){ return X.vu&&X.maille&&X.maille.visible; }); id=A?A.id:(MULTI.moi&&MULTI.moi.id); } EM.montrer(id,k); return id||null; };
 window.dbgEmotes=function(){ return {on:EM.on,ouvert:EM.ouvert,bouton:!!(btn&&btn._vu),bulles:Object.keys(EM.bulles).filter(function(id){ return Date.now()<EM.bulles[id].fin; }),bombe:bombeId,mes:Object.assign({},EM.mes)}; };
 })();
+/* ===== LA MODÉRATION DU SURVIVANT (2026-12-15, Sacha : « ajoute le filtre, le signalement et le blocage quelque part, tu l'intègres bien dans l'app ; tu mets
+   tous les trucs qu'ils veulent pour que ça soit parfait ») — la règle 1.2 d'Apple (le contenu des joueurs : ici le PSEUDO, seul texte qu'un joueur montre aux autres) :
+   · LES RÈGLES : la 1re fois qu'on entre en ligne, une fenêtre les montre (tolérance zéro, signaler, bloquer, suivi sous 24 h, l'adresse de contact) : J'ACCEPTE ou rien.
+     Accepté une fois sur l'appareil (localStorage `cashcarMultiRegles`) ; le bouton au cadenas de l'écran SURVIVANT les rouvre, avec la liste des pilotes bloqués.
+   · LE FILTRE : un pseudo insultant, haineux ou sexuel est refusé avant même d'entrer (« CE PSEUDO N'EST PAS AUTORISÉ ») ; le serveur refait le même contrôle
+     (serveur-multi/moderation.cjs : MÊMES LISTES, vérifiées par serveur-multi/tests/moderation.cjs) et un pseudo reçu qui ne passe pas s'affiche JOUEUR.
+   · SIGNALER / BLOQUER : toucher un autre pilote (la recherche, la salle privée, le classement) ouvre SIGNALER · BLOQUER. Signaler envoie `signaler{id,raison}` au
+     serveur (journal + webhook de Sacha, suivi sous 24 h) et bloque aussi. Un pilote bloqué s'appelle BLOQUE sur cet appareil, partout (`cashcarMultiBloques`,
+     les pseudos réduits, 200 au plus) ; la fenêtre des règles permet de le débloquer.
+   · L'EXCLUSION : le serveur répond `erreur{code:'exclu'}` à un joueur exclu (trois signalements de trois joueurs en 24 h).
+   Rien n'est envoyé d'autre que le signalement lui-même. `dbgModeration()` : l'état ; `dbgModeration('regles')` rouvre les règles. */
+const MODER={
+  /* ⚠ LES MÊMES LISTES QUE serveur-multi/moderation.cjs (tests/moderation.cjs le vérifie) */
+  MOTS:['ENCULE','SALOPE','SALAUD','PUTAIN','NIKTAMER','NIKSAMER','BATARD','CONARD','CONASE','TAPETE','GOUINE','NEGRE','BOUGNOUL','BICOT','YOUPIN',
+  'NAZI','HITLER','SIEGHEIL','FUCK','SHIT','BITCH','CUNT','PUSY','WHORE','SLUT','NIGA','NIGER','NEGRO','FAGOT','RETARDED','PORN','PENIS','VAGIN','BRANLE','TEUB','COUILE',
+  'MERDE','PEDOPHIL','PEDOFIL','ASHOLE','DICKHEAD','JIHAD','TERORIST','KILYOURSELF','SUICIDE','ENFOIRE','TRISOMIQUE','CHINETOQUE','SODOMI','PARTOUZE'],
+  SEULS:['CON','CONE','PUTE','BITE','CUL','FDP','NTM','TG','FAG','DICK','COCK','RAPE','VIOL','SEX','SEXE','ANAL','KYS','PD','CHATE','SUCE','NEG','NIK','ISIS','NIQUE','PEDALE','MONGOLE'],
+  LEET:{'0':'O','1':'I','3':'E','4':'A','5':'S','7':'T','8':'B','@':'A','$':'S','!':'I','|':'I','€':'E'},
+  CONTACT:'16180contact@gmail.com',
+  MASQUE:'BLOQUE',
+  ids:new Set(),      /* les ids (de cette salle) des pilotes bloqués ou au pseudo refusé */
+  idCle:new Map(),     /* id → pseudo réduit, pour débloquer le bon */
+  bloques:null,       /* les pseudos réduits bloqués (sur l'appareil) */
+  envoyes:0
+};
+MODER.forme=function(s){ const L=MODER.LEET; return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[0-9@$!|€]/g,function(c){ return L[c]||c; }); };
+MODER.reduit=function(s){ return s.replace(/[^A-Z]/g,'').replace(/(.)\1+/g,'$1'); };
+MODER.sale=function(p){
+  if(!MODER._m){ MODER._m=MODER.MOTS.map(MODER.reduit); MODER._s=new Set(MODER.SEULS.map(MODER.reduit)); }
+  const f=MODER.forme(p),tout=MODER.reduit(f);
+  if(!tout)return false;
+  for(const m of MODER._m)if(tout.indexOf(m)>=0)return true;
+  if(MODER._s.has(tout))return true;
+  for(const morceau of f.split(/[^A-Z]+/)){ const r=MODER.reduit(morceau); if(r&&MODER._s.has(r))return true; }
+  return false;
+};
+MODER.cle=function(p){ return MODER.reduit(MODER.forme(p)); };
+MODER.liste=function(){
+  if(!MODER.bloques){ let L=[]; try{ L=JSON.parse(localStorage.getItem('cashcarMultiBloques')||'[]'); }catch(e){} MODER.bloques=Array.isArray(L)?L.filter(function(x){ return x&&typeof x.k==='string'; }).slice(-200):[]; }
+  return MODER.bloques;
+};
+MODER.garde=function(){ try{ localStorage.setItem('cashcarMultiBloques',JSON.stringify(MODER.liste().slice(-200))); }catch(e){} };
+MODER.estBloque=function(p){ const k=MODER.cle(p); return !!k&&MODER.liste().some(function(x){ return x.k===k; }); };
+MODER.bloquer=function(id,p){ const k=MODER.cle(p); if(id){ MODER.ids.add(id); MODER.idCle.set(id,k); } if(!k||MODER.estBloque(p))return; MODER.liste().push({k:k,n:String(p).slice(0,12)}); MODER.garde(); };
+MODER.debloquer=function(k){ MODER.bloques=MODER.liste().filter(function(x){ return x.k!==k; }); MODER.garde(); MODER.idCle.forEach(function(v,id){ if(v===k){ MODER.ids.delete(id); MODER.idCle.delete(id); } }); };
+MODER.reglesOk=function(){ try{ return localStorage.getItem('cashcarMultiRegles')==='1'; }catch(e){ return false; } };
+
+/* LES PSEUDOS REÇUS : masqués AVANT que le reste du jeu ne les lise (la salle, la grille, les étiquettes, le classement, les plaques) */
+MODER.masqueJ=function(j){
+  if(!j||typeof j!=='object'||typeof j.pseudo!=='string')return;
+  if(MULTI.moi&&j.id===MULTI.moi.id)return;
+  if(MODER.ids.has(j.id)||MODER.estBloque(j.pseudo)){ MODER.ids.add(j.id); if(!MODER.idCle.has(j.id))MODER.idCle.set(j.id,MODER.cle(j.pseudo)); j.vraiPseudo=j.pseudo; j.pseudo=MODER.MASQUE; return; }
+  if(MODER.sale(j.pseudo)){ j.pseudo='JOUEUR'; }
+};
+MODER.masque=function(m){
+  const L=[m.joueurs,m.classement,m.ordre,m.salle&&m.salle.joueurs];
+  for(const l of L)if(Array.isArray(l))for(const j of l)MODER.masqueJ(j);
+};
+{ const recu0=MULTI.recu;
+  MULTI.recu=function(m){
+    try{ if(m&&m.t==='signale')return; MODER.masque(m); }catch(e){}
+    return recu0.apply(this,arguments);
+  }; }
+/* le nom qu'on lit d'un pilote (les bots ont un nom tiré par multi-depart.js) : bloqué = BLOQUE */
+if(MULTI.D&&typeof MULTI.D.nom==='function'){ const nom0=MULTI.D.nom; MULTI.D.nom=function(id){ return MODER.ids.has(id)?MODER.MASQUE:nom0.apply(this,arguments); }; }
+{ const E=MULTI.E;
+  if(E){
+    const pn0=E.pn; E.pn=function(j){ return j&&MODER.ids.has(j.id)?MODER.MASQUE:pn0.apply(this,arguments); };
+    /* LA PORTE D'ENTRÉE : le pseudo passe le filtre, les règles sont acceptées — puis seulement la partie classée ou la salle */
+    const erreur=function(t){ const z=E.errZone&&E.errZone(); if(z)z.textContent=t; };
+    const porte=function(suite){
+      const champ=document.getElementById('muPseudo'),p=String(champ&&champ.value||'');
+      if(MODER.sale(p)){ erreur('Ce pseudo n\'est pas autorisé. Choisis-en un autre.'); try{ hap(10); }catch(e){} if(champ){ champ.value=''; try{ champ.dispatchEvent(new Event('input')); }catch(e){} } return; }
+      erreur('');
+      if(MODER.reglesOk())return suite();
+      MODER.regles(true).then(function(ok){ if(ok)suite(); });
+    };
+    const jc0=E.jouerClasse; E.jouerClasse=function(){ const a=arguments,me=this; porte(function(){ jc0.apply(me,a); }); };
+    const en0=E.entrer; E.entrer=function(){ const a=arguments,me=this; porte(function(){ en0.apply(me,a); }); };
+    /* l'erreur « exclu » du serveur */
+    const err0=MULTI.sur&&MULTI.sur.erreur;
+    if(err0)MULTI.sur.erreur=function(c){
+      if(c==='exclu'){ try{ E.attente=false; clearTimeout(E.delai); if(E.rechStop)E.rechStop(); E.classee=false; MULTI.quitter(); E.salle=null; E.montre('muEntree'); }catch(e){}
+        erreur('Tu as été exclu du mode en ligne pour 24 h après plusieurs signalements.'); return; }
+      return err0.apply(this,arguments);
+    };
+  }
+}
+
+/* ===== LES FENÊTRES (la fenêtre du jeu, modale(), passée AU-DESSUS des écrans du multi le temps de la question) ===== */
+Object.assign(I18N,{'LES REGLES DU MODE EN LIGNE':'ONLINE RULES',"J'ACCEPTE":'I AGREE','ANNULER':'CANCEL','FERMER':'CLOSE','SIGNALER':'REPORT','BLOQUER':'BLOCK','DEBLOQUER':'UNBLOCK',
+  'PSEUDO INSULTANT':'OFFENSIVE NAME','TRICHE':'CHEATING','AUTRE':'OTHER','POURQUOI LE SIGNALER ?':'WHY REPORT THIS DRIVER?','SIGNALEMENT ENVOYE':'REPORT SENT','PILOTES BLOQUES':'BLOCKED DRIVERS',
+  'Que veux-tu faire ?':'What do you want to do?',
+  'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur ton téléphone.':'Thank you. Your report was received: it is reviewed within 24 hours, and this driver is now blocked on your phone.',
+  'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur ton téléphone.':'This driver will only be shown as BLOCKED on your phone.',
+  'Aucun pilote bloqué.':'No blocked drivers.'});
+MODER.texteRegles=function(){
+  const EN=typeof LANG!=='undefined'&&LANG==='en';
+  return EN?'Play fair. Tolerance is zero for offensive, hateful, sexual or targeted names, and for abuse of other players.\n\n'+
+    '• Tap a driver (search, room, ranking) to REPORT or BLOCK them.\n• Every report is reviewed within 24 hours: offending names are removed and abusive players are banned from online play.\n'+
+    '• Names are filtered automatically.\n\nContact: '+MODER.CONTACT
+  :'Joue fair-play. Tolérance zéro pour les pseudos insultants, haineux, sexuels ou qui visent quelqu\'un, et pour le harcèlement des autres joueurs.\n\n'+
+    '• Touche un pilote (recherche, salle, classement) pour le SIGNALER ou le BLOQUER.\n• Chaque signalement est examiné sous 24 h : le pseudo fautif est retiré et le joueur abusif est exclu du mode en ligne.\n'+
+    '• Les pseudos sont filtrés automatiquement.\n\nContact : '+MODER.CONTACT;
+};
+/* modale() rend {v,texte,coche} : on ne garde que v */
+MODER.fenetre=function(o){
+  const H=document.documentElement; H.classList.add('muModale');
+  return modale(o).then(function(r){ H.classList.remove('muModale'); return r&&typeof r==='object'?r.v:r; },function(e){ H.classList.remove('muModale'); throw e; });
+};
+/* les règles ; `demande` = la 1re entrée (J'ACCEPTE / ANNULER) ; sinon la consultation (avec les pilotes bloqués) */
+MODER.regles=function(demande){
+  if(demande)return MODER.fenetre({titre:'LES REGLES DU MODE EN LIGNE',texte:MODER.texteRegles(),boutons:[{l:"J'ACCEPTE",v:1,cls:'pb-gold'},{l:'ANNULER',v:0}]}).then(function(v){
+    if(v===1){ try{ localStorage.setItem('cashcarMultiRegles','1'); }catch(e){} return true; } return false; });
+  const L=MODER.liste(),B=[];
+  if(L.length)B.push({l:'PILOTES BLOQUES',sous:L.length+'',v:'liste'});
+  B.push({l:'FERMER',v:0});
+  return MODER.fenetre({titre:'LES REGLES DU MODE EN LIGNE',texte:MODER.texteRegles(),boutons:B}).then(function(v){ if(v==='liste')return MODER.listeBloques(); });
+};
+MODER.listeBloques=function(){
+  const L=MODER.liste().slice(-6).reverse(),B=L.map(function(x){ return {l:'DEBLOQUER',sous:x.n,v:x.k}; });
+  B.push({l:'FERMER',v:0});
+  return MODER.fenetre({titre:'PILOTES BLOQUES',texte:L.length?'':'Aucun pilote bloqué.',boutons:B}).then(function(v){ if(typeof v==='string'&&v){ MODER.debloquer(v); MODER.redessine(); return MODER.listeBloques(); } });
+};
+MODER.redessine=function(){
+  /* les noms déjà écrits (la recherche, la salle, le classement de fin) changent sur place : BLOQUE pour un pilote bloqué, son nom quand on le débloque */
+  document.querySelectorAll('#multi [data-mid]').forEach(function(c){
+    const id=c.getAttribute('data-mid'),n=c.querySelector('.muPlP,.muN'); if(!n)return;
+    if(!n.dataset.nom)n.dataset.nom=n.textContent;
+    n.textContent=MODER.ids.has(id)?MODER.MASQUE:n.dataset.nom;
+  });
+};
+/* toucher un pilote : SIGNALER · BLOQUER */
+MODER.pilote=function(id){
+  const E=MULTI.E,j=(E&&E.salle&&E.salle.joueurs||[]).find(function(x){ return x.id===id; })||(MULTI.autres&&MULTI.autres[id])||{},
+    p=j.vraiPseudo||(MULTI.autres&&MULTI.autres[id]&&MULTI.autres[id].pseudo)||j.pseudo||'?',vu=E&&E.pn?E.pn(Object.assign({id:id},j)):p,bloque=MODER.ids.has(id);
+  MODER.fenetre({titre:vu,texte:'Que veux-tu faire ?',boutons:[{l:'SIGNALER',v:'sig',cls:'pb-red'},{l:bloque?'DEBLOQUER':'BLOQUER',v:'blo'},{l:'ANNULER',v:0}]}).then(function(v){
+    if(v==='blo'){ if(bloque){ MODER.debloquer(MODER.cle(p)); } else { MODER.bloquer(id,p); MODER.fenetre({titre:'BLOQUER',texte:'Ce pilote ne s\'affichera plus que sous le nom BLOQUE sur ton téléphone.',boutons:[{l:'FERMER',v:0}]}); } MODER.redessine(); return; }
+    if(v!=='sig')return;
+    return MODER.fenetre({titre:'POURQUOI LE SIGNALER ?',boutons:[{l:'PSEUDO INSULTANT',v:'pseudo'},{l:'TRICHE',v:'triche'},{l:'AUTRE',v:'autre'},{l:'ANNULER',v:0}]}).then(function(r){
+      if(!r)return;
+      try{ MULTI.dire({t:'signaler',id:id,raison:r}); MODER.envoyes++; }catch(e){}
+      MODER.bloquer(id,p); MODER.redessine();
+      return MODER.fenetre({titre:'SIGNALEMENT ENVOYE',texte:'Merci. Le signalement est arrivé : il est examiné sous 24 h, et ce pilote est bloqué sur ton téléphone.',boutons:[{l:'FERMER',v:0}]});
+    });
+  });
+};
+document.addEventListener('click',function(e){
+  const t=e.target; if(!t||!t.closest||!t.closest('#multi'))return;
+  if(t.closest('#muRegles')){ e.stopPropagation(); try{ uiClic(''); }catch(_){} MODER.regles(false); return; }
+  const c=t.closest('[data-mid]'); if(c){ e.stopPropagation(); try{ uiClic(''); }catch(_){} MODER.pilote(c.getAttribute('data-mid')); }
+},true);
+window.dbgModeration=function(a){
+  if(a==='regles')return MODER.regles(false);
+  if(typeof a==='string'&&a.indexOf('pseudo:')===0)return MODER.sale(a.slice(7));
+  return {regles:MODER.reglesOk(),bloques:MODER.liste().map(function(x){ return x.n; }),ids:Array.from(MODER.ids),signalements:MODER.envoyes};
+};
 /* ===== LE MULTIJOUEUR, LE PORTAIL À TROIS FEUX (2026-12-13, session JOUABILITÉ, Sacha : « quand on passe un portail et qu'on change de map, il y a un écran de
    chargement, des fois. Il faut que l'écran de chargement il soit le même pour tout le monde […] avec le serpent comme c'est là, mais avec 3 feux, de 3 secondes.
    Comme ça, il n'y a pas de jaloux, il n'y a pas un mec qui a plus de chargement qu'un autre. Il faut qu'il envoie le feu, qu'il clignote, et qu'il laisse

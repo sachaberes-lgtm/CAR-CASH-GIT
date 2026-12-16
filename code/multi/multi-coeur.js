@@ -196,6 +196,26 @@ MULTI.couleurHabit=function(v,h){
 
 /* ----- l'heure commune et le lien ----- */
 MULTI.heure=function(){ return Date.now()+MULTI.decalage; };
+/* ===== L'HEURE DE L'IMAGE (2026-12-15, Sacha : « les rendus des joueurs sont beaucoup trop saccadés, leur nom, leur voiture, leur petit carré ») =====
+   CAUSE 1 des saccades : les autres étaient posés à MULTI.heure(), lue au moment où le code passe dans l'image — tantôt tôt, tantôt tard selon la charge
+   (2 à 10 ms d'écart d'une image à l'autre au téléphone), alors que MA caisse et la caméra avancent d'un pas d'image régulier. À 200 km/h, 5 ms = 28 cm :
+   chaque rival tremblait d'avant en arrière par rapport à la caméra. Et chaque « pong » recalait l'horloge d'un coup (quelques ms : un sursaut de tous).
+   MAINTENANT : l'heure de l'image = l'horodatage de l'image d'écran (celui de requestAnimationFrame, régulier) + l'écart entre les deux horloges, qui glisse
+   en douceur (1,5 /s) vers sa valeur au lieu de sauter ; jamais en arrière. Elle date aussi les poses que J'envoie : chez les autres, l'écart entre deux
+   poses colle à la distance parcourue (vitesse estimée juste). `?sans=heureimage` = comme avant. */
+const MUO_HIMG=!/[?&]sans=[^&]*heureimage/.test(location.search);
+const MUO_GIGUE=Math.min(1000,+((/[?&]gigue=(\d+)/.exec(location.search)||[])[1]||0)); /* (bancs) voir w.onmessage */
+MULTI._hOff=null; MULTI._hOffA=0; MULTI._hDer=0;
+MULTI.heureImage=function(nr){
+  if(!MUO_HIMG)return MULTI.heure();
+  const p=performance.now(), cible=Date.now()+MULTI.decalage-p;
+  if(!(nr>0)||nr>p+40||nr<p-250)nr=p; /* hors d'une image de la boucle (le filet, un banc) : maintenant */
+  const dt=MULTI._hOffA?Math.min(.25,Math.max(0,(p-MULTI._hOffA)/1000)):0; MULTI._hOffA=p;
+  if(MULTI._hOff==null||Math.abs(cible-MULTI._hOff)>250)MULTI._hOff=cible; /* une vraie remise à l'heure (reprise, 1er pong) : d'un coup */
+  else MULTI._hOff+=(cible-MULTI._hOff)*Math.min(1,dt*1.5);
+  let t=nr+MULTI._hOff; if(t<MULTI._hDer&&MULTI._hDer-t<250)t=MULTI._hDer; MULTI._hDer=t;
+  return t;
+};
 /* la page vient-elle d'ailleurs que du serveur de salles ? (la page publique de Vercel, l'app) : c'est elle qui a besoin de l'adresse fixe */
 MULTI.pagePublique=function(){ let app=false; try{ app=!!EN_APP; }catch(e){} return app||/\.vercel\.app$/.test(location.hostname)||/[?&]pagepublique=1\b/.test(location.search); }; /* ?pagepublique=1 (banc) : cette page se comporte comme la page publique (adresse fixe, sonde du serveur) */
 MULTI.adresse=function(){
@@ -230,7 +250,10 @@ MULTI.connecter=function(url){
     if(MULTI._reprise&&MULTI.moi)w.send(JSON.stringify({t:'reprendre',code:MULTI.moi.code,jeton:MULTI.moi.jeton}));
     const f=MULTI._file; MULTI._file=[]; for(const o of f)w.send(JSON.stringify(o));
   };
-  w.onmessage=function(ev){ MULTI._recuA=Date.now(); let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(m&&typeof m.t==='string')MULTI.recu(m); };
+  w.onmessage=function(ev){ MULTI._recuA=Date.now(); let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } if(!(m&&typeof m.t==='string'))return;
+    /* (2026-12-15, banc des saccades) `?gigue=120` : chaque paquet de poses arrive avec 0 à 120 ms de retard tiré au hasard (le réseau d'un téléphone en 4G) ; l'ordre peut changer, comme en vrai */
+    if(MUO_GIGUE>0&&m.t==='etats'){ setTimeout(function(){ MULTI.recu(m); },Math.random()*MUO_GIGUE); return; }
+    MULTI.recu(m); };
   w.onerror=function(){};
   w.onclose=function(){ MULTI.perteLien(w,1500); };
 };
@@ -477,11 +500,11 @@ MULTI.maille=function(A){ /* la caisse d'un adversaire : une forme simple à ses
    téléportation). Un écart de plus de SAUT m (portail, chute, réapparition) n'est pas lissé. Sans état neuf, on prolonge PROLONGE ms au plus, puis la caisse
    s'arrête au bout de sa trajectoire. `?present=0` rend l'affichage d'avant (pour comparer). Mesuré par tests/clients-reels.cjs (« M22 »). */
 MULTI.PRESENT=!/[?&]present=0/.test(location.search);
-MULTI.PROLONGE=300;        /* ms : au plus ce temps de trajectoire prolongée au-delà du dernier état reçu */
-MULTI.LISSE=60;            /* ms : l'écart entre deux trajectoires successives fond à ce rythme (exponentielle). Rejoué hors ligne le 12/12 (60, 110, 200) : 60 garde la caisse fluide et perd le moins de justesse */
+MULTI.PROLONGE=450;        /* ms : au plus ce temps de trajectoire prolongée au-delà du dernier état reçu — (2026-12-15, saccades) 300 → 450 : une pose en retard (4G, le faux lag des bots : 0,2 à 0,45 s) ne fige plus la caisse puis ne la fait plus bondir */
+MULTI.LISSE=120;           /* ms : l'écart entre deux trajectoires successives fond à ce rythme (exponentielle). Rejoué hors ligne le 12/12 (60, 110, 200) : 60 perdait le moins de justesse — (2026-12-15, Sacha : « beaucoup trop saccadés ») 60 → 120 : à 60 la correction de chaque pose (15 par seconde) tenait en 1 ou 2 images, un à-coup à chaque fois */
 MULTI.ECART_MAX=/[?&]ecartbots=0\b/.test(location.search)?0:2.3; /* m : de combien un bot s'écarte au plus de sa ligne enregistrée pour ne pas rouler dans un autre (0 : coupé, ?ecartbots=0) */
-MULTI.LISSE_ROT=60;        /* ms : l'orientation montrée rejoint celle visée à ce rythme */
-MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre */
+MULTI.LISSE_ROT=90;        /* ms : l'orientation montrée rejoint celle visée à ce rythme — (2026-12-15) 60 → 90, même raison */
+MULTI.SAUT=6;              /* m : un écart plus grand saute d'un coup au lieu de fondre — (2026-12-15) au moins, ou 0,2 s de sa vitesse (à 200 km/h, 11 m : un retard de pose n'est plus un saut) */
 MULTI.VMAX=250;            /* m/s : une « vitesse » plus grande entre deux états est un saut (portail, réapparition), pas un mouvement — au moins ; le seuil monte avec la vitesse annoncée (B14) */
 MULTI.VMAX_HAUT=1500;      /* m/s : jamais au-delà (une réapparition fait des milliers de m/s) */
 /* ===== LE PRÉSENT SANS SAUT (13/12/2026, opti-present-sauts : « des écarts de pointe de 8 à 75 m entre le rival affiché et sa vraie trace ») =====
@@ -492,6 +515,7 @@ MULTI.VMAX_HAUT=1500;      /* m/s : jamais au-delà (une réapparition fait des 
    est un saut : la caisse est recalée net à sa nouvelle place, sans prolongation jusqu'à la pose suivante ; en chute, la prolongation s'arrête à PROLONGE_CHUTE.
    `?sans=presentsur` : comme avant. */
 const MUO_PSUR=!/[?&]sans=[^&]*presentsur/.test(location.search);
+const MUO_V2=!/[?&]sans=[^&]*vitesse2/.test(location.search); /* (2026-12-15) la vitesse sur deux intervalles et le saut à la vitesse ; `?sans=vitesse2` = comme avant */
 MULTI.PROLONGE_CHUTE=120;  /* ms : au plus ce temps de prolongation pour une caisse en chute (la pose suivante arrive en 67 ms) */
 MULTI.montrer=function(t){
   if(!MULTI.PRESENT)return MULTI.montrerPasse(t);
@@ -516,6 +540,12 @@ MULTI.montrer=function(t){
           let saut9=vx*vx+vy*vy+vz*vz>vl9*vl9;
           if(!saut9&&MUO_PSUR&&!e[10]&&!P.e[10]){ const va9=1.25*Math.max(+e[9]||0,+P.e[9]||0)+20; saut9=vx*vx+vy*vy+vz*vz>va9*va9; } /* (presentsur) au sol, plus vite que la vitesse annoncée : un saut */
           if(saut9){ vx=vy=vz=0; } else k=1/d;
+          /* (2026-12-15, saccades) LA VITESSE SUR DEUX INTERVALLES : la pose d'avant-avant, si elle est de la même piste et sans saut, entre pour moitié
+             (une pose datée un peu tôt ou un peu tard donnait une vitesse fausse de 5 à 10 %, prolongée jusqu'à la pose suivante : un à-coup à chaque pose) */
+          const P2=MUO_V2&&!saut9&&n>2?B[n-3]:null,d2=P2?(L.ts-P2.ts)/1000:0;
+          if(P2&&P2.e[0]===e[0]&&!e[10]&&!P2.e[10]&&d2>d+.02&&d2<.45){
+            const wx=(e[2]-P2.e[2])/d2,wy=(e[3]-P2.e[3])/d2,wz=(e[4]-P2.e[4])/d2,va9=1.25*Math.max(+e[9]||0,+P2.e[9]||0)+20;
+            if(wx*wx+wy*wy+wz*wz<=va9*va9){ vx=(vx+wx)*.5; vy=(vy+wy)*.5; vz=(vz+wz)*.5; } }
         }
         let nv;
         if(MUO_ALLOC){ /* (13/12, petites pistes multi : allocmulti) deux trajectoires par rivale, en alternance : l'ancienne reste lisible pour la continuité */
@@ -541,7 +571,7 @@ MULTI.montrer=function(t){
           const h0=MULTI.prolonge(A.traj,t),h1=MULTI.prolonge(nv,t);
           const ex=MULTI.trajP(A.traj,h0,0)+A.err[0]-MULTI.trajP(nv,h1,0),ey=MULTI.trajP(A.traj,h0,1)+A.err[1]-MULTI.trajP(nv,h1,1),ez=MULTI.trajP(A.traj,h0,2)+A.err[2]-MULTI.trajP(nv,h1,2); /* trajP : tout droit sans accélération (R.a nul), comme avant */
           if(MULTI._rel&&MULTI._rel.e.length<4000)MULTI._rel.e.push([id,Math.round(t),nv.ts,ex,ey,ez,nv.vx,nv.vy,nv.vz,A.traj.vx,A.traj.vy,A.traj.vz,P?L.ts-P.ts:0,nv.k?1:0,+e[9]||0]); /* (bots-saccades) l'écart à chaque pose neuve */
-          if(ex*ex+ey*ey+ez*ez<MULTI.SAUT*MULTI.SAUT){ A.err[0]=ex; A.err[1]=ey; A.err[2]=ez; } else{ A.err[0]=A.err[1]=A.err[2]=0; A.qOk=false; }
+          const sj9=MUO_V2?Math.max(MULTI.SAUT,.2*Math.sqrt(nv.vx*nv.vx+nv.vy*nv.vy+nv.vz*nv.vz)):MULTI.SAUT; if(ex*ex+ey*ey+ez*ez<sj9*sj9){ A.err[0]=ex; A.err[1]=ey; A.err[2]=ez; } else{ A.err[0]=A.err[1]=A.err[2]=0; A.qOk=false; }
         }else{ if(MUO_ALLOC&&A.err){ A.err[0]=A.err[1]=A.err[2]=0; } else A.err=[0,0,0]; A.qOk=false; }
         A.traj=nv; A.trajTs=L.ts;
       }
@@ -647,19 +677,19 @@ MULTI.montrerPasse=function(t){
    au plus 1 ms par image ; un recalage de plus de 250 ms est pris d'un coup). Seulement quand la boucle du jeu appelle (le filet garde l'heure brute).
    L'heure des poses ENVOYÉES ne change pas. Deux autres morceaux, dans MULTI.montrer : la trajectoire prolongée avec l'accélération des trois dernières
    poses (`?sans=botsacc` la retire seule), et la borne de prolongation en vol comptée depuis l'arrivée de la pose. Mesures : passation/BOTS-SACCADES.md.
-   `?sans=botslisses` : tout comme avant. */
-const MUO_ATTER=!/[?&]sans=[^&]*botsatterrit/.test(location.search),MUO_LISSES=!/[?&]sans=[^&]*botslisses/.test(location.search),MUO_BACC=MUO_LISSES&&!/[?&]sans=[^&]*botsacc/.test(location.search); /* sous-interrupteur : `?sans=botsacc` = sans l'accélération (le reste de botslisses gardé) */
-MULTI.heureImage=function(t){
-  if(!MUO_LISSES||!(last>0)||performance.now()-(MULTI._imgLoop||0)>20){ MULTI._ecI=null; return t; }
-  const ec=t-last;
-  if(MULTI._ecI==null||Math.abs(ec-MULTI._ecI)>250)MULTI._ecI=ec;
-  else MULTI._ecI+=Math.max(-1,Math.min(1,(ec-MULTI._ecI)*.08));
-  return last+MULTI._ecI;
-};
+   `?sans=botslisses` : tout comme avant.
+   ⚠ (FUSION avec main, 16/12) main a fait de son côté « L'HEURE DE L'IMAGE » (MULTI.heureImage(nr), plus haut, 15/12, en ligne) : la même idée (l'heure rAF
+   de l'image + un écart lissé), qui date AUSSI les poses envoyées. C'est elle qui est gardée ; l'heure lissée de botslisses (1 ms par image au plus) est retirée
+   (deux fonctions du même nom, l'une écrasait l'autre). `?sans=heureimage` coupe celle de main. Et main estime la vitesse sur deux intervalles (MUO_V2) :
+   l'accélération de botslisses se calcule sur la vitesse du DERNIER intervalle — les deux ensemble se contredisent (la moyenne de main recule la vitesse
+   d'un demi-intervalle, l'accélération la prolongeait jusqu'à la pose). Par défaut, MUO_V2 pilote la vitesse et l'accélération est éteinte ;
+   `?sans=vitesse2` rend la vitesse d'un intervalle ET l'accélération (botsacc). La borne de vol depuis l'arrivée (botslisses) et « pas sous la route »
+   (botsatterrit) restent allumées : elles ne touchent pas à la vitesse. */
+const MUO_ATTER=!/[?&]sans=[^&]*botsatterrit/.test(location.search),MUO_LISSES=!/[?&]sans=[^&]*botslisses/.test(location.search),MUO_BACC=MUO_LISSES&&!MUO_V2&&!/[?&]sans=[^&]*botsacc/.test(location.search); /* sous-interrupteur : `?sans=botsacc` = sans l'accélération (le reste de botslisses gardé) — (fusion 16/12) seulement avec `?sans=vitesse2` : voir plus haut */
 const MU_CHARGE_PRET=GUI.on&&!/[?&]sans=[^&]*chargepret/.test(location.search);
-MULTI.image=function(){
+MULTI.image=function(nr){
   if(!MULTI.on)return;
-  const t=MULTI.heure();
+  const t=MULTI.heure(), tI=MULTI.heureImage(nr); /* (2026-12-15) tI : l'heure de l'image (voir L'HEURE DE L'IMAGE) — les poses envoyées et les autres montrés */
   if(MULTI._aCharger){ const n9=Date.now(); MULTI._fluide=(MULTI._imgA&&n9-MULTI._imgA<100)?MULTI._fluide+1:0; MULTI._imgA=n9;
     /* (2026-12-14, demarrage-iphone-fable, lot 6 — audit P10 : « 9 à 20 s figées après le lancement ; la partie est déjà commencée pour les autres ») au téléphone, « chargé » attend AUSSI que
        plus aucun programme demandé par les images de la course ne soit en attente au guichet (lierPretRang(0)) : le décompte ne part pas sur une course dont la moitié des objets n'est pas
@@ -675,12 +705,12 @@ MULTI.image=function(){
   }
   /* −8 ms : à 30 images/s (téléphone au frais), deux images font 66,7 ms tout juste ; sans cette marge une image sur deux ratait le seuil
      et la pose ne partait que 10 fois par seconde au lieu de 15 */
-  if(!MULTI._mortDite&&!MULTI._retenue&&t-MULTI._envoiA>=1000/MULTI.HZ-8){
-    MULTI._envoiA=t; if(MUO_ALLOC){ const o9=MULTI._etatO||(MULTI._etatO={t:'etat',ts:0,e:new Array(12)}); o9.ts=Math.round(t); MULTI.pose(o9.e); MULTI.dire(o9); } else MULTI.dire({t:'etat',ts:Math.round(t),e:MULTI.pose()}); /* l'état envoyé est réutilisé (dire l'écrit tout de suite, ne garde jamais un 'etat') */ MULTI.mes.envoyes++;
+  if(!MULTI._mortDite&&!MULTI._retenue&&tI-MULTI._envoiA>=1000/MULTI.HZ-8){
+    MULTI._envoiA=tI; if(MUO_ALLOC){ const o9=MULTI._etatO||(MULTI._etatO={t:'etat',ts:0,e:new Array(12)}); o9.ts=Math.round(tI); MULTI.pose(o9.e); MULTI.dire(o9); } else MULTI.dire({t:'etat',ts:Math.round(tI),e:MULTI.pose()}); /* l'état envoyé est réutilisé (dire l'écrit tout de suite, ne garde jamais un 'etat') */ MULTI.mes.envoyes++;
   }
-  MULTI._tA=MULTI.heureImage(t); MULTI.montrer(MULTI._tA);
+  MULTI._tA=tI; MULTI.montrer(tI); /* (fusion 16/12) MULTI._tA : l'heure de l'image, relue par les chocs (multi-chocs.js) et le relevé */
   if(MULTI._rel&&MULTI._rel.l.length<MULTI._rel.n){ const r9=[Math.round(last*10)/10,t,camera.position.x,camera.position.y,camera.position.z]; for(const id in MULTI.autres){ const A=MULTI.autres[id]; if(A.vu&&A.maille){ r9.push(id,A.maille.position.x,A.maille.position.y,A.maille.position.z); const R9=A.traj,L9=A.tampon[A.tampon.length-1]; if(R9&&MULTI._rel.x.length<40000)MULTI._rel.x.push([MULTI._rel.l.length,id,Math.round(MULTI._tA-R9.ts),R9.cap|0,R9.k?1:0,L9?L9.ts:0,L9&&L9.e[10]?1:0,A.tampon.length,A.maille.quaternion.x,A.maille.quaternion.y,A.maille.quaternion.z,A.maille.quaternion.w]); } } /* x[8..11] : l'orientation montrée (vague 3) */ MULTI._rel.l.push(r9); } /* (14/12, bots-saccades) le relevé image par image : window.dbgBotsTrace */
-  { const dt9=MULTI._imgT?Math.max(0,Math.min(.1,(t-MULTI._imgT)/1000)):0; MULTI._imgT=t; try{ MULTI.aspirer(dt9); }catch(e){} }
+  { const dt9=MULTI._imgT?Math.max(0,Math.min(.1,(tI-MULTI._imgT)/1000)):0; MULTI._imgT=tI; try{ MULTI.aspirer(dt9); }catch(e){} }
 };
 /* ===== PAS DE PAUSE, ET LE SPECTATEUR (2026-12-12, Sacha : « oui » aux règles proposées) =====
    · En course à plusieurs, rien ne s'arrête pour un joueur : le ⏸, Échap et P ouvrent « ABANDONNER ? » (multi-ecrans.js) au lieu de la feuille PAUSE.
@@ -857,6 +887,37 @@ window.dbgBotsHabits=function(classe,n){
 /* (14/12/2026, bots-saccades) LE RELEVÉ DES RIVAUX IMAGE PAR IMAGE (banc : outils/multi/banc-bots-saccades.cjs) : dbgBotsTrace(n) arme n images ;
    dbgBotsTrace() rend [[heure rAF de l'image, heure commune, caméra x y z, puis id x y z de chaque rival montré]…] */
 window.dbgBotsTrace=function(n){ if(n>0){ MULTI._rel={n:n,l:[],e:[],x:[]}; return true; } if(n==='e'||n==='x')return MULTI._rel?MULTI._rel[n]:null; return MULTI._rel?MULTI._rel.l:null; };
+/* (2026-12-15, saccades) window.dbgFluide(ms) : pendant ms (6000), à chaque image d'écran, chaque autre caisse (à moins de 250 m) dans l'espace de la caméra et à l'écran, son nom et son point ;
+   rend le « tremblé » = la 2e différence d'une image à l'autre (cm dans l'espace de la caméra, px à l'écran pour les caisses, les noms et les points), médiane et 95e centile, sur
+   ramenée à des images de 16,7 ms (les intervalles d'images varient). Une caisse qui glisse : ~0 ; une qui avance par à-coups : beaucoup.
+   window.dbgLisse({LISSE:60,…}) change les constantes du lissage (bancs) et les rend. */
+window.dbgLisse=function(o){ if(o)for(const k in o)if(/^(LISSE|LISSE_ROT|PROLONGE|SAUT)$/.test(k))MULTI[k]=+o[k]; return {LISSE:MULTI.LISSE,LISSE_ROT:MULTI.LISSE_ROT,PROLONGE:MULTI.PROLONGE,SAUT:MULTI.SAUT}; };
+window.dbgFluide=function(ms){ return new Promise(function(ok){
+  const T=new THREE.Matrix4(),v=new THREE.Vector3(),H={},CH=[],t0=performance.now(); let n=0;
+  let jeu9=-1;
+  const f=function(){ if((window.__imagesJeu|0)===jeu9){ if(performance.now()-t0<(ms||6000))requestAnimationFrame(f); else fin(); return; } jeu9=window.__imagesJeu|0; /* seulement les images que le jeu a vraiment dessinées (au téléphone, une image d'écran sur deux) */
+    camera.updateMatrixWorld(); T.copy(camera.matrixWorldInverse);
+    for(const id in MULTI.autres){ const A=MULTI.autres[id],M=A.maille; if(!M||!M.visible||!M.parent)continue; v.copy(M.position).applyMatrix4(T);
+      const e=MULTI.D&&MULTI.D.etiq&&MULTI.D.etiq[id], lb=e&&e.style.display!=='none'&&e._tx!=null?[e._tx,e._ty]:null, pt=e&&e._p&&e._p.style.display!=='none'&&e._p._tx!=null?[e._p._tx,e._p._ty]:null;
+      const sx=v.clone().applyMatrix4(camera.projectionMatrix), ec=v.z<0?[(sx.x+1)/2*VP.w,(1-sx.y)/2*VP.h]:null; /* la caisse à l'écran (px) */
+      (H[id]=H[id]||[]).push([performance.now(),v.x,v.y,v.z,lb,pt,ec,[M.position.x,M.position.y,M.position.z]]); }
+    CH.push([performance.now(),0,0,0,0,0,0,[camera.position.x,camera.position.y,camera.position.z]]);
+    n++; if(performance.now()-t0<(ms||6000))requestAnimationFrame(f); else fin(); };
+  const fin=function(){ const c=[],l=[],p=[],e9=[],w9=[],cam=[],nb={};
+    /* la 2e différence ramenée à une image de 16,7 ms : (v2 − v1) / Δt × 16,7² — juste même quand les intervalles d'images varient */
+    const acc=function(a,b,d,k,j,dim){ const t1=(b[0]-a[0])/16.7,t2=(d[0]-b[0])/16.7; if(t1<.5||t2<.5||t1>4.5||t2>4.5)return null; let s2=0;
+      for(let q=0;q<dim;q++){ const x0=j==null?a[k+q]:a[j][q],x1=j==null?b[k+q]:b[j][q],x2=j==null?d[k+q]:d[j][q]; const g=((x2-x1)/t2-(x1-x0)/t1)/((t1+t2)/2); s2+=g*g; } return Math.sqrt(s2); };
+    for(const id in H){ const L=H[id]; nb[id]=L.length; if(L.length<20)continue;
+      for(let i=2;i<L.length;i++){ const a=L[i-2],b=L[i-1],d=L[i]; if(Math.hypot(b[1],b[2],b[3])>250)continue;
+        let r=acc(a,b,d,1,null,3); if(r!=null)c.push(100*r);
+        r=acc(a,b,d,0,7,3); if(r!=null)w9.push(100*r);
+        if(a[6]&&b[6]&&d[6]){ r=acc(a,b,d,0,6,2); if(r!=null)e9.push(r); }
+        if(a[4]&&b[4]&&d[4]){ r=acc(a,b,d,0,4,2); if(r!=null)l.push(r); }
+        if(a[5]&&b[5]&&d[5]){ r=acc(a,b,d,0,5,2); if(r!=null)p.push(r); } } }
+    for(let i=2;i<CH.length;i++){ const r=acc(CH[i-2],CH[i-1],CH[i],0,7,3); if(r!=null)cam.push(100*r); }
+    const st=function(a){ if(!a.length)return null; const s=a.slice().sort(function(x,y){ return x-y; }); return {n:a.length,med:+s[s.length>>1].toFixed(2),p95:+s[Math.floor(s.length*.95)].toFixed(2)}; };
+    ok({images:n,suivies:nb,monde_cm:st(w9),camera_cm:st(cam),caisses_cm:st(c),caisses_px:st(e9),noms_px:st(l),points_px:st(p)}); };
+  requestAnimationFrame(f); }); };
 window.dbgMulti=function(){
   if(arguments[0]==='images')return {loop:MULTI._nLoop|0,filet:MULTI._nFilet|0,rappels:MULTI._nRaf|0};
   const a={}; for(const id in MULTI.autres){ const A=MULTI.autres[id]; a[id]={pseudo:A.pseudo,vivant:A.vivant,vu:A.vu,etats:A.tampon.length,aff:A.aff&&A.aff.slice()}; }

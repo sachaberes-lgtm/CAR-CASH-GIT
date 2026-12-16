@@ -678,4 +678,10 @@ body.touch #multi .muTouche{display:none}
   #multi #muEntree .muHaut{position:relative}
   #multi #muEntree .muEnLigneE{position:absolute;right:0;bottom:-8px;padding:2px 6px;font-size:var(--f0)}
 }
+/* (2026-12-15) LA MODÉRATION (code/multi/multi-moderation.js) : la fenêtre du jeu passe au-dessus des écrans du multi le temps d'une question ; ses règles gardent leurs
+   retours à la ligne ; un pilote qu'on peut toucher (SIGNALER · BLOQUER) le montre ; le bouton au cadenas de l'écran SURVIVANT rouvre les règles */
+html.muModale #modale{z-index:2147483600}
+html.muModale #modX{white-space:pre-line;text-align:left}
+#multi [data-mid]{cursor:pointer;pointer-events:auto}
+#multi #muRegles{flex:none}
 </style>

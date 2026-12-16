@@ -7,7 +7,7 @@
    · Fiorillo, Tobler & Schultz 2003 (Science) : l'activité soutenue des neurones à dopamine est MAXIMALE quand la récompense a une chance
      sur deux (l'incertitude la plus forte) → un coup seul paie une fois sur deux environ (mesuré), jamais à coup sûr.
    · Schultz 1997-98 : la dopamine suit l'ÉCART à la prédiction, une récompense prévisible ne fait plus rien → la TAILLE est tirée elle
-     aussi (petit / bon / gros / jackpot) et la composition change à chaque gerbe (un diamant, ça surprend).
+     aussi (petit / bon / gros / Ã©norme) et la composition change à chaque gerbe (un diamant, ça surprend).
    · Clark et al. 2009 (Neuron) : le PRESQUE (near-miss) recrute les circuits du gain et donne envie de rejouer, surtout quand c'est nous
      qui agissons → un coup sec sur trois laisse échapper une seule pièce, un éclat — presque.
    · Knutson et al. 2001 : l'ANTICIPATION d'un gain allume le noyau accumbens ; Inzlicht et al. 2018 (« effort paradox ») : l'EFFORT ajoute
@@ -24,11 +24,11 @@
    tournant, le diamant qui scintille.
    LES ÉTINCELLES v2 : des traits de métal en fusion qui REFROIDISSENT (blanc → jaune → orange → rouge sombre), allongés par leur vitesse,
    freinés par l'air, dont certains ÉCLATENT en deux (la meule) — même programme que les filets de vent (0 compilé).
-   LA FLAMME : un jet bref et léger au point d'impact — le signal du gain (dorée au jackpot).
-   Console : dbgRiche() l'état · dbgRiche('jackpot'|'gros'|'bon'|'petit'|'presque'|'rien') impose le prochain coup · dbgRiche('pluie',t)
+   LA FLAMME : un jet bref et léger au point d'impact — le signal du gain (dorée à l'énorme).
+   Console : dbgRiche() l'état · dbgRiche('enorme'|'gros'|'bon'|'petit'|'presque'|'rien') impose le prochain coup · dbgRiche('pluie',t)
    fait cracher la caisse sans coup (t = la taille). */
 const RICH={pret:false,chauffe:0,objs:[],libres:{},sp:null,fl:[],gl:[],sec:0,chance:0,force:null,attente:[],
-  n:{coups:0,gains:0,presque:0,jackpot:0},W:3,v1:new THREE.Vector3(),v2:new THREE.Vector3(),v3:new THREE.Vector3(),q:new THREE.Quaternion(),
+  n:{coups:0,gains:0,presque:0,enorme:0},W:3,v1:new THREE.Vector3(),v2:new THREE.Vector3(),v3:new THREE.Vector3(),q:new THREE.Quaternion(),
   H:new THREE.Vector3(),cam:new THREE.Vector3(),eu:new THREE.Euler(),
   v4:new THREE.Vector3(),v5:new THREE.Vector3(),v6:new THREE.Vector3(),q2:new THREE.Quaternion(),q3:new THREE.Quaternion(),mx:new THREE.Matrix4()}; // (2026-10-10) les vecteurs du papier qui tombe et de la liasse qui craque
 const RICH_UP=new THREE.Vector3(0,1,0),RICH_BOSSE=.0045; // le relief des pièces : la hauteur (m, à l'échelle de la pièce) que donne le blanc de leur carte de hauteur — exagéré (le vrai fait 0,1 mm), sinon il ne se lit pas
@@ -53,7 +53,7 @@ const RICH_T={
   piece2:{kd:.8,fl:.6,s:[.145,.15],w:[11,20],v:[4,8],vie:[2.4,3.2],flip:'y',nl:RICH_FACE_Y,gc:[.92,.96,1]},  // 2 € : Ø 25,75 mm → 0,39 m (s = son rayon) — l'éclat de l'argent, froid
   piece1:{kd:.8,fl:.6,s:[.135,.14],w:[11,20],v:[4,8],vie:[2.4,3.2],flip:'y',nl:RICH_FACE_Y,gc:[1,.9,.62]}, // 1 € : Ø 23,25 mm → 0,37 m — l'or nordique, chaud
   piece50:{kd:.8,fl:.6,s:[.14,.145],w:[11,20],v:[4,8],vie:[2.4,3.2],flip:'y',nl:RICH_FACE_Y,gc:[1,.86,.55]}, // 50 c : Ø 24,25 mm → 0,38 m
-  jeton:{kd:.85,fl:.6,s:[.18,.19],w:[10,18],v:[4,8],vie:[2.4,3.2],flip:'y'},                 // jeton de casino : Ø 39 mm → 0,49 m
+  jeton:{kd:.85,fl:.6,s:[.18,.19],w:[10,18],v:[4,8],vie:[2.4,3.2],flip:'y'},                 // jeton à couronne : Ø 39 mm → 0,49 m
   btc:{kd:.75,fl:.5,s:[.185,.195],w:[9,17],v:[4,8],vie:[2.6,3.4],flip:'y',nl:RICH_FACE_Y,gc:[1,.8,.5]},    // la pièce-souvenir : Ø 40 mm → 0,5 m
   montre:{kd:.7,fl:0,s:[.155,.165],w:[3,7],v:[4,8],vie:[2.6,3.4],nl:[[0,1,0],[0,.7,.7],[0,.7,-.7]],gc:[1,.95,.8]}, // la montre fermée : 6,5 cm de tour → 0,65 m
   or:{kd:.5,fl:0,s:[.09,.16],w:[3,9],v:[5,9],vie:[2.4,3.4],nl:RICH_OR_NL},                   // pépites de 1 à 3 cm → 0,23 à 0,42 m
@@ -74,16 +74,16 @@ const RICH_CAP={billet:30,liasse:6,carte:6,trefle:6,jeton:12,montre:4,bague:6,ci
 const RICH_PD=[0,2,4,7,9,12,14,16,19,21],RICH_MEL=[0,2,4,7,9,12,14,16,14,12,9,7,4,2]; // RICH_MEL : la mélodie des cœurs qui éclatent — elle monte puis redescend (un aller-retour, pas une chute)
 function richSon(){const B=window.CCSON_BANQUE;return !!(B&&B.m&&B.m['riche.coup']);} // richSon : la banque a-t-elle les sons de la pluie de richesse ? (sinon, l'ancien jeu de sons)
  // (2026-10-16) la pentatonique en demi-tons (degré → st) : la note du combo, la mélodie des cœurs
-const RICH_NUEE={petit:[.22,4,6],bon:[.35,6,9],gros:[.5,8,12],jackpot:[.75,12,16]}; // (2026-10-16) LA NUÉE DE CŒURS : la chance qu'une gerbe en porte une, combien de petits cœurs (min, max) // (la chaîne : son pool à elle, RICH.ch)
+const RICH_NUEE={petit:[.22,4,6],bon:[.35,6,9],gros:[.5,8,12],enorme:[.75,12,16]}; // (2026-10-16) LA NUÉE DE CŒURS : la chance qu'une gerbe en porte une, combien de petits cœurs (min, max) // (la chaîne : son pool à elle, RICH.ch)
 /* (2026-10-14, Léo : « diminue la quantité d'objets déversés lors des coups, garde la variété ; vise quelque chose d'addictif qui joue avec le
-   besoin d'effort et de récompense ») LES GERBES MAIGRISSENT (≈ ÷2,5 : petit 1-2, bon 3-5, gros 6-9, jackpot 14-19 ; les répliques aussi), les
-   MÉLANGES ne bougent pas (la variété reste) — et L'EFFORT DÉCIDE DE LA TAILLE : un coup isolé paie surtout PETIT (le jackpot n'y tombe
-   presque jamais), la RAFALE (le combo) fait monter gros et jackpot (voir richTire). La rareté rend le gros lot lisible : il se MÉRITE. */
+   besoin d'effort et de récompense ») LES GERBES MAIGRISSENT (≈ ÷2,5 : petit 1-2, bon 3-5, gros 6-9, énorme 14-19 ; les répliques aussi), les
+   MÉLANGES ne bougent pas (la variété reste) — et L'EFFORT DÉCIDE DE LA TAILLE : un coup isolé paie surtout PETIT (le énorme n'y tombe
+   presque jamais), la RAFALE (le combo) fait monter gros et énorme (voir richTire). La rareté rend le gros lot lisible : il se MÉRITE. */
 const RICH_TIER={ // la taille de la gerbe : combien, et quoi (poids)
   petit:  {n:[1,2],  fl:.75,w:{cles:1,billet:22,piece2:11,piece1:11,piece50:10,jeton:9,fruit:17,trefle:7,or:10,carte:4,rubis:6,emeraude:6,diamant:5,liasse:4,montre:1,fleur:9,champagne:2}},
   bon:    {n:[3,5],  fl:1,  w:{cles:2,cigare:1,bague:2,jeton:9,montre:3,billet:26,piece2:7,piece1:7,piece50:5,or:15,lingot:4,fruit:8,trefle:4,btc:6,diamant:9,rubis:9,emeraude:9,carte:6,liasse:6,champagne:7,chaine:3,fleur:9}},
   gros:   {n:[6,9],  fl:1.3,w:{cles:4,cigare:3,bague:4,jeton:8,montre:5,billet:20,or:16,lingot:6,piece2:5,piece1:5,piece50:3,btc:10,diamant:18,rubis:13,emeraude:13,carte:7,liasse:8,champagne:9,chaine:6,crane:2,trefle:3,fruit:3,fleur:9}},
-  jackpot:{n:[14,19],fl:1.8,w:{cles:5,cigare:5,bague:6,jeton:8,montre:6,billet:20,or:15,lingot:7,diamant:24,rubis:16,emeraude:16,btc:10,carte:6,liasse:8,champagne:11,chaine:6,crane:4,piece2:4,piece1:4,piece50:2,trefle:4,fruit:3,fleur:11}}}; // (2026-10-15) + les petits cœurs rouges, dans les quatre tailles · (2026-10-16, Léo : « plus de pierres précieuses en général ») diamants, rubis, émeraudes ≈ ×1,6 (et le diamant entre dans la petite gerbe) ; + les petites fleurs ; (2026-10-16) + les vins chers (le champagne a quatre cousins, plus souvent) ; les cœurs ne sont plus tirés ici : ils viennent en NUÉE (RICH_NUEE)
+  enorme:{n:[14,19],fl:1.8,w:{cles:5,cigare:5,bague:6,jeton:8,montre:6,billet:20,or:15,lingot:7,diamant:24,rubis:16,emeraude:16,btc:10,carte:6,liasse:8,champagne:11,chaine:6,crane:4,piece2:4,piece1:4,piece50:2,trefle:4,fruit:3,fleur:11}}}; // (2026-10-15) + les petits cœurs rouges, dans les quatre tailles · (2026-10-16, Léo : « plus de pierres précieuses en général ») diamants, rubis, émeraudes ≈ ×1,6 (et le diamant entre dans la petite gerbe) ; + les petites fleurs ; (2026-10-16) + les vins chers (le champagne a quatre cousins, plus souvent) ; les cœurs ne sont plus tirés ici : ils viennent en NUÉE (RICH_NUEE)
 
 // ---- LES PROGRAMMES ----
 const RICH_VS=['varying vec3 vN;varying vec3 vP;varying vec2 vUv;uniform float uT;uniform float uBend;',

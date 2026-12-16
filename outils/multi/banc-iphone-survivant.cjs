@@ -49,7 +49,7 @@ process.on('exit', tue);
     await c.send('Emulation.setUserAgentOverride', { userAgent: UA, platform: 'iPhone' });
     await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] });
     if (A.tot) await c.send('Page.addScriptToEvaluateOnNewDocument', { source: '(function(){var n=0,t=setInterval(function(){try{(0,eval)(' + JSON.stringify(A.tot) + ');clearInterval(t);window.__bancTot=n;}catch(e){if(++n>900)clearInterval(t);}},200);})();' });
-    await c.send('Page.addScriptToEvaluateOnNewDocument', { source: 'try{localStorage.setItem("cashcarSave",' + JSON.stringify(JSON.stringify(SAVE)) + ');localStorage.removeItem("cashcarErr");}catch(e){}\n' + PI.cadence(HZ) + '\n' + SONDE + '\n' + PI.phases({ multi: 1 }) + '\n' + PUCE });
+    await c.send('Page.addScriptToEvaluateOnNewDocument', { source: 'try{localStorage.setItem("cashcarSave",' + JSON.stringify(JSON.stringify(SAVE)) + ');localStorage.removeItem("cashcarErr");localStorage.setItem("cashcarMultiRegles","1");}catch(e){}\n' + PI.cadence(HZ) + '\n' + SONDE + '\n' + PI.phases({ multi: 1 }) + '\n' + PUCE });
     if (CPU > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: CPU });
     const url = `http://localhost:${PORT}/?tel=1&palier=2&colonne=0&garde=1&introapres=1&lecon=non&plaque=0&essai=1&bots=7&carte=${CARTE}` + (A.q ? '&' + A.q : '');
     await c.send('Page.navigate', { url });

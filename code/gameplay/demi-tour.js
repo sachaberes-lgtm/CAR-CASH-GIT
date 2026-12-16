@@ -522,7 +522,7 @@ function tryLand(dt){
      désormais le contact (SCOUP.vp, joué par touche9). Posée tout de suite (sans descente) : rien ne change. `?sens=0` : comme avant. */
   const hapV9=SENS&&POSE_F?function(p){SCOUP.vp=p;SCOUP.vt=performance.now();}:hap;
   if(fallT>.7||chain>0||chainVal>0){ // (2026-09-26) chainVal>0 : le REPORT annoncé au décollage se paie même sur une courte sortie
-    // le grade juge tout le vol : pose soyeuse = jackpot, pose écrasée = décote
+    // le grade juge tout le vol : pose soyeuse = gros gain, pose écrasée = décote
     let g=1,gTxt='';
     if(poseRatee){g=.65;gTxt='';hapV9([24,40,24,40,24]);} /* (2026-10-28) POSE RATÉE (de travers, à contresens) : un grésillement, trois coups courts et secs */ // (v4) de travers ou à contresens : la décote du POSÉ LOURD, et c'est la chute du flow qui parle
     else if(impact<4.5){g=1.5;gTxt='PARFAIT ! ';hitT=.08;hapV9([10,45,24]);} // (2026-10-09, Sacha : « plus généreuse ») PARFAIT = douce ET dans l'axe, quelle que soit la durée du vol — `landLoss<.2` l'interdisait au-delà de ~2 s (AIR MONSTRE jamais PARFAIT) ; le remboursement de nitro reste au prorata du vol réacteur coupé

@@ -55,8 +55,8 @@ function livCrayon(x,W,H,flip,R){
     x.fillStyle=sc;x.beginPath();x.ellipse(-.36,-.18,.17,.26,0,0,6.2832);x.ellipse(.36,-.18,.17,.26,0,0,6.2832);x.fill();x.beginPath();x.ellipse(0,.3,.2,.14,0,0,6.2832);x.fill();x.restore();return g;};
   return g;}
 /* les trois toiles d'une livrée, au zoom z (1 = pleine, .5 = la pastille ou un téléphone) */
-function livToiles(id,z){const M=MOTIFS[id],R=motAlea(livGraine(id));
-  const mk=function(w,h){const cv=document.createElement('canvas');cv.width=Math.round(w*z);cv.height=Math.round(h*z);const x=cv.getContext('2d');x.scale(z,z);x.fillStyle=M.base;x.fillRect(0,0,w,h);return {cv:cv,x:x};};
+function livToiles(id,z,lue){const M=MOTIFS[id],R=motAlea(livGraine(id));
+  const mk=function(w,h){const cv=document.createElement('canvas');cv.width=Math.round(w*z);cv.height=Math.round(h*z);const x=cv.getContext('2d',lue?{willReadFrequently:true}:undefined);x.scale(z,z);x.fillStyle=M.base;x.fillRect(0,0,w,h);return {cv:cv,x:x};};
   const zone=function(o,X0,Y0,W,H,flip,f,ex){o.x.save();o.x.translate(X0,Y0);o.x.beginPath();o.x.rect(0,0,W,H);o.x.clip();if(f)try{f(livCrayon(o.x,W,H,flip,R),ex);}catch(e){console.warn('livrée',id,e);}o.x.restore();};
   const S=mk(1024,512),T=mk(256,512),F=mk(256,256);
   zone(S,0,0,1024,256,false,M.fl);zone(S,0,256,1024,256,true,M.fl);zone(T,0,0,256,512,false,M.ds);zone(F,0,0,256,128,false,M.fa,false);zone(F,0,128,256,128,false,M.fa,true);
@@ -71,7 +71,7 @@ const LIV_GLSL='vec3 lvN=normalize(vMotN),lvA=pow(abs(lvN),vec3(10.));lvA/=max(1
   'float lvFz=lvN.z*uLvN>0.?1.:-1.;vec3 lvCf=texture2D(uLvF,vec2(clamp(.5+lvFz*lvX/lvW,.004,.996),lvFz>0.?.5+.5*lvY:.5*lvY)).rgb;\n'+
   'vec3 motC=pow(lvCs*lvA.x+lvCt*lvA.y+lvCf*lvA.z,vec3(1.7));diffuseColor.rgb*=motC;\n'; /* ^1,7 : la laque et le vernis éclaircissent — les teintes reprennent de la profondeur, le blanc reste blanc */
 /* la pastille : la caisse de profil (le nez à gauche), vêtue de sa livrée, sur un cadre de nuit — dessinée dans les 512 px de motToile */
-function livVignette(id,x){const M=MOTIFS[id],C=livToiles(id,.5),S=C.S,bg=M.bg||['#2a3358','#0d1020'];
+function livVignette(id,x){const M=MOTIFS[id],C=livToiles(id,.5,true) /* (2026-12-14) la pastille est RELUE (toBlob) : des toiles en mémoire, pas sur la puce — la relecture attendait toute la file graphique, 25 à 540 ms par pastille au menu de l'ordinateur */,S=C.S,bg=M.bg||['#2a3358','#0d1020'];
   const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,bg[0]);g.addColorStop(1,bg[1]);x.fillStyle=g;x.fillRect(0,0,512,512);
   const r=x.createRadialGradient(256,270,10,256,270,300);r.addColorStop(0,'rgba(255,255,255,.28)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,512,512);
   x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(256,382,214,17,0,0,6.2832);x.fill();

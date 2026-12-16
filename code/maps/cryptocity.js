@@ -25,7 +25,7 @@
    · LA PLUIE D'ARGENT v2 (`PLA`) : voir son bloc juste après.
    ⚠ (2026-11-05, Sacha : « Crypto City, la journée avec le taureau et les bougies dans le ciel : on enlève les bougies, on enlève le taureau, mais tu gardes,
      c'est la version journée ») PLUS DE TAUREAU NI DE BOUGIES — les taureaux, les rangées de bougies le long de la route, les bougies de la forêt et les
-     graphiques de l'horizon sont RETIRÉS, leur code aussi. Restent les pièces ₿ (le JACKPOT), les diamants, les dirigeables, les fusées, les feux, le NOUVEL
+     graphiques de l'horizon sont RETIRÉS, leur code aussi. Restent les pièces ₿ (le 777), les diamants, les dirigeables, les fusées, les feux, le NOUVEL
      ATH, la lune ₿ et la pluie d'argent. CRYPTO CITY est UNE ville : ce jour-ci, et la nuit sous la pluie (la carte `ville`) ; les GÉANTES DE VERRE de
      l'ancienne ville vitrée se dressent dans les deux — voir « CRYPTO CITY, UNE SEULE VILLE » (ville-verre.js).
    Lancement : une map du MODE CLASSIQUE AU HASARD (SF_CARTES.crypto, 2026-10-15) ; `?carte=crypto` / `?niveau=crypto`, `dbgNiveauCrypto(meteo)`. Console : `dbgCrypto()`. */

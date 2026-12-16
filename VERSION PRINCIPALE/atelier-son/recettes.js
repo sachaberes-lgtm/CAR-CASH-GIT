@@ -252,7 +252,7 @@ G.CCSON_REF=REF;G.CCSON_SR=SR_CUISSON;
      · la HAUTEUR dit le sens : ce qui monte récompense, ce qui descend retire ; tout ce qui a une note
        est dans la pentatonique de mi (degrés 0 2 4 7 9) — `key:1` le transpose dans le morceau qui joue.
      · la TAILLE dit la rareté : un événement fréquent est BREF et doux (< 300 ms), un rarissime a
-       droit à l'ampleur (sub, salle, queue). Le jackpot ne sonne pas comme une pièce plus forte.
+       droit à l'ampleur (sub, salle, queue). Le gros gain ne sonne pas comme une pièce plus forte.
    ================================================================================================ */
 (function(G){
 'use strict';
@@ -545,13 +545,13 @@ D('fig.snake',{fam:'figures',dur:1.4,st:1,key:1,db:+3,max:1,cd:.4,grp:'r',prio:4
   r:function(b,R,o){for(const dt of [-.005,.005])osc(b,{f:nE(24),w:'saw',t0:0,a:.01,h:.1,d:.9,v:.1,flt:['lp',3000,3000,1,.8],pan:dt*100,vib:[6,.01],
       f1:nE(12),g:.18});
     osc(b,{f:nE(12),f1:nE(31),g:.4,gc:1.4,w:'tri',t0:.2,a:.01,d:.6,v:.25});stab(b,R,[12,19,24],.55,.1,.6,.12,1);scintille(b,R,.55,.6,8,.1);}});
-/* LES PALIERS DE L'ÉCHELLE D'ARGENT (×2 CHAUD · ×3 EN FEU · ×4,5 MILLIONNAIRE · ×6 JACKPOT) : plus des clochettes — un
-   CUIVRE qui monte, un cran plus gros à chaque marche. Le jackpot a son propre son : la machine à sous qui crache. */
+/* LES PALIERS DE L'ÉCHELLE D'ARGENT (×2 CHAUD · ×3 EN FEU · ×4,5 MILLIONNAIRE · ×6 777) : plus des clochettes — un
+   CUIVRE qui monte, un cran plus gros à chaque marche. Le gros gain a son propre son : la machine du FINAL SPIN qui crache. */
 D('fig.palier',{fam:'figures',dur:.9,st:1,key:1,db:+1,max:2,cd:.1,bases:[0,12],grp:'r',prio:2,dit:'palier de l’échelle ×2/×3/×4,5 : stab de cuivres qui monte (st)',
   r:function(b,R,o){wouom(b,R,0,.2,200,1400,.35);stab(b,R,[o.base-12,o.base-5,o.base],.06,.06,.4,.2,.8);doum(b,R,.06,.6,72,44,.3,{toc:1000});}}); // (2026-10-15) deux octaves plus bas : le stab de cuivres en mi3-si3-mi4, le DOUM dessous
-/* (2026-10-15) le JACKPOT ×6 sans sonnette aiguë : la sonnette (mi7 ×8, 2,6 kHz) devient trois coups de gong grave qui montent (doum-doum-DOUM),
+/* (2026-10-15) le 777 ×6 sans sonnette aiguë : la sonnette (mi7 ×8, 2,6 kHz) devient trois coups de gong grave qui montent (doum-doum-DOUM),
    la fanfare descend d'une octave, la cascade de pièces est faite de pièces GRAVES (la même matière que la pièce v2). */
-D('fig.jackpot',{fam:'figures',dur:2.2,st:1,key:1,db:+6,max:1,cd:1,grp:'r',prio:5,dit:'×6 JACKPOT MAX : trois coups de gong graves (doum-doum-DOUM) + fanfare grave + cascade de pièces graves',
+D('fig.enorme',{fam:'figures',dur:2.2,st:1,key:1,db:+6,max:1,cd:1,grp:'r',prio:5,dit:'×6 MULTI DORÃ : trois coups de gong graves (doum-doum-DOUM) + fanfare grave + cascade de pièces graves',
   r:function(b,R,o){[[0,.6,-.3],[.14,.7,.3],[.3,1,0]].forEach(function(k,i){doum(b,R,k[0],k[1],66-i*4,40-i*3,.32+i*.12,{toc:1000,pan:k[2]});
       cloche(b,{f:nE([0,4,7][i]),r:[1,2,2.76,5.4],m:[1,.5,.3,.1],d:[.9,.5,.25,.08],t0:k[0],v:.3,pan:k[2],jit:.003},R);});
     stab(b,R,[0,4,7,12],.5,.25,.9,.2,.8);basse(b,R,nE(0),.5,.5,.8,0,.8);
@@ -687,11 +687,11 @@ D('fig.slide.fin',{fam:'figures',bus:'fx',dur:.8,st:1,db:-6,max:1,cd:.15,dit:'le
 D('fig.slide.paye',{fam:'figures',dur:.7,key:1,db:-2,max:1,cd:.2,pre:1,dit:'le SLIDE est payé : un tchak doux + une clochette (l’aura encaissée)',
   r:function(b,R,o){bruit(b,{c:'b',t0:0,a:.0006,d:.03,v:.3,ft:'bp',f:1500,q:1},R);clic(b,{t0:0,f:2400,d:.004,v:.16},R);
     cloche(b,{f:nE(12),r:[1,2,2.76],m:[1,.25,.12],d:[.45,.18,.08],t0:.012,v:.24},R);doum(b,R,0,.35,84,52,.16,{toc:0});}}); // (2026-10-15) la clochette mi7 → mi5, sans poussière, un petit doum
-/* (2026-10-14, session SON ; la machine : IDEE) LE FINAL SPIN A SES SONS — une machine à sous d'ARCADE. Elle empruntait ceux du jeu
-   (ui.compteur pour les rouleaux, arret.tic, argent.*, fig.jackpot) : ils disaient « menu » ou « course », pas « machine ». Ici, du
+/* (2026-10-14, session SON ; la machine : IDEE) LE FINAL SPIN A SES SONS — une machine du FINAL SPIN d'ARCADE. Elle empruntait ceux du jeu
+   (ui.compteur pour les rouleaux, arret.tic, argent.*, fig.enorme) : ils disaient « menu » ou « course », pas « machine ». Ici, du
    MÉCANIQUE : le levier qui descend sur son cliquet et claque en butée, le cran de chaque symbole qui passe (le cliquetis ralentit
    avec les rouleaux, tout seul : un cran par symbole), le TCHONK du rouleau qui se verrouille (une note qui monte d'un rouleau à
-   l'autre), le tintement des pièces du compteur, deux gains, et le JACKPOT : la sonnette d'alarme, la fanfare, la cascade de pièces. */
+   l'autre), le tintement des pièces du compteur, deux gains, et le 777 : la sonnette d'alarme, la fanfare, la cascade de pièces. */
 D('spin.levier',{fam:'spin',bus:'fx',dur:.7,st:1,db:+1,max:1,cd:.2,dit:'FINAL SPIN : le LEVIER — il descend sur son cliquet (trois crans), claque en butée, le ressort vibre',
   r:function(b,R,o){for(let k=0;k<3;k++){clic(b,{t0:k*.045,f:2600-k*300,d:.004,v:.3},R);bruit(b,{c:'b',t0:k*.045,a:.0005,d:.02,v:.18,ft:'bp',f:1700,q:2},R);}
     coup(b,R,o,.15,.6,1100,150,60,.22);tole(b,R,.152,620,.12,.25);osc(b,{f:92,w:'tri',t0:.16,a:.003,d:.35,v:.12,vib:[11,.06]});}});
@@ -705,11 +705,11 @@ D('spin.piece',{fam:'spin',dur:.3,key:1,db:-5,max:4,cd:.05,v:3,dit:'FINAL SPIN :
 D('spin.gain',{fam:'spin',dur:1.4,st:1,key:1,db:+2,max:1,cd:.3,v:2,pre:1,dit:'FINAL SPIN : un GAIN — 0 petit (paire, consolation : trois notes et quelques pièces) · 1 BRELAN (l’arpège qui monte plus haut, plus de pièces)',
   r:function(b,R,o){const N=o.v?[0,4,7,12,16]:[0,4,7];N.forEach(function(st,i){marimba(b,R,nE(12+st),i*.07,.36,.4);});
     pieces(b,R,.1,o.v?.8:.4,o.v?12:5,.22);if(o.v){stab(b,R,[12,16,19],.36,.06,.45,.3,.9);scintille(b,R,.36,.6,8,.08,36,48);}}});
-D('spin.jackpot',{fam:'spin',dur:3.2,st:1,key:1,db:+5,max:1,cd:1,pre:1,dit:'FINAL SPIN : le JACKPOT — la sonnette qui s’affole, la fanfare, la cascade de pièces',
+D('spin.sept',{fam:'spin',dur:3.2,st:1,key:1,db:+5,max:1,cd:1,pre:1,dit:'FINAL SPIN : le 777 — la sonnette qui s’affole, la fanfare, la cascade de pièces',
   r:function(b,R,o){for(let k=0;k<20;k++)cloche(b,{f:k%2?nE(31):nE(28),r:[1,2.76,5.4],m:[1,.3,.1],d:[.09,.05,.03],t0:k*.06,v:.2,pan:k%2?.4:-.4},R);
     stab(b,R,[0,4,7,12],.05,.12,.7,.42,1);stab(b,R,[7,12,16,19],.42,.12,.9,.42,1);
     pieces(b,R,.3,2.2,46,.3);scintille(b,R,.4,1.6,18,.09,36,50);grave(b,o,.05,110,55,.1,.4,.4);}});
-/* (2026-10-15 soir, Sacha : « rajouter des sons pour la machine à sous ») LA MACHINE VIT ENTRE SES COUPS. Elle avait son levier, ses crans,
+/* (2026-10-15 soir, Sacha : « rajouter des sons pour la machine du FINAL SPIN ») LA MACHINE VIT ENTRE SES COUPS. Elle avait son levier, ses crans,
    ses arrêts, ses pièces et ses gains ; il lui manquait tout ce qui se passe AUTOUR : elle s'ALLUME (le relais, le néon qui chauffe, les
    ampoules en chenillard), le JETON tombe dans la fente et roule dans la goulotte, le MOTEUR des rouleaux ronronne tant qu'ils tournent
    (une boucle que le jeu ralentit avec eux), le CLIQUET du levier tiré au doigt, le SUSPENSE quand deux symboles sont déjà pareils (le
@@ -1060,7 +1060,7 @@ D('fruit.orange',{fam:'fruits',bus:'fx',dur:.55,v:4,rj:.06,vj:1.5,db:+1,max:2,cd
   r:function(b,R,o){ecrase(b,R,0,{t:1,f:1.06,jus:1.3,v:.55});bruit(b,{c:'b',t0:.005,a:.003,d:.16,v:.16,ft:'bp',f:5200,f1:3600,g:.12,q:1.6},R);}});
 D('fruit.myrtille',{fam:'fruits',bus:'fx',dur:.3,v:4,rj:.06,vj:1.5,db:-1,max:3,cd:.04,dit:'MYRTILLE : un tout petit splotch aigu qui éclate (« plic »)',
   r:function(b,R,o){ecrase(b,R,0,{t:.5,f:1.75,jus:.45,v:.5});}});
-D('fruit.pasteque',{fam:'fruits',dur:1.6,st:1,key:1,v:2,rj:.03,db:+5,max:1,cd:.3,grp:'r',prio:3,dit:'PASTÈQUE — le graal : l’écorce qui CRAQUE, un ÉNORME splotch et sa gerbe de jus, puis l’accord doré qui dit « jackpot »',
+D('fruit.pasteque',{fam:'fruits',dur:1.6,st:1,key:1,v:2,rj:.03,db:+5,max:1,cd:.3,grp:'r',prio:3,dit:'PASTÈQUE — le graal : l’écorce qui CRAQUE, un ÉNORME splotch et sa gerbe de jus, puis l’accord doré qui dit « gros gain »',
   r:function(b,R,o){for(let k=0;k<14;k++)bruit(b,{c:'b',t0:Math.pow(R(),1.8)*.07,a:.0004,d:.01+R()*.02,v:.2+R()*.3,ft:'bp',f:1200+R()*2200,q:1.5,pan:R()*.8-.4},R);
     ecrase(b,R,.02,{t:1.9,f:.7,jus:2.4,v:.7,pan:-.15});ecrase(b,R,.05,{t:1.5,f:.78,jus:1.2,v:.35,pan:.2});
     stab(b,R,[12,19,24,28],.26,.2,.9,.12,1.2);cloche(b,{f:nE(36),r:[1,2,2.76],m:[1,.3,.1],d:[1.1,.4,.15],t0:.28,v:.2},R);scintille(b,R,.28,1,12,.1);}});
@@ -1779,14 +1779,14 @@ D('ailes.air',{fam:'ailes',bus:'fx',dur:.55,v:2,db:-4,max:1,cd:.15,rj:.03,dit:'S
 /* <<<FIN AILES>>> */
 /* <<<RICHESSE>>> ================================================================================
    LA PLUIE DE RICHESSE, SES SONS À ELLE (2026-10-16, Léo : « redesign tout le sound design autour de ça ; Sacha a changé un truc, mon
-   bail a disparu — fais le juste milieu pour que ce soit addictif »). Ce qui avait disparu : les pièces et le jackpot que la caisse
-   crache quand on la TAPE à l'écran titre jouaient `piece`, `piece.recolte`, `fig.jackpot` — refaits le 15/10 par Sacha en « petit tchic
+   bail a disparu — fais le juste milieu pour que ce soit addictif »). Ce qui avait disparu : les pièces et le gros gain que la caisse
+   crache quand on la TAPE à l'écran titre jouaient `piece`, `piece.recolte`, `fig.enorme` — refaits le 15/10 par Sacha en « petit tchic
    grave » pour la COURSE (« trop de petits sons aigus quand on roule »). La course garde ses sons ; l'écran titre a désormais les siens.
    LE JUSTE MILIEU, mesurable : la note entre mi5 et mi6 (659-1 319 Hz : l'ancienne sonnette montait à mi7, 2,6 kHz ; le tchic tombait à
    mi4, 330 Hz), des pièces à la matière de vraie pièce (2,32 · 4,25) mais qui CHANTENT 0,25-0,35 s (le tchic : 0,13 s ; l'ancienne :
    0,45 s), la poussière d'or entre 3 et 5 kHz (l'ancienne : 7,5 kHz), et un corps doux une octave dessous qui donne du poids.
    L'ADDICTION, c'est la grammaire : le COUP monte d'un degré à chaque coup du combo (on sent la rafale qui chauffe), la gerbe PAIE
-   par une cascade qui monte (petit → bon → gros → jackpot : plus de notes, plus haut, plus long), chaque MATIÈRE se reconnaît (le métal
+   par une cascade qui monte (petit → bon → gros → énorme : plus de notes, plus haut, plus long), chaque MATIÈRE se reconnaît (le métal
    des pièces, le verre des vins, le cristal des gemmes, le souffle des fleurs) et les CŒURS qui éclatent un à un jouent une petite
    mélodie (chaque pop prend le degré suivant de la gamme : la nuée chante). Tout ce qui a une note est `key:1` (la tonalité du morceau).
    ⚠ Cuits en PCM (pas de ffmpeg sur ce Mac : `PCM=1 node atelier-son/cuire.js riche`) — d'où peu de variantes et du mono partout
@@ -1824,7 +1824,7 @@ D('riche.bon',{fam:'richesse',dur:.9,key:1,db:-2,max:2,cd:.1,v:2,grp:'r',prio:3,
   r:function(b,R){cascade(b,R,0,[5,6,7,8],.05,1,1);or9(b,R,.12,.4,4,.12);corps(b,0,110,82,.16,.2);}});
 D('riche.gros',{fam:'richesse',dur:1.5,key:1,db:0,max:1,cd:.2,v:1,st:1,grp:'r',prio:4,dit:'GROSSE gerbe : six pièces qui grimpent jusqu’au si6, l’accord majeur qui s’épanouit, le poids dessous',
   r:function(b,R){cascade(b,R,0,[5,6,7,8,9,11],.045,1,1.1);accord(b,R,[12,16,19,24],.24,.008,.75,.16,2600);or9(b,R,.2,.7,8,.14);corps(b,.24,98,62,.35,.36);}});
-D('riche.jackpot',{fam:'richesse',dur:2.6,key:1,db:+5,max:1,cd:1,st:1,grp:'r',prio:5,dit:'JACKPOT : la sonnette de la machine à sous (en mi6, plus en mi7), la fanfare, la pluie de pièces, trois DOUM qui montent',
+D('riche.enorme',{fam:'richesse',dur:2.6,key:1,db:+5,max:1,cd:1,st:1,grp:'r',prio:5,dit:'777 : la sonnette de la machine du FINAL SPIN (en mi6, plus en mi7), la fanfare, la pluie de pièces, trois DOUM qui montent',
   r:function(b,R){for(let k=0;k<10;k++){const t=k*.055;cloche(b,{f:nE(k%2?19:24),r:[1,2.76,5.4],m:[1,.32,.1],d:[.16,.06,.03],t0:t,v:.24,pan:k%2?.45:-.45},R);} // la sonnette qui s'affole, au juste milieu
     accord(b,R,[12,16,19,24],.56,.006,1.2,.2,3000);[[.56,0],[.7,4],[.86,7]].forEach(function(q,i){corps(b,q[0],(84-i*6)*Math.pow(2,q[1]/12),(50-i*4)*Math.pow(2,q[1]/12),.5,.3+i*.1);});
     for(let i=0;i<24;i++){const t=.6+Math.pow(R(),.85)*1.5;piece(b,R,pd(5+Math.floor(R()*6)),t,.35+R()*.4,R()*1.6-.8,.85);}

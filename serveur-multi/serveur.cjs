@@ -38,6 +38,7 @@ const {WebSocketServer}=require('ws');
 const BOTS=require('./bots.cjs');
 const TEMP=require('./temperament.cjs'); /* (2026-12-13) le tempérament des bots sur la ligne de départ : figures, faux départ ou départ parfait, l'heure de leur lâcher */
 const IDENT=require('./pseudos.cjs');
+const MODO=require('./moderation.cjs'); /* (2026-12-15) LA MODÉRATION : le filtre des pseudos, les signalements, les exclusions (moderation.cjs) */
 const BILAN=require('./bilan.cjs');
 
 const REGLAGES={
@@ -148,6 +149,7 @@ function entier(v,a,b){ v=Math.floor(+v); return v>=a&&v<=b?v:a; }
 
 function demarrer(options){
   const R=Object.assign({},REGLAGES,options||{});
+  const MOD=MODO.moderateur({fichier:R.signalements,bannis:R.bannis,webhook:R.webhook,dire:function(t){ dire(t); }}); /* (2026-12-15) options : signalements (null = pas de fichier), bannis, webhook */
   if(R.bots)BOTS.dossier(R.bots);
   if(R.jeu){ R.jeu=path.resolve(String(R.jeu)); if(!fs.existsSync(path.join(R.jeu,'index.html')))R.jeu=''; }
   const salles=new Map();
@@ -235,7 +237,7 @@ function demarrer(options){
   }
   function nouveauJoueur(S,ws,m,bot){
     const id=(bot&&!R.botsCaches?'b':'j')+(++S.seq);
-    const j={id:id,pseudo:bot?'BOT':propre(m.pseudo),voiture:bot?0:entier(m.voiture,0,999),pret:!!bot&&!R.botsVivants,bot:!!bot,vivant:true,connecte:true,
+    const j={id:id,pseudo:bot?'BOT':MOD.pseudo(propre(m.pseudo)),voiture:bot?0:entier(m.voiture,0,999),pret:!!bot&&!R.botsVivants,bot:!!bot,vivant:true,connecte:true,
              pretA:bot?Date.now()+800+3200*Math.random():0,classe:bot?null:(R.classes[m.classe]?m.classe:null),graine:bot?0:(entier(m.graine,0,4294967295)>>>0),court:!bot&&m.court===true,
              ws:bot?null:ws,jeton:bot?null:crypto.randomBytes(12).toString('hex'),e:null,ts:0,neuf:false,prog:0,progA:0,rang:0,cause:null,coupeA:0,pilote:null,
              mes:bot?null:mesuresNeuves(ws)};
@@ -734,6 +736,8 @@ function demarrer(options){
     if(!m||typeof m!=='object'||typeof m.t!=='string'){ stats.refuses++; return; }
     stats.recus++;
     const j=ws.j,S=ws.S;
+    /* (2026-12-15) UN JOUEUR EXCLU (trois signalements de trois joueurs en 24 h, moderation.cjs) n'entre dans aucune salle pendant 24 h */
+    if((m.t==='creer'||m.t==='rejoindre'||m.t==='chercher'||m.t==='reprendre')&&MOD.exclu(ws.ip))return envoyer(ws,{t:'erreur',code:'exclu'});
     switch(m.t){
       case 'ping': return envoyer(ws,{t:'pong',c:m.c,s:t});
       case 'creer': return creer(ws,m);
@@ -833,6 +837,14 @@ function demarrer(options){
       }
       case 'retour': if(S.hote===j.id&&S.phase==='fin')retour(S); else envoyer(ws,{t:'erreur',code:'refuse'}); return;
       case 'quitter': return sortir(S,j);
+      case 'signaler': { /* (2026-12-15) LE SIGNALEMENT (règle 1.2 d'Apple) : signaler{id,raison : pseudo|triche|autre}. Dix au plus par prise. Deux signaleurs dans la salle = son pseudo devient
+           JOUEUR pour tous ; trois adresses en 24 h = exclu 24 h (moderation.cjs). Chaque signalement va dans les journaux, signalements.jsonl et le webhook de Sacha. */
+        const c=S.joueurs.get(String(m.id||'')); if(!c||c===j)return;
+        ws.nSig=(ws.nSig|0)+1; if(ws.nSig>10)return envoyer(ws,{t:'signale',id:c.id});
+        const rep=MOD.signaler(S.code,{id:j.id,pseudo:j.pseudo,ip:ws.ip},{id:c.id,pseudo:c.pseudo,ip:c.ws&&c.ws.ip,bot:!!c.bot},String(m.raison||''));
+        if(rep.renomme&&c.pseudo!=='JOUEUR'){ c.pseudo='JOUEUR'; maj(S); }
+        if(rep.exclu&&c.ws){ envoyer(c.ws,{t:'erreur',code:'exclu'}); sortir(S,c); }
+        return envoyer(ws,{t:'signale',id:c.id}); }
       case 'annuler': sortir(S,j); return envoyer(ws,{t:'annule'}); /* (12/12) je ne cherche plus de partie publique */
     }
   }

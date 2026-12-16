@@ -267,12 +267,15 @@ html:not(.pcClavier) body.touch #multi #mdCmd #mdGaz.tenu{--f:#ffd75e;--fo:#e08a
    les commandes tactiles du jeu sont remplacées par GAZ et FIGURE */
 body.mdCine #hud,body.mdCine #tSet{opacity:0;pointer-events:none;transition:opacity .35s} /* rien ici ne touche le solo : ces classes ne sont posées que par multi-depart.js */
 body.mdAvant #hud{opacity:0;pointer-events:none}
-body.mdAvant #touchCtl,body.mdAvant #pcTouches{opacity:0;pointer-events:none}
 /* (2026-12-13, session SURVIVANT FINITIONS TÉL, Sacha : « quand tu démarres, il y a le bouton nitro pour faire une figure qui est par-dessus un autre bouton nitro, c'est nul »)
    MESURÉ au banc téléphone (outils/multi/banc-tel-survivant.cjs, « nitro · feux ») : la règle juste au-dessus perdait contre body.touch.play #touchCtl{opacity:1}
    (socle-4-aura.css, plus précise) : la touche NITRO de course (#tNitro) restait affichée SOUS celle du départ (#mdGaz), décalée de 8 px. UN seul bouton :
    celui du départ jusqu'au GO (et rien pendant les plans), celui de la course après ; au GO l'un remplace l'autre dans la même image, sans fondu (body.mdSwap). */
-html body.mdAvant #touchCtl,html body.mdAvant #pcTouches,html body.mdCine #touchCtl{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* (2026-12-15, Sacha : « remettre le bouton normal de nitro, je sais pas pourquoi au démarrage de la course multijoueur il y a un autre bouton nitro ») LE BOUTON NORMAL :
+   la touche NITRO de la ligne de départ (#mdGaz) n'est plus montrée ; les commandes de course restent là dès que les plans de la présentation finissent (avant le
+   1er feu) — la NITRO normale joue le départ (veqDoigt → MULTI.D.nitro). Pendant les plans (body.mdCine), elles laissent l'image, comme avant. */
+#multi #mdCmd{display:none!important}
+html body.mdCine #touchCtl,html body.mdCine #pcTouches{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 html body.mdSwap #touchCtl{transition:none!important}
 @keyframes mdPop{from{opacity:0;transform:scale(.5)}}
 @keyframes mdGlisse{from{opacity:0;transform:translateX(-40px)}}

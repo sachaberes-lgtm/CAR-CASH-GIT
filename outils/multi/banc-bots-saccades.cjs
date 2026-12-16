@@ -39,7 +39,7 @@ async function main(){
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
   /* son coupé dans la sauvegarde (règle du projet), l'auto-école passée ; les gels (> 80 ms entre deux rAF) comptés par la page */
-  await call('Page.addScriptToEvaluateOnNewDocument',{source:"try{var s=JSON.parse(localStorage.getItem('cashcarSave')||'{}');s.sfx=false;s.mus=false;s.vox=false;s.tuto=1;s.permis=1;s.facile=1;localStorage.setItem('cashcarSave',JSON.stringify(s));}catch(e){}"+
+  await call('Page.addScriptToEvaluateOnNewDocument',{source:"try{var s=JSON.parse(localStorage.getItem('cashcarSave')||'{}');s.sfx=false;s.mus=false;s.vox=false;s.tuto=1;s.permis=1;s.facile=1;localStorage.setItem('cashcarSave',JSON.stringify(s));localStorage.setItem('cashcarMultiRegles','1');}catch(e){}"+
     "(function(){var R=window.requestAnimationFrame.bind(window),der=0;window.__gels=[];(function c(t){if(der&&t-der>80&&window.__gels.length<400)window.__gels.push([Math.round(t),Math.round(t-der)]);der=t;R(c);})();})();"});
   const url='http://localhost:'+PORT+'/?dev=1&lecon=non&plaque=0&essai=1&palier='+(opt.palier||1)+'&carte='+(opt.carte||'nuages')+'&bots=7&tel=1'+(opt.verif==='1'?'&routeverif=1':'')+(opt.plus?'&'+opt.plus:'');
   await call('Page.navigate',{url});
