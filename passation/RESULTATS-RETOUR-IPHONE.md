@@ -1,8 +1,69 @@
-# Résultats : le retour du vrai iPhone sur v1767 (session Fable, 15/12/2026)
+# Résultats : le retour du vrai iPhone sur v1767 (sessions Fable, 15 et 16/12/2026)
 
 Branche `retour-iphone-fable`, partie d'`origin/retour-iphone-v1767` (v1767 + la note du Mac). Rien n'est poussé sur `main`, rien n'est envoyé aux stores.
 À lire avec `passation/RETOUR-IPHONE-V1767.md` (la demande, lots A à F) et `passation/RESULTATS-FABLE.md` (la session d'avant, lots 0 à 8).
 **Tout ce qui suit est mesuré au banc, sur un PC. Rien n'a été vu sur un iPhone : « réglé au banc, à confirmer ».**
+
+## Dernière session avant l'envoi (16/12) : lots H à L, et la fusion avec `main`
+
+Demande : `passation/CONSIGNE-FABLE-DERNIERE-SESSION.md`. Mesures de départ : `passation/MESURES-IPHONE-V1772-V1773-NUIT.md`. Le détail de chaque lot est plus bas, sections H à L et « La fusion avec main ».
+**Comme le reste de ce document : tout est mesuré au banc (cette fois sur le Mac, puce simulée, ralenti ×5). Rien n'a été vu sur un iPhone.**
+
+### Ma recommandation pour l'envoi
+
+**Envoyer la pointe de cette branche (v1778), à condition que le contrôle final ci-dessous passe sur l'iPhone.** Pas avant : la version qui partirait n'a jamais tourné sur un téléphone.
+
+- La v1778 contient les lots H à K **et** `main` (v1746 : la conformité Apple, le départ du Survivant refait, le démarrage de l'ordinateur). La conformité Apple est obligatoire pour la resoumission : aucune version sans `main` ne peut partir.
+- Le commit d'avant (`524c05ece`, v1777) contient les lots sans `main`. Il sert à comparer si un doute porte sur la fusion plutôt que sur un lot.
+- **Le lot à surveiller est H** : c'est le seul qui change l'ordre du premier lancement. I, J et K sont des filets : ils ne font rien tant que le défaut qu'ils visent n'arrive pas.
+- **Un `?sans=` ne se passe pas dans l'app de l'App Store** : `CC_QS` n'existe que dans l'app de mesure (build Debug). Si un lot déçoit au contrôle, il faut l'éteindre dans le code avant de bâtir l'app : c'est une ligne par lot. Dis-moi lequel, ou fais-le à la main (la constante est citée dans le tableau des interrupteurs).
+
+### Les versions
+
+| Version | Commit | Contenu | Interrupteur |
+|---|---|---|---|
+| v1774 | `d2082c9db` | H : le film part dès que l'indispensable est lié, ou à 20 s | `sans=filmtot` ; réglage `filmtotmax=NN` (secondes) |
+| v1775 | `c06be84ed` | I : le filet du guichet compte le temps vu et passe à 45 s | `sans=filetvu` |
+| v1776 | `1bdaa2ba3` | J : la question « as-tu fini ? » recule après une image longue | `sans=questiondouce` |
+| v1777 | `524c05ece` | K : plus de photo neuve à l'écran de fin du Survivant | `sans=photofin` |
+| — | — | L : défaut non confirmé, rien de changé | — |
+| v1778 | `1e3b29575` | `main` (v1746) fusionné dans la branche | — |
+
+Pour revenir à la v1773 dans l'app de mesure : `&sans=filmtot,filetvu,questiondouce,photofin`.
+
+Où éteindre un lot dans le code : `FILM_TOT.on` (`code/interface/vignette-moteur.js`), `FILET_VU` et `Q_DOUCE` (`code/rendu/guichet-puce.js`), `PH_FIN_TEL` (`code/multi/multi-ecrans.js`). Puis `node code/assembler.cjs`, et `sw.js` +1.
+
+### Le contrôle final sur l'iPhone (liste courte)
+
+App de mesure « CC BANC » bâtie depuis la pointe de la branche, par câble, téléphone chaud. « Avant » = la même app lancée avec `&sans=filmtot,filetvu,questiondouce,photofin`. Alterner après / avant.
+
+| # | Passage | Ce qu'on lit | Pour dire « on envoie » |
+|---|---|---|---|
+| 1 à 3 | **3 premiers lancements** (app supprimée puis réinstallée, écran allumé), plus 1 « avant » | `film`, `boule`, `menu` dans le résumé ; la ligne `filmtot` ; le pire trou après le film ; à l'œil : le film saccade-t-il, le menu est-il complet quand il s'ouvre | `film` avant 25 s (48 s avant) ; aucun gel de plus d'une seconde à l'ouverture du menu ; le film reste regardable ; le menu n'arrive pas plus tard qu'« avant » |
+| 4 à 6 | **3 relances** (app déjà lancée une fois), plus 1 « avant » | les mêmes ; la ligne `guichet` : `forcées` ; `gpp.COMPLETION` (pire) | rien n'est pire qu'« avant » ; `forcées 0` ; pas de ligne `filmtot` avec « plafond » (en relance le paquet finit avant) |
+| 7 et 8 | **2 Survivant nuages**, 7 bots, jusqu'à l'écran de fin, puis retour au menu. **Avant le premier : ouvrir le Survivant à la main et accepter les règles** (l'écran vient de `main` ; sans cela le passage automatique reste bloqué au menu, comme mon banc l'a été) | le gel au retour au menu ; `carPhoto` dans les blocages ; `gpp.COMPLETION` (pire) au départ ; `forcées` ; à l'œil : le départ refait (il vient de `main`), les bots fluides, le classement de fin | aucun blocage `carPhoto` après la course ; pas de gel de plus d'une seconde au retour au menu ; `gpp.COMPLETION` pire sous 250 ms (761 avant) ; le départ et la course se jouent normalement |
+
+En plus, une fois, à l'œil : **le classement de fin du Survivant montre des silhouettes** à la place des photos des bots pas encore photographiés. C'est voulu (lot K). Si ça ne te plaît pas, `sans=photofin` rend les photos, avec leur gel.
+
+**Si un passage déçoit :**
+
+- le film saccade trop, ou le menu s'ouvre trop vide au premier lancement : essayer `&filmtotmax=30`, puis `&sans=filmtot` ;
+- une ligne `forcées` qui n'est pas 0 avec « filet 45 s » : `&sans=filetvu` et me le dire ;
+- des caisses ou des décors qui apparaissent en retard en course : `&sans=questiondouce` ;
+- tu veux les photos à l'écran de fin : `&sans=photofin`.
+
+### Prêt à emballer : ce que le git dit
+
+Vérifié sur `origin` le 16/12.
+
+- **`main` (v1746) n'a pas le travail du démarrage iPhone** (v1747 à v1777 : 59 commits de cette branche). Après la fusion faite ici, `main` est entièrement contenu dans la branche : la mettre sur `main` sera une avance simple, sans conflit. **Je ne l'ai pas fait : c'est ta décision.**
+- **Deux commits de `origin/conformite-apple` ne sont nulle part ailleurs** : `e2f8f700c` (le `www/` de l'app refait sur la v1746 et le build passé à 137) et `24df5bdf3` (la marche à suivre de la resoumission, `passation/RESOUMISSION-APPLE-2026-12-15.md`). Je ne les ai pas fusionnés : ils touchent `app-ios/`, et leur `www/` (v1746) serait de toute façon périmé. **À faire au moment d'emballer** : reprendre le texte de la resoumission, refaire `cd app-ios && npm run sync` depuis la version qui part, et passer le build à 137 (ou plus si le 137 a déjà été envoyé).
+- **Sur `main` et sur cette branche, l'app est encore au build 134 et embarque le jeu du 13/12** (`app-ios/www/maj.json`). Sans `npm run sync`, l'app partirait avec l'ancien jeu.
+- **Le build 137 n'est jamais parti** : `~/cash-car/envoi-137.log` finit par `No signing certificate "iOS Distribution" found`, `Cloud signing permission error`, `EXPORT FAILED`. Il faut te reconnecter dans Xcode (Réglages, Accounts) avant tout envoi. Je ne peux pas le faire à ta place.
+- **Une branche de jeu n'est pas intégrée** : `origin/survivant-bots-allure` (`684647f20`, 14/12 : les bots du Survivant avec toutes les voitures et toutes les couleurs). Elle n'est ni dans `main` ni ici. Je ne l'ai pas fusionnée : c'est une nouveauté, et elle touche le départ que `main` vient de refaire. À toi de dire si elle part dans cet envoi.
+- Les autres branches récentes sont déjà dans `main` ou dans cette branche, ou ne concernent pas le build (`evolution-ryzen`, mesures, notes). `origin/fluide-survivant-ips` a un commit en plus qui n'ajoute qu'un script de mesure et une note.
+- Le dossier iCloud `Documents/GitHub/CAR-CASH-GIT` (branche `demarrage-a-froid`) contient deux commits jamais poussés et des restes de synchronisation : c'est un `www/` de la v1661, périmé. Rien à en reprendre. Ne pas emballer depuis ce dossier.
+- D'après l'audit d'un agent (non revérifié par moi) : aucun secret en clair dans le dépôt ; les points du refus d'Apple sont traités dans `main` (plus de « jackpot » ni de « casino », un diamant à la place du billet, la modération du Survivant). Trois points ne se vérifient pas depuis le code : le webhook de signalement côté serveur, les réglages d'App Store Connect, la page de confidentialité en ligne.
 
 ## Note : les comptes de trous ont été refaits le 16/12
 
@@ -555,6 +616,209 @@ Ce passage dit aussi autre chose, à garder en tête : c'est le plus rapide de t
 
 Les passages sont rangés dans `passation/mesures-fable/retour-lotG-v1773.json` (24 passages). Les trous se comptent avec `node outils/banc-demarrage/trous-serpent.cjs <fichier> --detail "titre=passage,passage"`.
 
+## H. Le film part plus tôt au premier lancement (v1774)
+
+### D'où venaient les 48 s
+
+Au téléphone, le film attendait que **tout** le paquet « menu » soit lié par la puce (une trentaine de programmes), avec un plafond de 47 s. Au premier lancement sur l'iPhone chaud, la puce lie à 1 à 3 s par programme : le plafond tombait à chaque fois (48 s mesurées).
+
+Les traces de la nuit du 16/12 montrent autre chose : dans ces passages, quand le film part enfin, la puce lie encore, et **le film tourne quand même à 47 à 49 images par seconde** (60 au repos). Le film est une toile 2D, il ne passe pas par la puce 3D. Il n'a donc pas besoin d'attendre toute la liaison.
+
+### Ce qui change
+
+- **Le film part dès que l'indispensable est lié** : les passes de l'image et la caisse (les demandeurs `passes` et `menu` du guichet), avec deux vraies images du menu vues. Sinon, **au plus tard à 20 s de temps vu** (au lieu de 47).
+- **Le reste du paquet se lie pendant le film.** Avant le menu, le guichet envoie d'abord l'indispensable à la puce ; au premier essai il passait en dernier et la boule attendait 47 s.
+- **La boule attend le paquet** : elle ne s'ouvre que quand il est fini, avec un plafond à 54 s. Sous la boule, le jeu dessine une vraie image cachée par programme rendu, pour que le menu n'ait plus rien à lier en apparaissant.
+- Tout est derrière `PAQ.on` (le téléphone). `?sans=filmtot` : comme avant. `?filmtotmax=NN` règle le plafond, en secondes (5 à 47, 20 par défaut).
+- La boîte noire écrit une ligne `filmtot` au menu : quand le film est parti, combien de programmes étaient attendus, quand la boule a pu s'ouvrir, combien restaient au menu.
+
+`filmfaimavant` reste éteint, comme demandé.
+
+### Les chiffres (banc du Mac, puce simulée, ralenti ×5, profil chaud)
+
+Film / boule / menu, en secondes. « Lien » est la durée simulée d'un programme sur la puce.
+
+| Lien | Avant (`sans=filmtot`) | Après | À noter |
+|---|---|---|---|
+| 1 000 ms | 47,7 / 54,8 / 60,1 | **20,8** / 40,9 / 45,2 | film au plafond de 20 s ; pire gel sous le film 301 ms, au menu 150 ms ; 5 programmes encore attendus au menu |
+| 2 500 ms | 47,8 / 54,8 / 60,2 | **20,8** / 54,1 / 59,0 | la boule tient jusqu'à son plafond de 54 s ; pire image du film 826 ms ; 18 programmes encore attendus au menu |
+| 300 ms | 23,3 / 30,3 / 35,2 | 19,3 / 26,4 / 31,6 | l'indispensable prêt à 18,3 s, le paquet fini à 26,4 s |
+| 20 ms (relance) | 16,2 / 23,2 / 28,3 | 16,8 / 23,7 / 29,2 | rien ne change (écart dans le bruit) |
+
+Aucune erreur, aucune lecture forcée. Sur ce Mac, ralenti ×5, la relance fait 17 s jusqu'au film ; le PC des sessions d'avant en faisait 36.
+
+**Le but de la consigne (« film avant 25 s, sans gel de plus d'une seconde quand le menu apparaît ») est tenu au banc** : film à 20,8 s, pire gel au menu 150 ms.
+
+### Ce qui n'est pas vérifié, et le prix
+
+- **Rien n'est vu sur l'iPhone.** Le banc simule la puce lente, pas le film sur un vrai téléphone qui lie.
+- **Le total n'est pas plus court quand la puce est très lente.** À 2,5 s par programme, le menu arrive toujours vers 59 s : l'attente a seulement changé de place, du serpent vers le film et la boule.
+- **Le film peut saccader pendant que la puce lie.** Au banc, la pire image du film fait 0,3 à 0,8 s. Sur l'iPhone, un des quatre passages de la nuit a une image de 2,2 s pendant le film.
+- **Si la puce est très lente, le menu s'ouvre avec des programmes pas encore liés** (5 à 18 au banc) : ce qu'ils dessinent apparaît quelques secondes après. C'était déjà le cas quand le plafond de 47 s tombait.
+
+Mesures : `passation/mesures-fable/retour-lotH-v1774.json`.
+
+## I. Le filet du guichet ne fige plus le jeu (v1775)
+
+### Le défaut
+
+Le filet du lot 8 : un programme que la puce n'a toujours pas fini au bout de 20 s est lu de force, pour que la file derrière lui ne reste pas bloquée. Cette lecture attend la puce. Deux fois sur l'iPhone, c'est elle qui a figé le jeu :
+
+- le 15/12, l'app cachée pendant le chargement : les 20 s comptaient le temps caché, la lecture au retour a attendu 15 s et iOS a coupé la 3D ;
+- le 16/12 (`v1772-grottefaim1`), rien de caché : la puce chaude s'arrêtait par à-coups, le filet a joué à 55 s, 2 145 ms de blocage sous la boule. Le programme aurait fini seul deux secondes plus tard.
+
+### Ce qui change
+
+- Le filet compte le **temps vu** : le temps passé page cachée ne compte plus.
+- Il ne joue qu'après **45 s vues** au lieu de 20 s d'horloge : il reste un secours pour une vraie panne, plus pour une puce lente.
+- Le guichet ne demande plus rien à la puce tant que la page est cachée.
+- Au téléphone seulement (le guichet n'existe que là). `?sans=filetvu` : comme avant.
+
+### Les chiffres (banc, un programme simulé à 22 s, ×5)
+
+| Passage | Avant (`sans=filetvu`) | Après |
+|---|---|---|
+| Écran allumé | 1 lecture forcée « plafond 20 s », bloquée 15 s (la coupure simulée), 17 s de gel sous le film | aucune lecture forcée, pire gel 112 ms |
+| Page cachée de 12 à 37 s | 1 lecture forcée au retour, 17 s de gel | aucune ; le film part à 45,1 s d'horloge, soit 20 s vues |
+
+Aucune erreur dans les quatre passages.
+
+### Le prix, et ce qui n'est pas vérifié
+
+- Un programme réellement bloqué occupe une des deux places de la puce pendant 45 s au lieu de 20. L'autre place continue de servir.
+- Sur l'iPhone : rien n'est vu. On le lira dans la ligne `guichet` de la boîte noire : `forcées 0`.
+
+Mesures : `passation/mesures-fable/retour-lotI-v1775.json`.
+
+## J. La question « as-tu fini ? » qui bloque (v1776)
+
+### Ce que disent les traces
+
+`gpp.COMPLETION` est la question que le guichet pose à la puce pour savoir si un programme est lié. Elle a pris 761 ms au départ d'un Survivant, 254 puis 168 ms au menu d'une relance.
+
+Ce n'est pas son programme qu'elle attend : pendant la liaison lente du premier lancement, 235 à 329 questions ont répondu « non » en 1 ms. Les trois fois, elle suit un gros envoi à la puce : 2 426 tampons et 556 ms de textures dans le même gel de 3,9 s (la course qui se charge), 2 119 tampons dans le gel de 2,9 s juste avant. Sur l'iPhone, un appel qui rend une valeur attend que la puce ait avalé tout ce qu'on lui a envoyé avant.
+
+### Ce qui change
+
+Une fois le film parti (sous le serpent rien ne change) :
+
+- après une image longue (plus de 100 ms entre deux passages du guichet), ni question ni première lecture avant la moitié de ce temps (150 ms au moins, 1,5 s au plus) ;
+- après une question qui a attendu plus de 50 ms, la suivante recule du double (250 ms au moins, 2 s au plus).
+
+Un seul recul à la fois : tant que la question repoussée n'est pas posée, une autre image longue n'en ajoute pas. Sans cette règle, à 8 images par seconde, le guichet n'aurait plus jamais rien demandé (défaut de ma première version, trouvé à la relecture, corrigé avant le commit). Aucun recul au sortir d'un repos du guichet ou d'une page cachée.
+
+`?sans=questiondouce` : comme avant. Compteurs : `dbgGuichet().douce`.
+
+### Les chiffres
+
+**Le banc ne reproduit pas ce défaut** : il ne simule pas la file d'envois de la puce. Il montre seulement que rien n'est dérangé : mêmes instants (film 20,7 s, boule 40,8 s, menu 46,8 s à 1 000 ms par programme ; 16,9 / 23,9 / 28,9 en relance), aucune erreur, aucune lecture forcée, 1 à 10 reculs par démarrage.
+
+### Le prix, et ce qui n'est pas vérifié
+
+- Après un gel, un programme est dit prêt jusqu'à 1,5 s plus tard : ce qu'il dessine apparaît d'autant plus tard.
+- **Le gain ne se lit que sur l'iPhone** : `gpp.COMPLETION`, colonne « pire », au départ d'un Survivant. C'est une hypothèse tirée de trois traces.
+
+Mesures : `passation/mesures-fable/retour-lotJ-v1776.json`.
+
+## K. Les photos des bots au retour du Survivant (v1777)
+
+### Ce que dit la trace
+
+`v1773-multi-nuages2` : mort à 119 s, le guichet travaille jusqu'à 134 s, et à 141 s une photo de caisse est prise : 1 261 ms dans un seul appel (`carPhoto` → `photoDev` → `checkFramebufferStatus`), 2,4 s de gel. La photo suivante, à 145 s, coûte 0,3 s.
+
+Depuis le lot 6, les photos des bots attendent que la puce soit au repos, « au plus tard à l'écran de fin ». Sur l'iPhone, la puce n'est jamais au repos avant la course : elles tombent donc toutes sur l'écran de fin, une vingtaine de secondes après la mort, souvent au moment où le joueur revient au menu.
+
+### Ce qui change
+
+Au téléphone (`ALLEGE`), **l'écran de fin ne prend plus de photo neuve**. Les caisses déjà photographiées s'affichent comme avant ; les autres gardent leur silhouette à la couleur de la caisse. La japonaise de la montée de classe est toujours prise. Ordinateur : rien ne change. `?sans=photofin` : comme avant.
+
+Pourquoi ce choix plutôt que de préparer la photo plus tôt : le coût est celui du premier dessin d'une caisse neuve dans la pellicule, il se paie au moment de la photo, où qu'on la mette. Et ces photos arrivaient déjà 20 s après l'écran de fin : presque personne ne les voyait.
+
+### Les chiffres, et ce qui n'est pas vérifié
+
+- **Le gel ne se reproduit pas au banc** : la puce simulée ne fait pas payer ce premier dessin. Le banc prouve une seule chose, que plus aucune photo n'est prise sur l'écran de fin. Passages de l'agent (nuages, ×5, 35 s d'observation sur l'écran de fin, avec une copie du banc qui ne s'arrête pas à la fin de la course) :
+
+| Passage | Photos du classement | Appels bloquants de plus de 60 ms | Pire image sur l'écran de fin |
+|---|---|---|---|
+| Avant 1 (`sans=photofin`) | 8 sur 8, en 35 s | 0 | 330 ms |
+| Avant 2 | 8 sur 8, en 5 s | 0 | 440 ms |
+| Après 1 | 0, 8 silhouettes | 0 | 350 ms |
+| Après 2 | 0, 8 silhouettes | 0 | 2 342 ms |
+
+  Le gel de « après 2 » ne vient pas d'une photo (aucune n'est prise, aucun appel ne bloque) ; l'agent l'attribue au bruit du processeur ralenti, sans l'avoir identifié.
+- Au banc, ma propre caisse reste aussi en silhouette sur l'écran de fin, parce que le banc n'a pas la base de photos de l'appareil. Sur un téléphone qui a déjà ouvert le garage, elle est en base.
+- **Les photos ne sont plus prises nulle part si la puce n'est jamais au repos avant la course** : sur l'iPhone, le classement de fin montrera surtout des silhouettes pour les bots. C'est le prix. Les écrans d'avant (JOUER, la salle) continuent de les prendre quand la puce est libre, et elles sont gardées d'un lancement à l'autre.
+- Un cas reste possible : une photo demandée en salle moins de 30 s avant une mort très rapide peut encore tomber sur l'écran de fin.
+- Le correctif a été préparé par un agent Opus et relu ici.
+
+## L. Les voitures des bots plus petites que la mienne : non confirmé, rien de changé
+
+Mesuré au banc par un agent Opus, la même voiture pour le joueur et pour un bot, en course :
+
+| | Largeur × longueur |
+|---|---|
+| Ma caisse | 2,33 × 4,18 m |
+| Bot, vraie voiture | 2,34 × 4,47 m |
+| Bot, silhouette (loin) | 2,43 × 4,00 m |
+
+L'échelle du monde vaut 1 partout, celle de la caisse vaut 1 en course, et c'est pareil sur `main`. **Les bots ne sont pas plus petits.**
+
+L'impression vient de la perspective : ma caisse est à 6,6 m de la caméra, avec un champ de 105° en portrait, et occupe environ 55 % de la largeur de l'écran. Les bots sont à 20 à 230 m : 2 à 19 % de la largeur. Sur la capture de contrôle, un bot dans la même voiture, à côté de moi, a la même taille que moi.
+
+Pas vérifié : le vrai iPhone, le mode spectateur, le podium. Pour trancher sur le téléphone : `dbgTailles()` en course. **À demander à Sacha : à quel moment l'a-t-il vu (en course, au départ, au podium, en spectateur) ?**
+
+## La fusion avec `main` (v1778)
+
+### Pourquoi ici
+
+`main` (v1746) a reçu le 14 et le 15/12 trois choses que cette branche n'avait pas : le démarrage de l'ordinateur (v1744), le départ du Survivant refait (v1745) et la conformité Apple (v1745 et v1746). L'app qui part doit avoir les deux. La fusion est le **dernier commit** de la branche : le commit d'avant (`524c05ece`, v1777) reste les lots seuls.
+
+Rien n'est poussé sur `main`. Après cette fusion, `main` est contenu dans la branche.
+
+### Les conflits
+
+Six morceaux de `code/` et `sw.js`. Un agent Opus les a résolus sur la branche d'avant les lots ; j'ai rejoué les lots H à K par-dessus et relu.
+
+- **Le démarrage** (`vignette-moteur.js`, `boucle-1.js`, `intro-161.js`) : les deux chemins sont gardés et ne se croisent pas. Le téléphone passe par le guichet et les paquets, l'ordinateur par son nouveau chargement d'avant le film (`CHARGE_ORDI`, faux sur un vrai téléphone).
+- **Le son de la gomme** (`graphe-audio.js`) : le téléphone garde ses boucles calculées au chargement (lot D), l'ordinateur sa note calculée sous le serpent.
+- **Les noms en spectateur** (`boucle-6-hud.js`) : les deux lignes gardées.
+- **Les rivaux du Survivant** (`multi-coeur.js`) : c'est le seul vrai choix. Les deux côtés avaient écrit, chacun de son côté, une « heure de l'image » pour lisser les autres voitures, sous le même nom et avec deux sens différents. Les garder toutes les deux aurait placé les rivaux n'importe où. **Celle de `main` est gardée** (c'est celle qui est en ligne depuis le 15/12), avec sa vitesse estimée sur deux intervalles. De cette branche restent la borne de vol et « pas sous la route ». L'accélération de cette branche (`botsacc`) est éteinte par défaut : elle contredit la vitesse de `main`. `?sans=vitesse2` rend la vitesse d'avant et l'accélération.
+
+### Les contrôles (banc du Mac)
+
+- Gardes : allègement, burn-out, charte, démarrage, texte nu : toutes passent. `assembler --verifier` : 387 morceaux d'accord.
+- **`ordi-sain` : SAIN.** Menu à 33,2 s (29,7 s au passage de l'agent). C'était 14,1 s en v1777 : l'écart vient de `main`, dont le nouveau démarrage fait charger l'ordinateur avant le film. `main` seul, sur ce Mac au même moment : 26,8 s, SAIN. Les trois passages ont tourné pendant que d'autres bancs occupaient la machine.
+- **Démarrage téléphone, v1777 et v1778 en alternance** (puce à 1 000 ms par programme, ×5), film / boule / menu :
+
+| Version | Passage |
+|---|---|
+| v1777 | 22,1 / 42,2 / 47,3 |
+| v1778 | 22,2 / 42,2 / 46,6 |
+| v1777 | 20,3 / 40,4 / 45,5 |
+
+  Aucune erreur, aucune lecture forcée. En relance (20 ms), v1778 : 15,7 / 22,6 / 27,7.
+- **Un passage écarté** : le premier passage v1778 à 1 000 ms donnait le film à 28,4 s, avec 8,4 s passées dans la création du son au départ du film. Le profil montre que ce temps est dans `new AudioContext`, donc dans le navigateur, pendant que trois autres bancs tournaient sur le Mac. L'alternance ci-dessus, refaite juste après, donne 0,7 à 1,8 s pour les deux versions. Je le signale parce que c'est le seul chiffre qui ne colle pas.
+- **Survivant** : le banc restait bloqué au menu sur la fusion. Cause : `main` a ajouté des règles à accepter avant d'entrer (`multi-moderation.js`), et le banc ne les acceptait pas. Les deux bancs (`banc-iphone-survivant.cjs`, `banc-bots-saccades.cjs`) les acceptent maintenant. Sur la fusion (nuages, 7 bots, relancé, ×5), avec les lots puis avec `sans=filmtot,filetvu,questiondouce,photofin` :
+
+| | Avec les lots | Sans |
+|---|---|---|
+| Film / boule / menu | 13,9 / 20,9 / 25,9 s | 13,9 / 20,8 / 26,2 s |
+| Entrée en salle, décompte, course | 32,0 / 34,1 / 54,2 s | 32,8 / 34,5 / 54,2 s |
+| Pire gel : salle, départ, course | 1 610 / 148 / 435 ms | 1 959 / 152 / 451 ms |
+| Images par seconde en course | 34,5 | 34,9 |
+| Lectures forcées, erreurs | 0, 0 | 0, 0 |
+
+  La course part avec ses 7 bots dans les deux cas. Les lots ne changent rien de mesurable au Survivant du banc (un passage de chaque : c'est un contrôle de bon fonctionnement, pas une mesure). Les lots seuls (v1777), sans `main`, n'ont pas de passage Survivant valable : mes deux essais ont échoué sur le module `ws` manquant, avant que je trouve la cause.
+- Saccades des rivaux (banc de l'agent, médiane / 95e centile de l'irrégularité du pas, en m) : fusion 0,16 / 1,64 et 0,18 / 1,20 ; cette branche seule 0,33 / 4,28 et 0,16 / 0,90. Le bruit dépasse l'écart : le banc ne départage pas.
+
+### Ce qui n'est pas vérifié
+
+- Le vrai iPhone, comme tout le reste.
+- **Les rivaux du Survivant à l'œil** : c'est le choix de fusion le plus visible. À regarder au passage 7 du contrôle ; si les autres voitures tremblent, essayer `&sans=vitesse2`.
+- Le Survivant sur l'ordinateur, et le son (les bancs sont muets).
+- Un ordinateur ouvert avec `?tel=1` sans émulation du toucher allume à la fois le chemin du téléphone et `CHARGE_ORDI`. C'est un mode d'essai, pas un cas de joueur ; je n'y ai pas touché.
+- La fusion apporte les changements d'`app-ios/` faits sur `main` (la fiche, la page de confidentialité, `PrivacyInfo.xcprivacy`). Je n'y ai rien modifié moi-même.
+
 ## Ce qui n'est pas atteint
 
 - **« Aucun trou de plus de 250 ms sous le serpent » : non.** En v1773, au banc ralenti, relancé, il en reste 6 (médiane, 5 à 7) après la lecture du script, pour 3,4 s. Aucun ne dépasse une seconde. Ce sont : la première tranche de la piste (0,76 à 0,91 s, dont ≈ 0,2 s de calcul relevé), la première vraie image du menu (0,65 à 0,74 s, attente de la puce), la création du son au départ du film (0,5 à 0,9 s), et une ou deux images de 0,4 à 0,5 s juste avant le menu (section G).
@@ -567,6 +831,8 @@ Les passages sont rangés dans `passation/mesures-fable/retour-lotG-v1773.json` 
 - **Rien n'a été vu sur un iPhone.**
 
 ## À refaire sur l'iPhone (liste courte)
+
+**(16/12) Cette liste est celle du 15/12, pour les lots A à G. Le contrôle final d'avant l'envoi est en tête du document.**
 
 Sur l'app de mesure « CC BANC », par câble, v1767 puis la v1773 (cette branche) en alternance, en notant `th` au départ de chaque passage. Pour passer un paramètre et pour alterner les versions, voir « Comment passer un paramètre dans CC BANC », sous le tableau.
 
@@ -616,6 +882,11 @@ Réglages sans refaire l'app (par `CC_QS`) : `&filmfaim=NN` (ms par image pour l
 4. **La deuxième passe de tranches : la garder ou non.** Elle est dans la v1773, avec ses six interrupteurs (section G). Au banc, elle retire les derniers trous de plus d'une seconde. Le choix qui reste dépend de l'iPhone : si un passage y déçoit, `&sans=pisteecheance,betontranches,decorecheance,richessefruits,fruitsimage,soltranches` (dans `CC_QS`, voir « À refaire ») la coupe sans refaire l'app. Chaque tranche de plus lisse un trou et ralentit un peu le chargement de fond (voir « Le prix du lissage »).
 5. **L'identifiant d'un iPhone est en clair** dans `outils/banc-perf/lire-banc.sh`, `iphone-auto.sh`, `lire-radio.sh`, `lire-vol.sh`, dans `outils/banc-chaleur/` (`essai.sh`, `essai2.sh`, `serie.sh`, `serie2.sh`, `serie3.sh`, `serie-v3.sh`, `serie-nuit.sh`), dans `app-ios/outils/app-banc.sh` et `app-prete.sh`, et dans `passation/EMBALLER-APP.md`, `passation/PUB-APP.md`, `passation/boutique-ios/RAPPORT.md`, `passation/ios-ultime/CRASH-CHARGEMENT.md`, `PASSATION-FABLE.md` et `PLAN-ULTIME.md` ; l'identifiant d'équipe Apple est aussi dans `app-ios/outils/app-banc.sh` (présent avant cette session ; le dépôt est public). Non touché : le retirer change la commande par défaut du Mac, et l'effacer de l'historique est une suppression, donc ta décision.
 
+6. **(16/12) Mettre la branche sur `main` et envoyer.** Rien n'est poussé sur `main`. La branche contient `main` : ce sera une avance simple. À faire après le contrôle final sur l'iPhone.
+7. **(16/12) Les silhouettes à l'écran de fin du Survivant** (lot K), ou les photos avec leur gel d'environ une seconde par caisse neuve. J'ai pris les silhouettes au téléphone ; `sans=photofin` rend les photos.
+8. **(16/12) Les bots avec toutes les voitures** (`origin/survivant-bots-allure`) : dans cet envoi ou dans le suivant. Non fusionnée.
+9. **(16/12) Les voitures des bots « plus petites »** (lot L) : je ne retrouve pas le défaut. À quel moment l'as-tu vu : en course, au départ, au podium, en spectateur ?
+
 ## Choix prudents pris en ton absence, et à savoir
 
 - **N = 5** pour le ralentissement, parce que le pire pas de la piste tombe à 2 ms près de celui de l'iPhone (lot A).
@@ -628,3 +899,19 @@ Réglages sans refaire l'app (par `CC_QS`) : `&filmfaim=NN` (ms par image pour l
 - **Une session en arbre de travail séparé a été refusée par l'app** (bouton « Trust repository » en attente) : les sous-sessions ont donc travaillé dans le même dossier, en lecture seule ou par scripts.
 - **Dossiers non suivis laissés dans le dépôt local** : `.lot-d/`, `.lot-e/`, `.lot-d2/` (les scripts et les notes des sous-sessions). Rien n'en est commité.
 - **Les mesures du 14/12 avaient été faites avec le profileur de V8 allumé** (lot A) ; celles de ce document, non.
+
+### Session du 16/12 (lots H à L et fusion)
+
+- **Tous les lots sont au téléphone seulement** (`PAQ.on`, le guichet, `ALLEGE`), chacun avec son `?sans=`. `ordi-sain` est SAIN après chaque étape.
+- **Le plafond du film à 20 s** (lot H) : assez long pour qu'une relance ne le touche jamais (elle est prête vers 15 à 17 s au banc), assez court pour tenir « avant 25 s ». Réglable par `filmtotmax`.
+- **Le filet à 45 s** (lot I) plutôt que supprimé : il reste un secours si un programme ne finit jamais.
+- **Lot J** : ma première version pouvait empêcher le guichet de poser la moindre question sur un téléphone qui tourne à moins de 10 images par seconde. Trouvé à la relecture, corrigé avant le commit, repassé au banc.
+- **Lot K** : les silhouettes plutôt que le gel (voir le choix 7).
+- **Lot L** : aucun changement plutôt qu'un changement d'échelle à l'aveugle.
+- **La fusion avec `main` est le dernier commit**, pour que les lots seuls restent testables au commit d'avant.
+- **Les rivaux du Survivant** : dans la fusion, c'est le lissage de `main` qui est gardé (celui qui est en ligne), pas celui de cette branche.
+- **`conformite-apple` et `survivant-bots-allure` ne sont pas fusionnées** : la première touche `app-ios/`, la seconde est une nouveauté.
+- **Deux bancs du dépôt ont été retouchés** pour accepter les règles du Survivant venues de `main` (`outils/multi/banc-iphone-survivant.cjs`, `banc-bots-saccades.cjs`), et `lancement-froid.cjs` garde la note `filmtot`.
+- **Le module `ws` du serveur de salles manque dans les copies de travail neuves** : les bancs du Survivant y échouent sans le dire (« durée dépassée : script »). Je l'ai pris ailleurs par `NODE_PATH`. Un `npm install` dans `serveur-multi/` le règle ; je ne l'ai pas fait (il télécharge).
+- **Quatre agents Opus ont travaillé comme sous-agents de cette session**, pas comme sessions séparées : l'audit du git, le lot K, le lot L, la résolution des conflits de fusion. Aucun n'a commité ; leur travail a été relu, appliqué et mesuré ici. Les lots H, I et J sont de moi.
+- **Les passages de banc ont tourné à plusieurs en même temps sur le Mac** (les miens et ceux des agents). Les instants en sont un peu bruités ; les comparaisons avant / après sont faites en alternance.

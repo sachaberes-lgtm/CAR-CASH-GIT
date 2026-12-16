@@ -1,0 +1,322 @@
+{
+ "surv-f-ap": {
+  "q": "",
+  "cpu": 5,
+  "hz": 60,
+  "pcRef_ms": 163.1,
+  "carte": "nuages",
+  "resume": {
+   "film_s": 13.9,
+   "boule_s": 20.9,
+   "menu_s": 25.9,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 4196,
+   "pireGel": {
+    "serpent": 4196,
+    "film": 35,
+    "boule": 34,
+    "menu": 228,
+    "salle": 1610,
+    "depart": 148,
+    "course": 435
+   },
+   "ips": {
+    "serpent": 11.5,
+    "film": 59.7,
+    "boule": 59.8,
+    "menu": 16.3,
+    "salle": 9.4,
+    "depart": 41.6,
+    "course": 34.5
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 31,
+   "pireAppel": "uniformes",
+   "appelsBloques": 136,
+   "bloque_s": 3.8,
+   "par": {
+    "uniformes": 3719,
+    "COMPLETION_STATUS": 114
+   },
+   "enVolMax": 4,
+   "programmes": {
+    "avantFilm": 36,
+    "avantBoule": 36,
+    "avantMenu": 36,
+    "fin": 123,
+    "avantSalle": 103,
+    "avantDepart": 113,
+    "avantCourse": 115
+   },
+   "salle_s": 32,
+   "depart_s": 34.1,
+   "course_s": 54.2,
+   "pireAppelParPhase": {},
+   "vrai": {
+    "etapes_s": 10,
+    "lier_s": 12.2,
+    "pret_s": 13.6,
+    "plafond": null,
+    "programmesPret": 88,
+    "etapes": 70,
+    "dense": {
+     "images": 55,
+     "pas": 0,
+     "toles": 42,
+     "ms": 1285
+    },
+    "guetFin_s": 15.7,
+    "trousSerpent": 13,
+    "pireTrouSerpent_ms": 4196,
+    "trous250": 4,
+    "pires": [
+     "1.5 s : 4196 ms · JS - · GL texImage2D 1703 · fil libre",
+     "5.7 s : 416 ms · JS tâche longue 111 + image loop 105 · GL - · fil bloqué",
+     "0.8 s : 383 ms · JS - · GL - · fil bloqué",
+     "13.6 s : 286 ms · JS minuteur introPoll 246 + tâche longue 246 · GL - · fil bloqué",
+     "9.8 s : 239 ms · JS image loop 203 + tâche longue 202 · GL - · fil bloqué",
+     "1.1 s : 225 ms · JS - · GL - · fil libre"
+    ],
+    "gels": [
+     [
+      5.7,
+      4.2
+     ],
+     [
+      32.5,
+      1.6
+     ]
+    ]
+   },
+   "cpu": 5,
+   "hz": 60,
+   "pcRef_ms": 163.1
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 11,
+   "msMin": 20,
+   "rangs": [
+    53,
+    72,
+    0
+   ],
+   "enFile": [
+    0,
+    2,
+    0
+   ],
+   "ouvert": true,
+   "file": 2,
+   "vol": 0,
+   "lire": 0,
+   "volMax": 4,
+   "programmes": 125,
+   "lies": 123,
+   "lus": 123,
+   "rates": 0,
+   "douce": {
+    "on": true,
+    "apresImageLongue": 7,
+    "apresQuestionLente": 0
+   },
+   "questions": 123,
+   "non": 0,
+   "questionPire": 19,
+   "questionsMs": 119,
+   "lecturePire": 34,
+   "lecturesMs": 3804,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "erreurs": [],
+  "multi": {
+   "on": true,
+   "phase": "course",
+   "carte": "nuages",
+   "parti": true,
+   "fini": false,
+   "kmh": 386,
+   "autres": 7
+  }
+ },
+ "surv-f-av": {
+  "q": "sans=questiondouce,photofin,filetvu,filmtot",
+  "cpu": 5,
+  "hz": 60,
+  "pcRef_ms": 162.8,
+  "carte": "nuages",
+  "resume": {
+   "film_s": 13.9,
+   "boule_s": 20.8,
+   "menu_s": 26.2,
+   "pages": 1,
+   "coupures": 0,
+   "pireGel_ms": 4136,
+   "pireGel": {
+    "serpent": 4136,
+    "film": 33,
+    "boule": 33,
+    "menu": 174,
+    "salle": 1959,
+    "depart": 152,
+    "course": 451
+   },
+   "ips": {
+    "serpent": 11.6,
+    "film": 59.7,
+    "boule": 59.8,
+    "menu": 14.6,
+    "salle": 6.8,
+    "depart": 43.2,
+    "course": 34.9
+   },
+   "filmGelsPlus150": 0,
+   "pireAppel_ms": 31,
+   "pireAppel": "uniformes",
+   "appelsBloques": 138,
+   "bloque_s": 4,
+   "par": {
+    "uniformes": 3875,
+    "COMPLETION_STATUS": 120
+   },
+   "enVolMax": 4,
+   "programmes": {
+    "avantFilm": 37,
+    "avantBoule": 37,
+    "avantMenu": 41,
+    "fin": 128,
+    "avantSalle": 109,
+    "avantDepart": 116,
+    "avantCourse": 119
+   },
+   "salle_s": 32.8,
+   "depart_s": 34.5,
+   "course_s": 54.2,
+   "pireAppelParPhase": {},
+   "vrai": {
+    "etapes_s": 10,
+    "lier_s": 13.2,
+    "pret_s": 13.6,
+    "plafond": null,
+    "programmesPret": 88,
+    "etapes": 70,
+    "dense": {
+     "images": 54,
+     "pas": 0,
+     "toles": 42,
+     "ms": 1220
+    },
+    "guetFin_s": 15.6,
+    "trousSerpent": 13,
+    "pireTrouSerpent_ms": 4136,
+    "trous250": 5,
+    "pires": [
+     "1.5 s : 4136 ms · JS - · GL texImage2D 1706 · fil libre",
+     "5.7 s : 405 ms · JS tâche longue 112 + image loop 106 · GL - · fil bloqué",
+     "0.8 s : 354 ms · JS tâche longue 272 · GL - · fil bloqué",
+     "13.5 s : 275 ms · JS minuteur introPoll 233 + tâche longue 233 · GL - · fil bloqué",
+     "1.1 s : 273 ms · JS - · GL - · fil libre",
+     "9.7 s : 229 ms · JS image loop 195 + tâche longue 195 · GL - · fil bloqué"
+    ],
+    "gels": [
+     [
+      5.7,
+      4.1
+     ],
+     [
+      33.3,
+      2
+     ]
+    ]
+   },
+   "cpu": 5,
+   "hz": 60,
+   "pcRef_ms": 162.8
+  },
+  "guichet": {
+   "on": true,
+   "K": 2,
+   "ms": 6,
+   "msMin": 20,
+   "rangs": [
+    56,
+    72,
+    0
+   ],
+   "enFile": [
+    0,
+    0,
+    0
+   ],
+   "ouvert": true,
+   "file": 0,
+   "vol": 0,
+   "lire": 0,
+   "volMax": 4,
+   "programmes": 128,
+   "lies": 128,
+   "lus": 128,
+   "rates": 0,
+   "douce": {
+    "on": false,
+    "apresImageLongue": 0,
+    "apresQuestionLente": 0
+   },
+   "questions": 145,
+   "non": 17,
+   "questionPire": 20,
+   "questionsMs": 124,
+   "lecturePire": 33,
+   "lecturesMs": 3962,
+   "forcees": 0,
+   "forceePire": 0,
+   "forceesMs": 0,
+   "forces": []
+  },
+  "erreurs": [],
+  "multi": {
+   "on": true,
+   "phase": "course",
+   "carte": "nuages",
+   "parti": true,
+   "fini": false,
+   "kmh": 435,
+   "autres": 7
+  }
+ },
+ "ordi-sain-v1777": {
+  "edition": "ordinateur",
+  "menu_s": 14.1,
+  "course": "partie après 2 s",
+  "pannes": [],
+  "erreurs": [],
+  "consoleErreurs": [],
+  "verdict": "SAIN",
+  "guichet": false
+ },
+ "ordi-sain-v1778": {
+  "edition": "ordinateur",
+  "menu_s": 33.2,
+  "course": "partie après 3 s",
+  "pannes": [],
+  "erreurs": [],
+  "consoleErreurs": [],
+  "verdict": "SAIN",
+  "guichet": false
+ },
+ "ordi-sain-main": {
+  "edition": "ordinateur",
+  "menu_s": 26.8,
+  "course": "partie après 2 s",
+  "pannes": [],
+  "erreurs": [],
+  "consoleErreurs": [],
+  "verdict": "SAIN",
+  "guichet": null
+ }
+}
