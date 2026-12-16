@@ -1,0 +1,93 @@
+# ===== DERNIER LANCEMENT · v f819889 · 16/12 01:12:14 · app · dernier jalon « menu » à 70.3 s =====
+#   paramètres : ?sondedem=1&carte=grotte&filmfaimavant=14
+# etapes   22.7 s  (a retenu le film)
+# lier     —  (a retenu le film)
+# prêt     47.0 s  · PLAFOND 47.0 s a joué, manquait « lier » · temps vu 47.0 s · 89 programmes
+# film     47.6 s
+# boule    65.3 s
+# menu     70.3 s  · 89 programmes
+# guichet  au prêt : 89 programmes · liés 11 · lus 10 · 2 en vol · 561 ms par programme · questions 211 (pire 2 ms) · pire lecture 3 ms · forcées 0 (pire 0 ms)
+# guichet  au menu : 89 programmes · liés 27 · lus 26 · 2 en vol · 199 ms par programme · questions 460 (pire 2 ms) · pire lecture 3 ms · forcées 0 (pire 0 ms)
+# programmes au prêt : nés 89 (three 89) · envoyés à la puce 12 · prêts 10 · en file 77 (rang 0 : 23, course : 54, reste : 0) · par demandeur : caché 51, menu 11, passes 10, fruits 7, nuages 6, compile 2, dessin 2
+# programmes au menu : nés 89 (three 89) · envoyés à la puce 28 · prêts 26 · en file 61 (rang 0 : 7, course : 54, reste : 0) · par demandeur : caché 51, menu 11, passes 10, fruits 7, nuages 6, compile 2, dessin 2
+# téléphone au départ (relevé à 5.2 s) : thermique 3 (critique) · éco 0 · branché en charge · batterie 70 %
+# trous    60 sous le serpent (> 120 ms), 21.6 s en tout · les 5 pires :
+#   1.  2238 ms à 32.2 s · JS - · GL - · fil libre
+#   2.  2226 ms à 29.8 s · JS - · GL - · fil bloqué
+#   3.  1467 ms à 15.3 s · JS - · GL - · fil bloqué
+#   4.  1165 ms à 22.8 s · JS image loop 253 · GL - · fil bloqué
+#   5.   892 ms à 34.4 s · JS - · GL - · fil libre
+# précédent : v f819889 · 16/12 01:09:39 · etapes 21.3 s · lier 41.4 s · pret 41.4 s · film 42.1 s · boule 49.2 s · menu 54.2 s · pire trou 7240 ms · caché 0.0 s
+# =====
+# 71 entrées (cashcarErr + cashcarBanc, la plus ancienne en premier)
+16/12 01:01:31 x3 son | veilleur : contexte 0 suspended relancé · états suspended |  | v f819889
+16/12 01:01:31 x5 son | lancement : autre musique 0 · indice 0 |  | v f819889
+16/12 01:02:24 x5 son | téléphone chaud : charge du son au cran 2 |  | v f819889
+16/12 01:04:37 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 87 s |  | v f819889
+16/12 01:04:45 x1 gel | 6.6 s | post figDir bvF touch pal=0 basc=0 | v f819889
+16/12 01:04:46 x4 gel | 1.2 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v f819889
+16/12 01:05:08 x1 gel | 2 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v f819889
+16/12 01:05:36 x3 gel | 1.5 s | post figDir bvF touch pal=0 basc=0 | v f819889
+16/12 01:05:50 x3 gel | 1.3 s | post figDir bvF touch pal=0 basc=0 | v f819889
+16/12 01:06:00 x1 gel | 1.1 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v f819889
+16/12 01:07:11 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 81 s |  | v f819889
+16/12 01:07:18 x1 gel | 6.9 s | post figDir bvF touch pal=0 basc=0 | v f819889
+16/12 01:08:04 x3 gel | 2.2 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v f819889
+16/12 01:09:42 x2 gel | 2.5 s | post figDir bvF touch inGarage titreCiel pal=0 basc=0 | v f819889
+16/12 01:09:42 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 80 s |  | v f819889
+16/12 01:09:51 x2 gel | 7.2 s | post figDir bvF touch pal=0 basc=0 | v f819889
+16/12 01:10:20 x1 programmes | prêt · nés 97 (three 97) · envoyés à la puce 43 · prêts 43 · en file 54 (rang 0 : 0, course : 54, reste : 0) · par demandeur : caché 51, menu 11, compile 10, passes 10, fruits 7, nuages 6, dessin 2 |  | v f819889
+16/12 01:10:22 x1 serpent | fin du guet à 43.5 s : 63 trou(s) > 120 ms, le pire 7240 ms · créations : #renderer 24 ms à 1.1 s · #clear-1er 0 ms à 1.1 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 2.5 s · son 74 ms à 42.1 s · #paint first-contentful-paint à 0.22 s |  | v f819889
+16/12 01:10:28 x1 intro | mode 1 · à la boule prête : 208 images, pire 154 ms, images > 20 ms : 139 (0.9s 32 (rendu d'avant 0) · 0.9s 32 (rendu d'avant 1) · 0.9s 28 (rendu d'avant 1) · 1.0s 38 (rendu d'avant 1) · 1.0s 47 (rendu d'avant 0) · 1.0s 25 (rendu d'avant 1) |  | v f819889
+16/12 01:10:33 x1 intro | mode 1 · à l'ouverture du menu : 364 images, pire 154 ms, images > 20 ms : 252 (0.9s 32 (rendu d'avant 0) · 0.9s 32 (rendu d'avant 1) · 0.9s 28 (rendu d'avant 1) · 1.0s 38 (rendu d'avant 1) · 1.0s 47 (rendu d'avant 0) · 1.0s 25 (rendu d'ava |  | v f819889
+16/12 01:10:33 x1 chargement2 | film parti à 42.1 s · restait depart-avance+banque2 · tout prêt 48.9 · boule prête 49.2, toucher 50.1 · images 364 : >20 ms 252 (noir 18), >34 ms 137 (noir 14), pire 154 · éco 0, thermique 3, branché en charge · gab menu · banque2 finie |  | v f819889
+16/12 01:10:34 x1 musique | figée pal-aura-30 |  | v f819889
+16/12 01:12:16 x1 profil | chargement · classe 1 (famille B) · BASSE → N1 (statique N2) · 30 i/s · DPR 1.5 · 0.74 Mpx · modèle iPhone14,2 |  | v f819889
+16/12 01:12:16 x1 profil | ombre : PCF9 |  | v f819889
+16/12 01:12:17 x1 profil | pilote : N1 → N2 (menu) · classe 1 (famille B) · BASSE → N2 (statique N2) · 30 i/s · DPR 1.5 · 0.74 Mpx · ombre PCF9 · modèle iPhone14,2 |  | v f819889
+16/12 01:12:17 x1 pilote | K0→0 (ULTIME) · N2 · chargement / tic 33,3 · th -1 éco 0 br 0 · menu |  | v f819889
+16/12 01:12:18 x1 serpent | 0.5 s : trou 2947 ms · JS - · GL - · fil libre |  | v f819889
+16/12 01:12:18 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 84 s |  | v f819889
+16/12 01:12:19 x1 serpent | 3.5 s : trou 870 ms · JS image loop 306 + étape piste 262 · GL - · fil bloqué |  | v f819889
+16/12 01:12:19 x1 chargement | jeu fichier · origine→DCL 4042 ms · origine→prêt 3336 ms · DCL→prêt -706 ms · jeu.js : aucune entrée resource |  | v f819889
+16/12 01:12:19 x1 attente | mode 1 · attend « chauffe-intro » à 5.2 s |  | v f819889
+16/12 01:12:20 x1 gel | 1 s | post figDir bvF touch pal=0 basc=0 | v f819889
+16/12 01:12:20 x1 serpent | 4.3 s : trou 1044 ms · JS minuteur pas 531 + minuteur pas 107 · GL - · fil bloqué |  | v f819889
+16/12 01:12:27 x1 attente | mode 1 · attend « etapes » à 12.4 s |  | v f819889
+16/12 01:12:27 x1 serpent | 5.4 s : trou 7181 ms · JS minuteur pas 791 + minuteur pas 392 · GL - · fil bloqué |  | v f819889
+16/12 01:12:28 x1 serpent | 12.6 s : trou 1272 ms · JS - · GL - · fil bloqué |  | v f819889
+16/12 01:12:29 x1 serpent | 14.8 s : trou 141 ms · JS - · GL - · fil libre |  | v f819889
+16/12 01:12:29 x1 serpent | 15 s : trou 214 ms · JS étape piste 47 · GL - · fil bloqué |  | v f819889
+16/12 01:12:29 x1 serpent | 15.2 s : trou 122 ms · JS - · GL - · fil libre |  | v f819889
+16/12 01:12:31 x1 serpent | 15.3 s : trou 1467 ms · JS - · GL - · fil bloqué |  | v f819889
+16/12 01:12:31 x1 serpent | 16.8 s : trou 322 ms · JS - · GL - · fil bloqué |  | v f819889
+16/12 01:12:31 x1 chargement | coup de l'appui pré-rendu en 11035 ms (6.0 s) |  | v f819889
+16/12 01:12:32 x1 attente | mode 1 · attend « etapes » à 17.7 s |  | v f819889
+16/12 01:12:32 x1 serpent | 17.3 s : trou 461 ms · JS étape piste 438 + image loop 438 · GL - · fil bloqué |  | v f819889
+16/12 01:12:33 x1 serpent | 18.9 s : trou 230 ms · JS étape piste 189 + image loop 189 · GL - · fil bloqué |  | v f819889
+16/12 01:12:34 x1 serpent | 19.2 s : trou 145 ms · JS étape piste 50 + image loop 50 · GL - · fil libre |  | v f819889
+16/12 01:12:34 x1 serpent | 19.5 s : trou 141 ms · JS étape piste 119 + image loop 119 · GL - · fil bloqué |  | v f819889
+16/12 01:12:34 x1 serpent | 19.6 s : trou 146 ms · JS image loop 120 + étape piste 119 · GL - · fil bloqué |  | v f819889
+16/12 01:12:34 x1 serpent | 20.1 s : trou 158 ms · JS étape atelier 110 + image loop 110 · GL - · fil bloqué |  | v f819889
+16/12 01:12:35 x1 serpent | 20.9 s : trou 169 ms · JS étape atelier 84 + image loop 84 · GL - · fil bloqué |  | v f819889
+16/12 01:12:35 x1 serpent | 21.2 s : trou 135 ms · JS étape richesse 86 + image loop 86 · GL - · fil bloqué |  | v f819889
+16/12 01:12:36 x1 serpent | 21.5 s : trou 132 ms · JS étape richesse 91 + image loop 91 · GL - · fil bloqué |  | v f819889
+16/12 01:12:37 x1 attente | mode 1 · attend « lier » à 22.7 s |  | v f819889
+16/12 01:12:37 x1 pilote | retaille · menu · DPR 2,00 |  | v f819889
+16/12 01:12:38 x1 pilote | anticipation · B0E0T-1 → B1E0T3 · visé K0 → K10 · départ N1 |  | v f819889
+16/12 01:12:38 x1 profil | pilote : N2 → N1 (menu) · classe 1 (famille B) · BASSE → N1 (statique N2) · 30 i/s · DPR 1.25 · 0.51 Mpx · ombre PCF9 · modèle iPhone14,2 |  | v f819889
+16/12 01:12:38 x1 pilote | K0→10 (résolution ×0,9) · N1 · dette payée au menu / tic 16,7 · th 3 éco 0 br 1 bat 70 · map nuages · menu |  | v f819889
+16/12 01:12:42 x1 attente | mode 1 · attend « lier » à 27.8 s |  | v f819889
+16/12 01:12:46 x2 son | redevenu actif sans arrière-plan : autre musique 1 · indice 0 |  | v f819889
+16/12 01:12:47 x1 attente | mode 1 · attend « lier » à 32.9 s |  | v f819889
+16/12 01:12:48 x1 son | veilleur : fondu relevé · états running |  | v f819889
+16/12 01:12:52 x1 attente | mode 1 · attend « lier » à 37.9 s |  | v f819889
+16/12 01:12:57 x1 attente | mode 1 · attend « lier » à 42.9 s |  | v f819889
+16/12 01:13:01 x1 natif | processus→vue 1057 ms · vue→page 362 ms (processus→lancé 185, lancé→web 146, web→prête 363, prête→vue 363) |  | v f819889
+16/12 01:13:01 x1 chargement | mode 1 · PLAFOND 30 s, manque « lier » · prêt en 47 s : lier 0 ms, chauffe 0 ms, photos 3 restantes, étapes 98 · toucher retenu · libérés : chauffe-intro 12.4, etapes 22.7 · programmes 89 · dense 258 im, 0 pas, 62 tôles, 2110 ms |  | v f819889
+16/12 01:13:01 x1 programmes | prêt · nés 89 (three 89) · envoyés à la puce 12 · prêts 10 · en file 77 (rang 0 : 23, course : 54, reste : 0) · par demandeur : caché 51, menu 11, passes 10, fruits 7, nuages 6, compile 2, dessin 2 |  | v f819889
+16/12 01:13:03 x1 serpent | fin du guet à 49.3 s : 66 trou(s) > 120 ms, le pire 7181 ms · créations : #renderer 27 ms à 1.8 s · #clear-1er 0 ms à 1.8 s · #toile S=1.50 585x1266 cap 1.5 0 ms à 3.2 s · son 79 ms à 47.6 s · #paint first-contentful-paint à 0.52 s |  | v f819889
+16/12 01:13:19 x1 intro | mode 1 · à la boule prête : 431 images, pire 413 ms, images > 20 ms : 304 (0.9s 24 (rendu d'avant 0) · 1.0s 127 (rendu d'avant 0) · 1.1s 28 (rendu d'avant 0) · 1.2s 126 (rendu d'avant 0) · 1.4s 187 (rendu d'avant 1) · 1.5s 144 (rendu d'avan |  | v f819889
+16/12 01:13:24 x1 intro | mode 1 · à l'ouverture du menu : 594 images, pire 413 ms, images > 20 ms : 425 (0.9s 24 (rendu d'avant 0) · 1.0s 127 (rendu d'avant 0) · 1.1s 28 (rendu d'avant 0) · 1.2s 126 (rendu d'avant 0) · 1.4s 187 (rendu d'avant 1) · 1.5s 144 (rendu d |  | v f819889
+16/12 01:13:24 x1 chargement2 | film parti à 47.6 s · restait depart-avance+banque2 · tout prêt 65.3 · boule prête 65.3, toucher 66.1 · images 594 : >20 ms 425 (noir 18), >34 ms 236 (noir 5), pire 413 · éco 0, thermique 3, branché en charge · gab menu · banque2 finie |  | v f819889
+16/12 01:13:28 x1 pilote | retaille · menu · DPR 1,00 |  | v f819889

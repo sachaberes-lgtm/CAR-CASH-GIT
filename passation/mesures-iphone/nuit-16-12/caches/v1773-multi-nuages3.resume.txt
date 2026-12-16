@@ -1,0 +1,89 @@
+# ===== DERNIER LANCEMENT · v 6f2125e · 16/12 02:08:17 · app · dernier jalon « menu » à 25.3 s =====
+#   paramètres : ?sondedem=1&essai=1&bots=7&sdmulti=1&sdfin=140000&carte=nuages
+# etapes   2.4 s  (a retenu le film)
+# lier     3.9 s  (a retenu le film)
+# prêt     3.9 s  · tout prêt (plafond 30.0 s) · temps vu 3.9 s · 85 programmes
+# film     4.4 s
+# boule    20.2 s
+# menu     25.3 s  · 89 programmes
+# guichet  au prêt : 85 programmes · liés 35 · lus 35 · 2 en vol · 6 ms par programme · questions 37 (pire 1 ms) · pire lecture 1 ms · forcées 0 (pire 0 ms)
+# guichet  au menu : 89 programmes · liés 35 · lus 35 · 2 en vol · 6 ms par programme · questions 37 (pire 1 ms) · pire lecture 1 ms · forcées 0 (pire 0 ms)
+# programmes au prêt : nés 85 (three 85) · envoyés à la puce 35 · prêts 35 · en file 50 (rang 0 : 0, course : 50, reste : 0) · par demandeur : caché 58, menu 11, passes 10, compile 2, nuages 2, dessin 2
+# programmes au menu : nés 89 (three 89) · envoyés à la puce 35 · prêts 35 · en file 54 (rang 0 : 0, course : 54, reste : 0) · par demandeur : caché 58, menu 11, passes 10, fruits 4, compile 2, nuages 2, dessin 2
+# téléphone au départ (relevé à 21.2 s) : thermique 3 (critique) · éco 0 · branché en charge · batterie 80 %
+# trous    3 sous le serpent (> 120 ms), 1.4 s en tout · les 3 pires :
+#   1.   749 ms à 0.7 s · JS - · GL - · fil bloqué
+#   2.   421 ms à 0.1 s · JS - · GL - · fil libre
+#   3.   183 ms à 0.5 s · JS - · GL - · fil bloqué
+# LANCÉ CACHÉ : 14.3 s caché — de 5.9 s à 20.2 s → passage à écarter
+# précédent : v 6f2125e · 16/12 02:04:44 · etapes 2.5 s · lier 3.8 s · pret 3.8 s · film 4.3 s · boule 20.2 s · menu 25.3 s · pire trou 782 ms · caché 14.5 s
+# =====
+# 68 entrées (cashcarErr + cashcarBanc, la plus ancienne en premier)
+16/12 01:40:37 x11 son | redevenu actif sans arrière-plan : autre musique 0 · indice 0 |  | v 6f2125e
+16/12 01:40:41 x11 son | lancement : autre musique 0 · indice 0 |  | v 6f2125e
+16/12 01:40:42 x1 son | veilleur : fondu relevé · états running |  | v 6f2125e
+16/12 01:40:46 x1 son | redevenu actif sans arrière-plan : autre musique 1 · indice 0 |  | v 6f2125e
+16/12 01:41:10 x11 son | téléphone chaud : charge du son au cran 2 |  | v 6f2125e
+16/12 01:41:47 x2 gel | 1.2 s | post figDir bvF touch dead pal=0 basc=0 | v 6f2125e
+16/12 01:43:46 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 69 s |  | v 6f2125e
+16/12 01:46:00 x2 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 74 s |  | v 6f2125e
+16/12 01:48:33 x4 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 79 s |  | v 6f2125e
+16/12 01:51:07 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 80 s |  | v 6f2125e
+16/12 01:54:39 x2 gel | 2.8 s | post figDir bvF touch play hudBrule pal=0 basc=0 | v 6f2125e
+16/12 01:54:55 x1 gel | 2.2 s | post figDir bvF touch play hudBrule muEnCourse mdCine mdAvant pal=0 basc=0 | v 6f2125e
+16/12 01:56:15 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 78 s |  | v 6f2125e
+16/12 01:58:47 x4 son | contexte interrompu, page visible : une autre app a pris le son → jeu muet |  | v 6f2125e
+16/12 01:58:47 x4 son | autre musique détectée : la musique du jeu se tait, les effets restent · contexte interrupted |  | v 6f2125e
+16/12 01:58:48 x1 son | retour dans l'app après 14 s : autre musique 0 · indice 0 |  | v 6f2125e
+16/12 01:58:48 x3 son | autre musique arrêtée : le son du jeu revient · contexte running |  | v 6f2125e
+16/12 01:58:48 x4 son | l'autre musique s'est arrêtée (indice d'iOS) : le son du jeu revient |  | v 6f2125e
+16/12 01:58:49 x1 son | veilleur : gain de sortie 0.00 → 1 · gain de sortie 0.00 → 1 · états running,running |  | v 6f2125e
+16/12 01:58:50 x1 son | veilleur : gain de sortie 0.00 → 1 · contexte 0 running mais horloge arrêtée : endormi puis réveillé · gain de sortie 0.00 → 1 · contexte 1 running mais horloge arrêtée : endormi puis réveillé · états running,running |  | v 6f2125e
+16/12 02:01:11 x1 contexte | page d’avant non fermée proprement (nouvelle session : app tuée, redémarrée ou plantée) · dernier signe de vie il y a 73 s |  | v 6f2125e
+16/12 02:01:31 x1 son | veilleur : fondu relevé · contexte 0 suspended relancé · états suspended |  | v 6f2125e
+16/12 02:01:31 x1 son | retour dans l'app après 15 s : autre musique 1 · indice 0 |  | v 6f2125e
+16/12 02:01:34 x1 son | veilleur : contexte 0 running mais horloge arrêtée : endormi puis réveillé · contexte 1 running mais horloge arrêtée : endormi puis réveillé · états running,running |  | v 6f2125e
+16/12 02:05:04 x1 gel | 14.6 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v 6f2125e
+16/12 02:05:04 x2 son | retour dans l'app après 14 s : autre musique 1 · indice 0 |  | v 6f2125e
+16/12 02:08:23 x1 son | autre musique arrêtée : le son du jeu revient · contexte interrupted |  | v 6f2125e
+16/12 02:08:37 x1 gel | 14.5 s | post figDir bvF touch inGarage garMenuH titreCiel pal=0 basc=0 | v 6f2125e
+16/12 02:08:44 x1 guichet | 99 programmes · 2 en vol · 6 ms par programme · questions 104 (non 5, pire 1 ms) · lectures 99 (pire 2 ms, 28 ms) · forcées 0 (pire 0 ms, 0 ms) |  | v 6f2125e
+16/12 02:08:46 x1 guichet | 109 programmes · 2 en vol · 12 ms par programme · questions 119 (non 10, pire 1 ms) · lectures 109 (pire 2 ms, 34 ms) · forcées 0 (pire 0 ms, 0 ms) |  | v 6f2125e
+16/12 02:08:50 x1 pilote | départ N1 K10 · clé iPhone14,2|B1E0T3M · source table · N1 (pas N2 : th 3 éco 0 br 1 bat 80) · th 3 éco 0 br 1 bat 80 · plafond AUTO |  | v 6f2125e
+16/12 02:08:52 x1 gel | 3.8 s | post figDir bvF touch play muEnCourse pal=0 basc=0 | v 6f2125e
+16/12 02:08:52 x1 pilote | retaille · pause · DPR 1,00 |  | v 6f2125e
+16/12 02:08:53 x1 profil | juge : course commencée déjà critical : ne compte pas (téléphone chaud d'avance) |  | v 6f2125e
+16/12 02:08:53 x1 gel | 1.3 s | post figDir bvF touch play muEnCourse hudBrule pal=0 basc=0 | v 6f2125e
+16/12 02:08:53 x1 guichet | 124 programmes · 2 en vol · 6 ms par programme · questions 138 (non 14, pire 1 ms) · lectures 124 (pire 2 ms, 47 ms) · forcées 0 (pire 0 ms, 0 ms) |  | v 6f2125e
+16/12 02:08:53 x1 multi | chargé en 1862 ms |  | v 6f2125e
+16/12 02:09:10 x1 pilote | dette · orange · visé K11 · ratés 2,4 % / 33,3 |  | v 6f2125e
+16/12 02:09:16 x1 pilote | gel · 1 trou hors boucle (max 91 ms, boucle 24,0 ms) · K10 inchangé · 1 dans la course · avant : rien ×1 |  | v 6f2125e
+16/12 02:09:20 x1 pilote | dette · rouge, crans [C] épuisés · visé K12 |  | v 6f2125e
+16/12 02:09:25 x1 pilote | urgence armée · ROUGE tenu 8 s à K10 (crans [C] dépensés) |  | v 6f2125e
+16/12 02:09:26 x1 pilote | gel · 2 trous hors boucle (max 125 ms, boucle 21,0 ms) · K10 inchangé · 3 dans la course · avant : ramasse-miettes ×1, rien ×1 |  | v 6f2125e
+16/12 02:09:27 x1 grotte | travailleur | 4930 ms de creusement (plat ×2), attente 4998 ms · le travailleur garde ≈ 5.5 Mo de grille + 1,8 Mo de tampons + ≤ 12 tronçons d'avance | v 6f2125e
+16/12 02:09:28 x1 pilote | K10→12 (SURVIE) · N1 · urgence · ROUGE tenu 8 s à K10 (crans [C] dépensés) · tout de suite (3 s) · ratés 10,2 % · vrai 35,0 ms / tic 33,3 · th 3 éco 0 br 1 bat 80 · map nuages · urgence |  | v 6f2125e
+16/12 02:09:30 x1 pilote | dette · rouge, crans [C] épuisés · visé K13 |  | v 6f2125e
+16/12 02:09:37 x1 pilote | gel · 4 trous hors boucle (max 417 ms, boucle 11,0 ms) · K12 inchangé · 7 dans la course · avant : mailles du travailleur ×3, ramasse-miettes ×2 |  | v 6f2125e
+16/12 02:09:41 x1 guichet | 133 programmes · 2 en vol · 28 ms par programme · questions 152 (non 19, pire 1 ms) · lectures 133 (pire 2 ms, 52 ms) · forcées 0 (pire 0 ms, 0 ms) |  | v 6f2125e
+16/12 02:09:47 x1 pilote | gel · 1 trou hors boucle (max 417 ms, boucle 18,0 ms) · K12 inchangé · 8 dans la course · avant : liaison lancée ×1, programmes neufs ×1, géométries neuves ×1 |  | v 6f2125e
+16/12 02:09:57 x1 pilote | gel · 2 trous hors boucle (max 417 ms, boucle 21,0 ms) · K12 inchangé · 10 dans la course · avant : rien ×2 |  | v 6f2125e
+16/12 02:10:07 x1 pilote | gel · 2 trous hors boucle (max 417 ms, boucle 20,0 ms) · K12 inchangé · 12 dans la course · avant : ramasse-miettes ×1, rien ×1 |  | v 6f2125e
+16/12 02:10:17 x1 portail | construction étalée 2812 ms sous le voile | 22 tranches, pire 38 ms | v 6f2125e
+16/12 02:10:17 x1 pilote | gel · 2 trous hors boucle (max 417 ms, boucle 19,0 ms) · K12 inchangé · 14 dans la course · avant : géométries neuves ×1, rien ×1 |  | v 6f2125e
+16/12 02:10:20 x1 son | veilleur : fondu relevé · gain de sortie 0.00 → 1 · états running |  | v 6f2125e
+16/12 02:10:21 x1 son | retour dans l'app après 1 s : autre musique 0 · indice 0 |  | v 6f2125e
+16/12 02:10:23 x1 son | veilleur : gain de sortie 0.00 → 1 · contexte 0 running mais horloge arrêtée : endormi puis réveillé · états running |  | v 6f2125e
+16/12 02:10:24 x1 son | veilleur : gain de sortie 0.19 → 1 · états running |  | v 6f2125e
+16/12 02:10:24 x1 gel | 1.1 s | post figDir bvF touch play muEnCourse hudBrule pal=0 basc=0 | v 6f2125e
+16/12 02:10:24 x1 son | sortie audio à l'arrêt 3371 ms (contexte running, horloge immobile) : pas un décrochage, nouveau repère |  | v 6f2125e
+16/12 02:10:28 x1 pilote | construction · 7 accrocs après un portail ou une reconstruction (max 2851 ms) · pas un gel · 7 dans la séance |  | v 6f2125e
+16/12 02:10:28 x1 pilote | gel · 5 trous hors boucle (max 1118 ms, boucle 17,0 ms) · K12 inchangé · 19 dans la course · avant : rien ×4, ramasse-miettes ×1 |  | v 6f2125e
+16/12 02:10:39 x1 pilote | gel · 7 trous hors boucle (max 1118 ms, boucle 17,0 ms) · K12 inchangé · 26 dans la course · avant : rien ×7 |  | v 6f2125e
+16/12 02:10:41 x1 memoire | fin 143.7 s · post figDir bvF touch play muEnCourse hudBrule muVerdictOn · tas - · textures 104 géométries 1095 programmes 132 · partie n°1 · map grt-soir-stal · DPR 1 |  | v 6f2125e
+16/12 02:10:41 x1 pilote | gel · 1 trou hors boucle (max 1118 ms, boucle 17,0 ms) · K12 inchangé · 27 dans la course · avant : géométries neuves ×1 |  | v 6f2125e
+16/12 02:10:41 x1 pilote | mémoire · B1E0T3M : N1 K12 tenu (88 s de course, 67 s orange/rouge, 38 s rouge, urgence, 83 s de gels) → appris K12 (N1, n 1) |  | v 6f2125e
+16/12 02:10:41 x1 programmes | course prête · nés 137 (three 131) · envoyés à la puce 137 · prêts 137 · en file 0 (rang 0 : 0, course : 0, reste : 0) · par demandeur : caché 58, compile 39, dessin 13, menu 11, passes 10, fruits 4, nuages 2 |  | v 6f2125e
+16/12 02:10:41 x1 paquets | menu 35 programmes liés à 3.8 s · course 137 à 143.9 s (map ?) |  | v 6f2125e
+16/12 02:10:41 x1 guichet | 148 programmes · 2 en vol · 6 ms par programme · questions 168 (non 20, pire 1 ms) · lectures 148 (pire 2 ms, 64 ms) · forcées 0 (pire 0 ms, 0 ms) |  | v 6f2125e
+16/12 02:10:43 x1 pilote | K12→13 (caisse : loupe retirée) · N1 · dette payée au mort · ORANGE · ratés 8,8 % · vrai 26,0 ms / tic 33,3 · th 3 éco 0 br 1 bat 80 · map grotte · mort |  | v 6f2125e
