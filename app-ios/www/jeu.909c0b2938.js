@@ -2808,7 +2808,9 @@ function guichetFilet(x,n2){
 
 
 
-const Q_DOUCE=!/[?&]sans=[^&]*questiondouce/.test(location.search),Q_LONG=100,Q_LENTE=50;
+
+
+const Q_DOUCE=/[?&]avec=[^&]*questiondouce/.test(location.search),Q_LONG=100,Q_LENTE=50;
 function guichetTic(){ 
   if(!GUI.on)return;
   if(guichetRepos()){GUI.tTic=-1e9;return;} 
@@ -49001,7 +49003,10 @@ if(PAQ.on){GUI.rang=1;GUI.ouvert=false;
 
 
 
-const FILM_TOT={on:PAQ.on&&!/[?&]sans=[^&]*filmtot/.test(location.search),max:(function(){const m=/[?&]filmtotmax=(\d+)/.exec(location.search);return m?Math.max(5,Math.min(47,+m[1]))*1000:20000;})(),tient:PAQ_MENU_MAX+9000,
+
+
+
+const FILM_TOT={on:PAQ.on&&/[?&]avec=[^&]*filmtot/.test(location.search),max:(function(){const m=/[?&]filmtotmax=(\d+)/.exec(location.search);return m?Math.max(5,Math.min(47,+m[1]))*1000:20000;})(),tient:PAQ_MENU_MAX+9000,
   parti:0,quoi:'',reste:0,boule:0,fini:0,plaf:0,rendu:0,lus:-1,nV:0,nVF:0};
 const FILM_TOT_PAS=400;if(FILM_TOT.on)GUI.essD=true; 
 function paqVu(){return window.__ccTempsVu?window.__ccTempsVu():performance.now();}
@@ -90289,6 +90294,15 @@ const FILMW=(function(){
     if(window.__serpentNatif&&a<.999&&!chCl.nat){chCl.nat=1;try{window.Capacitor.Plugins.SerpentNatif.fondu({duree:.5});}catch(_){}} 
     if(a<=.004){chCl.fini=1;el.remove();return;}el.style.opacity=a;
   }
+
+
+
+
+
+  if(window.__serpentNatif&&!/[?&]sans=[^&]*serpentretour/.test(location.search))document.addEventListener('visibilitychange',function(){
+    if(document.hidden||chCl.nat||chCl.fini||window.__ccFilmPart)return;
+    try{const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SerpentNatif;if(P&&P.montre){const pm=P.montre();if(pm&&pm.catch)pm.catch(function(){});}}catch(_){}
+  });
   function attente(){ 
     if(!W||!H)return;
     g.setTransform(S,0,0,S,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);
@@ -97684,7 +97698,7 @@ MULTI.choix=null;
 
 
 
-  const PH_FIN_TEL=PH_REPOS&&ALLEGE&&!/[?&]sans=[^&]*photofin/.test(location.search);
+  const PH_FIN_TEL=PH_REPOS&&ALLEGE&&/[?&]avec=[^&]*photofin/.test(location.search); 
 
 
 
