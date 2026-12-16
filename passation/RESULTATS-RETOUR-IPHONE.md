@@ -4,6 +4,15 @@ Branche `retour-iphone-fable`, partie d'`origin/retour-iphone-v1767` (v1767 + la
 À lire avec `passation/RETOUR-IPHONE-V1767.md` (la demande, lots A à F) et `passation/RESULTATS-FABLE.md` (la session d'avant, lots 0 à 8).
 **Tout ce qui suit est mesuré au banc, sur un PC. Rien n'a été vu sur un iPhone : « réglé au banc, à confirmer ».**
 
+## v1780 (16/12 après-midi) : spectateur éteint, pas de final spin en multi, code de classe
+
+`7917e525c`, installée sur l'iPhone 13 Pro en build 142 (téléphone verrouillé : pas relancée après l'installation).
+
+- **Mode spectateur éteint** (`?avec=spectateur` le rallume) : éliminé, on passe de l'explosion et du verdict à l'écran de fin. Banc à deux joueurs : `muFin` à la mort (v1779 : `muSpect`).
+- **Pas de final spin après une course à plusieurs** : la garde ne regardait que `MULTI.on`, vrai seulement pendant la course ; une fois la course finie, l'écran de mort de la partie Survivant ouvrait la machine. Garde ajoutée sur `RUNX.multi`.
+- **Code « classe d », « classe b », « classe a »** (RÉGLAGES › ENTRER UN CODE) : le pilote passe dans cette classe à 0 point ; la classe max (ligue des japonaises) ne bouge pas, aucune voiture débloquée. Pas de code pour revenir en E.
+- **« On ne voit pas les autres démarrer avec nous »** : au banc à deux joueurs (v1779 et v1767 pareil), les autres sont bien sur la grille et partent au GO. Mais les 8 voitures sont alignées sur toute la largeur (7 m entre deux), et la caméra des feux (15,5 m derrière) ne couvre en portrait que ±4 m à hauteur de la ligne : les voisins sont hors du cadre, on ne les voit qu'en train de nous doubler. Pas corrigé : c'est un choix de mise en scène (grille plus serrée, ou caméra plus haute au départ, ou moi en dernière rangée).
+
 ## ⚠ v1779 (16/12 après-midi) : ce que Sacha a vu sur l'iPhone, et ce qui a changé
 
 La v1778 installée sur l'iPhone 13 Pro (build 140) a déçu. Ce que la boîte noire du téléphone et le banc en disent, et ce que fait la v1779 (`d4a299f43`, installée en build 141) :
