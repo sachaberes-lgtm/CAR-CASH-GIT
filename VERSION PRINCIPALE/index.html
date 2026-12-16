@@ -17362,7 +17362,7 @@ const kick=new THREE.DirectionalLight(0xff3d9e,.20);kick.position.set(-520,260,4
 /* (TEL_PUCE : le vrai téléphone, ou l'ordinateur qui le joue pour un banc — défini dans rendu/palier-appareil.js, avec la relance douce) */
 const GUI={on:TEL_PUCE&&!/[?&]sans=[^&]*guichet/.test(location.search)&&!/[?&]lier=(0|t)\b/.test(location.search),
   K:(function(){const m=/[?&]guichet=(\d)\b/.exec(location.search);return m?Math.max(1,Math.min(8,+m[1])):CTX_RELANCE?1:2;})(), /* (lot 2) relancé après une coupure de la 3D : un seul programme en vol (CTX_RELANCE, rendu/palier-appareil.js) */
-  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
+  E:new WeakMap(),file:[],vol:[],lire:[],ctx:[],ms:320,msMin:1e9,appris:false,calme:0,pause:0,rang:0,ouvert:true,nRang:[0,0,0],L:[],qui:/[?&]guichetqui=1\b/.test(location.search)?{}:null,tTouche:-1e9,tQ:0,tTic:-1e9,qDu:false,qLongs:0,qLentes:0,tFin:0,minuteur:0,dedans:false,dem:'',parQui:{},essD:false,
   n:0,lies:0,lus:0,rates:0,questions:0,non:0,qMax:0,qMs:0,lMax:0,lMs:0,forces:0,fMax:0,fMs:0,F:[],volMax:0,note:0};
 function guichetPret(p){const r=GUI.E.get(p);return !r||r.e>=3;} /* vrai : ce programme (l'objet WebGL) peut être lu et dessiné sans attendre — ou le guichet ne le connaît pas */
 function guichetRepos(){return !GUI.file.length&&!GUI.vol.length&&!GUI.lire.length;} /* rien en attente, rien en vol, rien à lire */
@@ -17472,31 +17472,48 @@ function guichetFilet(x,n2){ /* vrai : ce programme en vol dit « pas fini » de
   if(!FILET_VU)return n2-x.t0>20000;
   let c9=0;try{if(window.__ccCacheEntre)c9=window.__ccCacheEntre(x.t0,n2);}catch(e){}
   return n2-x.t0-c9>FILET_MS;}
+/* ===== LA QUESTION DOUCE (2026-12-16, retour-iphone-fable, lot J — Sacha : « la question COMPLETION_STATUS qui bloque jusqu'à 761 ms ») =====
+   MESURÉ sur l'iPhone 13 Pro : `gpp.COMPLETION` (la question « as-tu fini ? » de guichetTic) a pris 761 ms au départ d'un Survivant (v1773-multi-nuages3, 46,7 s), 254 puis 168 ms au
+   menu d'une relance (v1772-chaud1). Ce n'est PAS son programme qu'elle attend : pendant que la puce liait à 1 à 3 s par programme, 235 à 329 questions ont répondu « non » en 1 ms.
+   Les trois fois, elle suit un long envoi à la puce : 2 426 bufferData et 556 ms de texImage2D dans le même gel de 3,9 s (la course qui se charge), 2 119 bufferData dans le gel de
+   2,9 s juste avant (engChauffe). Sur l'iPhone, un appel qui rend une valeur attend que la puce ait avalé tout ce qui lui a été envoyé avant lui.
+   Désormais, dès que le film est parti (sous le serpent rien ne change : un blocage n'y fige rien d'animé par le jeu, et la liaison y décide de la durée) :
+   · le fil vient d'être pris plus de Q_LONG ms (deux passages de guichetTic trop espacés : une image longue, un chargement) : ni question ni première lecture avant la moitié de ce
+     temps (150 ms au moins, 1,5 s au plus) — la puce avale d'abord ;
+   · une question qui a attendu plus de Q_LENTE ms : la suivante recule du double de cette attente (250 ms au moins, 2 s au plus).
+   Un seul recul « image longue » à la fois, et aucun au sortir d'un repos du guichet ou d'une page cachée (l'écart n'y mesure pas le fil).
+   Le prix : après un gel, un programme est dit prêt jusqu'à 1,5 s plus tard (ce qu'il dessine paraît d'autant plus tard). `?sans=questiondouce` : comme avant.
+   Compté : dbgGuichet().douce (reculs après une image longue, après une question lente). */
+const Q_DOUCE=!/[?&]sans=[^&]*questiondouce/.test(location.search),Q_LONG=100,Q_LENTE=50;
 function guichetTic(){ /* (à chaque image de la boucle, et par sa propre veille quand la boucle ne tourne pas) questions, premières lectures, envois */
-  if(!GUI.on||guichetRepos())return;
-  if(FILET_VU&&document.hidden)return; /* (lot I) page cachée : la puce est peut-être à l'arrêt, on ne lui demande rien */
+  if(!GUI.on)return;
+  if(guichetRepos()){GUI.tTic=-1e9;return;} /* (lot J) au repos, l'écart entre deux passages ne dit rien du fil */
+  if(FILET_VU&&document.hidden){GUI.tTic=-1e9;return;} /* (lot I) page cachée : la puce est peut-être à l'arrêt, on ne lui demande rien */
   const now=performance.now();
+  let douce=false;if(Q_DOUCE){const dT=now-GUI.tTic;GUI.tTic=now;try{douce=!!window.__ccFilmPart||started;}catch(e){}
+    if(douce&&dT>Q_LONG&&dT<1e8&&!GUI.qDu){GUI.tQ=Math.max(GUI.tQ,now+Math.max(150,Math.min(1500,dT*.5)));GUI.qDu=true;GUI.qLongs++;}} /* (lot J) le fil vient d'être pris : la puce avale d'abord. UN recul à la fois (qDu) : tant que la question qu'il a repoussée n'est pas posée, une autre image longue n'en ajoute pas — sinon, à 8 images par seconde, le guichet ne demanderait plus jamais rien */
   /* 1. UNE question, sur le plus ancien en vol, pas avant la durée attendue ; tant que la réponse est « fini » et que le suivant a eu son temps, on continue */
   while(GUI.vol.length){const x=GUI.vol[0],n1=performance.now();
     if(n1<x.t0+GUI.ms||n1<GUI.tQ)break;
     let ok=true;GUI.dedans=true;try{ok=x.C.param.call(x.C.gl,x.p,x.C.K);}catch(e){ok=true;}finally{GUI.dedans=false;}
-    const n2=performance.now(),d=n2-n1;GUI.questions++;GUI.qMs+=d;if(d>GUI.qMax)GUI.qMax=d;
+    const n2=performance.now(),d=n2-n1;GUI.questions++;GUI.qMs+=d;if(d>GUI.qMax)GUI.qMax=d;GUI.qDu=false;
+    if(douce&&d>Q_LENTE){GUI.tQ=Math.max(GUI.tQ,n2+Math.max(250,Math.min(2000,d*2)));GUI.qLentes++;} /* (lot J) une question lente : la suivante recule */
     /* LA DURÉE D'UN PROGRAMME s'apprend ainsi : la question a ATTENDU → on la connaît, elle monte tout de suite ; un 2e « non » pour le même programme → il n'était vraiment pas fini, elle monte ;
        « fini » sans attente → elle redescend (vite tant que la puce n'a jamais fait attendre). Un SEUL « non » ne prouve rien : dans Chrome la 1re question d'un programme répond toujours
        « non » (c'est elle qui crée la requête — MESURÉ au banc : 31 « non » sur 37 questions, la durée gonflée à 3 s par programme tant qu'un « non » la faisait monter). */
     /* Elle ne monte jamais de plus de moitié d'un coup : UN programme très long (MESURÉ au banc : un programme absent du cache de Chrome, 2 s) ne ralentit pas les trente suivants. */
     if(d>4){GUI.ms=Math.min(4000,Math.max(GUI.ms,Math.min(GUI.ms*1.5+8,(n2-x.t0)*1.08)));GUI.appris=true;GUI.calme=0;}
-    if(!ok&&guichetFilet(x,n2)){guichetForce(x,FILET_VU?'filet 45 s':'plafond 20 s');GUI.tQ=n2+16;break;} /* (lot 8, filet) « pas fini » depuis 20 s : on ne laisse pas la file derrière lui attendre pour toujours */
-    if(!ok){GUI.non++;x.non=(x.non|0)+1;if(x.non===2){GUI.ms=Math.min(4000,Math.max(GUI.ms,Math.min(GUI.ms*1.5+8,(n2-x.t0)*1.1)));GUI.appris=true;GUI.calme=0;}GUI.tQ=n2+Math.max(16,Math.min(60,GUI.ms*.15));break;} /* pas fini : on repose la question un peu plus tard */
+    if(!ok&&guichetFilet(x,n2)){guichetForce(x,FILET_VU?'filet 45 s':'plafond 20 s');GUI.tQ=Math.max(GUI.tQ,n2+16);break;} /* (lot 8, filet) « pas fini » depuis 20 s : on ne laisse pas la file derrière lui attendre pour toujours */
+    if(!ok){GUI.non++;x.non=(x.non|0)+1;if(x.non===2){GUI.ms=Math.min(4000,Math.max(GUI.ms,Math.min(GUI.ms*1.5+8,(n2-x.t0)*1.1)));GUI.appris=true;GUI.calme=0;}GUI.tQ=Math.max(GUI.tQ,n2+Math.max(16,Math.min(60,GUI.ms*.15)));break;} /* pas fini : on repose la question un peu plus tard */
     if(d<=4&&!(x.non>=2)){GUI.calme++;GUI.ms=Math.max(6,GUI.ms*(!GUI.appris?.6:GUI.calme>6?.88:.97));} /* doucement juste après une attente, plus vite quand tout répond depuis un moment */
     GUI.vol.shift();x.e=2;GUI.lies++;GUI.lire.push(x);if(n2-x.t0<GUI.msMin)GUI.msMin=n2-x.t0; /* le programme le plus vite rendu : la puce est « lente » si même lui a pris du temps (voir PREMIER_FONDU, moteur/intro-161.js) */
     if(GUI.vol.length)GUI.vol[0].t0=Math.max(GUI.vol[0].t0,Math.min(n2,x.t0+GUI.ms)); /* le suivant n'a commencé qu'à la fin de celui-ci (file unique) */
     if(d>4)break;}
   /* 2. la première lecture de ce qui est fini, la puce au repos : une par passage (12 ms de lectures rapides au plus) */
-  if(!GUI.vol.length&&GUI.lire.length){const a=performance.now();do{guichetLit(GUI.lire.shift());}while(GUI.lire.length&&performance.now()-a<12);}
+  if(!GUI.vol.length&&GUI.lire.length&&!(douce&&performance.now()<GUI.tQ)){const a=performance.now();GUI.qDu=false;do{guichetLit(GUI.lire.shift());}while(GUI.lire.length&&performance.now()-a<12);} /* (lot J) pas de lecture non plus pendant un recul */
   /* 3. les suivants */
   guichetPompe(performance.now());
-  if(guichetRepos()&&GUI.n>GUI.note+8)guichetNote();}
+  if(guichetRepos()){GUI.tTic=-1e9;GUI.qDu=false;if(GUI.n>GUI.note+8)guichetNote();}}
 function guichetVeille(){ /* la boucle du jeu ne tourne pas toujours (le film, un écran) : le guichet se réveille seul tant qu'il a du travail */
   if(GUI.minuteur||!GUI.on)return;
   GUI.minuteur=setInterval(function(){if(guichetRepos()){clearInterval(GUI.minuteur);GUI.minuteur=0;return;}try{guichetTic();}catch(e){}},40);}
@@ -17505,7 +17522,7 @@ window.dbgGuichet=function(quoi){ /* msMin : le programme le plus vite rendu (ms
   if(quoi==='liste')return GUI.L.map(function(x){const w=guichetTrois(x)||{};let h=5381;const k=String(w.cacheKey||'');for(let i=0;i<k.length;i++)h=(h*33+k.charCodeAt(i))|0; /* (banc, PROGRAMMES.md) chaque programme : son nom three, l'empreinte de sa clé, le rang où il est né, celui où il est parti, quand */
     return {id:w.id,nom:w.name||'?',cle:(h>>>0).toString(36),rangNe:x.r0,rang:x.rang,file_s:Math.round(x.tF/100)/10,envoye_s:x.t?Math.round(x.t/100)/10:null,pret_s:x.tP?Math.round(x.tP/100)/10:null,contexte:GUI.ctx.indexOf(x.C)};});
   return {on:GUI.on,K:GUI.K,ms:Math.round(GUI.ms),msMin:GUI.msMin<1e8?Math.round(GUI.msMin):null,rangs:GUI.nRang.slice(),enFile:[0,1,2].map(function(k){return GUI.file.filter(function(x){return x.rang===k;}).length;}),ouvert:GUI.ouvert,file:GUI.file.length,vol:GUI.vol.length,lire:GUI.lire.length,volMax:GUI.volMax,programmes:GUI.n,lies:GUI.lies,lus:GUI.lus,rates:GUI.rates,
-  questions:GUI.questions,non:GUI.non,questionPire:Math.round(GUI.qMax),questionsMs:Math.round(GUI.qMs),lecturePire:Math.round(GUI.lMax),lecturesMs:Math.round(GUI.lMs),
+  douce:{on:Q_DOUCE,apresImageLongue:GUI.qLongs,apresQuestionLente:GUI.qLentes},questions:GUI.questions,non:GUI.non,questionPire:Math.round(GUI.qMax),questionsMs:Math.round(GUI.qMs),lecturePire:Math.round(GUI.lMax),lecturesMs:Math.round(GUI.lMs),
   parQui:Object.assign({},GUI.parQui),compte:guichetCompte(),forcees:GUI.forces,forceePire:Math.round(GUI.fMax),forceesMs:Math.round(GUI.fMs),forces:GUI.F.slice().sort(function(a,b){return b[1]-a[1];}),qui:GUI.qui?Object.keys(GUI.qui).map(function(k){return [GUI.qui[k],k];}).sort(function(a,b){return b[0]-a[0];}):undefined};};
 guichetPose(renderer);
 /* LES ERREURS DE SHADER NE SONT PLUS LUES AU TÉLÉPHONE (même lot). `renderer.debug.checkShaderErrors` fait lire à three le journal et l'état de CHAQUE programme juste après l'avoir lancé
