@@ -36,6 +36,7 @@ const http=require('http'),crypto=require('crypto'),fs=require('fs'),path=requir
 const zlib=require('zlib');
 const {WebSocketServer}=require('ws');
 const BOTS=require('./bots.cjs');
+const BOTS_APP=require('./bots-app.cjs'); /* (2026-12-16) le paquet de bots de l'app : GET /bots-app/… (bots-app.cjs, code/multi/bots-maj.js) */
 const TEMP=require('./temperament.cjs'); /* (2026-12-13) le tempérament des bots sur la ligne de départ : figures, faux départ ou départ parfait, l'heure de leur lâcher */
 const IDENT=require('./pseudos.cjs');
 const MODO=require('./moderation.cjs'); /* (2026-12-15) LA MODÉRATION : le filtre des pseudos, les signalements, les exclusions (moderation.cjs) */
@@ -95,6 +96,7 @@ const REGLAGES={
      GELS_BOTS=1 (ou REGLAGES.gelsBots=true) : comme avant. */
   gelsBots:process.env.GELS_BOTS==='1',
   bots:process.env.BOTS||null,  /* le dossier des traces de bots (vide : serveur-multi/bots) — voir bots.cjs */
+  botsApp:null,           /* (2026-12-16) le dossier du paquet de bots de l'app (vide : BOTS_APP, sinon serveur-multi/bots-app/publie) — voir bots-app.cjs */
   journal:null,           /* (jalon 6) le dossier du journal de répétition (null : rien n'est écrit). Lancé à la main, le serveur écrit dans serveur-multi/journal (JOURNAL=0 l'en empêche) */
   mesureMs:1000,          /* (jalon 6) un aller-retour mesuré par joueur à ce rythme (un « ping » de la prise, auquel le navigateur répond tout seul) */
   proto:1,                /* la version du protocole (MULTI.PROTO côté jeu) : un jeu resté sur une vieille version en cache est refusé (« version ») au lieu de casser une course */
@@ -150,7 +152,7 @@ function entier(v,a,b){ v=Math.floor(+v); return v>=a&&v<=b?v:a; }
 function demarrer(options){
   const R=Object.assign({},REGLAGES,options||{});
   const MOD=MODO.moderateur({fichier:R.signalements,bannis:R.bannis,webhook:R.webhook,dire:function(t){ dire(t); }}); /* (2026-12-15) options : signalements (null = pas de fichier), bannis, webhook */
-  if(R.bots)BOTS.dossier(R.bots);
+  if(R.bots)BOTS.dossier(R.bots); if(R.botsApp)BOTS_APP.dossier(R.botsApp);
   if(R.jeu){ R.jeu=path.resolve(String(R.jeu)); if(!fs.existsSync(path.join(R.jeu,'index.html')))R.jeu=''; }
   const salles=new Map();
   const stats={recus:0,envoyes:0,refuses:0,distBornees:0,ipRefusees:0,chocs:0,chocsRefuses:0,pouvoirs:0,fruitsRefuses:0,pares:0,botsTombes:0,depuis:Date.now()};
@@ -923,6 +925,7 @@ function demarrer(options){
     }
     /* /survivant : l'entrée directe (Sacha, 12/12) : le jeu sans film ni auto-école, ouvert sur l'écran SURVIVANT */
     if(chemin==='/survivant'||chemin==='/survivant/'){ res.writeHead(302,{'Location':'/?dev=1&lecon=non&plaque=0&survivant=1','Cache-Control':'no-store'}); return res.end(); }
+    if(BOTS_APP.servir(req,res))return; /* (2026-12-16) le paquet de bots de l'app : manifeste signé et fichiers par empreinte */
     if(chemin==='/essai'||chemin==='/essai/'){
       return fs.readFile(path.join(__dirname,'essai.html'),function(e,d){ if(e){ res.writeHead(404); return res.end('essai.html manque'); } res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}); res.end(d); });
     }
