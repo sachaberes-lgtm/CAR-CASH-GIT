@@ -48,7 +48,7 @@ async function onglet(navigateur,qui,W,H,pseudo){
   await P.call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
   await P.call('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',platform:'iPhone'});
   /* son coupé dans la sauvegarde (règle du projet), auto-école passée, plaque faite, pseudo à soi */
-  await P.call('Page.addScriptToEvaluateOnNewDocument',{source:"try{if(!sessionStorage.ccVerif){sessionStorage.ccVerif=1;var s=JSON.parse(localStorage.getItem('cashcarSave')||'{}');s.sfx=false;s.mus=false;s.vox=false;s.tuto=1;s.permis=1;s.plq={m:'fr',x:'CC-161-LG',ok:1};localStorage.setItem('cashcarSave',JSON.stringify(s));localStorage.setItem('cashcarMultiPseudo',"+JSON.stringify(pseudo)+");}}catch(e){}"});
+  await P.call('Page.addScriptToEvaluateOnNewDocument',{source:"try{if(!sessionStorage.ccVerif){sessionStorage.ccVerif=1;var s=JSON.parse(localStorage.getItem('cashcarSave')||'{}');s.sfx=false;s.mus=false;s.vox=false;localStorage.setItem('cashcarMultiRegles','1');s.tuto=1;s.permis=1;s.plq={m:'fr',x:'CC-161-LG',ok:1};localStorage.setItem('cashcarSave',JSON.stringify(s));localStorage.setItem('cashcarMultiPseudo',"+JSON.stringify(pseudo)+");}}catch(e){}"});
   await P.call('Page.navigate',{url:'http://localhost:'+PORT+'/?tel=1&lecon=non&plaque=0'});
   return O;}
 async function jusquAuChoix(O){

@@ -63,6 +63,13 @@ PILOTE.zone=function(){ const P=PILOTE.etat(); return (P.c|0)<5&&((P.p|0)>=PILOT
 PILOTE.auBord=function(){ const P=PILOTE.etat(); return (P.c|0)<5&&(P.sc|0)>=PILOTE.SURCLASSE-1; };
 /* (13/12) le multiplicateur de la n-ième victoire d'affilée (n ≥ 1) */
 PILOTE.mult=function(n){ const L=PILOTE.SERIE; return L[Math.max(0,Math.min(L.length-1,(n|0)-1))]; };
+/* ===== LE CODE DE CLASSE (16/12/2026, v1780, Sacha : « rajoute-moi un code de triche qui me permet de changer de classe pour tester les classes D, B, A, c'est tout ») =====
+   RÉGLAGES › ENTRER UN CODE › « classe d », « classe b » ou « classe a » : le pilote passe dans cette classe, à 0 point, sans bouclier ni surclassement en cours.
+   La plus haute classe jamais atteinte (SAVE.d.pilote.max, qui fait la ligue des japonaises) NE bouge PAS : le code ne débloque aucune voiture.
+   Rend 'D', 'B' ou 'A' si le code est reconnu, sinon ''. */
+function codeClasse(t){ const k=String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const m=/^classe([dba])$/.exec(k); if(!m)return ''; const c=PILOTE.CLASSES.indexOf(m[1].toUpperCase()); if(c<0)return '';
+  const P=PILOTE.etat(); P.c=c; P.p=0; P.sc=0; P.b=0; try{ SAVE.mark(); }catch(e){} return PILOTE.CLASSES[c]; }
 PILOTE.nom=function(c){ return PILOTE.CLASSES[Math.max(0,Math.min(5,c|0))]; };
 PILOTE.points=function(c,rang,n){
   const L=PILOTE.POINTS[Math.max(0,Math.min(5,c|0))];

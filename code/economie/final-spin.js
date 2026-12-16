@@ -521,7 +521,7 @@ function spinDepart(){
   try{spinSprites();toast(spinIco(4,'mini')+' '+sansAcc(TR('DÉPART BOOSTÉ')),true);}catch(e){}try{if(SONV2)sfx('nitro.pleine');}catch(e){}hap([10,30,20]);}
 setInterval(function(){try{ // le guetteur : la machine après l'écran de fin (et l'offre de seconde chance) ; le départ boosté au début d'une partie
   if(!SPIN.on)return;
-  if(MULTI.on){if(SPIN.ouvert)spinFerme();return;} /* (12/12, Sacha : « pas de final spin ou de jeton en multi ») la machine couvrait la course qu'on regarde en spectateur ; ni machine ni départ boosté à plusieurs */
+  if(MULTI.on||(typeof RUNX!=='undefined'&&RUNX.multi)){if(SPIN.ouvert)spinFerme();return;} /* (16/12, v1780, Sacha : « il doit pas y avoir de final spin en mode multijoueur ; là j'en ai eu un ») MULTI.on n'est vrai que PENDANT la course : la course finie (retour au menu), l'écran de mort de la partie Survivant restait là et la machine s'ouvrait 1,1 s plus tard. RUNX.multi (posé au départ de chaque partie, runxReset) : la partie était une course à plusieurs */ /* (12/12, Sacha : « pas de final spin ou de jeton en multi ») la machine couvrait la course qu'on regarde en spectateur ; ni machine ni départ boosté à plusieurs */
   const enCourse=started&&!gameOver;
   if(enCourse&&!SPIN.enCourse&&!(typeof CHANCE!=='undefined'&&CHANCE.used))spinDepart();SPIN.enCourse=enCourse;
   if(SPIN.ouvert){if(!(started&&gameOver)||garageOn)spinFerme();return;}

@@ -1021,10 +1021,13 @@ MULTI.choix=null;
   /* ----- (2026-12-12) PAS DE PAUSE : « ABANDONNER ? », la course continue derrière ----- */
   MULTI.sur.abandon=function(){ if(!E.ouvert&&!E.mort)E.montre('muAband'); };
   /* ----- (2026-12-12) ÉLIMINÉ, ON REGARDE LA COURSE (multi-coeur.js : MULTI.camSpect) ----- */
+  const SPECT_ON=/[?&]avec=[^&]*spectateur/.test(location.search); /* (16/12, v1780) le mode spectateur est éteint (voir plus bas) */
   E.spectateur=function(n){
     if(!MULTI.on||!E.mort)return;
     if(!gameOver){ if((n|0)<75)setTimeout(function(){ E.spectateur((n|0)+1); },400); return; } /* l'explosion d'abord */
-    if(!MULTI.suivables().length){ E.apresVerdict(E.attenteFin); return; }
+    /* (16/12, v1780, Sacha : « désactive complètement le mode spectateur ») éliminé : plus de caméra qui suit les autres ; après l'explosion et le verdict,
+       l'écran de fin (E.attenteFin), comme quand il ne reste personne à suivre. `?avec=spectateur` le rallume (essais). */
+    if(!SPECT_ON||!MULTI.suivables().length){ E.apresVerdict(E.attenteFin); return; }
     E.overlayAvant=overlay.style.display; overlay.style.display='none'; /* l'écran de mort du solo se range : on voit la course */
     MULTI.spectDebut(); E.spectTexte(); E.montre('muSpect');
   };
